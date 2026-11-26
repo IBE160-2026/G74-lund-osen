@@ -2330,6 +2330,8 @@ Som **gruppe som leser resultatet av kveldsjobben** vil vi at en kveld der alt e
 
 *Lagt til 2026-11-24, etter instruksjonen kl. 21:54 i `docs/ai-prompts/2026-11-24.md` og gruppens svar kl. 21:47 på spørsmål 1 i `_bmad-output/implementation-artifacts/kodegjennomgang-v1.md`; rådet anbefalte det.* G5 (B-BH1 og B-VG2, middels) fra kodegjennomgangen av v1. Storyen står i backlog og bygges **etter brukertest 2**, som den tredje av storyene derfra. Ingen kode er endret.
 
+*Endret 2026-11-26 (gruppens svar 26.11 kl. 22:22, rådet anbefalte det, instruksjonen kl. 22:23 i `docs/ai-prompts/2026-11-26.md`):* brukertest 2 er utsatt, og storyen bygges og flettes **før brukertest 2**, ikke etter.
+
 Som **bruker med en egen aksje** vil jeg at rådet «Les den inn uten kall» virker for aksjen min, så en råfil som alt er hentet, kan leses inn uten et nytt kall.
 
 **Oppfyller:** G5 i kodegjennomgangen av v1 (svaret 24.11 kl. 21:47), FR-412 · **Begrenses av:** NFR-01, AD-6, AD-7, regel 22
@@ -2346,6 +2348,8 @@ Som **bruker med en egen aksje** vil jeg at rådet «Les den inn uten kall» vir
 ### Story 2.24: Et delvis svar erstatter ikke et helt år med kurser
 
 *Lagt til 2026-11-24, etter instruksjonen kl. 21:54 i `docs/ai-prompts/2026-11-24.md` og gruppens svar kl. 21:47 på spørsmål 1 i `_bmad-output/implementation-artifacts/kodegjennomgang-v1.md`; rådet anbefalte det.* G6 (B-ECH1, middels, kjent fra `deferred-work.md`) fra kodegjennomgangen av v1. Storyen står i backlog og bygges **etter brukertest 2**, som den fjerde av storyene derfra. Ingen kode er endret.
+
+*Endret 2026-11-26 (gruppens svar 26.11 kl. 22:22, rådet anbefalte det, instruksjonen kl. 22:23 i `docs/ai-prompts/2026-11-26.md`):* brukertest 2 er utsatt, og storyen bygges og flettes **før brukertest 2**, ikke etter.
 
 Som **bruker** vil jeg at kursene som alt er lagret, blir stående når EODHD svarer med bare en del av året, så signalet ikke regnes av for få børsdager.
 
@@ -2365,6 +2369,8 @@ Som **bruker** vil jeg at kursene som alt er lagret, blir stående når EODHD sv
 ### Story 2.25: Tester for kallene underveis, byttet med full liste og tidsfristen mot Ollama
 
 *Lagt til 2026-11-24, etter instruksjonen kl. 21:54 i `docs/ai-prompts/2026-11-24.md` og gruppens svar kl. 21:47 på spørsmål 1 i `_bmad-output/implementation-artifacts/kodegjennomgang-v1.md`; rådet anbefalte det.* G8 (B-VG1), G10 (A-VG1) og G14 (D-VG2), alle middels og bare tester fra kodegjennomgangen av v1. Storyen står i backlog og bygges **etter brukertest 2**, som den siste av storyene derfra. Den står i Epic 2 fordi to av de tre testene gjelder hentingen og lista; G14 gjelder KI-teksten i Epic 10. Ingen kode er endret.
+
+*Endret 2026-11-26 (gruppens svar 26.11 kl. 22:22, rådet anbefalte det, instruksjonen kl. 22:23 i `docs/ai-prompts/2026-11-26.md`):* brukertest 2 er utsatt, og storyen bygges og flettes **før brukertest 2**, ikke etter.
 
 Som **gruppe** vil vi at tre regler koden alt følger, er låst av tester, så en senere endring ikke fjerner dem uten at noe feiler.
 
@@ -3694,6 +3700,8 @@ Som **bruker**, vil jeg at teksten om børsdagen sier at bransjen som steg eller
 
 *Lagt til 2026-11-24, etter instruksjonen kl. 21:54 i `docs/ai-prompts/2026-11-24.md` og gruppens svar kl. 21:47 på spørsmål 1 i `_bmad-output/implementation-artifacts/kodegjennomgang-v1.md`; rådet anbefalte det.* G1 (D-BH1, høy) og G2 (D-BH2 høy, D-AA3 og D-VG1 middels) fra kodegjennomgangen av v1. Storyen står i backlog og bygges **etter brukertest 2**, som den første av storyene derfra, fordi de gjelder NFR-06 og det brukeren leser. Ingen kode er endret.
 
+*Endret 2026-11-26 (gruppens svar 26.11 kl. 22:22, rådet anbefalte det, instruksjonen kl. 22:23 i `docs/ai-prompts/2026-11-26.md`):* brukertest 2 er utsatt, og storyen bygges og flettes **før brukertest 2**, ikke etter.
+
 Som **bruker som leser KI-teksten** vil jeg at en tekst med et oppdiktet tall eller et råd om å kjøpe eller selge ikke vises, så det jeg leser, bare forklarer det siden viser.
 
 **Oppfyller:** G1 og G2 i kodegjennomgangen av v1 (svaret 24.11 kl. 21:47), NFR-06, FR-603 · **Begrenses av:** FR-601, FR-602, FR-604, AD-7, regel 22
@@ -3718,6 +3726,8 @@ Som **bruker som leser KI-teksten** vil jeg at en tekst med et oppdiktet tall el
 
 *Lagt til 2026-11-24, etter instruksjonen kl. 21:54 i `docs/ai-prompts/2026-11-24.md` og gruppens svar kl. 21:47 på spørsmål 1 i `_bmad-output/implementation-artifacts/kodegjennomgang-v1.md`; rådet anbefalte det.* G3 (C-ECH1, C-AA1 og C-VG3, middels) og G4 (C-ECH2, middels) fra kodegjennomgangen av v1. Storyen står i backlog og bygges **etter brukertest 2**, som den andre av storyene derfra. Den står i Epic 10 fordi «Børsdagen kort fortalt» er story 10.6; stjernen i G4 er fra 8.3 i Epic 8 og tas med her fordi begge gjelder «Vis dagen». Ingen kode er endret.
 
+*Endret 2026-11-26 (gruppens svar 26.11 kl. 22:22, rådet anbefalte det, instruksjonen kl. 22:23 i `docs/ai-prompts/2026-11-26.md`):* brukertest 2 er utsatt, og storyen bygges og flettes **før brukertest 2**, ikke etter.
+
 Som **bruker som ser på en tidligere dag** vil jeg at teksten om børsdagen og stjernen virker for lista den dagen, så siden ikke mister teksten eller viser en engelsk feilside etter et bytte i lista.
 
 **Oppfyller:** G3 og G4 i kodegjennomgangen av v1 (svaret 24.11 kl. 21:47), FR-607, FR-111 · **Begrenses av:** FR-409, FR-412, AD-7, regel 22
@@ -3739,6 +3749,8 @@ Som **bruker som ser på en tidligere dag** vil jeg at teksten om børsdagen og 
 
 *Lagt til 2026-11-24, etter instruksjonen kl. 21:54 i `docs/ai-prompts/2026-11-24.md` og gruppens svar kl. 21:47 på spørsmål 1 i `_bmad-output/implementation-artifacts/kodegjennomgang-v1.md`; rådet anbefalte det.* G12 (D-AA1 og D-VG3, middels) fra kodegjennomgangen av v1. Storyen står i backlog og bygges **etter brukertest 2**, som den femte av storyene derfra. Ingen kode er endret.
 
+*Endret 2026-11-26 (gruppens svar 26.11 kl. 22:22, rådet anbefalte det, instruksjonen kl. 22:23 i `docs/ai-prompts/2026-11-26.md`):* brukertest 2 er utsatt, og storyen bygges og flettes **før brukertest 2**, ikke etter.
+
 Som **bruker med en egen aksje** vil jeg at KI-teksten sier at grensene i signalet ikke er målt på aksjen, så teksten sier det samme som merket på siden.
 
 **Oppfyller:** G12 i kodegjennomgangen av v1 (svaret 24.11 kl. 21:47), kontrollen i 10.1, FR-412 · **Begrenses av:** FR-603, NFR-06, AD-7, AD-13, regel 22
@@ -3755,6 +3767,8 @@ Som **bruker med en egen aksje** vil jeg at KI-teksten sier at grensene i signal
 ### Story 10.15: Et tomt svar eller et avslag stopper bare KI-teksten for den ene aksjen
 
 *Lagt til 2026-11-24, etter instruksjonen kl. 21:54 i `docs/ai-prompts/2026-11-24.md` og gruppens svar kl. 21:47 på spørsmål 4 i `_bmad-output/implementation-artifacts/kodegjennomgang-v1.md`; rådet anbefalte det.* G11 (D-ECH1 og D-ECH2, middels) fra kodegjennomgangen av v1. Storyen står i backlog og bygges **etter brukertest 2**, etter storyene fra spørsmål 1. Ingen kode er endret.
+
+*Endret 2026-11-26 (gruppens svar 26.11 kl. 22:22, rådet anbefalte det, instruksjonen kl. 22:23 i `docs/ai-prompts/2026-11-26.md`):* brukertest 2 er utsatt, og storyen bygges og flettes **før brukertest 2**, ikke etter.
 
 Som **bruker** vil jeg at de andre aksjene og børsdagen får KI-teksten sin selv om modellen gir et tomt svar eller avslår for én aksje, så én tekst som mangler, ikke tar hele kvelden.
 
