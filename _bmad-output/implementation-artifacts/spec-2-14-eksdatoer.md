@@ -159,6 +159,10 @@ vilkår for ekte nettsteder er skrevet, og at README-en ikke trenger retting.
    stå. Datoene føres av gruppen, ikke av en bruker i Docker.
 6. **Når flettes den?** Gruppens svar 24.11 kl. 13:05: ikke før brukertest 2
    er gjort. PR-en står åpen til gruppen sier fra.
+   *Svar 26.11 kl. 22:22:* brukertest 2 er utsatt, og PR-en flettes før testen. Rådet
+   anbefalte det. Den flettes først når gruppen har sagt i en beskjed at en ny kopi av
+   databasen er tatt, fordi migreringen 0016 endrer den ekte databasen. Dette erstatter
+   svarene 24.11 kl. 13:05 og 21:47 om å flette etter testen.
 
 ## Grenser
 
