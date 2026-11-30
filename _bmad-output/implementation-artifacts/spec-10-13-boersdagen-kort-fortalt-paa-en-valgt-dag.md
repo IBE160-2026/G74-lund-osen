@@ -157,6 +157,29 @@ FR-607, FR-111 · **Begrenses av:** FR-409, FR-412, AD-7, AD-10, regel 3, 19,
   testene for avtrykk og bilder er grønne (25 bestått).
 - Ikke kjørt lokalt: hele settet og `--dokumentene`.
 
+## Gjennomgangen 30.11
+
+Én leser, bare med lesing, i fire roller: Blind Hunter, Edge Case Hunter,
+Acceptance Auditor og Verification Gap. Den kjørte ikke pytest. 7 funn: ingen
+høye, 1 på middels og 6 lave. **Funnet på middels står åpent, og storyen er
+stoppet her uten å flettes** (regel 25 og instruksjonen 30.11, steg 5). PR
+#183 står åpen.
+
+| Id | Grad | Funnet | Status |
+|---|---|---|---|
+| ECH1 | middels | En aksje som tas ut og inn igjen, gir fortsatt G3 for dagene imellom. `ta_i_bruk` setter `ut` til NULL og beholder `inn` når aksjen har kurser, så lista for dagene den var ute, har den med, mens hentingen laget teksten uten den. En aksje uten kurser får `inn` flyttet (2.21), og faller ut av lista for de eldre dagene den var med. Det var slik før også | Åpent: spørsmål 5. Kan ikke rettes uten å lagre lista eller periodene, altså en migrering |
+| ECH2 | lav | Fjernes en aksje i en ny kjøring samme børsdag etter at kursene er hentet, kan forsiden dagen etter mangle teksten for siste børsdag, mens «Vis dagen» for samme dag viser den | Åpent: spørsmål 2 |
+| VG1 | lav | Vurderingene før dagen (`tidligere`) for lista den dagen er ikke låst av en test: testbasen har for få dager | Står |
+| VG2 | lav | Reserven for en aksje i lista i dag uten kveldsrad den dagen har ingen test | Står |
+| VG3 | lav | Docstringen i `test_dagen_etter_byttet_viser_sin_tekst` lover mer enn testen holder | Står |
+| AA1 | lav | Hjelpen dekker ikke aksjen som går ut fra i morgen og står i oversikten uten stjerne | Står: tilfellet varer én kveld |
+| BH1 | lav | Kommentaren «Symbolet er godtatt av porten» stemmer ikke for grenen som svarer 303 | Står |
+
+Uten funn: visningen regner grunnlaget av samme liste, serier, indeks og
+vindu som hentingen, grensedagene er like begge steder, siste børsdag og
+periodene er uendret, ruten skriver ingenting i grenen som svarer 303, og de
+fem mutantene leseren prøvde ved lesing, felles alle av testene.
+
 ## Spørsmål til gruppen
 
 1. **Stjernen på en aksje som er tatt ut (G4).** Skal den kunne settes,
@@ -177,6 +200,16 @@ FR-607, FR-111 · **Begrenses av:** FR-409, FR-412, AD-7, AD-10, regel 3, 19,
    «Vis dagen». Storyen rører det ikke. C-ECH3 i kodegjennomgangen sier det
    samme om børsometeret. *Forslag:* ta det sammen med C-ECH3 når gruppen
    har avgjort den.
+5. **En aksje som tas ut og inn igjen (ECH1, middels, åpent).** Lista for en
+   tidligere dag leses av `inn` og `ut`, og en aksje har bare én periode.
+   Gruppen avgjorde 08.11 kl. 21:35 (spørsmål 6 i 2.11) at `ut` nullstilles
+   og at en tabell med periodene venter til det trengs. Følgen her er at
+   teksten om dagen fortsatt faller bort for dagene aksjen var ute, og etter
+   2.21 for de eldre dagene en aksje uten kurser var med. *Forslag:* flett
+   10.13 som den står, fordi den retter det vanlige tilfellet, et bytte i
+   lista, og la resten stå til periodene får sin egen tabell. Det krever
+   gruppens ja, fordi funnet er på middels grad. *Alternativet:* en story med
+   en migrering for periodene, før 10.13 flettes.
 
 ## Grenser
 
@@ -202,6 +235,6 @@ FR-607, FR-111 · **Begrenses av:** FR-409, FR-412, AD-7, AD-10, regel 3, 19,
 - [x] Testene feilet før rettingen: 6 av 12 på `fe7d525a`
 - [x] Bildene er tatt på nytt og er like (andre gang; første gang var investorsiden ulik), og 8 avtrykk er regnet på nytt
 - [x] Testfilene storyen rører, er grønne lokalt: 281 og 447 bestått (30.11), med koden som ble `2014eb6d`
-- [ ] Gjennomgangen med fire roller er tatt, og regel 25 holder
+- [x] Gjennomgangen med fire roller er tatt. ECH1 (middels) står åpent, så storyen er stoppet (regel 25): spørsmål 5
 - [ ] CI er grønn i alle jobbene
 - [ ] Flettet og ført
