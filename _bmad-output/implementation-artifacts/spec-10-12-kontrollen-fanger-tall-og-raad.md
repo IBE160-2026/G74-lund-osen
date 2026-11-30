@@ -59,12 +59,13 @@ ekte basen lages på nytt
 
 1. **Tallet der regelen bruker det (G1).** I punkt 2 er et lovlig tall lov
    bare på plassen sin (`_tallet_staar_riktig`): vinduene 20 og 50, og 5 med
-   mønster 2, ved «dager» eller «børsdager» eller i «MA50»; tre og styrken ved
-   sjekkene («to av de tre sjekkene», «tre sjekker») eller etter «styrken»; og
-   terskelen 2 ved «terskelen» eller «standardavvik». Ellers stoppes tallet
+   mønster 2, ved «dager» eller «børsdager» med ordet for det som måles foran,
+   eller i «MA50»; og tre og styrken ved sjekkene («to av de tre sjekkene»,
+   «tre sjekker») eller etter «styrken». Terskelen 2 har ingen plass (etter
+   gjennomgangen). Ellers stoppes tallet
    med «står ikke der regelen bruker det». `_ENHETER` får «doblet»,
    «halvert», «øre», «million», «milliard», «mrd» og «mill».
-2. **Ordene teksten kan bruke (G2).** `ORDENE` i `src/ki_kontroll.py` er en
+2. **Ordene teksten kan bruke (G2).** `ORDENE` i `src/ordvakt.py` er en
    lukket liste: ordene i formene prompten gir, ordene kontrollen alt leser i
    punkt 1, og ordene i tekstene som har bestått. Et ord utenfor lista stoppes
    under punkt 3, «ordet «…» er ikke blant ordene teksten kan bruke». `RAAD`
@@ -83,15 +84,20 @@ ekte basen lages på nytt
   `raad_i`. Kontrollen og visningen leser de samme listene. Fila importerer
   ingen av KI-modulene, fordi `tests/test_ki_visning.py` krever at
   webserveren ikke importerer `ki_kontroll` eller `ki_prompt` (AD-10).
-- `ORDENE` har ordene fra tekstene som har bestått og fra formene, ordene
-  kontrollen leser i punkt 1, og 28 vanlige ord de eldre testene bruker i
+- `ORDENE` har 244 ord: ordene fra tekstene som har bestått og fra formene,
+  ordene kontrollen leser i punkt 1, vanlige ord de eldre testene bruker i
   tekster som skal bestå, som «men», «gjelder», «andre», «måles» og
-  «grunnlaget». «kan», «bli», «tid» og navn som «MOWI» er ikke tatt inn.
-- `tests/test_kontrollen_10_12.py` feilet før rettingen: 65 av 158, kjørt
+  «grunnlaget», og etter gjennomgangen vanlige ord i varianter av formene,
+  som «bare», «når», «gjennomsnittet» og «resultatet». `ALDRI` har 25 ord som
+  ikke skal inn, som «kan», «gå», «inn», «blir», «peker», «nå» og «gir».
+  Navn som «MOWI» er ikke i lista. Et sha256-avtrykk i testfila låser lista.
+- `tests/test_kontrollen_10_12.py` feilet før rettingen: 65 av 158 i den
+  første versjonen av fila, kjørt
   30.11 mot `ki_kontroll.py` og `ki_visning.py` fra main. Alle sju
   setningene besto den gamle kontrollen. Etter rettingen består alle.
-- Ti eldre tester er tilpasset, i `tests/test_ki_modell.py`,
-  `tests/test_ki_visning.py` og `tests/test_demo_ki.py`. De prøver noe annet
+- 12 eldre tester er tilpasset, i `tests/test_ki_modell.py`,
+  `tests/test_ki_visning.py`, `tests/test_ki_tekst.py` og `tests/test_demo_ki.py`.
+  De prøver noe annet
   enn ordene, med tekster som har ord utenfor lista, og sjekker nå bare sitt
   eget punkt. Hver har en linje om 10.12.
 - De 454 tekstene som har bestått i den ekte basen, består fortsatt punkt 2
@@ -111,9 +117,59 @@ ekte basen lages på nytt
 
 - Ingen tekst lages på nytt, og ingen rad i KI-loggen endres.
 - Prompten endres ikke, så promptversjonen står som 6.
-- Visningen prøver ikke tallene i en rad som alt har bestått: grunnlaget i
-  eldre rader har andre felt, og ingen av de 454 tekstene har et tall
-  utenfor formene. Det står som spørsmål 2.
+
+## Gjennomgangen 30.11
+
+Én leser, bare med lesing, i fire roller: Blind Hunter, Edge Case Hunter,
+Acceptance Auditor og Verification Gap. Den kjørte ikke pytest, men kalte
+`kontroller`, `ukjente_ord` og `raad_i` direkte. 31 funn: 2 høye, 11 på
+middels og 18 lave. Begge de høye og alle 11 på middels er rettet, 12 lave er
+rettet, og 6 lave står med grunn.
+
+| Id | Grad | Funnet | Gjort |
+|---|---|---|---|
+| BH1, VG1 | høy, middels | Et tall ved «standardavvik» eller «terskelen» besto uansett setning, som «Kursen falt 2 standardavvik.» | Rettet: terskelen har ingen plass, og ordene står i `ALDRI`. Setningene står i testfila |
+| BH2, VG4 | høy, middels | «tre» var lov etter «alle», «av» og «de» hvor som helst, og «2 av 3» uten «sjekk», som «Kursen steg 2 av 3.» og «Aksjen er opp 3 sjekker.» | Rettet: tre og styrken bare ved «sjekkene» eller etter «styrken», og ikke i et ledd med et ord om en måling foran. Setningene står i testfila |
+| BH3, VG7 | middels, lav | En understrek ved tallet slapp det gjennom, som «_3_» | Rettet: bare et tall inne i et feltnavn hoppes over, og feltnavnet stoppes under punkt 1 |
+| BH4 | middels | Et vindu ved «dager» besto i påstander regelen ikke gir, som «Kursen ligger 50 dager over snittet.» | Rettet: ordet for det som måles, må stå foran («snittet for», «sammenlignet med», «måles over»). «Kursen er MA50 høyere.» består fortsatt, og står som spørsmål 3 |
+| BH5 | middels | Spådom og råd med bare ord fra lista besto, som «Kursen blir høyere.», «Signalet peker opp.» og «Ut av aksjen nå.» | Rettet: «blir», «peker», «nå» og «gir» er ute av lista, og «til handel», «ut av aksjen», «inn i aksjen» og «betyr opp» står i `RAAD` og `GJETNING`. «Se på denne aksjen, ikke de andre.» består fortsatt: spørsmål 3 |
+| BH6 | middels | Naturlige varianter av formene falt på ett ord, som «gjennomsnittet», «bare» og «når» | Rettet: 16 vanlige ord er lagt til. Målt 30.11: de 20 tekstene som alt var stoppet i loggen, stoppes fortsatt av eldre grunner, og har ett ukjent ord til sammen |
+| ECH1, ECH2, VG3 | middels, lav, middels | Emoji, sifre utenom 0–9 og andre skriftsystemer besto, eller var ikke prøvd | Rettet: `andre_tegn` stopper tegn utenom bokstaver, 0–9 og vanlig tegnsetting, i kontrollen og visningen, med tester |
+| AA1 | middels | Visningen prøvde ikke tallene, så en eldre rad med et oppdiktet tall ville vist det med prikket strek | Rettet: `tall_utenfor_plassen` i visningen. Formene for mønstrene tas ut først. Ingen av de 454 tekstene treffes |
+| AA2 | middels | «resultat» ble stoppet som ukjent ord, mot avgjørelsen 05.10 i FR-603 | Rettet: «resultat» og «resultatet» står i lista |
+| VG2 | middels | Et ord kunne legges i lista uten at en test feilet | Rettet: avtrykket av lista og `ALDRI` i testfila |
+| BH7 | lav | Fet skrift rundt et tall, «Styrke: 2» og «2/3» ble stoppet | Rettet |
+| BH8 | lav | Kontrollen leste hele teksten foran for hvert tall, 3 s for 4000 tall | Rettet: bare 80 tegn på hver side, med test |
+| ECH3, ECH4 | lav | «opp-signal» besto, og «Trendsjekken» ble stoppet | Rettet: et ord med bindestrek er ett ord, og sjekknavnene står i lista |
+| AA3, AA4, AA5 | lav | Tallene 28 og ti, og fila lista står i, var feil i spesifikasjonen | Rettet her: 244 ord i `src/ordvakt.py`, og 12 tilpassede eldre tester |
+| AA6 | lav | Noen ord kontrollen leser i punkt 1, sto ikke i lista | Rettet for «rundt», «langt», «kursens» og «sjekkens». «godt», «veldig», «svært» og «særlig» er utelatt med vilje (`ALDRI`) |
+| VG5, VG8 | lav | «MA20» og mønstersetningene var ikke prøvd | Rettet, med tester |
+| BH9 | lav | `tredobl` og `firedobl` nås ikke lenger, og `_RAAD` importeres som privat navn | Står: ingen virkning |
+| ECH5 | lav | Teksten om dagen prøves bare mot rådlista i visningen | Står: utenfor storyen, som gjelder teksten om én aksje. Spørsmål 2 |
+| ECH6 | lav | Siden sier «kunne leses som et råd» også når grunnen er et ukjent ord | Står: ingen rad som finnes, treffes |
+| AA7 | lav | Tre av de tilpassede testene er litt videre enn før | Står: det de låste, er låst i den nye testfila |
+| AA8 | lav | Sprintstatusen sier backlog | Står: tas i føringen |
+| VG6 | lav | `raad_i` i visningen av teksten om én aksje er dekket av ordlista | Står: dobbel sikring |
+
+Uten funn: de 486 tekstene leseren laget med `tekst_om_aksjen` består alle,
+25 engelske og norske råd med ord utenfor lista stoppes, webserveren
+importerer bare `ki_visning` og `ordvakt` av KI-modulene (AD-10), og raden i
+loggen endres ikke (AD-7).
+
+## Spørsmål til gruppen
+
+1. **En lukket ordliste.** Teksten om én aksje kan bare bruke 244 ord, og et
+   ord utenfor stopper teksten for den aksjen den dagen. Ingen tekst som
+   finnes, treffes, men en modell som skriver friere enn formene, får flere
+   dager uten KI-tekst. *Forslag:* behold lista, og les `grunn` i KI-loggen
+   etter en uke for å se hvilke ord som stoppes.
+2. **Teksten om dagen (ECH5, lav).** Visningen prøver den bare mot rådlista,
+   fordi den har navn. Kontrollen for dagen har sine egne former.
+   *Forslag:* la det stå, og ta det som egen story hvis gruppen vil.
+3. **Det som fortsatt består (BH4 og BH5, lave rester).** «Kursen er MA50
+   høyere.» og «Se på denne aksjen, ikke de andre.» består. Kontrollen er
+   fortsatt grov (FR-603). *Forslag:* la det stå, og før nye setninger i
+   testfila når de dukker opp.
 
 ## Grenser
 
@@ -130,5 +186,5 @@ ekte basen lages på nytt
 - [x] De 454 tekstene som har bestått, består fortsatt punkt 2 og 3, og ingen mister visningen
 - [x] Bildene er tatt på nytt, og avtrykkene er regnet ut
 - [x] `ruff check` og `ruff format --check` er grønne
-- [ ] Gjennomgangen med fire roller er tatt, og regel 25 er fulgt
+- [x] Gjennomgangen med fire roller er tatt, og regel 25 er fulgt: begge de høye og alle på middels er rettet
 - [ ] CI er grønn, og PR-en er flettet låst til head-en

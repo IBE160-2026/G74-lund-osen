@@ -1429,9 +1429,9 @@ KI-teksten vises bare når grunnlaget i loggen (FR-604) stemmer med vurderingen
 som vises: samme styrke, samme retning og samme fortegn for de tre sjekkene.
 Ellers vises siden som en dag uten KI-tekst. Visningen stopper også en tekst med
 ord fra en egen, kortere liste om kjøp, salg og anbefaling, med ord fra
-rådlista i kontrollen, eller, for teksten om én aksje, med ord utenfor lista
-over ord teksten kan bruke (FR-603), selv om den besto kontrollen da den ble
-laget. Raden i loggen endres ikke.
+rådlista i kontrollen, eller, for teksten om én aksje, med ord eller tegn
+utenfor listene, eller et tall utenfor plassen sin (FR-603), selv om den besto
+kontrollen da den ble laget. Raden i loggen endres ikke.
 
 *Konsekvenser:*
 - Sjekkene er de samme med KI av og på, og det eneste som skiller sidene, er KI-teksten.
@@ -1453,18 +1453,22 @@ fra modellen:
    en tekst om retningen Blandet, og «ingen» er et vanlig ord.
 2. **Tallene.** Bare antall fra grunnlaget og regelens faste tall, som 50 i MA50,
    er lov, og bare der regelen bruker dem: vinduene ved «dager» eller
-   «børsdager» eller i «MA50», tre og styrken ved sjekkene eller styrken, og
-   terskelen ved «terskelen» eller «standardavvik». «Kursen steg med 3 i dag»
-   stoppes. Tall skrevet med ord sjekkes også. Desimaltall, prosent, enheter og
-   mengder som «doblet», «øre» og «million» stoppes alltid.
+   «børsdager» med ordet for det som måles foran («snittet for de siste 50
+   børsdagene»), eller i «MA50», og tre og styrken ved sjekkene eller etter
+   «styrken». Terskelen har ingen plass, fordi ingen form bruker den. «Kursen
+   steg med 3 i dag» og «Kursen falt 2 standardavvik» stoppes. Tall skrevet med
+   ord sjekkes også. Desimaltall, prosent, enheter og mengder som «doblet»,
+   «øre» og «million» stoppes alltid.
 3. **Råd.** Teksten har ingen ord fra rådlista i kontrollen, blant annet «bør»,
    «råd», «anbefal», «investerings-», «behold» og «verdt» (NFR-06). Teksten om
    én aksje kan dessuten bare bruke ordene i en lukket liste: ordene i formene
    prompten gir, ordene kontrollen leser, og ordene i tekstene som har bestått.
    Et ord utenfor lista stoppes, så et råd ikke består fordi ordene i det
-   mangler i rådlista, heller ikke på engelsk. Navn på aksjer og selskaper står
-   ikke i lista, fordi grunnlaget ikke har navn. Teksten om dagen (FR-607) har
-   navn og sine egne former, og bruker ikke lista.
+   mangler i rådlista, heller ikke på engelsk. Et ord med bindestrek er ett
+   ord. Tegn utenom bokstaver, sifrene 0–9 og vanlig tegnsetting stoppes også,
+   som emoji og andre skriftsystemer. Navn på aksjer og selskaper står ikke i
+   lista, fordi grunnlaget ikke har navn. Teksten om dagen (FR-607) har navn og
+   sine egne former, og bruker ikke lista.
 4. **Gjetning.** Teksten har ingen ord som gjetter eller spår, som «trolig»,
    «sannsynligvis», «kan tyde på», «antyde» og «forventes». Den nevner ingen
    årsak som ikke står i grunnlaget, som nyheter, kontrakter eller rapporter.
