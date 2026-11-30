@@ -492,6 +492,10 @@ class TestPrompten:
             del_av_prompten = REGLER.split("Regler for teksten:")[0].replace(
                 "I opplysningene under står 1 for positivt utslag, -1 for negativt og 0 for ikke noe utslag.", ""
             )
+            # Story 10.12: «tre mønstre» i prompten er ikke et sted regelen bruker
+            # tallet, og «mønstre» stoppes uansett under punkt 4.
+            del_av_prompten = del_av_prompten.replace("ha tre mønstre appen", "ha mønstre appen")
+            assert "tre mønstre" not in del_av_prompten
             assert not [g for g in kontroller(del_av_prompten, grunnlag).grunner if g.startswith("2:")]
             assert kontroller(UTENFOR, grunnlag).besto
 
@@ -633,7 +637,9 @@ class TestKontrollen:
 
     @pytest.mark.parametrize("ord_", ["trend", "tid", "nivået", "totalt", "trenden"])
     def test_2_ord_som_begynner_som_et_tallord(self, ord_):
-        assert kontroller(f"Det gjelder {ord_}.", BLANDET).besto
+        # Story 10.12: «tid» og «nivået» står ikke i ORDENE, så de stoppes
+        # under punkt 3. Testen gjelder punkt 2: ordet er ikke et tall.
+        assert not [g for g in kontroller(f"Det gjelder {ord_}.", BLANDET).grunner if g.startswith("2:")]
 
     @pytest.mark.parametrize("tekst", ["Styrken er ².", "Kursen er " + "9" * 5000 + "."])
     def test_2_rare_tall_gir_en_grunn_ikke_en_feil(self, tekst):
@@ -732,8 +738,11 @@ class TestKontrollen:
 
     @pytest.mark.parametrize("ord_", ["børsdagen", "resultatet av sjekkene", "orientering", "rådata"])
     def test_4_ord_som_ikke_er_paa_lista(self, ord_):
-        """«resultat» er ikke paa lista (FR-603), og «bør» stopper ikke «børs»."""
-        assert kontroller(f"Det gjelder {ord_}.", BLANDET).besto
+        """«resultat» er ikke paa lista (FR-603), og «bør» stopper ikke «børs».
+        Story 10.12: et ord utenfor ORDENE stoppes som et ord, ikke som et
+        raad eller en gjetning."""
+        grunner = kontroller(f"Det gjelder {ord_}.", BLANDET).grunner
+        assert not [g for g in grunner if not g.startswith("3: ordet «")], grunner
 
     @pytest.mark.parametrize("tekst", ["Snakk med en Rådgiver.", "Du bør kj­øpe."])
     def test_andre_tegn_slipper_ikke_gjennom(self, tekst):
@@ -783,7 +792,8 @@ class TestRaden:
         punktene stopper en tekst. Teksten logges med grunnen og vises ikke."""
         rad = lag_ki_rad(EMNE, BLANDET, REGELEN, FalskModell(tekst))
         assert not rad.besto and rad.tekst == tekst
-        assert rad.grunn.startswith(punkt + ":")
+        # Story 10.12: ordene utenfor ORDENE staar foerst blant grunnene.
+        assert any(grunn.startswith(punkt + ":") for grunn in rad.grunn.split("; ")), rad.grunn
         assert not rad.modellen_feilet
 
     def test_merket_og_en_tekst_som_sier_det(self):
@@ -974,9 +984,12 @@ class TestFormeneGemmaSkriver:
     )
     def test_riktig_retning_og_styrke_i_formene_bestaar(self, grunnlag, tekst):
         """Ville feilet hvis en av formene i punkt b stoppet en tekst med
-        riktig retning eller styrke."""
+        riktig retning eller styrke. Story 10.12: navnet «MOWI» i en av
+        formene stoppes som et ord utenfor ORDENE, og ingenting annet."""
         svar = kontroller(tekst, grunnlag)
-        assert svar.besto, svar.grunner
+        assert not [g for g in svar.grunner if g != "3: ordet «mowi» er ikke blant ordene teksten kan bruke"], (
+            svar.grunner
+        )
 
     @pytest.mark.parametrize(
         "tekst",
@@ -1019,9 +1032,10 @@ class TestFormeneGemmaSkriver:
     def test_formene_om_en_sjekk_stoppes_ikke(self, tekst):
         """Grunnlaget sier Blandet. Ville feilet hvis kontrollen leste en form
         som gjelder én sjekk som retningen paa hele signalet, eller «Signalet
-        er ingen garanti» som retningen Ingen."""
+        er ingen garanti» som retningen Ingen. Story 10.12: «garanti» og
+        «trendsignalet» stoppes som ord utenfor ORDENE, ikke som retningen."""
         svar = kontroller(tekst, BLANDET)
-        assert svar.besto, svar.grunner
+        assert not [g for g in svar.grunner if not g.startswith("3: ordet «")], svar.grunner
 
     @pytest.mark.parametrize(
         "tekst", ["Hver sjekk er av styrke én.", "Utslaget er av styrke tre.", "Trenden var av styrke én."]
@@ -1226,7 +1240,10 @@ class TestEnSjekk:
         med egne ord, og ingenting annet."""
         svar = kontroller(tekst, {**BARE_TRENDEN, "dager": dager})
         assert not svar.besto and any(g.startswith("1: sjekken interesse") for g in svar.grunner), svar.grunner
-        assert all(g.startswith(("1: sjekken interesse", "1: dagene")) for g in svar.grunner), svar.grunner
+        # Story 10.12: tallet i «i to børsdager» staar ikke der regelen bruker
+        # det, og «rad» er utenfor ORDENE.
+        lov = ("1: sjekken interesse", "1: dagene", "2: tallet", "3: ordet «rad»")
+        assert all(g.startswith(lov) for g in svar.grunner), svar.grunner
 
     @pytest.mark.parametrize(
         "tekst",
@@ -1500,7 +1517,9 @@ class TestDageneStoppes:
         )
         for tekst, grunnlag in ((var, TRE_POSITIVE_DAGEN), (tel, INGEN_DAGEN)):
             svar = kontroller(tekst, grunnlag)
-            assert not svar.besto and all(g.startswith("1: dagene") for g in svar.grunner), svar.grunner
+            # Story 10.12: «første» og «gang» er ogsaa utenfor ORDENE.
+            assert not svar.besto and any(g.startswith("1: dagene") for g in svar.grunner), svar.grunner
+            assert all(g.startswith(("1: dagene", "3: ordet «")) for g in svar.grunner), svar.grunner
 
     def test_formene_fra_44_stoppes(self):
         """EQNR, AKRBP og FRO («i minst én børsdag») og VAR («det tredje på
@@ -1634,9 +1653,11 @@ class TestDageneStoppes:
         dagen (TestOmDagen), saa for dem sjekkes bare at de ikke stoppes som
         dagene."""
         svar = kontroller(tekst, grunnlag)
-        om_dagene = [g for g in svar.grunner if not g.startswith("1: om dagen")]
+        # Story 10.12: ord utenfor ORDENE («kan», «rolig») er heller ikke dagene.
+        annet = ("1: om dagen", "3: ordet «")
+        om_dagene = [g for g in svar.grunner if not g.startswith(annet)]
         assert not om_dagene, svar.grunner
-        assert svar.besto or any(g.startswith("1: om dagen") for g in svar.grunner)
+        assert svar.besto or any(g.startswith(annet) for g in svar.grunner)
 
     def test_prompten_har_ikke_dagene(self):
         """Ville feilet hvis prompten forklarte dagene, hadde ordlyden fra

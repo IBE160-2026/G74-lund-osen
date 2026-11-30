@@ -363,12 +363,14 @@ class TestAksjesiden:
         from dataclasses import replace
 
         rad = next(r for r in radene if r.besto)
-        farlig = rad.tekst + " <script>x</script> & 'a'"
+        # Story 10.12: ordene i tillegget staar i ORDENE, saa vakta ikke
+        # stopper teksten foer malen faar den.
+        farlig = rad.tekst + " <i>stor</i> & 'en'"
         endret = [replace(r, tekst=farlig) if r is rad else r for r in radene]
         monkeypatch.setattr(demo, "les_radene", lambda: endret)
         demo.lag_demobase(demo_sti(), skriv=lambda _: None)
         side = klient.get(f"/aksje/{rad.emne.symbol}").data.decode("utf-8")
-        assert "<script>x</script>" not in side
+        assert "<i>stor</i>" not in side
         assert f'<p class="ki-tekst">{ki_tekst(farlig)}</p>' in side
 
     def test_knappen_skjuler_og_viser_teksten(self, klient, radene):

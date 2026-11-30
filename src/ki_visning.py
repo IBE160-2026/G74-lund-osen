@@ -15,8 +15,15 @@ KI-tekst (svar 3 kl. 15:53).
 En vakt paa vaar side (NFR-06): en tekst med «kjøp», «selg» eller «anbefal»
 vises ikke, selv om den besto kontrollen i FR-603. Den staar i loggen.
 
+Story 10.12 (G2 i kodegjennomgangen av v1, D-AA3): vakta stopper ogsaa det
+kontrollen stopper under punkt 3 i dag: ordene i RAAD, og for teksten om én
+aksje ord utenfor ORDENE (ordvakt.py). En rad som besto en eldre kontroll,
+proeves dermed mot dagens lister naar den vises. Raden i loggen endres ikke
+(AD-7), og ingen tekst lages paa nytt.
+
 Webserveren skriver aldri i loggen og kaller aldri en modell (AD-10), saa
-denne fila importerer verken ki_modell eller ki_lokal.
+denne fila importerer verken ki_modell, ki_lokal eller ki_kontroll. Listene
+leses fra ordvakt.py, som er ren logikk.
 
 Bryteren (FR-601, svar 4) er en informasjonskapsel. 8.10b flytter den til
 innstillingene og bruker samme kapsel.
@@ -31,6 +38,7 @@ from markupsafe import Markup, escape
 
 from dagsgrunnlag import for_promptversjon
 from kilogg import KIRad
+from ordvakt import raad_i, ukjente_ord
 from vurderingsdata import Vurdering
 
 KAPSEL = "ose_ki"
@@ -121,7 +129,8 @@ def bygg_ki_visning(rad: KIRad | None, vurdering: object, *, andre_har_rader: bo
     if not stemmer(rad.grunnlag, vurdering):
         return KIVisning(STEMMER_IKKE)
     tekst = unicodedata.normalize("NFC", rad.tekst).translate(_USYNLIGE)
-    if _VAKT.search(tekst):
+    # Story 10.12: ogsaa lista over raad og ordene teksten kan bruke.
+    if _VAKT.search(tekst) or raad_i(tekst) or ukjente_ord(tekst):
         return KIVisning(STOPPET_AV_VAKTEN)
     return KIVisning(VIST, tekst=rad.tekst, modell=_modellnavnet(rad))
 
@@ -234,7 +243,9 @@ def bygg_dagsvisning(rad: KIRad | None, grunnlag: Mapping[str, object] | None) -
     if rad.emne.slag != "dag" or _vanlig(rad.grunnlag) != _vanlig(grunnlag):
         return Dagsvisning()
     tekst = unicodedata.normalize("NFC", rad.tekst).translate(_USYNLIGE)
-    if _VAKT.search(tekst):
+    # Story 10.12: ogsaa lista over raad. Teksten om dagen har navn paa
+    # aksjer og bransjer, saa ORDENE gjelder ikke her.
+    if _VAKT.search(tekst) or raad_i(tekst):
         return Dagsvisning()
     # Gjennomgangen (VG5): modellen og tjenesten, som paa aksjesiden (FR-602).
     return Dagsvisning(tekst=rad.tekst, modell=_modellnavnet(rad))

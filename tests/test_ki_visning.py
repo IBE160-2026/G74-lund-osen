@@ -530,7 +530,8 @@ class TestStory816bDenValgteDagen:
     KI-teksten raden i KI-loggen for dagen, og bryteren tar deg tilbake til
     dagen. Mutantene står i spesifikasjonen 8.16b."""
 
-    DAGEN_TEKST = "Teksten for torsdag 22.10, ikke for siste dag."
+    # Story 10.12: bare ord fra ORDENE, saa vakta viser teksten.
+    DAGEN_TEKST = "Kursen ligger over snittet for de siste 50 børsdagene, ikke for siste dag."
 
     @pytest.fixture
     def dag(self, aksje):
