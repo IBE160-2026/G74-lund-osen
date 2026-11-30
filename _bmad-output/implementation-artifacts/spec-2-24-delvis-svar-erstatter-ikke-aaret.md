@@ -91,6 +91,18 @@ og 23; ingen migrering
 
    Da står serien i basen urørt, med tiden den hadde, og aksjen er ikke med
    blant de skrevne. Ellers skrives svaret som før.
+
+   *Endret 2026-11-30 under byggingen:* det andre vilkåret er **under
+   halvparten** av børsdagene basen har i året, ikke «færre enn». Med «færre
+   enn» feilet to tester i `tests/test_etterfyllingen_2_4.py`
+   (`test_eldre_rader_er_kildens_nye` og
+   `test_hullet_i_hovedindeksen_fylles_ogsaa`): de lagrer 64 rader og henter
+   så 63, fordi kilden ikke lenger har den eldste dagen. Regelen var for
+   streng, og testene er ikke rørt. En kort serie som mister en rad hos
+   kilden, ville dessuten låst seg: hvert senere svar ville hatt færre rader
+   enn basen. Et svar som mangler noen dager, rettes av neste fulle svar,
+   mens en serie som er låst, ikke retter seg selv. Punkt 3 og 4 under
+   gjelder med «under halvparten».
 2. **Hele svaret avvises for aksjen; dagens rad skrives ikke alene.** Lageret
    har bare `erstatt_serie`, og AD-5 sier at serien aldri skjøtes på: en rad
    fra et nytt svar ved siden av eldre rader blander to justeringsgrunnlag.
@@ -134,6 +146,85 @@ og 23; ingen migrering
 10. **Testene** står i `tests/test_delvis_svar_2_24.py`. Tilstandene lages av
     hentingen selv, med faste øyeblikk, og testene feiler før rettingen.
 
+## Resultatet
+
+- **Koden.** `MINST_BOERSDAGER = 175` og `_delvis_svar` i
+  `src/fetch_prices.py`, brukt i `skriv_til_basen` før `erstatt_serie`. Et
+  svar skrives ikke når det har færre enn 175 børsdager og under halvparten
+  av børsdagene basen har for aksjen fra og med norsk dato for `hentet`
+  minus 364 dager. Serien i basen leses bare når aksjen har en serie fra før
+  og svaret er under 175, så en vanlig kveld gir ingen ekstra lesing.
+  `_henting` sier til slutt hvilke aksjer som ikke ble skrevet til basen, med
+  samme råd som for aksjer som feilet. Lagrene, porten og migrasjonene er
+  ikke rørt.
+- **Dagens rad skrives ikke alene** (AD-5). Aksjen får kode 1, grunnen
+  `symbol_feilet` i kveldens rad, og et nytt forsøk samme kveld henter den.
+  Et fullt svar i forsøket bytter serien og skriver vurderingen over grunnen.
+- **Hjelpen.** `docs/hjelp.md` sier i svaret om hull i kursene at et svar med
+  bare en del av året ikke erstatter kursene som er lagret. README-en og
+  `docs/installasjon.md` er ikke endret: installasjonen sier alt at kode 1
+  betyr at noe som skulle vært hentet, mangler eller feilet.
+- **Testene.** `tests/test_delvis_svar_2_24.py` har 29 tester. Mot koden før
+  rettingen (`8ff27c2d`, med `git stash push src/ docs/`) feilet 11: de tre
+  om året, utskriften og koden i `TestDelvisSvar`, de to i `TestNyttForsoek`,
+  `test_en_under_kravet_skrives_ikke_naar_det_er_under_halvparten`, de tre
+  parametrene i `test_en_under_halvparten_skrives_ikke`, parameteren
+  `60-30-False` i `test_foerste_dag_i_aaret_teller_og_dagen_foer_ikke`, og
+  `test_les_inn_av_fila_med_det_delvise_svaret_erstatter_ikke_aaret`. De 18
+  som besto, er vakter for det som skal virke som før: de andre aksjene,
+  råfila, en aksje uten kurser, korte serier, et fullt svar, grensene som
+  skrives, og innlesingen. Den første utgaven av fila, med regelen «færre
+  enn», hadde 23 tester, og 9 feilet før rettingen.
+- **Kjørt etter rettingen**, i én pytest: den nye fila og 24 testfiler for
+  hentingen, lagrene, innlesingen, etterfyllingen, ettertiden, målingen,
+  demoen, meldingene, README-en og ruff: 1111 bestått og 16 hoppet over.
+  `--dokumentene` og hele settet er ikke kjørt lokalt.
+- **To ting som feilet underveis og er rettet i koden, ikke i testene.**
+  Lesingen av serien i basen sto først foran hvert svar, og
+  `test_en_feil_for_en_aksje_stopper_ikke_de_andre` i
+  `tests/test_ettertid_2_17.py` feilet; nå leses serien bare når det trengs.
+  Regelen «færre enn» stoppet de to testene i
+  `tests/test_etterfyllingen_2_4.py`; se endringen under punkt 1.
+- **Bildene og avtrykkene.** De endrede filene er `src/fetch_prices.py`,
+  `docs/hjelp.md` og den nye testfila. Ingen av dem står i fillistene bak
+  avtrykkene i `tests/test_docker.py`, så bildene er ikke tatt på nytt, og
+  avtrykkene står. Testene for avtrykk, bilder og hjelpen i
+  `tests/test_docker.py` er kjørt: 32 bestått.
+
+## Spørsmål til gruppen
+
+1. **Regelen: under halvparten.** Et svar med 174 børsdager mot 250 i basen
+   skrives, fordi det er over halvparten. Storyen sier «færre børsdager enn
+   kravet erstatter ikke kursene som er lagret». *Forslag:* la «under
+   halvparten» stå. Et svar som mangler noen dager, har nok til signalet (51
+   børsdager) og rettes av neste fulle svar, mens en strengere regel kan låse
+   en kort serie som mister en rad hos kilden. Vil gruppen ha en strengere
+   regel, er alternativet «færre enn i basen, med noen dagers slingring», og
+   da må de to testene i 2.4 vurderes.
+2. **Dagens rad.** Hele svaret avvises for aksjen, så kvelden får en rad med
+   grunn hvis ikke et nytt forsøk lykkes. *Forslag:* la det stå; å skrive
+   dagens rad alene bryter AD-5.
+3. **En serie som blir stående.** Gir kilden under halvparten kveld etter
+   kveld for en aksje, står serien i basen, hver kveld ender med kode 1, og
+   ingenting bytter den uten en endring for hånd. *Forslag:* la det stå til
+   det skjer; utskriften sier hvorfor.
+4. **Hovedindeksen.** `skriv_indeksen_til_basen` bytter også hele serien, og
+   et delvis svar for indeksen erstatter den som før. G6 gjelder kursene for
+   aksjene. *Forslag:* en egen liten story hvis gruppen vil ha samme regel
+   der; indeksen lagres bare fra første år i børskalenderen, så tallene blir
+   andre.
+5. **FR-406 og AD-5.** Begge sier at hver henting dekker minst 175
+   børsdager, og FR-406 sier «Etter en henting har basen for hvert symbol
+   nøyaktig radene i siste svar». Det siste gjelder ikke lenger for et delvis
+   svar. Dokumentene er ikke endret. *Forslag:* en linje i
+   `prd-endringslogg.md` og en datert merknad under AD-5: «Et svar med færre
+   enn 175 børsdager og under halvparten av børsdagene som er lagret for
+   samme år, erstatter ikke serien (story 2.24). En aksje uten kurser fra før
+   lagres med det svaret gir.» E9 i `deferred-work.md` kan da få `resolved`.
+6. **Linja til slutt i hentingen.** «N aksjer ble ikke skrevet til basen: …»
+   kommer nå også for en aksje porten avviser av en annen grunn. Før endte
+   den kjøringen med kode 1 uten en linje til slutt. *Forslag:* la det stå.
+
 ## Grenser
 
 - Ingen API-kall. `data/`, `.env` og `_privat/` røres ikke, og den ekte
@@ -146,17 +237,17 @@ og 23; ingen migrering
 
 ## Kontroll
 
-- [ ] Et svar med dagens rad og færre børsdager enn kravet erstatter ikke kursene som er lagret: radene i basen er de samme som før
-- [ ] Utskriften sier hva som skjedde, uten kurser (regel 16)
-- [ ] Kjøringen ender med kode 1, og råfila har svaret slik det kom (AD-6)
-- [ ] Et nytt forsøk samme kveld henter aksjen igjen, og et fullt svar bytter serien
-- [ ] En ny aksje uten kurser fra før lagres med det svaret gir
-- [ ] Et fullt svar erstatter serien som i dag
-- [ ] Grensene: 175 børsdager skrives, 174 skrives ikke når basen har flere i samme år, og et svar med like mange som basen skrives
-- [ ] `--les-inn` av en fil med et delvis svar erstatter ikke året, og samme fil kan leses inn to ganger som før
-- [ ] Testene feilet før rettingen
-- [ ] Ingen migrering, og ingen fil bak bildene er endret
-- [ ] Testfilene storyen rører, er grønne lokalt, og ruff er kjørt (regel 23)
+- [x] Et svar med dagens rad, færre børsdager enn kravet og under halvparten av det basen har i året, erstatter ikke kursene som er lagret: radene i basen er de samme som før
+- [x] Utskriften sier hva som skjedde, uten kurser (regel 16)
+- [x] Kjøringen ender med kode 1, og råfila har svaret slik det kom (AD-6)
+- [x] Et nytt forsøk samme kveld henter aksjen igjen, og et fullt svar bytter serien
+- [x] En ny aksje uten kurser fra før lagres med det svaret gir
+- [x] Et fullt svar erstatter serien som i dag
+- [x] Grensene: 175 børsdager skrives og 174 ikke når det er under halvparten; akkurat halvparten skrives og én under ikke; første dag i året teller og dagen før ikke (*endret 30.11 med regelen; var «174 skrives ikke når basen har flere i samme år, og et svar med like mange som basen skrives»*)
+- [x] `--les-inn` av en fil med et delvis svar erstatter ikke året, og samme fil kan leses inn to ganger som før
+- [x] Testene feilet før rettingen: 11 av 29 på `8ff27c2d`
+- [x] Ingen migrering, og ingen fil bak bildene er endret
+- [x] Testfilene storyen rører, er grønne lokalt, og ruff er kjørt (regel 23): 1111 bestått og 16 hoppet over (30.11 kl. 18:01–18:13)
 - [ ] Gjennomgangen er tatt
 - [ ] CI er grønn
 - [ ] Flettet
