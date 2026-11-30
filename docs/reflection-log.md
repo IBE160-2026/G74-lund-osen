@@ -3833,7 +3833,7 @@ Det vi lærte (forslag, som vi skriver om med egne ord i refleksjonsrapporten): 
 
 ## 30.11.2026 – 25.–30.11: en pause i arbeidet, og brukertest 2 utsatt til storyene er flettet
 
-*Joakim og Marian.* Oppføringen har bare det som står i dagsfilene `docs/ai-prompts/2026-11-24.md`, `2026-11-26.md` og `2026-11-30.md` og i commitene, og det gruppen sa 30.11. Der det står **Det vi lærte**, skriver gruppen selv. Claude Code har ikke skrevet meninger i gruppens navn.
+*Joakim og Marian.* Oppføringen har bare det som står i dagsfilene `docs/ai-prompts/2026-11-24.md`, `2026-11-26.md` og `2026-11-30.md` og i commitene, og det gruppen sa 30.11 kl. 14:10 og 15:41, som står ordrett i anførselstegn. Claude Code har ikke skrevet meninger i gruppens navn.
 
 **Det som skjedde**
 
@@ -3842,9 +3842,12 @@ Det vi lærte (forslag, som vi skriver om med egne ord i refleksjonsrapporten): 
 - Arbeidet startet igjen 30.11, med instruksjonen kl. 14:10 i `docs/ai-prompts/2026-11-30.md`. Den første storyen etter pausen, 2.25, ble flettet 30.11 kl. 14:46 (#181, `c1337a6c`).
 - Testdagen for brukertest 2 er ikke satt.
 
-**Gruppens egne ord** (30.11 kl. 14:10): «Claude var oppbrukt, så vi måtte vente til restart, og dermed ble det forsinkelser.»
+**Gruppens egne ord**
 
-**Det vi lærte:** *(skrives av gruppen, med egne ord)*
+- 30.11 kl. 14:10: «Claude var oppbrukt, så vi måtte vente til restart, og dermed ble det forsinkelser.»
+- 30.11 kl. 15:41: «Det ble rush i forhold til eksamen, som vi har brukt mye tid på å forberede, så det ble en tidsklemme. Men vi følte vi hadde kontroll, så vi prioriterte. Det meste er bygget, så innspurten kunne fortsette når vi var ferdige med de andre eksamenene.»
+
+**Det vi lærte** (gruppens egne ord, 30.11 kl. 15:41): «Ikke ha mye programmering rett i eksamensukene.»
 
 # Joakims oppføringer
 
