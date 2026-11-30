@@ -31,7 +31,7 @@
 # Rettet 2026-11-09 (gruppens svar 08.11 kl. 22:14): avgjoerelser som staar som en persons, som
 # «Marians beslutning», var gruppens, og svaret ble gitt i oekta for gruppen.
 generated: 09-24-2026 19:26
-last_updated: 30-11-2026 16:06
+last_updated: 30-11-2026 19:41
 project: G74-lund-osen
 project_key: NOKEY
 tracking_system: file-system
@@ -107,8 +107,9 @@ development_status:
   2-22-egen-kode-for-tatt-inn: done
   # Lagt til 2026-11-24 (kodegjennomgangen av v1, gruppens svar kl. 21:47). Etter brukertest 2.
   # Endret 2026-11-26 (gruppens svar kl. 22:22): flettes foer brukertest 2, ikke etter.
-  2-23-les-inn-egne-aksjer: backlog
-  2-24-delvis-svar-erstatter-ikke-aaret: backlog
+  2-23-les-inn-egne-aksjer: done
+  # 2026-11-30: bygget paa egen gren, gjennomgaatt og stoppet uten fletting (regel 25): PR 185, 4 paa middels aapne.
+  2-24-delvis-svar-erstatter-ikke-aaret: review
   2-25-tester-etter-kodegjennomgangen: done
   # Lagt til 2026-11-30 (spoersmaal 3 i 2.14, gruppens svar 24.11 kl. 21:47). Bygges med 8.18.
   2-26-eksdatoene-kan-listes: backlog
@@ -303,8 +304,12 @@ development_status:
   10-11-mest-av-bransjene-med-minst-to-aksjer: done
   # Lagt til 2026-11-24 (kodegjennomgangen av v1, gruppens svar kl. 21:47). Etter brukertest 2.
   # Endret 2026-11-26 (gruppens svar kl. 22:22): flettes foer brukertest 2, ikke etter.
-  10-12-kontrollen-fanger-tall-og-raad: backlog
-  10-13-boersdagen-kort-fortalt-paa-en-valgt-dag: backlog
-  10-14-utenfor-maalingen-i-hentingen: backlog
-  10-15-tomt-svar-gjelder-bare-den-ene-aksjen: backlog
+  # 2026-11-30: bygget paa egen gren, gjennomgaatt og stoppet uten fletting (regel 25): PR 182, 2 hoeye og 6 paa middels aapne.
+  10-12-kontrollen-fanger-tall-og-raad: review
+  # 2026-11-30: bygget paa egen gren, gjennomgaatt og stoppet uten fletting (regel 25): PR 183, 1 paa middels aapent.
+  10-13-boersdagen-kort-fortalt-paa-en-valgt-dag: review
+  # 2026-11-30: bygget paa egen gren, gjennomgaatt og stoppet uten fletting (regel 25): PR 186, 3 paa middels aapne.
+  10-14-utenfor-maalingen-i-hentingen: review
+  # 2026-11-30: bygget paa egen gren, gjennomgaatt og stoppet uten fletting (regel 25): PR 187, 3 paa middels aapne.
+  10-15-tomt-svar-gjelder-bare-den-ene-aksjen: review
   epic-10-retrospective: optional

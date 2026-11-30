@@ -2349,6 +2349,8 @@ Som **bruker med en egen aksje** vil jeg at rådet «Les den inn uten kall» vir
 
 **Avhenger av:** 2.11, 2.12. **Én økt:** ja.
 
+*Lagt til 2026-11-30:* 2.23 er flettet. PR #184 er squash-flettet i `77e2d3c7` 30.11 kl. 17:27, låst til head-en `64aa9708`, etter instruksjonen kl. 14:10 i `docs/ai-prompts/2026-11-30.md`, steg 5. CI var grønn i alle fire jobbene (run 46459864367), med 6339 bestått og 101 hoppet over i jobben `pytest`. Gjennomgangen hadde 9 funn, alle lave: ingen funn på middels eller høy grad sto åpne. Ingen migrering. Koden når kveldsjobben først 01.12.
+
 ### Story 2.24: Et delvis svar erstatter ikke et helt år med kurser
 
 *Lagt til 2026-11-24, etter instruksjonen kl. 21:54 i `docs/ai-prompts/2026-11-24.md` og gruppens svar kl. 21:47 på spørsmål 1 i `_bmad-output/implementation-artifacts/kodegjennomgang-v1.md`; rådet anbefalte det.* G6 (B-ECH1, middels, kjent fra `deferred-work.md`) fra kodegjennomgangen av v1. Storyen står i backlog og bygges **etter brukertest 2**, som den fjerde av storyene derfra. Ingen kode er endret.

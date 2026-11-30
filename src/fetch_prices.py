@@ -19,7 +19,9 @@ Story 2.1b: fila skrives foerst, i data/raa/ (AD-6), og deretter kursene til
 basen i data/db/ose.db, med samme hentet. Feiler basen, staar fila, og den kan
 leses inn senere uten kall: fetch_prices.py --les-inn <fil>. Innlesingen gaar
 samme vei til basen, skriver bare kurs og kursserie (aldri vurdering, AD-7),
-leser ingen noekkel og gjoer ingen kall.
+leser ingen noekkel og gjoer ingen kall. Story 2.23 (G5 i kodegjennomgangen
+av v1): innlesingen skriver for lista i basen paa boersdagen fila gjelder,
+saa en egen aksje som sto i lista den dagen, leses inn.
 
 Tid (AD-20, story 2.1): klokka leses en gang, i UTC, naar kjoeringen starter.
 Datoen i filnavnet og i intervallet er norsk kalenderdato for det oeyeblikket,
@@ -2044,6 +2046,23 @@ def hent_bare_indeksen(
     return ""
 
 
+def _lista_for_fila(base_sti: Path, hentet: datetime) -> tuple[Aksje, ...]:
+    """Lista innlesingen skriver for - story 2.23 (G5 i kodegjennomgangen av v1).
+
+    Aksjene i lista i basen paa boersdagen fila gjelder. Boersdagen regnes av
+    hentet i fila, som kjoer regner den av oeyeblikket: siste boersdag paa
+    eller foer norsk dato. Basen leses som i hentingen (lista_fra_basen):
+    uten migrering og skrivebeskyttet, og finnes den ikke, eller kan den ikke
+    leses, er lista AKSJEUNIVERS, som foer 2.23. Ligger hentet foer
+    boerskalenderen begynner, kan boersdagen ikke slaas opp, og lista er
+    ogsaa da AKSJEUNIVERS. Ingen kall og ingen noekkel."""
+    try:
+        dato = innevaerende_boersdag(norsk_dato(hentet))
+    except UtenforKalenderen:
+        return AKSJEUNIVERS
+    return lista_fra_basen(base_sti, dato)
+
+
 def les_inn(fil: Path, base_sti: Path, skriv: Callable[[str], None] = print) -> None:
     """Et oeyeblikksbilde som finnes, inn i basen uten kall - story 2.1b.
 
@@ -2058,6 +2077,11 @@ def les_inn(fil: Path, base_sti: Path, skriv: Callable[[str], None] = print) -> 
     kjoeringen ender med kode 1.
 
     Story 3.4: nekter en demobase foer fila leses.
+
+    Story 2.23 (G5 i kodegjennomgangen av v1): lista er den i basen for
+    boersdagen fila gjelder (_lista_for_fila), ikke de 15, saa en egen aksje
+    som sto i lista den dagen, leses inn, og raadet i _basen_feilet virker
+    for den. En aksje som ikke sto i lista den dagen, avvises som foer.
     """
     nekt_demobase(base_sti, skriv)
     fil = Path(fil)
@@ -2092,7 +2116,7 @@ def les_inn(fil: Path, base_sti: Path, skriv: Callable[[str], None] = print) -> 
     skriv(f"Leser inn {len(serier)} serier fra {fil.name}, hentet {hentet.isoformat()}.")
     for symbol, rader in serier.items():
         skriv(f"  {symbol}: {len(rader)} dager, {rader[0].dato.isoformat()} til {rader[-1].dato.isoformat()}")
-    skrevne = skriv_til_basen(base_sti, serier, hentet, fil, skriv)
+    skrevne = skriv_til_basen(base_sti, serier, hentet, fil, skriv, _lista_for_fila(base_sti, hentet))
     if skrevne:
         # Story 9.15 (D4): innlesingen regner ikke selv (spoersmaal 6 i 2.17).
         skriv(
