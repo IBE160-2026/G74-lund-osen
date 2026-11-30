@@ -221,17 +221,8 @@ class Valglager:
         return [Boersaksje(*r) for r in rader if r[0] not in opptatt][:grense]
 
     def omsetning(self, symbol: str) -> tuple[float | None, date | None]:
-        """Den siste målingen i omsetning (2.13): (median i NOK, dagen den ble
-        målt i Oslo), eller (None, None). Gjennomgangen (ECH7): har den siste
-        målingen feil, er medianen None, og en eldre måling brukes ikke."""
-        rad = self._t.execute(
-            "SELECT median_omsetning, maalt FROM omsetning WHERE symbol = ? ORDER BY maalt DESC LIMIT 1",
-            (symbol,),
-        ).fetchone()
-        if rad is None:
-            return None, None
-        maalt = datetime.fromisoformat(rad[1]).astimezone(OSLO).date()
-        return (float(rad[0]) if rad[0] is not None else None), maalt
+        """Den siste målingen i omsetning (2.13), se siste_maaling."""
+        return siste_maaling(self._t, symbol)
 
     # --- Skriving (bare oenske) ----------------------------------------
 
@@ -370,6 +361,23 @@ class Valglager:
                 (oenske_id, par if par is not None else oenske_id),
             )
             self._rydd_stjernene()
+
+
+def siste_maaling(tilkobling: sqlite3.Connection, symbol: str) -> tuple[float | None, date | None]:
+    """Den siste målingen i omsetning (2.13): (median i NOK, dagen den ble
+    målt i Oslo), eller (None, None). Gjennomgangen (ECH7): har den siste
+    målingen feil, er medianen None, og en eldre måling brukes ikke.
+    Story 10.14 (G12 i kodegjennomgangen av v1): flyttet hit fra
+    Valglager.omsetning uten endring, så hentingen kan lese den uten et
+    valglager. Bare lesing."""
+    rad = tilkobling.execute(
+        "SELECT median_omsetning, maalt FROM omsetning WHERE symbol = ? ORDER BY maalt DESC LIMIT 1",
+        (symbol,),
+    ).fetchone()
+    if rad is None:
+        return None, None
+    maalt = datetime.fromisoformat(rad[1]).astimezone(OSLO).date()
+    return (float(rad[0]) if rad[0] is not None else None), maalt
 
 
 def egne_i_lista(tilkobling: sqlite3.Connection) -> frozenset[str]:

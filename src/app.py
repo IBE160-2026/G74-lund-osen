@@ -2581,17 +2581,13 @@ def _valglager() -> valg.Valglager | None:
     return valg.Valglager(tilkobling, naa)
 
 
-def _omsetningen(lager: valg.Valglager, medianene: dict, symbol: str) -> tuple[float | None, date | None, bool]:
+def _omsetningen(medianene: dict, symbol: str) -> tuple[float | None, date | None, bool]:
     """Story 8.11c (spørsmål 9 i 8.11b): medianen for merket «Utenfor
-    målingen», den samme som i de ferdige listene. For en aksje som regnes av
-    kursene, er det medianen av kursene til den siste dagen med kurser;
-    ellers den siste målingen i omsetning (2.13), som før. Gir (median i NOK
-    eller None, dagen, regnet av kursene)."""
-    if symbol in medianene:
-        median, dag = medianene[symbol]
-        return median, dag, True
-    median, maalt = lager.omsetning(symbol)
-    return median, maalt, False
+    målingen», den samme som i de ferdige listene. Gir (median i NOK eller
+    None, dagen, regnet av kursene). Story 10.14 (G12 i kodegjennomgangen av
+    v1): utregningen står i ferdige_lister.omsetningen, som hentingen også
+    bruker."""
+    return ferdige_lister.omsetningen(g.tilkobling, medianene, symbol)
 
 
 def _medianene() -> dict:
@@ -2626,10 +2622,13 @@ def _egne_regnet() -> dict | None:
         # Story 9.28: en egen aksje som bare er tatt inn, står ikke som «Hentet».
         tatt_inn = _tatt_inn_uten_kurser()
         medianene = _medianene()
+        # Story 10.14 (G12 i kodegjennomgangen av v1): merket for aksjene i
+        # lista fra samme funksjon som hentingen sender merket til modellen med.
+        merkede = ferdige_lister.egne_utenfor(g.tilkobling, medianene)
         rader = []
         for aksje in lista:
             if aksje.symbol in egne:
-                omsetningen = _omsetningen(lager, medianene, aksje.symbol)
+                omsetningen = _omsetningen(medianene, aksje.symbol)
                 rader.append(
                     {
                         "symbol": aksje.symbol,
@@ -2643,13 +2642,13 @@ def _egne_regnet() -> dict | None:
                         else "hentet",
                         "kursene_kommer": tatt_inn.get(aksje.symbol),
                         "oenske": fjernes.get(aksje.symbol),
-                        "utenfor": valg.utenfor_maalingen(omsetningen[0]),
+                        "utenfor": aksje.symbol in merkede,
                         "omsetningen": omsetningen,
                     }
                 )
         for o in ventende:
             if o.handling == valg.FOLG:
-                omsetningen = _omsetningen(lager, medianene, o.symbol)
+                omsetningen = _omsetningen(medianene, o.symbol)
                 rader.append(
                     {
                         "symbol": o.symbol,
@@ -2775,7 +2774,7 @@ def folg_side():
     # 8.22: lista viser omsetningen for alle, så den regnes alltid.
     medianene = _medianene()
     if valgt is not None:
-        median, maalt, kursene = _omsetningen(lager, medianene, valgt.kode)
+        median, maalt, kursene = _omsetningen(medianene, valgt.kode)
         omsetning = {
             "median": median / 1_000_000 if median is not None else None,
             "maalt": maalt,

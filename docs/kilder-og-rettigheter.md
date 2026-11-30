@@ -2,7 +2,7 @@
 title: "Kilder og rettigheter"
 status: aktiv
 created: 2026-09-20
-updated: 2026-11-24T15:57
+updated: 2026-11-30T20:49
 ---
 
 # Kilder og rettigheter
@@ -361,6 +361,8 @@ tjeneste står likevel her, fordi story 4.1 krever dem, og fordi godkjenningen
 skal kunne brukes hvis artikkeltekst sendes senere (plan A).
 
 *Lagt til 2026-10-21 (gruppens svar kl. 23:51, under «Prioritering» og story 10.1 i `epics.md`):* «Bare egne resultater». I den nye promptversjonen får modellen bare våre egne resultater. I tillegg til det den får i dag, fortegnet for de tre sjekkene, styrken og retningen (`ki_grunnlag` i `src/ki_grunnlag.py`), er det hvor lenge signalet har vært slik, retningen på hovedindeksen og børsometeret (8.6) når det er bygget. Modellen får ingen kurser, volumer, prosenter eller forholdstall, heller ikke tallene som står på siden. Teksten kan vise til tallene på siden uten å gjenta dem, og hvert tall i teksten kontrolleres fortsatt mot grunnlaget. Delen av linja 2026-10-21 kl. 22:57 om «tallene som alt står på siden» gjelder ikke lenger, og det åpne punktet i den er lukket. Grunnlaget holder seg innenfor avgjørelsen 04.10 (fortegn, styrke, retning og antall), som står, og EODHD spørres ikke. Fra den nye versjonen får grunnlaget for én aksje et antall (dagene), ulikt linja 15.10 (svar 10 kl. 15:53), der grunnlaget for én aksje er uten antall.
+
+*Lagt til 2026-11-30 (gruppens svar kl. 20:34–20:40; G13 i kodegjennomgangen av v1 og story 10.14):* Prompten for dagen sender også selskapsnavn for aksjene i lista som skilte seg ut, høyst fem, og bransjenavn for bransjene med minst to aksjer med en endring, også til skytjenestene. For en egen aksje som siden merker «Utenfor målingen», sendes merket med. Merket er vårt eget resultat, ikke en verdi fra EODHD.
 
 Alt under er lest 04.10.2026.
 

@@ -31,6 +31,13 @@ eller tall fra kildene (regel 16).
 
 Ingen kall til EODHD gaar herfra: steget leser bare basen.
 
+Story 10.14 (G12 i kodegjennomgangen av v1): en egen aksje som siden merker
+«Utenfor målingen», sendes med merket (ki_grunnlag), saa prompten ber modellen
+si at grensene ikke er maalt paa den. Regelen er den siden bruker
+(ferdige_lister.egne_utenfor): bare egne aksjer, med omsetningen under 32
+MNOK eller ikke maalt. Foer 10.14 ble merket aldri sendt. Prompten er ikke
+endret, saa versjonen staar.
+
 Story 10.2e: grunnlaget faar dagen (lag_dagsbilde i ki_grunnlag.py), med
 kursene, indeksen og de lagrede vurderingene fra basen. Bare fortegn og
 antall sendes.
@@ -77,6 +84,7 @@ from urllib.parse import urlsplit
 
 from dotenv import dotenv_values
 
+import ferdige_lister
 import ki_anthropic
 import ki_gemini
 import ki_openai
@@ -218,20 +226,46 @@ def _kursene(tilkobling, lista: tuple[Aksje, ...]):
     return serier, indeksserie
 
 
+def _utenfor_maalingen(tilkobling, skriv: Callable[[str], None]) -> frozenset[str]:
+    """Story 10.14 (G12 i kodegjennomgangen av v1): aksjene som sendes med
+    merket «Utenfor målingen», fra samme funksjon som siden bruker for merket
+    (ferdige_lister.egne_utenfor). Bare lesing, og ingen kall. Kan omsetningen
+    ikke leses, sendes ingen med merket, som paa siden, som da ikke viser
+    det, og utskriften sier det. Tekstene lages likevel (NFR-04)."""
+    try:
+        return ferdige_lister.egne_utenfor(tilkobling)
+    except (sqlite3.Error, ValueError) as feil:
+        skriv(
+            f"KI-teksten: omsetningen kunne ikke leses ({type(feil).__name__}), så ingen aksje får merket "
+            "«Utenfor målingen» i tekstene i kveld."
+        )
+        return frozenset()
+
+
 def _grunnlagene(
-    tilkobling, vurderinger: SqliteVurderingslager, dato: date, lista: tuple[Aksje, ...], mangler
+    tilkobling,
+    vurderinger: SqliteVurderingslager,
+    dato: date,
+    lista: tuple[Aksje, ...],
+    mangler,
+    skriv: Callable[[str], None] = print,
 ) -> dict[str, Mapping[str, object]]:
     """Grunnlaget med dagen for hver aksje som mangler raden - story 10.2e.
     Kursene, indeksen og vurderingene leses fra basen, og bare fortegn og
-    antall kommer med (ki_grunnlag)."""
+    antall kommer med (ki_grunnlag). Story 10.14: og merket «Utenfor
+    målingen» for aksjene siden merker."""
     serier, indeksserie = _kursene(tilkobling, lista)
+    # Story 10.14: leses én gang, og bare naar minst én aksje mangler raden.
+    utenfor = _utenfor_maalingen(tilkobling, skriv) if mangler else frozenset()
     grunnlagene = {}
     for aksje, vurdering in mangler:
         tidligere = vurderinger.les_periode(aksje.symbol, date.min, dato)
         dagen = lag_dagsbilde(aksje, dato, vurdering, tidligere, lista, serier, indeksserie)
         # Story 10.9: de tre moenstrene, av de samme radene og kursene.
         moenstrene = lag_moenstrene(dato, vurdering, tidligere, serier.get(aksje.symbol, []), indeksserie)
-        grunnlagene[aksje.symbol] = ki_grunnlag(vurdering, utenfor_maalingen=False, dagen=dagen, moenstrene=moenstrene)
+        grunnlagene[aksje.symbol] = ki_grunnlag(
+            vurdering, utenfor_maalingen=aksje.symbol in utenfor, dagen=dagen, moenstrene=moenstrene
+        )
     return grunnlagene
 
 
@@ -410,7 +444,7 @@ def lag_ki_tekster(
         # Story 10.15 (G11 i kodegjennomgangen av v1): aksjene paa rad der
         # feilen gjaldt bare det ene svaret.
         paa_rad: list[str] = []
-        grunnlagene = _grunnlagene(tilkobling, vurderinger, dato, lista, mangler)
+        grunnlagene = _grunnlagene(tilkobling, vurderinger, dato, lista, mangler, skriv)
         for aksje, vurdering in mangler:
             emne = Emne.aksje(aksje.symbol, dato)
             if skrivbar() != dato:

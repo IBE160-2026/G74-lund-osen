@@ -24,7 +24,7 @@ from dataclasses import dataclass
 from datetime import date, datetime
 
 from omsetningsregning import regn_ut, vindu
-from valg import BRANSJENE, GRENSE_MNOK, OSLO, TAK, utenfor_maalingen
+from valg import BRANSJENE, GRENSE_MNOK, OSLO, TAK, egne_i_lista, siste_maaling, utenfor_maalingen
 
 # Story 8.22 (gruppens svar 10.11 kl. 13:38, 14:43 og 15:22): alle aksjene i
 # lista over Oslo Børs, utenom MULTI og SCOIN, med bransjen fra kontrollsjekken
@@ -681,3 +681,36 @@ def medianene(tilkobling: sqlite3.Connection | None) -> dict[str, tuple[float | 
             dag = None
         ut[symbol] = (medianer.get(symbol), dag)
     return ut
+
+
+def omsetningen(tilkobling: sqlite3.Connection, medianer: dict, symbol: str) -> tuple[float | None, date | None, bool]:
+    """Story 8.11c (spørsmål 9 i 8.11b): medianen for merket «Utenfor
+    målingen», den samme som i de ferdige listene. For en aksje som regnes av
+    kursene (medianer, fra medianene()), er det medianen av kursene til den
+    siste dagen med kurser; ellers den siste målingen i omsetning (2.13).
+    Gir (median i NOK eller None, dagen, regnet av kursene).
+    Story 10.14 (G12 i kodegjennomgangen av v1): flyttet hit fra
+    app._omsetningen uten endring, så siden og hentingen leser den samme.
+    Reiser sqlite3.Error, og ValueError for en måling som ikke kan leses."""
+    if symbol in medianer:
+        median, dag = medianer[symbol]
+        return median, dag, True
+    median, maalt = siste_maaling(tilkobling, symbol)
+    return median, maalt, False
+
+
+def egne_utenfor(tilkobling: sqlite3.Connection, medianer: dict | None = None) -> frozenset[str]:
+    """Story 10.14 (G12 i kodegjennomgangen av v1): de egne aksjene i lista
+    som merkes «Utenfor målingen». Én regel for merket på siden (app.py) og
+    for merket hentingen sender til modellen (ki_tekst.py): aksjen er tatt
+    inn fra et ønske (valg.egne_i_lista), og omsetningen() er under
+    GRENSE_MNOK eller ikke målt (valg.utenfor_maalingen). De 15 er målt
+    (malinger.md §36) og er aldri med. medianer er medianene() når kalleren
+    alt har regnet dem. Uten egne aksjer regnes de ikke. Bare lesing.
+    Reiser som omsetningen()."""
+    egne = egne_i_lista(tilkobling)
+    if not egne:
+        return frozenset()
+    if medianer is None:
+        medianer = medianene(tilkobling)
+    return frozenset(s for s in egne if utenfor_maalingen(omsetningen(tilkobling, medianer, s)[0]))
