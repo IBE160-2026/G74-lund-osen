@@ -177,6 +177,35 @@ NFR-06, AD-7, AD-13, regel 3, 16, 19, 20, 22 og 23; ingen migrering
   eller en skytjeneste skriver setningen når prompten ber om den. Kvoten er
   ikke lest i denne økta, fordi økta ikke skulle gjøre API-kall.
 
+## Gjennomgangen 30.11
+
+Én leser, bare med lesing, i fire roller: Blind Hunter, Edge Case Hunter,
+Acceptance Auditor og Verification Gap. Den kjørte ikke pytest. 11 funn:
+ingen høye, 3 på middels og 8 lave. **Funnene på middels står åpne, og
+storyen er stoppet her uten å flettes** (regel 25 og instruksjonen 30.11,
+steg 5). PR #186 står åpen.
+
+| Id | Grad | Funnet | Status |
+|---|---|---|---|
+| AA1 | middels | `docs/kilder-og-rettigheter.md`, «Hva som sendes», lister fortegn, styrke, retning og antall som alt modellen får. Fra 10.14 sendes også merket, også til skytjenestene, og det sier i praksis at aksjen er en egen aksje med lav eller ukjent omsetning | Åpent: spørsmål 5. Gruppen skriver fila selv |
+| AA2 | middels | Ingen ekte modell er prøvd med linja om merket i prompten. Kontrollen krever ikke setningen, og den slipper bare «aksjene (som) grensene er målt på». Skriver modellen noe annet om aksjene, stoppes teksten, og en egen aksje som før fikk KI-tekst, kan stå uten | Åpent: spørsmål 1. Kan ikke prøves uten et kall til en modell |
+| VG1 | middels | Grenen for `sqlite3.Error` når omsetningen ikke kan leses, har ingen test: bare `ValueError` prøves | Åpent: en test til |
+| ECH1 | lav | En egen aksje som fjernes samme kveld, er i kveldens liste, men ikke blant de egne, og får KI-tekst uten merket i et nytt forsøk | Står |
+| BH1 | lav | Andre unntak enn de to fanges ikke der, så alle KI-tekstene faller den kvelden. Hentingen stopper ikke | Står |
+| BH2 | lav | `medianene()` gir en tom dict ved en basefeil, uten linje i utskriften, som siden | Står |
+| AA3 | lav | Docstringen i `ki_grunnlag.py` og en setning i hjelpen sier fortsatt «utenfor de 15» | Står til gruppen har svart på spørsmål 2 |
+| AA5 | lav | Hjelpen sier «så teksten sier det samme som merket», som ikke er sikret | Står: følger spørsmål 1 |
+| VG2 | lav | At omsetningen ikke leses når ingen aksje mangler raden, er ikke låst | Står |
+| VG3 | lav | En henting i en test sjekkes ikke for kode 0 | Står |
+| BH3 | lav | Siden leser omsetningen to ganger per egen aksje | Står |
+
+Uten funn: de flyttede funksjonene er ordrett de samme, siden gir samme
+merke som før i alle tilfellene leseren gikk gjennom, webserveren importerer
+ingen KI-modul gjennom `ferdige_lister` eller `valg` (AD-10), oppslaget
+skriver ikke i basen, `merke` er bare den faste teksten uten omsetningstall,
+promptversjonen står riktig som 6, og seks av de sju mutantene leseren
+prøvde ved lesing, felles av testene.
+
 ## Spørsmål til gruppen
 
 1. **Kontrollen krever ikke setningen.** `ki_kontroll.kontroller` leser ikke
@@ -236,6 +265,6 @@ NFR-06, AD-7, AD-13, regel 3, 16, 19, 20, 22 og 23; ingen migrering
 - [x] Ingen migrering, og hentingen skriver ikke noe nytt i basen utenom `merke` i grunnlaget
 - [x] Bildene er like i den andre av to kjøringer (18 like og 2 ulike i den første), og avtrykkene er regnet ut på nytt
 - [x] ruff og testfilene storyen rører, er grønne lokalt: 1454 bestått, og 501 bestått og 16 hoppet over, på `f8d0c408`
-- [ ] Gjennomgangen er tatt
+- [x] Gjennomgangen er tatt. Tre funn på middels står åpne, så storyen er stoppet (regel 25): spørsmål 1 og 5, og en test for basefeilen
 - [ ] CI er grønn i alle jobbene
 - [ ] Flettet
