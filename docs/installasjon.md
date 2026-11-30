@@ -2,7 +2,7 @@
 title: "Installasjonen"
 status: aktiv
 created: 2026-11-08
-updated: 2026-11-24T15:27
+updated: 2026-11-30T19:05
 ---
 
 # Installasjonen
@@ -334,7 +334,7 @@ Så hentes det som vanlig. Med uv når hentingen Ollama på http://127.0.0.1:114
 docker compose --profile ki down
 ```
 
-Hentingen sjekker først at Ollama svarer og har modellen. Gjør den ikke det, lages ingen KI-tekst, og utskriften sier hvorfor. Start Ollama og kjør samme kommando igjen samme kveld, før midnatt: da lages tekstene. Har basen dagens kurs for alle aksjene, gir det 0 kall til EODHD. Mangler noen aksjer dagens kurs, gjør samme kommando et nytt forsøk for dem, og det bruker kall. Svarer Ollama, men modellen feiler for en aksje, får aksjen en rad om det, og modellen kalles ikke for resten av aksjene den kvelden. De får en rad om at modellen ikke ble kalt. Radene står, så ingen av dem får tekst den dagen (FR-604).
+Hentingen sjekker først at Ollama svarer og har modellen. Gjør den ikke det, lages ingen KI-tekst, og utskriften sier hvorfor. Start Ollama og kjør samme kommando igjen samme kveld, før midnatt: da lages tekstene. Har basen dagens kurs for alle aksjene, gir det 0 kall til EODHD. Mangler noen aksjer dagens kurs, gjør samme kommando et nytt forsøk for dem, og det bruker kall. Svarer Ollama, men modellen feiler for en aksje, får aksjen en rad om det. Et tomt svar gjelder bare den ene aksjen: tekstene for de andre aksjene og for dagen lages som vanlig. Et tidsavbrudd, eller at Ollama ikke svarer lenger, gjelder tjenesten: da kalles modellen ikke for resten av aksjene den kvelden, og de får en rad om at modellen ikke ble kalt. Det samme skjer etter tre slike på rad, altså tre svar uten tekst etter hverandre. Radene står, så en aksje med en slik rad får ikke tekst den dagen (FR-604).
 
 Slå av KI-teksten: sett `OSE_KI_TJENESTE=av` i `.env`.
 
@@ -372,7 +372,7 @@ Det du bør vite før du slår den på:
 - **Nøkkelen skal aldri deles.** Den står bare i `.env`, som aldri committes, og sendes bare til tjenesten den hører til, i en header. Appen skriver den aldri ut.
 - **Du må ikke ha sagt ja til at tjenesten trener på innholdet.** Vilkårene vi har lest, sier at det som sendes gjennom API-et, ikke brukes til trening uten samtykke. For Gemini gjelder det i EØS også gratisnøkkelen. Sitatene står i [`docs/kilder-og-rettigheter.md`](kilder-og-rettigheter.md), «Betingelse 4 og KI-tjenestene (2026-10-04)».
 
-Det er én tjeneste per henting. Hentingen sjekker nøkkelen før noe sendes. Mangler den, eller har den tegn som ikke kan sendes, for eksempel et mellomrom inne i den, skrives ingen rader i KI-loggen, og utskriften sier hvilken variabel det gjelder. Legg den inn og kjør samme kommando igjen samme kveld, før midnatt: da lages tekstene. Har basen dagens kurs for alle aksjene, gir det 0 kall til EODHD. Feiler tjenesten for én aksje, for eksempel fordi nøkkelen er feil, kalles den ikke for resten av aksjene den kvelden, og alle får en rad i KI-loggen om det. Radene står, så ingen av dem får tekst den dagen, heller ikke om du retter det og henter igjen samme kveld (FR-604). Hentingen går ikke over til en annen tjeneste, så grunnlaget sendes aldri til en tjeneste du ikke har valgt. Utskriften sier hvilken tjeneste teksten lages av. Kursene hentes som før.
+Det er én tjeneste per henting. Hentingen sjekker nøkkelen før noe sendes. Mangler den, eller har den tegn som ikke kan sendes, for eksempel et mellomrom inne i den, skrives ingen rader i KI-loggen, og utskriften sier hvilken variabel det gjelder. Legg den inn og kjør samme kommando igjen samme kveld, før midnatt: da lages tekstene. Har basen dagens kurs for alle aksjene, gir det 0 kall til EODHD. Feiler tjenesten for én aksje, for eksempel fordi nøkkelen er feil, tjenesten ikke svarer, eller kvoten hos dem er brukt, kalles den ikke for resten av aksjene den kvelden, og alle får en rad i KI-loggen om det. Radene står, så ingen av dem får tekst den dagen, heller ikke om du retter det og henter igjen samme kveld (FR-604). Et tomt svar, et svar som ble kortet av, eller et avslag gjelder bare den ene aksjen: den får en rad om det, og de andre aksjene og dagen får teksten sin. Etter tre slike på rad kalles tjenesten ikke for resten. Hentingen går ikke over til en annen tjeneste, så grunnlaget sendes aldri til en tjeneste du ikke har valgt. Utskriften sier hvilken tjeneste teksten lages av. Kursene hentes som før.
 
 Slå av KI-teksten: sett `OSE_KI_TJENESTE=av` i `.env`.
 

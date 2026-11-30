@@ -240,7 +240,8 @@ class TestSiden:
     @pytest.mark.parametrize(
         "endret, ord_",
         [
-            (dict(tekst=None, besto=False, grunn="modellen feilet"), "modellen svarte ikke"),
+            # Story 10.15 (gruppens svar 30.11 kl. 20:34-20:40): foer «modellen svarte ikke».
+            (dict(tekst=None, besto=False, grunn="modellen feilet"), "modellen ga ingen tekst da hentingen gikk"),
             (dict(besto=False, grunn="1: retningen"), "teksten sa mer enn regelen"),
         ],
     )

@@ -56,6 +56,15 @@ etter tekstene for hver aksje, med ett kall til modellen per boersdag
 ki_dagen.py, og raden har emnet Emne.dagen. Finnes raden, staar den. Sjekken
 foer foerste kall gjelder ogsaa naar bare teksten om dagen mangler, og feilet
 modellen for en aksje, kalles den ikke for dagen.
+
+Story 10.15 (G11 i kodegjennomgangen av v1, gruppens svar 24.11 kl. 21:47):
+bare en feil som gjelder tjenesten, stopper resten: tidsavbrudd, nettfeil,
+en status fra tjenesten, ogsaa en avvist noekkel. En feil som gjelder det
+ene svaret (et tomt svar, et svar som ble kortet av, et avslag), gir aksjen
+en rad om det, og modellen kalles for neste aksje og for dagen. Slaget
+kommer fra lag_ki_rad_med_slag, aldri fra teksten i grunnen. Etter
+GRENSE_PAA_RAD slike svar paa rad kalles modellen ikke for resten, saa en
+modell som svarer tomt hver gang, ikke kalles én gang per aksje.
 """
 
 import sqlite3
@@ -79,7 +88,7 @@ from ki_dagen import dagsrad_uten_kall, lag_dagsrad
 from ki_gemini import GeminiModell
 from ki_grunnlag import ki_grunnlag, lag_dagsbilde
 from ki_lokal import STANDARD_URL, OllamaModell
-from ki_modell import Modell, lag_ki_rad
+from ki_modell import SVARET, TJENESTEN, Modell, lag_ki_rad_med_slag
 from ki_openai import OpenAIModell
 from kilogg import Emne, IkkeInnevaerendeBoersdag, KIRad
 from kursdata import AKSJEUNIVERS, Aksje
@@ -99,6 +108,10 @@ MED_NOEKKEL = {
 # Adressene som er paa maskinen eller i compose. En annen adresse sender
 # prompten dit, og hentingen sier fra (gjennomgangen av PR F, BH13).
 LOKALE_VERTER = ("127.0.0.1", "localhost", "::1", "ollama")
+# Story 10.15 (G11 i kodegjennomgangen av v1): saa mange svar uten tekst paa
+# rad, av slaget som gjelder bare det ene svaret, foer modellen ikke kalles
+# for resten av aksjene og dagen.
+GRENSE_PAA_RAD = 3
 
 _NOEKLER = (
     "OSE_KI_TJENESTE",
@@ -324,6 +337,10 @@ def lag_ki_tekster(
     if modell is None:
         return True
     besto = stoppet = feilet = sto = 0
+    # Story 10.15 (G11 i kodegjennomgangen av v1): feilene som gjaldt bare det
+    # ene svaret, og om grensen for slike paa rad ble naadd, til utskriften.
+    bare_svaret = 0
+    naadde_grensen = False
     # Story 10.6: hva som skjedde med teksten om dagen, til utskriften.
     om_dagen: str | None = None
 
@@ -390,6 +407,9 @@ def lag_ki_tekster(
             )
             return False
         feilet_for: str | None = None
+        # Story 10.15 (G11 i kodegjennomgangen av v1): aksjene paa rad der
+        # feilen gjaldt bare det ene svaret.
+        paa_rad: list[str] = []
         grunnlagene = _grunnlagene(tilkobling, vurderinger, dato, lista, mangler)
         for aksje, vurdering in mangler:
             emne = Emne.aksje(aksje.symbol, dato)
@@ -397,9 +417,17 @@ def lag_ki_tekster(
                 raise IkkeInnevaerendeBoersdag(dato.isoformat())
             grunnlag = grunnlagene[aksje.symbol]
             if feilet_for is None:
-                rad = lag_ki_rad(emne, grunnlag, regeltekst(vurdering), modell)
-                if rad.modellen_feilet:
+                rad, slag = lag_ki_rad_med_slag(emne, grunnlag, regeltekst(vurdering), modell)
+                if slag == TJENESTEN:
                     feilet_for = aksje.symbol
+                elif slag == SVARET:
+                    bare_svaret += 1
+                    paa_rad.append(aksje.symbol)
+                    if len(paa_rad) >= GRENSE_PAA_RAD:
+                        feilet_for = f"{', '.join(paa_rad[:-1])} og {paa_rad[-1]}"
+                        naadde_grensen = True
+                else:
+                    paa_rad.clear()
             else:
                 rad = _rad_uten_kall(emne, vurdering, grunnlag, modell, feilet_for)
             if not logg.skriv(rad):
@@ -446,6 +474,14 @@ def lag_ki_tekster(
         f"KI-tekst for børsdagen {dato.isoformat()} ({modell.tjeneste}, {modell.modell}): "
         f"{besto} besto kontrollen, {stoppet} ble stoppet av kontrollen, og modellen feilet "
         f"for {feilet}."
+        # Story 10.15 (G11 i kodegjennomgangen av v1): bare naar det har skjedd.
+        + (
+            f" For {bare_svaret} av dem gjaldt det bare det ene svaret: et tomt svar, et svar som ble "
+            "kortet av, eller et avslag."
+            if bare_svaret
+            else ""
+        )
+        + (f" Etter {GRENSE_PAA_RAD} slike på rad ble modellen ikke kalt for resten." if naadde_grensen else "")
         + (f" {sto} rader sto fra før og er ikke laget på nytt." if sto else "")
         + (f" Teksten om dagen: {om_dagen}." if om_dagen else "")
     )
