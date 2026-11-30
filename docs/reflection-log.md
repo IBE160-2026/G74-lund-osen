@@ -3831,6 +3831,21 @@ Det vi lærte (forslag, som vi skriver om med egne ord i refleksjonsrapporten): 
 
 ---
 
+## 30.11.2026 – 25.–30.11: en pause i arbeidet, og brukertest 2 utsatt til storyene er flettet
+
+*Joakim og Marian.* Oppføringen har bare det som står i dagsfilene `docs/ai-prompts/2026-11-24.md`, `2026-11-26.md` og `2026-11-30.md` og i commitene, og det gruppen sa 30.11. Der det står **Det vi lærte**, skriver gruppen selv. Claude Code har ikke skrevet meninger i gruppens navn.
+
+**Det som skjedde**
+
+- Siste commit før pausen var 25.11 kl. 00:39 (`db753a9c`), Utført-linja for instruksjonen 24.11 kl. 21:54.
+- 26.11 kl. 22:22 bestemte gruppen at brukertest 2 utsettes til alle storyene fra kodegjennomgangen av v1 og 2.14 er flettet. Rådet anbefalte det. Svaret erstatter svaret 24.11 kl. 21:47 om å flette etter testen. Det ble ført 26.11 kl. 22:24–22:26 i fire commits (`68261ea2`, `2099121d`, `018833fb` og `a04a3695`), som lå lokalt og ble pushet 30.11.
+- Arbeidet startet igjen 30.11, med instruksjonen kl. 14:10 i `docs/ai-prompts/2026-11-30.md`. Den første storyen etter pausen, 2.25, ble flettet 30.11 kl. 14:46 (#181, `c1337a6c`).
+- Testdagen for brukertest 2 er ikke satt.
+
+**Gruppens egne ord** (30.11 kl. 14:10): «Claude var oppbrukt, så vi måtte vente til restart, og dermed ble det forsinkelser.»
+
+**Det vi lærte:** *(skrives av gruppen, med egne ord)*
+
 # Joakims oppføringer
 
 Denne seksjonen er tom med vilje, og den skal fylles ut av Joakim.
