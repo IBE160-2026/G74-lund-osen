@@ -122,6 +122,93 @@ NFR-06, AD-7, AD-13, regel 3, 16, 19, 20, 22 og 23; ingen migrering
    selv med en egen aksje i lista og en falsk modell som husker prompten
    (D-VG3).
 
+## Resultatet
+
+- **Feilen** sto i `_grunnlagene` i `src/ki_tekst.py`: kallet til
+  `ki_grunnlag` hadde `utenfor_maalingen=False` fast. Nå spør
+  `_utenfor_maalingen` der `ferdige_lister.egne_utenfor` én gang per kjøring,
+  og hver aksje får svaret for seg.
+- **Den felles regelen** er `egne_utenfor` i `src/ferdige_lister.py`: de egne
+  aksjene i lista (`valg.egne_i_lista`) der `omsetningen` gir en median under
+  32 MNOK eller ingen (`valg.utenfor_maalingen`). `omsetningen` er flyttet
+  fra `app._omsetningen`, og `valg.siste_maaling` fra `Valglager.omsetning`,
+  begge uten endring. `_egne_regnet` i `src/app.py` bruker `egne_utenfor` for
+  aksjene i lista. Et ønske som venter, regnes som før.
+- **Kan omsetningen ikke leses**, lages tekstene uten merket, og utskriften
+  har linja «KI-teksten: omsetningen kunne ikke leses (…), så ingen aksje får
+  merket «Utenfor målingen» i tekstene i kveld.»
+- **Promptversjonen står som 6.** `src/ki_prompt.py`, `src/ki_grunnlag.py`,
+  `src/ki_kontroll.py`, `src/ki_visning.py`, demoen og demotekstene er ikke
+  endret, og avtrykket av prompten i testene er det samme.
+- **Hjelpen** (`docs/hjelp.md`, «Signalet forklart») har én setning om at
+  teksten for en egen aksje med merket sier at grensene ikke er målt på
+  aksjen, og at en tekst laget før dette ikke har setningen. `updated` er
+  satt fra `date`. README-en nevner ikke merket og er ikke endret.
+- **Testene.** `tests/test_utenfor_maalingen_10_14.py` har 21 tester. Målt
+  mot koden uten rettingen (`git stash push src/`, på `12adcdb1`) feilet 12
+  av 21: de to i `TestHentingenSenderMerket` om en aksje utenfor, de to
+  under grensen i `test_paa_hver_side_av_grensen`,
+  `test_en_hoey_maaling_i_2_13_gaar_ikke_foran_kursene`,
+  `test_en_egen_aksje_som_ikke_er_maalt`,
+  `test_hentingen_og_siden_spoer_den_samme_funksjonen`,
+  `test_den_felles_funksjonen_gir_bare_egne_aksjer_i_lista`,
+  `test_tekstene_lages_uten_merket_og_utskriften_sier_det` (på linja i
+  utskriften), `test_bare_lesing`,
+  `test_aksjesiden_viser_teksten_for_raden_med_merket` og
+  `test_en_eldre_rad_uten_merket_vises_som_foer`. De 9 som besto, er vakter:
+  en egen aksje innenfor, de to over grensen, de 15 (tre tester), siden når
+  omsetningen ikke kan leses, teksten for en av de 15, og tidspunktene.
+  Etter rettingen består alle 21.
+- **Kjørt lokalt 30.11**, én kjøring om gangen: den nye fila med
+  `tests/test_ki_*.py`, `tests/test_demo_ki.py` og
+  `tests/test_rikere_ki_tekster*.py`: 1454 bestått. `tests/test_fetch_prices.py`
+  med `test_valg.py`, `test_ferdige_lister.py`, `test_ferdige_lister_8_11b.py`,
+  `test_utenfor_maalingen_8_11c.py`, `test_foelg_en_aksje_8_22.py`,
+  `test_din_egen_liste_8_22.py`, `test_hjelpetekster.py` og `test_ruff.py`:
+  501 bestått og 16 hoppet over. Hele settet og `--dokumentene` er ikke kjørt.
+- **Bildene.** `src/app.py`, `src/valg.py`, `src/ferdige_lister.py` og
+  `docs/hjelp.md` står i fillistene bak bildene i `tests/test_docker.py`. De
+  20 bildene av demoen er tatt på nytt to ganger: kl. 18:43 var 18 like, og
+  `notatpanelet-demo.png` og `vis-meg-rundt-demo.png` ulike; kl. 18:44 var
+  alle 20 byte for byte de samme. Ingen bilder er byttet. De 8 avtrykkene er
+  regnet ut på nytt (20 steder), og de 25 testene for avtrykk og bilder i
+  `tests/test_docker.py` består.
+- **Ikke prøvd:** ingen ekte modell er kalt, så det er ikke sett om Gemma
+  eller en skytjeneste skriver setningen når prompten ber om den. Kvoten er
+  ikke lest i denne økta, fordi økta ikke skulle gjøre API-kall.
+
+## Spørsmål til gruppen
+
+1. **Kontrollen krever ikke setningen.** `ki_kontroll.kontroller` leser ikke
+   `merke`. En tekst uten setningen består når merket er der, og en tekst
+   med setningen består når merket mangler. *Forslag:* en egen story etter
+   at en ekte modell er prøvd med merket: stopper kontrollen en tekst uten
+   setningen, og modellen ofte utelater den, blir den egne aksjen uten
+   KI-tekst (FR-604).
+2. **En egen aksje over 32 MNOK får ikke merket.** Siden merker den ikke, så
+   hentingen sender ikke merket. Story 10.1 sier «En aksje utenfor de 15
+   (FR-412) sendes … med merket», og `UTENFOR` sier «Aksjen er ikke blant
+   aksjene grensene er målt på». *Forslag:* la regelen følge siden, som
+   storyen sier, og før en datert linje ved 10.1 om det.
+3. **Merket kan skifte etter at raden er skrevet.** Siden regner medianen
+   når den vises, og raden i KI-loggen står (AD-7). Krysser medianen 32 MNOK
+   senere, eller er raden fra før rettingen, sier merket på siden og teksten
+   for den dagen ulikt. *Forslag:* la det stå. Hjelpen sier «slik det var da
+   kursene ble hentet».
+4. **Når omsetningen ikke kan leses,** lages tekstene uten merket, med en
+   linje i utskriften. Alternativet er å la de egne aksjene stå uten
+   KI-tekst den kvelden. *Forslag:* la det stå: siden viser heller ikke
+   merket da.
+5. **«Hva som sendes» i `docs/kilder-og-rettigheter.md`** nevner ikke merket.
+   Det er vårt eget resultat og ingen rå verdi, men det står ikke der.
+   *Forslag:* gruppen fører en datert linje, sammen med G13.
+6. **Demoen** har ingen egen aksje i lista, så den viser aldri en KI-tekst
+   med setningen. *Forslag:* la det stå: demoen henter aldri.
+7. **Teksten om dagen (10.6)** er ikke endret. `src/dagsgrunnlag.py` og
+   `src/ki_dagen.py` har ikke merket (søkt, ikke lest i sin helhet), så
+   teksten om dagen kan nevne en egen aksje uten å si at grensene ikke er
+   målt på den. *Forslag:* la det stå til gruppen har sett en slik tekst.
+
 ## Grenser
 
 - Ingen ny kontroll i FR-603: storyen krever den ikke. Se spørsmålene.
@@ -138,17 +225,17 @@ NFR-06, AD-7, AD-13, regel 3, 16, 19, 20, 22 og 23; ingen migrering
 
 ## Kontroll
 
-- [ ] Hentingen sender merket for en egen aksje som er «Utenfor målingen»: grunnlaget i KI-raden har `merke`, og prompten modellen fikk, har `UTENFOR`
-- [ ] Hentingen sender ikke merket for en egen aksje innenfor målingen
-- [ ] De 15 er som før, også med lav omsetning
-- [ ] Siden og hentingen bruker den samme funksjonen: en aksje på hver side av grensen og en som ikke er målt
-- [ ] Kan omsetningen ikke leses, lages tekstene likevel, og utskriften sier det
-- [ ] Aksjesiden viser teksten for raden med merket
-- [ ] Promptversjonen og avtrykket av prompten er som før, og demotekstene er ikke rørt
-- [ ] Testen feilet før rettingen
-- [ ] Ingen migrering, og hentingen skriver ikke noe nytt i basen utenom `merke` i grunnlaget
-- [ ] Bildene er like, og avtrykkene er regnet ut på nytt
-- [ ] ruff og testfilene storyen rører, er grønne lokalt
+- [x] Hentingen sender merket for en egen aksje som er «Utenfor målingen»: grunnlaget i KI-raden har `merke`, og prompten modellen fikk, har `UTENFOR`
+- [x] Hentingen sender ikke merket for en egen aksje innenfor målingen
+- [x] De 15 er som før, også med lav omsetning
+- [x] Siden og hentingen bruker den samme funksjonen: en aksje på hver side av grensen og en som ikke er målt
+- [x] Kan omsetningen ikke leses, lages tekstene likevel, og utskriften sier det
+- [x] Aksjesiden viser teksten for raden med merket
+- [x] Promptversjonen og avtrykket av prompten er som før, og demotekstene er ikke rørt
+- [x] Testen feilet før rettingen: 12 av 21 på `12adcdb1`
+- [x] Ingen migrering, og hentingen skriver ikke noe nytt i basen utenom `merke` i grunnlaget
+- [x] Bildene er like i den andre av to kjøringer (18 like og 2 ulike i den første), og avtrykkene er regnet ut på nytt
+- [x] ruff og testfilene storyen rører, er grønne lokalt: 1454 bestått, og 501 bestått og 16 hoppet over, på `f8d0c408`
 - [ ] Gjennomgangen er tatt
 - [ ] CI er grønn i alle jobbene
 - [ ] Flettet
