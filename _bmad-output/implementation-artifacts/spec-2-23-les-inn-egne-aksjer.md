@@ -2,7 +2,7 @@
 title: 'Story 2.23: --les-inn tar også egne aksjer'
 type: 'code'
 created: '2026-11-30'
-status: 'in-progress'
+status: 'done'
 route: 'dispatch'
 baseline_commit: '9dc5930c'
 context:
@@ -214,3 +214,7 @@ leseren prøvde ved lesing, felles alle.
 - [x] Gjennomgangen med fire roller er tatt, og regel 25 holder: ingen funn på middels eller høy grad
 - [ ] CI er grønn i alle jobbene
 - [ ] Flettet og ført på main
+
+## Flettet 30.11
+
+PR #184 er squash-flettet i `77e2d3c7` 30.11 kl. 17:27, låst til head-en `64aa9708`, etter instruksjonen kl. 14:10 i `docs/ai-prompts/2026-11-30.md`, steg 5. CI var grønn i alle fire jobbene (run 46459864367), med 6339 bestått og 101 hoppet over i jobben `pytest`. Gjennomgangen hadde 9 funn, alle lave: ingen funn på middels eller høy grad sto åpne. Ingen migrering. Koden når kveldsjobben først 01.12. Spørsmål 1–5 (lave) står til gruppen har svart.

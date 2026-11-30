@@ -2,7 +2,7 @@
 title: "Skjermene i OSE Signal"
 status: aktiv
 created: 2026-11-22
-updated: 2026-11-30T15:50
+updated: 2026-11-30T17:27
 ---
 
 # Skjermene i OSE Signal
@@ -205,7 +205,7 @@ Ingen skjerm: hentingen ender med kode 4 i stedet for 1 når bare en nylig innta
 
 ### 2.23 `--les-inn` tar også egne aksjer
 
-Ikke bygget: lagt i backlog 24.11 etter kodegjennomgangen av v1, og bygges før brukertest 2 (svaret 26.11). [Storyen](../_bmad-output/planning-artifacts/epics.md#story-223---les-inn-tar-også-egne-aksjer)
+Ingen skjerm: `--les-inn` leser lista fra basen, så en råfil med en egen aksje leses inn uten kall. [Spesifikasjonen](../_bmad-output/implementation-artifacts/spec-2-23-les-inn-egne-aksjer.md)
 
 ### 2.24 Et delvis svar erstatter ikke et helt år med kurser
 
