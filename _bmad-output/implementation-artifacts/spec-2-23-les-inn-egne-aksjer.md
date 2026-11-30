@@ -47,7 +47,9 @@ nytt kall.
 - Hentingen gjør det annerledes: `kjoer` leser lista med
   `lista_fra_basen(base_sti, dato)` og gir den til `skriv_til_basen`
   (`skriv_til_basen(base_sti, serier, hentet_tid, fil, skriv, lista)`), og
-  `nytt_forsoek` gjør det samme. `dato` i `kjoer` er
+  `nytt_forsoek` får lista fra `kjoer` og gir den videre på samme måte.
+  *Rettet 2026-11-30:* her sto at `nytt_forsoek` «gjør det samme»; den
+  leser ikke lista selv. `dato` i `kjoer` er
   `innevaerende_boersdag(norsk_dato(oeyeblikk))`, og `hentet` i fila er det
   samme øyeblikket i UTC. Unntaket er første henting (story 2.3c), der `dato`
   er forrige børsdag.
@@ -89,9 +91,74 @@ nytt kall.
    før børskalenderen begynner, så børsdagen ikke kan slås opp. Innlesingen
    leser ingen nøkkel, gjør ingen kall og skriver ingen vurdering (AD-7).
    Utskriften endres ikke.
+   *Rettet 2026-11-30:* én tekst er annerledes, se «Resultatet».
 3. **Testene** i `tests/test_les_inn_2_23.py` lager tilstandene med hentingen
    og `ta_i_bruk` selv, med faste øyeblikk, og viser at testene for en egen
    aksje feiler før rettingen.
+
+## Resultatet
+
+- **Feilen:** `les_inn` i `src/fetch_prices.py` kalte `skriv_til_basen` uten
+  `lista`, så standardverdien `AKSJEUNIVERS` gjaldt, og
+  `kontroller_skriving` avviste hver aksje utenfor de 15.
+- **Rettingen:** `_lista_for_fila(base_sti, hentet)` i `src/fetch_prices.py`
+  regner børsdagen av `hentet` i fila og leser lista med `lista_fra_basen`.
+  `les_inn` gir den til `skriv_til_basen`. Ligger `hentet` før
+  børskalenderen begynner, er lista `AKSJEUNIVERS`. Modulteksten og
+  docstringen i `les_inn` sier det. Ingen annen kode er endret, og ingen
+  migrering er lagt til.
+- **Utskriften:** linjene er de samme. Én tekst er annerledes: når lista i
+  basen ikke er nøyaktig de 15, sier avvisningen fra `kontroller_skriving`
+  «lista som skrives» der den før sa «AKSJEUNIVERS». I en base uten egne
+  aksjer står «AKSJEUNIVERS» som før (testet).
+- **Endret oppførsel utover egne aksjer:** en av de 15 som er tatt ut av
+  lista, avvises nå i en fil som er hentet etter at den ble tatt ut. Før ble
+  den skrevet. Hentingen henter ikke en slik aksje, så en fil fra hentingen
+  har den ikke. Se spørsmål 1.
+- **Testene:** `tests/test_les_inn_2_23.py` har 15 tester. Mot koden før
+  rettingen (`733b077d`) feilet 7 av 15: de fire i `TestEgenAksje`, og
+  `test_en_aksje_som_er_tatt_ut_senere_leses_inn_fra_fila_fra_foer`,
+  `test_en_fil_hentet_i_helgen_bruker_lista_for_fredagen` og
+  `test_en_av_de_15_som_er_tatt_ut_avvises_i_en_fil_fra_etterpaa` i
+  `TestDagen`. De 8 som besto, er vakter: en aksje utenfor lista avvises, en
+  fil fra en dag aksjen ikke sto i lista, avvises, og de 15 leses inn som
+  før. Etter rettingen: 15 bestått.
+- **Kjørt etter rettingen** (30.11, ferdig kl. 17:10): den nye fila,
+  `tests/test_fetch_prices.py`, `tests/test_meldingene_9_15.py`,
+  `tests/test_ettertid_2_17.py` og `tests/test_ruff.py` i én kjøring, med
+  386 bestått og 16 hoppet over, og `test_les_inn_nekter_en_demobase` i
+  `tests/test_demo.py`, bestått. `ruff check` og `ruff format` ga ingen
+  endringer. Hele settet og `--dokumentene` er ikke kjørt lokalt.
+- **Dokumentene:** `docs/hjelp.md`, `docs/installasjon.md` og README-en sier
+  ingenting om hvilke aksjer innlesingen tar, og er ikke endret.
+- **Bildene:** `src/fetch_prices.py` står ikke i fillistene bak bildene i
+  `tests/test_docker.py`, så bildene og avtrykkene er ikke tatt på nytt.
+
+## Spørsmål til gruppen
+
+1. **En av de 15 som er tatt ut.** Innlesingen avviser den nå i en fil fra
+   etter at den ble tatt ut, med kode 1, slik den avviser en egen aksje som
+   er tatt ut. *Forslag:* la det stå. Det følger lista i basen, som
+   hentingen, og det som alt er lagret, røres ikke.
+2. **Dagen regnes av `hentet`, ikke av `to` i fila.** For en fil fra første
+   henting på dagtid (2.3c) gir `hentet` dagen fila ble hentet, ikke forrige
+   børsdag, som hentingen brukte. Da er basen tom og lista de 15, så
+   forskjellen synes bare hvis en av de 15 tas ut samme kveld og fila leses
+   inn etterpå. Da er fila også eldre enn serien i basen, og aksjen hoppes
+   over uansett. *Forslag:* la det stå. `SnapshotKilde` leser ikke `to`, og
+   eldre filer kan mangle feltet.
+3. **`hentet` før børskalenderen (før 2026).** Børsdagen kan ikke slås opp,
+   og innlesingen bruker de 15, som før rettingen. *Forslag:* la det stå;
+   ingen egen aksje kan ha stått i lista da.
+4. **En base mer enn én versjon bak.** `lista_fra_basen` leser basen før
+   `skriv_til_basen` migrerer den. Er basen mer enn én versjon bak, kan
+   lista ikke leses, og innlesingen bruker de 15, så en egen aksje avvises
+   der. Ikke testet. *Forslag:* la det stå; webserveren fra main migrerer
+   basen når den startes.
+5. **Utskriften sier ikke hvilken dag lista gjelder.** En avvist aksje får
+   teksten fra `kontroller_skriving`, som ikke nevner dagen. *Forslag:* en
+   linje i `les_inn` som sier børsdagen lista er lest for, i en egen liten
+   story hvis gruppen vil ha den.
 
 ## Grenser
 
@@ -106,15 +173,15 @@ nytt kall.
 
 ## Kontroll
 
-- [ ] `--les-inn` leser inn en råfil med en egen aksje som står i lista i basen
-- [ ] Rådet «Les den inn uten kall» fra hentingen virker for en egen aksje
-- [ ] En aksje som ikke står i lista, avvises som før, med kode 1
-- [ ] Lista leses for børsdagen fila gjelder: en aksje som er tatt ut senere, leses inn fra en fil fra før, og en aksje avvises i en fil fra en dag den ikke sto i lista
-- [ ] Innlesingen gjør 0 kall og leser ingen nøkkel
-- [ ] De 15 leses inn som før, uten base, i en base uten egne aksjer og i en base før første henting
-- [ ] Ingen migrering
-- [ ] Testene for en egen aksje feilet før rettingen
-- [ ] Testfilene storyen rører, er grønne lokalt, og ruff er kjørt
+- [x] `--les-inn` leser inn en råfil med en egen aksje som står i lista i basen
+- [x] Rådet «Les den inn uten kall» fra hentingen virker for en egen aksje
+- [x] En aksje som ikke står i lista, avvises som før, med kode 1
+- [x] Lista leses for børsdagen fila gjelder: en aksje som er tatt ut senere, leses inn fra en fil fra før, og en aksje avvises i en fil fra en dag den ikke sto i lista
+- [x] Innlesingen gjør 0 kall og leser ingen nøkkel
+- [x] De 15 leses inn som før, uten base, i en base uten egne aksjer og i en base før første henting
+- [x] Ingen migrering
+- [x] Testene for en egen aksje feilet før rettingen: 7 av 15 på `733b077d`
+- [x] Testfilene storyen rører, er grønne lokalt, og ruff er kjørt
 - [ ] Gjennomgangen med fire roller er tatt, og regel 25 holder
 - [ ] CI er grønn i alle jobbene
 - [ ] Flettet og ført på main
