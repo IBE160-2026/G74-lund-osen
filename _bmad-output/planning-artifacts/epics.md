@@ -3817,6 +3817,8 @@ Som **bruker** vil jeg at de andre aksjene og børsdagen får KI-teksten sin sel
 
 **Avhenger av:** 10.2, 10.6, 10.7. **Én økt:** ja.
 
+*Lagt til 2026-11-30:* 10.15 er flettet. PR #187 er squash-flettet i `37a725af` 30.11 kl. 21:28, låst til head-en `2b4511cc` (main flettet inn i grenen), etter instruksjonen kl. 20:45 i `docs/ai-prompts/2026-11-30.md` og gruppens svar kl. 20:34–20:40. CI var grønn i alle fire jobbene (run 46504618802), med 6527 bestått og 101 hoppet over i jobben `pytest`. Etter svarene: grensen på tre på rad står, testene som manglet, er skrevet (VG1, VG2 og VG3), og setningen på siden er «Ingen KI-tekst for denne dagen: modellen ga ingen tekst da hentingen gikk.» Gruppen kan snu setningen. Avslag fra Gemini er story 10.17 i backlog. Spørsmål 2, 3 og 6 står som de er. Ingen migrering. Koden når kveldsjobben først 01.12.
+
 ### Story 10.16: Teksten om én aksje består bare når hver setning er en av formene prompten gir
 
 *Lagt til 2026-11-30, etter instruksjonen kl. 20:45 i `docs/ai-prompts/2026-11-30.md`, steg 6, og gruppens svar 30.11 kl. 20:34–20:40, rådet anbefalte det, på spørsmål 4 i spesifikasjonen for 10.12.* Storyen erstatter 10.12, som ble lukket uten fletting (PR #182): to gjennomganger viste at en liste over ord og en regel for tallenes plass lukker setningene den er prøvd mot, og at neste leser finner nye. Storyen bygges fra main etter 10.13, 2.24, 10.15 og 10.14, og flettes før brukertest 2.

@@ -2,7 +2,7 @@
 title: "Skjermene i OSE Signal"
 status: aktiv
 created: 2026-11-22
-updated: 2026-11-30T21:14
+updated: 2026-11-30T21:28
 ---
 
 # Skjermene i OSE Signal
@@ -373,7 +373,7 @@ Ikke bygget: lagt i backlog 24.11 etter kodegjennomgangen av v1, og bygges før 
 
 ### 10.15 Et tomt svar eller et avslag stopper bare KI-teksten for den ene aksjen
 
-Ikke bygget: lagt i backlog 24.11 etter kodegjennomgangen av v1, og bygges før brukertest 2 (svaret 26.11). [Storyen](../_bmad-output/planning-artifacts/epics.md#story-1015-et-tomt-svar-eller-et-avslag-stopper-bare-ki-teksten-for-den-ene-aksjen)
+Ingen skjerm: et tomt svar eller et avslag for én aksje stopper ikke KI-teksten for de andre, og siden sier «modellen ga ingen tekst da hentingen gikk». Demoen har ingen slik rad. [Spesifikasjonen](../_bmad-output/implementation-artifacts/spec-10-15-tomt-svar-gjelder-bare-den-ene-aksjen.md)
 
 ### 10.16 Teksten om én aksje består bare når hver setning er en av formene prompten gir
 

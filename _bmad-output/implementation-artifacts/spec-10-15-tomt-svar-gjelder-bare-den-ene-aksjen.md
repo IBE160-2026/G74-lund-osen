@@ -2,7 +2,7 @@
 title: 'Story 10.15: et tomt svar eller et avslag stopper bare KI-teksten for den ene aksjen'
 type: 'code'
 created: '2026-11-30'
-status: 'in-progress'
+status: 'done'
 route: 'dispatch'
 baseline_commit: '90c9d3d9'
 context:
@@ -413,3 +413,7 @@ ti mutantene leseren prøvde ved lesing, felles alle av testene.
 - [x] Gjennomgangen er tatt. Tre funn på middels står åpne, så storyen er stoppet (regel 25): spørsmål 1 og 4, og to tester
 - [ ] CI er grønn i alle jobbene
 - [ ] Flettet
+
+## Flettet 30.11
+
+PR #187 er squash-flettet i `37a725af` 30.11 kl. 21:28, låst til head-en `2b4511cc` (main flettet inn i grenen), etter instruksjonen kl. 20:45 i `docs/ai-prompts/2026-11-30.md` og gruppens svar kl. 20:34–20:40. CI var grønn i alle fire jobbene (run 46504618802), med 6527 bestått og 101 hoppet over i jobben `pytest`. Etter svarene: grensen på tre på rad står, testene som manglet, er skrevet (VG1, VG2 og VG3), og setningen på siden er «Ingen KI-tekst for denne dagen: modellen ga ingen tekst da hentingen gikk.» Gruppen kan snu setningen. Avslag fra Gemini er story 10.17 i backlog. Spørsmål 2, 3 og 6 står som de er. Ingen migrering. Koden når kveldsjobben først 01.12.
