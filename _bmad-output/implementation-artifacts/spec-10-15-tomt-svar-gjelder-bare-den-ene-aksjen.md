@@ -80,6 +80,12 @@ feil nøkkel regnes som.
   `src/ki_modell.py`, `src/ki_lokal.py`, `src/ki_sky.py` og de tre
   tjenestene står der ikke.
 
+  *Rettet 2026-11-30:* punktet over var feil. De tre filene er nevnt i
+  `tests/test_docker.py`, men i andre tester
+  (`test_meldingene_og_kommentarene_viser_til_installasjonen` og
+  dokumenttestene), ikke i fillistene bak avtrykkene (`FILENE_BAK_…`). Ingen
+  fil storyen endrer, står bak et bilde. Se «Resultatet».
+
 Grunnene, slik koden reiser dem i dag, og slaget hver får:
 
 | Hvor | Grunnen | Når | Slag |
@@ -159,7 +165,122 @@ Det står som spørsmål 4.
     og docstringene følger med.
 12. **Bildene.** `src/ki_tekst.py`, `docs/hjelp.md` og `docs/installasjon.md`
     står bak avtrykkene, så de 20 bildene tas på nytt og sammenlignes, og
-    avtrykkene regnes på nytt.
+    avtrykkene regnes på nytt. *Rettet 2026-11-30:* filene står ikke bak
+    avtrykkene (se rettingen under «Det som er slått opp»). Bildene ble
+    likevel tatt og sammenlignet.
+
+## Resultatet
+
+- **Slaget.** `SvaretFeilet(ModellFeilet)` og konstantene `TJENESTEN` og
+  `SVARET` i `src/ki_modell.py`. `lag_ki_rad_med_slag` gir raden og slaget,
+  og `lag_ki_rad` gir raden som før.
+- **Adapterne** reiser `SvaretFeilet` for radene merket «svaret» i tabellen:
+  `ki_lokal.py` (svar uten tekst), `ki_sky.py` (`tekst_fra`, begge
+  grunnene), `ki_anthropic.py` (avslag og kortet av), `ki_openai.py` (avslag
+  og kortet av) og `ki_gemini.py` (kortet av). Tekstene i grunnene er de
+  samme som før.
+- **Hentingen.** `lag_ki_tekster` i `src/ki_tekst.py` stopper resten bare
+  når slaget er `TJENESTEN`, eller når `GRENSE_PAA_RAD` (3) svar på rad var
+  av slaget `SVARET`. Da nevner raden «ikke kalt» de tre aksjene.
+  `src/ki_dagen.py`, `src/ki_visning.py` og `src/kilogg.py` er ikke endret.
+  Ingen migrasjon.
+- **Utskriften.** Etter «… og modellen feilet for N.» kommer, bare når det
+  har skjedd: «For N av dem gjaldt det bare det ene svaret: et tomt svar, et
+  svar som ble kortet av, eller et avslag.» og «Etter 3 slike på rad ble
+  modellen ikke kalt for resten.»
+- **Tekstene.** `docs/installasjon.md` («Den lokale modellen» og «Egen
+  nøkkel til Gemini, Anthropic eller OpenAI») og `docs/hjelp.md` («Kan
+  KI-teksten lages uten grafikkort?») sier det nye, med `updated` fra
+  klokka. README-en nevner det ikke og er ikke endret.
+- **Testen før rettingen.** `tests/test_tomt_svar_10_15.py` har 111 tester.
+  Mot koden før rettingen (`85c00475`, bare spesifikasjonen) feilet 38, og
+  73 besto. Ingen feilet på import eller oppsett: `SvaretFeilet` og
+  `lag_ki_rad_med_slag` slås opp med `getattr`. De 38:
+  - `TestEtTomtSvar`: 3 av 4 (den fjerde er vakten for en modell uten slag)
+  - `TestEtAvslag`: alle 8
+  - `TestTjenestenFeiler`: 1 av 10 (et tomt svar før et tidsavbrudd)
+  - `TestEnAvvistNoekkel`: 0 av 18
+  - `TestGrensen`: alle 7
+  - `TestSlagetForHverTjeneste`: 12 av 57 (klassen, hver grunn av slaget
+    svaret, og `lag_ki_rad_med_slag`)
+  - `TestIngenNoekkel`: alle 4
+  - `TestVisningen`: 1 av 1
+  - `TestTekstene`: 2 av 2
+
+  De 73 som besto, er vakter for det som skal stå: tidsavbrudd, nettfeil og
+  hver status fra tjenesten stopper resten, og hver slik grunn har slaget
+  tjenesten. De fire i `TestIngenNoekkel` feilet før rettingen fordi
+  modellen ble kalt for få ganger, ikke fordi en nøkkel eller adresse sto
+  noe sted. De viser at den nye veien heller ikke slipper dem ut.
+- **Eksisterende tester.** Ingen eksisterende test er endret. Ingen av dem
+  låste at et tomt svar eller et avslag stopper resten i hentingen: de som
+  bruker hentingen, reiser `ModellFeilet` uten slag eller gir HTTP 401, og
+  begge stopper resten som før.
+- **Kjørt etter rettingen** (30.11 kl. 19:05–19:15, én pytest om gangen):
+  - `tests/test_tomt_svar_10_15.py`: 111 bestått
+  - `test_ki_tekst.py`, `test_ki_lokal.py`, `test_ki_modell.py`: 664 bestått
+  - `test_ki_tjenestene.py`, `test_ki_dagen.py`, `test_ki_grunnlag.py`: 396
+    bestått
+  - `test_ki_visning.py`, `test_ki_teksten_forklarer.py`, `test_demo_ki.py`:
+    266 bestått
+  - `test_rikere_ki_tekster.py`, `test_rikere_ki_tekster_tillegg.py`: 107
+    bestått
+  - `test_docker.py`, `test_readme.py`, `test_ruff.py`: 167 bestått
+  - `test_laaste_regler_2_25.py`, `test_ryddighet.py`,
+    `test_innstillinger_ki.py`: 59 bestått
+  - `test_dagen_ferdig.py`, `test_fetch_prices.py`: 328 bestått og 16 hoppet
+    over. Kjøringen tok 3 min 27 s og ble flyttet til bakgrunnen av
+    verktøyet; ingen annen pytest gikk samtidig.
+  - `test_dobbeltklikk.py -k ae_oe_og_aa`: 6 bestått
+  - `ruff check` og `ruff format --check` på `src` og `tests`: uten funn
+
+  Hele settet og `--dokumentene` er ikke kjørt.
+- **Bildene og avtrykkene.** Ingen endret fil står i fillistene bak
+  avtrykkene. Bildene ble likevel tatt på port 8927 og sammenlignet:
+  «bilder: 20 like, 0 ulike». Avtrykkene ble regnet på nytt: 8 avtrykk, 0
+  endret. `tests/test_docker.py -k "avtrykk or bilde"`: 25 bestått.
+- **Ikke gjort:** gjennomgangen med roller, CI, push, PR og fletting.
+  Visningen er prøvd med `bygg_ki_visning`, ikke gjennom sidene i appen.
+  Ingen ekte modell er kalt, så hva Ollama eller tjenestene faktisk svarer
+  ved et tomt svar eller et avslag, er ikke prøvd; testene bruker formene
+  adapterne alt leser.
+
+## Spørsmål til gruppen
+
+1. **Grensen på tre.** Etter tre svar på rad uten tekst, av slaget som
+   gjelder bare svaret, kalles modellen ikke for resten av aksjene eller for
+   dagen. *Forslag:* behold tre. Én eller to slike er tilfeldige; tre på rad
+   tyder på at noe er galt med modellen eller prompten, og da sparer
+   grensen kall og tid.
+2. **En avvist nøkkel.** HTTP 401 og 403 stopper resten, og radene står, så
+   dagen blir uten KI-tekst også om nøkkelen rettes samme kveld (svaret
+   22.10 kl. 14:38, ECH5 i `spec-10-7b`). *Forslag:* la det stå nå. Vil
+   gruppen endre det, er forslaget en egen story der 401 eller 403 på første
+   kall behandles som sjekken før første kall: ingen rader, og samme
+   kommando kan kjøres igjen.
+3. **Et svar som ble kortet av,** og en tekst med tegn som ikke kan lagres,
+   regnes som slaget svaret, selv om svaret 24.11 bare nevner et tomt svar
+   og et avslag. *Forslag:* behold det. Sier gruppen nei, er det ett ord per
+   sted i adapterne, og seks tester snur.
+4. **Et avslag fra Gemini.** `ki_gemini.py` har ingen egen grunn for et
+   avslag, og hvordan Interactions API melder en sikkerhetsstopp, er ikke
+   slått opp. Kommer det som en annen `status` enn `completed` og
+   `incomplete`, blir grunnen «Gemini ga ingen ferdig tekst», som stopper
+   resten. Kommer det som `completed` uten tekst, gjelder det bare den ene
+   aksjen. *Forslag:* slå det opp i dokumentasjonen og gi avslaget en egen
+   grunn, som en egen liten story.
+5. **Setningen på siden.** En aksje med et tomt svar eller et avslag viser
+   «Ingen KI-tekst for denne dagen: modellen svarte ikke da hentingen
+   gikk.» Modellen svarte, men uten tekst. En egen setning krever at siden
+   kjenner slaget, altså en ny kolonne (migrasjon) eller at den leser
+   teksten i grunnen. *Forslag:* la det stå til etter brukertest 2, eller
+   rett setningen til «modellen ga ingen tekst da hentingen gikk», som
+   dekker begge. Det endrer `src/ki_visning.py`, som står bak avtrykkene.
+6. **Ollama med et svar som ikke er et objekt.** `ki_lokal.py` har én grunn,
+   «svaret fra Ollama hadde ingen tekst», både når feltet `response` mangler
+   og når hele svaret ikke kan leses. Begge får slaget svaret. Hos
+   tjenestene med nøkkel er et svar som ikke kan leses, slaget tjenesten.
+   *Forslag:* la det stå; grensen på tre dekker det.
 
 ## Grenser
 
@@ -176,20 +297,20 @@ Det står som spørsmål 4.
 
 ## Kontroll
 
-- [ ] Et tomt svar for én aksje gir en rad som sier det, de andre aksjene får teksten sin, og teksten om dagen lages
-- [ ] Et avslag likeså
-- [ ] Et tidsavbrudd eller en nettfeil stopper resten som nå, og modellen kalles ikke én gang per aksje
-- [ ] En avvist nøkkel (401 eller 403) stopper resten som nå
-- [ ] Tre svar uten tekst på rad stopper resten, og et svar med tekst nullstiller tellingen
-- [ ] Hver tjeneste (lokal og de tre med egen nøkkel) gir slaget i tabellen for hver grunn
-- [ ] Slaget leses av typen, ikke av teksten i grunnen
-- [ ] Ingen nøkkel eller adresse i grunnen, utskriften eller loggen
-- [ ] Siden viser grunnen for aksjen uten tekst, og teksten for de andre
-- [ ] Ingen migrasjon, og raden i KI-loggen har samme form som før
-- [ ] Installasjonen og hjelpen sier det nye
-- [ ] Testen feilet før rettingen
-- [ ] Bildene er like, og avtrykkene er regnet på nytt
-- [ ] Testfilene storyen rører, er grønne lokalt
+- [x] Et tomt svar for én aksje gir en rad som sier det, de andre aksjene får teksten sin, og teksten om dagen lages
+- [x] Et avslag likeså
+- [x] Et tidsavbrudd eller en nettfeil stopper resten som nå, og modellen kalles ikke én gang per aksje
+- [x] En avvist nøkkel (401 eller 403) stopper resten som nå
+- [x] Tre svar uten tekst på rad stopper resten, og et svar med tekst nullstiller tellingen
+- [x] Hver tjeneste (lokal og de tre med egen nøkkel) gir slaget i tabellen for hver grunn
+- [x] Slaget leses av typen, ikke av teksten i grunnen
+- [x] Ingen nøkkel eller adresse i grunnen, utskriften eller loggen
+- [x] Siden viser grunnen for aksjen uten tekst, og teksten for de andre
+- [x] Ingen migrasjon, og raden i KI-loggen har samme form som før
+- [x] Installasjonen og hjelpen sier det nye
+- [x] Testen feilet før rettingen: 38 av 111 på `85c00475`
+- [x] Bildene er like, og avtrykkene er regnet på nytt: 20 like og 0 ulike, 0 avtrykk endret
+- [x] Testfilene storyen rører, er grønne lokalt: tallene står i «Resultatet», på `e162b8a1`
 - [ ] Gjennomgangen er tatt, og regel 25 holder
 - [ ] CI er grønn i alle jobbene
 - [ ] Flettet
