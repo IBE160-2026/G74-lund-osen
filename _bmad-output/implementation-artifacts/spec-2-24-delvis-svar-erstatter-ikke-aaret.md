@@ -238,9 +238,14 @@ mutantene leseren prøvde ved lesing.
    utskriften. *Forslag til tillegg:* avvis også et svar under 51 når basen
    har minst 51 i året, og skriv en linje når et svar under 175 erstatter en
    lengre serie.
+   *Svar 30.11 kl. 20:34–20:40:* som foreslått, «under halvparten» står, med
+   tillegget: et svar med under 51 børsdager avvises også når basen har minst
+   51 børsdager for aksjen i året, og utskriften får en linje når et svar
+   under 175 børsdager erstatter en lengre serie. Rådet anbefalte det.
 2. **Dagens rad.** Hele svaret avvises for aksjen, så kvelden får en rad med
    grunn hvis ikke et nytt forsøk lykkes. *Forslag:* la det stå; å skrive
    dagens rad alene bryter AD-5.
+   *Svar 30.11 kl. 20:34–20:40:* la det stå. Rådet anbefalte det.
 3. **En serie som blir stående.** Gir kilden under halvparten kveld etter
    kveld for en aksje, står serien i basen, og hver kveld ender med kode 1.
    *Rettet 30.11 (gjennomgangen, BH3):* her sto det at ingenting bytter den
@@ -250,11 +255,13 @@ mutantene leseren prøvde ved lesing.
    forsøk kl. 22:45, 23:15 og 23:45, som bruker kall. *Forslag:* la det stå
    til det skjer; utskriften sier hvorfor. *Alternativet:* en vei ut, for
    eksempel at svaret skrives etter noen kvelder på rad.
+   *Svar 30.11 kl. 20:34–20:40:* la det stå. Rådet anbefalte det.
 4. **Hovedindeksen.** `skriv_indeksen_til_basen` bytter også hele serien, og
    et delvis svar for indeksen erstatter den som før. G6 gjelder kursene for
    aksjene. *Forslag:* en egen liten story hvis gruppen vil ha samme regel
    der; indeksen lagres bare fra første år i børskalenderen, så tallene blir
    andre.
+   *30.11 kl. 20:34–20:40:* står åpent.
 5. **FR-406 og AD-5.** Begge sier at hver henting dekker minst 175
    børsdager, og FR-406 sier «Etter en henting har basen for hvert symbol
    nøyaktig radene i siste svar». Det siste gjelder ikke lenger for et delvis
@@ -263,9 +270,13 @@ mutantene leseren prøvde ved lesing.
    enn 175 børsdager og under halvparten av børsdagene som er lagret for
    samme år, erstatter ikke serien (story 2.24). En aksje uten kurser fra før
    lagres med det svaret gir.» E9 i `deferred-work.md` kan da få `resolved`.
+   *Svar 30.11 kl. 20:34–20:40:* som foreslått, med ordlyden utvidet med
+   tillegget om 51 børsdager: linja i `prd-endringslogg.md`, merknaden under
+   AD-5 og `resolved` for E9. `prd.md` endres ikke. Rådet anbefalte det.
 6. **Linja til slutt i hentingen.** «N aksjer ble ikke skrevet til basen: …»
    kommer nå også for en aksje porten avviser av en annen grunn. Før endte
    den kjøringen med kode 1 uten en linje til slutt. *Forslag:* la det stå.
+   *Svar 30.11 kl. 20:34–20:40:* la det stå. Rådet anbefalte det.
 
 ## Grenser
 
