@@ -77,6 +77,36 @@ ekte basen lages på nytt
    hvert mønster i `RAAD`, `GJETNING` og `AARSAKER`, og en test som feiler når
    et mønster mangler eksempel.
 
+## Resultatet
+
+- `src/ordvakt.py` er ny: `ORDENE`, `RAAD`, `TALLORD`, `ukjente_ord` og
+  `raad_i`. Kontrollen og visningen leser de samme listene. Fila importerer
+  ingen av KI-modulene, fordi `tests/test_ki_visning.py` krever at
+  webserveren ikke importerer `ki_kontroll` eller `ki_prompt` (AD-10).
+- `ORDENE` har ordene fra tekstene som har bestått og fra formene, ordene
+  kontrollen leser i punkt 1, og 28 vanlige ord de eldre testene bruker i
+  tekster som skal bestå, som «men», «gjelder», «andre», «måles» og
+  «grunnlaget». «kan», «bli», «tid» og navn som «MOWI» er ikke tatt inn.
+- `tests/test_kontrollen_10_12.py` feilet før rettingen: 65 av 158, kjørt
+  30.11 mot `ki_kontroll.py` og `ki_visning.py` fra main. Alle sju
+  setningene besto den gamle kontrollen. Etter rettingen består alle.
+- Ti eldre tester er tilpasset, i `tests/test_ki_modell.py`,
+  `tests/test_ki_visning.py` og `tests/test_demo_ki.py`. De prøver noe annet
+  enn ordene, med tekster som har ord utenfor lista, og sjekker nå bare sitt
+  eget punkt. Hver har en linje om 10.12.
+- De 454 tekstene som har bestått i den ekte basen, består fortsatt punkt 2
+  og 3 med den nye kontrollen, og ingen av dem, og ingen av de 14
+  demotekstene, stoppes av vakta i visningen (prøvd 30.11 på radene lest
+  26.11). 21 av de 48 med promptversjon 5 stoppes av regelen om tall som er
+  0 fra 10.10, som før denne storyen.
+- FR-602 og FR-603 i `prd.md` sier det kontrollen og visningen gjør nå, med
+  en linje i endringsloggen og 10.12 i sporingen.
+- De 20 bildene er tatt på nytt i demoen på port 8927. Første runde ga to
+  ulike bilder av oversikten med et panel åpent, andre runde ga 20 like, og
+  koden på main ga 20 like: avviket var når bildet ble tatt, ikke rettingen.
+  `src/ordvakt.py` står i fillista bak aksjesidebildet, og avtrykkene er
+  regnet ut.
+
 ## Det som ikke gjøres
 
 - Ingen tekst lages på nytt, og ingen rad i KI-loggen endres.
@@ -95,10 +125,10 @@ ekte basen lages på nytt
 
 ## Kontroll
 
-- [ ] Spesifikasjonen er første commit på grenen
-- [ ] Testfila feiler før rettingen, med de sju setningene
-- [ ] De 454 tekstene som har bestått, består fortsatt punkt 2 og 3, og ingen mister visningen
-- [ ] Bildene er tatt på nytt, og avtrykkene er regnet ut
-- [ ] `ruff check` og `ruff format --check` er grønne
+- [x] Spesifikasjonen er første commit på grenen
+- [x] Testfila feiler før rettingen, med de sju setningene
+- [x] De 454 tekstene som har bestått, består fortsatt punkt 2 og 3, og ingen mister visningen
+- [x] Bildene er tatt på nytt, og avtrykkene er regnet ut
+- [x] `ruff check` og `ruff format --check` er grønne
 - [ ] Gjennomgangen med fire roller er tatt, og regel 25 er fulgt
 - [ ] CI er grønn, og PR-en er flettet låst til head-en
