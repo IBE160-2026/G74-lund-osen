@@ -185,21 +185,25 @@ fem mutantene leseren prøvde ved lesing, felles alle av testene.
 1. **Stjernen på en aksje som er tatt ut (G4).** Skal den kunne settes,
    eller skal knappen ikke vises? *Forslag:* knappen vises ikke, som bygget
    her. En stjerne som alt står, kan tas bort.
+   *Svar 30.11 kl. 20:34–20:40:* som foreslått: knappen vises ikke. Rådet anbefalte det.
 2. **En kjøring senere samme kveld (rest av G3, lav).** Tas en aksje inn
    eller ut av en senere kjøring samme kveld, etter at raden for dagen er
    laget, er lista etter `inn` og `ut` for den dagen en annen enn den
    hentingen brukte, og teksten for den dagen vises ikke. Ingen test har
    tilfellet. *Forslag:* la det stå som et lavt funn. Det kan ikke rettes
    uten å lagre lista i raden, som krever en migrering.
+   *Svar 30.11 kl. 20:34–20:40:* som foreslått: la det stå. Rådet anbefalte det.
 3. **Trykk fra en side som sto åpen før byttet (lav).** Ruten sender
    tilbake til siden uten en beskjed, og ingenting er merket. *Forslag:* la
    det stå, fordi knappen ikke lenger vises når siden lastes på nytt.
+   *Svar 30.11 kl. 20:34–20:40:* som foreslått: la det stå. Rådet anbefalte det.
 4. **Lenkene utenfor tabellen med en valgt dag (lav).** I testen har
    oversikten for tirsdag en lenke med klassen `etikett` til NYA, som kom
    inn onsdag, utenfor tabellen. Den delen viser altså lista i dag også med
    «Vis dagen». Storyen rører det ikke. C-ECH3 i kodegjennomgangen sier det
    samme om børsometeret. *Forslag:* ta det sammen med C-ECH3 når gruppen
    har avgjort den.
+   *Svar 30.11 kl. 20:34–20:40:* som foreslått: tas sammen med C-ECH3. Rådet anbefalte det.
 5. **En aksje som tas ut og inn igjen (ECH1, middels, åpent).** Lista for en
    tidligere dag leses av `inn` og `ut`, og en aksje har bare én periode.
    Gruppen avgjorde 08.11 kl. 21:35 (spørsmål 6 i 2.11) at `ut` nullstilles
@@ -210,6 +214,7 @@ fem mutantene leseren prøvde ved lesing, felles alle av testene.
    lista, og la resten stå til periodene får sin egen tabell. Det krever
    gruppens ja, fordi funnet er på middels grad. *Alternativet:* en story med
    en migrering for periodene, før 10.13 flettes.
+   *Svar 30.11 kl. 20:34–20:40:* flett 10.13 som den står. ECH1 står til periodene får egen tabell, som svaret 08.11 kl. 21:35 sa. Rådet anbefalte det.
 
 ## Grenser
 
