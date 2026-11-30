@@ -131,6 +131,10 @@ Det står som spørsmål 4.
 3. **`lag_ki_rad_med_slag`** i `src/ki_modell.py` gir raden og slaget:
    `None` når det kom en tekst, `TJENESTEN` eller `SVARET`. `lag_ki_rad` gir
    raden som før, så `demo_ki.py` og testene som bruker den, ikke endres.
+   *Rettet 30.11 (gjennomgangen, AA3):* `demo_ki.py` bruker ikke `lag_ki_rad`.
+   Den kaller `lag_ki_tekster`, så demoen har fått den nye oppførselen: et tomt
+   svar stopper ikke resten før grensen. Kjøringen kastes likevel, og fila
+   skrives ikke, som før.
    Raden og tabellen i basen er som før, uten ny kolonne og uten migrasjon.
 4. **Hentingen.** `lag_ki_tekster` stopper resten bare når slaget er
    `TJENESTEN`. Er det `SVARET`, skrives raden med grunnen, og neste aksje og
@@ -283,7 +287,9 @@ ti mutantene leseren prøvde ved lesing, felles alle av testene.
    22.10 kl. 14:38, ECH5 i `spec-10-7b`). *Forslag:* la det stå nå. Vil
    gruppen endre det, er forslaget en egen story der 401 eller 403 på første
    kall behandles som sjekken før første kall: ingen rader, og samme
-   kommando kan kjøres igjen.
+   kommando kan kjøres igjen. *Lagt til 30.11 (gjennomgangen, AA4):* HTTP 400,
+   429 og 5xx får samme slag og stopper også resten, og delen av G11 om en
+   feil nøkkel er dermed uendret.
 3. **Et svar som ble kortet av,** og en tekst med tegn som ikke kan lagres,
    regnes som slaget svaret, selv om svaret 24.11 bare nevner et tomt svar
    og et avslag. *Forslag:* behold det. Sier gruppen nei, er det ett ord per
