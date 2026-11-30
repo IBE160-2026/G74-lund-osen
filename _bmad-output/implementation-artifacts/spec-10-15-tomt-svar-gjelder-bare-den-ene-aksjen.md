@@ -245,6 +245,32 @@ Det står som spørsmål 4.
   ved et tomt svar eller et avslag, er ikke prøvd; testene bruker formene
   adapterne alt leser.
 
+## Gjennomgangen 30.11
+
+Én leser, bare med lesing, i fire roller: Blind Hunter, Edge Case Hunter,
+Acceptance Auditor og Verification Gap. Den kjørte ikke pytest. 10 funn:
+ingen høye, 3 på middels og 7 lave. **Funnene på middels står åpne, og
+storyen er stoppet her uten å flettes** (regel 25 og instruksjonen 30.11,
+steg 5). PR #187 står åpen. En modell som henger, kalles fortsatt bare én
+gang.
+
+| Id | Grad | Funnet | Status |
+|---|---|---|---|
+| AA1, ECH1 | middels | Avslag fra Gemini: `ki_gemini.py` har ingen gren for avslag, og formen på en sikkerhetsstopp er ikke slått opp. Kommer den som en annen status eller som HTTP 400, stopper den resten, som før rettingen. Ingen test dekker Gemini, og kontrollpunktet «Et avslag likeså» er krysset av uten forbehold | Åpent: spørsmål 4 |
+| AA2 | middels | Grensen på tre på rad er en avgjørelse utover gruppens svar, og står alt som fakta i `docs/installasjon.md` og i utskriften. Tre svar uten tekst på rad gir samme utfall som før rettingen for resten av aksjene og dagen | Åpent: spørsmål 1 |
+| VG1 | middels | Slaget for «tegn som ikke kan lagres» og for `UnicodeError` i kallet er ikke låst av en test, selv om kontrollpunktet sier hver grunn | Åpent: to parametre til |
+| AA3 | lav | Spesifikasjonen og en docstring sier at `demo_ki.py` bruker `lag_ki_rad`. Den kaller `lag_ki_tekster`, så demoen har fått den nye oppførselen. Utfallet er det samme: kjøringen kastes, og fila skrives ikke | Rettet her: påstanden var feil (regel 3). Docstringen i testfila står |
+| VG2 | lav | Kantene mot teksten om dagen er ikke låst: tomt svar for siste aksje, og grensen nådd på siste aksje | Står |
+| VG3 | lav | Slaget for «ugyldige verdier i svaret» er ikke testet | Står |
+| BH1 | lav | Utskriften sier «ikke kalt for resten» også når det ikke var noen rest | Står |
+| AA4 | lav | Spørsmål 2 nevner bare 401 og 403, mens 400, 429 og 5xx får samme slag. Delen av G11 om en feil nøkkel er uendret | Står: lagt til i spørsmål 2 |
+| AA5 | lav | Siden viser den faste setningen «modellen svarte ikke da hentingen gikk», ikke grunnen i raden | Står: spørsmål 5 |
+| AA6 | lav | `docs/hjelp.md` nevner verken «kortet av» eller grensen på tre | Står |
+
+Uten funn: slaget i hver adapter stemmer med tabellen, én rad per aksje og
+dag, ingen nøkkel, adresse eller rå tekst i grunnen eller utskriften, og de
+ti mutantene leseren prøvde ved lesing, felles alle av testene.
+
 ## Spørsmål til gruppen
 
 1. **Grensen på tre.** Etter tre svar på rad uten tekst, av slaget som
@@ -311,6 +337,6 @@ Det står som spørsmål 4.
 - [x] Testen feilet før rettingen: 38 av 111 på `85c00475`
 - [x] Bildene er like, og avtrykkene er regnet på nytt: 20 like og 0 ulike, 0 avtrykk endret
 - [x] Testfilene storyen rører, er grønne lokalt: tallene står i «Resultatet», på `e162b8a1`
-- [ ] Gjennomgangen er tatt, og regel 25 holder
+- [x] Gjennomgangen er tatt. Tre funn på middels står åpne, så storyen er stoppet (regel 25): spørsmål 1 og 4, og to tester
 - [ ] CI er grønn i alle jobbene
 - [ ] Flettet
