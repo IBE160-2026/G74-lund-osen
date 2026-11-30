@@ -2,7 +2,7 @@
 title: "PRD — OSE Signal"
 status: aktiv
 created: 2026-09-20
-updated: 2026-11-30T22:12
+updated: 2026-12-01T00:10
 ---
 
 # PRD — OSE Signal
@@ -1469,7 +1469,7 @@ fra modellen:
    snittet, steg mer enn vanlig, dagens endring stor eller liten, og handlet mer
    enn vanlig på en dag kursen falt. Et «ikke» snur utsagnet.
 6. **Formene.** En tekst om én aksje består bare når hver setning er en av
-   formene prompten gir, ordrett fra stor forbokstav til punktum: én setning for
+   formene kontrollen kjenner, ordrett fra stor forbokstav til punktum: én setning for
    hver sjekk, med formen for fortegnet; setningen om retningen, «Signalet har
    en positiv retning.» med negativ eller blandet, og «Signalet har ingen
    retning.» eller «Signalet har ikke noen retning.»; ordlyden om hovedindeksen;
@@ -1478,11 +1478,16 @@ fra modellen:
    sjekken, retningen, tallene i mønstrene, «minst» bare når måneden mangler
    dager, ordlyden om hovedindeksen bare når grunnlaget gir den, og merket bare
    for en aksje utenfor målingen. Hver form står høyst én gang. En setning
-   utenfor formene stoppes, også når den er riktig, og prompten gir ingen form
-   for styrken. Punkt 1–5 leses først, så grunnen i loggen fortsatt sier hva som
-   er galt, men det de sier er lov, består bare når setningen også er en form.
-   Formene står på ett sted i koden, som prompten, eksempeltekstene og
-   kontrollen bruker.
+   utenfor formene stoppes, også når den er riktig, og styrken har ingen form.
+   Prompten gir formene for sjekkene, mønstrene og hovedindeksen ordrett.
+   Setningene om retningen står ikke i prompten: de er setningene i tekstene
+   som har bestått, og «ikke noen retning» er fra linja i prompten om retningen
+   Ingen. Merket står i prompten som en bisetning, ikke ordrett. Punkt 1–5 leses
+   først, så grunnen i loggen fortsatt sier hva som er galt, men det de sier er
+   lov, består bare når setningen også er en form. I grunnen i loggen har dette
+   punktet tallet 5, «5: …», fordi kontrollen i koden fører målingen under
+   punkt 1, «1: målingen …». Formene står på ett sted i koden, som
+   eksempeltekstene og kontrollen bruker.
 
 En tekst som ikke består, vises ikke, men logges med grunnen (FR-604). Siden
 sier da at dagen er uten KI-tekst (FR-601).
@@ -1932,7 +1937,7 @@ lukkede, står ordrett i endringsloggen.
 | 13 | **Datoer for demonstrasjon og prosjektinnlevering.** Ikke oppgitt ennå (`docs/innlevering.md`). SM-1, SM-5, SM-6, SM-8 og SM-9 er bundet til dem | Gruppen | Avventer faglærer |
 | 21 | **Hva er emnesidens tredje del?** Emnesiden sier «tre deler», men lister to (`docs/innlevering.md`, «Eksamen») | Gruppen | Sammen med punkt 13 |
 | 22 | **Kodegjennomgang.** Én samlet kodegjennomgang av v1-koden med BMAD. Gjennomgangene per PR står i `docs/kvalitetssikring.md` §5 | Gruppen | Før innleveringen |
-| 27 | **En misvisende KI-tekst med riktige tall** (FR-603). Kontrollen fanger feil tall, retning og styrke, ord fra rådlista og gjetningslista, og ord om målingen som strider mot fortegnet, og for teksten om én aksje hver setning utenfor formene prompten gir, men ikke en misvisende tekst der hver setning er en form med riktige tall. Hvordan det kunne oppdages og skrives som en testbar konsekvens, er refleksjonsspørsmål 2 i tilbakemeldingen 12.11 | Gruppen | Til refleksjonsrapporten |
+| 27 | **En misvisende KI-tekst med riktige tall** (FR-603). Kontrollen fanger feil tall, retning og styrke, ord fra rådlista og gjetningslista, og ord om målingen som strider mot fortegnet, og for teksten om én aksje hver setning utenfor formene, men ikke en misvisende tekst der hver setning er en form med riktige tall. Hvordan det kunne oppdages og skrives som en testbar konsekvens, er refleksjonsspørsmål 2 i tilbakemeldingen 12.11 | Gruppen | Til refleksjonsrapporten |
 | 28 | **Terskelen «under 5 minutter» i SM-1.** Brukertesten 10.11 brukte over 5 minutter, så SM-1 er ikke nådd (`docs/brukertest.md`). Om terskelen står, eller appen endres, avgjøres etter brukertest 2 | Gruppen | Etter brukertest 2 |
 
 ### Utenfor v1
