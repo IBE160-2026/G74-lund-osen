@@ -178,6 +178,10 @@ et sitat som ikke fantes».
     fra main skriver også notatene (8.21), og etter svaret kl. 14:44 de
     tenkte kjøpene og salgene og bryteren «Notater», i tabellene fra
     `0012_notat.sql`. Rådet anbefalte det.
+    *Lagt til 2026-11-30 (story 2.14, gruppens svar 24.11 kl. 21:47 og 26.11
+    kl. 22:22):* kommandoen `src/eksdato.py`, kjørt fra main, skriver også til
+    basen, bare tabellen `eksdato` fra `0016_eksdato.sql`, og migrerer basen
+    når en dato godtas. Rådet anbefalte det.
 23. **ruff før en commit.** `uv run ruff check --fix` og så `uv run ruff format`
     før hver commit som endrer `src/` eller `tests/`. Reglene står i `pyproject.toml`
     og er bare de som finner feil eller rot: pyflakes, importene og bugbear.

@@ -2,7 +2,7 @@
 title: "Kvalitetssikring"
 status: aktiv
 created: 2026-10-03
-updated: 2026-11-30T14:46
+updated: 2026-11-30T16:06
 ---
 
 # Kvalitetssikring
@@ -464,6 +464,7 @@ sist i dokumentet.
 | 2.21 En aksje som tas ut og inn igjen, får dagen den kom inn igjen: svaret 24.11 kl. 12:57; hele settet i CI (run 45405266824) | `e80d922` (#178) | 1 (1, koden før rettingen) | ingen overlevde | `S/spec-2-21-ut-og-inn-igjen.md` |
 | 2.22 En egen kode når det eneste som mangler, er aksjer tatt inn etter kveldens henting: svaret 24.11 kl. 14:29; hele settet i CI (run 45423591264) | `3f96554` (#179) | 1 (1, koden før rettingen) | ingen overlevde | `S/spec-2-22-egen-kode-for-tatt-inn.md` |
 | 2.25 Tester for kallene underveis, byttet med full liste og tidsfristen mot Ollama: G8, G10 og G14 i kodegjennomgangen av v1, svaret 26.11 kl. 22:22; hele settet i CI (run 46429969502) | `c1337a6` (#181) | 13 (13, reglene tatt ut av koden én om gangen) | ingen overlevde | `S/spec-2-25-tester-etter-kodegjennomgangen.md` |
+| 2.14 Eks.datoer føres inn for hånd: tabellen `eksdato` (`0016`), kommandoen og kontrollene, svaret 26.11 kl. 22:22; hele settet i CI (run 46443456645) | `7aae61e` (#180) | 0 (ny kode uten en feil som rettes) | ingen | `S/spec-2-14-eksdatoer.md` |
 | 8.2a Seks funn fra prøven av demoen 24.10 | `e4d1ba4` (#93) | 1 (5, M1–M5) | – kjørt på `7ca19d9` 24.10 | `S/spec-8-2a-funn-fra-proeven-av-demoen.md` |
 | 9.1 Kvalitetssikringen, oppdatering 17.10 | PR-en for 9.1; flettecommiten står under story 9.1 i `epics.md` | 1 (4, Q1–Q4) | Q3 og Q4 overlevde på grencommiten `af04741` og ble fanget etter rettingen i `70a22ef` | `S/spec-9-1-kvalitetssikringen-oppdateres.md` |
 | 9.7 Linter og formatterer i CI | `faaa36c` (#62) | 1 (5, A1–A5) | – | `S/spec-9-7-linter-og-formatterer-i-ci.md` |
@@ -786,6 +787,7 @@ funn. Antall rader i loggen:
 | 2.21, gjennomgangen 24.11 (Blind Hunter, Edge Case Hunter, Acceptance Auditor og Verification Gap i én leser, bare med lesing; VG1 og AA1 høye og tre lave rettet, AA2 lav står som spørsmål 1, talt som utsatt, og ti lave står med grunn, talt som avvist) | 16 | 5 | 10 | 1 |
 | 2.22, gjennomgangen 24.11 (Blind Hunter, Edge Case Hunter, Acceptance Auditor og Verification Gap i én leser, bare med lesing; ECH1, ECH2, AA1, VG1 og VG2 middels og åtte lave rettet, og ni lave står med grunn, talt som avvist) | 22 | 13 | 9 | 0 |
 | 2.25, gjennomgangen 30.11 (Blind Hunter, Edge Case Hunter, Acceptance Auditor og Verification Gap i én leser, bare med lesing; BH1 og AA1 middels og sju lave rettet, og tre lave står med grunn, talt som avvist) | 12 | 9 | 3 | 0 |
+| 2.14, gjennomgangen 24.11 (Blind Hunter, Edge Case Hunter, Acceptance Auditor og Verification Gap i én leser, bare med lesing; VG1 høy, ECH1 og VG2 middels og seks lave rettet, AA1 middels lukket 30.11 med linja i regel 22 og under AD-3, og 14 lave står med grunn, talt som avvist) | 24 | 10 | 14 | 0 |
 | 8.2a | 21 | 15 | 6 | – |
 | 9.1, oppdatering 17.10 | 19 | 17 | 2 | – |
 | 9.7 | 19 | 13 | 6 | – |

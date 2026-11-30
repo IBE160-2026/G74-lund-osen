@@ -2,7 +2,7 @@
 title: 'Story 2.14: eks.datoer føres inn for hånd'
 type: 'code'
 created: '2026-11-24'
-status: 'in-progress'
+status: 'done'
 route: 'dispatch'
 baseline_commit: '4275cd79'
 context:
@@ -157,12 +157,21 @@ vilkår for ekte nettsteder er skrevet, og at README-en ikke trenger retting.
 5. **Docker (ECH4, lav).** Kommandoen leser vilkårene fra `docs/`, som ikke
    er i imaget, så den virker bare fra mappa med koden. *Forslag:* la det
    stå. Datoene føres av gruppen, ikke av en bruker i Docker.
+   *Lagt til 30.11:* spørsmål 5 står åpent. Gruppen svarte 24.11 kl. 21:47 på spørsmål 1–4, ikke på dette.
+   Forslaget står: la det stå, fordi datoene føres av gruppen fra mappa med koden.
+
 6. **Når flettes den?** Gruppens svar 24.11 kl. 13:05: ikke før brukertest 2
    er gjort. PR-en står åpen til gruppen sier fra.
    *Svar 26.11 kl. 22:22:* brukertest 2 er utsatt, og PR-en flettes før testen. Rådet
    anbefalte det. Den flettes først når gruppen har sagt i en beskjed at en ny kopi av
    databasen er tatt, fordi migreringen 0016 endrer den ekte databasen. Dette erstatter
    svarene 24.11 kl. 13:05 og 21:47 om å flette etter testen.
+
+7. **FR-414 i PRD-en (lagt til 30.11, AA3).** Tabellen og kommandoen er flettet, men `prd.md` sier fortsatt
+   «senere» og «nei» for FR-414, og §8 sier at ingen av de åtte er bygget. `tests/test_prd_9_11.py` låser de åtte
+   etter gruppens svar 12.11 kl. 20:09 og 20:10, så raden er ikke endret. *Forslag:* la FR-414 stå som «senere»
+   til en dato er ført og visningen (FR-207) er bygget, og legg til én setning i kravet om at tabellen og
+   kommandoen finnes. Alternativet er «ekstra» og «ja» nå, med sju i stedet for åtte i §8 og i testen.
 
 ## Grenser
 
@@ -185,3 +194,7 @@ vilkår for ekte nettsteder er skrevet, og at README-en ikke trenger retting.
 - [x] Testfilene storyen rører, og `--dokumentene`, er grønne lokalt: `--dokumentene` ga 3247 bestått og 7 hoppet over (24.11 kl. 17:04–17:28), på `32b4ab7d`. Testfilene ga da 1188 bestått og 4 feilet, i `tests/test_fetch_prices.py`: hjelperen for en base én versjon bak satte inn rader uten kolonnenavn, og basen på versjon 15 har høy og lav. Etter rettingen ga `tests/test_fetch_prices.py`, `tests/test_indeks.py` og `tests/test_ruff.py` 361 bestått og 16 hoppet over (kl. 17:33–17:37)
 - [ ] CI er grønn i alle jobbene
 - [ ] PR-en er åpnet og ikke flettet
+
+## Flettet 30.11
+
+PR #180 er squash-flettet i `7aae61e3` 30.11 kl. 16:06, låst til head-en `2594659a` (main flettet inn i grenen), etter instruksjonen kl. 14:10 i `docs/ai-prompts/2026-11-30.md` og gruppens svar 26.11 kl. 22:22: PR-en flettes før brukertest 2. Gruppen tok en ny kopi av databasen 30.11 før instruksjonen. CI var grønn i alle fire jobbene (run 46443456645), med 6324 bestått og 101 hoppet over i jobben `pytest`. AA1 (middels) er lukket med den daterte linja i regel 22 i `CLAUDE.md` og under AD-3. Migreringen `0016_eksdato.sql` når den ekte basen tidligst ved neste start av den ekte versjonen, eller med kveldsjobben 01.12, som er første kjøring med en commit fra etter flettingen. Kommandoen er ikke kjørt mot den ekte basen, og ingen dato er ført. Spørsmål 5 (ECH4, lav) og spørsmål 7 (FR-414 i PRD-en) står til gruppen har svart.

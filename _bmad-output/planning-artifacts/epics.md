@@ -2176,6 +2176,8 @@ så appen kan vise dem uten en kilde vi ikke har.
 
 ---
 
+*Lagt til 2026-11-30:* 2.14 er flettet. PR #180 er squash-flettet i `7aae61e3` 30.11 kl. 16:06, låst til head-en `2594659a` (main flettet inn i grenen), etter instruksjonen kl. 14:10 i `docs/ai-prompts/2026-11-30.md` og gruppens svar 26.11 kl. 22:22: PR-en flettes før brukertest 2. Gruppen tok en ny kopi av databasen 30.11 før instruksjonen. CI var grønn i alle fire jobbene (run 46443456645), med 6324 bestått og 101 hoppet over i jobben `pytest`. AA1 (middels) er lukket med den daterte linja i regel 22 i `CLAUDE.md` og under AD-3. Migreringen `0016_eksdato.sql` når den ekte basen tidligst ved neste start av den ekte versjonen, eller med kveldsjobben 01.12, som er første kjøring med en commit fra etter flettingen. Kommandoen er ikke kjørt mot den ekte basen, og ingen dato er ført.
+
 ### Story 2.16: Børskalenderen for alle år
 
 *Lagt til 2026-11-07, etter instruksjonen kl. 13:35 i `docs/ai-prompts/2026-11-07.md`.* Nummeret 2.15 er gitt til «Utbytte fra EODHD» i endringsforslaget 13.10 (N1), så denne storyen får 2.16. Storyen gjelder punkt 25 i PRD-en: i dag dekker kalenderen i `src/boersdag.py` bare årene i `DEKKEDE_AAR`. Storyen har foreløpig bare gruppens svar, og resten skrives med spesifikasjonen.
