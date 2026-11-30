@@ -191,6 +191,61 @@ og 23; ingen migrering
   avtrykkene står. Testene for avtrykk, bilder og hjelpen i
   `tests/test_docker.py` er kjørt: 32 bestått.
 
+### Tillegget 30.11
+
+Etter gruppens svar 30.11 kl. 20:34–20:40 på spørsmål 1 og 5. Rådet
+anbefalte det.
+
+- **Regelen nå.** Et svar med færre enn 175 børsdager skrives ikke når det
+  har under halvparten av børsdagene basen har for aksjen i året, eller har
+  under 51 børsdager (`MINST_HANDELSDAGER`) når basen har minst 51 i året.
+  Året er det samme som før. En aksje uten kurser fra før, og en serie i
+  basen med under 51 børsdager, følger bare regelen om halvparten.
+- **Linja i utskriften.** Et svar under 175 børsdager som skrives og har
+  færre børsdager enn basen har i året, gir linja «<symbol>: skrevet. Svaret
+  har N børsdager, under kravet på 175 (FR-406), og erstatter M i basen fra
+  og med <dato> (story 2.24).» Bare symbol, antall og datoen året begynner
+  (regel 16). Linja kommer også for en kort serie som mister en dag, for
+  eksempel 63 som erstatter 64.
+- **Koden.** `_i_aaret` teller børsdagene i basen i året, og `_delvis_svar`
+  gir grunnen som står i linja «ikke skrevet», eller ingenting. Begge i
+  `src/fetch_prices.py`. Serien i basen leses fortsatt bare når aksjen har
+  en serie fra før og svaret er under 175.
+- **Hjelpen.** Setningen i `docs/hjelp.md` sier nå begge vilkårene.
+- **Testene.** `tests/test_delvis_svar_2_24.py` har 50 tester, 21 flere enn
+  før tillegget: `TestUnder51` (9), `TestLinjaNaarEtKortSvarErstatter` (7),
+  `test_en_fil_med_60_rader_kan_leses_inn_to_ganger` (VG1) og fire nye
+  parametre i de to testene om halvparten. Mot koden før tillegget
+  (`ad649cdd`) feilet 6 av 50: de tre parametrene i
+  `test_under_51_mot_minst_51_i_basen_skrives_ikke`,
+  `test_et_nytt_forsoek_foelger_samme_regel`,
+  `test_126_som_erstatter_250_nevnes` og
+  `test_en_kort_serie_som_mister_en_dag_nevnes`. Etter rettingen: 50 bestått.
+- **Tester i fila som er endret med tillegget.** Fire steder hadde et svar
+  under 51 mot minst 51 i basen som noe som skrives, og det avvises nå:
+  parametrene (100, 50) og (61, 31) i `test_akkurat_halvparten_skrives`
+  (byttet med (102, 51), (101, 51), (40, 20) og (41, 21)),
+  `test_rader_eldre_enn_aaret_teller_ikke` (nå 45 i året og 23 i svaret, var
+  60 og 31) og `test_foerste_dag_i_aaret_teller_og_dagen_foer_ikke` (nå 41
+  og 42 i året, var 61 og 62). Hver har en linje om svaret 30.11. Ingen test
+  i andre filer er endret, og ingen eldre test med korte serier feilet.
+- **Dokumentene (spørsmål 5).** `prd-endringslogg.md` har en linje under
+  «Endringer etter 12.11», AD-5 i spinen har en merknad datert 30.11, og E9
+  i `deferred-work.md` har `resolved`. `prd.md` er ikke endret, og
+  `tests/test_prd_9_11.py` og `tests/test_prd_sporing_9_20.py` er grønne med
+  `--dokumentene` uten det: 28 bestått.
+- **Kjørt etter tillegget** 30.11 kl. 20:53–21:02, én pytest om gangen:
+  `test_delvis_svar_2_24.py` 50 bestått; `test_etterfyllingen_2_4.py`,
+  `test_les_inn_2_23.py`, `test_kode_4_2_22.py` og `test_tatt_inn_9_28.py`
+  90 bestått; `test_fetch_prices.py` i fire deler, 317 bestått og 16 hoppet
+  over; `test_ettertid_2_17.py`, `test_ruff.py`, `test_readme.py`,
+  `test_raadordene_9_12.py` og `test_meldingene_9_15.py` 61 bestått; de to
+  PRD-filene 28 bestått; filene som leser spinen, med `--dokumentene`, 80
+  bestått; avtrykk, bilder og hjelpen i `tests/test_docker.py` 32 bestått.
+  Hele settet er ikke kjørt lokalt. Ingen fil bak bildene er endret.
+- **Ikke gjort.** Hovedindeksen (spørsmål 4) står åpent. De lave funnene
+  utenom VG1 står som i tabellen.
+
 ## Gjennomgangen 30.11
 
 Én leser, bare med lesing, i fire roller: Blind Hunter, Edge Case Hunter,
@@ -202,10 +257,10 @@ tapt, og ingen henting som virker i dag, stopper.
 
 | Id | Grad | Funnet | Status |
 |---|---|---|---|
-| BH1 | middels | Regelen kjenner ikke grensen på 51 børsdager: 100 i basen og 50 i svaret skrives, og aksjen har da dagens rad, så ingen ny kjøring henter den. `test_akkurat_halvparten_skrives` låser det | Åpent: spørsmål 1 |
-| ECH1 | middels | Et svar på 50–100 % av basen og under 175 skrives uten en linje i utskriften, for eksempel 126 mot 250. Det er svakere enn kontrollpunktet i storyen | Åpent: spørsmål 1 |
-| BH2 | middels | En aksje som får et delvis svar kveld etter kveld, gir kode 1 hver kveld, grunnen «hentingen feilet» på siden, og nye forsøk kl. 22:45, 23:15 og 23:45 som bruker kall. En fast kode 1 kan skjule andre feil | Åpent: spørsmål 3 |
-| AA1 | middels | FR-406 sier «Etter en henting har basen for hvert symbol nøyaktig radene i siste svar», som ikke gjelder for et delvis svar. AD-5 har ingen merknad, og E9 i `deferred-work.md` ingen `resolved` | Åpent: spørsmål 5. `prd.md` og spinen endres ikke uten gruppens svar |
+| BH1 | middels | Regelen kjenner ikke grensen på 51 børsdager: 100 i basen og 50 i svaret skrives, og aksjen har da dagens rad, så ingen ny kjøring henter den. `test_akkurat_halvparten_skrives` låser det | Rettet 30.11 etter svaret: under 51 mot minst 51 i basen avvises (`TestUnder51`) |
+| ECH1 | middels | Et svar på 50–100 % av basen og under 175 skrives uten en linje i utskriften, for eksempel 126 mot 250. Det er svakere enn kontrollpunktet i storyen | Rettet 30.11 etter svaret: linja «skrevet. Svaret har … og erstatter …» (`TestLinjaNaarEtKortSvarErstatter`) |
+| BH2 | middels | En aksje som får et delvis svar kveld etter kveld, gir kode 1 hver kveld, grunnen «hentingen feilet» på siden, og nye forsøk kl. 22:45, 23:15 og 23:45 som bruker kall. En fast kode 1 kan skjule andre feil | Står etter svaret: la det stå |
+| AA1 | middels | FR-406 sier «Etter en henting har basen for hvert symbol nøyaktig radene i siste svar», som ikke gjelder for et delvis svar. AD-5 har ingen merknad, og E9 i `deferred-work.md` ingen `resolved` | Rettet 30.11 etter svaret: linja i `prd-endringslogg.md`, merknaden under AD-5 og `resolved` for E9. `prd.md` er ikke endret |
 | BH3 | lav | Spørsmål 3 sa at ingenting bytter serien uten en endring for hånd. Vinduet på 364 dager glir, så serien byttes når de lagrede radene har falt ut av året | Rettet i spørsmål 3 |
 | BH4 | lav | Ved `--les-inn` får et symbol utenfor lista grunnen «under halvparten», ikke «ikke et symbol i lista» | Står: utfallet er det samme |
 | BH5 | lav | Serien i basen leses utenfor den indre `try`, så en rad `Kursrad` avviser, gir et unntak etter at fila er skrevet | Står: `skriv_vurderinger` har samme svakhet fra før |
@@ -214,7 +269,7 @@ tapt, og ingen henting som virker i dag, stopper.
 | ECH3 | lav | «Børsdager» i utskriften er antall rader | Står |
 | AA2 | lav | Punkt 1 og 3 i «Det som gjøres» har ordlyden «færre enn», rettet bare med en merknad | Står |
 | AA3 | lav | Hjelpen sier ikke at aksjen vises med «hentingen feilet» den kvelden | Står |
-| VG1 | lav | `test_samme_fil_kan_leses_inn_to_ganger_som_foer` har 250 rader og kan ikke felle regelen | Står |
+| VG1 | lav | `test_samme_fil_kan_leses_inn_to_ganger_som_foer` har 250 rader og kan ikke felle regelen | Rettet 30.11: `test_en_fil_med_60_rader_kan_leses_inn_to_ganger` |
 | VG2 | lav | Tre mutanter felles ikke: UTC-dato for norsk dato, rekkefølgen «eldre fil» før «delvis», og at neste kvelds fulle svar bytter serien | Står |
 
 Uten funn: grensene i regelen, vanlig drift (helg, ferie, en aksje med få
@@ -302,5 +357,7 @@ mutantene leseren prøvde ved lesing.
 - [x] Ingen migrering, og ingen fil bak bildene er endret
 - [x] Testfilene storyen rører, er grønne lokalt, og ruff er kjørt (regel 23): 1111 bestått og 16 hoppet over (30.11 kl. 18:01–18:13)
 - [x] Gjennomgangen er tatt. Fire funn på middels står åpne, så storyen er stoppet (regel 25): spørsmål 1, 3 og 5
+- [x] Tillegget 30.11 (svaret kl. 20:34–20:40): under 51 mot minst 51 i basen avvises, og et svar under 175 som erstatter en lengre serie, nevnes i utskriften. De nye testene feilet før rettingen: 6 av 50 på `ad649cdd`
+- [x] Endringsloggen for PRD-en, merknaden under AD-5 og E9 er ført, og de to PRD-testfilene er grønne med `--dokumentene`
 - [ ] CI er grønn
 - [ ] Flettet
