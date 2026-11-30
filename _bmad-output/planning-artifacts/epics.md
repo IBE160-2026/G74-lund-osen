@@ -3771,6 +3771,8 @@ Som **bruker som ser på en tidligere dag** vil jeg at teksten om børsdagen og 
 
 **Avhenger av:** 10.6, 2.11, 8.3. **Én økt:** ja.
 
+*Lagt til 2026-11-30:* 10.13 er flettet. PR #183 er squash-flettet i `7e1e2c5a` 30.11 kl. 20:55, låst til head-en `7082fcef` (main flettet inn i grenen), etter instruksjonen kl. 20:45 i `docs/ai-prompts/2026-11-30.md` og gruppens svar kl. 20:34–20:40. CI var grønn i alle fire jobbene (run 46499064373), med 6351 bestått og 101 hoppet over i jobben `pytest`. ECH1 (middels), en aksje som tas ut og inn igjen, står etter gruppens svar til periodene får egen tabell, som svaret 08.11 kl. 21:35 sa. Spørsmål 1–4 er tatt som foreslått. Ingen migrering. Koden når kveldsjobben først 01.12.
+
 ### Story 10.14: Hentingen sender «Utenfor målingen» for egne aksjer
 
 *Lagt til 2026-11-24, etter instruksjonen kl. 21:54 i `docs/ai-prompts/2026-11-24.md` og gruppens svar kl. 21:47 på spørsmål 1 i `_bmad-output/implementation-artifacts/kodegjennomgang-v1.md`; rådet anbefalte det.* G12 (D-AA1 og D-VG3, middels) fra kodegjennomgangen av v1. Storyen står i backlog og bygges **etter brukertest 2**, som den femte av storyene derfra. Ingen kode er endret.

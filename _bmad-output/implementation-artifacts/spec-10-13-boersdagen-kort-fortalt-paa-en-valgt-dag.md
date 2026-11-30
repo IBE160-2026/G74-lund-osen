@@ -2,7 +2,7 @@
 title: 'Story 10.13: «Børsdagen kort fortalt» på en valgt dag bruker lista den dagen, og stjernen på en aksje som er tatt ut'
 type: 'code'
 created: '2026-11-30'
-status: 'in-progress'
+status: 'done'
 route: 'dispatch'
 baseline_commit: '9dc5930c'
 context:
@@ -243,3 +243,7 @@ fem mutantene leseren prøvde ved lesing, felles alle av testene.
 - [x] Gjennomgangen med fire roller er tatt. ECH1 (middels) står åpent, så storyen er stoppet (regel 25): spørsmål 5
 - [ ] CI er grønn i alle jobbene
 - [ ] Flettet og ført
+
+## Flettet 30.11
+
+PR #183 er squash-flettet i `7e1e2c5a` 30.11 kl. 20:55, låst til head-en `7082fcef` (main flettet inn i grenen), etter instruksjonen kl. 20:45 i `docs/ai-prompts/2026-11-30.md` og gruppens svar kl. 20:34–20:40. CI var grønn i alle fire jobbene (run 46499064373), med 6351 bestått og 101 hoppet over i jobben `pytest`. ECH1 (middels), en aksje som tas ut og inn igjen, står etter gruppens svar til periodene får egen tabell, som svaret 08.11 kl. 21:35 sa. Spørsmål 1–4 er tatt som foreslått. Ingen migrering. Koden når kveldsjobben først 01.12.

@@ -2,7 +2,7 @@
 title: "Skjermene i OSE Signal"
 status: aktiv
 created: 2026-11-22
-updated: 2026-11-30T20:48
+updated: 2026-11-30T20:55
 ---
 
 # Skjermene i OSE Signal
@@ -365,7 +365,7 @@ Ikke bygget: erstattet av 10.16 etter gruppens svar 30.11, og PR-en er lukket ut
 
 ### 10.13 «Børsdagen kort fortalt» på en valgt dag bruker lista den dagen, og stjernen på en aksje som er tatt ut
 
-Ikke bygget: lagt i backlog 24.11 etter kodegjennomgangen av v1, og bygges før brukertest 2 (svaret 26.11). [Storyen](../_bmad-output/planning-artifacts/epics.md#story-1013-børsdagen-kort-fortalt-på-en-valgt-dag-bruker-lista-den-dagen-og-stjernen-på-en-aksje-som-er-tatt-ut)
+Ingen skjerm: teksten om dagen for en valgt dag regnes av lista den dagen, og en aksje som er tatt ut, har ikke stjerneknappen. Demoen har ingen aksje som er tatt ut. [Spesifikasjonen](../_bmad-output/implementation-artifacts/spec-10-13-boersdagen-kort-fortalt-paa-en-valgt-dag.md)
 
 ### 10.14 Hentingen sender «Utenfor målingen» for egne aksjer
 
