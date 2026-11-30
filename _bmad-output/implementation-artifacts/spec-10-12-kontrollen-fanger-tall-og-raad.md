@@ -208,12 +208,16 @@ retningene.
    som den står, fordi den er strengere enn main, og ta A1–A7 som en ny runde
    med ord og regler. Da står funnene på høy grad åpne ved flettingen, og det
    krever gruppens ja (regel 25).
-
+   *Svar 30.11 kl. 20:34–20:40:* som foreslått: story 10.16, der teksten om én aksje bare består når hver setning er en av formene prompten gir. PR #182 lukkes uten fletting, og 10.12 er erstattet av 10.16. Rådet anbefalte det.
 1. **En lukket ordliste.** Teksten om én aksje kan bare bruke 244 ord, og et
-   ord utenfor stopper teksten for den aksjen den dagen. Ingen tekst som
+   ord utenfor stopper teksten for den aksjen d
+   *Svar 30.11 kl. 20:34–20:40:* vurderes på nytt i story 10.16, som erstatter 10.12. Rådet anbefalte det.
+en dagen. Ingen tekst som
    finnes, treffes, men en modell som skriver friere enn formene, får flere
    dager uten KI-tekst. *Forslag:* behold lista, og les `grunn` i KI-loggen
-   etter en uke for å se hvilke ord som stoppes.
+   etter en uke for å se hvilke or
+   *Svar 30.11 kl. 20:34–20:40:* vurderes på nytt i story 10.16. Rådet anbefalte det.
+d som stoppes.
 2. **Teksten om dagen (ECH5, lav).** Visningen prøver den bare mot rådlista,
    fordi den har navn. Kontrollen for dagen har sine egne former.
    *Forslag:* la det stå, og ta det som egen story hvis gruppen vil.
@@ -221,6 +225,7 @@ retningene.
    høyere.» og «Se på denne aksjen, ikke de andre.» består. Kontrollen er
    fortsatt grov (FR-603). *Forslag:* la det stå, og før nye setninger i
    testfila når de dukker opp.
+   *Svar 30.11 kl. 20:34–20:40:* vurderes på nytt i story 10.16. Rådet anbefalte det.
 
 ## Grenser
 
