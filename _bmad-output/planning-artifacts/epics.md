@@ -2389,6 +2389,8 @@ Som **gruppe** vil vi at tre regler koden alt følger, er låst av tester, så e
 
 **Avhenger av:** 2.3b, 2.12, 10.2. **Én økt:** ja.
 
+*Lagt til 2026-11-30:* 2.25 er flettet. PR #181 er squash-flettet i `c1337a6c` 30.11 kl. 14:46, låst til head-en `9bda3ad5`, etter instruksjonen kl. 14:10 i `docs/ai-prompts/2026-11-30.md`. CI var grønn i alle fire jobbene (run 46429969502), med 6261 bestått og 101 hoppet over i jobben `pytest`. Ingen funn på middels eller høy grad sto åpne: de 2 på middels er rettet. Ingen kode utenom testene, og ingen migrering.
+
 ### Story 2.26: Eks.datoene som er lagret, kan listes
 
 *Lagt til 2026-11-30, etter instruksjonen kl. 14:10 i `docs/ai-prompts/2026-11-30.md`, steg 4, og gruppens svar 24.11 kl. 21:47 på spørsmål 3 i `_bmad-output/implementation-artifacts/spec-2-14-eksdatoer.md`; rådet anbefalte det.* AA2 fra gjennomgangen av 2.14 (lav): «Lista sjekkes minst én gang i uka» i FR-414 har ingen kode, fordi kommandoen ikke kan vise hva som er lagret. Storyen står i backlog og bygges sammen med visningen (FR-207, story 8.18).

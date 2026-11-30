@@ -2,7 +2,7 @@
 title: 'Story 2.25: tester for kallene underveis, byttet med full liste og tidsfristen mot Ollama'
 type: 'code'
 created: '2026-11-26'
-status: 'in-progress'
+status: 'done'
 route: 'dispatch'
 baseline_commit: '2099121d'
 context:
@@ -143,6 +143,10 @@ Uten funn: ingen kode utenom testene, ingen nettkall, bare testbaser, faste
 - [x] Spesifikasjonen er første commit på grenen
 - [x] Hver mutant er prøvd, og utfallet står i tabellen
 - [x] `ruff check` og `ruff format --check` er grønne
-- [ ] Testfila og `--dokumentene` er grønne på grenen
+- [x] Testfila er grønn på grenen (12 nye tester), og hele settet i CI. `--dokumentene` gikk på main etter føringen
 - [x] Gjennomgangen med fire roller er tatt, og regel 25 er fulgt
-- [ ] CI er grønn, og PR-en er flettet låst til head-en
+- [x] CI er grønn (run 46429969502, på `9bda3ad5`), og PR-en er flettet låst til head-en
+
+## Flettet 30.11
+
+PR #181 er squash-flettet i `c1337a6c` 30.11 kl. 14:46, låst til head-en `9bda3ad5`, etter instruksjonen kl. 14:10 i `docs/ai-prompts/2026-11-30.md`. CI var grønn i alle fire jobbene (run 46429969502), med 6261 bestått og 101 hoppet over i jobben `pytest`. Ingen funn på middels eller høy grad sto åpne: de 2 på middels er rettet. Ingen kode utenom testene, og ingen migrering. Spørsmål 1 (ECH4, lav) står til gruppen har svart.

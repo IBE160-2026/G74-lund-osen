@@ -31,7 +31,7 @@
 # Rettet 2026-11-09 (gruppens svar 08.11 kl. 22:14): avgjoerelser som staar som en persons, som
 # «Marians beslutning», var gruppens, og svaret ble gitt i oekta for gruppen.
 generated: 09-24-2026 19:26
-last_updated: 30-11-2026 14:30
+last_updated: 30-11-2026 14:46
 project: G74-lund-osen
 project_key: NOKEY
 tracking_system: file-system
@@ -108,7 +108,7 @@ development_status:
   # Endret 2026-11-26 (gruppens svar kl. 22:22): flettes foer brukertest 2, ikke etter.
   2-23-les-inn-egne-aksjer: backlog
   2-24-delvis-svar-erstatter-ikke-aaret: backlog
-  2-25-tester-etter-kodegjennomgangen: backlog
+  2-25-tester-etter-kodegjennomgangen: done
   # Lagt til 2026-11-30 (spoersmaal 3 i 2.14, gruppens svar 24.11 kl. 21:47). Bygges med 8.18.
   2-26-eksdatoene-kan-listes: backlog
   epic-2-retrospective: optional

@@ -2,7 +2,7 @@
 title: "Skjermene i OSE Signal"
 status: aktiv
 created: 2026-11-22
-updated: 2026-11-30T14:30
+updated: 2026-11-30T14:46
 ---
 
 # Skjermene i OSE Signal
@@ -213,7 +213,7 @@ Ikke bygget: lagt i backlog 24.11 etter kodegjennomgangen av v1, og bygges før 
 
 ### 2.25 Tester for kallene underveis, byttet med full liste og tidsfristen mot Ollama
 
-Ikke bygget: lagt i backlog 24.11 etter kodegjennomgangen av v1, og bygges før brukertest 2 (svaret 26.11). [Storyen](../_bmad-output/planning-artifacts/epics.md#story-225-tester-for-kallene-underveis-byttet-med-full-liste-og-tidsfristen-mot-ollama)
+Ingen skjerm: tre regler koden alt fulgte, er låst av tester, uten endring i koden. [Spesifikasjonen](../_bmad-output/implementation-artifacts/spec-2-25-tester-etter-kodegjennomgangen.md)
 
 ### 2.26 Eks.datoene som er lagret, kan listes
 
