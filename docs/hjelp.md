@@ -2,7 +2,7 @@
 title: "Hjelp til «Kom i gang»"
 status: aktiv
 created: 2026-10-11
-updated: 2026-11-24T15:27
+updated: 2026-11-30T16:15
 ---
 
 # Hjelp til «Kom i gang»
@@ -243,7 +243,7 @@ I Min liste, under «Din egen liste: kom i gang», står «Start fra en ferdig l
 
 ### Hva betyr «ikke i lista»?
 
-Appen henter og vurderer bare aksjene som er i lista. Lista står i basen, med datoen hver aksje kom inn og gikk ut. En aksje som er tatt ut, står ikke lenger i oversikten, Min liste eller børsometeret, men aksjesiden viser den fortsatt, med kursene og signalet som er lagret. For en børsdag etter at aksjen gikk ut står «ikke i lista», ikke «ikke vurdert», fordi appen ikke skulle vurdere den den dagen. Det som alt er lagret, slettes aldri.
+Appen henter og vurderer bare aksjene som er i lista. Lista står i basen, med datoen hver aksje kom inn og gikk ut. En aksje som er tatt ut, står ikke lenger i oversikten, Min liste eller børsometeret, men aksjesiden viser den fortsatt, med kursene og signalet som er lagret. Med «Vis dagen» for en dag aksjen var i lista står den også i tabellen på oversikten, uten stjerne, fordi en aksje som er tatt ut, ikke kan legges i Min liste. Hadde den alt stjerne, står stjernen, og et trykk tar den bort. «Børsdagen kort fortalt» for en valgt dag gjelder aksjene som var i lista den dagen. For en børsdag etter at aksjen gikk ut står «ikke i lista», ikke «ikke vurdert», fordi appen ikke skulle vurdere den den dagen. Det som alt er lagret, slettes aldri.
 
 ## Den ekte versjonen
 
