@@ -494,8 +494,11 @@ class TestPrompten:
             )
             # Story 10.12: «tre mønstre» i prompten er ikke et sted regelen bruker
             # tallet, og «mønstre» stoppes uansett under punkt 4.
-            del_av_prompten = del_av_prompten.replace("ha tre mønstre appen", "ha mønstre appen")
-            assert "tre mønstre" not in del_av_prompten
+            # Avsnittet om mønstrene forklarer feltene, med feltnavnene og
+            # «mønstre», som stoppes under punkt 1 og 4. Tallene der står
+            # ikke ved det som måles, og hører ikke til det teksten kan gjenta.
+            del_av_prompten = del_av_prompten.split("Opplysningene kan også ha tre mønstre")[0]
+            assert "50 børsdagene" in del_av_prompten and "20 dagene" in del_av_prompten
             assert not [g for g in kontroller(del_av_prompten, grunnlag).grunner if g.startswith("2:")]
             assert kontroller(UTENFOR, grunnlag).besto
 

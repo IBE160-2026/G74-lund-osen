@@ -363,14 +363,20 @@ class TestAksjesiden:
         from dataclasses import replace
 
         rad = next(r for r in radene if r.besto)
-        # Story 10.12: ordene i tillegget staar i ORDENE, saa vakta ikke
-        # stopper teksten foer malen faar den.
-        farlig = rad.tekst + " <i>stor</i> & 'en'"
+        # Story 10.12: «<», «>» og «&» er ikke blant tegnene teksten kan bruke,
+        # saa en tekst med HTML vises ikke i det hele tatt. Apostrofen er
+        # lov, og viser at malen fortsatt escaper.
+        farlig = rad.tekst + " 'en'"
+        med_html = [replace(r, tekst=rad.tekst + " <script>x</script>") if r is rad else r for r in radene]
+        monkeypatch.setattr(demo, "les_radene", lambda: med_html)
+        demo.lag_demobase(demo_sti(), skriv=lambda _: None)
+        uten = klient.get(f"/aksje/{rad.emne.symbol}").data.decode("utf-8")
+        assert "<script>x</script>" not in uten and "script&gt;" not in uten
         endret = [replace(r, tekst=farlig) if r is rad else r for r in radene]
         monkeypatch.setattr(demo, "les_radene", lambda: endret)
         demo.lag_demobase(demo_sti(), skriv=lambda _: None)
         side = klient.get(f"/aksje/{rad.emne.symbol}").data.decode("utf-8")
-        assert "<i>stor</i>" not in side
+        assert "&#39;en&#39;" in side and "'en'" not in side
         assert f'<p class="ki-tekst">{ki_tekst(farlig)}</p>' in side
 
     def test_knappen_skjuler_og_viser_teksten(self, klient, radene):

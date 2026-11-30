@@ -23,7 +23,8 @@ from test_fetch_prices import NOEKKEL, nok_kvote, serie_med_utslag, serie_til, v
 TIRSDAG = date(2026, 9, 22)
 OEYEBLIKK = datetime(2026, 9, 22, 20, 0, tzinfo=timezone.utc)
 ONSDAG_KL_22 = datetime(2026, 9, 23, 20, 0, tzinfo=timezone.utc)
-GOD_TEKST = "Trenden peker opp, og retningen er positiv."
+# Story 10.12: bare ord fra ORDENE («peker» gir en spådom sammen med «opp»).
+GOD_TEKST = "Retningen er positiv."
 
 
 class FalskModell:

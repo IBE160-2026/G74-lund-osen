@@ -112,8 +112,9 @@ for begge tekstene (ki_dagen.py bruker de samme listene).
 Story 10.12 (G1 og G2 i kodegjennomgangen av v1, gruppens svar 24.11 kl.
 21:47 og 26.11 kl. 22:22). Under punkt 2: et tall er lov bare der regelen
 bruker det. Vinduene (20 og 50, og 5 med mønster 2) står ved «dager» eller
-«børsdager» eller i «MA50», tre og styrken ved sjekkene eller styrken, og
-terskelen ved «terskelen» eller «standardavvik» (_tallet_staar_riktig). Før
+«børsdager» med ordet for det som måles foran, eller i «MA50», og tre og
+styrken ved sjekkene eller etter «styrken» (tallet_staar_riktig i
+ordvakt.py). Terskelen 2 har ingen plass, fordi ingen form bruker den. Før
 var regelens faste tall lov hvor som helst, så «Kursen steg med 3 i dag» og
 «Kursen ligger 20 over snittet» besto. «øre», «million», «milliard»,
 «doblet» og «halvert» står i _ENHETER. Under punkt 3: teksten kan bare bruke
@@ -137,7 +138,17 @@ from dataclasses import dataclass
 from ki_grunnlag import ANTALLENE, MOENSTER_1, MOENSTER_2, MOENSTER_3, MOENSTER_3_MERKE
 from ki_prompt import ordlyd_om_hovedindeksen
 from moenstrene import VINDU_RETNINGEN, VINDU_SAMME_VEI
-from ordvakt import _RAAD, ORDENE, RAAD, TALLORD, normaliser, raad_i, ukjente_ord
+from ordvakt import (
+    _RAAD,
+    ORDENE,
+    RAAD,
+    TALLORD,
+    andre_tegn,
+    normaliser,
+    raad_i,
+    tallet_staar_riktig,
+    ukjente_ord,
+)
 from signalberegning import MA_VINDU, TERSKEL, VOLATILITET_VINDU, VOLUM_VINDU
 
 ANTALL_SJEKKER = 3
@@ -160,7 +171,7 @@ _TALLORD_I_TEKST = re.compile(
     r"(?<![a-zæøå])((?:" + _STAMMER + r")+)(?=$|[^a-zæøå]|dag|uke|måned|år|time)",
     re.IGNORECASE,
 )
-_SIFFER = re.compile(r"\d+(?:[.,]\d+)?")
+_SIFFER = re.compile(r"[0-9]+(?:[.,][0-9]+)?")
 _LENGSTE_TALL = 6
 
 # Enheter og mengder grunnlaget aldri har (punkt 2).
@@ -855,6 +866,8 @@ def _dagene(tekst: str) -> list[str]:
 
 
 GJETNING = (
+    # Story 10.12 (gjennomgangen, BH5): «signalet betyr opp for aksjen».
+    r"betyr\s+(?:opp|ned)",
     r"trolig",
     r"sannsynlig",
     r"kan tyde på",
@@ -900,37 +913,6 @@ AARSAKER = (
     r"rente",
     r"oljepris",
 )
-
-# Story 10.12 (G1): der regelen bruker tallene.
-_ETTER_DAG = re.compile(r"\s*-?\s*(?:(?:vurderte|siste)\s+)?(?:(?:børs|handels)?dag|dagers)", re.IGNORECASE)
-_FORAN_MA = re.compile(r"(?<![a-zæøå])ma[\s-]?$", re.IGNORECASE)
-_ETTER_SJEKK = re.compile(
-    r"\s+(?:av\s+(?:de\s+)?(?:tre|3)(?![\w-])(?:\s+sjekk\w*)?|(?:av\s+)?(?:de\s+)?sjekk\w*)", re.IGNORECASE
-)
-_FORAN_TRE = re.compile(r"(?<![a-zæøå])(?:alle|av\s+de|av|de)\s+$", re.IGNORECASE)
-_FORAN_STYRKE = re.compile(
-    r"(?<![a-zæøå])(?:signal)?styrken?(?:\s+(?:på|til)\s+signalet)?(?:\s+(?:er|var|blir|ble|på))?\s+"
-    + _UTFYLLING
-    + r"$",
-    re.IGNORECASE,
-)
-_ETTER_TERSKEL = re.compile(r"\s+standardavvik", re.IGNORECASE)
-_FORAN_TERSKEL = re.compile(r"(?<![a-zæøå])terskel(?:en)?(?:\s+(?:er|var|på))?\s+$", re.IGNORECASE)
-
-
-def _tallet_staar_riktig(tekst: str, start: int, slutt: int, tall: int, styrke: int, vinduer: frozenset) -> bool:
-    """Om tallet i tekst[start:slutt] står der regelen bruker det: et vindu
-    ved dagene eller i «MA50», tre og styrken ved sjekkene eller styrken, og
-    terskelen ved «terskelen» eller «standardavvik»."""
-    foran, etter = tekst[:start], tekst[slutt:]
-    if tall in vinduer and (_ETTER_DAG.match(etter) or (tall == MA_VINDU and _FORAN_MA.search(foran))):
-        return True
-    if tall in (ANTALL_SJEKKER, styrke) and (_ETTER_SJEKK.match(etter) or _FORAN_STYRKE.search(foran)):
-        return True
-    if tall == ANTALL_SJEKKER and _FORAN_TRE.search(foran):
-        return True
-    return tall == TERSKEL and bool(_ETTER_TERSKEL.match(etter) or _FORAN_TERSKEL.search(foran))
-
 
 _GJETNING = re.compile(r"(?<![a-zæøå])(" + "|".join(GJETNING + AARSAKER) + r")", re.IGNORECASE)
 
@@ -1008,14 +990,19 @@ def kontroller(tekst: str, grunnlag: Mapping[str, object]) -> Kontrollsvar:
     # Story 10.12 (G1): et lovlig tall er lov bare der regelen bruker det.
     vinduer = frozenset(lovlige & {MA_VINDU, VOLATILITET_VINDU, VOLUM_VINDU, VINDU_RETNINGEN, VINDU_SAMME_VEI})
     utenfor = "står ikke der regelen bruker det"
+    # Tre er alltid antallet sjekker, og styrken er den regelen sier. En
+    # annen styrke enn grunnlagets stoppes under punkt 1.
+    styrker = frozenset(range(ANTALL_SJEKKER + 1))
+    feltnavn = list(_FELTNAVN.finditer(tekst))
     for treff in _SIFFER.finditer(tekst):
         tall = treff.group(0)
         if "," in tall or "." in tall or len(tall) > _LENGSTE_TALL or int(tall) not in lovlige:
             grunner.append(f"2: tallet «{tall[: _LENGSTE_TALL + 1]}»")
-        elif "_" in tekst[max(treff.start() - 1, 0) : treff.end() + 1]:
+        elif any(felt.start() <= treff.start() < felt.end() for felt in feltnavn):
             # Et feltnavn som «siste_20_positiv» stoppes under punkt 1 (_FELTNAVN).
+            # Gjennomgangen (BH3): bare inne i feltnavnet, ikke ved «_3_».
             continue
-        elif not _tallet_staar_riktig(tekst, treff.start(), treff.end(), int(tall), styrke, vinduer):
+        elif not tallet_staar_riktig(tekst, treff.start(), treff.end(), int(tall), vinduer, styrker):
             grunner.append(f"2: tallet «{tall}» {utenfor}")
     if "%" in tekst or "‰" in tekst:
         grunner.append("2: en prosent")
@@ -1025,7 +1012,7 @@ def kontroller(tekst: str, grunnlag: Mapping[str, object]) -> Kontrollsvar:
         tallet = TALLORD.get(treff.group(1).lower())
         if tallet not in lovlige:
             grunner.append(f"2: tallet «{treff.group(0)}»")
-        elif not _tallet_staar_riktig(tekst, treff.start(1), treff.end(1), tallet, styrke, vinduer):
+        elif not tallet_staar_riktig(tekst, treff.start(1), treff.end(1), tallet, vinduer, styrker):
             grunner.append(f"2: tallet «{treff.group(0)}» {utenfor}")
 
     # 3. Raad.
@@ -1034,6 +1021,8 @@ def kontroller(tekst: str, grunnlag: Mapping[str, object]) -> Kontrollsvar:
     # Story 10.12 (G2): bare ordene i ORDENE.
     for ord_ in ukjente_ord(tekst):
         grunner.append(f"3: ordet «{ord_}» er ikke blant ordene teksten kan bruke")
+    for tegn in andre_tegn(tekst):
+        grunner.append(f"3: tegnet «{tegn}» er ikke blant tegnene teksten kan bruke")
 
     # 4. Gjetning og aarsaker utenfor grunnlaget.
     for treff in _GJETNING.finditer(tekst):
@@ -1053,6 +1042,8 @@ __all__ = [
     "Kontrollsvar",
     "kontroller",
     "normaliser",
+    "andre_tegn",
     "raad_i",
+    "tallet_staar_riktig",
     "ukjente_ord",
 ]

@@ -17,7 +17,8 @@ vises ikke, selv om den besto kontrollen i FR-603. Den staar i loggen.
 
 Story 10.12 (G2 i kodegjennomgangen av v1, D-AA3): vakta stopper ogsaa det
 kontrollen stopper under punkt 3 i dag: ordene i RAAD, og for teksten om én
-aksje ord utenfor ORDENE (ordvakt.py). En rad som besto en eldre kontroll,
+aksje ord utenfor ORDENE og tegn utenfor lista (ordvakt.py). Et tall utenfor
+plassen sin (punkt 2) vises heller ikke. En rad som besto en eldre kontroll,
 proeves dermed mot dagens lister naar den vises. Raden i loggen endres ikke
 (AD-7), og ingen tekst lages paa nytt.
 
@@ -38,7 +39,7 @@ from markupsafe import Markup, escape
 
 from dagsgrunnlag import for_promptversjon
 from kilogg import KIRad
-from ordvakt import raad_i, ukjente_ord
+from ordvakt import andre_tegn, raad_i, tall_utenfor_plassen, ukjente_ord
 from vurderingsdata import Vurdering
 
 KAPSEL = "ose_ki"
@@ -130,8 +131,12 @@ def bygg_ki_visning(rad: KIRad | None, vurdering: object, *, andre_har_rader: bo
         return KIVisning(STEMMER_IKKE)
     tekst = unicodedata.normalize("NFC", rad.tekst).translate(_USYNLIGE)
     # Story 10.12: ogsaa lista over raad og ordene teksten kan bruke.
-    if _VAKT.search(tekst) or raad_i(tekst) or ukjente_ord(tekst):
+    if _VAKT.search(tekst) or raad_i(tekst) or ukjente_ord(tekst) or andre_tegn(tekst):
         return KIVisning(STOPPET_AV_VAKTEN)
+    # Gjennomgangen av 10.12 (AA1): et tall utenfor plassen sin i en rad som
+    # besto en eldre kontroll. Raden besto ikke dagens regel, og sier det.
+    if tall_utenfor_plassen(tekst):
+        return KIVisning(BESTO_IKKE)
     return KIVisning(VIST, tekst=rad.tekst, modell=_modellnavnet(rad))
 
 
