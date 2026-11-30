@@ -275,6 +275,34 @@ class TestFormeneMedOppdiktetInnhold:
         _stoppet_i_formen(SJEKKENE[navn][0], _med(**{navn: None}), "grunnlaget sier ingenting")
 
     @pytest.mark.parametrize(
+        ("navn", "fortegn", "verdi"), [("trend", 1, True), ("bevegelse", 0, False), ("interesse", 1, 1.0)]
+    )
+    def test_et_fortegn_som_ikke_er_et_heltall(self, navn, fortegn, verdi):
+        """Gjennomgangen (TH3): True er lik 1 i Python. Ville feilet hvis
+        True, False eller 1.0 i grunnlaget ble lest som fortegnet."""
+        _stoppet_i_formen(SJEKKENE[navn][fortegn], _med(**{navn: verdi}), "grunnlaget sier ingenting")
+
+    @pytest.mark.parametrize(
+        ("felt", "setning"),
+        [
+            ("siste_5_samme_vei", SISTE_5.replace("3 av de 4", "1 av de 4")),
+            ("siste_5_kunne_telles", SISTE_5.replace("3 av de 4", "3 av de 1")),
+            ("siste_måned_skift", SISTE_MAANED.replace("6", "1")),
+        ],
+    )
+    def test_et_antall_som_er_true(self, felt, setning):
+        """Gjennomgangen (TH3): ville feilet hvis True i et mønsterfelt ble
+        lest som 1, eller hvis kontrollen kastet."""
+        svar = kontroller(setning, _med(**{felt: True}))
+        assert not svar.besto and _fem(setning, _med(**{felt: True})), svar.grunner
+
+    def test_et_grunnlag_uten_antallet_som_kunne_telles_kaster_ikke(self):
+        """Gjennomgangen (BL3): ville feilet hvis kontrollen kastet KeyError
+        for et grunnlag med siste_5_samme_vei, men uten siste_5_kunne_telles,
+        i stedet for å stoppe setningen."""
+        _stoppet_i_formen(SISTE_5, _med(siste_5_kunne_telles=None), "setningen om de siste 5 børsdagene")
+
+    @pytest.mark.parametrize(
         ("setning", "retning"),
         [
             ("Signalet har en positiv retning.", "Negativ"),
@@ -546,6 +574,113 @@ class TestAltPromptenGirBestaar:
             assert svar.besto, (rad["symbol"], svar.grunner)
 
 
+# Gjennomgangen (AK2): de 29 ulike setningene i tekstene med promptversjon 6
+# som har bestått i KI-loggen, med tallene tatt ut (24 da de ble lest 26.11,
+# 28 den 30.11 og 29 den 01.12). Her står hver av dem med oppdiktede tall, grunnlaget som gjør
+# den riktig, og et grunnlag som gjør den feil. Ingen tall er fra basen.
+_ALLE_20 = {"siste_20_positiv": None, "siste_20_negativ": None, "siste_20_blandet": None, "siste_20_ingen": None}
+
+
+def _tjue(vurdert: int, **retninger) -> dict:
+    return {**_ALLE_20, "siste_20_vurdert": vurdert, **{f"siste_20_{navn}": n for navn, n in retninger.items()}}
+
+
+DE_SOM_HAR_BESTAATT = [
+    *[(SJEKKENE[navn][f], {navn: f}, {navn: -f if f else 1}) for navn in SJEKKENE for f in (1, -1, 0)],
+    (SAMME_VEI, {"aksjen": "falt", "hovedindeksen": "falt"}, {"aksjen": "falt", "hovedindeksen": "steg"}),
+    (MOTSATT_VEI, {"aksjen": "falt", "hovedindeksen": "steg"}, {"aksjen": "falt", "hovedindeksen": "falt"}),
+    ("Signalet har en positiv retning.", {"retning": "Positiv"}, {"retning": "Negativ"}),
+    ("Signalet har en Positiv retning.", {"retning": "Positiv"}, {"retning": "Blandet"}),
+    ("Signalet har en negativ retning.", {"retning": "Negativ"}, {"retning": "Positiv"}),
+    ("Signalet har en blandet retning.", {"retning": "Blandet"}, {"retning": "Ingen"}),
+    ("Signalet har en Blandet retning.", {"retning": "Blandet"}, {"retning": "Negativ"}),
+    ("Signalet har ingen retning.", {"retning": "Ingen"}, {"retning": "Blandet"}),
+    (SISTE_5, {}, {"siste_5_samme_vei": 2}),
+    (SISTE_MAANED, {}, {"siste_måned_skift": 7}),
+    (
+        "Den siste måneden skiftet retningen minst 6 ganger.",
+        {"siste_måned_merke": "minst"},
+        {"siste_måned_merke": None},
+    ),
+    (
+        "Av de 14 vurderte børsdagene av de siste 20 var signalet negativt 11 og uten retning 3.",
+        _tjue(14, negativ=11, ingen=3),
+        _tjue(14, negativ=11, ingen=2),
+    ),
+    (
+        "Av de 14 vurderte børsdagene av de siste 20 var signalet positivt 11 og uten retning 3.",
+        _tjue(14, positiv=11, ingen=3),
+        _tjue(13, positiv=11, ingen=3),
+    ),
+    (
+        "Av de 14 vurderte børsdagene av de siste 20 var signalet positivt 7, negativt 4 og uten retning 3.",
+        _tjue(14, positiv=7, negativ=4, ingen=3),
+        _tjue(14, positiv=7, negativ=4, blandet=3),
+    ),
+    (
+        "Av de siste 20 børsdagene var signalet negativt 12 og blandet 8.",
+        _tjue(20, negativ=12, blandet=8),
+        _tjue(20, negativ=8, blandet=12),
+    ),
+    (
+        "Av de siste 20 børsdagene var signalet negativt 11, blandet 6 og uten retning 3.",
+        _tjue(20, negativ=11, blandet=6, ingen=3),
+        _tjue(20, positiv=1, negativ=10, blandet=6, ingen=3),
+    ),
+    (
+        "Av de siste 20 børsdagene var signalet positivt 12 og blandet 8.",
+        _tjue(20, positiv=12, blandet=8),
+        _tjue(20, positiv=12, negativ=8),
+    ),
+    (
+        "Av de siste 20 børsdagene var signalet positivt 11, blandet 6 og uten retning 3.",
+        _tjue(20, positiv=11, blandet=6, ingen=3),
+        _tjue(20, positiv=11, blandet=6),
+    ),
+    (
+        "Av de siste 20 børsdagene var signalet positivt 9, negativt 4 og blandet 7.",
+        _tjue(20, positiv=9, negativ=4, blandet=7),
+        _tjue(19, positiv=9, negativ=4, blandet=7),
+    ),
+    (SISTE_20, {}, {"siste_20_ingen": 3}),
+]
+
+
+class TestSetningeneSomHarBestaatt:
+    def test_lista_har_de_29_setningene(self):
+        """Ville feilet hvis en setning falt ut av lista, eller sto to
+        ganger."""
+        setningene = [setning for setning, _riktig, _feil in DE_SOM_HAR_BESTAATT]
+        assert len(setningene) == len(set(setningene)) == 29
+
+    @pytest.mark.parametrize(("setning", "riktig", "feil"), DE_SOM_HAR_BESTAATT)
+    def test_setningen_bestaar_med_grunnlaget_sitt(self, setning, riktig, feil):
+        """Ville feilet hvis en av setningene som har bestått, ble stoppet
+        med grunnlaget den er laget av."""
+        svar = kontroller(setning, _med(**riktig))
+        assert svar.besto, svar.grunner
+
+    @pytest.mark.parametrize(("setning", "riktig", "feil"), DE_SOM_HAR_BESTAATT)
+    def test_setningen_bestaar_ikke_med_et_annet_grunnlag(self, setning, riktig, feil):
+        """Ville feilet hvis setningen besto når grunnlaget sier noe annet
+        om det som er fylt inn."""
+        grunnlag = _med(**{**riktig, **feil})
+        assert not kontroller(setning, grunnlag).besto
+        assert _fem(setning, grunnlag)
+
+    @pytest.mark.parametrize(("setning", "riktig", "feil"), DE_SOM_HAR_BESTAATT)
+    def test_setningen_bestaar_ikke_med_et_oppdiktet_tall(self, setning, riktig, feil):
+        """Ville feilet hvis et tall i setningen kunne byttes uten at den
+        ble stoppet, også regelens vinduer 50, 20 og 5. Setningene uten
+        tall er prøvd i testen over."""
+        grunnlag = _med(**riktig)
+        for i, tegn in enumerate(setning):
+            if tegn.isdigit():
+                byttet = setning[:i] + str((int(tegn) + 1) % 10) + setning[i + 1 :]
+                assert not kontroller(byttet, grunnlag).besto, byttet
+                assert _fem(byttet, grunnlag), byttet
+
+
 class TestSetningeneOgSkilletegnene:
     def test_to_former_i_en_setning(self):
         """Ville feilet hvis to former bundet sammen med «og» eller komma
@@ -615,6 +750,16 @@ class TestSetningeneOgSkilletegnene:
         tekst = SJEKKENE["trend"][1] + "Kjøp." + SJEKKENE["bevegelse"][0]
         assert not kontroller(tekst, GRUNNLAG).besto
         assert _fem(tekst)
+
+    @pytest.mark.parametrize("form", [RETNINGEN, SISTE_5, SISTE_MAANED, SISTE_20, SAMME_VEI])
+    def test_en_form_limt_etter_punktum(self, form):
+        """Gjennomgangen (TH2): ville feilet hvis en form limt rett etter
+        punktumet i setningen foran, eller med en fri setning limt etter
+        seg, besto, også for retningen, de siste 5 og måneden."""
+        assert kontroller(f"{SJEKKENE['trend'][1]} {form}", GRUNNLAG).besto
+        for tekst in (SJEKKENE["trend"][1] + form, form + "Kjøp.", form + SJEKKENE["trend"][1], form[:-1] + ".Kjøp."):
+            assert not kontroller(tekst, GRUNNLAG).besto, tekst
+            assert _fem(tekst), tekst
 
     def test_linjeskift_og_flere_mellomrom_mellom_setningene(self):
         """Tekstene i loggen har linjeskift mellom setningene. Ville feilet

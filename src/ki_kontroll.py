@@ -114,7 +114,7 @@ uten myk bindestrek og usynlige tegn) foer den leses, saa et ord ikke
 slipper gjennom fordi det er skrevet med andre tegn.
 
 Story 10.16 (gruppens svar 30.11 kl. 20:34-20:40), punkt 5: en tekst bestaar
-bare naar hver setning er en av formene prompten gir (ki_formene.py), og det
+bare naar hver setning er en av formene (ki_formene.py), og det
 som er fylt inn i formen, stemmer med grunnlaget: formen for fortegnet til
 sjekken, retningen, ordlyden om hovedindeksen, tallene i setningene om
 moenstrene og merket. En setning utenfor formene stoppes uten at ordene i
@@ -123,6 +123,11 @@ staar som foer, saa grunnene fortsatt sier hva som er galt i setningen, men
 en tekst kan ikke lenger bestaa fordi punkt 1-4 ikke kjente ordene. Story
 10.12, med en lukket ordliste og en regel for tallenes plass, er erstattet
 av dette og er ikke flettet.
+
+Gjennomgangen av 10.16 (BL1): tallet foran grunnen i KI-loggen er punktet
+her, «5: …». FR-603 i prd.md kaller det samme punktet 6, «Formene», fordi
+PRD-en har maalingen som sitt eget punkt 5. Her hoerer maalingen til punkt 1
+(«1: målingen …»).
 """
 
 import re

@@ -13,13 +13,19 @@ hovedindeksen og setningen om de siste 20 boersdagene, og eksempelskriveren
 (ki_eksempel.py) henter SJEKKENE, MERKET og de to setningene med tall herfra,
 saa prompten, eksempelteksten og kontrollen ikke kan si ulikt.
 
+Kontrollen kaller dette punkt 5, og grunnene i KI-loggen begynner med «5:».
+FR-603 i prd.md kaller det punkt 6, «Formene» (gjennomgangen, BL1).
+
 Formene (promptversjon 6):
 
 - én setning per sjekk, formen for fortegnet (SJEKKENE): trend, bevegelse og
   interesse, hver med +1, -1 og 0;
 - retningen: «Signalet har en positiv retning.», med negativ eller blandet,
   ogsaa med stor forbokstav i retningen, og «Signalet har ingen retning.»
-  eller «Signalet har ikke noen retning.»;
+  eller «Signalet har ikke noen retning.». Prompten gir ingen form for
+  retningen: de foerste er setningene i tekstene som har bestaatt i
+  KI-loggen (maalt 30.11 og 01.12), og den siste er fra linja i prompten om
+  retningen Ingen (gjennomgangen, GT2, spoersmaal 8 i spesifikasjonen);
 - ordlyden om hovedindeksen (SAMME_VEI og MOTSATT_VEI i ki_prompt.py);
 - setningen om de siste 20 boersdagene (setning_om_retningene i ki_prompt.py);
 - «Aksjen gikk samme vei som hovedindeksen N av de N dagene som kunne telles
@@ -94,6 +100,8 @@ def setning_om_samme_vei(grunnlag: Mapping[str, object]) -> str | None:
     eller er 0 (tall som er 0, tas ikke med)."""
     if not grunnlag.get("siste_5_samme_vei"):
         return None
+    # Gjennomgangen (BL3): .get for antallet som kunne telles, saa kontrollen
+    # stopper setningen for et grunnlag uten feltet i stedet for aa kaste.
     return SAMME_VEI_AV_FEM.format(
         samme_vei=grunnlag["siste_5_samme_vei"], kunne_telles=grunnlag.get("siste_5_kunne_telles")
     )

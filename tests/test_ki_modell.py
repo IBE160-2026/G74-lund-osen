@@ -1541,7 +1541,10 @@ class TestDageneStoppes:
         for tekst, grunnlag in ((var, TRE_POSITIVE_DAGEN), (tel, INGEN_DAGEN)):
             svar = kontroller(tekst, grunnlag)
             # Story 10.16: punkt 1-4 (_eldre); punkt 5 stopper setningen som ikke er en form.
-            assert not svar.besto and all(g.startswith("1: dagene") for g in _eldre(svar)), svar.grunner
+            # Gjennomgangen av 10.16 (TH1): _eldre(svar) maa ha en grunn, ellers er all() sann
+            # for en tom liste, og testen besto om _dagene ble tatt ut av punkt 1.
+            assert not svar.besto and _eldre(svar), svar.grunner
+            assert all(g.startswith("1: dagene") for g in _eldre(svar)), svar.grunner
 
     def test_formene_fra_44_stoppes(self):
         """EQNR, AKRBP og FRO («i minst én børsdag») og VAR («det tredje på
