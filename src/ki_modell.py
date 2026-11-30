@@ -14,6 +14,13 @@ svar som ikke er et Modellsvar, en tom tekst, og et svar med verdier KIRad
 ikke godtar. Da reises ingenting, og hentingen gaar videre (NFR-04). En feil
 i grunnlaget eller emnet er en feil i koden vaar, og reises foer modellen
 kalles, saa ingen kall gaar tapt.
+
+Story 10.15 (G11 i kodegjennomgangen av v1): en feil har et slag. ModellFeilet
+gjelder tjenesten og vil gjenta seg for neste aksje: tidsavbrudd, nettfeil,
+en status fra tjenesten, en modell som ikke er hentet. SvaretFeilet gjelder
+dette ene svaret: et tomt svar, et svar uten tekst, et svar som ble kortet
+av, et avslag. lag_ki_rad_med_slag gir slaget sammen med raden, saa
+hentingen (ki_tekst.py) leser typen og aldri teksten i grunnen.
 """
 
 import re
@@ -30,10 +37,24 @@ from kilogg import AKSJE, Emne, KIRad, UgyldigKIRad
 _LENGSTE_GRUNN = 200
 _NOEKKEL = re.compile(r"(?i)((?:api[_-]?)?key|token|n(?:oe|ø)kkel|secret|passord)(\s*[=:]\s*)\S+")
 
+# Story 10.15 (G11 i kodegjennomgangen av v1): slaget for en rad uten tekst.
+# TJENESTEN stopper resten av aksjene og teksten om dagen, SVARET gjoer ikke.
+TJENESTEN = "tjenesten"
+SVARET = "svaret"
+
 
 class ModellFeilet(Exception):
     """Modellen ga ingen tekst: tidsavbrudd, feil fra tjenesten, eller at den
-    ikke kjoerer. Adapteren gjoer alle feil hos tjenesten om til denne."""
+    ikke kjoerer. Adapteren gjoer alle feil hos tjenesten om til denne.
+
+    Story 10.15 (G11 i kodegjennomgangen av v1): reist som denne klassen
+    gjelder feilen tjenesten, og modellen kalles ikke for resten av aksjene."""
+
+
+class SvaretFeilet(ModellFeilet):
+    """Story 10.15 (G11 i kodegjennomgangen av v1): feilen gjelder dette ene
+    svaret, som et tomt svar eller et avslag. Aksjen faar raden med grunnen,
+    og modellen kalles for neste aksje og for teksten om dagen."""
 
 
 @dataclass(frozen=True)
@@ -87,6 +108,16 @@ def lag_ki_rad(emne: Emne, grunnlag: Mapping[str, object], regelen: str, modell:
     Raden har alltid promptversjonen og modellen (FR-605). Besto teksten ikke
     kontrollen, har raden teksten og grunnene, og den vises ikke (FR-603).
     """
+    return lag_ki_rad_med_slag(emne, grunnlag, regelen, modell)[0]
+
+
+def lag_ki_rad_med_slag(
+    emne: Emne, grunnlag: Mapping[str, object], regelen: str, modell: Modell
+) -> tuple[KIRad, str | None]:
+    """Story 10.15 (G11 i kodegjennomgangen av v1): raden fra lag_ki_rad og
+    slaget. None naar modellen ga en tekst, ogsaa en kontrollen stoppet.
+    SVARET naar feilen gjelder dette ene svaret (SvaretFeilet, eller en tom
+    tekst), og TJENESTEN for alt annet uten tekst."""
     if not isinstance(emne, Emne) or emne.slag != AKSJE:
         raise ValueError("lag_ki_rad gjelder én aksje og én dag (emnet aksje)")
     if type(grunnlag.get("styrke")) is not int or type(grunnlag.get("retning")) is not str:
@@ -94,9 +125,10 @@ def lag_ki_rad(emne: Emne, grunnlag: Mapping[str, object], regelen: str, modell:
     try:
         svar = modell.lag_tekst(lag_prompt(grunnlag))
     except ModellFeilet as feil:
-        return _uten_tekst(emne, grunnlag, regelen, modell, _grunn(str(feil)))
+        slag = SVARET if isinstance(feil, SvaretFeilet) else TJENESTEN
+        return _uten_tekst(emne, grunnlag, regelen, modell, _grunn(str(feil))), slag
     if not isinstance(svar, Modellsvar):
-        return _uten_tekst(emne, grunnlag, regelen, modell, _grunn("svaret var ikke et Modellsvar"))
+        return _uten_tekst(emne, grunnlag, regelen, modell, _grunn("svaret var ikke et Modellsvar")), TJENESTEN
     tekst = svar.tekst.strip() if isinstance(svar.tekst, str) else ""
     kjoering = dict(
         promptversjon=PROMPTVERSJON,
@@ -110,7 +142,7 @@ def lag_ki_rad(emne: Emne, grunnlag: Mapping[str, object], regelen: str, modell:
     )
     try:
         if not tekst:
-            return KIRad(
+            rad = KIRad(
                 emne=emne,
                 grunnlag=grunnlag,
                 regelen=regelen,
@@ -119,8 +151,9 @@ def lag_ki_rad(emne: Emne, grunnlag: Mapping[str, object], regelen: str, modell:
                 grunn=_grunn("tom tekst"),
                 **kjoering,
             )
+            return rad, SVARET
         kontroll = kontroller(tekst, grunnlag)
-        return KIRad(
+        rad = KIRad(
             emne=emne,
             grunnlag=grunnlag,
             regelen=regelen,
@@ -129,5 +162,6 @@ def lag_ki_rad(emne: Emne, grunnlag: Mapping[str, object], regelen: str, modell:
             grunn=kontroll.grunn,
             **kjoering,
         )
+        return rad, None
     except UgyldigKIRad:
-        return _uten_tekst(emne, grunnlag, regelen, modell, _grunn("ugyldige verdier i svaret"))
+        return _uten_tekst(emne, grunnlag, regelen, modell, _grunn("ugyldige verdier i svaret")), TJENESTEN

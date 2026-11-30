@@ -16,7 +16,7 @@ gaar galt, gir ModellFeilet med en kort grunn uten noekkelen (ki_sky.py).
 """
 
 import ki_sky
-from ki_modell import ModellFeilet, Modellsvar
+from ki_modell import ModellFeilet, Modellsvar, SvaretFeilet
 
 NAVN = "Gemini"
 NOEKKEL_VARIABEL = "OSE_KI_GEMINI_NOKKEL"
@@ -75,7 +75,8 @@ class GeminiModell:
         svar = ki_sky.kall(NAVN, self._hent or ki_sky.http, ADRESSE, headere, kropp, self._tidsfrist)
         status = svar.get("status")
         if status == "incomplete":
-            raise ModellFeilet(f"svaret fra {NAVN} ble kortet av")
+            # Story 10.15 (G11 i kodegjennomgangen av v1): gjelder bare dette svaret.
+            raise SvaretFeilet(f"svaret fra {NAVN} ble kortet av")
         if status != "completed":
             raise ModellFeilet(f"{NAVN} ga ingen ferdig tekst")
         return Modellsvar(

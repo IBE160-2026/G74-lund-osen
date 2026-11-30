@@ -23,7 +23,7 @@ from collections.abc import Callable
 
 import requests
 
-from ki_modell import ModellFeilet
+from ki_modell import ModellFeilet, SvaretFeilet
 
 # Det lengste modellnavnet fra svaret som lagres i modell_id (ECH5).
 LENGSTE_MODELLNAVN = 100
@@ -84,14 +84,17 @@ def kall(navn: str, hent: Http, url: str, headere: dict[str, str], kropp: dict, 
 def tekst_fra(navn: str, deler: list) -> str:
     """Tekstdelene satt sammen, eller ModellFeilet naar det ikke er noen,
     eller naar teksten har tegn som ikke kan lagres (ECH13). En tekst med
-    bare mellomrom gaar videre: lag_ki_rad gir den grunnen «tom tekst»."""
+    bare mellomrom gaar videre: lag_ki_rad gir den grunnen «tom tekst».
+
+    Story 10.15 (G11 i kodegjennomgangen av v1): begge gjelder bare dette
+    svaret (SvaretFeilet). Det kall reiser, gjelder tjenesten."""
     if not deler or not all(isinstance(d, str) for d in deler):
-        raise ModellFeilet(f"svaret fra {navn} hadde ingen tekst")
+        raise SvaretFeilet(f"svaret fra {navn} hadde ingen tekst")
     tekst = "".join(deler)
     try:
         tekst.encode("utf-8")
     except UnicodeEncodeError:
-        raise ModellFeilet(f"svaret fra {navn} hadde tegn som ikke kan lagres") from None
+        raise SvaretFeilet(f"svaret fra {navn} hadde tegn som ikke kan lagres") from None
     return tekst
 
 

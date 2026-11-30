@@ -19,7 +19,7 @@ from collections.abc import Callable
 
 import requests
 
-from ki_modell import ModellFeilet, Modellsvar
+from ki_modell import ModellFeilet, Modellsvar, SvaretFeilet
 
 STANDARD_URL = "http://127.0.0.1:11434"
 MODELL = "gemma4:e4b"
@@ -93,7 +93,8 @@ class OllamaModell:
         if status != 200:
             raise ModellFeilet(f"Ollama svarte HTTP {status}")
         if not isinstance(svar, dict) or not isinstance(svar.get("response"), str):
-            raise ModellFeilet("svaret fra Ollama hadde ingen tekst")
+            # Story 10.15 (G11 i kodegjennomgangen av v1): gjelder bare dette svaret.
+            raise SvaretFeilet("svaret fra Ollama hadde ingen tekst")
         return Modellsvar(
             tekst=svar["response"],
             modell=self.modell,
