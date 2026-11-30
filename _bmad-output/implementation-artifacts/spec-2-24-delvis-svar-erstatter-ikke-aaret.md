@@ -191,6 +191,38 @@ og 23; ingen migrering
   avtrykkene står. Testene for avtrykk, bilder og hjelpen i
   `tests/test_docker.py` er kjørt: 32 bestått.
 
+## Gjennomgangen 30.11
+
+Én leser, bare med lesing, i fire roller: Blind Hunter, Edge Case Hunter,
+Acceptance Auditor og Verification Gap. Den kjørte ikke pytest. 14 funn:
+ingen høye, 4 på middels og 10 lave. **Funnene på middels står åpne, og
+storyen er stoppet her uten å flettes** (regel 25 og instruksjonen 30.11,
+steg 5). PR #185 står åpen. Leseren fant ingen vei der lagrede kurser går
+tapt, og ingen henting som virker i dag, stopper.
+
+| Id | Grad | Funnet | Status |
+|---|---|---|---|
+| BH1 | middels | Regelen kjenner ikke grensen på 51 børsdager: 100 i basen og 50 i svaret skrives, og aksjen har da dagens rad, så ingen ny kjøring henter den. `test_akkurat_halvparten_skrives` låser det | Åpent: spørsmål 1 |
+| ECH1 | middels | Et svar på 50–100 % av basen og under 175 skrives uten en linje i utskriften, for eksempel 126 mot 250. Det er svakere enn kontrollpunktet i storyen | Åpent: spørsmål 1 |
+| BH2 | middels | En aksje som får et delvis svar kveld etter kveld, gir kode 1 hver kveld, grunnen «hentingen feilet» på siden, og nye forsøk kl. 22:45, 23:15 og 23:45 som bruker kall. En fast kode 1 kan skjule andre feil | Åpent: spørsmål 3 |
+| AA1 | middels | FR-406 sier «Etter en henting har basen for hvert symbol nøyaktig radene i siste svar», som ikke gjelder for et delvis svar. AD-5 har ingen merknad, og E9 i `deferred-work.md` ingen `resolved` | Åpent: spørsmål 5. `prd.md` og spinen endres ikke uten gruppens svar |
+| BH3 | lav | Spørsmål 3 sa at ingenting bytter serien uten en endring for hånd. Vinduet på 364 dager glir, så serien byttes når de lagrede radene har falt ut av året | Rettet i spørsmål 3 |
+| BH4 | lav | Ved `--les-inn` får et symbol utenfor lista grunnen «under halvparten», ikke «ikke et symbol i lista» | Står: utfallet er det samme |
+| BH5 | lav | Serien i basen leses utenfor den indre `try`, så en rad `Kursrad` avviser, gir et unntak etter at fila er skrevet | Står: `skriv_vurderinger` har samme svakhet fra før |
+| BH6 | lav | Rådet i sluttlinja stemmer ikke en dag børsen er stengt | Står |
+| ECH2 | lav | Hovedindeksen er ikke vernet | Står: spørsmål 4 |
+| ECH3 | lav | «Børsdager» i utskriften er antall rader | Står |
+| AA2 | lav | Punkt 1 og 3 i «Det som gjøres» har ordlyden «færre enn», rettet bare med en merknad | Står |
+| AA3 | lav | Hjelpen sier ikke at aksjen vises med «hentingen feilet» den kvelden | Står |
+| VG1 | lav | `test_samme_fil_kan_leses_inn_to_ganger_som_foer` har 250 rader og kan ikke felle regelen | Står |
+| VG2 | lav | Tre mutanter felles ikke: UTC-dato for norsk dato, rekkefølgen «eldre fil» før «delvis», og at neste kvelds fulle svar bytter serien | Står |
+
+Uten funn: grensene i regelen, vanlig drift (helg, ferie, en aksje med få
+rader, en aksje tatt ut lenge og inn igjen), at en avvist aksje gir kode 1 og
+ikke 3 eller 4, at et nytt forsøk og `--les-inn` følger samme regel, at
+utskriften bare har antall, datoer og symboler (regel 16), og de åtte
+mutantene leseren prøvde ved lesing.
+
 ## Spørsmål til gruppen
 
 1. **Regelen: under halvparten.** Et svar med 174 børsdager mot 250 i basen
@@ -200,14 +232,24 @@ og 23; ingen migrering
    børsdager) og rettes av neste fulle svar, mens en strengere regel kan låse
    en kort serie som mister en rad hos kilden. Vil gruppen ha en strengere
    regel, er alternativet «færre enn i basen, med noen dagers slingring», og
-   da må de to testene i 2.4 vurderes.
+   da må de to testene i 2.4 vurderes. *Lagt til 30.11 (BH1 og ECH1,
+   middels):* regelen kjenner ikke grensen på 51 børsdager, så 50 mot 100 i
+   basen skrives, og et svar mellom halvparten og 175 skrives uten en linje i
+   utskriften. *Forslag til tillegg:* avvis også et svar under 51 når basen
+   har minst 51 i året, og skriv en linje når et svar under 175 erstatter en
+   lengre serie.
 2. **Dagens rad.** Hele svaret avvises for aksjen, så kvelden får en rad med
    grunn hvis ikke et nytt forsøk lykkes. *Forslag:* la det stå; å skrive
    dagens rad alene bryter AD-5.
 3. **En serie som blir stående.** Gir kilden under halvparten kveld etter
-   kveld for en aksje, står serien i basen, hver kveld ender med kode 1, og
-   ingenting bytter den uten en endring for hånd. *Forslag:* la det stå til
-   det skjer; utskriften sier hvorfor.
+   kveld for en aksje, står serien i basen, og hver kveld ender med kode 1.
+   *Rettet 30.11 (gjennomgangen, BH3):* her sto det at ingenting bytter den
+   uten en endring for hånd. Vinduet på 364 dager glir, så serien byttes når
+   de lagrede radene har falt ut av året. *Lagt til 30.11 (BH2, middels):*
+   imens viser siden «hentingen feilet» for aksjen, og kveldsjobben gjør nye
+   forsøk kl. 22:45, 23:15 og 23:45, som bruker kall. *Forslag:* la det stå
+   til det skjer; utskriften sier hvorfor. *Alternativet:* en vei ut, for
+   eksempel at svaret skrives etter noen kvelder på rad.
 4. **Hovedindeksen.** `skriv_indeksen_til_basen` bytter også hele serien, og
    et delvis svar for indeksen erstatter den som før. G6 gjelder kursene for
    aksjene. *Forslag:* en egen liten story hvis gruppen vil ha samme regel
@@ -248,6 +290,6 @@ og 23; ingen migrering
 - [x] Testene feilet før rettingen: 11 av 29 på `8ff27c2d`
 - [x] Ingen migrering, og ingen fil bak bildene er endret
 - [x] Testfilene storyen rører, er grønne lokalt, og ruff er kjørt (regel 23): 1111 bestått og 16 hoppet over (30.11 kl. 18:01–18:13)
-- [ ] Gjennomgangen er tatt
+- [x] Gjennomgangen er tatt. Fire funn på middels står åpne, så storyen er stoppet (regel 25): spørsmål 1, 3 og 5
 - [ ] CI er grønn
 - [ ] Flettet
