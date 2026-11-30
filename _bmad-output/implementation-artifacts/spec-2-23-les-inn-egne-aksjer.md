@@ -134,18 +134,45 @@ nytt kall.
 - **Bildene:** `src/fetch_prices.py` står ikke i fillistene bak bildene i
   `tests/test_docker.py`, så bildene og avtrykkene er ikke tatt på nytt.
 
+## Gjennomgangen 30.11
+
+Én leser, bare med lesing, i fire roller: Blind Hunter, Edge Case Hunter,
+Acceptance Auditor og Verification Gap. Den kjørte ikke pytest. 9 funn, alle
+lave: ingen på høy eller middels grad. 3 er rettet i teksten her, og 6 står
+med grunn.
+
+| Id | Grad | Funnet | Gjort |
+|---|---|---|---|
+| AA1, AA2, AA3 | lav | Tre setninger i spørsmål 1, 2 og 4 var unøyaktige eller manglet en følge | Rettet, med daterte linjer i spørsmålene |
+| BH1 | lav | En `hentet` helt i enden av datoområdet (år 9999) gir en traceback | Står: bare en håndlaget fil |
+| BH2 | lav | Kan lista ikke leses, brukes de 15 uten at utskriften sier det | Står: tas med spørsmål 5 |
+| ECH1 | lav | En egen aksje uten kurser som tas ut og inn igjen, avvises i en fil fra den første perioden | Står: `aksje` har bare én periode. Nevnt i spørsmål 1 |
+| VG1 | lav | Ingen test har en fil hentet rett etter midnatt norsk tid, der UTC-datoen er en annen | Står |
+| VG2 | lav | Testen for en fil fra før børskalenderen har ingen base | Står |
+| VG3 | lav | Ingen test leser inn en forsøksfil med en egen aksje, og teksten «lista som skrives» er ikke låst | Står |
+
+Uten funn: dagen lista leses for, er den hentingen brukte, basen åpnes bare
+for lesing og uten migrering før kontrollene (regel 22), `kjoer` og
+`nytt_forsoek` er urørt, 0 kall er låst i hver test, og de sju mutantene
+leseren prøvde ved lesing, felles alle.
+
 ## Spørsmål til gruppen
 
 1. **En av de 15 som er tatt ut.** Innlesingen avviser den nå i en fil fra
    etter at den ble tatt ut, med kode 1, slik den avviser en egen aksje som
    er tatt ut. *Forslag:* la det stå. Det følger lista i basen, som
-   hentingen, og det som alt er lagret, røres ikke.
+   hentingen, og det som alt er lagret, røres ikke. *Lagt til 30.11
+   (gjennomgangen, AA1 og ECH1):* en fil fra tidligere samme kveld kan ha
+   aksjen, hvis basen feilet i hentingen og aksjen ble fjernet på siden før
+   kommandoen ble kjørt igjen. Og en egen aksje uten kurser som tas ut og inn
+   igjen, får ny `inn` (2.21), så en fil fra den første perioden avviser den.
 2. **Dagen regnes av `hentet`, ikke av `to` i fila.** For en fil fra første
    henting på dagtid (2.3c) gir `hentet` dagen fila ble hentet, ikke forrige
    børsdag, som hentingen brukte. Da er basen tom og lista de 15, så
    forskjellen synes bare hvis en av de 15 tas ut samme kveld og fila leses
-   inn etterpå. Da er fila også eldre enn serien i basen, og aksjen hoppes
-   over uansett. *Forslag:* la det stå. `SnapshotKilde` leser ikke `to`, og
+   inn etterpå. *Rettet 30.11 (gjennomgangen, AA2):* her sto det at aksjen da
+   hoppes over fordi fila er eldre enn serien i basen. Det stemmer ikke: aksjen
+   avvises. Utfallet er kode 1 i begge tilfeller. *Forslag:* la det stå. `SnapshotKilde` leser ikke `to`, og
    eldre filer kan mangle feltet.
 3. **`hentet` før børskalenderen (før 2026).** Børsdagen kan ikke slås opp,
    og innlesingen bruker de 15, som før rettingen. *Forslag:* la det stå;
@@ -153,7 +180,9 @@ nytt kall.
 4. **En base mer enn én versjon bak.** `lista_fra_basen` leser basen før
    `skriv_til_basen` migrerer den. Er basen mer enn én versjon bak, kan
    lista ikke leses, og innlesingen bruker de 15, så en egen aksje avvises
-   der. Ikke testet. *Forslag:* la det stå; webserveren fra main migrerer
+   der. Ikke testet. *Lagt til 30.11 (gjennomgangen, AA3):* `skriv_til_basen`
+   migrerer basen i samme kjøring, så samme kommando en gang til leser den
+   egne aksjen inn. *Forslag:* la det stå; webserveren fra main migrerer
    basen når den startes.
 5. **Utskriften sier ikke hvilken dag lista gjelder.** En avvist aksje får
    teksten fra `kontroller_skriving`, som ikke nevner dagen. *Forslag:* en
@@ -182,6 +211,6 @@ nytt kall.
 - [x] Ingen migrering
 - [x] Testene for en egen aksje feilet før rettingen: 7 av 15 på `733b077d`
 - [x] Testfilene storyen rører, er grønne lokalt, og ruff er kjørt
-- [ ] Gjennomgangen med fire roller er tatt, og regel 25 holder
+- [x] Gjennomgangen med fire roller er tatt, og regel 25 holder: ingen funn på middels eller høy grad
 - [ ] CI er grønn i alle jobbene
 - [ ] Flettet og ført på main
