@@ -2,7 +2,7 @@
 title: "Skjermene i OSE Signal"
 status: aktiv
 created: 2026-11-22
-updated: 2026-11-30T20:55
+updated: 2026-11-30T21:14
 ---
 
 # Skjermene i OSE Signal
@@ -209,7 +209,7 @@ Ingen skjerm: `--les-inn` leser lista fra basen, så en råfil med en egen aksje
 
 ### 2.24 Et delvis svar erstatter ikke et helt år med kurser
 
-Ikke bygget: lagt i backlog 24.11 etter kodegjennomgangen av v1, og bygges før brukertest 2 (svaret 26.11). [Storyen](../_bmad-output/planning-artifacts/epics.md#story-224-et-delvis-svar-erstatter-ikke-et-helt-år-med-kurser)
+Ingen skjerm: et svar med for få børsdager erstatter ikke kursene som er lagret, og hentingen sier det i utskriften. [Spesifikasjonen](../_bmad-output/implementation-artifacts/spec-2-24-delvis-svar-erstatter-ikke-aaret.md)
 
 ### 2.25 Tester for kallene underveis, byttet med full liste og tidsfristen mot Ollama
 

@@ -2372,6 +2372,8 @@ Som **bruker** vil jeg at kursene som alt er lagret, blir stående når EODHD sv
 
 **Avhenger av:** 2.2, 2.5. **Én økt:** ja.
 
+*Lagt til 2026-11-30:* 2.24 er flettet. PR #185 er squash-flettet i `67d4e798` 30.11 kl. 21:14, låst til head-en `acdba96e` (main flettet inn i grenen), etter instruksjonen kl. 20:45 i `docs/ai-prompts/2026-11-30.md` og gruppens svar kl. 20:34–20:40. CI var grønn i alle fire jobbene (run 46502443082), med 6401 bestått og 101 hoppet over i jobben `pytest`. Tillegget etter svaret (under 51 børsdager, og linja når et kort svar erstatter en lengre serie) ble gjennomgått av en ny leser, bare med lesing: 4 lave funn og ingen på middels eller høy grad. Av de fire på middels fra første gjennomgang er BH1, ECH1 og AA1 rettet, og BH2 står etter svaret: la det stå. Spørsmål 4 (hovedindeksen) står åpent. Ingen migrering. Koden når kveldsjobben først 01.12.
+
 ### Story 2.25: Tester for kallene underveis, byttet med full liste og tidsfristen mot Ollama
 
 *Lagt til 2026-11-24, etter instruksjonen kl. 21:54 i `docs/ai-prompts/2026-11-24.md` og gruppens svar kl. 21:47 på spørsmål 1 i `_bmad-output/implementation-artifacts/kodegjennomgang-v1.md`; rådet anbefalte det.* G8 (B-VG1), G10 (A-VG1) og G14 (D-VG2), alle middels og bare tester fra kodegjennomgangen av v1. Storyen står i backlog og bygges **etter brukertest 2**, som den siste av storyene derfra. Den står i Epic 2 fordi to av de tre testene gjelder hentingen og lista; G14 gjelder KI-teksten i Epic 10. Ingen kode er endret.
