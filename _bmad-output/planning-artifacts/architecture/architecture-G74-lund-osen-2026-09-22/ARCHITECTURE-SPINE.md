@@ -7,7 +7,7 @@ paradigm: 'funksjonell kjerne / imperativt skall, med porter (Protocol) for all 
 scope: 'OSE Signal v1 — datahenting, lagring, signalberegning, meldingsfilter og de to skjermbildene'
 status: final
 created: '2026-09-22'
-updated: 2026-11-24T15:57
+updated: 2026-11-30T21:01
 binds:
   - FR-101..FR-103
   - FR-201..FR-204
@@ -202,6 +202,7 @@ tallene og ordene i hjelpen er de samme som i beregningen og tabellen.
 - **Binds:** FR-406
 - **Prevents:** at `adjusted_close` blir inkonsistent. EODHD regner serien om bakover ved hvert nytt utbytte, så en påskjøtet serie blander to justeringsgrunnlag
 - **Rule:** `Kurslager.erstatt_serie(symbol, rader, hentet)` sletter symbolets rader og setter inn de nye i **én transaksjon**, sammen med `hentet`, som `sist_hentet(symbol)` leser (UTC, per symbol). Tidspunktet er et argument og leses ikke av lagerets egen klokke, så basen og rådatafila fra samme henting bærer samme øyeblikk. Det finnes ingen `legg_til_rad`. Hver henting dekker minst 175 handelsdager; i praksis et helt år, fordi ett kall koster likt uansett intervallengde. **En tom serie avvises** (`ValueError`) og endrer ingenting. Ingen lovlig kaller sender tom liste, og en som slapp gjennom ville slettet symbolets historikk og satt et ferskt tidsstempel på ingenting — en feil som ser ut som suksess. Håndheves i `kursdata.kontroller_skriving` for begge lagrene og er prøvd med mutant, story 1.3 (`f4fada0`).
+- **Merknad 2026-11-30 (story 2.24, gruppens svar kl. 20:34–20:40, rådet anbefalte det):** Et svar med færre enn 175 børsdager erstatter ikke serien når det har under halvparten av børsdagene som er lagret for samme år, eller under 51 børsdager, som signalet trenger, når minst 51 er lagret for samme år (story 2.24). En aksje uten kurser fra før lagres med det svaret gir. Regelen står i `skriv_til_basen` i `fetch_prices.py` (`_delvis_svar`, `MINST_BOERSDAGER`), foran `erstatt_serie`, så den gjelder hentingen, nye forsøk og `--les-inn`. Porten og lagrene er ikke endret: `erstatt_serie` bytter fortsatt hele serien, og dagens rad skrives aldri alene. Året er de 364 dagene før norsk dato for `hentet`. Et svar som avvises, står i rådatafila (AD-6), og aksjen mangler dagens kurs som etter en annen feil (AD-15). Hovedindeksen (`skriv_indeksen_til_basen`) følger ikke regelen.
 
 ### AD-6 — Rådata er uforanderlige filer, ikke rader
 
