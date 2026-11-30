@@ -362,7 +362,11 @@ class TestGrensene:
         assert f"Svaret har {KRAVET - 1} børsdager" in ut
         assert f"basen har {HELT_AAR} fra og med {FRA_22_09.isoformat()}" in ut
 
-    @pytest.mark.parametrize("lagret, svaret", [(AAR, 125), (100, 50), (61, 31)])
+    # Endret 30.11 etter gruppens svar kl. 20:34–20:40: (100, 50) og (61, 31)
+    # sto her. Begge er under 51 børsdager mot minst 51 i basen og avvises
+    # nå (TestUnder51). (102, 51) og (101, 51) er halvparten og akkurat 51,
+    # og (40, 20) og (41, 21) har under 51 i basen.
+    @pytest.mark.parametrize("lagret, svaret", [(AAR, 125), (102, 51), (101, 51), (40, 20), (41, 21)])
     def test_akkurat_halvparten_skrives(self, stier, lagret, svaret):
         """Halvparten av børsdagene i basen, eller den første over når
         antallet er odde. Ville feilet hvis grensen var «halvparten eller
@@ -375,7 +379,9 @@ class TestGrensene:
         assert fil is not None and "ikke skrevet" not in ut
         assert len(_datoer(base)) == svaret
 
-    @pytest.mark.parametrize("lagret, svaret", [(AAR, 124), (100, 49), (61, 30)])
+    # Lagt til 30.11: (40, 19) og (41, 20), der basen har under 51 børsdager,
+    # så bare halvparten kan stoppe svaret.
+    @pytest.mark.parametrize("lagret, svaret", [(AAR, 124), (100, 49), (61, 30), (40, 19), (41, 20)])
     def test_en_under_halvparten_skrives_ikke(self, stier, lagret, svaret):
         """Ville feilet hvis grensen lå en lavere, eller hvis en serie under
         175 børsdager i basen ikke var vernet."""
@@ -389,28 +395,32 @@ class TestGrensene:
         assert f"basen har {lagret} fra og med {FRA_22_09.isoformat()}" in ut
 
     def test_rader_eldre_enn_aaret_teller_ikke(self, stier):
-        """Basen har 110 rader for DNB: 50 som er eldre enn året hentingen
-        dekker, og 60 i året. Et fullt svar har ikke de 50, og et svar med
-        31 rader er over halvparten av de 60. Ville feilet hvis alle radene
-        i basen ble talt: 31 er under halvparten av 110."""
+        """Basen har 95 rader for DNB: 50 som er eldre enn året hentingen
+        dekker, og 45 i året. Et fullt svar har ikke de 50, og et svar med
+        23 rader er over halvparten av de 45. Ville feilet hvis alle radene
+        i basen ble talt: 23 er under halvparten av 95, og basen hadde da
+        hatt minst 51. Endret 30.11 etter gruppens svar kl. 20:34–20:40: var
+        60 i året og 31 i svaret, som nå avvises fordi 31 er under 51."""
         raa, base = stier
         gamle = serie_til(FRA_22_09 - timedelta(days=30), 50)
-        _mandag(stier, dnb=gamle + serie_til(MANDAG_21_09, 60))
-        assert len(_datoer(base)) == 110
+        _mandag(stier, dnb=gamle + serie_til(MANDAG_21_09, 45))
+        assert len(_datoer(base)) == 95
 
-        fil, _, ut = kjoer_23(raa, base, OEYEBLIKK_22_09, _henter(TIRSDAG_22_09, 31))
+        fil, _, ut = kjoer_23(raa, base, OEYEBLIKK_22_09, _henter(TIRSDAG_22_09, 23))
 
         assert fil is not None and "ikke skrevet" not in ut
-        assert len(_datoer(base)) == 31
+        assert len(_datoer(base)) == 23
 
-    @pytest.mark.parametrize("til_mandag, svaret, skrives", [(60, 30, False), (61, 31, True)])
+    @pytest.mark.parametrize("til_mandag, svaret, skrives", [(40, 20, False), (41, 21, True)])
     def test_foerste_dag_i_aaret_teller_og_dagen_foer_ikke(self, stier, til_mandag, svaret, skrives):
         """Basen har en rad på første dag i året (22.09 minus 364 dager), en
-        på dagen før, og 60 eller 61 til mandag: 61 eller 62 i året. Med 61 i
-        året skrives ikke et svar med 30; ville feilet hvis første dag i året
-        ikke ble talt, for 30 er halvparten av 60. Med 62 i året skrives et
-        svar med 31; ville feilet hvis dagen før ble talt, for 31 er under
-        halvparten av 63."""
+        på dagen før, og 40 eller 41 til mandag: 41 eller 42 i året. Med 41 i
+        året skrives ikke et svar med 20; ville feilet hvis første dag i året
+        ikke ble talt, for 20 er halvparten av 40. Med 42 i året skrives et
+        svar med 21; ville feilet hvis dagen før ble talt, for 21 er under
+        halvparten av 43. Endret 30.11 etter gruppens svar kl. 20:34–20:40:
+        var 61 og 62 i året, der svaret på 31 nå avvises fordi det er under
+        51."""
         raa, base = stier
         foer = _mandag(stier, dnb=serie_til(FRA_22_09, 2) + serie_til(MANDAG_21_09, til_mandag))
         assert len(foer) == til_mandag + 2
@@ -423,6 +433,116 @@ class TestGrensene:
             kode, _, ut = _tirsdag(stier, dnb=svaret)
             assert kode == 1 and _kurs(base) == foer
             assert f"basen har {til_mandag + 1} fra og med {FRA_22_09.isoformat()}" in ut
+
+
+class TestUnder51:
+    """Tillegget etter gruppens svar 30.11 kl. 20:34–20:40 (BH1 i
+    gjennomgangen): et svar med under 51 børsdager, som signalet trenger,
+    erstatter ikke en serie som har minst 51 i året."""
+
+    @pytest.mark.parametrize("lagret, svaret", [(100, 50), (51, 50), (60, 31)])
+    def test_under_51_mot_minst_51_i_basen_skrives_ikke(self, stier, lagret, svaret):
+        """Svaret er minst halvparten av basen, men under 51. Ville feilet
+        hvis bare halvparten ble sjekket: aksjen hadde da hatt dagens rad
+        og for få børsdager til signalet, og ingen ny kjøring hadde hentet
+        den igjen."""
+        raa, base = stier
+        foer = _mandag(stier, dnb=lagret)
+
+        kode, _, ut = _tirsdag(stier, dnb=svaret)
+
+        assert kode == 1 and _kurs(base) == foer
+        linja = next(linje for linje in ut.splitlines() if linje.startswith("  DNB: ikke skrevet"))
+        assert f"Svaret har {svaret} børsdager" in linja
+        assert f"basen har {lagret} fra og med {FRA_22_09.isoformat()}" in linja
+        assert f"under {fp.MINST_HANDELSDAGER} børsdager" in linja
+        assert "serien i basen står som den var" in linja
+        assert fp.manglende_i_basen(base, TIRSDAG_22_09) == ["DNB"]
+
+    @pytest.mark.parametrize("lagret, svaret", [(100, 51), (51, 51), (50, 50), (50, 49), (30, 29)])
+    def test_51_i_svaret_eller_under_51_i_basen_skrives(self, stier, lagret, svaret):
+        """51 børsdager er nok til signalet, og en serie i basen med under
+        51 har ikke noe signal å miste. Ville feilet hvis grensen var «51
+        eller færre», eller hvis en kort serie i basen ble låst av at svaret
+        også er kort."""
+        raa, base = stier
+        _mandag(stier, dnb=lagret)
+
+        fil, _, ut = kjoer_23(raa, base, OEYEBLIKK_22_09, _henter(TIRSDAG_22_09, svaret))
+
+        assert fil is not None and "ikke skrevet" not in ut
+        assert len(_datoer(base)) == svaret
+
+    def test_et_nytt_forsoek_foelger_samme_regel(self, stier):
+        """50 mot 100 i et nytt forsøk samme kveld, etter at DNB feilet i
+        kveldens henting. Ville feilet hvis tillegget bare gjaldt
+        hovedhentingen."""
+        raa, base = stier
+        foer = _mandag(stier, dnb=100)
+        _tirsdag(stier, dnb=None)
+
+        kode, kall, ut = _tirsdag(stier, dnb=50, oeyeblikk=ETTER_30_MIN)
+
+        assert kode == 1 and kall == ["DNB.OL"]
+        assert _kurs(base) == foer and "  DNB: ikke skrevet" in ut
+
+
+class TestLinjaNaarEtKortSvarErstatter:
+    """Tillegget etter gruppens svar 30.11 kl. 20:34–20:40 (ECH1 i
+    gjennomgangen): et svar under 175 børsdager som erstatter en lengre
+    serie, nevnes i utskriften, uten kurser (regel 16)."""
+
+    def test_126_som_erstatter_250_nevnes(self, stier):
+        """Svaret skrives, fordi det er over halvparten og over 51. Ville
+        feilet hvis hentingen var stille om at året i basen ble kortere."""
+        raa, base = stier
+        _mandag(stier)
+
+        fil, _, ut = kjoer_23(raa, base, OEYEBLIKK_22_09, _henter(TIRSDAG_22_09, 126))
+
+        assert fil is not None and "ikke skrevet" not in ut
+        assert len(_datoer(base)) == 126
+        linjene = [linje for linje in ut.splitlines() if linje.startswith("  DNB: skrevet")]
+        assert len(linjene) == 1
+        linja = linjene[0]
+        assert "Svaret har 126 børsdager" in linja
+        assert f"under kravet på {KRAVET} (FR-406)" in linja
+        assert f"erstatter 250 i basen fra og med {FRA_22_09.isoformat()}" in linja
+        uten_story = re.sub(r"story \d+\.\d+\w*", "", linja)
+        assert not re.search(r"\d[.,]\d", uten_story) and "1000" not in linja
+        # Bare DNB: de andre fikk et helt år.
+        assert ut.count("under kravet på") == 1
+
+    @pytest.mark.parametrize("mandag, tirsdag", [(AAR, AAR), (HELT_AAR, KRAVET), (60, 60), (60, 61)])
+    def test_ingen_linje_naar_svaret_ikke_er_kortere_eller_er_over_kravet(self, stier, mandag, tirsdag):
+        """250 som erstatter 250, 175 som erstatter 360, og en kort serie
+        som ikke blir kortere. Ville feilet hvis linja kom hver kveld for en
+        aksje med kort historikk, eller for et svar som fyller kravet."""
+        raa, base = stier
+        _mandag(stier, dnb=mandag)
+
+        fil, _, ut = kjoer_23(raa, base, OEYEBLIKK_22_09, _henter(TIRSDAG_22_09, tirsdag))
+
+        assert fil is not None and "under kravet på" not in ut
+
+    def test_ingen_linje_i_en_tom_base(self, stier):
+        """60 rader for hver aksje i en tom base erstatter ingenting. Ville
+        feilet hvis linja kom for en aksje uten kurser fra før."""
+        raa, base = stier
+        fil, _, ut = kjoer_23(raa, base, MANDAG_KVELD, lambda *_: serie_til(MANDAG_21_09, 60))
+        assert fil is not None and "under kravet på" not in ut and "erstatter" not in ut
+
+    def test_en_kort_serie_som_mister_en_dag_nevnes(self, stier):
+        """63 som erstatter 64, som i testene av etterfyllingen (2.4).
+        Svaret skrives, og linja sier det. Ville feilet hvis linja bare kom
+        for serier som var over kravet."""
+        raa, base = stier
+        _mandag(stier, dnb=64)
+
+        fil, _, ut = kjoer_23(raa, base, OEYEBLIKK_22_09, _henter(TIRSDAG_22_09, 63))
+
+        assert fil is not None and len(_datoer(base)) == 63
+        assert "  DNB: skrevet. Svaret har 63 børsdager" in ut and "erstatter 64 i basen" in ut
 
 
 class TestLesInn:
@@ -460,6 +580,24 @@ class TestLesInn:
 
         assert _kurs(base) == foer and uten_kall == []
         assert f"Skrev {len(AKSJEUNIVERS)} serier til basen" in "\n".join(linjer)
+
+    def test_en_fil_med_60_rader_kan_leses_inn_to_ganger(self, stier, uten_kall):
+        """Gjennomgangen 30.11 (VG1): testen over har 250 rader og kan ikke
+        felle regelen. Her har hver aksje 60, under kravet. Ville feilet
+        hvis et svar med like mange børsdager som basen ble stoppet, eller
+        nevnt som et som erstatter en lengre serie."""
+        raa, base = stier
+        kjoer_23(raa, base, MANDAG_KVELD, lambda *_: serie_til(MANDAG_21_09, 60))
+        foer = _kurs(base)
+        assert len(foer) == 60
+
+        for _ in range(2):
+            linjer: list[str] = []
+            fp.les_inn(raa / fp.filnavn(MANDAG_21_09), base, linjer.append)
+            ut = "\n".join(linjer)
+            assert f"Skrev {len(AKSJEUNIVERS)} serier til basen" in ut
+            assert "ikke skrevet" not in ut and "under kravet på" not in ut
+        assert _kurs(base) == foer and uten_kall == []
 
     def test_les_inn_i_en_base_uten_kurser_tar_det_fila_har(self, stier, tmp_path, uten_kall):
         """Samme fil med det delvise svaret, lest inn i en ny base. Ville

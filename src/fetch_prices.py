@@ -97,10 +97,13 @@ ettertid, uten kall.
 Story 2.24 (G6 i kodegjennomgangen av v1): et svar med faerre enn
 MINST_BOERSDAGER boersdager, 175 (FR-406, AD-5), skrives ikke til basen naar
 det har under halvparten av boersdagene basen har for aksjen i aaret svaret
-skulle dekke. Serien som er lagret, staar, aksjen mangler dagens kurs som etter en annen feil, og
-raafila har svaret slik det kom (AD-6). En aksje uten kurser fra foer lagres
-med det svaret gir. Regelen staar i skriv_til_basen og gjelder hentingen, nye
-forsoek og --les-inn.
+skulle dekke, eller har under MINST_HANDELSDAGER, 51, naar basen har minst 51
+i aaret (gruppens svar 30.11 kl. 20:34-20:40). Serien som er lagret, staar,
+aksjen mangler dagens kurs som etter en annen feil, og raafila har svaret
+slik det kom (AD-6). En aksje uten kurser fra foer lagres med det svaret gir.
+Et svar under 175 som skrives og erstatter en lengre serie, nevnes i
+utskriften. Regelen staar i skriv_til_basen og gjelder hentingen, nye forsoek
+og --les-inn.
 """
 
 import argparse
@@ -199,7 +202,9 @@ MINST_HANDELSDAGER = 51
 # foer, eller en som er notert for kort tid siden: for dem er svaret alt som
 # finnes. Halvparten, og ikke «faerre enn i basen»: en kort serie som mister
 # en rad eller to hos kilden, skal ikke laase seg, og et svar som mangler
-# litt, rettes av neste fulle svar.
+# litt, rettes av neste fulle svar. Gruppens svar 30.11 kl. 20:34-20:40: et
+# svar under MINST_HANDELSDAGER erstatter heller ikke en serie som har minst
+# saa mange i aaret, for da kunne signalet ikke regnes.
 MINST_BOERSDAGER = 175
 
 # Story 2.8, beslutningen 17.10 kl. 11:58: aksjene er i orden, men
@@ -592,24 +597,40 @@ def _igjen_etter(foerste_henting: bool, behov: int = len(AKSJEUNIVERS) + 1) -> s
 BASEFEIL = (sqlite3.Error, OSError, MigrasjonsFeil, RuntimeError)
 
 
-def _delvis_svar(lagret: list[Kursrad], rader: list[Kursrad], hentet: datetime) -> tuple[int, date] | None:
-    """Om svaret er delvis mot serien som er lagret - story 2.24 (G6 i
-    kodegjennomgangen av v1).
+def _i_aaret(lagret: list[Kursrad], hentet: datetime) -> tuple[int, date]:
+    """Boersdagene basen har for aksjen i aaret et svar skulle dekke, og
+    foerste dag i aaret - story 2.24 (G6 i kodegjennomgangen av v1).
 
-    Delvis er et svar med faerre enn MINST_BOERSDAGER boersdager, naar det
-    har under halvparten av boersdagene basen har for aksjen i aaret svaret
-    skulle dekke. Aaret
-    begynner DAGER_TILBAKE dager foer norsk dato for hentet, som i
+    Aaret begynner DAGER_TILBAKE dager foer norsk dato for hentet, som i
     bygg_intervall. Rader i basen som er eldre, telles ikke: de er ikke med i
-    et fullt svar heller. Gir antallet basen har i aaret og foerste dag i
-    aaret, eller None naar svaret kan skrives. Uten kurser fra foer er
-    ingenting delvis, saa en ny aksje lagres med det svaret gir.
+    et fullt svar heller.
     """
-    if not lagret or len(rader) >= MINST_BOERSDAGER:
-        return None
     fra = norsk_dato(hentet) - timedelta(days=DAGER_TILBAKE)
-    i_aaret = sum(1 for rad in lagret if rad.dato >= fra)
-    return (i_aaret, fra) if 2 * len(rader) < i_aaret else None
+    return sum(1 for rad in lagret if rad.dato >= fra), fra
+
+
+def _delvis_svar(antall: int, i_aaret: int) -> str | None:
+    """Hvorfor et svar med antall boersdager ikke erstatter en serie med
+    i_aaret boersdager i samme aar, eller None naar det skrives - story 2.24
+    (G6 i kodegjennomgangen av v1).
+
+    Delvis er et svar med faerre enn MINST_BOERSDAGER boersdager som enten
+    har under halvparten av boersdagene basen har i aaret, eller, etter
+    gruppens svar 30.11 kl. 20:34-20:40 (BH1 i gjennomgangen), har under
+    MINST_HANDELSDAGER, som signalet trenger, naar basen har minst saa mange.
+    Uten kurser i aaret fra foer er ingenting delvis, saa en ny aksje lagres
+    med det svaret gir. Teksten har bare antall (regel 16).
+    """
+    if antall >= MINST_BOERSDAGER:
+        return None
+    if 2 * antall < i_aaret:
+        return "Et svar med under halvparten av børsdagene som er lagret, erstatter dem ikke"
+    if antall < MINST_HANDELSDAGER <= i_aaret:
+        return (
+            f"Et svar med under {MINST_HANDELSDAGER} børsdager, som signalet trenger, "
+            "erstatter ikke en serie som har dem"
+        )
+    return None
 
 
 def skriv_til_basen(
@@ -637,7 +658,9 @@ def skriv_til_basen(
     Story 2.24 (G6 i kodegjennomgangen av v1): et delvis svar (_delvis_svar)
     erstatter ikke serien som er lagret. Symbolet nevnes med antallene, uten
     kurser (regel 16), og er ikke blant de skrevne. Dagens rad skrives ikke
-    alene: serien skjoetes aldri paa (AD-5).
+    alene: serien skjoetes aldri paa (AD-5). Et svar under MINST_BOERSDAGER
+    som skrives og erstatter en lengre serie i aaret, nevnes ogsaa (gruppens
+    svar 30.11 kl. 20:34-20:40).
 
     Returnerer symbolene som ble skrevet (story 2.5). Alt ble skrevet naar
     alle symbolene i serier er med. Et symbol som ble hoppet over eller
@@ -666,16 +689,15 @@ def skriv_til_basen(
             # Story 2.24 (G6 i kodegjennomgangen av v1). Serien i basen leses
             # bare naar den finnes og svaret er under kravet, saa en vanlig
             # kveld og en aksje uten kurser fra foer gir ingen ekstra lesing.
-            delvis = None
+            i_aaret, fra = 0, None
             if forrige is not None and len(rader) < MINST_BOERSDAGER:
-                delvis = _delvis_svar(lager.serie(symbol), rader, hentet)
+                i_aaret, fra = _i_aaret(lager.serie(symbol), hentet)
+            delvis = _delvis_svar(len(rader), i_aaret)
             if delvis is not None:
-                i_aaret, fra = delvis
                 skriv(
                     f"  {symbol}: ikke skrevet. Svaret har {len(rader)} børsdager, under "
                     f"kravet på {MINST_BOERSDAGER} (FR-406), og basen har {i_aaret} fra og "
-                    f"med {fra.isoformat()}. Et svar med under halvparten av børsdagene som "
-                    "er lagret, erstatter dem ikke, så serien i basen står som den var "
+                    f"med {fra.isoformat()}. {delvis}, så serien i basen står som den var "
                     "(story 2.24)."
                 )
                 continue
@@ -685,6 +707,15 @@ def skriv_til_basen(
                 skriv(f"  {symbol}: avvist og ikke skrevet: {feil}")
                 continue
             skrevne.add(symbol)
+            # Gruppens svar 30.11 kl. 20:34-20:40 (ECH1 i gjennomgangen): et
+            # svar under kravet som erstatter en lengre serie, nevnes. Bare
+            # antall og datoen aaret begynner (regel 16).
+            if len(rader) < i_aaret:
+                skriv(
+                    f"  {symbol}: skrevet. Svaret har {len(rader)} børsdager, under kravet på "
+                    f"{MINST_BOERSDAGER} (FR-406), og erstatter {i_aaret} i basen fra og med "
+                    f"{fra.isoformat()} (story 2.24)."
+                )
     except BASEFEIL as feil:
         _basen_feilet(feil, base_sti, fil, len(skrevne), skriv)
         return None
