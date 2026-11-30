@@ -177,6 +177,47 @@ NFR-06, AD-7, AD-13, regel 3, 16, 19, 20, 22 og 23; ingen migrering
   eller en skytjeneste skriver setningen når prompten ber om den. Kvoten er
   ikke lest i denne økta, fordi økta ikke skulle gjøre API-kall.
 
+## Etter svarene 30.11
+
+Etter gruppens svar 30.11 kl. 20:34–20:40 på spørsmålene, og gjennomgangen
+under. Gjort 30.11 kl. 21:18–21:23.
+
+- **Testen som manglet (VG1).** `test_en_basefeil_stopper_heller_ikke_tekstene`
+  i `tests/test_utenfor_maalingen_10_14.py`: den egne aksjen tas i bruk
+  mandag, tas ut av `boersliste`, og tabellen `omsetning` fjernes i
+  testbasen. Hentingen tirsdag ender med kode 0, alle 16 KI-radene lages og
+  består, ingen har merket, utskriften har linja med «OperationalError», og
+  «KI-teksten stoppet» står ikke. Koden håndterte basefeilen fra før, så
+  testen besto uten endring i `src/`.
+- **Mutanten.** Med `except ValueError` i stedet for
+  `except (sqlite3.Error, ValueError)` i `_utenfor_maalingen` feilet den nye
+  testen, og bare den: 1 feilet og 3 besto av de fire i
+  `TestNaarOmsetningenIkkeKanLeses`. Fila ble satt tilbake fra en kopi, og
+  fjerningen er ikke committet.
+- **VG3.** Tirsdagens henting i
+  `test_en_eldre_rad_uten_merket_vises_som_foer` sjekkes for kode 0.
+- **AA3.** Docstringen øverst i `src/ki_grunnlag.py` sier «En egen aksje som
+  siden merker «Utenfor målingen»», med en linje om svaret og om hva som sto
+  før. Fila står ikke i fillistene i `tests/test_docker.py`, og avtrykket av
+  prompten (`_promptteksten` i `tests/test_ki_modell.py` og `promptavtrykk`
+  i `src/demo_ki.py`) leser bare `ki_prompt.py`, så ingen avtrykk er endret.
+  I `docs/hjelp.md` sier setningen om hva modellen fikk, «et merke når
+  aksjen er en egen aksje som er merket «Utenfor målingen»». Der sto
+  «utenfor de 15 grensene er målt på».
+- **AA5.** Hjelpen sier «så teksten kan si det samme som merket».
+- **Rettet:** «Bildene» i «Resultatet» over og kommentaren ved avtrykkene i
+  `tests/test_docker.py` sa at `docs/hjelp.md` står i fillistene bak bildene.
+  Det gjør den ikke: fila nevnes i `tests/test_docker.py`, men ikke i
+  listene avtrykkene regnes av. Kommentaren er rettet.
+- **Tallene.** `tests/test_utenfor_maalingen_10_14.py` har 22 tester, og alle
+  består. Den med `tests/test_ki_tekst.py`, `tests/test_ki_grunnlag.py` og
+  `tests/test_hjelpetekster.py`: 208 bestått. `tests/test_docker.py` med
+  `-k "avtrykk or bilde or hjelp"`: 32 bestått. ruff er ren.
+- **Bildene.** De 20 bildene av demoen er tatt på nytt kl. 21:21–21:22:
+  alle 20 er byte for byte de samme. `avtrykk.py` ga 0 endret av 8.
+- **Ikke kjørt:** hele settet, `--dokumentene` og CI etter disse commitene.
+  Ingen modell er kalt.
+
 ## Gjennomgangen 30.11
 
 Én leser, bare med lesing, i fire roller: Blind Hunter, Edge Case Hunter,
@@ -187,16 +228,16 @@ steg 5). PR #186 står åpen.
 
 | Id | Grad | Funnet | Status |
 |---|---|---|---|
-| AA1 | middels | `docs/kilder-og-rettigheter.md`, «Hva som sendes», lister fortegn, styrke, retning og antall som alt modellen får. Fra 10.14 sendes også merket, også til skytjenestene, og det sier i praksis at aksjen er en egen aksje med lav eller ukjent omsetning | Åpent: spørsmål 5. Gruppen skriver fila selv |
-| AA2 | middels | Ingen ekte modell er prøvd med linja om merket i prompten. Kontrollen krever ikke setningen, og den slipper bare «aksjene (som) grensene er målt på». Skriver modellen noe annet om aksjene, stoppes teksten, og en egen aksje som før fikk KI-tekst, kan stå uten | Åpent: spørsmål 1. Kan ikke prøves uten et kall til en modell |
-| VG1 | middels | Grenen for `sqlite3.Error` når omsetningen ikke kan leses, har ingen test: bare `ValueError` prøves | Åpent: en test til |
+| AA1 | middels | `docs/kilder-og-rettigheter.md`, «Hva som sendes», lister fortegn, styrke, retning og antall som alt modellen får. Fra 10.14 sendes også merket, også til skytjenestene, og det sier i praksis at aksjen er en egen aksje med lav eller ukjent omsetning | Rettet 30.11: gruppen ga teksten, og den står under «Hva som sendes» |
+| AA2 | middels | Ingen ekte modell er prøvd med linja om merket i prompten. Kontrollen krever ikke setningen, og den slipper bare «aksjene (som) grensene er målt på». Skriver modellen noe annet om aksjene, stoppes teksten, og en egen aksje som før fikk KI-tekst, kan stå uten | Står etter svaret: story 10.18 i backlog, etter at gruppen har lest den første KI-teksten for en egen aksje |
+| VG1 | middels | Grenen for `sqlite3.Error` når omsetningen ikke kan leses, har ingen test: bare `ValueError` prøves | Rettet 30.11: `test_en_basefeil_stopper_heller_ikke_tekstene`, og mutanten uten `sqlite3.Error` felles |
 | ECH1 | lav | En egen aksje som fjernes samme kveld, er i kveldens liste, men ikke blant de egne, og får KI-tekst uten merket i et nytt forsøk | Står |
 | BH1 | lav | Andre unntak enn de to fanges ikke der, så alle KI-tekstene faller den kvelden. Hentingen stopper ikke | Står |
 | BH2 | lav | `medianene()` gir en tom dict ved en basefeil, uten linje i utskriften, som siden | Står |
-| AA3 | lav | Docstringen i `ki_grunnlag.py` og en setning i hjelpen sier fortsatt «utenfor de 15» | Står til gruppen har svart på spørsmål 2 |
-| AA5 | lav | Hjelpen sier «så teksten sier det samme som merket», som ikke er sikret | Står: følger spørsmål 1 |
+| AA3 | lav | Docstringen i `ki_grunnlag.py` og en setning i hjelpen sier fortsatt «utenfor de 15» | Rettet 30.11 etter svaret på spørsmål 2: docstringen og setningen i hjelpen sier en egen aksje som er merket |
+| AA5 | lav | Hjelpen sier «så teksten sier det samme som merket», som ikke er sikret | Rettet 30.11: «så teksten kan si det samme som merket» |
 | VG2 | lav | At omsetningen ikke leses når ingen aksje mangler raden, er ikke låst | Står |
-| VG3 | lav | En henting i en test sjekkes ikke for kode 0 | Står |
+| VG3 | lav | En henting i en test sjekkes ikke for kode 0 | Rettet 30.11 |
 | BH3 | lav | Siden leser omsetningen to ganger per egen aksje | Står |
 
 Uten funn: de flyttede funksjonene er ordrett de samme, siden gir samme
