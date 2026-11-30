@@ -2,7 +2,7 @@
 title: "Skjermene i OSE Signal"
 status: aktiv
 created: 2026-11-22
-updated: 2026-11-30T21:28
+updated: 2026-11-30T21:43
 ---
 
 # Skjermene i OSE Signal
@@ -369,7 +369,7 @@ Ingen skjerm: teksten om dagen for en valgt dag regnes av lista den dagen, og en
 
 ### 10.14 Hentingen sender «Utenfor målingen» for egne aksjer
 
-Ikke bygget: lagt i backlog 24.11 etter kodegjennomgangen av v1, og bygges før brukertest 2 (svaret 26.11). [Storyen](../_bmad-output/planning-artifacts/epics.md#story-1014-hentingen-sender-utenfor-målingen-for-egne-aksjer)
+Ingen skjerm: hentingen sender merket «Utenfor målingen» til modellen for en egen aksje siden merker slik. Demoen har ingen egen aksje i lista. [Spesifikasjonen](../_bmad-output/implementation-artifacts/spec-10-14-utenfor-maalingen-i-hentingen.md)
 
 ### 10.15 Et tomt svar eller et avslag stopper bare KI-teksten for den ene aksjen
 

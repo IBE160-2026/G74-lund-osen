@@ -2,7 +2,7 @@
 title: 'Story 10.14: hentingen sender «Utenfor målingen» for egne aksjer'
 type: 'code'
 created: '2026-11-30'
-status: 'in-progress'
+status: 'done'
 route: 'dispatch'
 baseline_commit: '90c9d3d9'
 context:
@@ -316,3 +316,7 @@ prøvde ved lesing, felles av testene.
 - [x] Gjennomgangen er tatt. Tre funn på middels står åpne, så storyen er stoppet (regel 25): spørsmål 1 og 5, og en test for basefeilen
 - [ ] CI er grønn i alle jobbene
 - [ ] Flettet
+
+## Flettet 30.11
+
+PR #186 er squash-flettet i `5eb7c701` 30.11 kl. 21:43, låst til head-en `0a51128b` (main flettet inn i grenen), etter instruksjonen kl. 20:45 i `docs/ai-prompts/2026-11-30.md` og gruppens svar kl. 20:34–20:40. CI var grønn i alle fire jobbene (run 46507052987), med 6549 bestått og 101 hoppet over i jobben `pytest`. Etter svarene: testen for en basefeil er skrevet (VG1), og teksten gruppen ga, står under «Hva som sendes» i `docs/kilder-og-rettigheter.md`, med én presisering mot koden: selskapsnavn sendes for aksjene som skilte seg ut, høyst fem, og bransjenavn for bransjene med minst to aksjer med en endring. At kontrollen ikke krever setningen om merket (AA2), er story 10.18 i backlog, som tas etter at gruppen har lest den første KI-teksten for en egen aksje. Spørsmål 2–7 er tatt som foreslått. Ingen migrering. Kveldsjobben bruker 10.14 første gang 01.12, fordi den kjører commiten main hadde ved midnatt.

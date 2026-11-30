@@ -3796,6 +3796,8 @@ Som **bruker med en egen aksje** vil jeg at KI-teksten sier at grensene i signal
 
 **Avhenger av:** 10.1, 10.2, 2.12, 2.13. **Én økt:** ja.
 
+*Lagt til 2026-11-30:* 10.14 er flettet. PR #186 er squash-flettet i `5eb7c701` 30.11 kl. 21:43, låst til head-en `0a51128b` (main flettet inn i grenen), etter instruksjonen kl. 20:45 i `docs/ai-prompts/2026-11-30.md` og gruppens svar kl. 20:34–20:40. CI var grønn i alle fire jobbene (run 46507052987), med 6549 bestått og 101 hoppet over i jobben `pytest`. Etter svarene: testen for en basefeil er skrevet (VG1), og teksten gruppen ga, står under «Hva som sendes» i `docs/kilder-og-rettigheter.md`, med én presisering mot koden: selskapsnavn sendes for aksjene som skilte seg ut, høyst fem, og bransjenavn for bransjene med minst to aksjer med en endring. At kontrollen ikke krever setningen om merket (AA2), er story 10.18 i backlog, som tas etter at gruppen har lest den første KI-teksten for en egen aksje. Spørsmål 2–7 er tatt som foreslått. Ingen migrering. Kveldsjobben bruker 10.14 første gang 01.12, fordi den kjører commiten main hadde ved midnatt.
+
 ### Story 10.15: Et tomt svar eller et avslag stopper bare KI-teksten for den ene aksjen
 
 *Lagt til 2026-11-24, etter instruksjonen kl. 21:54 i `docs/ai-prompts/2026-11-24.md` og gruppens svar kl. 21:47 på spørsmål 4 i `_bmad-output/implementation-artifacts/kodegjennomgang-v1.md`; rådet anbefalte det.* G11 (D-ECH1 og D-ECH2, middels) fra kodegjennomgangen av v1. Storyen står i backlog og bygges **etter brukertest 2**, etter storyene fra spørsmål 1. Ingen kode er endret.
