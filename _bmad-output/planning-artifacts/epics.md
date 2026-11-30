@@ -3746,6 +3746,8 @@ Som **bruker som leser KI-teksten** vil jeg at en tekst med et oppdiktet tall el
 
 **Avhenger av:** 10.2, 10.3, 10.9, 10.10. **Én økt:** nei, trolig to.
 
+*Endret 2026-11-30 (gruppens svar 30.11 kl. 20:34–20:40, rådet anbefalte det; instruksjonen kl. 20:45 i `docs/ai-prompts/2026-11-30.md`, steg 5):* 10.12 er **erstattet av story 10.16** og flettes ikke. Den ble bygget på grenen `10-12-kontrollen-fanger-tall-og-raad` og gjennomgått to ganger: første gjennomgang hadde 31 funn, og alt på høy og middels ble rettet; andre gjennomgang, av rettingene, hadde 2 høye og 6 på middels, som sto åpne. PR #182 er lukket uten fletting. Spesifikasjonen, gjennomgangene og testsetningene står på grenen, og spørsmål 1–3 vurderes på nytt i 10.16.
+
 ### Story 10.13: «Børsdagen kort fortalt» på en valgt dag bruker lista den dagen, og stjernen på en aksje som er tatt ut
 
 *Lagt til 2026-11-24, etter instruksjonen kl. 21:54 i `docs/ai-prompts/2026-11-24.md` og gruppens svar kl. 21:47 på spørsmål 1 i `_bmad-output/implementation-artifacts/kodegjennomgang-v1.md`; rådet anbefalte det.* G3 (C-ECH1, C-AA1 og C-VG3, middels) og G4 (C-ECH2, middels) fra kodegjennomgangen av v1. Storyen står i backlog og bygges **etter brukertest 2**, som den andre av storyene derfra. Den står i Epic 10 fordi «Børsdagen kort fortalt» er story 10.6; stjernen i G4 er fra 8.3 i Epic 8 og tas med her fordi begge gjelder «Vis dagen». Ingen kode er endret.
@@ -3808,6 +3810,59 @@ Som **bruker** vil jeg at de andre aksjene og børsdagen får KI-teksten sin sel
 **Planen avgjør** hva en feil nøkkel regnes som.
 
 **Avhenger av:** 10.2, 10.6, 10.7. **Én økt:** ja.
+
+### Story 10.16: Teksten om én aksje består bare når hver setning er en av formene prompten gir
+
+*Lagt til 2026-11-30, etter instruksjonen kl. 20:45 i `docs/ai-prompts/2026-11-30.md`, steg 6, og gruppens svar 30.11 kl. 20:34–20:40, rådet anbefalte det, på spørsmål 4 i spesifikasjonen for 10.12.* Storyen erstatter 10.12, som ble lukket uten fletting (PR #182): to gjennomganger viste at en liste over ord og en regel for tallenes plass lukker setningene den er prøvd mot, og at neste leser finner nye. Storyen bygges fra main etter 10.13, 2.24, 10.15 og 10.14, og flettes før brukertest 2.
+
+Som **bruker som leser KI-teksten** vil jeg at teksten om en aksje bare har setninger appen kjenner, med tallene og ordene fra aksjens egne data den dagen, så det jeg leser, ikke kan være et råd, en spådom eller et oppdiktet tall.
+
+**Oppfyller:** G1 og G2 i kodegjennomgangen av v1, de åpne funnene i 10.12 (A1–A7), NFR-06, FR-603 · **Begrenses av:** FR-601, FR-602, FR-604, AD-7, AD-8, AD-10, regel 16 og 22; ingen migrering, og ingen tekst i den ekte basen lages på nytt
+
+**Kontroll — hva testen ser etter:**
+- En tekst om én aksje består bare når hver setning er en av formene prompten gir: formene for de tre sjekkene, merket, ordlyden om hovedindeksen, setningen om retningen og setningene om mønstrene
+- Tall og ord som fylles inn i en form, stemmer med grunnlaget for aksjen den dagen, for eksempel styrken, retningen, fortegnet for sjekken og antallene i mønstrene
+- De sju setningene fra kodegjennomgangen består ikke, og heller ikke de høye funnene fra de to gjennomgangene av 10.12
+- De 24 setningene som har bestått med dagens prompt, består ikke med oppdiktede tall
+- Tekstene med dagens promptversjon som har bestått i den ekte basen, består fortsatt. Basen leses bare med `mode=ro`
+- Hjelpen sier hva kontrollen gjør, og bildene og avtrykkene er tatt på nytt
+- **Ville feilet hvis:** en setning utenfor formene besto, eller en form med et tall som ikke stemmer med grunnlaget; testen feiler før rettingen
+
+**Planen avgjør** hva som skjer med tekster fra eldre promptversjoner i visningen, og om ordlista fra 10.12 trengs ved siden av formene (spørsmål 1–3 i 10.12 vurderes på nytt her).
+
+**Avhenger av:** 10.2, 10.9, 10.10 og grenen for 10.12 (testsetningene og de to gjennomgangene). **Én økt:** nei, trolig to.
+
+### Story 10.17: Et avslag fra Gemini får sin egen grunn
+
+*Lagt til 2026-11-30, etter instruksjonen kl. 20:45 i `docs/ai-prompts/2026-11-30.md`, steg 3, og gruppens svar 30.11 kl. 20:34–20:40, rådet anbefalte det, på spørsmål 4 i spesifikasjonen for 10.15.* AA1 og ECH1 fra gjennomgangen av 10.15: `src/ki_gemini.py` har ingen gren for et avslag, og hvordan tjenesten melder en sikkerhetsstopp, er ikke slått opp. Storyen står i backlog.
+
+Som **bruker med Gemini som tjeneste** vil jeg at et avslag for én aksje bare gjelder den aksjen, som hos de to andre skytjenestene, så de andre aksjene og børsdagen får teksten sin.
+
+**Oppfyller:** spørsmål 4 i 10.15 (svaret 30.11) · **Begrenses av:** FR-604, FR-605, NFR-04, AD-8; ingen kall til tjenesten i testene
+
+**Kontroll — hva testen ser etter:**
+- Formen på et avslag er slått opp i tjenestens dokumentasjon, og står i spesifikasjonen med kilden
+- Et avslag gir en egen grunn og slaget «svaret», så hentingen går videre til neste aksje
+- **Ville feilet hvis:** et avslag fra Gemini stoppet resten av aksjene; testen feiler før rettingen
+
+**Avhenger av:** 10.7 og 10.15. **Én økt:** ja.
+
+### Story 10.18: Kontrollen og setningen om merket «Utenfor målingen»
+
+*Lagt til 2026-11-30, etter instruksjonen kl. 20:45 i `docs/ai-prompts/2026-11-30.md`, steg 4, og gruppens svar 30.11 kl. 20:34–20:40, rådet anbefalte det, på spørsmål 1 i spesifikasjonen for 10.14.* AA2 fra gjennomgangen av 10.14: kontrollen krever ikke at teksten sier at grensene ikke er målt på aksjen når merket er med, og ingen ekte modell er prøvd med linja i prompten. Storyen står i backlog og tas **etter at gruppen har lest den første KI-teksten for en egen aksje**.
+
+Som **bruker med en egen aksje** vil jeg at KI-teksten sier det samme som merket på siden, så jeg ser at grensene ikke er målt på aksjen.
+
+**Oppfyller:** spørsmål 1 i 10.14 (svaret 30.11), kontrollen i 10.1 · **Begrenses av:** FR-603, FR-604, NFR-06, AD-7, AD-8
+
+**Kontroll — hva testen ser etter:**
+- Det gruppen fant i den første KI-teksten for en egen aksje, står i spesifikasjonen
+- Kontrollen leser merket i grunnlaget: med merket skal setningen stå, og uten merket skal den ikke stå
+- **Ville feilet hvis:** en tekst uten setningen besto med merket i grunnlaget; testen feiler før rettingen
+
+**Planen avgjør** om en tekst uten setningen stoppes, eller om appen skriver setningen selv.
+
+**Avhenger av:** 10.14 og 10.16. **Én økt:** ja.
 
 ---
 
