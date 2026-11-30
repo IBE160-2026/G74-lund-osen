@@ -214,29 +214,36 @@ prøvde ved lesing, felles av testene.
    at en ekte modell er prøvd med merket: stopper kontrollen en tekst uten
    setningen, og modellen ofte utelater den, blir den egne aksjen uten
    KI-tekst (FR-604).
+   *Svar 30.11 kl. 20:34–20:40:* story 10.18 i backlog, som tas etter at gruppen har lest den første KI-teksten for en egen aksje. Rådet anbefalte det.
 2. **En egen aksje over 32 MNOK får ikke merket.** Siden merker den ikke, så
    hentingen sender ikke merket. Story 10.1 sier «En aksje utenfor de 15
    (FR-412) sendes … med merket», og `UTENFOR` sier «Aksjen er ikke blant
    aksjene grensene er målt på». *Forslag:* la regelen følge siden, som
    storyen sier, og før en datert linje ved 10.1 om det.
+   *Svar 30.11 kl. 20:34–20:40:* som foreslått: følg siden, med en datert linje ved 10.1. Rådet anbefalte det.
 3. **Merket kan skifte etter at raden er skrevet.** Siden regner medianen
    når den vises, og raden i KI-loggen står (AD-7). Krysser medianen 32 MNOK
    senere, eller er raden fra før rettingen, sier merket på siden og teksten
    for den dagen ulikt. *Forslag:* la det stå. Hjelpen sier «slik det var da
    kursene ble hentet».
+   *Svar 30.11 kl. 20:34–20:40:* som foreslått: la det stå. Rådet anbefalte det.
 4. **Når omsetningen ikke kan leses,** lages tekstene uten merket, med en
    linje i utskriften. Alternativet er å la de egne aksjene stå uten
    KI-tekst den kvelden. *Forslag:* la det stå: siden viser heller ikke
    merket da.
+   *Svar 30.11 kl. 20:34–20:40:* som foreslått: la det stå. Rådet anbefalte det.
 5. **«Hva som sendes» i `docs/kilder-og-rettigheter.md`** nevner ikke merket.
    Det er vårt eget resultat og ingen rå verdi, men det står ikke der.
    *Forslag:* gruppen fører en datert linje, sammen med G13.
+   *Svar 30.11 kl. 20:34–20:40:* gruppen ga teksten, og den står under «Hva som sendes» i `docs/kilder-og-rettigheter.md`, datert 30.11. Den gjelder både G13 og 10.14. Rådet anbefalte det.
 6. **Demoen** har ingen egen aksje i lista, så den viser aldri en KI-tekst
    med setningen. *Forslag:* la det stå: demoen henter aldri.
+   *Svar 30.11 kl. 20:34–20:40:* som foreslått: la det stå. Rådet anbefalte det.
 7. **Teksten om dagen (10.6)** er ikke endret. `src/dagsgrunnlag.py` og
    `src/ki_dagen.py` har ikke merket (søkt, ikke lest i sin helhet), så
    teksten om dagen kan nevne en egen aksje uten å si at grensene ikke er
    målt på den. *Forslag:* la det stå til gruppen har sett en slik tekst.
+   *Svar 30.11 kl. 20:34–20:40:* som foreslått: la det stå. Rådet anbefalte det.
 
 ## Grenser
 
