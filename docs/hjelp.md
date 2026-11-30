@@ -2,7 +2,7 @@
 title: "Hjelp til «Kom i gang»"
 status: aktiv
 created: 2026-10-11
-updated: 2026-11-30T19:05
+updated: 2026-11-30T21:17
 ---
 
 # Hjelp til «Kom i gang»
@@ -243,7 +243,7 @@ I Min liste, under «Din egen liste: kom i gang», står «Start fra en ferdig l
 
 ### Hva betyr «ikke i lista»?
 
-Appen henter og vurderer bare aksjene som er i lista. Lista står i basen, med datoen hver aksje kom inn og gikk ut. En aksje som er tatt ut, står ikke lenger i oversikten, Min liste eller børsometeret, men aksjesiden viser den fortsatt, med kursene og signalet som er lagret. For en børsdag etter at aksjen gikk ut står «ikke i lista», ikke «ikke vurdert», fordi appen ikke skulle vurdere den den dagen. Det som alt er lagret, slettes aldri.
+Appen henter og vurderer bare aksjene som er i lista. Lista står i basen, med datoen hver aksje kom inn og gikk ut. En aksje som er tatt ut, står ikke lenger i oversikten, Min liste eller børsometeret, men aksjesiden viser den fortsatt, med kursene og signalet som er lagret. Med «Vis dagen» for en dag aksjen var i lista står den også i tabellen på oversikten, uten stjerne, fordi en aksje som er tatt ut, ikke kan legges i Min liste. Hadde den alt stjerne, står stjernen, og et trykk tar den bort. «Børsdagen kort fortalt» for en valgt dag gjelder aksjene som var i lista den dagen. For en børsdag etter at aksjen gikk ut står «ikke i lista», ikke «ikke vurdert», fordi appen ikke skulle vurdere den den dagen. Det som alt er lagret, slettes aldri.
 
 ## Den ekte versjonen
 
@@ -263,7 +263,7 @@ I den ekte versjonen står det bak «Oppdatert …» øverst når nye kurser tid
 
 ### Jeg har ikke hentet på noen dager.
 
-Neste henting som henter kursene, fyller hullet, altså etter kl. 22 på en børsdag, eller i helgen når basen mangler forrige børsdag (se «Når kan jeg hente?»). Hver henting tar et år bakover for hver aksje i lista og for hovedindeksen, med ett kall hver som en vanlig kveld, og erstatter kursene som er lagret, så kursgrafen er hel igjen for det som ble hentet. Feiler en aksje, står hullet i den til et nytt forsøk samme kveld eller neste henting. Feiler hovedindeksen, står hullet i den til en ny kjøring samme kveld, eller en dag børsen er stengt, som henter den alene med ett kall når aksjene har kursene. En aksje som er tatt ut av lista, hentes ikke, så et hull i den står. Kveldens vurdering og KI-tekst lagres bare for børsdagen hentingen gjelder. De andre dagene i hullet får signalet regnet i ettertid til slutt i hentingen, av kursene til og med hver dag, merket «i ettertid» og uten KI-tekst. Med `uv run python src/fetch_prices.py --regn-ettertid-paa-nytt` regnes de på nytt, og med `--slett-ettertid` slettes de. Ingen av dem rører dagene som ble vurdert samme kveld.
+Neste henting som henter kursene, fyller hullet, altså etter kl. 22 på en børsdag, eller i helgen når basen mangler forrige børsdag (se «Når kan jeg hente?»). Hver henting tar et år bakover for hver aksje i lista og for hovedindeksen, med ett kall hver som en vanlig kveld, og erstatter kursene som er lagret, så kursgrafen er hel igjen for det som ble hentet. Svarer kilden med bare en del av året for en aksje, altså færre enn 175 børsdager og enten under halvparten av det som er lagret for samme år, eller under de 51 børsdagene signalet trenger når minst 51 er lagret, erstattes ikke kursene for den aksjen. De står som de var, hentingen sier fra og slutter med kode 1, og et nytt forsøk samme kveld eller neste henting prøver igjen. En aksje uten kurser fra før lagres med det svaret gir. Feiler en aksje, står hullet i den til et nytt forsøk samme kveld eller neste henting. Feiler hovedindeksen, står hullet i den til en ny kjøring samme kveld, eller en dag børsen er stengt, som henter den alene med ett kall når aksjene har kursene. En aksje som er tatt ut av lista, hentes ikke, så et hull i den står. Kveldens vurdering og KI-tekst lagres bare for børsdagen hentingen gjelder. De andre dagene i hullet får signalet regnet i ettertid til slutt i hentingen, av kursene til og med hver dag, merket «i ettertid» og uten KI-tekst. Med `uv run python src/fetch_prices.py --regn-ettertid-paa-nytt` regnes de på nytt, og med `--slett-ettertid` slettes de. Ingen av dem rører dagene som ble vurdert samme kveld.
 
 ### Kan hentingen gå av seg selv hver kveld?
 
