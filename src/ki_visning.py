@@ -70,7 +70,10 @@ GRUNNER = {
     INGEN_RAD: "Ingen KI-tekst for denne dagen: KI var slått av, eller modellen svarte ikke da hentingen gikk.",
     INGEN_FOR_AKSJEN: "Ingen KI-tekst for denne aksjen: teksten ble ikke laget i hentingen.",
     UKJENT: "Ingen KI-tekst for denne dagen.",
-    MODELLEN_FEILET: "Ingen KI-tekst for denne dagen: modellen svarte ikke da hentingen gikk.",
+    # Story 10.15 (G11 i kodegjennomgangen av v1, gruppens svar 30.11
+    # kl. 20:34-20:40): foer «modellen svarte ikke». En rad uten tekst kan
+    # ogsaa vaere et tomt svar eller et avslag, og da svarte modellen.
+    MODELLEN_FEILET: "Ingen KI-tekst for denne dagen: modellen ga ingen tekst da hentingen gikk.",
     BESTO_IKKE: "Ingen KI-tekst for denne dagen: teksten sa mer enn regelen, og ble ikke vist.",
     STEMMER_IKKE: "Ingen KI-tekst for denne dagen: vurderingen er skrevet på nytt etter at teksten ble laget.",
     STOPPET_AV_VAKTEN: "Ingen KI-tekst for denne dagen: teksten ble stoppet, fordi den kunne leses som et råd.",

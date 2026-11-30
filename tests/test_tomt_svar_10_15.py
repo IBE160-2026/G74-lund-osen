@@ -15,20 +15,23 @@ gjoer, ikke paa en import.
 """
 
 import re
+from datetime import datetime
 
 import pytest
 import requests
 
+import app as app_modul
 import ki_modell
 import ki_tekst
 from dokumentene import installasjonen
 from ki_dagen import REGLER_DAGEN
 from ki_lokal import OllamaModell
 from ki_modell import ModellFeilet, Modellsvar, lag_ki_rad
-from ki_visning import GRUNNER, MODELLEN_FEILET, VIST, bygg_ki_visning
+from ki_visning import GRUNNER, INGEN_RAD, MODELLEN_FEILET, VIST, bygg_ki_visning
 from kilogg import KIRad
 from kursdata import AKSJEUNIVERS
 from lagring_sqlite import SqliteVurderingslager, aapne_base
+from test_app import HENTET, serie, skriv_serie, skriv_vurdering
 from test_ki_dagen import dagens_rad
 from test_ki_lokal import FalskOllama
 from test_ki_tekst import GOD_TEKST, OEYEBLIKK, TIRSDAG, FalskModell, kjoer, radene
@@ -45,7 +48,7 @@ from test_ki_tjenestene import (
     noekkel_for,
     openai_svar,
 )
-from test_ki_visning import GRUNNLAG
+from test_ki_visning import GRUNNLAG, VURDERING, kirad, side, skriv_kirad
 
 SvaretFeilet = getattr(ki_modell, "SvaretFeilet", None)
 TOM = "modellen feilet: tom tekst"
@@ -602,6 +605,63 @@ class TestVisningen:
         assert vist[tomme[0]].grunn == GRUNNER[MODELLEN_FEILET]
         andre = [v for s, v in vist.items() if s != tomme[0]]
         assert len(andre) == 14 and all(v.tilstand == VIST and v.tekst == GOD_TEKST for v in andre)
+
+
+# Spoersmaal 5 i spesifikasjonen, gruppens svar 30.11 kl. 20:34-20:40: modellen
+# svarte, men uten tekst, saa setningen sier at den ikke ga noen tekst.
+SETNINGEN = "Ingen KI-tekst for denne dagen: modellen ga ingen tekst da hentingen gikk."
+
+
+@pytest.fixture
+def klient(monkeypatch):
+    """Som i test_ki_visning.py: klokka fast etter siste dag."""
+    monkeypatch.setattr(app_modul, "naa", lambda: datetime(2026, 12, 31, 12, 0).astimezone())
+    app_modul.app.config["TESTING"] = True
+    return app_modul.app.test_client()
+
+
+@pytest.fixture
+def aksje():
+    """EQNR med 61 dager og vurderingen for siste dag, som i test_ki_visning.py."""
+    rader = serie([100.0] * 61)
+    skriv_serie("EQNR", rader, datetime.fromisoformat(HENTET), vurdert=False)
+    skriv_vurdering("EQNR", rader[-1].dato, VURDERING)
+    return rader[-1].dato
+
+
+class TestSetningenPaaSiden:
+    """Spoersmaal 5: setningen aksjesiden viser for en rad uten tekst."""
+
+    def test_setningen_er_den_gruppen_svarte(self):
+        """Ville feilet hvis setningen fortsatt sa at modellen ikke svarte,
+        ogsaa naar den svarte tomt eller avslo."""
+        assert GRUNNER[MODELLEN_FEILET] == SETNINGEN
+
+    def test_setningen_for_en_dag_uten_rader_staar(self):
+        """Svaret gjelder bare setningen for en rad uten tekst. Ville feilet
+        hvis setningen for en dag uten rader i KI-loggen ogsaa ble endret."""
+        assert GRUNNER[INGEN_RAD] == (
+            "Ingen KI-tekst for denne dagen: KI var slått av, eller modellen svarte ikke da hentingen gikk."
+        )
+
+    @pytest.mark.parametrize(
+        "grunn",
+        [
+            TOM,
+            "modellen feilet: Anthropic avslo",
+            "modellen feilet: ikke kalt, fordi den feilet for DNB i samme kjøring",
+            "modellen feilet: tidsavbrudd etter 180 s",
+        ],
+        ids=["tomt svar", "avslag", "ikke kalt", "tidsavbrudd"],
+    )
+    def test_aksjesiden_sier_at_modellen_ikke_ga_noen_tekst(self, klient, aksje, grunn):
+        """Ville feilet hvis aksjesiden sa «modellen svarte ikke» for en rad
+        med et tomt svar eller et avslag, eller viste grunnen fra raden."""
+        skriv_kirad(kirad(aksje, tekst=None, besto=False, grunn=grunn))
+        html = side(klient)
+        assert SETNINGEN in html
+        assert "modellen svarte ikke" not in html
+        assert grunn not in html
 
 
 class TestTekstene:
