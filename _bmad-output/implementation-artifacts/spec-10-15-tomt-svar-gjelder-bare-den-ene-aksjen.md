@@ -282,6 +282,7 @@ ti mutantene leseren prøvde ved lesing, felles alle av testene.
    dagen. *Forslag:* behold tre. Én eller to slike er tilfeldige; tre på rad
    tyder på at noe er galt med modellen eller prompten, og da sparer
    grensen kall og tid.
+   *Svar 30.11 kl. 20:34–20:40:* grensen på tre står. Rådet anbefalte det.
 2. **En avvist nøkkel.** HTTP 401 og 403 stopper resten, og radene står, så
    dagen blir uten KI-tekst også om nøkkelen rettes samme kveld (svaret
    22.10 kl. 14:38, ECH5 i `spec-10-7b`). *Forslag:* la det stå nå. Vil
@@ -290,10 +291,12 @@ ti mutantene leseren prøvde ved lesing, felles alle av testene.
    kommando kan kjøres igjen. *Lagt til 30.11 (gjennomgangen, AA4):* HTTP 400,
    429 og 5xx får samme slag og stopper også resten, og delen av G11 om en
    feil nøkkel er dermed uendret.
+   *Svar 30.11 kl. 20:34–20:40:* la det stå. Rådet anbefalte det.
 3. **Et svar som ble kortet av,** og en tekst med tegn som ikke kan lagres,
    regnes som slaget svaret, selv om svaret 24.11 bare nevner et tomt svar
    og et avslag. *Forslag:* behold det. Sier gruppen nei, er det ett ord per
    sted i adapterne, og seks tester snur.
+   *Svar 30.11 kl. 20:34–20:40:* la det stå. Rådet anbefalte det.
 4. **Et avslag fra Gemini.** `ki_gemini.py` har ingen egen grunn for et
    avslag, og hvordan Interactions API melder en sikkerhetsstopp, er ikke
    slått opp. Kommer det som en annen `status` enn `completed` og
@@ -301,6 +304,7 @@ ti mutantene leseren prøvde ved lesing, felles alle av testene.
    resten. Kommer det som `completed` uten tekst, gjelder det bare den ene
    aksjen. *Forslag:* slå det opp i dokumentasjonen og gi avslaget en egen
    grunn, som en egen liten story.
+   *Svar 30.11 kl. 20:34–20:40:* egen liten story i backlog, 10.17. Rådet anbefalte det.
 5. **Setningen på siden.** En aksje med et tomt svar eller et avslag viser
    «Ingen KI-tekst for denne dagen: modellen svarte ikke da hentingen
    gikk.» Modellen svarte, men uten tekst. En egen setning krever at siden
@@ -308,11 +312,13 @@ ti mutantene leseren prøvde ved lesing, felles alle av testene.
    teksten i grunnen. *Forslag:* la det stå til etter brukertest 2, eller
    rett setningen til «modellen ga ingen tekst da hentingen gikk», som
    dekker begge. Det endrer `src/ki_visning.py`, som står bak avtrykkene.
+   *Svar 30.11 kl. 20:34–20:40:* setningen rettes til «Ingen KI-tekst for denne dagen: modellen ga ingen tekst da hentingen gikk.» Rådet valgte dette fordi brukertesten nå kommer etter storyene. Gruppen kan snu det.
 6. **Ollama med et svar som ikke er et objekt.** `ki_lokal.py` har én grunn,
    «svaret fra Ollama hadde ingen tekst», både når feltet `response` mangler
    og når hele svaret ikke kan leses. Begge får slaget svaret. Hos
    tjenestene med nøkkel er et svar som ikke kan leses, slaget tjenesten.
    *Forslag:* la det stå; grensen på tre dekker det.
+   *Svar 30.11 kl. 20:34–20:40:* la det stå. Rådet anbefalte det.
 
 ## Grenser
 
