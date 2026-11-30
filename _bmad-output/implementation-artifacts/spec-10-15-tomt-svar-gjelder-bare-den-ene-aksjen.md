@@ -249,6 +249,67 @@ Det står som spørsmål 4.
   ved et tomt svar eller et avslag, er ikke prøvd; testene bruker formene
   adapterne alt leser.
 
+### Etter svarene 30.11
+
+Gruppen svarte 30.11 kl. 20:34–20:40 (svarene står ved spørsmålene): grensen
+på tre står, spørsmål 2, 3 og 6 står, et avslag fra Gemini er story 10.17 i
+backlog, og setningen på siden rettes. Rådet anbefalte alle. Dette er gjort
+etter svarene:
+
+- **Testene som manglet (`4f00114c`).** `tests/test_tomt_svar_10_15.py` har
+  fått ni tester:
+  - VG1, for hver av de tre tjenestene med nøkkel: en tekst med en enslig
+    surrogat, som ikke kan lagres, har slaget svaret, og en `UnicodeError`
+    fra hentefunksjonen i `ki_sky.kall` har slaget tjenesten.
+  - VG2: et tomt svar for siste aksje, og dagen kalles; grensen nådd
+    nøyaktig på siste aksje, og dagen kalles ikke.
+  - VG3: «ugyldige verdier i svaret» har slaget tjenesten.
+
+  Docstringen som sa at `demo_ki.py` bruker `lag_ki_rad`, er rettet (AA3).
+- **Mutanten for VG1.** Med `ModellFeilet` i stedet for `SvaretFeilet` i den
+  andre `raise` i `tekst_fra` i `src/ki_sky.py` feilet de tre testene for
+  tegn som ikke kan lagres: 3 feilet og 61 besto i
+  `TestSlagetForHverTjeneste`. Koden ble satt tilbake, og `git diff src` var
+  tom etterpå. De tre testene for `UnicodeError` er vakter: de besto også
+  før, fordi grunnen alltid har hatt slaget tjenesten.
+- **Setningen (`c77e4e73`, spørsmål 5).** `GRUNNER[MODELLEN_FEILET]` i
+  `src/ki_visning.py` er nå «Ingen KI-tekst for denne dagen: modellen ga
+  ingen tekst da hentingen gikk.» Før sto «Ingen KI-tekst for denne dagen:
+  modellen svarte ikke da hentingen gikk.» `TestSetningenPaaSiden` har seks
+  tester: setningen selv, setningen for en dag uten rader, og aksjesiden for
+  en rad med tomt svar, avslag, «ikke kalt» og tidsavbrudd. Før rettingen
+  feilet 5 av 6; den sjette er vakten for setningen som skal stå.
+- **Hvor den gamle ordlyden sto.** Bare i `src/ki_visning.py`, og i én test,
+  `test_grunnen_naar_teksten_ikke_vises` i `tests/test_ki_visning.py`, som
+  er rettet til den nye med en linje om 10.15. Den sto ikke i
+  `docs/hjelp.md`, `docs/installasjon.md`, README-en eller `prd.md`, så
+  ingen av dem er endret, og `prd-endringslogg.md` har ingen ny linje.
+- **Det som står.** Setningen for en dag uten rader i KI-loggen
+  (`INGEN_RAD`), «… KI var slått av, eller modellen svarte ikke da
+  hentingen gikk.», er ikke endret: svaret gjelder bare setningen for en rad
+  uten tekst, og uten rader vet siden ikke om modellen svarte. Den er
+  sitert i `docs/ux-logg.md` og i `prd-endringslogg.md` (15.10), som
+  historikk. `tests/test_kilogg.py` og `tests/test_kilogg_sqlite.py` bruker
+  «modellen svarte ikke» som en oppdiktet grunn i en rad, ikke setningen på
+  siden, og er ikke endret. Demotekstene er ikke endret.
+- **Kjørt etter rettingen** (30.11 kl. 21:09–21:15, én pytest om gangen):
+  - `tests/test_tomt_svar_10_15.py`: 126 bestått
+  - `test_ki_visning.py`, `test_demo_ki.py`: 194 bestått
+  - `test_prd_9_11.py`, `test_prd_sporing_9_20.py`, `test_hjelpetekster.py`,
+    `test_readme.py` med `--dokumentene`: 85 bestått
+  - `test_kilogg.py`, `test_kilogg_sqlite.py`, `test_ki_tjenestene.py`: 394
+    bestått
+  - `ruff check` og `ruff format --check` på `src` og `tests`: uten funn
+
+  Hele settet er ikke kjørt.
+- **Bildene og avtrykkene.** `src/ki_visning.py` står bak bildene. De 20
+  bildene ble tatt på port 8927 og sammenlignet: «bilder: 20 like, 0
+  ulike». Avtrykkene ble regnet på nytt:
+  8 avtrykk, 6 endret, 15 steder i `tests/test_docker.py`.
+  `tests/test_docker.py -k "avtrykk or bilde"`: 25 bestått.
+- **Funnene på middels etter svarene:** VG1 er rettet, og AA2 og AA1/ECH1
+  står etter gruppens svar. Statusene står i tabellen under.
+
 ## Gjennomgangen 30.11
 
 Én leser, bare med lesing, i fire roller: Blind Hunter, Edge Case Hunter,
@@ -260,15 +321,15 @@ gang.
 
 | Id | Grad | Funnet | Status |
 |---|---|---|---|
-| AA1, ECH1 | middels | Avslag fra Gemini: `ki_gemini.py` har ingen gren for avslag, og formen på en sikkerhetsstopp er ikke slått opp. Kommer den som en annen status eller som HTTP 400, stopper den resten, som før rettingen. Ingen test dekker Gemini, og kontrollpunktet «Et avslag likeså» er krysset av uten forbehold | Åpent: spørsmål 4 |
-| AA2 | middels | Grensen på tre på rad er en avgjørelse utover gruppens svar, og står alt som fakta i `docs/installasjon.md` og i utskriften. Tre svar uten tekst på rad gir samme utfall som før rettingen for resten av aksjene og dagen | Åpent: spørsmål 1 |
-| VG1 | middels | Slaget for «tegn som ikke kan lagres» og for `UnicodeError` i kallet er ikke låst av en test, selv om kontrollpunktet sier hver grunn | Åpent: to parametre til |
-| AA3 | lav | Spesifikasjonen og en docstring sier at `demo_ki.py` bruker `lag_ki_rad`. Den kaller `lag_ki_tekster`, så demoen har fått den nye oppførselen. Utfallet er det samme: kjøringen kastes, og fila skrives ikke | Rettet her: påstanden var feil (regel 3). Docstringen i testfila står |
-| VG2 | lav | Kantene mot teksten om dagen er ikke låst: tomt svar for siste aksje, og grensen nådd på siste aksje | Står |
-| VG3 | lav | Slaget for «ugyldige verdier i svaret» er ikke testet | Står |
+| AA1, ECH1 | middels | Avslag fra Gemini: `ki_gemini.py` har ingen gren for avslag, og formen på en sikkerhetsstopp er ikke slått opp. Kommer den som en annen status eller som HTTP 400, stopper den resten, som før rettingen. Ingen test dekker Gemini, og kontrollpunktet «Et avslag likeså» er krysset av uten forbehold | Står etter svaret: story 10.17 i backlog |
+| AA2 | middels | Grensen på tre på rad er en avgjørelse utover gruppens svar, og står alt som fakta i `docs/installasjon.md` og i utskriften. Tre svar uten tekst på rad gir samme utfall som før rettingen for resten av aksjene og dagen | Står etter svaret: grensen på tre står |
+| VG1 | middels | Slaget for «tegn som ikke kan lagres» og for `UnicodeError` i kallet er ikke låst av en test, selv om kontrollpunktet sier hver grunn | Rettet 30.11 |
+| AA3 | lav | Spesifikasjonen og en docstring sier at `demo_ki.py` bruker `lag_ki_rad`. Den kaller `lag_ki_tekster`, så demoen har fått den nye oppførselen. Utfallet er det samme: kjøringen kastes, og fila skrives ikke | Rettet her: påstanden var feil (regel 3). Docstringen i testfila er rettet 30.11 |
+| VG2 | lav | Kantene mot teksten om dagen er ikke låst: tomt svar for siste aksje, og grensen nådd på siste aksje | Rettet 30.11: to tester |
+| VG3 | lav | Slaget for «ugyldige verdier i svaret» er ikke testet | Rettet 30.11: én test |
 | BH1 | lav | Utskriften sier «ikke kalt for resten» også når det ikke var noen rest | Står |
 | AA4 | lav | Spørsmål 2 nevner bare 401 og 403, mens 400, 429 og 5xx får samme slag. Delen av G11 om en feil nøkkel er uendret | Står: lagt til i spørsmål 2 |
-| AA5 | lav | Siden viser den faste setningen «modellen svarte ikke da hentingen gikk», ikke grunnen i raden | Står: spørsmål 5 |
+| AA5 | lav | Siden viser den faste setningen «modellen svarte ikke da hentingen gikk», ikke grunnen i raden | Rettet 30.11 etter svaret |
 | AA6 | lav | `docs/hjelp.md` nevner verken «kortet av» eller grensen på tre | Står |
 
 Uten funn: slaget i hver adapter stemmer med tabellen, én rad per aksje og
