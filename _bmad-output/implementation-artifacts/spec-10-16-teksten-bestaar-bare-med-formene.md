@@ -1,0 +1,179 @@
+---
+title: 'Story 10.16: teksten om én aksje består bare når hver setning er en av formene prompten gir'
+type: 'code'
+created: '2026-11-30'
+status: 'in-progress'
+route: 'dispatch'
+baseline_commit: 'd67519f0'
+context:
+  - '{project-root}/CLAUDE.md'
+  - '{project-root}/_bmad-output/implementation-artifacts/kodegjennomgang-v1.md'
+---
+
+Skrevet 30.11 etter instruksjonen kl. 20:45 i `docs/ai-prompts/2026-11-30.md`,
+steg 6, og gruppens svar kl. 20:34–20:40 på spørsmål 4 i spesifikasjonen for
+10.12. Rådet anbefalte det. Storyen erstatter 10.12, som ble lukket uten
+fletting. Worktreen er `G74-lund-osen-10-16`, på grenen
+`10-16-teksten-bestaar-bare-med-formene`, fra main (`d67519f0`), etter at
+10.15 og 10.14 er flettet og ført.
+
+## Storyen
+
+Som **bruker som leser KI-teksten** vil jeg at teksten om en aksje bare har
+setninger appen kjenner, med tallene og ordene fra aksjens egne data den
+dagen, så det jeg leser, ikke kan være et råd, en spådom eller et oppdiktet
+tall.
+
+**Oppfyller:** G1 og G2 i kodegjennomgangen av v1, de åpne funnene i 10.12
+(A1–A7), NFR-06, FR-603 · **Begrenses av:** FR-601, FR-602, FR-604, AD-7,
+AD-8, AD-10, regel 3, 16, 22 og 23; ingen migrering, og ingen tekst i den
+ekte basen lages på nytt
+
+**Avhenger av:** 10.2, 10.9, 10.10 og grenen for 10.12 (testsetningene og de
+to gjennomgangene). **Én økt:** nei, trolig to.
+
+## Det som er slått opp
+
+- **Kontrollen i dag.** `kontroller` i `src/ki_kontroll.py` har fire punkter
+  som leser ord og former de kjenner: retning og styrke, tallene, råd og
+  gjetning. Det de ikke kjenner, slipper gjennom. Modulen sier det selv:
+  «Kontrollen er grov: den fanger ord, ikke mening (FR-603).»
+- **De sju setningene og 10.12.** Kodegjennomgangen av v1 fant sju setninger
+  med oppdiktede tall eller råd som besto (G1 og G2). Story 10.12 la til en
+  lukket ordliste (`src/ordvakt.py`) og en regel for tallenes plass, på
+  grenen `10-12-kontrollen-fanger-tall-og-raad`. Første gjennomgang fant 2
+  høye og 11 på middels, som ble rettet. Andre gjennomgang fant 2 høye (A1 og
+  A2) og 6 på middels (A3–A7 og B1) i rettingene. Grenen er ikke flettet, og
+  `src/ordvakt.py` finnes ikke på main.
+- **Mønsteret finnes for teksten om dagen.** `kontroller_dagen` i
+  `src/ki_dagen.py` tar ut formene prompten gir (`_F_*`), prøver tallene i
+  dem mot feltene i grunnlaget, og stopper alt som står igjen utenom
+  bindeordene.
+- **Formene prompten gir for én aksje.** `REGLER` i `src/ki_prompt.py`
+  (promptversjon 6) gir én form per sjekk og fortegn, og to former med felter
+  i ‹ › for mønstrene. `lag_prompt` gir setningen om de siste 20 børsdagene
+  (`setning_om_retningene`) og ordlyden om hovedindeksen
+  (`ordlyd_om_hovedindeksen`) ferdige, og `UTENFOR` ber om merket når
+  grunnlaget har `merke`. `src/ki_eksempel.py` har de samme formene som
+  ferdige setninger (`SJEKKENE`, `MERKET`, `tekst_om_aksjen`). Prompten gir
+  ingen form for styrken og ingen for retningen, bortsett fra linja «Når
+  retningen er Ingen, skriv at signalet ikke har noen retning.»
+- **Tekstene som finnes.** KI-loggen i den ekte basen ble lest 30.11 kl.
+  21:44 med `mode=ro`, med samme sha256 før og etter (regel 22). Den har 198
+  tekster for én aksje med promptversjon 6 som har bestått (181 da de ble
+  lest 26.11), og 75, 150 og 48 med versjon 2, 3 og 5. De 198 består av 28
+  ulike setninger når tallene tas ut: de 9 formene for sjekkene, de to
+  ordlydene om hovedindeksen, 9 varianter av setningen om de siste 20
+  børsdagene, setningen om de siste 5, setningen om den siste måneden med og
+  uten «minst», og fem setninger om retningen: «Signalet har en positiv
+  retning.» med negativ og blandet, «Signalet har en Positiv retning.» og
+  «Signalet har ingen retning.» Setningene er skilt med linjeskift. Ingen
+  tekst har fet skrift eller andre tegn enn bokstaver, tall, punktum, komma
+  og hvitt rom. Alle 198 har de tre sjekkene først, i rekkefølgen trend,
+  bevegelse og interesse, og 5 til 8 setninger. Merket står ikke i noen
+  tekst ennå (story 10.14 er nettopp flettet).
+- **Importene.** `ki_eksempel.py` importerer `ki_dagen.py`, som importerer
+  `ki_kontroll.py`. Kontrollen kan derfor ikke hente `SJEKKENE` fra
+  `ki_eksempel.py` uten at importene går i ring.
+- **Visningen.** `bygg_ki_visning` i `src/ki_visning.py` viser en rad som har
+  bestått, og `tests/test_ki_visning.py` krever at webserveren ikke
+  importerer `ki_kontroll` eller `ki_prompt` (AD-10).
+
+## Det som gjøres
+
+1. **Formene på ett sted.** `src/ki_formene.py` er ny og ren: ingen modell,
+   ingen nettkall og ingen base, og den importerer bare `ki_prompt.py`.
+   `SJEKKENE` og `MERKET` flyttes dit fra `ki_eksempel.py`, som henter dem
+   derfra, og de to setningene med tall lages av `setning_om_samme_vei` og
+   `setning_om_skift`, som `tekst_om_aksjen` også bruker. Da kan prompten,
+   eksempelteksten og kontrollen ikke si ulikt. `del_i_setninger` deler
+   teksten på hvitt rom etter punktum, utropstegn eller spørsmålstegn, og
+   `les_setning` gir formen en setning er, eller ingenting.
+2. **Punkt 5 i kontrollen.** `kontroller` får et femte punkt etter de fire
+   som står: hver setning skal være en av formene, ordrett fra stor
+   forbokstav til punktum, og det som er fylt inn, skal stemme med
+   grunnlaget. Punkt 1–4 står foran som før, så grunnene fortsatt sier hva
+   som er galt i en setning utenfor formene.
+
+| Form | Det som prøves mot grunnlaget |
+|---|---|
+| Én setning per sjekk: trend, bevegelse og interesse, hver med formen for +1, −1 og 0 (`SJEKKENE`) | Formen er den for fortegnet i `trend`, `bevegelse` eller `interesse` |
+| «Signalet har en positiv retning.», med negativ eller blandet, også med stor forbokstav i retningen | Retningen er `retning` |
+| «Signalet har ingen retning.» og «Signalet har ikke noen retning.» | `retning` er Ingen |
+| «Aksjen gikk samme vei som hovedindeksen.» og «Aksjen gikk motsatt vei av hovedindeksen.» | Setningen er den `ordlyd_om_hovedindeksen` gir, og ingen når den gir ingenting |
+| «Av de siste 20 børsdagene var signalet …» og «Av de N vurderte børsdagene av de siste 20 var signalet …» | Setningen er nøyaktig den `setning_om_retningene` gir |
+| «Aksjen gikk samme vei som hovedindeksen N av de N dagene som kunne telles av de siste 5 børsdagene.» | Tallene er `siste_5_samme_vei` og `siste_5_kunne_telles`, og setningen står ikke når det første er 0 eller mangler |
+| «Den siste måneden skiftet retningen N ganger.» og «… minst N ganger.» | Tallet er `siste_måned_skift`, «minst» står bare med `siste_måned_merke`, og da alltid |
+| «Grensene er ikke målt på denne aksjen.» (`MERKET`) | Grunnlaget har `merke` |
+
+3. **Valgene.** Hver form står høyst én gang. Rekkefølgen kreves ikke, og en
+   tekst som mangler en setning, består: kontrollen stopper det som ikke
+   stemmer, og krever ikke at alt er sagt. En tekst uten noen setning består
+   ikke. Styrken har ingen form, så «Styrken er 2.» stoppes også når tallet
+   er riktig. Fet skrift tåles ikke, fordi ingen tekst har det. Valgene står
+   som spørsmål under.
+4. **Det som tas fra 10.12.** Testsetningene: de sju, og setningene fra
+   funnene i de to gjennomgangene. Ordlista (`ordvakt.py`), regelen for
+   tallenes plass, de nye enhetene og prøven av andre tegn tas ikke med: med
+   lukkede former kan ingen setning med et annet ord, tall eller tegn bestå.
+   Vakta i visningen fra 10.12 tas heller ikke med (spørsmål 4).
+5. **De eldre testene.** Tester med frie setninger som skal bestå, endres
+   etter hva de låser: låser de et av punktene 1–4, sier de nå at grunnene
+   ikke har det punktet. Trenger de bare en tekst som består, får de en tekst
+   av formene for grunnlaget i testen. Ingen test slettes.
+6. **Visningen endres ikke.** Rader som har bestått, vises som før (AD-7).
+7. **Dokumentene.** Hjelpen, FR-603 i `prd.md` med en linje i endringsloggen,
+   og raden for FR-603 i `prd-sporing.md`.
+
+## Det som ikke gjøres
+
+- Ingen tekst lages på nytt, og ingen rad i KI-loggen endres.
+- Prompten endres ikke, så promptversjonen står som 6.
+- Ingen modell kalles, og ingen migrasjon lages.
+- Teksten om dagen har alt lukkede former (`kontroller_dagen`) og røres ikke.
+
+## Spørsmål til gruppen
+
+1. **Styrken har ingen form.** Storyen nevner styrken som eksempel på noe som
+   fylles inn, men prompten gir ingen setning for den, og ingen av de 198
+   tekstene sier den. «Styrken er 2.» stoppes derfor, og A1 («Signalet har
+   styrke 3.») med den. *Forslag:* la det stå. En form for styrken krever en
+   ny promptversjon, og siden viser styrken selv.
+2. **Rekkefølgen og fullstendigheten kreves ikke.** En tekst med bare to av
+   sjekkene, eller med sjekkene i en annen rekkefølge, består. Alle de 198
+   tekstene har de tre sjekkene først og i rekkefølge, så et krav ville ikke
+   stoppet noen av dem. *Forslag:* la det stå: en tekst som sier mindre, sier
+   ikke noe galt.
+3. **Hver form høyst én gang, og en tom tekst består ikke.** *Forslag:* la
+   det stå.
+4. **Eldre promptversjoner i visningen.** Ingen av de 75, 150 og 48 tekstene
+   med versjon 2, 3 og 5 som har bestått, består den nye kontrollen, fordi de
+   har friere setninger. *Forslag:* visningen endres ikke, og radene vises som
+   før: de besto kontrollen som gjaldt da, og raden står (AD-7). Da er delen
+   av G2 om at visningen stopper det samme som kontrollen, ikke lukket for
+   eldre rader. *Alternativet:* visningen viser bare rader med dagens
+   promptversjon, eller prøver formene selv. Da mister 273 rader teksten sin
+   på eldre datoer.
+
+## Grenser
+
+- Testene kaller ingen modell og gjør ingen nettkall (AD-8). Basen leses
+  bare med `mode=ro` i en prøvekjøring (regel 22), og ingen tekst eller tall
+  fra den står i en sporet fil utenom antallene over (regel 16).
+- `data/`, `.env` og `_privat/` røres ikke. Bildene og avtrykkene tas som i
+  10.12, i demoen på port 8927.
+
+## Kontroll
+
+- [ ] Spesifikasjonen er første commit på grenen
+- [ ] Testfila feiler før rettingen, med de sju setningene
+- [ ] De høye funnene og funnene på middels fra begge gjennomgangene av 10.12 består ikke
+- [ ] Hver form med et oppdiktet tall eller ord består ikke, og grunnen sier hva
+- [ ] Alt `tekst_om_aksjen` kan lage, består, og demotekstene består
+- [ ] Tekstene med dagens promptversjon som har bestått i den ekte basen, består fortsatt (lest med `mode=ro`, samme sha256 før og etter)
+- [ ] De eldre testene er tilpasset, og ingen er slettet
+- [ ] Hjelpen, FR-603, endringsloggen og sporingen sier det kontrollen gjør
+- [ ] Bildene er tatt på nytt, og avtrykkene er regnet ut
+- [ ] `ruff check` og `ruff format --check` er grønne
+- [ ] Gjennomgangen med fire roller er tatt, og regel 25 holder
+- [ ] CI er grønn, og PR-en er flettet låst til head-en
