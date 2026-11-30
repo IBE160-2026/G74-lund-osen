@@ -185,8 +185,9 @@ mønstre), og alle besto kontrollen og de tre prøvene i visningen.
 
 **Det de to rundene viser.** En liste over ord og en regel for tallenes plass
 lukker setningene den er prøvd mot, og neste leser finner nye med de samme
-ordene. Grenen er strengere enn main på alt som er prøvd, og ingen av
-funnene over er nye hull: de består også på main.
+ordene. A1–A9 er ikke nye hull: en setning fra hvert av dem ble prøvd mot
+koden på main 30.11, og alle besto der også. B1 er ny med grenen: «To sjekker
+ga utslag.» består på main og stoppes på grenen.
 
 **Tekstene som finnes.** De 181 tekstene med promptversjon 6 som har bestått i
 loggen (lest 26.11), består av 24 ulike setninger når tallene tas ut. Alle er
