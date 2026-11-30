@@ -364,6 +364,30 @@ class TestNaarOmsetningenIkkeKanLeses:
         assert "16 besto kontrollen, 0 ble stoppet av kontrollen, og modellen feilet for 0." in ut
         assert "KI-teksten stoppet" not in ut
 
+    def test_en_basefeil_stopper_heller_ikke_tekstene(self, stier):
+        """(d) Gjennomgangen 30.11 (VG1): ville feilet hvis en basefeil når
+        omsetningen leses, stoppet KI-teksten for alle aksjene («KI-teksten
+        stoppet»), eller hvis utskriften ikke sa feiltypen. NYA er tatt inn
+        mandag og står ikke lenger i boersliste tirsdag, så målingen fra 2.13
+        er eneste kilde, og tabellen omsetning er borte: oppslaget gir
+        sqlite3.OperationalError."""
+        raa, base = stier
+        med_boersen(base)
+        foelg(base)
+        kode, _, ut = hent(raa, base, MANDAG_KL_22, None)
+        assert kode == 0, ut
+        sql(base, "DELETE FROM boersliste WHERE kode = ?", EGEN)
+        sql(base, "DROP TABLE omsetning")
+        modell = HuskendeModell()
+        kode, _, ut = hent(raa, base, TIRSDAG_KL_22, modell)
+        assert kode == 0, ut
+        rader = radene(base)
+        assert len(rader) == len(AKSJEUNIVERS) + 1 and all(r is not None and r.besto for r in rader.values())
+        assert "merke" not in rader[EGEN].grunnlag and not any(UTENFOR in p for p in modell.prompter)
+        assert LINJA in ut and "OperationalError" in ut
+        assert "16 besto kontrollen, 0 ble stoppet av kontrollen, og modellen feilet for 0." in ut
+        assert "KI-teksten stoppet" not in ut
+
     def test_siden_viser_heller_ikke_merket_da(self, stier, siden):
         """(d) Ville feilet hvis hentingen og siden gjorde ulikt når
         omsetningen ikke kan leses: siden viser ikke merket da, og hentingen
@@ -417,7 +441,9 @@ class TestSiden:
             lapp.setattr(ki_tekst, "ki_grunnlag", lambda v, *, utenfor_maalingen, **kw: _uten_merket(v, **kw))
             kode, _, ut = hent(raa, base, MANDAG_KL_22, HuskendeModell(), LANGT_UNDER)
         assert kode == 0, ut
-        hent(raa, base, TIRSDAG_KL_22, HuskendeModell(), LANGT_UNDER)
+        # Gjennomgangen 30.11 (VG3): også tirsdagens henting skal ende med kode 0.
+        kode, _, ut = hent(raa, base, TIRSDAG_KL_22, HuskendeModell(), LANGT_UNDER)
+        assert kode == 0, ut
         assert "merke" not in radene(base, MANDAG)[EGEN].grunnlag
         assert radene(base)[EGEN].grunnlag.get("merke") == UTENFOR_MAALINGEN
         side = siden(f"/aksje/{EGEN}?periode=velg&dag={MANDAG.isoformat()}")
