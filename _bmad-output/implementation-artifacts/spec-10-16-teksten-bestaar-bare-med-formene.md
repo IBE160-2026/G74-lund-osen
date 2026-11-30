@@ -125,6 +125,63 @@ to gjennomgangene). **Én økt:** nei, trolig to.
 7. **Dokumentene.** Hjelpen, FR-603 i `prd.md` med en linje i endringsloggen,
    og raden for FR-603 i `prd-sporing.md`.
 
+## Resultatet
+
+- `src/ki_formene.py` er ny, med formene, `del_i_setninger`, `les_setning` og
+  `grunner_fra_formene`. `kontroller` i `src/ki_kontroll.py` kaller den som
+  punkt 5, etter punkt 1–4, og grunnene begynner med «5:». `src/ki_eksempel.py`
+  henter `SJEKKENE`, `MERKET` og de to setningene med tall derfra. Prompten er
+  ikke endret.
+- `tests/test_formene_10_16.py` har 230 tester. Før rettingen feilet 197 av
+  dem, kjørt 30.11 kl. 21:51 mot `ki_kontroll.py` og `ki_eksempel.py` fra main
+  og uten `ki_formene.py`: 21 av 22 i `TestDeSjuSetningene`, 52 av 52 i
+  `TestFunneneFra1012`, 68 av 69 i `TestFormeneMedOppdiktetInnhold`, 1 av 26 i
+  `TestAltPromptenGirBestaar`, 39 av 44 i `TestSetningeneOgSkilletegnene` og
+  16 av 17 i `TestFormenePaaEttSted`. Fila ble samlet uten rettingen, så alle
+  197 feilet på en påstand, ikke på import. Mange av dem feilet fordi grunnen
+  fra punkt 5 manglet, også der en eldre grunn alt stoppet teksten. Etter
+  rettingen består alle 230.
+- **Den ekte basen**, lest 30.11 kl. 21:46 med `mode=ro`, med samme sha256
+  før og etter: alle 198 tekstene med promptversjon 6 som har bestått, består
+  den nye kontrollen. Av tekstene med eldre promptversjoner består 0 av 75
+  (versjon 2), 0 av 150 (versjon 3) og 0 av 48 (versjon 5). Alle stoppes av
+  punkt 5, «setningen … er ikke en av formene», og 21 av de 48 med versjon 5
+  også av regelen om tall som er 0 fra 10.10, som før denne storyen.
+- **Demotekstene:** alle 13 i `src/demo_ki_tekster.json` består med
+  grunnlaget i raden. Fila er ikke rørt.
+- **De eldre testene.** 138 tilfeller i 40 tester feilet med punkt 5, i fire
+  filer (kjørt 30.11 kl. 21:51–21:57). De er tilpasset slik, og ingen test er
+  slettet:
+
+| Fil | Slag a: påstanden gjelder punkt 1–4 | Slag b: teksten er en form |
+|---|---|---|
+| `tests/test_ki_modell.py` | 30 tester (31 påstander), med `_eldre` og `_foer_formene` | `GOD_TEKST`, som 3 tester feilet på |
+| `tests/test_ki_teksten_forklarer.py` | 3 tester | ingen |
+| `tests/test_ki_tekst.py` | ingen | `GOD_TEKST`, som 3 tester feilet på; `tests/test_tomt_svar_10_15.py` og `tests/test_utenfor_maalingen_10_14.py` henter den derfra |
+| `tests/test_ki_tjenestene.py` | ingen | `TEKST`, som 1 test feilet på |
+
+- **Kjørt etter rettingen**, 30.11 kl. 21:55–22:11 og 23:51–23:59, i korte
+  kjøringer, aldri hele settet. Alle er grønne: den nye fila og
+  `test_ki_modell`, `test_ki_teksten_forklarer`, `test_ki_tekst`,
+  `test_ki_tjenestene`, `test_ki_visning`, `test_ki_dagen`, `test_ki_grunnlag`,
+  `test_ki_lokal`, `test_demo_ki`, `test_rikere_ki_tekster` med tillegget,
+  `test_mest_av_bransjene`, `test_raadordene_9_12`, `test_tomt_svar_10_15`,
+  `test_utenfor_maalingen_10_14`, `test_dagen_ferdig`, `test_valgt_dag_10_13`,
+  `test_ettertid_2_17`, `test_snarveien_foer_nettleseren_3_7`,
+  `test_de_lave_funnene_9_10`, `test_aksjesiden_8_20a`, `test_fetch_prices`
+  (317 bestått og 16 hoppet over), `test_kveldshenting`, `test_funnene_8_2b`,
+  `test_funnene_8_23`, `test_innstillinger_ki`, `test_ruff` og
+  `test_docker` (158 bestått). Dokumenttestene `test_prd_9_11`,
+  `test_prd_sporing_9_20`, `test_hjelpetekster` og `test_readme` med
+  `--dokumentene` ga 85 bestått, og de samme med `test_designforslaget` uten
+  flagget 123. Resten av settet er ikke kjørt lokalt; CI kjører det.
+- **Bildene** er tatt på nytt i demoen på port 8927, to ganger. Første runde
+  ga 18 like og 2 ulike (`notatpanelet-demo.png` og `vis-meg-rundt-demo.png`),
+  andre runde ga 20 like og 0 ulike, som i 10.12: avviket var når bildet ble
+  tatt. Ingen bilder er byttet. Avtrykkene er regnet ut: 0 av 8 er endret,
+  fordi ingen av filene bak bildene er rørt. `src/ki_formene.py` står ikke i
+  fillista bak aksjesidebildet, fordi visningen ikke bruker den.
+
 ## Det som ikke gjøres
 
 - Ingen tekst lages på nytt, og ingen rad i KI-loggen endres.
@@ -154,6 +211,18 @@ to gjennomgangene). **Én økt:** nei, trolig to.
    eldre rader. *Alternativet:* visningen viser bare rader med dagens
    promptversjon, eller prøver formene selv. Da mister 273 rader teksten sin
    på eldre datoer.
+5. **Eldre tester som bare sier at en fri tekst stoppes.** Noen eldre tester
+   sier bare at en tekst ikke består, uten å se på grunnen: 9 linjer i
+   `tests/test_ki_modell.py`, 8 i `tests/test_ki_teksten_forklarer.py` og 2 i
+   `tests/test_rikere_ki_tekster.py` (talt med søk 30.11, ikke lest én for én).
+   Med punkt 5 består de også om punktet de var skrevet for, ble tatt ut.
+   *Forslag:* en egen liten story som lar dem se på grunnen fra punktet sitt,
+   eller som tar ut det i punkt 1–4 som punkt 5 nå dekker. Ikke i denne
+   storyen, fordi den ikke fjerner eldre kode.
+6. **Hjelpeteksten bak «?».** `docs/hjelp.md` sier hva kontrollen gjør nå.
+   Teksten bak «?» ved «Signalet forklart» (`src/hjelpetekster.py`) er ikke
+   endret: den sier at tall med prikket strek er sjekket, ikke hvordan.
+   *Forslag:* la den stå.
 
 ## Grenser
 
@@ -165,15 +234,15 @@ to gjennomgangene). **Én økt:** nei, trolig to.
 
 ## Kontroll
 
-- [ ] Spesifikasjonen er første commit på grenen
-- [ ] Testfila feiler før rettingen, med de sju setningene
-- [ ] De høye funnene og funnene på middels fra begge gjennomgangene av 10.12 består ikke
-- [ ] Hver form med et oppdiktet tall eller ord består ikke, og grunnen sier hva
-- [ ] Alt `tekst_om_aksjen` kan lage, består, og demotekstene består
-- [ ] Tekstene med dagens promptversjon som har bestått i den ekte basen, består fortsatt (lest med `mode=ro`, samme sha256 før og etter)
-- [ ] De eldre testene er tilpasset, og ingen er slettet
-- [ ] Hjelpen, FR-603, endringsloggen og sporingen sier det kontrollen gjør
-- [ ] Bildene er tatt på nytt, og avtrykkene er regnet ut
-- [ ] `ruff check` og `ruff format --check` er grønne
+- [x] Spesifikasjonen er første commit på grenen (`b5b212d7`)
+- [x] Testfila feiler før rettingen, med de sju setningene: 197 av 230
+- [x] De høye funnene og funnene på middels fra begge gjennomgangene av 10.12 består ikke
+- [x] Hver form med et oppdiktet tall eller ord består ikke, og grunnen sier hva
+- [x] Alt `tekst_om_aksjen` kan lage, består, og demotekstene består
+- [x] Tekstene med dagens promptversjon som har bestått i den ekte basen, består fortsatt: 198 av 198 (lest med `mode=ro`, samme sha256 før og etter)
+- [x] De eldre testene er tilpasset, og ingen er slettet
+- [x] Hjelpen, FR-603, endringsloggen og sporingen sier det kontrollen gjør
+- [x] Bildene er tatt på nytt, og avtrykkene er regnet ut
+- [x] `ruff check` og `ruff format --check` er grønne
 - [ ] Gjennomgangen med fire roller er tatt, og regel 25 holder
 - [ ] CI er grønn, og PR-en er flettet låst til head-en
