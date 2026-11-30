@@ -2,7 +2,7 @@
 title: "Kvalitetssikring"
 status: aktiv
 created: 2026-10-03
-updated: 2026-11-24T16:27
+updated: 2026-11-30T14:46
 ---
 
 # Kvalitetssikring
@@ -463,6 +463,7 @@ sist i dokumentet.
 | 9.28 En egen aksje som er tatt inn uten kurser, står ikke som «Hentet»: svarene 23.11 kl. 23:27 og 24.11 kl. 12:57; hele settet i CI (run 45393142565) | `4c5bfca` (#177) | 1 (1, koden før rettingen) | ingen overlevde | `S/spec-9-28-tatt-inn-uten-kurser.md` |
 | 2.21 En aksje som tas ut og inn igjen, får dagen den kom inn igjen: svaret 24.11 kl. 12:57; hele settet i CI (run 45405266824) | `e80d922` (#178) | 1 (1, koden før rettingen) | ingen overlevde | `S/spec-2-21-ut-og-inn-igjen.md` |
 | 2.22 En egen kode når det eneste som mangler, er aksjer tatt inn etter kveldens henting: svaret 24.11 kl. 14:29; hele settet i CI (run 45423591264) | `3f96554` (#179) | 1 (1, koden før rettingen) | ingen overlevde | `S/spec-2-22-egen-kode-for-tatt-inn.md` |
+| 2.25 Tester for kallene underveis, byttet med full liste og tidsfristen mot Ollama: G8, G10 og G14 i kodegjennomgangen av v1, svaret 26.11 kl. 22:22; hele settet i CI (run 46429969502) | `c1337a6` (#181) | 13 (13, reglene tatt ut av koden én om gangen) | ingen overlevde | `S/spec-2-25-tester-etter-kodegjennomgangen.md` |
 | 8.2a Seks funn fra prøven av demoen 24.10 | `e4d1ba4` (#93) | 1 (5, M1–M5) | – kjørt på `7ca19d9` 24.10 | `S/spec-8-2a-funn-fra-proeven-av-demoen.md` |
 | 9.1 Kvalitetssikringen, oppdatering 17.10 | PR-en for 9.1; flettecommiten står under story 9.1 i `epics.md` | 1 (4, Q1–Q4) | Q3 og Q4 overlevde på grencommiten `af04741` og ble fanget etter rettingen i `70a22ef` | `S/spec-9-1-kvalitetssikringen-oppdateres.md` |
 | 9.7 Linter og formatterer i CI | `faaa36c` (#62) | 1 (5, A1–A5) | – | `S/spec-9-7-linter-og-formatterer-i-ci.md` |
@@ -784,6 +785,7 @@ funn. Antall rader i loggen:
 | 9.28, gjennomgangen 24.11 (Blind Hunter, Edge Case Hunter, Acceptance Auditor og Verification Gap i én leser, bare med lesing; T1 høy, ECH2, AA1, VG1 og VG2 middels og fem lave rettet, ECH1 og AA2 middels rettet og lukket av svaret 24.11 kl. 12:57, seks lave står med grunn, talt som avvist, og ECH5 lav er flyttet til story 2.21, talt som utsatt) | 19 | 12 | 6 | 1 |
 | 2.21, gjennomgangen 24.11 (Blind Hunter, Edge Case Hunter, Acceptance Auditor og Verification Gap i én leser, bare med lesing; VG1 og AA1 høye og tre lave rettet, AA2 lav står som spørsmål 1, talt som utsatt, og ti lave står med grunn, talt som avvist) | 16 | 5 | 10 | 1 |
 | 2.22, gjennomgangen 24.11 (Blind Hunter, Edge Case Hunter, Acceptance Auditor og Verification Gap i én leser, bare med lesing; ECH1, ECH2, AA1, VG1 og VG2 middels og åtte lave rettet, og ni lave står med grunn, talt som avvist) | 22 | 13 | 9 | 0 |
+| 2.25, gjennomgangen 30.11 (Blind Hunter, Edge Case Hunter, Acceptance Auditor og Verification Gap i én leser, bare med lesing; BH1 og AA1 middels og sju lave rettet, og tre lave står med grunn, talt som avvist) | 12 | 9 | 3 | 0 |
 | 8.2a | 21 | 15 | 6 | – |
 | 9.1, oppdatering 17.10 | 19 | 17 | 2 | – |
 | 9.7 | 19 | 13 | 6 | – |
@@ -810,6 +812,10 @@ tabellen 03.10.
 *Rettet 2026-11-19 (gruppens svar kl. 13:51):* raden for 9.20 sa 27 rader, 25 rettet og «19 lave rettet», men tabellen i spesifikasjonen har 23 funn: 6 på middels og 17 lave, og 21 er rettet. Rapporten fra leseren i økta 18.11 kl. 00:05 har de samme 23, og de fire som skulle gitt 27, er ikke funnet, verken i økta eller i scratchpad. Tallet 27 har ingen kilde (regel 12).
 
 *Lagt til 2026-10-17:* fra story 9.1 (17.10) får hver PR triagen fra spesifikasjonen som kommentar, med lenke til spesifikasjonen. PR #56–#60 fikk den i ettertid 17.10, satt sammen fra triagen i spesifikasjonene.
+
+### Kodegjennomgangen av v1
+
+*Lagt til 2026-11-24 (instruksjonen kl. 13:02, steg 4):* [`S/kodegjennomgang-v1.md`](../_bmad-output/implementation-artifacts/kodegjennomgang-v1.md), 24.11. Hele `src/` og `start/` på `3f965546` ble delt i fire, og hver del fikk én leser med fire roller: Blind Hunter, Edge Case Hunter, Acceptance Auditor og Verification Gap. Leserne leste bare, og ingen kode er endret. De førte 79 funn: 2 på høy grad, 19 på middels og 58 lave, og 21 var kjent eller delvis kjent fra før. De 21 på middels og høy er samlet i G1–G14 og er forslag til storyer etter brukertest 2. De to på høy grad gjelder kontrollen av KI-teksten for én aksje, og er prøvd mot `ki_kontroll.kontroller` etterpå.
 
 ### Kodegjennomgangen av Epic 1
 
@@ -1681,6 +1687,7 @@ det. Linjene er hentet fra spesifikasjonene og commitmeldingene 03.10.
 | 9.28, rettingen | 1: koden før rettingen, på `29cb5e45`, der en egen aksje som bare var tatt inn, sto som «Hentet» og med teksten om at EODHD ikke ga kurser | fanget av `tests/test_tatt_inn_9_28.py` (20 av 24 feilet; de som besto, skal si det samme før og etter) | `S/spec-9-28-tatt-inn-uten-kurser.md` |
 | 2.21, rettingen | 1: koden før rettingen, på `f01dd638`, der en aksje som ble tatt inn igjen, beholdt dagen den først kom inn | fanget av `tests/test_ut_og_inn_2_21.py` (6 av 8 feilet; de to som besto, er vakter som skal si det samme før og etter) | `S/spec-2-21-ut-og-inn-igjen.md` |
 | 2.22, rettingen | 1: koden før rettingen, på `852f1aa9`, der kjøringen som tar inn en aksje uten kall, endte med kode 1 | fanget av `tests/test_kode_4_2_22.py` (8 av 15 feilet; de sju som besto, er vakter for at kode 1 står der noe mangler) | `S/spec-2-22-egen-kode-for-tatt-inn.md` |
+| 2.25, mutantene | 13: stoppen når dagens kall er brukt, rekkefølgen «fjern før følg», taket på 18, fristen på 10 s og unntakene mot Ollama, tatt ut eller endret én om gangen | alle fanget av `tests/test_laaste_regler_2_25.py`; fem av dem også av eldre tester, så G8 og deler av G14 var alt låst | `S/spec-2-25-tester-etter-kodegjennomgangen.md` |
 | 8.2b | Ma1–Md1, Me1–Me5, Mg1 | Ma1 `test_stjernen_sender_til_tabellen_naar_raden_er_borte`, Ma2 `test_hovedindeksen_og_soeylene_har_hvert_sitt_vindu`, Mb1 `test_grafen_har_felt_til_tallene_datoene_og_navnene`, Mb2 `test_demoen_sier_at_ki_teksten_bare_er_for_siste_boersdag`, Mc1 `test_tallene_i_ki_teksten_har_prikket_strek`, Mc2 `test_kortet_retning_sier_hva_sjekkene_ga`, Md1 `test_min_liste_har_tittelen_med_antallet` (etter at testen fikk med «Alle»), Me1 `test_summen_under_sjekkene`, Me2 `test_grensen_for_moerk_soeyle_er_tallet_slik_det_vises`, Me3 `test_hvert_spoersmaalstegn_staar_ved_det_det_forklarer`, Me4 `test_styrken_staar_i_rutene_som_i_tabellen`, Me5 `test_spoersmaalstegnet_for_periodene_staar_foerst`, Mg1 `test_feltet_flytter_til_knappen_i_et_annet_kort`, med `-x` 03.11–04.11 | `S/spec-8-2b-…` |
 | 8.2a | M1–M5 | M1 `test_periodeknappene_og_velg_dag_gaar_til_kursgrafen`, M2 `test_aksjen_uten_kurser_har_en_rad_nederst_og_ingen_fotnote`, M3 `test_symbolene_over_soeylene_lenker_til_aksjesiden[/]`, M4 `test_raden_sier_hvorfor_med_samme_tall_som_aksjesiden[/]`, M5 `test_sortert_er_hele_lista_en_liste_uten_delene[synkende]` | `S/spec-8-2a-…` |
 | 9.1 | Q1–Q4 | Q1, Q3 og Q4 `test_hver_ferdige_spesifikasjon_har_en_rad`, Q2 `test_hver_test_dokumentene_nevner_finnes` | `S/spec-9-1-…` |

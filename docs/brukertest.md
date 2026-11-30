@@ -2,7 +2,7 @@
 title: "Brukertesten"
 status: aktiv
 created: 2026-10-23
-updated: 2026-11-22T18:39
+updated: 2026-11-30T14:10
 ---
 
 # Brukertesten
@@ -98,6 +98,8 @@ Til sammen 19 kvelder, alle børsdagene fra 19.10 til 12.11: 294 tekster om aksj
 
 *Lagt til 2026-11-22 (gruppens svar kl. 18:23):* brukertest 2 er flyttet til tirsdag 24.11 eller onsdag 25.11.
 
+*Lagt til 2026-11-26 (gruppens svar 26.11 kl. 22:22, rådet anbefalte det):* brukertest 2 er utsatt til storyene fra kodegjennomgangen av v1 og 2.14 er flettet, og dagen settes da.
+
 **Oppgavene.** Testen tas med en ny person, i rekkefølgen under. Det personen får høre, sies ordrett. A og B er del A og B fra 10.11. SM-1, SM-10 og SM-11 er suksessmålene i §7 i PRD-en.
 
 | Oppgave | Det personen får høre | Det som noteres |
@@ -123,9 +125,12 @@ Svarene 18.11 kl. 21:27: F tas i den ekte versjonen, og før testen fjerner grup
 | Siste henting, dato | |
 | Én egen aksje uten notat er fjernet, og «Dine egne aksjer» har minst én ledig plass under taket på 18 | |
 | Notatene gruppen skrev på tre aksjer 17.11 står i Min liste (oppgave G) | |
+| KI-teksten for aksjen i oppgave B er lest: ingen tall som ikke står i tabellen, og ingen råd om å kjøpe eller selge. Ellers velges en annen aksje. | |
 | KI av: bryteren «Vis KI-tekst» viser «Av» | |
 | Bare oversikten åpen, øverst på siden | |
 | Det som ble sagt, ordrett | |
+
+*Lagt til 2026-11-24 (gruppens svar kl. 21:47, G1 og G2 i kodegjennomgangen av v1):* raden om KI-teksten for aksjen i oppgave B. Kontrollen av KI-teksten for én aksje slipper gjennom oppdiktede tall og råd uten ord fra listene (`_bmad-output/implementation-artifacts/kodegjennomgang-v1.md`), og det rettes i story 10.12 etter testen. Ingen kode er endret før testen, så gruppen leser teksten selv.
 
 ### Oppgave A: KI av
 
