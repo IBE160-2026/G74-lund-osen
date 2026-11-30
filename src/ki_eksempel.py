@@ -16,6 +16,10 @@ import json
 from collections.abc import Mapping
 
 from ki_dagen import AV_BRANSJENE
+
+# Story 10.16: formene staar i ki_formene.py, saa eksempelteksten og
+# kontrollen (ki_kontroll.py) bruker de samme setningene.
+from ki_formene import MERKET, SJEKKENE, setning_om_samme_vei, setning_om_skift
 from ki_modell import Modellsvar
 from ki_prompt import setning_om_retningene
 
@@ -23,27 +27,7 @@ MODELLNAVN = "eksempeltekst"
 TJENESTE = "lokal"
 
 _OPPLYSNINGENE = "\nOpplysningene:\n"
-# UTENFOR i ki_prompt.py: aksjen er ikke blant dem grensene er maalt paa.
-MERKET = "Grensene er ikke målt på denne aksjen."
 _ORDLYDEN = "Ordlyden om hovedindeksen: "
-
-SJEKKENE = {
-    "trend": {
-        1: "Trenden ga et positivt utslag fordi kursen ligger over snittet for de siste 50 børsdagene.",
-        -1: "Trenden ga et negativt utslag fordi kursen ligger under snittet for de siste 50 børsdagene.",
-        0: "Trenden ga ikke utslag fordi kursen ligger nær snittet for de siste 50 børsdagene.",
-    },
-    "bevegelse": {
-        1: "Bevegelsen ga et positivt utslag fordi kursen steg mer enn den vanligvis svinger.",
-        -1: "Bevegelsen ga et negativt utslag fordi kursen falt mer enn den vanligvis svinger.",
-        0: "Bevegelsen ga ikke utslag fordi dagens endring ikke var stor.",
-    },
-    "interesse": {
-        1: "Interessen ga et positivt utslag fordi det ble handlet mer enn vanlig på en dag kursen steg.",
-        -1: "Interessen ga et negativt utslag fordi det ble handlet mer enn vanlig på en dag kursen falt.",
-        0: "Interessen ga ikke utslag fordi det ikke ble handlet mye mer enn vanlig.",
-    },
-}
 
 
 def opplysningene(prompt: str) -> tuple[dict, str | None]:
@@ -74,14 +58,10 @@ def tekst_om_aksjen(grunnlag: Mapping[str, object], ordlyd: str | None = None) -
     setning = setning_om_retningene(grunnlag)
     if setning:
         setninger.append(setning)
-    if grunnlag.get("siste_5_samme_vei"):
-        setninger.append(
-            f"Aksjen gikk samme vei som hovedindeksen {grunnlag['siste_5_samme_vei']} av de "
-            f"{grunnlag['siste_5_kunne_telles']} dagene som kunne telles av de siste 5 børsdagene."
-        )
-    if grunnlag.get("siste_måned_skift"):
-        minst = "minst " if grunnlag.get("siste_måned_merke") else ""
-        setninger.append(f"Den siste måneden skiftet retningen {minst}{grunnlag['siste_måned_skift']} ganger.")
+    # Story 10.16: de to setningene med tall kommer fra ki_formene.py.
+    for setning in (setning_om_samme_vei(grunnlag), setning_om_skift(grunnlag)):
+        if setning:
+            setninger.append(setning)
     return " ".join(setninger)
 
 

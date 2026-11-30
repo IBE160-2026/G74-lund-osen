@@ -28,6 +28,19 @@ from lagring_sqlite import demo_sti
 from moenstrene import Moenstrene, boersdagene, lag_moenstrene, retningene, samme_vei, skiftene
 from vurderingsdata import Grunn, Vurdering
 
+
+def _eldre(svar) -> tuple[str, ...]:
+    """Story 10.16: grunnene fra punkt 1-4. Punkt 5 stopper hver setning
+    utenfor formene prompten gir (test_formene_10_16.py), saa testene her,
+    som laaser punkt 1-4 med frie setninger, ser paa grunnene uten punkt 5."""
+    return tuple(grunn for grunn in svar.grunner if not grunn.startswith("5:"))
+
+
+def _foer_formene(tekst, grunnlag) -> tuple[str, ...]:
+    """Grunnene fra punkt 1-4 for teksten (story 10.16)."""
+    return _eldre(kontroller(tekst, grunnlag))
+
+
 # Torsdag 05.11.2026, og de 25 boersdagene til og med den, den eldste foerst.
 DAGEN = date(2026, 11, 5)
 DAGENE = boersdagene(DAGEN, 25)[::-1]
@@ -270,7 +283,8 @@ class TestKontrollen:
         """Ville feilet hvis formene i prompten ble stoppet når tallene
         stemmer."""
         svar = kontroller(SJEKKENE + MOENSTERSETNINGEN, grunnlag)
-        assert svar.besto, svar.grunner
+        # Story 10.16: punkt 1-4 (_eldre); punkt 5 stopper setningen som ikke er en form.
+        assert not _eldre(svar), svar.grunner
 
     @pytest.mark.parametrize(
         "feil",
@@ -351,7 +365,8 @@ class TestKontrollen:
         """ECH10, ECH11: ville feilet hvis «minst» foran verbet eller fet skrift
         med __ ble stoppet."""
         tekst = MOENSTERSETNINGEN.replace("skiftet retningen minst 2 ganger", "har retningen minst skiftet 2 ganger")
-        assert kontroller(SJEKKENE.replace("så trenden", "så __trenden__") + tekst, grunnlag).besto
+        # Story 10.16: punkt 1-4 (_eldre); punkt 5 stopper setningen som ikke er en form.
+        assert not _foer_formene(SJEKKENE.replace("så trenden", "så __trenden__") + tekst, grunnlag)
 
     def test_mønster_3_uten_moensteret_i_grunnlaget_stoppes(self):
         """BH10, VG7: med bare faste tall i setningen. Ville feilet hvis formen
@@ -382,7 +397,8 @@ class TestMaalingen:
     def test_det_som_stemmer_bestaar(self, tekst):
         """Ville feilet hvis en sann setning om målingen ble stoppet."""
         svar = kontroller(tekst, self.GRUNNLAG)
-        assert svar.besto, svar.grunner
+        # Story 10.16: punkt 1-4 (_eldre); punkt 5 stopper setningen som ikke er en form.
+        assert not _eldre(svar), svar.grunner
 
     @pytest.mark.parametrize(
         "tekst",

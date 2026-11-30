@@ -109,9 +109,20 @@ Story 10.10 (gruppens svar 10.11 kl. 16:18), promptversjon 6: tall som er
 («verdt å følge»), «følg med» og «vil» (alt om hva som vil skje, NFR-06),
 for begge tekstene (ki_dagen.py bruker de samme listene).
 
-Kontrollen er grov: den fanger ord, ikke mening (FR-603). Teksten
-normaliseres (NFC, uten myk bindestrek og usynlige tegn) foer den leses, saa
-et ord ikke slipper gjennom fordi det er skrevet med andre tegn.
+Punkt 1-4 er grove: de fanger ord, ikke mening. Teksten normaliseres (NFC,
+uten myk bindestrek og usynlige tegn) foer den leses, saa et ord ikke
+slipper gjennom fordi det er skrevet med andre tegn.
+
+Story 10.16 (gruppens svar 30.11 kl. 20:34-20:40), punkt 5: en tekst bestaar
+bare naar hver setning er en av formene prompten gir (ki_formene.py), og det
+som er fylt inn i formen, stemmer med grunnlaget: formen for fortegnet til
+sjekken, retningen, ordlyden om hovedindeksen, tallene i setningene om
+moenstrene og merket. En setning utenfor formene stoppes uten at ordene i
+den maa staa i en liste, som i kontroller_dagen (ki_dagen.py). Punkt 1-4
+staar som foer, saa grunnene fortsatt sier hva som er galt i setningen, men
+en tekst kan ikke lenger bestaa fordi punkt 1-4 ikke kjente ordene. Story
+10.12, med en lukket ordliste og en regel for tallenes plass, er erstattet
+av dette og er ikke flettet.
 """
 
 import re
@@ -119,6 +130,7 @@ import unicodedata
 from collections.abc import Mapping
 from dataclasses import dataclass
 
+from ki_formene import grunner_fra_formene
 from ki_grunnlag import ANTALLENE, MOENSTER_1, MOENSTER_2, MOENSTER_3, MOENSTER_3_MERKE
 from ki_prompt import ordlyd_om_hovedindeksen
 from moenstrene import VINDU_RETNINGEN, VINDU_SAMME_VEI
@@ -974,7 +986,11 @@ def normaliser(tekst: str) -> str:
 
 
 def kontroller(tekst: str, grunnlag: Mapping[str, object]) -> Kontrollsvar:
-    """De fire punktene i FR-603. Gir alle grunnene, ikke bare den foerste."""
+    """De fem punktene i FR-603. Gir alle grunnene, ikke bare den foerste.
+
+    Story 10.16: teksten bestaar bare naar hver setning er en av formene i
+    ki_formene.py (punkt 5). Punkt 1-4 staar foran som foer, saa grunnene
+    fortsatt sier hva som er galt i en setning utenfor formene."""
     if not isinstance(tekst, str):
         raise TypeError("tekst maa vaere en tekst")
     styrke = grunnlag["styrke"]
@@ -984,6 +1000,8 @@ def kontroller(tekst: str, grunnlag: Mapping[str, object]) -> Kontrollsvar:
     if type(retning) is not str:
         raise TypeError("retning i grunnlaget maa vaere en tekst")
     tekst = normaliser(tekst)
+    # Story 10.16: punkt 5 leser hele teksten, foer formene for moenstrene tas ut.
+    hele = tekst
     grunner: list[str] = []
     # Story 10.9: formene for moenstrene leses og tas ut foerst.
     tekst, grunner = _moenstrene(tekst, grunnlag)
@@ -1046,5 +1064,9 @@ def kontroller(tekst: str, grunnlag: Mapping[str, object]) -> Kontrollsvar:
         grunner.append(f"4: «{treff.group(0)}»")
     for treff in _EGET_MOENSTER.finditer(tekst):
         grunner.append(f"4: «{treff.group(0)}», modellen finner ikke mønstre selv")
+
+    # 5. Formene (story 10.16): hver setning er en av formene prompten gir,
+    # og det som er fylt inn, stemmer med grunnlaget.
+    grunner += grunner_fra_formene(hele, grunnlag)
 
     return Kontrollsvar(besto=not grunner, grunner=tuple(grunner))

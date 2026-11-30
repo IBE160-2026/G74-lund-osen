@@ -37,7 +37,10 @@ from test_ki_tekst import TIRSDAG, kjoer, radene
 from test_ki_visning import GRUNNLAG, VURDERING, side, skriv_kirad
 
 ROT = Path(__file__).resolve().parent.parent
-TEKST = "Kursen ligger over snittet, men det ble handlet mye på en dag kursen falt."
+# Story 10.16: en tekst består bare når hver setning er en av formene prompten
+# gir, så teksten er formen for trenden i GRUNNLAG. Før var den en fri setning:
+# «Kursen ligger over snittet, men det ble handlet mye på en dag kursen falt.»
+TEKST = "Trenden ga et positivt utslag fordi kursen ligger over snittet for de siste 50 børsdagene."
 EMNE = Emne.aksje("EQNR", TIRSDAG)
 REGELEN = "Trend +1, bevegelse 0, interesse -1. Styrke 2, retning Blandet."
 
