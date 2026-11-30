@@ -68,6 +68,7 @@
 - source_spec: `docs/kontroll-2026-09-26.md`
   summary: AD-5 krever minst 175 handelsdager per henting, men ingen story har et kontrollpunkt for det, og hentingen har `MINST_HANDELSDAGER = 51`, med bare en merknad i utskriften.
   evidence: E9 i kontrollen 26.09, slått opp på nytt 03.10: står (`src/fetch_prices.py:73` og :205, spinen linje 184). Venter på 2.3 eller 2.4. *2026-10-08:* 2.3 tar ikke E9 (spesifikasjonen for 2.3, «Never»). Venter på 2.4.
+  resolved: Løst i story 2.24 (2026-11-30, grenen 2-24-delvis-svar-erstatter-ikke-aaret, gruppens svar kl. 20:34–20:40). `MINST_BOERSDAGER = 175` og `_delvis_svar` i `src/fetch_prices.py` er kontrollpunktet: et svar under 175 børsdager erstatter ikke serien når det har under halvparten av børsdagene som er lagret for samme år, eller under 51 når minst 51 er lagret. Et svar under 175 for en aksje med kort historikk lagres som før. Merknaden står under AD-5 i spinen, og linja i `prd-endringslogg.md`.
 - source_spec: `docs/kontroll-2026-09-26.md`
   summary: `Kursrad(volum=2**63)` godtas. `MinneKurslager` lagrer raden, mens `SqliteKurslager` reiser `OverflowError`, ikke `ValueError`, så lagrene oppfører seg ikke likt.
   evidence: K6 i kontrollen 26.09, slått opp på nytt 03.10: står (`src/kursdata.py:112–116`, `src/lagring_sqlite.py:129–136`), og ingen test dekker det. Venter på 3.1.
