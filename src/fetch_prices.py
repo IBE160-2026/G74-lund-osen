@@ -93,6 +93,14 @@ en kveldsrad overskrives aldri. En feil der stopper aldri kvelden og endrer
 ikke utgangskoden. Dagene fra --les-inn faar signalet i ettertid ved neste
 henting. --regn-ettertid-paa-nytt og --slett-ettertid roerer bare radene i
 ettertid, uten kall.
+
+Story 2.24 (G6 i kodegjennomgangen av v1): et svar med faerre enn
+MINST_BOERSDAGER boersdager, 175 (FR-406, AD-5), skrives ikke til basen naar
+det har under halvparten av boersdagene basen har for aksjen i aaret svaret
+skulle dekke. Serien som er lagret, staar, aksjen mangler dagens kurs som etter en annen feil, og
+raafila har svaret slik det kom (AD-6). En aksje uten kurser fra foer lagres
+med det svaret gir. Regelen staar i skriv_til_basen og gjelder hentingen, nye
+forsoek og --les-inn.
 """
 
 import argparse
@@ -183,6 +191,16 @@ DAGER_TILBAKE = 364
 
 # MA50 spiser 50 dager. Under dette kan ingen aksje faa et signal.
 MINST_HANDELSDAGER = 51
+
+# Story 2.24 (G6 i kodegjennomgangen av v1): FR-406 og AD-5 sier at hver
+# henting dekker minst 175 boersdager per symbol. Et svar under dette
+# erstatter ikke en serie i basen som har mer enn dobbelt saa mange boersdager
+# i samme aar (_delvis_svar). Kravet stopper ikke en aksje uten kurser fra
+# foer, eller en som er notert for kort tid siden: for dem er svaret alt som
+# finnes. Halvparten, og ikke «faerre enn i basen»: en kort serie som mister
+# en rad eller to hos kilden, skal ikke laase seg, og et svar som mangler
+# litt, rettes av neste fulle svar.
+MINST_BOERSDAGER = 175
 
 # Story 2.8, beslutningen 17.10 kl. 11:58: aksjene er i orden, men
 # hovedindeksen feilet i kjoeringen (kallet, porten eller basen). Ikke 2,
@@ -574,6 +592,26 @@ def _igjen_etter(foerste_henting: bool, behov: int = len(AKSJEUNIVERS) + 1) -> s
 BASEFEIL = (sqlite3.Error, OSError, MigrasjonsFeil, RuntimeError)
 
 
+def _delvis_svar(lagret: list[Kursrad], rader: list[Kursrad], hentet: datetime) -> tuple[int, date] | None:
+    """Om svaret er delvis mot serien som er lagret - story 2.24 (G6 i
+    kodegjennomgangen av v1).
+
+    Delvis er et svar med faerre enn MINST_BOERSDAGER boersdager, naar det
+    har under halvparten av boersdagene basen har for aksjen i aaret svaret
+    skulle dekke. Aaret
+    begynner DAGER_TILBAKE dager foer norsk dato for hentet, som i
+    bygg_intervall. Rader i basen som er eldre, telles ikke: de er ikke med i
+    et fullt svar heller. Gir antallet basen har i aaret og foerste dag i
+    aaret, eller None naar svaret kan skrives. Uten kurser fra foer er
+    ingenting delvis, saa en ny aksje lagres med det svaret gir.
+    """
+    if not lagret or len(rader) >= MINST_BOERSDAGER:
+        return None
+    fra = norsk_dato(hentet) - timedelta(days=DAGER_TILBAKE)
+    i_aaret = sum(1 for rad in lagret if rad.dato >= fra)
+    return (i_aaret, fra) if 2 * len(rader) < i_aaret else None
+
+
 def skriv_til_basen(
     base_sti: Path,
     serier: dict[str, list[Kursrad]],
@@ -595,6 +633,11 @@ def skriv_til_basen(
     ganger. Et symbol som avvises (ValueError, fra porten eller basen),
     nevnes, og de andre skrives. Feiler basen etter at noen serier er
     skrevet, sier meldingen hvor mange.
+
+    Story 2.24 (G6 i kodegjennomgangen av v1): et delvis svar (_delvis_svar)
+    erstatter ikke serien som er lagret. Symbolet nevnes med antallene, uten
+    kurser (regel 16), og er ikke blant de skrevne. Dagens rad skrives ikke
+    alene: serien skjoetes aldri paa (AD-5).
 
     Returnerer symbolene som ble skrevet (story 2.5). Alt ble skrevet naar
     alle symbolene i serier er med. Et symbol som ble hoppet over eller
@@ -618,6 +661,22 @@ def skriv_til_basen(
                     f"{hentet.isoformat()}, og basen har en serie hentet "
                     f"{forrige.isoformat()}. En eldre fil skriver ikke over en "
                     "nyere serie."
+                )
+                continue
+            # Story 2.24 (G6 i kodegjennomgangen av v1). Serien i basen leses
+            # bare naar den finnes og svaret er under kravet, saa en vanlig
+            # kveld og en aksje uten kurser fra foer gir ingen ekstra lesing.
+            delvis = None
+            if forrige is not None and len(rader) < MINST_BOERSDAGER:
+                delvis = _delvis_svar(lager.serie(symbol), rader, hentet)
+            if delvis is not None:
+                i_aaret, fra = delvis
+                skriv(
+                    f"  {symbol}: ikke skrevet. Svaret har {len(rader)} børsdager, under "
+                    f"kravet på {MINST_BOERSDAGER} (FR-406), og basen har {i_aaret} fra og "
+                    f"med {fra.isoformat()}. Et svar med under halvparten av børsdagene som "
+                    "er lagret, erstatter dem ikke, så serien i basen står som den var "
+                    "(story 2.24)."
                 )
                 continue
             try:
@@ -1583,6 +1642,14 @@ def _henting(
         skriv(
             f"{len(feilet)} aksjer feilet i hentingen og mangler kursen for "
             f"børsdagen {dato.isoformat()}: {', '.join(feilet)}. {_igjen_etter(foerste_henting, behov)}"
+        )
+    # Story 2.24 (G6 i kodegjennomgangen av v1): et svar som ikke ble skrevet,
+    # for eksempel et delvis svar, gir ogsaa kode 1, og utskriften sier det.
+    ikke_skrevet = sorted(set(serier) - skrevne)
+    if ikke_skrevet:
+        skriv(
+            f"{len(ikke_skrevet)} aksjer ble ikke skrevet til basen: {', '.join(ikke_skrevet)}. "
+            f"Basen har kursene den hadde for dem før hentingen. {_igjen_etter(foerste_henting, behov)}"
         )
     if uten_dagen or feilet or skrevne != set(serier):
         sys.exit(1)
