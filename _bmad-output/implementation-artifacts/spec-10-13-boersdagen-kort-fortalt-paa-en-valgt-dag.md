@@ -83,6 +83,11 @@ FR-607, FR-111 · **Begrenses av:** FR-409, FR-412, AD-7, AD-10, regel 3, 19,
    børsdag: der er lista den samme som i dag, bortsett fra når en henting
    tok et bytte i bruk uten å få kurser for dagen, og da er lista den dagen
    den raden ble laget av.
+
+   *Rettet 30.11:* siste børsdag er ikke endret. Uten «Vis dagen» viser
+   tabellen lista i dag, og teksten vises bare når grunnlaget stemmer med
+   det siden viser (FR-607). Rettingen gjelder bare en valgt dag, der
+   tabellen alt viser lista den dagen (2.11).
 2. **Linja om Min liste** skrives som før av lista slik den er nå.
 3. **G4.** Planens valg: **knappen vises ikke** for en aksje som er tatt ut
    og ikke er merket. Raden får en tom plass like bred som stjernen, så
@@ -106,11 +111,72 @@ FR-607, FR-111 · **Begrenses av:** FR-409, FR-412, AD-7, AD-10, regel 3, 19,
    modell, et bytte i lista, og en henting onsdag. Faste øyeblikk, bare
    testbaser under `tmp_path`, ingen nettkall.
 
+## Resultatet
+
+- **G3.** `_tabellsiden` i `src/app.py` sender aksjene i lista den valgte
+  dagen (`oversiktsleser.oversikt(valg.dag)`, som radene fra 2.11) og
+  seriene for dem til `_boersdagen`, som regner grunnlaget av dem. Serien
+  for en aksje som er tatt ut, leses én gang, til raden og til grunnlaget.
+  Linja om Min liste skrives som før av lista i dag (`poster_naa`). Siste
+  børsdag og periodene er som før.
+- **G4.** Raden for en aksje som er tatt ut og ikke er merket, har en tom
+  plass med ankeret (`stjerneplass` i `index.html` og `stil.css`) i stedet
+  for knappen. En merket aksje beholder knappen, så stjernen kan tas bort.
+  Det gjelder også en aksje som går ut fra i morgen og fortsatt står i
+  oversikten i dag: den ga 400 på samme måte. Ruten `merk` sender tilbake
+  med 303 uten å skrive når symbolet er en aksje i basen som er tatt ut
+  (`_tatt_ut_av_lista`), og svarer 400 som før for et symbol som ikke står
+  i `aksje`, og for et ukjent «til».
+- **Hjelpen.** `docs/hjelp.md`, «Hva betyr «ikke i lista»?», sier at
+  aksjen står i tabellen med «Vis dagen» uten stjerne, og at «Børsdagen
+  kort fortalt» for en valgt dag gjelder lista den dagen. README-en nevner
+  ikke dette og er ikke endret.
+- **Testene.** `tests/test_valgt_dag_10_13.py` har 12 tester. Mot koden
+  før rettingen (`fe7d525a`, med `src/` lagt til side) feilet 6:
+  `test_en_valgt_dag_foer_byttet_viser_teksten`,
+  `test_linja_om_min_liste_er_av_lista_i_dag`,
+  `test_stjernen_paa_en_aksje_som_er_tatt_ut_gir_ikke_400`,
+  `test_knappen_vises_ikke_for_en_aksje_som_er_tatt_ut`,
+  `test_en_stjerne_som_alt_staar_kan_tas_bort` og
+  `test_en_aksje_som_gaar_ut_i_morgen_har_ikke_knappen`. De 6 som besto, er
+  vakter: dagen etter byttet, en dag uten rad, KI av, 400 for et ukjent
+  symbol, stjernen på en aksje i lista, og knappen på hver rad i dag.
+  To første målinger, med 7 og 1 feil, hadde feil i testfila og teller
+  ikke: «Følg» gir NYA stjerne (8.26), og lenken til en aksje står også
+  utenfor tabellen. Testfila ble rettet før tallet ble tatt.
+- **Etter rettingen:** 12 bestått i den nye fila. Med `test_ki_dagen.py`,
+  `test_rikere_ki_tekster.py`, `test_mest_av_bransjene.py`,
+  `test_min_liste.py` og `test_valg.py`: 281 bestått. `test_app.py`,
+  `test_hjelpetekster.py`, `test_hjelpefeltet.py`, `test_readme.py`,
+  `test_ruff.py` og `test_utseende.py`: 447 bestått.
+- **Bildene.** De 20 bildene av demoen er tatt på nytt to ganger 30.11.
+  Første gang var `investorsiden-brfe-demo.png` ulik, andre gang
+  (kl. 16:50–16:51) var alle 20 byte for byte like. Storyen rører ikke
+  investorsiden utover `stil.css`, og demoen har ingen aksje som er tatt
+  ut. 8 avtrykk i `tests/test_docker.py` er regnet på nytt (20 steder), og
+  testene for avtrykk og bilder er grønne (25 bestått).
+- Ikke kjørt lokalt: hele settet og `--dokumentene`.
+
 ## Spørsmål til gruppen
 
 1. **Stjernen på en aksje som er tatt ut (G4).** Skal den kunne settes,
    eller skal knappen ikke vises? *Forslag:* knappen vises ikke, som bygget
    her. En stjerne som alt står, kan tas bort.
+2. **En kjøring senere samme kveld (rest av G3, lav).** Tas en aksje inn
+   eller ut av en senere kjøring samme kveld, etter at raden for dagen er
+   laget, er lista etter `inn` og `ut` for den dagen en annen enn den
+   hentingen brukte, og teksten for den dagen vises ikke. Ingen test har
+   tilfellet. *Forslag:* la det stå som et lavt funn. Det kan ikke rettes
+   uten å lagre lista i raden, som krever en migrering.
+3. **Trykk fra en side som sto åpen før byttet (lav).** Ruten sender
+   tilbake til siden uten en beskjed, og ingenting er merket. *Forslag:* la
+   det stå, fordi knappen ikke lenger vises når siden lastes på nytt.
+4. **Lenkene utenfor tabellen med en valgt dag (lav).** I testen har
+   oversikten for tirsdag en lenke med klassen `etikett` til NYA, som kom
+   inn onsdag, utenfor tabellen. Den delen viser altså lista i dag også med
+   «Vis dagen». Storyen rører det ikke. C-ECH3 i kodegjennomgangen sier det
+   samme om børsometeret. *Forslag:* ta det sammen med C-ECH3 når gruppen
+   har avgjort den.
 
 ## Grenser
 
@@ -126,16 +192,16 @@ FR-607, FR-111 · **Begrenses av:** FR-409, FR-412, AD-7, AD-10, regel 3, 19,
 
 ## Kontroll
 
-- [ ] En valgt dag før et bytte i lista viser «Børsdagen kort fortalt» for lista den dagen
-- [ ] Dagen etter byttet viser sin tekst
-- [ ] Stjernen på en aksje som er tatt ut, gir ikke 400 eller en engelsk feilside
-- [ ] Knappen vises ikke for en aksje som er tatt ut og ikke er merket, og en stjerne som alt står, kan tas bort
-- [ ] Et symbol som ikke står i `aksje`, gir 400 som før, og ingenting skrives
-- [ ] Linja om Min liste og teksten for siste børsdag er som før
-- [ ] Ingen migrering
-- [ ] Testene feilet før rettingen
-- [ ] Bildene er tatt på nytt og er like, og avtrykkene er regnet på nytt
-- [ ] Testfilene storyen rører, er grønne lokalt
+- [x] En valgt dag før et bytte i lista viser «Børsdagen kort fortalt» for lista den dagen
+- [x] Dagen etter byttet viser sin tekst
+- [x] Stjernen på en aksje som er tatt ut, gir ikke 400 eller en engelsk feilside
+- [x] Knappen vises ikke for en aksje som er tatt ut og ikke er merket, og en stjerne som alt står, kan tas bort
+- [x] Et symbol som ikke står i `aksje`, gir 400 som før, og ingenting skrives
+- [x] Linja om Min liste og teksten for siste børsdag er som før
+- [x] Ingen migrering
+- [x] Testene feilet før rettingen: 6 av 12 på `fe7d525a`
+- [x] Bildene er tatt på nytt og er like (andre gang; første gang var investorsiden ulik), og 8 avtrykk er regnet på nytt
+- [x] Testfilene storyen rører, er grønne lokalt: 281 og 447 bestått (30.11), med koden som ble `2014eb6d`
 - [ ] Gjennomgangen med fire roller er tatt, og regel 25 holder
 - [ ] CI er grønn i alle jobbene
 - [ ] Flettet og ført
