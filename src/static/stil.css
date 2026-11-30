@@ -562,6 +562,10 @@ td .justeringsdag { display: block; font-size: 12px; font-weight: 400; color: va
                                     stroke-linejoin: round; }
 :where(.side-oversikt) button.stjerneknapp.merket svg { fill: var(--gul-symbol); stroke: var(--gul-symbol); }
 :where(.side-oversikt) button.stjerneknapp:focus-visible { outline: 3px solid var(--blekk); outline-offset: 0; }
+/* Story 10.13 (G4): en aksje som er tatt ut av lista, har ingen stjerne.
+   Plassen er like bred som knappen med margen (40 - 10 px), så navnene
+   står under hverandre. */
+:where(.side-oversikt) td.selskap span.stjerneplass { display: inline-block; width: 30px; }
 /* Story 8.3: knappen «Alle / Min liste» i Min liste, med antallet. Valget
    som gjelder, er fylt i blekk (aria-current). */
 :where(.side-oversikt) nav.visvalg { display: inline-flex; margin: 0 0 1rem; border: 1px solid var(--strek-2); border-radius: 999px;

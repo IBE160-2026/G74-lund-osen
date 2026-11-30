@@ -1154,6 +1154,9 @@ def _tabellsiden(aktiv: str):
     # søylene, den første kursen i perioden.
     periodestart = _periodestart(valg, rader, serier)
     sammenligner = i_lista and valg is not None and valg.periode != SISTE and (valg.dag or periodestart)
+    # Story 10.13 (G3 i kodegjennomgangen av v1): aksjene og seriene tabellen
+    # og teksten om dagen bruker. Med «Vis dagen» er det lista den dagen.
+    poster_dagen, serier_dagen = poster, serier
     if sammenligner:
         dag = valg.dag if valg.periode == VELG else periodestart
         etter_symbol = {post.aksje.symbol: post for post in poster}
@@ -1176,11 +1179,21 @@ def _tabellsiden(aktiv: str):
         # Story 2.11 (gjennomgangen, BH2): aksjene i lista den valgte dagen,
         # også en som er tatt ut siden.
         poster_dagen = oversiktsleser.oversikt(valg.dag)
+        # Story 10.13 (G3): serien for en aksje som ikke er i lista i dag,
+        # leses én gang, til raden og til grunnlaget for teksten om dagen.
+        serier_dagen = {
+            **serier,
+            **{
+                post.aksje.symbol: leser.serie(post.aksje.symbol)
+                for post in poster_dagen
+                if post.nyeste is not None and post.aksje.symbol not in serier
+            },
+        }
         vist = sorter_fr102(
             [
                 bygg_rad_for_dag(
                     post,
-                    serier[post.aksje.symbol] if post.aksje.symbol in serier else leser.serie(post.aksje.symbol),
+                    serier_dagen[post.aksje.symbol],
                     valg.dag,
                     oversiktsleser.vurdering(post.aksje.symbol, valg.dag),
                     i_dag,
@@ -1311,6 +1324,10 @@ def _tabellsiden(aktiv: str):
         tre_av_tre=[rad.aksje.navn for rad in dagens_rader if rad.styrke == ANTALL_SJEKKER],
         hentekommando=hentekommando(),
         merkede=merkede,
+        # Story 10.13 (G4 i kodegjennomgangen av v1): en aksje som er tatt ut
+        # av lista, også fra i morgen, kan ikke merkes, så raden har ikke
+        # knappen. Er den alt merket, står knappen, så stjernen kan tas bort.
+        tatt_ut={post.aksje.symbol for post in (*poster, *poster_dagen) if post.ut is not None},
         antall_merket=antall_merket,
         vurdert_i_lista=vurdert_i_lista,
         tilbake=side_adresse(sti, sortering, alle, ledd, bare_min),
@@ -1334,7 +1351,9 @@ def _tabellsiden(aktiv: str):
         # Story 10.6: «Børsdagen kort fortalt», bare paa oversikten.
         boersdagen=None
         if i_lista
-        else _boersdagen(poster, serier, valg, sidens_siste(rader), oversiktsleser, ledd, sortering),
+        else _boersdagen(
+            poster_dagen, serier_dagen, valg, sidens_siste(rader), oversiktsleser, ledd, sortering, poster_naa=poster
+        ),
         **felles,
     )
 
@@ -2278,6 +2297,8 @@ def _boersdagen(
     oversiktsleser,
     ledd,
     sortering: Sortering | None = None,
+    *,
+    poster_naa: list | None = None,
 ):
     """«Børsdagen kort fortalt» - story 10.6, FR-607, FR-601.
 
@@ -2286,6 +2307,11 @@ def _boersdagen(
     viser: vurderingene som er lagret, kursene og hovedindeksen, for aksjene
     i lista (dagsgrunnlag.py). Webserveren leser bare (AD-10). En periode har
     ingen tekst (spoersmaal 1), og med KI av staar bare linja om det.
+    Story 10.13 (G3 i kodegjennomgangen av v1): poster og serier er aksjene
+    tabellen viser. Med «Vis dagen» er det lista den dagen, som hentingen
+    laget grunnlaget i raden av (les_lista for dagen i fetch_prices.py), saa
+    teksten ikke faller bort for dagene foer et bytte i lista. poster_naa er
+    lista i dag, til linja om Min liste.
     Gjennomgangen av 10.6 (BH7, ECH11): bryteren tar med sorteringen
     tilbake, som perioden og dagen.
     Story 8.10b (BH3, ECH3): paa eller av leses med _ki_er_paa(), som paa
@@ -2317,9 +2343,13 @@ def _boersdagen(
         symboler = lager.symboler()
         indeksserie = lager.serie(valgt_indeks(symboler)) if symboler else None
         lista = tuple(post.aksje for post in poster)
+
         # Story 2.17: bare kveldsradene, som grunnlaget i hentingen. En aksje
         # som kom inn i lista senere, kan ha en rad i ettertid for dagen.
-        vurderinger = {a.symbol: None if i_ettertid(v := oversiktsleser.vurdering(a.symbol, dag)) else v for a in lista}
+        def kveldsraden(aksje):
+            return None if i_ettertid(v := oversiktsleser.vurdering(aksje.symbol, dag)) else v
+
+        vurderinger = {a.symbol: kveldsraden(a) for a in lista}
         # Story 10.10 (tillegget kl. 17:21): vurderingene foer dagen, lest som i hentingen.
         lageret = SqliteVurderingslager(g.tilkobling, naa, lista)
         tidligere = {a.symbol: lageret.les_periode(a.symbol, vanlig_fra(dag), dag) for a in lista}
@@ -2332,12 +2362,17 @@ def _boersdagen(
         return {**bryter, "uten": DAGEN_UTEN}
     # Story 10.10, spoersmaal 10: Min liste er en linje appen skriver under
     # teksten, av lista slik den er naa, saa den aldri blir feil og teksten
-    # ikke forsvinner naar lista endres (FR-607).
+    # ikke forsvinner naar lista endres (FR-607). Story 10.13: lista naa er
+    # poster_naa, ogsaa naar grunnlaget er regnet av lista en valgt dag.
+    lista_naa = lista if poster_naa is None else tuple(post.aksje for post in poster_naa)
     try:
         merkede = SqliteMinlistelager(g.tilkobling).merkede()
+        vurderinger_naa = {
+            a.symbol: vurderinger[a.symbol] if a.symbol in vurderinger else kveldsraden(a) for a in lista_naa
+        }
     except (RuntimeError, sqlite3.Error, ValueError):
-        merkede = set()
-    min_liste = min_liste_linje(lista, vurderinger, merkede)
+        merkede, vurderinger_naa = set(), {}
+    min_liste = min_liste_linje(lista_naa, vurderinger_naa, merkede)
     return {**bryter, "tekst": visning.tekst, "modell": visning.modell, "min_liste": min_liste}
 
 
@@ -2475,6 +2510,17 @@ def side_adresse(
     return sti + ("?" + "&".join(valg) if valg else "")
 
 
+def _tatt_ut_av_lista(symbol: str) -> bool:
+    """Story 10.13 (G4): staar symbolet i basen som en aksje som er tatt ut
+    av lista? Bare lesing, gjennom porten."""
+    try:
+        leser = hent_oversiktsleser()
+        post = leser.post(symbol) if leser is not None else None
+    except (*BASEFEIL, ValueError):
+        return False
+    return post is not None and post.ut is not None
+
+
 @app.post("/min-liste/merk")
 def merk():
     """Stjernen - story 8.3, FR-101, AD-3, AD-10. Merker aksjen eller tar
@@ -2499,7 +2545,13 @@ def merk():
         lager = SqliteMinlistelager(g.tilkobling)
         (lager.merk if til == MERK else lager.fjern)(symbol)
     except UkjentAksje:
-        abort(400)
+        # Story 10.13 (G4 i kodegjennomgangen av v1): en aksje som er tatt ut
+        # av lista, staar i basen, men kan ikke merkes. Knappen vises ikke
+        # for den, og en side som sto aapen foer byttet, sendes tilbake uten
+        # at noe skrives, ikke til en engelsk feilside. Et symbol som ikke
+        # staar i basen, gir 400 som foer.
+        if not _tatt_ut_av_lista(symbol):
+            abort(400)
     except BASEFEIL as feil:
         g.basefeil = _basefeil(feil)
         return _basen_kan_ikke_aapnes()
