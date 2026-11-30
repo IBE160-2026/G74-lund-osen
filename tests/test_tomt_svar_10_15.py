@@ -387,6 +387,28 @@ class TestGrensen:
         assert (modell.aksjekall, modell.dagkall) == (15, 1)
         assert sum(r.tekst == STOPPES and not r.besto for r in rader) == 1
 
+    def test_et_tomt_svar_for_siste_aksje_og_dagen_kalles(self, stier):
+        """Gjennomgangen 30.11 (VG2). Ville feilet hvis et tomt svar for den
+        siste aksjen gjorde at teksten om dagen ikke ble laget."""
+        raa, base = stier
+        modell = Manus([GOD_TEKST] * 14 + [""])
+        kjoer(raa, base, modell)
+        rader = list(radene(base).values())
+        assert (modell.aksjekall, modell.dagkall) == (15, 1)
+        assert sum(r.grunn == TOM for r in rader) == 1 and dagens_rad(base).besto
+
+    def test_grensen_naadd_paa_siste_aksje_og_dagen_kalles_ikke(self, stier):
+        """Gjennomgangen 30.11 (VG2). Ville feilet hvis grensen bare gjaldt
+        naar det var aksjer igjen, saa modellen ble kalt for dagen etter tre
+        svar uten tekst paa rad."""
+        raa, base = stier
+        modell = Manus([GOD_TEKST] * 12 + ["", "", ""])
+        kjoer(raa, base, modell)
+        rader = list(radene(base).values())
+        assert (modell.aksjekall, modell.dagkall) == (15, 0)
+        assert sum(r.grunn == TOM for r in rader) == 3 and ikke_kalt(rader) == []
+        assert ikke_kalt([dagens_rad(base)]) != []
+
     @pytest.mark.parametrize("hvem", ["anthropic", "openai"])
     def test_tre_avslag_paa_rad_stopper_resten(self, hvem, stier):
         """Ville feilet hvis grensen bare gjaldt tomme svar og ikke avslag."""
@@ -420,6 +442,11 @@ def _sky_grunner():
         ("ingen tekst", alle, lambda t: FalskHent(uten_tekst(t)), True),
         ("kortet av", alle, lambda t: FalskHent(kortet_av(t)), True),
         ("avslo", ["anthropic", "openai"], lambda t: FalskHent(avslag(t)), True),
+        # Gjennomgangen 30.11 (VG1): de to grunnene som ikke var laast. En
+        # enslig surrogat kan ikke skrives som UTF-8, og UnicodeError fra
+        # hentefunksjonen fanges i ki_sky.kall.
+        ("tegn som ikke kan lagres", alle, lambda t: FalskHent(TJENESTENE[t][2]("En tekst \udc80 her.")), True),
+        ("UnicodeError i kallet", alle, lambda t: FalskHent(feil=UnicodeError("tegn")), False),
         (
             "ingen ferdig tekst",
             ["gemini", "openai"],
@@ -488,9 +515,25 @@ class TestSlagetForHverTjeneste:
         assert slaget(FalskModell(feil=ModellFeilet("tidsavbrudd"))) == ki_modell.TJENESTEN
         assert slaget(IkkeEtSvar()) == ki_modell.TJENESTEN
 
+    def test_ugyldige_verdier_i_svaret_gjelder_tjenesten(self):
+        """Gjennomgangen 30.11 (VG3). Ville feilet hvis et svar med verdier
+        KIRad ikke godtar, som kommer fra adapteren og gjentar seg, fikk
+        slaget svaret, saa modellen ble kalt for neste aksje."""
+        med_slag = getattr(ki_modell, "lag_ki_rad_med_slag", None)
+        assert med_slag is not None, "ki_modell.lag_ki_rad_med_slag finnes ikke"
+
+        class UgyldigSeed(FalskModell):
+            def lag_tekst(self, prompt):
+                return Modellsvar(tekst=GOD_TEKST, modell="gemma4:e4b", seed="ikke et tall")
+
+        rad, slag = med_slag(EMNE, GRUNNLAG, REGELEN, UgyldigSeed())
+        assert rad.grunn == "modellen feilet: ugyldige verdier i svaret"
+        assert slag == ki_modell.TJENESTEN
+
     def test_lag_ki_rad_gir_raden_som_foer(self):
-        """Ville feilet hvis lag_ki_rad, som demo_ki.py bruker, ga noe annet
-        enn raden, eller grunnen for en tom tekst var endret."""
+        """Ville feilet hvis lag_ki_rad, som testene kaller direkte, ga noe
+        annet enn raden, eller grunnen for en tom tekst var endret. demo_ki.py kaller lag_ki_tekster, ikke lag_ki_rad
+        (gjennomgangen 30.11, AA3)."""
         rad = lag_ki_rad(EMNE, GRUNNLAG, REGELEN, FalskModell(tekst=""))
         assert isinstance(rad, KIRad) and rad.modellen_feilet and rad.grunn == TOM
 
