@@ -2389,6 +2389,22 @@ Som **gruppe** vil vi at tre regler koden alt følger, er låst av tester, så e
 
 **Avhenger av:** 2.3b, 2.12, 10.2. **Én økt:** ja.
 
+### Story 2.26: Eks.datoene som er lagret, kan listes
+
+*Lagt til 2026-11-30, etter instruksjonen kl. 14:10 i `docs/ai-prompts/2026-11-30.md`, steg 4, og gruppens svar 24.11 kl. 21:47 på spørsmål 3 i `_bmad-output/implementation-artifacts/spec-2-14-eksdatoer.md`; rådet anbefalte det.* AA2 fra gjennomgangen av 2.14 (lav): «Lista sjekkes minst én gang i uka» i FR-414 har ingen kode, fordi kommandoen ikke kan vise hva som er lagret. Storyen står i backlog og bygges sammen med visningen (FR-207, story 8.18).
+
+Som **gruppe som fører eks.datoene for hånd** vil vi se hva som er lagret, og når hver dato sist ble sjekket, så vi vet hvilke som må sjekkes denne uka.
+
+**Oppfyller:** AA2 i 2.14 (svaret 24.11 kl. 21:47), FR-414 · **Begrenses av:** FR-207, AD-3, AD-8, regel 16 og 22
+
+**Kontroll — hva testen ser etter:**
+- Kommandoen fra 2.14 har et valg som lister radene i `eksdato`: symbolet, eks.datoen, datoen den ble sjekket, og kilden
+- Valget leser basen uten å skrive i den og uten å migrere den, og gjør ingen nettkall
+- En rad som ikke er sjekket på over en uke, er merket
+- **Ville feilet hvis:** valget skrev i basen, eller en rad manglet i lista
+
+**Avhenger av:** 2.14, og bygges sammen med 8.18. **Én økt:** ja.
+
 ## Epic 3: Løsningen kan kjøres av andre enn oss
 
 ### Story 3.1: Dockerfile med to innganger

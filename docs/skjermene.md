@@ -2,12 +2,12 @@
 title: "Skjermene i OSE Signal"
 status: aktiv
 created: 2026-11-22
-updated: 2026-11-26T22:24
+updated: 2026-11-30T14:30
 ---
 
 # Skjermene i OSE Signal
 
-Siden har 10 epics, 153 storyer og 53 bilder. 42 av storyene har ett eller to bilder. De andre har én linje: hvorfor storyen ikke har skjerm, eller hvilket bilde som viser det den ga. Alle bildene er fra demoen, med oppdiktede selskaper og kurser («Eksempeltall»), ikke data fra Oslo Børs. De er 1280 px brede og tatt 22.11 av koden på main etter story 9.25 (`c0192467`), av hele siden eller av delen storyen ga. Et utsnitt av en del har 16 px over og under, så kanten av delene ved siden av kan synes.
+Siden har 10 epics, 154 storyer og 53 bilder. 42 av storyene har ett eller to bilder. De andre har én linje: hvorfor storyen ikke har skjerm, eller hvilket bilde som viser det den ga. Alle bildene er fra demoen, med oppdiktede selskaper og kurser («Eksempeltall»), ikke data fra Oslo Børs. De er 1280 px brede og tatt 22.11 av koden på main etter story 9.25 (`c0192467`), av hele siden eller av delen storyen ga. Et utsnitt av en del har 16 px over og under, så kanten av delene ved siden av kan synes.
 
 Bildene viser appen slik den er nå, så et bilde kan også vise det senere storyer la til, for eksempel knappene øverst, «i ettertid» og den rikere KI-teksten. Teksten under sier hva storyen ga, og nevner det senere der det kan forveksles.
 
@@ -214,6 +214,10 @@ Ikke bygget: lagt i backlog 24.11 etter kodegjennomgangen av v1, og bygges før 
 ### 2.25 Tester for kallene underveis, byttet med full liste og tidsfristen mot Ollama
 
 Ikke bygget: lagt i backlog 24.11 etter kodegjennomgangen av v1, og bygges før brukertest 2 (svaret 26.11). [Storyen](../_bmad-output/planning-artifacts/epics.md#story-225-tester-for-kallene-underveis-byttet-med-full-liste-og-tidsfristen-mot-ollama)
+
+### 2.26 Eks.datoene som er lagret, kan listes
+
+Ikke bygget: lagt i backlog 30.11 etter spørsmål 3 i 2.14, og bygges sammen med 8.18. [Storyen](../_bmad-output/planning-artifacts/epics.md#story-226-eksdatoene-som-er-lagret-kan-listes)
 
 ## Epic 3: Løsningen kan kjøres av andre enn oss
 
