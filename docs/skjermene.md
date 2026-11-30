@@ -2,12 +2,12 @@
 title: "Skjermene i OSE Signal"
 status: aktiv
 created: 2026-11-22
-updated: 2026-11-30T17:27
+updated: 2026-11-30T21:28
 ---
 
 # Skjermene i OSE Signal
 
-Siden har 10 epics, 154 storyer og 53 bilder. 42 av storyene har ett eller to bilder. De andre har én linje: hvorfor storyen ikke har skjerm, eller hvilket bilde som viser det den ga. Alle bildene er fra demoen, med oppdiktede selskaper og kurser («Eksempeltall»), ikke data fra Oslo Børs. De er 1280 px brede og tatt 22.11 av koden på main etter story 9.25 (`c0192467`), av hele siden eller av delen storyen ga. Et utsnitt av en del har 16 px over og under, så kanten av delene ved siden av kan synes.
+Siden har 10 epics, 157 storyer og 53 bilder. 42 av storyene har ett eller to bilder. De andre har én linje: hvorfor storyen ikke har skjerm, eller hvilket bilde som viser det den ga. Alle bildene er fra demoen, med oppdiktede selskaper og kurser («Eksempeltall»), ikke data fra Oslo Børs. De er 1280 px brede og tatt 22.11 av koden på main etter story 9.25 (`c0192467`), av hele siden eller av delen storyen ga. Et utsnitt av en del har 16 px over og under, så kanten av delene ved siden av kan synes.
 
 Bildene viser appen slik den er nå, så et bilde kan også vise det senere storyer la til, for eksempel knappene øverst, «i ettertid» og den rikere KI-teksten. Teksten under sier hva storyen ga, og nevner det senere der det kan forveksles.
 
@@ -209,7 +209,7 @@ Ingen skjerm: `--les-inn` leser lista fra basen, så en råfil med en egen aksje
 
 ### 2.24 Et delvis svar erstatter ikke et helt år med kurser
 
-Ikke bygget: lagt i backlog 24.11 etter kodegjennomgangen av v1, og bygges før brukertest 2 (svaret 26.11). [Storyen](../_bmad-output/planning-artifacts/epics.md#story-224-et-delvis-svar-erstatter-ikke-et-helt-år-med-kurser)
+Ingen skjerm: et svar med for få børsdager erstatter ikke kursene som er lagret, og hentingen sier det i utskriften. [Spesifikasjonen](../_bmad-output/implementation-artifacts/spec-2-24-delvis-svar-erstatter-ikke-aaret.md)
 
 ### 2.25 Tester for kallene underveis, byttet med full liste og tidsfristen mot Ollama
 
@@ -361,11 +361,11 @@ Hjelpen ved «Børsdagen kort fortalt», som sier at modellen bare fikk det appe
 
 ### 10.12 Kontrollen av KI-teksten for én aksje fanger tall og råd utenfor ordlistene
 
-Ikke bygget: lagt i backlog 24.11 etter kodegjennomgangen av v1, og bygges før brukertest 2 (svaret 26.11). [Storyen](../_bmad-output/planning-artifacts/epics.md#story-1012-kontrollen-av-ki-teksten-for-én-aksje-fanger-tall-og-råd-utenfor-ordlistene)
+Ikke bygget: erstattet av 10.16 etter gruppens svar 30.11, og PR-en er lukket uten fletting. [Storyen](../_bmad-output/planning-artifacts/epics.md#story-1012-kontrollen-av-ki-teksten-for-én-aksje-fanger-tall-og-råd-utenfor-ordlistene)
 
 ### 10.13 «Børsdagen kort fortalt» på en valgt dag bruker lista den dagen, og stjernen på en aksje som er tatt ut
 
-Ikke bygget: lagt i backlog 24.11 etter kodegjennomgangen av v1, og bygges før brukertest 2 (svaret 26.11). [Storyen](../_bmad-output/planning-artifacts/epics.md#story-1013-børsdagen-kort-fortalt-på-en-valgt-dag-bruker-lista-den-dagen-og-stjernen-på-en-aksje-som-er-tatt-ut)
+Ingen skjerm: teksten om dagen for en valgt dag regnes av lista den dagen, og en aksje som er tatt ut, har ikke stjerneknappen. Demoen har ingen aksje som er tatt ut. [Spesifikasjonen](../_bmad-output/implementation-artifacts/spec-10-13-boersdagen-kort-fortalt-paa-en-valgt-dag.md)
 
 ### 10.14 Hentingen sender «Utenfor målingen» for egne aksjer
 
@@ -373,7 +373,19 @@ Ikke bygget: lagt i backlog 24.11 etter kodegjennomgangen av v1, og bygges før 
 
 ### 10.15 Et tomt svar eller et avslag stopper bare KI-teksten for den ene aksjen
 
-Ikke bygget: lagt i backlog 24.11 etter kodegjennomgangen av v1, og bygges før brukertest 2 (svaret 26.11). [Storyen](../_bmad-output/planning-artifacts/epics.md#story-1015-et-tomt-svar-eller-et-avslag-stopper-bare-ki-teksten-for-den-ene-aksjen)
+Ingen skjerm: et tomt svar eller et avslag for én aksje stopper ikke KI-teksten for de andre, og siden sier «modellen ga ingen tekst da hentingen gikk». Demoen har ingen slik rad. [Spesifikasjonen](../_bmad-output/implementation-artifacts/spec-10-15-tomt-svar-gjelder-bare-den-ene-aksjen.md)
+
+### 10.16 Teksten om én aksje består bare når hver setning er en av formene prompten gir
+
+Ikke bygget: lagt til 30.11, erstatter 10.12 og bygges før brukertest 2. [Storyen](../_bmad-output/planning-artifacts/epics.md#story-1016-teksten-om-én-aksje-består-bare-når-hver-setning-er-en-av-formene-prompten-gir)
+
+### 10.17 Et avslag fra Gemini får sin egen grunn
+
+Ikke bygget: lagt i backlog 30.11 etter spørsmål 4 i 10.15. [Storyen](../_bmad-output/planning-artifacts/epics.md#story-1017-et-avslag-fra-gemini-får-sin-egen-grunn)
+
+### 10.18 Kontrollen og setningen om merket «Utenfor målingen»
+
+Ikke bygget: lagt i backlog 30.11 etter spørsmål 1 i 10.14, og tas etter at gruppen har lest den første KI-teksten for en egen aksje. [Storyen](../_bmad-output/planning-artifacts/epics.md#story-1018-kontrollen-og-setningen-om-merket-utenfor-målingen)
 
 ## Epic 6: Børsmeldinger i oversikten 🔒
 

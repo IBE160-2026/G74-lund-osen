@@ -16,7 +16,7 @@ galt, gir ModellFeilet med en kort grunn uten noekkelen (ki_sky.py).
 """
 
 import ki_sky
-from ki_modell import ModellFeilet, Modellsvar
+from ki_modell import Modellsvar, SvaretFeilet
 
 NAVN = "Anthropic"
 NOEKKEL_VARIABEL = "OSE_KI_ANTHROPIC_NOKKEL"
@@ -67,10 +67,11 @@ class AnthropicModell:
             "messages": [{"role": "user", "content": prompt}],
         }
         svar = ki_sky.kall(NAVN, self._hent or ki_sky.http, ADRESSE, headere, kropp, self._tidsfrist)
+        # Story 10.15 (G11 i kodegjennomgangen av v1): begge gjelder bare dette svaret.
         if svar.get("stop_reason") == "refusal":
-            raise ModellFeilet(f"{NAVN} avslo")
+            raise SvaretFeilet(f"{NAVN} avslo")
         if svar.get("stop_reason") == "max_tokens":
-            raise ModellFeilet(f"svaret fra {NAVN} ble kortet av")
+            raise SvaretFeilet(f"svaret fra {NAVN} ble kortet av")
         return Modellsvar(
             tekst=ki_sky.tekst_fra(NAVN, _deler(svar)),
             modell=self.modell,

@@ -2,7 +2,7 @@
 title: "Endringslogg for PRD-en"
 status: aktiv
 created: 2026-11-12
-updated: 2026-11-24T21:58
+updated: 2026-11-30T21:01
 ---
 
 # Endringslogg for PRD-en
@@ -1707,3 +1707,5 @@ Linjene fra 8.26 (FR-108) og 3.7 (§4.6, FR-608) kom inn med main 13.11 og står
 *Endret 2026-11-22 (story 9.25, E5 i UX-dokumentene, gruppens svar kl. 18:23):* ordlista i §1 har fått «Ticker», med «symbol» i parentes, fordi søkefeltet i «Følg en aksje» og FR-415 sier «ticker», mens steget i omvisningen ved søkefeltet sa «symbolet». Steget sier nå «ticker». Koden og kravene om hentingen og lagringen sier «symbol» som før, og raden sier det, som raden for «Bransje».
 
 *Endret 2026-11-24 (G9 i kodegjennomgangen av v1, A-AA1, gruppens svar kl. 21:47, rådet anbefalte det):* FR-412 sa: «En ticker som ikke gir rader ved hentingen, tas ikke inn, og utskriften sier det.» Koden gjør noe annet (`uten_rader` og `ta_i_bruk` i `src/valg.py`, lest 24.11): aksjen tas inn i lista ved hentingen, og en egen aksje som er forsøkt hentet og ikke har fått en eneste kurs, tas ut ved neste henting en senere børsdag. Imens bruker den en av de 18 plassene. Nå står det: «En ticker brukeren har valgt selv, tas inn i lista ved hentingen. Gir den ikke en eneste kurs, står den i lista og bruker en av de 18 plassene til neste henting en senere børsdag. Da tas den ut igjen, ønsket merkes avvist, og utskriften sier det.» Ordlyden er rettet til koden, og ingen kode er endret. Det var kjent fra gjennomgangen av 2.12 (VG7), og 9.28, 2.21 og 2.22 bygger på det. Raden for FR-412 i [`prd-sporing.md`](prd-sporing.md) har fått 2.21, 2.22, 9.27 og 9.28 med testfilene deres.
+
+*Endret 2026-11-30 (story 2.24, gruppens svar kl. 20:34–20:40, rådet anbefalte det):* FR-406 sier under «Konsekvenser»: «Etter en henting har basen for hvert symbol nøyaktig radene i siste svar». Det gjelder ikke for et svar som avvises etter regelen fra 2.24 (G6 i kodegjennomgangen av v1): et svar med færre enn 175 børsdager erstatter ikke serien når det har under halvparten av børsdagene som er lagret for samme år, eller under 51 børsdager, som signalet trenger, når minst 51 er lagret for samme år (story 2.24). En aksje uten kurser fra før lagres med det svaret gir. Da står serien i basen som den var, hentingen sier fra og slutter med kode 1, aksjen mangler kursen for børsdagen, og et nytt forsøk samme kveld eller neste henting prøver igjen. Rådatafila har svaret slik det kom. Året er de 364 dagene før norsk dato for hentingen. Kravet om minst 175 børsdager per symbol har med dette en kontroll i koden (`MINST_BOERSDAGER` og `_delvis_svar` i `src/fetch_prices.py`); det stopper ikke et svar som er kortere fordi aksjen har kort historikk. Et svar under 175 børsdager som skrives og erstatter en lengre serie, nevnes i utskriften. Hovedindeksen (FR-410) følger ikke regelen; det står som åpent spørsmål i spesifikasjonen for 2.24. `prd.md` er ikke endret.

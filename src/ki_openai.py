@@ -16,7 +16,7 @@ BH8). Alt som gaar galt, gir ModellFeilet med en kort grunn uten noekkelen
 """
 
 import ki_sky
-from ki_modell import ModellFeilet, Modellsvar
+from ki_modell import ModellFeilet, Modellsvar, SvaretFeilet
 
 NAVN = "OpenAI"
 NOEKKEL_VARIABEL = "OSE_KI_OPENAI_NOKKEL"
@@ -69,13 +69,15 @@ class OpenAIModell:
         kropp = {"model": self.modell, "input": prompt, "store": False, "max_output_tokens": LENGSTE_SVAR}
         svar = ki_sky.kall(NAVN, self._hent or ki_sky.http, ADRESSE, headere, kropp, self._tidsfrist)
         status = svar.get("status")
+        # Story 10.15 (G11 i kodegjennomgangen av v1): et svar som ble kortet
+        # av, og et avslag, gjelder bare dette svaret.
         if status == "incomplete":
-            raise ModellFeilet(f"svaret fra {NAVN} ble kortet av")
+            raise SvaretFeilet(f"svaret fra {NAVN} ble kortet av")
         if status != "completed":
             raise ModellFeilet(f"{NAVN} ga ingen ferdig tekst")
         innhold = _innhold(svar)
         if any(del_.get("type") == "refusal" for del_ in innhold):
-            raise ModellFeilet(f"{NAVN} avslo")
+            raise SvaretFeilet(f"{NAVN} avslo")
         return Modellsvar(
             tekst=ki_sky.tekst_fra(NAVN, [d.get("text") for d in innhold if d.get("type") == "output_text"]),
             modell=self.modell,
