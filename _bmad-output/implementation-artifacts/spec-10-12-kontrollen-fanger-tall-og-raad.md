@@ -156,7 +156,57 @@ Uten funn: de 486 tekstene leseren laget med `tekst_om_aksjen` består alle,
 importerer bare `ki_visning` og `ordvakt` av KI-modulene (AD-10), og raden i
 loggen endres ikke (AD-7).
 
+## Andre gjennomgang 30.11, av rettingene
+
+En ny leser, bare med lesing, prøvde 259 setninger mot `kontroller` og
+visningen etter rettingene. 13 funn: 2 høye, 6 på middels og 5 lave. **De
+står åpne, og storyen er stoppet her uten å flettes (regel 25).** PR #182 står
+åpen.
+
+| Id | Grad | Funnet | Status |
+|---|---|---|---|
+| A1 | høy | Feil styrke består uten verb mellom «styrke» og tallet: «Signalet har styrke 3.» med styrke 2 i grunnlaget. Det består også på main | Åpent |
+| A2 | høy | Råd med «ut» består: «Ut av denne aksjen.», «Aksjen: ut.», «Signalet betyr ut.» | Åpent |
+| A3 | middels | Spådom med «på vei»: «Kursen er på vei opp.» | Åpent |
+| A4 | middels | Spådom med «om en dag» og «betyr»: «Kursen ligger høyere om en dag.», «Det betyr mer opp for aksjen.» | Åpent |
+| A5 | middels | Svake råd med «handel», «se» og «mer av»: «Aksjen er en positiv handel i dag.», «Mer av aksjen i dag.» | Åpent |
+| A6 | middels | Regelens vindu på feil sjekk: «… over snittet for de siste 20 børsdagene.» | Åpent |
+| A7 | middels | Oppdiktet varighet med et vindu: «Kursen lå over snittet alle 50 dagene.» | Åpent |
+| B1 | middels | Riktige setninger utenfor formene stoppes: «To sjekker ga utslag.» med styrke 2 | Åpent |
+| A8 | lav | Mengder uten tall: «Kursen falt mye i dag.» | Åpent |
+| A9 | lav | «Kursen steg 20 dagers snitt.» består | Åpent |
+| C1 | lav | Innledende nuller godtas: «de siste 050 børsdagene» | Åpent |
+| C2 | lav | Visningen tar ut formene for mønstrene hvor som helst, med tall opp til tre sifre | Åpent |
+| C3 | lav | «glidende» står i en regex, men ikke i lista | Åpent |
+
+Uten funn: ingen av promptens former stoppes. Leseren prøvde 4320 tekster
+laget av formene (27 kombinasjoner, med og uten merke, ordlyd og ti sett med
+mønstre), og alle besto kontrollen og de tre prøvene i visningen.
+
+**Det de to rundene viser.** En liste over ord og en regel for tallenes plass
+lukker setningene den er prøvd mot, og neste leser finner nye med de samme
+ordene. Grenen er strengere enn main på alt som er prøvd, og ingen av
+funnene over er nye hull: de består også på main.
+
+**Tekstene som finnes.** De 181 tekstene med promptversjon 6 som har bestått i
+loggen (lest 26.11), består av 24 ulike setninger når tallene tas ut. Alle er
+formene prompten gir, og «Signalet har en positiv retning.» med de tre andre
+retningene.
+
 ## Spørsmål til gruppen
+
+4. **Hvordan skal kontrollen lukkes? (A1–A7 og B1, høy og middels, åpne.)**
+   *Forslag:* en story til, 10.16, der teksten om én aksje bare består når
+   hver setning er en av formene prompten gir, slik kontrollen for teksten om
+   dagen alt virker: formene for de tre sjekkene med riktig fortegn, merket,
+   ordlyden om hovedindeksen, setningen om retningen og setningene om
+   mønstrene. Da kan ingen setning utenfor formene bestå, og målingen over
+   viser at dagens tekster alt følger dem. Det den koster: en modell som
+   skriver friere, gir dager uten KI-tekst, og de mange eldre testene med
+   frie setninger som skal bestå, må skrives om. *Alternativet:* flett grenen
+   som den står, fordi den er strengere enn main, og ta A1–A7 som en ny runde
+   med ord og regler. Da står funnene på høy grad åpne ved flettingen, og det
+   krever gruppens ja (regel 25).
 
 1. **En lukket ordliste.** Teksten om én aksje kan bare bruke 244 ord, og et
    ord utenfor stopper teksten for den aksjen den dagen. Ingen tekst som
@@ -186,5 +236,5 @@ loggen endres ikke (AD-7).
 - [x] De 454 tekstene som har bestått, består fortsatt punkt 2 og 3, og ingen mister visningen
 - [x] Bildene er tatt på nytt, og avtrykkene er regnet ut
 - [x] `ruff check` og `ruff format --check` er grønne
-- [x] Gjennomgangen med fire roller er tatt, og regel 25 er fulgt: begge de høye og alle på middels er rettet
+- [x] Gjennomgangen med fire roller er tatt, og funnene fra den er rettet. Andre gjennomgang, av rettingene, har 2 høye og 6 på middels som står åpne: storyen er stoppet (regel 25), spørsmål 4
 - [ ] CI er grønn, og PR-en er flettet låst til head-en
