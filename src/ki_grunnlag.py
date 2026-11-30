@@ -6,9 +6,12 @@ tre sjekkene, styrken og retningen (prd.md §4.6, avgjort 2026-10-04). Ingen
 kurser, volumer, prosenter eller forholdstall, og ingen maalinger. «Antall»
 gjelder dagsteksten i 10.6, ikke grunnlaget for én aksje (svar 10 kl. 15:53).
 
-En aksje utenfor de 15 (FR-412) faar de samme verdiene og merket
-«Utenfor målingen», saa teksten kan si at grensene ikke er maalt paa den.
-Kalleren maa si fra hver gang, saa merket ikke kan glemmes.
+En egen aksje som siden merker «Utenfor målingen» (FR-412), faar de samme
+verdiene og merket, saa teksten kan si at grensene ikke er maalt paa den.
+Kalleren maa si fra hver gang, saa merket ikke kan glemmes. Story 10.14
+(gruppens svar 30.11 kl. 20:34-20:40): hentingen foelger siden
+(ferdige_lister.egne_utenfor), saa en egen aksje som omsettes for over 32
+MNOK, faar ikke merket. Her sto foer «En aksje utenfor de 15».
 
 Grunnlaget er en mapping som ikke kan endres, med tekst som noekler og bare
 heltall og tekst fra en lukket liste som verdier. Det er det KIRad.grunnlag
