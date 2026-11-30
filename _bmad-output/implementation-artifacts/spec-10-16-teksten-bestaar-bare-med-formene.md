@@ -147,6 +147,10 @@ to gjennomgangene). **Én økt:** nei, trolig to.
   (versjon 2), 0 av 150 (versjon 3) og 0 av 48 (versjon 5). Alle stoppes av
   punkt 5, «setningen … er ikke en av formene», og 21 av de 48 med versjon 5
   også av regelen om tall som er 0 fra 10.10, som før denne storyen.
+- **Prøven på nytt 01.12 kl. 00:10**, med skriptet i repoet
+  (`proeve-10-16-formene-mot-basen.py`, §58 i `malinger.md`): 214 av 214 med
+  promptversjon 6 består, alle skrevet av `lokal`, `gemma4:e4b`, og de består
+  av 29 ulike setninger. De eldre versjonene er som 30.11.
 - **Demotekstene:** alle 13 i `src/demo_ki_tekster.json` består med
   grunnlaget i raden. Fila er ikke rørt.
 - **De eldre testene.** 138 tilfeller i 40 tester feilet med punkt 5, i fire
@@ -181,6 +185,40 @@ to gjennomgangene). **Én økt:** nei, trolig to.
   tatt. Ingen bilder er byttet. Avtrykkene er regnet ut: 0 av 8 er endret,
   fordi ingen av filene bak bildene er rørt. `src/ki_formene.py` står ikke i
   fillista bak aksjesidebildet, fordi visningen ikke bruker den.
+
+## Gjennomgangen med fire roller (01.12)
+
+Én gjennomgang i fire roller etter at grenen var pushet (PR #188). Funnene
+er ført her slik de ble gitt videre: 0 høye, 4 på middels og 10 lave. To på
+middels er rettet, og to står åpne som spørsmål 7 og 8. **Storyen er stoppet
+for fletting til gruppen har svart på spørsmål 7 og 8 (regel 25).** Ingen grad
+er satt ned.
+
+| Id | Grad | Funnet | Gjort |
+|---|---|---|---|
+| TH1 | middels | `test_tekstene_fra_45_stoppes` i `tests/test_ki_modell.py` besto om `_dagene` ble tatt ut av punkt 1, fordi `all(...)` over en tom liste er sann etter tilpasningen | Rettet: testen krever at `_eldre(svar)` har en grunn. Med `_dagene` satt til å gi en tom liste feiler testen. De tre andre tilpassede linjene med `all(` eller `any(` er lest: den ene har en `any(...)` foran som krever grunnen, og de to i `test_riktige_tekster_bestaar` sier at ingen grunn om dagene står, som før |
+| AK1 | middels | «198 av 198» var bare et tall: skriptet lå utenfor repoet, og kjøringen var ikke ført | Rettet: `proeve-10-16-formene-mot-basen.py` ligger ved siden av spesifikasjonen, og kjøringen 01.12 kl. 00:10 står som §58 i `malinger.md`: 214 av 214, alle fra `lokal`, `gemma4:e4b` |
+| GT1 | middels | Merket kreves ordrett, men prompten gir det bare som en bisetning, ingen modell er prøvd, og ingen tekst i loggen har merket | Åpent: spørsmål 7 |
+| GT2 | middels | Prompten er urørt og inviterer til setninger punkt 5 stopper, og gir ingen form for retningen. Prøven gjelder bare én tjeneste | Åpent: spørsmål 8. Spesifikasjonen, PRD-en, hjelpen og koden sier nå at setningene om retningen er målt, ikke gitt av prompten |
+| TH2 | lav | Tekst limt rett etter punktum var bare prøvd for formen for trenden | Rettet: `test_en_form_limt_etter_punktum`, med retningen, de siste 5, måneden, de siste 20 og ordlyden |
+| TH3 | lav | `True` i grunnlaget var ikke prøvd | Rettet: `test_et_fortegn_som_ikke_er_et_heltall` og `test_et_antall_som_er_true`. Koden stoppet dem alt |
+| BL3 | lav | `setning_om_samme_vei` bruker `.get` for `siste_5_kunne_telles`, der `ki_eksempel.py` før brukte `[...]` | Står, med en kommentar og en test: med `[...]` ville kontrollen kastet `KeyError` for et grunnlag uten feltet. Nå stopper den setningen |
+| BL1 | lav | Koden og grunnen i loggen sier punkt 5, FR-603 sier punkt 6 | Rettet: punkt 6 i FR-603 sier at grunnen i loggen har tallet 5, og docstringene i `ki_kontroll.py` og `ki_formene.py` sier det samme. Ført i endringsloggen |
+| AK2 | lav | Setningene som har bestått, sto ikke som egen liste i testfila | Rettet: `DE_SOM_HAR_BESTAATT` med de 29 setningene, og fire tester over lista |
+| BL2 | lav | Verdier i `Form` som ikke brukes, og `_RETNINGSORDENE` importert som privat navn fra `ki_prompt.py` | Åpent, lavt. *Forslag:* la stå til prompten endres (spørsmål 8), og gi da navnet uten understrek |
+| BL4 | lav | Ingen grense for hvor mange grunner en lang tekst gir | Åpent, lavt. Hver grunn er klippet til 60 tegn av setningen. *Forslag:* en grense på antallet i en egen liten story hvis loggen viser lange grunner |
+| GT3 | lav | «Signalet har Ingen retning.» med stor I stoppes, mens «Positiv» med stor P består | Åpent, lavt. Ingen tekst i loggen har den. *Forslag:* avgjøres med spørsmål 8, der prompten gir setningen ordrett |
+| GT4 | lav | Hvitt rom fra Unicode, som hardt mellomrom, leses som mellomrom og kan nå siden | Åpent, lavt. *Forslag:* la kontrollen bare godta vanlig mellomrom og linjeskift, i en egen liten story |
+| AK3 | lav | Storyen nevner styrken, men styrken har ingen form | Åpent: spørsmål 1 |
+
+Mutasjonen for TH1 ble prøvd i arbeidsmappa 01.12 kl. 00:27 og tatt bort
+igjen, og er ikke committet: med `grunner += _dagene(tekst)` byttet med en tom
+liste feilet testen, og uten mutasjonen består den. Etter rettingene har
+`tests/test_formene_10_16.py` 330 tester (230 før gjennomgangen). Kjørt 01.12
+kl. 00:28–00:29, én om gangen: `test_formene_10_16` 330 bestått,
+`test_ki_modell` 571, `test_ki_teksten_forklarer` og `test_ruff` 78,
+dokumenttestene med `test_designforslaget` 123, `test_kvalitetssikring` og
+`test_dokumenttestene` 30, og testen i `test_omsetning` som leser `malinger.md`.
 
 ## Det som ikke gjøres
 
@@ -224,6 +262,29 @@ to gjennomgangene). **Én økt:** nei, trolig to.
    endret: den sier at tall med prikket strek er sjekket, ikke hvordan.
    *Forslag:* la den stå.
 
+7. **Merket kreves ordrett, men prompten gir det ikke ordrett (GT1, middels,
+   åpent).** Kontrollen godtar bare «Grensene er ikke målt på denne aksjen.»
+   Prompten sier, i `UTENFOR` i `src/ki_prompt.py`: «Si at grensene ikke er
+   målt på denne aksjen.» Ingen modell er prøvd med det, og ingen av de 214
+   tekstene har merket. Skriver modellen setningen med andre ord, stoppes
+   teksten, og i verste fall får ingen egen aksje utenfor målingen KI-tekst.
+   Da kommer heller ikke teksten story 10.18 venter på. *Forslag:* prompten gir
+   setningen ordrett, som ordlyden om hovedindeksen. Det er en ny
+   promptversjon, og ingen modell kan prøves i denne storyen, så det krever
+   gruppens svar.
+8. **Prompten er urørt og ber fortsatt om mer enn formene (GT2, middels,
+   åpent).** Reglene i prompten sier blant annet «Du kan vise til dem, for
+   eksempel «se endringen i tabellen»», «Skriv «ingen sjekk» bare når styrken
+   er 0» og «Du kan forklare regelen, for eksempel at en sjekk ikke ga
+   utslag». En tekst som følger dem, stoppes av punkt 5. Prompten gir heller
+   ingen form for retningen: setningene kontrollen godtar, er dem tekstene i
+   loggen har, og de er målt, ikke gitt. 214 av 214 gjelder bare `lokal`,
+   `gemma4:e4b`, som har skrevet alle tekstene. For en annen tjeneste kan mange
+   tekster bli stoppet, og omfanget er ikke målt. *Forslag:* en ny
+   promptversjon som sier at teksten bare kan ha formene, gir setningen om
+   retningen ordrett og tar ut linjene som inviterer til andre setninger. Til
+   gruppen har svart, står kontrollen som den er.
+
 ## Grenser
 
 - Testene kaller ingen modell og gjør ingen nettkall (AD-8). Basen leses
@@ -244,5 +305,6 @@ to gjennomgangene). **Én økt:** nei, trolig to.
 - [x] Hjelpen, FR-603, endringsloggen og sporingen sier det kontrollen gjør
 - [x] Bildene er tatt på nytt, og avtrykkene er regnet ut
 - [x] `ruff check` og `ruff format --check` er grønne
-- [ ] Gjennomgangen med fire roller er tatt, og regel 25 holder
+- [x] Gjennomgangen med fire roller er tatt 01.12: 0 høye, 4 på middels og 10 lave
+- [ ] Regel 25 holder: GT1 og GT2 på middels står åpne som spørsmål 7 og 8, og storyen er stoppet for fletting til gruppen har svart
 - [ ] CI er grønn, og PR-en er flettet låst til head-en
