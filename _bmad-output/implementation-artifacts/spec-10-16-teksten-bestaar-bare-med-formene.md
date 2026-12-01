@@ -220,10 +220,94 @@ kl. 00:28–00:29, én om gangen: `test_formene_10_16` 330 bestått,
 dokumenttestene med `test_designforslaget` 123, `test_kvalitetssikring` og
 `test_dokumenttestene` 30, og testen i `test_omsetning` som leser `malinger.md`.
 
+## Svarene 01.12 og promptversjon 7
+
+Gruppen svarte 01.12 kl. 10:07 på spørsmål 1–8 (instruksjonen kl. 12:48 i
+`docs/ai-prompts/2026-12-01.md`, steg 2). Rådet anbefalte alle. Spørsmål 1–6
+tas som foreslått. Spørsmål 7 og 8 gir en ny promptversjon, med gruppens ord:
+«prompten sier at teksten bare kan ha formene; hver form gis ordrett, også
+«Grensene er ikke målt på denne aksjen.» og en form for retningen; linjene som
+ber om andre setninger, tas ut. Kontrollen og formene skal stemme med
+prompten. Testen skal feile før rettingen. Hjelpen, bildene og avtrykkene
+følger med.»
+
+### Det som er slått opp
+
+- **Versjonen i driften.** `PROMPTVERSJON` brukes tre steder: i raden
+  `lag_ki_rad_med_slag` og `_uten_tekst` lager i `src/ki_modell.py`, og i
+  `_rad_uten_kall` i `src/ki_tekst.py`. `lag_ki_tekster` lager bare raden for en
+  aksje som mangler den (`logg.les(...) is not None` hoppes over), og bare for
+  inneværende børsdag (`skrivbar() != dato` stopper steget). En ny versjon
+  lager derfor ingen tekst på nytt for en dag som alt har en (AD-7): den
+  første kveldshentingen etter at koden er på main, og etter at den ekte
+  versjonen er startet på nytt, skriver radene sine med versjon 7. Eldre rader
+  står med versjon 2, 3, 5 og 6.
+- **Visningen** (`src/ki_visning.py`) leser ikke versjonen for teksten om én
+  aksje. `for_promptversjon` gjelder bare teksten om dagen (`dag-1`).
+  Innstillingene, hjelpetekstene og malene nevner ikke versjonen. Loggen
+  lagrer den som tekst (`lagring_sqlite.py`), uten liste over lovlige verdier.
+- **Demoen.** Hver rad i `src/demo_ki_tekster.json` har promptens avtrykk
+  (`promptavtrykk` i `src/demo_ki.py`), og testene avviser en rad med et annet
+  avtrykk. Radene må derfor lages på nytt når prompten endres. De som står nå,
+  er skrevet av `gemma4:e4b`.
+- **Dokumentene.** `prd.md` (FR-603 og FR-605) og `docs/hjelp.md` nevner ikke
+  versjonsnummeret. «Hva som sendes» i `docs/kilder-og-rettigheter.md` gjelder
+  grunnlaget, som ikke endres: modellen får de samme opplysningene som før.
+- **Linjene som ber om andre setninger**, i `REGLER` i versjon 6: «Forklaringen
+  skal være lett å forstå for en som ikke kjenner reglene.», «Si med vanlige ord
+  hva sjekken måler og hva den ga», «Beskriv hver sjekk slik fortegnet står i
+  opplysningene», «Når du sier noe om én sjekk, bruk navnet på sjekken», «Skriv
+  «ingen sjekk» bare når styrken er 0», «Når du nevner flere sjekker, ta dem i
+  rekkefølgen», «Når retningen er Ingen, skriv at signalet ikke har noen
+  retning», «Du kan vise til dem, for eksempel «se endringen i tabellen»», «Du
+  kan forklare regelen, for eksempel at en sjekk ikke ga utslag», «Når du
+  forklarer regelen, bruk «fordi»» og «Etter «fordi» står «ikke» foran verbet».
+- **Kontrollen krever ingenting utover formene.** Punkt 1–4 og `_moenstrene`
+  stopper bare; ingen av dem krever at teksten har en bestemt setning. Punkt 5
+  krever heller ikke fullstendighet (svaret på spørsmål 2).
+
+### Det som gjøres
+
+1. **Formene er kilden, og prompten bygges av dem.** `src/ki_formene.py` får
+   også ordlydene om hovedindeksen og setningen om de siste 20 børsdagene, og
+   importerer ingen andre moduler i appen. `src/ki_prompt.py` henter formene
+   derfra og setter dem inn i reglene, så prompten og kontrollen ikke kan si
+   ulikt. Navnene i `ki_prompt.py` står, så de som importerer dem, virker som
+   før.
+2. **Promptversjon 7.** Reglene sier at teksten bare kan ha setningene i
+   lista, ordrett, hver høyst én gang, og ingen andre. Lista har de ni formene
+   for sjekkene, én setning for hver retning («Signalet har en positiv
+   retning.», negativ og blandet, og «Signalet har ingen retning.»), merket,
+   ordlyden om hovedindeksen og setningene om de tre mønstrene. Merket gis
+   ordrett i linja prompten får for en egen aksje utenfor målingen. Linjene over
+   er tatt ut. Forbudene mot råd, spådommer, årsaker, bransjen og varigheten
+   står, fordi de ikke ber om noen setning.
+3. **Kontrollen følger prompten.** «Signalet har ikke noen retning.» er ikke
+   lenger en form, fordi prompten ikke gir den og ingen tekst i loggen har den.
+   **Ett unntak:** retningen med stor forbokstav, «Signalet har en Positiv
+   retning.», består fortsatt, selv om prompten gir den med liten. Feltet i
+   opplysningene heter «Positiv», modellen har kopiert det i tekster som har
+   bestått, og setningen sier det samme. Uten unntaket ville tekster fra
+   versjon 6 som har bestått, ikke lenger bestå i prøven i §58, og en riktig
+   tekst ville bli stoppet for en stor bokstav. Det er et valg, ikke et
+   spørsmål: gruppen kan ta det ut når versjon 7 har gått en stund.
+4. **Eksempelskriveren** (`src/ki_eksempel.py`) skriver setningen om retningen
+   etter sjekkene, som prompten ber om. Demotekstene lages på nytt.
+5. **Testene** feiler før rettingen: prompten gir hver form ordrett, hver form
+   prompten gir, består punkt 5 med et passende grunnlag, kontrollen godtar
+   ingen form prompten ikke gir (utenom unntaket), og linjene over står ikke
+   lenger i reglene.
+6. **Dokumentene**, bildene og avtrykkene følger med.
+7. **Prøvekjøringen (steg 3) forberedes, men kjøres ikke her:** et skript ved
+   siden av `proeve-10-16-formene-mot-basen.py` som lager tekstene for de tre
+   siste børsdagene i en kopi av basen med `gemma4:e4b`, uten å skrive i
+   kopien.
+
 ## Det som ikke gjøres
 
 - Ingen tekst lages på nytt, og ingen rad i KI-loggen endres.
-- Prompten endres ikke, så promptversjonen står som 6.
+- Prompten endres ikke, så promptversjonen står som 6. *Rettet 01.12:* etter svarene på spørsmål 7 og 8
+  er promptversjonen 7, se «Svarene 01.12 og promptversjon 7».
 - Ingen modell kalles, og ingen migrasjon lages.
 - Teksten om dagen har alt lukkede former (`kontroller_dagen`) og røres ikke.
 
@@ -234,13 +318,16 @@ dokumenttestene med `test_designforslaget` 123, `test_kvalitetssikring` og
    tekstene sier den. «Styrken er 2.» stoppes derfor, og A1 («Signalet har
    styrke 3.») med den. *Forslag:* la det stå. En form for styrken krever en
    ny promptversjon, og siden viser styrken selv.
+   *Svar 01.12 kl. 10:07:* som foreslått: styrken får ingen form, og en setning om styrken stoppes. Rådet anbefalte det.
 2. **Rekkefølgen og fullstendigheten kreves ikke.** En tekst med bare to av
    sjekkene, eller med sjekkene i en annen rekkefølge, består. Alle de 198
    tekstene har de tre sjekkene først og i rekkefølge, så et krav ville ikke
    stoppet noen av dem. *Forslag:* la det stå: en tekst som sier mindre, sier
    ikke noe galt.
+   *Svar 01.12 kl. 10:07:* som foreslått: rekkefølgen og fullstendigheten kreves ikke. Rådet anbefalte det.
 3. **Hver form høyst én gang, og en tom tekst består ikke.** *Forslag:* la
    det stå.
+   *Svar 01.12 kl. 10:07:* som foreslått: hver form står høyst én gang, og en tom tekst består ikke. Rådet anbefalte det.
 4. **Eldre promptversjoner i visningen.** Ingen av de 75, 150 og 48 tekstene
    med versjon 2, 3 og 5 som har bestått, består den nye kontrollen, fordi de
    har friere setninger. *Forslag:* visningen endres ikke, og radene vises som
@@ -249,6 +336,7 @@ dokumenttestene med `test_designforslaget` 123, `test_kvalitetssikring` og
    eldre rader. *Alternativet:* visningen viser bare rader med dagens
    promptversjon, eller prøver formene selv. Da mister 273 rader teksten sin
    på eldre datoer.
+   *Svar 01.12 kl. 10:07:* som foreslått: visningen endres ikke, og rader som har bestått, vises som før. Rådet anbefalte det.
 5. **Eldre tester som bare sier at en fri tekst stoppes.** Noen eldre tester
    sier bare at en tekst ikke består, uten å se på grunnen: 9 linjer i
    `tests/test_ki_modell.py`, 8 i `tests/test_ki_teksten_forklarer.py` og 2 i
@@ -257,11 +345,12 @@ dokumenttestene med `test_designforslaget` 123, `test_kvalitetssikring` og
    *Forslag:* en egen liten story som lar dem se på grunnen fra punktet sitt,
    eller som tar ut det i punkt 1–4 som punkt 5 nå dekker. Ikke i denne
    storyen, fordi den ikke fjerner eldre kode.
+   *Svar 01.12 kl. 10:07:* som foreslått, og de svakere eldre testene blir en liten story i backlog. Rådet anbefalte det.
 6. **Hjelpeteksten bak «?».** `docs/hjelp.md` sier hva kontrollen gjør nå.
    Teksten bak «?» ved «Signalet forklart» (`src/hjelpetekster.py`) er ikke
    endret: den sier at tall med prikket strek er sjekket, ikke hvordan.
    *Forslag:* la den stå.
-
+   *Svar 01.12 kl. 10:07:* som foreslått: teksten bak «?» står. Rådet anbefalte det.
 7. **Merket kreves ordrett, men prompten gir det ikke ordrett (GT1, middels,
    åpent).** Kontrollen godtar bare «Grensene er ikke målt på denne aksjen.»
    Prompten sier, i `UTENFOR` i `src/ki_prompt.py`: «Si at grensene ikke er
@@ -272,6 +361,7 @@ dokumenttestene med `test_designforslaget` 123, `test_kvalitetssikring` og
    setningen ordrett, som ordlyden om hovedindeksen. Det er en ny
    promptversjon, og ingen modell kan prøves i denne storyen, så det krever
    gruppens svar.
+   *Svar 01.12 kl. 10:07:* en ny promptversjon i `src/ki_prompt.py`, der hver form gis ordrett, også «Grensene er ikke målt på denne aksjen.» Se «Svarene 01.12 og promptversjon 7». Rådet anbefalte det.
 8. **Prompten er urørt og ber fortsatt om mer enn formene (GT2, middels,
    åpent).** Reglene i prompten sier blant annet «Du kan vise til dem, for
    eksempel «se endringen i tabellen»», «Skriv «ingen sjekk» bare når styrken
@@ -284,6 +374,7 @@ dokumenttestene med `test_designforslaget` 123, `test_kvalitetssikring` og
    promptversjon som sier at teksten bare kan ha formene, gir setningen om
    retningen ordrett og tar ut linjene som inviterer til andre setninger. Til
    gruppen har svart, står kontrollen som den er.
+   *Svar 01.12 kl. 10:07:* en ny promptversjon i `src/ki_prompt.py`: prompten sier at teksten bare kan ha formene, hver form gis ordrett, også en form for retningen, og linjene som ber om andre setninger, tas ut. Kontrollen og formene skal stemme med prompten. Se «Svarene 01.12 og promptversjon 7». Rådet anbefalte det.
 
 ## Grenser
 
