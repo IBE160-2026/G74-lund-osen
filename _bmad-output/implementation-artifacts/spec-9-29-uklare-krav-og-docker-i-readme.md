@@ -1,0 +1,130 @@
+---
+title: 'Story 9.29: fem krav der dokumentene var uklare, og Docker i README-en'
+type: 'docs'
+created: '2026-12-02'
+status: 'in-progress'
+route: 'dispatch'
+baseline_commit: '24c52099'
+context:
+  - '{project-root}/CLAUDE.md'
+  - '{project-root}/_bmad-output/planning-artifacts/prds/prd-G74-lund-osen-2026-09-20/prd-sporing.md'
+---
+
+Skrevet 02.12 etter instruksjonen 01.12 kl. 22:14 i `docs/ai-prompts/2026-12-02.md`
+og gruppens svar 01.12 kl. 22:14. Rådet anbefalte én dokumentrunde etter
+brukertest 2, 04.12, og gruppen valgte å rette før testen. Spesifikasjonen er
+første commit på grenen.
+
+## Storyen
+
+Som **sensor som holder appen opp mot kravene i PRD-en** vil jeg at kravet,
+tabellen i §2 og sporingen sier det samme om hva som er bygget, og at README-en
+viser kommandoen for demoen i Docker, så jeg ikke må lete eller gjette.
+
+En dokumentstory: ingen kode i `src/` endres. Ingen migrasjon, ingen API-kall
+og ingen modell.
+
+## Det som er slått opp
+
+Slått opp 02.12 på `24c52099`, før noe ble skrevet (regel 3).
+
+1. **PRD-en, §2 og sporingen har de samme 61 funksjonelle kravene**, og
+   statusen i sporingen følger tabellen i §2 for alle 61
+   (`test_statusen_er_regnet_av_tabellen_i_2` i
+   `tests/test_prd_sporing_9_20.py`).
+2. **FR-414.** Kravet begynner med «*Ikke i v1. …*» og sier siden 01.12 at
+   tabellen og kommandoen finnes i koden, men at ingen dato vises i appen før
+   FR-207 er bygget. Raden i §2 er «senere» og «nei», låst av
+   `tests/test_prd_9_11.py` etter gruppens svar 12.11. Sporingen sier «senere»,
+   story 2.14 og «ingen» tester, men `tests/test_eksdato_2_14.py` finnes og
+   nevner kravet. Story 2.14 er done i sprintstatusen.
+3. **FR-108.** Kravet sier at oversikten ikke har noe filter, uten å si at
+   filteret ble tatt bort. Raden i §2 er «Filter på signalet, tatt bort 11.11»,
+   «ekstra» og «nei», og den er låst ordrett av `tests/test_prd_9_11.py`, som
+   også bare godtar «kjerne», «ekstra» og «senere» i kolonnen. Sporingen sier
+   «tatt bort». Filteret ble tatt bort 11.11 i story 8.26 (Rettet-linja under
+   story 8.11 i `epics.md`). Ordene «tatt bort» står ellers ingen steder i
+   `prd.md`, så PRD-en har ingen form for et krav som er tatt bort.
+4. **FR-408.** Raden «KI-tekst for små hull, 1–3 kvelder» er «senere» og «nei»
+   i §2, og avsnittet under tabellen og §8 sier det samme. Selve kravet i §4.4
+   nevner ikke små hull. FR-209 og FR-608 har formen «… er ikke i v1, men kan
+   komme senere (§2)» i kravet.
+5. **FR-204 og FR-702.** Sporingen sier «bygget», «levert før nedbrytingen» og
+   testfiler, uten story. «FR Coverage Map» i `epics.md` sier at FR-204 kom med
+   `aksjedetalj.py` i `076bb12`, pluss `app.py` og `src/templates/`, og FR-702
+   med `signalberegning.py` i `01af1a5`. Slått opp i git: `076bb12` er fra
+   2026-09-21 og har `src/aksjedetalj.py` og `tests/test_aksjedetalj.py`;
+   `6888012` er fra 2026-09-21 og har ruta, malen `aksje.html` og
+   `tests/test_app.py`; `01af1a5` er fra 2026-09-20 og har `NOYTRALSONE = 0.02`
+   i `src/signalberegning.py`, med testene ved siden av koden.
+   `ARCHITECTURE-SPINE.md` merker det som fantes før arkitekturen, slik:
+   `[ADOPTED 2026-09-20/21]` i overskriften, og «Opphav: commit …» under.
+6. **README-en har ingen Docker-kommando.** «Til faglærer» viser til
+   dobbeltklikket og lenker til «Med Docker Desktop» i `docs/installasjon.md`.
+   Kommandoene for demoen står der, i steg 5 og 7:
+   `docker compose up --build demo` og `docker compose --profile demo down`.
+   Installasjonen sier også at den ekte versjonen trenger en gratis nøkkel fra
+   EODHD, og at Ollama i Docker trenger et grafikkort fra NVIDIA, eller en egen
+   nøkkel til en KI-tjeneste.
+7. **Grunnen til Docker i README-en:** innleveringen er «kildekode og docker
+   fil», sagt av faglærer 21.09 (`docs/reflection-log.md`, «Hva faglærer sa»,
+   punkt 2, og `docs/innlevering.md`).
+
+## Det som gjøres
+
+PRD-en har bare gjeldende tekst (regel 19), så teksten endres der den står, og
+den gamle teksten føres ordrett i `prd-endringslogg.md`, med én Endret-linje
+per krav.
+
+- **FR-414:** raden i sporingen viser `tests/test_eksdato_2_14.py`, med at den
+  tester tabellen og kommandoen fra 2.14, og at visningen i appen er senere til
+  FR-207 er bygget. Kravet og raden i §2 er alt riktige og står.
+- **FR-108:** kravet får en første linje i kursiv, som kravene som ikke er i
+  v1 har: «*Tatt bort 11.11.2026 (story 8.26). Kravet sier hva oversikten har i
+  stedet (§2).*» Avsnittet under tabellen i §2 får én setning om at filteret
+  var ekstra og ble tatt bort, så raden står som «ekstra» og «nei». Raden i §2
+  og sporingen er alt riktige og står. **Formen er valgt fordi PRD-en ikke har
+  noen annen:** en linje i kursiv øverst er det de fem kravene som ikke er i
+  v1, alt har, og en ny status i §2 ville endret testen som låser raden.
+- **FR-408:** kravet får én setning etter avsnittet om signalet i ettertid:
+  «KI-tekst for små hull, 1–3 kvelder uten henting, er ikke i v1, men kan komme
+  senere (§2).»
+- **FR-204 og FR-702:** cellen for storyene i sporingen sier «levert før
+  nedbrytingen `[ADOPTED <dato>]`, commit …», og «Slik leses kolonnene» sier hva
+  merket betyr. Ingen ny story.
+- **README-en:** en kort blokk «Med Docker» under «Til faglærer», med de to
+  kommandoene for demoen ordrett fra installasjonen, adressen, og én setning om
+  nøkkelen fra EODHD og om KI-teksten i Docker. Dobbeltklikket står som før.
+- Storyen føres i `epics.md`, sprintstatusen, `docs/skjermene.md` og
+  `docs/vurderingsmatrise.md`.
+
+## Det som ikke gjøres
+
+- Ingen kode i `src/`. Ingen test endres, utenom avtrykk hvis en test krever
+  det.
+- Docker bygges og startes ikke. README-prøven tas 05.–07.12 på en PC som
+  aldri har hatt repoet.
+- SM-1 og linja om brukertesten i README-en tas etter brukertest 2.
+- De ti andre kravene som er «levert før nedbrytingen», har storyer i
+  sporingen og får ikke merket.
+
+## Spørsmål til gruppen
+
+Ingen før gjennomgangen.
+
+## Grenser
+
+- `data/`, `.env` og den private arbeidsmappa røres ikke. Den ekte versjonen
+  startes ikke, og kveldsjobben og databasekopiene røres ikke.
+- Testen som låser svaret 12.11 om FR-414 i §2, skal bestå uendret.
+
+## Kontroll
+
+- [x] Spesifikasjonen er første commit på grenen
+- [ ] Hver påstand over er slått opp mot filene
+- [ ] FR-414, FR-108, FR-408, FR-204 og FR-702: kravet, §2 og sporingen sier det samme
+- [ ] Hver endring i `prd.md` har en Endret-linje i endringsloggen med den gamle teksten ordrett
+- [ ] README-en har blokken «Med Docker», med kommandoene ordrett fra installasjonen
+- [ ] Dokumenttestene er grønne, og testen som låser svaret 12.11, er ikke endret
+- [ ] Gjennomgangen med fire roller er tatt
+- [ ] CI er grønn, og PR-en er flettet låst til head-en
