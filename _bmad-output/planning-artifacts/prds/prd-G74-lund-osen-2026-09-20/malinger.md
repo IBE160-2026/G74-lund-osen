@@ -2,7 +2,7 @@
 title: "Målinger — grunnlaget for PRD-en"
 status: aktiv
 created: 2026-09-20
-updated: 2026-12-01T00:11
+updated: 2026-12-01T13:26
 ---
 
 # Målinger — grunnlaget for PRD-en
@@ -6200,3 +6200,27 @@ Alle 214 med promptversjon 6 er skrevet av én tjeneste og én modell: `lokal`, 
 Tekstene med eldre promptversjoner har friere setninger og stoppes alle av punkt 5, «setningen … er ikke en av formene»: 75 av 75 og 150 av 150 bare av det punktet, og 27 av 48 med versjon 5. De 21 andre med versjon 5 stoppes også av regelen om tall som er 0 fra story 10.10 («1: mønsteret …»), som før 10.16. Radene endres ikke, og visningen er ikke endret (spørsmål 4 i spesifikasjonen).
 
 Samme prøve ble kjørt 30.11 kl. 21:46 fra et skript utenfor repoet, før kveldens siste kjøringer: da hadde 198 tekster med promptversjon 6 bestått, og alle 198 besto.
+
+## 59. Prøvekjøringen av prompten versjon 7, for 26.11–30.11 (2026-12-01)
+
+**Metode.** Story 10.16, gruppens svar 01.12 kl. 10:07 på spørsmål 7 og 8 (spesifikasjonen `spec-10-16-teksten-bestaar-bare-med-formene.md`): promptversjon 7 sier at teksten om én aksje bare kan ha formene, og gir hver form ordrett, også setningen om retningen og «Grensene er ikke målt på denne aksjen.» Prøven svarer på om Gemma skriver tekster som består kontrollen (§58) med den nye prompten.
+
+Kjørt med `_bmad-output/implementation-artifacts/proeve-10-16-promptversjon-7-med-gemma.py`, med `--med-merke 5`, fra worktreen for grenen på `53ee3b24`, mot en kopi av `data/db/ose.db` i en midlertidig mappe utenfor repoet og utenfor `ose-kopier`. Kopien ble åpnet med `mode=ro`, ingenting ble skrevet i den, og den ble slettet etterpå. For hver rad i `ki_logg` med slaget `aksje` på de tre siste børsdagene ble grunnlaget i raden, slik det ble sendt den kvelden, sendt gjennom `lag_ki_rad` med Gemma i Ollama. De nye tekstene ble ikke lagret, og ingen tekst står her (regel 16). Ingen nøkkel til skytjenestene eller EODHD var satt i prosessen, skriptet stopper nettkall utenom Ollama på maskinen, og EODHD ble ikke kalt. sha256 for `data/db/ose.db` var den samme før og etter (`5d7cdc1b…f71b`), og kopien var lik den og uendret
+
+| | §59, versjon 7 |
+|---|---:|
+| Kjørt | 13:18:17–13:19:56 |
+| Børsdager | 3 (26.11, 27.11 og 30.11) |
+| Tekster laget | 54 av 54 |
+| Besto kontrollen | 54 |
+| Stoppet av kontrollen | 0 |
+| Modellen feilet | 0 |
+| Merket «Utenfor målingen» i grunnlaget | 0 |
+| Med merket lagt til i grunnlaget (`--med-merke`): laget, besto, med setningen om grensene | 5, 5, 5 |
+| Tid i alt | 99,0 s |
+| Median tid per tekst | 1,40 s |
+| Lengste kall | 17,9 s (kall nr. 1) |
+
+`lokal`, `gemma4:e4b`, 18 tekster per dag. Radene som sto for de tre dagene, hadde alle promptversjon 6. Ingen av dem har merket i grunnlaget, så `--med-merke 5` sendte de fem første radene 30.11 én gang til med merket lagt til, og de er telt for seg. Ollama kjørte i Docker, og slapp modellen etterpå.
+
+Prøven gjelder bare den lokale modellen, tre børsdager og 54 grunnlag. Gemini, Anthropic og OpenAI er ikke prøvd med versjon 7. Demotekstene ble laget på nytt kl. 13:20 med samme modell og prompt: 13 besto og 0 ble stoppet, på 30,8 s.
