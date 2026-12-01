@@ -97,5 +97,6 @@ def test_med_docker_sier_det_installasjonen_sier_om_noekkelen_og_grafikkortet():
     assert "gratis nøkkel fra EODHD" in linja
     assert "grafikkort fra NVIDIA eller en egen nøkkel" in linja
     installasjonen = _les(ROT / "docs/installasjon.md")
-    assert "grafikkort fra NVIDIA" in installasjonen
+    assert "Lag en gratis bruker hos [EODHD]" in installasjonen
+    assert "grafikkort fra NVIDIA" in installasjonen and "Uten det starter ikke Ollama i Docker" in installasjonen
     assert "Egen nøkkel til Gemini, Anthropic eller OpenAI" in installasjonen

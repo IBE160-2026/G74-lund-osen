@@ -5995,7 +5995,7 @@ Som **bruker som følger en aksje sent en børsdag** vil jeg at appen sier at ak
 
 ### Story 9.29: Fem krav der dokumentene var uklare, og Docker i README-en
 
-*Lagt til 2026-12-02, etter instruksjonen 01.12 kl. 22:14 i `docs/ai-prompts/2026-12-02.md` og gruppens svar 01.12 kl. 22:14.* Rådet anbefalte én dokumentrunde etter brukertest 2, 04.12, og gruppen valgte å rette før testen. En dokumentstory uten kodeendring. Spesifikasjonen står i `_bmad-output/implementation-artifacts/spec-9-29-uklare-krav-og-docker-i-readme.md`.
+*Lagt til 2026-12-02, etter instruksjonen 01.12 kl. 22:14 i `docs/ai-prompts/2026-12-02.md` og gruppens svar 01.12 kl. 22:14.* Rådet anbefalte én dokumentrunde etter brukertest 2, 04.12, og gruppen valgte å rette før testen. En dokumentstory uten kode i `src/`, med én ny testfil. Spesifikasjonen står i `_bmad-output/implementation-artifacts/spec-9-29-uklare-krav-og-docker-i-readme.md`.
 
 Som **sensor som holder appen opp mot kravene i PRD-en** vil jeg at kravet, tabellen i §2 og sporingen sier det samme om hva som er bygget, og at README-en viser kommandoen for demoen i Docker, så jeg ikke må lete eller gjette.
 

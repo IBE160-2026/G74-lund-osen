@@ -2,7 +2,7 @@
 title: 'Story 9.29: fem krav der dokumentene var uklare, og Docker i README-en'
 type: 'docs'
 created: '2026-12-02'
-status: 'in-progress'
+status: 'review'
 route: 'dispatch'
 baseline_commit: '24c52099'
 context:
@@ -135,7 +135,7 @@ påstander og testhull: 2 høye, 4 på middels og 8 lave.
 |---|---|---|---|
 | GT1 | høy | «(story 8.26)» i FR-108 brøt testen som holder storynumre ute av `prd.md` | Rettet: storynummeret står bare i endringsloggen |
 | GT2 | høy | Blokken «Med Docker» var et femte punkt med tomme linjer og kodebokser, og brøt fem tester i `tests/test_docker.py` | Rettet: et underpunkt på én linje, uten kodebokser og uten nye lenker |
-| AK1 | middels | Et femte punkt og kodebokser stred mot gruppens svar 29.10 og 08.11, og spesifikasjonen sa at ingen test endres | Rettet med GT2: de to svarene står, og ingen test som fantes, er endret. Formen står som spørsmål 1 |
+| AK1 | middels | Et femte punkt og kodebokser stred mot gruppens svar 29.10 og 08.11, og spesifikasjonen sa at ingen test endres | Delvis rettet: de fire punktene står, og ingen test som fantes, er endret. Står åpent som spørsmål 1 |
 | TH1 | middels | «Ikke endret av en story siden» stemte ikke for FR-204, som story 8.6 endret | Rettet: «ingen story har dem under «Oppfyller»», og 8.6 er nevnt i endringsloggen |
 | TH2 | middels | «Tatt bort 11.11.2026» sa ikke hva datoen var dato for; på main kom det 12.11 | Rettet: «etter gruppens ønske 11.11.2026», og endringsloggen har begge datoene |
 | TH3 | middels | Ingen test holdt kommandoene i README-en like dem i installasjonen | Rettet: `test_med_docker_har_kommandoene_fra_installasjonen` |
@@ -148,16 +148,62 @@ påstander og testhull: 2 høye, 4 på middels og 8 lave.
 | TH5 | lav | FR-608 har «(§2, §8)», og `6888012` står ikke i kartet | Rettet her og i endringsloggen |
 | TH6 | lav | Forbeholdet om «kildekode og docker fil» manglet | Rettet i punkt 7 |
 
+## Den smale gjennomgangen av rettingene (02.12)
+
+Den samme leseren, bare med lesing, gikk gjennom `06de3dc8..1f909be8`: 0 høye,
+1 på middels og 6 lave står etter rettingene.
+
+- **GT1 og GT2 (høye)** er rettet. Leseren fant ingen eldre test som så ut til
+  å feile; `uv run pytest --dokumentene` fant likevel én, se spørsmål 1.
+- **AK1 (middels)** er delvis rettet og står åpent som spørsmål 1. Tabellen
+  over sa «Rettet med GT2», og det var for sterkt.
+- **TH1, TH2 og TH3 (middels)** er rettet.
+- **R-1 (lav):** storyen i `epics.md` sa «uten kodeendring», men en testfil er
+  ny. Rettet: «uten kode i `src/`, med én ny testfil». Avviket fra steg 5 i
+  bestillingen står i Utført-linja.
+- **R-2 (lav):** testen av setningen om nøkkelen og grafikkortet holdt mindre
+  enn den sa. Rettet: den krever også at installasjonen sier «Lag en gratis
+  bruker hos [EODHD]» og «Uten det starter ikke Ollama i Docker».
+- **R-3 (lav):** setningen i §2 sa ikke at filteret faktisk ble tatt bort.
+  Rettet. Kursivlinja i FR-108 har en dato, som raden i §2 hadde fra før; det
+  står.
+- **R-4 (lav):** underpunktet lener seg på lenkene i linja over og står etter
+  «Brukertesten». Står til spørsmål 1 er svart på.
+- **TH4 og resten av BL3 (lave)** står med grunn.
+
 ## Spørsmål til gruppen
 
-1. **«Med Docker» er et underpunkt, ikke en blokk med kodebokser.**
-   Bestillingen sier «en kort blokk «Med Docker» med kommandoene for demoen».
-   En blokk med kodebokser gir et femte punkt og kodebokser i README-en, mot
-   gruppens svar 29.10 kl. 19:36 og 08.11 kl. 11:24, og fem tester i
-   `tests/test_docker.py` måtte vært endret. Underpunktet har kommandoene
-   ordrett, i kodeformat på linja. *Forslag:* la det stå til README-prøven
-   05.–07.12 viser om en sensor finner kommandoene. *Alternativet:* en blokk
-   med kodebokser, med de fem testene endret og de to svarene erstattet.
+1. **«Med Docker» i README-en strider mot to eldre svar, og en test låser det
+   (AK1, middels, åpent).** Bestillingen sier «en kort blokk «Med Docker» med
+   kommandoene for demoen». Tre ting står i veien:
+   - Gruppens svar 29.10 kl. 19:36: «Til faglærer» er fire korte punkter.
+   - Gruppens svar 08.11 kl. 11:24 (story 3.5i): Docker er flyttet til
+     installasjonen, og `test_dobbeltklikket_staar_foerst_og_ikke_bak_en_pil` i
+     `tests/test_docker.py` krever at «docker compose» ikke står noe sted i
+     README-en.
+   - Steg 5 i bestillingen sier ingen kodeendring.
+
+   På grenen er «Med Docker» et underpunkt på én linje under «Prøv appen», med
+   de to kommandoene ordrett i kodeformat. Da står de fire punktene, men testen
+   over feiler (1 feilet, 3378 bestått og 7 hoppet over i
+   `uv run pytest --dokumentene` på `1f909be8`). Den er ikke endret, fordi den
+   låser et svar fra gruppen. Leseren satte avviket fra bestillingen til
+   middels: kommandoene står midt i et underpunkt, uten egen overskrift og uten
+   kopiknappen en kodeboks får, og det nyeste svaret har veket for to eldre
+   uten at gruppen har valgt det.
+   - **a)** Underpunktet som på grenen, og «docker compose» tas ut av lista i
+     den ene testen, med svaret som grunn. De fire punktene står.
+   - **b)** En blokk med kodebokser. Da endres den testen og fem til, og
+     svarene 29.10 og 08.11 erstattes for Docker.
+   - **c)** Ingen kommando i README-en: underpunktet viser bare til stegene i
+     installasjonen. Ingen test endres, men steg 3 i bestillingen oppfylles
+     ikke.
+
+   *Forslag:* a. Til gruppen har svart, flettes ikke storyen (regel 25).
+2. **Kravene kan flettes for seg.** De fem kravene i `prd.md` og sporingen har
+   ingen åpne funn på middels eller høy grad, og dokumenttestene for dem er
+   grønne. *Forslag:* vil gruppen ha dem inn før brukertest 2 uansett svaret på
+   spørsmål 1, tas README-linja ut av grenen og legges i en egen PR.
 
 ## Grenser
 
@@ -175,7 +221,7 @@ påstander og testhull: 2 høye, 4 på middels og 8 lave.
 - [x] `tests/test_uklare_krav_9_29.py` feilet før rettingen: 6 av 6 på `24c52099`
 - [x] Testen som låser svaret 12.11, er ikke endret
 - [x] Gjennomgangen med fire roller er tatt 02.12: 2 høye, 4 på middels og 8 lave
-- [ ] Den smale gjennomgangen av rettingene er tatt
-- [ ] Dokumenttestene er grønne
-- [ ] Spørsmål 1 er svart på
+- [x] Den smale gjennomgangen av rettingene er tatt 02.12: 0 høye, 1 på middels og 6 lave står
+- [ ] Dokumenttestene er grønne: 1 feilet, 3378 bestått og 7 hoppet over på `1f909be8`; den ene låser svaret 08.11 (spørsmål 1)
+- [ ] Spørsmål 1 (AK1, middels) og 2 er svart på. Storyen er stoppet uten fletting til da (regel 25)
 - [ ] CI er grønn, og PR-en er flettet låst til head-en

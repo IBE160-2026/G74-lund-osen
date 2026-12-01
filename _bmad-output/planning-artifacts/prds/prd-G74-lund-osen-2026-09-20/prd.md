@@ -2,7 +2,7 @@
 title: "PRD — OSE Signal"
 status: aktiv
 created: 2026-09-20
-updated: 2026-12-02T00:23
+updated: 2026-12-02T00:49
 ---
 
 # PRD — OSE Signal
@@ -291,8 +291,8 @@ da skal appen aldri si om salget var godt (NFR-06).
 KI-tekst for små hull står som senere, fordi den tar tid, krever kontroll, gir
 fare for å se framover, og gir mindre nytte bakover.
 
-Filteret på signalet (FR-108) var ekstra, og gruppen ba 11.11.2026 om at det
-ble tatt bort, så raden står som «ekstra» og «nei».
+Filteret på signalet (FR-108) var ekstra. Gruppen ba 11.11.2026 om at det ble
+tatt bort, og det ble tatt bort, så raden står som «ekstra» og «nei».
 
 Løsningen er en **webapplikasjon for PC**. Den er på norsk og kjører lokalt.
 Sidene virker også på smal skjerm, men en mobilapp er utenfor v1.
