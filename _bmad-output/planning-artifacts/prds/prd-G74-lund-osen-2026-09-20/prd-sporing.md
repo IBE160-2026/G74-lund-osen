@@ -2,7 +2,7 @@
 title: "Sporingen av PRD-en"
 status: aktiv
 created: 2026-11-17
-updated: 2026-12-01T13:04
+updated: 2026-12-02T00:15
 ---
 
 # Sporingen av PRD-en
@@ -34,11 +34,18 @@ stemmer med markørene i `prd.md`, eller hvis en lenke her ikke virker.
   stories ble skrevet («FR Coverage Map» i `epics.md`). Kravene som er
   kommet til etter 12.11, og UJ og SM, har storyene der de ble bygget eller
   skrevet. Hvert nummer finnes som «### Story X.Y» i `epics.md`.
+  FR-204 og FR-702 har ingen story, fordi de var bygget og testet før
+  nedbrytingen og ikke er endret av en story siden. De har opphavet slik
+  `ARCHITECTURE-SPINE.md` skriver det: `[ADOPTED <dato>]` og commiten koden og
+  testene kom i.
 - **Testene** er filene i `tests/` som nevner ID-en, og filene som tester
   oppførselen kravet beskriver, der de er funnet.
   `tests/test_prd_9_11.py` og `tests/test_prd_sporing_9_20.py` er ikke tatt
   med, fordi de sjekker teksten i PRD-en, ikke appen. «Ingen» betyr at ingen
   test er funnet. Suksessmålene som en person måler, har ingen test.
+  FR-414 står som «senere» og har likevel en testfil: tabellen og kommandoen
+  fra story 2.14 er bygget og testet, men ingen dato vises i appen før FR-207
+  er bygget.
 
 ## Tabellen
 
@@ -62,7 +69,7 @@ stemmer med markørene i `prd.md`, eller hvis en lenke her ikke virker.
 | FR-201 | §4.2 | bygget | levert før nedbrytingen; 2.9c, 8.0c, 8.2c, 8.5, 8.7, 8.14, 8.16, 8.18 | `tests/test_app.py`, `tests/test_demo.py`, `tests/test_perioder.py` |
 | FR-202 | §4.2 | bygget | levert før nedbrytingen; 8.7, 8.16 | `tests/test_demo.py`, `tests/test_sjekk_2_og_3_i_grafen_8_7.py` |
 | FR-203 | §4.2 | bygget, en del senere | 2.10, 5.2, 6.5, 7.2, 8.4, 8.5 | `tests/test_historikken.py`, `tests/test_investorsiden.py` |
-| FR-204 | §4.2 | bygget | levert før nedbrytingen | `tests/test_aksjedetalj.py`, `tests/test_app.py`, `tests/test_boersometer.py`, `tests/test_docker.py` |
+| FR-204 | §4.2 | bygget | levert før nedbrytingen `[ADOPTED 2026-09-21]`, commit `076bb12` og `6888012` | `tests/test_aksjedetalj.py`, `tests/test_app.py`, `tests/test_boersometer.py`, `tests/test_docker.py` |
 | FR-205 | §4.2 | senere | 8.4 | ingen |
 | FR-206 | §4.2 | bygget | 8.8 | `tests/test_signaldager.py` |
 | FR-207 | §4.2 | senere | 8.18 | ingen |
@@ -84,7 +91,7 @@ stemmer med markørene i `prd.md`, eller hvis en lenke her ikke virker.
 | FR-411 | §4.4 | bygget | 3.4, 3.4b, 3.4h, 8.18, 9.17 | `tests/test_app.py`, `tests/test_demo.py`, `tests/test_demo_ki.py`, `tests/test_indeks.py`, `tests/test_ki_visning.py`, `tests/test_utseende.py` |
 | FR-412 | §4.4 | bygget | 2.11, 2.12, 2.21, 2.22, 8.6, 8.11, 8.11c, 8.28, 9.27, 9.28 | `tests/test_de_15_mest_omsatte_8_28.py`, `tests/test_ferdige_lister.py`, `tests/test_ferdige_lister_8_11b.py`, `tests/test_ki_grunnlag.py`, `tests/test_kode_4_2_22.py`, `tests/test_lista.py`, `tests/test_statusene_9_27.py`, `tests/test_tatt_inn_9_28.py`, `tests/test_ut_og_inn_2_21.py`, `tests/test_valg.py` |
 | FR-413 | §4.4 | bygget | 2.13 | `tests/test_ferdige_lister_8_11b.py`, `tests/test_omsetning.py` |
-| FR-414 | §4.4 | senere | 2.14 | ingen |
+| FR-414 | §4.4 | senere | 2.14 | `tests/test_eksdato_2_14.py`, som tester tabellen og kommandoen fra 2.14; visningen i appen er senere til FR-207 er bygget |
 | FR-415 | §4.4 | bygget | 2.12, 8.22, 8.26 | `tests/test_bransjene_8_22.py`, `tests/test_foelg_en_aksje_8_22.py`, `tests/test_valg.py`, `tests/test_vis_meg_rundt_8_26.py` |
 | FR-416 | §4.4 | senere | 2.20 | ingen |
 | FR-501 | vedlegg A, 4.5 | utenfor v1 (plan A) | 6.3 | `tests/test_meldinger.py` |
@@ -103,7 +110,7 @@ stemmer med markørene i `prd.md`, eller hvis en lenke her ikke virker.
 | FR-607 | §4.6 | bygget | 2.18, 10.6, 10.10, 10.11 | `tests/test_ki_dagen.py`, `tests/test_rikere_ki_tekster.py`, `tests/test_rikere_ki_tekster_tillegg.py` |
 | FR-608 | §4.6 | bygget, en del senere | 9.6, 10.7, 10.8 | `tests/test_ki_tekst.py`, `tests/test_ki_tjenestene.py` |
 | FR-701 | §4.7 | bygget | levert før nedbrytingen; 8.9 | `tests/test_signalberegning.py` |
-| FR-702 | §4.7 | bygget | levert før nedbrytingen | `tests/test_signalberegning.py` |
+| FR-702 | §4.7 | bygget | levert før nedbrytingen `[ADOPTED 2026-09-20]`, commit `01af1a5` | `tests/test_signalberegning.py` |
 | FR-703 | §4.7 | bygget | levert før nedbrytingen; 8.9, 8.11, 8.11c | `tests/test_docker.py`, `tests/test_hjelpetekster.py` |
 | FR-704 | §4.7 | bygget | levert før nedbrytingen; 8.0c, 8.9 | `tests/test_hjelpetekster.py` |
 | FR-705 | §4.7 | bygget | levert før nedbrytingen; 8.0, 8.0c | `tests/test_app.py`, `tests/test_markedsoversikt.py`, `tests/test_signalberegning.py` |

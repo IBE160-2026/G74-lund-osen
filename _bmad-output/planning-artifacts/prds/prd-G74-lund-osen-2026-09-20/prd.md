@@ -2,7 +2,7 @@
 title: "PRD — OSE Signal"
 status: aktiv
 created: 2026-09-20
-updated: 2026-12-01T21:15
+updated: 2026-12-02T00:15
 ---
 
 # PRD — OSE Signal
@@ -290,6 +290,9 @@ da skal appen aldri si om salget var godt (NFR-06).
 
 KI-tekst for små hull står som senere, fordi den tar tid, krever kontroll, gir
 fare for å se framover, og gir mindre nytte bakover.
+
+Filteret på signalet (FR-108) var ekstra og ble tatt bort 11.11.2026, så raden
+står som «ekstra» og «nei».
 
 Løsningen er en **webapplikasjon for PC**. Den er på norsk og kjører lokalt.
 Sidene virker også på smal skjerm, men en mobilapp er utenfor v1.
@@ -615,6 +618,8 @@ ikke noe merke. Merket skjules når en sammenligning med en annen dag er valgt.
 - Med samme styrke, en forrige rad med grunn eller ingen forrige rad står ingenting.
 
 #### FR-108 — Filter på signalet
+
+*Tatt bort 11.11.2026 (story 8.26). Kravet sier hva oversikten har i stedet (§2).*
 
 Oversikten har ikke noe filter på signalet. Et filter med «Alle», «3 av 3
 positiv» og «3 av 3 negativ» ville ikke vist noe tabellen ikke alt viser under
@@ -1140,6 +1145,9 @@ rad med grunn, skrives over. Raden er merket i basen, får ingen KI-tekst, og
 KI-grunnlaget leser bare radene fra kvelden. En kommando regner radene i ettertid
 på nytt eller sletter dem, uten å røre radene fra kvelden. En feil stopper ikke
 hentingen (NFR-03).
+
+KI-tekst for små hull, 1–3 kvelder uten henting, er ikke i v1, men kan komme
+senere (§2).
 
 *Konsekvenser:*
 - Å skrive en vurdering fra kvelden for en tidligere børsdag gir en feil, utenom første henting i en tom base.
