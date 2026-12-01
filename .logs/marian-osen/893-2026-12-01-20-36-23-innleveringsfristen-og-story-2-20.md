@@ -17,3 +17,20 @@ Instruksjonen 01.12 kl. 20:13 i `docs/ai-prompts/2026-12-01.md`, med gruppens sv
 - Klokkeslettet for prosjektinnleveringen 15.12 er ikke bekreftet; gruppen spør faglærer.
 - Hvor refleksjonsrapporten leveres, er ikke kjent.
 - Åpent punkt 13 i `prd.md` og de andre dokumentene som sier at datoen er ukjent, er ikke endret, fordi instruksjonen sa at ingen andre filer endres.
+
+## 2026-12-01 kl. 21:01 — Marian Osen
+
+### Oppgave
+Instruksjonen 01.12 kl. 20:33 i `docs/ai-prompts/2026-12-01.md`, med gruppens svar kl. 20:33 om story 2.20: føres som åpent punkt i `issues.md` og som en datert linje ved storyen i `epics.md`. Ingen kode endres, og storyen startes ikke.
+
+### Plan
+- Vente til dokumenttestene for fristen var ferdige, så filene ikke ble endret mens de ble lest.
+- Slå opp storyen, FR-416 og sprintstatusen før linja skrives.
+
+### Resultat
+- **Slått opp:** 2.20 står i backlog i sprintstatusen, og FR-416 står som «senere» i `prd.md`.
+- **Linja ved story 2.20 i `epics.md`** (`fad4702c`): storyen avgjøres etter brukertest 2. Velger gruppen å bygge den, må den være flettet senest tirsdag 08.12. Ellers droppes den i v1, og FR-416 blir stående som «senere». Rådet anbefalte å vente med den til etter innleveringen.
+- **Testene:** `uv run pytest --dokumentene` på `fad4702c` kl. 20:37–21:01 ga 3373 bestått og 7 hoppet over; den kjører bare dokumenttestene, ikke hele settet.
+
+### Åpne punkter
+- Story 2.20 avgjøres etter brukertest 2 (03.12), med 08.12 som siste dag for fletting hvis den bygges.
