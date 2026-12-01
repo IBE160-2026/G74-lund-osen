@@ -2,7 +2,7 @@
 title: "PRD — OSE Signal"
 status: aktiv
 created: 2026-09-20
-updated: 2026-12-01T13:04
+updated: 2026-12-01T13:30
 ---
 
 # PRD — OSE Signal
@@ -1303,6 +1303,8 @@ ble lest. Et selskap får ingen dato før vilkårene for nettstedet er lest og f
 i `docs/kilder-og-rettigheter.md`. Sidene leses av en av oss og hentes aldri av
 programmet. Kommandoen gjør ingen nettkall, og webserveren skriver ikke tabellen.
 Lista sjekkes minst én gang i uka, og dagen før en eks.dato.
+
+Tabellen og kommandoen finnes i koden fra 30.11.2026, men ingen dato vises i appen før FR-207 er bygget.
 
 Begrunnelse: kursserien finner dagen først når den har skjedd. EODHDs kalender
 svarer 403 på gratisnivået, og Euronext er ute (`begrunnelser.md` §11).

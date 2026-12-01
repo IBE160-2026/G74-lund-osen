@@ -159,6 +159,8 @@ vilkår for ekte nettsteder er skrevet, og at README-en ikke trenger retting.
    stå. Datoene føres av gruppen, ikke av en bruker i Docker.
    *Lagt til 30.11:* spørsmål 5 står åpent. Gruppen svarte 24.11 kl. 21:47 på spørsmål 1–4, ikke på dette.
    Forslaget står: la det stå, fordi datoene føres av gruppen fra mappa med koden.
+   *Svar 30.11 kl. 20:34 (ført 01.12, fordi det ikke kom med i blokken 30.11):* Docker står. Kommandoen
+   virker bare fra mappa med koden. Rådet anbefalte det.
 
 6. **Når flettes den?** Gruppens svar 24.11 kl. 13:05: ikke før brukertest 2
    er gjort. PR-en står åpen til gruppen sier fra.
@@ -172,6 +174,9 @@ vilkår for ekte nettsteder er skrevet, og at README-en ikke trenger retting.
    etter gruppens svar 12.11 kl. 20:09 og 20:10, så raden er ikke endret. *Forslag:* la FR-414 stå som «senere»
    til en dato er ført og visningen (FR-207) er bygget, og legg til én setning i kravet om at tabellen og
    kommandoen finnes. Alternativet er «ekstra» og «ja» nå, med sju i stedet for åtte i §8 og i testen.
+   *Svar 30.11 kl. 20:34 (ført 01.12):* FR-414-raden står, «senere» og «nei», med én setning i kravet om at
+   tabellen og kommandoen finnes. Setningen står i `prd.md`, med en linje i endringsloggen 01.12. Testen som låser
+   svaret 12.11, er ikke endret. Rådet anbefalte det.
 
 ## Grenser
 
