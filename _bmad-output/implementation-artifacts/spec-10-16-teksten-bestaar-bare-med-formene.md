@@ -2,7 +2,7 @@
 title: 'Story 10.16: teksten om én aksje består bare når hver setning er en av formene prompten gir'
 type: 'code'
 created: '2026-11-30'
-status: 'in-progress'
+status: 'done'
 route: 'dispatch'
 baseline_commit: 'd67519f0'
 context:
@@ -708,4 +708,8 @@ rettet nå, fordi prompten ikke skal få nytt avtrykk etter prøvekjøringen.
 - [x] Prøvekjøringen og demotekstene er tatt på nytt etter rettingene: 54 av 54 besto
 - [x] Den smale gjennomgangen av rettingene er tatt 01.12: 0 høye, 0 på middels og 5 lave, som står åpne med forslag
 - [ ] Spørsmål 9, 10 og 11 er svart på (AK5 lav; AK1 lav, middels hvis gruppen mente at radene skulle skrives; R-AK1 lav)
-- [ ] CI er grønn, og PR-en er flettet låst til head-en
+- [x] CI er grønn, og PR-en er flettet låst til head-en
+
+## Flettet 01.12
+
+PR #188 er squash-flettet i `7129a09d` 01.12 kl. 14:32, låst til head-en `ca1f33f7` (main flettet inn i grenen), etter instruksjonen kl. 12:46 i `docs/ai-prompts/2026-12-01.md` og gruppens svar 01.12 kl. 10:07. CI var grønn i alle fire jobbene (run 46653628697), med 6942 bestått og 101 hoppet over i jobben `pytest`. Jobben på macOS ble avbrutt første gang uten at et steg startet, og besto da den ble kjørt på nytt. Etter svarene: spørsmål 1–6 er tatt som foreslått, de svakere eldre testene er story 10.19 i backlog, og prompten har versjon 7, som bare gir formene. Prøvekjøringen 01.12 kl. 13:56 med `gemma4:e4b` på en kopi av basen: 54 av 54 tekster for de tre siste børsdagene besto, og 5 av 5 med merket lagt til i grunnlaget. Gjennomgangen av promptversjon 7 hadde ett funn på middels, som er rettet, og den smale gjennomgangen av rettingene hadde ingen på middels eller høy grad. Spørsmål 9, 10 og 11 står åpne, alle lave, og tre lave funn om prompten står til neste promptversjon. Ingen migrering. Kveldsjobben bruker promptversjon 7 første gang 02.12, fordi den kjører commiten main hadde ved midnatt.

@@ -2,7 +2,7 @@
 title: "Skjermene i OSE Signal"
 status: aktiv
 created: 2026-11-22
-updated: 2026-12-01T12:49
+updated: 2026-12-01T14:33
 ---
 
 # Skjermene i OSE Signal
@@ -377,7 +377,7 @@ Ingen skjerm: et tomt svar eller et avslag for én aksje stopper ikke KI-teksten
 
 ### 10.16 Teksten om én aksje består bare når hver setning er en av formene prompten gir
 
-Ikke bygget: lagt til 30.11, erstatter 10.12 og bygges før brukertest 2. [Storyen](../_bmad-output/planning-artifacts/epics.md#story-1016-teksten-om-én-aksje-består-bare-når-hver-setning-er-en-av-formene-prompten-gir)
+KI-teksten på aksjesiden har bare setningene appen gir modellen, og fra promptversjon 7 også en setning om retningen på signalet. Bildet av aksjesiden i demoen er tatt på nytt med de nye demotekstene. [Spesifikasjonen](../_bmad-output/implementation-artifacts/spec-10-16-teksten-bestaar-bare-med-formene.md)
 
 ### 10.17 Et avslag fra Gemini får sin egen grunn
 

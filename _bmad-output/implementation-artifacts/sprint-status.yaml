@@ -31,7 +31,7 @@
 # Rettet 2026-11-09 (gruppens svar 08.11 kl. 22:14): avgjoerelser som staar som en persons, som
 # «Marians beslutning», var gruppens, og svaret ble gitt i oekta for gruppen.
 generated: 09-24-2026 19:26
-last_updated: 01-12-2026 12:49
+last_updated: 01-12-2026 14:33
 project: G74-lund-osen
 project_key: NOKEY
 tracking_system: file-system
@@ -315,9 +315,8 @@ development_status:
   # 2026-11-30: flettet i 37a725af etter gruppens svar kl. 20:34-20:40.
   10-15-tomt-svar-gjelder-bare-den-ene-aksjen: done
   # Lagt til 2026-11-30 (gruppens svar kl. 20:34-20:40).
-  # 2026-12-01: bygget paa egen gren, gjennomgaatt og stoppet uten fletting (regel 25): PR 188, 2 paa middels
-  # aapne (spoersmaal 7 og 8 i spesifikasjonen, om prompten).
-  10-16-teksten-bestaar-bare-med-formene: review
+  # 2026-12-01: flettet i 7129a09d etter gruppens svar kl. 10:07, med promptversjon 7.
+  10-16-teksten-bestaar-bare-med-formene: done
   10-17-avslag-fra-gemini: backlog
   10-18-kontrollen-og-setningen-om-merket: backlog
   # Lagt til 2026-12-01 (gruppens svar kl. 10:07).
