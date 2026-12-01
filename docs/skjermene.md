@@ -2,12 +2,12 @@
 title: "Skjermene i OSE Signal"
 status: aktiv
 created: 2026-11-22
-updated: 2026-11-30T21:43
+updated: 2026-12-01T12:49
 ---
 
 # Skjermene i OSE Signal
 
-Siden har 10 epics, 157 storyer og 53 bilder. 42 av storyene har ett eller to bilder. De andre har én linje: hvorfor storyen ikke har skjerm, eller hvilket bilde som viser det den ga. Alle bildene er fra demoen, med oppdiktede selskaper og kurser («Eksempeltall»), ikke data fra Oslo Børs. De er 1280 px brede og tatt 22.11 av koden på main etter story 9.25 (`c0192467`), av hele siden eller av delen storyen ga. Et utsnitt av en del har 16 px over og under, så kanten av delene ved siden av kan synes.
+Siden har 10 epics, 158 storyer og 53 bilder. 42 av storyene har ett eller to bilder. De andre har én linje: hvorfor storyen ikke har skjerm, eller hvilket bilde som viser det den ga. Alle bildene er fra demoen, med oppdiktede selskaper og kurser («Eksempeltall»), ikke data fra Oslo Børs. De er 1280 px brede og tatt 22.11 av koden på main etter story 9.25 (`c0192467`), av hele siden eller av delen storyen ga. Et utsnitt av en del har 16 px over og under, så kanten av delene ved siden av kan synes.
 
 Bildene viser appen slik den er nå, så et bilde kan også vise det senere storyer la til, for eksempel knappene øverst, «i ettertid» og den rikere KI-teksten. Teksten under sier hva storyen ga, og nevner det senere der det kan forveksles.
 
@@ -386,6 +386,10 @@ Ikke bygget: lagt i backlog 30.11 etter spørsmål 4 i 10.15. [Storyen](../_bmad
 ### 10.18 Kontrollen og setningen om merket «Utenfor målingen»
 
 Ikke bygget: lagt i backlog 30.11 etter spørsmål 1 i 10.14, og tas etter at gruppen har lest den første KI-teksten for en egen aksje. [Storyen](../_bmad-output/planning-artifacts/epics.md#story-1018-kontrollen-og-setningen-om-merket-utenfor-målingen)
+
+### 10.19 De eldre testene av kontrollen ser på grunnen
+
+Ikke bygget: lagt i backlog 01.12 etter spørsmål 5 i 10.16. [Storyen](../_bmad-output/planning-artifacts/epics.md#story-1019-de-eldre-testene-av-kontrollen-ser-på-grunnen)
 
 ## Epic 6: Børsmeldinger i oversikten 🔒
 

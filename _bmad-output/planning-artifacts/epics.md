@@ -3874,6 +3874,24 @@ Som **bruker med en egen aksje** vil jeg at KI-teksten sier det samme som merket
 
 **Avhenger av:** 10.14 og 10.16. **Én økt:** ja.
 
+### Story 10.19: De eldre testene av kontrollen ser på grunnen
+
+*Lagt til 2026-12-01, etter instruksjonen kl. 12:46 i `docs/ai-prompts/2026-12-01.md`, steg 2, og gruppens svar 01.12 kl. 10:07 på spørsmål 5 i spesifikasjonen for 10.16, rådet anbefalte det.* Med punktet om formene i 10.16 stoppes enhver fri tekst. Eldre tester som bare sier at en tekst ikke består, uten å se på grunnen, består derfor også om punktet de var skrevet for, ble tatt ut: 9 linjer i `tests/test_ki_modell.py`, 8 i `tests/test_ki_teksten_forklarer.py` og 2 i `tests/test_rikere_ki_tekster.py`, talt med søk 30.11 og ikke lest én for én. Storyen står i backlog.
+
+Som **den som endrer kontrollen** vil jeg at hver eldre test feiler når punktet den ble skrevet for, tas ut, så en feil i punkt 1–4 ikke skjules av punktet om formene.
+
+**Oppfyller:** spørsmål 5 i 10.16 (svaret 01.12) · **Begrenses av:** FR-603, NFR-06, AD-8; ingen endring i hva kontrollen stopper
+
+**Kontroll — hva testen ser etter:**
+- Linjene er lest én for én, og tallet står i spesifikasjonen
+- Hver test som bare sa at teksten ikke besto, ser nå på grunnen fra punktet sitt, eller er tatt ut med en setning om hvilket punkt som dekker den
+- For hvert av punktene 1–4: tas punktet ut av koden, feiler minst én test som ikke hører til punktet om formene
+- **Ville feilet hvis:** et punkt i kontrollen kunne tas ut uten at en test feilet; prøvd med én endring i koden for hvert punkt
+
+**Planen avgjør** om noe i punkt 1–4 som punktet om formene nå dekker, tas ut av koden.
+
+**Avhenger av:** 10.16. **Én økt:** ja.
+
 ---
 
 ## Epic 6: Børsmeldinger i oversikten 🔒
