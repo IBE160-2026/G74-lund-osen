@@ -2,7 +2,7 @@
 title: "Brukertesten"
 status: aktiv
 created: 2026-10-23
-updated: 2026-11-30T14:10
+updated: 2026-12-01T17:41
 ---
 
 # Brukertesten
@@ -100,6 +100,8 @@ Til sammen 19 kvelder, alle børsdagene fra 19.10 til 12.11: 294 tekster om aksj
 
 *Lagt til 2026-11-26 (gruppens svar 26.11 kl. 22:22, rådet anbefalte det):* brukertest 2 er utsatt til storyene fra kodegjennomgangen av v1 og 2.14 er flettet, og dagen settes da.
 
+*Lagt til 2026-12-01 (gruppens svar kl. 17:39, rådet anbefalte det):* brukertest 2 tas torsdag 03.12. Grunnen er at kveldsjobben 01.12 tar migreringen fra 2.14, og at kveldsjobben 02.12 er den første med promptversjon 7 (story 10.16).
+
 **Oppgavene.** Testen tas med en ny person, i rekkefølgen under. Det personen får høre, sies ordrett. A og B er del A og B fra 10.11. SM-1, SM-10 og SM-11 er suksessmålene i §7 i PRD-en.
 
 | Oppgave | Det personen får høre | Det som noteres |
@@ -121,6 +123,9 @@ Svarene 18.11 kl. 21:27: F tas i den ekte versjonen, og før testen fjerner grup
 |---|---|
 | Dato | |
 | Muntlig ja til observasjon og anonyme notater, klokkeslett | |
+| Kveldsjobben 01.12 og 02.12 endte med 0 eller 4 | |
+| En ny kopi av databasen er tatt før den ekte versjonen startes på nytt | |
+| Den ekte versjonen er startet på nytt etter 01.12, og øverst står ikke «Eksempeltall» | |
 | Den ekte versjonen på http://127.0.0.1:8000, uten «Eksempeltall» øverst | |
 | Siste henting, dato | |
 | Én egen aksje uten notat er fjernet, og «Dine egne aksjer» har minst én ledig plass under taket på 18 | |
@@ -131,6 +136,8 @@ Svarene 18.11 kl. 21:27: F tas i den ekte versjonen, og før testen fjerner grup
 | Det som ble sagt, ordrett | |
 
 *Lagt til 2026-11-24 (gruppens svar kl. 21:47, G1 og G2 i kodegjennomgangen av v1):* raden om KI-teksten for aksjen i oppgave B. Kontrollen av KI-teksten for én aksje slipper gjennom oppdiktede tall og råd uten ord fra listene (`_bmad-output/implementation-artifacts/kodegjennomgang-v1.md`), og det rettes i story 10.12 etter testen. Ingen kode er endret før testen, så gruppen leser teksten selv.
+
+*Lagt til 2026-12-01 (gruppens svar kl. 17:39, rådet anbefalte det):* radene om kveldsjobben 01.12 og 02.12, om en ny kopi av databasen og om at den ekte versjonen er startet på nytt etter 01.12. Kode 0 betyr at alt er hentet, og kode 4 at det eneste som mangler, er aksjer som ble tatt inn etter kveldens henting ([hjelpen](hjelp.md)). Oppgaveplanlegging viser koden fra kveldens siste kjøring. Raden om KI-teksten for aksjen i oppgave B står som før.
 
 ### Oppgave A: KI av
 
