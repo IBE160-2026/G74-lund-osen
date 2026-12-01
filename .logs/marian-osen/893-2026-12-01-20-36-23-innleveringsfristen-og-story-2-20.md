@@ -34,3 +34,17 @@ Instruksjonen 01.12 kl. 20:33 i `docs/ai-prompts/2026-12-01.md`, med gruppens sv
 
 ### Åpne punkter
 - Story 2.20 avgjøres etter brukertest 2 (03.12), med 08.12 som siste dag for fletting hvis den bygges.
+
+## 2026-12-01 kl. 21:12 — Marian Osen
+
+### Oppgave
+En tekst ble limt inn uten sluttmarkør og uten å si hva som skulle gjøres, og svaret på spørsmålet om den var «nei ta bort siste».
+
+### Plan
+- Ikke utføre teksten (regel 1), og se bort fra den etter svaret.
+
+### Resultat
+- Ingenting ble skrevet fra den innlimte teksten, verken i sporede filer, i `_privat/` eller i scratchpad, så det var ingenting å ta bort. Teksten er ikke gjengitt i dagsfila.
+
+### Åpne punkter
+Ingen.
