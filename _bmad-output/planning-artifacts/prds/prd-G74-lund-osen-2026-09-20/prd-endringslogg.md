@@ -2,7 +2,7 @@
 title: "Endringslogg for PRD-en"
 status: aktiv
 created: 2026-11-12
-updated: 2026-12-01T14:03
+updated: 2026-12-01T21:15
 ---
 
 # Endringslogg for PRD-en
@@ -1719,3 +1719,5 @@ Linjene fra 8.26 (FR-108) og 3.7 (§4.6, FR-608) kom inn med main 13.11 og står
 *Endret 2026-12-01 (FR-414, story 2.14, gruppens svar 30.11 kl. 20:34, rådet anbefalte det):* FR-414 har fått én setning etter avsnittet om kommandoen: «Tabellen og kommandoen finnes i koden fra 30.11.2026, men ingen dato vises i appen før FR-207 er bygget.» Tabellen `eksdato` og kommandoen `src/eksdato.py` ble flettet 30.11. Raden i tabellen i §2 står som før, «senere» og «nei», og kravet sier fortsatt at det ikke er i v1, fordi ingen dato er ført og visningen i kursgrafen (FR-207) ikke er bygget. De åtte kravene fra gruppens svar 12.11 kl. 20:09 og 20:10 står derfor som «senere», alle åtte.
 
 *Endret 2026-12-01 (story 10.16, gjennomgangen av promptversjon 7, GT4):* FR-603 fikk én konsekvens til: ««Den siste måneden skiftet retningen 1 ganger.» stoppes: ett skift skrives «1 gang», og «gang» stoppes ved alle andre tall.» Før var «1 ganger» formen for ett skift, i prompten og i kontrollen. Punkt 6 i FR-603 er ikke endret: prompten sier fortsatt at teksten bare kan ha formene, og gir hver av dem ordrett. Etter gjennomgangen sier reglene også at teksten ikke nevner styrken, og forbudene mot «skyldes» og «indikerer» og mot et annet utslag enn opplysningene står som rene forbud (`regler` i `src/ki_prompt.py`).
+
+*Endret 2026-12-01 (åpent punkt 13, gruppens svar kl. 21:13, rådet anbefalte det):* raden for punkt 13 i §8, «Må følges opp», er skrevet om, så PRD-en sier det samme som `docs/innlevering.md`. Før sto den andre kolonnen slik: «**Datoer for demonstrasjon og prosjektinnlevering.** Ikke oppgitt ennå (`docs/innlevering.md`). SM-1, SM-5, SM-6, SM-8 og SM-9 er bundet til dem», og den siste kolonnen «Avventer faglærer». Nå sier raden at prosjektinnleveringen er tirsdag 15. desember 2026 (faglærer, muntlig), at klokkeslettet og datoen for demonstrasjonen ikke er oppgitt ennå, og den siste kolonnen er «Avventer faglærer: klokkeslettet og demonstrasjonen». Eieren står som før. Fristen står i `docs/innlevering.md` som linjer datert 2026-12-01 under «Status 2026-10-05», under «C. Dato for prosjektinnlevering» og i raden «Datoene» under «Finnes ikke i det hele tatt». Ingen tabell eller sporing ellers viser til teksten i raden: §7 og punkt 21 viser bare til nummeret, og står som før.
