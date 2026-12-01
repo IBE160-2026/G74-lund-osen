@@ -17,3 +17,18 @@ Beskjeden 01.12 kl. 10:34 i `docs/ai-prompts/2026-12-01.md`: commits fra 30.11 h
 
 ### Åpne punkter
 - Navnet på squash-flettingene kommer fra GitHub-kontoen, ikke fra git på maskinen. Skal de få samme navn som de andre commitene, må gruppen sette navnet i GitHub-profilen, eller be om at storyene flettes lokalt i stedet for med squash på GitHub.
+
+## 2026-12-01 kl. 12:23 — Marian Osen
+
+### Oppgave
+Den samme beskjeden om forfatteren ble limt inn på nytt kl. 12:23, ordrett lik den fra kl. 10:34.
+
+### Plan
+- Sjekke at det som ble gjort kl. 10:35, fortsatt står, og føre beskjeden i dagsfila.
+
+### Resultat
+- Alle de 31 worktreene har fortsatt samme forfatter som før, fra repoets `.git/config`. De sju commitene på main 01.12 har riktig forfatter. Ingenting nytt er satt, og ingen commit er skrevet om.
+- Rettelse til delen over: den sier at ingen pytest er kjørt. Fire dokumenttestfiler ble kjørt før pushen kl. 10:35 (46 bestått).
+
+### Åpne punkter
+- Som over: navnet på squash-flettingene styres av GitHub-profilen.
