@@ -5992,3 +5992,22 @@ Som **bruker som følger en aksje sent en børsdag** vil jeg at appen sier at ak
 *Lagt til 2026-11-24 (gjennomgangen, ECH1 og ECH2):* statusen sier dagen etter at aksjen kom inn, «i morgen etter kl. 22» og så «i kveld etter kl. 22», også i helgen, fordi jobben går hver dag og et nytt forsøk henter aksjen en lørdag. Det avviker fra «neste børsdag» i svaret og står som spørsmål 1 i spesifikasjonen. Tekstene sier «kursene er ikke hentet ennå», ikke at ingen kall er brukt.
 
 *Lagt til 2026-11-24:* 9.28 er flettet. PR #177 er squash-flettet i `4c5bfca8` kl. 13:31, låst til head-en `c94afa88`, uten nytt ja. CI var grønn i alle fire jobbene (run 45393142565), med 6222 bestått og 99 hoppet over i jobben `pytest`. Gruppens svar kl. 12:57: dagen blir som grenen regner den, dagen etter og ikke neste børsdag (rådet anbefalte det), og en aksje som tas ut og inn igjen (ECH5), rettes nå i story 2.21 (rådet anbefalte å vente til etter brukertest 2). Kjøringen som tar inn en aksje uten kall, ender med kode 1, så `LastTaskResult` kan stå som 1 en kveld der alt er i orden: spørsmål 3 i spesifikasjonen.
+
+### Story 9.29: Fem krav der dokumentene var uklare, og Docker i README-en
+
+*Lagt til 2026-12-02, etter instruksjonen 01.12 kl. 22:14 i `docs/ai-prompts/2026-12-02.md` og gruppens svar 01.12 kl. 22:14.* Rådet anbefalte én dokumentrunde etter brukertest 2, 04.12, og gruppen valgte å rette før testen. En dokumentstory uten kodeendring. Spesifikasjonen står i `_bmad-output/implementation-artifacts/spec-9-29-uklare-krav-og-docker-i-readme.md`.
+
+Som **sensor som holder appen opp mot kravene i PRD-en** vil jeg at kravet, tabellen i §2 og sporingen sier det samme om hva som er bygget, og at README-en viser kommandoen for demoen i Docker, så jeg ikke må lete eller gjette.
+
+**Oppfyller:** gruppens svar 01.12 kl. 22:14 · **Begrenses av:** regel 3, 13, 19 og 20; ingen kode i `src/`, ingen migrasjon, og testen som låser svaret 12.11 om FR-414, endres ikke
+
+**Kontroll — hva testen ser etter:**
+- FR-414: sporingen viser testfila for tabellen og kommandoen fra 2.14, og at visningen i appen er senere til FR-207 er bygget
+- FR-108: kravet sier at filteret ble tatt bort 11.11
+- FR-408: kravet sier, som §2, at KI-tekst for små hull er senere
+- FR-204 og FR-702: sporingen viser opphavet med `[ADOPTED <dato>]` og commiten, ikke en ny story
+- Hver endring i `prd.md` har en Endret-linje i endringsloggen med den gamle teksten ordrett
+- README-en har blokken «Med Docker» under «Til faglærer», med kommandoene for demoen ordrett fra `docs/installasjon.md`
+- **Ville feilet hvis:** statusen i sporingen ikke fulgte tabellen i §2, en testfil i sporingen ikke fantes, eller en lenke i README-en pekte på noe som ikke finnes; de testene finnes fra før og kjøres
+
+**Avhenger av:** 9.20, 2.14 og 3.3. **Én økt:** ja.
