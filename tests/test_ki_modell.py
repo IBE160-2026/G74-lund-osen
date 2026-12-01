@@ -116,7 +116,10 @@ AVTRYKK = {
     # Story 10.16, gruppens svar 01.12 kl. 10:07: teksten kan bare ha formene,
     # hver form gis ordrett, og linjene som ba om andre setninger, er tatt ut.
     # Teksten til versjon 6 staar i src/ki_prompt.py paa ebb15d6b.
-    "7": "ac461360d929dfb2acc9f34c5d265495f84493aed668b90ec5cc1db323c7d420",
+    # Gjennomgangen av versjon 7 (GT1-GT4): linjene om aksjen og tallene,
+    # rekkefoelgen, to forbud tilbake og «1 gang». Versjonen staar som 7, fordi
+    # den ikke er flettet og ingen tekst i ose.db har versjon 7. Var ac461360....
+    "7": "ed2105fe8559ef618d495d524e902291e6771c2331a6798cecc4f435a4e0abe4",
 }
 
 
@@ -191,7 +194,11 @@ class TestPrompten:
         assert "Fortegnet for interessen følger dagens kursendring, ikke volumet" in lag_prompt(BLANDET)
 
     def test_regelen_forklares_med_fordi(self):
-        """Versjon 2 (gruppen 16.10 kl. 22:33): i proevekjoeringen stoppet
+        """Promptversjon 7 (story 10.16, gruppens svar 01.12 kl. 10:07): testen laaser naa at linja
+        om aa forklare med «fordi» er tatt ut, at hver form for sjekkene har
+        «fordi», og at forbudet mot «skyldes» og «indikerer» staar.
+
+        Versjon 2 (gruppen 16.10 kl. 22:33): i proevekjoeringen stoppet
         punkt 4 i kontrollen 9 av 15 tekster, paa «skyldes» og «indikerer»
         (malinger.md §32). Prompten ber om «fordi» i stedet. Ville feilet hvis
         linja ble tatt ut, eller kom utenfor reglene for teksten."""
@@ -205,7 +212,10 @@ class TestPrompten:
         # setning utenfor formene og er tatt ut. Hver form for sjekkene har «fordi»,
         # saa teksten forklarer fortsatt regelen med det ordet.
         assert linje not in blokk.splitlines()
-        assert "skyldes" not in REGLER and "indikerer" not in REGLER
+        # Gjennomgangen av versjon 7 (GT3): forbudet er beslutningen 16.10 kl.
+        # 22:33, og staar som et rent forbud.
+        assert blokk.splitlines().count("- Ikke bruk «skyldes» eller «indikerer».") == 1
+        assert "- Ikke bruk «skyldes» eller «indikerer»." in lag_prompt(BLANDET)
         former = [
             linje for linje in blokk.splitlines() if linje.startswith(("  - trend", "  - bevegelse", "  - interesse"))
         ]
@@ -253,7 +263,10 @@ class TestPrompten:
         assert AVTRYKK["5"] != AVTRYKK["4"]
 
     def test_versjon_6(self):
-        """Story 10.10: ose.db har tekster med versjon 5, saa den nye
+        """Promptversjon 7 (story 10.16, gruppens svar 01.12 kl. 10:07): testen laaser naa bare at
+        avtrykket for versjon 6 staar. At versjonen er 7, sjekker test_versjon_7.
+
+        Story 10.10: ose.db har tekster med versjon 5, saa den nye
         prompten er versjon 6. Ville feilet hvis versjonen ikke var 6, eller
         avtrykket for 6 ble endret stille eller var det samme som for 5
         (gjennomgangen, VG9)."""
@@ -281,9 +294,12 @@ class TestPrompten:
         signalet, staar."""
         assert "I tillegg til sjekkene skal teksten si med ord hvordan dagen var" not in REGLER
         assert not any(linje.startswith(("- aksjer_steg", "- bransjen")) for linje in REGLER.splitlines())
+        # Gjennomgangen av promptversjon 7 (GT1): linja sa «Mangler feltet, skal
+        # du ikke si noe om hvordan aksjen gikk», som kunne leses som lov naar
+        # feltet staar der. Feltet er bare med for ordlyden.
         assert (
-            "- aksjen: om aksjen selv steg, falt eller var uendret i dag. Mangler feltet, skal du ikke si noe "
-            "om hvordan aksjen gikk." in REGLER.splitlines()
+            "- aksjen: om aksjen selv steg, falt eller var uendret i dag. Feltet er bare med for ordlyden under, "
+            "og teksten sier ikke selv hvordan aksjen gikk." in REGLER.splitlines()
         )
         # Gjennomgangen (BH8, ECH5): linja om hovedindeksen sier at den bare
         # nevnes med ordlyden, ikke at den kan nevnes naar feltet er der.
@@ -412,7 +428,11 @@ class TestPrompten:
         assert UTENFOR in lag_prompt(grunnlag)
 
     def test_teksten_kan_vise_til_tallene_paa_siden(self):
-        """Story 10.2e, svaret 21.10 kl. 23:51: teksten kan vise til tallene
+        """Promptversjon 7 (story 10.16, gruppens svar 01.12 kl. 10:07): testen laaser naa at linja
+        om aa vise til tallene paa siden er tatt ut, og at reglene sier hvilke
+        tall teksten kan ha. Navnet staar, fordi dokumentene kan vise til det.
+
+        Story 10.2e, svaret 21.10 kl. 23:51: teksten kan vise til tallene
         paa siden uten aa gjenta dem. Ville feilet hvis regelen ble tatt ut,
         eller kom utenfor reglene for teksten."""
         blokk = REGLER.split("Regler for teksten:", 1)[1].split("\n\n", 1)[0]
@@ -420,10 +440,18 @@ class TestPrompten:
         # til tallene paa siden ba om en setning utenfor formene og er tatt ut.
         # Linja om hvilke tall teksten kan ha, staar.
         assert not any("vise til" in linje for linje in blokk.splitlines())
-        assert any("antallene i opplysningene" in linje for linje in blokk.splitlines())
+        # Gjennomgangen av versjon 7 (GT1): «antallene i opplysningene» kunne
+        # leses som at styrken er lov. Tallene er bare de i formene.
+        assert not any("antallene i opplysningene" in linje for linje in blokk.splitlines())
+        linjer = [linje for linje in blokk.splitlines() if linje.startswith("- De eneste tallene i teksten er")]
+        assert len(linjer) == 1 and "Ikke nevn styrken, kurser, prosenter eller andre tall" in linjer[0]
 
     def test_en_sjekk_med_navnet_og_ingen_sjekk_bare_ved_styrke_0(self):
-        """Gruppens svar 24.10 kl. 21:49 (malinger.md §43): ville feilet hvis
+        """Promptversjon 7 (story 10.16, gruppens svar 01.12 kl. 10:07): testen laaser naa at de
+        tre linjene er tatt ut, og at formen for hver sjekk har navnet paa
+        sjekken.
+
+        Gruppens svar 24.10 kl. 21:49 (malinger.md §43): ville feilet hvis
         reglene ikke ba om navnet paa sjekken, eller lot «ingen sjekk» staa om
         én sjekk, eller ikke ba om aa beskrive hver sjekk slik fortegnet er."""
         blokk = REGLER.split("Regler for teksten:", 1)[1].split("\n\n", 1)[0].splitlines()
@@ -467,7 +495,10 @@ class TestPrompten:
         assert "Siden sier over teksten hvor lenge signalet har vart." in lag_prompt(BLANDET)
 
     def test_retningen_ingen_skrives_som_ingen_retning(self):
-        """Story 10.2g, gruppens svar 25.10 kl. 19:54 og 19:56 b): modellen
+        """Promptversjon 7 (story 10.16, gruppens svar 01.12 kl. 10:07): testen laaser naa at
+        regelen er byttet med setningen for retningen Ingen, ordrett.
+
+        Story 10.2g, gruppens svar 25.10 kl. 19:54 og 19:56 b): modellen
         skrev «Signalet er Ingen, fordi ...» (BH10). Ville feilet hvis regelen
         for retningen Ingen ble tatt ut av reglene, eller ikke kom med i
         prompten til modellen."""
@@ -490,7 +521,11 @@ class TestPrompten:
         ],
     )
     def test_ordstillingen_og_rekkefoelgen_staar_i_reglene(self, linja):
-        """Story 10.2h, gruppens svar 25.10 kl. 20:54 c): modellen skrev
+        """Promptversjon 7 (story 10.16, gruppens svar 01.12 kl. 10:07): testen laaser naa at de to
+        linjene er tatt ut, og at formene og reglene har ordstillingen og
+        rekkefoelgen.
+
+        Story 10.2h, gruppens svar 25.10 kl. 20:54 c): modellen skrev
         «fordi trenden ga ikke utslag» (BH10 i 10.2g) og tok ikke alltid
         sjekkene i samme rekkefoelge (BH11 i 10.2f). Ville feilet hvis en av
         de to linjene ble tatt ut av reglene, endret, eller ikke kom med i
@@ -504,7 +539,11 @@ class TestPrompten:
         assert "i rekkefølgen trend, bevegelse og interesse" in REGLER
 
     def test_ordstillingen_og_rekkefoelgen_staar_der_spesifikasjonen_sier(self):
-        """Story 10.2h, gjennomgangen (VG1, BH8): linja om rekkefoelgen staar
+        """Promptversjon 7 (story 10.16, gruppens svar 01.12 kl. 10:07): testen laaser naa at
+        linjene er tatt ut, og at formene for sjekkene kommer i rekkefoelgen
+        rett etter linja som gir den.
+
+        Story 10.2h, gjennomgangen (VG1, BH8): linja om rekkefoelgen staar
         rett etter linja om navnet paa sjekken, og linja om ordstillingen rett
         etter linja om «fordi», begge under «Regler for teksten:». Ville feilet
         hvis en av dem ble flyttet ut av reglene eller bort fra linja den

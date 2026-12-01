@@ -174,13 +174,28 @@ og eksempelskriveren ikke kan si ulikt. Ordlyden om hovedindeksen og
 setningen om de siste 20 boersdagene er flyttet dit, og navnene staar her
 som foer. Opplysningene modellen faar, er de samme. Versjonen er 7, fordi
 ose.db har tekster med versjon 6 (lest 01.12 med mode=ro). Demotekstene er
-laget paa nytt med eksempelskriveren (demo_ki.py --eksempel), uten modell.
+laget paa nytt med Gemma (demo_ki.py), som gruppen avgjorde 11.11.
+
+Versjon 7, gjennomgangen 01.12 (GT1-GT4): versjonen staar som 7, fordi den
+ikke er flettet og ingen tekst i ose.db har versjon 7, som i 10.2i og 10.9.
+Avtrykket er satt paa nytt, og demotekstene og proevekjoeringen er tatt paa
+nytt. GT1: linja om feltet aksjen sier at feltet bare er med for ordlyden,
+og linja om tallene sier at teksten bare har tallene i formene og ikke
+nevner styrken. GT2: rekkefoelgen sies paa én maate. Reglene sier «Til
+slutt» om moenstrene, og linjene under opplysningene kommer som i lista:
+grensene, ordlyden om hovedindeksen og setningen om de siste 20. GT3: to
+forbud som falt ut med linjene de sto i, staar igjen som rene forbud: «Ikke
+bruk «skyldes» eller «indikerer»» (beslutningen 16.10 kl. 22:33) og at
+teksten ikke sier at en sjekk ga et annet utslag enn opplysningene. GT4: ett
+skift skrives «1 gang».
 """
 
 import json
 from collections.abc import Mapping
 
 from ki_formene import (
+    EN_GANG,
+    GANGER,
     MED_RETNING,
     MERKET,
     MOTSATT_VEI,
@@ -216,12 +231,12 @@ Signalet bygger på tre sjekker. Hver gir et positivt utslag, et negativt utslag
 - trend: om kursen ligger over eller under snittet for de siste 50 børsdagene.
 - bevegelse: om dagens endring var stor sammenlignet med de siste 20 dagene.
 - interesse: om det ble handlet mer enn vanlig. Fortegnet for interessen følger dagens kursendring, ikke volumet: et positivt utslag betyr stor handel på en dag kursen steg, og et negativt utslag stor handel på en dag kursen falt.
-Styrken er hvor mange av sjekkene som ga utslag. Retningen er Positiv, Negativ, Blandet eller Ingen.
+Styrken er hvor mange av sjekkene som ga utslag. Teksten nevner ikke styrken. Retningen er Positiv, Negativ, Blandet eller Ingen.
 I opplysningene under står 1 for positivt utslag, -1 for negativt og 0 for ikke noe utslag.
 
 Opplysningene sier også hvordan dagen var:
 - hovedindeksen: om hovedindeksen på Oslo Børs steg, falt eller var uendret i dag. Feltet er med for ordlyden under, og teksten nevner hovedindeksen bare med den.
-- aksjen: om aksjen selv steg, falt eller var uendret i dag. Mangler feltet, skal du ikke si noe om hvordan aksjen gikk.
+- aksjen: om aksjen selv steg, falt eller var uendret i dag. Feltet er bare med for ordlyden under, og teksten sier ikke selv hvordan aksjen gikk.
 
 Opplysningene kan også ha tre mønstre appen har regnet ut av signalene som er lagret. Et mønster mangler når det er for få dager:
 - siste_20_vurdert, siste_20_positiv, siste_20_negativ, siste_20_blandet og siste_20_ingen: hvor mange av de siste 20 børsdagene signalet ble vurdert, og hvor mange av dem retningen var Positiv, Negativ, Blandet og Ingen.
@@ -231,8 +246,14 @@ Opplysningene kan også ha tre mønstre appen har regnet ut av signalene som er 
 Regler for teksten:
 """
 
-_FORBUDENE = """- Tall som er 0, tar du ikke med: skriv ikke «positivt 0» eller de andre retningene med 0, og er siste_5_samme_vei eller siste_måned_skift 0, skriver du ikke den setningen. Et felt som er 0, står ikke i opplysningene, og da tar du ikke med den delen av formen.
-- Bruk bare opplysningene under. Skriv utslagene med ord, ikke som tall. Ikke nevn kurser, prosenter eller andre tall enn antallene i opplysningene og regelens faste tall.
+# Forbudene ber ikke om noen setning. Gjennomgangen av versjon 7 (GT1, GT3):
+# tallene er bare de i formene, styrken nevnes ikke, og forbudene mot
+# «skyldes» og «indikerer» (beslutningen 16.10 kl. 22:33) og mot et annet
+# utslag enn opplysningene staar som rene forbud.
+_FORBUDENE = """- Tall som er 0, tar du ikke med: er siste_5_samme_vei eller siste_måned_skift 0, eller står feltet ikke i opplysningene, skriver du ikke den setningen.
+- De eneste tallene i teksten er de som står i setningene over, og tallene du setter inn for feltene i ‹ ›. Ikke nevn styrken, kurser, prosenter eller andre tall, og skriv ikke utslagene som tall.
+- Ikke si at en sjekk ga utslag når den ikke ga det, eller at den ga et annet utslag enn det som står i opplysningene.
+- Ikke bruk «skyldes» eller «indikerer».
 - Mønstrene sier bare hva som har skjedd. Ikke si hva de betyr for kursen videre, ikke sammenlign tallene med hverandre, og ikke finn mønstre selv. Ikke bruk ordene «mønster», «tendens», «pleier», «gjentar seg» eller «oftere».
 - Ikke si noe om bransjen, børsen eller hvor mange aksjer som steg eller falt. Appen skriver det selv over teksten.
 - Hovedindeksen og bransjen er ikke en del av regelen. Ikke si at de forklarer signalet.
@@ -253,7 +274,7 @@ def regler() -> str:
         for retning in ("positiv", "negativ", "blandet")
     )
     samme_vei = SAMME_VEI_AV_FEM.format(samme_vei="‹siste_5_samme_vei›", kunne_telles="‹siste_5_kunne_telles›")
-    skift = SKIFT.format(minst="", skift="‹siste_måned_skift›")
+    skift = SKIFT.format(minst="", skift="‹siste_måned_skift›", ganger=GANGER)
     return (
         _INNLEDNING
         + "- Teksten kan bare ha setningene i denne lista, ordrett, i denne rekkefølgen, og hver setning høyst én gang. "
@@ -267,14 +288,13 @@ def regler() -> str:
         "- Om hovedindeksen kan teksten bare bruke setningen etter «Ordlyden om hovedindeksen:» under opplysningene, "
         "ordrett og som en egen setning, eller ikke si noe om hovedindeksen. Står det ingen ordlyd, skal teksten ikke "
         "si noe om hovedindeksen.\n"
-        "- Setningene om mønstrene kan likevel si hvor mange dager aksjen gikk samme vei som hovedindeksen, med formen "
-        "under.\n"
-        "- Etter sjekkene kommer én kort setning for hvert mønster som står i opplysningene, med tallene derfra. For de "
-        "siste 20 børsdagene bruker du setningen etter «Setningen om de siste 20 børsdagene:» under opplysningene, "
-        "ordrett, når den står der. For de to andre bruker du disse formene og setter inn tallene for feltene i ‹ ›: "
-        f"«{samme_vei}» og «{skift}» Med siste_måned_merke skriver du «minst» foran tallet. Skriv aldri navnet på et "
-        "felt eller tegnene ‹ › i teksten. Står ingen mønstre i opplysningene, skriver du ingen setning om dem.\n"
-        + _FORBUDENE
+        "- Til slutt én kort setning for hvert mønster som står i opplysningene, med tallene derfra. For de siste 20 "
+        "børsdagene bruker du setningen etter «Setningen om de siste 20 børsdagene:» under opplysningene, ordrett, når "
+        "den står der. For de to andre bruker du disse formene og setter inn tallene for feltene i ‹ ›: "
+        f"«{samme_vei}» og «{skift}» Formen for de siste 5 børsdagene er den eneste andre setningen som nevner "
+        f"hovedindeksen. Med siste_måned_merke skriver du «minst» foran tallet. Er tallet 1, skriver du «1 {EN_GANG}». "
+        "Skriv aldri navnet på et felt eller tegnene ‹ › i teksten. Står ingen mønstre i opplysningene, skriver du "
+        "ingen setning om dem.\n" + _FORBUDENE
     )
 
 
@@ -297,16 +317,17 @@ SETNINGEN_20 = "\nSetningen om de siste 20 børsdagene: {setning}\n"
 
 def lag_prompt(grunnlag: Mapping[str, object]) -> str:
     """Reglene, grunnlaget som JSON, og under det setningen om grensene,
-    setningen om de siste 20 boersdagene og ordlyden om hovedindeksen naar de
-    finnes. Ingenting annet kommer med."""
+    ordlyden om hovedindeksen og setningen om de siste 20 boersdagene naar de
+    finnes, i rekkefoelgen reglene gir dem. Ingenting annet kommer med."""
     prompt = REGLER
     prompt += "\nOpplysningene:\n" + json.dumps(dict(grunnlag), ensure_ascii=False, sort_keys=True) + "\n"
     if grunnlag.get("merke"):
         prompt += UTENFOR
-    setning = setning_om_retningene(grunnlag)
-    if setning:
-        prompt += SETNINGEN_20.format(setning=setning)
+    # Gjennomgangen av versjon 7 (GT2): i samme rekkefoelge som lista i reglene.
     ordlyd = ordlyd_om_hovedindeksen(grunnlag)
     if ordlyd:
         prompt += ORDLYDEN.format(ordlyd=ordlyd)
+    setning = setning_om_retningene(grunnlag)
+    if setning:
+        prompt += SETNINGEN_20.format(setning=setning)
     return prompt

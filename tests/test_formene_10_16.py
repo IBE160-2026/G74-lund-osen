@@ -878,7 +878,7 @@ class TestFormenePaaEttSted:
             samme_vei="‹siste_5_samme_vei›", kunne_telles="‹siste_5_kunne_telles›"
         )
         assert f"«{samme_vei}»" in ki_prompt.REGLER
-        skift = ki_formene.SKIFT.format(minst="", skift="‹siste_måned_skift›")
+        skift = ki_formene.SKIFT.format(minst="", skift="‹siste_måned_skift›", ganger=ki_formene.GANGER)
         assert f"«{skift}»" in ki_prompt.REGLER
         # Promptversjon 7 (svaret 01.12): prompten gir setningen om retningen ordrett.
         assert f"«{ki_formene.UTEN_RETNING}»" in ki_prompt.REGLER

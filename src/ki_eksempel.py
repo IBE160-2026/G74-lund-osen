@@ -4,7 +4,8 @@ Ollama skulle ikke startes i 10.10, saa demotekstene i de nye formene
 (promptversjon 6 og dag-2) lages av denne skriveren, ikke av Gemma
 (spoersmaal 6 i spec-10-10-rikere-ki-tekster.md). Den oppfyller porten Modell
 i ki_modell.py, leser opplysningene i prompten og skriver formene fra
-reglene ordrett, med tallene og navnene fra opplysningene. Den finner
+reglene ordrett, med tallene og navnene fra opplysningene. Fra story 10.16
+er formene for én aksje de i promptversjon 7 (ki_formene.py). Den finner
 ingenting selv. Testene bruker den som falsk modell, og kontrollen (FR-603)
 leser tekstene som om en modell hadde skrevet dem.
 
@@ -46,9 +47,10 @@ def _og(deler: list[str]) -> str:
 
 
 def tekst_om_aksjen(grunnlag: Mapping[str, object], ordlyd: str | None = None) -> str:
-    """Formene i promptversjon 6 for én aksje: én setning per sjekk,
-    ordlyden om hovedindeksen naar den finnes, og én setning per moenster,
-    uten tall som er 0."""
+    """Formene i promptversjon 7 for én aksje, i rekkefoelgen reglene gir
+    dem: én setning per sjekk, retningen, merket og ordlyden om
+    hovedindeksen naar de finnes, og én setning per moenster, uten tall som
+    er 0."""
     setninger = [SJEKKENE[navn][grunnlag[navn]] for navn in ("trend", "bevegelse", "interesse")]
     # Story 10.16, promptversjon 7: setningen om retningen, etter sjekkene.
     if retningen := setning_om_retningen(grunnlag):

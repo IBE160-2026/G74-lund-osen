@@ -253,7 +253,8 @@ class TestPrompten:
             "- Først én setning for hver sjekk, i rekkefølgen trend, bevegelse og interesse, med formen for fortegnet"
         )
         assert not any("Si med vanlige ord" in linje for linje in reglene)
-        assert any(linje.startswith("- Etter sjekkene kommer én kort setning for hvert mønster") for linje in reglene)
+        # Gjennomgangen av versjon 7 (GT2): «Til slutt», ikke «Etter sjekkene».
+        assert any(linje.startswith("- Til slutt én kort setning for hvert mønster") for linje in reglene)
         assert any("ikke finn mønstre selv" in linje for linje in reglene)
 
     def test_moenstrene_kommer_med_i_prompten(self):

@@ -33,7 +33,9 @@ Formene (promptversjon 7):
 - «Aksjen gikk samme vei som hovedindeksen N av de N dagene som kunne telles
   av de siste 5 børsdagene.» (setning_om_samme_vei);
 - «Den siste måneden skiftet retningen N ganger.», med «minst» foran tallet
-  naar grunnlaget har merket (setning_om_skift);
+  naar grunnlaget har merket, og «1 gang» naar tallet er 1
+  (setning_om_skift). Gjennomgangen av versjon 7 (GT4): «1 ganger», som
+  versjon 6 ga, er ikke lenger en form;
 - merket: «Grensene er ikke målt på denne aksjen.» (MERKET).
 
 Prompten gir ingen form for styrken, saa «Styrken er 2.» er ikke en form og
@@ -95,8 +97,11 @@ SAMME_VEI_AV_FEM = (
     "Aksjen gikk samme vei som hovedindeksen {samme_vei} av de {kunne_telles} dagene "
     "som kunne telles av de siste 5 børsdagene."
 )
-SKIFT = "Den siste måneden skiftet retningen {minst}{skift} ganger."
+SKIFT = "Den siste måneden skiftet retningen {minst}{skift} {ganger}."
 MINST = "minst "
+# Gjennomgangen av versjon 7 (GT4): «1 gang», og «ganger» for alle andre tall.
+GANGER = "ganger"
+EN_GANG = "gang"
 
 # Navnene paa formene, slik grunnene i kontrollen sier dem.
 RETNINGEN = "retningen"
@@ -125,7 +130,10 @@ def setning_om_skift(grunnlag: Mapping[str, object]) -> str | None:
     if not grunnlag.get("siste_måned_skift"):
         return None
     minst = MINST if grunnlag.get("siste_måned_merke") else ""
-    return SKIFT.format(minst=minst, skift=grunnlag["siste_måned_skift"])
+    skift = grunnlag["siste_måned_skift"]
+    # type, ikke ==: True er lik 1 i Python, og er ikke et antall.
+    ganger = EN_GANG if type(skift) is int and skift == 1 else GANGER
+    return SKIFT.format(minst=minst, skift=skift, ganger=ganger)
 
 
 def setning_om_retningen(grunnlag: Mapping[str, object]) -> str | None:
@@ -179,7 +187,7 @@ _N = r"(\d{1,4})"
 # Unntaket: retningen ogsaa med stor forbokstav, som feltet i opplysningene.
 _M_RETNING = _moenster(MED_RETNING, retning="(" + "|".join(f"[{r[0].upper()}{r[0]}]{r[1:]}" for r in RETNINGENE) + ")")
 _M_SAMME_VEI = _moenster(SAMME_VEI_AV_FEM, samme_vei=_N, kunne_telles=_N)
-_M_SKIFT = _moenster(SKIFT, minst="(" + re.escape(MINST) + ")?", skift=_N)
+_M_SKIFT = _moenster(SKIFT, minst="(" + re.escape(MINST) + ")?", skift=_N, ganger="(?:" + EN_GANG + "|" + GANGER + ")")
 # Setningen om de siste 20 kjennes paa starten og ordene i RETNINGSORDENE.
 # Om den stemmer, avgjoeres ved aa sammenligne med setning_om_retningene.
 _LEDD = "(?:" + "|".join(re.escape(ord_) for _felt, ord_ in RETNINGSORDENE) + r") \d{1,4}"
@@ -200,28 +208,39 @@ def del_i_setninger(tekst: str) -> list[str]:
     return [" ".join(setning.split()) for setning in re.split(r"(?<=[.!?])\s+", tekst.strip()) if setning.strip()]
 
 
+def faste_setninger() -> dict[str, Form]:
+    """De faste setningene kontrollen kjenner, med formen hver av dem er:
+    de ni for sjekkene, merket, de to ordlydene om hovedindeksen og
+    setningen for retningen Ingen. Prompten gir hver av dem ordrett
+    (gjennomgangen av versjon 7, TH1). Bygges ved hvert kall, saa en endret
+    form i SJEKKENE foelger med."""
+    faste = {form: Form(navn, (fortegn,)) for navn, former in SJEKKENE.items() for fortegn, form in former.items()}
+    faste[MERKET] = Form(MERKE)
+    faste[SAMME_VEI] = Form(HOVEDINDEKSEN, (SAMME_VEI,))
+    faste[MOTSATT_VEI] = Form(HOVEDINDEKSEN, (MOTSATT_VEI,))
+    faste[UTEN_RETNING] = Form(RETNINGEN, (INGEN,))
+    return faste
+
+
+# Formene med noe fylt inn: navnet, moensteret og hva som leses ut av treffet.
+FORMENE_MED_INNHOLD = (
+    (RETNINGEN, _M_RETNING, lambda treff: (treff.group(1).lower(),)),
+    (SISTE_20, _M_SISTE_20, lambda treff: (treff.group(0),)),
+    (SISTE_5, _M_SAMME_VEI, lambda treff: (treff.group(1), treff.group(2))),
+    (SISTE_MAANED, _M_SKIFT, lambda treff: (bool(treff.group(1)), treff.group(2))),
+)
+
+
 def les_setning(setning: str) -> Form | None:
     """Formen setningen er, med det som er fylt inn, eller None naar den
     ikke er en av formene. Setningen maa vaere formen ordrett, fra stor
-    forbokstav til punktum."""
-    for navn, former in SJEKKENE.items():
-        for fortegn, form in former.items():
-            if setning == form:
-                return Form(navn, (fortegn,))
-    if setning == MERKET:
-        return Form(MERKE)
-    if setning in (SAMME_VEI, MOTSATT_VEI):
-        return Form(HOVEDINDEKSEN, (setning,))
-    if setning == UTEN_RETNING:
-        return Form(RETNINGEN, (INGEN,))
-    if treff := _M_RETNING.fullmatch(setning):
-        return Form(RETNINGEN, (treff.group(1).lower(),))
-    if _M_SISTE_20.fullmatch(setning):
-        return Form(SISTE_20, (setning,))
-    if treff := _M_SAMME_VEI.fullmatch(setning):
-        return Form(SISTE_5, (treff.group(1), treff.group(2)))
-    if treff := _M_SKIFT.fullmatch(setning):
-        return Form(SISTE_MAANED, (bool(treff.group(1)), treff.group(2)))
+    forbokstav til punktum. Bare de faste setningene og formene med innhold
+    leses, saa en ny form maa inn i en av de to (TH1)."""
+    if (fast := faste_setninger().get(setning)) is not None:
+        return fast
+    for navn, moenster, les in FORMENE_MED_INNHOLD:
+        if treff := moenster.fullmatch(setning):
+            return Form(navn, les(treff))
     return None
 
 

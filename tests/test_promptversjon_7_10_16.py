@@ -49,6 +49,51 @@ TATT_UT = (
     "Når du forklarer regelen, bruk «fordi»",
     "Etter «fordi» står «ikke» foran verbet",
     "Si at grensene ikke er målt på denne aksjen",
+    # Gjennomgangen av promptversjon 7 (GT1, GT2): linjer fra versjon 6 som
+    # kunne leses som lov til en setning utenfor formene.
+    "Mangler feltet, skal du ikke si noe om hvordan aksjen gikk",
+    "Skriv utslagene med ord, ikke som tall",
+    "andre tall enn antallene i opplysningene og regelens faste tall",
+    "Setningene om mønstrene kan likevel si",
+    "Etter sjekkene kommer",
+    "da tar du ikke med den delen av formen",
+)
+# Gjennomgangen (TH2): de ni formene for sjekkene og den første regelen,
+# skrevet for hånd her og ikke hentet fra koden.
+DE_NI = (
+    "Trenden ga et positivt utslag fordi kursen ligger over snittet for de siste 50 børsdagene.",
+    "Trenden ga et negativt utslag fordi kursen ligger under snittet for de siste 50 børsdagene.",
+    "Trenden ga ikke utslag fordi kursen ligger nær snittet for de siste 50 børsdagene.",
+    "Bevegelsen ga et positivt utslag fordi kursen steg mer enn den vanligvis svinger.",
+    "Bevegelsen ga et negativt utslag fordi kursen falt mer enn den vanligvis svinger.",
+    "Bevegelsen ga ikke utslag fordi dagens endring ikke var stor.",
+    "Interessen ga et positivt utslag fordi det ble handlet mer enn vanlig på en dag kursen steg.",
+    "Interessen ga et negativt utslag fordi det ble handlet mer enn vanlig på en dag kursen falt.",
+    "Interessen ga ikke utslag fordi det ikke ble handlet mye mer enn vanlig.",
+)
+FOERSTE_REGEL = (
+    "- Teksten kan bare ha setningene i denne lista, ordrett, i denne rekkefølgen, og hver setning høyst én gang. "
+    "Skriv ingen andre setninger, ingen innledning og ingen avslutning."
+)
+# Forbudene som står i reglene, ordrett. De ber ikke om noen setning.
+FORBUDENE = (
+    "- Tall som er 0, tar du ikke med: er siste_5_samme_vei eller siste_måned_skift 0, eller står feltet ikke i "
+    "opplysningene, skriver du ikke den setningen.",
+    "- De eneste tallene i teksten er de som står i setningene over, og tallene du setter inn for feltene i ‹ ›. "
+    "Ikke nevn styrken, kurser, prosenter eller andre tall, og skriv ikke utslagene som tall.",
+    "- Ikke si at en sjekk ga utslag når den ikke ga det, eller at den ga et annet utslag enn det som står i "
+    "opplysningene.",
+    "- Ikke bruk «skyldes» eller «indikerer».",
+    "- Mønstrene sier bare hva som har skjedd. Ikke si hva de betyr for kursen videre, ikke sammenlign tallene med "
+    "hverandre, og ikke finn mønstre selv. Ikke bruk ordene «mønster», «tendens», «pleier», «gjentar seg» eller "
+    "«oftere».",
+    "- Ikke si noe om bransjen, børsen eller hvor mange aksjer som steg eller falt. Appen skriver det selv over teksten.",
+    "- Hovedindeksen og bransjen er ikke en del av regelen. Ikke si at de forklarer signalet.",
+    "- Ikke si hvor lenge signalet har vart, om det er nytt, eller om det er første gang. Siden sier over teksten hvor "
+    "lenge signalet har vart.",
+    "- Ikke gi råd om å kjøpe, selge eller holde, ikke skriv «bør», «verdt å følge» eller «følg med», og ikke si noe "
+    "om hva som vil skje.",
+    "- Ikke gjett på årsaker, som nyheter, resultater eller kontrakter.",
 )
 
 
@@ -82,7 +127,12 @@ def formene_i_prompten(grunnlag) -> list[str]:
         setninger.append(re.sub(r"‹(\w+)›", lambda m: str(grunnlag[m.group(1)]), maler.group(1)))
     if grunnlag.get("siste_måned_skift"):
         minst = "minst " if grunnlag.get("siste_måned_merke") else ""
-        setninger.append(maler.group(2).replace("‹siste_måned_skift›", f"{minst}{grunnlag['siste_måned_skift']}"))
+        setning = maler.group(2).replace("‹siste_måned_skift›", f"{minst}{grunnlag['siste_måned_skift']}")
+        # Gjennomgangen (GT4): reglene sier «1 gang» når tallet er 1.
+        if grunnlag["siste_måned_skift"] == 1:
+            assert "Er tallet 1, skriver du «1 gang»." in prompt
+            setning = setning.replace(" 1 ganger.", " 1 gang.")
+        setninger.append(setning)
     return setninger
 
 
@@ -170,6 +220,104 @@ class TestPromptenSierBareFormene:
         assert steder == sorted(steder)
 
 
+class TestGjennomgangenAvVersjon7:
+    """Gjennomgangen 01.12 av promptversjon 7: GT1-GT4, TH1 og TH2."""
+
+    def test_de_ni_formene_og_foerste_regel_staar_ordrett(self):
+        """TH2. Ville feilet hvis en form for en sjekk, eller regelen om at
+        teksten bare kan ha formene, ble endret i koden uten at denne lista,
+        skrevet for hånd, ble endret."""
+        reglene = _reglene()
+        assert reglene[0] == FOERSTE_REGEL
+        assert [form for former in SJEKKENE.values() for form in (former[1], former[-1], former[0])] == list(DE_NI)
+        for form in DE_NI:
+            assert sum(f"«{form}»" in linje for linje in reglene) == 1, form
+
+    def test_forbudene_som_staar(self):
+        """GT1 og GT3. Ville feilet hvis et forbud ble tatt ut, lagt til
+        eller endret uten at lista her og spesifikasjonen ble endret: alt
+        etter linja om mønstrene er forbudene, ordrett. «skyldes» og
+        «indikerer» er beslutningen 16.10 kl. 22:33, og styrken har ingen
+        form."""
+        reglene = _reglene()
+        start = next(i for i, linje in enumerate(reglene) if linje.startswith("- Til slutt én kort setning"))
+        assert tuple(reglene[start + 1 :]) == FORBUDENE
+        for linje in FORBUDENE:
+            assert linje in lag_prompt(GRUNNLAG)
+
+    def test_feltet_aksjen_er_bare_med_for_ordlyden(self):
+        """GT1. Ville feilet hvis linja om feltet aksjen kunne leses som at
+        teksten kan si hvordan aksjen gikk når feltet står der."""
+        linjer = [linje for linje in REGLER.splitlines() if linje.startswith("- aksjen:")]
+        assert linjer == [
+            "- aksjen: om aksjen selv steg, falt eller var uendret i dag. Feltet er bare med for ordlyden under, og "
+            "teksten sier ikke selv hvordan aksjen gikk."
+        ]
+        assert "Teksten nevner ikke styrken." in REGLER.split("Regler for teksten:")[0]
+
+    def test_rekkefoelgen_sies_paa_en_maate(self):
+        """GT2. Ville feilet hvis linjene under opplysningene kom i en annen
+        rekkefølge enn lista i reglene: grensene, ordlyden om hovedindeksen
+        og setningen om de siste 20 børsdagene."""
+        grunnlag = {**GRUNNLAG, "merke": "Utenfor målingen"}
+        etter = lag_prompt(grunnlag).split("\nOpplysningene:\n", 1)[1]
+        steder = [
+            etter.index(start)
+            for start in (
+                "Setningen om grensene: ",
+                "Ordlyden om hovedindeksen: ",
+                "Setningen om de siste 20 børsdagene: ",
+            )
+        ]
+        assert steder == sorted(steder)
+        assert sum(linje.startswith("- Til slutt én kort setning for hvert mønster") for linje in _reglene()) == 1
+
+    @pytest.mark.parametrize(
+        ("merke", "riktig", "feil"),
+        [
+            (None, "Den siste måneden skiftet retningen 1 gang.", "Den siste måneden skiftet retningen 1 ganger."),
+            (
+                "minst",
+                "Den siste måneden skiftet retningen minst 1 gang.",
+                "Den siste måneden skiftet retningen minst 1 ganger.",
+            ),
+        ],
+    )
+    def test_ett_skift_er_1_gang(self, merke, riktig, feil):
+        """GT4. Ville feilet hvis prompten ba om «1 ganger», eller
+        kontrollen godtok det, eller godtok «gang» ved et annet tall."""
+        grunnlag = {**GRUNNLAG, "siste_måned_skift": 1}
+        if merke:
+            grunnlag["siste_måned_merke"] = merke
+        assert ki_formene.setning_om_skift(grunnlag) == riktig
+        assert kontroller(riktig, grunnlag).besto
+        assert not kontroller(feil, grunnlag).besto
+        assert "Er tallet 1, skriver du «1 gang»." in REGLER
+        to = {**grunnlag, "siste_måned_skift": 2}
+        assert ki_formene.setning_om_skift(to) == riktig.replace("1 gang.", "2 ganger.")
+        assert not kontroller(riktig.replace("1 gang.", "2 gang."), to).besto
+        assert kontroller(riktig.replace("1 gang.", "2 ganger."), to).besto
+
+    def test_formene_kontrollen_kjenner_er_talt(self):
+        """TH1. Ville feilet hvis kontrollen fikk en ny fast setning eller
+        en ny form med tall uten at prompten og denne testen ble endret:
+        les_setning leser bare de 13 faste setningene og de 4 formene med
+        noe fylt inn."""
+        import inspect
+
+        faste = ki_formene.faste_setninger()
+        assert len(faste) == 13
+        assert [navn for navn, _moenster, _les in ki_formene.FORMENE_MED_INNHOLD] == [
+            ki_formene.RETNINGEN,
+            ki_formene.SISTE_20,
+            ki_formene.SISTE_5,
+            ki_formene.SISTE_MAANED,
+        ]
+        kilde = inspect.getsource(ki_formene.les_setning)
+        assert kilde.count("return ") == 3 and kilde.count("faste_setninger()") == 1
+        assert kilde.count("FORMENE_MED_INNHOLD") == 1
+
+
 class TestKontrollenOgPromptenStemmer:
     def test_hver_form_prompten_gir_bestaar(self):
         """Ville feilet hvis prompten ga en setning kontrollen stopper, for
@@ -198,13 +346,18 @@ class TestKontrollenOgPromptenStemmer:
         """Ville feilet hvis kontrollen kjente en fast setning som ikke står
         i prompten, slik «Signalet har ikke noen retning.» og merket gjorde
         i versjon 6."""
-        hele = REGLER + UTENFOR + ki_prompt.SAMME_VEI + ki_prompt.MOTSATT_VEI
-        faste = [form for former in SJEKKENE.values() for form in former.values()]
+        # Gjennomgangen (TH1): hver faste setning kontrollen kjenner, står i
+        # en prompt lag_prompt lager, og ordlydene om hovedindeksen er ikke
+        # lagt til for hånd.
+        promptene = "".join(
+            lag_prompt({**GRUNNLAG, "merke": "Utenfor målingen", "aksjen": aksjen, "hovedindeksen": "steg"})
+            for aksjen in ("steg", "falt")
+        )
+        faste = list(ki_formene.faste_setninger())
         faste += [ki_formene.MED_RETNING.format(retning=retning) for retning in ki_formene.RETNINGENE]
-        faste += [ki_formene.UTEN_RETNING, MERKET, ki_formene.SAMME_VEI, ki_formene.MOTSATT_VEI]
         assert len(faste) == 16
         for setning in faste:
-            assert setning in hele, setning
+            assert setning in promptene, setning
             assert ki_formene.les_setning(setning) is not None, setning
 
     @pytest.mark.parametrize(
