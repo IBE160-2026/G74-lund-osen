@@ -48,3 +48,22 @@ En tekst ble limt inn uten sluttmarkør og uten å si hva som skulle gjøres, og
 
 ### Åpne punkter
 Ingen.
+
+## 2026-12-01 kl. 21:40 — Marian Osen
+
+### Oppgave
+Instruksjonen 01.12 kl. 21:14 i `docs/ai-prompts/2026-12-01.md`, med gruppens svar kl. 21:13: åpent punkt 13 i `prd.md` rettes, så PRD-en sier det samme som `docs/innlevering.md`. Ingen kode og ingen API-kall.
+
+### Plan
+- Slå opp raden, formen i endringsloggen og alt som viser til punkt 13, også testene.
+- Skrive raden om der den står, med én linje i endringsloggen, og kjøre dokumenttestene før kl. 22:15.
+
+### Resultat
+- **Rad 13 i §8** (`dc716607`): den andre kolonnen sier at prosjektinnleveringen er tirsdag 15. desember 2026 (faglærer, muntlig), og at klokkeslettet og datoen for demonstrasjonen ikke er oppgitt ennå. Den siste kolonnen er «Avventer faglærer: klokkeslettet og demonstrasjonen». Eieren står som før. Ingen datert linje i `prd.md`.
+- **Endringsloggen** har én linje med den gamle teksten ordrett og hvor fristen står i `docs/innlevering.md`.
+- **Slått opp:** ingen tabell eller sporing ellers viser til teksten i raden. §7 og punkt 21 i `prd.md` viser bare til nummeret og står som før. Ingen test låste den gamle teksten.
+- **Testene:** `uv run pytest --dokumentene` på `dc716607` kl. 21:15–21:40 ga 3373 bestått og 7 hoppet over. Den kjører bare dokumenttestene, ikke hele settet.
+- Lukket i `issues.md`: åpent punkt 13 sa at datoen var ukjent.
+
+### Åpne punkter
+- `docs/innlevering.md` sier flere steder at punkt 13 har status «avventer Bård Inge». Det er eldre tekst som står som historikk, og den er ikke endret.
