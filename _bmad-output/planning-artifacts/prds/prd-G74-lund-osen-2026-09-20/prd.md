@@ -2,7 +2,7 @@
 title: "PRD — OSE Signal"
 status: aktiv
 created: 2026-09-20
-updated: 2026-12-01T13:30
+updated: 2026-12-01T14:03
 ---
 
 # PRD — OSE Signal
@@ -1513,6 +1513,7 @@ i §8.
 - Hver tekst eksempelskriveren kan lage av formene, består.
 - Hver form prompten gir, består kontrollen med grunnlaget den er gitt for, og kontrollen kjenner ingen fast setning som ikke står i prompten.
 - «Signalet har ikke noen retning.» og en setning om grensene med andre ord enn merket stoppes.
+- «Den siste måneden skiftet retningen 1 ganger.» stoppes: ett skift skrives «1 gang», og «gang» stoppes ved alle andre tall.
 - «Kursen steg mer i dag enn den vanligvis svinger» stoppes med bevegelse -1.
 - En tekst som stoppes, har en rad i loggen med grunnen og vises ikke.
 
