@@ -2290,6 +2290,8 @@ signal, så jeg ikke må vente til neste børsdag kl. 22.
 
 **Avhenger av:** 2.3b, 2.3d, 2.12, 2.13 og 2.17.
 
+*Lagt til 2026-12-01 (gruppens svar kl. 20:33):* storyen avgjøres etter brukertest 2. Velger gruppen å bygge den, må den være flettet senest tirsdag 08.12. Ellers droppes den i v1, og FR-416 blir stående som «senere». Rådet anbefalte å vente med den til etter innleveringen. Storyen er ikke startet.
+
 ---
 
 ### Story 2.21: En aksje som tas ut og inn igjen, får dagen den kom inn igjen
