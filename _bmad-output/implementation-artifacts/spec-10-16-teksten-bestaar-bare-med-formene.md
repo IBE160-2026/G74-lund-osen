@@ -659,6 +659,7 @@ rettet nå, fordi prompten ikke skal få nytt avtrykk etter prøvekjøringen.
    13:57, fordi gruppens svar 11.11 kl. 16:05 sier at de skrives av Gemma,
    prompten var endret, og bildene og avtrykkene skulle følge med. Det var et
    valg i økta, med bare oppdiktede selskaper. *Forslag:* la dem stå.
+   *Svar 01.12 kl. 17:39:* som foreslått: demotekstene står. Rådet anbefalte det.
 10. **Radene ble ikke skrevet i kopien (AK1, lav, middels hvis gruppen mente
     at radene skulle skrives).** Bestillingen sier «Lag KI-tekstene for de tre
     siste børsdagene i kopien». Skriptet åpner kopien med `mode=ro` og lager
@@ -669,6 +670,7 @@ rettet nå, fordi prompten ikke skal få nytt avtrykk etter prøvekjøringen.
     børsdag, så klokka måtte settes for hver dag. *Forslag:* la prøven stå.
     *Alternativet:* skrive de nye radene i en ny, tom base i samme midlertidige
     mappe, og lese dem tilbake.
+    *Svar 01.12 kl. 17:39:* som foreslått: prøven står, og radene skrives ikke. Rådet anbefalte det.
 
 11. **«1 ganger» i eldre tekster fikk ikke unntak (R-AK1, lav).** Ett skift
     skrives nå «1 gang», og «1 ganger» stoppes. 4 av de 214 tekstene med
@@ -678,6 +680,7 @@ rettet nå, fordi prompten ikke skal få nytt avtrykk etter prøvekjøringen.
     bestått. *Forslag:* la det stå: «1 ganger» er en skrivefeil prompten ikke
     lenger gir, mens stor forbokstav følger feltet i opplysningene.
     *Alternativet:* et unntak for «1 ganger», som for stor forbokstav.
+    *Svar 01.12 kl. 17:39:* som foreslått: det står, og «1 ganger» får ikke unntak. Rådet anbefalte det.
 
 ## Grenser
 
@@ -707,9 +710,11 @@ rettet nå, fordi prompten ikke skal få nytt avtrykk etter prøvekjøringen.
 - [x] Gjennomgangen med fire roller av promptversjon 7 og prøvekjøringen er tatt 01.12: 0 høye, 1 på middels og 15 lave. GT1 på middels er rettet
 - [x] Prøvekjøringen og demotekstene er tatt på nytt etter rettingene: 54 av 54 besto
 - [x] Den smale gjennomgangen av rettingene er tatt 01.12: 0 høye, 0 på middels og 5 lave, som står åpne med forslag
-- [ ] Spørsmål 9, 10 og 11 er svart på (AK5 lav; AK1 lav, middels hvis gruppen mente at radene skulle skrives; R-AK1 lav)
+- [x] Spørsmål 9, 10 og 11 er svart på (AK5 lav; AK1 lav, middels hvis gruppen mente at radene skulle skrives; R-AK1 lav): gruppen svarte 01.12 kl. 17:39, og alle tre står som foreslått
 - [x] CI er grønn, og PR-en er flettet låst til head-en
 
 ## Flettet 01.12
 
 PR #188 er squash-flettet i `7129a09d` 01.12 kl. 14:32, låst til head-en `ca1f33f7` (main flettet inn i grenen), etter instruksjonen kl. 12:46 i `docs/ai-prompts/2026-12-01.md` og gruppens svar 01.12 kl. 10:07. CI var grønn i alle fire jobbene (run 46653628697), med 6942 bestått og 101 hoppet over i jobben `pytest`. Jobben på macOS ble avbrutt første gang uten at et steg startet, og besto da den ble kjørt på nytt. Etter svarene: spørsmål 1–6 er tatt som foreslått, de svakere eldre testene er story 10.19 i backlog, og prompten har versjon 7, som bare gir formene. Prøvekjøringen 01.12 kl. 13:56 med `gemma4:e4b` på en kopi av basen: 54 av 54 tekster for de tre siste børsdagene besto, og 5 av 5 med merket lagt til i grunnlaget. Gjennomgangen av promptversjon 7 hadde ett funn på middels, som er rettet, og den smale gjennomgangen av rettingene hadde ingen på middels eller høy grad. Spørsmål 9, 10 og 11 står åpne, alle lave, og tre lave funn om prompten står til neste promptversjon. Ingen migrering. Kveldsjobben bruker promptversjon 7 første gang 02.12, fordi den kjører commiten main hadde ved midnatt.
+
+*Lagt til 2026-12-01 (gruppens svar kl. 17:39, rådet anbefalte det):* spørsmål 9, 10 og 11 er svart på, og alle tre står som foreslått. Ingen kode er endret.
