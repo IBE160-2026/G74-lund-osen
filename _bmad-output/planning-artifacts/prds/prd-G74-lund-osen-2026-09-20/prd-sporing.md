@@ -2,7 +2,7 @@
 title: "Sporingen av PRD-en"
 status: aktiv
 created: 2026-11-17
-updated: 2026-12-02T00:15
+updated: 2026-12-02T00:23
 ---
 
 # Sporingen av PRD-en
@@ -35,7 +35,7 @@ stemmer med markørene i `prd.md`, eller hvis en lenke her ikke virker.
   kommet til etter 12.11, og UJ og SM, har storyene der de ble bygget eller
   skrevet. Hvert nummer finnes som «### Story X.Y» i `epics.md`.
   FR-204 og FR-702 har ingen story, fordi de var bygget og testet før
-  nedbrytingen og ikke er endret av en story siden. De har opphavet slik
+  nedbrytingen, og ingen story har dem under «Oppfyller». De har opphavet slik
   `ARCHITECTURE-SPINE.md` skriver det: `[ADOPTED <dato>]` og commiten koden og
   testene kom i.
 - **Testene** er filene i `tests/` som nevner ID-en, og filene som tester

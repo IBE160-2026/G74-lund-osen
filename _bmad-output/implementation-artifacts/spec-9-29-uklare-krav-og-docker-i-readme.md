@@ -47,12 +47,14 @@ Slått opp 02.12 på `24c52099`, før noe ble skrevet (regel 3).
    `prd.md`, så PRD-en har ingen form for et krav som er tatt bort.
 4. **FR-408.** Raden «KI-tekst for små hull, 1–3 kvelder» er «senere» og «nei»
    i §2, og avsnittet under tabellen og §8 sier det samme. Selve kravet i §4.4
-   nevner ikke små hull. FR-209 og FR-608 har formen «… er ikke i v1, men kan
-   komme senere (§2)» i kravet.
+   nevner ikke små hull. FR-209 har formen «… er ikke i v1, men kan komme
+   senere (§2)» i kravet, og FR-608 «(§2, §8)».
 5. **FR-204 og FR-702.** Sporingen sier «bygget», «levert før nedbrytingen» og
    testfiler, uten story. «FR Coverage Map» i `epics.md` sier at FR-204 kom med
-   `aksjedetalj.py` i `076bb12`, pluss `app.py` og `src/templates/`, og FR-702
-   med `signalberegning.py` i `01af1a5`. Slått opp i git: `076bb12` er fra
+   `aksjedetalj.py` i `076bb12` og `graf.py` i `b6ba9d8`, pluss `app.py` og
+   `src/templates/`, uten commit for de to siste, og FR-702 med
+   `signalberegning.py` i `01af1a5`. `6888012` står verken i kartet eller i
+   `ARCHITECTURE-SPINE.md`; den er funnet i git. Slått opp i git: `076bb12` er fra
    2026-09-21 og har `src/aksjedetalj.py` og `tests/test_aksjedetalj.py`;
    `6888012` er fra 2026-09-21 og har ruta, malen `aksje.html` og
    `tests/test_app.py`; `01af1a5` er fra 2026-09-20 og har `NOYTRALSONE = 0.02`
@@ -68,7 +70,13 @@ Slått opp 02.12 på `24c52099`, før noe ble skrevet (regel 3).
    nøkkel til en KI-tjeneste.
 7. **Grunnen til Docker i README-en:** innleveringen er «kildekode og docker
    fil», sagt av faglærer 21.09 (`docs/reflection-log.md`, «Hva faglærer sa»,
-   punkt 2, og `docs/innlevering.md`).
+   punkt 2, og `docs/innlevering.md`). Det er sagt i samtale og ikke bekreftet
+   på emnesiden (`docs/innlevering.md`, §1).
+8. **«Til faglærer» er låst av tester etter to svar.** Gruppens svar 29.10
+   kl. 19:36: fire korte punkter (`tests/test_docker.py`). Gruppens svar 08.11
+   kl. 11:24 (story 3.5i): README-en har ingen kodebokser for Docker; de står i
+   installasjonen. Lista leses til første tomme linje, så en blokk med
+   kodebokser bryter fem tester.
 
 ## Det som gjøres
 
@@ -78,39 +86,78 @@ per krav.
 
 - **FR-414:** raden i sporingen viser `tests/test_eksdato_2_14.py`, med at den
   tester tabellen og kommandoen fra 2.14, og at visningen i appen er senere til
-  FR-207 er bygget. Kravet og raden i §2 er alt riktige og står.
+  FR-207 er bygget. Kravet og raden i §2 var alt riktige og står.
 - **FR-108:** kravet får en første linje i kursiv, som kravene som ikke er i
-  v1 har: «*Tatt bort 11.11.2026 (story 8.26). Kravet sier hva oversikten har i
-  stedet (§2).*» Avsnittet under tabellen i §2 får én setning om at filteret
-  var ekstra og ble tatt bort, så raden står som «ekstra» og «nei». Raden i §2
-  og sporingen er alt riktige og står. **Formen er valgt fordi PRD-en ikke har
-  noen annen:** en linje i kursiv øverst er det de fem kravene som ikke er i
-  v1, alt har, og en ny status i §2 ville endret testen som låser raden.
+  v1 har: «*Tatt bort etter gruppens ønske 11.11.2026 (§2). Kravet sier hva
+  oversikten har i stedet.*» Avsnittene under tabellen i §2 får én setning om
+  at filteret var ekstra og ble tatt bort, så raden står som «ekstra» og «nei».
+  Raden i §2 og sporingen var alt riktige og står. **Formen er valgt fordi
+  PRD-en ikke har noen annen:** en linje i kursiv øverst er det de fem kravene
+  som ikke er i v1, alt har, og en ny status i §2 ville endret testen som låser
+  raden. Storynummeret står i endringsloggen, ikke i `prd.md`, som ikke har
+  storynumre (4.4 i tilbakemeldingen fra faglærer).
 - **FR-408:** kravet får én setning etter avsnittet om signalet i ettertid:
   «KI-tekst for små hull, 1–3 kvelder uten henting, er ikke i v1, men kan komme
-  senere (§2).»
+  senere (§2, §8).»
 - **FR-204 og FR-702:** cellen for storyene i sporingen sier «levert før
   nedbrytingen `[ADOPTED <dato>]`, commit …», og «Slik leses kolonnene» sier hva
   merket betyr. Ingen ny story.
-- **README-en:** en kort blokk «Med Docker» under «Til faglærer», med de to
-  kommandoene for demoen ordrett fra installasjonen, adressen, og én setning om
-  nøkkelen fra EODHD og om KI-teksten i Docker. Dobbeltklikket står som før.
+- **README-en:** et underpunkt «Med Docker» under «Prøv appen» i «Til
+  faglærer», med de to kommandoene for demoen ordrett fra installasjonen i
+  kodeformat på linja, adressen, og én setning om nøkkelen fra EODHD og om
+  KI-teksten i Docker. Dobbeltklikket står som før. **Det er et underpunkt og
+  ikke en blokk med kodebokser,** fordi «Til faglærer» er fire korte punkter
+  uten kodebokser etter svarene 29.10 og 08.11 (punkt 8 over). Se spørsmål 1.
+- **En ny testfil,** `tests/test_uklare_krav_9_29.py`, med seks tester som
+  holder rettingene sanne. Alle seks feilet på `24c52099`, før rettingen.
 - Storyen føres i `epics.md`, sprintstatusen, `docs/skjermene.md` og
   `docs/vurderingsmatrise.md`.
 
 ## Det som ikke gjøres
 
-- Ingen kode i `src/`. Ingen test endres, utenom avtrykk hvis en test krever
-  det.
+- Ingen kode i `src/`, og ingen test som fantes, er endret. Den nye testfila
+  leser bare dokumentene.
 - Docker bygges og startes ikke. README-prøven tas 05.–07.12 på en PC som
   aldri har hatt repoet.
 - SM-1 og linja om brukertesten i README-en tas etter brukertest 2.
 - De ti andre kravene som er «levert før nedbrytingen», har storyer i
   sporingen og får ikke merket.
+- Ingen test holder datoene og commitene i `[ADOPTED …]` sanne mot git (TH4):
+  CI henter ikke hele historikken.
+
+## Gjennomgangen med fire roller (02.12)
+
+En egen leser, bare med lesing, gikk gjennom `24c52099..06de3dc8` og
+spesifikasjonen som blind leser, på grensetilfeller, på akseptanse og på
+påstander og testhull: 2 høye, 4 på middels og 8 lave.
+
+| Funn | Grad | Hva | Utfall |
+|---|---|---|---|
+| GT1 | høy | «(story 8.26)» i FR-108 brøt testen som holder storynumre ute av `prd.md` | Rettet: storynummeret står bare i endringsloggen |
+| GT2 | høy | Blokken «Med Docker» var et femte punkt med tomme linjer og kodebokser, og brøt fem tester i `tests/test_docker.py` | Rettet: et underpunkt på én linje, uten kodebokser og uten nye lenker |
+| AK1 | middels | Et femte punkt og kodebokser stred mot gruppens svar 29.10 og 08.11, og spesifikasjonen sa at ingen test endres | Rettet med GT2: de to svarene står, og ingen test som fantes, er endret. Formen står som spørsmål 1 |
+| TH1 | middels | «Ikke endret av en story siden» stemte ikke for FR-204, som story 8.6 endret | Rettet: «ingen story har dem under «Oppfyller»», og 8.6 er nevnt i endringsloggen |
+| TH2 | middels | «Tatt bort 11.11.2026» sa ikke hva datoen var dato for; på main kom det 12.11 | Rettet: «etter gruppens ønske 11.11.2026», og endringsloggen har begge datoene |
+| TH3 | middels | Ingen test holdt kommandoene i README-en like dem i installasjonen | Rettet: `test_med_docker_har_kommandoene_fra_installasjonen` |
+| TH4 | lav | Ingen test holder datoene og commitene i `[ADOPTED …]` sanne | Står, med grunn under «Det som ikke gjøres» |
+| AK2 | lav | To setninger der bestillingen sa én | Rettet: «Demoen har ferdig KI-tekst.» er tatt ut |
+| AK3 | lav | Kravet sa story 8.26, sporingen 8.11 | Rettet med GT1 |
+| BL1 | lav | To adresser i én setning, uten advarselen | Rettet: «som bare betyr at demoen kjører» |
+| BL2 | lav | «(§2)» sto ved feil ledd | Rettet |
+| BL3 | lav | Fet skrift, gjentakelse av steg 1–4, og `[ADOPTED]` er engelsk | Fet skrift og gjentakelsen er rettet med GT2. `[ADOPTED]` står, fordi bestillingen ber om formen fra `ARCHITECTURE-SPINE.md`, og «Slik leses kolonnene» forklarer den |
+| TH5 | lav | FR-608 har «(§2, §8)», og `6888012` står ikke i kartet | Rettet her og i endringsloggen |
+| TH6 | lav | Forbeholdet om «kildekode og docker fil» manglet | Rettet i punkt 7 |
 
 ## Spørsmål til gruppen
 
-Ingen før gjennomgangen.
+1. **«Med Docker» er et underpunkt, ikke en blokk med kodebokser.**
+   Bestillingen sier «en kort blokk «Med Docker» med kommandoene for demoen».
+   En blokk med kodebokser gir et femte punkt og kodebokser i README-en, mot
+   gruppens svar 29.10 kl. 19:36 og 08.11 kl. 11:24, og fem tester i
+   `tests/test_docker.py` måtte vært endret. Underpunktet har kommandoene
+   ordrett, i kodeformat på linja. *Forslag:* la det stå til README-prøven
+   05.–07.12 viser om en sensor finner kommandoene. *Alternativet:* en blokk
+   med kodebokser, med de fem testene endret og de to svarene erstattet.
 
 ## Grenser
 
@@ -120,11 +167,15 @@ Ingen før gjennomgangen.
 
 ## Kontroll
 
-- [x] Spesifikasjonen er første commit på grenen
-- [ ] Hver påstand over er slått opp mot filene
-- [ ] FR-414, FR-108, FR-408, FR-204 og FR-702: kravet, §2 og sporingen sier det samme
-- [ ] Hver endring i `prd.md` har en Endret-linje i endringsloggen med den gamle teksten ordrett
-- [ ] README-en har blokken «Med Docker», med kommandoene ordrett fra installasjonen
-- [ ] Dokumenttestene er grønne, og testen som låser svaret 12.11, er ikke endret
-- [ ] Gjennomgangen med fire roller er tatt
+- [x] Spesifikasjonen er første commit på grenen (`7a4eba4d`)
+- [x] Hver påstand over er slått opp mot filene, og leseren slo dem opp på nytt
+- [x] FR-414, FR-108, FR-408, FR-204 og FR-702: kravet, §2 og sporingen sier det samme
+- [x] Hver endring i `prd.md` har en Endret-linje i endringsloggen med den gamle teksten ordrett
+- [x] README-en har underpunktet «Med Docker», med kommandoene ordrett fra installasjonen
+- [x] `tests/test_uklare_krav_9_29.py` feilet før rettingen: 6 av 6 på `24c52099`
+- [x] Testen som låser svaret 12.11, er ikke endret
+- [x] Gjennomgangen med fire roller er tatt 02.12: 2 høye, 4 på middels og 8 lave
+- [ ] Den smale gjennomgangen av rettingene er tatt
+- [ ] Dokumenttestene er grønne
+- [ ] Spørsmål 1 er svart på
 - [ ] CI er grønn, og PR-en er flettet låst til head-en

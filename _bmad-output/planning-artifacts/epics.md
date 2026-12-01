@@ -6007,7 +6007,7 @@ Som **sensor som holder appen opp mot kravene i PRD-en** vil jeg at kravet, tabe
 - FR-408: kravet sier, som §2, at KI-tekst for små hull er senere
 - FR-204 og FR-702: sporingen viser opphavet med `[ADOPTED <dato>]` og commiten, ikke en ny story
 - Hver endring i `prd.md` har en Endret-linje i endringsloggen med den gamle teksten ordrett
-- README-en har blokken «Med Docker» under «Til faglærer», med kommandoene for demoen ordrett fra `docs/installasjon.md`
-- **Ville feilet hvis:** statusen i sporingen ikke fulgte tabellen i §2, en testfil i sporingen ikke fantes, eller en lenke i README-en pekte på noe som ikke finnes; de testene finnes fra før og kjøres
+- README-en har underpunktet «Med Docker» under «Prøv appen» i «Til faglærer», med kommandoene for demoen ordrett fra `docs/installasjon.md`, uten kodebokser og uten et femte punkt (gruppens svar 29.10 kl. 19:36 og 08.11 kl. 11:24 står)
+- **Ville feilet hvis:** statusen i sporingen ikke fulgte tabellen i §2, en testfil i sporingen ikke fantes, eller en kommando i «Med Docker» ikke sto i en boks i installasjonen; `tests/test_uklare_krav_9_29.py` feilet før rettingen
 
 **Avhenger av:** 9.20, 2.14 og 3.3. **Én økt:** ja.
