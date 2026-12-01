@@ -244,12 +244,15 @@ class TestPrompten:
         sjekk i fast rekkefølge, eller linja om mønstrene, eller versjonen
         ikke var 6 (var 5 i 10.9). Da kan to prompter se ut som én i loggen (FR-605).
         Story 10.10: versjon 6 har én kort setning for hvert mønster."""
-        assert PROMPTVERSJON == "6"
+        # Story 10.16, promptversjon 7 (gruppens svar 01.12 kl. 10:07 på spørsmål 8): versjonen er 7.
+        # Linja sier ikke lenger «si med vanlige ord», og kommer etter linja om
+        # at teksten bare kan ha formene.
+        assert PROMPTVERSJON == "7"
         reglene = REGLER.split("Regler for teksten:\n", 1)[1].splitlines()
-        assert reglene[0].startswith(
-            "- Skriv én setning for hver sjekk, i rekkefølgen trend, bevegelse og interesse. "
-            "Si med vanlige ord hva sjekken måler og hva den ga"
+        assert reglene[1].startswith(
+            "- Først én setning for hver sjekk, i rekkefølgen trend, bevegelse og interesse, med formen for fortegnet"
         )
+        assert not any("Si med vanlige ord" in linje for linje in reglene)
         assert any(linje.startswith("- Etter sjekkene kommer én kort setning for hvert mønster") for linje in reglene)
         assert any("ikke finn mønstre selv" in linje for linje in reglene)
 
@@ -500,5 +503,6 @@ def test_demotekstene_har_versjon_5_og_moenstrene():
     Story 10.10: demotekstene har versjon 6, som eksempeltekster. Navnet
     staar, fordi dokumentene viser til testen (test_kvalitetssikring.py)."""
     radene = demo_ki.les_radene(prompt=demo_ki.promptavtrykk())
-    assert radene and all(rad.promptversjon == "6" for rad in radene)
+    # Story 10.16 (gruppens svar 01.12 kl. 10:07): demotekstene har versjon 7.
+    assert radene and all(rad.promptversjon == "7" for rad in radene)
     assert all(10 <= rad.grunnlag["siste_20_vurdert"] < 20 for rad in radene)

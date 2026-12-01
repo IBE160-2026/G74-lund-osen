@@ -8,26 +8,28 @@ gjennomganger fant nye setninger hver gang. Her er det omvendt: kontrollen
 kjenner setningene som er lov, og alt annet stoppes, slik kontroller_dagen i
 ki_dagen.py gjoer for teksten om dagen.
 
-Formene staar her, paa ett sted. Prompten (ki_prompt.py) gir ordlyden om
-hovedindeksen og setningen om de siste 20 boersdagene, og eksempelskriveren
-(ki_eksempel.py) henter SJEKKENE, MERKET og de to setningene med tall herfra,
-saa prompten, eksempelteksten og kontrollen ikke kan si ulikt.
+Formene staar her, paa ett sted. Prompten (ki_prompt.py) bygger reglene av
+dem og gir hver form ordrett (promptversjon 7, gruppens svar 01.12 kl.
+10:07), eksempelskriveren (ki_eksempel.py) skriver dem, og kontrollen
+(ki_kontroll.py) leser dem, saa prompten, eksempelteksten og kontrollen ikke
+kan si ulikt.
 
 Kontrollen kaller dette punkt 5, og grunnene i KI-loggen begynner med «5:».
 FR-603 i prd.md kaller det punkt 6, «Formene» (gjennomgangen, BL1).
 
-Formene (promptversjon 6):
+Formene (promptversjon 7):
 
 - én setning per sjekk, formen for fortegnet (SJEKKENE): trend, bevegelse og
   interesse, hver med +1, -1 og 0;
 - retningen: «Signalet har en positiv retning.», med negativ eller blandet,
-  ogsaa med stor forbokstav i retningen, og «Signalet har ingen retning.»
-  eller «Signalet har ikke noen retning.». Prompten gir ingen form for
-  retningen: de foerste er setningene i tekstene som har bestaatt i
-  KI-loggen (maalt 30.11 og 01.12), og den siste er fra linja i prompten om
-  retningen Ingen (gjennomgangen, GT2, spoersmaal 8 i spesifikasjonen);
-- ordlyden om hovedindeksen (SAMME_VEI og MOTSATT_VEI i ki_prompt.py);
-- setningen om de siste 20 boersdagene (setning_om_retningene i ki_prompt.py);
+  og «Signalet har ingen retning.» (setning_om_retningen). Ett unntak fra
+  at kontrollen bare godtar det prompten gir: retningen bestaar ogsaa med
+  stor forbokstav, «en Positiv retning», fordi feltet i opplysningene har
+  stor forbokstav og tekster fra versjon 6 som har bestaatt, har det
+  (spesifikasjonen, «Svarene 01.12 og promptversjon 7»). «Signalet har ikke
+  noen retning.» var en form i versjon 6 og er det ikke lenger;
+- ordlyden om hovedindeksen (SAMME_VEI og MOTSATT_VEI);
+- setningen om de siste 20 boersdagene (setning_om_retningene);
 - «Aksjen gikk samme vei som hovedindeksen N av de N dagene som kunne telles
   av de siste 5 børsdagene.» (setning_om_samme_vei);
 - «Den siste måneden skiftet retningen N ganger.», med «minst» foran tallet
@@ -38,18 +40,17 @@ Prompten gir ingen form for styrken, saa «Styrken er 2.» er ikke en form og
 stoppes, ogsaa naar tallet er riktig (spoersmaal 1 i spesifikasjonen).
 
 Fila er ren: ingen modell, ingen nettkall, ingen base og ingen klokke. Den
-importerer bare ki_prompt.py, saa ki_kontroll.py kan bruke den uten at
-importene gaar i ring (ki_eksempel.py importerer ki_dagen.py, som importerer
-ki_kontroll.py).
+importerer ingen andre moduler i appen, saa baade ki_prompt.py og
+ki_kontroll.py kan bruke den uten at importene gaar i ring (ki_eksempel.py
+importerer ki_dagen.py, som importerer ki_kontroll.py).
 """
 
 import re
 from collections.abc import Mapping
 from dataclasses import dataclass
 
-from ki_prompt import _RETNINGSORDENE, MOTSATT_VEI, SAMME_VEI, ordlyd_om_hovedindeksen, setning_om_retningene
-
-# UTENFOR i ki_prompt.py: aksjen er ikke blant dem grensene er maalt paa.
+# UTENFOR i ki_prompt.py gir setningen ordrett for en egen aksje som ikke er
+# blant dem grensene er maalt paa.
 MERKET = "Grensene er ikke målt på denne aksjen."
 
 SJEKKENE = {
@@ -70,13 +71,24 @@ SJEKKENE = {
     },
 }
 
-# Retningen. Tekstene som har bestaatt, har «en positiv retning» og «en
-# Positiv retning» (maalt 30.11), og prompten sier «Når retningen er Ingen,
-# skriv at signalet ikke har noen retning».
+# Retningen. Prompten gir én setning for hver retning (versjon 7).
 MED_RETNING = "Signalet har en {retning} retning."
-UTEN_RETNING = ("Signalet har ingen retning.", "Signalet har ikke noen retning.")
+UTEN_RETNING = "Signalet har ingen retning."
 INGEN = "ingen"
 RETNINGENE = ("positiv", "negativ", "blandet")
+
+# Story 10.2i (gruppens svar 5.11 kl. 19:13): ordlyden appen gir om
+# hovedindeksen, som en hel setning. Flyttet hit fra ki_prompt.py i 10.16.
+SAMME_VEI = "Aksjen gikk samme vei som hovedindeksen."
+MOTSATT_VEI = "Aksjen gikk motsatt vei av hovedindeksen."
+
+# Story 10.10: ordene i setningen om de siste 20 boersdagene, ved feltet sitt.
+RETNINGSORDENE = (
+    ("siste_20_positiv", "positivt"),
+    ("siste_20_negativ", "negativt"),
+    ("siste_20_blandet", "blandet"),
+    ("siste_20_ingen", "uten retning"),
+)
 
 # De to setningene med tall som prompten gir som former med ‹ › (REGLER).
 SAMME_VEI_AV_FEM = (
@@ -116,15 +128,37 @@ def setning_om_skift(grunnlag: Mapping[str, object]) -> str | None:
     return SKIFT.format(minst=minst, skift=grunnlag["siste_måned_skift"])
 
 
-def setning_om_retningen(grunnlag: Mapping[str, object]) -> tuple[str, ...]:
-    """Setningene som sier retningen i grunnlaget: én for Positiv, Negativ
-    og Blandet, og de to i UTEN_RETNING for Ingen."""
+def setning_om_retningen(grunnlag: Mapping[str, object]) -> str | None:
+    """Setningen prompten gir for retningen i grunnlaget, eller None naar
+    retningen ikke er en av de fire."""
     retning = str(grunnlag.get("retning", "")).lower()
     if retning == INGEN:
         return UTEN_RETNING
     if retning in RETNINGENE:
-        return (MED_RETNING.format(retning=retning),)
-    return ()
+        return MED_RETNING.format(retning=retning)
+    return None
+
+
+def ordlyd_om_hovedindeksen(grunnlag: Mapping[str, object]) -> str | None:
+    """SAMME_VEI naar aksjen og hovedindeksen begge steg eller begge falt,
+    MOTSATT_VEI naar den ene steg og den andre falt, og ellers None: ogsaa
+    naar en av dem var uendret eller mangler."""
+    aksjen, indeksen = grunnlag.get("aksjen"), grunnlag.get("hovedindeksen")
+    if aksjen not in ("steg", "falt") or indeksen not in ("steg", "falt"):
+        return None
+    return SAMME_VEI if aksjen == indeksen else MOTSATT_VEI
+
+
+def setning_om_retningene(grunnlag: Mapping[str, object]) -> str | None:
+    """Setningen om retningene de siste 20 boersdagene, med bare retningene
+    som ikke er 0, eller None uten moenster 1."""
+    vurdert = grunnlag.get("siste_20_vurdert")
+    deler = [f"{ord_} {grunnlag[felt]}" for felt, ord_ in RETNINGSORDENE if grunnlag.get(felt)]
+    if not vurdert or not deler:
+        return None
+    start = "Av de siste 20 børsdagene" if vurdert == 20 else f"Av de {vurdert} vurderte børsdagene av de siste 20"
+    oppramsing = deler[0] if len(deler) == 1 else ", ".join(deler[:-1]) + " og " + deler[-1]
+    return f"{start} var signalet {oppramsing}."
 
 
 @dataclass(frozen=True)
@@ -142,12 +176,13 @@ def _moenster(mal: str, **felter: str) -> re.Pattern[str]:
 
 
 _N = r"(\d{1,4})"
+# Unntaket: retningen ogsaa med stor forbokstav, som feltet i opplysningene.
 _M_RETNING = _moenster(MED_RETNING, retning="(" + "|".join(f"[{r[0].upper()}{r[0]}]{r[1:]}" for r in RETNINGENE) + ")")
 _M_SAMME_VEI = _moenster(SAMME_VEI_AV_FEM, samme_vei=_N, kunne_telles=_N)
 _M_SKIFT = _moenster(SKIFT, minst="(" + re.escape(MINST) + ")?", skift=_N)
-# Setningen om de siste 20 kjennes paa starten og ordene fra ki_prompt.py.
+# Setningen om de siste 20 kjennes paa starten og ordene i RETNINGSORDENE.
 # Om den stemmer, avgjoeres ved aa sammenligne med setning_om_retningene.
-_LEDD = "(?:" + "|".join(re.escape(ord_) for _felt, ord_ in _RETNINGSORDENE) + r") \d{1,4}"
+_LEDD = "(?:" + "|".join(re.escape(ord_) for _felt, ord_ in RETNINGSORDENE) + r") \d{1,4}"
 _M_SISTE_20 = re.compile(
     r"Av de (?:siste 20 børsdagene|\d{1,4} vurderte børsdagene av de siste 20) var signalet "
     + _LEDD
@@ -177,7 +212,7 @@ def les_setning(setning: str) -> Form | None:
         return Form(MERKE)
     if setning in (SAMME_VEI, MOTSATT_VEI):
         return Form(HOVEDINDEKSEN, (setning,))
-    if setning in UTEN_RETNING:
+    if setning == UTEN_RETNING:
         return Form(RETNINGEN, (INGEN,))
     if treff := _M_RETNING.fullmatch(setning):
         return Form(RETNINGEN, (treff.group(1).lower(),))

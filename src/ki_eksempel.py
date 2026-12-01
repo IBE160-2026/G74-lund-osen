@@ -19,7 +19,7 @@ from ki_dagen import AV_BRANSJENE
 
 # Story 10.16: formene staar i ki_formene.py, saa eksempelteksten og
 # kontrollen (ki_kontroll.py) bruker de samme setningene.
-from ki_formene import MERKET, SJEKKENE, setning_om_samme_vei, setning_om_skift
+from ki_formene import MERKET, SJEKKENE, setning_om_retningen, setning_om_samme_vei, setning_om_skift
 from ki_modell import Modellsvar
 from ki_prompt import setning_om_retningene
 
@@ -50,6 +50,9 @@ def tekst_om_aksjen(grunnlag: Mapping[str, object], ordlyd: str | None = None) -
     ordlyden om hovedindeksen naar den finnes, og én setning per moenster,
     uten tall som er 0."""
     setninger = [SJEKKENE[navn][grunnlag[navn]] for navn in ("trend", "bevegelse", "interesse")]
+    # Story 10.16, promptversjon 7: setningen om retningen, etter sjekkene.
+    if retningen := setning_om_retningen(grunnlag):
+        setninger.append(retningen)
     if grunnlag.get("merke"):
         setninger.append(MERKET)
     if ordlyd:

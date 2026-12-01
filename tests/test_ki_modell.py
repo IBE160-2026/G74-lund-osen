@@ -113,6 +113,10 @@ AVTRYKK = {
     # Story 10.10: kortere setninger og ingen tall som er 0. Teksten til
     # versjon 5 staar i src/ki_prompt.py paa 059dc10c.
     "6": "616fb2db920cb839c6a0d4429986e6cbb242ee1764cd55056c72d3d9fc943db6",
+    # Story 10.16, gruppens svar 01.12 kl. 10:07: teksten kan bare ha formene,
+    # hver form gis ordrett, og linjene som ba om andre setninger, er tatt ut.
+    # Teksten til versjon 6 staar i src/ki_prompt.py paa ebb15d6b.
+    "7": "ac461360d929dfb2acc9f34c5d265495f84493aed668b90ec5cc1db323c7d420",
 }
 
 
@@ -197,9 +201,17 @@ class TestPrompten:
         linje = "- Når du forklarer regelen, bruk «fordi». Ikke bruk «skyldes» eller «indikerer»."
         assert "Regler for teksten:" in REGLER
         blokk = REGLER.split("Regler for teksten:", 1)[1].split("\n\n", 1)[0]
-        assert linje in blokk.splitlines()
-        assert linje in lag_prompt(BLANDET)
-        assert linje in lag_prompt({**BLANDET, "merke": "Utenfor målingen"})
+        # Story 10.16, promptversjon 7 (gruppens svar 01.12 kl. 10:07 på spørsmål 8): linja ba om en
+        # setning utenfor formene og er tatt ut. Hver form for sjekkene har «fordi»,
+        # saa teksten forklarer fortsatt regelen med det ordet.
+        assert linje not in blokk.splitlines()
+        assert "skyldes" not in REGLER and "indikerer" not in REGLER
+        former = [
+            linje for linje in blokk.splitlines() if linje.startswith(("  - trend", "  - bevegelse", "  - interesse"))
+        ]
+        assert len(former) == 3 and all(linje.count(" fordi ") == 3 for linje in former)
+        assert all(linje in lag_prompt(BLANDET) for linje in former)
+        assert all(linje in lag_prompt({**BLANDET, "merke": "Utenfor målingen"}) for linje in former)
 
     def test_avtrykket_for_versjon_1_staar(self):
         """Radene med promptversjon 1 skal kunne spores til teksten (FR-605).
@@ -245,9 +257,19 @@ class TestPrompten:
         prompten er versjon 6. Ville feilet hvis versjonen ikke var 6, eller
         avtrykket for 6 ble endret stille eller var det samme som for 5
         (gjennomgangen, VG9)."""
-        assert PROMPTVERSJON == "6"
+        # Story 10.16, promptversjon 7 (gruppens svar 01.12 kl. 10:07 på spørsmål 8): versjonen er 7, og
+        # avtrykket for 6 staar (test_versjon_7).
         assert AVTRYKK["6"] == "616fb2db920cb839c6a0d4429986e6cbb242ee1764cd55056c72d3d9fc943db6"
         assert AVTRYKK["6"] != AVTRYKK["5"]
+
+    def test_versjon_7(self):
+        """Story 10.16, gruppens svar 01.12 kl. 10:07: ose.db har tekster med
+        versjon 6, saa den nye prompten er versjon 7. Ville feilet hvis
+        versjonen ikke var 7, eller avtrykket for 7 var det samme som for 6
+        (FR-605). At prompten foelger versjonen, sjekker
+        test_versjonen_foelger_teksten."""
+        assert PROMPTVERSJON == "7"
+        assert AVTRYKK["7"] != AVTRYKK["6"]
 
     def test_modellen_skriver_ikke_om_dagen(self):
         """Story 10.2i, gruppens svar 5.11 kl. 19:13 og 23:36 (BH6, BH7):
@@ -394,7 +416,10 @@ class TestPrompten:
         paa siden uten aa gjenta dem. Ville feilet hvis regelen ble tatt ut,
         eller kom utenfor reglene for teksten."""
         blokk = REGLER.split("Regler for teksten:", 1)[1].split("\n\n", 1)[0]
-        assert any("vise til" in linje and "ikke gjenta tallene" in linje for linje in blokk.splitlines())
+        # Story 10.16, promptversjon 7 (gruppens svar 01.12 kl. 10:07 på spørsmål 8): linja om aa vise
+        # til tallene paa siden ba om en setning utenfor formene og er tatt ut.
+        # Linja om hvilke tall teksten kan ha, staar.
+        assert not any("vise til" in linje for linje in blokk.splitlines())
         assert any("antallene i opplysningene" in linje for linje in blokk.splitlines())
 
     def test_en_sjekk_med_navnet_og_ingen_sjekk_bare_ved_styrke_0(self):
@@ -402,9 +427,16 @@ class TestPrompten:
         reglene ikke ba om navnet paa sjekken, eller lot «ingen sjekk» staa om
         én sjekk, eller ikke ba om aa beskrive hver sjekk slik fortegnet er."""
         blokk = REGLER.split("Regler for teksten:", 1)[1].split("\n\n", 1)[0].splitlines()
-        assert any("én sjekk" in linje and "«interessen ga ikke utslag»" in linje for linje in blokk)
-        assert any("«ingen sjekk» bare når styrken er 0" in linje for linje in blokk)
-        assert any("Beskriv hver sjekk slik fortegnet står" in linje for linje in blokk)
+        # Story 10.16, promptversjon 7 (gruppens svar 01.12 kl. 10:07 på spørsmål 8): de tre linjene ba
+        # om setninger utenfor formene og er tatt ut. Reglene gir i stedet én
+        # form for hver sjekk og hvert fortegn, med navnet paa sjekken.
+        assert not any("én sjekk" in linje and "«interessen ga ikke utslag»" in linje for linje in blokk)
+        assert not any("ingen sjekk" in linje for linje in blokk)
+        assert not any("Beskriv hver sjekk slik fortegnet står" in linje for linje in blokk)
+        assert any(
+            linje.startswith("  - interesse 1: «Interessen ga") and "0: «Interessen ga ikke utslag" in linje
+            for linje in blokk
+        )
         assert "for eksempel at ingen sjekk ga utslag" not in REGLER
 
     def test_dagene_er_ikke_i_reglene(self):
@@ -440,11 +472,15 @@ class TestPrompten:
         for retningen Ingen ble tatt ut av reglene, eller ikke kom med i
         prompten til modellen."""
         regelen = "- Når retningen er Ingen, skriv at signalet ikke har noen retning."
-        assert REGLER.splitlines().count(regelen) == 1
-        assert regelen in lag_prompt({**BLANDET, "styrke": 0, "retning": "Ingen"})
+        # Story 10.16, promptversjon 7 (gruppens svar 01.12 kl. 10:07 på spørsmål 8): regelen er
+        # byttet med setningen for retningen Ingen, ordrett, i linja om retningen.
+        assert regelen not in REGLER
+        linjer = [linje for linje in REGLER.splitlines() if "Ingen: «Signalet har ingen retning.»" in linje]
+        assert len(linjer) == 1
+        assert linjer[0] in lag_prompt({**BLANDET, "styrke": 0, "retning": "Ingen"})
         # Gjennomgangen (ECH5): regelen staar i prompten for alle retninger,
         # som de andre reglene.
-        assert regelen in lag_prompt(BLANDET)
+        assert linjer[0] in lag_prompt(BLANDET)
 
     @pytest.mark.parametrize(
         "linja",
@@ -459,9 +495,13 @@ class TestPrompten:
         sjekkene i samme rekkefoelge (BH11 i 10.2f). Ville feilet hvis en av
         de to linjene ble tatt ut av reglene, endret, eller ikke kom med i
         prompten til modellen, med eller uten merket."""
-        assert REGLER.splitlines().count(linja) == 1
-        assert linja in lag_prompt(BLANDET)
-        assert linja in lag_prompt({**BLANDET, "merke": "Utenfor målingen"})
+        # Story 10.16, promptversjon 7 (gruppens svar 01.12 kl. 10:07 på spørsmål 8): de to linjene ba
+        # om setninger utenfor formene og er tatt ut. Formene har «ikke» paa
+        # plassen sin, og reglene gir rekkefoelgen paa sjekkene.
+        assert linja not in REGLER
+        assert linja not in lag_prompt({**BLANDET, "merke": "Utenfor målingen"})
+        assert "fordi det ikke ble handlet mye mer enn vanlig" in REGLER
+        assert "i rekkefølgen trend, bevegelse og interesse" in REGLER
 
     def test_ordstillingen_og_rekkefoelgen_staar_der_spesifikasjonen_sier(self):
         """Story 10.2h, gjennomgangen (VG1, BH8): linja om rekkefoelgen staar
@@ -470,14 +510,13 @@ class TestPrompten:
         hvis en av dem ble flyttet ut av reglene eller bort fra linja den
         hoerer til."""
         reglene = REGLER.split("Regler for teksten:\n", 1)[1].splitlines()
-        navnet = next(i for i, linje in enumerate(reglene) if linje.startswith("- Når du sier noe om én sjekk,"))
-        fordi = reglene.index("- Når du forklarer regelen, bruk «fordi». Ikke bruk «skyldes» eller «indikerer».")
-        assert reglene[navnet + 1] == (
-            "- Når du nevner flere sjekker, ta dem i rekkefølgen trend, bevegelse og interesse."
-        )
-        assert reglene[fordi + 1] == (
-            "- Etter «fordi» står «ikke» foran verbet, for eksempel «fordi trenden ikke ga utslag»."
-        )
+        # Story 10.16, promptversjon 7 (gruppens svar 01.12 kl. 10:07 på spørsmål 8): linjene er tatt
+        # ut. Rekkefoelgen staar i linja foran formene for sjekkene, og formene
+        # kommer i den rekkefoelgen, rett etter.
+        assert not any(linje.startswith("- Når du sier noe om én sjekk,") for linje in reglene)
+        foerst = next(i for i, linje in enumerate(reglene) if linje.startswith("- Først én setning for hver sjekk,"))
+        assert "i rekkefølgen trend, bevegelse og interesse" in reglene[foerst]
+        assert [linje.split()[1] for linje in reglene[foerst + 1 : foerst + 4]] == ["trend", "bevegelse", "interesse"]
 
     def test_ingen_raad_og_ingen_gjetning(self):
         prompt = lag_prompt(BLANDET)

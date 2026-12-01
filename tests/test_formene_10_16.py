@@ -315,8 +315,9 @@ class TestFormeneMedOppdiktetInnhold:
             ("Signalet har en blandet retning.", "Ingen"),
             ("Signalet har ingen retning.", "Positiv"),
             ("Signalet har ingen retning.", "Blandet"),
-            ("Signalet har ikke noen retning.", "Negativ"),
-            ("Signalet har ikke noen retning.", "Blandet"),
+            # Promptversjon 7 (svaret 01.12): «ikke noen retning» er ikke lenger en form.
+            ("Signalet har ingen retning.", "Negativ"),
+            ("Signalet har en Blandet retning.", "Ingen"),
         ],
     )
     def test_retningen_er_ikke_grunnlagets(self, setning, retning):
@@ -512,22 +513,21 @@ class TestAltPromptenGirBestaar:
     def test_med_setningen_om_retningen(self):
         """Tekstene som har bestått, har også en setning om retningen.
         Ville feilet hvis den ble stoppet for en av de fire retningene,
-        med liten eller stor forbokstav, eller «ikke noen retning»."""
+        med liten eller stor forbokstav. Promptversjon 7 (svaret 01.12):
+        eksempelskriveren skriver setningen selv, og «ikke noen retning» er
+        ikke lenger en form."""
         assert ki_formene is not None, "ki_formene mangler"
         sett = set()
         for grunnlag in _grunnlagene():
             tekst = tekst_om_aksjen(grunnlag, ordlyd_om_hovedindeksen(grunnlag))
-            setningene = ki_formene.setning_om_retningen(grunnlag)
-            assert setningene
-            for setning in setningene:
-                for variant in {
-                    setning,
-                    setning.replace(" en p", " en P").replace(" en n", " en N").replace(" en b", " en B"),
-                }:
-                    svar = kontroller(f"{tekst}\n{variant}", grunnlag)
-                    assert svar.besto, (variant, svar.grunner)
-                    sett.add(variant)
-        assert len(sett) == 8, sett
+            setning = ki_formene.setning_om_retningen(grunnlag)
+            assert setning and tekst.count(setning) == 1
+            stor = setning.replace(" en p", " en P").replace(" en n", " en N").replace(" en b", " en B")
+            for variant in {setning, stor}:
+                svar = kontroller(tekst.replace(setning, variant), grunnlag)
+                assert svar.besto, (variant, svar.grunner)
+                sett.add(variant)
+        assert len(sett) == 7, sett
 
     @pytest.mark.parametrize(
         ("setning", "endret"),
@@ -538,7 +538,7 @@ class TestAltPromptenGirBestaar:
             ("Signalet har en negativ retning.", {"retning": "Negativ"}),
             ("Signalet har en blandet retning.", {"retning": "Blandet"}),
             ("Signalet har ingen retning.", {"retning": "Ingen"}),
-            ("Signalet har ikke noen retning.", {"retning": "Ingen"}),
+            ("Signalet har en Negativ retning.", {"retning": "Negativ"}),
             (SAMME_VEI, {"aksjen": "falt", "hovedindeksen": "falt"}),
             (MOTSATT_VEI, {"aksjen": "falt", "hovedindeksen": "steg"}),
             (SISTE_20, {}),
@@ -880,8 +880,10 @@ class TestFormenePaaEttSted:
         assert f"«{samme_vei}»" in ki_prompt.REGLER
         skift = ki_formene.SKIFT.format(minst="", skift="‹siste_måned_skift›")
         assert f"«{skift}»" in ki_prompt.REGLER
-        assert "skriv at signalet ikke har noen retning" in ki_prompt.REGLER
-        assert "ikke noen retning" in ki_formene.UTEN_RETNING[1]
+        # Promptversjon 7 (svaret 01.12): prompten gir setningen om retningen ordrett.
+        assert f"«{ki_formene.UTEN_RETNING}»" in ki_prompt.REGLER
+        for retning in ki_formene.RETNINGENE:
+            assert f"«{ki_formene.MED_RETNING.format(retning=retning)}»" in ki_prompt.REGLER
 
     def test_setningen_om_de_siste_20_leses_som_prompten_lager_den(self):
         """Ville feilet hvis setning_om_retningene ble endret uten at
@@ -903,7 +905,9 @@ class TestFormenePaaEttSted:
         les = ki_formene.les_setning
         assert les(SJEKKENE["interesse"][-1]) == ki_formene.Form("interesse", (-1,))
         assert les("Signalet har en Positiv retning.") == ki_formene.Form(ki_formene.RETNINGEN, ("positiv",))
-        assert les("Signalet har ikke noen retning.") == ki_formene.Form(ki_formene.RETNINGEN, ("ingen",))
+        assert les("Signalet har ingen retning.") == ki_formene.Form(ki_formene.RETNINGEN, ("ingen",))
+        # Promptversjon 7 (svaret 01.12): ikke lenger en form.
+        assert les("Signalet har ikke noen retning.") is None
         assert les(SISTE_5) == ki_formene.Form(ki_formene.SISTE_5, ("3", "4"))
         assert les(SISTE_MAANED) == ki_formene.Form(ki_formene.SISTE_MAANED, (False, "6"))
         assert les(MERKET) == ki_formene.Form(ki_formene.MERKE)
@@ -933,7 +937,9 @@ class TestFormenePaaEttSted:
         ut = subprocess.run([sys.executable, "-c", kode, str(SRC)], capture_output=True, text=True, check=True)
         assert ut.stdout.strip() == "[]"
 
-    def test_prompten_er_ikke_endret(self):
-        """Storyen endrer ikke prompten. Ville feilet hvis promptversjonen
-        ble en annen uten at formene ble gått gjennom på nytt."""
-        assert ki_prompt.PROMPTVERSJON == "6"
+    def test_promptversjonen_formene_er_gaatt_gjennom_for(self):
+        """Ville feilet hvis promptversjonen ble en annen uten at formene
+        ble gått gjennom på nytt. Den var 6 da storyen ble bygget, og er 7
+        etter gruppens svar 01.12 på spørsmål 7 og 8
+        (test_promptversjon_7_10_16.py)."""
+        assert ki_prompt.PROMPTVERSJON == "7"
