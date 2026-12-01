@@ -6,6 +6,7 @@ Bruk, fra roten av worktreen for grenen, med en KOPI av basen i en
 midlertidig mappe utenfor repoet:
 
     uv run -q python _bmad-output/implementation-artifacts/proeve-10-16-promptversjon-7-med-gemma.py <stien til kopien>
+        [--ekte <stien til den ekte basen>] [--med-merke N]
 
 Det skriptet gjør:
 
@@ -27,8 +28,13 @@ Det skriptet gjør:
   har merket «Utenfor målingen» i grunnlaget og setningen om grensene i
   teksten. Hver setning som stoppes, skrives med sifrene byttet ut med N,
   uten symbol, med grunnen (regel 16). Ingen tekst som består, skrives ut.
+- Det teller hvor mange av tekstene som besto, hver form står i: hver form
+  for sjekkene, hver retning, ordlydene, mønstrene, «minst» og «1 gang».
 - Til slutt ber det Ollama slippe modellen (keep_alive 0), og skriver
   tidsbruken.
+- Med --ekte <stien til den ekte basen> tar det sha256 av den ekte basen før
+  og etter og sier om de er like, og om kopien var lik den ekte ved start.
+  Den ekte basen leses bare som bytes og åpnes aldri som en base.
 - Med --med-merke N etter stien lages i tillegg tekstene for de N første
   radene uten merke på den siste dagen én gang til, med merket «Utenfor
   målingen» lagt til i grunnlaget, og de telles for seg. Det prøver setningen
@@ -150,20 +156,36 @@ def uten_tall(tekst: str, symbolene: frozenset[str]) -> str:
 def main() -> int:
     argumenter = sys.argv[1:]
     med_merke = 0
-    if "--med-merke" in argumenter:
-        i = argumenter.index("--med-merke")
-        med_merke = int(argumenter[i + 1])
+    ekte: Path | None = None
+    for flagg in ("--med-merke", "--ekte"):
+        if flagg not in argumenter:
+            continue
+        i = argumenter.index(flagg)
+        verdi = argumenter[i + 1] if i + 1 < len(argumenter) else ""
         del argumenter[i : i + 2]
-    if len(argumenter) != 1:
+        if flagg == "--med-merke":
+            # Gjennomgangen (BL4): uten et tall stopper skriptet med en grunn.
+            if not verdi.isdecimal():
+                raise Stopp("--med-merke trenger et helt tall, for eksempel --med-merke 5")
+            med_merke = int(verdi)
+        else:
+            if not verdi or verdi.startswith("--"):
+                raise Stopp("--ekte trenger stien til den ekte basen")
+            ekte = Path(verdi).resolve()
+            if not ekte.is_file():
+                raise Stopp(f"fant ikke fila {ekte}")
+    if len(argumenter) != 1 or argumenter[0].startswith("--"):
         print(__doc__)
         return 2
     kopi = sjekk_stien(Path(argumenter[0]))
+    if ekte is not None and ekte == kopi:
+        raise Stopp("--ekte er samme fil som kopien")
     rens_miljoeet()
     sett_socketvakt()
 
     sys.path.insert(0, str(ROT / "src"))
     import ki_lokal
-    from ki_formene import MERKET, del_i_setninger, grunner_fra_formene
+    from ki_formene import MERKET, MOTSATT_VEI, SISTE_MAANED, del_i_setninger, grunner_fra_formene, les_setning
     from ki_grunnlag import UTENFOR_MAALINGEN
     from ki_kontroll import normaliser
     from ki_lokal import OllamaModell
@@ -181,6 +203,9 @@ def main() -> int:
 
     start = datetime.now()
     foer = sha256(kopi)
+    # Gjennomgangen (AK3): den ekte basen leses bare som bytes, til sha256.
+    # Den åpnes aldri som en base.
+    ekte_foer = sha256(ekte) if ekte is not None else None
     tilkobling = sqlite3.connect(kopi.as_uri() + "?mode=ro", uri=True)
     try:
         datoene = [
@@ -215,6 +240,8 @@ def main() -> int:
     ]
 
     symbolene = frozenset(rad[1] for rad in radene)
+    # Gjennomgangen (AK4): hvor mange tekster hver form står i, av dem som besto.
+    formene: collections.Counter = collections.Counter()
     tall: dict[bool, collections.Counter] = {False: collections.Counter(), True: collections.Counter()}
     tider: list[float] = []
     stoppede: collections.Counter = collections.Counter()
@@ -242,6 +269,19 @@ def main() -> int:
             teller["setningen om grensene i teksten"] += i_teksten
             if rad.besto:
                 teller["besto"] += 1
+                for setning in del_i_setninger(tekst):
+                    form = les_setning(setning)
+                    if form.navn in ("trend", "bevegelse", "interesse"):
+                        formene[f"{form.navn} {form.verdier[0]:+d}".replace("+0", "0")] += 1
+                    elif form.navn == "retningen":
+                        formene[f"retningen {form.verdier[0]}"] += 1
+                    elif form.navn == SISTE_MAANED:
+                        formene[form.navn + (", med «minst»" if form.verdier[0] else "")] += 1
+                        formene["ett skift («1 gang»)"] += form.verdier[1] == "1"
+                    elif setning == MOTSATT_VEI:
+                        formene["ordlyden om hovedindeksen, motsatt vei"] += 1
+                    else:
+                        formene[form.navn + (", samme vei" if form.navn.startswith("ordlyden") else "")] += 1
                 per_dag[dato][0] += not ekstra
                 teller["med merke, setningen og bestått"] += i_teksten and har_merke
                 continue
@@ -268,6 +308,7 @@ def main() -> int:
         except Exception as feilen:  # prøven skal fortsatt skrive tallene
             print(f"Ollama kunne ikke bes om å slippe modellen ({type(feilen).__name__}). Kjør: ollama stop {MODELL}")
     etter = sha256(kopi)
+    ekte_etter = sha256(ekte) if ekte is not None else None
 
     vanlig = tall[False]
     print(
@@ -297,6 +338,10 @@ def main() -> int:
         print("Uten tekst (antall, grunnen):")
         for grunn, antall in feil.most_common():
             print(f"  {antall} | {grunn}")
+    if formene:
+        print("Formene i tekstene som besto, også dem med --med-merke (formen: antall tekster):")
+        for navn, antall in sorted(formene.items()):
+            print(f"  {navn}: {antall}")
     if tider:
         print(
             f"Tid: {sum(tider):.1f} s i alt, median {statistics.median(tider):.2f} s per tekst, lengste "
@@ -305,6 +350,14 @@ def main() -> int:
     print(
         f"sha256 for kopien er lik før og etter: {foer == etter} ({foer[:8]}…{foer[-4:]}). Ingenting er skrevet i den."
     )
+    if ekte is not None:
+        print(
+            f"sha256 for den ekte basen (--ekte) er lik før og etter: {ekte_foer == ekte_etter} "
+            f"({ekte_foer[:8]}…{ekte_foer[-4:]}). Kopien var lik den ekte ved start: {foer == ekte_foer}. "
+            "Den ekte basen er bare lest som bytes."
+        )
+        if ekte_foer != ekte_etter:
+            return 1
     if foer != etter:
         return 1
     alle = tall[False] + tall[True]
