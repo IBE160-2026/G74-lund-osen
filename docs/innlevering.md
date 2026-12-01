@@ -2,7 +2,7 @@
 title: "Leveranseliste — IBE160, gruppe G74"
 status: aktiv
 created: 2026-09-22
-updated: 2026-11-24T15:58
+updated: 2026-12-01T20:14
 ---
 
 # Leveranseliste — IBE160, gruppe G74
@@ -45,6 +45,8 @@ Demoversjonen er hovedveien for vurderingen etter svaret fra hjelpelæreren
 
 **Ukjent:** datoene for prosjektinnlevering og demonstrasjon (punkt C og D).
 Hver story og status står i [sprintstatusen](../_bmad-output/implementation-artifacts/sprint-status.yaml).
+
+*Lagt til 2026-12-01 (gruppens svar kl. 20:10):* prosjektinnleveringen er tirsdag 15. desember 2026. Kilde: faglærer, muntlig. Klokkeslettet er ikke bekreftet, og gruppen spør faglærer. Hvor refleksjonsrapporten leveres, er ikke kjent ennå. Datoen for demonstrasjonen står som før.
 
 ---
 
@@ -487,6 +489,8 @@ de to datoene: «Før prosjektinnlevering», «Ved prosjektinnlevering», «Før
 demonstrasjonen» og «Ved demonstrasjonen». *Rettet 2026-09-24: her sto «Åtte
 suksessmål».*
 
+*Lagt til 2026-12-01 (gruppens svar kl. 20:10):* prosjektinnleveringen er tirsdag 15. desember 2026. Kilde: faglærer, muntlig. Klokkeslettet er ikke bekreftet, og gruppen spør faglærer. Hvor refleksjonsrapporten leveres, er ikke kjent ennå.
+
 ### D. Dato for demonstrasjonen
 
 Ukjent, samme åpne punkt 13, samme eier og status — avventer Bård Inge. PRD §7 fører «Før
@@ -559,7 +563,7 @@ tatt».
 | **Dockerfile** | Sagt i samtale av faglærer 21.09 («kildekode og docker fil»), ikke bekreftet på emnesiden (hjelpelærer 23.09). Gjøres likevel. Arkitekturen er klar, filen er ikke skrevet. *Rettet 2026-11-16 (story 9.14):* filen er skrevet i story 3.1. |
 | **Demoversjonen** *(lagt til 2026-10-05)* | Oppdiktede selskaper og kurser i en egen base, uten konto og uten nøkkel (FR-411, story 3.4). Hovedveien for vurderingen etter svaret fra hjelpelæreren 05.10. Bygges sammen med Docker i 3.1–3.4. *Rettet 2026-11-16 (story 9.14):* demoversjonen finnes fra story 3.4, som står i review til README-prøven er tatt. |
 | **Refleksjonsrapporten** | Råmaterialet er ført siden 13.09, men rapporten skal etter faglærers eget svar skrives *etter* prosjektet |
-| **Datoene** | Både prosjektinnlevering og demonstrasjon er ukjente, og fire av de åtte suksessmålene henger på dem (*rettet 2026-09-24: her sto «åtte»*) |
+| **Datoene** | Både prosjektinnlevering og demonstrasjon er ukjente, og fire av de åtte suksessmålene henger på dem (*rettet 2026-09-24: her sto «åtte»*) *Lagt til 2026-12-01 (gruppens svar kl. 20:10):* prosjektinnleveringen er tirsdag 15. desember 2026 (faglærer, muntlig); klokkeslettet er ikke bekreftet. Datoen for demonstrasjonen står som før. |
 
 **Det mest presserende er ikke en fil, men to datoer.** Dockerfilen og databasen
 har begge en besluttet arkitektur og kan bygges. Punkt 13 har stått med frist
