@@ -370,6 +370,59 @@ følger med.»
   flettet og den ekte versjonen er startet på nytt, skriver tekstene sine med
   versjon 7. Ingen eldre tekst lages på nytt.
 
+### Prøvekjøringen 01.12
+
+Steg 3 i instruksjonen kl. 12:48, kjørt 01.12 kl. 13:18:17–13:19:56 på
+`53ee3b24`, og ført som §59 i `malinger.md`. Kommandoen var
+`uv run -q python _bmad-output/implementation-artifacts/proeve-10-16-promptversjon-7-med-gemma.py <kopi> --med-merke 5`,
+med en kopi av basen i en midlertidig mappe utenfor repoet og utenfor
+`ose-kopier`. Kopien ble slettet etterpå.
+
+- Promptversjon 7, `lokal`, `gemma4:e4b`. Børsdagene 26.11, 27.11 og 30.11,
+  54 rader for aksjer, alle med versjon 6 fra før.
+- **Laget 54 av 54, besto 54, stoppet 0, og modellen feilet for 0:** 18 per
+  dag. Ingen setning ble stoppet, så det er ingen setninger å føre som
+  spørsmål.
+- **Merket:** ingen av de 54 radene har merket «Utenfor målingen» i
+  grunnlaget, og ingen tekst har setningen om grensene. `--med-merke 5` er
+  vårt tillegg utover de tre dagene i instruksjonen: de fem første radene
+  30.11 ble sendt én gang til med merket lagt til i grunnlaget, og telt for
+  seg. Laget 5, besto 5, og alle 5 har setningen om grensene.
+- 99,0 s i alt, median 1,40 s per tekst, og lengste kall 17,9 s (det første).
+  Ollama slapp modellen etterpå.
+- sha256 for den ekte basen var lik før og etter (`5d7cdc1b…f71b`), og
+  kopien var lik den ekte og uendret. Ingen nøkkel til skytjenestene eller
+  EODHD var satt i prosessen, EODHD ble ikke kalt, kveldsjobben sto som
+  Ready, og ingen pytest gikk. Ollama kjørte i Docker: Docker Desktop og bare
+  tjenesten `ollama` ble startet kl. 13:17 og stoppet kl. 13:21. Appen ble
+  ikke startet.
+
+**Det prøven ikke viser.** Den gjelder bare den lokale modellen. Gemini,
+Anthropic og OpenAI er ikke prøvd med versjon 7, og en av dem kan skrive
+setninger kontrollen stopper. Den gjelder tre børsdager og 54 grunnlag, ikke
+alle kombinasjoner av fortegn og mønstre. Setningen om grensene er prøvd med
+merket lagt til i fem grunnlag, ikke med en ekte egen aksje utenfor
+målingen.
+
+**Demotekstene** er laget på nytt 01.12 kl. 13:20 med
+`uv run -q python src/demo_ki.py`, samme modell og uten nøkler i prosessen:
+13 besto kontrollen, 0 ble stoppet, og modellen feilet for 0, på 30,8 s. Det
+er et valg i denne økta, ikke gruppens avgjørelse, og gruppen får beskjed:
+svaret 11.11 kl. 16:05 sier at demotekstene skrives av Gemma, prompten er
+endret, og instruksjonen krever at bildene og avtrykkene følger med. Det var
+samme modell som steg 3 tillater, og bare oppdiktede selskaper. De
+midlertidige eksempeltekstene fra `1cfe3ad6` er erstattet i `caf8ceac`. Alle
+13 tekstene er nøyaktig setningene prompten gir for grunnlaget i raden
+(`test_demotekstene_er_det_prompten_gir`).
+
+**Bildene** er tatt på nytt i demoen på port 8927, to ganger med samme
+utfall: 18 like og 2 ulike. De to er byttet, med samme mål som før:
+`docs/appen/aksjesiden-brfe-demo.png` og
+`docs/appen/mobil/notatene-brfe-390-demo.png`, som begge viser KI-teksten for
+BRFE, nå med setningen om retningen. Avtrykkene er regnet ut: 6 av 8 er
+endret, 15 steder i `tests/test_docker.py`, og `test_docker` er grønn. De
+fire testene som var røde, består.
+
 ## Det som ikke gjøres
 
 - Ingen tekst lages på nytt, og ingen rad i KI-loggen endres.
@@ -463,8 +516,8 @@ følger med.»
 - [x] Hjelpen, FR-603, endringsloggen og sporingen sier det kontrollen gjør
 - [x] Bildene er tatt på nytt, og avtrykkene er regnet ut
 - [x] Promptversjon 7: testfila feilet før rettingen (28 av 49), og hver form prompten gir, består kontrollen
-- [ ] Demotekstene er laget på nytt med Gemma, og bildene og avtrykkene er tatt etter det
-- [ ] Prøvekjøringen med `gemma4:e4b` er kjørt, og alle tekstene besto
+- [x] Demotekstene er laget på nytt med Gemma, og bildene og avtrykkene er tatt etter det
+- [x] Prøvekjøringen med `gemma4:e4b` er kjørt 01.12, og alle 54 tekstene besto
 - [x] `ruff check` og `ruff format --check` er grønne
 - [x] Gjennomgangen med fire roller er tatt 01.12: 0 høye, 4 på middels og 10 lave
 - [x] GT1 og GT2 på middels: gruppen svarte 01.12 kl. 10:07, og promptversjon 7 er bygget
