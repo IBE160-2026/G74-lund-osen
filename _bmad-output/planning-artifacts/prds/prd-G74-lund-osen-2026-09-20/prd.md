@@ -2,7 +2,7 @@
 title: "PRD — OSE Signal"
 status: aktiv
 created: 2026-09-20
-updated: 2026-12-01T00:10
+updated: 2026-12-01T13:04
 ---
 
 # PRD — OSE Signal
@@ -1469,25 +1469,24 @@ fra modellen:
    snittet, steg mer enn vanlig, dagens endring stor eller liten, og handlet mer
    enn vanlig på en dag kursen falt. Et «ikke» snur utsagnet.
 6. **Formene.** En tekst om én aksje består bare når hver setning er en av
-   formene kontrollen kjenner, ordrett fra stor forbokstav til punktum: én setning for
-   hver sjekk, med formen for fortegnet; setningen om retningen, «Signalet har
-   en positiv retning.» med negativ eller blandet, og «Signalet har ingen
-   retning.» eller «Signalet har ikke noen retning.»; ordlyden om hovedindeksen;
-   setningene om de tre mønstrene; og merket «Grensene er ikke målt på denne
-   aksjen.» Det som er fylt inn i formen, skal være grunnlagets: fortegnet for
-   sjekken, retningen, tallene i mønstrene, «minst» bare når måneden mangler
-   dager, ordlyden om hovedindeksen bare når grunnlaget gir den, og merket bare
-   for en aksje utenfor målingen. Hver form står høyst én gang. En setning
-   utenfor formene stoppes, også når den er riktig, og styrken har ingen form.
-   Prompten gir formene for sjekkene, mønstrene og hovedindeksen ordrett.
-   Setningene om retningen står ikke i prompten: de er setningene i tekstene
-   som har bestått, og «ikke noen retning» er fra linja i prompten om retningen
-   Ingen. Merket står i prompten som en bisetning, ikke ordrett. Punkt 1–5 leses
-   først, så grunnen i loggen fortsatt sier hva som er galt, men det de sier er
-   lov, består bare når setningen også er en form. I grunnen i loggen har dette
-   punktet tallet 5, «5: …», fordi kontrollen i koden fører målingen under
-   punkt 1, «1: målingen …». Formene står på ett sted i koden, som
-   eksempeltekstene og kontrollen bruker.
+   formene, ordrett fra stor forbokstav til punktum: én setning for hver sjekk,
+   med formen for fortegnet; setningen om retningen, «Signalet har en positiv
+   retning.» med negativ eller blandet, og «Signalet har ingen retning.»;
+   ordlyden om hovedindeksen; setningene om de tre mønstrene; og merket
+   «Grensene er ikke målt på denne aksjen.» Det som er fylt inn i formen, skal
+   være grunnlagets: fortegnet for sjekken, retningen, tallene i mønstrene,
+   «minst» bare når måneden mangler dager, ordlyden om hovedindeksen bare når
+   grunnlaget gir den, og merket bare for en aksje utenfor målingen. Hver form
+   står høyst én gang. En setning utenfor formene stoppes, også når den er
+   riktig, og styrken har ingen form. Prompten sier at teksten bare kan ha
+   formene, og gir hver av dem ordrett, så kontrollen godtar ingen setning
+   prompten ikke gir. Det ene unntaket er retningen med stor forbokstav, «en
+   Positiv retning», som feltet i opplysningene har, og som består. Punkt 1–5
+   leses først, så grunnen i loggen fortsatt sier hva som er galt, men det de
+   sier er lov, består bare når setningen også er en form. I grunnen i loggen
+   har dette punktet tallet 5, «5: …», fordi kontrollen i koden fører målingen
+   under punkt 1, «1: målingen …». Formene står på ett sted i koden, som
+   prompten, eksempeltekstene og kontrollen bruker.
 
 En tekst som ikke består, vises ikke, men logges med grunnen (FR-604). Siden
 sier da at dagen er uten KI-tekst (FR-601).
@@ -1510,6 +1509,8 @@ i §8.
 - «To sjekker ga utslag.» stoppes også når styrken er 2, fordi setningen ikke er en av formene.
 - Formen for en sjekk med et annet fortegn enn grunnlagets, setningen om retningen med en annen retning, og en setning om et mønster med et tall som ikke er grunnlagets, stoppes, og grunnen sier hvilken form det gjelder.
 - Hver tekst eksempelskriveren kan lage av formene, består.
+- Hver form prompten gir, består kontrollen med grunnlaget den er gitt for, og kontrollen kjenner ingen fast setning som ikke står i prompten.
+- «Signalet har ikke noen retning.» og en setning om grensene med andre ord enn merket stoppes.
 - «Kursen steg mer i dag enn den vanligvis svinger» stoppes med bevegelse -1.
 - En tekst som stoppes, har en rad i loggen med grunnen og vises ikke.
 
