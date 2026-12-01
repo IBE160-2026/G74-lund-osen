@@ -545,6 +545,41 @@ ulike, så ingen bilder er byttet. Avtrykkene er regnet ut: 6 av 8 er endret,
 15 steder. Testene som var røde mens demotekstene hadde det gamle avtrykket,
 består.
 
+### Den smale gjennomgangen av rettingene (01.12)
+
+Én gjennomgang av `11c1edbc..2854ddc9`, altså rettingene etter gjennomgangen
+av promptversjon 7. Funnene er ført slik de ble gitt videre: 0 høye, 0 på
+middels og 5 lave nye. Alle funnene fra forrige runde er lukket eller ført
+som spørsmål 9 og 10, og ingen grad er satt ned. Gjennomgangen bekreftet:
+
+- GT1 er lukket.
+- 2909 grunnlag ga 0 feil: hver setning prompten gir, sendt gjennom
+  `kontroller`, også med 0, 1 og 11 skift, med og uten «minst».
+- «1 gang» består og stoppes der den skal.
+- De 13 demotekstene består og har avtrykket `ed2105fe…`.
+- `tests/test_promptversjon_7_10_16.py` har 62 tester, og ingen eldre test er
+  svekket.
+
+De fem nye funnene er alle lave og står åpne, med forslag. Ingen av dem er
+rettet nå, fordi prompten ikke skal få nytt avtrykk etter prøvekjøringen.
+
+| Id | Grad | Funnet | Forslag |
+|---|---|---|---|
+| R-GT1 | lav | Linja om tallene i forbudene, «De eneste tallene i teksten er de som står i setningene over, og tallene du setter inn for feltene i ‹ ›.», dekker bokstavelig ikke setningen om de siste 20 børsdagene, som står under opplysningene. Gemma skrev setningen i 59 av 59 tekster | «… i setningene over og i setningene under opplysningene …» ved neste promptversjon. Det krever nytt avtrykk, nye demotekster og en ny prøve |
+| R-GT2 | lav | Formen gis ordrett som «… ‹siste_måned_skift› ganger.», og unntaket «1 gang» kommer to setninger senere. Ingen modell er prøvd med ett skift | `--med-skift-1 N` i prøveskriptet ved neste kjøring |
+| R-AK1 | lav | «1 ganger» i eldre tekster fikk ikke unntak, mens stor forbokstav i retningen fikk det, med begrunnelsen om §58 | Åpent: spørsmål 11 |
+| R-AK2 | lav | «én hver i de fem andre nye testene» stemmer ikke: det var fire nye og én endret | Rettet her, i linja under |
+| R-TH1 | lav | Ingen av de fem settene med mønstre i `_grunnlagene` har ett skift, så veien fra prompten gjennom `formene_i_prompten` og eksempelskriveren til `kontroller` er ikke prøvd med «1 gang» i testene, bare direkte | Et sjette sett med mønstre, i story 10.19 eller ved neste promptversjon |
+
+*Rettet 01.12 (R-AK2):* de 13 som feilet før rettingen kl. 13:47, var 6 + 2 +
+4 + 1: seks nye tilfeller i
+`test_linjene_som_ba_om_andre_setninger_er_tatt_ut`, to i
+`test_ett_skift_er_1_gang`, én i hver av de fire nye testene
+`test_feltet_aksjen_er_bare_med_for_ordlyden`, `test_forbudene_som_staar`,
+`test_formene_kontrollen_kjenner_er_talt` og
+`test_rekkefoelgen_sies_paa_en_maate`, og én i den endrede testen
+`test_kontrollen_godtar_ingen_fast_setning_prompten_ikke_gir`.
+
 ## Det som ikke gjøres
 
 - Ingen tekst lages på nytt, og ingen rad i KI-loggen endres.
@@ -635,6 +670,15 @@ består.
     *Alternativet:* skrive de nye radene i en ny, tom base i samme midlertidige
     mappe, og lese dem tilbake.
 
+11. **«1 ganger» i eldre tekster fikk ikke unntak (R-AK1, lav).** Ett skift
+    skrives nå «1 gang», og «1 ganger» stoppes. 4 av de 214 tekstene med
+    promptversjon 6 som har bestått, har «1 ganger», og ville ikke bestått en
+    ny måling. Radene og visningen berøres ikke. Stor forbokstav i retningen
+    fikk derimot et unntak, begrunnet med at tekstene i §58 ellers ikke ville
+    bestått. *Forslag:* la det stå: «1 ganger» er en skrivefeil prompten ikke
+    lenger gir, mens stor forbokstav følger feltet i opplysningene.
+    *Alternativet:* et unntak for «1 ganger», som for stor forbokstav.
+
 ## Grenser
 
 - Testene kaller ingen modell og gjør ingen nettkall (AD-8). Basen leses
@@ -650,7 +694,7 @@ består.
 - [x] De høye funnene og funnene på middels fra begge gjennomgangene av 10.12 består ikke
 - [x] Hver form med et oppdiktet tall eller ord består ikke, og grunnen sier hva
 - [x] Alt `tekst_om_aksjen` kan lage, består, og demotekstene består
-- [x] Tekstene med dagens promptversjon som har bestått i den ekte basen, består fortsatt: 198 av 198 (lest med `mode=ro`, samme sha256 før og etter)
+- [x] Tekstene med dagens promptversjon som har bestått i den ekte basen, består fortsatt: 198 av 198 (lest med `mode=ro`, samme sha256 før og etter). *Merknad 01.12 (R-AK1):* tallet gjaldt versjon 6 og kontrollen slik den var 30.11. En ny måling med kontrollen slik den er nå, gir 210 av 214, fordi «1 ganger» ikke lenger er en form (spørsmål 11)
 - [x] De eldre testene er tilpasset, og ingen er slettet
 - [x] Hjelpen, FR-603, endringsloggen og sporingen sier det kontrollen gjør
 - [x] Bildene er tatt på nytt, og avtrykkene er regnet ut
@@ -662,5 +706,6 @@ består.
 - [x] GT1 og GT2 på middels: gruppen svarte 01.12 kl. 10:07, og promptversjon 7 er bygget
 - [x] Gjennomgangen med fire roller av promptversjon 7 og prøvekjøringen er tatt 01.12: 0 høye, 1 på middels og 15 lave. GT1 på middels er rettet
 - [x] Prøvekjøringen og demotekstene er tatt på nytt etter rettingene: 54 av 54 besto
-- [ ] Spørsmål 9 og 10 er svart på (AK5 lav; AK1 lav, middels hvis gruppen mente at radene skulle skrives)
+- [x] Den smale gjennomgangen av rettingene er tatt 01.12: 0 høye, 0 på middels og 5 lave, som står åpne med forslag
+- [ ] Spørsmål 9, 10 og 11 er svart på (AK5 lav; AK1 lav, middels hvis gruppen mente at radene skulle skrives; R-AK1 lav)
 - [ ] CI er grønn, og PR-en er flettet låst til head-en
