@@ -305,6 +305,19 @@ følger med.»
 
 ### Resultatet 01.12
 
+*Rettet 01.12 (gjennomgangen av promptversjon 7, BL3):* punktene under om
+demotekstene, bildene og pushen gjaldt kl. 13:16. Etter det er demotekstene
+laget med Gemma, bildene og avtrykkene tatt, grenen pushet, og prompten endret
+én gang til etter gjennomgangen. Det som gjelder nå, står i «Prøvekjøringen
+01.12» og «Gjennomgangen av promptversjon 7 (01.12)» under.
+
+*Rettet 01.12 (AK2):* testene og koden ligger i samme commit, `08e5733f`, så
+«28 av 49 feilet før rettingen» kan ikke leses av historikken. Tallet kan
+gjentas slik: sjekk ut `9929a627` i en egen worktree, hent testfila med
+`git show 08e5733f:tests/test_promptversjon_7_10_16.py`, og kjør den. Gjennomgangen
+fant at én av de fem som feilet i `TestKontrollenOgPromptenStemmer`, feilet
+med en TypeError, ikke på en påstand.
+
 - **Promptversjon 7** står i `src/ki_prompt.py`. Reglene bygges av formene i
   `src/ki_formene.py` (`regler`), og `REGLER`, `UTENFOR`, `lag_prompt` og de
   andre navnene står som før. Ordlydene om hovedindeksen og
@@ -372,6 +385,11 @@ følger med.»
 
 ### Prøvekjøringen 01.12
 
+*Lagt til 01.12 (etter gjennomgangen av promptversjon 7):* kjøringen kl.
+13:18 under gjaldt prompten før GT1–GT4 (avtrykket `ac461360…`) og står som
+historikk. Kjøringen som gjelder prompten slik den er nå (`ed2105fe…`), er
+den kl. 13:56, under «Prøvekjøringen på nytt».
+
 Steg 3 i instruksjonen kl. 12:48, kjørt 01.12 kl. 13:18:17–13:19:56 på
 `53ee3b24`, og ført som §59 i `malinger.md`. Kommandoen var
 `uv run -q python _bmad-output/implementation-artifacts/proeve-10-16-promptversjon-7-med-gemma.py <kopi> --med-merke 5`,
@@ -422,6 +440,110 @@ utfall: 18 like og 2 ulike. De to er byttet, med samme mål som før:
 BRFE, nå med setningen om retningen. Avtrykkene er regnet ut: 6 av 8 er
 endret, 15 steder i `tests/test_docker.py`, og `test_docker` er grønn. De
 fire testene som var røde, består.
+
+### Gjennomgangen av promptversjon 7 (01.12)
+
+Én gjennomgang i fire roller av `ebb15d6b..7b49b229`, promptversjon 7 og
+prøvekjøringen kl. 13:18. Funnene er ført slik de ble gitt videre: 0 høye, 1
+på middels og 15 lave. GT1 ligger innenfor gruppens bestilling («linjene som
+ber om andre setninger, tas ut») og er rettet, ikke spurt om. Ingen grad er
+satt ned. Prompten ble endret, så versjonen står som 7 med nytt avtrykk
+(den er ikke flettet og ikke i bruk), og demotekstene og prøvekjøringen er
+tatt på nytt.
+
+| Id | Grad | Funnet | Gjort |
+|---|---|---|---|
+| GT1 | middels | To linjer fra versjon 6 kunne leses som lov til setninger utenfor formene: «Mangler feltet, skal du ikke si noe om hvordan aksjen gikk», og «andre tall enn antallene i opplysningene», der styrken er et antall uten form | Rettet i `3549c0e5`: feltet aksjen er bare med for ordlyden, tallene er bare de i formene, og teksten nevner ikke styrken. Ved ny lesing av hele prompten er også «Setningene om mønstrene kan likevel si …» og «da tar du ikke med den delen av formen» tatt ut |
+| GT2 | lav | Rekkefølgen ble sagt på tre måter | Rettet i `3549c0e5`: «Til slutt» om mønstrene, og linjene under opplysningene kommer som lista i reglene: grensene, ordlyden om hovedindeksen og setningen om de siste 20. Den eldre testen låser at ordlyden kommer etter opplysningene, og trengte ikke snus |
+| GT3 | lav | Tre forbud forsvant med linjene de sto i | Rettet i `3549c0e5`: «Ikke bruk «skyldes» eller «indikerer».» (beslutningen 16.10 kl. 22:33) og «Ikke si at en sjekk ga utslag når den ikke ga det, eller at den ga et annet utslag enn det som står i opplysningene.» står som rene forbud. «Ikke gjenta tallene» er dekket av linja om tallene og står ikke som egen linje |
+| GT4 | lav | Ett skift ga «1 ganger» | Rettet i `3549c0e5`: «1 gang» i prompten og i kontrollen, og «ganger» for alle andre tall. De andre mønstersetningene har ikke feilen. Se «1 ganger» under |
+| TH1 | lav | `test_kontrollen_godtar_ingen_fast_setning_prompten_ikke_gir` gjorde ikke det navnet sier | Rettet i `3549c0e5`: `les_setning` leser bare de 13 faste setningene (`faste_setninger`) og de 4 formene med noe fylt inn (`FORMENE_MED_INNHOLD`), testen låser antallene, og ordlydene legges ikke lenger inn for hånd |
+| TH2 | lav | Formene i testen var hentet fra koden | Rettet i `3549c0e5`: de ni formene og den første regelen står skrevet for hånd i testfila |
+| TH3 | lav | De gamle ordlydene fra GT1 sto ikke i `TATT_UT` | Rettet i `3549c0e5`: seks ordlyder er lagt til |
+| BL1 | lav | Docstringene sa at demotekstene var laget med eksempelskriveren, og «promptversjon 6» i `ki_eksempel.py` | Rettet i `3549c0e5` |
+| BL2 | lav | Snudde tester hadde navn og docstring som sa det motsatte av påstandene | Rettet i `3549c0e5`: én linje øverst i hver docstring om hva testen låser nå. Navnene står |
+| BL3 | lav | «Resultatet 01.12» sa det motsatte av delen under | Rettet her: en datert linje øverst i «Resultatet 01.12» |
+| BL4 | lav | `--med-merke` uten tall ga en traceback, og et punktum manglet i §59 | Rettet i `f482622c` og `814a2f88` |
+| AK1 | lav, middels hvis gruppen mente at radene skulle skrives | Bestillingen sier «Lag KI-tekstene … i kopien», men skriptet åpner kopien med `mode=ro` og lagrer ingenting | Åpent: spørsmål 10 |
+| AK2 | lav | «28 av 49 feilet før» kan ikke leses av historikken | Rettet her: den daterte linja øverst i «Resultatet 01.12», med kommandoen |
+| AK3 | lav | sha256 for den ekte basen var tatt for hånd | Rettet i `f482622c`: `--ekte` |
+| AK4 | lav | Prøven sa ikke hvilke former grunnlagene dekket | Rettet i `f482622c`: skriptet teller tekster per form, se tabellen under |
+| AK5 | lav | Demotekstene ble laget med Gemma utenfor steg 3 | Åpent: spørsmål 9 |
+| AK6 | lav | `docs/hjelp.md` nevnte ikke setningen om retningen, og sa at appen ber modellen si at grensene ikke er målt | Rettet: hjelpen sier at teksten har en setning om retningen, og at appen gir modellen setningen om grensene |
+
+**Forbudene som står i reglene**, ordrett i `FORBUDENE` i
+`tests/test_promptversjon_7_10_16.py`, ti linjer: tall som er 0; de eneste
+tallene i teksten, og at styrken, kurser og prosenter ikke nevnes; ikke et
+annet utslag enn opplysningene; «skyldes» og «indikerer»; hva mønstrene betyr,
+og ordene «mønster», «tendens», «pleier», «gjentar seg» og «oftere»; bransjen,
+børsen og antallet aksjer; at hovedindeksen og bransjen ikke forklarer
+signalet; hvor lenge signalet har vart; råd, «bør», «verdt å følge», «følg
+med» og hva som vil skje; og årsaker.
+
+**«1 ganger».** Et valg i økta, ikke gruppens avgjørelse: «1 ganger» er ikke
+et unntak, slik stor forbokstav i retningen er. 4 av de 214 tekstene med
+promptversjon 6 som har bestått, har ett skift og «1 ganger» (lest 01.12 kl.
+13:46 med `mode=ro`, samme sha256 før og etter). En ny måling med kontrollen
+slik den er nå, ville gitt 210 av 214. Tallene i §58 gjaldt kontrollen slik
+den var da. Radene og visningen berøres ikke.
+
+**Før rettingen:** 13 av 62 i `tests/test_promptversjon_7_10_16.py` feilet
+kl. 13:47 mot koden på `11c1edbc`: seks nye tilfeller i
+`test_linjene_som_ba_om_andre_setninger_er_tatt_ut`, to i
+`test_ett_skift_er_1_gang`, og én hver i de fem andre nye testene utenom
+`test_de_ni_formene_og_foerste_regel_staar_ordrett`, som besto før også,
+fordi formene ikke er endret. Testene og koden ligger i samme commit,
+`3549c0e5`.
+
+### Prøvekjøringen på nytt 01.12
+
+Kjørt 01.12 kl. 13:56:12–13:57:48 på `814a2f88`, etter GT1–GT4, og ført i
+§59 i `malinger.md`. Kommandoen var
+`uv run -q python _bmad-output/implementation-artifacts/proeve-10-16-promptversjon-7-med-gemma.py <kopi> --ekte <den ekte basen> --med-merke 5`,
+med kopien i en midlertidig mappe utenfor repoet og utenfor `ose-kopier`.
+Kopien ble slettet etterpå.
+
+- **Laget 54 av 54, besto 54, stoppet 0, og modellen feilet for 0:** 18 per
+  dag, for 26.11, 27.11 og 30.11. Ingen setning ble stoppet.
+- **Merket:** 0 av de 54 radene har merket i grunnlaget. Med merket lagt til
+  i fem grunnlag (`--med-merke`): laget 5, besto 5, og alle 5 har setningen om
+  grensene.
+- 96,1 s i alt, median 1,34 s per tekst, og lengste kall 17,9 s (det første).
+- sha256 for den ekte basen var lik før og etter, både fra skriptet
+  (`--ekte`) og tatt for hånd (`5d7cdc1b…f71b`). Kopien var lik den ekte ved
+  start, og uendret. Ingen nøkkel var satt i prosessen, kveldsjobben sto som
+  Ready, og ingen pytest gikk. Docker Desktop og tjenesten `ollama` ble
+  startet kl. 13:55:56 og stoppet kl. 13:58:35, og modellen ble sluppet.
+
+Formene i de 59 tekstene som besto (de 54 og de 5 med merket lagt til):
+
+| Form | Tekster |
+|---|---:|
+| trend +1, −1, 0 | 21, 28, 10 |
+| bevegelse +1, −1, 0 | 9, 6, 44 |
+| interesse +1, −1, 0 | 8, 14, 37 |
+| retningen positiv, negativ, blandet, ingen | 17, 22, 14, 6 |
+| merket | 5 |
+| ordlyden om hovedindeksen, samme vei og motsatt vei | 37, 22 |
+| setningen om de siste 20 børsdagene | 59 |
+| setningen om de siste 5 børsdagene | 58 |
+| setningen om den siste måneden, uten og med «minst» | 48, 11 |
+| ett skift («1 gang») | 0 |
+
+**Det prøven ikke viser.** Som for den første kjøringen: bare den lokale
+modellen, tre børsdager og 54 grunnlag, og merket bare lagt til i fem
+grunnlag. I tillegg: ingen av grunnlagene hadde ett skift, så formen «1 gang»
+er ikke prøvd med modellen. Den er prøvd i testene, med eksempelskriveren.
+
+**Demotekstene** ble laget på nytt kl. 13:57:48–13:58:17 med
+`uv run -q python src/demo_ki.py`, samme modell: 13 besto kontrollen, 0 ble
+stoppet, og modellen feilet for 0, på 27,1 s (`0f5e05cf`, commiten med
+demotekstene etter GT1–GT4). Alle 13 har de samme setningene i samme
+rekkefølge som tekstene fra kl. 13:20. Fire av dem har mellomrom der de før
+hadde linjeskift mellom setningene. **Bildene** er tatt på nytt: 20 like og 0
+ulike, så ingen bilder er byttet. Avtrykkene er regnet ut: 6 av 8 er endret,
+15 steder. Testene som var røde mens demotekstene hadde det gamle avtrykket,
+består.
 
 ## Det som ikke gjøres
 
@@ -496,6 +618,23 @@ fire testene som var røde, består.
    gruppen har svart, står kontrollen som den er.
    *Svar 01.12 kl. 10:07:* en ny promptversjon i `src/ki_prompt.py`: prompten sier at teksten bare kan ha formene, hver form gis ordrett, også en form for retningen, og linjene som ber om andre setninger, tas ut. Kontrollen og formene skal stemme med prompten. Se «Svarene 01.12 og promptversjon 7». Rådet anbefalte det.
 
+9. **Demotekstene ble laget med Gemma utenfor steg 3 (AK5, lav).** Steg 3 i
+   instruksjonen gjelder tekstene for de tre siste børsdagene i kopien.
+   Demotekstene ble laget med samme modell to ganger 01.12, kl. 13:20 og kl.
+   13:57, fordi gruppens svar 11.11 kl. 16:05 sier at de skrives av Gemma,
+   prompten var endret, og bildene og avtrykkene skulle følge med. Det var et
+   valg i økta, med bare oppdiktede selskaper. *Forslag:* la dem stå.
+10. **Radene ble ikke skrevet i kopien (AK1, lav, middels hvis gruppen mente
+    at radene skulle skrives).** Bestillingen sier «Lag KI-tekstene for de tre
+    siste børsdagene i kopien». Skriptet åpner kopien med `mode=ro` og lager
+    tekstene gjennom `lag_ki_rad` (prompten, modellen og kontrollen, som i
+    hentingen) uten å lagre dem. Å skrive dem krever at radene som står,
+    slettes, og `ki_logg` har triggere som avviser sletting, så skriptet måtte
+    tatt dem bort i kopien, og `SqliteKILogg.skriv` godtar bare inneværende
+    børsdag, så klokka måtte settes for hver dag. *Forslag:* la prøven stå.
+    *Alternativet:* skrive de nye radene i en ny, tom base i samme midlertidige
+    mappe, og lese dem tilbake.
+
 ## Grenser
 
 - Testene kaller ingen modell og gjør ingen nettkall (AD-8). Basen leses
@@ -521,5 +660,7 @@ fire testene som var røde, består.
 - [x] `ruff check` og `ruff format --check` er grønne
 - [x] Gjennomgangen med fire roller er tatt 01.12: 0 høye, 4 på middels og 10 lave
 - [x] GT1 og GT2 på middels: gruppen svarte 01.12 kl. 10:07, og promptversjon 7 er bygget
-- [ ] Gjennomgangen med fire roller av promptversjon 7 og prøvekjøringen er tatt, og regel 25 holder
+- [x] Gjennomgangen med fire roller av promptversjon 7 og prøvekjøringen er tatt 01.12: 0 høye, 1 på middels og 15 lave. GT1 på middels er rettet
+- [x] Prøvekjøringen og demotekstene er tatt på nytt etter rettingene: 54 av 54 besto
+- [ ] Spørsmål 9 og 10 er svart på (AK5 lav; AK1 lav, middels hvis gruppen mente at radene skulle skrives)
 - [ ] CI er grønn, og PR-en er flettet låst til head-en
