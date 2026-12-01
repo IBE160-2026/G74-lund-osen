@@ -303,6 +303,73 @@ følger med.»
    siste børsdagene i en kopi av basen med `gemma4:e4b`, uten å skrive i
    kopien.
 
+### Resultatet 01.12
+
+- **Promptversjon 7** står i `src/ki_prompt.py`. Reglene bygges av formene i
+  `src/ki_formene.py` (`regler`), og `REGLER`, `UTENFOR`, `lag_prompt` og de
+  andre navnene står som før. Ordlydene om hovedindeksen og
+  `setning_om_retningene` er flyttet til `ki_formene.py`, som nå ikke
+  importerer noen annen modul i appen. Linja for merket,
+  `UTENFOR`, er «Setningen om grensene: Grensene er ikke målt på denne
+  aksjen.», og står under opplysningene. Opplysningene modellen får, er de
+  samme som i versjon 6. Avtrykket for versjon 7 står i `AVTRYKK` i
+  `tests/test_ki_modell.py`.
+- **Kontrollen:** «Signalet har ikke noen retning.» er tatt ut av formene.
+  Ellers er `kontroller` ikke endret. Unntaket for stor forbokstav i
+  retningen står, med en egen test.
+- **`tests/test_promptversjon_7_10_16.py`** har 49 tester. Før rettingen
+  feilet 28 av dem (kl. 12:54, mot koden på `9929a627`): 21 av 31 i
+  `TestPromptenSierBareFormene`, 5 av 16 i `TestKontrollenOgPromptenStemmer`
+  og 2 av 2 i `TestDemotekstene`. Etter rettingen består alle 49.
+- **Eldre tester som låste linjene som er tatt ut**, er snudd: de sier nå at
+  linja ikke står, og hva som står i stedet, med en linje om 10.16. Ingen er
+  slettet. I `tests/test_ki_modell.py`: `test_regelen_forklares_med_fordi`,
+  `test_versjon_6` (og ny `test_versjon_7`),
+  `test_teksten_kan_vise_til_tallene_paa_siden`,
+  `test_en_sjekk_med_navnet_og_ingen_sjekk_bare_ved_styrke_0`,
+  `test_retningen_ingen_skrives_som_ingen_retning`,
+  `test_ordstillingen_og_rekkefoelgen_staar_i_reglene` (to tilfeller) og
+  `test_ordstillingen_og_rekkefoelgen_staar_der_spesifikasjonen_sier`. I
+  `tests/test_ki_teksten_forklarer.py` to tester, i
+  `tests/test_rikere_ki_tekster.py` to, og i `tests/test_formene_10_16.py`
+  seks, der «ikke noen retning» sto som en form.
+- **Kjørt 01.12 kl. 12:56–13:15**, én kjøring om gangen: 1094 bestått og 1
+  feilet i `test_rikere_ki_tekster`, `test_promptversjon_7_10_16`,
+  `test_formene_10_16`, `test_ki_modell`, `test_ki_teksten_forklarer` og
+  `test_ruff`; 315 bestått i `test_ki_tekst`, `test_ki_tjenestene` og
+  `test_utenfor_maalingen_10_14`; 64, 128 og 173 i testfilene for hentingen
+  og sidene; 81 i `test_demo`; 56 i `test_demoproeven`,
+  `test_kvalitetssikring` og `test_dokumenttestene`; 123 i dokumenttestene;
+  317 bestått og 16 hoppet over i `test_fetch_prices`; og 155 bestått og 3
+  feilet i `test_docker`. De fire som feiler, står under.
+- **Demotekstene står åpne.** Gruppen avgjorde 11.11 kl. 16:05 at
+  demotekstene skrives av Gemma, ikke av eksempelskriveren, og
+  `test_demotekstene_er_fra_gemma_i_de_nye_formene` låser det. Radene må
+  lages på nytt når prompten endres, og ingen modell kunne kalles her. Fila
+  `src/demo_ki_tekster.json` er derfor laget midlertidig med
+  `uv run python src/demo_ki.py --eksempel`, i en egen commit, så resten av
+  testene kan kjøres: 13 av 13 består kontrollen. Fire tester er røde til
+  tekstene er laget med Gemma: den nevnte, og tre i `tests/test_docker.py`
+  som sier at aksjesidebildet og avtrykkene må tas på nytt. Det gjøres etter
+  prøvekjøringen, når det er kjent om prompten står: `uv run python
+  src/demo_ki.py`, så bildene og `avtrykk.py`. Grenen er ikke pushet med de
+  røde testene.
+- **Prøveskriptet** for steg 3 er
+  `proeve-10-16-promptversjon-7-med-gemma.py`, ved siden av denne fila. Det
+  er ikke kjørt mot en modell. Vaktene og tellingen er prøvd uten modell og
+  uten nett, med en falsk modell og en liten base i en midlertidig mappe.
+  Skriptet åpner kopien med `mode=ro` og skriver ingenting i den: radene for
+  de tre dagene finnes alt med versjon 6, og de nye tekstene lages uten å
+  lagres. Den ekte basen har 18 rader for aksjer på hver av de tre siste
+  børsdagene (lest 01.12 kl. 13:04 med `mode=ro`, samme sha256 før og
+  etter), altså 54 tekster, og ingen av radene har merket i grunnlaget.
+  Prøven sier derfor ingenting om setningen om grensene uten `--med-merke N`,
+  som lager N tekster til med merket lagt til i grunnlaget.
+- **Bildene og avtrykkene** er ikke tatt på nytt: de venter på demotekstene.
+- **Fra hvilken kveld:** den første kveldshentingen etter at grenen er
+  flettet og den ekte versjonen er startet på nytt, skriver tekstene sine med
+  versjon 7. Ingen eldre tekst lages på nytt.
+
 ## Det som ikke gjøres
 
 - Ingen tekst lages på nytt, og ingen rad i KI-loggen endres.
@@ -395,7 +462,11 @@ følger med.»
 - [x] De eldre testene er tilpasset, og ingen er slettet
 - [x] Hjelpen, FR-603, endringsloggen og sporingen sier det kontrollen gjør
 - [x] Bildene er tatt på nytt, og avtrykkene er regnet ut
+- [x] Promptversjon 7: testfila feilet før rettingen (28 av 49), og hver form prompten gir, består kontrollen
+- [ ] Demotekstene er laget på nytt med Gemma, og bildene og avtrykkene er tatt etter det
+- [ ] Prøvekjøringen med `gemma4:e4b` er kjørt, og alle tekstene besto
 - [x] `ruff check` og `ruff format --check` er grønne
 - [x] Gjennomgangen med fire roller er tatt 01.12: 0 høye, 4 på middels og 10 lave
-- [ ] Regel 25 holder: GT1 og GT2 på middels står åpne som spørsmål 7 og 8, og storyen er stoppet for fletting til gruppen har svart
+- [x] GT1 og GT2 på middels: gruppen svarte 01.12 kl. 10:07, og promptversjon 7 er bygget
+- [ ] Gjennomgangen med fire roller av promptversjon 7 og prøvekjøringen er tatt, og regel 25 holder
 - [ ] CI er grønn, og PR-en er flettet låst til head-en
