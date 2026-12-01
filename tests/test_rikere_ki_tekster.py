@@ -419,7 +419,8 @@ class TestVersjon6:
     def test_prompten_sier_det(self):
         """Ville feilet hvis prompten manglet regelen om 0, de korte formene,
         eller ordene om råd (NFR-06)."""
-        assert PROMPTVERSJON == "6"
+        # Story 10.16 (gruppens svar 01.12 kl. 10:07): versjonen er 7, og linjene staar.
+        assert PROMPTVERSJON == "7"
         assert "- Tall som er 0, tar du ikke med" in REGLER
         assert "«Bevegelsen ga ikke utslag fordi dagens endring ikke var stor.»" in REGLER
         assert "«bør», «verdt å følge» eller «følg med»" in REGLER
@@ -431,7 +432,9 @@ class TestVersjon6:
         assert rad.besto, rad.grunn
         assert " 0" not in rad.tekst and "samme vei som hovedindeksen" not in rad.tekst
         assert "Av de 14 vurderte børsdagene av de siste 20 var signalet positivt 6 og blandet 8." in rad.tekst
-        assert rad.tekst.count(".") == 5
+        # Story 10.16, promptversjon 7: ogsaa setningen om retningen.
+        assert "Signalet har en blandet retning." in rad.tekst
+        assert rad.tekst.count(".") == 6
 
     @pytest.mark.parametrize(
         "setning",

@@ -2,7 +2,7 @@
 title: "PRD — OSE Signal"
 status: aktiv
 created: 2026-09-20
-updated: 2026-12-01T12:48
+updated: 2026-12-01T14:03
 ---
 
 # PRD — OSE Signal
@@ -1470,23 +1470,50 @@ fra modellen:
    gjelder de andre formene kontrollen kjenner for hver sjekk: under eller nær
    snittet, steg mer enn vanlig, dagens endring stor eller liten, og handlet mer
    enn vanlig på en dag kursen falt. Et «ikke» snur utsagnet.
+6. **Formene.** En tekst om én aksje består bare når hver setning er en av
+   formene, ordrett fra stor forbokstav til punktum: én setning for hver sjekk,
+   med formen for fortegnet; setningen om retningen, «Signalet har en positiv
+   retning.» med negativ eller blandet, og «Signalet har ingen retning.»;
+   ordlyden om hovedindeksen; setningene om de tre mønstrene; og merket
+   «Grensene er ikke målt på denne aksjen.» Det som er fylt inn i formen, skal
+   være grunnlagets: fortegnet for sjekken, retningen, tallene i mønstrene,
+   «minst» bare når måneden mangler dager, ordlyden om hovedindeksen bare når
+   grunnlaget gir den, og merket bare for en aksje utenfor målingen. Hver form
+   står høyst én gang. En setning utenfor formene stoppes, også når den er
+   riktig, og styrken har ingen form. Prompten sier at teksten bare kan ha
+   formene, og gir hver av dem ordrett, så kontrollen godtar ingen setning
+   prompten ikke gir. Det ene unntaket er retningen med stor forbokstav, «en
+   Positiv retning», som feltet i opplysningene har, og som består. Punkt 1–5
+   leses først, så grunnen i loggen fortsatt sier hva som er galt, men det de
+   sier er lov, består bare når setningen også er en form. I grunnen i loggen
+   har dette punktet tallet 5, «5: …», fordi kontrollen i koden fører målingen
+   under punkt 1, «1: målingen …». Formene står på ett sted i koden, som
+   prompten, eksempeltekstene og kontrollen bruker.
 
 En tekst som ikke består, vises ikke, men logges med grunnen (FR-604). Siden
 sier da at dagen er uten KI-tekst (FR-601).
 
-**Kontrollen er grov.** Den fanger feil tall, feil retning eller styrke, ord fra
-rådlista og gjetningslista, og ord om målingen som strider mot fortegnet. Den
-fanger ikke en misvisende tekst der tallene og ordene er riktige, og ikke noe
-som står utenfor listene og formene den kjenner: en formulering kontrollen ikke
-kjenner, slipper gjennom. Hvordan en misvisende tekst kunne oppdages, er åpent
-punkt 27 i §8.
+**Det kontrollen ikke fanger.** For teksten om én aksje kan ingen setning
+utenfor formene bestå, så et råd, en spådom eller et oppdiktet tall i en egen
+setning stoppes uten at ordene må stå i en liste. Kontrollen krever ikke at
+teksten er fullstendig: en tekst som mangler en setning, består. Den fanger
+heller ikke en tekst som er misvisende selv om hver setning er en form med
+riktige tall. En rad som besto før formene ble krevd, står i loggen som bestått
+og vises som før. Hvordan en misvisende tekst kunne oppdages, er åpent punkt 27
+i §8.
 
 *Konsekvenser:*
 - Hvert ord i rådlista og gjetningslista stopper en tekst som ellers ville bestått.
 - «Retningen er positiv» stoppes når grunnlaget sier blandet.
 - «4,2 %» og «femti prosent» stoppes.
 - «Det ble ikke handlet mer enn vanlig, fordi interessen ga et negativt utslag» stoppes når interesse er -1. Den besto før kontrollen leste målingen.
-- «Kursen ligger over snittet» består med trend +1 og stoppes med trend 0 eller -1.
+- «Kursen ligger over snittet» stoppes med trend 0 eller -1 av punkt 5, og med trend +1 av punkt 6, fordi setningen ikke er en av formene.
+- «To sjekker ga utslag.» stoppes også når styrken er 2, fordi setningen ikke er en av formene.
+- Formen for en sjekk med et annet fortegn enn grunnlagets, setningen om retningen med en annen retning, og en setning om et mønster med et tall som ikke er grunnlagets, stoppes, og grunnen sier hvilken form det gjelder.
+- Hver tekst eksempelskriveren kan lage av formene, består.
+- Hver form prompten gir, består kontrollen med grunnlaget den er gitt for, og kontrollen kjenner ingen fast setning som ikke står i prompten.
+- «Signalet har ikke noen retning.» og en setning om grensene med andre ord enn merket stoppes.
+- «Den siste måneden skiftet retningen 1 ganger.» stoppes: ett skift skrives «1 gang», og «gang» stoppes ved alle andre tall.
 - «Kursen steg mer i dag enn den vanligvis svinger» stoppes med bevegelse -1.
 - En tekst som stoppes, har en rad i loggen med grunnen og vises ikke.
 
@@ -1914,7 +1941,7 @@ lukkede, står ordrett i endringsloggen.
 | 13 | **Datoer for demonstrasjon og prosjektinnlevering.** Ikke oppgitt ennå (`docs/innlevering.md`). SM-1, SM-5, SM-6, SM-8 og SM-9 er bundet til dem | Gruppen | Avventer faglærer |
 | 21 | **Hva er emnesidens tredje del?** Emnesiden sier «tre deler», men lister to (`docs/innlevering.md`, «Eksamen») | Gruppen | Sammen med punkt 13 |
 | 22 | **Kodegjennomgang.** Én samlet kodegjennomgang av v1-koden med BMAD. Gjennomgangene per PR står i `docs/kvalitetssikring.md` §5 | Gruppen | Før innleveringen |
-| 27 | **En misvisende KI-tekst med riktige tall** (FR-603). Kontrollen fanger feil tall, retning og styrke, ord fra rådlista og gjetningslista, og ord om målingen som strider mot fortegnet, men ikke en misvisende tekst der tallene og ordene er riktige. Hvordan det kunne oppdages og skrives som en testbar konsekvens, er refleksjonsspørsmål 2 i tilbakemeldingen 12.11 | Gruppen | Til refleksjonsrapporten |
+| 27 | **En misvisende KI-tekst med riktige tall** (FR-603). Kontrollen fanger feil tall, retning og styrke, ord fra rådlista og gjetningslista, og ord om målingen som strider mot fortegnet, og for teksten om én aksje hver setning utenfor formene, men ikke en misvisende tekst der hver setning er en form med riktige tall. Hvordan det kunne oppdages og skrives som en testbar konsekvens, er refleksjonsspørsmål 2 i tilbakemeldingen 12.11 | Gruppen | Til refleksjonsrapporten |
 | 28 | **Terskelen «under 5 minutter» i SM-1.** Brukertesten 10.11 brukte over 5 minutter, så SM-1 er ikke nådd (`docs/brukertest.md`). Om terskelen står, eller appen endres, avgjøres etter brukertest 2 | Gruppen | Etter brukertest 2 |
 
 ### Utenfor v1

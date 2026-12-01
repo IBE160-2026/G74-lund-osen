@@ -29,6 +29,19 @@ from ki_prompt import (
 )
 from kilogg import Emne
 
+
+def _eldre(svar) -> tuple[str, ...]:
+    """Story 10.16: grunnene fra punkt 1-4. Punkt 5 stopper hver setning
+    utenfor formene prompten gir (test_formene_10_16.py), saa testene her,
+    som laaser punkt 1-4 med frie setninger, ser paa grunnene uten punkt 5."""
+    return tuple(grunn for grunn in svar.grunner if not grunn.startswith("5:"))
+
+
+def _foer_formene(tekst, grunnlag) -> tuple[str, ...]:
+    """Grunnene fra punkt 1-4 for teksten (story 10.16)."""
+    return _eldre(kontroller(tekst, grunnlag))
+
+
 EMNE = Emne.aksje("EQNR", date(2026, 10, 15))
 BLANDET = {"trend": 1, "bevegelse": 0, "interesse": -1, "styrke": 2, "retning": "Blandet"}
 INGEN = {"trend": 0, "bevegelse": 0, "interesse": 0, "styrke": 0, "retning": "Ingen"}
@@ -46,9 +59,14 @@ MOENSTRENE = {
     "siste_5_samme_vei": 3,
     "siste_måned_skift": 2,
 }
+# Story 10.16: en tekst består bare når hver setning er en av formene prompten
+# gir, så teksten er formene for BLANDET og setningen om retningen. Før var den
+# en fri tekst: «Kursen ligger over snittet for de siste 50 dagene, men …».
 GOD_TEKST = (
-    "Kursen ligger over snittet for de siste 50 dagene, men det ble handlet mye på en dag "
-    "kursen falt. To av de tre sjekkene ga utslag, i hver sin retning, så retningen er blandet."
+    "Trenden ga et positivt utslag fordi kursen ligger over snittet for de siste 50 børsdagene. "
+    "Bevegelsen ga ikke utslag fordi dagens endring ikke var stor. "
+    "Interessen ga et negativt utslag fordi det ble handlet mer enn vanlig på en dag kursen falt. "
+    "Signalet har en blandet retning."
 )
 
 # sha256 av promptteksten for hver versjon (FR-605). Endres teksten, maa
@@ -95,6 +113,13 @@ AVTRYKK = {
     # Story 10.10: kortere setninger og ingen tall som er 0. Teksten til
     # versjon 5 staar i src/ki_prompt.py paa 059dc10c.
     "6": "616fb2db920cb839c6a0d4429986e6cbb242ee1764cd55056c72d3d9fc943db6",
+    # Story 10.16, gruppens svar 01.12 kl. 10:07: teksten kan bare ha formene,
+    # hver form gis ordrett, og linjene som ba om andre setninger, er tatt ut.
+    # Teksten til versjon 6 staar i src/ki_prompt.py paa ebb15d6b.
+    # Gjennomgangen av versjon 7 (GT1-GT4): linjene om aksjen og tallene,
+    # rekkefoelgen, to forbud tilbake og «1 gang». Versjonen staar som 7, fordi
+    # den ikke er flettet og ingen tekst i ose.db har versjon 7. Var ac461360....
+    "7": "ed2105fe8559ef618d495d524e902291e6771c2331a6798cecc4f435a4e0abe4",
 }
 
 
@@ -169,7 +194,11 @@ class TestPrompten:
         assert "Fortegnet for interessen følger dagens kursendring, ikke volumet" in lag_prompt(BLANDET)
 
     def test_regelen_forklares_med_fordi(self):
-        """Versjon 2 (gruppen 16.10 kl. 22:33): i proevekjoeringen stoppet
+        """Promptversjon 7 (story 10.16, gruppens svar 01.12 kl. 10:07): testen laaser naa at linja
+        om aa forklare med «fordi» er tatt ut, at hver form for sjekkene har
+        «fordi», og at forbudet mot «skyldes» og «indikerer» staar.
+
+        Versjon 2 (gruppen 16.10 kl. 22:33): i proevekjoeringen stoppet
         punkt 4 i kontrollen 9 av 15 tekster, paa «skyldes» og «indikerer»
         (malinger.md §32). Prompten ber om «fordi» i stedet. Ville feilet hvis
         linja ble tatt ut, eller kom utenfor reglene for teksten."""
@@ -179,9 +208,20 @@ class TestPrompten:
         linje = "- Når du forklarer regelen, bruk «fordi». Ikke bruk «skyldes» eller «indikerer»."
         assert "Regler for teksten:" in REGLER
         blokk = REGLER.split("Regler for teksten:", 1)[1].split("\n\n", 1)[0]
-        assert linje in blokk.splitlines()
-        assert linje in lag_prompt(BLANDET)
-        assert linje in lag_prompt({**BLANDET, "merke": "Utenfor målingen"})
+        # Story 10.16, promptversjon 7 (gruppens svar 01.12 kl. 10:07 på spørsmål 8): linja ba om en
+        # setning utenfor formene og er tatt ut. Hver form for sjekkene har «fordi»,
+        # saa teksten forklarer fortsatt regelen med det ordet.
+        assert linje not in blokk.splitlines()
+        # Gjennomgangen av versjon 7 (GT3): forbudet er beslutningen 16.10 kl.
+        # 22:33, og staar som et rent forbud.
+        assert blokk.splitlines().count("- Ikke bruk «skyldes» eller «indikerer».") == 1
+        assert "- Ikke bruk «skyldes» eller «indikerer»." in lag_prompt(BLANDET)
+        former = [
+            linje for linje in blokk.splitlines() if linje.startswith(("  - trend", "  - bevegelse", "  - interesse"))
+        ]
+        assert len(former) == 3 and all(linje.count(" fordi ") == 3 for linje in former)
+        assert all(linje in lag_prompt(BLANDET) for linje in former)
+        assert all(linje in lag_prompt({**BLANDET, "merke": "Utenfor målingen"}) for linje in former)
 
     def test_avtrykket_for_versjon_1_staar(self):
         """Radene med promptversjon 1 skal kunne spores til teksten (FR-605).
@@ -223,13 +263,26 @@ class TestPrompten:
         assert AVTRYKK["5"] != AVTRYKK["4"]
 
     def test_versjon_6(self):
-        """Story 10.10: ose.db har tekster med versjon 5, saa den nye
+        """Promptversjon 7 (story 10.16, gruppens svar 01.12 kl. 10:07): testen laaser naa bare at
+        avtrykket for versjon 6 staar. At versjonen er 7, sjekker test_versjon_7.
+
+        Story 10.10: ose.db har tekster med versjon 5, saa den nye
         prompten er versjon 6. Ville feilet hvis versjonen ikke var 6, eller
         avtrykket for 6 ble endret stille eller var det samme som for 5
         (gjennomgangen, VG9)."""
-        assert PROMPTVERSJON == "6"
+        # Story 10.16, promptversjon 7 (gruppens svar 01.12 kl. 10:07 på spørsmål 8): versjonen er 7, og
+        # avtrykket for 6 staar (test_versjon_7).
         assert AVTRYKK["6"] == "616fb2db920cb839c6a0d4429986e6cbb242ee1764cd55056c72d3d9fc943db6"
         assert AVTRYKK["6"] != AVTRYKK["5"]
+
+    def test_versjon_7(self):
+        """Story 10.16, gruppens svar 01.12 kl. 10:07: ose.db har tekster med
+        versjon 6, saa den nye prompten er versjon 7. Ville feilet hvis
+        versjonen ikke var 7, eller avtrykket for 7 var det samme som for 6
+        (FR-605). At prompten foelger versjonen, sjekker
+        test_versjonen_foelger_teksten."""
+        assert PROMPTVERSJON == "7"
+        assert AVTRYKK["7"] != AVTRYKK["6"]
 
     def test_modellen_skriver_ikke_om_dagen(self):
         """Story 10.2i, gruppens svar 5.11 kl. 19:13 og 23:36 (BH6, BH7):
@@ -241,9 +294,12 @@ class TestPrompten:
         signalet, staar."""
         assert "I tillegg til sjekkene skal teksten si med ord hvordan dagen var" not in REGLER
         assert not any(linje.startswith(("- aksjer_steg", "- bransjen")) for linje in REGLER.splitlines())
+        # Gjennomgangen av promptversjon 7 (GT1): linja sa «Mangler feltet, skal
+        # du ikke si noe om hvordan aksjen gikk», som kunne leses som lov naar
+        # feltet staar der. Feltet er bare med for ordlyden.
         assert (
-            "- aksjen: om aksjen selv steg, falt eller var uendret i dag. Mangler feltet, skal du ikke si noe "
-            "om hvordan aksjen gikk." in REGLER.splitlines()
+            "- aksjen: om aksjen selv steg, falt eller var uendret i dag. Feltet er bare med for ordlyden under, "
+            "og teksten sier ikke selv hvordan aksjen gikk." in REGLER.splitlines()
         )
         # Gjennomgangen (BH8, ECH5): linja om hovedindeksen sier at den bare
         # nevnes med ordlyden, ikke at den kan nevnes naar feltet er der.
@@ -372,21 +428,43 @@ class TestPrompten:
         assert UTENFOR in lag_prompt(grunnlag)
 
     def test_teksten_kan_vise_til_tallene_paa_siden(self):
-        """Story 10.2e, svaret 21.10 kl. 23:51: teksten kan vise til tallene
+        """Promptversjon 7 (story 10.16, gruppens svar 01.12 kl. 10:07): testen laaser naa at linja
+        om aa vise til tallene paa siden er tatt ut, og at reglene sier hvilke
+        tall teksten kan ha. Navnet staar, fordi dokumentene kan vise til det.
+
+        Story 10.2e, svaret 21.10 kl. 23:51: teksten kan vise til tallene
         paa siden uten aa gjenta dem. Ville feilet hvis regelen ble tatt ut,
         eller kom utenfor reglene for teksten."""
         blokk = REGLER.split("Regler for teksten:", 1)[1].split("\n\n", 1)[0]
-        assert any("vise til" in linje and "ikke gjenta tallene" in linje for linje in blokk.splitlines())
-        assert any("antallene i opplysningene" in linje for linje in blokk.splitlines())
+        # Story 10.16, promptversjon 7 (gruppens svar 01.12 kl. 10:07 på spørsmål 8): linja om aa vise
+        # til tallene paa siden ba om en setning utenfor formene og er tatt ut.
+        # Linja om hvilke tall teksten kan ha, staar.
+        assert not any("vise til" in linje for linje in blokk.splitlines())
+        # Gjennomgangen av versjon 7 (GT1): «antallene i opplysningene» kunne
+        # leses som at styrken er lov. Tallene er bare de i formene.
+        assert not any("antallene i opplysningene" in linje for linje in blokk.splitlines())
+        linjer = [linje for linje in blokk.splitlines() if linje.startswith("- De eneste tallene i teksten er")]
+        assert len(linjer) == 1 and "Ikke nevn styrken, kurser, prosenter eller andre tall" in linjer[0]
 
     def test_en_sjekk_med_navnet_og_ingen_sjekk_bare_ved_styrke_0(self):
-        """Gruppens svar 24.10 kl. 21:49 (malinger.md §43): ville feilet hvis
+        """Promptversjon 7 (story 10.16, gruppens svar 01.12 kl. 10:07): testen laaser naa at de
+        tre linjene er tatt ut, og at formen for hver sjekk har navnet paa
+        sjekken.
+
+        Gruppens svar 24.10 kl. 21:49 (malinger.md §43): ville feilet hvis
         reglene ikke ba om navnet paa sjekken, eller lot «ingen sjekk» staa om
         én sjekk, eller ikke ba om aa beskrive hver sjekk slik fortegnet er."""
         blokk = REGLER.split("Regler for teksten:", 1)[1].split("\n\n", 1)[0].splitlines()
-        assert any("én sjekk" in linje and "«interessen ga ikke utslag»" in linje for linje in blokk)
-        assert any("«ingen sjekk» bare når styrken er 0" in linje for linje in blokk)
-        assert any("Beskriv hver sjekk slik fortegnet står" in linje for linje in blokk)
+        # Story 10.16, promptversjon 7 (gruppens svar 01.12 kl. 10:07 på spørsmål 8): de tre linjene ba
+        # om setninger utenfor formene og er tatt ut. Reglene gir i stedet én
+        # form for hver sjekk og hvert fortegn, med navnet paa sjekken.
+        assert not any("én sjekk" in linje and "«interessen ga ikke utslag»" in linje for linje in blokk)
+        assert not any("ingen sjekk" in linje for linje in blokk)
+        assert not any("Beskriv hver sjekk slik fortegnet står" in linje for linje in blokk)
+        assert any(
+            linje.startswith("  - interesse 1: «Interessen ga") and "0: «Interessen ga ikke utslag" in linje
+            for linje in blokk
+        )
         assert "for eksempel at ingen sjekk ga utslag" not in REGLER
 
     def test_dagene_er_ikke_i_reglene(self):
@@ -417,16 +495,23 @@ class TestPrompten:
         assert "Siden sier over teksten hvor lenge signalet har vart." in lag_prompt(BLANDET)
 
     def test_retningen_ingen_skrives_som_ingen_retning(self):
-        """Story 10.2g, gruppens svar 25.10 kl. 19:54 og 19:56 b): modellen
+        """Promptversjon 7 (story 10.16, gruppens svar 01.12 kl. 10:07): testen laaser naa at
+        regelen er byttet med setningen for retningen Ingen, ordrett.
+
+        Story 10.2g, gruppens svar 25.10 kl. 19:54 og 19:56 b): modellen
         skrev «Signalet er Ingen, fordi ...» (BH10). Ville feilet hvis regelen
         for retningen Ingen ble tatt ut av reglene, eller ikke kom med i
         prompten til modellen."""
         regelen = "- Når retningen er Ingen, skriv at signalet ikke har noen retning."
-        assert REGLER.splitlines().count(regelen) == 1
-        assert regelen in lag_prompt({**BLANDET, "styrke": 0, "retning": "Ingen"})
+        # Story 10.16, promptversjon 7 (gruppens svar 01.12 kl. 10:07 på spørsmål 8): regelen er
+        # byttet med setningen for retningen Ingen, ordrett, i linja om retningen.
+        assert regelen not in REGLER
+        linjer = [linje for linje in REGLER.splitlines() if "Ingen: «Signalet har ingen retning.»" in linje]
+        assert len(linjer) == 1
+        assert linjer[0] in lag_prompt({**BLANDET, "styrke": 0, "retning": "Ingen"})
         # Gjennomgangen (ECH5): regelen staar i prompten for alle retninger,
         # som de andre reglene.
-        assert regelen in lag_prompt(BLANDET)
+        assert linjer[0] in lag_prompt(BLANDET)
 
     @pytest.mark.parametrize(
         "linja",
@@ -436,30 +521,41 @@ class TestPrompten:
         ],
     )
     def test_ordstillingen_og_rekkefoelgen_staar_i_reglene(self, linja):
-        """Story 10.2h, gruppens svar 25.10 kl. 20:54 c): modellen skrev
+        """Promptversjon 7 (story 10.16, gruppens svar 01.12 kl. 10:07): testen laaser naa at de to
+        linjene er tatt ut, og at formene og reglene har ordstillingen og
+        rekkefoelgen.
+
+        Story 10.2h, gruppens svar 25.10 kl. 20:54 c): modellen skrev
         «fordi trenden ga ikke utslag» (BH10 i 10.2g) og tok ikke alltid
         sjekkene i samme rekkefoelge (BH11 i 10.2f). Ville feilet hvis en av
         de to linjene ble tatt ut av reglene, endret, eller ikke kom med i
         prompten til modellen, med eller uten merket."""
-        assert REGLER.splitlines().count(linja) == 1
-        assert linja in lag_prompt(BLANDET)
-        assert linja in lag_prompt({**BLANDET, "merke": "Utenfor målingen"})
+        # Story 10.16, promptversjon 7 (gruppens svar 01.12 kl. 10:07 på spørsmål 8): de to linjene ba
+        # om setninger utenfor formene og er tatt ut. Formene har «ikke» paa
+        # plassen sin, og reglene gir rekkefoelgen paa sjekkene.
+        assert linja not in REGLER
+        assert linja not in lag_prompt({**BLANDET, "merke": "Utenfor målingen"})
+        assert "fordi det ikke ble handlet mye mer enn vanlig" in REGLER
+        assert "i rekkefølgen trend, bevegelse og interesse" in REGLER
 
     def test_ordstillingen_og_rekkefoelgen_staar_der_spesifikasjonen_sier(self):
-        """Story 10.2h, gjennomgangen (VG1, BH8): linja om rekkefoelgen staar
+        """Promptversjon 7 (story 10.16, gruppens svar 01.12 kl. 10:07): testen laaser naa at
+        linjene er tatt ut, og at formene for sjekkene kommer i rekkefoelgen
+        rett etter linja som gir den.
+
+        Story 10.2h, gjennomgangen (VG1, BH8): linja om rekkefoelgen staar
         rett etter linja om navnet paa sjekken, og linja om ordstillingen rett
         etter linja om «fordi», begge under «Regler for teksten:». Ville feilet
         hvis en av dem ble flyttet ut av reglene eller bort fra linja den
         hoerer til."""
         reglene = REGLER.split("Regler for teksten:\n", 1)[1].splitlines()
-        navnet = next(i for i, linje in enumerate(reglene) if linje.startswith("- Når du sier noe om én sjekk,"))
-        fordi = reglene.index("- Når du forklarer regelen, bruk «fordi». Ikke bruk «skyldes» eller «indikerer».")
-        assert reglene[navnet + 1] == (
-            "- Når du nevner flere sjekker, ta dem i rekkefølgen trend, bevegelse og interesse."
-        )
-        assert reglene[fordi + 1] == (
-            "- Etter «fordi» står «ikke» foran verbet, for eksempel «fordi trenden ikke ga utslag»."
-        )
+        # Story 10.16, promptversjon 7 (gruppens svar 01.12 kl. 10:07 på spørsmål 8): linjene er tatt
+        # ut. Rekkefoelgen staar i linja foran formene for sjekkene, og formene
+        # kommer i den rekkefoelgen, rett etter.
+        assert not any(linje.startswith("- Når du sier noe om én sjekk,") for linje in reglene)
+        foerst = next(i for i, linje in enumerate(reglene) if linje.startswith("- Først én setning for hver sjekk,"))
+        assert "i rekkefølgen trend, bevegelse og interesse" in reglene[foerst]
+        assert [linje.split()[1] for linje in reglene[foerst + 1 : foerst + 4]] == ["trend", "bevegelse", "interesse"]
 
     def test_ingen_raad_og_ingen_gjetning(self):
         prompt = lag_prompt(BLANDET)
@@ -493,7 +589,8 @@ class TestPrompten:
                 "I opplysningene under står 1 for positivt utslag, -1 for negativt og 0 for ikke noe utslag.", ""
             )
             assert not [g for g in kontroller(del_av_prompten, grunnlag).grunner if g.startswith("2:")]
-            assert kontroller(UTENFOR, grunnlag).besto
+            # Story 10.16: punkt 1-4 (_eldre); punkt 5 stopper setningen som ikke er en form.
+            assert not _foer_formene(UTENFOR, grunnlag)
 
 
 class TestKontrollen:
@@ -505,13 +602,15 @@ class TestKontrollen:
     def test_en_forklaring_med_fordi_bestaar(self):
         """Versjon 2 ber om «fordi»: en forklaring av regelen med «fordi»
         bestaar når sjekkene ga utslag (gjennomgangen av 10.2c, VG3)."""
-        assert kontroller(
+        # Story 10.16: punkt 1-4 (_eldre); punkt 5 stopper setningen som ikke er en form.
+        assert not _foer_formene(
             "Retningen er blandet fordi to av de tre sjekkene ga utslag, i hver sin retning.", BLANDET
-        ).besto
+        )
 
     def test_regelen_selv_kan_forklares(self):
         """FR-603 punkt 4: «fordi ingen sjekk ga utslag» er lov naar ingen ga det."""
-        assert kontroller("Retningen er ingen, fordi ingen sjekk ga utslag.", INGEN).besto
+        # Story 10.16: punkt 1-4 (_eldre); punkt 5 stopper setningen som ikke er en form.
+        assert not _foer_formene("Retningen er ingen, fordi ingen sjekk ga utslag.", INGEN)
 
     def test_fordi_ingen_sjekk_naar_noen_ga_utslag(self):
         """Gjennomgangen (BH7): da er det et feil utsagn om styrken."""
@@ -541,7 +640,8 @@ class TestKontrollen:
         ],
     )
     def test_1_retning_som_er_riktig_eller_gjelder_en_sjekk(self, tekst):
-        assert kontroller(tekst, BLANDET).besto, kontroller(tekst, BLANDET).grunner
+        # Story 10.16: punkt 1-4 (_eldre); punkt 5 stopper setningen som ikke er en form.
+        assert not _foer_formene(tekst, BLANDET), kontroller(tekst, BLANDET).grunner
 
     @pytest.mark.parametrize(
         "tekst",
@@ -584,12 +684,14 @@ class TestKontrollen:
         ],
     )
     def test_1_riktig_styrke_bestaar(self, grunnlag, tekst):
-        assert kontroller(tekst, grunnlag).besto, kontroller(tekst, grunnlag).grunner
+        # Story 10.16: punkt 1-4 (_eldre); punkt 5 stopper setningen som ikke er en form.
+        assert not _foer_formene(tekst, grunnlag), kontroller(tekst, grunnlag).grunner
 
     def test_positiv_og_negativ_som_ord_i_blandet(self):
         """FR-603 punkt 1: ordene alene er ikke et utsagn om retningen."""
         tekst = "Trenden er positiv, mens interessen er negativ. Retningen er blandet."
-        assert kontroller(tekst, BLANDET).besto
+        # Story 10.16: punkt 1-4 (_eldre); punkt 5 stopper setningen som ikke er en form.
+        assert not _foer_formene(tekst, BLANDET)
 
     @pytest.mark.parametrize(
         "tekst",
@@ -629,11 +731,13 @@ class TestKontrollen:
         ],
     )
     def test_2_regelens_faste_tall_og_styrken_er_lov(self, tekst):
-        assert kontroller(tekst, BLANDET).besto, kontroller(tekst, BLANDET).grunner
+        # Story 10.16: punkt 1-4 (_eldre); punkt 5 stopper setningen som ikke er en form.
+        assert not _foer_formene(tekst, BLANDET), kontroller(tekst, BLANDET).grunner
 
     @pytest.mark.parametrize("ord_", ["trend", "tid", "nivået", "totalt", "trenden"])
     def test_2_ord_som_begynner_som_et_tallord(self, ord_):
-        assert kontroller(f"Det gjelder {ord_}.", BLANDET).besto
+        # Story 10.16: punkt 1-4 (_eldre); punkt 5 stopper setningen som ikke er en form.
+        assert not _foer_formene(f"Det gjelder {ord_}.", BLANDET)
 
     @pytest.mark.parametrize("tekst", ["Styrken er ².", "Kursen er " + "9" * 5000 + "."])
     def test_2_rare_tall_gir_en_grunn_ikke_en_feil(self, tekst):
@@ -733,7 +837,8 @@ class TestKontrollen:
     @pytest.mark.parametrize("ord_", ["børsdagen", "resultatet av sjekkene", "orientering", "rådata"])
     def test_4_ord_som_ikke_er_paa_lista(self, ord_):
         """«resultat» er ikke paa lista (FR-603), og «bør» stopper ikke «børs»."""
-        assert kontroller(f"Det gjelder {ord_}.", BLANDET).besto
+        # Story 10.16: punkt 1-4 (_eldre); punkt 5 stopper setningen som ikke er en form.
+        assert not _foer_formene(f"Det gjelder {ord_}.", BLANDET)
 
     @pytest.mark.parametrize("tekst", ["Snakk med en Rådgiver.", "Du bør kj­øpe."])
     def test_andre_tegn_slipper_ikke_gjennom(self, tekst):
@@ -742,7 +847,8 @@ class TestKontrollen:
 
     def test_alle_grunnene_kommer_med(self):
         svar = kontroller("Retningen er positiv. Kjøp nå, kursen steg 3 %, trolig.", BLANDET)
-        assert {g[0] for g in svar.grunner} == {"1", "2", "3", "4"}
+        # Story 10.16: også punkt 5, fordi setningene ikke er former.
+        assert {g[0] for g in svar.grunner} == {"1", "2", "3", "4", "5"}
         assert svar.grunn == "; ".join(svar.grunner)
 
     @pytest.mark.parametrize("styrke", ["2", 2.0, True, None])
@@ -909,7 +1015,8 @@ class TestFormeneGemmaSkriver:
         demoen slik de staar, saa de maatte lages paa nytt."""
         for symbol, tekst, grunnlag in _demotekstene():
             svar = kontroller(tekst, grunnlag)
-            assert svar.besto, (symbol, svar.grunner)
+            # Story 10.16: punkt 1-4 (_eldre); punkt 5 stopper setningen som ikke er en form.
+            assert not _eldre(svar), (symbol, svar.grunner)
 
     @pytest.mark.parametrize(
         "tekst",
@@ -976,7 +1083,8 @@ class TestFormeneGemmaSkriver:
         """Ville feilet hvis en av formene i punkt b stoppet en tekst med
         riktig retning eller styrke."""
         svar = kontroller(tekst, grunnlag)
-        assert svar.besto, svar.grunner
+        # Story 10.16: punkt 1-4 (_eldre); punkt 5 stopper setningen som ikke er en form.
+        assert not _eldre(svar), svar.grunner
 
     @pytest.mark.parametrize(
         "tekst",
@@ -1021,7 +1129,8 @@ class TestFormeneGemmaSkriver:
         som gjelder én sjekk som retningen paa hele signalet, eller «Signalet
         er ingen garanti» som retningen Ingen."""
         svar = kontroller(tekst, BLANDET)
-        assert svar.besto, svar.grunner
+        # Story 10.16: punkt 1-4 (_eldre); punkt 5 stopper setningen som ikke er en form.
+        assert not _eldre(svar), svar.grunner
 
     @pytest.mark.parametrize(
         "tekst", ["Hver sjekk er av styrke én.", "Utslaget er av styrke tre.", "Trenden var av styrke én."]
@@ -1036,7 +1145,8 @@ class TestFormeneGemmaSkriver:
     def test_retningen_paa_signalet_gir_en_grunn(self):
         """Gjennomgangen (ECH4, VG6): ville feilet hvis «Retningen på signalet
         er positiv» ga samme grunn to ganger."""
-        assert len(kontroller("Retningen på signalet er positiv.", BLANDET).grunner) == 1
+        # Story 10.16: punkt 1-4 (_eldre); punkt 5 stopper setningen som ikke er en form.
+        assert len(_foer_formene("Retningen på signalet er positiv.", BLANDET)) == 1
 
 
 # Story 10.2e: grunnlaget med dagen, som ki_grunnlag gir det for versjon 3.
@@ -1082,7 +1192,8 @@ class TestKontrollenVersjon3:
     def test_en_henvisning_til_siden_bestaar(self):
         """Ville feilet hvis «Se endringen i tabellen» ble stoppet."""
         svar = kontroller("Se endringen i tabellen.", DAGEN)
-        assert svar.besto, svar.grunner
+        # Story 10.16: punkt 1-4 (_eldre); punkt 5 stopper setningen som ikke er en form.
+        assert not _eldre(svar), svar.grunner
 
     @pytest.mark.parametrize(
         "tekst", ["Signalet har vært slik i 7 børsdager.", "Elleve aksjer.", "Det gjelder 6 aksjer."]
@@ -1226,7 +1337,8 @@ class TestEnSjekk:
         med egne ord, og ingenting annet."""
         svar = kontroller(tekst, {**BARE_TRENDEN, "dager": dager})
         assert not svar.besto and any(g.startswith("1: sjekken interesse") for g in svar.grunner), svar.grunner
-        assert all(g.startswith(("1: sjekken interesse", "1: dagene")) for g in svar.grunner), svar.grunner
+        # Story 10.16: punkt 1-4 (_eldre); punkt 5 stopper setningen som ikke er en form.
+        assert all(g.startswith(("1: sjekken interesse", "1: dagene")) for g in _eldre(svar)), svar.grunner
 
     @pytest.mark.parametrize(
         "tekst",
@@ -1268,7 +1380,8 @@ class TestEnSjekk:
     def test_riktig_om_en_sjekk_bestaar(self, tekst):
         """Ville feilet hvis kontrollen stoppet et riktig utsagn om én sjekk."""
         svar = kontroller(tekst, EN_POSITIV)
-        assert svar.besto, svar.grunner
+        # Story 10.16: punkt 1-4 (_eldre); punkt 5 stopper setningen som ikke er en form.
+        assert not _eldre(svar), svar.grunner
 
     def test_ingen_sjekk_ga_utslag_paa_en_sjekk_er_ikke_styrken(self):
         """Teksten for EQNR og AKRBP i §43 ble stoppet fordi «Ingen sjekk ga»
@@ -1279,7 +1392,8 @@ class TestEnSjekk:
             "Dette signalet er Positivt med styrke to, fordi trenden ga et positivt utslag og bevegelsen ga et "
             "positivt utslag. Ingen sjekk ga utslag på interesse."
         )
-        assert kontroller(tekst, TREND_OG_BEVEGELSE).besto, kontroller(tekst, TREND_OG_BEVEGELSE).grunner
+        # Story 10.16: punkt 1-4 (_eldre); punkt 5 stopper setningen som ikke er en form.
+        assert not _foer_formene(tekst, TREND_OG_BEVEGELSE), kontroller(tekst, TREND_OG_BEVEGELSE).grunner
         svar = kontroller(tekst, {**TREND_OG_BEVEGELSE, "interesse": 1, "styrke": 3})
         assert not svar.besto and any(g.startswith("1: sjekken interesse") for g in svar.grunner), svar.grunner
         assert not any(g.startswith("1: styrken «Ingen") for g in svar.grunner), svar.grunner
@@ -1298,7 +1412,8 @@ class TestEnSjekk:
             "Dette signalet er av typen Ingen, fordi ingen av de tre sjekkene – trend, bevegelse og interesse – "
             "ga et utslag."
         )
-        assert kontroller(tekst, INGEN).besto, kontroller(tekst, INGEN).grunner
+        # Story 10.16: punkt 1-4 (_eldre); punkt 5 stopper setningen som ikke er en form.
+        assert not _foer_formene(tekst, INGEN), kontroller(tekst, INGEN).grunner
 
 
 class TestMinst:
@@ -1335,7 +1450,8 @@ class TestMinst:
         """Ville feilet hvis «minst» om sjekkene eller «en dag» som vanlig ord
         ble stoppet."""
         svar = kontroller(tekst, BARE_TRENDEN)
-        assert svar.besto, svar.grunner
+        # Story 10.16: punkt 1-4 (_eldre); punkt 5 stopper setningen som ikke er en form.
+        assert not _eldre(svar), svar.grunner
 
     @pytest.mark.parametrize(
         "tekst",
@@ -1407,7 +1523,8 @@ class TestGjennomgangenAvRettingen:
     def test_riktig_om_en_sjekk_i_formene_fra_gjennomgangen_bestaar(self, tekst):
         """Ville feilet hvis en riktig form fra gjennomgangen ble stoppet."""
         svar = kontroller(tekst, EN_POSITIV)
-        assert svar.besto, svar.grunner
+        # Story 10.16: punkt 1-4 (_eldre); punkt 5 stopper setningen som ikke er en form.
+        assert not _eldre(svar), svar.grunner
 
     def test_en_sjekk_som_mangler_i_grunnlaget_stoppes(self):
         """ECH: ville feilet hvis et utsagn om en sjekk som mangler i
@@ -1431,7 +1548,8 @@ class TestGjennomgangenAvRettingen:
         """BH6, ECH8, ECH9: ville feilet hvis «minst» om sjekkene i en setning
         om dagene, eller regelens vinduer, ble lest som dagene."""
         svar = kontroller(tekst, BARE_TRENDEN)
-        assert svar.besto, svar.grunner
+        # Story 10.16: punkt 1-4 (_eldre); punkt 5 stopper setningen som ikke er en form.
+        assert not _eldre(svar), svar.grunner
 
     @pytest.mark.parametrize(
         "tekst",
@@ -1500,7 +1618,11 @@ class TestDageneStoppes:
         )
         for tekst, grunnlag in ((var, TRE_POSITIVE_DAGEN), (tel, INGEN_DAGEN)):
             svar = kontroller(tekst, grunnlag)
-            assert not svar.besto and all(g.startswith("1: dagene") for g in svar.grunner), svar.grunner
+            # Story 10.16: punkt 1-4 (_eldre); punkt 5 stopper setningen som ikke er en form.
+            # Gjennomgangen av 10.16 (TH1): _eldre(svar) maa ha en grunn, ellers er all() sann
+            # for en tom liste, og testen besto om _dagene ble tatt ut av punkt 1.
+            assert not svar.besto and _eldre(svar), svar.grunner
+            assert all(g.startswith("1: dagene") for g in _eldre(svar)), svar.grunner
 
     def test_formene_fra_44_stoppes(self):
         """EQNR, AKRBP og FRO («i minst én børsdag») og VAR («det tredje på
@@ -1634,9 +1756,11 @@ class TestDageneStoppes:
         dagen (TestOmDagen), saa for dem sjekkes bare at de ikke stoppes som
         dagene."""
         svar = kontroller(tekst, grunnlag)
-        om_dagene = [g for g in svar.grunner if not g.startswith("1: om dagen")]
+        # Story 10.16: punkt 1-4 (_eldre); punkt 5 stopper setningen som ikke er en form.
+        om_dagene = [g for g in _eldre(svar) if not g.startswith("1: om dagen")]
         assert not om_dagene, svar.grunner
-        assert svar.besto or any(g.startswith("1: om dagen") for g in svar.grunner)
+        # Story 10.16: punkt 1-4 (_eldre); punkt 5 stopper setningen som ikke er en form.
+        assert not _eldre(svar) or any(g.startswith("1: om dagen") for g in _eldre(svar))
 
     def test_prompten_har_ikke_dagene(self):
         """Ville feilet hvis prompten forklarte dagene, hadde ordlyden fra
@@ -1679,7 +1803,8 @@ class TestOmDagen:
         egen setning foerst, sist eller alene."""
         for tekst in (f"{self.FORKLARING} {ordlyd}", f"{ordlyd} {self.FORKLARING}", ordlyd):
             svar = kontroller(tekst, grunnlag)
-            assert svar.besto, (tekst, svar.grunner)
+            # Story 10.16: punkt 1-4 (_eldre); punkt 5 stopper setningen som ikke er en form.
+            assert not _eldre(svar), (tekst, svar.grunner)
 
     @pytest.mark.parametrize("grunnlag, feil", [(SAMME, MOTSATT_VEI), (MOTSATT, SAMME_VEI)])
     def test_byttede_retninger_stoppes(self, grunnlag, feil):
@@ -1760,7 +1885,8 @@ class TestOmDagen:
         """Ville feilet hvis «børsdagene» i regelens vinduer eller «aksjene
         grensene er målt på» i merket ble stoppet som noe om dagen."""
         svar = kontroller(tekst, {**self.SAMME, "merke": "Utenfor målingen"})
-        assert svar.besto, svar.grunner
+        # Story 10.16: punkt 1-4 (_eldre); punkt 5 stopper setningen som ikke er en form.
+        assert not _eldre(svar), svar.grunner
 
     def test_kontrollen_og_prompten_bruker_samme_ordlyd(self):
         """VG1 i 10.2e: ville feilet hvis kontrollen godtok en annen ordlyd
@@ -1796,13 +1922,15 @@ class TestOmDagenEtterGjennomgangen:
         grunnlag = {k: v for k, v in self.GRUNNLAG.items() if k != "aksjen"}
         if aksjen is not None:
             grunnlag["aksjen"] = aksjen
-        assert kontroller(tekst, grunnlag).besto is besto
+        # Story 10.16: punkt 1-4 (_eldre); punkt 5 stopper setningen som ikke er en form.
+        assert (not _foer_formene(tekst, grunnlag)) is besto
 
     def test_regelens_ord_om_kursen_bestaar(self):
         """Ville feilet hvis «på en dag kursen falt», regelens ord for
         interessen, ble stoppet som noe om dagen."""
         svar = kontroller("Det ble handlet mye på en dag kursen falt.", self.GRUNNLAG)
-        assert svar.besto, svar.grunner
+        # Story 10.16: punkt 1-4 (_eldre); punkt 5 stopper setningen som ikke er en form.
+        assert not _eldre(svar), svar.grunner
 
     @pytest.mark.parametrize("etter", ["Begge falt i dag.", "De steg sammen.", "Den falt også."])
     def test_retningen_etter_ordlyden_stoppes(self, etter):
@@ -1825,7 +1953,8 @@ class TestOmDagenEtterGjennomgangen:
         """BH3, VG5, ECH3: dagen forklarer ikke signalet (BH7 i PR #113).
         Ville feilet hvis en slutning eller en kobling til signalet rett
         etter ordlyden besto, eller en vanlig setning etter den ble stoppet."""
-        assert kontroller(f"{SAMME_VEI} {etter}", self.GRUNNLAG).besto is besto
+        # Story 10.16: punkt 1-4 (_eldre); punkt 5 stopper setningen som ikke er en form.
+        assert (not _foer_formene(f"{SAMME_VEI} {etter}", self.GRUNNLAG)) is besto
 
     @pytest.mark.parametrize(
         "tekst",
@@ -1865,4 +1994,5 @@ class TestOmDagenEtterGjennomgangen:
         med dobbelt eller hardt mellomrom ble stoppet, eller merket med «som»
         ble stoppet som et antall."""
         svar = kontroller(tekst, {**self.GRUNNLAG, "merke": "Utenfor målingen"})
-        assert svar.besto, svar.grunner
+        # Story 10.16: punkt 1-4 (_eldre); punkt 5 stopper setningen som ikke er en form.
+        assert not _eldre(svar), svar.grunner

@@ -2,7 +2,7 @@
 title: "Sporingen av PRD-en"
 status: aktiv
 created: 2026-11-17
-updated: 2026-11-24T21:58
+updated: 2026-12-01T13:04
 ---
 
 # Sporingen av PRD-en
@@ -93,7 +93,7 @@ stemmer med markørene i `prd.md`, eller hvis en lenke her ikke virker.
 | FR-601 | §4.6 | bygget | 2.18, 5.1, 8.10, 8.10b, 10.3, 10.6, 10.10 | `tests/test_demo_ki.py`, `tests/test_demoproeven.py`, `tests/test_ettertid_2_17.py`, `tests/test_innstillinger_ki.py`, `tests/test_ki_dagen.py`, `tests/test_ki_visning.py` |
 | FR-602 | §4.6 | bygget | 2.18, 3.4b, 5.2, 10.3, 10.6, 10.10 | `tests/test_demo_ki.py`, `tests/test_ki_visning.py`, `tests/test_rikere_ki_tekster.py` |
 | FR-602A | vedlegg A, 4.6A | utenfor v1 (plan A) | ingen | ingen |
-| FR-603 | §4.6 | bygget | 3.4b, 5.3, 10.2, 10.6, 10.7, 10.10, 10.11 | `tests/test_demo_ki.py`, `tests/test_ki_dagen.py`, `tests/test_ki_modell.py`, `tests/test_ki_tekst.py`, `tests/test_raadordene_9_12.py`, `tests/test_rikere_ki_tekster.py`, `tests/test_rikere_ki_tekster_tillegg.py` |
+| FR-603 | §4.6 | bygget | 3.4b, 5.3, 10.2, 10.6, 10.7, 10.10, 10.11, 10.16 | `tests/test_demo_ki.py`, `tests/test_formene_10_16.py`, `tests/test_ki_dagen.py`, `tests/test_ki_modell.py`, `tests/test_ki_tekst.py`, `tests/test_promptversjon_7_10_16.py`, `tests/test_raadordene_9_12.py`, `tests/test_rikere_ki_tekster.py`, `tests/test_rikere_ki_tekster_tillegg.py` |
 | FR-603A | vedlegg A, 4.6A | utenfor v1 (plan A) | ingen | ingen |
 | FR-604 | §4.6 | bygget | 4.2, 4.3, 10.6 | `tests/test_demo.py`, `tests/test_demo_ki.py`, `tests/test_ki_dagen.py`, `tests/test_ki_lokal.py`, `tests/test_ki_modell.py`, `tests/test_ki_tekst.py`, `tests/test_ki_tjenestene.py`, `tests/test_ki_visning.py`, `tests/test_kilogg.py`, `tests/test_kilogg_sqlite.py`, `tests/test_rikere_ki_tekster.py`, `tests/test_rikere_ki_tekster_tillegg.py` |
 | FR-604A | vedlegg A, 4.6A | utenfor v1 (plan A) | ingen | ingen |

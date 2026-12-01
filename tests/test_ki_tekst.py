@@ -23,7 +23,10 @@ from test_fetch_prices import NOEKKEL, nok_kvote, serie_med_utslag, serie_til, v
 TIRSDAG = date(2026, 9, 22)
 OEYEBLIKK = datetime(2026, 9, 22, 20, 0, tzinfo=timezone.utc)
 ONSDAG_KL_22 = datetime(2026, 9, 23, 20, 0, tzinfo=timezone.utc)
-GOD_TEKST = "Trenden peker opp, og retningen er positiv."
+# Story 10.16: en tekst består bare når hver setning er en av formene prompten
+# gir. Setningen om retningen er en form som stemmer for alle aksjene her, som
+# «Trenden peker opp, og retningen er positiv.» gjorde før.
+GOD_TEKST = "Signalet har en positiv retning."
 
 
 class FalskModell:

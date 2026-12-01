@@ -2,7 +2,7 @@
 title: "Målinger — grunnlaget for PRD-en"
 status: aktiv
 created: 2026-09-20
-updated: 2026-11-09T00:04
+updated: 2026-12-01T14:03
 ---
 
 # Målinger — grunnlaget for PRD-en
@@ -6179,3 +6179,67 @@ Kjørt fra et skript utenfor repoet, med koden i worktreen for grenen: `data/db/
 `maskinvare` `gpu` for alle 10, `gemma4:e4b` med `modell_id` `dc35e8d9c606`, og Ollama 0.35.1. Alle 10 tekstene har fem setninger. Klassene for tekstene er ikke satt; det er ikke gjort i denne prøven. Demoteksten ble laget kl. 14:28 med samme prompt og besto (13,5 s, første kall etter at Ollama startet).
 
 *Lagt til 2026-11-08 (gjennomgangen av 10.6, VG8):* raden «Ville blitt vist» over sammenlignet grunnlaget med seg selv, fordi skriptet regnet det én gang og ga det både til `lag_dagsrad` og `bygg_dagsvisning`. Den måler bare at teksten besto og at vakta ikke stoppet den, ikke at grunnlaget stemmer med det siden regner. Skriptet lå utenfor repoet. Etter gjennomgangen kan resten av teksten bare være bindeord og tegnsetting når formene er tatt ut. De 10 tekstene ble kontrollert på nytt med den kontrollen, med grunnlaget regnet på nytt fra `ose.db` med `mode=ro`, uten nye kall til modellen: 10 av 10 besto, og sha256 for basen var den samme før og etter.
+
+## 58. Tekstene som har bestått i KI-loggen, mot kontrollen med formene (2026-12-01)
+
+**Metode.** Story 10.16 (spesifikasjonen `spec-10-16-teksten-bestaar-bare-med-formene.md`, gruppens svar 30.11 kl. 20:34–20:40): en tekst om én aksje består bare når hver setning er en av formene, og det som er fylt inn, stemmer med grunnlaget (punkt 5 i `kontroller` i `ki_kontroll.py`, formene i `ki_formene.py`). Prøven svarer på om tekstene som alt har bestått, fortsatt består.
+
+Kjørt med `_bmad-output/implementation-artifacts/proeve-10-16-formene-mot-basen.py` fra worktreen for grenen, etter gjennomgangen av 10.16 (AK1): skriptet ligger i repoet, så prøven kan kjøres på nytt. `data/db/ose.db` ble åpnet med `mode=ro`, og ingenting ble skrevet. Hver rad i `ki_logg` med slaget `aksje` som har bestått, ble kontrollert på nytt med teksten og grunnlaget i raden. Ingen modell ble kalt, ingen tekst ble laget, og ingen kall gikk til EODHD. Skriptet skriver bare antall, og ingen tekst fra basen står her (regel 16). sha256 for `data/db/ose.db` var den samme før og etter (`5d7cdc1b…f71b`)
+
+| | §58 |
+|---|---:|
+| Kjørt | 00:10:27–00:10:28 |
+| Promptversjon 6, har bestått | 214 |
+| Promptversjon 6, består med formene | 214 |
+| Promptversjon 5, består med formene | 0 av 48 |
+| Promptversjon 3, består med formene | 0 av 150 |
+| Promptversjon 2, består med formene | 0 av 75 |
+
+Alle 214 med promptversjon 6 er skrevet av én tjeneste og én modell: `lokal`, `gemma4:e4b`. Prøven sier derfor ingenting om hvor mange tekster fra en annen tjeneste som ville bestått. De 214 består av 29 ulike setninger når tallene tas ut, har 5 til 8 setninger hver (6, 14, 171 og 23 tekster), og alle har trend, bevegelse og interesse først, i den rekkefølgen. Ingen av dem har merket for en egen aksje utenfor målingen.
+
+Tekstene med eldre promptversjoner har friere setninger og stoppes alle av punkt 5, «setningen … er ikke en av formene»: 75 av 75 og 150 av 150 bare av det punktet, og 27 av 48 med versjon 5. De 21 andre med versjon 5 stoppes også av regelen om tall som er 0 fra story 10.10 («1: mønsteret …»), som før 10.16. Radene endres ikke, og visningen er ikke endret (spørsmål 4 i spesifikasjonen).
+
+Samme prøve ble kjørt 30.11 kl. 21:46 fra et skript utenfor repoet, før kveldens siste kjøringer: da hadde 198 tekster med promptversjon 6 bestått, og alle 198 besto.
+
+*Lagt til 2026-12-01 (story 10.16, gjennomgangen av promptversjon 7, GT4):* tallene over gjaldt kontrollen slik den var 01.12 kl. 00:10. Etter det er «Den siste måneden skiftet retningen 1 ganger.» ikke lenger en form: ett skift skrives «1 gang». 4 av de 214 tekstene med promptversjon 6 har ett skift og «1 ganger» (lest 01.12 kl. 13:46 med `mode=ro`, samme sha256 før og etter), så en ny måling med kontrollen slik den er nå, ville gitt 210 av 214. Radene og visningen berøres ikke.
+
+## 59. Prøvekjøringen av prompten versjon 7, for 26.11–30.11 (2026-12-01)
+
+**Metode.** Story 10.16, gruppens svar 01.12 kl. 10:07 på spørsmål 7 og 8 (spesifikasjonen `spec-10-16-teksten-bestaar-bare-med-formene.md`): promptversjon 7 sier at teksten om én aksje bare kan ha formene, og gir hver form ordrett, også setningen om retningen og «Grensene er ikke målt på denne aksjen.» Prøven svarer på om Gemma skriver tekster som består kontrollen (§58) med den nye prompten.
+
+Kjørt med `_bmad-output/implementation-artifacts/proeve-10-16-promptversjon-7-med-gemma.py`, fra worktreen for grenen, mot en kopi av `data/db/ose.db` i en midlertidig mappe utenfor repoet og utenfor `ose-kopier`. Kopien ble åpnet med `mode=ro`, ingenting ble skrevet i den, og den ble slettet etterpå. For hver rad i `ki_logg` med slaget `aksje` på de tre siste børsdagene ble grunnlaget i raden, slik det ble sendt den kvelden, sendt gjennom `lag_ki_rad` med Gemma i Ollama. De nye tekstene ble ikke lagret, og ingen tekst står her (regel 16). Ingen nøkkel til skytjenestene eller EODHD var satt i prosessen, skriptet stopper nettkall utenom Ollama på maskinen, og EODHD ble ikke kalt.
+
+Prøven ble kjørt to ganger. Den første, kl. 13:18 på `53ee3b24`, gjaldt prompten før gjennomgangen av versjon 7 (avtrykket `ac461360…`) og står som historikk. Etter gjennomgangen (GT1–GT4) ble prompten endret, med versjonen fortsatt 7 fordi den ikke var flettet eller i bruk, og prøven ble kjørt på nytt kl. 13:56 på `814a2f88` (avtrykket `ed2105fe…`), med `--ekte` og `--med-merke 5`. sha256 for `data/db/ose.db` var den samme før og etter begge kjøringene (`5d7cdc1b…f71b`), og kopien var lik den og uendret.
+
+| | Kjøringen kl. 13:18 (historikk) | Kjøringen kl. 13:56 (gjelder) |
+|---|---:|---:|
+| Kjørt | 13:18:17–13:19:56 | 13:56:12–13:57:48 |
+| Børsdager | 3 (26.11, 27.11 og 30.11) | 3 (26.11, 27.11 og 30.11) |
+| Tekster laget | 54 av 54 | 54 av 54 |
+| Besto kontrollen | 54 | 54 |
+| Stoppet av kontrollen | 0 | 0 |
+| Modellen feilet | 0 | 0 |
+| Merket «Utenfor målingen» i grunnlaget | 0 | 0 |
+| Med merket lagt til i grunnlaget (`--med-merke`): laget, besto, med setningen om grensene | 5, 5, 5 | 5, 5, 5 |
+| Tid i alt | 99,0 s | 96,1 s |
+| Median tid per tekst | 1,40 s | 1,34 s |
+| Lengste kall | 17,9 s (kall nr. 1) | 17,9 s (kall nr. 1) |
+
+`lokal`, `gemma4:e4b`, 18 tekster per dag. Radene som sto for de tre dagene, hadde alle promptversjon 6. Ingen av dem har merket i grunnlaget, så `--med-merke 5` sendte de fem første radene 30.11 én gang til med merket lagt til, og de er telt for seg. Ollama kjørte i Docker, og slapp modellen etterpå.
+
+Formene i de 59 tekstene som besto i kjøringen kl. 13:56 (de 54 og de 5 med merket lagt til), som antall tekster:
+
+| Form | Tekster |
+|---|---:|
+| trend +1, −1, 0 | 21, 28, 10 |
+| bevegelse +1, −1, 0 | 9, 6, 44 |
+| interesse +1, −1, 0 | 8, 14, 37 |
+| retningen positiv, negativ, blandet, ingen | 17, 22, 14, 6 |
+| merket | 5 |
+| ordlyden om hovedindeksen, samme vei og motsatt vei | 37, 22 |
+| setningen om de siste 20 børsdagene | 59 |
+| setningen om de siste 5 børsdagene | 58 |
+| setningen om den siste måneden, uten og med «minst» | 48, 11 |
+| ett skift («1 gang») | 0 |
+
+Prøven gjelder bare den lokale modellen, tre børsdager og 54 grunnlag. Gemini, Anthropic og OpenAI er ikke prøvd med versjon 7. Ingen av grunnlagene hadde ett skift, så formen «1 gang» er ikke prøvd med modellen. Demotekstene ble laget på nytt med samme modell og prompt etter hver kjøring, kl. 13:20 og kl. 13:57: 13 besto og 0 ble stoppet begge ganger, på 30,8 s og 27,1 s. De to kjøringene av demotekstene lå utenfor bestillingen for prøven, som gjelder de tre børsdagene i kopien (spørsmål 9 i spesifikasjonen).
