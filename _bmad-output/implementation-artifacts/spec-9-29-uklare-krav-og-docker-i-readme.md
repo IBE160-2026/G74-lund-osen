@@ -110,6 +110,8 @@ per krav.
   uten kodebokser etter svarene 29.10 og 08.11 (punkt 8 over). Se spørsmål 1.
 - **En ny testfil,** `tests/test_uklare_krav_9_29.py`, med seks tester som
   holder rettingene sanne. Alle seks feilet på `24c52099`, før rettingen.
+  *Lagt til 2026-12-02 (gruppens svar kl. 01:19, rådet anbefalte det):* testfila beholdes. «Ingen
+  kodeendring» i bestillingen gjaldt appen, og en test som feiler før rettingen, følger arbeidsmåten.
 - Storyen føres i `epics.md`, sprintstatusen, `docs/skjermene.md` og
   `docs/vurderingsmatrise.md`.
 
@@ -161,6 +163,8 @@ Den samme leseren, bare med lesing, gikk gjennom `06de3dc8..1f909be8`: 0 høye,
 - **R-1 (lav):** storyen i `epics.md` sa «uten kodeendring», men en testfil er
   ny. Rettet: «uten kode i `src/`, med én ny testfil». Avviket fra steg 5 i
   bestillingen står i Utført-linja.
+  *Lagt til 2026-12-02 (gruppens svar kl. 01:19):* testfila beholdes; «ingen kodeendring» gjaldt appen,
+  og en test som feiler før rettingen, følger arbeidsmåten.
 - **R-2 (lav):** testen av setningen om nøkkelen og grafikkortet holdt mindre
   enn den sa. Rettet: den krever også at installasjonen sier «Lag en gratis
   bruker hos [EODHD]» og «Uten det starter ikke Ollama i Docker».
@@ -200,10 +204,35 @@ Den samme leseren, bare med lesing, gikk gjennom `06de3dc8..1f909be8`: 0 høye,
      ikke.
 
    *Forslag:* a. Til gruppen har svart, flettes ikke storyen (regel 25).
+
+   *Svar 02.12 kl. 01:19:* vei a. Underpunktet «Med Docker» under «Prøv appen» står som på grenen, og de fire
+   punktene fra svaret 29.10 står. «docker compose» er tatt ut av lista i
+   `test_dobbeltklikket_staar_foerst_og_ikke_bak_en_pil`, med en kommentar om svaret, og resten av testen står.
+   Svaret 08.11 kl. 11:24 erstattes bare for de to kommandoene i underpunktet. Rådet anbefalte det.
 2. **Kravene kan flettes for seg.** De fem kravene i `prd.md` og sporingen har
    ingen åpne funn på middels eller høy grad, og dokumenttestene for dem er
    grønne. *Forslag:* vil gruppen ha dem inn før brukertest 2 uansett svaret på
    spørsmål 1, tas README-linja ut av grenen og legges i en egen PR.
+
+   *Svar 02.12 kl. 01:19:* spørsmålet faller bort, og hele PR-en flettes samlet. Rådet anbefalte det.
+
+## Etter gruppens svar 02.12 kl. 01:19
+
+Etter instruksjonen kl. 01:21 i `docs/ai-prompts/2026-12-02.md`.
+
+- **Testen.** «docker compose» er tatt ut av lista over det som ikke står
+  igjen i README-en, i `test_dobbeltklikket_staar_foerst_og_ikke_bak_en_pil`.
+  I stedet krever testen at «docker compose» bare står på linja «Med Docker»,
+  at kommandoene der er de to for demoen, og at «Kom i gang» ikke har den.
+  Slik erstattes svaret 08.11 bare for de to kommandoene. Resten av testen
+  står.
+- **Testen feiler fortsatt når dobbeltklikket flyttes bak Docker.** Prøvd uten
+  å committe: med en overskrift «Med Docker» og en kommando lagt foran
+  dobbeltklikket under «Kom i gang» feilet testen, og README-en ble satt
+  tilbake. Utfallet står under «Kontroll».
+- **Der svaret 08.11 kl. 11:24 er ført,** har en datert linje: to steder i
+  `epics.md` og i spesifikasjonen for 3.5i. At Docker ble flyttet til
+  installasjonen, står i svaret 07.11 kl. 23:26, som svaret 08.11 bygger på.
 
 ## Grenser
 
@@ -222,6 +251,7 @@ Den samme leseren, bare med lesing, gikk gjennom `06de3dc8..1f909be8`: 0 høye,
 - [x] Testen som låser svaret 12.11, er ikke endret
 - [x] Gjennomgangen med fire roller er tatt 02.12: 2 høye, 4 på middels og 8 lave
 - [x] Den smale gjennomgangen av rettingene er tatt 02.12: 0 høye, 1 på middels og 6 lave står
+- [x] Testen i spørsmål 1 feiler fortsatt når dobbeltklikket flyttes bak Docker (overskriftene under «Kom i gang» er ikke lenger bare dobbeltklikket), og når en Docker-kommando til legges under «Status»; prøvd 02.12 kl. 01:22 uten å committe
 - [ ] Dokumenttestene er grønne: 1 feilet, 3378 bestått og 7 hoppet over på `1f909be8`; den ene låser svaret 08.11 (spørsmål 1)
-- [ ] Spørsmål 1 (AK1, middels) og 2 er svart på. Storyen er stoppet uten fletting til da (regel 25)
+- [x] Spørsmål 1 (AK1, middels) og 2 er svart på 02.12 kl. 01:19: vei a, og spørsmål 2 faller bort
 - [ ] CI er grønn, og PR-en er flettet låst til head-en

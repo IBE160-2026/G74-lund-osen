@@ -47,6 +47,8 @@ README-en ryddes etter gruppens svar 07.11 kl. 23:26 under story 3.3 og «Priori
 
 *Avgjort 2026-11-08 kl. 11:24 (gruppens svar):* forslagene i spørsmål 1–3 er godtatt, og rådet anbefalte alle tre. Overskriften «Enklest: dobbeltklikk (anbefalt)» med ankeret står over de fem stegene i README-en, og setningen om demoen flyttes først i `docs/installasjon.md`. Setningen «Velg versjon», som flyttes, sier «øverst i README-en». `docs/installasjon.md` er levende som README-en og `docs/hjelp.md`, med en ny linje om det i regel 19 i `CLAUDE.md`. Svaret er ført etter instruksjonen kl. 11:27 i `docs/ai-prompts/2026-11-08.md`.
 
+*Lagt til 2026-12-02 (story 9.29, gruppens svar kl. 01:19, rådet anbefalte det):* svaret 08.11 kl. 11:24, og svaret 07.11 kl. 23:26 om at Docker flyttes til `docs/installasjon.md`, erstattes bare for de to kommandoene for demoen, `docker compose up --build demo` og `docker compose --profile demo down`. De står også i underpunktet «Med Docker» under «Prøv appen» i «Til faglærer» i README-en. Resten står: stegene, pilene og de andre kommandoene står bare i installasjonen.
+
 Det er tre ting sensor vil se som svaret kl. 23:26 og instruksjonen ikke avgjør:
 
 1. **Overskriften «Enklest: dobbeltklikk (anbefalt)» og setningen «Vi anbefaler demoen for faglærer og sensor …».** Etter ordlyden flyttes begge, fordi bare stegene og de to linjene står igjen. Da står overskriften i `docs/installasjon.md` over pilene, uten stegene den gjaldt, og ankeret `enklest-dobbeltklikk-uten-docker`, som «Til faglærer» og hjelpen lenker til, havner der. **Forslag:** overskriften og ankeret står over de fem stegene i README-en, og setningen om demoen flyttes først i `docs/installasjon.md`.
