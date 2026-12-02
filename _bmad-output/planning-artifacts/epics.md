@@ -629,6 +629,8 @@ Rekkefølgen tas opp igjen etter README-prøven, når farten er kjent. «Egen» 
 
 *Avgjort 2026-11-08 kl. 11:24 (gruppens svar):* forslagene i spørsmål 1–3 i spesifikasjonen 3.5i (`spec-3-5i-installasjonen-i-egen-fil.md`) er godtatt, og rådet anbefalte alle tre. Overskriften «Enklest: dobbeltklikk (anbefalt)» med ankeret står over de fem stegene i README-en, og setningen om demoen flyttes først i `docs/installasjon.md`. Setningen «Velg versjon», som flyttes, sier «øverst i README-en». `docs/installasjon.md` er levende som README-en og `docs/hjelp.md`, med en ny linje om det i regel 19 i `CLAUDE.md`. Svaret er ført etter instruksjonen kl. 11:27 i `docs/ai-prompts/2026-11-08.md`.
 
+*Lagt til 2026-12-02 (story 9.29, gruppens svar kl. 01:19, rådet anbefalte det):* svaret 08.11 kl. 11:24 erstattes bare for de to kommandoene for demoen, `docker compose up --build demo` og `docker compose --profile demo down`: de står også i underpunktet «Med Docker» under «Prøv appen» i «Til faglærer» i README-en, som et unntak. Resten står: stegene, pilene og de andre kommandoene står bare i installasjonen. At Docker ble flyttet dit, står i svaret 07.11 kl. 23:26 over; det er lest i `epics.md`, og gruppens svar nevner bare svaret 08.11.
+
 *Avgjort 2026-11-08 kl. 11:41 og 11:43 (gruppens svar):* story 2.11 og 2.12 bygges i dag, så appen kan følge så mange aksjer som mulig. Rådet foreslo å vente til etter innleveringen. Kl. 11:43: brukeren velger blant alle aksjene på Oslo Børs og følger opptil 18, som rådet anbefalte, og storyene flettes i kveld etter kl. 23:50. Rådet foreslo fredag. Svaret er ført etter instruksjonen kl. 13:00 i `docs/ai-prompts/2026-11-08.md`.
 
 *Avgjort 2026-11-08 kl. 11:51 (gruppens svar):* brukertesten, story 8.1 og 10.4, tas tirsdag 10.11, ikke onsdag, som svaret kl. 11:47 sa. Det endrer svaret 07.11 kl. 22:51, som ga tirsdag 10.11 eller onsdag 11.11, eller begge dagene. Svaret kl. 11:47 står ikke ellers i repoet. Svaret er ført etter instruksjonen kl. 13:00 i `docs/ai-prompts/2026-11-08.md`.
@@ -2652,6 +2654,8 @@ tredje. Dockerfilen og `compose.yaml` leveres som før. Bygges i 3.5f.
 *Avgjort 2026-11-07 kl. 23:26 (gruppens svar):* README-en beholder hva appen er, de fem stegene for dobbeltklikket og én linje om den ekte versjonen. Docker, uv, Linux, «Står du fast?» og «Mer for den som vil» flyttes uendret til `docs/installasjon.md`, og testene følger med. Rådet anbefalte det. Svaret er ført etter instruksjonen kl. 10:36 i `docs/ai-prompts/2026-11-08.md`.
 
 *Avgjort 2026-11-08 kl. 11:24 (gruppens svar):* forslagene i spørsmål 1–3 i spesifikasjonen 3.5i (`spec-3-5i-installasjonen-i-egen-fil.md`) er godtatt, og rådet anbefalte alle tre. Overskriften «Enklest: dobbeltklikk (anbefalt)» med ankeret står over de fem stegene i README-en, og setningen om demoen flyttes først i `docs/installasjon.md`. Setningen «Velg versjon», som flyttes, sier «øverst i README-en». `docs/installasjon.md` er levende som README-en og `docs/hjelp.md`, med en ny linje om det i regel 19 i `CLAUDE.md`. Svaret er ført etter instruksjonen kl. 11:27 i `docs/ai-prompts/2026-11-08.md`.
+
+*Lagt til 2026-12-02 (story 9.29, gruppens svar kl. 01:19, rådet anbefalte det):* svaret 08.11 kl. 11:24 erstattes bare for de to kommandoene for demoen, `docker compose up --build demo` og `docker compose --profile demo down`: de står også i underpunktet «Med Docker» under «Prøv appen» i «Til faglærer» i README-en, som et unntak. Resten står: stegene, pilene og de andre kommandoene står bare i installasjonen. At Docker ble flyttet dit, står i svaret 07.11 kl. 23:26 over; det er lest i `epics.md`, og gruppens svar nevner bare svaret 08.11.
 
 *Lagt til 2026-11-14, etter instruksjonen 12.11 kl. 17:11 og tilleggene 1–6, som føres i `docs/ai-prompts/2026-11-12.md` og `docs/ai-prompts/2026-11-13.md` med flettingen.* Story 3.3k: bildene av appen i README-en i rekkefølgen fra knapperaden, med sidene man kommer til rett etter, og bildene ved 390 px i `docs/appen/mobil/` i en egen pil, med en setning om at mobil kommer senere. Linja nederst på sidene sier at versjon 1 er ferdig (tillegg 1), og tabellen «Demoen og den ekte versjonen» får radene for forskjellene etter natten (tillegg 5). 3.3b–3.3j var brukt, så dette er 3.3k. Spesifikasjonen står i `_bmad-output/implementation-artifacts/spec-3-3k-bildene-av-appen-i-readme.md`.
 
@@ -5992,3 +5996,23 @@ Som **bruker som følger en aksje sent en børsdag** vil jeg at appen sier at ak
 *Lagt til 2026-11-24 (gjennomgangen, ECH1 og ECH2):* statusen sier dagen etter at aksjen kom inn, «i morgen etter kl. 22» og så «i kveld etter kl. 22», også i helgen, fordi jobben går hver dag og et nytt forsøk henter aksjen en lørdag. Det avviker fra «neste børsdag» i svaret og står som spørsmål 1 i spesifikasjonen. Tekstene sier «kursene er ikke hentet ennå», ikke at ingen kall er brukt.
 
 *Lagt til 2026-11-24:* 9.28 er flettet. PR #177 er squash-flettet i `4c5bfca8` kl. 13:31, låst til head-en `c94afa88`, uten nytt ja. CI var grønn i alle fire jobbene (run 45393142565), med 6222 bestått og 99 hoppet over i jobben `pytest`. Gruppens svar kl. 12:57: dagen blir som grenen regner den, dagen etter og ikke neste børsdag (rådet anbefalte det), og en aksje som tas ut og inn igjen (ECH5), rettes nå i story 2.21 (rådet anbefalte å vente til etter brukertest 2). Kjøringen som tar inn en aksje uten kall, ender med kode 1, så `LastTaskResult` kan stå som 1 en kveld der alt er i orden: spørsmål 3 i spesifikasjonen.
+
+### Story 9.29: Fem krav der dokumentene var uklare, og Docker i README-en
+
+*Lagt til 2026-12-02, etter instruksjonen 01.12 kl. 22:14 i `docs/ai-prompts/2026-12-02.md` og gruppens svar 01.12 kl. 22:14.* Rådet anbefalte én dokumentrunde etter brukertest 2, 04.12, og gruppen valgte å rette før testen. En dokumentstory uten kode i `src/`, med én ny testfil. Spesifikasjonen står i `_bmad-output/implementation-artifacts/spec-9-29-uklare-krav-og-docker-i-readme.md`.
+
+Som **sensor som holder appen opp mot kravene i PRD-en** vil jeg at kravet, tabellen i §2 og sporingen sier det samme om hva som er bygget, og at README-en viser kommandoen for demoen i Docker, så jeg ikke må lete eller gjette.
+
+**Oppfyller:** gruppens svar 01.12 kl. 22:14 · **Begrenses av:** regel 3, 13, 19 og 20; ingen kode i `src/`, ingen migrasjon, og testen som låser svaret 12.11 om FR-414, endres ikke
+
+**Kontroll — hva testen ser etter:**
+- FR-414: sporingen viser testfila for tabellen og kommandoen fra 2.14, og at visningen i appen er senere til FR-207 er bygget
+- FR-108: kravet sier at filteret ble tatt bort 11.11
+- FR-408: kravet sier, som §2, at KI-tekst for små hull er senere
+- FR-204 og FR-702: sporingen viser opphavet med `[ADOPTED <dato>]` og commiten, ikke en ny story
+- Hver endring i `prd.md` har en Endret-linje i endringsloggen med den gamle teksten ordrett
+- README-en har underpunktet «Med Docker» under «Prøv appen» i «Til faglærer», med kommandoene for demoen ordrett fra `docs/installasjon.md`, uten kodebokser og uten et femte punkt (gruppens svar 29.10 kl. 19:36 og 08.11 kl. 11:24 står)
+  *Lagt til 2026-12-02 (gruppens svar kl. 01:19, rådet anbefalte det):* svaret 29.10 står. Svaret 08.11 kl. 11:24 erstattes bare for de to kommandoene i underpunktet, og «docker compose» er tatt ut av lista i `test_dobbeltklikket_staar_foerst_og_ikke_bak_en_pil`, som i stedet krever at den bare står på den linja.
+- **Ville feilet hvis:** statusen i sporingen ikke fulgte tabellen i §2, en testfil i sporingen ikke fantes, eller en kommando i «Med Docker» ikke sto i en boks i installasjonen; `tests/test_uklare_krav_9_29.py` feilet før rettingen
+
+**Avhenger av:** 9.20, 2.14 og 3.3. **Én økt:** ja.
