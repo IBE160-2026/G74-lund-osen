@@ -5156,6 +5156,7 @@ class TestHovedveien:
         # ikke på noen annen linje i README-en, og ikke under «Kom i gang».
         med_docker = [linje for linje in readme.splitlines() if "docker compose" in linje]
         assert len(med_docker) == 1 and med_docker[0].startswith("  - Med Docker: "), med_docker
+        assert med_docker[0].count("docker compose") == 2, med_docker
         assert re.findall(r"`(docker [^`]+)`", med_docker[0]) == [
             "docker compose up --build demo",
             "docker compose --profile demo down",

@@ -119,6 +119,8 @@ per krav.
 
 - Ingen kode i `src/`, og ingen test som fantes, er endret. Den nye testfila
   leser bare dokumentene.
+  *Lagt til 2026-12-02 (gruppens svar kl. 01:19):* én test som fantes, er endret etter svaret:
+  `test_dobbeltklikket_staar_foerst_og_ikke_bak_en_pil` i `tests/test_docker.py`.
 - Docker bygges og startes ikke. README-prøven tas 05.–07.12 på en PC som
   aldri har hatt repoet.
 - SM-1 og linja om brukertesten i README-en tas etter brukertest 2.
@@ -233,6 +235,36 @@ Etter instruksjonen kl. 01:21 i `docs/ai-prompts/2026-12-02.md`.
 - **Der svaret 08.11 kl. 11:24 er ført,** har en datert linje: to steder i
   `epics.md` og i spesifikasjonen for 3.5i. At Docker ble flyttet til
   installasjonen, står i svaret 07.11 kl. 23:26, som svaret 08.11 bygger på.
+
+## Gjennomgangen av testendringen (02.12)
+
+Den samme leseren, bare med lesing, gikk gjennom `9e739b18..6e3f9c8e` med de fire rollene: 0 høye, 0 på
+middels og 6 lave. Leseren rettet også sin forrige rapport: den hadde oversett testen i spørsmål 1.
+
+- **T-AK1 (lav):** testen har fått nye assert-linjer i stedet for bare å miste én linje i lista. Det er mer
+  enn bestillingen sier, men det strammer inn: linjene holder at svaret 08.11 bare er erstattet for de to
+  kommandoene. Står, og sies i Utført-linja.
+- **T-GT1 (lav):** en tredje kommando uten kodeformat kunne stått på linja. Rettet: «docker compose» står
+  nøyaktig to ganger på linja.
+- **T-GT2 (lav):** ingen test holdt at underpunktet står under «Prøv appen». Rettet i
+  `tests/test_uklare_krav_9_29.py`: linja står mellom «Prøv appen» og «Testene».
+- **T-AK2 (lav):** «ingen test som fantes, er endret» og «svarene 29.10 og 08.11 står» var blitt usanne.
+  Rettet med daterte linjer her og under storyen i `epics.md`. Docstringen til `_blokkene`-testen i
+  `tests/test_docker.py`, som sier at README-en ikke har kommandoer, ligger utenfor testen bestillingen
+  nevner og er ikke endret.
+- **T-BL1 (lav):** de daterte linjene sa at også svaret 07.11 kl. 23:26 erstattes, som om gruppen hadde
+  sagt det. Rettet: linjene sier at svaret 08.11 erstattes for de to kommandoene, som et unntak, og at
+  flyttingen står i svaret 07.11, lest i `epics.md`.
+- **T-TH2 (lav):** prøvene sa ikke hvilken linje som slo til. Rettet: prøvene er kjørt på nytt, og utfallet
+  står under.
+
+**Prøvene, kjørt på nytt uten å committe:**
+
+- Dobbeltklikket flyttet bak Docker: en overskrift «Med Docker» og en kommando foran dobbeltklikket under «Kom i gang»: 1 failed in 0.54s; slo til på `tests/test_docker.py:5129`
+- En Docker-kommando til, under «Status»: 1 failed in 0.26s; slo til på `tests/test_docker.py:5158`
+- En tredje kommando uten kodeformat på linja «Med Docker»: 1 failed in 0.25s; slo til på `tests/test_docker.py:5159`
+- Underpunktet flyttet under «Testene»: 2 failed, 4 passed in 0.11s; slo til på `tests/test_uklare_krav_9_29.py:40`
+- README-en satt tilbake: 7 passed in 0.43s
 
 ## Grenser
 

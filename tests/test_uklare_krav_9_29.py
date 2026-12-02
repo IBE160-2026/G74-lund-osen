@@ -34,6 +34,10 @@ def _med_docker() -> str:
     lista = _les(ROT / "README.md").split("Til faglærer:\n", 1)[1].split("\n\n", 1)[0].splitlines()
     linjene = [linje for linje in lista if linje.startswith("  - Med Docker: ")]
     assert len(linjene) == 1, linjene
+    # Underpunktet står under «Prøv appen», før punktet om testene.
+    punktene = [linje for linje in lista if linje.startswith(("- ", "  - Med Docker: "))]
+    i = punktene.index(linjene[0])
+    assert punktene[i - 1].startswith("- Prøv appen") and punktene[i + 1].startswith("- Testene"), punktene
     return linjene[0]
 
 
