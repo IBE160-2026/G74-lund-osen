@@ -5144,12 +5144,23 @@ class TestHovedveien:
             "### Mer for den som vil",
             LINUX_LINJA,
             "**Linux:**",
-            "docker compose",
             "uv run python",
             "cp .env.example .env",
             "Vi anbefaler demoen",
         ):
             assert flyttet not in readme, flyttet
+        # Story 9.29 (gruppens svar 02.12 kl. 01:19, vei a): «docker compose»
+        # er tatt ut av lista over, fordi de to kommandoene for demoen står i
+        # underpunktet «Med Docker» under «Prøv appen» i «Til faglærer».
+        # Svaret 08.11 kl. 11:24 erstattes bare for dem: «docker compose» står
+        # ikke på noen annen linje i README-en, og ikke under «Kom i gang».
+        med_docker = [linje for linje in readme.splitlines() if "docker compose" in linje]
+        assert len(med_docker) == 1 and med_docker[0].startswith("  - Med Docker: "), med_docker
+        assert re.findall(r"`(docker [^`]+)`", med_docker[0]) == [
+            "docker compose up --build demo",
+            "docker compose --profile demo down",
+        ], med_docker
+        assert "docker compose" not in del_
         # c): linja om den ekte versjonen, slik den står i spesifikasjonen,
         # med ankeret EKTE_VERSJONEN_URL går til, én gang i README-en.
         assert ekte == EKTE_LINJA, ekte
