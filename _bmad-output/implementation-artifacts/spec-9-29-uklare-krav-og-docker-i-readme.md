@@ -2,7 +2,7 @@
 title: 'Story 9.29: fem krav der dokumentene var uklare, og Docker i README-en'
 type: 'docs'
 created: '2026-12-02'
-status: 'review'
+status: 'done'
 route: 'dispatch'
 baseline_commit: '24c52099'
 context:
@@ -284,6 +284,10 @@ middels og 6 lave. Leseren rettet også sin forrige rapport: den hadde oversett 
 - [x] Gjennomgangen med fire roller er tatt 02.12: 2 høye, 4 på middels og 8 lave
 - [x] Den smale gjennomgangen av rettingene er tatt 02.12: 0 høye, 1 på middels og 6 lave står
 - [x] Testen i spørsmål 1 feiler fortsatt når dobbeltklikket flyttes bak Docker (overskriftene under «Kom i gang» er ikke lenger bare dobbeltklikket), og når en Docker-kommando til legges under «Status»; prøvd 02.12 kl. 01:22 uten å committe
-- [ ] Dokumenttestene er grønne: 1 feilet, 3378 bestått og 7 hoppet over på `1f909be8`; den ene låser svaret 08.11 (spørsmål 1)
+- [x] Dokumenttestene er grønne: 3379 bestått og 7 hoppet over på `276ffa14`, etter gruppens svar. Før svaret: 1 feilet, 3378 bestått og 7 hoppet over på `1f909be8`
 - [x] Spørsmål 1 (AK1, middels) og 2 er svart på 02.12 kl. 01:19: vei a, og spørsmål 2 faller bort
-- [ ] CI er grønn, og PR-en er flettet låst til head-en
+- [x] CI er grønn, og PR-en er flettet låst til head-en
+
+## Flettet 02.12
+
+PR #189 er squash-flettet i `f157672e` 02.12 kl. 01:51, låst til head-en `276ffa14` (main flettet inn i grenen), etter instruksjonene 01.12 kl. 22:14 og 02.12 kl. 01:21 i `docs/ai-prompts/2026-12-02.md` og gruppens svar 01.12 kl. 22:14 og 02.12 kl. 01:19. CI var grønn i alle fire jobbene (run 46781342927), med 6948 bestått og 101 hoppet over i jobben `pytest`. Etter svarene: «Med Docker» er et underpunkt under «Prøv appen» med de to kommandoene for demoen (vei a), «docker compose» er tatt ut av lista i `test_dobbeltklikket_staar_foerst_og_ikke_bak_en_pil`, som i stedet krever at den bare står på den linja, og testfila `tests/test_uklare_krav_9_29.py` beholdes. Gjennomgangen med fire roller hadde 2 høye og 4 på middels, som er rettet, det siste etter gruppens svar. Gjennomgangen av testendringen hadde ingen på middels eller høy grad. Ingen kode i `src/` og ingen migrering. Docker er ikke bygget eller startet; README-prøven tas 05.–07.12 på en PC som aldri har hatt repoet.
