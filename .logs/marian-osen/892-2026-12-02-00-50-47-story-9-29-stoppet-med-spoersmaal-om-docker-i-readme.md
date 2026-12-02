@@ -24,3 +24,27 @@ Instruksjonen 01.12 kl. 22:14 i `docs/ai-prompts/2026-12-02.md`, med gruppens sv
 - 9.29 (PR #189): spørsmål 1 (middels) om «Med Docker» i README-en, med tre veier, og spørsmål 2 om de fem kravene skal flettes for seg. Ingenting flettes 03.12 før brukertest 2 er tatt.
 - Jobben `pytest` i CI på PR #189 er ventet rød på den ene testen til gruppen har svart.
 - Kveldsjobben 02.12 er den første med promptversjon 7, og skal ende med 0 eller 4 før testen.
+
+## 2026-12-02 kl. 02:09 — Marian Osen
+
+### Oppgave
+Instruksjonen 02.12 kl. 01:21 i `docs/ai-prompts/2026-12-02.md`, med gruppens svar kl. 01:19 på spørsmålene i 9.29: vei a for «Med Docker», testfila beholdes, gjennomgang av testendringen, og fletting.
+
+### Plan
+- Endre den ene testen, vise at den fortsatt feiler, føre svarene, la den samme leseren gå gjennom testendringen, og flette låst til head-en når CI er grønn.
+
+### Resultat
+- **Flettet.** PR #189 er squash-flettet i `f157672e` kl. 01:51, låst til head-en `276ffa14`, med main flettet inn i grenen. CI var grønn i alle fire jobbene (run 46781342927), med 6948 bestått og 101 hoppet over i jobben `pytest`. Føringen: `a27cafd7`.
+- **Testen:** «docker compose» er tatt ut av lista i `test_dobbeltklikket_staar_foerst_og_ikke_bak_en_pil` (`22cfc5d9` på grenen). I stedet krever testen at «docker compose» bare står på linja «Med Docker», nøyaktig to ganger, med de to kommandoene for demoen, og ikke under «Kom i gang». Det er mer enn å ta ut én linje; leseren satte det til lav (T-AK1), fordi det strammer inn.
+- **Prøvene, uten å committe:** dobbeltklikket flyttet bak Docker feilet på en linje som fantes fra før (`tests/test_docker.py:5129`); en Docker-kommando til under «Status» og en tredje kommando uten kodeformat feilet på de nye linjene; underpunktet flyttet under «Testene» feilet i `tests/test_uklare_krav_9_29.py`. README-en ble satt tilbake.
+- **Svarene er ført** ved spørsmål 1 og 2 og ved avviket om testfila i spesifikasjonen, og der svaret 08.11 kl. 11:24 står: to steder i `epics.md` og i spesifikasjonen for 3.5i.
+- **Gjennomgangen av testendringen:** 0 høye, 0 på middels og 6 lave; fem er rettet, og T-AK1 står med grunn. Leseren rettet også sin forrige rapport, som hadde oversett testen i spørsmål 1.
+- **Testene:** `uv run pytest --dokumentene` på grenen (`276ffa14`) kl. 01:25–01:43 og på main etter føringen (`a27cafd7`) kl. 01:52–02:09: 3379 bestått og 7 hoppet over begge ganger. Den kjører bare dokumenttestene; hele settet gikk i CI.
+- **Avvik:** (1) dagsfil-commiten `24389f6b` ble pushet kl. 01:25 før noen test var kjørt på den; sjekken etterpå besto (24 bestått). (2) To kjøringer av dokumenttestene ble stoppet underveis, fordi commiten de gikk på, skulle rettes. (3) Docstringen i `tests/test_docker.py` som sier at README-en ikke har kommandoer, er ikke endret, fordi den ligger utenfor testen bestillingen nevner.
+- Lukket i `issues.md`: 9.29 stoppet med spørsmål 1 og 2.
+
+### Åpne punkter
+- Før brukertest 2 torsdag 03.12: kveldsjobben 02.12 skal ende med 0 eller 4, en ny kopi av databasen tas, og den ekte versjonen startes på nytt.
+- README-prøven tas 05.–07.12 på en PC som aldri har hatt repoet; da prøves også «Med Docker» for første gang.
+- En docstring i `tests/test_docker.py` (ved `_blokkene`) sier fortsatt at README-en ikke har kommandoer.
+- SM-1 og linja om brukertesten i README-en tas etter testen. Story 2.20 avgjøres etter testen, med 08.12 som siste dag.
