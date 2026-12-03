@@ -90,7 +90,7 @@ Til faglærer:
   - [Leveranselista](docs/innlevering.md): kravene i emnet og hvor de står
   - [Vurderingsmatrisen for del 1](docs/vurderingsmatrise.md): status per kriterium
 - Prosessen og KI-bruken: [kvalitetssikringen](docs/kvalitetssikring.md), [refleksjonsloggen](docs/reflection-log.md) og [de lagrede KI-promptene](docs/ai-prompts/)
-  - Designen: rådet, KI-assistenten i Claude-appen, tegnet designforslaget og skissene etter gruppens bestilling, og gruppen valgte, endret og avviste underveis: [historien om designen](docs/designen.md)
+  - Designen: rådet, KI-assistenten i Claude-appen, tegnet designforslaget etter gruppens bestilling og skissene etter gruppens gjennomgang, og gruppen valgte, endret og avviste underveis: [historien om designen](docs/designen.md)
 
 <a name="kom-i-gang"></a>
 

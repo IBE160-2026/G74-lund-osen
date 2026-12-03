@@ -113,6 +113,25 @@ påstandene: 1 høy, 4 på middels og 4 lave.
 | AK1 | lav | Fila har to innledende avsnitt og delen «Mer» i tillegg til de seks linjene | Står: innledningen sier hvor tavla ligger, og «Mer» lenker til bildene |
 | GT2 | lav | Ingen test kan holde «bare det filene sier», og testene var ikke kjørt | Testene er kjørt, se «Kontroll». Resten står |
 
+## Den smale gjennomgangen av rettingene (03.12)
+
+Den samme leseren, bare med lesing, gikk gjennom `d24103e4..8d4edef0`: de ni
+funnene er rettet eller står med grunn, avtrykket stemmer, og ingen test så ut
+til å feile. Ett nytt funn på middels grad og tre lave:
+
+- **R-1 (middels):** siden sa «sist endret 13.10», men `designregler.md` har
+  versjonen `1791623938-3408`, lest 13.10, og utdraget 08.11 har
+  `1792655075-9a81`. Leseren satte spørsmål 3 til middels. **Lukket av
+  gruppens svar,** se spørsmål 3.
+- **R-2 (lav):** README-linja og matrisen sa «etter gruppens bestilling» også
+  om skissene. Rettet: skissene «etter gruppens gjennomgang», som `LESMEG.md`
+  sier.
+- **R-3 (lav):** siden nevnte ikke tilleggene som kilde, og sa at hver linje
+  bare sier det fila sier, også om innledningen. Rettet.
+- **R-4 (lav):** spesifikasjonen sa «Tillegg kl. 21:36», og kommentaren i
+  sprintstatusen sa at spørsmål 1 sto åpent. Rettet: tillegget er ført kl.
+  21:32 i dagsfila.
+
 ## Spørsmål til gruppen
 
 1. **Hvem tegnet designtavla? (TH1, middels, åpent.)** Bestillingen sier «hva
@@ -129,16 +148,26 @@ påstandene: 1 høy, 4 på middels og 4 lave.
    Signal – designforslag» etter gruppens bestilling. Den ble laget 29.09 og sist endret 13.10. Gruppen valgte og
    endret gjennom svarene sine, som står med dato på tavla og i filene. Det er skrevet inn i `docs/designen.md`,
    README-linja og raden i matrisen, med svaret som kilde. Funnet er lukket.
-   *Tillegg kl. 21:36:* tavla ble ikke endret etter 13.10, men designarbeidet fortsatte: skissene 06.11, som rådet
+   *Tillegg kl. 21:32:* tavla ble ikke endret etter 13.10, men designarbeidet fortsatte: skissene 06.11, som rådet
    tegnet på en egen tavle, den heuristiske evalueringen, UX-dokumentene 22.11 og rettingene i appen gjennom
    storyene. `docs/designen.md` sier det i innledningen, og den heuristiske evalueringen står under «Mer».
 2. **«Claude-appen» eller «økten»? (TH5, lav.)** De nye setningene sier at
    rådet er KI-assistenten i Claude-appen, som bestillingen. `docs/ux-logg.md`
    sier «KI-assistenten i økten». *Forslag:* la begge stå.
-3. **Versjonen av tavla i utdraget 08.11 (lav, regel 12).** Gruppens svar sier at tavla sist ble endret 13.10.
+3. **Versjonen av tavla i utdraget 08.11 (R-1, middels etter den smale gjennomgangen, regel 12).** Gruppens svar sier at tavla sist ble endret 13.10.
    Utdraget 13.10 er laget fra «versjon 117», og utdraget 08.11 fra «versjon 1792655075-9a81». De to er skrevet
    på ulik form, så det kan være samme tavle lest på to måter, men filene sier ikke det. `docs/designen.md`
    nevner derfor ingen versjon. *Forslag:* la det stå, eller si i utdraget 08.11 hva versjonen er.
+
+   *Svar 03.12, tillegget ført kl. 21:54 i dagsfila (gruppen ba rådet finne det ut kl. 21:47):* tavla ble
+   endret fram til 13.10. Den nyeste lappen på tavla er gruppens ønske 13.10 kl. 22:48 om årets spenn på
+   aksjesiden, som står i dagsfila 13.10. Lagringen 08.11 kl. 12:39 kom samme minutt som rådet leste tavla til
+   utdraget 08.11, som ble skrevet kl. 12:50 og oppgir versjonen fra 22.10. Ingen avgjørelse på tavla har
+   datoen 08.11. Lagringen 22.10 kl. 09:44 kan ikke forklares fra filene; ingen lapp eller avgjørelse på tavla
+   har den datoen. `docs/designen.md` sier, som svaret: «Tavla ble laget 29.09 og endret til 13.10. De senere
+   lagringene, 22.10 og 08.11, har ingen nye avgjørelser på tavla.» Funnet er lukket. Slått opp: ønsket kl.
+   22:48 står i `docs/ai-prompts/2026-10-13.md`, og utdraget 08.11 har `updated` kl. 12:50 og gruppens svar
+   kl. 12:39. Selve svaret kl. 21:46 er ikke limt inn i vinduet, bare tillegget til det.
 
 ## Grenser
 
@@ -153,6 +182,7 @@ påstandene: 1 høy, 4 på middels og 4 lave.
 - [x] README-en har underpunktet, og de fire punktene står
 - [x] Gjennomgangen med fire roller er tatt 03.12: 1 høy, 4 på middels og 4 lave
 - [x] Spørsmål 1 (TH1, middels) er svart på 03.12 kl. 21:30, med tillegget kl. 21:36
-- [ ] Den smale gjennomgangen av rettingene er tatt
+- [x] Den smale gjennomgangen av rettingene er tatt 03.12: 1 på middels, som er lukket av gruppens svar, og 3 lave rettet
+- [x] Spørsmål 3 (R-1, middels) er svart på 03.12
 - [ ] Dokumenttestene er grønne
 - [ ] CI er grønn, og PR-en er flettet låst til head-en, etter brukertest 2
