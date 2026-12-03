@@ -6036,3 +6036,5 @@ Som **leser som vil se hvordan designen ble til** vil jeg finne fra README-en hv
 - **Ville feilet hvis:** fila manglet, en linje sto uten lenke eller i feil rekkefølge, eller underpunktet manglet; `tests/test_designen_9_30.py` feilet før rettingen
 
 **Avhenger av:** 8.0d, 9.24 og 9.29. **Én økt:** ja.
+
+*Lagt til 2026-12-04:* 9.30 er flettet. PR #190 er squash-flettet i `cf5a699e` 04.12 kl. 00:16, låst til head-en `974c3720` (main flettet inn i grenen), etter instruksjonen 03.12 kl. 21:03 og beskjedene samme kveld i `docs/ai-prompts/2026-12-03.md`. CI var grønn i alle fire jobbene (run 47202819050), med 6955 bestått og 101 hoppet over i jobben `pytest`. Etter gruppens svar 03.12 kl. 21:30 og 21:46 sier `docs/designen.md` at rådet tegnet designtavla etter gruppens bestilling, og at tavla ble laget 29.09 og endret til 13.10. Gjennomgangen med fire roller hadde 1 høy og 4 på middels, og den smale gjennomgangen 1 på middels; alle er rettet, to av dem etter gruppens svar. Ingen kode i `src/` og ingen migrering. Bilder av tavla kommer senere, i en egen liten story.

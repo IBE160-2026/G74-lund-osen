@@ -2,7 +2,7 @@
 title: 'Story 9.30: historien om designen kan finnes fra README-en'
 type: 'docs'
 created: '2026-12-03'
-status: 'review'
+status: 'done'
 route: 'dispatch'
 baseline_commit: '73cbd4ef'
 context:
@@ -189,5 +189,9 @@ kildesetning i `docs/designen.md`). Alle tre er rettet.
 - [x] Spørsmål 1 (TH1, middels) er svart på 03.12 kl. 21:30, med tillegget kl. 21:32
 - [x] Den smale gjennomgangen av rettingene er tatt 03.12: 1 på middels, som er lukket av gruppens svar, og 3 lave rettet
 - [x] Spørsmål 3 (R-1, middels) er svart på 03.12
-- [ ] Dokumenttestene er grønne
-- [ ] CI er grønn, og PR-en er flettet låst til head-en, etter brukertest 2
+- [x] Dokumenttestene er grønne på `974c3720`: se «Flettet»
+- [x] CI er grønn, og PR-en er flettet låst til head-en, natt til 04.12 etter gruppens svar 03.12 kl. 21:26
+
+## Flettet 04.12
+
+PR #190 er squash-flettet i `cf5a699e` 04.12 kl. 00:16, låst til head-en `974c3720` (main flettet inn i grenen), etter instruksjonen 03.12 kl. 21:03 og beskjedene samme kveld i `docs/ai-prompts/2026-12-03.md`. CI var grønn i alle fire jobbene (run 47202819050), med 6955 bestått og 101 hoppet over i jobben `pytest`. Etter gruppens svar 03.12 kl. 21:30 og 21:46 sier `docs/designen.md` at rådet tegnet designtavla etter gruppens bestilling, og at tavla ble laget 29.09 og endret til 13.10. Gjennomgangen med fire roller hadde 1 høy og 4 på middels, og den smale gjennomgangen 1 på middels; alle er rettet, to av dem etter gruppens svar. Ingen kode i `src/` og ingen migrering. Bilder av tavla kommer senere, i en egen liten story.
