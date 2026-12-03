@@ -77,15 +77,13 @@ def test_raadet_er_forklart_der_ordet_brukes_om_designen():
 
 
 def test_matrisen_sier_hvem_som_foreslo_og_hvem_som_valgte():
-    """Ville feilet hvis raden «Design og brukeropplevelse» ikke sa hvem som
-    foreslo og hvem som valgte, med lenke til historien."""
-    rad = [
-        linje
-        for linje in _les(ROT / "docs/vurderingsmatrise.md").splitlines()
-        if linje.startswith("| **Design og brukeropplevelse**")
-    ]
-    assert len(rad) == 1
-    assert "](designen.md)" in rad[0] and "KI-assistenten" in rad[0] and "gruppen valgte" in rad[0]
+    """Ville feilet hvis raden «Design og brukeropplevelse» i den nyeste
+    statusen ikke sa hvem som foreslo og hvem som valgte, med lenke til
+    historien."""
+    matrisen = _les(ROT / "docs/vurderingsmatrise.md")
+    radene = [linje for linje in matrisen.splitlines() if linje.startswith("| **Design og brukeropplevelse**")]
+    assert radene, "raden mangler"
+    assert "](designen.md)" in radene[0] and "KI-assistenten" in radene[0] and "gruppen valgte" in radene[0]
 
 
 def test_kommentaren_om_kommandoene_gjelder_etter_9_29():
