@@ -167,7 +167,7 @@ til å feile. Ett nytt funn på middels grad og tre lave:
    har den datoen. `docs/designen.md` sier, som svaret: «Tavla ble laget 29.09 og endret til 13.10. De senere
    lagringene, 22.10 og 08.11, har ingen nye avgjørelser på tavla.» Funnet er lukket. Slått opp: ønsket kl.
    22:48 står i `docs/ai-prompts/2026-10-13.md`, og utdraget 08.11 har `updated` kl. 12:50 og gruppens svar
-   kl. 12:39. Selve svaret kl. 21:46 er ikke limt inn i vinduet, bare tillegget til det.
+   kl. 12:39. Svaret kl. 21:46 kom samlet med tillegget i dagsfila 03.12: versjonsmerkene er klokkeslett for når tavla ble lagret, `1791623938` er 10.10 kl. 11:18, `1792655075` er 22.10 kl. 09:44 og `1794137955-42fb` er 08.11 kl. 12:39, og «sist endret 13.10» i svaret kl. 21:30 var rådets feil og er erstattet.
 
 ## Grenser
 
