@@ -517,7 +517,9 @@ def _blokkene(tekst: str) -> list[tuple[str, str]]:
 def _kommandoene() -> list[str]:
     """Hver kommando i kodeblokkene uten spraak i «Kom i gang». Fra PR 3 har
     ingen linje kommentar med #, og testen for det staar for seg. Story 3.5i:
-    kommandoene staar i docs/installasjon.md, og README-en har ingen."""
+    boksene med kommandoene staar i docs/installasjon.md. Story 9.29 (gruppens
+    svar 02.12 kl. 01:19): README-en har ingen boks, men de to kommandoene for
+    demoen staar i kodeformat i underpunktet «Med Docker» under «Til faglærer»."""
     return [
         l.strip()
         for spraak, b in _blokkene(_kom_i_gang() + _installasjonen())
@@ -2757,6 +2759,8 @@ TIL_FAGLAERER_LENKENE = (
     "docs/kvalitetssikring.md",
     "docs/reflection-log.md",
     "docs/ai-prompts/",
+    # Story 9.30 (gruppens ønske 03.12): underpunktet «Designen».
+    "docs/designen.md",
 )
 # Lenketeksten i «Til faglærer» og «Velg vei».
 DOBBELTKLIKK_LENKE = "Enklest: dobbeltklikk"

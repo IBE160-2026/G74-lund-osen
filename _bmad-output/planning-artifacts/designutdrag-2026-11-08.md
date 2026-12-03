@@ -2,12 +2,14 @@
 title: "Utdrag fra designtavla til story 2.12, 8.10, 8.10b og 10.6"
 status: aktiv
 created: 2026-11-08
-updated: 2026-11-08T12:50
+updated: 2026-12-03T21:07
 ---
 
 # Utdrag fra designtavla til story 2.12, 8.10, 8.10b og 10.6
 
 Laget av rådet 08.11.2026 fra designtavla «OSE Signal – designforslag» i Claude, versjon 1792655075-9a81, tavlene «Markedsoversikt» og «Min liste (planlagt, story 8.3)». Grunnen er gruppens svar 08.11 kl. 12:39: egne aksjer bygges som i designforslaget, på oversikten og i Min liste, og Innstillinger har bare «Vis hjelp» og «Vis KI-tekst». Tavla ligger i Claude og ikke i repoet, som i [utdraget 13.10](designutdrag-2026-10-13.md).
+
+*Lagt til 2026-12-03 (story 9.30, gruppens ønske 03.12):* «rådet» er KI-assistenten i Claude-appen.
 
 Tekstene i «» står ordrett fra tavla. `{{…}}` er felt tavla fyller med eksempeltall. Ingen kurser, volum eller omsetningstall fra tavla står her. Der appen må gjøre noe annet enn tavla, står det under **Avvik**.
 
