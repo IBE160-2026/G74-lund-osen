@@ -132,6 +132,11 @@ til å feile. Ett nytt funn på middels grad og tre lave:
   sprintstatusen sa at spørsmål 1 sto åpent. Rettet: tillegget er ført kl.
   21:32 i dagsfila.
 
+**Siste kontroll 03.12, etter gruppens svar om lagringene** (`8d4edef0..53778883`, den samme leseren, bare med
+lesing): ingenting på middels eller høy grad står åpent. R-1 er lukket av svaret, og R-2 og R-3 er rettet. Tre
+lave: resten av R-4 (et klokkeslett), S-1 (`updated` i utdraget 08.11 ble endret av 9.30 selv) og S-2 (en lang
+kildesetning i `docs/designen.md`). Alle tre er rettet.
+
 ## Spørsmål til gruppen
 
 1. **Hvem tegnet designtavla? (TH1, middels, åpent.)** Bestillingen sier «hva
@@ -166,7 +171,7 @@ til å feile. Ett nytt funn på middels grad og tre lave:
    datoen 08.11. Lagringen 22.10 kl. 09:44 kan ikke forklares fra filene; ingen lapp eller avgjørelse på tavla
    har den datoen. `docs/designen.md` sier, som svaret: «Tavla ble laget 29.09 og endret til 13.10. De senere
    lagringene, 22.10 og 08.11, har ingen nye avgjørelser på tavla.» Funnet er lukket. Slått opp: ønsket kl.
-   22:48 står i `docs/ai-prompts/2026-10-13.md`, og utdraget 08.11 har `updated` kl. 12:50 og gruppens svar
+   22:48 står i `docs/ai-prompts/2026-10-13.md`, og utdraget 08.11 hadde `updated` kl. 12:50 før 9.30 (`73cbd4ef`) og har gruppens svar
    kl. 12:39. Svaret kl. 21:46 kom samlet med tillegget i dagsfila 03.12: versjonsmerkene er klokkeslett for når tavla ble lagret, `1791623938` er 10.10 kl. 11:18, `1792655075` er 22.10 kl. 09:44 og `1794137955-42fb` er 08.11 kl. 12:39, og «sist endret 13.10» i svaret kl. 21:30 var rådets feil og er erstattet.
 
 ## Grenser
@@ -181,7 +186,7 @@ til å feile. Ett nytt funn på middels grad og tre lave:
 - [x] Hver linje i `docs/designen.md` har en lenke til en fil som finnes, og sier bare det fila sier, etter rettingene
 - [x] README-en har underpunktet, og de fire punktene står
 - [x] Gjennomgangen med fire roller er tatt 03.12: 1 høy, 4 på middels og 4 lave
-- [x] Spørsmål 1 (TH1, middels) er svart på 03.12 kl. 21:30, med tillegget kl. 21:36
+- [x] Spørsmål 1 (TH1, middels) er svart på 03.12 kl. 21:30, med tillegget kl. 21:32
 - [x] Den smale gjennomgangen av rettingene er tatt 03.12: 1 på middels, som er lukket av gruppens svar, og 3 lave rettet
 - [x] Spørsmål 3 (R-1, middels) er svart på 03.12
 - [ ] Dokumenttestene er grønne

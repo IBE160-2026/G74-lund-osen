@@ -2,14 +2,16 @@
 title: "Historien om designen"
 status: aktiv
 created: 2026-12-03
-updated: 2026-12-03T22:01
+updated: 2026-12-03T22:04
 ---
 
 # Historien om designen
 
 Siden viser i rekkefølge hva KI foreslo for designen i OSE Signal, og hva gruppen valgte, endret eller avviste. Hver linje under «Fra forslag til app» sier bare det fila den lenker til, sier. I filene heter KI «rådet»: «rådet» er KI-assistenten i Claude-appen.
 
-Designforslaget er en tavle, «OSE Signal – designforslag», som rådet tegnet etter gruppens bestilling. Tavla ble laget 29.09 og endret til 13.10. De senere lagringene, 22.10 og 08.11, har ingen nye avgjørelser på tavla. Den ligger i Claude og ikke i repoet. Gruppen valgte og endret gjennom svarene sine, som står med dato i filene under. Dette avsnittet og det neste bygger på gruppens svar 03.12.2026 kl. 21:30 og 21:46, med tilleggene, som står i [dagsfila 03.12](ai-prompts/2026-12-03.md), på [dagsfila 13.10](ai-prompts/2026-10-13.md), som har gruppens ønske kl. 22:48, den nyeste lappen på tavla, og på [utdraget fra tavla 08.11](../_bmad-output/planning-artifacts/designutdrag-2026-11-08.md). Filene sier ellers ikke hvem som tegnet tavla.
+Designforslaget er en tavle, «OSE Signal – designforslag», som rådet tegnet etter gruppens bestilling. Tavla ble laget 29.09 og endret til 13.10. De senere lagringene, 22.10 og 08.11, har ingen nye avgjørelser på tavla. Tavla ligger i Claude og ikke i repoet. Gruppen valgte og endret gjennom svarene sine, som står med dato i filene under.
+
+Kilden for avsnittet over og det under er gruppens svar 03.12.2026 kl. 21:30 og 21:46, med tilleggene: [dagsfila 03.12](ai-prompts/2026-12-03.md). Svaret sier at den nyeste lappen på tavla er gruppens ønske 13.10 kl. 22:48, som står i [dagsfila 13.10](ai-prompts/2026-10-13.md), og viser til [utdraget fra tavla 08.11](../_bmad-output/planning-artifacts/designutdrag-2026-11-08.md). Filene sier ellers ikke hvem som tegnet tavla.
 
 Designarbeidet sluttet ikke 13.10. Det fortsatte med skissene 06.11, som rådet tegnet på en egen tavle, den heuristiske evalueringen 17.11, UX-spesifikasjonen 22.11 og rettingene i appen gjennom storyene. Repoet har utdragene rådet laget fra tavla, reglene gruppen avgjorde, skissene og bildene av appen.
 
