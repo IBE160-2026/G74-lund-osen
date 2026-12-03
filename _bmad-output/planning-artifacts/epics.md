@@ -6021,7 +6021,7 @@ Som **sensor som holder appen opp mot kravene i PRD-en** vil jeg at kravet, tabe
 
 ### Story 9.30: Historien om designen kan finnes fra README-en
 
-*Lagt til 2026-12-03, etter instruksjonen kl. 21:03 i `docs/ai-prompts/2026-12-03.md` og gruppens ønske 03.12.* Rådet anbefalte å bygge den 04.12 på dagtid, og gruppen valgte kvelden 03.12. En dokumentstory uten kode i `src/`, med én ny testfil. Den flettes først etter brukertest 2. Spesifikasjonen står i `_bmad-output/implementation-artifacts/spec-9-30-historien-om-designen.md`.
+*Lagt til 2026-12-03, etter instruksjonen kl. 21:03 i `docs/ai-prompts/2026-12-03.md` og gruppens ønske 03.12.* Rådet anbefalte å bygge den 04.12 på dagtid, og gruppen valgte kvelden 03.12. En dokumentstory uten kode i `src/`, med én ny testfil. Den flettes først etter brukertest 2. Spesifikasjonen står i `_bmad-output/implementation-artifacts/spec-9-30-historien-om-designen.md`. *Rettet 2026-12-03 (gruppens svar kl. 21:04 og 21:26):* brukertest 2 tas lørdag 05.12, så storyen kan flettes natt til fredag 04.12.
 
 Som **leser som vil se hvordan designen ble til** vil jeg finne fra README-en hva KI foreslo, og hva gruppen valgte, endret eller avviste, så jeg ikke må sette det sammen fra seks filer selv.
 

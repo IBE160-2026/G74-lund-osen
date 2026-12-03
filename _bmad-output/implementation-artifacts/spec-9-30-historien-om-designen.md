@@ -2,7 +2,7 @@
 title: 'Story 9.30: historien om designen kan finnes fra README-en'
 type: 'docs'
 created: '2026-12-03'
-status: 'in-progress'
+status: 'review'
 route: 'dispatch'
 baseline_commit: '73cbd4ef'
 context:
@@ -16,6 +16,9 @@ og gruppens ønske 03.12: en leser skal finne historien om designen fra
 README-en. Rådet anbefalte å bygge den 04.12 på dagtid, og gruppen valgte
 kvelden 03.12. Storyen flettes først etter brukertest 2. Spesifikasjonen er
 første commit på grenen.
+
+*Rettet 2026-12-03 (gruppens svar kl. 21:04 og 21:26):* brukertest 2 tas lørdag 05.12, så storyen kan flettes natt til
+fredag 04.12, etter kl. 23:58, når CI er grønn og ingen funn på middels eller høy grad står åpne.
 
 ## Storyen
 
@@ -43,7 +46,8 @@ Slått opp 02.12 og 03.12, før noe ble skrevet (regel 3).
    kl. 23:39 og sier at der tavla ikke holder WCAG, eller strider mot §3 og §4,
    går reglene foran tavla. Planen i `spec-8-0d-utseendet-fra-designforslaget.md`
    har avvikene, blant annet «2 av 3» uten fyll og uten gult, snittet i
-   `#9A5A0E` og det grå feltet i `#8A847A`. Ringen rundt «3 av 3» er ikke brukt
+   `#9A5A0E` og det grå feltet i `#8A847A`. *Rettet 2026-12-03 (TH2):* «2 av 3»
+   ble endret 14.10 (`designregler.md` §3) og er ikke brukt som eksempel. Ringen rundt «3 av 3» er ikke brukt
    som eksempel, fordi den ble endret igjen 14.10 og 22.11 (D5 i `DESIGN.md`).
 4. **04.11:** `DESIGN.md`, «Avgjort å stå», sier at kolonneraden, linjene i
    kursgrafen og KI-bryteren utenfor stripa står som bygget etter svaret 04.11
@@ -69,6 +73,8 @@ Slått opp 02.12 og 03.12, før noe ble skrevet (regel 3).
 
 - **`docs/designen.md`:** seks daterte linjer i rekkefølge, hver med lenke til
   fila der det står, og bare det filene sier.
+  *Rettet 2026-12-03 (gjennomgangen, TH1–TH5):* linjene 12.10 og 13.10 og innledningen er skrevet om, så de
+  ikke sier mer enn filene.
 - **README-en:** underpunktet «Designen» under «Prosessen og KI-bruken» i «Til
   faglærer», med lenke til `docs/designen.md`, og en linje under
   «Dokumentene» (regel 19). De fire punktene fra svaret 29.10 står.
@@ -89,9 +95,50 @@ Slått opp 02.12 og 03.12, før noe ble skrevet (regel 3).
 - Ingen kode i `src/`. Ingen regel i `designregler.md` endres.
 - Storyen flettes ikke 03.12. Den flettes etter at brukertest 2 er tatt.
 
+## Gjennomgangen med fire roller (03.12)
+
+En egen leser, bare med lesing, gikk gjennom `73cbd4ef..d24103e4` og
+spesifikasjonen som blind leser, på grensetilfeller, på akseptanse og på
+påstandene: 1 høy, 4 på middels og 4 lave.
+
+| Funn | Grad | Hva | Utfall |
+|---|---|---|---|
+| GT1 | høy | Avtrykket av «Dokumentene» i README-en var ikke satt på nytt, så `test_innholdet_i_pilene_er_det_samme_som_foer` feilet | Rettet: nytt avtrykk, med kommentar |
+| TH1 | middels | «KI tegnet forslaget» og «designforslaget kom fra KI-assistenten» står ikke i noen fil: filene sier at tavla ligger i Claude, og at rådet laget utdragene og skissene, ikke hvem som tegnet tavla | Rettet: gruppen svarte 03.12 kl. 21:30 at rådet tegnet tavla etter gruppens bestilling, og teksten sier det med svaret som kilde |
+| TH2 | middels | Eksempelet «2 av 3 uten fyll og uten gult» ble endret 14.10 | Rettet: eksemplene er snittet i grafen og det grå feltet, som gjelder i stilarket i dag |
+| TH3 | middels | Linja 12.10 sa «sidene» der innlegget sier hjelpen, og at 8.0d kom da; UX-loggen daterer 8.0d til 11.10 | Rettet: hjelpen, og samlelista innlegget nevner; 8.0d er tatt ut av linja |
+| TH4 | middels | «Elleve steder der tavla ikke holdt»: flere av de elleve gjelder ikke tavla | Rettet: «elleve avvik planen måtte avgjøre» |
+| TH5 | lav | Fire små unøyaktigheter, og «Claude-appen» mot «økten» i UX-loggen | De fire er rettet. «Claude-appen» står, fordi ordlyden er gruppens, i bestillingen |
+| BL1 | lav | Lenken til refleksjonsloggen har ikke anker | Står: ankeret er ikke prøvd på GitHub. Linja sier hvilket innlegg |
+| AK1 | lav | Fila har to innledende avsnitt og delen «Mer» i tillegg til de seks linjene | Står: innledningen sier hvor tavla ligger, og «Mer» lenker til bildene |
+| GT2 | lav | Ingen test kan holde «bare det filene sier», og testene var ikke kjørt | Testene er kjørt, se «Kontroll». Resten står |
+
 ## Spørsmål til gruppen
 
-Ingen før gjennomgangen.
+1. **Hvem tegnet designtavla? (TH1, middels, åpent.)** Bestillingen sier «hva
+   KI foreslo», men ingen fil i repoet sier hvem som tegnet tavla «OSE Signal –
+   designforslag». Filene sier at den ligger i Claude, at rådet laget
+   utdragene 13.10 og 08.11 og skissene 06.11, og at gruppen valgte.
+   `docs/designen.md`, README-linja og raden i matrisen sier derfor bare det.
+   *Forslag:* svarer gruppen at KI-assistenten tegnet tavla etter gruppens
+   bestilling, skrives det inn i `docs/designen.md` og README-linja med svaret
+   som kilde. Til gruppen har svart, flettes ikke storyen (regel 25); den
+   skal uansett ikke flettes før brukertest 2 er tatt.
+
+   *Svar 03.12 kl. 21:30 (rådet anbefalte det):* KI-assistenten i Claude-appen (rådet) tegnet designtavla «OSE
+   Signal – designforslag» etter gruppens bestilling. Den ble laget 29.09 og sist endret 13.10. Gruppen valgte og
+   endret gjennom svarene sine, som står med dato på tavla og i filene. Det er skrevet inn i `docs/designen.md`,
+   README-linja og raden i matrisen, med svaret som kilde. Funnet er lukket.
+   *Tillegg kl. 21:36:* tavla ble ikke endret etter 13.10, men designarbeidet fortsatte: skissene 06.11, som rådet
+   tegnet på en egen tavle, den heuristiske evalueringen, UX-dokumentene 22.11 og rettingene i appen gjennom
+   storyene. `docs/designen.md` sier det i innledningen, og den heuristiske evalueringen står under «Mer».
+2. **«Claude-appen» eller «økten»? (TH5, lav.)** De nye setningene sier at
+   rådet er KI-assistenten i Claude-appen, som bestillingen. `docs/ux-logg.md`
+   sier «KI-assistenten i økten». *Forslag:* la begge stå.
+3. **Versjonen av tavla i utdraget 08.11 (lav, regel 12).** Gruppens svar sier at tavla sist ble endret 13.10.
+   Utdraget 13.10 er laget fra «versjon 117», og utdraget 08.11 fra «versjon 1792655075-9a81». De to er skrevet
+   på ulik form, så det kan være samme tavle lest på to måter, men filene sier ikke det. `docs/designen.md`
+   nevner derfor ingen versjon. *Forslag:* la det stå, eller si i utdraget 08.11 hva versjonen er.
 
 ## Grenser
 
@@ -101,9 +148,11 @@ Ingen før gjennomgangen.
 ## Kontroll
 
 - [x] Spesifikasjonen er første commit på grenen
-- [ ] `tests/test_designen_9_30.py` feiler før rettingen
-- [ ] Hver linje i `docs/designen.md` har en lenke til en fil som finnes, og sier bare det fila sier
-- [ ] README-en har underpunktet, og de fire punktene står
-- [ ] Gjennomgangen med fire roller er tatt
+- [x] `tests/test_designen_9_30.py` feilet før rettingen: 7 av 7 på dokumentene fra `73cbd4ef`; etter: 7 bestått
+- [x] Hver linje i `docs/designen.md` har en lenke til en fil som finnes, og sier bare det fila sier, etter rettingene
+- [x] README-en har underpunktet, og de fire punktene står
+- [x] Gjennomgangen med fire roller er tatt 03.12: 1 høy, 4 på middels og 4 lave
+- [x] Spørsmål 1 (TH1, middels) er svart på 03.12 kl. 21:30, med tillegget kl. 21:36
+- [ ] Den smale gjennomgangen av rettingene er tatt
 - [ ] Dokumenttestene er grønne
 - [ ] CI er grønn, og PR-en er flettet låst til head-en, etter brukertest 2
