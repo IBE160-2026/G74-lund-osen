@@ -2,7 +2,7 @@
 title: "Brukertesten"
 status: aktiv
 created: 2026-10-23
-updated: 2026-12-03T21:04
+updated: 2026-12-03T21:31
 ---
 
 # Brukertesten
@@ -102,7 +102,7 @@ Til sammen 19 kvelder, alle børsdagene fra 19.10 til 12.11: 294 tekster om aksj
 
 *Lagt til 2026-12-01 (gruppens svar kl. 17:39, rådet anbefalte det):* brukertest 2 tas torsdag 03.12. Grunnen er at kveldsjobben 01.12 tar migreringen fra 2.14, og at kveldsjobben 02.12 er den første med promptversjon 7 (story 10.16).
 
-*Lagt til 2026-12-03 (gruppens svar kl. 20:50, rådet anbefalte det):* brukertest 2 er flyttet til fredag 04.12. Er den ikke tatt innen mandag 07.12, blir den ikke tatt, og da står det her.
+*Lagt til 2026-12-03 (gruppens svar kl. 20:50 og 21:04):* brukertest 2 er flyttet til lørdag 05.12. Er den ikke tatt innen mandag 07.12, blir den ikke tatt, og da står det her. Rådet anbefalte fredag 04.12.
 
 **Oppgavene.** Testen tas med en ny person, i rekkefølgen under. Det personen får høre, sies ordrett. A og B er del A og B fra 10.11. SM-1, SM-10 og SM-11 er suksessmålene i §7 i PRD-en.
 
