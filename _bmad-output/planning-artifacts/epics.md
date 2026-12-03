@@ -6018,3 +6018,21 @@ Som **sensor som holder appen opp mot kravene i PRD-en** vil jeg at kravet, tabe
 **Avhenger av:** 9.20, 2.14 og 3.3. **Én økt:** ja.
 
 *Lagt til 2026-12-02:* 9.29 er flettet. PR #189 er squash-flettet i `f157672e` 02.12 kl. 01:51, låst til head-en `276ffa14` (main flettet inn i grenen), etter instruksjonene 01.12 kl. 22:14 og 02.12 kl. 01:21 i `docs/ai-prompts/2026-12-02.md` og gruppens svar 01.12 kl. 22:14 og 02.12 kl. 01:19. CI var grønn i alle fire jobbene (run 46781342927), med 6948 bestått og 101 hoppet over i jobben `pytest`. Etter svarene: «Med Docker» er et underpunkt under «Prøv appen» med de to kommandoene for demoen (vei a), «docker compose» er tatt ut av lista i `test_dobbeltklikket_staar_foerst_og_ikke_bak_en_pil`, som i stedet krever at den bare står på den linja, og testfila `tests/test_uklare_krav_9_29.py` beholdes. Gjennomgangen med fire roller hadde 2 høye og 4 på middels, som er rettet, det siste etter gruppens svar. Gjennomgangen av testendringen hadde ingen på middels eller høy grad. Ingen kode i `src/` og ingen migrering. Docker er ikke bygget eller startet; README-prøven tas 05.–07.12 på en PC som aldri har hatt repoet.
+
+### Story 9.30: Historien om designen kan finnes fra README-en
+
+*Lagt til 2026-12-03, etter instruksjonen kl. 21:03 i `docs/ai-prompts/2026-12-03.md` og gruppens ønske 03.12.* Rådet anbefalte å bygge den 04.12 på dagtid, og gruppen valgte kvelden 03.12. En dokumentstory uten kode i `src/`, med én ny testfil. Den flettes først etter brukertest 2. Spesifikasjonen står i `_bmad-output/implementation-artifacts/spec-9-30-historien-om-designen.md`.
+
+Som **leser som vil se hvordan designen ble til** vil jeg finne fra README-en hva KI foreslo, og hva gruppen valgte, endret eller avviste, så jeg ikke må sette det sammen fra seks filer selv.
+
+**Oppfyller:** gruppens ønske 03.12 · **Begrenses av:** regel 3, 4, 11, 16, 19 og 20; ingen kode i `src/`, ingen regel i `designregler.md` endres, og de fire punktene under «Til faglærer» fra svaret 29.10 står
+
+**Kontroll — hva testen ser etter:**
+- `docs/designen.md` har fem eller seks daterte linjer i rekkefølge, hver med lenke til en fil som finnes
+- README-en har underpunktet «Designen» under «Prosessen og KI-bruken» i «Til faglærer», og en linje under «Dokumentene»
+- `designregler.md` og de to utdragene fra tavla sier at «rådet» er KI-assistenten i Claude-appen
+- Raden «Design og brukeropplevelse» i vurderingsmatrisen sier hvem som foreslo, og hvem som valgte
+- Kommentaren i `_kommandoene` i `tests/test_docker.py` sier det som gjelder etter 9.29
+- **Ville feilet hvis:** fila manglet, en linje sto uten lenke eller i feil rekkefølge, eller underpunktet manglet; `tests/test_designen_9_30.py` feilet før rettingen
+
+**Avhenger av:** 8.0d, 9.24 og 9.29. **Én økt:** ja.
