@@ -2,12 +2,14 @@
 title: "Utdrag fra designtavla til story 8.0d"
 status: aktiv
 created: 2026-10-13
-updated: 2026-11-10T22:04
+updated: 2026-12-03T21:07
 ---
 
 # Utdrag fra designtavla til story 8.0d
 
 Laget av rådet 13.10.2026 fra designtavla «OSE Signal – designforslag» i Claude, versjon 117. Tavla ligger i Claude og ikke i repoet, så story 8.0d sier at rådet gir utdraget fra den. Verdiene er lest ut av kildekoden til tavlene «Markedsoversikt», «Aksjedetalj – Equinor» og «Bransjer». Tavla er tegnet 1280 px bred med eksempeltall, og ingen kurser eller volum fra tavla står her.
+
+*Lagt til 2026-12-03 (story 9.30, gruppens ønske 03.12):* «rådet» er KI-assistenten i Claude-appen.
 
 Utdraget er grunnlaget for planen til 8.0d. Ingenting her er en regel før gruppen har godkjent teksten planen skriver inn i `designregler.md`. Det som står i §13, er ikke avgjort.
 

@@ -2,12 +2,12 @@
 title: "Skjermene i OSE Signal"
 status: aktiv
 created: 2026-11-22
-updated: 2026-12-02T00:15
+updated: 2026-12-03T21:06
 ---
 
 # Skjermene i OSE Signal
 
-Siden har 10 epics, 159 storyer og 53 bilder. 42 av storyene har ett eller to bilder. De andre har én linje: hvorfor storyen ikke har skjerm, eller hvilket bilde som viser det den ga. Alle bildene er fra demoen, med oppdiktede selskaper og kurser («Eksempeltall»), ikke data fra Oslo Børs. De er 1280 px brede og tatt 22.11 av koden på main etter story 9.25 (`c0192467`), av hele siden eller av delen storyen ga. Et utsnitt av en del har 16 px over og under, så kanten av delene ved siden av kan synes.
+Siden har 10 epics, 160 storyer og 53 bilder. 42 av storyene har ett eller to bilder. De andre har én linje: hvorfor storyen ikke har skjerm, eller hvilket bilde som viser det den ga. Alle bildene er fra demoen, med oppdiktede selskaper og kurser («Eksempeltall»), ikke data fra Oslo Børs. De er 1280 px brede og tatt 22.11 av koden på main etter story 9.25 (`c0192467`), av hele siden eller av delen storyen ga. Et utsnitt av en del har 16 px over og under, så kanten av delene ved siden av kan synes.
 
 Bildene viser appen slik den er nå, så et bilde kan også vise det senere storyer la til, for eksempel knappene øverst, «i ettertid» og den rikere KI-teksten. Teksten under sier hva storyen ga, og nevner det senere der det kan forveksles.
 
@@ -798,3 +798,7 @@ Ingen ny skjerm: statusen «Tatt inn. Kursene kommer ved hentingen …» står b
 ### 9.29 Fem krav der dokumentene var uklare, og Docker i README-en
 
 Ingen skjerm: storyen retter bare dokumentene, og README-en har fått kommandoene for demoen i Docker. [Spesifikasjonen](../_bmad-output/implementation-artifacts/spec-9-29-uklare-krav-og-docker-i-readme.md)
+
+### 9.30 Historien om designen kan finnes fra README-en
+
+Ingen skjerm: storyen samler historien om designen i [`docs/designen.md`](designen.md) og lenker til den fra README-en. [Spesifikasjonen](../_bmad-output/implementation-artifacts/spec-9-30-historien-om-designen.md)

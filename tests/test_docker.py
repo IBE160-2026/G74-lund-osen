@@ -517,7 +517,9 @@ def _blokkene(tekst: str) -> list[tuple[str, str]]:
 def _kommandoene() -> list[str]:
     """Hver kommando i kodeblokkene uten spraak i «Kom i gang». Fra PR 3 har
     ingen linje kommentar med #, og testen for det staar for seg. Story 3.5i:
-    kommandoene staar i docs/installasjon.md, og README-en har ingen."""
+    boksene med kommandoene staar i docs/installasjon.md. Story 9.29 (gruppens
+    svar 02.12 kl. 01:19): README-en har ingen boks, men de to kommandoene for
+    demoen staar i kodeformat i underpunktet «Med Docker» under «Til faglærer»."""
     return [
         l.strip()
         for spraak, b in _blokkene(_kom_i_gang() + _installasjonen())
@@ -2757,6 +2759,8 @@ TIL_FAGLAERER_LENKENE = (
     "docs/kvalitetssikring.md",
     "docs/reflection-log.md",
     "docs/ai-prompts/",
+    # Story 9.30 (gruppens ønske 03.12): underpunktet «Designen».
+    "docs/designen.md",
 )
 # Lenketeksten i «Til faglærer» og «Velg vei».
 DOBBELTKLIKK_LENKE = "Enklest: dobbeltklikk"
@@ -4631,7 +4635,8 @@ AVTRYKK_I_PILENE = {
     # Story 9.20 (regel 19): svaret på tilbakemeldingen på PRD-en og sporingen. Var d3d21297....
     # Story 9.24 (regel 19): lenken til UX-spesifikasjonen, DESIGN.md og EXPERIENCE.md. Var eddf4e73....
     # Story 9.26 (regel 19): lenken til siden med skjermene. Var ee9a0fc8....
-    "Dokumentene": "c0e15cc053ebeab8637ff562dbf04316087725b2b749a6c0acdc7e9386117ac1",
+    # Story 9.30 (regel 19): lenken til historien om designen. Var c0e15cc0....
+    "Dokumentene": "74b22f5eb85f8f193c7f79a150b78a983d587d225be87e8b9ccd34ae055fe96a",
     # Instruksjonen 08.11 kl. 13:00 (regel 19): skissene fra 06.11 ble
     # bygget 07.11 i 8.20a, 8.20b og 3.4h. Var 19ecc179....
     # Gruppens ønske 09.11 kl. 22:01 (regel 19): investorsiden ved 390 px i

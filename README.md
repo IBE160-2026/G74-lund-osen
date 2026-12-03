@@ -90,6 +90,7 @@ Til faglærer:
   - [Leveranselista](docs/innlevering.md): kravene i emnet og hvor de står
   - [Vurderingsmatrisen for del 1](docs/vurderingsmatrise.md): status per kriterium
 - Prosessen og KI-bruken: [kvalitetssikringen](docs/kvalitetssikring.md), [refleksjonsloggen](docs/reflection-log.md) og [de lagrede KI-promptene](docs/ai-prompts/)
+  - Designen: rådet, KI-assistenten i Claude-appen, tegnet designforslaget etter gruppens bestilling og skissene etter gruppens gjennomgang, og gruppen valgte, endret og avviste underveis: [historien om designen](docs/designen.md)
 
 <a name="kom-i-gang"></a>
 
@@ -239,6 +240,7 @@ Hver story som endrer koden, leveres med tester. Det er vårt svar på hvordan K
 - [Teknologioversikt fra faglærer](_bmad-output/planning-artifacts/architecture/technology.md): en referanse faglærer la inn 12.11, som beskriver et annet prosjekt, Website V2 hos Pytagoras Forlag, ikke OSE Signal
 - [Teknologi og nøkler](_bmad-output/planning-artifacts/architecture/teknologi-og-noekler.md): OSE Signal i samme form, med tjenestene, teknologien, navnene på nøklene og miljøvariablene (aldri verdiene) og en sjekkliste for å sette opp appen igjen
 - [Epics og stories](_bmad-output/planning-artifacts/epics.md)
+- [Historien om designen](docs/designen.md): hva KI foreslo, og hva gruppen valgte, endret eller avviste, i rekkefølge og med lenker
 - [Designregler](_bmad-output/planning-artifacts/designregler.md)
 - [Utdrag fra designtavla 13.10](_bmad-output/planning-artifacts/designutdrag-2026-10-13.md): grunnlaget for planen til story 8.0d
 - [Utdrag fra designtavla 08.11](_bmad-output/planning-artifacts/designutdrag-2026-11-08.md): egne aksjer, KI-teksten om dagen og Innstillinger, til story 2.12, 8.10, 8.10b og 10.6

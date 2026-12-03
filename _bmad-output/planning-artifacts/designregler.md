@@ -2,12 +2,14 @@
 title: "Designregler"
 status: aktiv
 created: 2026-10-01
-updated: 2026-11-22T18:39
+updated: 2026-12-03T21:07
 ---
 
 # Designregler
 
 *Rettet 2026-11-09 (gruppens svar 08.11 kl. 22:14):* der en avgjørelse i dette dokumentet står som én persons, som «Marians beslutning», «godkjent av Marian» eller «Marian bestemte», var den gruppens, og svaret ble gitt i økta for gruppen. Det en person gjorde selv, som å sende en e-post eller regne for hånd, står som før.
+
+*Lagt til 2026-12-03 (story 9.30, gruppens ønske 03.12):* «rådet» er KI-assistenten i Claude-appen.
 
 Regler for hvordan alle skjermbildene ser ut. Kravene står i `prd.md` og `epics.md`, og her står hvordan de vises. En regel endres bare her, med dato og grunn, og ingen linje fjernes uten «Her sto» eller «Rettet» (regel 13).
 
