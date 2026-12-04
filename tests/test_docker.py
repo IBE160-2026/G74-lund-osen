@@ -2558,7 +2558,7 @@ class TestBildeneAvAppen:
         assert under.startswith("*Toppen av oversikten i demoen") and "«Eksempeltall»" in under, under
         # Story 9.32 (gruppens svar 04.12 kl. 18:42–18:48): tre rader står synlige under linja, og knappen kommer etter dem.
         assert etter.startswith(BILDELINJEN + "\n\n" + MOBILLINJEN + "\n\n" + TABELLEN + TABELLHODET), etter[:300]
-        assert "\n\n".join(_tabelldelene()[:1]) + "\n\n" + TABELLKNAPPEN in etter
+        assert _tabelldelene()[0] + "\n\n" + TABELLKNAPPEN in etter
         assert "<summary>Bilder av appen (demoen)</summary>" not in tekst
         assert f"[{len(BILDENE_I_KNAPPEN)} bilder av appen i demoen" in BILDELINJEN
         # Siden med bildene har «Tilbake til README» øverst og nederst.
@@ -5324,9 +5324,16 @@ class TestHovedveien:
         seg, som i 3.5g, men tabellen «Demoen og den ekte versjonen» står
         uten pil under «Innhold», før «Til faglærer», så de to versjonene og
         hva som er laget, synes med en gang. Svaret kl. 11:23 gjelder, ikke
-        «etter stegene» kl. 11:19. Ville feilet hvis tabellen sto bak en pil,
-        sto etter «Til faglærer» eller etter stegene, sto to ganger, manglet
-        en rad, eller hvis lenken fra pila til Docker ikke gikk til den."""
+        «etter stegene» kl. 11:19. Ville feilet hvis tabellen sto to ganger,
+        manglet en rad, eller hvis lenken fra pila til Docker ikke gikk til den.
+
+        Story 9.31 (gruppens svar 03.12 kl. 21:57 og 21:59) og story 9.32
+        (gruppens svar 04.12 kl. 18:42–18:48): navnet på testen står, men svaret
+        28.10 er erstattet. Tabellen står etter «Til faglærer», med Kurser,
+        Trenger og KI-tekst synlige under linja og de sju andre radene bak
+        knappen «Vis alle forskjellene». Ville feilet hvis hele tabellen sto
+        åpent eller bak knappen, eller sto før «Til faglærer» eller etter
+        «Kom i gang»."""
         tekst = README.read_text(encoding="utf-8")
         tabellen = _tabellen()
         rader = [l.split(" | ", 1)[0] for l in tabellen.splitlines() if l.startswith("| ")]

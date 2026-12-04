@@ -1839,12 +1839,15 @@ class TestTilFaglaererEtterSvaret:
 
 class TestReadmenSierAtV1ErFerdig:
     """Tillegg 23, steg 2: README-en sier ikke lenger at appen er under
-    utvikling, og linja i «Status» om endringer i lista følger tillegg 19."""
+    utvikling, og det README-en sier om endringer i lista, følger tillegg 19.
+    Story 9.32 (gruppens svar 04.12 kl. 18:42–18:48): det står i raden
+    «Endringer i lista» i tabellen, ikke lenger som en setning i «Status»."""
 
     def test_status_om_endringer_i_lista_i_demoen(self):
-        """Ville feilet hvis «Status» fortsatt sa at demoen viser et eksempel
-        på meldingen, som tillegg 19 tok bort, eller hvis malen ikke lenger
-        sa at demoen ikke tar endringen i bruk."""
+        """Ville feilet hvis README-en fortsatt sa at demoen viser et eksempel
+        på meldingen, som tillegg 19 tok bort, hvis raden «Endringer i lista»
+        i tabellen manglet eller sa noe annet, eller hvis malen ikke lenger
+        sa at demoen ikke tar endringen i bruk. Navnet på testen står."""
         readme = (ROT / "README.md").read_text(encoding="utf-8")
         status = readme.split("\n## Status\n", 1)[1].split("\n## ", 1)[0]
         assert "viser et eksempel på meldingen" not in readme

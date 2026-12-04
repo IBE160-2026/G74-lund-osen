@@ -154,7 +154,11 @@ def test_med_docker_har_kommandoene_adressen_og_setningen():
     ]
     assert "http://127.0.0.1:8000" in linja
     assert "gratis nøkkel fra EODHD" in linja
-    assert "grafikkort fra NVIDIA eller en egen nøkkel" in linja
+    assert "grafikkort fra NVIDIA eller en egen nøkkel til en KI-tjeneste" in linja
+    # Gjennomgangen (AK2, GT3): hva «Serving on» betyr, og hvordan demoen stoppes,
+    # står ikke noe annet sted i README-en.
+    assert "`Serving on http://0.0.0.0:8000`, som bare betyr at demoen kjører." in linja
+    assert "Stopp med Ctrl+C, og så `docker compose --profile demo down`." in linja
     # Kortere enn før storyen (66 ord).
     assert len(linja.split()) < 66
 
@@ -212,8 +216,12 @@ def test_avsnittene_under_knappene_staar_synlige_med_lenkene():
     assert resten.startswith("«Ferdig» betyr flettet til main. Rundt appen er dette også ferdig: ")
     for del_ in (
         "Hentingen fyller hull i kursserien neste gang den henter.",
-        "Fra 29.10 går hentingen av seg selv hver kveld på en PC i gruppen",
+        # Gjennomgangen (GT3): hele setningen, med målingen etterpå.
+        "Fra 29.10 går hentingen av seg selv hver kveld på en PC i gruppen, og etterpå måler den "
+        "omsetningen for andre aksjer på Oslo Børs med kallene som er igjen av dagen.",
         "Det som bygges etter demoen, skal vises i begge versjonene.",
+        # Gjennomgangen (AK1): raden i tabellen sier ikke at demoen selv sier det.
+        "Demoen sier selv at en endring i lista ikke tas i bruk der.",
         "Børsmeldinger er ikke med i v1, fordi Euronext ikke ga tillatelse til automatisert henting (plan B).",
         "](_bmad-output/implementation-artifacts/sprint-status.yaml)",
         "](_bmad-output/planning-artifacts/epics.md)",
