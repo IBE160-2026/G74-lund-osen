@@ -228,17 +228,38 @@ kl. 23:50 og føres her da.
 | AK2 | middels | «som bare betyr at demoen kjører» var tatt ut av «Med Docker» og står ikke noe annet sted i README-en | Rettet: leddet er satt tilbake og låst i den nye testfila. Spørsmål 2 faller bort |
 | AK3 | middels | «etter gruppens bestilling» er tatt ut av «Designen» og står ikke noe annet sted i README-en. Det kom inn etter gruppens svar 03.12 kl. 21:30 | Rettet etter gruppens svar 04.12 kl. 21:58: leddet er satt tilbake i «Designen» og låst i den nye testfila. Linja ved 9.30 i `epics.md` trengs ikke og er tatt ut |
 | TH1 | middels | Gruppens svar 20.10 kl. 10:14–10:19 (3.3h) sier at «Status» står åpent, og var ikke ført som erstattet | Rettet: datert linje ved svaret i `epics.md`, og svaret står i «Begrenses av» for 9.32 og blant de erstattede her |
-| GT1 | middels | Fem prøver manglet: en fjerde rad synlig, hele tabellen bak knappen, knappen med det gamle navnet, linja under «Status» med annen tekst, og en celle i raden «Endringer i lista» endret | Ikke kjørt ennå: kjøres etter kl. 23:50 og føres under «Prøvene» |
+| GT1 | middels | Fem prøver manglet: en fjerde rad synlig, hele tabellen bak knappen, knappen med det gamle navnet, linja under «Status» med annen tekst, og en celle i raden «Endringer i lista» endret | Rettet: de fem prøvene er kjørt natt til 05.12, og alle ble fanget (tabellen under) |
 | AK4 | lav | Avsnittet under «Status» er bare litt kortere, og regelen om «Ekstra» står i nåtid ved siden av «Versjon 1 er ferdig» | Står, etter gruppens svar 04.12 kl. 21:58 (spørsmål 1) |
 | BL1 | lav | «8 punkter, 8 ekstra» sier ikke hva punktene er. Ordlyden er bestillingens | Rettet etter gruppens svar 04.12 kl. 21:58: «8 punkter ferdig, 8 ekstra ferdig» (spørsmål 4) |
 | BL2 | lav | «til en KI-tjeneste» etter «en egen nøkkel» var tatt ut av «Med Docker» | Rettet: leddet er satt tilbake og låst i den nye testfila |
-| BL3 | lav | Teksten i funnet sto ikke i bestillingen av rettingene, så den er ikke gjengitt her (regel 3) | Står uten endring |
+| BL3 | lav | Knappen «Vis alle forskjellene» viser sju rader, ikke alle. De to tabellene kan få ulik kolonnebredde på GitHub (antatt, ikke sett) | Står: navnet på knappen er bestillingens |
 | GT2 | lav | Docstringene i `tests/test_vis_meg_rundt_8_26.py` og `tests/test_docker.py` sa det gamle | Rettet (`151a0817`) |
 | GT3 | lav | Setningen «… og etterpå måler den omsetningen …» og «Stopp med Ctrl+C» var ikke låst | Rettet: begge er låst i den nye testfila (`151a0817`) |
 | GT4 | lav | `"\n\n".join(_tabelldelene()[:1])` i `tests/test_docker.py` | Rettet: `_tabelldelene()[0]` (`151a0817`) |
 | TH2 | lav | Fire påstander her stemte ikke helt | Rettet: se Rettet-linjene under punkt 5 og 6 i «Det som er slått opp» og i spørsmål 1 |
 | TH3 | lav | Svaret 16.10 sier «Status» som to lister, ikke «i fet skrift» | Rettet her, og svaret 28.10 kl. 11:23 har fått en datert linje i `epics.md` om de tre synlige radene |
 | TH4 | lav | Main var ikke flettet inn i grenen | Rettet: `70bf21fa`, uten konflikter |
+
+**Etter rettingene (natt til 05.12).** Pytest ble kjørt etter kveldspausen, på
+`202b7978`:
+
+- Filene som leser README-en, kl. 23:50–23:54: 723 bestått og 7 hoppet over,
+  ingen feilet. Ingen test måtte rettes.
+- De fem prøvene fra GT1, kl. 23:56–23:58, én om gangen og uten å committe,
+  mot de samme testene som de ti første. Alle fem ble fanget:
+
+| Prøve | Endringen | Slo til (fila og linja) |
+|---|---|---|
+| P11 | En fjerde rad synlig («Klar» flyttet opp) | `test_readme_runden_9_32.py:100` og `:108`, `test_docker.py:5378` (`test_tabellen_staar_uten_pil_foer_til_faglaerer`) |
+| P12 | Hele tabellen bak knappen | `test_readme_runden_9_32.py:70`, `:108` og `:118`, og `_tabelldelene` i `test_docker.py:2935`, som seks tester bruker, blant dem `test_tabellen_staar_uten_pil_foer_til_faglaerer` og `test_til_faglaerer_og_kom_i_gang_foer_status` |
+| P13 | Knappen med det gamle navnet «Vis tabellen med forskjellene» | `test_readme_runden_9_32.py:107`, og `_tabelldelene` i `test_docker.py:2935`, i de samme seks testene |
+| P14 | Linja under «## Status» med annen tekst | `test_readme_runden_9_32.py:208`, `test_docker.py:3884` (`test_status_uten_storynumre_og_uten_kommando`) |
+| P15 | En celle i raden «Endringer i lista» endret | `test_readme_runden_9_32.py:108`, `:116` og `:240`, `test_vis_meg_rundt_8_26.py:1859` (`test_status_om_endringer_i_lista_i_demoen`) og `:1926` (`test_endringer_i_lista`) |
+
+  Etterpå ble README-en satt tilbake, lik byte for byte, og de samme testene
+  besto: 207 bestått.
+- Dokumenttestene (`uv run pytest --dokumentene`), kl. 23:58–00:24: 3395 bestått og 7 hoppet over, ingen
+  feilet. Hele settet er ikke kjørt.
 
 ## Det som ikke gjøres
 
@@ -312,7 +333,7 @@ Ingen før byggingen.
 - [x] «Status» har én linje med tallene fra listene, og tre knapper med samme innhold
 - [x] Hver setning som er tatt ut av avsnittet under «Status», står et annet sted i README-en (tabellen over)
 - [x] Den nye testfila feilet før rettingen (9 av 9), og ti prøver ble fanget
-- [x] Gjennomgangen med fire roller er tatt (04.12), og rettingene er gjort, men ikke prøvd med pytest ennå
-- [ ] Testene som leser README-en, og de fem prøvene fra GT1, er kjørt etter rettingene (etter kl. 23:50)
-- [x] Dokumenttestene var grønne før rettingene etter gjennomgangen (3395 bestått og 7 hoppet over), og er ikke kjørt etter dem
+- [x] Gjennomgangen med fire roller er tatt (04.12), og rettingene er gjort
+- [x] Testene som leser README-en, og de fem prøvene fra GT1, er kjørt etter rettingene (723 bestått og 7 hoppet over, og fem av fem prøver fanget)
+- [x] Dokumenttestene er grønne etter rettingene (3395 bestått og 7 hoppet over)
 - [ ] CI er grønn, og PR-en er flettet låst til head-en, etter brukertest 2
