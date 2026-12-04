@@ -122,7 +122,8 @@ def test_hver_setning_i_slik_leser_staar_paa_egen_linje(klient):
     del_ = _html(klient, "/").split('<section class="slik-leser"', 1)[1].split("</section>", 1)[0]
     punkter = re.findall(r"<li>(.*?)</li>", del_, flags=re.DOTALL)
     setninger = [re.findall(r'<span class="setning">([^<]*)</span>', p) for p in punkter]
-    assert [len(s) for s in setninger] == [3, 3, 1], setninger
+    # Story 8.32: «Halvfet og strek» står etter «Signalstyrke», med to setninger.
+    assert [len(s) for s in setninger] == [3, 2, 3, 1], setninger
     assert all(s.endswith(".") for punkt in setninger for s in punkt)
     assert "display: block" in _regel("section.slik-leser .setning")
     assert "line-height" not in _regel("section.slik-leser .setning")

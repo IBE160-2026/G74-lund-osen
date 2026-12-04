@@ -171,12 +171,15 @@ class TestTabellen:
         )
         # Gjennomgangen (BH11, ECH5): én tbody per bransje, og ECH4: båndet har bakgrunnen fra forsiden.
         assert len(baand) == 8 and tabell.count("<tbody>") == 8
-        gule = re.findall(r'<tr class="gul">\s*<td class="selskap"><a href="/aksje/([A-Z]+)"', tabell)
+        # Story 8.32 (gruppens svar 03.12 kl. 22:40): siste børsdag har raden
+        # klassen utslag alle, med halvfet skrift, som på forsiden.
+        gule = re.findall(r'<tr class="utslag alle">\s*<td class="selskap"><a href="/aksje/([A-Z]+)"', tabell)
         assert sorted(gule) == ["BRFE", "KVST", "LKSV", "TRHF"]
         for symbol in gule:
             rad = tabell.split(f'href="/aksje/{symbol}"', 1)[1].split("</tr>", 1)[0]
             assert '<span class="pille tre-av-tre">3 av 3</span>' in rad
         assert '<span class="pille to-av-tre">2 av 3</span>' in tabell
+        assert "inset 4px 0 0 var(--oransje)" in _regel("tr.utslag.alle td:first-child")
         assert "inset 4px 0 0 var(--oransje)" in _regel("tr.gul td:first-child")
         assert "background: var(--baand-oevrige)" in _regel("tr.del.oevrige th")
 

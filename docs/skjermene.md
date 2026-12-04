@@ -2,12 +2,12 @@
 title: "Skjermene i OSE Signal"
 status: aktiv
 created: 2026-11-22
-updated: 2026-12-04T01:10
+updated: 2026-12-04T18:43
 ---
 
 # Skjermene i OSE Signal
 
-Siden har 10 epics, 161 storyer og 53 bilder. 42 av storyene har ett eller to bilder. De andre har én linje: hvorfor storyen ikke har skjerm, eller hvilket bilde som viser det den ga. Alle bildene er fra demoen, med oppdiktede selskaper og kurser («Eksempeltall»), ikke data fra Oslo Børs. De er 1280 px brede og tatt 22.11 av koden på main etter story 9.25 (`c0192467`), av hele siden eller av delen storyen ga. Et utsnitt av en del har 16 px over og under, så kanten av delene ved siden av kan synes.
+Siden har 10 epics, 162 storyer og 53 bilder. 42 av storyene har ett eller to bilder. De andre har én linje: hvorfor storyen ikke har skjerm, eller hvilket bilde som viser det den ga. Alle bildene er fra demoen, med oppdiktede selskaper og kurser («Eksempeltall»), ikke data fra Oslo Børs. De er 1280 px brede og tatt 22.11 av koden på main etter story 9.25 (`c0192467`), av hele siden eller av delen storyen ga. Et utsnitt av en del har 16 px over og under, så kanten av delene ved siden av kan synes.
 
 Bildene viser appen slik den er nå, så et bilde kan også vise det senere storyer la til, for eksempel knappene øverst, «i ettertid» og den rikere KI-teksten. Teksten under sier hva storyen ga, og nevner det senere der det kan forveksles.
 
@@ -662,6 +662,10 @@ Streken står i bildet for 8.29, under «Appen følger N av 18». Storyen ga de 
 ### 8.31 Stegkortene og styrken for én dag målt i nettleseren
 
 Ingen skjerm: storyen la bare til tester som måler stegkortene og styrken for én dag i nettleseren, uten endring i appen. [Spesifikasjonen](../_bmad-output/implementation-artifacts/spec-8-31-maalene-i-nettleseren.md)
+
+### 8.32 Halvfet skrift og strek forklares, og de to tabellene merker likt
+
+Ingen ny skjerm: linja «Halvfet og strek» i «Slik leser du tabellen» og radene med halvfet skrift og strek i tabellen i børsometeret står i bildene av oversikten og børsometeret i [`docs/appen/bilder.md`](appen/bilder.md), som er tatt på nytt med storyen. [Spesifikasjonen](../_bmad-output/implementation-artifacts/spec-8-32-halvfet-og-strek.md)
 
 ## Epic 9: Dokumentasjon av prosessen
 

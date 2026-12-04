@@ -231,6 +231,8 @@ development_status:
   8-29-din-egen-liste-kom-i-gang: done
   8-30-plassstreken-kontrast: done
   8-31-maalene-i-nettleseren: done
+  # Story 8.32 (2026-12-04, gruppens svar 03.12 kl. 22:40): halvfet skrift og strek forklares, og de to tabellene merker likt.
+  8-32-halvfet-og-strek: review
   epic-8-retrospective: optional
 
   epic-9: in-progress

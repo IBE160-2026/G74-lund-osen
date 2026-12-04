@@ -371,6 +371,11 @@ p.fotnote { color: var(--dempet); font-size: 0.85rem; margin-top: 1.5rem; }
 :where(.side-oversikt) .symbolfelt:has(> .utslagsfelt) { height: auto; padding: 6px 0; }
 :where(.side-oversikt) .symbolfelt .pil { font-size: 16px; font-weight: 700; line-height: 1; }
 :where(.side-oversikt) .symbolfelt svg { width: 22px; height: 22px; }
+/* Story 8.32 (gruppens svar 03.12 kl. 22:40): en liten rad med strek og
+   halvfet skrift, som radene som skilte seg ut i tabellen (tr.utslag). */
+:where(.side-oversikt) .symbolfelt .radproeve { background: var(--kort); border: 1px solid var(--strek); border-radius: 3px;
+                              box-shadow: inset 4px 0 0 var(--oransje); padding: 4px 5px 4px 9px;
+                              font-size: 12px; font-weight: 600; line-height: 1; color: var(--blekk); }
 
 /* Story 2.9: hovedindeksen i et kort mellom innledningen og tabellen
    (utdraget §11). Linjene brytes på smal skjerm. */
@@ -480,6 +485,9 @@ p.fotnote { color: var(--dempet); font-size: 0.85rem; margin-top: 1.5rem; }
 /* Designregler §3 (14.10): sterk oransje ved 3 av 3, lys ved 2 av 3. */
 :where(.side-oversikt) tr.utslag td:first-child { box-shadow: inset 4px 0 0 var(--lys-oransje); }
 :where(.side-oversikt) tr.utslag.alle td:first-child { box-shadow: inset 4px 0 0 var(--oransje); }
+/* Story 8.32: tabellen i børsometeret merker radene på samme måte, men
+   radene der er like høye som før, ikke 66 px. */
+:where(.side-oversikt) table.boersometertabell tr.utslag td { height: auto; }
 /* Story 8.17a: en dag valgt med «Velg dag»: streken for 3 av 3 siste
    børsdag, uten fet skrift, og teksten under signalet. */
 :where(.side-oversikt) tr.gul td:first-child { box-shadow: inset 4px 0 0 var(--oransje); }
@@ -1151,7 +1159,8 @@ a.tilbake:focus-visible { outline: 3px solid var(--blekk); outline-offset: 2px; 
 /* Story 8.20b (U93): båndet for hver bransje i tabellen, med symbolet. */
 :where(.side-oversikt) .bransjebaand { display: inline-flex; align-items: center; gap: 6px; }
 :where(.side-oversikt) .bransjebaand .bransjesymbol { width: 15px; height: 15px; }
-:where(.side-oversikt) table.boersometertabell .volumord { color: var(--dempet); }
+/* Story 8.32 (gjennomgangen, GT2): ordet er ikke halvfett i en merket rad. */
+:where(.side-oversikt) table.boersometertabell .volumord { color: var(--dempet); font-weight: 400; }
 :where(.side-oversikt) .tabellboks.boersometerboks { margin-top: 12px; }
 /* Gruppens svar 26.10 kl. 15:21 (f): tabellen bak «Se tallene som tabell»,
    lukket som standard. summary er en knapp skjermleseren og Tab finner. */

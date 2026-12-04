@@ -5329,6 +5329,22 @@ Som **gruppe** vil vi at målene fra tavla og designreglene for stegkortene og f
 
 *Lagt til 2026-11-14:* 8.31 er squash-flettet med PR #159 i `167640bd` kl. 23:51, låst til head-en `c45cbb7c`, etter tillegg 4 i `docs/ai-prompts/2026-11-14.md`, uten nytt ja. CI var grønn i alle jobbene (run 43649592034). Alle testene besto uten endring i appen, og spørsmålene 1–7 i spesifikasjonen er bygget etter forslaget. VG8 og VG4 fra 8.29 er lukket i `issues.md`.
 
+### Story 8.32: Halvfet skrift og strek forklares, og de to tabellene merker likt
+
+*Lagt til 2026-12-04, etter gruppens svar 03.12 kl. 22:40 (instruksjonen kl. 22:42, i `docs/ai-prompts/2026-12-04.md`). Rådet anbefalte det.* Spesifikasjonen står i `_bmad-output/implementation-artifacts/spec-8-32-halvfet-og-strek.md`.
+
+Som **bruker som ser på tabellen** vil jeg vite hva halvfet skrift og streken til venstre betyr, og se det samme merket i tabellen i børsometeret, så jeg ikke må gjette hvorfor noen rader ser annerledes ut.
+
+**Oppfyller:** gruppens svar 03.12 kl. 22:40, designreglene §3 · **Berører:** FR-101 og FR-106, som ikke er endret · **Begrenses av:** regel 22, AD-8, ingen ny migrasjon, ingen API-kall og ingen modell
+
+**Kontroll — hva testen ser etter:**
+- «Slik leser du tabellen» på oversikten har linja «Halvfet og strek» rett etter «Signalstyrke»: «Aksjen skilte seg ut, med 2 eller 3 av 3. Raden står slik også når du sorterer tabellen.» Tallene følger terskelen og antallet sjekker, og symbolet er en liten rad med strek og halvfet skrift, skjult for skjermlesere
+- Tabellen i børsometeret merker de samme radene som tabellen på oversikten i demoen: siste børsdag og i en periode halvfet og lys strek ved 2 av 3 og halvfet og oransje strek ved 3 av 3, og en annen dag bare streken ved 3 av 3 siste børsdag. Unntaket er en aksje uten kurs siste børsdag, som kan være merket på oversikten og ikke i børsometeret (gruppens svar 04.12 kl. 18:26), og en test låser det
+- Radene i tabellen i børsometeret er like høye som før, og «Rammen» sier at tabellen under viser de samme aksjene med halvfet skrift og strek
+- **Ville feilet hvis:** linja manglet, sto et annet sted eller hadde «2 eller 3» fast i malen, symbolet manglet streken, halvfet skrift eller `aria-hidden`, tabellen i børsometeret bare hadde strek ved 3 av 3, eller radene der ble 66 px høye
+
+**Avhenger av:** 8.0c, 8.17a, 8.20b, 9.31. **Én økt:** ja.
+
 ---
 
 ## Epic 9: Dokumentasjon av prosessen

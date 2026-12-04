@@ -2,7 +2,7 @@
 title: "Designregler"
 status: aktiv
 created: 2026-10-01
-updated: 2026-12-03T21:07
+updated: 2026-12-04T18:30
 ---
 
 # Designregler
@@ -86,6 +86,10 @@ Regler for hvordan alle skjermbildene ser ut. Kravene står i `prd.md` og `epics
 *Lagt til 2026-11-14 (story 2.17, gruppens svar kl. 05:41–05:49):* en dag med signalet regnet i ettertid har merket «i ettertid», en tekst med stiplet kant i `--dempet-2` (`#70757D`, 4,14:1 mot Bakgrunn og 4,64:1 mot hvitt), overalt der en tidligere dag vises med signal. Teksten bærer merket, ikke bare kanten. I «Signalet dag for dag» har dagen også stiplet kant, i børsometeret ruta, og i kursgrafen har prikken hvit midte og stiplet kant i fargen for retningen. Merket endrer ikke gult: 3 av 3 har ringen som før. Med høy kontrast får kanten `CanvasText`.
 
 *Lagt til 2026-11-22 (gruppens svar kl. 18:23, D4 i `DESIGN.md`, rådet anbefalte det):* appen gjelder. Gult i `--gul-symbol` `#a67c00` står også utenfor 3 av 3: i fyllet i den merkede stjernen og i grensestreken for interesse i kursgrafen på aksjesiden.
+
+*Lagt til 2026-12-04 (story 8.32, gruppens svar 03.12 kl. 22:40, rådet anbefalte det):* halvfet skrift og strek forklares, og de to tabellene merker likt. Kortet «Slik leser du tabellen» på oversikten har linja «Halvfet og strek»: aksjen skilte seg ut, med 2 eller 3 av 3, og raden står slik også når tabellen er sortert. Tallene i linja følger terskelen og antallet sjekker i koden, og symbolet er en liten rad med strek og halvfet skrift. Tabellen i børsometeret merker radene som tabellen på oversikten: siste børsdag, også i en periode, halvfet skrift og lys oransje strek ved 2 av 3, og halvfet skrift og sterk oransje strek ved 3 av 3. En annen dag gjelder regelen oversikten har for en annen dag: strek ved 3 av 3 siste børsdag, uten halvfet skrift, og 2 av 3 merkes ikke. Radene i tabellen i børsometeret er like høye som før, ikke 66 px. «Rammen» i «Slik leser du børsometeret» sier at tabellen under viser de samme aksjene med halvfet skrift og strek. Rutene, rammene og ringene i børsometeret er som før.
+
+*Lagt til 2026-12-04 (story 8.32, gjennomgangen og gruppens svar 04.12 kl. 18:26, rådet anbefalte det):* linja over endrer tabellen i børsometeret fra story 8.20b, som hadde «streken i --oransje ved 3 av 3 siste børsdag» og ingen halvfet rad. En annen dag sier «Rammen» i stedet: «Tabellen under har strek ved aksjene med gul ramme, uten halvfet skrift.» Et kjent unntak står: en aksje uten kurs siste børsdag. Oversikten bygger raden av aksjens nyeste kursdag, så raden kan ha halvfet skrift og strek der, mens børsometeret viser «Ingen kurs» og raden i tabellen ikke er merket. `tests/test_halvfet_og_strek_8_32.py` låser unntaket.
 
 ## 4. Ordliste – samme ord på alle sidene (01.10)
 

@@ -1051,7 +1051,9 @@ SKRIFTFILER = {".woff", ".woff2", ".ttf", ".otf", ".css", ".js"}
 # tabellen (U59). Var 1772.
 # Gruppens svar 04.11 kl. 09:58: 1864, fordi forklaringen av lys og mørk søyle
 # står under søylene. Maalt paa samme maate. Var 1838.
-HOEYDE_PAA_BILDET = 1864
+# Story 8.32 (gruppens svar 03.12 kl. 22:40): 1939, fordi «Slik leser du tabellen» har
+# linja «Halvfet og strek», så kortet er 75 px høyere og tabellen står lenger ned. Var 1864.
+HOEYDE_PAA_BILDET = 1939
 # Story 2.3, kl. 22 fra 20.10: stripa sier kl. 22.15 igjen, ikke 21.15.
 # Story 10.5: investorsidene i kursdata.py. Bildet ble tatt på nytt og er
 # byte for byte det samme. Avtrykket er av kildefilene, ikke av PNG-en.
@@ -1411,7 +1413,7 @@ HOEYDE_PAA_BILDET = 1864
 # Story 10.13 (G3 og G4 i kodegjennomgangen av v1): app.py, index.html og stil.css. Avtrykkene er regnet ut på
 # nytt, og alle de 20 bildene er tatt på nytt i demoen 30.11, to ganger. Første gang var investorsiden ulik,
 # andre gang, kl. 16:50–16:51, var alle byte for byte de samme: demoen har ingen aksje som er tatt ut.
-AVTRYKK_BAK_BILDET = "303da5850a8e51c5388d5fbce703cc587ec2722256675f109df6729e4ae22d27"
+AVTRYKK_BAK_BILDET = "7c443ecdcf8b0ec4c2e486142c85c00c5ba67d34ac2911dfef42010bbe809938"
 SLIK_TAS_BILDET = (
     "Oversikten er endret, så skjermbildet viser noe annet enn demoen. Ta "
     f"{SKJERMBILDET} på nytt etter «Bildet» i spesifikasjonen 3.3b: demobasen i en "
@@ -1918,7 +1920,7 @@ HOEYDE_PAA_AKSJESIDEN = 2258
 # Story 10.13 (G3 og G4 i kodegjennomgangen av v1): app.py, index.html og stil.css. Avtrykkene er regnet ut på
 # nytt, og alle de 20 bildene er tatt på nytt i demoen 30.11, to ganger. Første gang var investorsiden ulik,
 # andre gang, kl. 16:50–16:51, var alle byte for byte de samme: demoen har ingen aksje som er tatt ut.
-AVTRYKK_BAK_AKSJESIDEN = "28000c51697d43fb7ba56a8808136cb335228d81512349350aac706e96b86b7a"
+AVTRYKK_BAK_AKSJESIDEN = "0881bf28549801f82efc5875200eeeda2f09b6fa58c7a5c4bfa52d5529d7821d"
 SLIK_TAS_AKSJESIDEN = (
     "Aksjesiden er endret, så bildet av den viser noe annet enn demoen. Ta "
     f"{AKSJESIDEBILDET} på nytt med fremgangsmåten i spesifikasjonen 3.3b, mot /aksje/BRFE: "
@@ -1963,7 +1965,9 @@ FILENE_BAK_FOLG = (*FILENE_BAK_AKSJESIDEN, "src/templates/folg.html", "src/stati
 FILENE_BAK_SLETT_NOTAT = (*FILENE_BAK_AKSJESIDEN, "src/templates/bekreft_slett_notat.html")
 TOPPEN_AV_OVERSIKTEN = "docs/appen/oversikten-topp-demo.png"
 DE_NYE_BILDENE = {
-    TOPPEN_AV_OVERSIKTEN: ("/", 1280, 615, MALENE_BAK_BILDET),
+    # Story 8.32: 615 -> 690, med linja «Halvfet og strek» i «Slik leser du tabellen»,
+    # så hele kortet er med, over periodeknappene som før.
+    TOPPEN_AV_OVERSIKTEN: ("/", 1280, 690, MALENE_BAK_BILDET),
     # Gruppens ønske 09.11 kl. 22:01 (tillegg 5 til ekstravinduet): investorsiden
     # står rett under aksjesiden i knappen, fordi man kommer dit fra aksjesiden.
     # Rekkefølgen her er rekkefølgen i knappen.
@@ -1973,7 +1977,8 @@ DE_NYE_BILDENE = {
     # børsometeret» øverst og to linjer i bransjeoverskriftene. Var 1329.
     # Story 8.23 (tillegg 3): 3136, med tabellen åpen fra start. Var 1682.
     # Story 8.26: 3136 -> 3095 (knappene i raden øverst, uten raden under demolinja).
-    "docs/appen/boersometeret-demo.png": ("/boersometer", 1280, 3095, FILENE_BAK_BOERSOMETERET),
+    # Story 8.32: 3095 -> 3114, med setningen om tabellen i «Rammen» (en linje til).
+    "docs/appen/boersometeret-demo.png": ("/boersometer", 1280, 3114, FILENE_BAK_BOERSOMETERET),
     "docs/appen/min-liste-demo.png": ("/min-liste", 1280, 1155, FILENE_BAK_MIN_LISTE),
     # Story 8.20a: 3509, med datoen og pilene på egen linje ved 390 px. Var 3524.
     # Story 2.12: 3797, med «Dine egne aksjer» under tabellen.
@@ -1991,13 +1996,15 @@ DE_NYE_BILDENE = {
     # Story 8.27: 4424 -> 4477, med «Mine notater» i raden øverst (en linje til ved 390 px).
     # Story 9.19: 4477 -> 4773, hele siden, med styrken og retningen under navnet i hver rad
     # (HE3 i 9.18), målt i Edge 17.11.
-    "docs/appen/mobil/oversikten-390-demo.png": ("/", 390, 4773, MALENE_BAK_BILDET),
+    # Story 8.32: 4773 -> 4867, med linja «Halvfet og strek» i «Slik leser du tabellen».
+    "docs/appen/mobil/oversikten-390-demo.png": ("/", 390, 4867, MALENE_BAK_BILDET),
     # Story 8.20b: 3327, med kortene under hverandre og feltene bredt nok til
     # linja med antallet og snittet, så kartet er høyere. Var 1687.
     # Story 8.23 (tillegg 3): 5021, med tabellen åpen fra start. Var 3327.
     # Story 8.26: 5021 -> 5083 (knappene i raden øverst, på flere linjer ved 390 px).
     # Story 8.26 (tilleggene 5–20): 5083 -> 5103, med «Uten ramme» i forklaringen (tillegg 7).
-    "docs/appen/mobil/boersometeret-390-demo.png": ("/boersometer", 390, 5103, FILENE_BAK_BOERSOMETERET),
+    # Story 8.32: 5103 -> 5142, med setningen om tabellen i «Rammen» (to linjer til ved 390 px).
+    "docs/appen/mobil/boersometeret-390-demo.png": ("/boersometer", 390, 5142, FILENE_BAK_BOERSOMETERET),
     # Gruppens ønske 09.11 kl. 22:01: investorsiden for BRFE ved 390 px, sist
     # blant bildene ved 390 px, hele siden (1117 px).
     # Story 8.26 (tilleggene 5–20): 1117 -> 1155, med linja «Oppdatert …» (tillegg 17).
@@ -2306,26 +2313,26 @@ BILDENE_PAA_MOBIL = (
 # nytt, og alle de 20 bildene er tatt på nytt i demoen 30.11, to ganger. Første gang var investorsiden ulik,
 # andre gang, kl. 16:50–16:51, var alle byte for byte de samme: demoen har ingen aksje som er tatt ut.
 AVTRYKK_BAK_DE_NYE_BILDENE = {
-    "docs/appen/folg-en-aksje-demo.png": "e81fb2bcf8830c4dcc612ce72c2407c2df008ae8ad8315fe4da758a7d8102031",
-    TOPPEN_AV_OVERSIKTEN: "303da5850a8e51c5388d5fbce703cc587ec2722256675f109df6729e4ae22d27",
-    "docs/appen/boersometeret-demo.png": "844ee2792ff8feab9a18848b680446969211304fc22b264451eb13cf42c1407d",
-    "docs/appen/min-liste-demo.png": "d8169f4391aeee8cef96d15090c969abc0841d1228710f6d8e064f7b957fe458",
-    "docs/appen/mobil/oversikten-390-demo.png": "303da5850a8e51c5388d5fbce703cc587ec2722256675f109df6729e4ae22d27",
-    "docs/appen/mobil/boersometeret-390-demo.png": "844ee2792ff8feab9a18848b680446969211304fc22b264451eb13cf42c1407d",
-    "docs/appen/din-egen-liste-demo.png": "d8169f4391aeee8cef96d15090c969abc0841d1228710f6d8e064f7b957fe458",
-    "docs/appen/investorsiden-brfe-demo.png": "42ff9f0322bd3c0a969e26a803af78bb2da367832755523a7e7ffb43bfd6d6bd",
-    "docs/appen/mobil/investorsiden-brfe-390-demo.png": "42ff9f0322bd3c0a969e26a803af78bb2da367832755523a7e7ffb43bfd6d6bd",
-    "docs/appen/mobil/folg-en-aksje-390-demo.png": "e81fb2bcf8830c4dcc612ce72c2407c2df008ae8ad8315fe4da758a7d8102031",
-    "docs/appen/mobil/notatene-brfe-390-demo.png": "28000c51697d43fb7ba56a8808136cb335228d81512349350aac706e96b86b7a",
-    "docs/appen/notatene-brfe-demo.png": "28000c51697d43fb7ba56a8808136cb335228d81512349350aac706e96b86b7a",
-    "docs/appen/notatene-min-liste-demo.png": "d8169f4391aeee8cef96d15090c969abc0841d1228710f6d8e064f7b957fe458",
-    "docs/appen/innstillinger-demo.png": "2d21b21a6130528403ef3bcd67a63f51aec45e0b0f91b11a52eb55db846f3c02",
+    "docs/appen/folg-en-aksje-demo.png": "a58a8deab93da2d7945989330b83448f66ccd3b49fcfb0877643b18484f4d1e6",
+    TOPPEN_AV_OVERSIKTEN: "7c443ecdcf8b0ec4c2e486142c85c00c5ba67d34ac2911dfef42010bbe809938",
+    "docs/appen/boersometeret-demo.png": "acc4a871d64087e6a64733512fdaf0bff97639057ce2a88b14dac48fa07849d9",
+    "docs/appen/min-liste-demo.png": "9c1b42baec346a80343be17097bc4085b906308bb17db88b570eb7173ecd2989",
+    "docs/appen/mobil/oversikten-390-demo.png": "7c443ecdcf8b0ec4c2e486142c85c00c5ba67d34ac2911dfef42010bbe809938",
+    "docs/appen/mobil/boersometeret-390-demo.png": "acc4a871d64087e6a64733512fdaf0bff97639057ce2a88b14dac48fa07849d9",
+    "docs/appen/din-egen-liste-demo.png": "9c1b42baec346a80343be17097bc4085b906308bb17db88b570eb7173ecd2989",
+    "docs/appen/investorsiden-brfe-demo.png": "d06060af21d37a71bbd987ed829ecf31d321a26d7896311e13fa253600c5b056",
+    "docs/appen/mobil/investorsiden-brfe-390-demo.png": "d06060af21d37a71bbd987ed829ecf31d321a26d7896311e13fa253600c5b056",
+    "docs/appen/mobil/folg-en-aksje-390-demo.png": "a58a8deab93da2d7945989330b83448f66ccd3b49fcfb0877643b18484f4d1e6",
+    "docs/appen/mobil/notatene-brfe-390-demo.png": "0881bf28549801f82efc5875200eeeda2f09b6fa58c7a5c4bfa52d5529d7821d",
+    "docs/appen/notatene-brfe-demo.png": "0881bf28549801f82efc5875200eeeda2f09b6fa58c7a5c4bfa52d5529d7821d",
+    "docs/appen/notatene-min-liste-demo.png": "9c1b42baec346a80343be17097bc4085b906308bb17db88b570eb7173ecd2989",
+    "docs/appen/innstillinger-demo.png": "3c11ff3bafb57597a5c4edecba99d5e9960a1fc5abc5b9e9c5cbc18b35677efb",
     # Story 3.3k: de to nye bildene.
-    "docs/appen/notatpanelet-demo.png": "d8169f4391aeee8cef96d15090c969abc0841d1228710f6d8e064f7b957fe458",
-    "docs/appen/vis-meg-rundt-demo.png": "d8169f4391aeee8cef96d15090c969abc0841d1228710f6d8e064f7b957fe458",
+    "docs/appen/notatpanelet-demo.png": "9c1b42baec346a80343be17097bc4085b906308bb17db88b570eb7173ecd2989",
+    "docs/appen/vis-meg-rundt-demo.png": "9c1b42baec346a80343be17097bc4085b906308bb17db88b570eb7173ecd2989",
     # Story 9.21 (gruppens svar 17.11 kl. 22:18): de to nye bildene.
-    "docs/appen/signalet-dag-for-dag-demo.png": "28000c51697d43fb7ba56a8808136cb335228d81512349350aac706e96b86b7a",
-    "docs/appen/slett-notatet-demo.png": "a27e1093aa8d7373ba57b12f4d3b19f88a7a3bc28b7ff1324d395c68649524c8",
+    "docs/appen/signalet-dag-for-dag-demo.png": "0881bf28549801f82efc5875200eeeda2f09b6fa58c7a5c4bfa52d5529d7821d",
+    "docs/appen/slett-notatet-demo.png": "872bea3eb56e997a82cc2842ab3fb9b5f990c45236c84f0b8381844141b37447",
 }
 SLIK_TAS_DE_NYE_BILDENE = (
     "Siden bak {bildet} er endret, så bildet viser noe annet enn demoen. Ta det på nytt som "
@@ -2397,11 +2404,12 @@ class TestSkjermbildet:
         knapperaden, og navnet paa testen staar, fordi kvalitetssikringen
         viser til det. Story 8.17a: 1690 med periodevalget. Story 8.2b, a:
         1784 med de høyere søylene, 1772 med periodeknappene fra 8.2b, b, 1838 med «Aksjene» fra 8.2b, d, og
-        1864 med forklaringen av lys og mørk søyle (svaret 04.11 kl. 09:58)."""
+        1864 med forklaringen av lys og mørk søyle (svaret 04.11 kl. 09:58).
+        Story 8.32: 1939 med linja «Halvfet og strek» i kortet."""
         data = (ROT / SKJERMBILDET).read_bytes()
         assert data[:8] == b"\x89PNG\r\n\x1a\n"
         assert int.from_bytes(data[16:20], "big") == 1280
-        assert int.from_bytes(data[20:24], "big") == HOEYDE_PAA_BILDET == 1864
+        assert int.from_bytes(data[20:24], "big") == HOEYDE_PAA_BILDET == 1939
 
     def test_bildet_har_ingen_tekstfelt(self):
         """Regel 16 (gjennomgangen av 3.3e, BH8 og ECH10): ingen sti eller

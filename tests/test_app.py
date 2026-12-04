@@ -2293,7 +2293,9 @@ class TestStory80eTekst:
     def test_slik_leser_du_tabellen_har_3_punkter(self, klient):
         """Svar 2 og tavlas tekster (endringsforslaget 13.10, punkt 4.2).
         Ville feilet med setningen om klikk paa T, B eller I. Svaret kl. 12:15
-        (15.10, BH20): de to setningene om +1 og -1."""
+        (15.10, BH20): de to setningene om +1 og -1. Story 8.32 (gruppens svar
+        03.12 kl. 22:40): et fjerde punkt, «Halvfet og strek», etter
+        «Signalstyrke». Navnet på testen står."""
         _lagret("KOG", 0.0, 1, 1, 0)
         html = klient.get("/").data.decode("utf-8")
         del_ = html.split('<section class="slik-leser"', 1)[1].split("</section>", 1)[0]
@@ -2312,6 +2314,7 @@ class TestStory80eTekst:
             "Signalstyrke 0–3 T, B og I er trend, bevegelse og interesse, og hver gir +1, 0 eller -1. "
             "Både +1 og -1 teller som utslag. "
             "Øverst i cellen står hvor mange som slo ut, fra 0 av 3 til 3 av 3.",
+            "Halvfet og strek Aksjen skilte seg ut, med 2 eller 3 av 3. Raden står slik også når du sorterer tabellen.",
             "Retning Om sjekkene som slo ut, ga +1 eller -1. Ga noen +1 og noen -1, står det Blandet. "
             "Ikke et råd om å kjøpe eller selge.",
             "Selskapsnavnet Klikk for å se sjekkene, tallene bak og kursgrafen.",
