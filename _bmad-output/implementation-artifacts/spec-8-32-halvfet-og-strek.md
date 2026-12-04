@@ -162,6 +162,37 @@ kjørt på nytt etter `967d9f63`.
 
 - Rutene, rammene og ringene i selve børsometeret endres ikke.
 - Ingen ny migrasjon, ingen API-kall og ingen modell.
+- *Lagt til 2026-12-04 (gruppens svar kl. 18:26, spørsmål 6):* en aksje uten
+  kurs siste børsdag merkes ikke likt i de to tabellene. Det er et kjent
+  unntak, og en test låser det.
+
+## Gjennomgangen med fire roller (04.12)
+
+Gjennomgangen ga 0 høye funn, 3 på middels (AK1, AK3 og GT1, alle svart på
+av gruppen 04.12 kl. 18:26) og 13 lave. Tabellen har funnene slik
+bestillingen av rettingene kl. 18:26 gjengir dem. For AK1, AK3, AK5, AK6,
+AK7, BL2, BL3 og det trettende lave funnet sto bare merket i bestillingen,
+ikke teksten, så de er ikke gjengitt her (regel 3) og føres av den som har
+gjennomgangen.
+
+| Funn | Grad | Hva | Utfall |
+|---|---|---|---|
+| GT1 | middels | De to tabellene merker ikke likt for en aksje uten kurs siste børsdag | Står som kjent unntak etter gruppens svar (spørsmål 6), låst av en test (`7215fdb7`) |
+| GT2 | lav | Volumordet, som «(høyt)», ble halvfett i merkede rader i tabellen i børsometeret | Rettet: `.volumord` har `font-weight: 400` der, og de to bildene av børsometeret er tatt på nytt (`7215fdb7`) |
+| TH2 | lav | Radhøyden i tabellen i børsometeret er prøvd som stilregel og sett i bildet, ikke målt i nettleseren | Står: sagt her og i sjekklista |
+| TH3 | lav | `test_merkingen_i_boersometeret_foelger_terskelen` prøvde bare terskel 3 | Rettet: terskel 1 prøves også (`7215fdb7`) |
+| TH4 | lav | `_tabellrader` i `tests/test_boersometer.py` godtok en hvilken som helst klasse | Rettet: bare `gul`, `utslag` og `utslag alle` (`7215fdb7`) |
+| TH6 | lav | Linja i designreglene §3 sa ikke at den endrer 8.20b sin «streken i --oransje ved 3 av 3 siste børsdag» | Rettet: en datert linje i §3 (`5b4b3b02`) |
+| AK2 | lav | `epics.md` sa «Oppfyller: FR-101, FR-106», men PRD-en er urørt | Rettet: «Berører: FR-101 og FR-106, som ikke er endret» (`5b4b3b02`) |
+| BL4 | lav | `docs/hjelp.md` hadde to «og at» etter hverandre i avsnittet om børsometeret | Rettet: setningen er delt (`5b4b3b02`) |
+
+Etter rettingene: den nye testfila har 14 tester. De nærmeste testfilene
+er kjørt, ikke hele settet. De to bildene av børsometeret er tatt på nytt,
+og de åtte avtrykkene er regnet på nytt, fordi `stil.css` er endret. Bildene
+`notatpanelet-demo.png` og `vis-meg-rundt-demo.png` ble ulike byte for byte
+da de ble tatt på nytt, selv om oversikten ikke er endret. I bildet av
+notatpanelet var forskjellen fokusringen på knappen «Mine notater». De to er
+derfor ikke byttet.
 
 ## Spørsmål til gruppen
 
@@ -177,23 +208,42 @@ Ingen før byggingen.
    der er derfor ikke rørt, og 8.32 står på siden med én linje som viser til
    `docs/appen/bilder.md`. *Forslag:* la dem stå, og ta hele siden på nytt
    samlet når gruppen vil, så siden ikke blander bilder fra to commits.
+   *Svar 04.12 kl. 18:26 (rådet anbefalte det):* a. Bildene i `docs/skjermene/` står, og hele
+   siden tas samlet senere.
 2. **Skal FR-101 og FR-106 si noe om halvfet skrift og strek?** Ingen av
    kravene nevner halvfet skrift eller streken i dag, og ingenting i dem ble
    usant: FR-106 sier at siden har «en tabell med de samme tallene».
    `prd.md`, endringsloggen og sporingen er derfor ikke endret. *Forslag:* la
    kravene stå, fordi merkingen er utseende og står i designreglene §3.
+   *Lagt til 2026-12-04, etter gjennomgangen:* ikke et avvik fra bestillingen etter gjennomgangen (lav), står.
 3. **Setningen i «Rammen» en annen dag.** En annen dag har radene strek uten
    halvfet skrift, så setningen fra bestillingen ville vært usann der. Da
    står «Tabellen under viser aksjene med gul ramme med strek, uten halvfet
    skrift.» *Forslag:* behold.
+   *Svar 04.12 kl. 18:26 (rådet anbefalte det):* a. Begge setningene i «Rammen» står, og
+   ordlyden en annen dag er rettet til «Tabellen under har strek ved aksjene
+   med gul ramme, uten halvfet skrift.» Varianten er ført i `docs/hjelp.md`
+   og i designreglene §3 (`7215fdb7` og `5b4b3b02`).
 4. **Fargen på streken i symbolet.** Symbolet har streken i sterk oransje
    (`--oransje`), som raden med 3 av 3. Bestillingen sier ikke hvilken farge.
    *Forslag:* behold, fordi den lyse streken synes dårlig i et lite symbol.
+   *Lagt til 2026-12-04, etter gjennomgangen:* ikke et avvik fra bestillingen etter gjennomgangen (lav), står.
 5. **Rammen i rutene følger ikke terskelen.** `ramme()` i `src/boersometer.py`
    gir mørk ramme ved antallet sjekker minus én, mens radene i tabellen nå
    følger `parametre.terskel` som oversikten. Med terskel 2 er det det samme.
    Rutene og rammene skulle ikke endres i 8.32. *Forslag:* la det stå til
    terskelen eventuelt endres.
+   *Lagt til 2026-12-04, etter gjennomgangen:* ikke et avvik fra bestillingen etter gjennomgangen (lav), står.
+6. **En aksje uten kurs siste børsdag (GT1, middels).** De to tabellene
+   merker ikke likt for en aksje uten kurs siste børsdag. Oversikten bygger
+   raden av aksjens nyeste kursdag (`post.nyeste` i `src/markedsoversikt.py`),
+   så raden kan ha `utslag`, mens børsometeret gir `uten_data` og ingen
+   klasse. Funnet kom i gjennomgangen.
+   *Svar 04.12 kl. 18:26 (rådet anbefalte det):* a, et kjent unntak. Det står under
+   «Det som ikke gjøres» og i designreglene §3, og
+   `test_unntaket_en_aksje_uten_kurs_siste_boersdag` låser det: en testbase
+   der én aksje mangler kurs siste børsdag og hadde styrke på terskelen
+   dagen før (`7215fdb7`).
 
 ## Grenser
 
@@ -206,8 +256,9 @@ Ingen før byggingen.
 - [x] Spesifikasjonen er første commit på grenen
 - [x] Testene feiler før rettingen (13 av 13)
 - [x] Linja i «Slik leser du tabellen» følger terskelen
-- [x] De to tabellene merker de samme radene
+- [x] De to tabellene merker de samme radene, med ett kjent unntak: en aksje uten kurs siste børsdag (spørsmål 6)
+- [x] Høyden på radene i tabellen i børsometeret er prøvd som stilregel og sett i bildet, ikke målt i nettleseren (TH2)
 - [x] Bildene i `docs/appen/` er tatt på nytt, og avtrykkene er regnet ut (`docs/skjermene/` står, spørsmål 1)
 - [x] `ruff check` og `ruff format --check` er grønne (`tests/test_ruff.py` besto etter siste commit)
-- [ ] Gjennomgangen med fire roller er tatt
+- [x] Gjennomgangen med fire roller er tatt (04.12), og rettingene er gjort
 - [ ] CI er grønn, og PR-en er flettet låst til head-en, etter 9.31
