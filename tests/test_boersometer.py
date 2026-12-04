@@ -329,7 +329,9 @@ def _tabellrader(html: str) -> list[tuple[str, str, str, str, str]]:
     tabell = html.split('<table class="boersometertabell">', 1)[1].split("</table>", 1)[0]
     ut = []
     # Story 8.32: raden har klassen utslag eller utslag alle siste børsdag.
-    for rad in re.findall(r'<tr(?: class="[a-z ]+")?>\s*(<td class="selskap">.*?)</tr>', tabell, re.S):
+    for rad in re.findall(
+        r'<tr(?: class="(?:gul|utslag|utslag alle)")?>\s*(<td class="selskap">.*?)</tr>', tabell, re.S
+    ):
         celler = [
             re.sub(r"[ \t\r\n]+", " ", re.sub(r"<[^>]+>", " ", celle)).strip()
             for celle in re.findall(r"<td[^>]*>(.*?)</td>", rad, re.S)

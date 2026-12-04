@@ -1159,7 +1159,8 @@ a.tilbake:focus-visible { outline: 3px solid var(--blekk); outline-offset: 2px; 
 /* Story 8.20b (U93): båndet for hver bransje i tabellen, med symbolet. */
 :where(.side-oversikt) .bransjebaand { display: inline-flex; align-items: center; gap: 6px; }
 :where(.side-oversikt) .bransjebaand .bransjesymbol { width: 15px; height: 15px; }
-:where(.side-oversikt) table.boersometertabell .volumord { color: var(--dempet); }
+/* Story 8.32 (gjennomgangen, GT2): ordet er ikke halvfett i en merket rad. */
+:where(.side-oversikt) table.boersometertabell .volumord { color: var(--dempet); font-weight: 400; }
 :where(.side-oversikt) .tabellboks.boersometerboks { margin-top: 12px; }
 /* Gruppens svar 26.10 kl. 15:21 (f): tabellen bak «Se tallene som tabell»,
    lukket som standard. summary er en knapp skjermleseren og Tab finner. */

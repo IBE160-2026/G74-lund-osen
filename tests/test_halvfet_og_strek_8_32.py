@@ -9,6 +9,7 @@ Ingen nett og ingen henting (AD-8, regel 22).
 import dataclasses
 import re
 import shutil
+import sqlite3
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -188,15 +189,46 @@ def test_en_annen_dag_merker_de_to_tabellene_de_samme_radene(klient):
 
 
 def test_merkingen_i_boersometeret_foelger_terskelen(klient, monkeypatch):
-    """Som oversikten: med terskel 3 er 2 av 3 ikke merket. Ville feilet
-    hvis 2 sto fast i malen."""
+    """Som oversikten: med terskel 3 er 2 av 3 ikke merket, og med terskel 1
+    er også 1 av 3 merket (gjennomgangen, TH3). Ville feilet hvis 2 sto fast
+    i malen."""
     foer = _rader_boersometeret(_html(klient, "/boersometer"))
+    assert "utslag" in foer.values()
     monkeypatch.setattr(app_modul, "STANDARD", dataclasses.replace(app_modul.STANDARD, terskel=3))
     oversikten = _rader_oversikten(_html(klient, "/"))
     boersometeret = _rader_boersometeret(_html(klient, "/boersometer"))
     assert boersometeret == {symbol: oversikten[symbol] for symbol in boersometeret}
-    assert "utslag" in foer.values()
     assert set(boersometeret.values()) == {"utslag alle", ""}
+    monkeypatch.setattr(app_modul, "STANDARD", dataclasses.replace(app_modul.STANDARD, terskel=1))
+    oversikten = _rader_oversikten(_html(klient, "/"))
+    boersometeret = _rader_boersometeret(_html(klient, "/boersometer"))
+    assert boersometeret == {symbol: oversikten[symbol] for symbol in boersometeret}
+    merket = lambda rader: sum(k.startswith("utslag") for k in rader.values())  # noqa: E731
+    assert merket(boersometeret) > merket(foer)
+
+
+def test_unntaket_en_aksje_uten_kurs_siste_boersdag(klient):
+    """Gruppens svar 04.12 kl. 18:26 (gjennomgangen, GT1): et kjent unntak.
+    Oversikten bygger raden av aksjens nyeste kursdag, så en aksje uten kurs
+    siste børsdag kan ha utslag der, mens børsometeret viser «Ingen kurs» og
+    raden i tabellen ikke har noen klasse. Testen låser unntaket: den feiler
+    hvis en av tabellene endres, så unntaket må avgjøres på nytt."""
+    with sqlite3.connect(demo_sti()) as tilkobling:
+        siste, foer = (r[0] for r in tilkobling.execute("SELECT DISTINCT dato FROM kurs ORDER BY dato DESC LIMIT 2"))
+        symbol = tilkobling.execute(
+            "SELECT symbol FROM vurdering WHERE dato = ? AND styrke >= ? ORDER BY symbol LIMIT 1",
+            (foer, app_modul.STANDARD.terskel),
+        ).fetchone()[0]
+        tilkobling.execute("DELETE FROM kurs WHERE symbol = ? AND dato = ?", (symbol, siste))
+        tilkobling.execute("DELETE FROM vurdering WHERE symbol = ? AND dato = ?", (symbol, siste))
+    tilkobling.close()
+    oversikten = _rader_oversikten(_html(klient, "/"))
+    boersometeret = _rader_boersometeret(_html(klient, "/boersometer"))
+    assert oversikten[symbol].startswith("utslag")
+    assert boersometeret[symbol] == ""
+    # Alle de andre radene er merket likt.
+    andre = set(boersometeret) - {symbol}
+    assert {s: boersometeret[s] for s in andre} == {s: oversikten[s] for s in andre}
 
 
 # --- Høyden og «Rammen» -----------------------------------------------------
@@ -227,4 +259,4 @@ def test_rammen_en_annen_dag_sier_bare_strek(klient):
     html = _html(klient, f"/boersometer?periode=velg&dag={ANNEN_DAG}")
     rammen = _tekst([p for p in _punkter(html) if "<strong>Rammen</strong>" in p][0])
     assert "halvfet skrift og strek" not in rammen
-    assert "Tabellen under viser aksjene med gul ramme med strek, uten halvfet skrift." in rammen
+    assert "Tabellen under har strek ved aksjene med gul ramme, uten halvfet skrift." in rammen
