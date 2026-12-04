@@ -547,10 +547,13 @@ class TestOversikten:
         html = sidene["oversikten"]
         kortet = html.split('<section class="slik-leser"', 1)[1].split("</section>", 1)[0]
         felt = re.findall(r'<span class="symbolfelt"([^>]*)>(.*?)</span><span><strong>', kortet, re.DOTALL)
-        assert len(felt) == 3
+        # Story 8.32 (gruppens svar 03.12 kl. 22:40): og en liten rad med
+        # strek og halvfet skrift, etter signalstyrken.
+        assert len(felt) == 4
         for attributter, _ in felt:
             assert 'aria-hidden="true"' in attributter
-        brikke, retning, peker = (innhold for _, innhold in felt)
+        brikke, raden, retning, peker = (innhold for _, innhold in felt)
+        assert raden == '<span class="radproeve">Aa</span>'
         # Svaret kl. 12:15 (15.10, BH20): en grønn +1 over en rød -1, med en
         # egen klasse, så regelen for brikkene i rammen ikke virker inn.
         # Story 8.23 (tillegg 2): med den blanke 0-brikken mellom +1 og -1.
@@ -649,7 +652,9 @@ class TestOversikten:
         # Story 8.17a: streken for 3 av 3 siste børsdag ved «Velg dag», også
         # i sterk oransje.
         assert "inset 4px 0 0 var(--oransje)" in _regel(stil, "tr.gul td:first-child")
-        assert len(re.findall(r"inset 4px", stil)) == 3
+        # Story 8.32: og streken i symbolet for «Halvfet og strek» i kortet.
+        assert "inset 4px 0 0 var(--oransje)" in _regel(stil, ".symbolfelt .radproeve")
+        assert len(re.findall(r"inset 4px", stil)) == 4
         # Gjennomgangen: radene uten strek skrives «<tr >».
         sett = set()
         for rad in re.findall(

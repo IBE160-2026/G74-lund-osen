@@ -54,7 +54,7 @@
           <span class="grenser" aria-hidden="true">{% for grense in skalagrenser %}<span>{{ grense }}</span>{% endfor %}</span>
           <span class="skjult">{% for trinn, tekst in fargetrinn %}{{ tekst }}{% if not loop.last %}, {% else %}.{% endif %} {% endfor %}</span></span></li>
         <li><span class="symbolfelt rammefelt" aria-hidden="true"><span class="proeve ramme-moerk"></span><span class="proeve ramme-gul"></span><span class="proeve uten-ramme"></span></span>
-          <span><strong>Rammen</strong> Den tykke rammen rundt ruta er mørk ved {{ antall_sjekker - 1 }} av {{ antall_sjekker }} på siste børsdag og gul ved {{ antall_sjekker }} av {{ antall_sjekker }} på siste børsdag, også en annen dag. Ringen rundt styrken i ruta viser det samme for siste børsdag, som i tabellen på oversikten. {{ hjelp.tekst("uten_ramme").tekst }}</span></li>
+          <span><strong>Rammen</strong> Den tykke rammen rundt ruta er mørk ved {{ antall_sjekker - 1 }} av {{ antall_sjekker }} på siste børsdag og gul ved {{ antall_sjekker }} av {{ antall_sjekker }} på siste børsdag, også en annen dag. Ringen rundt styrken i ruta viser det samme for siste børsdag, som i tabellen på oversikten. {% if dagen == siste %}Tabellen under viser de samme aksjene med halvfet skrift og strek.{% else %}Tabellen under viser aksjene med gul ramme med strek, uten halvfet skrift.{% endif %} {{ hjelp.tekst("uten_ramme").tekst }}</span></li>
         <li><span class="symbolfelt stoerrelsefelt" aria-hidden="true"><span></span><span></span><span></span></span>
           <span><strong>Størrelsen</strong> Én dag: jo mer det ble handlet enn vanlig, mot medianen for de {{ volum_vindu }} børsdagene før, jo større rute. En periode: alle rutene er like store.</span></li>
         <li><span class="symbolfelt" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 3l14 8-6 2-3 6z"/></svg></span>
@@ -141,7 +141,8 @@
       {#- Story 8.20b (U93, spørsmål 14 c): som tabellen på forsiden, med
           kolonneraden i blekk, et bånd per bransje med symbolet, antallet og
           snittet, streken i --oransje ved 3 av 3 siste børsdag, og styrken i
-          ringen fra forsiden. #}
+          ringen fra forsiden. Story 8.32: siste børsdag også halvfet skrift,
+          og lys strek ved 2 av 3, som på forsiden. #}
       <thead>
         <tr><th scope="col">Selskap</th><th scope="col" class="tall">Endring{% if periodestart %}, {{ periodenavn }}{% endif %} {{ hjelpeknapp("hjelp-tabell-endring", "Hjelp: endring") }}</th><th scope="col" class="tall">Volum mot vanlig{% if periodestart %}, {{ siste|dato }}{% endif %} {{ hjelpeknapp("hjelp-tabell-volum", "Hjelp: volum mot vanlig") }}</th><th scope="col" class="tall">Signalstyrke{% if periodestart %}, {{ siste|dato }}{% endif %}</th></tr>
       </thead>
@@ -152,7 +153,16 @@
       <tbody>
         <tr class="del oevrige"><th colspan="4" scope="rowgroup"><span class="bransjebaand">{{ bransjesymbol(bransje.navn) }}{{ bransje.navn }} <span class="antall">{{ bransje.antall }}</span>{% if bransje.snitt is not none %} <span class="bak">snitt <span class="snitt {{ fortegn(bransje.snitt) }}">{{ bransje.snitt|tall('endring') }}</span></span>{% endif %}</span></th></tr>
         {%- for rute in bransje.ruter %}
+        {#- Story 8.32 (gruppens svar 03.12 kl. 22:40): radene merkes som i
+            tabellen på oversikten. Siste børsdag, også i en periode: utslag
+            fra terskelen (halvfet og lys strek) og utslag alle ved alle
+            sjekkene (halvfet og oransje strek). En annen dag: gul ved alle
+            sjekkene siste børsdag, uten halvfet, som oversikten (8.17a). #}
+        {%- if dagen == siste %}
+        <tr{% if rute.styrke is not none and rute.styrke >= parametre.terskel %} class="utslag{% if rute.styrke == antall_sjekker %} alle{% endif %}"{% endif %}>
+        {%- else %}
         <tr{% if rute.ramme == "gul" %} class="gul"{% endif %}>
+        {%- endif %}
           <td class="selskap"><a href="{{ aksjeadresse(rute.aksje.symbol) }}">{{ rute.aksje.navn }}</a><span class="skjult">, </span><span class="linje">{{ rute.aksje.symbol }}</span></td>
           <td class="tall">{% if rute.endring is not none %}<span class="{{ fortegn(rute.endring) }}">{{ rute.endring|tall('endring') }}</span>{% if rute.fra %} <span class="fra">fra {{ rute.fra|dato }}</span>{% endif %}{% elif rute.uten_data %}{{ uten_kurs_kort if rute.aldri_kurs else 'Ingen kurs den dagen' }}{% else %}–{% endif %}</td>
           <td class="tall">{% if rute.volumforhold is not none %}{{ rute.volum_vist }} <span class="volumord">({{ rute.volumord }})</span>{% else %}–{% endif %}</td>
