@@ -12,7 +12,7 @@ Til faglærer:
 - Prøv appen: demoen med oppdiktede tall, uten konto og nøkkel, med et dobbeltklikk på «Start demoen» ([Enklest: dobbeltklikk](#enklest-dobbeltklikk-uten-docker)) eller med Docker Desktop etter [steg 1–4](docs/installasjon.md#med-docker-desktop) ([demoen](docs/installasjon.md#demoen)). Prøv gjerne ekte kurser etterpå, med en gratis nøkkel fra EODHD: [den ekte versjonen](#den-ekte-versjonen)
   - Hovedflyten i demoen: aksjene som skilte seg ut, står øverst i tabellen på oversikten, under «Skilte seg ut». Klikk en av dem, og les «Hvorfor signalet ble …» og «Signalet forklart» på aksjesiden. «Vis meg rundt» viser siden du står på, og «Spill av omvisningen» alle sidene
   - Brukertesten: målet i PRD-en er at en person utenfor gruppen forklarer hvorfor en aksje skiller seg ut, på under 5 minutter. 10.11 tok det over 5 minutter, og personen gikk seg vill på noen sider. Etter det har appen fått rikere KI-tekster og «Spill av omvisningen», og første gang tilbyr den «Vis meg rundt»: [brukertesten](docs/brukertest.md)
-  - Med Docker: etter steg 1–4 startes demoen med `docker compose up --build demo`. Åpne http://127.0.0.1:8000 når det står `Serving on http://0.0.0.0:8000`, som bare betyr at demoen kjører. Stopp med Ctrl+C, og så `docker compose --profile demo down`. Den ekte versjonen trenger en gratis nøkkel fra EODHD, og KI-teksten i Docker trenger et grafikkort fra NVIDIA eller en egen nøkkel til en KI-tjeneste, som installasjonen sier
+  - Med Docker: etter steg 1–4 startes demoen med `docker compose up --build demo`. Åpne http://127.0.0.1:8000 når det står `Serving on http://0.0.0.0:8000`. Stopp med Ctrl+C, og så `docker compose --profile demo down`. Den ekte versjonen trenger en gratis nøkkel fra EODHD, og KI-teksten i Docker et grafikkort fra NVIDIA eller en egen nøkkel
 - Testene: de automatiske, med to kommandoer etter at uv er installert: [Tester](#tester)
 - Dokumentene:
   - [Product Brief](_bmad-output/planning-artifacts/product-brief.md), arbeidskravet: versjon 8 etter [tilbakemeldingen 06.10](_bmad-output/planning-artifacts/tilbakemelding-product-brief.md), låst i taggen `arbeidskrav-product-brief-v8`
@@ -21,7 +21,7 @@ Til faglærer:
   - [Leveranselista](docs/innlevering.md): kravene i emnet og hvor de står
   - [Vurderingsmatrisen for del 1](docs/vurderingsmatrise.md): status per kriterium
 - Prosessen og KI-bruken: [kvalitetssikringen](docs/kvalitetssikring.md), [refleksjonsloggen](docs/reflection-log.md) og [de lagrede KI-promptene](docs/ai-prompts/)
-  - Designen: rådet, KI-assistenten i Claude-appen, tegnet designforslaget etter gruppens bestilling og skissene etter gruppens gjennomgang, og gruppen valgte, endret og avviste underveis: [historien om designen](docs/designen.md)
+  - Designen: KI-assistenten i Claude-appen tegnet designforslaget og skissene, og gruppen valgte og endret: [historien om designen](docs/designen.md)
 
 ![Toppen av oversikten i demoen, med overskriften, ingressen og «Slik leser du tabellen», med oppdiktede selskaper og kurser («Eksempeltall»), ikke data fra Oslo Børs](docs/appen/oversikten-topp-demo.png)
 *Toppen av oversikten i demoen, med oppdiktede selskaper og kurser («Eksempeltall»).*
@@ -34,15 +34,18 @@ Bildene fra smal skjerm, 390 px bred som på en mobil, ligger i [`docs/appen/mob
 
 **Demoen og den ekte versjonen:**
 
-<details>
-<summary>Vis tabellen med forskjellene</summary>
-
 | | Demoen | Den ekte versjonen |
 |---|---|---|
 | Kurser | Oppdiktede selskaper og kurser («Eksempeltall») | Ekte sluttkurser fra Oslo Børs, hentet fra EODHD hver børsdag. Dagens vurdering lagres per aksje |
 | Trenger | Ingen konto og ingen nøkkel | En gratis nøkkel fra EODHD |
-| Klar | Med en gang | Etter første henting, som kan startes når som helst. Før kl. 22 på en børsdag henter den forrige børsdag, og dagens kurser etter kl. 22 trenger da bonuskvote hos EODHD. Børsdagene før får signalet regnet i ettertid av kursene, merket «i ettertid» og uten KI-tekst |
 | KI-tekst | Ferdige tekster for siste dag, også «Børsdagen kort fortalt», laget én gang med Gemma | På: Gemma på maskinen, som vinduet i Windows tilbyr å hente første gang, eller en egen nøkkel til en KI-tjeneste. Uten modell lages ingen tekst, og siden sier hvordan den slås på |
+
+<details>
+<summary>Vis alle forskjellene</summary>
+
+| | Demoen | Den ekte versjonen |
+|---|---|---|
+| Klar | Med en gang | Etter første henting, som kan startes når som helst. Før kl. 22 på en børsdag henter den forrige børsdag, og dagens kurser etter kl. 22 trenger da bonuskvote hos EODHD. Børsdagene før får signalet regnet i ettertid av kursene, merket «i ettertid» og uten KI-tekst |
 | Dagen | Fast: fredag 09.10.2026 | Den siste børsdagen som er hentet |
 | Endringer i lista | Tas ikke i bruk, fordi demoen ikke henter | Tas i bruk ved hentingen etter kl. 22 |
 | Notatene | Bare til demoen startes på nytt, fordi demobasen lages på nytt ved hver start | Lagres i basen på maskinen |
@@ -66,7 +69,7 @@ Bildene fra smal skjerm, 390 px bred som på en mobil, ligger i [`docs/appen/mob
 4. **Svar `j`** og trykk Enter hvis vinduet spør om uv. Nettleseren åpner appen når den er klar, første gang etter noen minutter.
 5. **Lukk vinduet** for å stoppe appen.
 
-**Første gang** kan Windows og Mac stoppe fila, fordi den er lastet ned fra nettet. Slik går du videre: [Windows](docs/hjelp.md#windows-advarer-mot-fila) og [Mac](docs/hjelp.md#mac-sier-at-fila-ikke-kan-åpnes). På Windows spør vinduet også om det skal lage snarveien «OSE Signal» med ikonet på skrivebordet, eller «OSE Signal (demo)» for demoen, før nettleseren åpner appen. Første gang tilbyr appen «Vis meg rundt» på oversikten. «Spill av omvisningen» øverst viser alle sidene, og «Vis meg rundt» viser siden du står på. Mobil kommer kanskje senere, fordi appen bare svarer på denne maskinen.
+**Første gang** kan Windows og Mac stoppe fila, fordi den er lastet ned fra nettet. Slik går du videre: [Windows](docs/hjelp.md#windows-advarer-mot-fila) og [Mac](docs/hjelp.md#mac-sier-at-fila-ikke-kan-åpnes). På Windows spør vinduet også om det skal lage snarveien «OSE Signal» med ikonet på skrivebordet, eller «OSE Signal (demo)» for demoen, før nettleseren åpner appen. Første gang tilbyr appen «Vis meg rundt» på oversikten. «Spill av omvisningen» øverst viser alle sidene, og «Vis meg rundt» viser siden du står på.
 
 <a name="den-ekte-versjonen"></a>**Ekte kurser:** dobbeltklikk «Start den ekte versjonen» i stedet for «Start demoen». Den spør etter en gratis nøkkel fra EODHD første gang, og starter bare i en kopi fra ZIP-fila, ikke i en klon. Første gang tilbyr den også å hente Gemma, en gratis språkmodell som skriver KI-teksten på maskinen (prøvd med 15,7 GB minne), eller å bruke din egen API-nøkkel. Appen virker også uten KI-tekst. Docker, uv, Linux, hjelp når du står fast og mer for den som vil: [Installasjonen](docs/installasjon.md).
 
@@ -78,9 +81,10 @@ Bildene fra smal skjerm, 390 px bred som på en mobil, ligger i [`docs/appen/mob
 
 ## Status
 
-Versjon 1 er ferdig, og listene under viser det som er ferdig på main. «Ekstra, ferdig» er det som er ferdig utover briefen, og prøven av README-en på en ren maskin står under «Neste i v1» til den er tatt.
+Versjon 1 er ferdig: 8 punkter, 8 ekstra, og README-prøven står igjen.
 
-**Ferdig**
+<details>
+<summary>Ferdig</summary>
 
 - De tre sjekkene, trend, bevegelse og interesse, styrken for hver aksje hver børsdag, også fra 2027, og regelforklaringen på aksjesiden
 - Hentingen: kursene og hovedindeksen fra kl. 22, første gang på dagtid, med børsdagskontroll og forsøk med kallene som er igjen
@@ -91,7 +95,10 @@ Versjon 1 er ferdig, og listene under viser det som er ferdig på main. «Ekstra
 - KI-teksten forklarer sjekkene og mønstrene, fra en lokal modell eller egen nøkkel, med bryter, bare tekster som besto kontrollen
 - Docker for begge versjonene, og demoen med alle 10 fargekombinasjonene av de tre sjekkene, KI-tekst fra Gemma og investorsider
 
-**Ekstra, ferdig**
+</details>
+
+<details>
+<summary>Ekstra, ferdig</summary>
 
 - Målingen av omsetning for aksjene som ikke var målt
 - Egne notater på aksjesiden, med tenkte kjøp og salg, og alle notatene i et panel fra knappen øverst
@@ -102,13 +109,18 @@ Versjon 1 er ferdig, og listene under viser det som er ferdig på main. «Ekstra
 - «De 15 mest omsatte» på hele børsen som ferdig liste, ved siden av bransjelistene
 - «Din egen liste: kom i gang» som tavla, og styrken for én dag likt overalt
 
-**Neste i v1**
+</details>
+
+<details>
+<summary>Neste i v1</summary>
 
 - Prøven av README-en på en ren maskin, når alt i v1 er bygget
 
+</details>
+
 Det som står under «Ekstra», er ikke lovet i briefen og kommer bare med hvis det er ferdig og testet før README-prøven, senest én uke før innleveringen.
 
-«Ferdig» betyr flettet til main. Rundt appen er dette også ferdig: brukertesten med én person, README-en med demoen først og installasjonen med bilder i en egen fil, ruff i CI og i testene, den oppdaterte kvalitetssikringen og et ryddigere repo uten kopien av BMAD-skillene. Hver side har «Vis meg rundt», testene for dokumentene kjøres med én kommando, og hentingen fyller hull i kursserien neste gang den henter. Fra 29.10 går hentingen av seg selv hver kveld på en PC i gruppen, og etterpå måler den omsetningen for andre aksjer på Oslo Børs med kallene som er igjen av dagen. Det som bygges etter demoen, skal vises i begge versjonene. Bare i den ekte versjonen tas endringer i lista i bruk ved hentingen etter kl. 22; demoen henter ikke, og sier at en endring ikke tas i bruk der. Børsmeldinger er ikke med i v1, fordi Euronext ikke ga tillatelse til automatisert henting (plan B). Detaljene står i [sprintstatusen](_bmad-output/implementation-artifacts/sprint-status.yaml) og i [planen](_bmad-output/planning-artifacts/epics.md).
+«Ferdig» betyr flettet til main. Rundt appen er dette også ferdig: brukertesten med én person, README-en med demoen først og installasjonen med bilder i en egen fil, ruff i CI og i testene, den oppdaterte kvalitetssikringen og et ryddigere repo uten kopien av BMAD-skillene. Hentingen fyller hull i kursserien neste gang den henter. Fra 29.10 går hentingen av seg selv hver kveld på en PC i gruppen, og etterpå måler den omsetningen for andre aksjer på Oslo Børs med kallene som er igjen av dagen. Det som bygges etter demoen, skal vises i begge versjonene. Børsmeldinger er ikke med i v1, fordi Euronext ikke ga tillatelse til automatisert henting (plan B). Detaljene står i [sprintstatusen](_bmad-output/implementation-artifacts/sprint-status.yaml) og i [planen](_bmad-output/planning-artifacts/epics.md).
 
 ## Tester
 

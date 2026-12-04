@@ -279,7 +279,10 @@ class TestEtterBygget:
         """Regel 19: ville feilet hvis README-en eller hjelpen ikke nevnte
         omvisningen. Svaret 11.11 kl. 13:49: under «Ekstra, ferdig»."""
         readme = (ROT / "README.md").read_text(encoding="utf-8")
-        ekstra = readme[readme.index("**Ekstra, ferdig**") : readme.index("**Neste i v1**")]
+        # Story 9.32 (gruppens svar 04.12 kl. 18:42–18:48): listene står bak hver sin knapp.
+        ekstra = readme[
+            readme.index("<summary>Ekstra, ferdig</summary>") : readme.index("<summary>Neste i v1</summary>")
+        ]
         assert "«Spill av omvisningen»" in ekstra
         # Gjennomgangen (VG5): ville feilet hvis README-en sa et annet antall
         # sider enn omvisningen går gjennom, som «fem» da «Følg en aksje» kom.
