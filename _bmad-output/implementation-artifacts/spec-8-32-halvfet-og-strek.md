@@ -168,15 +168,14 @@ kjørt på nytt etter `967d9f63`.
 
 ## Gjennomgangen med fire roller (04.12)
 
-Gjennomgangen ga 0 høye funn, 3 på middels (AK1, AK3 og GT1, alle svart på
-av gruppen 04.12 kl. 18:26) og 13 lave. Tabellen har funnene slik
-bestillingen av rettingene kl. 18:26 gjengir dem. For AK1, AK3, AK5, AK6,
-AK7, BL2, BL3 og det trettende lave funnet sto bare merket i bestillingen,
-ikke teksten, så de er ikke gjengitt her (regel 3) og føres av den som har
-gjennomgangen.
+En egen leser, bare med lesing, gikk gjennom `793e2985..b4616a84` med de fire
+rollene: 0 høye funn, 3 på middels (AK1, AK3 og GT1, alle svart på av gruppen
+04.12 kl. 18:26) og 18 lave etter id-ene; rapporten sa 13.
 
 | Funn | Grad | Hva | Utfall |
 |---|---|---|---|
+| AK1 | middels | Bildene i `docs/skjermene/` er ikke tatt på nytt, og svaret 23.11 kl. 14:49 som det ble vist til, avgjør ikke om bestillingen 03.12 er et ønske om det | Står etter gruppens svar (spørsmål 1): hele siden tas samlet senere. Åpent punkt i `issues.md` |
+| AK3 | middels | «Rammen» har en egen setning for en annen dag, som ikke er bestilt | Står etter gruppens svar (spørsmål 3): begge setningene, ført i hjelpen og designreglene med rettet ordlyd (`7215fdb7`, `5b4b3b02`) |
 | GT1 | middels | De to tabellene merker ikke likt for en aksje uten kurs siste børsdag | Står som kjent unntak etter gruppens svar (spørsmål 6), låst av en test (`7215fdb7`) |
 | GT2 | lav | Volumordet, som «(høyt)», ble halvfett i merkede rader i tabellen i børsometeret | Rettet: `.volumord` har `font-weight: 400` der, og de to bildene av børsometeret er tatt på nytt (`7215fdb7`) |
 | TH2 | lav | Radhøyden i tabellen i børsometeret er prøvd som stilregel og sett i bildet, ikke målt i nettleseren | Står: sagt her og i sjekklista |
@@ -185,6 +184,17 @@ gjennomgangen.
 | TH6 | lav | Linja i designreglene §3 sa ikke at den endrer 8.20b sin «streken i --oransje ved 3 av 3 siste børsdag» | Rettet: en datert linje i §3 (`5b4b3b02`) |
 | AK2 | lav | `epics.md` sa «Oppfyller: FR-101, FR-106», men PRD-en er urørt | Rettet: «Berører: FR-101 og FR-106, som ikke er endret» (`5b4b3b02`) |
 | BL4 | lav | `docs/hjelp.md` hadde to «og at» etter hverandre i avsnittet om børsometeret | Rettet: setningen er delt (`5b4b3b02`) |
+| AK4 | lav | Streken i symbolet er sterk oransje, og viser bare utseendet for 3 av 3; bestillingen sier ikke farge | Står (spørsmål 4) |
+| AK5 | lav | Radene følger `parametre.terskel`, mens rammen og ringen i samme rad bruker antallet sjekker minus én; likt med terskel 2 | Står (spørsmål 5), ført som åpent punkt i `issues.md` |
+| AK6 | lav | At radhøyden 66 px ikke gjelder tabellen i børsometeret, er byggerens valg | Står: følger «ingenting annet i utseendet endres», og står i designreglene §3 |
+| AK7 | lav | Linja i `docs/designen.md` står som «Lagt til» etter de seks punktene, fordi testen tillater fem eller seks | Står |
+| BL1 | lav | «Tabellen under viser aksjene med gul ramme med strek» hadde dobbelt «med» | Rettet (`7215fdb7`) |
+| BL2 | lav | Selskapsnavnet er halvfett i alle rader og styrken fet fra før, så «halvfet» skiller bare kurs og endring, og endring og volum i børsometeret | Står: linja er sann, og utseendet endres ikke uten ønske |
+| BL3 | lav | Kortet på oversikten er det samme ved «Velg dag», der ingen rad er halvfet | Står: raden har merket «3 av 3 siste børsdag» |
+| BL5 | lav | `docs/skjermene.md` sier at bildene viser appen slik den er nå | Står med AK1 |
+| GT3 | lav | Linja gir «1, 2 eller 3 av 3» ved terskel 1 og «3 av 3» ved terskel 3; ringen og «Rammen» følger ikke terskelen | Står med AK5 |
+| TH1 | lav | Testene brukte bare demoen, som ikke har en aksje uten kurs siste børsdag | Rettet: testen for unntaket bruker en egen base (`7215fdb7`) |
+| TH5 | lav | Hele settet var ikke kjørt etter den siste testrettingen og flettingen av 9.31 | Hele settet kjøres i CI på head-en før fletting |
 
 Etter rettingene: den nye testfila har 14 tester. De nærmeste testfilene
 er kjørt, ikke hele settet. De to bildene av børsometeret er tatt på nytt,
