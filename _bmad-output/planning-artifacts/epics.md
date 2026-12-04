@@ -2631,6 +2631,8 @@ tredje. Dockerfilen og `compose.yaml` leveres som før. Bygges i 3.5f.
 
 *Avgjort 2026-10-20 kl. 10:14, 10:15, 10:18 og 10:19 (gruppens svar):* README-en blir kortere å lese, med mer bak en pil som foldes ut: de felles stegene står åpent, og demoen og den ekte versjonen står bak hver sin pil; «Dokumentene», «Mappestruktur» og installasjonen av uv står bak en pil; «Status» står åpent, og «Ferdig» blir en kort liste over det appen kan. Alt står i én fil, som virker fra ZIP-fila (spesifikasjonen 3.3h).
 
+*Lagt til 2026-12-04 (story 9.32, gruppens svar 04.12 kl. 18:42–18:48):* at «Status» står åpent, er erstattet for listene: «Ferdig», «Ekstra, ferdig» og «Neste i v1» står bak hver sin knapp, med de samme punktene. Linja med tallene over knappene og avsnittene under står åpent. «Ferdig» er fortsatt en kort liste over det appen kan.
+
 *Avgjort 2026-10-20 kl. 16:19 (gruppens svar):* `docs/hjelp.md` er et levende dokument som README-en: teksten rettes der den står, og historikken ligger i git, fordi hjelpen leses av brukere. De andre dokumentene får fortsatt en Rettet-linje.
 
 *Avgjort 2026-10-20 kl. 20:20 (gruppens svar):* advarselen mot `docker compose down -v` står synlig rett under pila til den ekte versjonen, så den kommer rett etter steg 9 når pila er åpen, og synes for alle når den er lukket. Det snur avvisningen av BH4 og ECH8 i triagen til 3.3h.
@@ -2957,6 +2959,8 @@ Resten ryddes etter alle testene.
 - f) «Til faglærer» kortes ned i en egen endring etter 3.5g.
 
 *Lagt til 2026-12-04 (story 9.31, gruppens svar 03.12 kl. 21:57 og 21:59):* punkt e er erstattet: tabellen «Demoen og den ekte versjonen» står bak en knapp etter «Til faglærer», ikke uten pil før den. Ankeret og linja over tabellen står synlig. De andre punktene står.
+
+*Lagt til 2026-12-04 (story 9.32, gruppens svar 04.12 kl. 18:42–18:48):* tre av radene, Kurser, Trenger og KI-tekst, står igjen uten knapp, rett under linja, etter «Til faglærer». De sju andre står bak knappen.
 
 *Lagt til 2026-10-28 kl. 20:01:* 3.5g, «Kom i gang» med fem steg og resten bak piler, er squash-flettet i `27ccf82`, PR #103, låst til head-en `0f91a8f` (spesifikasjonen `spec-3-5g-kortere-kom-i-gang.md`), med a, b, c og e over. Tabellen «Demoen og den ekte versjonen» står uten pil før «Til faglærer», og f står igjen.
 
@@ -5230,7 +5234,7 @@ Som **bruker i demoen og den ekte versjonen**, vil jeg at «Vis meg rundt» vise
 
 *Lagt til 2026-11-14 (story 3.3k, tillegg 1, gruppens svar 12.11 kl. 16:23):* bunnteksten sier nå «Versjon 1 er ferdig.», som README-en, i begge versjonene (spørsmål 1 i `spec-3-3k-bildene-av-appen-i-readme.md`). Punktet over er lukket.
 
-*Lagt til 2026-12-04 (story 9.32, gruppens svar 04.12 kl. 18:42–18:48):* svaret 12.11 kl. 16:23 og 16:24 er erstattet for tre ting i README-en. Den første setningen i «Status» er byttet ut med én linje med tallene fra listene, «Versjon 1 er ferdig: 8 punkter, 8 ekstra, og README-prøven står igjen.» Setningen i «Status» om at endringer i lista bare tas i bruk i den ekte versjonen, er tatt ut, fordi raden «Endringer i lista» i tabellen sier det samme. Og radene Kurser, Trenger og KI-tekst står synlige først i tabellen, så «Klar» står først bak knappen. README-en sier fortsatt at versjon 1 er ferdig, to ganger, og ingen rad er endret.
+*Lagt til 2026-12-04 (story 9.32, gruppens svar 04.12 kl. 18:42–18:48):* svaret 12.11 kl. 16:23 og 16:24 er erstattet for tre ting i README-en. Den første setningen i «Status» er byttet ut med én linje med tallene fra listene, «Versjon 1 er ferdig: 8 punkter, 8 ekstra, og README-prøven står igjen.» Setningen i «Status» om at endringer i lista bare tas i bruk i den ekte versjonen, er tatt ut, fordi raden «Endringer i lista» i tabellen sier det samme. Og radene Kurser, Trenger og KI-tekst står synlige først i tabellen, så «Klar» står først bak knappen. README-en sier fortsatt at versjon 1 er ferdig, to ganger, og ingen rad er endret. *Rettet 2026-12-04 (gjennomgangen av 9.32, AK1):* raden sier ikke at demoen selv sier det, så setningen «Demoen sier selv at en endring i lista ikke tas i bruk der.» står i avsnittet under «Status».
 
 *Ferdig 2026-11-12:* PR #146 er squash-flettet i `719e5f07` kl. 23:51, låst til head-en `82f50471`. CI var grønn på head-en (run 43261288679), og hele settet lokalt før flettingen: 5551 bestått og 24 hoppet over (5575, likt `--collect-only`).
 
@@ -6069,6 +6073,8 @@ Som **leser som vil se hvordan designen ble til** vil jeg finne fra README-en hv
 
 *Lagt til 2026-12-04:* 9.30 er flettet. PR #190 er squash-flettet i `cf5a699e` 04.12 kl. 00:16, låst til head-en `974c3720` (main flettet inn i grenen), etter instruksjonen 03.12 kl. 21:03 og beskjedene samme kveld i `docs/ai-prompts/2026-12-03.md`. CI var grønn i alle fire jobbene (run 47202819050), med 6955 bestått og 101 hoppet over i jobben `pytest`. Etter gruppens svar 03.12 kl. 21:30 og 21:46 sier `docs/designen.md` at rådet tegnet designtavla etter gruppens bestilling, og at tavla ble laget 29.09 og endret til 13.10. Gjennomgangen med fire roller hadde 1 høy og 4 på middels, og den smale gjennomgangen 1 på middels; alle er rettet, to av dem etter gruppens svar. Ingen kode i `src/` og ingen migrering. Bilder av tavla kommer senere, i en egen liten story.
 
+*Lagt til 2026-12-04 (story 9.32, gjennomgangen, AK3):* underpunktet «Designen» i README-en er kortet ned etter gruppens svar 04.12 kl. 18:42–18:48, og leddet «etter gruppens bestilling», som kom inn etter gruppens svar 03.12 kl. 21:30, er tatt ut og står ikke noe annet sted i README-en. Om leddet skal tilbake, venter på gruppen (spørsmål 3 i `spec-9-32-readme-runden.md`, middels, åpent).
+
 ### Story 9.31: README-en ryddes, så «Til faglærer» står øverst
 
 *Lagt til 2026-12-04, etter instruksjonen 03.12 kl. 22:03 i `docs/ai-prompts/2026-12-04.md` og gruppens svar 03.12 kl. 21:57 og 21:59.* Rådet anbefalte å rydde etter brukertest 2, så README-en bare endres én gang, og gruppen valgte nå. Bildene på en egen side anbefalte rådet. En dokumentstory uten kode i `src/`. Spesifikasjonen står i `_bmad-output/implementation-artifacts/spec-9-31-readme-ryddes.md`.
@@ -6095,7 +6101,7 @@ Som **faglærer eller sensor som åpner repoet** vil jeg se «Til faglærer» re
 
 Som **faglærer eller sensor som leser README-en** vil jeg se det viktigste i tabellen, i «Status» og under «Til faglærer» uten å lese lange avsnitt, så jeg finner det jeg trenger, og kan åpne resten når jeg vil.
 
-**Oppfyller:** gruppens svar 04.12 kl. 18:42–18:48 · **Begrenses av:** regel 3, 13, 19 og 20; ingen kode i `src/`, ingen rad i tabellen og ingen punkter i «Status» skrives om, og en setning tas bare ut når det den sier, står et annet sted i README-en. Svarene 03.12 kl. 21:57 og 21:59 (tabellen bak knappen), 17.11 kl. 18:26 (mobil) og 12.11 kl. 16:23 og 16:24 (første setning i «Status», setningen om endringer i lista og rekkefølgen av radene) er erstattet bare for dette, med daterte linjer ved 9.31, 9.19 og 8.26
+**Oppfyller:** gruppens svar 04.12 kl. 18:42–18:48 · **Begrenses av:** regel 3, 13, 19 og 20; ingen kode i `src/`, ingen rad i tabellen og ingen punkter i «Status» skrives om, og en setning tas bare ut når det den sier, står et annet sted i README-en. Svarene 03.12 kl. 21:57 og 21:59 (tabellen bak knappen), 17.11 kl. 18:26 (mobil) og 12.11 kl. 16:23 og 16:24 (første setning i «Status», setningen om endringer i lista og rekkefølgen av radene) er erstattet bare for dette, med daterte linjer ved 9.31, 9.19 og 8.26. Svaret 20.10 kl. 10:14–10:19 om at «Status» står åpent (3.3h), er erstattet for listene, og svaret 28.10 kl. 11:23 gjelder igjen for tre rader, begge med daterte linjer. Svaret 03.12 kl. 21:30 om «etter gruppens bestilling» i «Designen» er berørt og venter på gruppen
 
 **Kontroll — hva testen ser etter:**
 - Tabellen «Demoen og den ekte versjonen» har radene Kurser, Trenger og KI-tekst synlige rett under linja, og de sju andre bak knappen «Vis alle forskjellene», alle ti ordrett som før og ingen to ganger
