@@ -6093,9 +6093,9 @@ Som **gruppe som leser CI for main** vil vi at jobben for dobbeltklikket på mac
 
 **Kontroll — hva testen ser etter:**
 - Jobben `dobbeltklikk` har `timeout-minutes: 45`
-- Hvert steg i jobben som kjører noe, har sin egen grense på høyst 10 minutter
+- Hvert steg i jobben har sin egen grense på høyst 10 minutter
 - `pytest` og `docker` har 15 som før
-- **Ville feilet hvis:** jobben hadde 15 igjen, eller et steg som kjører noe, sto uten egen grense; testen feilet før rettingen
+- **Ville feilet hvis:** jobben hadde 15 igjen, eller et steg sto uten egen grense; testen feilet før rettingen
 
 **Ikke bevist:** om grensen teller tiden i køen. Spesifikasjonen sier hva som vil vise det etter flettingen.
 

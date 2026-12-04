@@ -35,30 +35,29 @@ def test_jobben_for_dobbeltklikket_har_45_minutter():
     assert _grensen(_jobben("dobbeltklikk")) == 45
 
 
-def test_hvert_steg_som_kjoerer_noe_har_hoeyst_10_minutter():
-    """Ville feilet hvis et steg i jobben som kjører noe, sto uten egen
-    grense, eller hadde mer enn 10 minutter. Da kunne en start som henger,
-    holdt på til grensen for hele jobben."""
+def test_hvert_steg_har_hoeyst_10_minutter():
+    """Ville feilet hvis et steg i jobben sto uten egen grense, eller hadde
+    mer enn 10 minutter. Da kunne en start eller en henting som henger, holdt
+    på til grensen for hele jobben."""
     stegene = _stegene(_jobben("dobbeltklikk"))
-    kjoerer = [s for s in stegene if re.search(r"(?m)^        run: ", s)]
-    assert len(kjoerer) >= 8, [s.splitlines()[0] for s in stegene]
-    for steg in kjoerer:
+    assert len([s for s in stegene if re.search(r"(?m)^        run: ", s)]) >= 8, [s.splitlines()[0] for s in stegene]
+    for steg in stegene:
         treff = re.findall(r"(?m)^        timeout-minutes: (\d+)$", steg)
         assert len(treff) == 1 and int(treff[0]) <= 10, steg.splitlines()[0]
 
 
 def test_stegene_paa_mac_faar_plass_innenfor_grensen():
     """Ville feilet hvis stegene som kjører på macOS, til sammen kunne bruke
-    hele grensen for jobben, så ingenting var igjen til køen."""
+    så mye av grensen for jobben at mindre enn 15 minutter var igjen til køen."""
     jobb = _jobben("dobbeltklikk")
     paa_mac = []
     for steg in _stegene(jobb):
-        if not re.search(r"(?m)^        run: ", steg):
-            continue
         hvis = re.search(r"(?m)^        if: (.+)$", steg)
         if hvis and "Windows" in hvis.group(1) and "macOS" not in hvis.group(1):
             continue
-        paa_mac.append(int(re.search(r"(?m)^        timeout-minutes: (\d+)$", steg).group(1)))
+        grense = re.search(r"(?m)^        timeout-minutes: (\d+)$", steg)
+        assert grense, "steget har ingen egen grense: " + steg.splitlines()[0]
+        paa_mac.append(int(grense.group(1)))
     assert paa_mac, "ingen steg kjører på macOS"
     assert _grensen(jobb) - sum(paa_mac) >= 15, paa_mac
 
@@ -71,8 +70,9 @@ def test_de_andre_jobbene_har_15_minutter_som_foer():
 
 
 def test_kommentaren_sier_hvorfor_og_at_det_ikke_er_bevist():
-    """Ville feilet hvis grensen sto uten grunnen, eller kommentaren sa at
-    virkningen er sikker."""
+    """Ville feilet hvis grensen sto uten kommentaren om køen, eller
+    kommentaren ikke sa at virkningen ikke er bevist. Testen leser ordene i
+    kommentaren rett over grensen, ikke om resten av den stemmer."""
     jobb = _jobben("dobbeltklikk")
     foer = jobb.split("    timeout-minutes: 45\n", 1)[0]
     assert "Story 9.33" in foer and "koe" in foer and "ikke bevist" in foer

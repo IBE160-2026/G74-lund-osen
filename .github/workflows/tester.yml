@@ -330,12 +330,12 @@ jobs:
       matrix:
         os: [windows-latest, macos-latest]
     runs-on: ${{ matrix.os }}
-    # Story 9.33 (gruppens svar 04.12 kl. 23:02): 45 minutter, ikke 15. 22 ganger
-    # fra 03.11 til 04.12 ble jobben paa macOS avbrutt etter 900-902 sekunder
-    # uten at et steg startet, mens den sto i koe for en maskin. Hvert steg som
-    # kjoerer noe, har sin egen grense paa hoeyst 10 minutter, saa en start som
-    # henger, fortsatt stoppes raskt. Om grensen teller koen, er ikke bevist
-    # (spesifikasjonen for 9.33).
+    # Story 9.33 (gruppens svar 04.12 kl. 23:02): 45 minutter, ikke 15. 28 ganger
+    # fra 28.10 til 04.12 ble jobben paa macOS avbrutt etter 900-909 sekunder
+    # uten at et steg startet, mens den sto i koe for en maskin. Hvert steg har
+    # sin egen grense paa hoeyst 10 minutter, saa en start som henger, fortsatt
+    # stoppes raskt. Om grensen teller koen, er ikke bevist (spesifikasjonen
+    # for 9.33).
     timeout-minutes: 45
     env:
       OSE_START_SVAR_JA: "1"
@@ -343,6 +343,7 @@ jobs:
 
     steps:
       - name: Hent koden
+        timeout-minutes: 5
         uses: actions/checkout@v4
 
       # Svaret 23.10 kl. 23:31 (b): klonen har .git, så den ekte versjonen

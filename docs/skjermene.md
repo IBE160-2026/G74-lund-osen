@@ -2,7 +2,7 @@
 title: "Skjermene i OSE Signal"
 status: aktiv
 created: 2026-11-22
-updated: 2026-12-05T00:01
+updated: 2026-12-05T00:09
 ---
 
 # Skjermene i OSE Signal
@@ -813,4 +813,4 @@ Ingen ny skjerm: storyen flytter «Til faglærer» øverst i README-en, legger t
 
 ### 9.33 Jobben for dobbeltklikket i CI tåler køen for macOS
 
-Ingen skjerm: storyen endrer bare tidsgrensen for én jobb i CI. [Spesifikasjonen](../_bmad-output/implementation-artifacts/spec-9-33-grensen-for-macos-jobben.md)
+Ingen skjerm: storyen endrer bare tidsgrensene i én jobb i CI. [Spesifikasjonen](../_bmad-output/implementation-artifacts/spec-9-33-grensen-for-macos-jobben.md)
