@@ -1866,7 +1866,8 @@ class TestReadmenSierAtV1ErFerdig:
 def _tabellraden(navn: str) -> list[str]:
     """Cellene i raden navn i tabellen «Demoen og den ekte versjonen»."""
     tekst = (ROT / "README.md").read_text(encoding="utf-8")
-    tabellen = tekst.split("**Demoen og den ekte versjonen:**", 1)[1].split("\n\nTil faglærer:\n", 1)[0]
+    # Story 9.31 (gruppens svar 03.12 kl. 21:57 og 21:59): tabellen står bak en knapp, etter «Til faglærer».
+    tabellen = tekst.split("**Demoen og den ekte versjonen:**", 1)[1].split("\n\n</details>\n", 1)[0]
     rader = [r for r in tabellen.splitlines() if r.startswith(f"| {navn} |")]
     assert len(rader) == 1, navn
     return [c.strip() for c in rader[0].strip("|").split("|")]
