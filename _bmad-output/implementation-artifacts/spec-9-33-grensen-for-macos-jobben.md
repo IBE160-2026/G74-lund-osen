@@ -1,7 +1,7 @@
 ---
 title: 'Story 9.33: jobben for dobbeltklikket i CI tåler køen for macOS'
 type: 'chore'
-created: '2026-12-05'
+created: '2026-12-04'
 status: 'in-progress'
 route: 'dispatch'
 baseline_commit: '39f4c1d2'
@@ -10,7 +10,7 @@ context:
   - '{project-root}/.github/workflows/tester.yml'
 ---
 
-Skrevet natt til 05.12 etter beskjedene 04.12 kl. 23:03 og 23:40 i dagsfila og
+Skrevet 04.12 kl. 23:53 etter beskjedene 04.12 kl. 23:03 og 23:40 i dagsfila og
 gruppens svar 04.12 kl. 23:02 og 23:40, som rådet anbefalte. Spesifikasjonen er
 første commit på grenen. Storyen flettes etter brukertest 2.
 
@@ -129,8 +129,8 @@ Ingen før gjennomgangen.
 ## Kontroll
 
 - [x] Spesifikasjonen er første commit på grenen
-- [ ] Testfila feiler før rettingen
-- [ ] Jobben har 45 minutter, og hvert steg som kjører noe, har høyst 10
+- [x] Testfila feilet før rettingen: 4 av 5 (den femte holder at `pytest` og `docker` står med 15)
+- [x] Jobben har 45 minutter, og hvert steg som kjører noe, har høyst 10 (`tests/test_dobbeltklikk.py` og den nye fila: 86 bestått og 7 hoppet over)
 - [ ] Gjennomgangen med fire roller er tatt
 - [ ] CI er grønn, og PR-en er flettet låst til head-en, etter brukertest 2
 - [ ] Etter flettingen: første macOS-jobb som står i kø over 15 minutter, er ført her med utfallet
