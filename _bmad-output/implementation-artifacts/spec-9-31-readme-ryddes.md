@@ -2,7 +2,7 @@
 title: 'Story 9.31: README-en ryddes, så «Til faglærer» står øverst'
 type: 'docs'
 created: '2026-12-04'
-status: 'in-progress'
+status: 'review'
 route: 'dispatch'
 baseline_commit: '001726e0'
 context:
@@ -47,22 +47,60 @@ Slått opp 04.12 på `001726e0`, før noe ble skrevet (regel 3).
 
 I README-en:
 
-- **«Til faglærer»** flyttes rett under beskrivelsen og innholdslinja, med de
-  fire punktene fra svaret 29.10 og underpunktene som før, ordrett.
-- **Tabellen «Demoen og den ekte versjonen»** legges bak en knapp, som
-  «Dokumentene», med samme innhold. Ankeret står rett foran knappen, så
-  lenkene virker.
-- **De 14 bildene** flyttes uendret, med bildetekstene, til
-  `docs/appen/bilder.md`, med «Tilbake til README» øverst og nederst.
-  README-en beholder bildet av toppen av oversikten og får én linje med lenke
-  til siden, med antallet bilder.
-- **Ingen tekst fjernes eller skrives om,** utenom det flyttingen krever:
-  stiene til bildene på den nye siden, knappen rundt tabellen og linja med
-  lenken.
+- **«Til faglærer»** står rett under beskrivelsen og innholdslinja, med de fire
+  punktene fra svaret 29.10 og underpunktene, ordrett som før.
+- **Tabellen «Demoen og den ekte versjonen»** står bak knappen «Vis tabellen
+  med forskjellene», med samme innhold. Ankeret og linja «**Demoen og den ekte
+  versjonen:**» står synlig over knappen, så lenken fra installasjonen virker,
+  og svaret 29.10 om at pila og tabellen har hvert sitt navn, står.
+- **De 14 bildene** står uendret, med bildetekstene, på `docs/appen/bilder.md`,
+  med «Tilbake til README» øverst og nederst. Stiene der regnes fra
+  `docs/appen/`. README-en har bildet av toppen av oversikten og linja «Flere
+  bilder: 14 bilder av appen i demoen, side for side».
+- **«Mappestruktur»:** punktet for `docs/appen/` sier «i rekkefølgen på
+  bildesiden» og lenker til den, der det før sto «i rekkefølgen i README-en».
+- **Ingen annen tekst er fjernet eller skrevet om.** Diffen (regel 13) står
+  under «Prøvene».
 
-Testene som låser rekkefølgen og bildene, endres bare for flyttingene, med en
-kommentar om svaret, og hver prøves mot det den låste fra før. Storyen føres i
-`epics.md`, sprintstatusen, `docs/skjermene.md` og `docs/vurderingsmatrise.md`.
+Testene, endret bare for flyttingene, hver med en kommentar om svaret:
+
+- `tests/test_docker.py`: hjelperne som leser bildene og tabellen; testene som
+  leser bildene i README-en; rekkefølgen rett under beskrivelsen og før «Kom i
+  gang»; at bildene bare står ett sted; at `docs/appen/` bare har bilder, video
+  og bildesiden; lenkene fra før 3.3h; lenkene og antallet i «Mappestruktur»;
+  og avtrykket av «Mappestruktur».
+- `tests/test_vis_meg_rundt_8_26.py`: hjelperen som leser en rad i tabellen.
+- **To eldre svar er erstattet,** og testene sier det: svaret 28.10 kl. 11:23
+  om at tabellen står uten knapp før «Til faglærer», og rekkefølgen fra 3.3f og
+  3.3k med bildene i en knapp under beskrivelsen.
+- **`docs/appen/` har nå én tekstfil.** Testen etter regel 16 krevde bare
+  bilder og video der, og godtar nå akkurat `bilder.md`.
+
+Storyen er ført i `epics.md`, sprintstatusen, `docs/skjermene.md` og
+`docs/vurderingsmatrise.md`.
+
+## Prøvene
+
+Kjørt 04.12 kl. 00:56–01:10 uten å committe, mot de fem nærmeste testfilene:
+
+- Diff etter flyttingen (regel 13): 2 linjer fra README-en på `001726e0` står verken i README-en eller på bildesiden nå: «<summary>Bilder av appen (demoen)</summary>»; «- [`docs/appen/`](docs/appen/) — bilder og senere video av appen, bare»
+- Nye linjer i README-en: 3: «Flere bilder: [14 bilder av appen i demoen, side for side](d»; «<summary>Vis tabellen med forskjellene</summary>»; «- [`docs/appen/`](docs/appen/) — bilder og senere video av a»
+- Før rettingen (README-en fra `001726e0`, uten bildesiden): 18 failed, 346 passed in 56.46s
+- Et bilde mangler på bildesiden: 2 failed, 362 passed in 55.42s; slo til på `tests/test_docker.py:2576`, `tests/test_docker.py:886`
+- Et bilde har feil tekst under (uten «i demoen»): 1 failed, 363 passed in 61.44s (0:01:01); slo til på `tests/test_docker.py:2587`
+- En alt-tekst sier ikke «Eksempeltall»: 1 failed, 363 passed in 59.69s; slo til på `tests/test_docker.py:2585`
+- To bilder har byttet plass: 1 failed, 363 passed in 57.51s; slo til på `tests/test_docker.py:2576`
+- «Tilbake til README» mangler nederst: 7 failed, 357 passed in 57.79s; slo til på `tests/test_docker.py:2500`, `tests/test_docker.py:2558`
+- Et bilde står igjen i README-en: 5 failed, 359 passed in 59.97s; slo til på `tests/test_docker.py:2447`, `tests/test_docker.py:2550`, `tests/test_docker.py:2607`, `tests/test_docker.py:3805` …
+- Linja med lenken sier 13 bilder: 4 failed, 360 passed in 55.99s; slo til på `tests/test_docker.py:2448`, `tests/test_docker.py:2550`, `tests/test_docker.py:2604`, `tests/test_docker.py:3804`
+- Linja med lenken til bildesiden mangler: 4 failed, 360 passed in 54.41s; slo til på `tests/test_docker.py:2448`, `tests/test_docker.py:2550`, `tests/test_docker.py:2604`, `tests/test_docker.py:3804`
+- «Til faglærer» står etter tabellen, som før: 4 failed, 360 passed in 57.15s; slo til på `tests/test_docker.py:2448`, `tests/test_docker.py:2543`, `tests/test_docker.py:3800`, `tests/test_docker.py:5313`
+- Tabellen står åpent, uten knapp: 7 failed, 357 passed in 58.39s; slo til på `tests/test_docker.py:2550`, `tests/test_docker.py:2902`, `tests/test_docker.py:3800`
+- Ankeret til tabellen mangler: 10 failed, 354 passed in 56.71s; slo til på `tests/test_docker.py:2550`, `tests/test_docker.py:2900`, `tests/test_docker.py:3426`, `tests/test_docker.py:3802` …
+- En rad mangler i tabellen (Notatene): 2 failed, 362 passed in 57.52s; slo til på `tests/test_docker.py:5285`, `tests/test_vis_meg_rundt_8_26.py:1872`
+- Et femte punkt under «Til faglærer»: 4 failed, 360 passed in 56.68s; slo til på `tests/test_docker.py:4251`, `tests/test_docker.py:4276`, `tests/test_uklare_krav_9_29.py:40`
+- En tekstfil til i `docs/appen/`: 1 failed, 363 passed in 54.43s; slo til på `tests/test_docker.py:2626`
+- README-en og bildesiden satt tilbake: 364 passed in 56.15s
 
 ## Det som ikke gjøres
 
@@ -83,10 +121,10 @@ Ingen før gjennomgangen.
 ## Kontroll
 
 - [x] Spesifikasjonen er første commit på grenen
-- [ ] «Til faglærer» står rett under beskrivelsen og innholdslinja, ordrett som før
-- [ ] Tabellen står bak en knapp, med samme innhold, og ankeret virker
-- [ ] De 14 bildene står på `docs/appen/bilder.md`, uendret og i samme rekkefølge
-- [ ] Hver test som er endret, fanger fortsatt det den låste
+- [x] «Til faglærer» står rett under beskrivelsen og innholdslinja, ordrett som før
+- [x] Tabellen står bak en knapp, med samme innhold, og ankeret står synlig
+- [x] De 14 bildene står på `docs/appen/bilder.md`, uendret og i samme rekkefølge
+- [x] Hver test som er endret, fanger fortsatt det den låste: 16 av 16 prøver ble fanget, og 18 tester feilet før rettingen
 - [ ] Gjennomgangen med fire roller er tatt
 - [ ] Dokumenttestene er grønne
 - [ ] CI er grønn, og PR-en er flettet låst til head-en
