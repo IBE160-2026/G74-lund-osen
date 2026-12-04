@@ -226,11 +226,11 @@ kl. 23:50 og føres her da.
 |---|---|---|---|
 | AK1 | middels | Leddet om at demoen selv sier at en endring i lista ikke tas i bruk, var borte fra README-en | Rettet: «Demoen sier selv at en endring i lista ikke tas i bruk der.» står i avsnittet under «Status», låst i den nye testfila, og linja ved 8.26 i `epics.md` og raden i setningstabellen er rettet |
 | AK2 | middels | «som bare betyr at demoen kjører» var tatt ut av «Med Docker» og står ikke noe annet sted i README-en | Rettet: leddet er satt tilbake og låst i den nye testfila. Spørsmål 2 faller bort |
-| AK3 | middels | «etter gruppens bestilling» er tatt ut av «Designen» og står ikke noe annet sted i README-en. Det kom inn etter gruppens svar 03.12 kl. 21:30 | Åpent til gruppen har svart (spørsmål 3). README-linja er ikke endret. Datert linje ved 9.30 i `epics.md` |
+| AK3 | middels | «etter gruppens bestilling» er tatt ut av «Designen» og står ikke noe annet sted i README-en. Det kom inn etter gruppens svar 03.12 kl. 21:30 | Rettet etter gruppens svar 04.12 kl. 21:58: leddet er satt tilbake i «Designen» og låst i den nye testfila. Linja ved 9.30 i `epics.md` trengs ikke og er tatt ut |
 | TH1 | middels | Gruppens svar 20.10 kl. 10:14–10:19 (3.3h) sier at «Status» står åpent, og var ikke ført som erstattet | Rettet: datert linje ved svaret i `epics.md`, og svaret står i «Begrenses av» for 9.32 og blant de erstattede her |
 | GT1 | middels | Fem prøver manglet: en fjerde rad synlig, hele tabellen bak knappen, knappen med det gamle navnet, linja under «Status» med annen tekst, og en celle i raden «Endringer i lista» endret | Ikke kjørt ennå: kjøres etter kl. 23:50 og føres under «Prøvene» |
-| AK4 | lav | Avsnittet under «Status» er bare litt kortere, og regelen om «Ekstra» står i nåtid ved siden av «Versjon 1 er ferdig» | Står: spørsmål 1 |
-| BL1 | lav | «8 punkter, 8 ekstra» sier ikke hva punktene er. Ordlyden er bestillingens | Står: spørsmål 4 |
+| AK4 | lav | Avsnittet under «Status» er bare litt kortere, og regelen om «Ekstra» står i nåtid ved siden av «Versjon 1 er ferdig» | Står, etter gruppens svar 04.12 kl. 21:58 (spørsmål 1) |
+| BL1 | lav | «8 punkter, 8 ekstra» sier ikke hva punktene er. Ordlyden er bestillingens | Rettet etter gruppens svar 04.12 kl. 21:58: «8 punkter ferdig, 8 ekstra ferdig» (spørsmål 4) |
 | BL2 | lav | «til en KI-tjeneste» etter «en egen nøkkel» var tatt ut av «Med Docker» | Rettet: leddet er satt tilbake og låst i den nye testfila |
 | BL3 | lav | Teksten i funnet sto ikke i bestillingen av rettingene, så den er ikke gjengitt her (regel 3) | Står uten endring |
 | GT2 | lav | Docstringene i `tests/test_vis_meg_rundt_8_26.py` og `tests/test_docker.py` sa det gamle | Rettet (`151a0817`) |
@@ -268,6 +268,8 @@ Ingen før byggingen.
    nåtid («kommer bare med hvis …») ved siden av «Versjon 1 er ferdig». Den er
    beholdt ordrett fordi fristen ikke står noe annet sted, og fordi en test
    låser den.
+   *Svar 04.12 kl. 21:58 (rådet anbefalte det):* avsnittet beholder de fem tingene som
+   ikke står andre steder i README-en. Ingen endring utover setningen fra AK1.
 2. **«Med Docker» sier ikke lenger hva `Serving on …` betyr.** Leddet «som bare
    betyr at demoen kjører» er tatt ut for å korte linja. Det står i
    `docs/installasjon.md`, men ikke et annet sted i README-en. *Forslag:* la
@@ -283,9 +285,18 @@ Ingen før byggingen.
    21:30 (9.30). README-linja er ikke endret etter gjennomgangen. Skal leddet
    tilbake? *Forslag:* ja, som «tegnet designforslaget etter gruppens
    bestilling og skissene», fordi det sier hvem som bestilte.
+   *Svar 04.12 kl. 21:58 (rådet anbefalte det):* leddet settes tilbake, som svaret 03.12
+   kl. 21:30 sa. «Designen» sier nå «KI-assistenten i Claude-appen tegnet
+   designforslaget etter gruppens bestilling og skissene, og gruppen valgte og
+   endret», 20 ord mot 26, og den nye testfila låser leddet. AK3 er lukket.
+   Ordet «rådet» og «avviste» er fortsatt ute.
 4. **«8 punkter, 8 ekstra» sier ikke hva punktene er (BL1, lav).** Ordlyden
    er bestillingens. *Forslag:* «Versjon 1 er ferdig: 8 punkter ferdig, 8
    ekstra ferdig, og README-prøven står igjen.»
+   *Svar 04.12 kl. 21:58 (rådet anbefalte det):* linja blir ordrett «Versjon 1 er ferdig: 8 punkter ferdig, 8 ekstra ferdig, og README-prøven står igjen.», med tallene regnet av testen. Den nye
+   testfila og regexen for starten av «Status» i `tests/test_docker.py` følger.
+   BL1 er rettet. Der denne fila og `epics.md` siterer linja fra bestillingen
+   kl. 18:53, gjelder ordlyden her.
 
 ## Grenser
 
