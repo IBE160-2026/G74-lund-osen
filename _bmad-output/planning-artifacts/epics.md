@@ -6038,3 +6038,19 @@ Som **leser som vil se hvordan designen ble til** vil jeg finne fra README-en hv
 **Avhenger av:** 8.0d, 9.24 og 9.29. **Én økt:** ja.
 
 *Lagt til 2026-12-04:* 9.30 er flettet. PR #190 er squash-flettet i `cf5a699e` 04.12 kl. 00:16, låst til head-en `974c3720` (main flettet inn i grenen), etter instruksjonen 03.12 kl. 21:03 og beskjedene samme kveld i `docs/ai-prompts/2026-12-03.md`. CI var grønn i alle fire jobbene (run 47202819050), med 6955 bestått og 101 hoppet over i jobben `pytest`. Etter gruppens svar 03.12 kl. 21:30 og 21:46 sier `docs/designen.md` at rådet tegnet designtavla etter gruppens bestilling, og at tavla ble laget 29.09 og endret til 13.10. Gjennomgangen med fire roller hadde 1 høy og 4 på middels, og den smale gjennomgangen 1 på middels; alle er rettet, to av dem etter gruppens svar. Ingen kode i `src/` og ingen migrering. Bilder av tavla kommer senere, i en egen liten story.
+
+### Story 9.31: README-en ryddes, så «Til faglærer» står øverst
+
+*Lagt til 2026-12-04, etter instruksjonen 03.12 kl. 22:03 i `docs/ai-prompts/2026-12-04.md` og gruppens svar 03.12 kl. 21:57 og 21:59.* Rådet anbefalte å rydde etter brukertest 2, så README-en bare endres én gang, og gruppen valgte nå. Bildene på en egen side anbefalte rådet. En dokumentstory uten kode i `src/`. Spesifikasjonen står i `_bmad-output/implementation-artifacts/spec-9-31-readme-ryddes.md`.
+
+Som **faglærer eller sensor som åpner repoet** vil jeg se «Til faglærer» rett under beskrivelsen, uten å bla forbi en lang tabell og fjorten bilder, så jeg finner veien inn med en gang.
+
+**Oppfyller:** gruppens svar 03.12 kl. 21:57 og 21:59 · **Begrenses av:** regel 13, 16, 19 og 20; ingen kode i `src/`, ingen tekst fjernes eller skrives om utenom det flyttingen krever, og de fire punktene under «Til faglærer» fra svaret 29.10 står. Svaret 28.10 kl. 11:23 om at tabellen står uten knapp før «Til faglærer», er erstattet
+
+**Kontroll — hva testen ser etter:**
+- «Til faglærer» står rett under beskrivelsen og innholdslinja
+- Tabellen «Demoen og den ekte versjonen» står bak en knapp, med samme innhold, og ankeret og linja over står synlig
+- De 14 bildene står på `docs/appen/bilder.md`, uendret og i samme rekkefølge, med «Tilbake til README» øverst og nederst, og README-en har bildet av toppen og én linje med lenke og antallet
+- **Ville feilet hvis:** et bilde manglet, hadde feil tekst eller sto i feil rekkefølge, et bilde sto igjen i README-en, linja hadde feil antall, «Til faglærer» sto etter tabellen, eller tabellen sto åpent; prøvd med seksten endringer uten å committe
+
+**Avhenger av:** 3.3k, 3.5h, 9.29 og 9.30. **Én økt:** ja.
