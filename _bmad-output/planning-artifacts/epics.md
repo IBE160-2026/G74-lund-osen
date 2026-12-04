@@ -5345,6 +5345,8 @@ Som **bruker som ser på tabellen** vil jeg vite hva halvfet skrift og streken t
 
 **Avhenger av:** 8.0c, 8.17a, 8.20b, 9.31. **Én økt:** ja.
 
+*Lagt til 2026-12-04:* 8.32 er flettet. PR #192 er squash-flettet i `cba8176d` 04.12 kl. 19:09, låst til head-en `459662f2` (main flettet inn i grenen etter at 9.31 var flettet), etter instruksjonen 03.12 kl. 22:42 og beskjedene 04.12 kl. 18:21 og 18:26 i `docs/ai-prompts/2026-12-04.md`. CI var grønn i alle fire jobbene (run 47392965535), med 6969 bestått og 101 hoppet over i jobben `pytest`. Etter gruppens svar 04.12 kl. 18:26 står bildene i `docs/skjermene/` til siden tas samlet, begge setningene i «Rammen» står, og en aksje uten kurs siste børsdag er et kjent unntak, låst av en test. Gjennomgangen med fire roller hadde 3 på middels, som gruppen svarte på. Ingen migrering. Storyen ble bygget av en egen byggeagent etter spesifikasjonen, på en gren oppå grenen for 9.31.
+
 ---
 
 ## Epic 9: Dokumentasjon av prosessen

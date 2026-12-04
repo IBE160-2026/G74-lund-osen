@@ -2,7 +2,7 @@
 title: 'Story 8.32: halvfet skrift og strek forklares, og de to tabellene merker likt'
 type: 'feature'
 created: '2026-12-04'
-status: 'review'
+status: 'done'
 route: 'dispatch'
 baseline_commit: 'f5e2acdc'
 context:
@@ -271,4 +271,8 @@ Ingen før byggingen.
 - [x] Bildene i `docs/appen/` er tatt på nytt, og avtrykkene er regnet ut (`docs/skjermene/` står, spørsmål 1)
 - [x] `ruff check` og `ruff format --check` er grønne (`tests/test_ruff.py` besto etter siste commit)
 - [x] Gjennomgangen med fire roller er tatt (04.12), og rettingene er gjort
-- [ ] CI er grønn, og PR-en er flettet låst til head-en, etter 9.31
+- [x] CI er grønn, og PR-en er flettet låst til head-en, etter 9.31
+
+## Flettet 04.12
+
+PR #192 er squash-flettet i `cba8176d` 04.12 kl. 19:09, låst til head-en `459662f2` (main flettet inn i grenen etter at 9.31 var flettet), etter instruksjonen 03.12 kl. 22:42 og beskjedene 04.12 kl. 18:21 og 18:26 i `docs/ai-prompts/2026-12-04.md`. CI var grønn i alle fire jobbene (run 47392965535), med 6969 bestått og 101 hoppet over i jobben `pytest`. Etter gruppens svar 04.12 kl. 18:26 står bildene i `docs/skjermene/` til siden tas samlet, begge setningene i «Rammen» står, og en aksje uten kurs siste børsdag er et kjent unntak, låst av en test. Gjennomgangen med fire roller hadde 3 på middels, som gruppen svarte på. Ingen migrering. Storyen ble bygget av en egen byggeagent etter spesifikasjonen, på en gren oppå grenen for 9.31.
