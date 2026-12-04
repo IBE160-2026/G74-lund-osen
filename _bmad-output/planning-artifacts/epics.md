@@ -5335,11 +5335,11 @@ Som **gruppe** vil vi at målene fra tavla og designreglene for stegkortene og f
 
 Som **bruker som ser på tabellen** vil jeg vite hva halvfet skrift og streken til venstre betyr, og se det samme merket i tabellen i børsometeret, så jeg ikke må gjette hvorfor noen rader ser annerledes ut.
 
-**Oppfyller:** FR-101, FR-106, designreglene §3 · **Begrenses av:** regel 22, AD-8, ingen ny migrasjon, ingen API-kall og ingen modell
+**Oppfyller:** gruppens svar 03.12 kl. 22:40, designreglene §3 · **Berører:** FR-101 og FR-106, som ikke er endret · **Begrenses av:** regel 22, AD-8, ingen ny migrasjon, ingen API-kall og ingen modell
 
 **Kontroll — hva testen ser etter:**
 - «Slik leser du tabellen» på oversikten har linja «Halvfet og strek» rett etter «Signalstyrke»: «Aksjen skilte seg ut, med 2 eller 3 av 3. Raden står slik også når du sorterer tabellen.» Tallene følger terskelen og antallet sjekker, og symbolet er en liten rad med strek og halvfet skrift, skjult for skjermlesere
-- Tabellen i børsometeret merker de samme radene som tabellen på oversikten i demoen: siste børsdag og i en periode halvfet og lys strek ved 2 av 3 og halvfet og oransje strek ved 3 av 3, og en annen dag bare streken ved 3 av 3 siste børsdag
+- Tabellen i børsometeret merker de samme radene som tabellen på oversikten i demoen: siste børsdag og i en periode halvfet og lys strek ved 2 av 3 og halvfet og oransje strek ved 3 av 3, og en annen dag bare streken ved 3 av 3 siste børsdag. Unntaket er en aksje uten kurs siste børsdag, som kan være merket på oversikten og ikke i børsometeret (gruppens svar 04.12 kl. 18:26), og en test låser det
 - Radene i tabellen i børsometeret er like høye som før, og «Rammen» sier at tabellen under viser de samme aksjene med halvfet skrift og strek
 - **Ville feilet hvis:** linja manglet, sto et annet sted eller hadde «2 eller 3» fast i malen, symbolet manglet streken, halvfet skrift eller `aria-hidden`, tabellen i børsometeret bare hadde strek ved 3 av 3, eller radene der ble 66 px høye
 
