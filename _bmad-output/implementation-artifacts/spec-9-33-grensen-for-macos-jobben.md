@@ -148,7 +148,7 @@ som holder.
 | TH2 | lav | «cancelled» som «det en tidsgrense gir» var ikke slått opp | Rettet: står som ikke slått opp |
 | TH3 | lav | Beskjedene kl. 23:03 og 23:40 sto ikke i en dagsfil | Føres i dagsfila 05.12 på main før flettingen |
 | TH4 | lav | Klokkeslettet for oppslagene gikk forbi første commit | Rettet |
-| GT1 | lav | Steget som henter koden, hadde ingen egen grense, så en henging der ville vart 45 minutter | Rettet: 5 minutter, og testen krever grense på hvert steg |
+| GT1 | lav | Steget som henter koden, hadde ingen egen grense, så en henging der ville vart 45 minutter | Rettet: 5 minutter, og testen krever grense på hvert steg. En eldre test i `tests/test_dobbeltklikk.py` talte to steg med 5 minutter og teller nå tre; den feilet da rettingen ble pushet i `0d38d245`, fordi commiten gikk selv om testen var rød, og ble rettet i commiten etter |
 | GT2 | lav | En PR kan vente opptil 45 minutter på rødt | Står, ført under «Det som ikke gjøres» |
 | GT3 | lav | Én test feilet før rettingen med en feil i testen, ikke en påstand, og én lovet mer enn den holdt | Rettet |
 | BL1 | lav | `docs/skjermene.md` sa «tidsgrensen for én jobb» | Rettet: «tidsgrensene i én jobb» |
