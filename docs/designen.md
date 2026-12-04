@@ -2,7 +2,7 @@
 title: "Historien om designen"
 status: aktiv
 created: 2026-12-03
-updated: 2026-12-03T22:04
+updated: 2026-12-04T02:07
 ---
 
 # Historien om designen
@@ -23,6 +23,8 @@ Designarbeidet sluttet ikke 13.10. Det fortsatte med skissene 06.11, som rådet 
 - **04.11.2026:** gruppen avgjorde at tre avvik fra tavla står som bygget: kolonneraden, linjene i kursgrafen og at KI-bryteren ikke står i stripa. De står under «Avgjort å stå»: [DESIGN.md](../_bmad-output/planning-artifacts/ux-designs/ux-G74-lund-osen-2026-11-22/DESIGN.md).
 - **06.11.2026:** etter at gruppen hadde gått gjennom appen, laget rådet fem skisser i chatten, av aksjesiden, børsometeret og investorsiden i demoen. Gruppen svarte punkt for punkt samme kveld, og fila skiller gruppens svar, gruppens ønsker og forslagene fra rådet. Skissene ble bygget 07.11: [skissene 06.11](skisser/2026-11-06/LESMEG.md).
 - **22.11.2026:** UX-spesifikasjonen ble laget fra det som er bygget, med tretten spørsmål der kildene var uenige eller tause. Gruppen svarte kl. 18:23: appen gjelder, klikkflatene under 44 px står som et avvik til etter brukertest 2, og mørk modus er ikke i v1: [DESIGN.md](../_bmad-output/planning-artifacts/ux-designs/ux-G74-lund-osen-2026-11-22/DESIGN.md), «Åpne spørsmål til gruppen».
+
+*Lagt til 2026-12-04 (story 8.32):* gruppen svarte 03.12.2026 kl. 22:40, etter at rådet anbefalte det, at halvfet skrift og strek forklares i «Slik leser du tabellen», og at tabellen i børsometeret merker radene som tabellen på oversikten: [designreglene, §3](../_bmad-output/planning-artifacts/designregler.md).
 
 ## Mer
 
