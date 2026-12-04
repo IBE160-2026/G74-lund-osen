@@ -2623,7 +2623,7 @@ tredje. Dockerfilen og `compose.yaml` leveres som før. Bygges i 3.5f.
 
 *Avgjort 2026-11-05 kl. 12:14 og 12:20 (gruppens svar):* toppen av oversikten står synlig under beskrivelsen i README-en, og alle hele bildene, også de nye av børsometeret og Min liste og av oversikten og børsometeret ved 390 px, står bak knappen «Bilder av appen (demoen)». «Dokumentene» under «Til faglærer» deles i korte punkter, raden «Klar» kortes ned, og brukertesten (8.1) står under «Neste i v1».
 
-*Lagt til 2026-12-04 (story 9.31, gruppens svar 03.12 kl. 21:57 og 21:59):* svaret er berørt, uten at bestillingen nevner det: «Til faglærer» står nå rett under beskrivelsen og innholdslinja, og bildet av toppen av oversikten står synlig rett etter «Til faglærer», ikke rett under beskrivelsen. De hele bildene står på `docs/appen/bilder.md`, ikke bak knappen. Hvor bildet av toppen skal stå, er spørsmål 1 i spesifikasjonen for 9.31.
+*Lagt til 2026-12-04 (story 9.31, gruppens svar 03.12 kl. 21:57 og 21:59):* svaret er berørt, uten at bestillingen nevner det: «Til faglærer» står nå rett under beskrivelsen og innholdslinja, og bildet av toppen av oversikten står synlig rett etter «Til faglærer», ikke rett under beskrivelsen. De hele bildene står på `docs/appen/bilder.md`, ikke bak knappen. Hvor bildet av toppen skal stå, er spørsmål 1 i spesifikasjonen for 9.31. *Lagt til 2026-12-04 (gruppens svar kl. 18:21, rådet anbefalte det):* a. Beskrivelsen, «Innhold», «Til faglærer», og så bildet av toppen, som på grenen. Svaret 05.11 kl. 12:14 og 12:20 erstattes bare for plasseringen av bildet.
 
 *Avgjort 2026-10-19 kl. 16:46 (gruppens svar):* ja til flettingen av PR #77, etter at README-en før og etter er sett.
 
