@@ -2,7 +2,7 @@
 title: 'Story 9.31: README-en ryddes, så «Til faglærer» står øverst'
 type: 'docs'
 created: '2026-12-04'
-status: 'review'
+status: 'done'
 route: 'dispatch'
 baseline_commit: '001726e0'
 context:
@@ -174,5 +174,9 @@ feile eller være svekket.
 - [x] Hver test som er endret, fanger fortsatt det den låste: 16 av 16 prøver ble fanget, og 18 tester feilet før rettingen
 - [x] Gjennomgangen med fire roller er tatt 04.12: 0 høye, 1 på middels og 5 lave
 - [x] Spørsmål 1 (TH1, middels) er svart på 04.12 kl. 18:21: a
-- [ ] Dokumenttestene er grønne
-- [ ] CI er grønn, og PR-en er flettet låst til head-en
+- [x] Dokumenttestene og hele settet i CI er grønne på `0f5b3de2`: se «Flettet»
+- [x] CI er grønn, og PR-en er flettet låst til head-en
+
+## Flettet 04.12
+
+PR #191 er squash-flettet i `5308b827` 04.12 kl. 18:30, låst til head-en `0f5b3de2` (main flettet inn i grenen), etter instruksjonen 03.12 kl. 22:03 og beskjedene 04.12 kl. 18:21 og 18:26 i `docs/ai-prompts/2026-12-04.md`. CI var grønn i alle fire jobbene (run 47386466454), med 6955 bestått og 101 hoppet over i jobben `pytest`. Etter gruppens svar 04.12 kl. 18:21 står bildet av toppen av oversikten rett etter «Til faglærer» (a), og svaret 05.11 kl. 12:14 og 12:20 er erstattet bare for plasseringen av bildet. Gjennomgangen med fire roller hadde 1 på middels, som gruppen svarte på, og 5 lave. Ingen kode i `src/` og ingen migrering.

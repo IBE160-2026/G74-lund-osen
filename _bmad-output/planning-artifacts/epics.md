@@ -6062,3 +6062,5 @@ Som **faglærer eller sensor som åpner repoet** vil jeg se «Til faglærer» re
 - **Ville feilet hvis:** et bilde manglet, hadde feil tekst eller sto i feil rekkefølge, et bilde sto igjen i README-en, linja hadde feil antall, «Til faglærer» sto etter tabellen, eller tabellen sto åpent; prøvd med seksten endringer uten å committe
 
 **Avhenger av:** 3.3k, 3.5h, 9.29 og 9.30. **Én økt:** ja.
+
+*Lagt til 2026-12-04:* 9.31 er flettet. PR #191 er squash-flettet i `5308b827` 04.12 kl. 18:30, låst til head-en `0f5b3de2` (main flettet inn i grenen), etter instruksjonen 03.12 kl. 22:03 og beskjedene 04.12 kl. 18:21 og 18:26 i `docs/ai-prompts/2026-12-04.md`. CI var grønn i alle fire jobbene (run 47386466454), med 6955 bestått og 101 hoppet over i jobben `pytest`. Etter gruppens svar 04.12 kl. 18:21 står bildet av toppen av oversikten rett etter «Til faglærer» (a), og svaret 05.11 kl. 12:14 og 12:20 er erstattet bare for plasseringen av bildet. Gjennomgangen med fire roller hadde 1 på middels, som gruppen svarte på, og 5 lave. Ingen kode i `src/` og ingen migrering.
