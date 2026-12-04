@@ -56,7 +56,7 @@ I README-en:
 - **De 14 bildene** står uendret, med bildetekstene, på `docs/appen/bilder.md`,
   med «Tilbake til README» øverst og nederst. Stiene der regnes fra
   `docs/appen/`. README-en har bildet av toppen av oversikten og linja «Flere
-  bilder: 14 bilder av appen i demoen, side for side».
+  bilder: 14 bilder av appen i demoen».
 - **«Mappestruktur»:** punktet for `docs/appen/` sier «i rekkefølgen på
   bildesiden» og lenker til den, der det før sto «i rekkefølgen i README-en».
 - **Ingen annen tekst er fjernet eller skrevet om.** Diffen (regel 13) står
@@ -70,9 +70,16 @@ Testene, endret bare for flyttingene, hver med en kommentar om svaret:
   og bildesiden; lenkene fra før 3.3h; lenkene og antallet i «Mappestruktur»;
   og avtrykket av «Mappestruktur».
 - `tests/test_vis_meg_rundt_8_26.py`: hjelperen som leser en rad i tabellen.
-- **To eldre svar er erstattet,** og testene sier det: svaret 28.10 kl. 11:23
-  om at tabellen står uten knapp før «Til faglærer», og rekkefølgen fra 3.3f og
-  3.3k med bildene i en knapp under beskrivelsen.
+- **Tre eldre svar er berørt,** og testene og `epics.md` sier det, med en
+  datert linje der hvert svar er ført:
+  - 18.10 kl. 23:03 (3.3f): bildene bak en knapp rett under beskrivelsen. De
+    står nå på en egen side. Bestillingen sier det.
+  - 28.10 kl. 11:19 og 11:23, punkt e: tabellen uten pil før «Til faglærer».
+    Den står nå bak en knapp etter «Til faglærer». Bestillingen sier det.
+  - 05.11 kl. 12:14 og 12:20: toppen av oversikten synlig under beskrivelsen.
+    Bestillingen nevner ikke svaret. Se spørsmål 1.
+  *Rettet 2026-12-04 (gjennomgangen, TH1):* her sto «To eldre svar er
+  erstattet», uten svaret 05.11.
 - **`docs/appen/` har nå én tekstfil.** Testen etter regel 16 krevde bare
   bilder og video der, og godtar nå akkurat `bilder.md`.
 
@@ -109,9 +116,42 @@ Kjørt 04.12 kl. 00:56–01:10 uten å committe, mot de fem nærmeste testfilene
   refleksjonsrapporten til gruppen vet hvor den leveres.
 - Ingen bilder tas på nytt: ingen side i appen endres.
 
+## Gjennomgangen med fire roller (04.12)
+
+En egen leser, bare med lesing, gikk gjennom `001726e0..42c03908` og
+spesifikasjonen: 0 høye, 1 på middels og 5 lave. Leseren sammenlignet
+README-en før med README-en og bildesiden etter: de 14 bildene med tekstene,
+«Til faglærer» og tabellen er like linje for linje, og ingen test så ut til å
+feile eller være svekket.
+
+| Funn | Grad | Hva | Utfall |
+|---|---|---|---|
+| TH1 | middels | Svaret 05.11 kl. 12:14 og 12:20, toppen av oversikten synlig under beskrivelsen, er berørt uten at bestillingen eller spesifikasjonen sa det, og ingen eldre svar hadde en datert linje | Daterte linjer er ført ved de tre svarene i `epics.md`, og spesifikasjonen og testen nevner svaret. Hvor bildet skal stå, er spørsmål 1 og står åpent |
+| BL1 | lav | `docs/installasjon.md` sier «Tabellen … øverst i README-en», og tabellen står nå lenger ned, bak en knapp | Står: setningen er låst av en test etter svaret 08.11 kl. 11:24. Spørsmål 2 |
+| BL2 | lav | «side for side» i lenkelinja kan leses som «ved siden av hverandre» | Rettet: «14 bilder av appen i demoen» |
+| AK1 | lav | Innledningen på bildesiden er ny tekst som ikke er bestilt | Står: én setning om hvor bildene sto, og sies i Utført-linja |
+| GT1 | lav | Ingen test holdt «flyttet uendret» byte for byte | Rettet: et avtrykk av bildeblokka |
+| GT2 | lav | To docstringer var utdaterte, og to tester har de gamle navnene | Docstringene er rettet. Navnene står, så historikken i testene henger sammen |
+
 ## Spørsmål til gruppen
 
-Ingen før gjennomgangen.
+1. **Hvor skal bildet av toppen av oversikten stå? (TH1, middels, åpent.)**
+   Gruppens svar 05.11 kl. 12:14 og 12:20 sier at toppen av oversikten står
+   synlig under beskrivelsen. Bestillingen sier at «Til faglærer» flyttes rett
+   under beskrivelsen og innholdslinja, og at README-en beholder bildet. Begge
+   kan ikke stå rett under beskrivelsen. På grenen står bildet rett etter «Til
+   faglærer», synlig, uten knapp.
+   - **a)** Som på grenen: beskrivelsen, «Innhold», «Til faglærer», bildet.
+   - **b)** Bildet mellom beskrivelsen og «Innhold», og «Til faglærer» under
+     bildet. Da må man bla forbi bildet for å se «Til faglærer».
+
+   *Forslag:* a, fordi bestillingen sier «rett under beskrivelsen og
+   innholdslinja». Til gruppen har svart, flettes ikke storyen (regel 25).
+2. **«Øverst i README-en» i installasjonen (BL1, lav).** «Velg versjon» i
+   `docs/installasjon.md` sier at tabellen står øverst i README-en. Lenken
+   virker, men tabellen står nå bak en knapp etter «Til faglærer» og bildet.
+   Setningen er låst av en test etter svaret 08.11 kl. 11:24. *Forslag:* la
+   den stå, eller ta den i en egen liten endring.
 
 ## Grenser
 
@@ -125,6 +165,7 @@ Ingen før gjennomgangen.
 - [x] Tabellen står bak en knapp, med samme innhold, og ankeret står synlig
 - [x] De 14 bildene står på `docs/appen/bilder.md`, uendret og i samme rekkefølge
 - [x] Hver test som er endret, fanger fortsatt det den låste: 16 av 16 prøver ble fanget, og 18 tester feilet før rettingen
-- [ ] Gjennomgangen med fire roller er tatt
+- [x] Gjennomgangen med fire roller er tatt 04.12: 0 høye, 1 på middels og 5 lave
+- [ ] Spørsmål 1 (TH1, middels) er svart på
 - [ ] Dokumenttestene er grønne
 - [ ] CI er grønn, og PR-en er flettet låst til head-en

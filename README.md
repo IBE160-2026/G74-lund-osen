@@ -26,7 +26,7 @@ Til faglærer:
 ![Toppen av oversikten i demoen, med overskriften, ingressen og «Slik leser du tabellen», med oppdiktede selskaper og kurser («Eksempeltall»), ikke data fra Oslo Børs](docs/appen/oversikten-topp-demo.png)
 *Toppen av oversikten i demoen, med oppdiktede selskaper og kurser («Eksempeltall»).*
 
-Flere bilder: [14 bilder av appen i demoen, side for side](docs/appen/bilder.md).
+Flere bilder: [14 bilder av appen i demoen](docs/appen/bilder.md).
 
 Bildene fra smal skjerm, 390 px bred som på en mobil, ligger i [`docs/appen/mobil/`](docs/appen/mobil/). I v1 svarer appen bare på denne maskinen (127.0.0.1), så mobil kanskje kommer senere.
 

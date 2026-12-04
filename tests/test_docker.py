@@ -2490,7 +2490,8 @@ SYSTEMFILER = {"Thumbs.db", ".DS_Store", "desktop.ini"}
 # README» øverst og nederst. README-en har linja med lenken dit, med antallet bilder.
 BILDESIDEN = ROT / "docs" / "appen" / "bilder.md"
 TILBAKE_TIL_README = "[Tilbake til README](../../README.md)"
-BILDELINJEN = "Flere bilder: [14 bilder av appen i demoen, side for side](docs/appen/bilder.md)."
+AVTRYKK_AV_BILDENE = "e306938820ecaaaa7ebb073c5069c444c0f5f4eff9116c2e5f736b0b1f645954"
+BILDELINJEN = "Flere bilder: [14 bilder av appen i demoen](docs/appen/bilder.md)."
 
 
 def _bildesiden() -> str:
@@ -2585,6 +2586,12 @@ class TestBildeneAvAppen:
             assert "i demoen" in alt and "«Eksempeltall»" in alt and "ikke data fra Oslo Børs" in alt, alt
             assert under.startswith("*") and under.endswith("*"), under
             assert "i demoen" in under and "oppdiktede" in under and "«Eksempeltall»" in under, under
+        # Story 9.31 (gruppens svar 03.12 kl. 21:57 og 21:59): bildene, alt-tekstene og tekstene under er
+        # flyttet uendret. Avtrykket er av blokka slik den sto i README-en på 001726e0,
+        # med stiene regnet fra rota. Endres et bilde eller en tekst, settes det på nytt.
+        import hashlib
+
+        assert hashlib.sha256(knappen.strip("\n").encode("utf-8")).hexdigest() == AVTRYKK_AV_BILDENE
         # Ingen andre bilder i knappen, og ingen andre ord enn bildene.
         rest = re.sub(r"^!\[[^\]]*\]\([^)]+\)\n\*[^\n]*\*$", "", knappen, flags=re.MULTILINE)
         assert rest.strip() == "", rest
@@ -2611,7 +2618,8 @@ class TestBildeneAvAppen:
     def test_mappa_har_bare_bilder_og_video_av_appen(self):
         """Regel 16: bare bilder og video av demoen. Ville feilet med en annen
         fil i docs/appen/, en undermappe, eller et bilde i mappa som ikke står
-        i knappen."""
+        i knappen. Story 9.31 (gruppens svar 03.12 kl. 21:57 og 21:59): og
+        siden med bildene, bilder.md, som er den eneste tekstfila der."""
         mappe = ROT / "docs" / "appen"
         # Story 3.3k (svaret 12.11 kl. 17:09): bildene ved 390 px i undermappa mobil/,
         # og ingen andre undermapper. Ville feilet med et bilde ved 390 px utenfor
@@ -2894,8 +2902,8 @@ TABELLKNAPPEN = "<details>\n<summary>Vis tabellen med forskjellene</summary>\n\n
 
 
 def _tabellen() -> str:
-    """Tabellen «Demoen og den ekte versjonen» oeverst i README-en, uten
-    ankeret, linja over og knappen den staar bak."""
+    """Tabellen «Demoen og den ekte versjonen» i README-en, foer «Kom i
+    gang», uten ankeret, linja over og knappen den staar bak."""
     tekst = README.read_text(encoding="utf-8")
     assert tekst.count(TABELLEN) == 1, "tabellen mangler eller staar to ganger"
     resten = tekst.split(TABELLEN, 1)[1]
@@ -3791,7 +3799,9 @@ class TestReadmeForNybegynnere:
         # Gruppen 16.10 kl. 21:38, story 3.3e, 3.3f, 3.3k og 9.19, og gruppens svar
         # 28.10 kl. 11:19 og 11:23 (e) ga rekkefølgen som sto til 04.12: beskrivelsen,
         # toppen av oversikten, knappen med bildene, linja om 390 px, «Innhold»,
-        # tabellen og «Til faglærer» sist.
+        # tabellen og «Til faglærer» sist. Toppen av oversikten sto synlig rett under
+        # beskrivelsen etter gruppens svar 05.11 kl. 12:14 og 12:20; den står nå rett
+        # etter «Til faglærer» (spørsmål 1 i spesifikasjonen for 9.31).
         # Story 9.31 (gruppens svar 03.12 kl. 21:57 og 21:59): «Til faglærer» står rett under
         # beskrivelsen og «Innhold». Etter den står toppen av oversikten, linja med
         # lenken til bildesiden, linja om 390 px, og tabellen bak en knapp, som er

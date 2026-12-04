@@ -290,6 +290,7 @@ development_status:
   # 2026-12-04: flettet i cf5a699e etter gruppens svar 03.12.
   9-30-historien-om-designen: done
   # Story 9.31 (2026-12-04, gruppens svar 03.12 kl. 21:57 og 21:59): README-en ryddes, saa «Til faglærer» staar oeverst.
+  # 2026-12-04: bygget og gjennomgaatt. Stoppet uten fletting (regel 25): spoersmaal 1 (middels) aapent.
   9-31-readme-ryddes: review
   epic-9-retrospective: optional
 
