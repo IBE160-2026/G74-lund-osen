@@ -1,0 +1,232 @@
+"""Story 9.32: README-runden etter 9.31 (gruppens svar 04.12 kl. 18:42–18:48,
+spesifikasjonen spec-9-32-readme-runden.md).
+
+Testene leser bare README-en. Radene i tabellen og punktene under «Status»
+er låst med avtrykk av linjene slik de sto på 16b5fb47, før storyen, så ingen
+rad og ingen punkter kan skrives om uten at en test feiler.
+"""
+
+import hashlib
+import re
+from pathlib import Path
+
+ROT = Path(__file__).resolve().parent.parent
+LINJA = "**Demoen og den ekte versjonen:**"
+HODET = "| | Demoen | Den ekte versjonen |\n|---|---|---|\n"
+KNAPPEN = "Vis alle forskjellene"
+
+# Første celle og de 16 første tegnene av sha256 av hele raden på 16b5fb47.
+SYNLIGE = (
+    ("Kurser", "02f0ad41f7eabd1b"),
+    ("Trenger", "72411dfbec7605c6"),
+    ("KI-tekst", "f8eac204b045866d"),
+)
+BAK_KNAPPEN = (
+    ("Klar", "1e5c8ccfae0c44f8"),
+    ("Dagen", "5d1f3e721e655979"),
+    ("Endringer i lista", "d11b7642f036bd1d"),
+    ("Notatene", "1855c16897a25d97"),
+    ("Neste henting", "07be906801b2c200"),
+    ("Investorsiden", "80626ccb63ad7ded"),
+    ("«Åpne eodhd.com»", "2df8135205836ed3"),
+)
+# Punktene under «Status» på 16b5fb47, på samme måte.
+PUNKTENE = {
+    "Ferdig": (
+        "324cb5a34a8485a3",
+        "5449658bb38842da",
+        "2b585c0bde13c85e",
+        "980fd233ae697f15",
+        "c4b085184f63a0fa",
+        "60d6884172071efa",
+        "a0f8a6b6f58d7ce4",
+        "c7357866a6057491",
+    ),
+    "Ekstra, ferdig": (
+        "b29c779d729d2a3d",
+        "c76e388a680eea0f",
+        "1bf2d13a3d5aa223",
+        "9969e08027064c1a",
+        "3d68dd086f9dbfbf",
+        "2d1cdeaf4ff58c38",
+        "bd4cc416254b86f2",
+        "97e97de9cac42df2",
+    ),
+    "Neste i v1": ("60060e88574a6ed7",),
+}
+MOBIL = "Mobil kommer kanskje senere"
+
+
+def _readme() -> str:
+    return (ROT / "README.md").read_text(encoding="utf-8")
+
+
+def _avtrykk(linje: str) -> str:
+    return hashlib.sha256(linje.encode("utf-8")).hexdigest()[:16]
+
+
+def _rader(tabell: str) -> list[tuple[str, str]]:
+    """Første celle og avtrykket for hver rad i en tabell, uten hodet."""
+    assert tabell.startswith(HODET), tabell[:80]
+    linjene = tabell[len(HODET) :].splitlines()
+    assert all(linje.startswith("| ") and linje.endswith(" |") for linje in linjene), linjene
+    return [(linje.split("|")[1].strip(), _avtrykk(linje)) for linje in linjene]
+
+
+def _tabelldelen() -> str:
+    """Fra linja «Demoen og den ekte versjonen:» til «Kom i gang»."""
+    return _readme().split(f"\n{LINJA}\n\n", 1)[1].split('\n<a name="kom-i-gang"></a>', 1)[0]
+
+
+def _status() -> str:
+    return _readme().split("\n## Status\n", 1)[1].split("\n## ", 1)[0]
+
+
+def _knappene(tekst: str) -> list[tuple[str, str]]:
+    return re.findall(r"^<details>\n<summary>([^\n]+)</summary>\n\n(.*?)\n\n</details>$", tekst, re.M | re.S)
+
+
+def _til_faglaerer() -> list[str]:
+    return _readme().split("Til faglærer:\n", 1)[1].split("\n\n", 1)[0].splitlines()
+
+
+# --- Tabellen ------------------------------------------------------------------
+
+
+def test_tre_rader_staar_synlige_rett_under_linja():
+    """Ville feilet hvis hele tabellen sto bak knappen, en annen rad sto
+    synlig, eller en av de tre var skrevet om."""
+    synlig = _tabelldelen().split("\n\n<details>\n", 1)[0]
+    assert _rader(synlig + "\n") == list(SYNLIGE)
+
+
+def test_de_sju_andre_staar_bak_knappen_i_samme_rekkefoelge():
+    """Ville feilet hvis knappen het noe annet, en rad manglet bak den, sto
+    i en annen rekkefølge eller var skrevet om."""
+    knappene = _knappene(_tabelldelen())
+    assert [navn for navn, _ in knappene] == [KNAPPEN]
+    assert _rader(knappene[0][1] + "\n") == list(BAK_KNAPPEN)
+
+
+def test_ingen_rad_staar_to_ganger_og_ingen_er_borte():
+    """Alle ti radene står én gang i README-en, ordrett som før."""
+    readme = _readme()
+    radene = [linje for linje in readme.splitlines() if linje.startswith("| ") and not linje.startswith("| |")]
+    i_tabelldelen = [linje for linje in _tabelldelen().splitlines() if linje in radene]
+    assert sorted(_avtrykk(linje) for linje in i_tabelldelen) == sorted(a for _, a in (*SYNLIGE, *BAK_KNAPPEN))
+    assert len(set(i_tabelldelen)) == len(i_tabelldelen) == 10
+    assert readme.count(HODET) == 2
+    # Ankeret og linja står én gang, rett over den synlige tabellen.
+    assert readme.count(f'<a name="demoen-og-den-ekte-versjonen"></a>\n\n{LINJA}\n\n{HODET}') == 1
+
+
+# --- Mobil ---------------------------------------------------------------------
+
+
+def test_mobil_staar_bare_i_linja_om_bildene_fra_smal_skjerm():
+    """Ville feilet hvis setningen om mobil sto igjen i avsnittet «Første
+    gang», eller linja om bildene fra smal skjerm mistet den."""
+    readme = _readme()
+    assert MOBIL not in readme
+    med_mobil = [linje for linje in readme.splitlines() if re.search(r"\bmobil kanskje kommer senere\b", linje)]
+    assert len(med_mobil) == 1 and med_mobil[0].startswith("Bildene fra smal skjerm"), med_mobil
+    foerste_gang = [linje for linje in readme.splitlines() if linje.startswith("**Første gang**")]
+    assert len(foerste_gang) == 1
+    # Resten av avsnittet står ordrett: det slutter med setningen før.
+    assert foerste_gang[0].endswith(
+        "«Spill av omvisningen» øverst viser alle sidene, og «Vis meg rundt» viser siden du står på."
+    )
+    assert _avtrykk(foerste_gang[0]) == "88b459b518a85d07"
+
+
+# --- «Med Docker» og «Designen» -----------------------------------------------
+
+
+def test_med_docker_har_kommandoene_adressen_og_setningen():
+    """Samme fakta som før: de to kommandoene, adressen og setningen om
+    nøkkelen og grafikkortet. Ville feilet hvis en av dem falt ut."""
+    linjene = [linje for linje in _til_faglaerer() if linje.startswith("  - Med Docker: ")]
+    assert len(linjene) == 1
+    linja = linjene[0]
+    assert re.findall(r"`(docker [^`]+)`", linja) == [
+        "docker compose up --build demo",
+        "docker compose --profile demo down",
+    ]
+    assert "http://127.0.0.1:8000" in linja
+    assert "gratis nøkkel fra EODHD" in linja
+    assert "grafikkort fra NVIDIA eller en egen nøkkel" in linja
+    # Kortere enn før storyen (66 ord).
+    assert len(linja.split()) < 66
+
+
+def test_designen_sier_hvem_som_tegnet_og_hvem_som_valgte():
+    """Ville feilet hvis underpunktet ikke sa at KI-assistenten tegnet
+    forslaget og skissene, at gruppen valgte og endret, eller mistet lenken."""
+    linjene = [linje for linje in _til_faglaerer() if linje.startswith("  - Designen: ")]
+    assert len(linjene) == 1
+    linja = linjene[0]
+    for ordet in ("KI-assistenten", "forslaget", "skissene", "gruppen valgte", "endret"):
+        assert ordet in linja, ordet
+    assert linja.endswith("[historien om designen](docs/designen.md)")
+    # Kortere enn før storyen (26 ord).
+    assert len(linja.split()) < 26
+
+
+# --- «Status» -------------------------------------------------------------------
+
+
+def test_status_har_tre_knapper_med_de_samme_punktene():
+    """Ville feilet hvis en knapp manglet, het noe annet, sto i en annen
+    rekkefølge, eller et punkt var borte, nytt eller skrevet om."""
+    knappene = _knappene(_status())
+    assert [navn for navn, _ in knappene] == list(PUNKTENE)
+    for navn, innhold in knappene:
+        linjene = innhold.splitlines()
+        assert all(linje.startswith("- ") for linje in linjene), (navn, linjene)
+        assert tuple(_avtrykk(linje) for linje in linjene) == PUNKTENE[navn], navn
+    # Ingen punkter står utenfor knappene.
+    utenfor = re.sub(r"<details>.*?</details>", "", _status(), flags=re.S)
+    assert not [linje for linje in utenfor.splitlines() if linje.startswith("- ")]
+
+
+def test_linja_under_status_har_tallene_fra_listene():
+    """Tallene regnes av listene bak knappene. Ville feilet hvis et punkt kom
+    til eller falt ut uten at tallet i linja fulgte, eller linja ikke sto
+    først under «Status»."""
+    status = _status()
+    lister = {navn: innhold.splitlines() for navn, innhold in _knappene(status)}
+    ferdig, ekstra, neste = (len(lister[navn]) for navn in ("Ferdig", "Ekstra, ferdig", "Neste i v1"))
+    assert neste == 1 and "README-en" in lister["Neste i v1"][0]
+    linja = f"Versjon 1 er ferdig: {ferdig} punkter, {ekstra} ekstra, og README-prøven står igjen."
+    assert status.startswith(f"\n{linja}\n\n<details>\n<summary>Ferdig</summary>\n"), status[:200]
+
+
+def test_avsnittene_under_knappene_staar_synlige_med_lenkene():
+    """Ville feilet hvis avsnittene sto bak en knapp, mistet lenkene til
+    sprintstatusen og planen, eller en setning som ikke står et annet sted i
+    README-en. De to setningene som er tatt ut, står ikke lenger der."""
+    etter = _status().rsplit("\n</details>\n", 1)[1].strip()
+    assert "<details>" not in etter
+    regelen, resten = etter.split("\n\n")
+    assert regelen.startswith("Det som står under «Ekstra», er ikke lovet i briefen")
+    assert resten.startswith("«Ferdig» betyr flettet til main. Rundt appen er dette også ferdig: ")
+    for del_ in (
+        "Hentingen fyller hull i kursserien neste gang den henter.",
+        "Fra 29.10 går hentingen av seg selv hver kveld på en PC i gruppen",
+        "Det som bygges etter demoen, skal vises i begge versjonene.",
+        "Børsmeldinger er ikke med i v1, fordi Euronext ikke ga tillatelse til automatisert henting (plan B).",
+        "](_bmad-output/implementation-artifacts/sprint-status.yaml)",
+        "](_bmad-output/planning-artifacts/epics.md)",
+    ):
+        assert del_ in resten, del_
+    # Tatt ut, fordi de står et annet sted i README-en: «Vis meg rundt» og
+    # kommandoen for dokumenttestene, og raden «Endringer i lista» i tabellen.
+    assert "Hver side har «Vis meg rundt»" not in etter
+    assert "Bare i den ekte versjonen tas endringer i lista i bruk" not in etter
+    readme = _readme()
+    assert "«Vis meg rundt» viser siden du står på" in readme
+    assert "`uv run pytest --dokumentene`" in readme
+    assert (
+        "| Endringer i lista | Tas ikke i bruk, fordi demoen ikke henter | Tas i bruk ved hentingen etter kl. 22 |"
+        in readme
+    )
