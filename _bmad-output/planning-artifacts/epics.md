@@ -551,6 +551,8 @@ Rekkefølgen tas opp igjen etter README-prøven, når farten er kjent. «Egen» 
 
 *Avgjort 2026-10-18 kl. 23:03 (gruppens svar):* bildene av appen står bak en knapp rett under beskrivelsen, i en egen mappe for bilder og video, fordi appen endres hele tiden; de endelige bildene og videoen legges inn før innleveringen (spesifikasjonen 3.3f). Det endrer plassen fra svaret 18.10 kl. 00:20 og svar 4 i spesifikasjonen for 3.4 (11.10) om at bildene bare ligger i `docs/bilder/readme/`.
 
+*Lagt til 2026-12-04 (story 9.31, gruppens svar 03.12 kl. 21:57 og 21:59):* svaret er erstattet for README-en: bildene står ikke lenger bak en knapp under beskrivelsen, men på en egen side, `docs/appen/bilder.md`, som README-en lenker til. Mappa `docs/appen/` og regelen om at bildene bare viser demoen, står.
+
 *Avgjort 2026-10-19 kl. 00:00 (gruppens svar):* når en dag er valgt med «Velg dag», viser hele aksjesiden den dagen: kortene øverst, «Hvorfor signalet ble», KI-teksten og grafen, lest fra det som er lagret for dagen, med et merke øverst og en lenke tilbake til siste børsdag (spesifikasjonen 8.16b). Grunnen: etter 8.16 viste toppen siste børsdag og linja over grafen den valgte dagen, to ulike signaler på samme side. Det utvider svaret 18.10 kl. 21:50.
 
 *Avgjort 2026-10-19 kl. 12:06 (gruppens svar):* stilen flyttes til én CSS-fil nå, som første del av 2.7 (spesifikasjonen 2.7a), før 8.3 og historikken, fordi seks regler står likt i `index.html` og `aksje.html`, og kontrollpunktet i 2.7 sier én layout og én CSS-fil. Det erstatter svarene kl. 11:54 og 11:58 samme dag om at rammen skulle telle som felles stil til en egen PR senere i uka. Historikken blir 2.7b.
@@ -2613,11 +2615,15 @@ tredje. Dockerfilen og `compose.yaml` leveres som før. Bygges i 3.5f.
 
 *Avgjort 2026-10-18 kl. 23:03 (gruppens svar):* bildene av appen står bak en knapp rett under beskrivelsen, i en egen mappe for bilder og video, fordi appen endres hele tiden; de endelige bildene og videoen legges inn før innleveringen (spesifikasjonen 3.3f). Det endrer plassen fra svaret 18.10 kl. 00:20 og svar 4 i spesifikasjonen for 3.4 (11.10) om at bildene bare ligger i `docs/bilder/readme/`.
 
+*Lagt til 2026-12-04 (story 9.31, gruppens svar 03.12 kl. 21:57 og 21:59):* svaret er erstattet for README-en: bildene står ikke lenger bak en knapp under beskrivelsen, men på en egen side, `docs/appen/bilder.md`, som README-en lenker til. Mappa `docs/appen/` og regelen om at bildene bare viser demoen, står.
+
 *Avgjort 2026-10-19 kl. 11:57 (gruppens svar):* ja til flettingen av PR #75, etter at README-en før og etter og begge bildene er sett.
 
 *Lagt til 2026-10-19 kl. 12:19:* bildene av appen står bak knappen «Bilder av appen (demoen)» rett under beskrivelsen, i `docs/appen/`, med bildet av oversikten og et nytt bilde av aksjesiden for KVST, flettet i `208d086`, PR #75 (spesifikasjonen `spec-3-3f-bildene-av-appen-bak-en-knapp.md`).
 
 *Avgjort 2026-11-05 kl. 12:14 og 12:20 (gruppens svar):* toppen av oversikten står synlig under beskrivelsen i README-en, og alle hele bildene, også de nye av børsometeret og Min liste og av oversikten og børsometeret ved 390 px, står bak knappen «Bilder av appen (demoen)». «Dokumentene» under «Til faglærer» deles i korte punkter, raden «Klar» kortes ned, og brukertesten (8.1) står under «Neste i v1».
+
+*Lagt til 2026-12-04 (story 9.31, gruppens svar 03.12 kl. 21:57 og 21:59):* svaret er berørt, uten at bestillingen nevner det: «Til faglærer» står nå rett under beskrivelsen og innholdslinja, og bildet av toppen av oversikten står synlig rett etter «Til faglærer», ikke rett under beskrivelsen. De hele bildene står på `docs/appen/bilder.md`, ikke bak knappen. Hvor bildet av toppen skal stå, er spørsmål 1 i spesifikasjonen for 9.31. *Lagt til 2026-12-04 (gruppens svar kl. 18:21, rådet anbefalte det):* a. Beskrivelsen, «Innhold», «Til faglærer», og så bildet av toppen, som på grenen. Svaret 05.11 kl. 12:14 og 12:20 erstattes bare for plasseringen av bildet.
 
 *Avgjort 2026-10-19 kl. 16:46 (gruppens svar):* ja til flettingen av PR #77, etter at README-en før og etter er sett.
 
@@ -2949,6 +2955,8 @@ Resten ryddes etter alle testene.
 *Avgjort 2026-10-28 kl. 11:19 og 11:23 (gruppens svar):*
 - e) Veiene står hver for seg, som i 3.5g, men tabellen «Demoen og den ekte versjonen» står uten pil under «Innhold», før «Til faglærer», så de to versjonene og hva som er laget, synes med en gang. Kl. 11:19 sto den etter stegene; svaret kl. 11:23 gjelder.
 - f) «Til faglærer» kortes ned i en egen endring etter 3.5g.
+
+*Lagt til 2026-12-04 (story 9.31, gruppens svar 03.12 kl. 21:57 og 21:59):* punkt e er erstattet: tabellen «Demoen og den ekte versjonen» står bak en knapp etter «Til faglærer», ikke uten pil før den. Ankeret og linja over tabellen står synlig. De andre punktene står.
 
 *Lagt til 2026-10-28 kl. 20:01:* 3.5g, «Kom i gang» med fem steg og resten bak piler, er squash-flettet i `27ccf82`, PR #103, låst til head-en `0f91a8f` (spesifikasjonen `spec-3-5g-kortere-kom-i-gang.md`), med a, b, c og e over. Tabellen «Demoen og den ekte versjonen» står uten pil før «Til faglærer», og f står igjen.
 
@@ -6038,3 +6046,19 @@ Som **leser som vil se hvordan designen ble til** vil jeg finne fra README-en hv
 **Avhenger av:** 8.0d, 9.24 og 9.29. **Én økt:** ja.
 
 *Lagt til 2026-12-04:* 9.30 er flettet. PR #190 er squash-flettet i `cf5a699e` 04.12 kl. 00:16, låst til head-en `974c3720` (main flettet inn i grenen), etter instruksjonen 03.12 kl. 21:03 og beskjedene samme kveld i `docs/ai-prompts/2026-12-03.md`. CI var grønn i alle fire jobbene (run 47202819050), med 6955 bestått og 101 hoppet over i jobben `pytest`. Etter gruppens svar 03.12 kl. 21:30 og 21:46 sier `docs/designen.md` at rådet tegnet designtavla etter gruppens bestilling, og at tavla ble laget 29.09 og endret til 13.10. Gjennomgangen med fire roller hadde 1 høy og 4 på middels, og den smale gjennomgangen 1 på middels; alle er rettet, to av dem etter gruppens svar. Ingen kode i `src/` og ingen migrering. Bilder av tavla kommer senere, i en egen liten story.
+
+### Story 9.31: README-en ryddes, så «Til faglærer» står øverst
+
+*Lagt til 2026-12-04, etter instruksjonen 03.12 kl. 22:03 i `docs/ai-prompts/2026-12-04.md` og gruppens svar 03.12 kl. 21:57 og 21:59.* Rådet anbefalte å rydde etter brukertest 2, så README-en bare endres én gang, og gruppen valgte nå. Bildene på en egen side anbefalte rådet. En dokumentstory uten kode i `src/`. Spesifikasjonen står i `_bmad-output/implementation-artifacts/spec-9-31-readme-ryddes.md`.
+
+Som **faglærer eller sensor som åpner repoet** vil jeg se «Til faglærer» rett under beskrivelsen, uten å bla forbi en lang tabell og fjorten bilder, så jeg finner veien inn med en gang.
+
+**Oppfyller:** gruppens svar 03.12 kl. 21:57 og 21:59 · **Begrenses av:** regel 13, 16, 19 og 20; ingen kode i `src/`, ingen tekst fjernes eller skrives om utenom det flyttingen krever, og de fire punktene under «Til faglærer» fra svaret 29.10 står. Svaret 28.10 kl. 11:23 om at tabellen står uten knapp før «Til faglærer», er erstattet
+
+**Kontroll — hva testen ser etter:**
+- «Til faglærer» står rett under beskrivelsen og innholdslinja
+- Tabellen «Demoen og den ekte versjonen» står bak en knapp, med samme innhold, og ankeret og linja over står synlig
+- De 14 bildene står på `docs/appen/bilder.md`, uendret og i samme rekkefølge, med «Tilbake til README» øverst og nederst, og README-en har bildet av toppen og én linje med lenke og antallet
+- **Ville feilet hvis:** et bilde manglet, hadde feil tekst eller sto i feil rekkefølge, et bilde sto igjen i README-en, linja hadde feil antall, «Til faglærer» sto etter tabellen, eller tabellen sto åpent; prøvd med seksten endringer uten å committe
+
+**Avhenger av:** 3.3k, 3.5h, 9.29 og 9.30. **Én økt:** ja.

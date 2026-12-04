@@ -6,76 +6,7 @@ Gruppe G74 (Ai Ai Ai) i IBE160 Programmering med KI, Høgskolen i Molde, høsten
 
 OSE Signal viser 15 aksjer på Oslo Børs som omsettes mye, samlet i én oversikt, og med «Følg en aksje» kan lista ha opptil 18. Tre enkle sjekker – trend, bevegelse og interesse (handelsvolum) – gir hver aksje en signalstyrke fra 0 til 3, så en vanlig sparer kan se hva som har endret seg, og hvorfor. Beregningene gjøres med vanlig programkode, og KI kan forklare signalet med ord. Appen gir ikke råd om å kjøpe eller selge. Versjon 1 er ferdig, og «Ekstra» under «Status» er det som er ferdig utover briefen.
 
-![Toppen av oversikten i demoen, med overskriften, ingressen og «Slik leser du tabellen», med oppdiktede selskaper og kurser («Eksempeltall»), ikke data fra Oslo Børs](docs/appen/oversikten-topp-demo.png)
-*Toppen av oversikten i demoen, med oppdiktede selskaper og kurser («Eksempeltall»).*
-
-<details>
-<summary>Bilder av appen (demoen)</summary>
-
-![Oversikten i demoen, med oppdiktede selskaper og kurser («Eksempeltall»), ikke data fra Oslo Børs](docs/appen/oversikten-demo.png)
-*Oversikten i demoen, med oppdiktede selskaper og kurser («Eksempeltall»).*
-
-![Aksjesiden for Brattfjell Energi (BRFE) i demoen, med kursgrafen, der prikkene med hvit midte og stiplet kant er dagene med signalet regnet i ettertid, og rammen «Signalet forklart»: setningen om hvor lenge signalet har vært slik, setningen om hva hovedindeksen, bransjen og aksjene i lista gjorde samme dag, og KI-teksten, med oppdiktede tall («Eksempeltall»), ikke data fra Oslo Børs](docs/appen/aksjesiden-brfe-demo.png)
-*Aksjesiden for BRFE i demoen, med grafen, der prikkene med stiplet kant er regnet i ettertid, og rammen «Signalet forklart», med setningene om dagene og om samme dag først og KI-teksten under, med oppdiktede tall («Eksempeltall»).*
-
-![«Signalet dag for dag» på aksjesiden for Brattfjell Energi (BRFE) i demoen med september 2026 valgt: månedspilene, lenken «Til oktober 2026» tilbake til måneden for dagen siden viser, og kalenderen med signalet for hver børsdag, der dagene med stiplet kant er regnet i ettertid, med oppdiktede tall («Eksempeltall»), ikke data fra Oslo Børs](docs/appen/signalet-dag-for-dag-demo.png)
-*«Signalet dag for dag» for BRFE i demoen med en eldre måned valgt, med lenken «Til oktober 2026» ved månedspilene, med oppdiktede tall («Eksempeltall»).*
-
-![«Mine notater» på aksjesiden for Brattfjell Energi (BRFE) i demoen: skjemaet, to oppdiktede notater med «Etterpå» og et tenkt kjøp og salg i prosent, med oppdiktede selskaper («Eksempeltall»), ikke data fra Oslo Børs](docs/appen/notatene-brfe-demo.png)
-*«Mine notater» på aksjesiden for BRFE i demoen, med «Etterpå» under hvert notat og et tenkt kjøp og salg, bare i prosent, med oppdiktede selskaper («Eksempeltall»).*
-
-![Spørsmålet før et notat slettes i demoen: «Slett notatet?» for det oppdiktede notatet om Brattfjell Energi (BRFE) fra 22.09. Spørsmålet sier at det tenkte kjøpet og salget slettes også, med knappen «Slett notatet, kjøpet og salget» og «Avbryt», med oppdiktede selskaper («Eksempeltall»), ikke data fra Oslo Børs](docs/appen/slett-notatet-demo.png)
-*Spørsmålet før et notat slettes i demoen, etter «Slett notatet, kjøpet og salget» ved notatet om BRFE fra 22.09, som sier at det tenkte kjøpet og salget slettes også, med oppdiktede selskaper («Eksempeltall»).*
-
-![Investorsiden for Brattfjell Energi (BRFE) i demoen, den man kommer til fra aksjesiden, med logoen, en tegning laget av KI og teksten om at selskapet er oppdiktet, med oppdiktede selskaper («Eksempeltall»), ikke data fra Oslo Børs](docs/appen/investorsiden-brfe-demo.png)
-*Investorsiden for BRFE i demoen, fra boblen nederst på aksjesiden, med «Illustrasjon laget av KI» under tegningen, med oppdiktede selskaper («Eksempeltall»).*
-
-![Børsometeret i demoen, et kart med én rute per aksje etter bransje, farget etter endringen, med oppdiktede selskaper og kurser («Eksempeltall»), ikke data fra Oslo Børs](docs/appen/boersometeret-demo.png)
-*Børsometeret i demoen, med kortene «Mål mot børsen» og «Slik leser du børsometeret» øverst, antallet og snittet under hver bransje, og navnet og endringen i stor skrift i de største rutene, med oppdiktede tall («Eksempeltall»).*
-
-![Min liste i demoen, med de fem aksjene som har stjerne, med oppdiktede selskaper og kurser («Eksempeltall»), ikke data fra Oslo Børs](docs/appen/min-liste-demo.png)
-*Min liste i demoen, med aksjene som har stjerne, med oppdiktede tall («Eksempeltall»).*
-
-![«Din egen liste: kom i gang» i Min liste i demoen: de tre stegene som kort, med «De 15 mest omsatte» og én knapp per bransje i steg 3, og «Følg flere aksjer» med aksjene etter bransje og «Bytt ut» ved hver, med oppdiktede selskaper («Eksempeltall»), ikke data fra Oslo Børs](docs/appen/din-egen-liste-demo.png)
-*«Din egen liste: kom i gang» i Min liste i demoen, med de tre stegene som kort og «De 15 mest omsatte» først i steg 3, og under «Følg flere aksjer» hvor mange av de 18 plassene lista bruker, og «Bytt ut» ved hver aksje, med oppdiktede selskaper («Eksempeltall»).*
-
-![«Følg en aksje» i demoen med bransjen Kraft valgt: antallet, søket, filteret på bransje og målt omsetning, sorteringen og alle som kan følges i en tabell, med «Følg» på hver rad, med oppdiktede selskaper («Eksempeltall»), ikke data fra Oslo Børs](docs/appen/folg-en-aksje-demo.png)
-*«Følg en aksje» i demoen med Kraft valgt og «Mest omsatt først», ordnet etter omsetningen og ikke etter kursen eller signalet, med det valgte i oransje og «ikke målt ennå» der omsetningen ikke er målt, med oppdiktede selskaper («Eksempeltall»).*
-
-![Notatene samlet nederst i Min liste i demoen, det nyeste først, med lenke til aksjen, knappene ved hvert notat og ett åpent tenkt kjøp, med oppdiktede selskaper («Eksempeltall»), ikke data fra Oslo Børs](docs/appen/notatene-min-liste-demo.png)
-*Notatene samlet nederst i Min liste i demoen, det nyeste først, med lenke til aksjen og de samme knappene som på aksjesiden, med oppdiktede selskaper («Eksempeltall»).*
-
-![Panelet «Mine notater» åpent til høyre for oversikten i demoen, med valget av aksje, skjemaet for et nytt notat og notatene, det nyeste først, med oppdiktede selskaper («Eksempeltall»), ikke data fra Oslo Børs](docs/appen/notatpanelet-demo.png)
-*Panelet «Mine notater» i demoen, åpnet med knappen øverst, til høyre for oversikten, med «Flytt til venstre» og «Lukk», et skjema for et nytt notat og alle notatene, med oppdiktede selskaper («Eksempeltall»).*
-
-![Innstillinger i demoen med de tre bryterne «Vis hjelp», «Vis KI-tekst» og «Vis notater», med oppdiktede selskaper («Eksempeltall»), ikke data fra Oslo Børs](docs/appen/innstillinger-demo.png)
-*Innstillinger i demoen, med bryterne «Vis hjelp», «Vis KI-tekst» og «Vis notater» og forklaringen under hver, med oppdiktede selskaper («Eksempeltall»).*
-
-![Første steg i «Vis meg rundt» på oversikten i demoen, «Dagen og perioden», med datoen merket og boksen med «Neste» og «Lukk», med oppdiktede selskaper og kurser («Eksempeltall»), ikke data fra Oslo Børs](docs/appen/vis-meg-rundt-demo.png)
-*«Vis meg rundt» på oversikten i demoen, steg 1 av 7, «Dagen og perioden», med datoen merket og boksen nede til høyre, med oppdiktede tall («Eksempeltall»).*
-
-</details>
-
-Bildene fra smal skjerm, 390 px bred som på en mobil, ligger i [`docs/appen/mobil/`](docs/appen/mobil/). I v1 svarer appen bare på denne maskinen (127.0.0.1), så mobil kanskje kommer senere.
-
 **Innhold:** [Kom i gang](#kom-i-gang) · [Status](#status) · [Tester](#tester) · [Dokumentene](#dokumentene) · [Mappestruktur](#mappestruktur) · [Medlemmer](#medlemmer)
-
-<a name="demoen-og-den-ekte-versjonen"></a>
-
-**Demoen og den ekte versjonen:**
-
-| | Demoen | Den ekte versjonen |
-|---|---|---|
-| Kurser | Oppdiktede selskaper og kurser («Eksempeltall») | Ekte sluttkurser fra Oslo Børs, hentet fra EODHD hver børsdag. Dagens vurdering lagres per aksje |
-| Trenger | Ingen konto og ingen nøkkel | En gratis nøkkel fra EODHD |
-| Klar | Med en gang | Etter første henting, som kan startes når som helst. Før kl. 22 på en børsdag henter den forrige børsdag, og dagens kurser etter kl. 22 trenger da bonuskvote hos EODHD. Børsdagene før får signalet regnet i ettertid av kursene, merket «i ettertid» og uten KI-tekst |
-| KI-tekst | Ferdige tekster for siste dag, også «Børsdagen kort fortalt», laget én gang med Gemma | På: Gemma på maskinen, som vinduet i Windows tilbyr å hente første gang, eller en egen nøkkel til en KI-tjeneste. Uten modell lages ingen tekst, og siden sier hvordan den slås på |
-| Dagen | Fast: fredag 09.10.2026 | Den siste børsdagen som er hentet |
-| Endringer i lista | Tas ikke i bruk, fordi demoen ikke henter | Tas i bruk ved hentingen etter kl. 22 |
-| Notatene | Bare til demoen startes på nytt, fordi demobasen lages på nytt ved hver start | Lagres i basen på maskinen |
-| Neste henting | Står ikke, fordi demoen ikke henter. Omvisningen sier at den ekte versjonen viser den | Bak «Oppdatert» øverst står når nye kurser tidligst kan hentes |
-| Investorsiden | En oppdiktet side i appen, i samme fane | Selskapets egen side, i en ny fane, når appen har adressen |
-| «Åpne eodhd.com» | En side i appen med en tegning laget av KI, fordi demoen ikke trenger nøkkel | Registreringen hos EODHD, i en ny fane |
 
 Til faglærer:
 - Prøv appen: demoen med oppdiktede tall, uten konto og nøkkel, med et dobbeltklikk på «Start demoen» ([Enklest: dobbeltklikk](#enklest-dobbeltklikk-uten-docker)) eller med Docker Desktop etter [steg 1–4](docs/installasjon.md#med-docker-desktop) ([demoen](docs/installasjon.md#demoen)). Prøv gjerne ekte kurser etterpå, med en gratis nøkkel fra EODHD: [den ekte versjonen](#den-ekte-versjonen)
@@ -91,6 +22,35 @@ Til faglærer:
   - [Vurderingsmatrisen for del 1](docs/vurderingsmatrise.md): status per kriterium
 - Prosessen og KI-bruken: [kvalitetssikringen](docs/kvalitetssikring.md), [refleksjonsloggen](docs/reflection-log.md) og [de lagrede KI-promptene](docs/ai-prompts/)
   - Designen: rådet, KI-assistenten i Claude-appen, tegnet designforslaget etter gruppens bestilling og skissene etter gruppens gjennomgang, og gruppen valgte, endret og avviste underveis: [historien om designen](docs/designen.md)
+
+![Toppen av oversikten i demoen, med overskriften, ingressen og «Slik leser du tabellen», med oppdiktede selskaper og kurser («Eksempeltall»), ikke data fra Oslo Børs](docs/appen/oversikten-topp-demo.png)
+*Toppen av oversikten i demoen, med oppdiktede selskaper og kurser («Eksempeltall»).*
+
+Flere bilder: [14 bilder av appen i demoen](docs/appen/bilder.md).
+
+Bildene fra smal skjerm, 390 px bred som på en mobil, ligger i [`docs/appen/mobil/`](docs/appen/mobil/). I v1 svarer appen bare på denne maskinen (127.0.0.1), så mobil kanskje kommer senere.
+
+<a name="demoen-og-den-ekte-versjonen"></a>
+
+**Demoen og den ekte versjonen:**
+
+<details>
+<summary>Vis tabellen med forskjellene</summary>
+
+| | Demoen | Den ekte versjonen |
+|---|---|---|
+| Kurser | Oppdiktede selskaper og kurser («Eksempeltall») | Ekte sluttkurser fra Oslo Børs, hentet fra EODHD hver børsdag. Dagens vurdering lagres per aksje |
+| Trenger | Ingen konto og ingen nøkkel | En gratis nøkkel fra EODHD |
+| Klar | Med en gang | Etter første henting, som kan startes når som helst. Før kl. 22 på en børsdag henter den forrige børsdag, og dagens kurser etter kl. 22 trenger da bonuskvote hos EODHD. Børsdagene før får signalet regnet i ettertid av kursene, merket «i ettertid» og uten KI-tekst |
+| KI-tekst | Ferdige tekster for siste dag, også «Børsdagen kort fortalt», laget én gang med Gemma | På: Gemma på maskinen, som vinduet i Windows tilbyr å hente første gang, eller en egen nøkkel til en KI-tjeneste. Uten modell lages ingen tekst, og siden sier hvordan den slås på |
+| Dagen | Fast: fredag 09.10.2026 | Den siste børsdagen som er hentet |
+| Endringer i lista | Tas ikke i bruk, fordi demoen ikke henter | Tas i bruk ved hentingen etter kl. 22 |
+| Notatene | Bare til demoen startes på nytt, fordi demobasen lages på nytt ved hver start | Lagres i basen på maskinen |
+| Neste henting | Står ikke, fordi demoen ikke henter. Omvisningen sier at den ekte versjonen viser den | Bak «Oppdatert» øverst står når nye kurser tidligst kan hentes |
+| Investorsiden | En oppdiktet side i appen, i samme fane | Selskapets egen side, i en ny fane, når appen har adressen |
+| «Åpne eodhd.com» | En side i appen med en tegning laget av KI, fordi demoen ikke trenger nøkkel | Registreringen hos EODHD, i en ny fane |
+
+</details>
 
 <a name="kom-i-gang"></a>
 
@@ -281,7 +241,7 @@ Hver story som endrer koden, leveres med tester. Det er vårt svar på hvordan K
 - [`docs/bilder/readme/`](docs/bilder/readme/) — de tre skjermbildene i [`docs/installasjon.md`](docs/installasjon.md): [`engine-running.png`](docs/bilder/readme/engine-running.png), [`github-download-zip.png`](docs/bilder/readme/github-download-zip.png) og [`powershell-mappa.png`](docs/bilder/readme/powershell-mappa.png)
 - [`docs/bilder/investorsider/`](docs/bilder/investorsider/) — de 15 tegningene laget av KI til investorsidene i demoen, godkjent 24.10: SVG-ene, forhåndsvisningene, [`LESMEG.md`](docs/bilder/investorsider/LESMEG.md) og [`bobler.json`](docs/bilder/investorsider/bobler.json)
 - [`docs/skisser/2026-11-06/`](docs/skisser/2026-11-06/) — skissene av aksjesiden og børsometeret laget av KI i chatten 06.11, etter gruppens gjennomgang, med oppdiktede selskaper og tall: fem PNG-er og [`docs/skisser/2026-11-06/LESMEG.md`](docs/skisser/2026-11-06/LESMEG.md) med svarene de bygger på. Bygget 07.11 i 8.20a, 8.20b og 3.4h
-- [`docs/appen/`](docs/appen/) — bilder og senere video av appen, bare av demoen, i rekkefølgen i README-en: [`oversikten-topp-demo.png`](docs/appen/oversikten-topp-demo.png), [`oversikten-demo.png`](docs/appen/oversikten-demo.png), [`aksjesiden-brfe-demo.png`](docs/appen/aksjesiden-brfe-demo.png), [`signalet-dag-for-dag-demo.png`](docs/appen/signalet-dag-for-dag-demo.png), [`notatene-brfe-demo.png`](docs/appen/notatene-brfe-demo.png), [`slett-notatet-demo.png`](docs/appen/slett-notatet-demo.png), [`investorsiden-brfe-demo.png`](docs/appen/investorsiden-brfe-demo.png), [`boersometeret-demo.png`](docs/appen/boersometeret-demo.png), [`min-liste-demo.png`](docs/appen/min-liste-demo.png), [`din-egen-liste-demo.png`](docs/appen/din-egen-liste-demo.png), [`folg-en-aksje-demo.png`](docs/appen/folg-en-aksje-demo.png), [`notatene-min-liste-demo.png`](docs/appen/notatene-min-liste-demo.png), [`notatpanelet-demo.png`](docs/appen/notatpanelet-demo.png), [`innstillinger-demo.png`](docs/appen/innstillinger-demo.png) og [`vis-meg-rundt-demo.png`](docs/appen/vis-meg-rundt-demo.png). Bildene ved 390 px ligger i [`docs/appen/mobil/`](docs/appen/mobil/): [`oversikten-390-demo.png`](docs/appen/mobil/oversikten-390-demo.png), [`notatene-brfe-390-demo.png`](docs/appen/mobil/notatene-brfe-390-demo.png), [`investorsiden-brfe-390-demo.png`](docs/appen/mobil/investorsiden-brfe-390-demo.png), [`boersometeret-390-demo.png`](docs/appen/mobil/boersometeret-390-demo.png) og [`folg-en-aksje-390-demo.png`](docs/appen/mobil/folg-en-aksje-390-demo.png)
+- [`docs/appen/`](docs/appen/) — bilder og senere video av appen, bare av demoen, i rekkefølgen på bildesiden, [`docs/appen/bilder.md`](docs/appen/bilder.md): [`oversikten-topp-demo.png`](docs/appen/oversikten-topp-demo.png), [`oversikten-demo.png`](docs/appen/oversikten-demo.png), [`aksjesiden-brfe-demo.png`](docs/appen/aksjesiden-brfe-demo.png), [`signalet-dag-for-dag-demo.png`](docs/appen/signalet-dag-for-dag-demo.png), [`notatene-brfe-demo.png`](docs/appen/notatene-brfe-demo.png), [`slett-notatet-demo.png`](docs/appen/slett-notatet-demo.png), [`investorsiden-brfe-demo.png`](docs/appen/investorsiden-brfe-demo.png), [`boersometeret-demo.png`](docs/appen/boersometeret-demo.png), [`min-liste-demo.png`](docs/appen/min-liste-demo.png), [`din-egen-liste-demo.png`](docs/appen/din-egen-liste-demo.png), [`folg-en-aksje-demo.png`](docs/appen/folg-en-aksje-demo.png), [`notatene-min-liste-demo.png`](docs/appen/notatene-min-liste-demo.png), [`notatpanelet-demo.png`](docs/appen/notatpanelet-demo.png), [`innstillinger-demo.png`](docs/appen/innstillinger-demo.png) og [`vis-meg-rundt-demo.png`](docs/appen/vis-meg-rundt-demo.png). Bildene ved 390 px ligger i [`docs/appen/mobil/`](docs/appen/mobil/): [`oversikten-390-demo.png`](docs/appen/mobil/oversikten-390-demo.png), [`notatene-brfe-390-demo.png`](docs/appen/mobil/notatene-brfe-390-demo.png), [`investorsiden-brfe-390-demo.png`](docs/appen/mobil/investorsiden-brfe-390-demo.png), [`boersometeret-390-demo.png`](docs/appen/mobil/boersometeret-390-demo.png) og [`folg-en-aksje-390-demo.png`](docs/appen/mobil/folg-en-aksje-390-demo.png)
 - [`docs/skjermene/`](docs/skjermene/) — bildene til [`docs/skjermene.md`](docs/skjermene.md), av demoen, ett eller to per story med egen skjerm, 1280 px brede
 - [`_bmad-output/`](_bmad-output/) — Product Brief, plan, krav og sprintstatus
 - [`.github/`](.github/) — testkjøringen og morgensjekken

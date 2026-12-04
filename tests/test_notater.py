@@ -542,8 +542,15 @@ class TestDokumentene:
         # så README-en nevner «Mine notater» ved bildene i knappen (flettingen
         # av main med «Status» 10.11), og hjelpen har et eget avsnitt.
         readme = (ROT / "README.md").read_text(encoding="utf-8")
+        # Story 9.31 (gruppens svar 03.12 kl. 21:57 og 21:59): bildene er flyttet til
+        # docs/appen/bilder.md, som README-en lenker til, så tekstene under bildene
+        # står der. README-en nevner notatene i tabellen om forskjellene.
+        assert "](docs/appen/bilder.md)" in readme and "\n| Notatene |" in readme
+        bildesiden = (ROT / "docs" / "appen" / "bilder.md").read_text(encoding="utf-8")
         # Teksten under bildet, ikke bare alt-teksten (mutant D overlevde først).
-        assert "\n*«Mine notater» på aksjesiden" in readme and "\n*Notatene samlet nederst i Min liste" in readme
+        assert (
+            "\n*«Mine notater» på aksjesiden" in bildesiden and "\n*Notatene samlet nederst i Min liste" in bildesiden
+        )
         assert "### Hva er «Mine notater»?" in (ROT / "docs" / "hjelp.md").read_text(encoding="utf-8")
 
     def test_testene_begynner_uten_notater(self, demobase):

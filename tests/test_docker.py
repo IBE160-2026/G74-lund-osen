@@ -876,7 +876,9 @@ class TestReadme:
         oversikten og aksjesiden i demoen, ligger i docs/appen/ og står i
         knappen «Bilder av appen (demoen)», ikke under «Til faglærer»."""
         tekst = README.read_text(encoding="utf-8")
-        bilder = re.findall(r"!\[([^\]]*)\]\(([^)]+)\)", tekst)
+        # Story 9.31 (gruppens svar 03.12 kl. 21:57 og 21:59): bildene av appen staar paa
+        # docs/appen/bilder.md, saa den leses sammen med README-en.
+        bilder = re.findall(r"!\[([^\]]*)\]\(([^)]+)\)", tekst + _bildesiden())
         merket = [b for _, b in bilder if b.endswith("/actions/workflows/tester.yml/badge.svg")]
         assert merket == ["https://github.com/IBE160-2026/G74-lund-osen/actions/workflows/tester.yml/badge.svg"]
         andre = [(alt, b) for alt, b in bilder if b not in merket]
@@ -946,7 +948,8 @@ class TestReadme:
         # folg-en-aksje-demo.png før, eller sto med den gamle stien.
         rekkefoelgen = [TOPPEN_AV_OVERSIKTEN, *BILDENE_I_KNAPPEN, MOBILMAPPA, *BILDENE_PAA_MOBIL]
         lenker = re.findall(r"\[`[^`]+`\]\(([^)]+)\)", punkt)
-        assert lenker == ["docs/appen/", *rekkefoelgen], lenker
+        # Story 9.31 (gruppens svar 03.12 kl. 21:57 og 21:59): og lenken til bildesiden, som har rekkefølgen.
+        assert lenker == ["docs/appen/", "docs/appen/bilder.md", *rekkefoelgen], lenker
 
 
 BILDEFILER = {".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg"}
@@ -2381,7 +2384,8 @@ class TestSkjermbildet:
     docs/appen/ og i knappen «Bilder av appen (demoen)»."""
 
     def _bildet(self) -> tuple[str, str]:
-        tekst = README.read_text(encoding="utf-8")
+        # Story 9.31 (gruppens svar 03.12 kl. 21:57 og 21:59): bildet staar paa docs/appen/bilder.md.
+        tekst = _bildesiden()
         treff = [(a, s) for a, s in re.findall(r"!\[([^\]]*)\]\(([^)]+)\)", tekst) if s == SKJERMBILDET]
         assert len(treff) == 1, treff
         return treff[0]
@@ -2414,7 +2418,8 @@ class TestSkjermbildet:
 
     def test_teksten_under_bildet_sier_at_det_er_demoen(self):
         """Alt-teksten vises ikke naar bildet lastes (3.3b, BH6)."""
-        tekst = README.read_text(encoding="utf-8")
+        # Story 9.31 (gruppens svar 03.12 kl. 21:57 og 21:59): bildet staar paa docs/appen/bilder.md.
+        tekst = _bildesiden()
         etter = tekst.split(SKJERMBILDET + ")\n", 1)[1].split("\n", 1)[0]
         assert etter == "*Oversikten i demoen, med oppdiktede selskaper og kurser («Eksempeltall»).*"
 
@@ -2432,11 +2437,15 @@ class TestSkjermbildet:
     def test_bildet_staar_i_knappen_og_ikke_under_til_faglaerer(self):
         """Story 3.3f: bildet står i knappen «Bilder av appen (demoen)» før
         «Innhold», og ikke lenger under «Til faglærer». Ville feilet med
-        bildet der det sto før."""
+        bildet der det sto før.
+
+        Story 9.31 (gruppens svar 03.12 kl. 21:57 og 21:59): bildet står på bildesiden,
+        ikke i README-en, og linja med lenken dit står etter «Til faglærer».
+        Ville feilet med bildet igjen i README-en, eller uten linja."""
         tekst = README.read_text(encoding="utf-8")
-        knappen = tekst.split("<summary>Bilder av appen (demoen)</summary>", 1)[1].split("</details>", 1)[0]
-        assert SKJERMBILDET in knappen
-        assert tekst.index(SKJERMBILDET) < tekst.index("**Innhold:**") < tekst.index("Til faglærer:")
+        assert SKJERMBILDET in _knappen_med_bildene()
+        assert SKJERMBILDET not in tekst.split("\n## Mappestruktur\n", 1)[0]
+        assert tekst.index("**Innhold:**") < tekst.index("Til faglærer:") < tekst.index(BILDELINJEN)
 
 
 class TestAksjesidebildet:
@@ -2476,13 +2485,35 @@ VIDEOFILER = {".mp4", ".webm", ".mov"}
 SYSTEMFILER = {"Thumbs.db", ".DS_Store", "desktop.ini"}
 
 
+# Story 9.31 (gruppens svar 03.12 kl. 21:57 og 21:59): bildene i knappen «Bilder av appen (demoen)» er
+# flyttet uendret, med bildetekstene, til en egen side i docs/appen/, med «Tilbake til
+# README» øverst og nederst. README-en har linja med lenken dit, med antallet bilder.
+BILDESIDEN = ROT / "docs" / "appen" / "bilder.md"
+TILBAKE_TIL_README = "[Tilbake til README](../../README.md)"
+AVTRYKK_AV_BILDENE = "e306938820ecaaaa7ebb073c5069c444c0f5f4eff9116c2e5f736b0b1f645954"
+BILDELINJEN = "Flere bilder: [14 bilder av appen i demoen](docs/appen/bilder.md)."
+
+
+def _bildesiden() -> str:
+    """Siden med bildene, med stiene regnet fra rota, slik de sto i README-en.
+    Paa siden staar de regnet fra docs/appen/, saa bare filnavnet staar der."""
+    tekst = BILDESIDEN.read_text(encoding="utf-8")
+    assert tekst.count(TILBAKE_TIL_README) == 2, "«Tilbake til README» skal staa oeverst og nederst"
+    assert "](docs/appen/" not in tekst, "stiene paa siden regnes fra docs/appen/"
+    return re.sub(r"\]\(([^)/]+\.png)\)", r"](docs/appen/\1)", tekst)
+
+
 def _knappen_med_bildene() -> str:
-    """Innholdet i knappen «Bilder av appen (demoen)», mellom <summary> og
-    </details>."""
-    tekst = README.read_text(encoding="utf-8")
-    deler = tekst.split("<summary>Bilder av appen (demoen)</summary>\n", 1)
-    assert len(deler) == 2, "knappen «Bilder av appen (demoen)» mangler"
-    return deler[1].split("</details>", 1)[0]
+    """Bildene som sto i knappen «Bilder av appen (demoen)». Story 9.31 (gruppens svar 03.12 kl. 21:57 og 21:59):
+    de staar paa docs/appen/bilder.md, mellom innledningen og «Tilbake til
+    README» nederst. Navnet paa hjelperen er det gamle, saa testene under
+    leser det samme som foer."""
+    foer, midten, etter = _bildesiden().split(TILBAKE_TIL_README)
+    assert foer.rstrip("\n").endswith("\n# Bilder av appen (demoen)"), foer[-80:]
+    assert etter.strip() == "", etter
+    innledningen, bildene = midten.strip("\n").split("\n\n", 1)
+    assert not innledningen.startswith("!["), innledningen
+    return "\n" + bildene + "\n\n"
 
 
 def _bildene(del_: str) -> list[tuple[str, str, str]]:
@@ -2503,19 +2534,30 @@ class TestBildeneAvAppen:
         tekst = README.read_text(encoding="utf-8")
         beskrivelse = next(a for a in tekst.split("\n\n") if a.startswith("OSE Signal viser"))
         etter = tekst.split(beskrivelse + "\n\n", 1)[1]
+        # Story 9.31 (gruppens svar 03.12 kl. 21:57 og 21:59): «Innhold» og «Til faglærer» står rett
+        # under beskrivelsen. Så kommer toppen av oversikten, linja med lenken til
+        # bildesiden, linja om bildene ved 390 px, og tabellen bak en knapp. Ville feilet
+        # hvis «Til faglærer» sto lenger ned, bildet av toppen manglet, linja manglet
+        # eller hadde feil antall, eller knappen med bildene sto igjen i README-en.
+        assert etter.startswith("**Innhold:** "), etter[:80]
+        etter = etter.split("\n\n", 1)[1]
+        assert etter.startswith("Til faglærer:\n"), etter[:80]
+        etter = etter.split("\n\n", 1)[1]
         toppen, etter = etter.split("\n\n", 1)
         alt, sti, under = re.fullmatch(r"!\[([^\]]*)\]\(([^)]+)\)\n(.*)", toppen).groups()
         assert sti == TOPPEN_AV_OVERSIKTEN and (ROT / sti).is_file(), sti
         assert "i demoen" in alt and "«Eksempeltall»" in alt and "ikke data fra Oslo Børs" in alt, alt
         assert under.startswith("*Toppen av oversikten i demoen") and "«Eksempeltall»" in under, under
-        assert etter.startswith("<details>\n<summary>Bilder av appen (demoen)</summary>\n\n"), etter[:80]
-        # Story 3.3k: knappen med bildene ved 390 px står rett etter, og så «Innhold».
-        # Ville feilet hvis den sto et annet sted, eller «Innhold» kom mellom dem.
-        etter = etter.split("</details>\n\n", 1)[1]
-        # Story 9.19 (gruppens svar 17.11 kl. 18:26): linja om mappa med bildene ved
-        # 390 px står rett etter knappen, i stedet for en knapp til, og så «Innhold».
-        # Ville feilet med knappen igjen, uten linja, eller med linja et annet sted.
-        assert etter.startswith(MOBILLINJEN + "\n\n**Innhold:** "), etter[:200]
+        assert etter.startswith(BILDELINJEN + "\n\n" + MOBILLINJEN + "\n\n" + TABELLEN + TABELLKNAPPEN), etter[:300]
+        assert "<summary>Bilder av appen (demoen)</summary>" not in tekst
+        assert f"[{len(BILDENE_I_KNAPPEN)} bilder av appen i demoen" in BILDELINJEN
+        # Siden med bildene har «Tilbake til README» øverst og nederst.
+        siden = BILDESIDEN.read_text(encoding="utf-8")
+        assert (
+            siden.split("\n---\n", 1)[1].strip("\n").startswith("# Bilder av appen (demoen)\n\n" + TILBAKE_TIL_README)
+        )
+        assert siden.rstrip("\n").endswith("\n\n" + TILBAKE_TIL_README)
+        assert (BILDESIDEN.parent / "../../README.md").resolve() == README.resolve()
         # Lukket som de andre knappene: ingen <details> i README-en er åpen.
         # Story 3.5i: heller ikke i docs/installasjon.md, der pilene står.
         for del_ in (tekst, _installasjonen()):
@@ -2544,6 +2586,12 @@ class TestBildeneAvAppen:
             assert "i demoen" in alt and "«Eksempeltall»" in alt and "ikke data fra Oslo Børs" in alt, alt
             assert under.startswith("*") and under.endswith("*"), under
             assert "i demoen" in under and "oppdiktede" in under and "«Eksempeltall»" in under, under
+        # Story 9.31 (gruppens svar 03.12 kl. 21:57 og 21:59): bildene, alt-tekstene og tekstene under er
+        # flyttet uendret. Avtrykket er av blokka slik den sto i README-en på 001726e0,
+        # med stiene regnet fra rota. Endres et bilde eller en tekst, settes det på nytt.
+        import hashlib
+
+        assert hashlib.sha256(knappen.strip("\n").encode("utf-8")).hexdigest() == AVTRYKK_AV_BILDENE
         # Ingen andre bilder i knappen, og ingen andre ord enn bildene.
         rest = re.sub(r"^!\[[^\]]*\]\([^)]+\)\n\*[^\n]*\*$", "", knappen, flags=re.MULTILINE)
         assert rest.strip() == "", rest
@@ -2558,7 +2606,10 @@ class TestBildeneAvAppen:
         # Story 9.19 (gruppens svar 17.11 kl. 18:26): knappen er borte, og linja lenker
         # bare til mappa, ikke til et bilde.
         assert tekst.count(MOBILLINJEN) == 1
-        uten_knappen = tekst.replace(_knappen_med_bildene(), "").replace(MOBILLINJEN, "")
+        # Story 9.31 (gruppens svar 03.12 kl. 21:57 og 21:59): bildene står på docs/appen/bilder.md, og
+        # README-en har bare linja med lenken dit. Ville feilet med et bilde igjen.
+        assert tekst.count(BILDELINJEN) == 1
+        uten_knappen = tekst.replace(BILDELINJEN, "").replace(MOBILLINJEN, "")
         assert "docs/appen/" in uten_knappen.split("\n## Mappestruktur\n", 1)[1]
         assert "](docs/appen/" not in uten_knappen.split("\n## Mappestruktur\n", 1)[0]
         # Story 3.5i: heller ikke i docs/installasjon.md.
@@ -2567,13 +2618,17 @@ class TestBildeneAvAppen:
     def test_mappa_har_bare_bilder_og_video_av_appen(self):
         """Regel 16: bare bilder og video av demoen. Ville feilet med en annen
         fil i docs/appen/, en undermappe, eller et bilde i mappa som ikke står
-        i knappen."""
+        i knappen. Story 9.31 (gruppens svar 03.12 kl. 21:57 og 21:59): og
+        siden med bildene, bilder.md, som er den eneste tekstfila der."""
         mappe = ROT / "docs" / "appen"
         # Story 3.3k (svaret 12.11 kl. 17:09): bildene ved 390 px i undermappa mobil/,
         # og ingen andre undermapper. Ville feilet med et bilde ved 390 px utenfor
         # mobil/, et annet bilde i mobil/ eller en mappe til.
         mobil = ROT / MOBILMAPPA
-        filer = [p for p in mappe.rglob("*") if p.name not in SYSTEMFILER and p != mobil]
+        # Story 9.31 (gruppens svar 03.12 kl. 21:57 og 21:59): siden med bildene, bilder.md, ligger i mappa.
+        # Ville feilet med en annen tekstfil der, eller uten siden.
+        assert BILDESIDEN.is_file()
+        filer = [p for p in mappe.rglob("*") if p.name not in SYSTEMFILER and p not in (mobil, BILDESIDEN)]
         assert mobil.is_dir()
         assert all(p.is_file() and p.parent in (mappe, mobil) for p in filer), filer
         assert all(p.suffix.lower() in (BILDEFILER | VIDEOFILER) - {".svg"} for p in filer), filer
@@ -2841,16 +2896,23 @@ PILENE_I_KOM_I_GANG = (
 TABELLEN = '<a name="demoen-og-den-ekte-versjonen"></a>\n\n**Demoen og den ekte versjonen:**\n\n'
 
 
+# Story 9.31 (gruppens svar 03.12 kl. 21:57 og 21:59): tabellen staar bak en knapp rett under
+# ankeret og linja «Demoen og den ekte versjonen:», som staar synlig som foer.
+TABELLKNAPPEN = "<details>\n<summary>Vis tabellen med forskjellene</summary>\n\n"
+
+
 def _tabellen() -> str:
-    """Tabellen «Demoen og den ekte versjonen» oeverst i README-en, med
-    ankeret og linja over, til «Til faglærer»."""
+    """Tabellen «Demoen og den ekte versjonen» i README-en, foer «Kom i
+    gang», uten ankeret, linja over og knappen den staar bak."""
     tekst = README.read_text(encoding="utf-8")
     assert tekst.count(TABELLEN) == 1, "tabellen mangler eller staar to ganger"
     resten = tekst.split(TABELLEN, 1)[1]
-    # Gjennomgangen etter cc7f587 (ECH1): uten «Til faglærer» etter tabellen
-    # ville resten av README-en blitt lest som tabellen.
-    assert "\n\nTil faglærer:\n" in resten, "«Til faglærer» mangler etter tabellen"
-    return resten.split("\n\nTil faglærer:\n", 1)[0]
+    assert resten.startswith(TABELLKNAPPEN), "knappen med tabellen mangler rett under linja"
+    resten = resten[len(TABELLKNAPPEN) :]
+    # Gjennomgangen etter cc7f587 (ECH1): uten slutten paa knappen ville
+    # resten av README-en blitt lest som tabellen.
+    assert "\n\n</details>\n" in resten, "knappen med tabellen er ikke lukket"
+    return resten.split("\n\n</details>\n", 1)[0]
 
 
 def _seksjon(navn: str) -> str:
@@ -3734,32 +3796,31 @@ class TestReadmeForNybegynnere:
         # Story 3.3f: knappen med bildene telles som ett avsnitt.
         topp = re.sub(r"<details>.*?</details>", "<details>", topp, flags=re.DOTALL)
         avsnitt = [a.strip() for a in topp.split("\n\n") if a.strip()]
-        # Gruppen 16.10 kl. 21:38: skjermbildet under «Til faglærer» er tatt
-        # ut, så «Til faglærer» er igjen siste avsnitt før «Kom i gang».
-        # Story 3.3e (gruppens svar 18.10 kl. 00:20): bildet av oversikten
-        # står igjen rett under «Til faglærer», som i 3.3b. Story 3.3f
-        # (gruppens svar 18.10 kl. 23:03): bildene står i knappen rett under
-        # beskrivelsen, og «Til faglærer» er igjen siste avsnitt.
-        assert avsnitt[-1].startswith("Til faglærer:"), avsnitt[-1]
-        assert SKJERMBILDET not in avsnitt[-1]
-        # Gruppens svar 28.10 kl. 11:19 og 11:23 (e): tabellen «Demoen og den
-        # ekte versjonen» står mellom «Innhold» og «Til faglærer», med
-        # ankeret og linja over.
-        assert avsnitt[-2].startswith("| | Demoen | Den ekte versjonen |"), avsnitt[-2]
-        assert avsnitt[-3] == "**Demoen og den ekte versjonen:**", avsnitt[-3]
-        assert avsnitt[-4] == '<a name="demoen-og-den-ekte-versjonen"></a>', avsnitt[-4]
-        # Story 3.3d, punkt f: «Innhold» står rett under beskrivelsen, og fra
-        # 3.3f rett under knappen.
-        assert avsnitt[-5].startswith("**Innhold:** "), avsnitt[-5]
-        # Story 3.3k: knappen med bildene ved 390 px rett etter den første.
-        # Story 9.19 (gruppens svar 17.11 kl. 18:26): i stedet for den står linja som
-        # lenker til mappa med bildene ved 390 px.
-        assert avsnitt[-6] == MOBILLINJEN, avsnitt[-6]
-        assert avsnitt[-7] == "<details>", avsnitt[-7]
-        # Gruppens svar 05.11 kl. 12:14: toppen av oversikten mellom
-        # beskrivelsen og knappen.
-        assert avsnitt[-8].startswith("![Toppen av oversikten i demoen"), avsnitt[-8]
+        # Gruppen 16.10 kl. 21:38, story 3.3e, 3.3f, 3.3k og 9.19, og gruppens svar
+        # 28.10 kl. 11:19 og 11:23 (e) ga rekkefølgen som sto til 04.12: beskrivelsen,
+        # toppen av oversikten, knappen med bildene, linja om 390 px, «Innhold»,
+        # tabellen og «Til faglærer» sist. Toppen av oversikten sto synlig rett under
+        # beskrivelsen etter gruppens svar 05.11 kl. 12:14 og 12:20; den står nå rett
+        # etter «Til faglærer», etter gruppens svar 04.12 kl. 18:21 (a): svaret 05.11
+        # er erstattet bare for plasseringen av bildet.
+        # Story 9.31 (gruppens svar 03.12 kl. 21:57 og 21:59): «Til faglærer» står rett under
+        # beskrivelsen og «Innhold». Etter den står toppen av oversikten, linja med
+        # lenken til bildesiden, linja om 390 px, og tabellen bak en knapp, som er
+        # siste avsnitt før «Kom i gang». Ville feilet med en annen rekkefølge, et
+        # avsnitt til, eller uten et av dem.
+        assert avsnitt[-1] == "<details>", avsnitt[-1]
+        assert avsnitt[-2] == "**Demoen og den ekte versjonen:**", avsnitt[-2]
+        assert avsnitt[-3] == '<a name="demoen-og-den-ekte-versjonen"></a>', avsnitt[-3]
+        assert avsnitt[-4] == MOBILLINJEN, avsnitt[-4]
+        assert avsnitt[-5] == BILDELINJEN, avsnitt[-5]
+        assert avsnitt[-6].startswith("![Toppen av oversikten i demoen"), avsnitt[-6]
+        assert avsnitt[-7].startswith("Til faglærer:"), avsnitt[-7]
+        assert SKJERMBILDET not in avsnitt[-7]
+        assert avsnitt[-8].startswith("**Innhold:** "), avsnitt[-8]
         assert avsnitt[-9].startswith("OSE Signal viser"), avsnitt[-9]
+        # Det eneste bak en knapp før «Kom i gang» er tabellen.
+        assert tekst.split(kom_i_gang, 1)[0].count("<details>") == 1
+        assert _tabellen().startswith("| | Demoen | Den ekte versjonen |")
         assert "\n## " not in topp
 
     def test_status_uten_storynumre_og_uten_kommando(self):
@@ -4127,7 +4188,8 @@ class TestReadmeForNybegynnere:
         # Story 3.3k: 52, med folg-en-aksje-demo.png, de to nye bildene og docs/appen/mobil/.
         # Story 9.21 (gruppens svar 17.11 kl. 22:18): 54, med de to nye bildene.
         # Story 9.26: 56, med docs/skjermene/ og docs/skjermene.md.
-        assert len(re.findall(r"\]\(", del_)) == len(lenker) == 56, lenker
+        # Story 9.31 (gruppens svar 03.12 kl. 21:57 og 21:59): 57, med bildesiden docs/appen/bilder.md.
+        assert len(re.findall(r"\]\(", del_)) == len(lenker) == 57, lenker
         sporet = _git_sporet()
         for tekst, maal in lenker:
             # Maalet er stien i teksten, relativ og uten «..» (BH4, ECH3).
@@ -4654,7 +4716,8 @@ AVTRYKK_I_PILENE = {
     # Story 9.21 (gruppens svar 17.11 kl. 22:18, regel 19): de to nye bildene i punktet for
     # docs/appen/, i rekkefølgen fra README-en. Var 6c588c03....
     # Story 9.26 (regel 19): docs/skjermene/ med bildene til siden med skjermene. Var 2d8615fb....
-    "Mappestruktur": "9032907be92b62455d6e7d37638e85b361d298c241b730bcd48af43cfe455b98",
+    # Story 9.31 (regel 19): lenken til bildesiden i punktet for docs/appen/. Var 9032907b....
+    "Mappestruktur": "20112b4025fc526b5a931cfc136ccde6838557e8aeac3da60f29196756badbd3",
 }
 
 # Story 3.5g (gruppens svar 26.10 kl. 23:00): sha256 av innholdet i de nye
@@ -4917,6 +4980,9 @@ class TestReadmeBakPiler:
         # i README-en sto.
         lenker = Counter(re.sub(r"^docs/installasjon\.md#", "#", m) for m in re.findall(r"\]\(([^)\s]+)\)", readme))
         lenker += Counter(_fra_rota(m) for m in re.findall(r"\]\(([^)\s]+)\)", installasjonen))
+        # Story 9.31 (gruppens svar 03.12 kl. 21:57 og 21:59): bildene av appen lenkes fra
+        # docs/appen/bilder.md, med stiene regnet fra rota som før.
+        lenker += Counter(re.findall(r"\]\(([^)\s]+)\)", _bildesiden()))
         assert not Counter(LENKENE_FOER_3_3H) - lenker, Counter(LENKENE_FOER_3_3H) - lenker
         # Ankrene lenkene går til, finnes én gang i fila de står i.
         for maal in LENKENE_FOER_3_3H:
@@ -5247,9 +5313,15 @@ class TestHovedveien:
         assert tabellen.splitlines()[1] == "|---|---|---|"
         assert all(l.count("|") == 4 for l in tabellen.splitlines()), tabellen
         synlig = _utenfor_pilene(tekst)
-        assert TABELLEN + tabellen in synlig
+        # Story 9.31 (gruppens svar 03.12 kl. 21:57 og 21:59): svaret 28.10 kl. 11:23 om at tabellen
+        # står uten pil før «Til faglærer», er erstattet. Tabellen står bak en knapp
+        # etter «Til faglærer», med ankeret og linja over synlig, og med samme innhold.
+        # Ville feilet hvis tabellen sto åpent, ankeret eller linja sto bak knappen,
+        # eller tabellen sto før «Til faglærer» eller etter «Kom i gang».
+        assert TABELLEN + TABELLKNAPPEN + tabellen + "\n\n</details>\n" in tekst
+        assert TABELLEN.strip("\n") in synlig and tabellen not in synlig
         i = tekst.index(TABELLEN)
-        assert tekst.index("**Innhold:**") < i < tekst.index("\nTil faglærer:\n") < tekst.index("\n## Kom i gang")
+        assert tekst.index("**Innhold:**") < tekst.index("\nTil faglærer:\n") < i < tekst.index("\n## Kom i gang")
         assert tekst.count("| | Demoen | Den ekte versjonen |") == 1
         # Story 3.5i: pilene staar i docs/installasjon.md, og lenken gaar til
         # tabellen i README-en.
