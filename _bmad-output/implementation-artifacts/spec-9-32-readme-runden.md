@@ -2,7 +2,7 @@
 title: 'Story 9.32: README-runden etter 9.31, med kortere tabell, «Status» og underpunkter'
 type: 'docs'
 created: '2026-12-04'
-status: 'in-progress'
+status: 'review'
 route: 'dispatch'
 baseline_commit: '16b5fb47'
 context:
@@ -85,6 +85,121 @@ bare for disse endringene, med en kommentar om svaret, og hver prøves mot det
 den låste. En ny testfil feiler før rettingen. Storyen føres i `epics.md`,
 sprintstatusen, `docs/skjermene.md` og `docs/vurderingsmatrise.md`.
 
+## Det som ble gjort (04.12)
+
+**Testene først** (`aa55416c`). `tests/test_readme_runden_9_32.py` har 9
+tester, og 9 av 9 feilet før rettingen (kjørt kl. 20:41 på README-en fra
+`16b5fb47`). Radene i tabellen og punktene i «Status» er låst med avtrykk av
+linjene slik de sto på `16b5fb47`, så ingen kan skrives om uten at en test
+feiler. Tallene i linja under «Status» regnes av listene bak knappene.
+
+**README-en** (`40cc140a`), 24 linjer inn og 12 ut, fra 264 til 276 linjer:
+
+1. **Tabellen:** Kurser, Trenger og KI-tekst står i en tabell rett under linja
+   «**Demoen og den ekte versjonen:**», og de sju andre i en tabell med samme
+   hode bak knappen «Vis alle forskjellene», i rekkefølgen de sto. Ingen celle
+   er endret, og ankeret står som før.
+2. **Mobil:** setningen «Mobil kommer kanskje senere, fordi appen bare svarer
+   på denne maskinen.» er tatt ut av avsnittet «Første gang». Resten av
+   avsnittet står ordrett, og linja om bildene fra smal skjerm står.
+3. **«Med Docker»** er 53 ord, mot 66: de to kommandoene, adressen, linja
+   `Serving on …`, «Stopp med Ctrl+C» og setningen om nøkkelen fra EODHD og
+   grafikkortet eller en egen nøkkel står. Tatt ut: «som bare betyr at demoen
+   kjører», «til en KI-tjeneste, som installasjonen sier» og det andre
+   «trenger».
+4. **«Designen»** er 17 ord, mot 26: «KI-assistenten i Claude-appen tegnet
+   designforslaget og skissene, og gruppen valgte og endret», med lenken.
+   Tatt ut: ordet «rådet», «etter gruppens bestilling», «etter gruppens
+   gjennomgang» og «og avviste underveis».
+5. **«Status»:** linja «Versjon 1 er ferdig: 8 punkter, 8 ekstra, og
+   README-prøven står igjen.» erstatter den første setningen, og «Ferdig»,
+   «Ekstra, ferdig» og «Neste i v1» står bak hver sin knapp med de samme
+   punktene, ordrett. De to avsnittene under står synlige. Se tabellen under
+   for hver setning.
+
+**Setningene under listene i «Status».** For hver setning er det slått opp om
+det den sier, står et annet sted i README-en (regel 3). Bare det som står et
+annet sted, er tatt ut.
+
+| Setningen | Utfall | Hvor det ellers står |
+|---|---|---|
+| Den første setningen i «Status»: «Versjon 1 er ferdig, og listene under viser det som er ferdig på main. «Ekstra, ferdig» er det som er ferdig utover briefen, og prøven av README-en på en ren maskin står under «Neste i v1» til den er tatt.» | Erstattet av den nye linja, som bestillingen sier | Beskrivelsen øverst: «Versjon 1 er ferdig, og «Ekstra» under «Status» er det som er ferdig utover briefen.» Prøven står bak knappen «Neste i v1» |
+| «Det som står under «Ekstra», er ikke lovet i briefen og kommer bare med hvis det er ferdig og testet før README-prøven, senest én uke før innleveringen.» | Beholdt ordrett | Fristen «senest én uke før innleveringen» står ikke noe annet sted. Se spørsmål 1 |
+| ««Ferdig» betyr flettet til main.» | Beholdt | – |
+| «Rundt appen er dette også ferdig: brukertesten med én person, README-en med demoen først og installasjonen med bilder i en egen fil, ruff i CI og i testene, den oppdaterte kvalitetssikringen og et ryddigere repo uten kopien av BMAD-skillene.» | Beholdt ordrett | Brukertesten står under «Til faglærer» og ruff under «Tester», men at installasjonen har bilder i en egen fil, at kvalitetssikringen er oppdatert, og at kopien av BMAD-skillene er tatt ut, står ikke noe annet sted. Se spørsmål 1 |
+| «Hver side har «Vis meg rundt», …» | Tatt ut | «Til faglærer», «Hovedflyten i demoen»: ««Vis meg rundt» viser siden du står på», og avsnittet «Første gang» i «Kom i gang» |
+| «… testene for dokumentene kjøres med én kommando, …» | Tatt ut | «Tester»: «Er bare dokumentene endret, kjører `uv run pytest --dokumentene` testene som leser README-en …» |
+| «… og hentingen fyller hull i kursserien neste gang den henter.» | Beholdt, som egen setning: «Hentingen fyller hull i kursserien neste gang den henter.» | Står ikke noe annet sted |
+| «Fra 29.10 går hentingen av seg selv hver kveld på en PC i gruppen, og etterpå måler den omsetningen for andre aksjer på Oslo Børs med kallene som er igjen av dagen.» | Beholdt ordrett | At målingen går etter hentingen med kallene som er igjen, står ikke noe annet sted. Se spørsmål 1 |
+| «Det som bygges etter demoen, skal vises i begge versjonene.» | Beholdt | Står ikke noe annet sted |
+| «Bare i den ekte versjonen tas endringer i lista i bruk ved hentingen etter kl. 22; demoen henter ikke, og sier at en endring ikke tas i bruk der.» | Tatt ut | Tabellen «Demoen og den ekte versjonen», raden «Endringer i lista»: «Tas ikke i bruk, fordi demoen ikke henter» og «Tas i bruk ved hentingen etter kl. 22». At demoen sier det på siden, står ikke i raden |
+| «Børsmeldinger er ikke med i v1, fordi Euronext ikke ga tillatelse til automatisert henting (plan B).» | Beholdt | – |
+| «Detaljene står i sprintstatusen og i planen.», med de to lenkene | Beholdt | – |
+
+**Eldre tester som er endret,** hver med kommentaren «Story 9.32 (gruppens
+svar 04.12 kl. 18:42–18:48): …», og svaret de låste:
+
+| Testen | Hva som er endret | Eldre svar |
+|---|---|---|
+| `TABELLKNAPPEN`, `_tabellen` og den nye `_tabelldelene` i `tests/test_docker.py` | Knappen heter «Vis alle forskjellene», og tabellen leses som den synlige delen og delen bak knappen | 03.12 kl. 21:57 og 21:59 (9.31): hele tabellen bak «Vis tabellen med forskjellene» |
+| `test_tabellen_staar_uten_pil_foer_til_faglaerer` | Tre rader synlige, sju bak knappen, hodet to ganger, hver rad én gang, og «Klar» etter «KI-tekst» i rekkefølgen | 03.12 (9.31), og 12.11 kl. 16:24 (8.26, tillegg 23) om rekkefølgen |
+| `test_til_faglaerer_og_kom_i_gang_foer_status` og testen for toppen (`BILDELINJEN … TABELLEN`) | Den synlige tabellen er ett avsnitt til mellom linja og knappen | 03.12 (9.31) |
+| `_statuslister` og `test_status_uten_storynumre_og_uten_kommando` | Listene leses fra knappene, og «Status» begynner med linja med tallene | 16.10 kl. 21:53–21:58 (3.3d) om listene i fet skrift, og 12.11 kl. 16:23 (8.26, tillegg 23) om den første setningen |
+| `test_status_om_endringer_i_lista_i_demoen` og `_tabellraden` i `tests/test_vis_meg_rundt_8_26.py` | Setningen står ikke i «Status», og raden «Endringer i lista» har de to cellene | 12.11 kl. 16:23 (8.26, tillegg 23) |
+| `test_readme_og_hjelpen_nevner_omvisningen` i `tests/test_omvisningen_8_25.py` | «Ekstra, ferdig» finnes ved knappen | Ingen: bare hvor lista finnes |
+| `test_readme_og_installasjonen` i `tests/test_ikonet_og_snarveien_3_6.py` | Setningen om mobil står ikke i «Første gang», og linja om bildene har den én gang | 17.11 kl. 18:26 (9.19) |
+
+Daterte linjer er ført i `epics.md` ved 8.26, 9.19 og 9.31 (`f957ba63`).
+Svaret 16.10 om listene i fet skrift har ingen egen datert linje: det står i
+kommentaren i `_statuslister` og her. `tests/test_uklare_krav_9_29.py`,
+`tests/test_designen_9_30.py` og `test_dobbeltklikket_staar_foerst_og_ikke_bak_en_pil`
+er ikke endret og består. Ingen avtrykk i `tests/test_docker.py` måtte settes
+på nytt.
+
+**Prøvene.** Ti endringer i README-en, én om gangen og uten å committe, kjørt
+kl. 20:46–20:51 mot den nye fila og testene som leser README-en i
+`test_docker.py`, `test_vis_meg_rundt_8_26.py`, `test_readme.py`,
+`test_uklare_krav_9_29.py`, `test_designen_9_30.py`, `test_omvisningen_8_25.py`
+og `test_ikonet_og_snarveien_3_6.py`. Alle ti ble fanget:
+
+| Prøve | Endringen | Slo til (fila og linja) |
+|---|---|---|
+| P01 | Raden «Dagen» borte | `test_readme_runden_9_32.py:108` og `:116`, `test_docker.py:5336`, `test_vis_meg_rundt_8_26.py:1880` |
+| P02 | Raden «Trenger» to ganger | `test_readme_runden_9_32.py:108` og `:116`, `test_docker.py:5336` og `:5620` |
+| P03 | En celle i «Trenger» endret | `test_readme_runden_9_32.py:100` og `:116`, `test_docker.py:5620` |
+| P04 | Et punkt borte under «Ferdig» | `test_readme_runden_9_32.py:186` og `:201`, `test_docker.py:4012` og `:4519` |
+| P05 | Et punkt til under «Ekstra, ferdig», uten at tallet endres | `test_readme_runden_9_32.py:186` og `:201`, `test_docker.py:3924` og `:4548` |
+| P06 | Knappen «Neste i v1» borte | `test_readme_runden_9_32.py:182` og `:198`, `test_omvisningen_8_25.py:284`, `test_docker.py:3918` og `:4517` |
+| P07 | Setningen om mobil tilbake i «Første gang» | `test_readme_runden_9_32.py:130`, `test_ikonet_og_snarveien_3_6.py:412` |
+| P08 | `docker compose up demo` i «Med Docker» | `test_readme_runden_9_32.py:151`, `test_uklare_krav_9_29.py:90`, `test_docker.py:5271` |
+| P09 | Lenken til designen borte | `test_readme_runden_9_32.py:170`, `test_designen_9_30.py:65`, `test_docker.py:4334` |
+| P10 | Lenken til sprintstatusen under «Status» borte | `test_readme_runden_9_32.py:221`, `test_docker.py:3903` og `:5026` |
+
+Etterpå ble README-en satt tilbake, lik byte for byte, og de samme testene
+besto: 207 bestått. Den endrede `test_status_om_endringer_i_lista_i_demoen`
+er ikke prøvd med en egen endring.
+
+**README-en før og etter (regel 13),** linje for linje mot `16b5fb47`:
+
+- *Flyttet:* de sju radene bak knappen (uendret), og punktene i «Status» inn i
+  tre knapper (uendret).
+- *Nytt:* hodet i tabellen en gang til, knappen «Vis alle forskjellene», linja
+  «Versjon 1 er ferdig: 8 punkter, 8 ekstra, og README-prøven står igjen.», og
+  knappene «Ferdig», «Ekstra, ferdig» og «Neste i v1» i stedet for navnene i
+  fet skrift.
+- *Borte:* knappen «Vis tabellen med forskjellene», den første setningen i
+  «Status», setningen om mobil i «Første gang», de tre leddene i «Med Docker»,
+  de fire i «Designen», og én setning og to ledd i avsnittet under listene, som
+  tabellen over viser. Ingenting annet i README-en er endret.
+
+**Storyen** er ført i `epics.md`, sprintstatusen, `docs/skjermene.md` (163
+storyer) og `docs/vurderingsmatrise.md` (121 uten bilde) i `f957ba63`.
+
+**Testene.** Filene som leser README-en, kjørt kl. 20:42–20:46 før commiten
+`40cc140a`: 723 bestått og 7 hoppet over, ingen feilet. Dokumenttestene
+(`uv run pytest --dokumentene`), kl. 20:52–21:18 på `f957ba63`: 3395 bestått og
+7 hoppet over, ingen feilet. Hele settet er ikke kjørt.
+
 ## Det som ikke gjøres
 
 - Linja om brukertesten tas i en egen story etter testen.
@@ -96,6 +211,26 @@ sprintstatusen, `docs/skjermene.md` og `docs/vurderingsmatrise.md`.
 
 Ingen før byggingen.
 
+*Lagt til 2026-12-04, etter byggingen:*
+
+1. **Skal avsnittet under listene i «Status» kortes mer?** Forslaget i
+   bestillingen har fem setninger. Fire setninger som ikke er i forslaget, sier
+   noe som ikke står et annet sted i README-en, så de står: fristen «senest én
+   uke før innleveringen», det som er ferdig rundt appen, at hentingen fyller
+   hull, at målingen går etter hentingen med kallene som er igjen, og at det
+   som bygges etter demoen, skal vises i begge versjonene. Testene i
+   `tests/test_docker.py` låser også flere av dem ordrett etter eldre svar
+   (3.3g, 3.3h og 3.6). Avsnittet er derfor bare én setning og to ledd kortere.
+   *Forslag:* la det stå slik, eller si hvilke av de fire som kan gå ut av
+   README-en, så tas de ut med testene og en datert linje ved de eldre svarene.
+2. **«Med Docker» sier ikke lenger hva `Serving on …` betyr.** Leddet «som bare
+   betyr at demoen kjører» er tatt ut for å korte linja. Det står i
+   `docs/installasjon.md`, men ikke et annet sted i README-en. *Forslag:* la
+   det være ute, fordi bestillingen sier hva linja skal beholde.
+3. **«Designen» sier ikke lenger «rådet» eller «avviste».** Ordet «rådet»
+   står da ikke i README-en, og `docs/designen.md` forklarer det. *Forslag:*
+   la det stå som bestillingen sier.
+
 ## Grenser
 
 - `data/`, `.env` og den private arbeidsmappa røres ikke. Den ekte versjonen
@@ -104,12 +239,12 @@ Ingen før byggingen.
 ## Kontroll
 
 - [x] Spesifikasjonen er første commit på grenen
-- [ ] Tabellen har tre rader synlige og sju bak knappen, og ingen rad er borte eller endret
-- [ ] Setningen om mobil står bare i linja om bildene fra smal skjerm
-- [ ] «Med Docker» og «Designen» har de samme fakta som før
-- [ ] «Status» har én linje med tallene fra listene, og tre knapper med samme innhold
-- [ ] Hver setning som er tatt ut av avsnittet under «Status», står et annet sted i README-en
-- [ ] Den nye testfila feilet før rettingen, og hver endret test fanger fortsatt det den låste
+- [x] Tabellen har tre rader synlige og sju bak knappen, og ingen rad er borte eller endret
+- [x] Setningen om mobil står bare i linja om bildene fra smal skjerm
+- [x] «Med Docker» og «Designen» er kortere, med det bestillingen sier de skal beholde (spørsmål 2 og 3 om det som er tatt ut)
+- [x] «Status» har én linje med tallene fra listene, og tre knapper med samme innhold
+- [x] Hver setning som er tatt ut av avsnittet under «Status», står et annet sted i README-en (tabellen over)
+- [x] Den nye testfila feilet før rettingen (9 av 9), og ti prøver ble fanget
 - [ ] Gjennomgangen med fire roller er tatt
-- [ ] Dokumenttestene er grønne
+- [x] Dokumenttestene er grønne (3395 bestått og 7 hoppet over)
 - [ ] CI er grønn, og PR-en er flettet låst til head-en, etter brukertest 2
