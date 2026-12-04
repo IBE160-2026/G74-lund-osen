@@ -172,6 +172,8 @@ def test_designen_sier_hvem_som_tegnet_og_hvem_som_valgte():
     for ordet in ("KI-assistenten", "forslaget", "skissene", "gruppen valgte", "endret"):
         assert ordet in linja, ordet
     assert linja.endswith("[historien om designen](docs/designen.md)")
+    # Gruppens svar 04.12 kl. 21:58: leddet fra svaret 03.12 kl. 21:30 står.
+    assert "tegnet designforslaget etter gruppens bestilling og skissene" in linja
     # Kortere enn før storyen (26 ord).
     assert len(linja.split()) < 26
 
@@ -201,7 +203,8 @@ def test_linja_under_status_har_tallene_fra_listene():
     lister = {navn: innhold.splitlines() for navn, innhold in _knappene(status)}
     ferdig, ekstra, neste = (len(lister[navn]) for navn in ("Ferdig", "Ekstra, ferdig", "Neste i v1"))
     assert neste == 1 and "README-en" in lister["Neste i v1"][0]
-    linja = f"Versjon 1 er ferdig: {ferdig} punkter, {ekstra} ekstra, og README-prøven står igjen."
+    # Gruppens svar 04.12 kl. 21:58: «punkter ferdig» og «ekstra ferdig», så linja sier hva tallene er.
+    linja = f"Versjon 1 er ferdig: {ferdig} punkter ferdig, {ekstra} ekstra ferdig, og README-prøven står igjen."
     assert status.startswith(f"\n{linja}\n\n<details>\n<summary>Ferdig</summary>\n"), status[:200]
 
 

@@ -3880,8 +3880,10 @@ class TestReadmeForNybegynnere:
         # utover briefen, står i beskrivelsen øverst (test_beskrivelsen_foelger_koden_og_gir_ikke_raad),
         # og README-prøven står bak knappen «Neste i v1». tests/test_readme_runden_9_32.py
         # regner tallene. Ville feilet hvis «Status» begynte med noe annet.
+        # Gruppens svar 04.12 kl. 21:58: linja sier «punkter ferdig» og «ekstra ferdig».
         assert re.match(
-            r"\nVersjon 1 er ferdig: \d+ punkter, \d+ ekstra, og README-prøven står igjen\.\n\n<details>\n", status
+            r"\nVersjon 1 er ferdig: \d+ punkter ferdig, \d+ ekstra ferdig, og README-prøven står igjen\.\n\n<details>\n",
+            status,
         ), status[:300]
         assert "under utvikling" not in status
         for innhold in (

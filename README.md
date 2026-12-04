@@ -21,7 +21,7 @@ Til faglærer:
   - [Leveranselista](docs/innlevering.md): kravene i emnet og hvor de står
   - [Vurderingsmatrisen for del 1](docs/vurderingsmatrise.md): status per kriterium
 - Prosessen og KI-bruken: [kvalitetssikringen](docs/kvalitetssikring.md), [refleksjonsloggen](docs/reflection-log.md) og [de lagrede KI-promptene](docs/ai-prompts/)
-  - Designen: KI-assistenten i Claude-appen tegnet designforslaget og skissene, og gruppen valgte og endret: [historien om designen](docs/designen.md)
+  - Designen: KI-assistenten i Claude-appen tegnet designforslaget etter gruppens bestilling og skissene, og gruppen valgte og endret: [historien om designen](docs/designen.md)
 
 ![Toppen av oversikten i demoen, med overskriften, ingressen og «Slik leser du tabellen», med oppdiktede selskaper og kurser («Eksempeltall»), ikke data fra Oslo Børs](docs/appen/oversikten-topp-demo.png)
 *Toppen av oversikten i demoen, med oppdiktede selskaper og kurser («Eksempeltall»).*
@@ -81,7 +81,7 @@ Bildene fra smal skjerm, 390 px bred som på en mobil, ligger i [`docs/appen/mob
 
 ## Status
 
-Versjon 1 er ferdig: 8 punkter, 8 ekstra, og README-prøven står igjen.
+Versjon 1 er ferdig: 8 punkter ferdig, 8 ekstra ferdig, og README-prøven står igjen.
 
 <details>
 <summary>Ferdig</summary>
