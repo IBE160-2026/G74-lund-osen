@@ -70,6 +70,11 @@ Testene, endret bare for flyttingene, hver med en kommentar om svaret:
   og bildesiden; lenkene fra før 3.3h; lenkene og antallet i «Mappestruktur»;
   og avtrykket av «Mappestruktur».
 - `tests/test_vis_meg_rundt_8_26.py`: hjelperen som leser en rad i tabellen.
+- `tests/test_notater.py`: testen som krevde tekstene under de to bildene av
+  notatene i README-en, leser dem på bildesiden, og krever lenken dit og raden
+  «Notatene» i tabellen i README-en. *Lagt til 2026-12-04:* testen ble funnet
+  av `uv run pytest --dokumentene` (1 feilet, 3385 bestått og 7 hoppet over på
+  `f5e2acdc`) og av CI, ikke av gjennomgangen.
 - **Tre eldre svar er berørt,** og testene og `epics.md` sier det, med en
   datert linje der hvert svar er ført:
   - 18.10 kl. 23:03 (3.3f): bildene bak en knapp rett under beskrivelsen. De
