@@ -3809,7 +3809,8 @@ class TestReadmeForNybegynnere:
         # toppen av oversikten, knappen med bildene, linja om 390 px, «Innhold»,
         # tabellen og «Til faglærer» sist. Toppen av oversikten sto synlig rett under
         # beskrivelsen etter gruppens svar 05.11 kl. 12:14 og 12:20; den står nå rett
-        # etter «Til faglærer» (spørsmål 1 i spesifikasjonen for 9.31).
+        # etter «Til faglærer», etter gruppens svar 04.12 kl. 18:21 (a): svaret 05.11
+        # er erstattet bare for plasseringen av bildet.
         # Story 9.31 (gruppens svar 03.12 kl. 21:57 og 21:59): «Til faglærer» står rett under
         # beskrivelsen og «Innhold». Etter den står toppen av oversikten, linja med
         # lenken til bildesiden, linja om 390 px, og tabellen bak en knapp, som er

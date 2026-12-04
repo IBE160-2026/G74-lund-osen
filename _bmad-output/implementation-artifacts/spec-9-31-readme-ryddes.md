@@ -2,7 +2,7 @@
 title: 'Story 9.31: README-en ryddes, så «Til faglærer» står øverst'
 type: 'docs'
 created: '2026-12-04'
-status: 'review'
+status: 'done'
 route: 'dispatch'
 baseline_commit: '001726e0'
 context:
@@ -131,7 +131,7 @@ feile eller være svekket.
 
 | Funn | Grad | Hva | Utfall |
 |---|---|---|---|
-| TH1 | middels | Svaret 05.11 kl. 12:14 og 12:20, toppen av oversikten synlig under beskrivelsen, er berørt uten at bestillingen eller spesifikasjonen sa det, og ingen eldre svar hadde en datert linje | Daterte linjer er ført ved de tre svarene i `epics.md`, og spesifikasjonen og testen nevner svaret. Hvor bildet skal stå, er spørsmål 1 og står åpent |
+| TH1 | middels | Svaret 05.11 kl. 12:14 og 12:20, toppen av oversikten synlig under beskrivelsen, er berørt uten at bestillingen eller spesifikasjonen sa det, og ingen eldre svar hadde en datert linje | Daterte linjer er ført ved de tre svarene i `epics.md`, og spesifikasjonen og testen nevner svaret. Gruppen svarte 04.12 kl. 18:21: a, som på grenen |
 | BL1 | lav | `docs/installasjon.md` sier «Tabellen … øverst i README-en», og tabellen står nå lenger ned, bak en knapp | Står: setningen er låst av en test etter svaret 08.11 kl. 11:24. Spørsmål 2 |
 | BL2 | lav | «side for side» i lenkelinja kan leses som «ved siden av hverandre» | Rettet: «14 bilder av appen i demoen» |
 | AK1 | lav | Innledningen på bildesiden er ny tekst som ikke er bestilt | Står: én setning om hvor bildene sto, og sies i Utført-linja |
@@ -152,6 +152,8 @@ feile eller være svekket.
 
    *Forslag:* a, fordi bestillingen sier «rett under beskrivelsen og
    innholdslinja». Til gruppen har svart, flettes ikke storyen (regel 25).
+
+   *Svar 04.12 kl. 18:21 (rådet anbefalte det):* a. Beskrivelsen, «Innhold», «Til faglærer», og så bildet av toppen, som på grenen. Svaret 05.11 kl. 12:14 og 12:20 erstattes bare for plasseringen av bildet. Funnet er lukket.
 2. **«Øverst i README-en» i installasjonen (BL1, lav).** «Velg versjon» i
    `docs/installasjon.md` sier at tabellen står øverst i README-en. Lenken
    virker, men tabellen står nå bak en knapp etter «Til faglærer» og bildet.
@@ -171,6 +173,10 @@ feile eller være svekket.
 - [x] De 14 bildene står på `docs/appen/bilder.md`, uendret og i samme rekkefølge
 - [x] Hver test som er endret, fanger fortsatt det den låste: 16 av 16 prøver ble fanget, og 18 tester feilet før rettingen
 - [x] Gjennomgangen med fire roller er tatt 04.12: 0 høye, 1 på middels og 5 lave
-- [ ] Spørsmål 1 (TH1, middels) er svart på
-- [ ] Dokumenttestene er grønne
-- [ ] CI er grønn, og PR-en er flettet låst til head-en
+- [x] Spørsmål 1 (TH1, middels) er svart på 04.12 kl. 18:21: a
+- [x] Dokumenttestene og hele settet i CI er grønne på `0f5b3de2`: se «Flettet»
+- [x] CI er grønn, og PR-en er flettet låst til head-en
+
+## Flettet 04.12
+
+PR #191 er squash-flettet i `5308b827` 04.12 kl. 18:30, låst til head-en `0f5b3de2` (main flettet inn i grenen), etter instruksjonen 03.12 kl. 22:03 og beskjedene 04.12 kl. 18:21 og 18:26 i `docs/ai-prompts/2026-12-04.md`. CI var grønn i alle fire jobbene (run 47386466454), med 6955 bestått og 101 hoppet over i jobben `pytest`. Etter gruppens svar 04.12 kl. 18:21 står bildet av toppen av oversikten rett etter «Til faglærer» (a), og svaret 05.11 kl. 12:14 og 12:20 er erstattet bare for plasseringen av bildet. Gjennomgangen med fire roller hadde 1 på middels, som gruppen svarte på, og 5 lave. Ingen kode i `src/` og ingen migrering.

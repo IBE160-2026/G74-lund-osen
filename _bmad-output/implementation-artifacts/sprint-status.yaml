@@ -31,7 +31,7 @@
 # Rettet 2026-11-09 (gruppens svar 08.11 kl. 22:14): avgjoerelser som staar som en persons, som
 # «Marians beslutning», var gruppens, og svaret ble gitt i oekta for gruppen.
 generated: 09-24-2026 19:26
-last_updated: 04-12-2026 02:07
+last_updated: 04-12-2026 18:30
 project: G74-lund-osen
 project_key: NOKEY
 tracking_system: file-system
@@ -292,8 +292,8 @@ development_status:
   # 2026-12-04: flettet i cf5a699e etter gruppens svar 03.12.
   9-30-historien-om-designen: done
   # Story 9.31 (2026-12-04, gruppens svar 03.12 kl. 21:57 og 21:59): README-en ryddes, saa «Til faglærer» staar oeverst.
-  # 2026-12-04: bygget og gjennomgaatt. Stoppet uten fletting (regel 25): spoersmaal 1 (middels) aapent.
-  9-31-readme-ryddes: review
+  # 2026-12-04: flettet i 5308b827 etter gruppens svar kl. 18:21.
+  9-31-readme-ryddes: done
   epic-9-retrospective: optional
 
   epic-10: in-progress
