@@ -128,7 +128,10 @@
       «Følg flere aksjer» som rådet tegnet. Tallene og rutene regnes av lista
       og taket; teksten om kallene og gratiskontoen står bak «?» (index.html,
       hjelp-flere). Aksjene samles etter bransje i kort, i rekkefølgen på
-      børsometeret (egne.grupper). #}
+      børsometeret (egne.grupper).
+      Story 8.33 (gruppens svar 05.12 kl. 15:40, U144): «Angre» ved hver aksje
+      som fjernes, også de som ikke er egne. Samme rute og knapp som i «Dine
+      egne aksjer», og brukeren kommer tilbake til kortene (folg_flere). #}
   <div class="flere-topp">
     <h3 id="folg-flere">Følg flere aksjer {{ hjelpeknapp("hjelp-flere", "Hjelp: følg flere aksjer") }}</h3>
     <div class="plassene">
@@ -151,7 +154,7 @@
         {% for aksje in aksjene %}
         <li><span class="selskapet"><a class="navn" href="/aksje/{{ aksje.symbol }}">{{ aksje.navn }}</a><span class="linje">{{ aksje.symbol }}</span></span>
           {% if aksje.symbol in egne.egne_symboler %}<span class="egenmerke">Egen</span>{% endif %}{% if aksje.symbol in egne.utenfor %}<span class="utenformerke">Utenfor målingen</span>{% endif %}
-          {% if aksje.symbol in egne.fjernes %}<span class="status">Fjernes ved hentingen {{ oensket_hentes() }}.</span>{% else %}<a class="knapp liten" href="/folg?bytt={{ aksje.symbol }}" aria-label="Bytt ut {{ aksje.navn }}">Bytt ut</a>{% endif %}</li>
+          {% if aksje.symbol in egne.fjernes %}<span class="status">Fjernes ved hentingen {{ oensket_hentes() }}.</span><form method="post" action="/angre"><input type="hidden" name="id" value="{{ egne.fjernes[aksje.symbol] }}"><input type="hidden" name="tilbake" value="folg_flere"><button type="submit" class="knapp liten" aria-label="Angre at {{ aksje.navn }} fjernes">Angre</button></form>{% else %}<a class="knapp liten" href="/folg?bytt={{ aksje.symbol }}" aria-label="Bytt ut {{ aksje.navn }}">Bytt ut</a>{% endif %}</li>
         {% endfor %}
       </ul>
     </section>
