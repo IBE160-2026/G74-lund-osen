@@ -2,7 +2,7 @@
 title: 'Story 8.33: «Angre» ved hver aksje som står som «Fjernes ved hentingen»'
 type: 'feature'
 created: '2026-12-05'
-status: 'in-progress'
+status: 'review'
 route: 'dispatch'
 baseline_commit: '52ef40c8'
 context:
@@ -122,7 +122,72 @@ Slått opp 05.12 på `52ef40c8`, før noe ble skrevet (regel 3).
 
 `tests/test_angre_ved_hver_som_fjernes_8_33.py`, hver med en docstring som
 begynner «Ville feilet hvis …». Hver test lager sin egen base under
-`tmp_path`. Antallet som feiler før rettingen, føres under.
+`tmp_path`. Antallet som feilet før rettingen, står under.
+
+## Det som ble gjort (05.12)
+
+**Testene først** (`399c0c26`). `tests/test_angre_ved_hver_som_fjernes_8_33.py`
+har 14 tester, og 10 av 14 feilet før rettingen (kjørt kl. 20:15 på
+`399c0c26`). De fire som besto, vokter det som ikke skal endres: en aksje som
+ikke fjernes, har ikke knappen, raden for en aksje som venter, er som før, et
+ukjent `tilbake` går til oversikten, og en annen side kan ikke angre. Etter
+rettingen består alle 14.
+
+**Rettingen** (`3132d98f`):
+
+- `src/templates/_egne.html`: i kortene per bransje i Min liste står skjemaet
+  med «Angre» rett etter statusen «Fjernes ved hentingen …», for hver aksje i
+  `egne.fjernes`, egen eller ikke. Id-en er `egne.fjernes[aksje.symbol]`, og
+  knappen er `<button type="submit" class="knapp liten" aria-label="Angre at
+  <navn> fjernes">Angre</button>`.
+- `src/app.py`: `VALG_TILBAKE` har det tredje stedet `folg_flere`,
+  `/min-liste#folg-flere`. Ruten `/angre` og `_egne_regnet()` er ikke endret.
+  Ruten `/fjern` slår opp i samme ordbok, så den godtar også `folg_flere`;
+  ingen mal sender det dit.
+- `src/static/stil.css`: `.bransjekortet .bytt-lista form { margin-left: auto; }`,
+  så skjemaet står til høyre i raden som «Bytt ut».
+- `docs/hjelp.md`, «Hvordan følger jeg andre aksjer?»: en aksje som skal
+  fjernes, står i kortene med «Fjernes ved hentingen …» og knappen «Angre»,
+  også når den ikke er en av dine egne, og «Angre» angrer hele byttet når
+  aksjen ble byttet ut med en annen. `src/hjelpetekster.py` er ikke endret:
+  ingen tekst der sier hvem som har «Angre».
+- `src/valg.py` er ikke endret.
+
+**Stedene som fikk knappen:** ett, kortene per bransje under «Følg flere
+aksjer» i Min liste. Det er det eneste stedet «Fjernes ved hentingen» sto uten
+«Angre» (punkt 1 og 2 under «Det som er slått opp»). Tabellen «Dine egne
+aksjer» på oversikten hadde knappen fra før og er ikke endret. Aksjesiden og
+notatpanelet har en annen setning og er ikke endret (spørsmål 4).
+
+**Avtrykkene og bildene.** De 20 avtrykkene i `tests/test_docker.py` (åtte
+ulike verdier) er regnet på nytt, fordi `_egne.html`, `app.py` og `stil.css`
+står bak bildene. **Bildene i `docs/appen/` er ikke tatt på nytt.** I stedet
+er HTML-en demoen gir, sammenlignet før (`399c0c26`) og etter rettingen for de
+åtte adressene bak bildene og for `/folg` og `/ferdig-liste?bransje=Kraft`:
+hver side er lik på alt unntatt versjonen i lenken til `stil.css`, og ingen av
+sidene har skjemaet. Den nye regelen i stilarket treffer bare et skjema i
+kortene, som ikke står i demoen uten et ønske. Det er et resonnement, ikke en
+sammenligning av bildene byte for byte, som storyene før har gjort (spørsmål
+6). Knappen er heller ikke sett i en nettleser: plasseringen er prøvd som
+stilregel og som HTML, ikke målt.
+
+**Føringen** (`873ddc3b`): storyen står i `epics.md` etter 8.32, i
+sprintstatusen som `review`, i `docs/skjermene.md` med én linje (165 storyer)
+og i `docs/vurderingsmatrise.md` (de 123 andre).
+
+**Det hjelpen sa før** (punkt 8 under «Det som er slått opp»): at aksjene
+står i ett kort per bransje «med navnet som lenke til aksjesiden og «Bytt ut»
+ved hver». Det stemte ikke for en aksje som fjernes, heller ikke før storyen.
+
+**Testene etter rettingen.** De nære testfilene, kl. 20:17–20:20 med
+rettingen i arbeidsmappa, før `3132d98f`: 583 bestått (den nye fila,
+`test_docker.py`, `test_valg.py`, `test_din_egen_liste_8_22.py`,
+`test_foelg_en_aksje_8_22.py`, `test_vis_meg_rundt_8_26.py`,
+`test_statusene_9_27.py`, `test_tatt_inn_9_28.py`, `test_funnene_8_23.py`,
+`test_de_15_mest_omsatte_8_28.py`, `test_ruff.py` og
+`test_skjermene_9_26.py`). `uv run pytest --dokumentene`, én gang, kl.
+20:21–20:38 på `873ddc3b`: 3396 bestått og 20 hoppet over. Hele settet uten
+`--dokumentene` er ikke kjørt lokalt; det kjøres i CI på head-en.
 
 ## Det som ikke gjøres
 
@@ -172,6 +237,19 @@ begynner «Ville feilet hvis …». Hver test lager sin egen base under
    sammenhengen i en tabell. *Forslag:* la den stå, fordi storyen ikke skulle
    endre de egne radene.
 
+6. **Skal bildene i `docs/appen/` tas på nytt?** Avtrykkene er regnet på
+   nytt, men bildene er ikke tatt på nytt, slik feilmeldingen i
+   `tests/test_docker.py` ber om og storyene før har gjort. Grunnen står under
+   «Det som ble gjort»: HTML-en demoen gir, er lik før og etter på alt unntatt
+   versjonen i lenken til stilarket, og den nye stilregelen treffer ingenting
+   i demoen. *Forslag:* la bildene stå. Vil gruppen ha dem tatt på nytt for å
+   se at de er like byte for byte, gjøres det før fletting.
+7. **Knappen er ikke sett i en nettleser.** Raden i kortet har navnet,
+   merkene, statusen og nå knappen, i et kort som kan være 260 px bredt, så
+   raden brytes trolig over to linjer. *Forslag:* gruppen ser på Min liste i
+   den ekte versjonen når den startes på nytt etter flettingen, eller ber om
+   et bilde fra demoen med en aksje satt til å fjernes, før fletting.
+
 ## Grenser
 
 - Testene gjør ingen nettkall (AD-8). Grenen bruker bare testbaser (regel 22),
@@ -182,11 +260,11 @@ begynner «Ville feilet hvis …». Hver test lager sin egen base under
 ## Kontroll
 
 - [x] Spesifikasjonen er første commit på grenen
-- [ ] Testene feiler før rettingen (antallet føres)
-- [ ] AK1–AK7 har hver minst én test, og testene består etter rettingen
-- [ ] `docs/hjelp.md` sier hvem som har «Angre»
-- [ ] Avtrykkene i `tests/test_docker.py` er regnet på nytt
-- [ ] `ruff check` og `ruff format --check` er grønne
-- [ ] Hele settet er kjørt én gang med `--dokumentene`
+- [x] Testene feiler før rettingen (10 av 14; de fire andre vokter det som ikke skal endres)
+- [x] AK1–AK7 har hver minst én test, og testene består etter rettingen (14 av 14)
+- [x] `docs/hjelp.md` sier hvem som har «Angre»
+- [x] Avtrykkene i `tests/test_docker.py` er regnet på nytt (bildene er ikke tatt på nytt, spørsmål 6)
+- [x] `ruff check` og `ruff format --check` er grønne (`tests/test_ruff.py` besto)
+- [x] `uv run pytest --dokumentene` er kjørt én gang (3396 bestått, 20 hoppet over); hele settet kjøres i CI
 - [ ] Gjennomgangen med fire roller er tatt, og regel 25 gjelder
 - [ ] CI er grønn, og PR-en er flettet låst til head-en, senest mandag 07.12 kl. 20:00
