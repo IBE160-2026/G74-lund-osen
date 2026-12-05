@@ -1454,6 +1454,9 @@ p.investorboble .skjult { position: absolute; width: 1px; height: 1px; overflow:
 :where(.side-oversikt) .bransjekortet .selskapet { display: flex; flex-direction: column; min-width: 0; }
 :where(.side-oversikt) .bransjekortet .selskapet .linje { color: var(--dempet); font-size: 12.5px; }
 :where(.side-oversikt) .bransjekortet .knapp.liten { margin-left: auto; min-height: 32px; padding: 0 10px; font-size: 13.5px; }
+/* Story 8.33: skjemaet med «Angre» ved en aksje som fjernes, står til høyre
+   i raden, der «Bytt ut» står ved de andre. */
+:where(.side-oversikt) .bransjekortet .bytt-lista form { margin-left: auto; }
 @media (max-width: 600px) {
   :where(.side-oversikt) .plassene { align-items: flex-start; }
 }

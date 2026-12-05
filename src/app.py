@@ -2736,7 +2736,13 @@ def _egne_regnet() -> dict | None:
 
 
 # Bare oversikten og Min liste er maal etter et valg.
-VALG_TILBAKE = {"oversikten": "/#dine-egne-aksjer", "min_liste": "/min-liste#din-egen-liste"}
+# Story 8.33: «Angre» i kortene per bransje i Min liste sender brukeren tilbake
+# til overskriften rett over kortene.
+VALG_TILBAKE = {
+    "oversikten": "/#dine-egne-aksjer",
+    "min_liste": "/min-liste#din-egen-liste",
+    "folg_flere": "/min-liste#folg-flere",
+}
 
 
 def _samme_side() -> None:

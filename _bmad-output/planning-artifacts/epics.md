@@ -5353,6 +5353,23 @@ Som **bruker som ser på tabellen** vil jeg vite hva halvfet skrift og streken t
 
 *Lagt til 2026-12-04:* 8.32 er flettet. PR #192 er squash-flettet i `cba8176d` 04.12 kl. 19:09, låst til head-en `459662f2` (main flettet inn i grenen etter at 9.31 var flettet), etter instruksjonen 03.12 kl. 22:42 og beskjedene 04.12 kl. 18:21 og 18:26 i `docs/ai-prompts/2026-12-04.md`. CI var grønn i alle fire jobbene (run 47392965535), med 6969 bestått og 101 hoppet over i jobben `pytest`. Etter gruppens svar 04.12 kl. 18:26 står bildene i `docs/skjermene/` til siden tas samlet, begge setningene i «Rammen» står, og en aksje uten kurs siste børsdag er et kjent unntak, låst av en test. Gjennomgangen med fire roller hadde 3 på middels, som gruppen svarte på. Ingen migrering. Storyen ble bygget av en egen byggeagent etter spesifikasjonen, på en gren oppå grenen for 9.31.
 
+### Story 8.33: «Angre» ved hver aksje som står som «Fjernes ved hentingen»
+
+*Lagt til 2026-12-05, etter gruppens svar 05.12 kl. 15:40 (instruksjonen kl. 20:09, i `docs/ai-prompts/2026-12-05.md`). Rådet anbefalte det.* Bakgrunnen er U144 i `docs/ux-logg.md`, fra brukertest 2. Spesifikasjonen står i `_bmad-output/implementation-artifacts/spec-8-33-angre-ved-hver-som-fjernes.md`. Storyen går foran storyen om aksjene som venter.
+
+Som **bruker som har satt en aksje til å fjernes** vil jeg kunne angre det ved aksjen der den står som «Fjernes ved hentingen», også når aksjen ikke er en jeg har lagt til selv, så jeg ikke mister en aksje fordi knappen mangler.
+
+**Oppfyller:** gruppens svar 05.12 kl. 15:40, U144 · **Berører:** FR-412, som ikke er endret · **Begrenses av:** AD-3, regel 22, AD-8, ingen ny migrasjon, ingen API-kall og ingen modell
+
+**Kontroll — hva testen ser etter:**
+- I kortene per bransje under «Følg flere aksjer» i Min liste har hver aksje som står som «Fjernes ved hentingen», knappen «Angre» etter statusen, også en aksje som ikke er egen: et skjema til `/angre` med id-en til ønsket, og en liten knapp med `aria-label="Angre at <navn> fjernes"`
+- Et trykk sletter ønsket, aksjen står med «Bytt ut» som før, ingenting skrives i `aksje`, `kurs` eller `vurdering`, og brukeren kommer tilbake til kortene (`/min-liste#folg-flere`). Fjernes aksjen som halvdelen av et bytte, angres hele byttet
+- En aksje som ikke fjernes, har ikke knappen. Avvisningen ved taket på 18 vises som før, på «Følg en aksje», og ønsket står
+- Radene i «Dine egne aksjer» på oversikten er som før, og demoen virker likt
+- **Ville feilet hvis:** en aksje som ikke er egen, sto som «Fjernes» uten «Angre», knappen pekte på et annet ønske, en aksje som ikke fjernes, fikk knappen, trykket ga 19 aksjer, eller skjemaet i «Dine egne aksjer» ble endret
+
+**Avhenger av:** 2.12, 8.26, 8.28, 9.27. **Én økt:** ja.
+
 ---
 
 ## Epic 9: Dokumentasjon av prosessen

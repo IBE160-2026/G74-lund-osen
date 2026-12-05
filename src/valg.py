@@ -35,7 +35,13 @@ TAK = 18
 # alle aksjene appen følger, sies det slik, og ikke i rødt. Var «Lista er
 # full. Fjern en aksje for å følge en annen.» og «… for å angre dette.».
 FULL = f"Appen følger allerede {TAK} aksjer, som er taket. Fjern en for å følge en annen."
-FULL_ANGRE = f"Appen følger allerede {TAK} aksjer, som er taket. Fjern en for å angre dette."
+# Story 8.33 (GT1, gruppens svar 05.12 kl. 21:55): teksten sier også at en aksje
+# som venter, kan angres, og hvor de står, fordi «Følg en aksje», der teksten
+# vises, ikke har «Angre».
+FULL_ANGRE = (
+    f"Appen følger allerede {TAK} aksjer, som er taket. Dette kan angres når du har fjernet en aksje, "
+    "eller angret en som venter. De som venter, står under «Dine egne aksjer» på oversikten."
+)
 # Dagskvoten hos EODHD (gratisnivået) og kallet til hovedindeksen.
 KVOTE = 20
 INDEKSKALL = 1
