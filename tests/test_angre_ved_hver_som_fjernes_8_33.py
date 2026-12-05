@@ -267,6 +267,61 @@ class TestTrykket:
         svar = klient.post("/angre", data={"id": id_, "tilbake": "folg_flere"}, headers={"Origin": "https://annen.no"})
         assert svar.status_code == 403 and _ventende(base) == {"DNB": id_}
 
+    def test_fjern_med_stedet_fra_kortene_gaar_til_den_faste_adressen(self, klient):
+        """Ville feilet hvis /fjern, som slår opp i samme VALG_TILBAKE, sendte
+        brukeren til noe annet enn den faste adressen for kortene, eller til
+        en adresse utenfra (gjennomgangen, GT5)."""
+        svar = klient.post("/fjern", data={"symbol": "DNB", "tilbake": "folg_flere"})
+        assert svar.status_code == 303 and svar.headers["Location"] == "/min-liste#folg-flere"
+        svar = klient.post("/fjern", data={"symbol": "EQNR", "tilbake": "//annen.no/min-liste#folg-flere"})
+        assert svar.status_code == 303 and svar.headers["Location"] == "/#dine-egne-aksjer"
+
+    def test_etter_en_ferdig_liste_stopper_angre_ved_taket(self, klient, base):
+        """Ville feilet hvis veien i bestillingen oppførte seg annerledes enn
+        i dag (gjennomgangen, GT1 og TH2). Testen låser dagens oppførsel og
+        endres når gruppen har svart på GT1: etter en ferdig liste har ingen
+        ønsker par, så taket sjekkes for hvert «Angre». Med 15 i lista, fire
+        som fjernes og fire nye som venter, kan tre angres fra kortene. Det
+        fjerde sendes til «Følg en aksje» med FULL_ANGRE, og går først når en
+        av de nye er angret på oversikten, der de har knappen."""
+        t = aapne_base(base)
+        try:
+            lista = [s for (s,) in t.execute("SELECT symbol FROM aksje WHERE ut IS NULL ORDER BY rowid")]
+            assert len(lista) == 15
+            ut, blir = lista[:4], lista[4:]
+            valg.Valglager(t, lambda: datetime(2026, 9, 23, 12, 0).astimezone()).bruk_liste(
+                [(s, "Kraft") for s in blir] + [(kode, FASTE[kode]) for kode, _ in BOERSEN]
+            )
+            assert t.execute("SELECT count(*) FROM oenske WHERE par IS NOT NULL").fetchone()[0] == 0
+        finally:
+            t.close()
+        assert set(_ventende(base)) == set(ut)
+        assert "appen følger 15 av 18" in _side(klient, "/")
+        # De tre første går, og brukeren kommer tilbake til kortene.
+        for symbol in ut[:3]:
+            id_, tilbake, _ = SKJEMA.search(_kortene(_side(klient))[symbol]).groups()
+            svar = klient.post("/angre", data={"id": id_, "tilbake": tilbake})
+            assert svar.status_code == 303 and svar.headers["Location"] == "/min-liste#folg-flere", symbol
+        assert "appen følger 18 av 18" in _side(klient, "/")
+        # Det fjerde avvises: brukeren havner på «Følg en aksje» med teksten.
+        id_, tilbake, _ = SKJEMA.search(_kortene(_side(klient))[ut[3]]).groups()
+        svar = klient.post("/angre", data={"id": id_, "tilbake": tilbake})
+        assert urlsplit(svar.headers["Location"]).path == "/folg"
+        assert f'<p class="feil" role="alert">{valg.FULL_ANGRE}</p>' in _side(klient, svar.headers["Location"])
+        assert _ventende(base) == {ut[3]: int(id_)}
+        # De nye som venter, står ikke i kortene. De har knappen på oversikten.
+        kortene = _kortene(_side(klient))
+        assert not any(kode in kortene for kode, _ in BOERSEN)
+        egne = _side(klient, "/").split('id="dine-egne-aksjer"', 1)[1].split("</section>", 1)[0]
+        ventende_nye = re.findall(
+            r'name="id" value="(\d+)"><input type="hidden" name="tilbake" value="oversikten">', egne
+        )
+        assert len(ventende_nye) == 4
+        assert klient.post("/angre", data={"id": ventende_nye[0], "tilbake": "oversikten"}).status_code == 303
+        # Nå går det fjerde.
+        svar = klient.post("/angre", data={"id": id_, "tilbake": tilbake})
+        assert svar.headers["Location"] == "/min-liste#folg-flere" and _ventende(base) == {}
+
 
 def test_demoen_virker_likt(tmp_path, monkeypatch):
     """Ville feilet hvis Min liste i demoen hadde skjemaet uten et ønske, så
@@ -297,7 +352,8 @@ def test_demoen_virker_likt(tmp_path, monkeypatch):
 
 def test_skjemaet_staar_til_hoeyre_i_raden():
     """Ville feilet hvis skjemaet med «Angre» ikke sto til høyre i raden i
-    kortet, der «Bytt ut» står."""
+    kortet, der «Bytt ut» står. Gjennomgangen (TH1): en svak vakt, fordi
+    testen bare leser teksten i stilarket og ikke måler raden i en nettleser."""
     assert re.search(r"\.bransjekortet \.bytt-lista form\s*\{[^}]*margin-left:\s*auto", STIL)
 
 
