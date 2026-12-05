@@ -200,6 +200,38 @@ rettingen i arbeidsmappa, før `3132d98f`: 583 bestått (den nye fila,
 - Siden «Er du sikker?» for de ferdige listene endres ikke. Forslaget i U144
   om navnet «Bytt hele lista» er ikke besluttet.
 
+*Rettet 2026-12-05 (gjennomgangen, AK2):* testene ble kjørt to ganger før
+rettingen, begge med 10 av 14 feilet. Første gang viste klokka 20:14, før
+commiten, og det er tallet i commit-meldingen til `399c0c26`. Andre gang, på
+den committede fila, viste klokka 20:15 før og etter, og det er tallet over.
+
+## Gjennomgangen med fire roller (05.12)
+
+En egen leser, bare med lesing, gikk gjennom `52ef40c8..7f5daba5` med de fire
+rollene: 0 høye funn, 1 på middels og 10 lave. **GT1 står åpent til gruppen
+har svart (regel 25), og graden er ikke satt ned.**
+
+| Funn | Grad | Hva | Utfall |
+|---|---|---|---|
+| GT1 | middels | Etter en ferdig liste har ingen ønsker `par`, så taket sjekkes for hvert «Angre» (`angre()` i `src/valg.py` og ruten `/angre`). Er lista på 15 etter «De 15 mest omsatte», går de tre første, og det fjerde sendes til «Følg en aksje» med «Fjern en for å angre dette.». De nye som venter, må angres først, og de har bare knapp på oversikten | **Åpent, venter på gruppen** (spørsmål 1, med 2 og 3). Ikke rettet |
+| TH2 | lav | Ingen test gikk veien i bestillingen: en ferdig liste, og så «Angre» fra kortene til taket | Rettet: `test_etter_en_ferdig_liste_stopper_angre_ved_taket` låser dagens oppførsel og endres når gruppen har svart på GT1 (`40837fb6`) |
+| GT2 | lav | Et dobbelt trykk på «Angre» gir en naken 400, fordi ønsket alt er slettet | Åpent, kan vente (spørsmål 8) |
+| GT3 | lav | Ved et bytte sier knappen «Angre at X fjernes», men trykket sletter også ønsket om den nye aksjen | Åpent (spørsmål 9) |
+| GT4 | lav | Brukeren kommer tilbake til overskriften over kortene, ikke til kortet | Står: følger av spørsmål 1 |
+| GT5 | lav | `/fjern` godtar nå `tilbake=folg_flere` | Rettet: `test_fjern_med_stedet_fra_kortene_gaar_til_den_faste_adressen` låser at målet er den faste adressen, og at en adresse utenfra går til oversikten (`40837fb6`) |
+| AK1 | lav | Meldingen «N endringer i lista …» på oversikten har ingen lenke til kortene | Åpent, utenfor bestillingen (spørsmål 10) |
+| AK2 | lav | Spesifikasjonen sa kl. 20:15 for testene før rettingen, og commit-meldingen 20:14 | Rettet: linja over sier hva klokka viste de to gangene |
+| BL1 | lav | Ingen hadde sett knappen i et smalt kort | Rettet: tre bilder er tatt av demoen med en midlertidig base, se spørsmål 7. Bildene ligger ikke i repoet |
+| BL2 | lav | Kommentaren i `_egne.html` sa «samme rute og knapp» | Rettet: «samme rute og skjema …, her med aria-label» (`ddf9e718`). Avtrykkene er regnet på nytt, fordi delmalen er med i dem |
+| TH1 | lav | Testen for stilregelen leser bare teksten i stilarket | Står, sagt i docstringen: en svak vakt (`40837fb6`) |
+
+Leseren mener resonnementet om avtrykkene uten nye bilder holder teknisk, men
+at gruppen bør si ja til spørsmål 6 uttrykkelig.
+
+Etter rettingene har den nye testfila 16 tester. De nære testfilene, de samme
+tolv som over, kl. 20:46–20:48 på `ddf9e718`: 585 bestått.
+`uv run pytest --dokumentene` er ikke kjørt på nytt etter gjennomgangen.
+
 ## Spørsmål til gruppen
 
 1. **Trengs en «Angre alle»?** Etter «De 15 mest omsatte» i brukertest 2 sto
@@ -250,6 +282,47 @@ rettingen i arbeidsmappa, før `3132d98f`: 583 bestått (den nye fila,
    den ekte versjonen når den startes på nytt etter flettingen, eller ber om
    et bilde fra demoen med en aksje satt til å fjernes, før fletting.
 
+*Lagt til 2026-12-05, etter gjennomgangen:*
+
+- **Spørsmål 1 (GT1, middels, åpent etter regel 25).** Veien i bestillingen
+  stopper ved taket: etter «De 15 mest omsatte» med 15 i lista går tre «Angre»
+  fra kortene, og det fjerde sendes til «Følg en aksje» med «Fjern en for å
+  angre dette.». De nye som venter, må angres først, og de har bare knapp i
+  «Dine egne aksjer» på oversikten. En test låser det som skjer i dag. **Hva
+  velger gruppen?**
+  - **a.** Rett teksten i `FULL_ANGRE` nå, i 8.33, så den sier at en aksje som
+    venter, kan angres (leserens forslag). Én tekst i `src/valg.py`.
+    Testene her bruker konstanten, og `docs/hjelp.md` siterer den ikke.
+  - **b.** «Angre alle» som neste story, som i forslaget over, og teksten står
+    til da.
+  - **c.** Begge: teksten nå og «Angre alle» som neste story.
+
+  Spørsmål 2 og 3 følger av svaret.
+- **Spørsmål 6.** Leseren i gjennomgangen mener resonnementet holder teknisk,
+  men at gruppen bør si ja uttrykkelig: **står bildene i `docs/appen/` uten å
+  være tatt på nytt, ja eller nei?**
+- **Spørsmål 7.** Knappen er nå sett i Edge uten vindu, i demoen med en
+  midlertidig base og to aksjer satt til å fjernes, ved 1280, 860 og 390 px.
+  Ved 1280 og 860 px står navnet og tickeren først, statusen under over to
+  linjer («Fjernes ved hentingen i kveld etter kl. / 22.»), og «Angre» på en
+  egen linje til høyre. Ved 390 px står statusen på én linje og «Angre» på
+  linja under til høyre. Raden er altså tre til fire linjer høy mot én for
+  aksjene med «Bytt ut», og ingenting overlapper eller går ut av kortet.
+  **Er det godt nok, eller skal statusen kortes eller knappen stå på samme
+  linje?** *Forslag:* la det stå. Bildene er ikke lagt i repoet.
+8. **Et dobbelt trykk gir en side med bare 400 (GT2, lav).** Andre trykk
+   finner ikke ønsket, og `/angre` svarer 400 uten tekst, som på oversikten i
+   dag. *Forslag:* send brukeren tilbake til stedet uten feil når ønsket alt
+   er borte, i storyen om «Angre alle». Kan vente.
+9. **Knappen ved et bytte (GT3, lav).** `aria-label` sier «Angre at X
+   fjernes», men trykket angrer hele byttet, så også ønsket om den nye aksjen
+   slettes. *Forslag:* «Angre byttet av X» når ønsket har `par`. Det krever at
+   `_egne_regnet()` gir malen `par`.
+10. **Meldingen øverst har ingen lenke til kortene (AK1, lav, utenfor
+    bestillingen).** «N endringer i lista tas i bruk ved hentingen …» sier
+    ikke hvor endringene kan angres. *Forslag:* en lenke til
+    `/min-liste#folg-flere`, eller ta det med «Angre alle».
+
 ## Grenser
 
 - Testene gjør ingen nettkall (AD-8). Grenen bruker bare testbaser (regel 22),
@@ -266,5 +339,6 @@ rettingen i arbeidsmappa, før `3132d98f`: 583 bestått (den nye fila,
 - [x] Avtrykkene i `tests/test_docker.py` er regnet på nytt (bildene er ikke tatt på nytt, spørsmål 6)
 - [x] `ruff check` og `ruff format --check` er grønne (`tests/test_ruff.py` besto)
 - [x] `uv run pytest --dokumentene` er kjørt én gang (3396 bestått, 20 hoppet over); hele settet kjøres i CI
-- [ ] Gjennomgangen med fire roller er tatt, og regel 25 gjelder
+- [x] Gjennomgangen med fire roller er tatt (05.12): 0 høye, 1 på middels og 10 lave
+- [ ] GT1 (middels) er svart på av gruppen (regel 25)
 - [ ] CI er grønn, og PR-en er flettet låst til head-en, senest mandag 07.12 kl. 20:00
