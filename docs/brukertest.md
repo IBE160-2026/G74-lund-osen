@@ -2,7 +2,7 @@
 title: "Brukertesten"
 status: aktiv
 created: 2026-10-23
-updated: 2026-12-03T21:31
+updated: 2026-12-05T16:15
 ---
 
 # Brukertesten
@@ -123,19 +123,22 @@ Svarene 18.11 kl. 21:27: F tas i den ekte versjonen, og før testen fjerner grup
 
 | Felt | Notat |
 |---|---|
-| Dato | |
-| Muntlig ja til observasjon og anonyme notater, klokkeslett | |
-| Kveldsjobben kvelden før testen endte med 0 eller 4 | |
-| En ny kopi av databasen er tatt før den ekte versjonen startes på nytt | |
-| Den ekte versjonen er startet på nytt etter 01.12, og øverst står ikke «Eksempeltall» | |
-| Den ekte versjonen på http://127.0.0.1:8000, uten «Eksempeltall» øverst | |
-| Siste henting, dato | |
-| Én egen aksje uten notat er fjernet, og «Dine egne aksjer» har minst én ledig plass under taket på 18 | |
-| Notatene gruppen skrev på tre aksjer 17.11 står i Min liste (oppgave G) | |
-| KI-teksten for aksjen i oppgave B er lest: ingen tall som ikke står i tabellen, og ingen råd om å kjøpe eller selge. Ellers velges en annen aksje. | |
-| KI av: bryteren «Vis KI-tekst» viser «Av» | |
-| Bare oversikten åpen, øverst på siden | |
-| Det som ble sagt, ordrett | |
+| Dato | 05.12.2026 |
+| Muntlig ja til observasjon og anonyme notater, klokkeslett | Muntlig ja ble gitt. Klokkeslettet ble ikke notert, som i test 1 (gruppens svar 05.12 kl. 15:14). |
+| Kveldsjobben kvelden før testen endte med 0 eller 4 | ja, 0 |
+| En ny kopi av databasen er tatt før den ekte versjonen startes på nytt | `ose-2026-12-05.db` finnes i mappa for kopier (sjekket med lesing 05.12 kl. 16:15). Fila er sist endret 04.12 kl. 22:17, som er kveldsjobbens siste skriving før testen. Når kopien ble tatt: ikke notert. |
+| Den ekte versjonen er startet på nytt etter 01.12, og øverst står ikke «Eksempeltall» | Startet med `uv run waitress-serve` i repo-mappa, fordi dobbeltklikk stopper i en klon. At «Eksempeltall» ikke sto øverst: ikke notert. |
+| Den ekte versjonen på http://127.0.0.1:8000, uten «Eksempeltall» øverst | ikke notert |
+| Siste henting, dato | 04.12 kl. 22:15 |
+| Én egen aksje uten notat er fjernet, og «Dine egne aksjer» har minst én ledig plass under taket på 18 | ikke notert. Lest i basen etter testen: det første ønsket om å fjerne en aksje er fra kl. 12:53, under oppgave D. |
+| Notatene gruppen skrev på tre aksjer 17.11 står i Min liste (oppgave G) | ja |
+| KI-teksten for aksjen i oppgave B er lest: ingen tall som ikke står i tabellen, og ingen råd om å kjøpe eller selge. Ellers velges en annen aksje. | ikke notert. Hvilken aksje oppgave B ble tatt på, er heller ikke notert. |
+| KI av: bryteren «Vis KI-tekst» viser «Av» | ikke notert |
+| Bare oversikten åpen, øverst på siden | ikke notert |
+| Det som ble sagt, ordrett | ikke notert |
+
+*Lagt til 2026-12-05 (gruppens notater fra testen, del 1 og 2, og gruppens svar kl. 15:14; instruksjonene kl. 15:17 i `docs/ai-prompts/2026-12-05.md`):* brukertest 2 ble tatt lørdag 05.12 med én ny person og den ekte versjonen. Notatene står i feltene som gruppen skrev dem, også der svaret ikke passer feltet. Et felt uten notat står som «ikke notert». Ingen navn er ført.
+
 
 *Lagt til 2026-11-24 (gruppens svar kl. 21:47, G1 og G2 i kodegjennomgangen av v1):* raden om KI-teksten for aksjen i oppgave B. Kontrollen av KI-teksten for én aksje slipper gjennom oppdiktede tall og råd uten ord fra listene (`_bmad-output/implementation-artifacts/kodegjennomgang-v1.md`), og det rettes i story 10.12 etter testen. Ingen kode er endret før testen, så gruppen leser teksten selv.
 
@@ -147,17 +150,22 @@ Svarene 18.11 kl. 21:27: F tas i den ekte versjonen, og før testen fjerner grup
 
 | Felt | Notat |
 |---|---|
-| Klokkeslett da oversikten ble vist | |
-| Forklaringen av hvorfor en aksje skiller seg ut, ordrett | |
-| Tiden fra oversikten ble vist til forklaringen | |
-| Under 5 minutter (ja eller nei) | |
-| Stoppet etter 10 minutter uten forklaring (ja eller nei) | |
-| Stoppet, rullet tilbake eller mistet raden, med tidspunkt | |
-| Så hovedindeksen og søylene, med tidspunkt | |
-| Sidene som ble åpnet, i rekkefølge | |
-| Slo på KI-teksten selv med «Vis KI-tekst», med tidspunkt | |
-| Forklaringen kom før KI-teksten ble slått på (ja eller nei) | |
-| Spørsmål personen stilte, og svaret «Gjør det du ville gjort hvis du satt alene.» | |
+| Klokkeslett da oversikten ble vist | 12:00 |
+| Forklaringen av hvorfor en aksje skiller seg ut, ordrett | «3 signalstyrker som angir positiv, negativ og blandet» |
+| Tiden fra oversikten ble vist til forklaringen | 8 minutter |
+| Under 5 minutter (ja eller nei) | nei |
+| Stoppet etter 10 minutter uten forklaring (ja eller nei) | «nei forstår ikke» |
+| Stoppet, rullet tilbake eller mistet raden, med tidspunkt | «forstår ikke spørsmålet» |
+| Så hovedindeksen og søylene, med tidspunkt | 12:01 |
+| Sidene som ble åpnet, i rekkefølge | «først omvisningen så frem tilbake til markedsoversikt og deretter klikket bortover. stoppet da før omvisningen . gikk ikke inn på en enkelt aksje.» |
+| Slo på KI-teksten selv med «Vis KI-tekst», med tidspunkt | 12:03 |
+| Forklaringen kom før KI-teksten ble slått på (ja eller nei) | nei |
+| Spørsmål personen stilte, og svaret «Gjør det du ville gjort hvis du satt alene.» | «hva er meningen med appen?» |
+
+*Lagt til 2026-12-05 (SM-1):* forklaringen kom etter 8 minutter, etter omvisningen og etter at KI-teksten var slått på. Under 5 minutter: nei.
+
+*Lagt til 2026-12-05 (gruppens svar kl. 15:14):* to felt var uklare for den som noterte, og svarene står som de ble skrevet. Forslag til teksten i neste test, ikke besluttet: «Stoppet etter 10 minutter uten forklaring (ja eller nei)» blir «Hadde personen ikke forklart noe etter 10 minutter, så oppgaven ble avsluttet (ja eller nei)», og «Stoppet, rullet tilbake eller mistet raden, med tidspunkt» blir «Steder der personen stoppet opp, rullet tilbake på siden eller mistet raden de så på, med klokkeslett».
+
 
 ### Oppgave B: samme aksje, først KI av og så på
 
@@ -165,38 +173,47 @@ Spørsmålet for SM-11 har sine egne felt under «Oppgave B, et ekstra spørsmå
 
 | Felt | Notat |
 |---|---|
-| Aksjen, og om den kom fra forklaringen eller var den første aksjesiden personen åpnet | |
-| Klokkeslett da oppgave B startet | |
-| «Hva sier siden om denne aksjen?», «Vis KI-tekst» viser «Av», svaret ordrett | |
-| «Hva sier siden om denne aksjen?», «Vis KI-tekst» viser «På», svaret ordrett | |
+| Aksjen, og om den kom fra forklaringen eller var den første aksjesiden personen åpnet | «var på første aksjesiden». Hvilken aksje: ikke notert. |
+| Klokkeslett da oppgave B startet | 12:15 |
+| «Hva sier siden om denne aksjen?», «Vis KI-tekst» viser «Av», svaret ordrett | «samme som jeg så» |
+| «Hva sier siden om denne aksjen?», «Vis KI-tekst» viser «På», svaret ordrett | «helt likt» |
+
+*Lagt til 2026-12-05 (gruppens svar kl. 15:14, rådet anbefalte det):* personen slo på KI-teksten selv kl. 12:03 i oppgave A. Da teller ikke B som målingen KI av og så på (story 10.4), og 10.4 står fortsatt åpen.
+
 
 ### Oppgave C: omvisningen
 
 | Felt | Notat |
 |---|---|
-| Klokkeslett da oppgave C startet | |
-| Fant personen «Spill av omvisningen» under «Innstillinger» uten hjelp (ja eller nei) | |
-| Gikk personen seg vill (ja eller nei), og hvor | |
-| Spørsmål personen stilte | |
+| Klokkeslett da oppgave C startet | ikke notert |
+| Fant personen «Spill av omvisningen» i raden øverst uten hjelp (ja eller nei) | nei |
+| Gikk personen seg vill (ja eller nei), og hvor | «prøvde ikke før jeg ba han om å gå på alle knappene på toppen tolket omvisning» |
+| Spørsmål personen stilte | «hvorfor 2 knapper, fikk ikke med seg alt når han kun valgte første. savnet at starten ikke fortalte hva appen gjorde, samt burde starte med å vise en aksje med de 3 tingene signalsytrnene først og så børsometer, ville forstått raskere. Poengtere de 3 og komme med eksempler av ulike og hva de viser. Fin grafikk men viste at det var mer avansert når man gikk inni appen. Så tror at 5 minutter er helt klart oppnåelig men ikke før etter spill av omvisningen men den lengste tar mer enn 5 minutter. forklarte det innen 8 minutter så kanskje Spørsmålstegnene skulle vært mer opplyst trykket ikke på noen før man ga beskjed. Komme som informasjon på slutten at man kan få informasjon på hver enkelt ting så bare å trykke. Gule ringen rundt 3 signalstyrkene skulle vært rundt alle 3 tingene også under omvisningen.» |
+
+*Rettet 2026-12-05 (gruppens svar kl. 15:14; slått opp i `src/templates/_ramme.html` og `_rundtur.html`):* feltet sa «under «Innstillinger»». Knappen «Spill av omvisningen» står i raden øverst, etter «Innstillinger» (story 8.26), og feltteksten sier det nå.
+
 
 ### Oppgave D: følg en aksje
 
 | Felt | Notat |
 |---|---|
-| Aksjen, og at personen ikke kjente den fra før (ja eller nei) | |
-| Tiden fra oppgaven ble gitt til aksjen ble fulgt | |
-| Hjalp sorteringen (ja eller nei), og hvordan | |
-| Hjalp bransjene (ja eller nei), og hvordan | |
-| Fulgte personen aksjen uten hjelp (ja eller nei) | |
+| Aksjen, og at personen ikke kjente den fra før (ja eller nei) | «ja ville velge en aksje men stod utenfor måling, så valgte en annen. Her kan misforståelser oppstå at man ikke kan velge de (ønsket at det kommer tydeligere frem) valgte en annen» |
+| Tiden fra oppgaven ble gitt til aksjen ble fulgt | ikke notert |
+| Hjalp sorteringen (ja eller nei), og hvordan | «valgte rett første gang etter ønske om en aksje klikket direkte» |
+| Hjalp bransjene (ja eller nei), og hvordan | «Ja skrev inn oddfjell fikk opp flere, så valgte også topp 15 mest omsatte på egen liste» |
+| Fulgte personen aksjen uten hjelp (ja eller nei) | «nei, måtte ha hjelp til å finne ut hvor følg aksjen valgte så det ble 19 aksjer så når jeg ba om å følge en annen så sa han det gikk ikke men forstod ikke at 18 er grensen, men er mulighet for 19 som øvre grense hvis det er igjen.» |
+
+*Lagt til 2026-12-05 (lest i basen med `mode=ro` etter testen):* kl. 12:53 ble «De 15 mest omsatte» tatt i bruk. Den bytter hele lista: sju aksjer står som «Fjernes», blant dem de tre egne (BAKKA, ATEA og SOMA), og fire nye venter på henting. Kl. 14:45 og 14:47 ble to aksjer til fulgt. Med ønskene følger appen da 17 av 18; notatet sier 19. Ønskene tas i bruk ved kveldens henting hvis de ikke angres først.
+
 
 ### Oppgave E: et notat og et tenkt kjøp
 
 | Felt | Notat |
 |---|---|
-| Aksjen | |
-| Skrev personen notatet uten hjelp (ja eller nei) | |
-| Noterte personen et tenkt kjøp uten hjelp (ja eller nei) | |
-| Der det stoppet opp, hvis noe | |
+| Aksjen | «kongsverg» |
+| Skrev personen notatet uten hjelp (ja eller nei) | ja |
+| Noterte personen et tenkt kjøp uten hjelp (ja eller nei) | «forstod ikke denne delen, mente det var unødvendig, tenkt kjøp, tenkt salg.. kun en mulighet kom opp. Så så ikke verdi i dette, tolket motsatt av oss på dette» |
+| Der det stoppet opp, hvis noe | «ikke tydelig at du måtte trykke lagre notat.. måtte påpeke dette.» |
 
 ### Oppgave F: en dag «i ettertid» (story 2.17)
 
@@ -204,11 +221,11 @@ Spørsmålet for SM-11 har sine egne felt under «Oppgave B, et ekstra spørsmå
 
 | Felt | Notat |
 |---|---|
-| Aksjen og dagen, en dag merket «i ettertid» i «Signalet dag for dag» | |
-| «Hva betyr «i ettertid» her?», svaret ordrett | |
-| Fant personen forskjellen fra en dag uten merket (ja eller nei) | |
-| Så personen at dagen ikke har KI-tekst, og hvorfor (ja eller nei) | |
-| Leste personen «i ettertid» som en annen styrke eller et råd (ja eller nei) | |
+| Aksjen og dagen, en dag merket «i ettertid» i «Signalet dag for dag» | «bakka november» |
+| «Hva betyr «i ettertid» her?», svaret ordrett | «trykket i dag teksten over fra forvirrende står 6mn og dato» |
+| Fant personen forskjellen fra en dag uten merket (ja eller nei) | ja |
+| Så personen at dagen ikke har KI-tekst, og hvorfor (ja eller nei) | ja |
+| Leste personen «i ettertid» som en annen styrke eller et råd (ja eller nei) | «nei tolket det» |
 
 ### Oppgave B (SM-11), oppgave G og spørsmålet om HE1
 
@@ -218,24 +235,24 @@ Spørsmålet for SM-11 har sine egne felt under «Oppgave B, et ekstra spørsmå
 
 | Felt | Notat |
 |---|---|
-| «Er signalet og sjekkene de samme som før du slo på KI?», svaret ordrett | |
-| Svarte personen ja (ja eller nei) | |
+| «Er signalet og sjekkene de samme som før du slo på KI?», svaret ordrett | «ja likt» |
+| Svarte personen ja (ja eller nei) | ja |
 
 **Oppgave G (SM-10, UJ-2).** Gruppen skriver notater på tre aksjer i Min liste i den ekte versjonen 17.11, så det finnes dager etterpå når testen tas (gruppens svar kl. 12:39). Notatene fra testen sier at notatene ble skrevet av gruppen.
 
 | Felt | Notat |
 |---|---|
-| «Finn et av notatene i Min liste, og si hva aksjen og hovedindeksen har gjort siden.», svaret ordrett | |
-| Fant personen et av notatene uten hjelp (ja eller nei) | |
-| Sa personen hva både aksjen og hovedindeksen har gjort siden (ja eller nei) | |
-| Notatene ble skrevet av gruppen, dagen | |
+| «Finn et av notatene i Min liste, og si hva aksjen og hovedindeksen har gjort siden.», svaret ordrett | «negativ på equinor, positiv på bakka og blandet orkla» |
+| Fant personen et av notatene uten hjelp (ja eller nei) | ja |
+| Sa personen hva både aksjen og hovedindeksen har gjort siden (ja eller nei) | «ja gått opp og ned» |
+| Notatene ble skrevet av gruppen, dagen | 17.11.2026 (lest i basen; dagen er ikke notert under testen) |
 
 **Et spørsmål etter oppgave G (HE1).** *Lagt til 2026-11-17 (story 9.18, gruppens svar kl. 13:03):* funnet HE1 i den heuristiske evalueringen tas som et spørsmål i testen før det rettes.
 
 | Felt | Notat |
 |---|---|
-| «Hva er forskjellen på «Min liste» og «Dine egne aksjer»?», svaret ordrett | |
-| Skilte personen stjernen (hva du ser) fra Følg (hva appen henter) (ja eller nei) | |
+| «Hva er forskjellen på «Min liste» og «Dine egne aksjer»?», svaret ordrett | «ja» |
+| Skilte personen stjernen (hva du ser) fra Følg (hva appen henter) (ja eller nei) | «ja forstod det måtte spørre men det var klart fra start» |
 
 ## Funnene
 
@@ -253,3 +270,15 @@ Føres etter testen, med dato, og også i [UX-loggen](ux-logg.md). Et funn om at
 | 10.11.2026 | Feiltolkninger på grunn av feil i appen. | Del A | – |
 | 10.11.2026 | Han ville notere. | Notatene og de tenkte kjøpene (8.21) | – |
 | 10.11.2026 | Han ønsket anbefalinger og å kunne «spå» hva man bør følge med på, og forsto hvorfor appen ikke gjør det. | – | Endres ikke (NFR-06) |
+| 05.12.2026 | Forklaringen kom etter 8 minutter, etter omvisningen og etter at KI-teksten var slått på (SM-1: nei). Han spurte hva meningen med appen er. | Velges av gruppen før 14.12 (U133 og U134) | – |
+| 05.12.2026 | Han fant ikke «Spill av omvisningen» uten hjelp, lurte på hvorfor det er to knapper, og fikk ikke med seg alt med bare den første. | Velges av gruppen før 14.12 (U135 og U136) | – |
+| 05.12.2026 | Omvisningen sier ikke først hva appen gjør. Han ville begynt med én aksje og de tre sjekkene, med eksempler, og så børsometeret. Den lengste omvisningen tar mer enn 5 minutter. | Velges av gruppen før 14.12 (U137 og U138) | – |
+| 05.12.2026 | Han trykket ikke på spørsmålstegnene før han fikk beskjed, og ville hatt den gule ringen rundt alle de tre sjekkene i omvisningen. | Velges av gruppen før 14.12 (U139 og U140) | – |
+| 05.12.2026 | «Utenfor målingen» ble lest som at aksjen ikke kan velges, og han måtte ha hjelp til å finne «Følg». | Velges av gruppen før 14.12 (U141 og U142) | – |
+| 05.12.2026 | Han forsto ikke at 18 er taket da en aksje til ikke kunne følges. | «6 av 18» og lenken for en aksje som venter, er alt bestemt (U143) | – |
+| 05.12.2026 | «De 15 mest omsatte» byttet hele lista, også egne aksjer med notat. | Velges av gruppen før 14.12 (U144) | – |
+| 05.12.2026 | Tenkt kjøp og tenkt salg ble ikke forstått og ikke sett som nyttig, og det var ikke tydelig at notatet måtte lagres med «Lagre notat». | Notatene bygges om fra søndag 06.12 (U145 og U146) | – |
+| 05.12.2026 | Teksten over «Signalet dag for dag» var forvirrende, med «6 mnd» og dato. «I ettertid» ble ikke lest som et råd. | Velges av gruppen før 14.12 (U147) | – |
+| 05.12.2026 | Han fant notatene i Min liste uten hjelp, sa retningen på de tre aksjene, og skilte stjernen fra Følg etter å ha spurt. Grafikken er fin. | – | Ingen endring |
+
+*Lagt til 2026-12-05 (gruppens notater fra brukertest 2):* radene datert 05.12.2026. Hvert funn står som eget punkt med forslag i [UX-loggen](ux-logg.md), «Funnene fra brukertest 2, 05.12». Ingenting er rettet ennå.
