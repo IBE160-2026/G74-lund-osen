@@ -2,7 +2,7 @@
 title: "UX-loggen"
 status: aktiv
 created: 2026-10-20
-updated: 2026-12-05T16:15
+updated: 2026-12-05T20:10
 ---
 
 # UX-loggen
@@ -815,3 +815,5 @@ Talt: løst 7, delvis 3, står 34, må ses på siden 1, i alt 45.
 | U149 | 05.12, brukertest 2 | Aksjesiden | Med KI av og på sa han at siden sa det samme, og svarte ja på at signalet og sjekkene er like (SM-11). B teller ikke som målingen i 10.4, fordi KI-teksten var slått på kl. 12:03 i A. | [`brukertest.md`](brukertest.md), «Brukertest 2», oppgave B og det ekstra spørsmålet | Ingen endring i appen. 10.4 står åpen. | Ingen | Ingen endring |
 | U150 | 05.12, brukertest 2 | Hele appen | Grafikken er fin, men appen viste seg mer avansert enn den så ut da han gikk inn i den. | [`brukertest.md`](brukertest.md), «Brukertest 2», oppgave C, spørsmålet | Ingen egen endring; se U134 og U137. | Ingen | Ingen endring |
 | U151 | 05.12, brukertest 2 | Skjemaet for testen | To felt i A var uklare for den som noterte, og feltet i C sa «under «Innstillinger»». | [`brukertest.md`](brukertest.md), «Brukertest 2», oppgave A og C, og gruppens svar kl. 15:14 | Feltet i C er rettet i skjemaet, og de to feltene i A har et forslag til ny tekst der. | Bare `brukertest.md` | Skjemaet, rettet 05.12 |
+
+*Svar 2026-12-05 kl. 15:40 (gruppens svar, rådet anbefalte det; instruksjonen kl. 20:09 i `docs/ai-prompts/2026-12-05.md`):* U144 står som funn: «De 15 mest omsatte» byttet sju aksjer med ett trykk, også egne aksjer med notat, uten at testpersonen forsto det. Bare egne aksjer og aksjer som venter, har «Angre», så de fire andre som står som «Fjernes ved hentingen», kan ikke angres ved raden. Det bygges i story 8.33, som går foran storyen om aksjene som venter. Ønskene tas ikke i bruk før hentingen mandag 07.12 (slått opp i `src/fetch_prices.py`: bare på selve børsdagen). Forslaget om å gi knappen navnet «Bytt hele lista» er ikke besluttet.
