@@ -2,7 +2,7 @@
 title: 'Story 8.33: «Angre» ved hver aksje som står som «Fjernes ved hentingen»'
 type: 'feature'
 created: '2026-12-05'
-status: 'review'
+status: 'done'
 route: 'dispatch'
 baseline_commit: '52ef40c8'
 context:
@@ -388,4 +388,8 @@ de nære testfilene 05.12 kl. 23:51–23:55, 586 bestått, og
 - [x] `uv run pytest --dokumentene` er kjørt én gang (3396 bestått, 20 hoppet over); hele settet kjøres i CI
 - [x] Gjennomgangen med fire roller er tatt (05.12): 0 høye, 1 på middels og 10 lave
 - [x] GT1 (middels) er svart på av gruppen 05.12 kl. 21:55 (c), og teksten er rettet (`7dbc13b1`)
-- [ ] CI er grønn, og PR-en er flettet låst til head-en, senest mandag 07.12 kl. 20:00
+- [x] CI er grønn, og PR-en er flettet låst til head-en, senest mandag 07.12 kl. 20:00
+
+## Flettet 06.12
+
+PR #195 er squash-flettet i `34fd1ce1` 06.12 kl. 00:31, låst til head-en `68992544`, etter instruksjonen 05.12 kl. 20:09 og gruppens svar kl. 21:55 i `docs/ai-prompts/2026-12-05.md`. CI var grønn i alle fire jobbene (run 47581973284), med 7000 bestått og 101 hoppet over i jobben `pytest`. Gjennomgangen med fire roller hadde 1 på middels (GT1), som gruppen svarte på: teksten i avvisningen ved taket er rettet her, og «Angre alle» blir en egen story, der GT2, GT3, GT4 og AK1 også tas. Bildene i `docs/appen/` står uten å være tatt på nytt, etter gruppens svar. Ingen migrering. Storyen ble bygget av en egen byggeagent etter spesifikasjonen.

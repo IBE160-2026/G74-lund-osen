@@ -5370,6 +5370,8 @@ Som **bruker som har satt en aksje til å fjernes** vil jeg kunne angre det ved 
 
 **Avhenger av:** 2.12, 8.26, 8.28, 9.27. **Én økt:** ja.
 
+*Lagt til 2026-12-06:* 8.33 er flettet. PR #195 er squash-flettet i `34fd1ce1` 06.12 kl. 00:31, låst til head-en `68992544`, etter instruksjonen 05.12 kl. 20:09 og gruppens svar kl. 21:55 i `docs/ai-prompts/2026-12-05.md`. CI var grønn i alle fire jobbene (run 47581973284), med 7000 bestått og 101 hoppet over i jobben `pytest`. Gjennomgangen med fire roller hadde 1 på middels (GT1), som gruppen svarte på: teksten i avvisningen ved taket er rettet her, og «Angre alle» blir en egen story, der GT2, GT3, GT4 og AK1 også tas. Bildene i `docs/appen/` står uten å være tatt på nytt, etter gruppens svar. Ingen migrering. Storyen ble bygget av en egen byggeagent etter spesifikasjonen.
+
 ---
 
 ## Epic 9: Dokumentasjon av prosessen
