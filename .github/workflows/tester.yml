@@ -330,13 +330,20 @@ jobs:
       matrix:
         os: [windows-latest, macos-latest]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 15
+    # Story 9.33 (gruppens svar 04.12 kl. 23:02): 45 minutter, ikke 15. 28 ganger
+    # fra 28.10 til 04.12 ble jobben paa macOS avbrutt etter 900-909 sekunder
+    # uten at et steg startet, mens den sto i koe for en maskin. Hvert steg har
+    # sin egen grense paa hoeyst 10 minutter, saa en start som henger, fortsatt
+    # stoppes raskt. Om grensen teller koen, er ikke bevist (spesifikasjonen
+    # for 9.33).
+    timeout-minutes: 45
     env:
       OSE_START_SVAR_JA: "1"
       OSE_START_UTEN_NETTLESER: "1"
 
     steps:
       - name: Hent koden
+        timeout-minutes: 5
         uses: actions/checkout@v4
 
       # Svaret 23.10 kl. 23:31 (b): klonen har .git, så den ekte versjonen
@@ -375,6 +382,7 @@ jobs:
       - name: Start demoen på Windows
         if: runner.os == 'Windows'
         shell: pwsh
+        timeout-minutes: 10
         run: |
           $logg = Join-Path $env:RUNNER_TEMP 'start-demoen.log'
           $p = Start-Process -FilePath 'cmd.exe' -ArgumentList '/c', '"Start demoen.cmd"' -RedirectStandardOutput $logg -RedirectStandardError "$logg.err" -PassThru
@@ -405,6 +413,7 @@ jobs:
       - name: Start demoen på Mac
         if: runner.os == 'macOS'
         shell: bash
+        timeout-minutes: 10
         run: |
           test -x "Start demoen.command"
           ./"Start demoen.command" > "$RUNNER_TEMP/start-demoen.log" 2>&1 &

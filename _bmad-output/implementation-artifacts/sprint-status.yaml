@@ -31,7 +31,7 @@
 # Rettet 2026-11-09 (gruppens svar 08.11 kl. 22:14): avgjoerelser som staar som en persons, som
 # «Marians beslutning», var gruppens, og svaret ble gitt i oekta for gruppen.
 generated: 09-24-2026 19:26
-last_updated: 04-12-2026 20:52
+last_updated: 05-12-2026 15:33
 project: G74-lund-osen
 project_key: NOKEY
 tracking_system: file-system
@@ -297,6 +297,8 @@ development_status:
   9-31-readme-ryddes: done
   # Story 9.32 (2026-12-04, gruppens svar 04.12 kl. 18:42–18:48): README-runden etter 9.31, med kortere tabell, «Status» og underpunkter.
   9-32-readme-runden: review
+  # Story 9.33 (2026-12-05, gruppens svar 04.12 kl. 23:02 og 23:40): jobben for dobbeltklikket i CI taaler koen for macOS.
+  9-33-grensen-for-macos-jobben: review
   epic-9-retrospective: optional
 
   epic-10: in-progress

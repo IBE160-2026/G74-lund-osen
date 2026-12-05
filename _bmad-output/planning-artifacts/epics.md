@@ -6111,3 +6111,21 @@ Som **faglærer eller sensor som leser README-en** vil jeg se det viktigste i ta
 **Avhenger av:** 9.29, 9.30 og 9.31. **Én økt:** ja.
 
 *Lagt til 2026-12-04 (gruppens svar kl. 21:58, rådet anbefalte det):* avsnittet under «Status» beholder de fem tingene som ikke står andre steder i README-en, «etter gruppens bestilling» står igjen under «Designen» (svaret 03.12 kl. 21:30), og linja i «Status» sier «8 punkter ferdig, 8 ekstra ferdig». Der linjene over siterer linja, er det ordlyden etter dette svaret.
+
+### Story 9.33: Jobben for dobbeltklikket i CI tåler køen for macOS
+
+*Lagt til 2026-12-05, etter beskjedene 04.12 kl. 23:03 og 23:40 i dagsfila og gruppens svar 04.12 kl. 23:02 og 23:40; rådet anbefalte å sjekke først og flette etter brukertest 2.* Spesifikasjonen står i `_bmad-output/implementation-artifacts/spec-9-33-grensen-for-macos-jobben.md`, med lista over kjøringene.
+
+Som **gruppe som leser CI for main** vil vi at jobben for dobbeltklikket på macOS ikke blir avbrutt mens den står i kø for en maskin, så en rød kjøring betyr at noe faktisk feilet.
+
+**Oppfyller:** gruppens svar 04.12 kl. 23:02 · **Begrenses av:** regel 3, 12 og 20; ingen kode i `src/`, og jobbene `pytest` og `docker` endres ikke
+
+**Kontroll — hva testen ser etter:**
+- Jobben `dobbeltklikk` har `timeout-minutes: 45`
+- Hvert steg i jobben har sin egen grense på høyst 10 minutter
+- `pytest` og `docker` har 15 som før
+- **Ville feilet hvis:** jobben hadde 15 igjen, eller et steg sto uten egen grense; testen feilet før rettingen
+
+**Ikke bevist:** om grensen teller tiden i køen. Spesifikasjonen sier hva som vil vise det etter flettingen.
+
+**Avhenger av:** 3.5a. **Én økt:** ja.
