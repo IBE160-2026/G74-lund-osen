@@ -2,12 +2,12 @@
 title: "Skjermene i OSE Signal"
 status: aktiv
 created: 2026-11-22
-updated: 2026-12-05T00:09
+updated: 2026-12-05T15:33
 ---
 
 # Skjermene i OSE Signal
 
-Siden har 10 epics, 163 storyer og 53 bilder. 42 av storyene har ett eller to bilder. De andre har én linje: hvorfor storyen ikke har skjerm, eller hvilket bilde som viser det den ga. Alle bildene er fra demoen, med oppdiktede selskaper og kurser («Eksempeltall»), ikke data fra Oslo Børs. De er 1280 px brede og tatt 22.11 av koden på main etter story 9.25 (`c0192467`), av hele siden eller av delen storyen ga. Et utsnitt av en del har 16 px over og under, så kanten av delene ved siden av kan synes.
+Siden har 10 epics, 164 storyer og 53 bilder. 42 av storyene har ett eller to bilder. De andre har én linje: hvorfor storyen ikke har skjerm, eller hvilket bilde som viser det den ga. Alle bildene er fra demoen, med oppdiktede selskaper og kurser («Eksempeltall»), ikke data fra Oslo Børs. De er 1280 px brede og tatt 22.11 av koden på main etter story 9.25 (`c0192467`), av hele siden eller av delen storyen ga. Et utsnitt av en del har 16 px over og under, så kanten av delene ved siden av kan synes.
 
 Bildene viser appen slik den er nå, så et bilde kan også vise det senere storyer la til, for eksempel knappene øverst, «i ettertid» og den rikere KI-teksten. Teksten under sier hva storyen ga, og nevner det senere der det kan forveksles.
 
@@ -810,6 +810,10 @@ Ingen skjerm: storyen samler historien om designen i [`docs/designen.md`](design
 ### 9.31 README-en ryddes, så «Til faglærer» står øverst
 
 Ingen ny skjerm: storyen flytter «Til faglærer» øverst i README-en, legger tabellen bak en knapp og flytter de 14 bildene til [`docs/appen/bilder.md`](appen/bilder.md). Ingen side i appen er endret. [Spesifikasjonen](../_bmad-output/implementation-artifacts/spec-9-31-readme-ryddes.md)
+
+### 9.32 README-runden etter 9.31, med kortere tabell, «Status» og underpunkter
+
+Ingen ny skjerm: storyen viser tre rader av tabellen «Demoen og den ekte versjonen» i README-en og legger resten bak en knapp, legger listene i «Status» bak tre knapper og strammer «Med Docker» og «Designen». Ingen side i appen er endret. [Spesifikasjonen](../_bmad-output/implementation-artifacts/spec-9-32-readme-runden.md)
 
 ### 9.33 Jobben for dobbeltklikket i CI tåler køen for macOS
 

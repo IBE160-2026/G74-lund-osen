@@ -406,8 +406,11 @@ class TestDokumentene:
         assert "Der står også snarveien på skrivebordet i Windows" in readme
         # Story 9.19 (gruppens svar 17.11 kl. 18:26): «mobil kanskje kommer senere»,
         # likt i README-en og installasjonen. Ville feilet med de gamle ordene igjen.
-        assert "Mobil kommer kanskje senere, fordi appen bare svarer på denne maskinen." in readme
-        assert "så mobil kanskje kommer senere." in readme
+        # Story 9.32 (gruppens svar 04.12 kl. 18:42–18:48): setningen om mobil står bare i linja om
+        # bildene fra smal skjerm, og er tatt ut av avsnittet «Første gang». Svaret 17.11 er
+        # erstattet bare for README-en; installasjonen har setningen som før.
+        assert "Mobil kommer kanskje senere" not in readme
+        assert readme.count("så mobil kanskje kommer senere.") == 1
         assert "Mobil kommer i en senere versjon" not in readme
         inst = (ROT / "docs" / "installasjon.md").read_text(encoding="utf-8")
         assert "snarveien «OSE Signal» på skrivebordet, eller «OSE Signal (demo)» for demoen" in inst

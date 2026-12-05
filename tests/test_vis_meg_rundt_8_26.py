@@ -1839,19 +1839,30 @@ class TestTilFaglaererEtterSvaret:
 
 class TestReadmenSierAtV1ErFerdig:
     """Tillegg 23, steg 2: README-en sier ikke lenger at appen er under
-    utvikling, og linja i «Status» om endringer i lista følger tillegg 19."""
+    utvikling, og det README-en sier om endringer i lista, følger tillegg 19.
+    Story 9.32 (gruppens svar 04.12 kl. 18:42–18:48): raden «Endringer i
+    lista» i tabellen sier hva som tas i bruk i hver versjon. At demoen selv
+    sier det, står som en setning i avsnittet under «Status», og er låst i
+    tests/test_readme_runden_9_32.py."""
 
     def test_status_om_endringer_i_lista_i_demoen(self):
-        """Ville feilet hvis «Status» fortsatt sa at demoen viser et eksempel
-        på meldingen, som tillegg 19 tok bort, eller hvis malen ikke lenger
-        sa at demoen ikke tar endringen i bruk."""
+        """Ville feilet hvis README-en fortsatt sa at demoen viser et eksempel
+        på meldingen, som tillegg 19 tok bort, hvis raden «Endringer i lista»
+        i tabellen manglet eller sa noe annet, eller hvis malen ikke lenger
+        sa at demoen ikke tar endringen i bruk. Navnet på testen står."""
         readme = (ROT / "README.md").read_text(encoding="utf-8")
         status = readme.split("\n## Status\n", 1)[1].split("\n## ", 1)[0]
         assert "viser et eksempel på meldingen" not in readme
-        assert (
-            "Bare i den ekte versjonen tas endringer i lista i bruk ved hentingen etter kl. 22; demoen henter "
-            "ikke, og sier at en endring ikke tas i bruk der." in status
-        )
+        # Story 9.32 (gruppens svar 04.12 kl. 18:42–18:48): setningen i «Status» er tatt ut, fordi raden
+        # «Endringer i lista» i tabellen «Demoen og den ekte versjonen» sier det samme. Svaret
+        # 12.11 kl. 16:23 er erstattet bare for hvor det står. Ville feilet hvis raden manglet
+        # eller sa noe annet.
+        assert "tas endringer i lista i bruk" not in status
+        assert _tabellraden("Endringer i lista") == [
+            "Endringer i lista",
+            "Tas ikke i bruk, fordi demoen ikke henter",
+            "Tas i bruk ved hentingen etter kl. 22",
+        ]
         index = (ROT / "src" / "templates" / "index.html").read_text(encoding="utf-8")
         assert "Demoen henter ikke, så {{" in index and "ikke i bruk her." in index
 
@@ -1867,6 +1878,8 @@ def _tabellraden(navn: str) -> list[str]:
     """Cellene i raden navn i tabellen «Demoen og den ekte versjonen»."""
     tekst = (ROT / "README.md").read_text(encoding="utf-8")
     # Story 9.31 (gruppens svar 03.12 kl. 21:57 og 21:59): tabellen står bak en knapp, etter «Til faglærer».
+    # Story 9.32 (gruppens svar 04.12 kl. 18:42–18:48): tre rader står synlige, og resten bak knappen
+    # «Vis alle forskjellene», som slutter delen her.
     tabellen = tekst.split("**Demoen og den ekte versjonen:**", 1)[1].split("\n\n</details>\n", 1)[0]
     rader = [r for r in tabellen.splitlines() if r.startswith(f"| {navn} |")]
     assert len(rader) == 1, navn
