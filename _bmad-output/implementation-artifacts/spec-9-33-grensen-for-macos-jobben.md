@@ -2,7 +2,7 @@
 title: 'Story 9.33: jobben for dobbeltklikket i CI tåler køen for macOS'
 type: 'chore'
 created: '2026-12-04'
-status: 'in-progress'
+status: 'done'
 route: 'dispatch'
 baseline_commit: '39f4c1d2'
 context:
@@ -170,5 +170,9 @@ Ingen før gjennomgangen.
 - [x] Testfila feilet før rettingen: 4 av 5 (den femte holder at `pytest` og `docker` står med 15)
 - [x] Jobben har 45 minutter, og hvert steg som kjører noe, har høyst 10 (`tests/test_dobbeltklikk.py` og den nye fila: 86 bestått og 7 hoppet over)
 - [x] Gjennomgangen med fire roller er tatt 05.12: 0 høye, 1 på middels, som er rettet, og 9 lave
-- [ ] CI er grønn, og PR-en er flettet låst til head-en, etter brukertest 2
+- [x] CI er grønn, og PR-en er flettet låst til head-en, etter brukertest 2
 - [ ] Etter flettingen: første macOS-jobb som står i kø over 15 minutter, er ført her med utfallet
+
+## Flettet 05.12
+
+PR #194 er squash-flettet i `373a5697` 05.12 kl. 15:18, låst til head-en `db3e9221`, etter at brukertest 2 var tatt, som beskjeden 04.12 kl. 23:03 i `docs/ai-prompts/2026-12-05.md` sier. CI var grønn i alle fire jobbene (run 47446989826), med 6974 bestått og 101 hoppet over i jobben `pytest`. Gjennomgangen med fire roller hadde 1 på middels, som er rettet. Om grensen teller tiden i køen, er ikke bevist: punktet om den første macOS-jobben som står i kø over 15 minutter, står åpent i «Kontroll».

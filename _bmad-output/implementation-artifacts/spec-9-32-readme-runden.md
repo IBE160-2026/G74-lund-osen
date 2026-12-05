@@ -2,7 +2,7 @@
 title: 'Story 9.32: README-runden etter 9.31, med kortere tabell, «Status» og underpunkter'
 type: 'docs'
 created: '2026-12-04'
-status: 'review'
+status: 'done'
 route: 'dispatch'
 baseline_commit: '16b5fb47'
 context:
@@ -362,4 +362,8 @@ Ingen før byggingen.
 - [x] Gjennomgangen med fire roller er tatt (04.12), og rettingene er gjort
 - [x] Testene som leser README-en, og de fem prøvene fra GT1, er kjørt etter rettingene (723 bestått og 7 hoppet over, og fem av fem prøver fanget)
 - [x] Dokumenttestene er grønne etter rettingene (3395 bestått og 7 hoppet over)
-- [ ] CI er grønn, og PR-en er flettet låst til head-en, etter brukertest 2
+- [x] CI er grønn, og PR-en er flettet låst til head-en, etter brukertest 2
+
+## Flettet 05.12
+
+PR #193 er squash-flettet i `e901ee89` 05.12 kl. 16:14, låst til head-en `12966574` (main med 9.33 flettet inn i grenen), etter at brukertest 2 var tatt, som instruksjonen 04.12 kl. 18:53 i `docs/ai-prompts/2026-12-04.md` sier. CI var grønn i alle fire jobbene (run 47533977674), med 6983 bestått og 101 hoppet over i jobben `pytest`. Gjennomgangen med fire roller hadde 5 på middels, rettet etter forslagene og gruppens svar 04.12 kl. 21:58, og den smale gjennomgangen 05.12 hadde fire lave, som er rettet. Storyen ble bygget av en egen byggeagent etter spesifikasjonen.

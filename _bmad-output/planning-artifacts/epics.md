@@ -6112,6 +6112,8 @@ Som **faglærer eller sensor som leser README-en** vil jeg se det viktigste i ta
 
 *Lagt til 2026-12-04 (gruppens svar kl. 21:58, rådet anbefalte det):* avsnittet under «Status» beholder de fem tingene som ikke står andre steder i README-en, «etter gruppens bestilling» står igjen under «Designen» (svaret 03.12 kl. 21:30), og linja i «Status» sier «8 punkter ferdig, 8 ekstra ferdig». Der linjene over siterer linja, er det ordlyden etter dette svaret.
 
+*Lagt til 2026-12-05:* 9.32 er flettet. PR #193 er squash-flettet i `e901ee89` 05.12 kl. 16:14, låst til head-en `12966574` (main med 9.33 flettet inn i grenen), etter at brukertest 2 var tatt, som instruksjonen 04.12 kl. 18:53 i `docs/ai-prompts/2026-12-04.md` sier. CI var grønn i alle fire jobbene (run 47533977674), med 6983 bestått og 101 hoppet over i jobben `pytest`. Gjennomgangen med fire roller hadde 5 på middels, rettet etter forslagene og gruppens svar 04.12 kl. 21:58, og den smale gjennomgangen 05.12 hadde fire lave, som er rettet. Storyen ble bygget av en egen byggeagent etter spesifikasjonen.
+
 ### Story 9.33: Jobben for dobbeltklikket i CI tåler køen for macOS
 
 *Lagt til 2026-12-05, etter beskjedene 04.12 kl. 23:03 og 23:40 i dagsfila og gruppens svar 04.12 kl. 23:02 og 23:40; rådet anbefalte å sjekke først og flette etter brukertest 2.* Spesifikasjonen står i `_bmad-output/implementation-artifacts/spec-9-33-grensen-for-macos-jobben.md`, med lista over kjøringene.
@@ -6129,3 +6131,5 @@ Som **gruppe som leser CI for main** vil vi at jobben for dobbeltklikket på mac
 **Ikke bevist:** om grensen teller tiden i køen. Spesifikasjonen sier hva som vil vise det etter flettingen.
 
 **Avhenger av:** 3.5a. **Én økt:** ja.
+
+*Lagt til 2026-12-05:* 9.33 er flettet. PR #194 er squash-flettet i `373a5697` 05.12 kl. 15:18, låst til head-en `db3e9221`, etter at brukertest 2 var tatt, som beskjeden 04.12 kl. 23:03 i `docs/ai-prompts/2026-12-05.md` sier. CI var grønn i alle fire jobbene (run 47446989826), med 6974 bestått og 101 hoppet over i jobben `pytest`. Gjennomgangen med fire roller hadde 1 på middels, som er rettet. Om grensen teller tiden i køen, er ikke bevist: punktet om den første macOS-jobben som står i kø over 15 minutter, står åpent i «Kontroll».
