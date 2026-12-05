@@ -365,6 +365,9 @@ Ingen andre tester eller dokumenter siterte den gamle teksten:
 de samme tolv, kl. 21:54–21:58 med rettingen i arbeidsmappa, før `7dbc13b1`:
 586 bestått. `origin/main` (tre commits i dagsfila) er flettet inn i
 `88c6880a`.
+n*Lagt til 2026-12-06:* på head-en `bdff8357`, etter pausene for kveldsjobben:
+de nære testfilene 05.12 kl. 23:51–23:55, 586 bestått, og
+`uv run pytest --dokumentene` kl. 23:55–00:20, 3399 bestått og 20 hoppet over.
 
 ## Grenser
 
