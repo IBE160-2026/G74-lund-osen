@@ -119,11 +119,19 @@ feiler. Tallene i linja under «Status» regnes av listene bak knappene.
    designforslaget og skissene, og gruppen valgte og endret», med lenken.
    Tatt ut: ordet «rådet», «etter gruppens bestilling», «etter gruppens
    gjennomgang» og «og avviste underveis».
+   *Rettet 2026-12-05 (smal gjennomgang, R-1):* etter gruppens svar 04.12 kl.
+   21:58 står «etter gruppens bestilling» igjen: «KI-assistenten i Claude-appen
+   tegnet designforslaget etter gruppens bestilling og skissene, og gruppen
+   valgte og endret», 20 ord. Tre ledd er ute: «rådet», «etter gruppens
+   gjennomgang» og «og avviste underveis».
 5. **«Status»:** linja «Versjon 1 er ferdig: 8 punkter, 8 ekstra, og
    README-prøven står igjen.» erstatter den første setningen, og «Ferdig»,
    «Ekstra, ferdig» og «Neste i v1» står bak hver sin knapp med de samme
    punktene, ordrett. De to avsnittene under står synlige. Se tabellen under
    for hver setning.
+   *Rettet 2026-12-05 (smal gjennomgang, R-1):* etter gruppens svar 04.12 kl.
+   21:58 er linja «Versjon 1 er ferdig: 8 punkter ferdig, 8 ekstra ferdig, og
+   README-prøven står igjen.»
 
 **Setningene under listene i «Status».** For hver setning er det slått opp om
 det den sier, står et annet sted i README-en (regel 3). Bare det som står et
@@ -204,6 +212,15 @@ er ikke prøvd med en egen endring.
   de fire i «Designen», og én setning og to ledd i avsnittet under listene, som
   tabellen over viser. Ingenting annet i README-en er endret.
 
+*Rettet 2026-12-05 (smal gjennomgang, R-1):* lista over gjelder før rettingene etter
+gjennomgangen og gruppens svar 04.12 kl. 21:58. Slik README-en står nå, slått
+opp 05.12: to ledd er ute i «Med Docker» («, som installasjonen sier» og det
+andre «trenger»), og tre i «Designen» («rådet», «etter gruppens gjennomgang»
+og «og avviste underveis»). Linja i «Status» er «Versjon 1 er ferdig: 8
+punkter ferdig, 8 ekstra ferdig, og README-prøven står igjen.» Setningen
+«Demoen sier selv at en endring i lista ikke tas i bruk der.» er ny i
+avsnittet under listene, i stedet for setningen som ble tatt ut.
+
 **Storyen** er ført i `epics.md`, sprintstatusen, `docs/skjermene.md` (163
 storyer) og `docs/vurderingsmatrise.md` (121 uten bilde) i `f957ba63`.
 
@@ -240,6 +257,15 @@ kl. 23:50 og føres her da.
 | TH3 | lav | Svaret 16.10 sier «Status» som to lister, ikke «i fet skrift» | Rettet her, og svaret 28.10 kl. 11:23 har fått en datert linje i `epics.md` om de tre synlige radene |
 | TH4 | lav | Main var ikke flettet inn i grenen | Rettet: `70bf21fa`, uten konflikter |
 
+Smal gjennomgang 05.12: ingenting på middels eller høy grad, fire lave.
+
+| Funn | Grad | Hva | Utfall |
+|---|---|---|---|
+| R-1 | lav | Punkt 4 og 5 i «Det som ble gjort» og lista «README-en før og etter» sa ordlyden fra før gruppens svar 04.12 kl. 21:58 | Rettet: Rettet-linjer under punktene og under lista |
+| R-2 | lav | Linja ved 8.26 i `epics.md` siterte «8 punkter ferdig, 8 ekstra ferdig» uten å si at det er ordlyden etter svaret kl. 21:58 | Rettet |
+| R-3 | lav | Docstringen for klassen i `tests/test_vis_meg_rundt_8_26.py` sa ikke at setningen om at demoen sier det selv, står i «Status» | Rettet |
+| R-4 | lav | Testen for toppen var ikke nevnt med navn ved P12 og P13 | Rettet: navnet står ved begge, og de to prøvene er kjørt mot den |
+
 **Etter rettingene (natt til 05.12).** Pytest ble kjørt etter kveldspausen, på
 `202b7978`:
 
@@ -251,8 +277,8 @@ kl. 23:50 og føres her da.
 | Prøve | Endringen | Slo til (fila og linja) |
 |---|---|---|
 | P11 | En fjerde rad synlig («Klar» flyttet opp) | `test_readme_runden_9_32.py:100` og `:108`, `test_docker.py:5378` (`test_tabellen_staar_uten_pil_foer_til_faglaerer`) |
-| P12 | Hele tabellen bak knappen | `test_readme_runden_9_32.py:70`, `:108` og `:118`, og `_tabelldelene` i `test_docker.py:2935`, som seks tester bruker, blant dem `test_tabellen_staar_uten_pil_foer_til_faglaerer` og `test_til_faglaerer_og_kom_i_gang_foer_status` |
-| P13 | Knappen med det gamle navnet «Vis tabellen med forskjellene» | `test_readme_runden_9_32.py:107`, og `_tabelldelene` i `test_docker.py:2935`, i de samme seks testene |
+| P12 | Hele tabellen bak knappen | `test_readme_runden_9_32.py:70`, `:108` og `:118`, og `_tabelldelene` i `test_docker.py:2935`, som seks tester bruker, blant dem `test_tabellen_staar_uten_pil_foer_til_faglaerer` og `test_til_faglaerer_og_kom_i_gang_foer_status`. *Rettet 2026-12-05 (smal gjennomgang, R-4):* testen for toppen, `test_knappen_staar_rett_under_beskrivelsen_og_er_lukket`, var ikke med i utvalget. Prøvd for seg 05.12: den feilet på `test_docker.py:2560` |
+| P13 | Knappen med det gamle navnet «Vis tabellen med forskjellene» | `test_readme_runden_9_32.py:107`, og `_tabelldelene` i `test_docker.py:2935`, i de samme seks testene. *Rettet 2026-12-05 (smal gjennomgang, R-4):* testen for toppen, `test_knappen_staar_rett_under_beskrivelsen_og_er_lukket`, var ikke med i utvalget. Prøvd for seg 05.12: den feilet i `_tabelldelene`, `test_docker.py:2935` |
 | P14 | Linja under «## Status» med annen tekst | `test_readme_runden_9_32.py:208`, `test_docker.py:3884` (`test_status_uten_storynumre_og_uten_kommando`) |
 | P15 | En celle i raden «Endringer i lista» endret | `test_readme_runden_9_32.py:108`, `:116` og `:240`, `test_vis_meg_rundt_8_26.py:1859` (`test_status_om_endringer_i_lista_i_demoen`) og `:1926` (`test_endringer_i_lista`) |
 

@@ -1840,8 +1840,10 @@ class TestTilFaglaererEtterSvaret:
 class TestReadmenSierAtV1ErFerdig:
     """Tillegg 23, steg 2: README-en sier ikke lenger at appen er under
     utvikling, og det README-en sier om endringer i lista, følger tillegg 19.
-    Story 9.32 (gruppens svar 04.12 kl. 18:42–18:48): det står i raden
-    «Endringer i lista» i tabellen, ikke lenger som en setning i «Status»."""
+    Story 9.32 (gruppens svar 04.12 kl. 18:42–18:48): raden «Endringer i
+    lista» i tabellen sier hva som tas i bruk i hver versjon. At demoen selv
+    sier det, står som en setning i avsnittet under «Status», og er låst i
+    tests/test_readme_runden_9_32.py."""
 
     def test_status_om_endringer_i_lista_i_demoen(self):
         """Ville feilet hvis README-en fortsatt sa at demoen viser et eksempel
