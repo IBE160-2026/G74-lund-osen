@@ -209,11 +209,12 @@ den committede fila, viste klokka 20:15 før og etter, og det er tallet over.
 
 En egen leser, bare med lesing, gikk gjennom `52ef40c8..7f5daba5` med de fire
 rollene: 0 høye funn, 1 på middels og 10 lave. **GT1 står åpent til gruppen
-har svart (regel 25), og graden er ikke satt ned.**
+har svart (regel 25), og graden er ikke satt ned.** *Lagt til 2026-12-05:*
+gruppen svarte kl. 21:55, se «Svarene 05.12 kl. 21:55» under.
 
 | Funn | Grad | Hva | Utfall |
 |---|---|---|---|
-| GT1 | middels | Etter en ferdig liste har ingen ønsker `par`, så taket sjekkes for hvert «Angre» (`angre()` i `src/valg.py` og ruten `/angre`). Er lista på 15 etter «De 15 mest omsatte», går de tre første, og det fjerde sendes til «Følg en aksje» med «Fjern en for å angre dette.». De nye som venter, må angres først, og de har bare knapp på oversikten | **Åpent, venter på gruppen** (spørsmål 1, med 2 og 3). Ikke rettet |
+| GT1 | middels | Etter en ferdig liste har ingen ønsker `par`, så taket sjekkes for hvert «Angre» (`angre()` i `src/valg.py` og ruten `/angre`). Er lista på 15 etter «De 15 mest omsatte», går de tre første, og det fjerde sendes til «Følg en aksje» med «Fjern en for å angre dette.». De nye som venter, må angres først, og de har bare knapp på oversikten | Var åpent til gruppen svarte 05.12 kl. 21:55: c, begge. Teksten i avvisningen er rettet (`7dbc13b1`), og «Angre alle» blir en egen story. Taket for hvert «Angre» er som før til da |
 | TH2 | lav | Ingen test gikk veien i bestillingen: en ferdig liste, og så «Angre» fra kortene til taket | Rettet: `test_etter_en_ferdig_liste_stopper_angre_ved_taket` låser dagens oppførsel og endres når gruppen har svart på GT1 (`40837fb6`) |
 | GT2 | lav | Et dobbelt trykk på «Angre» gir en naken 400, fordi ønsket alt er slettet | Åpent, kan vente (spørsmål 8) |
 | GT3 | lav | Ved et bytte sier knappen «Angre at X fjernes», men trykket sletter også ønsket om den nye aksjen | Åpent (spørsmål 9) |
@@ -323,6 +324,48 @@ tolv som over, kl. 20:46–20:48 på `ddf9e718`: 585 bestått.
     ikke hvor endringene kan angres. *Forslag:* en lenke til
     `/min-liste#folg-flere`, eller ta det med «Angre alle».
 
+### Svarene 05.12 kl. 21:55
+
+Gruppens svar står ordrett i instruksjonen kl. 21:53 i
+`docs/ai-prompts/2026-12-05.md`. Én linje per spørsmål:
+
+- **Spørsmål 1.** *Svar 2026-12-05 kl. 21:55 (gruppens svar; rådet anbefalte
+  bare a, for å spare kreditt, og gruppen valgte c):* c, begge. Teksten i
+  avvisningen rettes nå i 8.33, og «Angre alle» blir en egen story etterpå.
+  Rettet i `7dbc13b1`: `FULL_ANGRE` er nå «Appen følger allerede 18 aksjer, som
+  er taket. Dette kan angres når du har fjernet en aksje, eller angret en som
+  venter. De som venter, står under «Dine egne aksjer» på oversikten.» Teksten
+  sier hvor, fordi «Følg en aksje», der den vises, ikke har «Angre».
+- **Spørsmål 2.** *Svar 2026-12-05 kl. 21:55 (følger av svar 1):* avvisningen
+  vises fortsatt på «Følg en aksje». Det står til storyen om «Angre alle».
+- **Spørsmål 3.** *Svar 2026-12-05 kl. 21:55 (følger av svar 1):* teksten er
+  rettet nå, se spørsmål 1. Ordlyden er en annen enn forslaget her, fordi
+  «angre … for å angre dette» ble uklart, og fordi teksten måtte si hvor.
+- **Spørsmål 4.** *Lagt til 2026-12-05 kl. 21:59:* svaret kl. 21:55 nevner
+  ikke aksjesiden og notatpanelet. Det står som i forslaget, ikke endret, til
+  gruppen sier noe annet.
+- **Spørsmål 5.** *Lagt til 2026-12-05 kl. 21:59:* svaret kl. 21:55 nevner
+  ikke `aria-label` på knappen på oversikten. Det står som i forslaget, ikke
+  endret, til gruppen sier noe annet.
+- **Spørsmål 6.** *Svar 2026-12-05 kl. 21:55 (gruppens svar, rådet anbefalte
+  det):* bildene i `docs/appen/` kan stå uten å tas på nytt.
+- **Spørsmål 7.** *Svar 2026-12-05 kl. 21:55 (gruppens svar, rådet anbefalte
+  det):* utseendet i kortet er godt nok, og statusen kortes ikke.
+- **Spørsmål 8, 9 og 10.** *Svar 2026-12-05 kl. 21:55 (gruppens svar):* de tre
+  lave spørsmålene som kan vente, tas i storyen om «Angre alle». Den kommer
+  etter storyen om aksjene som venter og hoppet, og før de små tekstene fra
+  testen.
+
+**Etter svarene.** Testen for teksten kom først (`a713600b`): 1 av 17 feilet
+før rettingen, kjørt kl. 21:54. Testen fra TH2 er oppdatert i docstringen:
+taket er som før, og avvisningen har den nye teksten. Avtrykkene i
+`tests/test_docker.py` er regnet på nytt, fordi `src/valg.py` er med i dem.
+Ingen andre tester eller dokumenter siterte den gamle teksten:
+`docs/hjelp.md` og `src/hjelpetekster.py` har den ikke. De nære testfilene,
+de samme tolv, kl. 21:54–21:58 med rettingen i arbeidsmappa, før `7dbc13b1`:
+586 bestått. `origin/main` (tre commits i dagsfila) er flettet inn i
+`88c6880a`.
+
 ## Grenser
 
 - Testene gjør ingen nettkall (AD-8). Grenen bruker bare testbaser (regel 22),
@@ -340,5 +383,5 @@ tolv som over, kl. 20:46–20:48 på `ddf9e718`: 585 bestått.
 - [x] `ruff check` og `ruff format --check` er grønne (`tests/test_ruff.py` besto)
 - [x] `uv run pytest --dokumentene` er kjørt én gang (3396 bestått, 20 hoppet over); hele settet kjøres i CI
 - [x] Gjennomgangen med fire roller er tatt (05.12): 0 høye, 1 på middels og 10 lave
-- [ ] GT1 (middels) er svart på av gruppen (regel 25)
+- [x] GT1 (middels) er svart på av gruppen 05.12 kl. 21:55 (c), og teksten er rettet (`7dbc13b1`)
 - [ ] CI er grønn, og PR-en er flettet låst til head-en, senest mandag 07.12 kl. 20:00
