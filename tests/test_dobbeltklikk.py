@@ -581,7 +581,10 @@ def test_ci_proever_demoen_og_vernet_i_klonen_paa_windows_og_mac():
     # Bare jobben, til neste jobb (gjennomgangen 24.10, BH9).
     jobb = re.split(r"\n  [a-z0-9_-]+:\n", jobb, maxsplit=1)[0]
     assert jobb.count("mappa har \\.git") == 2 and jobb.count("Download ZIP") == 2
-    assert jobb.count("Appen trenger uv") == 2 and jobb.count("timeout-minutes: 5") == 2
+    # Story 9.33 (gruppens svar 04.12 kl. 23:02): steget som henter koden, har også
+    # 5 minutter, så tre steg har den grensen: det og de to som starter den ekte
+    # versjonen i klonen.
+    assert jobb.count("Appen trenger uv") == 2 and jobb.count("timeout-minutes: 5") == 3
     assert "os: [windows-latest, macos-latest]" in jobb
     assert 'OSE_START_SVAR_JA: "1"' in jobb and 'OSE_START_UTEN_NETTLESER: "1"' in jobb
     assert "Start demoen.cmd" in jobb and "Start demoen.command" in jobb

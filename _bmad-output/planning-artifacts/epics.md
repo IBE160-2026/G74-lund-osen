@@ -6082,3 +6082,21 @@ Som **faglærer eller sensor som åpner repoet** vil jeg se «Til faglærer» re
 **Avhenger av:** 3.3k, 3.5h, 9.29 og 9.30. **Én økt:** ja.
 
 *Lagt til 2026-12-04:* 9.31 er flettet. PR #191 er squash-flettet i `5308b827` 04.12 kl. 18:30, låst til head-en `0f5b3de2` (main flettet inn i grenen), etter instruksjonen 03.12 kl. 22:03 og beskjedene 04.12 kl. 18:21 og 18:26 i `docs/ai-prompts/2026-12-04.md`. CI var grønn i alle fire jobbene (run 47386466454), med 6955 bestått og 101 hoppet over i jobben `pytest`. Etter gruppens svar 04.12 kl. 18:21 står bildet av toppen av oversikten rett etter «Til faglærer» (a), og svaret 05.11 kl. 12:14 og 12:20 er erstattet bare for plasseringen av bildet. Gjennomgangen med fire roller hadde 1 på middels, som gruppen svarte på, og 5 lave. Ingen kode i `src/` og ingen migrering.
+
+### Story 9.33: Jobben for dobbeltklikket i CI tåler køen for macOS
+
+*Lagt til 2026-12-05, etter beskjedene 04.12 kl. 23:03 og 23:40 i dagsfila og gruppens svar 04.12 kl. 23:02 og 23:40; rådet anbefalte å sjekke først og flette etter brukertest 2.* Spesifikasjonen står i `_bmad-output/implementation-artifacts/spec-9-33-grensen-for-macos-jobben.md`, med lista over kjøringene.
+
+Som **gruppe som leser CI for main** vil vi at jobben for dobbeltklikket på macOS ikke blir avbrutt mens den står i kø for en maskin, så en rød kjøring betyr at noe faktisk feilet.
+
+**Oppfyller:** gruppens svar 04.12 kl. 23:02 · **Begrenses av:** regel 3, 12 og 20; ingen kode i `src/`, og jobbene `pytest` og `docker` endres ikke
+
+**Kontroll — hva testen ser etter:**
+- Jobben `dobbeltklikk` har `timeout-minutes: 45`
+- Hvert steg i jobben har sin egen grense på høyst 10 minutter
+- `pytest` og `docker` har 15 som før
+- **Ville feilet hvis:** jobben hadde 15 igjen, eller et steg sto uten egen grense; testen feilet før rettingen
+
+**Ikke bevist:** om grensen teller tiden i køen. Spesifikasjonen sier hva som vil vise det etter flettingen.
+
+**Avhenger av:** 3.5a. **Én økt:** ja.
