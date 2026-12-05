@@ -278,8 +278,9 @@ class TestTrykket:
 
     def test_etter_en_ferdig_liste_stopper_angre_ved_taket(self, klient, base):
         """Ville feilet hvis veien i bestillingen oppførte seg annerledes enn
-        i dag (gjennomgangen, GT1 og TH2). Testen låser dagens oppførsel og
-        endres når gruppen har svart på GT1: etter en ferdig liste har ingen
+        nå (gjennomgangen, GT1 og TH2). Etter gruppens svar 05.12 kl. 21:55 sier
+        avvisningen at en som venter, kan angres; taket er som før, til «Angre
+        alle» kommer i en egen story. Etter en ferdig liste har ingen
         ønsker par, så taket sjekkes for hvert «Angre». Med 15 i lista, fire
         som fjernes og fire nye som venter, kan tre angres fra kortene. Det
         fjerde sendes til «Følg en aksje» med FULL_ANGRE, og går først når en
@@ -363,3 +364,16 @@ def test_hjelpen_sier_hvem_som_har_angre():
     delen = HJELPEN.split("### Hvordan følger jeg andre aksjer?", 1)[1].split("\n### ", 1)[0]
     assert "«Fjernes ved hentingen …» og knappen «Angre»" in delen
     assert "også når den ikke er en av dine egne" in delen
+
+
+def test_avvisningen_sier_at_en_som_venter_kan_angres():
+    """Ville feilet hvis avvisningen ved taket bare sa «Fjern en», og ikke at
+    en aksje som venter, kan angres, og hvor de står (GT1, gruppens svar 05.12
+    kl. 21:55). Siden avvisningen vises på, «Følg en aksje», har ingen
+    «Angre», så teksten må si hvor."""
+    assert valg.FULL_ANGRE == (
+        "Appen følger allerede 18 aksjer, som er taket. Dette kan angres når du har fjernet en aksje, "
+        "eller angret en som venter. De som venter, står under «Dine egne aksjer» på oversikten."
+    )
+    assert str(valg.TAK) in valg.FULL_ANGRE
+    assert 'action="/angre"' not in (ROT / "src" / "templates" / "folg.html").read_text(encoding="utf-8")
