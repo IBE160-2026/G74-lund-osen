@@ -25,6 +25,16 @@ Gruppen valgte lørdagsmålingen. Gruppen spurte også om søndag, og rådet sva
 at søndag gir de samme tallene som lørdag, fordi børsen er stengt begge dagene.
 Målingen gjøres derfor én gang, på lørdag.
 
+*Rettet 2026-12-06 etter gruppens svar kl. 20:40:* spørsmålene nederst er
+besvart, og svarene står ved hvert spørsmål. Søndag er reserve: søndag måles
+gruppa bare hvis lørdagsmålingen ikke ble fullført. Rådet anbefalte det, og
+forslaget i spesifikasjonen var nei. Søndag gir de samme tallene som lørdag, så
+ingen kall går til spille, og gruppen får to sjanser før innleveringen.
+«Det som gjøres», akseptkriteriene, «Slik ser gruppen at den gikk» og «Det som
+ikke gjøres» er skrevet om etter svaret. Innleveringsfristen er tirsdag 15.12,
+som `docs/innlevering.md` sier, så første ekte lørdagsmåling, lørdag 12.12, er
+tre dager før.
+
 ## Storyen
 
 Som **bruker som vurderer å følge en aksje utenfor lista** vil jeg at
@@ -101,57 +111,100 @@ Slått opp 06.12 på `ec279406`, før noe ble skrevet (regel 3).
 
 ## Det som gjøres
 
-Bare rekkefølgen i målingen endres, og bare på lørdager. Kommandoen, valget
-`--maal-omsetning`, jobben, tabellen, råfilene, vaktene mot kvoten og sidene i
-appen er som før. Ingen migrasjon.
+Bare rekkefølgen i målingen endres, og bare lørdag og søndag. Kommandoen,
+valget `--maal-omsetning`, jobben, tabellen, råfilene, vaktene mot kvoten og
+sidene i appen er som før. Ingen migrasjon.
 
-- **Hvilke aksjer.** En lørdag (datoen i Oslo når målingen starter) deles
-  kandidatene fra punkt 2 i to. **Gruppa** er de `KVOTE` kandidatene med
-  høyest median i sin siste rad i `omsetning`. Tallet leses fra `KVOTE` i
-  `src/valg.py` og står ikke som et eget tall i `src/omsetning.py`. En
-  kandidat uten rad i `omsetning`, eller der den siste raden har `feil`, er
-  ikke i gruppa. Ved lik median avgjør plassen i lista over Oslo Børs.
-  Aksjene i appens liste er aldri kandidater, som før.
-- **Rekkefølgen en lørdag.** Først de i gruppa som ikke alt har en rad fra
-  samme dato i Oslo, med høyest median først. Så resten som i dag: de som
-  aldri er målt, og så eldste måling først. De i gruppa som alt er målt i
-  dag, havner da sist, fordi målingen deres er nyest. En ny kjøring samme
-  lørdag måler dermed ikke de samme på nytt.
-- **De andre dagene** er rekkefølgen den fra punkt 2, uendret. Søndag måles
-  de eldste først, og de fra lørdag er da de nyeste.
-- **`--med-bonuskvoten`** (2.13b) er uendret, også på en lørdag.
+- **Helgen** er lørdag og søndag etter datoen i Oslo når målingen starter.
+  Helgen begynner lørdag kl. 00:00 i Oslo. En rad i `omsetning` er **fra
+  helgen** når `maalt` er på eller etter det tidspunktet, og **fra før
+  helgen** ellers.
+- **Hvilke aksjer.** Lørdag og søndag deles kandidatene fra punkt 2 i to.
+  **Gruppa** er de `KVOTE` kandidatene med høyest median i sin siste rad fra
+  før helgen. Tallet leses fra `KVOTE` i `src/valg.py` og står ikke som et
+  eget tall i `src/omsetning.py`. En kandidat uten rad fra før helgen, eller
+  der den siste raden fra før helgen har `feil` eller ingen median, er ikke i
+  gruppa. Ved lik median avgjør plassen i lista over Oslo Børs. Aksjene i
+  appens liste er aldri kandidater, som før.
+- **Gruppa er den samme lørdag og søndag,** fordi den bare velges av radene
+  fra før helgen. Radene lørdagens og søndagens målinger skriver, er fra
+  helgen og er aldri med i valget, så en ny median fra lørdag kan ikke bytte
+  ut noen i gruppa. Gruppa lagres ikke noe sted: den regnes ut på nytt i hver
+  kjøring, av de samme radene.
+- **Lørdagsmålingen er fullført** når hver aksje i gruppa har en rad i
+  `omsetning` fra helgen. En rad med `feil` teller: kallet er gjort, og
+  kilden har svart at tickeren ikke finnes (404), eller radene kunne ikke
+  regnes ut. Et kall som feilet på en annen måte, gir ingen rad (punkt 5), så
+  den aksjen **mangler**, og målingen er ikke fullført. Koden ser altså bare
+  på radene i `omsetning`, og trenger ingen egen markering av at lørdagen
+  gikk.
+- **Rekkefølgen lørdag og søndag.** Først de i gruppa som mangler en rad fra
+  helgen, med høyest median først. Så resten som i dag: de som aldri er målt,
+  og så eldste måling først. De i gruppa som alt er målt i helgen, står da
+  sist, fordi målingen deres er nyest. En ny kjøring samme lørdag måler
+  dermed ikke de samme på nytt.
+- **Søndag som reserve** (svar 1). Ble lørdagsmålingen fullført, mangler
+  ingen, og søndag måles de eldste først, som i dag. Gikk ikke jobben lørdag,
+  mangler hele gruppa, og søndag måles den først. Gikk lørdagen delvis, måles
+  søndag bare de i gruppa som mangler en rad fra lørdag eller søndag, og så
+  resten som i dag. Det er samme kode som lørdag, ikke en egen vei.
+- **Mandag til fredag** er rekkefølgen den fra punkt 2, uendret.
+- **`--med-bonuskvoten`** (2.13b) er uendret, også lørdag og søndag.
 - **Hvor mange kall.** Som før: det `/api/user` sier er igjen av dagens i GMT,
   aldri flere. En lørdag der fredagens henting er ferdig, er det `KVOTE`
   kall, og hele gruppa måles i første kjøring. Har nye forsøk for fredagen
   brukt kall, er det færre igjen: `KVOTE - (TAK + INDEKSKALL)` når de har
   hentet en full liste og indeksen. Da måles de øverste i gruppa så langt
-  kallene rekker. Vaktene i punkt 5 står:
+  kallene rekker, og resten av gruppa mangler til en ny kjøring eller til
+  søndag, som har sin egen dagskvote. Vaktene i punkt 5 står:
   kall nummer `dailyRateLimit + 1` gjøres aldri, og bonuskvoten brukes aldri.
 - **Hentingen og de nye forsøkene først,** som før (punkt 6). Mangler en kurs
-  for fredagen, venter målingen til kl. 23:45, også en lørdag.
-- **Loggen.** En lørdag skriver målingen én linje til før den vanlige
-  «Måler omsetningen for …»: hvor mange som er i gruppa, hvor mange av dem
-  som måles i denne kjøringen, og hvor mange som alt er målt i dag. Linja har
-  ingen medianer, kurser eller volumer (regel 16).
+  for fredagen, venter målingen til kl. 23:45, også lørdag og søndag.
+- **Loggen.** Lørdag og søndag skriver målingen én linje til, etter at
+  kvoten er lest og før «Måler omsetningen for …» eller «Ingen kall igjen …»:
+  hvor mange som er i gruppa, hvor mange av dem som alt er målt i helgen, og
+  hvor mange som måles i denne kjøringen. Linja har ingen medianer, kurser
+  eller volumer (regel 16). Ordlyden, med `<g>`, `<m>`, `<k>` og `<v>` som
+  antall:
+  - lørdag: «Lørdagsmålingen: `<g>` aksjer i gruppa, `<m>` er alt målt i
+    helgen, og `<k>` måles i denne kjøringen.»
+  - søndag begynner linja med «Søndag som reserve for lørdagsmålingen:», og
+    resten er likt.
+  - Mangler ingen, slutter linja med « Alle i gruppa er målt i helgen.».
+    Mangler det flere enn kjøringen rekker, slutter den med « `<v>` venter
+    på en ny kjøring.».
+  - Har ingen kandidat en median fra før helgen, er gruppa tom, og linja er
+    «Lørdagsmålingen: ingen aksje utenfor lista har en måling med omsetning
+    fra før helgen, så gruppa er tom.» (søndag med søndagens begynnelse).
+  Linja skrives ikke når målingen venter på hentingen, og ikke med
+  `--med-bonuskvoten`.
 - **Når et kall feiler, eller kvoten er brukt:** som før (punkt 5). En annen
-  feil enn 404 gir ingen rad, så aksjen er fortsatt først i en ny kjøring
-  samme lørdag, hvis det er kall igjen. Etter 404 har den siste raden `feil`,
-  og aksjen er ikke lenger i gruppa. Er kvoten brukt, gjøres 0 kall.
-- **En lørdag jobben ikke kjører,** eller ikke rekker hele gruppa: det tas
-  ikke igjen. Søndag går som før, og gruppa måles neste lørdag (spørsmål 1).
+  feil enn 404 gir ingen rad, så aksjen mangler fortsatt og står først i en
+  ny kjøring samme helg, hvis det er kall igjen. Feiler den hver gang, går
+  ett kall per kjøring til den, og de neste i gruppa måles likevel. Etter 404
+  har aksjen en rad med `feil` fra helgen: den regnes som målt i helgen, og
+  neste helg er den ikke i gruppa. Er kvoten brukt, gjøres 0 kall.
+- **En lørdag jobben ikke kjører,** eller ikke rekker hele gruppa: de som
+  mangler, måles søndag (svar 1). Går heller ikke søndag, tas det ikke igjen
+  mandag, og gruppa måles neste lørdag.
 - **Hvor resultatet lagres og vises:** som før, i `omsetning` og i råfila
   (punkt 7), og på sidene i punkt 8, med «målt» og datoen. Ingen mal endres.
 - **Det dette koster resten:** lørdagens kall går til gruppa og ikke til de
-  eldste, så runden over de andre utenfor lista tar lengre tid enn i dag.
+  eldste, så runden over de andre utenfor lista tar lengre tid enn i dag. En
+  søndag etter en lørdag som ikke ble fullført, går også søndagens kall til
+  gruppa først.
 - **`docs/installasjon.md`** får setningen om lørdagen (regel 19). README-en
   og `docs/hjelp.md` leses ved byggingen og rettes hvis de sier noe annet.
 
 ### Akseptkriteriene
 
+*Rettet 2026-12-06 etter svaret kl. 20:40:* AK1, AK4, AK6, AK7, AK8, AK9 og
+AK11 er skrevet om for helgen, og AK12 til AK15 er nye.
+
 - **AK1** En lørdag, med alle målt og `KVOTE` kall igjen, måles de `KVOTE`
-  kandidatene med høyest median i sin siste rad, med høyest først.
-  *Ville feilet hvis* lørdagen fortsatt målte de eldste først, eller gruppa
-  ble valgt etter en eldre rad enn den siste.
+  kandidatene med høyest median i sin siste rad fra før helgen, med høyest
+  først. *Ville feilet hvis* lørdagen fortsatt målte de eldste først, eller
+  gruppa ble valgt etter en eldre rad enn den siste fra før helgen.
 - **AK2** Antallet i gruppa følger `KVOTE` i `src/valg.py`: settes den til et
   annet tall i testen, endres gruppa med den. *Ville feilet hvis* tallet 20
   sto fast i `src/omsetning.py`.
@@ -160,33 +213,50 @@ appen er som før. Ingen migrasjon.
   gjøres 0 kall. *Ville feilet hvis* lørdagen gjorde et kall til, eller et
   kall gikk fra bonuskvoten.
 - **AK4** En aksje i appens liste er aldri i gruppa, selv med høyest median.
-  En kandidat uten rad, eller med `feil` i den siste raden, er ikke i gruppa,
-  men måles som før i resten. *Ville feilet hvis* en aksje i lista ble målt,
-  eller en rad med `feil` ble regnet som 0 og rangert.
+  En kandidat uten rad fra før helgen, eller med `feil` i den siste raden fra
+  før helgen, er ikke i gruppa, men måles som før i resten. *Ville feilet
+  hvis* en aksje i lista ble målt, eller en rad med `feil` ble regnet som 0
+  og rangert.
 - **AK5** Lik median: plassen i lista over Oslo Børs avgjør, likt i hver
   kjøring. *Ville feilet hvis* rekkefølgen fulgte rekkefølgen radene kom i
   fra basen.
 - **AK6** En ny kjøring samme lørdag måler ikke en i gruppa som alt har en
-  rad fra i dag. Er det kall igjen, går de til dem i gruppa som mangler en
-  rad fra i dag, og så til de eldste. *Ville feilet hvis* de samme ble målt
-  to ganger samme lørdag.
+  rad fra helgen. Er det kall igjen, går de til dem i gruppa som mangler, og
+  så til de eldste. *Ville feilet hvis* de samme ble målt to ganger samme
+  lørdag.
 - **AK7** Et kall som feiler uten 404, gir ingen rad, aksjen er først igjen i
-  neste kjøring, og de neste i gruppa måles likevel. *Ville feilet hvis* én
-  feil stoppet resten av gruppa.
-- **AK8** Fredag, søndag og en børsdag gir samme rekkefølge som `rekkefoelge()`
-  gir i dag, og testene for 2.13 og 2.13b består uendret. `--med-bonuskvoten`
-  en lørdag måler som før. *Ville feilet hvis* endringen slo inn en annen
-  dag, eller endret 2.13b.
-- **AK9** Mangler en aksje i lista kursen for fredagen, venter målingen en
-  lørdag med 0 kall til kl. 23:45. *Ville feilet hvis* lørdagsmålingen tok
-  kall før de nye forsøkene.
+  neste kjøring, og de neste i gruppa måles likevel. Et kall som feiler med
+  404, gir en rad med `feil`, og aksjen måles ikke på nytt i helgen. *Ville
+  feilet hvis* én feil stoppet resten av gruppa, eller en ticker som ikke
+  finnes, fikk et kall i hver kjøring.
+- **AK8** Mandag til fredag gir samme rekkefølge som `rekkefoelge()` gir i
+  dag, og testene for 2.13 og 2.13b består uendret. `--med-bonuskvoten` en
+  lørdag og en søndag måler som før. *Ville feilet hvis* endringen slo inn på
+  en ukedag, eller endret 2.13b.
+- **AK9** Mangler en aksje i lista kursen for fredagen, venter målingen
+  lørdag og søndag med 0 kall til kl. 23:45. *Ville feilet hvis*
+  lørdagsmålingen tok kall før de nye forsøkene.
 - **AK10** Med en demobase stopper målingen med 0 kall, også en lørdag, og
   ingen kode under webserveren kaller målingen. *Ville feilet hvis* demoen
   kunne hente.
-- **AK11** Loggen en lørdag har linja om gruppa, med antallene, og ingen linje
-  har en median, en kurs eller et volum. De andre dagene finnes ikke linja.
-  *Ville feilet hvis* gruppen ikke kunne se i loggen at lørdagsmålingen gikk,
-  eller et tall fra kilden sto i utskriften.
+- **AK11** Loggen lørdag og søndag har linja om gruppa, med antallene, og
+  ingen linje har en median, en kurs eller et volum. Mandag til fredag finnes
+  ikke linja. *Ville feilet hvis* gruppen ikke kunne se i loggen at
+  lørdagsmålingen gikk, eller et tall fra kilden sto i utskriften.
+- **AK12** En søndag etter en lørdag som ble fullført, måler ingen i gruppa:
+  kallene går til de eldste, som i dag, og linja sier at alle i gruppa er
+  målt i helgen. *Ville feilet hvis* søndag målte gruppa en gang til.
+- **AK13** En søndag etter en lørdag jobben ikke gikk, måler hele gruppa
+  først, med høyest median først. *Ville feilet hvis* reserven ikke fantes.
+- **AK14** En søndag etter en lørdag som gikk delvis, måler først bare de i
+  gruppa som mangler en rad fra helgen, og så de eldste. En ny kjøring samme
+  søndag måler ikke de samme på nytt. *Ville feilet hvis* søndag målte hele
+  gruppa på nytt, eller hoppet over dem som manglet.
+- **AK15** Gruppa er den samme søndag som lørdag, også når lørdagens målinger
+  ga andre medianer: en kandidat som fikk høy median lørdag, kommer ikke inn
+  i gruppa søndag, og en i gruppa som fikk lav median lørdag, regnes fortsatt
+  som målt. *Ville feilet hvis* gruppa ble valgt av den siste raden, og ikke
+  av den siste fra før helgen.
 
 ## Testene
 
@@ -199,23 +269,35 @@ byggingen.
 ## Slik ser gruppen at den gikk
 
 Første ekte lørdagsmåling blir **lørdag 12.12**, den siste lørdagen før
-innleveringen. **Den er ikke prøvd på ekte før da:** testene bruker falske
-svar, og ingen kall gjøres fra byggingen.
+innleveringen tirsdag 15.12, tre dager før. **Søndag 13.12 er reserven.**
+**Ingen av dem er prøvd på ekte før da:** testene bruker falske svar, og ingen
+kall gjøres fra byggingen.
 
-1. **Loggen.** `data/logg/kveldshenting-2026-12-12.log` i hovedkopien, etter
-   kjøringen kl. 22:15. Etter linja «uv run python src/fetch_prices.py
-   --maal-omsetning» skal det stå en linje om lørdagen og gruppa, så «Måler
-   omsetningen for …», én linje per aksje, «API-kall brukt: …», «Kvoten
-   etter: …» og «Målingen avsluttet med kode 0.». Ordlyden i den nye linja
-   føres her når den er bygget. Kjøringene kl. 22:45, 23:15 og 23:45 skal si
-   at ingen kall er igjen.
-2. **Kvoten.** `/api/user` (gratis) skal vise at ingen kall er over dagens
+1. **Loggen lørdag.** `data/logg/kveldshenting-2026-12-12.log` i hovedkopien,
+   etter kjøringen kl. 22:15. Etter linja «uv run python src/fetch_prices.py
+   --maal-omsetning» skal det stå «Lørdagsmålingen: 20 aksjer i gruppa, 0 er
+   alt målt i helgen, og 20 måles i denne kjøringen.», så «Måler omsetningen
+   for …», én linje per aksje, «API-kall brukt: …», «Kvoten etter: …» og
+   «Målingen avsluttet med kode 0.». Kjøringene kl. 22:45, 23:15 og 23:45
+   skal si «Lørdagsmålingen: 20 aksjer i gruppa, 20 er alt målt i helgen, og
+   0 måles i denne kjøringen. Alle i gruppa er målt i helgen.» og at ingen
+   kall er igjen. Har nye forsøk for fredagen brukt kall, er tallene lavere,
+   og linja slutter med hvor mange som venter.
+2. **Loggen søndag.** `data/logg/kveldshenting-2026-12-13.log`. Ble lørdagen
+   fullført, står «Søndag som reserve for lørdagsmålingen: 20 aksjer i
+   gruppa, 20 er alt målt i helgen, og 0 måles i denne kjøringen. Alle i
+   gruppa er målt i helgen.», og målingen går så som en vanlig søndag. Gikk
+   ikke lørdagen, eller bare delvis, sier linja hvor mange som måles søndag,
+   og kjøringene etter skal si at alle i gruppa er målt i helgen.
+3. **Kvoten.** `/api/user` (gratis) skal vise at ingen kall er over dagens
    grense, og `extraLimit` som før kjøringen.
-3. **Appen.** «Følg en aksje», sortert «Mest omsatt først»: de øverste som
-   ikke er i lista, skal stå med «målt» og datoen 12.12.
-4. **Går det galt:** står «STOPP», eller mangler linja, er rekkefølgen de
-   andre dagene uendret. Rettingen er å flette en revert på main før midnatt.
-   Da går jobben neste kveld med den gamle rekkefølgen.
+4. **Appen.** «Følg en aksje», sortert «Mest omsatt først»: de øverste som
+   ikke er i lista, skal stå med «målt» og datoen 12.12, eller 13.12 for dem
+   som ble målt søndag.
+5. **Går det galt:** står «STOPP», eller mangler linja, er rekkefølgen
+   mandag til fredag uendret. Rettingen er å flette en revert på main før
+   midnatt. Da går jobben neste kveld med den gamle rekkefølgen. En revert
+   flettet før midnatt lørdag 12.12 tar også bort reserven søndag.
 
 ## Hva gruppen må gjøre for å ta den i bruk
 
@@ -227,7 +309,8 @@ svar, og ingen kall gjøres fra byggingen.
   endres ikke. Endringen er bare kode i `src/omsetning.py`, som jobben sjekker
   ut selv.
 - **Ingen migrasjon,** så basen og databasekopiene røres ikke av flettingen.
-- Lese loggen søndag 13.12 (punktene over).
+- Lese loggen søndag 13.12 for lørdagen, og mandag 14.12 for søndagen
+  (punktene over).
 
 ## Det som ikke gjøres
 
@@ -236,7 +319,11 @@ svar, og ingen kall gjøres fra byggingen.
 - **Hentingen samme kveld av en aksje som følges i helgen:** bygges ikke.
   Ønskene tas i bruk på børsdagen som før (ECH3 i 2.12). Står igjen under
   FR-416 som «senere».
-- Ingen måling søndag av gruppa (svaret kl. 11:22).
+- Ingen måling av gruppa søndag når lørdagsmålingen ble fullført (svaret kl.
+  20:40). *Rettet 2026-12-06:* her sto «Ingen måling søndag av gruppa (svaret
+  kl. 11:22)».
+- Ingen måling av gruppa mandag til fredag, heller ikke når både lørdag og
+  søndag falt ut.
 - Ingen endring i `start/kveldshenting.ps1`, i jobben på maskinen, i
   `--med-bonuskvoten`, i vaktene mot kvoten eller i hvor mange kall som brukes.
 - Ingen ny tabell, ingen migrasjon og ingen endring i malene eller i hvordan
@@ -247,7 +334,8 @@ svar, og ingen kall gjøres fra byggingen.
 ## Spørsmål til gruppen
 
 Spørsmål 1 og 2 stopper byggingen. 3 og 4 bygges etter forslaget hvis gruppen
-ikke sier noe annet.
+ikke sier noe annet. Alle fire er besvart 06.12 kl. 20:40, og svaret står
+under hvert spørsmål.
 
 1. **En lørdag jobben ikke kjører, eller ikke rekker hele gruppa: skal det tas
    igjen søndag?** *Stopper byggingen.* *Forslag:* nei, bare lørdag, slik
@@ -257,6 +345,11 @@ ikke sier noe annet.
    som ikke har en rad fra lørdag eller søndag. Går alt som det skal lørdag,
    gjør søndag da det samme som i dag. Det gir en vei til som heller ikke er
    prøvd på ekte.
+   *Svar 2026-12-06 kl. 20:40 (gruppens svar):* søndag som reserve. Søndag
+   måles gruppa bare hvis lørdagsmålingen ikke ble fullført. Rådet anbefalte
+   det, og forslaget i spesifikasjonen var nei. Søndag gir de samme tallene,
+   så ingen kall går til spille, og gruppen får to sjanser før innleveringen.
+   En test viser at søndag ikke måler gruppa når lørdag ble fullført (AK12).
 2. **Hva skal PRD-en si?** *Stopper flettingen, ikke kodingen.* FR-413 sier i
    dag at aksjene med den eldste målingen måles etter dem som aldri er målt,
    og FR-416 står som «senere» med lørdagsmålingen i teksten. *Forslag:* ved
@@ -265,16 +358,23 @@ ikke sier noe annet.
    står som «senere», og begge føres i `prd-endringslogg.md`. Alternativet:
    `prd.md` står urørt, og bare endringsloggen og `epics.md` sier det. Da
    sier FR-413 noe koden ikke gjør på lørdager. `prd.md` er ikke rørt nå.
+   *Svar 2026-12-06 kl. 20:40 (gruppens svar):* etter forslaget, og rådet
+   anbefalte det: én setning i FR-413 og én i FR-416 ved byggingen, ført i
+   endringsloggen. FR-416 står ellers som «senere».
 3. **Er gruppa `KVOTE` aksjer, altså 20?** *Stopper ikke.* *Forslag:* ja.
    Story 2.20 sa «de 20 mest omsatte», og med `KVOTE` rekker en lørdag uten
    nye forsøk hele gruppa i én kjøring. En større gruppe ville aldri blitt
    målt ferdig på én lørdag.
+   *Svar 2026-12-06 kl. 20:40 (gruppens svar):* etter forslaget. Gruppa er
+   `KVOTE` aksjer.
 4. **MULTI og SCOIN** kan aldri følges (`UTE` i `src/ferdige_lister.py`), men
    er kandidater i målingen i dag. *Stopper ikke.* *Forslag:* ingen unntak:
    gruppa velges av de samme kandidatene som målingen bruker ellers. Følgen:
    er en av dem blant de mest omsatte, går ett av lørdagens kall til en aksje
    ingen kan følge. Om de er det, er ikke slått opp, fordi tallene står i
    basen.
+   *Svar 2026-12-06 kl. 20:40 (gruppens svar):* etter forslaget. MULTI og
+   SCOIN får ingen unntak.
 
 ## Grenser
 
