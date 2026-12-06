@@ -146,9 +146,36 @@ nå «hentingen», og avtrykkene ble regnet på nytt etter det. Neste kjøring, 
 19:23–19:28 på `6a71f889` med føringen i arbeidsmappa: 662 bestått og 16
 hoppet over.
 
-**Det som ikke er prøvd:** `ki_logg` er med i sammenligningen i AK6, men det
-er ikke slått opp om tabellen har rader i testbasen; `vurdering` har det.
-Rettingen er ikke prøvd mot den ekte basen (regel 22).
+**Det som ikke er prøvd:** rettingen er ikke prøvd mot den ekte basen (regel 22).
+
+## Gjennomgangen med fire roller (06.12)
+
+En egen leser, bare med lesing, gikk gjennom grenen på head-en `b9ae6df8` med
+de fire rollene: 0 høye funn, 1 på middels og 11 lave. Leseren fant ingen
+feil i koden som skriver til basen. `src/` er ikke endret etter gjennomgangen.
+
+| Funn | Grad | Hva | Utfall |
+|---|---|---|---|
+| AK-1 | middels | Kveldsjobben bruker commiten `origin/main` hadde ved midnatt (`start/kveldshenting.ps1`, linje 133–134). Flettes PR-en mandag 07.12, går rettingen først tirsdag 08.12 | Storyen flettes 06.12 før midnatt, se «Flettet». Det er innenfor fristen i bestillingen (senest mandag 07.12 kl. 20:00) og hensikten der: før kveldsjobben mandag. Graden er ikke satt ned (regel 25) |
+| GT-1 | lav | Med et avvik åpnes basen med migrering før sjekkene før første kall, som med et ønske som venter. Det gjelder én kveld | Står, spørsmål 1 |
+| GT-2 | lav | Feiler tellingen eller rettingen uten at et ønske venter, sier linja «Ønskene fra siden kunne ikke tas i bruk …», som er misvisende | Står, spørsmål 3 |
+| GT-3 | lav | `except` fanger `BASEFEIL` og `ValueError`. Den lokale importen av `ferdige_lister` kjøres nå hver børskveld, og en `ImportError` eller `AssertionError` derfra ville stoppet hentingen | Står: webserveren og testene importerer samme modul |
+| GT-4 | lav | `fast_bransje` faller tilbake på `DEMOBRANSJE`, så en ekte ticker lik en demokode ville fått demobransjen. Det gjaldt også før 2.27 | Står, notert |
+| GT-5 | lav | Docstringen i `ta_i_bruk_oenskene` sier «bare naar den er paa siste versjon», men koden sjekker bare at `oenske` finnes. Den sto slik før | Står, rettes ved anledning |
+| TH-1 | lav | Feilveien var ikke prøvd | Rettet: `test_en_feil_i_tellingen_stopper_ikke_hentingen` (`2f8e05c8`) |
+| TH-2 | lav | Testene hadde bare ett avvik om gangen | Rettet: `test_to_egne_aksjer_med_gal_bransje_rettes_begge` (`2f8e05c8`) |
+| TH-3 | lav | Spionen ser bare åpninger gjennom `fp.aapne_base` | Står: med sha256 av basen før og etter er det nok |
+| TH-4 | lav | Ingen test for at en henting utenom selve børsdagen ikke retter. Betingelsen rundt kallet er uendret | Rettet for helgen: `test_en_henting_i_helgen_retter_ikke` (`2f8e05c8`). Første henting på dagtid har ingen egen test her: den gjelder en tom base, som ikke har egne aksjer. Det er ikke slått opp om testene for 2.12 alt dekker betingelsen |
+| AK-2 | lav | AK6 kunne sammenligne to tomme lister for `ki_logg` | Rettet: `test_en_rad_i_ki_loggen_staar_som_foer` legger en rad i `ki_logg` for aksjen (`2f8e05c8`) |
+| BL-1 | lav | Setningen i `epics.md` om «kvelden etter at storyen er flettet før midnatt» var tung | Rettet: det som er flettet før midnatt, går i hentingen neste kveld |
+
+De fire nye testene besto uten endring i `src/`, så fila har 11 tester. Ingen
+av dem er prøvd ved å ta regelen ut av koden og se at testen feiler.
+
+**Testene før gjennomgangen:** de nære testfilene på `ad1e8427`, kl.
+19:30–19:36: 662 bestått og 16 hoppet over. `uv run pytest --dokumentene` på
+`b9ae6df8`, kl. 19:37–19:55: 3412 bestått og 7 hoppet over. Kjøringene etter
+gjennomgangen står i PR-en.
 
 ## Det som ikke gjøres
 
@@ -159,8 +186,8 @@ Rettingen er ikke prøvd mot den ekte basen (regel 22).
 - **Ingen migrering og ingen ny skriver.** Det er kveldshentingen fra main
   som skriver, som før (regel 22).
 - **Rettingen virker ikke samme kveld som den flettes.** Kveldsjobben bruker
-  commiten `origin/main` hadde ved midnatt, så rettingen først går i
-  hentingen kvelden etter at storyen er flettet før midnatt.
+  commiten `origin/main` hadde ved midnatt: det som er flettet før midnatt,
+  går i hentingen neste kveld.
 - De 15, aksjer som er tatt ut, og aksjer uten fast bransje røres ikke.
 - `BRANSJE` endres ikke: SOMA står som Energi, som før.
 - Ingen side, mal eller tekst i appen endres, og bildene i `docs/appen/`
@@ -176,6 +203,10 @@ Rettingen er ikke prøvd mot den ekte basen (regel 22).
 2. **De eldre vurderingene og KI-tekstene står med den gamle bransjen.** Det
    følger av AD-7 og gruppens svar kl. 19:10. *Forslag:* ingen merking på
    sidene; sagt her og i `epics.md`.
+3. **Linja ved en feil sier «Ønskene fra siden kunne ikke tas i bruk …» (GT-2,
+   lav).** Feiler tellingen eller rettingen av bransjen uten at et ønske
+   venter, er teksten misvisende. *Forslag:* en nøytral tekst i en senere
+   story. Ikke endret her, fordi `src/` ikke endres etter gjennomgangen.
 
 ## Grenser
 
@@ -193,6 +224,6 @@ Rettingen er ikke prøvd mot den ekte basen (regel 22).
 - [x] Regelen for avviket står ett sted, og tellingen og rettingen bruker den
 - [x] Avtrykkene i `tests/test_docker.py` er regnet på nytt (bildene er ikke tatt på nytt)
 - [x] `ruff check` og `ruff format --check` er grønne (`tests/test_ruff.py` besto)
-- [ ] `uv run pytest --dokumentene` er kjørt én gang; hele settet kjøres i CI
-- [ ] Gjennomgangen med fire roller er tatt, og regel 25 gjelder
+- [x] `uv run pytest --dokumentene` er kjørt (3412 bestått, 7 hoppet over, før gjennomgangen); hele settet kjøres i CI
+- [x] Gjennomgangen med fire roller er tatt (06.12): 0 høye, 1 på middels (AK-1) og 11 lave, og regel 25 gjelder
 - [ ] CI er grønn, og PR-en er flettet låst til head-en, senest mandag 07.12 kl. 20:00

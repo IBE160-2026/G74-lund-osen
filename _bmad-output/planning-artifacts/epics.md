@@ -2436,7 +2436,7 @@ Som **bruker som følger en egen aksje** vil jeg at aksjen står med samme brans
 - Bare `sektor` for aksjen endres: vurderingene, KI-loggen og hver annen rad er som før (AD-7)
 - **Ville feilet hvis:** hentingen bare rettet bransjen når et ønske ventet, eller hvis tellingen og rettingen hadde hver sin regel for hva et avvik er
 
-**Det som ikke gjøres:** ingenting som alt er lagret, skrives om. Vurderingene og KI-tekstene til nå står med den gamle bransjen i grunnlaget. Kveldsjobben bruker commiten `origin/main` hadde ved midnatt (`start/kveldshenting.ps1`), så rettingen først går i hentingen kvelden etter at storyen er flettet før midnatt. SOMA står som Energi, bekreftet av gruppen 06.12 kl. 19:10 (`bransjesjekk-2026-11-10.md`).
+**Det som ikke gjøres:** ingenting som alt er lagret, skrives om. Vurderingene og KI-tekstene til nå står med den gamle bransjen i grunnlaget. Kveldsjobben bruker commiten `origin/main` hadde ved midnatt (`start/kveldshenting.ps1`): det som er flettet før midnatt, går i hentingen neste kveld. SOMA står som Energi, bekreftet av gruppen 06.12 kl. 19:10 (`bransjesjekk-2026-11-10.md`).
 
 **Avhenger av:** 2.12, 8.22. **Én økt:** ja.
 
