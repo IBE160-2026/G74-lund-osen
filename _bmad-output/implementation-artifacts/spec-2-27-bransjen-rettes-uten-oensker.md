@@ -2,7 +2,7 @@
 title: 'Story 2.27: hentingen retter bransjen til en egen aksje også når ingen ønsker venter'
 type: 'code'
 created: '2026-12-06'
-status: 'in-progress'
+status: 'in-review'
 route: 'dispatch'
 baseline_commit: '1f587f28'
 context:

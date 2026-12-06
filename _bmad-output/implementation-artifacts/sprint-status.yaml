@@ -31,7 +31,7 @@
 # Rettet 2026-11-09 (gruppens svar 08.11 kl. 22:14): avgjoerelser som staar som en persons, som
 # «Marians beslutning», var gruppens, og svaret ble gitt i oekta for gruppen.
 generated: 09-24-2026 19:26
-last_updated: 06-12-2026 00:32
+last_updated: 06-12-2026 19:16
 project: G74-lund-osen
 project_key: NOKEY
 tracking_system: file-system
@@ -113,6 +113,8 @@ development_status:
   2-25-tester-etter-kodegjennomgangen: done
   # Lagt til 2026-11-30 (spoersmaal 3 i 2.14, gruppens svar 24.11 kl. 21:47). Bygges med 8.18.
   2-26-eksdatoene-kan-listes: backlog
+  # Story 2.27 (2026-12-06, gruppens svar 06.12 kl. 19:10): hentingen retter bransjen til en egen aksje ogsaa naar ingen oensker venter.
+  2-27-bransjen-rettes-uten-oensker: review
   epic-2-retrospective: optional
 
   epic-3: in-progress

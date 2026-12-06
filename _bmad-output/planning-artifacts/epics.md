@@ -2421,6 +2421,25 @@ Som **gruppe som fører eks.datoene for hånd** vil vi se hva som er lagret, og 
 
 **Avhenger av:** 2.14, og bygges sammen med 8.18. **Én økt:** ja.
 
+### Story 2.27: Hentingen retter bransjen til en egen aksje også når ingen ønsker venter
+
+*Lagt til 2026-12-06, etter instruksjonen kl. 19:10 i `docs/ai-prompts/2026-12-06.md` og gruppens svar 06.12 kl. 19:10 på funnet kl. 18:03; rådet anbefalte det.* Bakgrunnen er funnet i samme dagsfil under «18:01, en beskjed: de tre egne aksjene har to ulike bransjer»: de tre egne aksjene i den ekte versjonen står med bransjen fra da de ble fulgt 10.11 i tabellen «Aksjene», børsometeret og grunnlaget for KI-teksten, og med den faste bransjen i «Dine egne aksjer». Rettingen fra 8.22 finnes i `ta_i_bruk()` i `src/valg.py`, men `ta_i_bruk_oenskene()` i `src/fetch_prices.py` åpnet bare basen for skriving når et ønske ventet eller en egen aksje manglet kurser. Spesifikasjonen er `_bmad-output/implementation-artifacts/spec-2-27-bransjen-rettes-uten-oensker.md`.
+
+Som **bruker som følger en egen aksje** vil jeg at aksjen står med samme bransje på alle sidene, den gruppen har sjekket, så tabellen, børsometeret og «Dine egne aksjer» ikke sier hver sin bransje.
+
+**Oppfyller:** funnet 06.12 kl. 18:03 (svaret kl. 19:10), story 8.22 (spørsmål 3) · **Begrenses av:** AD-3, AD-7, AD-8, regel 16 og 22; ingen migrering
+
+**Kontroll — hva testene ser etter:**
+- En testbase med en egen aksje i lista med en annen bransje enn den faste i `BRANSJE`, og ingen ønsker som venter: etter `ta_i_bruk_oenskene()` er bransjen den faste, og utskriften fra hentingen har linja «har fått bransjen»
+- Med riktig bransje og ingen ønsker åpnes basen ikke for skriving, heller ikke kvelden etter at bransjen er rettet
+- De 15, en aksje som er tatt ut, og en egen aksje uten fast bransje røres ikke og gir ikke skriving
+- Bare `sektor` for aksjen endres: vurderingene, KI-loggen og hver annen rad er som før (AD-7)
+- **Ville feilet hvis:** hentingen bare rettet bransjen når et ønske ventet, eller hvis tellingen og rettingen hadde hver sin regel for hva et avvik er
+
+**Det som ikke gjøres:** ingenting som alt er lagret, skrives om. Vurderingene og KI-tekstene til nå står med den gamle bransjen i grunnlaget. Kveldsjobben bruker commiten `origin/main` hadde ved midnatt (`start/kveldshenting.ps1`), så rettingen først går i hentingen kvelden etter at storyen er flettet før midnatt. SOMA står som Energi, bekreftet av gruppen 06.12 kl. 19:10 (`bransjesjekk-2026-11-10.md`).
+
+**Avhenger av:** 2.12, 8.22. **Én økt:** ja.
+
 ## Epic 3: Løsningen kan kjøres av andre enn oss
 
 ### Story 3.1: Dockerfile med to innganger
