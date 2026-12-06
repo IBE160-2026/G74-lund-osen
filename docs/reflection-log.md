@@ -3879,6 +3879,17 @@ Det vi lærte (forslag, som vi skriver om med egne ord i refleksjonsrapporten): 
 - Omvisningen er tegnet om etter testen (kortere tekster, merkene fra appen, KI forklart ett sted); byggingen venter.
 - Innleveringsfristen er tirsdag 15.12.
 
+**Gruppens egne ord om brukertest 2** (06.12 kl. 22:30 og 22:35, ordrett og uten retting av skrivefeil)
+
+- Kl. 22:30: «for det tok 8 minutter på testpersonen.  men stiller oss også kritisk til at vi ikke fikk lov å stille spørsmålet i testen, han måtte selv finne ut at det var det svaret vi var ute etter.  når vi diskuterte etterpå så forstod han det tidligere sa han men ifølge testen så ble det feilet. men testen var satt sånn, men der skulle vi kanskje gjort kriteriene litt selv og ikke overlatt alt til claude å lage uten å stille kritiske spørsmål. så vi føler at testen ble vellykket selv om resultatet ikke viser det. men det visktigste var at visningen det viktige kom for langt uti og dermed tok det lengre tid å få svaret.»
+- Kl. 22:35: «siden krav, men istedenfor å justere tiden opp kan vi si 5 minutter, men jo mer avansert appen blir jo mer blir det å oppdage og lære så balansegang. men visningen er under 5 minutter du får svaret. men første gang man starter så vil nok 10 minutter-15 minutter være mer realistisk å sette sammen og lage liste og sette sammen lister og gå igjennom. Eller skulle vi tatt en justering til 10 minutter for å være sikker? aksjer kan jo være et tungt stoff for folk som ikke interesserer seg så vil kanskje 5 min være for lite men for interesserte så er det nok er tnakene våre»
+
+**Ført av rådet, ikke gruppens refleksjon** (gruppens svar 06.12 kl. 22:36, rådet anbefalte det)
+
+- SM-1 i PRD-en beholdes på 5 minutter. Resultatet i brukertest 2 står som 8 minutter, ikke nådd.
+- Tanken om ett mål på 5 minutter for kjernesvaret og 10–15 minutter første gang for å sette opp lista, står bare i refleksjonen, som forslag til en neste versjon.
+- Beregnet lesetid i den nye omvisningen er om lag 2 minutter til eksempelet i steg 2; det er en beregning, ikke en test.
+
 # Joakims oppføringer
 
 Denne seksjonen er tom med vilje, og den skal fylles ut av Joakim.
