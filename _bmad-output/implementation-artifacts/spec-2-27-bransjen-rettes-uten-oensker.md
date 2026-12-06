@@ -102,6 +102,54 @@ begynner «Ville feilet hvis …». Hver test lager sin egen base under
 `tmp_path` (regel 22). Antallet som feilet før rettingen, føres under når
 testene er kjørt.
 
+## Det som ble gjort (06.12)
+
+**Testene først** (`dc42ebbf`). Fila har 7 tester, og 4 av 7 feilet før
+rettingen (kjørt kl. 19:14): de fire under `TestRettingen` (AK1, AK2, AK6 og
+AK7). De tre som besto, under `TestBasenAapnesIkke`, vokter at basen ikke
+åpnes for skriving når ingenting skal rettes (AK3, AK4 og AK5). Etter
+rettingen består alle 7. Tilstanden lages med hentingen selv: to egne aksjer
+tas inn og får kurser, og så byttes den faste bransjen i `BRANSJE`, som i
+testen fra 8.22. At basen ikke åpnes for skriving, prøves med en spion på
+`aapne_base` i `fetch_prices` (bare den skrivebeskyttede åpningen er lov) og
+med sha256 av basen før og etter.
+
+**Rettingen** (`99b3440c`):
+
+- `src/valg.py`: den nye `egne_med_annen_bransje(tilkobling)` gir
+  `(symbol, den faste, den i aksje)` for de egne aksjene i lista som har en
+  fast bransje og en annen `sektor` i `aksje`. Den leser bare. `ta_i_bruk()`
+  bruker den for rettingen, med samme linje som før.
+- `src/fetch_prices.py`: `ta_i_bruk_oenskene()` teller dem med den samme
+  funksjonen, i den skrivebeskyttede lesingen der `venter` og `uten` telles,
+  og åpner basen for skriving når ett av de tre tallene er over null.
+- **Regelen for avviket står ett sted,** i `valg.py`, så tellingen og
+  rettingen ikke kan bli uenige om hva et avvik er.
+- `tests/test_docker.py`: avtrykkene som følger `valg.py`, er regnet på nytt
+  (18 linjer, åtte ulike verdier; de to for investorsiden er uendret).
+  Bildene er ikke tatt på nytt: ingen side, mal eller stil er endret.
+
+**Bransjesjekken** (`6a71f889`): en datert linje i
+`bransjesjekk-2026-11-10.md` om at forslaget for SOMA er bekreftet. Tabellen
+og `BRANSJE` er ikke endret.
+
+**Føringen** (`ad1e8427`): storyen står i `epics.md` etter 2.26, i
+sprintstatusen som `review`, i `docs/skjermene.md` med én linje (166 storyer)
+og i `docs/vurderingsmatrise.md` (de 124 andre). `docs/hjelp.md` og README-en
+er ikke endret: det de sier, stemmer fortsatt (punkt 8 over).
+
+**Underveis:** første kjøring av de nære testfilene, kl. 19:16–19:21, hadde 1
+feilet, 645 bestått og 16 hoppet over: `test_webserveren_henter_aldri` i
+`tests/test_valg.py` leser kilden til `valg.py` og tåler ikke ordet
+`fetch_prices`, som sto i docstringen til den nye funksjonen. Docstringen sier
+nå «hentingen», og avtrykkene ble regnet på nytt etter det. Neste kjøring, kl.
+19:23–19:28 på `6a71f889` med føringen i arbeidsmappa: 662 bestått og 16
+hoppet over.
+
+**Det som ikke er prøvd:** `ki_logg` er med i sammenligningen i AK6, men det
+er ikke slått opp om tabellen har rader i testbasen; `vurdering` har det.
+Rettingen er ikke prøvd mot den ekte basen (regel 22).
+
 ## Det som ikke gjøres
 
 - **Ingenting som alt er lagret, skrives om (AD-7).** Vurderingene og
@@ -140,11 +188,11 @@ testene er kjørt.
 ## Kontroll
 
 - [x] Spesifikasjonen er første commit på grenen
-- [ ] Testene som er bestilt, feiler før rettingen
-- [ ] AK1–AK7 har hver minst én test, og testene består etter rettingen
-- [ ] Regelen for avviket står ett sted, og tellingen og rettingen bruker den
-- [ ] Avtrykkene i `tests/test_docker.py` er regnet på nytt (bildene er ikke tatt på nytt)
-- [ ] `ruff check` og `ruff format --check` er grønne
+- [x] Testene som er bestilt, feiler før rettingen (4 av 7; de tre andre vokter at basen ikke åpnes for skriving)
+- [x] AK1–AK7 har hver minst én test, og testene består etter rettingen (7 av 7)
+- [x] Regelen for avviket står ett sted, og tellingen og rettingen bruker den
+- [x] Avtrykkene i `tests/test_docker.py` er regnet på nytt (bildene er ikke tatt på nytt)
+- [x] `ruff check` og `ruff format --check` er grønne (`tests/test_ruff.py` besto)
 - [ ] `uv run pytest --dokumentene` er kjørt én gang; hele settet kjøres i CI
 - [ ] Gjennomgangen med fire roller er tatt, og regel 25 gjelder
 - [ ] CI er grønn, og PR-en er flettet låst til head-en, senest mandag 07.12 kl. 20:00
