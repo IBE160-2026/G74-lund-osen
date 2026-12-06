@@ -38,6 +38,15 @@ kallene som er igjen av dagens og saa bonuskvoten, og valget stopper foer
 extraLimit blir under BONUSGULV. De 214 i malinger.md har ingen tall i basen
 og regnes da ikke som maalt. Uten med_bonus er alt som foer, og bonuskvoten
 brukes aldri.
+
+Story 2.20 (gruppens svar 06.12 kl. 11:22 og 20:40): loerdag og soendag, etter
+datoen i Oslo naar valget starter, maales foerst gruppa: de valg.KVOTE
+kandidatene med hoeyest median i sin siste rad fra foer helgen. Helgen
+begynner loerdag kl. 00:00 i Oslo. Gruppa velges bare av radene fra foer
+helgen, saa den er den samme loerdag og soendag. Loerdagsmaalingen er
+fullfoert naar hver aksje i gruppa har en rad fra helgen, med eller uten feil,
+og soendag er reserven: da maales bare de i gruppa som mangler en slik rad.
+Resten maales som foer, og mandag til fredag og med_bonus er uendret.
 """
 
 import json
@@ -46,6 +55,10 @@ from pathlib import Path
 from typing import Callable
 
 import lagring_sqlite
+
+# Story 2.20: KVOTE leses som valg.KVOTE naar maalingen gaar, ikke som et eget
+# tall her.
+import valg
 from boersdag import OSLO, UtenforKalenderen, innevaerende_boersdag, norsk_dato
 from fetch_prices import (
     BASEFEIL,
@@ -341,6 +354,89 @@ def rekkefoelge(
     return aldri + maalt
 
 
+LOERDAG, SOENDAG = 5, 6
+
+
+def helgestart(dag: date) -> datetime | None:
+    """Loerdag kl. 00:00 i Oslo for en loerdag eller soendag, ellers None -
+    story 2.20. dag er datoen i Oslo naar maalingen starter."""
+    if dag.weekday() not in (LOERDAG, SOENDAG):
+        return None
+    return datetime.combine(dag - timedelta(days=dag.weekday() - LOERDAG), time.min, OSLO)
+
+
+def radene_i_basen(base_sti: Path) -> list[tuple[str, datetime, float | None, str | None]]:
+    """(symbol, maalt, median, feil) for hver rad i omsetning, eldste foerst.
+    Et tidspunkt uten sone er i GMT, som maalingen skriver dem."""
+    tilkobling = lagring_sqlite.aapne_base(base_sti)
+    try:
+        rader = tilkobling.execute(
+            "SELECT symbol, maalt, median_omsetning, feil FROM omsetning ORDER BY maalt, rowid"
+        ).fetchall()
+    finally:
+        tilkobling.close()
+    ut = []
+    for symbol, maalt, median, feil in rader:
+        tid = datetime.fromisoformat(maalt)
+        ut.append((symbol, tid if tid.tzinfo else tid.replace(tzinfo=timezone.utc), median, feil))
+    return ut
+
+
+def helgegruppa(
+    kandidater: list[str],
+    rader: list[tuple[str, datetime, float | None, str | None]],
+    start: datetime,
+    antall: int,
+) -> tuple[list[str], list[str]]:
+    """(gruppa, de i gruppa som mangler en rad fra helgen) - story 2.20.
+
+    Gruppa er de antall kandidatene med hoeyest median i sin siste rad fra
+    foer start, hoeyest foerst, og ved lik median plassen i kandidater. En
+    kandidat uten rad fra foer start, eller med feil i den siste, er ikke med.
+    Radene fra start og senere er aldri med i valget, saa gruppa er den samme
+    gjennom hele helgen. En rad fra helgen teller som maalt ogsaa med feil.
+    """
+    plass = {kode: i for i, kode in enumerate(kandidater)}
+    siste_foer: dict[str, tuple[float | None, str | None]] = {}
+    i_helgen: set[str] = set()
+    for symbol, maalt, median, feil in rader:
+        if maalt >= start:
+            i_helgen.add(symbol)
+        else:
+            siste_foer[symbol] = (median, feil)
+    med_median = [
+        kode
+        for kode in kandidater
+        if kode in siste_foer and siste_foer[kode][0] is not None and not siste_foer[kode][1]
+    ]
+    gruppa = sorted(med_median, key=lambda kode: (-siste_foer[kode][0], plass[kode]))[: max(antall, 0)]
+    return gruppa, [kode for kode in gruppa if kode not in i_helgen]
+
+
+def linja_om_gruppa(soendag: bool, gruppa: list[str], mangler: list[str], igjen: int) -> str:
+    """Logglinja loerdag og soendag - story 2.20. Bare antall, ingen medianer
+    (regel 16)."""
+    hode = "Søndag som reserve for lørdagsmålingen" if soendag else "Lørdagsmålingen"
+    if not gruppa:
+        return f"{hode}: ingen aksje utenfor lista har en måling med omsetning fra før helgen, så gruppa er tom."
+    naa = min(len(mangler), igjen)
+    venter = len(mangler) - naa
+    linje = (
+        f"{hode}: {len(gruppa)} aksjer i gruppa, {len(gruppa) - len(mangler)} er alt målt i helgen, og {naa} "
+        "måles i denne kjøringen."
+    )
+    if not mangler:
+        return linje + " Alle i gruppa er målt i helgen."
+    return linje + (f" {venter} venter på en ny kjøring." if venter else "")
+
+
+def kandidatene(lista_over_boersen: list[str], lista: tuple[Aksje, ...]) -> list[str]:
+    """Kandidatene: kodene i lista over Oslo Boers uten aksjene i appens
+    liste, i rekkefoelgen i fila, som i rekkefoelge()."""
+    i_appen = {aksje.symbol for aksje in lista}
+    return [kode for kode in lista_over_boersen if kode not in i_appen]
+
+
 def raafil(katalog: Path, boersdag: date) -> Path:
     """omsetning<n>-raa-<boersdag>.json med foerste n fra 1 som ikke finnes.
 
@@ -526,6 +622,14 @@ def maal_omsetning(
     try:
         i_basen = sist_maalt_i_basen(base_sti)
         plan = rekkefoelge(lista_over_boersen, i_basen, lista)
+        # Story 2.20: loerdag og soendag i Oslo, og aldri med med_bonus. De i
+        # gruppa som mangler en rad fra helgen, foerst, og resten som foer.
+        helg = None if med_bonus else helgestart(norsk_dato(start))
+        if helg is not None:
+            gruppa, mangler_i_gruppa = helgegruppa(
+                kandidatene(lista_over_boersen, lista), radene_i_basen(base_sti), helg, valg.KVOTE
+            )
+            plan = mangler_i_gruppa + [kode for kode in plan if kode not in mangler_i_gruppa]
     except (*BASEFEIL, ValueError) as feil:
         skriv(f"Basen kan ikke leses ({type(feil).__name__}). 0 kall brukt.")
         return 1
@@ -557,6 +661,8 @@ def maal_omsetning(
             )
             return 0
     else:
+        if helg is not None:
+            skriv(linja_om_gruppa(norsk_dato(start).weekday() == SOENDAG, gruppa, mangler_i_gruppa, igjen))
         plan = plan[:igjen]
         if not plan:
             skriv(f"Ingen kall igjen av dagens {grense} i GMT, eller ingen aksje å måle. 0 kall brukt.")

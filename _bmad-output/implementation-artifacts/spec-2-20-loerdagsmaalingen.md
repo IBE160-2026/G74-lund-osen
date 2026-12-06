@@ -123,8 +123,8 @@ sidene i appen er som før. Ingen migrasjon.
   **Gruppa** er de `KVOTE` kandidatene med høyest median i sin siste rad fra
   før helgen. Tallet leses fra `KVOTE` i `src/valg.py` og står ikke som et
   eget tall i `src/omsetning.py`. En kandidat uten rad fra før helgen, eller
-  der den siste raden fra før helgen har `feil` eller ingen median, er ikke i
-  gruppa. Ved lik median avgjør plassen i lista over Oslo Børs. Aksjene i
+  der den siste raden fra før helgen har `feil`, og da ingen median, er ikke
+  i gruppa. Ved lik median avgjør plassen i lista over Oslo Børs. Aksjene i
   appens liste er aldri kandidater, som før.
 - **Gruppa er den samme lørdag og søndag,** fordi den bare velges av radene
   fra før helgen. Radene lørdagens og søndagens målinger skriver, er fra
@@ -230,9 +230,19 @@ AK11 er skrevet om for helgen, og AK12 til AK15 er nye.
   feilet hvis* én feil stoppet resten av gruppa, eller en ticker som ikke
   finnes, fikk et kall i hver kjøring.
 - **AK8** Mandag til fredag gir samme rekkefølge som `rekkefoelge()` gir i
-  dag, og testene for 2.13 og 2.13b består uendret. `--med-bonuskvoten` en
-  lørdag og en søndag måler som før. *Ville feilet hvis* endringen slo inn på
-  en ukedag, eller endret 2.13b.
+  dag, og testene for 2.13 og 2.13b består uendret, med ett unntak (under).
+  `--med-bonuskvoten` en lørdag og en søndag måler som før. *Ville feilet
+  hvis* endringen slo inn på en ukedag, eller endret 2.13b.
+  *Rettet 2026-12-06 ved byggingen:* her sto at testene for 2.13 består
+  uendret. Én av dem gjør det ikke:
+  `test_vinduet_staar_ved_hvert_tall` i `tests/test_omsetning.py` måler en
+  lørdag med ett kall, der fire kandidater er målt tidligere i uka og to
+  aldri er målt, og ventet raden for den første som aldri var målt. Etter
+  «Rekkefølgen lørdag og søndag» over kommer gruppa før dem som aldri er
+  målt, så raden er nå for den første i gruppa. Testen ser på vinduet, som
+  er uendret, og bare symbolet i den ventede raden er byttet. De 51 andre
+  testene i fila og de 24 for 2.13b er ikke rørt. Om de som aldri er målt,
+  heller skal komme før gruppa også i helgen, er spørsmål 5 nederst.
 - **AK9** Mangler en aksje i lista kursen for fredagen, venter målingen
   lørdag og søndag med 0 kall til kl. 23:45. *Ville feilet hvis*
   lørdagsmålingen tok kall før de nye forsøkene.
@@ -265,6 +275,17 @@ En ny testfil for 2.20 under `tests/`, hver test med en docstring som begynner
 klokka gis inn, og hver test lager sin egen base under `tmp_path` (regel 22).
 Testene skrives først og skal feile før rettingen. Antallet føres her ved
 byggingen.
+
+*Ført 2026-12-06 ved byggingen:* testene står i
+`tests/test_loerdagsmaalingen_2_20.py`, og er 36 når parametrene telles.
+**Før rettingen feilet 28 av de 36** (kjørt 06.12 kl. 20:48–20:51: «28 failed,
+8 passed»). De 8 som besto, vokter det som skal være uendret: fredag og
+mandag, `--med-bonuskvoten` lørdag og søndag, at målingen venter på
+hentingen i helgen, demoen lørdag og søndag, og at `valg.py` ikke importerer
+målingen. Etter rettingen består alle 36. Av de 76 testene for 2.13 og 2.13b
+består 75 uendret, og én har fått et annet symbol i den ventede raden (AK8).
+Ingen test gjør nettverkskall: `/api/user` og kursene er klassen `Kvote` fra
+`tests/test_omsetning.py`, som teller som EODHD.
 
 ## Slik ser gruppen at den gikk
 
@@ -375,6 +396,19 @@ under hvert spørsmål.
    basen.
    *Svar 2026-12-06 kl. 20:40 (gruppens svar):* etter forslaget. MULTI og
    SCOIN får ingen unntak.
+
+5. **Skal de som aldri er målt, komme før gruppa også lørdag og søndag?**
+   *Lagt til 2026-12-06 ved byggingen. Stopper ikke: bygget etter
+   spesifikasjonen, med gruppa først.* FR-413 sier at aksjene som aldri er
+   målt, måles først, og én test for 2.13 ventet det en lørdag (AK8). Alle
+   kandidatene har en måling siden 2.13b (punkt 12), og lista over Oslo Børs
+   er en fast fil, så i dag finnes ingen som aldri er målt, og de to
+   rekkefølgene gir de samme kallene. *Forslag:* la det stå som bygget,
+   gruppa først, slik «Rekkefølgen lørdag og søndag» og FR-416 sier.
+   Alternativet: de som aldri er målt, først alle dager, og så gruppa. Da
+   står testen for 2.13 urørt, og setningen i FR-413 gjelder uten unntak, men
+   en aksje som aldri er målt og feiler uten 404 hver gang, tar da første
+   kall i hver kjøring foran gruppa.
 
 ## Grenser
 

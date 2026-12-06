@@ -311,7 +311,12 @@ class TestSvarene2319:
         """Ville feilet hvis vinduet ikke var tre maaneder bakover fra
         boersdagen, eller ikke sto ved hvert tall: maalingen tirsdag og
         onsdag gir hver sin fra og til i radene, og loerdag er vinduet fra
-        fredagen, ikke fra loerdagen (gjennomgangen 29.10, VG1)."""
+        fredagen, ikke fra loerdagen (gjennomgangen 29.10, VG1).
+
+        Story 2.20: loerdagens rad var for NYE, som aldri var maalt. En
+        loerdag maales gruppa foerst, saa raden er naa for NYA, som har den
+        foerste plassen i lista av de fire med lik median. Vinduet er det
+        testen ser paa, og det er som foer."""
         _fyll(date(2026, 10, 27))
         assert _kjoer(tmp_path, Kvote(brukt=18, dato=date(2026, 10, 27)), klokke=ONSDAG - timedelta(days=1))[0] == 0
         _fyll(date(2026, 10, 28))
@@ -324,7 +329,7 @@ class TestSvarene2319:
             ("NYB", "2026-07-27", "2026-10-27"),
             ("NYC", "2026-07-28", "2026-10-28"),
             ("NYD", "2026-07-28", "2026-10-28"),
-            ("NYE", "2026-07-30", "2026-10-30"),
+            ("NYA", "2026-07-30", "2026-10-30"),
         ]
 
 
