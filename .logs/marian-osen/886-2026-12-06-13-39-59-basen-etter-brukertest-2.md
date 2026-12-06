@@ -31,3 +31,17 @@ Gruppen angret de fire ønskene om å fjerne i Min liste 06.12 kl. 13:35, med kn
 ### Åpne punkter
 - Storyen om aksjene som venter og hoppet er ikke limt inn. Tallet «følger 18 nå, 14 etter neste henting» tas med der.
 
+## 2026-12-06 kl. 18:02 — Marian Osen
+
+### Oppgave
+Beskjeden 06.12 kl. 18:01 i `docs/ai-prompts/2026-12-06.md`: de tre egne aksjene står med to ulike bransjer i den ekte versjonen.
+
+### Plan
+- Lese koden og basen (`mode=ro`), og komme med et forslag. Ingenting rettes.
+
+### Resultat
+Bare lesing; basen er lest med `mode=ro`, med samme sha256 før og etter, og er ikke rørt. **Hvor bransjen hentes:** tabellen «Aksjene», børsometeret, «i bransjen» på aksjesiden og grunnlaget for KI-teksten leser `sektor` i tabellen `aksje` i basen (`src/lagring_sqlite.py`, `src/boersometer.py`, `src/dagene.py`, `src/dagsgrunnlag.py`). «Dine egne aksjer» og kortene under «Følg flere aksjer» leser den faste bransjen i `BRANSJE` i `src/ferdige_lister.py` først, og basen bare når aksjen ikke står der (`_egne_regnet()` i `src/app.py`). **Hvilken som er riktig:** den faste. Kilden er kontrollsjekken i `_bmad-output/planning-artifacts/bransjesjekk-2026-11-10.md`, som gruppen sjekket 10.11 kl. 14:43: BAKKA Sjømat, ATEA Teknologi og SOMA Energi (SOMA står som «forslag merket usikker»). `malinger.md` nevner ikke kontrollsjekken, så kilden står ikke der. Basen har bransjene som ble valgt da de tre ble fulgt 10.11, før story 8.22 (flettet 11.11) tok bort valget. **Andre aksjer:** ingen. De 15 andre i lista har samme bransje i basen som i den faste tabellen. **Hvorfor det står:** rettingen finnes alt, i `valg.ta_i_bruk()`: en egen aksje i lista med en annen bransje enn den faste får den faste. Men `ta_i_bruk_oenskene()` i `src/fetch_prices.py` åpner bare basen for skriving når et ønske venter eller en egen aksje mangler kurser, og ingen ønsker er tatt i bruk siden 10.11. Loggene til kveldsjobben har ingen linje «har fått bransjen». **Forslaget, ikke bygget:** hentingen retter bransjen også når ingen ønsker venter: `ta_i_bruk_oenskene()` teller i tillegg egne aksjer med en annen bransje enn den faste, og åpner basen for skriving når det finnes en. Ingen migrering, og ingen ny skriver: det er kveldshentingen fra main. Testen som feiler før rettingen: en testbase med en egen aksje med gal bransje og ingen ønsker, der bransjen er den faste etter kallet. Det som alt er lagret, skrives ikke om (AD-7): vurderingene og KI-tekstene til nå står med den gamle bransjen i grunnlaget. Venter på gruppens svar.
+
+### Åpne punkter
+- Gruppen svarer på forslaget om bransjene.
+
