@@ -16,3 +16,18 @@ Beskjeden 06.12 kl. 13:37 i `docs/ai-prompts/2026-12-06.md`: les den ekte basen 
 - Ikke funnet ut hva som slettet de fire ønskene om å fjerne mellom 05.12 kl. 20:10 og 06.12 kl. 13:35.
 - Tallet «N av 18» over 18 kort rettes i storyen om aksjene som venter, med forslaget «følger 18 nå, 14 etter neste henting».
 - Min liste har fire færre stjerner enn før testen, og «Vis KI-tekst» står på.
+
+## 2026-12-06 kl. 18:00 — Marian Osen
+
+### Oppgave
+Beskjeden 06.12 kl. 18:00 i `docs/ai-prompts/2026-12-06.md`: gruppens svar kl. 18:00 på rapporten.
+
+### Plan
+- Føre forklaringen, og lukke punktene som er besvart.
+
+### Resultat
+Gruppen angret de fire ønskene om å fjerne i Min liste 06.12 kl. 13:35, med knappene fra 8.33. Det forklarer at de var borte, og de to tallene. Stjernene settes tilbake av gruppen, og «Vis KI-tekst» står på med vilje. Ingen kode er endret, og basen er ikke rørt.
+
+### Åpne punkter
+- Storyen om aksjene som venter og hoppet er ikke limt inn. Tallet «følger 18 nå, 14 etter neste henting» tas med der.
+
