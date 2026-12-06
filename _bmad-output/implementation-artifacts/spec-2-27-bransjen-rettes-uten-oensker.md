@@ -2,7 +2,7 @@
 title: 'Story 2.27: hentingen retter bransjen til en egen aksje også når ingen ønsker venter'
 type: 'code'
 created: '2026-12-06'
-status: 'in-review'
+status: 'done'
 route: 'dispatch'
 baseline_commit: '1f587f28'
 context:
@@ -226,4 +226,8 @@ gjennomgangen står i PR-en.
 - [x] `ruff check` og `ruff format --check` er grønne (`tests/test_ruff.py` besto)
 - [x] `uv run pytest --dokumentene` er kjørt (3412 bestått, 7 hoppet over, før gjennomgangen); hele settet kjøres i CI
 - [x] Gjennomgangen med fire roller er tatt (06.12): 0 høye, 1 på middels (AK-1) og 11 lave, og regel 25 gjelder
-- [ ] CI er grønn, og PR-en er flettet låst til head-en, senest mandag 07.12 kl. 20:00
+- [x] CI er grønn, og PR-en er flettet låst til head-en, senest mandag 07.12 kl. 20:00
+
+## Flettet 06.12
+
+PR #197 er squash-flettet i `0df673b9` søndag 06.12 kl. 20:29, låst til head-en `56d07982`, etter instruksjonen kl. 19:10 i `docs/ai-prompts/2026-12-06.md` (gruppens svar kl. 19:10). CI var grønn i alle fire jobbene (run 47688877528), med 7011 bestått og 101 hoppet over i jobben `pytest`. Flettingen er før midnatt, så kveldsjobben mandag 07.12 bruker den (AK-1 i gjennomgangen, middels): de tre egne aksjene får da den faste bransjen i hentingen mandag kveld, og basen leses etterpå med `mode=ro`. Gjennomgangen med fire roller fant ingen feil i koden som skriver til basen. Ingen migrering, og ingenting som alt er lagret, skrives om. Storyen ble bygget av en egen byggeagent etter spesifikasjonen. Rettingen er ikke prøvd mot den ekte basen før mandag kveld.
