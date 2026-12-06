@@ -2,7 +2,7 @@
 title: "Brukertesten"
 status: aktiv
 created: 2026-10-23
-updated: 2026-12-05T16:15
+updated: 2026-12-06T23:01
 ---
 
 # Brukertesten
@@ -253,6 +253,16 @@ Spørsmålet for SM-11 har sine egne felt under «Oppgave B, et ekstra spørsmå
 |---|---|
 | «Hva er forskjellen på «Min liste» og «Dine egne aksjer»?», svaret ordrett | «ja» |
 | Skilte personen stjernen (hva du ser) fra Følg (hva appen henter) (ja eller nei) | «ja forstod det måtte spørre men det var klart fra start» |
+
+### Svakheter ved testopplegget
+
+*Lagt til 2026-12-06 (gruppens vurdering 06.12 kl. 22:30, instruksjonen kl. 23:00 i `docs/ai-prompts/2026-12-06.md`):* gjelder brukertest 2, 05.12. Se også oppføringen for 06.12 i [refleksjonsloggen](reflection-log.md).
+
+- Testpersonen fikk ikke spørsmålet «hvorfor skiller aksjen seg ut?» stilt rett ut, og måtte selv finne ut hva gruppen var ute etter. Tiden (8 minutter) måler derfor også om oppgaven ble forstått, ikke bare appen.
+- I samtalen etterpå sa testpersonen at han forsto det tidligere, men det er ikke målt og endrer ikke resultatet.
+- Kriteriene og oppgavene ble laget med KI, og gruppen stilte ikke nok kritiske spørsmål til dem før testen.
+- Resultatet står uendret: 8 minutter, SM-1 ikke nådd. Hovedfunnet var at det viktige kom for langt ut i omvisningen.
+- Til en neste test: still spørsmålet rett ut, ta tiden fra start til svar, og bruk minst én person til.
 
 ## Funnene
 
