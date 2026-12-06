@@ -949,7 +949,13 @@ def ta_i_bruk_oenskene(base_sti: Path, dato: date) -> list[str]:
     har fått kurser, tatt ut igjen (valg.py). Basen aapnes for skriving bare
     naar den er paa siste versjon og har et ønske som venter, eller en egen
     aksje uten kurser; ellers skrives ingenting her, og sjekkene foer foerste
-    kall leser den som foer. En feil stopper ikke hentingen."""
+    kall leser den som foer. En feil stopper ikke hentingen.
+
+    Story 2.27 (gruppens svar 06.12 kl. 19:10): basen åpnes for skriving også
+    når en egen aksje i lista har en annen bransje enn den faste, så
+    ta_i_bruk retter den uten at et ønske venter. Avvikene telles
+    skrivebeskyttet, med samme regel som rettingen
+    (valg.egne_med_annen_bransje)."""
     if not base_sti.exists():
         return []
     try:
@@ -966,9 +972,10 @@ def ta_i_bruk_oenskene(base_sti: Path, dato: date) -> list[str]:
                 "AND NOT EXISTS (SELECT 1 FROM kurs WHERE kurs.symbol = aksje.symbol)",
                 (dato.isoformat(),),
             ).fetchone()[0]
+            avvik = len(valg.egne_med_annen_bransje(tilkobling))
         finally:
             tilkobling.close()
-        if not venter and not uten:
+        if not venter and not uten and not avvik:
             return []
         tilkobling = aapne_base(base_sti)
         try:

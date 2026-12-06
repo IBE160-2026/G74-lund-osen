@@ -2,7 +2,7 @@
 title: "Kontrollsjekken av bransjene 10.11"
 status: final
 created: 2026-11-10
-updated: 2026-11-10T16:43
+updated: 2026-12-06T19:17
 ---
 
 # Kontrollsjekken av bransjene 10.11
@@ -28,6 +28,10 @@ Story 8.22. Hver aksje i lista over Oslo Børs har en fast bransje, så den som 
 
 - **MULTI:** en fusjon gjør det usikkert hva som skjer med aksjen (svaret kl. 14:43).
 - **SCOIN:** selskapet er under avvikling (svaret kl. 15:22, som 08.11 kl. 22:03).
+
+## Bekreftet etter kontrollsjekken
+
+*Lagt til 2026-12-06 (story 2.27, gruppens svar 06.12 kl. 19:10):* forslaget for SOMA, merket usikker i tabellen under, er bekreftet av gruppen 06.12 kl. 19:10: SOMA står som Energi. Grunnen: Solstad driver skip for olje- og gassfeltene til havs, og slike selskaper regnes vanligvis som energi. Raden i tabellen og `BRANSJE` er ikke endret.
 
 ## Aksjene
 

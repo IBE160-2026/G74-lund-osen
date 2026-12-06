@@ -398,6 +398,28 @@ def egne_i_lista(tilkobling: sqlite3.Connection) -> frozenset[str]:
     )
 
 
+def egne_med_annen_bransje(tilkobling: sqlite3.Connection) -> list[tuple[str, str, str | None]]:
+    """Story 2.27: de egne aksjene i lista som har en fast bransje
+    (ferdige_lister.BRANSJE) og en annen bransje i aksje, som (symbol, den
+    faste, den i aksje), ordnet etter symbol. De 15, en aksje som er tatt ut,
+    og en aksje uten fast bransje er ikke med (story 8.22, spørsmål 3).
+
+    Regelen står bare her: ta_i_bruk retter dem den gir, og hentingen teller
+    dem for å vite om basen må åpnes for skriving (ta_i_bruk_oenskene i
+    hentingen). Leser bare, så den går med en skrivebeskyttet
+    tilkobling."""
+    # Inne i funksjonen, fordi ferdige_lister importerer valg.
+    from ferdige_lister import fast_bransje
+
+    avvik = []
+    for symbol in sorted(egne_i_lista(tilkobling)):
+        fast = fast_bransje(symbol)
+        gammel = tilkobling.execute("SELECT sektor FROM aksje WHERE symbol = ?", (symbol,)).fetchone()[0]
+        if fast is not None and fast != gammel:
+            avvik.append((symbol, fast, gammel))
+    return avvik
+
+
 def ikke_forsoekt(tilkobling: sqlite3.Connection) -> dict[str, date]:
     """Story 9.28 (AA1 i 9.27, gruppens svar 23.11 kl. 23:27): de egne aksjene
     som er tatt inn i lista uten en eneste kurs, og som ikke er forsøkt
@@ -538,12 +560,10 @@ def ta_i_bruk(tilkobling: sqlite3.Connection, dato: date) -> list[str]:
                     )
                 linjer.append(f"{symbol} er tatt inn i lista fra {dag}.")
             tilkobling.execute("UPDATE oenske SET tatt_i_bruk = ? WHERE id = ?", (dag, id_))
-        for symbol in sorted(egne_i_lista(tilkobling)):
-            fast = fast_bransje(symbol)
-            gammel = tilkobling.execute("SELECT sektor FROM aksje WHERE symbol = ?", (symbol,)).fetchone()[0]
-            if fast is not None and fast != gammel:
-                tilkobling.execute("UPDATE aksje SET sektor = ? WHERE symbol = ?", (fast, symbol))
-                linjer.append(f"{symbol} har fått bransjen {fast} fra kontrollsjekken (var {gammel}).")
+        # Story 2.27: regelen for avviket står i egne_med_annen_bransje.
+        for symbol, fast, gammel in egne_med_annen_bransje(tilkobling):
+            tilkobling.execute("UPDATE aksje SET sektor = ? WHERE symbol = ?", (fast, symbol))
+            linjer.append(f"{symbol} har fått bransjen {fast} fra kontrollsjekken (var {gammel}).")
     return linjer
 
 
