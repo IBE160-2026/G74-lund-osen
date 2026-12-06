@@ -18,7 +18,7 @@ import pytest
 import ferdige_lister
 import fetch_prices as fp
 from lagring_sqlite import aapne_base
-from test_fetch_prices import OEYEBLIKK_22_09, kjoer_23, sha
+from test_fetch_prices import LOERDAG_26_09_KL_12, OEYEBLIKK_22_09, kjoer_23, sha
 from test_valg import FASTE, med_boersen
 from valg import Valglager
 
@@ -220,3 +220,73 @@ class TestBasenAapnesIkke:
         assert kall == [True]
         assert sha(base) == foer
         assert _sektor(base, "NYA") == "Kraft"
+
+
+class TestGjennomgangen:
+    """Gjennomgangen med fire roller 06.12: TH-1, TH-2, TH-4 og AK-2."""
+
+    def test_to_egne_aksjer_med_gal_bransje_rettes_begge(self, stier, monkeypatch):
+        """Ville feilet hvis bare den første egne aksjen med en annen bransje
+        ble rettet, eller hvis linjene ikke kom én per aksje (TH-2)."""
+        raa, base = stier
+        _egne_med_kurser(raa, base)
+        monkeypatch.setitem(ferdige_lister.BRANSJE, "NYA", "Teknologi")
+        monkeypatch.setitem(ferdige_lister.BRANSJE, "NYB", "Energi")
+
+        linjer = fp.ta_i_bruk_oenskene(base, TORSDAG_24_09)
+
+        assert linjer == [LINJA, "NYB har fått bransjen Energi fra kontrollsjekken (var Helse)."]
+        assert _sektor(base, "NYA") == "Teknologi" and _sektor(base, "NYB") == "Energi"
+
+    def test_en_feil_i_tellingen_stopper_ikke_hentingen(self, stier, monkeypatch):
+        """Ville feilet hvis en feil fra basen i tellingen av avvikene ble
+        kastet videre og stoppet hentingen (TH-1): kallet gir én linje, og
+        ingenting er skrevet."""
+        raa, base = stier
+        _egne_med_kurser(raa, base)
+        monkeypatch.setitem(ferdige_lister.BRANSJE, "NYA", "Teknologi")
+        foer = sha(base)
+
+        def feiler(_tilkobling):
+            raise sqlite3.OperationalError("database is locked")
+
+        monkeypatch.setattr(fp.valg, "egne_med_annen_bransje", feiler)
+
+        linjer = fp.ta_i_bruk_oenskene(base, TORSDAG_24_09)
+
+        assert len(linjer) == 1 and "OperationalError" in linjer[0]
+        assert sha(base) == foer and _sektor(base, "NYA") == "Kraft"
+
+    def test_en_henting_i_helgen_retter_ikke(self, stier, monkeypatch):
+        """Ville feilet hvis bransjen ble rettet av en henting som ikke går på
+        selve børsdagen (TH-4): betingelsen rundt kallet er den samme som for
+        ønskene, og en henting lørdag gjelder fredag."""
+        raa, base = stier
+        _egne_med_kurser(raa, base)
+        monkeypatch.setitem(ferdige_lister.BRANSJE, "NYA", "Teknologi")
+
+        _, _, ut = kjoer_23(raa, base, LOERDAG_26_09_KL_12)
+
+        assert "har fått bransjen" not in ut
+        assert _sektor(base, "NYA") == "Kraft"
+
+    def test_en_rad_i_ki_loggen_staar_som_foer(self, stier, monkeypatch):
+        """Ville feilet hvis rettingen skrev om en KI-tekst som alt er lagret
+        (AD-7, AK-2): raden i ki_logg for aksjen, med den gamle bransjen i
+        grunnlaget, er lik før og etter."""
+        raa, base = stier
+        _egne_med_kurser(raa, base)
+        with aapne_base(base) as t:
+            t.execute(
+                "INSERT INTO ki_logg (slag, dato, symbol, grunnlag, regelen, tekst, besto, promptversjon, "
+                "tjeneste, modell) VALUES ('aksje', '2026-09-23', 'NYA', '{\"bransje\": \"Kraft\"}', 'regel', "
+                "'En tekst.', 1, 'p1', 'lokal', 'modell')"
+            )
+        t.close()
+        monkeypatch.setitem(ferdige_lister.BRANSJE, "NYA", "Teknologi")
+        foer = _les(base, "SELECT * FROM ki_logg ORDER BY nr")
+        assert any("NYA" in rad for rad in foer)
+
+        assert fp.ta_i_bruk_oenskene(base, TORSDAG_24_09) == [LINJA]
+
+        assert _les(base, "SELECT * FROM ki_logg ORDER BY nr") == foer
