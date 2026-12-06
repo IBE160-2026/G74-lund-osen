@@ -2296,6 +2296,11 @@ signal, så jeg ikke må vente til neste børsdag kl. 22.
 
 *Lagt til 2026-12-01 (gruppens svar kl. 20:33):* storyen avgjøres etter brukertest 2. Velger gruppen å bygge den, må den være flettet senest tirsdag 08.12. Ellers droppes den i v1, og FR-416 blir stående som «senere». Rådet anbefalte å vente med den til etter innleveringen. Storyen er ikke startet.
 
+*Lagt til 2026-12-06 (gruppens svar kl. 11:22, instruksjonen kl. 19:26 i `docs/ai-prompts/2026-12-06.md`):* av storyen bygges bare lørdagsmålingen av de mest omsatte utenfor lista. Rådet anbefalte å droppe hele 2.20 i v1, fordi den endrer kveldsjobben like før fristen. Gruppen valgte lørdagsmålingen. Gruppen spurte også om søndag. Rådet svarte at søndag gir de samme tallene som lørdag, fordi børsen er stengt begge dagene, så målingen gjøres én gang, på lørdag. Storyen må være flettet senest tirsdag 08.12, og første ekte lørdagsmåling blir da lørdag 12.12. Spesifikasjonen, med spørsmål til gruppen, er [`spec-2-20-loerdagsmaalingen.md`](../implementation-artifacts/spec-2-20-loerdagsmaalingen.md). Storyen er delt slik:
+
+- **Bygges nå (2.20):** hver lørdag måles de mest omsatte utenfor lista først, og resten som nå, eldste først. Hentingen og de nye forsøkene får kallene først, og målingen bruker resten, uten reserve. Bonuskvoten brukes aldri, og taket på 18 endres ikke. Av «Ville feilet hvis» over gjelder da: et kall tok fra bonuskvoten, eller målingen tok kall før hentingen og de nye forsøkene.
+- **Senere, under FR-416, ikke i v1:** målingen henter hele året per kall, og kursene fra den lagres, så en aksje som følges, kan vise dem med en gang. En aksje som følges en dag børsen er stengt, hentes samme kveld med ett av dagens kall, og signalet for dagene før regnes i ettertid. Punktene under «Planen avgjør» hører til denne delen.
+
 ---
 
 ### Story 2.21: En aksje som tas ut og inn igjen, får dagen den kom inn igjen

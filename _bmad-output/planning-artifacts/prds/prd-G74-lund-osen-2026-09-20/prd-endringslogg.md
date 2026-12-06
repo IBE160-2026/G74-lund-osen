@@ -2,7 +2,7 @@
 title: "Endringslogg for PRD-en"
 status: aktiv
 created: 2026-11-12
-updated: 2026-12-02T00:49
+updated: 2026-12-06T19:34
 ---
 
 # Endringslogg for PRD-en
@@ -1731,3 +1731,5 @@ Linjene fra 8.26 (FR-108) og 3.7 (§4.6, FR-608) kom inn med main 13.11 og står
 *Endret 2026-12-02 (FR-204, story 9.29, gruppens svar 01.12 kl. 22:14):* `prd.md` er ikke endret. I `prd-sporing.md` sto cellen for storyene slik: «levert før nedbrytingen». Nå står opphavet der, slik `ARCHITECTURE-SPINE.md` skriver det: «levert før nedbrytingen `[ADOPTED 2026-09-21]`, commit `076bb12` og `6888012`». `076bb12` har `src/aksjedetalj.py` med testene, og `6888012` ruta, malen og `tests/test_app.py`. «FR Coverage Map» i `epics.md` nevner `076bb12` og sier «pluss `app.py` og `src/templates/`»; `6888012` er funnet i git. Kravet har ingen story i sporingen, fordi det var bygget og testet før nedbrytingen i stories, og ingen story har det under «Oppfyller». Story 8.6 endret senere svaret for en aksje i lista uten kurser, og står under story 8.6 i `epics.md`.
 
 *Endret 2026-12-02 (FR-702, story 9.29, gruppens svar 01.12 kl. 22:14):* `prd.md` er ikke endret. I `prd-sporing.md` sto cellen for storyene slik: «levert før nedbrytingen». Nå står opphavet der: «levert før nedbrytingen `[ADOPTED 2026-09-20]`, commit `01af1a5`», som har nøytralsonen i `src/signalberegning.py` med testene ved siden av koden.
+
+*Endret 2026-12-06 (FR-416, story 2.20, gruppens svar kl. 11:22):* `prd.md` er ikke endret. Av kravet bygges bare lørdagsmålingen av de mest omsatte utenfor lista, i story 2.20. Rådet anbefalte å droppe hele 2.20 i v1, og gruppen valgte lørdagsmålingen. Resten av kravet er fortsatt «senere»: at målingen henter hele året per kall og kursene lagres, og at en aksje som følges en dag børsen er stengt, hentes samme kveld. Raden i §2, «senere» og «nei», og teksten i FR-413 og FR-416 står som før. Om de skal endres når lørdagsmålingen er bygget, er spørsmål 2 til gruppen i [`spec-2-20-loerdagsmaalingen.md`](../../../implementation-artifacts/spec-2-20-loerdagsmaalingen.md).
