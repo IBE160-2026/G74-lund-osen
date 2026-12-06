@@ -2449,6 +2449,8 @@ Som **bruker som følger en egen aksje** vil jeg at aksjen står med samme brans
 
 **Avhenger av:** 2.12, 8.22. **Én økt:** ja.
 
+*Lagt til 2026-12-06:* 2.27 er flettet. PR #197 er squash-flettet i `0df673b9` søndag 06.12 kl. 20:29, låst til head-en `56d07982`, etter instruksjonen kl. 19:10 i `docs/ai-prompts/2026-12-06.md` (gruppens svar kl. 19:10). CI var grønn i alle fire jobbene (run 47688877528), med 7011 bestått og 101 hoppet over i jobben `pytest`. Flettingen er før midnatt, så kveldsjobben mandag 07.12 bruker den (AK-1 i gjennomgangen, middels): de tre egne aksjene får da den faste bransjen i hentingen mandag kveld, og basen leses etterpå med `mode=ro`. Gjennomgangen med fire roller fant ingen feil i koden som skriver til basen. Ingen migrering, og ingenting som alt er lagret, skrives om. Storyen ble bygget av en egen byggeagent etter spesifikasjonen. Rettingen er ikke prøvd mot den ekte basen før mandag kveld.
+
 ## Epic 3: Løsningen kan kjøres av andre enn oss
 
 ### Story 3.1: Dockerfile med to innganger

@@ -3849,6 +3849,36 @@ Det vi lærte (forslag, som vi skriver om med egne ord i refleksjonsrapporten): 
 
 **Det vi lærte** (gruppens egne ord, 30.11 kl. 15:41): «Ikke ha mye programmering rett i eksamensukene.»
 
+## 05.12.2026 – Etter brukertest 2
+
+*Joakim og Marian.* Oppføringen har bare gruppens egne ord fra 05.12 kl. 16:26 og 23:54 og 06.12 kl. 00:53, ordrett i anførselstegn, og det instruksjonen 06.12 kl. 20:48 i `docs/ai-prompts/2026-12-06.md` sier om sammenhengen. Claude Code har ikke skrevet meninger i gruppens navn.
+
+**Gruppens egne ord**
+
+- 05.12 kl. 16:26: «vi fant ut et par ting fra testen. noe vi trodde var bra som tenkt kjøp og salg føltes unødvendig hadde jo friteksten. visningen hvordan den føltes og noen tips til å endre, fant en feil på aksjen på i går og teksten som ikke var på noen andre steder. innblikk i at 5 minutter for en førstegang er nok for avansert om man ikke klarer å rette opp med å ta omvisning med en gang. så heller ha ideen om 5 minutter etter at man har gått igjennom det en gang.. da er det mer reelt selv om han forstod på 8 minutter. hadde han fått mer tid og utforsket på egen hånd ville han nok forstått mer også. fikk ikke noen informasjon om hva appen handlet om så var helt grønn ved start og vi sa ikke noe..»
+- 05.12 kl. 23:54: «Målet var under 5 minutter. Test 2 tok 8 minutter, fordi eksempelet kom for sent. Derfor la vi et eksempel i steg 2.» Eksempelet er blokk 8g om omvisningen. *Merknad 2026-12-06:* eksempelet er bestemt og venter; det er ikke flettet.
+- 06.12 kl. 00:53, om KI: «viktig refleksjonspoeng i forhold til KI og hindre at den finner på ting selv». Sammenhengen: dager regnet ut i ettertid har signalstyrke, men ingen KI-tekst, med vilje.
+
+**SM-1** (gruppens svar 05.12 kl. 16:28, rådet anbefalte det): SM-1 i PRD-en endres ikke. Resultatet står som ikke nådd, og tanken om 5 minutter etter omvisningen står bare her, som et forslag til en neste versjon.
+
+## 06.12.2026 – Bransjene, lørdagsmålingen og omvisningen
+
+*Joakim og Marian.* Oppføringen har gruppens egne ord fra 06.12 kl. 20:48, ordrett i anførselstegn og uten retting av skrivefeil, og en faktaliste som er merket for seg. Claude Code har ikke skrevet meninger i gruppens navn.
+
+**Gruppens egne ord** (06.12 kl. 20:48)
+
+- Om bransjene: «rart at vi skulle finne det men viser jo at KI gjør feil også .»
+- Om 2.20: «var et viktig poeng å fullføre hva vi har startet og vi liker det.»
+- Om omvisningen: «testpersonen hjalp, vi så ha skippet over ting som var lange og hoppet for å finne frem, en litt utolmodig å finne ut. Følte kanskje litt press ettersom vi kun gjenntok setningene når han spurte om noe. leste igjennom selv og følte også endel var tungt og fra lett grafikk til tungt stoff ble kontrasten stor. så vi endreer for å være mer brukervennlig å kese.»
+
+**Ført av rådet, ikke gruppens refleksjon**
+
+- 8.33 (Angre ved alle) flettet kl. 00:31 ([`34fd1ce1`](https://github.com/IBE160-2026/G74-lund-osen/commit/34fd1ce1)). Gruppen angret de fire ønskene i den ekte versjonen kl. 13:35; basen lest med mode=ro og i orden.
+- Gruppen fant i den ekte versjonen at de tre egne aksjene hadde to ulike bransjer. Rettet i 2.27 ([`0df673b9`](https://github.com/IBE160-2026/G74-lund-osen/commit/0df673b9)), som virker fra kveldsjobben mandag 07.12.
+- 2.20: gruppen valgte bare lørdagsmålingen, med søndag som reserve. Rådet anbefalte å droppe 2.20 i v1.
+- Omvisningen er tegnet om etter testen (kortere tekster, merkene fra appen, KI forklart ett sted); byggingen venter.
+- Innleveringsfristen er tirsdag 15.12.
+
 # Joakims oppføringer
 
 Denne seksjonen er tom med vilje, og den skal fylles ut av Joakim.
