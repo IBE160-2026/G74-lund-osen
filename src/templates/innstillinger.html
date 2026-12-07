@@ -48,7 +48,7 @@
       <input type="hidden" name="til" value="{{ 'av' if valgene.vis_notater else 'paa' }}">
       <button type="submit" class="innstillingsbryter" role="switch" aria-checked="{{ 'true' if valgene.vis_notater else 'false' }}"{% if not notater_kan_lagres %} disabled{% endif %}><span class="spor" aria-hidden="true"></span><span class="navn">Vis notater</span> <span class="verdi" aria-hidden="true">{{ 'På' if valgene.vis_notater else 'Av' }}</span></button>
     </form>
-    <p>Dine egne notater på aksjesiden, samlet nederst i Min liste. Under hvert notat står hva aksjen og hovedindeksen gjorde etterpå, på kurs justert for utbytte, og et tenkt kjøp eller salg får den neste sluttkursen appen henter. Appen sier aldri om noe var riktig. Av skjuler notatene, men sletter ingenting.</p>
+    <p>Dine egne notater på aksjesiden, samlet nederst i Min liste. Under hvert notat står hva aksjen og hovedindeksen gjorde etterpå, på kurs justert for utbytte. Appen sier aldri om noe var riktig. Av skjuler notatene, men sletter ingenting.</p>
   </div>
   <p class="nederst">Valgene gjelder alle sidene og lagres på denne maskinen.</p>
 </section>

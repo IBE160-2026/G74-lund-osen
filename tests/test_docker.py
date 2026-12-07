@@ -4403,7 +4403,8 @@ EKSTRA = (
 # lister det appen kan, og det briefen lover.
 EKSTRA_FERDIG = (
     ("målingen av omsetning",),
-    ("egne notater", "tenkte kjøp og salg"),
+    # Story 8.37a: uten kjøpene og salgene ved et notat, som er tatt bort.
+    ("egne notater", "panel"),
     ("ikonet", "snarveien"),
     # Story 8.22 (svaret 11.11 kl. 13:49): del B er flettet.
     ("faste bransjer", "«følg en aksje»"),

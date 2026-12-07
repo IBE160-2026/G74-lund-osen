@@ -119,7 +119,7 @@ def _gammelt_kjoep(sti: Path, notat_id: int, symbol: str = AKSJE, solgt: bool = 
 def med_gamle_kjoep(klient, demobase):
     """To notater med hvert sitt gamle kjøp: ett åpent, og ett med et salg."""
     aapent = _notat(klient, demobase, AKSJE, tekst="med aapent")
-    solgt = _notat(klient, demobase, ANNEN, dag="2026-10-01", tekst="med salg")
+    solgt = _notat(klient, demobase, ANNEN, dag="2026-10-01", tekst="det andre")
     _gammelt_kjoep(demobase, aapent, AKSJE)
     _gammelt_kjoep(demobase, solgt, ANNEN, solgt=True)
     return aapent, solgt

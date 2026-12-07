@@ -509,12 +509,12 @@
       lang, med skjemaet, de to nyeste notatene og «Vis alle (N)», som viser
       resten på samme side, også uten skript.
       Et notat får dagen siden viser (spørsmål 3), og under hvert står
-      «Etterpå» med bare fakta og det tenkte kjøpet (_notat.html). Bryteren
+      «Etterpå» med bare fakta (_notat.html). Bryteren
       «Notater» i Innstillinger skjuler delen. #}
   {% if vis_notater %}
   <section class="notater" id="{{ notat_anker }}" aria-labelledby="notater-tittel">
     <h2 id="notater-tittel">Mine notater</h2>
-    <p class="notatingress">Notatene lagres på denne maskinen. Under hvert notat står hva aksjen, hovedindeksen og signalet gjorde etterpå, og et tenkt kjøp eller salg får den neste sluttkursen appen henter.</p>
+    <p class="notatingress">Notatene lagres på denne maskinen. Under hvert notat står hva aksjen, hovedindeksen og signalet gjorde etterpå.</p>
     {% if notatene is none %}
       <p class="uten">Notatene kan ikke leses fra basen nå.</p>
     {% else %}
@@ -533,15 +533,15 @@
         </form>
       {% endif %}
       {% if notatene %}
-        {% if fjernes_i_kveld %}<p class="notatgrense">{{ detalj.aksje.navn }} fjernes fra lista ved hentingen {{ oensket_hentes() }} og får ingen nye kurser, så et tenkt kjøp eller salg kan ikke noteres.</p>{% elif not kan_handle and kan_skrive_notat %}<p class="notatgrense">Et tenkt kjøp eller salg noteres fra siden for siste dag med kurser.</p>{% endif %}
+        {% if fjernes_i_kveld %}<p class="notatgrense">{{ detalj.aksje.navn }} fjernes fra lista ved hentingen {{ oensket_hentes() }} og får ingen nye kurser.</p>{% endif %}
         <ol class="notatliste">
-          {% for n in notatene[:2] %}{{ notatet(n, indeks_symbol, med_skjema=true, vis=notat_visningen, siste_dag=siste_i_serien, kan_handle=kan_handle) }}{% endfor %}
+          {% for n in notatene[:2] %}{{ notatet(n, indeks_symbol, med_skjema=true, vis=notat_visningen) }}{% endfor %}
         </ol>
         {% if notatene|length > 2 %}
         <details class="alle-notater"{% if request.args.get("alle") == "1" %} open{% endif %}>
           <summary>Vis alle ({{ notatene|length }})</summary>
           <ol class="notatliste" start="3">
-            {% for n in notatene[2:] %}{{ notatet(n, indeks_symbol, med_skjema=true, vis=notat_visningen, siste_dag=siste_i_serien, kan_handle=kan_handle, alle=true) }}{% endfor %}
+            {% for n in notatene[2:] %}{{ notatet(n, indeks_symbol, med_skjema=true, vis=notat_visningen, alle=true) }}{% endfor %}
           </ol>
         </details>
         {% endif %}

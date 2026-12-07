@@ -55,10 +55,8 @@
 <p class="uten">Ingen aksje i lista har kurser ennå, så et notat kan ikke skrives.</p>
 {% endif %}
 {% if panelnotater %}
-{#- Gjennomgangen (ECH1): som i Min liste, når siden viser en tidligere dag. #}
-{% if notatpanel.tidligere %}<p class="notatgrense">Et tenkt kjøp eller salg noteres med sjekkene for siste dag med kurser, så knappene står når siden viser siste børsdag.</p>{% endif %}
 <ol class="notatliste">
-  {% for n in panelnotater %}{{ notatet(n, panel_indeks, med_skjema=true, siste_dag=n.siste_dag, kan_handle=n.kan_handle, med_navn=true, tilbake=panel_tilbake) }}{% endfor %}
+  {% for n in panelnotater %}{{ notatet(n, panel_indeks, med_skjema=true, med_navn=true, tilbake=panel_tilbake) }}{% endfor %}
 </ol>
 {% else %}
 <p class="uten">Ingen notater ennå.</p>

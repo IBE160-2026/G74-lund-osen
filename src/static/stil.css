@@ -1583,14 +1583,9 @@ p.investorboble .skjult { position: absolute; width: 1px; height: 1px; overflow:
 .etterpaa .pille.to-av-tre { border: 1.5px solid var(--blekk); background: var(--hvit); color: var(--blekk); }
 .etterpaa .styrketall { font-weight: 700; color: var(--tekst); white-space: nowrap; }
 .slett-notat { margin: 8px 0 0; }
-/* Tillegget kl. 14:44: det tenkte kjøpet under «Etterpå», knappene ved
-   notatet, merket «Eksempeltall» i demoen og siden som spør før «Fjern». */
-.tenkt { color: var(--tekst); font-size: 15px; margin: 8px 0 0; padding: 8px 12px;
-                                             border-left: 3px solid var(--strek-2); }
-.tenkt p { margin: 2px 0; }
-.tenkt .opp { color: var(--opp); }
-.tenkt .ned { color: var(--ned); }
-.tenkt .tilstand { color: var(--dempet); }
+/* Tillegget kl. 14:44: knappen ved notatet, merket «Eksempeltall» i demoen
+   og siden som spør før et notat slettes. Story 8.37a: delen for kjøpet ved
+   et notat er tatt bort. */
 .notatknapper { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 0; }
 .notatknapper form { margin: 0; }
 .eksempelmerke { font-size: 12.5px; font-weight: 600; color: var(--dempet);
@@ -1600,9 +1595,9 @@ p.investorboble .skjult { position: absolute; width: 1px; height: 1px; overflow:
 /* Story 9.18 (HE2): teksten i notatet som slettes, med en strek foran. */
 :where(.side-oversikt) .bekreft blockquote { margin: 12px 0; padding: 0 0 0 12px; border-left: 3px solid var(--strek-2);
                                              overflow-wrap: anywhere; }
-/* Brikkene og «N av 3» på linje med teksten i «Etterpå» og ved kjøpet. */
-.etterpaa .sjekker, .tenkt .sjekker { display: inline-flex; vertical-align: middle; margin: 0 4px; }
-.etterpaa .pille, .tenkt .pille { display: inline-block; }
+/* Brikkene og «N av 3» på linje med teksten i «Etterpå». */
+.etterpaa .sjekker { display: inline-flex; vertical-align: middle; margin: 0 4px; }
+.etterpaa .pille { display: inline-block; }
 /* Story 8.26 (svaret 11.11 kl. 17:06): «Vis meg rundt» og «Spill av
    omvisningen» er knapper i raden øverst, i samme stil som sideknappene
    (regelen for .sideknapp over), uten fyll. */
@@ -1682,7 +1677,7 @@ th.omvisning-kolonne { box-shadow: inset 3px 0 0 var(--oransje), inset -3px 0 0 
 .notatpanel .notatgrense { font-size: 13.5px; margin: 4px 0 8px; }
 .notatpanel .notatpanel-demo { margin: 0 0 12px; }
 .notatpanel .notatliste { margin-top: 12px; }
-.notatpanel .etterpaa, .notatpanel .tenkt { font-size: 14px; }
+.notatpanel .etterpaa { font-size: 14px; }
 /* Tillegg 1 til 8.27 (svaret 11.11 kl. 21:36): «Vis alle (N)» under de to
    nyeste notatene på aksjesiden, som en knapp. */
 .alle-notater summary { display: inline-block; cursor: pointer; margin: 8px 0 0; padding: 6px 14px; font-weight: 600;

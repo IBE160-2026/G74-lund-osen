@@ -44,7 +44,7 @@ import innstillinger
 import lagring_sqlite
 import valg
 from aksjedetalj import bygg_dagen, bygg_detalj, normaliser_symbol
-from boersdag import UtenforKalenderen, forrige_boersdag, innevaerende_boersdag, norsk_dato
+from boersdag import UtenforKalenderen, innevaerende_boersdag, norsk_dato
 from boersometer import (
     BRANSJER,
     GRENSE_STERK,
@@ -66,7 +66,7 @@ from dagene import foerste_dag_i_rekka, lag_dagsbilde, setning_om_dagene, setnin
 from dagsgrunnlag import dagsgrunnlag, min_liste_linje, vanlig_fra
 from demo import DEMOKOMMANDO, DEMOKOMMANDO_DOCKER, STARTDAG, gammel_demobase
 from demo import UTEN_KURSER as DEMO_UTEN_KURSER_SYMBOL
-from etterpaa import brikkene, bygg_etterpaa, bygg_handelen
+from etterpaa import bygg_etterpaa
 from graf import LAPPBREDDE, LAPPHOYDE, bygg_graf
 from historikk import (
     PARAMETER,
@@ -251,8 +251,6 @@ app.jinja_env.filters["prikkede_tall"] = prikkede_tall
 app.jinja_env.filters["ki_tekst"] = ki_tekst
 # Story 2.7b: «oktober 2026» ved pilene i historikken.
 app.jinja_env.filters["maanedsnavn"] = maanedsnavn
-# Story 8.21 (tillegget kl. 14:44): sjekkene ved et tenkt kjøp eller salg.
-app.jinja_env.filters["brikkene"] = brikkene
 # Story 8.15: retningen et klikk på en kolonne gir.
 app.jinja_env.globals["neste_orden"] = neste_orden
 # Story 8.20a (del B): dagen i datofeltet og pilene ved den.
@@ -411,9 +409,6 @@ _RUTER_MED_BASE = {
     # Story 8.21: «Mine notater» på aksjesiden.
     "skriv_notat",
     "slett_notat",
-    # Tillegget kl. 14:44: tenkte kjøp og salg.
-    "noter_tenkt_kjoep",
-    "noter_tenkt_salg",
     # Story 8.27: et notat med aksjen valgt i panelet.
     "skriv_notat_valgt",
 }
@@ -427,7 +422,7 @@ _SKRIVER = "merk"
 _SKRIVERE = frozenset((_SKRIVER, "folg", "fjern_egen", "angre", "bruk_ferdig_liste", "lagre_innstilling", "ki_bryter"))
 # Story 8.21 (gruppens svar 10.11 kl. 14:32): rutene som skriver notatene, og
 # bare tabellen notat (AD-3).
-_SKRIVERE |= {"skriv_notat", "slett_notat", "noter_tenkt_kjoep", "noter_tenkt_salg"}
+_SKRIVERE |= {"skriv_notat", "slett_notat"}
 # Story 8.27 (del C): et notat fra panelet, med aksjen valgt der.
 _SKRIVERE |= {"skriv_notat_valgt"}
 
@@ -1287,8 +1282,7 @@ def _tabellsiden(aktiv: str):
         "index.html",
         # Story 8.21 (tillegget kl. 14:44): alle notatene samlet nederst i Min
         # liste, nyeste først, med lenke til aksjen. Bare med bryteren på.
-        alle_notater=_alle_notatene(valg is not None and valg.periode == VELG) if i_lista else None,
-        alle_notater_tidligere_dag=valg is not None and valg.periode == VELG,
+        alle_notater=_alle_notatene() if i_lista else None,
         alle_notater_indeks=_indeksen_for_grafen()[0] if i_lista else None,
         # Story 8.24: skjemaene ved notatene sender tilbake til samme liste.
         alle_notater_vis="min-liste-alle" if alle else "min-liste",
@@ -1547,7 +1541,6 @@ def aksjedetalj(symbol: str):
     )
     # Story 8.27 (del C): skjemaet i panelet skriver for aksjen og dagen
     # siden viser, med samme visning som skjemaet nederst.
-    g.notatpanel_tidligere = slutt != rader[-1].dato
     g.notatpanel_aksje = {
         "symbol": post.aksje.symbol,
         "navn": post.aksje.navn,
@@ -1614,13 +1607,8 @@ def aksjedetalj(symbol: str):
             if innstillinger.les(g.get("tilkobling"))[innstillinger.VIS_NOTATER]
             else None,
             notatdag=slutt,
-            # Tillegget kl. 14:44: et tenkt kjøp eller salg noteres bare fra
-            # siden for siste dag med kurser, med sjekkene slik de står der.
-            kan_handle=post.ut is None
-            and bool(rader)
-            and slutt == rader[-1].dato
-            and post.aksje.symbol not in _fjernes_i_kveld(),
-            # Gjennomgangen av tilleggene (ECH1, BH3): siden sier hvorfor.
+            # Gjennomgangen av tilleggene til 8.21 (ECH1, BH3) og 9.27 (AA1):
+            # siden sier at aksjen fjernes og ikke får nye kurser.
             fjernes_i_kveld=post.aksje.symbol in _fjernes_i_kveld(),
             # Gjennomgangen (ECH1): «Vis dagen» godtar en dag uten kurs for
             # aksjen, som en lørdag. Da står ikke skjemaet, bare en linje.
@@ -1717,12 +1705,8 @@ def _notatpanelet():
         aksjen = g.get("notatpanel_aksje")
         # Gjennomgangen (BH2): en basefeil her gir panelet uten notater, ikke
         # 500, så siden og feilsiden vises som før.
-        # Gjennomgangen (ECH1): viser siden en tidligere dag, står ingen
-        # knapper for kjøp og salg i panelet, som på aksjesiden og i Min liste.
-        # Aksjesiden sier selv om den viser siste dag med kurser.
-        tidligere = g.get("notatpanel_tidligere", request.args.get("dag") is not None)
         try:
-            notatene, indeks = _alle_notatene(tidligere), _indeksen_for_grafen()[0]
+            notatene, indeks = _alle_notatene(), _indeksen_for_grafen()[0]
         except BASEFEIL as feil:
             app.logger.warning("Panelet kunne ikke leses: %s", type(feil).__name__)
             notatene, indeks = None, None
@@ -1733,7 +1717,6 @@ def _notatpanelet():
             "valget": None if aksjen or notatene is None else _aksjevalget(),
             "tilbake": _her(),
             "maks": MAKS_TEGN,
-            "tidligere": tidligere,
         }
     return {"notatpanel": g.notatpanel}
 
@@ -1772,70 +1755,47 @@ def _notatene(
     ingenting leses to ganger, og signalet regnes aldri (AD-7). None når
     notatene ikke kan leses; da står delen uten skjema."""
     try:
-        lager = SqliteNotatlager(g.tilkobling)
-        notatene = lager.notater(post.aksje.symbol)
-        kjoepene = lager.kjoepene()
+        notatene = SqliteNotatlager(g.tilkobling).notater(post.aksje.symbol)
     except (*BASEFEIL, ValueError) as feil:
         app.logger.warning("Notatene kunne ikke leses: %s", type(feil).__name__)
         return None
-    # Tillegget kl. 14:44: høyst ett åpent tenkt kjøp per aksje.
     return [
         _Notatet(
             notat,
             bygg_etterpaa(
                 notat, rader, indeks, vurderingene, i_dag, STANDARD.terskel, post.ut, indeks_feilet=indeks_feilet
             ),
-            bygg_handelen(kjoepene[notat.id], rader, indeks, indeks_feilet=indeks_feilet)
-            if notat.id in kjoepene
-            else None,
-            kan_kjoepe=_kan_kjoepe(notat, kjoepene, post),
             aksje=post.aksje,
         )
         for notat in notatene
     ]
 
 
-def _kan_kjoepe(notat, kjoepene: dict, post) -> bool:
-    """Regelen for «Noter et tenkt kjøp», lik på aksjesiden og i Min liste
-    (story 8.24, gjennomgangen BH2): notatet har ikke et kjøp, aksjen har ikke
-    et åpent kjøp, og aksjen står i lista. Om siden kan notere i det hele
-    tatt (siste dag, ikke fjernet i kveld), avgjøres for siden."""
-    aapent = any(k.aapent and k.symbol == notat.symbol for k in kjoepene.values())
-    return notat.id not in kjoepene and not aapent and post.ut is None
-
-
 @dataclass(frozen=True)
 class _Notatet:
-    """Et notat slik malen _notat.html viser det: «Etterpå», det tenkte
-    kjøpet, om et kjøp kan noteres ved det, og aksjen, for Min liste."""
+    """Et notat slik malen _notat.html viser det: «Etterpå», og aksjen, for
+    Min liste. Story 8.37a (gruppens svar 05.12 kl. 15:54): uten kjøpet og
+    salget ved notatet, som er tatt bort."""
 
     notat: object
     etter: object
-    handelen: object
-    kan_kjoepe: bool
     aksje: object
-    # Story 8.24 (gruppens svar 10.11 kl. 22:59): Min liste har de samme
-    # knappene som aksjesiden, så hvert notat bærer siste dag med kurser for
-    # aksjen, om et kjøp eller salg kan noteres, og om aksjen fjernes i kveld.
-    siste_dag: date | None = None
-    kan_handle: bool = False
-    # Gjennomgangen av 8.24 (ECH3, ECH5): hvorfor knappene for kjøp og salg
-    # mangler, én gang per aksje, ved det nyeste notatet.
+    # Gjennomgangen av 8.24 (ECH3) og 9.27 (AA2): at aksjen fjernes ved
+    # hentingen og ikke får nye kurser, én gang per aksje, ved det nyeste
+    # notatet i Min liste og i panelet.
     merknad: str | None = None
 
 
-def _alle_notatene(tidligere_dag: bool = False) -> list | None:
+def _alle_notatene() -> list | None:
     """Alle notatene i basen, for «Mine notater» nederst i Min liste, den
-    nyeste notatdagen først, hvert med «Etterpå» og det tenkte kjøpet, som på
-    aksjesiden. Serien og vurderingene leses én gang per aksje med notater.
-    None når bryteren «Notater» er av, eller notatene ikke kan leses."""
+    nyeste notatdagen først, hvert med «Etterpå», som på aksjesiden. Serien
+    og vurderingene leses én gang per aksje med notater. None når bryteren
+    «Notater» er av, eller notatene ikke kan leses."""
     tilkobling = g.get("tilkobling")
     if tilkobling is None or not innstillinger.les(tilkobling)[innstillinger.VIS_NOTATER]:
         return None
     try:
-        lager = SqliteNotatlager(tilkobling)
-        notatene = lager.alle_notater()
-        kjoepene = lager.kjoepene()
+        notatene = SqliteNotatlager(tilkobling).alle_notater()
         if not notatene:
             return []
         _symbol, indeks, indeks_feilet = _indeksen_for_grafen()
@@ -1854,39 +1814,26 @@ def _alle_notatene(tidligere_dag: bool = False) -> list | None:
     except (*BASEFEIL, ValueError) as feil:
         app.logger.warning("Notatene kunne ikke leses: %s", type(feil).__name__)
         return None
-    # Story 8.24: de samme reglene som på aksjesiden. Høyst ett åpent kjøp per
-    # aksje, bare for en aksje i lista som ikke fjernes i kveld, og bare med
-    # sjekkene for siste dag med kurser. Gjennomgangen (ECH1): viser Min liste
-    # en tidligere dag, står ingen knapper for kjøp og salg, som på aksjesiden.
     ut = []
     sett = set()
     for notat in notatene:
         if notat.symbol not in per_aksje:
             continue
         post, rader, vurderingene = per_aksje[notat.symbol]
-        kan_handle = post.ut is None and bool(rader) and notat.symbol not in fjernes and not tidligere_dag
         merknad = None
         if notat.symbol not in sett:
             sett.add(notat.symbol)
             if notat.symbol in fjernes:
-                merknad = f"{post.aksje.navn} fjernes fra lista ved hentingen {_oensket_hentes()} og får ingen nye kurser, så et tenkt kjøp eller salg kan ikke noteres."
-            elif post.ut is not None:
-                merknad = f"{post.aksje.navn} er tatt ut av lista, så et tenkt kjøp eller salg kan ikke noteres."
-            elif not rader:
-                merknad = f"{post.aksje.navn} har ingen kurser ennå, så et tenkt kjøp eller salg kan ikke noteres."
+                merknad = (
+                    f"{post.aksje.navn} fjernes fra lista ved hentingen {_oensket_hentes()} og får ingen nye kurser."
+                )
         ut.append(
             _Notatet(
                 notat,
                 bygg_etterpaa(
                     notat, rader, indeks, vurderingene, i_dag, STANDARD.terskel, post.ut, indeks_feilet=indeks_feilet
                 ),
-                bygg_handelen(kjoepene[notat.id], rader, indeks, indeks_feilet=indeks_feilet)
-                if notat.id in kjoepene
-                else None,
-                kan_kjoepe=_kan_kjoepe(notat, kjoepene, post),
                 aksje=post.aksje,
-                siste_dag=rader[-1].dato if rader else None,
-                kan_handle=kan_handle,
                 merknad=merknad,
             )
         )
@@ -1989,10 +1936,9 @@ def slett_notat(symbol: str):
     side og dag (303). Et notat for en annen aksje slettes ikke.
 
     Story 9.18 (HE2, gruppens svar 17.11 kl. 13:03–13:33): uten bekreftet=1
-    spør siden først, som bekreft_fjern.html, og sier om et tenkt kjøp slettes
-    også. Ingenting er slettet før «Slett» på den siden, og «Avbryt» går
-    tilbake dit slettingen ville sendt. Et notat som ikke finnes for aksjen,
-    gir ikke noe spørsmål."""
+    spør siden først. Ingenting er slettet før «Slett» på den siden, og
+    «Avbryt» går tilbake dit slettingen ville sendt. Et notat som ikke finnes
+    for aksjen, gir ikke noe spørsmål."""
     post, _kursdager, feilside = _notatsiden(symbol)
     if feilside is not None:
         return feilside
@@ -2010,7 +1956,6 @@ def slett_notat(symbol: str):
                 "bekreft_slett_notat.html",
                 aksje=post.aksje,
                 notat=notat,
-                kjoep=lager.kjoepene().get(notat.id),
                 # Gjennomgangen av 9.18 (BH4): bare verdier _tilbake_til_notatene
                 # godtar, går videre i skjemaet, som fjern_egen gjør.
                 vis=_godtatt_visning(request.form.get("vis")),
@@ -2023,94 +1968,6 @@ def slett_notat(symbol: str):
         g.basefeil = _basefeil(feil)
         return _basen_kan_ikke_aapnes()
     return redirect(tilbake, code=303)
-
-
-def _sjekkene_paa_siden(post, dag: date):
-    """Sjekkene som er lagret for dagen siden viste, (trend, bevegelse,
-    interesse), eller None når dagen ikke var vurdert. Lest, aldri regnet
-    (AD-7). Story 2.17: også et signal regnet i ettertid, fordi siden viste det."""
-    innhold = (
-        SqliteVurderingslager(g.tilkobling, naa, (post.aksje,))
-        .les_periode(post.aksje.symbol, dag, dag, med_ettertid=True)
-        .get(dag)
-    )
-    if isinstance(innhold, Vurdering):
-        return (innhold.trend, innhold.bevegelse, innhold.interesse)
-    return None
-
-
-def _sluttkursen_etter(kursdager: list[date], i_dag: date) -> date:
-    """Dagen sluttkursen for et tenkt kjøp eller salg må være etter: den
-    siste dagen med kurs da brukeren trykket, eller børsdagen før i dag om
-    den er senere. Kursen er da den første appen henter etter trykket
-    (tillegget kl. 14:44, spørsmål 15)."""
-    try:
-        foer = forrige_boersdag(i_dag)
-    except UtenforKalenderen:
-        foer = None
-    siste = kursdager[-1] if kursdager else None
-    kandidater = [d for d in (siste, foer) if d is not None]
-    if not kandidater:
-        abort(400)
-    return max(kandidater)
-
-
-def _handelen(symbol: str, salg: bool):
-    post, kursdager, feilside = _notatsiden(symbol)
-    if feilside is not None:
-        return feilside
-    notat_id = request.form.get("id", "")
-    if not _NOTAT_ID.fullmatch(notat_id):
-        abort(400)
-    # Bare fra siden for siste dag med kurser, så sjekkene er de siden viste.
-    dag = _skjemadag(request.form.get("dag"), kursdager)
-    if dag != kursdager[-1]:
-        abort(400)
-    # Gjennomgangen av tilleggene (ECH1, BH3): en aksje med et ønske om å
-    # fjernes tas ut før kursene hentes i kveld, så et kjøp eller salg
-    # ville aldri fått sluttkursen.
-    if post.aksje.symbol in _fjernes_i_kveld():
-        abort(400)
-    try:
-        lager = SqliteNotatlager(g.tilkobling)
-        sjekkene = _sjekkene_paa_siden(post, dag)
-        etter = _sluttkursen_etter(kursdager, idag())
-        kjoep = lager.kjoepene().get(int(notat_id))
-        if salg:
-            # Gjennomgangen (ECH3): et salg som alt er notert (dobbeltklikk),
-            # sender tilbake uten å skrive noe.
-            if kjoep is not None and kjoep.solgt is not None:
-                return redirect(_tilbake_til_notatene(post.aksje.symbol, request.form.get("vis")), code=303)
-            # Salget først når kjøpet har fått sluttkursen (spørsmål 16).
-            if kjoep is None or not any(d > kjoep.kjoep_etter for d in kursdager):
-                abort(400)
-            lager.noter_salg(post.aksje.symbol, int(notat_id), naa(), etter, sjekkene)
-        elif kjoep is None:
-            # Et kjøp som alt er notert ved notatet (dobbeltklikk), skrives
-            # ikke på nytt.
-            lager.noter_kjoep(post.aksje.symbol, int(notat_id), naa(), etter, sjekkene)
-    except UgyldigNotat:
-        abort(400)
-    except BASEFEIL as feil:
-        g.basefeil = _basefeil(feil)
-        return _basen_kan_ikke_aapnes()
-    return redirect(_tilbake_til_notatene(post.aksje.symbol, request.form.get("vis")), code=303)
-
-
-@app.post("/aksje/<symbol>/notat/kjoep")
-def noter_tenkt_kjoep(symbol: str):
-    """«Noter et tenkt kjøp» ved et notat (tillegget 10.11 kl. 14:44). Lagrer
-    tidspunktet, sjekkene slik de sto på siden, og dagen sluttkursen må være
-    etter. Bare tabellen tenkt_kjoep skrives (AD-3), og ingenting hentes
-    (AD-10)."""
-    return _handelen(symbol, salg=False)
-
-
-@app.post("/aksje/<symbol>/notat/salg")
-def noter_tenkt_salg(symbol: str):
-    """«Noter et tenkt salg» ved et notat med et åpent tenkt kjøp som har
-    fått sluttkursen. Som kjøpet."""
-    return _handelen(symbol, salg=True)
 
 
 def _gyldig_dato(verdi: str) -> bool:
@@ -2955,44 +2812,11 @@ def fjern_egen():
         abort(404)
     symbol = (request.form.get("symbol") or "").strip().upper()
     tilbake = request.form.get("tilbake")
-    # Story 8.21 (tillegget kl. 14:44): har aksjen et åpent tenkt kjøp, sier
-    # appen først at kursene for den stopper, og ingenting skrives før
-    # «Fjern likevel».
-    if symbol in _aapne_kjoep() and request.form.get("bekreftet") != "1":
-        return render_template(
-            "bekreft_fjern.html",
-            symbol=symbol,
-            tilbake=tilbake if tilbake in VALG_TILBAKE else "oversikten",
-            tilbake_adresse=VALG_TILBAKE.get(tilbake, VALG_TILBAKE["oversikten"]),
-        )
     try:
         lager.fjern(symbol)
     except valg.UgyldigValg:
         abort(400)
     return redirect(VALG_TILBAKE.get(tilbake, VALG_TILBAKE["oversikten"]), code=303)
-
-
-def _aapne_kjoep() -> frozenset[str]:
-    """Aksjene med et åpent tenkt kjøp, eller et salg som venter på
-    sluttkursen (story 8.21, gjennomgangen BH6). Tom uten basen, og for en
-    base fra før 0012."""
-    tilkobling = g.get("tilkobling")
-    if tilkobling is None:
-        return frozenset()
-    try:
-        kjoepene = SqliteNotatlager(tilkobling).kjoepene().values()
-        kursleser = SqliteKurslager(tilkobling)
-        ut = set()
-        for k in kjoepene:
-            if k.aapent:
-                ut.add(k.symbol)
-            elif k.salg_etter is not None:
-                serie = kursleser.serie(k.symbol)
-                if not serie or serie[-1].dato <= k.salg_etter:
-                    ut.add(k.symbol)
-        return frozenset(ut)
-    except (*BASEFEIL, ValueError):
-        return frozenset()
 
 
 def _fjernes_i_kveld() -> frozenset[str]:
@@ -3005,13 +2829,6 @@ def _fjernes_i_kveld() -> frozenset[str]:
         return frozenset(o.symbol for o in lager.ventende() if o.handling == valg.FJERN)
     except (*BASEFEIL, ValueError):
         return frozenset()
-
-
-@app.context_processor
-def _aapne_tenkte_kjoep():
-    """Story 8.21: «Bytt ut» og de ferdige listene sier fra om en aksje som
-    tas ut, har et åpent tenkt kjøp."""
-    return {"aapne_kjoep": _aapne_kjoep()}
 
 
 @app.post("/angre")
