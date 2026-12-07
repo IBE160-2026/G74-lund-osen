@@ -193,7 +193,7 @@ Ingen skjerm: hentingen lagrer raden uten høy og lav når de ikke passer med sl
 
 ### 2.20 Aksjene utenfor lista har ferske kurser når de følges
 
-Ikke bygget: skrevet 22.11 og bygges etter kodegjennomgangen. [Storyen](../_bmad-output/planning-artifacts/epics.md#story-220-aksjene-utenfor-lista-har-ferske-kurser-når-de-følges)
+Ingen skjerm: av storyen er bare lørdagsmålingen bygget. Lørdag måler kveldsjobben de mest omsatte utenfor lista først, og søndag de av dem som mangler; resten av storyen er senere. [Spesifikasjonen](../_bmad-output/implementation-artifacts/spec-2-20-loerdagsmaalingen.md)
 
 ### 2.21 En aksje som tas ut og inn igjen, får dagen den kom inn igjen
 
