@@ -139,8 +139,12 @@ def test_tallet_i_overskriften_og_linja_under_er_antallet_rader(klient):
     html = _html(klient, "/")
     antall = len(_radene(html))
     assert antall == 15
-    assert f"av {antall} aksjer</mark> skilte seg ut" in html
-    assert f"· {antall} aksjer</p>" in html
+    # Story 8.34 (gruppens svar 06.12 kl. 22:52): overskriften teller de 14
+    # som ble målt, og linja under sier at appen følger alle 15 radene.
+    assert "av 14 aksjer</mark> skilte seg ut" in html
+    assert "· 14 aksjer</p>" in html
+    assert f"Appen følger {antall}. 1 har ikke tall fredag: 1 mangler kurs.</p>" in html
+    assert f'>Alle <span class="antall">{antall}</span>' in html
 
 
 def test_tallet_foelger_lista_naar_en_aksje_legges_til(klient):
@@ -156,7 +160,10 @@ def test_tallet_foelger_lista_naar_en_aksje_legges_til(klient):
         tilkobling.close()
     html = _html(klient, "/")
     radene = _radene(html)
-    assert len(radene) == 16 and "av 16 aksjer</mark>" in html and "· 16 aksjer</p>" in html
+    # Story 8.34: den nye aksjen har ingen kurs, så den telles i «Appen
+    # følger» og som «mangler kurs», ikke i overskriften.
+    assert len(radene) == 16 and "av 14 aksjer</mark>" in html and "· 14 aksjer</p>" in html
+    assert "Appen følger 16. 2 har ikke tall fredag: 2 mangler kurs.</p>" in html
     assert '<a href="/aksje/NYTT">Nytt Selskap</a>' in "".join(radene[-2:])
 
 

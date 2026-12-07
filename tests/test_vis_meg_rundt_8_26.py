@@ -211,7 +211,10 @@ class TestFunnene:
         egne = _side(klient, "/").split('id="dine-egne-aksjer"', 1)[1].split("</section>", 1)[0]
         assert "<th>Selskap</th><th>Status</th>" in egne and "<th>Bransje</th>" not in egne
         rad = egne.split('<tr class="egen-rad">', 1)[1].split("</tr>", 1)[0]
-        assert re.search(r'<td class="selskap">Eksempelselskap <span class="egenmerke">Egen</span>', rad)
+        # Story 8.34: navnet er en lenke til aksjesiden.
+        assert re.search(
+            r'<td class="selskap"><a href="/aksje/XTEST">Eksempelselskap</a> <span class="egenmerke">Egen</span>', rad
+        )
         assert '<span class="linje">XTEST · <svg class="bransjesymbol"' in rad
         assert '<button type="submit" class="knapp liten">Angre</button>' in rad
 
@@ -475,7 +478,8 @@ class TestStjernenOgDeSomVenter:
     def test_foelg_gir_stjerne_og_rad_i_min_liste(self, klient):
         """Svaret kl. 17:47: ville feilet hvis en aksje fulgt med «Følg» ikke
         fikk stjerne og sto i Min liste med en gang, med «venter på henting»
-        nederst i tabellen, uten lenke til en aksjeside som ikke finnes."""
+        nederst i tabellen. Story 8.34 (gruppens svar 05.12 kl. 14:16): navnet
+        er en lenke, fordi aksjen har en side også mens den venter."""
         kode = _foelg_i_demoen(klient)
         for sti in ("/?vis=min", "/min-liste", "/"):
             side = _side(klient, sti)
@@ -483,7 +487,7 @@ class TestStjernenOgDeSomVenter:
             rad = side.split(f'id="rad-{kode}"', 1)[1].split("</tr>", 1)[0]
             assert 'class="stjerneknapp merket" aria-pressed="true"' in rad, sti
             assert '– <span class="merke mangler">venter på henting</span>' in rad, sti
-            assert f'href="/aksje/{kode}"' not in rad and '<span class="egenmerke">Egen</span>' in rad, sti
+            assert f'href="/aksje/{kode}"' in rad and '<span class="egenmerke">Egen</span>' in rad, sti
         side = _side(klient, "/")
         # Story 9.18 (HE9): ett tall per gruppe, skilt med «·».
         assert " · 1 venter på henting</span>" in side
@@ -519,8 +523,9 @@ class TestStjernenOgDeSomVenter:
 
     def test_tallene_teller_dem_som_venter_som_radene(self, klient):
         """Forslaget i spørsmål 7, etter gjennomgangen (ECH3, VG4): ville
-        feilet hvis «N av M aksjer», «Alle» eller «Øvrige aksjer» sa noe annet
-        enn radene i tabellen og «appen følger», så tallene sprikte."""
+        feilet hvis «Alle» eller «Øvrige aksjer» sa noe annet enn radene i
+        tabellen. Story 8.34 (gruppens svar 05.12 kl. 15:10): «N av M aksjer»
+        i overskriften teller bare aksjene i lista, ikke dem som venter."""
 
         def tallene(side):
             return (
@@ -532,7 +537,7 @@ class TestStjernenOgDeSomVenter:
         foer = tallene(_side(klient, "/"))
         _foelg_i_demoen(klient)
         side = _side(klient, "/")
-        assert tallene(side) == tuple(n + 1 for n in foer)
+        assert tallene(side) == (foer[0], foer[1] + 1, foer[2] + 1)
         assert len(re.findall(r'<form id="rad-', side)) == foer[1] + 1
 
     def test_velg_dag_viser_ikke_dem_som_venter(self, klient):
@@ -666,7 +671,9 @@ class TestOrdeneOmLista:
         appen følger så mange aksjer den kan."""
         import valg
 
-        assert valg.FULL == "Appen følger allerede 18 aksjer, som er taket. Fjern en for å følge en annen."
+        assert (
+            valg.FULL == "Appen følger 18 aksjer, som er taket. Fjern en under «Dine egne aksjer» for å følge en annen."
+        )
         monkeypatch.setattr(valg, "TAK", 0)
         side = _side(klient, "/")
         assert f'<p class="full">{valg.FULL}</p>' in side and "Lista er full" not in side
@@ -890,7 +897,8 @@ class TestEtterGjennomgangenAvTillegg12:
         for antallet appen følger."""
         mal = (ROT / "src" / "templates" / "_egne.html").read_text(encoding="utf-8")
         # Story 8.28: setningen nevner «De 15 mest omsatte» først, og bransjene ellers.
-        assert "Start med dagens {{ egne.antall }}{% if egne.mest_omsatte %}" in mal
+        # Story 8.34: lista nå, ikke lista etter neste henting.
+        assert "Start med dagens {{ egne.antall_naa }}{% if egne.mest_omsatte %}" in mal
 
 
 # Tillegg 17 (gruppens svar 11.11 kl. 22:04): brikkene i «Følg en aksje»,
@@ -1025,8 +1033,10 @@ class TestOverskriftenMedVisDagen:
         de to dagene (2 og 3, Lastfjord Container og Brattfjell Energi)."""
         tirsdag = _side(klient, "/?periode=velg&dag=2026-10-06")
         onsdag = _side(klient, "/?periode=velg&dag=2026-10-07")
-        assert _overskriften(tirsdag).startswith("2 av 15")
-        assert _overskriften(onsdag).startswith("3 av 15")
+        # Story 8.34 (gruppens svar 06.12 kl. 22:52): M er de 14 som ble målt
+        # den dagen; den ene uten kurser telles ikke.
+        assert _overskriften(tirsdag).startswith("2 av 14")
+        assert _overskriften(onsdag).startswith("3 av 14")
         assert "Lastfjord Container" in _tre_av_tre(tirsdag)
         assert "Brattfjell Energi" in _tre_av_tre(onsdag)
         assert _tre_av_tre(tirsdag) != _tre_av_tre(onsdag)
@@ -1486,7 +1496,9 @@ class TestFoelgFlereAksjer:
         setningen om å bytte, eller fortsatt hadde «+ Følg en aksje»."""
         _foelg_i_demobasen(18)
         flere = _flere(_side(klient, "/min-liste"))
-        assert '<p class="antall-egne">Appen følger 18 av 18, som er taket.</p>' in flere
+        # Story 8.34: ønskene venter, så lista nå og lista etter neste
+        # henting er ulike, og begge står.
+        assert '<p class="antall-egne">Appen følger 15 nå, 18 etter neste henting, som er taket.</p>' in flere
         assert "Bytt ut en aksje for å følge en annen. Byttet skjer ved neste henting." in flere
         assert 'class="ledig"' not in flere and flere.count('class="brukt"') == 18
         assert "+ Følg en aksje" not in flere

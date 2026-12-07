@@ -1419,7 +1419,12 @@ HOEYDE_PAA_BILDET = 1939
 # i stilarket treffer bare skjemaet med «Angre» i kortene, som ikke står i demoen uten et ønske.
 # Story 2.27 (bransjen rettes uten ønsker): valg.py. Avtrykkene er regnet ut på nytt 06.12. Bildene er ikke tatt
 # på nytt: ingen side, mal eller stil er endret, bare hvilke egne aksjer hentingen retter bransjen for.
-AVTRYKK_BAK_BILDET = "87895df79fcb3e93177b2c3b3c52951f8f251487079a933ac78509dbf1cfde70"
+# Story 8.34 (aksjene som venter): app.py, markedsoversikt.py, hovedindeks.py, valg.py, stil.css, _egne.html,
+# aksje_uten_kurser.html, folg.html og index.html. Avtrykkene er regnet ut på nytt 07.12. Bildene er ikke tatt
+# på nytt, etter gruppens svar 07.12 kl. 01:13: de tas til slutt, når omvisningen er godkjent. Til da viser
+# bildene av oversikten «7 av 15 aksjer» og «Aksjene 15», mens demoen viser «7 av 14 aksjer», linja «Appen
+# følger 15. 1 har ikke tall fredag: 1 mangler kurs.» og «Aksjene» uten tall.
+AVTRYKK_BAK_BILDET = "8d927feee66c7a7cb447f545133a824d1a853be3f2c0217767ffb18f5447f90e"
 SLIK_TAS_BILDET = (
     "Oversikten er endret, så skjermbildet viser noe annet enn demoen. Ta "
     f"{SKJERMBILDET} på nytt etter «Bildet» i spesifikasjonen 3.3b: demobasen i en "
@@ -1932,7 +1937,12 @@ HOEYDE_PAA_AKSJESIDEN = 2258
 # i stilarket treffer bare skjemaet med «Angre» i kortene, som ikke står i demoen uten et ønske.
 # Story 2.27 (bransjen rettes uten ønsker): valg.py. Avtrykkene er regnet ut på nytt 06.12. Bildene er ikke tatt
 # på nytt: ingen side, mal eller stil er endret, bare hvilke egne aksjer hentingen retter bransjen for.
-AVTRYKK_BAK_AKSJESIDEN = "32efb549ec8f792c40a2c76c66bc57f223614c2a95c2845e18ab61d7e0d86355"
+# Story 8.34 (aksjene som venter): app.py, markedsoversikt.py, hovedindeks.py, valg.py, stil.css, _egne.html,
+# aksje_uten_kurser.html, folg.html og index.html. Avtrykkene er regnet ut på nytt 07.12. Bildene er ikke tatt
+# på nytt, etter gruppens svar 07.12 kl. 01:13: de tas til slutt, når omvisningen er godkjent. Til da viser
+# bildene av oversikten «7 av 15 aksjer» og «Aksjene 15», mens demoen viser «7 av 14 aksjer», linja «Appen
+# følger 15. 1 har ikke tall fredag: 1 mangler kurs.» og «Aksjene» uten tall.
+AVTRYKK_BAK_AKSJESIDEN = "07d7380077cfc28cb81223e6a766425736789c51f97778bda26a458f071b6b91"
 SLIK_TAS_AKSJESIDEN = (
     "Aksjesiden er endret, så bildet av den viser noe annet enn demoen. Ta "
     f"{AKSJESIDEBILDET} på nytt med fremgangsmåten i spesifikasjonen 3.3b, mot /aksje/BRFE: "
@@ -2009,6 +2019,8 @@ DE_NYE_BILDENE = {
     # Story 9.19: 4477 -> 4773, hele siden, med styrken og retningen under navnet i hver rad
     # (HE3 i 9.18), målt i Edge 17.11.
     # Story 8.32: 4773 -> 4867, med linja «Halvfet og strek» i «Slik leser du tabellen».
+    # Story 8.34: siden er 4898 px høy med linja «Appen følger 15. 1 har ikke tall fredag: 1 mangler kurs.»,
+    # målt 06.12. Bildet er ikke tatt på nytt (gruppens svar 07.12 kl. 01:13), så høyden står.
     "docs/appen/mobil/oversikten-390-demo.png": ("/", 390, 4867, MALENE_BAK_BILDET),
     # Story 8.20b: 3327, med kortene under hverandre og feltene bredt nok til
     # linja med antallet og snittet, så kartet er høyere. Var 1687.
@@ -2330,27 +2342,32 @@ BILDENE_PAA_MOBIL = (
 # i stilarket treffer bare skjemaet med «Angre» i kortene, som ikke står i demoen uten et ønske.
 # Story 2.27 (bransjen rettes uten ønsker): valg.py. Avtrykkene er regnet ut på nytt 06.12. Bildene er ikke tatt
 # på nytt: ingen side, mal eller stil er endret, bare hvilke egne aksjer hentingen retter bransjen for.
+# Story 8.34 (aksjene som venter): app.py, markedsoversikt.py, hovedindeks.py, valg.py, stil.css, _egne.html,
+# aksje_uten_kurser.html, folg.html og index.html. Avtrykkene er regnet ut på nytt 07.12. Bildene er ikke tatt
+# på nytt, etter gruppens svar 07.12 kl. 01:13: de tas til slutt, når omvisningen er godkjent. Til da viser
+# bildene av oversikten «7 av 15 aksjer» og «Aksjene 15», mens demoen viser «7 av 14 aksjer», linja «Appen
+# følger 15. 1 har ikke tall fredag: 1 mangler kurs.» og «Aksjene» uten tall.
 AVTRYKK_BAK_DE_NYE_BILDENE = {
-    "docs/appen/folg-en-aksje-demo.png": "39fe57016bf4355d0a9ea10dd3027533b97ffacf39d8485c54007f7a335f1c8f",
-    TOPPEN_AV_OVERSIKTEN: "87895df79fcb3e93177b2c3b3c52951f8f251487079a933ac78509dbf1cfde70",
-    "docs/appen/boersometeret-demo.png": "384016880398b86afb570960d1735b08ba8802aef82a3f156b4f37966c6e272c",
-    "docs/appen/min-liste-demo.png": "4937d0fa6ddd938892def6495ecea42913494b4ebc66a1484d17c4c965ec4465",
-    "docs/appen/mobil/oversikten-390-demo.png": "87895df79fcb3e93177b2c3b3c52951f8f251487079a933ac78509dbf1cfde70",
-    "docs/appen/mobil/boersometeret-390-demo.png": "384016880398b86afb570960d1735b08ba8802aef82a3f156b4f37966c6e272c",
-    "docs/appen/din-egen-liste-demo.png": "4937d0fa6ddd938892def6495ecea42913494b4ebc66a1484d17c4c965ec4465",
-    "docs/appen/investorsiden-brfe-demo.png": "1701aa490dee4a861510086a1dc77df059bb643cd59126b6733b9d47a376be61",
-    "docs/appen/mobil/investorsiden-brfe-390-demo.png": "1701aa490dee4a861510086a1dc77df059bb643cd59126b6733b9d47a376be61",
-    "docs/appen/mobil/folg-en-aksje-390-demo.png": "39fe57016bf4355d0a9ea10dd3027533b97ffacf39d8485c54007f7a335f1c8f",
-    "docs/appen/mobil/notatene-brfe-390-demo.png": "32efb549ec8f792c40a2c76c66bc57f223614c2a95c2845e18ab61d7e0d86355",
-    "docs/appen/notatene-brfe-demo.png": "32efb549ec8f792c40a2c76c66bc57f223614c2a95c2845e18ab61d7e0d86355",
-    "docs/appen/notatene-min-liste-demo.png": "4937d0fa6ddd938892def6495ecea42913494b4ebc66a1484d17c4c965ec4465",
-    "docs/appen/innstillinger-demo.png": "45a10a515c21de160d8257231297fb4689723b2eb1de6d4c0a4474276742ec2b",
+    "docs/appen/folg-en-aksje-demo.png": "64b75df0d2dd9a4579cab3ea7799508aaee27212accc1138425e14e6cbc620b0",
+    TOPPEN_AV_OVERSIKTEN: "8d927feee66c7a7cb447f545133a824d1a853be3f2c0217767ffb18f5447f90e",
+    "docs/appen/boersometeret-demo.png": "9735f5679fc71bf0c2d37ac0be714cc555d6118bf8f28ed929e9056a2ae4705f",
+    "docs/appen/min-liste-demo.png": "be9a2025594c57939fbe2e5763df4455e7b7461151ac3cd71d8c597c55f2270a",
+    "docs/appen/mobil/oversikten-390-demo.png": "8d927feee66c7a7cb447f545133a824d1a853be3f2c0217767ffb18f5447f90e",
+    "docs/appen/mobil/boersometeret-390-demo.png": "9735f5679fc71bf0c2d37ac0be714cc555d6118bf8f28ed929e9056a2ae4705f",
+    "docs/appen/din-egen-liste-demo.png": "be9a2025594c57939fbe2e5763df4455e7b7461151ac3cd71d8c597c55f2270a",
+    "docs/appen/investorsiden-brfe-demo.png": "053bb6b20e38998632a275b256c3a20e93779decf95537a13ee57e69d65a3ab4",
+    "docs/appen/mobil/investorsiden-brfe-390-demo.png": "053bb6b20e38998632a275b256c3a20e93779decf95537a13ee57e69d65a3ab4",
+    "docs/appen/mobil/folg-en-aksje-390-demo.png": "64b75df0d2dd9a4579cab3ea7799508aaee27212accc1138425e14e6cbc620b0",
+    "docs/appen/mobil/notatene-brfe-390-demo.png": "07d7380077cfc28cb81223e6a766425736789c51f97778bda26a458f071b6b91",
+    "docs/appen/notatene-brfe-demo.png": "07d7380077cfc28cb81223e6a766425736789c51f97778bda26a458f071b6b91",
+    "docs/appen/notatene-min-liste-demo.png": "be9a2025594c57939fbe2e5763df4455e7b7461151ac3cd71d8c597c55f2270a",
+    "docs/appen/innstillinger-demo.png": "704734309b911705fb57dca459c426bf706e8960d8da26b0f905deb18db571ec",
     # Story 3.3k: de to nye bildene.
-    "docs/appen/notatpanelet-demo.png": "4937d0fa6ddd938892def6495ecea42913494b4ebc66a1484d17c4c965ec4465",
-    "docs/appen/vis-meg-rundt-demo.png": "4937d0fa6ddd938892def6495ecea42913494b4ebc66a1484d17c4c965ec4465",
+    "docs/appen/notatpanelet-demo.png": "be9a2025594c57939fbe2e5763df4455e7b7461151ac3cd71d8c597c55f2270a",
+    "docs/appen/vis-meg-rundt-demo.png": "be9a2025594c57939fbe2e5763df4455e7b7461151ac3cd71d8c597c55f2270a",
     # Story 9.21 (gruppens svar 17.11 kl. 22:18): de to nye bildene.
-    "docs/appen/signalet-dag-for-dag-demo.png": "32efb549ec8f792c40a2c76c66bc57f223614c2a95c2845e18ab61d7e0d86355",
-    "docs/appen/slett-notatet-demo.png": "37039720442bf7ec6fce37cce960aaee4a460357bf217002f7721c8acf771413",
+    "docs/appen/signalet-dag-for-dag-demo.png": "07d7380077cfc28cb81223e6a766425736789c51f97778bda26a458f071b6b91",
+    "docs/appen/slett-notatet-demo.png": "bef21b8d1799b5655d9adc2396f09d182a8b52e040ca8d4b012e1ddc28f4392a",
 }
 SLIK_TAS_DE_NYE_BILDENE = (
     "Siden bak {bildet} er endret, så bildet viser noe annet enn demoen. Ta det på nytt som "

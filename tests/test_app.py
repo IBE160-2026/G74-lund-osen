@@ -1380,7 +1380,10 @@ class TestVurderingenPaaOversikten:
         fotnote = ", ".join(rad[0] for rad in _tabell(html).uten_data) + "."
         # Story 8.0d, PR 2b (VG1): M telles fra aksje, ikke fast 15 eller
         # AKSJEUNIVERS. Basen har 13 aksjer igjen.
-        assert "<mark>0 av 13 aksjer</mark>" in html and " · 13 aksjer" in _synlig(html)
+        # Story 8.34 (gruppens svar 06.12 kl. 22:52): overskriften teller den
+        # ene som ble målt, og linja under sier at appen følger 13.
+        assert "<mark>0 av 1 aksje</mark>" in html and " · 1 aksje" in _synlig(html)
+        assert "Appen følger 13. 12 har ikke tall" in _synlig(html) and ": 12 mangler kurs." in _synlig(html)
 
         assert "Bank fra basen" in fotnote
         assert "DNO" not in fotnote
@@ -2193,7 +2196,10 @@ class TestStory80eTekst:
         _lagret("EQNR", 0.0, 1, 0, 0)
         html = klient.get("/").data.decode("utf-8")
         # Story 8.0d, PR 2: h1, med markering og uten fet skrift (§4, 14.10).
-        assert '<h1 class="overskrift"><mark>1 av 15 aksjer</mark> skilte seg ut lørdag</h1>' in html
+        # Story 8.34 (gruppens svar 06.12 kl. 22:52): M er de 2 som ble målt
+        # den dagen, og linja under sier at appen følger 15.
+        assert '<h1 class="overskrift"><mark>1 av 2 aksjer</mark> skilte seg ut lørdag</h1>' in html
+        assert "Appen følger 15. 13 har ikke tall lørdag: 13 mangler kurs." in html
 
     def test_aksjen_uten_kurser_telles_med(self, klient):
         """Story 8.0d, PR 2b (14.10). Ville feilet hvis M ble telt fra radene
@@ -2209,11 +2215,14 @@ class TestStory80eTekst:
         tekst = _synlig(html)
         m = len(AKSJEUNIVERS)
         assert len(_tabell(html).rader) == m - 1
-        assert f"<mark>{m - 2} av {m} aksjer</mark>" in html
+        # Story 8.34 (gruppens svar 06.12 kl. 22:52): den ene uten kurser er
+        # ikke målt, så den telles i «Appen følger» og som «mangler kurs».
+        assert f"<mark>{m - 2} av {m - 1} aksjer</mark>" in html
         # VG2: båndene teller radene sine som før. Story 8.2a, b (U23): den
         # ene uten kurser har en rad i «Øvrige aksjer», og telles der.
         assert _tabell(html).ekstra["antall"] == [str(m - 2), "2"]
-        assert f"Oslo Børs · 31.10 · {m} aksjer" in tekst
+        assert f"Oslo Børs · 31.10 · {m - 1} aksjer" in tekst
+        assert f"Appen følger {m}. 1 har ikke tall lørdag: 1 mangler kurs." in tekst
         assert [rad[0] for rad in _tabell(html).uten_data] == [mangler.navn]
         assert "Uten data i denne kilden" not in tekst
 
@@ -2224,14 +2233,16 @@ class TestStory80eTekst:
         rader = serie([100.0] * 60)  # siste dag 30.10, fredag
         skriv_serie("EQNR", rader, datetime.fromisoformat(HENTET), vurdert=False)
         html = klient.get("/").data.decode("utf-8")
-        assert "Oslo Børs · 30.10 · 15 aksjer" in _synlig(html)
+        # Story 8.34: tallet er aksjene med kurs siste dag (31.10), bare KOG.
+        assert "Oslo Børs · 30.10 · 1 aksje" in _synlig(html)
         assert "skilte seg ut fredag</h1>" in html
 
     def test_ingen_over_terskelen_gir_0_og_ingen_setning_hos(self, klient):
         _lagret("KOG", 0.0, 1, 0, 0)
         _lagret("EQNR", 0.0, 0, 0, 0)
         tekst = _synlig(klient.get("/").data.decode("utf-8"))
-        assert "0 av 15 aksjer skilte seg ut lørdag" in tekst
+        # Story 8.34: M er de 2 som ble målt den dagen.
+        assert "0 av 2 aksjer skilte seg ut lørdag" in tekst
         assert "Hos " not in tekst
         # Svar 3: setningen fra 8.0c staar fortsatt i tabellen (BH4).
         assert "Ingen aksjer skilte seg ut: ingen fikk 2 av 3 eller mer." in tekst

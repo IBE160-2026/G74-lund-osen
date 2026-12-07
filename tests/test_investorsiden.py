@@ -324,7 +324,9 @@ def test_ingen_kode_i_src_kaller_adressene():
     # Story 3.4h: oppslaget også for aksjesiden uten kurser, og ruta og malen
     # for siden i demoen, som ikke bruker adressene.
     assert [b.strip() for b in bruk if not b.strip().startswith("#")] == [
-        "from kursdata import Kursleser, investorside",
+        "from kursdata import Aksje, Kursleser, investorside",
+        # Story 8.34: også for siden til en aksje som venter på hentingen.
+        "investorside=investorside(venter.symbol),",
         "investorside=investorside(post.aksje.symbol),",
         "investorside=investorside(post.aksje.symbol),",
         '@app.route("/investorside/<symbol>")',

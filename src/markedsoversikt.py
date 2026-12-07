@@ -480,8 +480,8 @@ class RadUtenData:
     ikke_vurdert: bool = False
     sjekker: tuple = ()
     retning: Retningsvisning = UKJENT_RETNING
-    # Story 8.26 (tillegg 3): aksjen venter på hentingen og har ingen
-    # aksjeside ennå, så navnet er ikke en lenke.
+    # Story 8.26 (tillegg 3): aksjen venter på hentingen. Story 8.34: den
+    # har en aksjeside som sier det, så navnet er en lenke som de andre.
     venter: bool = False
 
 
@@ -499,6 +499,54 @@ def rader_som_venter(oensker: list[tuple[str, str, str]], i_lista: set[str]) -> 
         for symbol, navn, sektor in oensker
         if symbol not in i_lista
     ]
+
+
+def har_kurs(serie: list[Kursrad], dag: date) -> bool:
+    """Om aksjen har kurs for dagen. Story 8.34 (gruppens svar 06.12 kl.
+    22:52): tellingen bak «x av N gikk bedre enn indeksen» (hovedindeks.py),
+    som overskriften på oversikten også bruker, så de to tallene ikke kan
+    sprike."""
+    return any(rad.dato == dag for rad in serie)
+
+
+@dataclass(frozen=True)
+class MaalteAksjer:
+    """Story 8.34 (gruppens svar 06.12 kl. 22:52): hvor mange aksjer som ble
+    målt dagen siden viser, og hvorfor det er færre enn appen følger. maalt
+    er M i «N av M aksjer skilte seg ut», foelger er aksjene i lista og dem
+    som venter på hentingen, og forklaring er linja under overskriften, None
+    når alt er målt."""
+
+    maalt: int
+    foelger: int
+    venter: int
+    mangler_kurs: int
+    forklaring: str | None
+
+
+def maalte_aksjer(serier: list[list[Kursrad]], dag: date | None, venter: int = 0) -> MaalteAksjer:
+    """Teller aksjene som ble målt dagen siden viser - story 8.34. serier er
+    kursserien for hver aksje i lista, tom for en aksje uten kurser, og venter
+    er antallet aksjer som venter på hentingen etter «Følg». En aksje er målt
+    når den har kurs for dagen (har_kurs), samme telling som «x av
+    N gikk bedre enn indeksen», så de to tallene ikke kan sprike. Følger appen
+    flere enn de målte, sier forklaringen hvorfor, med grunnene som ikke er
+    0: «Appen følger 16. 2 har ikke tall fredag: 1 venter på henting, 1
+    mangler kurs.» Regelen står bare her, så oversikten og andre sider som
+    viser tallene, sier det samme."""
+    maalt = sum(har_kurs(serie, dag) for serie in serier) if dag is not None else 0
+    mangler_kurs = len(serier) - maalt
+    foelger = len(serier) + venter
+    grunner = [
+        tekst
+        for antall, tekst in ((venter, "venter på henting"), (mangler_kurs, "mangler kurs"))
+        if antall
+        for tekst in [f"{antall} {tekst}"]
+    ]
+    forklaring = None
+    if grunner and dag is not None:
+        forklaring = f"Appen følger {foelger}. {foelger - maalt} har ikke tall {ukedag(dag)}: {', '.join(grunner)}."
+    return MaalteAksjer(maalt, foelger, venter, mangler_kurs, forklaring)
 
 
 def sidens_tidsstempel(rader: list[Rad]) -> datetime | None:
