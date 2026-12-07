@@ -2,7 +2,7 @@
 title: "PRD — OSE Signal"
 status: aktiv
 created: 2026-09-20
-updated: 2026-12-06T20:59
+updated: 2026-12-07T10:59
 ---
 
 # PRD — OSE Signal
@@ -136,9 +136,7 @@ kvelder i uka. Han åpner «Min liste». Overskriften sier hvor mange av de merk
 som skilte seg ut siste børsdag. Nederst, under «Mine notater», står alle
 notatene hans, det nyeste først, med navnet på aksjen som lenke. Under hvert
 notat står «Etterpå»: hva aksjen og hovedindeksen gjorde fra notatdagen til
-siste dag med kurs, og signalet begge dagene. Ved et tenkt kjøp som er solgt, og
-der sluttkursen etter salget er hentet, står salgsdagen, sjekkene da salget ble
-notert, og hva aksjen og hovedindeksen gjorde fra kjøpet til salget. Han trykker
+siste dag med kurs, og signalet begge dagene. Han trykker
 på navnet og skriver et nytt notat på aksjesiden. På en bred skjerm viser
 knappen «Mine notater» øverst de samme notatene i et panel ved siden av siden.
 
@@ -148,7 +146,7 @@ knappen «Mine notater» øverst de samme notatene i et panel ved siden av siden
   børsdager med kurs etter notatdagen ennå. Med «Vis notater» av er notatene
   borte fra sidene, men ingenting er slettet.
 
-Kravene UJ-2 hviler på: FR-110, FR-111, FR-203, FR-208, FR-209 og NFR-06.
+Kravene UJ-2 hviler på: FR-110, FR-111, FR-203, FR-208 og NFR-06.
 Suksessmålet SM-10 måler reisen.
 
 ### Brukerreisen UJ-3
@@ -249,8 +247,7 @@ koden. Når hver rad ble lest, står i endringsloggen.
 | FR-206 | Signaldager i kursgrafen | ekstra | ja |
 | FR-207 | Kommende eks.dato i kursgrafen | senere | nei |
 | FR-208 | Notatene med «Etterpå» | ekstra | ja |
-| FR-209 | Tenkte kjøp og salg ved et notat | ekstra | ja |
-| FR-209 | Et tenkt salg uten et tenkt kjøp først | senere | nei |
+| FR-209 | Tenkte kjøp og salg ved et notat, tatt bort 07.12 | ekstra | nei |
 | FR-301–FR-303 | Kommende finansielle hendelser (vedlegg A) | senere | nei |
 | FR-401 | Henting bare når kommandoen kjøres, og kveldsjobben | kjerne | ja |
 | FR-402 | Kontroll mot forventet børsdag | kjerne | ja |
@@ -283,10 +280,9 @@ koden. Når hver rad ble lest, står i endringsloggen.
 | FR-602A–FR-604A, FR-606A | KI over meldingene (vedlegg A) | senere | nei |
 | FR-701–FR-706 | Signalet og forklaringen | kjerne | ja |
 
-Notatene med «Etterpå» (FR-208), de tenkte kjøpene og salgene (FR-209), «Følg
-en aksje» med stjernen (FR-415) og «Din egen liste» (FR-112) er ekstra og
-bygget, med egne krav. Et tenkt salg uten et tenkt kjøp først er senere. Også
-da skal appen aldri si om salget var godt (NFR-06).
+Notatene med «Etterpå» (FR-208), «Følg en aksje» med stjernen (FR-415) og «Din
+egen liste» (FR-112) er ekstra og bygget, med egne krav. De tenkte kjøpene og
+salgene (FR-209) var ekstra og bygget, og er tatt bort 07.12 etter brukertest 2.
 
 KI-tekst for små hull står som senere, fordi den tar tid, krever kontroll, gir
 fare for å se framover, og gir mindre nytte bakover.
@@ -928,40 +924,21 @@ Appen sier aldri om notatet var riktig eller galt, og gir ingen råd (NFR-06).
 
 #### FR-209 — Tenkte kjøp og salg ved et notat
 
-Ved et notat kan brukeren notere et tenkt kjøp med «Noter et tenkt kjøp», og
-senere et tenkt salg med «Noter et tenkt salg». Det er ikke en portefølje og
-ikke et råd (NFR-06). Ingenting står i kroner, og appen sier aldri om kjøpet
-eller salget var godt.
+*Tatt bort etter gruppens svar 05.12.2026 (§2). Kravet sier hva notatene har i stedet.*
 
-- Et kjøp eller salg noteres bare fra siden for siste dag med kurs, på
-  aksjesiden eller i Min liste. En aksje har høyst ett åpent tenkt kjøp om
-  gangen, og et notat høyst ett kjøp.
-- Ved trykket lagres tidspunktet og de tre sjekkene slik de sto på siden.
-  Kursen lagres ikke. Kjøpet og salget får den første sluttkursen i serien etter
-  den siste dagen med kurs da brukeren trykket, eller etter børsdagen før
-  trykket, om den er senere. Kursen leses fra serien når siden vises. Til den
-  er hentet, står «venter på sluttkursen».
-- Et salg kan noteres først når kjøpet har fått sluttkursen.
-- Ved kjøpet står kjøpsdagen, sjekkene da kjøpet ble notert, og endringen i
-  aksjen og hovedindeksen siden kjøpet. Ved et salg som har fått sluttkursen,
-  står salgsdagen, hvor mange børsdager etter kjøpet, sjekkene da salget ble
-  notert, og endringen i aksjen og hovedindeksen fra kjøpet til salget.
-  Endringen er i prosent, på den justerte sluttkursen.
-- En aksje som fjernes fra lista ved neste henting, får ikke et nytt kjøp eller
-  salg. Har den et åpent kjøp, sier siden først at kursene for den stopper, før
-  den fjernes eller byttes ut.
-- Slettes notatet, slettes kjøpet og salget med det, og spørsmålet før
-  slettingen sier det.
-
-Et tenkt salg uten et tenkt kjøp først er ikke i v1, men kan komme senere (§2).
+Notatene har ingen tenkte kjøp eller salg. Ved et notat står teksten, «Etterpå»
+for aksjen og hovedindeksen, og signalet for notatdagen og siste dag med kurs
+(FR-208). Ingen side har «Noter et tenkt kjøp» eller «Noter et tenkt salg», og
+en aksje fjernes eller byttes ut uten et spørsmål om et åpent kjøp. I
+brukertest 2 forsto ikke testpersonen tenkt kjøp og tenkt salg og så ikke
+verdien i det. Tenkte kjøp og salg som ble notert før kravet ble tatt bort,
+står urørt i basen og vises ikke. Appen er ikke en portefølje og gir ikke råd (NFR-06).
 
 *Konsekvenser:*
-- Et kjøp fra en annen dag enn siste dag med kurs avvises, og ingenting lagres.
-- Et nytt kjøp for en aksje med et åpent kjøp avvises.
-- Et salg før kjøpet har fått sluttkursen avvises.
-- Med siste kurs mandag og trykket tirsdag før kveldens henting er kjøpsdagen tirsdag.
-- Tabellen for kjøpene har ingen kolonne for kursen, og ingen side viser et kronebeløp ved et kjøp eller salg.
-- Et dobbeltklikk gir ett kjøp, ikke to.
+- Ingen side har en knapp eller en tekst for et tenkt kjøp eller salg, og adressene for å notere dem gir 404.
+- En aksje med et gammelt tenkt kjøp i basen fjernes uten spørsmålet om at kursene stopper.
+- Et notat med et gammelt tenkt kjøp vises og slettes som andre notater, og spørsmålet før slettingen nevner ikke kjøpet.
+- Ingen kode leser eller skriver tabellen for kjøpene.
 
 ---
 
@@ -1836,7 +1813,7 @@ salg: ikke malene, ikke hjelpen og ikke KI-tekstene.
 *Konsekvenser:*
 - Ingen KI-tekst som vises, har et ord fra rådlista i FR-603. Kontrollen skjer når teksten lages og når den vises.
 - Hjelpetekstene og omvisningen har ingen ord fra rådordene testene for hjelpen bruker.
-- Ord som «råd», «kjøp» og «salg» står bare der en side sier at noe ikke er et råd, og i notatene om tenkte kjøp og salg.
+- Ord som «råd», «kjøp» og «salg» står bare der en side sier at noe ikke er et råd.
 - En test går gjennom alle malene, hjelpetekstene og omvisningen etter ordene i rådlista i FR-603, og unntakene står i testen med grunn.
 
 ### NFR-07 — Rådata bevares fra første kjøring
@@ -1896,7 +1873,7 @@ tillatelse på forhånd, og tillatelse er ikke gitt (vedlegg A).
 | SM-7 | Riktige beregninger | Håndlagde kursserier gir forhåndsberegnet styrke og retning | Testene består, og en kontroll for hånd stemmer med appen (`malinger.md` §6) | Ved hver testkjøring | FR-701, FR-702, FR-703, FR-704, NFR-08 |
 | SM-8 | KI-forklaringen | Hver KI-tekst som vises, har bestått kontrollen mot grunnlaget, og hver tekst er logget | Testene viser at feil stoppes. Én ukes drift er logget | Før demonstrasjonen | FR-601, FR-602, FR-603, FR-604, FR-605, FR-607, NFR-04 |
 | SM-9 | Kjørbar for andre | README-oppskriften fullføres gratis på en ren maskin, uten gruppens nøkler. Demoen virker uten konto, og den ekte versjonen med egen gratiskonto hos EODHD | README-prøven fra en ren maskin | Senest én uke før innleveringen | FR-411, FR-608, NFR-01 |
-| SM-10 | Notatene etterpå | En person utenfor gruppen finner et notat i Min liste og sier hva aksjen og hovedindeksen har gjort siden | Minst 1 person, uten hjelp | I brukertest 2 | FR-110, FR-111, FR-203, FR-208, FR-209, NFR-06 |
+| SM-10 | Notatene etterpå | En person utenfor gruppen finner et notat i Min liste og sier hva aksjen og hovedindeksen har gjort siden | Minst 1 person, uten hjelp | I brukertest 2 | FR-110, FR-111, FR-203, FR-208, NFR-06 |
 | SM-11 | KI-teksten av og på | En person utenfor gruppen slår på KI-teksten og sier om signalet og sjekkene er de samme som før | Minst 1 person, og svaret er ja | I brukertest 2 | FR-110, FR-203, FR-601, FR-602, FR-607, FR-706 |
 
 **Hovedflyten** er: åpne oversikten, se hvilke aksjer som skiller seg ut,
@@ -1981,8 +1958,7 @@ lukket dem, står i endringsloggen.
 ### v1.1 — vurderes etter at v1 er kontrollert
 
 Det som står som «senere» i tabellen i §2, er plan for en senere versjon: plan A
-i vedlegg A, åtte deler av kravene i v1, KI-tekst for små hull (FR-408), et
-tenkt salg uten et tenkt kjøp først (FR-209), ferske kurser for aksjene utenfor
+i vedlegg A, åtte deler av kravene i v1, KI-tekst for små hull (FR-408), ferske kurser for aksjene utenfor
 lista (FR-416) og relevansskalaen (FR-606), som er plan A, men står i §4.6.
 Ingen av dem er bygget, og kravteksten til hver av de åtte sier at den ikke er
 i v1.

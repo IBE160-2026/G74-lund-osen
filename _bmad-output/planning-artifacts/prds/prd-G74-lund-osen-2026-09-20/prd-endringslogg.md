@@ -2,7 +2,7 @@
 title: "Endringslogg for PRD-en"
 status: aktiv
 created: 2026-11-12
-updated: 2026-12-06T22:28
+updated: 2026-12-07T10:59
 ---
 
 # Endringslogg for PRD-en
@@ -1737,3 +1737,40 @@ Linjene fra 8.26 (FR-108) og 3.7 (§4.6, FR-608) kom inn med main 13.11 og står
 *Endret 2026-12-06 (FR-413 og FR-416, story 2.20, gruppens svar kl. 20:40, rådet anbefalte det):* linja over, fra svaret kl. 11:22, sier at `prd.md` ikke er endret. Etter svaret kl. 20:40 på spørsmål 2 i spesifikasjonen er den endret ved byggingen, med én setning i hvert krav. FR-413 sa i punktet om rekkefølgen: «Først måles aksjene som aldri er målt, uten aksjene i lista. Så måles aksjene med den eldste målingen. Datoen står ved hvert tall.» Det står som før, og etter det står nå: «Lørdag måles først de 20 mest omsatte utenfor lista, etter den siste målingen fra før helgen, og søndag de av dem som ikke ble målt lørdag.» FR-416 har fått én setning etter «Hver lørdag måles de 20 mest omsatte utenfor lista først, og resten som før, eldste måling først.», som står som før: «Lørdagsmålingen er bygget og står i FR-413, med søndag som reserve; resten av kravet er ikke bygget.» Søndag som reserve er gruppens svar kl. 20:40 på spørsmål 1: søndag måles gruppa bare hvis lørdagsmålingen ikke ble fullført. Raden for FR-416 i §2, «senere» og «nei», og linja «Ikke i v1» øverst i kravet står som før, fordi resten av kravet ikke er bygget: at målingen henter hele året per kall og kursene lagres, og at en aksje som følges en dag børsen er stengt, hentes samme kveld. Tallet 20 er `KVOTE` i `src/valg.py`. Spesifikasjonen er [`spec-2-20-loerdagsmaalingen.md`](../../../implementation-artifacts/spec-2-20-loerdagsmaalingen.md).
 
 *Endret 2026-12-06 (FR-413, story 2.20, gjennomgangen med fire roller, M2):* `prd.md` er ikke endret. I `prd-sporing.md` sto raden slik: «| FR-413 | §4.4 | bygget | 2.13 | `tests/test_ferdige_lister_8_11b.py`, `tests/test_omsetning.py` |». Nå har den også story 2.20 og `tests/test_loerdagsmaalingen_2_20.py`, som tester setningen om lørdag og søndag fra linja over. Raden for FR-416 står som før, «senere», 2.20 og «ingen», fordi resten av kravet ikke er bygget.
+
+*Endret 2026-12-07 (FR-209, story 8.37a, gruppens svar 05.12 kl. 15:54 og 07.12 kl. 10:49, rådet anbefalte det):* tenkte kjøp og salg ved et notat er tatt bort, etter U145 i UX-loggen: i brukertest 2 forsto ikke testpersonen tenkt kjøp og tenkt salg og så ikke verdien i det. Kravet står med overskriften, som FR-108, og sier hva notatene har i stedet. I §2 sto to rader: «| FR-209 | Tenkte kjøp og salg ved et notat | ekstra | ja |» og «| FR-209 | Et tenkt salg uten et tenkt kjøp først | senere | nei |». Nå står én: «| FR-209 | Tenkte kjøp og salg ved et notat, tatt bort 07.12 | ekstra | nei |». Setningen under tabellen i §2, UJ-2, konsekvensen om ordene «kjøp» og «salg» i NFR-06, raden for SM-10 og avsnittet om «senere» i §8 nevner ikke lenger tenkte kjøp og salg, og UJ-2 og SM-10 hviler på FR-208. I `prd-sporing.md` sto raden slik: «| FR-209 | §4.2 | bygget, en del senere | 8.21, 8.24 | `tests/test_notater.py` |». Nå står den som «tatt bort», med story 8.37a og `tests/test_tenkt_kjoep_tas_bort_8_37a.py`. Tabellen `tenkt_kjoep` og radene i basen står urørt og leses ikke (svaret på spørsmål 3 i spesifikasjonen for 8.37). Kravet sto slik før:
+
+> Ved et notat kan brukeren notere et tenkt kjøp med «Noter et tenkt kjøp», og
+> senere et tenkt salg med «Noter et tenkt salg». Det er ikke en portefølje og
+> ikke et råd (NFR-06). Ingenting står i kroner, og appen sier aldri om kjøpet
+> eller salget var godt.
+>
+> - Et kjøp eller salg noteres bare fra siden for siste dag med kurs, på
+>   aksjesiden eller i Min liste. En aksje har høyst ett åpent tenkt kjøp om
+>   gangen, og et notat høyst ett kjøp.
+> - Ved trykket lagres tidspunktet og de tre sjekkene slik de sto på siden.
+>   Kursen lagres ikke. Kjøpet og salget får den første sluttkursen i serien etter
+>   den siste dagen med kurs da brukeren trykket, eller etter børsdagen før
+>   trykket, om den er senere. Kursen leses fra serien når siden vises. Til den
+>   er hentet, står «venter på sluttkursen».
+> - Et salg kan noteres først når kjøpet har fått sluttkursen.
+> - Ved kjøpet står kjøpsdagen, sjekkene da kjøpet ble notert, og endringen i
+>   aksjen og hovedindeksen siden kjøpet. Ved et salg som har fått sluttkursen,
+>   står salgsdagen, hvor mange børsdager etter kjøpet, sjekkene da salget ble
+>   notert, og endringen i aksjen og hovedindeksen fra kjøpet til salget.
+>   Endringen er i prosent, på den justerte sluttkursen.
+> - En aksje som fjernes fra lista ved neste henting, får ikke et nytt kjøp eller
+>   salg. Har den et åpent kjøp, sier siden først at kursene for den stopper, før
+>   den fjernes eller byttes ut.
+> - Slettes notatet, slettes kjøpet og salget med det, og spørsmålet før
+>   slettingen sier det.
+>
+> Et tenkt salg uten et tenkt kjøp først er ikke i v1, men kan komme senere (§2).
+>
+> *Konsekvenser:*
+> - Et kjøp fra en annen dag enn siste dag med kurs avvises, og ingenting lagres.
+> - Et nytt kjøp for en aksje med et åpent kjøp avvises.
+> - Et salg før kjøpet har fått sluttkursen avvises.
+> - Med siste kurs mandag og trykket tirsdag før kveldens henting er kjøpsdagen tirsdag.
+> - Tabellen for kjøpene har ingen kolonne for kursen, og ingen side viser et kronebeløp ved et kjøp eller salg.
+> - Et dobbeltklikk gir ett kjøp, ikke to.
