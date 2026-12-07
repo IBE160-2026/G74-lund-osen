@@ -1437,6 +1437,8 @@ HOEYDE_PAA_BILDET = 1939
 # de tas helt til slutt (gruppens svar 07.12 kl. 01:13 og 08:45).
 # Story 8.35 (gruppens svar 07.12 kl. 23:17, spørsmål 12): aksje.html, app.py og hjelpetekster.py, for setningen om
 # demoen i hjelpen ved «Signalet forklart». Avtrykkene er regnet ut på nytt 08.12, og bildene er ikke tatt på nytt.
+# Story 8.35 (GT1 i gjennomgangen 08.12): folg.html, der teksten om full liste ikke vises som feil. Avtrykket er
+# regnet ut på nytt 08.12, uten nytt bilde.
 AVTRYKK_BAK_BILDET = "759efd4b000839f38599cfaca90fe20c79df7af24e7034c85a411df4418c85ab"
 SLIK_TAS_BILDET = (
     "Oversikten er endret, så skjermbildet viser noe annet enn demoen. Ta "
@@ -1968,6 +1970,8 @@ HOEYDE_PAA_AKSJESIDEN = 2258
 # de tas helt til slutt (gruppens svar 07.12 kl. 01:13 og 08:45).
 # Story 8.35 (gruppens svar 07.12 kl. 23:17, spørsmål 12): aksje.html, app.py og hjelpetekster.py, for setningen om
 # demoen i hjelpen ved «Signalet forklart». Avtrykkene er regnet ut på nytt 08.12, og bildene er ikke tatt på nytt.
+# Story 8.35 (GT1 i gjennomgangen 08.12): folg.html, der teksten om full liste ikke vises som feil. Avtrykket er
+# regnet ut på nytt 08.12, uten nytt bilde.
 AVTRYKK_BAK_AKSJESIDEN = "c47da4a1876f309122a321047325eb5519f3b5498acd6c4a631d12553400bbc6"
 SLIK_TAS_AKSJESIDEN = (
     "Aksjesiden er endret, så bildet av den viser noe annet enn demoen. Ta "
@@ -2386,8 +2390,10 @@ BILDENE_PAA_MOBIL = (
 # de tas helt til slutt (gruppens svar 07.12 kl. 01:13 og 08:45).
 # Story 8.35 (gruppens svar 07.12 kl. 23:17, spørsmål 12): aksje.html, app.py og hjelpetekster.py, for setningen om
 # demoen i hjelpen ved «Signalet forklart». Avtrykkene er regnet ut på nytt 08.12, og bildene er ikke tatt på nytt.
+# Story 8.35 (GT1 i gjennomgangen 08.12): folg.html, der teksten om full liste ikke vises som feil. Avtrykket er
+# regnet ut på nytt 08.12, uten nytt bilde.
 AVTRYKK_BAK_DE_NYE_BILDENE = {
-    "docs/appen/folg-en-aksje-demo.png": "8dac7b1b8714297df34aaa6b2d4cb2cd173606f38c4a689c6894b95137ef33bf",
+    "docs/appen/folg-en-aksje-demo.png": "e8a740b108a8bed6d222ec5ffcd129726711d66f94f4e1275482a2fb39c2b3c9",
     TOPPEN_AV_OVERSIKTEN: "759efd4b000839f38599cfaca90fe20c79df7af24e7034c85a411df4418c85ab",
     "docs/appen/boersometeret-demo.png": "df26875b240e6c3b8f363ef069d3f2ca071e7389ad73eafe4e4a49bde94d5850",
     "docs/appen/min-liste-demo.png": "50ca45c4d15514025f23a3b8ed8cc60a223ad3570be43010ec1e56324f96d3fd",
@@ -2396,7 +2402,7 @@ AVTRYKK_BAK_DE_NYE_BILDENE = {
     "docs/appen/din-egen-liste-demo.png": "50ca45c4d15514025f23a3b8ed8cc60a223ad3570be43010ec1e56324f96d3fd",
     "docs/appen/investorsiden-brfe-demo.png": "eb64f3438d57d0166e1dc36b9c76321168639f7b62b325dbbb46cacc7b3cd33d",
     "docs/appen/mobil/investorsiden-brfe-390-demo.png": "eb64f3438d57d0166e1dc36b9c76321168639f7b62b325dbbb46cacc7b3cd33d",
-    "docs/appen/mobil/folg-en-aksje-390-demo.png": "8dac7b1b8714297df34aaa6b2d4cb2cd173606f38c4a689c6894b95137ef33bf",
+    "docs/appen/mobil/folg-en-aksje-390-demo.png": "e8a740b108a8bed6d222ec5ffcd129726711d66f94f4e1275482a2fb39c2b3c9",
     "docs/appen/mobil/notatene-brfe-390-demo.png": "c47da4a1876f309122a321047325eb5519f3b5498acd6c4a631d12553400bbc6",
     "docs/appen/notatene-brfe-demo.png": "c47da4a1876f309122a321047325eb5519f3b5498acd6c4a631d12553400bbc6",
     "docs/appen/notatene-min-liste-demo.png": "50ca45c4d15514025f23a3b8ed8cc60a223ad3570be43010ec1e56324f96d3fd",
