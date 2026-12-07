@@ -468,6 +468,8 @@ en egen worktree, og `data/db/ose.db`, jobben på maskinen og databasekopiene
 røres ikke (regel 22). `data/` og `.env` committes aldri (regel 10), og ingen
 rå enkeltverdier fra kildene står i sporede filer (regel 16).
 
+*Svar 2026-12-07 kl. 01:25 (gruppens svar, rådet anbefalte det; instruksjonen i `docs/ai-prompts/2026-12-07.md`):* spørsmål 6 (L3 i gjennomgangen, lavt): la det stå. En feil i de nye oppslagene faller ikke tilbake til rekkefølgen fra 2.13.
+
 ## Flettet 07.12
 
 PR #196 er squash-flettet i `090d636a` mandag 07.12 kl. 01:15, låst til head-en `5bdae802` (main flettet inn i grenen tre ganger), etter instruksjonen 06.12 kl. 19:26 og gruppens svar kl. 11:22, 20:40 og 22:57 i `docs/ai-prompts/2026-12-06.md`. CI var grønn i alle fire jobbene (run 47720068649), med 7049 bestått og 101 hoppet over i jobben `pytest`. Bare rekkefølgen i `--maal-omsetning` er endret, og bare lørdag og søndag: gruppa på `KVOTE` aksjer med høyest omsetning utenfor lista måles først lørdag, og søndag er reserve for dem i gruppa som mangler en måling fra helgen. Antall kall styres som før av det `/api/user` sier er igjen, og vaktene mot bonuskvoten er urørt. Ingen migrering og ingen endring i `start/kveldshenting.ps1`. Gjennomgangen med fire roller hadde 2 på middels, som er rettet. Første ekte kjøring er lørdag 12.12, med søndag 13.12 som reserve; målingen er ikke prøvd på ekte før da. Storyen ble bygget av en egen byggeagent etter spesifikasjonen.
