@@ -53,7 +53,7 @@
           {%- else %}
           <tr {% if rad.skiller_seg_ut %}class="utslag{% if rad.styrke == antall_sjekker %} alle{% endif %}"{% endif %}>
           {%- endif %}
-            <td class="selskap">{% if rad.aksje.symbol in tatt_ut and not merket %}<span id="rad-{{ rad.aksje.symbol }}" class="stjerneplass"></span>{% else %}<form id="rad-{{ rad.aksje.symbol }}" class="stjerne" method="post" action="/min-liste/merk"><input type="hidden" name="symbol" value="{{ rad.aksje.symbol }}"><input type="hidden" name="til" value="{{ 'fjern' if merket else 'merk' }}"><input type="hidden" name="tilbake" value="{{ tilbake }}"><button type="submit" class="stjerneknapp{% if merket %} merket{% endif %}" aria-pressed="{{ 'true' if merket else 'false' }}"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4l-5.8 3.1 1.1-6.5-4.7-4.6 6.5-.9z"/></svg><span class="skjult">Min liste: {{ rad.aksje.navn }}</span></button></form>{% endif %}{% if rad.venter %}{{ rad.aksje.navn }}{% else %}<a href="/aksje/{{ rad.aksje.symbol }}">{{ rad.aksje.navn }}</a>{% endif %}
+            <td class="selskap">{% if rad.aksje.symbol in tatt_ut and not merket %}<span id="rad-{{ rad.aksje.symbol }}" class="stjerneplass"></span>{% else %}<form id="rad-{{ rad.aksje.symbol }}" class="stjerne" method="post" action="/min-liste/merk"><input type="hidden" name="symbol" value="{{ rad.aksje.symbol }}"><input type="hidden" name="til" value="{{ 'fjern' if merket else 'merk' }}"><input type="hidden" name="tilbake" value="{{ tilbake }}"><button type="submit" class="stjerneknapp{% if merket %} merket{% endif %}" aria-pressed="{{ 'true' if merket else 'false' }}"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4l-5.8 3.1 1.1-6.5-4.7-4.6 6.5-.9z"/></svg><span class="skjult">Min liste: {{ rad.aksje.navn }}</span></button></form>{% endif %}<a href="/aksje/{{ rad.aksje.symbol }}">{{ rad.aksje.navn }}</a>
               {#- Story 2.12 (utdraget 08.11 §1): en egen aksje står sammen med
                   de andre, med merket «Egen», og «Utenfor målingen» i grått. #}
               {%- if egne and (rad.aksje.symbol in egne.symboler or rad.venter) %} <span class="egenmerke">Egen</span>{% endif %}
@@ -169,16 +169,15 @@
         alle de merkede med en rad. Gjennomgangen (BH2): bare når minst én
         merket aksje er vurdert. Valget «Alle / Min liste» står til høyre
         for tittelen på bred skjerm, og under på smal. #}
-    {#- Story 8.11 (gjennomgangen, ECH1): tallene før filteret. #}
-    {% set i_lista = overskrift_ut|map(attribute="aksje.symbol")|select("in", merkede)|list|length %}
     <div class="listetopp">
-    {#- Story 8.23 (tillegg 1, gruppens funn kl. 14:15): med «Alle» sier
-        overskriften hvor mange av alle som skilte seg ut, og hvor mange av dem
-        som er i Min liste, så den stemmer med tabellen. #}
-    {% if alle and antall_vurdert %}
-      <h1 class="overskrift"><mark>{{ antall_ut }} av {{ antall_aksjer }}</mark> skilte seg ut {{ dato|ukedag }}, {{ i_lista }} av dem i Min liste</h1>
-    {% elif vurdert_i_lista %}
-      <h1 class="overskrift"><mark>{{ i_lista }} av {{ antall_merket }} i Min liste</mark> skilte seg ut {{ dato|ukedag }}</h1>
+    {#- Story 8.34 (gruppens ønske 07.12 kl. 00:50): overskriften handler om
+        Min liste, også med «Alle» valgt (før, fra 8.23: «7 av 15 skilte seg
+        ut fredag, 3 av dem i Min liste»). N og M teller bare de merkede som
+        ble målt dagen tabellen viser, med samme telling som oversikten
+        (maalte_aksjer): en merket aksje som venter eller mangler kurs, er
+        ikke med. #}
+    {% if vurdert_i_lista and merket_maalt %}
+      <h1 class="overskrift"><mark>{{ merket_ut }} av {{ merket_maalt }} i Min liste</mark> skilte seg ut {{ dato|ukedag }}</h1>
     {% else %}
       <h1 class="overskrift">Min liste</h1>
     {% endif %}
@@ -224,22 +223,32 @@
 
     {#- Story 8.0e, PR 2: overskriften, innledningen, linja om «3 av 3» og
         «Slik leser du tabellen». N og M telles fra radene, ukedagen er
-        datoen i linja under (svar 5), og tallene i teksten kommer fra
+        datoen i linja under (svar 5; fra 8.34 tabellens siste dag, som
+        tallene gjelder, gruppens svar 07.12 kl. 08:45), og tallene i teksten kommer fra
         Parametre og antall_sjekker. Uten en eneste vurdering staar ingen
         overskrift med tall og ingen setning «Hos …» (svar 3).
 
         Story 8.0d, PR 2: overskriften er sidens h1, «Markedsoversikt» uten
         vurdering (svar 3). Tidspunktet står bare i stripa (svar 5).
-        PR 2b: M er alle aksjene i lista, også de uten kurser (14.10). #}
+        Story 8.34 (gruppens svar 05.12 kl. 15:10 og 06.12 kl. 22:52): M er
+        aksjene som ble målt dagen tabellen viser, samme tall som «x av N
+        gikk bedre enn indeksen», også med «Vis dagen» (gruppens svar 07.12
+        kl. 08:45), og ikke lenger alle
+        aksjene i lista (14.10). N teller bare dem av de målte. Er M færre enn
+        aksjene appen følger, sier en egen linje hvorfor (tallforklaring fra
+        markedsoversikt.maalte_aksjer). #}
     {% set n = overskrift_ut|length %}
     <div class="topp-del">
       <div>
         {% if antall_vurdert %}
-          <h1 class="overskrift"><mark>{{ n }} av {{ antall_aksjer }} aksjer</mark> skilte seg ut {{ dato|ukedag }}</h1>
+          <h1 class="overskrift"><mark>{{ n }} av {{ antall_maalt }} {{ "aksje" if antall_maalt == 1 else "aksjer" }}</mark> skilte seg ut {{ dato|ukedag }}</h1>
         {% else %}
           <h1 class="overskrift">Markedsoversikt</h1>
         {% endif %}
-        <p class="meta">{{ boers }} · {{ dato|dato }} · {{ antall_aksjer }} aksjer</p>
+        <p class="meta">{{ boers }} · {{ dato|dato }} · {{ antall_maalt }} {{ "aksje" if antall_maalt == 1 else "aksjer" }}</p>
+        {%- if tallforklaring %}
+        <p class="meta tallforklaring">{{ tallforklaring }}</p>
+        {%- endif %}
         <p class="innledning">
           OSE Signal er et regelbasert signal for aksjer på {{ boers }}: {{ antall_sjekker }} faste sjekker måler kurs og volum mot aksjens egen historikk.
           {%- if n == 1 %} Hos 1 aksje slo minst {{ parametre.terskel }} av {{ antall_sjekker }} ut.
@@ -292,7 +301,9 @@
         antallet, og valget «Alle / Min liste» over tabellen, som i Min liste.
         «Alle» er siden man står på, og «Min liste» beholder perioden. #}
     <div class="aksjetopp">
-      <h2 class="aksjetittel">Aksjene <span class="antall">{{ antall_aksjer }}</span></h2>
+      {#- Story 8.34 (gruppens svar 06.12 kl. 23:56): uten antallet, som alt
+          står på knappene «Alle» og «Min liste» ved siden av. #}
+      <h2 class="aksjetittel">Aksjene</h2>
       <nav class="visvalg" aria-label="Vis">
         {#- Gjennomgangen (BH7, ECH7): med sorteringen, som i Min liste. #}
         {#- Story 8.23 (tillegg 2, B7): «Min liste» filtrerer tabellen her, med
@@ -360,8 +371,8 @@
           <p class="ingen-utslag">Ingen aksjer skilte seg ut: ingen fikk {{ parametre.terskel }} av {{ antall_sjekker }} eller mer.</p>
           {#- Story 8.0d, PR 3 (BH1 i PR 2b, svar 8): når færre enn alle
               aksjene i lista ble vurdert, også når en aksje mangler kurser. #}
-          {% if antall_vurdert < antall_aksjer %}
-            <p class="ingen-utslag">{{ antall_vurdert }} av {{ antall_aksjer }} aksjer ble vurdert.</p>
+          {% if antall_vurdert < antall_i_lista %}
+            <p class="ingen-utslag">{{ antall_vurdert }} av {{ antall_i_lista }} aksjer ble vurdert.</p>
           {% endif %}
         </td></tr>
       </tbody>

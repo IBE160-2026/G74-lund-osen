@@ -32,7 +32,9 @@
     <p class="full">{{ full_tekst }}</p>
   {% elif valgt and alt_fulgt %}
     {#- Story 8.26 (tillegg 3): «appen følger», ikke «i lista». #}
-    <p class="feil">Appen følger alt {{ valgt.navn }}, eller den venter på hentingen.</p>
+    {#- Story 8.34: navnet er en lenke, fordi aksjen har en side også mens
+        den venter. #}
+    <p class="feil">Appen følger alt <a href="/aksje/{{ valgt.kode }}">{{ valgt.navn }}</a>, eller den venter på hentingen.</p>
     <p><a href="{{ '/min-liste#din-egen-liste' if gammel else '/#dine-egne-aksjer' }}">Tilbake</a></p>
   {% elif valgt and not bransje %}
     {#- Story 8.22 (spørsmål 1): uten bransje i lista kan aksjen ikke følges. #}

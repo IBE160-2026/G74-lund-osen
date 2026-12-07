@@ -133,14 +133,23 @@ def test_aksjen_uten_kurser_har_en_rad_nederst_og_ingen_fotnote(klient):
     assert sum("Matfjord Merkevarer" in rad for rad in radene) == 1
 
 
-def test_tallet_i_overskriften_og_linja_under_er_antallet_rader(klient):
-    """Ville feilet hvis «7 av 15» talte en aksje som ikke hadde en rad, så
-    tabellen hadde 14 rader (U23)."""
+def test_overskriften_teller_de_maalte_og_alle_teller_radene(klient):
+    """Ville feilet hvis en aksje i lista ikke hadde en rad (U23), eller
+    overskriften talte en rad uten kurs. Story 8.34 (gruppens svar 06.12 kl.
+    22:52): overskriften teller radene med kurs, og linja under sier at
+    appen følger alle radene. Før 8.34 het testen
+    test_tallet_i_overskriften_og_linja_under_er_antallet_rader."""
     html = _html(klient, "/")
-    antall = len(_radene(html))
+    radene = _radene(html)
+    antall = len(radene)
     assert antall == 15
-    assert f"av {antall} aksjer</mark> skilte seg ut" in html
-    assert f"· {antall} aksjer</p>" in html
+    uten_kurs = sum("ingen kurser ennå" in rad for rad in radene)
+    maalt = antall - uten_kurs
+    assert uten_kurs == 1
+    assert f"av {maalt} aksjer</mark> skilte seg ut" in html
+    assert f"· {maalt} aksjer</p>" in html
+    assert f"Tabellen har {antall} aksjer. {uten_kurs} har ikke tall fredag: {uten_kurs} mangler kurs.</p>" in html
+    assert f'>Alle <span class="antall">{antall}</span>' in html
 
 
 def test_tallet_foelger_lista_naar_en_aksje_legges_til(klient):
@@ -156,7 +165,13 @@ def test_tallet_foelger_lista_naar_en_aksje_legges_til(klient):
         tilkobling.close()
     html = _html(klient, "/")
     radene = _radene(html)
-    assert len(radene) == 16 and "av 16 aksjer</mark>" in html and "· 16 aksjer</p>" in html
+    # Story 8.34: den nye aksjen har ingen kurs, så den telles i «Appen
+    # følger» og som «mangler kurs», ikke i overskriften.
+    uten_kurs = sum("ingen kurser ennå" in rad for rad in radene)
+    maalt = len(radene) - uten_kurs
+    assert len(radene) == 16 and uten_kurs == 2
+    assert f"av {maalt} aksjer</mark>" in html and f"· {maalt} aksjer</p>" in html
+    assert f"Tabellen har 16 aksjer. {uten_kurs} har ikke tall fredag: {uten_kurs} mangler kurs.</p>" in html
     assert '<a href="/aksje/NYTT">Nytt Selskap</a>' in "".join(radene[-2:])
 
 

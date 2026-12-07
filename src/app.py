@@ -110,7 +110,7 @@ from ki_visning import (
     prikkede_tall,
 )
 from kilogg import Emne, UgyldigKIRad
-from kursdata import Kursleser, investorside
+from kursdata import Aksje, Kursleser, investorside
 from lagring_sqlite import (
     DEMOMERKE,
     SqliteIndekslager,
@@ -139,6 +139,7 @@ from markedsoversikt import (
     grensen_som_tekst,
     ingen_skilte_seg_ut,
     kursene_kommer_tekst,
+    maalte_aksjer,
     med_perioden,
     neste_henting_tekst,
     neste_orden,
@@ -148,7 +149,6 @@ from markedsoversikt import (
     periodeendring,
     rader_som_venter,
     rader_uten_data,
-    sidens_dato,
     sidens_tidsstempel,
     sorter,
     sorter_fr102,
@@ -1269,11 +1269,24 @@ def _tabellsiden(aktiv: str):
     # signalet fra 8.11 og 8.23 er tatt bort, fordi det ikke viste noe
     # tabellen ikke alt viser under «Skilte seg ut».
     overskrift_ut = alle_som_skilte_seg_ut if bare_min else skilte_seg_ut
+    # Story 8.34, gjennomgangen 07.12 (BL1, GT1): telleren i overskriften
+    # teller samme mengde som nevneren, aksjene med kurs den nyeste dagen. En
+    # aksje som henger en dag etter, har styrken fra sin egen siste dag og
+    # står i tabellen, men telles ikke, som i Min liste. Med «Vis dagen» er
+    # radene alt dagens.
+    siste_dagen = sidens_siste(rader)
+    if not annen_dag:
+        overskrift_ut = [rad for rad in overskrift_ut if rad.dato == siste_dagen]
     har_rader = bool(skilte_seg_ut or oevrige or mangler or sortert)
+    # Story 8.34 (gruppens svar 07.12 kl. 08:45, GT3): hovedindeksen teller
+    # aksjene tabellen viser, så «x av N gikk bedre enn indeksen» og nevneren
+    # i overskriften er samme mengde også med «Vis dagen»: lista den dagen
+    # (poster_dagen, som teksten om dagen alt bruker, 10.13), ikke lista i
+    # dag. Uten «Vis dagen» er poster_dagen og serier_dagen lista i dag.
     hovedindeks, indeks_feilet = (
         (None, False)
         if i_lista
-        else _hovedindeks(leser, poster, tre_av_tre, valg, serier, sidens_siste(rader), periodestart)
+        else _hovedindeks(leser, poster_dagen, tre_av_tre, valg, serier_dagen, siste_dagen, periodestart)
     )
     # Story 3.4e: datoene som er «ikke vurdert» i det siden viser, én gang.
     ikke_vurdert = [rad.dato for rad in (vist if annen_dag else (*skilte_seg_ut, *oevrige)) if rad.ikke_vurdert]
@@ -1282,6 +1295,19 @@ def _tabellsiden(aktiv: str):
         rad.under.dato for rad in (*skilte_seg_ut, *oevrige) if rad.under is not None and rad.under.ikke_vurdert
     ]
     ledd = periodeledd(valg)
+    # Story 8.34: aksjene som ble målt dagen tabellen viser. Siste børsdag:
+    # aksjene i lista med kurs for dagen, som hovedindeksen teller dem. «Vis
+    # dagen»: radene den dagen med kurs for dagen, aksjene i lista den dagen,
+    # som hovedindeksen også teller da (gruppens svar 07.12 kl. 08:45, GT3).
+    # Tellingen og forklaringslinja står i markedsoversikt.maalte_aksjer.
+    merket_maalt = maalte_aksjer(
+        [serier.get(post.aksje.symbol, []) for post in poster if post.aksje.symbol in merkede], siste_dagen
+    ).maalt
+    merket_ut = sum(rad.aksje.symbol in merkede and rad.dato == siste_dagen for rad in alle_som_skilte_seg_ut)
+    if annen_dag:
+        maalte = maalte_aksjer([serier_dagen.get(rad.aksje.symbol, []) for rad in vist], valg.dag)
+    else:
+        maalte = maalte_aksjer([serier.get(post.aksje.symbol, []) for post in poster], siste_dagen, len(venter))
 
     return render_template(
         "index.html",
@@ -1295,22 +1321,41 @@ def _tabellsiden(aktiv: str):
         rader=rader,
         hovedindeks=hovedindeks,
         indeks_feilet=indeks_feilet,
-        dato=valg.dag if annen_dag else sidens_dato(rader),
+        # Story 8.34 (gruppens svar 07.12 kl. 08:45, GT2): dagen i overskriften
+        # og linja under er tabellens siste dag, den tallene og forklaringslinja
+        # gjelder, og ikke lenger den eldste dagen blant radene (8.0, svar 5).
+        # En aksje som henger etter, telles som «mangler kurs» og viser datoen
+        # sin i raden (egne_dager). Tidspunktet i stripa er fortsatt det eldste.
+        dato=valg.dag if annen_dag else siste_dagen,
         hentet=sidens_tidsstempel(rader),
         eget=eldre_enn_nyeste(rader),
         # Gruppens svar 03.11 kl. 14:28: en rad med eldre dag viser datoen sin.
-        egne_dager=egne_dager(rader, sidens_siste(rader)),
+        egne_dager=egne_dager(rader, siste_dagen),
         mangler=mangler,
         uten_kurser_hjelp=uten_kurser_hjelp,
-        # Story 8.0d, PR 2b: M i «N av M aksjer» er alle aksjene i lista,
-        # også de uten kurser (beslutningen 14.10). Story 8.2a, b (U23): det
-        # er også antallet rader i tabellen, fordi hver aksje uten kurser nå
-        # har en rad, så «7 av 15» stemmer med tabellen. Summen er lik
-        # len(poster), og definisjonen fra 14.10 står (gjennomgangen, BH5).
-        # Story 8.26 (tillegg 3, gjennomgangen ECH3): aksjene som venter, er
-        # med, som radene, «Min liste N» og «appen følger 16 av 18».
-        # Gjennomgangen av tillegg 17 (ECH2): med «Vis dagen» er M radene den dagen.
+        # Antallet rader i tabellen: aksjene i lista, også de uten kurser
+        # (8.2a, b), og aksjene som venter (8.26, tillegg 3). Det står på
+        # knappen «Alle» og i forklaringslinja («Tabellen har N aksjer.»). Story
+        # 8.34: det er ikke lenger M i «N av M aksjer» (antall_maalt under).
+        # Gjennomgangen av tillegg 17 (ECH2): med «Vis dagen» er det radene den dagen.
         antall_aksjer=(len(vist) if annen_dag else len(rader)) + len(alle_uten_data),
+        # Story 8.34 (gruppens svar 05.12 kl. 15:10 og 06.12 kl. 22:52):
+        # overskriften teller aksjene som ble målt den dagen, med samme
+        # telling som «x av N gikk bedre enn indeksen» (markedsoversikt.har_kurs).
+        # Det gjelder siste børsdag og «Vis dagen» (svaret 07.12 kl. 08:45, GT3).
+        # Er tallet et annet enn antallet aksjer appen følger, sier linja
+        # under hvorfor: hvor mange som venter på henting, og hvor mange i
+        # lista som mangler kurs for dagen. «Alle» over tabellen teller
+        # radene, som før. «N av M aksjer ble vurdert.» teller aksjene
+        # i lista, som etter beslutningen 14.10.
+        antall_maalt=maalte.maalt,
+        antall_i_lista=(len(vist) if annen_dag else len(rader)) + len(uten),
+        tallforklaring=None if annen_dag else maalte.forklaring,
+        # Story 8.34 (gruppens ønske 07.12 kl. 00:50): overskriften i Min
+        # liste teller de merkede som ble målt siste børsdag, og hvor mange av
+        # dem som skilte seg ut, fra samme funksjon som oversikten.
+        merket_maalt=merket_maalt,
+        merket_ut=merket_ut,
         ikke_vurdert=bool(ikke_vurdert),
         **_fotnoten(ikke_vurdert, i_dag),
         # Gjennomgangen (BH7, ECH1): «Alle» i Min liste er samme tabell som
@@ -1333,26 +1378,25 @@ def _tabellsiden(aktiv: str):
         tilbake=side_adresse(sti, sortering, alle, ledd, bare_min),
         # Story 8.17a: periodevalget, og perioden og dagen i lenkene.
         valg=valg,
-        knapper=knappene(sidens_siste(rader), i_dag) if valg else (),
+        knapper=knappene(siste_dagen, i_dag) if valg else (),
         # Gjennomgangen (ECH9): navnet midt i en setning, «i år» med liten i.
         periodenavn=OVERSKRIFT.get(valg.periode) if valg and valg.periode not in (SISTE, VELG) else None,
         periodestart=periodestart,
         foerste_valgbare=_foerste_valgbare(serier),
-        siste_dag=sidens_siste(rader),
+        siste_dag=siste_dagen,
         periodeledd=ledd,
         standard_adresse=side_adresse(sti, None, alle, ledd, bare_min),
         # Story 2.12: «Dine egne aksjer» på oversikten og «Din egen liste» i
         # Min liste, og merket «Egen» i tabellen.
         egne=_egne(),
         # Story 8.23 (tillegg 1): overskriften i Min liste med «Alle».
-        antall_ut=len(overskrift_ut),
         overskrift_ut=overskrift_ut,
         har_rader=har_rader,
         # Story 10.6: «Børsdagen kort fortalt», bare paa oversikten.
         boersdagen=None
         if i_lista
         else _boersdagen(
-            poster_dagen, serier_dagen, valg, sidens_siste(rader), oversiktsleser, ledd, sortering, poster_naa=poster
+            poster_dagen, serier_dagen, valg, siste_dagen, oversiktsleser, ledd, sortering, poster_naa=poster
         ),
         **felles,
     )
@@ -1425,6 +1469,24 @@ def periodeledd(valg: Valg | None) -> tuple[str, ...]:
     return (f"periode={valg.periode}",)
 
 
+def _venter_paa_henting(symbol: str) -> Aksje | None:
+    """Story 8.34: aksjen i et ønske om å følge som venter på hentingen, med
+    navnet fra ønsket og den faste bransjen, ellers den i ønsket, som raden i
+    «Dine egne aksjer». None når symbolet ikke venter, når basen ikke har
+    tabellene fra 0010, eller når ønskene ikke kan leses: da er siden som
+    før. Bare lesing."""
+    lager = _valglager()
+    if lager is None:
+        return None
+    try:
+        for o in lager.ventende():
+            if o.handling == valg.FOLG and o.symbol == symbol:
+                return Aksje(o.symbol, o.symbol, o.navn or o.symbol, ferdige_lister.fast_bransje(o.symbol) or o.sektor)
+    except (*BASEFEIL, ValueError) as feil:
+        app.logger.warning("Ønskene kunne ikke leses: %s: %s", type(feil).__name__, feil)
+    return None
+
+
 @app.route("/aksje/<symbol>")
 def aksjedetalj(symbol: str):
     """Forklaringsdelen av aksjedetaljen.
@@ -1446,8 +1508,27 @@ def aksjedetalj(symbol: str):
     # merknaden 03.10 under AD-21). 404 bare for et symbol som ikke staar der.
     oversiktsleser = _leser_eller_basefeil(hent_oversiktsleser)
     post = oversiktsleser.post(normaliser_symbol(symbol))
+    # Story 8.34 (gruppens svar 05.12 kl. 14:16): en aksje som venter på
+    # hentingen etter «Følg», står ikke i aksje ennå, men har en side som
+    # svarer 200, som en aksje i lista uten kurser. 404 gjelder et symbol som
+    # verken står i aksje eller venter.
+    venter = _venter_paa_henting(normaliser_symbol(symbol))
     if post is None:
-        abort(404)
+        if venter is None:
+            abort(404)
+        g.notatpanel_aksje = {"symbol": venter.symbol, "navn": venter.navn, "uten_kurser": True}
+        return render_template(
+            "aksje_uten_kurser.html",
+            aksje=venter,
+            venter_paa_henting=True,
+            # I demoen har bare de 15 oppdiktede selskapene en investorside,
+            # så boblen står ikke når lenken ville gitt 404.
+            uten_boble=bool(g.get("eksempeltall")) and demoside(venter.symbol) is None,
+            kursene_kommer=None,
+            hentet=None,
+            aktiv="aksje",
+            investorside=investorside(venter.symbol),
+        )
 
     # Story 8.16: perioden i adressen. En feil gir 6 mnd og en kort beskjed,
     # aldri en feilside. Startdagen kommer fra perioder.startdag, regnet fra
@@ -1470,6 +1551,9 @@ def aksjedetalj(symbol: str):
         return render_template(
             "aksje_uten_kurser.html",
             aksje=post.aksje,
+            # Story 8.34: en aksje som er tatt ut uten kurser og følges på
+            # nytt, venter også.
+            venter_paa_henting=venter is not None,
             # Story 9.28: når kursene kommer for en aksje som bare er tatt inn.
             kursene_kommer=_tatt_inn_uten_kurser().get(post.aksje.symbol),
             hentet=None,
@@ -1561,6 +1645,10 @@ def aksjedetalj(symbol: str):
             "aksje.html",
             # Story 8.2b, b (U2): siden hører til Markedsoversikt i stripa.
             aktiv="aksje",
+            # Story 8.34 (gruppens svar 07.12 kl. 08:45, GT5): en aksje som
+            # er tatt ut med kurser og følges på nytt, venter, og siden sier
+            # det med én setning øverst.
+            venter_paa_henting=venter is not None,
             detalj=detalj,
             graf=bygg_graf(detalj.punkter, **grafvalg),
             # Story 8.2c: den samme grafen med egne mål, som stilarket viser
@@ -2703,6 +2791,10 @@ def _egne_regnet() -> dict | None:
             "utenfor_tekst": utenfor_tekst,
             "antall_egne": sum(r["status"] != "fjernes" for r in rader),
             "antall": antall,
+            # Story 8.34 (gruppens svar 06.12 kl. 18:00): lista nå. antall er
+            # lista etter neste henting, og når de to er ulike, sier sidene
+            # begge: «følger 18 nå, 14 etter neste henting».
+            "antall_naa": len(lista),
             "tak": valg.TAK,
             "full": antall >= valg.TAK,
             "lista": lista,

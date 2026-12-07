@@ -36,7 +36,7 @@ from datetime import date, timedelta
 from boersdag import UtenforKalenderen, er_boersdag
 from indeksdata import HOVEDINDEKS
 from kursdata import Aksje, Kursrad
-from markedsoversikt import endring_i_prosent, periodeendring
+from markedsoversikt import endring_i_prosent, har_kurs, periodeendring
 from perioder import SISTE, VELG, foerste_kursdag, startdag
 from tallformat import avrundet
 
@@ -166,10 +166,10 @@ def sammenlign(dag: date, indeks: float | None, aksjer: list[tuple[str, list[Kur
     ingen aksje har kurs for dagen."""
     if indeks is None:
         return None
-    med = [(navn, serie) for navn, serie in aksjer if any(rad.dato == dag for rad in serie)]
+    med = [(navn, serie) for navn, serie in aksjer if har_kurs(serie, dag)]
     if not med:
         return None
-    uten = tuple(navn for navn, serie in aksjer if not any(rad.dato == dag for rad in serie))
+    uten = tuple(navn for navn, serie in aksjer if not har_kurs(serie, dag))
     bedre = sum(1 for _, serie in med if er_bedre(aksjeendring(serie, dag), indeks))
     return Sammenligning(bedre=bedre, med=len(med), uten=uten)
 

@@ -31,7 +31,7 @@
 # Rettet 2026-11-09 (gruppens svar 08.11 kl. 22:14): avgjoerelser som staar som en persons, som
 # «Marians beslutning», var gruppens, og svaret ble gitt i oekta for gruppen.
 generated: 09-24-2026 19:26
-last_updated: 07-12-2026 01:16
+last_updated: 07-12-2026 09:13
 project: G74-lund-osen
 project_key: NOKEY
 tracking_system: file-system
@@ -245,6 +245,10 @@ development_status:
   # Story 8.33 (2026-12-05, gruppens svar 05.12 kl. 15:40): Angre ved hver aksje som staar som «Fjernes ved hentingen».
   # 2026-12-06: flettet i 34fd1ce1 etter gruppens svar 05.12 kl. 21:55.
   8-33-angre-ved-hver-som-fjernes: done
+  # Story 8.34 (2026-12-06, gruppens svar 05.12 kl. 14:16 og 15:10 og 06.12 kl. 18:00 og 22:52): en aksje som venter, faar en aksjeside, og tallene teller det som er maalt.
+  8-34-aksjer-som-venter: review
+  # Story 8.35 (2026-12-07, gruppens svar 07.12 kl. 01:12 og 01:25): demoen starter med 18 aksjer. Delt ut av 8.34; de tre spoersmaalene som stoppet den, er svart paa 07.12 kl. 08:45, og den bygges etter at 8.34 er flettet.
+  8-35-demoen-med-18-aksjer: backlog
   epic-8-retrospective: optional
 
   epic-9: in-progress

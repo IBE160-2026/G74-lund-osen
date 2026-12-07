@@ -357,7 +357,10 @@ class TestSidene:
         # merket har «Demoversjon.» foran. Story 8.0e, svar 1: linja sier
         # «Demo Børs», som endrer beslutning 3 i 8.0c.
         # Story 8.0d, PR 2b: alle de 15 aksjene, også den uten kurser (14.10).
-        assert "Demo Børs · 09.10 · 15 aksjer" in oversikt
+        # Story 8.34 (gruppens svar 06.12 kl. 22:52): de 14 som ble målt, og
+        # linja under sier at appen følger 15.
+        assert "Demo Børs · 09.10 · 14 aksjer" in oversikt
+        assert "Tabellen har 15 aksjer. 1 har ikke tall fredag: 1 mangler kurs." in oversikt
         assert "Oslo Børs · " not in oversikt
         assert f"Demoversjon. {app_modul.EKSEMPELTALL_MERKE}" in oversikt
         assert f"Demoversjon. {app_modul.EKSEMPELTALL_MERKE}" in detalj
@@ -660,7 +663,8 @@ class TestStory80eTekstIDemoen:
         tekst = _synlig(html)
         # Story 8.0d, PR 2b: M er alle de 15 aksjene i lista (14.10).
         # 17.10: 7 med alle 10 kombinasjonene (spesifikasjonen under story 3.4).
-        assert "7 av 15 aksjer skilte seg ut fredag" in tekst
+        # Story 8.34 (gruppens svar 06.12 kl. 22:52): M er de 14 som ble målt.
+        assert "7 av 14 aksjer skilte seg ut fredag" in tekst
         assert "OSE Signal er et regelbasert signal for aksjer på Demo Børs: 3 faste sjekker" in tekst
         assert "Hos disse" in tekst or "Hos 1 aksje" in tekst
         assert "fikk utslag på alle 3 sjekkene." in tekst
