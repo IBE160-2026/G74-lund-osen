@@ -1645,6 +1645,10 @@ def aksjedetalj(symbol: str):
             "aksje.html",
             # Story 8.2b, b (U2): siden hører til Markedsoversikt i stripa.
             aktiv="aksje",
+            # Story 8.34 (gruppens svar 07.12 kl. 08:45, GT5): en aksje som
+            # er tatt ut med kurser og følges på nytt, venter, og siden sier
+            # det med én setning øverst.
+            venter_paa_henting=venter is not None,
             detalj=detalj,
             graf=bygg_graf(detalj.punkter, **grafvalg),
             # Story 8.2c: den samme grafen med egne mål, som stilarket viser

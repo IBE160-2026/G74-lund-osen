@@ -1050,8 +1050,8 @@ class TestSvarene0712:
             (symbol, navn, sektor),
         )
         assert _linja_om_at_aksjen_venter(_side(demoklient, f"/aksje/{symbol}")) == (
-            f"Venter på henting: {navn} følges på nytt, og siden viser kursene som ble hentet sist. "
-            "Demoen henter ingenting, så aksjen blir stående som «Venter på henting»."
+            f"Venter på henting: {navn} følges på nytt, og siden viser kursene som ble hentet sist, "
+            "fordi demoen ikke henter nye."
         )
 
     def test_teksten_om_full_liste_nevner_bytt_ut_i_min_liste(self, klient):
