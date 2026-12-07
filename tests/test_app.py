@@ -1163,19 +1163,24 @@ class TestStory80:
         assert "underline" in _regel(stil, "a.tilbake")
         assert "outline" in _regel(stil, "a.tilbake:focus-visible")
 
-    def test_datoen_er_den_eldste_ikke_den_foerste_raden(self, klient, monkeypatch):
-        """EQNR sorteres foerst (styrke 2), men DNB har eldre dato. Datoen
-        velges etter samme prinsipp som «data hentet» (FR-101): den eldste."""
-        # serie() starter 2026-09-01. EQNR har 61 rader og slutter 31.10,
-        # DNB har 60 og slutter 30.10.
+    def test_datoen_er_tabellens_siste_dag_ikke_den_foerste_raden(self, klient, monkeypatch):
+        """Story 8.34 (gruppens svar 07.12 kl. 08:45, GT2), før
+        test_datoen_er_den_eldste_ikke_den_foerste_raden (story 8.0): datoen
+        i linja over tabellen er tabellens siste dag, den tallene gjelder, og
+        avhenger ikke av sorteringen. EQNR sorteres først (styrke 2) og har
+        den eldre datoen, så linja sier ikke datoen til den første raden.
+        Ville feilet hvis linja sa den eldste dagen, 30.10, som før."""
+        # serie() starter 2026-09-01. DNB har 61 rader og slutter 31.10,
+        # EQNR har 60 og slutter 30.10.
         tid = datetime(2026, 9, 24, 18, 5, tzinfo=timezone.utc)
-        skriv_serie("EQNR", serie([100.0] * 60 + [104.0]), tid)
-        skriv_serie("DNB", serie([100.0] * 59 + [101.0]), tid)
+        skriv_serie("EQNR", serie([100.0] * 59 + [104.0]), tid)
+        skriv_serie("DNB", serie([100.0] * 60 + [101.0]), tid)
 
         html = klient.get("/").data.decode("utf-8")
 
-        assert [rad[0] for rad in _tabell(html).rader][0] == "Equinor"
-        assert "Oslo Børs · 30.10 ·" in html
+        # Raden som henger etter, viser datoen sin under navnet.
+        assert [rad[0] for rad in _tabell(html).rader][0] == "Equinor siste kurs fredag 30.10"
+        assert "Oslo Børs · 31.10 ·" in html and "Oslo Børs · 30.10 ·" not in html
 
     def test_fotnoten_sier_det_som_stemmer(self, klient, monkeypatch):
         monter(monkeypatch, snapshot({"EQNR": serie([100.0] * 60 + [104.0])}))
@@ -2228,15 +2233,17 @@ class TestStory80eTekst:
         assert "Uten data i denne kilden" not in tekst
 
     def test_ukedagen_er_datoen_i_linja_over_tabellen(self, klient):
-        """Svar 5: den eldste datoen, som linja over tabellen (story 8.0), og
-        ikke dagen siden aapnes (klokka staar paa torsdag 31.12)."""
+        """Svar 5 (story 8.0): ukedagen er datoen i linja over tabellen, og
+        ikke dagen siden aapnes (klokka staar paa torsdag 31.12). Story 8.34
+        (gruppens svar 07.12 kl. 08:45, GT2): begge er tabellens siste dag,
+        den tallene gjelder, ikke lenger den eldste dagen blant radene."""
         _lagret("KOG", 0.0, 1, 1, 0)  # siste dag 31.10, lørdag
         rader = serie([100.0] * 60)  # siste dag 30.10, fredag
         skriv_serie("EQNR", rader, datetime.fromisoformat(HENTET), vurdert=False)
         html = klient.get("/").data.decode("utf-8")
         # Story 8.34: tallet er aksjene med kurs siste dag (31.10), bare KOG.
-        assert "Oslo Børs · 30.10 · 1 aksje" in _synlig(html)
-        assert "skilte seg ut fredag</h1>" in html
+        assert "Oslo Børs · 31.10 · 1 aksje" in _synlig(html)
+        assert "skilte seg ut lørdag</h1>" in html
 
     def test_ingen_over_terskelen_gir_0_og_ingen_setning_hos(self, klient):
         _lagret("KOG", 0.0, 1, 0, 0)

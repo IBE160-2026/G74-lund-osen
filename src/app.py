@@ -149,7 +149,6 @@ from markedsoversikt import (
     periodeendring,
     rader_som_venter,
     rader_uten_data,
-    sidens_dato,
     sidens_tidsstempel,
     sorter,
     sorter_fr102,
@@ -1315,7 +1314,12 @@ def _tabellsiden(aktiv: str):
         rader=rader,
         hovedindeks=hovedindeks,
         indeks_feilet=indeks_feilet,
-        dato=valg.dag if annen_dag else sidens_dato(rader),
+        # Story 8.34 (gruppens svar 07.12 kl. 08:45, GT2): dagen i overskriften
+        # og linja under er tabellens siste dag, den tallene og forklaringslinja
+        # gjelder, og ikke lenger den eldste dagen blant radene (8.0, svar 5).
+        # En aksje som henger etter, telles som «mangler kurs» og viser datoen
+        # sin i raden (egne_dager). Tidspunktet i stripa er fortsatt det eldste.
+        dato=valg.dag if annen_dag else siste_dagen,
         hentet=sidens_tidsstempel(rader),
         eget=eldre_enn_nyeste(rader),
         # Gruppens svar 03.11 kl. 14:28: en rad med eldre dag viser datoen sin.

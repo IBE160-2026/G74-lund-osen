@@ -566,6 +566,11 @@ def sidens_dato(rader: list[Rad]) -> date | None:
     er»): siden skal aldri se ferskere ut enn den er, og datoen skal ikke
     avhenge av sorteringen. Foer 8.0 sto datoen til den foerste raden, altsaa
     den med sterkest signal. None uten rader.
+
+    Story 8.34 (gruppens svar 07.12 kl. 08:45, GT2): overskriften og linja
+    under på oversikten bruker ikke lenger denne, men tabellens siste dag,
+    den tallene og forklaringslinja gjelder (app.sidens_siste). Regelen
+    gjelder fortsatt kursdagen bak «nye kurser fra …» i stripa.
     """
     return min((rad.dato for rad in rader), default=None)
 
