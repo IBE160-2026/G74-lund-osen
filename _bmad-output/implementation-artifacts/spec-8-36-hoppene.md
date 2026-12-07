@@ -119,8 +119,9 @@ hoppet, er målt. Demoen henter aldri fra nettet.
 ## Det som gjøres
 
 - **Ett sted å lande ved tabellen: `#aksjetoppen`.** På oversikten står id-en
-  ved overskriften «Aksjene» og knappene «Alle» og «Min liste», rett over
-  tabellen. H1, H2, H3 og H5 går dit på begge sidene, så overskriften,
+  på en del rundt overskriften «Aksjene» og knappene «Alle» og «Min liste»,
+  rett over tabellen. Den står på en egen `div` rundt `div.aksjetopp` og ikke
+  på `div.aksjetopp` selv, så linjene 8.34 endrer, står urørt. H1, H2, H3 og H5 går dit på begge sidene, så overskriften,
   knappene, linja «Sortert på …» og toppen av tabellen står i vinduet etter
   hoppet, likt hver gang. `#aksjetoppen` får 16 px luft over, som de andre
   ankrene. Id-en `aksjene` blir stående på tabellen, fordi stilen, skriptet og
@@ -179,10 +180,69 @@ hvis …». Testene i nettleseren bruker Edge eller Chrome uten hode, som
 `tmp_path` (regel 22). Ingen test gjør nettkall (AD-8). Antallet som feilet
 før rettingen, føres under «Det som ble gjort».
 
+## Det som ble gjort (07.12)
+
+- **Testene:** `tests/test_hoppene_8_36.py` har 65 tester. 56 feilet før
+  rettingen (`187370d8`), og 9 vokter det som alt holdt: stjernen når raden
+  står, tallene på knappene, at hvert anker finnes, og periodeknappene,
+  bryterne, månedspilene og stjernen i nettleseren. Én av de 9 er hoppet fra
+  «Alle» til «Min liste» på oversikten med basen til den ekte versjonen ved
+  1280 px, der knappene alt sto i vinduet på 900 px som testene bruker. Etter
+  rettingen (`86b0d523`) består alle 65.
+- **Rettingen** (`86b0d523`): `src/templates/index.html`, `src/app.py`
+  (konstanten `AKSJETOPPEN` og omdirigeringen etter stjernen),
+  `src/static/stil.css` (`#aksjetoppen` i regelen for luft over ankeret, der
+  `#visvalget` sto), `src/hjelpetekster.py` (steget «Aksjene dine» peker på
+  `aksjene-dine`) og `docs/hjelp.md`. Ingen endring i `hjelp.js`.
+- **Min liste:** `div#aksjene-dine` går rundt `div.aksjetopp#aksjetoppen`
+  (overskriften «Aksjene» og knappene), linja «Sortert på …» og tabellen. Uten
+  tabell lukkes delen etter avsnittet «Ingen aksjer i Min liste ennå».
+  `div.listetopp` har bare overskriften igjen. Reglene i `stil.css` for
+  `.listetopp nav.visvalg` står urørt og treffer ikke lenger noe.
+- **Testene som låste de gamle ankrene,** er rettet i samme commit:
+  `test_app.py`, `test_funnene_8_23.py`, `test_funnene_8_2b.py`,
+  `test_min_liste.py`, `test_periodevalget_min_liste_boersometer.py`,
+  `test_periodevalget_oversikten.py`, `test_rettingene_9_18.py`,
+  `test_utseende.py` og `test_vis_meg_rundt_8_26.py`. De sier nå
+  `#aksjetoppen` der de sa `#aksjene` eller `#visvalget` i en lenke, og at
+  valget i Min liste står over tabellen og ikke ved tittelen.
+- **Avtrykkene** i `tests/test_docker.py` er regnet ut på nytt. Bildene i
+  `docs/appen/` er ikke tatt på nytt, så bildene av Min liste viser knappene
+  ved overskriften øverst til bildene tas helt til slutt.
+- **Målt i demoen etter rettingen,** med de samme trykkene som før: etter
+  «Alle», «Min liste», «Standard rekkefølge» og stjernen som tar raden bort,
+  står begge knappene helt i vinduet, 17 px fra toppen ved 1280 px på begge
+  sidene og ved 390 px i Min liste, og 69 px fra toppen ved 390 px på
+  oversikten, der knappene står under overskriften med tallet. Etter en
+  sortering står kolonnenavnet 119–198 px fra toppen. I omvisningen går ringen
+  i «Aksjene dine» rundt overskriften, knappene og tabellen, og knappene står
+  i vinduet ved 390 px. Sorteringen på Signalstyrke og Retning ved 390 px står
+  fortsatt utenfor vinduet sidelengs (spørsmål 1).
+- **Den ekte versjonen** er ikke startet. Testene bygger basen til den ekte
+  versjonen under `tmp_path` og måler de samme sidene som i demoen.
+
+### Det som møter 8.34 når main flettes inn
+
+Prøvd med en treveis fletting av filene mot `story-8-34-aksjer-som-venter`
+07.12: `index.html`, `app.py`, `stil.css` og `hjelpetekster.py` flettes uten
+konflikt. Disse møtes, fordi begge storyene fører seg på samme sted:
+
+- `docs/hjelp.md`: `updated`, og avsnittet om knappene øverst (én lang linje).
+  Her er endringen bare at valget i Min liste «står rett over tabellen, ved
+  overskriften «Aksjene», som på oversikten» i stedet for «til høyre for
+  tittelen».
+- `epics.md`, `sprint-status.yaml` og `docs/skjermene.md`: storyene står etter
+  8.33 i begge grenene. Tallet øverst i `skjermene.md` og «De N andre» i
+  `docs/vurderingsmatrise.md` må telles på nytt.
+- `tests/test_docker.py`: avtrykkene må regnes ut på nytt etter flettingen.
+- Etter 8.34 har overskriften «Aksjene» på oversikten ikke tallet, så
+  knappene får plass ved siden av den også ved 390 px, som i Min liste nå.
+
 ## Bevis
 
 Skjermbilder av demoen etter hvert hopp, i bredt (1280 × 800) og smalt
-(390 × 760) vindu, før og etter rettingen. De ligger utenfor repoet til
+(390 × 760) vindu, før og etter rettingen: 76 bilder før og 76 etter, ett per
+trykk og bredde, med målingen ved siden av. De ligger utenfor repoet til
 gruppen har sett dem: bildene i `docs/appen/` tas helt til slutt (gruppens
 svar 07.12 kl. 08:45 på spørsmål 5 i 8.34, i `docs/ai-prompts/2026-12-07.md`).
 
@@ -236,10 +296,10 @@ svar 07.12 kl. 08:45 på spørsmål 5 i 8.34, i `docs/ai-prompts/2026-12-07.md`)
 ## Kontroll
 
 - [x] Spesifikasjonen er første commit på grenen
-- [ ] Testene feiler før rettingen
-- [ ] AK1–AK8 har hver minst én test, og testene består etter rettingen
-- [ ] Skjermbilder av demoen, bredt og smalt, før og etter
-- [ ] Avtrykkene i `tests/test_docker.py` er regnet på nytt
+- [x] Testene feiler før rettingen (56 av 65; de 9 andre vokter det som alt holdt)
+- [x] AK1–AK8 har hver minst én test, og testene består etter rettingen (65 av 65)
+- [x] Skjermbilder av demoen, bredt og smalt, før og etter (utenfor repoet)
+- [x] Avtrykkene i `tests/test_docker.py` er regnet på nytt (bildene er ikke tatt på nytt)
 - [ ] `ruff check` og `ruff format --check` er grønne
 - [ ] `uv run pytest` og `uv run pytest --dokumentene` er grønne
 - [ ] Gjennomgangen med fire roller
