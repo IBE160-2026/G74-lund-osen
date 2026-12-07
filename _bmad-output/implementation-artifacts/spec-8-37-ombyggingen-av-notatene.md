@@ -1,0 +1,710 @@
+---
+title: 'Story 8.37: Ombyggingen av notatene'
+type: 'feature'
+created: '2026-12-07'
+updated: '2026-12-07T08:52'
+status: 'draft'
+route: 'dispatch'
+baseline_commit: '947eaed5'
+context:
+  - '{project-root}/CLAUDE.md'
+  - '{project-root}/_bmad-output/implementation-artifacts/spec-8-21-egne-notater-paa-aksjesiden.md'
+  - '{project-root}/_bmad-output/implementation-artifacts/spec-8-24-notatene-to-ting.md'
+  - '{project-root}/_bmad-output/implementation-artifacts/spec-8-27-mine-notater-i-panel.md'
+  - '{project-root}/docs/ux-logg.md'
+  - '{project-root}/docs/brukertest.md'
+---
+
+Skrevet 07.12 kl. 08:48 (`date`) etter instruksjonen kl. 00:44 og gruppens svar
+kl. 00:48 i `docs/ai-prompts/2026-12-07.md`. Spesifikasjonen er første commit
+på grenen `story-8-37-ombyggingen-av-notatene`, som står på `947eaed5`.
+**Ingenting er bygget:** ingen kode, ingen tester og ingen migrasjonsfil.
+Instruksjonen sier at arbeidet stopper etter spesifikasjonen med spørsmålene
+til gruppen, og at det bygges først når de er besvart. Numrene 8.34, 8.35 og
+8.36 er i bruk på andre grener, så storyen har 8.37.
+
+Bakgrunnen er U145 og U146 i `docs/ux-logg.md`, fra brukertest 2 05.12:
+testpersonen forsto ikke tenkt kjøp og tenkt salg og så ikke verdien i det,
+og det var ikke tydelig at notatet måtte lagres med knappen.
+
+## Storyen
+
+Som **bruker som skriver ned hva jeg tenker om en aksje** vil jeg ha ett kort
+per aksje der jeg kan legge til en linje senere, og se signalet den dagen jeg
+skrev og signalet nå, så jeg kan komme tilbake og se hva som skjedde etterpå,
+uten knapper jeg ikke forstår.
+
+Gruppens ord 03.12: «legge inn aksje, skrive noe tekst og så velge knapp».
+
+## Det gruppen har avgjort
+
+Alt i denne delen står i instruksjonen kl. 00:44 eller svaret kl. 00:48.
+Der de to spriker, gjelder svaret kl. 00:48.
+
+| Nr. | Avgjørelsen | Kilden i instruksjonen |
+|---|---|---|
+| G1 | Tenkt kjøp og tenkt salg fjernes helt: knappene, «Etterpå» for kjøpet og varselet om et åpent kjøp når en aksje fjernes. Notatet med fritekst og «Etterpå» for aksjen og hovedindeksen blir. | gruppens svar 05.12 kl. 15:54 |
+| G2 | Ved skrivefeltet, i notatpanelet og på aksjesiden, står «Lagre notatet» og «Lagre og følg med». «Følg med» setter stjerne på aksjen i Min liste, og det trengs ingen nye data. Det må være tydelig at notatet lagres med knappen (U146). | gruppens svar 03.12 kl. 22:38–22:41, med endringene 05.12 |
+| G3 | Notatene på samme aksje samles i ett kort. En knapp legger til en ny linje med dato. Den første teksten står uendret. Det trengs en ny tabell og en migrering. | samme |
+| G4 | Knappen heter «Legg til», ikke «Tilføy». | gruppens svar 07.12 kl. 00:48 |
+| G5 | «Etterpå» regnes fra det første notatet, og hver linje som er lagt til, viser datoen sin. | gruppens svar 05.12 kl. 23:24 |
+| G6 | Hver linje viser signalet den dagen den ble skrevet: retningen, T/B/I og «x av 3», med de samme merkene som ellers. Ingen nye data lagres; signalet hentes fra vurderingene for datoen. | gruppens svar kl. 23:27 |
+| G7 | Nederst i kortet står «Signalet nå:», ikke «Siste børsdag». | gruppens svar 07.12 kl. 00:48 |
+| G8 | Kortet viser signalet notatdagen og siste børsdag, og én setning sier hvorfor. | gruppens svar 05.12 kl. 15:52 |
+| G9 | «Slett» spør først, som i dag, og sletter notatet med tilleggene. | instruksjonen kl. 00:44 |
+| G10 | Omvisningens steg «Mine notater» åpner panelet, ringen går rundt panelet, og panelet lukkes når man går videre. Teksten: «Mine notater: Trykk her for å åpne notatene dine i kanten av siden, uansett hvor du er i appen. Der ser du alle notatene, og kan skrive et nytt. Notatene lagres bare på denne maskinen.» | gruppens funn kl. 23:28 og svar kl. 23:30 |
+| G11 | Omvisningens steg om notatene på aksjesiden: «Skriv ned hva du tenker om aksjen. Kom tilbake senere, så ser du hva som skjedde etterpå.» | gruppens svar 07.12 kl. 00:48 |
+| G12 | Teksten under «Notater» i Innstillinger rettes, så den ikke nevner tenkt kjøp eller salg. | svaret kl. 23:36 |
+| G13 | Migreringen når den ekte basen først når gruppen starter den ekte versjonen på nytt, og gruppen får beskjed før det, så de tar en kopi av basen først. | steg 3 i instruksjonen. Se punkt 12 under «Det som er slått opp» og spørsmål 4: koden gjør noe annet. |
+
+Rådet anbefalte svarene, står det i instruksjonen. Datoen for svarene
+kl. 23:27, 23:28, 23:30 og 23:36 står ikke i instruksjonen; de står etter
+svaret 05.12 kl. 23:24.
+
+**Bildet `notatkort-forslag.png` (A) er ikke funnet.** Instruksjonen viser til
+det for G6. Det ligger ikke i scratchpad, og `git ls-files` har ingen fil med
+«notatkort» eller «forslag» i navnet utenom spesifikasjoner og en test for
+designforslaget. Oppsettet under følger derfor bare teksten i instruksjonen,
+og ingenting her beskriver bildet (regel 11). Se spørsmål 19.
+
+## Det som er slått opp
+
+Slått opp 07.12 på `947eaed5`, før noe ble skrevet (regel 3). Den ekte basen
+`data/db/ose.db` er ikke lest.
+
+1. **Tabellene** står i `src/migrasjoner/0012_notat.sql`. `notat` (linje 13):
+   `id`, `symbol`, `dato`, `tekst` (1–280 tegn) og `laget`, med indeksen
+   `notat_symbol` (linje 24) og to triggere som avviser et symbol utenfor
+   `aksje` (linje 26 og 33). `tenkt_kjoep` (linje 50): én rad per notat
+   (`notat` er `UNIQUE`), med kjøpet, salget og sjekkene ved trykket, indeksen
+   `tenkt_kjoep_ett_aapent` (linje 71) og to triggere som krever et notat for
+   samme aksje (linje 74 og 81). Triggeren `notat_slett_tenkt_kjoep`
+   (linje 89) sletter kjøpet når notatet slettes. `notatvalg` (linje 99) har
+   bryteren «Notater».
+2. **Siste migrasjon er `0016_eksdato.sql`.** Ingen gren, lokal eller på
+   origin, har en fil med nummer 0017 eller høyere (sjekket med
+   `git ls-tree` for alle grenene 07.12 kl. 08:44). Neste ledige nummer er
+   **0017**.
+3. **Porten og lageret.** `src/notater.py`: `Notat` (linje 28–34),
+   `Notatlager` med `notater`, `skriv` og `slett` (linje 37–50), `rens` med
+   grensen `MAKS_TEGN = 280` (linje 21 og 53–65), `MinneNotatlager`
+   (linje 73–100), og fra linje 103 `TenktKjoep` og `kontroller_sjekker`.
+   `SqliteNotatlager` står i `src/lagring_sqlite.py` linje 951–1047, med
+   `alle_notater`, `kjoepene`, `noter_kjoep` og `noter_salg` fra linje 999.
+   Et notat kan slettes, men ikke endres.
+4. **«Etterpå»** står i `src/etterpaa.py`: `bygg_etterpaa` (linje 69–104) gir
+   endringen i aksjen og hovedindeksen fra notatdagen til siste dag med kurs,
+   og signalet som er lagret for de to dagene (`paa_dagen` og `paa_siste`),
+   lest med `_dag` fra `historikk.py` og aldri regnet (AD-7). Fra linje 107
+   står `Handelen` og `bygg_handelen` for det tenkte kjøpet.
+5. **Rutene** i `src/app.py`: `_notatpanelet` (linje 1700–1738),
+   `POST /notat` (1741–1763), `_notatene` (1766–1795), `_kan_kjoepe`
+   (1798–1804), `_Notatet` (1807–1824), `_alle_notatene` (1827–1893),
+   `POST /aksje/<symbol>/notat` (1967–1983), `…/notat/slett` (1986–2025),
+   `_sjekkene_paa_siden`, `_sluttkursen_etter` og `_handelen` (2028–2097),
+   `…/notat/kjoep` (2100–2106) og `…/notat/salg` (2109–2113). Rutene som
+   skriver, står i `_SKRIVERE` (linje 430–432).
+6. **Varselet om et åpent kjøp når en aksje fjernes** står fire steder:
+   `fjern_egen` i `src/app.py` (linje 2958–2967) viser
+   `bekreft_fjern.html` (teksten på linje 12 der), `_aapne_kjoep`
+   (linje 2975–2995), kontekstprosessoren `_aapne_tenkte_kjoep`
+   (linje 3010–3014), `ferdig_liste.html` linje 22–23 og `folg.html`
+   linje 29.
+7. **Malene.** `_notat.html` viser ett notat: dagen og teksten (linje 35–36),
+   «Etterpå» med aksjen, hovedindeksen og signalet de to dagene
+   (linje 37–47), det tenkte kjøpet (linje 48–71) og knappene «Noter et
+   tenkt kjøp», «Noter et tenkt salg» og «Slett» (linje 72–82).
+   `aksje.html` linje 506–552 har delen «Mine notater» med ingressen
+   (linje 517), skjemaet med «Lagre notatet» (linje 526–533), de to nyeste
+   notatene og «Vis alle (N)». `index.html` linje 409–426 har alle notatene
+   nederst i Min liste. `_notatpanel.html` har de to skjemaene i panelet, på
+   aksjesiden (linje 30–38) og med valg av aksje (linje 41–53), begge med
+   «Lagre notatet». `bekreft_slett_notat.html` spør «Slett notatet?» og sier
+   om et tenkt kjøp slettes også. Signalet vises med makroene
+   `retningspille`, `brikker` og `styrke` fra `_brikker.html`
+   (`_notat.html` linje 11–13), de samme som i «Signalet dag for dag».
+8. **Innstillinger.** Teksten under bryteren står i `innstillinger.html`
+   linje 51: «Dine egne notater på aksjesiden, samlet nederst i Min liste.
+   Under hvert notat står hva aksjen og hovedindeksen gjorde etterpå, på kurs
+   justert for utbytte, og et tenkt kjøp eller salg får den neste
+   sluttkursen appen henter. Appen sier aldri om noe var riktig. Av skjuler
+   notatene, men sletter ingenting.»
+9. **Omvisningen.** `src/hjelpetekster.py` har steget for knappen «Mine
+   notater» (`NOTATSTEGET`, linje 919–923, med en egen utgave for demoen),
+   steget «Notatene» på aksjesiden (`NOTATENE_AKSJESIDEN`, linje 935, brukt
+   på linje 1051) og i Min liste (`NOTATENE_MIN_LISTE`, linje 936, brukt på
+   linje 1004), og steget for bryteren i Innstillinger (linje 1064–1068).
+   Steget for knappen merker knappen (`NOTATKNAPP`) og åpner ikke panelet.
+   Panelet finnes bare fra 1056 px (`NOTATPANEL` i `src/static/hjelp.js`
+   linje 378–411 og skriptet fra linje 886); smalere er knappen en lenke til
+   notatene i Min liste.
+10. **Stjernen.** `POST /min-liste/merk` (`src/app.py` linje 2524) skriver
+    `min_liste` gjennom `SqliteMinlistelager.merk`
+    (`src/lagring_sqlite.py` linje 905). Webserveren fra main skriver alt
+    både merkingen og notatene (regel 22), så «Lagre og følg med» skriver
+    ingen ny tabell.
+11. **Demoen.** `DEMONOTATER` i `src/demo.py` (linje 185–213) har fire
+    oppdiktede notater: to på samme aksje, det ene med et avsluttet tenkt
+    kjøp, ett på en annen aksje med et åpent tenkt kjøp og en tekst som
+    nevner det, og ett uten. `skriv_demonotatene` står på linje 325–340.
+12. **Hvem som migrerer basen.** `aapne_base` i `src/lagring_sqlite.py`
+    (linje 94–127) kjører `migrer()` som standard, og docstringen sier at
+    hentingen gjør det, og webserveren én gang per prosess. `fetch_prices.py`
+    åpner basen slik (blant annet linje 671 og 2251). `start/kveldshenting.ps1`
+    flytter jobbens arbeidskopi til commiten origin/main hadde ved midnatt
+    (linje 128–153) og kjører så `fetch_prices.py` (linje 302–305). **Den
+    første kveldsjobben etter midnatten etter flettingen migrerer altså den
+    ekte basen, også om ingen har startet den ekte versjonen på nytt.** Det
+    stemmer ikke med G13. En webserver som kjører eldre kode mot en base som
+    er migrert, avvises av `_krev_siste_versjon` (linje 139–171, «Basen er
+    nyere enn koden»). Dette er lest i koden, ikke prøvd. Se spørsmål 4.
+13. **Kravene.** FR-208 (notatene med «Etterpå») og FR-209 (tenkte kjøp og
+    salg ved et notat) står i `prd.md` på linje 896 og 929, med tre rader i
+    tabellen i §2 (linje 251–253, den tredje er «Et tenkt salg uten et tenkt
+    kjøp først», «senere») og setningen på linje 286–288. UJ-2 (linje 151) og
+    SM-10 (linje 1899) hviler på begge. `prd-sporing.md` har radene på
+    linje 76–77 og sier på linje 150 at numrene FR-201–FR-209 går uten hull.
+    `tests/test_prd_9_11.py` linje 211 krever at FR-208 og FR-209 finnes som
+    krav. FR-108 er et krav som er tatt bort og står med teksten «Tatt bort
+    etter gruppens ønske» og raden «tatt bort» i sporingen.
+14. **Hjelpen.** `docs/hjelp.md` har «Hva er «Mine notater»?» på
+    linje 226–234: fire avsnitt, der det tredje (linje 232) bare handler om
+    tenkte kjøp og salg, og det første og fjerde nevner dem.
+15. **Brukertesten.** Oppgave E i `docs/brukertest.md` (linje 115) er «Skriv
+    et notat og et tenkt kjøp på en aksje.» Testen ble tatt 05.12, og svarene
+    står på linje 209–216.
+16. **Det dagsfila sier om basen.** Utført-linja 06.12 kl. 13:38 i
+    `docs/ai-prompts/2026-12-06.md` sier at basen ble lest med `mode=ro` da,
+    at notatene var tre, og at ingen tenkte kjøp sto. Det er ikke lest på
+    nytt her, og det kan ha kommet til noe siden.
+17. **Andre filer som nevner tenkt kjøp eller salg,** funnet med `git grep`:
+    `README.md` linje 104, `docs/appen/bilder.md` (fem steder),
+    `docs/skjermene.md` (fem), `docs/heuristisk-evaluering.md` (fem),
+    `EXPERIENCE.md` i UX-designet (elleve), `CLAUDE.md` regel 22 (én), og
+    testene i lista under «Testene».
+
+## Det som gjøres
+
+Nummereringen følger instruksjonen. Der et valg står åpent, står forslaget
+her, og spørsmålet nederst.
+
+### A. Tenkt kjøp og tenkt salg fjernes (G1)
+
+- Rutene `POST /aksje/<symbol>/notat/kjoep` og `…/notat/salg` tas bort, med
+  `_handelen`, `_sjekkene_paa_siden`, `_sluttkursen_etter`, `_kan_kjoepe` og
+  feltene `handelen`, `kan_kjoepe`, `siste_dag`, `kan_handle` og `merknad` i
+  `_Notatet`. En forespørsel til de to adressene gir 404.
+- `TenktKjoep`, `kontroller_sjekker`, `Handelen`, `bygg_handelen`,
+  `brikkene`, `kjoepene`, `noter_kjoep` og `noter_salg` tas bort.
+- I malene tas bort: delen `div.tenkt` og de to knappene i `_notat.html`,
+  linjene om at et tenkt kjøp eller salg ikke kan noteres (`aksje.html`
+  linje 536, `index.html` linje 418, `_notatpanel.html` linje 59), og
+  setningene om kjøpet i `bekreft_slett_notat.html`.
+- Varselet når en aksje fjernes, tas bort: `bekreft_fjern.html`,
+  `_aapne_kjoep`, `_aapne_tenkte_kjoep`, avsnittet i `ferdig_liste.html` og
+  linja i `folg.html`. `POST /fjern` fjerner da uten å spørre, som for en
+  aksje uten kjøp i dag.
+- Tabellen `tenkt_kjoep` og radene i den: se «Migreringen» og spørsmål 3.
+
+### B. Knappene ved skrivefeltet (G2)
+
+- Skjemaet for et nytt notat har to knapper: «Lagre notatet» og «Lagre og
+  følg med», på aksjesiden og i begge skjemaene i panelet.
+- «Lagre og følg med» lagrer notatet og setter stjernen på aksjen i
+  `min_liste`, i samme transaksjon. Har aksjen alt stjerne, lagres bare
+  notatet. Ingen ny tabell og ingen nye data.
+- Tydelig lagring (U146), forslag (spørsmål 9): en linje ved feltet, og en
+  kvittering på siden etter lagring.
+
+### C. Ett kort per aksje, med «Legg til» (G3, G4)
+
+- Notatene på samme aksje står i ett kort. Kortet har det første notatet,
+  med dagen og teksten uendret, og under det linjene som er lagt til, den
+  eldste først, hver med datoen sin.
+- «Legg til» legger en ny linje i kortet. Linja har høyst 280 tegn og renskes
+  som et notat i dag (`rens`).
+- En ny tabell holder linjene. Det første notatet står i `notat` som i dag.
+- Hva «ett kort» betyr når en aksje alt har flere notater, og om en aksje
+  kan ha mer enn ett kort, er spørsmål 1 og 2.
+
+### D. «Etterpå» fra det første notatet (G5)
+
+- «Etterpå» i kortet regnes fra dagen for det første notatet til siste dag
+  med kurs for aksjen, for aksjen og hovedindeksen, som `bygg_etterpaa` gjør
+  i dag. En linje som legges til, flytter ikke dagen.
+
+### E. Signalet ved hver linje, og «Signalet nå:» (G6, G7, G8)
+
+- Ved det første notatet og ved hver linje står signalet som er lagret for
+  dagen linja har: retningspillen, T, B og I og styrken «x av 3», med
+  makroene fra `_brikker.html`, og merket «i ettertid» der dagen har det.
+  Signalet leses fra `vurdering` og regnes aldri (AD-7, FR-408).
+- Har dagen ingen vurdering, står «–» med grunnen, som i dag
+  (`_notat.html` linje 12).
+- Nederst i kortet står «Signalet nå:» med signalet for siste dag med kurs
+  for aksjen.
+- Én setning sier hvorfor de to står der. Ordlyden er spørsmål 10.
+
+### F. «Slett» (G9)
+
+- «Slett» står én gang i kortet og spør først på siden «Slett notatet?».
+  Ingenting slettes før svaret. Etter «Slett» er det første notatet og alle
+  linjene borte.
+
+### G. Omvisningen (G10, G11)
+
+- Steget «Mine notater» åpner panelet, ringen går rundt panelet, og panelet
+  lukkes når brukeren går videre, tilbake eller lukker omvisningen.
+- Steget «Notatene» på aksjesiden får teksten i G11.
+
+### H. Innstillinger (G12)
+
+- Teksten under bryteren mister leddet om tenkt kjøp og salg.
+
+## Akseptkriteriene
+
+Tekstene merket **fast** er gruppens ord. De som er merket **forslag**, blir
+gjeldende når gruppen har svart på spørsmålet som står ved dem.
+
+### Skjemaet for et nytt notat
+
+1. Skjemaet på aksjesiden har ledeteksten «Notatet får datoen ⟨ukedag⟩
+   ⟨dato⟩.» og «Høyst 280 tegn.», som i dag, og knappene **«Lagre notatet»**
+   og **«Lagre og følg med»** (fast), i den rekkefølgen. Skjemaene i panelet
+   har de samme to knappene.
+2. Under feltet står: «Notatet lagres når du trykker en av knappene.»
+   (forslag, spørsmål 9).
+3. «Lagre notatet» lagrer notatet og endrer ikke `min_liste`.
+4. «Lagre og følg med» lagrer notatet og gir aksjen stjerne i `min_liste`.
+   Feiler den ene skrivingen, er ingen av dem gjort. Har aksjen alt stjerne,
+   vises ikke knappen (forslag, spørsmål 12).
+5. Etter lagring kommer brukeren tilbake til samme side og sted som i dag
+   (303), og over kortet står «Notatet er lagret.», eller «Notatet er
+   lagret, og ⟨navn⟩ har fått stjerne i Min liste.» (forslag, spørsmål 9).
+6. Et tomt notat, et på over 280 tegn, en dag uten kurs for aksjen og en
+   aksje som er tatt ut av lista, avvises som i dag, og verken notatet eller
+   stjernen skrives.
+
+### Kortet
+
+7. En aksje med notater har ett kort på aksjesiden, i Min liste og i
+   panelet (forslag, spørsmål 1). Kortet har, ovenfra og ned:
+   - det første notatet: «⟨ukedag⟩ ⟨dato⟩», signalet den dagen og teksten, i
+     Min liste og panelet med navnet på aksjen som lenke foran dagen
+   - hver linje som er lagt til, den eldste først: «⟨ukedag⟩ ⟨dato⟩»,
+     signalet den dagen og teksten
+   - «Etterpå»: «Aksjen fra ⟨notatdag⟩ til ⟨siste dag⟩: ⟨prosent⟩» og
+     «Hovedindeksen (⟨symbol⟩) samme dager: ⟨prosent⟩», som i dag, regnet fra
+     dagen for det første notatet
+   - **«Signalet nå:»** (fast) med signalet for siste dag med kurs
+   - feltet og knappen **«Legg til»** (fast), og «Slett»
+8. Teksten i det første notatet er byte for byte den samme før og etter at
+   en linje er lagt til.
+9. «Etterpå» viser de samme tallene før og etter at en linje er lagt til.
+10. Signalet ved en linje er det som står i `vurdering` for dagen linja har.
+    En test bytter kursene etter at vurderingen er lagret, og signalet i
+    kortet er uendret.
+11. Er dagen for det første notatet siste dag med kurs, står «Ingen børsdager
+    med kurs etter notatdagen ennå.», som i dag, og «Signalet nå:» viser det
+    samme signalet som ved notatet.
+12. Over kortene står setningen om hvorfor: «Ved hver linje står signalet den
+    dagen du skrev, og nederst signalet nå, så du ser hva som har endret
+    seg.» (forslag, spørsmål 10).
+13. Ingen tekst i kortet sier at noe var riktig eller galt, står i kroner
+    eller har et ord fra rådlista (NFR-06).
+
+### «Legg til»
+
+14. «Legg til» med en tekst på 1–280 tegn gir en ny linje nederst blant
+    linjene, med dagen fra spørsmål 7 (forslag: dagen siden viser på
+    aksjesiden, ellers siste dag med kurs for aksjen).
+15. En tom linje, en på over 280 tegn, en dag uten kurs og en dag før dagen
+    for det første notatet avvises, og ingenting skrives.
+16. For en aksje som er tatt ut av lista, står kortet, men uten «Legg til»,
+    som skjemaet i dag.
+17. En linje kan ikke endres, og ikke slettes for seg (forslag, spørsmål 8).
+
+### «Slett»
+
+18. «Slett» uten `bekreftet=1` viser siden «Slett notatet?» og skriver
+    ingenting. Siden sier «Notatet om ⟨navn⟩ fra ⟨dato⟩ slettes, og det kan
+    ikke angres.», og med linjer: «Notatet om ⟨navn⟩ fra ⟨dato⟩ og de ⟨N⟩
+    linjene som er lagt til, slettes, og det kan ikke angres.» (forslag; med
+    én linje «og linja som er lagt til»). Knappen heter «Slett», og «Avbryt»
+    går tilbake uten å slette.
+19. Etter «Slett» er raden i `notat` og alle linjene for kortet borte, og
+    ingen andre kort er rørt.
+
+### Tenkt kjøp og salg er borte
+
+20. Ingen side har «Noter et tenkt kjøp», «Noter et tenkt salg», «Tenkt
+    kjøp», «Kjøpsdag», «Salgsdag» eller «venter på sluttkursen».
+21. `POST /aksje/<symbol>/notat/kjoep` og `…/notat/salg` gir 404.
+22. `POST /fjern` for en aksje fjerner uten spørsmålet om et åpent tenkt
+    kjøp, og `ferdig_liste.html` og `folg.html` har ikke avsnittet om det.
+23. Teksten under «Notater» i Innstillinger er: «Dine egne notater på
+    aksjesiden, samlet nederst i Min liste. Under hvert notat står hva aksjen
+    og hovedindeksen gjorde etterpå, på kurs justert for utbytte. Appen sier
+    aldri om noe var riktig. Av skjuler notatene, men sletter ingenting.»
+    Det er teksten i dag uten leddet om tenkt kjøp og salg.
+
+### Omvisningen
+
+24. Steget «Mine notater» har teksten (fast): «Mine notater: Trykk her for å
+    åpne notatene dine i kanten av siden, uansett hvor du er i appen. Der ser
+    du alle notatene, og kan skrive et nytt. Notatene lagres bare på denne
+    maskinen.»
+25. Når steget vises på en skjerm fra 1056 px, er panelet åpent og ringen
+    står rundt panelet. Etter «Neste», «Tilbake», «Lukk» eller Esc er panelet
+    slik det var før steget (forslag, spørsmål 15).
+26. Steget «Notatene» på aksjesiden har teksten (fast): «Skriv ned hva du
+    tenker om aksjen. Kom tilbake senere, så ser du hva som skjedde etterpå.»
+27. Med bryteren «Notater» av er stegene om notatene borte, som i dag.
+
+### Migreringen
+
+28. Se «Migreringen». Etter migreringen finnes hver tekst, hver dato og hvert
+    tidspunkt fra `notat` fra før, i `notat` eller i den nye tabellen, og
+    antallet er det samme.
+
+## Migreringen
+
+**Nummeret:** `src/migrasjoner/0017_notatlinje.sql`. Kommer en annen gren med
+0017 først til main, får denne neste nummer; løperen stopper på to filer med
+samme nummer (`src/migrering.py` linje 90–93).
+
+**Den nye tabellen (forslag):**
+
+```sql
+CREATE TABLE notatlinje (
+    id INTEGER PRIMARY KEY,
+    notat INTEGER NOT NULL,
+    dato TEXT NOT NULL CHECK (length(dato) = 10 AND date(dato) IS dato),
+    tekst TEXT NOT NULL CHECK (length(trim(tekst)) >= 1 AND length(tekst) <= 280),
+    laget TEXT NOT NULL CHECK (julianday(laget) IS NOT NULL)
+);
+```
+
+med en indeks på `(notat, dato, laget)`, en trigger som avviser en linje uten
+et notat, en som avviser en dag før notatets, en som sletter linjene når
+notatet slettes, og triggere som avviser `UPDATE` av `tekst` og `dato` i
+`notat` og `notatlinje`, så den første teksten ikke kan endres. Symbolet står
+bare i `notat`. Ingen kurs, ingen sjekker og intet signal lagres (G6).
+
+**Notatene som finnes (forslag, spørsmål 1 og 2):** for hver aksje blir det
+eldste notatet (lavest `dato`, så `laget`, så `id`) stående i `notat` som
+kortets første. De andre notatene på samme aksje flyttes til `notatlinje` med
+sin egen `dato`, `tekst` og `laget`, og slettes fra `notat`. Så får `notat`
+en unik indeks på `symbol`, så basen selv holder på ett kort per aksje. Ingen
+tekst endres, og ingen tekst går tapt. Det som endrer seg for brukeren, er at
+«Etterpå» for de senere notatene ikke lenger regnes fra deres egen dag, men
+fra dagen for det første; signalet den dagen de ble skrevet, står fortsatt
+ved dem.
+
+**De tenkte kjøpene og salgene som finnes (forslag, spørsmål 3):** tabellen
+`tenkt_kjoep` og radene i den blir stående urørt, og ingen side leser dem.
+Triggeren `notat_slett_tenkt_kjoep` fjernes i 0017 før notatene flyttes,
+ellers ville flyttingen slettet kjøpet ved et notat som blir en linje. Ingen
+rad slettes av migreringen. Vil gruppen ha tabellen bort, er det en egen
+migrasjon etter et eget svar. Dagsfila 06.12 sier at basen ikke hadde tenkte
+kjøp kl. 13:38 (punkt 16 over); migreringen bygger ikke på det.
+
+**Migrasjonsfila er ren SQL,** uten `BEGIN` og `COMMIT`; løperen kjører hver
+fil i én `BEGIN IMMEDIATE`-transaksjon (`src/migrering.py` linje 95–98), så
+flyttingen enten skjer helt eller ikke i det hele tatt.
+
+**Når den ekte basen migreres.** G13 sier at det skjer når gruppen starter
+den ekte versjonen på nytt. Koden sier at kveldsjobben også migrerer
+(punkt 12). Forslaget i spørsmål 4: gruppen får beskjed **før flettingen**,
+tar kopien, og sier fra; først da flettes storyen. Byggingen starter ikke den
+ekte versjonen og rører ikke kveldsjobben, basen eller databasekopiene
+(steg 4 i instruksjonen).
+
+**Hvordan migreringen prøves uten den ekte basen:**
+
+1. Bygges i egen worktree (`../G74-lund-osen-8-37`), fordi appen som kjører
+   fra repo-mappa, lastes på nytt ved en checkout og kunne migrert basen
+   (regel 22).
+2. En test lager en base i `tmp_path` med migrasjonene 0001–0016 (en
+   midlertidig katalog med de seksten filene), fyller den med oppdiktede
+   aksjer og notater, og kjører så `migrer()` mot hele katalogen. Basen
+   dekker: en aksje med ett notat, en med tre notater på ulike dager, to
+   notater samme dag med ulik `laget`, et notat med et åpent tenkt kjøp, et
+   med kjøp og salg, en aksje som er tatt ut, og en base uten notater.
+3. Testen sjekker: hver `(symbol, dato, tekst, laget)` fra før finnes
+   nøyaktig én gang etterpå, i `notat` eller `notatlinje`; det eldste per
+   aksje står i `notat`; `notat` har én rad per aksje; `tenkt_kjoep` har like
+   mange rader som før; en ny `migrer()` gjør ingenting; og en feil midt i
+   fila (en kopi av fila med en setning som feiler til slutt) lar basen stå
+   som før.
+4. Testen åpner aldri `data/db/ose.db`. En vakt i testen feiler hvis stien
+   til testbasen ligger under `data/`.
+5. En prøvekjøring mot en kopi av den ekte basen i en midlertidig mappe, som
+   regel 22 åpner for (lagt til 08.11), gjøres bare hvis gruppen sier ja
+   (spørsmål 5), fordi steg 4 i instruksjonen sier at basen og kopiene ikke
+   skal røres.
+
+## Testene
+
+**Nye tester, som feiler før rettingen** (forslag til fil:
+`tests/test_notatkortet_8_37.py`, og `tests/test_migrering_0017.py` for
+migreringen): akseptkriteriene 1–28, hver med «Ville feilet hvis». I tillegg:
+porten og minneutgaven har samme kontrakt som SQLite-adapteren for kortet og
+linjene; «Lagre og følg med» er én transaksjon; rådordene; og JS-testene for
+omvisningens steg som åpner og lukker panelet (Node, som testene for
+`OMVISNING` og `NOTATPANEL` i dag).
+
+**Eldre tester som må endres eller tas bort:**
+
+| Fil | Hva |
+|---|---|
+| `tests/test_notater.py` (103 tester, 25 med kjøp, salg eller fjerning i navnet) | Testene for tenkt kjøp og salg og for varselet ved fjerning tas bort. Testene for «Etterpå», «Vis alle», skjemaet og «Slett» skrives om til kortet. |
+| `tests/test_notatpanel_8_27.py` (44 tester) | Testene for kjøp i panelet (blant annet linje 385–392 og 678–696) tas bort, og testene for skjemaene får to knapper. Steget i omvisningen (linje 495–497) får den nye teksten. |
+| `tests/test_statusene_9_27.py` | Linje 24 og 262–301 bruker et tenkt kjøp for å prøve teksten ved fjerning. Testene tas bort eller prøver det samme uten kjøpet. |
+| `tests/test_raadordene_9_12.py` | Unntaket `TENKT_HANDEL` (linje 33–45) og testene for det (linje 141 og 146–149) tas bort. Da er «kjøp» og «salg» ikke lenger tillatt i notatene. |
+| `tests/test_rettingene_9_18.py` | Testene for «Slett notatet?» (HE2) og stegene om notatene (HE17) følger de nye tekstene. |
+| `tests/test_vis_meg_rundt_8_26.py`, `tests/test_omvisningen_8_25.py`, `tests/test_hjelpetekster.py`, `tests/test_ux_svarene_9_25.py` | Stegene om notatene: tekst, antall steg og at steget åpner panelet. |
+| `tests/test_innstillinger.py` | Teksten under bryteren. |
+| `tests/test_docker.py` | Avtrykkene bak bildene, bildetekstene som nevner «Slett notatet, kjøpet og salget» (linje 1394, 1907, 2079, 2305 og 2368) og linja om README-en (linje 4406). |
+| `tests/test_demo.py`, `tests/test_kom_i_gang_8_29.py`, `tests/test_maalene_8_31.py` | Det de sier om demonotatene og notatene i Min liste, må leses mot kortet. Ikke lest linje for linje her. |
+| `tests/test_prd_9_11.py`, `tests/test_prd_sporing_9_20.py` | Følger svaret på spørsmål 13 om FR-209. |
+| `tests/test_skjermene_9_26.py` | Tallene øverst på `docs/skjermene.md` følger antall storyer og bilder. |
+
+Tallene i tabellen er talt med `grep` 07.12 og er ikke en gjennomgang av
+hver test. Hele settet kjøres når storyen bygges.
+
+## Det som følger med
+
+- **FR-208** skrives som gjeldende tekst i `prd.md`: kortet, «Legg til»,
+  «Lagre og følg med», signalet ved hver linje, «Signalet nå:» og «Etterpå»
+  fra det første notatet, med konsekvensene. **FR-209:** se spørsmål 13.
+  Radene i §2, setningen på linje 286–288, UJ-2 og SM-10 følger. En
+  Endret-linje for hvert krav føres nederst i `prd-endringslogg.md`, under
+  «Endringer etter 12.11» (regel 19), og `prd-sporing.md` får storyen og de
+  nye testfilene.
+- **Hjelpen:** `docs/hjelp.md`, «Hva er «Mine notater»?», skrives om der
+  teksten står (regel 19): avsnittet om tenkte kjøp og salg tas bort, og
+  kortet, knappene, «Legg til», signalet og «Signalet nå:» forklares.
+  Hjelpetekstene bak «?» i `src/hjelpetekster.py` følger.
+- **Omvisningen:** `NOTATSTEGET`, `NOTATENE_AKSJESIDEN` og
+  `NOTATENE_MIN_LISTE` i `src/hjelpetekster.py`, og skriptet i
+  `src/static/hjelp.js`.
+- **Demoen:** `DEMONOTATER` og `skriv_demonotatene` (spørsmål 18).
+- **Bildene og avtrykkene:** `docs/appen/` (notatene på aksjesiden, i Min
+  liste, panelet og «Slett notatet?», også mobilbildet), `docs/skjermene/`
+  for 8.21, 8.24 og 8.27 slik gruppen har bestemt for de andre (bildene der
+  står til siden tas samlet), og `docs/appen/bilder.md`.
+- **Andre dokumenter:** `README.md` linje 104, `docs/skjermene.md`,
+  `docs/kvalitetssikring.md` (rader for storyen, gjennomgangen og
+  mutantene), `docs/ux-logg.md` (U145 og U146 får hva som ble gjort),
+  `docs/brukertest.md` (spørsmål 17), `EXPERIENCE.md` i UX-designet og
+  `docs/vurderingsmatrise.md`. `ARCHITECTURE-SPINE.md` nevner ikke
+  notatene (sjekket med `grep`), så om den nye tabellen skal inn der,
+  avgjøres ved byggingen.
+- **CLAUDE.md, regel 22:** en linje om den nye tabellen (spørsmål 14).
+- **Eldre spesifikasjoner** (8.21, 8.24 og 8.27) står som historikk og får
+  en Rettet-linje øverst som viser hit.
+
+## Det som ikke gjøres
+
+- Ingen API-kall og ingen modell. Ingen nye data hentes eller lagres om
+  signalet.
+- Notatene deles ikke, eksporteres ikke og får ingen varsler.
+- Panelets plass, bredde og knapper («Flytt», «Lukk») endres ikke.
+- Bryteren «Notater» og tabellen `notatvalg` endres ikke.
+- Den ekte versjonen startes ikke, og kveldsjobben, basen og
+  databasekopiene røres ikke.
+
+## Størrelsen: bør storyen deles?
+
+**Forslag: ja, i tre, bygget og flettet i denne rekkefølgen.**
+
+| Del | Innhold | Migrering |
+|---|---|---|
+| 8.37a | Tenkt kjøp og salg fjernes (A), teksten i Innstillinger (H), FR-209, hjelpen og rådordene | Ingen. Tabellen `tenkt_kjoep` står. |
+| 8.37b | Kortet: den nye tabellen og migreringen, «Legg til», signalet ved hver linje, «Signalet nå:», «Slett» med linjene, de to knappene ved skrivefeltet (B–F), FR-208, demoen, bildene | 0017 |
+| 8.37c | Omvisningen: steget som åpner panelet, og de nye tekstene (G) | Ingen |
+
+Grunnene:
+
+1. **Migreringen kan ikke angres på den ekte basen** uten kopien. Den bør
+   gjennomgås for seg, sammen med kortet som bruker den, og ikke i samme
+   diff som fjerningen av de tenkte kjøpene.
+2. **Fjerningen er stor, men enkel.** Den rører rundt 25 tester i
+   `test_notater.py`, malene og stedene i punkt 6 og 7 under «Det som er
+   slått opp», og mange dokumenter. Uten migrering kan den flettes når som helst, og den svarer
+   alene på U145.
+3. **Omvisningen deler `src/static/hjelp.js` og `src/hjelpetekster.py` med
+   andre grener.** Dagsfila 07.12 sier at ringen i omvisningen fra 8.34 tas
+   «i den nye omvisningen». Steget som åpner panelet, hører hjemme der eller
+   rett etter, så de to ikke bygges mot hverandre.
+4. **Gjennomgangen med fire roller** blir lesbar. Dagsfila 07.12 sier at
+   8.34 ble delt under byggingen.
+
+Ulempen er tre runder med bilder og avtrykk. Forslag: bildene tas én gang,
+etter 8.37b, og 8.37a regner bare avtrykkene på nytt.
+
+Deles storyen ikke, bygges den som én, med migreringen i egen commit.
+Storyen står som én rad (8.37) i `epics.md` og `sprint-status.yaml` til
+gruppen har svart (spørsmål 20).
+
+## Spørsmål til gruppen
+
+Hvert spørsmål har et forslag og en grad. Ingenting bygges før de er
+besvart.
+
+1. **Ett kort per aksje, eller ett kort per notat? (høy)** Instruksjonen
+   sier «Notatene på samme aksje samles i ett kort», og «Slett» sletter
+   «notatet med tilleggene». Det kan leses på to måter: (a) en aksje har
+   høyst ett kort, og alt som skrives om den senere, er linjer i det; eller
+   (b) hvert notat er et kort som kan få linjer, og en aksje kan ha flere
+   kort. *Forslag:* (a), ett kort per aksje, som ordene sier. Vil brukeren
+   begynne på nytt med en ny «Etterpå», sletter de kortet og skriver et nytt
+   notat. Basen holder på det med en unik indeks.
+2. **Notatene som alt finnes på samme aksje. (høy)** Med (a) i spørsmål 1 må
+   migreringen slå dem sammen. *Forslag:* det eldste blir kortets første
+   notat, og de senere blir linjer med sin egen dato. Ingen tekst endres
+   eller går tapt. Det som endrer seg: «Etterpå» for de senere notatene
+   regnes fra dagen for det første, ikke fra deres egen. Alternativet er å
+   la gamle notater stå som hvert sitt kort og bare holde på ett kort per
+   aksje for nye, men da har basen to slags kort.
+3. **De tenkte kjøpene og salgene som står i basen. (høy)** Instruksjonen ber
+   om et spørsmål med forslag. *Forslag:* tabellen `tenkt_kjoep` og radene
+   blir stående urørt, ingen side viser dem, og ingenting slettes av
+   migreringen. Triggeren som sletter kjøpet med notatet, fjernes, så
+   sammenslåingen i spørsmål 2 ikke sletter noe. Vil gruppen ha tabellen
+   bort, tas det i en egen migrasjon etter et eget svar. Alternativet er å
+   slette tabellen nå; da er radene borte for godt utenom i kopien. Dagsfila
+   06.12 sier at basen ikke hadde tenkte kjøp kl. 13:38; basen er ikke lest
+   på nytt.
+4. **Når den ekte basen migreres. (høy)** Instruksjonen sier at migreringen
+   når basen først når gruppen starter den ekte versjonen på nytt. Koden
+   sier noe annet: hentingen migrerer også, og kveldsjobben kjører commiten
+   origin/main hadde ved midnatt. Den første kveldsjobben etter midnatten
+   etter flettingen migrerer altså basen, og en ekte versjon som da kjører
+   eldre kode, viser feilsiden til den startes på nytt. *Forslag:* gruppen
+   får beskjed før **flettingen**, ikke bare før omstarten, tar kopien av
+   basen og sier fra. Først da flettes delen med migreringen, og gruppen
+   starter den ekte versjonen på nytt samme dag, før kveldsjobben.
+5. **Prøvekjøring mot en kopi av den ekte basen før flettingen? (middels)**
+   Regel 22 åpner for en kopi i en midlertidig mappe som slettes etterpå,
+   med samme sha256 for basen før og etter. Steg 4 i instruksjonen sier at
+   basen og databasekopiene ikke skal røres. *Forslag:* ja, én prøvekjøring
+   mot en midlertidig kopi, etter at testene på den oppdiktede basen er
+   grønne. Bare antallene rapporteres (notater før, kort og linjer etter,
+   rader i `tenkt_kjoep`), ikke innholdet (regel 16). Sier gruppen nei,
+   prøves migreringen bare på den oppdiktede basen.
+6. **Hvor «Legg til» står, og hva skjemaet gjør for en aksje som har et
+   kort. (middels)** *Forslag:* «Legg til» er et lite skjema nederst i
+   kortet, med et tekstfelt og knappen, synlig uten skript. På aksjesiden
+   står skjemaet for et nytt notat bare når aksjen ikke har et kort. I
+   panelet utenfor aksjesiden, der aksjen velges i en liste, kan alle
+   aksjene velges; har aksjen et kort, legges teksten til som en linje, og
+   ledeteksten sier det.
+7. **Datoen på en linje som legges til. (middels)** *Forslag:* som for et
+   notat i dag: dagen siden viser på aksjesiden, og siste dag med kurs for
+   aksjen i Min liste og i panelet. Dagen må ha kurs, og kan ikke være før
+   dagen for det første notatet; da står en setning i stedet for feltet:
+   «En linje kan ikke få en dag før notatet. Velg ⟨dato⟩ eller senere.»
+   Alternativet er at en linje alltid får siste dag med kurs, uansett hvilken
+   dag siden viser.
+8. **Kan én linje slettes for seg? (middels)** Instruksjonen sier bare at
+   «Slett» sletter notatet med tilleggene. *Forslag:* nei. En linje kan
+   verken endres eller slettes for seg, som et notat i dag ikke kan endres.
+   En skrivefeil rettes med en ny linje. Ulempen: én feil linje kan bare
+   fjernes ved å slette hele kortet.
+9. **Hvordan det blir tydelig at notatet lagres med knappen (U146).
+   (middels)** *Forslag:* to ting, begge uten skript: setningen «Notatet
+   lagres når du trykker en av knappene.» under feltet, og kvitteringen
+   «Notatet er lagret.» over kortet når siden kommer tilbake, eller «Notatet
+   er lagret, og ⟨navn⟩ har fått stjerne i Min liste.» etter «Lagre og følg
+   med». En advarsel fra nettleseren når siden forlates med tekst i feltet,
+   foreslås ikke, fordi den krever skript og kan oppleves som mas.
+10. **Setningen som sier hvorfor signalet står to steder (G8). (middels)**
+    Ordlyden er ikke gitt. *Forslag:* «Ved hver linje står signalet den
+    dagen du skrev, og nederst signalet nå, så du ser hva som har endret
+    seg.» Den står én gang over kortene, i ingressen på aksjesiden, i Min
+    liste og i panelet, ikke i hvert kort.
+11. **«Signalet nå:» for en aksje der siste dag med kurs ikke er siste
+    børsdag. (lav)** En aksje som er tatt ut av lista, har et gammelt signal
+    som siste. *Forslag:* da står dagen med: «Signalet siste dag med kurs,
+    ⟨ukedag⟩ ⟨dato⟩:». Ellers står bare «Signalet nå:».
+12. **«Lagre og følg med» når aksjen alt har stjerne, og navnet. (lav)**
+    *Forslag:* knappen vises ikke for en aksje som alt har stjerne, og ved
+    «Legg til» står den ikke. Merk: «Følg med» ligner på «Følg» i «Følg en
+    aksje», som betyr at appen henter kurser for aksjen, og brukertest 2
+    viste at stjernen og «Følg» blandes (U148). Kvitteringen i spørsmål 9
+    sier derfor «stjerne i Min liste».
+13. **FR-209 i PRD-en. (middels)** Kravet handler bare om tenkte kjøp og
+    salg. `tests/test_prd_9_11.py` krever at FR-209 finnes, og sporingen
+    sier at numrene går uten hull. *Forslag:* som FR-108: overskriften står,
+    teksten sier «Tatt bort etter gruppens svar 05.12.2026» og hva notatene
+    har i stedet, raden i §2 blir «tatt bort», og raden «Et tenkt salg uten
+    et tenkt kjøp først» (senere) tas ut. UJ-2 og SM-10 hviler da på FR-208.
+    Det nye i kortet skrives inn i FR-208.
+14. **Regel 22 i CLAUDE.md. (lav)** Regelen lister tabellene webserveren fra
+    main skriver, og nevner «de tenkte kjøpene og salgene». *Forslag:* en
+    linje «Lagt til» ved byggingen: webserveren skriver også tabellen fra
+    0017, og skriver ikke lenger `tenkt_kjoep`. Det som alt står, blir
+    stående som historikk.
+15. **Steget «Mine notater» når panelet ikke finnes, og hva som skjer med
+    panelet etterpå. (middels)** Panelet finnes bare fra 1056 px. Teksten
+    sier «Trykk her», men ringen skal gå rundt panelet. *Forslag:* fra
+    1056 px åpner steget panelet og ringer det inn, og etterpå står panelet
+    slik det sto før steget, åpent hvis brukeren hadde det åpent. Smalere
+    står ringen rundt knappen, som i dag, med samme tekst. Det gjelder både
+    «Vis meg rundt» i Min liste og «Spill av omvisningen». I demoen står
+    tillegget fra i dag etter siste setning: «… bare på denne maskinen, i
+    demoen til den startes på nytt.»
+16. **Steget «Notatene» i Min liste. (lav)** Svaret kl. 00:48 gir teksten
+    for steget på aksjesiden, ikke for det i Min liste. *Forslag:* «Alle
+    notatene dine, ett kort per aksje. Under hvert står hva aksjen og
+    hovedindeksen gjorde etterpå, og signalet nå.»
+17. **Oppgave E i `docs/brukertest.md`. (lav)** Oppgaven er «Skriv et notat
+    og et tenkt kjøp på en aksje.», og den passer ikke etter ombyggingen.
+    Testen er tatt, så raden er historikk. *Forslag:* raden og svarene står
+    urørt, og en linje «Lagt til» under tabellen sier at tenkt kjøp er tatt
+    bort i 8.37 etter U145, og at oppgaven i en ny test ville vært «Skriv et
+    notat på en aksje, og legg til en linje.»
+18. **Demoen. (lav)** To av de fire demonotatene står på samme aksje, og ett
+    nevner et tenkt kjøp i teksten. *Forslag:* de to på samme aksje blir ett
+    kort med én linje lagt til, teksten som nevner et tenkt kjøp, byttes med
+    en ny oppdiktet tekst uten det, og det fjerde står. Da viser demoen et
+    kort med og uten linjer.
+19. **Bildet `notatkort-forslag.png`. (middels)** Det er ikke funnet, så
+    oppsettet i kortet følger bare teksten. *Forslag:* gruppen legger bildet
+    i repoet, eller sier at rekkefølgen i akseptkriterium 7 er riktig:
+    notatet, linjene, «Etterpå», «Signalet nå:», «Legg til» og «Slett».
+20. **Deling av storyen. (middels)** *Forslag:* tre deler, 8.37a, 8.37b og
+    8.37c, som i «Størrelsen» over, med migreringen i 8.37b.
+21. **Lange kort og rekkefølgen på kortene. (lav)** I dag viser aksjesiden de
+    to nyeste notatene og resten bak «Vis alle (N)». *Forslag:* kortet viser
+    det første notatet og de tre nyeste linjene, og resten bak «Vis alle
+    linjene (N)», uten grense for hvor mange linjer et kort kan ha. I Min
+    liste og i panelet står kortet med den nyeste linja øverst.
+
+## Grenser
+
+Ingen API-kall og ingen modell. Ingen nettverkskall i testene (AD-8).
+Byggingen skjer i egen worktree og rører aldri `data/db/ose.db` (regel 22).
+Ingen rå kurser eller volumer og ikke innholdet i ekte notater i sporede
+filer (regel 16). `data/` og `.env` committes aldri. Aldri force-push.
+Gjennomgangen med fire roller følger regel 25: et funn på middels eller over
+som følger av et svar, står åpent til gruppen har svart.
+
+## Kontroll
+
+Bare dokumenter er endret. Dokumenttestene (`uv run pytest --dokumentene`)
+kjøres på grenen før push, etter at spesifikasjonen, `epics.md`,
+`sprint-status.yaml`, `docs/skjermene.md` og `docs/vurderingsmatrise.md` er
+ført. Tallet står i PR-en.
+
+## Det som ikke er funnet eller ikke er sjekket
+
+- Bildet `notatkort-forslag.png` er ikke funnet (spørsmål 19).
+- Den ekte basen er ikke lest. Hvor mange notater og tenkte kjøp den har nå,
+  er ikke kjent utover det dagsfila 06.12 sier.
+- At kveldsjobben migrerer basen, er lest i koden og skriptet, ikke prøvd.
+- Datoen for svarene kl. 23:27, 23:28, 23:30 og 23:36 står ikke i
+  instruksjonen.
+- De eldre testene er talt med `grep`, ikke lest én for én.
