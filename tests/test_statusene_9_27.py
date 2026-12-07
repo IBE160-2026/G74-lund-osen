@@ -282,12 +282,18 @@ class TestDemoen:
         sti = lagring_sqlite.demo_sti()
         sti.parent.mkdir(parents=True, exist_ok=True)
         demo.lag_demobase(sti, skriv=lambda _: None)
+        # Story 8.35: demoen starter med 18 aksjer, som er taket, så en av de
+        # egne fjernes først. Havlys Kraft følges alt, så siden er for
+        # Strømsvik Kraft.
+        from demoen_i_testene import gjoer_plass
+
+        gjoer_plass(sti)
         monkeypatch.setenv(app_modul.I_DEMO, "1")
         monkeypatch.delenv(app_modul.I_DOCKER, raising=False)
         _klokka(monkeypatch, naa)
         app_modul.app.config["TESTING"] = True
         klient = app_modul.app.test_client()
-        folg = _synlig(klient.get("/folg?kode=HVLK").data.decode("utf-8"))
+        folg = _synlig(klient.get("/folg?kode=STRM").data.decode("utf-8"))
         assert "tidligst i kveld etter kl. 22." in folg
         assert "Fjerner du aksjen før hentingen i kveld etter kl. 22, brukes ingen kall." in folg
         assert klient.post("/folg", data={"kode": "SKRH", "sektor": "Helse"}).status_code == 303

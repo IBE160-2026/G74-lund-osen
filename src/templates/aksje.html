@@ -417,7 +417,13 @@
           {#- Story 8.20a (del D, spørsmål 11 i 8.20, U81): «Laget av KI» står,
               og modellnavnet i en liten linje under teksten (designregler §4).
               Navnene på sjekkene er fete (U88, svaret 07.11 kl. 12:32, 4). #}
-          {% if ki.vist %}
+          {#- Story 8.35 (gruppens svar 07.12 kl. 08:45): en eksempeltekst
+              skrevet for hånd i demoen sier det, aldri «Laget av KI», og har
+              ingen linje med modellen. #}
+          {% if ki.vist and ki.for_haand %}
+            <p class="merke-ki for-haand">{{ merke_for_haand }} Regelforklaringen over er det signalet bygger på.</p>
+            <p class="ki-tekst">{{ ki.tekst|ki_tekst }}</p>
+          {% elif ki.vist %}
             <p class="merke-ki">Laget av KI. Regelforklaringen over er det signalet bygger på.</p>
             <p class="ki-tekst">{{ ki.tekst|ki_tekst }}</p>
             <p class="modell">Modell: {{ ki.modell }}</p>

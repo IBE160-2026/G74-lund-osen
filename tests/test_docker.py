@@ -782,7 +782,7 @@ class TestReadme:
         ukedag = ("mandag", "tirsdag", "onsdag", "torsdag", "fredag", "lørdag", "søndag")[dag.weekday()]
         # «Hva er demoen?» staar i docs/hjelp.md fra 22:32.
         tekst = _hjelp()
-        assert f"{len(demo.DEMOUNIVERS)} oppdiktede selskaper" in tekst
+        assert f"{len(demo.DEMOLISTA)} oppdiktede selskaper" in tekst
         assert f"til {ukedag} {dag.day}. {maaneder[dag.month - 1]} {dag.year}" in tekst
         assert "`ose-demo`" in tekst and "ose-demo" in _blokk(_toppnivaa()["volumes"][1:], 2)
 

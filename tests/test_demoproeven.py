@@ -13,7 +13,6 @@ from datetime import datetime, timezone
 import pytest
 
 import app as app_modul
-import demo
 from lagring_sqlite import demo_sti
 
 
@@ -26,7 +25,12 @@ def fast_klokke(monkeypatch):
 @pytest.fixture(scope="module")
 def mal(tmp_path_factory):
     sti = tmp_path_factory.mktemp("demomal") / "demo.db"
-    demo.lag_demobase(sti, skriv=lambda _: None)
+    # Story 8.35: demoen har ingen aksje uten kurser fra start. Testene her
+    # prøver også raden, ruta og siden for en aksje uten kurser, så basen
+    # lages med Matfjord Merkevarer uten, som den var til 8.35.
+    from demoen_i_testene import lag_demobase_uten_kurser
+
+    lag_demobase_uten_kurser(sti)
     return sti
 
 
@@ -142,7 +146,7 @@ def test_overskriften_teller_de_maalte_og_alle_teller_radene(klient):
     html = _html(klient, "/")
     radene = _radene(html)
     antall = len(radene)
-    assert antall == 15
+    assert antall == 18
     uten_kurs = sum("ingen kurser ennå" in rad for rad in radene)
     maalt = antall - uten_kurs
     assert uten_kurs == 1
@@ -169,9 +173,9 @@ def test_tallet_foelger_lista_naar_en_aksje_legges_til(klient):
     # følger» og som «mangler kurs», ikke i overskriften.
     uten_kurs = sum("ingen kurser ennå" in rad for rad in radene)
     maalt = len(radene) - uten_kurs
-    assert len(radene) == 16 and uten_kurs == 2
+    assert len(radene) == 19 and uten_kurs == 2
     assert f"av {maalt} aksjer</mark>" in html and f"· {maalt} aksjer</p>" in html
-    assert f"Tabellen har 16 aksjer. {uten_kurs} har ikke tall fredag: {uten_kurs} mangler kurs.</p>" in html
+    assert f"Tabellen har 19 aksjer. {uten_kurs} har ikke tall fredag: {uten_kurs} mangler kurs.</p>" in html
     assert '<a href="/aksje/NYTT">Nytt Selskap</a>' in "".join(radene[-2:])
 
 
@@ -204,7 +208,7 @@ def test_symbolene_over_soeylene_lenker_til_aksjesiden(klient, side):
     etiketter = figur.split('<div class="etiketter">', 1)[1].split("</div>", 1)[0]
     lenker = re.findall(r'<a class="etikett[^"]*" href="/aksje/([A-Z0-9]+)" aria-label="([^"]+)">', etiketter)
     symboler = re.findall(r'<span class="ticker">([A-Z0-9]+)</span>', etiketter)
-    assert len(lenker) == len(symboler) == 14
+    assert len(lenker) == len(symboler) == 17
     assert [symbol for symbol, _ in lenker] == symboler
     # Gjennomgangen 24.10 (VG5): navnet i aria-label er navnet i tabellen.
     tabellnavn = {
@@ -291,7 +295,7 @@ def test_sortert_er_hele_lista_en_liste_uten_delene(klient, orden):
     assert "Skilte seg ut" not in tabell and "Øvrige aksjer" not in tabell
     assert tabell.count("<tbody>") == 1
     radene = _radene(html)
-    assert len(radene) == 15 and _symbolene(html)[-1] == "MTFJ"
+    assert len(radene) == 18 and _symbolene(html)[-1] == "MTFJ"
     endringer = [
         float(_synlig(re.findall(r"<td[^>]*>(.*?)</td>", rad, re.S)[2]).replace("%", "").strip().replace(",", "."))
         for rad in radene[:-1]
@@ -310,7 +314,7 @@ def test_de_som_skilte_seg_ut_beholder_kanten(klient):
         for rad in _radene(html)
         if re.match(r'<tr class="utslag', rad)
     }
-    assert len(med_kant(standard)) == 7
+    assert len(med_kant(standard)) == 10
     assert med_kant(sortert) == med_kant(standard)
 
 
@@ -333,7 +337,7 @@ def test_min_liste_sortert_er_en_liste_med_bare_de_merkede(klient):
     navn = [re.search(r'<a href="/aksje/[A-Z0-9]+">([^<]+)</a>', rad).group(1) for rad in _radene(html)]
     assert navn == sorted(navn, key=lambda n: n.casefold().translate(str.maketrans({"æ": "{", "ø": "|", "å": "}"})))
     alle = _html(klient, "/min-liste?vis=alle&sorter=endring&orden=synkende")
-    assert len(_radene(alle)) == 15 and _symbolene(alle)[-1] == "MTFJ"
+    assert len(_radene(alle)) == 18 and _symbolene(alle)[-1] == "MTFJ"
 
 
 # f) «Bare» tas bort fra setningen om dem med 3 av 3 (kl. 11:49).

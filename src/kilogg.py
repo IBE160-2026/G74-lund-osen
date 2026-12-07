@@ -36,6 +36,15 @@ SLAG = (AKSJE, MELDING, DAG)
 LOKAL = "lokal"
 TJENESTER = (LOKAL, "gemini", "anthropic", "openai")
 
+# Story 8.35 (gruppens svar 07.12 kl. 01:25 og 08:45): modellnavnet i en rad
+# der teksten er skrevet for hånd i de faste setningsformene, ikke av en
+# modell. Bare demoen har slike rader (src/demo_ki_tekster.json og
+# src/demo_ki_dagen.json). Tjenesten er «lokal», fordi tabellen krever en av
+# de fire, og feltene om kjøringen er tomme. Siden merker teksten med
+# ki_visning.MERKE_FOR_HAAND i stedet for «Laget av KI», og skriver ingen
+# linje med modellen.
+SKREVET_FOR_HAAND = "skrevet for hånd"
+
 # Hvordan modellen kjoerte (FR-604). Bare for den lokale modellen. For en
 # tjeneste paa nettet kan det ikke vites, og da er feltet None.
 MASKINVARE = ("gpu", "cpu")

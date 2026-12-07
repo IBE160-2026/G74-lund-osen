@@ -21,7 +21,7 @@ skjevhet, og retningen forklares med +1 og -1 (FR-704, rettet 13.10).
 
 from dataclasses import dataclass
 
-from demo import DEMOUNIVERS, SLUTTDATO, UTEN_KURSER
+from demo import SLUTTDATO
 from markedsoversikt import RETNINGSVISNING, UKJENT_RETNING, UTEN_DATA_TEKST, grensen_som_tekst
 from perioder import UKEDAGER
 from signalberegning import (
@@ -34,7 +34,7 @@ from signalberegning import (
     nodvendige_dager,
 )
 from tallformat import HARDT_MELLOMROM, tall
-from valg import INDEKSKALL, KALL_PER_AKSJE, KVOTE
+from valg import INDEKSKALL, KALL_PER_AKSJE, KVOTE, TAK
 
 # Kildene, som stier fra roten av repoet.
 PRD = "_bmad-output/planning-artifacts/prds/prd-G74-lund-osen-2026-09-20/prd.md"
@@ -150,8 +150,7 @@ def _grensene(m: Parametre) -> str:
 
 
 # Story 8.26 (gruppens ønske 11.11 kl. 19:51, tillegg 8): hvorfor en aksje
-# står med «ingen kurser ennå», likt overalt der det står, og i demoen
-# navnet på aksjen som med vilje er uten kurser, fra demodataene.
+# står med «ingen kurser ennå», likt overalt der det står.
 # Story 8.26 (gruppens svar 12.11 kl. 10:16, spørsmål 10, tillegg 22): ikke
 # «nettopp er lagt til og venter på hentingen», fordi en aksje som venter,
 # står med «venter på henting». Det som skjer ved neste henting, er
@@ -160,10 +159,9 @@ UTEN_KURSER_HVORFOR = (
     "EODHD har ikke gitt kurser for aksjen. Gir EODHD ingen kurser ved neste henting heller, "
     "slutter appen å følge en aksje du har valgt selv."
 )
-DEMO_UTEN_KURSER = (
-    f"I demoen er {next(a.navn for a in DEMOUNIVERS if a.symbol == UTEN_KURSER)} med vilje uten kurser, "
-    "så du ser hvordan det ser ut."
-)
+# Story 8.35 (gruppens svar 07.12 kl. 01:12): demoen har ingen aksje uten
+# kurser fra start, så setningen «I demoen er Matfjord Merkevarer med vilje
+# uten kurser …» (DEMO_UTEN_KURSER, tillegg 8 i 8.26) er tatt ut.
 
 # Story 8.26 (tillegg 7): styrkene under terskelen, «0 eller 1», regnet av
 # Parametre så ordene følger terskelen.
@@ -438,8 +436,6 @@ def hjelpetekster(p: Parametre = STANDARD) -> dict[str, Hjelpetekst]:
         # dagen kursene slutter.
         "foerste_knapp": Hjelpetekst("", FOERSTE_KNAPP, ((PERIODER, "def foerste_knapp("),)),
         "foerste_knapp_demo": Hjelpetekst("", DEMO_FOERSTE_KNAPP, (("src/demo.py", "SLUTTDATO = date(2026, 10, 9)"),)),
-        # Story 8.26 (tillegg 8): bare i demoen, med navnet fra demodataene.
-        "uten_data_demo": Hjelpetekst("", DEMO_UTEN_KURSER, (("src/demo.py", 'UTEN_KURSER = "MTFJ"'),)),
         # Story 8.26 (gruppens svar 11.11 kl. 19:48, tillegg 7): det som ikke
         # er merket, med de samme ordene på alle sidene. Rammen på
         # børsometeret, ringen rundt tallet på oversikten, i Min liste og på
@@ -922,6 +918,16 @@ NOTATSTEGET = (
 )
 NOTATSTEGET_DEMO = NOTATSTEGET.removesuffix(".") + ", i demoen til den startes på nytt."
 
+# Story 8.35 (gruppens svar 07.12 kl. 01:12 og 01:35): demoen starter med
+# TAK aksjer, så «Følg en aksje» viser at lista er full, og steget sier hvor
+# en aksje fjernes, med de samme ordene som valg.FULL. Bare det som trengs
+# for at steget stemmer med demoen; stegene slås ikke sammen her.
+FOLG_STEGET = "Her velger du en aksje fra Oslo Børs som appen skal hente og vurdere."
+FOLG_STEGET_DEMO = (
+    f"{FOLG_STEGET} Demoen starter med {TAK} aksjer, som er taket. Fjern en under «Dine egne aksjer», "
+    "eller bytt ut en i Min liste, for å følge en annen."
+)
+
 # Story 9.18 (HE17, gruppens svar 17.11 kl. 13:03–13:33): et steg om notatene
 # ved notatfeltet på aksjesiden og et ved notatene i Min liste, med de samme
 # ordene som under «Notater» i Innstillinger (innstillinger.html), uten
@@ -1068,9 +1074,7 @@ def rundturer(p: Parametre = STANDARD, *, notater: bool = True, demo: bool = Fal
             ),
         ),
         "folg": (
-            Steg(
-                "folg-tittel", "Følg en aksje", "Her velger du en aksje fra Oslo Børs som appen skal hente og vurdere."
-            ),
+            Steg("folg-tittel", "Følg en aksje", FOLG_STEGET_DEMO if demo else FOLG_STEGET),
             # Story 9.25 (E5): «ticker», som søkefeltet og FR-415.
             Steg("q", "Søk", "Skriv navnet eller tickeren for å finne aksjen."),
         ),

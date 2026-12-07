@@ -749,8 +749,13 @@ class TestDemoen:
         tekst = les_dagsraden().tekst
         # Story 10.10 (svaret 11.11 kl. 16:05): Gemma i demoen.
         # Story 9.25 (E4): «Modell: …, …», som på aksjesiden (FR-602).
-        assert "Modell: gemma4:e4b, lokal" in side
-        from ki_visning import prikkede_tall
+        # Story 8.35 (gruppens svar 07.12 kl. 01:25 og 08:45): teksten om
+        # dagen i demoen er skrevet for hånd for de 18 aksjene, og merket
+        # sier det i stedet for «Laget av KI» og linja med modellen.
+        from ki_visning import MERKE_FOR_HAAND, prikkede_tall
+
+        delen = side.split('id="boersdagen-kort-fortalt"', 1)[1].split("</section>", 1)[0]
+        assert MERKE_FOR_HAAND in delen and "Modell:" not in delen and "Laget av KI" not in delen
 
         assert str(prikkede_tall(tekst)) in side and DAGEN_UTEN not in side
 

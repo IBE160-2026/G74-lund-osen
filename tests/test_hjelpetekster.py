@@ -281,6 +281,11 @@ def basemal(tmp_path_factory):
     base uten «Eksempeltall»."""
     sti = tmp_path_factory.mktemp("hjelpemal") / "ose.db"
     demo.lag_demobase(sti, skriv=lambda _: None)
+    # Story 8.35: demoen starter med 18 aksjer, som er taket. «Følg en aksje»
+    # har «?» og søket bare når lista har plass, så en av de egne fjernes først.
+    from demoen_i_testene import gjoer_plass
+
+    gjoer_plass(sti)
     tilkobling = sqlite3.connect(sti)
     try:
         tilkobling.execute("PRAGMA application_id = 0")
@@ -347,7 +352,8 @@ class TestSidene:
         # Story 8.26 (tillegg 5): også setningen om fredag 09.10 står bare i demoen.
         # Story 9.28: teksten om en aksje som bare er tatt inn, står bare når
         # lista har en slik aksje, som tests/test_tatt_inn_9_28.py viser.
-        assert bedt_om == set(hjelpetekster()) - {"uten_data_demo", "foerste_knapp_demo", "tatt_inn_uten_kurser"}
+        # Story 8.35: teksten om aksjen som med vilje er uten kurser i demoen, er tatt ut.
+        assert bedt_om == set(hjelpetekster()) - {"foerste_knapp_demo", "tatt_inn_uten_kurser"}
 
     def test_hvert_spoersmaalstegn_staar_ved_det_det_forklarer(self, klient, base):
         """Story 8.0c, den nye delen 2 (godkjent 13.10 kl. 15:36): «?» ved

@@ -50,7 +50,15 @@ FINGERAVTRYKK_KURS = "e92012b8df47f6b0e00b7cae9c0a833956da3c90d668f7ac58173410c4
 FINGERAVTRYKK_KURS_UTEN_SISTE_DAG = "f3bb1e35ae082562dafb38e0aa5667fede6cf9d8dc296d6ac73d55b57a762e02"
 # Story 3.4c: vurderingene bare fra STARTDAG, 21.09, saa radene foer siste dag
 # er faerre. Var 74aaaa15....
-FINGERAVTRYKK_VURDERING_FOER_SISTE_DAG = "ee1488d3b8c771514ed2fb065c6126e4ccf4e1e30ab4ebab447a5361b1f5cf55"
+# Story 8.35: demoen har 18 aksjer, og Matfjord Merkevarer har kurser.
+# Avtrykkene over gjelder de 14 som hadde kurser før (uten NYE_I_8_35), og
+# står: kursene deres er de samme. Vurderingene til de 14 før siste dag har
+# avtrykket under, regnet på koden før 8.35 (bdb68971) og etter: likt. Det
+# gamle, ee1488d3…, hadde også radene med grunn for Matfjord. De fire nye
+# seriene har sitt eget avtrykk, regnet på Windows med Python 3.13 07.12.
+NYE_I_8_35 = ("MTFJ", "HAVR", "HVLK", "BRKR")
+FINGERAVTRYKK_VURDERING_FOER_SISTE_DAG = "113cabde715dec93d4b96239d01204a40a13c05f1b70a35c43284b2dc3eb04ce"
+FINGERAVTRYKK_KURS_NYE_I_8_35 = "2a69bafe8174857a1b5453460cab1d846fbca3f2161eb6a029ddd918591c8a10"
 
 
 @pytest.fixture(autouse=True)
@@ -135,7 +143,12 @@ class TestDemokommandoen:
             ).fetchall()
         finally:
             c.close()
-        assert hashlib.sha256(repr(rader).encode()).hexdigest() == FINGERAVTRYKK_KURS
+        # Story 8.35: de 14 fra før for seg, og de fire nye for seg.
+        foer = [r for r in rader if r[0] not in NYE_I_8_35]
+        nye = [r for r in rader if r[0] in NYE_I_8_35]
+        assert hashlib.sha256(repr(foer).encode()).hexdigest() == FINGERAVTRYKK_KURS
+        assert len(nye) == len(NYE_I_8_35) * len(demo.handelsdager())
+        assert hashlib.sha256(repr(nye).encode()).hexdigest() == FINGERAVTRYKK_KURS_NYE_I_8_35
 
     def test_normalfordelingen_bruker_bare_random(self):
         """Python lover bare at random() er lik paa tvers av versjoner. Ville
@@ -164,18 +177,21 @@ class TestDemokommandoen:
         eller et navn fra AKSJEUNIVERS."""
         for felt in ("symbol", "ticker", "navn"):
             ekte = {getattr(a, felt) for a in AKSJEUNIVERS}
-            assert not ekte & {getattr(a, felt) for a in demo.DEMOUNIVERS}, felt
+            assert not ekte & {getattr(a, felt) for a in demo.DEMOLISTA}, felt
         assert len({a.symbol for a in demo.DEMOUNIVERS}) == 15
+        # Story 8.35: de 15 og de tre egne.
+        assert len({a.symbol for a in demo.DEMOLISTA}) == 18
 
     def test_aksje_er_lik_demounivers(self, mal):
-        """AD-21: de 15 fra 0003 er fjernet, og aksje er DEMOUNIVERS i samme
-        rekkefoelge. Ville feilet hvis de ekte selskapene ble staaende."""
+        """AD-21: de 15 fra 0003 er fjernet, og aksje er DEMOLISTA (story
+        8.35: de 15 og de tre egne) i samme rekkefoelge. Ville feilet hvis de
+        ekte selskapene ble staaende."""
         c = sqlite3.connect(mal)
         try:
             rader = c.execute("SELECT symbol, ticker, navn, sektor FROM aksje ORDER BY rowid").fetchall()
         finally:
             c.close()
-        assert rader == [dataclasses.astuple(a) for a in demo.DEMOUNIVERS]
+        assert rader == [dataclasses.astuple(a) for a in demo.DEMOLISTA]
 
     def test_hver_vurdering_er_det_vurder_gir(self, mal):
         """AD-7: én rad per aksje og boersdag, lik vurder() for serien fram til
@@ -184,15 +200,15 @@ class TestDemokommandoen:
         Story 3.4c: bare fra STARTDAG, og ingen rad foer."""
         c = aapne_base(mal, kjoer_migrasjoner=False, skrivebeskyttet=True)
         try:
-            kurslager = SqliteKurslager(c, demo.DEMOUNIVERS)
-            lager = SqliteVurderingslager(c, lambda: datetime.now(timezone.utc), demo.DEMOUNIVERS)
+            kurslager = SqliteKurslager(c, demo.DEMOLISTA)
+            lager = SqliteVurderingslager(c, lambda: datetime.now(timezone.utc), demo.DEMOLISTA)
             # Rettet 2026-11-14 (story 2.17, gruppens svar kl. 05:41-05:49): kveldsradene. Dagene
             # foer STARTDAG har signalet regnet i ettertid, testet i
             # tests/test_ettertid_2_17.py.
             antall = c.execute("SELECT COUNT(*) FROM vurdering WHERE regnet = 'kveld'").fetchone()[0]
             dager = [d for d in demo.handelsdager() if d >= demo.STARTDAG]
-            assert antall == len(dager) * len(demo.DEMOUNIVERS)
-            for aksje in demo.DEMOUNIVERS:
+            assert antall == len(dager) * len(demo.DEMOLISTA)
+            for aksje in demo.DEMOLISTA:
                 serie = kurslager.serie(aksje.symbol)
                 for dag in dager:
                     forventet = vurder([r for r in serie if r.dato <= dag], dag)
@@ -201,13 +217,14 @@ class TestDemokommandoen:
             c.close()
 
     def test_tilstandene_siste_dag(self, mal):
-        """Demoen viser tilstandene sidene har: en som skiller seg ut, en for
-        kort serie og en uten kurser. Alle med kurser har siste dag, saa
-        datoen over tabellen er SLUTTDATO."""
+        """Demoen viser tilstandene sidene har: en som skiller seg ut og en
+        for kort serie. Alle har siste dag, saa datoen over tabellen er
+        SLUTTDATO. Story 8.35: ingen aksje er uten kurser fra start, og
+        Matfjord Merkevarer har alle dagene."""
         c = aapne_base(mal, kjoer_migrasjoner=False, skrivebeskyttet=True)
         try:
-            lager = SqliteVurderingslager(c, lambda: datetime.now(timezone.utc), demo.DEMOUNIVERS)
-            siste = {a.symbol: lager.les(a.symbol, demo.SLUTTDATO) for a in demo.DEMOUNIVERS}
+            lager = SqliteVurderingslager(c, lambda: datetime.now(timezone.utc), demo.DEMOLISTA)
+            siste = {a.symbol: lager.les(a.symbol, demo.SLUTTDATO) for a in demo.DEMOLISTA}
             antall_kurs = dict(c.execute("SELECT symbol, COUNT(*) FROM kurs GROUP BY symbol").fetchall())
             sist_dato = {
                 s: date.fromisoformat(d)
@@ -219,7 +236,8 @@ class TestDemokommandoen:
         assert all(d == demo.SLUTTDATO for d in sist_dato.values()), sist_dato
         assert siste["VRDS"] == Grunn.SIGNAL_IKKE_REGNET
         assert antall_kurs["VRDS"] == demo.NYLIG_NOTERT_DAGER < nodvendige_dager()
-        assert "MTFJ" not in antall_kurs
+        assert set(antall_kurs) == {a.symbol for a in demo.DEMOLISTA}
+        assert antall_kurs["MTFJ"] == len(demo.handelsdager())
 
     def test_merket_er_satt(self, mal):
         assert _tabeller(mal)["application_id"] == DEMOMERKE
@@ -357,10 +375,11 @@ class TestSidene:
         # merket har «Demoversjon.» foran. Story 8.0e, svar 1: linja sier
         # «Demo Børs», som endrer beslutning 3 i 8.0c.
         # Story 8.0d, PR 2b: alle de 15 aksjene, også den uten kurser (14.10).
-        # Story 8.34 (gruppens svar 06.12 kl. 22:52): de 14 som ble målt, og
-        # linja under sier at appen følger 15.
-        assert "Demo Børs · 09.10 · 14 aksjer" in oversikt
-        assert "Tabellen har 15 aksjer. 1 har ikke tall fredag: 1 mangler kurs." in oversikt
+        # Story 8.34 (gruppens svar 06.12 kl. 22:52): de som ble målt.
+        # Story 8.35 (gruppens svar 07.12 kl. 01:12): demoen starter med 18,
+        # alle med kurser, så forklaringslinja ikke står der fra start.
+        assert "Demo Børs · 09.10 · 18 aksjer" in oversikt
+        assert "Tabellen har" not in oversikt
         assert "Oslo Børs · " not in oversikt
         assert f"Demoversjon. {app_modul.EKSEMPELTALL_MERKE}" in oversikt
         assert f"Demoversjon. {app_modul.EKSEMPELTALL_MERKE}" in detalj
@@ -642,7 +661,7 @@ class TestStory80eIDemoen:
         assert tabell.deler == ["Skilte seg ut", "Øvrige aksjer"]
         deler = _deler(html)
         assert deler["Skilte seg ut"] and deler["Øvrige aksjer"]
-        vurdert = [rad[3] for rad in tabell.rader if rad[3][0].isdigit()]
+        vurdert = [rad[3] for rad in tabell.rader if len(rad) > 3 and rad[3][:1].isdigit()]
         assert vurdert
         for celle in vurdert:
             assert re.fullmatch(r"\d av 3 T (\+1|0|-1) B (\+1|0|-1) I (\+1|0|-1)( skilte seg ut)?", celle), celle
@@ -663,8 +682,9 @@ class TestStory80eTekstIDemoen:
         tekst = _synlig(html)
         # Story 8.0d, PR 2b: M er alle de 15 aksjene i lista (14.10).
         # 17.10: 7 med alle 10 kombinasjonene (spesifikasjonen under story 3.4).
-        # Story 8.34 (gruppens svar 06.12 kl. 22:52): M er de 14 som ble målt.
-        assert "7 av 14 aksjer skilte seg ut fredag" in tekst
+        # Story 8.34 (gruppens svar 06.12 kl. 22:52): M er de som ble målt.
+        # Story 8.35: 18 aksjer, alle målt, og de tre egne skiller seg ut.
+        assert "10 av 18 aksjer skilte seg ut fredag" in tekst
         assert "OSE Signal er et regelbasert signal for aksjer på Demo Børs: 3 faste sjekker" in tekst
         assert "Hos disse" in tekst or "Hos 1 aksje" in tekst
         assert "fikk utslag på alle 3 sjekkene." in tekst
@@ -709,11 +729,12 @@ class TestAlleTiKombinasjonene:
         assert kombinasjoner == alle, sorted(alle - kombinasjoner)
 
     def test_de_to_med_grunn_og_brattfjell_staar(self, mal):
+        """Story 8.35: bare Varde Systemer har en grunn. Matfjord Merkevarer
+        har kurser og en vurdering, som de tre egne: 17 av 18."""
         rader = self._siste_dag(mal)
         assert rader[demo.NYLIG_NOTERT][4] == Grunn.SIGNAL_IKKE_REGNET.value
-        assert rader[demo.UTEN_KURSER][4] == Grunn.KURS_IKKE_FRA_DAGEN.value
         assert rader[demo.SKILLER_SEG_UT][3] >= 2
-        assert sum(1 for r in rader.values() if r[4] is None) == 13
+        assert sum(1 for r in rader.values() if r[4] is None) == 17
 
     def test_minst_sju_av_tretten_skiller_seg_ut(self, mal):
         """7 av de 10 kombinasjonene har minst to sjekker som slaar ut."""
@@ -730,7 +751,7 @@ class TestAlleTiKombinasjonene:
     def test_reglene_gjelder_ikke_aksjene_med_egen_regel(self):
         """Gjennomgangen, BH1 og ECH2-3: en regel i SISTE_DAG for Brattfjell
         Energi eller en av de to med grunn ville skrevet over eller blitt borte."""
-        assert not set(demo.SISTE_DAG) & {demo.SKILLER_SEG_UT, demo.NYLIG_NOTERT, demo.UTEN_KURSER}
+        assert not set(demo.SISTE_DAG) & {demo.SKILLER_SEG_UT, demo.NYLIG_NOTERT}
 
     def test_froeet_og_de_andre_dagene_staar_som_foer(self, mal):
         """Ville feilet hvis en ny regel endret en annen dag eller en annen
@@ -751,6 +772,10 @@ class TestAlleTiKombinasjonene:
             ).fetchall()
         finally:
             c.close()
+        # Story 8.35: de 14 som hadde kurser før. De fire nye er ikke med i
+        # avtrykkene, som derfor viser at de 14 er som før.
+        kurs = [r for r in kurs if r[0] not in NYE_I_8_35]
+        vurdering = [r for r in vurdering if r[0] not in NYE_I_8_35]
         uten = [r for r in kurs if not (r[1] == demo.SLUTTDATO.isoformat() and r[0] in demo.SISTE_DAG)]
         assert len(kurs) - len(uten) == len(demo.SISTE_DAG) == 3
         assert hashlib.sha256(repr(uten).encode()).hexdigest() == FINGERAVTRYKK_KURS_UTEN_SISTE_DAG
@@ -759,7 +784,8 @@ class TestAlleTiKombinasjonene:
 
 class TestHovedindeksenIDemoen:
     """Story 2.9: demoen viser demoindeksen som den ekte versjonen viser
-    OSEBX. Matfjord Merkevarer har ingen kurser og navngis."""
+    OSEBX. Story 8.35: alle 18 har kurs, så ingen aksje navngis som «ikke
+    med» (før: Matfjord Merkevarer)."""
 
     def test_demix_og_matfjord_navngis(self, klient, monkeypatch, demobase):
         import re
@@ -772,15 +798,15 @@ class TestHovedindeksenIDemoen:
         tekst = _synlig(delen)
         # Gjennomgangen, BH17: OSEBX sjekkes bare i delen.
         assert "Hovedindeksen DEMIX" in tekst and "OSEBX" not in delen
-        assert re.search(r"\d+ av 14 gikk bedre enn indeksen\.", tekst), tekst
-        assert "Ikke med, uten kurs 09.10: Matfjord Merkevarer." in tekst
+        assert re.search(r"\d+ av 18 gikk bedre enn indeksen\.", tekst), tekst
+        assert "Ikke med, uten kurs" not in tekst
         assert 'class="indeksdato"' not in delen
 
 
 class TestSoeyleneIDemoen:
     """Story 2.9b: demoen viser søylene mot DEMIX, som den ekte versjonen
-    viser dem mot OSEBX. Matfjord Merkevarer har ingen kurser og får ingen
-    søyle."""
+    viser dem mot OSEBX. Story 8.35: alle 18 har kurs og en søyle (før
+    hadde Matfjord Merkevarer ingen)."""
 
     def _figur(self, klient, monkeypatch):
         monkeypatch.setenv(app_modul.I_DEMO, "1")
@@ -795,9 +821,9 @@ class TestSoeyleneIDemoen:
 
         _, figur = self._figur(klient, monkeypatch)
         tickere = re.findall(r'<span class="ticker">([^<]+)</span>', figur)
-        assert len(tickere) == 14 and "MTFJ" not in tickere
+        assert len(tickere) == 18 and "MTFJ" in tickere
         assert len(re.findall(r'<span class="indekslinje (?:opp|ned|null)"', figur)) == 1
-        assert "Søyler for 14 aksjer 09.10, fra størst fall til størst stigning." in _synlig(figur)
+        assert "Søyler for 18 aksjer 09.10, fra størst fall til størst stigning." in _synlig(figur)
 
     def test_soeylene_staar_fra_stoerst_fall_som_tallene_for_skjermleser(self, klient, monkeypatch, demobase):
         """Endringene i lista for skjermleser står i samme rekkefølge som
@@ -810,7 +836,7 @@ class TestSoeyleneIDemoen:
             float(t.replace(" ", "").replace(",", ".").replace("%", ""))
             for t in re.findall(r"\): ([+-]?\d+,\d+ %)", liste)
         ]
-        assert len(tall) == 14
+        assert len(tall) == 18
         assert tall == sorted(tall)
 
     def test_gult_bransjesymbol_der_tabellen_har_3_av_3(self, klient, monkeypatch, demobase):
@@ -981,8 +1007,8 @@ class TestHistorikkenSomDenEkte:
             med_kurs = set(c.execute("SELECT symbol, dato FROM kurs WHERE dato >= ?", ("2026-09-21",)).fetchall())
         finally:
             c.close()
-        assert len(rader) == len(set(rader)) == len(dager) * len(demo.DEMOUNIVERS)
-        assert {(s, d) for s, d in rader} == {(a.symbol, d) for a in demo.DEMOUNIVERS for d in dager}
+        assert len(rader) == len(set(rader)) == len(dager) * len(demo.DEMOLISTA)
+        assert {(s, d) for s, d in rader} == {(a.symbol, d) for a in demo.DEMOLISTA for d in dager}
         assert med_kurs <= set(rader)
 
     def test_ikke_vurdert_i_historikken_foer_startdagen(self, klient, monkeypatch, demobase):

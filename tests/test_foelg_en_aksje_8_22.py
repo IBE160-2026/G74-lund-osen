@@ -359,6 +359,18 @@ class TestDemoen:
         monkeypatch.setattr(app_modul, "naa", lambda: datetime(2026, 10, 13, 12, 0).astimezone())
         return app_modul.app.test_client()
 
+    @staticmethod
+    def _gjoer_plass(k):
+        """Story 8.35: demoen starter med 18 aksjer, som er taket, og «Følg
+        en aksje» viser da bare at lista er full. Brukeren fjerner først en
+        av de egne, her Havrand Shipping. Den står i lista til en henting, og
+        demoen henter ikke, så ni av de tolv på «Demo Børs» kan følges."""
+        import valg
+
+        assert valg.FULL in _side(k)
+        svar = k.post("/fjern", data={"symbol": "HAVR", "tilbake": "oversikten"})
+        assert svar.status_code == 303 and "feil=" not in svar.headers["Location"]
+
     def test_lista_filtrene_og_sorteringen_i_demoen(self, tmp_path, monkeypatch):
         """Ville feilet hvis demoen hadde for få oppdiktede selskaper til at
         antallet, filtrene, sorteringen og «ikke målt ennå» kunne ses, eller
@@ -366,15 +378,18 @@ class TestDemoen:
         import demo
 
         k = self._klient(tmp_path, monkeypatch)
+        self._gjoer_plass(k)
         html = _side(k)
         alle = _rader(html)
-        assert len(alle) == len(demo.DEMOBOERSEN) == 12
+        # Story 8.35: de tolv uten de tre egne, som alt følges.
+        assert len(demo.DEMOBOERSEN) == 12 and len(alle) == 12 - len(demo.EGNE_I_DEMOEN) == 9
         assert f'<span id="antall-alle">{len(alle)}</span> aksjer på Demo Børs kan følges.' in html
         assert 'class="eksempeltall"' in html and "Eksempeltall: oppdiktede selskaper" in html
         assert "ikke målt ennå" in html
         kraft = _side(k, "/folg?bransje=Kraft")
-        assert _rader(kraft) == ["HVLK", "BRKR", "STRM", "LYSV"]
-        assert _rader(_side(k, "/folg?bransje=Kraft&sorter=navn")) == ["BRKR", "HVLK", "LYSV", "STRM"]
+        # Story 8.35: Havlys Kraft og Breivik Kraft følges alt (før sto de først her).
+        assert _rader(kraft) == ["STRM", "LYSV"]
+        assert _rader(_side(k, "/folg?bransje=Kraft&sorter=navn")) == ["LYSV", "STRM"]
         assert _rader(_side(k, "/folg?omsetning=under")) == ["STRM", "NRDE"]
         assert set(_rader(_side(k, "/folg?omsetning=ikke"))) == {"LYSV", "SKRH", "TNDT", "VKVF"}
         assert _rader(_side(k, "/folg?q=fjord")) == ["FJHE"]
@@ -384,6 +399,7 @@ class TestDemoen:
         for flere bransjer, «Alle» eller linja om omsetningen ikke sto i
         demoen, eller «Bransje» ga en annen rekkefølge der."""
         k = self._klient(tmp_path, monkeypatch)
+        self._gjoer_plass(k)
         html = _side(k, "/folg?bransje=Kraft&bransje=Helse")
         for verdi in ("omsatt", "navn", "bransje"):
             assert f'name="sorter" value="{verdi}"' in html
@@ -395,17 +411,16 @@ class TestDemoen:
         assert _rader(_side(k, "/folg?bransje=Kraft&bransje=Helse&sorter=bransje")) == [
             "FJHE",
             "SKRH",
-            "BRKR",
-            "HVLK",
             "LYSV",
             "STRM",
         ]
 
     def test_de_ferdige_listene_og_er_du_sikker_i_demoen(self, tmp_path, monkeypatch):
         """Gjennomgangen (VG4): ville feilet hvis demoen ikke hadde én knapp
-        med ikon og antall for hver av de elleve bransjelistene (som hjelpen
-        sier), eller siden «Er du sikker?» manglet aksjene, «Avbryt», «Bruk
-        denne lista» eller demoboksen."""
+        med ikon og antall for hver av bransjelistene (som hjelpen sier),
+        eller siden «Er du sikker?» manglet aksjene, «Avbryt», «Bruk denne
+        lista» eller demoboksen. Story 8.35: tolv, fordi Matfjord Merkevarer
+        har kurser og Konsum dermed en liste. Var elleve."""
         k = self._klient(tmp_path, monkeypatch)
         min_liste = _side(k, "/min-liste")
         knappene = re.findall(
@@ -413,8 +428,8 @@ class TestDemoen:
             min_liste,
             re.S,
         )
-        assert len(knappene) == 11
-        assert "ferdige lister for elleve bransjer" in (ROT / "docs" / "hjelp.md").read_text(encoding="utf-8")
+        assert len(knappene) == 12
+        assert "ferdige lister for tolv bransjer" in (ROT / "docs" / "hjelp.md").read_text(encoding="utf-8")
         html = _side(k, "/ferdig-liste?bransje=Kraft")
         assert "Er du sikker?" in html and "Havlys Kraft" in html
         assert '<a class="knapp" href="/min-liste#ferdige-lister">Avbryt</a>' in html
@@ -431,10 +446,12 @@ class TestDemoen:
         oppdiktet = {s for s, _ in demo.DEMOBOERSEN} | {a.symbol for a in demo.DEMOUNIVERS}
         ekte = set(ferdige_lister.BRANSJE) - oppdiktet
         k = self._klient(tmp_path, monkeypatch)
-        sidene = ("/folg", "/folg?bransje=Kraft", "/folg?omsetning=ikke", "/folg?kode=HVLK", "/min-liste", "/")
+        self._gjoer_plass(k)
+        # Story 8.35: Havlys Kraft følges alt, så bekreftelsen er for Strømsvik Kraft.
+        sidene = ("/folg", "/folg?bransje=Kraft", "/folg?omsetning=ikke", "/folg?kode=STRM", "/min-liste", "/")
         # Gjennomgangen av tillegg 3 (VG5): aksjene i de ferdige listene står på siden «Er du sikker?».
         sidene += tuple(re.findall(r'href="(/ferdig-liste\?bransje=[^"]+)"', _side(k, "/min-liste")))
-        assert len(sidene) == 6 + 11
+        assert len(sidene) == 6 + 12
         for adresse in sidene:
             html = k.get(adresse).data.decode("utf-8").split("<main>", 1)[1]
             for aksje in AKSJEUNIVERS:
@@ -447,4 +464,4 @@ class TestDemoen:
             )
             assert koder and koder <= oppdiktet and not koder & ekte, adresse
             if "kode=" in adresse:
-                assert "Aksje på Demo Børs · HVLK · " in html and "Oslo Børs" not in html, adresse
+                assert "Aksje på Demo Børs · STRM · " in html and "Oslo Børs" not in html, adresse

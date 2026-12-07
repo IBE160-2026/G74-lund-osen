@@ -445,7 +445,9 @@
     <section class="boersdagen" id="boersdagen-kort-fortalt" aria-labelledby="boersdagen-tittel">
       <div class="ki-topp">
         <h2><span id="boersdagen-tittel">Børsdagen kort fortalt</span> {{ hjelpeknapp("hjelp-boersdagen", "Hjelp: børsdagen kort fortalt") }}</h2>
-        {% if boersdagen.tekst %}<span class="merke-ki">Laget av KI</span>{% endif %}
+        {#- Story 8.35 (gruppens svar 07.12 kl. 08:45): teksten om dagen i
+            demoen er skrevet for hånd, og merket sier det. #}
+        {% if boersdagen.tekst %}<span class="merke-ki{% if boersdagen.for_haand %} for-haand{% endif %}">{% if boersdagen.for_haand %}{{ merke_for_haand }}{% else %}Laget av KI{% endif %}</span>{% endif %}
         <form class="dagsbryter" method="post" action="/ki">
           <input type="hidden" name="til" value="{{ boersdagen.til }}">
           <input type="hidden" name="tilbake" value="{{ boersdagen.tilbake }}">
@@ -454,7 +456,7 @@
       </div>
       {% if boersdagen.tekst %}
         <p class="ki-tekst">{{ boersdagen.tekst|prikkede_tall }}</p>
-        <p class="modell">Modell: {{ boersdagen.modell }}</p>
+        {% if not boersdagen.for_haand %}<p class="modell">Modell: {{ boersdagen.modell }}</p>{% endif %}
         {#- Story 10.10, spørsmål 10: linja om Min liste skrives av appen, ikke av KI. #}
         {% if boersdagen.min_liste %}<p class="min-liste-linje">{{ boersdagen.min_liste }} <span class="merke-app">Skrevet av appen.</span></p>{% endif %}
       {% else %}
@@ -503,8 +505,9 @@
     ]) }}
     {% if hentet %}
       {#- Svar 5: vinduet heter «Oppdatert», som i ordlista (§4). #}
-      {#- Story 8.26 (tillegg 8): i demoen også hvilken aksje som med vilje er uten kurser. #}
-      {{ hjelpevindu("hjelp-hentet", "Oppdatert", [("", ["data_hentet", "neste_henting"] + uten_kurser_hjelp|default(["uten_data"]) + (["uten_data_demo"] if eksempeltall else []))]) }}
+      {#- Story 8.35: demoen har ingen aksje som med vilje er uten kurser,
+          så linja om den fra 8.26 (tillegg 8) er tatt ut. #}
+      {{ hjelpevindu("hjelp-hentet", "Oppdatert", [("", ["data_hentet", "neste_henting"] + uten_kurser_hjelp|default(["uten_data"]))]) }}
     {% endif %}
   {% endif %}
 {% endblock %}

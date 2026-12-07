@@ -175,7 +175,8 @@ class TestDineEgneAksjer:
         html = _html(klient, "/")
         egne = html.split('id="dine-egne-aksjer"', 1)[1].split("</section>", 1)[0]
         assert '<div class="tabellboks egnetabell"' in egne and "<thead>" in egne
-        rad = egne.split('<tr class="egen-rad">', 1)[1].split("</tr>", 1)[0]
+        # Story 8.35: demoen har tre egne fra start, så raden finnes på symbolet.
+        rad = next(r for r in egne.split('<tr class="egen-rad">')[1:] if "XTEST" in r).split("</tr>", 1)[0]
         # Story 8.26 (gruppens svar 11.11 kl. 17:12): bransjen med ikonet står
         # under navnet, som på oversikten, ikke i en egen kolonne.
         assert '<span class="linje">XTEST · <svg class="bransjesymbol"' in rad and "Energi</span>" in rad
@@ -191,7 +192,7 @@ class TestBoersometeret:
         noe sted, også de minste, som bare viser fargen."""
         html = _html(klient, "/boersometer")
         ruter = re.findall(r'<a class="rute [^"]*" href="[^"]+" title="([^"]+)">', html)
-        assert len(ruter) == 15
+        assert len(ruter) == 18
         assert all(re.fullmatch(r"[A-Z]+: ([+-]?[\d,]+\xa0%|ingen kurser ennå|–)(, .+)?", r) for r in ruter), ruter
         assert any(re.search(r", \d av 3$", r) for r in ruter)
 
@@ -339,7 +340,7 @@ class TestSignaletForklart:
     def test_paa_aksjesiden(self, klient):
         """Ville feilet hvis aksjesiden ikke ga antallet i lista."""
         html = _html(klient, "/aksje/BRFE")
-        assert re.search(r"\d+ av de 15 aksjene i lista", html.split('class="samme-dag"', 1)[1].split("</p>", 1)[0])
+        assert re.search(r"\d+ av de 18 aksjene i lista", html.split('class="samme-dag"', 1)[1].split("</p>", 1)[0])
 
 
 class TestEndringerSomVenter:

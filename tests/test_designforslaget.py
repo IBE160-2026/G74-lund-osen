@@ -252,8 +252,8 @@ def test_lksv_18_09_viser_merket_i_stedet_for_navnet(klient):
     lenger stor, og BRFE 06.10 er dagen i demoen som viser det. Navnet på
     testen står, fordi docs/kvalitetssikring.md viser til det. Ville feilet
     hvis ruta var stor uten merket, eller hadde både navnet og merket."""
-    html = _html(klient, "/boersometer?periode=velg&dag=2026-10-06")
-    klasser = re.search(r'<a class="rute ([^"]*)"[^>]*>\s*<span class="ticker">BRFE</span>', html).group(1).split()
+    html = _html(klient, "/boersometer?periode=velg&dag=2026-10-07")
+    klasser = re.search(r'<a class="rute ([^"]*)"[^>]*>\s*<span class="ticker">TRHF</span>', html).group(1).split()
     assert {"nivaa-bredest-4", "merke-bredest", "styrke-bredest"} <= set(klasser), klasser
     assert "navn-bredest" not in klasser, klasser
 

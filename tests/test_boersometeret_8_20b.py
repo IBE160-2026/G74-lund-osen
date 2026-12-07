@@ -170,7 +170,7 @@ class TestTabellen:
             re.S,
         )
         # Gjennomgangen (BH11, ECH5): én tbody per bransje, og ECH4: båndet har bakgrunnen fra forsiden.
-        assert len(baand) == 8 and tabell.count("<tbody>") == 8
+        assert len(baand) == 9 and tabell.count("<tbody>") == 9
         # Story 8.32 (gruppens svar 03.12 kl. 22:40): siste børsdag har raden
         # klassen utslag alle, med halvfet skrift, som på forsiden.
         gule = re.findall(r'<tr class="utslag alle">\s*<td class="selskap"><a href="/aksje/([A-Z]+)"', tabell)
@@ -216,7 +216,7 @@ def test_linja_i_overskriften_er_bransje_tillegg(klient, monkeypatch):
                 re.S,
             )
         }
-        assert len(vist) == 8 and vist == {b.navn: b.tillegg for b in bygde}, adresse
+        assert len(vist) == 9 and vist == {b.navn: b.tillegg for b in bygde}, adresse
 
 
 def test_det_verste_kartet_faar_plass():
@@ -365,5 +365,5 @@ class TestINettleseren:
         assert r["piller"], "ingen piller i kartet"
         assert {s for s, _, _ in r["piller"]} == {"14px"}, r["piller"]
         assert all(inne for _, inne, _ in r["piller"]), r["piller"]
-        assert len(r["tillegg"]) == 8 and all(all(t) for t in r["tillegg"]), json.dumps(r["tillegg"])
+        assert len(r["tillegg"]) == 9 and all(all(t) for t in r["tillegg"]), json.dumps(r["tillegg"])
         assert r["rulling"] == 0

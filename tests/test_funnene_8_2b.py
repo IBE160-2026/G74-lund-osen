@@ -29,7 +29,12 @@ def fast_klokke(monkeypatch):
 @pytest.fixture(scope="module")
 def mal(tmp_path_factory):
     sti = tmp_path_factory.mktemp("demomal") / "demo.db"
-    demo.lag_demobase(sti, skriv=lambda _: None)
+    # Story 8.35: demoen har ingen aksje uten kurser fra start. Testene her
+    # prøver også raden, ruta og siden for en aksje uten kurser, så basen
+    # lages med Matfjord Merkevarer uten, som den var til 8.35.
+    from demoen_i_testene import lag_demobase_uten_kurser
+
+    lag_demobase_uten_kurser(sti)
     return sti
 
 
@@ -92,7 +97,7 @@ def test_tickerne_er_13_px_og_vannrette_paa_bred_skjerm(klient):
     assert "font-size: 13px" in smal and "writing-mode: vertical-rl" in smal
     bred = _regel(".soeyler .ticker", _media("min-width: 900px"))
     assert "writing-mode: horizontal-tb" in bred and "transform: none" in bred
-    assert len(re.findall(r'<span class="ticker">', _figur(_html(klient, "/")))) == 14
+    assert len(re.findall(r'<span class="ticker">', _figur(_html(klient, "/")))) == 17
 
 
 def test_feltet_er_200_px_og_linja_3_px(klient):
@@ -451,11 +456,11 @@ def test_oversikten_har_aksjene_med_antallet_og_valget(klient):
     # Story 8.34 (gruppens svar 06.12 kl. 23:56): overskriften står uten
     # antallet, som står på knappene «Alle» og «Min liste».
     assert '<h2 class="aksjetittel">Aksjene</h2>' in topp
-    assert re.search(r'>Alle <span class="antall">15</span></a>', topp)
+    assert re.search(r'>Alle <span class="antall">18</span></a>', topp)
     # Story 8.23 (tillegg 2, B7): «Min liste» filtrerer tabellen på
     # oversikten (?vis=min), og begge lenkene går til tabellen.
     assert re.search(
-        r'<a class="visknapp" href="/\?periode=1-uke#aksjene" aria-current="true">Alle <span class="antall">15</span></a>',
+        r'<a class="visknapp" href="/\?periode=1-uke#aksjene" aria-current="true">Alle <span class="antall">18</span></a>',
         topp,
     )
     assert re.search(
@@ -638,7 +643,7 @@ def test_styrken_staar_i_rutene_som_i_tabellen(klient):
     hadde ringen fra tabellen siste børsdag, hvis 1 av 3 og 0 av 3 hadde
     ring, eller hvis en rute med styrke manglet den."""
     ruter = _ruter(_html(klient, "/boersometer"))
-    assert len(ruter) == 15
+    assert len(ruter) == 18
     sett = set()
     for symbol, rute in ruter.items():
         styrke = re.search(r'<span class="(styrke[^"]*)">(\d) av 3</span>', rute)
@@ -898,11 +903,11 @@ def test_styrkelinje_uten_styrke_og_uten_data():
 
 
 def test_gul_rute_en_annen_dag_uten_plass_til_merket_viser_ikke_styrken(klient):
-    """Svar 1, i demoen 21.09: KVST har gul ramme og står på nivå 2 ved
+    """Svar 1, i demoen 05.10 (story 8.35, med 18 aksjer; før 21.09): KVST har gul ramme og står på nivå 2 ved
     1280 px. Før svaret fikk den styrke-bredest, så styrken sto uten merket.
     Ville feilet hvis en gul rute en annen dag fikk styrke-N der den står på
     nivå 2, eller hvis styrken og merket ikke sto i ruta for skjermleseren."""
-    ruter = _ruter(_html(klient, "/boersometer?periode=velg&dag=2026-09-21"))
+    ruter = _ruter(_html(klient, "/boersometer?periode=velg&dag=2026-10-05"))
     paa_nivaa_2 = 0
     for symbol, rute in ruter.items():
         klasser = re.search(r'<a class="rute ([^"]*)"', rute).group(1).split()
@@ -999,7 +1004,7 @@ def test_ikke_vurdert_staar_en_gang_og_uten_data_er_som_foer(klient, adresse):
     «ikke vurdert» to ganger i ruta, uten linja, eller med linja eller
     styrke-N i en rute uten data."""
     ruter = _ruter(_html(klient, adresse))
-    assert len(ruter) == 15
+    assert len(ruter) == 18
     uten_styrke = 0
     for symbol, rute in ruter.items():
         # Story 8.23 (A4): lappen (title) gjentar styrken; testen teller teksten i ruta.
@@ -1016,7 +1021,7 @@ def test_ikke_vurdert_staar_en_gang_og_uten_data_er_som_foer(klient, adresse):
         assert '<span class="styrke ikke-vurdert">ikke vurdert</span>' in rute, (adresse, symbol)
     assert uten_styrke >= 1
     if adresse.endswith("2026-03-06"):
-        assert uten_styrke == 13
+        assert uten_styrke == 16  # Story 8.35: 18 aksjer, uten Varde Systemer og aksjen uten kurser
 
 
 def test_grunnplass_er_regnet_fra_stilen():
@@ -1144,7 +1149,7 @@ def test_fotnoten_for_en_annen_grunn_foelger_ruta_som_viser_det(klient):
     klasser = re.search(r'<div class="annen-grunn([^"]*)">', html).group(1).split()
     vrds = re.search(r'<a class="rute ([^"]*)"[^>]*>\s*<span class="ticker">VRDS</span>', html).group(1).split()
     assert klasser == [f"vis-{k.removeprefix('styrke-')}" for k in vrds if k.startswith("styrke-")], (klasser, vrds)
-    assert klasser == ["vis-smal"], klasser
+    assert klasser == ["vis-bredest", "vis-smal"], klasser
     assert ":where(.side-oversikt) .annen-grunn { container-type: inline-size; }" in STIL
     for klasse in ("bredest", "bred", "smal", "smalest"):
         assert f":where(.side-oversikt) .annen-grunn:not(.vis-{klasse}) > .fotnote {{ position: absolute;" in STIL

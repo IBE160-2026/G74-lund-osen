@@ -46,6 +46,30 @@ def klient(mal, monkeypatch):
     return app_modul.app.test_client()
 
 
+@pytest.fixture(scope="module")
+def mal_uten_kurser(tmp_path_factory):
+    """Story 8.35: demoen har ingen aksje uten kurser fra start, så testene
+    om en aksje uten kurser lager en demobase der Matfjord Merkevarer er
+    uten, som den var til 8.35 (tests/demoen_i_testene.py)."""
+    from demoen_i_testene import lag_demobase_uten_kurser
+
+    sti = tmp_path_factory.mktemp("demomal-uten-kurser") / "demo.db"
+    lag_demobase_uten_kurser(sti)
+    return sti
+
+
+@pytest.fixture
+def klient_uten_kurser(mal_uten_kurser, monkeypatch):
+    sti = demo_sti()
+    sti.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy(mal_uten_kurser, sti)
+    monkeypatch.setenv(app_modul.I_DEMO, "1")
+    monkeypatch.delenv(app_modul.I_DOCKER, raising=False)
+    monkeypatch.setattr(app_modul, "naa", lambda: datetime(2026, 10, 13, 12, 0, tzinfo=timezone.utc))
+    app_modul.app.config["TESTING"] = True
+    return app_modul.app.test_client()
+
+
 @pytest.fixture
 def ekte(tmp_path, monkeypatch):
     """Den ekte versjonen, fra en testbase under tmp_path."""
@@ -210,7 +234,8 @@ class TestFunnene:
         t.close()
         egne = _side(klient, "/").split('id="dine-egne-aksjer"', 1)[1].split("</section>", 1)[0]
         assert "<th>Selskap</th><th>Status</th>" in egne and "<th>Bransje</th>" not in egne
-        rad = egne.split('<tr class="egen-rad">', 1)[1].split("</tr>", 1)[0]
+        # Story 8.35: demoen har tre egne fra start, så raden finnes på symbolet.
+        rad = next(r for r in egne.split('<tr class="egen-rad">')[1:] if "XTEST" in r).split("</tr>", 1)[0]
         # Story 8.34: navnet er en lenke til aksjesiden.
         assert re.search(
             r'<td class="selskap"><a href="/aksje/XTEST">Eksempelselskap</a> <span class="egenmerke">Egen</span>', rad
@@ -321,17 +346,18 @@ class TestIngenKurserEnnaa:
         for sti in ("/", "/min-liste?vis=alle", "/boersometer"):
             assert not re.search(r"[Uu]ten data", _side(k, sti)), sti
 
-    def test_alle_stedene_sier_det_samme(self, klient):
-        """Tillegg 8: ville feilet hvis ett av stedene for MTFJ i demoen sa
+    def test_alle_stedene_sier_det_samme(self, klient_uten_kurser):
+        """Tillegg 8: ville feilet hvis ett av stedene for en aksje uten
+        kurser (MTFJ i en demobase der den er uten, se mal_uten_kurser) sa
         noe annet enn UTEN_DATA_TEKST: raden på oversikten og i Min liste,
         ruta og begge kolonnene i tabellen på børsometeret, aksjesiden og
         hjelpen bak «?» ved «Oppdatert»."""
         import boersometer
-        import demo
         from markedsoversikt import UTEN_DATA_TEKST
 
+        klient = klient_uten_kurser
         ordene = UTEN_DATA_TEKST.lower()
-        assert demo.UTEN_KURSER == "MTFJ" and ordene == "ingen kurser ennå"
+        assert ordene == "ingen kurser ennå"
         funnet = {}
         for sti in ("/", "/min-liste?vis=alle"):
             rad = _side(klient, sti).split('<a href="/aksje/MTFJ">', 1)[1].split("</tr>", 1)[0]
@@ -351,7 +377,7 @@ class TestIngenKurserEnnaa:
         assert {navn: tekst.lower() for navn, tekst in funnet.items()} == {navn: ordene for navn in funnet}, funnet
         assert boersometer.UTEN_DATA.lower() == ordene
 
-    @pytest.mark.parametrize("versjon", ["klient", "ekte"])
+    @pytest.mark.parametrize("versjon", ["klient_uten_kurser", "ekte"])
     def test_hvorfor_staar_bak_spoersmaalstegnet_og_paa_aksjesiden(self, versjon, request):
         """Tillegg 8: ville feilet hvis «?» ved «Oppdatert» eller aksjesiden
         ikke sa hvorfor, med den samme forklaringen."""
@@ -363,20 +389,19 @@ class TestIngenKurserEnnaa:
         k = request.getfixturevalue(versjon)
         vindu = _side(k, "/").split('id="hjelp-hentet"', 1)[1].split('<p class="lukkes">', 1)[0]
         assert hvorfor in html.unescape(vindu)
-        if versjon == "klient":
+        if versjon == "klient_uten_kurser":
             assert hvorfor in html.unescape(_side(k, "/aksje/MTFJ"))
 
-    def test_demoen_sier_hvilken_aksje_med_vilje(self, klient):
-        """Tillegg 8: ville feilet hvis demoen ikke sa at den oppdiktede aksjen
-        med vilje er uten kurser, med navnet fra demodataene, eller den ekte
-        versjonen sa det."""
-        import demo
-
-        navn = next(a.navn for a in demo.DEMOUNIVERS if a.symbol == demo.UTEN_KURSER)
-        setningen = f"I demoen er {navn} med vilje uten kurser, så du ser hvordan det ser ut."
-        assert ht.DEMO_UTEN_KURSER == setningen
-        assert setningen in html.unescape(_side(klient, "/").split('id="hjelp-hentet"', 1)[1])
-        assert setningen in html.unescape(_side(klient, "/aksje/MTFJ"))
+    @pytest.mark.parametrize("versjon", ["klient", "klient_uten_kurser"])
+    def test_demoen_sier_ikke_lenger_at_en_aksje_er_uten_kurser_med_vilje(self, versjon, request):
+        """Story 8.35 (gruppens svar 07.12 kl. 01:12): demoen har ingen aksje
+        uten kurser fra start, så setningen fra tillegg 8 er tatt ut. Ville
+        feilet hvis den sto igjen, på oversikten eller på siden for en aksje
+        uten kurser."""
+        k = request.getfixturevalue(versjon)
+        assert not hasattr(ht, "DEMO_UTEN_KURSER") and "uten_data_demo" not in ht.hjelpetekster()
+        assert "med vilje uten kurser" not in html.unescape(_side(k, "/"))
+        assert "med vilje uten kurser" not in html.unescape(_side(k, "/aksje/MTFJ"))
 
     def test_den_ekte_versjonen_sier_ikke_demoen(self, ekte):
         """Ville feilet hvis den ekte versjonen sa noe om demoen bak «?»."""
@@ -455,8 +480,19 @@ class TestFotnotenOgDeLoeseTekstene:
 # --- 5) Tillegg 3: stjernen ved «Følg», aksjene som venter, og «lista» ------
 
 
+def _gjoer_plass(klient) -> None:
+    """Story 8.35: demoen starter med 18 aksjer, som er taket, så «Følg en
+    aksje» viser bare at lista er full. Brukeren fjerner først en av de tre
+    egne, her Havrand Shipping. Den står i lista til en henting, og demoen
+    henter ikke."""
+    if '<p class="full">' in _side(klient, "/folg"):
+        svar = klient.post("/fjern", data={"symbol": "HAVR", "tilbake": "oversikten"})
+        assert svar.status_code == 303 and "feil=" not in svar.headers["Location"], svar.headers["Location"]
+
+
 def _foelg_i_demoen(klient) -> str:
     """Følger den første aksjen på «Følg en aksje» i demoen og gir koden."""
+    _gjoer_plass(klient)
     kode = re.search(r'href="/folg\?kode=([A-Z0-9-]+)"', _side(klient, "/folg")).group(1)
     svar = klient.post("/folg", data={"kode": kode})
     assert svar.status_code == 303 and "feil=" not in svar.headers["Location"], svar.headers["Location"]
@@ -495,6 +531,8 @@ class TestStjernenOgDeSomVenter:
     def test_bare_oensket_og_stjernen_skrives(self, klient):
         """Regel 22, AD-3: ville feilet hvis «Følg» skrev noe annet enn
         ønsket og stjernen."""
+        # Story 8.35: plassen gjøres først, så bare «Følg» ligger mellom tellingene.
+        _gjoer_plass(klient)
         foer = _tabellene(demo_sti())
         _foelg_i_demoen(klient)
         etter = _tabellene(demo_sti())
@@ -516,7 +554,10 @@ class TestStjernenOgDeSomVenter:
         """Forslaget i spørsmål 7: ville feilet hvis «Angre» lot stjernen stå,
         så Min liste hadde en aksje appen ikke følger."""
         kode = _foelg_i_demoen(klient)
-        oenske = re.search(r'name="id" value="(\d+)"', _side(klient, "/").split('id="dine-egne-aksjer"', 1)[1]).group(1)
+        # Story 8.35: også Havrand Shipping, som ble fjernet for å gjøre plass, har «Angre».
+        egne = _side(klient, "/").split('id="dine-egne-aksjer"', 1)[1].split("</section>", 1)[0]
+        raden = next(r for r in egne.split('<tr class="egen-rad">')[1:] if f'href="/aksje/{kode}"' in r)
+        oenske = re.search(r'name="id" value="(\d+)"', raden).group(1)
         klient.post("/angre", data={"id": oenske, "tilbake": "oversikten"})
         assert f'id="rad-{kode}"' not in _side(klient, "/") and f'id="rad-{kode}"' not in _side(klient, "/min-liste")
         assert _tabellene(demo_sti())["min_liste"] == len(demo.MERKET_I_DEMOEN)
@@ -552,6 +593,7 @@ class TestStjernenOgDeSomVenter:
         import lagring_sqlite
         import valg
 
+        _gjoer_plass(klient)
         kode = re.search(r'href="/folg\?kode=([A-Z0-9-]+)"', _side(klient, "/folg")).group(1)
         t = lagring_sqlite.aapne_base(demo_sti(), kjoer_migrasjoner=False)
         try:
@@ -707,6 +749,7 @@ class TestSidenStaarIRo:
     def test_filteret_i_foelg_en_aksje_holder_plassen(self, klient):
         """Ville feilet hvis en brikke, en omsetning, en sortering, «Vis»
         eller «Alle» i «Følg en aksje» lastet siden uten ankeret."""
+        _gjoer_plass(klient)
         side = _side(klient, "/folg?bransje=Kraft")
         assert '<form class="folgfilter" id="filteret" method="get" action="/folg#filteret">' in side
         alle = re.search(r'<a class="valgbrikke[^"]*" href="([^"]+)"[^>]*>Alle</a>', side).group(1)
@@ -730,7 +773,7 @@ class TestSidenStaarIRo:
 
 
 class TestEtterGjennomgangenAvTillegg6Og8:
-    def test_ruta_for_en_aksje_med_eldre_kurser_sier_ingen_kurs(self, klient, monkeypatch):
+    def test_ruta_for_en_aksje_med_eldre_kurser_sier_ingen_kurs(self, klient_uten_kurser, monkeypatch):
         """ECH1, BH1, VG1, VG3: ville feilet hvis ruta, title eller tabellen på
         børsometeret sa «Ingen kurser ennå» om en aksje som har kurser, men
         ikke den dagen."""
@@ -743,7 +786,7 @@ class TestEtterGjennomgangenAvTillegg6Og8:
             return dataclasses.replace(rute, aldri_kurs=False) if aksje.symbol == "MTFJ" else rute
 
         monkeypatch.setattr(app_modul, "bygg_rute", bygg)
-        side = _side(klient, "/boersometer")
+        side = _side(klient_uten_kurser, "/boersometer")
         rute = side.split('href="/aksje/MTFJ"', 1)[1].split("</a>", 1)[0]
         assert '<span class="endring">Ingen kurs</span>' in rute
         assert 'title="MTFJ: ingen kurs den dagen"' in side
@@ -756,12 +799,13 @@ class TestEtterGjennomgangenAvTillegg6Og8:
 
         assert set(app_modul.INNSTILLINGSANKER) == set(innstillinger.PAA_SIDEN)
 
-    def test_demosetningen_bare_paa_siden_for_aksjen(self):
-        """BH4: ville feilet hvis setningen om Matfjord Merkevarer sto på siden
-        for en annen aksje uten kurser i demoen."""
+    def test_demosetningen_er_tatt_ut_av_malen(self):
+        """Story 8.35: ville feilet hvis malen for en aksje uten kurser
+        fortsatt hadde setningen om aksjen som med vilje er uten (BH4 i
+        gjennomgangen av tillegg 8 gjaldt hvilken side den sto på)."""
         mal = (ROT / "src" / "templates" / "aksje_uten_kurser.html").read_text(encoding="utf-8")
-        assert "{% if eksempeltall and aksje.symbol == demo_uten_kurser_symbol %}{{ demo_uten_kurser }}" in mal
-        assert app_modul.app.jinja_env.globals["demo_uten_kurser_symbol"] == demo.UTEN_KURSER
+        assert "demo_uten_kurser" not in mal
+        assert "demo_uten_kurser_symbol" not in app_modul.app.jinja_env.globals
 
     def test_alle_og_min_liste_i_min_liste_holder_plassen(self, klient):
         """ECH7: ville feilet hvis «Alle» og «Min liste» i Min liste sendte
@@ -920,6 +964,11 @@ def _synlige(side: str) -> list[str]:
 
 
 class TestBrikkeneIFoelg:
+    @pytest.fixture(autouse=True)
+    def _plass(self, klient):
+        """Story 8.35: lista er full fra start, så en egen fjernes først."""
+        _gjoer_plass(klient)
+
     def test_hver_bransje_har_antallet_og_tom_er_graa(self, klient):
         """Ville feilet hvis brikkene ikke viste antallet, eller en bransje
         uten aksjer kunne velges og gi en tom liste (7 av 13 i demoen)."""
@@ -1034,10 +1083,11 @@ class TestOverskriftenMedVisDagen:
         de to dagene (2 og 3, Lastfjord Container og Brattfjell Energi)."""
         tirsdag = _side(klient, "/?periode=velg&dag=2026-10-06")
         onsdag = _side(klient, "/?periode=velg&dag=2026-10-07")
-        # Story 8.34 (gruppens svar 06.12 kl. 22:52): M er de 14 som ble målt
-        # den dagen; den ene uten kurser telles ikke.
-        assert _overskriften(tirsdag).startswith("2 av 14")
-        assert _overskriften(onsdag).startswith("3 av 14")
+        # Story 8.34 (gruppens svar 06.12 kl. 22:52): M er de som ble målt
+        # den dagen. Story 8.35: alle 18 har kurser, og tallene er 3 og 4
+        # (før 2 og 3 av 14).
+        assert _overskriften(tirsdag).startswith("3 av 18")
+        assert _overskriften(onsdag).startswith("4 av 18")
         assert "Lastfjord Container" in _tre_av_tre(tirsdag)
         assert "Brattfjell Energi" in _tre_av_tre(onsdag)
         assert _tre_av_tre(tirsdag) != _tre_av_tre(onsdag)
@@ -1461,6 +1511,18 @@ def _flere(side: str) -> str:
     return side.split('<div class="flere-topp">', 1)[1].split('<p class="demoboks">', 1)[0]
 
 
+def _ta_ut_av_lista(*symboler: str) -> None:
+    """Story 8.35: demoen starter med 18 aksjer, og demoen henter ikke, så en
+    aksje som fjernes, blir stående. Testene som trenger ledige plasser,
+    setter ut for aksjene i testbasen, slik hentingen gjør i den ekte
+    versjonen (valg.ta_i_bruk)."""
+    import sqlite3
+
+    with sqlite3.connect(demo_sti()) as t:
+        for symbol in symboler:
+            t.execute("UPDATE aksje SET ut = '2026-10-10' WHERE symbol = ?", (symbol,))
+
+
 def _foelg_i_demobasen(antall: int) -> None:
     """Legger inn ønsker om å følge til lista har antall aksjer."""
     import sqlite3
@@ -1481,6 +1543,7 @@ class TestFoelgFlereAksjer:
     def test_toppen_naar_lista_ikke_er_full(self, klient):
         """Ville feilet hvis tallet, de ledige plassene, rutene eller
         setningen og knappen fra forslaget kl. 20:44 manglet."""
+        _ta_ut_av_lista("HAVR", "HVLK")
         side = _side(klient, "/min-liste")
         flere = _flere(side)
         m = re.search(r'<p class="antall-egne">Appen følger (\d+) av 18, (\d+) plass(?:er)? ledige\.</p>', flere)
@@ -1495,11 +1558,16 @@ class TestFoelgFlereAksjer:
     def test_toppen_naar_lista_er_full(self, klient):
         """Ville feilet hvis en full liste ikke sa «, som er taket.» og
         setningen om å bytte, eller fortsatt hadde «+ Følg en aksje»."""
+        # Story 8.35: demoen er full fra start, uten ønsker som venter.
+        flere = _flere(_side(klient, "/min-liste"))
+        assert '<p class="antall-egne">Appen følger 18 av 18, som er taket.</p>' in flere
+        assert 'class="ledig"' not in flere and "+ Følg en aksje" not in flere
+        _ta_ut_av_lista("HAVR", "HVLK")
         _foelg_i_demobasen(18)
         flere = _flere(_side(klient, "/min-liste"))
         # Story 8.34: ønskene venter, så lista nå og lista etter neste
         # henting er ulike, og begge står.
-        assert '<p class="antall-egne">Appen følger 15 nå, 18 etter neste henting, som er taket.</p>' in flere
+        assert '<p class="antall-egne">Appen følger 16 nå, 18 etter neste henting, som er taket.</p>' in flere
         assert "Bytt ut en aksje for å følge en annen. Byttet skjer ved neste henting." in flere
         assert 'class="ledig"' not in flere and flere.count('class="brukt"') == 18
         assert "+ Følg en aksje" not in flere
@@ -1561,6 +1629,7 @@ class TestGjennomgangenAvTilleggene:
     def test_tallet_paa_brikkene_staar_fast(self, klient):
         """VG5: ville feilet hvis tallet på en brikke fulgte omsetningen eller
         søket og ikke var alle som kan følges i bransjen."""
+        _gjoer_plass(klient)
 
         def tallene(side):
             return re.findall(r'value="([^"]+)"[^>]*>.*?<span class="antall">(\d+)</span>', _bransjebrikkene(side))
@@ -1570,6 +1639,7 @@ class TestGjennomgangenAvTilleggene:
     def test_en_valgt_tom_bransje_kan_velges_bort(self, klient):
         """VG5: ville feilet hvis en bransje med 0 som står i adressen, ble
         grå og låst, så den ikke kunne velges bort."""
+        _gjoer_plass(klient)
         brikkene = _bransjebrikkene(_side(klient, "/folg"))
         tom = re.search(r'value="([^"]+)" disabled', brikkene).group(1)
         valgt = _bransjebrikkene(_side(klient, f"/folg?bransje={tom}"))
@@ -1765,11 +1835,12 @@ class TestUtenKurserEtterSvaret:
         tekst = ht.hjelpetekster()["uten_data"].tekst
         assert len(re.findall(r"[.!?](?:\s|$)", tekst)) <= 3, tekst
 
-    def test_matfjord_i_demoen_som_foer(self, klient):
-        """Ville feilet hvis linja om Matfjord Merkevarer i demoen var endret
-        eller borte."""
+    def test_linja_om_matfjord_i_demoen_er_borte(self, klient):
+        """Story 8.35 (gruppens svar 07.12 kl. 01:12): Matfjord Merkevarer har
+        kurser, så linja fra tillegg 8 er tatt ut. Ville feilet hvis den sto
+        igjen bak «?» ved «Oppdatert»."""
         vindu = html.unescape(_side(klient, "/").split('id="hjelp-hentet"', 1)[1])
-        assert "I demoen er Matfjord Merkevarer med vilje uten kurser, så du ser hvordan det ser ut." in vindu
+        assert "Matfjord Merkevarer" not in vindu.split('<p class="lukkes">', 1)[0]
 
     def test_hjelpen_i_docs_foelger(self):
         """Regel 19: ville feilet hvis docs/hjelp.md fortsatt ga «nettopp er

@@ -65,7 +65,6 @@ from boersometer import (
 from dagene import foerste_dag_i_rekka, lag_dagsbilde, setning_om_dagene, setning_om_samme_dag, tell_dagene
 from dagsgrunnlag import dagsgrunnlag, min_liste_linje, vanlig_fra
 from demo import DEMOKOMMANDO, DEMOKOMMANDO_DOCKER, STARTDAG, gammel_demobase
-from demo import UTEN_KURSER as DEMO_UTEN_KURSER_SYMBOL
 from etterpaa import brikkene, bygg_etterpaa, bygg_handelen
 from graf import LAPPBREDDE, LAPPHOYDE, bygg_graf
 from historikk import (
@@ -80,7 +79,6 @@ from historikk import (
 )
 from hjelpetekster import (
     ANTALL_SJEKKER,
-    DEMO_UTEN_KURSER,
     UTEN_KURSER_HVORFOR,
     Hjelp,
     hjelpetekster,
@@ -99,6 +97,7 @@ from ki_visning import (
     INGEN_MODELL,
     INGEN_RAD,
     KAPSEL,
+    MERKE_FOR_HAAND,
     PAA,
     PERIODEN_UTEN,
     UKJENT,
@@ -278,11 +277,13 @@ app.jinja_env.globals["soeylegrense"] = tall(GRENSE_STERK, "grense")
 app.jinja_env.globals["uten_data_tekst"] = UTEN_DATA_TEKST
 app.jinja_env.globals["uten_data_kort"] = UTEN_DATA
 app.jinja_env.globals["uten_kurser_hvorfor"] = UTEN_KURSER_HVORFOR
-app.jinja_env.globals["demo_uten_kurser"] = DEMO_UTEN_KURSER
-# Gjennomgangen (BH4): setningen bare på siden for den aksjen.
-app.jinja_env.globals["demo_uten_kurser_symbol"] = DEMO_UTEN_KURSER_SYMBOL
 # Story 8.26 (tillegg 3): beskjeden når appen følger så mange aksjer den kan.
 app.jinja_env.globals["full_tekst"] = valg.FULL
+# Story 8.35: i demoen har bare de 15 en side i investorsider.py, så boblen
+# på aksjesiden står bare for dem (_investorboble.html).
+app.jinja_env.globals["har_demoside"] = lambda symbol: demoside(symbol) is not None
+# Story 8.35: merket på en eksempeltekst skrevet for hånd i demoen.
+app.jinja_env.globals["merke_for_haand"] = MERKE_FOR_HAAND
 # Story 8.26 (tillegg 3): ønsket om å følge. Eget navn, fordi oversikten har
 # en parameter som heter valg.
 ONSKE_FOLG = valg.FOLG
@@ -2461,7 +2462,14 @@ def _boersdagen(
     except (RuntimeError, sqlite3.Error, ValueError):
         merkede, vurderinger_naa = set(), {}
     min_liste = min_liste_linje(lista_naa, vurderinger_naa, merkede)
-    return {**bryter, "tekst": visning.tekst, "modell": visning.modell, "min_liste": min_liste}
+    return {
+        **bryter,
+        "tekst": visning.tekst,
+        "modell": visning.modell,
+        # Story 8.35: en eksempeltekst skrevet for hånd sier det, ikke «Laget av KI».
+        "for_haand": visning.for_haand,
+        "min_liste": min_liste,
+    }
 
 
 # Bare aksjesiden kan vaere maalet for bryteren. Alt annet gaar til /, ogsaa

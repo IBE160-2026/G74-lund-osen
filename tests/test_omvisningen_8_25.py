@@ -41,6 +41,11 @@ SIDENE = {
 def mal(tmp_path_factory):
     sti = tmp_path_factory.mktemp("demomal") / "demo.db"
     demo.lag_demobase(sti, skriv=lambda _: None)
+    # Story 8.35: demoen starter med 18 aksjer, som er taket. «Følg en aksje»
+    # viser søket og lista først når en av de egne er fjernet.
+    from demoen_i_testene import gjoer_plass
+
+    gjoer_plass(sti)
     return sti
 
 
@@ -260,6 +265,10 @@ class TestRaadOgVersjonene:
             if s["anker"] == ht.NOTATKNAPP:
                 assert s["tekst"] == ht.NOTATSTEGET_DEMO
                 s["tekst"] = ht.NOTATSTEGET
+            # Story 8.35: steget «Følg en aksje» sier i demoen at lista er full.
+            if (s["side"], s["anker"]) == ("folg", "folg-tittel"):
+                assert s["tekst"] == ht.FOLG_STEGET_DEMO
+                s["tekst"] = ht.FOLG_STEGET
         dagen = ("oversikt", "velg-dag")
         assert [s for s in ekte if (s["side"], s["anker"]) != dagen] == [
             s for s in demoen if (s["side"], s["anker"]) != dagen
@@ -406,9 +415,10 @@ class TestFoelgEnAksje:
         foerste = sidene.index("folg")
         assert sidene[foerste - 1] == "min_liste"
         assert sidene[foerste + len(rundturer()["folg"])] == "innstillinger"
-        # Gjennomgangen (BH7): også teksten.
+        # Gjennomgangen (BH7): også teksten. Story 8.35: klienten er demoen,
+        # der steget «Følg en aksje» også sier at lista er full fra start.
         assert [(s["anker"], s["tittel"], s["tekst"]) for s in steg if s["side"] == "folg"] == [
-            (s.anker, s.tittel, s.tekst) for s in rundturer()["folg"]
+            (s.anker, s.tittel, s.tekst) for s in rundturer(demo=True)["folg"]
         ]
 
     def test_foelg_en_aksje_er_folg_i_omvisningen(self, klient):

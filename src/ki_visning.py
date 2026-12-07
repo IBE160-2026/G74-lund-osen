@@ -30,7 +30,7 @@ from dataclasses import dataclass
 from markupsafe import Markup, escape
 
 from dagsgrunnlag import for_promptversjon
-from kilogg import KIRad
+from kilogg import SKREVET_FOR_HAAND, KIRad
 from vurderingsdata import Vurdering
 
 KAPSEL = "ose_ki"
@@ -82,11 +82,20 @@ GRUNNER = {
 }
 
 
+# Story 8.35 (gruppens svar 07.12 kl. 08:45): merket på en eksempeltekst som
+# er skrevet for hånd (kilogg.SKREVET_FOR_HAAND). Den står der «Laget av KI»
+# ellers står, på aksjesiden og ved «Børsdagen kort fortalt», og da skrives
+# ingen linje med modellen.
+MERKE_FOR_HAAND = "Eksempeltekst skrevet for hånd i de faste setningsformene, ikke laget av KI."
+
+
 @dataclass(frozen=True)
 class KIVisning:
     tilstand: str
     tekst: str | None = None
     modell: str | None = None
+    # Story 8.35: teksten er skrevet for hånd, ikke av en modell.
+    for_haand: bool = False
 
     @property
     def vist(self) -> bool:
@@ -126,7 +135,7 @@ def bygg_ki_visning(rad: KIRad | None, vurdering: object, *, andre_har_rader: bo
     tekst = unicodedata.normalize("NFC", rad.tekst).translate(_USYNLIGE)
     if _VAKT.search(tekst):
         return KIVisning(STOPPET_AV_VAKTEN)
-    return KIVisning(VIST, tekst=rad.tekst, modell=_modellnavnet(rad))
+    return KIVisning(VIST, tekst=rad.tekst, modell=_modellnavnet(rad), for_haand=rad.modell == SKREVET_FOR_HAAND)
 
 
 def _modellnavnet(rad) -> str:
@@ -206,6 +215,8 @@ class Dagsvisning:
 
     tekst: str | None = None
     modell: str | None = None
+    # Story 8.35: teksten er skrevet for hånd, ikke av en modell.
+    for_haand: bool = False
 
     @property
     def vist(self) -> bool:
@@ -240,7 +251,7 @@ def bygg_dagsvisning(rad: KIRad | None, grunnlag: Mapping[str, object] | None) -
     if _VAKT.search(tekst):
         return Dagsvisning()
     # Gjennomgangen (VG5): modellen og tjenesten, som paa aksjesiden (FR-602).
-    return Dagsvisning(tekst=rad.tekst, modell=_modellnavnet(rad))
+    return Dagsvisning(tekst=rad.tekst, modell=_modellnavnet(rad), for_haand=rad.modell == SKREVET_FOR_HAAND)
 
 
 def ki_paa(kapsel: str | None) -> bool:

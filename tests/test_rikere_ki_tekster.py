@@ -485,14 +485,18 @@ class TestDemoen:
     def test_demotekstene_er_fra_gemma_i_de_nye_formene(self):
         """Ville feilet hvis demoen hadde tekster med en gammel versjon, uten
         de nye formene, med tall som er 0, en tekst som ikke besto, eller en
-        annen modell enn Gemma."""
+        annen modell enn Gemma. Story 8.35 (gruppens svar 07.12 kl. 01:25 og
+        08:45): 13 er fra Gemma, og de fire nye og teksten om dagen er
+        skrevet for hånd i de samme formene, med sitt eget modellnavn."""
         from ki_lokal import MODELL
+        from kilogg import SKREVET_FOR_HAAND
 
         radene = demo_ki.les_radene(prompt=demo_ki.promptavtrykk())
-        assert radene and all(r.modell == MODELL and r.besto for r in radene)
+        assert radene and all(r.modell in (MODELL, SKREVET_FOR_HAAND) and r.besto for r in radene)
+        assert sum(r.modell == MODELL for r in radene) == 13 and sum(r.modell == SKREVET_FOR_HAAND for r in radene) == 4
         assert all(" 0 " not in r.tekst and " 0." not in r.tekst and " 0," not in r.tekst for r in radene)
         dagen = demo_ki.les_dagsraden(prompt=demo_ki.dagens_promptavtrykk())
-        assert dagen.promptversjon == "dag-3" and dagen.modell == MODELL and dagen.besto
+        assert dagen.promptversjon == "dag-3" and dagen.modell == SKREVET_FOR_HAAND and dagen.besto
         assert "Blant dem var " in dagen.tekst and "I snitt steg " in dagen.tekst
 
     def test_grunnlaget_er_det_samme_som_den_falske_modellen_faar(self, tmp_path):
