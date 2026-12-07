@@ -27,9 +27,12 @@
   {#- Story 8.35 (gruppens svar 07.12 kl. 20:55 og 21:00): når lista er
       full, står den godkjente teksten (valg.FULL) øverst, med lenke til
       «Dine egne aksjer», og søket, filteret og lista under. Den samme
-      teksten vises når et forsøk avvises, én gang og som varsel. #}
+      teksten vises når et forsøk avvises, én gang og som varsel.
+      Gjennomgangen 08.12 (GT1): teksten om full liste vises aldri som feil.
+      Er lista full, står den under; er en plass blitt ledig, gjelder den
+      ikke lenger. #}
   {% set full = egne and egne.full and not gammel %}
-  {% if feil and not (full and feil == full_tekst) %}<p class="feil" role="alert">{{ feil }}</p>{% endif %}
+  {% if feil and feil != full_tekst %}<p class="feil" role="alert">{{ feil }}</p>{% endif %}
   {#- Story 8.21 (tillegget kl. 14:44): før byttet sier siden at kursene
       stopper for en aksje med et åpent tenkt kjøp. #}
   {% if gammel and gammel.symbol in aapne_kjoep %}<p class="bytte">{{ gammel.navn }} har et åpent tenkt kjøp. Etter byttet hentes ingen nye kurser for den, så endringen siden kjøpet stopper på den siste dagen med kurser.</p>{% endif %}
