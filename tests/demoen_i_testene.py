@@ -7,8 +7,10 @@ som eksempelet på to ting den ikke lenger viser fra start:
 
 - en aksje i lista uten en eneste kurs: raden nederst i tabellen, ruta på
   børsometeret og siden uten kursgraf (lag_demobase_uten_kurser), og
-- «Følg en aksje» med søket, filteret og lista, som bare står når lista
-  har en ledig plass (gjoer_plass).
+- «Følg en aksje» med «Følg» ved radene og skjemaet for en valgt aksje,
+  som bare står når lista har en ledig plass (gjoer_plass). Søket, filteret
+  og lista står også med full liste, med «Lista er full» ved hver rad
+  (gruppens svar 07.12 kl. 20:55 og 21:00).
 
 Koden for begge er den samme som før og gjelder i begge versjonene. Bare
 tester bruker dette. Demokommandoen har ingen bryter for det.
@@ -47,8 +49,8 @@ def gjoer_plass(sti: Path, symbol: str = FJERNES) -> None:
     """Skriver ønsket om å fjerne en av de tre egne (Havrand Shipping), med
     samme port som nettsiden bruker når brukeren trykker «Fjern»
     (Valglager.fjern). Da regner appen med 17 etter neste henting, og «Følg
-    en aksje» viser søket og lista. Aksjen står i lista til en henting, og
-    demoen henter ikke."""
+    en aksje» har «Følg» ved radene i stedet for «Lista er full». Aksjen står
+    i lista til en henting, og demoen henter ikke."""
     tilkobling = aapne_base(sti, kjoer_migrasjoner=False)
     try:
         valg.Valglager(tilkobling, lambda: datetime(2026, 10, 13, 12, 0, tzinfo=timezone.utc)).fjern(symbol)

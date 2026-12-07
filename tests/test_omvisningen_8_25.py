@@ -420,8 +420,10 @@ class TestFoelgEnAksje:
         foerste = sidene.index("folg")
         assert sidene[foerste - 1] == "min_liste"
         assert sidene[foerste + len(rundturer()["folg"])] == "innstillinger"
-        # Gjennomgangen (BH7): også teksten. Story 8.35: klienten er demoen,
-        # der steget «Følg en aksje» også sier at lista er full fra start.
+        # Gjennomgangen (BH7): også teksten. Story 8.35: klienten er demoen.
+        # Stegene på «Følg en aksje» er de samme i demoen og den ekte
+        # versjonen; teksten om full liste følger lista, ikke demoen
+        # (gruppens svar 07.12 kl. 21:00).
         assert [(s["anker"], s["tittel"], s["tekst"]) for s in steg if s["side"] == "folg"] == [
             (s.anker, s.tittel, s.tekst) for s in rundturer(demo=True)["folg"]
         ]

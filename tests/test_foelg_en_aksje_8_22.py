@@ -362,7 +362,8 @@ class TestDemoen:
     @staticmethod
     def _gjoer_plass(k):
         """Story 8.35: demoen starter med 18 aksjer, som er taket, og «Følg
-        en aksje» viser da bare at lista er full. Brukeren fjerner først en
+        en aksje» har da «Lista er full» ved radene der «Følg» sto (gruppens
+        svar 07.12 kl. 20:55 og 21:00). Brukeren fjerner først en
         av de egne, her Havrand Shipping. Den står i lista til en henting, og
         demoen henter ikke, så ni av de tolv på «Demo Børs» kan følges."""
         import valg

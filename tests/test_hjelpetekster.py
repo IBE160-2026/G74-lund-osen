@@ -282,7 +282,9 @@ def basemal(tmp_path_factory):
     sti = tmp_path_factory.mktemp("hjelpemal") / "ose.db"
     demo.lag_demobase(sti, skriv=lambda _: None)
     # Story 8.35: demoen starter med 18 aksjer, som er taket. «Følg en aksje»
-    # har «?» og søket bare når lista har plass, så en av de egne fjernes først.
+    # har «Følg» ved radene bare når lista har plass, så en av de egne fjernes
+    # først. «?» og søket står også med full liste (gruppens svar 07.12 kl.
+    # 20:55 og 21:00).
     from demoen_i_testene import gjoer_plass
 
     gjoer_plass(sti)

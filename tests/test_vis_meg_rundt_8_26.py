@@ -482,9 +482,10 @@ class TestFotnotenOgDeLoeseTekstene:
 
 def _gjoer_plass(klient) -> None:
     """Story 8.35: demoen starter med 18 aksjer, som er taket, så «Følg en
-    aksje» viser bare at lista er full. Brukeren fjerner først en av de tre
-    egne, her Havrand Shipping. Den står i lista til en henting, og demoen
-    henter ikke."""
+    aksje» har «Lista er full» ved radene der «Følg» sto (gruppens svar
+    07.12 kl. 20:55 og 21:00). Brukeren fjerner først en av de tre egne, her
+    Havrand Shipping. Den står i lista til en henting, og demoen henter
+    ikke."""
     if '<p class="full">' in _side(klient, "/folg"):
         svar = klient.post("/fjern", data={"symbol": "HAVR", "tilbake": "oversikten"})
         assert svar.status_code == 303 and "feil=" not in svar.headers["Location"], svar.headers["Location"]
