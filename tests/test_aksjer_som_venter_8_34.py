@@ -405,11 +405,13 @@ class TestOverskriften:
 
     def test_min_liste_har_ikke_tallet_ved_en_overskrift(self, klient):
         """Ville feilet hvis Min liste fikk overskriften «Aksjene» med
-        antallet. Siden har ikke overskriften i dag; tallene står på knappene."""
+        antallet. Story 8.36: siden har overskriften over tabellen, som
+        oversikten, uten tallet; tallene står på knappene."""
         _foelg(klient)
         for sti in ("/min-liste", "/min-liste?vis=alle"):
             side = _side(klient, sti)
-            assert "aksjetittel" not in side and not re.search(r"Aksjene\s*<span", side), sti
+            assert side.count('<h2 class="aksjetittel">Aksjene</h2>') == 1, sti
+            assert not re.search(r"Aksjene\s*<span", side), sti
 
     def test_stilen_for_tallet_ved_aksjene_er_borte(self):
         """Ville feilet hvis stilarket hadde en regel for et tall som ikke
