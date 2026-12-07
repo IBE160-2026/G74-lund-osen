@@ -616,6 +616,80 @@ class TestDemoen:
         assert "Demoen henter ingenting" in _egne(side)
 
 
+def _merk(klient, symbol: str) -> None:
+    svar = klient.post("/min-liste/merk", data={"symbol": symbol, "til": "merk", "tilbake": "/min-liste"})
+    assert svar.status_code in (302, 303), symbol
+
+
+def _henger_etter(base, symbol: str) -> None:
+    """Aksjen henger én dag etter de andre: kursen for siste dag er borte, og
+    vurderingen den hadde, står for dagen før. Raden i tabellen får da
+    styrken fra aksjens egen siste dag, som er over terskelen i testbasen."""
+    t = aapne_base(base)
+    try:
+        siste, foer = [
+            d
+            for (d,) in t.execute(
+                "SELECT DISTINCT dato FROM kurs WHERE symbol = ? ORDER BY dato DESC LIMIT 2", (symbol,)
+            )
+        ]
+        kolonner = [rad[1] for rad in t.execute("PRAGMA table_info(vurdering)")]
+        verdier = ", ".join("?" if k == "dato" else k for k in kolonner)
+        with t:
+            t.execute(
+                f"INSERT OR REPLACE INTO vurdering ({', '.join(kolonner)}) "
+                f"SELECT {verdier} FROM vurdering WHERE symbol = ? AND dato = ?",
+                (foer, symbol, siste),
+            )
+            t.execute("DELETE FROM kurs WHERE symbol = ? AND dato = ?", (symbol, siste))
+    finally:
+        t.close()
+
+
+def _symbolene(base) -> list[str]:
+    t = aapne_base(base)
+    try:
+        return [s for (s,) in t.execute("SELECT symbol FROM aksje WHERE ut IS NULL ORDER BY rowid")]
+    finally:
+        t.close()
+
+
+class TestTellerOgNevner:
+    """Gjennomgangen 07.12 (BL1 og GT1, høy, og TH1): telleren og nevneren i
+    overskriften teller samme mengde, aksjene med kurs den nyeste dagen."""
+
+    def test_en_aksje_som_henger_etter_telles_ikke_i_telleren(self, klient, base):
+        """Ville feilet hvis N talte en aksje som skilte seg ut på sin egen
+        siste dag, dagen før de andre, mens M bare talte dem med kurs den
+        nyeste dagen: «15 av 14 aksjer skilte seg ut»."""
+        assert _overskriften(_side(klient)) == (15, 15)
+        _henger_etter(base, "DNB")
+        side = _side(klient)
+        # Raden står fortsatt i tabellen, under «Skilte seg ut».
+        assert 'Skilte seg ut <span class="antall">15</span>' in side
+        assert _overskriften(side) == (14, 14)
+        assert "Hos disse 14 slo minst" in side
+
+    def test_telleren_er_aldri_stoerre_enn_nevneren(self, klient, base):
+        """Ville feilet hvis en henting som bare fikk én av aksjene, ga «15 av
+        1 aksje skilte seg ut»."""
+        for symbol in _symbolene(base):
+            if symbol != "EQNR":
+                _henger_etter(base, symbol)
+        n, m = _overskriften(_side(klient))
+        assert (n, m) == (1, 1)
+
+    @pytest.mark.parametrize("sti", ["/min-liste", "/min-liste?vis=alle"])
+    def test_min_liste_teller_ikke_en_merket_aksje_som_henger_etter(self, klient, base, sti):
+        """Ville feilet hvis vakten på dagen i telleren i Min liste ble tatt
+        bort: en merket aksje som skilte seg ut dagen før og ikke har kurs
+        den nyeste dagen, ga «2 av 1 i Min liste»."""
+        _merk(klient, "DNB")
+        _merk(klient, "EQNR")
+        _henger_etter(base, "DNB")
+        assert "<mark>1 av 1 i Min liste</mark> skilte seg ut" in _side(klient, sti), sti
+
+
 def _serie(*dager: date) -> list[Kursrad]:
     return [Kursrad(dato=dag, slutt=100.0, justert_slutt=100.0, volum=1000) for dag in dager]
 
@@ -666,11 +740,6 @@ class TestMaalteAksjer:
         """Ville feilet hvis en base uten kurser ga en feil i stedet for 0."""
         m = maalte_aksjer([[], []], None)
         assert (m.maalt, m.forklaring) == (0, None)
-
-
-def _merk(klient, symbol: str) -> None:
-    svar = klient.post("/min-liste/merk", data={"symbol": symbol, "til": "merk", "tilbake": "/min-liste"})
-    assert svar.status_code in (302, 303), symbol
 
 
 class TestOverskriftenIMinListe:
