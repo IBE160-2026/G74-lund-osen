@@ -104,7 +104,7 @@ def _tellinger(base) -> dict[str, int]:
         t.close()
 
 
-def _sql(base, setning: str, verdier: tuple = ()) -> None:
+def _sql(base, setning: str, verdier: tuple | dict = ()) -> None:
     t = aapne_base(base)
     try:
         with t:
@@ -356,9 +356,9 @@ class TestOverskriften:
         færre enn appen følger, eller tok med en grunn med 0: her venter noen,
         og ingen mangler kurs."""
         _foelg(klient)
-        assert _forklaringen(_side(klient)) == "Appen følger 16. 1 har ikke tall tirsdag: 1 venter på henting."
+        assert _forklaringen(_side(klient)) == "Tabellen har 16 aksjer. 1 har ikke tall tirsdag: 1 venter på henting."
         _foelg(klient, "NYB")
-        assert _forklaringen(_side(klient)) == "Appen følger 17. 2 har ikke tall tirsdag: 2 venter på henting."
+        assert _forklaringen(_side(klient)) == "Tabellen har 17 aksjer. 2 har ikke tall tirsdag: 2 venter på henting."
 
     def test_en_aksje_i_lista_uten_kurs_for_dagen_telles_som_mangler_kurs(self, klient, base):
         """Ville feilet hvis en aksje i lista uten kurs for dagen ble talt som
@@ -367,7 +367,7 @@ class TestOverskriften:
         _uten_kurs_siste_dag(base, "DNB")
         side = _side(klient)
         assert _overskriften(side)[1] == 14 and _linja(side).endswith(" · 14 aksjer")
-        assert _forklaringen(side) == "Appen følger 15. 1 har ikke tall tirsdag: 1 mangler kurs."
+        assert _forklaringen(side) == "Tabellen har 15 aksjer. 1 har ikke tall tirsdag: 1 mangler kurs."
 
     def test_begge_grunnene_staar_naar_begge_gjelder(self, klient, base):
         """Ville feilet hvis linja slo sammen grunnene, byttet dem om eller
@@ -377,7 +377,9 @@ class TestOverskriften:
         _foelg(klient)
         side = _side(klient)
         assert _overskriften(side)[1] == 14
-        assert _forklaringen(side) == ("Appen følger 16. 2 har ikke tall tirsdag: 1 venter på henting, 1 mangler kurs.")
+        assert _forklaringen(side) == (
+            "Tabellen har 16 aksjer. 2 har ikke tall tirsdag: 1 venter på henting, 1 mangler kurs."
+        )
         # Tallet i linja er radene i tabellen, som «Alle» teller.
         assert '>Alle <span class="antall">16</span>' in side
 
@@ -419,7 +421,7 @@ class TestOverskriften:
         """Ville feilet hvis «Alle» eller «Min liste» mistet antallet da
         overskriften «Aksjene» gjorde det, eller sluttet å telle radene i
         tabellen, også dem som venter: «Alle» er tallet linja under
-        overskriften kaller «Appen følger»."""
+        overskriften kaller «Tabellen har»."""
         _foelg(klient)
         _foelg(klient, "NYB")
         for sti in ("/", "/min-liste", "/min-liste?vis=alle"):
@@ -428,7 +430,7 @@ class TestOverskriften:
             assert '>Min liste <span class="antall">2</span></a>' in side, sti
         side = _side(klient)
         assert len(re.findall(r'id="rad-', side)) == 17
-        assert _forklaringen(side).startswith("Appen følger 17. ")
+        assert _forklaringen(side).startswith("Tabellen har 17 aksjer. ")
 
     def test_ble_vurdert_teller_aksjene_i_lista(self, klient, monkeypatch):
         """Ville feilet hvis «N av M aksjer ble vurdert.» talte dem som venter,
@@ -460,7 +462,7 @@ class TestAppenFoelger:
         (gruppens svar 06.12 kl. 18:00)."""
         _foelg(klient)
         side = _side(klient)
-        assert '<p class="antall-egne">1 egne · appen følger 15 nå, 16 etter neste henting</p>' in side
+        assert '<p class="antall-egne">1 egen · appen følger 15 nå, 16 etter neste henting</p>' in side
         assert "appen følger 16 av 18" not in side
 
     def test_aksjer_som_fjernes_gir_begge_tallene(self, klient):
@@ -513,7 +515,7 @@ class TestAppenFoelger:
         assert vanlig_min_liste in _side(klient, "/min-liste")
         _foelg(klient, "NYA", bytt="DNB")
         side = _side(klient)
-        assert f"1 egne · {vanlig_oversikt}" in side and not NAA_OG_ETTER.search(side)
+        assert f"1 egen · {vanlig_oversikt}" in side and not NAA_OG_ETTER.search(side)
         flere = _side(klient, "/min-liste")
         assert vanlig_min_liste in flere and not NAA_OG_ETTER.search(flere)
 
@@ -590,7 +592,7 @@ class TestDemoen:
         side = _side(demoklient)
         assert _overskriften(side)[1] == _hovedindeksen(side) == 14
         assert _linja(side) == "Demo Børs · 09.10 · 14 aksjer"
-        assert _forklaringen(side) == "Appen følger 15. 1 har ikke tall fredag: 1 mangler kurs."
+        assert _forklaringen(side) == "Tabellen har 15 aksjer. 1 har ikke tall fredag: 1 mangler kurs."
         assert len(re.findall(r'id="rad-', side)) == 15
 
     def test_uten_oensker_er_resten_av_demoen_som_foer(self, demoklient):
@@ -611,8 +613,11 @@ class TestDemoen:
         side = _side(demoklient)
         assert _overskriften(side) == _overskriften(foer)
         assert _overskriften(side)[1] == _hovedindeksen(side) == 14
-        assert _forklaringen(side) == "Appen følger 16. 2 har ikke tall fredag: 1 venter på henting, 1 mangler kurs."
-        assert "1 egne · appen følger 15 nå, 16 etter neste henting</p>" in side
+        assert (
+            _forklaringen(side)
+            == "Tabellen har 16 aksjer. 2 har ikke tall fredag: 1 venter på henting, 1 mangler kurs."
+        )
+        assert "1 egen · appen følger 15 nå, 16 etter neste henting</p>" in side
         assert "Demoen henter ingenting" in _egne(side)
 
 
@@ -761,7 +766,7 @@ class TestKantene:
         assert (
             _forklaringen(uke)
             == _forklaringen(siste)
-            == ("Appen følger 16. 2 har ikke tall tirsdag: 1 venter på henting, 1 mangler kurs.")
+            == ("Tabellen har 16 aksjer. 2 har ikke tall tirsdag: 1 venter på henting, 1 mangler kurs.")
         )
 
 
@@ -784,10 +789,10 @@ class TestMaalteAksjer:
     @pytest.mark.parametrize(
         "venter, uten_kurs, forklaring",
         [
-            (6, 0, "Appen følger 24. 6 har ikke tall fredag: 6 venter på henting."),
-            (0, 1, "Appen følger 18. 1 har ikke tall fredag: 1 mangler kurs."),
-            (1, 1, "Appen følger 19. 2 har ikke tall fredag: 1 venter på henting, 1 mangler kurs."),
-            (2, 3, "Appen følger 20. 5 har ikke tall fredag: 2 venter på henting, 3 mangler kurs."),
+            (6, 0, "Tabellen har 24 aksjer. 6 har ikke tall fredag: 6 venter på henting."),
+            (0, 1, "Tabellen har 18 aksjer. 1 har ikke tall fredag: 1 mangler kurs."),
+            (1, 1, "Tabellen har 19 aksjer. 2 har ikke tall fredag: 1 venter på henting, 1 mangler kurs."),
+            (2, 3, "Tabellen har 20 aksjer. 5 har ikke tall fredag: 2 venter på henting, 3 mangler kurs."),
         ],
     )
     def test_forklaringen_har_bare_grunnene_som_gjelder(self, venter, uten_kurs, forklaring):
@@ -875,7 +880,10 @@ class TestFullListe:
     """Gruppens svar 07.12 kl. 01:25 og 01:35: teksten om full liste sier hvor
     en aksje fjernes, i begge versjonene, med tallet fra TAK."""
 
-    TEKSTEN = "Appen følger 18 aksjer, som er taket. Fjern en under «Dine egne aksjer» for å følge en annen."
+    TEKSTEN = (
+        "Appen følger 18 aksjer, som er taket. Fjern en under «Dine egne aksjer», eller bytt ut en i Min liste, "
+        "for å følge en annen."
+    )
 
     def test_teksten_sier_hvor_en_aksje_fjernes(self):
         """Ville feilet hvis teksten om full liste ikke sa hvor en aksje kan
@@ -907,12 +915,173 @@ class TestFullListe:
         assert f'<p class="full">{self.TEKSTEN}</p>' in _side(demoklient, "/folg")
 
 
+def _dagene(base) -> tuple[date, date]:
+    """Tabellens siste dag og børsdagen før, fra kursene i testbasen."""
+    t = aapne_base(base)
+    try:
+        siste, foer = [d for (d,) in t.execute("SELECT DISTINCT dato FROM kurs ORDER BY dato DESC LIMIT 2")]
+    finally:
+        t.close()
+    return date.fromisoformat(siste), date.fromisoformat(foer)
+
+
+def _linja_om_at_aksjen_venter(side: str) -> str | None:
+    """Setningen øverst på den vanlige aksjesiden, eller None når den ikke står."""
+    treff = re.search(r'<p class="tidligere-dag venter-linje" role="note">(.*?)</p>', side, re.S)
+    return " ".join(re.sub(r"<[^>]+>", "", treff.group(1)).split()) if treff else None
+
+
+class TestSvarene0712:
+    """Gruppens svar 07.12 kl. 08:45 på funnene fra gjennomgangen: GT2, GT3,
+    GT4 og GT5, og de lave AK5, BL2 og BL4."""
+
+    def test_overskriften_linja_og_forklaringen_bruker_tabellens_siste_dag(self, klient, base):
+        """Ville feilet hvis ukedagen i overskriften og datoen i linja under
+        var den eldste dagen blant radene, mens tallene og forklaringslinja
+        gjaldt den nyeste: «… av 14 aksjer skilte seg ut mandag», «Oslo Børs ·
+        21.09 · 14 aksjer» og «1 har ikke tall tirsdag» (GT2). Aksjen som
+        henger etter, telles som «mangler kurs»."""
+        siste, _ = _dagene(base)
+        assert siste.isoweekday() == 2
+        _henger_etter(base, "DNB")
+        side = _side(klient)
+        assert "<mark>14 av 14 aksjer</mark> skilte seg ut tirsdag</h1>" in side
+        assert _linja(side) == f"Oslo Børs · {siste:%d.%m} · 14 aksjer"
+        assert _forklaringen(side).endswith(" 1 har ikke tall tirsdag: 1 mangler kurs.")
+
+    @pytest.mark.parametrize("sti", ["/min-liste", "/min-liste?vis=alle"])
+    def test_min_liste_sier_ogsaa_tabellens_siste_dag(self, klient, base, sti):
+        """Ville feilet hvis overskriften i Min liste sa dagen til aksjen som
+        henger etter, mens den teller de merkede med kurs den nyeste dagen."""
+        _merk(klient, "DNB")
+        _merk(klient, "EQNR")
+        _henger_etter(base, "DNB")
+        assert "<mark>1 av 1 i Min liste</mark> skilte seg ut tirsdag</h1>" in _side(klient, sti), sti
+
+    @pytest.mark.parametrize(
+        "setning, ventet",
+        [
+            # DNB var i lista dagen siden viser, og er tatt ut siden.
+            ("UPDATE aksje SET ut = :siste WHERE symbol = 'DNB'", 15),
+            # DNB kom inn i lista etter dagen siden viser.
+            ("UPDATE aksje SET inn = :siste WHERE symbol = 'DNB'", 14),
+        ],
+    )
+    def test_med_vis_dagen_teller_overskriften_og_hovedindeksen_samme_mengde(self, klient, base, setning, ventet):
+        """Ville feilet hvis overskriften med «Vis dagen» talte aksjene i
+        lista den dagen, og «gikk bedre enn indeksen» aksjene i lista i dag
+        med kurs den dagen, så de to tallene sprikte når lista er endret
+        siden (GT3). Begge teller aksjene tabellen viser: lista den dagen."""
+        siste, dagen = _dagene(base)
+        _sql(base, setning, {"siste": siste.isoformat()})
+        side = _side(klient, f"/?periode=velg&dag={dagen.isoformat()}")
+        assert f'value="{dagen.isoformat()}"' in side and "periodebeskjed" not in side
+        assert len(re.findall(r'id="rad-', side)) == ventet
+        assert _overskriften(side)[1] == _hovedindeksen(side) == ventet
+
+    def test_siste_boersdag_teller_fortsatt_lista_i_dag(self, klient, base):
+        """Ville feilet hvis rettingen for «Vis dagen» endret tellingen for
+        siste børsdag: en aksje som er tatt ut, er ikke med i noen av tallene."""
+        siste, _ = _dagene(base)
+        _sql(base, "UPDATE aksje SET ut = :siste WHERE symbol = 'DNB'", {"siste": siste.isoformat()})
+        side = _side(klient)
+        assert _overskriften(side)[1] == _hovedindeksen(side) == 14
+
+    def test_forklaringslinja_sier_tabellen_har(self, klient):
+        """Ville feilet hvis forklaringslinja sa «Appen følger 16.» mens «Dine
+        egne aksjer» på samme side sier «appen følger 15 nå, 16 etter neste
+        henting» (GT4), eller tallet sto uten «aksjer», så «15. 1» kunne leses
+        som «15.1» (BL2)."""
+        _foelg(klient)
+        side = _side(klient)
+        assert _forklaringen(side) == "Tabellen har 16 aksjer. 1 har ikke tall tirsdag: 1 venter på henting."
+        assert "Appen følger 16." not in side
+        assert "1 egen · appen følger 15 nå, 16 etter neste henting</p>" in side
+
+    def test_forklaringslinja_i_entall(self):
+        """Ville feilet hvis linja sa «Tabellen har 1 aksjer.»."""
+        m = maalte_aksjer([_serie(date(2026, 12, 3))], date(2026, 12, 4))
+        assert m.forklaring == "Tabellen har 1 aksje. 1 har ikke tall fredag: 1 mangler kurs."
+
+    def test_den_vanlige_aksjesiden_sier_at_aksjen_venter(self, klient, base):
+        """Ville feilet hvis siden for en aksje som er tatt ut med kurser og
+        følges på nytt, viste grafen for de gamle kursene uten å si at aksjen
+        venter, mens raden i tabellen sier «venter på henting» (GT5). Uten
+        ønsket, og for en aksje i lista, står ikke setningen."""
+        siste, _ = _dagene(base)
+        t = aapne_base(base)
+        try:
+            navn, sektor = t.execute("SELECT navn, sektor FROM aksje WHERE symbol = 'DNB'").fetchone()
+        finally:
+            t.close()
+        _sql(base, "INSERT INTO boersliste (kode, navn) VALUES ('DNB', ?)", (navn,))
+        assert _linja_om_at_aksjen_venter(_side(klient, "/aksje/DNB")) is None
+        _sql(base, "UPDATE aksje SET ut = ? WHERE symbol = 'DNB'", (siste.isoformat(),))
+        assert _linja_om_at_aksjen_venter(_side(klient, "/aksje/DNB")) is None
+        svar = klient.post("/folg", data={"kode": "DNB", "sektor": sektor})
+        assert svar.status_code == 303 and "feil=" not in svar.headers["Location"], svar.headers["Location"]
+        assert f'<a href="/aksje/DNB">{navn}</a>' in _raden(_side(klient), "DNB")
+        side = _side(klient, "/aksje/DNB")
+        assert _linja_om_at_aksjen_venter(side) == (
+            f"Venter på henting: {navn} følges på nytt, og siden viser kursene som ble hentet sist, "
+            "til nye kommer ved neste henting, tidligst i kveld etter kl. 22."
+        )
+        assert side.index("venter-linje") < side.index('<div class="merkene">')
+        assert '<svg class="graf' in side
+        assert _linja_om_at_aksjen_venter(_side(klient, "/aksje/EQNR")) is None
+
+    def test_den_vanlige_aksjesiden_i_demoen_sier_at_demoen_ikke_henter(self, demoklient):
+        """Ville feilet hvis setningen i demoen lovet kurser demoen aldri
+        henter."""
+        from lagring_sqlite import demo_sti
+
+        t = aapne_base(demo_sti())
+        try:
+            symbol, navn, sektor, siste = t.execute(
+                "SELECT a.symbol, a.navn, a.sektor, max(k.dato) FROM aksje a JOIN kurs k ON k.symbol = a.symbol "
+                "GROUP BY a.symbol ORDER BY a.rowid LIMIT 1"
+            ).fetchone()
+        finally:
+            t.close()
+        _sql(demo_sti(), "UPDATE aksje SET ut = ? WHERE symbol = ?", (siste, symbol))
+        _sql(
+            demo_sti(),
+            "INSERT INTO oenske (handling, symbol, navn, sektor, laget) VALUES ('folg', ?, ?, ?, '2026-10-13T10:00:00+00:00')",
+            (symbol, navn, sektor),
+        )
+        assert _linja_om_at_aksjen_venter(_side(demoklient, f"/aksje/{symbol}")) == (
+            f"Venter på henting: {navn} følges på nytt, og siden viser kursene som ble hentet sist. "
+            "Demoen henter ingenting, så aksjen blir stående som «Venter på henting»."
+        )
+
+    def test_teksten_om_full_liste_nevner_bytt_ut_i_min_liste(self, klient):
+        """Ville feilet hvis teksten om full liste bare pekte på «Dine egne
+        aksjer», der en bruker uten egne aksjer ikke har noen med «Fjern»
+        (AK5): veien er da «Bytt ut» i kortene i Min liste, som finnes."""
+        assert "Fjern en under «Dine egne aksjer», eller bytt ut en i Min liste, for å følge en annen." in valg.FULL
+        assert ">Bytt ut</a>" in _side(klient, "/min-liste")
+
+    def test_en_egen_staar_i_entall(self, klient):
+        """Ville feilet hvis «Dine egne aksjer» sa «1 egne» (BL4), eller
+        entallet også sto for 0 eller 2."""
+        assert '<p class="antall-egne">0 egne · ' in _side(klient)
+        _foelg(klient)
+        side = _side(klient)
+        assert '<p class="antall-egne">1 egen · ' in side and "1 egne" not in side
+        _foelg(klient, "NYB")
+        assert '<p class="antall-egne">2 egne · ' in _side(klient)
+
+
 def test_hjelpen_sier_hva_siden_viser_og_hvordan_tallene_staar():
     """Ville feilet hvis docs/hjelp.md fortsatt sa at en aksje som venter,
     står uten lenke til en aksjeside, eller ikke sa hvordan tallene står når
     lista nå og lista etter neste henting er ulike."""
     assert "uten lenke til en aksjeside" not in HJELPEN
-    assert "«1 egne · appen følger 15 nå, 16 etter neste henting»" in HJELPEN
+    assert "«1 egen · appen følger 15 nå, 16 etter neste henting»" in HJELPEN
     assert "venter på henting»" in HJELPEN and "Kursene kommer ved neste henting, tidligst" in HJELPEN
     assert f"«{valg.FULL}»" in HJELPEN
-    assert "«Appen følger 16. 2 har ikke tall fredag: 1 venter på henting, 1 mangler kurs.»" in HJELPEN
+    assert "«Tabellen har 16 aksjer. 2 har ikke tall fredag: 1 venter på henting, 1 mangler kurs.»" in HJELPEN
+    # Svarene 07.12 kl. 08:45: dagen i overskriften, «Vis dagen» og setningen
+    # på den vanlige aksjesiden.
+    assert "«Appen følger 16." not in HJELPEN and "1 egne" not in HJELPEN
+    assert "tabellens siste dag" in HJELPEN and "følges på nytt, og siden viser kursene som ble hentet sist" in HJELPEN
