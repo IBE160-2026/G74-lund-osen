@@ -504,8 +504,8 @@ def rader_som_venter(oensker: list[tuple[str, str, str]], i_lista: set[str]) -> 
 def har_kurs(serie: list[Kursrad], dag: date) -> bool:
     """Om aksjen har kurs for dagen. Story 8.34 (gruppens svar 06.12 kl.
     22:52): tellingen bak «x av N gikk bedre enn indeksen» (hovedindeks.py),
-    som overskriften på oversikten også bruker, så de to tallene ikke kan
-    sprike."""
+    som overskriften på oversikten også bruker, så de to tallene er like for
+    siste børsdag."""
     return any(rad.dato == dag for rad in serie)
 
 
@@ -529,7 +529,8 @@ def maalte_aksjer(serier: list[list[Kursrad]], dag: date | None, venter: int = 0
     kursserien for hver aksje i lista, tom for en aksje uten kurser, og venter
     er antallet aksjer som venter på hentingen etter «Følg». En aksje er målt
     når den har kurs for dagen (har_kurs), samme telling som «x av
-    N gikk bedre enn indeksen», så de to tallene ikke kan sprike. Følger appen
+    N gikk bedre enn indeksen», så de to tallene er like når serier er aksjene
+    i lista og dag er siste børsdag. Følger appen
     flere enn de målte, sier forklaringen hvorfor, med grunnene som ikke er
     0: «Appen følger 16. 2 har ikke tall fredag: 1 venter på henting, 1
     mangler kurs.» Regelen står bare her, så oversikten og andre sider som
@@ -538,10 +539,9 @@ def maalte_aksjer(serier: list[list[Kursrad]], dag: date | None, venter: int = 0
     mangler_kurs = len(serier) - maalt
     foelger = len(serier) + venter
     grunner = [
-        tekst
-        for antall, tekst in ((venter, "venter på henting"), (mangler_kurs, "mangler kurs"))
+        f"{antall} {grunn}"
+        for antall, grunn in ((venter, "venter på henting"), (mangler_kurs, "mangler kurs"))
         if antall
-        for tekst in [f"{antall} {tekst}"]
     ]
     forklaring = None
     if grunner and dag is not None:

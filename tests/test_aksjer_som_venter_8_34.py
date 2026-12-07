@@ -690,6 +690,81 @@ class TestTellerOgNevner:
         assert "<mark>1 av 1 i Min liste</mark> skilte seg ut" in _side(klient, sti), sti
 
 
+class TestKantene:
+    """Gjennomgangen 07.12 (TH2): det som kunne endres uten at en test feilet."""
+
+    def test_en_aksje_i_aksje_uten_kurser_som_foelges_paa_nytt_sier_at_den_venter(self, klient, base):
+        """Ville feilet hvis siden for en aksje som står i aksje uten kurser
+        og følges på nytt, sa «Ingen kurser ennå» med EODHD-forklaringen i
+        stedet for at aksjen venter (venter_paa_henting i den andre grenen)."""
+        _sql(
+            base,
+            "INSERT INTO aksje (symbol, ticker, navn, sektor, ut) VALUES ('NYA', 'NYA.OL', 'Ny Aksje ASA', 'Kraft', '2026-09-01')",
+        )
+        uten_oenske = _side(klient, "/aksje/NYA")
+        assert "Venter på henting" not in uten_oenske and "ingen kursgraf og ingen sjekker" in uten_oenske
+        _foelg(klient)
+        avsnittet = _side(klient, "/aksje/NYA").split('<p class="ingen-kurser">', 1)[1].split("</p>", 1)[0]
+        assert "<strong>Venter på henting</strong>" in avsnittet and "Kursene kommer ved neste henting" in avsnittet
+
+    def test_notatpanelet_sier_at_aksjen_ikke_har_kurser(self, klient):
+        """Ville feilet hvis panelet «Mine notater» på siden for en aksje som
+        venter, bød fram et skjema for et notat som ikke kan lagres uten en
+        kurs, eller valget blant de andre aksjene."""
+        _foelg(klient)
+        side = _side(klient, "/aksje/NYA")
+        panelet = side.split('id="notatpanel-mal"', 1)[1].split("</template>", 1)[0]
+        assert "Ny Aksje ASA har ingen kurser ennå, så et notat kan ikke skrives for den" in panelet
+        assert 'action="/aksje/NYA/notat"' not in panelet and '<select id="notatpanel-aksje"' not in panelet
+
+    def test_et_oenske_om_aa_fjerne_gir_ingen_side(self, klient, base):
+        """Ville feilet hvis filteret på ønsker om å følge ble tatt bort, så
+        et ønske om å fjerne et symbol som ikke står i aksje, ga en side."""
+        _sql(base, "INSERT INTO oenske (handling, symbol, laget) VALUES ('fjern', 'NYB', '2026-09-23T10:00:00+00:00')")
+        assert klient.get("/aksje/NYB").status_code == 404
+
+    def test_kan_oenskene_ikke_leses_er_siden_som_foer(self, klient, monkeypatch):
+        """Ville feilet hvis en feil ved lesingen av ønskene ga en feilside
+        for alle aksjesidene, i stedet for 404 for et ukjent symbol og siden
+        som før for en aksje i lista."""
+        import sqlite3
+
+        def feiler(self):
+            raise sqlite3.OperationalError("database is locked")
+
+        monkeypatch.setattr(valg.Valglager, "ventende", feiler)
+        assert klient.get("/aksje/FINNESIKKE").status_code == 404
+        assert klient.get("/aksje/DNB").status_code == 200
+
+    def test_med_vis_dagen_staar_ingen_forklaring(self, klient, base):
+        """Ville feilet hvis forklaringslinja sto med «Vis dagen», der «Appen
+        følger» ikke gjelder dagen siden viser (spørsmål GT3)."""
+        _foelg(klient)
+        assert _forklaringen(_side(klient)) is not None
+        t = aapne_base(base)
+        try:
+            dagen = t.execute("SELECT DISTINCT dato FROM kurs ORDER BY dato DESC LIMIT 1 OFFSET 1").fetchone()[0]
+        finally:
+            t.close()
+        side = _side(klient, f"/?periode=velg&dag={dagen}")
+        assert f'value="{dagen}"' in side and "periodebeskjed" not in side
+        assert _forklaringen(side) is None and "tallforklaring" not in side
+
+    def test_med_en_periode_er_overskriften_og_forklaringen_som_for_siste_boersdag(self, klient, base):
+        """Ville feilet hvis overskriften eller forklaringslinja ble en annen
+        med en periode valgt: perioden gjelder endringen, ikke hvem som ble
+        målt siste børsdag."""
+        _uten_kurs_siste_dag(base, "DNB")
+        _foelg(klient)
+        siste, uke = _side(klient), _side(klient, "/?periode=1-uke")
+        assert _overskriften(uke) == _overskriften(siste)
+        assert (
+            _forklaringen(uke)
+            == _forklaringen(siste)
+            == ("Appen følger 16. 2 har ikke tall tirsdag: 1 venter på henting, 1 mangler kurs.")
+        )
+
+
 def _serie(*dager: date) -> list[Kursrad]:
     return [Kursrad(dato=dag, slutt=100.0, justert_slutt=100.0, volum=1000) for dag in dager]
 

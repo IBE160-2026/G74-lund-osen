@@ -2201,10 +2201,11 @@ class TestStory80eTekst:
         assert '<h1 class="overskrift"><mark>1 av 2 aksjer</mark> skilte seg ut lørdag</h1>' in html
         assert "Appen følger 15. 13 har ikke tall lørdag: 13 mangler kurs." in html
 
-    def test_aksjen_uten_kurser_telles_med(self, klient):
-        """Story 8.0d, PR 2b (14.10). Ville feilet hvis M ble telt fra radene
-        igjen: alle aksjene i lista utenom én har kurser, og den ene står
-        under tabellen, ikke som rad, men telles i overskriften og linja."""
+    def test_aksjen_uten_kurser_telles_som_mangler_kurs(self, klient):
+        """Story 8.34 (gruppens svar 06.12 kl. 22:52), før
+        test_aksjen_uten_kurser_telles_med (8.0d, PR 2b, 14.10). Ville feilet
+        hvis aksjen uten kurser ble talt i M, eller ikke sto i linja under
+        som «mangler kurs»: alle aksjene i lista utenom én har kurser."""
         from kursdata import AKSJEUNIVERS
 
         mangler, rolig, *med_kurser = AKSJEUNIVERS

@@ -97,9 +97,10 @@ class TestOverskriftenIMinListe:
     Min liste»."""
 
     def test_med_alle_staar_begge_tallene(self, klient):
-        """Navnet er fra 8.23, og står i vedlegget i kvalitetssikring.md. Story
-        8.34: ville feilet hvis overskriften med «Alle» talte alle aksjene og
-        ikke Min liste. BRFE skilte seg ut og er i lista i demoen."""
+        """Navnet er fra 8.23, da overskriften med «Alle» hadde to tall, og
+        står i vedlegget i kvalitetssikring.md, så det er beholdt. Etter story
+        8.34 prøver testen det motsatte: ville feilet hvis overskriften med
+        «Alle» talte alle aksjene og ikke bare Min liste. BRFE skilte seg ut og er i lista i demoen."""
         assert '<h1 class="overskrift"><mark>3 av 5 i Min liste</mark> skilte seg ut fredag</h1>' in _html(
             klient, "/min-liste?vis=alle"
         )
