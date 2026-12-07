@@ -142,8 +142,10 @@ header.stripe .demo { border-top: 1px solid var(--stripe-strek); }
    stripa og understreket, saa den synes paa den moerke stripa. */
 header.stripe .eksempeltall a { color: var(--hvit); text-decoration: underline; }
 /* Story 8.26 (tillegg 6): luft over periodevalget og filteret når siden
-   holder plassen med ankeret. */
-#perioden, #filteret, #visvalget, .valg[id$="-valget"] { scroll-margin-top: 16px; }
+   holder plassen med ankeret. Story 8.36: #aksjetoppen, overskriften
+   «Aksjene» og «Alle / Min liste» rett over tabellen, tok plassen til
+   #visvalget, som sto ved overskriften i Min liste. */
+#perioden, #filteret, #aksjetoppen, .valg[id$="-valget"] { scroll-margin-top: 16px; }
 /* Story 8.26 (ønsket kl. 17:53): «(åpnes i en ny fane)» ved «Den ekte
    versjonen» er bare for skjermlesere, som ved investorsiden. */
 header.stripe .eksempeltall .skjult { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
