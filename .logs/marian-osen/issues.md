@@ -504,3 +504,5 @@
 - [ ] 2026-12-07 [story-8-34-flettet](883-2026-12-07-13-48-46-story-8-34-flettet.md) — 8.35 (demoen med 18), 8.38 (gul strek og samme høyde), kursgrafen med T, B og I, og børsometeret står i køen etter 8.34
 - [ ] 2026-12-07 [story-8-34-flettet](883-2026-12-07-13-48-46-story-8-34-flettet.md) — 8.37b har migreringen 0017: gruppen får beskjed før flettingen, tar kopien av basen og starter den ekte versjonen på nytt samme dag før kl. 22:15
 - [ ] 2026-12-07 [story-8-34-flettet](883-2026-12-07-13-48-46-story-8-34-flettet.md) — sammenslåingen av stegene «Notatene» og «Mine notater» (svaret 07.12 kl. 10:49) står ikke i koden på main; avklares under 8.37c
+- [ ] 2026-12-07 [refleksjonsloggen-07-12](882-2026-12-07-18-16-55-refleksjonsloggen-07-12.md) — funnet om KI-teksten om de siste 20 børsdagene (beskjeden 07.12 kl. 16:27) føres i `docs/ux-logg.md` når 8.36 er flettet, og storyen tas til slutt hvis det blir tid
+- [ ] 2026-12-07 [refleksjonsloggen-07-12](882-2026-12-07-18-16-55-refleksjonsloggen-07-12.md) — 8.37b: kravet fra 8.36 om at «Slett» og «Legg til» på et notatkort lander ved kortet (gruppens svar 07.12 kl. 18:15)
