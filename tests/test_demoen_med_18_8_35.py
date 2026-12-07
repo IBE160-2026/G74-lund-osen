@@ -11,6 +11,7 @@ Demobasen lages én gang for fila og kopieres til hver test under tmp_path
 """
 
 import hashlib
+import html
 import json
 import re
 import shutil
@@ -38,6 +39,8 @@ DE_TRE = {"HAVR": "Havrand Shipping", "HVLK": "Havlys Kraft", "BRKR": "Breivik K
 FOR_HAAND = ("MTFJ", *DE_TRE)
 MODELLNAVNET = "skrevet for hånd"
 MERKET = "Eksempeltekst skrevet for hånd i de faste setningsformene, ikke laget av KI."
+# Gruppens svar 07.12 kl. 20:55 (spørsmål 2): setningen hjelpen og omvisningen har i demoen.
+SETNINGEN_OM_DEMOEN = "I demoen er noen av tekstene skrevet for hånd, og merket slik."
 LAGET_AV_KI_AKSJESIDEN = '<p class="merke-ki">Laget av KI.'
 LAGET_AV_KI_OVERSIKTEN = '<span class="merke-ki">Laget av KI</span>'
 HENTET = '<span class="statustekst">Hentet. Står i tabellen over.</span>'
@@ -248,7 +251,6 @@ class TestFullListe:
         side = _side(klient, sti)
         assert valg.FULL in side
         assert 'href="/folg">+ Følg en aksje</a>' not in side
-        assert 'id="q"' not in side
 
     def test_en_nittende_avvises(self, klient, base):
         """AK5. Ville feilet hvis en aksje til kunne følges uten at en er
@@ -256,6 +258,69 @@ class TestFullListe:
         svar = klient.post("/folg", data={"kode": "NRDE"})
         assert svar.status_code == 303 and "feil=" in svar.headers["Location"]
         assert _les(base, "SELECT count(*) FROM oenske WHERE tatt_i_bruk IS NULL") == [(0,)]
+
+    # Gruppens svar 07.12 kl. 20:55 (steg 2) og kl. 21:00: «Følg en aksje»
+    # viser søket, filteret, sorteringen og lista også når lista er full.
+
+    def test_full_liste_viser_soeket_filteret_sorteringen_og_lista(self, klient):
+        """Svaret kl. 20:55. Ville feilet hvis «Følg en aksje» bare viste
+        teksten om full liste, så brukeren ikke kunne se hvilke aksjer som
+        finnes, og omvisningens steg «Søk» pekte på et felt som ikke står der."""
+        side = _side(klient, "/folg")
+        for del_ in ('id="q"', 'id="filteret"', 'name="bransje"', 'name="omsetning"', 'name="sorter"'):
+            assert del_ in side, del_
+        antall = int(re.search(r'<span id="antall-alle">(\d+)</span>', side).group(1))
+        assert antall > 0 and side.count('<tr class="foelgbar"') == antall
+        # «Vis meg rundt» står på siden, fordi søkefeltet gjør det.
+        assert "vis-meg-rundt" in side
+
+    def test_full_liste_har_lista_er_full_i_stedet_for_foelg(self, klient):
+        """Svaret kl. 20:55. Ville feilet hvis radene hadde «Følg» når lista
+        er full, så et trykk bare ga en avvisning."""
+        side = _side(klient, "/folg")
+        assert 'href="/folg?kode=' not in side and ">Følg</a>" not in side
+        assert side.count('<td class="valg"><span class="lista-full">Lista er full</span></td>') == side.count(
+            '<tr class="foelgbar"'
+        )
+
+    def test_full_liste_har_den_godkjente_teksten_oeverst_med_lenke(self, klient):
+        """Svaret kl. 21:00: én tekst overalt, valg.FULL, og ingen ny setning.
+        Ville feilet hvis siden hadde en egen setning om full liste, hvis
+        teksten sto under lista, eller hvis lenken til «Dine egne aksjer»
+        manglet."""
+        side = _side(klient, "/folg")
+        toppen = side.split('id="folg-tittel"', 1)[1].split('id="filteret"', 1)[0]
+        assert f'<p class="full">{valg.FULL}</p>' in toppen
+        assert '<a href="/#dine-egne-aksjer">Dine egne aksjer</a>' in toppen
+        assert _synlig(side).count(valg.FULL) == 1
+        assert "Lista er full med" not in side
+
+    def test_et_avvist_forsoek_viser_samme_tekst_en_gang(self, klient):
+        """Svaret kl. 21:00: den samme teksten vises når et forsøk avvises.
+        Ville feilet hvis avvisningen ga en annen tekst, eller den samme
+        teksten to ganger på siden."""
+        svar = klient.post("/folg", data={"kode": "NRDE"})
+        assert svar.status_code == 303
+        side = _side(klient, svar.headers["Location"])
+        assert f'<p class="full" role="alert">{valg.FULL}</p>' in side
+        assert _synlig(side).count(valg.FULL) == 1
+        assert 'id="q"' in side and 'class="folgskjema"' not in side
+
+    def test_en_adresse_med_en_aksje_viser_lista_naar_lista_er_full(self, klient):
+        """Følger av svaret kl. 20:55. Ville feilet hvis /folg?kode=… viste
+        skjemaet «Følg aksjen» når lista er full."""
+        side = _side(klient, "/folg?kode=NRDE")
+        assert f'<p class="full">{valg.FULL}</p>' in side
+        assert 'class="folgskjema"' not in side and 'id="q"' in side
+
+    def test_med_en_ledig_plass_staar_foelg_som_foer(self, klient):
+        """Vokter: ville feilet hvis «Lista er full» sto ved radene også når
+        en plass er ledig."""
+        svar = klient.post("/fjern", data={"symbol": "HAVR", "tilbake": "oversikten"})
+        assert svar.status_code == 303 and "feil=" not in svar.headers["Location"]
+        side = _side(klient, "/folg")
+        assert 'href="/folg?kode=' in side and "Lista er full" not in side
+        assert valg.FULL not in side
 
 
 class TestEksempeltekstene:
@@ -385,26 +450,40 @@ class TestInvestorsiden:
 
 
 class TestOmvisningenOgTekstene:
-    def test_steget_om_foelg_sier_at_lista_er_full_i_demoen(self):
-        """AK12 (gruppens svar 07.12 kl. 01:12 og 01:35). Ville feilet hvis
-        steget i demoen bare sa «Her velger du en aksje …» ved en side som
-        sier at lista er full."""
-        foer = "Her velger du en aksje fra Oslo Børs som appen skal hente og vurdere."
+    FOER = "Her velger du en aksje fra Oslo Børs som appen skal hente og vurdere."
 
-        def steget(demoen: bool) -> str:
+    @pytest.mark.parametrize("demoen", [False, True])
+    def test_steget_om_foelg_bruker_teksten_om_full_liste(self, demoen):
+        """AK12 og gruppens svar 07.12 kl. 21:00: omvisningen bruker samme
+        tekst som siden, valg.FULL, i begge versjonene. Ville feilet hvis
+        steget hadde en egen variant av setningen («Demoen starter med 18
+        aksjer …»), eller sa at lista er full når den ikke er det."""
+
+        def steget(full: bool) -> str:
             return next(
                 s["tekst"]
-                for s in hjelpetekster.omvisningen(demo=demoen)
+                for s in hjelpetekster.omvisningen(demo=demoen, full=full)
                 if (s["side"], s["anker"]) == ("folg", "folg-tittel")
             )
 
-        assert steget(False) == foer
-        assert steget(True) == (
-            f"{foer} Demoen starter med 18 aksjer, som er taket. Fjern en under «Dine egne aksjer», "
-            "eller bytt ut en i Min liste, for å følge en annen."
-        )
-        # De samme ordene som teksten siden viser.
-        assert valg.FULL.split(". ", 1)[1] in steget(True)
+        assert steget(False) == self.FOER
+        assert steget(True) == f"{self.FOER} {valg.FULL}"
+        assert not hasattr(hjelpetekster, "FOLG_STEGET_DEMO")
+
+    def test_steget_paa_siden_foelger_lista(self, klient):
+        """Svaret kl. 21:00. Ville feilet hvis siden ga omvisningen teksten om
+        full liste etter at brukeren har fjernet en aksje, eller ikke ga den
+        mens lista er full."""
+
+        def steget() -> str:
+            treff = re.search(r'<div id="omvisning" hidden data-side="[^"]*" data-steg="([^"]*)"></div>', _side(klient))
+            stegene = json.loads(html.unescape(treff.group(1)))
+            return next(s["tekst"] for s in stegene if (s["side"], s["anker"]) == ("folg", "folg-tittel"))
+
+        assert steget() == f"{self.FOER} {valg.FULL}"
+        svar = klient.post("/fjern", data={"symbol": "HAVR", "tilbake": "oversikten"})
+        assert svar.status_code == 303 and "feil=" not in svar.headers["Location"]
+        assert steget() == self.FOER
 
     def test_omvisningen_har_de_samme_stegene_som_foer(self):
         """AK12 (svaret kl. 01:35). Vokter: ville feilet hvis steg ble slått
@@ -413,6 +492,53 @@ class TestOmvisningenOgTekstene:
             stegene = [(s["side"], s["anker"]) for s in hjelpetekster.omvisningen(demo=demoen)]
             assert len(stegene) == 26, demoen
             assert stegene[-6:-4] == [("folg", "folg-tittel"), ("folg", "q")]
+
+    # Gruppens svar 07.12 kl. 20:55 (steg 1, spørsmål 2): i demoen får hjelpen
+    # og omvisningen én setning om tekstene som er skrevet for hånd.
+
+    def test_omvisningen_sier_i_demoen_at_noen_tekster_er_skrevet_for_haand(self):
+        """Svaret kl. 20:55. Ville feilet hvis stegene «Børsdagen kort
+        fortalt» og «Signalet forklart» i demoen bare sa «skrevet av en
+        språkmodell», eller hvis setningen sto i den ekte versjonen eller i
+        andre steg."""
+        de_to = {("oversikt", "boersdagen-kort-fortalt"), ("aksje", "ki-teksten")}
+        ekte = {(s["side"], s["anker"]): s["tekst"] for s in hjelpetekster.omvisningen(demo=False)}
+        demoen = {(s["side"], s["anker"]): s["tekst"] for s in hjelpetekster.omvisningen(demo=True)}
+        assert de_to <= set(ekte)
+        assert not [steg for steg, tekst in ekte.items() if "skrevet for hånd" in tekst]
+        assert {steg for steg, tekst in demoen.items() if SETNINGEN_OM_DEMOEN in tekst} == de_to
+        for steg in de_to:
+            assert "språkmodell" in ekte[steg], steg
+            assert demoen[steg] == f"{ekte[steg]} {SETNINGEN_OM_DEMOEN}", steg
+
+    @pytest.mark.parametrize(
+        ("sti", "vindu"), [("/", "hjelp-boersdagen"), ("/aksje/BRFE", "hjelp-ki"), ("/aksje/MTFJ", "hjelp-ki")]
+    )
+    def test_hjelpen_sier_i_demoen_at_noen_tekster_er_skrevet_for_haand(self, klient, sti, vindu):
+        """Svaret kl. 20:55. Ville feilet hvis hjelpen bak «?» ved «Børsdagen
+        kort fortalt» og «Signalet forklart» i demoen bare sa «språkmodell»,
+        også der teksten er merket som skrevet for hånd."""
+        side = _side(klient, sti)
+        vinduet = side.split(f'<div id="{vindu}" class="hjelpevindu"', 1)[1].split('<p class="lukkes">', 1)[0]
+        assert "språkmodell" in vinduet
+        assert f"<p>{SETNINGEN_OM_DEMOEN}</p>" in vinduet
+        # Bare i de to hjelpevinduene og de to stegene, ikke som tekst på siden.
+        assert side.count(f"<p>{SETNINGEN_OM_DEMOEN}</p>") == 1
+
+    def test_den_ekte_versjonen_har_ikke_setningen_om_demoen(self, klient, tmp_path, monkeypatch):
+        """Svaret kl. 20:55: bare i demoen. Ville feilet hvis den ekte
+        versjonen sa «I demoen …» i hjelpen eller i omvisningen."""
+        import lagring_sqlite
+        from test_fetch_prices import OEYEBLIKK_22_09, kjoer_23
+
+        assert SETNINGEN_OM_DEMOEN in _side(klient)
+        raa, basen = tmp_path / "raa", tmp_path / "db" / "ose.db"
+        kjoer_23(raa, basen, OEYEBLIKK_22_09)
+        monkeypatch.setattr(lagring_sqlite, "BASE_STI", basen)
+        monkeypatch.delenv(app_modul.I_DEMO, raising=False)
+        ekte = app_modul.app.test_client()
+        for sti in ("/", "/aksje/EQNR"):
+            assert "I demoen er noen av tekstene" not in _side(ekte, sti), sti
 
     @pytest.mark.parametrize("sti", ["/", "/aksje/MTFJ", "/boersometer", "/min-liste"])
     def test_ingen_side_sier_med_vilje_uten_kurser(self, klient, sti):
@@ -429,3 +555,10 @@ class TestOmvisningenOgTekstene:
         for navn in DE_TRE.values():
             assert navn in HJELPEN, navn
         assert MERKET in HJELPEN
+
+    def test_hjelpen_foelger_sidene_etter_svarene_kl_20_55_og_21_00(self):
+        """Regel 19. Ville feilet hvis docs/hjelp.md ikke hadde setningen om
+        tekstene skrevet for hånd, eller fortsatt sa at «Følg en aksje» bare
+        viser tittelen når lista er full."""
+        assert SETNINGEN_OM_DEMOEN in HJELPEN
+        assert "«Lista er full»" in HJELPEN
