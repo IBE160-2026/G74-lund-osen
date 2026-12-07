@@ -322,6 +322,50 @@ class TestFullListe:
         assert 'href="/folg?kode=' in side and "Lista er full" not in side
         assert valg.FULL not in side
 
+    # Gjennomgangen 08.12 (TH1): et bytte tar ingen ny plass og går som før,
+    # også når lista er full.
+
+    def test_et_bytte_har_bytt_inn_ved_radene_ogsaa_med_full_liste(self, klient):
+        """TH1. Ville feilet hvis radene i et bytte fra Min liste sto med
+        «Lista er full» i stedet for «Bytt inn» når appen følger 18."""
+        assert valg.FULL in _side(klient, "/folg")
+        side = _side(klient, "/folg?bytt=HAVR")
+        assert 'href="/folg?kode=NRDE&amp;bytt=HAVR"' in side
+        assert ">Bytt inn</a>" in side
+        assert "Lista er full" not in side and valg.FULL not in side
+
+    def test_et_bytte_viser_bekreftelsen_ogsaa_med_full_liste(self, klient):
+        """TH1. Ville feilet hvis /folg?kode=…&bytt=… viste lista i stedet
+        for skjemaet som bekrefter byttet, når appen følger 18."""
+        assert valg.FULL in _side(klient, "/folg")
+        side = _side(klient, "/folg?kode=NRDE&bytt=HAVR")
+        assert 'class="folgskjema"' in side
+        assert valg.FULL not in side
+
+    def test_teksten_om_full_liste_vises_ikke_som_feil_naar_lista_ikke_er_full(self, klient):
+        """GT1 i gjennomgangen 08.12. Ville feilet hvis en adresse med
+        ?feil= lik teksten om full liste viste «… som er taket» i rødt over
+        et søk som virker, etter at en plass er blitt ledig."""
+        from urllib.parse import quote
+
+        svar = klient.post("/fjern", data={"symbol": "HAVR", "tilbake": "oversikten"})
+        assert svar.status_code == 303 and "feil=" not in svar.headers["Location"]
+        side = _side(klient, f"/folg?feil={quote(valg.FULL)}")
+        assert valg.FULL not in side and 'class="feil"' not in side
+        assert 'href="/folg?kode=' in side
+        # En annen feil vises som før.
+        assert '<p class="feil" role="alert">Noe annet</p>' in _side(klient, "/folg?feil=Noe+annet")
+
+    def test_vis_meg_rundt_har_teksten_om_full_liste(self, klient):
+        """TH2 i gjennomgangen 08.12. Ville feilet hvis «Vis meg rundt» på
+        «Følg en aksje» ikke fikk full fra _hjelp() i app.py, så steget bare
+        hadde den første setningen mens siden sier at lista er full."""
+        side = _side(klient, "/folg")
+        knappen = re.search(r'class="sideknapp vis-meg-rundt" data-steg="([^"]*)"', side).group(1)
+        stegene = {s["tittel"]: s["tekst"] for s in json.loads(html.unescape(knappen))}
+        assert stegene["Følg en aksje"] == hjelpetekster.FOLG_STEGET_FULL
+        assert valg.FULL in stegene["Følg en aksje"]
+
 
 class TestEksempeltekstene:
     def test_de_13_fra_foer_staar_uendret(self):
