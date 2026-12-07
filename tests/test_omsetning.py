@@ -316,7 +316,11 @@ class TestSvarene2319:
         Story 2.20: loerdagens rad var for NYE, som aldri var maalt. En
         loerdag maales gruppa foerst, saa raden er naa for NYA, som har den
         foerste plassen i lista av de fire med lik median. Vinduet er det
-        testen ser paa, og det er som foer."""
+        testen ser paa, og det er som foer.
+
+        Gruppens svar 06.12 kl. 22:57 (raadet anbefalte det): la det staa
+        som bygget. I helgen gaar gruppa paa 20 foran aksjer som aldri er
+        maalt; resten av uka gjelder «aldri maalt foerst» som foer."""
         _fyll(date(2026, 10, 27))
         assert _kjoer(tmp_path, Kvote(brukt=18, dato=date(2026, 10, 27)), klokke=ONSDAG - timedelta(days=1))[0] == 0
         _fyll(date(2026, 10, 28))

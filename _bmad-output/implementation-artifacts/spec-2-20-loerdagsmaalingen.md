@@ -2,7 +2,7 @@
 title: 'Story 2.20: lørdagsmålingen av de mest omsatte utenfor lista'
 type: 'feature'
 created: '2026-12-06'
-status: 'in-progress'
+status: 'in-review'
 route: 'dispatch'
 baseline_commit: 'ec279406'
 context:
@@ -34,6 +34,12 @@ ingen kall går til spille, og gruppen får to sjanser før innleveringen.
 ikke gjøres» er skrevet om etter svaret. Innleveringsfristen er tirsdag 15.12,
 som `docs/innlevering.md` sier, så første ekte lørdagsmåling, lørdag 12.12, er
 tre dager før.
+
+*Rettet 2026-12-06 etter gjennomgangen (L9):* første avsnitt sier «Ingenting
+er bygget.». Det gjaldt da spesifikasjonen ble skrevet kl. 19:32.
+Lørdagsmålingen er bygget på grenen etter svarene kl. 20:40, PR #196 står som
+utkast, og statusen i frontmatteren er `in-review`. Gjennomgangen med fire
+roller står i tabellen før spørsmålene.
 
 ## Storyen
 
@@ -287,6 +293,11 @@ består 75 uendret, og én har fått et annet symbol i den ventede raden (AK8).
 Ingen test gjør nettverkskall: `/api/user` og kursene er klassen `Kvote` fra
 `tests/test_omsetning.py`, som teller som EODHD.
 
+*Lagt til 2026-12-06 etter gjennomgangen (L6 og L7):* to tester til, så fila
+har 38: ukedagen er datoen i Oslo når målingen starter, og neste helg er
+radene fra forrige helg fra før helgen. De er skrevet etter rettingen og har
+derfor ikke feilet før den.
+
 ## Slik ser gruppen at den gikk
 
 Første ekte lørdagsmåling blir **lørdag 12.12**, den siste lørdagen før
@@ -352,6 +363,28 @@ kall gjøres fra byggingen.
 - Ingen ekte kall og ingen prøvekjøring mot EODHD fra byggingen.
 - Ukas § i `malinger.md` (svaret 28.10 kl. 23:36, g) endres ikke av storyen.
 
+## Gjennomgangen med fire roller (06.12)
+
+Tatt 06.12 av en egen leser, bare lesing, på head-en `4e92f836`: 0 høye, 2 på
+middels og 10 lave. Leseren fant at kvoten er trygg: den nye koden flytter
+bare dem i gruppa som mangler, fremst i planen, og alt som bestemmer antall
+kall, står etter og er urørt.
+
+| Id | Grad | Hva | Utfall |
+|---|---|---|---|
+| M1 | middels | CI hadde aldri kjørt på `4e92f836`, fordi PR-en var i konflikt med main (`sprint-status.yaml` og `epics.md`). `tests/test_fetch_prices.py` og `tests/test_docker.py` var kjørt verken lokalt eller i CI. | Rettet: main er flettet inn på nytt (`fa89e5de`), og de to filene kjøres lokalt. |
+| M2 | middels | `prd-sporing.md` fulgte ikke `prd.md` for FR-413. | Rettet: raden for FR-413 har 2.13 og 2.20 og den nye testfila. FR-416 står som «senere». Ført i endringsloggen. |
+| L1 | lav | Den endrede testen for 2.13 følger av gruppens svar: «gruppa først» går i helgen foran «de som aldri er målt, først» (avgjørelsen 28.10 kl. 22:17, c). En aksje som aldri er målt, kan vente til søndag eller mandag. | Sto åpent til gruppen hadde svart (regel 25): spørsmål 5, som en bekreftelse. Svar 06.12 kl. 22:57 (gruppens svar, rådet anbefalte det): la det stå som bygget. Funnet står som lavt. Ikke bygget om. |
+| L2 | lav | Spørsmål 5 sa at ingen i dag er uten måling, som bygger på loggen fra 21.11. | Rettet: «per 21.11», og at det ikke er slått opp nå. |
+| L3 | lav | Den nye koden kan gi `TypeError` før første kall, og en ugyldig `maalt` i en eldre rad stopper hele helgemålingen, begge med 0 kall. | Står: skjemaet gjør det usannsynlig. Spørsmål 6. |
+| L4 | lav | En aksje i gruppa som feiler uten 404, tar første kall i hver kjøring i helgen. | Står, som spesifikasjonen sier. |
+| L5 | lav | En aksje med `feil` i den siste raden faller ut av gruppa. | Står, som spesifikasjonen sier. |
+| L6 | lav | Ukedagen i Oslo for selve kjøringen var ikke testet. | Rettet: én test, fredag og søndag kl. 23:30 GMT. |
+| L7 | lav | Ikke dekket: neste helg, der radene fra forrige helg er fra før helgen. Heller ikke feil uten 404 to ganger, ugyldig `maalt` og sommertid. | Rettet for neste helg: én test. De tre andre står. |
+| L8 | lav | `kandidatene()` gjentar utvalget i `rekkefoelge()`. | Står til etter innleveringen. |
+| L9 | lav | Frontmatteren sa `in-progress`, innledningen «Ingenting er bygget.», og kommentaren i `sprint-status.yaml` det samme. | Rettet: Rettet-linje i innledningen, `in-review`, og kommentaren. |
+| L10 | lav | I `epics.md` sto «uten reserve» om kallene og rett under «Søndag er reserve». | Rettet: «reserve for lørdagen». |
+
 ## Spørsmål til gruppen
 
 Spørsmål 1 og 2 stopper byggingen. 3 og 4 bygges etter forslaget hvis gruppen
@@ -401,14 +434,32 @@ under hvert spørsmål.
    *Lagt til 2026-12-06 ved byggingen. Stopper ikke: bygget etter
    spesifikasjonen, med gruppa først.* FR-413 sier at aksjene som aldri er
    målt, måles først, og én test for 2.13 ventet det en lørdag (AK8). Alle
-   kandidatene har en måling siden 2.13b (punkt 12), og lista over Oslo Børs
-   er en fast fil, så i dag finnes ingen som aldri er målt, og de to
-   rekkefølgene gir de samme kallene. *Forslag:* la det stå som bygget,
+   kandidatene hadde en måling per 21.11 (punkt 12), og lista over Oslo Børs
+   er en fast fil. Om det fortsatt er slik, er ikke slått opp nå, fordi
+   tallene står i basen. Finnes ingen som aldri er målt, gir de to
+   rekkefølgene de samme kallene. *Forslag:* la det stå som bygget,
    gruppa først, slik «Rekkefølgen lørdag og søndag» og FR-416 sier.
    Alternativet: de som aldri er målt, først alle dager, og så gruppa. Da
    står testen for 2.13 urørt, og setningen i FR-413 gjelder uten unntak, men
    en aksje som aldri er målt og feiler uten 404 hver gang, tar da første
    kall i hver kjøring foran gruppa.
+   *Lagt til 2026-12-06 etter gjennomgangen (L1, regel 25):* spørsmålet er en
+   bekreftelse. «Gruppa først» i helgen følger av gruppens svar og går foran
+   «de som aldri er målt, først» fra avgjørelsen 28.10 kl. 22:17 (c). Følgen
+   er at en aksje som aldri er målt, kan vente til søndag eller mandag.
+   Kvoten er ikke berørt. Funnet står åpent til gruppen har bekreftet.
+   *Svar 2026-12-06 kl. 22:57 (gruppens svar, rådet anbefalte det):* la det
+   stå som bygget. I helgen går gruppa på 20 foran aksjer som aldri er målt;
+   resten av uka gjelder «aldri målt først» som før. Funnet (L1) står som
+   lavt.
+6. **Skal en feil i de nye radoppslagene falle tilbake til rekkefølgen fra
+   2.13?** *Lagt til 2026-12-06 etter gjennomgangen (L3). Stopper ikke.* Har
+   en eldre rad i `omsetning` en `maalt` som ikke kan leses som et tidspunkt,
+   stopper helgemålingen med «Basen kan ikke leses» og 0 kall, og en verdi av
+   feil type kan gi `TypeError` før første kall, også med 0 kall brukt.
+   Skjemaet og koden som skriver radene, gjør det usannsynlig, og mandag til
+   fredag er ikke berørt. *Forslag:* la det stå. Alternativet: lørdag og
+   søndag måler da som i 2.13, uten gruppa, og sier det i loggen.
 
 ## Grenser
 
