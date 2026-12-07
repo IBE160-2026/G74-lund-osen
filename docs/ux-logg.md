@@ -2,7 +2,7 @@
 title: "UX-loggen"
 status: aktiv
 created: 2026-10-20
-updated: 2026-12-05T20:10
+updated: 2026-12-07T16:13
 ---
 
 # UX-loggen
@@ -817,3 +817,11 @@ Talt: løst 7, delvis 3, står 34, må ses på siden 1, i alt 45.
 | U151 | 05.12, brukertest 2 | Skjemaet for testen | To felt i A var uklare for den som noterte, og feltet i C sa «under «Innstillinger»». | [`brukertest.md`](brukertest.md), «Brukertest 2», oppgave A og C, og gruppens svar kl. 15:14 | Feltet i C er rettet i skjemaet, og de to feltene i A har et forslag til ny tekst der. | Bare `brukertest.md` | Skjemaet, rettet 05.12 |
 
 *Svar 2026-12-05 kl. 15:40 (gruppens svar, rådet anbefalte det; instruksjonen kl. 20:09 i `docs/ai-prompts/2026-12-05.md`):* U144 står som funn: «De 15 mest omsatte» byttet sju aksjer med ett trykk, også egne aksjer med notat, uten at testpersonen forsto det. Bare egne aksjer og aksjer som venter, har «Angre», så de fire andre som står som «Fjernes ved hentingen», kan ikke angres ved raden. Det bygges i story 8.33, som går foran storyen om aksjene som venter. Ønskene tas ikke i bruk før hentingen mandag 07.12 (slått opp i `src/fetch_prices.py`: bare på selve børsdagen). Forslaget om å gi knappen navnet «Bytt hele lista» er ikke besluttet.
+
+## Story 8.36: hoppene, og en kjent begrensning på smal skjerm
+
+*Lagt til 2026-12-07 (gruppens svar kl. 16:07, rådet anbefalte det; spørsmål 1 i `_bmad-output/implementation-artifacts/spec-8-36-hoppene.md`):* funnet kom da hvert hopp ble målt i demoen i story 8.36, ved 1280 og 390 px. Det står som en kjent begrensning og rettes ikke.
+
+| # | Sett | Side | Funnet | Kilde | Forslag (ikke besluttet) | Hvor lite som må endres | Tas i |
+|---|---|---|---|---|---|---|---|
+| U152 | 07.12, målingen av hoppene i 8.36 | Oversikten og Min liste, tabellen på smal skjerm | Ved 390 px er tabellen bredere enn skjermen. Etter et trykk på kolonnenavnet «Signalstyrke» eller «Retning» lastes siden på nytt med tabellen helt til venstre, så kolonnenavnet man trykket på, står utenfor skjermen sidelengs. Loddrett står det i vinduet. | Spesifikasjonen for 8.36, «Målt i demoen før rettingen» og spørsmål 1 | Kjent begrensning, besluttet 07.12 kl. 16:07: la det stå. Styrken og retningen står alt under selskapsnavnet på smal skjerm (9.18), og et skript som drar tabellen sidelengs, ville skjult selskapsnavnene. | Ingen | Ingen endring |
