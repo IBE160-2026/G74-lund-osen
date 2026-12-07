@@ -142,8 +142,9 @@ venter på henting» til i linja under. Det ble aldri committet som kode.
 - **Overskriften** på oversikten er «N av M aksjer skilte seg ut <dag>», der M
   er aksjene i lista med kurs for dagen tabellen viser. Tellingen er den
   hovedindeksen bruker i «N av M gikk bedre enn indeksen» (`har_kurs()` i
-  `src/hovedindeks.py`, som `sammenlign()` nå også bruker), så de to tallene
-  ikke kan sprike. I demoen: «7 av 14 aksjer skilte seg ut fredag». Entall:
+  `src/markedsoversikt.py`, som `sammenlign()` i `src/hovedindeks.py` nå også
+  bruker), så de to tallene er like for siste børsdag. N teller bare dem av
+  de målte som skilte seg ut (gjennomgangen 07.12, BL1). I demoen: «7 av 14 aksjer skilte seg ut fredag». Entall:
   «1 aksje».
 - **Linja under** er som før «Oslo Børs · dato · M aksjer», med samme M som
   overskriften (spørsmål 11).
@@ -246,14 +247,69 @@ venter på henting» til i linja under. Det ble aldri committet som kode.
 
 ## Det som ikke gjøres
 
-- «Alle M» og «Min liste N» på knappene endres ikke (spørsmål 1). Overskriften i Min liste
-  uten «Alle» endres ikke (spørsmål 9).
+- «Alle M» og «Min liste N» på knappene endres ikke (spørsmål 1).
 - Demouniverset endres ikke.
 - Siden får ikke «Angre» (spørsmål 3).
 - Ingen migrering, ingen ny tabell, ingen API-kall og ingen modell.
 - «Angre alle» er en egen story (gruppens svar 05.12 kl. 21:55).
 
 ## Spørsmål til gruppen
+
+### Åpne etter gjennomgangen 07.12 (regel 25)
+
+Funnene under står åpne til gruppen har svart. Graden er ikke satt ned, og
+ingen av dem er rettet.
+
+- **GT2 (middels).** Ukedagen og datoen i overskriften og linja under er den
+  eldste dagen blant radene, mens M og forklaringslinja gjelder den nyeste.
+  Siden kan si «… av 14 aksjer skilte seg ut mandag», «Oslo Børs · 21.09 · 14
+  aksjer» og rett under «1 har ikke tall tirsdag». *Forslag:* alle tre bruker
+  samme dag, tabellens siste dag, og en aksje som henger etter, telles som
+  «mangler kurs». **Skal overskriften, linja under og forklaringslinja bruke
+  samme dag, tabellens siste?**
+- **GT3 (middels).** Med «Vis dagen» teller nevneren i overskriften aksjene i
+  lista den dagen, og «gikk bedre enn indeksen» aksjene i lista i dag med kurs
+  den dagen. De kan sprike når lista er endret siden, og forklaringslinja står
+  aldri da. FR-101, kommentarene og epics sier nå at tallene er like for siste
+  børsdag, ikke mer. *Forslag:* begge teller samme mengde med «Vis dagen».
+  **Skal overskriften og hovedindeksen telle samme mengde også med «Vis
+  dagen», og hvilken?**
+- **GT4 (middels).** Samme side sier «Appen følger 16.» øverst og «appen
+  følger 15 nå, 16 etter neste henting» under tabellen når én venter. Svaret
+  06.12 kl. 18:00 sier at samme tall brukes overalt der det står, og begge
+  formene er gruppens egne eksempler. *Forslag:* forklaringslinja sier
+  «Tabellen har 16 aksjer. 1 har ikke tall …», eller teller lista nå. **Hva
+  skal forklaringslinja si?**
+- **GT5 (middels).** En aksje som er tatt ut med kurser og følges på nytt,
+  står med «venter på henting» og lenke, men siden viser grafen for de gamle
+  kursene og sier ikke at aksjen venter. *Forslag:* en setning øverst på den
+  vanlige aksjesiden når aksjen venter. **Skal den vanlige aksjesiden si at
+  aksjen venter?**
+- **AK1 (middels).** Bildene i `docs/appen/` viser nå noe synlig annet enn
+  demoen («7 av 15», «Aksjene 15»), og tre tester som finnes for å feile da,
+  holdes grønne ved at avtrykkene er regnet om (spørsmål 25). Gruppens svar
+  07.12 kl. 01:13 sier at bildene tas til slutt. **Bekrefter gruppen at det
+  står slik til bildene tas, og at README-en viser gamle bilder imens?**
+- **AK2 (middels).** 8.34 flettes i en tilstand svaret 07.12 kl. 01:12 vil
+  bort fra: demoen viser forklaringslinja fra start, til 8.35 er bygget.
+  **Kan 8.34 flettes før 8.35?**
+- **Lave, som trenger en kort bekreftelse:**
+  - **AK4.** «Allerede» er tatt ut av `FULL_ANGRE` fra 8.33, så den begynner
+    som teksten om full liste. *Forslag:* la det stå.
+  - **AK5.** Teksten om full liste peker bare på «Dine egne aksjer»
+    (spørsmål 21). *Forslag:* la den stå, eller legg til «eller bytt ut en i
+    Min liste».
+  - **BL2.** «Appen følger 15. 1 har ikke tall» kan leses som «15.1».
+    *Forslag:* «Appen følger 15 aksjer. 1 har ikke tall …».
+  - **BL4.** «1 egne» er en entallsfeil fra før. *Forslag:* «1 egen». Ikke
+    rettet uten svar, fordi ordlyden står i hjelpen og testene.
+  - **GT7.** Nevneren i overskriften i Min liste kan være mindre enn tallet
+    på knappen «Min liste» (spørsmål 24). *Forslag:* forklaringslinja også i
+    Min liste, i storyen om børsometeret.
+  - **GT6.** `?feil=` på «Følg en aksje» viser hvilken som helst tekst fra
+    adressen, fra før storyen. *Forslag:* en egen story.
+
+### Spørsmålene fra byggingen
 
 1. **Gjelder tellingen også «Aksjene M» og «Alle M» over tabellen?** I dag
    teller de radene i tabellen, også dem som venter, og «Min liste N» teller
@@ -424,6 +480,44 @@ venter på henting» til i linja under. Det ble aldri committet som kode.
     endring. *Forslag:* de står, med en linje øverst om at demoen har 18 fra
     8.35, eller tas på nytt samlet i 8.35.
 
+21. **Teksten om full liste nevner bare «Dine egne aksjer».** Har brukeren
+    ingen egne, står ingen aksje med «Fjern» der, og veien er «Bytt ut» i
+    kortene i Min liste. Ordlyden er gruppens (svaret 07.12 kl. 01:25 og
+    01:35). *Forslag:* la den stå, eller legg til «eller bytt ut en i Min
+    liste». Bygget som svaret.
+22. **Ringen i omvisningen er ikke bygget (stopper den delen).** Gruppens
+    ønske 07.12 kl. 00:50: i stegene «Tabellen» og «Min liste» får stjernen
+    ved én aksje og knappen «Min liste» en liten gul ring i tillegg til
+    ringen som står. Slått opp: et steg (`Steg` i `src/hjelpetekster.py`) har
+    ett anker og høyst én id til (`ogsaa`), som `hjelp.js` merker med samme
+    klasse og samme ring (`omvisning-merket`) og regner med når boksen
+    plasseres. To små ringer til, i en annen størrelse, krever et nytt felt i
+    `Steg`, ny kode i omvisningsskriptet og ny stil, og omvisningen skrives
+    ikke om i 8.34 (svaret 07.12 kl. 01:35). *Forslag:* ta ringen i den første
+    av de fem delene av den nye omvisningen, med et felt `smaa_ringer` med
+    velgere, som merkes med en egen klasse og ikke flytter boksen.
+23. **Min liste med «Alle» når ingen merket aksje er målt og vurdert.** Da
+    står bare «Min liste» som overskrift, som uten «Alle». Før sto «N av M
+    skilte seg ut …, 0 av dem i Min liste». *Forslag:* la det stå: siden
+    handler om Min liste, og tabellen under viser alle. Bygget.
+24. **Skal forklaringslinja fra oversikten også stå i Min liste?** Ønsket
+    sier ikke det. I Min liste kan nevneren være mindre enn antallet på
+    knappen «Min liste» når en merket aksje venter eller mangler kurs, uten
+    at siden sier hvorfor. *Forslag:* ja, i storyen om børsometeret, som
+    bruker samme funksjon: «Min liste har 6. 1 har ikke tall fredag: 1 venter
+    på henting.» Ikke bygget.
+25. **Bildene i `docs/appen/` er gamle til de tas på nytt.** Tre tester
+    finnes for å feile når filene bak bildene endres uten at bildene tas på
+    nytt: `test_bildet_tas_paa_nytt_naar_oversikten_endres`,
+    `test_bildet_tas_paa_nytt_naar_aksjesiden_endres` og
+    `test_de_nye_bildene_tas_paa_nytt_naar_siden_endres` i
+    `tests/test_docker.py`. De ville feilet nå, og avtrykkene er regnet om for
+    å holde dem grønne til bildene tas. Ingen test er skrudd av, men vakten
+    er dermed satt ut for denne endringen. Se AK1 øverst.
+    *Svar 2026-12-07 kl. 01:35 (gruppens svar, rådet anbefalte det):* bilder
+    som er gamle til slutt, og tester som feiler på dem, stilles som spørsmål
+    med forslag, og ingen test skrus av i stillhet.
+
 ## Delingen (07.12 kl. 02:41)
 
 *Lagt til 2026-12-07:* gruppen svarte 07.12 kl. 01:25 at demoen med 18 aksjer
@@ -512,40 +606,6 @@ svarene før, er bygget og står.
    ikke tall fredag: 1 mangler kurs.»), fordi Matfjord mangler kurs. Det er
    det svaret 01:12 vil bort fra, og det følger av svaret 22:52.
 
-21. **Teksten om full liste nevner bare «Dine egne aksjer».** Har brukeren
-    ingen egne, står ingen aksje med «Fjern» der, og veien er «Bytt ut» i
-    kortene i Min liste. Ordlyden er gruppens (svaret 07.12 kl. 01:25 og
-    01:35). *Forslag:* la den stå, eller legg til «eller bytt ut en i Min
-    liste». Bygget som svaret.
-22. **Ringen i omvisningen er ikke bygget (stopper den delen).** Gruppens
-    ønske 07.12 kl. 00:50: i stegene «Tabellen» og «Min liste» får stjernen
-    ved én aksje og knappen «Min liste» en liten gul ring i tillegg til
-    ringen som står. Slått opp: et steg (`Steg` i `src/hjelpetekster.py`) har
-    ett anker og høyst én id til (`ogsaa`), som `hjelp.js` merker med samme
-    klasse og samme ring (`omvisning-merket`) og regner med når boksen
-    plasseres. To små ringer til, i en annen størrelse, krever et nytt felt i
-    `Steg`, ny kode i omvisningsskriptet og ny stil, og omvisningen skrives
-    ikke om i 8.34 (svaret 07.12 kl. 01:35). *Forslag:* ta ringen i den første
-    av de fem delene av den nye omvisningen, med et felt `smaa_ringer` med
-    velgere, som merkes med en egen klasse og ikke flytter boksen.
-23. **Min liste med «Alle» når ingen merket aksje er målt og vurdert.** Da
-    står bare «Min liste» som overskrift, som uten «Alle». Før sto «N av M
-    skilte seg ut …, 0 av dem i Min liste». *Forslag:* la det stå: siden
-    handler om Min liste, og tabellen under viser alle. Bygget.
-24. **Skal forklaringslinja fra oversikten også stå i Min liste?** Ønsket
-    sier ikke det. I Min liste kan nevneren være mindre enn antallet på
-    knappen «Min liste» når en merket aksje venter eller mangler kurs, uten
-    at siden sier hvorfor. *Forslag:* ja, i storyen om børsometeret, som
-    bruker samme funksjon: «Min liste har 6. 1 har ikke tall fredag: 1 venter
-    på henting.» Ikke bygget.
-25. **Bildene i `docs/appen/` er gamle til de tas på nytt.** Ingen test
-    feiler på det: testene sjekker størrelsen på bildefilene og avtrykkene av
-    filene bak, ikke innholdet. *Forslag:* la dem stå til omvisningen er
-    godkjent, som svaret 07.12 kl. 01:13 sier, og ta alle samlet da.
-    *Svar 2026-12-07 kl. 01:35 (gruppens svar, rådet anbefalte det):* bilder
-    som er gamle til slutt, og tester som feiler på dem, stilles som spørsmål
-    med forslag, og ingen test skrus av i stillhet. Ingen test er skrudd av.
-
 ### Hvorfor demoen med 18 ikke er bygget ennå (07.12 kl. 02:39)
 
 Gruppen svarte 07.12 kl. 01:25 at delen blir i 8.34 så lenge byggeagenten
@@ -622,9 +682,9 @@ regel i basen), og er rettet.
 
 **Rettingen** (`4f95f1f9`):
 
-- `src/app.py`: `_venter_paa_henting()` og ruten `/aksje/<symbol>`, tallene
-  `antall_maalt`, `antall_i_lista`, `antall_venter` og `mangler_kurs` til
-  oversikten, og `antall_naa` i `_egne_regnet()`.
+- `src/app.py`: `_venter_paa_henting()` og ruten `/aksje/<symbol>`; til malen
+  for oversikten `antall_maalt`, `antall_i_lista`, `tallforklaring`,
+  `merket_maalt` og `merket_ut`; og `antall_naa` i `_egne_regnet()`.
 - `src/markedsoversikt.py`: `har_kurs()` og `maalte_aksjer()`, som teller de
   målte og skriver forklaringslinja. `sammenlign()` i `src/hovedindeks.py`
   bruker samme `har_kurs()`.
@@ -681,6 +741,46 @@ På den flettede arbeidsmappa, før flettecommiten, 07.12: den nye fila kl.
 samme etter flettingen. `docs/skjermene.md` har 167 storyer, og
 `docs/vurderingsmatrise.md` «de 125 andre».
 
+## Gjennomgangen med fire roller (07.12)
+
+En egen leser, bare med lesing, gikk gjennom head-en `4a11ad21` med de fire
+rollene: **1 høyt funn, 7 på middels og 13 lave.** Ført her 07.12 kl. 03:23.
+Funnene som krever svar fra gruppen, er ikke rettet og har graden sin (regel
+25); de står øverst i «Spørsmål til gruppen».
+
+| Funn | Grad | Hva | Utfall |
+|---|---|---|---|
+| BL1, GT1 | høy | Telleren og nevneren i overskriften på oversikten ble talt av to mengder: N var alle radene som skilte seg ut, også en aksje som hang en dag etter, og M bare aksjene med kurs den nyeste dagen. Etter en henting som bare fikk noen av aksjene, kunne N bli større enn M | Rettet: N teller bare radene med dato lik sidens siste dag, som i Min liste. Testene kom først (`8df41071`): 2 av 4 feilet før rettingen, med «15 av 1» |
+| TH1 | middels | Ingen test hadde en aksje som hang en dag etter med en vurdering over terskelen | Rettet: `TestTellerOgNevner`, fire tester, også to som treffer vakten på dagen i Min liste |
+| GT2 | middels | Ukedagen og datoen i overskriften og linja under er den eldste dagen blant radene, mens M og forklaringslinja gjelder den nyeste | Åpent til gruppen har svart |
+| GT3 | middels | Med «Vis dagen» kan nevneren og «gikk bedre enn indeksen» sprike når lista er endret siden, og påstanden «kan ikke sprike» sto i FR-101, koden og epics | Åpent til gruppen har svart. Påstanden er rettet til det som er sant: tallene er like for siste børsdag |
+| GT4 | middels | «Appen følger 16.» øverst og «appen følger 15 nå, 16 etter neste henting» under tabellen | Åpent til gruppen har svart |
+| GT5 | middels | En aksje som er tatt ut med kurser og følges på nytt, har siden med de gamle kursene og sier ikke at den venter | Åpent til gruppen har svart |
+| AK1 | middels | Bildene i `docs/appen/` viser noe annet enn demoen, og tre tester som finnes for å feile da, holdes grønne av avtrykkene | Åpent til gruppen har svart. Spørsmål 25 er skrevet om og sier det rett ut |
+| AK2 | middels | 8.34 flettes med forklaringslinja synlig fra start i demoen, som svaret 07.12 kl. 01:12 vil bort fra | Åpent til gruppen har svart. 8.35 er ført i `epics.md` og sprintstatusen som `backlog` |
+| AK3 | lav | `docs/hjelp.md` sa «2 av 15 aksjer skilte seg ut tirsdag» om «Vis dagen» i demoen | Rettet: «2 av 14» |
+| AK6 | lav | Epics nevnte ikke overskriften i Min liste | Rettet: én linje i «Oppfyller» og én i kontrollen |
+| AK7 | lav | Spesifikasjonen sa at `har_kurs()` står i `hovedindeks.py`, at overskriften i Min liste uten «Alle» ikke endres, og at `antall_venter` og `mangler_kurs` sendes til malen; spørsmål 21–25 sto inne i delen om demoen | Rettet, og spørsmålene er flyttet. Kommentaren i `app.py` er rettet |
+| AK8 | lav | `updated` i `docs/skjermene.md` og matrisen sto på 06.12 kl. 22:29 | Rettet: satt fra `date` |
+| BL3 | lav | Rydding: listeuttrykket for grunnene, `antall_venter` ved subtraksjon, `sidens_siste(rader)` regnet flere ganger, `antall_ut` som ikke ble brukt, og kommentarer som beskrev det gamle | Rettet |
+| TH2 | lav | Seks ting kunne endres uten at en test feilet | Rettet: `TestKantene`, seks tester |
+| TH3 | lav | To testnavn sa det motsatte av innholdet, og et utledet tall var byttet med et fast | Rettet: `test_overskriften_teller_de_maalte_og_alle_teller_radene` og `test_aksjen_uten_kurser_telles_som_mangler_kurs`, og tallet utledes av radene. `test_med_alle_staar_begge_tallene` har navnet fra 8.23, og docstringen sier hva den nå prøver |
+| AK4 | lav | «Allerede» tatt ut av `FULL_ANGRE` fra 8.33 | Åpent, trenger en bekreftelse |
+| AK5 | lav | Teksten om full liste peker bare på «Dine egne aksjer» | Åpent, trenger en bekreftelse |
+| BL2 | lav | «Appen følger 15. 1 har ikke tall» kan leses som «15.1» | Åpent, trenger en bekreftelse |
+| BL4 | lav | «1 egne», entallsfeil fra før | Åpent, ikke rettet uten svar |
+| GT7 | lav | Nevneren i Min liste kan være mindre enn tallet på knappen | Åpent, trenger en bekreftelse |
+| GT6 | lav | `?feil=` viser hvilken som helst tekst, fra før | Åpent: egen story |
+
+**Etter gjennomgangen.** Testene for telleren kom først (`8df41071`): 2 av 4
+feilet før rettingen, kjørt 07.12 kl. 03:19. Rettingen og ryddingen står i
+`727b2059`. På det endelige innholdet, 07.12, før commitene: den nye fila, kl.
+03:23–03:24, 83 bestått; de nære testfilene med `test_ruff.py`, kl.
+03:24–03:33, 1999 bestått; `uv run pytest --dokumentene`, én hel gang, kl.
+03:33–03:52, 3533 bestått og 7 hoppet over. Avtrykkene bak bildene er regnet
+på nytt. `docs/skjermene.md` har 168 storyer, og matrisen «de 126 andre»,
+med 8.35 i backlog.
+
 ## Grenser
 
 - Testene gjør ingen nettkall (AD-8). Grenen bruker bare testbaser (regel 22),
@@ -698,5 +798,6 @@ samme etter flettingen. `docs/skjermene.md` har 167 storyer, og
 - [x] `ruff check` og `ruff format --check` er grønne (`tests/test_ruff.py` besto)
 - [x] `uv run pytest --dokumentene` er kjørt
 - [x] Delingen er ført: demoen med 18 aksjer er flyttet til 8.35, og ringen til den nye omvisningen
-- [ ] Gjennomgangen med fire roller er tatt
+- [x] Gjennomgangen med fire roller er tatt (07.12): 1 høy, 7 på middels og 13 lave; den høye er rettet
+- [ ] GT2, GT3, GT4, GT5, AK1 og AK2 (middels) er svart på av gruppen (regel 25)
 - [ ] CI er grønn, og PR-en er flettet låst til head-en
