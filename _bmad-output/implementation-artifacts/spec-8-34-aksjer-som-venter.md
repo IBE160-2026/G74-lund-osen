@@ -216,16 +216,6 @@ venter på henting» til i linja under. Det ble aldri committet som kode.
   hvor mange, og hvorfor: hvor mange som venter på henting, og hvor mange som
   mangler kurs, uten en grunn med 0. *(Skrevet om etter svaret 06.12 kl.
   22:52.)*
-- **AK10** Overskriften «Aksjene» over tabellen har ikke antallet, og
-  knappene «Alle» og «Min liste» har tallene sine, på oversikten og i Min
-  liste. *(Lagt til etter svaret 06.12 kl. 23:56.)*
-- **AK11** Overskriften i Min liste er «N av M i Min liste skilte seg ut
-  <dag>», med og uten «Alle», og teller bare de merkede som ble målt: en
-  merket aksje som venter eller mangler kurs, er ikke med. *(Lagt til etter
-  gruppens ønske 07.12 kl. 00:50.)*
-- **AK12** Teksten om full liste sier hvor en aksje fjernes, i begge
-  versjonene, med tallet fra `TAK`. *(Lagt til etter svarene 07.12 kl. 01:25
-  og 01:35.)*
 - **AK6** Når alt er målt, står ingen forklaringslinje, og overskriften og
   linja under er som før.
 - **AK7** Er lista nå og lista etter neste henting ulike, står «følger X nå, Y
@@ -237,6 +227,16 @@ venter på henting» til i linja under. Det ble aldri committet som kode.
   overskriften og forklaringslinja.
 - **AK9** Siden skriver ingenting: ingen rad i `aksje`, `kurs`, `vurdering`
   eller `oenske` endres av å åpne den (AD-3, AD-10).
+- **AK10** Overskriften «Aksjene» over tabellen har ikke antallet, og
+  knappene «Alle» og «Min liste» har tallene sine, på oversikten og i Min
+  liste. *(Lagt til etter svaret 06.12 kl. 23:56.)*
+- **AK11** Overskriften i Min liste er «N av M i Min liste skilte seg ut
+  <dag>», med og uten «Alle», og teller bare de merkede som ble målt: en
+  merket aksje som venter eller mangler kurs, er ikke med. *(Lagt til etter
+  gruppens ønske 07.12 kl. 00:50.)*
+- **AK12** Teksten om full liste sier hvor en aksje fjernes, i begge
+  versjonene, med tallet fra `TAK`. *(Lagt til etter svarene 07.12 kl. 01:25
+  og 01:35.)*
 
 ## Testene
 
@@ -423,6 +423,32 @@ venter på henting» til i linja under. Det ble aldri committet som kode.
 20. **Bildene i `docs/skjermene/`** (53, av demoen med 15) følger ikke hver
     endring. *Forslag:* de står, med en linje øverst om at demoen har 18 fra
     8.35, eller tas på nytt samlet i 8.35.
+
+## Delingen (07.12 kl. 02:41)
+
+*Lagt til 2026-12-07:* gruppen svarte 07.12 kl. 01:25 at demoen med 18 aksjer
+blir i 8.34 så lenge byggeagenten ikke ser en god grunn til å dele den.
+Grunnene står under «Hvorfor demoen med 18 ikke er bygget ennå», og storyen
+er delt slik:
+
+- **Med i 8.34:** aksjesiden for en aksje som venter, og lenken på navnet;
+  overskriften på oversikten som teller de målte, med forklaringslinja;
+  «Aksjene» uten tallet; overskriften i Min liste om Min liste, også med
+  «Alle»; «følger X nå, Y etter neste henting»; teksten om full liste; og
+  funksjonen `maalte_aksjer()`. AK1–AK12 gjelder dette, og alle er oppfylt.
+- **Flyttet til en egen story, 8.35:** demoen med 18 aksjer (svarene 07.12
+  kl. 01:12 og 01:25), når gruppen har svart på de tre spørsmålene som stopper
+  den: hvilke 18, hva siden sier om en tekst som ikke er laget av KI, og om
+  demoindeksen kan holdes utenfor de tre egne. Ingen av AK1–AK12 gjelder
+  demoen med 18; kravene i svarene står som krav til 8.35, ikke som oppfylt
+  her.
+- **Flyttet til den nye omvisningen:** den lille gule ringen ved stjernen og
+  knappen «Min liste» (ønsket 07.12 kl. 00:50, spørsmål 22), og sammenslåingen
+  av stegene (svaret 07.12 kl. 01:35). Ingen AK her gjelder dem.
+- **Til 8.35 er bygget, viser demoen forklaringslinja fra start:** «Appen
+  følger 15. 1 har ikke tall fredag: 1 mangler kurs.», fordi Matfjord
+  Merkevarer mangler kurs. Bildene i `docs/appen/` tas til slutt (svaret
+  07.12 kl. 01:13).
 
 ## Demoen med 18 aksjer (svaret 07.12 kl. 01:12): vurdert, ikke bygget her
 
@@ -647,6 +673,14 @@ kl. 01:20–01:47, fant `test_ingen_kode_i_src_kaller_adressene` i
 investorsiden; den er rettet. Hele settet er ikke kjørt lokalt; det kjøres i
 CI på head-en.
 
+*Lagt til 2026-12-07:* `origin/main` (`4c2264db`, med 2.20) er flettet inn.
+På den flettede arbeidsmappa, før flettecommiten, 07.12: den nye fila kl.
+02:41–02:42, 73 bestått; de nære testfilene med `test_ruff.py`, kl.
+02:42–02:51, 1989 bestått; `uv run pytest --dokumentene`, én hel gang, kl.
+02:51–03:11, 3523 bestått og 7 hoppet over. Avtrykkene bak bildene er de
+samme etter flettingen. `docs/skjermene.md` har 167 storyer, og
+`docs/vurderingsmatrise.md` «de 125 andre».
+
 ## Grenser
 
 - Testene gjør ingen nettkall (AD-8). Grenen bruker bare testbaser (regel 22),
@@ -663,6 +697,6 @@ CI på head-en.
 - [x] Avtrykkene i `tests/test_docker.py` er regnet på nytt (bildene tas til slutt, svaret 07.12 kl. 01:13)
 - [x] `ruff check` og `ruff format --check` er grønne (`tests/test_ruff.py` besto)
 - [x] `uv run pytest --dokumentene` er kjørt
-- [ ] Demoen med 18 aksjer (svarene 07.12 kl. 01:12 og 01:25): stoppet av tre spørsmål
+- [x] Delingen er ført: demoen med 18 aksjer er flyttet til 8.35, og ringen til den nye omvisningen
 - [ ] Gjennomgangen med fire roller er tatt
 - [ ] CI er grønn, og PR-en er flettet låst til head-en
