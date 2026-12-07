@@ -2,7 +2,7 @@
 title: "PRD — OSE Signal"
 status: aktiv
 created: 2026-09-20
-updated: 2026-12-07T02:41
+updated: 2026-12-07T03:22
 ---
 
 # PRD — OSE Signal
@@ -445,7 +445,9 @@ Uten kurser: en aksje uten en eneste kursrad har en rad nederst i tabellen, med
 navnet som lenke, «–» i hver kolonne og «ingen kurser ennå». En aksje som venter
 på den første hentingen, har «venter på henting», og navnet er en lenke til
 aksjesiden, som sier det samme (FR-204). Overskriften teller aksjene som ble
-målt den dagen, det samme tallet som hovedindeksen sammenligner (FR-104). Er
+målt den dagen, og bare dem av de som skilte seg ut. For siste børsdag er det
+samme tall som hovedindeksen sammenligner (FR-104); med «Vis dagen» teller
+overskriften aksjene i lista den dagen, og hovedindeksen aksjene i lista nå. Er
 det færre enn appen følger, sier en linje under hvorfor: hvor mange som venter
 på henting, og hvor mange som mangler kurs. Tallet på knappen «Alle» over
 tabellen stemmer med radene.

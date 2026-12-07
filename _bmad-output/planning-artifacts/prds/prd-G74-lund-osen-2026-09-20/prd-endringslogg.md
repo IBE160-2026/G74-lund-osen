@@ -2,7 +2,7 @@
 title: "Endringslogg for PRD-en"
 status: aktiv
 created: 2026-11-12
-updated: 2026-12-07T02:41
+updated: 2026-12-07T03:22
 ---
 
 # Endringslogg for PRD-en
@@ -1741,3 +1741,5 @@ Linjene fra 8.26 (FR-108) og 3.7 (§4.6, FR-608) kom inn med main 13.11 og står
 *Endret 2026-12-06 (FR-101, story 8.34, gruppens svar 05.12 kl. 14:16 og 15:10 og 06.12 kl. 22:52 og 23:56):* avsnittet «Uten kurser» er endret. Før sluttet det slik: «En aksje som venter på den første hentingen, har «venter på henting» og navnet uten lenke. Tallet i overskriften stemmer med radene.» Nå: «En aksje som venter på den første hentingen, har «venter på henting», og navnet er en lenke til aksjesiden, som sier det samme (FR-204). Overskriften teller aksjene som ble målt den dagen, det samme tallet som hovedindeksen sammenligner (FR-104). Er det færre enn appen følger, sier en linje under hvorfor: hvor mange som venter på henting, og hvor mange som mangler kurs. Tallet på knappen «Alle» over tabellen stemmer med radene.» Navnet har lenke fordi aksjen har fått en side. Overskriften telte før alle radene, også aksjene uten kurser (beslutningen 14.10) og dem som venter (story 8.26). Etter svaret 06.12 kl. 22:52 teller den bare aksjene som ble målt, så den ikke spriker med «gikk bedre enn indeksen», og linja under sier hvorfor når appen følger flere, som «Appen følger 16. 2 har ikke tall fredag: 1 venter på henting, 1 mangler kurs.» Etter svaret kl. 23:56 står overskriften «Aksjene» over tabellen uten antallet, som står på knappene «Alle» og «Min liste».
 
 *Endret 2026-12-06 (FR-204, story 8.34, gruppens svar 05.12 kl. 14:16):* tabellen har fått raden «Aksje som venter på den første hentingen | Aksjesiden | Navnet, bransjen, at aksjen venter, og når kursene tidligst kommer, uten graf og sjekker». Raden «Symbol utenfor lista» heter nå «Symbol som verken er i lista eller venter». Under «Konsekvenser» sto «Et symbol utenfor lista gir en side som ikke finnes.» Nå står «En aksje som venter på den første hentingen, gir aksjesiden.» og «Et symbol som verken er i lista eller venter, gir en side som ikke finnes.»
+
+*Endret 2026-12-07 (FR-101, story 8.34, gjennomgangen med fire roller, BL1 og GT3):* setningen «Overskriften teller aksjene som ble målt den dagen, det samme tallet som hovedindeksen sammenligner (FR-104).» er rettet, fordi den sa mer enn det som er sant. Nå står: «Overskriften teller aksjene som ble målt den dagen, og bare dem av de som skilte seg ut. For siste børsdag er det samme tall som hovedindeksen sammenligner (FR-104); med «Vis dagen» teller overskriften aksjene i lista den dagen, og hovedindeksen aksjene i lista nå.» Telleren talte før også en aksje som hang en dag etter. Om de to skal telle samme mengde med «Vis dagen», er et åpent spørsmål til gruppen i `spec-8-34-aksjer-som-venter.md`.
