@@ -5479,6 +5479,8 @@ Som **bruker som bytter mellom «Alle» og «Min liste», sorterer eller velger 
 
 **Avhenger av:** 8.3, 8.15, 8.23, 8.26, 8.34. **Én økt:** ja.
 
+*Lagt til 2026-12-07:* story 8.36 er flettet. PR #200 er squash-flettet i `688775b2` mandag 07.12 kl. 21:29, låst til head-en `539de7d0` (main flettet inn i grenen), etter instruksjonen 06.12 kl. 22:16 i `docs/ai-prompts/2026-12-06.md` og gruppens svar 07.12 kl. 16:07 og 18:15 i `docs/ai-prompts/2026-12-07.md`. CI var grønn i alle fire jobbene (run 47910373460). «Alle», «Min liste», kolonnenavnene som sorterer, «Standard rekkefølge» og stjernen som tar raden bort, lander ved overskriften «Aksjene» med knappene synlige, i bredt og smalt vindu. I Min liste står «Alle» og «Min liste» rett over tabellen, ved en ny overskrift «Aksjene», og omvisningens steg «Aksjene dine» har én ring rundt overskriften, knappene og tabellen. Gjennomgangen med fire roller hadde ingen høye funn, 2 på middels og 13 lave. AK1 (sorteringen på smal skjerm) står som kjent begrensning, U152 i `docs/ux-logg.md`, og AK2 (knappene på et notat lenger ned) som U153, med et krav i 8.37b; begge etter gruppens svar. Ti lave er rettet. På grenen før flettingen: storyfila 76 bestått, dokumenttestene 3621 bestått og 7 hoppet over, og hele settet 7297 bestått og 24 hoppet over på `445ff987`, før de to siste commitene, som bare endret dokumenter. Bildene i `docs/appen/` er ikke tatt på nytt. Storyen ble bygget av en egen byggeagent.
+
 ---
 
 ## Epic 9: Dokumentasjon av prosessen
