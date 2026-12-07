@@ -33,12 +33,22 @@ VERSJONENE = pytest.mark.parametrize("hvilken", ("demoen", "ekte"))
 BREDDENE = pytest.mark.parametrize("bredde", (1280, 390))
 
 # Stedet hoppene ved tabellen lander: overskriften «Aksjene» og knappene.
-ANKERET = "aksjetoppen"
+# Konstanten er den stjernen sender til. I index.html står id-en som tekst,
+# så testene under feiler hvis de to ikke lenger er like (gjennomgangen, BL4).
+ANKERET = app_modul.AKSJETOPPEN
+# Delen omvisningens steg «Aksjene dine» peker på, i Min liste.
+DELEN = "aksjene-dine"
 # Luften over ankeret, som de andre ankrene har (stil.css).
 LUFT = 16
-# Så høyt står toppen av tabellen etter hoppet: overskriften, knappene og
-# linja «Sortert på …» får plass over den, også under hverandre på smal skjerm.
-TABELLEN_SENEST = 300
+# Gjennomgangen (TH4): grensene er satt etter det som er målt etter 8.34, da
+# overskriften «Aksjene» mistet tallet og knappene står på samme linje som
+# den i begge breddene. Knappene står 17 px fra toppen, tabellen om lag 82 px
+# uten linja «Sortert på …» og opptil om lag 135 px med den over to linjer ved
+# 390 px. Grensene har luft for én linje til, så testen ikke ryker på en
+# skrift som er noen piksler høyere, men fanger at noe nytt kommer mellom.
+KNAPPENE_SENEST = 40
+TABELLEN_SENEST = {False: 110, True: 170}  # uten og med linja «Sortert på …»
+KOLONNEN_SENEST = 260
 # Aksjen testene bruker på aksjesiden, og de som merkes i den ekte versjonen.
 AKSJEN = {"demoen": "KVST", "ekte": "EQNR"}
 
@@ -109,8 +119,9 @@ def _plass(elementene: list[dict], el: dict) -> int:
 
 
 def _merk_tre(klient, side_adresse: str = "/") -> list[str]:
-    """Merker de tre første aksjene i tabellen som ikke er merket, så Min liste
-    har rader også i den ekte versjonen, og gir symbolene."""
+    """Merker de tre første aksjene i tabellen på siden, så Min liste har
+    rader også med basen til den ekte versjonen, og gir symbolene. En aksje
+    som alt er merket, som i demoen, står merket som før."""
     symbolene = re.findall(r'<form id="rad-([A-Z0-9.]+)"', _side(klient, side_adresse))[:3]
     assert len(symbolene) == 3
     for s in symbolene:
@@ -152,13 +163,15 @@ class TestAnkrene:
         toppen = _med_id(tre, ANKERET)
         tittel = _finn(tre, "h2", "aksjetittel")
         assert len(tittel) == 1 and tittel[0]["tekst"].split()[0] == "Aksjene"
-        assert _inni(tittel[0], ANKERET) or tittel[0] is toppen
+        assert _inni(tittel[0], ANKERET)
         for k in _finn(tre, "a", "visknapp"):
             assert _inni(k, ANKERET)
         tabellen = _med_id(tre, "aksjene")
         assert "tabellboks" in tabellen["klasser"], "id-en aksjene står fortsatt på tabellen"
         assert _plass(tre, toppen) < _plass(tre, tabellen)
         assert not _inni(tabellen, ANKERET)
+        # Gjennomgangen (BL1): id-en står på div.aksjetopp, som i Min liste.
+        assert toppen["tag"] == "div" and "aksjetopp" in toppen["klasser"]
 
     @VERSJONENE
     @pytest.mark.parametrize("adresse", ("/", "/?vis=min", "/min-liste", "/min-liste?vis=alle"))
@@ -269,9 +282,35 @@ class TestAnkrene:
         assert _plass(tre, nav[0]) < _plass(tre, tomt[0])
         knappene = _visknappene(side)
         assert urlsplit(knappene["Alle"]).fragment == ANKERET
-        # Stedet omvisningen og hoppene bruker, er lukket riktig: «Din egen
-        # liste» står ikke inni det.
-        assert not _inni(_med_id(tre, "din-egen-liste"), ANKERET)
+
+    @pytest.mark.parametrize("adresse", ("/min-liste", "/min-liste?vis=alle", "/min-liste?sorter=kurs&orden=stigende"))
+    def test_delen_rundt_knappene_er_lukket_riktig_uten_merkede(self, ekte, adresse):  # noqa: F811
+        """AK5 og AK6 (gjennomgangen, BL2 og TH2). Ville feilet hvis delen
+        omvisningens steg «Aksjene dine» peker på, ikke ble lukket der den
+        skal når Min liste er tom: etter avsnittet «Ingen aksjer i Min liste
+        ennå» uten tabell, og etter tabellen med «Alle». Da ville «Din egen
+        liste» og resten av siden stått inni den, og siden hatt en div som
+        aldri lukkes. Prøvd 07.12 ved å ta bort hver av de to </div>."""
+        side = _side(ekte, adresse)
+        tre = _tre(side)
+        steget = rundturer()["min_liste"][0]
+        assert steget.anker == DELEN
+        delen = _med_id(tre, DELEN)
+        assert delen["tag"] == "div"
+        assert _inni(_med_id(tre, ANKERET), DELEN)
+        assert _inni(_finn(tre, "nav", "visvalg")[0], DELEN)
+        har_tabell = 'class="tabellboks"' in side
+        assert har_tabell == ("vis=alle" in adresse)
+        if har_tabell:
+            assert _inni(_med_id(tre, "aksjene"), DELEN)
+        else:
+            assert _inni(_finn(tre, "p", "tom-liste")[0], DELEN)
+        for utenfor in ("din-egen-liste", "egen-liste-tittel"):
+            assert not _inni(_med_id(tre, utenfor), DELEN), (adresse, utenfor)
+        for utenfor in _finn(tre, "footer") + _finn(tre, "section"):
+            assert not _inni(utenfor, DELEN), (adresse, utenfor["tag"], utenfor["klasser"], utenfor["id"])
+        uten_maler = re.sub(r"<template.*?</template>", "", side, flags=re.DOTALL)
+        assert len(re.findall(r"<div", uten_maler)) == uten_maler.count("</div>"), adresse
 
     @VERSJONENE
     def test_omvisningens_steg_aksjene_dine_har_knappene_og_tabellen(self, request, hvilken):
@@ -408,9 +447,11 @@ class TestINettleseren:
         assert r["rullet"] > 0, (adresse, r)
         if r["rullet"] < r["mest"] - 1:
             assert r["deler"]["ankeret"][0] == pytest.approx(LUFT, abs=1), (adresse, r)
-            assert tittel[0] <= 60, (adresse, r)
-            assert alle[0] <= 120, (adresse, r)
-            assert max(tittel[1], alle[1]) - 0.5 <= tabellen[0] <= TABELLEN_SENEST, (adresse, r)
+            assert tittel[0] <= KNAPPENE_SENEST and alle[0] <= KNAPPENE_SENEST, (adresse, r)
+            # Overskriften og knappene på samme linje, i begge breddene.
+            assert tittel[0] < alle[1] and alle[0] < tittel[1], (adresse, r)
+            senest = TABELLEN_SENEST[r["deler"]["sortert"] is not None]
+            assert max(tittel[1], alle[1]) - 0.5 <= tabellen[0] <= senest, (adresse, r)
         assert tabellen[0] < r["hoeyde"] - 100, (adresse, r)
 
     @BREDDENE
@@ -446,7 +487,7 @@ class TestINettleseren:
             self._ved_tabellen(r, til)
             assert _helt_i_vinduet(r, "sortert"), (til, r)
             assert _loddrett_i_vinduet(r, "kolonnen"), (til, r)
-            assert r["deler"]["kolonnen"][1] <= TABELLEN_SENEST + 100, (til, r)
+            assert r["deler"]["kolonnen"][1] <= KOLONNEN_SENEST, (til, r)
 
     @BREDDENE
     @VERSJONENE
@@ -484,36 +525,161 @@ class TestINettleseren:
         assert r["ring"][0] >= 0, r
 
     @BREDDENE
-    def test_de_andre_knappene_synes_etter_hoppet(self, demoen, tmp_path, bredde):  # noqa: F811
-        """AK8. Ville feilet hvis en periodeknapp på oversikten, i Min liste,
-        på børsometeret eller på aksjesiden, bryteren «Vis KI-tekst», pilene
-        for måned, en bryter i Innstillinger eller stjernen sto utenfor
-        vinduet etter hoppet sitt, ved 1280 eller 390 px. Malene er de samme i
-        den ekte versjonen, så demoen dekker begge."""
-        aksjen = f"/aksje/{AKSJEN['demoen']}"
-        valgt = {"knappen": "nav.periodevalg a[aria-current]"}
+    @VERSJONENE
+    def test_de_andre_knappene_synes_etter_hoppet(self, request, tmp_path, hvilken, bredde):
+        """AK8. Ville feilet hvis en periodeknapp, en pil for forrige eller
+        neste børsdag eller «Vis dagen» på oversikten, i Min liste eller på
+        børsometeret, en periodeknapp på aksjesiden, bryteren «Vis KI-tekst»
+        på aksjesiden eller ved «Børsdagen kort fortalt», pilene for måned,
+        «Alle» eller «Vis» i filteret i «Følg en aksje», en bryter i
+        Innstillinger eller stjernen sto utenfor vinduet etter hoppet sitt,
+        ved 1280 eller 390 px, i demoen eller med basen til den ekte
+        versjonen (gjennomgangen, TH1). Det en versjon ikke har på siden, som
+        KI-teksten uten modell, måles ikke der, og lista nederst sier hva som
+        minst skal være målt i hver versjon."""
+        klient = request.getfixturevalue(hvilken)
+        _merk_tre(klient)
+        aksjen = f"/aksje/{AKSJEN[hvilken]}"
+        maalt: set[str] = set()
+
+        def maal(navn: str, adresse: str, velger: str, maa_rulle: bool = True) -> None:
+            adresse = html_modul.unescape(adresse)
+            r = _hopp(klient, tmp_path, bredde, adresse, {"knappen": velger})
+            assert _helt_i_vinduet(r, "knappen"), (navn, adresse, r)
+            assert r["rullet"] > 0 or not maa_rulle, (navn, adresse, r)
+            maalt.add(navn)
+
+        # H7 og H8: periodeknappene, pilene og «Vis dagen».
         for siden in ("/", "/min-liste", "/boersometer", aksjen):
-            perioder = [
-                e["attr"]["href"]
-                for e in _tre(_side(demoen, siden))
-                if e["tag"] == "a" and "periode=1-uke" in (e["attr"].get("href") or "")
-            ]
+            tre = _tre(_side(klient, siden))
+            lenkene = [e for e in tre if e["tag"] == "a" and any("periodevalg" in o["klasser"] for o in e["over"])]
+            perioder = [e["attr"]["href"] for e in lenkene if "periode=1-uke" in e["attr"]["href"]]
             assert perioder, siden
-            r = _hopp(demoen, tmp_path, bredde, perioder[0], valgt)
-            assert _helt_i_vinduet(r, "knappen") and r["rullet"] > 0, (perioder[0], r)
-        tre = _tre(_side(demoen, aksjen))
-        pilene = [e["attr"]["href"] for e in _finn(tre, "a", "pil") if "maaned=" in e["attr"]["href"]]
-        assert pilene
-        r = _hopp(demoen, tmp_path, bredde, pilene[0], {"knappen": "nav.maanedspiler"})
-        assert _helt_i_vinduet(r, "knappen") and r["rullet"] > 0, (pilene[0], r)
-        svar = demoen.post("/ki", data={"til": "av", "tilbake": aksjen})
-        r = _hopp(demoen, tmp_path, bredde, svar.headers["Location"], {"knappen": "form.ki-bryter button"})
-        assert _helt_i_vinduet(r, "knappen") and r["rullet"] > 0, (svar.headers["Location"], r)
+            maal(f"periode {siden}", perioder[0], "nav.periodevalg a[aria-current]")
+            for pil in [e["attr"]["href"] for e in lenkene if "pil" in e["klasser"]][:1]:
+                maal(f"pil {siden}", pil, "nav.periodevalg a.pil, nav.periodevalg span.pil")
+            skjema = [e for e in tre if e["tag"] == "form" and any("periodevalg" in o["klasser"] for o in e["over"])]
+            dagen = [e for e in tre if e["tag"] == "input" and e["id"] == "velg-dag" and e["attr"].get("value")]
+            if skjema and dagen and siden != aksjen:
+                deler = urlsplit(skjema[0]["attr"]["action"])
+                skjulte = [e["attr"] for e in tre if e["tag"] == "input" and any(o is skjema[0] for o in e["over"])]
+                ledd = "&".join(f"{a['name']}={a['value']}" for a in skjulte if a.get("type") == "hidden")
+                til = f"{deler.path}?{ledd}&dag={dagen[0]['attr']['value']}#{deler.fragment}"
+                maal(f"vis dagen {siden}", til, "nav.periodevalg button[type=submit]")
+        # H11: pilene for måned.
+        tre = _tre(_side(klient, aksjen))
+        for pil in [e["attr"]["href"] for e in _finn(tre, "a", "pil") if "maaned=" in e["attr"]["href"]][:1]:
+            maal("måned", pil, "nav.maanedspiler")
+        # H9 og H10: bryterne «Vis KI-tekst», når siden har dem.
+        for navn, tilbake, velger in (("ki aksjen", aksjen, "form.ki-bryter"), ("ki dagen", "/", "form.dagsbryter")):
+            if f'class="{velger.split(".")[1]}"' in _side(klient, tilbake):
+                svar = klient.post("/ki", data={"til": "av", "tilbake": tilbake})
+                assert svar.status_code == 303
+                maal(navn, svar.headers["Location"], f"{velger} button")
+        # H13: filteret i «Følg en aksje».
+        tre = _tre(_side(klient, "/folg"))
+        alle = [e["attr"]["href"] for e in _finn(tre, "a", "valgbrikke")]
+        assert alle and alle[0].endswith("#filteret")
+        maal("filteret alle", alle[0], "#filteret a.valgbrikke", maa_rulle=False)
+        maal("filteret vis", "/folg?q=&sorter=omsatt#filteret", "#filteret input[type=search]", maa_rulle=False)
+        # H12: bryterne i Innstillinger.
         for navn, anker in app_modul.INNSTILLINGSANKER.items():
-            svar = demoen.post("/innstillinger", data={"navn": navn, "til": "paa"})
-            r = _hopp(demoen, tmp_path, bredde, svar.headers["Location"], {"knappen": f"#{anker} form button"})
-            assert _helt_i_vinduet(r, "knappen"), (svar.headers["Location"], r)
-        symbol = re.findall(r'<form id="rad-([A-Z0-9.]+)"', _side(demoen, "/"))[7]
-        svar = demoen.post("/min-liste/merk", data={"symbol": symbol, "til": "merk", "tilbake": "/"})
-        r = _hopp(demoen, tmp_path, bredde, svar.headers["Location"], {"knappen": f"#rad-{symbol} button"})
-        assert _helt_i_vinduet(r, "knappen") and r["rullet"] > 0, (svar.headers["Location"], r)
+            svar = klient.post("/innstillinger", data={"navn": navn, "til": "paa"})
+            maal(f"innstillinger {navn}", svar.headers["Location"], f"#{anker} form button", maa_rulle=False)
+        # H4: stjernen på en rad som står. Rad nummer åtte (indeks 7) står et
+        # stykke ned i tabellen, så siden må rulle for å vise den, og er ikke
+        # blant de tre _merk_tre alt har merket.
+        symbol = re.findall(r'<form id="rad-([A-Z0-9.]+)"', _side(klient, "/"))[7]
+        svar = klient.post("/min-liste/merk", data={"symbol": symbol, "til": "merk", "tilbake": "/"})
+        maal("stjernen", svar.headers["Location"], f"#rad-{symbol} button")
+
+        faste = {"periode /", "periode /min-liste", "periode /boersometer", f"periode {aksjen}", "pil /", "vis dagen /"}
+        faste |= {"filteret alle", "filteret vis", "stjernen"} | {
+            f"innstillinger {n}" for n in app_modul.INNSTILLINGSANKER
+        }
+        if hvilken == "demoen":
+            faste |= {"måned", "ki aksjen", "ki dagen", "pil /boersometer", "vis dagen /min-liste"}
+        assert faste <= maalt, sorted(faste - maalt)
+
+    @BREDDENE
+    @VERSJONENE
+    def test_lagre_notatet_synes_etter_hoppet(self, request, tmp_path, hvilken, bredde):
+        """H14 (gjennomgangen, AK2). Ville feilet hvis «Lagre notatet» på
+        aksjesiden eller det nye notatet sto utenfor vinduet etter at notatet
+        er lagret og siden har hoppet til «Mine notater», eller hvis
+        overskriften «Mine notater» og det nyeste notatet ikke sto i vinduet
+        når knappen «Mine notater» øverst går til Min liste uten skript, ved
+        1280 eller 390 px, i demoen eller med basen til den ekte versjonen.
+        Knappene på et notat lenger ned i lista er spørsmål 6 i
+        spesifikasjonen."""
+        klient = request.getfixturevalue(hvilken)
+        symbolene = _merk_tre(klient)
+        aksjen = f"/aksje/{AKSJEN[hvilken]}"
+        tre = _tre(_side(klient, aksjen))
+        skjema = [e for e in _finn(tre, "form", "nytt-notat") if _inni(e, "mine-notater")]
+        assert len(skjema) == 1 and skjema[0]["attr"]["action"] == f"{aksjen}/notat"
+        data = {e["attr"]["name"]: e["attr"]["value"] for e in tre if e["tag"] == "input" and skjema[0] in e["over"]}
+        svar = klient.post(f"{aksjen}/notat", data={**data, "tekst": "Notat fra testen av hoppene"})
+        assert svar.status_code == 303 and svar.headers["Location"].endswith("#mine-notater"), svar.headers
+        velgere = {
+            "delen": "main section.notater",
+            "knappen": "main section.notater form.nytt-notat button",
+            "notatet": "main section.notater .notatliste > li",
+        }
+        r = _hopp(klient, tmp_path, bredde, svar.headers["Location"], velgere)
+        assert r["rullet"] > 0 and _helt_i_vinduet(r, "knappen"), r
+        # Delen øverst i vinduet, når siden er lang nok under den til å rulle
+        # så langt. Ellers står siden nederst, med delen lenger ned i vinduet.
+        if r["rullet"] < r["mest"] - 1:
+            assert r["deler"]["delen"][0] == pytest.approx(0, abs=1), r
+        assert 0 <= r["deler"]["notatet"][0] < r["hoeyde"] - 100, r
+        # A1: «Mine notater» øverst, uten skript, og notatet i Min liste.
+        assert symbolene
+        knappen = [e["attr"]["href"] for e in _finn(tre, "a", "notatknapp")]
+        assert knappen == ["/min-liste#mine-notater"]
+        velgere = {"tittel": "#notater-tittel", "notatet": "main section.notater .notatliste > li"}
+        r = _hopp(klient, tmp_path, bredde, knappen[0], velgere)
+        assert r["rullet"] > 0 and _helt_i_vinduet(r, "tittel"), r
+        assert 0 <= r["deler"]["notatet"][0] < r["hoeyde"] - 100, r
+
+    @VERSJONENE
+    def test_lagre_notatet_i_panelet_synes_etter_hoppet(self, request, tmp_path, hvilken):
+        """H15 (gjennomgangen, AK2). Ville feilet hvis panelet «Mine notater»
+        ikke sto åpent etter at et notat er lagret fra det og appen har sendt
+        tilbake til #notatpanel, eller hvis «Lagre notatet» eller det nye
+        notatet i panelet sto utenfor vinduet, ved 1280 px. Under 1056 px har
+        siden ikke panelet: knappen går til Min liste (testen over)."""
+        klient = request.getfixturevalue(hvilken)
+        _merk_tre(klient)
+        mal = _side(klient, "/").split('<template id="notatpanel-mal">', 1)[1].split("</template>", 1)[0]
+        symbol = re.search(r'<option value="([A-Z0-9.]+)"', mal).group(1)
+        assert 'action="/notat"' in mal and 'name="tilbake" value="/"' in mal
+        svar = klient.post("/notat", data={"symbol": symbol, "tekst": "Notat fra panelet i testen", "tilbake": "/"})
+        assert svar.status_code == 303 and svar.headers["Location"].endswith("/#notatpanel"), svar.headers
+        maal = r"""
+        await vent(300);
+        const boks = (v) => { const el = document.querySelector(v); if (!el) return null;
+                              const b = el.getBoundingClientRect(); return [b.top, b.bottom, b.left, b.right]; };
+        ferdig({anker: location.hash, aapent: document.documentElement.classList.contains("notatpanel-aapent"),
+                skjult: document.getElementById("notatpanel").hidden,
+                panelet: boks("#notatpanel"), knappen: boks("#notatpanel form.nytt-notat button"),
+                notatet: boks("#notatpanel .notatliste > li"),
+                teksten: (document.querySelector("#notatpanel .notatliste > li") || {}).textContent || "",
+                hoeyde: innerHeight, vidde: document.documentElement.clientWidth});
+        """
+        # Siden lastes med ankeret, som etter omdirigeringen: den første siden
+        # går bare videre til den andre, som måler.
+        r = _kjoer(
+            _side(klient, "/"),
+            tmp_path,
+            1280,
+            'location.href = "neste.html#notatpanel";',
+            neste=(_side(klient, "/"), maal),
+        )
+        # Skriptet tar ankeret bort fra adressen når panelet er åpnet.
+        assert r["aapent"] and not r["skjult"], r
+        assert "Notat fra panelet i testen" in r["teksten"], r
+        for navn in ("panelet", "knappen"):
+            topp, bunn, venstre, hoeyre = r[navn]
+            assert topp >= 0 and bunn <= r["hoeyde"] and venstre >= 0 and hoeyre <= r["vidde"], (navn, r)
+        assert 0 <= r["notatet"][0] < r["hoeyde"] - 50, r
