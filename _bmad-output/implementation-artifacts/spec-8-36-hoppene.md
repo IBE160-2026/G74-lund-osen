@@ -294,16 +294,23 @@ svar 07.12 kl. 08:45 på spørsmål 5 i 8.34, i `docs/ai-prompts/2026-12-07.md`)
    til man drar tilbake. Uten skript er det som i dag. **Alternativ:** la det
    stå, fordi styrken og retningen alt står under navnet på smal skjerm
    (9.18), og si det i `docs/ux-logg.md`.
+   *Svar 07.12 kl. 16:07 (gruppens svar, rådet anbefalte det):* la det stå, som en kjent begrensning. Styrken og retningen står
+   under navnet på smal skjerm, og et skript som drar tabellen sidelengs,
+   ville skjult selskapsnavnene. Ført som U152 i `docs/ux-logg.md`. Ikke
+   bygget.
 2. **Overskriften «Aksjene» i Min liste (lav).** Instruksjonen sier at
    knappene flyttes ned rett over tabellen, «likt med oversikten». Bygget med
    overskriften «Aksjene» til venstre for knappene, som på oversikten, uten
    tall (tallet ved overskriften tas bort i 8.34). **Alternativ:** bare
    knappene, uten overskrift.
+   *Svar 07.12 kl. 16:07 (gruppens svar, rådet anbefalte det):* godtatt. Overskriften «Aksjene» står i Min liste, likt med
+   oversikten, og testen fra 8.34 står slik den er nå.
 3. **Sorteringen lander også ved «Aksjene» (lav).** Gruppens svar gjelder
    «Alle» og «Min liste». Bygget slik at kolonnenavnene, «Standard rekkefølge»
    og stjernen som tar raden bort, lander på samme sted, så siden ikke flytter
    seg mellom trykkene, og linja «Sortert på …» synes etter en sortering.
    **Alternativ:** sorteringen lander på tabellen som før.
+   *Svar 07.12 kl. 16:07 (gruppens svar, rådet anbefalte det):* godtatt. Sorteringen lander ved «Aksjene».
 4. **Steget «Tabellen» i omvisningen på oversikten (lav).** Instruksjonen
    nevner bare «Aksjene dine» i Min liste. Ringen på oversikten står rundt
    tabellen som før, uten knappene. **Forslag:** la det stå. **Alternativ:**
@@ -336,6 +343,8 @@ svar 07.12 kl. 08:45 på spørsmål 5 i 8.34, i `docs/ai-prompts/2026-12-07.md`)
    Gruppen ser bildene, og bildene i `docs/appen/` tas helt til slutt. Vil
    gruppen ha hoppene sett i den ekte versjonen, gjør gruppen det selv i
    nettleseren, siden en gren aldri rører basen (regel 22).
+   *Svar 07.12 kl. 16:07 (gruppens svar, rådet anbefalte det):* godtatt. Bevisbildene ligger utenfor repoet, og testene bruker en
+   testbase.
 
 ## Gjennomgangen med fire roller (07.12)
 
@@ -346,12 +355,12 @@ ikke rettet og har graden sin (regel 25).
 
 | Funn | Grad | Hva | Utfall |
 |---|---|---|---|
-| AK1 | middels | Sorteringen på smal skjerm: kolonnenavnet står utenfor skjermen sidelengs etter hoppet | Åpent til gruppen har svart (spørsmål 1). Ikke bygget |
-| AK2 | middels | H14 og H15, skjemaene ved notatene (`#mine-notater` og `#notatpanel`), var lagt til 8.37 uten at gruppen var spurt, mens instruksjonen sier alle hoppene | Målt med trykk i demoen og låst med to tester i nettleseren, i demoen og med testbasen. «Lagre notatet» holder på aksjesiden og i panelet. Knappene på et notat lenger ned i lista holder ikke: nytt spørsmål 6 på middels, åpent til gruppen har svart |
-| AK3 | lav | Overskriften «Aksjene» i Min liste, og at sorteringen lander ved «Aksjene», er valg gruppen ikke har tatt | Til gruppen: spørsmål 2 og 3, som alt sto. Ikke bygget om |
+| AK1 | middels | Sorteringen på smal skjerm: kolonnenavnet står utenfor skjermen sidelengs etter hoppet | Åpent til gruppen hadde svart (spørsmål 1). Svar 07.12 kl. 16:07: la det stå, som en kjent begrensning, ført som U152 i `docs/ux-logg.md`. Ikke bygget |
+| AK2 | middels | H14 og H15, skjemaene ved notatene (`#mine-notater` og `#notatpanel`), var lagt til 8.37 uten at gruppen var spurt, mens instruksjonen sier alle hoppene | Målt med trykk i demoen og låst med to tester i nettleseren, i demoen og med testbasen. «Lagre notatet» holder på aksjesiden og i panelet. Knappene på et notat lenger ned i lista holder ikke: nytt spørsmål 6 på middels, åpent til gruppen har svart. Gruppens svar 07.12 kl. 16:07 sier at funnet lukkes med målingen hvis den holder, og at et valg skal komme som spørsmål med forslag: målingen holder ikke for knappene lenger ned, så spørsmål 6 står |
+| AK3 | lav | Overskriften «Aksjene» i Min liste, og at sorteringen lander ved «Aksjene», er valg gruppen ikke har tatt | Til gruppen: spørsmål 2 og 3, som alt sto. Svar 07.12 kl. 16:07: godtatt, begge står som bygget |
 | AK4 | lav | `EXPERIENCE.md` sier at omdirigeringen går til `#aksjene` når raden er borte | Rettet: en Rettet-linje i `EXPERIENCE.md` |
 | AK5 | lav | Spesifikasjonen manglet kjøringene og CI på head-en, og «69 px» var målt før 8.34 ble flettet | Rettet: ført under «Etter gjennomgangen», og målt på nytt i demoen etter flettingen: 17 px i begge breddene på begge sidene |
-| AK6 | lav | Bildene ligger utenfor repoet, og «den ekte versjonen» i testene er en testbase | Til gruppen: spørsmål 7 (lav) |
+| AK6 | lav | Bildene ligger utenfor repoet, og «den ekte versjonen» i testene er en testbase | Til gruppen: spørsmål 7 (lav). Svar 07.12 kl. 16:07: godtatt |
 | BL1 | lav | Id-en `aksjetoppen` sto på en ekstra `div` rundt `div.aksjetopp` på oversikten, og på `div.aksjetopp` i Min liste | Rettet: id-en står på `div.aksjetopp` begge steder, og testene som låser formen, følger med |
 | BL2 | lav | `div#aksjene-dine` åpnes ett sted og lukkes to, uten at lukkingen peker på åpningen | Rettet: kommentarer ved begge lukkingene |
 | BL3 | lav | Utdaterte kommentarer i `index.html` og `stil.css`, og døde regler for `.listetopp nav.visvalg` | Rettet: kommentarene sier det som er sant, og de to døde reglene er tatt bort. Ingen eldre test låste dem |
@@ -405,5 +414,6 @@ ikke rettet og har graden sin (regel 25).
       (7191 bestått og 24 hoppet over) og kl. 12:02–12:22 (3515 bestått og 7 hoppet over). Commiten etter
       endrer bare denne lista
 - [x] Gjennomgangen med fire roller er tatt (07.12): 0 høye, 2 på middels og 13 lave. De lave som kan rettes, er rettet
-- [ ] Spørsmål 1 og spørsmål 6 (middels) er svart på av gruppen (regel 25)
+- [x] Spørsmål 1 (middels) er svart på av gruppen (regel 25): svaret 07.12 kl. 16:07, la det stå, ført som U152 i `docs/ux-logg.md`
+- [ ] Spørsmål 6 (middels) er svart på av gruppen (regel 25)
 - [ ] CI er grønn, og PR-en er flettet låst til head-en
