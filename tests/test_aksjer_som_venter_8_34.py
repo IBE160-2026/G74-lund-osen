@@ -406,17 +406,26 @@ class TestOverskriften:
         _foelg(klient)
         for sti in ("/", "/?vis=min"):
             side = _side(klient, sti)
-            topp = side.split('<div class="aksjetopp">', 1)[1].split("</nav>", 1)[0]
+            topp = side.split('<div class="aksjetopp" id="aksjetoppen">', 1)[1].split("</nav>", 1)[0]
             assert '<h2 class="aksjetittel">Aksjene</h2>' in topp, sti
             assert not re.search(r"Aksjene\s*<span", side), sti
+            # Gjennomgangen av 8.36 (TH3): tallene står bare på de to knappene.
+            uten_knappene = re.sub(r'<a class="visknapp".*?</a>', "", topp, flags=re.DOTALL)
+            assert 'class="antall"' not in uten_knappene and topp.count('class="antall"') == 2, sti
 
     def test_min_liste_har_ikke_tallet_ved_en_overskrift(self, klient):
         """Ville feilet hvis Min liste fikk overskriften «Aksjene» med
-        antallet. Siden har ikke overskriften i dag; tallene står på knappene."""
+        antallet. Story 8.36: siden har overskriften over tabellen, som
+        oversikten, uten tallet; tallene står på knappene."""
         _foelg(klient)
         for sti in ("/min-liste", "/min-liste?vis=alle"):
             side = _side(klient, sti)
-            assert "aksjetittel" not in side and not re.search(r"Aksjene\s*<span", side), sti
+            assert side.count('<h2 class="aksjetittel">Aksjene</h2>') == 1, sti
+            assert not re.search(r"Aksjene\s*<span", side), sti
+            # Gjennomgangen av 8.36 (TH3): tallene står bare på de to knappene.
+            topp = side.split('<div class="aksjetopp" id="aksjetoppen">', 1)[1].split("</nav>", 1)[0]
+            uten_knappene = re.sub(r'<a class="visknapp".*?</a>', "", topp, flags=re.DOTALL)
+            assert 'class="antall"' not in uten_knappene and topp.count('class="antall"') == 2, sti
 
     def test_stilen_for_tallet_ved_aksjene_er_borte(self):
         """Ville feilet hvis stilarket hadde en regel for et tall som ikke

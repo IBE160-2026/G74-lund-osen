@@ -7,7 +7,7 @@ updated: 2026-12-07T16:21
 
 # Skjermene i OSE Signal
 
-Siden har 10 epics, 168 storyer og 53 bilder. 42 av storyene har ett eller to bilder. De andre har én linje: hvorfor storyen ikke har skjerm, eller hvilket bilde som viser det den ga. Alle bildene er fra demoen, med oppdiktede selskaper og kurser («Eksempeltall»), ikke data fra Oslo Børs. De er 1280 px brede og tatt 22.11 av koden på main etter story 9.25 (`c0192467`), av hele siden eller av delen storyen ga. Et utsnitt av en del har 16 px over og under, så kanten av delene ved siden av kan synes.
+Siden har 10 epics, 169 storyer og 53 bilder. 42 av storyene har ett eller to bilder. De andre har én linje: hvorfor storyen ikke har skjerm, eller hvilket bilde som viser det den ga. Alle bildene er fra demoen, med oppdiktede selskaper og kurser («Eksempeltall»), ikke data fra Oslo Børs. De er 1280 px brede og tatt 22.11 av koden på main etter story 9.25 (`c0192467`), av hele siden eller av delen storyen ga. Et utsnitt av en del har 16 px over og under, så kanten av delene ved siden av kan synes.
 
 Bildene viser appen slik den er nå, så et bilde kan også vise det senere storyer la til, for eksempel knappene øverst, «i ettertid» og den rikere KI-teksten. Teksten under sier hva storyen ga, og nevner det senere der det kan forveksles.
 
@@ -682,6 +682,10 @@ Ingen ny skjerm: siden for en aksje som venter på hentingen, har samme form som
 ### 8.35 Demoen starter med 18 aksjer, alle med kurser og signal
 
 Ingen ny skjerm, og ingen nye bilder: demoen starter med 18 aksjer, de 15 og tre egne (Havrand Shipping, Havlys Kraft og Breivik Kraft), alle med kurser, så overskriften sier «10 av 18 aksjer skilte seg ut fredag» uten forklaringslinja fra 8.34, «Dine egne aksjer» viser de tre som «Hentet», og «Følg en aksje» sier at lista er full. Eksempeltekstene for Matfjord Merkevarer og de tre egne, og teksten om dagen, er skrevet for hånd og merket «Eksempeltekst skrevet for hånd i de faste setningsformene, ikke laget av KI.» Bildene her og i [`docs/appen/bilder.md`](appen/bilder.md) er av demoen med 15 aksjer, også bildet av siden for aksjen uten kurser under 8.26, som demoen ikke lenger har fra start. De tas på nytt til slutt, når omvisningen er godkjent (gruppens svar 07.12 kl. 01:13 og 08:45). [Spesifikasjonen](../_bmad-output/implementation-artifacts/spec-8-35-demoen-med-18-aksjer.md)
+
+### 8.36 Hoppene lander ved «Aksjene» med knappene synlige
+
+Ingen ny skjerm: storyen endrer hvor siden står etter et trykk på «Alle», «Min liste», et kolonnenavn eller «Standard rekkefølge», og flytter «Alle / Min liste» i Min liste ned rett over tabellen, ved overskriften «Aksjene». Bildene av Min liste i [`docs/appen/bilder.md`](appen/bilder.md) viser knappene ved overskriften øverst til bildene tas på nytt helt til slutt (gruppens svar 07.12 kl. 08:45). [Spesifikasjonen](../_bmad-output/implementation-artifacts/spec-8-36-hoppene.md)
 
 ## Epic 9: Dokumentasjon av prosessen
 

@@ -3890,6 +3890,24 @@ Det vi lærte (forslag, som vi skriver om med egne ord i refleksjonsrapporten): 
 - Tanken om ett mål på 5 minutter for kjernesvaret og 10–15 minutter første gang for å sette opp lista, står bare i refleksjonen, som forslag til en neste versjon.
 - Beregnet lesetid i den nye omvisningen er om lag 2 minutter til eksempelet i steg 2; det er en beregning, ikke en test.
 
+## 07.12.2026 – Gjennomgangen av omvisningen
+
+*Joakim og Marian.* Oppføringen har gruppens egne ord fra 07.12 kl. 18:03, ordrett i anførselstegn og uten retting av skrivefeil, og en faktaliste som er merket for seg. Claude Code har ikke skrevet meninger i gruppens navn.
+
+**Gruppens egne ord** (07.12 kl. 18:03)
+
+- Om omvisningen: «vi har fått kuttet tid og full gjennomgang»
+- Om halvfet skrift og den gule streken: «visuelt så kan vi se at det er forskjell så hjernen kanskje registrer at her må man se ekstra på..»
+
+**Ført av rådet, ikke gruppens refleksjon**
+
+- Gruppen gikk gjennom hele omvisningen steg for steg 07.12, fra bilder av hvert steg i demoen og i den ekte versjonen, og tok et valg for hvert funn.
+- Forslaget til ny omvisning gikk fra 33 til 29 steg i demoen og fra 32 til 28 i den ekte. Omvisningen i appen i dag har 26 steg; den nye bygges i 8.37c.
+- Lesetiden er anslått til 10–12 minutter, mot 13–16 før gjennomgangen. Det er et anslag, ikke målt.
+- Feil som ble funnet og rettet i omvisningen: tall i et eksempel som ikke stemte med appen, ord som ikke stemte med siden (for eksempel «halvfet» og «i dag»), og ringer som lå under boksen.
+- Funn som ble endringer i appen: gul strek i stedet for «halvfet» i forklaringene, kolonneoverskriftene på samme høyde, og T, B og I tydeligere i kursgrafen (8.38 og 8.39).
+- Omvisningen bygges etter notatene (8.37c), og bildene tas når gruppen har godkjent den.
+
 # Joakims oppføringer
 
 Denne seksjonen er tom med vilje, og den skal fylles ut av Joakim.

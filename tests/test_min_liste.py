@@ -594,12 +594,12 @@ class TestGjennomgangen:
         tilbake = set(re.findall(r'name="tilbake" value="([^"]*)"', html))
         assert tilbake == {"/min-liste?vis=alle&amp;sorter=kurs&amp;orden=synkende"}
         # Story 8.23 (A2): lenken går til tabellen.
-        assert '<a href="/min-liste?vis=alle#aksjene">Standard rekkefølge</a>' in html
+        assert '<a href="/min-liste?vis=alle#aksjetoppen">Standard rekkefølge</a>' in html
         assert re.search(
-            r'class="visknapp" href="/min-liste\?sorter=kurs&amp;orden=synkende#visvalget">Min liste', html
+            r'class="visknapp" href="/min-liste\?sorter=kurs&amp;orden=synkende#aksjetoppen">Min liste', html
         )
         assert re.search(
-            r'class="visknapp" href="/min-liste\?vis=alle&amp;sorter=kurs&amp;orden=synkende#visvalget" aria-current',
+            r'class="visknapp" href="/min-liste\?vis=alle&amp;sorter=kurs&amp;orden=synkende#aksjetoppen" aria-current',
             html,
         )
         sorterlenker = re.findall(r'<a class="sorter[^"]*" href="([^"]*)"', html)
@@ -609,7 +609,7 @@ class TestGjennomgangen:
         assert set(re.findall(r'name="tilbake" value="([^"]*)"', lista)) == {
             "/min-liste?sorter=signal&amp;orden=stigende"
         }
-        assert '<a href="/min-liste#aksjene">Standard rekkefølge</a>' in lista
+        assert '<a href="/min-liste#aksjetoppen">Standard rekkefølge</a>' in lista
 
     def test_fotnotene_i_min_liste_gjelder_bare_lista(self, demo):
         """ECH7, BH9. Ville feilet hvis Min liste viste fotnoten om en aksje
