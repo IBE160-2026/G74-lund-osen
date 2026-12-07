@@ -2,7 +2,7 @@
 title: "Skjermene i OSE Signal"
 status: aktiv
 created: 2026-11-22
-updated: 2026-12-07T09:13
+updated: 2026-12-07T16:21
 ---
 
 # Skjermene i OSE Signal
@@ -681,7 +681,7 @@ Ingen ny skjerm: siden for en aksje som venter på hentingen, har samme form som
 
 ### 8.35 Demoen starter med 18 aksjer, alle med kurser og signal
 
-Ikke bygget: delt ut av 8.34 07.12 og lagt i backlog. Gruppen svarte 07.12 kl. 08:45 på de tre spørsmålene om hvilke 18 aksjer, KI-tekstene og demoindeksen, og storyen bygges etter at 8.34 er flettet. [Storyen](../_bmad-output/planning-artifacts/epics.md#story-835-demoen-starter-med-18-aksjer-alle-med-kurser-og-signal)
+Ingen ny skjerm, og ingen nye bilder: demoen starter med 18 aksjer, de 15 og tre egne (Havrand Shipping, Havlys Kraft og Breivik Kraft), alle med kurser, så overskriften sier «10 av 18 aksjer skilte seg ut fredag» uten forklaringslinja fra 8.34, «Dine egne aksjer» viser de tre som «Hentet», og «Følg en aksje» sier at lista er full. Eksempeltekstene for Matfjord Merkevarer og de tre egne, og teksten om dagen, er skrevet for hånd og merket «Eksempeltekst skrevet for hånd i de faste setningsformene, ikke laget av KI.» Bildene her og i [`docs/appen/bilder.md`](appen/bilder.md) er av demoen med 15 aksjer, også bildet av siden for aksjen uten kurser under 8.26, som demoen ikke lenger har fra start. De tas på nytt til slutt, når omvisningen er godkjent (gruppens svar 07.12 kl. 01:13 og 08:45). [Spesifikasjonen](../_bmad-output/implementation-artifacts/spec-8-35-demoen-med-18-aksjer.md)
 
 ## Epic 9: Dokumentasjon av prosessen
 

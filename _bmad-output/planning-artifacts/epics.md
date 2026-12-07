@@ -5443,6 +5443,8 @@ Som **bruker som har trykket «Følg» på en aksje** vil jeg kunne åpne siden 
 
 *Lagt til 2026-12-07 kl. 09:06:* de tre spørsmålene er svart på, så storyen stoppes ikke lenger av dem. Den bygges rett etter at 8.34 er flettet (gruppens svar 07.12 kl. 08:45), med egen spesifikasjon. 8.34 flettes først, med forklaringslinja synlig i demoen til 8.35 er bygget.
 
+*Lagt til 2026-12-07 kl. 14:01:* storyen er bygget på grenen `story-8-35-demoen-med-18`, etter 8.34 (`bdb68971`), og står til gjennomgang. Spesifikasjonen er `_bmad-output/implementation-artifacts/spec-8-35-demoen-med-18-aksjer.md`. To spørsmål på middels står åpne der til gruppen har svart (regel 25): Varde Systemer har kurser, men ikke signal (30 av 51 dager), så 17 av de 18 har signal, og hjelpen og omvisningen sier «merket «Laget av KI»» også ved tekstene som er skrevet for hånd. Demoindeksen regnes av de 15 med Matfjord Merkevarer, som har fått kurser; grunnlaget for de 13 tekstene er likt. Bildene er ikke tatt på nytt (gruppens svar 07.12 kl. 01:13 og 08:45).
+
 Som **bruker som prøver demoen** vil jeg at demoen starter med en full liste der alle aksjene har kurser og signal, så tallene øverst er like overalt, og forklaringslinja først kommer når jeg selv endrer lista.
 
 **Oppfyller:** gruppens svar 07.12 kl. 01:12, 01:25 og 08:45 · **Berører:** FR-411 · **Begrenses av:** regel 16 (ingen kurser fra kildene), ingen modell kjøres, ingen API-kall

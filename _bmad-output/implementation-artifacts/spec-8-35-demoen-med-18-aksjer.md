@@ -2,7 +2,7 @@
 title: 'Story 8.35: demoen starter med 18 aksjer, alle med kurser og signal'
 type: 'feature'
 created: '2026-12-07'
-status: 'in-progress'
+status: 'review'
 route: 'dispatch'
 baseline_commit: 'bdb68971'
 context:
@@ -257,6 +257,139 @@ koden før rettingen (`bdb68971`). Eldre tester som låser demoen med 15
 aksjer, følger i samme commit som rettingen. Testene bruker bare testbaser
 (regel 22) og gjør ingen nettkall (AD-8).
 
+## Det som ble gjort (07.12)
+
+Skrevet 07.12 kl. 16:20 (`date`). Commitene på grenen, i rekkefølge:
+spesifikasjonen (`ee360c9d`), testene (`3a71c4f0`), rettingen
+(`252fe537`), avtrykkene (`de62ad75`) og føringen.
+
+**De 18 aksjene demoen starter med:** Brattfjell Energi, Havdyp Olje,
+Nordlysfeltet, Sølvbank Petroleum, Fjellheim Sparebank, Trygghavn
+Forsikring, Varde Systemer, Kvitstein Mineral, Jordgrøde Gjødsel, Bølgetopp
+Tankers, Lastfjord Container, Signalnett, Laksevik Sjømat, Tareøy Havbruk og
+Matfjord Merkevarer (de 15), og de tre egne Havrand Shipping, Havlys Kraft og
+Breivik Kraft. 17 har signal siste demodag; Varde Systemer har kurs, men ikke
+signal (spørsmål 1).
+
+**Rettingen** (`252fe537`):
+
+- `src/demo.py`: `EGNE_I_DEMOEN` og `DEMOLISTA`, startkurs og volumnivå for de
+  tre, Kraft i `SEKTOR`, `UTEN_KURSER` tatt ut, de tre egne i `aksje` med
+  `inn` og et ønske som er tatt i bruk, demoindeksen av de 15, og
+  `gammel_demobase()`. `indeksserie()` er ikke endret: `_bygg()` gir den
+  seriene til de 15.
+- `src/demo_ki_tekster.json`: fire rader til, for `MTFJ`, `HAVR`, `HVLK` og
+  `BRKR`. `src/demo_ki_dagen.json`: raden for dagen skrevet på nytt for 18
+  aksjer. Grunnlaget i radene er regnet av demoen med funksjonene hentingen
+  bruker (`ki_grunnlag()` og `dagsgrunnlag()`), og tekstene er skrevet inn
+  for hånd, én setning per linje. De er sammenlignet med det
+  eksempelskriveren fra 10.10 (`ki_eksempel.py`) skriver for samme grunnlag,
+  og er like, fordi kontrollen fra 10.16 bare godtar de faste formene. Ingen
+  modell er kjørt. Hver tekst besto `kontroller()` og `kontroller_dagen()`
+  før den ble lagt i fila. `src/demo_ki.py` lager tekstene for `DEMOLISTA`
+  hvis kommandoen kjøres senere; den er ikke kjørt.
+- `src/kilogg.py`: `SKREVET_FOR_HAAND`. `src/ki_visning.py`:
+  `MERKE_FOR_HAAND` og `for_haand` i `KIVisning` og `Dagsvisning`.
+  `aksje.html` og `index.html` skriver merket der «Laget av KI» ellers
+  står, uten linja «Modell: …».
+- `src/hjelpetekster.py`, `src/app.py`, `aksje_uten_kurser.html` og
+  `index.html`: teksten `DEMO_UTEN_KURSER` og hjelpeteksten
+  `uten_data_demo` er tatt ut. `FOLG_STEGET` og `FOLG_STEGET_DEMO`.
+- `_investorboble.html` og `har_demoside` i `app.py`: boblen står i demoen
+  bare for aksjer med en side.
+- `docs/hjelp.md` (levende): 18 oppdiktede selskaper og hvem de tre egne
+  er, at ingen aksje er uten kurser fra start, hvilke tekster som er skrevet
+  for hånd, «3 av 18 aksjer skilte seg ut tirsdag» som eksempelet for «Vis
+  dagen», og ferdige lister for tolv bransjer (se under).
+
+**Det som fulgte, og som ikke sto i planen:**
+
+- **Demoen har ferdige lister for tolv bransjer, ikke elleve.** Matfjord
+  Merkevarer har kurser, så Konsum har en median og dermed en liste
+  (`_aksjene_i_lista()` i `src/ferdige_lister.py`). `docs/hjelp.md` og to
+  tester sier tolv.
+- **Børsometeret har 18 ruter i 9 bransjer** (før 15 i 8): Kraft er ny, og
+  Shipping har tre.
+- **Streken med plassene i «Følg flere aksjer»** har 18 brukte ruter og
+  ingen ledig fra start.
+- **«Følg en aksje» viser bare overskriften og teksten om full liste fra
+  start.** Søket, filteret, sorteringen og lista, som de sju ekstra
+  selskapene på «Demo Børs» ble lagt inn for å vise (8.22), synes først når
+  brukeren har fjernet en av de egne. Da kan ni av de tolv følges, og Kraft
+  har to (Strømsvik Kraft og Lysvann Kraft), ikke fire. «Vis meg rundt»
+  tilbys ikke på siden med full liste, og «?» står ikke der, som i den ekte
+  versjonen. Bildet av «Følg en aksje» med Kraft valgt i
+  `docs/appen/bilder.md` viser en side demoen ikke lenger har fra start
+  (spørsmål 6).
+- **En aksje som fjernes i demoen, blir stående i lista,** fordi demoen
+  ikke henter: etter «Fjern» på en egen sier «Dine egne aksjer» «2 egne ·
+  appen følger 18 nå, 17 etter neste henting», og etter «Følg» på en annen
+  «3 egne · appen følger 18 av 18», med forklaringslinja «Tabellen har 19
+  aksjer. 1 har ikke tall fredag: 1 venter på henting.»
+- **Tallene siste demodag:** «10 av 18 aksjer skilte seg ut fredag» og «10
+  av 18 gikk bedre enn indeksen» (før 7 av 14 begge steder), og med «Vis
+  dagen» 3 av 18 tirsdag 06.10 og 4 av 18 onsdag 07.10 (før 2 og 3 av 14).
+
+**Eldre tester som fulgte,** i samme commit som rettingen: 28 testfiler og
+ett tall i `tests/test_docker.py` (commit-meldingen sier 27, som er feil).
+`tests/demoen_i_testene.py` er ny og har to hjelpere for testene som trenger
+noe demoen ikke lenger har fra start: `lag_demobase_uten_kurser()` lager en
+demobase der Matfjord Merkevarer er uten kurser, som til 8.35, og
+`gjoer_plass()` skriver ønsket om å fjerne Havrand Shipping med samme port
+som nettsiden bruker. Koden for en aksje uten kurser og for «Følg en aksje»
+med ledig plass er den samme som før, og gjelder i begge versjonene.
+
+- Med demobasen der én aksje er uten kurser: `test_boersometer.py`,
+  `test_demoproeven.py`, `test_funnene_8_2b.py`, `test_investorsiden.py`, og
+  fire tester i `test_vis_meg_rundt_8_26.py`. Disse filene prøver dermed
+  ikke demoen slik den starter; det gjør `test_demo.py`, `test_demo_ki.py` og
+  den nye testfila.
+- Med `gjoer_plass()` eller «Fjern» først: `test_bransjene_8_22.py`,
+  `test_foelg_en_aksje_8_22.py`, `test_hjelpetekster.py`,
+  `test_notatpanel_8_27.py`, `test_omvisningen_8_25.py`,
+  `test_plassstreken_8_30.py`, `test_statusene_9_27.py`,
+  `test_ux_svarene_9_25.py`, `test_valg.py`, `test_vis_meg_rundt_8_26.py` og
+  `test_aksjer_som_venter_8_34.py`. `test_omvisningen_8_25.py` prøver derfor
+  at hvert steg peker på en del som finnes, på «Følg en aksje» med ledig
+  plass, ikke slik demoen starter, der steget «Søk» hoppes over.
+- Tall og tekster som fulgte demoen: `test_demo.py`, `test_demo_ki.py`,
+  `test_boersometeret_8_20b.py`, `test_ferdige_lister.py`,
+  `test_funnene_8_23.py`, `test_indeks.py`, `test_ki_dagen.py`,
+  `test_min_liste.py`, `test_neste_henting.py`,
+  `test_periodevalget_oversikten.py`, `test_promptversjon_7_10_16.py`,
+  `test_rikere_ki_tekster.py` og `test_designforslaget.py`.
+- **Avtrykkene i `tests/test_demo.py`:** kursene til de 14 som hadde kurser
+  før, har samme avtrykk som før (`e92012b8…`), regnet på koden før og etter.
+  Avtrykket av vurderingene før siste dag gjaldt også radene med grunn for
+  Matfjord og er byttet til ett for de 14 (`113cabde…`), regnet på koden før
+  rettingen og etter, likt. De fire nye seriene har sitt eget avtrykk, regnet
+  på Windows; CI på Linux viser om det er likt der.
+- **Tre tester som målte flatene på børsometeret,** fant ikke lenger det
+  de lette etter, fordi 18 ruter gir andre flater. To bruker en annen dag
+  eller aksje i demoen som viser det samme: Trygghavn Forsikring 07.10 i
+  `test_designforslaget.py`, og 05.10 i `test_funnene_8_2b.py`. Den tredje,
+  om fotnoten for Varde Systemer i `test_funnene_8_2b.py`, venter nå to
+  klasser i stedet for én.
+
+**Avtrykkene bak bildene** (`de62ad75`): åtte verdier på 20 steder i
+`tests/test_docker.py`, regnet på nytt uten nye bilder (spørsmål 6).
+
+**Føringen:** `epics.md`, sprintstatusen (`review`) og
+`docs/skjermene.md`. Antallet storyer i `docs/skjermene.md` og
+`docs/vurderingsmatrise.md` er som før, fordi 8.35 alt var talt som backlog,
+og matrisen er ikke rørt. `prd.md` er ikke endret.
+
+**Sett i en nettleser.** Oversikten, aksjesiden for Havrand Shipping, «Følg
+en aksje» og Min liste er tatt som bilder i Edge uten vindu, ved 1280 px, i
+demoen på port 8935 med demobasen i den ignorerte mappa `data/` i
+worktreen, 07.12 kl. 12:05. Oversikten og aksjesiden er sett på: merket
+«Eksempeltekst skrevet for hånd …» står på én linje ved «Børsdagen kort
+fortalt» og over teksten på aksjesiden, de tre egne har merket «Egen» i
+tabellen, og «Dine egne aksjer» viser dem som «Hentet». Bildene av «Følg en
+aksje» og Min liste er tatt, men ikke sett på. Sidene er ikke sett ved 390
+px, og omvisningen er ikke spilt av i en nettleser. Bildene ligger ikke i
+repoet. Serveren på 8935 er stoppet.
+
 ## Det som ikke gjøres
 
 - **Bildene i `docs/appen/` og `docs/skjermene/` tas ikke.** De viser demoen
@@ -322,7 +455,8 @@ Hvert spørsmål har et forslag og en grad. Et funn på middels eller over står
    endringen, som i 8.34. *Svar 07.12 kl. 08:45 (gruppens svar 5, rådet
    anbefalte det):* ja, bildene og README-en viser gamle tall til bildene
    tas helt til slutt. Bildet av siden for aksjen uten kurser under 8.26 i
-   `docs/skjermene.md` viser en side demoen ikke lenger har fra start.
+   `docs/skjermene.md`, og bildet av «Følg en aksje» med Kraft valgt i
+   `docs/appen/bilder.md`, viser sider demoen ikke lenger har fra start.
 7. **Merket på aksjesiden har setningen om regelforklaringen med (lav).**
    «Eksempeltekst skrevet for hånd i de faste setningsformene, ikke laget av
    KI. Regelforklaringen over er det signalet bygger på.» Den andre
@@ -346,10 +480,11 @@ Hvert spørsmål har et forslag og en grad. Et funn på middels eller over står
 ## Kontroll
 
 - [x] Spesifikasjonen er første commit på grenen
-- [ ] Testene feiler før rettingen
-- [ ] AK1–AK15 har hver minst én test, og testene består etter rettingen
-- [ ] `docs/hjelp.md` sier hva demoen har
-- [ ] Avtrykkene i `tests/test_docker.py` er regnet på nytt, uten nye bilder
-- [ ] `ruff check` og `ruff format --check` er grønne
+- [ ] Testene feiler før rettingen (kjøringen mot koden før rettingen føres under «Testene» når den er gjort)
+- [x] AK1–AK15 har hver minst én test, og testene består etter rettingen (43 av 43, i kjøringen 07.12 kl. 16:12–16:14)
+- [x] `docs/hjelp.md` sier hva demoen har
+- [x] Avtrykkene i `tests/test_docker.py` er regnet på nytt, uten nye bilder
+- [x] `ruff check` og `ruff format --check` er grønne (`tests/test_ruff.py` besto kl. 16:12–16:14)
+- [ ] Spørsmål 1 og 2 (middels) er svart på av gruppen (regel 25)
 - [ ] `uv run pytest` og `uv run pytest --dokumentene` er kjørt
 - [ ] CI er grønn på PR-en, som er et utkast og ikke flettes her
