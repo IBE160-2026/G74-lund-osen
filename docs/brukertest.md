@@ -2,7 +2,7 @@
 title: "Brukertesten"
 status: aktiv
 created: 2026-10-23
-updated: 2026-12-06T23:01
+updated: 2026-12-07T10:59
 ---
 
 # Brukertesten
@@ -118,6 +118,8 @@ Til sammen 19 kvelder, alle børsdagene fra 19.10 til 12.11: 294 tekster om aksj
 | Etter G | «Hva er forskjellen på «Min liste» og «Dine egne aksjer»?» | Feltene under spørsmålet om HE1 |
 
 Svarene 18.11 kl. 21:27: F tas i den ekte versjonen, og før testen fjerner gruppen én egen aksje uten notat, så D har plass under taket på 18.
+
+*Lagt til 2026-12-07 (story 8.37a, gruppens svar kl. 10:49, rådet anbefalte det):* tenkt kjøp og tenkt salg er tatt bort fra notatene etter U145 i [UX-loggen](ux-logg.md), så oppgave E passer ikke lenger slik den står. Raden og svarene under «Oppgave E» står urørt, fordi testen er tatt. I en ny test ville oppgaven vært «Skriv et notat på en aksje, og legg til en linje.», når kortet med «Legg til» er bygget (story 8.37b).
 
 ### Før testen (brukertest 2)
 
