@@ -2,7 +2,7 @@
 title: "PRD — OSE Signal"
 status: aktiv
 created: 2026-09-20
-updated: 2026-12-02T00:49
+updated: 2026-12-06T20:59
 ---
 
 # PRD — OSE Signal
@@ -1289,7 +1289,9 @@ skrives under `data/` og legges aldri i repoet.
 - Den leser kvoten før første kall og sier hvor mange kall den bruker. Den
   bruker kallene som er igjen den dagen i GMT, også på dager børsen er stengt.
 - Først måles aksjene som aldri er målt, uten aksjene i lista. Så måles aksjene
-  med den eldste målingen. Datoen står ved hvert tall.
+  med den eldste målingen. Datoen står ved hvert tall. Lørdag måles først de
+  20 mest omsatte utenfor lista, etter den siste målingen fra før helgen, og
+  søndag de av dem som ikke ble målt lørdag.
 - Den bruker ikke bonuskvoten, og den stopper hvis bonuskvoten endrer seg. Ett
   unntak ble avgjort for kjøringen 10.11. Et eget valg brukte da bonuskvoten til
   aksjene som manglet en måling, og lot minst 200 kall stå igjen i den. Valget
@@ -1360,6 +1362,8 @@ Målingen av omsetning (FR-413) henter hele året per kall, til samme pris som
 tre måneder (FR-406), og kursene fra den lagres. En aksje som følges, kan da
 vise kursene med en gang, med datoen de er fra. Hver lørdag måles de 20 mest
 omsatte utenfor lista først, og resten som før, eldste måling først.
+Lørdagsmålingen er bygget og står i FR-413, med søndag som reserve; resten av
+kravet er ikke bygget.
 
 En aksje som følges en dag børsen er stengt, hentes samme kveld med ett av
 dagens kall. Den kommer inn i lista neste børsdag, og lista for en børsdag som
