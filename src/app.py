@@ -1278,8 +1278,15 @@ def _tabellsiden(aktiv: str):
     if not annen_dag:
         overskrift_ut = [rad for rad in overskrift_ut if rad.dato == siste_dagen]
     har_rader = bool(skilte_seg_ut or oevrige or mangler or sortert)
+    # Story 8.34 (gruppens svar 07.12 kl. 08:45, GT3): hovedindeksen teller
+    # aksjene tabellen viser, så «x av N gikk bedre enn indeksen» og nevneren
+    # i overskriften er samme mengde også med «Vis dagen»: lista den dagen
+    # (poster_dagen, som teksten om dagen alt bruker, 10.13), ikke lista i
+    # dag. Uten «Vis dagen» er poster_dagen og serier_dagen lista i dag.
     hovedindeks, indeks_feilet = (
-        (None, False) if i_lista else _hovedindeks(leser, poster, tre_av_tre, valg, serier, siste_dagen, periodestart)
+        (None, False)
+        if i_lista
+        else _hovedindeks(leser, poster_dagen, tre_av_tre, valg, serier_dagen, siste_dagen, periodestart)
     )
     # Story 3.4e: datoene som er «ikke vurdert» i det siden viser, én gang.
     ikke_vurdert = [rad.dato for rad in (vist if annen_dag else (*skilte_seg_ut, *oevrige)) if rad.ikke_vurdert]
@@ -1290,8 +1297,8 @@ def _tabellsiden(aktiv: str):
     ledd = periodeledd(valg)
     # Story 8.34: aksjene som ble målt dagen tabellen viser. Siste børsdag:
     # aksjene i lista med kurs for dagen, som hovedindeksen teller dem. «Vis
-    # dagen»: radene den dagen med kurs for dagen (da kan tallet sprike med
-    # hovedindeksen, som teller aksjene i lista i dag: spørsmål GT3).
+    # dagen»: radene den dagen med kurs for dagen, aksjene i lista den dagen,
+    # som hovedindeksen også teller da (gruppens svar 07.12 kl. 08:45, GT3).
     # Tellingen og forklaringslinja står i markedsoversikt.maalte_aksjer.
     merket_maalt = maalte_aksjer(
         [serier.get(post.aksje.symbol, []) for post in poster if post.aksje.symbol in merkede], siste_dagen
@@ -1335,7 +1342,7 @@ def _tabellsiden(aktiv: str):
         # Story 8.34 (gruppens svar 05.12 kl. 15:10 og 06.12 kl. 22:52):
         # overskriften teller aksjene som ble målt den dagen, med samme
         # telling som «x av N gikk bedre enn indeksen» (markedsoversikt.har_kurs).
-        # Det gjelder siste børsdag; med «Vis dagen», se over.
+        # Det gjelder siste børsdag og «Vis dagen» (svaret 07.12 kl. 08:45, GT3).
         # Er tallet et annet enn antallet aksjer appen følger, sier linja
         # under hvorfor: hvor mange som venter på henting, og hvor mange i
         # lista som mangler kurs for dagen. «Alle» over tabellen teller

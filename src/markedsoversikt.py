@@ -505,7 +505,7 @@ def har_kurs(serie: list[Kursrad], dag: date) -> bool:
     """Om aksjen har kurs for dagen. Story 8.34 (gruppens svar 06.12 kl.
     22:52): tellingen bak «x av N gikk bedre enn indeksen» (hovedindeks.py),
     som overskriften på oversikten også bruker, så de to tallene er like for
-    siste børsdag."""
+    siste børsdag og med «Vis dagen» (gruppens svar 07.12 kl. 08:45, GT3)."""
     return any(rad.dato == dag for rad in serie)
 
 
