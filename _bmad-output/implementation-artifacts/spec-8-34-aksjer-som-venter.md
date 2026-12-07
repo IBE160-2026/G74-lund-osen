@@ -139,6 +139,13 @@ Slått opp 06.12 på `fc11d6fa`, før noe ble skrevet (regel 3).
 utkast, fra svaret 05.12 kl. 15:10, lot M være aksjene i lista og la «· K
 venter på henting» til i linja under. Det ble aldri committet som kode.
 
+*Endret 2026-12-07 etter gruppens svar kl. 08:45:* punktene under står slik
+de ble bygget før svaret. Fire ting er endret, og gjeldende ordlyd står under
+«Etter svarene 07.12 kl. 08:45»: forklaringslinja sier «Tabellen har A
+aksjer.», ikke «Appen følger A.»; dagen i overskriften og linja under er
+tabellens siste; med «Vis dagen» teller hovedindeksen lista den dagen, som
+overskriften; og den vanlige aksjesiden sier at aksjen venter.
+
 - **Overskriften** på oversikten er «N av M aksjer skilte seg ut <dag>», der M
   er aksjene i lista med kurs for dagen tabellen viser. Tellingen er den
   hovedindeksen bruker i «N av M gikk bedre enn indeksen» (`har_kurs()` i
@@ -185,7 +192,8 @@ venter på henting» til i linja under. Det ble aldri committet som kode.
   før lista etter neste henting.
 - **«Dine egne aksjer»:** er tallene ulike, står «N egne · appen følger X nå,
   Y etter neste henting». Er de like, står «N egne · appen følger X av 18» som
-  før.
+  før. *Endret 2026-12-07 etter svaret kl. 08:45 (BL4):* med én egen står «1
+  egen».
 - **«Følg flere aksjer»:** er tallene ulike, står «Appen følger X nå, Y etter
   neste henting. Da er Z av 18 plasser ledige.», eller «…, Y etter neste
   henting, som er taket.» Er de like, står teksten som før (spørsmål 6).
@@ -237,7 +245,20 @@ venter på henting» til i linja under. Det ble aldri committet som kode.
   gruppens ønske 07.12 kl. 00:50.)*
 - **AK12** Teksten om full liste sier hvor en aksje fjernes, i begge
   versjonene, med tallet fra `TAK`. *(Lagt til etter svarene 07.12 kl. 01:25
-  og 01:35.)*
+  og 01:35.)* *Endret etter svaret 07.12 kl. 08:45:* den nevner også «Bytt
+  ut» i Min liste.
+- **AK13** Overskriften, linja under og forklaringslinja bruker samme dag,
+  tabellens siste, på oversikten og i Min liste, og en aksje som henger
+  etter, telles som «mangler kurs». *(Lagt til etter svaret 07.12 kl. 08:45,
+  GT2.)*
+- **AK14** Med «Vis dagen» teller overskriften og «gikk bedre enn indeksen»
+  samme mengde, også når lista er endret siden. *(Lagt til etter svaret
+  07.12 kl. 08:45, GT3.)*
+- **AK15** Forklaringslinja sier «Tabellen har A aksjer.», «1 aksje» i
+  entall. *(Lagt til etter svaret 07.12 kl. 08:45, GT4 og BL2.)*
+- **AK16** Den vanlige aksjesiden for en aksje som er tatt ut med kurser og
+  følges på nytt, sier med én setning øverst at aksjen venter, også i
+  demoen, og bare da. *(Lagt til etter svaret 07.12 kl. 08:45, GT5.)*
 
 ## Testene
 
@@ -260,6 +281,11 @@ venter på henting» til i linja under. Det ble aldri committet som kode.
 Funnene under står åpne til gruppen har svart. Graden er ikke satt ned, og
 ingen av dem er rettet.
 
+*Lagt til 2026-12-07 kl. 09:05:* gruppen svarte 07.12 kl. 08:45 på de seks
+på middels og på fire av de lave, og rådet anbefalte alle forslagene. Svaret
+står under hvert funn, med det som ble bygget, og samlet under «Etter
+svarene 07.12 kl. 08:45». Svaret nevner ikke GT7 og GT6, som står som før.
+
 - **GT2 (middels).** Ukedagen og datoen i overskriften og linja under er den
   eldste dagen blant radene, mens M og forklaringslinja gjelder den nyeste.
   Siden kan si «… av 14 aksjer skilte seg ut mandag», «Oslo Børs · 21.09 · 14
@@ -267,6 +293,12 @@ ingen av dem er rettet.
   samme dag, tabellens siste dag, og en aksje som henger etter, telles som
   «mangler kurs». **Skal overskriften, linja under og forklaringslinja bruke
   samme dag, tabellens siste?**
+  *Svar 07.12 kl. 08:45 (gruppens svar, rådet anbefalte det):* ja. Overskriften, linja under og forklaringslinja bruker samme dag,
+  tabellens siste, og en aksje som henger etter, telles som «mangler kurs».
+  Bygget (`35380a94`), også for overskriften i Min liste, som teller de
+  merkede med kurs den samme dagen. Det erstatter svar 5 i story 8.0 (den
+  eldste dagen) for overskriften og linja under; tidspunktet i stripa er
+  fortsatt det eldste.
 - **GT3 (middels).** Med «Vis dagen» teller nevneren i overskriften aksjene i
   lista den dagen, og «gikk bedre enn indeksen» aksjene i lista i dag med kurs
   den dagen. De kan sprike når lista er endret siden, og forklaringslinja står
@@ -274,35 +306,65 @@ ingen av dem er rettet.
   børsdag, ikke mer. *Forslag:* begge teller samme mengde med «Vis dagen».
   **Skal overskriften og hovedindeksen telle samme mengde også med «Vis
   dagen», og hvilken?**
+  *Svar 07.12 kl. 08:45 (gruppens svar, rådet anbefalte det):* overskriften og hovedindeksen teller samme mengde, også med «Vis
+  dagen». Bygget (`a8ec1795`): begge teller aksjene tabellen viser, lista
+  den dagen, som teksten om dagen alt bruker (10.13). Søylene under
+  hovedindeksen viser da også lista den dagen. **Svaret sier ikke hvilken
+  mengde.** Lista den dagen er valgt fordi tabellen, overskriften og teksten
+  om dagen alt bruker den, så bare hovedindeksen måtte endres. Mente gruppen
+  lista i dag, må tabellen med «Vis dagen» også endres: si fra.
 - **GT4 (middels).** Samme side sier «Appen følger 16.» øverst og «appen
   følger 15 nå, 16 etter neste henting» under tabellen når én venter. Svaret
   06.12 kl. 18:00 sier at samme tall brukes overalt der det står, og begge
   formene er gruppens egne eksempler. *Forslag:* forklaringslinja sier
   «Tabellen har 16 aksjer. 1 har ikke tall …», eller teller lista nå. **Hva
   skal forklaringslinja si?**
+  *Svar 07.12 kl. 08:45 (gruppens svar, rådet anbefalte det):* forklaringslinja sier «Tabellen har 16 aksjer.», ikke «Appen følger
+  16.» Bygget (`b6b01b99`): «Tabellen har 16 aksjer. 2 har ikke tall fredag:
+  1 venter på henting, 1 mangler kurs.», og «Tabellen har 1 aksje.» i
+  entall.
 - **GT5 (middels).** En aksje som er tatt ut med kurser og følges på nytt,
   står med «venter på henting» og lenke, men siden viser grafen for de gamle
   kursene og sier ikke at aksjen venter. *Forslag:* en setning øverst på den
   vanlige aksjesiden når aksjen venter. **Skal den vanlige aksjesiden si at
   aksjen venter?**
+  *Svar 07.12 kl. 08:45 (gruppens svar, rådet anbefalte det):* ja, med én setning øverst, når aksjen er tatt ut og fulgt på nytt.
+  Bygget (`5167d934`): «**Venter på henting**: <navn> følges på nytt, og
+  siden viser kursene som ble hentet sist, til nye kommer ved neste henting,
+  tidligst <tiden>.» I demoen slutter setningen «…, fordi demoen ikke henter
+  nye.» Setningen står over merkene, i samme stil som merket for «Velg dag».
+  Ordlyden er byggets, ikke gruppens.
 - **AK1 (middels).** Bildene i `docs/appen/` viser nå noe synlig annet enn
   demoen («7 av 15», «Aksjene 15»), og tre tester som finnes for å feile da,
   holdes grønne ved at avtrykkene er regnet om (spørsmål 25). Gruppens svar
   07.12 kl. 01:13 sier at bildene tas til slutt. **Bekrefter gruppen at det
   står slik til bildene tas, og at README-en viser gamle bilder imens?**
+  *Svar 07.12 kl. 08:45 (gruppens svar, rådet anbefalte det):* ja: bildene i `docs/appen/` og README-en viser gamle tall til
+  bildene tas helt til slutt. Ingen bilder er tatt, og avtrykkene er regnet
+  på nytt etter rettingene.
 - **AK2 (middels).** 8.34 flettes i en tilstand svaret 07.12 kl. 01:12 vil
   bort fra: demoen viser forklaringslinja fra start, til 8.35 er bygget.
   **Kan 8.34 flettes før 8.35?**
+  *Svar 07.12 kl. 08:45 (gruppens svar, rådet anbefalte det):* ja: 8.34 flettes før 8.35, med forklaringslinja synlig i demoen til
+  8.35 er bygget.
 - **Lave, som trenger en kort bekreftelse:**
   - **AK4.** «Allerede» er tatt ut av `FULL_ANGRE` fra 8.33, så den begynner
     som teksten om full liste. *Forslag:* la det stå.
+    *Svar 07.12 kl. 08:45 (gruppens svar, rådet anbefalte det):* ja. Ingenting er endret.
   - **AK5.** Teksten om full liste peker bare på «Dine egne aksjer»
     (spørsmål 21). *Forslag:* la den stå, eller legg til «eller bytt ut en i
     Min liste».
+    *Svar 07.12 kl. 08:45 (gruppens svar, rådet anbefalte det):* teksten om full liste nevner også «Bytt ut» i Min liste. Bygget
+    (`8430d619`): «Appen følger 18 aksjer, som er taket. Fjern en under
+    «Dine egne aksjer», eller bytt ut en i Min liste, for å følge en annen.»
   - **BL2.** «Appen følger 15. 1 har ikke tall» kan leses som «15.1».
     *Forslag:* «Appen følger 15 aksjer. 1 har ikke tall …».
+    *Svar 07.12 kl. 08:45 (gruppens svar, rådet anbefalte det):* ja. Bygget med svaret på GT4 (`b6b01b99`): tallet står med
+    «aksjer» etter seg, «Tabellen har 15 aksjer. 1 har ikke tall …».
   - **BL4.** «1 egne» er en entallsfeil fra før. *Forslag:* «1 egen». Ikke
     rettet uten svar, fordi ordlyden står i hjelpen og testene.
+    *Svar 07.12 kl. 08:45 (gruppens svar, rådet anbefalte det):* ja, «1 egen». Bygget (`fd529c7c`): «1 egen · appen følger …», og
+    «0 egne» og «2 egne» som før.
   - **GT7.** Nevneren i overskriften i Min liste kan være mindre enn tallet
     på knappen «Min liste» (spørsmål 24). *Forslag:* forklaringslinja også i
     Min liste, i storyen om børsometeret.
@@ -432,6 +494,9 @@ ingen av dem er rettet.
     kurser og signal. **Det gir 17, ikke 18:** Matfjord er alt en av de 15 i
     `DEMOUNIVERS`, så de 15 pluss Havrand og Havlys er 17. Står åpent, og
     stopper delen (grunn 1 under).
+    *Svar 07.12 kl. 08:45 (gruppens svar om 8.35, rådet anbefalte det):* Breivik Kraft er den 18., fordi Matfjord alt er blant de 15.
+    Demoen i 8.35 har altså de 15, Havrand Shipping, Havlys Kraft og Breivik
+    Kraft. Ikke bygget her; 8.35 bygges etter at 8.34 er flettet.
 17. **KI-tekstene (stopper).** Teksten om dagen kan ikke lages på nytt uten
     en modell, og den gamle sier 15 aksjer og 14 med kurs. *Forslag:* demoen
     viser appens egen setning om dagen uten KI-tekst (slik den gjør når fila
@@ -442,6 +507,10 @@ ingen av dem er rettet.
     KI-eksempeltekstene for de nye skrives for hånd i de faste setningsformene
     fra 10.16, og må bestå den strenge kontrollen som de andre eksemplene.
     Ingen modell kjøres. Ikke bygget: se grunn 2 og 3 under.
+    *Svar 07.12 kl. 08:45 (gruppens svar om 8.35, rådet anbefalte det):* håndskrevne eksempeltekster merkes «Eksempeltekst skrevet for
+    hånd i de faste setningsformene, ikke laget av KI.», ikke «Laget av KI».
+    Demoindeksen regnes fra de 15, så de 13 eksempeltekstene som finnes,
+    står. Ikke bygget her.
 18. **Skal demoen fortsatt ha en aksje uten kurser?** Matfjord er eksempelet
     på «ingen kurser ennå» i tabellen, på aksjesiden og i børsometeret, og
     har et bilde under 8.26 i `docs/skjermene.md`. *Forslag:* nei, som svaret
@@ -542,7 +611,9 @@ er delt slik:
 - **Til 8.35 er bygget, viser demoen forklaringslinja fra start:** «Appen
   følger 15. 1 har ikke tall fredag: 1 mangler kurs.», fordi Matfjord
   Merkevarer mangler kurs. Bildene i `docs/appen/` tas til slutt (svaret
-  07.12 kl. 01:13).
+  07.12 kl. 01:13). *Endret 2026-12-07 etter svaret kl. 08:45:* linja er nå
+  «Tabellen har 15 aksjer. 1 har ikke tall fredag: 1 mangler kurs.», og
+  gruppen har svart ja til at 8.34 flettes slik (AK2).
 
 ## Demoen med 18 aksjer (svaret 07.12 kl. 01:12): vurdert, ikke bygget her
 
@@ -617,6 +688,7 @@ dem stopper delen:
    vises aldri. *Forslag:* ta inn én til fra `DEMOBOERSEN` som fast aksje,
    Breivik Kraft, som alt har en måling over grensen, eller la Matfjord stå
    som en av de 15 og ta Skarvik Helse som den tredje egne. **Hvilke 18?**
+   *Svar 07.12 kl. 08:45 (gruppens svar om 8.35, rådet anbefalte det):* Breivik Kraft som den 18. (Matfjord er alt blant de 15).
 2. **En tekst skrevet for hånd ville stått som «Laget av KI», med modellens
    navn.** Radene i `src/demo_ki_tekster.json` har tjenesten, modellen
    (`gemma4:e4b`), modell-id-en, frøet og promptavtrykket, og aksjesiden viser
@@ -626,6 +698,8 @@ dem stopper delen:
    «eksempel, skrevet for hånd», og siden sier «Eksempeltekst skrevet for
    hånd i de faste setningsformene, ikke laget av KI.» der den ellers sier
    «Laget av KI». **Hva skal siden si om en tekst som ikke er laget av KI?**
+   *Svar 07.12 kl. 08:45 (gruppens svar om 8.35, rådet anbefalte det):* håndskrevne eksempeltekster merkes «Eksempeltekst skrevet for hånd
+   i de faste setningsformene, ikke laget av KI.», ikke «Laget av KI».
 3. **De 13 tekstene som finnes, og teksten om dagen, kan slutte å stemme.**
    Demoindeksen er snittet av alle demoaksjene med kurs, så tre aksjer til
    endrer indeksen hver dag. Grunnlaget for hver aksjetekst har «hovedindeksen»
@@ -636,6 +710,7 @@ dem stopper delen:
    som snittet av de 15 første, så de 13 tekstene står, og skriv teksten om
    dagen på nytt for hånd etter svaret på punkt 2. **Er det greit at
    demoindeksen ikke regner med de tre egne?**
+   *Svar 07.12 kl. 08:45 (gruppens svar om 8.35, rådet anbefalte det):* ja: demoindeksen regnes fra de 15, så de 13 eksempeltekstene står.
 
 Bygges delen, endres også dette, som følger av svarene og ikke trenger nye
 svar: `demo.py` skriver tre ønsker som er tatt i bruk, Matfjord får kurser og
@@ -752,12 +827,12 @@ Funnene som krever svar fra gruppen, er ikke rettet og har graden sin (regel
 |---|---|---|---|
 | BL1, GT1 | høy | Telleren og nevneren i overskriften på oversikten ble talt av to mengder: N var alle radene som skilte seg ut, også en aksje som hang en dag etter, og M bare aksjene med kurs den nyeste dagen. Etter en henting som bare fikk noen av aksjene, kunne N bli større enn M | Rettet: N teller bare radene med dato lik sidens siste dag, som i Min liste. Testene kom først (`8df41071`): 2 av 4 feilet før rettingen, med «15 av 1» |
 | TH1 | middels | Ingen test hadde en aksje som hang en dag etter med en vurdering over terskelen | Rettet: `TestTellerOgNevner`, fire tester, også to som treffer vakten på dagen i Min liste |
-| GT2 | middels | Ukedagen og datoen i overskriften og linja under er den eldste dagen blant radene, mens M og forklaringslinja gjelder den nyeste | Åpent til gruppen har svart |
-| GT3 | middels | Med «Vis dagen» kan nevneren og «gikk bedre enn indeksen» sprike når lista er endret siden, og påstanden «kan ikke sprike» sto i FR-101, koden og epics | Åpent til gruppen har svart. Påstanden er rettet til det som er sant: tallene er like for siste børsdag |
-| GT4 | middels | «Appen følger 16.» øverst og «appen følger 15 nå, 16 etter neste henting» under tabellen | Åpent til gruppen har svart |
-| GT5 | middels | En aksje som er tatt ut med kurser og følges på nytt, har siden med de gamle kursene og sier ikke at den venter | Åpent til gruppen har svart |
-| AK1 | middels | Bildene i `docs/appen/` viser noe annet enn demoen, og tre tester som finnes for å feile da, holdes grønne av avtrykkene | Åpent til gruppen har svart. Spørsmål 25 er skrevet om og sier det rett ut |
-| AK2 | middels | 8.34 flettes med forklaringslinja synlig fra start i demoen, som svaret 07.12 kl. 01:12 vil bort fra | Åpent til gruppen har svart. 8.35 er ført i `epics.md` og sprintstatusen som `backlog` |
+| GT2 | middels | Ukedagen og datoen i overskriften og linja under er den eldste dagen blant radene, mens M og forklaringslinja gjelder den nyeste | Åpent til gruppen har svart. Svar 07.12 kl. 08:45: rettet (`35380a94`) |
+| GT3 | middels | Med «Vis dagen» kan nevneren og «gikk bedre enn indeksen» sprike når lista er endret siden, og påstanden «kan ikke sprike» sto i FR-101, koden og epics | Åpent til gruppen har svart. Påstanden er rettet til det som er sant: tallene er like for siste børsdag. Svar 07.12 kl. 08:45: rettet (`a8ec1795`) |
+| GT4 | middels | «Appen følger 16.» øverst og «appen følger 15 nå, 16 etter neste henting» under tabellen | Åpent til gruppen har svart. Svar 07.12 kl. 08:45: rettet (`b6b01b99`) |
+| GT5 | middels | En aksje som er tatt ut med kurser og følges på nytt, har siden med de gamle kursene og sier ikke at den venter | Åpent til gruppen har svart. Svar 07.12 kl. 08:45: rettet (`5167d934`) |
+| AK1 | middels | Bildene i `docs/appen/` viser noe annet enn demoen, og tre tester som finnes for å feile da, holdes grønne av avtrykkene | Åpent til gruppen har svart. Spørsmål 25 er skrevet om og sier det rett ut. Svar 07.12 kl. 08:45: ja, det står slik til bildene tas til slutt |
+| AK2 | middels | 8.34 flettes med forklaringslinja synlig fra start i demoen, som svaret 07.12 kl. 01:12 vil bort fra | Åpent til gruppen har svart. 8.35 er ført i `epics.md` og sprintstatusen som `backlog`. Svar 07.12 kl. 08:45: ja, 8.34 flettes før 8.35 |
 | AK3 | lav | `docs/hjelp.md` sa «2 av 15 aksjer skilte seg ut tirsdag» om «Vis dagen» i demoen | Rettet: «2 av 14» |
 | AK6 | lav | Epics nevnte ikke overskriften i Min liste | Rettet: én linje i «Oppfyller» og én i kontrollen |
 | AK7 | lav | Spesifikasjonen sa at `har_kurs()` står i `hovedindeks.py`, at overskriften i Min liste uten «Alle» ikke endres, og at `antall_venter` og `mangler_kurs` sendes til malen; spørsmål 21–25 sto inne i delen om demoen | Rettet, og spørsmålene er flyttet. Kommentaren i `app.py` er rettet |
@@ -765,10 +840,10 @@ Funnene som krever svar fra gruppen, er ikke rettet og har graden sin (regel
 | BL3 | lav | Rydding: listeuttrykket for grunnene, `antall_venter` ved subtraksjon, `sidens_siste(rader)` regnet flere ganger, `antall_ut` som ikke ble brukt, og kommentarer som beskrev det gamle | Rettet |
 | TH2 | lav | Seks ting kunne endres uten at en test feilet | Rettet: `TestKantene`, seks tester |
 | TH3 | lav | To testnavn sa det motsatte av innholdet, og et utledet tall var byttet med et fast | Rettet: `test_overskriften_teller_de_maalte_og_alle_teller_radene` og `test_aksjen_uten_kurser_telles_som_mangler_kurs`, og tallet utledes av radene. `test_med_alle_staar_begge_tallene` har navnet fra 8.23, og docstringen sier hva den nå prøver |
-| AK4 | lav | «Allerede» tatt ut av `FULL_ANGRE` fra 8.33 | Åpent, trenger en bekreftelse |
-| AK5 | lav | Teksten om full liste peker bare på «Dine egne aksjer» | Åpent, trenger en bekreftelse |
-| BL2 | lav | «Appen følger 15. 1 har ikke tall» kan leses som «15.1» | Åpent, trenger en bekreftelse |
-| BL4 | lav | «1 egne», entallsfeil fra før | Åpent, ikke rettet uten svar |
+| AK4 | lav | «Allerede» tatt ut av `FULL_ANGRE` fra 8.33 | Åpent, trenger en bekreftelse. Svar 07.12 kl. 08:45: ja, det står |
+| AK5 | lav | Teksten om full liste peker bare på «Dine egne aksjer» | Åpent, trenger en bekreftelse. Svar 07.12 kl. 08:45: teksten nevner også «Bytt ut» i Min liste (`8430d619`) |
+| BL2 | lav | «Appen følger 15. 1 har ikke tall» kan leses som «15.1» | Åpent, trenger en bekreftelse. Svar 07.12 kl. 08:45: rettet med GT4, «Tabellen har 15 aksjer.» (`b6b01b99`) |
+| BL4 | lav | «1 egne», entallsfeil fra før | Åpent, ikke rettet uten svar. Svar 07.12 kl. 08:45: rettet, «1 egen» (`fd529c7c`) |
 | GT7 | lav | Nevneren i Min liste kan være mindre enn tallet på knappen | Åpent, trenger en bekreftelse |
 | GT6 | lav | `?feil=` viser hvilken som helst tekst, fra før | Åpent: egen story |
 
@@ -799,5 +874,5 @@ med 8.35 i backlog.
 - [x] `uv run pytest --dokumentene` er kjørt
 - [x] Delingen er ført: demoen med 18 aksjer er flyttet til 8.35, og ringen til den nye omvisningen
 - [x] Gjennomgangen med fire roller er tatt (07.12): 1 høy, 7 på middels og 13 lave; den høye er rettet
-- [ ] GT2, GT3, GT4, GT5, AK1 og AK2 (middels) er svart på av gruppen (regel 25)
+- [x] GT2, GT3, GT4, GT5, AK1 og AK2 (middels) er svart på av gruppen (regel 25): svaret 07.12 kl. 08:45, og GT2–GT5 er rettet
 - [ ] CI er grønn, og PR-en er flettet låst til head-en

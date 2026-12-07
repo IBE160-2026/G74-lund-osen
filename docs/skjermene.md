@@ -2,7 +2,7 @@
 title: "Skjermene i OSE Signal"
 status: aktiv
 created: 2026-11-22
-updated: 2026-12-07T03:22
+updated: 2026-12-07T09:13
 ---
 
 # Skjermene i OSE Signal
@@ -677,11 +677,11 @@ Ingen ny skjerm: knappen «Angre» står i kortene per bransje i Min liste bare 
 
 ### 8.34 En aksje som venter på henting, får en aksjeside, og tallene teller bare det som er målt
 
-Ingen ny skjerm: siden for en aksje som venter på hentingen, har samme form som siden for en aksje uten kurser under 8.26, og demoen har ingen aksje som venter før man selv trykker «Følg». Overskriften «7 av 14 aksjer skilte seg ut fredag» og linja «Appen følger 15. 1 har ikke tall fredag: 1 mangler kurs.» står ikke i bildene av oversikten i [`docs/appen/bilder.md`](appen/bilder.md) ennå: de tas på nytt til slutt, når omvisningen er godkjent (gruppens svar 07.12 kl. 01:13). [Spesifikasjonen](../_bmad-output/implementation-artifacts/spec-8-34-aksjer-som-venter.md)
+Ingen ny skjerm: siden for en aksje som venter på hentingen, har samme form som siden for en aksje uten kurser under 8.26, og demoen har ingen aksje som venter før man selv trykker «Følg». Overskriften «7 av 14 aksjer skilte seg ut fredag» og linja «Tabellen har 15 aksjer. 1 har ikke tall fredag: 1 mangler kurs.» står ikke i bildene av oversikten i [`docs/appen/bilder.md`](appen/bilder.md) ennå: de tas på nytt til slutt, når omvisningen er godkjent (gruppens svar 07.12 kl. 01:13 og 08:45). Setningen øverst på den vanlige aksjesiden, for en aksje som er tatt ut og følges på nytt, har heller ikke noe bilde: demoen har ingen slik aksje. [Spesifikasjonen](../_bmad-output/implementation-artifacts/spec-8-34-aksjer-som-venter.md)
 
 ### 8.35 Demoen starter med 18 aksjer, alle med kurser og signal
 
-Ikke bygget: delt ut av 8.34 07.12 og lagt i backlog, til gruppen har svart på tre spørsmål om hvilke 18 aksjer, KI-tekstene og demoindeksen. [Storyen](../_bmad-output/planning-artifacts/epics.md#story-835-demoen-starter-med-18-aksjer-alle-med-kurser-og-signal)
+Ikke bygget: delt ut av 8.34 07.12 og lagt i backlog. Gruppen svarte 07.12 kl. 08:45 på de tre spørsmålene om hvilke 18 aksjer, KI-tekstene og demoindeksen, og storyen bygges etter at 8.34 er flettet. [Storyen](../_bmad-output/planning-artifacts/epics.md#story-835-demoen-starter-med-18-aksjer-alle-med-kurser-og-signal)
 
 ## Epic 9: Dokumentasjon av prosessen
 

@@ -5412,17 +5412,19 @@ Som **bruker som har satt en aksje til å fjernes** vil jeg kunne angre det ved 
 
 Som **bruker som har trykket «Følg» på en aksje** vil jeg kunne åpne siden for aksjen mens den venter på hentingen, og se tall øverst som bare teller aksjene som faktisk ble målt, så jeg ikke møter «Not Found» eller tall som spriker.
 
-**Oppfyller:** gruppens svar 05.12 kl. 14:16 og 15:10 og 06.12 kl. 18:00, 22:52 og 23:56, og ønsket 07.12 kl. 00:50 og svarene kl. 01:25 og 01:35 om overskriften i Min liste og teksten om full liste · **Berører:** FR-101 og FR-204, som er endret (`prd-endringslogg.md`), og FR-412, som ikke er endret · **Begrenses av:** AD-3, AD-10, regel 22, AD-8, ingen ny migrasjon, ingen API-kall og ingen modell
+**Oppfyller:** gruppens svar 05.12 kl. 14:16 og 15:10 og 06.12 kl. 18:00, 22:52 og 23:56, ønsket 07.12 kl. 00:50 og svarene kl. 01:25 og 01:35 om overskriften i Min liste og teksten om full liste, og svarene 07.12 kl. 08:45 på funnene fra gjennomgangen · **Berører:** FR-101 og FR-204, som er endret (`prd-endringslogg.md`), og FR-412, som ikke er endret · **Begrenses av:** AD-3, AD-10, regel 22, AD-8, ingen ny migrasjon, ingen API-kall og ingen modell
 
 **Kontroll — hva testen ser etter:**
 - `/aksje/<symbol>` for en aksje som venter på hentingen etter «Følg», svarer 200 med navnet, tickeren, bransjen, «Venter på henting» og tiden kursene tidligst kommer, uten kursgraf og sjekker. Demoen sier at den ikke henter. Et symbol som verken er i lista eller venter, gir 404, også etter «Angre», i demoen og i den ekte versjonen
 - Navnet er en lenke til siden i raden på oversikten, på oversikten med «Min liste», i Min liste, i «Dine egne aksjer» og i setningen på «Følg en aksje», og hver lenke svarer 200
-- Overskriften på oversikten teller aksjene som ble målt den dagen, og bare dem av de som skilte seg ut. For siste børsdag er det samme telling som «N av M gikk bedre enn indeksen» (med «Vis dagen» kan de to sprike når lista er endret siden, et åpent spørsmål i spesifikasjonen): i demoen «7 av 14 aksjer skilte seg ut fredag». Følger appen flere, sier en linje under hvorfor, med grunnene som ikke er 0: «Appen følger 16. 2 har ikke tall fredag: 1 venter på henting, 1 mangler kurs.» Er alt målt, står ikke linja
+- Overskriften på oversikten teller aksjene som ble målt den dagen, og bare dem av de som skilte seg ut. Det er samme telling som «N av M gikk bedre enn indeksen», også med «Vis dagen», der begge teller aksjene i lista den dagen (gruppens svar 07.12 kl. 08:45): i demoen «7 av 14 aksjer skilte seg ut fredag». Har tabellen flere aksjer, sier en linje under hvorfor, med grunnene som ikke er 0: «Tabellen har 16 aksjer. 2 har ikke tall fredag: 1 venter på henting, 1 mangler kurs.» (svaret 07.12 kl. 08:45; før «Appen følger 16.»). Er alt målt, står ikke linja
+- Overskriften, linja under og forklaringslinja bruker samme dag, tabellens siste, og en aksje som henger etter, telles som «mangler kurs» (gruppens svar 07.12 kl. 08:45)
+- Den vanlige aksjesiden for en aksje som er tatt ut med kurser og følges på nytt, sier med én setning øverst at aksjen venter (gruppens svar 07.12 kl. 08:45)
 - Overskriften «Aksjene» over tabellen står uten antallet, og knappene «Alle» og «Min liste» har tallene sine som før
 - Overskriften i Min liste handler om Min liste, også med «Alle»: «3 av 5 i Min liste skilte seg ut fredag», og teller bare de merkede som ble målt (gruppens ønske 07.12 kl. 00:50)
-- Teksten om full liste er «Appen følger 18 aksjer, som er taket. Fjern en under «Dine egne aksjer» for å følge en annen.» i begge versjonene, med tallet fra `TAK` (gruppens svar 07.12 kl. 01:25 og 01:35)
+- Teksten om full liste er «Appen følger 18 aksjer, som er taket. Fjern en under «Dine egne aksjer», eller bytt ut en i Min liste, for å følge en annen.» i begge versjonene, med tallet fra `TAK` (gruppens svar 07.12 kl. 01:25 og 01:35, og kl. 08:45 om «Bytt ut»)
 - Demoen med 18 aksjer (gruppens svar 07.12 kl. 01:12 og 01:25) er flyttet til story 8.35, og ringen i omvisningen (ønsket 07.12 kl. 00:50) til den nye omvisningen
-- Er lista nå og lista etter neste henting ulike, står «følger 18 nå, 14 etter neste henting» både i «Dine egne aksjer» og i «Følg flere aksjer», med samme tall. Er de like, står «N av 18» som før
+- Er lista nå og lista etter neste henting ulike, står «følger 18 nå, 14 etter neste henting» både i «Dine egne aksjer» og i «Følg flere aksjer», med samme tall. Er de like, står «N av 18» som før. Med én egen står «1 egen» (gruppens svar 07.12 kl. 08:45)
 - Siden skriver ingenting i basen
 - **Ville feilet hvis:** siden ga 404 for en aksje som venter, navnet sto uten lenke, et ukjent symbol fikk en side, overskriften talte dem som venter eller mangler kurs, forklaringslinja sto når alt var målt, eller oversikten og Min liste viste ulike tall for samme tilstand
 
@@ -5433,15 +5435,22 @@ Som **bruker som har trykket «Følg» på en aksje** vil jeg kunne åpne siden 
 *Lagt til 2026-12-07, etter gruppens svar 07.12 kl. 01:12 og 01:25, som rådet anbefalte, og delingen av 8.34 samme natt.* Storyen er ikke bygget og står i backlog. Vurderingen av hva den berører, står i `_bmad-output/implementation-artifacts/spec-8-34-aksjer-som-venter.md`, «Demoen med 18 aksjer». Storyen får egen spesifikasjon når gruppen har svart på de tre spørsmålene som stopper den:
 
 1. **Hvilke 18?** De tre egne i svaret (Havrand Shipping, Matfjord Merkevarer og Havlys Kraft) gir 17, fordi Matfjord alt er en av de 15.
+   *Svar 07.12 kl. 08:45 (gruppens svar, rådet anbefalte det):* Breivik Kraft er den 18., fordi Matfjord alt er blant de 15.
 2. **Hva skal siden si om en tekst som ikke er laget av KI?** En tekst skrevet for hånd ville stått som «Laget av KI», med modellens navn.
+   *Svar 07.12 kl. 08:45 (gruppens svar, rådet anbefalte det):* håndskrevne eksempeltekster merkes «Eksempeltekst skrevet for hånd i de faste setningsformene, ikke laget av KI.», ikke «Laget av KI».
 3. **Er det greit at demoindeksen ikke regner med de tre egne?** Tre aksjer til endrer demoindeksen bak de 13 KI-tekstene som finnes, og teksten om dagen.
+   *Svar 07.12 kl. 08:45 (gruppens svar, rådet anbefalte det):* ja: demoindeksen regnes fra de 15, så de 13 eksempeltekstene står.
+
+*Lagt til 2026-12-07 kl. 09:06:* de tre spørsmålene er svart på, så storyen stoppes ikke lenger av dem. Den bygges rett etter at 8.34 er flettet (gruppens svar 07.12 kl. 08:45), med egen spesifikasjon. 8.34 flettes først, med forklaringslinja synlig i demoen til 8.35 er bygget.
 
 Som **bruker som prøver demoen** vil jeg at demoen starter med en full liste der alle aksjene har kurser og signal, så tallene øverst er like overalt, og forklaringslinja først kommer når jeg selv endrer lista.
 
-**Oppfyller:** gruppens svar 07.12 kl. 01:12 og 01:25 · **Berører:** FR-411 · **Begrenses av:** regel 16 (ingen kurser fra kildene), ingen modell kjøres, ingen API-kall
+**Oppfyller:** gruppens svar 07.12 kl. 01:12, 01:25 og 08:45 · **Berører:** FR-411 · **Begrenses av:** regel 16 (ingen kurser fra kildene), ingen modell kjøres, ingen API-kall
 
 **Kontroll — hva testen ser etter:**
-- Demoen har 18 aksjer med kurser og signal, ingen venter og ingen mangler kurs fra start, og overskriften sier «x av 18» uten forklaringslinje
+- Demoen har 18 aksjer med kurser og signal, ingen venter og ingen mangler kurs fra start, og overskriften sier «x av 18» uten forklaringslinje. De 18 er de 15, Havrand Shipping, Havlys Kraft og Breivik Kraft
+- En eksempeltekst skrevet for hånd er merket «Eksempeltekst skrevet for hånd i de faste setningsformene, ikke laget av KI.», og aldri «Laget av KI»
+- Demoindeksen regnes fra de 15, og de 13 eksempeltekstene som finnes, står
 - Forklaringslinja kommer når lista endres i demoen
 - «Følg en aksje» sier at lista er full
 - **Ville feilet hvis:** demoen startet med en aksje uten kurs eller en som venter, eller forklaringslinja sto fra start
