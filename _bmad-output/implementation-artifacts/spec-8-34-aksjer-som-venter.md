@@ -856,6 +856,75 @@ feilet før rettingen, kjørt 07.12 kl. 03:19. Rettingen og ryddingen står i
 på nytt. `docs/skjermene.md` har 168 storyer, og matrisen «de 126 andre»,
 med 8.35 i backlog.
 
+## Etter svarene 07.12 kl. 08:45
+
+Gruppen svarte 07.12 kl. 08:45 på de seks funnene på middels og på fire av
+de lave, og rådet anbefalte alle forslagene. Svarene står ordrett i
+`docs/ai-prompts/2026-12-07.md` og ved hvert spørsmål over. `origin/main`
+(`947eaed5`, bare nye commits i dagsfila) ble flettet inn først (`8fcece6f`).
+
+**Testene først** (`483bbb30`). `tests/test_aksjer_som_venter_8_34.py` fikk
+klassen `TestSvarene0712` med 12 tester, og 13 forventede tekster i de eldre
+testene i fila ble endret til den nye ordlyden. Mot koden før rettingene,
+07.12 kl. 08:47–08:49: 95 tester, 28 feilet og 67 besto. Av de 12 nye feilet
+11; den tolvte vokter at siste børsdag teller som før.
+
+**Rettingene,** én commit per sak:
+
+| Funn | Commit | Hva |
+|---|---|---|
+| GT2 | `35380a94` | `dato` til malen er tabellens siste dag (`sidens_siste`), ikke den eldste (`sidens_dato`), så overskriften og linja under på oversikten og overskriften i Min liste sier dagen tallene gjelder. To tester fra 8.0 i `test_app.py` låste den eldste dagen og følger |
+| GT3 | `a8ec1795` | `_hovedindeks()` får aksjene og seriene tabellen viser (`poster_dagen`, `serier_dagen`), så «gikk bedre enn indeksen» og søylene gjelder lista den dagen med «Vis dagen». Uten «Vis dagen» er det lista i dag, som før |
+| GT4, BL2 | `b6b01b99` | `maalte_aksjer()` skriver «Tabellen har A aksjer.», «1 aksje» i entall. `test_app.py`, `test_demo.py` og `test_demoproeven.py` følger |
+| GT5 | `5167d934` | `aksje.html` har setningen øverst når aksjen venter, og ruten sender `venter_paa_henting` |
+| AK5 | `8430d619` | `FULL` i `src/valg.py`. Fire eldre testfiler som siterer teksten, følger |
+| BL4 | `fd529c7c` | `_egne.html`: «1 egen». `test_valg.py` følger |
+| FR-101, FR-204 | `65e77473` | `prd.md` rettet der det står, med to linjer i `prd-endringslogg.md` |
+| Avtrykkene | `1b962cdf` | Regnet på nytt i `tests/test_docker.py`, åtte verdier og 20 steder. Ingen bilder er tatt (svaret på AK1) |
+
+`docs/hjelp.md` (levende) er rettet i hver commit som endret det hjelpen
+sier. AK4 trengte ingen endring.
+
+**Ordlyden på sidene etter rettingene:**
+
+- Overskriften på oversikten: «N av M aksjer skilte seg ut <ukedagen for
+  tabellens siste dag>», og linja under «Oslo Børs · <tabellens siste dag> ·
+  M aksjer». I Min liste: «N av M i Min liste skilte seg ut <samme ukedag>».
+- Forklaringslinja: «Tabellen har 16 aksjer. 2 har ikke tall fredag: 1
+  venter på henting, 1 mangler kurs.» I demoen uten ønsker: «Tabellen har 15
+  aksjer. 1 har ikke tall fredag: 1 mangler kurs.» Entall: «Tabellen har 1
+  aksje.»
+- Den vanlige aksjesiden, øverst, når aksjen er tatt ut med kurser og følges
+  på nytt: «**Venter på henting**: <navn> følges på nytt, og siden viser
+  kursene som ble hentet sist, til nye kommer ved neste henting, tidligst i
+  kveld etter kl. 22.» Tiden er den statusen viser. I demoen: «**Venter på
+  henting**: <navn> følges på nytt, og siden viser kursene som ble hentet
+  sist, fordi demoen ikke henter nye.»
+- Full liste: «Appen følger 18 aksjer, som er taket. Fjern en under «Dine
+  egne aksjer», eller bytt ut en i Min liste, for å følge en annen.»
+  `FULL_ANGRE` er ikke endret.
+- «Dine egne aksjer»: «1 egen · appen følger 15 nå, 16 etter neste henting»
+  og «1 egen · appen følger 16 av 18». «0 egne» og «2 egne» som før.
+
+**Det som følger av svarene og står til gruppen** (ingen av dem stopper
+flettingen; hvert er bygget slik svaret eller forslaget sier):
+
+1. **GT3: hvilken mengde?** Spørsmålet spurte «og hvilken?», og svaret sier
+   bare at de to teller samme mengde. Bygget: lista den dagen, som tabellen
+   og teksten om dagen alt bruker. *Forslag:* la det stå. Alternativet,
+   lista i dag, krever at også tabellen med «Vis dagen» viser lista i dag,
+   og det endrer story 2.11 og 10.13.
+2. **GT5: ordlyden på setningen** er byggets. *Forslag:* la den stå, eller gi
+   en annen ordlyd; setningen står ett sted i `aksje.html`.
+3. **GT2 erstatter svar 5 i story 8.0** for overskriften og linja under:
+   dagen var den eldste blant radene, så siden aldri så ferskere ut enn den
+   er. Nå er det den nyeste, og raden som henger etter, viser datoen sin
+   («siste kurs …») og telles som «mangler kurs». Tidspunktet i stripa
+   («Oppdatert …») og «nye kurser fra …» bruker fortsatt det eldste.
+   *Forslag:* la det stå; det er det svaret sier.
+4. **GT7 og GT6** (lave) er ikke nevnt i svaret og står som før: GT7 til
+   storyen om børsometeret, GT6 til en egen story.
+
 ## Grenser
 
 - Testene gjør ingen nettkall (AD-8). Grenen bruker bare testbaser (regel 22),
@@ -875,4 +944,5 @@ med 8.35 i backlog.
 - [x] Delingen er ført: demoen med 18 aksjer er flyttet til 8.35, og ringen til den nye omvisningen
 - [x] Gjennomgangen med fire roller er tatt (07.12): 1 høy, 7 på middels og 13 lave; den høye er rettet
 - [x] GT2, GT3, GT4, GT5, AK1 og AK2 (middels) er svart på av gruppen (regel 25): svaret 07.12 kl. 08:45, og GT2–GT5 er rettet
+- [x] Svarene 07.12 kl. 08:45 er ført ved spørsmålene, og rettingene har tester som feilet før rettingen (28 av 95)
 - [ ] CI er grønn, og PR-en er flettet låst til head-en
