@@ -300,8 +300,10 @@ svar 07.12 kl. 08:45 på spørsmål 5 i 8.34, i `docs/ai-prompts/2026-12-07.md`)
 - [x] AK1–AK8 har hver minst én test, og testene består etter rettingen (65 av 65)
 - [x] Skjermbilder av demoen, bredt og smalt, før og etter (utenfor repoet)
 - [x] Avtrykkene i `tests/test_docker.py` er regnet på nytt (bildene er ikke tatt på nytt)
-- [ ] `ruff check` og `ruff format --check` er grønne
-- [ ] `uv run pytest` og `uv run pytest --dokumentene` er grønne
+- [x] `ruff check` og `ruff format --check` er grønne (`tests/test_ruff.py` besto)
+- [x] `uv run pytest` og `uv run pytest --dokumentene` er grønne på `8173238f`, kjørt 07.12 kl. 11:16–12:02
+      (7191 bestått og 24 hoppet over) og kl. 12:02–12:22 (3515 bestått og 7 hoppet over). Commiten etter
+      endrer bare denne lista
 - [ ] Gjennomgangen med fire roller
 - [ ] Spørsmål 1 (middels) er svart på av gruppen (regel 25)
 - [ ] CI er grønn, og PR-en er flettet låst til head-en
