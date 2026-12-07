@@ -2,7 +2,7 @@
 title: 'Story 8.37: Ombyggingen av notatene'
 type: 'feature'
 created: '2026-12-07'
-updated: '2026-12-07T18:18'
+updated: '2026-12-07T22:49'
 status: 'in-progress'
 route: 'dispatch'
 baseline_commit: '947eaed5'
@@ -395,6 +395,24 @@ av gjennomgangen av hoppene i story 8.36):*
 28. Se «Migreringen». Etter migreringen finnes hver tekst, hver dato og hvert
     tidspunkt fra `notat` fra før, i `notat` eller i den nye tabellen, og
     antallet er det samme.
+
+*Lagt til 2026-12-07 (gruppens svar kl. 22:29 på spørsmål 26, rådet
+anbefalte det):*
+
+30. Migreringen 0017 fjerner regelen (triggeren `notat_slett_tenkt_kjoep`
+    fra 0012) som sletter et gammelt tenkt kjøp sammen med notatet, med en
+    test som feiler først: etter migreringen finnes ikke triggeren, og når
+    et notat som har en rad i `tenkt_kjoep` slettes, står raden igjen.
+    Radene i `tenkt_kjoep` røres ikke av migreringen (se «Migreringen»).
+
+### Dokumentene (8.37b)
+
+*Lagt til 2026-12-07 (gruppens svar kl. 22:29 på spørsmål 25, rådet
+anbefalte det):*
+
+31. `EXPERIENCE.md` i UX-designet rettes i 8.37b, så den beskriver notatene
+    slik kortet er bygget og ikke nevner «Noter et tenkt kjøp».
+    `docs/heuristisk-evaluering.md` står som historikk og endres ikke.
 
 ## Migreringen
 
@@ -797,7 +815,7 @@ som en linje ved spørsmålet over.
 | Del | Omfang | Status 07.12 |
 |---|---|---|
 | 8.37a | A og H under «Det som gjøres», akseptkriteriene 20–23, FR-209 som i spørsmål 13, hjelpen, rådordene, linja i `docs/brukertest.md` (spørsmål 17), og i demoen at de tenkte kjøpene ikke skrives og at teksten som nevner et tenkt kjøp, byttes (første del av spørsmål 18). Ingen migrering og ingen ny tabell. Tabellen `tenkt_kjoep`, radene og triggeren `notat_slett_tenkt_kjoep` står urørt; triggeren fjernes i 0017, i 8.37b. Bildene i `docs/appen/` tas ikke; de tas til slutt. | Bygges på grenen `story-8-37a-tenkt-kjoep-og-salg-tas-bort` |
-| 8.37b | B–F, akseptkriteriene 1–19 og 28, migreringen 0017, FR-208, prøvekjøringen i spørsmål 5, demoen med ett kort med en linje, og regel 22 (spørsmål 14) | Ikke startet |
+| 8.37b | B–F, akseptkriteriene 1–19 og 28, migreringen 0017, FR-208, prøvekjøringen i spørsmål 5, demoen med ett kort med en linje, og regel 22 (spørsmål 14). Lagt til 07.12 etter svarene kl. 18:15 og 22:29: akseptkriteriene 29, 30 og 31 | Ikke startet |
 | 8.37c | G, akseptkriteriene 24–27 | Ikke startet; venter på svaret på spørsmål 22 |
 
 ## Grenser
@@ -908,6 +926,8 @@ demoen, «Slett» og Min liste er skrevet om uten kjøpet.
     bygget:* setningen står, uten leddet om kjøp og salg, fordi «Etterpå»
     stopper på siste dag med kurs for en aksje som fjernes. Alternativet er
     å ta den bort helt.
+    *Svar 07.12 kl. 22:29 (gruppens svar, rådet anbefalte det):* linja står
+    som bygget.
 24. **Avtrykkene bak bildene. (middels)** Malene bak bildene er endret, og
     bildene av notatene viser fortsatt tenkt kjøp. Testene i
     `tests/test_docker.py` som sammenligner avtrykket av kildene med det som
@@ -917,13 +937,24 @@ demoen, «Slett» og Min liste er skrevet om uten kjøpet.
     tas samlet etter 8.37c, og `docs/appen/bilder.md` får en linje om at tre
     bilder viser notatene slik de var. Alternativet er å ta de fire bildene
     av notatene på nytt alt i 8.37a.
+    *Svar 07.12 kl. 22:29 (gruppens svar, rådet anbefalte det):* avtrykkene
+    regnes på nytt nå, med kommentar om at bildene tas samlet etter 8.37c,
+    og `docs/appen/bilder.md` får en linje om at bildene av notatene viser
+    dem slik de var. Svaret er ført her; avtrykkene og linja er ikke gjort i
+    denne commiten og tas når 8.37a tas opp igjen.
 25. **`EXPERIENCE.md` og den heuristiske evalueringen. (lav)** Begge nevner
     «Noter et tenkt kjøp». *Forslag:* `EXPERIENCE.md` rettes når kortet er
     bygget (8.37b), så den beskriver notatene én gang, og evalueringen står
     som historikk.
+    *Svar 07.12 kl. 22:29 (gruppens svar, rådet anbefalte det):*
+    `EXPERIENCE.md` rettes i 8.37b, og evalueringen står som historikk. Ført
+    som akseptkriterium 31 for 8.37b.
 26. **Et gammelt kjøp slettes fortsatt med notatet. (lav)** Triggeren
     `notat_slett_tenkt_kjoep` fra 0012 står, fordi den bare kan fjernes med
     en migrering. Sletter brukeren et notat som har et gammelt kjøp, slettes
     raden i `tenkt_kjoep` med det, uten at siden sier det. Ingenting annet
     sletter radene. *Forslag:* la det stå til 0017 i 8.37b fjerner
     triggeren.
+    *Svar 07.12 kl. 22:29 (gruppens svar, rådet anbefalte det):* la stå til
+    8.37b, der migreringen fjerner regelen. Ført som akseptkriterium 30 for
+    8.37b.
