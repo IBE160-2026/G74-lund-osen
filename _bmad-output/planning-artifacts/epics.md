@@ -5393,6 +5393,27 @@ Som **bruker som har satt en aksje til å fjernes** vil jeg kunne angre det ved 
 
 *Lagt til 2026-12-06:* 8.33 er flettet. PR #195 er squash-flettet i `34fd1ce1` 06.12 kl. 00:31, låst til head-en `68992544`, etter instruksjonen 05.12 kl. 20:09 og gruppens svar kl. 21:55 i `docs/ai-prompts/2026-12-05.md`. CI var grønn i alle fire jobbene (run 47581973284), med 7000 bestått og 101 hoppet over i jobben `pytest`. Gjennomgangen med fire roller hadde 1 på middels (GT1), som gruppen svarte på: teksten i avvisningen ved taket er rettet her, og «Angre alle» blir en egen story, der GT2, GT3, GT4 og AK1 også tas. Bildene i `docs/appen/` står uten å være tatt på nytt, etter gruppens svar. Ingen migrering. Storyen ble bygget av en egen byggeagent etter spesifikasjonen.
 
+### Story 8.34: En aksje som venter på henting, får en aksjeside, og tallene teller bare det som er målt
+
+*Lagt til 2026-12-06, etter gruppens svar 05.12 kl. 14:16 og 15:10 og 06.12 kl. 18:00, 22:52 og 23:56 (svaret kl. 18:00 står i `docs/ai-prompts/2026-12-06.md`; de to bestillingene om siden og overskriften var ikke ført i dagsfila da storyen ble skrevet, og føres der av økta som bestilte bygget). Rådet anbefalte svarene.* Bakgrunnen er gruppens funn 05.12 kl. 13:56 og 15:03 og 06.12 kl. 13:35, etter brukertest 2. Spesifikasjonen står i `_bmad-output/implementation-artifacts/spec-8-34-aksjer-som-venter.md`. De tre bestillingene bygges i én story, med én spesifikasjon, én gjennomgang og én fletting (svaret 05.12 kl. 15:10).
+
+Som **bruker som har trykket «Følg» på en aksje** vil jeg kunne åpne siden for aksjen mens den venter på hentingen, og se tall øverst som bare teller aksjene som faktisk ble målt, så jeg ikke møter «Not Found» eller tall som spriker.
+
+**Oppfyller:** gruppens svar 05.12 kl. 14:16 og 15:10 og 06.12 kl. 18:00, 22:52 og 23:56 · **Berører:** FR-101 og FR-204, som er endret (`prd-endringslogg.md`), og FR-412, som ikke er endret · **Begrenses av:** AD-3, AD-10, regel 22, AD-8, ingen ny migrasjon, ingen API-kall og ingen modell
+
+**Kontroll — hva testen ser etter:**
+- `/aksje/<symbol>` for en aksje som venter på hentingen etter «Følg», svarer 200 med navnet, tickeren, bransjen, «Venter på henting» og tiden kursene tidligst kommer, uten kursgraf og sjekker. Demoen sier at den ikke henter. Et symbol som verken er i lista eller venter, gir 404, også etter «Angre», i demoen og i den ekte versjonen
+- Navnet er en lenke til siden i raden på oversikten, på oversikten med «Min liste», i Min liste, i «Dine egne aksjer» og i setningen på «Følg en aksje», og hver lenke svarer 200
+- Overskriften på oversikten teller aksjene som ble målt den dagen, med samme telling som «N av M gikk bedre enn indeksen», så de to ikke kan sprike: i demoen «7 av 14 aksjer skilte seg ut fredag». Følger appen flere, sier en linje under hvorfor, med grunnene som ikke er 0: «Appen følger 16. 2 har ikke tall fredag: 1 venter på henting, 1 mangler kurs.» Er alt målt, står ikke linja
+- Overskriften «Aksjene» over tabellen står uten antallet, og knappene «Alle» og «Min liste» har tallene sine som før
+- Teksten om full liste er «Appen følger 18 aksjer, som er taket. Fjern en under «Dine egne aksjer» for å følge en annen.» i begge versjonene, med tallet fra `TAK` (gruppens svar 07.12 kl. 01:25 og 01:35)
+- Demoen med 18 aksjer (gruppens svar 07.12 kl. 01:12 og 01:25) er ikke bygget: tre spørsmål i spesifikasjonen stopper den
+- Er lista nå og lista etter neste henting ulike, står «følger 18 nå, 14 etter neste henting» både i «Dine egne aksjer» og i «Følg flere aksjer», med samme tall. Er de like, står «N av 18» som før
+- Siden skriver ingenting i basen
+- **Ville feilet hvis:** siden ga 404 for en aksje som venter, navnet sto uten lenke, et ukjent symbol fikk en side, overskriften talte dem som venter eller mangler kurs, forklaringslinja sto når alt var målt, eller oversikten og Min liste viste ulike tall for samme tilstand
+
+**Avhenger av:** 2.12, 8.26, 8.33, 9.27, 9.28. **Én økt:** ja.
+
 ---
 
 ## Epic 9: Dokumentasjon av prosessen
