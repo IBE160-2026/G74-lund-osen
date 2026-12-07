@@ -1,0 +1,247 @@
+---
+title: 'Story 8.36: Hoppene lander ved «Aksjene» med knappene synlige'
+type: 'bugfix'
+created: '2026-12-07'
+status: 'in-progress'
+route: 'dispatch'
+baseline_commit: '947eaed5'
+context:
+  - '{project-root}/CLAUDE.md'
+  - '{project-root}/_bmad-output/implementation-artifacts/spec-8-26-vis-meg-rundt-spiller-av-siden.md'
+  - '{project-root}/_bmad-output/planning-artifacts/designregler.md'
+---
+
+Skrevet 07.12 kl. 08:54–08:56 etter instruksjonen 06.12 kl. 22:16 i
+`docs/ai-prompts/2026-12-06.md` («hoppene på siden, og «Alle / Min liste» rett
+over tabellen på Min liste») og gruppens svar 07.12 kl. 08:45 om at hoppene
+startes nå, side om side med rettingen av 8.34. Bakgrunnen er gruppens funn
+05.12 kl. 15:28 og svar kl. 15:30, og funnet kl. 23:21 med svaret kl. 23:23,
+slik instruksjonen gjengir dem. Rådet anbefalte begge. Spesifikasjonen er
+første commit på grenen `story-8-36-hoppene`, som står på `947eaed5`
+(`origin/main`). Nummeret 8.35 er demoen med 18 aksjer, og 8.37 er satt av til
+notatene.
+
+Story 8.34 (grenen `story-8-34-aksjer-som-venter`, PR #198) er ikke flettet og
+endrer overskriftene og linja ved «Aksjene» i de samme malene. Denne storyen
+holder seg derfor unna linjene 8.34 endrer, der det går, og 8.34 flettes
+først.
+
+## Storyen
+
+Som **bruker som bytter mellom «Alle» og «Min liste», sorterer eller velger en
+periode** vil jeg at siden blir stående slik at knappen jeg trykket på,
+fortsatt synes, så jeg kan bytte tilbake uten å rulle opp.
+
+## Det som er slått opp
+
+Slått opp 07.12 på `947eaed5`, i malene, `src/app.py`, `src/historikk.py`,
+`src/hjelpetekster.py`, `src/static/hjelp.js` og `src/static/stil.css`, før
+noe ble skrevet (regel 3). Linjenumrene gjelder `947eaed5`.
+
+### Hoppene på samme side
+
+Et hopp er en lenke eller et skjema som laster siden på nytt med et anker
+(`#…`), så siden står ved det samme stedet etterpå.
+
+| Nr. | Side | Knappen | Ankeret | Der id-en står | Kilde |
+|---|---|---|---|---|---|
+| H1 | Oversikten | «Alle» og «Min liste» over tabellen | `#aksjene` | `div.tabellboks`, selve tabellen, under knappene | `index.html` 301–302, 319 |
+| H2 | Oversikten og Min liste | Kolonnenavnene som sorterer (Selskap, Sluttkurs, Endring, Signalstyrke, Retning) | `#aksjene` | som H1 | `index.html` 30 (`sorterlenke`) |
+| H3 | Oversikten og Min liste | «Standard rekkefølge» i linja «Sortert på …» | `#aksjene` | som H1 | `index.html` 317 |
+| H4 | Oversikten og Min liste | Stjernen, når raden blir stående | `#rad-<symbol>` | skjemaet med stjernen i raden | `index.html` 56, `app.py` 2569 |
+| H5 | Oversikten med «Min liste» og Min liste uten «Alle» | Stjernen, når raden forsvinner | `#aksjene` | som H1, eller avsnittet «Ingen aksjer i Min liste ennå» når tabellen ikke står | `app.py` 2569, `index.html` 216, 312 |
+| H6 | Min liste | «Alle» og «Min liste» | `#visvalget` | `nav.visvalg` i `div.listetopp`, øverst ved overskriften | `index.html` 187–190 |
+| H7 | Oversikten, Min liste og børsometeret | Periodeknappene, pilene for forrige og neste børsdag og «Vis dagen» | `#perioden` | `div.periodehode` rundt knappene | `_perioder.html` 35–62, `index.html` 207, 280, `boersometer.html` 72, `app.py` 2400 |
+| H8 | Aksjesiden | Periodeknappene og «Vis dagen» | `#kursgrafen` | overskriften rett over knappene | `aksje.html` 173–174, `app.py` 2397 |
+| H9 | Aksjesiden | Bryteren «Vis KI-tekst» | `#ki-teksten` | delen «Signalet forklart», med bryteren i | `aksje.html` 386–392, `app.py` 2432 |
+| H10 | Oversikten | Bryteren «Vis KI-tekst» ved «Børsdagen kort fortalt» | `#boersdagen-kort-fortalt` | delen med bryteren i | `index.html` 433–441, `app.py` 2436 |
+| H11 | Aksjesiden | Pilene for måned i «Signalet dag for dag», og «Til <måned>» | `#signalet-dag-for-dag` | delen med pilene i | `aksje.html` 429, 449–455, `historikk.py` 35, 187 |
+| H12 | Innstillinger | De tre bryterne | `#hjelp-valget`, `#ki-valget`, `#notater-valget` | boksen rundt hver bryter | `innstillinger.html` 16, 29, 42, `app.py` 2401–2405, 3099 |
+| H13 | Følg en aksje | Søket, bransjene, omsetningen og sorteringen | `#filteret` | skjemaet med filteret | `folg.html` 92, 105, `hjelp.js` 865 |
+| H14 | Aksjesiden og Min liste | Skjemaene ved notatene (lagre, tenkt kjøp og salg, slett) | `#mine-notater` | delen «Mine notater» | `app.py` 1642, 1922, 1934, `aksje.html` 515, `index.html` 413 |
+| H15 | Alle sidene | Skjemaene i panelet «Mine notater» | `#notatpanel` | panelet, som skriptet åpner | `app.py` 1657, 1919, `hjelp.js` 381, 1019 |
+
+### Hoppene til en annen side
+
+Her er knappen man trykket på, ikke på siden man kommer til, så kontrollen er
+at ankeret finnes, og at det man kommer til, synes.
+
+| Nr. | Fra | Til | Kilde |
+|---|---|---|---|
+| A1 | «Mine notater» i stripa øverst (uten skript) | `/min-liste#mine-notater` | `_ramme.html` 63 |
+| A2 | «Tilbake» og «Avbryt» på «Følg en aksje» | `/#dine-egne-aksjer`, eller `/min-liste#din-egen-liste` ved et bytte | `folg.html` 36, 40, 63, 135 |
+| A3 | «Tilbake til Min liste» på siden om EODHD i demoen | `/min-liste#din-egen-liste` | `eodhd_demo.html` 12 |
+| A4 | «Avbryt» ved en ferdig liste | `/min-liste#ferdige-lister` | `ferdig_liste.html` 28 |
+| A5 | «Fjern» og «Angre» i «Dine egne aksjer», «Angre» i kortene, og en ferdig liste som tas i bruk | `/#dine-egne-aksjer`, `/min-liste#din-egen-liste`, `/min-liste#folg-flere` | `app.py` 2742–2744 (`VALG_TILBAKE`) |
+
+### Det skriptet ruller til
+
+- **Omvisningen** («Vis meg rundt» og «Spill av omvisningen», `hjelp.js`
+  584–613): delen steget peker på, merkes med en ring (`.omvisning-merket`)
+  og rulles øverst når den ikke synes helt. Stegene står i
+  `src/hjelpetekster.py`. På Min liste er første steg «Aksjene dine», med
+  ankeret `aksjene`, altså bare tabellen. På oversikten peker steget
+  «Tabellen» på det samme.
+- **«Ferdig» på siste steg på oversikten** (`hjelp.js` 559–572) ruller til
+  raden «Skilte seg ut», eller til tabellen.
+
+### Det som holder luft over ankeret
+
+`stil.css` linje 146 gir `#perioden`, `#filteret`, `#visvalget` og
+innstillingsboksene 16 px luft over (`scroll-margin-top`). `#aksjene` har
+ingen. Ingen del av siden står fast øverst (`position: sticky` finnes ikke i
+`stil.css`), så ingenting dekker det man hopper til.
+
+### Målt i demoen før rettingen
+
+Hver knapp over er trykket på i demoen i Edge uten hode, på en egen port, i et
+vindu på 1280 × 800 px og ett på 390 × 760 px, og stedet knappen står etter
+hoppet, er målt. Demoen henter aldri fra nettet.
+
+- **H1 feiler, som gruppen fant:** knappene står 21 px over kanten av vinduet
+  etter hoppet, i begge breddene.
+- **H3 og H5 lander på samme sted som H1,** så «Alle» og «Min liste» er ute av
+  syne også etter «Standard rekkefølge» og etter at stjernen tar raden bort.
+  I Min liste står knappene da 244 px (bred) og 353 px (smal) over kanten.
+- **H2 holder loddrett:** kolonnenavnet man trykket på, står øverst i vinduet.
+  Linja «Sortert på …» med «Standard rekkefølge» står rett over tabellen og er
+  ute av syne etter hoppet. **På smal skjerm står Signalstyrke og Retning
+  utenfor vinduet sidelengs etter hoppet,** fordi tabellen er bredere enn
+  skjermen og står helt til venstre igjen når siden er lastet. Se spørsmål 1.
+- **H6 holder,** men knappene står ved overskriften og ikke ved tabellen.
+- **H4 og H7–H13 holder** i begge breddene: knappen synes etter hoppet.
+- **Omvisningen i Min liste, steget «Aksjene dine», på smal skjerm:** ringen
+  står rundt tabellen, og knappene «Alle» og «Min liste» står 329 px over
+  kanten av vinduet.
+- **H14 og H15 er ikke målt med trykk.** Notatene bygges om i 8.37, så de
+  hoppene tas der. A1 er målt: ankeret finnes.
+
+## Det som gjøres
+
+- **Ett sted å lande ved tabellen: `#aksjetoppen`.** På oversikten står id-en
+  ved overskriften «Aksjene» og knappene «Alle» og «Min liste», rett over
+  tabellen. H1, H2, H3 og H5 går dit på begge sidene, så overskriften,
+  knappene, linja «Sortert på …» og toppen av tabellen står i vinduet etter
+  hoppet, likt hver gang. `#aksjetoppen` får 16 px luft over, som de andre
+  ankrene. Id-en `aksjene` blir stående på tabellen, fordi stilen, skriptet og
+  omvisningen bruker den.
+- **Min liste:** «Alle / Min liste» flyttes fra `div.listetopp` ved
+  overskriften ned rett over tabellen, etter «Sammenlign siste børsdag med» og
+  linja under, i samme oppsett som på oversikten: overskriften «Aksjene» til
+  venstre og knappene til høyre, under hverandre når det ikke er plass. H6 går
+  til `#aksjetoppen`. Id-en `visvalget` tas bort, og med den plassen i regelen
+  for luft over ankeret. Uten merkede aksjer står knappene over avsnittet
+  «Ingen aksjer i Min liste ennå». Se spørsmål 2 om overskriften.
+- **Omvisningen:** steget «Aksjene dine» i Min liste peker på en del som har
+  både knappene og tabellen i seg (`#aksjene-dine`), så ringen går rundt
+  begge. Teksten i steget er som før. Steget «Tabellen» på oversikten er som
+  før (spørsmål 4).
+- **Stjernen som tar raden bort** sender til `#aksjetoppen` (`app.py`).
+- **`docs/hjelp.md`** sier i dag at valget i Min liste «står til høyre for
+  tittelen». Det rettes til at det står rett over tabellen (regel 19, hjelpen
+  er levende).
+- **Avtrykkene** i `tests/test_docker.py` regnes på nytt.
+
+### Akseptkriteriene
+
+- **AK1** På oversikten går «Alle» og «Min liste» over tabellen til
+  `#aksjetoppen`, med perioden og sorteringen som før. Delen med id-en har
+  overskriften «Aksjene» og de to knappene i seg, og står før tabellen.
+- **AK2** I nettleseren, ved 1280 og 390 px, i demoen og med basen til den
+  ekte versjonen: etter hoppet til `#aksjetoppen` står overskriften «Aksjene»
+  og begge knappene helt innenfor vinduet, med overskriften øverst, og toppen
+  av tabellen står i vinduet under dem. Det gjelder oversikten og Min liste.
+- **AK3** Kolonnenavnene som sorterer, «Standard rekkefølge» og stjernen som
+  tar raden bort, går til `#aksjetoppen` på oversikten og i Min liste.
+  Kolonnenavnene står loddrett i vinduet etter hoppet, i begge breddene.
+- **AK4** I Min liste står «Alle / Min liste» ikke lenger i `div.listetopp`.
+  De står etter periodevalget og rett over tabellen, og lenkene går til
+  `#aksjetoppen` med perioden og sorteringen som før. Tallene på knappene er
+  som før.
+- **AK5** Min liste uten merkede aksjer har fortsatt knappene, over avsnittet
+  «Ingen aksjer i Min liste ennå».
+- **AK6** Omvisningens steg «Aksjene dine» peker på en del som har knappene
+  «Alle / Min liste» og tabellen i seg. I nettleseren går ringen rundt begge,
+  og knappene står i vinduet når steget vises, ved 1280 og 390 px.
+- **AK7** Hvert anker i en lenke, et skjema eller en omdirigering på
+  oversikten, Min liste, børsometeret, aksjesiden, innstillingene og «Følg en
+  aksje» peker på en id som finnes på siden det går til, i demoen og med basen
+  til den ekte versjonen.
+- **AK8** Periodeknappene (H7 og H8), bryterne (H9, H10 og H12), månedspilene
+  (H11) og stjernen (H4) står i vinduet etter hoppet ved 1280 og 390 px. De
+  holdt før rettingen, og testene vokter at de holder.
+
+## Testene
+
+`tests/test_hoppene_8_36.py`, hver med en docstring som begynner «Ville feilet
+hvis …». Testene i nettleseren bruker Edge eller Chrome uten hode, som
+`tests/test_hjelpefeltet.py`, og bygger demoen og den ekte versjonen under
+`tmp_path` (regel 22). Ingen test gjør nettkall (AD-8). Antallet som feilet
+før rettingen, føres under «Det som ble gjort».
+
+## Bevis
+
+Skjermbilder av demoen etter hvert hopp, i bredt (1280 × 800) og smalt
+(390 × 760) vindu, før og etter rettingen. De ligger utenfor repoet til
+gruppen har sett dem: bildene i `docs/appen/` tas helt til slutt (gruppens
+svar 07.12 kl. 08:45 på spørsmål 5 i 8.34, i `docs/ai-prompts/2026-12-07.md`).
+
+## Det som ikke gjøres
+
+- Ingen endring i tallene, overskriftene eller linja om aksjene som venter:
+  det er 8.34.
+- Notatene og panelet «Mine notater» (H14, H15): bygges om i 8.37.
+- Ingen ny migrasjon, ingen API-kall og ingen modell.
+- Bildene i `docs/appen/` tas ikke på nytt her.
+
+## Spørsmål til gruppen
+
+1. **Sorteringen på smal skjerm (middels).** På en skjerm på 390 px er
+   tabellen bredere enn skjermen. Trykker man på «Signalstyrke» eller
+   «Retning», må man først dra tabellen sidelengs, og etter hoppet står
+   tabellen helt til venstre igjen, så kolonnenavnet man trykket på, er
+   utenfor skjermen. Det følger av gruppens krav om at knappen skal synes
+   etter hoppet også på smal skjerm, og det er ikke rettet her (regel 25).
+   **Forslag:** et lite skript drar tabellen sidelengs når siden er lastet, så
+   den sorterte kolonnen synes. Da står navnene på selskapene utenfor skjermen
+   til man drar tilbake. Uten skript er det som i dag. **Alternativ:** la det
+   stå, fordi styrken og retningen alt står under navnet på smal skjerm
+   (9.18), og si det i `docs/ux-logg.md`.
+2. **Overskriften «Aksjene» i Min liste (lav).** Instruksjonen sier at
+   knappene flyttes ned rett over tabellen, «likt med oversikten». Bygget med
+   overskriften «Aksjene» til venstre for knappene, som på oversikten, uten
+   tall (tallet ved overskriften tas bort i 8.34). **Alternativ:** bare
+   knappene, uten overskrift.
+3. **Sorteringen lander også ved «Aksjene» (lav).** Gruppens svar gjelder
+   «Alle» og «Min liste». Bygget slik at kolonnenavnene, «Standard rekkefølge»
+   og stjernen som tar raden bort, lander på samme sted, så siden ikke flytter
+   seg mellom trykkene, og linja «Sortert på …» synes etter en sortering.
+   **Alternativ:** sorteringen lander på tabellen som før.
+4. **Steget «Tabellen» i omvisningen på oversikten (lav).** Instruksjonen
+   nevner bare «Aksjene dine» i Min liste. Ringen på oversikten står rundt
+   tabellen som før, uten knappene. **Forslag:** la det stå. **Alternativ:**
+   ringen tar med overskriften og knappene der også.
+5. **Stjernen når raden blir stående (lav).** Raden lander helt øverst i
+   vinduet, uten luft over, og kolonnenavnene synes ikke. Stjernen man trykket
+   på, synes. **Forslag:** la det stå.
+
+## Grenser
+
+- Testene gjør ingen nettkall (AD-8). Grenen bruker bare testbaser (regel 22),
+  og arbeidet skjer i en egen worktree.
+- `data/` og `.env` røres ikke. Den ekte versjonen startes ikke og stoppes
+  ikke, og kveldsjobben røres ikke. Demoen for bildene startes på en egen
+  port, ikke 8000.
+
+## Kontroll
+
+- [x] Spesifikasjonen er første commit på grenen
+- [ ] Testene feiler før rettingen
+- [ ] AK1–AK8 har hver minst én test, og testene består etter rettingen
+- [ ] Skjermbilder av demoen, bredt og smalt, før og etter
+- [ ] Avtrykkene i `tests/test_docker.py` er regnet på nytt
+- [ ] `ruff check` og `ruff format --check` er grønne
+- [ ] `uv run pytest` og `uv run pytest --dokumentene` er grønne
+- [ ] Gjennomgangen med fire roller
+- [ ] Spørsmål 1 (middels) er svart på av gruppen (regel 25)
+- [ ] CI er grønn, og PR-en er flettet låst til head-en
