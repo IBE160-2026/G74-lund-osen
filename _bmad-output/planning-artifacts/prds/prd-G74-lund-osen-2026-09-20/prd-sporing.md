@@ -2,7 +2,7 @@
 title: "Sporingen av PRD-en"
 status: aktiv
 created: 2026-11-17
-updated: 2026-12-07T10:59
+updated: 2026-12-07T16:21
 ---
 
 # Sporingen av PRD-en
@@ -54,7 +54,7 @@ stemmer med markørene i `prd.md`, eller hvis en lenke her ikke virker.
 | UJ-1 | §1 | bygget | 9.11 | ingen egen; kravene reisen hviler på, har sine |
 | UJ-2 | §1 | bygget | 9.16 | ingen egen; kravene reisen hviler på, har sine |
 | UJ-3 | §1 | bygget | 9.16 | `tests/test_ki_visning.py` |
-| FR-101 | §4.1 | bygget, en del senere | levert før nedbrytingen; 1.4a, 1.4c, 2.2b, 2.9, 2.9b, 8.0, 8.0c, 8.0e, 8.5, 8.6, 8.15, 8.17 | `tests/test_app.py`, `tests/test_hjelpetekster.py`, `tests/test_hovedindeks.py`, `tests/test_markedsoversikt.py`, `tests/test_min_liste.py`, `tests/test_notater.py`, `tests/test_oversiktsleser.py`, `tests/test_vis_meg_rundt_8_26.py` |
+| FR-101 | §4.1 | bygget, en del senere | levert før nedbrytingen; 1.4a, 1.4c, 2.2b, 2.9, 2.9b, 8.0, 8.0c, 8.0e, 8.5, 8.6, 8.15, 8.17 | `tests/test_aksjer_som_venter_8_34.py`, `tests/test_app.py`, `tests/test_hjelpetekster.py`, `tests/test_hovedindeks.py`, `tests/test_markedsoversikt.py`, `tests/test_min_liste.py`, `tests/test_notater.py`, `tests/test_oversiktsleser.py`, `tests/test_vis_meg_rundt_8_26.py` |
 | FR-102 | §4.1 | bygget | levert før nedbrytingen; 8.5, 8.11, 8.15, 8.17 | `tests/test_ferdige_lister.py`, `tests/test_markedsoversikt.py`, `tests/test_min_liste.py` |
 | FR-103 | §4.1 | bygget | levert før nedbrytingen; 8.0c, 8.12, 8.15 | `tests/test_app.py`, `tests/test_hjelpetekster.py`, `tests/test_markedsoversikt.py`, `tests/test_utseende.py` |
 | FR-104 | §4.1 | bygget | 2.9, 2.9b, 2.9c, 8.4 | `tests/test_app.py`, `tests/test_hovedindeks.py`, `tests/test_periodevalget_oversikten.py` |
@@ -69,7 +69,7 @@ stemmer med markørene i `prd.md`, eller hvis en lenke her ikke virker.
 | FR-201 | §4.2 | bygget | levert før nedbrytingen; 2.9c, 8.0c, 8.2c, 8.5, 8.7, 8.14, 8.16, 8.18 | `tests/test_app.py`, `tests/test_demo.py`, `tests/test_perioder.py` |
 | FR-202 | §4.2 | bygget | levert før nedbrytingen; 8.7, 8.16 | `tests/test_demo.py`, `tests/test_sjekk_2_og_3_i_grafen_8_7.py` |
 | FR-203 | §4.2 | bygget, en del senere | 2.10, 5.2, 6.5, 7.2, 8.4, 8.5 | `tests/test_historikken.py`, `tests/test_investorsiden.py` |
-| FR-204 | §4.2 | bygget | levert før nedbrytingen `[ADOPTED 2026-09-21]`, commit `076bb12` og `6888012` | `tests/test_aksjedetalj.py`, `tests/test_app.py`, `tests/test_boersometer.py`, `tests/test_docker.py` |
+| FR-204 | §4.2 | bygget | levert før nedbrytingen `[ADOPTED 2026-09-21]`, commit `076bb12` og `6888012` | `tests/test_aksjedetalj.py`, `tests/test_aksjer_som_venter_8_34.py`, `tests/test_app.py`, `tests/test_boersometer.py`, `tests/test_docker.py` |
 | FR-205 | §4.2 | senere | 8.4 | ingen |
 | FR-206 | §4.2 | bygget | 8.8 | `tests/test_signaldager.py` |
 | FR-207 | §4.2 | senere | 8.18 | ingen |

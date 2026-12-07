@@ -23,6 +23,15 @@
     <p class="tidligere-dag" role="note">Siden viser {{ detalj.dato|ukedag }} {{ detalj.dato|dato }}, ikke siste børsdag. <a href="/aksje/{{ detalj.aksje.symbol }}">Tilbake til siste børsdag</a></p>
   {% endif %}
 
+  {#- Story 8.34 (gruppens svar 07.12 kl. 08:45, GT5): en aksje som er tatt ut
+      med kurser og følges på nytt, venter på hentingen, og raden i tabellen
+      sier det. Siden sier det samme med én setning øverst, fordi grafen og
+      sjekkene under er fra kursene som ble hentet sist. Demoen henter
+      ingenting, og sier det. #}
+  {% if venter_paa_henting %}
+    <p class="tidligere-dag venter-linje" role="note"><strong>Venter på henting</strong>: {{ detalj.aksje.navn }} følges på nytt, og siden viser kursene som ble hentet sist, {% if eksempeltall %}fordi demoen ikke henter nye.{% else %}til nye kommer ved neste henting, tidligst {{ oensket_hentes() }}.{% endif %}</p>
+  {% endif %}
+
   {#- Story 8.0d, PR 3: merkene over h1, og overskriften med markering når
       aksjen skilte seg ut (beslutning 7). Ellers bare navnet. #}
   <div class="merkene">

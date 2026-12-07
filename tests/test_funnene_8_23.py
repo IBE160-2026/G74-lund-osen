@@ -91,16 +91,21 @@ class TestSorteringenBlirVedTabellen:
 
 
 class TestOverskriftenIMinListe:
-    """Tillegg 1 (gruppens funn kl. 14:15): overskriften stemmer med tabellen."""
+    """Tillegg 1 (gruppens funn kl. 14:15): overskriften stemmer med tabellen.
+    Story 8.34 (gruppens ønske 07.12 kl. 00:50): overskriften handler om Min
+    liste, også med «Alle»; før sto «7 av 15 skilte seg ut fredag, 3 av dem i
+    Min liste»."""
 
     def test_med_alle_staar_begge_tallene(self, klient):
-        """Ville feilet hvis overskriften med «Alle» bare talte Min liste, mens
-        tabellen viser alle. BRFE skilte seg ut og er i lista i demoen."""
-        assert '<h1 class="overskrift"><mark>7 av 15</mark> skilte seg ut fredag, 3 av dem i Min liste</h1>' in _html(
+        """Navnet er fra 8.23, da overskriften med «Alle» hadde to tall, og
+        står i vedlegget i kvalitetssikring.md, så det er beholdt. Etter story
+        8.34 prøver testen det motsatte: ville feilet hvis overskriften med
+        «Alle» talte alle aksjene og ikke bare Min liste. BRFE skilte seg ut og er i lista i demoen."""
+        assert '<h1 class="overskrift"><mark>3 av 5 i Min liste</mark> skilte seg ut fredag</h1>' in _html(
             klient, "/min-liste?vis=alle"
         )
         _merk(klient, "BRFE", "fjern", "/min-liste?vis=alle")
-        assert "<mark>7 av 15</mark> skilte seg ut fredag, 2 av dem i Min liste" in _html(klient, "/min-liste?vis=alle")
+        assert "<mark>2 av 4 i Min liste</mark> skilte seg ut fredag" in _html(klient, "/min-liste?vis=alle")
 
     def test_med_min_liste_som_foer(self, klient):
         """Ville feilet hvis overskriften med «Min liste» ble endret."""
@@ -489,9 +494,9 @@ class TestEtterGjennomgangen:
                 "('folg', 'XTEST', 'Eksempelselskap', 'Energi', '2026-10-13T12:00:00+00:00')"
             )
         # Story 8.26: navnet og merkene, så et skilletegn for skjermleseren
-        # og linja med symbolet.
+        # og linja med symbolet. Story 8.34: navnet er en lenke.
         assert re.search(
-            r'Eksempelselskap <span class="egenmerke">Egen</span>( <span class="utenformerke">[^<]*</span>)?'
+            r'Eksempelselskap</a> <span class="egenmerke">Egen</span>( <span class="utenformerke">[^<]*</span>)?'
             r'<span class="skjult">, </span><span class="linje">XTEST · ',
             _html(klient, "/"),
         )

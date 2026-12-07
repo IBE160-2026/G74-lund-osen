@@ -480,8 +480,8 @@ class RadUtenData:
     ikke_vurdert: bool = False
     sjekker: tuple = ()
     retning: Retningsvisning = UKJENT_RETNING
-    # Story 8.26 (tillegg 3): aksjen venter på hentingen og har ingen
-    # aksjeside ennå, så navnet er ikke en lenke.
+    # Story 8.26 (tillegg 3): aksjen venter på hentingen. Story 8.34: den
+    # har en aksjeside som sier det, så navnet er en lenke som de andre.
     venter: bool = False
 
 
@@ -501,6 +501,61 @@ def rader_som_venter(oensker: list[tuple[str, str, str]], i_lista: set[str]) -> 
     ]
 
 
+def har_kurs(serie: list[Kursrad], dag: date) -> bool:
+    """Om aksjen har kurs for dagen. Story 8.34 (gruppens svar 06.12 kl.
+    22:52): tellingen bak «x av N gikk bedre enn indeksen» (hovedindeks.py),
+    som overskriften på oversikten også bruker, så de to tallene er like for
+    siste børsdag og med «Vis dagen» (gruppens svar 07.12 kl. 08:45, GT3)."""
+    return any(rad.dato == dag for rad in serie)
+
+
+@dataclass(frozen=True)
+class MaalteAksjer:
+    """Story 8.34 (gruppens svar 06.12 kl. 22:52): hvor mange aksjer som ble
+    målt dagen siden viser, og hvorfor det er færre enn appen følger. maalt
+    er M i «N av M aksjer skilte seg ut», foelger er aksjene i lista og dem
+    som venter på hentingen, altså radene i tabellen («Tabellen har N
+    aksjer.»), og forklaring er linja under overskriften, None
+    når alt er målt."""
+
+    maalt: int
+    foelger: int
+    venter: int
+    mangler_kurs: int
+    forklaring: str | None
+
+
+def maalte_aksjer(serier: list[list[Kursrad]], dag: date | None, venter: int = 0) -> MaalteAksjer:
+    """Teller aksjene som ble målt dagen siden viser - story 8.34. serier er
+    kursserien for hver aksje i lista, tom for en aksje uten kurser, og venter
+    er antallet aksjer som venter på hentingen etter «Følg». En aksje er målt
+    når den har kurs for dagen (har_kurs), samme telling som «x av
+    N gikk bedre enn indeksen», så de to tallene er like når serier er aksjene
+    i lista og dag er siste børsdag. Følger appen
+    flere enn de målte, sier forklaringen hvorfor, med grunnene som ikke er
+    0: «Tabellen har 16 aksjer. 2 har ikke tall fredag: 1 venter på henting,
+    1 mangler kurs.» Regelen står bare her, så oversikten og andre sider som
+    viser tallene, sier det samme."""
+    maalt = sum(har_kurs(serie, dag) for serie in serier) if dag is not None else 0
+    mangler_kurs = len(serier) - maalt
+    foelger = len(serier) + venter
+    grunner = [
+        f"{antall} {grunn}"
+        for antall, grunn in ((venter, "venter på henting"), (mangler_kurs, "mangler kurs"))
+        if antall
+    ]
+    forklaring = None
+    if grunner and dag is not None:
+        # Gruppens svar 07.12 kl. 08:45 (GT4, BL2): «Tabellen har 16 aksjer.»,
+        # ikke «Appen følger 16.», som sprikte med «appen følger 15 nå, 16
+        # etter neste henting» under tabellen og kunne leses som «16.1».
+        aksjer = "aksje" if foelger == 1 else "aksjer"
+        forklaring = (
+            f"Tabellen har {foelger} {aksjer}. {foelger - maalt} har ikke tall {ukedag(dag)}: {', '.join(grunner)}."
+        )
+    return MaalteAksjer(maalt, foelger, venter, mangler_kurs, forklaring)
+
+
 def sidens_tidsstempel(rader: list[Rad]) -> datetime | None:
     """Det eldste sist_hentet blant radene som vises (FR-101).
 
@@ -518,6 +573,11 @@ def sidens_dato(rader: list[Rad]) -> date | None:
     er»): siden skal aldri se ferskere ut enn den er, og datoen skal ikke
     avhenge av sorteringen. Foer 8.0 sto datoen til den foerste raden, altsaa
     den med sterkest signal. None uten rader.
+
+    Story 8.34 (gruppens svar 07.12 kl. 08:45, GT2): overskriften og linja
+    under på oversikten bruker ikke lenger denne, men tabellens siste dag,
+    den tallene og forklaringslinja gjelder (app.sidens_siste). Regelen
+    gjelder fortsatt kursdagen bak «nye kurser fra …» i stripa.
     """
     return min((rad.dato for rad in rader), default=None)
 
