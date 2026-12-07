@@ -246,7 +246,8 @@ development_status:
   # 2026-12-06: flettet i 34fd1ce1 etter gruppens svar 05.12 kl. 21:55.
   8-33-angre-ved-hver-som-fjernes: done
   # Story 8.34 (2026-12-06, gruppens svar 05.12 kl. 14:16 og 15:10 og 06.12 kl. 18:00 og 22:52): en aksje som venter, faar en aksjeside, og tallene teller det som er maalt.
-  8-34-aksjer-som-venter: review
+  # 2026-12-07: flettet i bdb68971.
+  8-34-aksjer-som-venter: done
   # Story 8.35 (2026-12-07, gruppens svar 07.12 kl. 01:12 og 01:25): demoen starter med 18 aksjer. Delt ut av 8.34; de tre spoersmaalene som stoppet den, er svart paa 07.12 kl. 08:45, og den bygges etter at 8.34 er flettet.
   # 2026-12-07: spesifikasjonen er skrevet, og storyen bygges paa grenen story-8-35-demoen-med-18.
   8-35-demoen-med-18-aksjer: review

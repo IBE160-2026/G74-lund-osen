@@ -2,7 +2,7 @@
 title: 'Story 8.34: en aksje som venter på henting, får en aksjeside, og tallene teller bare det som er målt'
 type: 'feature'
 created: '2026-12-06'
-status: 'review'
+status: 'done'
 route: 'dispatch'
 baseline_commit: 'fc11d6fa'
 context:
@@ -955,4 +955,8 @@ flettingen; hvert er bygget slik svaret eller forslaget sier):
 - [x] Gjennomgangen med fire roller er tatt (07.12): 1 høy, 7 på middels og 13 lave; den høye er rettet
 - [x] GT2, GT3, GT4, GT5, AK1 og AK2 (middels) er svart på av gruppen (regel 25): svaret 07.12 kl. 08:45, og GT2–GT5 er rettet
 - [x] Svarene 07.12 kl. 08:45 er ført ved spørsmålene, og rettingene har tester som feilet før rettingen (28 av 95)
-- [ ] CI er grønn, og PR-en er flettet låst til head-en
+- [x] CI er grønn, og PR-en er flettet låst til head-en (`bdb68971`, 07.12 kl. 11:44)
+
+## Flettet 07.12
+
+PR #198 er squash-flettet i `bdb68971` mandag 07.12 kl. 11:44, låst til head-en `d188e29b` (main flettet inn i grenen), etter instruksjonene 06.12 kl. 22:14, 22:15 og 22:54 i `docs/ai-prompts/2026-12-06.md` og beskjedene og svarene 07.12 i `docs/ai-prompts/2026-12-07.md`, sist gruppens svar kl. 08:45 på de seks spørsmålene på middels. CI var grønn i alle fire jobbene (run 47801403209). En aksje som venter på henting, har en aksjeside og lenke på navnet. Overskriften på oversikten og i Min liste teller bare aksjene som ble målt tabellens siste dag, samme mengde som hovedindeksen, også med «Vis dagen», og en forklaringslinje («Tabellen har 16 aksjer. 2 har ikke tall fredag: …») står bare når tallene er ulike. «Aksjene» har ikke lenger et tall, og «Dine egne aksjer» sier «appen følger 15 nå, 16 etter neste henting» når lista endres ved hentingen. Gjennomgangen med fire roller hadde 1 høyt funn, 7 på middels og 13 lave: det høye og fem på middels er rettet, og AK1 og AK2 står etter gruppens svar. Ingen migrering. Bildene i `docs/appen/` er ikke tatt på nytt (gruppens svar 07.12 kl. 01:13 og 08:45), og de nye tekstene er prøvd gjennom testene, ikke sett i en nettleser. Demoen med 18 aksjer er story 8.35. Storyen ble bygget av egne byggeagenter etter spesifikasjonen.
