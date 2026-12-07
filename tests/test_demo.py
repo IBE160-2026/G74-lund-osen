@@ -661,8 +661,13 @@ class TestStory80eIDemoen:
         assert tabell.deler == ["Skilte seg ut", "Øvrige aksjer"]
         deler = _deler(html)
         assert deler["Skilte seg ut"] and deler["Øvrige aksjer"]
+        # Vakten (TH4 i gjennomgangen av 8.35, 08.12): de tre radene under
+        # «Dine egne aksjer» har tre celler og ingen kolonne for
+        # signalstyrken, og Varde Systemer har «– for kort historikk» der i
+        # stedet for et tall. De andre 17 av de 21 radene har en vurdering.
         vurdert = [rad[3] for rad in tabell.rader if len(rad) > 3 and rad[3][:1].isdigit()]
-        assert vurdert
+        assert [len(rad) for rad in tabell.rader if len(rad) <= 3] == [3, 3, 3]
+        assert len(tabell.rader) == 21 and len(vurdert) == 17
         for celle in vurdert:
             assert re.fullmatch(r"\d av 3 T (\+1|0|-1) B (\+1|0|-1) I (\+1|0|-1)( skilte seg ut)?", celle), celle
         assert "background: var(--fyll)" in _regel(_stil(html), ".pille.tre-av-tre")
