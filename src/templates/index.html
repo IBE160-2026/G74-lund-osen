@@ -169,8 +169,8 @@
         siste børsdag, med markeringen fra oversikten (designregler §4), når
         noe er merket og vurdert. N er de merkede blant «Skilte seg ut», og M
         alle de merkede med en rad. Gjennomgangen (BH2): bare når minst én
-        merket aksje er vurdert. Valget «Alle / Min liste» står til høyre
-        for tittelen på bred skjerm, og under på smal. #}
+        merket aksje er vurdert. Valget «Alle / Min liste» sto til høyre
+        for tittelen til story 8.36, og står nå rett over tabellen. #}
     <div class="listetopp">
     {#- Story 8.34 (gruppens ønske 07.12 kl. 00:50): overskriften handler om
         Min liste, også med «Alle» valgt (før, fra 8.23: «7 av 15 skilte seg
@@ -222,6 +222,9 @@
       </nav>
     </div>
     {% if not vist_tabell %}
+      {#- Uten tabell slutter #aksjene-dine her, etter avsnittet. Med tabell
+          slutter den etter tabellen, lenger ned («#aksjene-dine i Min liste
+          slutter her»). Åpningen står rett over, én gang. #}
       <p class="tom-liste" id="aksjene">Ingen aksjer i Min liste ennå. Trykk på stjernen ☆ foran et selskap, under «Alle» her eller i markedsoversikten, for å legge det i Min liste.</p>
     </div>
     {% endif %}
@@ -414,7 +417,10 @@
       {% endif %}
     </table>
     </div>
-    {#- Story 8.36: #aksjene-dine i Min liste slutter her. #}
+    {#- Story 8.36: #aksjene-dine i Min liste slutter her. Den åpnes i
+        delen for Min liste over, med <div id="aksjene-dine">, når siden har
+        rader. Uten tabell er den alt lukket der, etter avsnittet «Ingen
+        aksjer i Min liste ennå», og denne linja nås ikke. #}
     {% if aktiv == "min_liste" %}</div>{% endif %}
   {% endif %}
   {% if rader %}

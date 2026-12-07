@@ -585,12 +585,13 @@ td .justeringsdag { display: block; font-size: 12px; font-weight: 400; color: va
 :where(.side-oversikt) a.visknapp[aria-current="true"] { background: var(--fyll); color: var(--hvit); }
 :where(.side-oversikt) a.visknapp:focus-visible { outline: 3px solid var(--blekk); outline-offset: 2px; }
 /* Story 8.2b, d (U59, U69): tittelen og valget på samme linje, valget til
-   høyre, og under hverandre når det ikke er plass. */
+   høyre, og under hverandre når det ikke er plass. Story 8.36: i Min liste
+   står valget ikke lenger i .listetopp, men i .aksjetopp rett over tabellen,
+   som på oversikten, så reglene for nav.visvalg i .listetopp er tatt bort. */
 :where(.side-oversikt) .listetopp, :where(.side-oversikt) .aksjetopp { display: flex; flex-wrap: wrap; align-items: center;
                                     justify-content: space-between; gap: 8px 24px; }
 :where(.side-oversikt) .listetopp h1 { flex: 1 1 20rem; min-width: 0; margin: 0 0 0.5rem; }
-:where(.side-oversikt) .listetopp nav.visvalg { flex: none; }
-:where(.side-oversikt) .listetopp nav.visvalg, :where(.side-oversikt) .aksjetopp nav.visvalg { margin: 0 0 1rem; }
+:where(.side-oversikt) .aksjetopp nav.visvalg { margin: 0 0 1rem; }
 :where(.side-oversikt) .aksjetopp { margin: 0 0 4px; }
 :where(.side-oversikt) h2.aksjetittel { font-family: "Newsreader", Georgia, serif; font-size: 28px; font-weight: 600; color: var(--blekk);
                          margin: 0 0 1rem; display: flex; align-items: center; gap: 10px; }
