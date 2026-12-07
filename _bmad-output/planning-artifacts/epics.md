@@ -5406,6 +5406,26 @@ Som **bruker som har satt en aksje til å fjernes** vil jeg kunne angre det ved 
 
 *Lagt til 2026-12-06:* 8.33 er flettet. PR #195 er squash-flettet i `34fd1ce1` 06.12 kl. 00:31, låst til head-en `68992544`, etter instruksjonen 05.12 kl. 20:09 og gruppens svar kl. 21:55 i `docs/ai-prompts/2026-12-05.md`. CI var grønn i alle fire jobbene (run 47581973284), med 7000 bestått og 101 hoppet over i jobben `pytest`. Gjennomgangen med fire roller hadde 1 på middels (GT1), som gruppen svarte på: teksten i avvisningen ved taket er rettet her, og «Angre alle» blir en egen story, der GT2, GT3, GT4 og AK1 også tas. Bildene i `docs/appen/` står uten å være tatt på nytt, etter gruppens svar. Ingen migrering. Storyen ble bygget av en egen byggeagent etter spesifikasjonen.
 
+### Story 8.37: Ombyggingen av notatene
+
+*Lagt til 2026-12-07, etter instruksjonen kl. 00:44 og gruppens svar kl. 00:48 (`docs/ai-prompts/2026-12-07.md`). Rådet anbefalte svarene.* Bakgrunnen er U145 og U146 i `docs/ux-logg.md`, fra brukertest 2. Spesifikasjonen står i `_bmad-output/implementation-artifacts/spec-8-37-ombyggingen-av-notatene.md`. **Ikke bygget:** spesifikasjonen stopper med 21 spørsmål til gruppen, hvert med et forslag og en grad, og storyen bygges først når de er besvart. Numrene 8.34, 8.35 og 8.36 er i bruk på andre grener.
+
+Som **bruker som skriver ned hva jeg tenker om en aksje** vil jeg ha ett kort per aksje der jeg kan legge til en linje senere, og se signalet den dagen jeg skrev og signalet nå, så jeg kan komme tilbake og se hva som skjedde etterpå, uten knapper jeg ikke forstår.
+
+**Oppfyller:** gruppens svar 03.12 kl. 22:38–22:41, 05.12 kl. 15:52–15:54 og 07.12 kl. 00:48, U145, U146 · **Berører:** FR-208 og FR-209, som endres ved byggingen, med Endret-linjer i `prd-endringslogg.md` · **Begrenses av:** AD-3, AD-7, AD-8, NFR-06, regel 22, en ny migrasjon (0017), ingen API-kall og ingen modell
+
+**Kontroll — hva testen ser etter:**
+- Ingen side har «Noter et tenkt kjøp» eller «Noter et tenkt salg», de to rutene gir 404, og en aksje fjernes uten spørsmålet om et åpent tenkt kjøp
+- Skjemaet for et nytt notat har «Lagre notatet» og «Lagre og følg med», på aksjesiden og i panelet. «Lagre og følg med» lagrer notatet og gir aksjen stjerne i Min liste i samme transaksjon
+- Notatene på samme aksje står i ett kort. «Legg til» gir en ny linje med dato, teksten i det første notatet er uendret, og «Etterpå» regnes fra det første notatet
+- Ved hver linje står signalet som er lagret for dagen, med merkene fra «Signalet dag for dag», og nederst står «Signalet nå:». Signalet leses og regnes aldri
+- «Slett» spør først og sletter notatet med linjene
+- Migreringen: hver tekst, dato og hvert tidspunkt fra `notat` finnes nøyaktig én gang etterpå, prøvd på en oppdiktet base i `tmp_path` og aldri mot `data/db/ose.db`
+- Omvisningens steg «Mine notater» åpner panelet og lukker det igjen, og stegene har tekstene gruppen ga
+- **Ville feilet hvis:** en knapp for tenkt kjøp sto igjen, «Lagre og følg med» lagret notatet uten stjernen, en linje endret den første teksten eller dagen «Etterpå» regnes fra, signalet ble regnet av kursene, «Slett» lot linjene stå, eller migreringen mistet et notat
+
+**Avhenger av:** 8.21, 8.24, 8.27, 8.3, 2.17, 9.18. **Én økt:** nei. Spesifikasjonen foreslår tre deler (8.37a, 8.37b og 8.37c), og gruppen avgjør.
+
 ---
 
 ## Epic 9: Dokumentasjon av prosessen

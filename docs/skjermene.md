@@ -2,12 +2,12 @@
 title: "Skjermene i OSE Signal"
 status: aktiv
 created: 2026-11-22
-updated: 2026-12-06T19:16
+updated: 2026-12-07T08:52
 ---
 
 # Skjermene i OSE Signal
 
-Siden har 10 epics, 166 storyer og 53 bilder. 42 av storyene har ett eller to bilder. De andre har én linje: hvorfor storyen ikke har skjerm, eller hvilket bilde som viser det den ga. Alle bildene er fra demoen, med oppdiktede selskaper og kurser («Eksempeltall»), ikke data fra Oslo Børs. De er 1280 px brede og tatt 22.11 av koden på main etter story 9.25 (`c0192467`), av hele siden eller av delen storyen ga. Et utsnitt av en del har 16 px over og under, så kanten av delene ved siden av kan synes.
+Siden har 10 epics, 167 storyer og 53 bilder. 42 av storyene har ett eller to bilder. De andre har én linje: hvorfor storyen ikke har skjerm, eller hvilket bilde som viser det den ga. Alle bildene er fra demoen, med oppdiktede selskaper og kurser («Eksempeltall»), ikke data fra Oslo Børs. De er 1280 px brede og tatt 22.11 av koden på main etter story 9.25 (`c0192467`), av hele siden eller av delen storyen ga. Et utsnitt av en del har 16 px over og under, så kanten av delene ved siden av kan synes.
 
 Bildene viser appen slik den er nå, så et bilde kan også vise det senere storyer la til, for eksempel knappene øverst, «i ettertid» og den rikere KI-teksten. Teksten under sier hva storyen ga, og nevner det senere der det kan forveksles.
 
@@ -674,6 +674,10 @@ Ingen ny skjerm: linja «Halvfet og strek» i «Slik leser du tabellen» og rade
 ### 8.33 «Angre» ved hver aksje som står som «Fjernes ved hentingen»
 
 Ingen ny skjerm: knappen «Angre» står i kortene per bransje i Min liste bare ved en aksje som fjernes, og demoen har ingen slik aksje, så bildene viser det samme som før. [Spesifikasjonen](../_bmad-output/implementation-artifacts/spec-8-33-angre-ved-hver-som-fjernes.md)
+
+### 8.37 Ombyggingen av notatene
+
+Ikke bygget: spesifikasjonen er skrevet 07.12 og stopper med spørsmål til gruppen, og storyen bygges først når de er besvart. [Spesifikasjonen](../_bmad-output/implementation-artifacts/spec-8-37-ombyggingen-av-notatene.md)
 
 ## Epic 9: Dokumentasjon av prosessen
 
