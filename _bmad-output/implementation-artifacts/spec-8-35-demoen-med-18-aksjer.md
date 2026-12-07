@@ -413,6 +413,41 @@ til etter kjøringene, og er det eneste som er endret siden.
   by Runner of type hosted even after multiple attempts»), så kjøringen står
   som feilet. Avtrykket av de fire nye seriene er dermed likt på Linux.
 
+### Etter svarene 07.12 kl. 20:55 og 21:00
+
+Gruppens svar står ordrett i `docs/ai-prompts/`, i dagsfila for dagen de
+føres. Svaret kl. 21:00 går foran svaret kl. 20:55 der de spriker: teksten
+øverst er den godkjente fra kl. 08:45 (`valg.FULL`), ikke en ny setning.
+`origin/main` med 8.36 (`688775b2`) er flettet inn først (`6be4b1de`).
+
+- **Spørsmål 1:** ingenting endres. Varde Systemer er eksempelet på for kort
+  historikk, og 17 av 18 har signal.
+- **Spørsmål 2:** `DEMO_FOR_HAAND` i `src/hjelpetekster.py` er setningen «I
+  demoen er noen av tekstene skrevet for hånd, og merket slik.» I demoen
+  står den sist i stegene «Børsdagen kort fortalt» og «Signalet forklart»,
+  både i «Vis meg rundt» og i hele omvisningen, og som et eget avsnitt i
+  hjelpen bak «?» ved de to delene (`index.html` og `aksje.html`). Den ekte
+  versjonen har den ikke. Hjelpetekstene selv er ikke endret, så grensen på
+  50 ord for dem står.
+- **Følgen av 18 fra start, i begge versjonene:** `folg.html` viser søket,
+  filteret, sorteringen og lista også når lista er full. Øverst står
+  `valg.FULL` og under den lenken «Dine egne aksjer» til
+  `/#dine-egne-aksjer`. Ved hver rad står «Lista er full» der «Følg» sto.
+  Et avvist forsøk viser samme tekst én gang, som varsel (`role="alert"`),
+  ikke i tillegg i den røde feillinja. «Vis meg rundt» står på siden også
+  med full liste. Et bytte fra Min liste går som før.
+- **Omvisningen:** `FOLG_STEGET_DEMO` er borte. `rundturer()` og
+  `omvisningen()` har fått `full`, som `app.py` setter når appen følger
+  `TAK` aksjer, og da er steget «Følg en aksje» den første setningen fulgt
+  av `valg.FULL`. Stegene «Følg en aksje» og «Søk» virker dermed i demoen
+  med 18 aksjer, og antallet steg er som før.
+- **De fem lave (spørsmål 3, 4, 5, 7 og 8)** er godtatt som foreslått.
+- **Testene** er skrevet før rettingen (`906cb53f`), i storyfila. Rettingen
+  er `02ab9dba`. To eldre tester som låste at søket er borte med full
+  liste, er snudd (`test_omvisningen_8_25.py` og `test_vis_meg_rundt_8_9.py`).
+- **`docs/hjelp.md`** følger sidene.
+- **Nye spørsmål:** 9, 10 og 11, alle lave.
+
 ## Det som ikke gjøres
 
 - **Bildene i `docs/appen/` og `docs/skjermene/` tas ikke.** De viser demoen
@@ -442,6 +477,9 @@ Hvert spørsmål har et forslag og en grad. Et funn på middels eller over står
    gi Varde hele serien: da forsvinner eksempelet, én tekst til må skrives
    for hånd, og demoindeksen endres for dagene før de 30 (ikke prøvd om de 13
    tekstene da står). **Bygget som forslaget; Varde er ikke endret.**
+   *Svar 07.12 kl. 20:55 (gruppens svar, rådet anbefalte det):* Varde
+   Systemer står som eksempelet på for kort historikk; 17 av 18 med signal
+   er riktig. Ingenting endres.
 2. **Hjelpen og omvisningen sier «skrevet av en språkmodell, merket «Laget
    av KI»» også der teksten er skrevet for hånd (middels, åpent).** Steget
    «Børsdagen kort fortalt» på oversikten, steget «Signalet forklart» på
@@ -452,14 +490,20 @@ Hvert spørsmål har et forslag og en grad. Et funn på middels eller over står
    demoen er noen av tekstene eksempler skrevet for hånd, og merket sier
    det.» **Ikke bygget:** ordlyden er ikke gruppens, og svaret kl. 01:35
    holder omvisningen til det som trengs for at ingen venter.
+   *Svar 07.12 kl. 20:55 (gruppens svar, rådet anbefalte det):* i demoen får
+   hjelpen og omvisningen én setning: «I demoen er noen av tekstene skrevet
+   for hånd, og merket slik.» Bare i demoen, med test. **Bygget 07.12 kl. 22:41:**
+   se «Etter svarene 07.12 kl. 20:55 og 21:00».
 3. **De tre egne har ingen investorside i demoen (lav).** De 15 har en side
    med en tegning laget av KI; de tre har ingen, og boblen står derfor ikke
    på aksjesiden deres. *Forslag:* la det stå. Alternativet er tre sider til
    med tegninger, som må lages av en modell. Bygget som forslaget.
+   *Svar 07.12 kl. 20:55:* godtatt som foreslått.
 4. **De tre egne har ikke stjerne i Min liste (lav).** I den ekte versjonen
    gir «Følg» stjernen med en gang (8.26), og brukeren kan ta den bort.
    Demoen starter med de fem stjernene fra 8.3. *Forslag:* la det stå, så
    Min liste viser fem som hjelpen og bildene sier. Bygget som forslaget.
+   *Svar 07.12 kl. 20:55:* godtatt som foreslått.
 5. **Ordlyden i steget «Følg en aksje» i demoen (lav).** «Her velger du en
    aksje fra Oslo Børs som appen skal hente og vurdere. Demoen starter med
    18 aksjer, som er taket. Fjern en under «Dine egne aksjer», eller bytt ut
@@ -468,6 +512,11 @@ Hvert spørsmål har et forslag og en grad. Et funn på middels eller over står
    stå, eller gi en annen ordlyd; teksten står ett sted i
    `src/hjelpetekster.py`. Steget «Søk» vises ikke med full liste, fordi
    søkefeltet ikke står der.
+   *Svar 07.12 kl. 20:55 og 21:00:* godtatt som foreslått, men ordlyden
+   følger nå svaret kl. 21:00: én tekst overalt, og omvisningen bruker samme
+   tekst som siden. Steget har ingen egen variant for demoen lenger, og
+   steget «Søk» vises også med full liste. Ordlyden i steget erstattes
+   uansett av den nye omvisningen (8.37c).
 6. **Bildene i `docs/appen/` og `docs/skjermene/` er gamle til de tas på
    nytt (middels, svart).** De tre testene som vokter bildene i
    `docs/appen/` (`test_bildet_tas_paa_nytt_naar_oversikten_endres`,
@@ -485,11 +534,33 @@ Hvert spørsmål har et forslag og en grad. Et funn på middels eller over står
    KI. Regelforklaringen over er det signalet bygger på.» Den andre
    setningen er den som følger «Laget av KI.» i dag. Linja «Modell: …» står
    ikke ved en tekst skrevet for hånd. *Forslag:* la det stå.
+   *Svar 07.12 kl. 20:55:* godtatt som foreslått.
 8. **Tekstene fra eksempelskriveren i 10.10 står fortsatt som «Laget av KI»
    (lav).** Modellnavnet «eksempeltekst» (`ki_eksempel.py`) finnes ikke i
    demofilene i dag, men kommandoen `demo_ki.py --eksempel` kan lage slike
    rader, og siden ville da si «Laget av KI» og «Modell: eksempeltekst,
    lokal». *Forslag:* en egen sak; ikke rørt her.
+   *Svar 07.12 kl. 20:55:* godtatt som foreslått.
+9. **Lenken til «Dine egne aksjer» står på en egen linje under teksten
+   (lav, nytt 07.12 kl. 22:41).** Svaret kl. 21:00 sier at teksten står øverst «med
+   lenke til «Dine egne aksjer»» og at ingen ny setning skal til. Lenken er
+   bygget som en egen linje rett under teksten, med lenketeksten «Dine egne
+   aksjer», ikke som en lenke inne i setningen. Grunnen: eldre tester, blant annet i
+   `test_aksjer_som_venter_8_34.py` og `test_vis_meg_rundt_8_26.py`,
+   kjenner igjen full liste på at `<p class="full">` har teksten uavbrutt.
+   *Forslag:* la det stå, eller si fra om lenken skal stå inne i setningen;
+   da rettes de testene med.
+10. **En adresse med en aksje viser lista når lista er full (lav, nytt
+    07.12 kl. 22:41).** `/folg?kode=…` viste før bare teksten om full liste. Nå viser
+    den teksten, søket og lista, som `/folg`, også etter et avvist forsøk.
+    Et bytte (`?bytt=…`) går som før. *Forslag:* la det stå.
+11. **Steget «Følg en aksje» har teksten om full liste også i den ekte
+    versjonen (lav, nytt 07.12 kl. 22:41).** Svaret kl. 21:00 sier «én tekst overalt»,
+    og følgen av 18 fra start gjelder begge versjonene. Steget følger lista:
+    med 18 aksjer har det teksten siden viser, og med en ledig plass bare
+    den første setningen, i begge versjonene. I demoen betyr det at steget
+    ikke lenger sier at lista er full etter at brukeren har fjernet en.
+    *Forslag:* la det stå til den nye omvisningen (8.37c).
 
 ## Grenser
 
@@ -508,6 +579,6 @@ Hvert spørsmål har et forslag og en grad. Et funn på middels eller over står
 - [x] `docs/hjelp.md` sier hva demoen har
 - [x] Avtrykkene i `tests/test_docker.py` er regnet på nytt, uten nye bilder
 - [x] `ruff check` og `ruff format --check` er grønne (`tests/test_ruff.py` besto kl. 16:12–16:14)
-- [ ] Spørsmål 1 og 2 (middels) er svart på av gruppen (regel 25)
+- [x] Spørsmål 1 og 2 (middels) er svart på av gruppen (regel 25): svarene 07.12 kl. 20:55 og 21:00
 - [x] `uv run pytest` og `uv run pytest --dokumentene` er kjørt (7265 og 3589 bestått på `ac9ca677`)
 - [ ] CI er grønn på PR-en, som er et utkast og ikke flettes her
