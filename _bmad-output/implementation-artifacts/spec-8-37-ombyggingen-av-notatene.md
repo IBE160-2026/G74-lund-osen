@@ -2,7 +2,7 @@
 title: 'Story 8.37: Ombyggingen av notatene'
 type: 'feature'
 created: '2026-12-07'
-updated: '2026-12-07T10:52'
+updated: '2026-12-07T16:21'
 status: 'in-progress'
 route: 'dispatch'
 baseline_commit: '947eaed5'
@@ -795,3 +795,105 @@ ført. Tallet står i PR-en.
 - Datoen for svarene kl. 23:27, 23:28, 23:30 og 23:36 står ikke i
   instruksjonen.
 - De eldre testene er talt med `grep`, ikke lest én for én.
+
+## 8.37a: det som ble gjort (07.12)
+
+Bygget på grenen `story-8-37a-tenkt-kjoep-og-salg-tas-bort`, fra
+spesifikasjonsgrenen, med main flettet inn etter at 8.34 var flettet.
+Ingen migrering og ingen ny tabell.
+
+**Testene først.** `tests/test_tenkt_kjoep_tas_bort_8_37a.py` har 22 tester.
+19 feilet før rettingen (kjørt 07.12 kl. 15:22). Én av de 19 var en vakt med
+en feil i testen selv (et vanlig mellomrom foran %, der siden har et hardt),
+som ble rettet før rettingen i koden. Testene setter gamle kjøp rett inn i
+testbasen, som om de var notert før storyen.
+
+**Koden.**
+- Rutene `POST /aksje/<symbol>/notat/kjoep` og `…/notat/salg` er borte og gir
+  404, med `_handelen`, `_sjekkene_paa_siden`, `_sluttkursen_etter`,
+  `_kan_kjoepe`, `_aapne_kjoep` og kontekstprosessoren `_aapne_tenkte_kjoep`
+  i `src/app.py`.
+- `TenktKjoep` og `kontroller_sjekker` (`src/notater.py`), `Handelen`,
+  `bygg_handelen` og `brikkene` (`src/etterpaa.py`) og `kjoepene`,
+  `noter_kjoep` og `noter_salg` (`src/lagring_sqlite.py`) er borte.
+- `POST /fjern` fjerner uten spørsmål, og malen `bekreft_fjern.html` er
+  slettet. Avsnittene i `ferdig_liste.html` og `folg.html` er borte.
+- `_notat.html` har ikke delen for kjøpet eller de to knappene, og
+  stilreglene for `.tenkt` er borte fra `stil.css`.
+- Demoen skriver ikke kjøp. Ett eksempel har ny tekst.
+- Ingen fil under `src/` utenom `0012_notat.sql` nevner tabellen.
+
+**Tekstene på sidene, ordrett.**
+
+| Sted | Før | Nå |
+|---|---|---|
+| Innledningen over notatene på aksjesiden | «Notatene lagres på denne maskinen. Under hvert notat står hva aksjen, hovedindeksen og signalet gjorde etterpå, og et tenkt kjøp eller salg får den neste sluttkursen appen henter.» | «Notatene lagres på denne maskinen. Under hvert notat står hva aksjen, hovedindeksen og signalet gjorde etterpå.» |
+| Innledningen over notatene i Min liste | «Alle notatene dine, den nyeste først. Nye notater skriver du på siden for aksjen, og her kan du notere et tenkt kjøp eller salg og slette, med de samme reglene. Under hvert står hva aksjen, hovedindeksen og signalet gjorde etterpå.» | «Alle notatene dine, den nyeste først. Nye notater skriver du på siden for aksjen, og her kan du slette. Under hvert står hva aksjen, hovedindeksen og signalet gjorde etterpå.» |
+| Under «Notater» i Innstillinger | Teksten i punkt 8 under «Det som er slått opp» | «Dine egne notater på aksjesiden, samlet nederst i Min liste. Under hvert notat står hva aksjen og hovedindeksen gjorde etterpå, på kurs justert for utbytte. Appen sier aldri om noe var riktig. Av skjuler notatene, men sletter ingenting.» |
+| Knappen ved et notat | «Slett», «Slett notatet og det tenkte kjøpet» eller «Slett notatet, kjøpet og salget» | «Slett» |
+| Siden «Slett notatet?» | «Notatet om ⟨navn⟩ fra ⟨dato⟩ slettes, og det kan ikke angres.», og med et kjøp også «Det tenkte kjøpet ved notatet slettes også.» eller «Det tenkte kjøpet og salget ved notatet slettes også.» | Bare «Notatet om ⟨navn⟩ fra ⟨dato⟩ slettes, og det kan ikke angres.», og knappen «Slett» |
+| Aksjesiden, for en aksje som fjernes | «⟨navn⟩ fjernes fra lista ved hentingen ⟨når⟩ og får ingen nye kurser, så et tenkt kjøp eller salg kan ikke noteres.» | «⟨navn⟩ fjernes fra lista ved hentingen ⟨når⟩ og får ingen nye kurser.» |
+| Min liste og panelet, ved det nyeste notatet for en aksje som fjernes | Samme setning som på aksjesiden | «⟨navn⟩ fjernes fra lista ved hentingen ⟨når⟩ og får ingen nye kurser.» |
+| Demonotatet om den andre demoaksjen | «Eksempel: høyt volum uten nyheter jeg vet om. Noterer et tenkt kjøp for å følge med.» | «Eksempel: høyt volum uten nyheter jeg vet om. Vil se om det varer.» |
+
+Borte uten erstatning: «Noter et tenkt kjøp», «Noter et tenkt salg», delen
+«Tenkt kjøp» og «Tenkt kjøp og salg» under «Etterpå», «Et tenkt kjøp eller
+salg noteres fra siden for siste dag med kurser.», «Et tenkt kjøp eller salg
+noteres med sjekkene for siste dag med kurser, så knappene står når …»,
+merknadene «… er tatt ut av lista, så et tenkt kjøp eller salg kan ikke
+noteres.» og «… har ingen kurser ennå, så et tenkt kjøp eller salg kan ikke
+noteres.», siden før en aksje med et åpent kjøp fjernes, og avsnittene om et
+åpent tenkt kjøp i «Bytt ut» og «Er du sikker?» for en ferdig liste.
+
+**Dokumentene.** FR-209 står som tatt bort, som FR-108, med den gamle teksten
+ordrett i `prd-endringslogg.md`; raden i §2, UJ-2, SM-10, konsekvensen om
+ordene «kjøp» og «salg» og sporingen følger. `docs/hjelp.md` og `README.md`
+er rettet der teksten står. `docs/brukertest.md` og `docs/ux-logg.md` har en
+datert linje. Unntaket for ordene ved tenkt kjøp er tatt ut av
+`tests/test_raadordene_9_12.py`.
+
+**De eldre testene.** I `tests/test_notater.py` er testene for kjøp, salg,
+regelen for sluttkursen og spørsmålet før fjerning tatt bort, og testene for
+demoen, «Slett» og Min liste er skrevet om uten kjøpet.
+`tests/test_notatpanel_8_27.py`, `tests/test_statusene_9_27.py` (AA3),
+`tests/test_docker.py` (linja om README-en) og `tests/test_boersometer.py`
+(en kommentar) følger. Testene som vokter tabellen og kolonnene i
+`tenkt_kjoep`, står.
+
+**Ikke gjort i 8.37a.**
+- Bildene i `docs/appen/` og `docs/skjermene/` er ikke tatt på nytt, og
+  tekstene under dem i `docs/appen/bilder.md` og `docs/skjermene.md` er ikke
+  endret, fordi de beskriver bildene slik de er. Avtrykkene bak bildene er
+  ikke regnet på nytt (spørsmål 24).
+- `EXPERIENCE.md` i UX-designet, `docs/heuristisk-evaluering.md` og
+  `CLAUDE.md` regel 22 nevner fortsatt tenkte kjøp. Regel 22 tas i 8.37b
+  (spørsmål 14). De to andre er ikke rørt (spørsmål 25).
+- Radene i `docs/kvalitetssikring.md` føres når storyen er flettet.
+
+### Nye spørsmål etter 8.37a
+
+23. **Linja om at aksjen fjernes. (lav)** Setningen på aksjesiden og i Min
+    liste kom med 8.21 for å si hvorfor et kjøp ikke kunne noteres, og 9.27
+    (AA1 og AA2) bestemte hvilken dag den sier. *Forslag, og slik det er
+    bygget:* setningen står, uten leddet om kjøp og salg, fordi «Etterpå»
+    stopper på siste dag med kurs for en aksje som fjernes. Alternativet er
+    å ta den bort helt.
+24. **Avtrykkene bak bildene. (middels)** Malene bak bildene er endret, og
+    bildene av notatene viser fortsatt tenkt kjøp. Testene i
+    `tests/test_docker.py` som sammenligner avtrykket av kildene med det som
+    sto da bildet ble tatt, vil feile til bildene er tatt på nytt eller
+    avtrykkene er regnet på nytt. *Forslag:* som i 9.18: avtrykkene regnes
+    på nytt nå, med en kommentar som sier at bildene ikke er tatt på nytt og
+    tas samlet etter 8.37c, og `docs/appen/bilder.md` får en linje om at tre
+    bilder viser notatene slik de var. Alternativet er å ta de fire bildene
+    av notatene på nytt alt i 8.37a.
+25. **`EXPERIENCE.md` og den heuristiske evalueringen. (lav)** Begge nevner
+    «Noter et tenkt kjøp». *Forslag:* `EXPERIENCE.md` rettes når kortet er
+    bygget (8.37b), så den beskriver notatene én gang, og evalueringen står
+    som historikk.
+26. **Et gammelt kjøp slettes fortsatt med notatet. (lav)** Triggeren
+    `notat_slett_tenkt_kjoep` fra 0012 står, fordi den bare kan fjernes med
+    en migrering. Sletter brukeren et notat som har et gammelt kjøp, slettes
+    raden i `tenkt_kjoep` med det, uten at siden sier det. Ingenting annet
+    sletter radene. *Forslag:* la det stå til 0017 i 8.37b fjerner
+    triggeren.
