@@ -123,6 +123,9 @@ av det er skrevet i en sporet fil før denne spesifikasjonen.
     (`folg.html`). «Dine egne aksjer» og steg 3 i Min liste viser samme
     tekst i stedet for «+ Følg en aksje» (`_egne.html`). Teksten er bygget i
     8.34.
+    *Rettet 2026-12-08 (AK3 i gjennomgangen):* slik var det før storyen. Etter gruppens svar 07.12 kl. 20:55 og
+    21:00 viser «Følg en aksje» søket og lista også med 18, og «Vis meg
+    rundt» står der.
 12. **Omvisningen** (`omvisningen()` i `src/hjelpetekster.py`) har to steg på
     «Følg en aksje»: «Følg en aksje» («Her velger du en aksje fra Oslo Børs
     som appen skal hente og vurdere.») ved overskriften, og «Søk» ved
@@ -205,6 +208,8 @@ av det er skrevet i en sporet fil før denne spesifikasjonen.
   (spørsmål 3).
 - Steget «Følg en aksje» i omvisningen sier i demoen at lista er full, med
   ordene fra `FULL` (spørsmål 5).
+  *Rettet 2026-12-08 (AK3 i gjennomgangen):* etter gruppens svar 07.12 kl. 21:00 følger steget lista, ikke demoen:
+  det har `FULL` når appen følger 18, i begge versjonene.
 - `docs/hjelp.md` sier 18, hvem de tre egne er, at ingen aksje er uten
   kurser, og hvilke tekster som er skrevet for hånd.
 - Avtrykkene i `tests/test_docker.py` regnes på nytt uten nye bilder
@@ -244,6 +249,10 @@ av det er skrevet i en sporet fil før denne spesifikasjonen.
   investorside som ikke finnes, og de 15 har boblen som før.
 - **AK12.** Steget «Følg en aksje» i omvisningen sier i demoen at lista er
   full og hvor en aksje fjernes, og er som før i den ekte versjonen.
+  *Rettet 2026-12-08 (AK3 i gjennomgangen):* «som før i den ekte versjonen» gjelder ikke lenger. Etter gruppens
+  svar 07.12 kl. 21:00 har steget teksten om full liste når appen følger 18,
+  også i den ekte versjonen, og bare den første setningen ellers (spørsmål
+  11).
 - **AK13.** Teksten «med vilje uten kurser» står ingen steder på sidene.
 - **AK14.** En demobase uten de tre egne kjennes igjen som gammel.
 - **AK15.** Demokommandoen gjør ingen nettkall og importerer ingen modell,
@@ -295,6 +304,8 @@ signal (spørsmål 1).
 - `src/hjelpetekster.py`, `src/app.py`, `aksje_uten_kurser.html` og
   `index.html`: teksten `DEMO_UTEN_KURSER` og hjelpeteksten
   `uten_data_demo` er tatt ut. `FOLG_STEGET` og `FOLG_STEGET_DEMO`.
+  *Rettet 2026-12-08 (AK3 i gjennomgangen):* `FOLG_STEGET_DEMO` er borte igjen (`02ab9dba`); steget har
+  `FOLG_STEGET_FULL` når lista er full.
 - `_investorboble.html` og `har_demoside` i `app.py`: boblen står i demoen
   bare for aksjer med en side.
 - `docs/hjelp.md` (levende): 18 oppdiktede selskaper og hvem de tre egne
@@ -321,6 +332,11 @@ signal (spørsmål 1).
   versjonen. Bildet av «Følg en aksje» med Kraft valgt i
   `docs/appen/bilder.md` viser en side demoen ikke lenger har fra start
   (spørsmål 6).
+  *Rettet 2026-12-08 (AK3 i gjennomgangen):* punktet gjelder ikke lenger. Etter gruppens svar 07.12 kl. 20:55 og
+  21:00 står søket, filteret, sorteringen, lista, «Vis meg rundt» og «?» på
+  siden også med full liste, med «Lista er full» ved hver rad. Bildet med
+  Kraft valgt viser fortsatt «Følg» ved radene, som demoen ikke har fra
+  start.
 - **En aksje som fjernes i demoen, blir stående i lista,** fordi demoen
   ikke henter: etter «Fjern» på en egen sier «Dine egne aksjer» «2 egne ·
   appen følger 18 nå, 17 etter neste henting», og etter «Følg» på en annen
@@ -352,6 +368,8 @@ med ledig plass er den samme som før, og gjelder i begge versjonene.
   `test_aksjer_som_venter_8_34.py`. `test_omvisningen_8_25.py` prøver derfor
   at hvert steg peker på en del som finnes, på «Følg en aksje» med ledig
   plass, ikke slik demoen starter, der steget «Søk» hoppes over.
+  *Rettet 2026-12-08 (AK3 i gjennomgangen):* steget «Søk» hoppes ikke lenger over: søket står også med full liste,
+  så stegene «Følg en aksje» og «Søk» virker i demoen fra start.
 - Tall og tekster som fulgte demoen: `test_demo.py`, `test_demo_ki.py`,
   `test_boersometeret_8_20b.py`, `test_ferdige_lister.py`,
   `test_funnene_8_23.py`, `test_indeks.py`, `test_ki_dagen.py`,
@@ -486,6 +504,41 @@ dagsfila for dagen det føres. Ført her 08.12 kl. 00:18 (`date`).
   avtrykk-testene (`tests/test_docker.py -k "avtrykk or bilde"`) 25 bestått.
   Hele settet og `--dokumentene` er ikke kjørt lokalt etter svaret; CI
   kjører dem.
+
+### Gjennomgangen med fire roller 08.12
+
+Gjennomgangen av `c58cfd62` ga 0 høye, 2 på middels og 11 lave. Ført her
+08.12 kl. 00:35 (`date`).
+
+| Funn | Grad | Utfall |
+|---|---|---|
+| AK1: grenen hadde konflikt mot `origin/main` i `sprint-status.yaml` | middels | Rettet: `origin/main` er flettet inn (`6d2765c3`), med 8.36 som done og 8.35 som review |
+| TH1: byttet med full liste hadde ingen test | middels | Rettet: to tester i storyfila (`c76476f8`). Hver feilet med sin mutasjon: uten `and not gammel` i `folg.html`, og uten `gammel is None` i `app.py` |
+| GT1: `?feil=` lik teksten om full liste ble vist i rødt når lista ikke var full | lav | Rettet, test først (`c76476f8`, `58acb326`): teksten vises aldri som feil |
+| TH2: ingen test holdt `full` i `_hjelp()` | lav | Rettet: testen leser `data-steg` på «Vis meg rundt» på `/folg` (`c76476f8`), og feilet med `full=False` |
+| TH3: utdaterte kommentarer i fem testfiler | lav | Rettet (`589eff47`) |
+| TH4: den løse vakten i `tests/test_demo.py` | lav | Rettet (`754765a9`): de tre radene under «Dine egne aksjer» har tre celler, og Varde Systemer har ingen styrke. Testen teller nå 17 av 21 rader med en vurdering |
+| AK2: `epics.md` og `docs/skjermene.md` sa ikke hva som gjelder etter svarene | lav | Rettet: en datert linje i hver (`69f72ab4`) |
+| AK3: spesifikasjonen sa ting som ikke gjelder lenger | lav | Rettet: Rettet-linjer ved punkt 11 under «Det som er slått opp», del C, AK12 og «Det som ble gjort» |
+| GT3: merket ved «Børsdagen kort fortalt» er 12 ord i en brikke laget for 3 | lav | Sett på, ikke endret: ett bilde av delen ved 390 px, tatt av demoen på port 8937 med Edge uten vindu. Brikken brytes over to linjer inne i rammen og går ikke ut over bredden |
+| BL1: «kan følges» og «Følg» ved siden av «Lista er full» | lav | Spørsmål 13 til gruppen. Forslag: la det stå |
+| GT2: Innstillinger i demoen har ikke setningen om tekstene skrevet for hånd | lav | Spørsmål 14 til gruppen. Forslag: la det stå |
+| AK4: «steg 27 og 28» i svaret kl. 20:55 | lav | Spørsmål 15 til gruppen. Forslag: numrene gjelder den nye omvisningen |
+| BL2: «skrevet for hånd» er lagret som et modellnavn med tjenesten «lokal» | lav | Står, som i spørsmål 8 (godtatt 07.12 kl. 20:55) |
+
+`folg.html` er endret for GT1, så avtrykket bak bildet av «Følg en aksje»
+er regnet på nytt (`003bc766`), uten nytt bilde.
+
+**Kjøringene 08.12, etter rettingene:** storyfila 61 bestått; de berørte
+eldre filene (`test_aksjesiden_8_20a.py`, `test_ki_teksten_forklarer.py`,
+`test_neste_henting.py`, `test_demo.py`, `test_vis_meg_rundt_8_26.py`,
+`test_foelg_en_aksje_8_22.py`, `test_hjelpetekster.py`,
+`test_omvisningen_8_25.py`, `test_vis_meg_rundt_8_9.py`,
+`test_aksjer_som_venter_8_34.py`, `test_dokumenttestene.py` og
+`test_skjermene_9_26.py`) 692 bestått; avtrykk-testene 25 bestått. Hele
+settet og `--dokumentene` er ikke kjørt lokalt; CI kjører dem.
+
+Ingen funn på middels eller høyt står åpne. Spørsmål 13, 14 og 15 er lave.
 
 ## Det som ikke gjøres
 
@@ -632,6 +685,22 @@ Hvert spørsmål har et forslag og en grad. Et funn på middels eller over står
     «En dag med signalet regnet i ettertid har ingen KI-tekst.» står som
     før. Setningen i steget «Børsdagen kort fortalt» står som bygget. Bygget
     i `b574b3a3`; se «Etter svaret 07.12 kl. 23:17».
+13. **Med full liste står «N aksjer … kan følges», «Alle som kan følges» og
+    kolonneoverskriften «Følg» ved siden av «Lista er full» (lav, nytt
+    08.12, BL1 i gjennomgangen).** Tekstene sier hva som finnes på børsen,
+    og teksten om full liste øverst sier hvorfor ingen kan følges nå.
+    *Forslag:* la det stå.
+14. **Innstillinger i demoen sier «skrevet av en språkmodell» og «Laget av
+    KI» uten setningen om tekstene skrevet for hånd (lav, nytt 08.12, GT2 i
+    gjennomgangen).** Svarene 07.12 kl. 20:55 og 23:17 nevner bare hjelpen
+    og omvisningen. *Forslag:* la det stå.
+15. **Svaret kl. 20:55 sier «omvisningens steg 27 og 28», mens
+    `omvisningen()` har 26 steg, og «Følg en aksje» og «Søk» er nummer 21 og
+    22 (lav, nytt 08.12, AK4 i gjennomgangen).** *Forslag:* numrene gjelder
+    forslaget til ny omvisning (8.37c), ikke omvisningen som er bygget. De
+    to stegene virker i demoen med 18 aksjer:
+    `test_omvisningen_har_de_samme_stegene_som_foer` og
+    `test_vis_meg_rundt_har_teksten_om_full_liste` i storyfila.
 
 ## Grenser
 
