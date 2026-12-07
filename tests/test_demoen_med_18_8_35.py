@@ -500,8 +500,8 @@ class TestOmvisningenOgTekstene:
         """Svaret kl. 20:55. Ville feilet hvis steget «Børsdagen kort
         fortalt» i demoen bare sa «skrevet av en språkmodell», eller hvis
         setningen sto i den ekte versjonen eller i andre steg. Steget
-        «Signalet forklart» har den ikke: med den får steget 59 ord, over
-        grensen på 50 (spørsmål 12 i spesifikasjonen, åpent)."""
+        «Signalet forklart» har den ikke (gruppens svar 07.12 kl. 23:17 på
+        spørsmål 12): med den får steget 59 ord, over grensen på 50."""
         de_to = {("oversikt", "boersdagen-kort-fortalt")}
         ekte = {(s["side"], s["anker"]): s["tekst"] for s in hjelpetekster.omvisningen(demo=False)}
         demoen = {(s["side"], s["anker"]): s["tekst"] for s in hjelpetekster.omvisningen(demo=True)}
@@ -511,19 +511,24 @@ class TestOmvisningenOgTekstene:
         for steg in de_to:
             assert "språkmodell" in ekte[steg], steg
             assert demoen[steg] == f"{ekte[steg]} {SETNINGEN_OM_DEMOEN}", steg
+        # Svaret kl. 23:17: steget «Signalet forklart» er det samme i demoen.
+        signalet_forklart = ("aksje", "ki-teksten")
+        assert demoen[signalet_forklart] == ekte[signalet_forklart]
+        assert "En dag med signalet regnet i ettertid har ingen KI-tekst." in demoen[signalet_forklart]
 
-    def test_hjelpen_sier_i_demoen_at_noen_tekster_er_skrevet_for_haand(self, klient):
-        """Svaret kl. 20:55. Ville feilet hvis hjelpen bak «?» ved «Børsdagen
-        kort fortalt» i demoen bare sa «språkmodell», også der teksten er
-        merket som skrevet for hånd. Hjelpen ved «Signalet forklart» har ikke
-        setningen: med den får vinduet 64 ord, over grensen på 60 (spørsmål
-        12 i spesifikasjonen, åpent)."""
-        vindu = "hjelp-boersdagen"
-        side = _side(klient, "/")
+    @pytest.mark.parametrize(
+        ("sti", "vindu"), [("/", "hjelp-boersdagen"), ("/aksje/BRFE", "hjelp-ki"), ("/aksje/MTFJ", "hjelp-ki")]
+    )
+    def test_hjelpen_sier_i_demoen_at_noen_tekster_er_skrevet_for_haand(self, klient, sti, vindu):
+        """Svarene kl. 20:55 og 23:17 (spørsmål 12). Ville feilet hvis
+        hjelpen bak «?» ved «Børsdagen kort fortalt» eller «Signalet forklart»
+        i demoen bare sa «språkmodell», også der teksten er merket som
+        skrevet for hånd."""
+        side = _side(klient, sti)
         vinduet = side.split(f'<div id="{vindu}" class="hjelpevindu"', 1)[1].split('<p class="lukkes">', 1)[0]
         assert "språkmodell" in vinduet
         assert f"<p>{SETNINGEN_OM_DEMOEN}</p>" in vinduet
-        # Bare i hjelpevinduet og steget, ikke som tekst på siden.
+        # Bare i hjelpevinduet, ikke som tekst på siden eller i et annet vindu.
         assert side.count(f"<p>{SETNINGEN_OM_DEMOEN}</p>") == 1
 
     def test_den_ekte_versjonen_har_ikke_setningen_om_demoen(self, klient, tmp_path, monkeypatch):
@@ -540,6 +545,12 @@ class TestOmvisningenOgTekstene:
         ekte = app_modul.app.test_client()
         for sti in ("/", "/aksje/EQNR"):
             assert "I demoen er noen av tekstene" not in _side(ekte, sti), sti
+        # Svaret kl. 23:17: unntaket fra ordgrensen gjelder bare demoen. Vinduet
+        # ved «Signalet forklart» i den ekte versjonen holder 60 ord, telt som
+        # i test_ki_teksten_forklarer.py.
+        vinduet = _side(ekte, "/aksje/EQNR").split('<div id="hjelp-ki" class="hjelpevindu" popover>', 1)[1]
+        vinduet = vinduet.split("</div>\n", 2)[1].split('<p class="lukkes">')[0]
+        assert len(re.findall(r"\w+", re.sub(r"<[^>]+>", " ", vinduet))) <= 60, vinduet
 
     @pytest.mark.parametrize("sti", ["/", "/aksje/MTFJ", "/boersometer", "/min-liste"])
     def test_ingen_side_sier_med_vilje_uten_kurser(self, klient, sti):
@@ -562,4 +573,6 @@ class TestOmvisningenOgTekstene:
         tekstene skrevet for hånd, eller fortsatt sa at «Følg en aksje» bare
         viser tittelen når lista er full."""
         assert SETNINGEN_OM_DEMOEN in HJELPEN
+        # Svaret kl. 23:17: også vinduet ved «Signalet forklart».
+        assert "ved «Børsdagen kort fortalt» og ved «Signalet forklart»" in HJELPEN
         assert "«Lista er full»" in HJELPEN
