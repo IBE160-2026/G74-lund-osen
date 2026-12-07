@@ -390,6 +390,29 @@ aksje» og Min liste er tatt, men ikke sett på. Sidene er ikke sett ved 390
 px, og omvisningen er ikke spilt av i en nettleser. Bildene ligger ikke i
 repoet. Serveren på 8935 er stoppet.
 
+**Testene,** 07.12, én pytest om gangen, med låsen. Dette avsnittet er lagt
+til etter kjøringene, og er det eneste som er endret siden.
+
+- **Før rettingen:** `tests/test_demoen_med_18_8_35.py` mot koden på
+  spesifikasjonscommiten (`ee360c9d`, i en egen worktree), kl. 18:00–18:01:
+  43 tester, 37 feilet og 6 besto. De 6 vokter det som ikke skal endres:
+  seriene til de 14, de 13 radene fra Gemma, merket på en tekst fra Gemma,
+  boblen for de 15, antallet steg i omvisningen, og at ingen modell
+  importeres.
+- **Underveis:** de nære testfilene kl. 12:22–12:43 ga 95 feilet og 4121
+  bestått, alle i eldre tester som låste demoen med 15 aksjer. Etter at de
+  var rettet, ga hele settet kl. 14:21–14:56 5 feilet og 7260 bestått
+  (`test_docker.py`, `test_plassstreken_8_30.py` og
+  `test_promptversjon_7_10_16.py`), som også er rettet.
+- **Etter rettingen, på `ac9ca677`:** hele `uv run pytest` kl. 18:01–18:40,
+  7265 bestått og 24 hoppet over. `uv run pytest --dokumentene` kl.
+  18:40–19:00, 3589 bestått og 7 hoppet over.
+- **CI** på `ac9ca677` (kjøring 47853197037): `pytest`, `docker` og
+  `dobbeltklikk (windows-latest)` besto. `dobbeltklikk (macos-latest)` ble
+  avbrutt etter 15 minutter uten å få en maskin («The job was not acquired
+  by Runner of type hosted even after multiple attempts»), så kjøringen står
+  som feilet. Avtrykket av de fire nye seriene er dermed likt på Linux.
+
 ## Det som ikke gjøres
 
 - **Bildene i `docs/appen/` og `docs/skjermene/` tas ikke.** De viser demoen
@@ -480,11 +503,11 @@ Hvert spørsmål har et forslag og en grad. Et funn på middels eller over står
 ## Kontroll
 
 - [x] Spesifikasjonen er første commit på grenen
-- [ ] Testene feiler før rettingen (kjøringen mot koden før rettingen føres under «Testene» når den er gjort)
+- [x] Testene feiler før rettingen (37 av 43, kl. 18:00–18:01)
 - [x] AK1–AK15 har hver minst én test, og testene består etter rettingen (43 av 43, i kjøringen 07.12 kl. 16:12–16:14)
 - [x] `docs/hjelp.md` sier hva demoen har
 - [x] Avtrykkene i `tests/test_docker.py` er regnet på nytt, uten nye bilder
 - [x] `ruff check` og `ruff format --check` er grønne (`tests/test_ruff.py` besto kl. 16:12–16:14)
 - [ ] Spørsmål 1 og 2 (middels) er svart på av gruppen (regel 25)
-- [ ] `uv run pytest` og `uv run pytest --dokumentene` er kjørt
+- [x] `uv run pytest` og `uv run pytest --dokumentene` er kjørt (7265 og 3589 bestått på `ac9ca677`)
 - [ ] CI er grønn på PR-en, som er et utkast og ikke flettes her
