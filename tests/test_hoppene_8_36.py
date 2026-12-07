@@ -309,8 +309,8 @@ class TestAnkrene:
             assert not _inni(_med_id(tre, utenfor), DELEN), (adresse, utenfor)
         for utenfor in _finn(tre, "footer") + _finn(tre, "section"):
             assert not _inni(utenfor, DELEN), (adresse, utenfor["tag"], utenfor["klasser"], utenfor["id"])
-        uten_maler = re.sub(r"<template.*?</template>", "", side, flags=re.DOTALL)
-        assert len(re.findall(r"<div", uten_maler)) == uten_maler.count("</div>"), adresse
+        uten_maler = re.sub(r"<template[ >].*?</template>", "", side, flags=re.DOTALL)
+        assert len(re.findall(r"<div[ >]", uten_maler)) == uten_maler.count("</div>"), adresse
 
     @VERSJONENE
     def test_omvisningens_steg_aksjene_dine_har_knappene_og_tabellen(self, request, hvilken):
