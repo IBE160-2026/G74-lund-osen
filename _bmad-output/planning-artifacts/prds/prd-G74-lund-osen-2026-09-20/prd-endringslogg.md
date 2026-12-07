@@ -2,7 +2,7 @@
 title: "Endringslogg for PRD-en"
 status: aktiv
 created: 2026-11-12
-updated: 2026-12-02T00:49
+updated: 2026-12-06T23:57
 ---
 
 # Endringslogg for PRD-en
@@ -1731,3 +1731,7 @@ Linjene fra 8.26 (FR-108) og 3.7 (§4.6, FR-608) kom inn med main 13.11 og står
 *Endret 2026-12-02 (FR-204, story 9.29, gruppens svar 01.12 kl. 22:14):* `prd.md` er ikke endret. I `prd-sporing.md` sto cellen for storyene slik: «levert før nedbrytingen». Nå står opphavet der, slik `ARCHITECTURE-SPINE.md` skriver det: «levert før nedbrytingen `[ADOPTED 2026-09-21]`, commit `076bb12` og `6888012`». `076bb12` har `src/aksjedetalj.py` med testene, og `6888012` ruta, malen og `tests/test_app.py`. «FR Coverage Map» i `epics.md` nevner `076bb12` og sier «pluss `app.py` og `src/templates/`»; `6888012` er funnet i git. Kravet har ingen story i sporingen, fordi det var bygget og testet før nedbrytingen i stories, og ingen story har det under «Oppfyller». Story 8.6 endret senere svaret for en aksje i lista uten kurser, og står under story 8.6 i `epics.md`.
 
 *Endret 2026-12-02 (FR-702, story 9.29, gruppens svar 01.12 kl. 22:14):* `prd.md` er ikke endret. I `prd-sporing.md` sto cellen for storyene slik: «levert før nedbrytingen». Nå står opphavet der: «levert før nedbrytingen `[ADOPTED 2026-09-20]`, commit `01af1a5`», som har nøytralsonen i `src/signalberegning.py` med testene ved siden av koden.
+
+*Endret 2026-12-06 (FR-101, story 8.34, gruppens svar 05.12 kl. 14:16 og 15:10 og 06.12 kl. 22:52 og 23:56):* avsnittet «Uten kurser» er endret. Før sluttet det slik: «En aksje som venter på den første hentingen, har «venter på henting» og navnet uten lenke. Tallet i overskriften stemmer med radene.» Nå: «En aksje som venter på den første hentingen, har «venter på henting», og navnet er en lenke til aksjesiden, som sier det samme (FR-204). Overskriften teller aksjene som ble målt den dagen, det samme tallet som hovedindeksen sammenligner (FR-104). Er det færre enn appen følger, sier en linje under hvorfor: hvor mange som venter på henting, og hvor mange som mangler kurs. Tallet på knappen «Alle» over tabellen stemmer med radene.» Navnet har lenke fordi aksjen har fått en side. Overskriften telte før alle radene, også aksjene uten kurser (beslutningen 14.10) og dem som venter (story 8.26). Etter svaret 06.12 kl. 22:52 teller den bare aksjene som ble målt, så den ikke spriker med «gikk bedre enn indeksen», og linja under sier hvorfor når appen følger flere, som «Appen følger 16. 2 har ikke tall fredag: 1 venter på henting, 1 mangler kurs.» Etter svaret kl. 23:56 står overskriften «Aksjene» over tabellen uten antallet, som står på knappene «Alle» og «Min liste».
+
+*Endret 2026-12-06 (FR-204, story 8.34, gruppens svar 05.12 kl. 14:16):* tabellen har fått raden «Aksje som venter på den første hentingen | Aksjesiden | Navnet, bransjen, at aksjen venter, og når kursene tidligst kommer, uten graf og sjekker». Raden «Symbol utenfor lista» heter nå «Symbol som verken er i lista eller venter». Under «Konsekvenser» sto «Et symbol utenfor lista gir en side som ikke finnes.» Nå står «En aksje som venter på den første hentingen, gir aksjesiden.» og «Et symbol som verken er i lista eller venter, gir en side som ikke finnes.»
