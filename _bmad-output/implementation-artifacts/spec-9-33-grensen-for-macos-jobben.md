@@ -173,6 +173,8 @@ Ingen før gjennomgangen.
 - [x] CI er grønn, og PR-en er flettet låst til head-en, etter brukertest 2
 - [ ] Etter flettingen: første macOS-jobb som står i kø over 15 minutter, er ført her med utfallet
 
+*Svar 2026-12-05 kl. 14:22 (gruppens svar, rådet anbefalte det; instruksjonen 06.12 kl. 22:14 i `docs/ai-prompts/2026-12-06.md`):* grensen på høyst 10 minutter for hvert steg i macOS-jobben blir. Den var ikke bestilt (AK1 i gjennomgangen), og står nå etter gruppens svar.
+
 ## Flettet 05.12
 
 PR #194 er squash-flettet i `373a5697` 05.12 kl. 15:18, låst til head-en `db3e9221`, etter at brukertest 2 var tatt, som beskjeden 04.12 kl. 23:03 i `docs/ai-prompts/2026-12-05.md` sier. CI var grønn i alle fire jobbene (run 47446989826), med 6974 bestått og 101 hoppet over i jobben `pytest`. Gjennomgangen med fire roller hadde 1 på middels, som er rettet. Om grensen teller tiden i køen, er ikke bevist: punktet om den første macOS-jobben som står i kø over 15 minutter, står åpent i «Kontroll».
