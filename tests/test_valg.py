@@ -327,7 +327,7 @@ def test_demoen_virker_likt(tmp_path, monkeypatch):
     assert klient.post("/folg", data={"kode": "SKRH", "sektor": "Helse"}).status_code == 303
     side = klient.get("/").data.decode("utf-8")
     # Story 8.34: lista nå og lista etter neste henting, når de er ulike.
-    assert "1 egne · appen følger 15 nå, 16 etter neste henting" in side
+    assert "1 egen · appen følger 15 nå, 16 etter neste henting" in side
     assert "Venter på henting i kveld etter kl. 22." in side and "Demoen henter ingenting" in side
 
 
@@ -474,7 +474,7 @@ def test_en_egen_aksje_staar_i_tabellen_med_merket(stier, monkeypatch):
     app_modul.app.config["TESTING"] = True
     side = app_modul.app.test_client().get("/").data.decode("utf-8")
     assert '<a href="/aksje/NYA">Ny Aksje ASA</a> <span class="egenmerke">Egen</span>' in side
-    assert "Hentet. Står i tabellen over." in side and "1 egne · appen følger 16 av 18" in side
+    assert "Hentet. Står i tabellen over." in side and "1 egen · appen følger 16 av 18" in side
     # Story 8.11c (spørsmål 9 i 8.11b): etter hentingen regnes medianen av
     # kursene, som i de ferdige listene. Her sto «Omsetningen er ikke målt ennå.»
     assert (
