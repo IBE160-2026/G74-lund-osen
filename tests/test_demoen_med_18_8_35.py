@@ -497,11 +497,12 @@ class TestOmvisningenOgTekstene:
     # og omvisningen én setning om tekstene som er skrevet for hånd.
 
     def test_omvisningen_sier_i_demoen_at_noen_tekster_er_skrevet_for_haand(self):
-        """Svaret kl. 20:55. Ville feilet hvis stegene «Børsdagen kort
-        fortalt» og «Signalet forklart» i demoen bare sa «skrevet av en
-        språkmodell», eller hvis setningen sto i den ekte versjonen eller i
-        andre steg."""
-        de_to = {("oversikt", "boersdagen-kort-fortalt"), ("aksje", "ki-teksten")}
+        """Svaret kl. 20:55. Ville feilet hvis steget «Børsdagen kort
+        fortalt» i demoen bare sa «skrevet av en språkmodell», eller hvis
+        setningen sto i den ekte versjonen eller i andre steg. Steget
+        «Signalet forklart» har den ikke: med den får steget 59 ord, over
+        grensen på 50 (spørsmål 12 i spesifikasjonen, åpent)."""
+        de_to = {("oversikt", "boersdagen-kort-fortalt")}
         ekte = {(s["side"], s["anker"]): s["tekst"] for s in hjelpetekster.omvisningen(demo=False)}
         demoen = {(s["side"], s["anker"]): s["tekst"] for s in hjelpetekster.omvisningen(demo=True)}
         assert de_to <= set(ekte)
@@ -511,18 +512,18 @@ class TestOmvisningenOgTekstene:
             assert "språkmodell" in ekte[steg], steg
             assert demoen[steg] == f"{ekte[steg]} {SETNINGEN_OM_DEMOEN}", steg
 
-    @pytest.mark.parametrize(
-        ("sti", "vindu"), [("/", "hjelp-boersdagen"), ("/aksje/BRFE", "hjelp-ki"), ("/aksje/MTFJ", "hjelp-ki")]
-    )
-    def test_hjelpen_sier_i_demoen_at_noen_tekster_er_skrevet_for_haand(self, klient, sti, vindu):
+    def test_hjelpen_sier_i_demoen_at_noen_tekster_er_skrevet_for_haand(self, klient):
         """Svaret kl. 20:55. Ville feilet hvis hjelpen bak «?» ved «Børsdagen
-        kort fortalt» og «Signalet forklart» i demoen bare sa «språkmodell»,
-        også der teksten er merket som skrevet for hånd."""
-        side = _side(klient, sti)
+        kort fortalt» i demoen bare sa «språkmodell», også der teksten er
+        merket som skrevet for hånd. Hjelpen ved «Signalet forklart» har ikke
+        setningen: med den får vinduet 64 ord, over grensen på 60 (spørsmål
+        12 i spesifikasjonen, åpent)."""
+        vindu = "hjelp-boersdagen"
+        side = _side(klient, "/")
         vinduet = side.split(f'<div id="{vindu}" class="hjelpevindu"', 1)[1].split('<p class="lukkes">', 1)[0]
         assert "språkmodell" in vinduet
         assert f"<p>{SETNINGEN_OM_DEMOEN}</p>" in vinduet
-        # Bare i de to hjelpevinduene og de to stegene, ikke som tekst på siden.
+        # Bare i hjelpevinduet og steget, ikke som tekst på siden.
         assert side.count(f"<p>{SETNINGEN_OM_DEMOEN}</p>") == 1
 
     def test_den_ekte_versjonen_har_ikke_setningen_om_demoen(self, klient, tmp_path, monkeypatch):

@@ -927,8 +927,10 @@ FOLG_STEGET_FULL = f"{FOLG_STEGET} {FULL}"
 
 # Story 8.35 (gruppens svar 07.12 kl. 20:55, spørsmål 2): i demoen er teksten
 # om dagen og noen av tekstene om en aksje skrevet for hånd, så hjelpen og
-# stegene «Børsdagen kort fortalt» og «Signalet forklart» får denne setningen
-# der. Bare i demoen.
+# steget «Børsdagen kort fortalt» får denne setningen der. Bare i demoen.
+# Steget «Signalet forklart» og hjelpen ved den delen har den ikke: med
+# setningen får steget 59 ord og hjelpevinduet 64, over grensene på 50 og 60
+# (svarene 06.11 kl. 23:07 og 11.11 kl. 22:09). Spørsmål 12 i spesifikasjonen.
 DEMO_FOR_HAAND = "I demoen er noen av tekstene skrevet for hånd, og merket slik."
 
 # Story 9.18 (HE17, gruppens svar 17.11 kl. 13:03–13:33): et steg om notatene
@@ -965,8 +967,8 @@ def rundturer(
     malene gir til makroen i _rundtur.html. Story 8.27: notater er bryteren
     «Notater», og demo gir steget for «Mine notater» linja om demoen. demo er
     også sann i demoen, som ikke henter (story 8.19, spørsmål 8), så steget om
-    dagen på oversikten er ulikt. Story 8.35: i demoen har de to stegene om
-    KI-tekstene setningen om tekstene skrevet for hånd, og full er sann når
+    dagen på oversikten er ulikt. Story 8.35: i demoen har steget «Børsdagen
+    kort fortalt» setningen om tekstene skrevet for hånd, og full er sann når
     appen følger TAK aksjer, så steget «Følg en aksje» har teksten siden viser."""
     for_haand = f" {DEMO_FOR_HAAND}" if demo else ""
     ma = _vis(p.ma_vindu, "heltall")
@@ -1052,7 +1054,7 @@ def rundturer(
             ),
             # Story 8.26 (tillegg 20): «Signalet forklart» står mellom grafen og
             # «Signalet dag for dag», bare når delen vises.
-            Steg(KI_ANKER, "Signalet forklart", STEGET_SIGNALET_FORKLART + for_haand),
+            Steg(KI_ANKER, "Signalet forklart", STEGET_SIGNALET_FORKLART),
             Steg(
                 "signalet-dag-for-dag",
                 # Ikke «Signalet dag for dag»: toppen står før delene, og

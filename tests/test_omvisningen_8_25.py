@@ -269,9 +269,9 @@ class TestRaadOgVersjonene:
             # har ingen egen variant i demoen; her er en plass ledig i begge.
             if (s["side"], s["anker"]) == ("folg", "folg-tittel"):
                 assert s["tekst"] == ht.FOLG_STEGET
-            # Story 8.35 (gruppens svar 07.12 kl. 20:55): de to stegene om
-            # KI-tekstene har i demoen setningen om tekstene skrevet for hånd.
-            if (s["side"], s["anker"]) in (("oversikt", "boersdagen-kort-fortalt"), ("aksje", ht.KI_ANKER)):
+            # Story 8.35 (gruppens svar 07.12 kl. 20:55): steget «Børsdagen kort
+            # fortalt» har i demoen setningen om tekstene skrevet for hånd.
+            if (s["side"], s["anker"]) == ("oversikt", "boersdagen-kort-fortalt"):
                 assert s["tekst"].endswith(f" {ht.DEMO_FOR_HAAND}")
                 s["tekst"] = s["tekst"].removesuffix(f" {ht.DEMO_FOR_HAAND}")
         dagen = ("oversikt", "velg-dag")

@@ -281,7 +281,8 @@ app.jinja_env.globals["uten_kurser_hvorfor"] = UTEN_KURSER_HVORFOR
 # Story 8.26 (tillegg 3): beskjeden når appen følger så mange aksjer den kan.
 app.jinja_env.globals["full_tekst"] = valg.FULL
 # Story 8.35 (gruppens svar 07.12 kl. 20:55, spørsmål 2): setningen hjelpen
-# bak «?» ved KI-tekstene har i demoen, den samme som stegene i omvisningen.
+# bak «?» ved «Børsdagen kort fortalt» har i demoen, den samme som steget i
+# omvisningen.
 app.jinja_env.globals["demo_for_haand"] = DEMO_FOR_HAAND
 # Story 8.35: i demoen har bare de 15 en side i investorsider.py, så boblen
 # på aksjesiden står bare for dem (_investorboble.html).
