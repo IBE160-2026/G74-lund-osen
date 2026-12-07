@@ -238,6 +238,28 @@ konflikt. Disse møtes, fordi begge storyene fører seg på samme sted:
 - Etter 8.34 har overskriften «Aksjene» på oversikten ikke tallet, så
   knappene får plass ved siden av den også ved 390 px, som i Min liste nå.
 
+### Main flettet inn 07.12 kl. 12:30–12:48
+
+8.34 ble flettet til main i `bdb68971`, og main er flettet inn her i
+`fc5e6c9b` (ingen rebase). `index.html`, `app.py`, `stil.css`, testfilene og
+resten ble flettet uten konflikt. Seks filer møttes:
+
+- `epics.md`, `sprint-status.yaml` og `docs/skjermene.md`: oppføringene står
+  i rekkefølgen 8.34, 8.35, 8.36. `skjermene.md` sier 169 storyer.
+- `docs/vurderingsmatrise.md`: linja fra main, og etter den «De 127 andre,
+  etter at 8.36 kom til uten bilde».
+- `docs/hjelp.md`: avsnittet fra 8.34, med setningen om at valget i Min
+  liste står rett over tabellen, fra 8.36.
+- `tests/test_docker.py`: kommentarene fra begge storyene, og avtrykkene
+  regnet ut på nytt etter flettingen.
+- `updated` og `last_updated` er satt fra klokka.
+
+Én test fra 8.34 sa at Min liste ikke har overskriften «Aksjene»
+(`test_min_liste_har_ikke_tallet_ved_en_overskrift`). Den sier nå at Min
+liste har overskriften én gang, uten tallet (spørsmål 2). Med 8.34 står
+«Aksjene» uten tall også på oversikten, så de to sidene er like over
+tabellen.
+
 ## Bevis
 
 Skjermbilder av demoen etter hvert hopp, i bredt (1280 × 800) og smalt
