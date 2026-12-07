@@ -282,7 +282,8 @@ app.jinja_env.globals["uten_kurser_hvorfor"] = UTEN_KURSER_HVORFOR
 app.jinja_env.globals["full_tekst"] = valg.FULL
 # Story 8.35 (gruppens svar 07.12 kl. 20:55, spørsmål 2): setningen hjelpen
 # bak «?» ved «Børsdagen kort fortalt» har i demoen, den samme som steget i
-# omvisningen.
+# omvisningen. Gruppens svar 07.12 kl. 23:17 (spørsmål 12): også hjelpen bak
+# «?» ved «Signalet forklart» på aksjesiden, men ikke steget om den delen.
 app.jinja_env.globals["demo_for_haand"] = DEMO_FOR_HAAND
 # Story 8.35: i demoen har bare de 15 en side i investorsider.py, så boblen
 # på aksjesiden står bare for dem (_investorboble.html).

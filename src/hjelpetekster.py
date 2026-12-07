@@ -928,9 +928,11 @@ FOLG_STEGET_FULL = f"{FOLG_STEGET} {FULL}"
 # Story 8.35 (gruppens svar 07.12 kl. 20:55, spørsmål 2): i demoen er teksten
 # om dagen og noen av tekstene om en aksje skrevet for hånd, så hjelpen og
 # steget «Børsdagen kort fortalt» får denne setningen der. Bare i demoen.
-# Steget «Signalet forklart» og hjelpen ved den delen har den ikke: med
-# setningen får steget 59 ord og hjelpevinduet 64, over grensene på 50 og 60
-# (svarene 06.11 kl. 23:07 og 11.11 kl. 22:09). Spørsmål 12 i spesifikasjonen.
+# Gruppens svar 07.12 kl. 23:17 (spørsmål 12 i spesifikasjonen): hjelpen bak
+# «?» ved «Signalet forklart» har den også i demoen (aksje.html), med et
+# unntak fra grensen på 60 ord for det vinduet i demoen; med setningen har
+# det 64. Steget «Signalet forklart» har den ikke: med setningen får steget
+# 59 ord, over grensen på 50 (svaret 11.11 kl. 22:09).
 DEMO_FOR_HAAND = "I demoen er noen av tekstene skrevet for hånd, og merket slik."
 
 # Story 9.18 (HE17, gruppens svar 17.11 kl. 13:03–13:33): et steg om notatene
@@ -968,7 +970,8 @@ def rundturer(
     «Notater», og demo gir steget for «Mine notater» linja om demoen. demo er
     også sann i demoen, som ikke henter (story 8.19, spørsmål 8), så steget om
     dagen på oversikten er ulikt. Story 8.35: i demoen har steget «Børsdagen
-    kort fortalt» setningen om tekstene skrevet for hånd, og full er sann når
+    kort fortalt», og ikke steget «Signalet forklart» (gruppens svar 07.12
+    kl. 23:17), setningen om tekstene skrevet for hånd, og full er sann når
     appen følger TAK aksjer, så steget «Følg en aksje» har teksten siden viser."""
     for_haand = f" {DEMO_FOR_HAAND}" if demo else ""
     ma = _vis(p.ma_vindu, "heltall")

@@ -19,6 +19,7 @@ import pytest
 import app as app_modul
 import demo
 import demo_ki
+from hjelpetekster import DEMO_FOR_HAAND
 from ki_grunnlag import ki_grunnlag
 from ki_kontroll import kontroller
 from ki_prompt import PROMPTVERSJON, REGLER, lag_prompt
@@ -483,7 +484,11 @@ def test_hjelpen_ved_rammen_har_hoeyst_60_ord(klient):
     """Del D (svaret 06.11 kl. 23:07, spørsmål 10): vinduet ved rammen har
     høyst 60 ord, telt med \\w+ over tittelen og teksten, også med KI av.
     Ville feilet med hjelpen fra «kort fortalt», som hadde 149 ord. De andre
-    vinduene rettes i 8.20a."""
+    vinduene rettes i 8.20a. Unntak, story 8.35 (gruppens svar 07.12 kl.
+    23:17, spørsmål 12): i demoen, som denne testen kjører i, har dette
+    vinduet også setningen om tekstene skrevet for hånd. Den telles ikke,
+    én gang, så resten av vinduet, som er hele vinduet i den ekte versjonen,
+    holder fortsatt 60."""
     for kapsel in (None, "av"):
         if kapsel:
             klient.set_cookie(KAPSEL, kapsel)
@@ -491,6 +496,8 @@ def test_hjelpen_ved_rammen_har_hoeyst_60_ord(klient):
         vinduet = html.split('<div id="hjelp-ki" class="hjelpevindu" popover>', 1)[1].split("</div>\n", 2)[1]
         # Story 8.26: linja om hvordan vinduet lukkes, telles ikke.
         tekst = re.sub(r"<[^>]+>", " ", vinduet.split('<p class="vist">')[0].split('<p class="lukkes">')[0])
+        assert tekst.count(DEMO_FOR_HAAND) == 1, tekst
+        tekst = tekst.replace(DEMO_FOR_HAAND, "", 1)
         assert len(re.findall(r"\w+", tekst)) <= 60, tekst
 
 
