@@ -449,6 +449,44 @@ føres. Svaret kl. 21:00 går foran svaret kl. 20:55 der de spriker: teksten
 - **`docs/hjelp.md`** følger sidene.
 - **Nye spørsmål:** 9, 10 og 11, alle lave, og 12, middels og åpent.
 
+### Etter svaret 07.12 kl. 23:17
+
+Gruppens svar, som rådet anbefalte, står ordrett i `docs/ai-prompts/`, i
+dagsfila for dagen det føres. Ført her 08.12 kl. 00:18 (`date`).
+
+- **Spørsmål 12:** i demoen står `DEMO_FOR_HAAND` som et eget avsnitt i
+  hjelpen bak «?» ved «Signalet forklart» på aksjesiden (`aksje.html`), som
+  ved «Børsdagen kort fortalt». Vinduet har da 64 ord, telt med `\w+` over
+  tittelen og teksten. Den ekte versjonen har ikke setningen. Steget
+  «Signalet forklart» i omvisningen er ikke endret og er det samme i begge
+  versjonene, med «En dag med signalet regnet i ettertid har ingen
+  KI-tekst.» sist. Setningen i steget «Børsdagen kort fortalt» står som
+  bygget.
+- **Unntaket fra ordgrensen** er smalt: de to testene som holder 60 ord
+  (`test_hoeyst_60_ord_i_hvert_vindu` i `tests/test_aksjesiden_8_20a.py` og
+  `test_hjelpen_ved_rammen_har_hoeyst_60_ord` i
+  `tests/test_ki_teksten_forklarer.py`), kjører i demoen. De krever at
+  setningen står nøyaktig én gang i vinduet `hjelp-ki`, tar den ut og teller
+  resten, som fortsatt holder 60. De andre vinduene telles som før. Resten
+  er hele vinduet i den ekte versjonen, og storyfila teller også det
+  vinduet i den ekte versjonen (høyst 60).
+- **De tre lave (spørsmål 9, 10 og 11)** er godtatt som foreslått.
+- **Testene** er skrevet før rettingen (`1c4c0a1f`): 3 feilet og 54 besto i
+  storyfila før commiten kl. 00:15, vinduet på to aksjesider og
+  `docs/hjelp.md`. Rettingen er `b574b3a3`, og avtrykkene i
+  `tests/test_docker.py` er regnet på nytt i `2ac3c811`, uten nye bilder.
+- **`docs/hjelp.md`** sier at setningen står i hjelpen ved begge delene og
+  i steget «Børsdagen kort fortalt».
+- **Kjøringene.** Før svaret, 07.12 kl. 23:50–23:54, på `ca5b416c`:
+  storyfila 55 bestått, de berørte eldre filene med hurtigtesten 231
+  bestått, og avtrykk-testene 25 bestått. Etter rettingen, 08.12 mellom
+  commitene kl. 00:15 og 00:18: storyfila, `test_aksjesiden_8_20a.py`,
+  `test_ki_teksten_forklarer.py`, `test_neste_henting.py` og
+  `test_dokumenttestene.py` 237 bestått, 57 av dem i storyfila, og
+  avtrykk-testene (`tests/test_docker.py -k "avtrykk or bilde"`) 25 bestått.
+  Hele settet og `--dokumentene` er ikke kjørt lokalt etter svaret; CI
+  kjører dem.
+
 ## Det som ikke gjøres
 
 - **Bildene i `docs/appen/` og `docs/skjermene/` tas ikke.** De viser demoen
@@ -552,10 +590,12 @@ Hvert spørsmål har et forslag og en grad. Et funn på middels eller over står
    kjenner igjen full liste på at `<p class="full">` har teksten uavbrutt.
    *Forslag:* la det stå, eller si fra om lenken skal stå inne i setningen;
    da rettes de testene med.
+   *Svar 07.12 kl. 23:17:* godtatt som foreslått; lenken står på egen linje.
 10. **En adresse med en aksje viser lista når lista er full (lav, nytt
     07.12 kl. 22:41).** `/folg?kode=…` viste før bare teksten om full liste. Nå viser
     den teksten, søket og lista, som `/folg`, også etter et avvist forsøk.
     Et bytte (`?bytt=…`) går som før. *Forslag:* la det stå.
+    *Svar 07.12 kl. 23:17:* godtatt som foreslått.
 11. **Steget «Følg en aksje» har teksten om full liste også i den ekte
     versjonen (lav, nytt 07.12 kl. 22:41).** Svaret kl. 21:00 sier «én tekst overalt»,
     og følgen av 18 fra start gjelder begge versjonene. Steget følger lista:
@@ -563,6 +603,7 @@ Hvert spørsmål har et forslag og en grad. Et funn på middels eller over står
     den første setningen, i begge versjonene. I demoen betyr det at steget
     ikke lenger sier at lista er full etter at brukeren har fjernet en.
     *Forslag:* la det stå til den nye omvisningen (8.37c).
+    *Svar 07.12 kl. 23:17:* godtatt som foreslått.
 12. **Setningen om demoen får ikke plass ved «Signalet forklart» (middels,
     åpent, nytt 07.12 kl. 22:51).** Svaret kl. 20:55 gir hjelpen og
     omvisningen setningen «I demoen er noen av tekstene skrevet for hånd, og
@@ -585,6 +626,12 @@ Hvert spørsmål har et forslag og en grad. Et funn på middels eller over står
     begge versjonene. Hjelpevinduet ved «Børsdagen kort fortalt» har 53 ord
     og får 65 med setningen; ingen test holder 60 ord for vinduene på
     oversikten, så det er bygget, men nevnes her.
+    *Svar 07.12 kl. 23:17:* setningen står i hjelpevinduet bak «?» ved
+    «Signalet forklart» i demoen, med et unntak for ordgrensen i testen for
+    det vinduet. Omvisningssteget om «Signalet forklart» får den ikke, og
+    «En dag med signalet regnet i ettertid har ingen KI-tekst.» står som
+    før. Setningen i steget «Børsdagen kort fortalt» står som bygget. Bygget
+    i `b574b3a3`; se «Etter svaret 07.12 kl. 23:17».
 
 ## Grenser
 
@@ -604,6 +651,6 @@ Hvert spørsmål har et forslag og en grad. Et funn på middels eller over står
 - [x] Avtrykkene i `tests/test_docker.py` er regnet på nytt, uten nye bilder
 - [x] `ruff check` og `ruff format --check` er grønne (`tests/test_ruff.py` besto kl. 16:12–16:14)
 - [x] Spørsmål 1 og 2 (middels) er svart på av gruppen (regel 25): svarene 07.12 kl. 20:55 og 21:00
-- [ ] Spørsmål 12 (middels), som følger av svaret på spørsmål 2, er svart på av gruppen (regel 25)
+- [x] Spørsmål 12 (middels), som følger av svaret på spørsmål 2, er svart på av gruppen (regel 25): svaret 07.12 kl. 23:17
 - [x] `uv run pytest` og `uv run pytest --dokumentene` er kjørt (7265 og 3589 bestått på `ac9ca677`)
 - [ ] CI er grønn på PR-en, som er et utkast og ikke flettes her
