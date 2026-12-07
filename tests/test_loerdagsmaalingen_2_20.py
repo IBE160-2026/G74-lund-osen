@@ -3,7 +3,8 @@
 Gruppens svar 06.12 kl. 11:22 og 20:40: lørdag måles de KVOTE kandidatene med
 høyest median i sin siste rad fra før helgen først, og søndag er reserve, så
 søndag måles gruppa bare hvis lørdagsmålingen ikke ble fullført. Mandag til
-fredag og --med-bonuskvoten er som før, og bonuskvoten brukes aldri.
+fredag og --med-bonuskvoten er som før, og bonuskvoten brukes aldri. FR-413
+og FR-416.
 
 Kvoten og kallene er falske og teller som EODHD (regel 15): kall nummer 21 og
 videre trekker fra extraLimit. Basen ligger i tmp_path (conftest.py, regel
@@ -327,6 +328,42 @@ class TestUkedagene:
         assert kode == 0, ut
         assert _kall(kvote) == ["NY2", "NY1"]
         assert not LINJA.search(ut) and "gruppa" not in ut
+
+    def test_ukedagen_er_datoen_i_oslo_naar_maalingen_starter(self, tmp_path, monkeypatch):
+        """Ville feilet hvis ukedagen ble regnet i GMT (gjennomgangen, L6):
+        fredag kl. 23:30 GMT er lørdag kl. 00:30 i Oslo og er helg, og søndag
+        kl. 23:30 GMT er mandag kl. 00:30 i Oslo og er det ikke."""
+        monkeypatch.setattr(valg, "KVOTE", 2)
+        _seks()
+        natt_til_loerdag = datetime(2026, 12, 11, 23, 30, tzinfo=timezone.utc)
+        kvote = _kvote(1, natt_til_loerdag)
+        kode, ut = _kjoer(tmp_path, kvote, natt_til_loerdag, SEKS)
+        assert kode == 0, ut
+        assert _kall(kvote) == ["A20"]
+        assert "Lørdagsmålingen: 2 aksjer i gruppa, 0 er alt målt i helgen, og 1 måles i denne kjøringen." in ut
+        _fyll(date(2026, 12, 14))
+        natt_til_mandag = datetime(2026, 12, 13, 23, 30, tzinfo=timezone.utc)
+        kvote = _kvote(1, natt_til_mandag)
+        kode, ut = _kjoer(tmp_path, kvote, natt_til_mandag, SEKS)
+        assert kode == 0, ut
+        assert _kall(kvote) == ["E20"]
+        assert not LINJA.search(ut) and "gruppa" not in ut
+
+    def test_neste_helg_er_forrige_helgs_rader_fra_foer_helgen(self, tmp_path, monkeypatch):
+        """Ville feilet hvis radene fra forrige helg ble holdt utenfor valget
+        av gruppa, eller telte som målt i denne helgen (gjennomgangen, L7):
+        søndag 06.12 fikk C den høyeste medianen og A en feil, så gruppa
+        lørdag 12.12 er C og B, og ingen av dem er målt i helgen."""
+        monkeypatch.setattr(valg, "KVOTE", 2)
+        _seks()
+        forrige_soendag = datetime(2026, 12, 6, 22, 0, tzinfo=timezone.utc)
+        _rad("C20", 99000.5, forrige_soendag)
+        _rad("A20", None, forrige_soendag, "HTTP 404 Not Found")
+        kvote = _kvote(3, LOERDAG)
+        kode, ut = _kjoer(tmp_path, kvote, LOERDAG, SEKS)
+        assert kode == 0, ut
+        assert _kall(kvote) == ["C20", "B20", "E20"]
+        assert "Lørdagsmålingen: 2 aksjer i gruppa, 0 er alt målt i helgen, og 2 måles i denne kjøringen." in ut
 
 
 class TestKvoten:
