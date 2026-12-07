@@ -514,7 +514,8 @@ class MaalteAksjer:
     """Story 8.34 (gruppens svar 06.12 kl. 22:52): hvor mange aksjer som ble
     målt dagen siden viser, og hvorfor det er færre enn appen følger. maalt
     er M i «N av M aksjer skilte seg ut», foelger er aksjene i lista og dem
-    som venter på hentingen, og forklaring er linja under overskriften, None
+    som venter på hentingen, altså radene i tabellen («Tabellen har N
+    aksjer.»), og forklaring er linja under overskriften, None
     når alt er målt."""
 
     maalt: int
@@ -532,8 +533,8 @@ def maalte_aksjer(serier: list[list[Kursrad]], dag: date | None, venter: int = 0
     N gikk bedre enn indeksen», så de to tallene er like når serier er aksjene
     i lista og dag er siste børsdag. Følger appen
     flere enn de målte, sier forklaringen hvorfor, med grunnene som ikke er
-    0: «Appen følger 16. 2 har ikke tall fredag: 1 venter på henting, 1
-    mangler kurs.» Regelen står bare her, så oversikten og andre sider som
+    0: «Tabellen har 16 aksjer. 2 har ikke tall fredag: 1 venter på henting,
+    1 mangler kurs.» Regelen står bare her, så oversikten og andre sider som
     viser tallene, sier det samme."""
     maalt = sum(har_kurs(serie, dag) for serie in serier) if dag is not None else 0
     mangler_kurs = len(serier) - maalt
@@ -545,7 +546,13 @@ def maalte_aksjer(serier: list[list[Kursrad]], dag: date | None, venter: int = 0
     ]
     forklaring = None
     if grunner and dag is not None:
-        forklaring = f"Appen følger {foelger}. {foelger - maalt} har ikke tall {ukedag(dag)}: {', '.join(grunner)}."
+        # Gruppens svar 07.12 kl. 08:45 (GT4, BL2): «Tabellen har 16 aksjer.»,
+        # ikke «Appen følger 16.», som sprikte med «appen følger 15 nå, 16
+        # etter neste henting» under tabellen og kunne leses som «16.1».
+        aksjer = "aksje" if foelger == 1 else "aksjer"
+        forklaring = (
+            f"Tabellen har {foelger} {aksjer}. {foelger - maalt} har ikke tall {ukedag(dag)}: {', '.join(grunner)}."
+        )
     return MaalteAksjer(maalt, foelger, venter, mangler_kurs, forklaring)
 
 

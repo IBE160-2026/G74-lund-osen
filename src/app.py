@@ -1335,7 +1335,7 @@ def _tabellsiden(aktiv: str):
         uten_kurser_hjelp=uten_kurser_hjelp,
         # Antallet rader i tabellen: aksjene i lista, også de uten kurser
         # (8.2a, b), og aksjene som venter (8.26, tillegg 3). Det står på
-        # knappen «Alle» og i forklaringslinja («Appen følger N»). Story
+        # knappen «Alle» og i forklaringslinja («Tabellen har N aksjer.»). Story
         # 8.34: det er ikke lenger M i «N av M aksjer» (antall_maalt under).
         # Gjennomgangen av tillegg 17 (ECH2): med «Vis dagen» er det radene den dagen.
         antall_aksjer=(len(vist) if annen_dag else len(rader)) + len(alle_uten_data),

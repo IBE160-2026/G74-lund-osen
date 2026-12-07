@@ -148,7 +148,7 @@ def test_overskriften_teller_de_maalte_og_alle_teller_radene(klient):
     assert uten_kurs == 1
     assert f"av {maalt} aksjer</mark> skilte seg ut" in html
     assert f"· {maalt} aksjer</p>" in html
-    assert f"Appen følger {antall}. {uten_kurs} har ikke tall fredag: {uten_kurs} mangler kurs.</p>" in html
+    assert f"Tabellen har {antall} aksjer. {uten_kurs} har ikke tall fredag: {uten_kurs} mangler kurs.</p>" in html
     assert f'>Alle <span class="antall">{antall}</span>' in html
 
 
@@ -171,7 +171,7 @@ def test_tallet_foelger_lista_naar_en_aksje_legges_til(klient):
     maalt = len(radene) - uten_kurs
     assert len(radene) == 16 and uten_kurs == 2
     assert f"av {maalt} aksjer</mark>" in html and f"· {maalt} aksjer</p>" in html
-    assert f"Appen følger 16. {uten_kurs} har ikke tall fredag: {uten_kurs} mangler kurs.</p>" in html
+    assert f"Tabellen har 16 aksjer. {uten_kurs} har ikke tall fredag: {uten_kurs} mangler kurs.</p>" in html
     assert '<a href="/aksje/NYTT">Nytt Selskap</a>' in "".join(radene[-2:])
 
 

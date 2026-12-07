@@ -1388,7 +1388,7 @@ class TestVurderingenPaaOversikten:
         # Story 8.34 (gruppens svar 06.12 kl. 22:52): overskriften teller den
         # ene som ble målt, og linja under sier at appen følger 13.
         assert "<mark>0 av 1 aksje</mark>" in html and " · 1 aksje" in _synlig(html)
-        assert "Appen følger 13. 12 har ikke tall" in _synlig(html) and ": 12 mangler kurs." in _synlig(html)
+        assert "Tabellen har 13 aksjer. 12 har ikke tall" in _synlig(html) and ": 12 mangler kurs." in _synlig(html)
 
         assert "Bank fra basen" in fotnote
         assert "DNO" not in fotnote
@@ -2204,7 +2204,7 @@ class TestStory80eTekst:
         # Story 8.34 (gruppens svar 06.12 kl. 22:52): M er de 2 som ble målt
         # den dagen, og linja under sier at appen følger 15.
         assert '<h1 class="overskrift"><mark>1 av 2 aksjer</mark> skilte seg ut lørdag</h1>' in html
-        assert "Appen følger 15. 13 har ikke tall lørdag: 13 mangler kurs." in html
+        assert "Tabellen har 15 aksjer. 13 har ikke tall lørdag: 13 mangler kurs." in html
 
     def test_aksjen_uten_kurser_telles_som_mangler_kurs(self, klient):
         """Story 8.34 (gruppens svar 06.12 kl. 22:52), før
@@ -2228,7 +2228,7 @@ class TestStory80eTekst:
         # ene uten kurser har en rad i «Øvrige aksjer», og telles der.
         assert _tabell(html).ekstra["antall"] == [str(m - 2), "2"]
         assert f"Oslo Børs · 31.10 · {m - 1} aksjer" in tekst
-        assert f"Appen følger {m}. 1 har ikke tall lørdag: 1 mangler kurs." in tekst
+        assert f"Tabellen har {m} aksjer. 1 har ikke tall lørdag: 1 mangler kurs." in tekst
         assert [rad[0] for rad in _tabell(html).uten_data] == [mangler.navn]
         assert "Uten data i denne kilden" not in tekst
 

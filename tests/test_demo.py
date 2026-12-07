@@ -360,7 +360,7 @@ class TestSidene:
         # Story 8.34 (gruppens svar 06.12 kl. 22:52): de 14 som ble målt, og
         # linja under sier at appen følger 15.
         assert "Demo Børs · 09.10 · 14 aksjer" in oversikt
-        assert "Appen følger 15. 1 har ikke tall fredag: 1 mangler kurs." in oversikt
+        assert "Tabellen har 15 aksjer. 1 har ikke tall fredag: 1 mangler kurs." in oversikt
         assert "Oslo Børs · " not in oversikt
         assert f"Demoversjon. {app_modul.EKSEMPELTALL_MERKE}" in oversikt
         assert f"Demoversjon. {app_modul.EKSEMPELTALL_MERKE}" in detalj
