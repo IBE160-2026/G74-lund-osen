@@ -73,7 +73,7 @@ class TestValget:
         assert l.antall() == 18
         with pytest.raises(
             ListaErFull,
-            match="Appen følger 18 aksjer, som er taket. Fjern en under «Dine egne aksjer» for å følge en annen.",
+            match="Appen følger 18 aksjer, som er taket. Fjern en under «Dine egne aksjer», eller bytt ut en i Min liste, for å følge en annen.",
         ):
             l.folg("NYD", "Kraft")
 
@@ -270,7 +270,8 @@ class TestSidene:
             klient.post("/folg", data={"kode": kode, "sektor": "Kraft"})
         side = klient.get("/").data.decode("utf-8")
         assert (
-            "Appen følger 18 aksjer, som er taket. Fjern en under «Dine egne aksjer» for å følge en annen." in side
+            "Appen følger 18 aksjer, som er taket. Fjern en under «Dine egne aksjer», eller bytt ut en i Min liste, for å følge en annen."
+            in side
             and 'href="/folg"' not in side
         )
         svar = klient.post("/folg", data={"kode": "NYD", "sektor": "Kraft"})

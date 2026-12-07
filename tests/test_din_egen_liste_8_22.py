@@ -91,7 +91,8 @@ def test_full_liste_i_steg_3(klient):  # noqa: F811
         klient.post("/folg", data={"kode": kode})
     tredje = _kortene(klient.get("/min-liste").data.decode("utf-8"))[2]
     assert (
-        "Appen følger 18 aksjer, som er taket. Fjern en under «Dine egne aksjer» for å følge en annen." in tredje
+        "Appen følger 18 aksjer, som er taket. Fjern en under «Dine egne aksjer», eller bytt ut en i Min liste, for å følge en annen."
+        in tredje
         and 'href="/folg"' not in tredje
     )
 

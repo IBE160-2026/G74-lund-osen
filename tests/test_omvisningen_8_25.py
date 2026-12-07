@@ -431,7 +431,10 @@ class TestFoelgEnAksje:
         for kode in koder:
             klient.post("/folg", data={"kode": kode})
             side = klient.get("/folg").data.decode("utf-8")
-            if "Appen følger 18 aksjer, som er taket. Fjern en under «Dine egne aksjer» for å følge en annen." in side:
+            if (
+                "Appen følger 18 aksjer, som er taket. Fjern en under «Dine egne aksjer», eller bytt ut en i Min liste, for å følge en annen."
+                in side
+            ):
                 break
         else:
             pytest.fail("lista ble aldri full")

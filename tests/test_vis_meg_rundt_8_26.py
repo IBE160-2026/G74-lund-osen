@@ -672,7 +672,8 @@ class TestOrdeneOmLista:
         import valg
 
         assert (
-            valg.FULL == "Appen følger 18 aksjer, som er taket. Fjern en under «Dine egne aksjer» for å følge en annen."
+            valg.FULL
+            == "Appen følger 18 aksjer, som er taket. Fjern en under «Dine egne aksjer», eller bytt ut en i Min liste, for å følge en annen."
         )
         monkeypatch.setattr(valg, "TAK", 0)
         side = _side(klient, "/")

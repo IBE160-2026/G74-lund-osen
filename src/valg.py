@@ -36,7 +36,10 @@ TAK = 18
 # full. Fjern en aksje for å følge en annen.» og «… for å angre dette.».
 # Story 8.34 (gruppens svar 07.12 kl. 01:25 og 01:35): teksten sier hvor en
 # aksje fjernes, i begge versjonene, og tallet kommer fra TAK.
-FULL = f"Appen følger {TAK} aksjer, som er taket. Fjern en under «Dine egne aksjer» for å følge en annen."
+# Gruppens svar 07.12 kl. 08:45 (AK5): teksten nevner også «Bytt ut» i Min
+# liste, fordi en bruker uten egne aksjer ikke har noen med «Fjern» under
+# «Dine egne aksjer».
+FULL = f"Appen følger {TAK} aksjer, som er taket. Fjern en under «Dine egne aksjer», eller bytt ut en i Min liste, for å følge en annen."
 # Story 8.33 (GT1, gruppens svar 05.12 kl. 21:55): teksten sier også at en aksje
 # som venter, kan angres, og hvor de står, fordi «Følg en aksje», der teksten
 # vises, ikke har «Angre».
