@@ -906,6 +906,16 @@ sier. AK4 trengte ingen endring.
 - «Dine egne aksjer»: «1 egen · appen følger 15 nå, 16 etter neste henting»
   og «1 egen · appen følger 16 av 18». «0 egne» og «2 egne» som før.
 
+**Testene etter rettingene,** 07.12, én pytest om gangen. De nære
+testfilene, 15 filer, kl. 09:22–09:30, på `79cba8be`, før avtrykkene var
+regnet på nytt: 1240 bestått og 4 feilet, alle fire avtrykkene bak bildene i
+`tests/test_docker.py`. Etter det, på `00648bc8`:
+`tests/test_aksjer_som_venter_8_34.py`, kl. 09:53–09:56, 95 bestått; hele
+`uv run pytest`, kl. 09:56–10:44, 7221 bestått og 24 hoppet over; `uv run
+pytest --dokumentene`, kl. 10:44–11:14, 3545 bestått og 7 hoppet over. Dette
+avsnittet er lagt til etter kjøringene, og er det eneste som er endret
+siden.
+
 **Det som følger av svarene og står til gruppen** (ingen av dem stopper
 flettingen; hvert er bygget slik svaret eller forslaget sier):
 
