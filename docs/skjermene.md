@@ -2,12 +2,12 @@
 title: "Skjermene i OSE Signal"
 status: aktiv
 created: 2026-11-22
-updated: 2026-12-07T08:52
+updated: 2026-12-07T10:53
 ---
 
 # Skjermene i OSE Signal
 
-Siden har 10 epics, 167 storyer og 53 bilder. 42 av storyene har ett eller to bilder. De andre har én linje: hvorfor storyen ikke har skjerm, eller hvilket bilde som viser det den ga. Alle bildene er fra demoen, med oppdiktede selskaper og kurser («Eksempeltall»), ikke data fra Oslo Børs. De er 1280 px brede og tatt 22.11 av koden på main etter story 9.25 (`c0192467`), av hele siden eller av delen storyen ga. Et utsnitt av en del har 16 px over og under, så kanten av delene ved siden av kan synes.
+Siden har 10 epics, 169 storyer og 53 bilder. 42 av storyene har ett eller to bilder. De andre har én linje: hvorfor storyen ikke har skjerm, eller hvilket bilde som viser det den ga. Alle bildene er fra demoen, med oppdiktede selskaper og kurser («Eksempeltall»), ikke data fra Oslo Børs. De er 1280 px brede og tatt 22.11 av koden på main etter story 9.25 (`c0192467`), av hele siden eller av delen storyen ga. Et utsnitt av en del har 16 px over og under, så kanten av delene ved siden av kan synes.
 
 Bildene viser appen slik den er nå, så et bilde kan også vise det senere storyer la til, for eksempel knappene øverst, «i ettertid» og den rikere KI-teksten. Teksten under sier hva storyen ga, og nevner det senere der det kan forveksles.
 
@@ -675,9 +675,17 @@ Ingen ny skjerm: linja «Halvfet og strek» i «Slik leser du tabellen» og rade
 
 Ingen ny skjerm: knappen «Angre» står i kortene per bransje i Min liste bare ved en aksje som fjernes, og demoen har ingen slik aksje, så bildene viser det samme som før. [Spesifikasjonen](../_bmad-output/implementation-artifacts/spec-8-33-angre-ved-hver-som-fjernes.md)
 
-### 8.37 Ombyggingen av notatene
+### 8.37a Tenkt kjøp og salg tas bort
 
-Ikke bygget: spesifikasjonen er skrevet 07.12 og stopper med spørsmål til gruppen, og storyen bygges først når de er besvart. [Spesifikasjonen](../_bmad-output/implementation-artifacts/spec-8-37-ombyggingen-av-notatene.md)
+Ikke bygget ennå: første del av ombyggingen av notatene, uten ny skjerm, og bildene av notatene tas på nytt når alle tre delene er bygget. [Storyen](../_bmad-output/planning-artifacts/epics.md#story-837a-tenkt-kjøp-og-salg-tas-bort)
+
+### 8.37b Notatkortet, med migreringen
+
+Ikke bygget: andre del av ombyggingen av notatene, med ett kort per aksje og en migrering. [Storyen](../_bmad-output/planning-artifacts/epics.md#story-837b-notatkortet-med-migreringen)
+
+### 8.37c Omvisningen om notatene
+
+Ikke bygget: tredje del av ombyggingen av notatene, og venter på gruppens svar på spørsmål 22 i spesifikasjonen. [Storyen](../_bmad-output/planning-artifacts/epics.md#story-837c-omvisningen-om-notatene)
 
 ## Epic 9: Dokumentasjon av prosessen
 

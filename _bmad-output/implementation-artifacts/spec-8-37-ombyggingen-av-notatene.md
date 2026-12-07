@@ -2,8 +2,8 @@
 title: 'Story 8.37: Ombyggingen av notatene'
 type: 'feature'
 created: '2026-12-07'
-updated: '2026-12-07T08:52'
-status: 'draft'
+updated: '2026-12-07T10:52'
+status: 'in-progress'
 route: 'dispatch'
 baseline_commit: '947eaed5'
 context:
@@ -22,6 +22,12 @@ på grenen `story-8-37-ombyggingen-av-notatene`, som står på `947eaed5`.
 Instruksjonen sier at arbeidet stopper etter spesifikasjonen med spørsmålene
 til gruppen, og at det bygges først når de er besvart. Numrene 8.34, 8.35 og
 8.36 er i bruk på andre grener, så storyen har 8.37.
+
+*Lagt til 2026-12-07 (gruppens svar kl. 10:49, rådet anbefalte alle):*
+spørsmålene 1–21 er besvart, og hvert svar står ved spørsmålet. Storyen er
+delt i 8.37a, 8.37b og 8.37c, se «Delene etter svaret» nederst i «Spørsmål
+til gruppen». 8.37a bygges først. Ett spørsmål er nytt og åpent: spørsmål 22,
+om omvisningen, som hører til 8.37c.
 
 Bakgrunnen er U145 og U146 i `docs/ux-logg.md`, fra brukertest 2 05.12:
 testpersonen forsto ikke tenkt kjøp og tenkt salg og så ikke verdien i det,
@@ -561,6 +567,7 @@ besvart.
    kort. *Forslag:* (a), ett kort per aksje, som ordene sier. Vil brukeren
    begynne på nytt med en ny «Etterpå», sletter de kortet og skriver et nytt
    notat. Basen holder på det med en unik indeks.
+    *Svar 07.12 kl. 10:49:* ja. Ett kort per aksje; senere tekst blir linjer med egen dato.
 2. **Notatene som alt finnes på samme aksje. (høy)** Med (a) i spørsmål 1 må
    migreringen slå dem sammen. *Forslag:* det eldste blir kortets første
    notat, og de senere blir linjer med sin egen dato. Ingen tekst endres
@@ -568,6 +575,9 @@ besvart.
    regnes fra dagen for det første, ikke fra deres egen. Alternativet er å
    la gamle notater stå som hvert sitt kort og bare holde på ett kort per
    aksje for nye, men da har basen to slags kort.
+    *Svar 07.12 kl. 10:49:* ja. Notater som alt står på samme aksje, slås sammen: det eldste blir
+    kortets første notat, og de senere blir linjer. Ingen tekst går tapt, og
+    «Etterpå» regnes fra det første.
 3. **De tenkte kjøpene og salgene som står i basen. (høy)** Instruksjonen ber
    om et spørsmål med forslag. *Forslag:* tabellen `tenkt_kjoep` og radene
    blir stående urørt, ingen side viser dem, og ingenting slettes av
@@ -577,6 +587,8 @@ besvart.
    slette tabellen nå; da er radene borte for godt utenom i kopien. Dagsfila
    06.12 sier at basen ikke hadde tenkte kjøp kl. 13:38; basen er ikke lest
    på nytt.
+    *Svar 07.12 kl. 10:49:* ja. Tabellen og radene med tenkt kjøp og salg står urørt og vises ikke.
+    Ingenting slettes.
 4. **Når den ekte basen migreres. (høy)** Instruksjonen sier at migreringen
    når basen først når gruppen starter den ekte versjonen på nytt. Koden
    sier noe annet: hentingen migrerer også, og kveldsjobben kjører commiten
@@ -586,6 +598,11 @@ besvart.
    får beskjed før **flettingen**, ikke bare før omstarten, tar kopien av
    basen og sier fra. Først da flettes delen med migreringen, og gruppen
    starter den ekte versjonen på nytt samme dag, før kveldsjobben.
+    *Svar 07.12 kl. 10:49:* ja. Gruppen får beskjed før flettingen av delen med migreringen, ikke
+    bare før omstarten. Gruppen tar selv kopien av basen og starter den ekte
+    versjonen på nytt samme dag, før kl. 22:15. Delen flettes på dagtid, utenom
+    pausene, og bare etter at gruppen har sagt at de er ved maskinen. Vinduet
+    starter eller stopper ikke den ekte versjonen.
 5. **Prøvekjøring mot en kopi av den ekte basen før flettingen? (middels)**
    Regel 22 åpner for en kopi i en midlertidig mappe som slettes etterpå,
    med samme sha256 for basen før og etter. Steg 4 i instruksjonen sier at
@@ -594,6 +611,13 @@ besvart.
    grønne. Bare antallene rapporteres (notater før, kort og linjer etter,
    rader i `tenkt_kjoep`), ikke innholdet (regel 16). Sier gruppen nei,
    prøves migreringen bare på den oppdiktede basen.
+    *Svar 07.12 kl. 10:49:* ja, som et unntak fra regelen om kopiene: én prøvekjøring av
+    migreringen mot en midlertidig kopi av en kopi av den ekte basen. Den
+    kopieres til en ny fil utenfor repoet, migreringen kjøres der, bare antall
+    rapporteres (kort, linjer, notater før og etter), og den midlertidige fila
+    slettes etterpå. Ingen tekst fra notatene, ingen kurser og ingen navn i
+    rapporten, i commits eller i PR-en. Selve basen og kopiene røres ikke.
+    Prøvekjøringen tas når 8.37b bygges.
 6. **Hvor «Legg til» står, og hva skjemaet gjør for en aksje som har et
    kort. (middels)** *Forslag:* «Legg til» er et lite skjema nederst i
    kortet, med et tekstfelt og knappen, synlig uten skript. På aksjesiden
@@ -601,6 +625,7 @@ besvart.
    panelet utenfor aksjesiden, der aksjen velges i en liste, kan alle
    aksjene velges; har aksjen et kort, legges teksten til som en linje, og
    ledeteksten sier det.
+    *Svar 07.12 kl. 10:49:* forslaget er godtatt.
 7. **Datoen på en linje som legges til. (middels)** *Forslag:* som for et
    notat i dag: dagen siden viser på aksjesiden, og siste dag med kurs for
    aksjen i Min liste og i panelet. Dagen må ha kurs, og kan ikke være før
@@ -608,11 +633,13 @@ besvart.
    «En linje kan ikke få en dag før notatet. Velg ⟨dato⟩ eller senere.»
    Alternativet er at en linje alltid får siste dag med kurs, uansett hvilken
    dag siden viser.
+    *Svar 07.12 kl. 10:49:* forslaget er godtatt.
 8. **Kan én linje slettes for seg? (middels)** Instruksjonen sier bare at
    «Slett» sletter notatet med tilleggene. *Forslag:* nei. En linje kan
    verken endres eller slettes for seg, som et notat i dag ikke kan endres.
    En skrivefeil rettes med en ny linje. Ulempen: én feil linje kan bare
    fjernes ved å slette hele kortet.
+    *Svar 07.12 kl. 10:49:* forslaget er godtatt.
 9. **Hvordan det blir tydelig at notatet lagres med knappen (U146).
    (middels)** *Forslag:* to ting, begge uten skript: setningen «Notatet
    lagres når du trykker en av knappene.» under feltet, og kvitteringen
@@ -620,21 +647,25 @@ besvart.
    er lagret, og ⟨navn⟩ har fått stjerne i Min liste.» etter «Lagre og følg
    med». En advarsel fra nettleseren når siden forlates med tekst i feltet,
    foreslås ikke, fordi den krever skript og kan oppleves som mas.
+    *Svar 07.12 kl. 10:49:* forslaget er godtatt.
 10. **Setningen som sier hvorfor signalet står to steder (G8). (middels)**
     Ordlyden er ikke gitt. *Forslag:* «Ved hver linje står signalet den
     dagen du skrev, og nederst signalet nå, så du ser hva som har endret
     seg.» Den står én gang over kortene, i ingressen på aksjesiden, i Min
     liste og i panelet, ikke i hvert kort.
+    *Svar 07.12 kl. 10:49:* forslaget er godtatt.
 11. **«Signalet nå:» for en aksje der siste dag med kurs ikke er siste
     børsdag. (lav)** En aksje som er tatt ut av lista, har et gammelt signal
     som siste. *Forslag:* da står dagen med: «Signalet siste dag med kurs,
     ⟨ukedag⟩ ⟨dato⟩:». Ellers står bare «Signalet nå:».
+    *Svar 07.12 kl. 10:49:* forslaget er godtatt.
 12. **«Lagre og følg med» når aksjen alt har stjerne, og navnet. (lav)**
     *Forslag:* knappen vises ikke for en aksje som alt har stjerne, og ved
     «Legg til» står den ikke. Merk: «Følg med» ligner på «Følg» i «Følg en
     aksje», som betyr at appen henter kurser for aksjen, og brukertest 2
     viste at stjernen og «Følg» blandes (U148). Kvitteringen i spørsmål 9
     sier derfor «stjerne i Min liste».
+    *Svar 07.12 kl. 10:49:* forslaget er godtatt.
 13. **FR-209 i PRD-en. (middels)** Kravet handler bare om tenkte kjøp og
     salg. `tests/test_prd_9_11.py` krever at FR-209 finnes, og sporingen
     sier at numrene går uten hull. *Forslag:* som FR-108: overskriften står,
@@ -642,11 +673,13 @@ besvart.
     har i stedet, raden i §2 blir «tatt bort», og raden «Et tenkt salg uten
     et tenkt kjøp først» (senere) tas ut. UJ-2 og SM-10 hviler da på FR-208.
     Det nye i kortet skrives inn i FR-208.
+    *Svar 07.12 kl. 10:49:* forslaget er godtatt.
 14. **Regel 22 i CLAUDE.md. (lav)** Regelen lister tabellene webserveren fra
     main skriver, og nevner «de tenkte kjøpene og salgene». *Forslag:* en
     linje «Lagt til» ved byggingen: webserveren skriver også tabellen fra
     0017, og skriver ikke lenger `tenkt_kjoep`. Det som alt står, blir
     stående som historikk.
+    *Svar 07.12 kl. 10:49:* forslaget er godtatt.
 15. **Steget «Mine notater» når panelet ikke finnes, og hva som skjer med
     panelet etterpå. (middels)** Panelet finnes bare fra 1056 px. Teksten
     sier «Trykk her», men ringen skal gå rundt panelet. *Forslag:* fra
@@ -656,32 +689,86 @@ besvart.
     «Vis meg rundt» i Min liste og «Spill av omvisningen». I demoen står
     tillegget fra i dag etter siste setning: «… bare på denne maskinen, i
     demoen til den startes på nytt.»
+    *Svar 07.12 kl. 10:49:* forslaget er godtatt.
 16. **Steget «Notatene» i Min liste. (lav)** Svaret kl. 00:48 gir teksten
     for steget på aksjesiden, ikke for det i Min liste. *Forslag:* «Alle
     notatene dine, ett kort per aksje. Under hvert står hva aksjen og
     hovedindeksen gjorde etterpå, og signalet nå.»
+    *Svar 07.12 kl. 10:49:* forslaget er ikke godtatt. Se «Svarene 07.12 kl. 10:49» og spørsmål 22.
 17. **Oppgave E i `docs/brukertest.md`. (lav)** Oppgaven er «Skriv et notat
     og et tenkt kjøp på en aksje.», og den passer ikke etter ombyggingen.
     Testen er tatt, så raden er historikk. *Forslag:* raden og svarene står
     urørt, og en linje «Lagt til» under tabellen sier at tenkt kjøp er tatt
     bort i 8.37 etter U145, og at oppgaven i en ny test ville vært «Skriv et
     notat på en aksje, og legg til en linje.»
+    *Svar 07.12 kl. 10:49:* forslaget er godtatt.
 18. **Demoen. (lav)** To av de fire demonotatene står på samme aksje, og ett
     nevner et tenkt kjøp i teksten. *Forslag:* de to på samme aksje blir ett
     kort med én linje lagt til, teksten som nevner et tenkt kjøp, byttes med
     en ny oppdiktet tekst uten det, og det fjerde står. Da viser demoen et
     kort med og uten linjer.
+    *Svar 07.12 kl. 10:49:* forslaget er godtatt.
 19. **Bildet `notatkort-forslag.png`. (middels)** Det er ikke funnet, så
     oppsettet i kortet følger bare teksten. *Forslag:* gruppen legger bildet
     i repoet, eller sier at rekkefølgen i akseptkriterium 7 er riktig:
     notatet, linjene, «Etterpå», «Signalet nå:», «Legg til» og «Slett».
+    *Svar 07.12 kl. 10:49:* bildet ligger hos rådet. Rekkefølgen er bekreftet: notatet, linjene,
+    «Etterpå», «Signalet nå:», «Legg til» og «Slett».
 20. **Deling av storyen. (middels)** *Forslag:* tre deler, 8.37a, 8.37b og
     8.37c, som i «Størrelsen» over, med migreringen i 8.37b.
+    *Svar 07.12 kl. 10:49:* delt i 8.37a (tenkt kjøp og salg tas bort, uten migrering), 8.37b
+    (kortet med migreringen) og 8.37c (omvisningen). 8.37a kan flettes så snart
+    den er klar.
 21. **Lange kort og rekkefølgen på kortene. (lav)** I dag viser aksjesiden de
     to nyeste notatene og resten bak «Vis alle (N)». *Forslag:* kortet viser
     det første notatet og de tre nyeste linjene, og resten bak «Vis alle
     linjene (N)», uten grense for hvor mange linjer et kort kan ha. I Min
     liste og i panelet står kortet med den nyeste linja øverst.
+    *Svar 07.12 kl. 10:49:* forslaget er godtatt.
+22. **Omvisningen: svaret sier noe koden ikke har. (middels, hører til
+    8.37c)** Lagt til 07.12 etter svaret kl. 10:49. Svaret sier at steget
+    «Notatene» i Min liste ikke finnes lenger, at det er slått sammen med
+    «Mine notater», som nå sier «Notatene åpnes i kanten av siden, uansett
+    hvor du er. Der står alle notatene samlet: ett kort per aksje, med
+    signalet ved hver linje og hva som skjedde etterpå.», og at omvisningen
+    har 29 steg i demoen og 28 i den ekte. Slått opp på origin/main
+    (`5cc98ee8`) 07.12 kl. 10:52: `omvisningen()` i `src/hjelpetekster.py`
+    gir 26 steg både i demoen og i den ekte versjonen (23 med «Notater» av),
+    steget «Notatene» i Min liste finnes (linje 1004), og teksten i svaret
+    står ikke i noen fil under `src/`, `tests/` eller `docs/` på noen gren,
+    lokal eller på origin. Teksten er også en annen enn G10, som gruppen ga
+    kl. 00:44 for det samme steget. *Forslag:* gruppen sier hvor den nye
+    omvisningen ligger (en gren, eller hos rådet), og hvilken av de to
+    tekstene for «Mine notater» som gjelder. Til det er avklart, bygges
+    ingenting i 8.37c på svaret, og spørsmål 15 og 16 står åpne for den
+    delen. 8.37a og 8.37b rører ikke stegene i omvisningen utover det som
+    følger av at tenkt kjøp er borte.
+
+### Svarene 07.12 kl. 10:49
+
+Gruppens svar 07.12 kl. 10:49, alle etter rådets anbefaling. Hvert svar står
+som en linje ved spørsmålet over.
+
+- **De høye, 1–4, og 5:** ja til forslagene, med det svarene legger til ved
+  4 og 5.
+- **«De middels 6–14»** i svaret følger rekkefølgen spørsmålene ble lagt
+  fram i, og er spørsmål 6, 7, 8, 9, 10, 13, 15, 19 og 20 her. Alle
+  forslagene er godtatt. «Til 13» i svaret er spørsmål 19 (bildet), og «Til
+  14» er spørsmål 20 (delingen).
+- **De lave,** 11, 12, 14, 17, 18 og 21: forslagene er godtatt. Spørsmål 16
+  er ikke godtatt, og det svaret sier om omvisningen, stemmer ikke med
+  koden. Det står som spørsmål 22.
+- **Rekkefølgen:** 8.37a bygges først og kan flettes så snart den er klar,
+  så 8.37b og 8.37c. Delen med migreringen (8.37b) flettes på dagtid, utenom
+  pausene, og bare etter at gruppen har sagt at de er ved maskinen.
+
+### Delene etter svaret
+
+| Del | Omfang | Status 07.12 |
+|---|---|---|
+| 8.37a | A og H under «Det som gjøres», akseptkriteriene 20–23, FR-209 som i spørsmål 13, hjelpen, rådordene, linja i `docs/brukertest.md` (spørsmål 17), og i demoen at de tenkte kjøpene ikke skrives og at teksten som nevner et tenkt kjøp, byttes (første del av spørsmål 18). Ingen migrering og ingen ny tabell. Tabellen `tenkt_kjoep`, radene og triggeren `notat_slett_tenkt_kjoep` står urørt; triggeren fjernes i 0017, i 8.37b. Bildene i `docs/appen/` tas ikke; de tas til slutt. | Bygges på grenen `story-8-37a-tenkt-kjoep-og-salg-tas-bort` |
+| 8.37b | B–F, akseptkriteriene 1–19 og 28, migreringen 0017, FR-208, prøvekjøringen i spørsmål 5, demoen med ett kort med en linje, og regel 22 (spørsmål 14) | Ikke startet |
+| 8.37c | G, akseptkriteriene 24–27 | Ikke startet; venter på svaret på spørsmål 22 |
 
 ## Grenser
 

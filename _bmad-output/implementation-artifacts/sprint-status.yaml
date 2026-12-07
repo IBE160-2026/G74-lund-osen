@@ -31,7 +31,7 @@
 # Rettet 2026-11-09 (gruppens svar 08.11 kl. 22:14): avgjoerelser som staar som en persons, som
 # «Marians beslutning», var gruppens, og svaret ble gitt i oekta for gruppen.
 generated: 09-24-2026 19:26
-last_updated: 07-12-2026 08:52
+last_updated: 07-12-2026 10:53
 project: G74-lund-osen
 project_key: NOKEY
 tracking_system: file-system
@@ -245,9 +245,12 @@ development_status:
   # Story 8.33 (2026-12-05, gruppens svar 05.12 kl. 15:40): Angre ved hver aksje som staar som «Fjernes ved hentingen».
   # 2026-12-06: flettet i 34fd1ce1 etter gruppens svar 05.12 kl. 21:55.
   8-33-angre-ved-hver-som-fjernes: done
-  # Story 8.37 (2026-12-07, instruksjonen kl. 00:44 og gruppens svar kl. 00:48): ombyggingen av notatene.
-  # Spesifikasjonen er skrevet og stopper med spoersmaal til gruppen. Numrene 8.34, 8.35 og 8.36 er i bruk paa andre grener.
-  8-37-ombyggingen-av-notatene: backlog
+  # Story 8.37 (2026-12-07): ombyggingen av notatene, delt i tre etter gruppens svar kl. 10:49. Numrene 8.34, 8.35 og 8.36 er i bruk paa andre grener.
+  8-37a-tenkt-kjoep-og-salg-tas-bort: in-progress
+  # 8.37b har migreringen 0017 og flettes paa dagtid, etter at gruppen har sagt at de er ved maskinen.
+  8-37b-notatkortet-med-migreringen: backlog
+  # 8.37c venter paa gruppens svar paa spoersmaal 22 i spesifikasjonen.
+  8-37c-omvisningen-om-notatene: backlog
   epic-8-retrospective: optional
 
   epic-9: in-progress
