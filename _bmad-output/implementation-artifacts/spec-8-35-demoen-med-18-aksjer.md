@@ -424,11 +424,12 @@ føres. Svaret kl. 21:00 går foran svaret kl. 20:55 der de spriker: teksten
   historikk, og 17 av 18 har signal.
 - **Spørsmål 2:** `DEMO_FOR_HAAND` i `src/hjelpetekster.py` er setningen «I
   demoen er noen av tekstene skrevet for hånd, og merket slik.» I demoen
-  står den sist i stegene «Børsdagen kort fortalt» og «Signalet forklart»,
-  både i «Vis meg rundt» og i hele omvisningen, og som et eget avsnitt i
-  hjelpen bak «?» ved de to delene (`index.html` og `aksje.html`). Den ekte
-  versjonen har den ikke. Hjelpetekstene selv er ikke endret, så grensen på
-  50 ord for dem står.
+  står den sist i steget «Børsdagen kort fortalt», både i «Vis meg rundt»
+  og i hele omvisningen, og som et eget avsnitt i hjelpen bak «?» ved den
+  delen (`index.html`). Den ekte versjonen har den ikke. Hjelpetekstene
+  selv er ikke endret, så grensen på 50 ord for dem står. Steget «Signalet
+  forklart» og hjelpen ved den delen har ikke setningen: den bryter
+  ordgrensene der (spørsmål 12, middels, åpent).
 - **Følgen av 18 fra start, i begge versjonene:** `folg.html` viser søket,
   filteret, sorteringen og lista også når lista er full. Øverst står
   `valg.FULL` og under den lenken «Dine egne aksjer» til
@@ -446,7 +447,7 @@ føres. Svaret kl. 21:00 går foran svaret kl. 20:55 der de spriker: teksten
   er `02ab9dba`. To eldre tester som låste at søket er borte med full
   liste, er snudd (`test_omvisningen_8_25.py` og `test_vis_meg_rundt_8_9.py`).
 - **`docs/hjelp.md`** følger sidene.
-- **Nye spørsmål:** 9, 10 og 11, alle lave.
+- **Nye spørsmål:** 9, 10 og 11, alle lave, og 12, middels og åpent.
 
 ## Det som ikke gjøres
 
@@ -493,7 +494,8 @@ Hvert spørsmål har et forslag og en grad. Et funn på middels eller over står
    *Svar 07.12 kl. 20:55 (gruppens svar, rådet anbefalte det):* i demoen får
    hjelpen og omvisningen én setning: «I demoen er noen av tekstene skrevet
    for hånd, og merket slik.» Bare i demoen, med test. **Bygget 07.12 kl. 22:41:**
-   se «Etter svarene 07.12 kl. 20:55 og 21:00».
+   se «Etter svarene 07.12 kl. 20:55 og 21:00». Bygget ved «Børsdagen kort
+   fortalt», ikke ved «Signalet forklart»: se spørsmål 12.
 3. **De tre egne har ingen investorside i demoen (lav).** De 15 har en side
    med en tegning laget av KI; de tre har ingen, og boblen står derfor ikke
    på aksjesiden deres. *Forslag:* la det stå. Alternativet er tre sider til
@@ -561,6 +563,28 @@ Hvert spørsmål har et forslag og en grad. Et funn på middels eller over står
     den første setningen, i begge versjonene. I demoen betyr det at steget
     ikke lenger sier at lista er full etter at brukeren har fjernet en.
     *Forslag:* la det stå til den nye omvisningen (8.37c).
+12. **Setningen om demoen får ikke plass ved «Signalet forklart» (middels,
+    åpent, nytt 07.12 kl. 22:51).** Svaret kl. 20:55 gir hjelpen og
+    omvisningen setningen «I demoen er noen av tekstene skrevet for hånd, og
+    merket slik.» (12 ord, telt med `\w+`). Ved «Børsdagen kort fortalt» er
+    den bygget. Ved «Signalet forklart» bryter den to grenser gruppen har
+    satt før: steget i omvisningen har 47 ord med tittelen og får 59, over
+    de 50 som `tests/test_neste_henting.py` holder for hvert steg, også i
+    demoen; og hjelpevinduet på aksjesiden har 52 ord og får 64, over de 60
+    fra svaret 06.11 kl. 23:07 (`tests/test_aksjesiden_8_20a.py` og
+    `tests/test_ki_teksten_forklarer.py`). **Ikke bygget der:** valget
+    mellom setningen og grensene er gruppens, og en grense settes ikke opp
+    for å få en test grønn. Aksjesidene for de fire tekstene skrevet for
+    hånd har merket «Eksempeltekst skrevet for hånd …» ved selve teksten.
+    *Forslag:* i demoen bytter steget «Signalet forklart» ut den siste
+    setningen, «En dag med signalet regnet i ettertid har ingen KI-tekst.»,
+    med setningen om demoen (49 ord), og hjelpevinduet får setningen med et
+    unntak i de to testene som sier at den ikke telles i demoen (som linja
+    «Siden viser», som heller ikke telles). Alternativene: la «Signalet
+    forklart» stå uten setningen, som nå, eller kort ned de to tekstene i
+    begge versjonene. Hjelpevinduet ved «Børsdagen kort fortalt» har 53 ord
+    og får 65 med setningen; ingen test holder 60 ord for vinduene på
+    oversikten, så det er bygget, men nevnes her.
 
 ## Grenser
 
@@ -580,5 +604,6 @@ Hvert spørsmål har et forslag og en grad. Et funn på middels eller over står
 - [x] Avtrykkene i `tests/test_docker.py` er regnet på nytt, uten nye bilder
 - [x] `ruff check` og `ruff format --check` er grønne (`tests/test_ruff.py` besto kl. 16:12–16:14)
 - [x] Spørsmål 1 og 2 (middels) er svart på av gruppen (regel 25): svarene 07.12 kl. 20:55 og 21:00
+- [ ] Spørsmål 12 (middels), som følger av svaret på spørsmål 2, er svart på av gruppen (regel 25)
 - [x] `uv run pytest` og `uv run pytest --dokumentene` er kjørt (7265 og 3589 bestått på `ac9ca677`)
 - [ ] CI er grønn på PR-en, som er et utkast og ikke flettes her
