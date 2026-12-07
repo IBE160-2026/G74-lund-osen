@@ -587,7 +587,7 @@
   {{ hjelpevindu("hjelp-historikk", "Signalet dag for dag", [("", ["historikken"])]) }}
   {#- Story 10.9, del D: «?» ved rammen «Signalet forklart», som vises med
       sjekkene, også med KI av. #}
-  {% if detalj.sjekker %}{{ hjelpevindu("hjelp-ki", "Signalet forklart", [("", ["signalet_forklart"])]) }}{% endif %}
+  {% if detalj.sjekker %}{{ hjelpevindu("hjelp-ki", "Signalet forklart", [("", ["signalet_forklart"])], avsnitt=([demo_for_haand] if eksempeltall else [])) }}{% endif %}
   {% if detalj.sjekker %}
     {% for sjekk in detalj.sjekker %}
       {{ hjelpevindu("hjelp-" ~ sjekk.navn|lower, sjekk.navn, [("", [sjekk.navn|lower])]) }}

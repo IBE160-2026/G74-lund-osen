@@ -265,10 +265,15 @@ class TestRaadOgVersjonene:
             if s["anker"] == ht.NOTATKNAPP:
                 assert s["tekst"] == ht.NOTATSTEGET_DEMO
                 s["tekst"] = ht.NOTATSTEGET
-            # Story 8.35: steget «Følg en aksje» sier i demoen at lista er full.
+            # Story 8.35 (gruppens svar 07.12 kl. 21:00): steget «Følg en aksje»
+            # har ingen egen variant i demoen; her er en plass ledig i begge.
             if (s["side"], s["anker"]) == ("folg", "folg-tittel"):
-                assert s["tekst"] == ht.FOLG_STEGET_DEMO
-                s["tekst"] = ht.FOLG_STEGET
+                assert s["tekst"] == ht.FOLG_STEGET
+            # Story 8.35 (gruppens svar 07.12 kl. 20:55): de to stegene om
+            # KI-tekstene har i demoen setningen om tekstene skrevet for hånd.
+            if (s["side"], s["anker"]) in (("oversikt", "boersdagen-kort-fortalt"), ("aksje", ht.KI_ANKER)):
+                assert s["tekst"].endswith(f" {ht.DEMO_FOR_HAAND}")
+                s["tekst"] = s["tekst"].removesuffix(f" {ht.DEMO_FOR_HAAND}")
         dagen = ("oversikt", "velg-dag")
         assert [s for s in ekte if (s["side"], s["anker"]) != dagen] == [
             s for s in demoen if (s["side"], s["anker"]) != dagen
@@ -432,11 +437,11 @@ class TestFoelgEnAksje:
         side = klient.get("/folg").data.decode("utf-8")
         assert re.search(r'<a class="sideknapp" href="/" aria-current="page">', side)
 
-    def test_full_liste_har_tittelen_men_ikke_soeket(self, klient):
-        """Gjennomgangen (VG2, BH3, ECH4): hjelpen sier at «Følg en aksje»
-        bare viser tittelen når lista er full. Ville feilet hvis tittelen
-        forsvant med full liste, så siden ble hoppet over, eller søket sto,
-        så steget pekte på et felt som ikke virker."""
+    def test_full_liste_har_tittelen_og_soeket(self, klient):
+        """Gjennomgangen (VG2, BH3, ECH4), og story 8.35 (gruppens svar 07.12
+        kl. 20:55): «Følg en aksje» viser søket og lista også når lista er
+        full. Ville feilet hvis tittelen eller søket forsvant med full liste,
+        så siden eller steget «Søk» ble hoppet over."""
         koder = re.findall(r'href="/folg\?kode=([A-Z]+)"', klient.get("/folg").data.decode("utf-8"))
         for kode in koder:
             klient.post("/folg", data={"kode": kode})
@@ -449,7 +454,7 @@ class TestFoelgEnAksje:
         else:
             pytest.fail("lista ble aldri full")
         assert _dataene(side)[0] == "folg"
-        assert 'id="folg-tittel"' in side and 'id="q"' not in side
+        assert 'id="folg-tittel"' in side and 'id="q"' in side
 
     def test_basefeil_paa_folg_er_ikke_folg(self, klient, monkeypatch):
         """Gjennomgangen (ECH1, VG1): når basen ikke kan åpnes, svarer

@@ -90,15 +90,16 @@ class TestHverSide:
 
     def test_ikke_der_stegene_ikke_passer(self, klient, monkeypatch):
         """Gjennomgangen (ECH1, ECH4, VG1): ville feilet hvis knappen sto på
-        «Følg en aksje» når lista er full eller en aksje skal byttes, så
-        «Søk» pekte på et søkefelt som ikke finnes, eller i Min liste uten
-        merkede aksjer."""
+        «Følg en aksje» når en aksje skal byttes, så «Søk» pekte på et
+        søkefelt som ikke finnes, eller i Min liste uten merkede aksjer.
+        Story 8.35 (gruppens svar 07.12 kl. 20:55): når lista er full, står
+        søket, og knappen med det."""
         import valg
 
         assert "vis-meg-rundt" not in klient.get("/folg?bytt=EQNR").data.decode("utf-8")
         monkeypatch.setattr(valg, "TAK", 0)
         full = klient.get("/folg").data.decode("utf-8")
-        assert 'id="q"' not in full and "vis-meg-rundt" not in full
+        assert 'id="q"' in full and "vis-meg-rundt" in full
         klient.post("/min-liste/merk", data={"symbol": "EQNR", "til": "fjern", "tilbake": "/"})
         assert "vis-meg-rundt" not in klient.get("/min-liste").data.decode("utf-8")
 

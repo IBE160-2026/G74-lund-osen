@@ -9,8 +9,9 @@
 {% block tittel %}{% if gammel %}Bytt ut {{ gammel.navn }}{% else %}Følg en aksje{% endif %} — OSE Signal{% endblock %}
 {% block side %}side-oversikt{% endblock %}
 {#- Story 8.9: «Vis meg rundt», på søket. #}
-{#- Gjennomgangen (ECH1): bare når søket står, ikke når lista er full. #}
-{% block rundtur %}{% if not gammel and not valgt and not (egne and egne.full) %}{{ rundtur("folg") }}{% endif %}{% endblock %}
+{#- Gjennomgangen (ECH1): bare når søket står. Story 8.35 (gruppens svar
+    07.12 kl. 20:55): søket står også når lista er full. #}
+{% block rundtur %}{% if not gammel and not valgt %}{{ rundtur("folg") }}{% endif %}{% endblock %}
 {% block innhold %}
 <section class="folg" aria-labelledby="folg-tittel">
   {% if gammel %}
@@ -23,14 +24,21 @@
     <h1 class="overskrift" id="folg-tittel">Følg en aksje</h1>
   {% endif %}
 
-  {% if feil %}<p class="feil" role="alert">{{ feil }}</p>{% endif %}
+  {#- Story 8.35 (gruppens svar 07.12 kl. 20:55 og 21:00): når lista er
+      full, står den godkjente teksten (valg.FULL) øverst, med lenke til
+      «Dine egne aksjer», og søket, filteret og lista under. Den samme
+      teksten vises når et forsøk avvises, én gang og som varsel. #}
+  {% set full = egne and egne.full and not gammel %}
+  {% if feil and not (full and feil == full_tekst) %}<p class="feil" role="alert">{{ feil }}</p>{% endif %}
   {#- Story 8.21 (tillegget kl. 14:44): før byttet sier siden at kursene
       stopper for en aksje med et åpent tenkt kjøp. #}
   {% if gammel and gammel.symbol in aapne_kjoep %}<p class="bytte">{{ gammel.navn }} har et åpent tenkt kjøp. Etter byttet hentes ingen nye kurser for den, så endringen siden kjøpet stopper på den siste dagen med kurser.</p>{% endif %}
 
-  {% if egne and egne.full and not gammel %}
-    <p class="full">{{ full_tekst }}</p>
-  {% elif valgt and alt_fulgt %}
+  {% if full %}
+    <p class="full"{% if feil == full_tekst %} role="alert"{% endif %}>{{ full_tekst }}</p>
+    <p class="full-lenke"><a href="/#dine-egne-aksjer">Dine egne aksjer</a></p>
+  {% endif %}
+  {% if valgt and alt_fulgt %}
     {#- Story 8.26 (tillegg 3): «appen følger», ikke «i lista». #}
     {#- Story 8.34: navnet er en lenke, fordi aksjen har en side også mens
         den venter. #}
@@ -84,7 +92,7 @@
       <tr class="foelgbar" data-kode="{{ a.kode|lower }}" data-navn="{{ a.navn|lower }}" data-bransje="{{ a.bransje }}" data-omsetning="{{ 'ikke' if a.median is none else ('under' if a.utenfor else 'over') }}" data-median="{{ a.median if a.median is not none else '' }}" data-rang="{{ rang.get(a.bransje, rang|length) }}"{% if a.kode not in treff %} hidden{% endif %}>
         <td class="selskap">{{ a.navn }}<span class="skjult">, </span><span class="linje">{{ a.kode }} · {{ bransjesymbol(a.bransje) }}{{ a.bransje }}</span></td>
         <td class="tall omsetning">{% if a.median is not none %}ca. {{ (a.median / mill)|tall('mnok') }} MNOK<span class="skjult">, </span><span class="fra">{{ 'regnet av kursene til' if a.kursene else 'målt' }} {{ a.dag|dato }}</span>{% if a.utenfor %}<span class="utenformerke">Utenfor målingen</span>{% endif %}{% else %}<span class="ikke-maalt">ikke målt ennå</span>{% endif %}</td>
-        <td class="valg"><a class="knapp" href="/folg?kode={{ a.kode }}{% if gammel %}&amp;bytt={{ gammel.symbol }}{% endif %}" aria-label="{{ 'Bytt inn' if gammel else 'Følg' }} {{ a.navn }}">{{ 'Bytt inn' if gammel else 'Følg' }}</a></td>
+        <td class="valg">{% if full %}<span class="lista-full">Lista er full</span>{% else %}<a class="knapp" href="/folg?kode={{ a.kode }}{% if gammel %}&amp;bytt={{ gammel.symbol }}{% endif %}" aria-label="{{ 'Bytt inn' if gammel else 'Følg' }} {{ a.navn }}">{{ 'Bytt inn' if gammel else 'Følg' }}</a>{% endif %}</td>
       </tr>
     {%- endmacro %}
     <p class="antall-folg"><span id="antall-alle">{{ alle|length }}</span> aksjer på {{ 'Demo Børs' if eksempeltall else 'Oslo Børs' }} kan følges. {{ hjelpeknapp("hjelp-folg", "Hjelp: følg en aksje") }}</p>

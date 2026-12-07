@@ -1373,6 +1373,9 @@ p.investorboble .skjult { position: absolute; width: 1px; height: 1px; overflow:
 :where(.side-oversikt) .folgtabell td.valg { width: 1%; text-align: right; white-space: nowrap; }
 :where(.side-oversikt) .folgtabell .knapp { min-height: 36px; }
 :where(.side-oversikt) .folgtabell .ikke-maalt { color: var(--dempet); font-style: italic; font-weight: 400; }
+/* Story 8.35 (gruppens svar 07.12 kl. 20:55): «Lista er full» der «Følg» sto. */
+:where(.side-oversikt) .folgtabell .lista-full { color: var(--dempet); }
+:where(.side-oversikt) .full-lenke { margin: 0 0 12px; }
 /* Tillegg 3 til 8.22 (svarene 10.11 kl. 22:44): de ferdige listene som én knapp per bransje,
    med ikonet og antallet, og siden «Er du sikker?» før lista byttes. */
 :where(.side-oversikt) .ferdige-knapper { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; padding: 0; list-style: none; }

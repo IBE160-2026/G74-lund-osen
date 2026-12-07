@@ -34,7 +34,7 @@ from signalberegning import (
     nodvendige_dager,
 )
 from tallformat import HARDT_MELLOMROM, tall
-from valg import INDEKSKALL, KALL_PER_AKSJE, KVOTE, TAK
+from valg import FULL, INDEKSKALL, KALL_PER_AKSJE, KVOTE
 
 # Kildene, som stier fra roten av repoet.
 PRD = "_bmad-output/planning-artifacts/prds/prd-G74-lund-osen-2026-09-20/prd.md"
@@ -919,14 +919,17 @@ NOTATSTEGET = (
 NOTATSTEGET_DEMO = NOTATSTEGET.removesuffix(".") + ", i demoen til den startes på nytt."
 
 # Story 8.35 (gruppens svar 07.12 kl. 01:12 og 01:35): demoen starter med
-# TAK aksjer, så «Følg en aksje» viser at lista er full, og steget sier hvor
-# en aksje fjernes, med de samme ordene som valg.FULL. Bare det som trengs
-# for at steget stemmer med demoen; stegene slås ikke sammen her.
+# TAK aksjer, så «Følg en aksje» viser at lista er full. Gruppens svar 07.12
+# kl. 21:00: én tekst overalt. Når lista er full, har steget teksten siden
+# viser, valg.FULL, i begge versjonene, og ingen egen variant for demoen.
 FOLG_STEGET = "Her velger du en aksje fra Oslo Børs som appen skal hente og vurdere."
-FOLG_STEGET_DEMO = (
-    f"{FOLG_STEGET} Demoen starter med {TAK} aksjer, som er taket. Fjern en under «Dine egne aksjer», "
-    "eller bytt ut en i Min liste, for å følge en annen."
-)
+FOLG_STEGET_FULL = f"{FOLG_STEGET} {FULL}"
+
+# Story 8.35 (gruppens svar 07.12 kl. 20:55, spørsmål 2): i demoen er teksten
+# om dagen og noen av tekstene om en aksje skrevet for hånd, så hjelpen og
+# stegene «Børsdagen kort fortalt» og «Signalet forklart» får denne setningen
+# der. Bare i demoen.
+DEMO_FOR_HAAND = "I demoen er noen av tekstene skrevet for hånd, og merket slik."
 
 # Story 9.18 (HE17, gruppens svar 17.11 kl. 13:03–13:33): et steg om notatene
 # ved notatfeltet på aksjesiden og et ved notatene i Min liste, med de samme
@@ -955,12 +958,17 @@ class Steg:
     ogsaa: str = ""
 
 
-def rundturer(p: Parametre = STANDARD, *, notater: bool = True, demo: bool = False) -> dict[str, tuple[Steg, ...]]:
+def rundturer(
+    p: Parametre = STANDARD, *, notater: bool = True, demo: bool = False, full: bool = False
+) -> dict[str, tuple[Steg, ...]]:
     """Stegene for hver side, med tallene fra p. Nøkkelen er siden, som
     malene gir til makroen i _rundtur.html. Story 8.27: notater er bryteren
     «Notater», og demo gir steget for «Mine notater» linja om demoen. demo er
     også sann i demoen, som ikke henter (story 8.19, spørsmål 8), så steget om
-    dagen på oversikten er ulikt."""
+    dagen på oversikten er ulikt. Story 8.35: i demoen har de to stegene om
+    KI-tekstene setningen om tekstene skrevet for hånd, og full er sann når
+    appen følger TAK aksjer, så steget «Følg en aksje» har teksten siden viser."""
+    for_haand = f" {DEMO_FOR_HAAND}" if demo else ""
     ma = _vis(p.ma_vindu, "heltall")
     volatilitet = _vis(p.volatilitet_vindu, "heltall")
     volum = _vis(p.volum_vindu, "heltall")
@@ -996,7 +1004,7 @@ def rundturer(p: Parametre = STANDARD, *, notater: bool = True, demo: bool = Fal
             Steg("slik-leser", "Slik leser du tabellen", "Fargene, strekene og merkene forklart."),
             # Story 8.26 (gruppens svar 11.11 kl. 22:20, tillegg 20): KI-teksten,
             # bare når delen vises (anker finnes bare da).
-            Steg("boersdagen-kort-fortalt", "Børsdagen kort fortalt", KI_STEGET),
+            Steg("boersdagen-kort-fortalt", "Børsdagen kort fortalt", KI_STEGET + for_haand),
         ),
         "min_liste": (
             # Story 8.36 (gruppens svar 05.12 kl. 23:23): delen har «Alle / Min
@@ -1044,7 +1052,7 @@ def rundturer(p: Parametre = STANDARD, *, notater: bool = True, demo: bool = Fal
             ),
             # Story 8.26 (tillegg 20): «Signalet forklart» står mellom grafen og
             # «Signalet dag for dag», bare når delen vises.
-            Steg(KI_ANKER, "Signalet forklart", STEGET_SIGNALET_FORKLART),
+            Steg(KI_ANKER, "Signalet forklart", STEGET_SIGNALET_FORKLART + for_haand),
             Steg(
                 "signalet-dag-for-dag",
                 # Ikke «Signalet dag for dag»: toppen står før delene, og
@@ -1076,7 +1084,7 @@ def rundturer(p: Parametre = STANDARD, *, notater: bool = True, demo: bool = Fal
             ),
         ),
         "folg": (
-            Steg("folg-tittel", "Følg en aksje", FOLG_STEGET_DEMO if demo else FOLG_STEGET),
+            Steg("folg-tittel", "Følg en aksje", FOLG_STEGET_FULL if full else FOLG_STEGET),
             # Story 9.25 (E5): «ticker», som søkefeltet og FR-415.
             Steg("q", "Søk", "Skriv navnet eller tickeren for å finne aksjen."),
         ),
@@ -1112,12 +1120,14 @@ GJENTATT_I_OMVISNINGEN = frozenset(
 )
 
 
-def omvisningen(p: Parametre = STANDARD, *, notater: bool = True, demo: bool = False) -> list[dict[str, str]]:
+def omvisningen(
+    p: Parametre = STANDARD, *, notater: bool = True, demo: bool = False, full: bool = False
+) -> list[dict[str, str]]:
     """Stegene i omvisningen, i rekkefølgen sidene står i OMVISNINGEN_SIDER,
     med de samme tekstene som «Vis meg rundt», uten stegene som gjentar en
     side før (GJENTATT_I_OMVISNINGEN). Skriptet i hjelp.js leser dem fra
-    rammen. notater og demo som i rundturer."""
-    sider = rundturer(p, notater=notater, demo=demo)
+    rammen. notater, demo og full som i rundturer."""
+    sider = rundturer(p, notater=notater, demo=demo, full=full)
     return [
         {"side": side, "anker": s.anker, "tittel": s.tittel, "tekst": s.tekst, "ogsaa": s.ogsaa}
         for side in OMVISNINGEN_SIDER
