@@ -308,15 +308,15 @@
 
     {% include "_hovedindeks.html" %}
 
-    {#- Story 8.36 (gruppens svar 05.12 kl. 15:30): #aksjetoppen er stedet
-        hoppene ved tabellen lander: overskriften «Aksjene» og knappene «Alle»
-        og «Min liste», med tabellen rett under. Lenkene gikk før til selve
-        tabellen (#aksjene), så knappene havnet over kanten av vinduet. #}
-    <div id="aksjetoppen">
     {#- Story 8.2b, d (U59, utdraget §11 punkt 4): overskriften «Aksjene» med
         antallet, og valget «Alle / Min liste» over tabellen, som i Min liste.
         «Alle» er siden man står på, og «Min liste» beholder perioden. #}
-    <div class="aksjetopp">
+    {#- Story 8.36 (gruppens svar 05.12 kl. 15:30): #aksjetoppen er stedet
+        hoppene ved tabellen lander: overskriften «Aksjene» og knappene «Alle»
+        og «Min liste», med tabellen rett under. Lenkene gikk før til selve
+        tabellen (#aksjene), så knappene havnet over kanten av vinduet.
+        Id-en er AKSJETOPPEN i app.py, som stjernen sender til. #}
+    <div class="aksjetopp" id="aksjetoppen">
       {#- Story 8.34 (gruppens svar 06.12 kl. 23:56): uten antallet, som alt
           står på knappene «Alle» og «Min liste» ved siden av. #}
       <h2 class="aksjetittel">Aksjene</h2>
@@ -328,7 +328,6 @@
         <a class="visknapp" href="{{ sidesti }}{% for ledd in periodeledd %}{% if loop.first %}?{% else %}&amp;{% endif %}{{ ledd }}{% endfor %}{% if sortering %}{% if periodeledd %}&amp;{% else %}?{% endif %}sorter={{ sortering.kolonne }}&amp;orden={{ sortering.orden }}{% endif %}#aksjetoppen"{% if not bare_min %} aria-current="true"{% endif %}>Alle <span class="antall">{{ antall_aksjer }}</span></a>
         <a class="visknapp" href="{{ sidesti }}?vis=min{% for ledd in periodeledd %}&amp;{{ ledd }}{% endfor %}{% if sortering %}&amp;sorter={{ sortering.kolonne }}&amp;orden={{ sortering.orden }}{% endif %}#aksjetoppen"{% if bare_min %} aria-current="true"{% endif %}>Min liste <span class="antall">{{ antall_merket }}</span></a>
       </nav>
-    </div>
     </div>
 
   {% endif %}

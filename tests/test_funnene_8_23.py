@@ -123,8 +123,8 @@ class TestMinListePaaOversikten:
         andre enn de merkede."""
         html = _html(klient, "/?vis=min")
         assert set(_radene(html)) == set(demo.MERKET_I_DEMOEN)
-        assert '<div class="aksjetopp">' in html and '<section class="hovedindeks"' in html
-        topp = html.split('<div class="aksjetopp">', 1)[1].split("</nav>", 1)[0]
+        assert '<div class="aksjetopp" id="aksjetoppen">' in html and '<section class="hovedindeks"' in html
+        topp = html.split('<div class="aksjetopp" id="aksjetoppen">', 1)[1].split("</nav>", 1)[0]
         assert re.search(r'href="/\?vis=min#aksjetoppen" aria-current="true">Min liste', topp)
 
     def test_beholder_perioden_og_sorteringen(self, klient):

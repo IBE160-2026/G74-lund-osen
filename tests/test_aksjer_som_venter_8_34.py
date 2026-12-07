@@ -399,7 +399,7 @@ class TestOverskriften:
         _foelg(klient)
         for sti in ("/", "/?vis=min"):
             side = _side(klient, sti)
-            topp = side.split('<div class="aksjetopp">', 1)[1].split("</nav>", 1)[0]
+            topp = side.split('<div class="aksjetopp" id="aksjetoppen">', 1)[1].split("</nav>", 1)[0]
             assert '<h2 class="aksjetittel">Aksjene</h2>' in topp, sti
             assert not re.search(r"Aksjene\s*<span", side), sti
 

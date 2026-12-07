@@ -2594,7 +2594,7 @@ class TestStory815Sortering:
             # Story 8.2b (gjennomgangen, BH7): valget «Alle / Min liste» over
             # tabellen beholder sorteringen, så det sammenlignes ikke.
             del_ = html.split('<div class="tabellboks"', 1)[0].split("<main>", 1)[1]
-            del_ = re.sub(r'<div class="aksjetopp">.*?</nav>\s*</div>', "", del_, flags=re.DOTALL)
+            del_ = re.sub(r'<div class="aksjetopp" id="aksjetoppen">.*?</nav>\s*</div>', "", del_, flags=re.DOTALL)
             # Story 8.11: filteret på signalet beholder også sorteringen.
             return re.sub(r'<nav class="signalfilter".*?</nav>', "", del_, flags=re.DOTALL)
 
