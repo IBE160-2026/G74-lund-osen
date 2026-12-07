@@ -3,7 +3,7 @@ title: "EXPERIENCE.md — OSE Signal"
 name: OSE Signal
 status: final
 created: 2026-11-22
-updated: 2026-11-24T13:32
+updated: 2026-12-07T14:16
 sources:
   - _bmad-output/planning-artifacts/prds/prd-G74-lund-osen-2026-09-20/prd.md
   - src/app.py
@@ -240,7 +240,7 @@ Oppførselen. Utseendet står i `DESIGN.md`.
 ## Samspill (Interaction Primitives)
 
 - **Lenker går et sted, knapper i POST-skjemaer skriver.** Stripa, perioden, sorteringen, «Følg», «Bytt ut» og «Avbryt» er lenker. Stjernen, «Fjern», «Angre», «Følg aksjen», notatene og bryterne er knapper i POST-skjemaer. «Vis» i «Følg en aksje» (`folg.html:97,120`) og «Vis dagen» (`_perioder.html:62`) er knapper i GET-skjemaer, som ikke skriver. `type="button"` brukes bare for det som virker i siden: «?», «Lukk», «Flytt» og knappene for omvisningen (`_hjelp.html:13`, `_rundtur.html:15-17`).
-- **POST med redirect.** Hver skrivende rute som lykkes, svarer 303 til et anker, så siden står ved det som ble endret: `#rad-{symbol}`, eller `#aksjene` når raden er borte (`src/app.py:2449-2457`), `#ki-teksten` eller `#boersdagen-kort-fortalt` (`src/app.py:2336-2341`), `#mine-notater` eller `#notatpanel` (`src/app.py:1833-1855`), `#dine-egne-aksjer` eller `#din-egen-liste` (`src/app.py:2621`), og `/innstillinger#…` (`src/app.py:2977`). Unntakene er de to bekreftelsessidene og feilsiden. En avvist «Følg» eller «Angre» går til `/folg?feil=…` uten anker (`src/app.py:2765`, `src/app.py:2903`), og en ugyldig POST gir 400.
+- **POST med redirect.** Hver skrivende rute som lykkes, svarer 303 til et anker, så siden står ved det som ble endret: `#rad-{symbol}`, eller `#aksjene` når raden er borte (`src/app.py:2449-2457`), `#ki-teksten` eller `#boersdagen-kort-fortalt` (`src/app.py:2336-2341`), `#mine-notater` eller `#notatpanel` (`src/app.py:1833-1855`), `#dine-egne-aksjer` eller `#din-egen-liste` (`src/app.py:2621`), og `/innstillinger#…` (`src/app.py:2977`). Unntakene er de to bekreftelsessidene og feilsiden. En avvist «Følg» eller «Angre» går til `/folg?feil=…` uten anker (`src/app.py:2765`, `src/app.py:2903`), og en ugyldig POST gir 400. *Rettet 2026-12-07 (story 8.36):* når raden er borte, går omdirigeringen til `#aksjetoppen`, overskriften «Aksjene» og knappene «Alle» og «Min liste» rett over tabellen, ikke til `#aksjene`. Lenkene på «Alle», «Min liste», kolonnenavnene som sorterer, og «Standard rekkefølge» går dit også.
 - **Bare fra samme side.** En POST med `Origin` fra en annen vert gir 403 (`src/app.py:2624-2629`). Tester: `tests/test_valg.py::test_en_annen_side_kan_ikke_velge`, `tests/test_ki_visning.py::test_en_annen_side_kan_ikke_slaa_bryteren`.
 - **Angring.** Et notat spør før det slettes, og sletting «kan ikke angres» (`bekreft_slett_notat.html:12`). Stjernen angres med et nytt trykk, og ønskene med «Angre».
 - **Tastatur.** Ingen egne hurtigtaster. Enter og Mellomrom følger nettleseren. Rullboksene rundt tabellene har `tabindex="0"`, `role="region"` og et navn, så de kan rulles med tastaturet (`index.html:309`, `boersometer.html:138`, `docs/ux-logg.md:248`).
