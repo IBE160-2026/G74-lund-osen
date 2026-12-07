@@ -2,7 +2,7 @@
 title: "Endringslogg for PRD-en"
 status: aktiv
 created: 2026-11-12
-updated: 2026-12-07T03:22
+updated: 2026-12-07T09:05
 ---
 
 # Endringslogg for PRD-en
@@ -1743,3 +1743,7 @@ Linjene fra 8.26 (FR-108) og 3.7 (§4.6, FR-608) kom inn med main 13.11 og står
 *Endret 2026-12-06 (FR-204, story 8.34, gruppens svar 05.12 kl. 14:16):* tabellen har fått raden «Aksje som venter på den første hentingen | Aksjesiden | Navnet, bransjen, at aksjen venter, og når kursene tidligst kommer, uten graf og sjekker». Raden «Symbol utenfor lista» heter nå «Symbol som verken er i lista eller venter». Under «Konsekvenser» sto «Et symbol utenfor lista gir en side som ikke finnes.» Nå står «En aksje som venter på den første hentingen, gir aksjesiden.» og «Et symbol som verken er i lista eller venter, gir en side som ikke finnes.»
 
 *Endret 2026-12-07 (FR-101, story 8.34, gjennomgangen med fire roller, BL1 og GT3):* setningen «Overskriften teller aksjene som ble målt den dagen, det samme tallet som hovedindeksen sammenligner (FR-104).» er rettet, fordi den sa mer enn det som er sant. Nå står: «Overskriften teller aksjene som ble målt den dagen, og bare dem av de som skilte seg ut. For siste børsdag er det samme tall som hovedindeksen sammenligner (FR-104); med «Vis dagen» teller overskriften aksjene i lista den dagen, og hovedindeksen aksjene i lista nå.» Telleren talte før også en aksje som hang en dag etter. Om de to skal telle samme mengde med «Vis dagen», er et åpent spørsmål til gruppen i `spec-8-34-aksjer-som-venter.md`.
+
+*Endret 2026-12-07 (FR-101, story 8.34, gruppens svar kl. 08:45, rådet anbefalte det):* tre setninger i avsnittet «Uten kurser» er endret etter svarene på GT2, GT3 og GT4 i `spec-8-34-aksjer-som-venter.md`. Før sto: «For siste børsdag er det samme tall som hovedindeksen sammenligner (FR-104); med «Vis dagen» teller overskriften aksjene i lista den dagen, og hovedindeksen aksjene i lista nå. Er det færre enn appen følger, sier en linje under hvorfor: hvor mange som venter på henting, og hvor mange som mangler kurs.» Nå står: «Det er samme tall som hovedindeksen sammenligner (FR-104), også med «Vis dagen», der begge teller aksjene i lista den dagen. Overskriften, linja under og forklaringslinja gjelder samme dag, tabellens siste, og en aksje som henger etter, telles som «mangler kurs». Har tabellen flere aksjer enn de målte, sier en linje under hvorfor: hvor mange som venter på henting, og hvor mange som mangler kurs.» Forklaringslinja på siden sier nå «Tabellen har 16 aksjer.», ikke «Appen følger 16.». Svaret sier ikke hvilken mengde de to teller med «Vis dagen»; bygget er lista den dagen, som tabellen viser, og det står som et punkt til gruppen i spesifikasjonen.
+
+*Endret 2026-12-07 (FR-204, story 8.34, gruppens svar kl. 08:45, rådet anbefalte det):* tabellen har fått raden «Aksje som er tatt ut med kurser og følges på nytt | Aksjesiden | Én setning øverst om at aksjen venter på hentingen, og grafen og sjekkene for kursene som ble hentet sist», etter raden om aksjen som venter på den første hentingen. Under «Konsekvenser» står en ny linje: «En aksje som er tatt ut med kurser og følges på nytt, gir aksjesiden med de gamle kursene og en setning øverst om at den venter.» Før sa siden for en slik aksje ikke at den ventet (GT5 i `spec-8-34-aksjer-som-venter.md`).

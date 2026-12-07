@@ -2,7 +2,7 @@
 title: "PRD — OSE Signal"
 status: aktiv
 created: 2026-09-20
-updated: 2026-12-07T03:22
+updated: 2026-12-07T09:05
 ---
 
 # PRD — OSE Signal
@@ -445,12 +445,13 @@ Uten kurser: en aksje uten en eneste kursrad har en rad nederst i tabellen, med
 navnet som lenke, «–» i hver kolonne og «ingen kurser ennå». En aksje som venter
 på den første hentingen, har «venter på henting», og navnet er en lenke til
 aksjesiden, som sier det samme (FR-204). Overskriften teller aksjene som ble
-målt den dagen, og bare dem av de som skilte seg ut. For siste børsdag er det
-samme tall som hovedindeksen sammenligner (FR-104); med «Vis dagen» teller
-overskriften aksjene i lista den dagen, og hovedindeksen aksjene i lista nå. Er
-det færre enn appen følger, sier en linje under hvorfor: hvor mange som venter
-på henting, og hvor mange som mangler kurs. Tallet på knappen «Alle» over
-tabellen stemmer med radene.
+målt den dagen, og bare dem av de som skilte seg ut. Det er samme tall som
+hovedindeksen sammenligner (FR-104), også med «Vis dagen», der begge teller
+aksjene i lista den dagen. Overskriften, linja under og forklaringslinja gjelder
+samme dag, tabellens siste, og en aksje som henger etter, telles som «mangler
+kurs». Har tabellen flere aksjer enn de målte, sier en linje under hvorfor:
+hvor mange som venter på henting, og hvor mange som mangler kurs. Tallet på
+knappen «Alle» over tabellen stemmer med radene.
 
 *Konsekvenser:*
 - Tabellen har fem kolonner for hver periode, også i Min liste.
@@ -833,6 +834,7 @@ hull i serien, kan det ikke regnes. Aksjesiden svarer da som vanlig:
 | Hull i en lang nok serie | Aksjesiden | Grafen, og at det ikke finnes noen vurdering for dagen fordi signalet ikke kunne regnes |
 | Aksje i lista uten en eneste kurs | Aksjesiden | En beskjed om at det ikke finnes kurser ennå, uten graf og sjekker |
 | Aksje som venter på den første hentingen | Aksjesiden | Navnet, bransjen, at aksjen venter, og når kursene tidligst kommer, uten graf og sjekker |
+| Aksje som er tatt ut med kurser og følges på nytt | Aksjesiden | Én setning øverst om at aksjen venter på hentingen, og grafen og sjekkene for kursene som ble hentet sist |
 | Symbol som verken er i lista eller venter | Siden finnes ikke | — |
 | Base uten en eneste kurs, før første henting, eller demo uten demobase | Siden finnes ikke | — |
 | Basen kan ikke leses | En feilside | — |
@@ -845,6 +847,8 @@ data for én aksje ikke stopper hovedflyten.
 - En aksje med 30 dager gir aksjesiden, en graf uten MA50 og grunnen med antallet dager.
 - En aksje i lista uten kurser gir aksjesiden.
 - En aksje som venter på den første hentingen, gir aksjesiden.
+- En aksje som er tatt ut med kurser og følges på nytt, gir aksjesiden med de
+  gamle kursene og en setning øverst om at den venter.
 - Et symbol som verken er i lista eller venter, gir en side som ikke finnes.
 
 #### FR-205 — Se nærmere
