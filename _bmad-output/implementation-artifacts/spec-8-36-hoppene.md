@@ -114,14 +114,17 @@ hoppet, er målt. Demoen henter aldri fra nettet.
   står rundt tabellen, og knappene «Alle» og «Min liste» står 329 px over
   kanten av vinduet.
 - **H14 og H15 er ikke målt med trykk.** Notatene bygges om i 8.37, så de
-  hoppene tas der. A1 er målt: ankeret finnes.
+  hoppene tas der. A1 er målt: ankeret finnes. *Rettet 07.12 etter
+  gjennomgangen (AK2):* de er målt med trykk, se «Etter gjennomgangen» og
+  spørsmål 6.
 
 ## Det som gjøres
 
 - **Ett sted å lande ved tabellen: `#aksjetoppen`.** På oversikten står id-en
   på en del rundt overskriften «Aksjene» og knappene «Alle» og «Min liste»,
-  rett over tabellen. Den står på en egen `div` rundt `div.aksjetopp` og ikke
-  på `div.aksjetopp` selv, så linjene 8.34 endrer, står urørt. H1, H2, H3 og H5 går dit på begge sidene, så overskriften,
+  rett over tabellen. Den sto først på en egen `div` rundt `div.aksjetopp`, så
+  linjene 8.34 endret, sto urørt. Etter at 8.34 var flettet, står den på
+  `div.aksjetopp` selv, som i Min liste (gjennomgangen, BL1). H1, H2, H3 og H5 går dit på begge sidene, så overskriften,
   knappene, linja «Sortert på …» og toppen av tabellen står i vinduet etter
   hoppet, likt hver gang. `#aksjetoppen` får 16 px luft over, som de andre
   ankrene. Id-en `aksjene` blir stående på tabellen, fordi stilen, skriptet og
@@ -198,7 +201,8 @@ før rettingen, føres under «Det som ble gjort».
   (overskriften «Aksjene» og knappene), linja «Sortert på …» og tabellen. Uten
   tabell lukkes delen etter avsnittet «Ingen aksjer i Min liste ennå».
   `div.listetopp` har bare overskriften igjen. Reglene i `stil.css` for
-  `.listetopp nav.visvalg` står urørt og treffer ikke lenger noe.
+  `.listetopp nav.visvalg` sto først urørt uten å treffe noe, og er tatt bort
+  etter gjennomgangen (BL3).
 - **Testene som låste de gamle ankrene,** er rettet i samme commit:
   `test_app.py`, `test_funnene_8_23.py`, `test_funnene_8_2b.py`,
   `test_min_liste.py`, `test_periodevalget_min_liste_boersometer.py`,
@@ -272,7 +276,8 @@ svar 07.12 kl. 08:45 på spørsmål 5 i 8.34, i `docs/ai-prompts/2026-12-07.md`)
 
 - Ingen endring i tallene, overskriftene eller linja om aksjene som venter:
   det er 8.34.
-- Notatene og panelet «Mine notater» (H14, H15): bygges om i 8.37.
+- Notatene og panelet «Mine notater» (H14, H15) rettes ikke her: de bygges om
+  i 8.37. De er målt og låst med tester slik de står (spørsmål 6).
 - Ingen ny migrasjon, ingen API-kall og ingen modell.
 - Bildene i `docs/appen/` tas ikke på nytt her.
 
@@ -306,6 +311,79 @@ svar 07.12 kl. 08:45 på spørsmål 5 i 8.34, i `docs/ai-prompts/2026-12-07.md`)
 5. **Stjernen når raden blir stående (lav).** Raden lander helt øverst i
    vinduet, uten luft over, og kolonnenavnene synes ikke. Stjernen man trykket
    på, synes. **Forslag:** la det stå.
+6. **Knappene på et notat lenger ned i lista (middels, åpent, regel 25).**
+   Lagt til 07.12 etter gjennomgangen (AK2), da H14 og H15 ble målt med trykk
+   i demoen. «Lagre notatet» holder: på aksjesiden står knappen og det nye
+   notatet i vinduet etter hoppet til `#mine-notater`, og i panelet står
+   panelet åpent med knappen og notatet i vinduet (1280 px). Men «Noter et
+   tenkt kjøp», «Noter et tenkt salg» og «Slett» sender til toppen av «Mine
+   notater», ikke til notatet man trykket på. I Min liste i demoen, med fire
+   notater, sto notat nummer to delvis under kanten ved 390 × 760 px etter
+   et trykk på knappen der (538–1035 px fra toppen), og nummer tre og fire
+   helt under. Ved 1280 × 800 px sto nummer fire under kanten. Trykket på
+   nummer tre og fire er ikke prøvd; det følger av hvor de står. I panelet er
+   det samme ikke målt. **Forslag:** la det stå til 8.37, som tar bort tenkt
+   kjøp og salg og bygger notatene om (instruksjonen 07.12 kl. 00:44), og ta
+   med der at «Slett» og det som blir igjen, lander ved notatet eller ved
+   plassen det sto. **Alternativ:** hvert notat får sitt eget anker nå, og
+   skjemaene sender dit. Det rører `_notat.html`, de tre rutene og panelet,
+   som 8.37 skriver om.
+7. **Bevisene ligger utenfor repoet, og «den ekte versjonen» i testene er en
+   testbase (lav).** Lagt til 07.12 etter gjennomgangen (AK6). Skjermbildene
+   av demoen ligger utenfor repoet, så de kan ikke etterprøves fra repoet, og
+   den ekte versjonen er ikke startet: testene bygger en base slik hentingen
+   gjør, under `tmp_path`, og måler de samme sidene. **Forslag:** la det stå.
+   Gruppen ser bildene, og bildene i `docs/appen/` tas helt til slutt. Vil
+   gruppen ha hoppene sett i den ekte versjonen, gjør gruppen det selv i
+   nettleseren, siden en gren aldri rører basen (regel 22).
+
+## Gjennomgangen med fire roller (07.12)
+
+En egen gjennomgang med de fire rollene gikk gjennom head-en `0eafe19c`:
+**0 høye funn, 2 på middels og 13 lave.** Ført her 07.12 kl. 14:33, slik
+funnene ble gitt videre til byggingen. Funnene som krever svar fra gruppen, er
+ikke rettet og har graden sin (regel 25).
+
+| Funn | Grad | Hva | Utfall |
+|---|---|---|---|
+| AK1 | middels | Sorteringen på smal skjerm: kolonnenavnet står utenfor skjermen sidelengs etter hoppet | Åpent til gruppen har svart (spørsmål 1). Ikke bygget |
+| AK2 | middels | H14 og H15, skjemaene ved notatene (`#mine-notater` og `#notatpanel`), var lagt til 8.37 uten at gruppen var spurt, mens instruksjonen sier alle hoppene | Målt med trykk i demoen og låst med to tester i nettleseren, i demoen og med testbasen. «Lagre notatet» holder på aksjesiden og i panelet. Knappene på et notat lenger ned i lista holder ikke: nytt spørsmål 6 på middels, åpent til gruppen har svart |
+| AK3 | lav | Overskriften «Aksjene» i Min liste, og at sorteringen lander ved «Aksjene», er valg gruppen ikke har tatt | Til gruppen: spørsmål 2 og 3, som alt sto. Ikke bygget om |
+| AK4 | lav | `EXPERIENCE.md` sier at omdirigeringen går til `#aksjene` når raden er borte | Rettet: en Rettet-linje i `EXPERIENCE.md` |
+| AK5 | lav | Spesifikasjonen manglet kjøringene og CI på head-en, og «69 px» var målt før 8.34 ble flettet | Rettet: ført under «Etter gjennomgangen», og målt på nytt i demoen etter flettingen: 17 px i begge breddene på begge sidene |
+| AK6 | lav | Bildene ligger utenfor repoet, og «den ekte versjonen» i testene er en testbase | Til gruppen: spørsmål 7 (lav) |
+| BL1 | lav | Id-en `aksjetoppen` sto på en ekstra `div` rundt `div.aksjetopp` på oversikten, og på `div.aksjetopp` i Min liste | Rettet: id-en står på `div.aksjetopp` begge steder, og testene som låser formen, følger med |
+| BL2 | lav | `div#aksjene-dine` åpnes ett sted og lukkes to, uten at lukkingen peker på åpningen | Rettet: kommentarer ved begge lukkingene |
+| BL3 | lav | Utdaterte kommentarer i `index.html` og `stil.css`, og døde regler for `.listetopp nav.visvalg` | Rettet: kommentarene sier det som er sant, og de to døde reglene er tatt bort. Ingen eldre test låste dem |
+| BL4 | lav | Id-en står som tekst i malen og som konstant i `app.py` | Latt stå, med en kommentar i malen. Testene bruker konstanten, så de feiler hvis de to ikke er like |
+| BL5 | lav | Docstringen i `_merk_tre`, en død gren i en påstand, og et uforklart `[7]` | Rettet |
+| TH1 | lav | H10, pilene og «Vis dagen» (H7) og `#filteret` (H13) var ikke i nettlesertesten, og den gikk bare mot demoen | Rettet: lagt til, og testen går mot demoen og testbasen |
+| TH2 | lav | Ingen test sjekket at `#aksjene-dine` er lukket riktig med tom Min liste | Rettet: ny test, tre adresser. Prøvd ved å ta bort hver av de to `</div>`: testen feilet begge ganger |
+| TH3 | lav | Søstertestene i 8.34-fila sjekket ikke hvor tallene står | Rettet: `.antall` står bare inni de to knappene i `div.aksjetopp`, i begge testene |
+| TH4 | lav | Grensene i nettlesertesten var romslige (300 px til tabellen) | Rettet: knappene høyst 40 px fra toppen, tabellen høyst 110 px uten linja «Sortert på …» og 170 px med, kolonnenavnet høyst 260 px, og overskriften og knappene på samme linje. Samme grenser i begge breddene, fordi sidene er like over tabellen etter 8.34. Luften er én tekstlinje, så en litt høyere skrift ikke velter testen |
+
+### Etter gjennomgangen
+
+- **Storyfila** har 76 tester etter gjennomgangen.
+- **H14 og H15 målt med trykk i demoen** (1280 × 800 og 390 × 760 px):
+  etter «Lagre notatet» på aksjesiden står knappen 233 px (bred) og 293 px
+  (smal) fra toppen og det nye notatet rett under. Etter «Lagre notatet» i
+  panelet står panelet åpent, med knappen 377 px fra toppen. Under 1056 px
+  har siden ikke panelet, og knappen «Mine notater» går til Min liste.
+  «Slett» på et notat med et tenkt kjøp går til spørsmålet «Slett notatet?»,
+  som er en egen side. Resten står i spørsmål 6.
+- **Målt på nytt i demoen etter at 8.34 var flettet inn:** etter «Alle»,
+  «Min liste», «Standard rekkefølge» og stjernen som tar raden bort, står
+  knappene 17 px fra toppen ved både 1280 og 390 px, på oversikten og i Min
+  liste. Tallet «69 px» over er fra før 8.34, da overskriften på oversikten
+  hadde tallet og knappene sto under den ved 390 px. Etter en sortering står
+  kolonnenavnet 119–190 px fra toppen.
+- **Kjøringene på `0eafe19c`** (main med 8.34 flettet inn), 07.12: hele
+  `uv run pytest` kl. 12:48–13:25, 7286 bestått og 24 hoppet over, og
+  `uv run pytest --dokumentene` kl. 13:25–13:48, 3610 bestått og 7 hoppet
+  over. CI var grønn i alle fire jobbene (run 47823896826), med 7209 bestått
+  og 101 hoppet over i jobben `pytest`. Kjøringene etter rettingene her står
+  i PR-en.
 
 ## Grenser
 
@@ -326,6 +404,6 @@ svar 07.12 kl. 08:45 på spørsmål 5 i 8.34, i `docs/ai-prompts/2026-12-07.md`)
 - [x] `uv run pytest` og `uv run pytest --dokumentene` er grønne på `8173238f`, kjørt 07.12 kl. 11:16–12:02
       (7191 bestått og 24 hoppet over) og kl. 12:02–12:22 (3515 bestått og 7 hoppet over). Commiten etter
       endrer bare denne lista
-- [ ] Gjennomgangen med fire roller
-- [ ] Spørsmål 1 (middels) er svart på av gruppen (regel 25)
+- [x] Gjennomgangen med fire roller er tatt (07.12): 0 høye, 2 på middels og 13 lave. De lave som kan rettes, er rettet
+- [ ] Spørsmål 1 og spørsmål 6 (middels) er svart på av gruppen (regel 25)
 - [ ] CI er grønn, og PR-en er flettet låst til head-en
