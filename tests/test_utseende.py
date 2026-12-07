@@ -327,14 +327,14 @@ class TestRammen:
         liste finnes, med «Alle» og sorteringen som parametre."""
         for navn, html in sidene.items():
             for href in re.findall(r'href="([^"]*)"', html):
-                # Story 8.23 (A2 og B7): lenkene til tabellen har ankeret #aksjene,
+                # Story 8.23 (A2 og B7) og 8.36: lenkene ved tabellen har ankeret #aksjetoppen,
                 # som må finnes på siden, og «Min liste» på oversikten er ?vis=min.
-                if href.endswith("#aksjene") and href != "#aksjene":
-                    assert re.search(r'(?<![\w-])id="aksjene"', html), (navn, href)
-                    href = href.removesuffix("#aksjene")
+                if href.endswith("#aksjetoppen") and href != "#aksjetoppen":
+                    assert re.search(r'(?<![\w-])id="aksjetoppen"', html), (navn, href)
+                    href = href.removesuffix("#aksjetoppen")
                 # Story 8.26 (tillegg 6): periodevalget og filteret holder plassen
                 # med et anker, som må finnes på siden.
-                for anker in ("perioden", "filteret", "visvalget"):
+                for anker in ("perioden", "filteret"):
                     if href.endswith("#" + anker) and href != "#" + anker:
                         assert re.search(rf'(?<![\w-])id="{anker}"', html), (navn, href)
                         href = href.removesuffix("#" + anker)

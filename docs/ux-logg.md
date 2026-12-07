@@ -2,7 +2,7 @@
 title: "UX-loggen"
 status: aktiv
 created: 2026-10-20
-updated: 2026-12-05T20:10
+updated: 2026-12-07T18:18
 ---
 
 # UX-loggen
@@ -817,3 +817,12 @@ Talt: løst 7, delvis 3, står 34, må ses på siden 1, i alt 45.
 | U151 | 05.12, brukertest 2 | Skjemaet for testen | To felt i A var uklare for den som noterte, og feltet i C sa «under «Innstillinger»». | [`brukertest.md`](brukertest.md), «Brukertest 2», oppgave A og C, og gruppens svar kl. 15:14 | Feltet i C er rettet i skjemaet, og de to feltene i A har et forslag til ny tekst der. | Bare `brukertest.md` | Skjemaet, rettet 05.12 |
 
 *Svar 2026-12-05 kl. 15:40 (gruppens svar, rådet anbefalte det; instruksjonen kl. 20:09 i `docs/ai-prompts/2026-12-05.md`):* U144 står som funn: «De 15 mest omsatte» byttet sju aksjer med ett trykk, også egne aksjer med notat, uten at testpersonen forsto det. Bare egne aksjer og aksjer som venter, har «Angre», så de fire andre som står som «Fjernes ved hentingen», kan ikke angres ved raden. Det bygges i story 8.33, som går foran storyen om aksjene som venter. Ønskene tas ikke i bruk før hentingen mandag 07.12 (slått opp i `src/fetch_prices.py`: bare på selve børsdagen). Forslaget om å gi knappen navnet «Bytt hele lista» er ikke besluttet.
+
+## Story 8.36: hoppene, og to kjente begrensninger
+
+*Lagt til 2026-12-07 (gruppens svar kl. 16:07, rådet anbefalte det; spørsmål 1 i `_bmad-output/implementation-artifacts/spec-8-36-hoppene.md`):* funnet kom da hvert hopp ble målt i demoen i story 8.36, ved 1280 og 390 px. Det står som en kjent begrensning og rettes ikke. *Lagt til 2026-12-07 (gruppens svar kl. 18:15, rådet anbefalte det; spørsmål 6 i samme spesifikasjon):* U153, som står til notatene bygges om i 8.37b.
+
+| # | Sett | Side | Funnet | Kilde | Forslag (ikke besluttet) | Hvor lite som må endres | Tas i |
+|---|---|---|---|---|---|---|---|
+| U152 | 07.12, målingen av hoppene i 8.36 | Oversikten og Min liste, tabellen på smal skjerm | Ved 390 px er tabellen bredere enn skjermen. Etter et trykk på kolonnenavnet «Signalstyrke» eller «Retning» lastes siden på nytt med tabellen helt til venstre, så kolonnenavnet man trykket på, står utenfor skjermen sidelengs. Loddrett står det i vinduet. | Spesifikasjonen for 8.36, «Målt i demoen før rettingen» og spørsmål 1 | Kjent begrensning, besluttet 07.12 kl. 16:07: la det stå. Styrken og retningen står alt under selskapsnavnet på smal skjerm (9.18), og et skript som drar tabellen sidelengs, ville skjult selskapsnavnene. | Ingen | Ingen endring |
+| U153 | 07.12, målingen av hoppene i 8.36 | Aksjesiden, Min liste og panelet «Mine notater» | Knappene «Noter et tenkt kjøp», «Noter et tenkt salg» og «Slett» på et notat lenger ned i lista lander øverst i «Mine notater», ikke ved notatet. I Min liste i demoen, med fire notater, sto notat nummer to delvis under kanten av vinduet ved 390 × 760 px etter et trykk der, og nummer tre og fire helt under. «Lagre notatet» holder, på aksjesiden og i panelet. | Spesifikasjonen for 8.36, «Etter gjennomgangen» og spørsmål 6 | Kjent begrensning i 8.36, besluttet 07.12 kl. 18:15: la det stå til notatene bygges om. Kravet i 8.37b: «Slett» og «Legg til» på et notatkort lander ved kortet, på aksjesiden og i panelet, ved 1366 og 390 px bredde, med en test som feiler først. | Ingen i 8.36 | 8.37b |

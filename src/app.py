@@ -2541,6 +2541,9 @@ ALLE = "alle"
 # Story 8.23 (tillegg 2, gruppens svar kl. 14:53 og 14:59): «Min liste» over
 # «Aksjene» filtrerer tabellen på oversikten, med ?vis=min.
 BARE_MIN = "min"
+# Story 8.36 (gruppens svar 05.12 kl. 15:30 og 23:23): stedet hoppene ved
+# tabellen lander, paa oversikten og i Min liste. Id-en staar i index.html.
+AKSJETOPPEN = "aksjetoppen"
 # Det skjemaet sender i «til»: merk aksjen, eller ta merket bort.
 MERK = "merk"
 FJERN = "fjern"
@@ -2654,7 +2657,9 @@ def merk():
     borte = til == FJERN and (
         (deler.path == MIN_LISTE and vis != ALLE) or (deler.path == OVERSIKTEN and vis == BARE_MIN)
     )
-    return redirect(adresse + ("#aksjene" if borte else f"#rad-{symbol}"), code=303)
+    # Story 8.36: til overskriften «Aksjene» og knappene rett over tabellen
+    # (#aksjetoppen), ikke til selve tabellen, saa «Alle» og «Min liste» synes.
+    return redirect(adresse + (f"#{AKSJETOPPEN}" if borte else f"#rad-{symbol}"), code=303)
 
 
 # --- Story 2.12: velge og bytte aksjer -------------------------------------

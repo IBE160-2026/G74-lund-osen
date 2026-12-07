@@ -167,8 +167,8 @@ def _merk(klient, symbol, til, tilbake):
     ("til", "tilbake", "anker"),
     [
         # Raden er borte, så stjernen sender til tabellen.
-        ("fjern", "/min-liste", "#aksjene"),
-        ("fjern", "/min-liste?periode=1-uke&sorter=kurs&orden=stigende", "#aksjene"),
+        ("fjern", "/min-liste", "#aksjetoppen"),
+        ("fjern", "/min-liste?periode=1-uke&sorter=kurs&orden=stigende", "#aksjetoppen"),
         # Raden står fortsatt, så stjernen sender til raden som før.
         ("fjern", "/min-liste?vis=alle", "#rad-BRFE"),
         ("fjern", "/", "#rad-BRFE"),
@@ -193,7 +193,7 @@ def test_stjernen_sender_til_teksten_naar_lista_blir_tom(klient):
     og tabellen er borte."""
     for symbol in demo.MERKET_I_DEMOEN:
         svar = _merk(klient, symbol, "fjern", "/min-liste")
-    assert svar.headers["Location"] == "/min-liste#aksjene"
+    assert svar.headers["Location"] == "/min-liste#aksjetoppen"
     html = _html(klient, "/min-liste")
     assert '<p class="tom-liste" id="aksjene">' in html and 'class="tabellboks"' not in html
 
@@ -447,7 +447,7 @@ def test_oversikten_har_aksjene_med_antallet_og_valget(klient):
     tabellen, eller uten valget «Alle / Min liste», med «Alle» valgt og
     perioden med i lenken til Min liste."""
     html = _html(klient, "/?periode=1-uke")
-    topp = html.split('<div class="aksjetopp">', 1)[1].split("</nav>", 1)[0]
+    topp = html.split('<div class="aksjetopp" id="aksjetoppen">', 1)[1].split("</nav>", 1)[0]
     # Story 8.34 (gruppens svar 06.12 kl. 23:56): overskriften står uten
     # antallet, som står på knappene «Alle» og «Min liste».
     assert '<h2 class="aksjetittel">Aksjene</h2>' in topp
@@ -455,16 +455,17 @@ def test_oversikten_har_aksjene_med_antallet_og_valget(klient):
     # Story 8.23 (tillegg 2, B7): «Min liste» filtrerer tabellen på
     # oversikten (?vis=min), og begge lenkene går til tabellen.
     assert re.search(
-        r'<a class="visknapp" href="/\?periode=1-uke#aksjene" aria-current="true">Alle <span class="antall">15</span></a>',
+        r'<a class="visknapp" href="/\?periode=1-uke#aksjetoppen" aria-current="true">Alle <span class="antall">15</span></a>',
         topp,
     )
     assert re.search(
-        r'<a class="visknapp" href="/\?vis=min&amp;periode=1-uke#aksjene">Min liste <span class="antall">5</span></a>',
+        r'<a class="visknapp" href="/\?vis=min&amp;periode=1-uke#aksjetoppen">Min liste <span class="antall">5</span></a>',
         topp,
     )
-    assert html.index('<div class="aksjetopp">') < html.index('class="tabellboks"')
-    assert html.index('<section class="hovedindeks"') < html.index('<div class="aksjetopp">')
-    assert '<div class="aksjetopp">' not in _html(klient, "/min-liste")
+    assert html.index('<div class="aksjetopp" id="aksjetoppen">') < html.index('class="tabellboks"')
+    assert html.index('<section class="hovedindeks"') < html.index('<div class="aksjetopp" id="aksjetoppen">')
+    # Story 8.36: Min liste har samme oppsett rett over tabellen, med id-en på delen.
+    assert '<div class="aksjetopp" id="aksjetoppen">' in _html(klient, "/min-liste")
 
 
 def test_min_liste_har_tittelen_med_antallet(klient):
@@ -472,9 +473,10 @@ def test_min_liste_har_tittelen_med_antallet(klient):
     med tittelen «Min liste» når noe er merket og vurdert, med et annet
     antall, eller med valget før tittelen."""
     html = _html(klient, "/min-liste")
-    topp = html.split('<div class="listetopp">', 1)[1].split("</nav>", 1)[0]
+    topp = html.split('<div class="listetopp">', 1)[1].split("</div>", 1)[0]
     assert '<h1 class="overskrift"><mark>3 av 5 i Min liste</mark> skilte seg ut fredag</h1>' in topp
-    assert topp.index("<h1") < topp.index('<nav class="visvalg"')
+    # Story 8.36: valget står ikke lenger ved tittelen, men rett over tabellen.
+    assert "visvalg" not in topp and html.index("<h1") < html.index('<nav class="visvalg"')
     assert "justify-content: space-between" in _regel(".listetopp, :where(.side-oversikt) .aksjetopp")
     # Ville feilet hvis tittelen talte en aksje som ikke er merket: under
     # «Alle» står alle sju som skilte seg ut (mutanten Md1). Story 8.23
@@ -538,10 +540,14 @@ def test_tittelen_i_min_liste_bare_med_en_vurdert_merket(klient):
 def test_valget_paa_oversikten_beholder_sorteringen(klient):
     """BH7, ECH7. Ville feilet hvis «Alle» eller «Min liste» mistet
     sorteringen."""
-    topp = _html(klient, "/?sorter=kurs&orden=stigende").split('<div class="aksjetopp">', 1)[1].split("</nav>", 1)[0]
-    assert 'href="/?sorter=kurs&amp;orden=stigende#aksjene" aria-current="true">Alle' in topp
+    topp = (
+        _html(klient, "/?sorter=kurs&orden=stigende")
+        .split('<div class="aksjetopp" id="aksjetoppen">', 1)[1]
+        .split("</nav>", 1)[0]
+    )
+    assert 'href="/?sorter=kurs&amp;orden=stigende#aksjetoppen" aria-current="true">Alle' in topp
     # Story 8.23 (tillegg 2, B7): «Min liste» filtrerer på oversikten.
-    assert 'href="/?vis=min&amp;sorter=kurs&amp;orden=stigende#aksjene">Min liste' in topp
+    assert 'href="/?vis=min&amp;sorter=kurs&amp;orden=stigende#aksjetoppen">Min liste' in topp
 
 
 def test_de_nye_radene_brytes_paa_smal_skjerm():

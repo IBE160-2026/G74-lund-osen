@@ -5459,6 +5459,24 @@ Som **bruker som prøver demoen** vil jeg at demoen starter med en full liste de
 
 **Avhenger av:** 8.34, 3.4, 3.4b, 10.6, 10.16. **Én økt:** nei.
 
+### Story 8.36: Hoppene lander ved «Aksjene» med knappene synlige
+
+*Lagt til 2026-12-07, etter gruppens svar 05.12 kl. 15:30 og 23:23 (instruksjonen 06.12 kl. 22:16, i `docs/ai-prompts/2026-12-06.md`) og svaret 07.12 kl. 08:45 om at storyen startes nå. Rådet anbefalte det.* Spesifikasjonen står i `_bmad-output/implementation-artifacts/spec-8-36-hoppene.md`, med lista over alle hoppene. Nummeret 8.35 er demoen med 18 aksjer, og 8.37 er satt av til notatene.
+
+Som **bruker som bytter mellom «Alle» og «Min liste», sorterer eller velger en periode** vil jeg at siden blir stående slik at knappen jeg trykket på, fortsatt synes, så jeg kan bytte tilbake uten å rulle opp.
+
+**Oppfyller:** gruppens svar 05.12 kl. 15:30 og 23:23 · **Berører:** FR-101, FR-102 og FR-109, som ikke er endret · **Begrenses av:** AD-3, regel 22, AD-8, ingen ny migrasjon, ingen API-kall og ingen modell
+
+**Kontroll — hva testen ser etter:**
+- På oversikten går «Alle» og «Min liste» over tabellen til `#aksjetoppen`, som står ved overskriften «Aksjene» og knappene. I nettleseren, ved 1280 og 390 px, står overskriften og begge knappene i vinduet etter hoppet, med toppen av tabellen under
+- Kolonnenavnene som sorterer, «Standard rekkefølge» og stjernen som tar raden bort, lander på samme sted, på oversikten og i Min liste
+- I Min liste står «Alle / Min liste» rett over tabellen, etter periodevalget, og ikke ved overskriften øverst. Uten merkede aksjer står knappene over «Ingen aksjer i Min liste ennå»
+- Omvisningens steg «Aksjene dine» har knappene og tabellen i samme ring
+- Hvert anker i en lenke, et skjema eller en omdirigering peker på en id som finnes på siden det går til, og periodeknappene, bryterne, månedspilene og stjernen står i vinduet etter hoppet
+- **Ville feilet hvis:** knappene sto over kanten av vinduet etter hoppet, et anker pekte på en id som ikke finnes, «Alle / Min liste» sto ved overskriften i Min liste, eller ringen i omvisningen bare gikk rundt tabellen
+
+**Avhenger av:** 8.3, 8.15, 8.23, 8.26, 8.34. **Én økt:** ja.
+
 ---
 
 ## Epic 9: Dokumentasjon av prosessen
