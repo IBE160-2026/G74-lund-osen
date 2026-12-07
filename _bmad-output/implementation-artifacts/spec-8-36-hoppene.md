@@ -318,7 +318,7 @@ svar 07.12 kl. 08:45 på spørsmål 5 i 8.34, i `docs/ai-prompts/2026-12-07.md`)
 5. **Stjernen når raden blir stående (lav).** Raden lander helt øverst i
    vinduet, uten luft over, og kolonnenavnene synes ikke. Stjernen man trykket
    på, synes. **Forslag:** la det stå.
-6. **Knappene på et notat lenger ned i lista (middels, åpent, regel 25).**
+6. **Knappene på et notat lenger ned i lista (middels; svart på 07.12 kl. 18:15).**
    Lagt til 07.12 etter gjennomgangen (AK2), da H14 og H15 ble målt med trykk
    i demoen. «Lagre notatet» holder: på aksjesiden står knappen og det nye
    notatet i vinduet etter hoppet til `#mine-notater`, og i panelet står
@@ -335,6 +335,11 @@ svar 07.12 kl. 08:45 på spørsmål 5 i 8.34, i `docs/ai-prompts/2026-12-07.md`)
    plassen det sto. **Alternativ:** hvert notat får sitt eget anker nå, og
    skjemaene sender dit. Det rører `_notat.html`, de tre rutene og panelet,
    som 8.37 skriver om.
+   *Svar 07.12 kl. 18:15 (gruppens svar, rådet anbefalte det):* la det stå til 8.37, som en kjent begrensning i 8.36. Ført som
+   U153 i `docs/ux-logg.md`. Kravet legges i spesifikasjonen for 8.37b:
+   «Slett» og «Legg til» på et notatkort lander ved kortet, på aksjesiden og
+   i panelet, ved 1366 og 390 px bredde, med en test som feiler først. Ingen
+   kode er endret her.
 7. **Bevisene ligger utenfor repoet, og «den ekte versjonen» i testene er en
    testbase (lav).** Lagt til 07.12 etter gjennomgangen (AK6). Skjermbildene
    av demoen ligger utenfor repoet, så de kan ikke etterprøves fra repoet, og
@@ -356,7 +361,7 @@ ikke rettet og har graden sin (regel 25).
 | Funn | Grad | Hva | Utfall |
 |---|---|---|---|
 | AK1 | middels | Sorteringen på smal skjerm: kolonnenavnet står utenfor skjermen sidelengs etter hoppet | Åpent til gruppen hadde svart (spørsmål 1). Svar 07.12 kl. 16:07: la det stå, som en kjent begrensning, ført som U152 i `docs/ux-logg.md`. Ikke bygget |
-| AK2 | middels | H14 og H15, skjemaene ved notatene (`#mine-notater` og `#notatpanel`), var lagt til 8.37 uten at gruppen var spurt, mens instruksjonen sier alle hoppene | Målt med trykk i demoen og låst med to tester i nettleseren, i demoen og med testbasen. «Lagre notatet» holder på aksjesiden og i panelet. Knappene på et notat lenger ned i lista holder ikke: nytt spørsmål 6 på middels, åpent til gruppen har svart. Gruppens svar 07.12 kl. 16:07 sier at funnet lukkes med målingen hvis den holder, og at et valg skal komme som spørsmål med forslag: målingen holder ikke for knappene lenger ned, så spørsmål 6 står |
+| AK2 | middels | H14 og H15, skjemaene ved notatene (`#mine-notater` og `#notatpanel`), var lagt til 8.37 uten at gruppen var spurt, mens instruksjonen sier alle hoppene | Målt med trykk i demoen og låst med to tester i nettleseren, i demoen og med testbasen. «Lagre notatet» holder på aksjesiden og i panelet. Knappene på et notat lenger ned i lista holder ikke: nytt spørsmål 6 på middels, åpent til gruppen har svart. Gruppens svar 07.12 kl. 16:07 sier at funnet lukkes med målingen hvis den holder, og at et valg skal komme som spørsmål med forslag: målingen holder ikke for knappene lenger ned, så spørsmål 6 sto åpent. Svar 07.12 kl. 18:15: kjent begrensning i 8.36, ført som U153 i `docs/ux-logg.md`, og tas i 8.37b |
 | AK3 | lav | Overskriften «Aksjene» i Min liste, og at sorteringen lander ved «Aksjene», er valg gruppen ikke har tatt | Til gruppen: spørsmål 2 og 3, som alt sto. Svar 07.12 kl. 16:07: godtatt, begge står som bygget |
 | AK4 | lav | `EXPERIENCE.md` sier at omdirigeringen går til `#aksjene` når raden er borte | Rettet: en Rettet-linje i `EXPERIENCE.md` |
 | AK5 | lav | Spesifikasjonen manglet kjøringene og CI på head-en, og «69 px» var målt før 8.34 ble flettet | Rettet: ført under «Etter gjennomgangen», og målt på nytt i demoen etter flettingen: 17 px i begge breddene på begge sidene |
@@ -415,5 +420,5 @@ ikke rettet og har graden sin (regel 25).
       endrer bare denne lista
 - [x] Gjennomgangen med fire roller er tatt (07.12): 0 høye, 2 på middels og 13 lave. De lave som kan rettes, er rettet
 - [x] Spørsmål 1 (middels) er svart på av gruppen (regel 25): svaret 07.12 kl. 16:07, la det stå, ført som U152 i `docs/ux-logg.md`
-- [ ] Spørsmål 6 (middels) er svart på av gruppen (regel 25)
+- [x] Spørsmål 6 (middels) er svart på av gruppen (regel 25): svaret 07.12 kl. 18:15, la det stå til 8.37b, ført som U153 i `docs/ux-logg.md`
 - [ ] CI er grønn, og PR-en er flettet låst til head-en
