@@ -2,7 +2,7 @@
 title: 'Story 8.37: Ombyggingen av notatene'
 type: 'feature'
 created: '2026-12-07'
-updated: '2026-12-07T10:52'
+updated: '2026-12-07T18:18'
 status: 'in-progress'
 route: 'dispatch'
 baseline_commit: '947eaed5'
@@ -340,6 +340,29 @@ gjeldende når gruppen har svart på spørsmålet som står ved dem.
     går tilbake uten å slette.
 19. Etter «Slett» er raden i `notat` og alle linjene for kortet borte, og
     ingen andre kort er rørt.
+
+### Der brukeren lander etter «Slett» og «Legg til» (8.37b)
+
+*Lagt til 2026-12-07 (gruppens svar kl. 18:15, rådet anbefalte det; følger
+av gjennomgangen av hoppene i story 8.36):*
+
+29. «Slett» og «Legg til» på et notatkort lander ved kortet, både på
+    aksjesiden og i panelet, i 1366 og 390 px bredde, med en test som feiler
+    først. Bakgrunnen, slik svaret gir den fra målingen i 8.36: i dag sender
+    knappene på et notat lenger ned brukeren til toppen av «Mine notater»,
+    så notatet kan stå under kanten. Slått opp i koden 07.12:
+    `_tilbake_til_notatene` i `src/app.py` sender til ankeret
+    `#mine-notater` for delen på aksjesiden og i Min liste, og til
+    `#notatpanel` for panelet, ikke til det enkelte notatet. Målingen i 8.36
+    er ikke lest her.
+    - Etter «Legg til» står kortet med den nye linja innenfor vinduet.
+    - Etter «Avbryt» på siden «Slett notatet?» står kortet innenfor vinduet.
+    - Etter «Slett» er kortet borte. Svaret sier ikke hvor brukeren lander
+      da. Lest slik her: der kortet sto, altså ved kortet som nå står på
+      plassen, eller ved toppen av «Mine notater» når det var det eneste.
+      Det avklares med gruppen før 8.37b bygges (spørsmål 27).
+    - Panelet finnes bare fra 1056 px. I 390 px gjelder kravet aksjesiden og
+      Min liste, som knappen «Mine notater» går til der.
 
 ### Tenkt kjøp og salg er borte
 
@@ -743,6 +766,13 @@ besvart.
     ingenting i 8.37c på svaret, og spørsmål 15 og 16 står åpne for den
     delen. 8.37a og 8.37b rører ikke stegene i omvisningen utover det som
     følger av at tenkt kjøp er borte.
+27. **Hvor brukeren lander etter «Slett», når kortet er borte. (lav, hører
+    til 8.37b)** Lagt til 07.12 etter svaret kl. 18:15, som sier at «Slett»
+    og «Legg til» lander ved kortet (akseptkriterium 29). Etter «Slett»
+    finnes ikke kortet. *Forslag:* brukeren lander der kortet sto: ved
+    kortet som nå står på plassen, og ved toppen av «Mine notater» når det
+    var det eneste. Spørsmålene 23–26 står i delen om 8.37a på grenen for
+    8.37a.
 
 ### Svarene 07.12 kl. 10:49
 
