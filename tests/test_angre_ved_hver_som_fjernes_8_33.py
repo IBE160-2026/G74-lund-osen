@@ -303,7 +303,8 @@ class TestTrykket:
             id_, tilbake, _ = SKJEMA.search(_kortene(_side(klient))[symbol]).groups()
             svar = klient.post("/angre", data={"id": id_, "tilbake": tilbake})
             assert svar.status_code == 303 and svar.headers["Location"] == "/min-liste#folg-flere", symbol
-        assert "appen følger 18 av 18" in _side(klient, "/")
+        # Story 8.34: 15 i lista, én som fjernes og fire som venter.
+        assert "appen følger 15 nå, 18 etter neste henting" in _side(klient, "/")
         # Det fjerde avvises: brukeren havner på «Følg en aksje» med teksten.
         id_, tilbake, _ = SKJEMA.search(_kortene(_side(klient))[ut[3]]).groups()
         svar = klient.post("/angre", data={"id": id_, "tilbake": tilbake})
@@ -372,7 +373,7 @@ def test_avvisningen_sier_at_en_som_venter_kan_angres():
     kl. 21:55). Siden avvisningen vises på, «Følg en aksje», har ingen
     «Angre», så teksten må si hvor."""
     assert valg.FULL_ANGRE == (
-        "Appen følger allerede 18 aksjer, som er taket. Dette kan angres når du har fjernet en aksje, "
+        "Appen følger 18 aksjer, som er taket. Dette kan angres når du har fjernet en aksje, "
         "eller angret en som venter. De som venter, står under «Dine egne aksjer» på oversikten."
     )
     assert str(valg.TAK) in valg.FULL_ANGRE

@@ -448,7 +448,10 @@ def test_oversikten_har_aksjene_med_antallet_og_valget(klient):
     perioden med i lenken til Min liste."""
     html = _html(klient, "/?periode=1-uke")
     topp = html.split('<div class="aksjetopp">', 1)[1].split("</nav>", 1)[0]
-    assert re.search(r'<h2 class="aksjetittel">Aksjene <span class="antall">15</span></h2>', topp)
+    # Story 8.34 (gruppens svar 06.12 kl. 23:56): overskriften står uten
+    # antallet, som står på knappene «Alle» og «Min liste».
+    assert '<h2 class="aksjetittel">Aksjene</h2>' in topp
+    assert re.search(r'>Alle <span class="antall">15</span></a>', topp)
     # Story 8.23 (tillegg 2, B7): «Min liste» filtrerer tabellen på
     # oversikten (?vis=min), og begge lenkene går til tabellen.
     assert re.search(
@@ -478,7 +481,7 @@ def test_min_liste_har_tittelen_med_antallet(klient):
     # Ville feilet hvis tittelen talte en aksje som ikke er merket: under
     # «Alle» står alle sju som skilte seg ut (mutanten Md1). Story 8.23
     # (tillegg 1): med «Alle» sier tittelen begge tallene.
-    assert '<h1 class="overskrift"><mark>7 av 15</mark> skilte seg ut fredag, 3 av dem i Min liste</h1>' in _html(
+    assert '<h1 class="overskrift"><mark>3 av 5 i Min liste</mark> skilte seg ut fredag</h1>' in _html(
         klient, "/min-liste?vis=alle"
     )
     _merk(klient, "BRFE", "fjern", "/min-liste")

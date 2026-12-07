@@ -72,7 +72,8 @@ class TestValget:
             l.folg(kode, "Kraft")
         assert l.antall() == 18
         with pytest.raises(
-            ListaErFull, match="Appen følger allerede 18 aksjer, som er taket. Fjern en for å følge en annen."
+            ListaErFull,
+            match="Appen følger 18 aksjer, som er taket. Fjern en under «Dine egne aksjer», eller bytt ut en i Min liste, for å følge en annen.",
         ):
             l.folg("NYD", "Kraft")
 
@@ -242,7 +243,9 @@ class TestSidene:
         svar = klient.post("/folg", data={"kode": "NYA", "sektor": "Kraft"})
         assert svar.status_code == 303
         side = klient.get("/").data.decode("utf-8")
-        assert "Venter på henting i kveld etter kl. 22." in side and "appen følger 16 av 18" in side
+        # Story 8.34: lista nå og lista etter neste henting, når de er ulike.
+        assert "Venter på henting i kveld etter kl. 22." in side
+        assert "appen følger 15 nå, 16 etter neste henting" in side
 
     def test_bransjen_er_fast(self, klient, stier):
         """Story 8.22 (svaret 10.11 kl. 13:38, som erstatter spørsmål 4): ville
@@ -267,11 +270,12 @@ class TestSidene:
             klient.post("/folg", data={"kode": kode, "sektor": "Kraft"})
         side = klient.get("/").data.decode("utf-8")
         assert (
-            "Appen følger allerede 18 aksjer, som er taket. Fjern en for å følge en annen." in side
+            "Appen følger 18 aksjer, som er taket. Fjern en under «Dine egne aksjer», eller bytt ut en i Min liste, for å følge en annen."
+            in side
             and 'href="/folg"' not in side
         )
         svar = klient.post("/folg", data={"kode": "NYD", "sektor": "Kraft"})
-        assert svar.status_code == 303 and "feil=Appen+f%C3%B8lger+allerede+18+aksjer" in svar.headers["Location"]
+        assert svar.status_code == 303 and "feil=Appen+f%C3%B8lger+18+aksjer" in svar.headers["Location"]
 
     def test_din_egen_liste_i_min_liste(self, klient):
         """Utdraget §2: ville feilet hvis kallene ikke ble regnet av lista."""
@@ -322,7 +326,8 @@ def test_demoen_virker_likt(tmp_path, monkeypatch):
     assert "så den merkes «Utenfor målingen»" in klient.get("/folg?kode=NRDE").data.decode("utf-8")
     assert klient.post("/folg", data={"kode": "SKRH", "sektor": "Helse"}).status_code == 303
     side = klient.get("/").data.decode("utf-8")
-    assert "1 egne · appen følger 16 av 18" in side
+    # Story 8.34: lista nå og lista etter neste henting, når de er ulike.
+    assert "1 egen · appen følger 15 nå, 16 etter neste henting" in side
     assert "Venter på henting i kveld etter kl. 22." in side and "Demoen henter ingenting" in side
 
 
@@ -469,7 +474,7 @@ def test_en_egen_aksje_staar_i_tabellen_med_merket(stier, monkeypatch):
     app_modul.app.config["TESTING"] = True
     side = app_modul.app.test_client().get("/").data.decode("utf-8")
     assert '<a href="/aksje/NYA">Ny Aksje ASA</a> <span class="egenmerke">Egen</span>' in side
-    assert "Hentet. Står i tabellen over." in side and "1 egne · appen følger 16 av 18" in side
+    assert "Hentet. Står i tabellen over." in side and "1 egen · appen følger 16 av 18" in side
     # Story 8.11c (spørsmål 9 i 8.11b): etter hentingen regnes medianen av
     # kursene, som i de ferdige listene. Her sto «Omsetningen er ikke målt ennå.»
     assert (

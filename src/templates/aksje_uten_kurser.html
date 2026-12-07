@@ -27,10 +27,14 @@
   <p class="ingen-kurser">
     {#- Story 9.28 (AA1 i 9.27): en egen aksje som bare er tatt inn, er ikke
         forsøkt hentet, så EODHD har ikke svart noe. #}
-    <strong>{{ uten_data_kort }}</strong>: {% if kursene_kommer %}{{ aksje.navn }} er tatt inn i lista, men kursene er ikke hentet ennå. De kommer ved hentingen {{ kursene_kommer }}.{% else %}{{ uten_kurser_hvorfor }}{% endif %} Siden har derfor ingen kursgraf og ingen sjekker for {{ aksje.navn }}.
+    {#- Story 8.34 (gruppens svar 05.12 kl. 14:16): en aksje som venter på
+        hentingen etter «Følg», har samme side, med at den venter og når
+        kursene kommer. Demoen henter ingenting, og sier det. #}
+    {% if venter_paa_henting %}<strong>Venter på henting</strong>: {{ aksje.navn }} er ikke hentet ennå. {% if eksempeltall %}Demoen henter ingenting, så aksjen blir stående som «Venter på henting». I den ekte versjonen hentes aksjen ved neste henting etter {{ tidsgrense() }}.{% else %}Kursene kommer ved neste henting, tidligst {{ oensket_hentes() }}.{% endif %}
+    {%- else %}<strong>{{ uten_data_kort }}</strong>: {% if kursene_kommer %}{{ aksje.navn }} er tatt inn i lista, men kursene er ikke hentet ennå. De kommer ved hentingen {{ kursene_kommer }}.{% else %}{{ uten_kurser_hvorfor }}{% endif %}{% endif %} Siden har derfor ingen kursgraf og ingen sjekker for {{ aksje.navn }}.
     {% if eksempeltall and aksje.symbol == demo_uten_kurser_symbol %}{{ demo_uten_kurser }}{% endif %}
   </p>
 
   {#- Story 3.4h (spørsmål 5): boblen nederst, også uten kurser. #}
-  {{ investorboble(aksje.symbol, aksje.navn, eksempeltall, investorside) }}
+  {% if not uten_boble %}{{ investorboble(aksje.symbol, aksje.navn, eksempeltall, investorside) }}{% endif %}
 {% endblock %}
