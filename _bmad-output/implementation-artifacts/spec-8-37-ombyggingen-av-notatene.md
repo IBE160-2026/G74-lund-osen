@@ -993,3 +993,7 @@ rettet, og tre står.
 **Testene etter rettingene (08.12).** Storyfila,
 `tests/test_notater.py`, `tests/test_prd_9_11.py`,
 `tests/test_dokumenttestene.py` og hurtigtesten: 197 bestått.
+
+## Flettet 08.12: 8.37a
+
+PR #202 er squash-flettet i `3a1da493` tirsdag 08.12 kl. 12:11, låst til head-en `e443a951` (main med 8.36 og 8.35 flettet inn i grenen), etter instruksjonen 07.12 kl. 00:44 og gruppens svar 07.12 kl. 10:49 og 22:29 og 08.12 kl. 11:58, i `docs/ai-prompts/2026-12-07.md` og `2026-12-08.md`. CI var grønn i alle fire jobbene (run 48045034454). Tenkt kjøp og tenkt salg er tatt bort fra sidene: knappene, delen under «Etterpå», de to rutene (som nå gir 404) og siden som spurte før en aksje med et åpent kjøp ble fjernet. «Slett» heter bare «Slett». Ingen migrering: tabellen `tenkt_kjoep` og radene står, og ingen kode leser dem. Regelen i basen fra 0012 sletter fortsatt et gammelt kjøp når notatet slettes; det står til 8.37b, der 0017 fjerner regelen (gruppens svar kl. 22:29). FR-209 står som tatt bort i PRD-en, med den gamle teksten i endringsloggen. Gjennomgangen med fire roller hadde ingen funn på høy eller middels og 7 lave: fire er rettet, to står etter gruppens svar kl. 11:58, og ett tas i 8.37b. Lokalt er bare storyens tester og de berørte filene kjørt; hele settet er kjørt i CI. Bildene av notatene i `docs/appen/` viser dem slik de var og tas samlet etter 8.37c. Sidene er ikke sett i en nettleser. Storyen ble bygget av byggeagenter. 8.37b og 8.37c er ikke bygget, og spesifikasjonen står derfor fortsatt som `in-progress`.
