@@ -690,10 +690,12 @@ Hvert spørsmål har et forslag og en grad. Et funn på middels eller over står
     08.12, BL1 i gjennomgangen).** Tekstene sier hva som finnes på børsen,
     og teksten om full liste øverst sier hvorfor ingen kan følges nå.
     *Forslag:* la det stå.
+    *Svar 08.12 kl. 11:00 (gruppens svar, rådet anbefalte det):* det står som foreslått.
 14. **Innstillinger i demoen sier «skrevet av en språkmodell» og «Laget av
     KI» uten setningen om tekstene skrevet for hånd (lav, nytt 08.12, GT2 i
     gjennomgangen).** Svarene 07.12 kl. 20:55 og 23:17 nevner bare hjelpen
     og omvisningen. *Forslag:* la det stå.
+    *Svar 08.12 kl. 11:00 (gruppens svar, rådet anbefalte det):* det står som foreslått.
 15. **Svaret kl. 20:55 sier «omvisningens steg 27 og 28», mens
     `omvisningen()` har 26 steg, og «Følg en aksje» og «Søk» er nummer 21 og
     22 (lav, nytt 08.12, AK4 i gjennomgangen).** *Forslag:* numrene gjelder
@@ -701,6 +703,33 @@ Hvert spørsmål har et forslag og en grad. Et funn på middels eller over står
     to stegene virker i demoen med 18 aksjer:
     `test_omvisningen_har_de_samme_stegene_som_foer` og
     `test_vis_meg_rundt_har_teksten_om_full_liste` i storyfila.
+    *Svar 08.12 kl. 11:00 (gruppens svar, rådet anbefalte det):* det står som foreslått.
+
+## macOS-jobben i CI (08.12)
+
+Jobben `dobbeltklikk (macos-latest)` feilet på hver kjøring av grenen som
+fikk en maskin (`a401ce0d`, `ca5b416c` og `341f6595` to ganger), på steget
+«Start demoen på Mac», mens den besto på main og på grenen for 8.36. Steget
+ble stoppet av grensen på 10 minutter før det skrev ut loggen. Etter gruppens
+svar 08.12 kl. 11:00 gir steget selv opp etter 8 minutter og skriver ut hva
+forsiden svarte, og de siste linjene fra «Start demoen» (`3205e8e3`).
+
+**Grunnen** (run 48035507156, lest kl. 11:15): demoen startet og forsiden
+svarte 200, men steget fant aldri «Eksempeltall» i 420 forsøk. Steget har
+`shell: bash`, som setter pipefail, og sendte `curl` rett inn i `grep -q`.
+`grep -q` slutter å lese ved første treff, og `curl` får da SIGPIPE hvis den
+ikke har skrevet hele siden, så røret teller som feilet selv om ordet ble
+funnet. Med 18 aksjer er forsiden blitt større enn det røret holder på Mac.
+Feilen ligger altså i sjekken i CI, ikke i demoen på Mac, og oppstarten tar
+ikke lenger tid enn før. At røret er grunnen, er lest av utskriften og av
+hvordan pipefail virker; det bekreftes av neste kjøring.
+
+**Rettingen:** en test i `tests/test_grensen_for_macos_jobben_9_33.py`, som
+feilet før rettingen, krever at ingen steg med `shell: bash` sender `curl`
+rett inn i `grep -q`. Steget henter nå forsiden til en
+fil, og `grep` leser fila (`df85a912`). `df85a912` ble pushet med testen rød,
+fordi kommentaren i steget skrev røret ordrett og testen traff den; det er
+rettet i `6b08604f`. Grensen på 10 minutter er ikke økt. Ført kl. 11:16.
 
 ## Grenser
 
