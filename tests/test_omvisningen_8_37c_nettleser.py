@@ -35,6 +35,8 @@ pytestmark = pytest.mark.skipif(
 )
 
 STOERRELSENE = [(1366, 768), (1920, 1080)]
+# Stegene med små ringer i delene (del 1–5).
+MED_SMAA_RINGER = {3, 5, 8, 11, 14, 17}
 
 
 def _kjoer(html: str, mappe: Path, bredde: int, hoeyde: int, skript: str, foer: str) -> dict:
@@ -171,6 +173,10 @@ def test_ringene_og_knappene(klient, tmp_path, bredde, hoeyde, delen):  # noqa: 
         assert s["teller"] == f"Steg {nr} av 21", s
         for ring in s["smaa"]:
             assert not _overlapper(ring, s["boks"]), (nr, "liten ring under boksen", ring, s["boks"])
+        # Steget ringer færre når det trengs, men aldri ingen: ellers ville
+        # testen over bestått uten små ringer.
+        if nr in MED_SMAA_RINGER:
+            assert s["smaa"], (nr, "ingen små ringer")
         for ring in s["store"]:
             # En stor ring rundt en hel tabell (høyere enn plassen over boksen)
             # kan gå under boksen nederst; en ring rundt noe mindre kan ikke.

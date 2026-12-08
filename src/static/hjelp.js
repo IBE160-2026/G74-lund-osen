@@ -591,7 +591,10 @@ if (typeof module === "object" && module.exports) {
     const m = maalene(s);
     if (m.kolonne) tegnRing(m.kolonne, "kolonne-gul");
     if (m.stor) tegnRing(m.stor, "stor");
-    for (const r of m.smaa) tegnRing(r, "liten");
+    // Del 6: får ikke alle de små ringene plass over boksen, ringes færre:
+    // en liten ring står aldri under boksen.
+    const b = boksrute();
+    for (const r of m.smaa) if (!O.dekker(r, b)) tegnRing(r, "liten");
   }
 
   function rull(s) {
@@ -757,7 +760,9 @@ if (typeof module === "object" && module.exports) {
     const innhold = document.createElement("div");
     innhold.className = "omvisning-innhold";
     // Teksten er laget av appen (omvisning.py), med verdiene escapet der.
-    innhold.innerHTML = s.html || "";
+    // DOMParser kjører ingen skript, og skriptet henter ingenting.
+    const tolket = new DOMParser().parseFromString(s.html || "", "text/html");
+    innhold.append(...tolket.body.childNodes);
     fyllInn(innhold);
     const lov = O.knappene(steg, j, SIDE, her(), sjekk, h);
     const knappene = document.createElement("div");

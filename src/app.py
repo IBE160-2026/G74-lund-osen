@@ -64,7 +64,7 @@ from boersometer import (
 )
 from dagene import foerste_dag_i_rekka, lag_dagsbilde, setning_om_dagene, setning_om_samme_dag, tell_dagene
 from dagsgrunnlag import dagsgrunnlag, min_liste_linje, vanlig_fra
-from demo import DEMOKOMMANDO, DEMOKOMMANDO_DOCKER, DEMOUNIVERS, STARTDAG, gammel_demobase
+from demo import DEMOKOMMANDO, DEMOKOMMANDO_DOCKER, STARTDAG, gammel_demobase
 from etterpaa import bygg_kortet
 from graf import LAPPBREDDE, LAPPHOYDE, bygg_graf
 from historikk import (
@@ -109,7 +109,7 @@ from ki_visning import (
     prikkede_tall,
 )
 from kilogg import Emne, UgyldigKIRad
-from kursdata import AKSJEUNIVERS, Aksje, Kursleser, investorside
+from kursdata import Aksje, Kursleser, investorside
 from lagring_sqlite import (
     DEMOMERKE,
     SqliteIndekslager,
@@ -662,7 +662,6 @@ def _omvisningen():
         side=side,
         eksempel=eksempel,
         i_aar=idag().year,
-        aksjer_fra_start=len(DEMOUNIVERS) if demo else len(AKSJEUNIVERS),
     )
     ut = {"steg": steg, "hopp": None, "aksjen": "", "side": side}
     if side == "oversikt" and g.get("omvisning_paa_oversikten"):

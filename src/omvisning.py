@@ -22,6 +22,8 @@ from datetime import date
 from markupsafe import Markup
 
 from boersometer import GRENSE_STERK
+from demo import DEMOUNIVERS
+from kursdata import AKSJEUNIVERS
 from markedsoversikt import RETNINGSVISNING, UKJENT_RETNING, Retningsvisning, grensen_som_tekst
 from signalberegning import BLANDET, INGEN, NEGATIV, POSITIV, STANDARD, Parametre, bevegelsesdesimaler
 from tallformat import dato as dato_tekst
@@ -712,7 +714,7 @@ def _innhold(nr: int, p: Parametre, demo: bool, eksempel: Eksempel | None, i_aar
         if eksempel is not None and v is not None:
             notatkort = Markup(
                 '<div class="omvisning-notatkort"><p class="notatlinje">{} {} {}</p>'
-                '<p class="notattekst">Vil se hva som skjer de neste dagene.</p>'
+                '<p class="notattekst">Skilte seg ikke ut, men vil følge med.</p>'
                 '<p><span class="etterpaa-tittel">Etterpå</span> –</p>'
                 '<p><span class="etterpaa-tittel">Signalet nå:</span> {} {}</p></div>'
             ).format(
@@ -861,13 +863,16 @@ def omvisningen(
     side: str = "",
     eksempel: Eksempel | None = None,
     i_aar: int | None = None,
-    aksjer_fra_start: int = 15,
+    aksjer_fra_start: int | None = None,
 ) -> list[dict]:
     """Stegene i omvisningen for versjonen: 21 i demoen og 20 i den ekte
     (steg 19 bare i demoen), uten stegene om notatene med «Notater» av.
     Stegene på side får teksten (html); de andre bare det skriptet trenger
     for å gå videre."""
     i_aar = i_aar if i_aar is not None else (eksempel.dag.year if eksempel else date.today().year)
+    # Steg 12: «Appen starter med 15 aksjer», lista appen starter med i versjonen.
+    if aksjer_fra_start is None:
+        aksjer_fra_start = len(DEMOUNIVERS) if demo else len(AKSJEUNIVERS)
     ut = []
     for steg in _alle_stegene(eksempel):
         nr = steg["nr"]

@@ -592,8 +592,10 @@ class TestSorteringVedKlikk:
             ("endring", "stigende", "EAFDBC"),
             ("signal", "synkende", "EABFCD"),
             ("signal", "stigende", "CBFEAD"),
-            ("retning", "stigende", "ECBFAD"),
-            ("retning", "synkende", "ABFCED"),
+            # Story 8.37c (gruppen 07.12 kl. 10:20): Positiv, Blandet, Negativ,
+            # Ingen, og Ukjent sist i begge retninger.
+            ("retning", "stigende", "AEBFCD"),
+            ("retning", "synkende", "CBFEAD"),
         ],
     )
     def test_kolonnen_og_retningen(self, kolonne, orden, forventet):
@@ -647,13 +649,14 @@ class TestSorteringVedKlikk:
         assert neste_orden("retning", None) == "stigende"
         assert neste_orden("retning", Sortering("retning", "stigende")) == "synkende"
 
-    def test_retningene_i_alfabetisk_rekkefoelge(self):
-        """Gjennomgangen (BH7): også teksten som vises, står alfabetisk."""
+    def test_retningene_i_rekkefoelgen_gruppen_valgte(self):
+        """Story 8.37c (del 2, steg 8; gruppen 07.12 kl. 10:20): Positiv,
+        Blandet, Negativ, Ingen. Var alfabetisk (8.15, svar 2)."""
         from markedsoversikt import RETNINGSGRUPPER
 
-        assert RETNINGSGRUPPER == (BLANDET, INGEN, NEGATIV, POSITIV)
+        assert RETNINGSGRUPPER == (POSITIV, BLANDET, NEGATIV, INGEN)
         vist = [RETNINGSVISNING[r].tekst for r in RETNINGSGRUPPER]
-        assert vist == sorted(vist) == ["Blandet", "Ingen", "Negativ", "Positiv"]
+        assert vist == ["Positiv", "Blandet", "Negativ", "Ingen"]
 
     def test_sortering_laget_direkte_maa_vaere_kjent(self):
         """Gjennomgangen (BH9)."""
