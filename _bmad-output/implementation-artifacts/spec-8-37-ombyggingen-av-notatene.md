@@ -486,6 +486,32 @@ tar kopien, og sier fra; først da flettes storyen. Byggingen starter ikke den
 ekte versjonen og rører ikke kveldsjobben, basen eller databasekopiene
 (steg 4 i instruksjonen).
 
+*Rettet 08.12 kl. 15:45 (gruppens svar, rådet anbefalte det):* svaret 07.12
+kl. 10:49 sa at gruppen starter den ekte versjonen på nytt samme dag som
+flettingen, før kl. 22:15. Det er rettet, fordi rekkefølgen ville stoppet
+hentingen den kvelden:
+
+- Slått opp 08.12: kveldsjobben kjører commiten main hadde ved midnatt samme
+  dag (`start/kveldshenting.ps1` linje 133–134, `rev-list -1 --first-parent
+  --before=$midnatt origin/main`). Kvelden etter flettingen kjører den
+  altså koden fra før flettingen, med 16 migrasjoner.
+- Eldre kode nekter å åpne en base som er migrert av nyere kode
+  (`_kontroller` i `src/migrering.py`, linje 231–236: «Basen er migrert av
+  en nyere utgave av koden.»).
+- Startes den ekte versjonen på nytt samme dag som flettingen, migrerer
+  webserveren basen til 17, og kveldsjobben den kvelden kan ikke åpne den,
+  så hentingen uteblir. Det er lest i koden og skriptet, ikke prøvd.
+
+Derfor, i denne rekkefølgen:
+
+1. Prøvekjøringen (spørsmål 5) tas mot en kopi gruppen tar 08.12.
+2. 8.37b flettes 08.12 innen kl. 21:00, ellers onsdag.
+3. Den ekte versjonen startes **ikke** på nytt samme dag som flettingen, og
+   hovedmappa hentes ikke fra origin før omstarten.
+4. Onsdag 09.12 på dagtid tar gruppen en fersk kopi av basen og starter den
+   ekte versjonen på nytt før kl. 22:15. Da migrerer webserveren basen, og
+   kveldsjobben den kvelden kjører commiten fra midnatt, som har 0017.
+
 **Hvordan migreringen prøves uten den ekte basen:**
 
 1. Bygges i egen worktree (`../G74-lund-osen-8-37`), fordi appen som kjører
@@ -668,6 +694,20 @@ besvart.
     versjonen på nytt samme dag, før kl. 22:15. Delen flettes på dagtid, utenom
     pausene, og bare etter at gruppen har sagt at de er ved maskinen. Vinduet
     starter eller stopper ikke den ekte versjonen.
+    *Rettet 08.12 kl. 15:45 (gruppens svar, rådet anbefalte det):* den ekte
+    versjonen startes **ikke** på nytt samme dag som flettingen. Slått opp
+    08.12: kveldsjobben kjører commiten main hadde ved midnatt samme dag
+    (`start/kveldshenting.ps1` linje 133–134, `rev-list -1 --first-parent
+    --before=$midnatt origin/main`), og eldre kode nekter å åpne en base
+    som er migrert av nyere kode (`_kontroller` i `src/migrering.py`, linje
+    231–236: «Basen er migrert av en nyere utgave av koden.»). Startes den
+    ekte versjonen på nytt samme dag som flettingen, migrerer webserveren
+    basen, og kveldsjobben den kvelden kan ikke åpne den, så hentingen
+    uteblir. Det er lest i koden og skriptet, ikke prøvd. Derfor: 8.37b
+    flettes 08.12 innen kl. 21:00, ellers onsdag. Onsdag 09.12 på dagtid tar
+    gruppen en fersk kopi av basen og starter den ekte versjonen på nytt
+    før kl. 22:15. Prøvekjøringen (spørsmål 5) tas mot en kopi gruppen tar
+    08.12. Hovedmappa hentes ikke fra origin før omstarten.
 5. **Prøvekjøring mot en kopi av den ekte basen før flettingen? (middels)**
    Regel 22 åpner for en kopi i en midlertidig mappe som slettes etterpå,
    med samme sha256 for basen før og etter. Steg 4 i instruksjonen sier at
@@ -833,6 +873,10 @@ som en linje ved spørsmålet over.
 - **Rekkefølgen:** 8.37a bygges først og kan flettes så snart den er klar,
   så 8.37b og 8.37c. Delen med migreringen (8.37b) flettes på dagtid, utenom
   pausene, og bare etter at gruppen har sagt at de er ved maskinen.
+  *Rettet 08.12 kl. 15:45 (gruppens svar, rådet anbefalte det):* svar 4 er
+  rettet. Den ekte versjonen startes ikke på nytt samme dag som flettingen,
+  men dagen etter, på dagtid og før kl. 22:15. Grunnen og rekkefølgen står
+  ved spørsmål 4 og under «Migreringen».
 
 ### Delene etter svaret
 
@@ -1361,6 +1405,9 @@ aksjesiden er kortet det eneste, og siden går til toppen av «Mine notater».
 **Merk for flettingen.** Fra main migrerer både kveldsjobben, webserveren
 ved start og `src/eksdato.py` når en dato godtas (regel 22). Den første av
 dem som kjører etter flettingen, kjører 0017 mot den ekte basen.
+*Rettet 08.12 kl. 15:45 (gruppens svar):* rekkefølgen for flettingen og
+omstarten står under «Migreringen». Den ekte versjonen startes ikke på nytt
+samme dag som flettingen.
 
 ### Gjennomgangen av 8.37b (08.12)
 
