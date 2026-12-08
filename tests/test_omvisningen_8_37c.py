@@ -109,17 +109,18 @@ def steget(side: str, nr: int) -> dict:
 
 
 class TestAntallet:
-    def test_21_i_demoen_og_20_i_den_ekte(self):
-        """Del 1, steg 2 (PR 1 med steg 1–21): ville feilet hvis et steg
-        manglet eller sto to ganger, eller steg 19 sto i den ekte versjonen."""
+    def test_29_i_demoen_og_28_i_den_ekte(self):
+        """Del 1, steg 2: ville feilet hvis et steg manglet eller sto to
+        ganger, eller steg 19 sto i den ekte versjonen."""
         demoen = [s["nr"] for s in omvisning.omvisningen(demo=True)]
         den_ekte = [s["nr"] for s in omvisning.omvisningen(demo=False)]
-        assert demoen == list(range(1, 22))
-        assert den_ekte == [n for n in range(1, 22) if n != 19]
+        assert demoen == list(range(1, 30)) and len(demoen) == 29
+        assert den_ekte == [n for n in range(1, 30) if n != 19] and len(den_ekte) == 28
 
-    def test_notatene_av_tar_bort_steg_20(self):
-        """Spørsmål 5: ville feilet hvis steget om notatene sto med «Notater» av."""
-        assert 20 not in [s["nr"] for s in omvisning.omvisningen(demo=True, notater=False)]
+    def test_notatene_av_tar_bort_steg_20_og_26(self):
+        """Spørsmål 5: ville feilet hvis et steg om notatene sto med «Notater» av."""
+        numrene = [s["nr"] for s in omvisning.omvisningen(demo=True, notater=False)]
+        assert 20 not in numrene and 26 not in numrene and len(numrene) == 27
 
     def test_bare_stegene_paa_siden_har_teksten(self):
         steg = omvisning.omvisningen(demo=True, side="oversikt")
@@ -283,6 +284,55 @@ ORDRETT = {
     21: [
         "Øverst står siden du kom fra, for eksempel ‹ Markedsoversikt eller ‹ Børsometer. Trykk der for å gå tilbake."
     ],
+    22: [
+        "Hele lista på ett blikk. Hvilke bransjer steg, og hvilke falt? Det står i overskriften.",
+        "under: én rute per aksje, samlet etter bransje",
+        "Mål mot børsen: slo aksjene hovedindeksen?",
+        "Slik leser du børsometeret: fargene, rammene og størrelsen. Neste steg viser dem på kartet.",
+    ],
+    23: [
+        "grønn opp, rød ned; mørk = 2 % eller mer",
+        "jo mer handel enn vanlig, jo større (én dag); for en periode er alle like store",
+        "mørk 2 av 3, gul 3 av 3",
+        "for å gå rett til aksjesiden.",
+    ],
+    24: [
+        "Tallene bak kartet, samlet etter bransje.",
+        "volum mot vanlig: lavt, vanlig eller høyt. 1,00 er som vanlig, over 1,5 kan Interesse slå ut",
+        "gul strek: aksjen skilte seg ut",
+        "trykk igjen for å lukke",
+    ],
+    25: [
+        "alle aksjene appen følger",
+        "bare aksjene med gul stjerne ★",
+        "trykk på stjernen for å ta en aksje inn eller ut",
+        "Min liste lagres på denne maskinen.",
+    ],
+    26: [
+        "Alle notatene dine samlet, uansett hvor du er i appen.",
+        "åpner og lukker panelet",
+        "flytter panelet til den andre siden",
+        "slå av notatene helt, så forsvinner knappen",
+    ],
+    27: [
+        "navn eller ticker",
+        "filtrer på bransje og omsetning",
+        "sorter lista",
+        "Høyst 18 i alt, fordi gratisversjonen av kursdataene gir 20 kall om dagen. I demoen kan du velge blant noen "
+        "få oppdiktede selskaper.",
+    ],
+    28: [
+        "Lista viser alle demoselskapene du kan følge, mest omsatt først.",
+        "legger aksjen til",
+        "handles lite, under 32 MNOK om dagen. Du kan følge den, men sjekkene er ikke prøvd ut på så lite handel",
+        "omsetningen måles når appen har kall til overs. Aksjen kan følges likevel.",
+    ],
+    29: [
+        "Vis hjelp: viser ? og knappen Omvisning",
+        "KI-tekst: av eller på",
+        "av eller på",
+        "Valgene huskes på maskinen. Omvisningen finner du igjen under «Omvisning» øverst.",
+    ],
 }
 
 TITLENE = {
@@ -306,6 +356,14 @@ TITLENE = {
     19: "Slik ser det ut i demoen",
     20: "Notatene: skriv ned hva du tenker",
     21: "Veien tilbake",
+    22: "Børsometeret: hele lista som et kart",
+    23: "Bransjene: én rute per aksje",
+    24: "Se tallene som tabell",
+    25: "Min liste: bare aksjene med gul stjerne",
+    26: "Mine notater: alltid for hånden",
+    27: "Følg flere aksjer",
+    28: "Følg en aksje med ett trykk",
+    29: "Innstillinger",
 }
 
 
@@ -319,6 +377,10 @@ class TestTekstene:
             "oversikt": oversikten,
             "aksje": klient.get(aksjen).data.decode("utf-8"),
             "investorside": klient.get(f"/investorside/{symbol}").data.decode("utf-8"),
+            "boersometer": klient.get("/boersometer").data.decode("utf-8"),
+            "min_liste": klient.get("/min-liste?vis=alle").data.decode("utf-8"),
+            "folg": klient.get("/folg").data.decode("utf-8"),
+            "innstillinger": klient.get("/innstillinger").data.decode("utf-8"),
         }
 
     @pytest.mark.parametrize("nr", sorted(ORDRETT))
@@ -534,6 +596,10 @@ class TestRaadordene:
         for k in (klient, ekte):
             oversikten = k.get("/").data.decode("utf-8")
             sider = [oversikten, k.get(dataene(oversikten)["aksjen"]).data.decode("utf-8")]
+            sider += [
+                k.get(a).data.decode("utf-8")
+                for a in ("/boersometer", "/min-liste?vis=alle", "/folg", "/innstillinger")
+            ]
             for side in sider:
                 for s in dataene(side)["steg"]:
                     for del_ in (s["tittel"], s["html"]):
@@ -754,3 +820,45 @@ class TestSkriptetMedNode:
         stor = "{'top':100,'bottom':1400,'left':20,'right':1340}"
         # Den rulles et stykke ned (20 % av vinduet), ikke helt til toppen.
         assert self._kjoer(f"o.rulling({stor}, [], {boks}, 768)") == 100 - 8 - 154
+
+
+class TestPR2:
+    """Steg 22–29 (PR 2)."""
+
+    def test_full_liste_har_teksten_siden_viser(self, klient):
+        """Del 5, steg 27: ville feilet hvis steget ikke hadde valg.FULL når
+        lista er full, eller hadde den når den ikke er det."""
+        import valg
+
+        assert valg.FULL in tekst(steget(klient.get("/folg").data.decode("utf-8"), 27)["html"])
+        assert valg.FULL not in tekst(omvisning._innhold(27, STANDARD, True, None, 2026, 15, False))
+
+    def test_den_ekte_har_sine_ord(self):
+        steg27 = tekst(omvisning._innhold(27, STANDARD, False, None, 2026, 15))
+        assert steg27.endswith("Du kan velge blant nesten alle aksjene på Oslo Børs.")
+        steg28 = tekst(omvisning._innhold(28, STANDARD, False, None, 2026, 15))
+        assert "Lista viser alle aksjene på Oslo Børs du kan følge, mest omsatt først." in steg28
+        assert "Venter på henting kommer med neste henting Utenfor" in steg28
+
+    def test_32_mnok_fra_grensen(self, monkeypatch):
+        monkeypatch.setattr(omvisning, "GRENSE_MNOK", 40.0)
+        assert "under 40 MNOK om dagen" in tekst(omvisning._innhold(28, STANDARD, False, None, 2026, 15))
+
+    def test_ikke_hver_loerdag(self):
+        """Spørsmål 13 (gruppens svar kl. 22:20)."""
+        assert "lørdag" not in tekst(omvisning._innhold(28, STANDARD, True, None, 2026, 15))
+
+    def test_ankrene_paa_de_andre_sidene(self, klient):
+        """Ville feilet hvis et steg på børsometeret, i Min liste, på «Følg en
+        aksje» eller i Innstillinger ringet noe siden ikke har."""
+        for adresse in ("/boersometer", "/min-liste?vis=alle", "/folg", "/innstillinger"):
+            side = klient.get(adresse).data.decode("utf-8")
+            for s in dataene(side)["steg"]:
+                if not s["html"]:
+                    continue
+                for velger in [*s["anker"], *s["ringer"]]:
+                    for del_ in _deler(velger.replace("{symbol}", "BRFE")):
+                        if del_.startswith("id="):
+                            assert del_ in side, (s["nr"], velger, del_)
+                        elif not del_.startswith("aria:"):
+                            assert re.search(rf'class="[^"]*\b{re.escape(del_)}\b', side), (s["nr"], velger, del_)

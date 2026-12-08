@@ -106,6 +106,9 @@ SKRIPTET = """
       hjelp: document.querySelector(".hjelpevindu:popover-open") ? document.querySelector(".hjelpevindu:popover-open").id : null,
       venstre: document.documentElement.classList.contains("felt-venstre"),
       valget: sessionStorage.getItem("hjelpefelt-side"),
+      panelet: document.getElementById("notatpanel") ? !document.getElementById("notatpanel").hidden : null,
+      panelVenstre: document.documentElement.classList.contains("panel-venstre"),
+      panelLagret: [localStorage.getItem("ose-notatpanel"), localStorage.getItem("ose-notatpanel-side")],
     });
     if (n < ANTALL - 1) { boks.querySelector(".omvisning-neste").click(); await vent(80); }
   }
@@ -132,7 +135,7 @@ def _overlapper(a, b) -> bool:
     return a[2] < b[3] - 0.5 and a[3] > b[2] + 0.5 and a[0] < b[1] - 0.5 and a[1] > b[0] + 0.5
 
 
-# Sidene og stegene på dem, i rekkefølgen omvisningen går (PR 1: steg 1–21).
+# Sidene og stegene på dem, i rekkefølgen omvisningen går.
 DELENE = [
     ("oversikt", [1, 2, 3, 4, 5, 6, 7]),
     ("sortert", [8]),
@@ -140,6 +143,10 @@ DELENE = [
     ("aksje", [13, 14, 15, 16, 17, 18]),
     ("investorside", [19]),
     ("aksje", [20, 21]),
+    ("boersometer", [22, 23, 24]),
+    ("min_liste", [25, 26]),
+    ("folg", [27, 28]),
+    ("innstillinger", [29]),
 ]
 
 
@@ -159,6 +166,10 @@ def test_ringene_og_knappene(klient, tmp_path, bredde, hoeyde, delen):  # noqa: 
         "sortert": omvisning.ADRESSE_SORTERT,
         "aksje": aksjen,
         "investorside": f"/investorside/{symbol}",
+        "boersometer": "/boersometer",
+        "min_liste": "/min-liste?vis=alle",
+        "folg": "/folg",
+        "innstillinger": "/innstillinger",
     }[side]
     html = klient.get(adresse).data.decode("utf-8")
     steg = dataene(html)["steg"]
@@ -168,7 +179,7 @@ def test_ringene_og_knappene(klient, tmp_path, bredde, hoeyde, delen):  # noqa: 
     titlene = [s["tittel"] for s in steg if s["nr"] in numrene]
     assert [s["tittel"] for s in r["steg"]] == titlene
     for nr, s in zip(numrene, r["steg"], strict=True):
-        assert s["teller"] == f"Steg {nr} av 21", s
+        assert s["teller"] == f"Steg {nr} av 29", s
         for ring in s["smaa"]:
             assert not _overlapper(ring, s["boks"]), (nr, "liten ring under boksen", ring, s["boks"])
         for ring in s["store"]:
@@ -183,3 +194,35 @@ def test_ringene_og_knappene(klient, tmp_path, bredde, hoeyde, delen):  # noqa: 
         assert tre["hjelp"] == "hjelp-signalstyrke" and tre["venstre"] is True, tre
         etter = r["steg"][numrene.index(3) + 1]
         assert etter["hjelp"] is None and etter["venstre"] is False and etter["valget"] is None, etter
+    if 26 in numrene:
+        # Del 5, steg 26: panelet åpent til venstre i steget (fra 1056 px).
+        seks = r["steg"][numrene.index(26)]
+        assert seks["panelet"] is True and seks["panelVenstre"] is True, seks
+
+
+@pytest.mark.parametrize(("bredde", "hoeyde"), STOERRELSENE)
+def test_panelet_er_lukket_og_paa_brukerens_side_etter_steg_26(klient, tmp_path, bredde, hoeyde):  # noqa: F811
+    """Del 5, steg 26: «Test: panelet er lukket og står på brukerens side i
+    steget etter.» Steg 27 står på en annen side, så testen trykker «Lukk» i
+    steg 26, som også forlater steget. Ville feilet hvis panelet sto åpent,
+    sto til venstre, eller valgene i localStorage var endret."""
+    oversikten = klient.get("/").data.decode("utf-8")
+    aksjen = dataene(oversikten)["aksjen"]
+    html = klient.get("/min-liste?vis=alle").data.decode("utf-8")
+    steg = dataene(html)["steg"]
+    i = next(j for j, s in enumerate(steg) if s["nr"] == 26)
+    skriptet = """
+      window.dispatchEvent(new PageTransitionEvent("pageshow", {persisted: true}));
+      await vent(80);
+      const foer = !document.getElementById("notatpanel").hidden;
+      document.querySelector(".omvisning .omvisning-lukk").click();
+      await vent(80);
+      ferdig({foer, etter: !document.getElementById("notatpanel").hidden,
+              venstre: document.documentElement.classList.contains("panel-venstre"),
+              lagret: [localStorage.getItem("ose-notatpanel"), localStorage.getItem("ose-notatpanel-side")]});
+    """
+    foer = _foer("/min-liste?vis=alle", i, aksjen).replace(
+        "</script>", "try { localStorage.setItem('ose-notatpanel-side', 'hoeyre'); } catch (e) {}</script>"
+    )
+    r = _kjoer(html, tmp_path, bredde, hoeyde, skriptet, foer)
+    assert r == {"foer": True, "etter": False, "venstre": False, "lagret": [None, "hoeyre"]}, r
