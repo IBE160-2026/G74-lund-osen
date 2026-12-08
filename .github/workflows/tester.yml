@@ -428,7 +428,7 @@ jobs:
           while [ "$SECONDS" -lt "$slutt" ]; do
             i=$((i + 1))
             # Siden hentes til en fil, og grep leser fila: med pipefail
-            # (shell: bash) feilet «curl … | grep -q» når grep sluttet å lese
+            # (shell: bash) feilet curl sendt rett inn i grep -q når grep sluttet å lese
             # før curl hadde skrevet hele forsiden, som med 18 aksjer er
             # større enn det et rør holder på Mac (run 48035507156: 200 fra
             # forsiden, demoen oppe, og likevel ingen treff i 420 forsøk).
