@@ -2,7 +2,7 @@
 title: 'Story 8.37: Ombyggingen av notatene'
 type: 'feature'
 created: '2026-12-07'
-updated: '2026-12-08T15:40'
+updated: '2026-12-08T21:48'
 status: 'in-progress'
 route: 'dispatch'
 baseline_commit: '947eaed5'
@@ -848,6 +848,12 @@ besvart.
     ingenting i 8.37c på svaret, og spørsmål 15 og 16 står åpne for den
     delen. 8.37a og 8.37b rører ikke stegene i omvisningen utover det som
     følger av at tenkt kjøp er borte.
+    *Lagt til 2026-12-08 (beskjeden kl. 16:15 i `docs/ai-prompts/2026-12-08.md`):*
+    løst. «De sju delene er den nye omvisningen og erstatter G10 og G11, slik
+    at spørsmål 22 er løst.» Den nye omvisningen står i delene 1–6 og 10b i
+    samme dagsfil, og 8.37c har nå egen spesifikasjon,
+    `spec-8-37c-omvisningen.md`. Spørsmål 15 og 16, G10, G11 og
+    akseptkriterium 24–27 får Rettet-linjer når 8.37c bygges.
 27. **Hvor brukeren lander etter «Slett», når kortet er borte. (lav, hører
     til 8.37b)** Lagt til 07.12 etter svaret kl. 18:15, som sier at «Slett»
     og «Legg til» lander ved kortet (akseptkriterium 29). Etter «Slett»
@@ -885,6 +891,10 @@ som en linje ved spørsmålet over.
 | 8.37a | A og H under «Det som gjøres», akseptkriteriene 20–23, FR-209 som i spørsmål 13, hjelpen, rådordene, linja i `docs/brukertest.md` (spørsmål 17), og i demoen at de tenkte kjøpene ikke skrives og at teksten som nevner et tenkt kjøp, byttes (første del av spørsmål 18). Ingen migrering og ingen ny tabell. Tabellen `tenkt_kjoep`, radene og triggeren `notat_slett_tenkt_kjoep` står urørt; triggeren fjernes i 0017, i 8.37b. Bildene i `docs/appen/` tas ikke; de tas til slutt. | Bygges på grenen `story-8-37a-tenkt-kjoep-og-salg-tas-bort` |
 | 8.37b | B–F, akseptkriteriene 1–19 og 28, migreringen 0017, FR-208, prøvekjøringen i spørsmål 5, demoen med ett kort med en linje, og regel 22 (spørsmål 14). Lagt til 07.12 etter svarene kl. 18:15 og 22:29: akseptkriteriene 29, 30 og 31 | Ikke startet |
 | 8.37c | G, akseptkriteriene 24–27 | Ikke startet; venter på svaret på spørsmål 22 |
+
+*Lagt til 2026-12-08:* spørsmål 22 er løst av beskjeden kl. 16:15. 8.37c er nå
+hele omvisningen og har egen spesifikasjon, `spec-8-37c-omvisningen.md`, som
+erstatter G og akseptkriteriene 24–27 her.
 
 ## Grenser
 
