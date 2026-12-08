@@ -408,6 +408,62 @@ class TestMigreringen:
         finally:
             c.close()
 
+    @pytest.mark.parametrize(
+        "kolonne, verdi",
+        [
+            ("id", 99999),
+            ("symbol", "TROY"),
+            ("dato", "2026-09-23"),
+            ("tekst", "endret"),
+            ("laget", "2026-10-09T21:00:00+00:00"),
+        ],
+    )
+    def test_ingen_kolonne_i_et_notat_kan_endres(self, tmp_path, aksjene, kolonne, verdi):
+        """Gjennomgangen 08.12 (BL1): ville feilet hvis regelen
+        notat_endres_ikke slapp gjennom en UPDATE av en kolonne i notat, for
+        eksempel symbol (kortet flyttet til en annen aksje, som her ikke har
+        noe kort) eller laget."""
+        sti = _base_paa_16(tmp_path, aksjene)
+        _migrer(sti)
+        c = sqlite3.connect(sti, isolation_level=None)
+        try:
+            foer = c.execute("SELECT * FROM notat ORDER BY id").fetchall()
+            assert c.execute("SELECT count(*) FROM notat WHERE symbol = 'TROY'").fetchone() == (0,)
+            with pytest.raises(sqlite3.IntegrityError, match="et notat kan ikke endres"):
+                c.execute(f"UPDATE notat SET {kolonne} = ? WHERE symbol = 'BRFE'", (verdi,))
+            assert c.execute("SELECT * FROM notat ORDER BY id").fetchall() == foer
+        finally:
+            c.close()
+
+    @pytest.mark.parametrize(
+        "kolonne, verdi",
+        [
+            ("id", 99999),
+            ("notat", None),
+            ("dato", "2026-10-07"),
+            ("tekst", "endret"),
+            ("laget", "2026-10-09T21:00:00+00:00"),
+        ],
+    )
+    def test_ingen_kolonne_i_en_linje_kan_endres(self, tmp_path, aksjene, kolonne, verdi):
+        """Gjennomgangen 08.12 (BL1): ville feilet hvis en linje kunne
+        endres eller flyttes til et annet kort."""
+        sti = _base_paa_16(tmp_path, aksjene)
+        _migrer(sti)
+        c = sqlite3.connect(sti, isolation_level=None)
+        try:
+            foer = c.execute("SELECT * FROM notatlinje ORDER BY id").fetchall()
+            if kolonne == "notat":
+                (verdi,) = c.execute("SELECT id FROM notat WHERE symbol = 'KVST'").fetchone()
+            with pytest.raises(sqlite3.IntegrityError, match="en linje kan ikke endres"):
+                c.execute(
+                    f"UPDATE notatlinje SET {kolonne} = ? WHERE notat = (SELECT id FROM notat WHERE symbol = 'BRFE')",
+                    (verdi,),
+                )
+            assert c.execute("SELECT * FROM notatlinje ORDER BY id").fetchall() == foer
+        finally:
+            c.close()
+
     def test_migrasjonen_roerer_ikke_andre_tabeller(self):
         """Svaret på spørsmål 3: ville feilet hvis 0017 slettet tabellen
         tenkt_kjoep eller en rad i den."""

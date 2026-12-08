@@ -16,7 +16,8 @@
 --      tekst og laget, og slettes saa fra notat. Ingen tekst endres.
 --   4. Basen holder paa ett kort per aksje, paa at en linje hoerer til et
 --      kort og ikke har en dag foer kortets, paa at linjene slettes med
---      kortet, og paa at en tekst eller en dato ikke kan endres.
+--      kortet, og paa at ingen kolonne i et notat eller en linje kan endres:
+--      verken teksten, datoen, tidspunktet, aksjen eller id-en.
 --
 -- Loeperen kjoerer fila i en transaksjon, saa enten skjer alt eller ingenting.
 
@@ -79,9 +80,11 @@ BEGIN
     DELETE FROM notatlinje WHERE notat = OLD.id;
 END;
 
--- Et notat og en linje kan slettes, men ikke endres.
+-- Et notat og en linje kan slettes, men ikke endres. Det gjelder alle
+-- kolonnene, saa et kort heller ikke kan flyttes til en annen aksje
+-- (symbol) eller faa et annet tidspunkt (laget).
 CREATE TRIGGER notat_endres_ikke
-BEFORE UPDATE OF id, dato, tekst ON notat
+BEFORE UPDATE OF id, symbol, dato, tekst, laget ON notat
 BEGIN
     SELECT RAISE(ABORT, 'et notat kan ikke endres');
 END;
