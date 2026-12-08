@@ -118,7 +118,7 @@ Fra `prd.md:1786-1796`:
 
 - **Når KI-teksten lages:** lista `RAAD` i `src/ki_kontroll.py:873-899` (FR-603).
 - **Når KI-teksten vises:** vakten `_VAKT` i `src/ki_visning.py:44`, en egen, kortere liste, slik FR-602 sier (`prd.md:1427-1435`). En tekst som stoppes, gir «Ingen KI-tekst for denne dagen: teksten ble stoppet, fordi den kunne leses som et råd.» (`src/ki_visning.py:76`). Test: `tests/test_ki_visning.py::test_vakten_stopper_raad`.
-- **Alt appen viser:** `tests/test_raadordene_9_12.py::test_ingen_raad_i_det_appen_viser` går gjennom malene, hjelpetekstene, omvisningen og strengene i `hjelp.js`. Unntaket er en setning med «ikke» foran.
+- **Alt appen viser:** `tests/test_raadordene_9_12.py::test_ingen_raad_i_det_appen_viser` går gjennom malene, hjelpetekstene, omvisningen og strengene i `hjelp.js`. Unntakene er en setning med «ikke» foran og knappenavnet «Lagre og følg med» (`tests/test_raadordene_9_12.py::test_knappenavnet_brukes`).
 - **Hjelpen:** `tests/test_hjelpetekster.py::test_ingen_tekst_kan_leses_som_et_raad`.
 - **Notatene:** «Etterpå» viser bare fakta, med «ingen ord om at noe var riktig eller galt, ingen kronebeløp og ingen råd (NFR-06)» (`_notat.html:3-4`). Test: `tests/test_notater.py::test_ingen_ord_om_riktig_eller_galt_og_ingen_raad`.
 - **Setningen om at signalet ikke er et råd** står på oversikten, på aksjesiden og på børsometeret (`index.html:243`, `aksje.html:421`, `boersometer.html:33`).

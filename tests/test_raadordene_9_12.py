@@ -13,6 +13,12 @@ Story 8.37a (gruppens svar 05.12 kl. 15:54 og 07.12 kl. 10:49): unntaket for
 ordene ved kjøp og salg ved et notat er tatt bort med knappene, så «kjøp» og
 «salg» står bare der en side sier at noe ikke er et råd.
 
+Story 8.37b (gruppens svar 07.12 kl. 10:49, G2 i spesifikasjonen): knappen ved
+skrivefeltet heter «Lagre og følg med», og «følg med» står på rådlista (story
+10.10). Knappen gir aksjen stjerne i Min liste og er ikke noe appen anbefaler.
+Unntaket gjelder bare hele knappenavnet, og er ført som spørsmål 29 til
+gruppen i spesifikasjonen for 8.37.
+
 Kode i malene ({% %}, navn i {{ }}) og kommentarer er ikke tekst brukeren ser,
 og regnes ikke med. Strengene i {{ }} er det.
 """
@@ -31,6 +37,10 @@ HJELP_JS = ROT / "src" / "static" / "hjelp.js"
 # Unntaket: setninger som sier at noe ikke er et råd. Ordet «ikke» står foran
 # treffet i samme setning.
 IKKE_FORAN = re.compile(r"\bikke\b", re.IGNORECASE)
+# Unntak 2 (story 8.37b): knappenavnet gruppen har gitt. Uttrykket må dekke
+# hele treffet, så «følg med» ellers fortsatt stoppes.
+KNAPPENAVN = ("Lagre og følg med",)
+_KNAPPENAVN = re.compile("|".join(re.escape(k) for k in KNAPPENAVN))
 # En streng i «"…"» eller «'…'» i {{ }} i en mal.
 STRENG = re.compile(r"\"([^\"]*)\"|'([^']*)'")
 _SETNINGSSLUTT = re.compile(r"[.!?:]\s|<[^>]*>|\n\s*\n")
@@ -88,10 +98,14 @@ def _setningen_foer(tekst: str, start: int) -> str:
 
 
 def raadene(tekst: str) -> list[str]:
-    """Treffene fra rådlista som ikke står i en setning med unntaket."""
+    """Treffene fra rådlista som ikke står i en setning med unntaket, og
+    ikke er knappenavnet i KNAPPENAVN."""
     ut = []
+    knapper = [m.span() for m in _KNAPPENAVN.finditer(tekst)]
     for treff in _RAAD.finditer(tekst):
         if IKKE_FORAN.search(_setningen_foer(tekst, treff.start())):
+            continue
+        if any(a <= treff.start() and treff.end() <= b for a, b in knapper):
             continue
         ut.append(" ".join(tekst[max(0, treff.start() - 50) : treff.end() + 30].split()))
     return ut
@@ -126,3 +140,15 @@ def test_et_raad_stoppes_og_unntakene_er_smale():
     assert raadene("<p>Signalet er ikke et råd.</p>") == []
     assert raadene("<p>Noter et tenkt kjøp</p>")
     assert raadene("<p>Sier ikke om du bør kjøpe eller selge.</p>") == []
+    # Story 8.37b: bare hele knappenavnet er unntatt, ikke «følg med» ellers.
+    assert raadene("<button>Lagre og følg med</button>") == []
+    assert raadene("<p>Følg med på aksjen.</p>")
+    assert raadene("<p>Lagre og følg med på aksjen, den er verdt å følge.</p>")
+    assert raadene("<button>lagre og følg med</button>")
+
+
+def test_knappenavnet_brukes():
+    """Ville feilet hvis knappenavnet i KNAPPENAVN ikke lenger fantes i noe
+    appen viser, så unntaket sto igjen uten grunn."""
+    alt = " ".join(tekst for _, tekst in alle_tekstene())
+    assert [k for k in KNAPPENAVN if k not in alt] == []
