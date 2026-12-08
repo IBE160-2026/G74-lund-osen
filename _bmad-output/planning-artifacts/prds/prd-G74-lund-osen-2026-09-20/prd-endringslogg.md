@@ -2,7 +2,7 @@
 title: "Endringslogg for PRD-en"
 status: aktiv
 created: 2026-11-12
-updated: 2026-12-08T13:55
+updated: 2026-12-08T20:36
 ---
 
 # Endringslogg for PRD-en
@@ -1823,3 +1823,11 @@ Linjene fra 8.26 (FR-108) og 3.7 (§4.6, FR-608) kom inn med main 13.11 og står
 > - Ingen tekst i «Etterpå» sier at noe var riktig eller galt, eller har et ord fra rådlista.
 
 *Endret 2026-12-08 (FR-209, story 8.37b, etter gruppens svar 07.12 kl. 22:29 på spørsmål 26 i spesifikasjonen for 8.37):* migreringen `0017_notatlinje.sql` fjerner regelen `notat_slett_tenkt_kjoep` i basen. Et gammelt tenkt kjøp står derfor igjen i basen også når notatet ved det slettes, og kravet og den siste konsekvensen sier det nå. Tabellen og radene er ikke rørt.
+
+*Endret 2026-12-08 (FR-101 og FR-203, story 8.41, gruppens svar 08.12 kl. 20:36 på spørsmål 17 i spesifikasjonen for 8.41, rådet anbefalte det):* lenken øverst på aksjesiden sier nå siden man kom fra, «‹ Markedsoversikt», «‹ Børsometer» eller «‹ Min liste», og går tilbake dit med perioden og sorteringen man hadde. Åpnes aksjesiden direkte, er lenken «‹ Markedsoversikt» som før. Vinkelen «‹» kom med gruppens svar 08.12 kl. 17:44. Teksten under «Navigasjon til aksjedetaljen» i FR-101, den siste konsekvensen der og den første linja i FR-203 er rettet der de står. De lød før:
+
+> Aksjesiden har en synlig lenke tilbake til oversikten.
+
+> - Aksjesiden har lenken «Markedsoversikt».
+
+> - Lenken «Markedsoversikt» tilbake til oversikten (FR-101)
