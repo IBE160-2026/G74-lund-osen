@@ -2,7 +2,7 @@
 title: 'Story 8.35: demoen starter med 18 aksjer, alle med kurser og signal'
 type: 'feature'
 created: '2026-12-07'
-status: 'review'
+status: 'done'
 route: 'dispatch'
 baseline_commit: 'bdb68971'
 context:
@@ -751,4 +751,8 @@ rettet i `6b08604f`. Grensen på 10 minutter er ikke økt. Ført kl. 11:16.
 - [x] Spørsmål 1 og 2 (middels) er svart på av gruppen (regel 25): svarene 07.12 kl. 20:55 og 21:00
 - [x] Spørsmål 12 (middels), som følger av svaret på spørsmål 2, er svart på av gruppen (regel 25): svaret 07.12 kl. 23:17
 - [x] `uv run pytest` og `uv run pytest --dokumentene` er kjørt (7265 og 3589 bestått på `ac9ca677`)
-- [ ] CI er grønn på PR-en, som er et utkast og ikke flettes her
+- [x] CI er grønn i alle fire jobbene (run 48038099256), og PR-en er flettet låst til head-en (`570bfe7a`, 08.12 kl. 11:29)
+
+## Flettet 08.12
+
+PR #201 er squash-flettet i `570bfe7a` tirsdag 08.12 kl. 11:29, låst til head-en `a6a165a7` (main flettet inn i grenen), etter gruppens svar 07.12 kl. 01:12, 01:25, 08:45, 20:55, 21:00 og 23:17 og 08.12 kl. 11:00, i `docs/ai-prompts/2026-12-07.md` og `2026-12-08.md`. CI var grønn i alle fire jobbene (run 48038099256). Demoen starter med 18 aksjer: de 15, der Matfjord Merkevarer har fått kurser, og tre egne, Havrand Shipping, Havlys Kraft og Breivik Kraft. 17 av 18 har signal; Varde Systemer står som eksempelet på for kort historikk. Demoindeksen regnes av de 15, så de 13 eksempeltekstene fra modellen står, og de fem som er skrevet for hånd, er merket «Eksempeltekst skrevet for hånd i de faste setningsformene, ikke laget av KI.» «Følg en aksje» viser søk, filter, sortering og lista også når lista er full, i begge versjonene, med «Lista er full» ved hver rad og teksten om full liste øverst. Gjennomgangen med fire roller hadde ingen høye funn, 2 på middels og 11 lave; de to på middels og seks lave er rettet. macOS-jobben i CI feilet på hver kjøring av grenen fordi steget «Start demoen på Mac» sendte `curl` rett inn i `grep -q` med pipefail, og forsiden med 18 aksjer var blitt større enn røret holder på Mac; demoen startet og svarte 200. Steget henter nå forsiden til en fil, med en test som feilet før rettingen, og svarte etter 8 sekunder i den grønne kjøringen. Lokalt er bare storyens tester og de berørte filene kjørt etter svarene 07.12 kl. 20:55; hele settet er kjørt i CI. Bildene i `docs/appen/` er ikke tatt på nytt, og sidene er sett i en nettleser bare for oversikten og én aksjeside ved 1280 px og ett utsnitt ved 390 px. Storyen ble bygget av byggeagenter, og rettingen i CI i vinduet.
