@@ -178,6 +178,14 @@ def les_maaned(verdi: str | None, dagen: date, foerste: date, siste: date) -> tu
     return valgt, None
 
 
+def kod_ledd(verdi: str) -> str:
+    """Et ledd i adressen, kodet slik leddet fra kodes overalt: alt unntatt
+    bokstaver, sifre og «-._~», også «/», blir prosentkodet. Gjennomgangen av
+    8.41 (BL4, ECH6): app.py (med_fra), periodevalget (filteret «ledd» i
+    _perioder.html) og pilene under bruker denne, så fra kodes på ett sted."""
+    return quote(verdi, safe="")
+
+
 def adresse(
     symbol: str, maaned: date, *, dag: date | None = None, periode: str | None = None, fra: str | None = None
 ) -> str:
@@ -189,7 +197,7 @@ def adresse(
     elif periode:
         deler.append(f"periode={periode}")
     if fra:
-        deler.append(f"fra={quote(fra, safe='')}")
+        deler.append(f"fra={kod_ledd(fra)}")
     return f"/aksje/{symbol}?" + "&".join(deler) + f"#{ANKER}"
 
 
