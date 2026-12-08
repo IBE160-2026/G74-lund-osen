@@ -44,7 +44,8 @@ PUNKTENE = {
     ),
     "Ekstra, ferdig": (
         "b29c779d729d2a3d",
-        "c76e388a680eea0f",
+        # Story 8.37a: punktet om notatene, uten «med tenkte kjøp og salg», som er tatt bort.
+        "baf431fbd402bab2",
         "1bf2d13a3d5aa223",
         "9969e08027064c1a",
         "3d68dd086f9dbfbf",
