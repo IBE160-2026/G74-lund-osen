@@ -12,6 +12,7 @@ from pathlib import Path
 
 import pytest
 
+from conftest import uten_fra
 from kursdata import INVESTORSIDER
 from perioder import PERIODENE
 
@@ -326,7 +327,9 @@ class TestRammen:
         """Ville feilet med en lenke til /min-liste før 8.3. Story 8.3: Min
         liste finnes, med «Alle» og sorteringen som parametre."""
         for navn, html in sidene.items():
-            for href in re.findall(r'href="([^"]*)"', html):
+            # Story 8.41 (gruppens svar 08.12 kl. 17:44): uten leddet fra i lenkene til
+            # aksjesiden og «Følg en aksje», som tests/test_tilbake_lenken_8_41.py sjekker.
+            for href in re.findall(r'href="([^"]*)"', uten_fra(html)):
                 # Story 8.23 (A2 og B7) og 8.36: lenkene ved tabellen har ankeret #aksjetoppen,
                 # som må finnes på siden, og «Min liste» på oversikten er ?vis=min.
                 if href.endswith("#aksjetoppen") and href != "#aksjetoppen":

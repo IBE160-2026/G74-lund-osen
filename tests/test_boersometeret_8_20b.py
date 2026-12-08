@@ -20,6 +20,7 @@ import pytest
 
 import app as app_modul
 import demo
+from conftest import uten_fra
 from graf import MARG_Y
 from hjelpetekster import hjelpetekster
 from hovedindeks import er_bedre
@@ -60,7 +61,9 @@ def klient(mal, monkeypatch):
 def _side(klient, adresse: str) -> str:
     svar = klient.get(adresse)
     assert svar.status_code == 200, adresse
-    return svar.get_data(as_text=True)
+    # Story 8.41 (gruppens svar 08.12 kl. 17:44): uten leddet fra i lenkene, som
+    # tests/test_tilbake_lenken_8_41.py sjekker. Testene her ser på resten.
+    return uten_fra(svar.get_data(as_text=True))
 
 
 def _synlig(html: str) -> str:

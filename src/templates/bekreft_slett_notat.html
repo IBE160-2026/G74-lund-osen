@@ -16,6 +16,7 @@
     <input type="hidden" name="id" value="{{ notat.id }}">
     {% if vis is not none %}<input type="hidden" name="vis" value="{{ vis }}">{% endif %}
     {% if panelside %}<input type="hidden" name="tilbake" value="{{ panelside }}">{% endif %}
+    {% if fra %}<input type="hidden" name="fra" value="{{ fra }}">{% endif %}
     <input type="hidden" name="bekreftet" value="1">
     <button type="submit" class="knapp">Slett</button>
   </form>

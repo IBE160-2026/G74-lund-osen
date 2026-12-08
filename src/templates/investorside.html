@@ -16,7 +16,7 @@
 {% block side %}side-demoselskap{% endblock %}
 
 {% block innhold %}
-  <a class="tilbake" href="/aksje/{{ side.symbol }}">Tilbake til {{ side.navn }}</a>
+  <a class="tilbake" href="{{ aksjelenke(side.symbol) }}">Tilbake til {{ side.navn }}</a>
 
   <header class="selskap">
     <div class="selskapslogo {{ side.klasser }}" style="{{ side.stil }}" aria-hidden="true">

@@ -19,6 +19,7 @@ import app as app_modul
 import ferdige_lister
 import lagring_sqlite
 import valg
+from conftest import uten_fra
 from lagring_sqlite import aapne_base
 from test_fetch_prices import OEYEBLIKK_22_09, kjoer_23
 from test_valg import BOERSEN, FASTE, med_boersen
@@ -63,7 +64,9 @@ def klient(tmp_path, base, monkeypatch):
 def _side(klient, sti: str = "/min-liste") -> str:
     svar = klient.get(sti)
     assert svar.status_code == 200, sti
-    return svar.data.decode("utf-8")
+    # Story 8.41 (gruppens svar 08.12 kl. 17:44): uten leddet fra i lenkene, som
+    # tests/test_tilbake_lenken_8_41.py sjekker. Testene her ser på resten.
+    return uten_fra(svar.data.decode("utf-8"))
 
 
 def _kortene(side: str) -> dict[str, str]:

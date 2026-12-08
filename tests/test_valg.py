@@ -14,6 +14,7 @@ import app as app_modul
 import ferdige_lister
 import lagring_sqlite
 import valg
+from conftest import uten_fra
 from lagring_sqlite import aapne_base, les_lista
 from test_fetch_prices import OEYEBLIKK_22_09, TIRSDAG_22_09, antall_rader, kjoer_23, kjoer_23_kode
 from valg import ListaErFull, UgyldigValg, Valglager
@@ -279,7 +280,8 @@ class TestSidene:
 
     def test_din_egen_liste_i_min_liste(self, klient):
         """Utdraget §2: ville feilet hvis kallene ikke ble regnet av lista."""
-        side = klient.get("/min-liste").data.decode("utf-8")
+        # Story 8.41 (gruppens svar 08.12 kl. 17:44): uten leddet fra i lenkene.
+        side = uten_fra(klient.get("/min-liste").data.decode("utf-8"))
         assert "Din egen liste" in side and "15 kall: de 15 aksjene" in side and "4 kall: margin" in side
         assert 'href="/folg?bytt=EQNR"' in side
 

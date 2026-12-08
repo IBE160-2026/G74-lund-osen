@@ -336,6 +336,9 @@ def test_ingen_kode_i_src_kaller_adressene():
         "investorside=investorside(post.aksje.symbol),",
         '@app.route("/investorside/<symbol>")',
         'return render_template("investorside.html", side=side, aktiv="aksje")',
+        # Story 8.41 (gruppens svar 08.12 kl. 17:44, spørsmål 6): lenken til siden i
+        # demoen, med hvor aksjesiden kom fra. Den bruker ikke adressene.
+        'return med_fra(f"/investorside/{symbol}", g.get("fra_aksje"))',
     ], bruk
     # kursdata.py: bare standardbiblioteket uten nett, og tabellen brukes
     # bare i oppslaget.

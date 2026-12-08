@@ -12,6 +12,10 @@
     «Markedsoversikt» kant, ikke fyll, og aria-current="true", fordi siden
     hører til den delen uten å være den.
 
+    Story 8.41 (gruppens svar 08.12 kl. 16:55 og 17:44): kanten står på
+    knappen for siden man kom fra (kom_fra fra app.py): Markedsoversikt,
+    Børsometer eller Min liste. Direkte er det Markedsoversikt, som før.
+
     Story 2.7a: all stilen står i src/static/stil.css, med fargene som navn
     der og ingen andre steder. Adressen har et avtrykk av fila (stilark fra
     app.py), så nettleseren aldri bruker en gammel utgave.
@@ -52,10 +56,10 @@
       {#- Gruppens svar 04.11 kl. 22:23, 4: ikonene fra designforslaget, en
           tabell, en måler og en stjerne, 16 px med strek 2 i tekstfargen.
           Navnet på knappen er teksten, så ikonene er skjult for skjermleseren. #}
-      <a class="sideknapp" href="/"{% if aktiv == "oversikt" %} aria-current="page"{% elif aktiv == "aksje" %} aria-current="true"{% endif %}><svg class="ikon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="2" y="2.5" width="12" height="11" rx="1.5"/><path d="M2 6.5h12M2 10h12M6.5 6.5v7"/></svg>Markedsoversikt</a>
+      <a class="sideknapp" href="/"{% if aktiv == "oversikt" %} aria-current="page"{% elif aktiv == "aksje" and kom_fra.side == "oversikt" %} aria-current="true"{% endif %}><svg class="ikon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="2" y="2.5" width="12" height="11" rx="1.5"/><path d="M2 6.5h12M2 10h12M6.5 6.5v7"/></svg>Markedsoversikt</a>
       {#- Story 8.6: børsometeret mellom de to, som på tavla. #}
-      <a class="sideknapp" href="/boersometer"{% if aktiv == "boersometer" %} aria-current="page"{% endif %}><svg class="ikon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2 12a6 6 0 0 1 12 0"/><path d="M8 12l3-4"/></svg>Børsometer</a>
-      <a class="sideknapp" href="/min-liste"{% if aktiv == "min_liste" %} aria-current="page"{% endif %}><svg class="ikon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 1.8l1.9 4 4.3.5-3.2 2.9.9 4.3L8 11.3l-3.9 2.2.9-4.3-3.2-2.9 4.3-.5z"/></svg>Min liste</a>
+      <a class="sideknapp" href="/boersometer"{% if aktiv == "boersometer" %} aria-current="page"{% elif aktiv == "aksje" and kom_fra.side == "boersometer" %} aria-current="true"{% endif %}><svg class="ikon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2 12a6 6 0 0 1 12 0"/><path d="M8 12l3-4"/></svg>Børsometer</a>
+      <a class="sideknapp" href="/min-liste"{% if aktiv == "min_liste" %} aria-current="page"{% elif aktiv == "aksje" and kom_fra.side == "min_liste" %} aria-current="true"{% endif %}><svg class="ikon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 1.8l1.9 4 4.3.5-3.2 2.9.9 4.3L8 11.3l-3.9 2.2.9-4.3-3.2-2.9 4.3-.5z"/></svg>Min liste</a>
       {#- Story 8.27 (gruppens svar 11.11 kl. 21:09–21:20): «Mine notater»
           etter «Min liste», med et notatark som ikon, borte når bryteren
           «Notater» er av. Uten skriptet, og smalere enn 1056 px, går den til

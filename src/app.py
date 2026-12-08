@@ -1053,6 +1053,10 @@ def boersometer():
     # telle står ikke tallet.
     med_endring = [rute for rute in ruter if rute.endring is not None and rute.fra is None]
     bedre = sum(er_bedre(rute.endring, indeks) for rute in med_endring) if indeks is not None and med_endring else None
+    # Story 8.41: rutene og tabellen sier at de kom herfra, med dagen eller perioden.
+    g.fra_aksje = boersometer_adresse(
+        None if valg.beskjed else valg.periode, dagen.isoformat() if valg.periode == VELG else None
+    )
     return render_template(
         "boersometer.html",
         bransjer=bransjer,
@@ -1319,6 +1323,8 @@ def _tabellsiden(aktiv: str):
         rad.under.dato for rad in (*skilte_seg_ut, *oevrige) if rad.under is not None and rad.under.ikke_vurdert
     ]
     ledd = periodeledd(valg)
+    # Story 8.41: lenkene til aksjesiden og «Følg en aksje» sier at de kom herfra.
+    g.fra_aksje = g.fra_folg = side_adresse(sti, sortering, alle, ledd, bare_min)
     # Story 8.34: aksjene som ble målt dagen tabellen viser. Siste børsdag:
     # aksjene i lista med kurs for dagen, som hovedindeksen teller dem. «Vis
     # dagen»: radene den dagen med kurs for dagen, aksjene i lista den dagen,
@@ -1523,6 +1529,10 @@ def aksjedetalj(symbol: str):
         return _basen_kan_ikke_aapnes()
     if g.get("demo_mangler"):
         abort(404)
+    # Story 8.41: hvor man kom fra, til lenken øverst, kanten i stripa og
+    # valgene paa siden. Panelets lenker arver det.
+    g.kom_fra = _kom_fra()
+    g.fra_ledd = g.fra_aksje = g.kom_fra.adresse if g.kom_fra.kjent and g.kom_fra.adresse != OVERSIKTEN else None
     leser = _leser_eller_basefeil()
     if leser is None:
         abort(404)
@@ -1626,6 +1636,8 @@ def aksjedetalj(symbol: str):
     tilbake = f"/aksje/{post.aksje.symbol}"
     if valg.periode == VELG:
         tilbake += f"?dag={slutt.isoformat()}"
+    # Story 8.41: og dit man kom fra.
+    tilbake = med_fra(tilbake, g.fra_ledd)
     indeks_symbol, indeks, indeks_feilet = _indeksen_for_grafen()
     historikk = _historikken(post, rader, slutt, i_dag)
     # Pilene beholder dagen, eller perioden naar adressen hadde en gyldig.
@@ -1633,7 +1645,7 @@ def aksjedetalj(symbol: str):
     dag = slutt if valg.periode == VELG else None
 
     def pil(maaned: date) -> str:
-        return adresse(post.aksje.symbol, maaned, dag=dag, periode=periode)
+        return adresse(post.aksje.symbol, maaned, dag=dag, periode=periode, fra=g.fra_ledd)
 
     # Story 8.2c: den brede og den smale grafen av de samme valgene
     # (gjennomgangen, BH6).
@@ -2167,6 +2179,10 @@ def _tilbake_til_notatene(
         sporsmaal.append(f"dag={treff.group(1)}")
     elif treff and treff.group(2) in PERIODENE and treff.group(2) != VELG:
         sporsmaal.append(f"periode={treff.group(2)}")
+    # Story 8.41: skjemaene nederst paa aksjesiden sender med hvor man kom fra.
+    kom = _kom_fra(skjema=True)
+    if kom.kjent and kom.adresse != OVERSIKTEN:
+        sporsmaal.append(f"{FRA}={quote(kom.adresse, safe='')}")
     return _med_kvittering(adresse_ + ("?" + "&".join(sporsmaal) if sporsmaal else ""), lagret) + anker
 
 
@@ -2299,6 +2315,8 @@ def slett_notat(symbol: str):
                 # godtar, går videre i skjemaet, som fjern_egen gjør.
                 vis=_godtatt_visning(vis),
                 panelside=_panelsiden(request.form.get("tilbake")),
+                # Story 8.41: «Slett» og «Avbryt» beholder hvor man kom fra.
+                fra=_kom_fra(skjema=True).adresse if _kom_fra(skjema=True).kjent else None,
                 tilbake_adresse=_tilbake_til_notatene(post.aksje.symbol, vis, kort=post.aksje.symbol),
             )
         # Akseptkriterium 29 og spørsmål 27: på aksjesiden er kortet det
@@ -2353,6 +2371,9 @@ def demoselskap(symbol: str):
     if side is None:
         abort(404)
     # Spørsmål 9: stripa som på aksjesiden, uten en fylt knapp.
+    # Story 8.41 (svaret 08.12 kl. 17:44, spørsmål 6): og med hvor aksjesiden kom fra.
+    g.kom_fra = _kom_fra()
+    g.fra_aksje = g.kom_fra.adresse if g.kom_fra.kjent else None
     return render_template("investorside.html", side=side, aktiv="aksje")
 
 
@@ -2588,7 +2609,12 @@ def _boersdagen(
 # lest som en annen side (gjennomgangen, BH1, ECH).
 # Story 8.16b: med en valgt dag ogsaa ?dag= og en dato. Datoen leses paa nytt
 # av les_valg, saa en dag som ikke kan vises, gir 6 mnd og en beskjed.
-_TILBAKE = re.compile(r"/aksje/[A-Za-z0-9.\-]{1,20}(\?dag=[0-9]{4}-[0-9]{2}-[0-9]{2})?")
+# Story 8.41: ogsaa fra, slik med_fra koder den. Verdien leses med les_fra
+# foer den settes paa igjen, saa bare en adresse appen selv bygger, foelger med.
+_FRA_KODET = r"fra=[A-Za-z0-9%\-]{1,300}"
+_TILBAKE = re.compile(
+    r"/aksje/[A-Za-z0-9.\-]{1,20}(\?dag=[0-9]{4}-[0-9]{2}-[0-9]{2}(&" + _FRA_KODET + r")?|\?" + _FRA_KODET + r")?"
+)
 # Story 10.6: ogsaa oversikten, med perioden eller dagen (periodeledd), til
 # «Børsdagen kort fortalt».
 # Gjennomgangen av 10.6 (BH7, ECH11): ogsaa sorteringen, sorter= og orden=.
@@ -2636,7 +2662,9 @@ def ki_bryter():
     if "tilbake" not in request.form:
         tilbake = ""
     if _TILBAKE.fullmatch(tilbake):
-        tilbake += f"#{KI_ANKER}"
+        kom = les_fra(_ett(parse_qs(urlsplit(tilbake).query), FRA))
+        uten = tilbake.split(f"&{FRA}=")[0].split(f"?{FRA}=")[0]
+        tilbake = med_fra(uten, kom.adresse if kom.kjent else None) + f"#{KI_ANKER}"
     elif _TILBAKE_OVERSIKTEN.fullmatch(tilbake):
         # Gjennomgangen av 10.6 (BH7, ECH11): ogsaa sorteringen. Adressen
         # bygges paa nytt av det som er kjent, som etter merkingen.
@@ -2718,6 +2746,124 @@ def side_adresse(
     if sortering is not None:
         valg += [f"sorter={sortering.kolonne}", f"orden={sortering.orden}"]
     return sti + ("?" + "&".join(valg) if valg else "")
+
+
+# --- Story 8.41: hvor man kom fra ------------------------------------------
+
+# Gruppens svar 08.12 kl. 16:55 og 17:44: lenkene til aksjesiden og til «Følg
+# en aksje» sier hvor de kom fra, i leddet fra. Verdien er adressen til siden
+# man sto paa, og den brukes aldri som den er: den leses mot den lukkede lista
+# under og bygges paa nytt av kjente koder, og bare en verdi som er lik det
+# appen selv bygger, gjelder. Alt annet er som ingen fra: Markedsoversikt og /.
+FRA = "fra"
+BOERSOMETERET = "/boersometer"
+# Stien, knappen i stripa (aktiv) og navnet paa lenken.
+FRA_SIDENE = {
+    OVERSIKTEN: (OVERSIKT, "Markedsoversikt"),
+    BOERSOMETERET: (BOERSOMETER, "Børsometer"),
+    MIN_LISTE: (MIN_LISTE_SIDE, "Min liste"),
+}
+
+
+@dataclass(frozen=True)
+class KomFra:
+    """Siden man kom fra: knappen i stripa, navnet og adressen. kjent er
+    False naar adressen ikke hadde en fra appen kjenner."""
+
+    side: str
+    navn: str
+    adresse: str
+    kjent: bool
+
+
+INGEN_FRA = KomFra(OVERSIKT, "Markedsoversikt", OVERSIKTEN, False)
+
+
+def boersometer_adresse(periode: str | None, dag: str | None) -> str:
+    """Adressen til Børsometer med dagen eller perioden, bare kjente koder."""
+    if dag and _DAG_I_ADRESSEN.fullmatch(dag) and _gyldig_dato(dag):
+        return f"{BOERSOMETERET}?periode={VELG}&dag={dag}"
+    if periode in PERIODENE and periode not in (SISTE, VELG):
+        return f"{BOERSOMETERET}?periode={periode}"
+    return BOERSOMETERET
+
+
+def les_fra(verdi: str | None) -> KomFra:
+    """Siden man kom fra, lest av leddet fra. Tegnene og lengden sjekkes
+    foerst, som i tilbake_etter_merking, saa stien mot den lukkede lista, og
+    adressen bygges paa nytt. Er den ikke lik verdien, gjelder den ikke."""
+    if not isinstance(verdi, str) or not _TILBAKE_TEGN.fullmatch(verdi):
+        return INGEN_FRA
+    deler = urlsplit(verdi)
+    if deler.scheme or deler.netloc or deler.fragment or deler.path not in FRA_SIDENE:
+        return INGEN_FRA
+    if deler.path == BOERSOMETERET:
+        valgene = parse_qs(deler.query)
+        bygget = boersometer_adresse(_ett(valgene, "periode"), _ett(valgene, "dag"))
+    else:
+        bygget = tilbake_etter_merking(verdi)
+    if bygget != verdi:
+        return INGEN_FRA
+    side, navn = FRA_SIDENE[deler.path]
+    return KomFra(side, navn, bygget, True)
+
+
+def _kom_fra(skjema: bool = False) -> KomFra:
+    """fra i adressen, eller i skjemaet. Staar leddet to ganger, gjelder
+    ingen av dem."""
+    verdier = (request.form if skjema else request.args).getlist(FRA)
+    return les_fra(verdier[0]) if len(verdier) == 1 else INGEN_FRA
+
+
+def med_fra(adresse: str, fra: str | None) -> str:
+    """Adressen med leddet fra, kodet. fra er en adresse les_fra har bygget.
+    Oversikten uten valg (/) settes ikke paa: det er det samme som ingen fra,
+    saa lenkene derfra er som foer 8.41."""
+    if not fra or fra == OVERSIKTEN:
+        return adresse
+    return adresse + ("&" if "?" in adresse else "?") + f"{FRA}={quote(fra, safe='')}"
+
+
+def aksjelenke(symbol: str, dag: str | None = None) -> str:
+    """Lenken til aksjesiden fra siden som vises, med hvor den kom fra: siden
+    selv paa oversikten, Børsometer og Min liste, og det aksjesiden kom fra
+    paa aksjesiden. Malene bygger aldri leddet selv."""
+    return med_fra(f"/aksje/{symbol}" + (f"?dag={dag}" if dag else ""), g.get("fra_aksje"))
+
+
+def investorlenke(symbol: str) -> str:
+    """Lenken til investorsiden i demoen, med hvor aksjesiden kom fra."""
+    return med_fra(f"/investorside/{symbol}", g.get("fra_aksje"))
+
+
+def folglenke(kode: str | None = None, bytt: str | None = None) -> str:
+    """Lenken til «Følg en aksje» fra oversikten, Min liste og siden selv."""
+    ledd = urlencode([(navn, verdi) for navn, verdi in (("kode", kode), ("bytt", bytt)) if verdi])
+    return med_fra("/folg" + (f"?{ledd}" if ledd else ""), g.get("fra_folg"))
+
+
+app.jinja_env.globals["aksjelenke"] = aksjelenke
+app.jinja_env.globals["investorlenke"] = investorlenke
+app.jinja_env.globals["folglenke"] = folglenke
+
+
+@app.context_processor
+def _hvor_man_kom_fra():
+    """Lenken øverst paa aksjesiden og kanten i stripa (kom_fra), og leddet
+    valgene paa aksjesiden tar med (fra_ledd)."""
+    return {"kom_fra": g.get("kom_fra") or INGEN_FRA, "fra_ledd": g.get("fra_ledd")}
+
+
+def _folg_tilbake(kom: KomFra, bytt: bool) -> tuple[str, str, str]:
+    """Navnet, adressen og knappen i stripa for veien tilbake fra «Følg en
+    aksje». Børsometer er ikke en vei inn dit. Uten fra er det som foer 8.41:
+    Min liste ved et bytte, ellers oversikten."""
+    if not kom.kjent or kom.side == BOERSOMETER:
+        if bytt:
+            return "Min liste", VALG_TILBAKE["min_liste"], MIN_LISTE_SIDE
+        return "Markedsoversikt", VALG_TILBAKE["oversikten"], OVERSIKT
+    anker = "din-egen-liste" if kom.side == MIN_LISTE_SIDE else "dine-egne-aksjer"
+    return kom.navn, f"{kom.adresse}#{anker}", kom.side
 
 
 def _tatt_ut_av_lista(symbol: str) -> bool:
@@ -2987,6 +3133,9 @@ def folg_side():
     egne = _egne()
     kode = (request.args.get("kode") or "").strip().upper()
     bytt = (request.args.get("bytt") or "").strip().upper() or None
+    # Story 8.41: hvor man kom fra, til lenkene tilbake og knappen i stripa.
+    kom = _kom_fra()
+    g.fra_folg = kom.adresse if kom.kjent and kom.side != BOERSOMETER and kom.adresse != OVERSIKTEN else None
     sok = (request.args.get("q") or "").strip()[:40]
     i_lista = {a.symbol: a for a in egne["lista"]} if egne else {}
     gammel = i_lista.get(bytt) if bytt else None
@@ -3021,6 +3170,7 @@ def folg_side():
     # Gjennomgangen (ECH4): ikke feil= eller ukjente parametre.
     uten_bransjer = urlencode(
         [(k, v) for k, v in request.args.items(multi=True) if k in ("q", "omsetning", "sorter", "bytt")]
+        + ([(FRA, g.fra_folg)] if g.fra_folg else [])
     )
     valgt_omsetning = request.args.get("omsetning") or ""
     if valgt_omsetning not in {v for v, _ in ferdige_lister.OMSETNINGSFILTER}:
@@ -3049,7 +3199,12 @@ def folg_side():
     bransje = ferdige_lister.bransjen(g.tilkobling, valgt.kode) if valgt is not None else None
     return render_template(
         "folg.html",
-        aktiv="min_liste" if gammel else "oversikt",
+        # Story 8.41 (svaret 08.12 kl. 17:44, spørsmål 7): knappen som er fylt,
+        # og lenkene tilbake, foelger hvor man kom fra.
+        aktiv=_folg_tilbake(kom, gammel is not None)[2],
+        tilbake_navn=_folg_tilbake(kom, gammel is not None)[0],
+        tilbake_adresse=_folg_tilbake(kom, gammel is not None)[1],
+        fra_folg=g.fra_folg,
         # Story 8.25 (spørsmål 7): siden i omvisningen er «Følg en aksje», ikke
         # oversikten, så omvisningen ikke tilbys her og stegene finner siden.
         omvisning_side="folg",
@@ -3092,6 +3247,8 @@ def folg():
         abort(404)
     kode = (request.form.get("kode") or "").strip().upper()
     bytt = (request.form.get("bytt") or "").strip().upper() or None
+    # Story 8.41: skjemaet sender med hvor man kom fra.
+    kom = _kom_fra(skjema=True)
     try:
         # Story 8.22 (svaret 10.11 kl. 13:38): bransjen er den faste, ikke et
         # felt i skjemaet. En aksje uten bransje avvises med grunnen.
@@ -3108,8 +3265,10 @@ def folg():
             deler["kode"] = kode
         if bytt and re.fullmatch(r"[A-Z0-9-]{1,20}", bytt):
             deler["bytt"] = bytt
+        if kom.kjent and kom.side != BOERSOMETER and kom.adresse != OVERSIKTEN:
+            deler[FRA] = kom.adresse
         return redirect("/folg?" + urlencode(deler), code=303)
-    return redirect(VALG_TILBAKE["min_liste" if bytt else "oversikten"], code=303)
+    return redirect(_folg_tilbake(kom, bool(bytt))[1], code=303)
 
 
 @app.get("/ferdig-liste")

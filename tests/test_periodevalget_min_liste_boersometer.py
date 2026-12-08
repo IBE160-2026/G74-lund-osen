@@ -18,6 +18,7 @@ import pytest
 
 import app as app_modul
 from boersometer import BRANSJER, Rute, bygg_boersometer, kart, med_perioden
+from conftest import uten_fra
 from kursdata import Aksje, Kursrad
 from test_app import HENTET, _boersdager_til, _synlig, fotnoten, skriv_serie
 from test_demo import demobase, mal  # noqa: F401 - fiksturer
@@ -43,7 +44,9 @@ def klient():
 def _side(klient, adresse: str) -> str:
     svar = klient.get(adresse)
     assert svar.status_code == 200, adresse
-    return svar.data.decode("utf-8")
+    # Story 8.41 (gruppens svar 08.12 kl. 17:44): uten leddet fra i lenkene, som
+    # tests/test_tilbake_lenken_8_41.py sjekker. Testene her ser på resten.
+    return uten_fra(svar.data.decode("utf-8"))
 
 
 def _under(html: str, symbol: str) -> tuple[str, str] | None:

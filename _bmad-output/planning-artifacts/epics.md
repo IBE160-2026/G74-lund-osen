@@ -4279,6 +4279,8 @@ demoen sensor ser, har det utseendet vi har valgt.
 - 8.0d avhenger også av 8.0e, så utseendet legges på den nye oversikten
 - **Ville feilet hvis:** snittet var stiplet, hjelpen sa noe annet enn grafen, eller en pil sto ved noe annet enn retningen
 
+*Rettet 2026-12-08 (story 8.41, gruppens svar kl. 17:44, rådet anbefalte det):* tilbakelenken på aksjesiden har nå en vinkel, «‹», foran navnet på siden man kom fra, som forrige børsdag og forrige måned (`designregler.md` §4). Linja over om tekst uten pil gjelder ikke lenger for vinkelen. Pilene med skaft er fortsatt bare for retning, og testen fra 13.10 sier det nå slik.
+
 *Lagt til 2026-10-14:* PR 1 flettet i `e862743`, PR #39. IBM Plex Sans har ikke `tnum`, men sifrene er like brede, så testen fra 8.2 krever like brede sifre i hver fil og `tnum` i Newsreader (`designregler.md` §1 og §5).
 
 *Lagt til 2026-10-14:* PR 2 flettet i `179b415`, PR #40. Fargene ved en aksje er som i originalen (`designregler.md` §3, 14.10).
@@ -5545,7 +5547,7 @@ Som **ny bruker som spiller av omvisningen** vil jeg at steget om notatene åpne
 
 ### Story 8.41: Tilbake-lenken sier hvor man kom fra
 
-*Lagt til 2026-12-08, etter gruppens svar kl. 16:55, steg 2 (i `docs/ai-prompts/2026-12-08.md`). Rådet anbefalte det.* Spesifikasjonen står i `_bmad-output/implementation-artifacts/spec-8-41-tilbake-lenken.md`. Numrene 8.38, 8.39 og 8.40 er lovet bort i dagsfilene og har ikke innlegg her ennå. Storyen bygges og flettes før 8.37c, som viser lenken i omvisningen. **Ikke bygget, og venter på gruppen:** svaret møter to tidligere svar, teksten uten pil fra 8.0d (13.10) og standardrekkefølgen fra svar 3 i 8.15 (15.10), og de står som spørsmål 1 og 2 i spesifikasjonen, sammen med spørsmål 3 om hva notatene betyr som vei inn.
+*Lagt til 2026-12-08, etter gruppens svar kl. 16:55, steg 2 (i `docs/ai-prompts/2026-12-08.md`). Rådet anbefalte det.* Spesifikasjonen står i `_bmad-output/implementation-artifacts/spec-8-41-tilbake-lenken.md`. Numrene 8.38, 8.39 og 8.40 er lovet bort i dagsfilene og har ikke innlegg her ennå. Storyen bygges og flettes før 8.37c, som viser lenken i omvisningen. Svaret møtte to tidligere svar, teksten uten pil fra 8.0d (13.10) og standardrekkefølgen fra svar 3 i 8.15 (15.10), og de sto som spørsmål 1 og 2 i spesifikasjonen, sammen med spørsmål 3 om hva notatene betyr som vei inn. *Lagt til 2026-12-08:* gruppen svarte kl. 17:44 på spørsmål 1–10, alle som foreslått, og storyen er bygget på grenen `story-8-41-tilbake-lenken`. Den er ikke flettet.
 
 Som **bruker som åpner en aksje fra Børsometer, Min liste eller notatene** vil jeg at lenken øverst på aksjesiden sier hvor jeg kom fra og tar meg tilbake dit, med perioden og sorteringen jeg hadde, så jeg ikke havner på Markedsoversikt og må finne veien tilbake selv.
 
@@ -5560,6 +5562,8 @@ Som **bruker som åpner en aksje fra Børsometer, Min liste eller notatene** vil
 - **Ville feilet hvis:** aksjesiden sa «Markedsoversikt» etter Børsometer eller Min liste, perioden eller sorteringen var borte etter veien tilbake, et valg på aksjesiden mistet hvor man kom fra, eller en adresse utenfra sto i lenken
 
 **Avhenger av:** 8.3, 8.6, 8.15, 8.17, 8.27, 8.36, 8.37b, og svarene på spørsmål 1–3. **Én økt:** ja.
+
+*Lagt til 2026-12-08 (gruppens svar kl. 17:44, rådet anbefalte det):* svar 3 i story 8.15 (15.10), at lenken «Markedsoversikt» går til standardrekkefølgen, gjelder fortsatt når man åpner en aksje direkte, og for knappen «Markedsoversikt» i stripa, som alltid går til `/`. Kom man fra Markedsoversikt, Børsometer eller Min liste, følger perioden og sorteringen med tilbake. Testen fra 8.15 sier det nå slik.
 
 ---
 

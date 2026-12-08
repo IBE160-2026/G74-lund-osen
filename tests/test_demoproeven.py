@@ -13,6 +13,7 @@ from datetime import datetime, timezone
 import pytest
 
 import app as app_modul
+from conftest import uten_fra
 from lagring_sqlite import demo_sti
 
 
@@ -47,7 +48,9 @@ def klient(mal, monkeypatch):
 def _html(klient, sti: str) -> str:
     svar = klient.get(sti)
     assert svar.status_code == 200, sti
-    return svar.get_data(as_text=True)
+    # Story 8.41 (gruppens svar 08.12 kl. 17:44): uten leddet fra i lenkene, som
+    # tests/test_tilbake_lenken_8_41.py sjekker. Testene her ser på resten.
+    return uten_fra(svar.get_data(as_text=True))
 
 
 # a) Siden holder plassen (U35, U36, kl. 11:21).

@@ -12,7 +12,8 @@
 {% block side %}side-aksje{% endblock %}
 
 {% block innhold %}
-  <a class="tilbake" href="/">Markedsoversikt</a>
+  {#- Story 8.41: som på aksjesiden. #}
+  <a class="tilbake" href="{{ kom_fra.adresse }}"><span aria-hidden="true">‹ </span>{{ kom_fra.navn }}</a>
 
   <div class="merkene">
     <span class="merke">{{ aksje.symbol }}</span>

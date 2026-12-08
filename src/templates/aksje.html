@@ -15,12 +15,15 @@
 {#- Story 8.9: «Vis meg rundt». Uten sjekker på siden står ikke stegene om dem. #}
 {% block rundtur %}{{ rundtur("aksje" if detalj.sjekker else "aksje_uten_sjekker") }}{% endblock %}
 {% block innhold %}
-  <a class="tilbake" href="/">Markedsoversikt</a>
+  {#- Story 8.41 (gruppens svar 08.12 kl. 16:55 og 17:44): lenken sier siden man
+      kom fra, og går tilbake dit med perioden og sorteringen. Direkte er det
+      Markedsoversikt. Vinkelen er for øyet; skjermleseren leser navnet. #}
+  <a class="tilbake" href="{{ kom_fra.adresse }}"><span aria-hidden="true">‹ </span>{{ kom_fra.navn }}</a>
 
   {#- Story 8.16b (gruppens svar 19.10 kl. 00:00): med «Velg dag» viser hele
       siden dagen, og merket sier det, med en lenke tilbake. #}
   {% if tidligere_dag %}
-    <p class="tidligere-dag" role="note">Siden viser {{ detalj.dato|ukedag }} {{ detalj.dato|dato }}, ikke siste børsdag. <a href="/aksje/{{ detalj.aksje.symbol }}">Tilbake til siste børsdag</a></p>
+    <p class="tidligere-dag" role="note">Siden viser {{ detalj.dato|ukedag }} {{ detalj.dato|dato }}, ikke siste børsdag. <a href="{{ aksjelenke(detalj.aksje.symbol) }}">Tilbake til siste børsdag</a></p>
   {% endif %}
 
   {#- Story 8.34 (gruppens svar 07.12 kl. 08:45, GT5): en aksje som er tatt ut
@@ -180,7 +183,7 @@
   {#- Story 8.2b, b (U39): begynner kursserien etter startdagen, sier
       overskriften dagene grafen har, ikke perioden. #}
   <h2 id="{{ grafanker }}">{% if kort_serie and graf %}Kursutvikling fra {{ graf.forste_dato|dato }} til {{ graf.siste_dato|dato }}{% else %}Kursutvikling, {{ overskrift }}{% if dagen %} {{ dagen.dato|ukedag }} {{ dagen.dato|dato }}{% endif %}{% endif %}{% if vis_grafhjelp %} {{ hjelpeknapp("hjelp-graf", "Hjelp: kursgrafen") }}{% endif %}</h2>
-  {{ periodevalg(knapper, valg.periode, "/aksje/" ~ detalj.aksje.symbol, valg.dag, foerste_valgbare, siste_i_serien, "Periode for kursgrafen", grafanker) }}
+  {{ periodevalg(knapper, valg.periode, "/aksje/" ~ detalj.aksje.symbol, valg.dag, foerste_valgbare, siste_i_serien, "Periode for kursgrafen", grafanker, ekstra=([("fra", fra_ledd)] if fra_ledd else ())) }}
   {% if valg.beskjed %}<p class="periodebeskjed" role="status">{{ valg.beskjed }}</p>{% endif %}
   {#- Story 8.16b: for en valgt dag står endringen og signalet i kortene. #}
   {% if dagen and dagen_i_linja %}
@@ -488,7 +491,7 @@
               {% else %}
                 {#- Story 2.17: en dag med signalet regnet i ettertid har stiplet kant og «i ettertid». #}
                 <li class="dag{% if dag.tom %} tom{% elif dag.vurdering and dag.vurdering.styrke == antall_sjekker %} alle{% endif %}{% if dag.ettertid %} ettertid{% endif %}">
-                  {% if dag.lenke %}<a class="dato" href="/aksje/{{ detalj.aksje.symbol }}?dag={{ dag.dato.isoformat() }}"><span class="ukedag">{{ dag.dato|ukedag }}</span> {{ dag.dato|dato }}</a>{% else %}<span class="dato"><span class="ukedag">{{ dag.dato|ukedag }}</span> {{ dag.dato|dato }}</span>{% endif %}
+                  {% if dag.lenke %}<a class="dato" href="{{ aksjelenke(detalj.aksje.symbol, dag.dato.isoformat()) }}"><span class="ukedag">{{ dag.dato|ukedag }}</span> {{ dag.dato|dato }}</a>{% else %}<span class="dato"><span class="ukedag">{{ dag.dato|ukedag }}</span> {{ dag.dato|dato }}</span>{% endif %}
                   {% if dag.vurdering %}
                     {{ retningspille(dag.retning) }}
                     {{ brikker(dag.brikker) }}
@@ -545,6 +548,7 @@
         <form class="nytt-notat" method="post" action="/aksje/{{ detalj.aksje.symbol }}/notat">
           <input type="hidden" name="dag" value="{{ notatdag.isoformat() }}">
           <input type="hidden" name="vis" value="{{ notat_visningen }}">
+          {% if fra_ledd %}<input type="hidden" name="fra" value="{{ fra_ledd }}">{% endif %}
           <label for="notattekst">Notatet får datoen {{ notatdag|ukedag }} {{ notatdag|dato }}.</label>
           <textarea id="notattekst" name="tekst" rows="2" maxlength="{{ notat_maks }}" required></textarea>
           <p class="notatgrense">Høyst {{ notat_maks }} tegn.</p>

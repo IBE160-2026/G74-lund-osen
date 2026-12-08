@@ -2603,9 +2603,16 @@ class TestStory815Sortering:
         assert valgt.split('<p class="sortert">', 1)[0].rstrip() == standard.rstrip()
 
     def test_tilbakelenken_paa_aksjesiden_gaar_til_standarden(self, tabell):
-        """Svar 3."""
+        """Svar 3. Story 8.41 (gruppens svar 08.12 kl. 17:44, spørsmål 1 og 2):
+        svar 3 gjelder når aksjen åpnes direkte, og lenken har vinkelen foran
+        navnet. Kom man fra en sortert tabell, følger sorteringen med tilbake."""
         html = self._side(tabell, "/aksje/KOG")
-        assert '<a class="tilbake" href="/">Markedsoversikt</a>' in html
+        assert '<a class="tilbake" href="/"><span aria-hidden="true">‹ </span>Markedsoversikt</a>' in html
+        sortert = "/?sorter=signal&orden=stigende"
+        html = self._side(tabell, "/aksje/KOG?fra=%2F%3Fsorter%3Dsignal%26orden%3Dstigende")
+        assert '<a class="tilbake" href="/?sorter=signal&amp;orden=stigende">' in html, sortert
+        # Knappen i stripa går alltid til standarden.
+        assert '<a class="sideknapp" href="/" aria-current="true">' in html
 
 
 class TestStory80dAksjesiden:
@@ -2794,11 +2801,18 @@ class TestStory80dAksjesiden:
         )
 
     def test_tilbakelenken_er_markedsoversikt_uten_pil(self, klient):
-        """Del C og mutant d."""
+        """Del C og mutant d. Story 8.41 (gruppens svar 08.12 kl. 17:44,
+        spørsmål 1): regelen fra 13.10 er endret. Tilbakelenken har en vinkel,
+        «‹», foran navnet, som forrige børsdag og forrige måned, skjult for
+        skjermleseren. Pilene med skaft står fortsatt ikke på siden, og
+        vinkelen står ikke andre steder øverst på siden. Navnet på testen
+        står, fordi spesifikasjonen for 8.0d viser til det."""
         _lagret("EQNR", 0.0, 1, 0, 0)
         html = klient.get("/aksje/EQNR").data.decode("utf-8")
-        assert '<a class="tilbake" href="/">Markedsoversikt</a>' in html
+        assert '<a class="tilbake" href="/"><span aria-hidden="true">‹ </span>Markedsoversikt</a>' in html
         assert not re.search(r"[←→›]", _synlig(html))
+        toppen = _synlig(html.split("<main>", 1)[1].split('<h2 id="kursgrafen">', 1)[0])
+        assert toppen.count("‹") == 1 and toppen.lstrip().startswith("‹ Markedsoversikt")
 
     def test_terskelen_i_overskriften_kommer_fra_parametre(self, klient, monkeypatch):
         """Gjennomgangen 15.10 (VG1): med terskel 3 skiller 2 av 3 seg ikke ut

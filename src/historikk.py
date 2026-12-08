@@ -20,6 +20,7 @@ import re
 from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import date, timedelta
+from urllib.parse import quote
 
 from graf import MAANEDER
 from justeringsdager import aaret_foer
@@ -177,13 +178,18 @@ def les_maaned(verdi: str | None, dagen: date, foerste: date, siste: date) -> tu
     return valgt, None
 
 
-def adresse(symbol: str, maaned: date, *, dag: date | None = None, periode: str | None = None) -> str:
-    """Adressen til en pil: maaneden, og dagen eller perioden siden viser."""
+def adresse(
+    symbol: str, maaned: date, *, dag: date | None = None, periode: str | None = None, fra: str | None = None
+) -> str:
+    """Adressen til en pil: maaneden, og dagen eller perioden siden viser.
+    Story 8.41: med fra foelger siden man kom fra med, kodet."""
     deler = [f"{PARAMETER}={maaned:%Y-%m}"]
     if dag is not None:
         deler.append(f"dag={dag.isoformat()}")
     elif periode:
         deler.append(f"periode={periode}")
+    if fra:
+        deler.append(f"fra={quote(fra, safe='')}")
     return f"/aksje/{symbol}?" + "&".join(deler) + f"#{ANKER}"
 
 

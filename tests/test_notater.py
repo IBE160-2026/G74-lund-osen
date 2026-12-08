@@ -17,6 +17,7 @@ import pytest
 import app as app_modul
 import demo
 import lagring_sqlite
+from conftest import uten_fra
 from etterpaa import INDEKSEN_MANGLER_DAGEN, INGEN_INDEKS, INGEN_KURS_PAA_NOTATDAGEN, bygg_etterpaa, endring
 from kursdata import Kursrad
 from lagring_sqlite import SqliteNotatlager, aapne_base, demo_sti
@@ -759,7 +760,8 @@ class TestMinListe:
         knappene som aksjesiden, men uten skjemaet for et nytt notat."""
         klient.post(f"/aksje/{AKSJE}/notat", data={"dag": "2026-10-01", "tekst": "ELDST"})
         klient.post(f"/aksje/{ANNEN}/notat", data={"dag": "2026-10-09", "tekst": "NYEST"})
-        side = klient.get("/min-liste").data.decode("utf-8")
+        # Story 8.41 (gruppens svar 08.12 kl. 17:44): uten leddet fra i lenkene.
+        side = uten_fra(klient.get("/min-liste").data.decode("utf-8"))
         start = side.index('<section class="notater" id="mine-notater"')
         delen = side[start : side.index("</section>", start)]
         assert delen.index("NYEST") < delen.index("ELDST")

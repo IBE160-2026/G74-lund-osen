@@ -13,6 +13,7 @@ import pytest
 
 import app as app_modul
 import lagring_sqlite
+from conftest import uten_fra
 from lagring_sqlite import SqliteMinlistelager, aapne_base, demo_sti
 from markedsoversikt import SORTERBARE, STIGENDE, SYNKENDE
 from minliste import Minlistelager, MinneMinlistelager, UkjentAksje
@@ -344,7 +345,9 @@ class TestSidene:
         assert alle == oversikten
         assert lista == [s for s in oversikten if s in merket]
         assert sorted(lista) == sorted(merket)
-        navnene = re.findall(r'<a href="/aksje/[A-Z0-9]+">([^<]+)</a>', demo.get("/min-liste").data.decode("utf-8"))
+        navnene = re.findall(
+            r'<a href="/aksje/[A-Z0-9]+">([^<]+)</a>', uten_fra(demo.get("/min-liste").data.decode("utf-8"))
+        )
         assert navnene != sorted(navnene), "testen må ha en liste der navnet gir en annen rekkefølge"
 
     @pytest.mark.parametrize("kolonne", sorted(SORTERBARE))
@@ -380,14 +383,15 @@ class TestSidene:
         stripa = aksjesiden.split("</header>", 1)[0]
         # Story 8.10: og «Innstillinger», den fjerde knappen.
         assert stripa.count('class="sideknapp"') == 4 and 'aria-current="page"' not in stripa
-        # Aksjesiden beholder veien tilbake.
-        assert '<a class="tilbake" href="/">Markedsoversikt</a>' in aksjesiden
+        # Aksjesiden beholder veien tilbake. Story 8.41 (gruppens svar 08.12
+        # kl. 17:44, spørsmål 1): med vinkelen foran navnet.
+        assert '<a class="tilbake" href="/"><span aria-hidden="true">‹ </span>Markedsoversikt</a>' in aksjesiden
         # Gjennomgangen 23.10 (BH8): også siden for en aksje uten kurser.
         uten = demo.get("/aksje/MTFJ").data.decode("utf-8")
         stripa = uten.split("</header>", 1)[0]
         # Story 8.10: og «Innstillinger», den fjerde knappen.
         assert stripa.count('class="sideknapp"') == 4 and 'aria-current="page"' not in stripa
-        assert '<a class="tilbake" href="/">Markedsoversikt</a>' in uten
+        assert '<a class="tilbake" href="/"><span aria-hidden="true">‹ </span>Markedsoversikt</a>' in uten
 
     def test_knapperaden_ogsaa_paa_feilsiden(self, demo):
         """Ville feilet hvis knapperaden bare sto på sidene med tabell."""
@@ -500,7 +504,8 @@ class TestGjennomgangen:
         ikke har en rad i tabellen, så antallet og tabellen sprikte.
         Story 8.2a, b (U23): aksjen uten kurser har nå en rad, og telles."""
         assert _merk(demo, "MTFJ").status_code == 303  # uten kurser
-        html = demo.get("/min-liste").data.decode("utf-8")
+        # Story 8.41 (gruppens svar 08.12 kl. 17:44): uten leddet fra i lenkene.
+        html = uten_fra(demo.get("/min-liste").data.decode("utf-8"))
         assert 'Min liste <span class="antall">6</span>' in html
         assert '<a href="/aksje/MTFJ">Matfjord Merkevarer</a>' in html
         assert _merk(demo, "MTFJ", til="fjern").status_code == 303
@@ -620,7 +625,7 @@ class TestGjennomgangen:
         for adresse in ("/", "/min-liste?vis=alle", "/min-liste"):
             assert "Uten data i denne kilden" not in demo.get(adresse).data.decode("utf-8")
         assert uten in demo.get("/").data.decode("utf-8")
-        assert uten in demo.get("/min-liste?vis=alle").data.decode("utf-8")
+        assert uten in uten_fra(demo.get("/min-liste?vis=alle").data.decode("utf-8"))
         assert uten not in demo.get("/min-liste").data.decode("utf-8")
         for symbol in MERKET_I_DEMOEN:
             _merk(demo, symbol, til="fjern")

@@ -55,6 +55,7 @@ pytest_configure. En debugger som kobler seg til en port i en annen prosess
 """
 
 import ipaddress
+import re
 import socket
 import sys
 import threading
@@ -427,3 +428,17 @@ def pytest_collection_modifyitems(session, config, items):
         items.remove(item)
     items.extend(vakten)
     return resultat
+
+
+# Story 8.41 (gruppens svar 08.12 kl. 16:55 og 17:44): lenkene til aksjesiden,
+# «Følg en aksje» og investorsiden i demoen sier hvor de kom fra, i leddet fra.
+# Eldre tester som ser på resten av lenken (symbolet, navnet, dagen, byttet),
+# leser siden gjennom denne, så de sier det samme som før. At leddet står, og
+# hva det er, sjekkes i tests/test_tilbake_lenken_8_41.py.
+_FRA_I_LENKEN = re.compile(r'(href="/(?:aksje|folg|investorside)[^"]*?)(?:\?|&amp;)fra=[^"&#]*')
+
+
+def uten_fra(html: str) -> str:
+    """Siden uten leddet fra i lenkene til aksjesiden, «Følg en aksje» og
+    investorsiden."""
+    return _FRA_I_LENKEN.sub(r"\1", html)

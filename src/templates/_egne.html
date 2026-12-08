@@ -31,7 +31,7 @@
       <tr class="egen-rad">
         {#- Story 8.34 (gruppens svar 05.12 kl. 14:16): navnet er en lenke til
             aksjesiden, også for en aksje som venter. #}
-        <td class="selskap"><a href="/aksje/{{ rad.symbol }}">{{ rad.navn }}</a> <span class="egenmerke">Egen</span>{% if rad.utenfor %} <span class="utenformerke">Utenfor målingen</span>{% endif %}<span class="skjult">, </span><span class="linje">{{ rad.symbol }} · {{ bransjesymbol(rad.sektor) }}{{ rad.sektor }}</span></td>
+        <td class="selskap"><a href="{{ aksjelenke(rad.symbol) }}">{{ rad.navn }}</a> <span class="egenmerke">Egen</span>{% if rad.utenfor %} <span class="utenformerke">Utenfor målingen</span>{% endif %}<span class="skjult">, </span><span class="linje">{{ rad.symbol }} · {{ bransjesymbol(rad.sektor) }}{{ rad.sektor }}</span></td>
         <td class="status">
         {%- if rad.status == "hentet" %} <span class="statustekst">Hentet. Står i tabellen over.</span>
         {#- Story 9.28 (AA1 i 9.27, gruppens svar 23.11 kl. 23:27): tatt inn av
@@ -52,7 +52,7 @@
   {% if egne.full %}
     <p class="full">{{ full_tekst }}</p>
   {% else %}
-    <p><a class="knapp hoved" href="/folg">+ Følg en aksje</a></p>
+    <p><a class="knapp hoved" href="{{ folglenke() }}">+ Følg en aksje</a></p>
   {% endif %}
   {% if eksempeltall %}<p class="demoboks">Demoen henter ingenting, så et valg står som «Venter på henting». I den ekte versjonen hentes aksjen ved neste henting etter {{ tidsgrense() }}.</p>{% endif %}
 </section>
@@ -125,7 +125,7 @@
         <li>{{ egne.kall.margin }} kall: margin</li>
       </ul>{% endif %}
       <p class="handling">
-        {% if egne.full %}<span class="full">{{ full_tekst }}</span>{% else %}<a class="knapp hoved" href="/folg">+ Følg en aksje</a>{% endif %}
+        {% if egne.full %}<span class="full">{{ full_tekst }}</span>{% else %}<a class="knapp hoved" href="{{ folglenke() }}">+ Følg en aksje</a>{% endif %}
       </p>
     </li>
   </ol>
@@ -152,7 +152,7 @@
   {% if egne.full %}
   <p class="flere-setning">Bytt ut en aksje for å følge en annen. Byttet skjer ved neste henting.</p>
   {% else %}
-  <div class="flere-handling"><p class="flere-setning">Følg en aksje til, eller bytt ut en. Endringen skjer ved neste henting.</p> <a class="knapp hoved" href="/folg">+ Følg en aksje</a></div>
+  <div class="flere-handling"><p class="flere-setning">Følg en aksje til, eller bytt ut en. Endringen skjer ved neste henting.</p> <a class="knapp hoved" href="{{ folglenke() }}">+ Følg en aksje</a></div>
   {% endif %}
   <div class="bransjekort">
     {% for bransje, aksjene in egne.grupper %}
@@ -160,9 +160,9 @@
       <h4 id="flere-{{ loop.index }}">{{ bransjesymbol(bransje) }}{{ bransje }} <span class="antall">{{ aksjene|length }}</span></h4>
       <ul class="bytt-lista">
         {% for aksje in aksjene %}
-        <li><span class="selskapet"><a class="navn" href="/aksje/{{ aksje.symbol }}">{{ aksje.navn }}</a><span class="linje">{{ aksje.symbol }}</span></span>
+        <li><span class="selskapet"><a class="navn" href="{{ aksjelenke(aksje.symbol) }}">{{ aksje.navn }}</a><span class="linje">{{ aksje.symbol }}</span></span>
           {% if aksje.symbol in egne.egne_symboler %}<span class="egenmerke">Egen</span>{% endif %}{% if aksje.symbol in egne.utenfor %}<span class="utenformerke">Utenfor målingen</span>{% endif %}
-          {% if aksje.symbol in egne.fjernes %}<span class="status">Fjernes ved hentingen {{ oensket_hentes() }}.</span><form method="post" action="/angre"><input type="hidden" name="id" value="{{ egne.fjernes[aksje.symbol] }}"><input type="hidden" name="tilbake" value="folg_flere"><button type="submit" class="knapp liten" aria-label="Angre at {{ aksje.navn }} fjernes">Angre</button></form>{% else %}<a class="knapp liten" href="/folg?bytt={{ aksje.symbol }}" aria-label="Bytt ut {{ aksje.navn }}">Bytt ut</a>{% endif %}</li>
+          {% if aksje.symbol in egne.fjernes %}<span class="status">Fjernes ved hentingen {{ oensket_hentes() }}.</span><form method="post" action="/angre"><input type="hidden" name="id" value="{{ egne.fjernes[aksje.symbol] }}"><input type="hidden" name="tilbake" value="folg_flere"><button type="submit" class="knapp liten" aria-label="Angre at {{ aksje.navn }} fjernes">Angre</button></form>{% else %}<a class="knapp liten" href="{{ folglenke(bytt=aksje.symbol) }}" aria-label="Bytt ut {{ aksje.navn }}">Bytt ut</a>{% endif %}</li>
         {% endfor %}
       </ul>
     </section>

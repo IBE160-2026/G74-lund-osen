@@ -28,7 +28,7 @@
 {% macro periodevalg(knapper, valgt, adresse, dag=None, minst=None, maks=None, etikett="Periode", anker=None, ekstra=(), kursdager=None) -%}
 {%- set i_feltet = dagen_i_feltet(valgt, dag, maks) %}
 {%- set forrige, neste = pilene(i_feltet, minst, maks, kursdager) %}
-{%- set foran %}{{ adresse }}?{% for felt, verdi in ekstra %}{{ felt }}={{ verdi }}&amp;{% endfor %}{% endset %}
+{%- set foran %}{{ adresse }}?{% for felt, verdi in ekstra %}{{ felt }}={{ verdi|urlencode }}&amp;{% endfor %}{% endset %}
 <nav class="periodevalg" aria-label="{{ etikett }}">
   <ul>
     {%- for kode, navn in knapper %}
