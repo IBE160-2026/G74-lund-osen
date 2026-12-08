@@ -2,7 +2,7 @@
 title: "Bilder av appen (demoen)"
 status: aktiv
 created: 2026-12-04
-updated: 2026-12-08T22:49
+updated: 2026-12-09T00:19
 ---
 
 # Bilder av appen (demoen)
@@ -12,6 +12,7 @@ updated: 2026-12-08T22:49
 Bildene sto i README-en til 04.12.2026, i en knapp med samme navn. De er flyttet hit uendret, med bildetekstene, i rekkefølgen fra knapperaden øverst i appen. Bildet av toppen av oversikten står i README-en.
 *Lagt til 2026-12-08 (story 8.37a, gruppens svar 07.12 kl. 22:29):* bildene av notatene, `notatene-brfe-demo.png`, `slett-notatet-demo.png`, `notatene-min-liste-demo.png` og `notatpanelet-demo.png`, viser notatene slik de var før story 8.37a, da et notat kunne ha et tenkt kjøp og salg. Tenkt kjøp og salg er tatt bort, og bildene tas på nytt samlet etter story 8.37c.
 *Lagt til 2026-12-08 (story 8.37b):* de samme fire bildene, og mobilbildet `mobil/notatene-brfe-390-demo.png`, viser heller ikke notatkortet fra story 8.37b: ett kort per aksje, med «Legg til», signalet ved hver linje og «Signalet nå:». De tas på nytt samlet etter story 8.37c.
+*Lagt til 2026-12-09 (story 8.37c, spørsmål 25, stående regel 08.12 kl. 21:43):* bildet `vis-meg-rundt-demo.png` viser den gamle omvisningen fra 8.26, som er tatt bort. Knappen heter nå «Omvisning». Bildet tas på nytt når gruppen har godkjent den nye omvisningen.
 *Lagt til 2026-12-08 (story 8.41, gruppens svar kl. 16:55 og 17:44):* bildene av aksjesiden viser lenken øverst som «Markedsoversikt» uten vinkel, slik den var før story 8.41. Lenken heter nå «‹ Markedsoversikt», «‹ Børsometer» eller «‹ Min liste», etter siden man kom fra. Bildene tas på nytt samlet etter story 8.37c.
 
 ![Oversikten i demoen, med oppdiktede selskaper og kurser («Eksempeltall»), ikke data fra Oslo Børs](oversikten-demo.png)
@@ -56,6 +57,5 @@ Bildene sto i README-en til 04.12.2026, i en knapp med samme navn. De er flyttet
 ![Første steg i «Vis meg rundt» på oversikten i demoen, «Dagen og perioden», med datoen merket og boksen med «Neste» og «Lukk», med oppdiktede selskaper og kurser («Eksempeltall»), ikke data fra Oslo Børs](vis-meg-rundt-demo.png)
 *«Vis meg rundt» på oversikten i demoen, steg 1 av 7, «Dagen og perioden», med datoen merket og boksen nede til høyre, med oppdiktede tall («Eksempeltall»).*
 
-*Lagt til 2026-12-08 (story 8.37c, spørsmål 25, stående regel 08.12 kl. 21:43):* bildet over viser den gamle omvisningen fra 8.26, som er tatt bort. Knappen heter nå «Omvisning». Bildet tas på nytt når gruppen har godkjent den nye omvisningen.
 
 [Tilbake til README](../../README.md)

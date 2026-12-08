@@ -2,7 +2,7 @@
 title: 'Story 8.37c: Omvisningen'
 type: 'feature'
 created: '2026-12-08'
-updated: '2026-12-08T22:22'
+updated: '2026-12-09T00:29'
 status: 'in-progress'
 route: 'dispatch'
 baseline_commit: '11bdff84'
@@ -619,7 +619,7 @@ nye.
 | 2 | «Derfor er den verdt å se nærmere på: når flere sjekker …» | «Derfor skiller den seg ut: når flere sjekker …» (resten som før) |
 | 14 | «Derfor er den verdt å følge med på. Om det er tid for å kjøpe eller selge, sier ikke signalet: det må du vurdere selv.» | «Derfor skiller den seg ut. Signalet sier ikke hva du bør gjøre: det må du vurdere selv.» |
 | 15 | «Hold musa over grafen for tallene hver dag.» | «Pek på grafen med musa for tallene hver dag.» Funnet ved byggingen: «hold» står på rådlista (`RAAD` i `ki_kontroll.py`, «hold(?:e\|er)?\b»). |
-| 20 | eksempelteksten «Skilte seg ikke ut, men vil følge med.» | «Vil se hva som skjer de neste dagene.» |
+| 20 | eksempelteksten «Skilte seg ikke ut, men vil følge med.» | står som gruppen skrev. *Rettet 2026-12-09 ved byggingen:* rådordtesten fra 9.12 stopper den ikke, fordi «ikke» står foran i samme setning, så spørsmål 1 tok den med ved en feil. |
 | 20 | raden «Lagre og følg med – …» | står, som merke tegnet som knappen i appen (unntaket for knappenavnet) |
 | 28 | tittelen «Følg med ett trykk» | «Følg en aksje med ett trykk» |
 
@@ -903,3 +903,78 @@ avgjør den med gruppens svar 07.12 kl. 10:20.
 - Svaret 05.12 kl. 22:22 om «Slik leser du signalet» (ikke funnet i
   dagsfilene, statusen kl. 16:52).
 - De eldre testene er talt med `grep`, ikke lest én for én.
+
+## PR 1: det som ble gjort (08.12–09.12)
+
+*Lagt til 2026-12-09 kl. 00:29 (`date`).* Bygget på grenen
+`story-8-37c-omvisningen` etter gruppens svar 08.12 kl. 22:20, med origin/main
+flettet inn først (`952f5695`, bare dagsfila og føringen av 8.41 hadde
+flyttet seg). Commitene: `5dc28a14` testene først, `18f4336b` koden,
+`f3a0741c` dokumentene, `769e2814` rettingene etter testkjøringen, og
+føringen etter den.
+
+- **Steg 1–21** i `src/omvisning.py` (ny) og `src/static/hjelp.js`, med
+  tekstene ordrett fra delene og de nye ordene i «Til gruppen før
+  flettingen». Telleren er 21 i demoen og 20 i den ekte; 29 og 28 kommer med
+  PR 2. Siste steg er 21, med «Tilbake» og «Ferdig».
+- **Knappen «Omvisning»** i stripa (`_ramme.html`), borte med «Vis hjelp»
+  av. «Vis meg rundt», «Spill av omvisningen», tilbudet og `_rundtur.html`
+  er tatt bort. Omvisningen åpner seg selv første gang oversikten åpnes, og
+  det huskes i localStorage (`ose-omvisning-vist`).
+- **«Slik leser du signalet»**: navnet står ett sted (`omvisning.SLIK_LESER`)
+  og brukes av malen og steg 7. Plassen er som før (svaret på spørsmål 8).
+- **Retning** sorteres Positiv, Blandet, Negativ, Ingen, og Ukjent sist, med
+  «(Positiv først)» og «(Ingen først)».
+- **Dokumentene**: `docs/hjelp.md`, README-en, FR-109 og FR-102 i `prd.md`
+  med to linjer i endringsloggen, `designregler.md`, `docs/ux-logg.md` (U135,
+  U136 og U139 overtatt), `docs/appen/bilder.md`, `prd-sporing.md`,
+  `EXPERIENCE.md`, og Rettet-linjene i spec-8-37.
+
+**Testene.** 101 nye: 89 i `tests/test_omvisningen_8_37c.py` og 12 i
+`tests/test_omvisningen_8_37c_nettleser.py` (6 deler av omvisningen × 2
+størrelser). Mot koden fra før (`952f5695`, med den nye `omvisning.py` og
+`tallformat.ganger` lagt inn så fila kan importeres) feilet 48 av de 89 (27
+feilet og 21 ga feil i oppsettet) og alle 12 i nettleseren; de 41 som besto,
+prøver bare den nye modulen. Kjørt lokalt 08.12 kl. 23:51 til 09.12 kl. 00:28, én pytest om
+gangen: storyfila 89 bestått, nettlesertesten 12 bestått på om lag 19
+sekunder, og de eldre filene som rører omvisningen, navnet, sorteringen og
+avtrykkene i fem kjøringer (185, 227, 372, 723 og 890 bestått, med 5, 1, 6,
+8 og 8 som feilet og ble rettet), og til slutt 119 og 253 bestått for de
+rettede. Én kjøring ble stoppet av lite minne kl. 00:01 og tatt på nytt i
+mindre deler. Hele settet er ikke kjørt lokalt; det tar CI.
+
+**Avvik fra spesifikasjonen.**
+
+1. Koden for omvisningen, navnet på boksen og sorteringen står i samme
+   commit (`18f4336b`), fordi `index.html` har alle tre.
+2. En liten ring som ville stått under boksen, tegnes ikke. Ved 1366×768 i
+   steg 14 og 17 får ikke alle de små ringene plass over boksen. Se
+   spørsmål 30.
+3. Boksen er 460 px bred med 13,5 px tekst, ikke 400 px som foreslått i
+   spørsmål 7, fordi steg 14 ellers dekket prikken i det tredje kortet.
+4. Telleren bruker stegene oversikten vet hoppes over (eksempelet uten
+   vurdering, ingen investorside) og stegene på siden uten det de ringer.
+   Et steg som mangler på en senere side, telles til omvisningen kommer dit.
+5. Notatkortet i steg 20 har «Etterpå –», fordi eksempelet er fra siste
+   børsdag og ingen dager er gått.
+6. «Omvisning» står på alle sidene med stripa når «Vis hjelp» er på, også
+   når oversikten ikke har aksjer (spørsmål 21 sa når oversikten har
+   aksjer). Uten aksjer hopper omvisningen over stegene uten det de ringer.
+7. Nettlesertesten sier adressen siden har i appen gjennom
+   `window.omvisningAdressen`, fordi sidene åpnes fra fila.
+8. Nettlesertesten ved 390×844 (spørsmål 7) er ikke laget. Boksen har
+   regelen for under 640 px, men den er ikke målt.
+9. Steg 15: «Hold musa over grafen» står på rådlista («hold»), og er
+   «Pek på grafen med musa» (i «Til gruppen før flettingen»).
+
+**Nye spørsmål.**
+
+30. **Små ringer som ikke får plass. (middels)** Del 6 sier «Ringer færre
+    rader når det trengs.» Ved 1366×768 står boksen så høyt i steg 14 og 17
+    at noen små ringer ville stått under den, og de tegnes ikke (prikken i
+    det tredje kortet i steg 14, linja «… samlet» i steg 17). Testen krever
+    minst én liten ring i hvert steg som har dem. *Forslag:* behold det, og
+    korte teksten i steg 14 og 17 hvis gruppen vil ha alle ringene ved 768 px
+    høyde.
+31. **Nettlesertesten ved 390 px. (lav)** *Forslag:* legges til i PR 2.
+    *Svar: stående regel 08.12 kl. 21:43:* forslaget bygges.
