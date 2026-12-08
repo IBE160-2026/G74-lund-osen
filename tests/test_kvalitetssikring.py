@@ -58,6 +58,17 @@ TATT_BORT = {
     "test_ved_0_staar_2_av_3_med_lenke",
     "test_eksemplene_har_tall_og_ett_aapent_og_ett_avsluttet_kjoep",
     "test_knappen_ved_notatet_heter_som_i_spoersmaalet_med_salg",
+    # Story 8.37c: testene for «Vis meg rundt» og den gamle omvisningen
+    # (test_vis_meg_rundt_8_9.py, test_omvisningen_8_25.py og testene om de to
+    # knappene) er tatt bort med dem. Den nye omvisningen prøves i
+    # test_omvisningen_8_37c.py.
+    "test_aksjesiden_uten_sjekker",
+    "test_borte_naar_hjelpen_er_av",
+    "test_foelg_en_aksje_er_folg_i_omvisningen",
+    "test_hver_side_vet_hvilken_side_den_er",
+    "test_knappen_og_stegene_peker_paa_noe_som_finnes",
+    "test_teksten_og_steget_sier_at_av_ogsaa_skjuler_omvisningen",
+    "test_tekstene_fra_tavla",
 }
 
 # Antall spesifikasjoner med status done da testen ble skrevet, 17.10: 41 før

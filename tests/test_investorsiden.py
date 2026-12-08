@@ -322,7 +322,11 @@ def test_ingen_kode_i_src_kaller_adressene():
             continue
         for adresse in INVESTORSIDER.values():
             assert adresse not in tekst, (navn, adresse)
-        if navn != "src/app.py":
+        if navn == "src/omvisning.py":
+            # Story 8.37c: omvisningen har en side og et steg som heter
+            # investorside, men slår ikke opp adressene.
+            assert "INVESTORSIDER" not in tekst and "investorside(" not in tekst, navn
+        elif navn != "src/app.py":
             assert not re.search(r"\b(?:INVESTORSIDER|investorside)\b", tekst), navn
     app_tekst = (ROT / "src" / "app.py").read_text(encoding="utf-8")
     bruk = re.findall(r"^.*\b(?:INVESTORSIDER|investorside)\b.*$", app_tekst, re.MULTILINE)
@@ -330,12 +334,17 @@ def test_ingen_kode_i_src_kaller_adressene():
     # for siden i demoen, som ikke bruker adressene.
     assert [b.strip() for b in bruk if not b.strip().startswith("#")] == [
         "from kursdata import Aksje, Kursleser, investorside",
+        # Story 8.37c: omvisningen hopper over steg 18 og 19 når eksempelet ikke
+        # har en investorside (spørsmål 16). Den bruker ikke adressen.
+        "demoside(eksempel.symbol) is not None if demo else bool(investorside(eksempel.symbol))",
         # Story 8.34: også for siden til en aksje som venter på hentingen.
         "investorside=investorside(venter.symbol),",
         "investorside=investorside(post.aksje.symbol),",
         "investorside=investorside(post.aksje.symbol),",
         '@app.route("/investorside/<symbol>")',
-        'return render_template("investorside.html", side=side, aktiv="aksje")',
+        # Story 8.37c: siden for steg 19 i omvisningen.
+        'g.omvisning_side = "investorside"',
+        'return render_template("investorside.html", side=side, aktiv="aksje", omvisning_side="investorside")',
         # Story 8.41 (gruppens svar 08.12 kl. 17:44, spørsmål 6): lenken til siden i
         # demoen, med hvor aksjesiden kom fra. Den bruker ikke adressene.
         'return med_fra(f"/investorside/{symbol}", g.get("fra_aksje"))',

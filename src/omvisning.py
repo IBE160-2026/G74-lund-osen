@@ -869,7 +869,9 @@ def omvisningen(
     (steg 19 bare i demoen), uten stegene om notatene med «Notater» av.
     Stegene på side får teksten (html); de andre bare det skriptet trenger
     for å gå videre."""
-    i_aar = i_aar if i_aar is not None else (eksempel.dag.year if eksempel else date.today().year)
+    # Året bare datoene i steg 14 og 20 trenger, og de har eksempelet. Ingen
+    # dagen i dag: appen gir i_aar fra klokka den bruker (AD-20).
+    i_aar = i_aar if i_aar is not None else (eksempel.dag.year if eksempel else 0)
     # Steg 12: «Appen starter med 15 aksjer», lista appen starter med i versjonen.
     if aksjer_fra_start is None:
         aksjer_fra_start = len(DEMOUNIVERS) if demo else len(AKSJEUNIVERS)
