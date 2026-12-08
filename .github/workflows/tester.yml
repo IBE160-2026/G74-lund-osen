@@ -427,7 +427,12 @@ jobs:
           i=0
           while [ "$SECONDS" -lt "$slutt" ]; do
             i=$((i + 1))
-            if curl -fsS --max-time 5 http://127.0.0.1:8000/ 2>/dev/null | grep -q Eksempeltall; then ok=1; break; fi
+            # Siden hentes til en fil, og grep leser fila: med pipefail
+            # (shell: bash) feilet «curl … | grep -q» når grep sluttet å lese
+            # før curl hadde skrevet hele forsiden, som med 18 aksjer er
+            # større enn det et rør holder på Mac (run 48035507156: 200 fra
+            # forsiden, demoen oppe, og likevel ingen treff i 420 forsøk).
+            if curl -fsS --max-time 5 -o "$RUNNER_TEMP/forsiden.html" http://127.0.0.1:8000/ 2>/dev/null && grep -q Eksempeltall "$RUNNER_TEMP/forsiden.html"; then ok=1; break; fi
             kill -0 "$p" 2>/dev/null || break
             sleep 1
           done
