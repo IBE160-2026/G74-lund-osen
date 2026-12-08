@@ -2,7 +2,7 @@
 title: "Endringslogg for PRD-en"
 status: aktiv
 created: 2026-11-12
-updated: 2026-12-08T11:53
+updated: 2026-12-08T13:17
 ---
 
 # Endringslogg for PRD-en
@@ -1786,3 +1786,5 @@ Linjene fra 8.26 (FR-108) og 3.7 (§4.6, FR-608) kom inn med main 13.11 og står
 > - Et dobbeltklikk gir ett kjøp, ikke to.
 
 *Endret 2026-12-08 (FR-209, story 8.37a, gjennomgangen AK1, etter gruppens svar 07.12 kl. 22:29 på spørsmål 26 i spesifikasjonen for 8.37):* kravet og den siste konsekvensen sa at gamle tenkte kjøp står urørt i basen, og at ingen kode skriver tabellen. Det gjelder ikke når et notat slettes: regelen `notat_slett_tenkt_kjoep` i basen, fra `0012_notat.sql`, sletter da raden for kjøpet ved notatet. Kravet og konsekvensen sier det nå. Regelen står til story 8.37b, der migreringen 0017 fjerner den.
+
+*Lagt til 2026-12-08 (SM-9, status, etter gruppens resultat 07.12 kl. 21:38):* README-prøven er tatt 07.12 ca. kl. 21:30, på en ny lokal Windows-bruker uten administratorrettigheter, med dobbeltklikket fra «Kom i gang». Demoen åpnet under 5 minutter fra lenken, uten konto, og den ekte versjonen virket med en egen gratis konto hos EODHD. Forbeholdet er at det var samme PC med en ny bruker, ikke en ren maskin, og at koden var main før 8.35. Fristen i målet er senest én uke før innleveringen 15.12. En ny prøve tas mandag 14.12, når alt er flettet. Resultatet står i `docs/kvalitetssikring.md` §9. Målet og fristen i `prd.md` er ikke endret.

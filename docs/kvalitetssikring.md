@@ -2,7 +2,7 @@
 title: "Kvalitetssikring"
 status: aktiv
 created: 2026-10-03
-updated: 2026-12-08T12:12
+updated: 2026-12-08T13:17
 ---
 
 # Kvalitetssikring
@@ -1283,6 +1283,19 @@ hentingen kan gi kurser, se «Når kan jeg hente?» i
 *Lagt til 2026-10-28 kl. 11:43:* rad 5 ble tatt samme dag som flettingen, så jobben stoppet før hentingen, som den skal. Prøven med 0 kall fra selve hentingen tas 29.10 før kl. 22:00, eller leses i loggen etter første kjøring 29.10 kl. 22:15.
 
 *Lagt til 2026-11-17 (spørsmål 5 i `spec-9-13-dokumentrunden-etter-v1-1.md`, beskjeden fra rådet 17.11 kl. 11:02, med gruppens lesing av loggen; vinduet leste ikke `data/`):* prøven med 0 kall fra selve hentingen. Kjøringen kl. 22:45 16.11, etter at kvelden var hentet kl. 22:15, sa «Dagen er ferdig (FERDIG 2026-11-16 …)» og «Basen har alt kursene for børsdagen 2026-11-16 for alle 18 aksjene. Ingenting å hente (FR-402). 0 kall brukt.», og målingen brukte 0 kall.
+
+### Prøven 07.12: dobbeltklikket på en ny Windows-bruker
+
+*Lagt til 2026-12-08 (gruppens resultat 07.12 kl. 21:38, instruksjonen 07.12 kl. 22:04 i `docs/ai-prompts/2026-12-07.md`):* README-prøven (SM-9 i `prd.md` §7) er tatt av gruppen, etter «Kom i gang» med dobbeltklikket, ikke etter tabellene for Docker over. Det som står her, er gruppens resultat, ført ordrett i innhold og ikke prøvd på nytt av andre.
+
+- **Når og hvor:** 07.12 ca. kl. 21:30, Windows 11 Home, på en ny lokal Windows-bruker uten administratorrettigheter. Windows Sandbox finnes ikke i Home.
+- **Demoen:** «Kom i gang» ble fulgt ordrett: ZIP fra lenken, «Pakk ut alle», «Start demoen». Ingen innlogging på GitHub trengtes. Vinduet spurte om uv, svaret var j, og uv ble installert. Svaret på snarveien var ja. Demoen åpnet i nettleseren under 5 minutter fra lenken.
+- **Den ekte versjonen:** virket også, med en egen gratis konto hos EODHD, ikke gruppens nøkkel. Det var vanskelig å forstå at nøkkelen skulle kopieres fra eodhd.com og limes inn i vinduet.
+- **«Hent Gemma» (valg 1):** feilet første gang, uten at feilmeldingen ble tatt vare på; appen virket likevel. Andre gang ble modellen installert og pakket ut på noen minutter. KI-delen viste så «Ingen KI-tekst … Slik slår du den på» med lenke til installasjonen, selv om Gemma var klar, fordi teksten først kommer ved neste henting.
+- **Forbehold:** samme PC, ny bruker, ikke en helt ren maskin. Programmer installert for hele maskinen kunne i prinsippet ha hjulpet til; uv var ikke blant dem. Avsnittet over sier «aldri PC-en gruppen utvikler på», og det kravet er altså ikke oppfylt i denne prøven.
+- **Koden som ble prøvd:** den nedlastede koden var main før 8.35–8.40, så appen var forrige versjon. Commiten er ikke notert.
+
+**Det som følger** (gruppen 07.12 kl. 22:03): tre rettinger tas i en liten story etter 8.38: vinduet ved første start av den ekte versjonen sier de tre stegene for nøkkelen rett ut, og README-en sier det samme; når en språkmodell er installert, men teksten ikke er laget ennå, sier siden at modellen er klar og at teksten kommer ved neste henting, uten lenke; og koden for «Hent Gemma» leses for å finne hva som kan få første forsøk til å feile for en ny bruker uten administratorrettigheter. **Ny prøve mandag 14.12**, når alt er flettet: demoen og den ekte versjonen, på en ny Windows-bruker igjen, med egen gratis konto hos EODHD. Resultatet føres her.
 
 ## 10. Suksesskriteriene og testene
 
