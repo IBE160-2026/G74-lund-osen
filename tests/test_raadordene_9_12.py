@@ -39,8 +39,15 @@ HJELP_JS = ROT / "src" / "static" / "hjelp.js"
 IKKE_FORAN = re.compile(r"\bikke\b", re.IGNORECASE)
 # Unntak 2 (story 8.37b): knappenavnet gruppen har gitt. Uttrykket må dekke
 # hele treffet, så «følg med» ellers fortsatt stoppes.
+# Gjennomgangen 08.12 (TH2): unntaket gjelder bare navnet på en knapp, altså
+# hele innholdet i <button>…</button> eller verdien på en knapp. Samme streng
+# i løpende tekst stoppes.
 KNAPPENAVN = ("Lagre og følg med",)
-_KNAPPENAVN = re.compile("|".join(re.escape(k) for k in KNAPPENAVN))
+_NAVNENE = "|".join(re.escape(k) for k in KNAPPENAVN)
+_KNAPPENAVN = re.compile(
+    rf"<button\b[^<>]*>\s*({_NAVNENE})\s*</button>"
+    rf'|<input\b(?=[^<>]*\btype="(?:submit|button)")[^<>]*\bvalue="({_NAVNENE})"[^<>]*>'
+)
 # En streng i «"…"» eller «'…'» i {{ }} i en mal.
 STRENG = re.compile(r"\"([^\"]*)\"|'([^']*)'")
 _SETNINGSSLUTT = re.compile(r"[.!?:]\s|<[^>]*>|\n\s*\n")
@@ -101,7 +108,7 @@ def raadene(tekst: str) -> list[str]:
     """Treffene fra rådlista som ikke står i en setning med unntaket, og
     ikke er knappenavnet i KNAPPENAVN."""
     ut = []
-    knapper = [m.span() for m in _KNAPPENAVN.finditer(tekst)]
+    knapper = [m.span(m.lastindex) for m in _KNAPPENAVN.finditer(tekst)]
     for treff in _RAAD.finditer(tekst):
         if IKKE_FORAN.search(_setningen_foer(tekst, treff.start())):
             continue
@@ -143,7 +150,18 @@ def test_et_raad_stoppes_og_unntakene_er_smale():
     # Story 8.37b: bare hele knappenavnet er unntatt, ikke «følg med» ellers.
     assert raadene("<button>Lagre og følg med</button>") == []
     assert raadene("<p>Følg med på aksjen.</p>")
-    assert raadene("<p>Lagre og følg med på aksjen, den er verdt å følge.</p>")
+    assert raadene('<button type="submit" name="foelg" value="1">\n  Lagre og følg med </button>') == []
+    assert raadene('<input type="submit" name="foelg" value="Lagre og følg med">') == []
+    # Gjennomgangen 08.12 (TH2): unntaket er bundet til knappen. Setningen
+    # under har ikke noe annet rådord, så den stoppes bare av «følg med».
+    assert len(raadene("<p>Lagre og følg med på aksjen.</p>")) == 1
+    assert raadene("<p>Lagre og følg med</p>")
+    assert raadene("<p>Trykk «Lagre og følg med».</p>")
+    assert raadene("Lagre og følg med")
+    assert raadene("<button>Lagre og følg med på aksjen</button>")
+    assert raadene("<button>Følg med</button>")
+    assert raadene('<input type="text" value="Lagre og følg med">')
+    assert raadene('<a href="/" title="Lagre og følg med">Min liste</a>')
     assert raadene("<button>lagre og følg med</button>")
 
 
@@ -151,4 +169,5 @@ def test_knappenavnet_brukes():
     """Ville feilet hvis knappenavnet i KNAPPENAVN ikke lenger fantes i noe
     appen viser, så unntaket sto igjen uten grunn."""
     alt = " ".join(tekst for _, tekst in alle_tekstene())
-    assert [k for k in KNAPPENAVN if k not in alt] == []
+    paa_en_knapp = {m.group(m.lastindex) for m in _KNAPPENAVN.finditer(alt)}
+    assert [k for k in KNAPPENAVN if k not in paa_en_knapp] == []
