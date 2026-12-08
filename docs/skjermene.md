@@ -2,7 +2,7 @@
 title: "Skjermene i OSE Signal"
 status: aktiv
 created: 2026-11-22
-updated: 2026-12-08T17:00
+updated: 2026-12-08T18:14
 ---
 
 # Skjermene i OSE Signal
@@ -701,7 +701,7 @@ Ikke bygget: tredje del av ombyggingen av notatene, og venter på gruppens svar 
 
 ### 8.41 Tilbake-lenken sier hvor man kom fra
 
-Ikke bygget: lenken øverst på aksjesiden skal si hvor man kom fra, og storyen venter på gruppens svar på spørsmål 1–3 i spesifikasjonen. [Spesifikasjonen](../_bmad-output/implementation-artifacts/spec-8-41-tilbake-lenken.md)
+Ingen ny skjerm ennå: lenken øverst på aksjesiden sier hvor man kom fra, «‹ Markedsoversikt», «‹ Børsometer» eller «‹ Min liste», og går tilbake dit med perioden og sorteringen, og knappen for den siden har kanten i stripa. Bildene av aksjesiden viser fortsatt «Markedsoversikt» uten vinkel, og tas på nytt samlet etter story 8.37c. [Spesifikasjonen](../_bmad-output/implementation-artifacts/spec-8-41-tilbake-lenken.md)
 
 ## Epic 9: Dokumentasjon av prosessen
 

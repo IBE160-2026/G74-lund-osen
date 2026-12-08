@@ -2,7 +2,7 @@
 title: "UX-loggen"
 status: aktiv
 created: 2026-10-20
-updated: 2026-12-08T14:00
+updated: 2026-12-08T18:14
 ---
 
 # UX-loggen
@@ -821,6 +821,8 @@ Talt: løst 7, delvis 3, står 34, må ses på siden 1, i alt 45.
 *Svar 2026-12-07 kl. 10:49 (gruppens svar, rådet anbefalte det):* U145 er tatt i story 8.37a: tenkt kjøp og tenkt salg er tatt bort fra notatene, med knappene, «Etterpå» for kjøpet og spørsmålet om et åpent kjøp når en aksje fjernes. Notatet med «Etterpå» for aksjen og hovedindeksen står. U146 tas i story 8.37b, med kortet og de to knappene ved skrivefeltet. Spesifikasjonen er `_bmad-output/implementation-artifacts/spec-8-37-ombyggingen-av-notatene.md`.
 
 *Lagt til 2026-12-08 (story 8.37b, gruppens svar 07.12 kl. 10:49):* U146 er bygget på grenen for story 8.37b, som ikke er flettet ennå. Skjemaet for et nytt notat har «Lagre notatet» og «Lagre og følg med», under feltet står «Notatet lagres når du trykker en av knappene.», og etter lagringen står «Notatet er lagret.» over kortet. Notatene på samme aksje står i ett kort, og senere tekst legges til som linjer med «Legg til».
+
+*Lagt til 2026-12-08 (story 8.41, gruppens svar kl. 16:55 og 17:44, rådet anbefalte det):* U2 og U61 er endret av story 8.41, som er bygget på grenen og ikke flettet ennå. Kanten i stripa (U2) står på knappen for siden man kom fra, Markedsoversikt, Børsometer eller Min liste, og på «Markedsoversikt» når aksjen åpnes direkte. Lenken øverst på aksjesiden (U61) heter «‹ Markedsoversikt», «‹ Børsometer» eller «‹ Min liste», med en vinkel foran navnet, og går tilbake dit med perioden og sorteringen. U142, hvor «Følg» står i raden for et treff, er ikke tatt med i 8.41 og står åpent, med fristen det har (spørsmål 10 i `_bmad-output/implementation-artifacts/spec-8-41-tilbake-lenken.md`).
 
 ## Story 8.36: hoppene, og to kjente begrensninger
 

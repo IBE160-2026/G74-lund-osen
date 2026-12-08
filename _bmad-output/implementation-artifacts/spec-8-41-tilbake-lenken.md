@@ -2,7 +2,7 @@
 title: 'Story 8.41: Tilbake-lenken sier hvor man kom fra'
 type: 'feature'
 created: '2026-12-08'
-updated: '2026-12-08T17:49'
+updated: '2026-12-08T19:01'
 status: 'in-progress'
 route: 'dispatch'
 baseline_commit: '57adcfa4'
@@ -312,6 +312,81 @@ nettlesertesten i AK11.
 - **Avtrykkene** i `tests/test_docker.py` regnes på nytt, fordi malene,
   `app.py` og `historikk.py` endres.
 
+## Det som ble gjort (08.12)
+
+Bygget 08.12 kl. 17:49–19:05 (`date`), etter gruppens svar kl. 17:44.
+
+- **Testene først:** `tests/test_tilbake_lenken_8_41.py` har 37 testfunksjoner
+  og 245 tester med parametrene. Kjørt før rettingen kl. 17:55–18:03: **228
+  feilet og 17 besto.** De 17 vokter det som alt holdt: skjemaene i panelet
+  (V7), at knappene i stripa går til siden uten valg, investorsiden uten
+  `fra`, og at et skjema ikke kan sende til en annen vert der koden ikke leste
+  `fra` i det hele tatt. Under byggingen ble testene rettet på fem punkter,
+  alle feil i testene selv: basen til den ekte versjonen i testene har ingen
+  aksjer å følge, så radene på «Følg en aksje» prøves i demoen etter at en
+  egen aksje er fjernet; det første notatet lander ved «Mine notater» eller
+  ved kortet; linja heter «Sortert på sluttkurs» med liten s; den daterte
+  linja i designreglene står med innrykk; og lenkene fra `/` har ikke leddet
+  (se avvik 1).
+- **Rettingen:** `src/app.py` (`les_fra`, `KomFra`, `FRA_SIDENE`,
+  `boersometer_adresse`, `med_fra`, `aksjelenke`, `folglenke`,
+  `investorlenke`, `_folg_tilbake`, og `fra` gjennom KI-bryteren, notatene,
+  månedspilene og «Følg en aksje»), `src/historikk.py` (`adresse` med `fra`),
+  og malene `_ramme.html`, `aksje.html`, `aksje_uten_kurser.html`,
+  `_perioder.html`, `index.html`, `_hovedindeks.html`, `_egne.html`,
+  `boersometer.html`, `_notat.html`, `bekreft_slett_notat.html`, `folg.html`,
+  `investorside.html` og `_investorboble.html`. Ingen endring i `hjelp.js`
+  eller `stil.css`.
+- **Hjelpen:** `docs/hjelp.md` er rettet der teksten sto. `src/hjelpetekster.py`
+  har ingen tekst om kanten eller lenken tilbake, så den er ikke endret, og
+  omvisningstekstene er ikke rørt.
+- **Eldre tester:** de to som låste de gamle svarene, sier den nye regelen:
+  `test_tilbakelenken_er_markedsoversikt_uten_pil` (navnet står, fordi
+  spesifikasjonen for 8.0d viser til det) og
+  `test_tilbakelenken_paa_aksjesiden_gaar_til_standarden`, begge i
+  `tests/test_app.py`, og de to påstandene i `tests/test_min_liste.py`. I
+  `test_investorsiden.py` er linja for `investorlenke` lagt til i lista over
+  bruken i `app.py`, og `test_vis_meg_rundt_8_26.py` ser etter den nye lenken
+  i `_investorboble.html`. 16 testfiler leser nå siden gjennom `uten_fra` i
+  `tests/conftest.py`, som tar leddet `fra` ut av lenkene til aksjesiden,
+  «Følg en aksje» og investorsiden: de testene ser på resten av lenken
+  (symbolet, navnet, dagen, byttet) og sier det samme som før.
+- **Avtrykkene** i `tests/test_docker.py` er regnet på nytt, alle 20. Bildene
+  er ikke tatt på nytt, og `docs/appen/bilder.md` sier det.
+- **Kjørt lokalt** (én pytest om gangen): storyfila 245 bestått etter
+  rettingen (i to kjøringer: 241 av 245, og de fire siste etter at testen om
+  «Sortert på sluttkurs» var rettet). 38 eldre filer som rører lenkene, kl.
+  18:14–18:40: 102 av 2580 feilet før de eldre testene var rettet; etter
+  rettingene er de 102 kjørt på nytt og består. `tests/test_docker.py`,
+  hurtigtesten, `test_skjermene_9_26.py`, `test_readme.py`, `test_ruff.py`,
+  `test_prd_sporing_9_20.py` og `test_readme_runden_9_32.py`: 247 bestått.
+  Hele settet og `--dokumentene` er ikke kjørt lokalt; det tar CI.
+
+### Avvik fra spesifikasjonen
+
+1. **Lenkene fra Markedsoversikt uten valg (`/`) har ikke leddet `fra`.** Det
+   er det samme som ingen `fra`: «‹ Markedsoversikt» til `/`, med kanten på
+   «Markedsoversikt». Da er lenkene fra forsiden som før, og om lag en tredel
+   av de eldre testene som feilet, står urørt. Med et filter, en periode, en
+   dag eller en sortering har lenkene leddet (AK1).
+2. **Bare en adresse appen selv bygger, gjelder.** Funksjonen bygger adressen
+   på nytt og sammenligner med verdien. Er de ulike, for eksempel fordi
+   leddene står i en annen rekkefølge eller et ukjent ledd er med, er det som
+   ingen `fra`. Det er strengere enn «bygges på nytt av kjente koder», og gjør
+   at et ukjent ledd aldri følger med.
+3. **Nettlesertesten (AK11)** følger veien med testklienten: lenken leses fra
+   siden, og siden den går til, hentes. Aksjesiden man ender på, åpnes så i
+   Edge uten hode ved 1280 og 390 px, i demoen og med testbasen, og testen
+   måler at lenken står i vinduet, viser «‹ ‹navn›», og at knappen for siden
+   man kom fra, alene har kanten på 2 px. Trykkene skjer altså ikke i
+   nettleseren mot en server som kjører. Det er måten nettlesertestene i
+   repoet virker på (`tests/test_hjelpefeltet.py`).
+4. **«Følg en aksje» fra Børsometer** finnes ikke som vei inn, så `fra` med
+   Børsometer er som ingen `fra` der.
+5. **Skjermleseren:** vinkelen står i en `span` med `aria-hidden`, så navnet
+   på lenken er navnet på siden. Det sto i AK9 og er bygget slik også på
+   «Følg en aksje».
+
 ## Det som ikke røres
 
 - **Bildene i `docs/appen/`** tas ikke på nytt her. De tas samlet etter 8.37c
@@ -443,10 +518,10 @@ nettlesertesten i AK11.
 
 - [x] Spesifikasjonen er første commit på grenen
 - [x] Spørsmål 1, 2 og 3 (middels) er svart på av gruppen (regel 25): svaret 08.12 kl. 17:44, som foreslått
-- [ ] Testene feiler før rettingen, for hver vei inn og tilbake
-- [ ] AK1–AK12 har hver minst én test, og testene består etter rettingen
-- [ ] Avtrykkene i `tests/test_docker.py` er regnet på nytt (bildene tas etter 8.37c)
-- [ ] `ruff check` og `ruff format --check` er grønne
-- [ ] `uv run pytest` og `uv run pytest --dokumentene` er grønne
+- [x] Testene feiler før rettingen, for hver vei inn og tilbake (228 av 245; de 17 andre vokter det som alt holdt)
+- [x] AK1–AK12 har hver minst én test, og testene består etter rettingen (245 av 245)
+- [x] Avtrykkene i `tests/test_docker.py` er regnet på nytt (bildene tas etter 8.37c)
+- [x] `ruff check` og `ruff format --check` er grønne (`tests/test_ruff.py` besto)
+- [ ] `uv run pytest` og `uv run pytest --dokumentene` er grønne (ikke kjørt lokalt; CI kjører hele settet)
 - [ ] Gjennomgangen med fire roller er tatt
 - [ ] CI er grønn, og PR-en er flettet låst til head-en, før 8.37c
