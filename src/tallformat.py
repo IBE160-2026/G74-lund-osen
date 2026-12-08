@@ -170,16 +170,20 @@ def desimaler_mot_grense(maaling: float, grense: float, minst: int = 1) -> int:
     return minst
 
 
-def ganger(forhold: float) -> str:
+def ganger(forhold: float, grense: float | None = None) -> str:
     """Volumet mot vanlig med ord, som i steg 2 i omvisningen - story 8.37c
     (spørsmål 23, stående regel 08.12 kl. 21:43): «nesten 3 ganger» fra 0,95
     av et helt tall n (2 eller mer) til under n, «3 ganger» fra n til under
     n + 0,05, og ellers én desimal, «2,4 ganger». Steg 14 og aksjesiden
-    viser tallet med to desimaler."""
+    viser tallet med to desimaler. Gjennomgangen av PR 1 (ECH9, AKF6): med
+    grense får tallet så mange desimaler at det skilles fra den, så 1,52
+    over 1,5 ikke står som «1,5 ganger»."""
     a = abs(forhold)
     hele = int(a) + 1
     if hele >= 2 and 0.95 * hele <= a < hele:
         return f"nesten {hele} ganger"
     if int(a) >= 2 and a < int(a) + 0.05:
         return f"{int(a)} ganger"
+    if grense is not None:
+        return f"{tall(a, 'faktor', desimaler_mot_grense(a, grense))} ganger"
     return f"{tall(a, 'faktor')} ganger"

@@ -28,7 +28,7 @@ from markedsoversikt import RETNINGSVISNING, UKJENT_RETNING, Retningsvisning, gr
 from signalberegning import BLANDET, INGEN, NEGATIV, POSITIV, STANDARD, Parametre, bevegelsesdesimaler
 from tallformat import dato as dato_tekst
 from tallformat import desimaler_mot_grense, ganger, tall, ukedag
-from valg import INDEKSKALL, KVOTE, TAK
+from valg import INDEKSKALL, KALL_PER_AKSJE, KVOTE, TAK
 from vurderingsdata import Vurdering
 
 ANTALL_SJEKKER = 3
@@ -191,7 +191,7 @@ def retningssetning(v: Vurdering, r: Retningsvisning) -> Markup:
         hvem = {3: "Alle", 2: "Begge", 1: "Den"}[v.styrke]
         start = f"{hvem} pekte {_VEI[v.retning]}"
     elif v.retning == BLANDET:
-        start = "De pekte hver sin vei"
+        start = "De dro hver sin vei"
     else:
         start = "Ingen pekte noen vei"
     return Markup("{}, så retningen er {}.").format(start, retningspille(r))
@@ -227,6 +227,11 @@ def bevegelseslinje(v: Vurdering, kort_form: bool = False) -> str:
     antall = bevegelsesdesimaler(v.dagens_endring, v.standardavvik)
     vei = "falt" if v.dagens_endring < 0 else "steg"
     dagens, vanlig = _prosent(v.dagens_endring, antall), _prosent(v.standardavvik, antall)
+    # Gjennomgangen av PR 1 (ECH9): en dag uten endring «sto stille».
+    if v.dagens_endring == 0:
+        return f"Bevegelse: sto stille, mens den vanligvis svinger {vanlig}." + (
+            " Viser om dagen var uvanlig." if kort_form else ""
+        )
     if kort_form:
         return f"Bevegelse: {vei} {dagens}, mens den vanligvis svinger {vanlig}. Viser om dagen var uvanlig."
     return f"Bevegelse: den {vei} {dagens}, mens den vanligvis svinger rundt {vanlig}."
@@ -247,7 +252,7 @@ def interesselinje(v: Vurdering, p: Parametre, kort_form: bool = False) -> str |
         )
     if v.interesse == 0:
         return "Interesse: slo ikke ut."
-    return f"Interesse: det ble handlet {ganger(v.volumforhold)} så mye som vanlig."
+    return f"Interesse: det ble handlet {ganger(v.volumforhold, p.volumfaktor)} så mye som vanlig."
 
 
 _UVANLIG = {"trend": "Kursen over tid", "bevegelse": "Dagen", "interesse": "Handelen"}
@@ -289,7 +294,7 @@ def _retningsord(v: Vurdering) -> str:
         hvem = {3: "alle", 2: "begge", 1: "den"}[v.styrke]
         return f"retningen: {hvem} pekte {_VEI[v.retning]}"
     if v.retning == BLANDET:
-        return "retningen: de pekte hver sin vei"
+        return "retningen: de dro hver sin vei"
     return "retningen: ingen slo ut"
 
 
@@ -320,7 +325,15 @@ def _steg(nr: int, side: str, tittel: str, **resten) -> dict:
     }
 
 
-def _innhold(nr: int, p: Parametre, demo: bool, eksempel: Eksempel | None, i_aar: int, aksjer_fra_start: int) -> Markup:
+def _innhold(
+    nr: int,
+    p: Parametre,
+    demo: bool,
+    eksempel: Eksempel | None,
+    i_aar: int,
+    aksjer_fra_start: int,
+    har_stjerne: bool = False,
+) -> Markup:
     """Teksten i steg nr, ordrett fra delene, med verdiene fra appen."""
     terskel_til = [tall(n, "heltall") for n in range(p.terskel, ANTALL_SJEKKER + 1)]
     to_eller_tre = " eller ".join(terskel_til) + f" av {ANTALL_SJEKKER}"
@@ -331,7 +344,7 @@ def _innhold(nr: int, p: Parametre, demo: bool, eksempel: Eksempel | None, i_aar
     navn = eksempel.navn if eksempel else ""
 
     if nr == 1:
-        reserve = KVOTE - TAK - INDEKSKALL
+        reserve = KVOTE - TAK * KALL_PER_AKSJE - INDEKSKALL
         graa = (
             f"Kursene kommer fra EODHD, en tjeneste for børsdata. Gratisversjonen gir {KVOTE} kall om dagen: "
             f"{TAK} aksjer, {INDEKSKALL} til hovedindeksen og {reserve} i reserve. Du velger blant aksjene på "
@@ -394,7 +407,8 @@ def _innhold(nr: int, p: Parametre, demo: bool, eksempel: Eksempel | None, i_aar
             [
                 avsnitt(
                     Markup(
-                        "Trykk på ? ved en overskrift for å få en forklaring. Her er hjelpen for Signalstyrke "
+                        'Trykk på <span class="hjelpeknapp omvisning-sp">?</span> ved en overskrift for å få en '
+                        "forklaring. Her er hjelpen for Signalstyrke "
                         'åpnet<span class="bare-bred"> til venstre</span>.'
                     )
                 ),
@@ -426,6 +440,7 @@ def _innhold(nr: int, p: Parametre, demo: bool, eksempel: Eksempel | None, i_aar
                     rad(
                         Markup('<span class="omvisning-strek"></span>{}').format(merke("Skilte seg ut")),
                         f"{to_eller_tre} står øverst, med gul strek til venstre",
+                        krever="#aksjene tr.utslag",
                     ),
                     rad(
                         merke("★", "omvisning-stjerne merket"),
@@ -538,8 +553,9 @@ def _innhold(nr: int, p: Parametre, demo: bool, eksempel: Eksempel | None, i_aar
                     rad(Markup('<span class="omvisning-stiplet"></span>'), "hovedindeksen"),
                     rad(Markup('<span class="omvisning-nullstrek"></span>'), f"{tall(0, 'grense')}, ingen endring"),
                     rad(
-                        merke(eksempel.symbol if eksempel else "", "omvisning-etikett"),
+                        merke(eksempel.symbol if eksempel else "", "etikett omvisning-etikett"),
                         "trykk på merket over en søyle for å gå rett til aksjen",
+                        krever=f'.etiketter a.etikett[aria-label$="({eksempel.symbol if eksempel else ""})"]',
                     ),
                 ),
                 avsnitt(
@@ -665,9 +681,9 @@ def _innhold(nr: int, p: Parametre, demo: bool, eksempel: Eksempel | None, i_aar
             [
                 rader(
                     rad(
-                        klon("#signalet-dag-for-dag li.dag:not(.tom):not(.utenfor):not(.ettertid)"),
+                        klon("#signalet-dag-for-dag li.dag:not(.tom):not(.utenfor):not(.ettertid):has(.retningspille)"),
                         "hver børsdag: retningen, de tre merkene og signalstyrken. Trykk på en dag for hele siden den dagen.",
-                        krever="#signalet-dag-for-dag li.dag:not(.tom):not(.utenfor):not(.ettertid)",
+                        krever="#signalet-dag-for-dag li.dag:not(.tom):not(.utenfor):not(.ettertid):has(.retningspille)",
                     ),
                     rad(
                         klon("#signalet-dag-for-dag li.dag.ettertid"),
@@ -715,7 +731,8 @@ def _innhold(nr: int, p: Parametre, demo: bool, eksempel: Eksempel | None, i_aar
             notatkort = Markup(
                 '<div class="omvisning-notatkort"><p class="notatlinje">{} {} {}</p>'
                 '<p class="notattekst">Skilte seg ikke ut, men vil følge med.</p>'
-                '<p><span class="etterpaa-tittel">Etterpå</span> –</p>'
+                '<p><span class="etterpaa-tittel">Etterpå</span> Ingen børsdager med kurs etter notatdagen '
+                "ennå.</p>"
                 '<p><span class="etterpaa-tittel">Signalet nå:</span> {} {}</p></div>'
             ).format(
                 _dagen(eksempel.dag, i_aar),
@@ -730,11 +747,7 @@ def _innhold(nr: int, p: Parametre, demo: bool, eksempel: Eksempel | None, i_aar
                 notatkort,
                 rader(
                     rad(knapp("Lagre notatet"), "lagrer teksten med dato og signal for dagen siden viser"),
-                    rad(
-                        knapp(LAGRE_OG_FOELG),
-                        "lagrer og setter stjerne i Min liste",
-                        krever='#mine-notater button[name="foelg"]',
-                    ),
+                    *([] if har_stjerne else [rad(knapp(LAGRE_OG_FOELG), "lagrer og setter stjerne i Min liste")]),
                     rad(knapp("Legg til"), "ny linje med dato i samme kort"),
                 ),
                 graatt("Ett kort per aksje. Slett fjerner hele kortet. Notatene lagres bare på denne maskinen."),
@@ -772,7 +785,7 @@ def _alle_stegene(eksempel: Eksempel | None) -> list[dict]:
             "oversikt",
             "Tabellen: alle aksjene",
             anker=["#aksjetoppen", "#aksjene"],
-            ringer=["1:#aksjene tr.utslag td.selskap"],
+            ringer=["1:strek:#aksjene tr.utslag td.selskap"],
             adresse=ADRESSE_OVERSIKT,
         ),
         _steg(
@@ -838,8 +851,13 @@ def _alle_stegene(eksempel: Eksempel | None) -> list[dict]:
             ],
         ),
         _steg(18, "aksje", "Vil du vite hva som skjer i selskapet?", anker=["p.investorboble a"]),
-        _steg(19, "investorside", "Slik ser det ut i demoen", anker=["main h1"]),
-        _steg(20, "aksje", "Notatene: skriv ned hva du tenker", anker=["#mine-notater"]),
+        _steg(19, "investorside", "Slik ser det ut i demoen", anker=["main header.selskap"]),
+        _steg(
+            20,
+            "aksje",
+            "Notatene: skriv ned hva du tenker",
+            anker=["#mine-notater li.notatkort", "#mine-notater form.nytt-notat"],
+        ),
         _steg(21, "aksje", "Veien tilbake", anker=["a.tilbake"]),
     ]
 
@@ -864,6 +882,7 @@ def omvisningen(
     eksempel: Eksempel | None = None,
     i_aar: int | None = None,
     aksjer_fra_start: int | None = None,
+    har_stjerne: bool = False,
 ) -> list[dict]:
     """Stegene i omvisningen for versjonen: 21 i demoen og 20 i den ekte
     (steg 19 bare i demoen), uten stegene om notatene med «Notater» av.
@@ -881,7 +900,7 @@ def omvisningen(
         if nr > SISTE_STEG or (nr in BARE_I_DEMOEN and not demo) or (nr in OM_NOTATENE and not notater):
             continue
         if steg["side"] == side:
-            steg["html"] = str(_innhold(nr, p, demo, eksempel, i_aar, aksjer_fra_start))
+            steg["html"] = str(_innhold(nr, p, demo, eksempel, i_aar, aksjer_fra_start, har_stjerne))
         ut.append(steg)
     return ut
 

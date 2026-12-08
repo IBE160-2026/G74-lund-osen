@@ -633,7 +633,7 @@ def _utenfor_maalingen():
 
 def _lista_er_full() -> bool:
     """Story 8.35 (gruppens svar 07.12 kl. 21:00): sann når appen følger
-    TAK aksjer, så steget «Følg en aksje» i omvisningen har teksten siden
+    TAK aksjer, så steg 27 i omvisningen (PR 2 av 8.37c) har teksten siden
     viser (valg.FULL). Bare lesing, og bare på rutene som leser basen."""
     if request.endpoint not in _RUTER_MED_BASE:
         return False
@@ -662,15 +662,17 @@ def _omvisningen():
         side=side,
         eksempel=eksempel,
         i_aar=idag().year,
+        har_stjerne=bool(g.get("omvisning_har_stjerne")),
     )
     ut = {"steg": steg, "hopp": None, "aksjen": "", "side": side}
     if side == "oversikt" and g.get("omvisning_paa_oversikten"):
-        har_investor = bool(eksempel) and (
-            demoside(eksempel.symbol) is not None if demo else bool(investorside(eksempel.symbol))
-        )
-        ut["hopp"] = hopp(eksempel, har_investor)
+        # Gjennomgangen av PR 1 (ECH12): investorsiden regnes av aksjen
+        # omvisningen går til, også når den er uten vurdering. (BL11): adressen
+        # kodes, så den er lik den nettleseren viser.
         symbol = eksempel.symbol if eksempel else g.get("omvisning_foerste", "")
-        ut["aksjen"] = f"/aksje/{symbol}" if symbol else ""
+        har_investor = bool(symbol) and (demoside(symbol) is not None if demo else bool(investorside(symbol)))
+        ut["hopp"] = hopp(eksempel, har_investor)
+        ut["aksjen"] = f"/aksje/{quote(symbol, safe='')}" if symbol else ""
     return {"omvisning": ut}
 
 
@@ -1351,7 +1353,12 @@ def _tabellsiden(aktiv: str):
     g.omvisning_side = aktiv
     if not i_lista and not bare_min and not sortering and not annen_dag and (valg is None or valg.periode == SISTE):
         g.omvisning_paa_oversikten = True
-        foerste = next((rad for rad in (*skilte_seg_ut, *oevrige) if rad.vurdering is not None), None)
+        # Gjennomgangen av PR 1 (BL15): steg 2 sier «fra siste børsdag», så en
+        # aksje som henger en dag etter, er ikke eksempelet.
+        foerste = next(
+            (rad for rad in (*skilte_seg_ut, *oevrige) if rad.vurdering is not None and rad.dato == siste_dagen),
+            None,
+        )
         g.omvisning_eksempel = eksempel_fra(foerste) if foerste else None
         alle_radene = (*skilte_seg_ut, *oevrige, *mangler)
         g.omvisning_foerste = alle_radene[0].aksje.symbol if alle_radene else ""
@@ -1566,6 +1573,8 @@ def aksjedetalj(symbol: str):
         if venter is None:
             abort(404)
         g.notatpanel_aksje = {"symbol": venter.symbol, "navn": venter.navn, "uten_kurser": True}
+        # Gjennomgangen av PR 1 (ECH12): siden er aksjesiden i omvisningen.
+        g.omvisning_side = "aksje"
         return render_template(
             "aksje_uten_kurser.html",
             aksje=venter,
@@ -1596,6 +1605,8 @@ def aksjedetalj(symbol: str):
         # Story 8.27, gjennomgangen (ECH3): panelet sier at aksjen ikke har
         # kurser, i stedet for å by fram valget.
         g.notatpanel_aksje = {"symbol": post.aksje.symbol, "navn": post.aksje.navn, "uten_kurser": True}
+        # Gjennomgangen av PR 1 (ECH12): siden er aksjesiden i omvisningen.
+        g.omvisning_side = "aksje"
         # Story 3.4h (spørsmål 5): boblen nederst også her.
         return render_template(
             "aksje_uten_kurser.html",
@@ -1693,6 +1704,9 @@ def aksjedetalj(symbol: str):
     # Story 8.37c: omvisningen bruker aksjen på siden som eksempelet.
     g.omvisning_side = "aksje"
     g.omvisning_eksempel = eksempel_fra(detalj)
+    # Gjennomgangen av PR 1 (AKF9): «Lagre og følg med» vises ikke når aksjen
+    # alt har stjerne (10b).
+    g.omvisning_har_stjerne = post.aksje.symbol in _merkede()
     svar = app.make_response(
         render_template(
             "aksje.html",

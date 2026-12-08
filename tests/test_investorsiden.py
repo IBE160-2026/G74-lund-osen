@@ -336,7 +336,7 @@ def test_ingen_kode_i_src_kaller_adressene():
         "from kursdata import Aksje, Kursleser, investorside",
         # Story 8.37c: omvisningen hopper over steg 18 og 19 når eksempelet ikke
         # har en investorside (spørsmål 16). Den bruker ikke adressen.
-        "demoside(eksempel.symbol) is not None if demo else bool(investorside(eksempel.symbol))",
+        "har_investor = bool(symbol) and (demoside(symbol) is not None if demo else bool(investorside(symbol)))",
         # Story 8.34: også for siden til en aksje som venter på hentingen.
         "investorside=investorside(venter.symbol),",
         "investorside=investorside(post.aksje.symbol),",
