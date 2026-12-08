@@ -250,6 +250,14 @@ class TestSlett:
         svar = klient.post(f"/aksje/{AKSJE}/notat/slett", data={"id": aapent, "bekreftet": "1"})
         assert svar.status_code == 303
         assert [rad[0] for rad in _rader(demobase)] == [solgt]
+        # Gjennomgangen (TH2, spørsmål 26): regelen notat_slett_tenkt_kjoep fra 0012 sletter
+        # raden for kjøpet med notatet, og bare den. Slik er det til 8.37b: akseptkriterium 30
+        # snur påstanden når 0017 fjerner regelen, og da står begge radene.
+        c = sqlite3.connect(demobase)
+        try:
+            assert c.execute("SELECT notat FROM tenkt_kjoep ORDER BY notat").fetchall() == [(solgt,)]
+        finally:
+            c.close()
 
 
 class TestInnstillinger:
@@ -292,7 +300,12 @@ class TestBasenOgKoden:
         assert len(foer) == 2
         for adresse in (f"/aksje/{AKSJE}", "/min-liste", "/", "/innstillinger", f"/folg?bytt={AKSJE}"):
             assert klient.get(adresse).status_code == 200, adresse
-        klient.post("/innstillinger", data={"navn": "vis_notater", "til": "av"})
+        # Gjennomgangen (TH3): bryteren «Notater» slås faktisk av, og sidene hentes uten notatene.
+        assert klient.post("/innstillinger", data={"navn": "vis_notater", "til": "av"}).status_code == 303
+        for adresse in (f"/aksje/{AKSJE}", "/min-liste"):
+            svar = klient.get(adresse)
+            assert svar.status_code == 200, adresse
+            assert 'id="mine-notater"' not in svar.data.decode("utf-8"), adresse
         _notat(klient, demobase, AKSJE, dag="2026-10-09", tekst="nytt")
         assert _rader(demobase, "tenkt_kjoep") == foer
 
