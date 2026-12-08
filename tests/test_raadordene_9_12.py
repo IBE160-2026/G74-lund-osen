@@ -27,8 +27,9 @@ import dataclasses
 import re
 from pathlib import Path
 
-from hjelpetekster import hjelpetekster, omvisningen, rundturer
+from hjelpetekster import hjelpetekster
 from ki_kontroll import _RAAD
+from omvisning import omvisningen
 
 ROT = Path(__file__).resolve().parent.parent
 MALENE = ROT / "src" / "templates"
@@ -44,8 +45,11 @@ IKKE_FORAN = re.compile(r"\bikke\b", re.IGNORECASE)
 # i løpende tekst stoppes.
 KNAPPENAVN = ("Lagre og følg med",)
 _NAVNENE = "|".join(re.escape(k) for k in KNAPPENAVN)
+# Story 8.37c (gruppens svar 08.12 kl. 22:20): også knappen tegnet som merke i
+# omvisningen (omvisning.knapp), med det samme navnet.
 _KNAPPENAVN = re.compile(
     rf"<button\b[^<>]*>\s*({_NAVNENE})\s*</button>"
+    rf'|<span class="omvisning-knapp">\s*({_NAVNENE})\s*</span>'
     rf'|<input\b(?=[^<>]*\btype="(?:submit|button)")[^<>]*\bvalue="({_NAVNENE})"[^<>]*>'
 )
 # En streng i «"…"» eller «'…'» i {{ }} i en mal.
@@ -90,8 +94,10 @@ def _tekster(obj, sti: str):
 def alle_tekstene() -> list[tuple[str, str]]:
     """Hver tekst brukeren kan se, med hvor den står."""
     ut = list(_tekster(hjelpetekster(), "hjelpetekster"))
-    ut += _tekster(rundturer(), "rundturer")
-    ut += _tekster(omvisningen(), "omvisningen")
+    # Story 8.37c: stegene med teksten for hver side, i demoen og i den ekte.
+    for side in ("oversikt", "aksje", "investorside"):
+        for demo in (True, False):
+            ut += _tekster(omvisningen(side=side, demo=demo), f"omvisningen[{side}]")
     for mal in sorted(MALENE.glob("*.html")):
         ut.append((f"templates/{mal.name}", _synlig_i_malen(mal.read_text(encoding="utf-8"))))
     ut.append(("static/hjelp.js", _strengene_i_js(HJELP_JS.read_text(encoding="utf-8"))))
@@ -132,7 +138,9 @@ def test_alle_malene_og_omvisningen_er_med():
     stiene = {sti for sti, _ in alle_tekstene()}
     assert {f"templates/{m.name}" for m in MALENE.glob("*.html")} <= stiene
     assert any(s.startswith("omvisningen") for s in stiene)
-    assert any(s.startswith("rundturer") for s in stiene)
+    # Story 8.37c: teksten i stegene på oversikten og aksjesiden er med.
+    assert any(s.startswith("omvisningen[oversikt]") and s.endswith("[html]") for s in stiene)
+    assert any(s.startswith("omvisningen[aksje]") and s.endswith("[html]") for s in stiene)
     assert sum(s.startswith("hjelpetekster") for s in stiene) > 20
 
 
@@ -162,6 +170,10 @@ def test_et_raad_stoppes_og_unntakene_er_smale():
     assert raadene("<button>Følg med</button>")
     assert raadene('<input type="text" value="Lagre og følg med">')
     assert raadene('<a href="/" title="Lagre og følg med">Min liste</a>')
+    # Story 8.37c (gruppens svar 08.12 kl. 22:20): knappen tegnet som merke i
+    # omvisningen er unntatt, men ikke en annen span med de samme ordene.
+    assert raadene('<span class="omvisning-knapp">Lagre og følg med</span>') == []
+    assert raadene('<span class="merket">Lagre og følg med</span>')
     assert raadene("<button>lagre og følg med</button>")
 
 

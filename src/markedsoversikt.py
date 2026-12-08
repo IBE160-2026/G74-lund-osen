@@ -607,8 +607,10 @@ def del_i_to(rader: list[Rad]) -> tuple[list[Rad], list[Rad]]:
 
 # Story 8.15: kolonnene som kan sorteres ved klikk, med navnet i linja over
 # tabellen («Sortert på endring, synkende») og retningen ved første klikk.
-# Svar 1: synkende først, størst først. Svar 2: Retning er en gruppering i
-# alfabetisk rekkefølge, A til Å først, ikke en rangering (NFR-06).
+# Svar 1: synkende først, størst først. Svar 2 (8.15) ga Retning i alfabetisk
+# rekkefølge. Story 8.37c (del 2, steg 8; gruppens svar 07.12 kl. 10:20, rådet
+# anbefalte det): Positiv, Blandet, Negativ, Ingen, med Positiv først ved
+# første klikk. Ukjent står sist i begge retninger, som før (FR-102).
 # Story 8.15b (gruppens svar 18.10 kl. 22:06): Selskap sorteres A til Å
 # først, i den norske rekkefølgen fra _navn.
 SYNKENDE = "synkende"
@@ -620,7 +622,7 @@ SORTERBARE: dict[str, tuple[str, str]] = {
     "signal": ("signalstyrke", SYNKENDE),
     "retning": ("retning", STIGENDE),
 }
-RETNINGSGRUPPER = tuple(sorted((POSITIV, NEGATIV, BLANDET, INGEN)))
+RETNINGSGRUPPER = (POSITIV, BLANDET, NEGATIV, INGEN)
 
 
 @dataclass(frozen=True)
@@ -661,7 +663,7 @@ def neste_orden(kolonne: str, valgt: Sortering | None) -> str:
 
 def _verdi(rad: Rad, kolonne: str) -> float | int | str | None:
     """Verdien raden sorteres på, eller None når den mangler. Endring er i
-    prosent med fortegn (FR-101, svar 1). Retning er plassen i alfabetet, og
+    prosent med fortegn (FR-101, svar 1). Retning er plassen i RETNINGSGRUPPER, og
     Ukjent har ingen. Selskap er navnet i norsk rekkefølge (story 8.15b)."""
     if kolonne == "selskap":
         return _navn(rad)

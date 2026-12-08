@@ -11,8 +11,6 @@ _bmad-output/implementation-artifacts/spec-8-19-neste-henting-i-stripa.md.
 """
 
 import dataclasses
-import html as html_modul
-import json
 import re
 import shutil
 from datetime import date, datetime, time, timedelta, timezone
@@ -25,7 +23,6 @@ import app as app_modul
 import boersdag
 import demo
 import fetch_prices
-import hjelpetekster as ht
 from boersdag import TIDSGRENSE, neste_henting
 from hjelpetekster import hjelpetekster
 from kursdata import Kursrad
@@ -210,133 +207,5 @@ class TestHjelpen:
         assert "Det sier ikke at en henting kommer" in hjelp and "Demoen henter ikke og viser det ikke." in hjelp
 
 
-# --- Spørsmål 8 (tillegg 2): omvisningen forklarer linja ---------------------
-
-
-def _rundturen(side: str) -> list[dict]:
-    treff = re.search(r'<button type="button" class="sideknapp vis-meg-rundt" data-steg="([^"]*)" hidden>', side)
-    assert treff, "ingen «Vis meg rundt»"
-    return json.loads(html_modul.unescape(treff.group(1)))
-
-
-def _omvisningen(side: str) -> list[dict]:
-    treff = re.search(r'<div id="omvisning" hidden data-side="[^"]*" data-steg="([^"]*)"></div>', side)
-    assert treff, "ingen omvisning"
-    return json.loads(html_modul.unescape(treff.group(1)))
-
-
-def _dagen(steg: list[dict]) -> dict:
-    return next(s for s in steg if s["tittel"] == "Dagen og perioden" and s.get("side", "oversikt") == "oversikt")
-
-
-class TestOmvisningenOmLinja:
-    def test_den_ekte_versjonen_peker_paa_linja(self, klient, monkeypatch):
-        """Ville feilet hvis steget om dagen ikke sa hva linja bak
-        «Oppdatert» betyr, eller ikke merket linja, i «Vis meg rundt» og i
-        omvisningen."""
-        monkeypatch.setattr(app_modul, "naa", lambda: kl(11, 2, 15).astimezone(timezone.utc))
-        monter(monkeypatch, snapshot({"EQNR": serie([100.0] * 61)}))
-        html = klient.get("/").get_data(as_text=True)
-        for steg in (_dagen(_rundturen(html)), _dagen(_omvisningen(html))):
-            assert steg["tekst"].endswith(ht.NESTE_HENTING_STEGET), steg
-            assert steg["anker"] == "velg-dag" and steg["ogsaa"] == ht.NESTE_HENTING_ANKER
-        # Linja steget merker, finnes én gang.
-        assert len(re.findall(rf'(?<![\w-])id="{ht.NESTE_HENTING_ANKER}"', html)) == 1
-
-    def test_demoen_sier_at_den_ikke_henter(self, tmp_path, monkeypatch):
-        """Ville feilet hvis demoen sa at linja står øverst, pekte på en linje
-        den ikke har, eller ikke sa at den ikke henter."""
-        html = _demoklient(tmp_path, monkeypatch).get("/").get_data(as_text=True)
-        for steg in (_dagen(_rundturen(html)), _dagen(_omvisningen(html))):
-            assert steg["tekst"].endswith(ht.NESTE_HENTING_STEGET_DEMO), steg
-            assert "demoen henter ikke" in steg["tekst"] and "Den ekte versjonen viser" in steg["tekst"]
-            assert steg["ogsaa"] == ""
-
-    def test_hjelpen_sier_det_samme_i_begge_versjonene(self, klient, tmp_path, monkeypatch):
-        """Ville feilet hvis vinduet ved «Oppdatert» hadde en annen tekst om
-        linja i demoen enn i den ekte versjonen."""
-        tekst = html_modul.escape(hjelpetekster()["neste_henting"].tekst, quote=False)
-        monkeypatch.setattr(app_modul, "naa", lambda: kl(11, 2, 15).astimezone(timezone.utc))
-        monter(monkeypatch, snapshot({"EQNR": serie([100.0] * 61)}))
-        assert tekst in klient.get("/").get_data(as_text=True)
-        assert tekst in _demoklient(tmp_path, monkeypatch).get("/").get_data(as_text=True)
-
-    @pytest.mark.parametrize("demo_", [False, True])
-    def test_ingen_side_har_mer_enn_sju_steg(self, demo_):
-        """Ville feilet hvis setningen om linja ble et eget steg, så
-        oversikten fikk åtte, eller et steg fikk over 50 ord."""
-        assert ht.MAKS_STEG == 7
-        for side, steg in ht.rundturer(demo=demo_).items():
-            assert len(steg) <= 7, side
-            for s in steg:
-                assert len(re.findall(r"\w+", f"{s.tittel} {s.tekst}")) <= 50, (side, s.tittel)
-
-    def test_bare_steget_om_dagen_er_ulikt(self):
-        """Ville feilet hvis demoen og den ekte versjonen hadde ulik omvisning
-        i noe annet enn steget om dagen på oversikten, steget for «Mine
-        notater», som har linja om demoen fra 8.27, og steget «Børsdagen kort
-        fortalt», som fra 8.35 sier at noen av tekstene i demoen er skrevet
-        for hånd (gruppens svar 07.12 kl. 20:55). Steget «Følg en aksje» har
-        ingen egen variant for demoen (svaret kl. 21:00)."""
-        ekte, demoen = ht.omvisningen(), ht.omvisningen(demo=True)
-        ulike = [(e["side"], e["tittel"]) for e, m in zip(ekte, demoen, strict=True) if e != m]
-        assert ulike == [
-            ("oversikt", "Dagen og perioden"),
-            ("oversikt", "Børsdagen kort fortalt"),
-            ("min_liste", "Mine notater"),
-        ]
-
-    def test_skriptet_merker_linja_og_fjerner_merket(self):
-        """Ville feilet hvis hjelp.js ikke merket den andre delen, eller lot
-        merket stå etter steget."""
-        skriptet = (ROT / "src" / "static" / "hjelp.js").read_text(encoding="utf-8")
-        assert "document.getElementById(s.ogsaa)" in skriptet
-        assert 'ogsaaMerket.classList.remove("omvisning-merket")' in skriptet
-        assert "ogsaa: s.ogsaa" in skriptet
-        # Linja står over dagvalget, så det rulles til den, og begge vises.
-        assert 'oeverst.scrollIntoView({ block: "start" })' in skriptet
-
-
-# --- Spørsmål 9 (tillegg 3): fire ting i omvisningen -------------------------
-
-
-class TestOmvisningenTillegg3:
-    def _alle(self) -> dict[str, list[str]]:
-        alle: dict[str, list[str]] = {}
-        for steg in ht.rundturer().values():
-            for s in steg:
-                alle.setdefault(s.tittel, []).append(s.tekst)
-        return alle
-
-    def test_signalstyrken_nevner_de_tre_sjekkene(self):
-        """Ville feilet hvis «Signalstyrken» ikke nevnte trend, bevegelse og
-        interesse (T, B og I)."""
-        for tekst in self._alle()["Signalstyrken"]:
-            for ord_ in ("trend", "bevegelse", "interesse", "(T, B og I)", "+1, 0 eller -1"):
-                assert ord_ in tekst, ord_
-
-    def test_retningen_har_blandet_og_ikke_et_raad(self):
-        """Ville feilet hvis «Blandet» sto under «Signalstyrken» og ikke
-        under «Retningen», eller «Retningen» ikke sa at den ikke er et råd
-        (NFR-06)."""
-        alle = self._alle()
-        for tekst in alle["Retningen"]:
-            assert "Blandet" in tekst and "ikke et råd" in tekst
-        for tekst in alle["Signalstyrken"]:
-            assert "Blandet" not in tekst
-
-    def test_de_to_ki_stegene_har_ulik_tekst(self):
-        """Ville feilet hvis «Signalet forklart» hadde den samme teksten som
-        «Børsdagen kort fortalt»."""
-        alle = self._alle()
-        forklart, kort = alle["Signalet forklart"][0], alle["Børsdagen kort fortalt"][0]
-        assert forklart != kort
-        assert forklart.startswith("Først appens egne setninger")
-        assert "«Laget av KI»" in forklart and "prikket strek" in forklart
-
-    def test_smaatingene(self):
-        """Ville feilet hvis «Hovedindeksen» eller «Dag for dag» manglet
-        ordene fra tillegget."""
-        alle = self._alle()
-        assert "den stiplede linja er hovedindeksen" in alle["Hovedindeksen"][0]
-        assert "lagret hver børsdag og aldri regnet på nytt" in alle["Dag for dag"][0]
+# Story 8.37c: stegene om linja bak «Oppdatert» var i den gamle omvisningen
+# (8.19, tillegg 2 og 3), som er erstattet. Den nye omvisningen har ikke det steget.

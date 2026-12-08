@@ -64,7 +64,7 @@ from boersometer import (
 )
 from dagene import foerste_dag_i_rekka, lag_dagsbilde, setning_om_dagene, setning_om_samme_dag, tell_dagene
 from dagsgrunnlag import dagsgrunnlag, min_liste_linje, vanlig_fra
-from demo import DEMOKOMMANDO, DEMOKOMMANDO_DOCKER, STARTDAG, gammel_demobase
+from demo import DEMOKOMMANDO, DEMOKOMMANDO_DOCKER, DEMOUNIVERS, STARTDAG, gammel_demobase
 from etterpaa import bygg_kortet
 from graf import LAPPBREDDE, LAPPHOYDE, bygg_graf
 from historikk import (
@@ -84,8 +84,6 @@ from hjelpetekster import (
     UTEN_KURSER_HVORFOR,
     Hjelp,
     hjelpetekster,
-    omvisningen,
-    rundturer,
 )
 from hovedindeks import Hovedindeksvisning, bygg_hovedindeks, er_bedre, valgt_indeks
 from investorsider import demoside, eodhd_demoside
@@ -111,7 +109,7 @@ from ki_visning import (
     prikkede_tall,
 )
 from kilogg import Emne, UgyldigKIRad
-from kursdata import Aksje, Kursleser, investorside
+from kursdata import AKSJEUNIVERS, Aksje, Kursleser, investorside
 from lagring_sqlite import (
     DEMOMERKE,
     SqliteIndekslager,
@@ -157,6 +155,7 @@ from markedsoversikt import (
 from migrering import MigrasjonsFeil
 from minliste import UkjentAksje
 from notater import MAKS_TEGN, HarKort, LikTekst, UgyldigNotat
+from omvisning import SLIK_LESER, Eksempel, eksempel_fra, hopp, omvisningen
 from oversiktsdata import Oversiktsleser
 from perioder import (
     AKSEMERKER,
@@ -644,23 +643,36 @@ def _lista_er_full() -> bool:
 
 @app.context_processor
 def _omvisningen():
-    """Story 8.25: stegene i «Spill av omvisningen», på hver side, som
-    «Vis meg rundt»: borte når «Vis hjelp» er av i Innstillinger. Bare
-    lesing, og lik i demoen og i den ekte versjonen."""
+    """Story 8.37c: stegene i omvisningen på hver side, som skriptet leser.
+    Borte når «Vis hjelp» er av i Innstillinger (FR-109). Stegene på siden
+    som vises, får teksten, med eksempelet rutene har satt: den øverste
+    aksjen i tabellen på oversikten (index), eller aksjen på aksjesiden
+    (aksje). På oversikten står også hvilke steg eksempelet hopper over, og
+    adressen til aksjesiden. Bare lesing, og ingen kall."""
     valgene = innstillinger.les(g.get("tilkobling"))
     if not valgene[innstillinger.VIS_HJELP]:
         return {"omvisning": None}
-    # Story 8.19 (spørsmål 8): steget om dagen er ulikt i demoen.
-    # Story 8.27 (spørsmål 13): steget for «Mine notater» bare med «Notater»
-    # på, og med linja om demoen i demoen.
-    return {
-        "omvisning": omvisningen(
-            STANDARD,
-            notater=valgene[innstillinger.VIS_NOTATER],
-            demo=bool(g.get("eksempeltall", False)),
-            full=_lista_er_full(),
+    demo = bool(g.get("eksempeltall", False))
+    eksempel: Eksempel | None = g.get("omvisning_eksempel")
+    side = g.get("omvisning_side") or ""
+    steg = omvisningen(
+        STANDARD,
+        notater=valgene[innstillinger.VIS_NOTATER],
+        demo=demo,
+        side=side,
+        eksempel=eksempel,
+        i_aar=idag().year,
+        aksjer_fra_start=len(DEMOUNIVERS) if demo else len(AKSJEUNIVERS),
+    )
+    ut = {"steg": steg, "hopp": None, "aksjen": "", "side": side}
+    if side == "oversikt" and g.get("omvisning_paa_oversikten"):
+        har_investor = bool(eksempel) and (
+            demoside(eksempel.symbol) is not None if demo else bool(investorside(eksempel.symbol))
         )
-    }
+        ut["hopp"] = hopp(eksempel, har_investor)
+        symbol = eksempel.symbol if eksempel else g.get("omvisning_foerste", "")
+        ut["aksjen"] = f"/aksje/{symbol}" if symbol else ""
+    return {"omvisning": ut}
 
 
 @app.context_processor
@@ -683,14 +695,9 @@ def _hjelp():
     antall_sjekker er «3» i «N av 3» (story 8.0c), fra samme sted som hjelpen."""
     return {
         "hjelp": Hjelp(hjelpetekster(STANDARD)),
-        # Story 8.9: stegene i «Vis meg rundt», fra samme fil. Story 8.27:
-        # med steget for «Mine notater» bare når «Notater» er på.
-        "rundturer": rundturer(
-            STANDARD,
-            notater=innstillinger.les(g.get("tilkobling"))[innstillinger.VIS_NOTATER],
-            demo=bool(g.get("eksempeltall", False)),
-            full=_lista_er_full(),
-        ),
+        # Story 8.37c: navnet på boksen på oversikten, likt i malen og i
+        # omvisningen (gruppens svar 08.12 kl. 16:55).
+        "slik_leser": SLIK_LESER,
         "parametre": STANDARD,
         "antall_sjekker": ANTALL_SJEKKER,
         "blandet": BLANDET,
@@ -1340,6 +1347,15 @@ def _tabellsiden(aktiv: str):
     else:
         maalte = maalte_aksjer([serier.get(post.aksje.symbol, []) for post in poster], siste_dagen, len(venter))
 
+    # Story 8.37c: siden omvisningen står på, og på oversikten uten valg
+    # eksempelet: den øverste aksjen med en vurdering i tabellen (spørsmål 2).
+    g.omvisning_side = aktiv
+    if not i_lista and not bare_min and not sortering and not annen_dag and (valg is None or valg.periode == SISTE):
+        g.omvisning_paa_oversikten = True
+        foerste = next((rad for rad in (*skilte_seg_ut, *oevrige) if rad.vurdering is not None), None)
+        g.omvisning_eksempel = eksempel_fra(foerste) if foerste else None
+        alle_radene = (*skilte_seg_ut, *oevrige, *mangler)
+        g.omvisning_foerste = alle_radene[0].aksje.symbol if alle_radene else ""
     return render_template(
         "index.html",
         # Story 8.21 (tillegget kl. 14:44): alle notatene samlet nederst i Min
@@ -1675,6 +1691,9 @@ def aksjedetalj(symbol: str):
         "tatt_ut": post.ut is not None,
         "vis": _visningen(valg, slutt, periode),
     }
+    # Story 8.37c: omvisningen bruker aksjen på siden som eksempelet.
+    g.omvisning_side = "aksje"
+    g.omvisning_eksempel = eksempel_fra(detalj)
     svar = app.make_response(
         render_template(
             "aksje.html",
@@ -2385,7 +2404,9 @@ def demoselskap(symbol: str):
     # Story 8.41 (svaret 08.12 kl. 17:44, spørsmål 6): og med hvor aksjesiden kom fra.
     g.kom_fra = _kom_fra()
     g.fra_aksje = g.kom_fra.adresse if g.kom_fra.kjent else None
-    return render_template("investorside.html", side=side, aktiv="aksje")
+    # Story 8.37c: steg 19 i omvisningen står på denne siden, bare i demoen.
+    g.omvisning_side = "investorside"
+    return render_template("investorside.html", side=side, aktiv="aksje", omvisning_side="investorside")
 
 
 def _vurderingene(post, til: date) -> dict | None:

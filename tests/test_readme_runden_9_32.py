@@ -133,11 +133,12 @@ def test_mobil_staar_bare_i_linja_om_bildene_fra_smal_skjerm():
     assert len(med_mobil) == 1 and med_mobil[0].startswith("Bildene fra smal skjerm"), med_mobil
     foerste_gang = [linje for linje in readme.splitlines() if linje.startswith("**Første gang**")]
     assert len(foerste_gang) == 1
-    # Resten av avsnittet står ordrett: det slutter med setningen før.
+    # Resten av avsnittet står ordrett: det slutter med setningen før. Story
+    # 8.37c: setningen om omvisningen er ny, og avtrykket er regnet på nytt.
     assert foerste_gang[0].endswith(
-        "«Spill av omvisningen» øverst viser alle sidene, og «Vis meg rundt» viser siden du står på."
+        "Første gang starter omvisningen av seg selv på oversikten, og «Omvisning» øverst starter den igjen."
     )
-    assert _avtrykk(foerste_gang[0]) == "88b459b518a85d07"
+    assert _avtrykk(foerste_gang[0]) == "d99f480b42e9da48"
 
 
 # --- «Med Docker» og «Designen» -----------------------------------------------
@@ -236,7 +237,8 @@ def test_avsnittene_under_knappene_staar_synlige_med_lenkene():
     assert "Hver side har «Vis meg rundt»" not in etter
     assert "Bare i den ekte versjonen tas endringer i lista i bruk" not in etter
     readme = _readme()
-    assert "«Vis meg rundt» viser siden du står på" in readme
+    # Story 8.37c: omvisningen står fortsatt et annet sted i README-en.
+    assert "«Omvisning» øverst viser appen ett steg om gangen" in readme
     assert "`uv run pytest --dokumentene`" in readme
     assert (
         "| Endringer i lista | Tas ikke i bruk, fordi demoen ikke henter | Tas i bruk ved hentingen etter kl. 22 |"

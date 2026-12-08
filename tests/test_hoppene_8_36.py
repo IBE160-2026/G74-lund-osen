@@ -24,7 +24,6 @@ from urllib.parse import urlsplit
 import pytest
 
 import app as app_modul
-from hjelpetekster import rundturer
 from test_ettertid_2_17 import demoen, ekte, stier  # noqa: F401  (fiksturene)
 from test_hjelpefeltet import NETTLESER, _kjoer
 
@@ -293,8 +292,8 @@ class TestAnkrene:
         aldri lukkes. Prøvd 07.12 ved å ta bort hver av de to </div>."""
         side = _side(ekte, adresse)
         tre = _tre(side)
-        steget = rundturer()["min_liste"][0]
-        assert steget.anker == DELEN
+        # Story 8.37c: «Vis meg rundt» og steget «Aksjene dine» er borte, men
+        # delen står, og den må fortsatt lukkes riktig.
         delen = _med_id(tre, DELEN)
         assert delen["tag"] == "div"
         assert _inni(_med_id(tre, ANKERET), DELEN)
@@ -311,26 +310,6 @@ class TestAnkrene:
             assert not _inni(utenfor, DELEN), (adresse, utenfor["tag"], utenfor["klasser"], utenfor["id"])
         uten_maler = re.sub(r"<template[ >].*?</template>", "", side, flags=re.DOTALL)
         assert len(re.findall(r"<div[ >]", uten_maler)) == uten_maler.count("</div>"), adresse
-
-    @VERSJONENE
-    def test_omvisningens_steg_aksjene_dine_har_knappene_og_tabellen(self, request, hvilken):
-        """AK6. Ville feilet hvis steget «Aksjene dine» i Min liste pekte på
-        bare tabellen, så ringen ikke tok med «Alle / Min liste», eller hvis
-        delen det peker på, også tok med det som står under tabellen."""
-        klient = request.getfixturevalue(hvilken)
-        _merk_tre(klient)
-        steget = rundturer()["min_liste"][0]
-        assert steget.tittel == "Aksjene dine"
-        for adresse in ("/min-liste", "/min-liste?vis=alle", "/min-liste?sorter=kurs&orden=stigende"):
-            tre = _tre(_side(klient, adresse))
-            delen = _med_id(tre, steget.anker)
-            for inni in (_finn(tre, "nav", "visvalg")[0], _med_id(tre, "aksjene"), _finn(tre, "h2", "aksjetittel")[0]):
-                assert _inni(inni, steget.anker), (adresse, inni["tag"], inni["klasser"])
-            for utenfor in ("perioden", "din-egen-liste"):
-                assert not _inni(_med_id(tre, utenfor), steget.anker), (adresse, utenfor)
-            assert delen["tag"] == "div"
-        # Oversikten: steget «Tabellen» peker på tabellen som før (spørsmål 4).
-        assert [s.anker for s in rundturer()["oversikt"] if s.tittel == "Tabellen"] == ["aksjene"]
 
     @VERSJONENE
     def test_hvert_anker_peker_paa_noe_som_finnes(self, request, hvilken):
@@ -488,41 +467,6 @@ class TestINettleseren:
             assert _helt_i_vinduet(r, "sortert"), (til, r)
             assert _loddrett_i_vinduet(r, "kolonnen"), (til, r)
             assert r["deler"]["kolonnen"][1] <= KOLONNEN_SENEST, (til, r)
-
-    @BREDDENE
-    @VERSJONENE
-    def test_ringen_i_omvisningen_tar_med_knappene(self, request, tmp_path, hvilken, bredde):
-        """AK6. Ville feilet hvis ringen i steget «Aksjene dine» bare gikk
-        rundt tabellen, eller hvis «Alle» og «Min liste» sto utenfor vinduet
-        når steget vises, ved 1280 eller 390 px."""
-        klient = request.getfixturevalue(hvilken)
-        _merk_tre(klient)
-        r = _kjoer(
-            _side(klient, "/min-liste?vis=alle"),
-            tmp_path,
-            bredde,
-            r"""
-            document.querySelector("button.vis-meg-rundt").click();
-            await vent(200);
-            const ring = document.querySelector(".omvisning-merket");
-            const nav = document.querySelector("nav.visvalg");
-            const b = nav.getBoundingClientRect(), g = ring ? ring.getBoundingClientRect() : null;
-            ferdig({tittel: (document.getElementById("omvisning-tittel") || {}).textContent || null,
-                    ringer: document.querySelectorAll(".omvisning-merket").length,
-                    knappene: !!ring && ring.contains(nav),
-                    tabellen: !!ring && ring.contains(document.querySelector(".tabellboks")),
-                    overskriften: !!ring && ring.contains(document.querySelector("h2.aksjetittel")),
-                    perioden: !!ring && ring.contains(document.getElementById("perioden")),
-                    nav: [b.top, b.bottom, b.left, b.right], ring: g ? [g.top, g.bottom] : null,
-                    hoeyde: innerHeight, vidde: document.documentElement.clientWidth});
-            """,
-        )
-        assert r["tittel"] == "Aksjene dine" and r["ringer"] == 1, r
-        assert r["knappene"] and r["tabellen"] and r["overskriften"] and not r["perioden"], r
-        topp, bunn, venstre, hoeyre = r["nav"]
-        assert topp >= 0 and bunn <= r["hoeyde"] and venstre >= 0 and hoeyre <= r["vidde"], r
-        # Ringen står øverst når delen er høyere enn vinduet.
-        assert r["ring"][0] >= 0, r
 
     @BREDDENE
     @VERSJONENE

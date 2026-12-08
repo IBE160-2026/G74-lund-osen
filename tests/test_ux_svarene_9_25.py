@@ -137,13 +137,6 @@ class TestE4Modellnavnet:
 class TestE5Ticker:
     """E5: «ticker» gjelder, som i søkefeltet og FR-415."""
 
-    def test_steget_ved_soekefeltet_sier_ticker(self):
-        """Ville feilet hvis steget sa «symbolet»."""
-        from hjelpetekster import rundturer
-
-        (steget,) = [s for s in rundturer()["folg"] if s.anker == "q"]
-        assert "ticker" in steget.tekst and "symbol" not in steget.tekst
-
     def test_ordlista_har_ordet(self):
         """Ville feilet hvis ordlista i PRD-en manglet «Ticker», eller
         endringsloggen ikke hadde en linje om det (regel 19)."""
@@ -155,29 +148,9 @@ class TestE5Ticker:
 
 
 class TestE6Notater:
-    """E6: omvisningen i Innstillinger har et steg for «Notater», som for
-    «Hjelp» og «KI-tekst»."""
-
-    def test_steget_finnes_etter_de_to_andre(self):
-        """Ville feilet hvis steget manglet, eller sto før «Hjelp» og
-        «KI-tekst»."""
-        from hjelpetekster import rundturer
-
-        ankrene = [s.anker for s in rundturer()["innstillinger"]]
-        assert ankrene[-3:] == ["hjelp-valget", "ki-valget", "notater-valget"]
-        (steget,) = [s for s in rundturer()["innstillinger"] if s.anker == "notater-valget"]
-        assert steget.tittel == "Notater"
-        assert "Av sletter ingenting." in steget.tekst
-
-    @pytest.mark.parametrize("demo", [False, True])
-    def test_steget_staar_ogsaa_med_notatene_av(self, demo):
-        """Gjennomgangen (BH2): bryteren står på siden også når notatene er
-        av, så steget gjør det også. Ville feilet hvis filteret for notatene
-        tok det bort."""
-        from hjelpetekster import rundturer
-
-        ankrene = [s.anker for s in rundturer(notater=False, demo=demo)["innstillinger"]]
-        assert "notater-valget" in ankrene
+    """E6: Innstillinger har kortet «Notater», som «Hjelp» og «KI-tekst».
+    Story 8.37c: stegene i den gamle omvisningen er erstattet; steg 29 i den
+    nye ringer de tre kortene (PR 2)."""
 
     def test_ankeret_finnes_paa_siden(self, demoen):
         """Ville feilet hvis steget pekte på noe siden ikke har."""

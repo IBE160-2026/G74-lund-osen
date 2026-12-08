@@ -4,16 +4,17 @@
 {% from "_brikker.html" import brikker, ettertid, retningspille -%}
 {% from "_perioder.html" import periodevalg with context -%}
 {% from "_notat.html" import notatet with context -%}
-{% from "_rundtur.html" import rundtur with context -%}
 {#- Story 8.15: navnet i kolonneraden er en lenke som sorterer, med en vinkel
     som SVG (pilene er bare for retning, designregler §4). Vinkelen viser
     retningen et klikk gir, eller den som gjelder når kolonnen er valgt.
     Dempet når kolonnen ikke er valgt, hvit når den er det (svar 4).
     Skjermleseren hører kolonnen og retningen, og linja over tabellen sier
-    det samme: «stigende (A til Å)» eller «synkende (Å til A)» for Retning
-    (svar 8), og for Selskap (story 8.15b). #}
+    det samme: «stigende (A til Å)» eller «synkende (Å til A)» for Selskap
+    (svar 8, story 8.15b). Story 8.37c (spørsmål 9, stående regel 08.12
+    kl. 21:43): Retning sorteres Positiv, Blandet, Negativ, Ingen, og sier
+    «(Positiv først)» eller «(Ingen først)». #}
 {% macro ordens_ord(kolonne, orden) -%}
-  {{- orden }}{% if kolonne in ("retning", "selskap") %} {{ "(A til Å)" if orden == "stigende" else "(Å til A)" }}{% endif -%}
+  {{- orden }}{% if kolonne == "selskap" %} {{ "(A til Å)" if orden == "stigende" else "(Å til A)" }}{% elif kolonne == "retning" %} {{ "(Positiv først)" if orden == "stigende" else "(Ingen først)" }}{% endif -%}
 {%- endmacro %}
 {% macro ariasort(kolonne) -%}
   {%- if sortering and sortering.kolonne == kolonne %} aria-sort="{{ 'descending' if sortering.orden == 'synkende' else 'ascending' }}"{% endif -%}
@@ -140,9 +141,6 @@
 {% block oppdatert_hjelp %}{% if rader and hentet %} {{ hjelpeknapp("hjelp-hentet", "Hjelp: oppdatert") }}{% endif %}{% endblock %}
 {% block tittel %}{% if aktiv == "min_liste" %}Min liste — OSE Signal{% else %}OSE Signal{% endif %}{% endblock %}
 {% block side %}side-oversikt{% endblock %}
-{#- Story 8.9: «Vis meg rundt», når siden har aksjer å vise. #}
-{#- Gjennomgangen (ECH4): Min liste bare med merkede aksjer. #}
-{% block rundtur %}{% if rader and (aktiv != "min_liste" or antall_merket) %}{{ rundtur("min_liste" if aktiv == "min_liste" else "oversikt") }}{% endif %}{% endblock %}
 {% block innhold %}
   {#- Story 8.23 (tillegg 2, gruppens svar kl. 14:53 og 14:59): når en endring
       i lista venter på hentingen etter kl. 22, står det øverst. Demoen henter
@@ -236,7 +234,7 @@
     {% set boers = "Demo Børs" if eksempeltall else "Oslo Børs" %}
 
     {#- Story 8.0e, PR 2: overskriften, innledningen, linja om «3 av 3» og
-        «Slik leser du tabellen». N og M telles fra radene, ukedagen er
+        «Slik leser du signalet» (story 8.37c, navnet fra omvisning.SLIK_LESER). N og M telles fra radene, ukedagen er
         datoen i linja under (svar 5; fra 8.34 tabellens siste dag, som
         tallene gjelder, gruppens svar 07.12 kl. 08:45), og tallene i teksten kommer fra
         Parametre og antall_sjekker. Uten en eneste vurdering staar ingen
@@ -253,7 +251,8 @@
         markedsoversikt.maalte_aksjer). #}
     {% set n = overskrift_ut|length %}
     <div class="topp-del">
-      <div>
+      {#- Story 8.37c: id-en er ankeret steg 4 i omvisningen ringer. #}
+      <div id="dagen-kort">
         {% if antall_vurdert %}
           <h1 class="overskrift"><mark>{{ n }} av {{ antall_maalt }} {{ "aksje" if antall_maalt == 1 else "aksjer" }}</mark> skilte seg ut {{ dato|ukedag }}</h1>
         {% else %}
@@ -279,7 +278,7 @@
       {#- Beslutning 11: kortet til høyre, under på smal skjerm. Symbolene er
           pynt for synet, og teksten sier det samme. #}
       <section class="slik-leser" aria-labelledby="slik-leser">
-        <h2 id="slik-leser">Slik leser du tabellen</h2>
+        <h2 id="slik-leser">{{ slik_leser }}</h2>
         <ul>
           <li><span class="symbolfelt" aria-hidden="true"><span class="utslagsfelt"><span class="pluss">+1</span><span class="null">0</span><span class="minus">-1</span></span></span><span><strong>Signalstyrke 0–{{ antall_sjekker }}</strong> <span class="setning">T, B og I er trend, bevegelse og interesse, og hver gir +1, 0 eller -1.</span> <span class="setning">Både +1 og -1 teller som utslag.</span> <span class="setning">Øverst i cellen står hvor mange som slo ut, fra 0 av {{ antall_sjekker }} til {{ antall_sjekker }} av {{ antall_sjekker }}.</span></span></li>
           {#- Story 8.32 (gruppens svar 03.12 kl. 22:40): hva halvfet skrift
@@ -355,7 +354,7 @@
           {#- Svar 2: bare «NOK» under et kolonnenavn. Story 8.15: «?» står
               ved siden av lenken, ikke inne i den. #}
           <th class="tall"{{ ariasort("kurs") }}>{{ sorterlenke("kurs", "Sluttkurs") }} {{ hjelpeknapp("hjelp-sluttkurs", "Hjelp: sluttkurs") }}<span class="under">NOK</span></th>
-          <th class="tall"{{ ariasort("endring") }}>{{ sorterlenke("endring", "Endring") }} {{ hjelpeknapp("hjelp-endring", "Hjelp: endring") }}{#- Story 8.17b: i Min liste er øverste linje siste børsdag. #}{% if aktiv == "min_liste" %}{% elif valg and valg.periode == "velg" %}<span class="under">{{ valg.dag|dato }}</span>{% elif periodestart %}<span class="under">{{ periodenavn }}</span>{% endif %}</th>
+          <th class="tall" id="kolonne-endring"{{ ariasort("endring") }}>{{ sorterlenke("endring", "Endring") }} {{ hjelpeknapp("hjelp-endring", "Hjelp: endring") }}{#- Story 8.17b: i Min liste er øverste linje siste børsdag. #}{% if aktiv == "min_liste" %}{% elif valg and valg.periode == "velg" %}<span class="under">{{ valg.dag|dato }}</span>{% elif periodestart %}<span class="under">{{ periodenavn }}</span>{% endif %}</th>
           <th class="tall" id="kolonne-signal"{{ ariasort("signal") }}>{{ sorterlenke("signal", "Signalstyrke") }} {{ hjelpeknapp("hjelp-signalstyrke", "Hjelp: signalstyrken") }}</th>
           <th id="kolonne-retning"{{ ariasort("retning") }}>{{ sorterlenke("retning", "Retning") }} {{ hjelpeknapp("hjelp-retning", "Hjelp: retning") }}</th>
         </tr>
