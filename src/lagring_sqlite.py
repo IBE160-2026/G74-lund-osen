@@ -1055,19 +1055,26 @@ class SqliteNotatlager:
 
     # --- Story 8.37b: kortene, med linjene ---
 
-    def _kortene(self, notatene: list[Notat]) -> list[Kort]:
+    def _kortene(self, notatene: list[Notat], *, bare: int | None = None) -> list[Kort]:
+        """Kortene for notatene, med linjene. Gjennomgangen 08.12 (BL3): med
+        bare leses linjene for det ene kortet, med indeksen notatlinje_notat,
+        og ikke hele tabellen."""
+        sql = "SELECT id, notat, dato, tekst, laget FROM notatlinje"
+        rader = (
+            self._tilkobling.execute(sql)
+            if bare is None
+            else self._tilkobling.execute(f"{sql} WHERE notat = ?", (bare,))
+        )
         linjer: dict[int, list[Notatlinje]] = {}
-        for id_, notat, dato, tekst, laget in self._tilkobling.execute(
-            "SELECT id, notat, dato, tekst, laget FROM notatlinje"
-        ):
+        for id_, notat, dato, tekst, laget in rader:
             linjer.setdefault(notat, []).append(
                 Notatlinje(id_, notat, date.fromisoformat(dato), tekst, datetime.fromisoformat(laget))
             )
         return sorter_kort(Kort(n, sorter_linjer(linjer.get(n.id, ()))) for n in notatene)
 
     def kort(self, symbol: str) -> Kort | None:
-        kortene = self._kortene(self.notater(symbol))
-        return kortene[0] if kortene else None
+        notatene = self.notater(symbol)[:1]
+        return self._kortene(notatene, bare=notatene[0].id)[0] if notatene else None
 
     def alle_kort(self) -> list[Kort]:
         """Alle kortene, for «Mine notater» i Min liste og i panelet."""
