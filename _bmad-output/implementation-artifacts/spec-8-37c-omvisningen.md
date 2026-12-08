@@ -2,7 +2,7 @@
 title: 'Story 8.37c: Omvisningen'
 type: 'feature'
 created: '2026-12-08'
-updated: '2026-12-09T00:29'
+updated: '2026-12-09T00:38'
 status: 'in-progress'
 route: 'dispatch'
 baseline_commit: '11bdff84'
@@ -978,3 +978,46 @@ mindre deler. Hele settet er ikke kjørt lokalt; det tar CI.
     høyde.
 31. **Nettlesertesten ved 390 px. (lav)** *Forslag:* legges til i PR 2.
     *Svar: stående regel 08.12 kl. 21:43:* forslaget bygges.
+
+## PR 2: det som ble gjort (09.12)
+
+*Lagt til 2026-12-09 kl. 00:38 (`date`).* Bygget på grenen
+`story-8-37c-2-omvisningen-resten`, laget fra PR 1, med PR 1 flettet inn
+(`fa8c9ddf`). Commitene: `b3019a1f` testene først, `320d0a97` koden, og
+`b1367351` rettingene etter testkjøringen, og føringen etter den.
+
+- **Steg 22–29**: børsometeret (overskriften og kortene, kartet med ruta til
+  aksjen fra eksempelet, tabellen), Min liste (stjernene og «Alle» og «Min
+  liste»), panelet «Mine notater», «Følg en aksje» (søket, filtrene, lista)
+  og Innstillinger som siste steg. Telleren er 29 i demoen og 28 i den ekte.
+- **Steg 24** åpner tabellen bare når brukeren har lukket den, og lukker den
+  igjen etterpå (spørsmål 11). **Steg 26** åpner panelet til venstre fra
+  1056 px, og lukker det og setter siden og valgene i localStorage tilbake
+  når steget forlates (del 5). Smalere ringes bare knappen (spørsmål 6).
+- **Steg 23** har kortets ord «mørk» og «gul» (spørsmål 14), og **steg 28**
+  sier «omsetningen måles når appen har kall til overs» (spørsmål 13) og
+  heter «Følg en aksje med ett trykk» (spørsmål 1). Med full liste har
+  steg 27 teksten siden viser (`valg.FULL`), og steg 28 ringer «Lista er
+  full» der «Følg» mangler (spørsmål 12).
+- **Retting:** omvisningen starter nå etter resten av `hjelp.js`. Før fulgte
+  trykket på «Mine notater» lenken når steg 26 åpnet panelet rett etter at
+  siden var lastet, for eksempel med «Tilbake» fra steg 27, og omvisningen
+  ble borte. Funnet av testen for panelet.
+- `docs/hjelp.md`, README-en og FR-109 sier at omvisningen går gjennom alle
+  seks sidene, med en linje i endringsloggen.
+
+**Testene.** 34 nye, til 135 i de to filene: tekstene og titlene for steg
+22–29, 29 og 28 steg, teksten om full liste, 32 MNOK fra grensen, ingen
+«hver lørdag», ankrene på de fire sidene, og i nettleseren fire deler til i
+to størrelser, panelet etter steg 26 i to størrelser og boksen ved 390×844
+(spørsmål 31). Mot koden fra PR 1 feilet 44 av de 135. Kjørt lokalt 09.12
+kl. 00:31–00:37: de to filene og rådordtesten 137 bestått og 2 feilet
+(testen for panelet), og etter rettingen nettlesertesten 25 bestått på om
+lag 39 sekunder; og
+de eldre berørte filene 623 bestått og 2 feilet (punktet i README-en var for
+langt), rettet og kjørt på nytt (17 bestått). Hele settet tar CI.
+
+**Avvik:** samme som i PR 1, og i tillegg: i demoen er lista full, så steg
+28 ringer «Lista er full» i stedet for «Følg»; og eksempelteksten for
+«Venter på henting» i demoen er «kommer med neste henting; demoen henter
+ikke, så den blir stående» (delen viste bare slutten).
