@@ -1576,8 +1576,8 @@ p.investorboble .skjult { position: absolute; width: 1px; height: 1px; overflow:
 .etterpaa .opp { color: var(--opp); }
 .etterpaa .ned { color: var(--ned); }
 .etterpaa .tilstand { color: var(--dempet); }
-.etterpaa .pille { white-space: nowrap; padding: 0.05rem 0.45rem; border-radius: 999px; font-weight: 700;
-                                       border: 1.5px solid var(--strek-2); }
+.etterpaa .pille { display: inline-block; white-space: nowrap; padding: 0.05rem 0.45rem; border-radius: 999px;
+                                       font-weight: 700; border: 1.5px solid var(--strek-2); }
 .etterpaa .pille.tre-av-tre { border: 2px solid var(--oransje); background: var(--fyll); color: var(--hvit); }
 /* Tillegg 2 til 8.29 (gruppens ønske 13.11 kl. 20:35): som tabellen på oversikten,
    hvit pille fra terskelen og tekst uten pille under. */
@@ -1596,9 +1596,9 @@ p.investorboble .skjult { position: absolute; width: 1px; height: 1px; overflow:
 /* Story 9.18 (HE2): teksten i notatet som slettes, med en strek foran. */
 :where(.side-oversikt) .bekreft blockquote { margin: 12px 0; padding: 0 0 0 12px; border-left: 3px solid var(--strek-2);
                                              overflow-wrap: anywhere; }
-/* Brikkene og «N av 3» på linje med teksten i «Etterpå». */
+/* Brikkene og «N av 3» på linje med teksten i «Etterpå». Story 8.37a: display for
+   .etterpaa .pille står i regelen over, etter at .tenkt .pille er tatt bort. */
 .etterpaa .sjekker { display: inline-flex; vertical-align: middle; margin: 0 4px; }
-.etterpaa .pille { display: inline-block; }
 /* Story 8.26 (svaret 11.11 kl. 17:06): «Vis meg rundt» og «Spill av
    omvisningen» er knapper i raden øverst, i samme stil som sideknappene
    (regelen for .sideknapp over), uten fyll. */
