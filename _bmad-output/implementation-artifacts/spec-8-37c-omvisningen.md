@@ -2,8 +2,8 @@
 title: 'Story 8.37c: Omvisningen'
 type: 'feature'
 created: '2026-12-08'
-updated: '2026-12-08T21:48'
-status: 'draft'
+updated: '2026-12-08T22:22'
+status: 'in-progress'
 route: 'dispatch'
 baseline_commit: '11bdff84'
 context:
@@ -27,6 +27,13 @@ høyt (regel 25).
 `spec-8-37-ombyggingen-av-notatene.md`. Med den nye omvisningsteksten er den
 blitt en ombygging av hele omvisningen, og har derfor egen spesifikasjon.
 Nøkkelen i `sprint-status.yaml` og overskriften i `epics.md` står som før.
+
+*Lagt til 2026-12-08 (gruppens svar kl. 22:20, rådet anbefalte alle):*
+spørsmålene på middels og høyt er besvart, og hvert svar står ved spørsmålet.
+Storyen bygges i to PR-er: PR 1 på grenen `story-8-37c-omvisningen` med steg
+1–21 og alt det felles, og PR 2 på grenen
+`story-8-37c-2-omvisningen-resten` med steg 22–29. De nye ordene og
+setningsformene står samlet i «Til gruppen før flettingen».
 
 ## Problemet
 
@@ -598,6 +605,60 @@ på steg 21 med «Ferdig», og 22–29 føres som videre arbeid i `ux-logg.md`, 
 del 6 sier. Telleren er da 21 i demoen og 20 i den ekte, og testen for 29 og
 28 kommer i 8.37c-2. Se spørsmål 28.
 
+## Til gruppen før flettingen
+
+*Lagt til 2026-12-08 (gruppens svar kl. 22:20 på spørsmål 1 og 2):* de nye
+ordene og setningsformene, samlet så gruppen kan lese dem før flettingen.
+Alle er skrevet så `tests/test_raadordene_9_12.py` ikke stopper dem.
+
+**De nye ordene (spørsmål 1).** Til venstre den låste teksten, til høyre den
+nye.
+
+| Steg | Låst tekst | Ny tekst |
+|---|---|---|
+| 2 | «Derfor er den verdt å se nærmere på: når flere sjekker …» | «Derfor skiller den seg ut: når flere sjekker …» (resten som før) |
+| 14 | «Derfor er den verdt å følge med på. Om det er tid for å kjøpe eller selge, sier ikke signalet: det må du vurdere selv.» | «Derfor skiller den seg ut. Signalet sier ikke hva du bør gjøre: det må du vurdere selv.» |
+| 15 | «Hold musa over grafen for tallene hver dag.» | «Pek på grafen med musa for tallene hver dag.» Funnet ved byggingen: «hold» står på rådlista (`RAAD` i `ki_kontroll.py`, «hold(?:e\|er)?\b»). |
+| 20 | eksempelteksten «Skilte seg ikke ut, men vil følge med.» | «Vil se hva som skjer de neste dagene.» |
+| 20 | raden «Lagre og følg med – …» | står, som merke tegnet som knappen i appen (unntaket for knappenavnet) |
+| 28 | tittelen «Følg med ett trykk» | «Følg en aksje med ett trykk» |
+
+**Setningsformene i steg 2, 13 og 14 (spørsmål 2).** [n] er antallet som slo
+ut, og verdiene kommer fra den lagrede vurderingen. Ved 3 av 3 og Negativ er
+setningene de låste.
+
+- *Steg 2, styrken:* 3: «Alle tre slo ut, så signalstyrken er [3 av 3].» ·
+  2: «To av tre slo ut, så signalstyrken er [2 av 3].» · 1: «Én slo ut, så
+  signalstyrken er [1 av 3].» · 0: «Ingen slo ut, så signalstyrken er [0 av
+  3].»
+- *Steg 2, retningen:* Positiv: «Alle pekte opp» (3), «Begge pekte opp» (2),
+  «Den pekte opp» (1), «…, så retningen er [↑ Positiv].» · Negativ: det samme
+  med «ned» og [↓ Negativ] · Blandet: «De pekte hver sin vei, så retningen er
+  [↔ Blandet].» · Ingen: «Ingen pekte noen vei, så retningen er [– Ingen].»
+- *Steg 2, sjekkene:* «Trend: kursen er [x %] over/under snittet de siste 50
+  børsdagene.» · «Bevegelse: den steg/falt [x %], mens den vanligvis svinger
+  rundt [y %].» · «Interesse: det ble handlet [nesten 3 ganger] så mye som
+  vanlig.» En sjekk med 0 gir «Trend: slo ikke ut.» (og tilsvarende).
+- *Steg 2, «Derfor skiller den seg ut: …»* står bare ved 2 eller 3 av 3.
+- *Steg 13:* [styrke] – «signalstyrken: alle tre sjekkene slo ut» / «to av tre
+  sjekkene slo ut» / «én av tre sjekkene slo ut» / «ingen av sjekkene slo
+  ut»; [retning] – «retningen: alle pekte ned» / «begge pekte opp» / «den
+  pekte ned» / «de pekte hver sin vei» / «ingen slo ut».
+- *Steg 14, kortene:* «Trend: kursen er [x %] over/under snittet siste 50
+  dager. Mer enn 2 % over gir +1 / under gir -1. …» · «Bevegelse: steg/falt
+  [x %], mens den vanligvis svinger [y %]. …» · «Interesse: det ble handlet
+  [x] ganger så mye som vanlig. Over 1,5 gir utslag. …»
+- *Steg 14, Sum:* «Sum: alle tre slo ut og pekte ned: [3 av 3] [retning].» /
+  «Sum: to av tre slo ut og pekte opp: …» / «Sum: to av tre slo ut, i hver sin
+  retning: …» / «Sum: én slo ut og pekte ned: …» / «Sum: ingen slo ut: …».
+  Så: 3: «Kursen over tid, dagen og handelen var uvanlige på samme dag.» ·
+  2: «[A] og [B] var uvanlige på samme dag.» · 1: «[A] var uvanlig.» (A og B
+  er «Kursen over tid», «Dagen» og «Handelen» etter sjekken) · 0: ingen
+  setning. Ved 2 eller 3 av 3: «Derfor skiller den seg ut.» Alltid: «Signalet
+  sier ikke hva du bør gjøre: det må du vurdere selv.»
+- Er den øverste aksjen uten vurdering, brukes den første med vurdering i
+  tabellen. Finnes ingen, hoppes steg 2, 13 og 14 over.
+
 ## Spørsmål til gruppen
 
 Hvert spørsmål har en grad og et forslag. Middels og høyt står åpne til
@@ -626,6 +687,8 @@ Der det var usikkert om et spørsmål var lavt, står det som middels.
    20) og «Følg en aksje med ett trykk» (steg 28). Alternativet er et unntak i
    testen for setningene gruppen har godkjent, men det svekker testen for
    NFR-06.
+   *Svar 08.12 kl. 22:20 (gruppens svar, rådet anbefalte det):* nye ord. Meningen i steg 14 beholdes («Signalet sier ikke hva du bør gjøre: det må du vurdere selv.»). Knappenavnet «Lagre og følg med» godtas som merke i boksen. De nye ordene står samlet i «Til gruppen før flettingen» og vises gruppen før flettingen. Omvisningen sjekkes med reglene fra 9.12, fordi den låste teksten i steg 1, 2, 14 og 28 har ord som den strengere lista stopper også der ingenting er et råd.
+
 2. **Steg 2, 13 og 14 når den øverste aksjen ikke har 3 av 3 i samme
    retning. (middels)** Delene sier «Mangler et tall, faller linja bort» og
    «tilpasses dagens utfall», men gir bare setningene for 3 av 3 og Negativ.
@@ -638,6 +701,8 @@ Der det var usikkert om et spørsmål var lavt, står det som middels.
    øverste aksjen uten vurdering, brukes den første med vurdering; finnes
    ingen, hoppes steg 2, 13 og 14 over. Gruppen godkjenner setningene før de
    bygges.
+   *Svar 08.12 kl. 22:20 (gruppens svar, rådet anbefalte det):* som foreslått. Setningsformene står i «Til gruppen før flettingen» og vises gruppen før flettingen.
+
 3. **Telleren når steg hoppes over. (middels)** «Demoen har 29 steg, den ekte
    28» og «Telleren regnes per versjon». Steg kan mangle (9 uten boksen, 16
    uten sjekker, 18 og 19 uten investorside, 20 og 26 med «Notater» av).
@@ -645,6 +710,8 @@ Der det var usikkert om et spørsmål var lavt, står det som middels.
    dag (8.27: «så telleren i boksen ikke teller et steg som ikke vises»), så
    den er 29 og 28 når alt finnes. Testen for 29 og 28 kjøres mot en side der
    alt finnes.
+   *Svar 08.12 kl. 22:20 (gruppens svar, rådet anbefalte det):* som foreslått.
+
 4. **Steg 3 når hjelpen er av. (lav)** I dag står verken knappene eller
    stegene når «Vis hjelp» er av (`_omvisningen` i `src/app.py` linje
    650–652; FR-109: «Hjelpen og omvisningen skjules når «Vis hjelp» er av»),
@@ -659,10 +726,14 @@ Der det var usikkert om et spørsmål var lavt, står det som middels.
    *Forslag:* begge hoppes over, som i dag (8.27 og 9.18) og som
    akseptkriterium 27 i spec-8-37, og telleren følger spørsmål 3. Kortet
    «Notater» i steg 29 står.
+   *Svar 08.12 kl. 22:20 (gruppens svar, rådet anbefalte det):* som foreslått.
+
 6. **Steg 26 smalere enn 1056 px. (middels)** Panelet finnes ikke der, og
    knappen er en lenke til notatene i Min liste. Svaret på spørsmål 15 i
    spec-8-37 gjaldt den gamle teksten. *Forslag:* smalere ringes bare knappen,
    med samme tekst, og ingenting åpnes.
+   *Svar 08.12 kl. 22:20 (gruppens svar, rådet anbefalte det):* som foreslått.
+
 7. **Boksen ved 390 px. (middels)** Boksen er i dag `min(360px, 100vw −
    32px)` bred (`stil.css` linje 1648). Med de nye tekstene (steg 2 har over
    100 ord og tre rader) vil den dekke det meste av en telefon. *Forslag:*
@@ -671,6 +742,8 @@ Der det var usikkert om et spørsmål var lavt, står det som middels.
    Nettlesertesten tas også ved 390×844, men kravet om ringene gjelder bare
    1366×768 og 1920×1080, som del 6 sier. Ved 1366×768 foreslås boksen 400 px
    bred, så den blir lavere; det avgjøres når den er målt.
+   *Svar 08.12 kl. 22:20 (gruppens svar, rådet anbefalte det):* som foreslått.
+
 8. **Hvor «Slik leser du signalet» står. (middels)** Svaret sier «står
    øverst». I dag står kortet til høyre for overskriften fra 1056 px og under
    ingressen smalere (`index.html` linje 279–281, «Beslutning 11: kortet til
@@ -678,6 +751,8 @@ Der det var usikkert om et spørsmål var lavt, står det som middels.
    dagsfilene (statusen kl. 16:52). *Forslag:* fra 1056 px som i dag, til
    høyre for overskriften, og smalere over overskriften. Alternativet er over
    overskriften i full bredde på alle skjermer.
+   *Svar 08.12 kl. 22:20 (gruppens svar, rådet anbefalte det):* kilden er svaret 05.12 kl. 22:22, «blir stående øverst», altså der boksen står i dag. Bare navnet endres; plassen er som i dag.
+
 9. **Ordene for Retning når den sorteres. (lav)** Linja over tabellen og
    teksten for skjermleseren sier «stigende (A til Å)» og «synkende (Å til A)»
    for Retning. *Forslag:* «Positiv først» og «Ingen først», og Ukjent sist i
@@ -704,10 +779,14 @@ Der det var usikkert om et spørsmål var lavt, står det som middels.
     tegnet med klassen fra appen; den lille ringen går rundt «Følg» når den
     finnes, og ellers rundt «Lista er full». Raden «Venter på henting» står
     som forklaring på hva som skjer etter «Følg».
+    *Svar 08.12 kl. 22:20 (gruppens svar, rådet anbefalte det):* som foreslått.
+
 13. **Steg 28 «omsetningen måles hver lørdag». (middels)** En aksje som ikke
     er målt, er ikke i lørdagsgruppa (2.20) og måles først på hverdager med
     kall til overs. *Forslag:* «ikke målt ennå – «omsetningen måles når appen
     har kall til overs. Aksjen kan følges likevel.»»
+    *Svar 08.12 kl. 22:20 (gruppens svar, rådet anbefalte det):* som foreslått, med et vanlig ord i stedet for «kall» hvis appen ikke alt sier «kall» til brukeren. Slått opp: appen sier «kall» til brukeren i «Din egen liste» (`_egne.html` linje 78, 94 og 122–125, «Gratiskontoen gir 20 kall i døgnet», «1 kall: hovedindeksen») og i steg 1 i omvisningen, så teksten blir «omsetningen måles når appen har kall til overs. Aksjen kan følges likevel.»
+
 14. **Steg 23 «svart» og «gull». (lav)** Kortet sier «mørk» og «gul», og del
     5 sier «Sjekk ordene mot «Slik leser du børsometeret»». *Forslag:* «mørk
     2 av 3, gul 3 av 3», som kortet.
@@ -724,6 +803,8 @@ Der det var usikkert om et spørsmål var lavt, står det som middels.
     ingen investorside, og i den ekte står lenken bare når adressen finnes.
     *Forslag:* steg 18 og 19 hoppes over når aksjen ikke har lenken, og
     telleren følger spørsmål 3.
+    *Svar 08.12 kl. 22:20 (gruppens svar, rådet anbefalte det):* som foreslått.
+
 17. **Ringen i steg 19. (lav)** Delen sier ikke hva som ringes. *Forslag:*
     toppen av siden, med navnet og bildet.
     *Svar: stående regel 08.12 kl. 21:43:* forslaget bygges.
@@ -788,6 +869,8 @@ Der det var usikkert om et spørsmål var lavt, står det som middels.
 28. **To PR-er. (middels)** *Forslag:* som i «Størrelsen». Rekker 8.37c-2
     ikke lørdag 12.12, sier vinduet fra tidlig, og 22–29 føres som videre
     arbeid.
+    *Svar 08.12 kl. 22:20 (gruppens svar, rådet anbefalte det):* to PR-er, PR 1 med steg 1–21 og alt det felles, PR 2 med steg 22–29. Begge flettes før 8.38 starter, og gruppen tar tiden i demoen (SM-1) når begge er flettet.
+
 29. **Historien med det gamle navnet. (lav)** *Forslag:* bare det som
     beskriver appen nå, får «Slik leser du signalet» (`docs/hjelp.md`,
     README-en, malen og testene). Skjermene, spesifikasjonene og UX-loggen
