@@ -520,3 +520,4 @@
 - [ ] 2026-12-08 [story-8-41-flettet](877-2026-12-08-20-48-17-story-8-41-flettet.md) — 8.37c, omvisningen: alle sju delene og svarene er inne; bygges neste, frist for flettingen lørdag 12.12
 - [ ] 2026-12-08 [story-8-41-flettet](877-2026-12-08-20-48-17-story-8-41-flettet.md) — 8.38 tar også S1 og S2 fra 8.41: lenken «Appen følger alt …» og «Dine egne aksjer» under teksten om full liste på «Følg en aksje»
 - [ ] 2026-12-08 [story-8-41-flettet](877-2026-12-08-20-48-17-story-8-41-flettet.md) — rekkefølgen etter 8.37c (svaret 08.12 kl. 17:44): 8.38, README-storyen, 8.39, 8.40, dag for dag, 9b, U144 og ordlista; alt før 15.12
+- [ ] 2026-12-09 [byggeagenten-8-37c-sjekket](876-2026-12-09-00-30-00-byggeagenten-8-37c-sjekket.md) — morgenrapport til gruppen om natta med 8.37c: hva byggeagenten gjorde, PR 1 og PR 2, og avvikene i git-pausene
