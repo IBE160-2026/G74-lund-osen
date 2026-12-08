@@ -2,7 +2,7 @@
 title: 'Story 8.41: Tilbake-lenken sier hvor man kom fra'
 type: 'feature'
 created: '2026-12-08'
-updated: '2026-12-08T17:00'
+updated: '2026-12-08T17:49'
 status: 'in-progress'
 route: 'dispatch'
 baseline_commit: '57adcfa4'
@@ -24,6 +24,8 @@ står på `57adcfa4` (`origin/main` da grenen ble laget). Numrene 8.38, 8.39 og
 **Ingenting er bygget. Storyen venter på gruppen:** to av punktene i svaret
 kolliderer med noe gruppen har svart før (spørsmål 1 og 2), og svaret sier at
 da skrives det som spørsmål med forslag, og arbeidet stopper der.
+
+*Lagt til 08.12 etter gruppens svar kl. 17:44:* spørsmål 1–10 er svart på, alle som foreslått, og storyen bygges. Instruksjonen fra 03.12 kl. 22:44 om «hvor man kom fra» er lest av den som styrer byggingen: den sier det samme som svaret 08.12, og at hjelpen (`docs/hjelp.md` og hjelpeteksten om knappene) og «Vis meg rundt» følger med. Omvisningen bygges om i 8.37c, så omvisningstekstene røres bare der en test ellers ryker.
 
 ## Storyen
 
@@ -340,6 +342,7 @@ nettlesertesten i AK11.
    fra 8.0d nekter fortsatt pilene. **Alternativ:** navnet uten vinkel
    («Børsometer», «Min liste», «Markedsoversikt»), og teksten i steg 21 i
    8.37c skrives om.
+   *Svar 08.12 kl. 17:44 (gruppens svar, rådet anbefalte det):* med «‹», og en datert linje i `designregler.md` om at tilbakelenken nå har vinkel, som forrige børsdag og forrige måned. Testen fra 13.10 endres til den nye regelen.
 2. **Sorteringen følger med tilbake (middels, kolliderer med K2).** Gruppen
    svarte 15.10 at lenken «Markedsoversikt» går til standardrekkefølgen, og at
    tilbakeknappen i nettleseren beholder sorteringen. Svaret 08.12 sier «med
@@ -349,6 +352,7 @@ nettlesertesten i AK11.
    knappen «Markedsoversikt» i stripa går alltid til `/`. En datert linje
    under 8.15 i `epics.md` sier det. **Alternativ:** perioden følger med
    tilbake, men ikke sorteringen, så svar 3 står.
+   *Svar 08.12 kl. 17:44 (gruppens svar, rådet anbefalte det):* som foreslått. Sorteringen og perioden følger med bare når man kom fra en av de tre sidene. Direkte gir standardrekkefølgen, og knappen i stripa går alltid til `/`.
 3. **Hva «notatene» betyr som vei inn (middels).** Svaret nevner notatene som
    vei inn, men bare tre navn på lenken. Panelet kan åpnes på alle sidene.
    **Forslag:** navnet i et notatkort sier siden kortet står på (AK4): Min
@@ -358,11 +362,13 @@ nettlesertesten i AK11.
    Innstillinger og «Følg en aksje» gir det «‹ Markedsoversikt».
    **Alternativ:** notatene gir alltid «‹ Min liste», og lenken går til
    `/min-liste#mine-notater`, fordi notatene står samlet der.
+   *Svar 08.12 kl. 17:44 (gruppens svar, rådet anbefalte det):* som foreslått. Et notatkort gir siden kortet står på, panelet gir siden det er åpent på, og Innstillinger og «Følg en aksje» gir «‹ Markedsoversikt».
 4. **Flere valg på aksjesiden enn de tre svaret nevner (lav).** Svaret sier
    «dag, måned, notater». **Forslag:** alt som laster aksjesiden på nytt,
    beholder hvor man kom fra: også periodeknappene, «Tilbake til siste
    børsdag», «Til ‹måned›», bryteren «Vis KI-tekst» og spørsmålet «Slett
    notatet?» (V1–V7). **Alternativ:** bare de tre.
+   *Svar 08.12 kl. 17:44 (gruppens svar, rådet anbefalte det):* som foreslått: alt som laster aksjesiden på nytt.
 5. **Hvor på siden man lander (lav; gjelder hoppene fra 8.36).** Hoppene på
    aksjesiden beholder ankrene sine, og `fra` legges bare til i adressen.
    Lenken øverst går til en annen side, og svaret sier ikke hvor på den.
@@ -370,6 +376,7 @@ nettlesertesten i AK11.
    **Alternativ:** ved `#aksjetoppen` når man kom fra tabellen, så
    sorteringen synes med en gang; da lander man feil når man kom fra søylene
    eller «Dine egne aksjer».
+   *Svar 08.12 kl. 17:44 (gruppens svar, rådet anbefalte det):* som foreslått: øverst på siden, uten anker.
 6. **Investorsiden i demoen (lav; det eneste som skiller demoen og den ekte
    versjonen).** I den ekte versjonen åpnes investorsiden i en ny fane, så
    aksjesiden står. I demoen er den en side i appen, og «Tilbake til ‹navn›»
@@ -378,6 +385,7 @@ nettlesertesten i AK11.
    to versjonene er like. Investorsiden har kanten på samme knapp som
    aksjesiden. **Alternativ:** la det stå; etter investorsiden i demoen står
    «‹ Markedsoversikt».
+   *Svar 08.12 kl. 17:44 (gruppens svar, rådet anbefalte det):* som foreslått: boblen i demoen sender `fra` med.
 7. **«Følg en aksje»: det svaret ikke sier (lav).** **Forslag:** (a) alle tre
    lenkene «Tilbake» får navnet, og «Avbryt» heter «Avbryt» og går samme sted;
    (b) etter «Følg aksjen» lander man også der man kom fra, så et ønske sendt
@@ -386,18 +394,22 @@ nettlesertesten i AK11.
    med tilbake, som fra aksjesiden; (e) et bytte uten `fra` er «‹ Min liste»,
    som i dag. **Alternativ:** bare lenken nederst endres, og (b)–(d) står som
    i dag.
+   *Svar 08.12 kl. 17:44 (gruppens svar, rådet anbefalte det):* som foreslått, (a)–(e).
 8. **«Min liste» på oversikten (lav).** Kommer man fra `/?vis=min`, er siden
    Markedsoversikt med et filter. **Forslag:** «‹ Markedsoversikt», tilbake
    til `/?vis=min`, og kanten på «Markedsoversikt». Navnet følger siden, ikke
    filteret.
+   *Svar 08.12 kl. 17:44 (gruppens svar, rådet anbefalte det):* som foreslått.
 9. **Teksten i hjelpen (lav).** `docs/hjelp.md` 168 sier at aksjesiden hører
    til oversikten. **Forslag til ny setning:** «På aksjesiden har knappen for
    siden du kom fra, en oransje kant uten fyll, og lenken øverst, for eksempel
    «‹ Børsometer», tar deg tilbake dit med perioden og sorteringen du hadde.
    Åpner du en aksje direkte, er det Markedsoversikt.»
+   *Svar 08.12 kl. 17:44 (gruppens svar, rådet anbefalte det):* som foreslått.
 10. **U142, hvor «Følg» står i raden (lav).** `docs/ux-logg.md` sier at det
     ses på sammen med denne byggingen. Svaret 08.12 nevner det ikke.
     **Forslag:** ikke her. U142 står åpent i loggen, med fristen den har.
+    *Svar 08.12 kl. 17:44 (gruppens svar, rådet anbefalte det):* som foreslått. U142 står åpent i `docs/ux-logg.md`.
 
 ## Det som ikke er slått opp
 
@@ -430,7 +442,7 @@ nettlesertesten i AK11.
 ## Kontroll
 
 - [x] Spesifikasjonen er første commit på grenen
-- [ ] Spørsmål 1, 2 og 3 (middels) er svart på av gruppen (regel 25)
+- [x] Spørsmål 1, 2 og 3 (middels) er svart på av gruppen (regel 25): svaret 08.12 kl. 17:44, som foreslått
 - [ ] Testene feiler før rettingen, for hver vei inn og tilbake
 - [ ] AK1–AK12 har hver minst én test, og testene består etter rettingen
 - [ ] Avtrykkene i `tests/test_docker.py` er regnet på nytt (bildene tas etter 8.37c)
