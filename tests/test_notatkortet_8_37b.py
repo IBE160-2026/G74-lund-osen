@@ -88,6 +88,13 @@ def aksjene(tmp_path_factory):
 # (symbol, dato, tekst, laget). A har tre på ulike dager, B to samme dag med
 # ulik laget, C ett, D ett med et åpent kjøp, E to der det seneste har kjøp og
 # salg. Rekkefølgen her er ikke rekkefølgen de får som id.
+# Gjennomgangen 08.12 (TH1): F har et notat som er skrevet senere, men med en
+# tidligere dag enn det som ble skrevet først, G to med lik dato og lik laget,
+# så id avgjør, og H er tatt ut av lista etter at notatene ble skrevet. En
+# tekst har linjeskift og æøå, og en er på 280 tegn.
+MED_LINJESKIFT = "f1 skrevet først\nmed linjeskift og æøå ÆØÅ"
+LANG = "h2 " + "å" * (MAKS_TEGN - 3)
+TATT_UT = ("VRDS", "2026-10-08")
 GAMLE = [
     ("BRFE", "2026-10-01", "a2 den andre", "2026-10-01T21:00:00+00:00"),
     ("BRFE", "2026-09-22", "a1 den foerste", "2026-09-22T21:00:00+00:00"),
@@ -98,9 +105,20 @@ GAMLE = [
     ("LSTF", "2026-10-02", "d1 med aapent kjoep", "2026-10-02T21:00:00+00:00"),
     ("SGNT", "2026-09-29", "e1 eldst", "2026-09-29T21:00:00+00:00"),
     ("SGNT", "2026-10-05", "e2 med kjoep og salg", "2026-10-05T21:00:00+00:00"),
+    ("HVDO", "2026-10-05", MED_LINJESKIFT, "2026-10-05T21:00:00+00:00"),
+    ("HVDO", "2026-09-25", "f2 skrevet senere med en tidligere dag", "2026-10-06T21:00:00+00:00"),
+    ("FJSB", "2026-09-30", "g-z satt inn foerst", "2026-09-30T21:00:00+00:00"),
+    ("FJSB", "2026-09-30", "g-a satt inn sist", "2026-09-30T21:00:00+00:00"),
+    ("VRDS", "2026-09-23", "h1 foer aksjen ble tatt ut", "2026-09-23T21:00:00+00:00"),
+    ("VRDS", "2026-09-28", LANG, "2026-09-28T21:00:00+00:00"),
 ]
 ELDST = {"BRFE": "a1 den foerste", "KVST": "b1 foerst samme dag", "NLYS": "c1 alene", "LSTF": "d1 med aapent kjoep"}
 ELDST["SGNT"] = "e1 eldst"
+ELDST |= {
+    "HVDO": "f2 skrevet senere med en tidligere dag",
+    "FJSB": "g-z satt inn foerst",
+    "VRDS": "h1 foer aksjen ble tatt ut",
+}
 
 
 def _base_paa_16(tmp_path: Path, aksjene: Path, notater=GAMLE) -> Path:
@@ -134,6 +152,8 @@ def _base_paa_16(tmp_path: Path, aksjene: Path, notater=GAMLE) -> Path:
                     " salg_bevegelse = -1, salg_interesse = 0 WHERE notat = ?",
                     (LAGET.isoformat(), rad[0]),
                 )
+        if any(rad[0] == TATT_UT[0] for rad in notater):
+            c.execute("UPDATE aksje SET ut = ? WHERE symbol = ?", TATT_UT[::-1])
     finally:
         c.close()
     return sti
@@ -182,12 +202,12 @@ class TestMigreringen:
         ble kortets første."""
         sti = _base_paa_16(tmp_path, aksjene)
         foer = sorted(_tekstene(sti))
-        assert len(foer) == len(GAMLE) == 9
+        assert len(foer) == len(GAMLE) == 15
         assert _migrer(sti) == 17
         assert sorted(_tekstene(sti)) == foer
         kort = _alt(sti, "notat")
         linjer = _alt(sti, "notatlinje")
-        assert len(kort) == 5 and len(linjer) == 4
+        assert len(kort) == 8 and len(linjer) == 7
         assert {rad[1]: rad[3] for rad in kort} == ELDST
         # Linjene står på kortet for sin egen aksje, den eldste først.
         c = sqlite3.connect(sti)
@@ -202,7 +222,102 @@ class TestMigreringen:
             "BRFE": "a2 den andre|a3 den tredje",
             "KVST": "b2 senere samme dag",
             "SGNT": "e2 med kjoep og salg",
+            "HVDO": MED_LINJESKIFT,
+            "FJSB": "g-a satt inn sist",
+            "VRDS": LANG,
         }
+
+    def test_det_eldste_er_notatet_med_lavest_dato(self, tmp_path, aksjene):
+        """Gjennomgangen 08.12 (TH1, GT4): ville feilet hvis det først
+        skrevne notatet ble kortets første når et senere skrevet notat har en
+        tidligere dag (nøkkelen (laget, id) i 0017), eller hvis en linje
+        fikk en dag før kortets."""
+        sti = _base_paa_16(tmp_path, aksjene)
+        _migrer(sti)
+        c = sqlite3.connect(sti)
+        try:
+            assert c.execute("SELECT dato, tekst, laget FROM notat WHERE symbol = 'HVDO'").fetchall() == [
+                ("2026-09-25", "f2 skrevet senere med en tidligere dag", "2026-10-06T21:00:00+00:00")
+            ]
+            assert c.execute(
+                "SELECT l.dato, l.tekst, l.laget FROM notatlinje l JOIN notat n ON n.id = l.notat"
+                " WHERE n.symbol = 'HVDO'"
+            ).fetchall() == [("2026-10-05", MED_LINJESKIFT, "2026-10-05T21:00:00+00:00")]
+            assert c.execute(
+                "SELECT count(*) FROM notatlinje l JOIN notat n ON n.id = l.notat WHERE l.dato < n.dato"
+            ).fetchone() == (0,)
+        finally:
+            c.close()
+
+    def test_lik_dato_og_lik_laget_avgjoeres_av_id(self, tmp_path, aksjene):
+        """Gjennomgangen 08.12 (TH1): ville feilet hvis to notater med lik
+        dato og lik laget begge ble stående, begge ble linjer, eller det med
+        høyest id ble kortets første."""
+        sti = _base_paa_16(tmp_path, aksjene)
+        c = sqlite3.connect(sti)
+        try:
+            foer = c.execute("SELECT id, dato, tekst, laget FROM notat WHERE symbol = 'FJSB' ORDER BY id").fetchall()
+        finally:
+            c.close()
+        assert len(foer) == 2 and foer[0][1::2] == foer[1][1::2]
+        _migrer(sti)
+        c = sqlite3.connect(sti)
+        try:
+            assert c.execute("SELECT id, dato, tekst, laget FROM notat WHERE symbol = 'FJSB'").fetchall() == [foer[0]]
+            assert c.execute(
+                "SELECT notat, dato, tekst, laget FROM notatlinje WHERE notat = ?", (foer[0][0],)
+            ).fetchall() == [(foer[0][0], *foer[1][1:])]
+        finally:
+            c.close()
+
+    def test_en_aksje_som_er_tatt_ut_og_de_vriene_tekstene(self, tmp_path, aksjene):
+        """«Migreringen» punkt 2, gjennomgangen 08.12 (TH1): ville feilet
+        hvis notatene på en aksje som er tatt ut av lista, ikke ble slått
+        sammen eller gikk tapt, hvis aksjen kom inn i lista igjen, eller hvis
+        en tekst på 280 tegn eller en med linjeskift og æøå ble endret."""
+        sti = _base_paa_16(tmp_path, aksjene)
+        assert len(LANG) == MAKS_TEGN == 280 and "\n" in MED_LINJESKIFT
+        _migrer(sti)
+        c = sqlite3.connect(sti)
+        try:
+            assert c.execute("SELECT ut FROM aksje WHERE symbol = ?", TATT_UT[:1]).fetchone() == TATT_UT[1:]
+            assert c.execute("SELECT dato, tekst FROM notat WHERE symbol = 'VRDS'").fetchall() == [
+                ("2026-09-23", "h1 foer aksjen ble tatt ut")
+            ]
+            tekstene = [rad[0] for rad in c.execute("SELECT tekst FROM notatlinje")]
+            assert LANG in tekstene and MED_LINJESKIFT in tekstene
+        finally:
+            c.close()
+
+    def test_appen_leser_den_migrerte_basen(self, tmp_path, aksjene):
+        """Gjennomgangen 08.12 (TH1): ville feilet hvis lageret appen bruker,
+        ikke kunne lese kortene med linjene etter 0017 på de gamle radene:
+        et kort manglet, linjene sto på feil kort eller i feil rekkefølge,
+        eller kortet for en aksje som er tatt ut, ikke kunne leses."""
+        sti = _base_paa_16(tmp_path, aksjene)
+        _migrer(sti)
+        c = sqlite3.connect(sti, isolation_level=None)
+        try:
+            lager = SqliteNotatlager(c)
+            kortene = {k.notat.symbol: k for k in lager.alle_kort()}
+            assert {s: k.notat.tekst for s, k in kortene.items()} == ELDST
+            assert {s: [linje.tekst for linje in k.linjer] for s, k in kortene.items() if k.linjer} == {
+                "BRFE": ["a2 den andre", "a3 den tredje"],
+                "KVST": ["b2 senere samme dag"],
+                "SGNT": ["e2 med kjoep og salg"],
+                "HVDO": [MED_LINJESKIFT],
+                "FJSB": ["g-a satt inn sist"],
+                "VRDS": [LANG],
+            }
+            for symbol, kortet in kortene.items():
+                assert lager.kort(symbol) == kortet
+                assert all(
+                    linje.notat == kortet.notat.id and linje.dato >= kortet.notat.dato for linje in kortet.linjer
+                )
+            assert kortene["HVDO"].notat.dato == date(2026, 9, 25)
+            assert kortene["HVDO"].linjer[0].dato == date(2026, 10, 5)
+        finally:
+            c.close()
 
     def test_tenkt_kjoep_staar_og_triggeren_er_borte(self, tmp_path, aksjene):
         """Akseptkriterium 30 og svaret på spørsmål 3: ville feilet hvis
@@ -289,7 +404,7 @@ class TestMigreringen:
             assert c.execute("SELECT count(*) FROM notatlinje WHERE notat = ?", (kortet,)).fetchone() == (3,)
             c.execute("DELETE FROM notat WHERE id = ?", (kortet,))
             assert c.execute("SELECT count(*) FROM notatlinje WHERE notat = ?", (kortet,)).fetchone() == (0,)
-            assert c.execute("SELECT count(*) FROM notatlinje").fetchone() == (2,)
+            assert c.execute("SELECT count(*) FROM notatlinje").fetchone() == (5,)
         finally:
             c.close()
 
