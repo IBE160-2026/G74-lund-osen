@@ -240,11 +240,16 @@ class TestPorten:
         assert isinstance(lager, Notatlager)
 
     def test_nyeste_notatdag_foerst(self, lager):
-        """Spørsmål 1: ville feilet hvis notatene sto i en annen rekkefølge."""
+        """Spørsmål 1: ville feilet hvis notatene sto i en annen rekkefølge.
+        Rettet 2026-12-08 (story 8.37b): en aksje har ett kort, så de senere tekstene er
+        linjer i kortet, den eldste først, og et kort til avvises."""
         lager.skriv(AKSJE, TIDLIGERE, "eldst", LAGET)
-        lager.skriv(AKSJE, SISTE, "nyest", LAGET)
-        lager.skriv(AKSJE, SISTE, "nyest, lagret sist", LAGET.replace(hour=13))
-        assert [n.tekst for n in lager.notater(AKSJE)] == ["nyest, lagret sist", "nyest", "eldst"]
+        with pytest.raises(UgyldigNotat):
+            lager.skriv(AKSJE, SISTE, "et kort til", LAGET)
+        lager.legg_til(AKSJE, SISTE, "nyest, lagret sist", LAGET.replace(hour=13))
+        lager.legg_til(AKSJE, SISTE, "nyest", LAGET)
+        assert [n.tekst for n in lager.notater(AKSJE)] == ["eldst"]
+        assert [linje.tekst for linje in lager.kort(AKSJE).linjer] == ["nyest", "nyest, lagret sist"]
 
     def test_slett_sletter_ikke_for_en_annen_aksje(self, lager):
         """Ville feilet hvis slett kunne slette et notat for en annen aksje."""
@@ -306,7 +311,8 @@ class TestSkjemaet:
         vis = re.search(r'<form class="nytt-notat".*?name="vis" value="([^"]*)"', side, re.S).group(1)
         svar = klient.post(f"/aksje/{AKSJE}/notat", data={"dag": skjemadag, "vis": vis, "tekst": "Et notat"})
         assert svar.status_code == 303
-        assert svar.headers["Location"] == adresse + "#mine-notater"
+        # Rettet 2026-12-08 (story 8.37b): med kvitteringen «Notatet er lagret.» (lagret=1).
+        assert svar.headers["Location"] == adresse + ("&" if "?" in adresse else "?") + "lagret=1#mine-notater"
         assert [(s, d, t) for _, s, d, t, _ in _rader(demobase)] == [(AKSJE, dag.isoformat(), "Et notat")]
 
     @pytest.mark.parametrize(
@@ -485,14 +491,16 @@ def _uten_navnene(tekst: str) -> str:
 class TestSiden:
     def test_etterpaa_paa_siden(self, klient, demobase):
         """Spørsmål 4: ville feilet hvis siden ikke viste endringen i aksjen
-        og hovedindeksen og signalet for de to dagene."""
+        og hovedindeksen og signalet for de to dagene. Rettet 2026-12-08 (story 8.37b):
+        signalet for notatdagen står ved notatet, og signalet for siste dag
+        etter «Signalet nå:»."""
         klient.post(f"/aksje/{AKSJE}/notat", data={"dag": "2026-10-01", "tekst": "Notatet"})
         tekst = _tekst(_delen(klient.get(f"/aksje/{AKSJE}").data.decode("utf-8")))
         assert "Etterpå" in tekst
         assert re.search(r"Aksjen fra torsdag 01\.10 til fredag 09\.10: [+-]?[0-9]+,[0-9]{2} %", tekst)
         assert re.search(r"Hovedindeksen \(DEMIX\) samme dager: [+-]?[0-9]+,[0-9]{2} %", tekst)
-        assert re.search(r"Signalet torsdag 01\.10: .* [0-3] av 3", tekst)
-        assert re.search(r"Signalet fredag 09\.10: .* [0-3] av 3", tekst)
+        assert re.search(r"torsdag 01\.10 .*? [0-3] av 3 Notatet", tekst)
+        assert re.search(r"Signalet nå: .* [0-3] av 3", tekst)
 
     def test_samme_tall_som_basen(self, klient, demobase):
         """Ville feilet hvis endringen på siden ikke var regnet fra kolonnen
@@ -577,7 +585,8 @@ class TestEtterGjennomgangen:
         ikke gikk tilbake til samme periode eller dag."""
         felt = _skjemaet(klient.get(adresse).data.decode("utf-8"))
         svar = klient.post(f"/aksje/{AKSJE}/notat", data={**felt, "tekst": "x"})
-        assert svar.headers["Location"] == adresse + "#mine-notater"
+        # Rettet 2026-12-08 (story 8.37b): med kvitteringen (lagret=1) etter lagringen.
+        assert svar.headers["Location"] == adresse + "&lagret=1#mine-notater"
         (rad,) = _rader(demobase)
         svar = klient.post(f"/aksje/{AKSJE}/notat/slett", data={"bekreftet": "1", "id": rad[0], "vis": felt["vis"]})
         assert svar.headers["Location"] == adresse + "#mine-notater"
@@ -585,7 +594,8 @@ class TestEtterGjennomgangen:
     @pytest.mark.parametrize("vis", ["periode=velg", "periode=ukjent", "dag=2026-02-30", "https://ond.example", "x"])
     def test_ukjent_visning_gir_standardvisningen(self, klient, demobase, vis):
         svar = klient.post(f"/aksje/{AKSJE}/notat", data={"dag": "2026-10-09", "vis": vis, "tekst": "x"})
-        assert svar.headers["Location"] == f"/aksje/{AKSJE}#mine-notater"
+        # Rettet 2026-12-08 (story 8.37b): med kvitteringen (lagret=1) etter lagringen.
+        assert svar.headers["Location"] == f"/aksje/{AKSJE}?lagret=1#mine-notater"
 
     def test_dag_uten_kurs_har_ikke_skjemaet(self, klient, demobase):
         """ECH1: ville feilet hvis skjemaet sto på en dag uten kurs for aksjen,
@@ -617,9 +627,10 @@ class TestEtterGjennomgangen:
         finally:
             c.close()
         tekst = _tekst(_delen(klient.get(f"/aksje/{AKSJE}").data.decode("utf-8")))
-        for dag, navn in (("2026-10-01", "torsdag 01.10"), ("2026-10-09", "fredag 09.10")):
+        # Rettet 2026-12-08 (story 8.37b): signalet står ved notatet og etter «Signalet nå:».
+        for dag, foran in (("2026-10-01", r"torsdag 01\.10"), ("2026-10-09", "Signalet nå:")):
             styrke, retning = lagret[dag]
-            assert re.search(rf"Signalet {navn}: \S+ {retning} .*? {styrke} av 3", tekst), (dag, tekst)
+            assert re.search(rf"{foran} (?:Eksempeltall )?\S+ {retning} .*? {styrke} av 3", tekst), (dag, tekst)
 
     def test_indeksen_som_ikke_kunne_leses_har_egen_grunn(self):
         """BH8: ville feilet hvis en indeks som ikke kunne leses, fikk grunnen
@@ -783,8 +794,10 @@ class TestDemoen:
 
     def test_eksemplene_har_tall(self, demoklient, demomal):
         """Tillegg 2: ville feilet hvis demoen manglet notater fra tidligere
-        dager med tall under «Etterpå». Story 8.37a: uten kjøpet og salget."""
-        assert len(_rader(demomal)) == 4
+        dager med tall under «Etterpå». Story 8.37a: uten kjøpet og salget.
+        Rettet 2026-12-08 (story 8.37b): de to eksemplene på samme aksje er ett kort
+        med en linje."""
+        assert len(_rader(demomal)) == 3 and len(_rader(demomal, "notatlinje")) == 1
         for symbol in {rad[1] for rad in _rader(demomal)}:
             tekst = _tekst(_delen(demoklient.get(f"/aksje/{symbol}").data.decode("utf-8")))
             assert re.search(r"Aksjen fra .* til fredag 09\.10: [+-]?[0-9]+,[0-9]{2}\s%", tekst), symbol
@@ -801,7 +814,8 @@ class TestDemoen:
 
     def test_notatene_samlet_i_min_liste_i_demoen(self, demoklient, demomal):
         side = _uten_panelet(demoklient.get("/min-liste").data.decode("utf-8"))
-        assert side.count('<li class="notat">') == len(_rader(demomal))
+        # Rettet 2026-12-08 (story 8.37b): ett kort per aksje.
+        assert side.count('<li class="notat notatkort"') == len(_rader(demomal)) == 3
 
     def test_ingen_kronebeloep(self, demoklient):
         """Tillegget kl. 14:44: ville feilet hvis notatene viste et kronebeløp."""
@@ -1025,16 +1039,19 @@ class TestSlettSpoerFoerst:
     @pytest.mark.parametrize(
         "data, tilbake",
         [
-            ({"vis": "dag=2026-10-01"}, f"/aksje/{AKSJE}?dag=2026-10-01#mine-notater"),
-            ({"vis": "periode=1-mnd", "alle": "1"}, f"/aksje/{AKSJE}?periode=1-mnd&amp;alle=1#mine-notater"),
-            ({"vis": "min-liste"}, "/min-liste#mine-notater"),
-            ({"vis": "min-liste-alle"}, "/min-liste?vis=alle#mine-notater"),
-            ({"vis": "min-liste", "tilbake": "/folg"}, "/folg#notatpanel"),
+            ({"vis": "dag=2026-10-01"}, f"/aksje/{AKSJE}?dag=2026-10-01#notatkort-{AKSJE}"),
+            ({"vis": "periode=1-mnd"}, f"/aksje/{AKSJE}?periode=1-mnd#notatkort-{AKSJE}"),
+            ({"vis": "min-liste"}, f"/min-liste#notatkort-{AKSJE}"),
+            ({"vis": "min-liste-alle"}, f"/min-liste?vis=alle#notatkort-{AKSJE}"),
+            ({"vis": "min-liste", "tilbake": "/folg"}, f"/folg#notatpanel-kort-{AKSJE}"),
         ],
     )
     def test_avbryt_gaar_tilbake_og_lar_alt_staa(self, klient, demobase, data, tilbake):
-        """Ville feilet hvis «Avbryt» gikk et annet sted enn slettingen ville
-        sendt tilbake til, eller skjemaet mistet visningen eller panelet."""
+        """Ville feilet hvis «Avbryt» gikk et annet sted enn til kortet, eller
+        skjemaet mistet visningen eller panelet. Rettet 2026-12-08 (story 8.37b,
+        akseptkriterium 29): «Avbryt» går til kortet, ikke til toppen av «Mine
+        notater», og «Vis alle (N)» med alle=1 er borte med ett kort per
+        aksje."""
         klient.post(f"/aksje/{AKSJE}/notat", data={"dag": "2026-10-01", "tekst": "x"})
         (rad,) = _rader(demobase)
         side = self._spoersmaalet(klient, {"id": rad[0], **data})

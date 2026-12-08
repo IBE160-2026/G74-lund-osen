@@ -1578,15 +1578,36 @@ p.investorboble .skjult { position: absolute; width: 1px; height: 1px; overflow:
 .etterpaa .etterpaa-tittel { color: var(--dempet); font-weight: 700; font-size: 13.5px; }
 .etterpaa .opp { color: var(--opp); }
 .etterpaa .ned { color: var(--ned); }
-.etterpaa .tilstand { color: var(--dempet); }
-.etterpaa .pille { display: inline-block; white-space: nowrap; padding: 0.05rem 0.45rem; border-radius: 999px;
+:is(.etterpaa, .notatsignal) .tilstand { color: var(--dempet); }
+:is(.etterpaa, .notatsignal) .pille { display: inline-block; white-space: nowrap; padding: 0.05rem 0.45rem; border-radius: 999px;
                                        font-weight: 700; border: 1.5px solid var(--strek-2); }
-.etterpaa .pille.tre-av-tre { border: 2px solid var(--oransje); background: var(--fyll); color: var(--hvit); }
+:is(.etterpaa, .notatsignal) .pille.tre-av-tre { border: 2px solid var(--oransje); background: var(--fyll); color: var(--hvit); }
 /* Tillegg 2 til 8.29 (gruppens ønske 13.11 kl. 20:35): som tabellen på oversikten,
    hvit pille fra terskelen og tekst uten pille under. */
-.etterpaa .pille.to-av-tre { border: 1.5px solid var(--blekk); background: var(--hvit); color: var(--blekk); }
-.etterpaa .styrketall { font-weight: 700; color: var(--tekst); white-space: nowrap; }
+:is(.etterpaa, .notatsignal) .pille.to-av-tre { border: 1.5px solid var(--blekk); background: var(--hvit); color: var(--blekk); }
+:is(.etterpaa, .notatsignal) .styrketall { font-weight: 700; color: var(--tekst); white-space: nowrap; }
 .slett-notat { margin: 8px 0 0; }
+/* Story 8.37b (gruppens svar 07.12 kl. 10:49 og 18:15): notatkortet. Signalet står ved notatet og ved
+   hver linje, linjene har en strek foran, «Signalet nå:» står under «Etterpå», og kortet får luft over
+   seg når siden hopper til det etter «Legg til» og «Slett». */
+.notatkort { scroll-margin-top: 16px; }
+.notatsignal { display: inline-block; margin-left: 6px; font-weight: 400; font-size: 15px; vertical-align: middle; }
+.notatlinjer { list-style: none; margin: 0 0 8px; padding: 0 0 0 12px; border-left: 3px solid var(--strek-2); }
+.notatlinje { padding: 4px 0; }
+.notatlinje .notatdag { font-weight: 600; font-size: 15px; }
+.notat .notatlinje .notattekst { margin: 2px 0 4px; }
+.signalet-naa { margin: 6px 0 0; font-size: 15px; }
+.signalet-naa .etterpaa-tittel { color: var(--dempet); font-weight: 700; font-size: 13.5px; }
+.legg-til { margin: 12px 0 0; }
+.legg-til label { display: block; font-weight: 600; font-size: 15px; margin: 0 0 6px; }
+.legg-til textarea { box-sizing: border-box; width: 100%; max-width: 640px; font: inherit; padding: 8px 10px;
+                     border: 1px solid var(--strek-2); border-radius: 10px; }
+.legg-til textarea:focus-visible { outline: 3px solid var(--blekk); outline-offset: 2px; }
+.notatkvittering { margin: 8px 0 12px; padding: 8px 12px; border: 1px solid var(--strek-2); border-left: 4px solid var(--blekk);
+                   border-radius: 8px; background: var(--hvit); font-weight: 600; }
+.alle-linjer summary { display: inline-block; cursor: pointer; margin: 0 0 6px; padding: 4px 12px; font-weight: 600; font-size: 14px;
+                       border: 1px solid var(--strek-2); border-radius: 999px; background: var(--hvit); color: var(--blekk); }
+.alle-linjer summary:focus-visible { outline: 3px solid var(--blekk); outline-offset: 2px; }
 /* Tillegget kl. 14:44: knappen ved notatet, merket «Eksempeltall» i demoen
    og siden som spør før et notat slettes. Story 8.37a: delen for kjøpet ved
    et notat er tatt bort. */
@@ -1601,7 +1622,7 @@ p.investorboble .skjult { position: absolute; width: 1px; height: 1px; overflow:
                                              overflow-wrap: anywhere; }
 /* Brikkene og «N av 3» på linje med teksten i «Etterpå». Story 8.37a: display for
    .etterpaa .pille står i regelen over, etter at .tenkt .pille er tatt bort. */
-.etterpaa .sjekker { display: inline-flex; vertical-align: middle; margin: 0 4px; }
+:is(.etterpaa, .notatsignal) .sjekker { display: inline-flex; vertical-align: middle; margin: 0 4px; }
 /* Story 8.26 (svaret 11.11 kl. 17:06): «Vis meg rundt» og «Spill av
    omvisningen» er knapper i raden øverst, i samme stil som sideknappene
    (regelen for .sideknapp over), uten fyll. */
@@ -1682,12 +1703,7 @@ th.omvisning-kolonne { box-shadow: inset 3px 0 0 var(--oransje), inset -3px 0 0 
 .notatpanel .notatpanel-demo { margin: 0 0 12px; }
 .notatpanel .notatliste { margin-top: 12px; }
 .notatpanel .etterpaa { font-size: 14px; }
-/* Tillegg 1 til 8.27 (svaret 11.11 kl. 21:36): «Vis alle (N)» under de to
-   nyeste notatene på aksjesiden, som en knapp. */
-.alle-notater summary { display: inline-block; cursor: pointer; margin: 8px 0 0; padding: 6px 14px; font-weight: 600;
-                        border: 1px solid var(--strek-2); border-radius: 999px; background: var(--hvit); color: var(--blekk); }
-.alle-notater summary:focus-visible { outline: 3px solid var(--blekk); outline-offset: 2px; }
-.alle-notater[open] summary { margin-bottom: 4px; }
+.notatpanel .notatingress { color: var(--dempet); margin: 0 0 12px; }
 /* Story 8.27, raden (gruppens svar 13.11 kl. 10:18): med «Mine notater» og
    knappene fra 8.26 er det sju knapper i raden øverst. Fra 1056 px har de
    mindre luft, 8 px på sidene og 6 px mellom, så de står på én rad ved 1280 px

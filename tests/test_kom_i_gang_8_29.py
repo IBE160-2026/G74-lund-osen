@@ -349,9 +349,11 @@ class TestStyrkenSomTabellen:
     def test_stilen_for_notatene_og_historikken(self):
         """Ville feilet hvis den hvite pillen eller teksten uten pille manglet
         stil i notatene eller i «Signalet dag for dag»."""
+        # Rettet 2026-12-08 (story 8.37b): signalet står også ved notatet og ved hver linje
+        # (.notatsignal), ikke bare under «Etterpå».
         for del_ in (
-            "\n.etterpaa .pille.to-av-tre { border: 1.5px solid var(--blekk); background: var(--hvit);",
-            "\n.etterpaa .styrketall { font-weight: 700;",
+            "\n:is(.etterpaa, .notatsignal) .pille.to-av-tre { border: 1.5px solid var(--blekk); background: var(--hvit);",
+            "\n:is(.etterpaa, .notatsignal) .styrketall { font-weight: 700;",
             "\n:where(.side-aksje) .historikk .pille.to-av-tre { border: 1.5px solid var(--blekk); background: var(--hvit);",
             "\n:where(.side-aksje) .historikk .styrketall { font-weight: 700;",
         ):
@@ -362,10 +364,12 @@ class TestStyrkenSomTabellen:
 
 
 def _i_notatene(side: str) -> list[tuple[str, str]]:
-    """Styrkene under «Etterpå» i notatene på en side (gjennomgangen, BH3)."""
+    """Styrkene i notatene på en side (gjennomgangen, BH3).
+    Rettet 2026-12-08 (story 8.37b): signalet står ved notatet, ved hver linje og etter
+    «Signalet nå:», ikke under «Etterpå»."""
     treff = []
-    for blokk in side.split('<div class="etterpaa">')[1:]:
-        treff += STYRKEN.findall(blokk.split("</div>", 1)[0])
+    for blokk in side.split('<span class="notatsignal">')[1:]:
+        treff += STYRKEN.findall(blokk.split("</span><!--signal-->", 1)[0])
     return treff
 
 
@@ -373,7 +377,9 @@ def _i_notatene(side: str) -> list[tuple[str, str]]:
 def ekte_med_notater(base, monkeypatch):  # noqa: F811
     """Den ekte versjonen med basen fra test_historikken: EQNR med 3 av 3
     01.10, 0 av 3 02.10, 2 av 3 06.10 og 1 av 3 08.10 (siste dag 09.10 har
-    2 av 3), og ett notat hver av de fire dagene (gjennomgangen, VG1 og VG2)."""
+    2 av 3), og ett notat hver av de fire dagene (gjennomgangen, VG1 og VG2).
+    Rettet 2026-12-08 (story 8.37b): aksjen har ett kort, så de tre siste er linjer i
+    det, hver med signalet for dagen sin."""
     from datetime import date, datetime, timezone
 
     import app as app_modul
@@ -387,7 +393,8 @@ def ekte_med_notater(base, monkeypatch):  # noqa: F811
     try:
         lager = lagring_sqlite.SqliteNotatlager(tilkobling)
         for dag in (date(2026, 10, 1), date(2026, 10, 2), date(2026, 10, 6), date(2026, 10, 8)):
-            lager.skriv(h.SYMBOL, dag, f"Notat {dag:%d.%m}", datetime(2026, 10, 9, 18, tzinfo=timezone.utc))
+            skriv = lager.skriv if lager.kort(h.SYMBOL) is None else lager.legg_til
+            skriv(h.SYMBOL, dag, f"Notat {dag:%d.%m}", datetime(2026, 10, 9, 18, tzinfo=timezone.utc))
     finally:
         tilkobling.close()
     app_modul.app.config["TESTING"] = True

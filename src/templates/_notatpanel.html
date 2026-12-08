@@ -5,7 +5,12 @@
     liste (_notat.html), og et skjema for et nytt notat: på aksjesiden for
     aksjen og dagen siden viser, ellers med et valg blant aksjene i lista.
     Skjemaene sender med siden man står på (panel_tilbake), så svaret kommer
-    tilbake dit med panelet åpent. -#}
+    tilbake dit med panelet åpent.
+    Story 8.37b (gruppens svar 07.12 kl. 10:49): ett kort per aksje, med «Legg
+    til» i kortet. Skjemaet for aksjen siden viser, står bare når aksjen ikke
+    har et kort, og valget blant aksjene legger teksten til som en linje når
+    aksjen har et (spørsmål 6). Skjemaene har «Lagre notatet» og «Lagre og
+    følg med». -#}
 {% from "_notat.html" import notatet with context -%}
 {%- set panelnotater = notatpanel.notatene -%}
 {%- set panel_aksjen = notatpanel.aksjen -%}
@@ -18,12 +23,15 @@
 {% if panelnotater is none %}
 <p class="uten">Notatene kan ikke leses fra basen nå.</p>
 {% else %}
+<p class="notatingress">Ved hver linje står signalet den dagen du skrev, og nederst signalet nå, så du ser hva som har endret seg.</p>
+{% if notatkvittering %}<p class="notatkvittering" role="status">{{ notatkvittering }}</p>{% endif %}
 {% if panel_aksjen %}
 {%- set a = panel_aksjen %}
 {% if a.uten_kurser %}
 <p class="uten">{{ a.navn }} har ingen kurser ennå, så et notat kan ikke skrives for den før kursene er hentet.</p>
 {% elif a.tatt_ut %}
 <p class="uten">{{ a.navn }} er tatt ut av lista, så et nytt notat kan ikke skrives for den.</p>
+{% elif a.har_kort %}
 {% elif not a.har_kurs %}
 <p class="uten">Et notat får dagen siden viser, og {{ a.dag|ukedag }} {{ a.dag|dato }} har ingen kurs for {{ a.navn }}. Velg en børsdag med kurs for å skrive et notat.</p>
 {% else %}
@@ -34,7 +42,11 @@
   <label for="notatpanel-tekst">Notat om {{ a.navn }}, med datoen {{ a.dag|ukedag }} {{ a.dag|dato }}.</label>
   <textarea id="notatpanel-tekst" name="tekst" rows="3" maxlength="{{ panel_maks }}" required></textarea>
   <p class="notatgrense">Høyst {{ panel_maks }} tegn.</p>
-  <button type="submit">Lagre notatet</button>
+  <p class="notatgrense">Notatet lagres når du trykker en av knappene.</p>
+  <div class="notatknapper">
+    <button type="submit">Lagre notatet</button>
+    {% if not a.har_stjerne %}<button type="submit" name="foelg" value="1">Lagre og følg med</button>{% endif %}
+  </div>
 </form>
 {% endif %}
 {% elif panel_valget %}
@@ -46,17 +58,21 @@
     <option value="{{ symbol }}">{{ navn }}</option>
     {%- endfor %}
   </select>
-  <label for="notatpanel-tekst">Notatet får siste dag med kurs for aksjen du velger.</label>
+  <label for="notatpanel-tekst">Notatet får siste dag med kurs for aksjen du velger. Har aksjen alt et notat, legges teksten til som en linje i kortet.</label>
   <textarea id="notatpanel-tekst" name="tekst" rows="3" maxlength="{{ panel_maks }}" required></textarea>
   <p class="notatgrense">Høyst {{ panel_maks }} tegn.</p>
-  <button type="submit">Lagre notatet</button>
+  <p class="notatgrense">Notatet lagres når du trykker en av knappene.</p>
+  <div class="notatknapper">
+    <button type="submit">Lagre notatet</button>
+    <button type="submit" name="foelg" value="1">Lagre og følg med</button>
+  </div>
 </form>
 {% elif panel_valget is not none %}
 <p class="uten">Ingen aksje i lista har kurser ennå, så et notat kan ikke skrives.</p>
 {% endif %}
 {% if panelnotater %}
 <ol class="notatliste">
-  {% for n in panelnotater %}{{ notatet(n, panel_indeks, med_skjema=true, med_navn=true, tilbake=panel_tilbake) }}{% endfor %}
+  {% for n in panelnotater %}{{ notatet(n, panel_indeks, med_skjema=true, med_navn=true, tilbake=panel_tilbake, i_panelet=true) }}{% endfor %}
 </ol>
 {% else %}
 <p class="uten">Ingen notater ennå.</p>

@@ -611,23 +611,33 @@ class TestINettleseren:
         når knappen «Mine notater» øverst går til Min liste uten skript, ved
         1280 eller 390 px, i demoen eller med basen til den ekte versjonen.
         Knappene på et notat lenger ned i lista er spørsmål 6 i
-        spesifikasjonen."""
+        spesifikasjonen. Rettet 2026-12-08 (story 8.37b): etter lagringen har aksjen
+        et kort, og skjemaet for et nytt notat står ikke. Da måles
+        kvitteringen, kortet og knappen «Legg til» i det. Landingen etter
+        «Legg til» og «Slett» står i tests/test_notatkortet_8_37b.py."""
         klient = request.getfixturevalue(hvilken)
         symbolene = _merk_tre(klient)
         aksjen = f"/aksje/{AKSJEN[hvilken]}"
+        tre = _tre(_side(klient, aksjen))
+        # Rettet 2026-12-08 (story 8.37b): demoaksjen har alt et kort, og da står ikke skjemaet for et
+        # nytt notat. Kortet slettes først.
+        for slett in [e for e in _finn(tre, "form", "slett-notat") if _inni(e, "mine-notater")]:
+            felt = {e["attr"]["name"]: e["attr"]["value"] for e in tre if e["tag"] == "input" and slett in e["over"]}
+            assert klient.post(slett["attr"]["action"], data={**felt, "bekreftet": "1"}).status_code == 303
         tre = _tre(_side(klient, aksjen))
         skjema = [e for e in _finn(tre, "form", "nytt-notat") if _inni(e, "mine-notater")]
         assert len(skjema) == 1 and skjema[0]["attr"]["action"] == f"{aksjen}/notat"
         data = {e["attr"]["name"]: e["attr"]["value"] for e in tre if e["tag"] == "input" and skjema[0] in e["over"]}
         svar = klient.post(f"{aksjen}/notat", data={**data, "tekst": "Notat fra testen av hoppene"})
-        assert svar.status_code == 303 and svar.headers["Location"].endswith("#mine-notater"), svar.headers
+        assert svar.status_code == 303 and svar.headers["Location"].endswith("lagret=1#mine-notater"), svar.headers
         velgere = {
             "delen": "main section.notater",
-            "knappen": "main section.notater form.nytt-notat button",
+            "kvitteringen": "main section.notater .notatkvittering",
+            "knappen": "main section.notater form.legg-til button",
             "notatet": "main section.notater .notatliste > li",
         }
         r = _hopp(klient, tmp_path, bredde, svar.headers["Location"], velgere)
-        assert r["rullet"] > 0 and _helt_i_vinduet(r, "knappen"), r
+        assert r["rullet"] > 0 and _helt_i_vinduet(r, "kvitteringen") and _helt_i_vinduet(r, "knappen"), r
         # Delen øverst i vinduet, når siden er lang nok under den til å rulle
         # så langt. Ellers står siden nederst, med delen lenger ned i vinduet.
         if r["rullet"] < r["mest"] - 1:
@@ -655,7 +665,10 @@ class TestINettleseren:
         symbol = re.search(r'<option value="([A-Z0-9.]+)"', mal).group(1)
         assert 'action="/notat"' in mal and 'name="tilbake" value="/"' in mal
         svar = klient.post("/notat", data={"symbol": symbol, "tekst": "Notat fra panelet i testen", "tilbake": "/"})
-        assert svar.status_code == 303 and svar.headers["Location"].endswith("/#notatpanel"), svar.headers
+        # Rettet 2026-12-08 (story 8.37b): med kvitteringen (lagret=1) for et nytt kort, og til
+        # kortet når aksjen alt har et, som den første i valget har i demoen.
+        ventet = ("/?lagret=1#notatpanel", f"/#notatpanel-kort-{symbol}")
+        assert svar.status_code == 303 and svar.headers["Location"].endswith(ventet), svar.headers
         maal = r"""
         await vent(300);
         const boks = (v) => { const el = document.querySelector(v); if (!el) return null;

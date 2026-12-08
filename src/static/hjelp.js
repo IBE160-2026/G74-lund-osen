@@ -379,6 +379,9 @@ const NOTATPANEL = {
   AAPENT: "ose-notatpanel", // localStorage: "ja" når panelet er åpent
   SIDEN: "ose-notatpanel-side", // localStorage: "venstre" eller "hoeyre"
   ANKER: "#notatpanel", // appen sender tilbake hit etter lagring
+  // Story 8.37b (akseptkriterium 29): etter «Legg til» og «Slett» sender
+  // appen tilbake til kortet i panelet, med symbolet etter dette.
+  KORT: "#notatpanel-kort-",
 
   // Panelet står bare fra 1056 px, og bare når det er åpent.
   synlig(aapen, bred) {
@@ -387,7 +390,17 @@ const NOTATPANEL = {
   // Åpent ved start når det er husket som åpent, eller siden kom fra et
   // skjema i panelet.
   aapentVedStart(lagret, anker) {
-    return lagret === "ja" || anker === NOTATPANEL.ANKER;
+    return lagret === "ja" || NOTATPANEL.fraSkjema(anker);
+  },
+  // Siden kom fra et skjema i panelet: til panelet, eller til et kort i det.
+  fraSkjema(anker) {
+    return anker === NOTATPANEL.ANKER || NOTATPANEL.kortet(anker) !== null;
+  },
+  // Symbolet til kortet adressen peker på, eller null.
+  kortet(anker) {
+    if (typeof anker !== "string" || !anker.startsWith(NOTATPANEL.KORT)) return null;
+    const symbol = anker.slice(NOTATPANEL.KORT.length);
+    return /^[A-Za-z0-9._-]{1,32}$/.test(symbol) ? symbol : null;
   },
   // Det som lagres når knappen trykkes: åpent når panelet var skjult.
   etterKnappen(skjult) {
@@ -889,6 +902,16 @@ if (typeof module === "object" && module.exports) {
 // knappen en lenke til notatene i Min liste. Om panelet er åpent, og hvilken
 // side det står på, står i localStorage, så det huskes fra side til side og
 // fra gang til gang. Avgjørelsene står i NOTATPANEL over.
+// Story 8.37b (akseptkriterium 5): kvitteringen etter lagring står på siden
+// som er hentet. Adressen ryddes, så den ikke kommer igjen når siden lastes
+// på nytt. Uten skript står den til brukeren går videre.
+(function () {
+  if (typeof document === "undefined" || !/[?&]lagret=/.test(location.search)) return;
+  const adresse = new URL(location.href);
+  adresse.searchParams.delete("lagret");
+  history.replaceState(history.state, "", adresse.pathname + adresse.search + adresse.hash);
+})();
+
 (function () {
   if (typeof document === "undefined") return;
   const panel = document.getElementById("notatpanel");
@@ -1016,7 +1039,8 @@ if (typeof module === "object" && module.exports) {
     side(P.venstre(les(P.SIDEN)));
     // Etter lagring sender appen tilbake med #notatpanel, så panelet står
     // åpent også når lagringen er slått av.
-    const fraSkjema = location.hash === P.ANKER;
+    const fraSkjema = P.fraSkjema(location.hash);
+    const kort = P.kortet(location.hash);
     if (fraSkjema) {
       skriv(P.AAPENT, "ja");
       // Gjennomgangen (BH1): ankeret tas bort, så «Lukk» varer også når
@@ -1024,6 +1048,11 @@ if (typeof module === "object" && module.exports) {
       history.replaceState(history.state, "", location.pathname + location.search);
     }
     vis(P.aapentVedStart(les(P.AAPENT), fraSkjema ? P.ANKER : ""), fraSkjema);
+    // Story 8.37b: etter «Legg til» og «Slett» står kortet øverst i panelet.
+    if (kort && !panel.hidden) {
+      const el = Array.from(panel.querySelectorAll("[data-notatkort]")).find((k) => k.dataset.notatkort === kort);
+      if (el) el.scrollIntoView({ block: "start" });
+    }
   }
   start();
   // Gjennomgangen (ECH5): en side fra hurtigbufferen ved «Tilbake» har

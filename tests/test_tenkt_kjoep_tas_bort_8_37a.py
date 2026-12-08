@@ -155,7 +155,9 @@ class TestSidene:
         assert "med aapent" in tekst and "Etterpå" in tekst
         assert re.search(r"Aksjen fra torsdag 01\.10 til fredag 09\.10: [+-]?[0-9]+,[0-9]{2}\s%", tekst)
         assert "Hovedindeksen" in tekst and "samme dager:" in tekst
-        assert "Signalet torsdag 01.10:" in tekst and "Signalet fredag 09.10:" in tekst
+        # Rettet 2026-12-08 (story 8.37b): signalet for notatdagen står ved notatet, og
+        # signalet for siste dag etter «Signalet nå:».
+        assert re.search(r"torsdag 01\.10 .*? [0-3] av 3 med aapent", tekst) and "Signalet nå:" in tekst
         assert "/notat/slett" in side
 
     def test_sletteknappen_heter_slett(self, klient, demobase, med_gamle_kjoep):
@@ -174,16 +176,19 @@ class TestSidene:
 
     def test_innledningene(self, klient, demobase, med_gamle_kjoep):
         """Del A: ville feilet hvis innledningen over notatene på aksjesiden
-        eller i Min liste fortsatt nevnte tenkt kjøp eller salg."""
+        eller i Min liste fortsatt nevnte tenkt kjøp eller salg.
+        Rettet 2026-12-08 (story 8.37b): innledningene beskriver kortet."""
         aksjesiden = _tekst(klient.get(f"/aksje/{AKSJE}").data.decode("utf-8"))
         assert (
-            "Notatene lagres på denne maskinen. Under hvert notat står hva aksjen, hovedindeksen og signalet "
-            "gjorde etterpå." in aksjesiden
+            "Notatene lagres på denne maskinen. Under notatet står hva aksjen og hovedindeksen gjorde etterpå. "
+            "Ved hver linje står signalet den dagen du skrev, og nederst signalet nå, så du ser hva som har endret "
+            "seg." in aksjesiden
         )
         min_liste = _tekst(klient.get("/min-liste").data.decode("utf-8"))
         assert (
-            "Alle notatene dine, den nyeste først. Nye notater skriver du på siden for aksjen, og her kan du "
-            "slette. Under hvert står hva aksjen, hovedindeksen og signalet gjorde etterpå." in min_liste
+            "Alle notatene dine, ett kort per aksje, med det du skrev sist, øverst. Nye notater skriver du på siden "
+            "for aksjen, og her kan du legge til en linje og slette. Under notatet står hva aksjen og hovedindeksen "
+            "gjorde etterpå. Ved hver linje står signalet den dagen du skrev" in min_liste
         )
 
 

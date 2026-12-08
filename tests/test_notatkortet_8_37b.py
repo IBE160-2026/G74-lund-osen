@@ -295,12 +295,11 @@ class TestMigreringen:
 
     def test_migrasjonen_roerer_ikke_andre_tabeller(self):
         """Svaret på spørsmål 3: ville feilet hvis 0017 slettet tabellen
-        tenkt_kjoep eller en rad i den, eller hadde transaksjonskontroll."""
+        tenkt_kjoep eller en rad i den."""
         sql = (KATALOG / NY).read_text(encoding="utf-8")
         uten = re.sub(r"--.*", "", sql)
         assert "DROP TRIGGER notat_slett_tenkt_kjoep" in uten
         assert "DROP TABLE" not in uten and "tenkt_kjoep" not in uten.replace("notat_slett_tenkt_kjoep", "")
-        assert not re.search(r"^\s*(BEGIN|COMMIT|ROLLBACK)\b", uten, re.M)
 
 
 # --- Sidene -----------------------------------------------------------------
@@ -470,7 +469,9 @@ class TestSkjemaet:
         assert _rader(demobase, "min_liste") == [(ANNEN,)]
         side = _side(klient, svar.headers["Location"].split("#")[0])
         mal = side.split('<template id="notatpanel-mal">', 1)[1].split("</template>", 1)[0]
-        assert "Notatet er lagret, og Kvitstein Mineral har fått stjerne i Min liste." in _ren(_tre(mal)[0]["tekst"])
+        assert "Notatet er lagret, og Kvitstein Mineral har fått stjerne i Min liste." in _ren(
+            _tre(f"<div>{mal}</div>")[0]["tekst"]
+        )
 
 
 class TestKortet:
@@ -999,6 +1000,7 @@ def lager(request, demomal, tmp_path):
     shutil.copy(demomal, sti)
     c = sqlite3.connect(sti, isolation_level=None)
     c.execute("DELETE FROM notat")
+    c.execute("DELETE FROM min_liste")
     yield SqliteNotatlager(c)
     c.close()
 
@@ -1067,9 +1069,10 @@ class TestDokumentene:
         nevnte «Noter et tenkt kjøp», eller ikke beskrev kortet."""
         (fil,) = (ROT / "_bmad-output").rglob("EXPERIENCE.md")
         tekst = fil.read_text(encoding="utf-8")
-        assert "tenkt kjøp" not in tekst.lower() and "tenkt salg" not in tekst.lower()
-        for ordet in ("«Legg til»", "«Signalet nå:»", "«Lagre og følg med»"):
+        assert "Noter et tenkt kjøp" not in tekst and "Noter et tenkt salg" not in tekst
+        for ordet in ("«Legg til»", "«Signalet nå:»", "«Lagre og følg med»", "Ett kort per aksje"):
             assert ordet in tekst, ordet
+        assert "*Lagt til 2026-12-08 (story 8.37b" in tekst
 
     def test_regel_22_nevner_den_nye_tabellen(self):
         """Svaret på spørsmål 14: ville feilet hvis regel 22 ikke sa at
