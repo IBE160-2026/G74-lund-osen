@@ -2,7 +2,7 @@
 title: 'Story 8.37: Ombyggingen av notatene'
 type: 'feature'
 created: '2026-12-07'
-updated: '2026-12-08T14:07'
+updated: '2026-12-08T14:43'
 status: 'in-progress'
 route: 'dispatch'
 baseline_commit: '947eaed5'
@@ -28,6 +28,13 @@ spørsmålene 1–21 er besvart, og hvert svar står ved spørsmålet. Storyen e
 delt i 8.37a, 8.37b og 8.37c, se «Delene etter svaret» nederst i «Spørsmål
 til gruppen». 8.37a bygges først. Ett spørsmål er nytt og åpent: spørsmål 22,
 om omvisningen, som hører til 8.37c.
+
+*Rettet 2026-12-08 (gjennomgangen av 8.37b, ført kl. 14:43):* linjenumrene til
+`src/migrering.py` i «Migreringen» er rettet, punkt 2 der har fått tilfellene
+testbasen nå dekker, og «8.37b: det som ble gjort» er rettet der gjennomgangen
+endret koden: regelen `notat_endres_ikke`, tallene fra testbasen og verdien
+i adressen etter lagring. Funnene, utfallet og fem nye spørsmål (37–41) står
+nederst, i «Gjennomgangen av 8.37b (08.12)» og «Nye spørsmål etter 8.37b».
 
 Bakgrunnen er U145 og U146 i `docs/ux-logg.md`, fra brukertest 2 05.12:
 testpersonen forsto ikke tenkt kjøp og tenkt salg og så ikke verdien i det,
@@ -418,7 +425,8 @@ anbefalte det):*
 
 **Nummeret:** `src/migrasjoner/0017_notatlinje.sql`. Kommer en annen gren med
 0017 først til main, får denne neste nummer; løperen stopper på to filer med
-samme nummer (`src/migrering.py` linje 90–93).
+samme nummer (`src/migrering.py`: kontrollen står på linje 165–166 i
+`_migrasjoner`, og er beskrevet i docstringen til `migrer` på linje 90–93).
 
 **Den nye tabellen (forslag):**
 
@@ -457,7 +465,8 @@ migrasjon etter et eget svar. Dagsfila 06.12 sier at basen ikke hadde tenkte
 kjøp kl. 13:38 (punkt 16 over); migreringen bygger ikke på det.
 
 **Migrasjonsfila er ren SQL,** uten `BEGIN` og `COMMIT`; løperen kjører hver
-fil i én `BEGIN IMMEDIATE`-transaksjon (`src/migrering.py` linje 95–98), så
+fil i én `BEGIN IMMEDIATE`-transaksjon (`src/migrering.py` linje 117,
+beskrevet i docstringen på linje 95–98), så
 flyttingen enten skjer helt eller ikke i det hele tatt.
 
 **Når den ekte basen migreres.** G13 sier at det skjer når gruppen starter
@@ -478,6 +487,11 @@ ekte versjonen og rører ikke kveldsjobben, basen eller databasekopiene
    dekker: en aksje med ett notat, en med tre notater på ulike dager, to
    notater samme dag med ulik `laget`, et notat med et åpent tenkt kjøp, et
    med kjøp og salg, en aksje som er tatt ut, og en base uten notater.
+   *Rettet 2026-12-08 (gjennomgangen, TH1 og AK1):* aksjen som er tatt ut,
+   manglet i testbasen til gjennomgangen, og er med nå. Basen dekker også en
+   aksje der et senere skrevet notat har en tidligere dag enn det som ble
+   skrevet først, to notater med lik `dato` og lik `laget`, en tekst på 280
+   tegn og en med linjeskift og æøå.
 3. Testen sjekker: hver `(symbol, dato, tekst, laget)` fra før finnes
    nøyaktig én gang etterpå, i `notat` eller `notatlinje`; det eldste per
    aksje står i `notat`; `notat` har én rad per aksje; `tenkt_kjoep` har like
@@ -1079,7 +1093,11 @@ kjører fila i én transaksjon, så enten skjer alt eller ingenting.
    kontrollene for dato, tekst (1–280 tegn) og tidspunkt som `notat` har, og
    indeksen `notatlinje_notat (notat, dato, laget)`.
 3. For hver aksje er det eldste notatet (lavest `dato`, så `laget`, så `id`)
-   kortets første, og blir stående i `notat` uendret.
+   kortets første, og blir stående i `notat` uendret. «Det eldste» er altså
+   notatet med lavest notatdato, ikke det som ble skrevet først: er et
+   senere skrevet notat ført på en tidligere dag, blir det kortets første
+   (gjennomgangen 08.12, GT4, spørsmål 41). Da har ingen linje en dag før
+   kortets.
 4. De andre notatene på samme aksje kopieres til `notatlinje` med sin egen
    `dato`, `tekst` og `laget`, og `notat` satt til id-en til det eldste. Så
    slettes de fra `notat`. Ingen tekst, dato eller tidspunkt endres.
@@ -1088,9 +1106,12 @@ kjører fila i én transaksjon, så enten skjer alt eller ingenting.
 6. Triggere: en linje må høre til et notat som finnes
    (`notatlinje_kjent_notat_insert`), og kan ikke ha en dag før notatets
    (`notatlinje_ikke_foer_notatet_insert`). Slettes notatet, slettes linjene
-   (`notat_slett_linjene`). `id`, `dato` og `tekst` i `notat` kan ikke
-   endres (`notat_endres_ikke`), og ingenting i en linje kan endres
-   (`notatlinje_endres_ikke`).
+   (`notat_slett_linjene`). Ingen kolonne i `notat` kan endres
+   (`notat_endres_ikke`: `id`, `symbol`, `dato`, `tekst` og `laget`), og
+   ingenting i en linje kan endres (`notatlinje_endres_ikke`).
+   *Rettet 2026-12-08 (gjennomgangen, BL1):* regelen dekket `id`, `dato` og
+   `tekst`, og har fått `symbol` og `laget` før fila er kjørt mot en ekte
+   base.
 
 Det som endrer seg for notatene som finnes: «Etterpå» for de senere notatene
 på en aksje regnes fra dagen for det første, ikke fra deres egen dag (svaret
@@ -1104,6 +1125,9 @@ linjer), hver `(symbol, dato, tekst, laget)` nøyaktig én gang; `tenkt_kjoep`
 har de samme to radene; triggeren er borte, og kjøpet står når notatet
 slettes; en ny kjøring gjør ingenting; og en kopi av fila med en setning som
 feiler til slutt, lar basen stå på versjon 16 med alt som før.
+*Rettet 2026-12-08 (gjennomgangen, TH1):* testbasen har nå også tilfellene
+i punkt 2 under «Hvordan migreringen prøves», så tallene er 15 tekster før
+og 15 etter (8 kort og 7 linjer). `tenkt_kjoep` har de samme to radene.
 
 **Koden.**
 - `src/notater.py`: `Notatlinje`, `Kort` og `HarKort`. Porten har `kort`,
@@ -1116,8 +1140,14 @@ feiler til slutt, lar basen stå på versjon 16 med alt som før.
   linje når aksjen alt har et kort. `_tilbake_til_notatene` sender til
   kortet (`#notatkort-<symbol>`, og `#notatpanel-kort-<symbol>` fra panelet)
   etter «Legg til» og «Avbryt», og etter «Slett» til kortet som står på
-  plassen. Etter lagring av et nytt notat har adressen `lagret=1`, eller
-  symbolet når aksjen fikk stjerne, og siden viser kvitteringen.
+  plassen. Etter lagring av et nytt notat har adressen `lagret=<symbol>`,
+  med `,stjerne` når aksjen fikk stjerne og `,panel` når skjemaet sto i
+  panelet, og siden viser kvitteringen når aksjen har et kort.
+  *Rettet 2026-12-08 (gjennomgangen, GT1 og GT6):* verdien var `lagret=1`,
+  eller symbolet når aksjen fikk stjerne, og kvitteringen ble vist uten at
+  siden så etter om noe var lagret, både i delen på aksjesiden og i
+  panelet. «Lagre og følg med» gir nå stjernen også når teksten blir en
+  linje, i samme transaksjon (`legg_til` tar `foelg`).
 - Malene `_notat.html`, `_notatpanel.html`, `aksje.html`, `index.html` og
   `bekreft_slett_notat.html`, stilen, og skriptet for panelet, som åpner
   panelet og ruller til kortet.
@@ -1177,7 +1207,8 @@ er regnet på nytt, og bildene er ikke tatt (svaret på spørsmål 24).
   samlet etter 8.37c.
 - Radene i `docs/kvalitetssikring.md` føres når delen er flettet, som for
   8.37a.
-- Gjennomgangen med fire roller er ikke tatt.
+- Gjennomgangen med fire roller er ikke tatt. *Rettet 2026-12-08:*
+  gjennomgangen er tatt, se «Gjennomgangen av 8.37b (08.12)» nederst.
 - Hele testsettet og `--dokumentene` er ikke kjørt lokalt, bare filene som
   er nevnt over og hurtigtesten. CI kjører resten.
 - Sidene er ikke prøvd for hånd i en nettleser. Landingen er målt i en
@@ -1214,6 +1245,11 @@ er regnet på nytt, og bildene er ikke tatt (svaret på spørsmål 24).
     kvitteringen ikke kommer igjen når siden lastes på nytt. Uten skript
     står den til brukeren går videre. «Legg til» har ingen kvittering:
     siden står ved kortet med den nye linja. *Forslag:* står som bygget.
+    *Lagt til 2026-12-08 (gjennomgangen, GT6):* verdien er nå
+    `lagret=<symbol>`, med `,stjerne` og `,panel`, og kvitteringen vises
+    bare når aksjen har et kort (og stjerne, når kvitteringen sier det), og
+    bare der skjemaet sto. Adressen alene gir ingen kvittering for en aksje
+    uten kort. Spørsmålet om «Legg til» uten kvittering er spørsmål 38.
 33. **«Lagre og følg med» i panelet med valg av aksje. (lav)** Der velges
     aksjen i en liste, så siden vet ikke om aksjen har stjerne, og knappen
     står alltid. Har aksjen alt stjerne, lagres bare notatet, og
@@ -1221,7 +1257,8 @@ er regnet på nytt, og bildene er ikke tatt (svaret på spørsmål 24).
 34. **En tekst sendt som nytt notat for en aksje som har et kort. (lav)**
     Det kan skje fra en gammel fane. Teksten blir en linje i kortet, i
     stedet for å bli avvist, så den ikke går tapt. *Forslag:* står som
-    bygget.
+    bygget. *Lagt til 2026-12-08 (gjennomgangen, GT1 og GT5):* med «Lagre og
+    følg med» får aksjen da også stjernen. Unntaket står i spørsmål 39.
 35. **Gamle rader i `tenkt_kjoep` etter migreringen. (lav)** En rad for et
     kjøp ved et notat som blir en linje, peker etterpå på en id som ikke
     finnes i `notat`, og SQLite kan gi samme id til et nytt notat senere.
@@ -1233,6 +1270,45 @@ er regnet på nytt, og bildene er ikke tatt (svaret på spørsmål 24).
     kurs for, og ellers «Signalet siste dag med kurs, ⟨ukedag⟩ ⟨dato⟩:».
     Svaret på spørsmål 11 sier «siste børsdag»; her er det lest som siste
     dag i basen. *Forslag:* står som bygget.
+37. **En dobbel post gir en lik linje som ikke kan fjernes for seg.
+    (middels, GT2 i gjennomgangen)** Et dobbeltklikk på «Lagre notatet»
+    sender skjemaet to ganger: den første posten lager kortet, og den andre
+    blir en linje med samme tekst (spørsmål 34). Et dobbeltklikk på «Legg
+    til» gir to like linjer. En linje kan ikke slettes for seg (spørsmål
+    8), så den like linja blir stående til hele kortet slettes. *Forslag:*
+    en post avvises stille, med samme svar som den første fikk, når teksten
+    er lik kortets nyeste tekst med samme dag for samme aksje.
+    *Alternativ:* knappen slås av ved innsending med skriptet; det virker
+    ikke uten skript. Ikke bygget, og oppførselen i dag er ikke festet i en
+    test (TH3). Etter regel 25 står funnet åpent til gruppen har svart.
+38. **En linje med en tidligere dag enn de andre linjene, og «Legg til»
+    uten kvittering. (middels, GT3 i gjennomgangen)** Linjene i kortet står
+    etter dagen sin. Legges en linje til med en tidligere dag enn linjene
+    som alt står der, for eksempel fra aksjesiden med «Velg dag», havner
+    den ikke nederst, og med mer enn tre linjer kan den bli skjult bak «Vis
+    alle linjene (N)». «Legg til» har ingen kvittering, så det ser ut som
+    ingenting ble lagret. *Forslag:* linjene vises i den rekkefølgen de ble
+    skrevet (`laget`), hver med datoen sin, så en ny linje alltid står
+    nederst og synes. *Alternativ:* datorekkefølgen beholdes, og «Vis alle
+    linjene» åpnes når den nye linja ligger der. Ikke bygget. Etter regel
+    25 står funnet åpent til gruppen har svart.
+39. **En gammel fane som sender et nytt notat med en dag før kortets.
+    (lav, GT5 i gjennomgangen)** Spørsmål 34 sier at teksten blir en linje.
+    Er dagen i skjemaet før dagen for kortets første notat, kan den ikke
+    bli en linje (akseptkriteriet om at en linje ikke har en dag før
+    notatet), og svaret er 400 uten at teksten lagres. *Forslag:* unntaket
+    føres ved spørsmål 34, og koden står.
+40. **Id-er brukes om igjen. (lav, BL2 i gjennomgangen)** SQLite kan gi et
+    nytt kort samme id som et som er slettet. «Slett» i en gammel fane,
+    med id-en til et kort som er slettet, kan da slette et nytt kort for
+    samme aksje. *Forslag:* la stå. Roten er den samme som i spørsmål 35.
+41. **«Det eldste» notatet er det med lavest notatdato. (lav, opplysning,
+    GT4 i gjennomgangen)** Migreringen velger kortets første notat etter
+    `dato`, så `laget`, så `id` (svaret på spørsmål 2), ikke etter når det
+    ble skrevet. Et notat som ble skrevet senere, men ført på en tidligere
+    dag, blir kortets første. Det er ført ved migreringen i «8.37b: det som
+    ble gjort», steg 3, og testbasen har tilfellet. Ingenting å avgjøre med
+    mindre gruppen vil ha det annerledes.
 
 Spørsmål 27 (lav) har ikke fått svar og er bygget etter forslaget: etter
 «Slett» i Min liste og i panelet lander brukeren ved kortet som står på
@@ -1244,3 +1320,37 @@ aksjesiden er kortet det eneste, og siden går til toppen av «Mine notater».
 ved start og `src/eksdato.py` når en dato godtas (regel 22). Den første av
 dem som kjører etter flettingen, kjører 0017 mot den ekte basen.
 
+### Gjennomgangen av 8.37b (08.12)
+
+Ført 08.12 kl. 14:43 (`date`). Gjennomgangen leste head-en `850d1f7f`: 0 høye,
+4 på middels og 9 lave. To på middels og fem lave er rettet på grenen, to på
+middels står åpne som spørsmål 37 og 38 til gruppen (regel 25), og fire lave
+står: tre er ført som spørsmål 39–41 med forslag, og TH3 venter på svaret på
+spørsmål 37. Ingen grad er satt ned.
+
+| Funn | Grad | Hva | Utfall |
+|---|---|---|---|
+| GT1 | middels | «Lagre og følg med» for en aksje som alt har et kort (panelet med valg av aksje, eller en gammel fane) ga en linje, men ingen stjerne, mot FR-208. | Rettet i `6cbbc054`: `legg_til` tar `foelg` og setter stjernen i samme transaksjon som linja. Kvitteringen er den som alt sto for stjernen: «Notatet er lagret, og ⟨navn⟩ har fått stjerne i Min liste.» |
+| GT2 | middels | En dobbel post gir en lik linje som ikke kan fjernes for seg. | Åpent: spørsmål 37. Ikke bygget. |
+| GT3 | middels | En linje med en tidligere dag enn de andre linjene havner ikke nederst og kan bli skjult bak «Vis alle linjene (N)», og «Legg til» har ingen kvittering. | Åpent: spørsmål 38. Ikke bygget. |
+| TH1 | middels | I alle radene i testbasen fulgte `dato` og `laget` hverandre, så nøkkelen i 0017 kunne byttes til `(laget, id)` uten at en test feilet. | Rettet i `31b35d35`: testbasen har en aksje der et senere skrevet notat har en tidligere dag, to notater med lik dato og lik `laget`, en aksje som er tatt ut, en tekst på 280 tegn og en med linjeskift og æøå, og en test leser den migrerte basen gjennom `SqliteNotatlager`. Med nøkkelen `(laget, id)` i 0017 feilet fire tester, blant dem `test_det_eldste_er_notatet_med_lavest_dato`, og fila er satt tilbake. |
+| GT4 | lav | «Det eldste» notatet er det med lavest notatdato, ikke det som ble skrevet først. | Opplysning: ført ved migreringen (steg 3) og som spørsmål 41. |
+| GT5 | lav | En gammel fane som sender et nytt notat med en dag før kortets dag, får 400, og teksten lagres ikke, mens spørsmål 34 sier at teksten blir en linje. | Står: spørsmål 39, med forslag om å føre unntaket ved spørsmål 34. |
+| GT6 | lav | Kvitteringen kunne forfalskes: `/?lagret=<symbol>` viste «Notatet er lagret, og ⟨navn⟩ har fått stjerne …» uten at noe var lagret, og den sto to steder med `role="status"` når panelet var åpent på aksjesiden. | Rettet i `daae6b19`: verdien er `lagret=<symbol>` med `,stjerne` og `,panel`, og kvitteringen vises bare når aksjen har et kort, har stjerne når den sier det, og er aksjen siden viser, og bare der skjemaet sto. |
+| BL1 | lav | Regelen `notat_endres_ikke` i 0017 dekket `id`, `dato` og `tekst`, men ikke `symbol` og `laget`. | Rettet i `853553cc`, før fila er kjørt mot en ekte base: `BEFORE UPDATE OF id, symbol, dato, tekst, laget ON notat`. Testene prøver `UPDATE` av hver kolonne i `notat` og `notatlinje`. |
+| BL2 | lav | Id-er brukes om igjen, så «Slett» i en gammel fane kan slette et nytt kort for samme aksje. | Står: spørsmål 40, med forslag om å la det stå. |
+| BL3 | lav | `kort()` leste alle linjene i `notatlinje` for å bygge ett kort. | Rettet i `bcf75e21`: linjene leses for det ene kortet. Indeksen `notat_symbol` fra 0012 står, fordi gamle migrasjoner ikke endres. |
+| TH2 | lav | Unntaket for «Lagre og følg med» i `tests/test_raadordene_9_12.py` gjaldt strengen hvor som helst, og linja som skulle vise at unntaket er smalt, besto bare fordi setningen også hadde et annet rådord. | Rettet i `40feb6dc`: unntaket gjelder bare hele innholdet i en `<button>` eller verdien på en knapp, og testlinja har bare «følg med». Spørsmål 29 står åpent som før. |
+| TH3 | lav | Ingen test fester hva som skjer ved en dobbel post. | Står: oppførselen festes ikke før gruppen har svart på spørsmål 37. |
+| AK1 | lav | «Migreringen» punkt 2 lovet en aksje som er tatt ut, som testbasen ikke hadde, og linjenumrene til `src/migrering.py` var gale. | Rettet: testbasen har aksjen (TH1), og linjenumrene er slått opp: kontrollen av to filer med samme nummer på linje 165–166, og `BEGIN IMMEDIATE` på linje 117. |
+
+**Testene etter rettingene (08.12).** `tests/test_notatkortet_8_37b.py` har
+100 tester. Storyfila, `tests/test_notater.py`,
+`tests/test_notatpanel_8_27.py`, `tests/test_raadordene_9_12.py`,
+`tests/test_migrering.py`, `tests/test_dokumenttestene.py`,
+`tests/test_skjermene_9_26.py`, hurtigtesten og `tests/test_ruff.py`: 463
+bestått. Avtrykk-testene i `tests/test_docker.py`: 25 bestått, og avtrykkene
+er regnet på nytt etter hver endring i `src/`. `tests/test_hoppene_8_36.py`
+ble kjørt etter GT6, fordi to tester der fester adressen etter lagring, og
+besto. Hele testsettet og `--dokumentene` er ikke kjørt lokalt; CI kjører
+resten.
