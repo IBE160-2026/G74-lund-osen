@@ -16,12 +16,14 @@ og ingen test gjør nettkall (AD-8).
 import html as html_modul
 import json
 import re
+import sqlite3
 from pathlib import Path
 from urllib.parse import parse_qs, parse_qsl, quote, urlsplit
 
 import pytest
 
 import app as app_modul
+import lagring_sqlite
 from test_ettertid_2_17 import demoen, ekte, stier  # noqa: F401  (fiksturene)
 from test_hjelpefeltet import _kjoer
 from test_hoppene_8_36 import I_NETTLESER, _finn, _merk_tre, _tre
@@ -103,15 +105,20 @@ def _felter(skjema: dict, tre: list[dict]) -> dict[str, str]:
     }
 
 
-def _skriv_notat(klient, hvilken: str, symbol: str | None = None) -> str:
-    """Et notat for aksjen, så den har et kort. Gir symbolet."""
+def _skriv_notat(klient, hvilken: str, symbol: str | None = None, dag: str | None = None) -> str:
+    """Et notat for aksjen, så den har et kort, med dagen siden viser (dag,
+    ellers siste børsdag). Gir symbolet. Gjennomgangen (TH5): har aksjen alt
+    et kort, står ikke skjemaet, og da sjekkes det at kortet står der, så
+    hjelperen aldri hopper stille over."""
     symbol = symbol or AKSJEN[hvilken]
-    side = _side(klient, f"/aksje/{symbol}")
+    side = _side(klient, f"/aksje/{symbol}" + (f"?dag={dag}" if dag else ""))
     tre = _tre(side)
     skjemaene = [s for s in _finn(tre, "form", "nytt-notat") if not _i_panelet(s)]
     if skjemaene:
         data = {**_felter(skjemaene[0], tre), "tekst": "Et notat til testen"}
         assert klient.post(skjemaene[0]["attr"]["action"], data=data).status_code == 303
+        side = _side(klient, f"/aksje/{symbol}" + (f"?dag={dag}" if dag else ""))
+    assert f'id="notatkort-{symbol}"' in side, symbol
     return symbol
 
 
@@ -152,13 +159,13 @@ class TestVeieneInn:
         _merk_tre(klient)
         adresse = "/" + valg + (DAGEN[hvilken] if valg.endswith("dag=") else "")
         lenkene = self._alle_sier_fra(klient, adresse)
-        if not valg:
-            # Søylene under hovedindeksen (L2) og tabellen (L1) er med.
-            assert any("etikett" in lenke["klasser"] for lenke in lenkene)
-            assert any(any(o["id"] == "aksjene" for o in lenke["over"]) for lenke in lenkene)
-            if hvilken == "demoen":
-                # «Dine egne aksjer» (L3): demoen har tre egne.
-                assert any(any(o["id"] == "dine-egne-aksjer" for o in lenke["over"]) for lenke in lenkene)
+        # Søylene under hovedindeksen (L2) og tabellen (L1) er med, også med
+        # valg, der fra ikke er tom (gjennomgangen, TH4).
+        assert any("etikett" in lenke["klasser"] for lenke in lenkene)
+        assert any(any(o["id"] == "aksjene" for o in lenke["over"]) for lenke in lenkene)
+        if hvilken == "demoen":
+            # «Dine egne aksjer» (L3): demoen har tre egne.
+            assert any(any(o["id"] == "dine-egne-aksjer" for o in lenke["over"]) for lenke in lenkene)
 
     @VERSJONENE
     @pytest.mark.parametrize("valg", ("", "?periode=1-uke", "?periode=velg&dag="))
@@ -186,17 +193,35 @@ class TestVeieneInn:
             assert _fra_i(lenke["attr"]["href"]) == [f"/boersometer?periode=velg&dag={DAGEN[hvilken]}"]
 
     @VERSJONENE
+    def test_en_dag_boersometer_ikke_kan_vise(self, request, hvilken):
+        """AK2 (gjennomgangen, TH8). Ville feilet hvis en dag Børsometer ikke
+        kan vise, fulgte med i lenkene til aksjesiden: lenkene sier bare
+        Børsometer, som siden viser."""
+        klient = request.getfixturevalue(hvilken)
+        lenkene = _lenker(_tre(_side(klient, "/boersometer?periode=velg&dag=2026-99-99")), "/aksje/")
+        assert lenkene
+        for lenke in lenkene:
+            assert _fra_i(lenke["attr"]["href"]) == ["/boersometer"], lenke["attr"]["href"]
+
+    @VERSJONENE
     @pytest.mark.parametrize(
-        "valg", ("", "?vis=alle", "?vis=alle&periode=1-uke&sorter=kurs&orden=stigende", "?sorter=signal&orden=synkende")
+        "valg",
+        (
+            "",
+            "?vis=alle",
+            "?vis=alle&periode=1-uke&sorter=kurs&orden=stigende",
+            "?sorter=signal&orden=synkende",
+            "?periode=velg&dag=",
+        ),
     )
     def test_fra_min_liste(self, request, hvilken, valg):
         """AK3. Ville feilet hvis en lenke til en aksje i Min liste, i
         tabellen eller i kortene, ikke sa hvor den kom fra, med «Alle»,
-        perioden og sorteringen, eller hvis aksjesiden ikke hadde «‹ Min
-        liste» med kanten på «Min liste»."""
+        perioden, dagen (gjennomgangen, TH8) og sorteringen, eller hvis
+        aksjesiden ikke hadde «‹ Min liste» med kanten på «Min liste»."""
         klient = request.getfixturevalue(hvilken)
         _merk_tre(klient)
-        lenkene = self._alle_sier_fra(klient, "/min-liste" + valg)
+        lenkene = self._alle_sier_fra(klient, "/min-liste" + valg + (DAGEN[hvilken] if valg.endswith("dag=") else ""))
         assert any(any(o["id"] == "aksjene" for o in lenke["over"]) for lenke in lenkene)
 
     @VERSJONENE
@@ -309,33 +334,61 @@ class TestDirekteOgUkjent:
         """AK5 og AK9. Ville feilet hvis en annen vert, //, \\, et
         linjeskift, en ukjent sti, et ukjent ledd, en for lang verdi eller
         prosentkodet tull i fra ga en annen lenke enn «‹ Markedsoversikt» til
-        /, en feilside, eller sto igjen i en lenke eller et skjema på siden."""
+        /, en feilside, eller sto igjen i en lenke eller et skjema på siden.
+        Gjennomgangen (ECH2, AK5): også i panelet, der skjemaene sender med
+        adressen til siden (tilbake), så verdien står ingen steder."""
         klient = request.getfixturevalue(hvilken)
         side = _side(klient, _med_fra(f"/aksje/{AKSJEN[hvilken]}", verdi))
         assert _toppen(side) == ("‹ Markedsoversikt", "/", ["Markedsoversikt"], [])
         tre = _tre(side)
         for el in tre:
-            if _i_panelet(el) or el["tag"] == "template":
-                continue
-            for navn in ("href", "action"):
+            for navn in ("href", "action", "value"):
                 assert "fra=" not in (el["attr"].get(navn) or ""), el["attr"]
             assert el["attr"].get("name") != "fra", el["attr"]
-        assert "evil.example" not in side.split("<main>", 1)[1].split('<template id="notatpanel-mal">', 1)[0]
+        # Panelet er med i siden, så testen ikke hopper over det.
+        assert any(_i_panelet(e) and e["attr"].get("name") == "tilbake" for e in _finn(tre, "input"))
+        assert "evil.example" not in side
 
     @VERSJONENE
     def test_fra_to_ganger_er_som_ingen(self, request, hvilken):
-        """AK5. Ville feilet hvis appen valgte en av to fra i adressen."""
+        """AK5. Ville feilet hvis appen valgte en av to fra i adressen, eller
+        hvis panelet sendte dem videre (gjennomgangen, ECH2)."""
         klient = request.getfixturevalue(hvilken)
         side = _side(klient, f"/aksje/{AKSJEN[hvilken]}?fra=%2Fmin-liste&fra=%2Fboersometer")
         assert _toppen(side) == ("‹ Markedsoversikt", "/", ["Markedsoversikt"], [])
+        assert "fra=" not in side
 
     @VERSJONENE
-    def test_verdien_skrives_aldri_uten_aa_vaere_kodet(self, request, hvilken):
-        """AK9. Ville feilet hvis en verdi med HTML-tegn sto i siden uten å
-        være kodet, også i panelet, som sender med adressen til siden."""
+    def test_html_i_verdien_avvises_og_staar_ikke_i_siden(self, request, hvilken):
+        """AK9. Ville feilet hvis en verdi med HTML-tegn sto i siden, også i
+        panelet, som sender med adressen til siden. Verdien avvises før
+        malen, så testen sier ikke noe om kodingen i malen: det gjør testen
+        under (gjennomgangen, TH6)."""
         klient = request.getfixturevalue(hvilken)
         side = _side(klient, f"/aksje/{AKSJEN[hvilken]}?fra=" + quote('"><script>alert(1)</script>', safe=""))
         assert "<script>alert(1)" not in side and '"><script>' not in side
+
+    @VERSJONENE
+    @pytest.mark.parametrize("fra", (FRA_SIDENE[0], FRA_SIDENE[2]))
+    def test_en_gyldig_verdi_med_og_tegn_er_kodet_i_siden(self, request, hvilken, fra):
+        """AK9 (gjennomgangen, TH6). Ville feilet hvis en gyldig verdi med &
+        sto ukodet i de skjulte feltene på aksjesiden og på «Slett notatet?»,
+        for eksempel med |safe i malen, eller hvis «Avbryt» der hadde verdien
+        uten prosentkoding."""
+        klient = request.getfixturevalue(hvilken)
+        symbol = _skriv_notat(klient, hvilken)
+        side = _side(klient, _med_fra(f"/aksje/{symbol}", fra))
+        kodet = html_modul.escape(fra, quote=True)
+        assert "&" in fra and kodet != fra
+        assert f'name="fra" value="{kodet}"' in side
+        assert f'value="{fra}"' not in side
+        tre = _tre(side)
+        slett = next(s for s in _finn(tre, "form", "slett-notat") if not _i_panelet(s))
+        spoer = klient.post(slett["attr"]["action"], data=_felter(slett, tre)).get_data(as_text=True)
+        assert "Slett notatet?" in spoer
+        assert f'name="fra" value="{kodet}"' in spoer and f'value="{fra}"' not in spoer
+        avbryt = re.search(r'<a href="([^"]*)">Avbryt</a>', spoer)
+        assert avbryt and "fra=" + quote(fra, safe="") in avbryt.group(1), spoer
 
     def test_siden_uten_kurser_har_samme_lenke(self, demoen):  # noqa: F811
         """AK5: siden for en
@@ -476,6 +529,9 @@ class TestValgeneBeholderHvorManKomFra:
         symbol = AKSJEN[hvilken]
         _, tre = self._aksjesiden(klient, hvilken, fra)
         nytt = [s for s in _finn(tre, "form", "nytt-notat") if not _i_panelet(s)]
+        # Gjennomgangen (TH5): «Lagre notatet» prøves i den ekte versjonen,
+        # der aksjen ikke har et notat. I demoen har den alt et kort.
+        assert bool(nytt) == (hvilken == "ekte"), hvilken
         if nytt:
             assert _felter(nytt[0], tre)["fra"] == fra
             svar = klient.post(nytt[0]["attr"]["action"], data={**_felter(nytt[0], tre), "tekst": "Første"})
@@ -550,6 +606,12 @@ class TestValgeneBeholderHvorManKomFra:
             if svar.status_code == 303:
                 assert "evil" not in svar.headers["Location"] and "fra=" not in svar.headers["Location"]
                 assert svar.headers["Location"].startswith(f"/aksje/{symbol}")
+            else:
+                # Gjennomgangen (TH8): spørsmålet «Slett notatet?» leses, og
+                # verdien står ingen steder i det.
+                spoer = svar.get_data(as_text=True)
+                assert "Slett notatet?" in spoer
+                assert "evil" not in spoer and 'name="fra"' not in spoer and "fra=" not in spoer
             svar = klient.post("/folg", data={"kode": "FINNESIKKE", "fra": ond})
             assert svar.status_code == 303 and svar.headers["Location"].startswith("/folg?")
             assert "evil" not in svar.headers["Location"] and "fra=" not in svar.headers["Location"]
@@ -713,10 +775,14 @@ class TestTekstenOgKanten:
         _, _, kant, fylt = _toppen(_side(klient, _med_fra(f"/aksje/{AKSJEN[hvilken]}", fra)))
         assert kant == [NAVN[urlsplit(fra).path]] and fylt == []
 
-    def test_knappene_i_stripa_gaar_alltid_til_siden_uten_valg(self, demoen):  # noqa: F811
-        """Svaret 08.12 kl. 17:44, spørsmål 2. Ville feilet hvis knappen
-        «Markedsoversikt» i stripa tok med sorteringen eller perioden."""
-        side = _side(demoen, _med_fra("/aksje/KVST", FRA_SIDENE[0]))
+    @VERSJONENE
+    @FRA
+    def test_knappene_i_stripa_gaar_alltid_til_siden_uten_valg(self, request, hvilken, fra):
+        """Svaret 08.12 kl. 17:44, spørsmål 2. Ville feilet hvis en knapp i
+        stripa tok med sorteringen, perioden eller fra, fra hver av de tre
+        sidene og i begge versjonene (gjennomgangen, TH7)."""
+        klient = request.getfixturevalue(hvilken)
+        side = _side(klient, _med_fra(f"/aksje/{AKSJEN[hvilken]}", fra))
         knappene = {k["tekst"].strip(): k["attr"]["href"] for k in _finn(_tre(side), "a", "sideknapp")}
         assert knappene["Markedsoversikt"] == "/" and knappene["Børsometer"] == "/boersometer"
         assert knappene["Min liste"] == "/min-liste"
@@ -854,6 +920,268 @@ class TestDokumentene:
         epics = (ROT / "_bmad-output" / "planning-artifacts" / "epics.md").read_text(encoding="utf-8")
         under_80d = epics.split("Tilbakelenken på aksjesiden har tekst uten pil.", 1)[1].split("\n### ", 1)[0]
         assert "*Rettet 2026-12-08 (story 8.41" in under_80d
+
+
+def _vinkellenker(side: str) -> list[tuple[str, str]]:
+    """Lenkene med vinkelen, slik de står i HTML-en: adressen og navnet. Bare
+    lenker der vinkelen står i en span med aria-hidden, telles."""
+    return [
+        (html_modul.unescape(href), navn)
+        for href, navn in re.findall(r'<a href="([^"]*)"><span aria-hidden="true">‹ </span>([^<]+)</a>', side)
+    ]
+
+
+class TestGjennomgangen:
+    """Funnene fra gjennomgangen med fire roller 08.12 (M2, M3, L1, L2, L4,
+    L7, L8, L12 og L13 i spesifikasjonen)."""
+
+    def test_et_bytte_med_fra_gaar_hele_veien(self, demoen):  # noqa: F811
+        """M2 (TH1). Ville feilet hvis «Bytt ut» fra Min liste med «Alle» og
+        en sortering mistet hvor man kom fra på veien: lenken til byttet,
+        navnet og adressen nederst, knappen som er fylt, «Bytt inn» i raden,
+        skjemaet, og adressen svaret går til. Mutasjonen «_folg_tilbake ser
+        bort fra kom når bytt er satt» gir /min-liste#din-egen-liste."""
+        fra = "/min-liste?vis=alle&sorter=kurs&orden=stigende"
+        til = fra + "#din-egen-liste"
+        side = _side(demoen, fra)
+        bytt = next(e["attr"]["href"] for e in _lenker(_tre(side), "/folg") if "bytt=" in e["attr"]["href"])
+        assert _fra_i(bytt) == [fra], bytt
+        byttesiden = _side(demoen, bytt)
+        assert _vinkellenker(byttesiden) == [(til, "Min liste")]
+        assert TestFolgEnAksje()._fylt(byttesiden) == ["Min liste"]
+        inn = [e for e in _lenker(_tre(byttesiden), "/folg?kode=") if "bytt=" in e["attr"]["href"]]
+        assert inn, "ingen «Bytt inn» i radene"
+        assert all(_fra_i(e["attr"]["href"]) == [fra] for e in inn)
+        valgt = _side(demoen, inn[0]["attr"]["href"])
+        tre = _tre(valgt)
+        assert TestFolgEnAksje()._tilbakelenkene(valgt) == [("Avbryt", til)]
+        assert TestFolgEnAksje()._fylt(valgt) == ["Min liste"]
+        skjema = next(e for e in _finn(tre, "form", "folgskjema"))
+        felter = _felter(skjema, tre)
+        assert felter["fra"] == fra and felter["bytt"]
+        svar = demoen.post("/folg", data=felter)
+        assert svar.status_code == 303 and svar.headers["Location"] == til, svar.headers.get("Location")
+
+    def test_velg_en_annen_beholder_hvor_man_kom_fra(self, demoen):  # noqa: F811
+        """M3 (TH2). Ville feilet hvis «Velg en annen», som står ved en aksje
+        utenfor målingen, gikk til /folg uten hvor man kom fra, så lenken
+        nederst etterpå het «‹ Markedsoversikt» etter Min liste."""
+        fra = "/min-liste?vis=alle"
+        klient = _demoen_med_plass(demoen)
+        tre = _tre(_side(klient, _med_fra("/folg", fra)))
+        utenfor = [e for e in _finn(tre, "tr", "foelgbar") if e["attr"].get("data-omsetning") == "under"]
+        assert utenfor, "demoen har ingen aksje utenfor målingen å følge"
+        kode = utenfor[0]["attr"]["data-kode"].upper()
+        valgt = _side(klient, _med_fra(f"/folg?kode={kode}", fra))
+        assert "er utenfor målingen" in valgt
+        lenke = [e for e in _finn(_tre(valgt), "a", "knapp") if e["tekst"].strip() == "Velg en annen"]
+        assert len(lenke) == 1
+        assert _fra_i(lenke[0]["attr"]["href"]) == [fra], lenke[0]["attr"]["href"]
+        tilbake = _side(klient, lenke[0]["attr"]["href"])
+        assert _vinkellenker(tilbake) == [("/min-liste?vis=alle#din-egen-liste", "Min liste")]
+
+    def test_et_bytte_med_fra_oversikten_uten_valg_er_som_ingen_fra(self, demoen):  # noqa: F811
+        """L1 (BL2, ECH4). Ville feilet hvis /folg?bytt=…&fra=%2F viste
+        «‹ Markedsoversikt» mens svaret etter «Bytt inn» gikk til Min liste:
+        fra=/ er det samme som ingen fra (avvik 1), og et bytte uten fra er
+        «‹ Min liste», som før (spørsmål 7 e)."""
+        bytt = next(
+            e["attr"]["href"]
+            for e in _lenker(_tre(_side(demoen, "/min-liste")), "/folg")
+            if "bytt=" in e["attr"]["href"]
+        )
+        gammel = parse_qs(urlsplit(bytt).query)["bytt"][0]
+        side = _side(demoen, f"/folg?bytt={gammel}&fra=%2F")
+        assert _vinkellenker(side) == [("/min-liste#din-egen-liste", "Min liste")]
+        assert TestFolgEnAksje()._fylt(side) == ["Min liste"]
+        kode = next(e for e in _lenker(_tre(side), "/folg?kode="))["attr"]["href"]
+        valgt = _side(demoen, kode)
+        assert TestFolgEnAksje()._tilbakelenkene(valgt) == [("Avbryt", "/min-liste#din-egen-liste")]
+        tre = _tre(valgt)
+        felter = _felter(next(e for e in _finn(tre, "form", "folgskjema")), tre)
+        svar = demoen.post("/folg", data={**felter, "fra": "/"})
+        assert svar.status_code == 303 and svar.headers["Location"] == "/min-liste#din-egen-liste"
+
+    @pytest.mark.parametrize(
+        "verdi",
+        ("/?periode=velg&dag=2026-99-99", "/min-liste?periode=velg&dag=2026-02-30", "/?periode=velg&dag=0000-01-01"),
+    )
+    def test_en_dato_som_ikke_finnes_er_som_ingen_fra(self, verdi):
+        """L2 (BL3, ECH3). Ville feilet hvis oversikten og Min liste godtok en
+        dato som ikke finnes, når Børsometer ikke gjør det: de tre leses
+        likt, og datoen gjør verdien ukjent."""
+        assert app_modul.les_fra(verdi) == app_modul.INGEN_FRA
+        assert app_modul.les_fra(verdi.replace(urlsplit(verdi).path, "/boersometer", 1)) == app_modul.INGEN_FRA
+
+    @VERSJONENE
+    def test_en_dato_som_ikke_finnes_gir_markedsoversikt_paa_aksjesiden(self, request, hvilken):
+        """L2. Ville feilet hvis aksjesiden ga «‹ Markedsoversikt» til en
+        adresse med en dato som ikke finnes, i stedet for til /."""
+        klient = request.getfixturevalue(hvilken)
+        side = _side(klient, _med_fra(f"/aksje/{AKSJEN[hvilken]}", "/?periode=velg&dag=2026-99-99"))
+        assert _toppen(side) == ("‹ Markedsoversikt", "/", ["Markedsoversikt"], [])
+
+    @VERSJONENE
+    @pytest.mark.parametrize("ledd", ("", "dag="))
+    def test_fra_er_kodet_likt_i_alle_lenkene(self, request, hvilken, ledd):
+        """L4 (BL4, ECH6). Ville feilet hvis en lenke på aksjesiden kodet fra
+        på en annen måte enn de andre, som periodevalget gjorde med Jinjas
+        urlencode (/ sto ukodet). Alle bruker samme funksjon."""
+        klient = request.getfixturevalue(hvilken)
+        fra = FRA_SIDENE[2]
+        ledd = f"?dag={DAGEN[hvilken]}" if ledd else ""
+        side = _side(klient, _med_fra(f"/aksje/{AKSJEN[hvilken]}{ledd}", fra))
+        kodet = "fra=" + quote(fra, safe="")
+        hrefs = [e["attr"]["href"] for e in _finn(_tre(side), "a") if "fra=" in (e["attr"].get("href") or "")]
+        assert len(hrefs) >= 10, hrefs
+        for href in hrefs:
+            assert re.search(r"fra=[^&#]*", href).group(0) == kodet, href
+
+    @VERSJONENE
+    @pytest.mark.parametrize("med", ("periode=1-uke", "dag="))
+    def test_maanedspilene_med_perioden_eller_dagen_og_fra(self, request, hvilken, med):
+        """L12 (TH8). Ville feilet hvis pilene for måned mistet perioden eller
+        dagen når fra også står i adressen."""
+        klient = request.getfixturevalue(hvilken)
+        fra = FRA_SIDENE[1]
+        ledd = f"dag={DAGEN[hvilken]}" if med == "dag=" else med
+        tre = _tre(_side(klient, _med_fra(f"/aksje/{AKSJEN[hvilken]}?{ledd}", fra)))
+        nav = next(e for e in _finn(tre, "nav", "maanedspiler"))
+        pilene = [e for e in _finn(tre, "a", "pil") if any(o is nav for o in e["over"])]
+        assert pilene
+        for pil in pilene:
+            assert _fra_i(pil["attr"]["href"]) == [fra] and ledd in pil["attr"]["href"], pil["attr"]["href"]
+
+    @VERSJONENE
+    def test_notatskjemaet_med_dagen_og_fra(self, request, hvilken):
+        """L12 (TH8). Ville feilet hvis «Legg til» på aksjesiden for en valgt
+        dag sendte tilbake uten dagen eller uten hvor man kom fra."""
+        klient = request.getfixturevalue(hvilken)
+        # En linje kan ikke ha en dag før det første notatet, så notatet
+        # skrives for dagen, eller står fra før (demoen).
+        symbol = _skriv_notat(klient, hvilken, dag=DAGEN[hvilken])
+        fra = FRA_SIDENE[0]
+        tre = _tre(_side(klient, _med_fra(f"/aksje/{symbol}?dag={DAGEN[hvilken]}", fra)))
+        legg_til = next(s for s in _finn(tre, "form", "legg-til") if not _i_panelet(s))
+        felter = _felter(legg_til, tre)
+        svar = klient.post(legg_til["attr"]["action"], data={**felter, "tekst": "Med dagen"})
+        til = svar.headers["Location"]
+        assert svar.status_code == 303 and _fra_i(til) == [fra], til
+        assert parse_qs(urlsplit(til).query).get("dag") == [DAGEN[hvilken]], til
+
+    @VERSJONENE
+    def test_slett_der_kortet_er_borte(self, request, hvilken):
+        """L12 (TH8). Ville feilet hvis «Slett» for et kort som alt er borte,
+        sendte tilbake til aksjesiden uten hvor man kom fra."""
+        klient = request.getfixturevalue(hvilken)
+        fra = FRA_SIDENE[2]
+        svar = klient.post(f"/aksje/{AKSJEN[hvilken]}/notat/slett", data={"id": "999999999", "fra": fra})
+        assert svar.status_code == 303 and _fra_i(svar.headers["Location"]) == [fra], svar.headers["Location"]
+
+    def test_nytt_notat_og_slett_i_panelet(self, ekte):  # noqa: F811
+        """L12 (TH8). Ville feilet hvis «Lagre notatet» eller «Slett» i
+        panelet på aksjesiden sendte tilbake uten hvor aksjesiden kom fra,
+        også «Avbryt» og «Slett» på «Slett notatet?»."""
+        fra = FRA_SIDENE[1]
+        adresse = _med_fra(f"/aksje/{AKSJEN['ekte']}", fra)
+        tre = _tre(_side(ekte, adresse))
+        nytt = next(s for s in _finn(tre, "form", "nytt-notat") if _i_panelet(s))
+        felter = _felter(nytt, tre)
+        assert _fra_i(felter["tilbake"]) == [fra]
+        svar = ekte.post(nytt["attr"]["action"], data={**felter, "tekst": "Fra panelet"})
+        assert svar.status_code == 303 and _fra_i(svar.headers["Location"]) == [fra], svar.headers["Location"]
+        tre = _tre(_side(ekte, adresse))
+        slett = next(s for s in _finn(tre, "form", "slett-notat") if _i_panelet(s))
+        spoer = ekte.post(slett["attr"]["action"], data=_felter(slett, tre)).get_data(as_text=True)
+        spoertre = _tre(spoer)
+        avbryt = next(e for e in _finn(spoertre, "a") if e["tekst"].strip() == "Avbryt")
+        assert _fra_i(avbryt["attr"]["href"]) == [fra], avbryt["attr"]["href"]
+        bekreft = next(s for s in _finn(spoertre, "form") if s["attr"].get("action", "").endswith("/notat/slett"))
+        svar = ekte.post(bekreft["attr"]["action"], data=_felter(bekreft, spoertre))
+        assert svar.status_code == 303 and _fra_i(svar.headers["Location"]) == [fra], svar.headers["Location"]
+
+    def test_de_tre_lenkene_paa_folg_har_vinkelen_skjult(self, demoen):  # noqa: F811
+        """L7 (TH3). Ville feilet hvis en av de tre lenkene nederst på «Følg
+        en aksje» (lista, en aksje appen alt følger, og en aksje uten
+        bransje) hadde vinkelen uten aria-hidden, så skjermleseren leste den."""
+        fra = "/min-liste?vis=alle"
+        ventet = [("/min-liste?vis=alle#din-egen-liste", "Min liste")]
+        klient = _demoen_med_plass(demoen)
+        # Lista (linje 149 i folg.html).
+        assert _vinkellenker(_side(klient, _med_fra("/folg", fra))) == ventet
+        # En aksje appen alt følger (linje 46).
+        fulgt = next(
+            parse_qs(urlsplit(e["attr"]["href"]).query)["bytt"][0]
+            for e in _lenker(_tre(_side(klient, "/min-liste")), "/folg")
+            if "bytt=" in e["attr"]["href"]
+        )
+        side = _side(klient, _med_fra(f"/folg?kode={fulgt}", fra))
+        assert "Appen følger alt" in side and _vinkellenker(side) == ventet
+        # En aksje uten bransje i lista over Oslo Børs (linje 50). Demoen har
+        # ingen, så MULTI, som aldri kan følges (ferdige_lister.UTE), legges i
+        # lista over børsen i testens egen demobase under tmp_path.
+        tilkobling = sqlite3.connect(lagring_sqlite.demo_sti())
+        with tilkobling:
+            tilkobling.execute("INSERT INTO boersliste (kode, navn) VALUES ('MULTI', 'Multi Test')")
+        tilkobling.close()
+        side = _side(klient, _med_fra("/folg?kode=MULTI", fra))
+        assert "har ingen bransje" in side and _vinkellenker(side) == ventet
+        # Uten fra er navnet Markedsoversikt, også i grenen uten bransje.
+        assert _vinkellenker(_side(klient, "/folg?kode=MULTI")) == [("/#dine-egne-aksjer", "Markedsoversikt")]
+
+    def test_ingen_mal_skriver_en_aksjelenke_selv(self):
+        """L8 (TH4, AKF4; spesifikasjonen, «Testene»). Ville feilet hvis en
+        mal fikk en lenke til /aksje/ skrevet uten aksjelenke, så den ikke sa
+        hvor den kom fra. Det eneste unntaket er «Appen følger alt …» på
+        «Følg en aksje» (folg.html), som står som et lavt spørsmål til gruppen
+        (S1). Skjemaene (action) sender med fra selv og telles ikke."""
+        unntak = {("folg.html", '<a href="/aksje/{{ valgt.kode }}">')}
+        funnet = set()
+        for mal in sorted((ROT / "src" / "templates").glob("*.html")):
+            tekst = mal.read_text(encoding="utf-8")
+            for treff in re.finditer(r"""<a\b[^>]*\bhref=(["'])(?:\{\{\s*["'])?/aksje/[^>]*>""", tekst):
+                funnet.add((mal.name, treff.group(0)))
+        assert funnet == unntak, funnet - unntak
+
+    @I_NETTLESER
+    def test_skriptet_beholder_fra_i_filteret_og_ryddingen(self, demoen, tmp_path):  # noqa: F811
+        """L13 (TH9, AKF4; spesifikasjonen, «Fil for fil»). Ville feilet hvis
+        hjelp.js mistet fra når filteret på «Følg en aksje» skriver adressen
+        (søket, en bransje og «Alle»), eller når ryddingen av lagret= skriver
+        adressen på nytt. Skriptet kjøres i nettleseren uten hode, og
+        history.replaceState fanges, så testen ser adressene skriptet skriver."""
+        fra = "/min-liste?vis=alle"
+        kodet = "fra=" + quote(fra, safe="")
+        klient = _demoen_med_plass(demoen)
+        folg = _side(klient, _med_fra("/folg", fra))
+        aksjesiden = _side(klient, f"/aksje/{AKSJEN['demoen']}")
+        fang = (
+            "<script>window.__adresser = [];"
+            "history.replaceState = (s, t, u) => { window.__adresser.push(String(u)); };</script>"
+        )
+        skript = (
+            "const felt = document.querySelector('input[data-folgsok]');"
+            "felt.value = 'a'; felt.dispatchEvent(new Event('input'));"
+            "const brikke = document.querySelector('form.folgfilter input[name=bransje]:not([disabled])');"
+            "brikke.checked = true; brikke.dispatchEvent(new Event('change', {bubbles: true}));"
+            "document.querySelector('form.folgfilter a.valgbrikke').click();"
+            "window.name = JSON.stringify(window.__adresser);"
+            f"location.href = 'neste.html?lagret={AKSJEN['demoen']}&{kodet}';"
+        )
+        neste = aksjesiden.replace("<head>", "<head>" + fang, 1)
+        r = _kjoer(
+            folg,
+            tmp_path,
+            1280,
+            skript,
+            foer=fang,
+            neste=(neste, "ferdig({filteret: JSON.parse(window.name), ryddingen: window.__adresser});"),
+        )
+        assert len(r["filteret"]) == 3, r
+        for adresse in r["filteret"]:
+            assert adresse.startswith("/folg?") and kodet in adresse, adresse
+        assert len(r["ryddingen"]) == 1, r
+        assert "lagret=" not in r["ryddingen"][0] and r["ryddingen"][0].endswith(f"?{kodet}"), r
 
 
 def test_adressene_i_testene_er_dem_appen_bygger():
