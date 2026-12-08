@@ -510,10 +510,19 @@ if (typeof module === "object" && module.exports) {
   function aksjen() {
     return les(sessionStorage, O.AKSJEN);
   }
+  // Symbolet til aksjen i eksempelet, som stegene på børsometeret ringer.
+  function symbolet() {
+    return (aksjen() || "").replace(/^\/aksje\//, "").split(/[?#]/)[0];
+  }
 
   function elementene(velger) {
     const foerste = velger.startsWith("1:");
-    const v = foerste ? velger.slice(2) : velger;
+    let v = foerste ? velger.slice(2) : velger;
+    if (v.includes("{symbol}")) {
+      const s = symbolet();
+      if (!s) return [];
+      v = v.split("{symbol}").join(s.replace(/["\\]/g, ""));
+    }
     let funnet;
     try {
       funnet = Array.from(document.querySelectorAll(v));
@@ -581,6 +590,11 @@ if (typeof module === "object" && module.exports) {
       const b = boksrute();
       smaa = smaa.filter((r) => r.top >= 0 && r.bottom <= window.innerHeight && !O.dekker(r, b));
     }
+    // Steg 26: panelet når det er åpnet, ellers bare knappen.
+    if (panelet && !panelet.panel.hidden) {
+      const p = O.samlet([stor, ruten(panelet.panel)]);
+      return { stor: p, smaa, kolonne: null };
+    }
     const th = s.kolonne ? document.querySelector(s.kolonne) : null;
     const kolonne = th ? O.samlet(kolonnen(th, 0).map(ruten)) : null;
     return { stor, smaa, kolonne };
@@ -613,6 +627,11 @@ if (typeof module === "object" && module.exports) {
         finnesDet = false;
       }
       if (!finnesDet) el.remove();
+    }
+    for (const el of innhold.querySelectorAll("[data-symbol]")) {
+      const s = symbolet();
+      if (s) el.textContent = s;
+      else (el.closest("p") || el).remove();
     }
     for (const el of innhold.querySelectorAll("[data-tekst-fra]")) {
       const kilde = document.querySelector(el.dataset.tekstFra);
@@ -656,8 +675,60 @@ if (typeof module === "object" && module.exports) {
     hjelpen = null;
   }
 
+  // Steg 24: tabellen i børsometeret er åpen fra start. Har brukeren lukket
+  // den, åpner steget den, og lukker den igjen når steget forlates
+  // (spørsmål 11).
+  let tabellen = null;
+  function aapneTabellen() {
+    const d = document.querySelector("details.tallene");
+    if (d && !d.open) {
+      d.open = true;
+      tabellen = d;
+    }
+  }
+  function lukkTabellen() {
+    if (tabellen) tabellen.open = false;
+    tabellen = null;
+  }
+
+  // Steg 26: panelet «Mine notater» åpnes på venstre side fra 1056 px, og
+  // lukkes og settes tilbake når steget forlates, også i localStorage, så
+  // brukerens valg står (del 5). Smalere ringes bare knappen (spørsmål 6).
+  let panelet = null;
+  function aapnePanelet() {
+    const panel = document.getElementById("notatpanel");
+    const knappen = document.getElementById("notatknapp");
+    if (!panel || !knappen || window.innerWidth < O.BRED || !panel.hidden) return;
+    panelet = {
+      panel,
+      venstre: rot.classList.contains("panel-venstre"),
+      aapent: les(localStorage, NOTATPANEL.AAPENT),
+      siden: les(localStorage, NOTATPANEL.SIDEN),
+    };
+    rot.classList.add("panel-venstre");
+    const flytt = panel.querySelector("button.panelflytt");
+    if (flytt) flytt.textContent = NOTATPANEL.flyttTekst(true);
+    knappen.click();
+  }
+  function lukkPanelet() {
+    if (!panelet) return;
+    const { panel, venstre, aapent, siden } = panelet;
+    panelet = null;
+    if (!panel.hidden) {
+      const lukk = panel.querySelector("button.panellukk");
+      if (lukk) lukk.click();
+    }
+    skriv(localStorage, NOTATPANEL.AAPENT, aapent);
+    skriv(localStorage, NOTATPANEL.SIDEN, siden);
+    rot.classList.toggle("panel-venstre", venstre);
+    const flytt = panel.querySelector("button.panelflytt");
+    if (flytt) flytt.textContent = NOTATPANEL.flyttTekst(venstre);
+  }
+
   function forlatSteget() {
     lukkHjelpen();
+    lukkTabellen();
+    lukkPanelet();
     fjernRingene();
   }
 
@@ -754,6 +825,10 @@ if (typeof module === "object" && module.exports) {
     const tittel = document.createElement("h2");
     tittel.id = "omvisning-tittel";
     tittel.textContent = s.tittel;
+    // Panelet og tabellen åpnes før teksten fylles inn, så «Flytt til høyre»
+    // står med teksten knappen har.
+    if (s.handling === "panelet") aapnePanelet();
+    if (s.handling === "tabellen") aapneTabellen();
     const innhold = document.createElement("div");
     innhold.className = "omvisning-innhold";
     // Teksten er laget av appen (omvisning.py), med verdiene escapet der.

@@ -641,6 +641,11 @@ def _lista_er_full() -> bool:
     return bool(egne and egne["full"])
 
 
+# Story 8.37c: rutene som har steg i omvisningen, utenom oversikten, Min liste,
+# aksjesiden og investorsiden, som setter g.omvisning_side selv.
+_OMVISNINGENS_SIDER = {"boersometer": "boersometer", "folg_side": "folg", "innstillinger_side": "innstillinger"}
+
+
 @app.context_processor
 def _omvisningen():
     """Story 8.37c: stegene i omvisningen på hver side, som skriptet leser.
@@ -654,7 +659,9 @@ def _omvisningen():
         return {"omvisning": None}
     demo = bool(g.get("eksempeltall", False))
     eksempel: Eksempel | None = g.get("omvisning_eksempel")
-    side = g.get("omvisning_side") or ""
+    # PR 2: børsometeret, «Følg en aksje» og Innstillinger setter ikke siden
+    # selv, så den leses av ruta.
+    side = g.get("omvisning_side") or _OMVISNINGENS_SIDER.get(request.endpoint, "")
     steg = omvisningen(
         STANDARD,
         notater=valgene[innstillinger.VIS_NOTATER],
@@ -663,6 +670,7 @@ def _omvisningen():
         eksempel=eksempel,
         i_aar=idag().year,
         aksjer_fra_start=len(DEMOUNIVERS) if demo else len(AKSJEUNIVERS),
+        full=_lista_er_full(),
     )
     ut = {"steg": steg, "hopp": None, "aksjen": "", "side": side}
     if side == "oversikt" and g.get("omvisning_paa_oversikten"):

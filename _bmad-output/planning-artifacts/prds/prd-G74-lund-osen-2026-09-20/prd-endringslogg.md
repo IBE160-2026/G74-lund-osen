@@ -2,7 +2,7 @@
 title: "Endringslogg for PRD-en"
 status: aktiv
 created: 2026-11-12
-updated: 2026-12-08T22:49
+updated: 2026-12-08T22:52
 ---
 
 # Endringslogg for PRD-en
@@ -1858,3 +1858,8 @@ Linjene fra 8.26 (FR-108) og 3.7 (§4.6, FR-608) kom inn med main 13.11 og står
 > Retning grupperes alfabetisk: Blandet, Ingen, Negativ og Positiv. Innenfor hver
 > gruppe gjelder standarden, og Ukjent står sist i begge retninger. Rekkefølgen er
 > ikke en rangering fra godt til dårlig (NFR-06).
+
+*Endret 2026-12-08 (FR-109, story 8.37c, PR 2 med steg 22–29, gruppens svar kl. 22:20):* omvisningen går også gjennom børsometeret, Min liste, «Følg en aksje» og Innstillinger. Det første punktet i FR-109 er rettet der det står. Den gamle teksten fra PR 1:
+
+> - **Omvisningen.** Omvisningen går gjennom oversikten og en aksjeside, ett
+>   steg om gangen,
