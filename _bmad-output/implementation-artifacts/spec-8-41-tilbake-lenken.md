@@ -2,7 +2,7 @@
 title: 'Story 8.41: Tilbake-lenken sier hvor man kom fra'
 type: 'feature'
 created: '2026-12-08'
-updated: '2026-12-08T19:01'
+updated: '2026-12-08T19:02'
 status: 'in-progress'
 route: 'dispatch'
 baseline_commit: '57adcfa4'
@@ -314,7 +314,7 @@ nettlesertesten i AK11.
 
 ## Det som ble gjort (08.12)
 
-Bygget 08.12 kl. 17:49–19:05 (`date`), etter gruppens svar kl. 17:44.
+Bygget 08.12 kl. 17:49–19:02 (`date`), etter gruppens svar kl. 17:44. PR #204 er åpnet som utkast mot main.
 
 - **Testene først:** `tests/test_tilbake_lenken_8_41.py` har 37 testfunksjoner
   og 245 tester med parametrene. Kjørt før rettingen kl. 17:55–18:03: **228
