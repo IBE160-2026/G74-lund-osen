@@ -419,14 +419,27 @@ jobs:
           ./"Start demoen.command" > "$RUNNER_TEMP/start-demoen.log" 2>&1 &
           p=$!
           ok=0
-          for i in $(seq 1 600); do
+          # Story 8.35 (gruppens svar 08.12 kl. 11:00): steget gir selv opp
+          # etter 8 minutter, før grensen på 10, og sier hva forsiden svarte
+          # og de siste linjene fra «Start demoen». Før ble steget stoppet av
+          # grensen uten å skrive ut loggen, så grunnen kunne ikke leses.
+          slutt=$((SECONDS + 480))
+          i=0
+          while [ "$SECONDS" -lt "$slutt" ]; do
+            i=$((i + 1))
             if curl -fsS --max-time 5 http://127.0.0.1:8000/ 2>/dev/null | grep -q Eksempeltall; then ok=1; break; fi
             kill -0 "$p" 2>/dev/null || break
             sleep 1
           done
+          if [ "$ok" != 1 ]; then
+            echo "Forsiden svarte ikke med Eksempeltall etter $SECONDS s og $i forsøk."
+            echo "Statuskoden fra forsiden: $(curl -s -o /dev/null -w '%{http_code}' --max-time 5 http://127.0.0.1:8000/ || true)"
+            curl -s --max-time 5 http://127.0.0.1:8000/ 2>/dev/null | grep -o '<\(title\|h1\)[^>]*>[^<]*' | head -n 5 || true
+          fi
           kill "$p" 2>/dev/null || true
           pkill -f "waitress-serve --listen=127.0.0.1:8000" || true
-          cat "$RUNNER_TEMP/start-demoen.log"
+          echo "De siste linjene fra «Start demoen»:"
+          tail -n 80 "$RUNNER_TEMP/start-demoen.log"
           [ "$ok" = 1 ] || { echo "Start demoen svarte ikke med Eksempeltall"; exit 1; }
           # Forprøven 24.10 (funn 4): æ, ø og å fra demo.py og fra skriptet.
           for t in 'ikke data fra Oslo Børs' 'aksjer på siste dag' 'Vinduet må være åpent'; do
