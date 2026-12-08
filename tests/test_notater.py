@@ -893,6 +893,24 @@ class TestSlettIMinListe:
         assert svar.headers["Location"] == "/min-liste#mine-notater"
         assert _rader(demobase) == []
 
+    def test_slettingen_fra_min_liste_med_alle_aksjene(self, klient, demobase):
+        """Gjennomgangen av 8.37a (TH1): ville feilet hvis skjemaet for «Slett» på
+        /min-liste?vis=alle ikke hadde vis=min-liste-alle, så slettingen sendte
+        til Min liste uten «alle». Før 8.37a ble det testet med knappene for
+        kjøp og salg, som er tatt bort."""
+        klient.post(f"/aksje/{AKSJE}/notat", data={"dag": "2026-10-01", "tekst": "x"})
+        side = klient.get("/min-liste?vis=alle").data.decode("utf-8")
+        slett = re.search(
+            r'action="/aksje/[A-Z]+/notat/slett"><input type="hidden" name="id" value="(\d+)"><input type="hidden" name="vis" value="([^"]*)"',
+            side[side.index('<section class="notater" id="mine-notater"') :],
+        )
+        assert slett.group(2) == "min-liste-alle"
+        svar = klient.post(
+            f"/aksje/{AKSJE}/notat/slett", data={"bekreftet": "1", "id": slett.group(1), "vis": slett.group(2)}
+        )
+        assert svar.headers["Location"] == "/min-liste?vis=alle#mine-notater"
+        assert _rader(demobase) == []
+
 
 class TestUtenSpoersmaalstegn:
     def test_hjelpeteksten_for_notatene_er_borte(self):
