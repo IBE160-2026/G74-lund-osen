@@ -62,11 +62,15 @@ def test_stegene_paa_mac_faar_plass_innenfor_grensen():
     assert _grensen(jobb) - sum(paa_mac) >= 15, paa_mac
 
 
-def test_de_andre_jobbene_har_15_minutter_som_foer():
+def test_de_andre_jobbene_har_sin_egen_grense():
     """Ville feilet hvis grensen for pytest eller docker ble hevet sammen med
-    den for dobbeltklikket. De står ikke i kø for macOS."""
-    for navn in ("pytest", "docker"):
-        assert _grensen(_jobben(navn)) == 15, navn
+    den for dobbeltklikket. De står ikke i kø for macOS. Story 8.41 (gruppens
+    svar 08.12 kl. 20:02): pytest-jobben har 25 minutter, fordi suiten tok om
+    lag 12 min 50 s på main og ble avbrutt ved 15 på grenen for 8.41, og
+    testen het før test_de_andre_jobbene_har_15_minutter_som_foer. Docker har
+    15 som før."""
+    assert _grensen(_jobben("pytest")) == 25
+    assert _grensen(_jobben("docker")) == 15
 
 
 def test_kommentaren_sier_hvorfor_og_at_det_ikke_er_bevist():
