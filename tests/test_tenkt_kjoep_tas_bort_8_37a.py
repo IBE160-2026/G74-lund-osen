@@ -250,12 +250,13 @@ class TestSlett:
         svar = klient.post(f"/aksje/{AKSJE}/notat/slett", data={"id": aapent, "bekreftet": "1"})
         assert svar.status_code == 303
         assert [rad[0] for rad in _rader(demobase)] == [solgt]
-        # Gjennomgangen (TH2, spørsmål 26): regelen notat_slett_tenkt_kjoep fra 0012 sletter
-        # raden for kjøpet med notatet, og bare den. Slik er det til 8.37b: akseptkriterium 30
-        # snur påstanden når 0017 fjerner regelen, og da står begge radene.
+        # Gjennomgangen (TH2, spørsmål 26): til 8.37b slettet regelen
+        # notat_slett_tenkt_kjoep fra 0012 raden for kjøpet med notatet.
+        # Rettet 2026-12-08 (story 8.37b, akseptkriterium 30, gruppens svar
+        # 07.12 kl. 22:29): 0017 fjerner regelen, så begge radene står.
         c = sqlite3.connect(demobase)
         try:
-            assert c.execute("SELECT notat FROM tenkt_kjoep ORDER BY notat").fetchall() == [(solgt,)]
+            assert c.execute("SELECT notat FROM tenkt_kjoep ORDER BY notat").fetchall() == [(aapent,), (solgt,)]
         finally:
             c.close()
 
@@ -286,10 +287,14 @@ class TestBasenOgKoden:
     def test_ingen_migrering_roerer_tabellen(self):
         """Svaret på spørsmål 3 og 20: ville feilet hvis 8.37a hadde en
         migrering, eller en annen migrasjon enn 0012 rørte tabellen eller
-        triggeren. 8.37b fjerner triggeren i 0017 og retter denne testen da."""
+        triggeren. Rettet 2026-12-08 (story 8.37b, akseptkriterium 30): 0017
+        fjerner triggeren notat_slett_tenkt_kjoep, og rører ikke tabellen."""
         filene = sorted((SRC / "migrasjoner").glob("*.sql"))
         nevner = [f.name for f in filene if "tenkt_kjoep" in f.read_text(encoding="utf-8")]
-        assert nevner == ["0012_notat.sql"]
+        assert nevner == ["0012_notat.sql", "0017_notatlinje.sql"]
+        ny = re.sub(r"--.*", "", (SRC / "migrasjoner" / "0017_notatlinje.sql").read_text(encoding="utf-8"))
+        assert "DROP TRIGGER notat_slett_tenkt_kjoep;" in ny
+        assert "tenkt_kjoep" not in ny.replace("DROP TRIGGER notat_slett_tenkt_kjoep;", "")
         tekst = (SRC / "migrasjoner" / "0012_notat.sql").read_text(encoding="utf-8")
         assert "CREATE TABLE tenkt_kjoep (" in tekst and "CREATE TRIGGER notat_slett_tenkt_kjoep" in tekst
 
