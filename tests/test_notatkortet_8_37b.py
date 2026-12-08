@@ -14,7 +14,7 @@ Notatene, kjøpene og aksjene i testene er oppdiktet (regel 16).
 import re
 import shutil
 import sqlite3
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 import pytest
@@ -1072,6 +1072,68 @@ class TestLeggTil:
         assert sorted(regler) == ["/aksje/<symbol>/notat", "/aksje/<symbol>/notat/linje", "/aksje/<symbol>/notat/slett", "/notat"]  # fmt: skip
 
 
+@pytest.fixture
+def klokka(monkeypatch):
+    """naa() går ett minutt fram for hvert kall, så det som skrives sist,
+    også har det seneste tidspunktet."""
+    tikk = iter(range(10_000))
+    monkeypatch.setattr(app_modul, "naa", lambda: LAGET + timedelta(minutes=next(tikk)))
+
+
+class TestRekkefoelgenPaaLinjene:
+    """Gruppens svar 08.12 kl. 15:27 på spørsmål 38 (GT3 i gjennomgangen):
+    linjene står i den rekkefølgen de ble skrevet, med datoen sin."""
+
+    def test_en_linje_med_en_tidligere_dag_staar_nederst_og_synes(self, klient, demobase, klokka):
+        """Ville feilet hvis en linje som legges til med «Vis dagen» på en
+        tidligere dag enn de andre linjene, ikke sto nederst, ble skjult bak
+        «Vis alle linjene (N)», eller mistet datoen sin."""
+        _notat(klient, dag="2026-10-01")
+        for i in range(1, 4):
+            assert _linje(klient, tekst=f"senere {i}", dag="2026-10-08").status_code == 303
+        assert _linje(klient, tekst="lagt til sist", dag="2026-10-05").status_code == 303
+        for adresse, i_panelet in ((f"/aksje/{AKSJE}", False), ("/min-liste", False), ("/", True)):
+            kilde = _side(klient, adresse)
+            mal = kilde.split('<template id="notatpanel-mal">', 1)[1].split("</template>", 1)[0]
+            tre = _tre(f"<div>{mal}</div>" if i_panelet else kilde.replace(mal, ""))
+            (skjult,) = _finn(tre, "details", "alle-linjer")
+            assert "Vis alle linjene (4)" in _ren(skjult["tekst"]), adresse
+            assert "senere 1" in skjult["tekst"] and "lagt til sist" not in skjult["tekst"], adresse
+            kortet = _ren(_finn(tre, "li", "notatkort")[0]["tekst"])
+            plass = [kortet.index(t) for t in ("senere 1", "senere 2", "senere 3", "lagt til sist")]
+            assert plass == sorted(plass), adresse
+            assert "mandag 05.10" in kortet[plass[-1] - 60 : plass[-1] + 60], adresse
+
+    def test_kortet_det_ble_skrevet_i_sist_staar_oeverst(self, klient, demobase, klokka):
+        """Ville feilet hvis kortene i Min liste og panelet sto etter dagen
+        for den nyeste teksten, og ikke etter når det sist ble skrevet i
+        dem, som ingressen sier."""
+        _notat(klient, AKSJE, dag="2026-10-06", tekst="skrevet foerst, sen dag")
+        _notat(klient, ANNEN, dag="2026-09-24", tekst="skrevet sist, tidlig dag")
+        for i_panelet in (False, True):
+            kort = [k["tekst"] for k in _kortene(_side(klient, "/min-liste"), i_panelet)]
+            assert "skrevet sist, tidlig dag" in kort[0] and "skrevet foerst, sen dag" in kort[1]
+        assert _linje(klient, AKSJE, tekst="en linje paa en tidligere dag", dag="2026-10-06").status_code == 303
+        assert _linje(klient, ANNEN, tekst="saa en linje her").status_code == 303
+        assert _linje(klient, AKSJE, tekst="og sist her", dag="2026-10-07").status_code == 303
+        for i_panelet in (False, True):
+            kort = [k["tekst"] for k in _kortene(_side(klient, "/min-liste"), i_panelet)]
+            assert "skrevet foerst, sen dag" in kort[0] and "skrevet sist, tidlig dag" in kort[1]
+
+    def test_porten_sorterer_etter_naar_det_ble_skrevet(self, lager):
+        """Ville feilet hvis minneutgaven og SQLite-adapteren ga linjene
+        etter dagen, eller kortene etter dagen for den nyeste teksten."""
+        lager.skriv(AKSJE, date(2026, 10, 1), "a", LAGET)
+        lager.skriv(ANNEN, date(2026, 10, 7), "b", LAGET + timedelta(minutes=1))
+        assert [k.notat.symbol for k in lager.alle_kort()] == [ANNEN, AKSJE]
+        lager.legg_til(AKSJE, date(2026, 10, 8), "sen dag", LAGET + timedelta(minutes=2))
+        lager.legg_til(AKSJE, date(2026, 10, 2), "tidlig dag", LAGET + timedelta(minutes=3))
+        assert [x.tekst for x in lager.kort(AKSJE).linjer] == ["sen dag", "tidlig dag"]
+        assert [k.notat.symbol for k in lager.alle_kort()] == [AKSJE, ANNEN]
+        lager.legg_til(ANNEN, date(2026, 10, 7), "sist", LAGET + timedelta(minutes=4))
+        assert [k.notat.symbol for k in lager.alle_kort()] == [ANNEN, AKSJE]
+
+
 class TestSlett:
     def test_siden_spoer_foerst_og_teller_linjene(self, klient, demobase):
         """Akseptkriterium 18: ville feilet hvis «Slett» slettet uten å
@@ -1342,10 +1404,11 @@ class TestPorten:
         samme = lager.legg_til(AKSJE, d, "samme dag", LAGET)
         assert senere.tekst == "senere" and senere.notat == notat.id
         kortet = lager.kort(AKSJE)
-        assert kortet.notat == notat and [linje.tekst for linje in kortet.linjer] == ["samme dag", "senere"]
-        annet = lager.skriv(ANNEN, date(2026, 10, 2), "det andre", LAGET)
-        # Det sist skrevne først: kortet med linja 06.10, så det fra 02.10.
-        assert [k.notat.symbol for k in lager.alle_kort()] == [AKSJE, ANNEN]
+        # Rettet 2026-12-08 (gruppens svar kl. 15:27 på spørsmål 38): linjene står i den rekkefølgen
+        # de ble skrevet, ikke etter dagen, og kortet det ble skrevet i sist, står først.
+        assert kortet.notat == notat and [linje.tekst for linje in kortet.linjer] == ["senere", "samme dag"]
+        annet = lager.skriv(ANNEN, date(2026, 10, 2), "det andre", LAGET + timedelta(minutes=1))
+        assert [k.notat.symbol for k in lager.alle_kort()] == [ANNEN, AKSJE]
         assert lager.slett(ANNEN, notat.id) is False and lager.slett(AKSJE, samme.id + 1000) is False
         assert lager.slett(AKSJE, notat.id) is True
         assert lager.kort(AKSJE) is None and [k.notat for k in lager.alle_kort()] == [annet]

@@ -2050,7 +2050,7 @@ class _Notatet:
     # Gjennomgangen av 8.24 (ECH3) og 9.27 (AA2): at aksjen fjernes ved
     # hentingen og ikke får nye kurser, i kortet i Min liste og i panelet.
     merknad: str | None = None
-    # ((linja, signalet den dagen), …), den eldste først.
+    # ((linja, signalet den dagen), …), i den rekkefølgen de ble skrevet.
     linjer: tuple = ()
     # «Signalet nå:»: signalet for naa_dag, siste dag med kurs for aksjen.
     # naa_er_siste er False når den dagen ikke er siste dag i basen; da står

@@ -54,17 +54,25 @@ class Notatlinje:
 @dataclass(frozen=True)
 class Kort:
     """Kortet for en aksje: det første notatet, og linjene som er lagt til,
-    den eldste først."""
+    i den rekkefølgen de ble skrevet (gruppens svar 08.12.2026 kl. 15:27 på
+    spørsmål 38), så den som ble skrevet sist, står nederst."""
 
     notat: Notat
     linjer: tuple[Notatlinje, ...] = ()
 
     @property
     def sist(self) -> tuple:
-        """Nøkkelen kortene sorteres etter: dagen og tidspunktet for den
-        nyeste teksten i kortet (svaret på spørsmål 21)."""
-        nyeste = self.linjer[-1] if self.linjer else self.notat
-        return (nyeste.dato, nyeste.laget, self.notat.id)
+        """Nøkkelen kortene sorteres etter: når det sist ble skrevet i
+        kortet (svaret på spørsmål 21 og 38), så kortet «du skrev i sist»,
+        står øverst. Dagen skiller bare tekster med samme tidspunkt."""
+        nyeste = self.nyeste
+        return (nyeste.laget, nyeste.dato, self.notat.id)
+
+    @property
+    def nyeste(self) -> "Notat | Notatlinje":
+        """Den nyeste teksten i kortet: linja som ble skrevet sist, eller
+        det første notatet når kortet ikke har linjer."""
+        return self.linjer[-1] if self.linjer else self.notat
 
 
 class HarKort(UgyldigNotat):
@@ -123,8 +131,9 @@ def sorter(notater: Iterable[Notat]) -> list[Notat]:
 
 
 def sorter_linjer(linjer: Iterable[Notatlinje]) -> tuple[Notatlinje, ...]:
-    """Linjene i et kort, den eldste først."""
-    return tuple(sorted(linjer, key=lambda linje: (linje.dato, linje.laget, linje.id)))
+    """Linjene i et kort, i den rekkefølgen de ble skrevet (laget, så
+    id), ikke etter dagen de har (svaret på spørsmål 38)."""
+    return tuple(sorted(linjer, key=lambda linje: (linje.laget, linje.id)))
 
 
 def sorter_kort(kort: Iterable[Kort]) -> list[Kort]:

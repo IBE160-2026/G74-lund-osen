@@ -110,7 +110,7 @@ class Kortvisning:
 
     etter er «Etterpå» regnet fra dagen for det første notatet (G5), med
     signalet for den dagen i etter.paa_dagen. linjer er linjene som er lagt
-    til, den eldste først, hver med signalet som er lagret for dagen sin
+    til, i den rekkefølgen de ble skrevet, hver med signalet for dagen sin
     (G6), eller None når vurderingene ikke kunne leses. naa er signalet for
     naa_dag, siste dag med kurs for aksjen («Signalet nå:», G7). Signalet
     leses fra vurdering og regnes aldri (AD-7).
