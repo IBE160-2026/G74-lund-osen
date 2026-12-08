@@ -155,7 +155,7 @@ from markedsoversikt import (
 )
 from migrering import MigrasjonsFeil
 from minliste import UkjentAksje
-from notater import MAKS_TEGN, HarKort, UgyldigNotat
+from notater import MAKS_TEGN, HarKort, LikTekst, UgyldigNotat
 from oversiktsdata import Oversiktsleser
 from perioder import (
     AKSEMERKER,
@@ -1926,7 +1926,16 @@ def _lagre(lager, post, dag: date, tekst: str, foelg: bool) -> tuple[str | None,
     try:
         lager.skriv(symbol, dag, tekst, naa(), foelg=faar_stjerne)
     except HarKort:
-        lager.legg_til(symbol, dag, tekst, naa(), foelg=faar_stjerne)
+        try:
+            lager.legg_til(symbol, dag, tekst, naa(), foelg=faar_stjerne)
+        except LikTekst as lik:
+            # Gruppens svar 08.12 kl. 15:27 (spørsmål 37): en dobbel post
+            # lagrer ingenting, og svaret er det samme som etter den første:
+            # kvitteringen for et nytt kort, eller kortet for en linje.
+            med_stjerne = f"{symbol},{MED_STJERNE}" if foelg and symbol in _merkede() else None
+            if lik.er_linje:
+                return med_stjerne, symbol
+            return med_stjerne or symbol, None
         return (f"{symbol},{MED_STJERNE}" if faar_stjerne else None), symbol
     return (f"{symbol},{MED_STJERNE}" if faar_stjerne else symbol), None
 
@@ -2245,6 +2254,10 @@ def legg_til_linje(symbol: str):
     dag = _skjemadag(request.form.get("dag"), kursdager) if "dag" in request.form else kursdager[-1]
     try:
         SqliteNotatlager(g.tilkobling).legg_til(post.aksje.symbol, dag, request.form.get("tekst", ""), naa())
+    except LikTekst:
+        # Spørsmål 37: en dobbel post lagrer ingenting, og svaret er som
+        # etter den første.
+        pass
     except UgyldigNotat:
         abort(400)
     except BASEFEIL as feil:

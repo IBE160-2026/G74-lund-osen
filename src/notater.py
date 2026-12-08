@@ -74,9 +74,25 @@ class Kort:
         det første notatet når kortet ikke har linjer."""
         return self.linjer[-1] if self.linjer else self.notat
 
+    def er_dobbel_post(self, dato: date, renset: str) -> bool:
+        """Er teksten, slik den lagres, og dagen lik kortets nyeste tekst
+        (svaret på spørsmål 37)?"""
+        return self.nyeste.dato == dato and self.nyeste.tekst == renset
+
 
 class HarKort(UgyldigNotat):
     """Aksjen har alt et kort; teksten legges til som en linje i stedet."""
+
+
+class LikTekst(UgyldigNotat):
+    """Teksten er lik kortets nyeste tekst, med samme dag: en dobbel post.
+    Ingenting lagres, og siden svarer som etter den første (gruppens svar
+    08.12.2026 kl. 15:27 på spørsmål 37). er_linje sier om den nyeste teksten
+    er en linje, og ikke det første notatet."""
+
+    def __init__(self, melding: str, *, er_linje: bool):
+        super().__init__(melding)
+        self.er_linje = er_linje
 
 
 @runtime_checkable
@@ -102,6 +118,8 @@ class Notatlager(Protocol):
     def legg_til(self, symbol: str, dato: date, tekst: str, laget: datetime, *, foelg: bool = False) -> Notatlinje:
         """Legger en linje til kortet for aksjen. Avvises uten et kort, for
         en aksje som ikke står i lista, og for en dag før kortets første.
+        LikTekst, uten at noe lagres, når teksten og dagen er lik kortets
+        nyeste tekst (en dobbel post, svaret på spørsmål 37).
         Med foelg får aksjen stjerne i Min liste i samme transaksjon, som i
         skriv (FR-208, gjennomgangen 08.12, GT1)."""
 
@@ -194,6 +212,9 @@ class MinneNotatlager:
             raise UgyldigNotat(f"{symbol!r} har ikke et kort")
         if dato < notatene[0].dato:
             raise UgyldigNotat("en linje kan ikke få en dag før notatet")
+        kortet = self._kortet(notatene[0])
+        if kortet.er_dobbel_post(dato, renset):
+            raise LikTekst(f"{symbol!r} har alt teksten", er_linje=bool(kortet.linjer))
         linje = Notatlinje(self._neste_linje, notatene[0].id, dato, renset, laget)
         self._linjer[linje.id] = linje
         self._neste_linje += 1

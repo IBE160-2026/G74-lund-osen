@@ -37,6 +37,7 @@ from minliste import UkjentAksje, kontroller_symbol
 from notater import (
     HarKort,
     Kort,
+    LikTekst,
     Notat,
     Notatlinje,
     UgyldigNotat,
@@ -1021,11 +1022,18 @@ class SqliteNotatlager:
         kontroller_dag(dato)
         with _Transaksjon(self._tilkobling):
             self._krev_i_lista(symbol)
-            kortet = self._tilkobling.execute("SELECT id, dato FROM notat WHERE symbol = ?", (symbol,)).fetchone()
-            if kortet is None:
+            notatene = self.notater(symbol)[:1]
+            if not notatene:
                 raise UgyldigNotat(f"{symbol!r} har ikke et kort")
+            kortet = (notatene[0].id, notatene[0].dato.isoformat())
             if dato.isoformat() < kortet[1]:
                 raise UgyldigNotat("en linje kan ikke få en dag før notatet")
+            # Gruppens svar 08.12 kl. 15:27 (spørsmål 37): en dobbel post
+            # lagrer ingenting. Sjekken står i samme skrivetransaksjon som
+            # innsettingen, så to samtidige poster ikke begge slipper gjennom.
+            (naa,) = self._kortene(notatene, bare=kortet[0])
+            if naa.er_dobbel_post(dato, renset):
+                raise LikTekst(f"{symbol!r} har alt teksten", er_linje=bool(naa.linjer))
             markoer = self._tilkobling.execute(
                 "INSERT INTO notatlinje (notat, dato, tekst, laget) VALUES (?, ?, ?, ?)",
                 (kortet[0], dato.isoformat(), renset, laget.isoformat()),
@@ -1082,8 +1090,10 @@ class SqliteNotatlager:
 
 
 class _Transaksjon:
-    """BEGIN og COMMIT, eller ROLLBACK ved en feil, som _skriv i
-    SqliteMinlistelager. En IntegrityError blir UgyldigNotat."""
+    """BEGIN IMMEDIATE og COMMIT, eller ROLLBACK ved en feil. En
+    IntegrityError blir UgyldigNotat. Skrivelåsen tas før noe leses, så
+    sjekkene i skriv og legg_til (ett kort per aksje, og en dobbel post)
+    gjelder fortsatt når raden settes inn."""
 
     def __init__(self, tilkobling: sqlite3.Connection):
         self._tilkobling = tilkobling
@@ -1093,7 +1103,7 @@ class _Transaksjon:
             raise RuntimeError(
                 "Tilkoblingen har en aapen transaksjon. Adapteren styrer transaksjonen selv - avslutt kallerens foerst."
             )
-        self._tilkobling.execute("BEGIN")
+        self._tilkobling.execute("BEGIN IMMEDIATE")
 
     def __exit__(self, slag, feil, spor) -> bool:
         if slag is None:

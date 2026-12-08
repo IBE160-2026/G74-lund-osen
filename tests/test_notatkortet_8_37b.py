@@ -24,7 +24,7 @@ import demo
 import lagring_sqlite
 from lagring_sqlite import SqliteNotatlager, demo_sti
 from migrering import MigrasjonsFeil, migrer
-from notater import MAKS_TEGN, MinneNotatlager, UgyldigNotat
+from notater import MAKS_TEGN, LikTekst, MinneNotatlager, UgyldigNotat
 from test_ettertid_2_17 import demoen, stier  # noqa: F401  (fiksturene)
 from test_hjelpefeltet import _kjoer
 from test_hoppene_8_36 import I_NETTLESER, _finn, _helt_i_vinduet, _hopp, _side, _tre
@@ -1078,6 +1078,141 @@ def klokka(monkeypatch):
     også har det seneste tidspunktet."""
     tikk = iter(range(10_000))
     monkeypatch.setattr(app_modul, "naa", lambda: LAGET + timedelta(minutes=next(tikk)))
+
+
+class TestDobbelPost:
+    """Gruppens svar 08.12 kl. 15:27 på spørsmål 37 (GT2 og TH3 i
+    gjennomgangen): et trykk med lik tekst, samme dag og samme aksje som
+    kortets nyeste tekst lagrer ingenting, og gir samme svar som det første."""
+
+    def test_et_nytt_notat_to_ganger_gir_ett_kort_uten_linje(self, klient, demobase, klokka):
+        """Ville feilet hvis den andre posten av «Lagre notatet» ble en linje
+        med samme tekst, eller landet et annet sted enn den første."""
+        foerste = _notat(klient)
+        andre = _notat(klient)
+        assert len(_rader(demobase)) == 1 and _rader(demobase, "notatlinje") == []
+        assert andre.headers["Location"] == foerste.headers["Location"]
+        assert andre.headers["Location"].endswith(f"lagret={AKSJE}#mine-notater")
+        assert _kvitteringene(_side(klient, andre.headers["Location"].split("#")[0])) == (1, 0)
+
+    def test_lagre_og_foelg_med_to_ganger(self, klient, demobase, klokka):
+        """Ville feilet hvis den andre posten av «Lagre og følg med» ga en
+        linje, tok stjernen bort, eller mistet kvitteringen om stjernen."""
+        foerste = _notat(klient, foelg="1")
+        andre = _notat(klient, foelg="1")
+        assert len(_rader(demobase)) == 1 and _rader(demobase, "notatlinje") == []
+        assert _rader(demobase, "min_liste") == [(AKSJE,)]
+        assert andre.headers["Location"] == foerste.headers["Location"]
+        side = _ren(_tre(_side(klient, andre.headers["Location"].split("#")[0]))[0]["tekst"])
+        assert "Notatet er lagret, og Brattfjell Energi har fått stjerne i Min liste." in side
+
+    def test_valget_i_panelet_to_ganger(self, klient, demobase, klokka):
+        """Ville feilet hvis den andre posten fra panelet med valg av aksje
+        ga en linje, eller landet ved kortet i stedet for der den første
+        landet."""
+        data = {"symbol": ANNEN, "tekst": "fra panelet", "tilbake": "/", "foelg": "1"}
+        foerste = klient.post("/notat", data=data)
+        andre = klient.post("/notat", data=data)
+        assert foerste.status_code == andre.status_code == 303
+        assert andre.headers["Location"] == foerste.headers["Location"]
+        assert len(_rader(demobase)) == 1 and _rader(demobase, "notatlinje") == []
+        assert _rader(demobase, "min_liste") == [(ANNEN,)]
+
+    def test_legg_til_to_ganger_gir_en_linje(self, klient, demobase, klokka):
+        """Ville feilet hvis et dobbelt trykk på «Legg til» ga to like
+        linjer, eller den andre posten ikke gikk tilbake til kortet."""
+        _notat(klient)
+        foerste = _linje(klient, tekst="  en   linje til ")
+        andre = _linje(klient, tekst="en linje til")
+        assert foerste.status_code == andre.status_code == 303
+        assert andre.headers["Location"] == foerste.headers["Location"]
+        assert andre.headers["Location"].endswith(f"#notatkort-{AKSJE}")
+        assert [rad[2:4] for rad in _rader(demobase, "notatlinje")] == [(SISTE, "en linje til")]
+
+    def test_legg_til_med_teksten_i_notatet_samme_dag(self, klient, demobase, klokka):
+        """Ville feilet hvis «Legg til» med teksten og dagen til det første
+        notatet ga en linje når kortet ikke har linjer."""
+        _notat(klient, dag="2026-10-01", tekst="samme tekst")
+        assert _linje(klient, tekst="samme tekst", dag="2026-10-01").status_code == 303
+        assert _rader(demobase, "notatlinje") == []
+        # En annen dag lagres.
+        assert _linje(klient, tekst="samme tekst", dag="2026-10-02").status_code == 303
+        assert [rad[2:4] for rad in _rader(demobase, "notatlinje")] == [("2026-10-02", "samme tekst")]
+
+    def test_det_som_ikke_er_en_dobbel_post_lagres(self, klient, demobase, klokka):
+        """Ville feilet hvis samme tekst en annen dag, en annen tekst samme
+        dag, eller samme tekst som en eldre linje som ikke er den nyeste,
+        ble avvist."""
+        _notat(klient, dag="2026-10-01")
+        for tekst, dag in (
+            ("a", "2026-10-05"),
+            ("a", "2026-10-06"),  # samme tekst, en annen dag
+            ("b", "2026-10-06"),  # en annen tekst, samme dag
+            ("a", "2026-10-06"),  # som en eldre linje, men ikke den nyeste
+            ("a", "2026-10-06"),  # som den nyeste: avvises
+            ("foerste teksten", "2026-10-01"),  # som notatet, men kortet har linjer
+        ):
+            assert _linje(klient, tekst=tekst, dag=dag).status_code == 303
+        assert [rad[2:4] for rad in _rader(demobase, "notatlinje")] == [
+            ("2026-10-05", "a"),
+            ("2026-10-06", "a"),
+            ("2026-10-06", "b"),
+            ("2026-10-06", "a"),
+            ("2026-10-01", "foerste teksten"),
+        ]
+
+    def test_en_gammel_fane_med_teksten_i_den_nyeste_linja(self, klient, demobase, klokka):
+        """Ville feilet hvis et nytt notat fra en gammel fane, med teksten
+        og dagen til kortets nyeste linje, ga en linje til."""
+        _notat(klient, dag="2026-10-01")
+        foerste = _notat(klient, dag="2026-10-06", tekst="fra en gammel fane")
+        andre = _notat(klient, dag="2026-10-06", tekst="fra en gammel fane")
+        assert andre.headers["Location"] == foerste.headers["Location"]
+        assert andre.headers["Location"].endswith(f"#notatkort-{AKSJE}")
+        assert len(_rader(demobase, "notatlinje")) == 1
+
+    def test_porten_avviser_en_lik_tekst(self, lager):
+        """Ville feilet hvis minneutgaven og SQLite-adapteren ikke begge sa
+        LikTekst for kortets nyeste tekst samme dag, lagret noe, eller satte
+        stjernen for en post som ble avvist."""
+        d = date(2026, 10, 1)
+        lager.skriv(AKSJE, d, "kortet", LAGET)
+        with pytest.raises(LikTekst) as lik:
+            lager.legg_til(AKSJE, d, "  kortet ", LAGET + timedelta(minutes=1), foelg=True)
+        assert lik.value.er_linje is False and lager.kort(AKSJE).linjer == ()
+        lager.legg_til(AKSJE, date(2026, 10, 6), "en linje", LAGET + timedelta(minutes=2))
+        with pytest.raises(LikTekst) as lik:
+            lager.legg_til(AKSJE, date(2026, 10, 6), "en  linje", LAGET + timedelta(minutes=3), foelg=True)
+        assert lik.value.er_linje is True
+        # Den nyeste er den som ble skrevet sist, ikke den med den seneste dagen.
+        lager.legg_til(AKSJE, date(2026, 10, 2), "en tidligere dag", LAGET + timedelta(minutes=4))
+        lager.legg_til(AKSJE, date(2026, 10, 6), "en linje", LAGET + timedelta(minutes=5))
+        assert [x.tekst for x in lager.kort(AKSJE).linjer] == ["en linje", "en tidligere dag", "en linje"]
+        if isinstance(lager, MinneNotatlager):
+            assert lager.merkede == set()
+        else:
+            assert lager._tilkobling.execute("SELECT count(*) FROM min_liste").fetchone() == (0,)
+
+    def test_sjekken_og_skrivingen_er_en_skrivetransaksjon(self, demobase):
+        """Ville feilet hvis sjekken av den nyeste teksten ble gjort utenfor
+        transaksjonen som skriver linja, eller transaksjonen ikke tok
+        skrivelåsen før sjekken, så to samtidige poster begge kunne slippe
+        gjennom."""
+        c = sqlite3.connect(demobase, isolation_level=None)
+        try:
+            lager = SqliteNotatlager(c)
+            lager.skriv(AKSJE, date(2026, 10, 1), "kortet", LAGET)
+            setninger: list[str] = []
+            c.set_trace_callback(setninger.append)
+            lager.legg_til(AKSJE, date(2026, 10, 2), "en linje", LAGET)
+            c.set_trace_callback(None)
+            assert setninger[0] == "BEGIN IMMEDIATE" and setninger[-1] == "COMMIT", setninger
+            assert sum(s.startswith(("BEGIN", "COMMIT")) for s in setninger) == 2
+            inni = " ".join(setninger[1:-1])
+            assert "FROM notatlinje" in inni and "INSERT INTO notatlinje" in inni
+            assert inni.index("FROM notatlinje") < inni.index("INSERT INTO notatlinje")
+        finally:
+            c.close()
 
 
 class TestRekkefoelgenPaaLinjene:
