@@ -36,7 +36,7 @@ pytestmark = pytest.mark.skipif(
 
 STOERRELSENE = [(1366, 768), (1920, 1080)]
 # Stegene med små ringer i delene (del 1–5).
-MED_SMAA_RINGER = {3, 5, 8, 11, 14, 17}
+MED_SMAA_RINGER = {3, 5, 8, 11, 14, 17, 23, 25, 26, 28}
 
 
 def _kjoer(html: str, mappe: Path, bredde: int, hoeyde: int, skript: str, foer: str) -> dict:
@@ -217,8 +217,9 @@ def test_panelet_er_lukket_og_paa_brukerens_side_etter_steg_26(klient, tmp_path,
     html = klient.get("/min-liste?vis=alle").data.decode("utf-8")
     steg = dataene(html)["steg"]
     i = next(j for j, s in enumerate(steg) if s["nr"] == 26)
+    # Ingen «pageshow» her: panelskriptet laster siden på nytt når panelet
+    # alt er satt inn, og omvisningen står på steg 26 fra start.
     skriptet = """
-      window.dispatchEvent(new PageTransitionEvent("pageshow", {persisted: true}));
       await vent(80);
       const foer = !document.getElementById("notatpanel").hidden;
       document.querySelector(".omvisning .omvisning-lukk").click();
@@ -232,3 +233,25 @@ def test_panelet_er_lukket_og_paa_brukerens_side_etter_steg_26(klient, tmp_path,
     )
     r = _kjoer(html, tmp_path, bredde, hoeyde, skriptet, foer)
     assert r == {"foer": True, "etter": False, "venstre": False, "lagret": [None, "hoeyre"]}, r
+
+
+@pytest.mark.parametrize("delen", [0, 3, 6])
+def test_boksen_ved_390_px(klient, tmp_path, delen):  # noqa: F811
+    """Spørsmål 7 og 31 (stående regel 08.12 kl. 21:43): under 640 px står
+    boksen i full bredde nederst, høyst halve vinduet høy, med «Neste» synlig.
+    Ville feilet hvis boksen var bredere enn skjermen, høyere enn halve
+    vinduet, eller knappene sto utenfor."""
+    oversikten = klient.get("/").data.decode("utf-8")
+    aksjen = dataene(oversikten)["aksjen"]
+    side, numrene = DELENE[delen]
+    adresse = {"oversikt": "/", "aksje": aksjen, "boersometer": "/boersometer"}[side]
+    html = klient.get(adresse).data.decode("utf-8")
+    steg = dataene(html)["steg"]
+    i = next(j for j, s in enumerate(steg) if s["nr"] == numrene[0])
+    r = _kjoer(html, tmp_path, 390, 844, SKRIPTET.replace("ANTALL", str(len(numrene))), _foer(adresse, i, aksjen))
+    assert "feil" not in r, r
+    for s in r["steg"]:
+        topp, bunn, venstre, hoeyre = s["boks"]
+        assert venstre >= 0 and hoeyre <= 390 + 0.5, s
+        assert bunn <= s["hoeyde"] + 0.5 and bunn - topp <= s["hoeyde"] / 2 + 1, s
+        assert s["neste"][0] >= 0 and s["neste"][1] >= 0, s

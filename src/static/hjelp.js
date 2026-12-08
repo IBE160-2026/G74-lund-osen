@@ -900,7 +900,9 @@ if (typeof module === "object" && module.exports) {
 
   // Skriftene kan flytte siden når de er lastet: ringene tegnes på nytt.
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(paaNytt);
-  oppstart();
+  // Etter resten av fila, så panelet for «Mine notater» har knappen sin
+  // når steg 26 åpner det rett etter at siden er lastet.
+  setTimeout(oppstart, 0);
   // En side fra hurtigbufferen ved «Tilbake» leser tilstanden på nytt.
   window.addEventListener("pageshow", (e) => {
     if (e.persisted) oppstart();
