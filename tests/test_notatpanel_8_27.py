@@ -387,15 +387,16 @@ class TestSkjemaet:
         assert svar.headers["Location"] == f"/aksje/{AKSJE}#mine-notater"
 
     def test_knappene_ved_notatene_sender_tilbake_til_siden(self, klient, base):
-        """Spørsmål 2: ville feilet hvis «Slett» eller et tenkt kjøp i panelet
-        sendte til en annen side enn den man sto på, eller uten panelet."""
-        _notat(base, AKSJE, SISTE, "kjøp")
+        """Spørsmål 2: ville feilet hvis «Slett» i panelet sendte til en annen
+        side enn den man sto på, eller uten panelet. Story 8.37a: knappen for
+        et kjøp ved notatet, som testen også prøvde, er tatt bort."""
+        _notat(base, AKSJE, SISTE, "mitt")
         panelet = _panelet(klient, "/min-liste")
-        kjoep = re.search(r'<form method="post" action="/aksje/BRFE/notat/kjoep">.*?</form>', panelet, re.S).group(0)
-        felt = dict(re.findall(r'name="(id|dag|vis|tilbake)" value="([^"]*)"', kjoep))
+        slett = re.search(
+            r'<form class="slett-notat" method="post" action="/aksje/BRFE/notat/slett">.*?</form>', panelet, re.S
+        )
+        felt = dict(re.findall(r'name="(id|vis|tilbake)" value="([^"]*)"', slett.group(0)))
         assert felt["tilbake"] == "/min-liste"
-        svar = klient.post(f"/aksje/{AKSJE}/notat/kjoep", data=felt)
-        assert svar.headers["Location"] == "/min-liste#notatpanel"
         svar = klient.post(f"/aksje/{AKSJE}/notat/slett", data={"bekreftet": "1", "id": felt["id"], "tilbake": "/folg"})
         assert svar.headers["Location"] == "/folg#notatpanel"
         assert _notatene(base) == []
@@ -680,25 +681,15 @@ class TestStilen:
 
 
 class TestReglerIPanelet:
-    def test_ingen_kjoep_naar_siden_viser_en_tidligere_dag(self, klient, base):
-        """ECH1, VG4: ville feilet hvis panelet hadde «Noter et tenkt kjøp» på
-        en side for en tidligere dag, som aksjesiden og Min liste ikke har."""
-        _notat(base, AKSJE, SISTE, "k")
-        assert "/notat/kjoep" in _panelet(klient, f"/aksje/{AKSJE}")
-        for adresse in (f"/aksje/{AKSJE}?dag=2026-10-01", "/min-liste?dag=2026-10-01"):
-            panelet = _panelet(klient, adresse)
-            assert "/notat/kjoep" not in panelet, adresse
-            assert "knappene står når siden viser siste børsdag" in _tekst(panelet)
-
-    def test_ingen_kjoep_for_en_aksje_som_er_tatt_ut(self, klient, base):
-        """VG4, VG9: ville feilet hvis panelet tillot et kjøp eller et nytt
-        notat for en aksje som er tatt ut."""
+    def test_ikke_noe_nytt_notat_for_en_aksje_som_er_tatt_ut(self, klient, base):
+        """VG4, VG9: ville feilet hvis panelet tillot et nytt notat for en
+        aksje som er tatt ut. Story 8.37a: reglene for et kjøp ved notatet er
+        tatt bort med kjøpet."""
         _notat(base, ANNEN, SISTE, "ut")
         c = sqlite3.connect(base)
         c.execute("UPDATE aksje SET ut = '2026-10-01' WHERE symbol = ?", (ANNEN,))
         c.commit()
         c.close()
-        assert f"/aksje/{ANNEN}/notat/kjoep" not in _panelet(klient, "/")
         panelet = _panelet(klient, f"/aksje/{ANNEN}")
         assert '<form class="nytt-notat"' not in panelet
         assert "er tatt ut av lista" in _tekst(panelet)

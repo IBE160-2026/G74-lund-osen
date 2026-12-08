@@ -5485,6 +5485,58 @@ Som **bruker som bytter mellom «Alle» og «Min liste», sorterer eller velger 
 
 *Lagt til 2026-12-07:* story 8.36 er flettet. PR #200 er squash-flettet i `688775b2` mandag 07.12 kl. 21:29, låst til head-en `539de7d0` (main flettet inn i grenen), etter instruksjonen 06.12 kl. 22:16 i `docs/ai-prompts/2026-12-06.md` og gruppens svar 07.12 kl. 16:07 og 18:15 i `docs/ai-prompts/2026-12-07.md`. CI var grønn i alle fire jobbene (run 47910373460). «Alle», «Min liste», kolonnenavnene som sorterer, «Standard rekkefølge» og stjernen som tar raden bort, lander ved overskriften «Aksjene» med knappene synlige, i bredt og smalt vindu. I Min liste står «Alle» og «Min liste» rett over tabellen, ved en ny overskrift «Aksjene», og omvisningens steg «Aksjene dine» har én ring rundt overskriften, knappene og tabellen. Gjennomgangen med fire roller hadde ingen høye funn, 2 på middels og 13 lave. AK1 (sorteringen på smal skjerm) står som kjent begrensning, U152 i `docs/ux-logg.md`, og AK2 (knappene på et notat lenger ned) som U153, med et krav i 8.37b; begge etter gruppens svar. Ti lave er rettet. På grenen før flettingen: storyfila 76 bestått, dokumenttestene 3621 bestått og 7 hoppet over, og hele settet 7297 bestått og 24 hoppet over på `445ff987`, før de to siste commitene, som bare endret dokumenter. Bildene i `docs/appen/` er ikke tatt på nytt. Storyen ble bygget av en egen byggeagent.
 
+### Story 8.37a: Tenkt kjøp og salg tas bort
+
+*Lagt til 2026-12-07, etter instruksjonen kl. 00:44 og gruppens svar kl. 00:48 og 10:49. Rådet anbefalte svarene.* Ombyggingen av notatene er delt i 8.37a, 8.37b og 8.37c etter gruppens svar kl. 10:49 på spørsmål 20 i spesifikasjonen, `_bmad-output/implementation-artifacts/spec-8-37-ombyggingen-av-notatene.md`, som gjelder alle tre. Bakgrunnen er U145 i `docs/ux-logg.md`, fra brukertest 2. Numrene 8.34, 8.35 og 8.36 er i bruk på andre grener. 8.37a kan flettes så snart den er klar.
+
+Som **bruker som skriver notater** vil jeg ikke ha knapper for tenkt kjøp og tenkt salg, så notatene bare er det jeg skriver og det som skjedde etterpå.
+
+**Oppfyller:** gruppens svar 05.12 kl. 15:54 og 07.12 kl. 10:49 (spørsmål 3, 13, 17 og 18), U145 · **Berører:** FR-209, som står som tatt bort, og FR-208, med Endret-linjer i `prd-endringslogg.md` · **Begrenses av:** AD-3, AD-8, NFR-06, regel 22, ingen migrering, ingen API-kall og ingen modell
+
+**Kontroll — hva testen ser etter:**
+- Ingen side har «Noter et tenkt kjøp», «Noter et tenkt salg», «Tenkt kjøp», «Kjøpsdag», «Salgsdag» eller «venter på sluttkursen», og de to rutene for kjøp og salg gir 404
+- En aksje fjernes eller byttes ut uten spørsmålet og avsnittet om et åpent tenkt kjøp
+- Teksten under «Notater» i Innstillinger nevner ikke tenkt kjøp eller salg
+- Notatene, «Etterpå» for aksjen og hovedindeksen, signalet de to dagene og «Slett» med spørsmålet er som før
+- Tabellen `tenkt_kjoep`, radene og triggeren i 0012 står urørt, og ingen kode leser eller skriver tabellen. Ingen ny migrasjonsfil
+- **Ville feilet hvis:** en knapp, en tekst eller en rute for tenkt kjøp sto igjen, en aksje med et gammelt kjøp i basen fortsatt ga spørsmålet før den fjernes, et notat med et gammelt kjøp ikke kunne vises eller slettes, eller en migrasjon var lagt til
+
+**Avhenger av:** 8.21, 8.24, 8.27, 9.18, 9.22. **Én økt:** ja.
+
+### Story 8.37b: Notatkortet, med migreringen
+
+*Lagt til 2026-12-07, etter gruppens svar kl. 10:49.* Del to av ombyggingen av notatene, med samme spesifikasjon som 8.37a. Bakgrunnen er U146 i `docs/ux-logg.md`. **Ikke bygget.** Delen har en migrering: gruppen får beskjed før flettingen, tar selv kopien av basen og starter den ekte versjonen på nytt samme dag, før kl. 22:15, og delen flettes på dagtid, bare etter at gruppen har sagt at de er ved maskinen (svaret på spørsmål 4).
+
+Som **bruker som skriver ned hva jeg tenker om en aksje** vil jeg ha ett kort per aksje der jeg kan legge til en linje senere, og se signalet den dagen jeg skrev og signalet nå, så jeg kan komme tilbake og se hva som skjedde etterpå.
+
+**Oppfyller:** gruppens svar 03.12 kl. 22:38–22:41, 05.12 kl. 15:52 og 23:24, og 07.12 kl. 00:48 og 10:49, U146 · **Berører:** FR-208, som endres ved byggingen · **Begrenses av:** AD-3, AD-7, AD-8, NFR-06, regel 22, en ny migrasjon (0017), ingen API-kall og ingen modell
+
+**Kontroll — hva testen ser etter:**
+- Skjemaet for et nytt notat har «Lagre notatet» og «Lagre og følg med», på aksjesiden og i panelet. «Lagre og følg med» lagrer notatet og gir aksjen stjerne i Min liste i samme transaksjon
+- Notatene på samme aksje står i ett kort, i rekkefølgen notatet, linjene, «Etterpå», «Signalet nå:», «Legg til» og «Slett». «Legg til» gir en ny linje med dato, teksten i det første notatet er uendret, og «Etterpå» regnes fra det første notatet
+- Ved hver linje står signalet som er lagret for dagen, med merkene fra «Signalet dag for dag». Signalet leses og regnes aldri
+- «Slett» spør først og sletter notatet med linjene
+- Migreringen: notater på samme aksje slås sammen, det eldste blir kortets første og de senere linjer; hver tekst, dato og hvert tidspunkt fra `notat` finnes nøyaktig én gang etterpå, og `tenkt_kjoep` har like mange rader. Prøvd på en oppdiktet base i `tmp_path`, aldri mot `data/db/ose.db`
+- **Ville feilet hvis:** «Lagre og følg med» lagret notatet uten stjernen, en linje endret den første teksten eller dagen «Etterpå» regnes fra, signalet ble regnet av kursene, «Slett» lot linjene stå, eller migreringen mistet et notat eller slettet et tenkt kjøp
+
+**Avhenger av:** 8.37a, 8.3, 2.17. **Én økt:** nei.
+
+### Story 8.37c: Omvisningen om notatene
+
+*Lagt til 2026-12-07, etter gruppens svar kl. 10:49.* Del tre av ombyggingen av notatene, med samme spesifikasjon som 8.37a. **Ikke bygget, og venter på gruppen:** svaret kl. 10:49 sier at omvisningen har 29 steg i demoen og 28 i den ekte, og at steget «Notatene» i Min liste er slått sammen med «Mine notater». Koden på origin/main har 26 steg i begge og har steget (spørsmål 22 i spesifikasjonen).
+
+Som **ny bruker som spiller av omvisningen** vil jeg at steget om notatene åpner panelet og sier hva notatene er til, så jeg ser hvor de står.
+
+**Oppfyller:** gruppens svar 05.12 kl. 23:30 og 07.12 kl. 00:48 og 10:49 · **Berører:** FR-109, som ikke er lest mot endringen ennå · **Begrenses av:** AD-8, NFR-06, ingen migrering, ingen API-kall og ingen modell
+
+**Kontroll — hva testen ser etter:**
+- Steget «Mine notater» åpner panelet fra 1056 px, ringen står rundt panelet, og etter steget står panelet som før steget
+- Stegene om notatene har tekstene gruppen ga, når spørsmål 22 er besvart
+- Med bryteren «Notater» av er stegene om notatene borte
+- **Ville feilet hvis:** steget lot panelet stå åpent etter omvisningen, ringen sto rundt knappen på en bred skjerm, eller et steg om notatene sto igjen med bryteren av
+
+**Avhenger av:** 8.37b, 8.25, 8.26, 8.27, og svaret på spørsmål 22. **Én økt:** ja.
+
 ---
 
 ## Epic 9: Dokumentasjon av prosessen

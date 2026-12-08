@@ -1026,8 +1026,9 @@ class TestStilarket:
         # (ferdig_liste.html) er den tiende. Story 8.26 (tillegg 12): siden for
         # «Åpne eodhd.com» i demoen (eodhd_demo.html) er den ellevte. Story 9.18
         # (HE2): spørsmålet før «Slett» ved et notat (bekreft_slett_notat.html)
-        # er den tolvte.
-        assert sider == 12
+        # er den tolvte. Story 8.37a: bekreftelsen før «Fjern» (bekreft_fjern.html) er
+        # slettet med tenkt kjøp og salg, så det er elleve.
+        assert sider == 11
 
     def test_fargene_staar_bare_i_root(self):
         """Ville feilet med en farge skrevet fast utenfor :root i stilarket,

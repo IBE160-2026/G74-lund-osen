@@ -52,7 +52,13 @@ OMDOEPT: dict[str, str] = {
 
 # Story 8.26 (gruppens ønske 11.11 kl. 17:48, tillegg 4): testene som ble
 # tatt bort med filteret på signalet, og som vedlegget nevner fra 8.23.
-TATT_BORT = {"test_ved_0_staar_2_av_3_med_lenke"}
+# Story 8.37a: de to testene i tests/test_notater.py om kjøpet og salget ved et notat er tatt bort med
+# tenkt kjøp og salg. Vedlegget fra 17.10 nevner dem fortsatt, som historikk.
+TATT_BORT = {
+    "test_ved_0_staar_2_av_3_med_lenke",
+    "test_eksemplene_har_tall_og_ett_aapent_og_ett_avsluttet_kjoep",
+    "test_knappen_ved_notatet_heter_som_i_spoersmaalet_med_salg",
+}
 
 # Antall spesifikasjoner med status done da testen ble skrevet, 17.10: 41 før
 # spesifikasjonen for 9.1 selv. Gulvet fanger en lesing av status som slutter

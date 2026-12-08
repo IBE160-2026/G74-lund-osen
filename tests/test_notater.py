@@ -457,9 +457,8 @@ class TestEtterpaa:
 
 
 # Spørsmål 6: ord som sier at et notat traff eller bommet, eller som er råd.
-# Tillegget kl. 14:44: også gevinst, tap og vant. «Noter et tenkt kjøp» og
-# «tenkt salg» er navnet på knappene og er lov; «kjøp» alene som oppfordring
-# er det ikke (NFR-06), så «tenkt(e) kjøp» tas bort før ordene telles.
+# Tillegget kl. 14:44: også gevinst, tap og vant. Story 8.37a: knappene for
+# kjøp og salg ved et notat er tatt bort, så ordene har ikke lenger et unntak.
 ORDENE = (
     "riktig",
     "galt",
@@ -478,7 +477,9 @@ ORDENE = (
 
 
 def _uten_navnene(tekst: str) -> str:
-    return re.sub(r"\btenkte? kjøp(et)?\b", "", tekst, flags=re.I)
+    """Story 8.37a: teksten som den er. Før tok den bort navnet på knappene
+    for kjøp og salg, som er tatt bort."""
+    return tekst
 
 
 class TestSiden:
@@ -712,30 +713,6 @@ def _uten_panelet(side: str) -> str:
     return re.sub(r'<template id="notatpanel-mal">.*?</template>', "", side, flags=re.S)
 
 
-def _kjoepsknapp(side: str) -> dict:
-    """Feltene i skjemaet «Noter et tenkt kjøp» for det første notatet som har det."""
-    side = _uten_panelet(side)
-    treff = re.search(r'<form method="post" action="/aksje/[A-Z]+/notat/kjoep">(.*?)</form>', side, re.S)
-    return dict(re.findall(r'name="(id|dag|vis)" value="([^"]*)"', treff.group(1))) if treff else {}
-
-
-def _salgsknapp(side: str) -> dict:
-    side = _uten_panelet(side)
-    treff = re.search(r'<form method="post" action="/aksje/[A-Z]+/notat/salg">(.*?)</form>', side, re.S)
-    return dict(re.findall(r'name="(id|dag|vis)" value="([^"]*)"', treff.group(1))) if treff else {}
-
-
-def _vurdering_i_basen(sti: Path, symbol: str, dag: str):
-    c = sqlite3.connect(sti)
-    try:
-        return c.execute(
-            "SELECT trend, bevegelse, interesse FROM vurdering WHERE symbol = ? AND dato = ? AND grunn IS NULL",
-            (symbol, dag),
-        ).fetchone()
-    finally:
-        c.close()
-
-
 class TestBryteren:
     def test_bryteren_staar_i_innstillinger_med_hjelpen(self, klient, demobase):
         """Del E: ville feilet hvis «Notater» manglet i Innstillinger, ikke var
@@ -793,157 +770,6 @@ class TestMinListe:
         assert stripa.count('class="sideknapp notatknapp"') == 1
 
 
-class TestTenkteKjoep:
-    def _notat(self, klient, symbol=AKSJE, dag="2026-10-09"):
-        klient.post(f"/aksje/{symbol}/notat", data={"dag": dag, "tekst": "x"})
-        return _kjoepsknapp(klient.get(f"/aksje/{symbol}").data.decode("utf-8"))
-
-    def test_kjoepet_lagrer_sjekkene_paa_siden_og_venter(self, klient, demobase):
-        """Del G: ville feilet hvis kjøpet ikke lagret sjekkene slik de sto på
-        siden, eller ikke sa at det venter, og at demoen ikke henter kurser."""
-        felt = self._notat(klient)
-        assert felt["dag"] == "2026-10-09"
-        assert klient.post(f"/aksje/{AKSJE}/notat/kjoep", data=felt).status_code == 303
-        (rad,) = _rader(demobase, "tenkt_kjoep")
-        assert rad[5:8] == _vurdering_i_basen(demobase, AKSJE, "2026-10-09")
-        tekst = _tekst(_delen(klient.get(f"/aksje/{AKSJE}").data.decode("utf-8")))
-        assert "venter på sluttkursen. Demoen henter ikke kurser, så den kommer ikke her." in tekst
-
-    def test_kjoep_bare_fra_siste_dag(self, klient, demobase):
-        """Del G: ville feilet hvis et kjøp kunne noteres fra siden for en
-        tidligere dag, med sjekkene for en annen dag."""
-        felt = self._notat(klient)
-        assert not _kjoepsknapp(klient.get(f"/aksje/{AKSJE}?dag=2026-10-01").data.decode("utf-8"))
-        assert klient.post(f"/aksje/{AKSJE}/notat/kjoep", data={**felt, "dag": "2026-10-08"}).status_code == 400
-        assert _rader(demobase, "tenkt_kjoep") == []
-
-    def test_hoeyst_ett_aapent_kjoep_per_aksje(self, klient, demobase):
-        """Del G: ville feilet hvis en aksje kunne få to åpne tenkte kjøp."""
-        foerste = self._notat(klient)
-        klient.post(f"/aksje/{AKSJE}/notat/kjoep", data=foerste)
-        klient.post(f"/aksje/{AKSJE}/notat", data={"dag": "2026-10-09", "tekst": "y"})
-        side = klient.get(f"/aksje/{AKSJE}").data.decode("utf-8")
-        assert not _kjoepsknapp(side)
-        andre = max(rad[0] for rad in _rader(demobase))
-        svar = klient.post(f"/aksje/{AKSJE}/notat/kjoep", data={"id": andre, "dag": "2026-10-09"})
-        assert svar.status_code == 400
-        assert len(_rader(demobase, "tenkt_kjoep")) == 1
-
-    def test_salget_foerst_naar_kjoepet_har_sluttkursen(self, klient, demobase):
-        """Del G: ville feilet hvis et salg kunne noteres før kjøpet hadde
-        fått sluttkursen."""
-        felt = self._notat(klient)
-        klient.post(f"/aksje/{AKSJE}/notat/kjoep", data=felt)
-        assert not _salgsknapp(klient.get(f"/aksje/{AKSJE}").data.decode("utf-8"))
-        assert klient.post(f"/aksje/{AKSJE}/notat/salg", data=felt).status_code == 400
-
-    def test_en_aksje_som_er_tatt_ut_faar_ikke_kjoep(self, klient, demobase):
-        felt = self._notat(klient)
-        c = sqlite3.connect(demobase)
-        c.execute("UPDATE aksje SET ut = ? WHERE symbol = ?", ("2026-10-12", AKSJE))
-        c.commit()
-        c.close()
-        assert klient.post(f"/aksje/{AKSJE}/notat/kjoep", data=felt).status_code == 400
-        assert _rader(demobase, "tenkt_kjoep") == []
-
-    def test_slettes_notatet_slettes_kjoepet(self, klient, demobase):
-        """Spørsmål 17: ville feilet hvis et tenkt kjøp ble liggende uten
-        notatet, eller knappen ikke sa at kjøpet slettes med."""
-        felt = self._notat(klient)
-        klient.post(f"/aksje/{AKSJE}/notat/kjoep", data=felt)
-        assert "Slett notatet og det tenkte kjøpet" in _uten_panelet(klient.get(f"/aksje/{AKSJE}").data.decode("utf-8"))
-        klient.post(f"/aksje/{AKSJE}/notat/slett", data={"bekreftet": "1", "id": felt["id"]})
-        assert _rader(demobase) == [] and _rader(demobase, "tenkt_kjoep") == []
-
-    def test_tabellen_har_ingen_kurs(self, mal, tmp_path):
-        """Spørsmål 15: ville feilet hvis kursen ble lagret ved trykket, så
-        prosenten ikke fulgte serien når den hentes på nytt eller justeres."""
-        c = sqlite3.connect(mal)
-        try:
-            kolonnene = {rad[1] for rad in c.execute("PRAGMA table_info(tenkt_kjoep)")}
-        finally:
-            c.close()
-        assert not any("kurs" in k or "slutt" in k or "pris" in k for k in kolonnene), kolonnene
-
-
-def _kjoep(etter: date, salg_etter: date | None = None):
-    from notater import TenktKjoep
-
-    return TenktKjoep(
-        1,
-        1,
-        AKSJE,
-        LAGET,
-        etter,
-        (1, 0, 0),
-        LAGET if salg_etter else None,
-        salg_etter,
-        (0, -1, 0) if salg_etter else None,
-    )
-
-
-D4, D5 = date(2026, 10, 8), date(2026, 10, 9)
-
-
-class TestHandelen:
-    def test_kursen_er_den_foerste_etter_trykket(self):
-        """Spørsmål 15: ville feilet hvis kjøpet fikk kursen fra dagen for
-        trykket eller en senere dag enn den første etter."""
-        from etterpaa import bygg_handelen
-
-        serie = _serie((D1, 1.0, 100.0), (D2, 1.0, 110.0), (D3, 1.0, 121.0))
-        h = bygg_handelen(_kjoep(D1), serie, {D2: 10.0, D3: 11.0})
-        assert (h.kjoepsdag, h.til) == (D2, D3)
-        assert h.aksjen == pytest.approx(10.0) and h.indeksen == pytest.approx(10.0)
-        assert h.kan_selges and h.dager is None
-
-    def test_salget_og_dagene(self):
-        """Del G: ville feilet hvis endringen etter salget ikke gikk fra
-        kjøpsdagen til salgsdagen, eller dagene var talt feil."""
-        from etterpaa import bygg_handelen
-
-        serie = _serie((D1, 1.0, 100.0), (D2, 1.0, 100.0), (D3, 1.0, 105.0), (D4, 1.0, 120.0), (D5, 1.0, 130.0))
-        h = bygg_handelen(_kjoep(D1, D3), serie, None)
-        assert (h.kjoepsdag, h.salgsdag, h.til, h.dager) == (D2, D4, D4, 2)
-        assert h.aksjen == pytest.approx(20.0) and h.indeksen is None
-
-    def test_venter_og_justert_serie(self):
-        """Spørsmål 15: ville feilet hvis kjøpet hadde en kurs før serien har
-        en dag etter trykket, eller prosenten ikke fulgte en justert serie."""
-        from etterpaa import bygg_handelen
-
-        serie = _serie((D1, 1.0, 100.0), (D2, 1.0, 110.0))
-        assert bygg_handelen(_kjoep(D2), serie, None).venter_paa_kjoepet
-        justert = _serie((D1, 1.0, 50.0), (D2, 1.0, 50.0), (D3, 1.0, 60.5))
-        assert bygg_handelen(_kjoep(D1), justert, None).aksjen == pytest.approx(21.0)
-
-    def test_sjekkene_som_brikker(self):
-        from etterpaa import brikkene
-
-        assert brikkene((1, 0, -1)) == (("T", "trend", "+1"), ("B", "bevegelse", "0"), ("I", "interesse", "-1"))
-        assert brikkene(None) == ()
-
-
-class TestFjern:
-    def test_fjern_sier_foerst_at_kursene_stopper(self, klient, demobase):
-        """Del G: ville feilet hvis en aksje med et åpent tenkt kjøp ble tatt
-        ut av lista uten at appen først sa at kursene for den stopper."""
-        felt = TestTenkteKjoep()._notat(klient)
-        klient.post(f"/aksje/{AKSJE}/notat/kjoep", data=felt)
-        foer = _rader(demobase, "oenske")
-        svar = klient.post("/fjern", data={"symbol": AKSJE, "tilbake": "oversikten"})
-        assert svar.status_code == 200
-        assert "hentes ingen kurser for den fra og med hentingen i kveld" in _tekst(svar.data.decode("utf-8"))
-        assert _rader(demobase, "oenske") == foer
-        svar = klient.post("/fjern", data={"symbol": AKSJE, "tilbake": "oversikten", "bekreftet": "1"})
-        assert svar.status_code == 303 and len(_rader(demobase, "oenske")) == len(foer) + 1
-
-    def test_bytt_ut_sier_det_ogsaa(self, klient, demobase):
-        felt = TestTenkteKjoep()._notat(klient)
-        klient.post(f"/aksje/{AKSJE}/notat/kjoep", data=felt)
-        assert "har et åpent tenkt kjøp" in klient.get(f"/folg?bytt={AKSJE}").data.decode("utf-8")
-
-
 class TestDemoen:
     @pytest.fixture
     def demoklient(self, demomal, monkeypatch):
@@ -955,22 +781,14 @@ class TestDemoen:
         monkeypatch.setattr(app_modul, "naa", lambda: LAGET)
         return app_modul.app.test_client()
 
-    def test_eksemplene_har_tall_og_ett_aapent_og_ett_avsluttet_kjoep(self, demoklient, demomal):
+    def test_eksemplene_har_tall(self, demoklient, demomal):
         """Tillegg 2: ville feilet hvis demoen manglet notater fra tidligere
-        dager med tall under «Etterpå», eller ett åpent og ett avsluttet tenkt
-        kjøp med sjekkene begge gangene."""
-        kjoepene = _rader(demomal, "tenkt_kjoep")
-        aapne = [k for k in kjoepene if k[8] is None]
-        lukkede = [k for k in kjoepene if k[8] is not None]
-        assert len(aapne) == 1 and len(lukkede) == 1
-        assert all(k[5] is not None for k in kjoepene) and lukkede[0][10] is not None
+        dager med tall under «Etterpå». Story 8.37a: uten kjøpet og salget."""
+        assert len(_rader(demomal)) == 4
         for symbol in {rad[1] for rad in _rader(demomal)}:
             tekst = _tekst(_delen(demoklient.get(f"/aksje/{symbol}").data.decode("utf-8")))
-            assert re.search(r"Aksjen fra .* til fredag 09\.10: [+-]?[0-9]+,[0-9]{2} %", tekst), symbol
+            assert re.search(r"Aksjen fra .* til fredag 09\.10: [+-]?[0-9]+,[0-9]{2}\s%", tekst), symbol
             assert "Eksempeltall" in tekst
-        side = _tekst(_uten_panelet(demoklient.get(f"/aksje/{AKSJE}").data.decode("utf-8")))
-        assert re.search(r"Salgsdag .*\d+ børsdager etter\. Sjekkene på siden da salget ble notert: T", side)
-        assert "Aksjen fra kjøpet til salget:" in side
 
     def test_eksemplene_gir_ingen_raad(self, demomal):
         """Tillegg 2, NFR-06: ville feilet hvis en eksempeltekst brukte et av
@@ -997,120 +815,7 @@ class TestDemoen:
 # --- Etter gjennomgangen av tilleggene ---------------------------------------
 
 
-MAN, TIR, ONS, FRE, LOER = (
-    date(2026, 10, 12),
-    date(2026, 10, 13),
-    date(2026, 10, 14),
-    date(2026, 10, 9),
-    date(2026, 10, 10),
-)
-
-
-class TestSluttkursenEtter:
-    @pytest.mark.parametrize(
-        "siste_kurs, i_dag, etter",
-        [
-            # Tirsdag før kveldshentingen: tirsdagens sluttkurs.
-            (MAN, TIR, MAN),
-            # Tirsdag etter kveldshentingen: onsdagens.
-            (TIR, TIR, TIR),
-            # Mandag, med fredag som siste kurs: mandagens.
-            (FRE, MAN, FRE),
-            # Lørdag: mandagens.
-            (FRE, LOER, FRE),
-            # Hentingen henger etter: aldri en dag før børsdagen før trykket.
-            (FRE, ONS, TIR),
-        ],
-    )
-    def test_regelen_for_neste_sluttkurs(self, siste_kurs, i_dag, etter):
-        """VG1, BH1, spørsmål 15: ville feilet hvis dagen sluttkursen må være
-        etter, var dagen for trykket, en dag før børsdagen før trykket, eller
-        ikke den siste dagen med kurs."""
-        assert app_modul._sluttkursen_etter([date(2026, 10, 1), siste_kurs], i_dag) == etter
-
-    def test_ruta_lagrer_dagen(self, klient, demobase):
-        """VG1: ville feilet hvis ruta lagret en annen dag enn regelen gir.
-        Klokka i testen er tirsdag 13.10, og demoserien slutter fredag 09.10."""
-        felt = TestTenkteKjoep()._notat(klient)
-        klient.post(f"/aksje/{AKSJE}/notat/kjoep", data=felt)
-        (rad,) = _rader(demobase, "tenkt_kjoep")
-        assert rad[4] == "2026-10-12"
-
-
-def _kjoep_i_basen(sti: Path, notat_id: int, etter: str) -> None:
-    """Et tenkt kjøp med en dag i demoserien, som om det var notert før."""
-    c = sqlite3.connect(sti)
-    c.execute(
-        "INSERT INTO tenkt_kjoep (notat, symbol, kjoept, kjoep_etter, kjoep_trend, kjoep_bevegelse, kjoep_interesse)"
-        " VALUES (?, ?, ?, ?, 1, 0, 0)",
-        (notat_id, AKSJE, LAGET.isoformat(), etter),
-    )
-    c.commit()
-    c.close()
-
-
-class TestSalgetGjennomRuta:
-    def test_salget_lagrer_sjekkene_og_dagen(self, klient, demobase):
-        """VG2, BH2: ville feilet hvis knappen for salget manglet når kjøpet
-        har sluttkursen, eller salget lagret kjøpets sjekker eller en annen
-        dag enn regelen gir."""
-        felt = TestTenkteKjoep()._notat(klient)
-        _kjoep_i_basen(demobase, int(felt["id"]), "2026-10-07")
-        salget = _salgsknapp(klient.get(f"/aksje/{AKSJE}").data.decode("utf-8"))
-        assert salget and salget["id"] == felt["id"]
-        assert klient.post(f"/aksje/{AKSJE}/notat/salg", data=salget).status_code == 303
-        (rad,) = _rader(demobase, "tenkt_kjoep")
-        assert rad[9] == "2026-10-12"
-        assert rad[10:13] == _vurdering_i_basen(demobase, AKSJE, "2026-10-09")
-        tekst = _tekst(_delen(klient.get(f"/aksje/{AKSJE}").data.decode("utf-8")))
-        assert "Tenkt salg notert" in tekst and "venter på sluttkursen" in tekst
-
-    def test_dobbeltklikk_skriver_ikke_to_ganger(self, klient, demobase):
-        """ECH3: ville feilet hvis et nytt trykk på samme knapp ga 400 eller en
-        ny rad."""
-        felt = TestTenkteKjoep()._notat(klient)
-        assert klient.post(f"/aksje/{AKSJE}/notat/kjoep", data=felt).status_code == 303
-        assert klient.post(f"/aksje/{AKSJE}/notat/kjoep", data=felt).status_code == 303
-        assert len(_rader(demobase, "tenkt_kjoep")) == 1
-
-
-class TestFjernesIKveld:
-    def test_ingen_kjoep_for_en_aksje_som_fjernes(self, klient, demobase):
-        """ECH1, BH3: ville feilet hvis et kjøp kunne noteres for en aksje som
-        tas ut før kursene hentes i kveld."""
-        felt = TestTenkteKjoep()._notat(klient)
-        assert klient.post("/fjern", data={"symbol": AKSJE, "tilbake": "oversikten"}).status_code == 303
-        side = _uten_panelet(klient.get(f"/aksje/{AKSJE}").data.decode("utf-8"))
-        assert not _kjoepsknapp(side) and "fjernes fra lista ved hentingen i kveld" in _tekst(side)
-        assert klient.post(f"/aksje/{AKSJE}/notat/kjoep", data=felt).status_code == 400
-        assert _rader(demobase, "tenkt_kjoep") == []
-
-    def test_bekreftelsen_sier_fra_og_med_i_kveld(self, klient, demobase):
-        """ECH1, BH7: ville feilet hvis siden sa at kjøpet får kursen."""
-        felt = TestTenkteKjoep()._notat(klient)
-        klient.post(f"/aksje/{AKSJE}/notat/kjoep", data=felt)
-        tekst = _tekst(klient.post("/fjern", data={"symbol": AKSJE, "tilbake": "oversikten"}).data.decode("utf-8"))
-        assert "fra og med hentingen i kveld" in tekst and "får aldri sluttkursen" in tekst
-
-    def test_de_ferdige_listene_sier_det(self, klient, demobase):
-        """VG3, BH13: ville feilet hvis en ferdig liste som tar ut en aksje med
-        et åpent kjøp, ikke sa fra før knappen."""
-        felt = TestTenkteKjoep()._notat(klient)
-        klient.post(f"/aksje/{AKSJE}/notat/kjoep", data=felt)
-        # Tillegg 3 til 8.22: på siden «Er du sikker?» for hver bransje.
-        lenker = re.findall(r'href="(/ferdig-liste\?bransje=[^"]+)"', klient.get("/min-liste").data.decode("utf-8"))
-        sidene = [_tekst(klient.get(lenke).data.decode("utf-8")) for lenke in lenker]
-        assert any(f"{AKSJE} har et åpent tenkt kjøp. Når den fjernes" in side for side in sidene)
-
-
 class TestEtterGjennomgangenAvTilleggene:
-    def test_bryteren_sletter_ikke_kjoepene(self, klient, demobase):
-        """VG4: ville feilet hvis bryteren av slettet et tenkt kjøp."""
-        felt = TestTenkteKjoep()._notat(klient)
-        klient.post(f"/aksje/{AKSJE}/notat/kjoep", data=felt)
-        klient.post("/innstillinger", data={"navn": "vis_notater", "til": "av"})
-        assert len(_rader(demobase, "tenkt_kjoep")) == 1
-
     def test_delen_staar_nederst_etter_historikken(self, klient, demobase):
         """VG7, spørsmål 13: ville feilet hvis «Mine notater» sto et annet sted.
         Story 8.27 (tillegg 1, gruppens svar 11.11 kl. 21:36): nederst, etter
@@ -1155,25 +860,12 @@ class TestEtterGjennomgangenAvTilleggene:
             "salg_interesse",
         }
 
-    def test_ordene_med_kjoep_og_salg_paa_siden(self, klient, demobase):
-        """BH14: ville feilet hvis tekstene ved et kjøp og et salg på siden
-        brukte et av ordene."""
-        felt = TestTenkteKjoep()._notat(klient)
-        _kjoep_i_basen(demobase, int(felt["id"]), "2026-10-07")
-        klient.post(f"/aksje/{AKSJE}/notat/salg", data=_salgsknapp(klient.get(f"/aksje/{AKSJE}").data.decode("utf-8")))
-        tekst = _uten_navnene(_tekst(_delen(klient.get(f"/aksje/{AKSJE}").data.decode("utf-8"))).replace(" x ", " "))
-        for ord_ in ORDENE:
-            assert not re.search(rf"\b{ord_}\b", tekst, re.I), ord_
-
     def test_demoeksemplene_er_notert_etter_hentingen(self, demomal):
         """ECH2, BH8: ville feilet hvis et eksempel var notert før kursen for
-        dagen var hentet, så dagen ikke stemte med regelen for neste sluttkurs."""
-        for rad in _rader(demomal, "tenkt_kjoep"):
-            kjoept = datetime.fromisoformat(rad[3])
-            assert (kjoept.hour, kjoept.minute) >= (22, 30) and rad[4] == kjoept.date().isoformat()
-            if rad[8]:
-                solgt = datetime.fromisoformat(rad[8])
-                assert (solgt.hour, solgt.minute) >= (22, 30) and rad[9] == solgt.date().isoformat()
+        dagen var hentet, så siden ikke kunne vist dagen da."""
+        for rad in _rader(demomal):
+            laget = datetime.fromisoformat(rad[4])
+            assert (laget.hour, laget.minute) >= (22, 30) and rad[2] == laget.date().isoformat()
 
 
 # --- Story 8.24: to ting etter flettingen (gruppens svar 10.11 kl. 22:59) ------
@@ -1185,44 +877,12 @@ def _min_liste_delen(klient, adresse="/min-liste") -> str:
     return side[start : side.index("</section>", start)]
 
 
-class TestKnappeneIMinListe:
-    def test_samme_knapper_som_paa_aksjesiden(self, klient, demobase):
-        """Del B: ville feilet hvis Min liste manglet «Noter et tenkt kjøp» og
-        «Slett», eller knappen sendte en annen dag enn siste dag med kurser."""
+class TestSlettIMinListe:
+    def test_slettingen_fra_min_liste(self, klient, demobase):
+        """Del B i 8.24: ville feilet hvis «Slett» i Min liste ikke virket,
+        eller sendte til aksjesiden. Story 8.37a: knappene for kjøp og salg,
+        som delen også hadde, er tatt bort."""
         klient.post(f"/aksje/{AKSJE}/notat", data={"dag": "2026-10-01", "tekst": "x"})
-        delen = _min_liste_delen(klient)
-        felt = _kjoepsknapp(delen)
-        assert felt["dag"] == "2026-10-09" and felt["vis"] == "min-liste"
-        assert "Slett" in _tekst(delen) and "Noter et tenkt kjøp" in _tekst(delen)
-
-    def test_kjoepet_fra_min_liste_lagres_og_sender_tilbake(self, klient, demobase):
-        """Del B: ville feilet hvis et kjøp fra Min liste ikke ble lagret med
-        sjekkene for siste dag, eller svaret gikk til aksjesiden."""
-        klient.post(f"/aksje/{AKSJE}/notat", data={"dag": "2026-10-01", "tekst": "x"})
-        svar = klient.post(f"/aksje/{AKSJE}/notat/kjoep", data=_kjoepsknapp(_min_liste_delen(klient)))
-        assert svar.status_code == 303 and svar.headers["Location"] == "/min-liste#mine-notater"
-        (rad,) = _rader(demobase, "tenkt_kjoep")
-        assert rad[5:8] == _vurdering_i_basen(demobase, AKSJE, "2026-10-09")
-
-    def test_alle_sender_tilbake_til_alle(self, klient, demobase):
-        """Del B: ville feilet hvis svaret fra «Alle» i Min liste mistet valget."""
-        klient.post(f"/aksje/{AKSJE}/notat", data={"dag": "2026-10-01", "tekst": "x"})
-        felt = _kjoepsknapp(_min_liste_delen(klient, "/min-liste?vis=alle"))
-        assert felt["vis"] == "min-liste-alle"
-        svar = klient.post(f"/aksje/{AKSJE}/notat/kjoep", data=felt)
-        assert svar.headers["Location"] == "/min-liste?vis=alle#mine-notater"
-
-    def test_salget_og_slettingen_fra_min_liste(self, klient, demobase):
-        """Del B: ville feilet hvis salget eller slettingen ikke virket fra Min
-        liste, med de samme reglene."""
-        klient.post(f"/aksje/{AKSJE}/notat", data={"dag": "2026-10-01", "tekst": "x"})
-        (rad,) = _rader(demobase)
-        _kjoep_i_basen(demobase, rad[0], "2026-10-07")
-        delen = _min_liste_delen(klient)
-        assert not _kjoepsknapp(delen)
-        salget = _salgsknapp(delen)
-        assert klient.post(f"/aksje/{AKSJE}/notat/salg", data=salget).status_code == 303
-        assert _rader(demobase, "tenkt_kjoep")[0][9] == "2026-10-12"
         slett = re.search(
             r'action="/aksje/[A-Z]+/notat/slett"><input type="hidden" name="id" value="(\d+)"><input type="hidden" name="vis" value="([^"]*)"',
             _min_liste_delen(klient),
@@ -1231,30 +891,25 @@ class TestKnappeneIMinListe:
             f"/aksje/{AKSJE}/notat/slett", data={"bekreftet": "1", "id": slett.group(1), "vis": slett.group(2)}
         )
         assert svar.headers["Location"] == "/min-liste#mine-notater"
-        assert _rader(demobase) == [] and _rader(demobase, "tenkt_kjoep") == []
+        assert _rader(demobase) == []
 
-    def test_hoeyst_ett_aapent_kjoep_ogsaa_i_min_liste(self, klient, demobase):
-        """Del B: ville feilet hvis Min liste tilbød et nytt kjøp for en aksje
-        med et åpent kjøp."""
-        felt = TestTenkteKjoep()._notat(klient)
-        klient.post(f"/aksje/{AKSJE}/notat/kjoep", data=felt)
-        klient.post(f"/aksje/{AKSJE}/notat", data={"dag": "2026-10-09", "tekst": "y"})
-        assert not _kjoepsknapp(_min_liste_delen(klient))
-
-    def test_aksjen_som_fjernes_i_kveld(self, klient, demobase):
-        """Del B: ville feilet hvis Min liste tilbød et kjøp for en aksje som
-        fjernes i kveld, eller ikke sa hvorfor."""
+    def test_slettingen_fra_min_liste_med_alle_aksjene(self, klient, demobase):
+        """Gjennomgangen av 8.37a (TH1): ville feilet hvis skjemaet for «Slett» på
+        /min-liste?vis=alle ikke hadde vis=min-liste-alle, så slettingen sendte
+        til Min liste uten «alle». Før 8.37a ble det testet med knappene for
+        kjøp og salg, som er tatt bort."""
         klient.post(f"/aksje/{AKSJE}/notat", data={"dag": "2026-10-01", "tekst": "x"})
-        klient.post("/fjern", data={"symbol": AKSJE, "tilbake": "oversikten"})
-        delen = _min_liste_delen(klient)
-        assert not _kjoepsknapp(delen) and "fjernes fra lista ved hentingen i kveld" in _tekst(delen)
-
-    def test_innledningen_sier_det(self, klient, demobase):
-        """Del B: ville feilet hvis innledningen i Min liste sa at notatene bare
-        endres på aksjesiden."""
-        klient.post(f"/aksje/{AKSJE}/notat", data={"dag": "2026-10-01", "tekst": "x"})
-        tekst = _tekst(_min_liste_delen(klient))
-        assert "her kan du notere et tenkt kjøp eller salg og slette" in tekst
+        side = klient.get("/min-liste?vis=alle").data.decode("utf-8")
+        slett = re.search(
+            r'action="/aksje/[A-Z]+/notat/slett"><input type="hidden" name="id" value="(\d+)"><input type="hidden" name="vis" value="([^"]*)"',
+            side[side.index('<section class="notater" id="mine-notater"') :],
+        )
+        assert slett.group(2) == "min-liste-alle"
+        svar = klient.post(
+            f"/aksje/{AKSJE}/notat/slett", data={"bekreftet": "1", "id": slett.group(1), "vis": slett.group(2)}
+        )
+        assert svar.headers["Location"] == "/min-liste?vis=alle#mine-notater"
+        assert _rader(demobase) == []
 
 
 class TestUtenSpoersmaalstegn:
@@ -1267,59 +922,37 @@ class TestUtenSpoersmaalstegn:
 
 
 class TestMinListeEtterGjennomgangen:
-    def test_knappen_sender_aksjens_egen_siste_dag(self, klient, demobase):
-        """VG1: ville feilet hvis knappen i Min liste sendte siste dag for hele
-        lista i stedet for aksjens egen."""
-        c = sqlite3.connect(demobase)
-        c.execute("DELETE FROM kurs WHERE symbol = ? AND dato = '2026-10-09'", (AKSJE,))
-        c.commit()
-        c.close()
-        klient.post(f"/aksje/{AKSJE}/notat", data={"dag": "2026-10-01", "tekst": "x"})
-        assert _kjoepsknapp(_min_liste_delen(klient))["dag"] == "2026-10-08"
-
-    def test_aksjen_som_fjernes_med_et_aapent_kjoep(self, klient, demobase):
-        """VG2, BH7: ville feilet hvis Min liste tilbød et salg for en aksje som
-        fjernes i kveld, eller tok bort «Slett»."""
-        klient.post(f"/aksje/{AKSJE}/notat", data={"dag": "2026-10-01", "tekst": "x"})
-        (rad,) = _rader(demobase)
-        _kjoep_i_basen(demobase, rad[0], "2026-10-07")
-        klient.post("/fjern", data={"symbol": AKSJE, "tilbake": "oversikten", "bekreftet": "1"})
-        delen = _min_liste_delen(klient)
-        assert not _salgsknapp(delen) and "/notat/slett" in delen
-
-    def test_salget_foer_kjoepet_har_kursen(self, klient, demobase):
-        """BH7: ville feilet hvis Min liste tilbød et salg før kjøpet hadde
-        fått sluttkursen."""
-        felt = TestTenkteKjoep()._notat(klient)
-        klient.post(f"/aksje/{AKSJE}/notat/kjoep", data=felt)
-        assert not _salgsknapp(_min_liste_delen(klient))
-
     def test_aksje_tatt_ut_i_min_liste(self, klient, demobase):
-        """VG3, ECH5: ville feilet hvis Min liste tilbød kjøp for en aksje som
-        er tatt ut, ikke sa hvorfor, eller tok bort «Slett»."""
+        """VG3, ECH5: ville feilet hvis Min liste tok bort «Slett» for en
+        aksje som er tatt ut."""
         klient.post(f"/aksje/{AKSJE}/notat", data={"dag": "2026-10-01", "tekst": "x"})
         c = sqlite3.connect(demobase)
         c.execute("UPDATE aksje SET ut = ? WHERE symbol = ?", ("2026-10-12", AKSJE))
         c.commit()
         c.close()
-        delen = _min_liste_delen(klient, "/min-liste?vis=alle")
-        assert not _kjoepsknapp(delen) and "/notat/slett" in delen
-        assert "er tatt ut av lista, så et tenkt kjøp eller salg kan ikke noteres" in _tekst(delen)
+        assert "/notat/slett" in _min_liste_delen(klient, "/min-liste?vis=alle")
 
-    def test_en_valgt_dag_gir_ingen_knapper_for_kjoep(self, klient, demobase):
-        """ECH1, VG3: ville feilet hvis Min liste for en tidligere dag tilbød et
-        kjøp med sjekkene for siste dag."""
+    def test_aksjen_som_fjernes_i_kveld(self, klient, demobase):
+        """Del B i 8.24: ville feilet hvis Min liste ikke sa at aksjen fjernes
+        og ikke får nye kurser, eller tok bort «Slett»."""
         klient.post(f"/aksje/{AKSJE}/notat", data={"dag": "2026-10-01", "tekst": "x"})
-        delen = _min_liste_delen(klient, "/min-liste?dag=2026-10-01")
-        assert not _kjoepsknapp(delen) and "/notat/slett" in delen
-        assert "knappene står når Min liste viser siste børsdag" in _tekst(delen)
+        klient.post("/fjern", data={"symbol": AKSJE, "tilbake": "oversikten"})
+        delen = _min_liste_delen(klient)
+        assert "fjernes fra lista ved hentingen i kveld etter kl. 22 og får ingen nye kurser." in _tekst(delen)
+        assert "/notat/slett" in delen
 
     def test_merknaden_staar_en_gang_per_aksje(self, klient, demobase):
-        """ECH3: ville feilet hvis grunnen sto ved hvert notat for aksjen."""
+        """ECH3: ville feilet hvis merknaden sto ved hvert notat for aksjen."""
         klient.post(f"/aksje/{AKSJE}/notat", data={"dag": "2026-10-01", "tekst": "x"})
         klient.post(f"/aksje/{AKSJE}/notat", data={"dag": "2026-10-02", "tekst": "y"})
         klient.post("/fjern", data={"symbol": AKSJE, "tilbake": "oversikten"})
         assert _tekst(_min_liste_delen(klient)).count("fjernes fra lista ved hentingen i kveld") == 1
+
+    def test_en_valgt_dag_har_slett(self, klient, demobase):
+        """ECH1, VG3: ville feilet hvis Min liste for en tidligere dag tok
+        bort «Slett»."""
+        klient.post(f"/aksje/{AKSJE}/notat", data={"dag": "2026-10-01", "tekst": "x"})
+        assert "/notat/slett" in _min_liste_delen(klient, "/min-liste?dag=2026-10-01")
 
     def test_slett_har_navnet_paa_aksjen(self, klient, demobase):
         """ECH4: ville feilet hvis to aksjer med notat samme dag fikk like
@@ -1330,10 +963,10 @@ class TestMinListeEtterGjennomgangen:
 
 class TestSlettSpoerFoerst:
     """Story 9.18 (HE2, gruppens svar 17.11 kl. 13:03–13:33): «Slett» ved et
-    notat spør først, som bekreft_fjern.html, og sier om et tenkt kjøp slettes
-    også. Ingenting slettes før svaret, og «Avbryt» lar alt stå. De andre
-    testene som sletter et notat, sender derfor bekreftet=1, som skjemaet på
-    siden med spørsmålet."""
+    notat spør først. Ingenting slettes før svaret, og «Avbryt» lar alt stå.
+    De andre testene som sletter et notat, sender derfor bekreftet=1, som
+    skjemaet på siden med spørsmålet. Story 8.37a: spørsmålet nevner ikke
+    lenger kjøp og salg (tests/test_tenkt_kjoep_tas_bort_8_37a.py)."""
 
     def _spoersmaalet(self, klient, data: dict) -> str:
         svar = klient.post(f"/aksje/{AKSJE}/notat/slett", data=data)
@@ -1358,44 +991,6 @@ class TestSlettSpoerFoerst:
         assert self._skjemaet(side) == {"id": str(rad[0]), "vis": "dag=2026-10-01", "bekreftet": "1"}
         assert ">Slett</button>" in side
 
-    def test_spoersmaalet_sier_at_det_tenkte_kjoepet_slettes(self, klient, demobase):
-        """Ville feilet hvis spørsmålet ikke sa at kjøpet slettes med notatet."""
-        felt = TestTenkteKjoep()._notat(klient)
-        klient.post(f"/aksje/{AKSJE}/notat/kjoep", data=felt)
-        side = self._spoersmaalet(klient, {"id": felt["id"]})
-        assert "Det tenkte kjøpet ved notatet slettes også." in _tekst(side)
-        assert ">Slett notatet og det tenkte kjøpet</button>" in side
-        assert len(_rader(demobase)) == 1 and len(_rader(demobase, "tenkt_kjoep")) == 1
-
-    def test_et_salg_som_er_notert_slettes_ogsaa(self, klient, demobase):
-        """Ville feilet hvis spørsmålet ikke sa at salget slettes også."""
-        klient.post(f"/aksje/{AKSJE}/notat", data={"dag": "2026-10-01", "tekst": "x"})
-        (rad,) = _rader(demobase)
-        _kjoep_i_basen(demobase, rad[0], "2026-10-07")
-        klient.post(f"/aksje/{AKSJE}/notat/salg", data=_salgsknapp(_min_liste_delen(klient)))
-        side = self._spoersmaalet(klient, {"id": rad[0], "vis": "min-liste"})
-        assert "Det tenkte kjøpet og salget ved notatet slettes også." in _tekst(side)
-        # Gjennomgangen av 9.18 (BH1): knappen sier det samme som teksten.
-        assert "Slett notatet, kjøpet og salget" in _tekst(side)
-
-    def test_knappen_ved_notatet_heter_som_i_spoersmaalet_med_salg(self, klient, demobase):
-        """Story 9.22 (spørsmål 1 i 9.21, ECH3): ville feilet hvis knappen ved
-        et notat med kjøp og salg het «Slett notatet og det tenkte kjøpet» på
-        aksjesiden og i Min liste, men «Slett notatet, kjøpet og salget» i
-        spørsmålet før sletting."""
-        klient.post(f"/aksje/{AKSJE}/notat", data={"dag": "2026-10-01", "tekst": "x"})
-        (rad,) = _rader(demobase)
-        _kjoep_i_basen(demobase, rad[0], "2026-10-07")
-        klient.post(f"/aksje/{AKSJE}/notat/salg", data=_salgsknapp(_min_liste_delen(klient)))
-        sporsmaal = _tekst(self._spoersmaalet(klient, {"id": rad[0], "vis": "min-liste"}))
-        aksjesiden = _uten_panelet(klient.get(f"/aksje/{AKSJE}").data.decode("utf-8"))
-        for side in (aksjesiden, _min_liste_delen(klient)):
-            assert ">Slett notatet, kjøpet og salget</button>" in side
-            assert "Slett notatet og det tenkte kjøpet" not in side
-            navnet = re.search(r'class="slett-notat".*?aria-label="([^"]*)"', side, re.S)[1]
-            assert navnet.endswith(", kjøpet og salget"), navnet
-        assert "Slett notatet, kjøpet og salget" in sporsmaal
-
     @pytest.mark.parametrize("tilbake", ["//ond.example", "https://ond.example", "javascript:alert(1)"])
     def test_avbryt_gaar_bare_til_en_side_i_appen(self, klient, demobase, tilbake):
         """Gjennomgangen av 9.18 (VG3): ville feilet hvis «Avbryt» eller
@@ -1417,15 +1012,15 @@ class TestSlettSpoerFoerst:
         assert svar.status_code == 403
         assert len(_rader(demobase)) == 1
 
-    def test_bekreftet_sletter_notatet_og_kjoepet(self, klient, demobase):
-        """Ville feilet hvis svaret på spørsmålet ikke slettet notatet og kjøpet."""
-        felt = TestTenkteKjoep()._notat(klient)
-        klient.post(f"/aksje/{AKSJE}/notat/kjoep", data=felt)
-        side = self._spoersmaalet(klient, {"id": felt["id"], "vis": felt["vis"]})
+    def test_bekreftet_sletter_notatet(self, klient, demobase):
+        """Ville feilet hvis svaret på spørsmålet ikke slettet notatet."""
+        klient.post(f"/aksje/{AKSJE}/notat", data={"dag": "2026-10-09", "tekst": "x"})
+        (rad,) = _rader(demobase)
+        side = self._spoersmaalet(klient, {"id": rad[0], "vis": ""})
         svar = klient.post(f"/aksje/{AKSJE}/notat/slett", data=self._skjemaet(side))
         assert svar.status_code == 303
         assert svar.headers["Location"] == f"/aksje/{AKSJE}#mine-notater"
-        assert _rader(demobase) == [] and _rader(demobase, "tenkt_kjoep") == []
+        assert _rader(demobase) == []
 
     @pytest.mark.parametrize(
         "data, tilbake",

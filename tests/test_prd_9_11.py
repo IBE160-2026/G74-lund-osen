@@ -463,13 +463,16 @@ def test_de_aatte_som_ikke_er_i_v1_staar_som_senere():
     for fr, krav in SENERE:
         assert status.get((fr, krav)) == "senere", (fr, krav, status.get((fr, krav)))
         assert "ikke i v1" in " ".join(kravene[fr].split()).lower(), fr
-    ekstra_uten_bygg = [
-        k for k, s in status.items() if s == "ekstra" and k != ("FR-108", "Filter på signalet, tatt bort 11.11")
-    ]
+    # Story 8.37a: tenkte kjøp og salg (FR-209) er tatt bort 07.12 og står som filteret, med «nei».
+    tatt_bort = {
+        ("FR-108", "Filter på signalet, tatt bort 11.11"),
+        ("FR-209", "Tenkte kjøp og salg ved et notat, tatt bort 07.12"),
+    }
+    ekstra_uten_bygg = [k for k, s in status.items() if s == "ekstra" and k not in tatt_bort]
     del2_rader = {
         (r.split("|")[1].strip(), r.split("|")[2].strip()): r.split("|")[4].strip()
         for r in del2.splitlines()
         if r.startswith("| FR-")
     }
     assert [k for k in ekstra_uten_bygg if del2_rader[k] != "ja"] == []
-    assert del2_rader[("FR-108", "Filter på signalet, tatt bort 11.11")] == "nei"
+    assert [del2_rader[k] for k in sorted(tatt_bort)] == ["nei", "nei"]

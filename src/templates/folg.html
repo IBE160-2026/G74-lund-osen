@@ -33,9 +33,6 @@
       ikke lenger. #}
   {% set full = egne and egne.full and not gammel %}
   {% if feil and feil != full_tekst %}<p class="feil" role="alert">{{ feil }}</p>{% endif %}
-  {#- Story 8.21 (tillegget kl. 14:44): før byttet sier siden at kursene
-      stopper for en aksje med et åpent tenkt kjøp. #}
-  {% if gammel and gammel.symbol in aapne_kjoep %}<p class="bytte">{{ gammel.navn }} har et åpent tenkt kjøp. Etter byttet hentes ingen nye kurser for den, så endringen siden kjøpet stopper på den siste dagen med kurser.</p>{% endif %}
 
   {% if full %}
     <p class="full"{% if feil == full_tekst %} role="alert"{% endif %}>{{ full_tekst }}</p>

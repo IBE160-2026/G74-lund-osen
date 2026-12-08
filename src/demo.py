@@ -210,33 +210,19 @@ SKILLER_SEG_UT = "BRFE"
 MERKET_I_DEMOEN = ("BRFE", "KVST", "NLYS", "LSTF", "SGNT")
 
 # Story 8.21 (tillegg 2, gruppens svar 10.11 kl. 15:57): oppdiktede notater fra
-# tidligere dager i demoserien, så «Etterpå» har tall, med ett avsluttet og ett
-# åpent tenkt kjøp. (aksje, notatdag, tekst, kjøpet, salget): kjøpet og
-# salget er dagen sluttkursen må være etter, som når brukeren trykker på siden
-# for den dagen. Tekstene gir ingen råd og sier aldri om noe var riktig (NFR-06).
+# tidligere dager i demoserien, så «Etterpå» har tall. (aksje, notatdag, tekst).
+# Tekstene gir ingen råd og sier aldri om noe var riktig (NFR-06).
+# Story 8.37a (gruppens svar 05.12 kl. 15:54 og 07.12 kl. 10:49): eksemplene
+# har ikke lenger et kjøp eller et salg ved notatet, og ingen tekst nevner det.
 DEMONOTATER = (
-    (
-        "BRFE",
-        date(2026, 9, 22),
-        "Eksempel: to av sjekkene slo ut samme dag. Ser hva som skjer de neste ukene.",
-        date(2026, 9, 22),
-        date(2026, 10, 2),
-    ),
+    ("BRFE", date(2026, 9, 22), "Eksempel: to av sjekkene slo ut samme dag. Ser hva som skjer de neste ukene."),
     (
         "BRFE",
         date(2026, 10, 1),
         "Eksempel: kursen falt mer enn hovedindeksen i dag. Noterer det for å se det igjen senere.",
-        None,
-        None,
     ),
-    (
-        "KVST",
-        date(2026, 9, 24),
-        "Eksempel: høyt volum uten nyheter jeg vet om. Noterer et tenkt kjøp for å følge med.",
-        date(2026, 9, 24),
-        None,
-    ),
-    ("NLYS", date(2026, 10, 6), "Eksempel: signalet skiftet retning. Vil se hvordan uka ender.", None, None),
+    ("KVST", date(2026, 9, 24), "Eksempel: høyt volum uten nyheter jeg vet om. Vil se om det varer."),
+    ("NLYS", date(2026, 10, 6), "Eksempel: signalet skiftet retning. Vil se hvordan uka ender."),
 )
 
 # Siste dag for tre aksjer: (endring fra sluttkursen dagen foer, volumet som
@@ -349,30 +335,14 @@ def indeksserie(serier: dict[str, list[Kursrad]], dager: list[date]) -> list[Kur
     return rader
 
 
-def _sjekkene(tilkobling, symbol: str, dag: date) -> tuple[int, int, int] | None:
-    rad = tilkobling.execute(
-        "SELECT trend, bevegelse, interesse FROM vurdering WHERE symbol = ? AND dato = ? AND grunn IS NULL",
-        (symbol, dag.isoformat()),
-    ).fetchone()
-    return tuple(rad) if rad else None
-
-
 def skriv_demonotatene(tilkobling) -> None:
-    """Story 8.21 (tillegg 2): notatene i DEMONOTATER, med sjekkene som er
-    lagret for dagen kjøpet og salget ble notert, som når brukeren trykker
-    (spørsmål 21 i spec-8-21-egne-notater-paa-aksjesiden.md)."""
+    """Story 8.21 (tillegg 2): notatene i DEMONOTATER, gjennom porten
+    webserveren bruker."""
     lager = SqliteNotatlager(tilkobling)
-    for symbol, dag, tekst, kjoep, salg in DEMONOTATER:
+    for symbol, dag, tekst in DEMONOTATER:
         # Gjennomgangen av tilleggene (ECH2, BH8): kl. 23:00, etter hentingen
-        # kl. 22:30, så siden viste dagen, og kursen er den første etter den,
-        # som når brukeren trykker (_sluttkursen_etter i app.py).
-        laget = datetime(dag.year, dag.month, dag.day, 23, 0, tzinfo=OSLO)
-        notat = lager.skriv(symbol, dag, tekst, laget)
-        if kjoep is not None:
-            lager.noter_kjoep(symbol, notat.id, laget, kjoep, _sjekkene(tilkobling, symbol, kjoep))
-        if salg is not None:
-            solgt = datetime(salg.year, salg.month, salg.day, 23, 0, tzinfo=OSLO)
-            lager.noter_salg(symbol, notat.id, solgt, salg, _sjekkene(tilkobling, symbol, salg))
+        # kl. 22:30, så siden viste dagen da notatet ble skrevet.
+        lager.skriv(symbol, dag, tekst, datetime(dag.year, dag.month, dag.day, 23, 0, tzinfo=OSLO))
 
 
 def _klokke_for(dag: date):
@@ -556,7 +526,7 @@ def _bygg(sti: Path, radene: list | None = None) -> None:
         for symbol in MERKET_I_DEMOEN:
             minliste.merk(symbol)
 
-        # Story 8.21 (tillegg 2): eksemplene på notater og tenkte kjøp,
+        # Story 8.21 (tillegg 2): eksemplene på notater,
         # gjennom porten webserveren bruker.
         skriv_demonotatene(tilkobling)
 

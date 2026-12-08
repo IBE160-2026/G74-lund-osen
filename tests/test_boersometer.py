@@ -572,7 +572,7 @@ class TestSiden:
         # for Innstillinger heter «KI-tekst». De er ikke tekst på siden.
         html = re.sub(r'<div id="omvisning" hidden[^>]*></div>', "", html)
         # Story 8.27 (gruppens svar 11.11 kl. 21:09-21:20): panelet har alle
-        # notatene med knappene for et tenkt kjøp og salg, som Min liste
+        # notatene med knappen «Slett», som Min liste
         # (8.21). Det står i en <template> og er ikke tekst på siden før
         # panelet åpnes. Spørsmål 14 i spesifikasjonen.
         html = re.sub(r'<template id="notatpanel-mal">.*?</template>', "", html, flags=re.S)

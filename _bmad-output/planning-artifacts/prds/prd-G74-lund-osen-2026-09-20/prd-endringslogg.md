@@ -2,7 +2,7 @@
 title: "Endringslogg for PRD-en"
 status: aktiv
 created: 2026-11-12
-updated: 2026-12-07T09:05
+updated: 2026-12-08T11:53
 ---
 
 # Endringslogg for PRD-en
@@ -1747,3 +1747,42 @@ Linjene fra 8.26 (FR-108) og 3.7 (§4.6, FR-608) kom inn med main 13.11 og står
 *Endret 2026-12-07 (FR-101, story 8.34, gruppens svar kl. 08:45, rådet anbefalte det):* tre setninger i avsnittet «Uten kurser» er endret etter svarene på GT2, GT3 og GT4 i `spec-8-34-aksjer-som-venter.md`. Før sto: «For siste børsdag er det samme tall som hovedindeksen sammenligner (FR-104); med «Vis dagen» teller overskriften aksjene i lista den dagen, og hovedindeksen aksjene i lista nå. Er det færre enn appen følger, sier en linje under hvorfor: hvor mange som venter på henting, og hvor mange som mangler kurs.» Nå står: «Det er samme tall som hovedindeksen sammenligner (FR-104), også med «Vis dagen», der begge teller aksjene i lista den dagen. Overskriften, linja under og forklaringslinja gjelder samme dag, tabellens siste, og en aksje som henger etter, telles som «mangler kurs». Har tabellen flere aksjer enn de målte, sier en linje under hvorfor: hvor mange som venter på henting, og hvor mange som mangler kurs.» Forklaringslinja på siden sier nå «Tabellen har 16 aksjer.», ikke «Appen følger 16.». Svaret sier ikke hvilken mengde de to teller med «Vis dagen»; bygget er lista den dagen, som tabellen viser, og det står som et punkt til gruppen i spesifikasjonen.
 
 *Endret 2026-12-07 (FR-204, story 8.34, gruppens svar kl. 08:45, rådet anbefalte det):* tabellen har fått raden «Aksje som er tatt ut med kurser og følges på nytt | Aksjesiden | Én setning øverst om at aksjen venter på hentingen, og grafen og sjekkene for kursene som ble hentet sist», etter raden om aksjen som venter på den første hentingen. Under «Konsekvenser» står en ny linje: «En aksje som er tatt ut med kurser og følges på nytt, gir aksjesiden med de gamle kursene og en setning øverst om at den venter.» Før sa siden for en slik aksje ikke at den ventet (GT5 i `spec-8-34-aksjer-som-venter.md`).
+
+*Endret 2026-12-07 (FR-209, story 8.37a, gruppens svar 05.12 kl. 15:54 og 07.12 kl. 10:49, rådet anbefalte det):* tenkte kjøp og salg ved et notat er tatt bort, etter U145 i UX-loggen: i brukertest 2 forsto ikke testpersonen tenkt kjøp og tenkt salg og så ikke verdien i det. Kravet står med overskriften, som FR-108, og sier hva notatene har i stedet. I §2 sto to rader: «| FR-209 | Tenkte kjøp og salg ved et notat | ekstra | ja |» og «| FR-209 | Et tenkt salg uten et tenkt kjøp først | senere | nei |». Nå står én: «| FR-209 | Tenkte kjøp og salg ved et notat, tatt bort 07.12 | ekstra | nei |». Setningen under tabellen i §2, UJ-2, konsekvensen om ordene «kjøp» og «salg» i NFR-06, raden for SM-10 og avsnittet om «senere» i §8 nevner ikke lenger tenkte kjøp og salg, og UJ-2 og SM-10 hviler på FR-208. I `prd-sporing.md` sto raden slik: «| FR-209 | §4.2 | bygget, en del senere | 8.21, 8.24 | `tests/test_notater.py` |». Nå står den som «tatt bort», med story 8.37a og `tests/test_tenkt_kjoep_tas_bort_8_37a.py`. Tabellen `tenkt_kjoep` og radene i basen står urørt og leses ikke (svaret på spørsmål 3 i spesifikasjonen for 8.37). Kravet sto slik før:
+
+> Ved et notat kan brukeren notere et tenkt kjøp med «Noter et tenkt kjøp», og
+> senere et tenkt salg med «Noter et tenkt salg». Det er ikke en portefølje og
+> ikke et råd (NFR-06). Ingenting står i kroner, og appen sier aldri om kjøpet
+> eller salget var godt.
+>
+> - Et kjøp eller salg noteres bare fra siden for siste dag med kurs, på
+>   aksjesiden eller i Min liste. En aksje har høyst ett åpent tenkt kjøp om
+>   gangen, og et notat høyst ett kjøp.
+> - Ved trykket lagres tidspunktet og de tre sjekkene slik de sto på siden.
+>   Kursen lagres ikke. Kjøpet og salget får den første sluttkursen i serien etter
+>   den siste dagen med kurs da brukeren trykket, eller etter børsdagen før
+>   trykket, om den er senere. Kursen leses fra serien når siden vises. Til den
+>   er hentet, står «venter på sluttkursen».
+> - Et salg kan noteres først når kjøpet har fått sluttkursen.
+> - Ved kjøpet står kjøpsdagen, sjekkene da kjøpet ble notert, og endringen i
+>   aksjen og hovedindeksen siden kjøpet. Ved et salg som har fått sluttkursen,
+>   står salgsdagen, hvor mange børsdager etter kjøpet, sjekkene da salget ble
+>   notert, og endringen i aksjen og hovedindeksen fra kjøpet til salget.
+>   Endringen er i prosent, på den justerte sluttkursen.
+> - En aksje som fjernes fra lista ved neste henting, får ikke et nytt kjøp eller
+>   salg. Har den et åpent kjøp, sier siden først at kursene for den stopper, før
+>   den fjernes eller byttes ut.
+> - Slettes notatet, slettes kjøpet og salget med det, og spørsmålet før
+>   slettingen sier det.
+>
+> Et tenkt salg uten et tenkt kjøp først er ikke i v1, men kan komme senere (§2).
+>
+> *Konsekvenser:*
+> - Et kjøp fra en annen dag enn siste dag med kurs avvises, og ingenting lagres.
+> - Et nytt kjøp for en aksje med et åpent kjøp avvises.
+> - Et salg før kjøpet har fått sluttkursen avvises.
+> - Med siste kurs mandag og trykket tirsdag før kveldens henting er kjøpsdagen tirsdag.
+> - Tabellen for kjøpene har ingen kolonne for kursen, og ingen side viser et kronebeløp ved et kjøp eller salg.
+> - Et dobbeltklikk gir ett kjøp, ikke to.
+
+*Endret 2026-12-08 (FR-209, story 8.37a, gjennomgangen AK1, etter gruppens svar 07.12 kl. 22:29 på spørsmål 26 i spesifikasjonen for 8.37):* kravet og den siste konsekvensen sa at gamle tenkte kjøp står urørt i basen, og at ingen kode skriver tabellen. Det gjelder ikke når et notat slettes: regelen `notat_slett_tenkt_kjoep` i basen, fra `0012_notat.sql`, sletter da raden for kjøpet ved notatet. Kravet og konsekvensen sier det nå. Regelen står til story 8.37b, der migreringen 0017 fjerner den.

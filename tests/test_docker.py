@@ -1439,7 +1439,12 @@ HOEYDE_PAA_BILDET = 1939
 # demoen i hjelpen ved «Signalet forklart». Avtrykkene er regnet ut på nytt 08.12, og bildene er ikke tatt på nytt.
 # Story 8.35 (GT1 i gjennomgangen 08.12): folg.html, der teksten om full liste ikke vises som feil. Avtrykket er
 # regnet ut på nytt 08.12, uten nytt bilde.
-AVTRYKK_BAK_BILDET = "759efd4b000839f38599cfaca90fe20c79df7af24e7034c85a411df4418c85ab"
+# Story 8.37a (tenkt kjøp og salg tas bort; gruppens svar 07.12 kl. 22:29 på spørsmål 24): app.py, demo.py,
+# etterpaa.py, hjelpetekster.py, lagring_sqlite.py, notater.py, stil.css, _notat.html, _notatpanel.html, aksje.html,
+# bekreft_slett_notat.html, folg.html, index.html og innstillinger.html. Avtrykkene er regnet ut på nytt 08.12.
+# Bildene er ikke tatt på nytt: bildene av notatene viser dem slik de var før 8.37a, med tenkt kjøp og salg, og
+# tas samlet etter 8.37c.
+AVTRYKK_BAK_BILDET = "9c9600f64ce6f4cf0f28ece444fecb7819541cb586b1a01635b557e288856de9"
 SLIK_TAS_BILDET = (
     "Oversikten er endret, så skjermbildet viser noe annet enn demoen. Ta "
     f"{SKJERMBILDET} på nytt etter «Bildet» i spesifikasjonen 3.3b: demobasen i en "
@@ -1972,7 +1977,12 @@ HOEYDE_PAA_AKSJESIDEN = 2258
 # demoen i hjelpen ved «Signalet forklart». Avtrykkene er regnet ut på nytt 08.12, og bildene er ikke tatt på nytt.
 # Story 8.35 (GT1 i gjennomgangen 08.12): folg.html, der teksten om full liste ikke vises som feil. Avtrykket er
 # regnet ut på nytt 08.12, uten nytt bilde.
-AVTRYKK_BAK_AKSJESIDEN = "c47da4a1876f309122a321047325eb5519f3b5498acd6c4a631d12553400bbc6"
+# Story 8.37a (tenkt kjøp og salg tas bort; gruppens svar 07.12 kl. 22:29 på spørsmål 24): app.py, demo.py,
+# etterpaa.py, hjelpetekster.py, lagring_sqlite.py, notater.py, stil.css, _notat.html, _notatpanel.html, aksje.html,
+# bekreft_slett_notat.html, folg.html, index.html og innstillinger.html. Avtrykkene er regnet ut på nytt 08.12.
+# Bildene er ikke tatt på nytt: bildene av notatene viser dem slik de var før 8.37a, med tenkt kjøp og salg, og
+# tas samlet etter 8.37c.
+AVTRYKK_BAK_AKSJESIDEN = "ed3f7a05a6323399e0c6e8bb588c1c04f5f7f511e2092d80ac9267a4f01cb72a"
 SLIK_TAS_AKSJESIDEN = (
     "Aksjesiden er endret, så bildet av den viser noe annet enn demoen. Ta "
     f"{AKSJESIDEBILDET} på nytt med fremgangsmåten i spesifikasjonen 3.3b, mot /aksje/BRFE: "
@@ -2392,27 +2402,32 @@ BILDENE_PAA_MOBIL = (
 # demoen i hjelpen ved «Signalet forklart». Avtrykkene er regnet ut på nytt 08.12, og bildene er ikke tatt på nytt.
 # Story 8.35 (GT1 i gjennomgangen 08.12): folg.html, der teksten om full liste ikke vises som feil. Avtrykket er
 # regnet ut på nytt 08.12, uten nytt bilde.
+# Story 8.37a (tenkt kjøp og salg tas bort; gruppens svar 07.12 kl. 22:29 på spørsmål 24): app.py, demo.py,
+# etterpaa.py, hjelpetekster.py, lagring_sqlite.py, notater.py, stil.css, _notat.html, _notatpanel.html, aksje.html,
+# bekreft_slett_notat.html, folg.html, index.html og innstillinger.html. Avtrykkene er regnet ut på nytt 08.12.
+# Bildene er ikke tatt på nytt: bildene av notatene viser dem slik de var før 8.37a, med tenkt kjøp og salg, og
+# tas samlet etter 8.37c.
 AVTRYKK_BAK_DE_NYE_BILDENE = {
-    "docs/appen/folg-en-aksje-demo.png": "e8a740b108a8bed6d222ec5ffcd129726711d66f94f4e1275482a2fb39c2b3c9",
-    TOPPEN_AV_OVERSIKTEN: "759efd4b000839f38599cfaca90fe20c79df7af24e7034c85a411df4418c85ab",
-    "docs/appen/boersometeret-demo.png": "df26875b240e6c3b8f363ef069d3f2ca071e7389ad73eafe4e4a49bde94d5850",
-    "docs/appen/min-liste-demo.png": "50ca45c4d15514025f23a3b8ed8cc60a223ad3570be43010ec1e56324f96d3fd",
-    "docs/appen/mobil/oversikten-390-demo.png": "759efd4b000839f38599cfaca90fe20c79df7af24e7034c85a411df4418c85ab",
-    "docs/appen/mobil/boersometeret-390-demo.png": "df26875b240e6c3b8f363ef069d3f2ca071e7389ad73eafe4e4a49bde94d5850",
-    "docs/appen/din-egen-liste-demo.png": "50ca45c4d15514025f23a3b8ed8cc60a223ad3570be43010ec1e56324f96d3fd",
-    "docs/appen/investorsiden-brfe-demo.png": "eb64f3438d57d0166e1dc36b9c76321168639f7b62b325dbbb46cacc7b3cd33d",
-    "docs/appen/mobil/investorsiden-brfe-390-demo.png": "eb64f3438d57d0166e1dc36b9c76321168639f7b62b325dbbb46cacc7b3cd33d",
-    "docs/appen/mobil/folg-en-aksje-390-demo.png": "e8a740b108a8bed6d222ec5ffcd129726711d66f94f4e1275482a2fb39c2b3c9",
-    "docs/appen/mobil/notatene-brfe-390-demo.png": "c47da4a1876f309122a321047325eb5519f3b5498acd6c4a631d12553400bbc6",
-    "docs/appen/notatene-brfe-demo.png": "c47da4a1876f309122a321047325eb5519f3b5498acd6c4a631d12553400bbc6",
-    "docs/appen/notatene-min-liste-demo.png": "50ca45c4d15514025f23a3b8ed8cc60a223ad3570be43010ec1e56324f96d3fd",
-    "docs/appen/innstillinger-demo.png": "97d8af0289df16fac7249b6f34906cb72b546b25575f9a5597f33f349609fb52",
+    "docs/appen/folg-en-aksje-demo.png": "98d60c961d58221e9f8c0c0e70f4af54ed1c884f28c4843ac247111873d160d0",
+    TOPPEN_AV_OVERSIKTEN: "9c9600f64ce6f4cf0f28ece444fecb7819541cb586b1a01635b557e288856de9",
+    "docs/appen/boersometeret-demo.png": "91071209891f65445d1a85ad5d57fbd515ae70b86bdb4ef668ce688586200311",
+    "docs/appen/min-liste-demo.png": "1ba785c73be2e89505b720d1b9b1c1125cc95c82c7324b4224ab3fb36ffcba77",
+    "docs/appen/mobil/oversikten-390-demo.png": "9c9600f64ce6f4cf0f28ece444fecb7819541cb586b1a01635b557e288856de9",
+    "docs/appen/mobil/boersometeret-390-demo.png": "91071209891f65445d1a85ad5d57fbd515ae70b86bdb4ef668ce688586200311",
+    "docs/appen/din-egen-liste-demo.png": "1ba785c73be2e89505b720d1b9b1c1125cc95c82c7324b4224ab3fb36ffcba77",
+    "docs/appen/investorsiden-brfe-demo.png": "f148fb5feb2cf8ba7cec1f812626d27a21f137aba1e2114d5af09d5bc5dff072",
+    "docs/appen/mobil/investorsiden-brfe-390-demo.png": "f148fb5feb2cf8ba7cec1f812626d27a21f137aba1e2114d5af09d5bc5dff072",
+    "docs/appen/mobil/folg-en-aksje-390-demo.png": "98d60c961d58221e9f8c0c0e70f4af54ed1c884f28c4843ac247111873d160d0",
+    "docs/appen/mobil/notatene-brfe-390-demo.png": "ed3f7a05a6323399e0c6e8bb588c1c04f5f7f511e2092d80ac9267a4f01cb72a",
+    "docs/appen/notatene-brfe-demo.png": "ed3f7a05a6323399e0c6e8bb588c1c04f5f7f511e2092d80ac9267a4f01cb72a",
+    "docs/appen/notatene-min-liste-demo.png": "1ba785c73be2e89505b720d1b9b1c1125cc95c82c7324b4224ab3fb36ffcba77",
+    "docs/appen/innstillinger-demo.png": "a5f0d826363b1e5db5fe295f7154779475cbe00b7cf8775ab5c2e303c35b0098",
     # Story 3.3k: de to nye bildene.
-    "docs/appen/notatpanelet-demo.png": "50ca45c4d15514025f23a3b8ed8cc60a223ad3570be43010ec1e56324f96d3fd",
-    "docs/appen/vis-meg-rundt-demo.png": "50ca45c4d15514025f23a3b8ed8cc60a223ad3570be43010ec1e56324f96d3fd",
+    "docs/appen/notatpanelet-demo.png": "1ba785c73be2e89505b720d1b9b1c1125cc95c82c7324b4224ab3fb36ffcba77",
+    "docs/appen/vis-meg-rundt-demo.png": "1ba785c73be2e89505b720d1b9b1c1125cc95c82c7324b4224ab3fb36ffcba77",
     # Story 9.21 (gruppens svar 17.11 kl. 22:18): de to nye bildene.
-    "docs/appen/signalet-dag-for-dag-demo.png": "c47da4a1876f309122a321047325eb5519f3b5498acd6c4a631d12553400bbc6",
-    "docs/appen/slett-notatet-demo.png": "41599ef8aa71ab4073ffe7cf37a0c4fd8a1cdc8620faa2117f20e764d08f11ff",
+    "docs/appen/signalet-dag-for-dag-demo.png": "ed3f7a05a6323399e0c6e8bb588c1c04f5f7f511e2092d80ac9267a4f01cb72a",
+    "docs/appen/slett-notatet-demo.png": "5029cd75470d67897aad69fd8534342d089a4d26030b93cb646ead1404db269c",
 }
 SLIK_TAS_DE_NYE_BILDENE = (
     "Siden bak {bildet} er endret, så bildet viser noe annet enn demoen. Ta det på nytt som "
@@ -2427,7 +2442,7 @@ SLIK_TAS_DE_NYE_BILDENE = (
 # sletting nås bare med en POST, og «Signalet dag for dag» er klippet ut etter id-en.
 SLIK_NAAS_BILDET = {
     "docs/appen/slett-notatet-demo.png": (
-        " Bildet er ikke toppen av /aksje/BRFE: klikk «Slett notatet, kjøpet og salget» ved notatet"
+        " Bildet er ikke toppen av /aksje/BRFE: klikk «Slett» (før 8.37a: «Slett notatet, kjøpet og salget») ved notatet"
         " fra 22.09 på /aksje/BRFE (POST /aksje/BRFE/notat/slett), vent på «Slett notatet?», og ta"
         " hele siden, 1280 × 640."
     ),
@@ -4465,7 +4480,8 @@ EKSTRA = (
 # lister det appen kan, og det briefen lover.
 EKSTRA_FERDIG = (
     ("målingen av omsetning",),
-    ("egne notater", "tenkte kjøp og salg"),
+    # Story 8.37a: uten kjøpene og salgene ved et notat, som er tatt bort.
+    ("egne notater", "panel"),
     ("ikonet", "snarveien"),
     # Story 8.22 (svaret 11.11 kl. 13:49): del B er flettet.
     ("faste bransjer", "«følg en aksje»"),

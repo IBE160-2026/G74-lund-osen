@@ -5,12 +5,13 @@ hjelp.js etter ordene i rådlista i FR-603, den samme lista kontrollen av
 KI-tekstene bruker (RAAD i src/ki_kontroll.py). Forslaget i 4.2 i
 tilbakemeldingen fra faglærer 12.11, etter gruppens svar 12.11 kl. 20:04.
 
-To slags treff er lov, og grunnen står ved hvert unntak:
-- en setning som sier at noe ikke er et råd («ikke et råd», «sier ikke om du
-  bør kjøpe eller selge»), fordi den sier det motsatte av et råd (NFR-06, FR-108)
-- ordene for notatene om tenkte kjøp og salg, som «Noter et tenkt kjøp»
-  (story 8.21, 8.24 og svaret 12.11 kl. 10:16 under 8.27): brukerens egne,
-  tenkte handler, ikke noe appen anbefaler
+Én slags treff er lov, og grunnen står ved unntaket: en setning som sier at
+noe ikke er et råd («ikke et råd», «sier ikke om du bør kjøpe eller selge»),
+fordi den sier det motsatte av et råd (NFR-06, FR-108).
+
+Story 8.37a (gruppens svar 05.12 kl. 15:54 og 07.12 kl. 10:49): unntaket for
+ordene ved kjøp og salg ved et notat er tatt bort med knappene, så «kjøp» og
+«salg» står bare der en side sier at noe ikke er et råd.
 
 Kode i malene ({% %}, navn i {{ }}) og kommentarer er ikke tekst brukeren ser,
 og regnes ikke med. Strengene i {{ }} er det.
@@ -27,22 +28,9 @@ ROT = Path(__file__).resolve().parent.parent
 MALENE = ROT / "src" / "templates"
 HJELP_JS = ROT / "src" / "static" / "hjelp.js"
 
-# Unntak 1: setninger som sier at noe ikke er et råd. Ordet «ikke» står foran
+# Unntaket: setninger som sier at noe ikke er et råd. Ordet «ikke» står foran
 # treffet i samme setning.
 IKKE_FORAN = re.compile(r"\bikke\b", re.IGNORECASE)
-# Unntak 2: notatene om tenkte kjøp og salg (8.21, 8.24, 8.27). Hvert uttrykk
-# må dekke hele treffet.
-TENKT_HANDEL = (
-    r"tenkt kjøp",
-    r"tenkte kjøpet",
-    r"Tenkt kjøp og salg",
-    r"kjøpet",
-    r"Kjøpsdag",
-    r"kjøpsdagen",
-    r"Salgsdag",
-    r"et kjøp eller salg",
-)
-_TENKT_HANDEL = re.compile("|".join(TENKT_HANDEL), re.IGNORECASE)
 # En streng i «"…"» eller «'…'» i {{ }} i en mal.
 STRENG = re.compile(r"\"([^\"]*)\"|'([^']*)'")
 _SETNINGSSLUTT = re.compile(r"[.!?:]\s|<[^>]*>|\n\s*\n")
@@ -100,12 +88,9 @@ def _setningen_foer(tekst: str, start: int) -> str:
 
 
 def raadene(tekst: str) -> list[str]:
-    """Treffene fra rådlista som ikke er et av de to unntakene."""
-    tenkt = [m.span() for m in _TENKT_HANDEL.finditer(tekst)]
+    """Treffene fra rådlista som ikke står i en setning med unntaket."""
     ut = []
     for treff in _RAAD.finditer(tekst):
-        if any(a <= treff.start() and treff.end() <= b for a, b in tenkt):
-            continue
         if IKKE_FORAN.search(_setningen_foer(tekst, treff.start())):
             continue
         ut.append(" ".join(tekst[max(0, treff.start() - 50) : treff.end() + 30].split()))
@@ -115,7 +100,7 @@ def raadene(tekst: str) -> list[str]:
 def test_ingen_raad_i_det_appen_viser():
     """NFR-06. Ville feilet hvis en mal, en hjelpetekst, omvisningen eller
     hjelp.js hadde et ord fra rådlista i FR-603 som verken står i en setning
-    som sier at noe ikke er et råd, eller i notatene om tenkte kjøp og salg."""
+    som sier at noe ikke er et råd."""
     funn = [(sti, r) for sti, tekst in alle_tekstene() for r in raadene(tekst)]
     assert funn == []
 
@@ -131,20 +116,13 @@ def test_alle_malene_og_omvisningen_er_med():
 
 
 def test_et_raad_stoppes_og_unntakene_er_smale():
-    """Ville feilet hvis et ekte råd slapp gjennom, eller unntakene var så
-    vide at «bør» eller «anbefal» utenfor en nektende setning ble godtatt."""
+    """Ville feilet hvis et ekte råd slapp gjennom, eller unntaket var så
+    vidt at «bør» eller «anbefal» utenfor en nektende setning ble godtatt.
+    Story 8.37a: «Noter et tenkt kjøp» er ikke lenger et unntak."""
     assert raadene("<p>Du bør kjøpe aksjen nå.</p>")
     assert raadene("<p>Vi anbefaler EQNR.</p>")
     assert raadene("<p>Aksjen er ikke dyr. Behold den.</p>")
     assert raadene("<p>Selg før kjøpet.</p>")
     assert raadene("<p>Signalet er ikke et råd.</p>") == []
-    assert raadene("<p>Noter et tenkt kjøp</p>") == []
+    assert raadene("<p>Noter et tenkt kjøp</p>")
     assert raadene("<p>Sier ikke om du bør kjøpe eller selge.</p>") == []
-
-
-def test_unntakene_brukes():
-    """Ville feilet hvis et uttrykk i TENKT_HANDEL ikke lenger fantes i noe
-    appen viser, så lista bare ble lengre over tid."""
-    alt = "\n".join(tekst for _, tekst in alle_tekstene())
-    ubrukte = [u for u in TENKT_HANDEL if not re.search(u, alt, re.IGNORECASE)]
-    assert ubrukte == []

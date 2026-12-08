@@ -21,7 +21,7 @@ import demo
 import ferdige_lister
 import lagring_sqlite
 from test_fetch_prices import OEYEBLIKK_22_09, kjoer_23
-from test_notater import _kjoepsknapp, _uten_panelet
+from test_notater import _uten_panelet
 from test_valg import FASTE, med_boersen
 
 ROT = Path(__file__).resolve().parent.parent
@@ -231,8 +231,9 @@ class TestSidene:
 
 
 class TestDeAndreStedene:
-    """Spørsmål 2 i 9.27 (AA1–AA3): aksjesiden, merknaden i Min liste og «Er
-    du sikker?» sier samme dag som statusen."""
+    """Spørsmål 2 i 9.27 (AA1–AA3): aksjesiden og merknaden i Min liste sier
+    samme dag som statusen. Story 8.37a: «Er du sikker?» før en aksje med et
+    åpent kjøp ved et notat fjernes (AA3), er tatt bort med kjøpet."""
 
     @TO_TIDER
     def test_aksjesiden(self, klient, monkeypatch, naa, naar):
@@ -255,20 +256,6 @@ class TestDeAndreStedene:
         assert klient.post("/fjern", data={"symbol": "DNB"}).status_code == 303
         side = _synlig(klient.get("/min-liste").data.decode("utf-8"))
         assert f"fjernes fra lista ved hentingen {naar} og får ingen nye kurser" in side
-
-    @TO_TIDER
-    def test_er_du_sikker(self, klient, monkeypatch, naa, naar):
-        """AA3: ville feilet hvis «Er du sikker?» sa «fra og med hentingen i
-        kveld» en lørdag om en aksje med et åpent tenkt kjøp."""
-        _klokka(monkeypatch, naa)
-        assert klient.post("/aksje/DNB/notat", data={"dag": "2026-09-22", "tekst": "x"}).status_code == 303
-        felt = _kjoepsknapp(klient.get("/aksje/DNB").data.decode("utf-8"))
-        assert felt, "skjemaet for et tenkt kjøp mangler"
-        assert klient.post("/aksje/DNB/notat/kjoep", data=felt).status_code == 303
-        svar = klient.post("/fjern", data={"symbol": "DNB"})
-        assert svar.status_code == 200
-        side = _synlig(svar.data.decode("utf-8"))
-        assert f"hentes ingen kurser for den fra og med hentingen {naar}. Endringen" in side
 
 
 class TestDemoen:
@@ -299,13 +286,10 @@ class TestDemoen:
         assert klient.post("/folg", data={"kode": "SKRH", "sektor": "Helse"}).status_code == 303
         side = _synlig(klient.get("/").data.decode("utf-8"))
         assert "Venter på henting i kveld etter kl. 22." in side and "Demoen henter ingenting" in side
-        # En aksje som fjernes, på aksjesiden (AA1). BRFE har bare et avsluttet
-        # tenkt kjøp i demoen, så den fjernes uten spørsmål.
+        # En aksje som fjernes, på aksjesiden (AA1).
         assert klient.post("/fjern", data={"symbol": "BRFE", "tilbake": "oversikten"}).status_code == 303
         aksjen = _synlig(_uten_panelet(klient.get("/aksje/BRFE").data.decode("utf-8")))
         assert "fjernes fra lista ved hentingen i kveld etter kl. 22 og får ingen nye kurser" in aksjen
-        # «Er du sikker?» (AA3). KVST har et åpent tenkt kjøp i demoen
-        # (gjennomgangen etter svarene, VG4).
-        svar = klient.post("/fjern", data={"symbol": "KVST", "tilbake": "oversikten"})
-        assert svar.status_code == 200
-        assert "fra og med hentingen i kveld etter kl. 22. Endringen" in _synlig(svar.data.decode("utf-8"))
+        # Story 8.37a: «Er du sikker?» (AA3) er tatt bort med kjøpet ved et
+        # notat, så KVST fjernes også uten spørsmål.
+        assert klient.post("/fjern", data={"symbol": "KVST", "tilbake": "oversikten"}).status_code == 303

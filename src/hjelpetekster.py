@@ -937,8 +937,7 @@ DEMO_FOR_HAAND = "I demoen er noen av tekstene skrevet for hånd, og merket slik
 
 # Story 9.18 (HE17, gruppens svar 17.11 kl. 13:03–13:33): et steg om notatene
 # ved notatfeltet på aksjesiden og et ved notatene i Min liste, med de samme
-# ordene som under «Notater» i Innstillinger (innstillinger.html), uten
-# setningen om tenkte kjøp og salg, som rådordene i omvisningen ikke tillater.
+# ordene som under «Notater» i Innstillinger (innstillinger.html).
 # NOTATENE_ANKER er NOTATANKER i app.py, delen «Mine notater» på begge sidene.
 NOTATENE_ANKER = "mine-notater"
 _NOTATENE_ETTERPAA = (
