@@ -2,7 +2,7 @@
 title: 'Story 8.41: Tilbake-lenken sier hvor man kom fra'
 type: 'feature'
 created: '2026-12-08'
-updated: '2026-12-08T20:29'
+updated: '2026-12-08T20:36'
 status: 'in-review'
 route: 'dispatch'
 baseline_commit: '57adcfa4'
@@ -583,26 +583,33 @@ fulgt opp.
 lave. Funnet om tiden i CI er svart på (kl. 20:02) og står i tabellen for
 gjennomgangen.
 
+*Rettet 08.12 etter gruppens svar kl. 20:36:* spørsmål 11–17 er besvart, og
+svarene står ved hvert av dem. Ingen spørsmål står åpne på middels eller høyt.
+
 11. **«Appen følger alt ‹navn›» på «Følg en aksje» (lav, S1).** Navnet er
     den eneste lenken til en aksje uten `fra` (`folg.html` 45). Fra Min liste,
     «+ Følg en aksje» og en aksje appen alt følger, gir navnet «‹ Markedsoversikt»
     på aksjesiden. Utenfor akseptkriteriene. **Forslag:** lenken tar med det
     «Følg en aksje» kom fra, i 8.38, som har de små tekstene på Følg-siden.
     **Alternativ:** la det stå.
+    *Svar 08.12 kl. 20:36 (gruppens svar, rådet anbefalte det):* som foreslått: lenken tar med det «Følg en aksje» kom fra, i 8.38.
 12. **«Dine egne aksjer» under teksten om full liste (lav, S2).** Lenken
     (`folg.html` 39) går alltid til `/#dine-egne-aksjer`, også når man kom fra
     Min liste. Den sto slik før 8.41. **Forslag:** ta det med i 8.38.
     **Alternativ:** la det stå.
+    *Svar 08.12 kl. 20:36 (gruppens svar, rådet anbefalte det):* som foreslått: tas med i 8.38.
 13. **Lenkene fra Markedsoversikt uten valg har ikke leddet (lav, avvik 1).**
     `fra=/` er det samme som ingen `fra`, så lenkene fra forsiden er som før
     8.41, og resultatet for brukeren er det samme. **Forslag:** la det stå.
     **Alternativ:** leddet også fra `/`, så alle lenkene fra de tre sidene ser
     like ut.
+    *Svar 08.12 kl. 20:36 (gruppens svar, rådet anbefalte det):* som foreslått: det står.
 14. **De eldre testene leser siden uten leddet (lav).** 16 eldre testfiler
     leser siden gjennom `uten_fra` i `tests/conftest.py`, som tar `fra` ut av
     lenkene til aksjesiden, «Følg en aksje» og investorsiden. De testene sier
     derfor ingenting om `fra`; det gjør storyfila. **Forslag:** la det stå.
     **Alternativ:** skriv påstandene i de eldre testene om med leddet.
+    *Svar 08.12 kl. 20:36 (gruppens svar, rådet anbefalte det):* som foreslått: det står.
 15. **Setningen om «Følg en aksje» i hjelpen (lav, L19).** `docs/hjelp.md`
     har en setning ut over de tre gruppen svarte på i spørsmål 9, skrevet fordi
     instruksjonen 03.12 kl. 22:44 sier at hjelpen følger med. Etter
@@ -611,12 +618,14 @@ gjennomgangen.
     «‹ Markedsoversikt». Den går tilbake dit med perioden og sorteringen du
     hadde, og knappen for den siden er oransje øverst.» **Forslag:** la den
     stå. **Alternativ:** ta den bort, så hjelpen bare har de tre setningene.
+    *Svar 08.12 kl. 20:36 (gruppens svar, rådet anbefalte det):* som foreslått: setningen står.
 16. **«Bytt ut» med en `fra` skrevet for hånd fra oversikten (lav).** Ingen
     lenke i appen gir et bytte med `fra` fra oversikten, men en adresse som
     `/folg?bytt=…&fra=%2F%3Fvis%3Dmin` gir «‹ Markedsoversikt», og svaret etter
     «Bytt inn» går dit. Uten `fra`, og med `fra=/` (L1), går et bytte til Min
     liste. **Forslag:** la det stå; adressen gjelder bare den som skriver den
     selv. **Alternativ:** et bytte går alltid tilbake til Min liste.
+    *Svar 08.12 kl. 20:36 (gruppens svar, rådet anbefalte det):* som foreslått: det står.
 17. **FR-101 og FR-203 i `prd.md` (middels).** FR-101 sier «Aksjesiden har en
     synlig lenke tilbake til oversikten» og «Aksjesiden har lenken
     «Markedsoversikt».», og FR-203 sier «Lenken «Markedsoversikt» tilbake til
@@ -629,6 +638,7 @@ gjennomgangen.
     siden man kom fra, Markedsoversikt, Børsometer eller Min liste, og går dit,
     og før en datert linje i endringsloggen, i 8.41 før flettingen.
     **Alternativ:** la kravet stå og før avviket bare i endringsloggen.
+    *Svar 08.12 kl. 20:36 (gruppens svar, rådet anbefalte det):* som foreslått. FR-101 og FR-203 er rettet der de står i `prd.md`, og endringen er ført som en datert linje nederst i `prd-endringslogg.md`, under «Endringer etter 12.11», med den gamle teksten. Da står ingen spørsmål åpne på middels eller høyt.
 
 ## Det som ikke er slått opp
 
