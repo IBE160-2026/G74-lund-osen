@@ -2,7 +2,7 @@
 title: 'Story 8.37: Ombyggingen av notatene'
 type: 'feature'
 created: '2026-12-07'
-updated: '2026-12-07T22:49'
+updated: '2026-12-08T11:09'
 status: 'in-progress'
 route: 'dispatch'
 baseline_commit: '947eaed5'
@@ -942,6 +942,13 @@ demoen, «Slett» og Min liste er skrevet om uten kjøpet.
     og `docs/appen/bilder.md` får en linje om at bildene av notatene viser
     dem slik de var. Svaret er ført her; avtrykkene og linja er ikke gjort i
     denne commiten og tas når 8.37a tas opp igjen.
+    *Utført 08.12 kl. 11:09:* avtrykkene i `tests/test_docker.py` er regnet
+    på nytt etter at main med 8.36 er flettet inn, med en kommentar på hvert
+    av de tre stedene om at bildene ikke er tatt på nytt og tas samlet etter
+    8.37c. `docs/appen/bilder.md` har linja, som nevner de fire bildene av
+    notatene. Teksten i `SLIK_NAAS_BILDET` om hvordan bildet av spørsmålet
+    før sletting tas, sier nå «Slett», som knappen heter. Ingen bilder er
+    tatt.
 25. **`EXPERIENCE.md` og den heuristiske evalueringen. (lav)** Begge nevner
     «Noter et tenkt kjøp». *Forslag:* `EXPERIENCE.md` rettes når kortet er
     bygget (8.37b), så den beskriver notatene én gang, og evalueringen står
