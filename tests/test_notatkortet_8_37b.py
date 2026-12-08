@@ -1092,7 +1092,7 @@ class TestDokumentene:
             assert ordet in del_, ordet
         assert "tenkt kjøp" not in del_.lower() and "tenkt salg" not in del_.lower()
         (prd,) = (ROT / "_bmad-output" / "planning-artifacts").rglob("prd.md")
-        krav = prd.read_text(encoding="utf-8").split("FR-208", 1)[1].split("FR-209", 1)[0]
+        krav = prd.read_text(encoding="utf-8").split("#### FR-208", 1)[1].split("#### FR-209", 1)[0]
         for ordet in ("«Legg til»", "«Signalet nå:»", "«Lagre og følg med»"):
             assert ordet in krav, ordet
         logg = (prd.parent / "prd-endringslogg.md").read_text(encoding="utf-8")

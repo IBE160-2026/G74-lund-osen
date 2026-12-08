@@ -954,7 +954,7 @@ notatet var riktig eller galt, og gir ingen råd (NFR-06).
 - En aksje har høyst ett kort. En tekst som sendes som et nytt notat for en aksje som har et kort, blir en linje i kortet.
 - «Lagre og følg med» lagrer notatet og stjernen sammen: lagres ikke den ene, lagres ingen av dem.
 - En linje med en dag før dagen for det første notatet avvises.
-- Teksten i det første notatet og tallene i «Etterpå» er de samme før og etter at en linje er lagt til.
+- Teksten i det første notatet og tallene i «Etterpå» er de samme før og etter en ny linje.
 - Endringen i «Etterpå» er endringen på den justerte sluttkursen fra dagen for det første notatet til siste dag med kurs.
 - Signalet ved notatet, ved hver linje og etter «Signalet nå:» er det som er lagret for dagen, og regnes aldri av kursene.
 - «Slett» sletter ingenting før svaret på spørsmålet, og sletter da kortet med alle linjene og ingen andre kort.
