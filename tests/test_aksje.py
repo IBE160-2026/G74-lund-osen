@@ -54,11 +54,13 @@ class TestTabellen:
             # Rettet 2026-11-14 (story 2.17): versjon 14 med 0014_regnet.sql.
             # Rettet 2026-11-19 (story 2.10): versjon 15 med 0015_hoey_lav.sql.
             # Rettet 2026-11-24 (story 2.14): versjon 16 med 0016_eksdato.sql.
-            assert migrer(tilkobling, MIGRASJONSKATALOG) == 16
+            # Rettet 2026-12-08 (story 8.37b): versjon 17 med 0017_notatlinje.sql.
+            assert migrer(tilkobling, MIGRASJONSKATALOG) == 17
             # Rettet 2026-11-14 (story 2.17): versjon 14 med 0014_regnet.sql.
             # Rettet 2026-11-19 (story 2.10): versjon 15 med 0015_hoey_lav.sql.
             # Rettet 2026-11-24 (story 2.14): versjon 16 med 0016_eksdato.sql.
-            assert siste_versjon(MIGRASJONSKATALOG) == 16
+            # Rettet 2026-12-08 (story 8.37b): versjon 17 med 0017_notatlinje.sql.
+            assert siste_versjon(MIGRASJONSKATALOG) == 17
         finally:
             tilkobling.close()
 
@@ -263,7 +265,8 @@ class TestBaseIVersjon2:
             # Rettet 2026-11-14 (story 2.17): versjon 14 med 0014_regnet.sql.
             # Rettet 2026-11-19 (story 2.10): versjon 15 med 0015_hoey_lav.sql.
             # Rettet 2026-11-24 (story 2.14): versjon 16 med 0016_eksdato.sql.
-            assert migrer(tilkobling, MIGRASJONSKATALOG) == 16
+            # Rettet 2026-12-08 (story 8.37b): versjon 17 med 0017_notatlinje.sql.
+            assert migrer(tilkobling, MIGRASJONSKATALOG) == 17
             # 0004 (story 2.1c) legger fire maalinger til vurdering. En rad
             # med grunn har ingen, saa de er NULL.
             # Rettet 2026-11-14 (story 2.17): og kolonnen regnet fra 0014, med

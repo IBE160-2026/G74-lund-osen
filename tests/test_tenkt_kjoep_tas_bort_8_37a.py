@@ -311,7 +311,9 @@ class TestBasenOgKoden:
             svar = klient.get(adresse)
             assert svar.status_code == 200, adresse
             assert 'id="mine-notater"' not in svar.data.decode("utf-8"), adresse
-        _notat(klient, demobase, AKSJE, dag="2026-10-09", tekst="nytt")
+        # Rettet 2026-12-08 (story 8.37b): aksjen har alt et kort, så teksten
+        # blir en linje i det.
+        assert klient.post(f"/aksje/{AKSJE}/notat", data={"dag": "2026-10-09", "tekst": "nytt"}).status_code == 303
         assert _rader(demobase, "tenkt_kjoep") == foer
 
 
@@ -320,8 +322,10 @@ class TestDemoen:
         """Første del av spørsmål 18: ville feilet hvis demoen skrev et tenkt
         kjøp, eller et eksempel nevnte kjøp eller salg."""
         assert _rader(demomal, "tenkt_kjoep") == []
-        tekstene = [rad[3] for rad in _rader(demomal)]
-        assert len(tekstene) == 4
+        # Rettet 2026-12-08 (story 8.37b, spørsmål 18): de to eksemplene på
+        # samme aksje er ett kort med en linje.
+        tekstene = [rad[3] for rad in _rader(demomal)] + [rad[3] for rad in _rader(demomal, "notatlinje")]
+        assert len(tekstene) == 4 and len(_rader(demomal)) == 3
         for tekst in tekstene:
             assert tekst.startswith("Eksempel:")
             assert not re.search(r"kjøp|salg|selg", tekst, re.I), tekst

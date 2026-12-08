@@ -90,7 +90,8 @@ class TestMigrasjonen:
         # Rettet 2026-11-14 (story 2.17): versjon 14 med 0014_regnet.sql.
         # Rettet 2026-11-19 (story 2.10): versjon 15 med 0015_hoey_lav.sql.
         # Rettet 2026-11-24 (story 2.14): versjon 16 med 0016_eksdato.sql.
-        assert versjon(base) == 16
+        # Rettet 2026-12-08 (story 8.37b): versjon 17 med 0017_notatlinje.sql.
+        assert versjon(base) == 17
         assert base.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'ki_logg'").fetchone()
         assert (MIGRASJONSKATALOG / "0005_ki_logg.sql").is_file()
 
@@ -116,7 +117,8 @@ class TestMigrasjonen:
             # Rettet 2026-11-14 (story 2.17): versjon 14 med 0014_regnet.sql.
             # Rettet 2026-11-19 (story 2.10): versjon 15 med 0015_hoey_lav.sql.
             # Rettet 2026-11-24 (story 2.14): versjon 16 med 0016_eksdato.sql.
-            assert migrer(tilkobling, MIGRASJONSKATALOG) == 16
+            # Rettet 2026-12-08 (story 8.37b): versjon 17 med 0017_notatlinje.sql.
+            assert migrer(tilkobling, MIGRASJONSKATALOG) == 17
             assert SqliteKILogg(tilkobling, klokke).les_alle() == []
         finally:
             tilkobling.close()

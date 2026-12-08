@@ -180,7 +180,8 @@ class TestMigrasjonen:
         """Ville feilet hvis 0015 endret en rad som finnes, ikke ga dem NULL,
         eller lageret ikke kunne skrive og lese etterpå."""
         # Rettet 2026-11-24 (story 2.14): versjon 16 med 0016_eksdato.sql.
-        assert siste_versjon(MIGRASJONSKATALOG) == 16
+        # Rettet 2026-12-08 (story 8.37b): versjon 17 med 0017_notatlinje.sql.
+        assert siste_versjon(MIGRASJONSKATALOG) == 17
         katalog = tmp_path / "migrasjoner"
         katalog.mkdir()
         for fil in sorted(MIGRASJONSKATALOG.glob("*.sql")):
@@ -208,7 +209,8 @@ class TestMigrasjonen:
         t = sqlite3.connect(kopi)
         try:
             # Rettet 2026-11-24 (story 2.14): versjon 16 med 0016_eksdato.sql.
-            assert migrer(t, MIGRASJONSKATALOG) == 16
+            # Rettet 2026-12-08 (story 8.37b): versjon 17 med 0017_notatlinje.sql.
+            assert migrer(t, MIGRASJONSKATALOG) == 17
             assert t.execute("SELECT * FROM kurs ORDER BY symbol, dato").fetchall() == [
                 (*r, None, None) for r in kurs_foer
             ]
@@ -401,7 +403,8 @@ class TestHentingen:
         t = sqlite3.connect(base)
         try:
             # Rettet 2026-11-24 (story 2.14): versjon 16 med 0016_eksdato.sql.
-            assert t.execute("SELECT max(versjon) FROM skjema_versjon").fetchone()[0] == 16
+            # Rettet 2026-12-08 (story 8.37b): versjon 17 med 0017_notatlinje.sql.
+            assert t.execute("SELECT max(versjon) FROM skjema_versjon").fetchone()[0] == 17
             n, med_hoey, med_lav = t.execute("SELECT count(*), count(hoey), count(lav) FROM kurs").fetchone()
         finally:
             t.close()
