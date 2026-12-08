@@ -4917,6 +4917,8 @@ jeg finner det jeg leter etter.
 
 *Rettet 2026-10-24:* kanten for dem som skilte seg ut er oransje, ikke gul, som linja kl. 11:39 sier: sterk oransje (`--oransje`, #F2B53A) ved 3 av 3 og lys oransje (`--lys-oransje`, #F8DE9C) ved 2 av 3. Den grå ringen står: ringen i logoen har samme farge som kanten ved 3 av 3, og gult (`--gul-symbol`) betyr 3 av 3.
 
+*Lagt til 2026-12-08 (story 8.41, gruppens svar kl. 17:44 på spørsmål 2, rådet anbefalte det):* svar 3 (15.10, `spec-8-15-sortering-ved-klikk-i-kolonneraden.md`), at lenken «Markedsoversikt» går til standardrekkefølgen, gjelder fortsatt når man åpner en aksje direkte, og for knappen «Markedsoversikt» i stripa, som alltid går til `/`. Kom man til aksjesiden fra Markedsoversikt, Børsometer eller Min liste, følger perioden og sorteringen med tilbake. Den samme linja står under 8.41.
+
 ### Story 8.16: Regelen for startdagen, og periodene i kursgrafen
 
 *Lagt til 2026-10-08, Marians beslutning, endringsforslaget 08.10 (`sprint-change-proposal-2026-10-08.md`, rad 15).*
@@ -5552,6 +5554,8 @@ Som **ny bruker som spiller av omvisningen** vil jeg at steget om notatene åpne
 Som **bruker som åpner en aksje fra Børsometer, Min liste eller notatene** vil jeg at lenken øverst på aksjesiden sier hvor jeg kom fra og tar meg tilbake dit, med perioden og sorteringen jeg hadde, så jeg ikke havner på Markedsoversikt og må finne veien tilbake selv.
 
 **Oppfyller:** gruppens svar 08.12 kl. 16:55 · **Berører:** FR-101, FR-102, FR-106 og FR-109, som ikke er lest mot endringen ennå · **Begrenses av:** AD-3, AD-8, regel 22, ingen migrering, ingen API-kall og ingen modell
+
+*Rettet 2026-12-08 (gjennomgangen av 8.41, AKF9):* FR-101, FR-102, FR-106 og FR-109 er lest mot endringen i `prd.md`. FR-102, FR-106 og FR-109 har ingen tekst som er blitt feil. FR-101 («Aksjesiden har en synlig lenke tilbake til oversikten» og «Aksjesiden har lenken «Markedsoversikt».») og FR-203 («Lenken «Markedsoversikt» tilbake til oversikten (FR-101)») stemmer når man åpner en aksje direkte, men ikke etter Børsometer eller Min liste. Det står som spørsmål til gruppen i spesifikasjonen.
 
 **Kontroll — hva testen ser etter:**
 - Lenkene til aksjesiden fra Markedsoversikt, Børsometer og Min liste sier hvor de kom fra. Lenken øverst på aksjesiden heter «‹ Markedsoversikt», «‹ Børsometer» eller «‹ Min liste» og går dit, med perioden og sorteringen, og knappen for den siden har kanten i stripa

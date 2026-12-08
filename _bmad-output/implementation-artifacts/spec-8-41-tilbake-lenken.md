@@ -2,8 +2,8 @@
 title: 'Story 8.41: Tilbake-lenken sier hvor man kom fra'
 type: 'feature'
 created: '2026-12-08'
-updated: '2026-12-08T19:02'
-status: 'in-progress'
+updated: '2026-12-08T20:29'
+status: 'in-review'
 route: 'dispatch'
 baseline_commit: '57adcfa4'
 context:
@@ -24,6 +24,9 @@ står på `57adcfa4` (`origin/main` da grenen ble laget). Numrene 8.38, 8.39 og
 **Ingenting er bygget. Storyen venter på gruppen:** to av punktene i svaret
 kolliderer med noe gruppen har svart før (spørsmål 1 og 2), og svaret sier at
 da skrives det som spørsmål med forslag, og arbeidet stopper der.
+
+*Rettet 08.12 (gjennomgangen, AKF6):* avsnittet over gjaldt før gruppens svar
+kl. 17:44. Storyen er bygget; se «Det som ble gjort».
 
 *Lagt til 08.12 etter gruppens svar kl. 17:44:* spørsmål 1–10 er svart på, alle som foreslått, og storyen bygges. Instruksjonen fra 03.12 kl. 22:44 om «hvor man kom fra» er lest av den som styrer byggingen: den sier det samme som svaret 08.12, og at hjelpen (`docs/hjelp.md` og hjelpeteksten om knappene) og «Vis meg rundt» følger med. Omvisningen bygges om i 8.37c, så omvisningstekstene røres bare der en test ellers ryker.
 
@@ -298,6 +301,9 @@ nettlesertesten i AK11.
   `test_tilbakelenken_er_markedsoversikt_uten_pil`: låser K1 med den nøyaktige
   lenken, og nekter `←`, `→` og `›` på siden. Etter spørsmål 1 sier den at
   vinkelen bare står i lenken øverst, og får nytt navn.
+  *Rettet 08.12 (gjennomgangen, TH10, AKF6):* testen beholdt navnet, fordi
+  spesifikasjonen for 8.0d viser til det (se «Eldre tester» under «Det som ble
+  gjort»).
 - `tests/test_min_liste.py` 384 og 390: den nøyaktige lenken på aksjesiden og
   på siden uten kurser.
 - `tests/test_app.py` 3542 (`_toppen`) deler siden på `<a class="tilbake"`.
@@ -328,6 +334,11 @@ Bygget 08.12 kl. 17:49–19:02 (`date`), etter gruppens svar kl. 17:44. PR #204 
   ved kortet; linja heter «Sortert på sluttkurs» med liten s; den daterte
   linja i designreglene står med innrykk; og lenkene fra `/` har ikke leddet
   (se avvik 1).
+  *Rettet 08.12 (gjennomgangen, AKF7):* tallet 228 og 17 gjelder testfila slik
+  den var kl. 17:55–18:03. Fila ble endret etterpå, og commiten med testene
+  (`b05faca2`) har fila slik den var etter byggingen, så tallet kan ikke kjøres
+  på nytt fra grenen. Akseptkontrollen anslår at om lag 13, ikke 17, ville
+  bestått uten rettingen; det er ikke kjørt.
 - **Rettingen:** `src/app.py` (`les_fra`, `KomFra`, `FRA_SIDENE`,
   `boersometer_adresse`, `med_fra`, `aksjelenke`, `folglenke`,
   `investorlenke`, `_folg_tilbake`, og `fra` gjennom KI-bryteren, notatene,
@@ -337,9 +348,17 @@ Bygget 08.12 kl. 17:49–19:02 (`date`), etter gruppens svar kl. 17:44. PR #204 
   `boersometer.html`, `_notat.html`, `bekreft_slett_notat.html`, `folg.html`,
   `investorside.html` og `_investorboble.html`. Ingen endring i `hjelp.js`
   eller `stil.css`.
+  *Rettet 08.12 (gjennomgangen):* etter gjennomgangen er også `src/hjelpetekster.py`
+  (M1), `src/historikk.py` (`kod_ledd`), `_perioder.html` og en kommentar i
+  `stil.css` endret; reglene i stilarket er de samme.
 - **Hjelpen:** `docs/hjelp.md` er rettet der teksten sto. `src/hjelpetekster.py`
   har ingen tekst om kanten eller lenken tilbake, så den er ikke endret, og
   omvisningstekstene er ikke rørt.
+  *Rettet 08.12 (gjennomgangen, M1):* `src/hjelpetekster.py` måtte endres:
+  kilden til hjelpeteksten «selskap» var lenken i `index.html` slik den sto før
+  8.41, og `tests/test_hjelpetekster.py` feilet i CI. Kilden er nå
+  `aksjelenke(rad.aksje.symbol)`. I `docs/hjelp.md` står også en setning om
+  «Følg en aksje» ut over teksten i spørsmål 9; se spørsmål 15.
 - **Eldre tester:** de to som låste de gamle svarene, sier den nye regelen:
   `test_tilbakelenken_er_markedsoversikt_uten_pil` (navnet står, fordi
   spesifikasjonen for 8.0d viser til det) og
@@ -386,6 +405,79 @@ Bygget 08.12 kl. 17:49–19:02 (`date`), etter gruppens svar kl. 17:44. PR #204 
 5. **Skjermleseren:** vinkelen står i en `span` med `aria-hidden`, så navnet
    på lenken er navnet på siden. Det sto i AK9 og er bygget slik også på
    «Følg en aksje».
+
+## Gjennomgangen med fire roller (08.12)
+
+Rollene leste head-en `5d90fc62` kl. 19:03–19:12: **0 høye funn, 3 på
+middels og 20 lave**, og to lave som legges fram for gruppen (S1 og S2).
+Ingen av rollene fant åpen videresending, ukodet tekst i siden eller en 500
+gjennom leddet `fra`. CI på `5d90fc62` (run 48125504507) ga et funn til, om
+tiden for pytest, som står som høyt under. Funnene ble rettet av en ny
+byggeagent kl. 19:40–20:30. Testene ble skrevet før rettingene og kjørt mot
+koden før dem: 80 av de nye og endrede testene feilet og 52 besto (de 52 er
+blant annet testene for M2 og M3, som vokter det som alt virket, og
+mutasjonene under viser at de kan feile).
+
+| Funn | Grad | Hva | Utfall |
+|---|---|---|---|
+| M1 (BL1, ECH1, AKF1) | middels | Kilden til hjelpeteksten «selskap» i `src/hjelpetekster.py` var lenken i `index.html` slik den sto før 8.41, så `test_hver_tekst_har_en_kilde_som_finnes` feilet i CI | Rettet: kilden er `aksjelenke(rad.aksje.symbol)`. Testen feilet uten rettingen og består med den. Avtrykkene i `tests/test_docker.py` er regnet ut på nytt |
+| M2 (TH1) | middels | Et bytte med `fra` ble aldri hentet eller postet i testene | Rettet: `TestGjennomgangen::test_et_bytte_med_fra_gaar_hele_veien` følger «Bytt ut» fra `/min-liste?vis=alle&sorter=kurs&orden=stigende`, «Bytt inn» og skjemaet, og sjekker `Location`. Med mutasjonen «`_folg_tilbake` ser bort fra `fra` ved et bytte» feilet testen (svaret gikk til `/min-liste#din-egen-liste`) |
+| M3 (TH2) | middels | «Velg en annen» var ikke testet | Rettet: `test_velg_en_annen_beholder_hvor_man_kom_fra`. Med `href="/folg"` i `folg.html` feilet testen |
+| L1 (BL2, ECH4) | lav | `/folg?bytt=…&fra=%2F` viste «‹ Markedsoversikt», men svaret etter «Bytt inn» gikk til Min liste | Rettet: `_fra_til_folg` er regelen for siden, skjemaet og et avvist forsøk, og `fra=/` er som ingen `fra` også i lenken. `test_et_bytte_med_fra_oversikten_uten_valg_er_som_ingen_fra` feilet før rettingen |
+| L2 (BL3, ECH3, AKF10) | lav | Oversikten og Min liste godtok en dato som ikke finnes i `fra`, Børsometer ikke | Rettet: `_periodeledd_fra` sjekker datoen med `_gyldig_dato`. `test_en_dato_som_ikke_finnes_er_som_ingen_fra` (3) og `…_gir_markedsoversikt_paa_aksjesiden` (2) feilet før rettingen |
+| L3 (ECH2, AKF5) | lav | `_her()` la en ukjent `fra` i panelets skjemaer | Rettet, en liten endring: `_her()` tar ut `fra` når den ikke er kjent eller står to ganger. `test_en_ukjent_verdi_er_som_ingen` hopper ikke lenger over panelet og sjekker at det står i siden; 66 av 66 feilet før rettingen, og `test_fra_to_ganger_er_som_ingen` (2) |
+| L4 (BL4, ECH6) | lav | `_perioder.html` kodet `fra` med Jinjas `urlencode`, som lar `/` stå | Rettet, en liten endring: `historikk.kod_ledd` koder leddet, og `med_fra`, pilene og filteret `ledd` i `_perioder.html` bruker den. `test_fra_er_kodet_likt_i_alle_lenkene` (4) feilet før rettingen |
+| L5 (BL6) | lav | `_kom_fra` og `_folg_tilbake` ble regnet flere ganger, `_tilbake_til_notatene` kodet selv, `scheme` og `fragment` kunne ikke være satt, og `tilbake` til `folg.html` var ubrukt | Rettet: regnet én gang, `med_fra` i notatene, `scheme` og `fragment` tatt bort med en kommentar om hvorfor, og `tilbake` tatt bort (malen brukte den ikke). Ingen ny test: oppførselen er den samme, og testene for V6 og «Følg en aksje» består |
+| L6 (AKF9) | lav | To kommentarer sa det gamle (`stil.css`, `app.py` ved `aktiv="aksje"`) | Rettet. Reglene i stilarket er de samme |
+| L7 (TH3) | lav | De tre lenkene med vinkel i `folg.html` ble bare testet på teksten, og grenen «ingen bransje» ikke i det hele tatt | Rettet: `test_de_tre_lenkene_paa_folg_har_vinkelen_skjult` leser rå HTML i alle tre, også grenen uten bransje (MULTI lagt i testens egen demobase). Vokter det som var bygget |
+| L8 (TH4, AKF4) | lav | Testen som går gjennom malene etter en håndskrevet `/aksje/`-lenke, fantes ikke; L1–L3 ble bare sjekket uten valg; to løkker i `test_aksjesiden_8_20a.py` kunne bli tomme | Rettet: `test_ingen_mal_skriver_en_aksjelenke_selv`, med `folg.html` («Appen følger alt …», S1) som eneste unntak. Prøvd én gang med en håndskrevet lenke i `index.html`: testen feilet, og malen er satt tilbake. `test_fra_markedsoversikt` sjekker L1–L3 i alle parametrene, og de to løkkene har `assert symbolene` |
+| L9 (TH5) | lav | `if nytt:` og `if skjemaene:` kunne hoppe stille over «Lagre notatet» | Rettet: `test_notatskjemaene_nederst` sier at skjemaet står i den ekte versjonen og ikke i demoen, og `_skriv_notat` sjekker at kortet står etterpå |
+| L10 (TH6) | lav | `test_verdien_skrives_aldri_uten_aa_vaere_kodet` kunne ikke feile på `|safe` | Rettet: ny navn, `test_html_i_verdien_avvises_og_staar_ikke_i_siden`, og en ny test, `test_en_gyldig_verdi_med_og_tegn_er_kodet_i_siden`, som leser `&amp;` i de skjulte feltene på aksjesiden og på «Slett notatet?» og prosentkodingen i «Avbryt» |
+| L11 (TH7) | lav | Knappene i stripa ble bare sjekket i demoen og fra oversikten | Rettet: `test_knappene_i_stripa_gaar_alltid_til_siden_uten_valg` går i begge versjonene og fra alle tre sidene |
+| L12 (TH8) | lav | Kombinasjoner uten test | Rettet: notatskjemaet med dagen og `fra`, månedspilene med perioden eller dagen og `fra`, «Slett» der kortet er borte, «Lagre notatet» og «Slett» i panelet med «Avbryt», Børsometer med en dag som ikke kan vises, Min liste med `periode=velg&dag=`, og `test_et_skjema_kan_ikke_sende_til_en_annen_vert` leser siden når svaret er 200 |
+| L13 (TH9, AKF4) | lav | Spesifikasjonen lovet at `hjelp.js` sjekkes med test | Rettet: `test_skriptet_beholder_fra_i_filteret_og_ryddingen` kjører skriptet i Edge uten hode, fanger `history.replaceState` og sjekker at søket, en bransje, «Alle» og ryddingen av `lagret=` beholder `fra`. Besto før rettingene, fordi `hjelp.js` ikke er endret |
+| L14 (TH10) | lav | `test_tilbakelenken_er_markedsoversikt_uten_pil` krever vinkelen, mens spesifikasjonen sa at den fikk nytt navn | Rettet i spesifikasjonen (Rettet-linje under «Eldre tester som må endres»); navnet står |
+| L15 (AKF2) | lav | Linja etter spørsmål 2 sto under 8.41 og ikke under 8.15 i `epics.md` | Rettet: en datert linje under 8.15 |
+| L16 (AKF3) | lav | `EXPERIENCE.md` sa at «Markedsoversikt» alltid har kanten fra aksjesiden, og at veien tilbake er lenken «Markedsoversikt» | Rettet: to Rettet-linjer, som 8.36 og 8.37b |
+| L17 (AKF6) | lav | Spesifikasjonen motsa seg selv | Rettet: Rettet-linjer øverst, under «Det som ikke er slått opp» og under «Eldre tester som må endres». `status` i frontmatter er `in-review`, som storyen står i `sprint-status.yaml` (`review`) |
+| L18 (AKF7) | lav | «228 feilet og 17 besto» kunne ikke etterprøves | Rettet: en Rettet-linje sier hva tallet gjelder. Ikke regnet ut på nytt |
+| L19 (AKF8) | lav | `docs/hjelp.md` hadde en setning om «Følg en aksje» ut over spørsmål 9, og den var upresis | Rettet der teksten står (levende, regel 19): lenken heter «‹ Min liste» fra Min liste og ved et bytte der, ellers «‹ Markedsoversikt», og knappen for siden er oransje. Legges fram som spørsmål 15 |
+| L20 (AKF9) | lav | `epics.md` sa at FR-101, FR-102, FR-106 og FR-109 ikke var lest | Rettet med en Rettet-linje under 8.41 etter at kravene er lest. FR-101 og FR-203 i `prd.md` sier at lenken er «Markedsoversikt» tilbake til oversikten: det er nytt spørsmål 17 (middels) |
+| S1 (BL5) | lav | «Appen følger alt ‹navn›» på «Følg en aksje» er den eneste aksjelenken uten `fra` | Står: spørsmål 11 |
+| S2 (ECH5) | lav | «Dine egne aksjer» under teksten om full liste går alltid til oversikten | Står: spørsmål 12 |
+| CI1 | høy | pytest-jobben i CI ble avbrutt ved `timeout-minutes: 15` på `5d90fc62` (run 48125504507) etter `1 failed, 7623 passed, 101 skipped in 894.96s`; på main tar jobben om lag 12 min 50 s | Rettet: grensen er 25 minutter etter gruppens svar 08.12 kl. 20:02 (se linja under). Kommentaren i `tester.yml` sier det, og testen fra 9.33 som låste 15 minutter for pytest, sier 25 for pytest og 15 for docker |
+
+*Lagt til 08.12 (gruppens svar kl. 20:02, rådet anbefalte det):* «pytest-jobben
+får timeout-minutes: 25 i .github/workflows/tester.yml. Ingen tester gjøres
+raskere nå, så byggeagenten bruker ikke tid på å måle eller endre dem.
+Endringen tas i 8.41, med en datert linje i spesifikasjonen. Da er funnet om
+tiden lukket.» Bare grensen for jobben `pytest` er endret. Før svaret kom, var
+storyfila målt lokalt én gang: 245 bestått på 545,64 s, og de tregeste testene
+tok 4–6 s hver, nettlesertestene ikke mer enn de andre. Den målingen er ikke
+fulgt opp.
+
+### Etter gjennomgangen
+
+- **Storyfila** har 282 tester (52 testfunksjoner).
+- **Kjørt lokalt**, én pytest om gangen: storyfila hel i én kjøring kl.
+  20:11–20:22, 282 bestått på 649,15 s, også nettlesertestene i Edge uten
+  hode. `tests/test_app.py`, `test_docker.py`, `test_hjelpetekster.py`,
+  `test_notatpanel_8_27.py`, `test_notatkortet_8_37b.py`,
+  `test_historikken.py` og `test_grensen_for_macos_jobben_9_33.py` kl.
+  20:22–20:28: 824 bestått og 3 feilet, alle tre avtrykk i `test_docker.py`,
+  fordi `ruff format` hadde endret `app.py` etter at avtrykkene var regnet ut.
+  Rettet i `c2cade9a`, og `test_docker.py` ga så 158 bestått.
+  `test_aksjesiden_8_20a.py`, `test_periodevalget_oversikten.py`,
+  `test_periodevalget_min_liste_boersometer.py`, `test_hjelpetekster.py` og
+  `test_min_liste.py` kl. 20:06: 241 bestått. Hele settet og `--dokumentene`
+  er ikke kjørt lokalt; CI kjører dem.
+- **Mutasjonene** er gjort i arbeidskopien og satt tilbake, og `git diff --
+  src` viste bare rettingene etterpå: M2 (`_folg_tilbake` ser bort fra `fra`
+  ved et bytte), M3 (`href="/folg"` på «Velg en annen») og L8 (en håndskrevet
+  `/aksje/`-lenke i `index.html`). Hver ga en feilende test.
+- **Commitene:** `bb465f5c` (M1), `083caeb5` (testene), `96bf4a53`
+  (rettingene), `0267e695` (grensen i CI), `c2cade9a` (avtrykkene etter
+  formateringen) og føringen i dokumentene.
 
 ## Det som ikke røres
 
@@ -486,6 +578,58 @@ Bygget 08.12 kl. 17:49–19:02 (`date`), etter gruppens svar kl. 17:44. PR #204 
     **Forslag:** ikke her. U142 står åpent i loggen, med fristen den har.
     *Svar 08.12 kl. 17:44 (gruppens svar, rådet anbefalte det):* som foreslått. U142 står åpent i `docs/ux-logg.md`.
 
+*Lagt til 08.12 etter gjennomgangen med fire roller:* spørsmål 11–17. Spørsmål
+17 er på middels og står åpent til gruppen har svart (regel 25). De andre er
+lave. Funnet om tiden i CI er svart på (kl. 20:02) og står i tabellen for
+gjennomgangen.
+
+11. **«Appen følger alt ‹navn›» på «Følg en aksje» (lav, S1).** Navnet er
+    den eneste lenken til en aksje uten `fra` (`folg.html` 45). Fra Min liste,
+    «+ Følg en aksje» og en aksje appen alt følger, gir navnet «‹ Markedsoversikt»
+    på aksjesiden. Utenfor akseptkriteriene. **Forslag:** lenken tar med det
+    «Følg en aksje» kom fra, i 8.38, som har de små tekstene på Følg-siden.
+    **Alternativ:** la det stå.
+12. **«Dine egne aksjer» under teksten om full liste (lav, S2).** Lenken
+    (`folg.html` 39) går alltid til `/#dine-egne-aksjer`, også når man kom fra
+    Min liste. Den sto slik før 8.41. **Forslag:** ta det med i 8.38.
+    **Alternativ:** la det stå.
+13. **Lenkene fra Markedsoversikt uten valg har ikke leddet (lav, avvik 1).**
+    `fra=/` er det samme som ingen `fra`, så lenkene fra forsiden er som før
+    8.41, og resultatet for brukeren er det samme. **Forslag:** la det stå.
+    **Alternativ:** leddet også fra `/`, så alle lenkene fra de tre sidene ser
+    like ut.
+14. **De eldre testene leser siden uten leddet (lav).** 16 eldre testfiler
+    leser siden gjennom `uten_fra` i `tests/conftest.py`, som tar `fra` ut av
+    lenkene til aksjesiden, «Følg en aksje» og investorsiden. De testene sier
+    derfor ingenting om `fra`; det gjør storyfila. **Forslag:** la det stå.
+    **Alternativ:** skriv påstandene i de eldre testene om med leddet.
+15. **Setningen om «Følg en aksje» i hjelpen (lav, L19).** `docs/hjelp.md`
+    har en setning ut over de tre gruppen svarte på i spørsmål 9, skrevet fordi
+    instruksjonen 03.12 kl. 22:44 sier at hjelpen følger med. Etter
+    gjennomgangen lyder den: «På «Følg en aksje» heter lenken nederst «‹ Min
+    liste» når du kom fra Min liste eller bytter ut en aksje der, og ellers
+    «‹ Markedsoversikt». Den går tilbake dit med perioden og sorteringen du
+    hadde, og knappen for den siden er oransje øverst.» **Forslag:** la den
+    stå. **Alternativ:** ta den bort, så hjelpen bare har de tre setningene.
+16. **«Bytt ut» med en `fra` skrevet for hånd fra oversikten (lav).** Ingen
+    lenke i appen gir et bytte med `fra` fra oversikten, men en adresse som
+    `/folg?bytt=…&fra=%2F%3Fvis%3Dmin` gir «‹ Markedsoversikt», og svaret etter
+    «Bytt inn» går dit. Uten `fra`, og med `fra=/` (L1), går et bytte til Min
+    liste. **Forslag:** la det stå; adressen gjelder bare den som skriver den
+    selv. **Alternativ:** et bytte går alltid tilbake til Min liste.
+17. **FR-101 og FR-203 i `prd.md` (middels).** FR-101 sier «Aksjesiden har en
+    synlig lenke tilbake til oversikten» og «Aksjesiden har lenken
+    «Markedsoversikt».», og FR-203 sier «Lenken «Markedsoversikt» tilbake til
+    oversikten (FR-101)». Etter 8.41 stemmer det bare når man åpner en aksje
+    direkte; fra Børsometer og Min liste heter lenken «‹ Børsometer» og «‹ Min
+    liste» og går dit. FR-102, FR-106 og FR-109 har ingen tekst som er blitt
+    feil. `prd.md` er levende (regel 19), og en endring i et krav føres som en
+    datert linje i `prd-endringslogg.md` under «Endringer etter 12.11».
+    **Forslag:** rett FR-101 og FR-203 der de står, til at lenken øverst sier
+    siden man kom fra, Markedsoversikt, Børsometer eller Min liste, og går dit,
+    og før en datert linje i endringsloggen, i 8.41 før flettingen.
+    **Alternativ:** la kravet stå og før avviket bare i endringsloggen.
+
 ## Det som ikke er slått opp
 
 - **Instruksjonen om «hvor man kom fra» fra 03.12** (kl. 22:03–22:46).
@@ -505,6 +649,12 @@ Bygget 08.12 kl. 17:49–19:02 (`date`), etter gruppens svar kl. 17:44. PR #204 
 - Ingenting er kjørt i nettleseren, og ingen test er kjørt ut over
   dokumenttestene for føringen.
 
+*Rettet 08.12 (gjennomgangen, AKF6):* lista over gjaldt da spesifikasjonen ble
+skrevet. Instruksjonen fra 03.12 er lest av den som styrer byggingen (linja
+etter svaret kl. 17:44 øverst). Testene og nettlesertesten er kjørt; se «Det
+som ble gjort» og «Gjennomgangen med fire roller». FR-101, FR-102, FR-106 og
+FR-109 er lest mot endringen etter gjennomgangen; se spørsmål 17.
+
 ## Grenser
 
 - Arbeidet skjer i worktreen `G74-lund-osen-8-41`. Hovedmappa står med vilje
@@ -523,5 +673,5 @@ Bygget 08.12 kl. 17:49–19:02 (`date`), etter gruppens svar kl. 17:44. PR #204 
 - [x] Avtrykkene i `tests/test_docker.py` er regnet på nytt (bildene tas etter 8.37c)
 - [x] `ruff check` og `ruff format --check` er grønne (`tests/test_ruff.py` besto)
 - [ ] `uv run pytest` og `uv run pytest --dokumentene` er grønne (ikke kjørt lokalt; CI kjører hele settet)
-- [ ] Gjennomgangen med fire roller er tatt
+- [x] Gjennomgangen med fire roller er tatt, og funnene er rettet (spørsmål 17, middels, står åpent)
 - [ ] CI er grønn, og PR-en er flettet låst til head-en, før 8.37c
