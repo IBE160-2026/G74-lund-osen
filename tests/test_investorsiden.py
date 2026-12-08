@@ -78,7 +78,12 @@ def ekte_base():
 @pytest.fixture(scope="module")
 def demomal(tmp_path_factory):
     sti = tmp_path_factory.mktemp("demomal") / "demo.db"
-    demo.lag_demobase(sti, skriv=lambda _: None)
+    # Story 8.35: demoen har ingen aksje uten kurser fra start. Testene her
+    # prøver også raden, ruta og siden for en aksje uten kurser, så basen
+    # lages med Matfjord Merkevarer uten, som den var til 8.35.
+    from demoen_i_testene import lag_demobase_uten_kurser
+
+    lag_demobase_uten_kurser(sti)
     return sti
 
 

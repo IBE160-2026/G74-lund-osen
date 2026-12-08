@@ -21,7 +21,7 @@ skjevhet, og retningen forklares med +1 og -1 (FR-704, rettet 13.10).
 
 from dataclasses import dataclass
 
-from demo import DEMOUNIVERS, SLUTTDATO, UTEN_KURSER
+from demo import SLUTTDATO
 from markedsoversikt import RETNINGSVISNING, UKJENT_RETNING, UTEN_DATA_TEKST, grensen_som_tekst
 from perioder import UKEDAGER
 from signalberegning import (
@@ -34,7 +34,7 @@ from signalberegning import (
     nodvendige_dager,
 )
 from tallformat import HARDT_MELLOMROM, tall
-from valg import INDEKSKALL, KALL_PER_AKSJE, KVOTE
+from valg import FULL, INDEKSKALL, KALL_PER_AKSJE, KVOTE
 
 # Kildene, som stier fra roten av repoet.
 PRD = "_bmad-output/planning-artifacts/prds/prd-G74-lund-osen-2026-09-20/prd.md"
@@ -150,8 +150,7 @@ def _grensene(m: Parametre) -> str:
 
 
 # Story 8.26 (gruppens ønske 11.11 kl. 19:51, tillegg 8): hvorfor en aksje
-# står med «ingen kurser ennå», likt overalt der det står, og i demoen
-# navnet på aksjen som med vilje er uten kurser, fra demodataene.
+# står med «ingen kurser ennå», likt overalt der det står.
 # Story 8.26 (gruppens svar 12.11 kl. 10:16, spørsmål 10, tillegg 22): ikke
 # «nettopp er lagt til og venter på hentingen», fordi en aksje som venter,
 # står med «venter på henting». Det som skjer ved neste henting, er
@@ -160,10 +159,9 @@ UTEN_KURSER_HVORFOR = (
     "EODHD har ikke gitt kurser for aksjen. Gir EODHD ingen kurser ved neste henting heller, "
     "slutter appen å følge en aksje du har valgt selv."
 )
-DEMO_UTEN_KURSER = (
-    f"I demoen er {next(a.navn for a in DEMOUNIVERS if a.symbol == UTEN_KURSER)} med vilje uten kurser, "
-    "så du ser hvordan det ser ut."
-)
+# Story 8.35 (gruppens svar 07.12 kl. 01:12): demoen har ingen aksje uten
+# kurser fra start, så setningen «I demoen er Matfjord Merkevarer med vilje
+# uten kurser …» (DEMO_UTEN_KURSER, tillegg 8 i 8.26) er tatt ut.
 
 # Story 8.26 (tillegg 7): styrkene under terskelen, «0 eller 1», regnet av
 # Parametre så ordene følger terskelen.
@@ -438,8 +436,6 @@ def hjelpetekster(p: Parametre = STANDARD) -> dict[str, Hjelpetekst]:
         # dagen kursene slutter.
         "foerste_knapp": Hjelpetekst("", FOERSTE_KNAPP, ((PERIODER, "def foerste_knapp("),)),
         "foerste_knapp_demo": Hjelpetekst("", DEMO_FOERSTE_KNAPP, (("src/demo.py", "SLUTTDATO = date(2026, 10, 9)"),)),
-        # Story 8.26 (tillegg 8): bare i demoen, med navnet fra demodataene.
-        "uten_data_demo": Hjelpetekst("", DEMO_UTEN_KURSER, (("src/demo.py", 'UTEN_KURSER = "MTFJ"'),)),
         # Story 8.26 (gruppens svar 11.11 kl. 19:48, tillegg 7): det som ikke
         # er merket, med de samme ordene på alle sidene. Rammen på
         # børsometeret, ringen rundt tallet på oversikten, i Min liste og på
@@ -922,6 +918,23 @@ NOTATSTEGET = (
 )
 NOTATSTEGET_DEMO = NOTATSTEGET.removesuffix(".") + ", i demoen til den startes på nytt."
 
+# Story 8.35 (gruppens svar 07.12 kl. 01:12 og 01:35): demoen starter med
+# TAK aksjer, så «Følg en aksje» viser at lista er full. Gruppens svar 07.12
+# kl. 21:00: én tekst overalt. Når lista er full, har steget teksten siden
+# viser, valg.FULL, i begge versjonene, og ingen egen variant for demoen.
+FOLG_STEGET = "Her velger du en aksje fra Oslo Børs som appen skal hente og vurdere."
+FOLG_STEGET_FULL = f"{FOLG_STEGET} {FULL}"
+
+# Story 8.35 (gruppens svar 07.12 kl. 20:55, spørsmål 2): i demoen er teksten
+# om dagen og noen av tekstene om en aksje skrevet for hånd, så hjelpen og
+# steget «Børsdagen kort fortalt» får denne setningen der. Bare i demoen.
+# Gruppens svar 07.12 kl. 23:17 (spørsmål 12 i spesifikasjonen): hjelpen bak
+# «?» ved «Signalet forklart» har den også i demoen (aksje.html), med et
+# unntak fra grensen på 60 ord for det vinduet i demoen; med setningen har
+# det 64. Steget «Signalet forklart» har den ikke: med setningen får steget
+# 59 ord, over grensen på 50 (svaret 11.11 kl. 22:09).
+DEMO_FOR_HAAND = "I demoen er noen av tekstene skrevet for hånd, og merket slik."
+
 # Story 9.18 (HE17, gruppens svar 17.11 kl. 13:03–13:33): et steg om notatene
 # ved notatfeltet på aksjesiden og et ved notatene i Min liste, med de samme
 # ordene som under «Notater» i Innstillinger (innstillinger.html), uten
@@ -949,12 +962,18 @@ class Steg:
     ogsaa: str = ""
 
 
-def rundturer(p: Parametre = STANDARD, *, notater: bool = True, demo: bool = False) -> dict[str, tuple[Steg, ...]]:
+def rundturer(
+    p: Parametre = STANDARD, *, notater: bool = True, demo: bool = False, full: bool = False
+) -> dict[str, tuple[Steg, ...]]:
     """Stegene for hver side, med tallene fra p. Nøkkelen er siden, som
     malene gir til makroen i _rundtur.html. Story 8.27: notater er bryteren
     «Notater», og demo gir steget for «Mine notater» linja om demoen. demo er
     også sann i demoen, som ikke henter (story 8.19, spørsmål 8), så steget om
-    dagen på oversikten er ulikt."""
+    dagen på oversikten er ulikt. Story 8.35: i demoen har steget «Børsdagen
+    kort fortalt», og ikke steget «Signalet forklart» (gruppens svar 07.12
+    kl. 23:17), setningen om tekstene skrevet for hånd, og full er sann når
+    appen følger TAK aksjer, så steget «Følg en aksje» har teksten siden viser."""
+    for_haand = f" {DEMO_FOR_HAAND}" if demo else ""
     ma = _vis(p.ma_vindu, "heltall")
     volatilitet = _vis(p.volatilitet_vindu, "heltall")
     volum = _vis(p.volum_vindu, "heltall")
@@ -990,7 +1009,7 @@ def rundturer(p: Parametre = STANDARD, *, notater: bool = True, demo: bool = Fal
             Steg("slik-leser", "Slik leser du tabellen", "Fargene, strekene og merkene forklart."),
             # Story 8.26 (gruppens svar 11.11 kl. 22:20, tillegg 20): KI-teksten,
             # bare når delen vises (anker finnes bare da).
-            Steg("boersdagen-kort-fortalt", "Børsdagen kort fortalt", KI_STEGET),
+            Steg("boersdagen-kort-fortalt", "Børsdagen kort fortalt", KI_STEGET + for_haand),
         ),
         "min_liste": (
             # Story 8.36 (gruppens svar 05.12 kl. 23:23): delen har «Alle / Min
@@ -1070,9 +1089,7 @@ def rundturer(p: Parametre = STANDARD, *, notater: bool = True, demo: bool = Fal
             ),
         ),
         "folg": (
-            Steg(
-                "folg-tittel", "Følg en aksje", "Her velger du en aksje fra Oslo Børs som appen skal hente og vurdere."
-            ),
+            Steg("folg-tittel", "Følg en aksje", FOLG_STEGET_FULL if full else FOLG_STEGET),
             # Story 9.25 (E5): «ticker», som søkefeltet og FR-415.
             Steg("q", "Søk", "Skriv navnet eller tickeren for å finne aksjen."),
         ),
@@ -1108,12 +1125,14 @@ GJENTATT_I_OMVISNINGEN = frozenset(
 )
 
 
-def omvisningen(p: Parametre = STANDARD, *, notater: bool = True, demo: bool = False) -> list[dict[str, str]]:
+def omvisningen(
+    p: Parametre = STANDARD, *, notater: bool = True, demo: bool = False, full: bool = False
+) -> list[dict[str, str]]:
     """Stegene i omvisningen, i rekkefølgen sidene står i OMVISNINGEN_SIDER,
     med de samme tekstene som «Vis meg rundt», uten stegene som gjentar en
     side før (GJENTATT_I_OMVISNINGEN). Skriptet i hjelp.js leser dem fra
-    rammen. notater og demo som i rundturer."""
-    sider = rundturer(p, notater=notater, demo=demo)
+    rammen. notater, demo og full som i rundturer."""
+    sider = rundturer(p, notater=notater, demo=demo, full=full)
     return [
         {"side": side, "anker": s.anker, "tittel": s.tittel, "tekst": s.tekst, "ogsaa": s.ogsaa}
         for side in OMVISNINGEN_SIDER

@@ -62,8 +62,9 @@ def vurderingene(uten_ki):
     """Det demoen vurderer paa siste demodag, per symbol."""
     tilkobling = sqlite3.connect(uten_ki)
     try:
-        lager = SqliteVurderingslager(tilkobling, demo._klokke_for(demo.SLUTTDATO), demo.DEMOUNIVERS)
-        return {a.symbol: lager.les(a.symbol, demo.SLUTTDATO) for a in demo.DEMOUNIVERS}
+        # Story 8.35: lista demoen starter med, de 15 og de tre egne.
+        lager = SqliteVurderingslager(tilkobling, demo._klokke_for(demo.SLUTTDATO), demo.DEMOLISTA)
+        return {a.symbol: lager.les(a.symbol, demo.SLUTTDATO) for a in demo.DEMOLISTA}
     finally:
         tilkobling.close()
 
@@ -74,7 +75,7 @@ def dagene(uten_ki, vurderingene):
     demodag, regnet fra kursene, indeksen og vurderingene i demobasen."""
     tilkobling = sqlite3.connect(uten_ki)
     try:
-        lista = demo.DEMOUNIVERS
+        lista = demo.DEMOLISTA
         lager = SqliteVurderingslager(tilkobling, demo._klokke_for(demo.SLUTTDATO), lista)
         kurser = SqliteKurslager(tilkobling, lista)
         serier = {a.symbol: kurser.serie(a.symbol) for a in lista}
@@ -133,13 +134,14 @@ class TestFila:
 
     def test_en_rad_per_aksje_med_vurdering_og_ingen_for_en_grunn(self, radene, vurderingene):
         """Ville feilet hvis en aksje med en vurdering manglet raden, eller en
-        aksje med en grunn (VRDS og MTFJ) fikk en."""
+        aksje med en grunn (VRDS) fikk en. Story 8.35: Matfjord Merkevarer har
+        kurser og en rad, som de tre egne."""
         med_vurdering = {s for s, v in vurderingene.items() if isinstance(v, Vurdering)}
         symbolene = [r.emne.symbol for r in radene]
         assert len(symbolene) == len(set(symbolene)) == len(med_vurdering)
         assert set(symbolene) == med_vurdering
-        for symbol in (demo.NYLIG_NOTERT, demo.UTEN_KURSER):
-            assert not isinstance(vurderingene[symbol], Vurdering) and symbol not in symbolene
+        assert len(symbolene) == 17
+        assert not isinstance(vurderingene[demo.NYLIG_NOTERT], Vurdering) and demo.NYLIG_NOTERT not in symbolene
 
     def test_hver_tekst_demoen_viser_bestaar_kontrollen_slik_den_er_naa(self, radene):
         """FR-603: kontrollen kjoeres paa nytt paa hver tekst som er merket
@@ -160,14 +162,18 @@ class TestFila:
         modell-ID-en, seed, temperaturen, maskinvaren eller Ollama-versjonen.
         Story 10.10 (spoersmaal 6): en eksempeltekst uten modell har
         modellnavnet «eksempeltekst» og ingen av feltene om kjoeringen, saa
-        den aldri ser ut som Gemma."""
+        den aldri ser ut som Gemma. Story 8.35: det samme for en tekst skrevet
+        for hånd (kilogg.SKREVET_FOR_HAAND), som siden ikke merker «Laget av
+        KI»."""
         from ki_eksempel import MODELLNAVN
         from ki_lokal import MODELL, SEED, TEMPERATUR
+        from kilogg import SKREVET_FOR_HAAND
 
+        assert {r.modell for r in radene} == {MODELL, SKREVET_FOR_HAAND}
         for rad in radene:
-            assert rad.tjeneste == LOKAL and rad.modell in (MODELL, MODELLNAVN), rad.emne.symbol
+            assert rad.tjeneste == LOKAL and rad.modell in (MODELL, MODELLNAVN, SKREVET_FOR_HAAND), rad.emne.symbol
             assert rad.promptversjon == PROMPTVERSJON, rad.emne.symbol
-            if rad.modell == MODELLNAVN:
+            if rad.modell in (MODELLNAVN, SKREVET_FOR_HAAND):
                 assert rad.modell_id is rad.seed is rad.temperatur is rad.maskinvare is rad.ollama_versjon is None, (
                     rad.emne.symbol
                 )
@@ -331,16 +337,26 @@ class TestAksjesiden:
     def test_viser_teksten_med_merket_og_modellinja(self, klient, radene):
         """Uten Ollama og uten nett viser aksjesiden i demoen teksten med
         «Laget av KI» og modellen. Ville feilet hvis demobasen ikke hadde
-        radene, eller siden ikke viste dem."""
+        radene, eller siden ikke viste dem. Story 8.35: hver av de 17 radene
+        vises, og en tekst skrevet for hånd har sitt eget merke og ingen
+        linje med modellen."""
+        from ki_visning import MERKE_FOR_HAAND
+        from kilogg import SKREVET_FOR_HAAND
+
         demo.lag_demobase(demo_sti(), skriv=lambda _: None)
-        rad = next(r for r in radene if r.besto)
-        side = klient.get(f"/aksje/{rad.emne.symbol}").data.decode("utf-8")
-        assert "Eksempeltall" in side
-        assert f'<p class="ki-tekst">{ki_tekst(rad.tekst)}</p>' in side
-        # Story 8.20a (del D, spørsmål 11 i 8.20): «Laget av KI» over teksten og
-        # modellen i en liten linje under, og navnene på sjekkene fete (U88).
-        assert "Laget av KI." in side
-        assert f'<p class="modell">Modell: {rad.modell}, {rad.tjeneste}</p>' in side
+        assert all(r.besto for r in radene)
+        for rad in radene:
+            side = klient.get(f"/aksje/{rad.emne.symbol}").data.decode("utf-8")
+            assert "Eksempeltall" in side
+            assert f'<p class="ki-tekst">{ki_tekst(rad.tekst)}</p>' in side, rad.emne.symbol
+            if rad.modell == SKREVET_FOR_HAAND:
+                assert MERKE_FOR_HAAND in side and '<p class="modell">' not in side, rad.emne.symbol
+                assert '<p class="merke-ki">Laget av KI.' not in side, rad.emne.symbol
+                continue
+            # Story 8.20a (del D, spørsmål 11 i 8.20): «Laget av KI» over teksten og
+            # modellen i en liten linje under, og navnene på sjekkene fete (U88).
+            assert '<p class="merke-ki">Laget av KI.' in side, rad.emne.symbol
+            assert f'<p class="modell">Modell: {rad.modell}, {rad.tjeneste}</p>' in side
 
     def test_en_tekst_som_ikke_besto_vises_ikke(self, klient, radene, monkeypatch):
         """FR-604 (gjennomgangen, BH10 og ECH2): lages tekstene paa nytt, og
@@ -401,8 +417,8 @@ class TestAksjesiden:
         for rad in radene:
             bildet, _ = dagene[rad.emne.symbol]
             side = klient.get(f"/aksje/{rad.emne.symbol}").data.decode("utf-8")
-            # Story 8.23 (tillegg 2): med antallet aksjer i lista den dagen, de 15 i demoen.
-            forventet = setning_om_samme_dag(bildet, len(demo.DEMOUNIVERS))
+            # Story 8.23 (tillegg 2): med antallet aksjer i lista den dagen, de 18 i demoen (8.35).
+            forventet = setning_om_samme_dag(bildet, len(demo.DEMOLISTA))
             assert f'<p class="samme-dag">{escape(forventet)}</p>' in side, rad.emne.symbol
             assert rad.grunnlag.get("hovedindeksen") == bildet.hovedindeksen, rad.emne.symbol
             # Gjennomgangen (BH12, VG2): ogsaa aksjen.
@@ -416,8 +432,8 @@ class TestAksjesiden:
         from collections import Counter
 
         demo.lag_demobase(demo_sti(), skriv=lambda _: None)
-        antall = Counter(a.sektor for a in demo.DEMOUNIVERS)
-        alene = {a.symbol for a in demo.DEMOUNIVERS if antall[a.sektor] < 2}
+        antall = Counter(a.sektor for a in demo.DEMOLISTA)
+        alene = {a.symbol for a in demo.DEMOLISTA if antall[a.sektor] < 2}
         assert alene == {"VRDS", "SGNT", "MTFJ"}
         assert "BRFE" in dagene and alene & set(dagene)
         for symbol, (bildet, _) in dagene.items():

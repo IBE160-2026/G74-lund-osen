@@ -400,10 +400,12 @@ class TestSidene:
     def test_stjernen_er_en_knapp_med_aria_pressed_og_navnet(self, demo):
         """Ville feilet hvis stjernen bare var et tegn, eller skjermleseren
         ikke hørte hvilken aksje den gjelder og om den er merket."""
-        html = demo.get("/").data.decode("utf-8")
+        # Story 8.35: tabellen over «Dine egne aksjer», som i demoen har de tre egne.
+        html = demo.get("/").data.decode("utf-8").split('id="dine-egne-aksjer"', 1)[0]
         celler = re.findall(r'<td class="selskap">(.*?)</td>', html, re.S)
-        # Story 8.2a, b (U23): Matfjord Merkevarer har ingen kurser, men en rad.
-        assert len(celler) == 15
+        # Story 8.2a, b (U23): en aksje uten kurser har også en rad.
+        # Story 8.35: 18 aksjer i demoen, alle med kurser.
+        assert len(celler) == 18
         for celle in celler:
             navn = re.search(r'<a href="/aksje/[A-Z0-9]+">([^<]+)</a>', celle).group(1)
             assert celle.index("stjerneknapp") < celle.index('<a href="/aksje/')
@@ -417,7 +419,8 @@ class TestSidene:
         """FR-101: stjernen står i cellen for Selskap, så tabellen har fem
         kolonner. Ville feilet med en egen kolonne for stjernen."""
         for adresse in ("/", "/min-liste"):
-            html = demo.get(adresse).data.decode("utf-8")
+            # Story 8.35: tabellen over «Dine egne aksjer», som har sine egne rader.
+            html = demo.get(adresse).data.decode("utf-8").split('id="dine-egne-aksjer"', 1)[0]
             thead = html.split("<thead>", 1)[1].split("</thead>", 1)[0]
             assert thead.count("<th") == 5
             assert '<span class="under">★ = Min liste</span></th>' in thead.split("</th>", 1)[0] + "</th>"
@@ -437,7 +440,7 @@ class TestSidene:
         assert html.count("<h1") == 1
         assert "Stjernen foran et selskap legger aksjen i Min liste" in html
         assert "koster ingen API-kall" in html
-        assert re.search(r'Alle <span class="antall">15</span>', html)
+        assert re.search(r'Alle <span class="antall">18</span>', html)
         assert re.search(r'aria-current="true">Min liste <span class="antall">5</span>', html)
         assert "<title>Min liste — OSE Signal</title>" in html
 

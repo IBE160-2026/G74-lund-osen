@@ -37,6 +37,11 @@ def mal(tmp_path_factory):
     """Demobasen uten eksemplene, så testene begynner uten notater."""
     sti = tmp_path_factory.mktemp("panelmal") / "demo.db"
     demo.lag_demobase(sti, skriv=lambda _: None)
+    # Story 8.35: demoen starter med 18 aksjer, som er taket. «Følg en aksje»
+    # har «Vis meg rundt» bare når søket står, så en av de egne fjernes først.
+    from demoen_i_testene import gjoer_plass
+
+    gjoer_plass(sti)
     c = sqlite3.connect(sti)
     c.execute("DELETE FROM notat")
     c.commit()

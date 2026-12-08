@@ -1,7 +1,8 @@
 """Demoversjonen - story 3.4, FR-411.
 
-Lager demobasen data/db/demo.db med 15 oppdiktede selskaper, kurser etter
-regelen under, og en vurdering per aksje og boersdag fra STARTDAG. Kommandoen gjoer ingen
+Lager demobasen data/db/demo.db med 18 oppdiktede selskaper (story 8.35: de
+15 i DEMOUNIVERS og de tre egne i EGNE_I_DEMOEN), kurser etter regelen
+under, og en vurdering per aksje og boersdag fra STARTDAG. Kommandoen gjoer ingen
 nettkall, leser ingen noekkel og importerer verken requests, eodhd eller
 fetch_prices.
 
@@ -10,7 +11,7 @@ fetch_prices.
 Regelen for kursene (spesifikasjonen til 3.4, Boundaries):
 - 195 handelsdager fra 2026-01-02 til SLUTTDATO, fredag 2026-10-09, etter
   boersdag.er_boersdag. Kalenderen dekker 2026.
-- Hver aksje har sitt eget frø, FROE * 100 + nummeret i DEMOUNIVERS, og sin
+- Hver aksje har sitt eget frø, FROE * 100 + nummeret i DEMOLISTA, og sin
   egen random.Random. Python lover bare at random() gir samme rekke med samme
   frø paa tvers av versjoner, saa normalfordelingen lages her med Box-Muller
   paa random(), ikke med gauss() eller normalvariate().
@@ -30,12 +31,15 @@ Regelen for kursene (spesifikasjonen til 3.4, Boundaries):
   ganger gir 2 groenne og 1 roed, og Lastfjord Container +2,5 % med vanlig
   volum gir 1 groenn og 2 graa. Tallene fra froeet trekkes ogsaa den dagen, og
   de andre dagene og de andre aksjene er som foer. Ingen av de tre er
-  SKILLER_SEG_UT, NYLIG_NOTERT eller UTEN_KURSER.
-- Varde Systemer har bare de siste 30 dagene (nylig notert), og Matfjord
-  Merkevarer har ingen kurser. Da viser sidene ogsaa «signalet kunne ikke
-  regnes», «Trenger 51 dager» og «Uten data». (En aksje uten siste dag ble
-  tatt ut 10.10: den flyttet datoen over tabellen til dagen foer, se Spec
-  Change Log i spesifikasjonen.)
+  SKILLER_SEG_UT eller NYLIG_NOTERT.
+- Varde Systemer har bare de siste 30 dagene (nylig notert). Da viser sidene
+  ogsaa «signalet kunne ikke regnes» og «Trenger 51 dager». (En aksje uten
+  siste dag ble tatt ut 10.10: den flyttet datoen over tabellen til dagen
+  foer, se Spec Change Log i spesifikasjonen.)
+- Story 8.35 (gruppens svar 07.12 kl. 01:12): ingen aksje er uten kurser fra
+  start. Matfjord Merkevarer, som til 8.35 var uten kurser med vilje, har
+  serien frøet sitt alltid har trukket, og de tre egne har hver sin, med
+  numrene 15-17, saa seriene til de 15 er som foer.
 
 Vurderingene: for hver boersdag og hver aksje er raden det vurder() gir for
 serien fram til dagen, skrevet med SqliteVurderingslager.skriv uendret og
@@ -52,10 +56,18 @@ med gammel_demobase, og webserveren ber om at den lages paa nytt.
 
 Hovedindeksen (story 2.8, PR 1): DEMOINDEKS, «Demoindeksen», er oppdiktet,
 som selskapene. Den starter paa INDEKS_START, og dagens endring er snittet av
-endringen i justert sluttkurs for demoaksjene som har kurs baade dagen foer og
-dagen, saa indeksen foelger demoaksjene. Den har en rad for hver demodag og
+endringen i justert sluttkurs for de 15 i DEMOUNIVERS som har kurs baade dagen
+foer og dagen, saa indeksen foelger demoaksjene. Story 8.35 (gruppens svar
+07.12 kl. 08:45): de tre egne er ikke med i indeksen, saa eksempeltekstene
+for de 13 staar. Den har en rad for hver demodag og
 lagres med SqliteIndekslager i tabellen indeks, ikke i aksje eller kurs, saa
-«x av N» ikke teller den. Volumet er summen av volumet for aksjene med kurs.
+«x av N» ikke teller den. Volumet er summen av volumet for de 15 med kurs.
+
+De egne (story 8.35): de tre i EGNE_I_DEMOEN staar i aksje med inn satt til
+FOERSTE_DAG, og hver har et oenske om aa foelge som er tatt i bruk samme dag,
+slik hentingen etterlater det i den ekte versjonen (valg.ta_i_bruk). Da er de
+«Egen» paa sidene og staar under «Dine egne aksjer» som «Hentet», og lista er
+full (valg.TAK). Ingen oensker venter.
 
 Min liste (story 8.3, gruppens svar 19.10 kl. 10:29): demoen starter med
 fem merket, MERKET_I_DEMOEN, tre fra «Skilte seg ut» og to fra «Øvrige
@@ -63,7 +75,11 @@ aksjer» paa SLUTTDATO, saa begge delene av tabellen synes i lista. Den ekte
 basen starter med en tom liste.
 
 KI-tekstene (story 3.4b): radene for siste demodag ligger ferdige i
-src/demo_ki_tekster.json, laget én gang med Gemma (demo_ki.py). Kommandoen
+src/demo_ki_tekster.json, 13 laget én gang med Gemma (demo_ki.py). Story 8.35
+(gruppens svar 07.12 kl. 01:25 og 08:45): radene for Matfjord Merkevarer og
+de tre egne, og teksten om dagen, er skrevet for haand i de faste
+setningsformene, med modellnavnet kilogg.SKREVET_FOR_HAAND, saa siden ikke
+sier «Laget av KI» om dem. Kommandoen
 leser fila og skriver radene i KI-loggen med klokka stilt paa SLUTTDATO, saa
 aksjesiden viser KI-teksten uten Ollama og uten nett.
 
@@ -137,6 +153,18 @@ DEMOUNIVERS: tuple[Aksje, ...] = (
     Aksje("MTFJ", "MTFJ.OL", "Matfjord Merkevarer", "Konsum"),
 )
 
+# Story 8.35 (gruppens svar 07.12 kl. 01:12, 01:25 og 08:45): demoen starter
+# med 18 aksjer, som er taket (valg.TAK): de 15 og tre egne. De tre står også
+# i DEMOBOERSEN, med bransjen fra ferdige_lister.DEMOBRANSJE.
+EGNE_I_DEMOEN: tuple[Aksje, ...] = (
+    Aksje("HAVR", "HAVR.OL", "Havrand Shipping", "Shipping"),
+    Aksje("HVLK", "HVLK.OL", "Havlys Kraft", "Kraft"),
+    Aksje("BRKR", "BRKR.OL", "Breivik Kraft", "Kraft"),
+)
+# Lista demoen starter med. DEMOUNIVERS er fortsatt de 15: demoindeksen
+# regnes av dem, og sidene i investorsider.py gjelder dem.
+DEMOLISTA: tuple[Aksje, ...] = (*DEMOUNIVERS, *EGNE_I_DEMOEN)
+
 # Oppdiktet, som selskapene. Ikke sjekket mot lista hos Euronext ennå
 # (spesifikasjonen 2.8a, «Valgene i PR 1»).
 DEMOINDEKS = Indeks("DEMIX", "DEMIX.OL", "Demoindeksen")
@@ -175,7 +203,6 @@ DEMOMAALT = {
 }
 
 NYLIG_NOTERT = "VRDS"
-UTEN_KURSER = "MTFJ"
 SKILLER_SEG_UT = "BRFE"
 
 # Story 8.3: de fem som er merket i Min liste naar demoen starter. BRFE, KVST
@@ -230,9 +257,11 @@ SEKTOR = {
     "Telekom": (0.0, 0.010),
     "Sjømat": (0.0002, 0.017),
     "Konsum": (0.0001, 0.009),
+    # Story 8.35: to av de tre egne.
+    "Kraft": (0.0002, 0.014),
 }
 
-# Startkurs og volumnivaa per aksje, i samme rekkefoelge som DEMOUNIVERS.
+# Startkurs og volumnivaa per aksje, i samme rekkefoelge som DEMOLISTA.
 START = (
     (212.0, 3_200_000),
     (148.5, 1_100_000),
@@ -249,7 +278,14 @@ START = (
     (226.0, 800_000),
     (79.4, 500_000),
     (102.0, 300_000),
+    # Story 8.35: de tre egne. Oppdiktet, som de andre, og satt slik at
+    # medianen av kurs ganger volum ligger over grensen for «Utenfor
+    # målingen» (valg.GRENSE_MNOK).
+    (64.0, 1_400_000),
+    (94.5, 900_000),
+    (137.0, 450_000),
 )
+assert len(START) == len(DEMOLISTA)
 
 
 def handelsdager() -> list[date]:
@@ -292,13 +328,12 @@ def serie(nummer: int, aksje: Aksje, dager: list[date]) -> list[Kursrad]:
         rader.append(Kursrad(dato=dag, slutt=slutt, justert_slutt=slutt, volum=int(round(volum))))
     if aksje.symbol == NYLIG_NOTERT:
         rader = rader[-NYLIG_NOTERT_DAGER:]
-    elif aksje.symbol == UTEN_KURSER:
-        rader = []
     return rader
 
 
 def indeksserie(serier: dict[str, list[Kursrad]], dager: list[date]) -> list[Kursrad]:
-    """Demoindeksen etter regelen i modulens docstring, en rad per dag."""
+    """Demoindeksen etter regelen i modulens docstring, en rad per dag, av
+    seriene den faar. Story 8.35: _bygg gir den bare de 15 i DEMOUNIVERS."""
     paa_dag = {symbol: {r.dato: r for r in rader} for symbol, rader in serier.items()}
     nivaa, rader = INDEKS_START, []
     for i, dag in enumerate(dager):
@@ -387,7 +422,7 @@ def lag_demobase(sti: Path, skriv=print, med_ki: bool = True) -> None:
     os.replace(ny, sti)
     dager = handelsdager()
     skriv(
-        f"Laget {sti.name}: {len(DEMOUNIVERS)} oppdiktede selskaper, "
+        f"Laget {sti.name}: {len(DEMOLISTA)} oppdiktede selskaper, "
         f"{len(dager)} handelsdager fra {dager[0]} til {dager[-1]}. Eksempeltall, "
         "ikke data fra Oslo Børs. Ingen nettkall."
     )
@@ -402,9 +437,14 @@ def gammel_demobase(tilkobling) -> bool:
     """Story 3.4c: om demobasen er laget foer vurderingene startet paa
     STARTDAG, altsaa har en kveldsrad foer den. Story 2.17: eller er laget foer
     signalet ble regnet i ettertid, altsaa ikke har en eneste rad i ettertid.
+    Story 8.35: eller er laget foer demoen fikk 18 aksjer, altsaa mangler en
+    av de tre egne i aksje. Ingenting i demoen sletter en rad i aksje.
     Leser bare."""
     kolonner = {rad[1] for rad in tilkobling.execute("PRAGMA table_info(vurdering)")}
     if "regnet" not in kolonner:
+        return True
+    i_basen = {symbol for (symbol,) in tilkobling.execute("SELECT symbol FROM aksje")}
+    if not {a.symbol for a in EGNE_I_DEMOEN} <= i_basen:
         return True
     rad = tilkobling.execute(
         "SELECT 1 FROM vurdering WHERE dato < ? AND regnet = 'kveld' LIMIT 1", (STARTDAG.isoformat(),)
@@ -421,7 +461,7 @@ def _ki_radene(skriv) -> list:
     ECH3)."""
     try:
         radene = les_radene()
-        sjekk_radene(radene, SLUTTDATO, {a.symbol for a in DEMOUNIVERS})
+        sjekk_radene(radene, SLUTTDATO, {a.symbol for a in DEMOLISTA})
     except (OSError, ValueError) as feil:
         skriv(f"KI-tekstene i demoen kunne ikke leses ({type(feil).__name__}: {feil}). Demoen lages uten KI-tekst.")
         return []
@@ -452,43 +492,56 @@ def _bygg(sti: Path, radene: list | None = None) -> None:
         tilkobling.execute("PRAGMA synchronous = OFF")
         assert les_merket(tilkobling) == DEMOMERKE
         # AD-21: de 15 fra 0003 har ingen rader og kan slettes. aksje faar
-        # DEMOUNIVERS i samme rekkefoelge.
+        # DEMOLISTA i samme rekkefoelge.
+        dager = handelsdager()
         with tilkobling:
             tilkobling.execute("DELETE FROM aksje")
             tilkobling.executemany(
                 "INSERT INTO aksje (symbol, ticker, navn, sektor) VALUES (?, ?, ?, ?)",
-                [(a.symbol, a.ticker, a.navn, a.sektor) for a in DEMOUNIVERS],
+                [(a.symbol, a.ticker, a.navn, a.sektor) for a in DEMOLISTA],
             )
+            # Story 8.35: de tre egne kom inn fra et oenske som er tatt i
+            # bruk, slik valg.ta_i_bruk etterlater det: inn i aksje, og
+            # tatt_i_bruk i oenske. Ingen oensker venter.
+            inn = dager[0].isoformat()
+            laget = datetime(dager[0].year, dager[0].month, dager[0].day, 12, 0, tzinfo=OSLO).isoformat()
+            for a in EGNE_I_DEMOEN:
+                tilkobling.execute("UPDATE aksje SET inn = ? WHERE symbol = ?", (inn, a.symbol))
+                tilkobling.execute(
+                    "INSERT INTO oenske (handling, symbol, navn, sektor, laget, tatt_i_bruk) "
+                    "VALUES ('folg', ?, ?, ?, ?, ?)",
+                    (a.symbol, a.navn, a.sektor, laget, inn),
+                )
 
-        dager = handelsdager()
-        serier = {a.symbol: serie(n, a, dager) for n, a in enumerate(DEMOUNIVERS)}
+        serier = {a.symbol: serie(n, a, dager) for n, a in enumerate(DEMOLISTA)}
         # Kl. 22:15 fra 20.10, som hentingen (story 2.3); 19.10 var det kl. 21:15.
         hentet = datetime(SLUTTDATO.year, SLUTTDATO.month, SLUTTDATO.day, 22, 15, tzinfo=OSLO)
-        kurslager = SqliteKurslager(tilkobling, DEMOUNIVERS)
+        kurslager = SqliteKurslager(tilkobling, DEMOLISTA)
         for symbol, rader in serier.items():
             if rader:
                 kurslager.erstatt_serie(symbol, rader, hentet)
-        SqliteIndekslager(tilkobling, (DEMOINDEKS,)).erstatt_serie(
-            DEMOINDEKS.symbol, indeksserie(serier, dager), hentet
-        )
+        # Story 8.35 (gruppens svar 07.12 kl. 08:45): demoindeksen regnes av
+        # de 15, uten de tre egne, saa eksempeltekstene for de 13 staar.
+        de_15 = {a.symbol: serier[a.symbol] for a in DEMOUNIVERS}
+        SqliteIndekslager(tilkobling, (DEMOINDEKS,)).erstatt_serie(DEMOINDEKS.symbol, indeksserie(de_15, dager), hentet)
 
         # Story 3.4c: vurderingene bare fra STARTDAG, som den ekte fra foerste henting.
         for dag in (d for d in dager if d >= STARTDAG):
-            lager = SqliteVurderingslager(tilkobling, _klokke_for(dag), DEMOUNIVERS)
-            for aksje in DEMOUNIVERS:
+            lager = SqliteVurderingslager(tilkobling, _klokke_for(dag), DEMOLISTA)
+            for aksje in DEMOLISTA:
                 fram_til = [r for r in serier[aksje.symbol] if r.dato <= dag]
                 lager.skriv(aksje.symbol, dag, vurder(fram_til, dag))
 
         # Story 2.17: dagene foer STARTDAG faar signalet i ettertid, med samme
         # funksjon som hentingen og klokka paa SLUTTDATO, kl. 22:30.
         klokke = _klokke_for(SLUTTDATO)
-        fyll_i_ettertid(kurslager, SqliteEttertidslager(tilkobling, klokke, DEMOUNIVERS), DEMOUNIVERS, SLUTTDATO)
+        fyll_i_ettertid(kurslager, SqliteEttertidslager(tilkobling, klokke, DEMOLISTA), DEMOLISTA, SLUTTDATO)
 
         # Story 2.12: lista over «Demo Børs» og to målinger av omsetningen.
         with tilkobling:
             tilkobling.executemany(
                 "INSERT INTO boersliste (kode, navn) VALUES (?, ?)",
-                sorted({*DEMOBOERSEN, *((a.symbol, a.navn) for a in DEMOUNIVERS)}),
+                sorted({*DEMOBOERSEN, *((a.symbol, a.navn) for a in DEMOLISTA)}),
             )
             maalt = hentet.astimezone(OSLO).replace(hour=22, minute=40).isoformat()
             fra = (SLUTTDATO - timedelta(days=91)).isoformat()

@@ -76,3 +76,19 @@ def test_kommentaren_sier_hvorfor_og_at_det_ikke_er_bevist():
     jobb = _jobben("dobbeltklikk")
     foer = jobb.split("    timeout-minutes: 45\n", 1)[0]
     assert "Story 9.33" in foer and "koe" in foer and "ikke bevist" in foer
+
+
+def test_stegene_med_pipefail_sender_ikke_curl_rett_inn_i_grep_q():
+    """Story 8.35 (gruppens svar 08.12 kl. 11:00): «Start demoen på Mac»
+    feilet på hver kjøring av grenen, med 200 fra forsiden og demoen oppe.
+    Steget har `shell: bash`, som setter pipefail, og `curl … | grep -q`
+    feiler da når grep slutter å lese før curl har skrevet hele siden: curl
+    får SIGPIPE. Med 18 aksjer ble forsiden stor nok til at det skjedde hver
+    gang på Mac. Siden hentes derfor til en fil først, og grep leser fila."""
+    tekst = (ROT / ".github" / "workflows" / "tester.yml").read_text(encoding="utf-8")
+    steg = re.split(r"\n      - name: ", tekst)
+    med_pipefail = [s for s in steg if re.search(r"\n        shell: bash\n", s)]
+    assert med_pipefail
+    for s in med_pipefail:
+        navn = s.splitlines()[0]
+        assert not re.search(r"curl[^|\n]*\|\s*grep -q", s), navn

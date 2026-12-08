@@ -59,6 +59,14 @@ fra reglene, uten modell og uten Ollama. Radene har modellnavnet
 
     uv run python src/demo_ki.py --eksempel
     uv run python src/demo_ki.py --eksempel --dagen
+
+Story 8.35 (gruppens svar 07.12 kl. 01:25 og 08:45): demoen har 18 aksjer
+(demo.DEMOLISTA). Radene for Matfjord Merkevarer og de tre egne, og raden
+for dagen, er skrevet for haand i de faste setningsformene, uten modell og
+uten denne kommandoen, og har modellnavnet kilogg.SKREVET_FOR_HAAND. De 13
+fra Gemma staar: demoindeksen regnes av de 15, og grunnlaget deres er som
+foer. Kjoeres kommandoen paa nytt, lager den rader for hele lista og
+erstatter de haandskrevne.
 """
 
 import hashlib
@@ -252,11 +260,11 @@ def lag_tekstene(modell, fil: Path = FIL, skriv: Callable[[str], None] = print) 
     with tempfile.TemporaryDirectory() as mappe:
         base = Path(mappe) / "demo.db"
         demo.lag_demobase(base, skriv=lambda _: None, med_ki=False)
-        klar = lag_ki_tekster(base, dag, klokke, med_tid, skriv, lista=demo.DEMOUNIVERS)
+        klar = lag_ki_tekster(base, dag, klokke, med_tid, skriv, lista=demo.DEMOLISTA)
         tilkobling = aapne_base(base)
         try:
-            lager = SqliteVurderingslager(tilkobling, klokke, demo.DEMOUNIVERS)
-            ventet = {a.symbol for a in demo.DEMOUNIVERS if isinstance(lager.les(a.symbol, dag), Vurdering)}
+            lager = SqliteVurderingslager(tilkobling, klokke, demo.DEMOLISTA)
+            ventet = {a.symbol for a in demo.DEMOLISTA if isinstance(lager.les(a.symbol, dag), Vurdering)}
             # Bare rader for en aksje paa dagen (gjennomgangen, BH5).
             radene = [
                 r for r in SqliteKILogg(tilkobling, klokke).les_alle() if r.emne.dato == dag and r.emne.slag == AKSJE
@@ -348,13 +356,13 @@ def lag_dagsteksten(modell, fil: Path = DAGFIL, skriv: Callable[[str], None] = p
         demo.lag_demobase(base, skriv=lambda _: None, med_ki=False)
         tilkobling = aapne_base(base)
         try:
-            lager = SqliteVurderingslager(tilkobling, klokke, demo.DEMOUNIVERS)
-            serier, indeksserie = _kursene(tilkobling, demo.DEMOUNIVERS)
-            vurderinger = {a.symbol: lager.les(a.symbol, dag) for a in demo.DEMOUNIVERS}
-            tidligere = {a.symbol: lager.les_periode(a.symbol, vanlig_fra(dag), dag) for a in demo.DEMOUNIVERS}
+            lager = SqliteVurderingslager(tilkobling, klokke, demo.DEMOLISTA)
+            serier, indeksserie = _kursene(tilkobling, demo.DEMOLISTA)
+            vurderinger = {a.symbol: lager.les(a.symbol, dag) for a in demo.DEMOLISTA}
+            tidligere = {a.symbol: lager.les_periode(a.symbol, vanlig_fra(dag), dag) for a in demo.DEMOLISTA}
         finally:
             tilkobling.close()
-    grunnlag = dagsgrunnlag(dag, demo.DEMOUNIVERS, vurderinger, serier, indeksserie, tidligere=tidligere)
+    grunnlag = dagsgrunnlag(dag, demo.DEMOLISTA, vurderinger, serier, indeksserie, tidligere=tidligere)
     if grunnlag is None:
         raise UgyldigDemoKI("ingen aksje er vurdert paa siste demodag")
     start = time.perf_counter()

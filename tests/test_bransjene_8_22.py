@@ -198,6 +198,11 @@ def test_demoen_foelger_med_den_faste_bransjen(tmp_path, monkeypatch):
 
     mal = tmp_path / "demo.db"
     demo.lag_demobase(mal, skriv=lambda _: None)
+    # Story 8.35: demoen starter med 18 aksjer, som er taket, så en av de egne
+    # fjernes først. Havlys Kraft følges alt, så Kraft prøves med Strømsvik Kraft.
+    from demoen_i_testene import gjoer_plass
+
+    gjoer_plass(mal)
     sti = demo_sti()
     sti.parent.mkdir(parents=True, exist_ok=True)
     shutil.copy(mal, sti)
@@ -205,7 +210,7 @@ def test_demoen_foelger_med_den_faste_bransjen(tmp_path, monkeypatch):
     monkeypatch.delenv(app_modul.I_DOCKER, raising=False)
     monkeypatch.setattr(app_modul, "naa", lambda: datetime(2026, 10, 13, 12, 0).astimezone())
     klient_ = app_modul.app.test_client()
-    for kode, bransje in (("SKRH", "Helse"), ("TNDT", "Teknologi"), ("VKVF", "Forbruk"), ("HVLK", "Kraft")):
+    for kode, bransje in (("SKRH", "Helse"), ("TNDT", "Teknologi"), ("VKVF", "Forbruk"), ("STRM", "Kraft")):
         assert f"</svg>{bransje}</p>" in klient_.get(f"/folg?kode={kode}").data.decode("utf-8"), kode
     assert klient_.post("/folg", data={"kode": "TNDT"}).status_code == 303
     t = aapne_base(sti)
