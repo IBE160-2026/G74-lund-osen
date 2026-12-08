@@ -2,7 +2,7 @@
 title: "PRD — OSE Signal"
 status: aktiv
 created: 2026-09-20
-updated: 2026-12-07T16:21
+updated: 2026-12-08T11:53
 ---
 
 # PRD — OSE Signal
@@ -944,13 +944,14 @@ for aksjen og hovedindeksen, og signalet for notatdagen og siste dag med kurs
 en aksje fjernes eller byttes ut uten et spørsmål om et åpent kjøp. I
 brukertest 2 forsto ikke testpersonen tenkt kjøp og tenkt salg og så ikke
 verdien i det. Tenkte kjøp og salg som ble notert før kravet ble tatt bort,
-står urørt i basen og vises ikke. Appen er ikke en portefølje og gir ikke råd (NFR-06).
+står urørt i basen og vises ikke. Unntaket er sletting: slettes notatet, sletter en regel
+i basen kjøpet ved det, til en senere migrering fjerner regelen. Appen er ikke en portefølje og gir ikke råd (NFR-06).
 
 *Konsekvenser:*
 - Ingen side har en knapp eller en tekst for et tenkt kjøp eller salg, og adressene for å notere dem gir 404.
 - En aksje med et gammelt tenkt kjøp i basen fjernes uten spørsmålet om at kursene stopper.
 - Et notat med et gammelt tenkt kjøp vises og slettes som andre notater, og spørsmålet før slettingen nevner ikke kjøpet.
-- Ingen kode leser eller skriver tabellen for kjøpene.
+- Ingen kode leser eller skriver tabellen for kjøpene. Regelen i basen som sletter kjøpet med notatet, står til en senere migrering fjerner den.
 
 ---
 

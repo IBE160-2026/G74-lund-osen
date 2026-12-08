@@ -2,7 +2,7 @@
 title: "Endringslogg for PRD-en"
 status: aktiv
 created: 2026-11-12
-updated: 2026-12-07T16:21
+updated: 2026-12-08T11:53
 ---
 
 # Endringslogg for PRD-en
@@ -1784,3 +1784,5 @@ Linjene fra 8.26 (FR-108) og 3.7 (§4.6, FR-608) kom inn med main 13.11 og står
 > - Med siste kurs mandag og trykket tirsdag før kveldens henting er kjøpsdagen tirsdag.
 > - Tabellen for kjøpene har ingen kolonne for kursen, og ingen side viser et kronebeløp ved et kjøp eller salg.
 > - Et dobbeltklikk gir ett kjøp, ikke to.
+
+*Endret 2026-12-08 (FR-209, story 8.37a, gjennomgangen AK1, etter gruppens svar 07.12 kl. 22:29 på spørsmål 26 i spesifikasjonen for 8.37):* kravet og den siste konsekvensen sa at gamle tenkte kjøp står urørt i basen, og at ingen kode skriver tabellen. Det gjelder ikke når et notat slettes: regelen `notat_slett_tenkt_kjoep` i basen, fra `0012_notat.sql`, sletter da raden for kjøpet ved notatet. Kravet og konsekvensen sier det nå. Regelen står til story 8.37b, der migreringen 0017 fjerner den.
