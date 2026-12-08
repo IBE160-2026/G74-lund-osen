@@ -31,7 +31,7 @@
 # Rettet 2026-11-09 (gruppens svar 08.11 kl. 22:14): avgjoerelser som staar som en persons, som
 # «Marians beslutning», var gruppens, og svaret ble gitt i oekta for gruppen.
 generated: 09-24-2026 19:26
-last_updated: 08-12-2026 19:02
+last_updated: 08-12-2026 20:48
 project: G74-lund-osen
 project_key: NOKEY
 tracking_system: file-system
@@ -268,7 +268,8 @@ development_status:
   # 2026-12-08: spesifikasjonen er skrevet. Storyen venter paa gruppens svar paa spoersmaal 1-3 i spesifikasjonen.
   # 2026-12-08: gruppen svarte kl. 17:44 paa spoersmaal 1-10, og storyen bygges paa grenen story-8-41-tilbake-lenken.
   # 2026-12-08: bygget, og PR #204 er aapnet som utkast. Gjennomgangen med fire roller er ikke tatt.
-  8-41-tilbake-lenken: review
+  # 2026-12-08: flettet i 11bdff84.
+  8-41-tilbake-lenken: done
   epic-8-retrospective: optional
 
   epic-9: in-progress

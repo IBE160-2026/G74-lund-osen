@@ -2,8 +2,8 @@
 title: 'Story 8.41: Tilbake-lenken sier hvor man kom fra'
 type: 'feature'
 created: '2026-12-08'
-updated: '2026-12-08T20:36'
-status: 'in-review'
+updated: '2026-12-08T20:48'
+status: 'done'
 route: 'dispatch'
 baseline_commit: '57adcfa4'
 context:
@@ -685,3 +685,7 @@ FR-109 er lest mot endringen etter gjennomgangen; se spørsmål 17.
 - [ ] `uv run pytest` og `uv run pytest --dokumentene` er grønne (ikke kjørt lokalt; CI kjører hele settet)
 - [x] Gjennomgangen med fire roller er tatt, og funnene er rettet (spørsmål 17, middels, står åpent)
 - [ ] CI er grønn, og PR-en er flettet låst til head-en, før 8.37c
+
+## Flettet 08.12
+
+PR #204 er squash-flettet i `11bdff84` tirsdag 08.12 kl. 20:48, låst til head-en `92daf4b3`, etter gruppens svar 08.12 kl. 16:55 (steg 2), 17:44, 20:02 og 20:36, i `docs/ai-prompts/2026-12-08.md`. CI var grønn i alle fire jobbene (run 48144251351). Lenkene til aksjesiden fra Markedsoversikt, Børsometer, Min liste og notatene har leddet `fra`, og lenken øverst på aksjesiden heter «‹ Markedsoversikt», «‹ Børsometer» eller «‹ Min liste» og går tilbake dit med perioden og sorteringen man hadde; knappen for den siden har kanten. Direkte, eller med en verdi appen ikke selv bygger, er det «‹ Markedsoversikt» til `/`. Valgene på aksjesiden beholder leddet, og «Følg en aksje» har lenker som heter der de går. `fra` leses mot en lukket liste med `/`, `/boersometer` og `/min-liste` og bygges på nytt, så en annen vert, `//`, `\`, linjeskift og for lange verdier er som ingen `fra`. Vinkelen «‹» står med en datert linje i `designregler.md`, FR-101 og FR-203 i `prd.md` er rettet med den gamle teksten i `prd-endringslogg.md`, og `docs/hjelp.md` er rettet der teksten sto. Grensen for jobben `pytest` i CI er 25 minutter etter svaret kl. 20:02, fordi suiten tok 894,96 s på grenen og jobben ble avbrutt ved grensen på 15. Gjennomgangen med fire roller hadde ingen høye funn, 3 på middels og 20 lave, og alle er rettet; to lave (lenken «Appen følger alt …» og «Dine egne aksjer» under teksten om full liste på «Følg en aksje») tas i 8.38 etter svaret kl. 20:36. Storyfila ga 282 bestått i én samlet kjøring lokalt; hele settet er kjørt i CI. Tallet 228 som feilet før byggingen, gjelder testfila slik den var da, og kan ikke kjøres på nytt fra grenen. Bildene i `docs/appen/` tas samlet etter 8.37c, og sidene er ikke prøvd med trykk i en nettleser, bare målt i Edge uten hode. Storyen ble bygget av byggeagenter; den første stoppet på grensen for modellen, og en ny agent på Opus gjorde rettingene.
