@@ -1462,11 +1462,6 @@ class TestGjennomgangenAvTilleggene:
         «Vis dagen» ikke lenger sa siste børsdag, der radene står."""
         assert _overskriften(_side(klient, "/min-liste?periode=velg&dag=2026-10-06")).endswith("fredag")
 
-    def test_ki_steget_sier_med_ki_paa(self):
-        """BH8: ville feilet hvis steget sa at teksten alltid er skrevet av KI,
-        også når KI er av og bare appens setninger står."""
-        assert ht.KI_STEGET.startswith("Med KI på står en tekst skrevet av en språkmodell")
-
     @pytest.mark.skipif(NODE is None, reason="trenger node")
     def test_sorteringen_som_serveren_med_aa(self):
         """ECH1: ville feilet hvis skriptet sorterte «Aasen» blant Å-navnene,
@@ -1588,8 +1583,8 @@ class TestTilFaglaererEtterSvaret:
             "øverst i tabellen på oversikten, under «Skilte seg ut»",
             "«Hvorfor signalet ble …»",
             "«Signalet forklart»",
-            "«Vis meg rundt» viser siden du står på",
-            "«Spill av omvisningen» alle sidene",
+            # Story 8.37c: knappen «Omvisning» erstatter de to gamle.
+            "«Omvisning» øverst viser appen ett steg om gangen",
         ):
             assert ord_ in linja, ord_
 
@@ -1599,11 +1594,11 @@ class TestTilFaglaererEtterSvaret:
         maler = ROT / "src" / "templates"
         index = (maler / "index.html").read_text(encoding="utf-8")
         aksje = (maler / "aksje.html").read_text(encoding="utf-8")
-        rundtur = (maler / "_rundtur.html").read_text(encoding="utf-8")
+        ramme = (maler / "_ramme.html").read_text(encoding="utf-8")
         assert '<tr class="del ut"><th colspan="5" scope="rowgroup">Skilte seg ut <span' in index
         assert "<h2>Hvorfor signalet ble {%" in aksje
         assert '<span id="ki-tittel">Signalet forklart</span>' in aksje
-        assert "</svg>Vis meg rundt</button>" in rundtur and "</svg>Spill av omvisningen</button>" in rundtur
+        assert "</svg>Omvisning</button>" in ramme
 
     def test_hovedflyten_i_demoen_har_aksjer_under_skilte_seg_ut(self, klient):
         """Ville feilet hvis demoen ikke hadde noen aksje under «Skilte seg
@@ -1743,12 +1738,11 @@ class TestTabellenOmForskjellene:
         versjonen ikke gjorde det, eller omvisningen i demoen ikke sa at den ekte
         versjonen viser den (8.19)."""
         _, demoen, ekte = _tabellraden("Neste henting")
-        assert demoen == "Står ikke, fordi demoen ikke henter. Omvisningen sier at den ekte versjonen viser den"
+        # Story 8.37c: omvisningen har ikke lenger steget om linja.
+        assert demoen == "Står ikke, fordi demoen ikke henter"
         assert ekte == "Bak «Oppdatert» øverst står når nye kurser tidligst kan hentes"
         ramme = (ROT / "src" / "templates" / "_ramme.html").read_text(encoding="utf-8")
         assert "{%- if not eksempeltall and kursdag_felles %}{% set neste = kursdag_felles|neste_henting %}" in ramme
-        assert ht.NESTE_HENTING_STEGET_DEMO.startswith("Den ekte versjonen viser bak «Oppdatert»")
-        assert ht.NESTE_HENTING_STEGET.startswith("Bak «Oppdatert» øverst står når nye kurser tidligst")
 
     def test_investorsiden(self):
         """Ville feilet hvis boblen i demoen ikke gikk til siden i appen i samme fane,

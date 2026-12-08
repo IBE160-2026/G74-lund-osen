@@ -3,7 +3,7 @@ title: "EXPERIENCE.md — OSE Signal"
 name: OSE Signal
 status: final
 created: 2026-11-22
-updated: 2026-12-08T20:29
+updated: 2026-12-09T00:19
 sources:
   - _bmad-output/planning-artifacts/prds/prd-G74-lund-osen-2026-09-20/prd.md
   - src/app.py
@@ -176,7 +176,7 @@ Oppførselen. Utseendet står i `DESIGN.md`.
 | «Legg til» | I notatkortet | En linje på høyst 280 tegn, med dagen siden viser på aksjesiden og siste dag med kurs i Min liste og i panelet. En dag uten kurs, eller før dagen for det første notatet, gir 400. Svaret er 303 til kortet: `#notatkort-{symbol}`, eller `#notatpanel-kort-{symbol}` fra panelet (`POST /aksje/<symbol>/notat/linje` i `src/app.py`) | FR-208; `tests/test_notatkortet_8_37b.py::test_en_linje_legges_nederst_med_dagen_siden_viser`, `tests/test_notatkortet_8_37b.py::test_legg_til_sender_til_kortet` |
 | Periodevelgeren | Aksjesiden, oversikten, Min liste, børsometeret | Lenker per periode, et datofelt med «Vis dagen» og piler for forrige og neste børsdag. Beskjeden om valget står i `role="status"` (`_perioder.html:28-67`, `index.html:204,271`, `aksje.html:175`, `boersometer.html:73`) | FR-201; `tests/test_app.py::test_velg_dag_er_et_skjema_uten_skript` |
 | Hjelpen «?» | Ved det den forklarer | Et popover. Med skriptet et fast felt fra 1056 px. Ett vindu om gangen. Lukkes med «Lukk», Esc eller et nytt trykk (`_hjelp.html:11-47`, `hjelp.js:92-141`) | FR-109; `tests/test_hjelpefeltet.py::test_et_nytt_trykk_paa_samme_knapp_lukker` |
-| «Vis meg rundt» / «Spill av omvisningen» | Stripa | En boks med «Steg {i} av {n}», «Tilbake», «Neste»/«Ferdig» og «Lukk». Omvisningen går gjennom oversikten, aksjesiden, børsometeret, Min liste, «Følg en aksje» og Innstillinger (`hjelp.js:208`, `hjelp.js:614-675`). Tilbudet første gang har «Vis meg rundt» og «Nei takk» (`hjelp.js:714-737`) | FR-109; `tests/test_omvisningen_8_25.py::test_skriptet_har_knappene_tastaturet_og_rollen`, `tests/test_vis_meg_rundt_8_26.py::test_tilbudet_starter_vis_meg_rundt_for_oversikten` |
+| «Omvisning» | Stripa | En boks fast nede til høyre med «Steg {i} av {n}», tittelen, rader eller kort og grå tekst, og «Lukk», «Tilbake» og «Neste»/«Ferdig» på samme sted i alle steg. Ringene tegnes over siden. Omvisningen går gjennom oversikten, aksjesiden, børsometeret, Min liste, «Følg en aksje» og Innstillinger, og starter av seg selv første gang på oversikten (`omvisning.py`, `hjelp.js`). *Rettet 2026-12-09 (story 8.37c):* erstatter «Vis meg rundt», «Spill av omvisningen» og tilbudet | FR-109; `tests/test_omvisningen_8_37c.py`, `tests/test_omvisningen_8_37c_nettleser.py` |
 | Bryteren «Vis KI-tekst» | Aksjesiden, oversikten, Innstillinger | `role="switch"` med `aria-checked`. POST `/ki` lagrer valget og går tilbake til teksten. Bryteren ved teksten og den i Innstillinger er samme valg (`aksje.html:389-393`, `src/app.py:2315-2346`) | FR-601, FR-110; `tests/test_innstillinger_ki.py::test_innstillinger_slaar_av_bryteren_ved_teksten` |
 | Bryterne i Innstillinger | `/innstillinger` | Tre brytere, hver i sitt eget POST-skjema. `disabled` når basen ikke kan lagre valgene (`innstillinger.html:16-52`) | FR-110; `tests/test_notater.py::test_base_uten_notatvalg` låser `disabled` for «Vis notater». Ingen test låser de tre skjemaene eller `disabled` for de to andre |
 | Bekreftelsene | Fjern, slett, ferdig liste, følg og bytt | Egne sider med skjema, ingen `<dialog>`. På disse sidene skrives ingenting før man bekrefter (`bekreft_fjern.html:2-4`, `bekreft_slett_notat.html:2-6`) | FR-208, FR-415; `tests/test_notater.py::test_avbryt_gaar_tilbake_og_lar_alt_staa` |
@@ -232,7 +232,7 @@ Oppførselen. Utseendet står i `DESIGN.md`.
 | Notatene kan ikke leses | Aksjesiden, panelet | «Notatene kan ikke leses fra basen nå.» | `aksje.html:519`, `_notatpanel.html:17`; `tests/test_notater.py::test_notatene_som_ikke_kan_leses` |
 | «Etterpå» uten dager etter | Notatet | «Ingen børsdager med kurs etter notatdagen ennå.» | `_notat.html:40`; `tests/test_notater.py::test_siste_dag_sier_at_det_ikke_er_dager_etter` |
 | «Vis notater» av | Alle sidene | Notatene, knappen og panelet er borte. Ingenting er slettet | `_ramme.html:63`, `innstillinger.html:51`; `tests/test_notater.py::test_av_skjuler_notatene_og_sletter_ingenting` |
-| «Vis hjelp» av | Alle sidene | Ingen «?», og ingen knapper for omvisningen | `_hjelp.html:9-14`, `_rundtur.html:11-12`; `tests/test_omvisningen_8_25.py::test_vis_hjelp_av_tar_bort_omvisningen` |
+| «Vis hjelp» av | Alle sidene | Ingen «?», og ingen knapp for omvisningen | `_hjelp.html:9-14`, `_ramme.html` (knappen «Omvisning»); `tests/test_omvisningen_8_37c.py::TestKnappen::test_borte_med_hjelpen_av` |
 | 404, 400, 403 | Alle rutene | Flasks engelske standardside, uten rammen | Ingen `errorhandler` for dem; de to i `src/app.py:718` og `src/app.py:723` gjelder basefeil. Ingen test låser siden. Se E3 |
 
 ## Samspill (Interaction Primitives)
@@ -255,6 +255,7 @@ Oppførselen. Utseendet står i `DESIGN.md`.
   | Panelet åpnes / lukkes | panelet / knappen «Mine notater» | `hjelp.js:950-955` |
 
 - **Uten skript virker:** alle skjemaene som skriver, periodevalget (`_perioder.html:1-4`), filteret i «Følg en aksje» med «Vis» (`folg.html:92`), hjelpen som vanlig popover, «Mine notater» som lenke til Min liste, bekreftelsessidene og lappen i grafen. Tester: `tests/test_hjelpetekster.py::test_uten_skriptet_er_hjelpen_som_foer`, `tests/test_foelg_en_aksje_8_22.py::test_soeket_uten_skript`.
+- *Rettet 2026-12-09 (story 8.37c):* punktet under beskriver omvisningen før 8.37c. Nå er det knappen «Omvisning» som trenger skript og er skjult uten det (`_ramme.html`), og testen er `tests/test_omvisningen_8_37c.py`.
 - **Trenger skript:** «Vis meg rundt», «Spill av omvisningen» og tilbudet, panelet «Mine notater», det faste hjelpefeltet og filtreringen mens man skriver. Uten skript er knappene for omvisningen skjult (`_rundtur.html:8`), og sidene har ingen nummerert liste med stegene. Gruppen avgjorde 11.11 kl. 16:58 at lista fra 8.9 tas bort, «fordi testpersonen 10.11 gikk seg vill når siden hoppet» (`_bmad-output/planning-artifacts/epics.md:4334`, `_rundtur.html:3-8`). FR-109 (`prd.md:637`) og kommentaren i `hjelp.js:203` sier fortsatt at lista står. Test: `tests/test_omvisningen_8_25.py::test_uten_skriptet_er_knappen_skjult`.
 - **Ingen bevegelse.** Stilarket har ingen `transition`, ingen `animation` og ingen regel for `prefers-reduced-motion`. Omvisningen blar bare når det merkede ikke synes helt (`hjelp.js:329-338`).
 

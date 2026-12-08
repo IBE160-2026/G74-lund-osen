@@ -156,4 +156,3 @@ class TestE6Notater:
         """Ville feilet hvis steget pekte på noe siden ikke har."""
         side = demoen.get("/innstillinger").data.decode("utf-8")
         assert 'id="notater-valget"' in side
-        assert "notater-valget" in side.split("data-steg=", 1)[1].split(">", 1)[0]

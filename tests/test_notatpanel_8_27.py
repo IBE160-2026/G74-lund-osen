@@ -297,14 +297,15 @@ class TestRaden:
         etter = stilen[start + len(blokk) :]
         assert not re.search(r"\.sideknapp\s*\{[^}]*padding|\.sider\s*\{[^}]*gap", etter)
 
-    def test_raden_har_sju_knapper(self, klient, versjon):
-        """Ville feilet hvis raden hadde en annen knapp enn de sju som ble
-        målt, i demoen eller i den ekte versjonen."""
+    def test_raden_har_seks_knapper(self, klient, versjon):
+        """Ville feilet hvis raden hadde en annen knapp enn de som ble målt, i
+        demoen eller i den ekte versjonen. Story 8.37c: «Omvisning» erstatter
+        de to knappene for omvisningen, så raden har seks, ikke sju."""
         for adresse in SIDENE:
             side = _side(klient, adresse)
             raden = side[side.index('aria-label="Sidene"') :]
             raden = raden[: raden.index("</nav>")]
-            assert len(re.findall(r'class="sideknapp\b', raden)) == 7, adresse
+            assert len(re.findall(r'class="sideknapp\b', raden)) == 6, adresse
 
 
 # --- C) Skjemaet i panelet ----------------------------------------------------

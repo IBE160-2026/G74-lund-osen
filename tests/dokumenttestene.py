@@ -49,7 +49,8 @@ def er_dokument(sti) -> bool:
 # Tom 09.11: hele settet fant ingen.
 # Story 8.9 (flettingen 10.11): test_vis_meg_rundt_8_9.py leser endringsforslaget
 # 13.10 gjennom ENDRINGSFORSLAGET_13_10 i src/hjelpetekster.py (test_tekstene_fra_tavla).
-TILLEGG: frozenset[str] = frozenset({"test_vis_meg_rundt_8_9.py"})
+# Story 8.37c: test_vis_meg_rundt_8_9.py er tatt bort med «Vis meg rundt».
+TILLEGG: frozenset[str] = frozenset()
 
 
 def _peker_paa_dokumentene(tekst: str) -> bool:

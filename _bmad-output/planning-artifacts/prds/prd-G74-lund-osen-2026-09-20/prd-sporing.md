@@ -2,7 +2,7 @@
 title: "Sporingen av PRD-en"
 status: aktiv
 created: 2026-11-17
-updated: 2026-12-08T13:59
+updated: 2026-12-09T00:19
 ---
 
 # Sporingen av PRD-en
@@ -62,7 +62,7 @@ stemmer med markørene i `prd.md`, eller hvis en lenke her ikke virker.
 | FR-106 | §4.1 | bygget | 8.6, 8.17 | `tests/test_boersometer.py` |
 | FR-107 | §4.1 | senere | 8.12 | ingen |
 | FR-108 | §4.1 | tatt bort | 8.11 | `tests/test_ferdige_lister.py`, `tests/test_ferdige_lister_8_11b.py`, `tests/test_raadordene_9_12.py`, `tests/test_vis_meg_rundt_8_26.py` |
-| FR-109 | §4.1 | bygget, en del senere | 8.9, 8.13, 8.25, 8.26 | `tests/test_hjelpetekster.py`, `tests/test_omvisningen_8_25.py`, `tests/test_vis_meg_rundt_8_9.py` |
+| FR-109 | §4.1 | bygget, en del senere | 8.9, 8.13, 8.25, 8.26, 8.37c | `tests/test_hjelpetekster.py`, `tests/test_omvisningen_8_37c.py`, `tests/test_omvisningen_8_37c_nettleser.py` |
 | FR-110 | §4.1 | bygget | 8.10, 8.10b | `tests/test_innstillinger.py`, `tests/test_innstillinger_ki.py` |
 | FR-111 | §4.1 | bygget | 8.3 | `tests/test_min_liste.py` |
 | FR-112 | §4.1 | bygget | 2.12, 8.22, 8.26, 8.29 | `tests/test_din_egen_liste_8_22.py`, `tests/test_kom_i_gang_8_29.py` |
@@ -120,7 +120,7 @@ stemmer med markørene i `prd.md`, eller hvis en lenke her ikke virker.
 | NFR-03 | §5 | gjelder hele appen | 2.0, 2.9, 2.9c, 7.3 | `tests/test_app.py`, `tests/test_boersometer.py`, `tests/test_demoproeven.py`, `tests/test_fetch_prices.py`, `tests/test_markedsoversikt.py` |
 | NFR-04 | §5 | gjelder hele appen | 2.3d, 5.1, 5.2, 5.3, 10.3 | `tests/test_demo_ki.py`, `tests/test_ki_dagen.py`, `tests/test_ki_modell.py`, `tests/test_ki_tekst.py`, `tests/test_ki_visning.py`, `tests/test_kilogg.py`, `tests/test_kveldshenting.py` |
 | NFR-05 | §5 | gjelder hele appen | 2.9b, 5.2, 6.3, 6.5, 7.2, 8.0, 8.0c, 8.2c, 8.9, 8.13, 8.15, 8.19, 10.3 | `tests/test_app.py`, `tests/test_signalberegning.py` |
-| NFR-06 | §5 | gjelder hele appen | 2.9, 2.9b, 2.9c, 2.12, 3.4h, 5.3, 8.0, 8.0c, 8.4, 8.8, 8.9, 8.11c, 8.13, 8.18, 8.21, 8.23, 8.24, 8.25, 8.26, 8.27, 8.28, 8.29, 8.30, 9.10, 9.11, 9.12, 9.18, 10.3, 10.6, 10.10, 10.11 | `tests/test_app.py`, `tests/test_boersometer.py`, `tests/test_demoproeven.py`, `tests/test_docker.py`, `tests/test_foelg_en_aksje_8_22.py`, `tests/test_hjelpetekster.py`, `tests/test_investorsidene_demo.py`, `tests/test_justeringsdager_2_6_8_14.py`, `tests/test_ki_dagen.py`, `tests/test_ki_modell.py`, `tests/test_ki_visning.py`, `tests/test_neste_henting.py`, `tests/test_notater.py`, `tests/test_notatpanel_8_27.py`, `tests/test_omvisningen_8_25.py`, `tests/test_raadordene_9_12.py`, `tests/test_rikere_ki_tekster.py`, `tests/test_rikere_ki_tekster_tillegg.py`, `tests/test_signaldager.py`, `tests/test_valg.py`, `tests/test_vis_meg_rundt_8_26.py` |
+| NFR-06 | §5 | gjelder hele appen | 2.9, 2.9b, 2.9c, 2.12, 3.4h, 5.3, 8.0, 8.0c, 8.4, 8.8, 8.9, 8.11c, 8.13, 8.18, 8.21, 8.23, 8.24, 8.25, 8.26, 8.27, 8.28, 8.29, 8.30, 8.37c, 9.10, 9.11, 9.12, 9.18, 10.3, 10.6, 10.10, 10.11 | `tests/test_app.py`, `tests/test_boersometer.py`, `tests/test_demoproeven.py`, `tests/test_docker.py`, `tests/test_foelg_en_aksje_8_22.py`, `tests/test_hjelpetekster.py`, `tests/test_investorsidene_demo.py`, `tests/test_justeringsdager_2_6_8_14.py`, `tests/test_ki_dagen.py`, `tests/test_ki_modell.py`, `tests/test_ki_visning.py`, `tests/test_neste_henting.py`, `tests/test_notater.py`, `tests/test_notatpanel_8_27.py`, `tests/test_omvisningen_8_37c.py`, `tests/test_raadordene_9_12.py`, `tests/test_rikere_ki_tekster.py`, `tests/test_rikere_ki_tekster_tillegg.py`, `tests/test_signaldager.py`, `tests/test_valg.py`, `tests/test_vis_meg_rundt_8_26.py` |
 | NFR-07 | §5 | gjelder hele appen | 1.5, 2.0, 2.8, 3.2 | `tests/test_snapshotleser.py` |
 | NFR-08 | §5 | gjelder hele appen | 2.9, 2.10, 2.14, 3.4, 8.5, 8.16, 8.18, 8.21 | `tests/test_aksjedetalj.py`, `tests/test_demo.py`, `tests/test_fetch_prices.py`, `tests/test_neste_henting.py`, `tests/test_notater.py`, `tests/test_perioder.py`, `tests/test_signalberegning.py`, `tests/test_sjekk_2_og_3_i_grafen_8_7.py` |
 | SM-1 | §7 | måles | 9.11 | ingen; måles av mennesker |

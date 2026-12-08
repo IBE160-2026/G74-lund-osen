@@ -1633,12 +1633,12 @@ header.stripe button.sideknapp[hidden] { display: none; }
    siden (hjelp.js), en stor, små, og en gul ramme rundt en hel kolonne
    (steg 8). Under 640 px står boksen i full bredde nederst, høyst halve
    vinduet, og teksten rulles inne i den (spørsmål 7). */
-.omvisning { position: fixed; right: 16px; bottom: 16px; z-index: 50; width: min(420px, calc(100vw - 32px));
+.omvisning { position: fixed; right: 16px; bottom: 16px; z-index: 50; width: min(460px, calc(100vw - 32px));
              max-height: calc(100vh - 32px); display: flex; flex-direction: column; box-sizing: border-box;
              padding: 14px 18px 12px; background: var(--kort); color: var(--tekst); border: 1px solid var(--strek-2);
-             border-radius: 16px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18); font-size: 14.5px; line-height: 1.4; }
+             border-radius: 16px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18); font-size: 13.5px; line-height: 1.35; }
 .omvisning:focus-visible { outline: 3px solid var(--blekk); outline-offset: 2px; }
-.omvisning h2 { margin: 0 0 8px; font-size: 19px; color: var(--blekk); }
+.omvisning h2 { margin: 0 0 6px; font-size: 18px; color: var(--blekk); }
 .omvisning .omvisning-teller { color: var(--dempet); font-size: 13px; margin: 0 0 2px; }
 .omvisning-innhold { overflow-y: auto; min-height: 0; }
 .omvisning-innhold p { margin: 0 0 8px; }
@@ -1674,7 +1674,10 @@ header.stripe button.sideknapp[hidden] { display: none; }
 .omvisning-soeyle.sterk.opp { background: var(--opp); }
 .omvisning-soeyle.sterk.ned { background: var(--ned); }
 .omvisning-soeyle.lys.opp { background: color-mix(in srgb, var(--opp) 35%, var(--hvit)); }
-.omvisning-stiplet { display: inline-block; width: 26px; border-top: 2px dashed var(--dempet); vertical-align: middle; }
+/* Steg 11, 15 og 22: et lite bilde av linja for hovedindeksen, tegnet med
+   en gradient, så bare linjene på siden er stiplet med en kant. */
+.omvisning-stiplet { display: inline-block; width: 26px; height: 2px; vertical-align: middle;
+                     background: repeating-linear-gradient(90deg, var(--dempet) 0 5px, transparent 5px 9px); }
 .omvisning-nullstrek { display: inline-block; width: 26px; border-top: 2px solid var(--strek-2); vertical-align: middle; }
 .omvisning-etikett { font-size: 12px; font-weight: 700; padding: 0 5px; border: 1px solid var(--strek-2); border-radius: 4px; }
 .omvisning-linje { display: inline-block; width: 22px; border-top: 3px solid var(--kurs); vertical-align: middle; }

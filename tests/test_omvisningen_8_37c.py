@@ -396,10 +396,13 @@ class TestTekstene:
         sitatet i steget."""
         assert next(s for s in omvisning.omvisningen(demo=True) if s["nr"] == nr)["tittel"] == TITLENE[nr]
 
-    def test_demolinja_bare_i_demoen(self, klient, ekte):
-        """Del 1, steg 2: ville feilet hvis demolinja sto i den ekte versjonen."""
+    def test_demolinja_i_demoen(self, klient):
+        """Del 1, steg 2: ville feilet hvis demolinja manglet i demoen."""
         demoen = tekst(steget(klient.get("/").data.decode("utf-8"), 1)["html"])
         assert demoen.endswith("Demo med oppdiktede selskaper.")
+
+    def test_ikke_demolinja_i_den_ekte(self, ekte):
+        """Del 1, steg 2: ville feilet hvis demolinja sto i den ekte versjonen."""
         den_ekte = tekst(steget(ekte.get("/").data.decode("utf-8"), 1)["html"])
         assert "Demo med oppdiktede selskaper." not in den_ekte
 
@@ -588,12 +591,18 @@ class TestSetningene:
 # --- Rådordene ------------------------------------------------------------------
 
 
+def _eksempel():
+    v = _vurdering(3, NEGATIV, avvik=-0.046, endring=-0.055, avvik_std=0.019, forhold=2.97)
+    return omvisning.Eksempel("Brattfjell Energi", "BRFE", datetime(2026, 10, 9).date(), v, _r(NEGATIV))
+
+
 class TestRaadordene:
-    def test_ingen_tekst_i_omvisningen_gir_raad(self, klient, ekte):
+    @pytest.mark.parametrize("versjon", ["klient", "ekte"])
+    def test_ingen_tekst_i_omvisningen_gir_raad(self, request, versjon):
         """Gruppens svar kl. 22:20 (spørsmål 1): ville feilet hvis en tekst i
         omvisningen hadde et ord fra rådlista som ikke står i en setning som
         sier at noe ikke er et råd, utenom knappenavnet «Lagre og følg med»."""
-        for k in (klient, ekte):
+        for k in (request.getfixturevalue(versjon),):
             oversikten = k.get("/").data.decode("utf-8")
             sider = [oversikten, k.get(dataene(oversikten)["aksjen"]).data.decode("utf-8")]
             sider += [
@@ -605,13 +614,20 @@ class TestRaadordene:
                     for del_ in (s["tittel"], s["html"]):
                         assert raadene(del_) == [], (s["nr"], raadene(del_))
 
+    def test_eksempelteksten_i_steg_20_staar_som_gruppen_skrev(self):
+        """10b: teksten står ordrett, fordi «ikke» står foran «følge med» i
+        samme setning, og rådordtesten fra 9.12 godtar den."""
+        assert raadene("Skilte seg ikke ut, men vil følge med.") == []
+        assert "Skilte seg ikke ut, men vil følge med." in tekst(
+            omvisning._innhold(20, STANDARD, True, _eksempel(), 2026, 15)
+        )
+
     def test_de_gamle_ordene_stoppes(self):
         """Ville feilet hvis testen ikke stoppet ordene gruppen ba om nye ord for."""
         for gammel in (
             "Derfor er den verdt å se nærmere på.",
             "Derfor er den verdt å følge med på.",
             "Om det er tid for å kjøpe eller selge, sier ikke signalet.",
-            "Skilte seg ikke ut, men vil følge med.",
             "Følg med ett trykk",
             "Hold musa over grafen for tallene hver dag.",
         ):
@@ -779,7 +795,7 @@ class TestSkriptetMedNode:
         finnes = "(s) => !s.anker.includes('a')"
         assert self._kjoer(f"o.nesteSteg({self.STEG}, 1, 1, 'oversikt', '/', {finnes}, [])") == 2
         assert self._kjoer(f"o.nesteSteg({self.STEG}, 1, 1, 'oversikt', '/', () => true, [2])") == 2
-        assert self._kjoer(f"o.nesteSteg({self.STEG}, 4, 1, 'oversikt', '/', () => true, [])") == -1
+        assert self._kjoer(f"o.nesteSteg({self.STEG}, 5, 1, 'oversikt', '/', () => true, [])") == -1
 
     def test_steg_8_er_en_annen_adresse(self):
         """Del 2, steg 8: ville feilet hvis sorteringen ikke var en egen

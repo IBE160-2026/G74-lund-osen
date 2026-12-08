@@ -26,7 +26,8 @@ BAK_KNAPPEN = (
     ("Dagen", "5d1f3e721e655979"),
     ("Endringer i lista", "d11b7642f036bd1d"),
     ("Notatene", "1855c16897a25d97"),
-    ("Neste henting", "07be906801b2c200"),
+    # Story 8.37c: raden sier ikke lenger at omvisningen nevner linja.
+    ("Neste henting", "b798118ea9239a09"),
     ("Investorsiden", "80626ccb63ad7ded"),
     ("«Åpne eodhd.com»", "2df8135205836ed3"),
 )
@@ -48,7 +49,8 @@ PUNKTENE = {
         "baf431fbd402bab2",
         "1bf2d13a3d5aa223",
         "9969e08027064c1a",
-        "3d68dd086f9dbfbf",
+        # Story 8.37c: punktet om omvisningen.
+        "fbdad42d32dd2c71",
         "2d1cdeaf4ff58c38",
         "bd4cc416254b86f2",
         "97e97de9cac42df2",
