@@ -314,6 +314,12 @@ def test_demoen_virker_likt(tmp_path, monkeypatch):
 
     mal = tmp_path / "demo.db"
     demo.lag_demobase(mal, skriv=lambda _: None)
+    # Story 8.35: demoen starter med 18 aksjer, som er taket, så en av de egne
+    # (Havrand Shipping) fjernes først. Havlys Kraft følges alt, så
+    # bekreftelsen er for Fjordlys Helse, som også er målt over grensen.
+    from demoen_i_testene import gjoer_plass
+
+    gjoer_plass(mal)
     sti = demo_sti()
     sti.parent.mkdir(parents=True, exist_ok=True)
     shutil.copy(mal, sti)
@@ -321,13 +327,14 @@ def test_demoen_virker_likt(tmp_path, monkeypatch):
     monkeypatch.delenv(app_modul.I_DOCKER, raising=False)
     monkeypatch.setattr(app_modul, "naa", lambda: datetime(2026, 10, 13, 12, 0).astimezone())
     klient = app_modul.app.test_client()
-    bekreft = klient.get("/folg?kode=HVLK").data.decode("utf-8")
-    assert "Følge Havlys Kraft?" in bekreft and "Det er over de 32 MNOK signalet er målt på." in bekreft
+    bekreft = klient.get("/folg?kode=FJHE").data.decode("utf-8")
+    assert "Følge Fjordlys Helse?" in bekreft and "Det er over de 32 MNOK signalet er målt på." in bekreft
     assert "så den merkes «Utenfor målingen»" in klient.get("/folg?kode=NRDE").data.decode("utf-8")
     assert klient.post("/folg", data={"kode": "SKRH", "sektor": "Helse"}).status_code == 303
     side = klient.get("/").data.decode("utf-8")
     # Story 8.34: lista nå og lista etter neste henting, når de er ulike.
-    assert "1 egen · appen følger 15 nå, 16 etter neste henting" in side
+    # Story 8.35: én fjernes og én følges, så det er 18 nå og 18 etterpå.
+    assert "3 egne · appen følger 18 av 18" in side
     assert "Venter på henting i kveld etter kl. 22." in side and "Demoen henter ingenting" in side
 
 

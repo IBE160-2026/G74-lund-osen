@@ -32,7 +32,6 @@
         kursene kommer. Demoen henter ingenting, og sier det. #}
     {% if venter_paa_henting %}<strong>Venter på henting</strong>: {{ aksje.navn }} er ikke hentet ennå. {% if eksempeltall %}Demoen henter ingenting, så aksjen blir stående som «Venter på henting». I den ekte versjonen hentes aksjen ved neste henting etter {{ tidsgrense() }}.{% else %}Kursene kommer ved neste henting, tidligst {{ oensket_hentes() }}.{% endif %}
     {%- else %}<strong>{{ uten_data_kort }}</strong>: {% if kursene_kommer %}{{ aksje.navn }} er tatt inn i lista, men kursene er ikke hentet ennå. De kommer ved hentingen {{ kursene_kommer }}.{% else %}{{ uten_kurser_hvorfor }}{% endif %}{% endif %} Siden har derfor ingen kursgraf og ingen sjekker for {{ aksje.navn }}.
-    {% if eksempeltall and aksje.symbol == demo_uten_kurser_symbol %}{{ demo_uten_kurser }}{% endif %}
   </p>
 
   {#- Story 3.4h (spørsmål 5): boblen nederst, også uten kurser. #}

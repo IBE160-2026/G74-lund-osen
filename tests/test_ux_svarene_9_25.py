@@ -38,6 +38,11 @@ def demoen(monkeypatch):
     sti = lagring_sqlite.demo_sti()
     sti.parent.mkdir(parents=True, exist_ok=True)
     demo.lag_demobase(sti, skriv=lambda _: None)
+    # Story 8.35: demoen starter med 18 aksjer, som er taket, så en av de egne
+    # (Havrand Shipping) fjernes først, og «Følg en aksje» viser en annen.
+    from demoen_i_testene import gjoer_plass
+
+    gjoer_plass(sti)
     monkeypatch.setenv(app_modul.I_DEMO, "1")
     monkeypatch.delenv(app_modul.I_DOCKER, raising=False)
     monkeypatch.setattr(app_modul, "naa", lambda: datetime(2026, 10, 13, 12, 0, tzinfo=timezone.utc))
@@ -81,7 +86,7 @@ class TestE2Klokkeslettet:
         ]
         assert funnet == []
 
-    @pytest.mark.parametrize("adresse", ["/", "/min-liste", "/folg?kode=HAVR", "/ferdig-liste?bransje=Kraft"])
+    @pytest.mark.parametrize("adresse", ["/", "/min-liste", "/folg?kode=STRM", "/ferdig-liste?bransje=Kraft"])
     def test_sidene_bruker_tidsgrensen(self, demoen, monkeypatch, adresse):
         """Ville feilet hvis en side i demoen viste «etter kl. 22» når
         TIDSGRENSE er en annen, eller ikke viste grensen."""
@@ -114,11 +119,19 @@ class TestE4Modellnavnet:
 
     def test_oversikten_i_demoen(self, demoen):
         """Ville feilet hvis oversikten sa «Skrevet av … (lokal) da kursene
-        ble hentet.» i stedet for «Modell: …, lokal»."""
+        ble hentet.» i stedet for «Modell: …, lokal». Story 8.35: teksten om
+        dagen i demoen er skrevet for hånd og har merket for det i stedet for
+        linja med modellen, så linja prøves på aksjesiden, der teksten er fra
+        Gemma (samme funksjon, _modellnavnet)."""
+        from ki_visning import MERKE_FOR_HAAND
+
         side = _synlig(demoen.get("/").data.decode("utf-8"))
-        assert "Modell: gemma4:e4b, lokal" in side
+        assert MERKE_FOR_HAAND in side
         assert "Skrevet av gemma4" not in side
         assert "(lokal)" not in side
+        aksjen = _synlig(demoen.get("/aksje/BRFE").data.decode("utf-8"))
+        assert "Modell: gemma4:e4b, lokal" in aksjen
+        assert "Skrevet av gemma4" not in aksjen and "(lokal)" not in aksjen
 
 
 class TestE5Ticker:

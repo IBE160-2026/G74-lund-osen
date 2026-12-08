@@ -374,9 +374,10 @@ class TestVelgDag:
         demo.lag_demobase(mal, skriv=lambda _: None, med_ki=False)
         shutil.copy(mal, sti)
         monkeypatch.setenv(app_modul.I_DEMO, "1")
-        html = klient.get("/?periode=velg&dag=2026-03-03").data.decode("utf-8")
+        # Story 8.35: tabellen over «Dine egne aksjer», og 18 aksjer i demoen.
+        html = klient.get("/?periode=velg&dag=2026-03-03").data.decode("utf-8").split('id="dine-egne-aksjer"', 1)[0]
         rader = re.findall(r"<td class=\"selskap\">(.*?)</tr>", html, re.DOTALL)
-        assert len(rader) == 15
+        assert len(rader) == 18
         for rad in rader:
             tekst = _synlig(rad).replace("3 av 3 siste børsdag", "")
             assert "av 3" not in tekst, tekst

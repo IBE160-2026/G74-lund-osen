@@ -5,10 +5,13 @@
     og uten pil (svaret 06.11 kl. 23:51). I den ekte versjonen åpnes
     selskapets side i en ny fane (svaret 24.10 kl. 11:48), og pila er pynt
     med en skjult tekst. Uten adresse står ingen boble. Siden henter
-    ingenting fra adressen (AD-2). -#}
+    ingenting fra adressen (AD-2).
+    Story 8.35: i demoen har bare de 15 en investorside (investorsider.py).
+    De tre egne har ingen, så boblen står ikke der, i stedet for en lenke
+    til en side som ikke finnes. -#}
 {% macro investorboble(symbol, navn, demo, adresse) -%}
 {% if demo %}
-  <p class="investorboble"><a href="/investorside/{{ symbol }}">Investorsiden til {{ navn }}</a></p>
+  {% if har_demoside(symbol) %}<p class="investorboble"><a href="/investorside/{{ symbol }}">Investorsiden til {{ navn }}</a></p>{% endif %}
 {% elif adresse %}
   <p class="investorboble"><a href="{{ adresse }}" target="_blank" rel="noreferrer">Investorsiden til {{ navn }}<span class="pil" aria-hidden="true"> ↗</span><span class="skjult"> (åpnes i en ny fane)</span></a></p>
 {% endif %}

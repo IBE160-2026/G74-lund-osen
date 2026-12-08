@@ -417,7 +417,13 @@
           {#- Story 8.20a (del D, spørsmål 11 i 8.20, U81): «Laget av KI» står,
               og modellnavnet i en liten linje under teksten (designregler §4).
               Navnene på sjekkene er fete (U88, svaret 07.11 kl. 12:32, 4). #}
-          {% if ki.vist %}
+          {#- Story 8.35 (gruppens svar 07.12 kl. 08:45): en eksempeltekst
+              skrevet for hånd i demoen sier det, aldri «Laget av KI», og har
+              ingen linje med modellen. #}
+          {% if ki.vist and ki.for_haand %}
+            <p class="merke-ki for-haand">{{ merke_for_haand }} Regelforklaringen over er det signalet bygger på.</p>
+            <p class="ki-tekst">{{ ki.tekst|ki_tekst }}</p>
+          {% elif ki.vist %}
             <p class="merke-ki">Laget av KI. Regelforklaringen over er det signalet bygger på.</p>
             <p class="ki-tekst">{{ ki.tekst|ki_tekst }}</p>
             <p class="modell">Modell: {{ ki.modell }}</p>
@@ -580,8 +586,10 @@
   {{ hjelpevindu("hjelp-sjekkene", "Sjekkene", [("", ["sjekkene" if detalj.sjekker else "sjekkene_uten"])]) }}
   {{ hjelpevindu("hjelp-historikk", "Signalet dag for dag", [("", ["historikken"])]) }}
   {#- Story 10.9, del D: «?» ved rammen «Signalet forklart», som vises med
-      sjekkene, også med KI av. #}
-  {% if detalj.sjekker %}{{ hjelpevindu("hjelp-ki", "Signalet forklart", [("", ["signalet_forklart"])]) }}{% endif %}
+      sjekkene, også med KI av. Story 8.35 (gruppens svar 07.12 kl. 23:17,
+      spørsmål 12): i demoen har vinduet setningen om tekstene skrevet for
+      hånd, med et unntak fra grensen på 60 ord for dette vinduet i demoen. #}
+  {% if detalj.sjekker %}{{ hjelpevindu("hjelp-ki", "Signalet forklart", [("", ["signalet_forklart"])], avsnitt=([demo_for_haand] if eksempeltall else [])) }}{% endif %}
   {% if detalj.sjekker %}
     {% for sjekk in detalj.sjekker %}
       {{ hjelpevindu("hjelp-" ~ sjekk.navn|lower, sjekk.navn, [("", [sjekk.navn|lower])]) }}

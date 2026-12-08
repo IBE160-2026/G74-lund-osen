@@ -65,7 +65,6 @@ from boersometer import (
 from dagene import foerste_dag_i_rekka, lag_dagsbilde, setning_om_dagene, setning_om_samme_dag, tell_dagene
 from dagsgrunnlag import dagsgrunnlag, min_liste_linje, vanlig_fra
 from demo import DEMOKOMMANDO, DEMOKOMMANDO_DOCKER, STARTDAG, gammel_demobase
-from demo import UTEN_KURSER as DEMO_UTEN_KURSER_SYMBOL
 from etterpaa import bygg_etterpaa
 from graf import LAPPBREDDE, LAPPHOYDE, bygg_graf
 from historikk import (
@@ -80,7 +79,7 @@ from historikk import (
 )
 from hjelpetekster import (
     ANTALL_SJEKKER,
-    DEMO_UTEN_KURSER,
+    DEMO_FOR_HAAND,
     UTEN_KURSER_HVORFOR,
     Hjelp,
     hjelpetekster,
@@ -99,6 +98,7 @@ from ki_visning import (
     INGEN_MODELL,
     INGEN_RAD,
     KAPSEL,
+    MERKE_FOR_HAAND,
     PAA,
     PERIODEN_UTEN,
     UKJENT,
@@ -276,11 +276,18 @@ app.jinja_env.globals["soeylegrense"] = tall(GRENSE_STERK, "grense")
 app.jinja_env.globals["uten_data_tekst"] = UTEN_DATA_TEKST
 app.jinja_env.globals["uten_data_kort"] = UTEN_DATA
 app.jinja_env.globals["uten_kurser_hvorfor"] = UTEN_KURSER_HVORFOR
-app.jinja_env.globals["demo_uten_kurser"] = DEMO_UTEN_KURSER
-# Gjennomgangen (BH4): setningen bare på siden for den aksjen.
-app.jinja_env.globals["demo_uten_kurser_symbol"] = DEMO_UTEN_KURSER_SYMBOL
 # Story 8.26 (tillegg 3): beskjeden når appen følger så mange aksjer den kan.
 app.jinja_env.globals["full_tekst"] = valg.FULL
+# Story 8.35 (gruppens svar 07.12 kl. 20:55, spørsmål 2): setningen hjelpen
+# bak «?» ved «Børsdagen kort fortalt» har i demoen, den samme som steget i
+# omvisningen. Gruppens svar 07.12 kl. 23:17 (spørsmål 12): også hjelpen bak
+# «?» ved «Signalet forklart» på aksjesiden, men ikke steget om den delen.
+app.jinja_env.globals["demo_for_haand"] = DEMO_FOR_HAAND
+# Story 8.35: i demoen har bare de 15 en side i investorsider.py, så boblen
+# på aksjesiden står bare for dem (_investorboble.html).
+app.jinja_env.globals["har_demoside"] = lambda symbol: demoside(symbol) is not None
+# Story 8.35: merket på en eksempeltekst skrevet for hånd i demoen.
+app.jinja_env.globals["merke_for_haand"] = MERKE_FOR_HAAND
 # Story 8.26 (tillegg 3): ønsket om å følge. Eget navn, fordi oversikten har
 # en parameter som heter valg.
 ONSKE_FOLG = valg.FOLG
@@ -616,6 +623,16 @@ def _utenfor_maalingen():
     return {"utenfor": egne["utenfor_tekst"] if egne else {}}
 
 
+def _lista_er_full() -> bool:
+    """Story 8.35 (gruppens svar 07.12 kl. 21:00): sann når appen følger
+    TAK aksjer, så steget «Følg en aksje» i omvisningen har teksten siden
+    viser (valg.FULL). Bare lesing, og bare på rutene som leser basen."""
+    if request.endpoint not in _RUTER_MED_BASE:
+        return False
+    egne = _egne()
+    return bool(egne and egne["full"])
+
+
 @app.context_processor
 def _omvisningen():
     """Story 8.25: stegene i «Spill av omvisningen», på hver side, som
@@ -629,7 +646,10 @@ def _omvisningen():
     # på, og med linja om demoen i demoen.
     return {
         "omvisning": omvisningen(
-            STANDARD, notater=valgene[innstillinger.VIS_NOTATER], demo=bool(g.get("eksempeltall", False))
+            STANDARD,
+            notater=valgene[innstillinger.VIS_NOTATER],
+            demo=bool(g.get("eksempeltall", False)),
+            full=_lista_er_full(),
         )
     }
 
@@ -660,6 +680,7 @@ def _hjelp():
             STANDARD,
             notater=innstillinger.les(g.get("tilkobling"))[innstillinger.VIS_NOTATER],
             demo=bool(g.get("eksempeltall", False)),
+            full=_lista_er_full(),
         ),
         "parametre": STANDARD,
         "antall_sjekker": ANTALL_SJEKKER,
@@ -2318,7 +2339,14 @@ def _boersdagen(
     except (RuntimeError, sqlite3.Error, ValueError):
         merkede, vurderinger_naa = set(), {}
     min_liste = min_liste_linje(lista_naa, vurderinger_naa, merkede)
-    return {**bryter, "tekst": visning.tekst, "modell": visning.modell, "min_liste": min_liste}
+    return {
+        **bryter,
+        "tekst": visning.tekst,
+        "modell": visning.modell,
+        # Story 8.35: en eksempeltekst skrevet for hånd sier det, ikke «Laget av KI».
+        "for_haand": visning.for_haand,
+        "min_liste": min_liste,
+    }
 
 
 # Bare aksjesiden kan vaere maalet for bryteren. Alt annet gaar til /, ogsaa
@@ -2729,6 +2757,12 @@ def folg_side():
     i_lista = {a.symbol: a for a in egne["lista"]} if egne else {}
     gammel = i_lista.get(bytt) if bytt else None
     valgt = lager.boersaksje(kode) if kode else None
+    # Story 8.35 (gruppens svar 07.12 kl. 20:55 og 21:00): når lista er full,
+    # viser siden søket og lista med teksten om full liste øverst, også for en
+    # adresse med en aksje og etter et forsøk som ble avvist. Et bytte tar
+    # ingen ny plass og går som før.
+    if valgt is not None and gammel is None and egne and egne["full"]:
+        valgt = None
     omsetning = None
     # Story 8.11c: samme median som i de ferdige listene og merket. Story
     # 8.22: lista viser omsetningen for alle, så den regnes alltid.

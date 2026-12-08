@@ -365,11 +365,12 @@ class TestDemoindeksen:
     def test_indeksen_er_ikke_en_demoaksje(self, demobasen):
         """«x av N» teller den ikke: den står ikke i aksje eller kurs."""
         symbol = demo.DEMOINDEKS.symbol
-        assert symbol not in {a.symbol for a in demo.DEMOUNIVERS}
+        assert symbol not in {a.symbol for a in demo.DEMOLISTA}
         assert symbol not in {a.symbol for a in AKSJEUNIVERS} and symbol != HOVEDINDEKS.symbol
         for tabell in ("aksje", "kurs", "kursserie", "vurdering"):
             assert demobasen.execute(f"SELECT count(*) FROM {tabell} WHERE symbol = ?", (symbol,)).fetchone()[0] == 0
-        assert demobasen.execute("SELECT count(*) FROM aksje").fetchone()[0] == len(demo.DEMOUNIVERS)
+        # Story 8.35: de 15 og de tre egne.
+        assert demobasen.execute("SELECT count(*) FROM aksje").fetchone()[0] == len(demo.DEMOLISTA) == 18
 
     def test_indeksen_foelger_demoaksjene_hver_dag(self):
         """Dagens endring er snittet av endringen for aksjene som har kurs

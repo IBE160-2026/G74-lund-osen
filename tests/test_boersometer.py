@@ -16,7 +16,6 @@ import pytest
 
 import app as app_modul
 import boersometer
-import demo
 import lagring_sqlite
 from boersometer import (
     BRANSJER,
@@ -282,7 +281,12 @@ def fast_klokke(monkeypatch):
 def basemal(tmp_path_factory):
     """Demoens kurser og vurderinger, laget i tmp_path (regel 22)."""
     sti = tmp_path_factory.mktemp("boersometermal") / "demo.db"
-    demo.lag_demobase(sti, skriv=lambda _: None)
+    # Story 8.35: demoen har ingen aksje uten kurser fra start. Testene her
+    # prøver også raden, ruta og siden for en aksje uten kurser, så basen
+    # lages med Matfjord Merkevarer uten, som den var til 8.35.
+    from demoen_i_testene import lag_demobase_uten_kurser
+
+    lag_demobase_uten_kurser(sti)
     return sti
 
 
@@ -398,11 +402,11 @@ class TestSiden:
         assert not any(t.endswith("1 aksjer") for t in overskrifter.values())
 
     def test_antallet_telles_fra_lista(self, klient):
-        """Demoen har 15 aksjer i 8 bransjer. Ville feilet med 13 bransjer
+        """Demoen har 18 aksjer i 9 bransjer (story 8.35; før 15 i 8). Ville feilet med 13 bransjer
         eller et fast antall."""
         html = _side(klient)
-        assert "15 aksjer i 8 bransjer" in html
-        assert len(_overskrifter(html)) == 8 and len(_ruter(html)) == 15
+        assert "18 aksjer i 9 bransjer" in html
+        assert len(_overskrifter(html)) == 9 and len(_ruter(html)) == 18
 
     def test_en_kortere_liste_gir_faerre_bransjer_og_ruter(self, klient, monkeypatch):
         """Lista fra porten kortes til de 4 første. Ville feilet med et fast
@@ -439,7 +443,7 @@ class TestSiden:
         tabellen (mutant 2, arealet uten vekten)."""
         html = _side(klient)
         rader = [(symbol, volum) for symbol, _navn, _endring, volum, _styrke in _tabellrader(html)]
-        assert len(rader) == 15
+        assert len(rader) == 18
         vekter = {}
         for symbol, volum in rader:
             treff = re.match(r"([0-9]+,[0-9]+)", volum)
@@ -473,12 +477,14 @@ class TestSiden:
         assert "fredag 06.03" in html
         ruter = _ruter(html)
         rammer = {symbol: re.search(r"ramme-(\w+)", klasser) for klasser, symbol in ruter}
-        assert len(ruter) == 15
+        assert len(ruter) == 18
         assert {s for s, r in rammer.items() if r and r.group(1) == "gul"} == {"BRFE", "KVST", "LKSV", "TRHF"}
         assert not any(r and r.group(1) == "moerk" for r in rammer.values())
         # Rettet 05.11 (gruppens svar 04.11 kl. 20:53 og 20:56, 2): «ikke
         # vurdert» står på linja for styrken, og ikke en gang til som grunn.
-        assert html.count(f'<span class="styrke ikke-vurdert">{IKKE_VURDERT}</span>') == 13
+        assert (
+            html.count(f'<span class="styrke ikke-vurdert">{IKKE_VURDERT}</span>') == 16
+        )  # Story 8.35: 18 aksjer, uten Varde Systemer og aksjen uten kurser
         assert f'<span class="tekst">{IKKE_VURDERT}</span>' not in html
         assert html.count("3 av 3 siste børsdag</span>") == 4 and "2 av 3</span>" not in html
         tabell = html.split('<table class="boersometertabell">')[1]
@@ -540,7 +546,7 @@ class TestSiden:
         feilet med en rute uten lenke, eller en lenke som gir 404."""
         html = _side(klient)
         lenker = _lenker(html)
-        assert len(lenker) == 15 and "MTFJ" in lenker
+        assert len(lenker) == 18 and "MTFJ" in lenker
         for symbol in lenker:
             assert klient.get(f"/aksje/{symbol}").status_code == 200
         assert '<a href="/aksje/MTFJ">Matfjord Merkevarer</a>' in html
@@ -587,7 +593,7 @@ class TestSiden:
         tabellen var en annen enn i ruta."""
         html = _side(klient)
         rader = _tabellrader(html)
-        assert len(rader) == 15
+        assert len(rader) == 18
         endringer = dict(
             re.findall(r'<span class="ticker">([A-Z0-9]+)</span>\s*<span class="endring">([^<]+)</span>', html)
         )
@@ -632,7 +638,7 @@ class TestSiden:
         )
         # Story 8.20b (U93): fire kolonner, og bransjen i et bånd over radene.
         assert "<caption>Børsometeret 09.10 som tabell</caption>" in html and html.count('scope="col"') == 4
-        assert html.count('scope="rowgroup"') == 8
+        assert html.count('scope="rowgroup"') == 9
         assert '<span class="skjult">, Brattfjell Energi, volum høyt</span>' in html
 
     def test_tabellen_er_lukket_bak_se_tallene_som_tabell(self, klient):
@@ -774,8 +780,8 @@ class TestDenEkteVersjonen:
     def test_den_ekte_viser_det_samme_uten_merket(self, ekte):
         """Ville feilet hvis siden bare virket i demoen."""
         html = _side(ekte)
-        assert "Eksempeltall" not in html and "Oslo Børs · fredag 09.10 · 15 aksjer i 8 bransjer" in html
-        assert len(_ruter(html)) == 15
+        assert "Eksempeltall" not in html and "Oslo Børs · fredag 09.10 · 18 aksjer i 9 bransjer" in html
+        assert len(_ruter(html)) == 18
 
     def test_aksjesiden_uten_kurser_sier_ikke_demo(self, ekte):
         """Gjennomgangen 23.10 (VG8). Ville feilet med «Demo Børs» eller
@@ -838,7 +844,7 @@ class TestSvaretKl0924:
         assert "Gul ramme betyr 3 av 3 på siste børsdag, 09.10" in html
 
     def test_aksjesiden_uten_kurser_svarer_200_med_beskjed(self, klient):
-        """b) MTFJ har ingen kurser i demoen. Ville feilet med 404 (mutant
+        """b) MTFJ har ingen kurser i demobasen her (til 8.35 i demoen selv). Ville feilet med 404 (mutant
         N2), uten navnet, bransjen eller beskjeden, eller med graf eller
         sjekker."""
         svar = klient.get("/aksje/MTFJ")
@@ -847,7 +853,7 @@ class TestSvaretKl0924:
         assert '<h1 class="overskrift">Matfjord Merkevarer</h1>' in html
         assert '<span class="merke">MTFJ</span>' in html and "Konsum</span>" in html
         assert "ingen kursgraf og ingen sjekker for Matfjord Merkevarer." in html
-        assert "I demoen er Matfjord Merkevarer med vilje uten kurser" in html and "Eksempeltall" in html  # Story 8.26
+        assert "med vilje uten kurser" not in html and "Eksempeltall" in html  # Story 8.35: setningen er tatt ut
         assert '<svg class="graf"' not in html and "Kursutvikling" not in html
         assert "sjekkort" not in html and "Signalet dag for dag" not in html
 
@@ -1275,7 +1281,7 @@ class TestFargetrinnene:
                 r'<span class="endring">([^<]+)</span>',
                 html,
             )
-            assert len(ruter) == 15, adresse
+            assert len(ruter) == 18, adresse
             for trinn, symbol, endring in ruter:
                 ventet = "ingen" if endring in (UTEN_DATA, "–") else fargetrinn(_tall(endring))
                 assert trinn == ventet, (adresse, symbol, endring)
@@ -1637,7 +1643,7 @@ class TestKartet:
         feilet hvis malen skrev en annen plass enn kartet regnet."""
         for adresse in ("/boersometer", "/boersometer?dag=2026-10-08", "/boersometer?dag=2026-09-18"):
             kartet = _kartet(_side(klient, adresse))
-            assert sum(len(f["ruter"]) for f in kartet["felt"]) == 15, adresse
+            assert sum(len(f["ruter"]) for f in kartet["felt"]) == 18, adresse
             bredde = 358
             hoeyde = bredde / kartet["forhold"]["smal"]
             for f in kartet["felt"]:
@@ -1754,7 +1760,7 @@ class TestKartet:
                 r'<a class="rute ([^"]*)"[^>]*>\s*<span class="ticker">([A-Z0-9]+)</span>', html
             )
         }
-        assert len(klasser) == 15
+        assert len(klasser) == 18
         med_styrke = set(
             re.findall(
                 r'<span class="ticker">([A-Z0-9]+)</span>\s*<span class="endring">[^<]*</span>\s*'
@@ -1784,7 +1790,7 @@ class TestKartet:
                 rf'<span class="ticker">{symbol}</span>.*?<span class="{re.escape(styrke)}">([^<]*)</span>', html, re.S
             )
             bredder[symbol] = _bredden(symbol, tekst.group(1) if styrke else None, "pille" in styrke, endring)
-        assert len(bredder) == 15
+        assert len(bredder) == 18
         sett = set()
         for flate in (BRED, SMAL):
             n = flate.navn
@@ -1868,7 +1874,7 @@ class TestKartet:
         # I demoen viser noen ruter mer ved 1008 og 328 px enn ved 712 og 288 px.
         klasser = re.findall(r'<a class="rute ([^"]*)"', _side(klient))
         nivaa = [{k: int(v) for k, v in re.findall(r"nivaa-([a-z]+)-(\d)", kl)} for kl in klasser]
-        assert len(nivaa) == 15 and all(len(n) == 4 for n in nivaa)
+        assert len(nivaa) == 18 and all(len(n) == 4 for n in nivaa)
         assert all(n["bredest"] >= n["bred"] and n["smal"] >= n["smalest"] for n in nivaa)
         assert any(n["bredest"] > n["bred"] for n in nivaa) and any(n["smal"] > n["smalest"] for n in nivaa)
 
@@ -1888,7 +1894,7 @@ class TestKartet:
         regel = re.search(r"\.kart section\.bransje h2 \.bransjenavn \{([^}]*)\}", stil).group(1)
         assert "text-overflow: ellipsis" in regel and "overflow: hidden" in regel
         assert re.search(r"min-width: (\d+)px", regel)
-        assert _side(klient).count('<span class="bransjenavn">') == 8
+        assert _side(klient).count('<span class="bransjenavn">') == 9
 
     def test_overskriften_er_navnet_og_under_antallet_og_snittet(self, klient):
         """Story 8.20b (U97, spørsmål 14 d): symbolet og navnet, og under dem
@@ -1900,7 +1906,7 @@ class TestKartet:
             html = _side(klient, adresse)
             kartet = html.split('<div class="kart"', 1)[1].split('<details class="tallene"', 1)[0]
             h2 = re.findall(r"<h2 id=\"bransje-\d+\">(.*?)</h2>", kartet, re.S)
-            assert len(h2) == 8
+            assert len(h2) == 9
             for innhold in h2:
                 linje = re.fullmatch(
                     r'<span class="linje"><span class="navnet"><svg [^>]*>.*?</svg><span class="bransjenavn">([^<]+)</span></span></span>\s*<span class="tillegg">(.*)</span>',

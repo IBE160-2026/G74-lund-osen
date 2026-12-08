@@ -414,7 +414,8 @@ class TestDemotekstene:
         av dem ble stoppet av kontrollen, så demoen viste en dag uten
         KI-tekst."""
         radene = json.loads((SRC / "demo_ki_tekster.json").read_text(encoding="utf-8"))["radene"]
-        assert len(radene) == 13
+        # Story 8.35: 17, med de fire som er skrevet for hånd i de samme formene.
+        assert len(radene) == 17
         for rad in radene:
             assert rad["promptversjon"] == "7", rad["symbol"]
             svar = kontroller(rad["tekst"], rad["grunnlag"])

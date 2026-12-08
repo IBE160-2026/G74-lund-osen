@@ -87,7 +87,14 @@ def _foelg(klient, kode: str = "NYA", **ekstra) -> None:
 
 
 def _foelg_i_demoen(klient) -> tuple[str, str]:
-    """Følger den første aksjen på «Følg en aksje» i demoen. Gir koden og navnet."""
+    """Følger den første aksjen på «Følg en aksje» i demoen. Gir koden og navnet.
+
+    Story 8.35: demoen starter med 18 aksjer, som er taket, så en av de tre
+    egne (Havrand Shipping) fjernes først, som brukeren må. Den står i lista
+    til en henting, og demoen henter ikke."""
+    if valg.FULL in _side(klient, "/folg"):
+        svar = klient.post("/fjern", data={"symbol": "HAVR", "tilbake": "oversikten"})
+        assert svar.status_code == 303 and "feil=" not in svar.headers["Location"], svar.headers["Location"]
     kode, navn = re.search(
         r'href="/folg\?kode=([A-Z0-9-]+)" aria-label="Følg ([^"]+)"', _side(klient, "/folg")
     ).groups()
@@ -590,43 +597,50 @@ class TestDemoen:
         lista eller venter."""
         kode, _ = _foelg_i_demoen(demoklient)
         assert demoklient.get("/aksje/FINNESIKKE").status_code == 404
-        andre = re.search(r'href="/folg\?kode=([A-Z0-9-]+)"', _side(demoklient, "/folg")).group(1)
+        # Story 8.35: lista er full igjen etter «Følg», så «Følg en aksje»
+        # lister ingen. En annen på «Demo Børs» som verken følges eller venter.
+        import demo
+
+        opptatt = {kode, *(a.symbol for a in demo.EGNE_I_DEMOEN)}
+        andre = next(s for s, _ in demo.DEMOBOERSEN if s not in opptatt)
         assert andre != kode and demoklient.get(f"/aksje/{andre}").status_code == 404
 
     def test_overskriften_i_demoen_har_samme_tall_som_hovedindeksen(self, demoklient):
-        """Ville feilet hvis overskriften i demoen talte aksjen uten kurser,
-        så den sa «7 av 15» mens hovedindeksen sa «7 av 14 gikk bedre enn
-        indeksen», eller linja under ikke sa hvorfor appen følger flere
-        (gruppens svar 06.12 kl. 22:52)."""
+        """Ville feilet hvis overskriften i demoen og hovedindeksen hadde
+        ulike nevnere (gruppens svar 06.12 kl. 22:52). Story 8.35 (gruppens
+        svar 07.12 kl. 01:12): demoen starter med 18 aksjer, alle med kurs,
+        så tallene er like og forklaringslinja ikke står der fra start. Til
+        8.35 sto «Tabellen har 15 aksjer. 1 har ikke tall fredag: 1 mangler
+        kurs.»."""
         side = _side(demoklient)
-        assert _overskriften(side)[1] == _hovedindeksen(side) == 14
-        assert _linja(side) == "Demo Børs · 09.10 · 14 aksjer"
-        assert _forklaringen(side) == "Tabellen har 15 aksjer. 1 har ikke tall fredag: 1 mangler kurs."
-        assert len(re.findall(r'id="rad-', side)) == 15
+        assert _overskriften(side)[1] == _hovedindeksen(side) == 18
+        assert _linja(side) == "Demo Børs · 09.10 · 18 aksjer"
+        assert _forklaringen(side) is None
+        assert len(re.findall(r'id="rad-', side)) == 18
 
     def test_uten_oensker_er_resten_av_demoen_som_foer(self, demoklient):
         """Ville feilet hvis «Dine egne aksjer» eller Min liste i demoen
-        endret seg uten et ønske."""
+        viste to tall uten et ønske som venter. Story 8.35: demoen starter
+        med de 15 og tre egne, 18 av 18."""
         side = _side(demoklient)
         assert INGEN_VENTER not in side and not NAA_OG_ETTER.search(side)
-        assert '<p class="antall-egne">0 egne · appen følger 15 av 18</p>' in side
+        assert '<p class="antall-egne">3 egne · appen følger 18 av 18</p>' in side
         flere = _side(demoklient, "/min-liste")
-        assert '<p class="antall-egne">Appen følger 15 av 18, 3 plasser ledige.</p>' in flere
-        assert "Start med dagens 15" in flere
+        assert '<p class="antall-egne">Appen følger 18 av 18, som er taket.</p>' in flere
+        assert "Start med dagens 18" in flere
 
     def test_tallene_i_demoen_etter_foelg(self, demoklient):
-        """Ville feilet hvis demoen talte aksjen som venter, i overskriften,
-        eller sa «appen følger 16 av 18» med 15 i lista."""
+        """Ville feilet hvis demoen talte aksjen som venter, i overskriften.
+        Story 8.35: lista er full fra start, så en egen fjernes først
+        (_foelg_i_demoen). Da er lista 18 nå og 18 etter neste henting, og
+        forklaringslinja kommer med aksjen som venter."""
         foer = _side(demoklient)
         _foelg_i_demoen(demoklient)
         side = _side(demoklient)
         assert _overskriften(side) == _overskriften(foer)
-        assert _overskriften(side)[1] == _hovedindeksen(side) == 14
-        assert (
-            _forklaringen(side)
-            == "Tabellen har 16 aksjer. 2 har ikke tall fredag: 1 venter på henting, 1 mangler kurs."
-        )
-        assert "1 egen · appen følger 15 nå, 16 etter neste henting</p>" in side
+        assert _overskriften(side)[1] == _hovedindeksen(side) == 18
+        assert _forklaringen(side) == "Tabellen har 19 aksjer. 1 har ikke tall fredag: 1 venter på henting."
+        assert "3 egne · appen følger 18 av 18</p>" in side
         assert "Demoen henter ingenting" in _egne(side)
 
 
@@ -918,9 +932,8 @@ class TestFullListe:
 
     def test_demoen_sier_det_samme_naar_lista_er_full(self, demoklient):
         """Ville feilet hvis demoen hadde en annen tekst om full liste enn den
-        ekte versjonen."""
-        for _ in range(3):
-            _foelg_i_demoen(demoklient)
+        ekte versjonen. Story 8.35: demoen starter med 18, så lista er full
+        uten at noe følges først."""
         assert f'<p class="full">{self.TEKSTEN}</p>' in _side(demoklient, "/folg")
 
 

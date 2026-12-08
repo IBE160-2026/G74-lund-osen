@@ -16,9 +16,33 @@ import pytest
 from test_hjelpefeltet import _kjoer
 from test_kom_i_gang_8_29 import I_NETTLESER, STIL, VERSJONENE, _versjonen
 from test_utseende import _kontrast
-from test_vis_meg_rundt_8_26 import ekte, klient, mal  # noqa: F401  (fiksturene)
+from test_vis_meg_rundt_8_26 import ekte, mal  # noqa: F401  (fiksturene)
 
 MINST = 3.0
+
+
+@pytest.fixture
+def klient(mal, monkeypatch):  # noqa: F811
+    """Demoen med én ledig plass. Story 8.35: demoen starter med 18 aksjer,
+    som er taket, og da har streken ingen ledig rute å måle. En av de tre
+    egne fjernes derfor først (demoen_i_testene.gjoer_plass), så streken har
+    17 brukte ruter og én ledig. Ellers som klient i test_vis_meg_rundt_8_26."""
+    import shutil
+    from datetime import datetime, timezone
+
+    import app as app_modul
+    from demoen_i_testene import gjoer_plass
+    from lagring_sqlite import demo_sti
+
+    sti = demo_sti()
+    sti.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy(mal, sti)
+    gjoer_plass(sti)
+    monkeypatch.setenv(app_modul.I_DEMO, "1")
+    monkeypatch.delenv(app_modul.I_DOCKER, raising=False)
+    monkeypatch.setattr(app_modul, "naa", lambda: datetime(2026, 10, 13, 12, 0, tzinfo=timezone.utc))
+    app_modul.app.config["TESTING"] = True
+    return app_modul.app.test_client()
 
 
 def _farger(stil: str) -> dict[str, str]:

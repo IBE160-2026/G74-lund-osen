@@ -18,7 +18,7 @@ import pytest
 import app as app_modul
 import demo
 from dokumentene import installasjonen
-from hjelpetekster import hjelpetekster
+from hjelpetekster import DEMO_FOR_HAAND, hjelpetekster
 from ki_visning import KAPSEL, ki_tekst
 from lagring_sqlite import demo_sti
 from perioder import SEKS_MND, SISTE, VELG, dagen_i_feltet, pilene
@@ -389,6 +389,16 @@ class TestHjelpevinduene:
             klient.set_cookie(KAPSEL, kapsel)
         vinduene = _vinduene(_side(klient, adresse))
         assert len(vinduene) >= 8
+        # Unntak, story 8.35 (gruppens svar 07.12 kl. 23:17, spørsmål 12): i
+        # demoen har vinduet ved «Signalet forklart», og bare det, setningen
+        # om tekstene skrevet for hånd i tillegg. Den telles ikke, én gang,
+        # så resten av vinduet, som er hele vinduet i den ekte versjonen,
+        # holder fortsatt 60. Varde Systemer har ingen sjekker, og da ikke
+        # vinduet.
+        assert ("hjelp-ki" in vinduene) == ("VRDS" not in adresse)
+        if "hjelp-ki" in vinduene:
+            assert vinduene["hjelp-ki"].count(DEMO_FOR_HAAND) == 1
+            vinduene["hjelp-ki"] = vinduene["hjelp-ki"].replace(DEMO_FOR_HAAND, "", 1)
         for id_, tekst in vinduene.items():
             assert len(re.findall(r"\w+", tekst)) <= 60, (id_, tekst)
 
