@@ -4279,6 +4279,8 @@ demoen sensor ser, har det utseendet vi har valgt.
 - 8.0d avhenger også av 8.0e, så utseendet legges på den nye oversikten
 - **Ville feilet hvis:** snittet var stiplet, hjelpen sa noe annet enn grafen, eller en pil sto ved noe annet enn retningen
 
+*Rettet 2026-12-08 (story 8.41, gruppens svar kl. 17:44, rådet anbefalte det):* tilbakelenken på aksjesiden har nå en vinkel, «‹», foran navnet på siden man kom fra, som forrige børsdag og forrige måned (`designregler.md` §4). Linja over om tekst uten pil gjelder ikke lenger for vinkelen. Pilene med skaft er fortsatt bare for retning, og testen fra 13.10 sier det nå slik.
+
 *Lagt til 2026-10-14:* PR 1 flettet i `e862743`, PR #39. IBM Plex Sans har ikke `tnum`, men sifrene er like brede, så testen fra 8.2 krever like brede sifre i hver fil og `tnum` i Newsreader (`designregler.md` §1 og §5).
 
 *Lagt til 2026-10-14:* PR 2 flettet i `179b415`, PR #40. Fargene ved en aksje er som i originalen (`designregler.md` §3, 14.10).
@@ -4915,6 +4917,8 @@ jeg finner det jeg leter etter.
 
 *Rettet 2026-10-24:* kanten for dem som skilte seg ut er oransje, ikke gul, som linja kl. 11:39 sier: sterk oransje (`--oransje`, #F2B53A) ved 3 av 3 og lys oransje (`--lys-oransje`, #F8DE9C) ved 2 av 3. Den grå ringen står: ringen i logoen har samme farge som kanten ved 3 av 3, og gult (`--gul-symbol`) betyr 3 av 3.
 
+*Lagt til 2026-12-08 (story 8.41, gruppens svar kl. 17:44 på spørsmål 2, rådet anbefalte det):* svar 3 (15.10, `spec-8-15-sortering-ved-klikk-i-kolonneraden.md`), at lenken «Markedsoversikt» går til standardrekkefølgen, gjelder fortsatt når man åpner en aksje direkte, og for knappen «Markedsoversikt» i stripa, som alltid går til `/`. Kom man til aksjesiden fra Markedsoversikt, Børsometer eller Min liste, følger perioden og sorteringen med tilbake. Den samme linja står under 8.41.
+
 ### Story 8.16: Regelen for startdagen, og periodene i kursgrafen
 
 *Lagt til 2026-10-08, Marians beslutning, endringsforslaget 08.10 (`sprint-change-proposal-2026-10-08.md`, rad 15).*
@@ -5542,6 +5546,28 @@ Som **ny bruker som spiller av omvisningen** vil jeg at steget om notatene åpne
 - **Ville feilet hvis:** steget lot panelet stå åpent etter omvisningen, ringen sto rundt knappen på en bred skjerm, eller et steg om notatene sto igjen med bryteren av
 
 **Avhenger av:** 8.37b, 8.25, 8.26, 8.27, og svaret på spørsmål 22. **Én økt:** ja.
+
+### Story 8.41: Tilbake-lenken sier hvor man kom fra
+
+*Lagt til 2026-12-08, etter gruppens svar kl. 16:55, steg 2 (i `docs/ai-prompts/2026-12-08.md`). Rådet anbefalte det.* Spesifikasjonen står i `_bmad-output/implementation-artifacts/spec-8-41-tilbake-lenken.md`. Numrene 8.38, 8.39 og 8.40 er lovet bort i dagsfilene og har ikke innlegg her ennå. Storyen bygges og flettes før 8.37c, som viser lenken i omvisningen. Svaret møtte to tidligere svar, teksten uten pil fra 8.0d (13.10) og standardrekkefølgen fra svar 3 i 8.15 (15.10), og de sto som spørsmål 1 og 2 i spesifikasjonen, sammen med spørsmål 3 om hva notatene betyr som vei inn. *Lagt til 2026-12-08:* gruppen svarte kl. 17:44 på spørsmål 1–10, alle som foreslått, og storyen er bygget på grenen `story-8-41-tilbake-lenken`, med PR #204 som utkast. Den er ikke flettet, og gjennomgangen med fire roller er ikke tatt.
+
+Som **bruker som åpner en aksje fra Børsometer, Min liste eller notatene** vil jeg at lenken øverst på aksjesiden sier hvor jeg kom fra og tar meg tilbake dit, med perioden og sorteringen jeg hadde, så jeg ikke havner på Markedsoversikt og må finne veien tilbake selv.
+
+**Oppfyller:** gruppens svar 08.12 kl. 16:55 · **Berører:** FR-101, FR-102, FR-106 og FR-109, som ikke er lest mot endringen ennå · **Begrenses av:** AD-3, AD-8, regel 22, ingen migrering, ingen API-kall og ingen modell
+
+*Rettet 2026-12-08 (gjennomgangen av 8.41, AKF9):* FR-101, FR-102, FR-106 og FR-109 er lest mot endringen i `prd.md`. FR-102, FR-106 og FR-109 har ingen tekst som er blitt feil. FR-101 («Aksjesiden har en synlig lenke tilbake til oversikten» og «Aksjesiden har lenken «Markedsoversikt».») og FR-203 («Lenken «Markedsoversikt» tilbake til oversikten (FR-101)») stemmer når man åpner en aksje direkte, men ikke etter Børsometer eller Min liste. Det står som spørsmål til gruppen i spesifikasjonen.
+
+**Kontroll — hva testen ser etter:**
+- Lenkene til aksjesiden fra Markedsoversikt, Børsometer og Min liste sier hvor de kom fra. Lenken øverst på aksjesiden heter «‹ Markedsoversikt», «‹ Børsometer» eller «‹ Min liste» og går dit, med perioden og sorteringen, og knappen for den siden har kanten i stripa
+- Kommer man direkte, eller med noe appen ikke kjenner i adressen, står «‹ Markedsoversikt» til `/`, og svaret er 200
+- Det man velger på aksjesiden (perioden, dagen, måneden, bryteren og notatene), beholder hvor man kom fra
+- På «Følg en aksje» heter lenkene «Tilbake» der de går, «‹ Markedsoversikt» eller «‹ Min liste», og går dit man kom fra
+- Hvor man kom fra, leses mot en lukket liste av sider og bygges på nytt av kjente koder, så appen aldri lenker eller sender videre til en adresse utenfra
+- **Ville feilet hvis:** aksjesiden sa «Markedsoversikt» etter Børsometer eller Min liste, perioden eller sorteringen var borte etter veien tilbake, et valg på aksjesiden mistet hvor man kom fra, eller en adresse utenfra sto i lenken
+
+**Avhenger av:** 8.3, 8.6, 8.15, 8.17, 8.27, 8.36, 8.37b, og svarene på spørsmål 1–3. **Én økt:** ja.
+
+*Lagt til 2026-12-08 (gruppens svar kl. 17:44, rådet anbefalte det):* svar 3 i story 8.15 (15.10), at lenken «Markedsoversikt» går til standardrekkefølgen, gjelder fortsatt når man åpner en aksje direkte, og for knappen «Markedsoversikt» i stripa, som alltid går til `/`. Kom man fra Markedsoversikt, Børsometer eller Min liste, følger perioden og sorteringen med tilbake. Testen fra 8.15 sier det nå slik.
 
 ---
 

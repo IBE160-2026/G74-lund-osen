@@ -20,6 +20,7 @@ import pytest
 import app as app_modul
 import demo
 import hjelpetekster as ht
+from conftest import uten_fra
 from lagring_sqlite import demo_sti
 
 ROT = Path(__file__).resolve().parents[1]
@@ -88,7 +89,9 @@ def ekte(tmp_path, monkeypatch):
 def _side(klient, adresse: str) -> str:
     svar = klient.get(adresse)
     assert svar.status_code == 200, adresse
-    return svar.data.decode("utf-8")
+    # Story 8.41 (gruppens svar 08.12 kl. 17:44): uten leddet fra i lenkene, som
+    # tests/test_tilbake_lenken_8_41.py sjekker. Testene her ser på resten.
+    return uten_fra(svar.data.decode("utf-8"))
 
 
 def _raden(side: str) -> str:
@@ -2048,7 +2051,9 @@ class TestTabellenOmForskjellene:
         assert ekte == "Selskapets egen side, i en ny fane, når appen har adressen"
         boble = (ROT / "src" / "templates" / "_investorboble.html").read_text(encoding="utf-8")
         demo_del, ekte_del = boble.split("{% elif adresse %}", 1)
-        assert '<a href="/investorside/{{ symbol }}">' in demo_del and "_blank" not in demo_del
+        # Story 8.41 (gruppens svar 08.12 kl. 17:44, spørsmål 6): lenken bygges i app.py,
+        # med hvor aksjesiden kom fra. Den går fortsatt til siden i appen, i samme fane.
+        assert '<a href="{{ investorlenke(symbol) }}">' in demo_del and "_blank" not in demo_del
         assert '<a href="{{ adresse }}" target="_blank"' in ekte_del
         assert ekte_del.split("{% endif %}", 1)[1].strip() == "{%- endmacro %}"
 

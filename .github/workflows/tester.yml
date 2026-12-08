@@ -18,9 +18,12 @@ permissions:
 jobs:
   pytest:
     runs-on: ubuntu-latest
-    # Suiten bruker 1-2 minutter. Uten grense kan en test som henger, holde
-    # paa i opptil 6 timer. Hele suiten hang 07.10 og en gang 08.10 (story 2.3).
-    timeout-minutes: 15
+    # Uten grense kan en test som henger, holde paa i opptil 6 timer. Hele
+    # suiten hang 07.10 og en gang 08.10 (story 2.3). Grensen var 15 minutter.
+    # 08.12 tok pytest 894,96 s paa grenen for story 8.41 og om lag 12 min 50 s
+    # paa main, og jobben paa grenen ble avbrutt ved grensen. Grensen er 25
+    # minutter etter gruppens svar 08.12 kl. 20:02.
+    timeout-minutes: 25
 
     steps:
       - name: Hent koden

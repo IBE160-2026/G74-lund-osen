@@ -204,7 +204,7 @@ def hjelpetekster(p: Parametre = STANDARD) -> dict[str, Hjelpetekst]:
             "Klikk på «Selskap» for å sortere A til Å, og en gang til for Å til A. "
             "Stjernen foran navnet legger aksjen i Min liste, og et nytt trykk tar den ut.",
             (
-                (INDEX_MAL, '<a href="/aksje/{{ rad.aksje.symbol }}">'),
+                (INDEX_MAL, '<a href="{{ aksjelenke(rad.aksje.symbol) }}">'),
                 (INDEX_MAL, 'class="stjerneknapp'),
                 (INDEX_MAL, 'sorterlenke("selskap", "Selskap")'),
                 (AKSJE_MAL, '<p class="maalt">Målt mot'),

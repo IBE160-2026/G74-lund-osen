@@ -20,6 +20,7 @@ import hovedindeks
 import lagring_sqlite
 import markedsoversikt
 import valg
+from conftest import uten_fra
 from kursdata import Kursrad
 from lagring_sqlite import aapne_base
 from markedsoversikt import maalte_aksjer
@@ -78,7 +79,9 @@ def demoklient(tmp_path, monkeypatch):
 def _side(klient, sti: str = "/") -> str:
     svar = klient.get(sti)
     assert svar.status_code == 200, sti
-    return svar.data.decode("utf-8")
+    # Story 8.41 (gruppens svar 08.12 kl. 17:44): uten leddet fra i lenkene, som
+    # tests/test_tilbake_lenken_8_41.py sjekker. Testene her ser på resten.
+    return uten_fra(svar.data.decode("utf-8"))
 
 
 def _foelg(klient, kode: str = "NYA", **ekstra) -> None:

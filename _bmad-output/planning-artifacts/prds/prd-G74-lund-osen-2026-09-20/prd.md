@@ -2,7 +2,7 @@
 title: "PRD — OSE Signal"
 status: aktiv
 created: 2026-09-20
-updated: 2026-12-08T13:55
+updated: 2026-12-08T20:36
 ---
 
 # PRD — OSE Signal
@@ -481,12 +481,13 @@ viser ikke linja.
 ##### Navigasjon til aksjedetaljen
 
 **Selskapsnavnet i første kolonne er lenken til aksjesiden** (FR-201 til
-FR-203). Aksjesiden har en synlig lenke tilbake til oversikten. Navnet er
-lenken, fordi en egen kolonne med knapp ville brutt de fem kolonnene.
+FR-203). Aksjesiden har en synlig lenke tilbake til siden man kom fra:
+Markedsoversikt, Børsometer eller Min liste. Navnet er lenken, fordi en egen
+kolonne med knapp ville brutt de fem kolonnene.
 
 *Konsekvenser:*
 - Hver rad med en aksje i lista har en lenke til aksjesiden for aksjen.
-- Aksjesiden har lenken «Markedsoversikt».
+- Aksjesiden har lenken «‹ Markedsoversikt», «‹ Børsometer» eller «‹ Min liste» etter siden man kom fra, og den går tilbake dit med perioden og sorteringen man hadde. Åpnes aksjesiden direkte, er lenken «‹ Markedsoversikt».
 
 #### FR-102 — Standard sortering
 
@@ -794,7 +795,7 @@ grafen sier det (NFR-08). Detaljene står bak «Mer om grafen».
 
 Aksjesiden viser i tillegg:
 
-- Lenken «Markedsoversikt» tilbake til oversikten (FR-101)
+- Lenken tilbake til siden man kom fra, «‹ Markedsoversikt», «‹ Børsometer» eller «‹ Min liste» (FR-101)
 - Tickeren ved selskapsnavnet, for eksempel EQNR
 - De tre sjekkene ved navn under «Hvorfor signalet ble N», med verdien hver av
   dem ga og målingen bak den (FR-706)

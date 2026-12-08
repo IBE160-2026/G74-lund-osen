@@ -16,7 +16,8 @@
 {% macro plass_stil(plass) %}{% for navn, p in plass.items() %}--x-{{ navn }}: {{ '%.3f'|format(p.x) }}%; --y-{{ navn }}: {{ '%.3f'|format(p.y) }}%; --b-{{ navn }}: {{ '%.3f'|format(p.b) }}%; --h-{{ navn }}: {{ '%.3f'|format(p.h) }}%;{% if not loop.last %} {% endif %}{% endfor %}{% endmacro %}
 {% macro antall_ord(antall, en, flere) %}{{ antall }} {{ en if antall == 1 else flere }}{% endmacro %}
 {#- Gjennomgangen (BH4, ECH2): en annen dag følger med til aksjesiden. #}
-{% macro aksjeadresse(symbol) %}/aksje/{{ symbol }}{% if dagen != siste %}?dag={{ dagen.isoformat() }}{% endif %}{% endmacro %}
+{#- Story 8.41: og hvor lenken kom fra, med perioden eller dagen (aksjelenke i app.py). #}
+{% macro aksjeadresse(symbol) %}{{ aksjelenke(symbol, dagen.isoformat() if dagen != siste else none) }}{% endmacro %}
 {% block tittel %}Børsometer – OSE Signal{% endblock %}
 {#- Samme klasse som oversikten, så hovedindeksen får samme stil. Reglene
     for rutene har egne klassenavn. #}

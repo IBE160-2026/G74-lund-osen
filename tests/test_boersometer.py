@@ -55,6 +55,7 @@ from boersometer import (
     vekt,
     vis_volumforhold,
 )
+from conftest import uten_fra
 from kursdata import Aksje, Kursrad
 from lagring_sqlite import SqliteIndekslager, SqliteOversiktsleser, demo_sti
 from markedsoversikt import IKKE_VURDERT
@@ -305,7 +306,9 @@ def klient(monkeypatch, basemal):
 def _side(klient, adresse: str = "/boersometer") -> str:
     svar = klient.get(adresse)
     assert svar.status_code == 200, adresse
-    return svar.data.decode("utf-8")
+    # Story 8.41 (gruppens svar 08.12 kl. 17:44): uten leddet fra i lenkene, som
+    # tests/test_tilbake_lenken_8_41.py sjekker. Testene her ser på resten.
+    return uten_fra(svar.data.decode("utf-8"))
 
 
 def _overskrifter(html: str) -> dict[str, str]:

@@ -2,7 +2,7 @@
 title: "Designregler"
 status: aktiv
 created: 2026-10-01
-updated: 2026-12-04T18:30
+updated: 2026-12-08T18:14
 ---
 
 # Designregler
@@ -102,6 +102,7 @@ Regler for hvordan alle skjermbildene ser ut. Kravene står i `prd.md` og `epics
   *Rettet 2026-10-13, endringsforslaget 13.10 (punkt 4.3):* sjekkene skrives «T +1» i oversikten. På aksjesiden står navnet på sjekken og ordet, som i 8.0c (svar 8).
   *Rettet 2026-10-15 (gruppens svar kl. 12:15, svar 28 i 8.0d):* symbolet ved Signalstyrke i kortet «Slik leser du tabellen» er en grønn «+1» over en rød «-1», uten bokstav. Se tillegget 15.10 nederst i §5.
 - Retning: Positiv, Negativ, Blandet eller Ingen, med pil (FR-103). Pilene brukes ikke til noe annet.
+  *Lagt til 2026-12-08 (story 8.41, gruppens svar kl. 17:44, rådet anbefalte det):* tilbakelenken øverst på aksjesiden har nå en vinkel, «‹», foran navnet på siden man kom fra, som forrige børsdag i periodevalget og forrige måned i «Signalet dag for dag». Det endrer avgjørelsen 13.10 om tekst uten pil (story 8.0d). Lenkene tilbake på «Følg en aksje» har samme vinkel, og vinkelen er skjult for skjermleseren. Pilene med skaft er fortsatt bare for retning.
   *Lagt til 2026-11-22 (gruppens svar kl. 18:23, D13 i `DESIGN.md`, rådet anbefalte det):* appen gjelder. Stilarket setter også «▾» og «▴» etter knappene som åpner tabellen på oversikten og «Mer om grafen» på aksjesiden, og demolinja har «↗» etter lenken til den ekte versjonen.
 - Skilte seg ut: signalstyrke 2 eller mer. Signalstyrken skrives «3 av 3», og 3 av 3 er fylt med gul ring.
   *Rettet 2026-10-13, endringsforslaget 13.10 (punkt 4.3):* 3 av 3 merkes med gul ring rundt, som i §3.

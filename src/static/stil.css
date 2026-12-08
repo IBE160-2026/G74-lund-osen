@@ -645,7 +645,8 @@ td .justeringsdag { display: block; font-size: 12px; font-weight: 400; color: va
 
 /* Aksjesiden (aksje.html). */
 /* Story 8.0: like tydelig som lenken fra oversikten. Story 8.0d, PR 3:
-   teksten er «Markedsoversikt», uten pil (del C). */
+   teksten er «Markedsoversikt», uten pil (del C). Story 8.41 (gruppens svar
+   08.12 kl. 17:44): teksten er siden man kom fra, med vinkelen «‹» foran. */
 /* Story 3.4h: lenken tilbake står også på sidene for selskapene i demoen. */
 a.tilbake { color: inherit; font-size: 0.9rem; text-decoration: underline; }
 a.tilbake:focus-visible { outline: 3px solid var(--blekk); outline-offset: 2px; }

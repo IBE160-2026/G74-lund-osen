@@ -11,7 +11,7 @@
     til en side som ikke finnes. -#}
 {% macro investorboble(symbol, navn, demo, adresse) -%}
 {% if demo %}
-  {% if har_demoside(symbol) %}<p class="investorboble"><a href="/investorside/{{ symbol }}">Investorsiden til {{ navn }}</a></p>{% endif %}
+  {% if har_demoside(symbol) %}<p class="investorboble"><a href="{{ investorlenke(symbol) }}">Investorsiden til {{ navn }}</a></p>{% endif %}
 {% elif adresse %}
   <p class="investorboble"><a href="{{ adresse }}" target="_blank" rel="noreferrer">Investorsiden til {{ navn }}<span class="pil" aria-hidden="true"> ↗</span><span class="skjult"> (åpnes i en ny fane)</span></a></p>
 {% endif %}

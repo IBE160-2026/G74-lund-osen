@@ -87,6 +87,10 @@ class TestToppenOgSummen:
         Alle aksjene i demoen, og minst én med 2 av 3 og én med 3 av 3."""
         sett = set()
         symbolene = sorted(set(re.findall(r'href="/aksje/([A-Z]+)"', _side(klient, "/"))))
+        # Gjennomgangen av 8.41 (TH4): lenkene på oversikten uten valg har
+        # ikke leddet fra, så mønsteret treffer. Er lista tom, prøver testen
+        # ingenting, og det skal den si.
+        assert symbolene
         for symbol in symbolene:
             html = klient.get(f"/aksje/{symbol}").get_data(as_text=True)
             if '<p class="sumrad">' not in html:
@@ -111,7 +115,10 @@ class TestToppenOgSummen:
         fikk svart ring i summen eller kortet. Tillegg 2 til 8.29: «Signalet dag
         for dag» har den hvite pillen ved 2 av 3 som tabellen, så siden som
         helhet sjekkes ikke lenger, bare summen og kortet «Signalstyrke»."""
-        for symbol in sorted(set(re.findall(r'href="/aksje/([A-Z]+)"', _side(klient, "/")))):
+        symbolene = sorted(set(re.findall(r'href="/aksje/([A-Z]+)"', _side(klient, "/"))))
+        # Gjennomgangen av 8.41 (TH4): som testen over.
+        assert symbolene
+        for symbol in symbolene:
             historikken = _side(klient, f"/aksje/{symbol}").split('<section class="historikk"', 1)[1]
             for dag, celle in re.findall(r'href="/aksje/[A-Z]+\?dag=([\d-]+)">(.*?)</li>', historikken, flags=re.S):
                 if ">2 av 3</span>" in celle:

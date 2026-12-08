@@ -2,12 +2,12 @@
 title: "Skjermene i OSE Signal"
 status: aktiv
 created: 2026-11-22
-updated: 2026-12-08T13:59
+updated: 2026-12-08T18:14
 ---
 
 # Skjermene i OSE Signal
 
-Siden har 10 epics, 172 storyer og 53 bilder. 42 av storyene har ett eller to bilder. De andre har én linje: hvorfor storyen ikke har skjerm, eller hvilket bilde som viser det den ga. Alle bildene er fra demoen, med oppdiktede selskaper og kurser («Eksempeltall»), ikke data fra Oslo Børs. De er 1280 px brede og tatt 22.11 av koden på main etter story 9.25 (`c0192467`), av hele siden eller av delen storyen ga. Et utsnitt av en del har 16 px over og under, så kanten av delene ved siden av kan synes.
+Siden har 10 epics, 173 storyer og 53 bilder. 42 av storyene har ett eller to bilder. De andre har én linje: hvorfor storyen ikke har skjerm, eller hvilket bilde som viser det den ga. Alle bildene er fra demoen, med oppdiktede selskaper og kurser («Eksempeltall»), ikke data fra Oslo Børs. De er 1280 px brede og tatt 22.11 av koden på main etter story 9.25 (`c0192467`), av hele siden eller av delen storyen ga. Et utsnitt av en del har 16 px over og under, så kanten av delene ved siden av kan synes.
 
 Bildene viser appen slik den er nå, så et bilde kan også vise det senere storyer la til, for eksempel knappene øverst, «i ettertid» og den rikere KI-teksten. Teksten under sier hva storyen ga, og nevner det senere der det kan forveksles.
 
@@ -698,6 +698,10 @@ Ingen ny skjerm ennå: notatene på samme aksje står i ett kort, med «Lagre no
 ### 8.37c Omvisningen om notatene
 
 Ikke bygget: tredje del av ombyggingen av notatene, og venter på gruppens svar på spørsmål 22 i spesifikasjonen. [Storyen](../_bmad-output/planning-artifacts/epics.md#story-837c-omvisningen-om-notatene)
+
+### 8.41 Tilbake-lenken sier hvor man kom fra
+
+Ingen ny skjerm ennå: lenken øverst på aksjesiden sier hvor man kom fra, «‹ Markedsoversikt», «‹ Børsometer» eller «‹ Min liste», og går tilbake dit med perioden og sorteringen, og knappen for den siden har kanten i stripa. Bildene av aksjesiden viser fortsatt «Markedsoversikt» uten vinkel, og tas på nytt samlet etter story 8.37c. [Spesifikasjonen](../_bmad-output/implementation-artifacts/spec-8-41-tilbake-lenken.md)
 
 ## Epic 9: Dokumentasjon av prosessen
 

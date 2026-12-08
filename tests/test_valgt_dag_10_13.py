@@ -18,6 +18,7 @@ import pytest
 import app as app_modul
 import ferdige_lister
 import valg
+from conftest import uten_fra
 from ki_dagen import REGLER_DAGEN
 from ki_modell import Modellsvar
 from ki_visning import DAGEN_AV, DAGEN_UTEN, KAPSEL
@@ -143,7 +144,9 @@ def klient(monkeypatch):
 def _side(klient, adresse: str) -> str:
     svar = klient.get(adresse)
     assert svar.status_code == 200, adresse
-    return svar.data.decode("utf-8")
+    # Story 8.41 (gruppens svar 08.12 kl. 17:44): uten leddet fra i lenkene, som
+    # tests/test_tilbake_lenken_8_41.py sjekker. Testene her ser på resten.
+    return uten_fra(svar.data.decode("utf-8"))
 
 
 def _delen(side: str) -> str:

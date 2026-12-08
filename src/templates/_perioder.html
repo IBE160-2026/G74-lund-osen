@@ -11,7 +11,9 @@
     holder plassen. Et skjema med GET beholder ankeret i action.
 
     Story 8.17b: ekstra er (navn, verdi) som følger med i lenkene og
-    skjemaet, som vis=alle i Min liste.
+    skjemaet, som vis=alle i Min liste. Gjennomgangen av 8.41 (BL4, ECH6):
+    verdiene kodes med filteret ledd, som også koder «/», slik med_fra i
+    app.py koder fra.
 
     Story 8.20a (del B, gruppens svar 06.11 kl. 22:24, 23:23, 23:30, 23:34
     og 23:42, og 07.11 kl. 10:33): datoen står etter periodeknappene, med
@@ -28,7 +30,7 @@
 {% macro periodevalg(knapper, valgt, adresse, dag=None, minst=None, maks=None, etikett="Periode", anker=None, ekstra=(), kursdager=None) -%}
 {%- set i_feltet = dagen_i_feltet(valgt, dag, maks) %}
 {%- set forrige, neste = pilene(i_feltet, minst, maks, kursdager) %}
-{%- set foran %}{{ adresse }}?{% for felt, verdi in ekstra %}{{ felt }}={{ verdi }}&amp;{% endfor %}{% endset %}
+{%- set foran %}{{ adresse }}?{% for felt, verdi in ekstra %}{{ felt }}={{ verdi|ledd }}&amp;{% endfor %}{% endset %}
 <nav class="periodevalg" aria-label="{{ etikett }}">
   <ul>
     {%- for kode, navn in knapper %}

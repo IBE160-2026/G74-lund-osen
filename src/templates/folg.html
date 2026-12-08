@@ -43,11 +43,11 @@
     {#- Story 8.34: navnet er en lenke, fordi aksjen har en side også mens
         den venter. #}
     <p class="feil">Appen følger alt <a href="/aksje/{{ valgt.kode }}">{{ valgt.navn }}</a>, eller den venter på hentingen.</p>
-    <p><a href="{{ '/min-liste#din-egen-liste' if gammel else '/#dine-egne-aksjer' }}">Tilbake</a></p>
+    <p><a href="{{ tilbake_adresse }}"><span aria-hidden="true">‹ </span>{{ tilbake_navn }}</a></p>
   {% elif valgt and not bransje %}
     {#- Story 8.22 (spørsmål 1): uten bransje i lista kan aksjen ikke følges. #}
     <p class="feil">{{ valgt.navn }} har ingen bransje i lista over Oslo Børs, så den kan ikke følges.</p>
-    <p><a href="{{ '/min-liste#din-egen-liste' if gammel else '/#dine-egne-aksjer' }}">Tilbake</a></p>
+    <p><a href="{{ tilbake_adresse }}"><span aria-hidden="true">‹ </span>{{ tilbake_navn }}</a></p>
   {% elif valgt %}
     {#- Story 8.22 (svaret 10.11 kl. 13:38): bransjen er fast, med symbolet. #}
     <p class="aksjetype">Aksje på {{ 'Demo Børs' if eksempeltall else 'Oslo Børs' }} · {{ valgt.kode }} · {{ bransjesymbol(bransje) }}{{ bransje }}</p>
@@ -69,9 +69,11 @@
     <form class="folgskjema" method="post" action="/folg">
       <input type="hidden" name="kode" value="{{ valgt.kode }}">
       {% if gammel %}<input type="hidden" name="bytt" value="{{ gammel.symbol }}">{% endif %}
+      {#- Story 8.41: filteret og skjemaet beholder hvor man kom fra. #}
+      {% if fra_folg %}<input type="hidden" name="fra" value="{{ fra_folg }}">{% endif %}
       <div class="knapper">
-        <a class="knapp" href="{{ '/min-liste#din-egen-liste' if gammel else '/#dine-egne-aksjer' }}">Avbryt</a>
-        {% if omsetning and omsetning.utenfor and omsetning.median is not none and not gammel %}<a class="knapp" href="/folg">Velg en annen</a>{% endif %}
+        <a class="knapp" href="{{ tilbake_adresse }}">Avbryt</a>
+        {% if omsetning and omsetning.utenfor and omsetning.median is not none and not gammel %}<a class="knapp" href="{{ folglenke() }}">Velg en annen</a>{% endif %}
         <button type="submit" class="knapp hoved">{% if gammel %}Bytt inn {{ valgt.navn }}{% else %}Følg aksjen{% endif %}</button>
       </div>
       <p class="under">Hver aksje bruker {{ egne.kall.per_aksje }} kall om dagen.</p>
@@ -92,7 +94,7 @@
       <tr class="foelgbar" data-kode="{{ a.kode|lower }}" data-navn="{{ a.navn|lower }}" data-bransje="{{ a.bransje }}" data-omsetning="{{ 'ikke' if a.median is none else ('under' if a.utenfor else 'over') }}" data-median="{{ a.median if a.median is not none else '' }}" data-rang="{{ rang.get(a.bransje, rang|length) }}"{% if a.kode not in treff %} hidden{% endif %}>
         <td class="selskap">{{ a.navn }}<span class="skjult">, </span><span class="linje">{{ a.kode }} · {{ bransjesymbol(a.bransje) }}{{ a.bransje }}</span></td>
         <td class="tall omsetning">{% if a.median is not none %}ca. {{ (a.median / mill)|tall('mnok') }} MNOK<span class="skjult">, </span><span class="fra">{{ 'regnet av kursene til' if a.kursene else 'målt' }} {{ a.dag|dato }}</span>{% if a.utenfor %}<span class="utenformerke">Utenfor målingen</span>{% endif %}{% else %}<span class="ikke-maalt">ikke målt ennå</span>{% endif %}</td>
-        <td class="valg">{% if egne and egne.full and not gammel %}<span class="lista-full">Lista er full</span>{% else %}<a class="knapp" href="/folg?kode={{ a.kode }}{% if gammel %}&amp;bytt={{ gammel.symbol }}{% endif %}" aria-label="{{ 'Bytt inn' if gammel else 'Følg' }} {{ a.navn }}">{{ 'Bytt inn' if gammel else 'Følg' }}</a>{% endif %}</td>
+        <td class="valg">{% if egne and egne.full and not gammel %}<span class="lista-full">Lista er full</span>{% else %}<a class="knapp" href="{{ folglenke(a.kode, gammel.symbol if gammel else none) }}" aria-label="{{ 'Bytt inn' if gammel else 'Følg' }} {{ a.navn }}">{{ 'Bytt inn' if gammel else 'Følg' }}</a>{% endif %}</td>
       </tr>
     {%- endmacro %}
     <p class="antall-folg"><span id="antall-alle">{{ alle|length }}</span> aksjer på {{ 'Demo Børs' if eksempeltall else 'Oslo Børs' }} kan følges. {{ hjelpeknapp("hjelp-folg", "Hjelp: følg en aksje") }}</p>
@@ -101,6 +103,8 @@
         sortering, og etter «Vis» og «Alle». #}
     <form class="folgfilter" id="filteret" method="get" action="/folg#filteret">
       {% if gammel %}<input type="hidden" name="bytt" value="{{ gammel.symbol }}">{% endif %}
+      {#- Story 8.41: filteret og skjemaet beholder hvor man kom fra. #}
+      {% if fra_folg %}<input type="hidden" name="fra" value="{{ fra_folg }}">{% endif %}
       <div class="sok">
         <label for="q">Søk på ticker eller navn</label>
         <input id="q" name="q" type="search" value="{{ sok }}" maxlength="40" autocomplete="off" data-folgsok>
@@ -142,7 +146,7 @@
     </table>
     </div>
     <p class="ingen" id="ingen-treff"{% if treff %} hidden{% endif %}>Ingen aksjer passer med søket og filteret.</p>
-    <p><a href="{{ '/min-liste#din-egen-liste' if gammel else '/#dine-egne-aksjer' }}">Tilbake</a></p>
+    <p><a href="{{ tilbake_adresse }}"><span aria-hidden="true">‹ </span>{{ tilbake_navn }}</a></p>
     {{ hjelpevindu("hjelp-folg", "Følg en aksje", [("", ["foelg_en_aksje"])]) }}
   {% endif %}
 </section>

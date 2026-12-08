@@ -60,7 +60,7 @@
             <div>
               <div class="etiketter">
                 {%- for soeyle in sy.soeyler %}
-                <a class="etikett{{ ' tre-av-tre' if soeyle.tre_av_tre }}" href="/aksje/{{ soeyle.symbol }}" aria-label="{{ soeyle.navn }} ({{ soeyle.symbol }})">{{ bransjesymbol(soeyle.bransje) }}<span class="ticker">{{ soeyle.symbol }}</span></a>
+                <a class="etikett{{ ' tre-av-tre' if soeyle.tre_av_tre }}" href="{{ aksjelenke(soeyle.symbol) }}" aria-label="{{ soeyle.navn }} ({{ soeyle.symbol }})">{{ bransjesymbol(soeyle.bransje) }}<span class="ticker">{{ soeyle.symbol }}</span></a>
                 {%- endfor %}
               </div>
               <div class="felt" aria-hidden="true">

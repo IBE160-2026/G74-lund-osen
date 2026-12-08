@@ -10,6 +10,7 @@ import shutil
 from datetime import datetime
 
 import app as app_modul
+from conftest import uten_fra
 from test_valg import BOERSEN, faste_bransjer, klient, stier  # noqa: F401  (fiksturene)
 
 
@@ -74,7 +75,8 @@ def test_noekkelen_har_ikke_noe_felt(klient):  # noqa: F811
 def test_kallene_og_knappene_i_steg_3(klient):  # noqa: F811
     """Spørsmål 10: ville feilet hvis kallene i steg 3 ikke var regnet av
     lista, eller knappen til «Følg en aksje» manglet."""
-    html = klient.get("/min-liste").data.decode("utf-8")
+    # Story 8.41 (gruppens svar 08.12 kl. 17:44): uten leddet fra i lenkene.
+    html = uten_fra(klient.get("/min-liste").data.decode("utf-8"))
     tredje = _kortene(html)[2]
     # Story 8.26 (tillegg 12): kallene, regnet av lista, står bak «?».
     vindu = html.split('id="hjelp-kallene"', 1)[1].split('<p class="lukkes">', 1)[0]

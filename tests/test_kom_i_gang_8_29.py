@@ -18,6 +18,7 @@ from pathlib import Path
 
 import pytest
 
+from conftest import uten_fra
 from test_historikken import base  # noqa: F401  (fiksturen, gjennomgangen VG1)
 from test_hjelpefeltet import NETTLESER, _kjoer
 from test_vis_meg_rundt_8_26 import ekte, klient, mal  # noqa: F401  (fiksturene)
@@ -35,7 +36,9 @@ VERSJONENE = pytest.mark.parametrize("hvilken", ("klient", "ekte"))
 def _side(k, adresse: str) -> str:
     svar = k.get(adresse)
     assert svar.status_code == 200, adresse
-    return svar.get_data(as_text=True)
+    # Story 8.41 (gruppens svar 08.12 kl. 17:44): uten leddet fra i lenkene, som
+    # tests/test_tilbake_lenken_8_41.py sjekker. Testene her ser på resten.
+    return uten_fra(svar.get_data(as_text=True))
 
 
 def _delen(side: str) -> str:

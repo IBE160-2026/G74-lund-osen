@@ -16,6 +16,7 @@ import pytest
 import app as app_modul
 import demo
 import lagring_sqlite
+from conftest import uten_fra
 from kursdata import Kursrad
 from markedsoversikt import periodeendring
 from perioder import EN_MND, EN_UKE, I_AAR, TRE_MND, startdag
@@ -147,7 +148,9 @@ def _basen(med_indeks: bool = False) -> None:
 
 
 def _rad(html: str, symbol: str) -> tuple[str, str]:
-    """Klassen og den synlige teksten i raden for symbolet i tabellen."""
+    """Klassen og den synlige teksten i raden for symbolet i tabellen.
+    Story 8.41 (gruppens svar 08.12 kl. 17:44): uten leddet fra i lenkene."""
+    html = uten_fra(html)
     for klasse, innhold in re.findall(
         r"<tr ?(?: class=\"([^\"]*)\")?>\s*<td class=\"selskap\">(.*?)</tr>", html, re.DOTALL
     ):
@@ -157,6 +160,7 @@ def _rad(html: str, symbol: str) -> tuple[str, str]:
 
 
 def _rad_html(html: str, symbol: str) -> str:
+    html = uten_fra(html)  # Story 8.41: uten leddet fra i lenkene.
     for innhold in re.findall(r"<td class=\"selskap\">(.*?)</tr>", html, re.DOTALL):
         if f'href="/aksje/{symbol}"' in innhold:
             return innhold
@@ -330,7 +334,7 @@ class TestVelgDag:
         fra siste børsdag, eller med delen «Skilte seg ut» for dagen."""
         _basen()
         html = klient.get("/?periode=velg&dag=2026-10-07").data.decode("utf-8")
-        rekkefoelge = re.findall(r'<td class="selskap">.*?<a href="/aksje/([A-Z]+)">', html, re.DOTALL)
+        rekkefoelge = re.findall(r'<td class="selskap">.*?<a href="/aksje/([A-Z]+)">', uten_fra(html), re.DOTALL)
         assert rekkefoelge.index("DNB") < rekkefoelge.index("EQNR") < rekkefoelge.index("AKRBP")
         assert 'class="del ut"' not in html and 'class="del oevrige"' not in html
 
@@ -459,7 +463,9 @@ class TestSoeyleneOgLinja:
         også med en valgt dag der det er omvendt."""
         _basen(med_indeks=True)
         html = klient.get("/?periode=velg&dag=2026-10-07").data.decode("utf-8")
-        etiketter = {s: k for k, s in re.findall(r'<a class="etikett( tre-av-tre)?" href="/aksje/([A-Z]+)"', html)}
+        etiketter = {
+            s: k for k, s in re.findall(r'<a class="etikett( tre-av-tre)?" href="/aksje/([A-Z]+)"', uten_fra(html))
+        }
         assert etiketter["EQNR"] == " tre-av-tre" and etiketter["DNB"] == ""
 
 
