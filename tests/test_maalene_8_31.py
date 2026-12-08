@@ -93,12 +93,14 @@ def test_stegkortene(request, tmp_path, hvilken, bredde, i_rad):
 # Gjennomgangen: bare dagene i «Signalet dag for dag», ikke årssummen i samme
 # del (ECH1); panelet åpnes med knappen, fordi notatene står i en <template>
 # til da (ECH3); og «synlig» er det nettleseren sier, ikke størrelsen (ECH6).
+# Rettet 2026-12-08 (story 8.37b): signalet i notatene står ved notatet, ved hver linje og
+# etter «Signalet nå:» (.notatsignal), ikke under «Etterpå».
 MAAL_STYRKEN = r"""
 const knapp = document.querySelector('a.notatknapp');
 if (knapp && document.getElementById('notatpanel')) { knapp.click(); await vent(100); }
 const ut = [];
-const steder = [['dag for dag', '.historikk li.dag'], ['notat', 'main .etterpaa'],
-                ['panel', '.notatpanel-innhold .etterpaa']];
+const steder = [['dag for dag', '.historikk li.dag'], ['notat', 'main .notatsignal'],
+                ['panel', '.notatpanel-innhold .notatsignal']];
 for (const [hvor, velger] of steder) {
   for (const rot of document.querySelectorAll(velger)) {
     if (hvor === 'notat' && rot.closest('.notatpanel')) continue;
@@ -117,7 +119,7 @@ for (const [hvor, velger] of steder) {
     }
   }
 }
-ferdig({styrker: ut, panel: !!document.querySelector('.notatpanel-innhold .etterpaa')});
+ferdig({styrker: ut, panel: !!document.querySelector('.notatpanel-innhold .notatsignal')});
 """
 
 

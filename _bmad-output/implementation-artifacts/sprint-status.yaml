@@ -31,7 +31,7 @@
 # Rettet 2026-11-09 (gruppens svar 08.11 kl. 22:14): avgjoerelser som staar som en persons, som
 # «Marians beslutning», var gruppens, og svaret ble gitt i oekta for gruppen.
 generated: 09-24-2026 19:26
-last_updated: 08-12-2026 12:12
+last_updated: 08-12-2026 14:07
 project: G74-lund-osen
 project_key: NOKEY
 tracking_system: file-system
@@ -259,7 +259,7 @@ development_status:
   # 2026-12-08: flettet i 3a1da493.
   8-37a-tenkt-kjoep-og-salg-tas-bort: done
   # 8.37b har migreringen 0017 og flettes paa dagtid, etter at gruppen har sagt at de er ved maskinen.
-  8-37b-notatkortet-med-migreringen: backlog
+  8-37b-notatkortet-med-migreringen: review
   # 8.37c venter paa gruppens svar paa spoersmaal 22 i spesifikasjonen.
   8-37c-omvisningen-om-notatene: backlog
   epic-8-retrospective: optional

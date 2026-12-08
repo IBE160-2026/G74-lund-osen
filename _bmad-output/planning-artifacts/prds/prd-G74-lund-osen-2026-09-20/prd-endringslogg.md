@@ -2,7 +2,7 @@
 title: "Endringslogg for PRD-en"
 status: aktiv
 created: 2026-11-12
-updated: 2026-12-08T13:17
+updated: 2026-12-08T13:55
 ---
 
 # Endringslogg for PRD-en
@@ -1788,3 +1788,38 @@ Linjene fra 8.26 (FR-108) og 3.7 (§4.6, FR-608) kom inn med main 13.11 og står
 *Endret 2026-12-08 (FR-209, story 8.37a, gjennomgangen AK1, etter gruppens svar 07.12 kl. 22:29 på spørsmål 26 i spesifikasjonen for 8.37):* kravet og den siste konsekvensen sa at gamle tenkte kjøp står urørt i basen, og at ingen kode skriver tabellen. Det gjelder ikke når et notat slettes: regelen `notat_slett_tenkt_kjoep` i basen, fra `0012_notat.sql`, sletter da raden for kjøpet ved notatet. Kravet og konsekvensen sier det nå. Regelen står til story 8.37b, der migreringen 0017 fjerner den.
 
 *Lagt til 2026-12-08 (SM-9, status, etter gruppens resultat 07.12 kl. 21:38):* README-prøven er tatt 07.12 ca. kl. 21:30, på en ny lokal Windows-bruker uten administratorrettigheter, med dobbeltklikket fra «Kom i gang». Demoen åpnet under 5 minutter fra lenken, uten konto, og den ekte versjonen virket med en egen gratis konto hos EODHD. Forbeholdet er at det var samme PC med en ny bruker, ikke en ren maskin, og at koden var main før 8.35. Fristen i målet er senest én uke før innleveringen 15.12. En ny prøve tas mandag 14.12, når alt er flettet. Resultatet står i `docs/kvalitetssikring.md` §9. Målet og fristen i `prd.md` er ikke endret.
+
+*Endret 2026-12-08 (FR-208, story 8.37b, etter gruppens svar 07.12 kl. 00:48, 10:49 og 18:15 i spesifikasjonen for 8.37):* notatene er bygget om til ett kort per aksje. Kravet sier nå at det første notatet lagres med «Lagre notatet» eller «Lagre og følg med», at senere tekst legges til som linjer med «Legg til», at signalet står ved hver linje og som «Signalet nå:» nederst, at «Etterpå» regnes fra det første notatet, at «Slett» tar kortet med linjene, og at siden står ved kortet etter «Legg til» og «Slett». Bakgrunnen er U145 og U146 fra brukertest 2. Notater som alt sto på samme aksje, er slått sammen av migreringen `0017_notatlinje.sql`: det eldste er kortets første notat, og de senere er linjer. Kravet lød før:
+
+> Aksjesiden har delen «Mine notater» når «Vis notater» er på (FR-110). Brukeren
+> kan skrive et notat på høyst 280 tegn. Notatet får dagen siden viser, og den
+> dagen må ha kurs for aksjen. En aksje som er tatt ut av lista, får ingen nye
+> notater. Notatene lagres i basen på maskinen og overlever en omstart.
+> Webserveren skriver bare notatet og henter aldri (NFR-02). Et notat kan
+> slettes, men ikke endres. Før det slettes, spør siden «Slett notatet?», og
+> ingenting slettes før svaret.
+>
+> Aksjesiden viser de to nyeste notatene for aksjen og resten bak «Vis alle».
+> Min liste viser alle notatene samlet, den nyeste notatdagen først, med navnet
+> på aksjen som lenke (FR-111).
+>
+> Under hvert notat står «Etterpå», med bare fakta:
+>
+> - endringen i aksjen og i hovedindeksen fra notatdagen til siste dag med kurs,
+>   på den justerte sluttkursen, som i FR-101
+> - signalet som er lagret for notatdagen og for siste dag, som i «Signalet dag
+>   for dag» (FR-203). Det regnes aldri på nytt (FR-408)
+>
+> Er notatdagen siste dag med kurs, sier «Etterpå» at det ikke er børsdager med
+> kurs etter notatdagen ennå. Mangler en kurs, står «–» med grunnen (NFR-08).
+> Appen sier aldri om notatet var riktig eller galt, og gir ingen råd (NFR-06).
+>
+> *Konsekvenser:*
+> - Et tomt notat, eller et på over 280 tegn, avvises, og ingenting lagres.
+> - Notatet får dagen siden viser, og en dag uten kurs for aksjen har ikke skjemaet.
+> - Endringen i «Etterpå» er endringen på den justerte sluttkursen fra notatdagen til siste dag med kurs.
+> - Signalet i «Etterpå» er det som er lagret for dagen, og regnes aldri av kursene.
+> - «Slett» sletter ingenting før svaret på spørsmålet.
+> - Ingen tekst i «Etterpå» sier at noe var riktig eller galt, eller har et ord fra rådlista.
+
+*Endret 2026-12-08 (FR-209, story 8.37b, etter gruppens svar 07.12 kl. 22:29 på spørsmål 26 i spesifikasjonen for 8.37):* migreringen `0017_notatlinje.sql` fjerner regelen `notat_slett_tenkt_kjoep` i basen. Et gammelt tenkt kjøp står derfor igjen i basen også når notatet ved det slettes, og kravet og den siste konsekvensen sier det nå. Tabellen og radene er ikke rørt.

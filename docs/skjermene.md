@@ -2,7 +2,7 @@
 title: "Skjermene i OSE Signal"
 status: aktiv
 created: 2026-11-22
-updated: 2026-12-08T11:36
+updated: 2026-12-08T13:59
 ---
 
 # Skjermene i OSE Signal
@@ -693,7 +693,7 @@ Ingen ny skjerm: tenkt kjøp og salg er tatt bort fra notatene, og bildene av no
 
 ### 8.37b Notatkortet, med migreringen
 
-Ikke bygget: andre del av ombyggingen av notatene, med ett kort per aksje og en migrering. [Storyen](../_bmad-output/planning-artifacts/epics.md#story-837b-notatkortet-med-migreringen)
+Ingen ny skjerm ennå: notatene på samme aksje står i ett kort, med «Lagre notatet» og «Lagre og følg med», «Legg til», signalet ved hver linje og «Signalet nå:», og migreringen 0017 slår sammen notatene som alt fantes. Bildene av notatene viser dem fortsatt slik de var, og tas på nytt når alle tre delene av ombyggingen er bygget. [Storyen](../_bmad-output/planning-artifacts/epics.md#story-837b-notatkortet-med-migreringen)
 
 ### 8.37c Omvisningen om notatene
 

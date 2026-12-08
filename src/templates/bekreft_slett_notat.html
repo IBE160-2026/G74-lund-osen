@@ -2,19 +2,20 @@
 {#- Story 9.18 (HE2, gruppens svar 17.11 kl. 13:03–13:33): «Slett» ved et
     notat spør først. Story 8.37a: siden nevner ikke lenger kjøp og salg
     ved notatet, som er tatt bort. Et skjema, som virker uten skript. Ingenting er slettet før
-    «Slett», og «Avbryt» går tilbake dit slettingen ville sendt. #}
+    «Slett», og «Avbryt» går tilbake til kortet. Story 8.37b (G9,
+    akseptkriterium 18): «Slett» tar kortet med linjene som er lagt til, og
+    siden sier hvor mange linjer det er. #}
 {% block tittel %}Slett notatet — OSE Signal{% endblock %}
 {% block side %}side-oversikt{% endblock %}
 {% block innhold %}
 <section class="bekreft" aria-labelledby="bekreft-tittel">
   <h1 class="overskrift" id="bekreft-tittel">Slett notatet?</h1>
-  <p>Notatet om {{ aksje.navn }} fra {{ notat.dato|dato }} slettes, og det kan ikke angres.</p>
+  <p>Notatet om {{ aksje.navn }} fra {{ notat.dato|dato }}{% if linjer == 1 %} og linja som er lagt til,{% elif linjer %} og de {{ linjer }} linjene som er lagt til,{% endif %} slettes, og det kan ikke angres.</p>
   <blockquote>{{ notat.tekst }}</blockquote>
   <form method="post" action="/aksje/{{ aksje.symbol }}/notat/slett">
     <input type="hidden" name="id" value="{{ notat.id }}">
     {% if vis is not none %}<input type="hidden" name="vis" value="{{ vis }}">{% endif %}
     {% if panelside %}<input type="hidden" name="tilbake" value="{{ panelside }}">{% endif %}
-    {% if alle %}<input type="hidden" name="alle" value="1">{% endif %}
     <input type="hidden" name="bekreftet" value="1">
     <button type="submit" class="knapp">Slett</button>
   </form>

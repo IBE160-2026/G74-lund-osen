@@ -433,7 +433,8 @@ class TestMigrasjonen:
         t = sqlite3.connect(kopi)
         # Rettet 2026-11-19 (story 2.10): versjon 15 med 0015_hoey_lav.sql.
         # Rettet 2026-11-24 (story 2.14): versjon 16 med 0016_eksdato.sql.
-        assert migrer(t, MIGRASJONSKATALOG) == 16
+        # Rettet 2026-12-08 (story 8.37b): versjon 17 med 0017_notatlinje.sql.
+        assert migrer(t, MIGRASJONSKATALOG) == 17
         assert _kveldsradene(t) == [r for r in foer]
         assert {r for (r,) in t.execute("SELECT regnet FROM vurdering")} == {"kveld"}
         t.close()
@@ -622,7 +623,9 @@ class TestVisningen:
 
     def test_etterpaa_under_notatet_merker_dagen(self, ekte, stier):
         """Gjennomgangen (VG6): ville feilet hvis «Etterpå» under et notat fra
-        en dag i ettertid viste signalet uten merket."""
+        en dag i ettertid viste signalet uten merket. Rettet 2026-12-08 (story 8.37b):
+        signalet for notatdagen står ved notatet, og signalet for siste dag
+        etter «Signalet nå:»."""
         _, base = stier
         t = aapne_base(base)
         try:
@@ -631,10 +634,10 @@ class TestVisningen:
             t.close()
         html = _side(ekte, "/aksje/EQNR")
         notatet = html.split('id="mine-notater"', 1)[1].split("</section>", 1)[0]
-        signalet = notatet.split("Signalet mandag 21.09", 1)[1].split("</p>", 1)[0]
+        signalet = notatet.split("mandag 21.09", 1)[1].split("</p>", 1)[0]
         assert '<span class="ettertid-merke">i ettertid</span>' in signalet
-        siste = notatet.split("Signalet tirsdag 22.09", 1)[1].split("</p>", 1)[0]
-        assert "ettertid-merke" not in siste
+        siste = notatet.split("Signalet nå:", 1)[1].split("</p>", 1)[0]
+        assert " av 3" in siste and "ettertid-merke" not in siste
 
     def test_linja_for_siste_dag_naar_den_er_regnet_i_ettertid(self, ekte, stier):
         """Gjennomgangen (VG6): siste dag med kurser uten kveldsrad, som etter

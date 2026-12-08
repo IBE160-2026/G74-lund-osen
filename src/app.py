@@ -65,7 +65,7 @@ from boersometer import (
 from dagene import foerste_dag_i_rekka, lag_dagsbilde, setning_om_dagene, setning_om_samme_dag, tell_dagene
 from dagsgrunnlag import dagsgrunnlag, min_liste_linje, vanlig_fra
 from demo import DEMOKOMMANDO, DEMOKOMMANDO_DOCKER, STARTDAG, gammel_demobase
-from etterpaa import bygg_etterpaa
+from etterpaa import bygg_kortet
 from graf import LAPPBREDDE, LAPPHOYDE, bygg_graf
 from historikk import (
     PARAMETER,
@@ -155,7 +155,7 @@ from markedsoversikt import (
 )
 from migrering import MigrasjonsFeil
 from minliste import UkjentAksje
-from notater import MAKS_TEGN, UgyldigNotat
+from notater import MAKS_TEGN, HarKort, LikTekst, UgyldigNotat
 from oversiktsdata import Oversiktsleser
 from perioder import (
     AKSEMERKER,
@@ -244,6 +244,8 @@ app.jinja_env.filters["tall"] = tall
 app.jinja_env.filters["avrundet"] = avrundet
 # Story 8.0e: ukedagen i overskriften og navnene i linja om «3 av 3».
 app.jinja_env.filters["ukedag"] = ukedag
+# Story 8.37b: grensen for et notat og en linje, for feltet «Legg til» i kortet.
+app.jinja_env.globals["notat_maks"] = MAKS_TEGN
 app.jinja_env.filters["med_og"] = med_og
 # Story 8.2b, c (U67): tallene i en KI-tekst som vises, med prikket strek.
 app.jinja_env.filters["prikkede_tall"] = prikkede_tall
@@ -418,6 +420,8 @@ _RUTER_MED_BASE = {
     "slett_notat",
     # Story 8.27: et notat med aksjen valgt i panelet.
     "skriv_notat_valgt",
+    # Story 8.37b: «Legg til» i notatkortet.
+    "legg_til_linje",
 }
 
 # Story 8.3: ruta som skriver merkingen. Bare den aapner en demobase for
@@ -432,6 +436,10 @@ _SKRIVERE = frozenset((_SKRIVER, "folg", "fjern_egen", "angre", "bruk_ferdig_lis
 _SKRIVERE |= {"skriv_notat", "slett_notat"}
 # Story 8.27 (del C): et notat fra panelet, med aksjen valgt der.
 _SKRIVERE |= {"skriv_notat_valgt"}
+# Story 8.37b (gruppens svar 07.12 kl. 10:49): «Legg til» skriver en linje i
+# tabellen notatlinje fra 0017, og «Lagre og følg med» også stjernen i
+# min_liste, i samme transaksjon som notatet.
+_SKRIVERE |= {"legg_til_linje"}
 
 
 def _basefeil(feil: BaseException) -> str:
@@ -1712,7 +1720,7 @@ def aksjedetalj(symbol: str):
             # Story 8.21: «Mine notater», med dagen et nytt notat får.
             # Tillegget kl. 14:44: bryteren «Notater» skjuler delen, og
             # notatene leses da ikke.
-            notatene=_notatene(post, rader, indeks, indeks_feilet, vurderingene, i_dag)
+            notatene=_notatene(post, rader, indeks, indeks_feilet, vurderingene, i_dag, slutt)
             if innstillinger.les(g.get("tilkobling"))[innstillinger.VIS_NOTATER]
             else None,
             notatdag=slutt,
@@ -1726,6 +1734,8 @@ def aksjedetalj(symbol: str):
             notat_visningen=_visningen(valg, slutt, periode),
             notat_maks=MAKS_TEGN,
             notat_anker=NOTATANKER,
+            # Story 8.37b: «Lagre og følg med» står bare for en aksje uten stjerne.
+            har_stjerne=post.aksje.symbol in _merkede(),
             **_fotnoten([detalj.dato] if detalj.ikke_vurdert else [], i_dag),
         )
     )
@@ -1752,6 +1762,26 @@ MIN_LISTE_TILBAKE = {"min-liste": "/min-liste", "min-liste-alle": "/min-liste?vi
 # Gruppens svar 11.11 kl. 21:09–21:20: panelet har id-en notatpanel, og et
 # skjema i panelet sender tilbake hit på siden man sto på.
 NOTATPANEL = "notatpanel"
+
+# --- Story 8.37b: notatkortet ------------------------------------------------
+
+# Gruppens svar 07.12 kl. 18:15 (akseptkriterium 29): «Slett» og «Legg til»
+# lander ved kortet. Kortet har id-en notatkort-<symbol> på siden. Kortene i
+# panelet settes inn på samme side og har derfor data-notatkort i stedet, og
+# skriptet ruller til kortet når adressen ender på #notatpanel-kort-<symbol>.
+KORTANKER = "notatkort-"
+PANELKORT = f"{NOTATPANEL}-kort-"
+# Kvitteringen etter lagring (akseptkriterium 5): lagret=<symbol>, med
+# «,stjerne» når aksjen fikk stjerne med «Lagre og følg med», og «,panel» når
+# skjemaet sto i panelet. Gjennomgangen 08.12 (GT6): symbolet står alltid, så
+# kvitteringen bare vises når aksjen har et kort, og stedet står i verdien, så
+# den bare vises ett sted.
+LAGRET = "lagret"
+MED_STJERNE = "stjerne"
+I_PANELET = "panel"
+# Svaret på spørsmål 21: kortet viser de tre nyeste linjene, og resten bak
+# «Vis alle linjene (N)».
+LINJER_VIST = 3
 # Siden man sto på: en sti i appen med eller uten spørsmål, aldri en annen
 # vert («//», «/\»), mellomrom, linjeskift eller «#». Høyst 2048 tegn
 # (gjennomgangen, ECH6: en lang adresse med filter og sortering).
@@ -1771,6 +1801,9 @@ def _her() -> str:
     tilbake til. Gjennomgangen (BH4): stien kodes igjen, som spørsmålet er,
     så en sti med mellomrom eller andre tegn kommer tilbake som den var."""
     sporring = request.query_string.decode("utf-8", "replace")
+    # Story 8.37b: kvitteringen etter lagring (lagret=…) følger ikke med
+    # videre, så den ikke står igjen etter neste skjema.
+    sporring = "&".join(del_ for del_ in sporring.split("&") if del_ and not del_.startswith(f"{LAGRET}="))
     return quote(request.path, safe="/-._~!$&'()*+,;=:@") + (f"?{sporring}" if sporring else "")
 
 
@@ -1819,6 +1852,15 @@ def _notatpanelet():
         except BASEFEIL as feil:
             app.logger.warning("Panelet kunne ikke leses: %s", type(feil).__name__)
             notatene, indeks = None, None
+        # Story 8.37b: skjemaet for et nytt notat står bare for en aksje
+        # uten kort (spørsmål 6), og «Lagre og følg med» bare for en aksje
+        # uten stjerne (spørsmål 12).
+        if aksjen and notatene is not None:
+            aksjen = {
+                **aksjen,
+                "har_kort": any(n.notat.symbol == aksjen["symbol"] for n in notatene),
+                "har_stjerne": aksjen["symbol"] in _merkede(),
+            }
         g.notatpanel = {
             "notatene": notatene,
             "indeks": indeks,
@@ -1828,6 +1870,74 @@ def _notatpanelet():
             "maks": MAKS_TEGN,
         }
     return {"notatpanel": g.notatpanel}
+
+
+def _merkede() -> frozenset[str]:
+    """Aksjene med stjerne, for «Lagre og følg med». Tom når de ikke kan
+    leses; da står knappen, og stjernen settes bare om den mangler."""
+    try:
+        return SqliteMinlistelager(g.tilkobling).merkede()
+    except BASEFEIL as feil:
+        app.logger.warning("Min liste kunne ikke leses: %s", type(feil).__name__)
+        return frozenset()
+
+
+@app.context_processor
+def _kvitteringen():
+    """Story 8.37b (akseptkriterium 5, svaret på spørsmål 9): kvitteringen
+    over kortene etter lagring, så det er tydelig at notatet ble lagret med
+    knappen (U146). Bare lesing."""
+    ingen = {"notatkvittering": None, "notatkvittering_i_panelet": False}
+    verdi = request.args.get(LAGRET)
+    if not verdi or request.method != "GET" or g.get("tilkobling") is None:
+        return ingen
+    symbol, *merker = verdi.split(",")
+    if not symbol or len(merker) != len(set(merker)) or not set(merker) <= {MED_STJERNE, I_PANELET}:
+        return ingen
+    # Gjennomgangen 08.12 (GT6): adressen alene gir ingen kvittering. Aksjen
+    # må ha et kort, og stjerne når kvitteringen sier det, og på aksjesiden
+    # må det være aksjen siden viser.
+    aksjen = g.get("notatpanel_aksje")
+    try:
+        post = SqliteOversiktsleser(g.tilkobling).post(normaliser_symbol(symbol))
+        if post is None or (aksjen is not None and aksjen["symbol"] != post.aksje.symbol):
+            return ingen
+        if not SqliteNotatlager(g.tilkobling).notater(post.aksje.symbol):
+            return ingen
+        if MED_STJERNE in merker and post.aksje.symbol not in SqliteMinlistelager(g.tilkobling).merkede():
+            return ingen
+    except (*BASEFEIL, ValueError) as feil:
+        app.logger.warning("Kvitteringen kunne ikke leses: %s", type(feil).__name__)
+        return ingen
+    tekst = "Notatet er lagret."
+    if MED_STJERNE in merker:
+        tekst = f"Notatet er lagret, og {post.aksje.navn} har fått stjerne i Min liste."
+    return {"notatkvittering": tekst, "notatkvittering_i_panelet": I_PANELET in merker}
+
+
+def _lagre(lager, post, dag: date, tekst: str, foelg: bool) -> tuple[str | None, str | None]:
+    """Lagrer teksten for aksjen: det første notatet i et nytt kort, eller
+    en linje når aksjen alt har et kort (spørsmål 6), så en tekst fra en
+    gammel fane ikke går tapt. Gir (kvitteringen, kortet å lande ved).
+    Gjennomgangen 08.12 (GT1): «Lagre og følg med» gir stjernen også når
+    teksten blir en linje (FR-208), i samme transaksjon som linja."""
+    symbol = post.aksje.symbol
+    faar_stjerne = foelg and symbol not in _merkede()
+    try:
+        lager.skriv(symbol, dag, tekst, naa(), foelg=faar_stjerne)
+    except HarKort:
+        try:
+            lager.legg_til(symbol, dag, tekst, naa(), foelg=faar_stjerne)
+        except LikTekst as lik:
+            # Gruppens svar 08.12 kl. 15:27 (spørsmål 37): en dobbel post
+            # lagrer ingenting, og svaret er det samme som etter den første:
+            # kvitteringen for et nytt kort, eller kortet for en linje.
+            med_stjerne = f"{symbol},{MED_STJERNE}" if foelg and symbol in _merkede() else None
+            if lik.er_linje:
+                return med_stjerne, symbol
+            return med_stjerne or symbol, None
+        return (f"{symbol},{MED_STJERNE}" if faar_stjerne else None), symbol
+    return (f"{symbol},{MED_STJERNE}" if faar_stjerne else symbol), None
 
 
 @app.post("/notat")
@@ -1846,106 +1956,168 @@ def skriv_notat_valgt():
     if post.ut is not None or not kursdager:
         abort(400)
     try:
-        SqliteNotatlager(g.tilkobling).skriv(post.aksje.symbol, kursdager[-1], request.form.get("tekst", ""), naa())
+        lagret, kort = _lagre(
+            SqliteNotatlager(g.tilkobling),
+            post,
+            kursdager[-1],
+            request.form.get("tekst", ""),
+            request.form.get("foelg") == "1",
+        )
     except UgyldigNotat:
         abort(400)
     except BASEFEIL as feil:
         g.basefeil = _basefeil(feil)
         return _basen_kan_ikke_aapnes()
-    return redirect(_tilbake_til_notatene(post.aksje.symbol, None), code=303)
+    return redirect(_tilbake_til_notatene(post.aksje.symbol, None, kort=kort, lagret=lagret), code=303)
+
+
+def _siste_dag_i_basen() -> date | None:
+    """Siste dag noen aksje har kurs for, for «Signalet nå:» (spørsmål 11).
+    None når den ikke kan leses."""
+    if "siste_dag_i_basen" not in g:
+        try:
+            dagene = [p.nyeste.dato for p in SqliteOversiktsleser(g.tilkobling).oversikt() if p.nyeste is not None]
+        except BASEFEIL as feil:
+            app.logger.warning("Aksjene kunne ikke leses: %s", type(feil).__name__)
+            dagene = []
+        g.siste_dag_i_basen = max(dagene, default=None)
+    return g.siste_dag_i_basen
+
+
+def _linjedagen(post, kursdager: frozenset, notatdag: date, dag: date | None) -> tuple[date | None, str | None]:
+    """Dagen en ny linje i kortet får (svaret på spørsmål 7), eller setningen
+    som står i stedet for feltet. dag er dagen aksjesiden viser; uten den
+    får linja siste dag med kurs for aksjen, som i Min liste og i panelet.
+    (None, None) for en aksje som er tatt ut: kortet står uten «Legg til»."""
+    if post.ut is not None or not kursdager:
+        return None, None
+    if dag is None:
+        siste = max(kursdager)
+        return (siste, None) if siste >= notatdag else (None, None)
+    if dag not in kursdager:
+        return None, (
+            f"En linje får dagen siden viser, og {ukedag(dag)} {dato(dag, idag().year)} har ingen kurs for "
+            f"{post.aksje.navn}. Velg en børsdag med kurs for å legge til en linje."
+        )
+    if dag < notatdag:
+        return None, f"En linje kan ikke få en dag før notatet. Velg {dato(notatdag, idag().year)} eller senere."
+    return dag, None
+
+
+def _kortet(kort, post, rader, indeks, indeks_feilet: bool, vurderingene, i_dag: date, dag: date | None, merknad=None):
+    """Kortet slik malen _notat.html viser det."""
+    vist = bygg_kortet(kort, rader, indeks, vurderingene, i_dag, STANDARD.terskel, post.ut, indeks_feilet=indeks_feilet)
+    linjedag, linjegrunn = _linjedagen(post, frozenset(rad.dato for rad in rader), kort.notat.dato, dag)
+    siste = _siste_dag_i_basen()
+    return _Notatet(
+        kort.notat,
+        vist.etter,
+        aksje=post.aksje,
+        merknad=merknad,
+        linjer=vist.linjer,
+        naa=vist.naa,
+        naa_dag=vist.naa_dag,
+        naa_er_siste=siste is None or vist.naa_dag >= siste,
+        linjedag=linjedag,
+        linjegrunn=linjegrunn,
+        send_dag=dag is not None,
+    )
 
 
 def _notatene(
-    post, rader, indeks: dict | None, indeks_feilet: bool, vurderingene: dict | None, i_dag: date
+    post, rader, indeks: dict | None, indeks_feilet: bool, vurderingene: dict | None, i_dag: date, dag: date
 ) -> list | None:
-    """Notatene for aksjen, hvert med «Etterpå» (etterpaa.py), den nyeste
-    notatdagen først. Serien, indeksen og vurderingene er de siden alt har
-    lest, hele serien til siste dag, også med «Vis dagen» og en periode, så
-    ingenting leses to ganger, og signalet regnes aldri (AD-7). None når
-    notatene ikke kan leses; da står delen uten skjema."""
+    """Kortet for aksjen, som en liste med ett eller ingen (story 8.37b: ett
+    kort per aksje), med «Etterpå» fra det første notatet (etterpaa.py) og
+    signalet ved hver linje. Serien, indeksen og vurderingene er de siden alt
+    har lest, hele serien til siste dag, også med «Vis dagen» og en periode,
+    så ingenting leses to ganger, og signalet regnes aldri (AD-7). dag er
+    dagen siden viser, som en ny linje får. None når notatene ikke kan
+    leses; da står delen uten skjema."""
     try:
-        notatene = SqliteNotatlager(g.tilkobling).notater(post.aksje.symbol)
+        kort = SqliteNotatlager(g.tilkobling).kort(post.aksje.symbol)
     except (*BASEFEIL, ValueError) as feil:
         app.logger.warning("Notatene kunne ikke leses: %s", type(feil).__name__)
         return None
-    return [
-        _Notatet(
-            notat,
-            bygg_etterpaa(
-                notat, rader, indeks, vurderingene, i_dag, STANDARD.terskel, post.ut, indeks_feilet=indeks_feilet
-            ),
-            aksje=post.aksje,
-        )
-        for notat in notatene
-    ]
+    if kort is None:
+        return []
+    return [_kortet(kort, post, rader, indeks, indeks_feilet, vurderingene, i_dag, dag)]
 
 
 @dataclass(frozen=True)
 class _Notatet:
-    """Et notat slik malen _notat.html viser det: «Etterpå», og aksjen, for
-    Min liste. Story 8.37a (gruppens svar 05.12 kl. 15:54): uten kjøpet og
-    salget ved notatet, som er tatt bort."""
+    """Et notatkort slik malen _notat.html viser det: det første notatet,
+    «Etterpå», og aksjen, for Min liste. Story 8.37a (gruppens svar 05.12
+    kl. 15:54): uten kjøpet og salget ved notatet, som er tatt bort.
+    Story 8.37b (gruppens svar 07.12 kl. 10:49): med linjene som er lagt
+    til, hver med signalet for dagen sin, signalet nå, og dagen en ny linje
+    får."""
 
     notat: object
     etter: object
     aksje: object
     # Gjennomgangen av 8.24 (ECH3) og 9.27 (AA2): at aksjen fjernes ved
-    # hentingen og ikke får nye kurser, én gang per aksje, ved det nyeste
-    # notatet i Min liste og i panelet.
+    # hentingen og ikke får nye kurser, i kortet i Min liste og i panelet.
     merknad: str | None = None
+    # ((linja, signalet den dagen), …), i den rekkefølgen de ble skrevet.
+    linjer: tuple = ()
+    # «Signalet nå:»: signalet for naa_dag, siste dag med kurs for aksjen.
+    # naa_er_siste er False når den dagen ikke er siste dag i basen; da står
+    # dagen i ledeteksten (spørsmål 11).
+    naa: object = None
+    naa_dag: date | None = None
+    naa_er_siste: bool = True
+    # Dagen en ny linje får, eller None med setningen som står i stedet.
+    linjedag: date | None = None
+    linjegrunn: str | None = None
+    # Aksjesiden sender dagen den viser; Min liste og panelet gjør ikke det.
+    send_dag: bool = False
+
+    @property
+    def skjulte(self) -> tuple:
+        """Linjene bak «Vis alle linjene (N)»: alle utenom de tre nyeste."""
+        return self.linjer[:-LINJER_VIST] if len(self.linjer) > LINJER_VIST else ()
+
+    @property
+    def viste(self) -> tuple:
+        return self.linjer[-LINJER_VIST:]
 
 
 def _alle_notatene() -> list | None:
-    """Alle notatene i basen, for «Mine notater» nederst i Min liste, den
-    nyeste notatdagen først, hvert med «Etterpå», som på aksjesiden. Serien
-    og vurderingene leses én gang per aksje med notater. None når bryteren
-    «Notater» er av, eller notatene ikke kan leses."""
+    """Alle kortene i basen, for «Mine notater» nederst i Min liste og i
+    panelet, det med den nyeste teksten først (spørsmål 21), hvert med
+    «Etterpå», som på aksjesiden. Serien og vurderingene leses én gang per
+    aksje med et kort. None når bryteren «Notater» er av, eller notatene
+    ikke kan leses."""
     tilkobling = g.get("tilkobling")
     if tilkobling is None or not innstillinger.les(tilkobling)[innstillinger.VIS_NOTATER]:
         return None
     try:
-        notatene = SqliteNotatlager(tilkobling).alle_notater()
-        if not notatene:
+        kortene = SqliteNotatlager(tilkobling).alle_kort()
+        if not kortene:
             return []
         _symbol, indeks, indeks_feilet = _indeksen_for_grafen()
         oversiktsleser = SqliteOversiktsleser(tilkobling)
         kursleser = SqliteKurslager(tilkobling)
         i_dag = idag()
         fjernes = _fjernes_i_kveld()
-        per_aksje = {}
-        for symbol in {n.symbol for n in notatene}:
+        ut = []
+        for kort in kortene:
+            symbol = kort.notat.symbol
             post = oversiktsleser.post(symbol)
             if post is None:
                 continue
             rader = kursleser.serie(symbol)
             vurderingene = _vurderingene(post, rader[-1].dato) if rader else None
-            per_aksje[symbol] = (post, rader, vurderingene)
-    except (*BASEFEIL, ValueError) as feil:
-        app.logger.warning("Notatene kunne ikke leses: %s", type(feil).__name__)
-        return None
-    ut = []
-    sett = set()
-    for notat in notatene:
-        if notat.symbol not in per_aksje:
-            continue
-        post, rader, vurderingene = per_aksje[notat.symbol]
-        merknad = None
-        if notat.symbol not in sett:
-            sett.add(notat.symbol)
-            if notat.symbol in fjernes:
+            merknad = None
+            if symbol in fjernes:
                 merknad = (
                     f"{post.aksje.navn} fjernes fra lista ved hentingen {_oensket_hentes()} og får ingen nye kurser."
                 )
-        ut.append(
-            _Notatet(
-                notat,
-                bygg_etterpaa(
-                    notat, rader, indeks, vurderingene, i_dag, STANDARD.terskel, post.ut, indeks_feilet=indeks_feilet
-                ),
-                aksje=post.aksje,
-                merknad=merknad,
-            )
-        )
+            ut.append(_kortet(kort, post, rader, indeks, indeks_feilet, vurderingene, i_dag, None, merknad))
+    except (*BASEFEIL, ValueError) as feil:
+        app.logger.warning("Notatene kunne ikke leses: %s", type(feil).__name__)
+        return None
     return ut
 
 
@@ -1965,17 +2137,29 @@ def _godtatt_visning(visningen: str | None) -> str | None:
     return None
 
 
-def _tilbake_til_notatene(symbol: str, visningen: str | None) -> str:
+def _med_kvittering(adresse: str, lagret: str | None) -> str:
+    if not lagret:
+        return adresse
+    return adresse + ("&" if "?" in adresse else "?") + f"{LAGRET}={quote(lagret, safe=',')}"
+
+
+def _tilbake_til_notatene(
+    symbol: str, visningen: str | None, *, kort: str | None = None, lagret: str | None = None
+) -> str:
     """Samme side, med samme periode eller dag, ved «Mine notater» (del B).
-    En visning siden ikke kjenner, gir standardvisningen."""
+    En visning siden ikke kjenner, gir standardvisningen. Story 8.37b
+    (akseptkriterium 29): med kort lander siden ved kortet for den aksjen,
+    og med lagret står kvitteringen over kortene."""
     # Story 8.27 (del C): skjemaene i panelet sender tilbake til siden man
     # sto på, med panelet åpent. Bare en sti i appen godtas.
     tilbake = _panelsiden(request.form.get("tilbake"))
     if tilbake is not None:
-        return tilbake + f"#{NOTATPANEL}"
+        i_panelet = f"{lagret},{I_PANELET}" if lagret else None
+        return _med_kvittering(tilbake, i_panelet) + (f"#{PANELKORT}{kort}" if kort else f"#{NOTATPANEL}")
+    anker = f"#{KORTANKER}{kort}" if kort else f"#{NOTATANKER}"
     # Story 8.24: skjemaene i Min liste sender tilbake dit, til «Mine notater».
     if visningen in MIN_LISTE_TILBAKE:
-        return MIN_LISTE_TILBAKE[visningen] + f"#{NOTATANKER}"
+        return _med_kvittering(MIN_LISTE_TILBAKE[visningen], lagret) + anker
     adresse_ = f"/aksje/{symbol}"
     treff = _VISNINGEN.fullmatch(visningen or "")
     sporsmaal = []
@@ -1983,11 +2167,21 @@ def _tilbake_til_notatene(symbol: str, visningen: str | None) -> str:
         sporsmaal.append(f"dag={treff.group(1)}")
     elif treff and treff.group(2) in PERIODENE and treff.group(2) != VELG:
         sporsmaal.append(f"periode={treff.group(2)}")
-    # Story 8.27, gjennomgangen (BH5): fra et notat under «Vis alle» kommer
-    # siden tilbake med lista åpen.
-    if request.form.get("alle") == "1":
-        sporsmaal.append("alle=1")
-    return adresse_ + ("?" + "&".join(sporsmaal) if sporsmaal else "") + f"#{NOTATANKER}"
+    return _med_kvittering(adresse_ + ("?" + "&".join(sporsmaal) if sporsmaal else ""), lagret) + anker
+
+
+def _etter_slettingen(symbol: str, kortene: list) -> str | None:
+    """Kortet brukeren lander ved når kortet for symbol er slettet (spørsmål
+    27, bygget etter forslaget): kortet som kommer på plassen, altså det
+    under i lista, eller det over når kortet sto nederst. None når det var
+    det eneste. kortene er symbolene i rekkefølgen sidene viser dem."""
+    if symbol not in kortene:
+        return None
+    plass = kortene.index(symbol)
+    resten = [s for s in kortene if s != symbol]
+    if not resten:
+        return None
+    return resten[min(plass, len(resten) - 1)]
 
 
 def _notatsiden(symbol: str):
@@ -2023,60 +2217,100 @@ def _skjemadag(verdi: str | None, kursdager: list[date]) -> date:
 @app.post("/aksje/<symbol>/notat")
 def skriv_notat(symbol: str):
     """Lagrer et notat med dagen siden viste (spørsmål 3), og sender tilbake
-    til samme side og dag (303). Webserveren skriver bare tabellen notat her
-    (AD-3), og henter aldri noe (AD-10)."""
+    til samme side og dag (303). Webserveren skriver bare notatene her
+    (AD-3), og henter aldri noe (AD-10). Story 8.37b: med foelg=1 («Lagre og
+    følg med») får aksjen stjerne i samme transaksjon, og har aksjen alt et
+    kort, blir teksten en linje i det."""
     post, kursdager, feilside = _notatsiden(symbol)
     if feilside is not None:
         return feilside
     dag = _skjemadag(request.form.get("dag"), kursdager)
     try:
-        SqliteNotatlager(g.tilkobling).skriv(post.aksje.symbol, dag, request.form.get("tekst", ""), naa())
+        lagret, kort = _lagre(
+            SqliteNotatlager(g.tilkobling), post, dag, request.form.get("tekst", ""), request.form.get("foelg") == "1"
+        )
     except UgyldigNotat:
         abort(400)
     except BASEFEIL as feil:
         g.basefeil = _basefeil(feil)
         return _basen_kan_ikke_aapnes()
-    return redirect(_tilbake_til_notatene(post.aksje.symbol, request.form.get("vis")), code=303)
+    tilbake = _tilbake_til_notatene(post.aksje.symbol, request.form.get("vis"), kort=kort, lagret=lagret)
+    return redirect(tilbake, code=303)
+
+
+@app.post("/aksje/<symbol>/notat/linje")
+def legg_til_linje(symbol: str):
+    """Story 8.37b (gruppens svar 07.12 kl. 00:48 og 10:49): «Legg til» i
+    kortet. Linja får dagen fra skjemaet på aksjesiden, og siste dag med kurs
+    for aksjen fra Min liste og panelet (spørsmål 7). Dagen må ha kurs og kan
+    ikke være før dagen for det første notatet. Svaret går tilbake til
+    kortet (303, akseptkriterium 29). Webserveren skriver bare tabellen
+    notatlinje her (AD-3)."""
+    post, kursdager, feilside = _notatsiden(symbol)
+    if feilside is not None:
+        return feilside
+    if post.ut is not None or not kursdager:
+        abort(400)
+    dag = _skjemadag(request.form.get("dag"), kursdager) if "dag" in request.form else kursdager[-1]
+    try:
+        SqliteNotatlager(g.tilkobling).legg_til(post.aksje.symbol, dag, request.form.get("tekst", ""), naa())
+    except LikTekst:
+        # Spørsmål 37: en dobbel post lagrer ingenting, og svaret er som
+        # etter den første.
+        pass
+    except UgyldigNotat:
+        abort(400)
+    except BASEFEIL as feil:
+        g.basefeil = _basefeil(feil)
+        return _basen_kan_ikke_aapnes()
+    tilbake = _tilbake_til_notatene(post.aksje.symbol, request.form.get("vis"), kort=post.aksje.symbol)
+    return redirect(tilbake, code=303)
 
 
 @app.post("/aksje/<symbol>/notat/slett")
 def slett_notat(symbol: str):
-    """Sletter ett notat for aksjen (spørsmål 7), og sender tilbake til samme
-    side og dag (303). Et notat for en annen aksje slettes ikke.
+    """Sletter kortet for aksjen, det første notatet med linjene som er lagt
+    til (story 8.37b, G9), og sender tilbake til samme side og dag (303). Et
+    notat for en annen aksje slettes ikke.
 
     Story 9.18 (HE2, gruppens svar 17.11 kl. 13:03–13:33): uten bekreftet=1
     spør siden først. Ingenting er slettet før «Slett» på den siden, og
-    «Avbryt» går tilbake dit slettingen ville sendt. Et notat som ikke finnes
-    for aksjen, gir ikke noe spørsmål."""
+    «Avbryt» går tilbake til kortet. Et notat som ikke finnes for aksjen,
+    gir ikke noe spørsmål."""
     post, _kursdager, feilside = _notatsiden(symbol)
     if feilside is not None:
         return feilside
     notat_id = request.form.get("id", "")
     if not _NOTAT_ID.fullmatch(notat_id):
         abort(400)
-    tilbake = _tilbake_til_notatene(post.aksje.symbol, request.form.get("vis"))
+    vis = request.form.get("vis")
     try:
         lager = SqliteNotatlager(g.tilkobling)
+        kort = lager.kort(post.aksje.symbol)
+        if kort is None or kort.notat.id != int(notat_id):
+            return redirect(_tilbake_til_notatene(post.aksje.symbol, vis), code=303)
         if request.form.get("bekreftet") != "1":
-            notat = next((n for n in lager.notater(post.aksje.symbol) if n.id == int(notat_id)), None)
-            if notat is None:
-                return redirect(tilbake, code=303)
             return render_template(
                 "bekreft_slett_notat.html",
                 aksje=post.aksje,
-                notat=notat,
+                notat=kort.notat,
+                linjer=len(kort.linjer),
                 # Gjennomgangen av 9.18 (BH4): bare verdier _tilbake_til_notatene
                 # godtar, går videre i skjemaet, som fjern_egen gjør.
-                vis=_godtatt_visning(request.form.get("vis")),
+                vis=_godtatt_visning(vis),
                 panelside=_panelsiden(request.form.get("tilbake")),
-                alle=request.form.get("alle") == "1",
-                tilbake_adresse=tilbake,
+                tilbake_adresse=_tilbake_til_notatene(post.aksje.symbol, vis, kort=post.aksje.symbol),
             )
+        # Akseptkriterium 29 og spørsmål 27: på aksjesiden er kortet det
+        # eneste, og siden går til toppen av «Mine notater». I Min liste og i
+        # panelet lander brukeren ved kortet som kommer på plassen.
+        samlet = _panelsiden(request.form.get("tilbake")) is not None or vis in MIN_LISTE_TILBAKE
+        naboen = _etter_slettingen(post.aksje.symbol, [k.notat.symbol for k in lager.alle_kort()]) if samlet else None
         lager.slett(post.aksje.symbol, int(notat_id))
     except BASEFEIL as feil:
         g.basefeil = _basefeil(feil)
         return _basen_kan_ikke_aapnes()
-    return redirect(tilbake, code=303)
+    return redirect(_tilbake_til_notatene(post.aksje.symbol, vis, kort=naboen), code=303)
 
 
 def _gyldig_dato(verdi: str) -> bool:

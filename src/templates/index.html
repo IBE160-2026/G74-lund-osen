@@ -447,7 +447,7 @@
     {% if aktiv == "min_liste" and vis_notater and alle_notater is not none %}
     <section class="notater" id="mine-notater" aria-labelledby="notater-tittel">
       <h2 id="notater-tittel">Mine notater</h2>
-      <p class="notatingress">Alle notatene dine, den nyeste først. Nye notater skriver du på siden for aksjen, og her kan du slette. Under hvert står hva aksjen, hovedindeksen og signalet gjorde etterpå.</p>
+      <p class="notatingress">Alle notatene dine, ett kort per aksje, med det du skrev sist, øverst. Nye notater skriver du på siden for aksjen, og her kan du legge til en linje og slette. Under notatet står hva aksjen og hovedindeksen gjorde etterpå. Ved hver linje står signalet den dagen du skrev, og nederst signalet nå, så du ser hva som har endret seg.</p>
       {% if alle_notater %}
       <ol class="notatliste">
         {% for n in alle_notater %}{{ notatet(n, alle_notater_indeks, med_skjema=true, vis=alle_notater_vis, med_navn=true) }}{% endfor %}

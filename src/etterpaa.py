@@ -16,7 +16,7 @@ from datetime import date
 from historikk import Dag, _dag
 from kursdata import Kursrad
 from markedsoversikt import endring_i_prosent
-from notater import Notat
+from notater import Kort, Notat, Notatlinje
 from vurderingsdata import Grunn, Vurdering
 
 
@@ -101,3 +101,55 @@ def bygg_etterpaa(
         indeksen = endring(indeks, notat.dato, sist)
         indeksen_grunn = None if indeksen is not None else INDEKSEN_MANGLER_DAGEN
     return Etterpaa(notat.dato, sist, aksjen, aksjen_grunn, indeksen, indeksen_grunn, paa_dagen, dag(sist))
+
+
+@dataclass(frozen=True)
+class Kortvisning:
+    """Notatkortet for en aksje slik sidene viser det (story 8.37b, gruppens
+    svar 07.12.2026 kl. 10:49).
+
+    etter er «Etterpå» regnet fra dagen for det første notatet (G5), med
+    signalet for den dagen i etter.paa_dagen. linjer er linjene som er lagt
+    til, i den rekkefølgen de ble skrevet, hver med signalet for dagen sin
+    (G6), eller None når vurderingene ikke kunne leses. naa er signalet for
+    naa_dag, siste dag med kurs for aksjen («Signalet nå:», G7). Signalet
+    leses fra vurdering og regnes aldri (AD-7).
+    """
+
+    kort: Kort
+    etter: Etterpaa
+    linjer: tuple[tuple[Notatlinje, Dag | None], ...]
+    naa_dag: date
+    naa: Dag | None
+
+
+def bygg_kortet(
+    kort: Kort,
+    serie: list[Kursrad],
+    indeks: dict[date, float] | None,
+    vurderinger: dict[date, Vurdering | Grunn] | None,
+    idag: date,
+    terskel: int,
+    ut: date | None = None,
+    *,
+    indeks_feilet: bool = False,
+) -> Kortvisning:
+    """Kortet med «Etterpå» fra det første notatet og signalet ved hver
+    linje. Ren logikk, som bygg_etterpaa. En linje flytter ikke dagen
+    «Etterpå» regnes fra."""
+    etter = bygg_etterpaa(kort.notat, serie, indeks, vurderinger, idag, terskel, ut, indeks_feilet=indeks_feilet)
+    kursdager = frozenset(rad.dato for rad in serie)
+    foerste = serie[0].dato if serie else kort.notat.dato
+    sist = serie[-1].dato if serie else kort.notat.dato
+
+    def dag(dato: date) -> Dag | None:
+        if vurderinger is None:
+            return None
+        return _dag(dato, kursdager, foerste, sist, vurderinger, idag, terskel, ut)
+
+    # Er notatdagen siste dag med kurs, er «Signalet nå:» signalet ved notatet.
+    naa_dag = max(sist, kort.notat.dato)
+    naa = (
+        etter.paa_siste if etter.siste is not None else etter.paa_dagen if naa_dag == kort.notat.dato else dag(naa_dag)
+    )
+    return Kortvisning(kort, etter, tuple((linje, dag(linje.dato)) for linje in kort.linjer), naa_dag, naa)

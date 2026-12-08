@@ -2,7 +2,7 @@
 title: "Sporingen av PRD-en"
 status: aktiv
 created: 2026-11-17
-updated: 2026-12-07T16:21
+updated: 2026-12-08T13:59
 ---
 
 # Sporingen av PRD-en
@@ -73,7 +73,7 @@ stemmer med markørene i `prd.md`, eller hvis en lenke her ikke virker.
 | FR-205 | §4.2 | senere | 8.4 | ingen |
 | FR-206 | §4.2 | bygget | 8.8 | `tests/test_signaldager.py` |
 | FR-207 | §4.2 | senere | 8.18 | ingen |
-| FR-208 | §4.2 | bygget | 8.21, 8.24, 8.27 | `tests/test_notater.py`, `tests/test_notatpanel_8_27.py` |
+| FR-208 | §4.2 | bygget | 8.21, 8.24, 8.27, 8.37b | `tests/test_notater.py`, `tests/test_notatpanel_8_27.py`, `tests/test_notatkortet_8_37b.py` |
 | FR-209 | §4.2 | tatt bort | 8.21, 8.24, 8.37a | `tests/test_tenkt_kjoep_tas_bort_8_37a.py` |
 | FR-301 | vedlegg A, 4.3 | utenfor v1 (plan A) | 7.1 | ingen |
 | FR-302 | vedlegg A, 4.3 | utenfor v1 (plan A) | 7.2 | ingen |

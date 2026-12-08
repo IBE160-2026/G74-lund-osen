@@ -1,30 +1,63 @@
-{#- Story 8.21 (gruppens svar 10.11 kl. 14:32 og 14:44): ett notat, med
-    «Etterpå», likt på aksjesiden og samlet i Min liste.
+{#- Story 8.21 (gruppens svar 10.11 kl. 14:32 og 14:44): notatene, med
+    «Etterpå», likt på aksjesiden, samlet i Min liste og i panelet.
     Bare fakta: ingen ord om at noe var riktig eller galt, ingen kronebeløp og
     ingen råd (NFR-06). med_skjema er aksjesiden, med knappen; i Min liste
     står navnet på aksjen med lenke i stedet.
     Story 8.37a (gruppens svar 05.12 kl. 15:54 og 07.12 kl. 10:49): kjøpet og
     salget ved et notat er tatt bort, med knappene, og sletteknappen heter
-    «Slett». -#}
+    «Slett».
+    Story 8.37b (gruppens svar 07.12 kl. 00:48, 10:49 og 18:15): ett kort per
+    aksje. Rekkefølgen i kortet er bekreftet av gruppen: notatet, linjene som
+    er lagt til, «Etterpå», «Signalet nå:», «Legg til» og «Slett». Ved
+    notatet og ved hver linje står signalet som er lagret for dagen (G6), og
+    «Etterpå» regnes fra det første notatet (G5). -#}
 {% from "_brikker.html" import brikker, ettertid, retningspille, styrke -%}
 
 {% macro signalet(dag) -%}
 {% if dag is none %}<span class="tilstand">– signalet kunne ikke leses</span>{% elif dag.vurdering %}{{ retningspille(dag.retning) }} {{ brikker(dag.brikker) }} {{ styrke(dag.vurdering.styrke, antall_sjekker, parametre.terskel) }}{% if dag.ettertid %} {{ ettertid(true) }}{% endif %}{% else %}<span class="tilstand">–{% if dag.tekst %} {{ dag.tekst }}{% endif %}</span>{% endif %}
 {%- endmacro %}
 
+{#- Signalet for en dag, ved notatet, ved en linje og etter «Signalet nå:». -#}
+{% macro notatsignal(dag) -%}
+<span class="notatsignal">{{ signalet(dag) }}</span><!--signal-->
+{%- endmacro %}
+
 {% macro prosent(verdi, grunn) -%}
 {% if verdi is not none %}<span class="{{ 'opp' if verdi|avrundet('endring') > 0 else 'ned' if verdi|avrundet('endring') < 0 else '' }}">{{ verdi|tall('endring') }}</span>{% else %}– {{ grunn }}{% endif %}
 {%- endmacro %}
 
+{% macro linja(par) -%}
+<li class="notatlinje">
+  <p class="notatdag">{{ par[0].dato|ukedag }} {{ par[0].dato|dato }} {{ notatsignal(par[1]) }}</p>
+  <p class="notattekst">{{ par[0].tekst }}</p>
+</li>
+{%- endmacro %}
+
 {#- Story 8.24 (gruppens svar 10.11 kl. 22:59): i Min liste står navnet med
     lenke og «Slett» (med_navn og med_skjema). -#}
-{#- Story 8.27: i panelet sender skjemaene med siden man står på (tilbake),
-    og under «Vis alle» på aksjesiden at lista var åpen (alle). -#}
-{% macro notatet(n, indeks_symbol, med_skjema=false, vis="", med_navn=false, tilbake=none, alle=false) -%}
+{#- Story 8.27: i panelet sender skjemaene med siden man står på (tilbake).
+    Kortene i panelet settes inn på samme side som dem i Min liste, så de har
+    data-notatkort i stedet for id (i_panelet). -#}
+{% macro notatet(n, indeks_symbol, med_skjema=false, vis="", med_navn=false, tilbake=none, i_panelet=false) -%}
 {%- set notat, etter = n.notat, n.etter -%}
-<li class="notat">
-  <p class="notatdag">{% if med_navn or not med_skjema %}<a href="/aksje/{{ notat.symbol }}">{{ n.aksje.navn }}</a> · {% endif %}{{ notat.dato|ukedag }} {{ notat.dato|dato }}{% if eksempeltall %} <span class="eksempelmerke">Eksempeltall</span>{% endif %}</p>
+<li class="notat notatkort" {% if i_panelet %}data-notatkort="{{ notat.symbol }}"{% else %}id="notatkort-{{ notat.symbol }}"{% endif %}>
+  <p class="notatdag">{% if med_navn or not med_skjema %}<a href="/aksje/{{ notat.symbol }}">{{ n.aksje.navn }}</a> · {% endif %}{{ notat.dato|ukedag }} {{ notat.dato|dato }}{% if eksempeltall %} <span class="eksempelmerke">Eksempeltall</span>{% endif %} {{ notatsignal(etter.paa_dagen) }}</p>
   <p class="notattekst">{{ notat.tekst }}</p>
+  {%- if n.linjer %}
+  {#- Svaret på spørsmål 21: de tre nyeste linjene står, og de eldre bak
+      «Vis alle linjene (N)», der de hører hjemme i rekkefølgen. #}
+  {% if n.skjulte %}
+  <details class="alle-linjer">
+    <summary>Vis alle linjene ({{ n.linjer|length }})</summary>
+    <ol class="notatlinjer">
+      {% for par in n.skjulte %}{{ linja(par) }}{% endfor %}
+    </ol>
+  </details>
+  {% endif %}
+  <ol class="notatlinjer">
+    {% for par in n.viste %}{{ linja(par) }}{% endfor %}
+  </ol>
+  {%- endif %}
   <div class="etterpaa">
     <p class="etterpaa-tittel">Etterpå</p>
     {% if etter.siste is none %}
@@ -33,13 +66,28 @@
       <p>Aksjen fra {{ etter.notatdag|ukedag }} {{ etter.notatdag|dato }} til {{ etter.siste|ukedag }} {{ etter.siste|dato }}: {{ prosent(etter.aksjen, etter.aksjen_grunn) }}</p>
       <p>Hovedindeksen{% if indeks_symbol %} ({{ indeks_symbol }}){% endif %} samme dager: {{ prosent(etter.indeksen, etter.indeksen_grunn) }}</p>
     {% endif %}
-    <p>Signalet {{ etter.notatdag|ukedag }} {{ etter.notatdag|dato }}: {{ signalet(etter.paa_dagen) }}</p>
-    {% if etter.siste is not none %}<p>Signalet {{ etter.siste|ukedag }} {{ etter.siste|dato }}: {{ signalet(etter.paa_siste) }}</p>{% endif %}
   </div>
+  {#- G7 og svaret på spørsmål 11: «Signalet nå:», eller dagen når aksjen
+      ikke har kurs fra siste dag i basen. #}
+  <p class="signalet-naa"><span class="etterpaa-tittel">{% if n.naa_er_siste %}Signalet nå:{% else %}Signalet siste dag med kurs, {{ n.naa_dag|ukedag }} {{ n.naa_dag|dato }}:{% endif %}</span> {{ notatsignal(n.naa) }}</p>
   {%- if med_skjema %}
   {% if med_navn and n.merknad %}<p class="notatgrense">{{ n.merknad }}</p>{% endif %}
+  {% if n.linjedag %}
+  {%- set felt = ("notatpanel-linje-" if i_panelet else "notatlinje-") ~ notat.symbol %}
+  <form class="legg-til" method="post" action="/aksje/{{ notat.symbol }}/notat/linje">
+    {% if n.send_dag %}<input type="hidden" name="dag" value="{{ n.linjedag.isoformat() }}">{% endif %}
+    <input type="hidden" name="vis" value="{{ vis }}">
+    {% if tilbake %}<input type="hidden" name="tilbake" value="{{ tilbake }}">{% endif %}
+    <label for="{{ felt }}">Ny linje{% if med_navn %} om {{ n.aksje.navn }}{% endif %}, med datoen {{ n.linjedag|ukedag }} {{ n.linjedag|dato }}.</label>
+    <textarea id="{{ felt }}" name="tekst" rows="2" maxlength="{{ notat_maks }}" required></textarea>
+    <p class="notatgrense">Høyst {{ notat_maks }} tegn.</p>
+    <button type="submit">Legg til</button>
+  </form>
+  {% elif n.linjegrunn %}
+  <p class="notatgrense">{{ n.linjegrunn }}</p>
+  {% endif %}
   <div class="notatknapper">
-    <form class="slett-notat" method="post" action="/aksje/{{ notat.symbol }}/notat/slett"><input type="hidden" name="id" value="{{ notat.id }}"><input type="hidden" name="vis" value="{{ vis }}">{% if tilbake %}<input type="hidden" name="tilbake" value="{{ tilbake }}">{% endif %}{% if alle %}<input type="hidden" name="alle" value="1">{% endif %}<button type="submit" aria-label="Slett notatet{% if med_navn %} om {{ n.aksje.navn }}{% endif %} fra {{ notat.dato|dato }}">Slett</button></form>
+    <form class="slett-notat" method="post" action="/aksje/{{ notat.symbol }}/notat/slett"><input type="hidden" name="id" value="{{ notat.id }}"><input type="hidden" name="vis" value="{{ vis }}">{% if tilbake %}<input type="hidden" name="tilbake" value="{{ tilbake }}">{% endif %}<button type="submit" aria-label="Slett notatet{% if med_navn %} om {{ n.aksje.navn }}{% endif %} fra {{ notat.dato|dato }}">Slett</button></form>
   </div>
   {%- endif %}
 </li>

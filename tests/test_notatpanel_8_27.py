@@ -116,9 +116,15 @@ def _delen(side: str) -> str:
 
 
 def _notat(base: Path, symbol: str, dag: date, tekst: str) -> None:
+    """Rettet 2026-12-08 (story 8.37b): en aksje har ett kort, så en tekst til på samme
+    aksje blir en linje i kortet."""
     c = sqlite3.connect(base)
     try:
-        SqliteNotatlager(c).skriv(symbol, dag, tekst, LAGET)
+        lager = SqliteNotatlager(c)
+        if lager.kort(symbol) is None:
+            lager.skriv(symbol, dag, tekst, LAGET)
+        else:
+            lager.legg_til(symbol, dag, tekst, LAGET)
         c.commit()
     finally:
         c.close()
@@ -198,7 +204,8 @@ class TestPanelet:
     def test_alle_notatene_nyeste_foerst_som_i_min_liste(self, klient, base):
         """Ville feilet hvis panelet manglet et notat, hadde en annen
         rekkefølge enn «Mine notater» i Min liste, eller navnet ikke gikk til
-        aksjesiden."""
+        aksjesiden. Rettet 2026-12-08 (story 8.37b): kortet med den nyeste teksten står
+        først, og i kortet står det første notatet før linja som er lagt til."""
         _notat(base, AKSJE, TIDLIGERE, "eldst")
         _notat(base, ANNEN, SISTE, "nyest")
         _notat(base, AKSJE, date(2026, 10, 5), "midten")
@@ -210,11 +217,12 @@ class TestPanelet:
         def tekstene(html):
             return re.findall(r'<p class="notattekst">([^<]*)</p>', html)
 
-        assert tekstene(panelet) == ["nyest", "midten", "eldst"] == tekstene(delen)
+        assert tekstene(panelet) == ["nyest", "eldst", "midten"] == tekstene(delen)
         assert f'<a href="/aksje/{ANNEN}">' in panelet and f'<a href="/aksje/{AKSJE}">' in panelet
-        # Det samme som i Min liste: «Etterpå» og knappene ved hvert notat.
-        assert panelet.count('<p class="etterpaa-tittel">Etterpå</p>') == 3
-        assert panelet.count('class="slett-notat"') == 3
+        # Det samme som i Min liste: «Etterpå» og knappene i hvert kort.
+        # Rettet 2026-12-08 (story 8.37b): to kort, ett per aksje.
+        assert panelet.count('<p class="etterpaa-tittel">Etterpå</p>') == 2
+        assert panelet.count('class="slett-notat"') == 2 and panelet.count('class="legg-til"') == 2
 
     def test_uten_notater(self, klient):
         """Ville feilet hvis et tomt panel ikke sa det."""
@@ -253,7 +261,8 @@ class TestPanelet:
         assert 'matchMedia("(min-width: 1056px)")' in delen
         assert '"ose-notatpanel"' in skriptet and '"ose-notatpanel-side"' in skriptet
         assert "localStorage" in delen and "sessionStorage" not in delen
-        assert "const fraSkjema = location.hash === P.ANKER;" in delen
+        # Rettet 2026-12-08 (story 8.37b): også ankeret til et kort i panelet åpner det.
+        assert "const fraSkjema = P.fraSkjema(location.hash);" in delen
         stilen = (ROT / "src" / "static" / "stil.css").read_text(encoding="utf-8")
         blokk = stilen[stilen.index("/* Story 8.27") :]
         blokk = blokk[blokk.index("@media (min-width: 1056px)") :]
@@ -312,7 +321,8 @@ class TestSkjemaet:
         assert felt["tilbake"].replace("&amp;", "&") == side
         svar = klient.post(f"/aksje/{AKSJE}/notat", data={**felt, "tilbake": side, "tekst": "fra panelet"})
         assert svar.status_code == 303
-        assert svar.headers["Location"] == side + "#notatpanel"
+        # Rettet 2026-12-08 (story 8.37b): med kvitteringen (lagret=<symbol>, og «,panel» fra panelet) etter lagringen.
+        assert svar.headers["Location"] == side + f"&lagret={AKSJE},panel#notatpanel"
         assert _notatene(base) == [(AKSJE, TIDLIGERE.isoformat(), "fra panelet")]
 
     def test_en_dag_uten_kurs_gir_ikke_skjemaet(self, klient):
@@ -342,14 +352,16 @@ class TestSkjemaet:
         tilbake = re.search(r'name="tilbake" value="([^"]*)"', skjemaet).group(1)
         svar = klient.post("/notat", data={"symbol": ANNEN, "tekst": "valgt", "tilbake": tilbake})
         assert svar.status_code == 303
-        assert svar.headers["Location"] == "/boersometer?periode=1m#notatpanel"
+        # Rettet 2026-12-08 (story 8.37b): med kvitteringen (lagret=<symbol>, og «,panel» fra panelet) etter lagringen.
+        assert svar.headers["Location"] == f"/boersometer?periode=1m&lagret={ANNEN},panel#notatpanel"
         assert _notatene(base) == [(ANNEN, _siste_kursdag(base, ANNEN).isoformat(), "valgt")]
 
     def test_skriver_bare_notatet(self, klient, base):
         """AD-3: ville feilet hvis ruta skrev i en annen tabell."""
         foer = _andre_tabeller(base)
         svar = klient.post("/notat", data={"symbol": AKSJE, "tekst": "bare notat", "tilbake": "/"})
-        assert svar.status_code == 303 and svar.headers["Location"] == "/#notatpanel"
+        # Rettet 2026-12-08 (story 8.37b): med kvitteringen (lagret=<symbol>, og «,panel» fra panelet) etter lagringen.
+        assert svar.status_code == 303 and svar.headers["Location"] == f"/?lagret={AKSJE},panel#notatpanel"
         assert _andre_tabeller(base) == foer
         assert len(_notatene(base)) == 1
 
@@ -384,7 +396,8 @@ class TestSkjemaet:
     def test_en_adresse_utenfor_appen_gir_aksjesiden(self, klient, base, tilbake):
         """Ville feilet hvis svaret kunne gå til en annen vert."""
         svar = klient.post("/notat", data={"symbol": AKSJE, "tekst": "x", "tilbake": tilbake})
-        assert svar.headers["Location"] == f"/aksje/{AKSJE}#mine-notater"
+        # Rettet 2026-12-08 (story 8.37b): med kvitteringen (lagret=<symbol>, og «,panel» fra panelet) etter lagringen.
+        assert svar.headers["Location"] == f"/aksje/{AKSJE}?lagret={AKSJE}#mine-notater"
 
     def test_knappene_ved_notatene_sender_tilbake_til_siden(self, klient, base):
         """Spørsmål 2: ville feilet hvis «Slett» i panelet sendte til en annen
@@ -520,23 +533,32 @@ class TestPlassenPaaAksjesiden:
             assert side.index('class="investorboble"') < notatene
 
     def test_de_to_nyeste_og_vis_alle(self, klient, base):
-        """Ville feilet hvis delen viste mer eller mindre enn de to nyeste
-        først, eller «Vis alle (N)» manglet et notat."""
-        for i, dag in enumerate((date(2026, 10, 1), date(2026, 10, 2), date(2026, 10, 5), date(2026, 10, 6))):
+        """Ville feilet hvis kortet viste mer eller mindre enn det første
+        notatet og de nyeste linjene, eller «Vis alle linjene (N)» manglet en
+        linje. Rettet 2026-12-08 (story 8.37b, svaret på spørsmål 21): aksjen har ett
+        kort, som viser det første notatet og de tre nyeste linjene, med de
+        eldre bak «Vis alle linjene (N)». Før viste delen de to nyeste
+        notatene og resten bak «Vis alle (N)». Skjemaet for et nytt notat står
+        ikke når aksjen har et kort."""
+        dagene = (date(2026, 10, 1), date(2026, 10, 2), date(2026, 10, 5), date(2026, 10, 6), date(2026, 10, 7))
+        for i, dag in enumerate(dagene):
             _notat(base, AKSJE, dag, f"n{i}")
         delen = _delen(_side(klient, f"/aksje/{AKSJE}"))
-        foer, _, resten = delen.partition('<details class="alle-notater">')
-        assert re.findall(r'<p class="notattekst">([^<]*)</p>', foer) == ["n3", "n2"]
-        assert "<summary>Vis alle (4)</summary>" in resten
-        assert re.findall(r'<p class="notattekst">([^<]*)</p>', resten) == ["n1", "n0"]
-        assert '<form class="nytt-notat"' in foer
+        foer, _, resten = delen.partition('<details class="alle-linjer">')
+        skjult, _, etter = resten.partition("</details>")
+        assert re.findall(r'<p class="notattekst">([^<]*)</p>', foer) == ["n0"]
+        assert "<summary>Vis alle linjene (4)</summary>" in skjult
+        assert re.findall(r'<p class="notattekst">([^<]*)</p>', skjult) == ["n1"]
+        assert re.findall(r'<p class="notattekst">([^<]*)</p>', etter) == ["n2", "n3", "n4"]
+        assert '<form class="nytt-notat"' not in delen and '<form class="legg-til"' in etter
 
     def test_uten_vis_alle_med_to_notater(self, klient, base):
         """Spørsmål 8: ville feilet hvis «Vis alle» sto uten flere notater."""
         _notat(base, AKSJE, TIDLIGERE, "a")
         _notat(base, AKSJE, SISTE, "b")
         delen = _delen(_side(klient, f"/aksje/{AKSJE}"))
-        assert "alle-notater" not in delen
+        # Rettet 2026-12-08 (story 8.37b): det andre er en linje i kortet, uten «Vis alle linjene».
+        assert "alle-notater" not in delen and "alle-linjer" not in delen
         assert delen.count('<p class="notattekst">') == 2
 
 
@@ -565,22 +587,25 @@ class TestGjennomgangen:
                 assert " " not in her
 
     def test_vis_alle_er_aapen_etter_et_trykk_paa_et_notat_der(self, klient, base):
-        """BH5: ville feilet hvis «Vis alle» var lukket etter et trykk på et
-        notat under den, eller åpen etter et trykk på et av de to nyeste."""
-        for i, dag in enumerate((date(2026, 10, 1), date(2026, 10, 2), date(2026, 10, 5))):
+        """BH5: ville feilet hvis «Slett» i et kort med linjer bak «Vis alle
+        linjene» sendte med alle=1, eller siden kom tilbake med noe åpent.
+        Rettet 2026-12-08 (story 8.37b): med ett kort per aksje er «Vis alle (N)» for
+        notatene borte, og kortet har ett «Slett», utenfor «Vis alle
+        linjene». Før prøvde testen at «Vis alle» sto åpen etter et trykk på
+        et notat under den."""
+        dagene = (date(2026, 10, 1), date(2026, 10, 2), date(2026, 10, 5), date(2026, 10, 6), date(2026, 10, 7))
+        for i, dag in enumerate(dagene):
             _notat(base, AKSJE, dag, f"n{i}")
         delen = _delen(_side(klient, f"/aksje/{AKSJE}"))
-        nede = delen[delen.index('<details class="alle-notater"') :]
-        slett = re.search(r'<form class="slett-notat".*?</form>', nede, re.S).group(0)
+        assert '<details class="alle-linjer">' in delen and "alle-notater" not in delen
+        skjult = delen[delen.index('<details class="alle-linjer">') : delen.index("</details>")]
+        assert "slett-notat" not in skjult and delen.count('<form class="slett-notat"') == 1
+        slett = re.search(r'<form class="slett-notat".*?</form>', delen, re.S).group(0)
         felt = dict(re.findall(r'name="(id|vis|alle)" value="([^"]*)"', slett))
-        assert felt["alle"] == "1"
+        assert "alle" not in felt
         svar = klient.post(f"/aksje/{AKSJE}/notat/slett", data={**felt, "bekreftet": "1"})
-        assert svar.headers["Location"] == f"/aksje/{AKSJE}?alle=1#mine-notater"
-        assert '<details class="alle-notater" open>' not in _side(klient, f"/aksje/{AKSJE}")
-        _notat(base, AKSJE, date(2026, 10, 6), "n3")
-        assert '<details class="alle-notater" open>' in _side(klient, f"/aksje/{AKSJE}?alle=1")
-        oppe = _delen(_side(klient, f"/aksje/{AKSJE}")).split('<details class="alle-notater"')[0]
-        assert 'name="alle"' not in oppe
+        assert svar.headers["Location"] == f"/aksje/{AKSJE}#mine-notater"
+        assert _notatene(base) == []
 
     def test_navnene_sorteres_som_i_norsk(self):
         """BH12: ville feilet hvis æ, ø og å ikke kom etter z, eller en

@@ -2,7 +2,7 @@
 title: "UX-loggen"
 status: aktiv
 created: 2026-10-20
-updated: 2026-12-08T11:03
+updated: 2026-12-08T14:00
 ---
 
 # UX-loggen
@@ -819,6 +819,8 @@ Talt: løst 7, delvis 3, står 34, må ses på siden 1, i alt 45.
 *Svar 2026-12-05 kl. 15:40 (gruppens svar, rådet anbefalte det; instruksjonen kl. 20:09 i `docs/ai-prompts/2026-12-05.md`):* U144 står som funn: «De 15 mest omsatte» byttet sju aksjer med ett trykk, også egne aksjer med notat, uten at testpersonen forsto det. Bare egne aksjer og aksjer som venter, har «Angre», så de fire andre som står som «Fjernes ved hentingen», kan ikke angres ved raden. Det bygges i story 8.33, som går foran storyen om aksjene som venter. Ønskene tas ikke i bruk før hentingen mandag 07.12 (slått opp i `src/fetch_prices.py`: bare på selve børsdagen). Forslaget om å gi knappen navnet «Bytt hele lista» er ikke besluttet.
 
 *Svar 2026-12-07 kl. 10:49 (gruppens svar, rådet anbefalte det):* U145 er tatt i story 8.37a: tenkt kjøp og tenkt salg er tatt bort fra notatene, med knappene, «Etterpå» for kjøpet og spørsmålet om et åpent kjøp når en aksje fjernes. Notatet med «Etterpå» for aksjen og hovedindeksen står. U146 tas i story 8.37b, med kortet og de to knappene ved skrivefeltet. Spesifikasjonen er `_bmad-output/implementation-artifacts/spec-8-37-ombyggingen-av-notatene.md`.
+
+*Lagt til 2026-12-08 (story 8.37b, gruppens svar 07.12 kl. 10:49):* U146 er bygget på grenen for story 8.37b, som ikke er flettet ennå. Skjemaet for et nytt notat har «Lagre notatet» og «Lagre og følg med», under feltet står «Notatet lagres når du trykker en av knappene.», og etter lagringen står «Notatet er lagret.» over kortet. Notatene på samme aksje står i ett kort, og senere tekst legges til som linjer med «Legg til».
 
 ## Story 8.36: hoppene, og to kjente begrensninger
 

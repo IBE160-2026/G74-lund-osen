@@ -337,12 +337,18 @@ def indeksserie(serier: dict[str, list[Kursrad]], dager: list[date]) -> list[Kur
 
 def skriv_demonotatene(tilkobling) -> None:
     """Story 8.21 (tillegg 2): notatene i DEMONOTATER, gjennom porten
-    webserveren bruker."""
+    webserveren bruker. Story 8.37b (svaret 07.12 kl. 10:49 på spørsmål 18):
+    en aksje har ett kort, så det andre eksemplet på samme aksje blir en
+    linje i kortet. Demoen har da ett kort med en linje og to uten."""
     lager = SqliteNotatlager(tilkobling)
     for symbol, dag, tekst in DEMONOTATER:
         # Gjennomgangen av tilleggene (ECH2, BH8): kl. 23:00, etter hentingen
         # kl. 22:30, så siden viste dagen da notatet ble skrevet.
-        lager.skriv(symbol, dag, tekst, datetime(dag.year, dag.month, dag.day, 23, 0, tzinfo=OSLO))
+        laget = datetime(dag.year, dag.month, dag.day, 23, 0, tzinfo=OSLO)
+        if lager.kort(symbol) is None:
+            lager.skriv(symbol, dag, tekst, laget)
+        else:
+            lager.legg_til(symbol, dag, tekst, laget)
 
 
 def _klokke_for(dag: date):

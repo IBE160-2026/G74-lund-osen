@@ -34,7 +34,19 @@ from kursdata import AKSJEUNIVERS, Aksje, Kursrad, kontroller_skriving
 from lagring_fil import DATA_KATALOG
 from migrering import MigrasjonsFeil, migrer, siste_versjon, versjon
 from minliste import UkjentAksje, kontroller_symbol
-from notater import Notat, UgyldigNotat, rens, sorter
+from notater import (
+    HarKort,
+    Kort,
+    LikTekst,
+    Notat,
+    Notatlinje,
+    UgyldigNotat,
+    kontroller_dag,
+    rens,
+    sorter,
+    sorter_kort,
+    sorter_linjer,
+)
 from oversiktsdata import Oversiktspost
 from vurderingsdata import Grunn, Vurdering
 
@@ -971,25 +983,69 @@ class SqliteNotatlager:
             )
         )
 
-    def skriv(self, symbol: str, dato: date, tekst: str, laget: datetime) -> Notat:
+    def skriv(self, symbol: str, dato: date, tekst: str, laget: datetime, *, foelg: bool = False) -> Notat:
         renset = rens(tekst)
-        if not isinstance(dato, date) or isinstance(dato, datetime):
-            raise UgyldigNotat("dagen må være en dato")
+        kontroller_dag(dato)
         # Gjennomgangen (ECH8): aksjen sjekkes i samme transaksjon som
         # innsettingen, så den ikke kan tas ut mellom de to.
         with _Transaksjon(self._tilkobling):
-            if (
-                self._tilkobling.execute("SELECT 1 FROM aksje WHERE symbol = ? AND ut IS NULL", (symbol,)).fetchone()
-                is None
-            ):
-                raise UgyldigNotat(f"{symbol!r} står ikke i lista")
+            self._krev_i_lista(symbol)
+            # Story 8.37b: ett kort per aksje. Indeksen notat_ett_kort i 0017
+            # avviser et kort til hvis noe annet prøver.
+            if self._tilkobling.execute("SELECT 1 FROM notat WHERE symbol = ?", (symbol,)).fetchone():
+                raise HarKort(f"{symbol!r} har alt et kort")
             markoer = self._tilkobling.execute(
                 "INSERT INTO notat (symbol, dato, tekst, laget) VALUES (?, ?, ?, ?)",
                 (symbol, dato.isoformat(), renset, laget.isoformat()),
             )
+            # «Lagre og følg med» (del B): stjernen i samme transaksjon som
+            # notatet, med setningen SqliteMinlistelager.merk bruker.
+            if foelg:
+                self._tilkobling.execute(
+                    "INSERT INTO min_liste (symbol) VALUES (?) ON CONFLICT (symbol) DO NOTHING", (symbol,)
+                )
         return Notat(markoer.lastrowid, symbol, dato, renset, laget)
 
+    def _krev_i_lista(self, symbol: str) -> None:
+        if (
+            self._tilkobling.execute("SELECT 1 FROM aksje WHERE symbol = ? AND ut IS NULL", (symbol,)).fetchone()
+            is None
+        ):
+            raise UgyldigNotat(f"{symbol!r} står ikke i lista")
+
+    def legg_til(self, symbol: str, dato: date, tekst: str, laget: datetime, *, foelg: bool = False) -> Notatlinje:
+        """Story 8.37b: en linje i kortet for aksjen, i tabellen notatlinje
+        fra 0017. Triggerne der avviser en linje uten et kort og en dag før
+        kortets hvis noe annet prøver. Med foelg får aksjen stjerne i samme
+        transaksjon som linja (FR-208, gjennomgangen 08.12, GT1)."""
+        renset = rens(tekst)
+        kontroller_dag(dato)
+        with _Transaksjon(self._tilkobling):
+            self._krev_i_lista(symbol)
+            notatene = self.notater(symbol)[:1]
+            if not notatene:
+                raise UgyldigNotat(f"{symbol!r} har ikke et kort")
+            kortet = (notatene[0].id, notatene[0].dato.isoformat())
+            if dato.isoformat() < kortet[1]:
+                raise UgyldigNotat("en linje kan ikke få en dag før notatet")
+            # Gruppens svar 08.12 kl. 15:27 (spørsmål 37): en dobbel post
+            # lagrer ingenting. Sjekken står i samme skrivetransaksjon som
+            # innsettingen, så to samtidige poster ikke begge slipper gjennom.
+            (naa,) = self._kortene(notatene, bare=kortet[0])
+            if naa.er_dobbel_post(dato, renset):
+                raise LikTekst(f"{symbol!r} har alt teksten", er_linje=bool(naa.linjer))
+            markoer = self._tilkobling.execute(
+                "INSERT INTO notatlinje (notat, dato, tekst, laget) VALUES (?, ?, ?, ?)",
+                (kortet[0], dato.isoformat(), renset, laget.isoformat()),
+            )
+            if foelg:
+                self._tilkobling.execute(
+                    "INSERT INTO min_liste (symbol) VALUES (?) ON CONFLICT (symbol) DO NOTHING", (symbol,)
+                )
+        return Notatlinje(markoer.lastrowid, kortet[0], dato, renset, laget)
+
     def slett(self, symbol: str, notat_id: int) -> bool:
+        """Sletter kortet. Triggeren notat_slett_linjene i 0017 tar linjene."""
         with _Transaksjon(self._tilkobling):
             markoer = self._tilkobling.execute("DELETE FROM notat WHERE id = ? AND symbol = ?", (notat_id, symbol))
         return markoer.rowcount == 1
@@ -997,7 +1053,7 @@ class SqliteNotatlager:
     # --- Tillegget kl. 14:44: alle notatene, for Min liste ---
 
     def alle_notater(self) -> list[Notat]:
-        """Alle notatene, for «Mine notater» samlet i Min liste."""
+        """De første notatene i alle kortene."""
         return sorter(
             Notat(id_, s, date.fromisoformat(dato), tekst, datetime.fromisoformat(laget))
             for id_, s, dato, tekst, laget in self._tilkobling.execute(
@@ -1005,10 +1061,39 @@ class SqliteNotatlager:
             )
         )
 
+    # --- Story 8.37b: kortene, med linjene ---
+
+    def _kortene(self, notatene: list[Notat], *, bare: int | None = None) -> list[Kort]:
+        """Kortene for notatene, med linjene. Gjennomgangen 08.12 (BL3): med
+        bare leses linjene for det ene kortet, med indeksen notatlinje_notat,
+        og ikke hele tabellen."""
+        sql = "SELECT id, notat, dato, tekst, laget FROM notatlinje"
+        rader = (
+            self._tilkobling.execute(sql)
+            if bare is None
+            else self._tilkobling.execute(f"{sql} WHERE notat = ?", (bare,))
+        )
+        linjer: dict[int, list[Notatlinje]] = {}
+        for id_, notat, dato, tekst, laget in rader:
+            linjer.setdefault(notat, []).append(
+                Notatlinje(id_, notat, date.fromisoformat(dato), tekst, datetime.fromisoformat(laget))
+            )
+        return sorter_kort(Kort(n, sorter_linjer(linjer.get(n.id, ()))) for n in notatene)
+
+    def kort(self, symbol: str) -> Kort | None:
+        notatene = self.notater(symbol)[:1]
+        return self._kortene(notatene, bare=notatene[0].id)[0] if notatene else None
+
+    def alle_kort(self) -> list[Kort]:
+        """Alle kortene, for «Mine notater» i Min liste og i panelet."""
+        return self._kortene(self.alle_notater())
+
 
 class _Transaksjon:
-    """BEGIN og COMMIT, eller ROLLBACK ved en feil, som _skriv i
-    SqliteMinlistelager. En IntegrityError blir UgyldigNotat."""
+    """BEGIN IMMEDIATE og COMMIT, eller ROLLBACK ved en feil. En
+    IntegrityError blir UgyldigNotat. Skrivelåsen tas før noe leses, så
+    sjekkene i skriv og legg_til (ett kort per aksje, og en dobbel post)
+    gjelder fortsatt når raden settes inn."""
 
     def __init__(self, tilkobling: sqlite3.Connection):
         self._tilkobling = tilkobling
@@ -1018,7 +1103,7 @@ class _Transaksjon:
             raise RuntimeError(
                 "Tilkoblingen har en aapen transaksjon. Adapteren styrer transaksjonen selv - avslutt kallerens foerst."
             )
-        self._tilkobling.execute("BEGIN")
+        self._tilkobling.execute("BEGIN IMMEDIATE")
 
     def __exit__(self, slag, feil, spor) -> bool:
         if slag is None:

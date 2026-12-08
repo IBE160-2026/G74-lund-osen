@@ -250,6 +250,10 @@ class TestKommandoen:
         assert kode == 1 and "står ikke i lista" in ut and _rader(base) == []
 
 
+# Det 0017_notatlinje.sql lager på tabellen notat (story 8.37b).
+FRA_0017 = (("INDEX", "notat_ett_kort"), ("TRIGGER", "notat_slett_linjene"), ("TRIGGER", "notat_endres_ikke"))
+
+
 class TestMigreringen:
     """Gjennomgangen (ECH1, VG2): PR-en venter fordi 0016 endrer den ekte
     basen. Testene viser hva som skjer med en base på versjon 15."""
@@ -257,12 +261,22 @@ class TestMigreringen:
     @pytest.fixture
     def paa_15(self, base, tmp_path):
         """En kopi av basen slik den sto før 0016: tabellen og triggerne er
-        tatt bort, og versjonen er satt tilbake til 15."""
+        tatt bort, og versjonen er satt tilbake til 15.
+        Rettet 2026-12-08 (story 8.37b): også 0017_notatlinje.sql tas tilbake,
+        så basen står på 15: tabellen notatlinje, indeksen og triggerne fra
+        0017 er borte, og triggeren 0017 fjerner, er satt inn igjen."""
         t = sqlite3.connect(base)
         try:
             with t:
                 t.execute("DROP TABLE eksdato")
-                t.execute("DELETE FROM skjema_versjon WHERE versjon = 16")
+                t.execute("DROP TABLE notatlinje")
+                for slag, navn in FRA_0017:
+                    t.execute(f"DROP {slag} {navn}")
+                t.execute(
+                    "CREATE TRIGGER notat_slett_tenkt_kjoep BEFORE DELETE ON notat "
+                    "BEGIN DELETE FROM tenkt_kjoep WHERE notat = OLD.id; END"
+                )
+                t.execute("DELETE FROM skjema_versjon WHERE versjon >= 16")
             assert t.execute("SELECT max(versjon) FROM skjema_versjon").fetchone()[0] == 15
             assert not t.execute("SELECT 1 FROM sqlite_master WHERE name LIKE 'eksdato%'").fetchall()
         finally:
@@ -278,9 +292,16 @@ class TestMigreringen:
                 for (navn,) in t.execute("SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name")
                 if not navn.startswith("eksdato") and navn != "skjema_versjon"
             ]
-            skjema = t.execute(
-                "SELECT type, name, sql FROM sqlite_master WHERE tbl_name <> 'eksdato' ORDER BY type, name"
-            ).fetchall()
+            # Rettet 2026-12-08 (story 8.37b): uten det 0017 lager og fjerner.
+            av_0017 = {"notatlinje", "notat_slett_tenkt_kjoep", *(navn for _slag, navn in FRA_0017)}
+            skjema = [
+                rad
+                for rad in t.execute(
+                    "SELECT type, name, sql, tbl_name FROM sqlite_master WHERE tbl_name <> 'eksdato' ORDER BY type, name"
+                )
+                if rad[1] not in av_0017 and rad[3] != "notatlinje"
+            ]
+            tabeller = [navn for navn in tabeller if navn != "notatlinje"]
             return {"skjema": skjema} | {navn: t.execute(f"SELECT * FROM {navn}").fetchall() for navn in tabeller}
         finally:
             t.close()
@@ -313,7 +334,8 @@ class TestMigreringen:
         assert self._innhold(paa_15) == foer
         t = sqlite3.connect(paa_15)
         try:
-            assert t.execute("SELECT max(versjon) FROM skjema_versjon").fetchone()[0] == 16
+            # Rettet 2026-12-08 (story 8.37b): versjon 17 med 0017_notatlinje.sql.
+            assert t.execute("SELECT max(versjon) FROM skjema_versjon").fetchone()[0] == 17
         finally:
             t.close()
         assert _rader(paa_15) == [("NYA", EKS, SJEKKET, KILDE)]

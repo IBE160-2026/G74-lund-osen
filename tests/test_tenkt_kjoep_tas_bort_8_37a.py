@@ -155,7 +155,9 @@ class TestSidene:
         assert "med aapent" in tekst and "Etterpå" in tekst
         assert re.search(r"Aksjen fra torsdag 01\.10 til fredag 09\.10: [+-]?[0-9]+,[0-9]{2}\s%", tekst)
         assert "Hovedindeksen" in tekst and "samme dager:" in tekst
-        assert "Signalet torsdag 01.10:" in tekst and "Signalet fredag 09.10:" in tekst
+        # Rettet 2026-12-08 (story 8.37b): signalet for notatdagen står ved notatet, og
+        # signalet for siste dag etter «Signalet nå:».
+        assert re.search(r"torsdag 01\.10 .*? [0-3] av 3 med aapent", tekst) and "Signalet nå:" in tekst
         assert "/notat/slett" in side
 
     def test_sletteknappen_heter_slett(self, klient, demobase, med_gamle_kjoep):
@@ -174,16 +176,19 @@ class TestSidene:
 
     def test_innledningene(self, klient, demobase, med_gamle_kjoep):
         """Del A: ville feilet hvis innledningen over notatene på aksjesiden
-        eller i Min liste fortsatt nevnte tenkt kjøp eller salg."""
+        eller i Min liste fortsatt nevnte tenkt kjøp eller salg.
+        Rettet 2026-12-08 (story 8.37b): innledningene beskriver kortet."""
         aksjesiden = _tekst(klient.get(f"/aksje/{AKSJE}").data.decode("utf-8"))
         assert (
-            "Notatene lagres på denne maskinen. Under hvert notat står hva aksjen, hovedindeksen og signalet "
-            "gjorde etterpå." in aksjesiden
+            "Notatene lagres på denne maskinen. Under notatet står hva aksjen og hovedindeksen gjorde etterpå. "
+            "Ved hver linje står signalet den dagen du skrev, og nederst signalet nå, så du ser hva som har endret "
+            "seg." in aksjesiden
         )
         min_liste = _tekst(klient.get("/min-liste").data.decode("utf-8"))
         assert (
-            "Alle notatene dine, den nyeste først. Nye notater skriver du på siden for aksjen, og her kan du "
-            "slette. Under hvert står hva aksjen, hovedindeksen og signalet gjorde etterpå." in min_liste
+            "Alle notatene dine, ett kort per aksje, med det du skrev sist, øverst. Nye notater skriver du på siden "
+            "for aksjen, og her kan du legge til en linje og slette. Under notatet står hva aksjen og hovedindeksen "
+            "gjorde etterpå. Ved hver linje står signalet den dagen du skrev" in min_liste
         )
 
 
@@ -250,12 +255,13 @@ class TestSlett:
         svar = klient.post(f"/aksje/{AKSJE}/notat/slett", data={"id": aapent, "bekreftet": "1"})
         assert svar.status_code == 303
         assert [rad[0] for rad in _rader(demobase)] == [solgt]
-        # Gjennomgangen (TH2, spørsmål 26): regelen notat_slett_tenkt_kjoep fra 0012 sletter
-        # raden for kjøpet med notatet, og bare den. Slik er det til 8.37b: akseptkriterium 30
-        # snur påstanden når 0017 fjerner regelen, og da står begge radene.
+        # Gjennomgangen (TH2, spørsmål 26): til 8.37b slettet regelen
+        # notat_slett_tenkt_kjoep fra 0012 raden for kjøpet med notatet.
+        # Rettet 2026-12-08 (story 8.37b, akseptkriterium 30, gruppens svar
+        # 07.12 kl. 22:29): 0017 fjerner regelen, så begge radene står.
         c = sqlite3.connect(demobase)
         try:
-            assert c.execute("SELECT notat FROM tenkt_kjoep ORDER BY notat").fetchall() == [(solgt,)]
+            assert c.execute("SELECT notat FROM tenkt_kjoep ORDER BY notat").fetchall() == [(aapent,), (solgt,)]
         finally:
             c.close()
 
@@ -286,10 +292,14 @@ class TestBasenOgKoden:
     def test_ingen_migrering_roerer_tabellen(self):
         """Svaret på spørsmål 3 og 20: ville feilet hvis 8.37a hadde en
         migrering, eller en annen migrasjon enn 0012 rørte tabellen eller
-        triggeren. 8.37b fjerner triggeren i 0017 og retter denne testen da."""
+        triggeren. Rettet 2026-12-08 (story 8.37b, akseptkriterium 30): 0017
+        fjerner triggeren notat_slett_tenkt_kjoep, og rører ikke tabellen."""
         filene = sorted((SRC / "migrasjoner").glob("*.sql"))
         nevner = [f.name for f in filene if "tenkt_kjoep" in f.read_text(encoding="utf-8")]
-        assert nevner == ["0012_notat.sql"]
+        assert nevner == ["0012_notat.sql", "0017_notatlinje.sql"]
+        ny = re.sub(r"--.*", "", (SRC / "migrasjoner" / "0017_notatlinje.sql").read_text(encoding="utf-8"))
+        assert "DROP TRIGGER notat_slett_tenkt_kjoep;" in ny
+        assert "tenkt_kjoep" not in ny.replace("DROP TRIGGER notat_slett_tenkt_kjoep;", "")
         tekst = (SRC / "migrasjoner" / "0012_notat.sql").read_text(encoding="utf-8")
         assert "CREATE TABLE tenkt_kjoep (" in tekst and "CREATE TRIGGER notat_slett_tenkt_kjoep" in tekst
 
@@ -306,7 +316,9 @@ class TestBasenOgKoden:
             svar = klient.get(adresse)
             assert svar.status_code == 200, adresse
             assert 'id="mine-notater"' not in svar.data.decode("utf-8"), adresse
-        _notat(klient, demobase, AKSJE, dag="2026-10-09", tekst="nytt")
+        # Rettet 2026-12-08 (story 8.37b): aksjen har alt et kort, så teksten
+        # blir en linje i det.
+        assert klient.post(f"/aksje/{AKSJE}/notat", data={"dag": "2026-10-09", "tekst": "nytt"}).status_code == 303
         assert _rader(demobase, "tenkt_kjoep") == foer
 
 
@@ -315,8 +327,10 @@ class TestDemoen:
         """Første del av spørsmål 18: ville feilet hvis demoen skrev et tenkt
         kjøp, eller et eksempel nevnte kjøp eller salg."""
         assert _rader(demomal, "tenkt_kjoep") == []
-        tekstene = [rad[3] for rad in _rader(demomal)]
-        assert len(tekstene) == 4
+        # Rettet 2026-12-08 (story 8.37b, spørsmål 18): de to eksemplene på
+        # samme aksje er ett kort med en linje.
+        tekstene = [rad[3] for rad in _rader(demomal)] + [rad[3] for rad in _rader(demomal, "notatlinje")]
+        assert len(tekstene) == 4 and len(_rader(demomal)) == 3
         for tekst in tekstene:
             assert tekst.startswith("Eksempel:")
             assert not re.search(r"kjøp|salg|selg", tekst, re.I), tekst
