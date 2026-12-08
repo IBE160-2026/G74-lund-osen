@@ -644,6 +644,67 @@ class TestSkjemaet:
             _tre(f"<div>{mal}</div>")[0]["tekst"]
         )
 
+    def test_lagre_og_foelg_med_gir_stjerne_ogsaa_naar_aksjen_har_et_kort(self, klient, demobase):
+        """FR-208, gjennomgangen 08.12 (GT1): ville feilet hvis «Lagre og
+        følg med» i panelet med valg av aksje ikke ga stjernen når aksjen
+        alt har et kort og teksten blir en linje, eller kvitteringen ikke sa
+        at aksjen har fått stjerne."""
+        _notat(klient)
+        assert _rader(demobase, "min_liste") == []
+        svar = klient.post(
+            "/notat", data={"symbol": AKSJE, "tekst": "en linje fra valget", "tilbake": "/", "foelg": "1"}
+        )
+        assert svar.status_code == 303 and svar.headers["Location"].endswith(f"#notatpanel-kort-{AKSJE}"), svar.headers
+        assert len(_rader(demobase)) == 1
+        assert [rad[2:4] for rad in _rader(demobase, "notatlinje")] == [(SISTE, "en linje fra valget")]
+        assert _rader(demobase, "min_liste") == [(AKSJE,)]
+        side = _side(klient, svar.headers["Location"].split("#")[0])
+        mal = side.split('<template id="notatpanel-mal">', 1)[1].split("</template>", 1)[0]
+        assert "Notatet er lagret, og Brattfjell Energi har fått stjerne i Min liste." in _ren(
+            _tre(f"<div>{mal}</div>")[0]["tekst"]
+        )
+
+    def test_en_gammel_fane_med_lagre_og_foelg_med_gir_stjerne(self, klient, demobase):
+        """FR-208, gjennomgangen 08.12 (GT1): ville feilet hvis skjemaet på
+        aksjesiden i en gammel fane ga en linje uten stjernen, eller hvis en
+        aksje som alt har stjerne, fikk kvitteringen om stjernen."""
+        _notat(klient)
+        svar = _notat(klient, dag="2026-10-06", tekst="fra en gammel fane", foelg="1")
+        assert svar.headers["Location"].endswith(f"#notatkort-{AKSJE}")
+        assert len(_rader(demobase, "notatlinje")) == 1 and _rader(demobase, "min_liste") == [(AKSJE,)]
+        side = _ren(_tre(_side(klient, svar.headers["Location"].split("#")[0]))[0]["tekst"])
+        assert "Notatet er lagret, og Brattfjell Energi har fått stjerne i Min liste." in side
+        # Med stjernen fra før: en linje til, og ingen kvittering om stjernen.
+        svar = _notat(klient, dag="2026-10-07", tekst="en linje til", foelg="1")
+        assert len(_rader(demobase, "notatlinje")) == 2 and _rader(demobase, "min_liste") == [(AKSJE,)]
+        assert "har fått stjerne" not in _side(klient, svar.headers["Location"].split("#")[0])
+
+    def test_linja_og_stjernen_er_en_transaksjon(self, demobase):
+        """Gjennomgangen 08.12 (GT1): ville feilet hvis linja sto igjen når
+        stjernen ikke kunne skrives, eller stjernen ble satt for en linje
+        som ble avvist."""
+        c = sqlite3.connect(demobase, isolation_level=None)
+        try:
+            lager = SqliteNotatlager(c)
+            lager.skriv(AKSJE, date(2026, 10, 1), "kortet", LAGET)
+            with pytest.raises(UgyldigNotat):
+                lager.legg_til(AKSJE, date(2026, 9, 30), "foer notatet", LAGET, foelg=True)
+            with pytest.raises(UgyldigNotat):
+                lager.legg_til(AKSJE, date(2026, 10, 1), " ", LAGET, foelg=True)
+            assert c.execute("SELECT count(*) FROM min_liste").fetchone() == (0,)
+            c.execute(
+                "CREATE TRIGGER stopp BEFORE INSERT ON min_liste BEGIN SELECT RAISE(ABORT, 'stopp i testen'); END"
+            )
+            with pytest.raises((UgyldigNotat, sqlite3.Error)):
+                lager.legg_til(AKSJE, date(2026, 10, 1), "skal ikke staa", LAGET, foelg=True)
+            assert c.execute("SELECT count(*) FROM notatlinje").fetchone() == (0,)
+            c.execute("DROP TRIGGER stopp")
+            lager.legg_til(AKSJE, date(2026, 10, 1), "skal staa", LAGET, foelg=True)
+            assert c.execute("SELECT symbol FROM min_liste").fetchall() == [(AKSJE,)]
+            assert c.execute("SELECT count(*) FROM notatlinje").fetchone() == (1,)
+        finally:
+            c.close()
+
 
 class TestKortet:
     def test_ett_kort_per_aksje_og_rekkefoelgen_i_kortet(self, klient, demobase):
@@ -1218,6 +1279,20 @@ class TestPorten:
             assert lager.merkede == {ANNEN}
         else:
             assert lager._tilkobling.execute("SELECT symbol FROM min_liste").fetchall() == [(ANNEN,)]
+
+    def test_foelg_gir_stjerne_ogsaa_for_en_linje(self, lager):
+        """Gjennomgangen 08.12 (GT1): ville feilet hvis en linje med
+        foelg=True ikke ga stjernen, eller en linje uten ga den."""
+        d = date(2026, 10, 1)
+        lager.skriv(AKSJE, d, "kortet", LAGET)
+        lager.skriv(ANNEN, d, "det andre kortet", LAGET)
+        lager.legg_til(ANNEN, d, "uten", LAGET)
+        linje = lager.legg_til(AKSJE, d, " med ", LAGET, foelg=True)
+        assert linje.tekst == "med" and [x.tekst for x in lager.kort(AKSJE).linjer] == ["med"]
+        if isinstance(lager, MinneNotatlager):
+            assert lager.merkede == {AKSJE}
+        else:
+            assert lager._tilkobling.execute("SELECT symbol FROM min_liste").fetchall() == [(AKSJE,)]
 
 
 class TestDemoen:

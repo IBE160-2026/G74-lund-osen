@@ -91,9 +91,11 @@ class Notatlager(Protocol):
         lista, avvises. HarKort når aksjen alt har et kort. Med foelg får
         aksjen stjerne i Min liste i samme transaksjon."""
 
-    def legg_til(self, symbol: str, dato: date, tekst: str, laget: datetime) -> Notatlinje:
+    def legg_til(self, symbol: str, dato: date, tekst: str, laget: datetime, *, foelg: bool = False) -> Notatlinje:
         """Legger en linje til kortet for aksjen. Avvises uten et kort, for
-        en aksje som ikke står i lista, og for en dag før kortets første."""
+        en aksje som ikke står i lista, og for en dag før kortets første.
+        Med foelg får aksjen stjerne i Min liste i samme transaksjon, som i
+        skriv (FR-208, gjennomgangen 08.12, GT1)."""
 
     def slett(self, symbol: str, notat_id: int) -> bool:
         """Sletter kortet med linjene når det hører til aksjen. Gir om noe
@@ -175,7 +177,7 @@ class MinneNotatlager:
             self.merkede.add(symbol)
         return notat
 
-    def legg_til(self, symbol: str, dato: date, tekst: str, laget: datetime) -> Notatlinje:
+    def legg_til(self, symbol: str, dato: date, tekst: str, laget: datetime, *, foelg: bool = False) -> Notatlinje:
         renset = rens(tekst)
         kontroller_dag(dato)
         notatene = self.notater(symbol)
@@ -186,6 +188,8 @@ class MinneNotatlager:
         linje = Notatlinje(self._neste_linje, notatene[0].id, dato, renset, laget)
         self._linjer[linje.id] = linje
         self._neste_linje += 1
+        if foelg:
+            self.merkede.add(symbol)
         return linje
 
     def slett(self, symbol: str, notat_id: int) -> bool:

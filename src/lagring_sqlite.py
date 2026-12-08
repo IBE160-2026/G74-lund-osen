@@ -1012,10 +1012,11 @@ class SqliteNotatlager:
         ):
             raise UgyldigNotat(f"{symbol!r} står ikke i lista")
 
-    def legg_til(self, symbol: str, dato: date, tekst: str, laget: datetime) -> Notatlinje:
+    def legg_til(self, symbol: str, dato: date, tekst: str, laget: datetime, *, foelg: bool = False) -> Notatlinje:
         """Story 8.37b: en linje i kortet for aksjen, i tabellen notatlinje
         fra 0017. Triggerne der avviser en linje uten et kort og en dag før
-        kortets hvis noe annet prøver."""
+        kortets hvis noe annet prøver. Med foelg får aksjen stjerne i samme
+        transaksjon som linja (FR-208, gjennomgangen 08.12, GT1)."""
         renset = rens(tekst)
         kontroller_dag(dato)
         with _Transaksjon(self._tilkobling):
@@ -1029,6 +1030,10 @@ class SqliteNotatlager:
                 "INSERT INTO notatlinje (notat, dato, tekst, laget) VALUES (?, ?, ?, ?)",
                 (kortet[0], dato.isoformat(), renset, laget.isoformat()),
             )
+            if foelg:
+                self._tilkobling.execute(
+                    "INSERT INTO min_liste (symbol) VALUES (?) ON CONFLICT (symbol) DO NOTHING", (symbol,)
+                )
         return Notatlinje(markoer.lastrowid, kortet[0], dato, renset, laget)
 
     def slett(self, symbol: str, notat_id: int) -> bool:

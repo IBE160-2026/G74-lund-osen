@@ -1899,14 +1899,16 @@ def _kvitteringen():
 def _lagre(lager, post, dag: date, tekst: str, foelg: bool) -> tuple[str | None, str | None]:
     """Lagrer teksten for aksjen: det første notatet i et nytt kort, eller
     en linje når aksjen alt har et kort (spørsmål 6), så en tekst fra en
-    gammel fane ikke går tapt. Gir (kvitteringen, kortet å lande ved)."""
+    gammel fane ikke går tapt. Gir (kvitteringen, kortet å lande ved).
+    Gjennomgangen 08.12 (GT1): «Lagre og følg med» gir stjernen også når
+    teksten blir en linje (FR-208), i samme transaksjon som linja."""
     symbol = post.aksje.symbol
     faar_stjerne = foelg and symbol not in _merkede()
     try:
         lager.skriv(symbol, dag, tekst, naa(), foelg=faar_stjerne)
     except HarKort:
-        lager.legg_til(symbol, dag, tekst, naa())
-        return None, symbol
+        lager.legg_til(symbol, dag, tekst, naa(), foelg=faar_stjerne)
+        return (symbol if faar_stjerne else None), symbol
     return (symbol if faar_stjerne else "1"), None
 
 
