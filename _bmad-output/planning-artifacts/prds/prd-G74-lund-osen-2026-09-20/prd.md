@@ -2,7 +2,7 @@
 title: "PRD — OSE Signal"
 status: aktiv
 created: 2026-09-20
-updated: 2026-12-08T11:53
+updated: 2026-12-08T13:55
 ---
 
 # PRD — OSE Signal
@@ -903,36 +903,62 @@ oppdiktet og merket «Eksempeltall» (FR-411).
 
 #### FR-208 — Notater med «Etterpå»
 
-Aksjesiden har delen «Mine notater» når «Vis notater» er på (FR-110). Brukeren
-kan skrive et notat på høyst 280 tegn. Notatet får dagen siden viser, og den
-dagen må ha kurs for aksjen. En aksje som er tatt ut av lista, får ingen nye
-notater. Notatene lagres i basen på maskinen og overlever en omstart.
-Webserveren skriver bare notatet og henter aldri (NFR-02). Et notat kan
-slettes, men ikke endres. Før det slettes, spør siden «Slett notatet?», og
-ingenting slettes før svaret.
+Aksjesiden har delen «Mine notater» når «Vis notater» er på (FR-110). En aksje
+har ett notatkort. Brukeren skriver det første notatet, på høyst 280 tegn, og
+lagrer det med «Lagre notatet» eller «Lagre og følg med». «Lagre og følg med»
+gir også aksjen stjerne i Min liste (FR-111), i samme lagring, og står ikke
+for en aksje som alt har stjerne. Under feltet står at notatet lagres med
+knappene, og etter lagringen står en kvittering over kortet. Notatet får dagen
+siden viser, og den dagen må ha kurs for aksjen.
 
-Aksjesiden viser de to nyeste notatene for aksjen og resten bak «Vis alle».
-Min liste viser alle notatene samlet, den nyeste notatdagen først, med navnet
-på aksjen som lenke (FR-111).
+Det brukeren skriver om aksjen senere, legges til som linjer i kortet med
+«Legg til». En linje har høyst 280 tegn og sin egen dato: dagen siden viser
+på aksjesiden, og siste dag med kurs for aksjen i Min liste og i panelet
+«Mine notater». Dagen må ha kurs for aksjen og kan ikke være før dagen for det
+første notatet. En aksje som er tatt ut av lista, får verken et nytt notat
+eller en ny linje. Notatene lagres i basen på maskinen og overlever en
+omstart. Webserveren skriver bare notatet, linja og stjernen, og henter aldri
+(NFR-02).
 
-Under hvert notat står «Etterpå», med bare fakta:
+Et kort kan slettes. Det første notatet og linjene kan ikke endres, og en
+linje kan ikke slettes for seg. Før kortet slettes, spør siden «Slett
+notatet?» og sier hvor mange linjer som slettes med det, og ingenting slettes
+før svaret. Etter «Legg til» og «Slett» står siden ved kortet.
 
-- endringen i aksjen og i hovedindeksen fra notatdagen til siste dag med kurs,
-  på den justerte sluttkursen, som i FR-101
-- signalet som er lagret for notatdagen og for siste dag, som i «Signalet dag
-  for dag» (FR-203). Det regnes aldri på nytt (FR-408)
+Aksjesiden viser kortet for aksjen. Min liste og panelet viser alle kortene,
+det med den nyeste teksten først, med navnet på aksjen som lenke (FR-111). Et
+kort viser det første notatet og de tre nyeste linjene, og resten bak «Vis
+alle linjene».
 
-Er notatdagen siste dag med kurs, sier «Etterpå» at det ikke er børsdager med
-kurs etter notatdagen ennå. Mangler en kurs, står «–» med grunnen (NFR-08).
-Appen sier aldri om notatet var riktig eller galt, og gir ingen råd (NFR-06).
+Kortet har, ovenfra og ned, det første notatet, linjene, «Etterpå», «Signalet
+nå:», «Legg til» og «Slett», med bare fakta:
+
+- ved det første notatet og ved hver linje: signalet som er lagret for dagen,
+  som i «Signalet dag for dag» (FR-203). Det regnes aldri på nytt (FR-408)
+- «Etterpå»: endringen i aksjen og i hovedindeksen fra dagen for det første
+  notatet til siste dag med kurs, på den justerte sluttkursen, som i FR-101.
+  En linje flytter ikke dagen
+- «Signalet nå:»: signalet som er lagret for siste dag med kurs for aksjen.
+  Har aksjen ikke kurs fra siste dag i basen, står dagen i ledeteksten i
+  stedet for «nå»
+
+Over kortene står én setning om hvorfor signalet står både ved linjene og
+nederst. Er notatdagen siste dag med kurs, sier «Etterpå» at det ikke er
+børsdager med kurs etter notatdagen ennå, og «Signalet nå:» er signalet ved
+notatet. Mangler en kurs, står «–» med grunnen (NFR-08). Appen sier aldri om
+notatet var riktig eller galt, og gir ingen råd (NFR-06).
 
 *Konsekvenser:*
-- Et tomt notat, eller et på over 280 tegn, avvises, og ingenting lagres.
+- Et tomt notat eller en tom linje, eller en tekst på over 280 tegn, avvises, og ingenting lagres.
 - Notatet får dagen siden viser, og en dag uten kurs for aksjen har ikke skjemaet.
-- Endringen i «Etterpå» er endringen på den justerte sluttkursen fra notatdagen til siste dag med kurs.
-- Signalet i «Etterpå» er det som er lagret for dagen, og regnes aldri av kursene.
-- «Slett» sletter ingenting før svaret på spørsmålet.
-- Ingen tekst i «Etterpå» sier at noe var riktig eller galt, eller har et ord fra rådlista.
+- En aksje har høyst ett kort. En tekst som sendes som et nytt notat for en aksje som har et kort, blir en linje i kortet.
+- «Lagre og følg med» lagrer notatet og stjernen sammen: lagres ikke den ene, lagres ingen av dem.
+- En linje med en dag før dagen for det første notatet avvises.
+- Teksten i det første notatet og tallene i «Etterpå» er de samme før og etter at en linje er lagt til.
+- Endringen i «Etterpå» er endringen på den justerte sluttkursen fra dagen for det første notatet til siste dag med kurs.
+- Signalet ved notatet, ved hver linje og etter «Signalet nå:» er det som er lagret for dagen, og regnes aldri av kursene.
+- «Slett» sletter ingenting før svaret på spørsmålet, og sletter da kortet med alle linjene og ingen andre kort.
+- Ingen tekst i kortet sier at noe var riktig eller galt, eller har et ord fra rådlista.
 
 #### FR-209 — Tenkte kjøp og salg ved et notat
 
@@ -944,14 +970,14 @@ for aksjen og hovedindeksen, og signalet for notatdagen og siste dag med kurs
 en aksje fjernes eller byttes ut uten et spørsmål om et åpent kjøp. I
 brukertest 2 forsto ikke testpersonen tenkt kjøp og tenkt salg og så ikke
 verdien i det. Tenkte kjøp og salg som ble notert før kravet ble tatt bort,
-står urørt i basen og vises ikke. Unntaket er sletting: slettes notatet, sletter en regel
-i basen kjøpet ved det, til en senere migrering fjerner regelen. Appen er ikke en portefølje og gir ikke råd (NFR-06).
+står urørt i basen og vises ikke, også når notatet ved dem slettes. Appen er
+ikke en portefølje og gir ikke råd (NFR-06).
 
 *Konsekvenser:*
 - Ingen side har en knapp eller en tekst for et tenkt kjøp eller salg, og adressene for å notere dem gir 404.
 - En aksje med et gammelt tenkt kjøp i basen fjernes uten spørsmålet om at kursene stopper.
 - Et notat med et gammelt tenkt kjøp vises og slettes som andre notater, og spørsmålet før slettingen nevner ikke kjøpet.
-- Ingen kode leser eller skriver tabellen for kjøpene. Regelen i basen som sletter kjøpet med notatet, står til en senere migrering fjerner den.
+- Ingen kode leser eller skriver tabellen for kjøpene, og et gammelt kjøp står igjen i basen når notatet ved det slettes.
 
 ---
 
