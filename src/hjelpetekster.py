@@ -992,8 +992,10 @@ def rundturer(p: Parametre = STANDARD, *, notater: bool = True, demo: bool = Fal
             Steg("boersdagen-kort-fortalt", "Børsdagen kort fortalt", KI_STEGET),
         ),
         "min_liste": (
+            # Story 8.36 (gruppens svar 05.12 kl. 23:23): delen har «Alle / Min
+            # liste» og tabellen i seg, så ringen tar med knappene.
             Steg(
-                "aksjene",
+                "aksjene-dine",
                 "Aksjene dine",
                 "Aksjene du har merket med stjernen ☆, eller alle med «Alle», med de samme kolonnene som i oversikten.",
             ),

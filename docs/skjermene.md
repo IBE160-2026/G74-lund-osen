@@ -2,12 +2,12 @@
 title: "Skjermene i OSE Signal"
 status: aktiv
 created: 2026-11-22
-updated: 2026-12-07T16:21
+updated: 2026-12-08T11:03
 ---
 
 # Skjermene i OSE Signal
 
-Siden har 10 epics, 171 storyer og 53 bilder. 42 av storyene har ett eller to bilder. De andre har én linje: hvorfor storyen ikke har skjerm, eller hvilket bilde som viser det den ga. Alle bildene er fra demoen, med oppdiktede selskaper og kurser («Eksempeltall»), ikke data fra Oslo Børs. De er 1280 px brede og tatt 22.11 av koden på main etter story 9.25 (`c0192467`), av hele siden eller av delen storyen ga. Et utsnitt av en del har 16 px over og under, så kanten av delene ved siden av kan synes.
+Siden har 10 epics, 172 storyer og 53 bilder. 42 av storyene har ett eller to bilder. De andre har én linje: hvorfor storyen ikke har skjerm, eller hvilket bilde som viser det den ga. Alle bildene er fra demoen, med oppdiktede selskaper og kurser («Eksempeltall»), ikke data fra Oslo Børs. De er 1280 px brede og tatt 22.11 av koden på main etter story 9.25 (`c0192467`), av hele siden eller av delen storyen ga. Et utsnitt av en del har 16 px over og under, så kanten av delene ved siden av kan synes.
 
 Bildene viser appen slik den er nå, så et bilde kan også vise det senere storyer la til, for eksempel knappene øverst, «i ettertid» og den rikere KI-teksten. Teksten under sier hva storyen ga, og nevner det senere der det kan forveksles.
 
@@ -682,6 +682,10 @@ Ingen ny skjerm: siden for en aksje som venter på hentingen, har samme form som
 ### 8.35 Demoen starter med 18 aksjer, alle med kurser og signal
 
 Ikke bygget: delt ut av 8.34 07.12 og lagt i backlog. Gruppen svarte 07.12 kl. 08:45 på de tre spørsmålene om hvilke 18 aksjer, KI-tekstene og demoindeksen, og storyen bygges etter at 8.34 er flettet. [Storyen](../_bmad-output/planning-artifacts/epics.md#story-835-demoen-starter-med-18-aksjer-alle-med-kurser-og-signal)
+
+### 8.36 Hoppene lander ved «Aksjene» med knappene synlige
+
+Ingen ny skjerm: storyen endrer hvor siden står etter et trykk på «Alle», «Min liste», et kolonnenavn eller «Standard rekkefølge», og flytter «Alle / Min liste» i Min liste ned rett over tabellen, ved overskriften «Aksjene». Bildene av Min liste i [`docs/appen/bilder.md`](appen/bilder.md) viser knappene ved overskriften øverst til bildene tas på nytt helt til slutt (gruppens svar 07.12 kl. 08:45). [Spesifikasjonen](../_bmad-output/implementation-artifacts/spec-8-36-hoppene.md)
 
 ### 8.37a Tenkt kjøp og salg tas bort
 

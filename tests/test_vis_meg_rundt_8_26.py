@@ -765,11 +765,12 @@ class TestEtterGjennomgangenAvTillegg6Og8:
 
     def test_alle_og_min_liste_i_min_liste_holder_plassen(self, klient):
         """ECH7: ville feilet hvis «Alle» og «Min liste» i Min liste sendte
-        til toppen av siden."""
+        til toppen av siden. Story 8.36: valget står rett over tabellen, og
+        lenkene går til overskriften og knappene der (#aksjetoppen)."""
         side = _side(klient, "/min-liste")
-        nav = side.split('<nav class="visvalg" id="visvalget"', 1)[1].split("</nav>", 1)[0]
+        nav = side.split('<div class="aksjetopp" id="aksjetoppen">', 1)[1].split("</nav>", 1)[0]
         lenkene = re.findall(r'<a class="visknapp" href="([^"]+)"', nav)
-        assert len(lenkene) == 2 and all(lenke.endswith("#visvalget") for lenke in lenkene)
+        assert len(lenkene) == 2 and all(lenke.endswith("#aksjetoppen") for lenke in lenkene)
 
 
 # --- 8) Tillegg 10: lenkene har samme farge før og etter besøk ---------------

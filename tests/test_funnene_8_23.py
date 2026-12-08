@@ -78,13 +78,13 @@ class TestSorteringenBlirVedTabellen:
         så man måtte rulle ned til tabellen igjen etter hvert klikk."""
         lenker = re.findall(r'<a class="sorter[^"]*" href="([^"]+)"', _thead(_html(klient, sti)))
         assert len(lenker) == 5
-        assert all(lenke.endswith("#aksjene") for lenke in lenker), lenker
+        assert all(lenke.endswith("#aksjetoppen") for lenke in lenker), lenker
 
     def test_standard_rekkefoelge_gaar_til_tabellen(self, klient):
         """Ville feilet hvis «Standard rekkefølge» sendte til toppen. Filteret
         er tatt bort i 8.26."""
         html = _html(klient, "/min-liste?sorter=kurs&orden=synkende")
-        assert '<a href="/min-liste#aksjene">Standard rekkefølge</a>' in html
+        assert '<a href="/min-liste#aksjetoppen">Standard rekkefølge</a>' in html
 
 
 # Story 8.26 (ønsket 11.11 kl. 17:48): filteret med antallet (A8) er tatt bort.
@@ -123,9 +123,9 @@ class TestMinListePaaOversikten:
         andre enn de merkede."""
         html = _html(klient, "/?vis=min")
         assert set(_radene(html)) == set(demo.MERKET_I_DEMOEN)
-        assert '<div class="aksjetopp">' in html and '<section class="hovedindeks"' in html
-        topp = html.split('<div class="aksjetopp">', 1)[1].split("</nav>", 1)[0]
-        assert re.search(r'href="/\?vis=min#aksjene" aria-current="true">Min liste', topp)
+        assert '<div class="aksjetopp" id="aksjetoppen">' in html and '<section class="hovedindeks"' in html
+        topp = html.split('<div class="aksjetopp" id="aksjetoppen">', 1)[1].split("</nav>", 1)[0]
+        assert re.search(r'href="/\?vis=min#aksjetoppen" aria-current="true">Min liste', topp)
 
     def test_beholder_perioden_og_sorteringen(self, klient):
         """Ville feilet hvis sorteringen, perioden eller «Standard rekkefølge»
@@ -134,7 +134,7 @@ class TestMinListePaaOversikten:
         assert set(_radene(html)) == set(demo.MERKET_I_DEMOEN)
         lenker = re.findall(r'<a class="sorter[^"]*" href="([^"]+)"', _thead(html))
         assert all("vis=min" in h and "periode=1-uke" in h for h in lenker), lenker
-        assert '<a href="/?vis=min&amp;periode=1-uke#aksjene">Standard rekkefølge</a>' in html
+        assert '<a href="/?vis=min&amp;periode=1-uke#aksjetoppen">Standard rekkefølge</a>' in html
         assert '<input type="hidden" name="vis" value="min">' in html
 
     def test_stjernen_sender_tilbake_til_valget(self, klient):
@@ -142,7 +142,7 @@ class TestMinListePaaOversikten:
         som ikke står der lenger."""
         svar = _merk(klient, "BRFE", "fjern", "/?vis=min&sorter=kurs&orden=stigende")
         assert svar.status_code == 303
-        assert svar.headers["Location"].endswith("/?vis=min&sorter=kurs&orden=stigende#aksjene")
+        assert svar.headers["Location"].endswith("/?vis=min&sorter=kurs&orden=stigende#aksjetoppen")
 
     def test_knappen_i_stripa_gaar_til_siden(self, klient):
         """Ville feilet hvis knappen «Min liste» i stripa ble et filter."""
@@ -475,7 +475,7 @@ class TestEtterGjennomgangen:
         forklaring, eller uten ankeret stjernen sender til."""
         for symbol in demo.MERKET_I_DEMOEN:
             svar = _merk(klient, symbol, "fjern", "/?vis=min")
-        assert svar.headers["Location"].endswith("/?vis=min#aksjene")
+        assert svar.headers["Location"].endswith("/?vis=min#aksjetoppen")
         html = _html(klient, "/?vis=min")
         assert '<p class="tom-min-liste" id="aksjene">Ingen aksjer i Min liste ennå.' in html
         assert html.count('id="aksjene"') == 1

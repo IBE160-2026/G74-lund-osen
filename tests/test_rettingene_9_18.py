@@ -363,7 +363,7 @@ class TestStegetOmNotatene:
             for side in ("aksje", "aksje_uten_sjekker"):
                 assert sider[side][-1] == ht.Steg("mine-notater", "Notatene", ht.NOTATENE_AKSJESIDEN), side
             assert [s.anker for s in sider["min_liste"]] == [
-                "aksjene",
+                "aksjene-dine",
                 "kolonne-signal",
                 "kolonne-retning",
                 "mine-notater",
