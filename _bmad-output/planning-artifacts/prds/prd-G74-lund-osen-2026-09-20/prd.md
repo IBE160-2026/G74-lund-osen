@@ -2,7 +2,7 @@
 title: "PRD — OSE Signal"
 status: aktiv
 created: 2026-09-20
-updated: 2026-12-08T22:49
+updated: 2026-12-09T00:54
 ---
 
 # PRD — OSE Signal
@@ -504,7 +504,8 @@ Endring sorteres med fortegn.
 
 Retning grupperes i rekkefølgen Positiv, Blandet, Negativ og Ingen, med Positiv
 først ved første klikk. Innenfor hver gruppe gjelder standarden, og Ukjent står
-sist i begge retninger. Rader uten verdi står sist i
+sist i begge retninger. Rekkefølgen er ikke en rangering fra godt til dårlig
+(NFR-06). Rader uten verdi står sist i
 begge retninger.
 
 Med en kolonne valgt blir tabellen én liste. Linja over tabellen og teksten for
