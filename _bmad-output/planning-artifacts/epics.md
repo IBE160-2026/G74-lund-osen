@@ -5523,6 +5523,8 @@ Som **bruker som skriver ned hva jeg tenker om en aksje** vil jeg ha ett kort pe
 
 **Avhenger av:** 8.37a, 8.3, 2.17. **Én økt:** nei.
 
+*Lagt til 2026-12-08:* bygget på grenen `story-8-37b-notatkortet`, med testene i `tests/test_notatkortet_8_37b.py` og migreringen `src/migrasjoner/0017_notatlinje.sql`. Det som ble gjort, står i spesifikasjonen, «8.37b: det som ble gjort». Delen er ikke flettet: den venter på gjennomgangen, prøvekjøringen mot en kopi av basen (spørsmål 5) og gruppens ja før flettingen (spørsmål 4).
+
 ### Story 8.37c: Omvisningen om notatene
 
 *Lagt til 2026-12-07, etter gruppens svar kl. 10:49.* Del tre av ombyggingen av notatene, med samme spesifikasjon som 8.37a. **Ikke bygget, og venter på gruppen:** svaret kl. 10:49 sier at omvisningen har 29 steg i demoen og 28 i den ekte, og at steget «Notatene» i Min liste er slått sammen med «Mine notater». Koden på origin/main har 26 steg i begge og har steget (spørsmål 22 i spesifikasjonen).
