@@ -2,7 +2,7 @@
 title: 'Story 8.37: Ombyggingen av notatene'
 type: 'feature'
 created: '2026-12-07'
-updated: '2026-12-08T11:57'
+updated: '2026-12-08T13:20'
 status: 'in-progress'
 route: 'dispatch'
 baseline_commit: '947eaed5'
@@ -997,3 +997,57 @@ rettet, og tre står.
 ## Flettet 08.12: 8.37a
 
 PR #202 er squash-flettet i `3a1da493` tirsdag 08.12 kl. 12:11, låst til head-en `e443a951` (main med 8.36 og 8.35 flettet inn i grenen), etter instruksjonen 07.12 kl. 00:44 og gruppens svar 07.12 kl. 10:49 og 22:29 og 08.12 kl. 11:58, i `docs/ai-prompts/2026-12-07.md` og `2026-12-08.md`. CI var grønn i alle fire jobbene (run 48045034454). Tenkt kjøp og tenkt salg er tatt bort fra sidene: knappene, delen under «Etterpå», de to rutene (som nå gir 404) og siden som spurte før en aksje med et åpent kjøp ble fjernet. «Slett» heter bare «Slett». Ingen migrering: tabellen `tenkt_kjoep` og radene står, og ingen kode leser dem. Regelen i basen fra 0012 sletter fortsatt et gammelt kjøp når notatet slettes; det står til 8.37b, der 0017 fjerner regelen (gruppens svar kl. 22:29). FR-209 står som tatt bort i PRD-en, med den gamle teksten i endringsloggen. Gjennomgangen med fire roller hadde ingen funn på høy eller middels og 7 lave: fire er rettet, to står etter gruppens svar kl. 11:58, og ett tas i 8.37b. Lokalt er bare storyens tester og de berørte filene kjørt; hele settet er kjørt i CI. Bildene av notatene i `docs/appen/` viser dem slik de var og tas samlet etter 8.37c. Sidene er ikke sett i en nettleser. Storyen ble bygget av byggeagenter. 8.37b og 8.37c er ikke bygget, og spesifikasjonen står derfor fortsatt som `in-progress`.
+
+## 8.37b: planen
+
+Ført 08.12 kl. 13:20 (`date`), før noe er bygget. Bygges på grenen
+`story-8-37b-notatkortet` i en egen worktree fra origin/main
+(`2100154f`), fordi grenen har en ny migrasjon (regel 22). Ingen kjøring
+rører `data/db/ose.db` eller kopiene; migreringen prøves bare på oppdiktede
+baser i `tmp_path`. Prøvekjøringen mot en kopi (spørsmål 5) tas ikke av
+byggingen.
+
+**Slått opp i koden slik den står etter 8.37a:**
+
+- `src/notater.py` har `Notat`, porten `Notatlager` (`notater`, `skriv`,
+  `slett`), `rens`, `sorter` og `MinneNotatlager`. `SqliteNotatlager` i
+  `src/lagring_sqlite.py` har i tillegg `alle_notater`, og skriver i en
+  egen transaksjon (`_Transaksjon`).
+- `bygg_etterpaa` i `src/etterpaa.py` regner «Etterpå» for ett notat og
+  leser signalet for notatdagen og siste dag med `_dag` fra `historikk.py`.
+- `src/app.py`: `POST /notat` (panelet med valg av aksje),
+  `POST /aksje/<symbol>/notat` og `…/notat/slett`; `_notatene` og
+  `_alle_notatene` bygger `_Notatet` per notat; `_tilbake_til_notatene`
+  sender til `#mine-notater` eller `#notatpanel`, ikke til et kort.
+- Malene: `_notat.html` (makroen `notatet`), `_notatpanel.html`,
+  `bekreft_slett_notat.html`, delen «Mine notater» i `aksje.html` (skjemaet,
+  de to nyeste og «Vis alle (N)») og i `index.html`.
+- `src/static/hjelp.js`: panelet åpnes når adressen ender på `#notatpanel`.
+- `0012_notat.sql`: `notat`, `tenkt_kjoep` og triggeren
+  `notat_slett_tenkt_kjoep`. Løperen (`src/migrering.py`) avviser bare
+  transaksjonsord i en fil; `DROP TRIGGER` går gjennom.
+- `SqliteMinlistelager.merk` setter stjernen med
+  `INSERT … ON CONFLICT (symbol) DO NOTHING` i sin egen transaksjon, så
+  «Lagre og følg med» må skrive begge radene selv for å være én transaksjon.
+- `DEMONOTATER` i `src/demo.py` har fire notater, to på samme aksje.
+
+**Rekkefølgen:**
+
+1. Testene som feiler, i `tests/test_notatkortet_8_37b.py`, i egen commit.
+2. Migreringen `0017_notatlinje.sql`: triggeren `notat_slett_tenkt_kjoep`
+   fjernes først, så tabellen `notatlinje`, flyttingen av de senere
+   notatene, den unike indeksen på `notat (symbol)` og triggerne. Testene
+   som teller migrasjoner, følger.
+3. Porten og lagrene: `Notatlinje`, `Kort`, `kort`, `alle_kort`,
+   `legg_til` og `skriv` med stjernen i samme transaksjon.
+4. Kortet på sidene: `bygg_kortet` i `etterpaa.py`, malene, rutene
+   («Legg til», de to knappene, kvitteringen, «Slett» med linjene) og
+   landingen ved kortet, med skriptet for panelet.
+5. Demoen: ett kort med én linje.
+6. Dokumentene: FR-208 med endringsloggen, hjelpen, `EXPERIENCE.md`,
+   regel 22, og avtrykkene bak bildene regnet på nytt (bildene tas samlet
+   etter 8.37c).
+
+Spørsmål 27 (lav) har ikke fått svar. Det bygges etter forslaget: etter
+«Slett» lander brukeren ved kortet som står på plassen, og ved toppen av
+«Mine notater» når kortet var det eneste.
