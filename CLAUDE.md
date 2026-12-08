@@ -182,6 +182,10 @@ et sitat som ikke fantes».
     kl. 22:22):* kommandoen `src/eksdato.py`, kjørt fra main, skriver også til
     basen, bare tabellen `eksdato` fra `0016_eksdato.sql`, og migrerer basen
     når en dato godtas. Rådet anbefalte det.
+    *Lagt til 2026-12-08 (story 8.37b, gruppens svar 07.12 kl. 10:49):*
+    webserveren fra main skriver også linjene i notatkortene, i tabellen
+    `notatlinje` fra `0017_notatlinje.sql`, og skriver ikke lenger
+    `tenkt_kjoep`. Rådet anbefalte det.
 23. **ruff før en commit.** `uv run ruff check --fix` og så `uv run ruff format`
     før hver commit som endrer `src/` eller `tests/`. Reglene står i `pyproject.toml`
     og er bare de som finner feil eller rot: pyflakes, importene og bugbear.
