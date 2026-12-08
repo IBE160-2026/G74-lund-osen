@@ -2,7 +2,7 @@
 title: "Bilder av appen (demoen)"
 status: aktiv
 created: 2026-12-04
-updated: 2026-12-08T18:14
+updated: 2026-12-08T22:49
 ---
 
 # Bilder av appen (demoen)
@@ -55,5 +55,7 @@ Bildene sto i README-en til 04.12.2026, i en knapp med samme navn. De er flyttet
 
 ![Første steg i «Vis meg rundt» på oversikten i demoen, «Dagen og perioden», med datoen merket og boksen med «Neste» og «Lukk», med oppdiktede selskaper og kurser («Eksempeltall»), ikke data fra Oslo Børs](vis-meg-rundt-demo.png)
 *«Vis meg rundt» på oversikten i demoen, steg 1 av 7, «Dagen og perioden», med datoen merket og boksen nede til høyre, med oppdiktede tall («Eksempeltall»).*
+
+*Lagt til 2026-12-08 (story 8.37c, spørsmål 25, stående regel 08.12 kl. 21:43):* bildet over viser den gamle omvisningen fra 8.26, som er tatt bort. Knappen heter nå «Omvisning». Bildet tas på nytt når gruppen har godkjent den nye omvisningen.
 
 [Tilbake til README](../../README.md)

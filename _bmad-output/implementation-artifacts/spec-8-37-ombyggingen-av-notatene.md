@@ -2,7 +2,7 @@
 title: 'Story 8.37: Ombyggingen av notatene'
 type: 'feature'
 created: '2026-12-07'
-updated: '2026-12-08T21:48'
+updated: '2026-12-08T22:49'
 status: 'in-progress'
 route: 'dispatch'
 baseline_commit: '947eaed5'
@@ -78,6 +78,9 @@ Der de to spriker, gjelder svaret kl. 00:48.
 Rådet anbefalte svarene, står det i instruksjonen. Datoen for svarene
 kl. 23:27, 23:28, 23:30 og 23:36 står ikke i instruksjonen; de står etter
 svaret 05.12 kl. 23:24.
+
+*Rettet 2026-12-08 (story 8.37c, beskjeden 08.12 kl. 16:15):* G10 og G11 er erstattet av den nye omvisningen i sju deler, steg 20 og 26
+i `spec-8-37c-omvisningen.md`. Tekstene i G10 og G11 gjelder ikke lenger.
 
 **Bildet `notatkort-forslag.png` (A) er ikke funnet.** Instruksjonen viser til
 det for G6. Det ligger ikke i scratchpad, og `git ls-files` har ingen fil med
@@ -406,6 +409,10 @@ av gjennomgangen av hoppene i story 8.36):*
 26. Steget «Notatene» på aksjesiden har teksten (fast): «Skriv ned hva du
     tenker om aksjen. Kom tilbake senere, så ser du hva som skjedde etterpå.»
 27. Med bryteren «Notater» av er stegene om notatene borte, som i dag.
+
+*Rettet 2026-12-08 (story 8.37c, beskjeden 08.12 kl. 16:15):* akseptkriterium 24–27 er erstattet av akseptkriteriene i
+`spec-8-37c-omvisningen.md`. Steget om notatene i den nye omvisningen er
+borte med «Notater» av (spørsmål 5 der).
 
 ### Migreringen
 
@@ -795,11 +802,16 @@ besvart.
     tillegget fra i dag etter siste setning: «… bare på denne maskinen, i
     demoen til den startes på nytt.»
     *Svar 07.12 kl. 10:49:* forslaget er godtatt.
+    *Rettet 2026-12-08 (story 8.37c, beskjeden 08.12 kl. 16:15):* gjelder ikke lenger. «Vis meg rundt» er tatt bort, og
+    steg 26 i den nye omvisningen har sin egen tekst og regel (spørsmål 6 i
+    `spec-8-37c-omvisningen.md`).
 16. **Steget «Notatene» i Min liste. (lav)** Svaret kl. 00:48 gir teksten
     for steget på aksjesiden, ikke for det i Min liste. *Forslag:* «Alle
     notatene dine, ett kort per aksje. Under hvert står hva aksjen og
     hovedindeksen gjorde etterpå, og signalet nå.»
     *Svar 07.12 kl. 10:49:* forslaget er ikke godtatt. Se «Svarene 07.12 kl. 10:49» og spørsmål 22.
+    *Rettet 2026-12-08 (story 8.37c, beskjeden 08.12 kl. 16:15):* steget «Notatene» i Min liste finnes ikke i den nye
+    omvisningen (10b).
 17. **Oppgave E i `docs/brukertest.md`. (lav)** Oppgaven er «Skriv et notat
     og et tenkt kjøp på en aksje.», og den passer ikke etter ombyggingen.
     Testen er tatt, så raden er historikk. *Forslag:* raden og svarene står
