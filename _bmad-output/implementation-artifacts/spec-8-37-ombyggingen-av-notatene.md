@@ -2,7 +2,7 @@
 title: 'Story 8.37: Ombyggingen av notatene'
 type: 'feature'
 created: '2026-12-07'
-updated: '2026-12-08T13:20'
+updated: '2026-12-08T14:07'
 status: 'in-progress'
 route: 'dispatch'
 baseline_commit: '947eaed5'
@@ -1051,3 +1051,196 @@ byggingen.
 Spørsmål 27 (lav) har ikke fått svar. Det bygges etter forslaget: etter
 «Slett» lander brukeren ved kortet som står på plassen, og ved toppen av
 «Mine notater» når kortet var det eneste.
+
+## 8.37b: det som ble gjort (08.12)
+
+Ført 08.12 kl. 14:07 (`date`). Bygget på grenen `story-8-37b-notatkortet`, i
+en egen worktree fra origin/main (`2100154f`). **Ikke flettet.** Delen har en
+migrering, og flettes ikke før gruppen har tatt en kopi av basen og sagt ja
+(svaret på spørsmål 4). Prøvekjøringen mot en kopi av den ekte basen
+(spørsmål 5) er ikke gjort av byggingen. Ingen kjøring har rørt eller lest
+`data/db/ose.db` eller kopiene.
+
+**Testene først.** `tests/test_notatkortet_8_37b.py` har 61 tester. 55 feilet
+før rettingen (kjørt 08.12, før commiten `fafd31d8`). De 6 som besto, er
+vakten mot stier under `data/`, de fire ugyldige notatene som alt ble avvist,
+og ett tilfelle av landingen som alt holdt («Slett» på aksjesiden og det
+eneste kortet i panelet). To påstander i `tests/test_tenkt_kjoep_tas_bort_8_37a.py`
+er snudd etter akseptkriterium 30, og feilet til 0017 fantes.
+
+**Migreringen `src/migrasjoner/0017_notatlinje.sql`, steg for steg.** Løperen
+kjører fila i én transaksjon, så enten skjer alt eller ingenting.
+
+1. `DROP TRIGGER notat_slett_tenkt_kjoep`. Regelen fra 0012 som slettet et
+   tenkt kjøp sammen med notatet, fjernes først, så flyttingen i steg 4 ikke
+   sletter noe i `tenkt_kjoep`. Tabellen `tenkt_kjoep` og radene i den røres
+   ikke av noen setning i fila.
+2. `CREATE TABLE notatlinje (id, notat, dato, tekst, laget)`, med de samme
+   kontrollene for dato, tekst (1–280 tegn) og tidspunkt som `notat` har, og
+   indeksen `notatlinje_notat (notat, dato, laget)`.
+3. For hver aksje er det eldste notatet (lavest `dato`, så `laget`, så `id`)
+   kortets første, og blir stående i `notat` uendret.
+4. De andre notatene på samme aksje kopieres til `notatlinje` med sin egen
+   `dato`, `tekst` og `laget`, og `notat` satt til id-en til det eldste. Så
+   slettes de fra `notat`. Ingen tekst, dato eller tidspunkt endres.
+5. `CREATE UNIQUE INDEX notat_ett_kort ON notat (symbol)`: basen godtar ikke
+   to kort på samme aksje.
+6. Triggere: en linje må høre til et notat som finnes
+   (`notatlinje_kjent_notat_insert`), og kan ikke ha en dag før notatets
+   (`notatlinje_ikke_foer_notatet_insert`). Slettes notatet, slettes linjene
+   (`notat_slett_linjene`). `id`, `dato` og `tekst` i `notat` kan ikke
+   endres (`notat_endres_ikke`), og ingenting i en linje kan endres
+   (`notatlinje_endres_ikke`).
+
+Det som endrer seg for notatene som finnes: «Etterpå» for de senere notatene
+på en aksje regnes fra dagen for det første, ikke fra deres egen dag (svaret
+på spørsmål 2). Signalet for dagen de ble skrevet, står fortsatt ved dem.
+
+Prøvd på oppdiktede baser i `tmp_path`, bygget med 0001–0016: en aksje med
+tre notater på ulike dager, en med to samme dag og ulik `laget`, en med ett,
+en med et åpent tenkt kjøp, en der det seneste notatet har kjøp og salg, og
+en base uten notater. Etter 0017: 9 tekster før og 9 etter (5 kort og 4
+linjer), hver `(symbol, dato, tekst, laget)` nøyaktig én gang; `tenkt_kjoep`
+har de samme to radene; triggeren er borte, og kjøpet står når notatet
+slettes; en ny kjøring gjør ingenting; og en kopi av fila med en setning som
+feiler til slutt, lar basen stå på versjon 16 med alt som før.
+
+**Koden.**
+- `src/notater.py`: `Notatlinje`, `Kort` og `HarKort`. Porten har `kort`,
+  `alle_kort` og `legg_til`, og `skriv` tar `foelg`. `SqliteNotatlager`
+  skriver notatet og stjernen i samme transaksjon.
+- `src/etterpaa.py`: `bygg_kortet` gir «Etterpå» fra det første notatet,
+  signalet for hver linje og signalet nå. Signalet leses fra `vurdering`.
+- `src/app.py`: ny rute `POST /aksje/<symbol>/notat/linje`. `POST /notat` og
+  `POST /aksje/<symbol>/notat` tar `foelg=1`, og legger teksten til som en
+  linje når aksjen alt har et kort. `_tilbake_til_notatene` sender til
+  kortet (`#notatkort-<symbol>`, og `#notatpanel-kort-<symbol>` fra panelet)
+  etter «Legg til» og «Avbryt», og etter «Slett» til kortet som står på
+  plassen. Etter lagring av et nytt notat har adressen `lagret=1`, eller
+  symbolet når aksjen fikk stjerne, og siden viser kvitteringen.
+- Malene `_notat.html`, `_notatpanel.html`, `aksje.html`, `index.html` og
+  `bekreft_slett_notat.html`, stilen, og skriptet for panelet, som åpner
+  panelet og ruller til kortet.
+- «Vis alle (N)» for notatene på aksjesiden og `alle=1` er borte, fordi
+  aksjen har ett kort.
+- Demoen: det andre eksemplet på samme aksje er en linje i kortet, så demoen
+  har ett kort med en linje og to uten.
+
+**Tekstene på sidene, ordrett.** «G» er gruppens ord, «S» er forslag i
+spesifikasjonen som gruppen godtok 07.12 kl. 10:49, og «B» er valgt ved
+byggingen (spørsmål 30).
+
+| Sted | Teksten | Fra |
+|---|---|---|
+| Knappene ved skrivefeltet, på aksjesiden og i panelet | «Lagre notatet» og «Lagre og følg med» | G |
+| Under feltet for et nytt notat | «Notatet lagres når du trykker en av knappene.» | S |
+| Over kortet etter lagring | «Notatet er lagret.» | S |
+| Over kortet etter «Lagre og følg med» | «Notatet er lagret, og ⟨navn⟩ har fått stjerne i Min liste.» | S |
+| Knappen i kortet | «Legg til» | G |
+| Nederst i kortet | «Signalet nå:» | G |
+| Nederst i kortet, når aksjen ikke har kurs fra siste dag i basen | «Signalet siste dag med kurs, ⟨ukedag⟩ ⟨dato⟩:» | S |
+| Over kortene, i ingressen | «Ved hver linje står signalet den dagen du skrev, og nederst signalet nå, så du ser hva som har endret seg.» | S |
+| Kortet med mer enn tre linjer | «Vis alle linjene (⟨N⟩)» | S |
+| Kortet på aksjesiden, når siden viser en dag før notatet | «En linje kan ikke få en dag før notatet. Velg ⟨dato⟩ eller senere.» | S |
+| Siden «Slett notatet?», med én linje | «Notatet om ⟨navn⟩ fra ⟨dato⟩ og linja som er lagt til, slettes, og det kan ikke angres.» | S |
+| Siden «Slett notatet?», med flere linjer | «Notatet om ⟨navn⟩ fra ⟨dato⟩ og de ⟨N⟩ linjene som er lagt til, slettes, og det kan ikke angres.» | S |
+| Ingressen på aksjesiden | «Notatene lagres på denne maskinen. Under notatet står hva aksjen og hovedindeksen gjorde etterpå.», og så setningen over | B |
+| Ingressen i Min liste | «Alle notatene dine, ett kort per aksje, med det du skrev sist, øverst. Nye notater skriver du på siden for aksjen, og her kan du legge til en linje og slette. Under notatet står hva aksjen og hovedindeksen gjorde etterpå.», og så setningen over | B |
+| Ledeteksten ved «Legg til» | «Ny linje, med datoen ⟨ukedag⟩ ⟨dato⟩.», og i Min liste og panelet «Ny linje om ⟨navn⟩, med datoen ⟨ukedag⟩ ⟨dato⟩.» | B |
+| Kortet på aksjesiden, når siden viser en dag uten kurs | «En linje får dagen siden viser, og ⟨ukedag⟩ ⟨dato⟩ har ingen kurs for ⟨navn⟩. Velg en børsdag med kurs for å legge til en linje.» | B |
+| Ledeteksten i panelet med valg av aksje | «Notatet får siste dag med kurs for aksjen du velger. Har aksjen alt et notat, legges teksten til som en linje i kortet.» | B |
+
+Borte: «Vis alle (⟨N⟩)» under de to nyeste notatene, og linjene «Signalet
+⟨ukedag⟩ ⟨dato⟩:» under «Etterpå», som er erstattet av signalet ved notatet
+og «Signalet nå:».
+
+**Dokumentene.** FR-208 er skrevet som gjeldende tekst, med den gamle teksten
+ordrett i `prd-endringslogg.md`, og FR-209 sier at et gammelt kjøp står når
+notatet slettes. `docs/hjelp.md` er skrevet om der teksten står, og beskjeden
+om at tenkt kjøp og salg er tatt bort, er ute (svaret 08.12 kl. 11:58).
+`EXPERIENCE.md` er rettet (akseptkriterium 31). Regel 22 i `CLAUDE.md` har
+en Lagt til-linje (spørsmål 14). `prd-sporing.md`, `docs/skjermene.md`,
+`epics.md`, `docs/ux-logg.md` og `docs/appen/bilder.md` har storyen.
+
+**De eldre testene.** `tests/test_notater.py`, `tests/test_notatpanel_8_27.py`,
+`tests/test_hoppene_8_36.py` (H14 og H15), `tests/test_kom_i_gang_8_29.py`,
+`tests/test_maalene_8_31.py`, `tests/test_ettertid_2_17.py` og
+`tests/test_eksdato_2_14.py` følger kortet, og hver rettet test har en
+Rettet-linje. Ingen test er tatt bort eller har fått nytt navn. Testene som
+teller migrasjoner, sier 17. Avtrykkene bak bildene i `tests/test_docker.py`
+er regnet på nytt, og bildene er ikke tatt (svaret på spørsmål 24).
+
+**Ikke gjort i 8.37b.**
+- Prøvekjøringen av migreringen mot en midlertidig kopi av en kopi av den
+  ekte basen (spørsmål 5). Den tas før flettingen.
+- Bildene i `docs/appen/` og `docs/skjermene/` er ikke tatt på nytt. De tas
+  samlet etter 8.37c.
+- Radene i `docs/kvalitetssikring.md` føres når delen er flettet, som for
+  8.37a.
+- Gjennomgangen med fire roller er ikke tatt.
+- Hele testsettet og `--dokumentene` er ikke kjørt lokalt, bare filene som
+  er nevnt over og hurtigtesten. CI kjører resten.
+- Sidene er ikke prøvd for hånd i en nettleser. Landingen er målt i en
+  nettleser uten vindu i testene, i 1366 og 390 px, og bilder av kortet
+  fra en midlertidig demobase er sett på under byggingen, uten at de er lagt
+  i repoet.
+- Omvisningen (8.37c) er ikke rørt. Stegene om notatene har de gamle
+  tekstene.
+- `docs/vurderingsmatrise.md` og `ARCHITECTURE-SPINE.md` er ikke endret.
+- Andre steder i `EXPERIENCE.md` som viser til `bekreft_fjern.html`, som ble
+  slettet i 8.37a, er ikke rettet.
+
+### Nye spørsmål etter 8.37b
+
+29. **Knappenavnet «Lagre og følg med» og rådlista. (middels)** «følg med»
+    står på rådlista i FR-603 (lagt til i 10.10 for KI-tekstene), og testen
+    for NFR-06 i `tests/test_raadordene_9_12.py` går gjennom alle malene.
+    Knappenavnet er gruppens (G2), så testen feilet på de tre skjemaene.
+    *Slik det er bygget, for at knappen kan stå:* testen har et unntak som
+    bare dekker hele knappenavnet «Lagre og følg med», med tester for at
+    «følg med» ellers stoppes og at navnet er i bruk. *Forslag:* unntaket
+    står, fordi knappen gir aksjen stjerne og ikke er noe appen anbefaler.
+    Alternativet er et annet navn på knappen, for eksempel «Lagre og gi
+    stjerne». Etter regel 25 står funnet åpent til gruppen har svart.
+30. **Tekstene som er valgt ved byggingen. (lav)** De fem radene merket «B»
+    i tabellen over. *Forslag:* de står som bygget.
+31. **Linja under feltet når bare én knapp står. (lav)** For en aksje som
+    alt har stjerne, står bare «Lagre notatet», men linja sier fortsatt
+    «Notatet lagres når du trykker en av knappene.» *Forslag:* la den stå,
+    fordi ordlyden er godtatt. Alternativet er «Notatet lagres når du
+    trykker knappen.» når bare én står.
+32. **Kvitteringen ligger i adressen. (lav)** Etter lagring har adressen
+    `lagret=1`, eller symbolet. Skriptet tar det bort fra adresselinja, så
+    kvitteringen ikke kommer igjen når siden lastes på nytt. Uten skript
+    står den til brukeren går videre. «Legg til» har ingen kvittering:
+    siden står ved kortet med den nye linja. *Forslag:* står som bygget.
+33. **«Lagre og følg med» i panelet med valg av aksje. (lav)** Der velges
+    aksjen i en liste, så siden vet ikke om aksjen har stjerne, og knappen
+    står alltid. Har aksjen alt stjerne, lagres bare notatet, og
+    kvitteringen sier «Notatet er lagret.» *Forslag:* står som bygget.
+34. **En tekst sendt som nytt notat for en aksje som har et kort. (lav)**
+    Det kan skje fra en gammel fane. Teksten blir en linje i kortet, i
+    stedet for å bli avvist, så den ikke går tapt. *Forslag:* står som
+    bygget.
+35. **Gamle rader i `tenkt_kjoep` etter migreringen. (lav)** En rad for et
+    kjøp ved et notat som blir en linje, peker etterpå på en id som ikke
+    finnes i `notat`, og SQLite kan gi samme id til et nytt notat senere.
+    Ingen kode leser tabellen, og radene er urørt, som svaret på spørsmål 3
+    sier. *Forslag:* la stå. Vil gruppen ha tabellen bort, er det en egen
+    migrasjon.
+36. **«Signalet nå:» og siste dag i basen. (lav)** Kortet sier «Signalet
+    nå:» når aksjens siste dag med kurs er siste dag noen aksje i lista har
+    kurs for, og ellers «Signalet siste dag med kurs, ⟨ukedag⟩ ⟨dato⟩:».
+    Svaret på spørsmål 11 sier «siste børsdag»; her er det lest som siste
+    dag i basen. *Forslag:* står som bygget.
+
+Spørsmål 27 (lav) har ikke fått svar og er bygget etter forslaget: etter
+«Slett» i Min liste og i panelet lander brukeren ved kortet som står på
+plassen, altså det under i lista, eller det over når kortet sto nederst, og
+ved toppen av «Mine notater» eller panelet når det var det eneste. På
+aksjesiden er kortet det eneste, og siden går til toppen av «Mine notater».
+
+**Merk for flettingen.** Fra main migrerer både kveldsjobben, webserveren
+ved start og `src/eksdato.py` når en dato godtas (regel 22). Den første av
+dem som kjører etter flettingen, kjører 0017 mot den ekte basen.
+
