@@ -5543,6 +5543,24 @@ Som **ny bruker som spiller av omvisningen** vil jeg at steget om notatene åpne
 
 **Avhenger av:** 8.37b, 8.25, 8.26, 8.27, og svaret på spørsmål 22. **Én økt:** ja.
 
+### Story 8.41: Tilbake-lenken sier hvor man kom fra
+
+*Lagt til 2026-12-08, etter gruppens svar kl. 16:55, steg 2 (i `docs/ai-prompts/2026-12-08.md`). Rådet anbefalte det.* Spesifikasjonen står i `_bmad-output/implementation-artifacts/spec-8-41-tilbake-lenken.md`. Numrene 8.38, 8.39 og 8.40 er lovet bort i dagsfilene og har ikke innlegg her ennå. Storyen bygges og flettes før 8.37c, som viser lenken i omvisningen. **Ikke bygget, og venter på gruppen:** svaret møter to tidligere svar, teksten uten pil fra 8.0d (13.10) og standardrekkefølgen fra svar 3 i 8.15 (15.10), og de står som spørsmål 1 og 2 i spesifikasjonen, sammen med spørsmål 3 om hva notatene betyr som vei inn.
+
+Som **bruker som åpner en aksje fra Børsometer, Min liste eller notatene** vil jeg at lenken øverst på aksjesiden sier hvor jeg kom fra og tar meg tilbake dit, med perioden og sorteringen jeg hadde, så jeg ikke havner på Markedsoversikt og må finne veien tilbake selv.
+
+**Oppfyller:** gruppens svar 08.12 kl. 16:55 · **Berører:** FR-101, FR-102, FR-106 og FR-109, som ikke er lest mot endringen ennå · **Begrenses av:** AD-3, AD-8, regel 22, ingen migrering, ingen API-kall og ingen modell
+
+**Kontroll — hva testen ser etter:**
+- Lenkene til aksjesiden fra Markedsoversikt, Børsometer og Min liste sier hvor de kom fra. Lenken øverst på aksjesiden heter «‹ Markedsoversikt», «‹ Børsometer» eller «‹ Min liste» og går dit, med perioden og sorteringen, og knappen for den siden har kanten i stripa
+- Kommer man direkte, eller med noe appen ikke kjenner i adressen, står «‹ Markedsoversikt» til `/`, og svaret er 200
+- Det man velger på aksjesiden (perioden, dagen, måneden, bryteren og notatene), beholder hvor man kom fra
+- På «Følg en aksje» heter lenkene «Tilbake» der de går, «‹ Markedsoversikt» eller «‹ Min liste», og går dit man kom fra
+- Hvor man kom fra, leses mot en lukket liste av sider og bygges på nytt av kjente koder, så appen aldri lenker eller sender videre til en adresse utenfra
+- **Ville feilet hvis:** aksjesiden sa «Markedsoversikt» etter Børsometer eller Min liste, perioden eller sorteringen var borte etter veien tilbake, et valg på aksjesiden mistet hvor man kom fra, eller en adresse utenfra sto i lenken
+
+**Avhenger av:** 8.3, 8.6, 8.15, 8.17, 8.27, 8.36, 8.37b, og svarene på spørsmål 1–3. **Én økt:** ja.
+
 ---
 
 ## Epic 9: Dokumentasjon av prosessen

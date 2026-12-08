@@ -31,7 +31,7 @@
 # Rettet 2026-11-09 (gruppens svar 08.11 kl. 22:14): avgjoerelser som staar som en persons, som
 # «Marians beslutning», var gruppens, og svaret ble gitt i oekta for gruppen.
 generated: 09-24-2026 19:26
-last_updated: 08-12-2026 16:05
+last_updated: 08-12-2026 17:00
 project: G74-lund-osen
 project_key: NOKEY
 tracking_system: file-system
@@ -263,6 +263,10 @@ development_status:
   8-37b-notatkortet-med-migreringen: done
   # 8.37c venter paa gruppens svar paa spoersmaal 22 i spesifikasjonen.
   8-37c-omvisningen-om-notatene: backlog
+  # Story 8.41 (2026-12-08, gruppens svar kl. 16:55, steg 2): tilbake-lenken sier hvor man kom fra. Bygges foer 8.37c.
+  # Numrene 8.38, 8.39 og 8.40 er lovet bort i dagsfilene.
+  # 2026-12-08: spesifikasjonen er skrevet. Storyen venter paa gruppens svar paa spoersmaal 1-3 i spesifikasjonen.
+  8-41-tilbake-lenken: backlog
   epic-8-retrospective: optional
 
   epic-9: in-progress
