@@ -2,7 +2,7 @@
 title: 'Story 8.37: Ombyggingen av notatene'
 type: 'feature'
 created: '2026-12-07'
-updated: '2026-12-08T11:09'
+updated: '2026-12-08T11:54'
 status: 'in-progress'
 route: 'dispatch'
 baseline_commit: '947eaed5'
@@ -965,3 +965,29 @@ demoen, «Slett» og Min liste er skrevet om uten kjøpet.
     *Svar 07.12 kl. 22:29 (gruppens svar, rådet anbefalte det):* la stå til
     8.37b, der migreringen fjerner regelen. Ført som akseptkriterium 30 for
     8.37b.
+
+### Gjennomgangen av 8.37a (08.12)
+
+Gjennomgangen med fire roller leste head-en `4cd2aec7`, etter at main med
+8.35 og 8.36 var flettet inn: 0 høye, 0 på middels og 7 lave. Fire er
+rettet, og tre står.
+
+| Funn | Grad | Hva | Utfall |
+|---|---|---|---|
+| AK1 | lav | FR-209 i `prd.md` og linja i `prd-endringslogg.md` sa at gamle kjøp står urørt i basen, og at ingen kode skriver tabellen. Regelen fra 0012 sletter raden for kjøpet når notatet slettes. | Rettet: kravet og den siste konsekvensen sier det, og endringsloggen har en ny linje 08.12 som viser til svaret på spørsmål 26. |
+| TH1 | lav | `vis=min-liste-alle` i skjemaet for «Slett» på `/min-liste?vis=alle` var ikke testet etter at knappene for kjøp og salg ble tatt bort. | Rettet: `test_slettingen_fra_min_liste_med_alle_aksjene` i `tests/test_notater.py`. Den feilet da linja i `src/app.py` ble endret til alltid `"min-liste"`, og koden er satt tilbake. |
+| TH2 | lav | Storyfila festet ikke hva som skjer med raden i `tenkt_kjoep` når et notat med et gammelt kjøp slettes. | Rettet: testen sier at raden er borte og den andre står, med en kommentar om at akseptkriterium 30 for 8.37b snur påstanden. |
+| TH3 | lav | Testen som slår bryteren «Notater» av, sjekket ikke svaret og hentet ingen side etterpå. | Rettet: `POST /innstillinger` gir 303, og aksjesiden og Min liste hentes med bryteren av. |
+| GT1 | lav | Et gammelt kjøp slettes med notatet uten at siden sier det. | Står: besvart 07.12 kl. 22:29 (spørsmål 26), og tas i 8.37b. |
+| AK2 | lav | Avsnittet i `docs/hjelp.md` om at tenkt kjøp og salg er tatt bort, bruker ordene i en beskjed til brukeren. | Står som spørsmål 28 under. |
+| TH4 | lav | `test_eksemplene_har_tall_og_ett_aapent_og_ett_avsluttet_kjoep` heter nå `test_eksemplene_har_tall`, men står i `TATT_BORT` i `tests/test_kvalitetssikring.py` og ikke som omdøpt. | Står: delen om kjøpene, som det gamle navnet sier, er tatt bort fra testen, så den nye testen er ikke den vedlegget fra 17.10 viser til. |
+
+28. **Beskjeden i hjelpen om at tenkt kjøp og salg er tatt bort. (lav)**
+    Avsnittet i `docs/hjelp.md` sier «Tenkt kjøp og tenkt salg ved et notat
+    er tatt bort», og bruker dermed ordene som ellers er borte fra sidene.
+    *Forslag:* la det stå til 8.37b skriver om avsnittet om notatene.
+    Alternativet er å ta setningen bort nå. Ikke besvart.
+
+**Testene etter rettingene (08.12).** Storyfila,
+`tests/test_notater.py`, `tests/test_prd_9_11.py`,
+`tests/test_dokumenttestene.py` og hurtigtesten: 197 bestått.
