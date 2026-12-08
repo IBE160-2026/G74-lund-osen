@@ -1771,9 +1771,14 @@ NOTATPANEL = "notatpanel"
 # skriptet ruller til kortet når adressen ender på #notatpanel-kort-<symbol>.
 KORTANKER = "notatkort-"
 PANELKORT = f"{NOTATPANEL}-kort-"
-# Kvitteringen etter lagring (akseptkriterium 5): lagret=1, eller symbolet til
-# aksjen som fikk stjerne med «Lagre og følg med».
+# Kvitteringen etter lagring (akseptkriterium 5): lagret=<symbol>, med
+# «,stjerne» når aksjen fikk stjerne med «Lagre og følg med», og «,panel» når
+# skjemaet sto i panelet. Gjennomgangen 08.12 (GT6): symbolet står alltid, så
+# kvitteringen bare vises når aksjen har et kort, og stedet står i verdien, så
+# den bare vises ett sted.
 LAGRET = "lagret"
+MED_STJERNE = "stjerne"
+I_PANELET = "panel"
 # Svaret på spørsmål 21: kortet viser de tre nyeste linjene, og resten bak
 # «Vis alle linjene (N)».
 LINJER_VIST = 3
@@ -1882,18 +1887,32 @@ def _kvitteringen():
     """Story 8.37b (akseptkriterium 5, svaret på spørsmål 9): kvitteringen
     over kortene etter lagring, så det er tydelig at notatet ble lagret med
     knappen (U146). Bare lesing."""
+    ingen = {"notatkvittering": None, "notatkvittering_i_panelet": False}
     verdi = request.args.get(LAGRET)
     if not verdi or request.method != "GET" or g.get("tilkobling") is None:
-        return {"notatkvittering": None}
-    if verdi == "1":
-        return {"notatkvittering": "Notatet er lagret."}
+        return ingen
+    symbol, *merker = verdi.split(",")
+    if not symbol or len(merker) != len(set(merker)) or not set(merker) <= {MED_STJERNE, I_PANELET}:
+        return ingen
+    # Gjennomgangen 08.12 (GT6): adressen alene gir ingen kvittering. Aksjen
+    # må ha et kort, og stjerne når kvitteringen sier det, og på aksjesiden
+    # må det være aksjen siden viser.
+    aksjen = g.get("notatpanel_aksje")
     try:
-        post = SqliteOversiktsleser(g.tilkobling).post(normaliser_symbol(verdi))
-    except (*BASEFEIL, ValueError):
-        post = None
-    if post is None:
-        return {"notatkvittering": None}
-    return {"notatkvittering": f"Notatet er lagret, og {post.aksje.navn} har fått stjerne i Min liste."}
+        post = SqliteOversiktsleser(g.tilkobling).post(normaliser_symbol(symbol))
+        if post is None or (aksjen is not None and aksjen["symbol"] != post.aksje.symbol):
+            return ingen
+        if not SqliteNotatlager(g.tilkobling).notater(post.aksje.symbol):
+            return ingen
+        if MED_STJERNE in merker and post.aksje.symbol not in SqliteMinlistelager(g.tilkobling).merkede():
+            return ingen
+    except (*BASEFEIL, ValueError) as feil:
+        app.logger.warning("Kvitteringen kunne ikke leses: %s", type(feil).__name__)
+        return ingen
+    tekst = "Notatet er lagret."
+    if MED_STJERNE in merker:
+        tekst = f"Notatet er lagret, og {post.aksje.navn} har fått stjerne i Min liste."
+    return {"notatkvittering": tekst, "notatkvittering_i_panelet": I_PANELET in merker}
 
 
 def _lagre(lager, post, dag: date, tekst: str, foelg: bool) -> tuple[str | None, str | None]:
@@ -1908,8 +1927,8 @@ def _lagre(lager, post, dag: date, tekst: str, foelg: bool) -> tuple[str | None,
         lager.skriv(symbol, dag, tekst, naa(), foelg=faar_stjerne)
     except HarKort:
         lager.legg_til(symbol, dag, tekst, naa(), foelg=faar_stjerne)
-        return (symbol if faar_stjerne else None), symbol
-    return (symbol if faar_stjerne else "1"), None
+        return (f"{symbol},{MED_STJERNE}" if faar_stjerne else None), symbol
+    return (f"{symbol},{MED_STJERNE}" if faar_stjerne else symbol), None
 
 
 @app.post("/notat")
@@ -2112,7 +2131,7 @@ def _godtatt_visning(visningen: str | None) -> str | None:
 def _med_kvittering(adresse: str, lagret: str | None) -> str:
     if not lagret:
         return adresse
-    return adresse + ("&" if "?" in adresse else "?") + f"{LAGRET}={quote(lagret, safe='')}"
+    return adresse + ("&" if "?" in adresse else "?") + f"{LAGRET}={quote(lagret, safe=',')}"
 
 
 def _tilbake_til_notatene(
@@ -2126,7 +2145,8 @@ def _tilbake_til_notatene(
     # sto på, med panelet åpent. Bare en sti i appen godtas.
     tilbake = _panelsiden(request.form.get("tilbake"))
     if tilbake is not None:
-        return _med_kvittering(tilbake, lagret) + (f"#{PANELKORT}{kort}" if kort else f"#{NOTATPANEL}")
+        i_panelet = f"{lagret},{I_PANELET}" if lagret else None
+        return _med_kvittering(tilbake, i_panelet) + (f"#{PANELKORT}{kort}" if kort else f"#{NOTATPANEL}")
     anker = f"#{KORTANKER}{kort}" if kort else f"#{NOTATANKER}"
     # Story 8.24: skjemaene i Min liste sender tilbake dit, til «Mine notater».
     if visningen in MIN_LISTE_TILBAKE:

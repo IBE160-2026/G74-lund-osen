@@ -321,8 +321,8 @@ class TestSkjemaet:
         assert felt["tilbake"].replace("&amp;", "&") == side
         svar = klient.post(f"/aksje/{AKSJE}/notat", data={**felt, "tilbake": side, "tekst": "fra panelet"})
         assert svar.status_code == 303
-        # Rettet 2026-12-08 (story 8.37b): med kvitteringen (lagret=1) etter lagringen.
-        assert svar.headers["Location"] == side + "&lagret=1#notatpanel"
+        # Rettet 2026-12-08 (story 8.37b): med kvitteringen (lagret=<symbol>, og «,panel» fra panelet) etter lagringen.
+        assert svar.headers["Location"] == side + f"&lagret={AKSJE},panel#notatpanel"
         assert _notatene(base) == [(AKSJE, TIDLIGERE.isoformat(), "fra panelet")]
 
     def test_en_dag_uten_kurs_gir_ikke_skjemaet(self, klient):
@@ -352,16 +352,16 @@ class TestSkjemaet:
         tilbake = re.search(r'name="tilbake" value="([^"]*)"', skjemaet).group(1)
         svar = klient.post("/notat", data={"symbol": ANNEN, "tekst": "valgt", "tilbake": tilbake})
         assert svar.status_code == 303
-        # Rettet 2026-12-08 (story 8.37b): med kvitteringen (lagret=1) etter lagringen.
-        assert svar.headers["Location"] == "/boersometer?periode=1m&lagret=1#notatpanel"
+        # Rettet 2026-12-08 (story 8.37b): med kvitteringen (lagret=<symbol>, og «,panel» fra panelet) etter lagringen.
+        assert svar.headers["Location"] == f"/boersometer?periode=1m&lagret={ANNEN},panel#notatpanel"
         assert _notatene(base) == [(ANNEN, _siste_kursdag(base, ANNEN).isoformat(), "valgt")]
 
     def test_skriver_bare_notatet(self, klient, base):
         """AD-3: ville feilet hvis ruta skrev i en annen tabell."""
         foer = _andre_tabeller(base)
         svar = klient.post("/notat", data={"symbol": AKSJE, "tekst": "bare notat", "tilbake": "/"})
-        # Rettet 2026-12-08 (story 8.37b): med kvitteringen (lagret=1) etter lagringen.
-        assert svar.status_code == 303 and svar.headers["Location"] == "/?lagret=1#notatpanel"
+        # Rettet 2026-12-08 (story 8.37b): med kvitteringen (lagret=<symbol>, og «,panel» fra panelet) etter lagringen.
+        assert svar.status_code == 303 and svar.headers["Location"] == f"/?lagret={AKSJE},panel#notatpanel"
         assert _andre_tabeller(base) == foer
         assert len(_notatene(base)) == 1
 
@@ -396,8 +396,8 @@ class TestSkjemaet:
     def test_en_adresse_utenfor_appen_gir_aksjesiden(self, klient, base, tilbake):
         """Ville feilet hvis svaret kunne gå til en annen vert."""
         svar = klient.post("/notat", data={"symbol": AKSJE, "tekst": "x", "tilbake": tilbake})
-        # Rettet 2026-12-08 (story 8.37b): med kvitteringen (lagret=1) etter lagringen.
-        assert svar.headers["Location"] == f"/aksje/{AKSJE}?lagret=1#mine-notater"
+        # Rettet 2026-12-08 (story 8.37b): med kvitteringen (lagret=<symbol>, og «,panel» fra panelet) etter lagringen.
+        assert svar.headers["Location"] == f"/aksje/{AKSJE}?lagret={AKSJE}#mine-notater"
 
     def test_knappene_ved_notatene_sender_tilbake_til_siden(self, klient, base):
         """Spørsmål 2: ville feilet hvis «Slett» i panelet sendte til en annen

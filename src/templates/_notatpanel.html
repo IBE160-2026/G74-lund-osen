@@ -24,7 +24,7 @@
 <p class="uten">Notatene kan ikke leses fra basen nå.</p>
 {% else %}
 <p class="notatingress">Ved hver linje står signalet den dagen du skrev, og nederst signalet nå, så du ser hva som har endret seg.</p>
-{% if notatkvittering %}<p class="notatkvittering" role="status">{{ notatkvittering }}</p>{% endif %}
+{% if notatkvittering and notatkvittering_i_panelet %}<p class="notatkvittering" role="status">{{ notatkvittering }}</p>{% endif %}
 {% if panel_aksjen %}
 {%- set a = panel_aksjen %}
 {% if a.uten_kurser %}

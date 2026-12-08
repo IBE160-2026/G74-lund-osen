@@ -706,6 +706,89 @@ class TestSkjemaet:
             c.close()
 
 
+KVITTERING = 'class="notatkvittering"'
+
+
+def _kvitteringene(side: str) -> tuple[int, int]:
+    """Hvor mange ganger kvitteringen står på siden utenfor panelet, og i
+    malen for panelet."""
+    mal = side.split('<template id="notatpanel-mal">', 1)[1].split("</template>", 1)[0]
+    return side.replace(mal, "").count(KVITTERING), mal.count(KVITTERING)
+
+
+class TestKvitteringen:
+    """Gjennomgangen 08.12 (GT6): kvitteringen vises bare når aksjen i
+    adressen har et kort (og stjerne, når den sier det), og bare ett sted."""
+
+    FALSKE = [
+        f"/?lagret={AKSJE}",
+        f"/?lagret={AKSJE},panel",
+        f"/?lagret={AKSJE},stjerne,panel",
+        f"/aksje/{AKSJE}?lagret={AKSJE}",
+        f"/aksje/{AKSJE}?lagret={AKSJE},stjerne",
+        f"/aksje/{AKSJE}?lagret={AKSJE},panel",
+        "/?lagret=1",
+        f"/aksje/{AKSJE}?lagret=1",
+    ]
+
+    @pytest.mark.parametrize("adresse", FALSKE)
+    def test_ingen_kvittering_uten_et_kort(self, klient, demobase, adresse):
+        """Ville feilet hvis en adresse med lagret= viste «Notatet er
+        lagret» for en aksje som ikke har noe kort."""
+        side = _side(klient, adresse)
+        assert _kvitteringene(side) == (0, 0) and "Notatet er lagret" not in side
+
+    @pytest.mark.parametrize("adresse", [a for a in FALSKE if "stjerne" in a])
+    def test_ingen_kvittering_om_stjernen_uten_stjernen(self, klient, demobase, adresse):
+        """Ville feilet hvis kvitteringen sa at aksjen har fått stjerne når
+        den har et kort, men ingen stjerne."""
+        _notat(klient)
+        side = _side(klient, adresse)
+        assert _kvitteringene(side) == (0, 0) and "har fått stjerne" not in side
+
+    @pytest.mark.parametrize(
+        "verdi",
+        ["1", "FINNESIKKE", f"{AKSJE},tull", f"{AKSJE},panel,panel,tull", ",", ",panel", f"{ANNEN}", f"{ANNEN},panel"],
+    )
+    def test_en_verdi_siden_ikke_kjenner_gir_ingen_kvittering(self, klient, demobase, verdi):
+        """Ville feilet hvis en ukjent verdi ga en feilside eller en
+        kvittering, eller hvis aksjesiden viste kvitteringen for en annen
+        aksje enn sin egen."""
+        _notat(klient)
+        _notat(klient, ANNEN, tekst="et annet kort")
+        svar = klient.get(f"/aksje/{AKSJE}?lagret={verdi}")
+        assert svar.status_code == 200
+        assert _kvitteringene(svar.get_data(as_text=True)) == (0, 0)
+
+    def test_kvitteringen_staar_ett_sted(self, klient, demobase):
+        """Ville feilet hvis kvitteringen sto både i delen på aksjesiden og
+        i panelet, eller på feil sted: i delen etter skjemaet i delen, og i
+        panelet etter skjemaet i panelet."""
+        svar = _notat(klient, foelg="1")
+        assert svar.headers["Location"].endswith("#mine-notater")
+        assert _kvitteringene(_side(klient, svar.headers["Location"].split("#")[0])) == (1, 0)
+        aksjen = f"/aksje/{ANNEN}"
+        svar = klient.post(f"{aksjen}/notat", data={"dag": "2026-10-01", "tekst": "fra panelet", "tilbake": aksjen})
+        assert svar.status_code == 303 and svar.headers["Location"].endswith("#notatpanel"), svar.headers
+        side = _side(klient, svar.headers["Location"].split("#")[0])
+        assert _kvitteringene(side) == (0, 1) and side.count("Notatet er lagret.") == 1
+        svar = klient.post("/notat", data={"symbol": TREDJE, "tekst": "fra valget", "tilbake": "/", "foelg": "1"})
+        side = _side(klient, svar.headers["Location"].split("#")[0])
+        assert _kvitteringene(side) == (0, 1)
+        assert side.count("Notatet er lagret, og Nordlysfeltet har fått stjerne i Min liste.") == 1
+
+    def test_kvitteringen_er_borte_naar_kortet_er_slettet(self, klient, demobase):
+        """Ville feilet hvis adressen fra lagringen fortsatt viste
+        kvitteringen etter at kortet er slettet."""
+        svar = _notat(klient)
+        adresse = svar.headers["Location"].split("#")[0]
+        assert _kvitteringene(_side(klient, adresse)) == (1, 0)
+        ((id_, *_),) = _rader(demobase)
+        slettet = klient.post(f"/aksje/{AKSJE}/notat/slett", data={"id": str(id_), "bekreftet": "1"})
+        assert slettet.status_code == 303 and _rader(demobase) == []
+        assert _kvitteringene(_side(klient, adresse)) == (0, 0)
+
+
 class TestKortet:
     def test_ett_kort_per_aksje_og_rekkefoelgen_i_kortet(self, klient, demobase):
         """Akseptkriterium 7 og svaret på spørsmål 19: ville feilet hvis en

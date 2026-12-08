@@ -311,8 +311,8 @@ class TestSkjemaet:
         vis = re.search(r'<form class="nytt-notat".*?name="vis" value="([^"]*)"', side, re.S).group(1)
         svar = klient.post(f"/aksje/{AKSJE}/notat", data={"dag": skjemadag, "vis": vis, "tekst": "Et notat"})
         assert svar.status_code == 303
-        # Rettet 2026-12-08 (story 8.37b): med kvitteringen «Notatet er lagret.» (lagret=1).
-        assert svar.headers["Location"] == adresse + ("&" if "?" in adresse else "?") + "lagret=1#mine-notater"
+        # Rettet 2026-12-08 (story 8.37b): med kvitteringen «Notatet er lagret.» (lagret=<symbol>).
+        assert svar.headers["Location"] == adresse + ("&" if "?" in adresse else "?") + f"lagret={AKSJE}#mine-notater"
         assert [(s, d, t) for _, s, d, t, _ in _rader(demobase)] == [(AKSJE, dag.isoformat(), "Et notat")]
 
     @pytest.mark.parametrize(
@@ -585,8 +585,8 @@ class TestEtterGjennomgangen:
         ikke gikk tilbake til samme periode eller dag."""
         felt = _skjemaet(klient.get(adresse).data.decode("utf-8"))
         svar = klient.post(f"/aksje/{AKSJE}/notat", data={**felt, "tekst": "x"})
-        # Rettet 2026-12-08 (story 8.37b): med kvitteringen (lagret=1) etter lagringen.
-        assert svar.headers["Location"] == adresse + "&lagret=1#mine-notater"
+        # Rettet 2026-12-08 (story 8.37b): med kvitteringen (lagret=<symbol>) etter lagringen.
+        assert svar.headers["Location"] == adresse + f"&lagret={AKSJE}#mine-notater"
         (rad,) = _rader(demobase)
         svar = klient.post(f"/aksje/{AKSJE}/notat/slett", data={"bekreftet": "1", "id": rad[0], "vis": felt["vis"]})
         assert svar.headers["Location"] == adresse + "#mine-notater"
@@ -594,8 +594,8 @@ class TestEtterGjennomgangen:
     @pytest.mark.parametrize("vis", ["periode=velg", "periode=ukjent", "dag=2026-02-30", "https://ond.example", "x"])
     def test_ukjent_visning_gir_standardvisningen(self, klient, demobase, vis):
         svar = klient.post(f"/aksje/{AKSJE}/notat", data={"dag": "2026-10-09", "vis": vis, "tekst": "x"})
-        # Rettet 2026-12-08 (story 8.37b): med kvitteringen (lagret=1) etter lagringen.
-        assert svar.headers["Location"] == f"/aksje/{AKSJE}?lagret=1#mine-notater"
+        # Rettet 2026-12-08 (story 8.37b): med kvitteringen (lagret=<symbol>) etter lagringen.
+        assert svar.headers["Location"] == f"/aksje/{AKSJE}?lagret={AKSJE}#mine-notater"
 
     def test_dag_uten_kurs_har_ikke_skjemaet(self, klient, demobase):
         """ECH1: ville feilet hvis skjemaet sto på en dag uten kurs for aksjen,

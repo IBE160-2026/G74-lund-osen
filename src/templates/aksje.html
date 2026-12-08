@@ -535,7 +535,7 @@
       <p class="uten">Notatene kan ikke leses fra basen nå.</p>
     {% else %}
       {#- Akseptkriterium 5 (U146): kvitteringen over kortet etter lagring. #}
-      {% if notatkvittering %}<p class="notatkvittering" role="status">{{ notatkvittering }}</p>{% endif %}
+      {% if notatkvittering and not notatkvittering_i_panelet %}<p class="notatkvittering" role="status">{{ notatkvittering }}</p>{% endif %}
       {#- Gjennomgangen (ECH1): en dag uten kurs for aksjen fra «Vis dagen»
           får ikke skjemaet, fordi notatet trenger en kurs fra dagen. #}
       {% if notatene %}

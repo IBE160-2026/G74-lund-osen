@@ -629,7 +629,9 @@ class TestINettleseren:
         assert len(skjema) == 1 and skjema[0]["attr"]["action"] == f"{aksjen}/notat"
         data = {e["attr"]["name"]: e["attr"]["value"] for e in tre if e["tag"] == "input" and skjema[0] in e["over"]}
         svar = klient.post(f"{aksjen}/notat", data={**data, "tekst": "Notat fra testen av hoppene"})
-        assert svar.status_code == 303 and svar.headers["Location"].endswith("lagret=1#mine-notater"), svar.headers
+        assert svar.status_code == 303 and svar.headers["Location"].endswith(
+            f"lagret={AKSJEN[hvilken]}#mine-notater"
+        ), svar.headers
         velgere = {
             "delen": "main section.notater",
             "kvitteringen": "main section.notater .notatkvittering",
@@ -665,9 +667,9 @@ class TestINettleseren:
         symbol = re.search(r'<option value="([A-Z0-9.]+)"', mal).group(1)
         assert 'action="/notat"' in mal and 'name="tilbake" value="/"' in mal
         svar = klient.post("/notat", data={"symbol": symbol, "tekst": "Notat fra panelet i testen", "tilbake": "/"})
-        # Rettet 2026-12-08 (story 8.37b): med kvitteringen (lagret=1) for et nytt kort, og til
+        # Rettet 2026-12-08 (story 8.37b): med kvitteringen (lagret=<symbol>,panel) for et nytt kort, og til
         # kortet når aksjen alt har et, som den første i valget har i demoen.
-        ventet = ("/?lagret=1#notatpanel", f"/#notatpanel-kort-{symbol}")
+        ventet = (f"/?lagret={symbol},panel#notatpanel", f"/#notatpanel-kort-{symbol}")
         assert svar.status_code == 303 and svar.headers["Location"].endswith(ventet), svar.headers
         maal = r"""
         await vent(300);
