@@ -37,6 +37,10 @@ pytestmark = pytest.mark.skipif(
 STOERRELSENE = [(1366, 768), (1920, 1080)]
 # Stegene med små ringer i delene (del 1–5).
 MED_SMAA_RINGER = {3, 5, 8, 11, 14, 17, 23, 25, 26, 28}
+# Svaret 09.12 kl. 01:35 på G8 (spørsmål 30): ved 768 px høyde får ikke alle
+# de små ringene i steg 14 og 17 plass over boksen, og de som ikke får plass,
+# tegnes ikke. Ingen andre steg, og ingen steg ved 1080 px, mister en ring.
+FAAR_IKKE_PLASS = {768: {14, 17}}
 
 
 def _kjoer(html: str, mappe: Path, bredde: int, hoeyde: int, skript: str, foer: str) -> dict:
@@ -94,6 +98,31 @@ def _kjoer(html: str, mappe: Path, bredde: int, hoeyde: int, skript: str, foer: 
 SKRIPTET = """
   const ut = {steg: []};
   const r = (el) => { const x = el.getBoundingClientRect(); return [x.top, x.bottom, x.left, x.right]; };
+  // Svaret 09.12 kl. 01:35 på G8 (TH2): det steget skal ringe med små ringer,
+  // regnet her fra stegets velgere, ikke fra koden som tegner, med
+  // [top, bottom, left, right] og om boksen dekker det.
+  const maalene = (boks) => {
+    const s = JSON.parse(document.getElementById("omvisning").dataset.steg)
+      .find((x) => x.tittel === boks.querySelector("h2").textContent);
+    const b = boks.getBoundingClientRect();
+    const ut = [];
+    for (const v0 of s.ringer || []) {
+      let v = v0.startsWith("1:") ? v0.slice(2) : v0;
+      const strek = v.startsWith("strek:");
+      if (strek) v = v.slice(6);
+      let el = Array.from(document.querySelectorAll(v)).filter((e) => e.getClientRects().length);
+      if (v0.startsWith("1:")) el = el.slice(0, 1);
+      for (const e of el) {
+        const x = e.getBoundingClientRect();
+        const m = [x.top, x.bottom, x.left, strek ? x.left + 6 : x.right];
+        const under = m[2] < b.right && m[3] > b.left && m[0] < b.bottom && m[1] > b.top;
+        // Steg 3 ringer bare spørsmålstegnene som står fritt i vinduet (del 1).
+        if (s.handling === "hjelpen" && (m[0] < 0 || m[1] > innerHeight || under)) continue;
+        ut.push({m, under});
+      }
+    }
+    return ut;
+  };
   window.dispatchEvent(new PageTransitionEvent("pageshow", {persisted: true}));
   await vent(80);
   for (let n = 0; n < ANTALL; n++) {
@@ -118,6 +147,9 @@ SKRIPTET = """
       panelet: document.getElementById("notatpanel") ? !document.getElementById("notatpanel").hidden : null,
       panelVenstre: document.documentElement.classList.contains("panel-venstre"),
       panelLagret: [localStorage.getItem("ose-notatpanel"), localStorage.getItem("ose-notatpanel-side")],
+      maal: maalene(boks),
+      rullet: scrollY,
+      fokus: Boolean(document.activeElement && document.activeElement.closest(".omvisning")),
     });
     if (n < ANTALL - 1) { boks.querySelector(".omvisning-neste").click(); await vent(80); }
   }
@@ -195,11 +227,33 @@ def test_ringene_og_knappene(klient, tmp_path, bredde, hoeyde, delen):  # noqa: 
         # testen over bestått uten små ringer.
         if nr in MED_SMAA_RINGER:
             assert s["smaa"], (nr, "ingen små ringer")
+        # G8 (TH2): hver liten ring steget har, er tegnet, utenom dem boksen
+        # dekker i steg 14 og 17 ved 768 px høyde. Ville feilet hvis en ring
+        # manglet uten at boksen dekket den, eller boksen dekket en ring i et
+        # annet steg eller ved 1080 px.
+        under = [m for m in s["maal"] if m["under"]]
+        assert len(s["smaa"]) == len(s["maal"]) - len(under), (nr, len(s["smaa"]), s["maal"])
+        assert not under or nr in FAAR_IKKE_PLASS.get(hoeyde, set()), (nr, "ring som ikke får plass", under)
         for ring in s["store"]:
             # En stor ring rundt en hel tabell (høyere enn plassen over boksen)
             # kan gå under boksen nederst; en ring rundt noe mindre kan ikke.
             hel = ring[1] - ring[0] > s["boks"][0]
             assert hel or not _overlapper(ring, s["boks"]), (nr, "ring under boksen", ring, s["boks"])
+        # Svaret 09.12 kl. 01:35 på G2 (TH1, som HE18 i 9.18): etter rullingen
+        # står hver liten ring og hver ring rundt noe mindre enn en hel tabell
+        # inne i vinduet, og en hel tabell begynner i vinduet.
+        for ring in s["smaa"]:
+            assert -0.5 <= ring[0] and ring[1] <= hoeyde + 0.5, (nr, "liten ring utenfor vinduet", ring)
+        for ring in s["store"]:
+            hel = ring[1] - ring[0] > s["boks"][0]
+            assert -0.5 <= ring[0] <= hoeyde, (nr, "ring utenfor vinduet", ring)
+            assert hel or ring[1] <= hoeyde + 0.5, (nr, "ring utenfor vinduet", ring)
+        # G10: boksen har fokus i hvert steg, også etter at hjelpen i steg 3
+        # er åpnet og lukket, så tastaturet når «Neste».
+        assert s["fokus"], (nr, "fokus utenfor boksen")
+    # HE18: det første steget ruller ikke siden.
+    if 1 in numrene:
+        assert r["steg"][numrene.index(1)]["rullet"] == 0, r["steg"][0]
     # Knappene står på samme sted i alle stegene på siden.
     assert len({tuple(s["neste"]) for s in r["steg"]}) == 1, [s["neste"] for s in r["steg"]]
     if 3 in numrene:

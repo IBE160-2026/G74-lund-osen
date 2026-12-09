@@ -215,6 +215,7 @@ const OMVISNING = {
   STEGET: "ose-omvisning", // sessionStorage: steget, retningen og adressen
   AKSJEN: "ose-omvisning-aksje", // sessionStorage: adressen til aksjesiden
   HOPP: "ose-omvisning-hopp", // sessionStorage: stegene som hoppes over
+  MANGLER: "ose-omvisning-mangler", // sessionStorage: steg som manglet på siden sin
   VIST: "ose-omvisning-vist", // localStorage: har åpnet seg selv én gang
   BRED: 1056, // fra denne bredden står hjelpen og panelet i kanten
   LUFT: 8, // ringen står så langt utenfor det ringede
@@ -263,8 +264,16 @@ const OMVISNING = {
     return -1;
   },
 
+  // Svaret 09.12 kl. 01:35 på G3: stegene her som mangler det de ringer.
+  // Skriptet husker dem resten av omvisningen, så telleren ikke teller dem,
+  // heller ikke på neste side.
+  mangler(steg, side, her, finnes) {
+    return steg.filter((s) => OMVISNING.her(s, side, her) && !finnes(s)).map((s) => s.nr);
+  },
+
   // «Steg 3 av 21»: nummeret blant stegene som vises (spørsmål 3), så
-  // telleren er antallet steg i versjonen når alt finnes.
+  // telleren er antallet steg i versjonen når alt finnes. hopp er stegene
+  // eksempelet hopper over og stegene som manglet på siden sin (G3).
   teller(steg, j, hopp) {
     const vises = steg.filter((s) => !OMVISNING.hoppes(s, hopp));
     const nr = vises.indexOf(steg[j]) + 1;
@@ -320,6 +329,13 @@ const OMVISNING = {
   // oversikten (spørsmål 20), og valget huskes i nettleseren.
   skalAapneSelv(side, vist, iGang) {
     return side === "oversikt" && vist === null && !iGang;
+  },
+
+  // Spørsmål 18: omvisningen starter på oversikten uten valg. Står siden et
+  // annet sted, eller med et valg (/?vis=min, en sortering), går den dit
+  // først (gjennomgangen av PR 1, TH3).
+  startHer(side, her) {
+    return side === "oversikt" && her === OMVISNING.ADRESSE.oversikt;
   },
 
   // Rutene: { top, bottom, left, right } i vinduet.
@@ -510,6 +526,13 @@ if (typeof module === "object" && module.exports) {
     if (typeof window.omvisningAdressen === "string") return window.omvisningAdressen;
     return window.location.pathname + window.location.search;
   }
+  // Til en annen side. Nettlesertesten ser hvor omvisningen går, uten å
+  // forlate fila, gjennom window.omvisningGaa (gjennomgangen av PR 1, TH3 og
+  // TH5).
+  function gaa(adresse) {
+    if (typeof window.omvisningGaa === "function") window.omvisningGaa(adresse);
+    else window.location.href = adresse;
+  }
 
   // Oversikten sier hvilke steg eksempelet hopper over, og hvor aksjesiden
   // er (app._omvisningen). Det huskes resten av omvisningen.
@@ -539,6 +562,21 @@ if (typeof module === "object" && module.exports) {
   // Symbolet til aksjen i eksempelet, som stegene på børsometeret ringer.
   function symbolet() {
     return (aksjen() || "").replace(/^\/aksje\//, "").split(/[?#]/)[0];
+  }
+  // Svaret 09.12 kl. 01:35 på G3: stegene som manglet på siden sin, lagt
+  // til når en side vises, så telleren bare teller stegene som vises.
+  function manglet() {
+    try {
+      const m = JSON.parse(les("sessionStorage", O.MANGLER) || "[]");
+      return Array.isArray(m) ? m : [];
+    } catch {
+      return [];
+    }
+  }
+  function merkMangler() {
+    const naa = manglet();
+    const nye = O.mangler(steg, SIDE, her(), finnes).filter((nr) => !naa.includes(nr));
+    if (nye.length) skriv("sessionStorage", O.MANGLER, JSON.stringify([...naa, ...nye]));
   }
 
   function elementene(velger) {
@@ -579,6 +617,29 @@ if (typeof module === "object" && module.exports) {
     const r = el.getBoundingClientRect();
     return { top: r.top, bottom: r.bottom, left: r.left, right: r.right };
   }
+  // Svaret 09.12 kl. 01:35 på G9: på smal skjerm ruller tabellen sidelengs
+  // i boksen sin. Et element der ringes bare så langt det synes i boksen,
+  // så ringen ikke gjør siden bredere; synes det ikke, gir den null.
+  function rulleboksen(el) {
+    for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
+      if (p.scrollWidth > p.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(p).overflowX)) return p;
+    }
+    return null;
+  }
+  function synlig(el) {
+    const r = ruten(el);
+    const boks = rulleboksen(el);
+    if (!boks) return r;
+    const b = ruten(boks);
+    const left = Math.max(r.left, b.left);
+    const right = Math.min(r.right, b.right);
+    return right > left ? { ...r, left, right } : null;
+  }
+  // Den store ringen: synes ikke elementet i boksen, ringes tabellen.
+  function synligEllerTabellen(el) {
+    const boks = rulleboksen(el);
+    return synlig(el) || (boks ? ruten(boks) : null);
+  }
   function boksrute() {
     return boksen ? ruten(boksen) : null;
   }
@@ -589,11 +650,14 @@ if (typeof module === "object" && module.exports) {
     ring.className = "omvisning-ring " + klasse;
     ring.setAttribute("aria-hidden", "true");
     // Gjennomgangen av PR 2 (BL10): ringen rundt noe som står fast i
-    // vinduet, som panelet, står også fast.
+    // vinduet, som panelet, står også fast. G9: ringen går aldri utenfor
+    // kanten av vinduet sidelengs.
     if (fast) ring.style.position = "fixed";
+    const venstre = Math.max(r.left - l, 0);
+    const hoeyre = Math.min(r.right + l, document.documentElement.clientWidth);
     ring.style.top = r.top + (fast ? 0 : window.scrollY) - l + "px";
-    ring.style.left = r.left + (fast ? 0 : window.scrollX) - l + "px";
-    ring.style.width = r.right - r.left + 2 * l + "px";
+    ring.style.left = venstre + (fast ? 0 : window.scrollX) + "px";
+    ring.style.width = Math.max(hoeyre - venstre, 0) + "px";
     ring.style.height = r.bottom - r.top + 2 * l + "px";
     document.body.appendChild(ring);
     ringene.push(ring);
@@ -608,8 +672,8 @@ if (typeof module === "object" && module.exports) {
     const store = [];
     for (const v of s.anker || []) {
       for (const el of elementene(v)) {
-        if (el.tagName === "TH" && s.kolonnerader) store.push(...kolonnen(el, s.kolonnerader).map(ruten));
-        else store.push(ruten(el));
+        if (el.tagName === "TH" && s.kolonnerader) store.push(...kolonnen(el, s.kolonnerader).map(synligEllerTabellen));
+        else store.push(synligEllerTabellen(el));
       }
     }
     const stor = O.samlet(store);
@@ -618,7 +682,8 @@ if (typeof module === "object" && module.exports) {
       // Gjennomgangen av PR 1 (AKF12): steg 5 ringer streken til venstre i
       // raden, ikke hele cellen.
       const strek = v.replace(/^1:/, "").startsWith("strek:");
-      smaa.push(...elementene(v).map(ruten).map((r) => (strek ? { ...r, right: r.left + 6 } : r)));
+      const ruter = elementene(v).map(synlig).filter(Boolean);
+      smaa.push(...ruter.map((r) => (strek ? { ...r, right: r.left + 6 } : r)));
     }
     // Steg 3: bare spørsmålstegnene som står i vinduet.
     if (s.handling === "hjelpen") {
@@ -630,7 +695,7 @@ if (typeof module === "object" && module.exports) {
       return { stor: null, fast: ruten(panelet.panel), smaa, kolonne: null };
     }
     const th = s.kolonne ? document.querySelector(s.kolonne) : null;
-    const kolonne = th ? O.samlet(kolonnen(th, 0).map(ruten)) : null;
+    const kolonne = th ? O.samlet(kolonnen(th, 0).map(synlig)) : null;
     return { stor, smaa, kolonne };
   }
 
@@ -718,11 +783,23 @@ if (typeof module === "object" && module.exports) {
     if (!knapp || !felt) return;
     hjelpen = { felt, venstre: rot.classList.contains("felt-venstre") };
     if (window.innerWidth >= O.BRED) rot.classList.add("felt-venstre");
+    // Svaret 09.12 kl. 01:35 på G11: til venstre også når «Mine notater» er
+    // åpent til høyre (stil.css, omvisning-hjelpen).
+    rot.classList.add("omvisning-hjelpen");
     flyttTekst();
-    if (!felt.matches(":popover-open")) knapp.click();
     // Gjennomgangen av PR 1 (BL5): smalere enn 1056 px får plassen under «?»
     // høyden sin etter at feltet er åpnet, så ringene tegnes på nytt da.
-    felt.addEventListener("toggle", paaNytt, { once: true });
+    // Svaret på G10: hjelpen gir feltet fokus når det åpnes, så boksen får
+    // det tilbake, og tastaturet når «Neste» uten å gå gjennom siden.
+    felt.addEventListener(
+      "toggle",
+      () => {
+        paaNytt();
+        if (boksen) boksen.focus({ preventScroll: true });
+      },
+      { once: true }
+    );
+    if (!felt.matches(":popover-open")) knapp.click();
   }
   // Gjennomgangen av PR 1 (AKF8): «Flytt til høyre» når feltet står til venstre.
   function flyttTekst() {
@@ -734,10 +811,22 @@ if (typeof module === "object" && module.exports) {
   function lukkHjelpen() {
     if (!hjelpen) return;
     try {
-      if (hjelpen.felt.matches(":popover-open")) hjelpen.felt.hidePopover();
+      if (hjelpen.felt.matches(":popover-open")) {
+        // G10: hjelpen gir «?» fokus når feltet lukkes; står omvisningen
+        // fortsatt, får boksen det tilbake.
+        hjelpen.felt.addEventListener(
+          "toggle",
+          () => {
+            if (boksen) boksen.focus({ preventScroll: true });
+          },
+          { once: true }
+        );
+        hjelpen.felt.hidePopover();
+      }
     } catch {
       // Uten popover i nettleseren er det ingenting å lukke.
     }
+    rot.classList.remove("omvisning-hjelpen");
     rot.classList.toggle("felt-venstre", hjelpen.venstre);
     hjelpen = null;
     flyttTekst();
@@ -811,6 +900,8 @@ if (typeof module === "object" && module.exports) {
     document.body.classList.remove("omvisning-aapen");
     document.body.style.paddingBottom = "";
     document.removeEventListener("keydown", tast);
+    window.removeEventListener("keydown", foerTasten, true);
+    document.removeEventListener("scroll", rullet, true);
     window.removeEventListener("resize", paaNytt);
     document.removeEventListener("click", etterKlikk, true);
     document.removeEventListener("toggle", etterKlikk, true);
@@ -827,7 +918,7 @@ if (typeof module === "object" && module.exports) {
     rydd();
     // Steg 8 sorterte tabellen: tilbake til standardrekkefølgen (spørsmål 18).
     if (s && s.handling === "sorter" && her() === s.adresse) {
-      window.location.href = O.ADRESSE.oversikt;
+      gaa(O.ADRESSE.oversikt);
       return;
     }
     const tilbake =
@@ -837,15 +928,33 @@ if (typeof module === "object" && module.exports) {
     if (tilbake) tilbake.focus();
   }
 
+  // Svaret 09.12 kl. 01:35 på G4: hjelpens lytter lukker vinduet før denne
+  // ser tasten, så om et hjelpevindu var åpent, leses i fangstfasen, før
+  // begge. Esc i et vindu brukeren har åpnet, lukker bare vinduet.
+  let vinduVedTasten = null;
+  function foerTasten(e) {
+    if (e.key === "Escape") vinduVedTasten = document.querySelector(".hjelpevindu:popover-open");
+  }
   function tast(e) {
     if (!boksen) return;
+    const aapent = e.key === "Escape" ? vinduVedTasten : null;
+    vinduVedTasten = null;
     const felt = e.target;
     if (felt && felt.matches && felt.matches('input[type="search"]') && felt.value) return;
-    const aapent = document.querySelector(".hjelpevindu:popover-open");
     if (O.skalLukke(e.key, aapent !== null, hjelpen !== null && aapent === hjelpen.felt)) {
       e.preventDefault();
       avslutt();
     }
+  }
+  // G9: ringene følger med når tabellen rulles sidelengs i boksen sin.
+  let venterRullingen = false;
+  function rullet(e) {
+    if (e.target === document || venterRullingen) return;
+    venterRullingen = true;
+    requestAnimationFrame(() => {
+      venterRullingen = false;
+      paaNytt();
+    });
   }
 
   function paaNytt() {
@@ -878,7 +987,7 @@ if (typeof module === "object" && module.exports) {
       if (!adresse) return gaaTil(j + retning, retning);
       forlatSteget();
       skriv("sessionStorage", O.STEGET, O.tilstand(j, retning, adresse, s.nr));
-      window.location.href = adresse;
+      gaa(adresse);
       return;
     }
     vis(j);
@@ -895,6 +1004,8 @@ if (typeof module === "object" && module.exports) {
     document.body.appendChild(boksen);
     document.body.classList.add("omvisning-aapen");
     document.addEventListener("keydown", tast);
+    window.addEventListener("keydown", foerTasten, true);
+    document.addEventListener("scroll", rullet, true);
     window.addEventListener("resize", paaNytt);
     document.addEventListener("click", etterKlikk, true);
     document.addEventListener("toggle", etterKlikk, true);
@@ -915,8 +1026,9 @@ if (typeof module === "object" && module.exports) {
 
   function vis(j) {
     const s = steg[j];
-    const h = hopp();
     forlatSteget();
+    merkMangler();
+    const h = [...hopp(), ...manglet()];
     naa = j;
     skriv("sessionStorage", O.STEGET, O.tilstand(j, 1, her(), s.nr));
     if (!boksen) lagBoksen();
@@ -964,10 +1076,11 @@ if (typeof module === "object" && module.exports) {
     skriv("localStorage", O.VIST, "ja");
     skriv("sessionStorage", O.AKSJEN, null);
     skriv("sessionStorage", O.HOPP, null);
+    skriv("sessionStorage", O.MANGLER, null);
     const foerste = O.ADRESSE.oversikt;
-    if (SIDE !== "oversikt" || her() !== foerste) {
+    if (!O.startHer(SIDE, her())) {
       skriv("sessionStorage", O.STEGET, O.tilstand(0, 1, foerste));
-      window.location.href = foerste;
+      gaa(foerste);
       return;
     }
     lesOversikten();

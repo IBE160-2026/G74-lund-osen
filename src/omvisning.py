@@ -650,7 +650,7 @@ def _innhold(
                 ),
                 graatt(
                     "Prikkene på kurslinja er dagene som skilte seg ut, i fargen for retningen, med gul ring ved "
-                    f"{ANTALL_SJEKKER} av {ANTALL_SJEKKER}. Pek på grafen med musa for tallene hver dag."
+                    f"{ANTALL_SJEKKER} av {ANTALL_SJEKKER}. Før musa over grafen for å se tallene hver dag."
                 ),
             ]
         )
@@ -698,7 +698,8 @@ def _innhold(
                     rad(merke("Måneden samlet"), "nederst: dagene som skilte seg ut, og hvor ofte hver sjekk slo ut"),
                 ),
                 graatt(
-                    "Gul kant: dagen skilte seg ut. KI skriver bare samme kveld, aldri i ettertid, så den ikke finner på noe selv."
+                    f"Gul kant: {ANTALL_SJEKKER} av {ANTALL_SJEKKER} den dagen. KI skriver bare samme kveld, aldri i ettertid, så den "
+                    "ikke finner på noe selv."
                 ),
             ]
         )

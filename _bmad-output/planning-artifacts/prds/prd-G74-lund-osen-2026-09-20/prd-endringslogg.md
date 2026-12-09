@@ -1865,3 +1865,8 @@ Linjene fra 8.26 (FR-108) og 3.7 (§4.6, FR-608) kom inn med main 13.11 og står
 >   steg om gangen,
 
 *Endret 2026-12-09 (FR-102, story 8.37c, gjennomgangen av PR 1, AKF16, regel 13):* setningen «Rekkefølgen er ikke en rangering fra godt til dårlig (NFR-06).» falt bort da rekkefølgen for Retning ble endret 08.12, uten at linja over sa det. Den er satt tilbake, fordi NFR-06 gjelder også den nye rekkefølgen.
+
+*Endret 2026-12-09 (FR-109, story 8.37c, gruppens svar 09.12 kl. 01:35 på G1 i gjennomgangen av PR 1, rådet anbefalte det):* «Omvisning» står bare når appen har aksjer med kurser, og omvisningen starter ikke av seg selv før det, så den ikke åpner seg med tomme bokser og bruker opp den første gangen. Avsnittet «Knappen øverst» og konsekvensene er rettet der de står. Den gamle teksten:
+
+> - **Knappen øverst.** «Omvisning» står i raden øverst på sidene når «Vis
+>   hjelp» er på. Et trykk starter omvisningen med en gang, uten spørsmål.

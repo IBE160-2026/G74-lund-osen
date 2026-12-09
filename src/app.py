@@ -646,6 +646,21 @@ def _lista_er_full() -> bool:
 _OMVISNINGENS_SIDER = {"boersometer": "boersometer", "folg_side": "folg", "innstillinger_side": "innstillinger"}
 
 
+def _basen_har_aksjer() -> bool:
+    """Story 8.37c (svaret 09.12 kl. 01:35 på G1): sann når basen har kurser,
+    så oversikten har en tabell. En side som ikke leser basen (investorsiden
+    i demoen), nås bare fra en aksje, og regnes som før. Bare lesing."""
+    if request.endpoint not in _RUTER_MED_BASE:
+        return True
+    tilkobling = g.get("tilkobling")
+    if g.get("basefeil") or g.get("demo_mangler") or tilkobling is None:
+        return False
+    try:
+        return har_kurser(tilkobling)
+    except BASEFEIL:
+        return False
+
+
 @app.context_processor
 def _omvisningen():
     """Story 8.37c: stegene i omvisningen på hver side, som skriptet leser.
@@ -656,6 +671,11 @@ def _omvisningen():
     adressen til aksjesiden. Bare lesing, og ingen kall."""
     valgene = innstillinger.les(g.get("tilkobling"))
     if not valgene[innstillinger.VIS_HJELP]:
+        return {"omvisning": None}
+    # Svaret 09.12 kl. 01:35 på G1 og AKF13: uten aksjer i basen står verken
+    # omvisningen eller «Omvisning», så den ikke åpner seg selv med tomme
+    # bokser og bruker opp den første gangen.
+    if not _basen_har_aksjer():
         return {"omvisning": None}
     demo = bool(g.get("eksempeltall", False))
     eksempel: Eksempel | None = g.get("omvisning_eksempel")
