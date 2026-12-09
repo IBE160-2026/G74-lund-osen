@@ -10,20 +10,22 @@
 {%- endmacro %}
 
 {% macro linja(l) -%}
-<li>{% if l.brikke %}{{ brikker([l.brikke]) }} {% elif l.retning %}{{ retningspille(l.retning) }} {% endif %}{{ l.tekst|prikkede_tall }}
+<li>{% if l.brikke %}{{ brikker([l.brikke]) }} {{ l.tekst|ki_tekst }}{% elif l.retning %}{{ retningspille(l.retning) }} {{ l.tekst|prikkede_tall }}{% else %}{{ l.tekst|prikkede_tall }}{% endif %}
 {%- if l.aksjer %}{{ aksjene(l) }}{% endif %}
 {%- if l.retninger %}<ul class="ki-retningene">{% for r, t in l.retninger %}<li>{{ retningspille(r) }} {{ t|prikkede_tall }}</li>{% endfor %}</ul>{% endif %}
 {%- if l.slutt and l.aksjer and l.slutt.strip() != "." %}<span class="ki-slutt">{{ l.slutt.strip() }}</span>{% endif %}</li>
 {%- endmacro %}
 
 {% macro ki_oppsett(oppsett) -%}
-<div class="ki-tekst ki-oppsett">
+{#- Story 8.38: ki-oppsett rundt, og ki-tekst inni, så det som leser siden,
+    finner teksten som før. Navnet på sjekken er fet, som i ki_tekst. -#}
+<div class="ki-oppsett"><div class="ki-tekst">
   {%- if oppsett.merket %}<p class="ki-merket">{{ oppsett.merket|prikkede_tall }}</p>{% endif %}
   {%- for del in oppsett.deler %}
   <h3 class="ki-del">{{ del.overskrift }}</h3>
   <ul class="ki-linjer">{% for l in del.linjer %}{{ linja(l) }}{% endfor %}</ul>
   {%- endfor %}
-</div>
+</div></div><!-- /ki-oppsett -->
 {%- endmacro %}
 
 {#- Linja om Min liste (AK35), med samme liste og merker. -#}

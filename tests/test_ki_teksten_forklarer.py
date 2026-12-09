@@ -477,7 +477,8 @@ class TestRammen:
     def test_appens_setninger_foer_ki_teksten(self, klient):
         """Del C: ville feilet hvis KI-teksten sto før appens setninger."""
         rammen = _rammen(klient, None)
-        assert rammen.index('<p class="dagene">') < rammen.index('<p class="ki-tekst">')
+        # Story 8.38 (AK36): teksten kan stå i oppsettet, med class="ki-tekst" inni.
+        assert rammen.index('<p class="dagene">') < rammen.index('class="ki-tekst"')
 
 
 def test_hjelpen_ved_rammen_har_hoeyst_60_ord(klient):
