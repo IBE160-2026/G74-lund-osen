@@ -2,7 +2,7 @@
 title: 'Story 8.37c: Omvisningen'
 type: 'feature'
 created: '2026-12-08'
-updated: '2026-12-09T00:54'
+updated: '2026-12-09T01:09'
 status: 'in-progress'
 route: 'dispatch'
 baseline_commit: '11bdff84'
@@ -1114,3 +1114,74 @@ grenen for PR 1.
   bygget: hver del er en egen nettleserkjøring, og det krever et valg av hvor
   målingene samles. *Spørsmål 32 (lav):* *forslag:* målingene fra delene
   sammenlignes i én test som kjører delene etter hverandre.
+  *Svar: stående regel 08.12 kl. 21:43:* forslaget bygges. Bygget i PR 2
+  (`test_knappene_paa_samme_sted_i_hele_omvisningen`).
+
+## Gjennomgangen av PR 2 (09.12)
+
+*Lagt til 2026-12-09 (`date`).* Fire roller leste PR #206 på `c60b7dd0` 09.12
+kl. 00:47–00:57: BL 16 funn, ECH 12, TH 14 og AK 10, ingen høye.
+
+### Til gruppen (middels, regel 25)
+
+Står åpne til gruppen har svart. Ingenting av dette er bygget.
+
+- **G13 BL1 + AKF1 + ECH1:** steg 26 åpner panelet med et trykk på knappen,
+  så panelskriptet lagrer «åpent»; F5, en lenke eller Tilbake i steg 26 gjør
+  at panelet står åpent etterpå. *Forslag:* omvisningen åpner panelet uten å
+  skrive brukerens valg, eller lagrer det gamle valget i sessionStorage og
+  setter det tilbake ved neste lasting, med test for F5 og lenke.
+- **G14 ECH2 + BL12 + TH3:** er panelet åpent fra før, ringes det ikke og
+  flyttes ikke, og boksen dekker den nederste delen. *Forslag:* panelet
+  ringes der det står, og boksen legges så den ikke dekker det.
+- **G15 BL2:** med full liste ringer steg 28 «Lista er full» mens raden sier
+  «[Følg] legger aksjen til». *Forslag:* med full liste står raden «Lista er
+  full» med forklaringen fra `valg.FULL` i stedet for «Følg».
+- **G16 BL3 + AKF3:** steg 22 sier «Det står i overskriften», men snittet
+  per bransje står over hver bransje. *Forslag:* «Det står over hver
+  bransje.»
+- **G17 AKF2:** del 5 sier at avvikling og fusjon forklares i hjelpen bak
+  «?», men ingen hjelpetekst nevner dem. *Gruppen velger:* en setning i
+  hjelpen, eller at delen ikke krever det.
+- **G18 ECH3:** G1 gjelder også Min liste og børsometeret uten data.
+  *Forslag:* følger G1.
+- **G19 ECH4:** i den ekte versjonen står den første «Utenfor målingen» langt
+  nede, så den lille ringen i steg 28 tegnes utenfor vinduet. *Forslag:*
+  følger G2.
+- **G20 TH1, TH2, TH4–TH7:** hull i testene (steg 24 åpner og lukker
+  tabellen, «Neste» fra steg 26, steg 26 under 1056 px, «Ferdig» i siste
+  steg, full liste gjennom appen, og det stegene henter fra siden).
+  *Forslag:* testene legges til. Noen av dem er alt dekket av de lave under
+  (AKF7a og c); resten venter.
+
+### De lave (stående regel 08.12 kl. 21:43)
+
+*Svar: stående regel 08.12 kl. 21:43:* forslaget bygges. Bygget 09.12 på
+grenen for PR 2, etter at PR 1 med de lave derfra var flettet inn
+(`c1e562ec`).
+
+- **Bygget:** BL4, ECH8 og AKF6 (merket og kravet i steg 24 er samme celle),
+  BL5 (raden om panelet står bare fra 1056 px), BL8 (en feilside får ikke
+  sidenavnet), BL9 og ECH6 (velgerne i boksen står i `try`), BL10 og ECH10
+  (ringen rundt panelet står fast i vinduet, og ringene tegnes på nytt etter
+  et klikk og når tabellen åpnes eller lukkes), BL11 og ECH5 (samme måling
+  av bredden som panelskriptet), BL14 og BL15 (dokstrengen og kommentaren),
+  BL16 og AKF10 (README-en: «de andre sidene»), ECH7 og AKF4 (kopiene har
+  ingen tellinger og kan ikke brukes, og brikken for omsetning er ikke
+  «Alle»), ECH9 («Følg en aksje» med søk og filtre er samme side, og Esc i et
+  søkefelt med tekst lukker ikke omvisningen), ECH11 (stegnummeret lagres,
+  så «Notater» i steg 29 ikke lukker omvisningen), ECH12 og TH12 (prøven ved
+  390 px også i Min liste, «Følg en aksje» og Innstillinger, i full bredde
+  nederst), AKF5 («Følg» med klassen fra appen, og «ikke målt ennå» i kursiv),
+  AKF7a og AKF7c (steg 24 med tabellen lukket, og «Ferdig» uten «Lukk» i
+  siste steg), AKF9 (demoteksten «demoen henter ikke, så den blir stående»),
+  TH8 (konstantene i steg 23, 24 og 27), TH9 (setningene i `ORDRETT`), TH10
+  (ankrene også i den ekte, med symbolet til eksempelet), TH11 (fire små
+  ringer og ingen stor i steg 25), TH13 (kommentarene ved avtrykkene), TH14
+  (30 s per oppstart av nettleseren).
+- **Står, med grunnen:** BL6 og BL7 er gruppens låste tekst i steg 29 og 22.
+  BL13 («Venter på henting» står ikke på /folg) er svaret på spørsmål 12:
+  raden står som forklaring på hva som skjer etter «Følg». AKF7b og d: steg
+  26 under 1056 px er med i prøven ved 390 px (Min liste), men panelet
+  måles ikke der; den ekte versjonen i nettleseren er ikke laget. AKF8: ordene
+  fra PR 2 står i «PR 2: det som ble gjort» og i spørsmål 11, 13 og 14.
