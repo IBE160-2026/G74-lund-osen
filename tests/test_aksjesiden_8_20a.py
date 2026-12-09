@@ -363,6 +363,7 @@ class TestBunnen:
         eller modellnavnet ikke sto i en linje under teksten."""
         rammen = _side(klient, "/aksje/BRFE").split('<section class="ki"', 1)[1].split("</section>", 1)[0]
         assert "Laget av KI." in rammen
+        # Story 8.38 (AK36): som avsnitt eller som oppsett.
         assert rammen.index('class="ki-tekst"') < rammen.index('<p class="modell">Modell: ')
 
     def test_rekkefoelgen_etter_grafen(self, klient):

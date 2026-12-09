@@ -1736,7 +1736,8 @@ header.stripe button.sideknapp[hidden] { display: none; }
 .omvisning-statusrekke li { display: inline-flex; align-items: center; gap: 6px; }
 .omvisning-pil { color: var(--dempet); font-weight: 700; }
 .omvisning-status { font-weight: 600; color: var(--dempet); white-space: nowrap; }
-.omvisning h3.omvisning-gruppe { margin: 6px 0 2px; font-size: 13px; color: var(--blekk); }
+.omvisning-innhold p.omvisning-gruppe { margin: 2px 0 0; font-size: 12px; font-weight: 700; line-height: 1.25; color: var(--blekk); }
+.omvisning-innhold p.omvisning-gruppe + .omvisning-rader { margin-bottom: 2px; }
 /* Story 8.38 (AK47): små ruter med klassene fra børsometeret. */
 .omvisning-ruteskala { display: flex; flex-direction: column; gap: 3px; }
 .omvisning-ruteskala.storrelser { flex-direction: row; align-items: flex-end; gap: 4px; }

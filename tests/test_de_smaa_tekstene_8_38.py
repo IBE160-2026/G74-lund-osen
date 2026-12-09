@@ -535,6 +535,30 @@ class TestHjelpen:
         """Ville feilet med «med en bransje som appen ikke følger» (AK54)."""
         assert "med en bransje som appen ikke følger" not in ht.hjelpetekster()["foelg_en_aksje"].tekst
 
+    def test_ikke_maalt_likt_alle_fire_steder(self, request):
+        """Ville feilet hvis hjelpen sa at en aksje som ikke er målt, merkes
+        «Utenfor målingen» i lista, eller hvis siden for én aksje og steg 26
+        sa noe annet (AK54, spørsmål 40)."""
+        import omvisning
+
+        t = ht.hjelpetekster()
+        assert "eller ikke målt" not in t["foelg_en_aksje"].tekst
+        assert t["ikke_maalt_folg"].tekst == "En aksje som ikke er målt ennå, merkes «Utenfor målingen» når den følges."
+        malen = (ROT / "src" / "templates" / "folg.html").read_text(encoding="utf-8")
+        assert "så den merkes «Utenfor målingen» når den følges, til omsetningen er målt." in malen
+        assert '<span class="ikke-maalt">ikke målt ennå</span>' in malen
+        steg = next(s["html"] for s in omvisning.omvisningen(side="folg") if s["nr"] == 28)
+        assert "merkes «Utenfor målingen» da." in steg.replace("&#171;", "«").replace("&#187;", "»")
+        side = _side(request.getfixturevalue("klient"), "/folg")
+        assert t["ikke_maalt_folg"].tekst in side.replace("&#171;", "«").replace("&#187;", "»")
+
+    def test_oftere_positiv_er_ingen_spaadom(self):
+        """Ville feilet med «Når kursene stiger, er retningen oftere positiv»
+        eller «Positiv er vanligere enn negativ» som regel (AK57, spørsmål 42)."""
+        assert ht.hjelpetekster()["oftere_positiv"].tekst == (
+            "Positiv har vært vanligere enn negativ i perioder der kursene steg, fordi en trend kan vare i uker."
+        )
+
     def test_samme_ord_om_endringen(self):
         """Ville feilet med «børsdagen før» i den ene og «forrige dag med
         kurs» i den andre (AK56, spørsmål 41)."""

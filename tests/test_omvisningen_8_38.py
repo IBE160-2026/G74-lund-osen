@@ -421,13 +421,13 @@ class TestStegene:
         assert ("Alle demoselskapene i lista kan følges" if demo else "Alle aksjene i lista kan følges") in t
         assert "på Oslo Børs" not in t
         for gruppe in ("Til høyre på hver rad", "Ved navnet og omsetningen", "Etter et trykk på «Følg»"):
-            assert f'<h3 class="omvisning-gruppe">{gruppe}</h3>' in html.replace("&#171;", "«").replace(
-                "&#187;", "»"
-            ), gruppe
+            assert f'<p class="omvisning-gruppe">{gruppe}</p>' in html.replace("&#171;", "«").replace("&#187;", "»"), (
+                gruppe
+            )
         if full:
             assert "Lista er full taket er 18. Fjern eller bytt ut en først." in t
         assert "handles lite. Kan følges, men signalet er mindre sikkert" in t
-        assert "måles når appen har kall til overs. Kan følges likevel." in t
+        assert "måles når appen har kall til overs. Kan følges likevel, og merkes «Utenfor målingen» da." in t
         assert ("demoen henter ikke" in t) == demo
         if not demo:
             assert "Venter på henting med fra neste henting" in t
