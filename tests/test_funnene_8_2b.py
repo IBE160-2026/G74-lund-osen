@@ -699,7 +699,9 @@ def test_skriften_og_rammen_i_boersometeret():
         assert "font-size: 14px" in _regel(velger), velger
     assert "font-size: 14px" in re.search(r"\.kart section\.bransje h2 \{([^}]*)\}", STIL).group(1)
     assert "font-size: 16px" in _regel("section.maal")
-    assert "font-size: 24px" in _regel("section.maal h2")
+    # Story 8.38 (AK4, spørsmål 14): overskriften har stilen fra «Slik leser du børsometeret».
+    maal = _regel("section.maal h2")
+    assert "font-size: 12.5px" in maal and "text-transform: uppercase" in maal
     assert "section.fargene" not in STIL
     assert any(
         "box-shadow: inset 0 0 0 1px var(--strek-2)" in r

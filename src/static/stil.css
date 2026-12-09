@@ -547,7 +547,8 @@ td .justeringsdag { display: block; font-size: 12px; font-weight: 400; color: va
    er 44 px, med sirkelen i midten: -4 + 44 / 2 = 18. Periodevalget krymper
    og bryter knappene inne i seg, så det står ved siden av «?» også ved
    390 px, og ikke på linja under. */
-:where(.side-oversikt) .periodehode > button.hjelpeknapp { margin-top: -4px; }
+/* Story 8.38 (AK18): «?» er 28 px, så midten står 18 px ned, midt på den første knappen (36 px). */
+:where(.side-oversikt) .periodehode > button.hjelpeknapp { margin-top: 4px; }
 :where(.side-oversikt) .periodehode > nav.periodevalg { flex: 1 1 0; min-width: 0; }
 :where(.side-oversikt) td.selskap { font-weight: 600; }
 /* Story 8.0: navnet ser ut som en lenke, og fokus synes. */
