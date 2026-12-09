@@ -90,7 +90,9 @@ def _knappene(tekst: str) -> list[tuple[str, str]]:
 
 
 def _til_faglaerer() -> list[str]:
-    return _readme().split("Til faglærer:\n", 1)[1].split("\n\n", 1)[0].splitlines()
+    # Story 9.34 (gruppens svar 09.12 kl. 20:50): «Til faglærer» har fire
+    # avsnitt med tomme linjer mellom, så blokka går til bildet under.
+    return _readme().split("Til faglærer:\n", 1)[1].split("\n![", 1)[0].splitlines()
 
 
 # --- Tabellen ------------------------------------------------------------------
@@ -146,25 +148,23 @@ def test_mobil_staar_bare_i_linja_om_bildene_fra_smal_skjerm():
 # --- «Med Docker» og «Designen» -----------------------------------------------
 
 
-def test_med_docker_har_kommandoene_adressen_og_setningen():
-    """Samme fakta som før: de to kommandoene, adressen og setningen om
-    nøkkelen og grafikkortet. Ville feilet hvis en av dem falt ut."""
-    linjene = [linje for linje in _til_faglaerer() if linje.startswith("  - Med Docker: ")]
-    assert len(linjene) == 1
-    linja = linjene[0]
-    assert re.findall(r"`(docker [^`]+)`", linja) == [
+def test_med_docker_desktop_lenker_til_stegene_der_kommandoene_staar():
+    """Story 9.34 (gruppens svar 09.12 kl. 20:50): «Med Docker Desktop» er ett
+    avsnitt med lenken til steg 1–4. Kommandoene, adressen og hva «Serving on»
+    betyr, som sto i underpunktet «Med Docker» fra 9.32, står i
+    docs/installasjon.md. Ville feilet hvis avsnittet manglet, eller et av
+    faktaene ikke sto noe sted."""
+    avsnittet = [linje for linje in _til_faglaerer() if linje.startswith("**Med Docker Desktop:**")]
+    assert avsnittet == ["**Med Docker Desktop:** [steg 1–4](docs/installasjon.md#med-docker-desktop)."]
+    installasjonen = (ROT / "docs" / "installasjon.md").read_text(encoding="utf-8")
+    for del_ in (
         "docker compose up --build demo",
         "docker compose --profile demo down",
-    ]
-    assert "http://127.0.0.1:8000" in linja
-    assert "gratis nøkkel fra EODHD" in linja
-    assert "grafikkort fra NVIDIA eller en egen nøkkel til en KI-tjeneste" in linja
-    # Gjennomgangen (AK2, GT3): hva «Serving on» betyr, og hvordan demoen stoppes,
-    # står ikke noe annet sted i README-en.
-    assert "`Serving on http://0.0.0.0:8000`, som bare betyr at demoen kjører." in linja
-    assert "Stopp med Ctrl+C, og så `docker compose --profile demo down`." in linja
-    # Kortere enn før storyen (66 ord).
-    assert len(linja.split()) < 66
+        "http://127.0.0.1:8000",
+        "`Serving on http://0.0.0.0:8000`",
+        "Den linja betyr bare at demoen kjører.",
+    ):
+        assert del_ in installasjonen, del_
 
 
 def test_designen_sier_hvem_som_tegnet_og_hvem_som_valgte():
@@ -240,7 +240,8 @@ def test_avsnittene_under_knappene_staar_synlige_med_lenkene():
     assert "Bare i den ekte versjonen tas endringer i lista i bruk" not in etter
     readme = _readme()
     # Story 8.37c: omvisningen står fortsatt et annet sted i README-en.
-    assert "«Omvisning» øverst viser appen ett steg om gangen" in readme
+    # Story 9.34: nå i avsnittet «Demoen» under «Til faglærer».
+    assert "du finner den igjen under «Omvisning» øverst" in readme
     assert "`uv run pytest --dokumentene`" in readme
     assert (
         "| Endringer i lista | Tas ikke i bruk, fordi demoen ikke henter | Tas i bruk ved hentingen etter kl. 22 |"

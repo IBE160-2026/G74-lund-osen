@@ -2699,7 +2699,9 @@ class TestBildeneAvAppen:
         assert etter.startswith("**Innhold:** "), etter[:80]
         etter = etter.split("\n\n", 1)[1]
         assert etter.startswith("Til faglærer:\n"), etter[:80]
-        etter = etter.split("\n\n", 1)[1]
+        # Story 9.34 (gruppens svar 09.12 kl. 20:50): «Til faglærer» har fire avsnitt og
+        # lista, så delen går til bildet av toppen.
+        etter = "![" + etter.split("\n\n![", 1)[1]
         toppen, etter = etter.split("\n\n", 1)
         alt, sti, under = re.fullmatch(r"!\[([^\]]*)\]\(([^)]+)\)\n(.*)", toppen).groups()
         assert sti == TOPPEN_AV_OVERSIKTEN and (ROT / sti).is_file(), sti
@@ -2958,7 +2960,6 @@ DOBBELTKLIKK_ANKER = "enklest-dobbeltklikk-uten-docker"
 TIL_FAGLAERER_LENKENE = (
     "#enklest-dobbeltklikk-uten-docker",
     "docs/installasjon.md#med-docker-desktop",
-    "docs/installasjon.md#demoen",
     "#den-ekte-versjonen",
     "#tester",
     "_bmad-output/planning-artifacts/product-brief.md",
@@ -3997,10 +3998,19 @@ class TestReadmeForNybegynnere:
         assert avsnitt[-5] == MOBILLINJEN, avsnitt[-5]
         assert avsnitt[-6] == BILDELINJEN, avsnitt[-6]
         assert avsnitt[-7].startswith("![Toppen av oversikten i demoen"), avsnitt[-7]
-        assert avsnitt[-8].startswith("Til faglærer:"), avsnitt[-8]
-        assert SKJERMBILDET not in avsnitt[-8]
-        assert avsnitt[-9].startswith("**Innhold:** "), avsnitt[-9]
-        assert avsnitt[-10].startswith("OSE Signal viser"), avsnitt[-10]
+        # Story 9.34 (gruppens svar 09.12 kl. 20:50): «Til faglærer:» står alene, så
+        # kommer fire avsnitt med fete overskrifter og lista med testene og dokumentene.
+        assert avsnitt[-8].startswith("- Testene: "), avsnitt[-8]
+        assert [a.split(":**", 1)[0] for a in avsnitt[-12:-8]] == [
+            "**Demoen",
+            "**Den ekte versjonen",
+            "**Snarvei",
+            "**Med Docker Desktop",
+        ], avsnitt[-12:-8]
+        assert avsnitt[-13] == "Til faglærer:", avsnitt[-13]
+        assert SKJERMBILDET not in "\n\n".join(avsnitt[-13:-7])
+        assert avsnitt[-14].startswith("**Innhold:** "), avsnitt[-14]
+        assert avsnitt[-15].startswith("OSE Signal viser"), avsnitt[-15]
         # Det eneste bak en knapp før «Kom i gang» er tabellen.
         assert tekst.split(kom_i_gang, 1)[0].count("<details>") == 1
         assert _tabellen().startswith("| | Demoen | Den ekte versjonen |")
@@ -4422,36 +4432,36 @@ class TestReadmeForNybegynnere:
         hver med en kort forklaring foran. Story 3.5h (gruppens svar 29.10
         kl. 19:36, a): de står i de to første av fire punkter, «Prøv appen»
         og «Testene». Ville feilet med en lenke til en overskrift som ikke
-        finnes, eller med lenkene i en annen rekkefølge."""
+        finnes, eller med lenkene i en annen rekkefølge.
+
+        Story 9.34 (gruppens svar 09.12 kl. 20:50, teksten godkjent kl. 00:22):
+        «Prøv appen» er blitt fire avsnitt, «Demoen», «Den ekte versjonen»,
+        «Snarvei» og «Med Docker Desktop». Lenkene til demoen, den ekte
+        versjonen, Docker og «Tester» kommer fortsatt i den rekkefølgen.
+        Lenken til «Demoen» i installasjonen, hovedflyten og brukertesten som
+        underpunkter er tatt ut; brukertestene lenkes under «Prosessen og
+        KI-bruken»."""
         tekst = README.read_text(encoding="utf-8")
-        lista = tekst.split("Til faglærer:\n", 1)[1].split("\n\n", 1)[0].splitlines()
-        # Story 3.5i: Docker og demoen staar i docs/installasjon.md, saa
-        # maalet er fila og ankeret der. Den ekte versjonen er linja i
-        # README-en, med ankeret fra foer.
+        blokka = tekst.split("Til faglærer:\n", 1)[1].split("\n\n![", 1)[0].strip("\n")
         forventet = [
-            # Story 3.5f: foerst dobbeltklikket, saa Docker. Story 3.5g:
-            # lenketeksten uten «(anbefalt)», og ankeret fra foer.
-            ("med et dobbeltklikk på «Start demoen»", DOBBELTKLIKK_LENKE, f"#{DOBBELTKLIKK_ANKER}"),
-            # Gjennomgangen, BH2: demolenken sier ogsaa hvor steg 1-4 staar.
-            ("eller med Docker Desktop etter", "steg 1–4", "docs/installasjon.md#med-docker-desktop"),
-            # Gjennomgangen av 3.5h (BH11): demoen står i parentes rett etter steg 1-4.
-            ("](docs/installasjon.md#med-docker-desktop) (", "demoen", f"docs/installasjon.md#{_anker('Demoen')}"),
-            # Story 3.3i (U52): en invitasjon til den ekte versjonen, etter demoen.
+            # Story 3.5f: foerst dobbeltklikket. Story 3.5g: lenketeksten
+            # uten «(anbefalt)», og ankeret fra foer.
+            ("**Demoen:** dobbeltklikk «Start demoen»", DOBBELTKLIKK_LENKE, f"#{DOBBELTKLIKK_ANKER}"),
+            # Story 3.3i (U52): den ekte versjonen etter demoen.
             (
-                "Prøv gjerne ekte kurser etterpå, med en gratis nøkkel fra EODHD",
+                "**Den ekte versjonen:** dobbeltklikk «Start den ekte versjonen»",
                 "den ekte versjonen",
                 f"#{_anker('Den ekte versjonen')}",
             ),
+            # Story 3.5i: Docker staar i docs/installasjon.md.
+            ("**Med Docker Desktop:**", "steg 1–4", "docs/installasjon.md#med-docker-desktop"),
             # Story 3.3e (gjennomgangen, VG7): uv installeres foerst.
             ("med to kommandoer etter at uv er installert", "Tester", f"#{_anker('Tester')}"),
         ]
-        # Story 8.26 (tillegg 23, gruppens svar 12.11 kl. 16:23): hovedflyten
-        # og brukertesten står som underpunkter til «Prøv appen», så de to
-        # første er punktene på øverste nivå.
-        lista = [linje for linje in lista if linje.startswith("- ")]
-        assert lista[0].startswith("- Prøv appen: demoen med oppdiktede tall, uten konto og nøkkel"), lista[0]
-        assert lista[1].startswith("- Testene: "), lista[1]
-        to_foerste = "\n".join(lista[:2])
+        avsnittene = [a for a in blokka.split("\n\n") if a.startswith("**")]
+        lista = [linje for linje in blokka.splitlines() if linje.startswith("- ")]
+        assert lista[0].startswith("- Testene: "), lista[0]
+        to_foerste = "\n".join([*avsnittene, lista[0]])
         funnet = re.findall(r"\[([^\]]+)\]\(([^)]+)\)", to_foerste)
         assert funnet == [(t, a) for _, t, a in forventet], funnet
         forrige = 0
@@ -4472,11 +4482,18 @@ class TestReadmeForNybegynnere:
         flere enn fire punkter, eller en lenke til et anker eller en fil
         brøt."""
         tekst = README.read_text(encoding="utf-8")
-        lista = tekst.split("Til faglærer:\n", 1)[1].split("\n\n", 1)[0].splitlines()
+        lista = tekst.split("Til faglærer:\n", 1)[1].split("\n\n![", 1)[0].splitlines()
         # Gruppens svar 05.11 kl. 12:20: «Dokumentene» er delt i korte punkter
         # under, så de fire er punktene på øverste nivå.
+        # Story 9.34 (gruppens svar 09.12 kl. 20:50): «Prøv appen» er blitt de fire
+        # avsnittene «Demoen», «Den ekte versjonen», «Snarvei» og «Med Docker Desktop».
+        assert [linje.split(":**", 1)[0] for linje in lista if linje.startswith("**")] == [
+            "**Demoen",
+            "**Den ekte versjonen",
+            "**Snarvei",
+            "**Med Docker Desktop",
+        ], lista
         assert [linje.split(":", 1)[0] for linje in lista if linje.startswith("- ")] == [
-            "- Prøv appen",
             "- Testene",
             "- Dokumentene",
             "- Prosessen og KI-bruken",
@@ -4501,7 +4518,9 @@ class TestReadmeForNybegynnere:
         claude = (ROT / "CLAUDE.md").read_text(encoding="utf-8")
         # Regel 17 kan bryte linja mellom «er nå» og taggen.
         gjeldende = re.findall(r"[Gg]jeldende tag er(?:\s+nå)?\s+`([^`]+)`", claude)[-1]
-        lista = tekst.split("Til faglærer:\n", 1)[1].split("\n\n", 1)[0]
+        lista = tekst.split("Til faglærer:\n", 1)[1].split("\n\n![", 1)[0]
+        # Story 9.34: lista står etter de fire avsnittene.
+        lista = lista.rsplit("\n\n", 1)[1]
         assert all(l.startswith(("- ", "  - ")) for l in lista.splitlines()), lista
         brief = [l for l in lista.splitlines() if "](_bmad-output/planning-artifacts/product-brief.md)" in l]
         assert len(brief) == 1, lista
@@ -5176,7 +5195,11 @@ class TestReadmeBakPiler:
         # Story 9.31 (gruppens svar 03.12 kl. 21:57 og 21:59): bildene av appen lenkes fra
         # docs/appen/bilder.md, med stiene regnet fra rota som før.
         lenker += Counter(re.findall(r"\]\(([^)\s]+)\)", _bildesiden()))
-        assert not Counter(LENKENE_FOER_3_3H) - lenker, Counter(LENKENE_FOER_3_3H) - lenker
+        # Story 9.34 (gruppens svar 09.12 kl. 20:50): lenken til «Demoen» i installasjonen
+        # er tatt ut av «Til faglærer»; avsnittet står fortsatt i installasjonen.
+        borte = Counter({"#demoen": 1})
+        assert "demoen" in _ankrene(installasjonen)
+        assert not Counter(LENKENE_FOER_3_3H) - lenker - borte, Counter(LENKENE_FOER_3_3H) - lenker - borte
         # Ankrene lenkene går til, finnes én gang i fila de står i.
         for maal in LENKENE_FOER_3_3H:
             if maal.startswith("#"):
@@ -5418,13 +5441,12 @@ class TestHovedveien:
         # underpunktet «Med Docker» under «Prøv appen» i «Til faglærer».
         # Svaret 08.11 kl. 11:24 erstattes bare for dem: «docker compose» står
         # ikke på noen annen linje i README-en, og ikke under «Kom i gang».
+        # Story 9.34 (gruppens svar 09.12 kl. 20:50): «Med Docker Desktop» lenker bare til
+        # steg 1–4, så «docker compose» står ikke lenger i README-en, men i installasjonen.
         med_docker = [linje for linje in readme.splitlines() if "docker compose" in linje]
-        assert len(med_docker) == 1 and med_docker[0].startswith("  - Med Docker: "), med_docker
-        assert med_docker[0].count("docker compose") == 2, med_docker
-        assert re.findall(r"`(docker [^`]+)`", med_docker[0]) == [
-            "docker compose up --build demo",
-            "docker compose --profile demo down",
-        ], med_docker
+        assert med_docker == [], med_docker
+        assert "docker compose up --build demo" in _installasjonen()
+        assert "docker compose --profile demo down" in _installasjonen()
         assert "docker compose" not in del_
         # c): linja om den ekte versjonen, slik den står i spesifikasjonen,
         # med ankeret EKTE_VERSJONEN_URL går til, én gang i README-en.
@@ -5787,10 +5809,11 @@ class TestHovedveien:
     def test_til_faglaerer_viser_foerst_til_dobbeltklikket_og_saa_til_docker(self):
         """Ville feilet hvis «Til faglærer» viste til Docker foer
         dobbeltklikket."""
-        lista = README.read_text(encoding="utf-8").split("Til faglærer:\n", 1)[1].split("\n\n", 1)[0]
+        lista = README.read_text(encoding="utf-8").split("Til faglærer:\n", 1)[1].split("\n\n![", 1)[0]
         # Story 3.5i: Docker og demoen i docs/installasjon.md.
-        docker, demoen = "](docs/installasjon.md#med-docker-desktop)", "](docs/installasjon.md#demoen)"
-        assert lista.index("](#enklest-dobbeltklikk-uten-docker)") < lista.index(docker) < lista.index(demoen)
+        # Story 9.34: avsnittene «Demoen», «Den ekte versjonen» og så «Med Docker Desktop».
+        docker, ekte = "](docs/installasjon.md#med-docker-desktop)", "](#den-ekte-versjonen)"
+        assert lista.index("](#enklest-dobbeltklikk-uten-docker)") < lista.index(ekte) < lista.index(docker)
 
     def test_mappestrukturen_forklarer_alt_i_rota(self):
         """Ville feilet hvis en fil eller mappe i rota som git sporer, ikke
@@ -5897,7 +5920,7 @@ class TestKortFortalt:
     def test_readme_lenker_til_kort_fortalt_under_til_faglaerer(self):
         """Regel 19. Ville feilet hvis lenken falt ut da «Til faglærer» ble
         kortet ned."""
-        lista = README.read_text(encoding="utf-8").split("Til faglærer:\n", 1)[1].split("\n\n", 1)[0]
+        lista = README.read_text(encoding="utf-8").split("Til faglærer:\n", 1)[1].split("\n\n![", 1)[0]
         assert sum("prd.md#kort-fortalt)" in linje for linje in lista.splitlines()) == 1
         assert "kort-fortalt" in _ankrene(PRD.read_text(encoding="utf-8"))
 

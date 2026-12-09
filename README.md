@@ -9,10 +9,15 @@ OSE Signal viser 15 aksjer på Oslo Børs som omsettes mye, samlet i én oversik
 **Innhold:** [Kom i gang](#kom-i-gang) · [Status](#status) · [Tester](#tester) · [Dokumentene](#dokumentene) · [Mappestruktur](#mappestruktur) · [Medlemmer](#medlemmer)
 
 Til faglærer:
-- Prøv appen: demoen med oppdiktede tall, uten konto og nøkkel, med et dobbeltklikk på «Start demoen» ([Enklest: dobbeltklikk](#enklest-dobbeltklikk-uten-docker)) eller med Docker Desktop etter [steg 1–4](docs/installasjon.md#med-docker-desktop) ([demoen](docs/installasjon.md#demoen)). Prøv gjerne ekte kurser etterpå, med en gratis nøkkel fra EODHD: [den ekte versjonen](#den-ekte-versjonen)
-  - Hovedflyten i demoen: aksjene som skilte seg ut, står øverst i tabellen på oversikten, under «Skilte seg ut». Klikk en av dem, og les «Hvorfor signalet ble …» og «Signalet forklart» på aksjesiden. «Omvisning» øverst viser appen ett steg om gangen, og starter av seg selv første gang
-  - Brukertesten: målet i PRD-en er at en person utenfor gruppen forklarer hvorfor en aksje skiller seg ut, på under 5 minutter. 10.11 tok det over 5 minutter, og personen gikk seg vill på noen sider. Etter det har appen fått rikere KI-tekster og en omvisning, som etter brukertest 2 er skrevet på nytt og starter av seg selv første gang: [brukertesten](docs/brukertest.md)
-  - Med Docker: etter steg 1–4 startes demoen med `docker compose up --build demo`. Åpne http://127.0.0.1:8000 når det står `Serving on http://0.0.0.0:8000`, som bare betyr at demoen kjører. Stopp med Ctrl+C, og så `docker compose --profile demo down`. Den ekte versjonen trenger en gratis nøkkel fra EODHD, og KI-teksten i Docker et grafikkort fra NVIDIA eller en egen nøkkel til en KI-tjeneste
+
+**Demoen:** dobbeltklikk «Start demoen» ([Enklest: dobbeltklikk](#enklest-dobbeltklikk-uten-docker)). Demoen har oppdiktede tall og trenger verken konto eller nøkkel. Første gang åpner omvisningen seg selv, og du finner den igjen under «Omvisning» øverst.
+
+**Den ekte versjonen:** dobbeltklikk «Start den ekte versjonen» ([den ekte versjonen](#den-ekte-versjonen)). Den starter bare i en kopi fra ZIP-fila, ikke i en klon, og viser ekte kurser. Første gang trenger den en gratis nøkkel fra EODHD. Lag en gratis konto hos EODHD, kopier nøkkelen derfra og lim den inn når vinduet spør. KI-teksten skrives av Gemma, en gratis språkmodell som vinduet tilbyr å hente til maskinen første gang. Den trenger mye minne, og er prøvd med 15,7 GB. Du kan også bruke en egen nøkkel til en KI-tjeneste. Uten modell virker appen, men uten KI-tekst. Demoen har ferdige KI-tekster og trenger ingen modell.
+
+**Snarvei:** på Windows spør vinduet første gang om det skal lage en snarvei på skrivebordet, «OSE Signal (demo)» for demoen og «OSE Signal» for den ekte. Begge kan ligge på samme maskin.
+
+**Med Docker Desktop:** [steg 1–4](docs/installasjon.md#med-docker-desktop).
+
 - Testene: de automatiske, med to kommandoer etter at uv er installert: [Tester](#tester)
 - Dokumentene:
   - [Product Brief](_bmad-output/planning-artifacts/product-brief.md), arbeidskravet: versjon 8 etter [tilbakemeldingen 06.10](_bmad-output/planning-artifacts/tilbakemelding-product-brief.md), låst i taggen `arbeidskrav-product-brief-v8`
@@ -20,7 +25,7 @@ Til faglærer:
   - [Arkitektur](_bmad-output/planning-artifacts/architecture/architecture-G74-lund-osen-2026-09-22/ARCHITECTURE-SPINE.md) og [epics og stories](_bmad-output/planning-artifacts/epics.md)
   - [Leveranselista](docs/innlevering.md): kravene i emnet og hvor de står
   - [Vurderingsmatrisen for del 1](docs/vurderingsmatrise.md): status per kriterium
-- Prosessen og KI-bruken: [kvalitetssikringen](docs/kvalitetssikring.md), [refleksjonsloggen](docs/reflection-log.md) og [de lagrede KI-promptene](docs/ai-prompts/)
+- Prosessen og KI-bruken: [kvalitetssikringen](docs/kvalitetssikring.md), [refleksjonsloggen](docs/reflection-log.md), [brukertestene](docs/brukertest.md) og [de lagrede KI-promptene](docs/ai-prompts/)
   - Designen: KI-assistenten i Claude-appen tegnet designforslaget etter gruppens bestilling og skissene, og gruppen valgte og endret: [historien om designen](docs/designen.md)
 
 ![Toppen av oversikten i demoen, med overskriften, ingressen og kortet som forklarer signalet, med oppdiktede selskaper og kurser («Eksempeltall»), ikke data fra Oslo Børs](docs/appen/oversikten-topp-demo.png)
