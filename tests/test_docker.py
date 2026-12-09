@@ -4881,8 +4881,10 @@ LENKENE_FOER_3_3H = {
 # Story 3.5i (regel 19): «Dokumentene» og «Mappestruktur» lenker til
 # docs/installasjon.md. Var 7ba6eada... og 0c6df769.... Pilene til demoen og
 # den ekte versjonen staar uendret i docs/installasjon.md, med samme avtrykk.
+# Story 8.38 (AK16, spørsmål 15): steg 6 i demoen siterer stripa, «Demoversjon:
+# oppdiktede selskaper og kurser.», ikke «Eksempeltall: …». Var a49a8d06....
 AVTRYKK_I_PILENE = {
-    "Demoen": "a49a8d06bb28990eeed5c254fd46f2f9f09772dff7f8ced861088452d97933cf",
+    "Demoen": "ae72717351723f755caa09ace988599d2ae7f0450f8cf3afdc7b0aa98765996e",
     # Story 9.14 (regel 19): kallene med 18 aksjer i «Den ekte versjonen» i
     # docs/installasjon.md. Var c087d5b9....
     "Den ekte versjonen": "b28b08668c430cfff8854fdab79bce28f60a6fee6fe0afb8922b503009eff39b",

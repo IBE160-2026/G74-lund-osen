@@ -17,14 +17,16 @@ KNAPPEN = "Vis alle forskjellene"
 
 # Første celle og de 16 første tegnene av sha256 av hele raden på 16b5fb47.
 SYNLIGE = (
-    ("Kurser", "02f0ad41f7eabd1b"),
+    # Story 8.38 (AK16, spørsmål 15): «Demoversjon», ikke «Eksempeltall», som stripa.
+    ("Kurser", "f8a5d7fe35b905e0"),
     ("Trenger", "72411dfbec7605c6"),
     ("KI-tekst", "f8eac204b045866d"),
 )
 BAK_KNAPPEN = (
     ("Klar", "1e5c8ccfae0c44f8"),
     ("Dagen", "5d1f3e721e655979"),
-    ("Endringer i lista", "d11b7642f036bd1d"),
+    # Story 8.38 (AK20): «Venter på hentingen etter kl. 22», som den gule boksen.
+    ("Endringer i lista", "84d03bd426dd965f"),
     ("Notatene", "1855c16897a25d97"),
     # Story 8.37c: raden sier ikke lenger at omvisningen nevner linja.
     ("Neste henting", "b798118ea9239a09"),
@@ -243,6 +245,5 @@ def test_avsnittene_under_knappene_staar_synlige_med_lenkene():
     assert "«Omvisning» øverst viser appen ett steg om gangen" in readme
     assert "`uv run pytest --dokumentene`" in readme
     assert (
-        "| Endringer i lista | Tas ikke i bruk, fordi demoen ikke henter | Tas i bruk ved hentingen etter kl. 22 |"
-        in readme
+        "| Endringer i lista | Tas ikke i bruk, fordi demoen ikke henter | Venter på hentingen etter kl. 22 |" in readme
     )
