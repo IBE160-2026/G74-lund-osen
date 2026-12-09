@@ -282,7 +282,8 @@ class TestSiden:
         # Story 8.26 (tillegg 20): stegene i omvisningen står i data-steg på alle sidene.
         assert (
             "kort fortalt" not in re.sub(r' data-steg="[^"]*"', "", html)
-            and "ki-bryter" not in html.split("</head>", 1)[1]
+            # Story 8.38 (AK41): omvisningen kopierer bryteren og har velgeren i data-steg.
+            and "ki-bryter" not in re.sub(r' data-steg="[^"]*"', "", html).split("</head>", 1)[1]
         )
 
     def test_en_logg_som_ikke_kan_leses_gir_en_dag_uten_tekst(self, klient, aksje, monkeypatch):
@@ -725,6 +726,8 @@ class TestSetningenOmDagene:
         assert setning in html
         # Story 8.2b, c (U46): bryteren står øverst i rammen. Story 10.9:
         # appens setninger før KI-teksten.
+        # Story 8.38: omvisningen har titlene og velgerne i data-steg, så rammen leses for seg.
+        html = re.sub(r' data-steg="[^"]*"', "", html)
         assert html.index("Signalet forklart") < html.index("ki-bryter") < html.index(setning) < html.index(TEKST)
 
     def test_en_dag_paa_siden(self, klient, aksje):
