@@ -239,7 +239,9 @@ class TestSidene:
         bekreft = klient.get("/folg?kode=NYA").data.decode("utf-8")
         assert (
             "Følge Ny Aksje ASA?" in bekreft
-            and "Omsetningen er ikke målt ennå, så den merkes «Utenfor målingen»." in bekreft
+            # Story 8.38 (AK54, spørsmål 40): merket kommer når aksjen følges.
+            and "Omsetningen er ikke målt ennå, så den merkes «Utenfor målingen» når den følges, til omsetningen er målt."
+            in bekreft
         )
         svar = klient.post("/folg", data={"kode": "NYA", "sektor": "Kraft"})
         assert svar.status_code == 303
