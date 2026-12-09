@@ -31,13 +31,15 @@ def _raden(fr: str) -> list[str]:
 
 
 def _med_docker() -> str:
-    lista = _les(ROT / "README.md").split("Til faglærer:\n", 1)[1].split("\n\n", 1)[0].splitlines()
-    linjene = [linje for linje in lista if linje.startswith("  - Med Docker: ")]
-    assert len(linjene) == 1, linjene
-    # Underpunktet står under «Prøv appen», før punktet om testene.
-    punktene = [linje for linje in lista if linje.startswith(("- ", "  - Med Docker: "))]
-    i = punktene.index(linjene[0])
-    assert punktene[i - 1].startswith("- Prøv appen") and punktene[i + 1].startswith("- Testene"), punktene
+    # Story 9.34 (gruppens svar 09.12 kl. 20:50): underpunktet «Med Docker» er
+    # blitt avsnittet «Med Docker Desktop», som bare lenker til steg 1–4.
+    blokka = _les(ROT / "README.md").split("Til faglærer:\n", 1)[1].split("\n\n![", 1)[0].strip("\n")
+    avsnittene = blokka.split("\n\n")
+    linjene = [a for a in avsnittene if a.startswith("**Med Docker Desktop:**")]
+    assert len(linjene) == 1, avsnittene
+    # Avsnittet står sist av de fire, før punktet om testene.
+    i = avsnittene.index(linjene[0])
+    assert avsnittene[i - 1].startswith("**Snarvei:**") and avsnittene[i + 1].startswith("- Testene"), avsnittene
     return linjene[0]
 
 
@@ -82,24 +84,24 @@ def test_fr_204_og_fr_702_har_opphavet():
 
 
 def test_med_docker_har_kommandoene_fra_installasjonen():
-    """Ville feilet hvis underpunktet «Med Docker» under «Til faglærer»
-    manglet, hadde en kommando som ikke står som en hel linje i en boks i
-    docs/installasjon.md, eller ikke hadde de to for demoen."""
+    """Ville feilet hvis avsnittet «Med Docker Desktop» under «Til faglærer»
+    manglet eller ikke lenket til steg 1–4, eller de to kommandoene for demoen
+    ikke sto som en hel linje i en boks i docs/installasjon.md. Story 9.34:
+    kommandoene står bare i installasjonen."""
     linja = _med_docker()
-    kommandoene = re.findall(r"`(docker [^`]+)`", linja)
-    assert kommandoene == ["docker compose up --build demo", "docker compose --profile demo down"], kommandoene
+    assert linja == "**Med Docker Desktop:** [steg 1–4](docs/installasjon.md#med-docker-desktop).", linja
     boksene = re.findall(r"(?ms)^```\n(.*?)\n```$", _les(ROT / "docs/installasjon.md"))
-    for kommando in kommandoene:
+    for kommando in ("docker compose up --build demo", "docker compose --profile demo down"):
         assert kommando in boksene, kommando
-    assert "http://127.0.0.1:8000" in linja
 
 
 def test_med_docker_sier_det_installasjonen_sier_om_noekkelen_og_grafikkortet():
-    """Ville feilet hvis setningen om den ekte versjonen manglet, eller
-    installasjonen ikke lenger sa det samme."""
-    linja = _med_docker()
-    assert "gratis nøkkel fra EODHD" in linja
-    assert "grafikkort fra NVIDIA eller en egen nøkkel" in linja
+    """Ville feilet hvis installasjonen ikke lenger sa det om nøkkelen og
+    grafikkortet. Story 9.34: avsnittet «Den ekte versjonen» sier at den
+    trenger en gratis nøkkel fra EODHD; grafikkortet står i installasjonen."""
+    _med_docker()
+    readme = _les(ROT / "README.md")
+    assert "Første gang trenger den en gratis nøkkel fra EODHD." in readme
     installasjonen = _les(ROT / "docs/installasjon.md")
     assert "Lag en gratis bruker hos [EODHD]" in installasjonen
     assert "grafikkort fra NVIDIA" in installasjonen and "Uten det starter ikke Ollama i Docker" in installasjonen

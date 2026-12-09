@@ -1561,9 +1561,11 @@ class TestUtenKurserEtterSvaret:
 
 
 def _til_faglaerer() -> list[str]:
-    """Linjene under «Til faglærer:» i README-en, til første tomme linje."""
+    """Linjene under «Til faglærer:» i README-en, til bildet av toppen. Story
+    9.34: fire avsnitt med tomme linjer mellom, og så lista."""
     tekst = (ROT / "README.md").read_text(encoding="utf-8")
-    return tekst.split("Til faglærer:\n", 1)[1].split("\n\n", 1)[0].splitlines()
+    blokka = tekst.split("Til faglærer:\n", 1)[1].split("\n\n![", 1)[0].strip("\n")
+    return [linje for linje in blokka.splitlines() if linje]
 
 
 class TestTilFaglaererEtterSvaret:
@@ -1572,21 +1574,16 @@ class TestTilFaglaererEtterSvaret:
     brukertesten, som underpunkter, så de fire punktene fra svaret 29.10
     kl. 19:36 står."""
 
-    def test_hovedflyten_rett_etter_proev_appen(self):
-        """Ville feilet hvis linja om hovedflyten manglet, ikke sto rett etter
-        «Prøv appen», eller brukte andre ord enn appen."""
+    def test_hovedflyten_staar_ute_og_demoen_viser_til_omvisningen(self):
+        """Story 9.34: gruppen valgte 09.12 kl. 00:18 at «Hovedflyten i demoen»
+        står ute, fordi omvisningen viser det samme første gang (svaret kl.
+        21:08). Ville feilet hvis underpunktet sto igjen, eller avsnittet
+        «Demoen» ikke sa at omvisningen åpner seg selv og hvor den finnes."""
         linjene = _til_faglaerer()
-        assert linjene[0].startswith("- Prøv appen: ")
-        assert linjene[1].startswith("  - Hovedflyten i demoen: "), linjene[1]
-        linja = linjene[1]
-        for ord_ in (
-            "øverst i tabellen på oversikten, under «Skilte seg ut»",
-            "«Hvorfor signalet ble …»",
-            "«Signalet forklart»",
-            # Story 8.37c: knappen «Omvisning» erstatter de to gamle.
-            "«Omvisning» øverst viser appen ett steg om gangen",
-        ):
-            assert ord_ in linja, ord_
+        assert not [linje for linje in linjene if "Hovedflyten" in linje], linjene
+        assert linjene[0].startswith("**Demoen:** "), linjene[0]
+        assert "Første gang åpner omvisningen seg selv" in linjene[0]
+        assert "du finner den igjen under «Omvisning» øverst" in linjene[0]
 
     def test_ordene_finnes_i_appen(self):
         """Ville feilet hvis en overskrift eller knapp linja nevner, het noe
@@ -1611,14 +1608,12 @@ class TestTilFaglaererEtterSvaret:
         assert 'href="/aksje/' in ut
 
     def test_brukertesten_med_lenke(self):
-        """Ville feilet hvis linja om brukertesten manglet, ikke sto etter
-        hovedflyten, ikke lenket til docs/brukertest.md, eller ikke sa målet
-        om under 5 minutter og hva som tok tid 10.11."""
-        linja = _til_faglaerer()[2]
-        assert linja.startswith("  - Brukertesten: målet i PRD-en er "), linja
-        assert linja.endswith("[brukertesten](docs/brukertest.md)"), linja
-        assert "på under 5 minutter" in linja and "10.11 tok det over 5 minutter" in linja
-        assert "Etter det har appen fått " in linja
+        """Story 9.34 (gruppens svar 09.12 kl. 20:50): brukertestene lenkes
+        under «Prosessen og KI-bruken», og målet og prøven 10.11 står i
+        docs/brukertest.md. Ville feilet uten lenken, eller hvis målet ikke
+        sto i PRD-en og tiden ikke i brukertesten."""
+        prosessen = [linje for linje in _til_faglaerer() if linje.startswith("- Prosessen og KI-bruken: ")]
+        assert len(prosessen) == 1 and "[brukertestene](docs/brukertest.md)" in prosessen[0], prosessen
         assert (ROT / "docs" / "brukertest.md").exists()
         # Målet står i PRD-en, og at testen tok over 5 minutter i brukertesten.
         prd = (
@@ -1773,7 +1768,8 @@ class TestTabellenOmForskjellene:
         assert "Illustrasjon laget av KI" in siden
 
     def test_anbefalingen_som_foer(self):
-        """Ville feilet hvis «Prøv appen» ikke lenger anbefalte demoen først og
-        den ekte etterpå."""
-        linja = _til_faglaerer()[0]
-        assert linja.index("demoen med oppdiktede tall") < linja.index("Prøv gjerne ekte kurser etterpå")
+        """Ville feilet hvis «Til faglærer» ikke lenger hadde demoen først og
+        den ekte etterpå. Story 9.34: som to avsnitt."""
+        linjene = _til_faglaerer()
+        assert linjene[0].startswith("**Demoen:** ") and "oppdiktede tall" in linjene[0], linjene[0]
+        assert linjene[1].startswith("**Den ekte versjonen:** "), linjene[1]
