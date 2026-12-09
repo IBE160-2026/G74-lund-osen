@@ -356,7 +356,8 @@ class TestDirekteOgUkjent:
         klient = request.getfixturevalue(hvilken)
         side = _side(klient, f"/aksje/{AKSJEN[hvilken]}?fra=%2Fmin-liste&fra=%2Fboersometer")
         assert _toppen(side) == ("‹ Markedsoversikt", "/", ["Markedsoversikt"], [])
-        assert "fra=" not in side
+        # Story 8.38: data-tekst-fra i omvisningen er ikke leddet fra.
+        assert not re.search(r"[?&]fra=", side)
 
     @VERSJONENE
     def test_html_i_verdien_avvises_og_staar_ikke_i_siden(self, request, hvilken):

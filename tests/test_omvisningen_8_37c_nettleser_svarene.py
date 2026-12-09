@@ -369,6 +369,10 @@ UTEN_I_DEMOEN = {
     "#boersdagen-kort-fortalt .merke-ki:not(.for-haand)",
     # Steg 17: demoen har ingen dag regnet i ettertid.
     "#signalet-dag-for-dag li.dag.ettertid",
+    # Story 8.38 (R4): linja om aksjer uten tall står bare når noen mangler.
+    ".tallforklaring",
+    # Story 8.38 (AK43): ingen aksje under grensen på oversikten i testbasene.
+    ".utenformerke",
 }
 
 
