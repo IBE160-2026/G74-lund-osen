@@ -2,7 +2,7 @@
 title: "PRD — OSE Signal"
 status: aktiv
 created: 2026-09-20
-updated: 2026-12-09T21:27
+updated: 2026-12-09T21:29
 ---
 
 # PRD — OSE Signal
@@ -644,7 +644,8 @@ nettkall når siden vises. Tall i teksten hentes fra parametrene beregningen
 bruker. Da kan ikke hjelpen si én ting mens koden gjør en annen.
 
 - **Hjelpen bak «?».** Et «?» ved det som forklares, åpner en kort tekst, og et
-  nytt trykk lukker den.
+  nytt trykk lukker den. «?» har gull ring og lys gul fyll på lys bakgrunn, og
+  mørk fyll med gull tegn på mørk bakgrunn, i et felt på 28 px.
 - **Merkene i hjelpen.** Der hjelpen nevner resultatet av en sjekk,
   signalstyrken eller retningen, står det samme merket som i tabellen, laget
   av samme kode, med bindestrek som minus. Signalstyrke, retningen, hver sjekk

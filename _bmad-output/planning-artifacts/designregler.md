@@ -2,7 +2,7 @@
 title: "Designregler"
 status: aktiv
 created: 2026-10-01
-updated: 2026-12-09T21:06
+updated: 2026-12-09T21:29
 ---
 
 # Designregler
@@ -90,6 +90,8 @@ Regler for hvordan alle skjermbildene ser ut. Kravene står i `prd.md` og `epics
 *Lagt til 2026-12-04 (story 8.32, gruppens svar 03.12 kl. 22:40, rådet anbefalte det):* halvfet skrift og strek forklares, og de to tabellene merker likt. Kortet «Slik leser du tabellen» på oversikten har linja «Halvfet og strek»: aksjen skilte seg ut, med 2 eller 3 av 3, og raden står slik også når tabellen er sortert. Tallene i linja følger terskelen og antallet sjekker i koden, og symbolet er en liten rad med strek og halvfet skrift. Tabellen i børsometeret merker radene som tabellen på oversikten: siste børsdag, også i en periode, halvfet skrift og lys oransje strek ved 2 av 3, og halvfet skrift og sterk oransje strek ved 3 av 3. En annen dag gjelder regelen oversikten har for en annen dag: strek ved 3 av 3 siste børsdag, uten halvfet skrift, og 2 av 3 merkes ikke. Radene i tabellen i børsometeret er like høye som før, ikke 66 px. «Rammen» i «Slik leser du børsometeret» sier at tabellen under viser de samme aksjene med halvfet skrift og strek. Rutene, rammene og ringene i børsometeret er som før.
 
 *Lagt til 2026-12-04 (story 8.32, gjennomgangen og gruppens svar 04.12 kl. 18:26, rådet anbefalte det):* linja over endrer tabellen i børsometeret fra story 8.20b, som hadde «streken i --oransje ved 3 av 3 siste børsdag» og ingen halvfet rad. En annen dag sier «Rammen» i stedet: «Tabellen under har strek ved aksjene med gul ramme, uten halvfet skrift.» Et kjent unntak står: en aksje uten kurs siste børsdag. Oversikten bygger raden av aksjens nyeste kursdag, så raden kan ha halvfet skrift og strek der, mens børsometeret viser «Ingen kurs» og raden i tabellen ikke er merket. `tests/test_halvfet_og_strek_8_32.py` låser unntaket.
+
+*Lagt til 2026-12-09 (story 8.38, spørsmål 1, gruppens svar kl. 20:50, rådet anbefalte det):* «?» er unntaket fra «Gult betyr 3 av 3». Spørsmålstegnene har gull ring i `--gul-symbol`, lys gul fyll (`--hjelp-bakgrunn`) og tegnet i `--blekk` på lys bakgrunn, og fyll i `--blekk` med ring og tegn i `--oransje` på mørk bakgrunn. Raden «Gul strek» i «Slik leser du signalet» heter det den viser (AK1), og brukeren leser «gul strek» overalt; tokenet heter som før.
 
 ## 4. Ordliste – samme ord på alle sidene (01.10)
 
@@ -235,6 +237,8 @@ Ord kan endres rett i tavla. I appen samles hjelpetekstene i én fil (8.0b).
 *Lagt til 2026-11-22 (gruppens svar kl. 18:23, D6 i `DESIGN.md`, rådet anbefalte det):* appen gjelder. Merkene «Egen», «Utenfor målingen», «i ettertid», «Eksempeltall» og «Laget av KI» har radius 999, som pillene, ikke 8.
 
 *Lagt til 2026-11-22 (gruppens svar kl. 18:23, D7 i `DESIGN.md`, rådet anbefalte det):* klikkflatene under 44 px står som et avvik, som vurderes etter brukertest 2. Stilarket har 36 px på periodeknappene, datofeltet i periodevalget, valgbrikkene, knappene i notatpanelet og `.knapp` i `.folgtabell` og `.bytt-lista`, 32 px på `.knapp.liten` i «Dine egne aksjer» og i bransjekortet, 30 px på brikkene i «Din egen liste», 40 px på stjernen, og ingen minstehøyde på knappene i notatene og omvisningen og på «Vis alle (N)».
+
+*Lagt til 2026-12-09 (story 8.38, spørsmål 1, gruppens svar kl. 20:50):* avviket gjelder også «?», som har et felt på 28 × 28 px, også på mobil. Det holder WCAG 2.5.8 (minst 24 × 24 px), men ikke 44 px.
 
 *Lagt til 2026-10-17 (story 2.9b):* **Søylene under hovedindeksen.** Fargen følger endringen slik den vises, med to desimaler, som i tabellen: over 0,00 % Positiv `#13703C`, under 0,00 % Negativ `#B42318`, og 0,00 % Ingen `#5F646C`. Det samme gjelder den stiplede linja for indeksen. Det er de eneste fargegrensene: lengden på søylen viser hvor stor endringen er, med null midt i feltet og den største endringen av søylene og indeksen på halve høyden. Stiplet linje brukes bare for indeksen. Bransjesymbolet ved 3 av 3 tegnes i `#a67c00`, Gul ring i fargelista over, og heter `--gul-symbol` i stilen (§3).
 
