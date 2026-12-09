@@ -2,7 +2,7 @@
 title: "PRD — OSE Signal"
 status: aktiv
 created: 2026-09-20
-updated: 2026-12-09T00:54
+updated: 2026-12-09T03:51
 ---
 
 # PRD — OSE Signal

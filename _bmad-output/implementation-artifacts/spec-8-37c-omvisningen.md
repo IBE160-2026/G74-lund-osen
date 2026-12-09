@@ -2,7 +2,7 @@
 title: 'Story 8.37c: Omvisningen'
 type: 'feature'
 created: '2026-12-08'
-updated: '2026-12-09T00:54'
+updated: '2026-12-09T03:51'
 status: 'in-progress'
 route: 'dispatch'
 baseline_commit: '11bdff84'
@@ -641,6 +641,8 @@ setningene de låste.
   børsdagene.» · «Bevegelse: den steg/falt [x %], mens den vanligvis svinger
   rundt [y %].» · «Interesse: det ble handlet [nesten 3 ganger] så mye som
   vanlig.» En sjekk med 0 gir «Trend: slo ikke ut.» (og tilsvarende).
+  *Lagt til 2026-12-09 (gjennomgangen av rettingene, AKF3):* en dag uten
+  endring gir «Bevegelse: sto stille, mens den vanligvis svinger [y %].»
 - *Steg 2, «Derfor skiller den seg ut: …»* står bare ved 2 eller 3 av 3.
 - *Steg 13:* [styrke] – «signalstyrken: alle tre sjekkene slo ut» / «to av tre
   sjekkene slo ut» / «én av tre sjekkene slo ut» / «ingen av sjekkene slo
@@ -649,7 +651,9 @@ setningene de låste.
 - *Steg 14, kortene:* «Trend: kursen er [x %] over/under snittet siste 50
   dager. Mer enn 2 % over gir +1 / under gir -1. …» · «Bevegelse: steg/falt
   [x %], mens den vanligvis svinger [y %]. …» · «Interesse: det ble handlet
-  [x] ganger så mye som vanlig. Over 1,5 gir utslag. …»
+  [x] ganger så mye som vanlig. Over 1,5 gir utslag. …» *Lagt til
+  2026-12-09 (AKF3):* en dag uten endring gir «Bevegelse: sto stille, mens den
+  vanligvis svinger [y %]. Viser om dagen var uvanlig.»
 - *Steg 14, Sum:* «Sum: alle tre slo ut og pekte ned: [3 av 3] [retning].» /
   «Sum: to av tre slo ut og pekte opp: …» / «Sum: to av tre slo ut, i hver sin
   retning: …» / «Sum: én slo ut og pekte ned: …» / «Sum: ingen slo ut: …».
@@ -968,6 +972,9 @@ mindre deler. Hele settet er ikke kjørt lokalt; det tar CI.
    regelen for under 640 px, men den er ikke målt.
 9. Steg 15: «Hold musa over grafen» står på rådlista («hold»), og er
    «Pek på grafen med musa» (i «Til gruppen før flettingen»).
+   *Rettet 2026-12-09 (gjennomgangen av rettingene, AKF9):* etter gruppens
+   svar kl. 01:35 på G7 står det «Før musa over grafen for å se tallene hver
+   dag.», også i «Til gruppen før flettingen».
 
 **Nye spørsmål.**
 
@@ -1111,6 +1118,12 @@ G10 i `test_ringene_og_knappene` i `tests/test_omvisningen_8_37c_nettleser.py`.
   og børsometeret uten data (G18 i PR 2). Investorsiden i demoen leser ikke
   basen og nås bare fra en aksje, så den er som før. FR-109 og
   `docs/hjelp.md` er rettet, med en linje i endringsloggen.
+  *Rettet 2026-12-09 (gjennomgangen av rettingene, AKF4):* investorsiden i
+  demoen (`demoselskap`) står i `_RUTER_MED_BASE` og prøves som de andre
+  sidene; bare ruter utenfor settet regnes som før. Det gir det samme, fordi
+  demobasen har kurser. En side med basefeil har heller ingen omvisning, og
+  fordi tilstanden i nettleseren står, fortsetter omvisningen på steget
+  etter F5 når basen virker igjen (ECH9).
 - **G2:** testen sjekker at hver liten ring og hver ring rundt noe mindre enn
   en hel tabell står inne i vinduet etter rullingen, at en hel tabell
   begynner i vinduet, og at det første steget ikke ruller siden (HE18).
@@ -1161,3 +1174,50 @@ og ble regnet ut på nytt (19 bestått etterpå); testene som leser dokumentene
 børsometeret og demoen 756 bestått. En kjøring av `--dokumentene` (4064
 tester) ble stoppet etter 5 % fordi den tok for lang tid, og de modulene som
 leser dokumentene som er endret, ble kjørt for seg i stedet.
+
+## Gjennomgangen av rettingene (09.12)
+
+*Lagt til 2026-12-09 (`date`).* Fire roller leste rettingene etter svaret
+kl. 01:35 på `6cfc9e75` 09.12 kl. 03:33–03:45: AKF, BL, TH og ECH, ingen
+høye. Like funn er slått sammen.
+
+### Til gruppen (middels, regel 25)
+
+Står åpne til gruppen har svart, og er ikke bygget: R1 (to setningsdeler i
+`docs/hjelp.md` som flettingen av PR 1 inn i PR 2 tok bort), R2 (G14 er
+bygget annerledes enn forslaget), R3 (G19 er bygget annerledes enn svaret),
+R4 (G11 gir to felt samtidig i steg 3), R5 («Følg» i steg 27 eller 28 går
+til `/folg?kode=…`, og omvisningen fortsetter der). R6 (`valg.FULL` i både
+steg 27 og 28) er gruppens tekst og står. AKF6 hører til R3 og venter.
+
+### De lave (stående regel 08.12 kl. 21:43)
+
+*Svar: stående regel 08.12 kl. 21:43:* forslaget bygges. På grenen for PR 1:
+
+- **AKF3:** «sto stille» står i setningsformene i «Til gruppen før
+  flettingen».
+- **AKF4 og ECH9:** docstringen til `_basen_har_aksjer`, kommentarene til
+  `fortsett` og `paaSiden` i `hjelp.js` og linja ved G1 over sier det koden
+  gjør: en side med basefeil har ingen omvisning, og omvisningen fortsetter
+  etter F5 når basen virker igjen. En test krever at en side med basefeil
+  ikke har omvisningen.
+- **AKF9:** `updated` er satt fra `date`, og punkt 9 i «PR 1: det som ble
+  gjort» har en Rettet-linje.
+- **BL3:** `docs/hjelp.md` sier at tallet etter «av» kan gå ned når noe
+  mangler på en side lenger ut.
+- **TH2:** testen sier hvor mange små ringer som kan mangle ved 768 px: én i
+  steg 14 og én i steg 17.
+- **TH3:** testen ved 390 px krever at steg 2 og 7 ringer noe i tabellen, og
+  at hver ring står innenfor tabellen og vinduet sidelengs.
+- **TH4:** docstringen til Node-testen for telleren sier hva den vokter.
+- **TH5:** testen for merkene mot siden kjøres også med den ekte versjonen,
+  og en test krever at klassene i de to unntakene står i malene.
+- **ECH4:** testen for ringene i vinduet kjøres også ved 390 × 844 for alle
+  delene. På aksjesiden står en liten ring i steg 14 under vinduet. Rettingen
+  er regelen i R3, så den delen er merket som ventende (`xfail`, strict) til
+  gruppen har svart.
+- **ECH5:** et steg som manglet, men finnes nå, tas ut av lista over stegene
+  som mangler (`OMVISNING.oppdaterMangler`), så telleren aldri viser «Steg 0
+  av N».
+- **ECH8:** etter «Lukk» eller Esc i steg 3 får det omvisningen gir fokus til,
+  fokuset tilbake, ikke «?» i tabellen.

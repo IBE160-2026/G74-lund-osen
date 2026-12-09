@@ -2,7 +2,7 @@
 title: "Endringslogg for PRD-en"
 status: aktiv
 created: 2026-11-12
-updated: 2026-12-09T00:54
+updated: 2026-12-09T03:51
 ---
 
 # Endringslogg for PRD-en
