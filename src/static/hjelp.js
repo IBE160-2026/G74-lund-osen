@@ -245,10 +245,14 @@ const OMVISNING = {
 
   // Gjennomgangen av PR 2 (ECH9): «Følg en aksje» skriver om adressen når
   // brukeren søker og filtrerer, men det er samme side.
+  // Svaret 09.12 kl. 11:12 på R5: men ikke med kode= eller bytt=, som er
+  // «Følg» og «Bytt inn» på en rad; da lukkes omvisningen som ved en lenke.
   sammeAdresse(a, b) {
     if (a === b) return true;
     const sti = (x) => String(x || "").split(/[?#]/)[0];
-    return sti(a) === "/folg" && sti(b) === "/folg";
+    const valg = (x) => new URLSearchParams(String(x || "").split("#")[0].split("?")[1] || "");
+    const enRad = (x) => valg(x).has("kode") || valg(x).has("bytt");
+    return sti(a) === "/folg" && sti(b) === "/folg" && !enRad(a) && !enRad(b);
   },
 
   // Indeksen til steget man kommer til fra i i retningen (1 eller -1). Et

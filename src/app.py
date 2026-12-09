@@ -633,8 +633,9 @@ def _utenfor_maalingen():
 
 def _lista_er_full() -> bool:
     """Story 8.35 (gruppens svar 07.12 kl. 21:00): sann når appen følger
-    TAK aksjer, så steg 27 i omvisningen (PR 2 av 8.37c) har teksten siden
-    viser (valg.FULL). Bare lesing, og bare på rutene som leser basen."""
+    TAK aksjer, så steg 28 i omvisningen (PR 2 av 8.37c) har raden «Lista er
+    full» med teksten siden viser (valg.FULL; svaret 09.12 kl. 11:12 på R6).
+    Bare lesing, og bare på rutene som leser basen."""
     if request.endpoint not in _RUTER_MED_BASE:
         return False
     egne = _egne()

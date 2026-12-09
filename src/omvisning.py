@@ -873,8 +873,8 @@ def _innhold(
                 rad(klon(".sorteringen label.valgbrikke:has(input:checked)"), "sorter lista"),
             ),
         ]
-        if full:
-            deler.append(avsnitt(FULL))
+        # Svaret 09.12 kl. 11:12 på R6: med full liste står teksten ved raden
+        # «Lista er full» i steg 28, ikke også her.
         deler.append(
             graatt(f"Høyst {TAK} i alt, fordi gratisversjonen av kursdataene gir {KVOTE} kall om dagen. {siste}")
         )
@@ -1086,7 +1086,7 @@ def _alle_stegene(eksempel: Eksempel | None) -> list[dict]:
             ringer=[
                 "1:#foelgbare a.knapp",
                 "1:#foelgbare .lista-full",
-                "1:#foelgbare tr:nth-child(-n+3) .utenformerke",
+                "1:#foelgbare .utenformerke",
             ],
             adresse="/folg",
         ),
@@ -1127,8 +1127,9 @@ def omvisningen(
     """Stegene i omvisningen for versjonen: 29 i demoen og 28 i den ekte
     (steg 19 bare i demoen), uten stegene om notatene med «Notater» av.
     Stegene på side får teksten (html); de andre bare det skriptet trenger
-    for å gå videre. full er sann når appen følger TAK aksjer, så steg 27
-    har teksten siden viser (valg.FULL)."""
+    for å gå videre. full er sann når appen følger TAK aksjer, så steg 28
+    har raden «Lista er full» med teksten siden viser (valg.FULL); bytte er
+    sann i et bytte, der knappen på radene heter «Bytt inn»."""
     # Året bare datoene i steg 14 og 20 trenger, og de har eksempelet. Ingen
     # dagen i dag: appen gir i_aar fra klokka den bruker (AD-20).
     i_aar = i_aar if i_aar is not None else (eksempel.dag.year if eksempel else 0)
