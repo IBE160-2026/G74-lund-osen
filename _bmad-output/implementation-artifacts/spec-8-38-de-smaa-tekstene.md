@@ -2,7 +2,7 @@
 title: 'Story 8.38: De små tekstene'
 type: 'feature'
 created: '2026-12-09'
-updated: '2026-12-09T20:38'
+updated: '2026-12-09T20:50'
 status: 'draft'
 route: 'dispatch'
 baseline_commit: '796daf9e'
@@ -24,6 +24,11 @@ Del 2, steg 2, sier «Spesifikasjonen først, med ett akseptkriterium per punkt 
 del 1 og 2». Storyen bygges når gruppen har svart på spørsmålene på middels og
 høyt (regel 25). De lave bygges med forslaget etter den stående regelen 08.12
 kl. 21:43 («Lave som foreslått», del 3, steg 0).
+
+*Lagt til 2026-12-09:* gruppen svarte 09.12 kl. 20:50, alle etter rådets
+anbefaling: spørsmål 1 (høyt) og alle 16 på middels bygges som foreslått, og de
+lave med forslaget. Svaret står ved hvert spørsmål. Tre av tekstene som var
+feil, kom fra rådet (spørsmål 30, 34 og 35).
 
 Storyen har tre deler. Del 3 kom kl. 19:34 og ble erstattet av en ny versjon
 med en setning om steg 10 (gruppen kl. 19:40). Den nye versjonen gjelder.
@@ -894,6 +899,7 @@ som middels.
    holder WCAG 2.5.8; ført som avvik i lista under D7. Datert linje i §3: «?» er
    unntaket fra «Gult betyr 3 av 3». *Alternativ:* ringen i `--oransje` også på
    lys bakgrunn, og tegnet alene bærer kontrasten.
+   *Svar 09.12 kl. 20:50 (gruppen, rådet anbefalte det):* som foreslått.
 2. **Forklaringslinja: «Appen følger 16.» (middels; AK19; tester
    `tests/test_aksjer_som_venter_8_34.py` 1015–1023 og 1108–1111).** Gruppens
    svar 07.12 kl. 08:45 (GT4, `2026-12-07.md` 200; kommentaren i
@@ -903,6 +909,7 @@ som middels.
    har ikke tall fredag: 1 venter på henting, 1 mangler kurs.», som i dag; da
    står AK19 alt på main. *Alternativ:* «Appen følger 16.», og testene fra 8.34
    endres.
+   *Svar 09.12 kl. 20:50 (gruppen, rådet anbefalte det):* som foreslått.
 3. **«alle tre slo ut» (middels; AK24 og AK28; test `tests/test_hjelpetekster.py`
    631–644 og 678–703).** Ordlista (`designregler.md` 110: «ikke «alle tre»»)
    og `VALGT_BORT` stopper «alle tre» i hjelpen og på sidene. Omvisningen har
@@ -911,6 +918,7 @@ som middels.
    rett etter merket «3 av 3», der tallet står med sifre; en datert linje i §4
    og et smalt unntak i testen. *Alternativ:* «3 av 3 – alle slo ut» i hjelpen
    og i steg 7.
+   *Svar 09.12 kl. 20:50 (gruppen, rådet anbefalte det):* som foreslått.
 4. **Ordgrensene for vinduene (middels; AK24–AK25; tester
    `tests/test_aksjesiden_8_20a.py` 389–410, `tests/test_boersometeret_8_20b.py`
    261–267, `tests/test_hjelpetekster.py` 669–676,
@@ -920,18 +928,21 @@ som middels.
    setninger og 50 ord per tekst), ordene i merkene telles ikke, og vinduet på
    aksjesiden har ikke linja om «–», som `ukjent_aksje` alt sier der.
    *Alternativ:* grensen heves til 80 ord for vinduer med merkerader.
+   *Svar 09.12 kl. 20:50 (gruppen, rådet anbefalte det):* som foreslått.
 5. **«hver tekst har også sin egen bryter» (middels; AK15; test
    `tests/test_innstillinger_ki.py` 55–57).** Bryteren ved hver KI-tekst skriver
    det samme valget som Innstillinger (`app.py` 2740–2773, 3499–3511):
    slås den av ved én tekst, er alle av. Påstanden stemmer ikke. *Forslag:* «Av
    skjuler alle. Bryteren ved hver tekst er det samme valget.» *Alternativ:*
    en egen bryter per tekst (ny tabell og migrasjon, utenfor denne storyen).
+   *Svar 09.12 kl. 20:50 (gruppen, rådet anbefalte det):* som foreslått.
 6. **«huskes på denne maskinen» i demoen (middels; AK14; test
    `tests/test_innstillinger.py` 78).** Demoen lager basen på nytt ved hver
    start (`start/start.ps1` 264–266), så valgene huskes ikke der. *Forslag:* i
    demoen slutter innledningen med «… huskes på denne maskinen til demoen
    startes på nytt.» *Alternativ:* samme tekst i begge, og `docs/hjelp.md` 226
    sier det om demoen.
+   *Svar 09.12 kl. 20:50 (gruppen, rådet anbefalte det):* som foreslått.
 7. **Notater: to ledd faller bort (middels; AK15; tester `tests/test_notater.py`
    737 og `tests/test_tenkt_kjoep_tas_bort_8_37a.py` 46–50).** Den nye teksten
    har ikke «Appen sier aldri om noe var riktig.» eller «på kurs justert for
@@ -940,17 +951,20 @@ som middels.
    notater». Appen sier aldri om noe var riktig. Av skjuler notatene, men sletter
    ingenting.» Utbyttet står i `docs/hjelp.md`. *Alternativ:* teksten som del 1.
 8. *(Avgjort av delene; se «Kollisjoner som delene alt avgjør».)*
+   *Svar 09.12 kl. 20:50 (gruppen, rådet anbefalte det):* som foreslått.
 9. **Setningene i «Signalet forklart» uten del (middels; AK36).** Teksten om
    aksjen har også `SAMME_VEI`/`MOTSATT_VEI`, `SAMME_VEI_AV_FEM`, `SKIFT` og
    noen ganger `MERKET` (`ki_formene.py` 56, 84–85, 96–104), og alle demotekstene
    har dem. *Forslag:* en fjerde del, «Hovedindeksen», med samme vei og de
    siste 5; `SKIFT` under «De siste 20 børsdagene»; `MERKET` først, over
    delene. *Alternativ:* de står som løpende tekst under de tre delene.
+   *Svar 09.12 kl. 20:50 (gruppen, rådet anbefalte det):* som foreslått.
 10. **Teksten om dagen har ikke kontrollen fra 10.16 (lav; AK37).**
     `kontroller_dagen` godtar varianter (`ki_dagen.py` 210–266). *Forslag:*
     `REGLER_DAGEN` og `kontroller_dagen` endres ikke; oppsettet leser hver
     setning med `fullmatch` mot formene i `REGLER_DAGEN` og viser teksten som i
     dag når én ikke passer, også for eldre rader med en annen promptversjon.
+    *Svar:* lav, bygges med forslaget (stående regel 08.12 kl. 21:43, gjentatt 09.12 kl. 20:50).
 11. **Teksten fra del 4 i steg 9 (middels; AK38; test
     `tests/test_omvisningen_8_37c.py` 205–210).** Del 4 er teksten for
     «Signalet forklart, med og uten KI», som steg 16 alt har ordrett. For steg 9,
@@ -958,6 +972,7 @@ som middels.
     *Forslag:* steg 9 beholder sin tekst, og bare ringen flyttes til det nye
     oppsettet; steg 16 er som i dag. *Alternativ:* steg 9 får radene «Slik holdes
     KI i sjakk» fra del 4.
+    *Svar 09.12 kl. 20:50 (gruppen, rådet anbefalte det):* som foreslått.
 12. **«Modellen kjører lokalt på maskinen.» (middels; AK38; test
     `tests/test_omvisningen_8_37c.py` 263).** Det stemmer når tjenesten er den
     lokale (`ki_tekst.py` 148–185, Ollama på `127.0.0.1:11434`, `ki_lokal.py`
@@ -968,76 +983,97 @@ som middels.
     maskinen.»; med nøkkel «Modellen kjører hos ‹tjeneste›, med nøkkelen din.»;
     i demoen «I demoen er tekstene laget på forhånd.» *Alternativ:* setningen
     står bare når tjenesten er lokal.
+    *Svar 09.12 kl. 20:50 (gruppen, rådet anbefalte det):* som foreslått.
 13. **Fire PR-er (middels).** Se «Størrelsen og delingen». *Rettet 2026-12-09 (tillegg 2):* forslaget er nå fem PR-er, med omvisningen for seg. *Alternativ:* to
     PR-er, 1–3 og KI-oppsettet.
+    *Svar 09.12 kl. 20:50 (gruppen, rådet anbefalte det):* fem PR-er, det viktigste
+    først fordi det er det SM-1 måler: merkene i hjelpen (3), omvisningen (4),
+    KI-oppsettet (5), tekstene (1) og til slutt utseendet med «?» (2). Hver
+    flettes for seg når CI er grønn, på dagtid.
 14. **Overskriftene i Børsometer (lav; AK4).** 07.12 kl. 11:44, steg 5, ber om
     spørsmål med forslag. *Forslag:* begge får den lille grå stilen
     (`section.slik-leser h2`, `stil.css` 348–349), som «Slik leser du signalet»
     alt har.
+    *Svar:* lav, bygges med forslaget (stående regel 08.12 kl. 21:43, gjentatt 09.12 kl. 20:50).
 15. **«Vanlig skjerm» for demostripa, og ordet «Eksempeltall» (lav; AK16).**
     *Forslag:* én linje fra 1280 px. `EKSEMPELTALL_MERKE` byttes, og «Eksempeltall»
     står etter AK20 ikke lenger i appen, så README 26, 27 og 39 og
     `docs/installasjon.md` 71 rettes i samme commit (regel 19).
+    *Svar:* lav, bygges med forslaget (stående regel 08.12 kl. 21:43, gjentatt 09.12 kl. 20:50).
 16. **Samme vindu ved «Oppdatert» på aksjesiden (lav; AK17 og AK23; test
     `tests/test_hjelpetekster.py` 471 og 483).** Aksjesiden viser tiden for
     aksjen, de andre den eldste. *Forslag:* ett vindu med de tre avsnittene,
     der det første er «Når kursene sist ble hentet, i norsk tid.»; at
     oversikten viser det eldste tidspunktet, står i `docs/hjelp.md`. «?» står
     også i Min liste med tom tabell.
+    *Svar:* lav, bygges med forslaget (stående regel 08.12 kl. 21:43, gjentatt 09.12 kl. 20:50).
 17. **Linja om råd i hjelpen for Signalstyrke (lav; AK24; test
     `tests/test_hjelpetekster.py` 218–249).** Bare nøkkelen `ikke_raad` kan si
     «kjøpe eller selge». Den nye setningen har ikke «om sjekkene sier noe om
     kursen videre, er ikke målt» (regel 13). *Forslag:* setningen blir
     `ikke_raad`; leddet om kursen videre står i `docs/hjelp.md`.
+    *Svar:* lav, bygges med forslaget (stående regel 08.12 kl. 21:43, gjentatt 09.12 kl. 20:50).
 18. **«Ring rundt tallet betyr 2 eller 3» (lav; AK24).** Hjelpen og sidene
     sier det alt («Uten ring: 0 eller 1 av 3.», `aksje.html` 92, `docs/hjelp.md`
     174), men kommentaren i `stil.css` 620–621 sier at 2 av 3 er «uten ring»
     (gruppen 14.10 kl. 19:59) (regel 12). *Forslag:* teksten som del 2;
     kommentaren rettes.
+    *Svar:* lav, bygges med forslaget (stående regel 08.12 kl. 21:43, gjentatt 09.12 kl. 20:50).
 19. **«Gul strek» i hjelpen (lav; AK25).** Det finnes ingen hjelp eller «?» for
     gul strek. *Forslag:* raden «Gul strek» i «Slik leser du signalet» får
     samme form (en rad med streken som merke), uten nytt «?».
+    *Svar:* lav, bygges med forslaget (stående regel 08.12 kl. 21:43, gjentatt 09.12 kl. 20:50).
 20. **Hvor merkene skal stå (lav; AK26).** *Forslag:* hjelpetekstene og
     boksene «Slik leser du …» der et resultat nevnes som verdi (lista fra
     `hjelpetekster.py`, `index.html` 283–305, `boersometer.html` 55 og 75);
     regelteksten nederst i sjekkortene (`aksjedetalj.py` 144–147) står som
     tekst, fordi den forklarer regelen, ikke et resultat.
+    *Svar:* lav, bygges med forslaget (stående regel 08.12 kl. 21:43, gjentatt 09.12 kl. 20:50).
 21. **«gul» eller «oransje» om streken (lav; AK1).** `docs/hjelp.md` 168 og 174
     kaller streken oransje. *Forslag:* «gul strek» overalt brukeren leser;
     tokenet heter som før.
+    *Svar:* lav, bygges med forslaget (stående regel 08.12 kl. 21:43, gjentatt 09.12 kl. 20:50).
 22. **Tallene under «Målt omsetning» (lav; AK10).** Tallene på bransjene teller
     alle som kan følges, og følger ikke de andre filtrene (VG5). *Forslag:*
     det samme for omsetningen, så 0 betyr at ingen aksje er i gruppen, som i
     eksempelet; en valgt knapp med 0 kan fortsatt velges bort.
+    *Svar:* lav, bygges med forslaget (stående regel 08.12 kl. 21:43, gjentatt 09.12 kl. 20:50).
 23. **«Vis alle» og skriptet (lav; AK11).** *Forslag:* en lenke til `/folg`
     med `fra` og et bytte, utenfor `#filteret`, så `hjelp.js` 1185–1186 ikke
     treffer den, og skriptet viser og skjuler den med teksten ved tom liste.
+    *Svar:* lav, bygges med forslaget (stående regel 08.12 kl. 21:43, gjentatt 09.12 kl. 20:50).
 24. **«Aksjer under det får merket «Utenfor målingen».» (lav; AK7).** På
     Følg-siden får en aksje som ikke er målt, «ikke målt ennå», ikke merket;
     andre steder får den merket (FR-412, `prd.md` 1275–1276). Setningen stemmer
     på Følg-siden. *Forslag:* teksten som del 1. `valg.utenfor_tekst` (`valg.py`
     114 og 120) henter også 32 fra `GRENSE_MNOK`.
+    *Svar:* lav, bygges med forslaget (stående regel 08.12 kl. 21:43, gjentatt 09.12 kl. 20:50).
 25. **«Venter på henting» i demoen (lav; AK5).** *Forslag:* i demoen «Venter på
     henting: ⟨navn⟩ følges på nytt. Kursene under er fra sist de ble hentet.
     (Demoen henter ikke.)», som den gule boksen.
+    *Svar:* lav, bygges med forslaget (stående regel 08.12 kl. 21:43, gjentatt 09.12 kl. 20:50).
 26. **U134 (lav; AK12).** Innledningen har sagt hva appen gjør siden 14.10
     (`index.html` 265–270, `cfc373eb`), men står under linja med børsen og
     datoen. *Forslag:* den første setningen («OSE Signal er et regelbasert
     signal for aksjer på …») flyttes rett under overskriften; ingen nye ord.
+    *Svar:* lav, bygges med forslaget (stående regel 08.12 kl. 21:43, gjentatt 09.12 kl. 20:50).
 27. **U147 (lav; AK13).** Teksten med «6 mnd» og dato som testpersonen leste,
     er ikke funnet i `aksje.html` 448–480. *Forslag:* byggingen finner den i
     demoen, deler perioden og datoen i to linjer, og viser teksten for gruppen
     før flettingen.
+    *Svar:* lav, bygges med forslaget (stående regel 08.12 kl. 21:43, gjentatt 09.12 kl. 20:50).
 28. **Pillene i hjelpen og KI-oppsettet på aksjesiden (lav; AK24 og AK34).**
     `.pille` har ingen stil der (`stil.css` 616–624, 887–907). *Forslag:*
     regelen for pillene løftes ut av `:where(.side-oversikt)`, så merkene ser
     like ut overalt.
+    *Svar:* lav, bygges med forslaget (stående regel 08.12 kl. 21:43, gjentatt 09.12 kl. 20:50).
 29. **8.42 og spesifikasjonen for 8.37c (lav).** *Forslag:* når 8.38 føres,
     får `spec-8-37c-omvisningen.md` 572–573 en Rettet-linje om at 9b er flyttet
     til 8.38 (del 3, gruppens svar 09.12 kl. 19:34), og 8.42 er dag for dag,
     U144 og ordlista. *Lagt til 2026-12-09 (tillegg 2):* samtidig får raden for
     steg 20 i «Til gruppen før flettingen» (`spec-8-37c-omvisningen.md` 623) en
     Rettet-linje om at svaret på G6 er trukket tilbake (AK46).
+    *Svar:* lav, bygges med forslaget (stående regel 08.12 kl. 21:43, gjentatt 09.12 kl. 20:50).
 
 *Lagt til 2026-12-09 etter tillegget kl. 19:42 (steg 10 og 12 i omvisningen):*
 spørsmål 30–32. Slått opp: statusene settes i `app.py` 3107–3127 («venter»
@@ -1059,6 +1095,7 @@ kl. 22 til hentingen har tatt ønsket, er fortsatt ikke slått opp (som i 8.37c)
     signal. *Forslag:* grå, med `--dempet`, slik gruppen skriver for det
     tilfellet at appen ikke har en farge for ferdig. *Alternativ:* «Hentet»
     med haken ✓ i `--opp`, som «Nøkkelen virket».
+    *Svar 09.12 kl. 20:50 (gruppen, rådet anbefalte det):* som foreslått. Grønn «Hentet» kom fra rådet og føres som rådets feil (svaret kl. 20:50).
 31. **«Venter på henting – valgt i dag» (middels; AK40).** Ønsket tas av
     hentingen «i kveld etter kl. 22» på en børsdag fram til midnatt, og ellers
     neste børsdag (`oensket_hentes_tekst`, `markedsoversikt.py` 803–811). En
@@ -1066,12 +1103,14 @@ kl. 22 til hentingen har tatt ønsket, er fortsatt ikke slått opp (som i 8.37c)
     valgt etter midnatt venter til kvelden. «valgt i dag» stemmer ikke alltid.
     *Forslag:* «Venter på henting – valgt, ikke hentet ennå». *Alternativ:*
     teksten som gruppen skrev; statusen i tabellen sier alltid når.
+    *Svar 09.12 kl. 20:50 (gruppen, rådet anbefalte det):* som foreslått.
 32. **«Tatt inn» kan hoppes over (lav; AK40).** «Tatt inn» er en aksje som er
     tatt inn i lista av en kjøring uten kall (story 9.28, kommentaren i
     `_egne.html` 37–38); får hentingen kurser, går en aksje rett fra «Venter
     på henting» til «Hentet» (`app.py` 3107–3112). Rekkefølgen i rekka stemmer
     når alle tre kommer. *Forslag:* rekka som gruppen skrev; pilene viser
     rekkefølgen, ikke at hver aksje er innom alle.
+    *Svar:* lav, bygges med forslaget (stående regel 08.12 kl. 21:43, gjentatt 09.12 kl. 20:50).
 
 *Lagt til 2026-12-09 etter tillegg 2:* spørsmål 33–38. Funnene fra regel 2
 står i tabellen under «Tillegg 2»; de lave der bygges med forslaget.
@@ -1085,6 +1124,7 @@ står i tabellen under «Tillegg 2»; de lave der bygges med forslaget.
     0,5 % +», grå «under ±0,5 %», «ned 0,5 % +», «ned 2 % +», med grensene fra
     `boersometer.py`. *Alternativ:* fire ruter som gruppen skrev, og det grå
     «Under ±0,5 % er ruta grå.»
+    *Svar 09.12 kl. 20:50 (gruppen, rådet anbefalte det):* som foreslått.
 34. **«Alle aksjene på Oslo Børs kan følges» (middels; AK50).** Lista på
     «Følg en aksje» har ikke MULTI og SCOIN (`UTE`, `src/ferdige_lister.py`
     354) eller aksjer uten en bransje appen kjenner (451–456), og steg 27 sier
@@ -1092,6 +1132,7 @@ står i tabellen under «Tillegg 2»; de lave der bygges med forslaget.
     861). Setningen stemmer ikke. *Forslag:* «Alle aksjene i lista kan følges,
     også de som handles lite. Lista viser dem med mest omsatt først.»
     *Alternativ:* «Nesten alle aksjene på Oslo Børs kan følges, …», som steg 27.
+    *Svar 09.12 kl. 20:50 (gruppen, rådet anbefalte det):* som foreslått. «alle aksjene på Oslo Børs» i tillegg 2 kom fra rådet og føres som rådets feil.
 35. **«✓ Over 32 MNOK» og «Velg [Alle] for å se resten» (middels; AK49).**
     Standarden på «Følg en aksje» er «Alle» (`app.py` 3287–3289), og steg 27 velger
     ingenting (ingen `handling`, `omvisning.py` 1074–1080; klonen viser
@@ -1101,6 +1142,7 @@ står i tabellen under «Tillegg 2»; de lave der bygges med forslaget.
     viser bare aksjene grensene i sjekkene er satt for. [Alle] viser alle, og
     alle kan følges.» *Alternativ:* steget velger «Over 32 MNOK» mens det
     står, som steg 8 sorterer, og setter valget tilbake etterpå.
+    *Svar 09.12 kl. 20:50 (gruppen, rådet anbefalte det):* som foreslått. «Velg [Alle]» i tillegg 2 kom fra rådet og føres som rådets feil.
 36. **Datoen for børslista (middels; AK51).** Appen kjenner ikke datoen når
     sidene vises: tabellen `boersliste` har bare `kode` og `navn`
     (`0010_valg.sql`), og webserveren leser ikke fila. Stien er en konstant,
@@ -1111,6 +1153,7 @@ står i tabellen under «Tillegg 2»; de lave der bygges med forslaget.
     migrasjon, og en test sier at `--les-boerslista` leser den samme
     konstanten. *Alternativ:* datoen lagres i basen når lista leses
     (migrasjon; regel 22 sier hvem som skriver basen).
+    *Svar 09.12 kl. 20:50 (gruppen, rådet anbefalte det):* som foreslått.
 37. **Hvordan kontrollene tegnes som i appen (lav; AK41).** Ingen av dem er en
     makro i dag: bryteren «Vis KI-tekst» (`aksje.html` 398–402, `index.html`
     471–475), «Mine notater» med ikonet (`_ramme.html` 67), en valgt
@@ -1122,11 +1165,13 @@ står i tabellen under «Tillegg 2»; de lave der bygges med forslaget.
     samme tagg, klasser, `aria`-attributter og SVG, og en test sammenligner
     hver hjelper med makroen. Stilen løftes ut av `:where(.side-oversikt)`, så
     den virker i boksen på aksjesiden.
+    *Svar:* lav, bygges med forslaget (stående regel 08.12 kl. 21:43, gjentatt 09.12 kl. 20:50).
 38. **Boksen rundt summen i steg 14 (lav; AK44).** Appen har ingen boks med
     gul kant og lys gul bakgrunn. *Forslag:* kant i `--oransje` (samme som
     `.omvisning-ring`, `stil.css` 1708) og bakgrunn
     `color-mix(in srgb, var(--oransje) 16%, transparent)`, som den gule rammen
     rundt kolonnen i steg 8 (`stil.css` 1711); teksten i `--blekk`.
+    *Svar:* lav, bygges med forslaget (stående regel 08.12 kl. 21:43, gjentatt 09.12 kl. 20:50).
 
 ## Til gruppen før flettingen
 
@@ -1186,7 +1231,7 @@ treff: «Signalet er ikke en spådom og ikke et råd om å kjøpe eller selge.»
 ## Kontroll
 
 - [x] Spesifikasjonen er første commit på grenen
-- [ ] Spørsmål 1 (høy) og 2–7, 9, 11–13, 30, 31 og 33–36 (middels) er svart på av gruppen (regel 25)
+- [x] Spørsmål 1 (høy) og 2–7, 9, 11–13, 30, 31 og 33–36 (middels) er svart på av gruppen (regel 25), 09.12 kl. 20:50
 - [ ] Testene feiler før rettingen, i demoen og i den ekte versjonen
 - [ ] AK1–AK52 har hver minst én test, og testene består etter rettingen
 - [ ] Avtrykkene i `tests/test_docker.py` er regnet på nytt
