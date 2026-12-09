@@ -430,8 +430,9 @@ class TestSidene:
                 # popovertarget (mutant M12).
                 assert f'class="hjelpeknapp" popovertarget="{vindu}"' in html, (adresse, vindu)
                 assert f'<div id="{vindu}" class="hjelpevindu" popover>' in html, (adresse, vindu)
+            # Story 8.38 (AK25): teksten uten merkene står etter merket i raden.
             for noekkel in noekler:
-                assert tekster[noekkel].tekst in html, (adresse, noekkel)
+                assert tekster[noekkel].uten_merker in html, (adresse, noekkel)
 
     def test_den_ekte_basen_uten_bryter_har_ikke_merket(self, klient):
         aapne_base(Path(lagring_sqlite.BASE_STI)).close()
@@ -585,7 +586,7 @@ class TestStory80cIDemoen:
     def test_merkingen_og_ordene_i_demoen(self, klient, monkeypatch, demobase):
         import re
 
-        from test_hjelpetekster import VALGT_BORT, synlig_tekst
+        from test_hjelpetekster import ALLE_TRE_ETTER_MERKET, VALGT_BORT, synlig_tekst
 
         monkeypatch.setenv(app_modul.I_DEMO, "1")
         oversikt = klient.get("/").data.decode("utf-8")
@@ -610,7 +611,7 @@ class TestStory80cIDemoen:
             assert f"Demoversjon. {app_modul.EKSEMPELTALL_MERKE}" in html
             assert "popovertarget=" in html
             for ord_ in VALGT_BORT:
-                assert not re.search(ord_, synlig_tekst(html), re.IGNORECASE), ord_
+                assert not re.search(ord_, ALLE_TRE_ETTER_MERKET.sub("", synlig_tekst(html)), re.IGNORECASE), ord_
 
     def test_setningene_om_ingen_utslag_i_demoen(self, klient, monkeypatch, demobase):
         """Svar 3 paa BH1/ECH2 med demobasen (FR-411). Demobasen har aksjer

@@ -229,7 +229,6 @@ header.stripe button.hjelpeknapp:focus-visible, .tabellboks thead button.hjelpek
 .merkefelt .brikke, .merkefelt .retningspille, .merkefelt .pille, .merkefelt .styrketall { vertical-align: 0.05em; }
 .hjelpevindu p.merkerad { margin: 0.3rem 0; }
 .hjelpevindu p.merkerad > .merkefelt:first-child { display: inline-block; min-width: 5.5rem; }
-.hjelpevindu .retningspille { height: 24px; padding: 0 8px; font-size: 13px; }
 .hjelpevindu .merkefelt .proeve { display: inline-block; box-sizing: border-box; width: 13px; height: 13px; border-width: 3px;
                      border-radius: 2px; background: var(--trinn-noeytral); box-shadow: none; vertical-align: -0.1em; }
 .hjelpevindu .merkefelt .proeve.uten-ramme { border: 1px solid var(--strek-2); }
@@ -289,6 +288,8 @@ header.stripe button.hjelpeknapp:focus-visible, .tabellboks thead button.hjelpek
 .retningspille.ned { background: var(--ned-bakgrunn); color: var(--ned); }
 .retningspille.blandet { background: var(--blandet-bakgrunn); color: var(--blandet); }
 .retningspille.ingen { background: var(--ingen-bakgrunn); color: var(--dempet); }
+/* Story 8.38 (AK25): pillen i hjelpen er litt lavere, som i omvisningen. */
+.hjelpevindu .retningspille { height: 24px; padding: 0 8px; font-size: 13px; }
 .retningstekst.ukjent { color: var(--dempet); white-space: nowrap; }
 
 /* Story 8.16: periodevalget (_perioder.html). */
