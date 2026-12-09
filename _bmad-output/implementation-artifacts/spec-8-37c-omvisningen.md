@@ -618,8 +618,9 @@ nye.
 |---|---|---|
 | 2 | «Derfor er den verdt å se nærmere på: når flere sjekker …» | «Derfor skiller den seg ut: når flere sjekker …» (resten som før) |
 | 14 | «Derfor er den verdt å følge med på. Om det er tid for å kjøpe eller selge, sier ikke signalet: det må du vurdere selv.» | «Derfor skiller den seg ut. Signalet sier ikke hva du bør gjøre: det må du vurdere selv.» |
-| 15 | «Hold musa over grafen for tallene hver dag.» | «Pek på grafen med musa for tallene hver dag.» Funnet ved byggingen: «hold» står på rådlista (`RAAD` i `ki_kontroll.py`, «hold(?:e\|er)?\b»). |
-| 20 | eksempelteksten «Skilte seg ikke ut, men vil følge med.» | står som gruppen skrev. *Rettet 2026-12-09 ved byggingen:* rådordtesten fra 9.12 stopper den ikke, fordi «ikke» står foran i samme setning, så spørsmål 1 tok den med ved en feil. |
+| 15 | «Hold musa over grafen for tallene hver dag.» | «Før musa over grafen for å se tallene hver dag.» Funnet ved byggingen: «hold» står på rådlista (`RAAD` i `ki_kontroll.py`, «hold(?:e\|er)?\b»). *Rettet 2026-12-09 (gruppens svar kl. 01:35 på G7):* var «Pek på grafen med musa for tallene hver dag.» |
+| 17 | «Gul kant: dagen skilte seg ut.» | «Gul kant: 3 av 3 den dagen.» *Lagt til 2026-12-09 (gruppens svar kl. 01:35 på G5):* kanten står bare ved 3 av 3. |
+| 20 | eksempelteksten «Skilte seg ikke ut, men vil følge med.» | står som gruppen skrev. *Rettet 2026-12-09 ved byggingen:* rådordtesten fra 9.12 stopper den ikke, fordi «ikke» står foran i samme setning, så spørsmål 1 tok den med ved en feil. Gruppens svar 09.12 kl. 01:35 på G6: står, fordi det er brukerens egne ord i et notat. |
 | 20 | raden «Lagre og følg med – …» | står, som merke tegnet som knappen i appen (unntaket for knappenavnet) |
 | 28 | tittelen «Følg med ett trykk» | «Følg en aksje med ett trykk» |
 
@@ -977,6 +978,8 @@ mindre deler. Hele settet er ikke kjørt lokalt; det tar CI.
     minst én liten ring i hvert steg som har dem. *Forslag:* behold det, og
     korte teksten i steg 14 og 17 hvis gruppen vil ha alle ringene ved 768 px
     høyde.
+    *Svar 09.12 kl. 01:35 (gruppens svar, rådet anbefalte det):* som foreslått (G8): ringene som ikke får plass, tegnes ikke, og
+    teksten kortes ikke.
 31. **Nettlesertesten ved 390 px. (lav)** *Forslag:* legges til i PR 2.
     *Svar: stående regel 08.12 kl. 21:43:* forslaget bygges.
 
@@ -989,43 +992,62 @@ høyeste graden gjelder (regel 25).
 
 ### Til gruppen (høy og middels, regel 25)
 
-Står åpne til gruppen har svart. Ingenting av dette er bygget.
+*Rettet 2026-12-09 kl. 01:49 (`date`):* gruppen svarte 09.12 kl. 01:35 på
+G1–G20, alle etter rådets anbefaling. Svarene står ved hver G, og det som
+ble bygget, i «Rettingene etter svaret kl. 01:35» under.
 
 - **G1 (høy) BL1 + ECH1:** på oversikten uten data setter `_tabellsiden`
   aldri `g.omvisning_side`, men `_ramme.html` faller tilbake til `aktiv`, så
   omvisningen åpner seg selv med tomme bokser og bruker opp den automatiske
   starten. *Forslag:* omvisningen og «Omvisning» står ikke på en side uten
   tabell (også AKF13), og `vist` settes ikke der. Med test.
+  *Svar 09.12 kl. 01:35 (gruppens svar, rådet anbefalte det):* som foreslått, med test. AKF13 bygges med den.
 - **G2 (høy) TH1:** nettlesertesten merker ikke en ring utenfor vinduet, så
   rullingen er ikke prøvd. *Forslag:* testen sjekker at hver ring er inne i
   vinduet etter rullingen, slik HE18 gjorde.
+  *Svar 09.12 kl. 01:35 (gruppens svar, rådet anbefalte det):* som foreslått, med test.
 - **G3 (middels) BL3 + AKF1 + ECH5:** telleren trekker bare fra `hopp`, så
   den hopper over tall når et steg mangler på siden. *Forslag:* telleren
   teller bare stegene som vises, med test.
+  *Svar 09.12 kl. 01:35 (gruppens svar, rådet anbefalte det):* som foreslått.
 - **G4 (middels) BL2 + ECH6:** Esc i et hjelpevindu brukeren selv har åpnet,
   lukker også omvisningen. *Forslag:* omvisningens lytter ser om et vindu
   var åpent før hjelpen lukket det, med test.
+  *Svar 09.12 kl. 01:35 (gruppens svar, rådet anbefalte det):* som foreslått.
 - **G5 (middels) BL4:** steg 17 sier «Gul kant: dagen skilte seg ut», men
   kanten står bare ved 3 av 3. *Forslag:* «Gul kant: 3 av 3 den dagen.»
+  *Svar 09.12 kl. 01:35 (gruppens svar, rådet anbefalte det):* som foreslått.
 - **G6 (middels) AKF2:** eksempelteksten i steg 20 står uendret. *Forslag:*
   «Skilte seg ikke ut, men jeg ser på den igjen senere.»
+  *Svar 09.12 kl. 01:35 (gruppens svar, rådet anbefalte det):* eksempelnotatet i steg 20, «Skilte seg ikke ut, men vil følge med.»,
+  står som gruppen skrev det. Det er brukerens egne ord i et notat, og
+  rådordtesten stopper det ikke; spørsmål 1 kl. 22:20 tok det med ved en feil.
 - **G7 (middels) AKF3:** steg 15 sier «Pek på grafen med musa» i stedet for
   gruppens «Hold musa over grafen», fordi «hold» står på rådlista. *Forslag:*
   som bygget; vises gruppen før flettingen.
+  *Svar 09.12 kl. 01:35 (gruppens svar, rådet anbefalte det):* steg 15 sier «Før musa over grafen for å se tallene hver dag.»
+  Stopper rådlista den, brukes «Beveg musa over grafen for å se tallene hver
+  dag.» Rådordtesten stopper den ikke, så den første står.
 - **G8 (middels) spørsmål 30 + TH2 + AKF4:** små ringer som ville stått under
   boksen, tegnes ikke. *Forslag:* som i spørsmål 30.
+  *Svar 09.12 kl. 01:35 (gruppens svar, rådet anbefalte det):* som foreslått: de små ringene som ikke får plass ved 768 px høyde,
+  tegnes ikke, og teksten i steg 14 og 17 kortes ikke. Testen vokter det.
 - **G9 (middels) ECH2:** ved 390 px gir ringene rundt cellene i steg 2, 3, 7
   og 8 sidelengs rulling av hele siden. *Forslag:* på smal skjerm ringes
   tabellen, med test ved 390 px.
+  *Svar 09.12 kl. 01:35 (gruppens svar, rådet anbefalte det):* som foreslått.
 - **G10 (middels) ECH3:** med tastaturet i steg 3 tar hjelpen fokus etter
   boksen. *Forslag:* boksen får fokus tilbake etter at hjelpen er åpnet.
+  *Svar 09.12 kl. 01:35 (gruppens svar, rådet anbefalte det):* som foreslått.
 - **G11 (middels) ECH4:** med «Mine notater» åpent åpnes hjelpen til høyre i
   steg 3. *Forslag:* til venstre også da.
+  *Svar 09.12 kl. 01:35 (gruppens svar, rådet anbefalte det):* som foreslått.
 - **G12 (middels) TH3–TH8:** hull i testene (`fortsett` og starten, at
   omvisningen er vist huskes, sorteringen tilbake etter steg 8, steg 3 med
   «Tilbake» og eget valg, velgerne mot siden, og fem tester om
   hjelpevinduene i demoen som ble fjernet ved en feil). *Forslag:* testene
   legges til, og de fem settes tilbake.
+  *Svar 09.12 kl. 01:35 (gruppens svar, rådet anbefalte det):* som foreslått.
 
 ### De lave (stående regel 08.12 kl. 21:43)
 
@@ -1061,7 +1083,8 @@ grenen for PR 1.
 - **ECH8 står som den er:** den som svarte på det gamle tilbudet
   (`ose-omvisning-svar`), får den nye omvisningen én gang, fordi den er ny.
   Den gamle nøkkelen blir liggende og leses ikke.
-- **AKF13 venter,** fordi den følger G1.
+- **AKF13 venter,** fordi den følger G1. *Rettet 2026-12-09 kl. 01:49
+  (`date`):* bygget med G1 etter svaret kl. 01:35.
 - **Står, med grunnen:** BL6 (to kolon i sumsetningen i steg 14) og BL14
   («dager» og «børsdagene») er gruppens låste tekst. BL7 («gul» og
   «oransje») er avgjort i spørsmål 15 og tas med ordlista i 8.42. BL16, TH19
@@ -1072,3 +1095,69 @@ grenen for PR 1.
   bygget: hver del er en egen nettleserkjøring, og det krever et valg av hvor
   målingene samles. *Spørsmål 32 (lav):* *forslag:* målingene fra delene
   sammenlignes i én test som kjører delene etter hverandre.
+
+### Rettingene etter svaret kl. 01:35 (PR 1)
+
+*Lagt til 2026-12-09 (`date`).* Bygget på grenen for PR 1 etter gruppens svar
+09.12 kl. 01:35, med en test for hver. De nye testene står i
+`tests/test_omvisningen_8_37c_svarene.py` (uten nettleser) og
+`tests/test_omvisningen_8_37c_nettleser_svarene.py`, og vernene for G2, G8 og
+G10 i `test_ringene_og_knappene` i `tests/test_omvisningen_8_37c_nettleser.py`.
+
+- **G1 og AKF13:** `_omvisningen` i `src/app.py` gir ingen stegdata når basen
+  ikke har kurser (`_basen_har_aksjer`), på alle sidene som leser basen. Da
+  står verken knappen «Omvisning» eller dataene, skriptet går ut før det
+  leser noe, og `ose-omvisning-vist` settes ikke. Det gjelder også Min liste
+  og børsometeret uten data (G18 i PR 2). Investorsiden i demoen leser ikke
+  basen og nås bare fra en aksje, så den er som før. FR-109 og
+  `docs/hjelp.md` er rettet, med en linje i endringsloggen.
+- **G2:** testen sjekker at hver liten ring og hver ring rundt noe mindre enn
+  en hel tabell står inne i vinduet etter rullingen, at en hel tabell
+  begynner i vinduet, og at det første steget ikke ruller siden (HE18).
+  Koden trengte ingen endring for det.
+- **G3:** stegene på siden som mangler det de ringer, huskes i
+  sessionStorage (`ose-omvisning-mangler`, `OMVISNING.mangler`), og telleren
+  teller dem ikke, heller ikke på neste side.
+- **G4:** omvisningen leser om et hjelpevindu var åpent i fangstfasen, før
+  hjelpens lytter lukker det. Esc i et vindu brukeren har åpnet, lukker bare
+  vinduet; i steg 3 lukker Esc begge som før.
+- **G5:** steg 17 sier «Gul kant: 3 av 3 den dagen.»
+- **G6:** eksempelnotatet står som gruppen skrev det.
+- **G7:** steg 15 sier «Før musa over grafen for å se tallene hver dag.»
+  Rådordtesten stopper den ikke.
+- **G8:** koden er som før. Testen regner selv ut fra stegets velgere hvor
+  mange små ringer steget har, og krever at alle er tegnet utenom dem boksen
+  dekker, og at det bare skjer i steg 14 og 17 ved 768 px høyde.
+- **G9:** en ring rundt noe i en boks som ruller sidelengs, går bare rundt
+  det som synes i boksen; synes ingenting av den store ringen, ringes
+  tabellen. Ringene går aldri utenfor kanten av vinduet sidelengs, og de
+  tegnes på nytt når tabellen rulles.
+- **G10:** boksen får fokus tilbake når hjelpen i steg 3 er åpnet og når den
+  er lukket.
+- **G11:** steg 3 setter klassen `omvisning-hjelpen`, og `stil.css` legger
+  hjelpen til venstre også når «Mine notater» er åpent til høyre.
+- **G12:** testene for `fortsett`, `paaSiden` og starten (den nye rene
+  funksjonen `OMVISNING.startHer`), for at omvisningen åpner seg selv og
+  huskes, for sorteringen etter «Lukk», Esc, «Neste» og «Tilbake» i steg 8,
+  for steg 3 med «Tilbake», «Lukk» og Esc og brukerens eget valg, og for at
+  merkene i boksen treffer siden. Hvor omvisningen går, fanges i testene
+  gjennom `window.omvisningGaa`, som `window.omvisningAdressen`. To merker
+  har ikke noe å fylle med i demoen og står som unntak i testen (steg 9,
+  «Laget av KI», fordi teksten er skrevet for hånd, og steg 17, en dag i
+  ettertid). De fem testene i `tests/test_demoen_med_18_8_35.py` er satt
+  tilbake som de sto før 8.37c.
+
+**Testene.** 38 nye (19 uten nettleser og 19 i nettleseren), vernene for G2,
+G8 og G10 i `test_ringene_og_knappene`, de nye ordene i steg 15 og 17 i
+`ORDRETT`, og de fem testene fra 8.35 (10 med parametrene) satt tilbake. Mot
+koden fra før (testene i `d1c69e64`, koden fra `1e3055d4`) feilet 18 av de 38
+nye, de to delene av `test_ringene_og_knappene` med steg 1–7, og
+`ORDRETT` for steg 15 og 17. G2 og G8 krevde ingen endring i koden; testene
+vokter at det holder. Kjørt lokalt 09.12 kl. 01:42–02:42, én pytest om
+gangen: storyfila, den nye fila og 8.35 173 bestått; nettlesertestene 12 og
+19 bestått; vernene og avtrykkene 498 bestått og 4 som feilet på avtrykkene
+og ble regnet ut på nytt (19 bestått etterpå); testene som leser dokumentene
+524 bestått; `test_app`, hjelpefeltet, panelet, innstillingene,
+børsometeret og demoen 756 bestått. En kjøring av `--dokumentene` (4064
+tester) ble stoppet etter 5 % fordi den tok for lang tid, og de modulene som
+leser dokumentene som er endret, ble kjørt for seg i stedet.
