@@ -1,0 +1,179 @@
+"""Story 8.37c: rettingene etter gruppens svar 09.12 kl. 01:35 på G1–G12,
+gjennomgangen av PR 1 (spec-8-37c-omvisningen.md).
+
+Her står det som prøves uten nettleser: sidene fra Flasks testklient og de
+rene funksjonene i skriptet med Node. Ringene, fokuset, tastene og
+lagringen prøves i test_omvisningen_8_37c_nettleser_svarene.py. Testbasene
+ligger i tmp_path (conftest.py, regel 22), og ingen test gjør nettkall (AD-8).
+"""
+
+import json
+import shutil
+import subprocess
+from pathlib import Path
+
+import pytest
+
+import app as app_modul
+import omvisning
+from signalberegning import STANDARD
+from test_omvisningen_8_37c import _eksempel, _klient, dataene, demomal, klient, steget, tekst  # noqa: F401
+from test_raadordene_9_12 import raadene
+
+ROT = Path(__file__).resolve().parents[1]
+SKRIPTET = ROT / "src" / "static" / "hjelp.js"
+NODE = shutil.which("node")
+
+SIDENE = ["/", "/min-liste?vis=alle", "/boersometer", "/folg", "/innstillinger"]
+
+
+class TestG1UtenAksjer:
+    """Svaret på G1 og AKF13: uten aksjer i basen står verken omvisningen
+    eller «Omvisning», så den ikke åpner seg selv med tomme bokser og bruker
+    opp den første gangen."""
+
+    @pytest.mark.parametrize("adresse", SIDENE)
+    def test_tom_base(self, monkeypatch, adresse):
+        """Ville feilet hvis en side uten aksjer i basen hadde stegene eller
+        knappen (BL1, ECH1: tom base før den første hentingen)."""
+        monkeypatch.delenv(app_modul.I_DEMO, raising=False)
+        side = _klient(monkeypatch).get(adresse).data.decode("utf-8")
+        assert 'id="omvisning"' not in side and "omvisning-start" not in side, adresse
+
+    def test_demoen_uten_demobasen(self, monkeypatch):
+        """Ville feilet hvis oversikten i demoen uten demobasen hadde stegene."""
+        monkeypatch.setenv(app_modul.I_DEMO, "1")
+        side = _klient(monkeypatch).get("/").data.decode("utf-8")
+        assert 'id="omvisning"' not in side and "omvisning-start" not in side
+
+    def test_basefeil(self):
+        """Gjennomgangen av rettingene (ECH9): ville feilet hvis en side som
+        ikke får lest basen, hadde omvisningen."""
+        from flask import g
+
+        with app_modul.app.test_request_context("/boersometer"):
+            g.basefeil = "OperationalError"
+            assert app_modul._omvisningen()["omvisning"] is None
+
+    @pytest.mark.parametrize("adresse", SIDENE)
+    def test_med_aksjer_staar_knappen(self, klient, adresse):  # noqa: F811
+        """Vokter: ville feilet hvis rettingen tok knappen bort også når
+        basen har aksjer."""
+        side = klient.get(adresse).data.decode("utf-8")
+        assert 'id="omvisning"' in side and 'class="sideknapp omvisning-start" hidden' in side, adresse
+
+
+class TestTekstene:
+    def test_g5_gul_kant_er_3_av_3(self, klient):  # noqa: F811
+        """Svaret på G5: kanten står bare ved 3 av 3. Ville feilet hvis steg
+        17 sa at kanten betyr at dagen skilte seg ut, eller kanten sto ved
+        andre dager enn 3 av 3."""
+        oversikten = klient.get("/").data.decode("utf-8")
+        side = klient.get(dataene(oversikten)["aksjen"]).data.decode("utf-8")
+        sytten = tekst(steget(side, 17)["html"])
+        assert "Gul kant: 3 av 3 den dagen." in sytten and "Gul kant: dagen skilte seg ut" not in sytten
+        malen = (ROT / "src" / "templates" / "aksje.html").read_text(encoding="utf-8")
+        assert "{% elif dag.vurdering and dag.vurdering.styrke == antall_sjekker %} alle{% endif %}" in malen
+        stilen = (ROT / "src" / "static" / "stil.css").read_text(encoding="utf-8")
+        assert "li.dag.alle { box-shadow: inset 4px 0 0 var(--oransje); }" in stilen
+
+    def test_g6_eksempelnotatet_er_brukerens_ord(self):
+        """Svaret på G6: eksempelnotatet i steg 20 står som gruppen skrev det."""
+        html_ = str(omvisning._innhold(20, STANDARD, True, _eksempel(), 2026, 15))
+        assert '<p class="notattekst">Skilte seg ikke ut, men vil følge med.</p>' in html_
+
+    def test_th5_klassene_i_unntakene_staar_i_malene(self):
+        """Gjennomgangen av rettingene (TH5): merkene testen for TH7 godtar at
+        mangler i testbasene («Laget av KI» om dagen og en dag i ettertid),
+        står i malene. Ville feilet hvis en av klassene fikk nytt navn."""
+        maler = ROT / "src" / "templates"
+        oversikten = (maler / "index.html").read_text(encoding="utf-8")
+        aksjen = (maler / "aksje.html").read_text(encoding="utf-8")
+        boersdagen = oversikten.split('id="boersdagen-kort-fortalt"', 1)[1].split("</section>", 1)[0]
+        assert "merke-ki" in boersdagen
+        assert 'id="signalet-dag-for-dag"' in aksjen and "{% if dag.ettertid %} ettertid{% endif %}" in aksjen
+
+    def test_g7_foer_musa_over_grafen(self, klient):  # noqa: F811
+        """Svaret på G7: steg 15 sier «Før musa over grafen for å se tallene
+        hver dag.», og rådordtesten stopper den ikke."""
+        setningen = "Før musa over grafen for å se tallene hver dag."
+        assert raadene(setningen) == []
+        oversikten = klient.get("/").data.decode("utf-8")
+        femten = tekst(steget(klient.get(dataene(oversikten)["aksjen"]).data.decode("utf-8"), 15)["html"])
+        assert femten.endswith(setningen) and "Pek på grafen" not in femten
+
+
+@pytest.mark.skipif(NODE is None, reason="Node finnes ikke på maskinen")
+class TestSkriptetMedNode:
+    def _kjoer(self, uttrykk: str):
+        kode = f"const o = require({json.dumps(str(SKRIPTET))}); console.log(JSON.stringify({uttrykk}));"
+        svar = subprocess.run([NODE, "-e", kode], capture_output=True, text=True, timeout=60)
+        assert svar.returncode == 0, svar.stderr
+        return json.loads(svar.stdout)
+
+    STEG = (
+        '[{"nr":1,"side":"oversikt","adresse":"/","anker":[]},{"nr":2,"side":"oversikt","adresse":"/","anker":["a"]},'
+        '{"nr":8,"side":"oversikt","adresse":"/?sorter=endring&orden=synkende","anker":[]},'
+        '{"nr":9,"side":"oversikt","adresse":"/","anker":["b"]},{"nr":13,"side":"aksje","adresse":"","anker":["c"]}]'
+    )
+    UTEN_B = "(s) => !s.anker.includes('b')"
+
+    def test_g3_stegene_som_mangler_paa_siden(self):
+        """Svaret på G3: ville feilet hvis et steg her uten det det ringer,
+        ikke ble funnet, eller et steg på en annen side eller adresse ble
+        regnet som manglende."""
+        assert self._kjoer(f"o.mangler({self.STEG}, 'oversikt', '/', {self.UTEN_B})") == [9]
+        assert self._kjoer(f"o.mangler({self.STEG}, 'oversikt', '/?sorter=endring&orden=synkende', () => false)") == [8]
+        assert self._kjoer(f"o.mangler({self.STEG}, 'aksje', '/aksje/X', {self.UTEN_B})") == []
+
+    def test_g3_telleren_hopper_ikke_over_et_tall(self):
+        """Svaret på G3: telleren trekker fra stegene den får i hopp, også dem
+        som manglet på siden sin. Gjennomgangen av rettingene (TH4): teller er
+        ikke endret av rettingen og vokter bare dette; at stegene som manglet,
+        kommer med, prøves i test_g3_stegene_som_mangler_paa_siden og i
+        nettleseren (test_g3_telleren_teller_bare_stegene_som_vises)."""
+        assert self._kjoer(f"o.teller({self.STEG}, 4, [9])") == "Steg 4 av 4"
+        assert self._kjoer(f"o.teller({self.STEG}, 4, [])") == "Steg 5 av 5"
+
+    def test_ech5_et_steg_som_finnes_igjen_telles(self):
+        """Gjennomgangen av rettingene (ECH5): ville feilet hvis et steg som
+        manglet på siden, men finnes nå, ble stående som manglende, så
+        telleren viste «Steg 0 av N»."""
+        naa = "(s) => s.nr !== 2"
+        assert self._kjoer(f"o.oppdaterMangler([9, 2], {self.STEG}, 'oversikt', '/', {naa})") == [2]
+        assert self._kjoer(f"o.oppdaterMangler([], {self.STEG}, 'oversikt', '/', {self.UTEN_B})") == [9]
+        assert self._kjoer(f"o.oppdaterMangler([9], {self.STEG}, 'aksje', '/aksje/X', () => true)") == [9]
+
+    def test_th3_fortsett(self):
+        """G12 (TH3): ville feilet hvis omvisningen fortsatte på en side
+        brukeren gikk til selv, med en gammel eller ødelagt tilstand, eller
+        mistet retningen."""
+        tilstand = json.dumps(json.dumps({"i": 2, "retning": -1, "adresse": "/"}))
+        assert self._kjoer(f"o.fortsett({tilstand}, '/', 5)") == {"i": 2, "retning": -1}
+        assert self._kjoer(f"o.fortsett({tilstand}, '/?vis=min', 5)") is None
+        assert self._kjoer(f"o.fortsett({tilstand}, '/', 2)") is None
+        for gal in ('"x"', '"null"', '"[]"', json.dumps(json.dumps({"i": -1, "retning": 1, "adresse": "/"}))):
+            assert self._kjoer(f"o.fortsett({gal}, '/', 5)") is None, gal
+        halv = json.dumps(json.dumps({"i": 1.5, "retning": 1, "adresse": "/"}))
+        assert self._kjoer(f"o.fortsett({halv}, '/', 5)") is None
+        annen = json.dumps(json.dumps({"i": 1, "retning": 7, "adresse": "/"}))
+        assert self._kjoer(f"o.fortsett({annen}, '/', 5)") == {"i": 1, "retning": 1}
+
+    def test_th3_paa_siden(self):
+        """G12 (TH3): ville feilet hvis en feilside med samme adresse, eller
+        et steg som ikke finnes, ble regnet som siden steget står på."""
+        assert self._kjoer(f"o.paaSiden({self.STEG}, 0, 'oversikt')") is True
+        assert self._kjoer(f"o.paaSiden({self.STEG}, 4, 'oversikt')") is False
+        assert self._kjoer(f"o.paaSiden({self.STEG}, 9, 'oversikt')") is False
+
+    def test_th3_starten_er_oversikten_uten_valg(self):
+        """G12 (TH3, spørsmål 18): ville feilet hvis omvisningen startet på
+        oversikten med et valg, så steg 2 og 5 viste en filtrert tabell."""
+        assert self._kjoer("o.startHer('oversikt', '/')") is True
+        for side, her in (
+            ("oversikt", "/?vis=min"),
+            ("oversikt", "/?sorter=endring&orden=synkende"),
+            ("aksje", "/aksje/X"),
+            ("min_liste", "/"),
+        ):
+            assert self._kjoer(f"o.startHer({json.dumps(side)}, {json.dumps(her)})") is False, (side, her)

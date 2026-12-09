@@ -2,7 +2,7 @@
 title: 'Story 8.37: Ombyggingen av notatene'
 type: 'feature'
 created: '2026-12-07'
-updated: '2026-12-08T15:40'
+updated: '2026-12-08T22:49'
 status: 'in-progress'
 route: 'dispatch'
 baseline_commit: '947eaed5'
@@ -78,6 +78,9 @@ Der de to spriker, gjelder svaret kl. 00:48.
 Rådet anbefalte svarene, står det i instruksjonen. Datoen for svarene
 kl. 23:27, 23:28, 23:30 og 23:36 står ikke i instruksjonen; de står etter
 svaret 05.12 kl. 23:24.
+
+*Rettet 2026-12-08 (story 8.37c, beskjeden 08.12 kl. 16:15):* G10 og G11 er erstattet av den nye omvisningen i sju deler, steg 20 og 26
+i `spec-8-37c-omvisningen.md`. Tekstene i G10 og G11 gjelder ikke lenger.
 
 **Bildet `notatkort-forslag.png` (A) er ikke funnet.** Instruksjonen viser til
 det for G6. Det ligger ikke i scratchpad, og `git ls-files` har ingen fil med
@@ -406,6 +409,10 @@ av gjennomgangen av hoppene i story 8.36):*
 26. Steget «Notatene» på aksjesiden har teksten (fast): «Skriv ned hva du
     tenker om aksjen. Kom tilbake senere, så ser du hva som skjedde etterpå.»
 27. Med bryteren «Notater» av er stegene om notatene borte, som i dag.
+
+*Rettet 2026-12-08 (story 8.37c, beskjeden 08.12 kl. 16:15):* akseptkriterium 24–27 er erstattet av akseptkriteriene i
+`spec-8-37c-omvisningen.md`. Steget om notatene i den nye omvisningen er
+borte med «Notater» av (spørsmål 5 der).
 
 ### Migreringen
 
@@ -795,11 +802,16 @@ besvart.
     tillegget fra i dag etter siste setning: «… bare på denne maskinen, i
     demoen til den startes på nytt.»
     *Svar 07.12 kl. 10:49:* forslaget er godtatt.
+    *Rettet 2026-12-08 (story 8.37c, beskjeden 08.12 kl. 16:15):* gjelder ikke lenger. «Vis meg rundt» er tatt bort, og
+    steg 26 i den nye omvisningen har sin egen tekst og regel (spørsmål 6 i
+    `spec-8-37c-omvisningen.md`).
 16. **Steget «Notatene» i Min liste. (lav)** Svaret kl. 00:48 gir teksten
     for steget på aksjesiden, ikke for det i Min liste. *Forslag:* «Alle
     notatene dine, ett kort per aksje. Under hvert står hva aksjen og
     hovedindeksen gjorde etterpå, og signalet nå.»
     *Svar 07.12 kl. 10:49:* forslaget er ikke godtatt. Se «Svarene 07.12 kl. 10:49» og spørsmål 22.
+    *Rettet 2026-12-08 (story 8.37c, beskjeden 08.12 kl. 16:15):* steget «Notatene» i Min liste finnes ikke i den nye
+    omvisningen (10b).
 17. **Oppgave E i `docs/brukertest.md`. (lav)** Oppgaven er «Skriv et notat
     og et tenkt kjøp på en aksje.», og den passer ikke etter ombyggingen.
     Testen er tatt, så raden er historikk. *Forslag:* raden og svarene står
@@ -848,6 +860,12 @@ besvart.
     ingenting i 8.37c på svaret, og spørsmål 15 og 16 står åpne for den
     delen. 8.37a og 8.37b rører ikke stegene i omvisningen utover det som
     følger av at tenkt kjøp er borte.
+    *Lagt til 2026-12-08 (beskjeden kl. 16:15 i `docs/ai-prompts/2026-12-08.md`):*
+    løst. «De sju delene er den nye omvisningen og erstatter G10 og G11, slik
+    at spørsmål 22 er løst.» Den nye omvisningen står i delene 1–6 og 10b i
+    samme dagsfil, og 8.37c har nå egen spesifikasjon,
+    `spec-8-37c-omvisningen.md`. Spørsmål 15 og 16, G10, G11 og
+    akseptkriterium 24–27 får Rettet-linjer når 8.37c bygges.
 27. **Hvor brukeren lander etter «Slett», når kortet er borte. (lav, hører
     til 8.37b)** Lagt til 07.12 etter svaret kl. 18:15, som sier at «Slett»
     og «Legg til» lander ved kortet (akseptkriterium 29). Etter «Slett»
@@ -885,6 +903,10 @@ som en linje ved spørsmålet over.
 | 8.37a | A og H under «Det som gjøres», akseptkriteriene 20–23, FR-209 som i spørsmål 13, hjelpen, rådordene, linja i `docs/brukertest.md` (spørsmål 17), og i demoen at de tenkte kjøpene ikke skrives og at teksten som nevner et tenkt kjøp, byttes (første del av spørsmål 18). Ingen migrering og ingen ny tabell. Tabellen `tenkt_kjoep`, radene og triggeren `notat_slett_tenkt_kjoep` står urørt; triggeren fjernes i 0017, i 8.37b. Bildene i `docs/appen/` tas ikke; de tas til slutt. | Bygges på grenen `story-8-37a-tenkt-kjoep-og-salg-tas-bort` |
 | 8.37b | B–F, akseptkriteriene 1–19 og 28, migreringen 0017, FR-208, prøvekjøringen i spørsmål 5, demoen med ett kort med en linje, og regel 22 (spørsmål 14). Lagt til 07.12 etter svarene kl. 18:15 og 22:29: akseptkriteriene 29, 30 og 31 | Ikke startet |
 | 8.37c | G, akseptkriteriene 24–27 | Ikke startet; venter på svaret på spørsmål 22 |
+
+*Lagt til 2026-12-08:* spørsmål 22 er løst av beskjeden kl. 16:15. 8.37c er nå
+hele omvisningen og har egen spesifikasjon, `spec-8-37c-omvisningen.md`, som
+erstatter G og akseptkriteriene 24–27 her.
 
 ## Grenser
 

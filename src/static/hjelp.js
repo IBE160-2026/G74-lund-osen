@@ -193,19 +193,18 @@
 })();
 
 
-// Story 8.25 (gruppens svar 10.11 kl. 22:59): «Spill av omvisningen» ved «Vis
-// meg rundt». Omvisningen går gjennom sidene i fast rekkefølge, ett steg om
-// gangen, med de samme tekstene som «Vis meg rundt» (hjelpetekster.py).
-// Stegene står som data i rammen (id-en omvisning), så siden har ett skript.
+// Story 8.37c: omvisningen (gruppens tekst i sju deler, dagsfila 08.12, og
+// svarene kl. 16:55, 17:44, 21:43 og 22:20 i spec-8-37c-omvisningen.md).
+// Den erstatter de to knappene for omvisningen og tilbudet første gang (8.9,
+// 8.25 og 8.26). Stegene står som data i rammen (id-en omvisning), med teksten
+// for stegene på siden som vises (omvisning.py). Boksen står fast nede til
+// høyre, og knappene står på samme sted i alle steg. Ringene tegnes over
+// siden, og siden rulles så det ringede ikke ligger under boksen (del 6).
 // Hvor omvisningen er, står i sessionStorage, så den følger med fra side til
-// side. At tilbudet første gang er besvart, står i localStorage i nettleseren
-// (spørsmål 3 i spec-8-25-spill-av-omvisningen.md), så det trengs ingen
-// migrasjon. Uten skriptet står lista fra 8.9 som før.
+// side. At den har åpnet seg selv første gang, står i localStorage, så det
+// trengs ingen migrasjon. Avgjørelsene står her som rene funksjoner, så
+// testene kan kjøre dem med Node.
 const OMVISNING = {
-  // Sidene i fast rekkefølge, og adressen til hver. Aksjesiden er den første
-  // aksjen i tabellen på oversikten, som omvisningen leser der. «Følg en
-  // aksje» etter Min liste (svaret 11.11 kl. 14:33, spørsmål 7).
-  SIDENE: ["oversikt", "aksje", "boersometer", "min_liste", "folg", "innstillinger"],
   ADRESSE: {
     oversikt: "/",
     boersometer: "/boersometer",
@@ -213,52 +212,86 @@ const OMVISNING = {
     folg: "/folg",
     innstillinger: "/innstillinger",
   },
-  STEGET: "ose-omvisning", // sessionStorage: indeksen til steget
+  STEGET: "ose-omvisning", // sessionStorage: steget, retningen og adressen
   AKSJEN: "ose-omvisning-aksje", // sessionStorage: adressen til aksjesiden
-  SVARET: "ose-omvisning-svar", // localStorage: tilbudet første gang er besvart
+  HOPP: "ose-omvisning-hopp", // sessionStorage: stegene som hoppes over
+  MANGLER: "ose-omvisning-mangler", // sessionStorage: steg som manglet på siden sin
+  VIST: "ose-omvisning-vist", // localStorage: har åpnet seg selv én gang
+  BRED: 1056, // fra denne bredden står hjelpen og panelet i kanten
+  LUFT: 8, // ringen står så langt utenfor det ringede
+
+  // Om steget hoppes over: nummeret står i hopp.
+  hoppes(s, hopp) {
+    return Array.isArray(hopp) && hopp.includes(s.nr);
+  },
+
+  // Adressen et steg står på: stegets egen, aksjesiden fra oversikten, eller
+  // investorsiden for den samme aksjen (steg 19). null når den ikke er kjent.
+  adresse(s, aksjen) {
+    if (s.adresse) return s.adresse;
+    if (s.side === "aksje") return aksjen || null;
+    if (s.side === "investorside") {
+      const symbol = (aksjen || "").replace(/^\/aksje\//, "").split(/[?#]/)[0];
+      return symbol ? "/investorside/" + encodeURIComponent(symbol) : null;
+    }
+    return OMVISNING.ADRESSE[s.side] || null;
+  },
+
+  // Om steget kan vises her uten å gå til en annen side: samme side, og
+  // samme adresse når steget har en (steg 8 er oversikten sortert).
+  her(s, side, her) {
+    return s.side === side && (!s.adresse || s.adresse === her);
+  },
 
   // Indeksen til steget man kommer til fra i i retningen (1 eller -1). Et
-  // steg på denne siden uten delen det peker på, hoppes over; et steg på en
-  // annen side kan ikke sjekkes her, så det gis tilbake. -1 når det ikke er
-  // flere steg.
-  nesteSteg(steg, i, retning, side, finnes) {
+  // steg i hopp, og et steg her uten det det ringer, hoppes over; et steg på
+  // en annen side kan ikke sjekkes her, så det gis tilbake. -1 når det ikke
+  // er flere steg.
+  nesteSteg(steg, i, retning, side, her, finnes, hopp) {
     for (let j = i; j >= 0 && j < steg.length; j += retning) {
-      if (steg[j].side !== side || finnes(steg[j].anker)) return j;
+      const s = steg[j];
+      if (OMVISNING.hoppes(s, hopp)) continue;
+      if (!OMVISNING.her(s, side, her) || finnes(s)) return j;
     }
     return -1;
   },
 
-  // Adressen til en side, eller null når aksjesiden ikke er kjent.
-  adresse(side, aksjen) {
-    if (side === "aksje") return aksjen || null;
-    return OMVISNING.ADRESSE[side] || null;
+  // Svaret 09.12 kl. 01:35 på G3: stegene her som mangler det de ringer.
+  // Skriptet husker dem resten av omvisningen, så telleren ikke teller dem,
+  // heller ikke på neste side.
+  mangler(steg, side, her, finnes) {
+    return steg.filter((s) => OMVISNING.her(s, side, her) && !finnes(s)).map((s) => s.nr);
+  },
+  // Lista over stegene som mangler, etter siden her: stegene her som mangler
+  // nå, legges til, og stegene her som finnes nå, tas ut, så et steg som har
+  // kommet til, telles igjen (gjennomgangen av rettingene, ECH5: ellers «Steg 0
+  // av N»). Stegene på andre sider står som de var.
+  oppdaterMangler(naa, steg, side, her, finnes) {
+    const herNaa = steg.filter((s) => OMVISNING.her(s, side, her)).map((s) => s.nr);
+    const mangler = OMVISNING.mangler(steg, side, her, finnes);
+    return [...naa.filter((nr) => !herNaa.includes(nr)), ...mangler];
   },
 
-  // Adressen omvisningen må starte på, eller null når den kan starte her.
-  // Flettingen av 8.23 (gjennomgangen 11.11, ECH1-ECH3): oversikten med
-  // ?vis=min eller et filter viser ikke hele tabellen, og med en tom Min liste
-  // står ingen aksjer der. Da går omvisningen først til oversikten uten valg,
-  // så stegene merker tabellen og aksjesiden er den første aksjen i den.
-  startAdresse(side, her) {
-    const oversikten = OMVISNING.ADRESSE.oversikt;
-    return side === "oversikt" && her !== oversikten ? oversikten : null;
+  // «Steg 3 av 21»: nummeret blant stegene som vises (spørsmål 3), så
+  // telleren er antallet steg i versjonen når alt finnes. hopp er stegene
+  // eksempelet hopper over og stegene som manglet på siden sin (G3).
+  teller(steg, j, hopp) {
+    const vises = steg.filter((s) => !OMVISNING.hoppes(s, hopp));
+    const nr = vises.indexOf(steg[j]) + 1;
+    return `Steg ${nr} av ${vises.length}`;
   },
 
-  // «Steg 3 av 18»: nummeret i hele omvisningen.
-  teller(i, antall) {
-    return `Steg ${i + 1} av ${antall}`;
-  },
-
-  // Tilstanden som lagres når omvisningen går til en side: steget, retningen
-  // og adressen den selv gikk til (gjennomgangen av 8.25, BH1, BH2, ECH1-ECH3).
+  // Tilstanden som lagres når omvisningen går til en side.
   tilstand(i, retning, adresse) {
     return JSON.stringify({ i, retning, adresse });
   },
 
   // Om omvisningen skal fortsette på siden med adressen her: bare når siden
-  // er den omvisningen selv gikk til, så en lenke, nettleserens Tilbake eller
-  // en feilside lukker den i stedet for å sende brukeren videre. Gir
-  // {i, retning} eller null.
+  // er den omvisningen selv gikk til, så en lenke eller nettleserens Tilbake
+  // lukker den. En side som ikke får lest basen, har ingen omvisning, og
+  // tilstanden står, så omvisningen fortsetter på steget etter F5 når basen
+  // virker igjen (gjennomgangen av rettingene, ECH9). Gir {i, retning} eller
+  // null.
   fortsett(lagret, her, antall) {
     let t;
     try {
@@ -271,70 +304,79 @@ const OMVISNING = {
     return { i: t.i, retning: t.retning === -1 ? -1 : 1 };
   },
 
-  // Om «Tilbake» virker og om «Neste» heter «Ferdig» ved steg j
-  // (gjennomgangen, BH3, ECH4): bare når det finnes et steg i den retningen.
-  knappene(steg, j, side, finnes) {
+  // Om «Tilbake» virker, og om steget er det siste («Ferdig» på Nestes plass).
+  knappene(steg, j, side, her, finnes, hopp) {
     return {
-      tilbake: OMVISNING.nesteSteg(steg, j - 1, -1, side, finnes) >= 0,
-      ferdig: OMVISNING.nesteSteg(steg, j + 1, 1, side, finnes) < 0,
+      tilbake: OMVISNING.nesteSteg(steg, j - 1, -1, side, her, finnes, hopp) >= 0,
+      ferdig: OMVISNING.nesteSteg(steg, j + 1, 1, side, her, finnes, hopp) < 0,
     };
   },
 
-  // Esc lukker omvisningen, men ikke når et hjelpevindu er åpent: da lukker
-  // Esc vinduet først (gjennomgangen, BH9).
-  skalLukke(tast, vinduAapent) {
-    return tast === "Escape" && !vinduAapent;
+  // Esc lukker omvisningen, men ikke når et hjelpevindu er åpent og ikke i
+  // steg 3, der omvisningen selv har åpnet hjelpen: da lukker Esc begge.
+  skalLukke(tast, vinduAapent, omvisningensVindu) {
+    return tast === "Escape" && (!vinduAapent || omvisningensVindu);
   },
 
-  // Om steget i hører til siden (gjennomgangen av «Følg en aksje», ECH1):
-  // en feilside på samme adresse, som når basen ikke kan åpnes, har et annet
-  // navn, og da lukkes omvisningen i stedet for å laste siden på nytt.
+  // Om steget i hører til siden: en annen side på samme adresse har et annet
+  // navn, og da lukkes omvisningen i stedet for å laste siden på nytt. (En
+  // side med basefeil har ingen omvisning, se fortsett.)
   paaSiden(steg, i, side) {
     return Boolean(steg[i]) && steg[i].side === side;
   },
 
-  // Story 8.26 (svaret 11.11 kl. 16:58): «Vis meg rundt» bruker den samme
-  // boksen, bare med stegene for siden man står på. De får sidenavnet SIDEN,
-  // så et steg uten delen hoppes over som i omvisningen, og ingen går til en
-  // annen side.
-  SIDEN: "siden",
-  sidensSteg(liste) {
-    if (!Array.isArray(liste)) return [];
-    return liste.map((s) => ({ side: OMVISNING.SIDEN, anker: s.anker, tittel: s.tittel, tekst: s.tekst, ogsaa: s.ogsaa }));
+  // Del 1, steg 2: omvisningen åpner seg selv første gang, bare på
+  // oversikten (spørsmål 20), og valget huskes i nettleseren.
+  skalAapneSelv(side, vist, iGang) {
+    return side === "oversikt" && vist === null && !iGang;
   },
 
-  // Tilbudet første gang: bare på oversikten, og bare før det er besvart.
-  skalTilby(side, svar) {
-    return side === "oversikt" && svar === null;
+  // Spørsmål 18: omvisningen starter på oversikten uten valg. Står siden et
+  // annet sted, eller med et valg (/?vis=min, en sortering), går den dit
+  // først (gjennomgangen av PR 1, TH3).
+  startHer(side, her) {
+    return side === "oversikt" && her === OMVISNING.ADRESSE.oversikt;
   },
 
-  // Story 8.26 (tillegg 21, gruppens svar 12.11 kl. 09:58, «Brukerutfall» i
-  // §7 i PRD-en): tilbudet starter «Vis meg rundt» for oversikten, ikke hele
-  // hele omvisningen, så en ny bruker kommer fort til en aksje selv.
-  TILBUDET: "Første gang her? «Vis meg rundt» viser deg denne siden, ett steg om gangen.",
-
-  // Linja på det siste steget i «Vis meg rundt» på oversikten, og hvor
-  // «Ferdig» går: til det første navnet under «Skilte seg ut», eller til
-  // tabellen når ingen aksje står der (en annen dag, en sortering, ingen med
-  // 2 av 3). null på de andre sidene og i hele omvisningen, som går videre
-  // til aksjesiden selv.
-  videre(side, bareSiden, harNavn) {
-    if (side !== "oversikt" || !bareSiden) return null;
-    if (harNavn) {
-      return { linje: "Klikk så et navn under «Skilte seg ut» for å se hvorfor aksjen skilte seg ut.", maal: "ut" };
-    }
-    return { linje: "Klikk så et navn i tabellen for å se sjekkene for aksjen.", maal: "tabellen" };
+  // Rutene: { top, bottom, left, right } i vinduet.
+  samlet(ruter) {
+    const ekte = ruter.filter((r) => r && r.right > r.left && r.bottom > r.top);
+    if (!ekte.length) return null;
+    return {
+      top: Math.min(...ekte.map((r) => r.top)),
+      bottom: Math.max(...ekte.map((r) => r.bottom)),
+      left: Math.min(...ekte.map((r) => r.left)),
+      right: Math.max(...ekte.map((r) => r.right)),
+    };
+  },
+  dekker(a, b) {
+    return Boolean(a && b) && a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+  },
+  flyttet(r, dy) {
+    return r && { top: r.top - dy, bottom: r.bottom - dy, left: r.left, right: r.right };
   },
 
-  // Story 9.18 (HE18, funnet av gruppen 17.11 kl. 13:32): omvisningen blar
-  // bare når det merkede ikke synes helt i vinduet, med rammen rundt, som
-  // står 7 px utenfor (LUFT). Før blar den ved hvert steg, og ved linja
-  // «Oppdatert …» hoppet siden et hakk ned, så stripa forsvant. Er det
-  // merkede høyere eller bredere enn vinduet, blar den som før.
-  LUFT: 8,
-  maaBla(rute, hoeyde, bredde) {
+  // Regelen for ringene (del 6, gruppen 07.12 kl. 17:55): siden rulles så
+  // det ringede står et stykke ned, med sammenhengen over synlig, og lenger,
+  // til det ringede står øverst, bare når boksen ellers dekker ringen. En
+  // stor ring rundt mer enn vinduet kan gå under boksen nederst; de små
+  // ringene aldri. Gir hvor mye siden skal rulles (0: ingen rulling).
+  rulling(stor, smaa, boks, hoeyde) {
     const l = OMVISNING.LUFT;
-    return rute.top - l < 0 || rute.bottom + l > hoeyde || rute.left - l < 0 || rute.right + l > bredde;
+    const alle = OMVISNING.samlet([stor, ...smaa]);
+    if (!alle) return 0;
+    // Den store ringen teller med bare når den får plass over boksen.
+    const maaFri = (dy) => {
+      const liten = smaa.some((r) => OMVISNING.dekker(OMVISNING.flyttet(r, dy), boks));
+      const plass = stor && stor.bottom - stor.top + 2 * l <= boks.top - 2 * l;
+      return liten || (plass && OMVISNING.dekker(OMVISNING.flyttet(stor, dy), boks));
+    };
+    const synlig = alle.top - l >= 0 && alle.bottom + l <= hoeyde;
+    if (synlig && !maaFri(0)) return 0;
+    const stykkeNed = Math.round(Math.min(hoeyde * 0.2, 160));
+    let dy = alle.top - l - stykkeNed;
+    if (maaFri(dy)) dy = alle.top - l - 16;
+    return dy;
   },
 };
 
@@ -441,96 +483,396 @@ if (typeof module === "object" && module.exports) {
     return;
   }
   if (!Array.isArray(steg) || steg.length === 0) return;
+  const O = OMVISNING;
   const SIDE = data.dataset.side;
-  // Story 8.26: stegene boksen går gjennom, og siden de hører til. Hele
-  // omvisningen, eller bare siden med «Vis meg rundt».
-  let aktive = steg;
-  let stedet = SIDE;
+  const rot = document.documentElement;
   let boksen = null;
-  let merket = null;
-  // Story 8.19 (spørsmål 8): en del til som merkes med steget, som linja
-  // bak «Oppdatert» i den ekte versjonen.
-  let ogsaaMerket = null;
+  let ringene = [];
+  let naa = -1; // steget som vises
   let fokusFoer = null;
+  let hjelpen = null; // { felt, venstre } når steg 3 har åpnet hjelpen
+  let fokusEtter = null; // det som får fokus når omvisningen er lukket
 
-  function les(lager, noekkel) {
+  // Gjennomgangen av PR 1 (ECH7): er lagringen blokkert, kaster allerede
+  // oppslaget av localStorage og sessionStorage, så navnet slås opp i try.
+  // Det som skrives, huskes også i minnet for siden.
+  const minnet = {};
+  function lagret(navn) {
     try {
-      return lager.getItem(noekkel);
+      return window[navn];
     } catch {
       return null;
     }
   }
-  function skriv(lager, noekkel, verdi) {
+  function les(navn, noekkel) {
     try {
-      if (verdi === null) lager.removeItem(noekkel);
-      else lager.setItem(noekkel, verdi);
+      const v = lagret(navn).getItem(noekkel);
+      return v === null && navn + noekkel in minnet ? minnet[navn + noekkel] : v;
+    } catch {
+      return navn + noekkel in minnet ? minnet[navn + noekkel] : null;
+    }
+  }
+  function skriv(navn, noekkel, verdi) {
+    minnet[navn + noekkel] = verdi;
+    try {
+      if (verdi === null) lagret(navn).removeItem(noekkel);
+      else lagret(navn).setItem(noekkel, verdi);
     } catch {
       // Lagringen er slått av: omvisningen virker på denne siden.
     }
   }
-
-  function aksjen() {
-    if (SIDE === "oversikt") {
-      const lenke = document.querySelector('#aksjene a[href^="/aksje/"]');
-      if (lenke) skriv(sessionStorage, OMVISNING.AKSJEN, lenke.getAttribute("href"));
-    }
-    return les(sessionStorage, OMVISNING.AKSJEN);
+  // Nettlesertesten åpner sidene fra fila og sier adressen siden har i appen
+  // (tests/test_omvisningen_8_37c_nettleser.py). Ellers er det adressen.
+  function her() {
+    if (typeof window.omvisningAdressen === "string") return window.omvisningAdressen;
+    return window.location.pathname + window.location.search;
+  }
+  // Til en annen side. Nettlesertesten ser hvor omvisningen går, uten å
+  // forlate fila, gjennom window.omvisningGaa (gjennomgangen av PR 1, TH3 og
+  // TH5).
+  function gaa(adresse) {
+    if (typeof window.omvisningGaa === "function") window.omvisningGaa(adresse);
+    else window.location.href = adresse;
   }
 
-  // Story 8.26 (tillegg 18): et steg som peker på en kolonneoverskrift,
-  // merker overskriften og cellene i kolonnen i de første radene.
-  const RADENE_I_KOLONNEN = 3;
-  let kolonnen = [];
-  function merkKolonnen(th) {
+  // Oversikten sier hvilke steg eksempelet hopper over, og hvor aksjesiden
+  // er (app._omvisningen). Det huskes resten av omvisningen.
+  function lesOversikten() {
+    let hopp = null;
+    try {
+      hopp = JSON.parse(data.dataset.hopp || "null");
+    } catch {
+      hopp = null;
+    }
+    if (Array.isArray(hopp)) {
+      skriv("sessionStorage", O.HOPP, JSON.stringify(hopp));
+      if (data.dataset.aksjen) skriv("sessionStorage", O.AKSJEN, data.dataset.aksjen);
+    }
+  }
+  function hopp() {
+    try {
+      const h = JSON.parse(les("sessionStorage", O.HOPP) || "[]");
+      return Array.isArray(h) ? h : [];
+    } catch {
+      return [];
+    }
+  }
+  function aksjen() {
+    return les("sessionStorage", O.AKSJEN);
+  }
+  // Svaret 09.12 kl. 01:35 på G3: stegene som manglet på siden sin, lagt
+  // til når en side vises, så telleren bare teller stegene som vises.
+  function manglet() {
+    try {
+      const m = JSON.parse(les("sessionStorage", O.MANGLER) || "[]");
+      return Array.isArray(m) ? m : [];
+    } catch {
+      return [];
+    }
+  }
+  function merkMangler() {
+    const naa = manglet();
+    const nye = O.oppdaterMangler(naa, steg, SIDE, her(), finnes);
+    if (JSON.stringify(nye) !== JSON.stringify(naa)) skriv("sessionStorage", O.MANGLER, JSON.stringify(nye));
+  }
+
+  function elementene(velger) {
+    const foerste = velger.startsWith("1:");
+    let v = foerste ? velger.slice(2) : velger;
+    if (v.startsWith("strek:")) v = v.slice(6);
+    let funnet;
+    try {
+      funnet = Array.from(document.querySelectorAll(v));
+    } catch {
+      return [];
+    }
+    funnet = funnet.filter((el) => el.getClientRects().length > 0);
+    return foerste ? funnet.slice(0, 1) : funnet;
+  }
+  function finnes(s) {
+    if (!s.anker || !s.anker.length) return true;
+    return s.anker.some((v) => elementene(v).length > 0);
+  }
+
+  // Cellene under en kolonneoverskrift: de n første radene, eller alle.
+  function kolonnen(th, n) {
     const tabell = th.closest("table");
     const antall = th.parentElement.cells.length;
     const celler = [th];
-    // Gjennomgangen (ECH6): alle tbody-ene, ikke bare den første.
     for (const rad of tabell.querySelectorAll("tbody tr")) {
-      if (celler.length > RADENE_I_KOLONNEN) break;
-      if (rad.cells.length === antall && rad.cells[th.cellIndex].tagName === "TD") celler.push(rad.cells[th.cellIndex]);
+      if (n && celler.length > n) break;
+      if (rad.cells.length === antall && rad.cells[th.cellIndex]) celler.push(rad.cells[th.cellIndex]);
     }
-    for (const c of celler) c.classList.add("omvisning-kolonne");
-    celler[celler.length - 1].classList.add("omvisning-kolonne-siste");
     return celler;
   }
-  function fjernMerket() {
-    if (merket) merket.classList.remove("omvisning-merket");
-    merket = null;
-    if (ogsaaMerket) ogsaaMerket.classList.remove("omvisning-merket");
-    ogsaaMerket = null;
-    for (const c of kolonnen) c.classList.remove("omvisning-kolonne", "omvisning-kolonne-siste");
-    kolonnen = [];
+  function ruten(el) {
+    const r = el.getBoundingClientRect();
+    return { top: r.top, bottom: r.bottom, left: r.left, right: r.right };
+  }
+  // Svaret 09.12 kl. 01:35 på G9: på smal skjerm ruller tabellen sidelengs
+  // i boksen sin. Et element der ringes bare så langt det synes i boksen,
+  // så ringen ikke gjør siden bredere; synes det ikke, gir den null.
+  function rulleboksen(el) {
+    for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
+      if (p.scrollWidth > p.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(p).overflowX)) return p;
+    }
+    return null;
+  }
+  function synlig(el) {
+    const r = ruten(el);
+    const boks = rulleboksen(el);
+    if (!boks) return r;
+    const b = ruten(boks);
+    const left = Math.max(r.left, b.left);
+    const right = Math.min(r.right, b.right);
+    return right > left ? { ...r, left, right } : null;
+  }
+  // Den store ringen: synes ikke elementet i boksen, ringes tabellen.
+  function synligEllerTabellen(el) {
+    const boks = rulleboksen(el);
+    return synlig(el) || (boks ? ruten(boks) : null);
+  }
+  function boksrute() {
+    return boksen ? ruten(boksen) : null;
+  }
+
+  function tegnRing(r, klasse) {
+    const l = O.LUFT;
+    const ring = document.createElement("div");
+    ring.className = "omvisning-ring " + klasse;
+    ring.setAttribute("aria-hidden", "true");
+    // G9: ringen går aldri utenfor kanten av vinduet sidelengs.
+    const venstre = Math.max(r.left - l, 0);
+    const hoeyre = Math.min(r.right + l, document.documentElement.clientWidth);
+    ring.style.top = r.top + window.scrollY - l + "px";
+    ring.style.left = venstre + window.scrollX + "px";
+    ring.style.width = Math.max(hoeyre - venstre, 0) + "px";
+    ring.style.height = r.bottom - r.top + 2 * l + "px";
+    document.body.appendChild(ring);
+    ringene.push(ring);
+  }
+  function fjernRingene() {
+    for (const r of ringene) r.remove();
+    ringene = [];
+  }
+
+  // Den store ringen, de små og den gule rammen rundt en kolonne, i vinduet.
+  function maalene(s) {
+    const store = [];
+    for (const v of s.anker || []) {
+      for (const el of elementene(v)) {
+        if (el.tagName === "TH" && s.kolonnerader) store.push(...kolonnen(el, s.kolonnerader).map(synligEllerTabellen));
+        else store.push(synligEllerTabellen(el));
+      }
+    }
+    const stor = O.samlet(store);
+    let smaa = [];
+    for (const v of s.ringer || []) {
+      // Gjennomgangen av PR 1 (AKF12): steg 5 ringer streken til venstre i
+      // raden, ikke hele cellen.
+      const strek = v.replace(/^1:/, "").startsWith("strek:");
+      const ruter = elementene(v).map(synlig).filter(Boolean);
+      smaa.push(...ruter.map((r) => (strek ? { ...r, right: r.left + 6 } : r)));
+    }
+    // Steg 3: bare spørsmålstegnene som står i vinduet.
+    if (s.handling === "hjelpen") {
+      const b = boksrute();
+      smaa = smaa.filter((r) => r.top >= 0 && r.bottom <= window.innerHeight && !O.dekker(r, b));
+    }
+    const th = s.kolonne ? document.querySelector(s.kolonne) : null;
+    const kolonne = th ? O.samlet(kolonnen(th, 0).map(synlig)) : null;
+    return { stor, smaa, kolonne };
+  }
+
+  function tegnRingene(s) {
+    fjernRingene();
+    const m = maalene(s);
+    if (m.kolonne) tegnRing(m.kolonne, "kolonne-gul");
+    if (m.stor) tegnRing(m.stor, "stor");
+    // Del 6: får ikke alle de små ringene plass over boksen, ringes færre:
+    // en liten ring står aldri under boksen. Svaret 09.12 kl. 11:12 på R3
+    // (spørsmål 10): en liten ring som ikke kom i vinduet sammen med ankeret
+    // etter rullingen, tegnes heller ikke.
+    const b = boksrute();
+    for (const r of m.smaa) {
+      if (!O.dekker(r, b) && r.top >= 0 && r.bottom <= window.innerHeight) tegnRing(r, "liten");
+    }
+  }
+
+  function rull(s) {
+    const m = maalene(s);
+    const b = boksrute();
+    const stor = O.samlet([m.stor, m.kolonne].filter(Boolean));
+    const dy = O.rulling(stor, m.smaa, b, window.innerHeight);
+    if (dy) window.scrollBy({ top: dy, left: 0, behavior: "instant" });
+  }
+
+  // Merkene boksen henter fra siden: teksten i et element, en kopi av et
+  // element, og rader som bare står når elementet finnes.
+  function fyllInn(innhold) {
+    for (const el of innhold.querySelectorAll("[data-krever]")) {
+      let finnesDet = false;
+      try {
+        finnesDet = document.querySelector(el.dataset.krever) !== null;
+      } catch {
+        finnesDet = false;
+      }
+      if (!finnesDet) el.remove();
+    }
+    for (const el of innhold.querySelectorAll("[data-tekst-fra]")) {
+      const kilde = document.querySelector(el.dataset.tekstFra);
+      if (kilde) el.textContent = kilde.textContent.trim();
+      else (el.closest("li") || el).remove();
+    }
+    for (const el of innhold.querySelectorAll("[data-klon]")) {
+      const kilde = document.querySelector(el.dataset.klon);
+      if (!kilde) {
+        (el.closest("li") || el).remove();
+        continue;
+      }
+      const kopi = kilde.cloneNode(true);
+      for (const k of [kopi, ...kopi.querySelectorAll("[id]")]) k.removeAttribute("id");
+      for (const a of kopi.querySelectorAll("a")) a.removeAttribute("href");
+      const liste = document.createElement("ul");
+      liste.className = "omvisning-klon";
+      liste.append(kopi);
+      el.replaceWith(liste);
+    }
+  }
+
+  // Steg 3: hjelpen for Signalstyrke åpnes til venstre fra 1056 px, uten å
+  // endre brukerens valg i sessionStorage, og lukkes når steget forlates.
+  function aapneHjelpen() {
+    const knapp = document.querySelector('button.hjelpeknapp[popovertarget="hjelp-signalstyrke"]');
+    const felt = document.getElementById("hjelp-signalstyrke");
+    if (!knapp || !felt) return;
+    hjelpen = { felt, venstre: rot.classList.contains("felt-venstre") };
+    if (window.innerWidth >= O.BRED) rot.classList.add("felt-venstre");
+    // Svaret 09.12 kl. 01:35 på G11: til venstre også når «Mine notater» er
+    // åpent til høyre (stil.css, omvisning-hjelpen).
+    rot.classList.add("omvisning-hjelpen");
+    flyttTekst();
+    // Gjennomgangen av PR 1 (BL5): smalere enn 1056 px får plassen under «?»
+    // høyden sin etter at feltet er åpnet, så ringene tegnes på nytt da.
+    // Svaret på G10: hjelpen gir feltet fokus når det åpnes, så boksen får
+    // det tilbake, og tastaturet når «Neste» uten å gå gjennom siden.
+    felt.addEventListener(
+      "toggle",
+      () => {
+        paaNytt();
+        if (boksen) boksen.focus({ preventScroll: true });
+      },
+      { once: true }
+    );
+    if (!felt.matches(":popover-open")) knapp.click();
+  }
+  // Gjennomgangen av PR 1 (AKF8): «Flytt til høyre» når feltet står til venstre.
+  function flyttTekst() {
+    const venstre = rot.classList.contains("felt-venstre");
+    for (const k of document.querySelectorAll(".hjelpevindu button.flytt")) {
+      k.textContent = venstre ? "Flytt til høyre" : "Flytt til venstre";
+    }
+  }
+  function lukkHjelpen() {
+    if (!hjelpen) return;
+    try {
+      const aapent = hjelpen.felt.matches(":popover-open");
+      // Esc i steg 3: hjelpen har alt lukket feltet, og hendelsen kommer etterpå.
+      if (aapent || hjelpen.lukketAvEsc) {
+        // G10: hjelpen gir «?» fokus når feltet lukkes; står omvisningen
+        // fortsatt, får boksen det tilbake.
+        hjelpen.felt.addEventListener(
+          "toggle",
+          () => {
+            if (boksen) boksen.focus({ preventScroll: true });
+            // Gjennomgangen av rettingene (ECH8): er omvisningen lukket, får
+            // det avslutt ga fokus, det tilbake, ikke «?» i tabellen.
+            else if (fokusEtter && document.contains(fokusEtter)) fokusEtter.focus({ preventScroll: true });
+          },
+          { once: true }
+        );
+        if (aapent) hjelpen.felt.hidePopover();
+      }
+    } catch {
+      // Uten popover i nettleseren er det ingenting å lukke.
+    }
+    rot.classList.remove("omvisning-hjelpen");
+    rot.classList.toggle("felt-venstre", hjelpen.venstre);
+    hjelpen = null;
+    flyttTekst();
+  }
+
+  function forlatSteget() {
+    lukkHjelpen();
+    fjernRingene();
+  }
+
+  function rydd() {
+    forlatSteget();
+    naa = -1;
+    if (boksen) boksen.remove();
+    boksen = null;
+    if (observatoeren) observatoeren.disconnect();
+    observatoeren = null;
+    document.body.classList.remove("omvisning-aapen");
+    document.body.style.paddingBottom = "";
+    document.removeEventListener("keydown", tast);
+    window.removeEventListener("keydown", foerTasten, true);
+    document.removeEventListener("scroll", rullet, true);
+    window.removeEventListener("resize", paaNytt);
   }
 
   function avslutt() {
-    // «Vis meg rundt» lagrer ingen tilstand, så en omvisning som er i gang
-    // på en annen fane eller side, røres ikke.
-    if (aktive === steg) skriv(sessionStorage, OMVISNING.STEGET, null);
-    aktive = steg;
-    stedet = SIDE;
-    fjernMerket();
-    if (boksen) boksen.remove();
-    boksen = null;
-    document.removeEventListener("keydown", tast);
-    // Gjennomgangen (BH8): tilbake dit fokuset var, eller til knappen.
+    const s = steg[naa];
+    skriv("sessionStorage", O.STEGET, null);
+    rydd();
+    // Steg 8 sorterte tabellen: tilbake til standardrekkefølgen (spørsmål 18).
+    if (s && s.handling === "sorter" && her() === s.adresse) {
+      gaa(O.ADRESSE.oversikt);
+      return;
+    }
     const tilbake =
       fokusFoer && fokusFoer !== document.body && document.contains(fokusFoer)
         ? fokusFoer
-        : document.querySelector("button.spill-av:not([hidden])");
+        : document.querySelector("button.omvisning-start:not([hidden])");
+    fokusEtter = tilbake;
     if (tilbake) tilbake.focus();
   }
 
+  // Svaret 09.12 kl. 01:35 på G4: hjelpens lytter lukker vinduet før denne
+  // ser tasten, så om et hjelpevindu var åpent, leses i fangstfasen, før
+  // begge. Esc i et vindu brukeren har åpnet, lukker bare vinduet.
+  let vinduVedTasten = null;
+  function foerTasten(e) {
+    if (e.key === "Escape") vinduVedTasten = document.querySelector(".hjelpevindu:popover-open");
+  }
   function tast(e) {
-    if (boksen && OMVISNING.skalLukke(e.key, document.querySelector(".hjelpevindu:popover-open") !== null)) {
+    if (!boksen) return;
+    const aapent = e.key === "Escape" ? vinduVedTasten : null;
+    vinduVedTasten = null;
+    if (O.skalLukke(e.key, aapent !== null, hjelpen !== null && aapent === hjelpen.felt)) {
       e.preventDefault();
+      if (hjelpen !== null && aapent === hjelpen.felt) hjelpen.lukketAvEsc = true;
       avslutt();
     }
   }
-
-  function her() {
-    return window.location.pathname + window.location.search;
+  // G9: ringene følger med når tabellen rulles sidelengs i boksen sin.
+  let venterRullingen = false;
+  function rullet(e) {
+    if (e.target === document || venterRullingen) return;
+    venterRullingen = true;
+    requestAnimationFrame(() => {
+      venterRullingen = false;
+      paaNytt();
+    });
   }
+
+  function paaNytt() {
+    if (naa < 0 || !boksen) return;
+    document.body.style.paddingBottom = boksen.offsetHeight + 32 + "px";
+    tegnRingene(steg[naa]);
+  }
+  let observatoeren = null;
 
   function knapp(tekst, klasse, handling) {
     const b = document.createElement("button");
@@ -541,276 +883,137 @@ if (typeof module === "object" && module.exports) {
     return b;
   }
 
+  function sjekk(s) {
+    return finnes(s);
+  }
+
   function gaaTil(i, retning) {
-    const j = OMVISNING.nesteSteg(aktive, i, retning, stedet, finnes);
+    const h = hopp();
+    const j = O.nesteSteg(steg, i, retning, SIDE, her(), sjekk, h);
     if (j < 0) return avslutt();
-    const s = aktive[j];
-    if (s.side !== stedet) {
-      const adresse = OMVISNING.adresse(s.side, aksjen());
+    const s = steg[j];
+    if (!O.her(s, SIDE, her())) {
+      const adresse = O.adresse(s, aksjen());
       if (!adresse) return gaaTil(j + retning, retning);
-      skriv(sessionStorage, OMVISNING.STEGET, OMVISNING.tilstand(j, retning, adresse));
-      window.location.href = adresse;
+      forlatSteget();
+      skriv("sessionStorage", O.STEGET, O.tilstand(j, retning, adresse));
+      gaa(adresse);
       return;
     }
     vis(j);
   }
 
-  function finnes(anker) {
-    return document.getElementById(anker) !== null;
-  }
-
-  // Story 8.26 (tillegg 21): det første navnet under «Skilte seg ut» i
-  // tabellen på oversikten, eller null når delen ikke står der.
-  function foersteNavn() {
-    const del = document.querySelector("#aksjene tr.del.ut");
-    const tbody = del ? del.closest("tbody") : null;
-    return tbody ? tbody.querySelector('a[href^="/aksje/"]') : null;
-  }
-
-  // «Ferdig» på det siste steget: boksen lukkes, og fokus går til det første
-  // navnet under «Skilte seg ut», eller til tabellen.
-  function tilNavnene(maal) {
-    avslutt();
-    const navnet = maal === "ut" ? foersteNavn() : null;
-    if (navnet) {
-      navnet.closest("tbody").querySelector("tr.del.ut").scrollIntoView({ block: "start" });
-      navnet.focus({ preventScroll: true });
-      return;
+  function lagBoksen() {
+    fokusFoer = document.activeElement;
+    boksen = document.createElement("div");
+    boksen.className = "omvisning";
+    boksen.setAttribute("role", "dialog");
+    boksen.setAttribute("aria-modal", "false");
+    boksen.setAttribute("aria-labelledby", "omvisning-tittel");
+    boksen.tabIndex = -1;
+    document.body.appendChild(boksen);
+    document.body.classList.add("omvisning-aapen");
+    document.addEventListener("keydown", tast);
+    window.addEventListener("keydown", foerTasten, true);
+    document.addEventListener("scroll", rullet, true);
+    window.addEventListener("resize", paaNytt);
+    if (typeof ResizeObserver === "function") {
+      // Ringene er en del av siden; de endrer ikke høyden, så ingen løkke.
+      let venter = false;
+      observatoeren = new ResizeObserver(() => {
+        if (venter) return;
+        venter = true;
+        requestAnimationFrame(() => {
+          venter = false;
+          paaNytt();
+        });
+      });
+      observatoeren.observe(document.body);
     }
-    const tabellen = document.getElementById("aksjene");
-    if (!tabellen) return;
-    if (!tabellen.hasAttribute("tabindex")) tabellen.tabIndex = -1;
-    tabellen.scrollIntoView({ block: "start" });
-    tabellen.focus({ preventScroll: true });
-  }
-
-  // Noen anker fra 8.9 er et tomt merke rett foran delen, som
-  // <span id="noekkeltallene">. Da merkes delen etter merket.
-  function delen(anker) {
-    // Gjennomgangen (BH10): bare et tomt <span>, ikke et bilde eller et felt.
-    if (anker.tagName === "SPAN" && anker.childElementCount === 0 && anker.textContent.trim() === "" && anker.nextElementSibling) {
-      return anker.nextElementSibling;
-    }
-    return anker;
   }
 
   function vis(j) {
-    const s = aktive[j];
-    const del = delen(document.getElementById(s.anker));
-    if (aktive === steg) skriv(sessionStorage, OMVISNING.STEGET, OMVISNING.tilstand(j, 1, her()));
-    fjernMerket();
-    if (del.tagName === "TH") {
-      kolonnen = merkKolonnen(del);
-    } else {
-      merket = del;
-      del.classList.add("omvisning-merket");
-    }
-    const ogsaa = s.ogsaa ? document.getElementById(s.ogsaa) : null;
-    if (ogsaa) {
-      ogsaaMerket = ogsaa;
-      ogsaa.classList.add("omvisning-merket");
-    }
-    // Gjennomgangen (BH7, ECH7): delen øverst, så boksen nederst dekker
-    // mindre av den, også på smal skjerm. Story 8.19 (spørsmål 8): står den
-    // andre delen over, som linja bak «Oppdatert», rulles det dit, så begge vises.
-    const oeverst = ogsaa && ogsaa.compareDocumentPosition(del) & Node.DOCUMENT_POSITION_FOLLOWING ? ogsaa : del;
-    // Story 9.18 (HE18): bare når det merkede, med den andre delen, ikke
-    // synes helt.
-    const rutene = (kolonnen.length ? kolonnen : [del]).concat(ogsaa ? [ogsaa] : []).map((el) => el.getBoundingClientRect());
-    const ruten = {
-      top: Math.min(...rutene.map((r) => r.top)),
-      bottom: Math.max(...rutene.map((r) => r.bottom)),
-      left: Math.min(...rutene.map((r) => r.left)),
-      right: Math.max(...rutene.map((r) => r.right)),
-    };
-    if (OMVISNING.maaBla(ruten, window.innerHeight, document.documentElement.clientWidth)) oeverst.scrollIntoView({ block: "start" });
-    if (!boksen) {
-      fokusFoer = document.activeElement;
-      boksen = document.createElement("div");
-      boksen.className = "omvisning";
-      boksen.setAttribute("role", "dialog");
-      boksen.setAttribute("aria-modal", "false");
-      boksen.setAttribute("aria-labelledby", "omvisning-tittel");
-      boksen.setAttribute("aria-describedby", "omvisning-tekst");
-      boksen.tabIndex = -1;
-      document.body.appendChild(boksen);
-      document.addEventListener("keydown", tast);
-    }
+    const s = steg[j];
+    forlatSteget();
+    merkMangler();
+    const h = [...hopp(), ...manglet()];
+    naa = j;
+    skriv("sessionStorage", O.STEGET, O.tilstand(j, 1, her()));
+    if (!boksen) lagBoksen();
     boksen.replaceChildren();
     const teller = document.createElement("p");
     teller.className = "omvisning-teller";
-    teller.textContent = OMVISNING.teller(j, aktive.length);
+    teller.textContent = O.teller(steg, j, h);
     const tittel = document.createElement("h2");
     tittel.id = "omvisning-tittel";
     tittel.textContent = s.tittel;
-    const tekst = document.createElement("p");
-    tekst.id = "omvisning-tekst";
-    tekst.textContent = s.tekst;
+    const innhold = document.createElement("div");
+    innhold.className = "omvisning-innhold";
+    // Teksten er laget av appen (omvisning.py), med verdiene escapet der.
+    // DOMParser kjører ingen skript, og skriptet henter ingenting.
+    const tolket = new DOMParser().parseFromString(s.html || "", "text/html");
+    innhold.append(...tolket.body.childNodes);
+    fyllInn(innhold);
+    const lov = O.knappene(steg, j, SIDE, her(), sjekk, h);
     const knappene = document.createElement("div");
     knappene.className = "omvisning-knapper";
-    const lov = OMVISNING.knappene(aktive, j, stedet, finnes);
     const tilbake = knapp("Tilbake", "omvisning-tilbake", () => gaaTil(j - 1, -1));
     tilbake.disabled = !lov.tilbake;
-    const siste = lov.ferdig;
-    // Story 8.26 (tillegg 21): på det siste steget i «Vis meg rundt» på
-    // oversikten står én linje til, og «Ferdig» går til navnene.
-    const videre = siste ? OMVISNING.videre(SIDE, aktive !== steg, foersteNavn() !== null) : null;
-    const ferdig = videre ? () => tilNavnene(videre.maal) : avslutt;
-    knappene.append(
-      tilbake,
-      knapp(siste ? "Ferdig" : "Neste", "omvisning-neste", () => (siste ? ferdig() : gaaTil(j + 1, 1))),
-      knapp("Lukk", "omvisning-lukk", avslutt),
-    );
-    boksen.append(teller, tittel, tekst);
-    if (videre) {
-      const linja = document.createElement("p");
-      linja.className = "omvisning-videre";
-      linja.textContent = videre.linje;
-      boksen.append(linja);
-    }
-    boksen.append(knappene);
-    // Story 8.26 (svaret kl. 16:58): siste steg med «Vis meg rundt» har
-    // «Ferdig» og lenken til hele omvisningen.
-    if (siste && aktive !== steg) {
-      const hele = document.createElement("p");
-      hele.className = "omvisning-hele";
-      const lenke = document.createElement("a");
-      lenke.href = "#";
-      lenke.textContent = "Spill av hele omvisningen";
-      lenke.addEventListener("click", (e) => {
-        e.preventDefault();
-        avslutt();
-        start();
-      });
-      hele.append(lenke);
-      boksen.append(hele);
-    }
-    boksen.focus();
-    // Story 8.26 (tillegg 18): boksen står ikke over det som er merket. Dekker
-    // den det nederst til høyre, flyttes den til venstre.
-    // Dekker den også der, står boksen øverst når det merkede står i nedre
-    // halvdel av vinduet.
-    boksen.classList.remove("til-venstre", "oeverst");
-    const merkede = kolonnen.length ? kolonnen : [del];
-    function dekker() {
-      const b = boksen.getBoundingClientRect();
-      return merkede.some((el) => {
-        const r = el.getBoundingClientRect();
-        return r.left < b.right && r.right > b.left && r.top < b.bottom && r.bottom > b.top;
-      });
-    }
-    if (dekker()) boksen.classList.add("til-venstre");
-    if (dekker()) {
-      // Gjennomgangen (ECH7): prøv øverst, og behold det bare hvis det hjelper.
-      boksen.classList.remove("til-venstre");
-      boksen.classList.add("oeverst");
-      if (dekker()) boksen.classList.remove("oeverst");
-    }
+    const neste = lov.ferdig
+      ? knapp("Ferdig", "omvisning-neste omvisning-ferdig", avslutt)
+      : knapp("Neste", "omvisning-neste", () => gaaTil(j + 1, 1));
+    // Spørsmål 22 (stående regel 08.12 kl. 21:43): «Lukk» i alle steg utenom
+    // det siste, på samme plass.
+    const lukk = knapp("Lukk", "omvisning-lukk", avslutt);
+    lukk.hidden = lov.ferdig;
+    knappene.append(lukk, tilbake, neste);
+    boksen.append(teller, tittel, innhold, knappene);
+    document.body.style.paddingBottom = boksen.offsetHeight + 32 + "px";
+    if (s.handling === "hjelpen") aapneHjelpen();
+    rull(s);
+    tegnRingene(s);
+    boksen.focus({ preventScroll: true });
   }
 
   function start() {
-    // Gjennomgangen av 8.26 (ECH1, BH4): er boksen fra «Vis meg rundt» åpen,
-    // lukkes den først, så hele omvisningen spilles og ikke bare siden.
-    if (aktive !== steg) avslutt();
-    skriv(localStorage, OMVISNING.SVARET, "ja");
-    // En aksje fra en tidligere omvisning gjelder ikke; den leses på nytt.
-    skriv(sessionStorage, OMVISNING.AKSJEN, null);
-    const adresse = OMVISNING.startAdresse(SIDE, her());
-    if (adresse) {
-      skriv(sessionStorage, OMVISNING.STEGET, OMVISNING.tilstand(0, 1, adresse));
-      window.location.href = adresse;
+    if (boksen) avslutt();
+    skriv("localStorage", O.VIST, "ja");
+    skriv("sessionStorage", O.AKSJEN, null);
+    skriv("sessionStorage", O.HOPP, null);
+    skriv("sessionStorage", O.MANGLER, null);
+    const foerste = O.ADRESSE.oversikt;
+    if (!O.startHer(SIDE, her())) {
+      skriv("sessionStorage", O.STEGET, O.tilstand(0, 1, foerste));
+      gaa(foerste);
       return;
     }
+    lesOversikten();
     gaaTil(0, 1);
   }
 
-  // Første gang appen åpnes: tilbudet øverst på oversikten, én gang. Et
-  // svar, ja eller nei, huskes i nettleseren.
-  // Story 8.26 (tillegg 21): ja starter «Vis meg rundt» for oversikten, ikke
-  // hele omvisningen. «Spill av omvisningen» står øverst som før.
-  function tilby() {
-    const rad = document.createElement("div");
-    rad.className = "omvisning-tilbud";
-    rad.setAttribute("role", "region");
-    rad.setAttribute("aria-label", "Omvisning");
-    const tekst = document.createElement("p");
-    tekst.textContent = OMVISNING.TILBUDET;
-    const ja = knapp("Vis meg rundt", "omvisning-ja", () => {
-      rad.remove();
-      skriv(localStorage, OMVISNING.SVARET, "ja");
-      visSiden(sidensListe);
-    });
-    const nei = knapp("Nei takk", "omvisning-nei", () => {
-      skriv(localStorage, OMVISNING.SVARET, "nei");
-      rad.remove();
-    });
-    rad.append(tekst, ja, nei);
-    const main = document.querySelector("main");
-    if (main) main.prepend(rad);
-  }
-
-  for (const b of document.querySelectorAll("button.spill-av[hidden]")) {
+  for (const b of document.querySelectorAll("button.omvisning-start[hidden]")) {
     b.hidden = false;
     b.addEventListener("click", start);
   }
-  // Story 8.26: «Vis meg rundt» med stegene for siden, fra knappen.
-  function visSiden(liste) {
-    if (boksen) avslutt();
-    aktive = OMVISNING.sidensSteg(liste);
-    stedet = OMVISNING.SIDEN;
-    if (aktive.length === 0) {
-      aktive = steg;
-      stedet = SIDE;
-      return;
-    }
-    gaaTil(0, 1);
-  }
-  // Stegene for siden, som tilbudet første gang også bruker.
-  let sidensListe = null;
-  for (const b of document.querySelectorAll("button.vis-meg-rundt[hidden]")) {
-    let liste;
-    try {
-      liste = JSON.parse(b.dataset.steg);
-    } catch {
-      continue;
-    }
-    if (sidensListe === null) sidensListe = liste;
-    b.hidden = false;
-    b.addEventListener("click", () => visSiden(liste));
-  }
+
   function oppstart() {
-    const lagret = les(sessionStorage, OMVISNING.STEGET);
-    const videre = lagret === null ? null : OMVISNING.fortsett(lagret, her(), steg.length);
-    if (videre && OMVISNING.paaSiden(steg, videre.i, SIDE)) {
+    const lagret = les("sessionStorage", O.STEGET);
+    const videre = lagret === null ? null : O.fortsett(lagret, her(), steg.length);
+    if (videre && O.paaSiden(steg, videre.i, SIDE)) {
+      if (SIDE === "oversikt") lesOversikten();
       gaaTil(videre.i, videre.retning);
       return;
     }
     // En annen side enn den omvisningen gikk til: den lukkes stille.
-    if (lagret !== null) skriv(sessionStorage, OMVISNING.STEGET, null);
-    if (boksen) {
-      fjernMerket();
-      boksen.remove();
-      boksen = null;
-      document.removeEventListener("keydown", tast);
-    }
-    // Gjennomgangen av 8.26 (ECH2): en side fra hurtigbufferen har ikke
-    // lenger boksen fra «Vis meg rundt», så hele omvisningen gjelder igjen.
-    aktive = steg;
-    stedet = SIDE;
-    // Tillegg 21: uten «Vis meg rundt» på siden (ingen aksjer å vise) kommer
-    // tilbudet ikke, og det huskes ikke som besvart.
-    if (
-      sidensListe &&
-      OMVISNING.skalTilby(SIDE, les(localStorage, OMVISNING.SVARET)) &&
-      !document.querySelector(".omvisning-tilbud")
-    ) {
-      tilby();
-    }
+    if (lagret !== null) skriv("sessionStorage", O.STEGET, null);
+    if (boksen) rydd();
+    if (O.skalAapneSelv(SIDE, les("localStorage", O.VIST), false) && her() === O.ADRESSE.oversikt) start();
   }
 
+  // Skriftene kan flytte siden når de er lastet: ringene tegnes på nytt.
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(paaNytt);
   oppstart();
-  // Gjennomgangen (BH5): en side fra hurtigbufferen ved «Tilbake» leser
-  // tilstanden på nytt.
+  // En side fra hurtigbufferen ved «Tilbake» leser tilstanden på nytt.
   window.addEventListener("pageshow", (e) => {
     if (e.persisted) oppstart();
   });

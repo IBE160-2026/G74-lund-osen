@@ -327,7 +327,7 @@ p.fotnote { color: var(--dempet); font-size: 0.85rem; margin-top: 1.5rem; }
 
 /* Oversikten (index.html). */
 /* Story 8.0d, PR 2: overskriften, innledningen og kortet «Slik leser du
-   tabellen» står i et rutenett, kortet til høyre, og under på smal
+   signalet» står i et rutenett, kortet til høyre, og under på smal
    skjerm (designregler §5). */
 :where(.side-oversikt) .topp-del { display: grid; grid-template-columns: minmax(0, 1fr) 390px; gap: 36px; align-items: start;
             margin: 0.5rem 0 40px; }
@@ -341,7 +341,7 @@ p.fotnote { color: var(--dempet); font-size: 0.85rem; margin-top: 1.5rem; }
 :where(.side-oversikt) p.innledning { max-width: 560px; font-size: 17px; line-height: 1.55; color: var(--tekst); margin: 0.4rem 0; }
 :where(.side-oversikt) p.alle-sjekkene { margin: 0.75rem 0 0; }
 
-/* Kortet «Slik leser du tabellen» (beslutning 11). */
+/* Kortet «Slik leser du signalet» (beslutning 11; navnet fra story 8.37c). */
 :where(.side-oversikt) section.slik-leser { background: var(--kort); border: 1px solid var(--strek); border-radius: 16px;
                      padding: 20px 22px; }
 /* Utdraget §3: de små overskriftene i IBM Plex Sans, ikke Newsreader. */
@@ -1624,41 +1624,86 @@ p.investorboble .skjult { position: absolute; width: 1px; height: 1px; overflow:
 /* Brikkene og «N av 3» på linje med teksten i «Etterpå». Story 8.37a: display for
    .etterpaa .pille står i regelen over, etter at .tenkt .pille er tatt bort. */
 :is(.etterpaa, .notatsignal) .sjekker { display: inline-flex; vertical-align: middle; margin: 0 4px; }
-/* Story 8.26 (svaret 11.11 kl. 17:06): «Vis meg rundt» og «Spill av
-   omvisningen» er knapper i raden øverst, i samme stil som sideknappene
-   (regelen for .sideknapp over), uten fyll. */
+/* Story 8.37c: knappen «Omvisning» i raden øverst, i samme stil som
+   sideknappene (regelen for .sideknapp over), uten fyll. */
 header.stripe button.sideknapp { font-family: inherit; background: transparent; cursor: pointer; }
 header.stripe button.sideknapp[hidden] { display: none; }
-/* Story 8.25: boksen står fast nederst til høyre, og delen den peker på,
-   rulles øverst og merkes med en kraftig ramme. */
-.omvisning-merket { outline: 3px solid var(--oransje); outline-offset: 4px; border-radius: 6px; scroll-margin-top: 24px; }
-/* Story 8.26 (gruppens svar 11.11 kl. 22:13, tillegg 18): et steg om én kolonne
-   merker overskriften og de første radene med en ramme rundt kolonnen, og
-   boksen flyttes til venstre når den ellers ville dekket den. */
-.omvisning-kolonne { box-shadow: inset 3px 0 0 var(--oransje), inset -3px 0 0 var(--oransje); scroll-margin-top: 24px; }
-td.omvisning-kolonne { background-color: color-mix(in srgb, var(--oransje) 14%, transparent); }
-th.omvisning-kolonne { box-shadow: inset 3px 0 0 var(--oransje), inset -3px 0 0 var(--oransje), inset 0 3px 0 var(--oransje); }
-.omvisning-kolonne.omvisning-kolonne-siste { box-shadow: inset 3px 0 0 var(--oransje), inset -3px 0 0 var(--oransje), inset 0 -3px 0 var(--oransje); }
-.omvisning.til-venstre { right: auto; left: 16px; }
-.omvisning.oeverst { bottom: auto; top: 16px; }
-@media (forced-colors: active) { .omvisning-kolonne { outline: 3px solid Highlight; outline-offset: -3px; } }
-/* Story 9.18 (HE16, gruppens svar 17.11 kl. 13:03–13:33): fast bredde, med
-   kanten og luften innenfor, så «Tilbake» og «Neste» står likt ved hvert steg
-   og boksen holder seg innenfor skjermen ved 390 px. Hjørnet byttes som før. */
-.omvisning { position: fixed; right: 16px; bottom: 16px; z-index: 50; width: min(360px, calc(100vw - 32px)); box-sizing: border-box;
-             padding: 16px 18px; background: var(--kort); color: var(--tekst); border: 1px solid var(--strek-2);
-             border-radius: 16px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18); }
+/* Story 8.37c (del 1, steg 2): boksen står fast nede til høyre, og knappene
+   står på samme sted i alle steg; boksen vokser oppover. Ringene tegnes over
+   siden (hjelp.js), en stor, små, og en gul ramme rundt en hel kolonne
+   (steg 8). Under 640 px står boksen i full bredde nederst, høyst halve
+   vinduet, og teksten rulles inne i den (spørsmål 7). */
+.omvisning { position: fixed; right: 16px; bottom: 16px; z-index: 50; width: min(460px, calc(100vw - 32px));
+             max-height: calc(100vh - 32px); display: flex; flex-direction: column; box-sizing: border-box;
+             padding: 14px 18px 12px; background: var(--kort); color: var(--tekst); border: 1px solid var(--strek-2);
+             border-radius: 16px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18); font-size: 13.5px; line-height: 1.35; }
 .omvisning:focus-visible { outline: 3px solid var(--blekk); outline-offset: 2px; }
-.omvisning h2 { margin: 0 0 6px; font-size: 20px; color: var(--blekk); }
-.omvisning p { margin: 0 0 10px; }
-.omvisning .omvisning-teller { color: var(--dempet); font-size: 13.5px; margin: 0 0 4px; }
-.omvisning-knapper { display: flex; flex-wrap: wrap; gap: 8px; }
-.omvisning-knapper button, .omvisning-tilbud button { font: inherit; padding: 6px 14px; border: 1px solid var(--strek-2);
-                                                       border-radius: 999px; background: var(--hvit); color: var(--blekk); cursor: pointer; }
+.omvisning h2 { margin: 0 0 6px; font-size: 18px; color: var(--blekk); }
+.omvisning .omvisning-teller { color: var(--dempet); font-size: 13px; margin: 0 0 2px; }
+.omvisning-innhold { overflow-y: auto; min-height: 0; }
+.omvisning-innhold p { margin: 0 0 8px; }
+.omvisning-graa { color: var(--dempet); font-size: 13px; }
+.omvisning-rader, .omvisning-kortene { list-style: none; margin: 0 0 8px; padding: 0; }
+.omvisning-rad { display: grid; grid-template-columns: minmax(0, auto) 1fr; gap: 4px 10px; align-items: center; padding: 3px 0; }
+.omvisning-rad .merket { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.omvisning-kortene { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.omvisning-kort { display: flex; flex-direction: column; gap: 4px; padding: 8px; border: 1px solid var(--strek); border-radius: 10px;
+                  font-size: 13px; background: var(--hvit); }
+.omvisning-kort .kortnavn { font-weight: 700; color: var(--blekk); }
+.omvisning .pille { display: inline-block; white-space: nowrap; padding: 0.05rem 0.45rem; border-radius: 999px; font-weight: 700; }
+.omvisning .pille.tre-av-tre { border: 2px solid var(--oransje); background: var(--fyll); color: var(--hvit); }
+.omvisning .pille.to-av-tre { border: 1.5px solid var(--blekk); background: var(--hvit); color: var(--blekk); }
+.omvisning .styrketall { font-weight: 700; }
+.omvisning .retningspille { height: 24px; padding: 0 8px; font-size: 12.5px; }
+.omvisning .brikke.graa { background: var(--hvit); color: var(--dempet); border-color: var(--strek-2); }
+.omvisning .merke-ki { color: var(--dempet); font-size: 12.5px; padding: 1px 8px; border: 1px solid var(--strek); border-radius: 999px; }
+.omvisning-knapp, .omvisning .omvisning-sp { display: inline-block; padding: 1px 10px; border: 1px solid var(--strek-2);
+                                             border-radius: 999px; background: var(--hvit); color: var(--blekk); font-size: 13px; white-space: nowrap; }
+.omvisning .omvisning-sp { padding: 0 7px; font-weight: 700; }
+.omvisning-ord, .omvisning-kolonnenavn { font-weight: 600; color: var(--blekk); white-space: nowrap; }
+.omvisning-stjerne { color: var(--dempet-2); font-size: 16px; }
+.omvisning-stjerne.merket { color: var(--gul-symbol); }
+.omvisning-strek { display: inline-block; width: 4px; height: 18px; margin-right: 6px; background: var(--oransje); vertical-align: middle; }
+.omvisning-navn { font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.omvisning-rute { display: inline-block; width: 26px; height: 18px; border-radius: 3px; background: var(--opp); }
+.omvisning-soeyle { display: inline-block; width: 10px; height: 18px; border-radius: 2px; }
+.omvisning-soeyle.sterk.opp { background: var(--opp); }
+.omvisning-soeyle.sterk.ned { background: var(--ned); }
+.omvisning-soeyle.lys.opp { background: color-mix(in srgb, var(--opp) 35%, var(--hvit)); }
+/* Steg 11, 15 og 22: et lite bilde av linja for hovedindeksen, tegnet med
+   en gradient, så bare linjene på siden er stiplet med en kant. */
+.omvisning-stiplet { display: inline-block; width: 26px; height: 2px; vertical-align: middle;
+                     background: repeating-linear-gradient(90deg, var(--dempet) 0 5px, transparent 5px 9px); }
+.omvisning-nullstrek { display: inline-block; width: 26px; border-top: 2px solid var(--strek-2); vertical-align: middle; }
+.omvisning-etikett { font-size: 12px; font-weight: 700; padding: 0 5px; border: 1px solid var(--strek-2); border-radius: 4px; }
+.omvisning-linje { display: inline-block; width: 22px; border-top: 3px solid var(--kurs); vertical-align: middle; }
+.omvisning-linje.snitt { border-top-color: var(--snitt); }
+.omvisning-baand { display: inline-block; width: 22px; height: 12px; background: color-mix(in srgb, var(--kurs) 12%, var(--hvit)); }
+.omvisning-gulstrek { display: inline-block; width: 22px; border-top: 2px solid var(--gul-symbol); vertical-align: middle; }
+.omvisning-tall { display: inline-flex; width: 20px; height: 20px; align-items: center; justify-content: center; border-radius: 50%;
+                  background: var(--fyll); color: var(--hvit); font-size: 12px; font-weight: 700; }
+.omvisning-notatkort { border: 1px solid var(--strek); border-radius: 10px; padding: 8px 10px; margin: 0 0 8px; background: var(--hvit); font-size: 13px; }
+.omvisning-notatkort p { margin: 0 0 4px; }
+.omvisning-notatkort .etterpaa-tittel { font-weight: 700; }
+.omvisning-klon { list-style: none; margin: 0; padding: 0; font-size: 12.5px; max-width: 170px; }
+.omvisning .bare-bred { display: none; }
+@media (min-width: 1056px) { .omvisning .bare-bred { display: inline; } }
+.omvisning-knapper { display: flex; flex-wrap: nowrap; justify-content: flex-end; gap: 8px; margin-top: 8px; flex: none; }
+.omvisning-knapper button { font: inherit; padding: 6px 14px; border: 1px solid var(--strek-2); border-radius: 999px;
+                            background: var(--hvit); color: var(--blekk); cursor: pointer; }
+.omvisning-knapper button[hidden] { display: none; }
+.omvisning-knapper .omvisning-neste { background: var(--fyll); border-color: var(--fyll); color: var(--hvit); }
+.omvisning-knapper .omvisning-lukk { margin-right: auto; }
 .omvisning-knapper button:disabled { opacity: 0.5; cursor: default; }
-.omvisning-tilbud { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 16px 0; padding: 12px 16px;
-                    background: var(--kort); border: 1px solid var(--strek); border-radius: 16px; }
-.omvisning-tilbud p { margin: 0; }
+.omvisning-ring { position: absolute; z-index: 40; pointer-events: none; box-sizing: border-box; border: 3px solid var(--oransje);
+                  border-radius: 10px; }
+.omvisning-ring.liten { border-width: 2.5px; border-radius: 8px; }
+.omvisning-ring.kolonne-gul { border-color: var(--oransje); background: color-mix(in srgb, var(--oransje) 16%, transparent); }
+@media (forced-colors: active) { .omvisning-ring { border-color: Highlight; } }
+@media (max-width: 639.98px) {
+  .omvisning { left: 0; right: 0; bottom: 0; width: 100%; max-height: 50vh; border-radius: 16px 16px 0 0; }
+  .omvisning-kortene { grid-template-columns: 1fr; }
+}
 /* Story 8.27 (gruppens svar 11.11 kl. 21:09–21:20): «Mine notater» i et
    panel fra knappen øverst. Med skriptet (hjelp.js, klassen
    notatpanel-aapent på <html>) står panelet fra 1056 px fast i høyre kant,
@@ -1684,6 +1729,16 @@ th.omvisning-kolonne { box-shadow: inset 3px 0 0 var(--oransje), inset -3px 0 0 
   .hjelpefelt.notatpanel-aapent body:has(.hjelpevindu:popover-open) { padding-right: var(--notatpanel); padding-left: 0; }
   .hjelpefelt.notatpanel-aapent.panel-venstre body:has(.hjelpevindu:popover-open) { padding-right: 0; padding-left: var(--notatpanel); }
   .hjelpefelt.notatpanel-aapent .hjelpevindu button.flytt { display: none; }
+  /* Story 8.37c (svaret 09.12 kl. 01:35 på G11 og kl. 11:12 på R4): i steg 3
+     står hjelpen til venstre, som steget sier, også når panelet er åpent til
+     høyre. Panelet står da til venstre i steget, som i steg 26, og hjelpen
+     over det, så siden gir plass til ett felt. Brukerens valg endres ikke. */
+  .notatpanel-aapent.omvisning-hjelpen:not(.panel-venstre) .notatpanel:not([hidden]) { inset: 16px auto 16px 16px; }
+  .notatpanel-aapent.omvisning-hjelpen:not(.panel-venstre) body { padding-right: 0; padding-left: var(--notatpanel); }
+  .hjelpefelt.notatpanel-aapent.omvisning-hjelpen:not(.panel-venstre) .hjelpevindu { inset: 16px auto 16px 16px; }
+  .hjelpefelt.notatpanel-aapent.omvisning-hjelpen:not(.panel-venstre) body:has(.hjelpevindu:popover-open) {
+    padding-right: 0; padding-left: var(--notatpanel);
+  }
 }
 .notatpanel:focus { outline: none; }
 .notatpanel:focus-visible { outline: 3px solid var(--blekk); outline-offset: 2px; }

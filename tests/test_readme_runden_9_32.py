@@ -26,7 +26,8 @@ BAK_KNAPPEN = (
     ("Dagen", "5d1f3e721e655979"),
     ("Endringer i lista", "d11b7642f036bd1d"),
     ("Notatene", "1855c16897a25d97"),
-    ("Neste henting", "07be906801b2c200"),
+    # Story 8.37c: raden sier ikke lenger at omvisningen nevner linja.
+    ("Neste henting", "b798118ea9239a09"),
     ("Investorsiden", "80626ccb63ad7ded"),
     ("«Åpne eodhd.com»", "2df8135205836ed3"),
 )
@@ -48,7 +49,8 @@ PUNKTENE = {
         "baf431fbd402bab2",
         "1bf2d13a3d5aa223",
         "9969e08027064c1a",
-        "3d68dd086f9dbfbf",
+        # Story 8.37c: punktet om omvisningen.
+        "fbdad42d32dd2c71",
         "2d1cdeaf4ff58c38",
         "bd4cc416254b86f2",
         "97e97de9cac42df2",
@@ -133,11 +135,12 @@ def test_mobil_staar_bare_i_linja_om_bildene_fra_smal_skjerm():
     assert len(med_mobil) == 1 and med_mobil[0].startswith("Bildene fra smal skjerm"), med_mobil
     foerste_gang = [linje for linje in readme.splitlines() if linje.startswith("**Første gang**")]
     assert len(foerste_gang) == 1
-    # Resten av avsnittet står ordrett: det slutter med setningen før.
+    # Resten av avsnittet står ordrett: det slutter med setningen før. Story
+    # 8.37c: setningen om omvisningen er ny, og avtrykket er regnet på nytt.
     assert foerste_gang[0].endswith(
-        "«Spill av omvisningen» øverst viser alle sidene, og «Vis meg rundt» viser siden du står på."
+        "Første gang starter omvisningen av seg selv på oversikten, og «Omvisning» øverst starter den igjen."
     )
-    assert _avtrykk(foerste_gang[0]) == "88b459b518a85d07"
+    assert _avtrykk(foerste_gang[0]) == "d99f480b42e9da48"
 
 
 # --- «Med Docker» og «Designen» -----------------------------------------------
@@ -236,7 +239,8 @@ def test_avsnittene_under_knappene_staar_synlige_med_lenkene():
     assert "Hver side har «Vis meg rundt»" not in etter
     assert "Bare i den ekte versjonen tas endringer i lista i bruk" not in etter
     readme = _readme()
-    assert "«Vis meg rundt» viser siden du står på" in readme
+    # Story 8.37c: omvisningen står fortsatt et annet sted i README-en.
+    assert "«Omvisning» øverst viser appen ett steg om gangen" in readme
     assert "`uv run pytest --dokumentene`" in readme
     assert (
         "| Endringer i lista | Tas ikke i bruk, fordi demoen ikke henter | Tas i bruk ved hentingen etter kl. 22 |"

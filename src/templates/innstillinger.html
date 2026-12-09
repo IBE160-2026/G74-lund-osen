@@ -1,13 +1,10 @@
 {% extends "_ramme.html" %}
-{% from "_rundtur.html" import rundtur with context -%}
 {#- Story 8.10 (FR-110, utdraget 08.11 §4): «Innstillinger» med «Vis hjelp».
     Et skjema per valg, som virker uten skript. Skjemaet skriver bare
     tabellen innstilling (AD-3), og ingenting hentes (AD-10). Tekstene står
     ordrett fra utdraget. #}
 {% block tittel %}Innstillinger — OSE Signal{% endblock %}
 {% block side %}side-oversikt{% endblock %}
-{#- Story 8.9: «Vis meg rundt». #}
-{% block rundtur %}{{ rundtur("innstillinger") }}{% endblock %}
 {% block innhold %}
 <section class="innstillinger" aria-labelledby="innstillinger-tittel">
   <h1 class="overskrift" id="innstillinger-tittel">Innstillinger</h1>
@@ -21,8 +18,9 @@
       <button type="submit" class="innstillingsbryter" role="switch" aria-checked="{{ 'true' if valgene.vis_hjelp else 'false' }}"{% if not kan_lagres %} disabled{% endif %}><span class="spor" aria-hidden="true"></span><span class="navn">Vis hjelp</span> <span class="verdi" aria-hidden="true">{{ 'På' if valgene.vis_hjelp else 'Av' }}</span></button>
     </form>
     {#- Story 9.18 (HE5, gruppens svar 17.11 kl. 13:03–13:33): av tar også bort
-        knappene for omvisningen (_rundtur.html), og teksten sier det. #}
-    <p>Faste forklaringer som vi har skrevet og sjekket: hva tallene, bokstavene og fargene betyr. Lik for alle aksjer hver dag, og uten KI. Av skjuler også «Vis meg rundt» og «Spill av omvisningen».</p>
+        knappene for omvisningen, og teksten sier det. Story 8.37c: knappen
+        heter «Omvisning» (_ramme.html). #}
+    <p>Faste forklaringer som vi har skrevet og sjekket: hva tallene, bokstavene og fargene betyr. Lik for alle aksjer hver dag, og uten KI. Av skjuler også knappen «Omvisning».</p>
   </div>
   {#- Story 8.10b (utdraget 08.11 §4): «Vis KI-tekst», samme valg som
       bryteren ved hver KI-tekst (FR-601). #}

@@ -84,8 +84,6 @@ from hjelpetekster import (
     UTEN_KURSER_HVORFOR,
     Hjelp,
     hjelpetekster,
-    omvisningen,
-    rundturer,
 )
 from hovedindeks import Hovedindeksvisning, bygg_hovedindeks, er_bedre, valgt_indeks
 from investorsider import demoside, eodhd_demoside
@@ -157,6 +155,7 @@ from markedsoversikt import (
 from migrering import MigrasjonsFeil
 from minliste import UkjentAksje
 from notater import MAKS_TEGN, HarKort, LikTekst, UgyldigNotat
+from omvisning import SLIK_LESER, Eksempel, eksempel_fra, hopp, omvisningen
 from oversiktsdata import Oversiktsleser
 from perioder import (
     AKSEMERKER,
@@ -634,7 +633,7 @@ def _utenfor_maalingen():
 
 def _lista_er_full() -> bool:
     """Story 8.35 (gruppens svar 07.12 kl. 21:00): sann når appen følger
-    TAK aksjer, så steget «Følg en aksje» i omvisningen har teksten siden
+    TAK aksjer, så steg 27 i omvisningen (PR 2 av 8.37c) har teksten siden
     viser (valg.FULL). Bare lesing, og bare på rutene som leser basen."""
     if request.endpoint not in _RUTER_MED_BASE:
         return False
@@ -642,25 +641,63 @@ def _lista_er_full() -> bool:
     return bool(egne and egne["full"])
 
 
+def _basen_har_aksjer() -> bool:
+    """Story 8.37c (svaret 09.12 kl. 01:35 på G1): sann når basen har kurser,
+    så oversikten har en tabell. Usann ved basefeil og uten demobasen, så en
+    side som ikke får lest basen, har ingen omvisning; tilstanden i
+    nettleseren står, og omvisningen fortsetter etter F5 når basen virker
+    igjen. En rute utenfor _RUTER_MED_BASE leser ikke basen og regnes som
+    før (gjennomgangen av rettingene, AKF4 og ECH9; investorsiden i demoen
+    står i settet og prøves som de andre). Bare lesing."""
+    if request.endpoint not in _RUTER_MED_BASE:
+        return True
+    tilkobling = g.get("tilkobling")
+    if g.get("basefeil") or g.get("demo_mangler") or tilkobling is None:
+        return False
+    try:
+        return har_kurser(tilkobling)
+    except BASEFEIL:
+        return False
+
+
 @app.context_processor
 def _omvisningen():
-    """Story 8.25: stegene i «Spill av omvisningen», på hver side, som
-    «Vis meg rundt»: borte når «Vis hjelp» er av i Innstillinger. Bare
-    lesing, og lik i demoen og i den ekte versjonen."""
+    """Story 8.37c: stegene i omvisningen på hver side, som skriptet leser.
+    Borte når «Vis hjelp» er av i Innstillinger (FR-109). Stegene på siden
+    som vises, får teksten, med eksempelet rutene har satt: den øverste
+    aksjen i tabellen på oversikten (index), eller aksjen på aksjesiden
+    (aksje). På oversikten står også hvilke steg eksempelet hopper over, og
+    adressen til aksjesiden. Bare lesing, og ingen kall."""
     valgene = innstillinger.les(g.get("tilkobling"))
     if not valgene[innstillinger.VIS_HJELP]:
         return {"omvisning": None}
-    # Story 8.19 (spørsmål 8): steget om dagen er ulikt i demoen.
-    # Story 8.27 (spørsmål 13): steget for «Mine notater» bare med «Notater»
-    # på, og med linja om demoen i demoen.
-    return {
-        "omvisning": omvisningen(
-            STANDARD,
-            notater=valgene[innstillinger.VIS_NOTATER],
-            demo=bool(g.get("eksempeltall", False)),
-            full=_lista_er_full(),
-        )
-    }
+    # Svaret 09.12 kl. 01:35 på G1 og AKF13: uten aksjer i basen står verken
+    # omvisningen eller «Omvisning», så den ikke åpner seg selv med tomme
+    # bokser og bruker opp den første gangen.
+    if not _basen_har_aksjer():
+        return {"omvisning": None}
+    demo = bool(g.get("eksempeltall", False))
+    eksempel: Eksempel | None = g.get("omvisning_eksempel")
+    side = g.get("omvisning_side") or ""
+    steg = omvisningen(
+        STANDARD,
+        notater=valgene[innstillinger.VIS_NOTATER],
+        demo=demo,
+        side=side,
+        eksempel=eksempel,
+        i_aar=idag().year,
+        har_stjerne=bool(g.get("omvisning_har_stjerne")),
+    )
+    ut = {"steg": steg, "hopp": None, "aksjen": "", "side": side}
+    if side == "oversikt" and g.get("omvisning_paa_oversikten"):
+        # Gjennomgangen av PR 1 (ECH12): investorsiden regnes av aksjen
+        # omvisningen går til, også når den er uten vurdering. (BL11): adressen
+        # kodes, så den er lik den nettleseren viser.
+        symbol = eksempel.symbol if eksempel else g.get("omvisning_foerste", "")
+        har_investor = bool(symbol) and (demoside(symbol) is not None if demo else bool(investorside(symbol)))
+        ut["hopp"] = hopp(eksempel, har_investor)
+        ut["aksjen"] = f"/aksje/{quote(symbol, safe='')}" if symbol else ""
+    return {"omvisning": ut}
 
 
 @app.context_processor
@@ -683,14 +720,9 @@ def _hjelp():
     antall_sjekker er «3» i «N av 3» (story 8.0c), fra samme sted som hjelpen."""
     return {
         "hjelp": Hjelp(hjelpetekster(STANDARD)),
-        # Story 8.9: stegene i «Vis meg rundt», fra samme fil. Story 8.27:
-        # med steget for «Mine notater» bare når «Notater» er på.
-        "rundturer": rundturer(
-            STANDARD,
-            notater=innstillinger.les(g.get("tilkobling"))[innstillinger.VIS_NOTATER],
-            demo=bool(g.get("eksempeltall", False)),
-            full=_lista_er_full(),
-        ),
+        # Story 8.37c: navnet på boksen på oversikten, likt i malen og i
+        # omvisningen (gruppens svar 08.12 kl. 16:55).
+        "slik_leser": SLIK_LESER,
         "parametre": STANDARD,
         "antall_sjekker": ANTALL_SJEKKER,
         "blandet": BLANDET,
@@ -1340,6 +1372,20 @@ def _tabellsiden(aktiv: str):
     else:
         maalte = maalte_aksjer([serier.get(post.aksje.symbol, []) for post in poster], siste_dagen, len(venter))
 
+    # Story 8.37c: siden omvisningen står på, og på oversikten uten valg
+    # eksempelet: den øverste aksjen med en vurdering i tabellen (spørsmål 2).
+    g.omvisning_side = aktiv
+    if not i_lista and not bare_min and not sortering and not annen_dag and (valg is None or valg.periode == SISTE):
+        g.omvisning_paa_oversikten = True
+        # Gjennomgangen av PR 1 (BL15): steg 2 sier «fra siste børsdag», så en
+        # aksje som henger en dag etter, er ikke eksempelet.
+        foerste = next(
+            (rad for rad in (*skilte_seg_ut, *oevrige) if rad.vurdering is not None and rad.dato == siste_dagen),
+            None,
+        )
+        g.omvisning_eksempel = eksempel_fra(foerste) if foerste else None
+        alle_radene = (*skilte_seg_ut, *oevrige, *mangler)
+        g.omvisning_foerste = alle_radene[0].aksje.symbol if alle_radene else ""
     return render_template(
         "index.html",
         # Story 8.21 (tillegget kl. 14:44): alle notatene samlet nederst i Min
@@ -1551,6 +1597,8 @@ def aksjedetalj(symbol: str):
         if venter is None:
             abort(404)
         g.notatpanel_aksje = {"symbol": venter.symbol, "navn": venter.navn, "uten_kurser": True}
+        # Gjennomgangen av PR 1 (ECH12): siden er aksjesiden i omvisningen.
+        g.omvisning_side = "aksje"
         return render_template(
             "aksje_uten_kurser.html",
             aksje=venter,
@@ -1581,6 +1629,8 @@ def aksjedetalj(symbol: str):
         # Story 8.27, gjennomgangen (ECH3): panelet sier at aksjen ikke har
         # kurser, i stedet for å by fram valget.
         g.notatpanel_aksje = {"symbol": post.aksje.symbol, "navn": post.aksje.navn, "uten_kurser": True}
+        # Gjennomgangen av PR 1 (ECH12): siden er aksjesiden i omvisningen.
+        g.omvisning_side = "aksje"
         # Story 3.4h (spørsmål 5): boblen nederst også her.
         return render_template(
             "aksje_uten_kurser.html",
@@ -1675,6 +1725,12 @@ def aksjedetalj(symbol: str):
         "tatt_ut": post.ut is not None,
         "vis": _visningen(valg, slutt, periode),
     }
+    # Story 8.37c: omvisningen bruker aksjen på siden som eksempelet.
+    g.omvisning_side = "aksje"
+    g.omvisning_eksempel = eksempel_fra(detalj)
+    # Gjennomgangen av PR 1 (AKF9): «Lagre og følg med» vises ikke når aksjen
+    # alt har stjerne (10b).
+    g.omvisning_har_stjerne = post.aksje.symbol in _merkede()
     svar = app.make_response(
         render_template(
             "aksje.html",
@@ -2385,7 +2441,9 @@ def demoselskap(symbol: str):
     # Story 8.41 (svaret 08.12 kl. 17:44, spørsmål 6): og med hvor aksjesiden kom fra.
     g.kom_fra = _kom_fra()
     g.fra_aksje = g.kom_fra.adresse if g.kom_fra.kjent else None
-    return render_template("investorside.html", side=side, aktiv="aksje")
+    # Story 8.37c: steg 19 i omvisningen står på denne siden, bare i demoen.
+    g.omvisning_side = "investorside"
+    return render_template("investorside.html", side=side, aktiv="aksje", omvisning_side="investorside")
 
 
 def _vurderingene(post, til: date) -> dict | None:

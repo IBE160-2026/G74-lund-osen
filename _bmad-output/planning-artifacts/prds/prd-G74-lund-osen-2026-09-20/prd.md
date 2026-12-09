@@ -2,7 +2,7 @@
 title: "PRD — OSE Signal"
 status: aktiv
 created: 2026-09-20
-updated: 2026-12-08T20:36
+updated: 2026-12-09T03:51
 ---
 
 # PRD — OSE Signal
@@ -232,7 +232,7 @@ koden. Når hver rad ble lest, står i endringsloggen.
 | FR-107 | Merket for endret signalstyrke | senere | nei |
 | FR-108 | Filter på signalet, tatt bort 11.11 | ekstra | nei |
 | FR-109 | Hjelpen bak «?» | kjerne | ja |
-| FR-109 | «Vis meg rundt» og «Spill av omvisningen» | ekstra | ja |
+| FR-109 | Omvisningen | ekstra | ja |
 | FR-109 | «Lær noe nytt» | senere | nei |
 | FR-110 | Innstillinger | ekstra | ja |
 | FR-111 | Min liste | kjerne | ja |
@@ -502,9 +502,10 @@ rekkefølgen. Første klikk sorterer Sluttkurs, Endring og Signalstyrke synkende
 og Selskap og Retning stigende. Selskap sorteres i norsk alfabetisk rekkefølge.
 Endring sorteres med fortegn.
 
-Retning grupperes alfabetisk: Blandet, Ingen, Negativ og Positiv. Innenfor hver
-gruppe gjelder standarden, og Ukjent står sist i begge retninger. Rekkefølgen er
-ikke en rangering fra godt til dårlig (NFR-06). Rader uten verdi står sist i
+Retning grupperes i rekkefølgen Positiv, Blandet, Negativ og Ingen, med Positiv
+først ved første klikk. Innenfor hver gruppe gjelder standarden, og Ukjent står
+sist i begge retninger. Rekkefølgen er ikke en rangering fra godt til dårlig
+(NFR-06). Rader uten verdi står sist i
 begge retninger.
 
 Med en kolonne valgt blir tabellen én liste. Linja over tabellen og teksten for
@@ -644,18 +645,16 @@ bruker. Da kan ikke hjelpen si én ting mens koden gjør en annen.
 
 - **Hjelpen bak «?».** Et «?» ved det som forklares, åpner en kort tekst, og et
   nytt trykk lukker den.
-- **«Vis meg rundt».** Hver side har en liste med stegene på siden. «Spill av
-  omvisningen» går gjennom oversikten, en aksjeside, børsometeret, Min liste,
-  «Følg en aksje» og Innstillinger. Den går ett steg om gangen, med «Tilbake»,
-  «Neste» og «Lukk».
-- **Knappene øverst.** «Vis meg rundt» og «Spill av omvisningen» står i raden
-  øverst på sidene når «Vis hjelp» er på. Et trykk starter omvisningen med en
-  gang, uten spørsmål. «Vis meg rundt» viser stegene på siden, og «Spill av
-  omvisningen» hele omvisningen.
-- **Tilbudet.** Første gang oversikten åpnes, tilbyr den «Vis meg rundt» øverst
-  på siden, med knappene «Vis meg rundt» og «Nei takk». Et ja starter «Vis meg
-  rundt» for oversikten. Et nei gjelder bare tilbudet: det kommer ikke igjen,
-  og knappene øverst står som før. Svaret huskes i nettleseren.
+- **Omvisningen.** Omvisningen går gjennom oversikten og en aksjeside, ett
+  steg om gangen, i en boks som står fast nede til høyre, med «Lukk»,
+  «Tilbake» og «Neste» på samme sted i alle stegene og «Ferdig» på det siste.
+  Hvert steg ringer inn det det forklarer. Navn, tall og merker hentes fra
+  aksjen og dagen på skjermen, og de faste tallene fra parametrene.
+- **Knappen øverst.** «Omvisning» står i raden øverst på sidene når «Vis
+  hjelp» er på og appen har aksjer med kurser. Et trykk starter omvisningen
+  med en gang, uten spørsmål.
+- **Første gang.** Første gang oversikten åpnes, starter omvisningen av seg
+  selv. At den har gjort det, huskes i nettleseren.
 - **«Lær noe nytt».** Ikke i v1, men kan komme senere. Planen er en liten boks i
   oversikten med ett tips per dag, fra en fast liste. KI kan skrive utkast, men
   hvert tips kontrolleres og rettes av en av oss før det tas inn. Tipset er
@@ -669,9 +668,10 @@ leses som et råd (NFR-06).
 - Hvert tall i hjelpen er lik parameteren i beregningen.
 - Hvert steg i omvisningen peker på noe som finnes på siden.
 - Ingen hjelpetekst har et ord fra rådlista.
-- Et nei til tilbudet gir ikke tilbudet igjen, og knappene øverst står fortsatt.
-- Et trykk på «Vis meg rundt» eller «Spill av omvisningen» starter omvisningen uten spørsmål.
-- Med «Vis hjelp» av står verken knappene eller tilbudet på siden.
+- Omvisningen starter av seg selv bare første gang, og knappen øverst står fortsatt.
+- Et trykk på «Omvisning» starter omvisningen uten spørsmål.
+- Med «Vis hjelp» av står ikke knappen, og omvisningen starter ikke av seg selv.
+- Uten aksjer med kurser står ikke knappen, og omvisningen starter ikke av seg selv.
 
 #### FR-110 — Innstillinger
 

@@ -1,0 +1,437 @@
+"""Story 8.37c: rettingene etter gruppens svar 09.12 kl. 01:35 (G1, G3, G4,
+G9, G11 og G12 i gjennomgangen av PR 1) prøvd i nettleseren.
+
+Som test_omvisningen_8_37c_nettleser.py: siden lages av Flasks testklient mot
+demobasen i tmp_path og åpnes fra fila i Edge eller Chrome uten hode, uten
+server og uten noe fra nettet (AD-8). Hvor omvisningen går, fanges i
+window.omvisningGaa (hjelp.js), så siden blir stående. Finnes ingen
+nettleser, hoppes testene over lokalt; i CI feiler de.
+"""
+
+import json
+import os
+
+import pytest
+
+import app as app_modul
+import omvisning
+from test_hjelpefeltet import NETTLESER
+from test_omvisningen_8_37c import _klient, dataene, demomal, ekte, ektemal, klient  # noqa: F401
+from test_omvisningen_8_37c_nettleser import DELENE, SKRIPTET, _kjoer
+
+pytestmark = pytest.mark.skipif(
+    NETTLESER is None and not os.environ.get("CI"), reason="ingen Edge eller Chrome å prøve omvisningen i"
+)
+
+BREDDE, HOEYDE = 1366, 768
+ESC = 'document.activeElement.dispatchEvent(new KeyboardEvent("keydown", {key: "Escape", bubbles: true}));'
+
+
+def _adressen(side: str, aksjen: str) -> str:
+    return {
+        "oversikt": "/",
+        "sortert": omvisning.ADRESSE_SORTERT,
+        "aksje": aksjen,
+        "investorside": f"/investorside/{aksjen.removeprefix('/aksje/')}",
+    }[side]
+
+
+def _foer(
+    adresse: str,
+    *,
+    steget: int | None = None,
+    aksjen: str = "",
+    vist: str | None = "ja",
+    ekstra: str = "",
+    hopp: list[int] | None = None,
+) -> str:
+    """Før skriptet: adressen, omvisningen på steget (indeksen) eller ikke i
+    gang, om den har åpnet seg selv, og at testen fanger hvor den går."""
+    tilstand = (
+        f"sessionStorage.setItem('ose-omvisning', JSON.stringify({{i: {steget}, retning: 1, adresse: {json.dumps(adresse)}}}));"
+        if steget is not None
+        else "sessionStorage.removeItem('ose-omvisning');"
+    )
+    vist_ = f"localStorage.setItem('ose-omvisning-vist', {json.dumps(vist)});" if vist else ""
+    return (
+        "<script>"
+        f"window.omvisningAdressen = {json.dumps(adresse)};"
+        "window.gikk = []; window.omvisningGaa = (a) => window.gikk.push(a);"
+        "try { localStorage.removeItem('ose-omvisning-vist');"
+        f"{vist_}{tilstand}"
+        f"sessionStorage.setItem('ose-omvisning-hopp', {json.dumps(json.dumps(hopp or []))});"
+        "sessionStorage.removeItem('ose-omvisning-mangler');"
+        f"sessionStorage.setItem('ose-omvisning-aksje', {json.dumps(aksjen)});"
+        "sessionStorage.removeItem('hjelpefelt-side');"
+        f"{ekstra} }} catch (e) {{}}"
+        "</script>"
+    )
+
+
+def _indeksen(html: str, nr: int) -> int:
+    return next(j for j, s in enumerate(dataene(html)["steg"]) if s["nr"] == nr)
+
+
+# Viser steget med indeksen i på nytt, som en side fra hurtigbufferen.
+VIS_PAA_NYTT = """
+  const visPaaNytt = async (i, adresse) => {
+    sessionStorage.setItem("ose-omvisning", JSON.stringify({i, retning: 1, adresse}));
+    window.dispatchEvent(new PageTransitionEvent("pageshow", {persisted: true}));
+    await vent(80);
+  };
+  const aapen = () => { const f = document.querySelector(".hjelpevindu:popover-open"); return f ? f.id : null; };
+"""
+
+
+def test_g1_tom_oversikt_aapner_seg_ikke_selv(monkeypatch, tmp_path):
+    """Svaret på G1 (BL1, ECH1): ville feilet hvis omvisningen åpnet seg selv
+    på oversikten uten aksjer, eller husket at den var vist."""
+    monkeypatch.delenv(app_modul.I_DEMO, raising=False)
+    html = _klient(monkeypatch).get("/").data.decode("utf-8")
+    skriptet = """
+      await vent(80);
+      ferdig({boks: Boolean(document.querySelector(".omvisning")), vist: localStorage.getItem("ose-omvisning-vist"),
+              knapp: Boolean(document.querySelector(".omvisning-start:not([hidden])"))});
+    """
+    r = _kjoer(html, tmp_path, BREDDE, HOEYDE, skriptet, _foer("/", vist=None))
+    assert r == {"boks": False, "vist": None, "knapp": False}, r
+
+
+@pytest.mark.parametrize(
+    ("adresse", "vist", "forventet"),
+    [("/", None, (True, "ja")), ("/", "ja", (False, "ja")), ("/?vis=min", None, (False, None))],
+)
+def test_th4_aapner_seg_selv_foerste_gang_og_husker_det(klient, tmp_path, adresse, vist, forventet):  # noqa: F811
+    """G12 (TH4, akseptkriterium 18): ville feilet hvis omvisningen ikke
+    åpnet seg selv første gang på oversikten uten valg, ikke husket det,
+    eller åpnet seg på oversikten med et valg."""
+    html = klient.get(adresse).data.decode("utf-8")
+    skriptet = """
+      await vent(80);
+      const boks = document.querySelector(".omvisning");
+      ferdig({boks: Boolean(boks), tittel: boks ? boks.querySelector("h2").textContent : null,
+              vist: localStorage.getItem("ose-omvisning-vist")});
+    """
+    r = _kjoer(html, tmp_path, BREDDE, HOEYDE, skriptet, _foer(adresse, vist=vist))
+    assert (r["boks"], r["vist"]) == forventet, r
+    if r["boks"]:
+        assert r["tittel"] == "Velkommen til OSE Signal", r
+
+
+def test_th3_starten_fra_et_valg_gaar_til_oversikten(klient, tmp_path):  # noqa: F811
+    """G12 (TH3, spørsmål 18): ville feilet hvis «Omvisning» på oversikten
+    med «Min liste» valgt startet der, ikke på oversikten uten valg."""
+    html = klient.get("/?vis=min").data.decode("utf-8")
+    skriptet = """
+      document.querySelector(".omvisning-start").click();
+      await vent(80);
+      ferdig({gikk: window.gikk, steget: JSON.parse(sessionStorage.getItem("ose-omvisning")),
+              boks: Boolean(document.querySelector(".omvisning"))});
+    """
+    r = _kjoer(html, tmp_path, BREDDE, HOEYDE, skriptet, _foer("/?vis=min"))
+    assert r == {"gikk": ["/"], "steget": {"i": 0, "retning": 1, "adresse": "/"}, "boks": False}, r
+
+
+def test_th5_steg_8_setter_sorteringen_tilbake(klient, tmp_path):  # noqa: F811
+    """G12 (TH5, akseptkriterium 11, spørsmål 18): ville feilet hvis
+    «Lukk», Esc, «Neste» eller «Tilbake» i steg 8 lot tabellen stå sortert."""
+    adresse = omvisning.ADRESSE_SORTERT
+    html = klient.get(adresse).data.decode("utf-8")
+    i = _indeksen(html, 8)
+    skriptet = (
+        VIS_PAA_NYTT
+        + f"""
+      const ut = {{}};
+      const handlingene = {{
+        Lukk: () => document.querySelector(".omvisning .omvisning-lukk").click(),
+        Esc: () => {{ {ESC} }},
+        Neste: () => document.querySelector(".omvisning .omvisning-neste").click(),
+        Tilbake: () => document.querySelector(".omvisning .omvisning-tilbake").click(),
+      }};
+      for (const [navn, gjoer] of Object.entries(handlingene)) {{
+        window.gikk = [];
+        await visPaaNytt({i}, {json.dumps(adresse)});
+        const tittel = document.querySelector(".omvisning h2").textContent;
+        gjoer();
+        await vent(80);
+        ut[navn] = [tittel, window.gikk];
+      }}
+      ferdig(ut);
+    """
+    )
+    r = _kjoer(html, tmp_path, BREDDE, HOEYDE, skriptet, _foer(adresse, steget=i))
+    tittel = dataene(html)["steg"][i]["tittel"]
+    assert r == {navn: [tittel, ["/"]] for navn in ("Lukk", "Esc", "Neste", "Tilbake")}, r
+
+
+@pytest.mark.parametrize("valget", ["venstre", "hoeyre"])
+def test_th6_steg_3_holder_brukerens_valg(klient, tmp_path, valget):  # noqa: F811
+    """G12 (TH6, akseptkriterium 10): ville feilet hvis «Tilbake», «Lukk»
+    eller Esc i steg 3 lot hjelpen stå åpen, eller endret siden brukeren
+    hadde valgt for hjelpen. Gjennomgangen av rettingene (ECH8): ville feilet
+    hvis «?» i tabellen fikk fokus etter «Lukk» eller Esc, ikke knappen
+    «Omvisning», eller fokuset forlot boksen etter «Tilbake»."""
+    html = klient.get("/").data.decode("utf-8")
+    i = _indeksen(html, 3)
+    skriptet = (
+        VIS_PAA_NYTT
+        + f"""
+      const ut = {{}};
+      const handlingene = {{
+        Tilbake: () => document.querySelector(".omvisning .omvisning-tilbake").click(),
+        Lukk: () => document.querySelector(".omvisning .omvisning-lukk").click(),
+        Esc: () => {{ {ESC} }},
+      }};
+      for (const [navn, gjoer] of Object.entries(handlingene)) {{
+        await visPaaNytt({i}, "/");
+        const i_steget = [aapen(), document.documentElement.classList.contains("felt-venstre")];
+        gjoer();
+        await vent(80);
+        ut[navn] = {{i_steget, hjelp: aapen(), venstre: document.documentElement.classList.contains("felt-venstre"),
+                    valget: sessionStorage.getItem("hjelpefelt-side"),
+                    boks: Boolean(document.querySelector(".omvisning")),
+                    fokus: document.activeElement.closest(".omvisning") ? "boksen"
+                      : document.activeElement.matches(".omvisning-start") ? "Omvisning"
+                      : document.activeElement.tagName}};
+      }}
+      ferdig(ut);
+    """
+    )
+    foer = _foer("/", steget=i, ekstra=f"sessionStorage.setItem('hjelpefelt-side', {json.dumps(valget)});")
+    r = _kjoer(html, tmp_path, BREDDE, HOEYDE, skriptet, foer)
+    for navn, boks, fokus in (("Tilbake", True, "boksen"), ("Lukk", False, "Omvisning"), ("Esc", False, "Omvisning")):
+        assert r[navn] == {
+            "i_steget": ["hjelp-signalstyrke", True],
+            "hjelp": None,
+            "venstre": valget == "venstre",
+            "valget": valget,
+            "boks": boks,
+            "fokus": fokus,
+        }, (navn, r[navn])
+
+
+def test_g4_esc_i_et_hjelpevindu_lukker_bare_vinduet(klient, tmp_path):  # noqa: F811
+    """Svaret på G4 (BL2, ECH6): ville feilet hvis Esc i et hjelpevindu
+    brukeren selv har åpnet, også lukket omvisningen."""
+    html = klient.get("/").data.decode("utf-8")
+    i = _indeksen(html, 5)
+    skriptet = (
+        VIS_PAA_NYTT
+        + f"""
+      await vent(80);
+      document.querySelector('button.hjelpeknapp[popovertarget="hjelp-signalstyrke"]').click();
+      await vent(80);
+      const foer = aapen();
+      {ESC}
+      await vent(80);
+      const etter = [aapen(), Boolean(document.querySelector(".omvisning"))];
+      {ESC}
+      await vent(80);
+      ferdig({{foer, etter, til_slutt: Boolean(document.querySelector(".omvisning"))}});
+    """
+    )
+    r = _kjoer(html, tmp_path, BREDDE, HOEYDE, skriptet, _foer("/", steget=i))
+    assert r == {"foer": "hjelp-signalstyrke", "etter": [None, True], "til_slutt": False}, r
+
+
+TELLEREN = """
+  await vent(80);
+  const ut = [];
+  for (let n = 0; n < ANTALL; n++) {
+    const boks = document.querySelector(".omvisning");
+    ut.push([boks.querySelector("h2").textContent, boks.querySelector(".omvisning-teller").textContent]);
+    if (n < ANTALL - 1) { boks.querySelector(".omvisning-neste").click(); await vent(80); }
+  }
+  ferdig({ut, mangler: sessionStorage.getItem("ose-omvisning-mangler")});
+"""
+
+
+def test_g3_telleren_teller_bare_stegene_som_vises(klient, tmp_path):  # noqa: F811
+    """Svaret på G3 (BL3, AKF1, ECH5): uten «Børsdagen kort fortalt» hoppes
+    steg 9 over. Ville feilet hvis telleren gikk fra «Steg 8» til «Steg 10»,
+    eller glemte steget på neste side."""
+    html = klient.get("/").data.decode("utf-8").replace('id="boersdagen-kort-fortalt"', 'id="borte"')
+    steg = dataene(html)["steg"]
+    i = _indeksen(html, 9)
+    r = _kjoer(html, tmp_path, BREDDE, HOEYDE, TELLEREN.replace("ANTALL", "3"), _foer("/", steget=i))
+    titlene = [next(s["tittel"] for s in steg if s["nr"] == nr) for nr in (10, 11, 12)]
+    assert r["ut"] == [[t, f"Steg {n} av 20"] for t, n in zip(titlene, (9, 10, 11), strict=True)], r
+    assert json.loads(r["mangler"]) == [9], r
+    # På aksjesiden, med steg 9 husket som manglende.
+    aksjen = dataene(klient.get("/").data.decode("utf-8"))["aksjen"]
+    side = klient.get(aksjen).data.decode("utf-8")
+    foer = _foer(aksjen, steget=_indeksen(side, 13), aksjen=aksjen).replace(
+        "sessionStorage.removeItem('ose-omvisning-mangler');", "sessionStorage.setItem('ose-omvisning-mangler', '[9]');"
+    )
+    r = _kjoer(side, tmp_path / "aksje", BREDDE, HOEYDE, TELLEREN.replace("ANTALL", "1"), foer)
+    assert r["ut"][0][1] == "Steg 12 av 20", r
+
+
+@pytest.mark.parametrize("delen", [0, 1])
+def test_g9_ingen_sidelengs_rulling_ved_390_px(klient, tmp_path, delen):  # noqa: F811
+    """Svaret på G9 (ECH2): ville feilet hvis ringene rundt celler i
+    tabellen, som ruller sidelengs på smal skjerm, gjorde hele siden bredere
+    enn vinduet i steg 1–8. Gjennomgangen av rettingene (TH3): ville også
+    feilet hvis steg 2 og 7 ikke ringet noe i tabellen, eller en ring der
+    gikk utenfor tabellen sidelengs."""
+    aksjen = dataene(klient.get("/").data.decode("utf-8"))["aksjen"]
+    side, numrene = DELENE[delen]
+    adresse = _adressen(side, aksjen)
+    html = klient.get(adresse).data.decode("utf-8")
+    skriptet = f"""
+      await vent(80);
+      const ut = [];
+      for (let n = 0; n < {len(numrene)}; n++) {{
+        const boks = document.querySelector(".omvisning");
+        const t = document.querySelector("#aksjene").getBoundingClientRect();
+        const ringene = Array.from(document.querySelectorAll(".omvisning-ring")).map((el) => {{
+          const x = el.getBoundingClientRect();
+          return [x.left, x.right, el.classList.contains("liten") ? "liten" : "stor"];
+        }});
+        ut.push([boks.querySelector("h2").textContent, document.documentElement.scrollWidth,
+                 document.documentElement.clientWidth, ringene, [t.left, t.right]]);
+        if (n < {len(numrene) - 1}) {{ boks.querySelector(".omvisning-neste").click(); await vent(80); }}
+      }}
+      ferdig({{ut}});
+    """
+    r = _kjoer(html, tmp_path, 390, 844, skriptet, _foer(adresse, steget=_indeksen(html, numrene[0]), aksjen=aksjen))
+    assert len(r["ut"]) == len(numrene), r
+    titlene = {s["nr"]: s["tittel"] for s in dataene(html)["steg"]}
+    for tittel, bredest, bredde, ringene, tabellen in r["ut"]:
+        assert bredest <= bredde, (tittel, bredest, bredde)
+        for venstre, hoeyre, _ in ringene:
+            assert hoeyre - venstre > 0 and venstre >= -0.5 and hoeyre <= bredde + 0.5, (tittel, venstre, hoeyre)
+        # Steg 2 og 7 ringer bare noe i tabellen: ringen går rundt det som
+        # synes i den, med luften rundt (8 px).
+        if tittel in (titlene[2], titlene[7]):
+            assert ringene, (tittel, "ingen ring")
+            for venstre, hoeyre, _ in ringene:
+                assert venstre >= tabellen[0] - 8.5 and hoeyre <= tabellen[1] + 8.5, (tittel, venstre, hoeyre, tabellen)
+
+
+@pytest.mark.parametrize("bredde", [1056, 1366])
+def test_g11_og_r4_steg_3_med_panelet_aapent(klient, tmp_path, bredde):  # noqa: F811
+    """Svaret på G11 (ECH4) og svaret 09.12 kl. 11:12 på R4 (BL1, ECH6): ville
+    feilet hvis hjelpen i steg 3 sto til høyre over «Mine notater», hvis siden
+    ga plass til to felt (hjelpen og panelet), eller hvis panelet ikke sto til
+    venstre under hjelpen i steget og til høyre igjen etterpå."""
+    html = klient.get("/").data.decode("utf-8")
+    i = _indeksen(html, 3)
+    skriptet = """
+      await vent(80);
+      const maal = () => {
+        const felt = document.querySelector(".hjelpevindu:popover-open");
+        const panel = document.getElementById("notatpanel");
+        const st = getComputedStyle(document.body);
+        const p = panel.getBoundingClientRect();
+        return {hjelp: felt ? felt.id : null, hjelpHoeyre: felt ? felt.getBoundingClientRect().right : null,
+                panelVenstre: p.left, panelHoeyre: p.right, panelet: !panel.hidden,
+                plass: parseFloat(st.paddingLeft) + parseFloat(st.paddingRight), bredde: innerWidth,
+                hoved: document.querySelector("main").getBoundingClientRect().width};
+      };
+      const i_steget = maal();
+      document.querySelector(".omvisning .omvisning-neste").click();
+      await vent(80);
+      ferdig({i_steget, etter: {...maal(),
+              lagret: [localStorage.getItem("ose-notatpanel"), localStorage.getItem("ose-notatpanel-side")]}});
+    """
+    foer = _foer(
+        "/",
+        steget=i,
+        ekstra="localStorage.setItem('ose-notatpanel', 'ja'); localStorage.setItem('ose-notatpanel-side', 'hoeyre');",
+    )
+    r = _kjoer(html, tmp_path, bredde, HOEYDE, skriptet, foer)
+    s, e = r["i_steget"], r["etter"]
+    assert s["hjelp"] == "hjelp-signalstyrke" and s["panelet"] is True, r
+    # Hjelpen og panelet står begge til venstre, hjelpen over panelet.
+    assert s["hjelpHoeyre"] <= s["bredde"] / 2 and s["panelHoeyre"] <= s["bredde"] / 2, r
+    # Plass til ett felt (432 px), så hovedfeltet har resten av bredden.
+    assert s["plass"] == 432 and s["hoved"] >= s["bredde"] - 432 - 1 - 32, r
+    assert e["hjelp"] is None and e["panelet"] is True and e["panelHoeyre"] >= e["bredde"] - 17, r
+    assert e["lagret"] == ["ja", "hoeyre"], r
+
+
+# Merkene i boksen som demoen ikke har noe å fylle med, så raden faller bort
+# («Mangler et tall, faller linja bort»). Alle andre må treffe siden. Den
+# ekte versjonen kjøres også (gjennomgangen av rettingene, TH5), så en
+# klasse som får nytt navn i malen, fanges der.
+UTEN_I_DEMOEN = {
+    # Steg 9: teksten om dagen i demoen er skrevet for hånd (8.35), så
+    # «Laget av KI» står ikke, og heller ikke raden om det.
+    "#boersdagen-kort-fortalt .merke-ki:not(.for-haand)",
+    # Steg 17: demoen har ingen dag regnet i ettertid.
+    "#signalet-dag-for-dag li.dag.ettertid",
+}
+
+
+# Testbasen for den ekte versjonen har demoens tall uten demomerket, så de
+# samme to mangler der. At klassene står i malene, vokter
+# test_th5_klassene_i_unntakene_staar_i_malene.
+UTEN_I_DEN_EKTE = UTEN_I_DEMOEN
+
+
+@pytest.mark.parametrize("versjon", ["klient", "ekte"])
+@pytest.mark.parametrize("delen", range(len(DELENE)))
+def test_th7_merkene_i_boksen_treffer_siden(request, tmp_path, delen, versjon):
+    """G12 (TH7, akseptkriterium 6): ville feilet hvis en velger i
+    data-krever, data-tekst-fra eller data-klon ikke traff noe på siden, så
+    raden forsvant stille fra boksen, for eksempel når en klasse i malen fikk
+    nytt navn."""
+    klient = request.getfixturevalue(versjon)  # noqa: F811
+    oversikten = dataene(klient.get("/").data.decode("utf-8"))
+    aksjen, hopp = oversikten["aksjen"], oversikten["hopp"]
+    side, numrene = DELENE[delen]
+    numrene = [nr for nr in numrene if nr not in hopp]
+    if not numrene:
+        pytest.skip("eksempelet hopper over alle stegene i delen")
+    adresse = _adressen(side, aksjen)
+    html = klient.get(adresse).data.decode("utf-8")
+    skriptet = f"""
+      await vent(80);
+      const stegene = JSON.parse(document.getElementById("omvisning").dataset.steg);
+      const ut = [];
+      for (let n = 0; n < {len(numrene)}; n++) {{
+        const boks = document.querySelector(".omvisning");
+        const s = stegene.find((x) => x.tittel === boks.querySelector("h2").textContent);
+        const tolket = new DOMParser().parseFromString(s.html || "", "text/html");
+        const velgerne = [];
+        for (const el of tolket.querySelectorAll("[data-krever], [data-tekst-fra], [data-klon]")) {{
+          velgerne.push(el.dataset.krever || el.dataset.tekstFra || el.dataset.klon);
+        }}
+        ut.push([s.nr, velgerne.filter((v) => !document.querySelector(v))]);
+        if (n < {len(numrene) - 1}) {{ boks.querySelector(".omvisning-neste").click(); await vent(80); }}
+      }}
+      ferdig({{ut}});
+    """
+    r = _kjoer(
+        html,
+        tmp_path,
+        BREDDE,
+        HOEYDE,
+        skriptet,
+        _foer(adresse, steget=_indeksen(html, numrene[0]), aksjen=aksjen, hopp=hopp),
+    )
+    assert [nr for nr, _ in r["ut"]] == numrene, r
+    unntak = UTEN_I_DEMOEN if versjon == "klient" else UTEN_I_DEN_EKTE
+    for nr, mangler in r["ut"]:
+        assert set(mangler) <= unntak, (nr, mangler)
+
+
+# Svaret 09.12 kl. 11:12 på R3: en liten ring som ikke kommer i vinduet, tegnes
+# ikke, så aksjesiden ved 390 px (steg 14) er ikke lenger et unntak.
+@pytest.mark.parametrize("delen", range(len(DELENE)))
+def test_ech4_de_smaa_ringene_staar_i_vinduet_ved_390_px(klient, tmp_path, delen):  # noqa: F811
+    """Gjennomgangen av rettingene (ECH4), G2 ved 390 × 844: ville feilet
+    hvis en liten ring sto utenfor vinduet eller under boksen etter
+    rullingen på telefonen."""
+    aksjen = dataene(klient.get("/").data.decode("utf-8"))["aksjen"]
+    side, numrene = DELENE[delen]
+    adresse = _adressen(side, aksjen)
+    html = klient.get(adresse).data.decode("utf-8")
+    skriptet = SKRIPTET.replace("ANTALL", str(len(numrene)))
+    r = _kjoer(html, tmp_path, 390, 844, skriptet, _foer(adresse, steget=_indeksen(html, numrene[0]), aksjen=aksjen))
+    assert "feil" not in r and len(r["steg"]) == len(numrene), r
+    for s in r["steg"]:
+        for ring in s["smaa"]:
+            assert -0.5 <= ring[0] and ring[1] <= s["hoeyde"] + 0.5, (s["tittel"], "utenfor vinduet", ring)
+            assert ring[1] <= s["boks"][0] + 0.5, (s["tittel"], "under boksen", ring, s["boks"])

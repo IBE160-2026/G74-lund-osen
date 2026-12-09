@@ -693,7 +693,8 @@ class TestStory80eTekstIDemoen:
         assert "OSE Signal er et regelbasert signal for aksjer på Demo Børs: 3 faste sjekker" in tekst
         assert "Hos disse" in tekst or "Hos 1 aksje" in tekst
         assert "fikk utslag på alle 3 sjekkene." in tekst
-        assert "Slik leser du tabellen" in tekst
+        # Story 8.37c (gruppens svar 08.12 kl. 16:55): boksen har nytt navn.
+        assert "Slik leser du signalet" in tekst
         # Merket sier «ikke data fra Oslo Børs», og det staar. Innledningen og
         # linja over tabellen sier «Demo Børs».
         assert "aksjer på Oslo Børs" not in tekst and "Oslo Børs ·" not in tekst

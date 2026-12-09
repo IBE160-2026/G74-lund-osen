@@ -520,8 +520,8 @@ def test_hver_menyknapp_har_sitt_ikon(klient, sti, navn, del_):
     assert knapp, navn
     assert 'aria-hidden="true" focusable="false"' in knapp.group(1) and del_ in knapp.group(1)
     # Story 8.10: og tannhjulet for «Innstillinger», den fjerde knappen.
-    # Story 8.26: knappene «Vis meg rundt» og «Spill av omvisningen» står også
-    # i raden, med sine ikoner (test_vis_meg_rundt_8_26.py), men er ikke sider.
+    # Story 8.37c: knappen «Omvisning» står også i raden, med sitt ikon, men
+    # er ikke en side.
     assert len(re.findall(r'<a class="sideknapp"[^>]*><svg class="ikon"', meny)) == 4
     # Story 8.27 (gruppens svar 11.11 kl. 21:09–21:20): og notatarket for
     # «Mine notater», som er en knapp for panelet, ikke en side, når

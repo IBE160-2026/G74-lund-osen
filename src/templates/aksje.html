@@ -3,7 +3,6 @@
 {% from "_bransjer.html" import bransjesymbol -%}
 {% from "_brikker.html" import brikker, ettertid, retningspille, styrke -%}
 {% from "_perioder.html" import periodevalg with context -%}
-{% from "_rundtur.html" import rundtur with context -%}
 {% from "_investorboble.html" import investorboble -%}
 {% from "_notat.html" import notatet with context -%}
 {% block tittel %}{{ detalj.aksje.navn }} — OSE Signal{% endblock %}
@@ -12,8 +11,6 @@
 {% block oppdatert_hjelp %}{% if hentet %} {{ hjelpeknapp("hjelp-hentet", "Hjelp: oppdatert") }}{% endif %}{% endblock %}
 {% block side %}side-aksje{% endblock %}
 
-{#- Story 8.9: «Vis meg rundt». Uten sjekker på siden står ikke stegene om dem. #}
-{% block rundtur %}{{ rundtur("aksje" if detalj.sjekker else "aksje_uten_sjekker") }}{% endblock %}
 {% block innhold %}
   {#- Story 8.41 (gruppens svar 08.12 kl. 16:55 og 17:44): lenken sier siden man
       kom fra, og går tilbake dit med perioden og sorteringen. Direkte er det
@@ -60,12 +57,12 @@
   {% if detalj.ettertid %}<p class="ettertid-linje" role="note">{{ ettertid(true) }} Signalet for {{ detalj.dato|ukedag }} {{ detalj.dato|dato }} er regnet i ettertid av kursene til og med dagen, fordi dagen ikke har en vurdering fra kvelden.</p>{% endif %}
   {#- Story 8.2b, c (U62, 8.0d beslutning 7): innledningen fra tavla sa hva
       siden viser. Story 8.26 (gruppens ønske 11.11 kl. 17:44, tillegg 1): den
-      er tatt bort, fordi overskriftene og «Vis meg rundt» sier det. #}
+      er tatt bort, fordi overskriftene og omvisningen sier det. #}
 
   {#- Gjennomgangen av 8.20a (BH11, ECH1): 2 av 3 merkes bare for siste
       børsdag (designregler §3), som overskriften over. #}
   {%- set ringen = "tre-av-tre" if detalj.styrke == antall_sjekker else "to-av-tre" if detalj.styrke is not none and detalj.styrke >= parametre.terskel and not tidligere_dag else "" %}
-  {#- Story 8.9: ankrene for «Vis meg rundt», tomme, så malen ellers er som før. #}
+  {#- Story 8.9: ankrene for omvisningen, tomme, så malen ellers er som før. #}
   <span id="noekkeltallene"></span>
   <div class="sammendrag">
     <div class="noekkeltall">

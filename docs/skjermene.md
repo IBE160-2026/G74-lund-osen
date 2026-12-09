@@ -2,7 +2,7 @@
 title: "Skjermene i OSE Signal"
 status: aktiv
 created: 2026-11-22
-updated: 2026-12-08T18:14
+updated: 2026-12-09T00:29
 ---
 
 # Skjermene i OSE Signal
@@ -697,7 +697,7 @@ Ingen ny skjerm ennå: notatene på samme aksje står i ett kort, med «Lagre no
 
 ### 8.37c Omvisningen om notatene
 
-Ikke bygget: tredje del av ombyggingen av notatene, og venter på gruppens svar på spørsmål 22 i spesifikasjonen. [Storyen](../_bmad-output/planning-artifacts/epics.md#story-837c-omvisningen-om-notatene)
+Ingen ny skjerm ennå: den nye omvisningen med knappen «Omvisning», som erstatter «Vis meg rundt», «Spill av omvisningen» og tilbudet første gang, en boks fast nede til høyre og ringer over siden. Boksen på oversikten heter «Slik leser du signalet». Bygges i to PR-er, og bildene tas når gruppen har godkjent omvisningen. Bildet av den gamle omvisningen under 8.26 viser den slik den var. [Spesifikasjonen](../_bmad-output/implementation-artifacts/spec-8-37c-omvisningen.md)
 
 ### 8.41 Tilbake-lenken sier hvor man kom fra
 

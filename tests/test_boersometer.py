@@ -858,6 +858,8 @@ class TestSvaretKl0924:
         assert "ingen kursgraf og ingen sjekker for Matfjord Merkevarer." in html
         assert "med vilje uten kurser" not in html and "Eksempeltall" in html  # Story 8.35: setningen er tatt ut
         assert '<svg class="graf"' not in html and "Kursutvikling" not in html
+        # Story 8.37c: dataene for omvisningen nevner ankrene på aksjesiden.
+        html = re.sub(r'<div id="omvisning" hidden[^>]*></div>', "", html)
         assert "sjekkort" not in html and "Signalet dag for dag" not in html
 
     def test_aksjesiden_uten_kurser_med_dag_i_adressen(self, klient):

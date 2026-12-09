@@ -2339,7 +2339,8 @@ class TestStory80eTekst:
             "Selskapsnavnet Klikk for å se sjekkene, tallene bak og kursgrafen.",
         ]
         assert "Klikk på T" not in html
-        assert html.index("Slik leser du tabellen") < html.index("<table")
+        # Story 8.37c (gruppens svar 08.12 kl. 16:55): boksen heter «Slik leser du signalet».
+        assert html.index("Slik leser du signalet") < html.index("<table")
 
 
 def _med_siste(foer: date, siste: date) -> list[Kursrad]:
@@ -2467,8 +2468,9 @@ class TestStory815Sortering:
             ("/?sorter=endring&orden=synkende", ["MOWI", "EQNR", "KOG", "NHY", "DNB"]),
             ("/?sorter=endring&orden=stigende", ["DNB", "NHY", "KOG", "EQNR", "MOWI"]),
             ("/?sorter=signal&orden=stigende", ["MOWI", "DNB", "EQNR", "KOG", "NHY"]),
-            ("/?sorter=retning&orden=stigende", ["EQNR", "DNB", "KOG", "MOWI", "NHY"]),
-            ("/?sorter=retning&orden=synkende", ["KOG", "MOWI", "DNB", "EQNR", "NHY"]),
+            # Story 8.37c (gruppen 07.12 kl. 10:20): Positiv, Blandet, Negativ, Ingen.
+            ("/?sorter=retning&orden=stigende", ["KOG", "MOWI", "EQNR", "DNB", "NHY"]),
+            ("/?sorter=retning&orden=synkende", ["DNB", "EQNR", "KOG", "MOWI", "NHY"]),
             # Story 8.15b: Selskap, A til Å og Å til A.
             ("/?sorter=selskap&orden=stigende", ["DNB", "EQNR", "KOG", "MOWI", "NHY"]),
             ("/?sorter=selskap&orden=synkende", ["NHY", "MOWI", "KOG", "EQNR", "DNB"]),
@@ -2516,8 +2518,12 @@ class TestStory815Sortering:
         """Kontrollpunktet og svar 8: «stigende (A til Å)» eller «synkende
         (Å til A)» for Retning, ikke «alfabetisk»."""
         valgt = self._side(tabell, "/?sorter=retning&orden=stigende")
-        assert 'Retning<span class="skjult">, sortert stigende (A til Å). Velg for synkende (Å til A).</span>' in valgt
-        assert 'Retning<span class="skjult">, sorter stigende (A til Å)</span>' in self._side(tabell, "/")
+        # Story 8.37c (spørsmål 9): «(Positiv først)» og «(Ingen først)».
+        assert (
+            'Retning<span class="skjult">, sortert stigende (Positiv først). Velg for synkende (Ingen først).</span>'
+            in valgt
+        )
+        assert 'Retning<span class="skjult">, sorter stigende (Positiv først)</span>' in self._side(tabell, "/")
         assert "alfabetisk" not in valgt
         assert 'Endring<span class="skjult">, sorter synkende</span>' in valgt
         endring = self._side(tabell, "/?sorter=endring&orden=stigende")
@@ -2540,7 +2546,7 @@ class TestStory815Sortering:
     def test_linja_og_skjermleseren_sier_det_samme(self, tabell):
         """Svar 8 (BH1, ECH1): for Retning sier linja over tabellen det
         samme som teksten for skjermleseren, i begge retninger."""
-        for orden, ord in (("stigende", "stigende (A til Å)"), ("synkende", "synkende (Å til A)")):
+        for orden, ord in (("stigende", "stigende (Positiv først)"), ("synkende", "synkende (Ingen først)")):
             html = self._side(tabell, f"/?sorter=retning&orden={orden}")
             # Story 8.2a, e: «i én liste», ikke «innenfor hver del».
             assert f'<p class="sortert">Sortert på retning, {ord}, i én liste. ' in html, orden

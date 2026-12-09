@@ -109,82 +109,6 @@ class _Node:
 # --- 1) «Vis meg rundt» spiller av siden, og knappene øverst ------------------
 
 
-class TestKnappeneOeverst:
-    @pytest.mark.parametrize("versjon", ["klient", "ekte"])
-    def test_begge_knappene_i_raden_med_ikon(self, versjon, request):
-        """Svaret kl. 17:06: ville feilet hvis «Vis meg rundt» og «Spill av
-        omvisningen» ikke sto i raden øverst etter «Innstillinger», som
-        sideknapper med hvert sitt ikon, eller raden under demolinja sto
-        igjen. Likt i demoen og i den ekte versjonen."""
-        k = request.getfixturevalue(versjon)
-        side = _side(k, "/")
-        etter = _raden(side).split("Innstillinger</a>", 1)[1]
-        knappene = re.findall(
-            r'<button type="button" class="sideknapp ([\w-]+)"[^>]*hidden>(<svg class="ikon".*?</svg>)', etter
-        )
-        assert [k for k, _ in knappene] == ["vis-meg-rundt", "spill-av"]
-        assert knappene[0][1] != knappene[1][1], "samme ikon på begge"
-        assert "rundtur-rad" not in side and "<details" not in side.split("</header>")[0]
-
-    def test_stegene_paa_knappen_er_sidens(self, klient):
-        """Svaret kl. 16:58: ville feilet hvis «Vis meg rundt» hadde andre steg
-        enn sidens egne i hjelpetekster.py."""
-        side = _side(klient, "/boersometer")
-        m = re.search(r'class="sideknapp vis-meg-rundt" data-steg="([^"]*)"', side)
-        stegene = json.loads(html.unescape(m.group(1)))
-        assert [s["anker"] for s in stegene] == [s.anker for s in ht.rundturer()["boersometer"]]
-
-
-@pytest.mark.skipif(NODE is None, reason="Node finnes ikke på maskinen")
-class TestBoksenForSiden(_Node):
-    def test_sidens_steg_blir_paa_siden(self):
-        """Svaret kl. 16:58: ville feilet hvis et steg fra «Vis meg rundt»
-        sendte brukeren til en annen side, eller ikke ble hoppet over når
-        delen mangler, som i omvisningen."""
-        liste = '[{"anker":"a","tittel":"A","tekst":"x"},{"anker":"b","tittel":"B","tekst":"y"}]'
-        steg = self._kjoer(f"o.sidensSteg({liste})")
-        assert {s["side"] for s in steg} == {"siden"}
-        assert self._kjoer(f"o.nesteSteg(o.sidensSteg({liste}), 0, 1, o.SIDEN, (a) => a !== 'a')") == 1
-        assert self._kjoer(f"o.knappene(o.sidensSteg({liste}), 1, o.SIDEN, () => true)") == {
-            "tilbake": True,
-            "ferdig": True,
-        }
-        assert self._kjoer("o.sidensSteg('feil')") == []
-
-    def test_siste_steg_har_lenken_til_hele_omvisningen(self):
-        """Svaret kl. 16:58: ville feilet hvis siste steg med «Vis meg rundt»
-        manglet «Ferdig» og lenken «Spill av hele omvisningen», eller den
-        sto i hele omvisningen også."""
-        skriptet = SKRIPTET.read_text(encoding="utf-8")
-        vis = skriptet[skriptet.index("  function vis(j) {") :]
-        vis = vis[: vis.index("\n  }\n")]
-        assert 'knapp(siste ? "Ferdig" : "Neste"' in vis
-        assert "if (siste && aktive !== steg) {" in vis
-        assert '"Spill av hele omvisningen"' in vis
-
-    def test_hele_omvisningen_lukker_boksen_for_siden_foerst(self):
-        """Gjennomgangen (ECH1, BH4): ville feilet hvis «Spill av omvisningen»
-        mens boksen fra «Vis meg rundt» er åpen, spilte bare siden. ECH2: og
-        hvis en side fra hurtigbufferen beholdt stegene for siden."""
-        skriptet = SKRIPTET.read_text(encoding="utf-8")
-        start = skriptet[skriptet.index("  function start() {") :]
-        start = start[: start.index("\n  }\n")]
-        assert "if (aktive !== steg) avslutt();" in start
-        assert start.index("avslutt();") < start.index("gaaTil(0, 1);")
-        oppstart = skriptet[skriptet.index("  function oppstart() {") :]
-        oppstart = oppstart[: oppstart.index("\n  }\n")]
-        assert "aktive = steg;" in oppstart and "stedet = SIDE;" in oppstart
-
-    def test_vis_meg_rundt_lagrer_ingen_omvisning(self):
-        """Ville feilet hvis «Vis meg rundt» lagret steget som omvisningen
-        fortsetter fra på neste side, så en annen side åpnet boksen."""
-        skriptet = SKRIPTET.read_text(encoding="utf-8")
-        assert (
-            "if (aktive === steg) skriv(sessionStorage, OMVISNING.STEGET, OMVISNING.tilstand(j, 1, her()));" in skriptet
-        )
-        assert 'document.querySelectorAll("button.vis-meg-rundt[hidden]")' in skriptet
-
-
 # --- 2) Funnene fra demoprøven ----------------------------------------------
 
 STIL = (ROT / "src" / "static" / "stil.css").read_text(encoding="utf-8")
@@ -1270,139 +1194,8 @@ class TestEksempelboksenBorte:
 # retningen merker bare kolonnen.
 
 
-class TestKolonnestegene:
-    def test_stegene_peker_paa_kolonnene(self):
-        """Ville feilet hvis «Signalstyrken» eller «Retningen» fortsatt pekte
-        på hele tabellen (aksjene) på oversikten eller i Min liste."""
-        sider = ht.rundturer()
-        for side in ("oversikt", "min_liste"):
-            ankre = {s.tittel: s.anker for s in sider[side]}
-            assert ankre["Signalstyrken"] == "kolonne-signal", side
-            assert ankre["Retningen"] == "kolonne-retning", side
-
-    @pytest.mark.parametrize("adresse", ["/", "/min-liste"])
-    def test_overskriftene_har_ankrene(self, klient, adresse):
-        """Ville feilet hvis kolonneoverskriftene manglet id-ene, så stegene
-        ble hoppet over."""
-        side = _side(klient, adresse)
-        assert re.search(r'<th class="tall" id="kolonne-signal"[^>]*>', side)
-        assert re.search(r'<th id="kolonne-retning"[^>]*>', side)
-
-    def test_skriptet_merker_kolonnen_og_flytter_boksen(self):
-        """Ville feilet hvis skriptet merket hele tabellen for en
-        kolonneoverskrift, tok med flere enn de første radene, eller lot
-        boksen dekke det som er merket."""
-        kilde = SKRIPTET.read_text(encoding="utf-8")
-        assert "const RADENE_I_KOLONNEN = 3;" in kilde
-        assert 'if (del.tagName === "TH") {' in kilde and "kolonnen = merkKolonnen(del);" in kilde
-        assert 'c.classList.add("omvisning-kolonne")' in kilde
-        assert 'if (dekker()) boksen.classList.add("til-venstre");' in kilde
-        assert 'boksen.classList.add("oeverst")' in kilde
-        stil = (ROT / "src" / "static" / "stil.css").read_text(encoding="utf-8")
-        assert ".omvisning.til-venstre { right: auto; left: 16px; }" in stil
-        assert re.search(r"td\.omvisning-kolonne \{ background-color:", stil)
-        # Overskriften beholder den mørke bakgrunnen, så teksten kan leses.
-        assert not re.search(r"th\.omvisning-kolonne \{[^}]*background", stil)
-
-
 # Tillegg 20 (gruppens svar 11.11 kl. 22:20): KI-tekstene i omvisningen, den
 # hele omvisningen uten stegene som gjentas, og README-en.
-
-
-class TestKIStegene:
-    def test_stegene_finnes_paa_sidene(self):
-        """Ville feilet hvis «Børsdagen kort fortalt» eller «Signalet
-        forklart» manglet som steg, eller pekte på feil del."""
-        sider = ht.rundturer()
-        oversikt = {s.tittel: s.anker for s in sider["oversikt"]}
-        aksje = {s.tittel: s.anker for s in sider["aksje"]}
-        assert oversikt["Børsdagen kort fortalt"] == "boersdagen-kort-fortalt"
-        assert aksje["Signalet forklart"] == app_modul.KI_ANKER == ht.KI_ANKER
-        for side in sider.values():
-            assert len(side) <= ht.MAKS_STEG
-
-    def test_teksten(self):
-        """Ville feilet hvis steget ikke sa at teksten er skrevet av en
-        språkmodell, merket «Laget av KI», bare fra det appen har regnet ut,
-        og at bryteren slår den av og på."""
-        for ord_ in ("språkmodell", "«Laget av KI»", "det appen har regnet ut", "Bryteren slår den av og på"):
-            assert ord_ in ht.KI_STEGET
-        assert len(ht.KI_STEGET.split()) <= 30
-
-    def test_rekkefoelgen_paa_aksjesiden(self):
-        """Ville feilet hvis steget om «Signalet forklart» sto i en annen
-        rekkefølge enn delen på siden (mellom grafen og dag for dag)."""
-        titler = [s.tittel for s in ht.rundturer()["aksje"]]
-        assert titler.index("Kursgrafen") < titler.index("Signalet forklart") < titler.index("Dag for dag")
-
-    def test_delene_har_ankrene_naar_de_vises(self, klient):
-        """Ville feilet hvis ankeret manglet når delen vises, så steget ble
-        hoppet over."""
-        assert 'id="boersdagen-kort-fortalt"' in _side(klient, "/")
-        assert f'id="{ht.KI_ANKER}"' in _side(klient, "/aksje/BRFE")
-
-
-class TestOmvisningenUtenGjentakelser:
-    def test_hopper_over_stegene_som_gjentas(self):
-        """Ville feilet hvis den hele omvisningen hadde «Dagen og perioden»
-        på børsometeret eller «Signalstyrken» og «Retningen» i Min liste."""
-        steg = {(s["side"], s["tittel"]) for s in ht.omvisningen()}
-        for par in (
-            ("boersometer", "Dagen og perioden"),
-            ("min_liste", "Signalstyrken"),
-            ("min_liste", "Retningen"),
-        ):
-            assert par not in steg
-        assert ("oversikt", "Signalstyrken") in steg and ("oversikt", "Dagen og perioden") in steg
-
-    def test_vis_meg_rundt_har_dem(self):
-        """Ville feilet hvis «Vis meg rundt» på sidene mistet stegene."""
-        sider = ht.rundturer()
-        assert "Dagen og perioden" in [s.tittel for s in sider["boersometer"]]
-        assert {"Signalstyrken", "Retningen"} <= {s.tittel for s in sider["min_liste"]}
-
-    def test_telleren_foelger_det_som_spilles(self):
-        """Ville feilet hvis antallet steg i omvisningen talte med stegene som
-        hoppes over (telleren regnes av lista, OMVISNING.teller)."""
-        sider = ht.rundturer()
-        alle = sum(len(sider[s]) for s in ht.OMVISNINGEN_SIDER)
-        assert len(ht.omvisningen()) == alle - len(ht.GJENTATT_I_OMVISNINGEN)
-
-
-class TestReadmeOmvisningen:
-    def test_setningen_etter_dobbeltklikket(self):
-        """Ville feilet hvis «Kom i gang» ikke sa rett etter dobbeltklikket at
-        appen tilbyr omvisningen, «Spill av omvisningen» og «Vis meg rundt».
-        Setningen står i avsnittet «Første gang», fordi «Kom i gang» har fem
-        avsnitt (3.5i)."""
-        readme = (ROT / "README.md").read_text(encoding="utf-8")
-        etter = readme[readme.index("5. **Lukk vinduet** for å stoppe appen.") :]
-        neste = etter.split("\n\n", 2)[1]
-        assert neste.startswith("**Første gang**")
-        # Tillegg 21 (svaret 12.11 kl. 09:58): første gang tilbys «Vis meg
-        # rundt» på oversikten, ikke hele omvisningen.
-        assert "Første gang tilbyr appen «Vis meg rundt» på oversikten." in neste
-        assert "en omvisning av seks av sidene" not in neste
-        assert "«Spill av omvisningen» øverst viser alle sidene" in neste
-        assert "«Vis meg rundt» viser siden du står på" in neste
-
-    def test_linja_under_ekstra(self):
-        """Ville feilet hvis linja under «Ekstra, ferdig» fortsatt sa «ved
-        «Vis meg rundt»», som før knappene kom i raden øverst, eller ikke sa
-        at «Vis meg rundt» tilbys første gang på oversikten (tillegg 21)."""
-        readme = (ROT / "README.md").read_text(encoding="utf-8")
-        assert "«Spill av omvisningen» ved «Vis meg rundt»" not in readme
-        linja = "- «Vis meg rundt» for siden du står på, første gang på oversikten, og «Spill av omvisningen» gjennom seks av sidene"
-        assert linja in readme
-
-    def test_hjelpen_om_tilbudet_og_ferdig(self):
-        """Tillegg 21, steg 3: ville feilet hvis hjelpen fortsatt sa at
-        omvisningen tilbys første gang, eller ikke sa hvor «Ferdig» går."""
-        hjelpen = (ROT / "docs" / "hjelp.md").read_text(encoding="utf-8")
-        assert "tilbys «Vis meg rundt» for oversikten øverst på den, ikke hele omvisningen" in hjelpen
-        assert "tilbys omvisningen øverst" not in hjelpen
-        assert "«Ferdig» går dit, med det første navnet valgt" in hjelpen
-        assert "går «Ferdig» til tabellen" in hjelpen
 
 
 # Tillegg 5 (gruppens svar 11.11 kl. 18:09): den første knappen i periodevalget.
@@ -1669,11 +1462,6 @@ class TestGjennomgangenAvTilleggene:
         «Vis dagen» ikke lenger sa siste børsdag, der radene står."""
         assert _overskriften(_side(klient, "/min-liste?periode=velg&dag=2026-10-06")).endswith("fredag")
 
-    def test_ki_steget_sier_med_ki_paa(self):
-        """BH8: ville feilet hvis steget sa at teksten alltid er skrevet av KI,
-        også når KI er av og bare appens setninger står."""
-        assert ht.KI_STEGET.startswith("Med KI på står en tekst skrevet av en språkmodell")
-
     @pytest.mark.skipif(NODE is None, reason="trenger node")
     def test_sorteringen_som_serveren_med_aa(self):
         """ECH1: ville feilet hvis skriptet sorterte «Aasen» blant Å-navnene,
@@ -1716,91 +1504,6 @@ def _del_ut(side: str) -> str | None:
         if '<tr class="del ut">' in tbody:
             return tbody
     return None
-
-
-class TestTilbudetOgVeienVidere:
-    def test_tilbudet_starter_vis_meg_rundt_for_oversikten(self):
-        """Tillegg 21, steg 1: ville feilet hvis ja i tilbudet første gang
-        startet hele omvisningen på 23 steg, og ikke «Vis meg rundt» for
-        oversikten, eller teksten ikke sa hva brukeren får."""
-        tilby = _funksjonen("tilby")
-        assert 'knapp("Vis meg rundt", "omvisning-ja"' in tilby
-        assert "visSiden(sidensListe)" in tilby and "start()" not in tilby
-        assert 'skriv(localStorage, OMVISNING.SVARET, "ja")' in tilby
-        assert 'knapp("Nei takk"' in tilby
-        assert "tekst.textContent = OMVISNING.TILBUDET" in tilby
-
-    @pytest.mark.skipif(NODE is None, reason="trenger node")
-    def test_teksten_i_tilbudet(self):
-        """Tillegg 21, steg 1: ville feilet hvis tilbudet fortsatt sa at
-        omvisningen viser sidene i appen."""
-        tekst = _Node()._kjoer("o.TILBUDET")
-        assert tekst == "Første gang her? «Vis meg rundt» viser deg denne siden, ett steg om gangen."
-
-    @pytest.mark.skipif(NODE is None, reason="trenger node")
-    def test_linja_bare_paa_oversikten_med_vis_meg_rundt(self):
-        """Tillegg 21, steg 2: ville feilet hvis linja sto i hele omvisningen,
-        som går videre til aksjesiden selv, eller i «Vis meg rundt» på en
-        annen side enn oversikten."""
-        n = _Node()
-        ut = n._kjoer("o.videre('oversikt', true, true)")
-        assert ut == {
-            "linje": "Klikk så et navn under «Skilte seg ut» for å se hvorfor aksjen skilte seg ut.",
-            "maal": "ut",
-        }
-        assert n._kjoer("o.videre('oversikt', false, true)") is None
-        for side in ("min_liste", "boersometer", "aksje", "folg", "innstillinger"):
-            assert n._kjoer(f"o.videre('{side}', true, true)") is None, side
-
-    @pytest.mark.skipif(NODE is None, reason="trenger node")
-    def test_linja_naar_ingen_aksje_staar_der(self):
-        """Tillegg 21, steg 2: ville feilet hvis linja pekte på «Skilte seg ut»
-        også når ingen aksje står der, eller «Ferdig» ikke gikk til tabellen."""
-        ingen = _Node()._kjoer("o.videre('oversikt', true, false)")
-        assert ingen == {"linje": "Klikk så et navn i tabellen for å se sjekkene for aksjen.", "maal": "tabellen"}
-
-    def test_linja_bare_paa_det_siste_steget_og_ikke_et_eget_steg(self):
-        """Tillegg 21, steg 2: ville feilet hvis linja sto på andre steg enn
-        det siste, over knappene, eller var et eget steg, så MAKS_STEG = 7
-        ikke lenger holdt."""
-        vis = _funksjonen("vis")
-        assert "const videre = siste ? OMVISNING.videre(SIDE, aktive !== steg, foersteNavn() !== null) : null;" in vis
-        assert vis.index("boksen.append(linja)") < vis.index("boksen.append(knappene)") < vis.index("omvisning-hele")
-        stegene = ht.rundturer()["oversikt"]
-        assert len(stegene) <= ht.MAKS_STEG == 7
-        assert not any("Klikk så et navn" in s.tekst for s in stegene)
-
-    def test_ferdig_gaar_til_skilte_seg_ut(self):
-        """Tillegg 21, steg 2: ville feilet hvis «Ferdig» bare lukket boksen,
-        og ikke ga fokus til det første navnet under «Skilte seg ut», eller
-        til tabellen når ingen aksje står der."""
-        vis = _funksjonen("vis")
-        assert "const ferdig = videre ? () => tilNavnene(videre.maal) : avslutt;" in vis
-        assert "siste ? ferdig() : gaaTil(j + 1, 1)" in vis
-        foerste = _funksjonen("foersteNavn")
-        assert 'document.querySelector("#aksjene tr.del.ut")' in foerste
-        assert 'a[href^="/aksje/"]' in foerste
-        til = _funksjonen("tilNavnene")
-        assert til.index("avslutt();") < til.index("navnet.focus(")
-        assert 'document.getElementById("aksjene")' in til and "tabellen.focus(" in til
-
-    @pytest.mark.parametrize("versjon", ["klient", "ekte"])
-    def test_siden_har_det_skriptet_leter_etter(self, versjon, request):
-        """Tillegg 21: ville feilet hvis oversikten ikke hadde raden «Skilte
-        seg ut» med en lenke til en aksjeside i samme del av tabellen #aksjene,
-        som skriptet gir fokus til, eller hadde den med en sortering, der
-        «Ferdig» skal gå til tabellen. Likt i demoen og i den ekte versjonen."""
-        k = request.getfixturevalue(versjon)
-        delen = _del_ut(_side(k, "/"))
-        assert delen is not None and 'href="/aksje/' in delen
-        sortert = _side(k, "/?sorter=signal&orden=synkende")
-        assert 'id="aksjene"' in sortert and _del_ut(sortert) is None
-
-    def test_uten_vis_meg_rundt_kommer_ikke_tilbudet(self):
-        """Tillegg 21: ville feilet hvis tilbudet kom uten knappen «Vis meg
-        rundt» på siden, der ja ikke ville gjort noe."""
-        oppstart = _funksjonen("oppstart")
-        assert "sidensListe &&" in oppstart
 
 
 # Tillegg 22 (gruppens svar 12.11 kl. 10:16, spørsmål 10): hvorfor en aksje er
@@ -1880,8 +1583,8 @@ class TestTilFaglaererEtterSvaret:
             "øverst i tabellen på oversikten, under «Skilte seg ut»",
             "«Hvorfor signalet ble …»",
             "«Signalet forklart»",
-            "«Vis meg rundt» viser siden du står på",
-            "«Spill av omvisningen» alle sidene",
+            # Story 8.37c: knappen «Omvisning» erstatter de to gamle.
+            "«Omvisning» øverst viser appen ett steg om gangen",
         ):
             assert ord_ in linja, ord_
 
@@ -1891,11 +1594,11 @@ class TestTilFaglaererEtterSvaret:
         maler = ROT / "src" / "templates"
         index = (maler / "index.html").read_text(encoding="utf-8")
         aksje = (maler / "aksje.html").read_text(encoding="utf-8")
-        rundtur = (maler / "_rundtur.html").read_text(encoding="utf-8")
+        ramme = (maler / "_ramme.html").read_text(encoding="utf-8")
         assert '<tr class="del ut"><th colspan="5" scope="rowgroup">Skilte seg ut <span' in index
         assert "<h2>Hvorfor signalet ble {%" in aksje
         assert '<span id="ki-tittel">Signalet forklart</span>' in aksje
-        assert "</svg>Vis meg rundt</button>" in rundtur and "</svg>Spill av omvisningen</button>" in rundtur
+        assert "</svg>Omvisning</button>" in ramme
 
     def test_hovedflyten_i_demoen_har_aksjer_under_skilte_seg_ut(self, klient):
         """Ville feilet hvis demoen ikke hadde noen aksje under «Skilte seg
@@ -2035,12 +1738,11 @@ class TestTabellenOmForskjellene:
         versjonen ikke gjorde det, eller omvisningen i demoen ikke sa at den ekte
         versjonen viser den (8.19)."""
         _, demoen, ekte = _tabellraden("Neste henting")
-        assert demoen == "Står ikke, fordi demoen ikke henter. Omvisningen sier at den ekte versjonen viser den"
+        # Story 8.37c: omvisningen har ikke lenger steget om linja.
+        assert demoen == "Står ikke, fordi demoen ikke henter"
         assert ekte == "Bak «Oppdatert» øverst står når nye kurser tidligst kan hentes"
         ramme = (ROT / "src" / "templates" / "_ramme.html").read_text(encoding="utf-8")
         assert "{%- if not eksempeltall and kursdag_felles %}{% set neste = kursdag_felles|neste_henting %}" in ramme
-        assert ht.NESTE_HENTING_STEGET_DEMO.startswith("Den ekte versjonen viser bak «Oppdatert»")
-        assert ht.NESTE_HENTING_STEGET.startswith("Bak «Oppdatert» øverst står når nye kurser tidligst")
 
     def test_investorsiden(self):
         """Ville feilet hvis boblen i demoen ikke gikk til siden i appen i samme fane,

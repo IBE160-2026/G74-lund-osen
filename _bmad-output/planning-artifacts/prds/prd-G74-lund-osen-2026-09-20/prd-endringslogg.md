@@ -2,7 +2,7 @@
 title: "Endringslogg for PRD-en"
 status: aktiv
 created: 2026-11-12
-updated: 2026-12-08T20:36
+updated: 2026-12-09T03:51
 ---
 
 # Endringslogg for PRD-en
@@ -1831,3 +1831,37 @@ Linjene fra 8.26 (FR-108) og 3.7 (§4.6, FR-608) kom inn med main 13.11 og står
 > - Aksjesiden har lenken «Markedsoversikt».
 
 > - Lenken «Markedsoversikt» tilbake til oversikten (FR-101)
+
+*Endret 2026-12-08 (FR-109, story 8.37c, beskjeden 08.12 kl. 16:15 og gruppens svar kl. 16:55 og 22:20, i spesifikasjonen for 8.37c):* «Vis meg rundt», «Spill av omvisningen» og tilbudet første gang er erstattet av én omvisning med knappen «Omvisning», som starter av seg selv første gang. Raden i §2, punktene om omvisningen, knappene og tilbudet og tre konsekvenser er rettet der de står. Den gamle teksten:
+
+> | FR-109 | «Vis meg rundt» og «Spill av omvisningen» | ekstra | ja |
+
+> - **«Vis meg rundt».** Hver side har en liste med stegene på siden. «Spill av
+>   omvisningen» går gjennom oversikten, en aksjeside, børsometeret, Min liste,
+>   «Følg en aksje» og Innstillinger. Den går ett steg om gangen, med «Tilbake»,
+>   «Neste» og «Lukk».
+> - **Knappene øverst.** «Vis meg rundt» og «Spill av omvisningen» står i raden
+>   øverst på sidene når «Vis hjelp» er på. Et trykk starter omvisningen med en
+>   gang, uten spørsmål. «Vis meg rundt» viser stegene på siden, og «Spill av
+>   omvisningen» hele omvisningen.
+> - **Tilbudet.** Første gang oversikten åpnes, tilbyr den «Vis meg rundt» øverst
+>   på siden, med knappene «Vis meg rundt» og «Nei takk». Et ja starter «Vis meg
+>   rundt» for oversikten. Et nei gjelder bare tilbudet: det kommer ikke igjen,
+>   og knappene øverst står som før. Svaret huskes i nettleseren.
+
+> - Et nei til tilbudet gir ikke tilbudet igjen, og knappene øverst står fortsatt.
+> - Et trykk på «Vis meg rundt» eller «Spill av omvisningen» starter omvisningen uten spørsmål.
+> - Med «Vis hjelp» av står verken knappene eller tilbudet på siden.
+
+*Endret 2026-12-08 (FR-102, story 8.37c, del 2 av omvisningsteksten, steg 8, og gruppens svar 07.12 kl. 10:20, rådet anbefalte det):* Retning sorteres Positiv, Blandet, Negativ og Ingen, med Positiv først ved første klikk, ikke lenger alfabetisk. Ukjent står sist som før. Avsnittet er rettet der det står. Den gamle teksten:
+
+> Retning grupperes alfabetisk: Blandet, Ingen, Negativ og Positiv. Innenfor hver
+> gruppe gjelder standarden, og Ukjent står sist i begge retninger. Rekkefølgen er
+> ikke en rangering fra godt til dårlig (NFR-06).
+
+*Endret 2026-12-09 (FR-102, story 8.37c, gjennomgangen av PR 1, AKF16, regel 13):* setningen «Rekkefølgen er ikke en rangering fra godt til dårlig (NFR-06).» falt bort da rekkefølgen for Retning ble endret 08.12, uten at linja over sa det. Den er satt tilbake, fordi NFR-06 gjelder også den nye rekkefølgen.
+
+*Endret 2026-12-09 (FR-109, story 8.37c, gruppens svar 09.12 kl. 01:35 på G1 i gjennomgangen av PR 1, rådet anbefalte det):* «Omvisning» står bare når appen har aksjer med kurser, og omvisningen starter ikke av seg selv før det, så den ikke åpner seg med tomme bokser og bruker opp den første gangen. Avsnittet «Knappen øverst» og konsekvensene er rettet der de står. Den gamle teksten:
+
+> - **Knappen øverst.** «Omvisning» står i raden øverst på sidene når «Vis
+>   hjelp» er på. Et trykk starter omvisningen med en gang, uten spørsmål.
