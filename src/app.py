@@ -633,12 +633,33 @@ def _utenfor_maalingen():
 
 def _lista_er_full() -> bool:
     """Story 8.35 (gruppens svar 07.12 kl. 21:00): sann når appen følger
-    TAK aksjer, så steg 27 i omvisningen (PR 2 av 8.37c) har teksten siden
-    viser (valg.FULL). Bare lesing, og bare på rutene som leser basen."""
+    TAK aksjer, så steg 28 i omvisningen (PR 2 av 8.37c) har raden «Lista er
+    full» med teksten siden viser (valg.FULL; svaret 09.12 kl. 11:12 på R6).
+    Bare lesing, og bare på rutene som leser basen."""
     if request.endpoint not in _RUTER_MED_BASE:
         return False
     egne = _egne()
-    return bool(egne and egne["full"])
+    if not (egne and egne["full"]):
+        return False
+    # Svaret 09.12 kl. 01:35 på G15: et bytte tar ingen ny plass, så radene på
+    # «Følg en aksje» sier «Bytt inn», ikke «Lista er full» (folg.html).
+    return not _et_bytte()
+
+
+def _et_bytte() -> bool:
+    """Story 8.37c (gjennomgangen av rettingene, TH8): sann på «Følg en aksje»
+    i et bytte fra Min liste, der knappen på radene heter «Bytt inn», som
+    folg_side regner det (gammel). Bare lesing."""
+    if request.endpoint != "folg_side":
+        return False
+    egne = _egne()
+    bytt = (request.args.get("bytt") or "").strip().upper()
+    return bool(egne and bytt in {a.symbol for a in egne["lista"]})
+
+
+# Story 8.37c: rutene som har steg i omvisningen, utenom oversikten, Min liste,
+# aksjesiden og investorsiden, som setter g.omvisning_side selv.
+_OMVISNINGENS_SIDER = {"boersometer": "boersometer", "folg_side": "folg", "innstillinger_side": "innstillinger"}
 
 
 def _basen_har_aksjer() -> bool:
@@ -678,7 +699,12 @@ def _omvisningen():
         return {"omvisning": None}
     demo = bool(g.get("eksempeltall", False))
     eksempel: Eksempel | None = g.get("omvisning_eksempel")
-    side = g.get("omvisning_side") or ""
+    # PR 2: på børsometeret, «Følg en aksje» og Innstillinger leses siden av
+    # ruta (de setter ikke g.omvisning_side). «Følg en aksje» sender i tillegg
+    # omvisning_side til malen, for data-side. En side med basefeil er alt
+    # ute over (G1), så grenen fra BL8 i gjennomgangen av PR 2 er tatt bort
+    # (gjennomgangen av rettingene, BL4 og AKF8).
+    side = g.get("omvisning_side") or _OMVISNINGENS_SIDER.get(request.endpoint, "")
     steg = omvisningen(
         STANDARD,
         notater=valgene[innstillinger.VIS_NOTATER],
@@ -686,6 +712,8 @@ def _omvisningen():
         side=side,
         eksempel=eksempel,
         i_aar=idag().year,
+        full=_lista_er_full(),
+        bytte=_et_bytte(),
         har_stjerne=bool(g.get("omvisning_har_stjerne")),
     )
     ut = {"steg": steg, "hopp": None, "aksjen": "", "side": side}

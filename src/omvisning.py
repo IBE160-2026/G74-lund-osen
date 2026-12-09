@@ -28,7 +28,7 @@ from markedsoversikt import RETNINGSVISNING, UKJENT_RETNING, Retningsvisning, gr
 from signalberegning import BLANDET, INGEN, NEGATIV, POSITIV, STANDARD, Parametre, bevegelsesdesimaler
 from tallformat import dato as dato_tekst
 from tallformat import desimaler_mot_grense, ganger, tall, ukedag
-from valg import INDEKSKALL, KALL_PER_AKSJE, KVOTE, TAK
+from valg import FULL, GRENSE_MNOK, INDEKSKALL, KALL_PER_AKSJE, KVOTE, TAK
 from vurderingsdata import Vurdering
 
 ANTALL_SJEKKER = 3
@@ -56,8 +56,8 @@ OM_NOTATENE = frozenset({20, 26})
 TRENGER_VURDERING = frozenset({2, 13, 14, 16})
 TRENGER_INVESTORSIDE = frozenset({18, 19})
 
-# PR 1 har steg 1–21. PR 2 legger til 22–29.
-SISTE_STEG = 21
+# PR 1 hadde steg 1–21. PR 2 la til 22–29.
+SISTE_STEG = 29
 
 
 @dataclass(frozen=True)
@@ -128,14 +128,16 @@ def merke(tekst: str, klasse: str = "omvisning-ord") -> Markup:
     return Markup('<span class="{}">{}</span>').format(klasse, tekst)
 
 
-def rad(merket: Markup | str, forklaring: str, krever: str = "") -> Markup:
+def rad(merket: Markup | str, forklaring: str, krever: str = "", bare_bred: bool = False) -> Markup:
     """En rad: merke – forklaring. krever er et element raden trenger på
     siden; finnes det ikke, tar skriptet bort raden («Mangler et tall, faller
-    linja bort»)."""
+    linja bort»). bare_bred: raden står bare fra 1056 px (gjennomgangen av
+    PR 2, BL5)."""
     attr = Markup(' data-krever="{}"').format(krever) if krever else Markup("")
-    return Markup(
-        '<li class="omvisning-rad"{}><span class="merket">{}</span><span class="forklaring">{}</span></li>'
-    ).format(attr, merket, forklaring)
+    klasse = "omvisning-rad bare-bred-rad" if bare_bred else "omvisning-rad"
+    return Markup('<li class="{}"{}><span class="merket">{}</span><span class="forklaring">{}</span></li>').format(
+        klasse, attr, merket, forklaring
+    )
 
 
 def rader(*innhold: Markup) -> Markup:
@@ -335,6 +337,8 @@ def _innhold(
     i_aar: int,
     aksjer_fra_start: int,
     har_stjerne: bool = False,
+    full: bool = False,
+    bytte: bool = False,
 ) -> Markup:
     """Teksten i steg nr, ordrett fra delene, med verdiene fra appen."""
     terskel_til = [tall(n, "heltall") for n in range(p.terskel, ANTALL_SJEKKER + 1)]
@@ -761,6 +765,167 @@ def _innhold(
             "Øverst står siden du kom fra, for eksempel ‹ Markedsoversikt eller ‹ Børsometer. Trykk der for å gå "
             "tilbake."
         )
+    if nr == 22:
+        return Markup("").join(
+            [
+                avsnitt("Hele lista på ett blikk. Hvilke bransjer steg, og hvilke falt? Det står over hver bransje."),
+                rader(
+                    rad(
+                        Markup('<span class="omvisning-rute"></span><span class="omvisning-rute ned"></span>'),
+                        "under: én rute per aksje, samlet etter bransje",
+                    ),
+                    rad(
+                        Markup('<span class="omvisning-stiplet"></span>'), "Mål mot børsen: slo aksjene hovedindeksen?"
+                    ),
+                    rad(
+                        Markup('<span class="omvisning-ramme moerk"></span><span class="omvisning-ramme gul"></span>'),
+                        "Slik leser du børsometeret: fargene, rammene og størrelsen. Neste steg viser dem på kartet.",
+                    ),
+                ),
+            ]
+        )
+    if nr == 23:
+        return Markup("").join(
+            [
+                kortene(
+                    kort(merke("Fargen"), f"grønn opp, rød ned; mørk = {grense_sterk} eller mer"),
+                    kort(
+                        merke("Størrelsen"),
+                        "jo mer handel enn vanlig, jo større (én dag); for en periode er alle like store",
+                    ),
+                    # Spørsmål 14 (stående regel 08.12 kl. 21:43): ordene fra kortet
+                    # «Slik leser du børsometeret», «mørk» og «gul».
+                    kort(
+                        merke("Rammen"),
+                        f"mørk {ANTALL_SJEKKER - 1} av {ANTALL_SJEKKER}, gul {ANTALL_SJEKKER} av {ANTALL_SJEKKER}",
+                    ),
+                ),
+                graatt(
+                    Markup(
+                        'Trykk på en rute, for eksempel <span class="omvisning-symbol" data-symbol></span>, for å '
+                        "gå rett til aksjesiden."
+                    )
+                ),
+            ]
+        )
+    if nr == 24:
+        return Markup("").join(
+            [
+                avsnitt("Tallene bak kartet, samlet etter bransje."),
+                rader(
+                    rad(
+                        merke(
+                            fra_siden("table.boersometertabell tbody td.tall:nth-child(3):has(.volumord)"),
+                            "omvisning-ord",
+                        ),
+                        f"volum mot vanlig: lavt, vanlig eller høyt. {tall(1, 'forhold')} er som vanlig, over "
+                        f"{tall(p.volumfaktor, 'faktor')} kan Interesse slå ut",
+                        krever="table.boersometertabell tbody td.tall:nth-child(3):has(.volumord)",
+                    ),
+                    rad(Markup('<span class="omvisning-strek"></span>'), "gul strek: aksjen skilte seg ut"),
+                    # Spørsmål 11: merket som appen viser når tabellen er åpen.
+                    rad(knapp("Se tallene som tabell ▴"), "trykk igjen for å lukke"),
+                ),
+            ]
+        )
+    if nr == 25:
+        return Markup("").join(
+            [
+                rader(
+                    rad(knapp("Alle"), "alle aksjene appen følger"),
+                    rad(knapp("Min liste"), "bare aksjene med gul stjerne ★"),
+                    rad(merke("☆", "omvisning-stjerne"), "trykk på stjernen for å ta en aksje inn eller ut"),
+                ),
+                graatt("Min liste lagres på denne maskinen."),
+            ]
+        )
+    if nr == 26:
+        return Markup("").join(
+            [
+                avsnitt("Alle notatene dine samlet, uansett hvor du er i appen."),
+                rader(
+                    rad(knapp("Mine notater"), "åpner og lukker panelet", bare_bred=True),
+                    rad(
+                        knapp(fra_siden("#notatpanel button.panelflytt")),
+                        "flytter panelet til den andre siden",
+                        krever="#notatpanel:not([hidden])",
+                    ),
+                    rad(knapp("Innstillinger"), "slå av notatene helt, så forsvinner knappen"),
+                ),
+            ]
+        )
+    if nr == 27:
+        siste = (
+            "I demoen kan du velge blant noen få oppdiktede selskaper."
+            if demo
+            else "Du kan velge blant nesten alle aksjene på Oslo Børs."
+        )
+        deler = [
+            rader(
+                rad(merke("Søk"), "navn eller ticker"),
+                rad(
+                    Markup("{} {}").format(
+                        klon(".bransjefilter label.valgbrikke:not(.tom)"),
+                        klon(".omsetningsfilter label.valgbrikke:nth-of-type(2)"),
+                    ),
+                    "filtrer på bransje og omsetning",
+                ),
+                rad(klon(".sorteringen label.valgbrikke:has(input:checked)"), "sorter lista"),
+            ),
+        ]
+        # Svaret 09.12 kl. 11:12 på R6: med full liste står teksten ved raden
+        # «Lista er full» i steg 28, ikke også her.
+        deler.append(
+            graatt(f"Høyst {TAK} i alt, fordi gratisversjonen av kursdataene gir {KVOTE} kall om dagen. {siste}")
+        )
+        return Markup("").join(deler)
+    if nr == 28:
+        lista = "alle demoselskapene du kan følge" if demo else "alle aksjene på Oslo Børs du kan følge"
+        venter = "demoen henter ikke, så den blir stående" if demo else "kommer med neste henting"
+        return Markup("").join(
+            [
+                avsnitt(f"Lista viser {lista}, mest omsatt først."),
+                rader(
+                    # Svaret 09.12 kl. 01:35 på G15: med full liste står «Lista
+                    # er full» på radene i stedet for «Følg», med teksten siden
+                    # viser.
+                    rad(merke("Lista er full", "lista-full"), FULL)
+                    if full
+                    # Gjennomgangen av rettingene (TH8): i et bytte heter
+                    # knappen på radene «Bytt inn».
+                    else rad(
+                        merke("Bytt inn", "knapp omvisning-knapp"), "legger aksjen til i stedet for den du bytter ut"
+                    )
+                    if bytte
+                    else rad(merke("Følg", "knapp omvisning-knapp"), "legger aksjen til"),
+                    rad(merke("Venter på henting"), venter),
+                    rad(
+                        merke("Utenfor målingen", "utenformerke"),
+                        f"handles lite, under {tall(GRENSE_MNOK, 'heltall')} MNOK om dagen. Du kan følge den, men "
+                        "sjekkene er ikke prøvd ut på så lite handel",
+                    ),
+                    # Spørsmål 13 (gruppens svar kl. 22:20): ikke «hver lørdag».
+                    rad(
+                        merke("ikke målt ennå", "ikke-maalt"),
+                        "omsetningen måles når appen har kall til overs. Aksjen kan følges likevel.",
+                    ),
+                ),
+            ]
+        )
+    if nr == 29:
+        return Markup("").join(
+            [
+                kortene(
+                    kort(
+                        Markup('<span class="hjelpeknapp omvisning-sp">?</span>'),
+                        "Vis hjelp: viser ? og knappen Omvisning",
+                    ),
+                    kort(knapp("Vis KI-tekst"), "KI-tekst: av eller på"),
+                    kort(knapp("Notater"), "av eller på"),
+                ),
+                graatt("Valgene huskes på maskinen. Omvisningen finner du igjen under «Omvisning» øverst."),
+            ]
+        )
     return Markup("")
 
 
@@ -862,6 +1027,76 @@ def _alle_stegene(eksempel: Eksempel | None) -> list[dict]:
             anker=["#mine-notater li.notatkort", "#mine-notater form.nytt-notat"],
         ),
         _steg(21, "aksje", "Veien tilbake", anker=["a.tilbake"]),
+        # PR 2: Børsometer, Min liste, «Følg en aksje» og Innstillinger. Det
+        # skriptet setter inn {symbol}, aksjen fra eksempelet.
+        _steg(
+            22,
+            "boersometer",
+            "Børsometeret: hele lista som et kart",
+            anker=["main h1.overskrift", "main p.innledning", "main .kortene"],
+            adresse="/boersometer",
+        ),
+        _steg(
+            23,
+            "boersometer",
+            "Bransjene: én rute per aksje",
+            anker=[".kart"],
+            ringer=['1:.kart a.rute[title^="{symbol}:"]'],
+            adresse="/boersometer",
+        ),
+        _steg(
+            24,
+            "boersometer",
+            "Se tallene som tabell",
+            anker=["details.tallene"],
+            handling="tabellen",
+            adresse="/boersometer",
+        ),
+        _steg(
+            25,
+            "min_liste",
+            "Min liste: bare aksjene med gul stjerne",
+            ringer=[
+                "1:#aksjene button.stjerneknapp.merket",
+                "1:#aksjene button.stjerneknapp:not(.merket)",
+                "nav.visvalg a.visknapp",
+            ],
+            adresse="/min-liste?vis=alle",
+        ),
+        _steg(
+            26,
+            "min_liste",
+            "Mine notater: alltid for hånden",
+            ringer=["#notatknapp"],
+            handling="panelet",
+            adresse="/min-liste?vis=alle",
+        ),
+        _steg(
+            27,
+            "folg",
+            "Følg flere aksjer",
+            anker=["#folg-tittel", "form.folgfilter .sok", ".bransjefilter", ".omsetningsfilter", ".sorteringen"],
+            adresse="/folg",
+        ),
+        _steg(
+            28,
+            "folg",
+            "Følg en aksje med ett trykk",
+            anker=["#alle-tittel", "#foelgbare tr:nth-child(-n+3)"],
+            ringer=[
+                "1:#foelgbare a.knapp",
+                "1:#foelgbare .lista-full",
+                "1:#foelgbare .utenformerke",
+            ],
+            adresse="/folg",
+        ),
+        _steg(
+            29,
+            "innstillinger",
+            "Innstillinger",
+            anker=["#hjelp-valget", "#ki-valget", "#notater-valget"],
+            adresse="/innstillinger",
+        ),
     ]
 
 
@@ -886,11 +1121,15 @@ def omvisningen(
     i_aar: int | None = None,
     aksjer_fra_start: int | None = None,
     har_stjerne: bool = False,
+    full: bool = False,
+    bytte: bool = False,
 ) -> list[dict]:
-    """Stegene i omvisningen for versjonen: 21 i demoen og 20 i den ekte
+    """Stegene i omvisningen for versjonen: 29 i demoen og 28 i den ekte
     (steg 19 bare i demoen), uten stegene om notatene med «Notater» av.
     Stegene på side får teksten (html); de andre bare det skriptet trenger
-    for å gå videre."""
+    for å gå videre. full er sann når appen følger TAK aksjer, så steg 28
+    har raden «Lista er full» med teksten siden viser (valg.FULL); bytte er
+    sann i et bytte, der knappen på radene heter «Bytt inn»."""
     # Året bare datoene i steg 14 og 20 trenger, og de har eksempelet. Ingen
     # dagen i dag: appen gir i_aar fra klokka den bruker (AD-20).
     i_aar = i_aar if i_aar is not None else (eksempel.dag.year if eksempel else 0)
@@ -903,7 +1142,7 @@ def omvisningen(
         if nr > SISTE_STEG or (nr in BARE_I_DEMOEN and not demo) or (nr in OM_NOTATENE and not notater):
             continue
         if steg["side"] == side:
-            steg["html"] = str(_innhold(nr, p, demo, eksempel, i_aar, aksjer_fra_start, har_stjerne))
+            steg["html"] = str(_innhold(nr, p, demo, eksempel, i_aar, aksjer_fra_start, har_stjerne, full, bytte))
         ut.append(steg)
     return ut
 

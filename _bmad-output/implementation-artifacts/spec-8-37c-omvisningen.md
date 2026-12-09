@@ -2,7 +2,7 @@
 title: 'Story 8.37c: Omvisningen'
 type: 'feature'
 created: '2026-12-08'
-updated: '2026-12-09T11:19'
+updated: '2026-12-09T11:26'
 status: 'in-progress'
 route: 'dispatch'
 baseline_commit: '11bdff84'
@@ -623,6 +623,10 @@ nye.
 | 20 | eksempelteksten «Skilte seg ikke ut, men vil følge med.» | står som gruppen skrev. *Rettet 2026-12-09 ved byggingen:* rådordtesten fra 9.12 stopper den ikke, fordi «ikke» står foran i samme setning, så spørsmål 1 tok den med ved en feil. Gruppens svar 09.12 kl. 01:35 på G6: står, fordi det er brukerens egne ord i et notat. |
 | 20 | raden «Lagre og følg med – …» | står, som merke tegnet som knappen i appen (unntaket for knappenavnet) |
 | 28 | tittelen «Følg med ett trykk» | «Følg en aksje med ett trykk» |
+| 22 | «Hvilke bransjer steg, og hvilke falt? Det står i overskriften.» | «… Det står over hver bransje.» *Lagt til 2026-12-09 (gruppens svar kl. 01:35 på G16).* |
+| 28 | raden «[Følg] – legger aksjen til» i et bytte (`/folg?bytt=…`) | «[Bytt inn] – legger aksjen til i stedet for den du bytter ut», med ordet knappen på radene har. *Lagt til 2026-12-09 (gjennomgangen av rettingene, TH8, stående regel 08.12 kl. 21:43).* Godkjent i gruppens svar 09.12 kl. 11:12. Etter R5 lukkes omvisningen på `/folg?bytt=…`, så raden vises ikke i omvisningen nå; den står, fordi den er godkjent og ikke skader. |
+| 28 | raden «[Følg] – legger aksjen til» med full liste | raden «Lista er full» (tegnet som i appen) – «Appen følger 18 aksjer, som er taket. Fjern en under «Dine egne aksjer», eller bytt ut en i Min liste, for å følge en annen.» (`valg.FULL`, som siden viser). *Lagt til 2026-12-09 (gruppens svar kl. 01:35 på G15).* |
+| 27 | avsnittet `valg.FULL` med full liste | tatt ut, fordi steg 28 har raden «Lista er full» med den samme teksten. Ingen ny tekst. *Lagt til 2026-12-09 (gruppens svar kl. 11:12 på R6).* |
 
 **Setningsformene i steg 2, 13 og 14 (spørsmål 2).** [n] er antallet som slo
 ut, og verdiene kommer fra den lagrede vurderingen. Ved 3 av 3 og Negativ er
@@ -993,6 +997,48 @@ mindre deler. Hele settet er ikke kjørt lokalt; det tar CI.
 31. **Nettlesertesten ved 390 px. (lav)** *Forslag:* legges til i PR 2.
     *Svar: stående regel 08.12 kl. 21:43:* forslaget bygges.
 
+## PR 2: det som ble gjort (09.12)
+
+*Lagt til 2026-12-09 kl. 00:38 (`date`).* Bygget på grenen
+`story-8-37c-2-omvisningen-resten`, laget fra PR 1, med PR 1 flettet inn
+(`fa8c9ddf`). Commitene: `b3019a1f` testene først, `320d0a97` koden, og
+`b1367351` rettingene etter testkjøringen, og føringen etter den.
+
+- **Steg 22–29**: børsometeret (overskriften og kortene, kartet med ruta til
+  aksjen fra eksempelet, tabellen), Min liste (stjernene og «Alle» og «Min
+  liste»), panelet «Mine notater», «Følg en aksje» (søket, filtrene, lista)
+  og Innstillinger som siste steg. Telleren er 29 i demoen og 28 i den ekte.
+- **Steg 24** åpner tabellen bare når brukeren har lukket den, og lukker den
+  igjen etterpå (spørsmål 11). **Steg 26** åpner panelet til venstre fra
+  1056 px, og lukker det og setter siden og valgene i localStorage tilbake
+  når steget forlates (del 5). Smalere ringes bare knappen (spørsmål 6).
+- **Steg 23** har kortets ord «mørk» og «gul» (spørsmål 14), og **steg 28**
+  sier «omsetningen måles når appen har kall til overs» (spørsmål 13) og
+  heter «Følg en aksje med ett trykk» (spørsmål 1). Med full liste har
+  steg 27 teksten siden viser (`valg.FULL`), og steg 28 ringer «Lista er
+  full» der «Følg» mangler (spørsmål 12).
+- **Retting:** omvisningen starter nå etter resten av `hjelp.js`. Før fulgte
+  trykket på «Mine notater» lenken når steg 26 åpnet panelet rett etter at
+  siden var lastet, for eksempel med «Tilbake» fra steg 27, og omvisningen
+  ble borte. Funnet av testen for panelet.
+- `docs/hjelp.md`, README-en og FR-109 sier at omvisningen går gjennom alle
+  seks sidene, med en linje i endringsloggen.
+
+**Testene.** 34 nye, til 135 i de to filene: tekstene og titlene for steg
+22–29, 29 og 28 steg, teksten om full liste, 32 MNOK fra grensen, ingen
+«hver lørdag», ankrene på de fire sidene, og i nettleseren fire deler til i
+to størrelser, panelet etter steg 26 i to størrelser og boksen ved 390×844
+(spørsmål 31). Mot koden fra PR 1 feilet 44 av de 135. Kjørt lokalt 09.12
+kl. 00:31–00:37: de to filene og rådordtesten 137 bestått og 2 feilet
+(testen for panelet), og etter rettingen nettlesertesten 25 bestått på om
+lag 39 sekunder; og
+de eldre berørte filene 623 bestått og 2 feilet (punktet i README-en var for
+langt), rettet og kjørt på nytt (17 bestått). Hele settet tar CI.
+
+**Avvik:** samme som i PR 1, og i tillegg: i demoen er lista full, så steg
+28 ringer «Lista er full» i stedet for «Følg»; og eksempelteksten for
+«Venter på henting» i demoen er «kommer med neste henting; demoen henter
+ikke, så den blir stående» (delen viste bare slutten).
 ## Gjennomgangen av PR 1 (09.12)
 
 *Lagt til 2026-12-09 (`date`).* Fire roller leste PR #205 på `00bd179e` 09.12
@@ -1105,6 +1151,8 @@ grenen for PR 1.
   bygget: hver del er en egen nettleserkjøring, og det krever et valg av hvor
   målingene samles. *Spørsmål 32 (lav):* *forslag:* målingene fra delene
   sammenlignes i én test som kjører delene etter hverandre.
+  *Svar: stående regel 08.12 kl. 21:43:* forslaget bygges. Bygget i PR 2
+  (`test_knappene_paa_samme_sted_i_hele_omvisningen`).
 
 ### Rettingene etter svaret kl. 01:35 (PR 1)
 
@@ -1178,6 +1226,138 @@ børsometeret og demoen 756 bestått. En kjøring av `--dokumentene` (4064
 tester) ble stoppet etter 5 % fordi den tok for lang tid, og de modulene som
 leser dokumentene som er endret, ble kjørt for seg i stedet.
 
+## Gjennomgangen av PR 2 (09.12)
+
+*Lagt til 2026-12-09 (`date`).* Fire roller leste PR #206 på `c60b7dd0` 09.12
+kl. 00:47–00:57: BL 16 funn, ECH 12, TH 14 og AK 10, ingen høye.
+
+### Til gruppen (middels, regel 25)
+
+*Rettet 2026-12-09 (`date`):* gruppen svarte 09.12 kl. 01:35 på G13–G20, alle
+etter rådets anbefaling. Svarene står ved hver G, og det som ble bygget, i
+«Rettingene etter svaret kl. 01:35 (PR 2)» under.
+
+- **G13 BL1 + AKF1 + ECH1:** steg 26 åpner panelet med et trykk på knappen,
+  så panelskriptet lagrer «åpent»; F5, en lenke eller Tilbake i steg 26 gjør
+  at panelet står åpent etterpå. *Forslag:* omvisningen åpner panelet uten å
+  skrive brukerens valg, eller lagrer det gamle valget i sessionStorage og
+  setter det tilbake ved neste lasting, med test for F5 og lenke.
+  *Svar 09.12 kl. 01:35 (gruppens svar, rådet anbefalte det):* som foreslått.
+- **G14 ECH2 + BL12 + TH3:** er panelet åpent fra før, ringes det ikke og
+  flyttes ikke, og boksen dekker den nederste delen. *Forslag:* panelet
+  ringes der det står, og boksen legges så den ikke dekker det.
+  *Svar 09.12 kl. 01:35 (gruppens svar, rådet anbefalte det):* som foreslått.
+  *Rettet 2026-12-09 (gruppens svar kl. 11:12 på R2):* bygget annerledes enn
+  forslaget og godtatt slik: et panel som alt er åpent, står til venstre i
+  steg 26, som når steget åpner det, og boksen står på samme sted i alle steg.
+  Etter steget står panelet åpent på brukerens side.
+- **G15 BL2:** med full liste ringer steg 28 «Lista er full» mens raden sier
+  «[Følg] legger aksjen til». *Forslag:* med full liste står raden «Lista er
+  full» med forklaringen fra `valg.FULL` i stedet for «Følg».
+  *Svar 09.12 kl. 01:35 (gruppens svar, rådet anbefalte det):* som foreslått.
+- **G16 BL3 + AKF3:** steg 22 sier «Det står i overskriften», men snittet
+  per bransje står over hver bransje. *Forslag:* «Det står over hver
+  bransje.»
+  *Svar 09.12 kl. 01:35 (gruppens svar, rådet anbefalte det):* «Det står over hver bransje.»
+- **G17 AKF2:** del 5 sier at avvikling og fusjon forklares i hjelpen bak
+  «?», men ingen hjelpetekst nevner dem. *Gruppen velger:* en setning i
+  hjelpen, eller at delen ikke krever det.
+  *Svar 09.12 kl. 01:35 (gruppens svar, rådet anbefalte det):* avvikling og fusjon kreves ikke i hjelpen nå. Det
+  føres i `docs/ux-logg.md` som videre arbeid, med neste ledige nummer (U155).
+- **G18 ECH3:** G1 gjelder også Min liste og børsometeret uten data.
+  *Forslag:* følger G1.
+  *Svar 09.12 kl. 01:35 (gruppens svar, rådet anbefalte det):* følger G1.
+- **G19 ECH4:** i den ekte versjonen står den første «Utenfor målingen» langt
+  nede, så den lille ringen i steg 28 tegnes utenfor vinduet. *Forslag:*
+  følger G2.
+  *Svar 09.12 kl. 01:35 (gruppens svar, rådet anbefalte det):* følger G2.
+- **G20 TH1, TH2, TH4–TH7:** hull i testene (steg 24 åpner og lukker
+  tabellen, «Neste» fra steg 26, steg 26 under 1056 px, «Ferdig» i siste
+  steg, full liste gjennom appen, og det stegene henter fra siden).
+  *Forslag:* testene legges til. Noen av dem er alt dekket av de lave under
+  (AKF7a og c); resten venter.
+  *Svar 09.12 kl. 01:35 (gruppens svar, rådet anbefalte det):* som foreslått.
+
+### De lave (stående regel 08.12 kl. 21:43)
+
+*Svar: stående regel 08.12 kl. 21:43:* forslaget bygges. Bygget 09.12 på
+grenen for PR 2, etter at PR 1 med de lave derfra var flettet inn
+(`c1e562ec`).
+
+- **Bygget:** BL4, ECH8 og AKF6 (merket og kravet i steg 24 er samme celle),
+  BL5 (raden om panelet står bare fra 1056 px), BL8 (en feilside får ikke
+  sidenavnet), BL9 og ECH6 (velgerne i boksen står i `try`), BL10 og ECH10
+  (ringen rundt panelet står fast i vinduet, og ringene tegnes på nytt etter
+  et klikk og når tabellen åpnes eller lukkes), BL11 og ECH5 (samme måling
+  av bredden som panelskriptet), BL14 og BL15 (dokstrengen og kommentaren),
+  BL16 og AKF10 (README-en: «de andre sidene»), ECH7 og AKF4 (kopiene har
+  ingen tellinger og kan ikke brukes, og brikken for omsetning er ikke
+  «Alle»), ECH9 («Følg en aksje» med søk og filtre er samme side, og Esc i et
+  søkefelt med tekst lukker ikke omvisningen), ECH11 (stegnummeret lagres,
+  så «Notater» i steg 29 ikke lukker omvisningen), ECH12 og TH12 (prøven ved
+  390 px også i Min liste, «Følg en aksje» og Innstillinger, i full bredde
+  nederst), AKF5 («Følg» med klassen fra appen, og «ikke målt ennå» i kursiv),
+  AKF7a og AKF7c (steg 24 med tabellen lukket, og «Ferdig» uten «Lukk» i
+  siste steg), AKF9 (demoteksten «demoen henter ikke, så den blir stående»),
+  TH8 (konstantene i steg 23, 24 og 27), TH9 (setningene i `ORDRETT`), TH10
+  (ankrene også i den ekte, med symbolet til eksempelet), TH11 (fire små
+  ringer og ingen stor i steg 25), TH13 (kommentarene ved avtrykkene), TH14
+  (30 s per oppstart av nettleseren).
+- **Står, med grunnen:** BL6 og BL7 er gruppens låste tekst i steg 29 og 22.
+  BL13 («Venter på henting» står ikke på /folg) er svaret på spørsmål 12:
+  raden står som forklaring på hva som skjer etter «Følg». AKF7b og d: steg
+  26 under 1056 px er med i prøven ved 390 px (Min liste), men panelet
+  måles ikke der; den ekte versjonen i nettleseren er ikke laget. AKF8: ordene
+  fra PR 2 står i «PR 2: det som ble gjort» og i spørsmål 11, 13 og 14.
+
+### Rettingene etter svaret kl. 01:35 (PR 2)
+
+*Lagt til 2026-12-09 (`date`).* Bygget på grenen for PR 2 etter at PR 1 med
+rettingene sine er flettet inn, med en test for hver.
+
+- **G13:** steg 26 skriver det gamle valget for panelet tilbake i
+  localStorage rett etter at det har åpnet panelet, så en ny lasting, en
+  lenke eller nettleserens Tilbake i steget ikke lar panelet stå åpent
+  etterpå.
+- **G14:** er panelet alt åpent, ringes det og står til venstre i steget, som
+  når steget åpner det, så boksen nede til høyre ikke dekker det. Etter steget
+  står det åpent, på brukerens side, og valgene er som før.
+- **G15:** med full liste har steg 28 raden «Lista er full» med teksten siden
+  viser (`valg.FULL`) i stedet for «Følg – legger aksjen til». Funnet ved
+  byggingen: i et bytte (`/folg?bytt=…`) sier radene «Bytt inn», ikke «Lista er
+  full» (`folg.html`), så `_lista_er_full` i `src/app.py` regner ikke et bytte
+  som full liste, og steg 27 og 28 har ikke teksten der
+  (`test_et_bytte_har_bytt_inn_ved_radene_ogsaa_med_full_liste` i 8.35 fant
+  det).
+- **G16:** steg 22 sier «Det står over hver bransje.»
+- **G17:** ført i `docs/ux-logg.md` som videre arbeid (U155).
+- **G18:** følger G1: Min liste og børsometeret uten aksjer har verken
+  omvisningen eller knappen (testene fra PR 1), og et steg på børsometeret
+  som mangler, telles ikke (G3).
+- **G19:** følger G2: testen for ringene i vinduet kjøres også mot den ekte
+  versjonen på «Følg en aksje». Den lille ringen rundt «Utenfor målingen»
+  står bare når merket er i de tre øverste radene steget ringer; lenger ned
+  faller den bort, som i spørsmål 10, og raden om merket står. Testbasen for
+  den ekte versjonen har ikke «Utenfor målingen» langt nede, så testen mot
+  den besto også før rettingen; det er bare testen av stegets velger som
+  feilet da.
+- **G20:** testene for «Neste» fra steg 26 til «Følg en aksje» med panelet
+  til høyre og til venstre, steg 26 smalere enn 1056 px, og at steg 27 og
+  28 uten full liste ikke har `valg.FULL`, gjennom appen etter «Fjern» i
+  demoen (testbasen for den ekte versjonen er også full). Steg 24 med
+  tabellen lukket (TH1), «Ferdig» i siste steg (TH5) og merkene mot siden
+  (TH7, nå for alle de ti delene) var alt prøvd.
+
+**Testene.** 13 nye (5 uten nettleser og 8 i nettleseren), og `ORDRETT` for
+steg 22 og 28. Mot koden før rettingene (flettingen `58730d4a`) feilet 5 av
+de 12 første (G13, G14, G15, G16 og velgeren i G19); de andre vokter det som
+alt holdt. Testen for et bytte kom etter at 8.35 fant feilen. Kjørt lokalt
+09.12 kl. 02:52–03:30, én pytest om gangen: storyfilene og
+nettlesertestene 86 bestått; storyfila, 8.35, avtrykkene og vernene 705
+bestått og 3 som feilet (`ORDRETT` for steg 22 og 28, og bytte-feilen over)
+og ble rettet; dokumentene, hjelpefeltet, panelet, innstillingene,
+børsometeret, demoen og `test_app` 1269 bestått; etter rettingene
+storyfilene, nettlesertestene, 8.34, 8.35, ruff og avtrykkene 390 bestått.
 ## Gjennomgangen av rettingene (09.12)
 
 *Lagt til 2026-12-09 (`date`).* Fire roller leste rettingene etter svaret
@@ -1263,3 +1443,46 @@ På grenen for PR 1, der koden for ringene og steg 3 står:
   av N».
 - **ECH8:** etter «Lukk» eller Esc i steg 3 får det omvisningen gir fokus til,
   fokuset tilbake, ikke «?» i tabellen.
+
+På grenen for PR 2, etter at PR 1 med de lave over er flettet inn:
+
+- **AKF5:** U155 sier «steg 27», med en datert linje under tabellen om hvor
+  raden kommer fra og hvorfor den står der.
+- **AKF7:** testen for steg 24 kjøres også med tabellen åpen fra før, og
+  krever at den står åpen etterpå.
+- **AKF8, BL4 og TH6:** testen for en side med basefeil krever at den ikke
+  har omvisningen, og grenen fra BL8 i `_omvisningen`, som ikke lenger kunne
+  nås, er tatt bort.
+- **AKF9:** `updated` er satt fra `date` i `docs/ux-logg.md` og her.
+- **BL6:** «Lista er full» i boksen er dempet og brytes ikke, som i lista
+  (`stil.css`).
+- **TH5:** en test krever symbolet til eksempelet i steg 23.
+- **TH8:** i et bytte sier steg 28 «Bytt inn – legger aksjen til i stedet for
+  den du bytter ut», med ordet knappen på radene har (`_et_bytte` i
+  `src/app.py`). Ordene står i «Til gruppen før flettingen».
+- **TH9:** kommentaren ved `AVTRYKK_BAK_BILDET` sier G1–G19.
+- **ECH7:** når steg 26 forlates, skrives valget fra før steget tilbake bare
+  der localStorage fortsatt har det omvisningen la der. Har brukeren trykket
+  «Lukk» eller «Flytt» i panelet i steget, står det.
+
+På grenen for PR 2, etter svarene kl. 11:12 (`date`):
+
+- **R1:** setningsdelene «til venstre fra 1056 px og ellers under «?»» og
+  «steget om toppen av aksjesiden» står igjen i `docs/hjelp.md`, som på
+  `5289446e`. Resten av `git diff 5289446e 3b2a6d65 -- docs/` er sjekket:
+  utenom tallet på steg og «stegene» om notatene er det bare det PR 2 har
+  lagt til, og dagsfila.
+- **R2:** svarlinja ved G14 har en Rettet-linje, og testen for G14 kjøres med
+  «Lukk» og «Neste».
+- **R3:** velgeren er `1:#foelgbare .utenformerke`. I demoen står det første
+  merket i rad 4, og ringen tegnes rundt det. Med en testbase der det første
+  merket står i rad 41 (40 oppdiktede aksjer med høy omsetning, bransjen fra
+  `ferdige_lister.BRANSJE`), står ingen liten ring utenfor vinduet ved
+  1366×768 og 1920×1080. AKF6 er tatt med dette.
+- **R5:** `sammeAdresse` godtar `/folg` bare uten `kode=` og `bytt=`, så
+  «Følg» og «Bytt inn» på en rad lukker omvisningen stille. Raden for et
+  bytte i steg 28 (TH8) vises derfor ikke i omvisningen; den står, fordi
+  ordene er godkjent.
+- **R6:** avsnittet `valg.FULL` er tatt ut av steg 27; steg 28 har raden.
+- **Hjelpen** sier også at panelet står til venstre under hjelpen i steg 3
+  (R4), og at «Følg» og «Bytt inn» på en rad lukker omvisningen (R5).

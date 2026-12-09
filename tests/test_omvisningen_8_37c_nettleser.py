@@ -36,7 +36,7 @@ pytestmark = pytest.mark.skipif(
 
 STOERRELSENE = [(1366, 768), (1920, 1080)]
 # Stegene med små ringer i delene (del 1–5).
-MED_SMAA_RINGER = {3, 5, 8, 11, 14, 17}
+MED_SMAA_RINGER = {3, 5, 8, 11, 14, 17, 23, 25, 26, 28}
 # Svaret 09.12 kl. 01:35 på G8 (spørsmål 30): ved 768 px høyde får ikke alle
 # de små ringene i steg 14 og 17 plass over boksen, og de som ikke får plass,
 # tegnes ikke. Ingen andre steg, og ingen steg ved 1080 px, mister en ring.
@@ -83,9 +83,10 @@ def _kjoer(html: str, mappe: Path, bredde: int, hoeyde: int, skript: str, foer: 
     ]
     if sys.platform.startswith("linux"):
         kommando.insert(1, "--no-sandbox")
-    # Gjennomgangen av PR 1 (TH21): 60 s per oppstart, så en nettleser som
-    # henger, ikke bruker opp tiden CI-jobben har (25 min).
-    ut = subprocess.run(kommando, capture_output=True, text=True, encoding="utf-8", timeout=60)
+    # Gjennomgangen av PR 1 (TH21) og PR 2 (TH14): 30 s per oppstart, så en
+    # nettleser som henger, ikke bruker opp tiden CI-jobben har (25 min). En
+    # oppstart tar 1-3 s når den virker.
+    ut = subprocess.run(kommando, capture_output=True, text=True, encoding="utf-8", timeout=30)
     treff = re.search(r'<pre id="resultat">(.*?)</pre>', ut.stdout, re.DOTALL)
     assert treff, ut.stderr[-2000:]
     svar = json.loads(html_modul.unescape(treff.group(1)))
@@ -109,6 +110,9 @@ SKRIPTET = """
     const ut = [];
     for (const v0 of s.ringer || []) {
       let v = v0.startsWith("1:") ? v0.slice(2) : v0;
+      // Steg 23 ringer ruta til aksjen i eksempelet ({symbol}).
+      const symbol = (sessionStorage.getItem("ose-omvisning-aksje") || "").replace("/aksje/", "");
+      v = v.split("{symbol}").join(symbol);
       const strek = v.startsWith("strek:");
       if (strek) v = v.slice(6);
       let el = Array.from(document.querySelectorAll(v)).filter((e) => e.getClientRects().length);
@@ -143,6 +147,13 @@ SKRIPTET = """
       hjelp: document.querySelector(".hjelpevindu:popover-open") ? document.querySelector(".hjelpevindu:popover-open").id : null,
       venstre: document.documentElement.classList.contains("felt-venstre"),
       valget: sessionStorage.getItem("hjelpefelt-side"),
+      knappen: boks.querySelector(".omvisning-neste").textContent,
+      lukk: !boks.querySelector(".omvisning-lukk").hidden,
+      tabellen: document.querySelector("details.tallene") ? document.querySelector("details.tallene").open : null,
+      bredest: document.documentElement.scrollWidth,
+      panelet: document.getElementById("notatpanel") ? !document.getElementById("notatpanel").hidden : null,
+      panelVenstre: document.documentElement.classList.contains("panel-venstre"),
+      panelLagret: [localStorage.getItem("ose-notatpanel"), localStorage.getItem("ose-notatpanel-side")],
       maal: maalene(boks),
       rullet: scrollY,
       fokus: Boolean(document.activeElement && document.activeElement.closest(".omvisning")),
@@ -172,7 +183,7 @@ def _overlapper(a, b) -> bool:
     return a[2] < b[3] - 0.5 and a[3] > b[2] + 0.5 and a[0] < b[1] - 0.5 and a[1] > b[0] + 0.5
 
 
-# Sidene og stegene på dem, i rekkefølgen omvisningen går (PR 1: steg 1–21).
+# Sidene og stegene på dem, i rekkefølgen omvisningen går.
 DELENE = [
     ("oversikt", [1, 2, 3, 4, 5, 6, 7]),
     ("sortert", [8]),
@@ -180,6 +191,10 @@ DELENE = [
     ("aksje", [13, 14, 15, 16, 17, 18]),
     ("investorside", [19]),
     ("aksje", [20, 21]),
+    ("boersometer", [22, 23, 24]),
+    ("min_liste", [25, 26]),
+    ("folg", [27, 28]),
+    ("innstillinger", [29]),
 ]
 
 
@@ -199,6 +214,10 @@ def test_ringene_og_knappene(klient, tmp_path, bredde, hoeyde, delen):  # noqa: 
         "sortert": omvisning.ADRESSE_SORTERT,
         "aksje": aksjen,
         "investorside": f"/investorside/{symbol}",
+        "boersometer": "/boersometer",
+        "min_liste": "/min-liste?vis=alle",
+        "folg": "/folg",
+        "innstillinger": "/innstillinger",
     }[side]
     html = klient.get(adresse).data.decode("utf-8")
     steg = dataene(html)["steg"]
@@ -208,7 +227,7 @@ def test_ringene_og_knappene(klient, tmp_path, bredde, hoeyde, delen):  # noqa: 
     titlene = [s["tittel"] for s in steg if s["nr"] in numrene]
     assert [s["tittel"] for s in r["steg"]] == titlene
     for nr, s in zip(numrene, r["steg"], strict=True):
-        assert s["teller"] == f"Steg {nr} av 21", s
+        assert s["teller"] == f"Steg {nr} av 29", s
         for ring in s["smaa"]:
             assert not _overlapper(ring, s["boks"]), (nr, "liten ring under boksen", ring, s["boks"])
         # Steget ringer færre når det trengs, men aldri ingen: ellers ville
@@ -253,3 +272,132 @@ def test_ringene_og_knappene(klient, tmp_path, bredde, hoeyde, delen):  # noqa: 
         assert tre["hjelp"] == "hjelp-signalstyrke" and tre["venstre"] is True, tre
         etter = r["steg"][numrene.index(3) + 1]
         assert etter["hjelp"] is None and etter["venstre"] is False and etter["valget"] is None, etter
+    # AKF7c: siste steg har «Ferdig» og ingen «Lukk», de andre «Neste» og «Lukk».
+    for nr, s in zip(numrene, r["steg"], strict=True):
+        siste = nr == max(x for _, d in DELENE for x in d)
+        assert (s["knappen"], s["lukk"]) == (("Ferdig", False) if siste else ("Neste", True)), (nr, s)
+    # TH11: steg 25 har fire små ringer og ingen stor.
+    if 25 in numrene:
+        fem = r["steg"][numrene.index(25)]
+        assert len(fem["smaa"]) == 4 and fem["store"] == [], fem
+    if 26 in numrene:
+        # Del 5, steg 26: panelet åpent til venstre i steget (fra 1056 px).
+        seks = r["steg"][numrene.index(26)]
+        assert seks["panelet"] is True and seks["panelVenstre"] is True, seks
+
+
+@pytest.mark.parametrize(("bredde", "hoeyde"), STOERRELSENE)
+def test_panelet_er_lukket_og_paa_brukerens_side_etter_steg_26(klient, tmp_path, bredde, hoeyde):  # noqa: F811
+    """Del 5, steg 26: «Test: panelet er lukket og står på brukerens side i
+    steget etter.» Steg 27 står på en annen side, så testen trykker «Lukk» i
+    steg 26, som også forlater steget. Ville feilet hvis panelet sto åpent,
+    sto til venstre, eller valgene i localStorage var endret."""
+    oversikten = klient.get("/").data.decode("utf-8")
+    aksjen = dataene(oversikten)["aksjen"]
+    html = klient.get("/min-liste?vis=alle").data.decode("utf-8")
+    steg = dataene(html)["steg"]
+    i = next(j for j, s in enumerate(steg) if s["nr"] == 26)
+    # Ingen «pageshow» her: panelskriptet laster siden på nytt når panelet
+    # alt er satt inn, og omvisningen står på steg 26 fra start.
+    skriptet = """
+      await vent(80);
+      const foer = !document.getElementById("notatpanel").hidden;
+      document.querySelector(".omvisning .omvisning-lukk").click();
+      await vent(80);
+      ferdig({foer, etter: !document.getElementById("notatpanel").hidden,
+              venstre: document.documentElement.classList.contains("panel-venstre"),
+              lagret: [localStorage.getItem("ose-notatpanel"), localStorage.getItem("ose-notatpanel-side")]});
+    """
+    foer = _foer("/min-liste?vis=alle", i, aksjen).replace(
+        "</script>", "try { localStorage.setItem('ose-notatpanel-side', 'hoeyre'); } catch (e) {}</script>"
+    )
+    r = _kjoer(html, tmp_path, bredde, hoeyde, skriptet, foer)
+    assert r == {"foer": True, "etter": False, "venstre": False, "lagret": [None, "hoeyre"]}, r
+
+
+@pytest.mark.parametrize("delen", [0, 3, 6, 7, 8, 9])
+def test_boksen_ved_390_px(klient, tmp_path, delen):  # noqa: F811
+    """Spørsmål 7 og 31 (stående regel 08.12 kl. 21:43): under 640 px står
+    boksen i full bredde nederst, høyst halve vinduet høy, med «Neste» synlig.
+    Ville feilet hvis boksen var bredere enn skjermen, høyere enn halve
+    vinduet, eller knappene sto utenfor."""
+    oversikten = klient.get("/").data.decode("utf-8")
+    aksjen = dataene(oversikten)["aksjen"]
+    side, numrene = DELENE[delen]
+    adresse = {
+        "oversikt": "/",
+        "aksje": aksjen,
+        "boersometer": "/boersometer",
+        "min_liste": "/min-liste?vis=alle",
+        "folg": "/folg",
+        "innstillinger": "/innstillinger",
+    }[side]
+    html = klient.get(adresse).data.decode("utf-8")
+    steg = dataene(html)["steg"]
+    i = next(j for j, s in enumerate(steg) if s["nr"] == numrene[0])
+    r = _kjoer(html, tmp_path, 390, 844, SKRIPTET.replace("ANTALL", str(len(numrene))), _foer(adresse, i, aksjen))
+    assert "feil" not in r, r
+    for s in r["steg"]:
+        topp, bunn, venstre, hoeyre = s["boks"]
+        # Gjennomgangen av PR 2 (TH12): i full bredde, nederst.
+        assert abs(venstre) <= 0.5 and abs(hoeyre - 390) <= 0.5, s
+        assert abs(bunn - s["hoeyde"]) <= 0.5 and bunn - topp <= s["hoeyde"] / 2 + 1, s
+        assert s["neste"][0] >= 0 and s["neste"][1] >= 0, s
+
+
+@pytest.mark.parametrize("aapen", [False, True])
+@pytest.mark.parametrize(("bredde", "hoeyde"), STOERRELSENE)
+def test_steg_24_aapner_og_lukker_tabellen_brukeren_har_lukket(klient, tmp_path, bredde, hoeyde, aapen):  # noqa: F811
+    """Gjennomgangen av PR 2 (AKF7a; akseptkriterium 14, spørsmål 11): ville
+    feilet hvis steg 24 ikke åpnet tabellen brukeren har lukket, eller lot den
+    stå åpen etterpå. Gjennomgangen av rettingene (AKF7): ville også feilet
+    hvis steget lukket en tabell brukeren hadde åpen."""
+    aksjen = dataene(klient.get("/").data.decode("utf-8"))["aksjen"]
+    html = klient.get("/boersometer").data.decode("utf-8")
+    assert '<details class="tallene" open>' in html
+    if not aapen:
+        html = html.replace('<details class="tallene" open>', '<details class="tallene">')
+    steg = dataene(html)["steg"]
+    i = next(j for j, s in enumerate(steg) if s["nr"] == 24)
+    skriptet = """
+      await vent(80);
+      const d = document.querySelector("details.tallene");
+      const i_steget = d.open;
+      document.querySelector(".omvisning .omvisning-lukk").click();
+      await vent(80);
+      ferdig({i_steget, etter: d.open});
+    """
+    r = _kjoer(html, tmp_path, bredde, hoeyde, skriptet, _foer("/boersometer", i, aksjen))
+    assert r == {"i_steget": True, "etter": aapen}, r
+
+
+@pytest.mark.parametrize(("bredde", "hoeyde"), STOERRELSENE)
+def test_knappene_paa_samme_sted_i_hele_omvisningen(klient, tmp_path, bredde, hoeyde):  # noqa: F811
+    """Spørsmål 32 (stående regel 08.12 kl. 21:43) og akseptkriterium 1: ville
+    feilet hvis «Neste» sto et annet sted på én side enn på de andre. Delene
+    kjøres etter hverandre, og plassen sammenlignes på tvers av dem."""
+    oversikten = klient.get("/").data.decode("utf-8")
+    aksjen = dataene(oversikten)["aksjen"]
+    symbol = aksjen.removeprefix("/aksje/")
+    plassene = set()
+    for delen, (side, numrene) in enumerate(DELENE):
+        adresse = {
+            "oversikt": "/",
+            "sortert": omvisning.ADRESSE_SORTERT,
+            "aksje": aksjen,
+            "investorside": f"/investorside/{symbol}",
+            "boersometer": "/boersometer",
+            "min_liste": "/min-liste?vis=alle",
+            "folg": "/folg",
+            "innstillinger": "/innstillinger",
+        }[side]
+        html = klient.get(adresse).data.decode("utf-8")
+        steg = dataene(html)["steg"]
+        i = next(j for j, s in enumerate(steg) if s["nr"] == numrene[0])
+        mappe = tmp_path / f"del-{delen}"
+        mappe.mkdir()
+        r = _kjoer(
+            html, mappe, bredde, hoeyde, SKRIPTET.replace("ANTALL", str(len(numrene))), _foer(adresse, i, aksjen)
+        )
+        plassene |= {tuple(s["neste"]) for s in r["steg"]}
+    assert len(plassene) == 1, plassene

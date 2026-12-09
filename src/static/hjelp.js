@@ -240,7 +240,19 @@ const OMVISNING = {
   // Om steget kan vises her uten å gå til en annen side: samme side, og
   // samme adresse når steget har en (steg 8 er oversikten sortert).
   her(s, side, her) {
-    return s.side === side && (!s.adresse || s.adresse === her);
+    return s.side === side && (!s.adresse || OMVISNING.sammeAdresse(s.adresse, her));
+  },
+
+  // Gjennomgangen av PR 2 (ECH9): «Følg en aksje» skriver om adressen når
+  // brukeren søker og filtrerer, men det er samme side.
+  // Svaret 09.12 kl. 11:12 på R5: men ikke med kode= eller bytt=, som er
+  // «Følg» og «Bytt inn» på en rad; da lukkes omvisningen som ved en lenke.
+  sammeAdresse(a, b) {
+    if (a === b) return true;
+    const sti = (x) => String(x || "").split(/[?#]/)[0];
+    const valg = (x) => new URLSearchParams(String(x || "").split("#")[0].split("?")[1] || "");
+    const enRad = (x) => valg(x).has("kode") || valg(x).has("bytt");
+    return sti(a) === "/folg" && sti(b) === "/folg" && !enRad(a) && !enRad(b);
   },
 
   // Indeksen til steget man kommer til fra i i retningen (1 eller -1). Et
@@ -282,8 +294,8 @@ const OMVISNING = {
   },
 
   // Tilstanden som lagres når omvisningen går til en side.
-  tilstand(i, retning, adresse) {
-    return JSON.stringify({ i, retning, adresse });
+  tilstand(i, retning, adresse, nr) {
+    return JSON.stringify(nr === undefined ? { i, retning, adresse } : { i, retning, adresse, nr });
   },
 
   // Om omvisningen skal fortsette på siden med adressen her: bare når siden
@@ -292,14 +304,19 @@ const OMVISNING = {
   // tilstanden står, så omvisningen fortsetter på steget etter F5 når basen
   // virker igjen (gjennomgangen av rettingene, ECH9). Gir {i, retning} eller
   // null.
-  fortsett(lagret, her, antall) {
+  fortsett(lagret, her, antall, steg) {
     let t;
     try {
       t = JSON.parse(lagret);
     } catch {
       return null;
     }
-    if (!t || typeof t !== "object" || t.adresse !== her) return null;
+    if (!t || typeof t !== "object" || !OMVISNING.sammeAdresse(t.adresse, her)) return null;
+    // Gjennomgangen av PR 2 (ECH11): stegnummeret går foran indeksen.
+    if (Array.isArray(steg) && Number.isInteger(t.nr)) {
+      const j = steg.findIndex((s) => s.nr === t.nr);
+      if (j >= 0) return { i: j, retning: t.retning === -1 ? -1 : 1 };
+    }
     if (!Number.isInteger(t.i) || t.i < 0 || t.i >= antall) return null;
     return { i: t.i, retning: t.retning === -1 ? -1 : 1 };
   },
@@ -560,6 +577,10 @@ if (typeof module === "object" && module.exports) {
   function aksjen() {
     return les("sessionStorage", O.AKSJEN);
   }
+  // Symbolet til aksjen i eksempelet, som stegene på børsometeret ringer.
+  function symbolet() {
+    return (aksjen() || "").replace(/^\/aksje\//, "").split(/[?#]/)[0];
+  }
   // Svaret 09.12 kl. 01:35 på G3: stegene som manglet på siden sin, lagt
   // til når en side vises, så telleren bare teller stegene som vises.
   function manglet() {
@@ -580,6 +601,11 @@ if (typeof module === "object" && module.exports) {
     const foerste = velger.startsWith("1:");
     let v = foerste ? velger.slice(2) : velger;
     if (v.startsWith("strek:")) v = v.slice(6);
+    if (v.includes("{symbol}")) {
+      const s = symbolet();
+      if (!s) return [];
+      v = v.split("{symbol}").join(s.replace(/["\\]/g, ""));
+    }
     let funnet;
     try {
       funnet = Array.from(document.querySelectorAll(v));
@@ -636,16 +662,19 @@ if (typeof module === "object" && module.exports) {
     return boksen ? ruten(boksen) : null;
   }
 
-  function tegnRing(r, klasse) {
+  function tegnRing(r, klasse, fast) {
     const l = O.LUFT;
     const ring = document.createElement("div");
     ring.className = "omvisning-ring " + klasse;
     ring.setAttribute("aria-hidden", "true");
-    // G9: ringen går aldri utenfor kanten av vinduet sidelengs.
+    // Gjennomgangen av PR 2 (BL10): ringen rundt noe som står fast i
+    // vinduet, som panelet, står også fast. G9: ringen går aldri utenfor
+    // kanten av vinduet sidelengs.
+    if (fast) ring.style.position = "fixed";
     const venstre = Math.max(r.left - l, 0);
     const hoeyre = Math.min(r.right + l, document.documentElement.clientWidth);
-    ring.style.top = r.top + window.scrollY - l + "px";
-    ring.style.left = venstre + window.scrollX + "px";
+    ring.style.top = r.top + (fast ? 0 : window.scrollY) - l + "px";
+    ring.style.left = venstre + (fast ? 0 : window.scrollX) + "px";
     ring.style.width = Math.max(hoeyre - venstre, 0) + "px";
     ring.style.height = r.bottom - r.top + 2 * l + "px";
     document.body.appendChild(ring);
@@ -679,6 +708,10 @@ if (typeof module === "object" && module.exports) {
       const b = boksrute();
       smaa = smaa.filter((r) => r.top >= 0 && r.bottom <= window.innerHeight && !O.dekker(r, b));
     }
+    // Steg 26: panelet når det er åpnet, ellers bare knappen.
+    if (panelet && !panelet.panel.hidden) {
+      return { stor: null, fast: ruten(panelet.panel), smaa, kolonne: null };
+    }
     const th = s.kolonne ? document.querySelector(s.kolonne) : null;
     const kolonne = th ? O.samlet(kolonnen(th, 0).map(synlig)) : null;
     return { stor, smaa, kolonne };
@@ -689,6 +722,7 @@ if (typeof module === "object" && module.exports) {
     const m = maalene(s);
     if (m.kolonne) tegnRing(m.kolonne, "kolonne-gul");
     if (m.stor) tegnRing(m.stor, "stor");
+    if (m.fast) tegnRing(m.fast, "stor", true);
     // Del 6: får ikke alle de små ringene plass over boksen, ringes færre:
     // en liten ring står aldri under boksen. Svaret 09.12 kl. 11:12 på R3
     // (spørsmål 10): en liten ring som ikke kom i vinduet sammen med ankeret
@@ -709,6 +743,15 @@ if (typeof module === "object" && module.exports) {
 
   // Merkene boksen henter fra siden: teksten i et element, en kopi av et
   // element, og rader som bare står når elementet finnes.
+  // Gjennomgangen av PR 2 (BL9, ECH6): en velger nettleseren ikke kan
+  // (som :has i en eldre nettleser), gir ingen treff i stedet for en feil.
+  function finnEn(velger) {
+    try {
+      return document.querySelector(velger);
+    } catch {
+      return null;
+    }
+  }
   function fyllInn(innhold) {
     for (const el of innhold.querySelectorAll("[data-krever]")) {
       let finnesDet = false;
@@ -719,13 +762,18 @@ if (typeof module === "object" && module.exports) {
       }
       if (!finnesDet) el.remove();
     }
+    for (const el of innhold.querySelectorAll("[data-symbol]")) {
+      const s = symbolet();
+      if (s) el.textContent = s;
+      else (el.closest("p") || el).remove();
+    }
     for (const el of innhold.querySelectorAll("[data-tekst-fra]")) {
-      const kilde = document.querySelector(el.dataset.tekstFra);
+      const kilde = finnEn(el.dataset.tekstFra);
       if (kilde) el.textContent = kilde.textContent.trim();
       else (el.closest("li") || el).remove();
     }
     for (const el of innhold.querySelectorAll("[data-klon]")) {
-      const kilde = document.querySelector(el.dataset.klon);
+      const kilde = finnEn(el.dataset.klon);
       if (!kilde) {
         (el.closest("li") || el).remove();
         continue;
@@ -733,8 +781,17 @@ if (typeof module === "object" && module.exports) {
       const kopi = kilde.cloneNode(true);
       for (const k of [kopi, ...kopi.querySelectorAll("[id]")]) k.removeAttribute("id");
       for (const a of kopi.querySelectorAll("a")) a.removeAttribute("href");
+      // Gjennomgangen av PR 2 (ECH7): ingen telling fra siden, og ingen
+      // kontroll som kan få fokus eller krysses av i boksen.
+      for (const k of kopi.querySelectorAll(".antall, .skjult")) k.remove();
+      for (const k of kopi.querySelectorAll("input, button, a, select")) {
+        k.setAttribute("tabindex", "-1");
+        if ("disabled" in k) k.disabled = true;
+        k.removeAttribute("name");
+      }
       const liste = document.createElement("ul");
       liste.className = "omvisning-klon";
+      liste.inert = true;
       liste.append(kopi);
       el.replaceWith(liste);
     }
@@ -802,8 +859,77 @@ if (typeof module === "object" && module.exports) {
     flyttTekst();
   }
 
+  // Steg 24: tabellen i børsometeret er åpen fra start. Har brukeren lukket
+  // den, åpner steget den, og lukker den igjen når steget forlates
+  // (spørsmål 11).
+  let tabellen = null;
+  function aapneTabellen() {
+    const d = document.querySelector("details.tallene");
+    if (d && !d.open) {
+      d.open = true;
+      tabellen = d;
+    }
+  }
+  function lukkTabellen() {
+    if (tabellen) tabellen.open = false;
+    tabellen = null;
+  }
+
+  // Steg 26: panelet «Mine notater» åpnes på venstre side fra 1056 px, og
+  // lukkes og settes tilbake når steget forlates, også i localStorage, så
+  // brukerens valg står (del 5). Smalere ringes bare knappen (spørsmål 6).
+  let panelet = null;
+  function aapnePanelet() {
+    const panel = document.getElementById("notatpanel");
+    const knappen = document.getElementById("notatknapp");
+    const bred = window.matchMedia("(min-width: 1056px)").matches;
+    if (!panel || !knappen || !bred) return;
+    panelet = {
+      panel,
+      venstre: rot.classList.contains("panel-venstre"),
+      aapent: les("localStorage", NOTATPANEL.AAPENT),
+      siden: les("localStorage", NOTATPANEL.SIDEN),
+      // Svaret 09.12 kl. 01:35 på G14: et panel som alt er åpent, ringes og
+      // flyttes til venstre som ellers, så boksen ikke dekker det, og står
+      // åpent etter steget.
+      varAapent: !panel.hidden,
+    };
+    rot.classList.add("panel-venstre");
+    const flytt = panel.querySelector("button.panelflytt");
+    if (flytt) flytt.textContent = NOTATPANEL.flyttTekst(true);
+    if (panelet.varAapent) return;
+    knappen.click();
+    // G13: panelskriptet lagrer «åpent» når knappen trykkes. Det gamle valget
+    // skrives tilbake med en gang, så en ny lasting, en lenke eller Tilbake i
+    // steg 26 ikke lar panelet stå åpent etterpå.
+    skriv("localStorage", NOTATPANEL.AAPENT, panelet.aapent);
+  }
+  function lukkPanelet() {
+    if (!panelet) return;
+    const { panel, venstre, aapent, siden } = panelet;
+    const varAapent = panelet.varAapent;
+    panelet = null;
+    // Gjennomgangen av rettingene (ECH7): det brukeren har gjort med panelet i
+    // steget («Lukk», «Flytt» eller et notat), står. Valget fra før skrives
+    // tilbake bare der localStorage fortsatt har det omvisningen la der.
+    const aapentNaa = les("localStorage", NOTATPANEL.AAPENT);
+    const sidenNaa = les("localStorage", NOTATPANEL.SIDEN);
+    if (!panel.hidden && !varAapent && aapentNaa === aapent) {
+      const lukk = panel.querySelector("button.panellukk");
+      if (lukk) lukk.click();
+    }
+    if (aapentNaa === aapent) skriv("localStorage", NOTATPANEL.AAPENT, aapent);
+    const egenSide = sidenNaa !== siden;
+    const venstreEtter = egenSide ? NOTATPANEL.venstre(sidenNaa) : venstre;
+    rot.classList.toggle("panel-venstre", venstreEtter);
+    const flytt = panel.querySelector("button.panelflytt");
+    if (flytt) flytt.textContent = NOTATPANEL.flyttTekst(venstreEtter);
+  }
+
   function forlatSteget() {
     lukkHjelpen();
+    lukkTabellen();
+    lukkPanelet();
     fjernRingene();
   }
 
@@ -820,6 +946,13 @@ if (typeof module === "object" && module.exports) {
     window.removeEventListener("keydown", foerTasten, true);
     document.removeEventListener("scroll", rullet, true);
     window.removeEventListener("resize", paaNytt);
+    document.removeEventListener("click", etterKlikk, true);
+    document.removeEventListener("toggle", etterKlikk, true);
+  }
+  // Gjennomgangen av PR 2 (ECH10): etter et klikk eller når tabellen åpnes
+  // eller lukkes, tegnes ringene på nytt når siden har endret seg.
+  function etterKlikk() {
+    setTimeout(paaNytt, 0);
   }
 
   function avslutt() {
@@ -850,6 +983,8 @@ if (typeof module === "object" && module.exports) {
     if (!boksen) return;
     const aapent = e.key === "Escape" ? vinduVedTasten : null;
     vinduVedTasten = null;
+    const felt = e.target;
+    if (felt && felt.matches && felt.matches('input[type="search"]') && felt.value) return;
     if (O.skalLukke(e.key, aapent !== null, hjelpen !== null && aapent === hjelpen.felt)) {
       e.preventDefault();
       if (hjelpen !== null && aapent === hjelpen.felt) hjelpen.lukketAvEsc = true;
@@ -896,7 +1031,7 @@ if (typeof module === "object" && module.exports) {
       const adresse = O.adresse(s, aksjen());
       if (!adresse) return gaaTil(j + retning, retning);
       forlatSteget();
-      skriv("sessionStorage", O.STEGET, O.tilstand(j, retning, adresse));
+      skriv("sessionStorage", O.STEGET, O.tilstand(j, retning, adresse, s.nr));
       gaa(adresse);
       return;
     }
@@ -917,6 +1052,8 @@ if (typeof module === "object" && module.exports) {
     window.addEventListener("keydown", foerTasten, true);
     document.addEventListener("scroll", rullet, true);
     window.addEventListener("resize", paaNytt);
+    document.addEventListener("click", etterKlikk, true);
+    document.addEventListener("toggle", etterKlikk, true);
     if (typeof ResizeObserver === "function") {
       // Ringene er en del av siden; de endrer ikke høyden, så ingen løkke.
       let venter = false;
@@ -938,7 +1075,7 @@ if (typeof module === "object" && module.exports) {
     merkMangler();
     const h = [...hopp(), ...manglet()];
     naa = j;
-    skriv("sessionStorage", O.STEGET, O.tilstand(j, 1, her()));
+    skriv("sessionStorage", O.STEGET, O.tilstand(j, 1, her(), s.nr));
     if (!boksen) lagBoksen();
     boksen.replaceChildren();
     const teller = document.createElement("p");
@@ -947,6 +1084,10 @@ if (typeof module === "object" && module.exports) {
     const tittel = document.createElement("h2");
     tittel.id = "omvisning-tittel";
     tittel.textContent = s.tittel;
+    // Panelet og tabellen åpnes før teksten fylles inn, så «Flytt til høyre»
+    // står med teksten knappen har.
+    if (s.handling === "panelet") aapnePanelet();
+    if (s.handling === "tabellen") aapneTabellen();
     const innhold = document.createElement("div");
     innhold.className = "omvisning-innhold";
     // Teksten er laget av appen (omvisning.py), med verdiene escapet der.
@@ -998,7 +1139,7 @@ if (typeof module === "object" && module.exports) {
 
   function oppstart() {
     const lagret = les("sessionStorage", O.STEGET);
-    const videre = lagret === null ? null : O.fortsett(lagret, her(), steg.length);
+    const videre = lagret === null ? null : O.fortsett(lagret, her(), steg.length, steg);
     if (videre && O.paaSiden(steg, videre.i, SIDE)) {
       if (SIDE === "oversikt") lesOversikten();
       gaaTil(videre.i, videre.retning);
@@ -1012,7 +1153,9 @@ if (typeof module === "object" && module.exports) {
 
   // Skriftene kan flytte siden når de er lastet: ringene tegnes på nytt.
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(paaNytt);
-  oppstart();
+  // Etter resten av fila, så panelet for «Mine notater» har knappen sin
+  // når steg 26 åpner det rett etter at siden er lastet.
+  setTimeout(oppstart, 0);
   // En side fra hurtigbufferen ved «Tilbake» leser tilstanden på nytt.
   window.addEventListener("pageshow", (e) => {
     if (e.persisted) oppstart();

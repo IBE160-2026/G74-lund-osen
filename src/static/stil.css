@@ -1666,6 +1666,10 @@ header.stripe button.sideknapp[hidden] { display: none; }
 .omvisning-strek { display: inline-block; width: 4px; height: 18px; margin-right: 6px; background: var(--oransje); vertical-align: middle; }
 .omvisning-navn { font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 .omvisning-rute { display: inline-block; width: 26px; height: 18px; border-radius: 3px; background: var(--opp); }
+.omvisning-rute.ned { background: var(--ned); margin-left: 3px; }
+.omvisning-ramme { display: inline-block; width: 22px; height: 16px; border: 3px solid var(--blekk); border-radius: 3px; box-sizing: border-box; }
+.omvisning-ramme.gul { border-color: var(--gul-symbol); margin-left: 3px; }
+.omvisning-symbol { font-weight: 700; }
 .omvisning-soeyle { display: inline-block; width: 10px; height: 18px; border-radius: 2px; }
 .omvisning-soeyle.sterk.opp { background: var(--opp); }
 .omvisning-soeyle.sterk.ned { background: var(--ned); }
@@ -1686,8 +1690,14 @@ header.stripe button.sideknapp[hidden] { display: none; }
 .omvisning-notatkort p { margin: 0 0 4px; }
 .omvisning-notatkort .etterpaa-tittel { font-weight: 700; }
 .omvisning-klon { list-style: none; margin: 0; padding: 0; font-size: 12.5px; max-width: 170px; }
-.omvisning .bare-bred { display: none; }
-@media (min-width: 1056px) { .omvisning .bare-bred { display: inline; } }
+.omvisning .bare-bred, .omvisning .bare-bred-rad { display: none; }
+/* Gjennomgangen av rettingene (BL6): «Lista er full» i steg 28 som i lista. */
+.omvisning .lista-full { color: var(--dempet); white-space: nowrap; }
+@media (min-width: 1056px) { .omvisning .bare-bred { display: inline; } .omvisning .bare-bred-rad { display: grid; } }
+/* Gjennomgangen av PR 2 (AKF5): merket «ikke målt ennå» som i lista. */
+.omvisning .ikke-maalt { font-style: italic; color: var(--dempet); }
+/* Gjennomgangen av PR 2 (ECH7): kopiene i boksen kan ikke brukes. */
+.omvisning-klon input { pointer-events: none; }
 .omvisning-knapper { display: flex; flex-wrap: nowrap; justify-content: flex-end; gap: 8px; margin-top: 8px; flex: none; }
 .omvisning-knapper button { font: inherit; padding: 6px 14px; border: 1px solid var(--strek-2); border-radius: 999px;
                             background: var(--hvit); color: var(--blekk); cursor: pointer; }

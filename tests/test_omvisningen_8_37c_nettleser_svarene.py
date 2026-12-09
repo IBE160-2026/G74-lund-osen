@@ -33,6 +33,10 @@ def _adressen(side: str, aksjen: str) -> str:
         "sortert": omvisning.ADRESSE_SORTERT,
         "aksje": aksjen,
         "investorside": f"/investorside/{aksjen.removeprefix('/aksje/')}",
+        "boersometer": "/boersometer",
+        "min_liste": "/min-liste?vis=alle",
+        "folg": "/folg",
+        "innstillinger": "/innstillinger",
     }[side]
 
 
@@ -122,7 +126,10 @@ def test_th3_starten_fra_et_valg_gaar_til_oversikten(klient, tmp_path):  # noqa:
     """G12 (TH3, spørsmål 18): ville feilet hvis «Omvisning» på oversikten
     med «Min liste» valgt startet der, ikke på oversikten uten valg."""
     html = klient.get("/?vis=min").data.decode("utf-8")
+    # Omvisningen leser tilstanden etter at siden er lastet (setTimeout i
+    # hjelp.js), så testen venter før den trykker.
     skriptet = """
+      await vent(80);
       document.querySelector(".omvisning-start").click();
       await vent(80);
       ferdig({gikk: window.gikk, steget: JSON.parse(sessionStorage.getItem("ose-omvisning")),
@@ -255,7 +262,8 @@ def test_g3_telleren_teller_bare_stegene_som_vises(klient, tmp_path):  # noqa: F
     i = _indeksen(html, 9)
     r = _kjoer(html, tmp_path, BREDDE, HOEYDE, TELLEREN.replace("ANTALL", "3"), _foer("/", steget=i))
     titlene = [next(s["tittel"] for s in steg if s["nr"] == nr) for nr in (10, 11, 12)]
-    assert r["ut"] == [[t, f"Steg {n} av 20"] for t, n in zip(titlene, (9, 10, 11), strict=True)], r
+    antall = len(steg) - 1
+    assert r["ut"] == [[t, f"Steg {n} av {antall}"] for t, n in zip(titlene, (9, 10, 11), strict=True)], r
     assert json.loads(r["mangler"]) == [9], r
     # På aksjesiden, med steg 9 husket som manglende.
     aksjen = dataene(klient.get("/").data.decode("utf-8"))["aksjen"]
@@ -264,7 +272,7 @@ def test_g3_telleren_teller_bare_stegene_som_vises(klient, tmp_path):  # noqa: F
         "sessionStorage.removeItem('ose-omvisning-mangler');", "sessionStorage.setItem('ose-omvisning-mangler', '[9]');"
     )
     r = _kjoer(side, tmp_path / "aksje", BREDDE, HOEYDE, TELLEREN.replace("ANTALL", "1"), foer)
-    assert r["ut"][0][1] == "Steg 12 av 20", r
+    assert r["ut"][0][1] == f"Steg 12 av {antall}", r
 
 
 @pytest.mark.parametrize("delen", [0, 1])
@@ -417,6 +425,126 @@ def test_th7_merkene_i_boksen_treffer_siden(request, tmp_path, delen, versjon):
         assert set(mangler) <= unntak, (nr, mangler)
 
 
+# --- PR 2: svarene kl. 01:35 på G13, G14, G18, G19 og G20 ----------------------
+
+PANELET = """
+  await vent(80);
+  const panel = document.getElementById("notatpanel");
+  const rot = document.documentElement;
+  const tilstand = () => ({
+    aapent: !panel.hidden, venstre: rot.classList.contains("panel-venstre"),
+    lagret: [localStorage.getItem("ose-notatpanel"), localStorage.getItem("ose-notatpanel-side")],
+  });
+  const boks = document.querySelector(".omvisning");
+  const b = boks.getBoundingClientRect();
+  const p = panel.getBoundingClientRect();
+  const i_steget = {...tilstand(), tittel: boks.querySelector("h2").textContent,
+    dekker: !panel.hidden && p.left < b.right && p.right > b.left && p.top < b.bottom && p.bottom > b.top,
+    fast: Array.from(document.querySelectorAll(".omvisning-ring.stor")).some((r) => r.style.position === "fixed"),
+    smaa: document.querySelectorAll(".omvisning-ring.liten").length, gikk: window.gikk.slice()};
+  HANDLING
+  await vent(80);
+  ferdig({i_steget, etter: {...tilstand(), gikk: window.gikk, boks: Boolean(document.querySelector(".omvisning"))}});
+"""
+LUKK = 'document.querySelector(".omvisning .omvisning-lukk").click();'
+NESTE = 'document.querySelector(".omvisning .omvisning-neste").click();'
+
+
+def _panelsiden(klienten, aapent: str | None, side: str) -> tuple[str, str]:
+    aksjen = dataene(klienten.get("/").data.decode("utf-8"))["aksjen"]
+    html = klienten.get("/min-liste?vis=alle").data.decode("utf-8")
+    lagret = f"localStorage.setItem('ose-notatpanel', {json.dumps(aapent)});" if aapent else ""
+    foer = _foer(
+        "/min-liste?vis=alle",
+        steget=_indeksen(html, 26),
+        aksjen=aksjen,
+        ekstra=f"localStorage.removeItem('ose-notatpanel'); {lagret}"
+        f"localStorage.setItem('ose-notatpanel-side', {json.dumps(side)});",
+    )
+    return html, foer
+
+
+def test_g13_steg_26_lagrer_ikke_at_panelet_er_aapent(klient, tmp_path):  # noqa: F811
+    """Svaret på G13 (BL1, ECH1): ville feilet hvis steg 26 lot «åpent» stå
+    i localStorage mens steget vises, så en ny lasting, en lenke eller
+    Tilbake lot panelet stå åpent på alle sider etterpå."""
+    html, foer = _panelsiden(klient, None, "hoeyre")
+    r = _kjoer(html, tmp_path, BREDDE, HOEYDE, PANELET.replace("HANDLING", LUKK), foer)
+    assert r["i_steget"]["aapent"] is True and r["i_steget"]["lagret"] == [None, "hoeyre"], r
+    assert r["etter"]["aapent"] is False and r["etter"]["lagret"] == [None, "hoeyre"], r
+
+
+@pytest.mark.parametrize("handling", ["Lukk", "Neste"])
+def test_g14_steg_26_med_panelet_aapent_fra_foer(klient, tmp_path, handling):  # noqa: F811
+    """Svaret på G14 (ECH2, TH3), godtatt som bygget i svaret 09.12 kl. 11:12
+    på R2: ville feilet hvis et panel som alt var åpent til høyre, ikke ble
+    ringet, ble dekket av boksen, eller ble lukket eller flyttet for godt av
+    steget, med «Lukk» eller «Neste»."""
+    html, foer = _panelsiden(klient, "ja", "hoeyre")
+    r = _kjoer(html, tmp_path, BREDDE, HOEYDE, PANELET.replace("HANDLING", LUKK if handling == "Lukk" else NESTE), foer)
+    s = r["i_steget"]
+    assert s["aapent"] and s["venstre"] and s["fast"] and not s["dekker"], r
+    gikk, boks = ([], False) if handling == "Lukk" else (["/folg"], True)
+    assert r["etter"] == {"aapent": True, "venstre": False, "lagret": ["ja", "hoeyre"], "gikk": gikk, "boks": boks}, r
+
+
+@pytest.mark.parametrize("side", ["hoeyre", "venstre"])
+def test_g20_th2_neste_fra_steg_26(klient, tmp_path, side):  # noqa: F811
+    """G20 (TH2, akseptkriterium 15): ville feilet hvis «Neste» fra steg 26
+    til «Følg en aksje» lot panelet stå åpent, på venstre side, eller endret
+    valgene i localStorage."""
+    html, foer = _panelsiden(klient, None, side)
+    r = _kjoer(html, tmp_path, BREDDE, HOEYDE, PANELET.replace("HANDLING", NESTE), foer)
+    assert r["i_steget"]["aapent"] and r["i_steget"]["venstre"], r
+    assert r["etter"]["gikk"] == ["/folg"], r
+    assert (r["etter"]["aapent"], r["etter"]["venstre"], r["etter"]["lagret"]) == (
+        False,
+        side == "venstre",
+        [None, side],
+    )
+
+
+def test_g20_th4_steg_26_smalere_enn_1056(klient, tmp_path):  # noqa: F811
+    """G20 (TH4, spørsmål 6): ville feilet hvis steg 26 smalere enn 1056 px
+    fulgte lenken «Mine notater», åpnet panelet, eller ikke ringet knappen."""
+    html, foer = _panelsiden(klient, None, "hoeyre")
+    r = _kjoer(html, tmp_path, 1000, HOEYDE, PANELET.replace("HANDLING", NESTE), foer)
+    s = r["i_steget"]
+    assert s["tittel"] == "Mine notater: alltid for hånden" and s["gikk"] == [] and not s["aapent"], r
+    assert s["smaa"] >= 1, r
+    assert r["etter"]["gikk"] == ["/folg"] and r["etter"]["lagret"] == [None, "hoeyre"], r
+
+
+def test_g18_et_steg_som_mangler_paa_boersometeret_telles_ikke(klient, tmp_path):  # noqa: F811
+    """Svaret på G18 (følger G1 og G3): uten kartet hoppes steg 23 over, og
+    telleren går fra 22 til 23, ikke til 24."""
+    aksjen = dataene(klient.get("/").data.decode("utf-8"))["aksjen"]
+    html = klient.get("/boersometer").data.decode("utf-8").replace('class="kart"', 'class="borte"')
+    steg = dataene(html)["steg"]
+    assert 'class="borte"' in html
+    foer = _foer("/boersometer", steget=_indeksen(html, 22), aksjen=aksjen)
+    r = _kjoer(html, tmp_path, BREDDE, HOEYDE, TELLEREN.replace("ANTALL", "2"), foer)
+    antall = len(steg) - 1
+    tjuefire = next(s["tittel"] for s in steg if s["nr"] == 24)
+    assert r["ut"][1] == [tjuefire, f"Steg 23 av {antall}"], r
+    assert json.loads(r["mangler"]) == [23], r
+
+
+@pytest.mark.parametrize(("bredde", "hoeyde"), [(1366, 768), (1920, 1080)])
+def test_g19_ringene_paa_folg_i_den_ekte_versjonen(ekte, tmp_path, bredde, hoeyde):  # noqa: F811
+    """Svaret på G19 (følger G2): ville feilet hvis en liten ring i steg 27
+    eller 28 i den ekte versjonen sto utenfor vinduet etter rullingen."""
+    aksjen = dataene(ekte.get("/").data.decode("utf-8"))["aksjen"]
+    html = ekte.get("/folg").data.decode("utf-8")
+    skriptet = SKRIPTET.replace("ANTALL", "2")
+    r = _kjoer(html, tmp_path, bredde, hoeyde, skriptet, _foer("/folg", steget=_indeksen(html, 27), aksjen=aksjen))
+    assert "feil" not in r and len(r["steg"]) == 2, r
+    for s in r["steg"]:
+        for ring in s["smaa"]:
+            assert -0.5 <= ring[0] and ring[1] <= hoeyde + 0.5, (s["tittel"], ring)
+        assert len(s["smaa"]) == len([m for m in s["maal"] if not m["under"]]), s
+
+
 # Svaret 09.12 kl. 11:12 på R3: en liten ring som ikke kommer i vinduet, tegnes
 # ikke, så aksjesiden ved 390 px (steg 14) er ikke lenger et unntak.
 @pytest.mark.parametrize("delen", range(len(DELENE)))
@@ -435,3 +563,141 @@ def test_ech4_de_smaa_ringene_staar_i_vinduet_ved_390_px(klient, tmp_path, delen
         for ring in s["smaa"]:
             assert -0.5 <= ring[0] and ring[1] <= s["hoeyde"] + 0.5, (s["tittel"], "utenfor vinduet", ring)
             assert ring[1] <= s["boks"][0] + 0.5, (s["tittel"], "under boksen", ring, s["boks"])
+
+
+@pytest.mark.parametrize("handling", ["Lukk", "Flytt"])
+def test_ech7_det_brukeren_gjoer_med_panelet_i_steg_26_staar(klient, tmp_path, handling):  # noqa: F811
+    """Gjennomgangen av rettingene (ECH7): ville feilet hvis valget brukeren
+    gjorde med panelet i steg 26 («Lukk» eller «Flytt» i panelet), ble skrevet
+    over med valget fra før steget når omvisningen gikk videre."""
+    html, foer = _panelsiden(klient, "ja", "hoeyre" if handling == "Lukk" else "venstre")
+    knappen = "button.panellukk" if handling == "Lukk" else "button.panelflytt"
+    gjoer = f'document.querySelector("#notatpanel {knappen}").click(); await vent(80); ' + LUKK
+    r = _kjoer(html, tmp_path, BREDDE, HOEYDE, PANELET.replace("HANDLING", gjoer), foer)
+    if handling == "Lukk":
+        assert (r["etter"]["aapent"], r["etter"]["lagret"]) == (False, [None, "hoeyre"]), r
+    else:
+        # Panelet sto til venstre fra før og i steget; «Flytt» der flytter det
+        # til høyre, og det valget står etter steget.
+        assert (r["etter"]["aapent"], r["etter"]["venstre"], r["etter"]["lagret"]) == (True, False, ["ja", "hoeyre"]), r
+
+
+def test_th5_symbolet_i_steg_23(klient, tmp_path):  # noqa: F811
+    """Gjennomgangen av rettingene (TH5): ville feilet hvis symbolet til
+    eksempelet ikke ble fylt inn i steg 23 («for eksempel , for å gå …»)."""
+    aksjen = dataene(klient.get("/").data.decode("utf-8"))["aksjen"]
+    html = klient.get("/boersometer").data.decode("utf-8")
+    skriptet = """
+      await vent(80);
+      const el = document.querySelector(".omvisning .omvisning-symbol");
+      ferdig({symbol: el ? el.textContent : null, tittel: document.querySelector(".omvisning h2").textContent});
+    """
+    r = _kjoer(
+        html, tmp_path, BREDDE, HOEYDE, skriptet, _foer("/boersometer", steget=_indeksen(html, 23), aksjen=aksjen)
+    )
+    assert r["symbol"] == aksjen.removeprefix("/aksje/"), r
+
+
+# --- Svarene 09.12 kl. 11:12 på R3 og R5 -------------------------------------
+
+RINGEN_RUNDT_MERKET = """
+  await vent(80);
+  const merket = document.querySelector("#foelgbare .utenformerke");
+  const m = merket.getBoundingClientRect();
+  const rad = Array.from(document.querySelectorAll("#foelgbare tr")).indexOf(merket.closest("tr"));
+  const smaa = Array.from(document.querySelectorAll(".omvisning-ring.liten")).map((el) => el.getBoundingClientRect());
+  ferdig({tittel: document.querySelector(".omvisning h2").textContent, rad, hoeyde: innerHeight,
+          rundt: smaa.some((x) => x.left <= m.left && x.right >= m.right && x.top <= m.top && x.bottom >= m.bottom),
+          smaa: smaa.map((x) => [x.top, x.bottom])});
+"""
+
+
+def test_r3_ringen_rundt_utenfor_maalingen_i_demoen(klient, tmp_path):  # noqa: F811
+    """Svaret på R3: ville feilet hvis steg 28 i demoen ikke ringet det
+    første «Utenfor målingen», som står i rad 4, etter rullingen."""
+    aksjen = dataene(klient.get("/").data.decode("utf-8"))["aksjen"]
+    html = klient.get("/folg").data.decode("utf-8")
+    r = _kjoer(
+        html, tmp_path, BREDDE, HOEYDE, RINGEN_RUNDT_MERKET, _foer("/folg", steget=_indeksen(html, 28), aksjen=aksjen)
+    )
+    assert r["tittel"] == "Følg en aksje med ett trykk" and r["rundt"] is True, r
+
+
+@pytest.fixture
+def langt_nede(demomal, monkeypatch):  # noqa: F811
+    """Demobasen i tmp_path med 40 oppdiktede aksjer som omsettes mye, så det
+    første «Utenfor målingen» står langt nede i lista (svaret på R3, AKF6)."""
+    import shutil
+    import sqlite3
+
+    import app as app_modul
+    import ferdige_lister
+    from lagring_sqlite import demo_sti
+
+    sti = demo_sti()
+    sti.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy(demomal, sti)
+    tilkobling = sqlite3.connect(sti)
+    try:
+        maalt = tilkobling.execute("SELECT max(maalt), max(fra), max(til) FROM omsetning").fetchone()
+        for n in range(40):
+            kode = f"TEST{n:02d}"
+            tilkobling.execute("INSERT INTO boersliste (kode, navn) VALUES (?, ?)", (kode, f"Testselskap {n:02d}"))
+            # Bransjen fra tabellen i ferdige_lister, ikke fra aksje, som er
+            # aksjene appen følger.
+            monkeypatch.setitem(ferdige_lister.BRANSJE, kode, "Energi")
+            tilkobling.execute(
+                "INSERT INTO omsetning (symbol, maalt, fra, til, handelsdager, dager_uten_volum, rader_uten_tall, "
+                "median_omsetning, feil) VALUES (?, ?, ?, ?, 63, 0, 0, ?, NULL)",
+                (kode, *maalt, 900_000_000.0 - n),
+            )
+        tilkobling.commit()
+    finally:
+        tilkobling.close()
+    monkeypatch.setenv(app_modul.I_DEMO, "1")
+    return _klient(monkeypatch)
+
+
+@pytest.mark.parametrize(("bredde", "hoeyde"), [(1366, 768), (1920, 1080)])
+def test_r3_merket_langt_nede_gir_ingen_ring_utenfor_vinduet(langt_nede, tmp_path, bredde, hoeyde):
+    """Svaret på R3 (og AKF6): med det første «Utenfor målingen» langt nede
+    ville testen feilet hvis en liten ring i steg 28 sto utenfor vinduet."""
+    aksjen = dataene(langt_nede.get("/").data.decode("utf-8"))["aksjen"]
+    html = langt_nede.get("/folg").data.decode("utf-8")
+    r = _kjoer(
+        html, tmp_path, bredde, hoeyde, RINGEN_RUNDT_MERKET, _foer("/folg", steget=_indeksen(html, 28), aksjen=aksjen)
+    )
+    assert r["rad"] >= 40, r
+    for topp, bunn in r["smaa"]:
+        assert -0.5 <= topp and bunn <= r["hoeyde"] + 0.5, r
+    assert r["rundt"] is False, r
+
+
+def test_r5_foelg_paa_en_rad_lukker_omvisningen(klient, tmp_path):  # noqa: F811
+    """Svaret på R5: ville feilet hvis omvisningen fortsatte på
+    /folg?kode=… etter «Følg» på en rad i steg 28, så den hoppet videre til
+    Innstillinger."""
+    svar = klient.post("/fjern", data={"symbol": "HAVR", "tilbake": "oversikten"})
+    assert svar.status_code == 303
+    aksjen = dataene(klient.get("/").data.decode("utf-8"))["aksjen"]
+    folg = klient.get("/folg").data.decode("utf-8")
+    i = _indeksen(folg, 28)
+    import re
+
+    kode = re.search(r'href="/folg\?kode=([A-Z0-9-]+)"', folg).group(1)
+    adresse = f"/folg?kode={kode}"
+    html = klient.get(adresse).data.decode("utf-8")
+    foer = _foer(
+        adresse,
+        aksjen=aksjen,
+        ekstra=(
+            f"sessionStorage.setItem('ose-omvisning', JSON.stringify({{i: {i}, retning: 1, adresse: '/folg', nr: 28}}));"
+        ),
+    )
+    skriptet = """
+      await vent(80);
+      ferdig({boks: Boolean(document.querySelector(".omvisning")), gikk: window.gikk,
+              steget: sessionStorage.getItem("ose-omvisning")});
+    """
+    r = _kjoer(html, tmp_path, BREDDE, HOEYDE, skriptet, foer)
+    assert r == {"boks": False, "gikk": [], "steget": None}, r

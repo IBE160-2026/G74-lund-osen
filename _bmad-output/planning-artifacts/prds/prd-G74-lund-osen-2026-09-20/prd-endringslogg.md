@@ -1859,6 +1859,11 @@ Linjene fra 8.26 (FR-108) og 3.7 (§4.6, FR-608) kom inn med main 13.11 og står
 > gruppe gjelder standarden, og Ukjent står sist i begge retninger. Rekkefølgen er
 > ikke en rangering fra godt til dårlig (NFR-06).
 
+*Endret 2026-12-08 (FR-109, story 8.37c, PR 2 med steg 22–29, gruppens svar kl. 22:20):* omvisningen går også gjennom børsometeret, Min liste, «Følg en aksje» og Innstillinger. Det første punktet i FR-109 er rettet der det står. Den gamle teksten fra PR 1:
+
+> - **Omvisningen.** Omvisningen går gjennom oversikten og en aksjeside, ett
+>   steg om gangen,
+
 *Endret 2026-12-09 (FR-102, story 8.37c, gjennomgangen av PR 1, AKF16, regel 13):* setningen «Rekkefølgen er ikke en rangering fra godt til dårlig (NFR-06).» falt bort da rekkefølgen for Retning ble endret 08.12, uten at linja over sa det. Den er satt tilbake, fordi NFR-06 gjelder også den nye rekkefølgen.
 
 *Endret 2026-12-09 (FR-109, story 8.37c, gruppens svar 09.12 kl. 01:35 på G1 i gjennomgangen av PR 1, rådet anbefalte det):* «Omvisning» står bare når appen har aksjer med kurser, og omvisningen starter ikke av seg selv før det, så den ikke åpner seg med tomme bokser og bruker opp den første gangen. Avsnittet «Knappen øverst» og konsekvensene er rettet der de står. Den gamle teksten:

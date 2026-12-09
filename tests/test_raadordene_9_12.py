@@ -95,7 +95,7 @@ def alle_tekstene() -> list[tuple[str, str]]:
     """Hver tekst brukeren kan se, med hvor den står."""
     ut = list(_tekster(hjelpetekster(), "hjelpetekster"))
     # Story 8.37c: stegene med teksten for hver side, i demoen og i den ekte.
-    for side in ("oversikt", "aksje", "investorside"):
+    for side in ("oversikt", "aksje", "investorside", "boersometer", "min_liste", "folg", "innstillinger"):
         for demo in (True, False):
             ut += _tekster(omvisningen(side=side, demo=demo), f"omvisningen[{side}]")
     for mal in sorted(MALENE.glob("*.html")):
