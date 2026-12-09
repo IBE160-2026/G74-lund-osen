@@ -270,6 +270,10 @@ UTEN_KURSER_HVORFOR = (
 UNDER_TERSKELEN = " eller ".join(str(n) for n in range(STANDARD.terskel))
 # Story 8.38 (AK26): det samme med styrkene som merker, «⟦0 av 3⟧ eller ⟦1 av 3⟧».
 UNDER_TERSKELEN_MERKER = " eller ".join(f"⟦{n} av {ANTALL_SJEKKER}⟧" for n in range(STANDARD.terskel))
+# Gjennomgangen av 8.38 (BL9): rammen i børsometeret følger
+# boersometer.ramme(), mørk ved ANTALL_SJEKKER - 1, ikke terskelen. Én konstant
+# for «uten ramme» i «Slik leser du børsometeret» og i hjelpen.
+UTEN_RAMME_MERKER = " eller ".join(f"⟦{n} av {ANTALL_SJEKKER}⟧" for n in range(ANTALL_SJEKKER - 1))
 
 # Story 8.26 (gruppens svar 11.11 kl. 18:09, tillegg 5): hvorfor den første
 # knappen i periodevalget heter «Fredag» i demoen. Dagen og datoen fra
@@ -349,7 +353,7 @@ def hjelpetekster(p: Parametre = STANDARD) -> dict[str, Hjelpetekst]:
         ),
         "ramme_uten": Hjelpetekst(
             "",
-            f"⟦uten-ramme⟧ uten ramme: {' eller '.join(f'⟦{n} av {ANTALL_SJEKKER}⟧' for n in range(ANTALL_SJEKKER - 1))}",
+            f"⟦uten-ramme⟧ uten ramme: {UTEN_RAMME_MERKER}",
             ((BOERSOMETER, "def ramme("), ("src/templates/boersometer.html", 'class="proeve uten-ramme"')),
         ),
         # Story 8.23 (tillegg 3, gruppens svar kl. 15:54): «?» ved «Endring» og
@@ -560,7 +564,8 @@ def hjelpetekster(p: Parametre = STANDARD) -> dict[str, Hjelpetekst]:
         "uten_ramme": Hjelpetekst(
             "",
             # Story 8.38 (AK26): styrkene som merker.
-            f"Uten ramme: {UNDER_TERSKELEN_MERKER}.",
+            # Gjennomgangen av 8.38 (BL9): som boersometer.ramme().
+            f"Uten ramme: {UTEN_RAMME_MERKER}.",
             (("src/templates/boersometer.html", 'class="proeve uten-ramme"'), (BOERSOMETER, "def ramme(")),
         ),
         # Story 8.38 (AK24, del 2, gruppens svar 09.12 kl. 20:50): første

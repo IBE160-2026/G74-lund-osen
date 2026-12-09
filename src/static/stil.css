@@ -626,12 +626,16 @@ td .justeringsdag { display: block; font-size: 12px; font-weight: 400; color: va
 /* designregler §3: ringen rundt 3 av 3, i sterk oransje (14.10). */
 /* Story 8.38 (spørsmål 28): pillene er ikke lenger bare for oversikten, så
    merkene i hjelpen og på aksjesiden ser ut som i tabellen. */
-.pille { white-space: nowrap; padding: 0.05rem 0.45rem; border-radius: 999px; }
+/* Gjennomgangen av 8.38 (BL6): halvfet som i tabellen og boksen, også i
+   hjelpen og KI-oppsettet. */
+.pille { white-space: nowrap; padding: 0.05rem 0.45rem; border-radius: 999px; font-weight: 700; }
 /* Story 8.0e, svar 8: svart fyll og hvit tekst inne i ringen, som i
    designforslaget. 2 av 3 faar ikke fyll. */
 .pille.tre-av-tre { border: 2px solid var(--oransje); background: var(--fyll); color: var(--hvit); }
 /* Story 8.0d, PR 3: 2 av 3 er en hvit pille med tekst og kant i blekk,
-   uten ring (gruppen 14.10 kl. 19:59). 1 og 0 av 3 er tekst. */
+   uten ring (gruppen 14.10 kl. 19:59). 1 og 0 av 3 er tekst.
+   Rettet 10.12 (story 8.38, svaret på spørsmål 18): kanten i blekk er ringen
+   for 2 av 3, så hjelpen sier «Ring rundt tallet betyr 2 eller 3». */
 .pille.to-av-tre { border: 1.5px solid var(--blekk); background: var(--hvit); color: var(--blekk); }
 .styrketall { font-weight: 700; color: var(--tekst); white-space: nowrap; }
 :where(.side-oversikt) td.styrke .pille, :where(.side-oversikt) td.styrke .styrketall { font-size: 13px; font-weight: 700; }
