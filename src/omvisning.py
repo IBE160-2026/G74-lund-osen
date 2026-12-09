@@ -1062,13 +1062,16 @@ def _innhold(
             hoeyre = rad(merke("Følg", "knapp omvisning-knapp"), "legger aksjen til")
         return Markup("").join(
             [
-                avsnitt(foerste),
-                avsnitt_som_krever(
-                    "Lista viser dem med mest omsatt først.", '.sorteringen input[value="omsatt"]:checked'
+                # Tett oppsett, så boksen ved 768 px høyde ikke dekker ringen rundt
+                # det første «Utenfor målingen» (svaret på R3 i 8.37c).
+                avsnitt(
+                    Markup('{}<span data-krever="{}"> Lista viser dem med mest omsatt først.</span>').format(
+                        foerste, '.sorteringen input[value="omsatt"]:checked'
+                    )
                 ),
-                Markup('<h3 class="omvisning-gruppe">Til høyre på hver rad</h3>'),
+                Markup('<p class="omvisning-gruppe">Til høyre på hver rad</p>'),
                 rader(hoeyre),
-                Markup('<h3 class="omvisning-gruppe">Ved navnet og omsetningen</h3>'),
+                Markup('<p class="omvisning-gruppe">Ved navnet og omsetningen</p>'),
                 rader(
                     rad(utenformerke(), "handles lite. Kan følges, men signalet er mindre sikkert"),
                     rad(
@@ -1076,7 +1079,7 @@ def _innhold(
                         "måles når appen har kall til overs. Kan følges likevel.",
                     ),
                 ),
-                Markup('<h3 class="omvisning-gruppe">Etter et trykk på «Følg»</h3>'),
+                Markup('<p class="omvisning-gruppe">Etter et trykk på «Følg»</p>'),
                 rader(rad(merke("Venter på henting", "omvisning-status"), venter)),
             ]
         )

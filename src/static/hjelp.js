@@ -736,11 +736,14 @@ if (typeof module === "object" && module.exports) {
   function rull(s) {
     const m = maalene(s);
     const b = boksrute();
+    const stor = O.samlet([m.stor, m.kolonne].filter(Boolean));
+    let dy = O.rulling(stor, m.smaa, b, window.innerHeight);
     // Story 8.38 (AK46): «over» er det som skal stå synlig over ringen, som
-    // overskriften «Mine notater», uten egen ring.
-    const over = (s.over || []).flatMap((v) => elementene(v)).map(synlig).filter(Boolean);
-    const stor = O.samlet([m.stor, m.kolonne, ...over].filter(Boolean));
-    const dy = O.rulling(stor, m.smaa, b, window.innerHeight);
+    // overskriften «Mine notater», uten egen ring. Siden rulles da mindre,
+    // aldri mer, så ringen ikke flyttes ned under boksen uten grunn.
+    for (const r of (s.over || []).flatMap((v) => elementene(v)).map(synlig).filter(Boolean)) {
+      if (r.top - dy < OMVISNING.LUFT) dy = Math.min(dy, r.top - OMVISNING.LUFT);
+    }
     if (dy) window.scrollBy({ top: dy, left: 0, behavior: "instant" });
   }
 
