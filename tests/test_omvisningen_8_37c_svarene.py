@@ -208,11 +208,12 @@ class TestPR2:
         tjueto = tekst(omvisning._innhold(22, STANDARD, True, None, 2026, 15))
         assert "Det står over hver bransje." in tjueto and "overskriften" not in tjueto
 
-    def test_g19_utenfor_maalingen_bare_i_de_oeverste_radene(self):
-        """Ville feilet hvis den lille ringen i steg 28 gikk rundt det første
-        «Utenfor målingen» lenger ned enn radene steget ringer."""
+    def test_g19_og_r3_velgeren_for_utenfor_maalingen(self):
+        """Svaret 09.12 kl. 11:12 på R3: den lille ringen går rundt det første
+        «Utenfor målingen» i lista, og rullingen tar den inn; en ring som ikke
+        kommer i vinduet, tegnes ikke (hjelp.js)."""
         steg = next(s for s in omvisning.omvisningen(demo=True) if s["nr"] == 28)
-        assert "1:#foelgbare tr:nth-child(-n+3) .utenformerke" in steg["ringer"]
+        assert "1:#foelgbare .utenformerke" in steg["ringer"]
         assert "#foelgbare tr:nth-child(-n+3)" in steg["anker"]
 
     def test_g15_et_bytte_er_ikke_full_liste(self, klient):  # noqa: F811

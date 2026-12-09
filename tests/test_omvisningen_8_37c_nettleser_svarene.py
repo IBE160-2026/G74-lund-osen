@@ -474,15 +474,18 @@ def test_g13_steg_26_lagrer_ikke_at_panelet_er_aapent(klient, tmp_path):  # noqa
     assert r["etter"]["aapent"] is False and r["etter"]["lagret"] == [None, "hoeyre"], r
 
 
-def test_g14_steg_26_med_panelet_aapent_fra_foer(klient, tmp_path):  # noqa: F811
-    """Svaret på G14 (ECH2, TH3): ville feilet hvis et panel som alt var åpent
-    til høyre, ikke ble ringet, ble dekket av boksen, eller ble lukket eller
-    flyttet for godt av steget."""
+@pytest.mark.parametrize("handling", ["Lukk", "Neste"])
+def test_g14_steg_26_med_panelet_aapent_fra_foer(klient, tmp_path, handling):  # noqa: F811
+    """Svaret på G14 (ECH2, TH3), godtatt som bygget i svaret 09.12 kl. 11:12
+    på R2: ville feilet hvis et panel som alt var åpent til høyre, ikke ble
+    ringet, ble dekket av boksen, eller ble lukket eller flyttet for godt av
+    steget, med «Lukk» eller «Neste»."""
     html, foer = _panelsiden(klient, "ja", "hoeyre")
-    r = _kjoer(html, tmp_path, BREDDE, HOEYDE, PANELET.replace("HANDLING", LUKK), foer)
+    r = _kjoer(html, tmp_path, BREDDE, HOEYDE, PANELET.replace("HANDLING", LUKK if handling == "Lukk" else NESTE), foer)
     s = r["i_steget"]
     assert s["aapent"] and s["venstre"] and s["fast"] and not s["dekker"], r
-    assert r["etter"] == {"aapent": True, "venstre": False, "lagret": ["ja", "hoeyre"], "gikk": [], "boks": False}, r
+    gikk, boks = ([], False) if handling == "Lukk" else (["/folg"], True)
+    assert r["etter"] == {"aapent": True, "venstre": False, "lagret": ["ja", "hoeyre"], "gikk": gikk, "boks": boks}, r
 
 
 @pytest.mark.parametrize("side", ["hoeyre", "venstre"])
@@ -593,3 +596,108 @@ def test_th5_symbolet_i_steg_23(klient, tmp_path):  # noqa: F811
         html, tmp_path, BREDDE, HOEYDE, skriptet, _foer("/boersometer", steget=_indeksen(html, 23), aksjen=aksjen)
     )
     assert r["symbol"] == aksjen.removeprefix("/aksje/"), r
+
+
+# --- Svarene 09.12 kl. 11:12 på R3 og R5 -------------------------------------
+
+RINGEN_RUNDT_MERKET = """
+  await vent(80);
+  const merket = document.querySelector("#foelgbare .utenformerke");
+  const m = merket.getBoundingClientRect();
+  const rad = Array.from(document.querySelectorAll("#foelgbare tr")).indexOf(merket.closest("tr"));
+  const smaa = Array.from(document.querySelectorAll(".omvisning-ring.liten")).map((el) => el.getBoundingClientRect());
+  ferdig({tittel: document.querySelector(".omvisning h2").textContent, rad, hoeyde: innerHeight,
+          rundt: smaa.some((x) => x.left <= m.left && x.right >= m.right && x.top <= m.top && x.bottom >= m.bottom),
+          smaa: smaa.map((x) => [x.top, x.bottom])});
+"""
+
+
+def test_r3_ringen_rundt_utenfor_maalingen_i_demoen(klient, tmp_path):  # noqa: F811
+    """Svaret på R3: ville feilet hvis steg 28 i demoen ikke ringet det
+    første «Utenfor målingen», som står i rad 4, etter rullingen."""
+    aksjen = dataene(klient.get("/").data.decode("utf-8"))["aksjen"]
+    html = klient.get("/folg").data.decode("utf-8")
+    r = _kjoer(
+        html, tmp_path, BREDDE, HOEYDE, RINGEN_RUNDT_MERKET, _foer("/folg", steget=_indeksen(html, 28), aksjen=aksjen)
+    )
+    assert r["tittel"] == "Følg en aksje med ett trykk" and r["rundt"] is True, r
+
+
+@pytest.fixture
+def langt_nede(demomal, monkeypatch):  # noqa: F811
+    """Demobasen i tmp_path med 40 oppdiktede aksjer som omsettes mye, så det
+    første «Utenfor målingen» står langt nede i lista (svaret på R3, AKF6)."""
+    import shutil
+    import sqlite3
+
+    import app as app_modul
+    import ferdige_lister
+    from lagring_sqlite import demo_sti
+
+    sti = demo_sti()
+    sti.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy(demomal, sti)
+    tilkobling = sqlite3.connect(sti)
+    try:
+        maalt = tilkobling.execute("SELECT max(maalt), max(fra), max(til) FROM omsetning").fetchone()
+        for n in range(40):
+            kode = f"TEST{n:02d}"
+            tilkobling.execute("INSERT INTO boersliste (kode, navn) VALUES (?, ?)", (kode, f"Testselskap {n:02d}"))
+            # Bransjen fra tabellen i ferdige_lister, ikke fra aksje, som er
+            # aksjene appen følger.
+            monkeypatch.setitem(ferdige_lister.BRANSJE, kode, "Energi")
+            tilkobling.execute(
+                "INSERT INTO omsetning (symbol, maalt, fra, til, handelsdager, dager_uten_volum, rader_uten_tall, "
+                "median_omsetning, feil) VALUES (?, ?, ?, ?, 63, 0, 0, ?, NULL)",
+                (kode, *maalt, 900_000_000.0 - n),
+            )
+        tilkobling.commit()
+    finally:
+        tilkobling.close()
+    monkeypatch.setenv(app_modul.I_DEMO, "1")
+    return _klient(monkeypatch)
+
+
+@pytest.mark.parametrize(("bredde", "hoeyde"), [(1366, 768), (1920, 1080)])
+def test_r3_merket_langt_nede_gir_ingen_ring_utenfor_vinduet(langt_nede, tmp_path, bredde, hoeyde):
+    """Svaret på R3 (og AKF6): med det første «Utenfor målingen» langt nede
+    ville testen feilet hvis en liten ring i steg 28 sto utenfor vinduet."""
+    aksjen = dataene(langt_nede.get("/").data.decode("utf-8"))["aksjen"]
+    html = langt_nede.get("/folg").data.decode("utf-8")
+    r = _kjoer(
+        html, tmp_path, bredde, hoeyde, RINGEN_RUNDT_MERKET, _foer("/folg", steget=_indeksen(html, 28), aksjen=aksjen)
+    )
+    assert r["rad"] >= 40, r
+    for topp, bunn in r["smaa"]:
+        assert -0.5 <= topp and bunn <= r["hoeyde"] + 0.5, r
+    assert r["rundt"] is False, r
+
+
+def test_r5_foelg_paa_en_rad_lukker_omvisningen(klient, tmp_path):  # noqa: F811
+    """Svaret på R5: ville feilet hvis omvisningen fortsatte på
+    /folg?kode=… etter «Følg» på en rad i steg 28, så den hoppet videre til
+    Innstillinger."""
+    svar = klient.post("/fjern", data={"symbol": "HAVR", "tilbake": "oversikten"})
+    assert svar.status_code == 303
+    aksjen = dataene(klient.get("/").data.decode("utf-8"))["aksjen"]
+    folg = klient.get("/folg").data.decode("utf-8")
+    i = _indeksen(folg, 28)
+    import re
+
+    kode = re.search(r'href="/folg\?kode=([A-Z0-9-]+)"', folg).group(1)
+    adresse = f"/folg?kode={kode}"
+    html = klient.get(adresse).data.decode("utf-8")
+    foer = _foer(
+        adresse,
+        aksjen=aksjen,
+        ekstra=(
+            f"sessionStorage.setItem('ose-omvisning', JSON.stringify({{i: {i}, retning: 1, adresse: '/folg', nr: 28}}));"
+        ),
+    )
+    skriptet = """
+      await vent(80);
+      ferdig({boks: Boolean(document.querySelector(".omvisning")), gikk: window.gikk,
+              steget: sessionStorage.getItem("ose-omvisning")});
+    """
+    r = _kjoer(html, tmp_path, BREDDE, HOEYDE, skriptet, foer)
+    assert r == {"boks": False, "gikk": [], "steget": None}, r

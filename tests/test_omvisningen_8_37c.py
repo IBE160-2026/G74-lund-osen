@@ -888,6 +888,10 @@ class TestSkriptetMedNode:
     def test_folg_med_valg_er_samme_side(self):
         """Gjennomgangen av PR 2 (ECH9): søket og filtrene skriver om adressen."""
         assert self._kjoer("o.sammeAdresse('/folg', '/folg?q=eq&sorter=navn')") is True
+        # Svaret 09.12 kl. 11:12 på R5: «Følg» og «Bytt inn» går til en annen side.
+        assert self._kjoer("o.sammeAdresse('/folg', '/folg?kode=EQNR')") is False
+        assert self._kjoer("o.sammeAdresse('/folg', '/folg?bytt=HAVR')") is False
+        assert self._kjoer("o.sammeAdresse('/folg', '/folg?q=eq&kode=EQNR')") is False
         assert self._kjoer("o.sammeAdresse('/', '/?sorter=endring&orden=synkende')") is False
 
     def test_stegnummeret_gaar_foran_indeksen(self):
@@ -1018,7 +1022,11 @@ class TestPR2:
         full, så «ikke full» prøves på steget, ikke gjennom appen."""
         import valg
 
-        assert valg.FULL in tekst(steget(klient.get("/folg").data.decode("utf-8"), 27)["html"])
+        # Svaret 09.12 kl. 11:12 på R6: med full liste står teksten bare ved
+        # raden «Lista er full» i steg 28, ikke også i steg 27.
+        side = klient.get("/folg").data.decode("utf-8")
+        assert valg.FULL not in tekst(steget(side, 27)["html"])
+        assert valg.FULL in tekst(steget(side, 28)["html"])
         assert valg.FULL not in tekst(omvisning._innhold(27, STANDARD, True, None, 2026, 15, full=False))
 
     def test_den_ekte_har_sine_ord(self):
