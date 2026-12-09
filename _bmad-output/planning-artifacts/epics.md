@@ -6373,3 +6373,15 @@ Som **faglærer som åpner README-en** vil jeg se demoen, den ekte versjonen, sn
 - **Ville feilet hvis:** et avsnitt manglet eller sto i en annen rekkefølge, en lenke fra før falt ut uten grunn, eller «docker compose» sto igjen i README-en
 
 **Avhenger av:** 9.32. **Én økt:** ja.
+
+*Lagt til 2026-12-09 (gruppens svar kl. 21:08, 21:20 og 21:56):* 9.34 er nå en vanlig story med kode. Det som står over om «ingen kode i `src/` eller `start/`», gjelder ikke lenger. Storyen har fått tre kodeendringer:
+- KI-delen sier at modellen er klar og at teksten kommer ved neste henting, uten lenken, når startskriptet har skrevet `data/ki-modell-klar`.
+- Vinduet for nøkkelen fra EODHD har tre nummererte linjer.
+- «Feiler «Hent Gemma», prøv en gang til.» står i README-en og hjelpen.
+
+README-en har også fått steget for ZIP-fila og avsnittet om navnet, med gruppens egne ord. Kontrollen har derfor fått tre punkter til:
+- Siden lenker ikke til installasjonen når fila finnes.
+- Vinduet har de tre linjene i rekkefølge.
+- Navnet står ordrett rett etter beskrivelsen.
+
+Storyen får én runde med fire roller (regel 25).
