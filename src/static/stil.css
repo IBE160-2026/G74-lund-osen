@@ -1691,6 +1691,8 @@ header.stripe button.sideknapp[hidden] { display: none; }
 .omvisning-notatkort .etterpaa-tittel { font-weight: 700; }
 .omvisning-klon { list-style: none; margin: 0; padding: 0; font-size: 12.5px; max-width: 170px; }
 .omvisning .bare-bred, .omvisning .bare-bred-rad { display: none; }
+/* Gjennomgangen av rettingene (BL6): «Lista er full» i steg 28 som i lista. */
+.omvisning .lista-full { color: var(--dempet); white-space: nowrap; }
 @media (min-width: 1056px) { .omvisning .bare-bred { display: inline; } .omvisning .bare-bred-rad { display: grid; } }
 /* Gjennomgangen av PR 2 (AKF5): merket «ikke målt ennå» som i lista. */
 .omvisning .ikke-maalt { font-style: italic; color: var(--dempet); }

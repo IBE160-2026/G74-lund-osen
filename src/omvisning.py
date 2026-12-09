@@ -336,6 +336,7 @@ def _innhold(
     aksjer_fra_start: int,
     har_stjerne: bool = False,
     full: bool = False,
+    bytte: bool = False,
 ) -> Markup:
     """Teksten i steg nr, ordrett fra delene, med verdiene fra appen."""
     terskel_til = [tall(n, "heltall") for n in range(p.terskel, ANTALL_SJEKKER + 1)]
@@ -888,6 +889,12 @@ def _innhold(
                     # viser.
                     rad(merke("Lista er full", "lista-full"), FULL)
                     if full
+                    # Gjennomgangen av rettingene (TH8): i et bytte heter
+                    # knappen på radene «Bytt inn».
+                    else rad(
+                        merke("Bytt inn", "knapp omvisning-knapp"), "legger aksjen til i stedet for den du bytter ut"
+                    )
+                    if bytte
                     else rad(merke("Følg", "knapp omvisning-knapp"), "legger aksjen til"),
                     rad(merke("Venter på henting"), venter),
                     rad(
@@ -1113,6 +1120,7 @@ def omvisningen(
     aksjer_fra_start: int | None = None,
     har_stjerne: bool = False,
     full: bool = False,
+    bytte: bool = False,
 ) -> list[dict]:
     """Stegene i omvisningen for versjonen: 29 i demoen og 28 i den ekte
     (steg 19 bare i demoen), uten stegene om notatene med «Notater» av.
@@ -1131,7 +1139,7 @@ def omvisningen(
         if nr > SISTE_STEG or (nr in BARE_I_DEMOEN and not demo) or (nr in OM_NOTATENE and not notater):
             continue
         if steg["side"] == side:
-            steg["html"] = str(_innhold(nr, p, demo, eksempel, i_aar, aksjer_fra_start, har_stjerne, full))
+            steg["html"] = str(_innhold(nr, p, demo, eksempel, i_aar, aksjer_fra_start, har_stjerne, full, bytte))
         ut.append(steg)
     return ut
 

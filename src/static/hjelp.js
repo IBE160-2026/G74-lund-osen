@@ -901,15 +901,21 @@ if (typeof module === "object" && module.exports) {
     const { panel, venstre, aapent, siden } = panelet;
     const varAapent = panelet.varAapent;
     panelet = null;
-    if (!panel.hidden && !varAapent) {
+    // Gjennomgangen av rettingene (ECH7): det brukeren har gjort med panelet i
+    // steget («Lukk», «Flytt» eller et notat), står. Valget fra før skrives
+    // tilbake bare der localStorage fortsatt har det omvisningen la der.
+    const aapentNaa = les("localStorage", NOTATPANEL.AAPENT);
+    const sidenNaa = les("localStorage", NOTATPANEL.SIDEN);
+    if (!panel.hidden && !varAapent && aapentNaa === aapent) {
       const lukk = panel.querySelector("button.panellukk");
       if (lukk) lukk.click();
     }
-    skriv("localStorage", NOTATPANEL.AAPENT, aapent);
-    skriv("localStorage", NOTATPANEL.SIDEN, siden);
-    rot.classList.toggle("panel-venstre", venstre);
+    if (aapentNaa === aapent) skriv("localStorage", NOTATPANEL.AAPENT, aapent);
+    const egenSide = sidenNaa !== siden;
+    const venstreEtter = egenSide ? NOTATPANEL.venstre(sidenNaa) : venstre;
+    rot.classList.toggle("panel-venstre", venstreEtter);
     const flytt = panel.querySelector("button.panelflytt");
-    if (flytt) flytt.textContent = NOTATPANEL.flyttTekst(venstre);
+    if (flytt) flytt.textContent = NOTATPANEL.flyttTekst(venstreEtter);
   }
 
   function forlatSteget() {

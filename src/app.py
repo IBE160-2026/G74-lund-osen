@@ -642,8 +642,18 @@ def _lista_er_full() -> bool:
         return False
     # Svaret 09.12 kl. 01:35 på G15: et bytte tar ingen ny plass, så radene på
     # «Følg en aksje» sier «Bytt inn», ikke «Lista er full» (folg.html).
+    return not _et_bytte()
+
+
+def _et_bytte() -> bool:
+    """Story 8.37c (gjennomgangen av rettingene, TH8): sann på «Følg en aksje»
+    i et bytte fra Min liste, der knappen på radene heter «Bytt inn», som
+    folg_side regner det (gammel). Bare lesing."""
+    if request.endpoint != "folg_side":
+        return False
+    egne = _egne()
     bytt = (request.args.get("bytt") or "").strip().upper()
-    return not (request.endpoint == "folg_side" and bytt in {a.symbol for a in egne["lista"]})
+    return bool(egne and bytt in {a.symbol for a in egne["lista"]})
 
 
 # Story 8.37c: rutene som har steg i omvisningen, utenom oversikten, Min liste,
@@ -690,9 +700,10 @@ def _omvisningen():
     eksempel: Eksempel | None = g.get("omvisning_eksempel")
     # PR 2: på børsometeret, «Følg en aksje» og Innstillinger leses siden av
     # ruta (de setter ikke g.omvisning_side). «Følg en aksje» sender i tillegg
-    # omvisning_side til malen, for data-side. Gjennomgangen av PR 2 (BL8): en
-    # feilside på samme adresse får ikke sidenavnet, så omvisningen lukkes der.
-    side = g.get("omvisning_side") or ("" if g.get("basefeil") else _OMVISNINGENS_SIDER.get(request.endpoint, ""))
+    # omvisning_side til malen, for data-side. En side med basefeil er alt
+    # ute over (G1), så grenen fra BL8 i gjennomgangen av PR 2 er tatt bort
+    # (gjennomgangen av rettingene, BL4 og AKF8).
+    side = g.get("omvisning_side") or _OMVISNINGENS_SIDER.get(request.endpoint, "")
     steg = omvisningen(
         STANDARD,
         notater=valgene[innstillinger.VIS_NOTATER],
@@ -701,6 +712,7 @@ def _omvisningen():
         eksempel=eksempel,
         i_aar=idag().year,
         full=_lista_er_full(),
+        bytte=_et_bytte(),
         har_stjerne=bool(g.get("omvisning_har_stjerne")),
     )
     ut = {"steg": steg, "hopp": None, "aksjen": "", "side": side}
