@@ -1730,6 +1730,9 @@ header.stripe button.sideknapp[hidden] { display: none; }
 .omvisning-status { font-weight: 600; color: var(--dempet); white-space: nowrap; }
 .omvisning-innhold p.omvisning-gruppe { margin: 2px 0 0; font-size: 12px; font-weight: 700; line-height: 1.25; color: var(--blekk); }
 .omvisning-innhold p.omvisning-gruppe + .omvisning-rader { margin-bottom: 2px; }
+/* Story 8.38 (spørsmål 40): raden om «ikke målt ennå» ble lengre, så radene under
+   gruppene i steg 26 står tettere, og ringene ved 390 px står fortsatt over boksen (ECH4). */
+.omvisning-innhold p.omvisning-gruppe + .omvisning-rader .omvisning-rad { padding: 0; }
 /* Story 8.38 (AK47): små ruter med klassene fra børsometeret. */
 .omvisning-ruteskala { display: flex; flex-direction: column; gap: 3px; }
 .omvisning-ruteskala.storrelser { flex-direction: row; align-items: flex-end; gap: 4px; }
