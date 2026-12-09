@@ -604,8 +604,11 @@ class TestStory80cIDemoen:
         from demo_ki import les_radene
 
         vist = sum(1 for r in les_radene() if r.emne.symbol == "BRFE" and r.besto)
-        assert detalj.count('<p class="ki-tekst">') == vist
+        # Story 8.38 (AK36): teksten står som avsnitt eller som oppsett med class="ki-tekst".
+        assert detalj.count('class="ki-tekst"') == vist
         detalj = re.sub(r'<p class="ki-tekst">.*?</p>', "", detalj, flags=re.DOTALL)
+        # Story 8.38 (AK36): og oppsettet, som er modellens ord.
+        detalj = re.sub(r'<div class="ki-oppsett">.*?<!-- /ki-oppsett -->', "", detalj, flags=re.DOTALL)
         for html in (oversikt, detalj):
             assert app_modul.UNDER_ARBEID_TEKST in html
             assert app_modul.EKSEMPELTALL_MERKE in html

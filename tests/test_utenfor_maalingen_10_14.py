@@ -22,6 +22,7 @@ import lagring_sqlite
 import valg
 from ki_eksempel import MERKET
 from ki_grunnlag import UTENFOR_MAALINGEN
+from ki_i_testene import viser_teksten  # Story 8.38 (AK36): som avsnitt eller som oppsett.
 from ki_prompt import PROMPTVERSJON, UTENFOR, lag_prompt
 from kilogg import Emne
 from kursdata import AKSJEUNIVERS
@@ -429,7 +430,7 @@ class TestSiden:
         om merket, eller siden ga den merket."""
         med_egen(stier, LANGT_UNDER)
         side = siden("/aksje/EQNR")
-        assert ki_teksten(side) == GOD_TEKST
+        assert viser_teksten(side, GOD_TEKST)
         assert MERKET not in side and not har_merket_paa_siden(side)
 
     def test_en_eldre_rad_uten_merket_vises_som_foer(self, stier, siden):
@@ -451,7 +452,7 @@ class TestSiden:
         assert radene(base)[EGEN].grunnlag.get("merke") == UTENFOR_MAALINGEN
         side = siden(f"/aksje/{EGEN}?periode=velg&dag={MANDAG.isoformat()}")
         assert har_merket_paa_siden(side)
-        assert ki_teksten(side) == GOD_TEKST
+        assert viser_teksten(side, GOD_TEKST)
 
 
 def _uten_merket(vurdering, **kw):
