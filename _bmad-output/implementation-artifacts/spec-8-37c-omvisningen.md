@@ -2,8 +2,8 @@
 title: 'Story 8.37c: Omvisningen'
 type: 'feature'
 created: '2026-12-08'
-updated: '2026-12-09T11:26'
-status: 'in-progress'
+updated: '2026-12-09T19:43'
+status: 'done'
 route: 'dispatch'
 baseline_commit: '11bdff84'
 context:
@@ -1486,3 +1486,7 @@ På grenen for PR 2, etter svarene kl. 11:12 (`date`):
 - **R6:** avsnittet `valg.FULL` er tatt ut av steg 27; steg 28 har raden.
 - **Hjelpen** sier også at panelet står til venstre under hjelpen i steg 3
   (R4), og at «Følg» og «Bytt inn» på en rad lukker omvisningen (R5).
+
+## Flettet 09.12
+
+PR #205 (steg 1–21) er squash-flettet i `382d8b30` onsdag 09.12 kl. 17:00, låst til head-en `a09a3b75`, og PR #206 (steg 22–29) i `737d151f` kl. 19:07, låst til head-en `ca0172f0`, etter gruppens svar 08.12 kl. 16:15 (delene), 16:55, 17:44, 21:43 (stående regel) og 22:20, og 09.12 kl. 01:35 (G1–G20), 11:12 (R1–R6), 11:20 (steg 14), 17:00 («lest, flett») og 18:42 (macOS-køen), i `docs/ai-prompts/2026-12-08.md` og `2026-12-09.md`. CI på head-en til PR #205 var grønn i alle fire jobbene (run 48280324850); i kjøringen på main etter flettingen (run 48343456021) ble macOS-jobben avbrutt i kø uten steg, og den var grønn da den ble kjørt på nytt. For PR #206 ble basen satt til main, og main ble flettet inn i `ca0172f0`; konfliktene etter squashingen av PR 1 ble løst med PR 2 sine filer, så treet er PR 2-head `29908790` pluss dagsfila. CI var grønn i alle fire jobbene (run 48343568988, forsøk 6), etter at macOS-jobben var avbrutt fem ganger etter om lag 15 minutter i kø uten steg (ført i spesifikasjonen for 9.33). Omvisningen har 29 steg i demoen og 28 i den ekte, med knappen «Omvisning» i stripa i stedet for «Vis meg rundt», «Spill av omvisningen» og tilbudet. Den åpner seg selv første gang oversikten åpnes, men står ikke på en side uten aksjer. Boksen på oversikten heter «Slik leser du signalet», og Retning sorteres Positiv, Blandet, Negativ, Ingen og Ukjent sist. Ingen migrering. Gjennomgangene med fire roller på Opus, som bare leste, ga 67 funn i PR 1 (G1 og G2 høye), 52 i PR 2 og 34 i rettingene. G1–G20 og R1–R6 er bygget etter gruppens svar, og de lave etter den stående regelen 08.12 kl. 21:43; G17 er utsatt som U155 i `docs/ux-logg.md`. Etter R1–R6 er ikke en ny full runde tatt. Lokalt er storyens tester og de berørte filene kjørt, én pytest om gangen; hele settet er kjørt i CI. Den ekte versjonen ble startet på nytt 09.12 etter kopien `ose-foer-8-37b-2026-12-09.db`, og webserveren migrerte basen til versjon 17 (`0017_notatlinje.sql` fra 8.37b); omvisningen virker der (gruppen 09.12 kl. 19:32). Bildene i `docs/appen/` er ikke tatt på nytt. Storyen ble bygget av byggeagenter på Opus.
