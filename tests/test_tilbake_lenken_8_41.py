@@ -1136,7 +1136,8 @@ class TestGjennomgangen:
         hvor den kom fra. Det eneste unntaket er «Appen følger alt …» på
         «Følg en aksje» (folg.html), som står som et lavt spørsmål til gruppen
         (S1). Skjemaene (action) sender med fra selv og telles ikke."""
-        unntak = {("folg.html", '<a href="/aksje/{{ valgt.kode }}">')}
+        # Story 8.38 (AK31, S1): «Appen følger alt …» går gjennom aksjelenke.
+        unntak = set()
         funnet = set()
         for mal in sorted((ROT / "src" / "templates").glob("*.html")):
             tekst = mal.read_text(encoding="utf-8")

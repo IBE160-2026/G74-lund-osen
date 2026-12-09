@@ -748,7 +748,8 @@ class TestKnappen:
 
     def test_innstillinger_nevner_omvisning(self, klient):
         side = klient.get("/innstillinger").data.decode("utf-8")
-        assert "Av skjuler også knappen «Omvisning».</p>" in side
+        # Story 8.38 (AK15): «Spørsmålstegnene og knappen «Omvisning». … Av skjuler dem.»
+        assert "Spørsmålstegnene og knappen «Omvisning»." in side
 
 
 # --- Navnet på boksen ------------------------------------------------------------

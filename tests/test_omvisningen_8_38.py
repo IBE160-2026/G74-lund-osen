@@ -199,7 +199,7 @@ KONTROLLENE = [
         "folg",
         "/folg",
         ".omsetningsfilter label.valgbrikke:nth-of-type(2)",
-        r'<label class="valgbrikke"><input type="radio" name="omsetning" value="over"',
+        r'<label class="valgbrikke"[^>]*><input type="radio" name="omsetning" value="over"',
     ),
     (
         29,

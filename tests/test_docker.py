@@ -697,7 +697,8 @@ class TestReadme:
         assert "git clone" not in del_.split(staar, 1)[0]
         demo = _seksjon("Demoen")
         assert "docker compose up --build demo" in demo and "http://127.0.0.1:8000" in demo
-        assert "Eksempeltall" in demo and ".env" not in demo
+        # Story 8.38 (AK16): stripa sier «Demoversjon».
+        assert "Demoversjon" in demo and ".env" not in demo
 
     def test_kommandoene_er_de_samme_som_i_koden_og_compose(self):
         """Story 3.4, PR 2: kommandoene siden viser, finnes i README-en, og
@@ -2027,7 +2028,7 @@ HOEYDE_PAA_AKSJESIDEN = 2258
 # Rettingene etter gjennomgangen av 8.41: app.py, historikk.py, _perioder.html og en kommentar i stil.css.
 # Avtrykkene er regnet ut på nytt 08.12, uten nye bilder.
 # Story 8.37c: regnet ut på nytt 08.12 og 09.12, uten nye bilder (se AVTRYKK_BAK_BILDET).
-AVTRYKK_BAK_AKSJESIDEN = "dd01f09e7a6d52bce722b7fc9c87ce3d2f93ffce72d2da49312c9da0c9c35c0c"
+AVTRYKK_BAK_AKSJESIDEN = "58163504dc5c9d722135e9e58726c20786412179dda0b3f0892b3c396bdc0ea0"
 SLIK_TAS_AKSJESIDEN = (
     "Aksjesiden er endret, så bildet av den viser noe annet enn demoen. Ta "
     f"{AKSJESIDEBILDET} på nytt med fremgangsmåten i spesifikasjonen 3.3b, mot /aksje/BRFE: "
@@ -2470,26 +2471,26 @@ BILDENE_PAA_MOBIL = (
 # Innstillinger, «Følg en aksje», børsometeret og Min liste. vis-meg-rundt-demo.png viser
 # den gamle omvisningen og tas på nytt når gruppen har godkjent den nye (spørsmål 25).
 AVTRYKK_BAK_DE_NYE_BILDENE = {
-    "docs/appen/folg-en-aksje-demo.png": "1760af3d86ab7e3d68067de8430aed44512660218bbd65d19cab3da848e1a6cd",
+    "docs/appen/folg-en-aksje-demo.png": "0a644a4664a8803a49620f0c7e08543f748f223edafe086832e6a34570b01e69",
     TOPPEN_AV_OVERSIKTEN: "bb10685f5e9053db15b7fdec93998e3fa78eaf3c81283be884137add7256f471",
-    "docs/appen/boersometeret-demo.png": "cbfeb13cd77592e62255af09681c6ddfe7935cf1aebf3ddd144dc7035f5dc4f9",
-    "docs/appen/min-liste-demo.png": "cadce569a4cb28ef7a4c9cf045886f7c962f85d884324a80cd57e8033df1a5b6",
+    "docs/appen/boersometeret-demo.png": "9a13355ea4b7820f10581cfc8df649799ca6d5d4e00a132be59c61bc95d4dc8f",
+    "docs/appen/min-liste-demo.png": "2958432f965fe18f1d61fccbff122f17d6a07630efbd50578b30f1c61fe4bd18",
     "docs/appen/mobil/oversikten-390-demo.png": "bb10685f5e9053db15b7fdec93998e3fa78eaf3c81283be884137add7256f471",
-    "docs/appen/mobil/boersometeret-390-demo.png": "cbfeb13cd77592e62255af09681c6ddfe7935cf1aebf3ddd144dc7035f5dc4f9",
-    "docs/appen/din-egen-liste-demo.png": "cadce569a4cb28ef7a4c9cf045886f7c962f85d884324a80cd57e8033df1a5b6",
+    "docs/appen/mobil/boersometeret-390-demo.png": "9a13355ea4b7820f10581cfc8df649799ca6d5d4e00a132be59c61bc95d4dc8f",
+    "docs/appen/din-egen-liste-demo.png": "2958432f965fe18f1d61fccbff122f17d6a07630efbd50578b30f1c61fe4bd18",
     "docs/appen/investorsiden-brfe-demo.png": "23e028aa086994d9dfad9b5f719debd9ad9a4c3ae2c6d00d90cd5a68f73e6f22",
     "docs/appen/mobil/investorsiden-brfe-390-demo.png": "23e028aa086994d9dfad9b5f719debd9ad9a4c3ae2c6d00d90cd5a68f73e6f22",
-    "docs/appen/mobil/folg-en-aksje-390-demo.png": "1760af3d86ab7e3d68067de8430aed44512660218bbd65d19cab3da848e1a6cd",
-    "docs/appen/mobil/notatene-brfe-390-demo.png": "dd01f09e7a6d52bce722b7fc9c87ce3d2f93ffce72d2da49312c9da0c9c35c0c",
-    "docs/appen/notatene-brfe-demo.png": "dd01f09e7a6d52bce722b7fc9c87ce3d2f93ffce72d2da49312c9da0c9c35c0c",
-    "docs/appen/notatene-min-liste-demo.png": "cadce569a4cb28ef7a4c9cf045886f7c962f85d884324a80cd57e8033df1a5b6",
-    "docs/appen/innstillinger-demo.png": "a90832b40ae4ce8e90f9f0daa9186adbfb0d143be957e1e588629d9eabf66995",
+    "docs/appen/mobil/folg-en-aksje-390-demo.png": "0a644a4664a8803a49620f0c7e08543f748f223edafe086832e6a34570b01e69",
+    "docs/appen/mobil/notatene-brfe-390-demo.png": "58163504dc5c9d722135e9e58726c20786412179dda0b3f0892b3c396bdc0ea0",
+    "docs/appen/notatene-brfe-demo.png": "58163504dc5c9d722135e9e58726c20786412179dda0b3f0892b3c396bdc0ea0",
+    "docs/appen/notatene-min-liste-demo.png": "2958432f965fe18f1d61fccbff122f17d6a07630efbd50578b30f1c61fe4bd18",
+    "docs/appen/innstillinger-demo.png": "17e8785852ee3ae5c2e79330280cc2d9dd56a02c0e0c7b86bdfc3025bc44bb7d",
     # Story 3.3k: de to nye bildene.
-    "docs/appen/notatpanelet-demo.png": "cadce569a4cb28ef7a4c9cf045886f7c962f85d884324a80cd57e8033df1a5b6",
-    "docs/appen/vis-meg-rundt-demo.png": "cadce569a4cb28ef7a4c9cf045886f7c962f85d884324a80cd57e8033df1a5b6",
+    "docs/appen/notatpanelet-demo.png": "2958432f965fe18f1d61fccbff122f17d6a07630efbd50578b30f1c61fe4bd18",
+    "docs/appen/vis-meg-rundt-demo.png": "2958432f965fe18f1d61fccbff122f17d6a07630efbd50578b30f1c61fe4bd18",
     # Story 9.21 (gruppens svar 17.11 kl. 22:18): de to nye bildene.
-    "docs/appen/signalet-dag-for-dag-demo.png": "dd01f09e7a6d52bce722b7fc9c87ce3d2f93ffce72d2da49312c9da0c9c35c0c",
-    "docs/appen/slett-notatet-demo.png": "88c259117ea0066cf8c076d07281d3c78e618ca576577175529e585fb84efa8c",
+    "docs/appen/signalet-dag-for-dag-demo.png": "58163504dc5c9d722135e9e58726c20786412179dda0b3f0892b3c396bdc0ea0",
+    "docs/appen/slett-notatet-demo.png": "98e419ddc8b73ff3c6b4836e0baf179a4e77d0e2d8d1b977f2775c3543bd7ad9",
 }
 SLIK_TAS_DE_NYE_BILDENE = (
     "Siden bak {bildet} er endret, så bildet viser noe annet enn demoen. Ta det på nytt som "
@@ -3647,7 +3648,8 @@ class TestReadmeForNybegynnere:
         # Story 3.3i (U51): lenken til den ekte versjonen i README-en staar
         # etter merket, i samme avsnitt.
         assert re.findall(r'<p class="eksempeltall">(.+?)</p>', ramme) == [
-            "Demoversjon. {{ eksempeltall_merke }} Ekte kurser trenger en gratis nøkkel fra EODHD: se "
+            # Story 8.38 (AK16): «Demoversjon:» står i merket, og «se» er borte.
+            "{{ eksempeltall_merke }} Ekte kurser trenger en gratis nøkkel fra EODHD: "
             # Story 8.26: i en ny fane.
             '<a href="{{ ekte_versjonen_url }}" target="_blank" rel="noreferrer">Den ekte versjonen'
             '<span class="pil" aria-hidden="true"> ↗</span><span class="skjult"> (åpnes i en ny fane)</span></a>.'

@@ -181,7 +181,7 @@
       perioden. Siste børsdag og «Velg dag» viser 6 mnd fram til dagen. #}
   {#- Story 8.2b, b (U39): begynner kursserien etter startdagen, sier
       overskriften dagene grafen har, ikke perioden. #}
-  <h2 id="{{ grafanker }}">{% if kort_serie and graf %}Kursutvikling fra {{ graf.forste_dato|dato }} til {{ graf.siste_dato|dato }}{% else %}Kursutvikling, {{ overskrift }}{% if dagen %}<span class="grafdato">til {{ dagen.dato|ukedag }} {{ dagen.dato|dato }}</span>{% endif %}{% endif %}{% if vis_grafhjelp %} {{ hjelpeknapp("hjelp-graf", "Hjelp: kursgrafen") }}{% endif %}</h2>
+  <h2 id="{{ grafanker }}">{% if kort_serie and graf %}Kursutvikling fra {{ graf.forste_dato|dato }} til {{ graf.siste_dato|dato }}{% else %}Kursutvikling, {{ overskrift }}{% if dagen %}<span class="grafdato"> {{ dagen.dato|ukedag }} {{ dagen.dato|dato }}</span>{% endif %}{% endif %}{% if vis_grafhjelp %} {{ hjelpeknapp("hjelp-graf", "Hjelp: kursgrafen") }}{% endif %}</h2>
   {{ periodevalg(knapper, valg.periode, "/aksje/" ~ detalj.aksje.symbol, valg.dag, foerste_valgbare, siste_i_serien, "Periode for kursgrafen", grafanker, ekstra=([("fra", fra_ledd)] if fra_ledd else ())) }}
   {% if valg.beskjed %}<p class="periodebeskjed" role="status">{{ valg.beskjed }}</p>{% endif %}
   {#- Story 8.16b: for en valgt dag står endringen og signalet i kortene. #}

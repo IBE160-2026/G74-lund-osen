@@ -375,7 +375,9 @@ class TestSidene:
         # Story 9.28: teksten om en aksje som bare er tatt inn, står bare når
         # lista har en slik aksje, som tests/test_tatt_inn_9_28.py viser.
         # Story 8.35: teksten om aksjen som med vilje er uten kurser i demoen, er tatt ut.
-        assert bedt_om == set(hjelpetekster()) - {"foerste_knapp_demo", "tatt_inn_uten_kurser"}
+        # Story 8.38 (AK23): «tatt_inn_uten_kurser» er tatt ut, og ett vindu ved
+        # «Oppdatert» har «ingen_kurser» på alle sidene.
+        assert bedt_om == set(hjelpetekster()) - {"foerste_knapp_demo"}
 
     def test_hvert_spoersmaalstegn_staar_ved_det_det_forklarer(self, klient, base):
         """Story 8.0c, den nye delen 2 (godkjent 13.10 kl. 15:36): «?» ved
@@ -500,7 +502,8 @@ class TestSidene:
                 ],
                 "hjelp-retning": ["retning", "positiv", "negativ", "blandet", "ingen", "ukjent"],
                 # Story 8.19: neste henting.
-                "hjelp-hentet": ["data_hentet", "neste_henting", "uten_data"],
+                # Story 8.38 (AK17, AK23): ett vindu ved «Oppdatert» på alle sidene.
+                "hjelp-hentet": ["oppdatert", "neste_henting", "ingen_kurser"],
                 # Story 8.17a: periodevalget over søylene og tabellen.
                 # Story 8.26 (tillegg 5): den første knappen.
                 "hjelp-perioden": ["perioden_oversikten", "foerste_knapp"],
@@ -512,7 +515,7 @@ class TestSidene:
             "/aksje/BRFE": {
                 # Story 8.0d, PR 3: «data hentet» står ved «Oppdatert» i stripa,
                 # og endringen er et eget nøkkeltall.
-                "hjelp-hentet": ["data_hentet_aksje", "neste_henting"],
+                "hjelp-hentet": ["oppdatert", "neste_henting", "ingen_kurser"],
                 # U5 (story 2.7b): sluttkursen for dagen siden viser.
                 # Story 8.20a (del E): høyst 60 ord i hvert vindu, med
                 # tekstene fra utkastet i spesifikasjonen for 8.20.
@@ -695,7 +698,8 @@ def synlig_tekst(html: str) -> str:
 
 def _setninger(tekst: str) -> int:
     """Setninger som slutter med punktum, spoersmaalstegn eller utropstegn."""
-    return len(re.findall(r"[.?!][»)\"]*(?=\s|$)", tekst.strip()))
+    # Story 8.38 (AK55): «kl.» avslutter ikke en setning.
+    return len(re.findall(r"(?<!\bkl)[.?!][»)\"]*(?=\s|$)", tekst.strip()))
 
 
 class TestStory80c:

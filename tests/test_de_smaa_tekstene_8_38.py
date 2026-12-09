@@ -493,7 +493,7 @@ class TestAksjesiden:
         overskriften over grafen (AK13)."""
         side = _side(request.getfixturevalue(versjon), "/aksje/BRFE" if versjon == "klient" else _ekte_aksje())
         if 'class="grafdato"' in side:
-            assert '<span class="grafdato">til ' in side
+            assert re.search(r"fram til<span class=\"grafdato\"> \w+dag \d\d\.\d\d", side)
 
 
 class TestHjelpen:

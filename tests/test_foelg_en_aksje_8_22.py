@@ -133,7 +133,8 @@ class TestFilteret:
         assert '<span id="antall-vist">1</span> av <span id="antall-filtrert">4</span> vises.' in html
         assert 'id="ingen-treff" hidden' in html
         html = _side(klient, "/folg?q=zzz")
-        assert _rader(html) == [] and 'id="ingen-treff">' in html
+        # Story 8.38 (AK10, AK11): avsnittet har grunnene som data, og «Vis alle».
+        assert _rader(html) == [] and re.search(r'id="ingen-treff" data-ingen="[^"]*"', html)
 
     def test_bransjen_med_symbolet(self, klient):  # noqa: F811
         """Ville feilet hvis filteret på bransje manglet, var uten symbol,
@@ -385,7 +386,8 @@ class TestDemoen:
         # Story 8.35: de tolv uten de tre egne, som alt følges.
         assert len(demo.DEMOBOERSEN) == 12 and len(alle) == 12 - len(demo.EGNE_I_DEMOEN) == 9
         assert f'<span id="antall-alle">{len(alle)}</span> aksjer på Demo Børs kan følges.' in html
-        assert 'class="eksempeltall"' in html and "Eksempeltall: oppdiktede selskaper" in html
+        # Story 8.38 (AK16): «Demoversjon: oppdiktede selskaper og kurser.»
+        assert 'class="eksempeltall"' in html and "Demoversjon: oppdiktede selskaper" in html
         assert "ikke målt ennå" in html
         kraft = _side(k, "/folg?bransje=Kraft")
         # Story 8.35: Havlys Kraft og Breivik Kraft følges alt (før sto de først her).

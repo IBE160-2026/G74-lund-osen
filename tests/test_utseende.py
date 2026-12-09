@@ -468,7 +468,7 @@ class TestRammen:
         """FR-411 og svar 3: hele merket som egen rad i stripa, uten det gule
         banneret. Ville feilet hvis merket ble borte fra stripa."""
         # Story 3.3i (U51): lenken til den ekte versjonen staar etter merket.
-        merket = f'<p class="eksempeltall">Demoversjon. {app_modul.EKSEMPELTALL_MERKE} Ekte kurser'
+        merket = f'<p class="eksempeltall">{app_modul.EKSEMPELTALL_MERKE} Ekte kurser'
         # Feilsiden her har en demo.db som ikke kan leses, og ingen kan si at
         # den er en demobase. Feilsiden for en demobase har merket
         # (test_demo.py, test_feilsiden_har_eksempeltall_for_en_demobase).

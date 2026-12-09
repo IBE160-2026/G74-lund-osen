@@ -733,7 +733,9 @@ class TestBryteren:
         side = klient.get("/innstillinger").data.decode("utf-8")
         assert 'value="vis_notater"' in side and "Vis notater" in side
         assert re.search(r'name="navn" value="vis_notater">\s*<input type="hidden" name="til" value="av">', side)
-        assert "hjelp-notatene" not in side and 'class="hjelpeknapp"' not in side
+        # Story 8.38 (AK14): «?» står ved overskriften for hele siden, ikke ved Notater.
+        notater = side.split('id="notater-valget"', 1)[1].split("</div>", 1)[0]
+        assert "hjelp-notatene" not in side and 'class="hjelpeknapp"' not in notater
         assert "Appen sier aldri om noe var riktig." in _tekst(side)
 
     def test_av_skjuler_notatene_og_sletter_ingenting(self, klient, demobase):

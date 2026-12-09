@@ -44,9 +44,9 @@ BORTE = (
 )
 
 INNSTILLINGER_TEKST = (
-    "Dine egne notater på aksjesiden, samlet nederst i Min liste. Under hvert notat står hva aksjen og "
-    "hovedindeksen gjorde etterpå, på kurs justert for utbytte. Appen sier aldri om noe var riktig. "
-    "Av skjuler notatene, men sletter ingenting."
+    # Story 8.38 (AK15, spørsmål 7).
+    "Dine egne notater om aksjene, ett kort per aksje, med signalet den dagen og hva som skjedde etterpå. "
+    "Samlet i «Mine notater». Appen sier aldri om noe var riktig. Av skjuler notatene, men sletter ingenting."
 )
 
 

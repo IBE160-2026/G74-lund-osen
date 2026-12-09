@@ -381,8 +381,8 @@ class TestSidene:
         assert "Demo Børs · 09.10 · 18 aksjer" in oversikt
         assert "Tabellen har" not in oversikt
         assert "Oslo Børs · " not in oversikt
-        assert f"Demoversjon. {app_modul.EKSEMPELTALL_MERKE}" in oversikt
-        assert f"Demoversjon. {app_modul.EKSEMPELTALL_MERKE}" in detalj
+        assert app_modul.EKSEMPELTALL_MERKE in oversikt
+        assert app_modul.EKSEMPELTALL_MERKE in detalj
         # Story 8.2a, d: grunnen for Varde Systemer har tallene, som aksjesiden.
         for tekst in (
             "Brattfjell Energi",
@@ -527,8 +527,8 @@ class TestSidene:
         # Story 8.0d: merket staar som egen rad i stripa ogsaa her.
         stripe = html.split('<header class="stripe">', 1)[1].split("</header>", 1)[0]
         # Story 3.3i (U51): lenken til den ekte versjonen etter merket.
-        assert f'<p class="eksempeltall">Demoversjon. {app_modul.EKSEMPELTALL_MERKE} Ekte kurser' in stripe
-        assert f"Demoversjon. {app_modul.EKSEMPELTALL_MERKE}" in html
+        assert f'<p class="eksempeltall">{app_modul.EKSEMPELTALL_MERKE} Ekte kurser' in stripe
+        assert app_modul.EKSEMPELTALL_MERKE in html
         assert app_modul.UNDER_ARBEID_TEKST in html
 
     def test_en_demobase_som_ose_db_migreres_ikke(self, klient, mal, monkeypatch):
@@ -608,7 +608,7 @@ class TestStory80cIDemoen:
         detalj = re.sub(r'<p class="ki-tekst">.*?</p>', "", detalj, flags=re.DOTALL)
         for html in (oversikt, detalj):
             assert app_modul.UNDER_ARBEID_TEKST in html
-            assert f"Demoversjon. {app_modul.EKSEMPELTALL_MERKE}" in html
+            assert app_modul.EKSEMPELTALL_MERKE in html
             assert "popovertarget=" in html
             for ord_ in VALGT_BORT:
                 assert not re.search(ord_, ALLE_TRE_ETTER_MERKET.sub("", synlig_tekst(html)), re.IGNORECASE), ord_
