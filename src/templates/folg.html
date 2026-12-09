@@ -55,7 +55,7 @@
     {% else %}
       {#- Avvik fra utdraget (gjennomgangen, VG4, BH7): hentingen måler ikke
           omsetningen med det samme kallet, så teksten sier ikke det. #}
-      <p class="omsetning">Omsetningen er ikke målt ennå, så den merkes «Utenfor målingen».</p>
+      <p class="omsetning">Omsetningen er ikke målt ennå, så den merkes «Utenfor målingen» når den følges, til omsetningen er målt.</p>
     {% endif %}
     {% if gammel %}
       <p class="bytte">Etter byttet er {{ valgt.navn }} en av de {{ egne.lista|length }}, og {{ gammel.navn }} hentes ikke lenger om kvelden. Det som alt er lagret for {{ gammel.navn }}, kursene og signalet dag for dag, blir liggende. Bytter du {{ gammel.navn }} inn igjen senere, mangler signalet for dagene den var ute.</p>
@@ -151,7 +151,7 @@
     <div id="utenfor-forklart" class="utenfor-forklart" popover><p id="utenfor-forklart-tekst">{{ utenfor_forklart }}</p></div>
     <p><a href="{{ tilbake_adresse }}"><span aria-hidden="true">‹ </span>{{ tilbake_navn }}</a></p>
     {#- Story 8.38 (AK51): datoen for børslista, bare i den ekte versjonen. #}
-    {{ hjelpevindu("hjelp-folg", "Følg en aksje", [("", ["foelg_en_aksje"] + ([] if eksempeltall else ["boerslista"]))]) }}
+    {{ hjelpevindu("hjelp-folg", "Følg en aksje", [("", ["foelg_en_aksje", "ikke_maalt_folg"] + ([] if eksempeltall else ["boerslista"]))]) }}
   {% endif %}
 </section>
 {% endblock %}

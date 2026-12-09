@@ -653,7 +653,9 @@ def hjelpetekster(p: Parametre = STANDARD) -> dict[str, Hjelpetekst]:
         ),
         "oftere_positiv": Hjelpetekst(
             "",
-            "Når kursene stiger, er retningen oftere positiv, fordi trenden kan vare i uker.",
+            # Story 8.38 (AK57, spørsmål 42, gruppens svar 09.12 kl. 22:47): som en
+            # beskrivelse av perioder, ikke en regel om det som kommer.
+            "Positiv har vært vanligere enn negativ i perioder der kursene steg, fordi en trend kan vare i uker.",
             (
                 (BEGRUNNELSER, "### Åpent punkt: skjevfordeling mot positiv retning"),
                 (BEGRUNNELSER, "Det er en tilstand, som kan vare i uker."),
@@ -908,17 +910,26 @@ def hjelpetekster(p: Parametre = STANDARD) -> dict[str, Hjelpetekst]:
         "foelg_en_aksje": Hjelpetekst(
             "",
             # Story 8.26 (tillegg 18, ønsket 11.11 kl. 22:09): høyst 50 ord, én ting per setning.
-            # Story 8.38 (AK54, tillegget kl. 21:10): første setningen. Setningen
-            # om en aksje som ikke er målt, venter på svaret på spørsmål 40.
+            # Story 8.38 (AK54, tillegget kl. 21:10, spørsmål 40, gruppens svar
+            # 09.12 kl. 22:47): en aksje som ikke er målt, står i egen tekst
+            # (ikke_maalt_folg), likt med lista, siden for én aksje og steg 26.
             "Lista har aksjene på Oslo Børs appen ikke følger ennå, med en bransje appen kjenner. "
             "«Mest omsatt først» ordner etter omsetningen de 3 siste månedene, ikke etter signalet. "
-            "Under 32 MNOK om dagen, eller ikke målt, merkes «Utenfor målingen».",
+            "Under 32 MNOK om dagen merkes «Utenfor målingen».",
             (
                 (FERDIGE_LISTER, "def foelgbare("),
                 (FERDIGE_LISTER, "def sorter("),
                 (FERDIGE_LISTER, "def bransjen("),
                 (VALG, "GRENSE_MNOK = 32.0"),
             ),
+        ),
+        # Story 8.38 (AK54, spørsmål 40, gruppens svar 09.12 kl. 22:47): i lista
+        # står «ikke målt ennå», og merket kommer når aksjen følges
+        # (Foelgbar.utenfor og valg.utenfor_maalingen).
+        "ikke_maalt_folg": Hjelpetekst(
+            "",
+            "En aksje som ikke er målt ennå, merkes «Utenfor målingen» når den følges.",
+            ((FERDIGE_LISTER, "def utenfor(self) -> bool:"), (VALG, "def utenfor_maalingen(")),
         ),
         # Story 8.38 (AK14, del 1): hjelpen ved overskriften på Innstillinger.
         "innstillinger": Hjelpetekst(

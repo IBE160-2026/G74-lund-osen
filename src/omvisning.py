@@ -1076,7 +1076,8 @@ def _innhold(
                     rad(utenformerke(), "handles lite. Kan følges, men signalet er mindre sikkert"),
                     rad(
                         merke("ikke målt ennå", "ikke-maalt"),
-                        "måles når appen har kall til overs. Kan følges likevel.",
+                        # Story 8.38 (spørsmål 40): merket kommer når aksjen følges.
+                        "måles når appen har kall til overs. Kan følges likevel, og merkes «Utenfor målingen» da.",
                     ),
                 ),
                 Markup('<p class="omvisning-gruppe">Etter et trykk på «Følg»</p>'),

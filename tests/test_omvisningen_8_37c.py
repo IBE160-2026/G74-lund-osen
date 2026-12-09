@@ -356,7 +356,7 @@ ORDRETT = {
         "Lista er full taket er 18. Fjern eller bytt ut en først.",
         "Ved navnet og omsetningen",
         "Utenfor målingen handles lite. Kan følges, men signalet er mindre sikkert",
-        "ikke målt ennå måles når appen har kall til overs. Kan følges likevel.",
+        "ikke målt ennå måles når appen har kall til overs. Kan følges likevel, og merkes «Utenfor målingen» da.",
         "Etter et trykk på «Følg»",
         "Venter på henting demoen henter ikke, så den blir stående",
     ],
