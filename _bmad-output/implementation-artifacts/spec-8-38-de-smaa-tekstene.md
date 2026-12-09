@@ -2,7 +2,7 @@
 title: 'Story 8.38: De små tekstene'
 type: 'feature'
 created: '2026-12-09'
-updated: '2026-12-09T20:50'
+updated: '2026-12-09T21:05'
 status: 'draft'
 route: 'dispatch'
 baseline_commit: '796daf9e'
@@ -687,6 +687,48 @@ her.
 Ingen andre setninger i stegene tar for gitt et utfall. Tallene i steg 1, 11,
 15, 23, 24 og 27 kommer fra konstantene og står for hvert utfall.
 
+## Tillegget kl. 21:10: fem tekster bak «?» (PR 1, tekstene)
+
+Lest ordrett i `instruks-2110.txt`, steg 1 (gruppens svar 09.12 kl. 21:10,
+rådet anbefalte det). Steg 2 gjelder ordlista i 8.42 og bygges ikke her.
+Hver påstand er slått opp i koden; der forslaget ikke stemmer, står et
+spørsmål (39–42). Alle fem går i PR 1 (tekstene).
+
+| Påstand | Utfall | Kilde |
+|---|---|---|
+| `kallene_lista`: «Det som er igjen, er margin …» stemmer ikke lenger | Delvis: kallene som er igjen, går først til nye forsøk, og så til målingen av omsetningen | `src/omsetning.py` 3–22 («Hentingen og nye forsoek faar kallene foerst») |
+| `foelg_en_aksje`: «med en bransje som appen ikke følger» er uklart | Stemmer: lista er aksjene appen ikke følger, uten MULTI og SCOIN og uten dem appen ikke har en bransje for | `ferdige_lister.py` 352–354, 451–456 |
+| En aksje som ikke er målt, har bare «ikke målt ennå» i lista, mens `folg.html` 56 og `valg.py` 114 sier noe annet | Stemmer, og er slik med vilje: i lista på «Følg en aksje» står «ikke målt ennå» uten merket (`Foelgbar.utenfor`, BH6); når aksjen følges, får den merket «Utenfor målingen» (`valg.utenfor_maalingen`, FR-412) | `folg.html` 56 og 91, `valg.py` 109–120, `ferdige_lister.py` 418–423; spørsmål 40 |
+| `neste_henting`: forslaget | Stemmer: tidligst fra `TIDSGRENSE` en børsdag, og bare om appen eller kveldsjobben kjører | `boersdag.py` 189–202 |
+| `endring` «fra forrige dag med kurs» og `boersometer_endring` «fra børsdagen før» | Samme regning: begge bruker `endring_i_prosent`, som tar raden før i serien, altså forrige dag med kurs | `markedsoversikt.py` 225–236, `boersometer.py` 326; spørsmål 41 |
+| `oftere_positiv`: forslaget «Positiv er vanligere enn negativ» | Stemmer ikke alene: skjevheten gjelder en periode der kursene steg, og målingen «beskriver perioden, ikke det som kommer» | `begrunnelser.md` 278–285, `docs/hjelp.md` («Hvordan ble grensene valgt?»); spørsmål 42 |
+
+### Akseptkriteriene fra tillegget kl. 21:10
+
+- **AK53 `kallene_lista`.** Teksten sier at hver aksje bruker 1 av de 20
+  kallene og hovedindeksen 1, og at resten går til et nytt forsøk og så til
+  å måle omsetningen for andre aksjer (spørsmål 39). Tallene fra `valg.py`.
+  *Test:* teksten har ikke «margin», og tallene endres med konstantene.
+- **AK54 `foelg_en_aksje`.** Første setning sier hvilke aksjer lista har, og
+  teksten om en aksje som ikke er målt, er den samme i hjelpen, lista, siden
+  for én aksje og steg 26 (28) (spørsmål 40). *Test:* hjelpen har ikke «med en
+  bransje som appen ikke følger», og de fire stedene sier det samme om «ikke
+  målt ennå».
+- **AK55 `neste_henting`.** «Neste henting: tidligst kl. 22 en børsdag.
+  Kursene hentes bare hvis appen eller kveldsjobben kjører. Demoen henter
+  ikke.», med klokkeslettet fra `grensen_som_tekst()`. *Test:* teksten, og at
+  klokkeslettet endres med `TIDSGRENSE`.
+- **AK56 `endring` og `boersometer_endring`.** Samme ord, «fra forrige dag
+  med kurs» (spørsmål 41). *Test:* «børsdagen før» står ikke i de to.
+- **AK57 `oftere_positiv`.** Teksten kan ikke leses som en spådom
+  (spørsmål 42), og går gjennom rådordtesten og ordgrensen. *Test:* teksten
+  ordrett.
+
+AK53–AK57 har hver en test i `test_de_smaa_tekstene_8_38.py`, i demoen og i
+den ekte versjonen, og tekstene holder 3 setninger og 50 ord
+(`tests/test_hjelpetekster.py`, `tests/test_vis_meg_rundt_8_26.py`) og
+rådordene.
+
 ## Testene
 
 Fire nye testfiler (med `test_omvisningen_8_38.py` fra tillegg 2), hver test med en docstring som begynner «Ville feilet hvis
@@ -849,7 +891,7 @@ KI-visningen, og over 40 eldre testfiler. Anslag, ikke målt: 2 500–4 000 linj
 i kode og tester, og en ny nettlesertest. Den er for stor til én PR.
 **Forslag: fire PR-er** (spørsmål 13):
 
-1. **8.38-1, tekstene:** AK5–AK17, AK19, AK20, AK22, AK23, AK31, AK32.
+1. **8.38-1, tekstene:** AK5–AK17, AK19, AK20, AK22, AK23, AK31, AK32. *Lagt til 2026-12-09 (tillegget kl. 21:10):* og AK53–AK57.
 2. **8.38-2, utseendet:** AK1–AK4, AK18, AK21, med nettlesertesten.
 3. **8.38-3, merkene i hjelpen og omvisningen:** AK24–AK30 og AK40.
 4. **8.38-4, KI-oppsettet:** AK33–AK38.
@@ -1172,6 +1214,39 @@ står i tabellen under «Tillegg 2»; de lave der bygges med forslaget.
     `color-mix(in srgb, var(--oransje) 16%, transparent)`, som den gule rammen
     rundt kolonnen i steg 8 (`stil.css` 1711); teksten i `--blekk`.
     *Svar:* lav, bygges med forslaget (stående regel 08.12 kl. 21:43, gjentatt 09.12 kl. 20:50).
+
+*Lagt til 2026-12-09 etter tillegget kl. 21:10:* spørsmål 39–42.
+
+39. **Kallene som er igjen (lav; AK53).** Forslaget sier «Resten måler
+    omsetningen til andre aksjer», men hentingen og nye forsøk får kallene
+    først (`omsetning.py` 15–22). *Forslag:* «Hver aksje bruker 1 av de 20
+    kallene i døgnet hos EODHD, og hovedindeksen 1. Resten går først til et
+    nytt forsøk hvis noe feiler, og så til å måle omsetningen for andre aksjer,
+    så «Følg en aksje» kan vise den.»
+    *Svar:* lav, bygges med forslaget (stående regel 08.12 kl. 21:43).
+40. **En aksje som ikke er målt (middels; AK54).** I lista på «Følg en aksje»
+    står «ikke målt ennå» uten merket, med vilje (BH6 i 8.22,
+    `Foelgbar.utenfor`), mens appen ellers merker en aksje som ikke er målt,
+    «Utenfor målingen» (`valg.utenfor_maalingen`, FR-412, `prd.md`
+    1275–1276), og siden for én aksje sier det (`folg.html` 56). Det er to
+    tilstander: i lista før den følges, og etter. *Forslag:* oppførselen står,
+    og tekstene sier det likt alle fire steder: «Ikke målt ennå» i lista, og
+    merket «Utenfor målingen» når den følges, til omsetningen er målt. Hjelpen:
+    «En aksje som ikke er målt ennå, merkes «Utenfor målingen» når den
+    følges.» *Alternativ:* lista viser også merket «Utenfor målingen» ved
+    «ikke målt ennå», som resten av appen (kode i `folg.html` og
+    `Foelgbar.utenfor`, og VG5-testene).
+41. **«forrige dag med kurs» og «børsdagen før» (lav; AK56).** Begge regnes
+    av `endring_i_prosent` fra raden før i serien. *Forslag:* «fra forrige dag
+    med kurs» i begge, fordi det er det koden gjør når en aksje mangler kurs en
+    børsdag.
+    *Svar:* lav, bygges med forslaget (stående regel 08.12 kl. 21:43).
+42. **«Positiv er vanligere enn negativ» (middels; AK57).** Skjevheten gjelder
+    en periode der kursene steg (`begrunnelser.md` 278–280), og målingen
+    beskriver perioden, ikke det som kommer. Forslaget sier det som en regel.
+    *Forslag:* «Positiv har vært vanligere enn negativ i perioder der kursene
+    steg, fordi en trend kan vare i uker.» *Alternativ:* forslaget fra
+    tillegget ordrett.
 
 ## Til gruppen før flettingen
 
