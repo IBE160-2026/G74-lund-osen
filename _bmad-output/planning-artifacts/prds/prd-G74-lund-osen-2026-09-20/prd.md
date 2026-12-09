@@ -651,7 +651,8 @@ bruker. Da kan ikke hjelpen si én ting mens koden gjør en annen.
   Hvert steg ringer inn det det forklarer. Navn, tall og merker hentes fra
   aksjen og dagen på skjermen, og de faste tallene fra parametrene.
 - **Knappen øverst.** «Omvisning» står i raden øverst på sidene når «Vis
-  hjelp» er på. Et trykk starter omvisningen med en gang, uten spørsmål.
+  hjelp» er på og appen har aksjer med kurser. Et trykk starter omvisningen
+  med en gang, uten spørsmål.
 - **Første gang.** Første gang oversikten åpnes, starter omvisningen av seg
   selv. At den har gjort det, huskes i nettleseren.
 - **«Lær noe nytt».** Ikke i v1, men kan komme senere. Planen er en liten boks i
@@ -670,6 +671,7 @@ leses som et råd (NFR-06).
 - Omvisningen starter av seg selv bare første gang, og knappen øverst står fortsatt.
 - Et trykk på «Omvisning» starter omvisningen uten spørsmål.
 - Med «Vis hjelp» av står ikke knappen, og omvisningen starter ikke av seg selv.
+- Uten aksjer med kurser står ikke knappen, og omvisningen starter ikke av seg selv.
 
 #### FR-110 — Innstillinger
 
