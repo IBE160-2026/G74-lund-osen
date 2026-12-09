@@ -348,7 +348,10 @@ class TestAksjesiden:
         for rad in radene:
             side = klient.get(f"/aksje/{rad.emne.symbol}").data.decode("utf-8")
             assert "Eksempeltall" in side
-            assert f'<p class="ki-tekst">{ki_tekst(rad.tekst)}</p>' in side, rad.emne.symbol
+            # Story 8.38 (AK36): som avsnitt eller som oppsett.
+            from ki_i_testene import viser_teksten
+
+            assert viser_teksten(side, rad.tekst), rad.emne.symbol
             if rad.modell == SKREVET_FOR_HAAND:
                 assert MERKE_FOR_HAAND in side and '<p class="modell">' not in side, rad.emne.symbol
                 assert '<p class="merke-ki">Laget av KI.' not in side, rad.emne.symbol
@@ -393,16 +396,18 @@ class TestAksjesiden:
         demo.lag_demobase(demo_sti(), skriv=lambda _: None)
         rad = next(r for r in radene if r.besto)
         adresse = f"/aksje/{rad.emne.symbol}"
-        tekst = f'<p class="ki-tekst">{ki_tekst(rad.tekst)}</p>'
+        # Story 8.38 (AK36): teksten som avsnitt eller som oppsett.
+        from ki_i_testene import viser_teksten
+
         paa = klient.get(adresse).data.decode("utf-8")
         # Story 8.2b, c (U33): bryteren, med «På» og «Av».
-        assert tekst in paa and 'role="switch" aria-checked="true"' in paa
+        assert viser_teksten(paa, rad.tekst) and 'role="switch" aria-checked="true"' in paa
         svar = klient.post("/ki", data={"til": "av", "tilbake": adresse})
         assert svar.status_code == 303
         av = klient.get(adresse).data.decode("utf-8")
-        assert tekst not in av and 'role="switch" aria-checked="false"' in av
+        assert not viser_teksten(av, rad.tekst) and 'role="switch" aria-checked="false"' in av
         klient.post("/ki", data={"til": "paa", "tilbake": adresse})
-        assert tekst in klient.get(adresse).data.decode("utf-8")
+        assert viser_teksten(klient.get(adresse).data.decode("utf-8"), rad.tekst)
 
     def test_setningen_om_samme_dag_er_regnet_som_grunnlaget(self, klient, radene, dagene):
         """Story 10.2i, gruppens svar 5.11 kl. 19:13: setningen om samme dag

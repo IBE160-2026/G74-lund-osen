@@ -564,7 +564,8 @@ class TestOversikten:
             '<span class="utslagsfelt"><span class="pluss">+1</span><span class="null">0</span><span class="minus">-1</span></span>'
             in brikke
         )
-        assert "brikke" not in kortet
+        # Story 8.38 (AK26): brikkene står som merker i teksten, ikke i feltene.
+        assert all("brikke" not in innhold for _, innhold in felt)
         stil = _stil(html)
         assert "flex-direction: column" in _regel(stil, ".utslagsfelt")
         assert "background: var(--opp)" in _regel(stil, ".utslagsfelt .pluss")

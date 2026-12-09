@@ -151,9 +151,12 @@ def har_merket_paa_siden(side: str) -> bool:
 
 def ki_teksten(side: str) -> str:
     """KI-teksten på aksjesiden, uten uthevingen av ordene i ordlista."""
-    treff = re.search(r'<p class="ki-tekst">(.*?)</p>', side, re.DOTALL)
-    assert treff, "siden har ingen KI-tekst"
-    return re.sub(r"<[^>]+>", "", treff.group(1))
+    # Story 8.38 (AK36): som avsnitt eller som oppsett.
+    from ki_i_testene import ki_blokken
+
+    blokk = ki_blokken(side)
+    assert blokk, "siden har ingen KI-tekst"
+    return re.sub(r"<[^>]+>", "", blokk)
 
 
 class TestHentingenSenderMerket:

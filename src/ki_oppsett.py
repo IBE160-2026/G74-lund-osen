@@ -17,9 +17,10 @@ Ren logikk: fila leser ingen filer og gjør ingen kall.
 """
 
 import re
+import unicodedata
 from dataclasses import dataclass
 
-from ki_dagen import AV_BRANSJENE
+from dagene import MINST_I_BRANSJEN
 from ki_formene import (
     HOVEDINDEKSEN,
     MERKE,
@@ -31,11 +32,25 @@ from ki_formene import (
     del_i_setninger,
     les_setning,
 )
-from ki_kontroll import normaliser
 from markedsoversikt import RETNINGSVISNING, SJEKKBOKSTAVER, Retningsvisning
 from signalberegning import BLANDET, INGEN, NEGATIV, POSITIV
 
 ANTALL_SJEKKER = 3
+
+# Webserveren importerer ingen modell (AD-10, test_ki_visning.py), og
+# ki_dagen.py og ki_kontroll.py importerer modellen. Derfor står slutten av
+# formene med «mest» og normaliseringen her, likt som der; en test holder dem
+# like (test_ki_oppsettet_8_38.py).
+_SOM_ORD = {2: "to", 3: "tre", 4: "fire", 5: "fem"}
+AV_BRANSJENE = f"av bransjene med minst {_SOM_ORD[MINST_I_BRANSJEN]} aksjer"
+_USYNLIGE = dict.fromkeys(map(ord, "\u00ad\u200b\u200c\u200d\u2060\ufeff"))
+
+
+def normaliser(tekst: str) -> str:
+    """NFC og uten myk bindestrek og usynlige tegn, som i ki_kontroll.py."""
+    return unicodedata.normalize("NFC", tekst).translate(_USYNLIGE)
+
+
 _BOKSTAV = {felt: bokstav for bokstav, felt in SJEKKBOKSTAVER}
 _RETNING = {"positiv": POSITIV, "negativ": NEGATIV, "blandet": BLANDET, "ingen": INGEN}
 

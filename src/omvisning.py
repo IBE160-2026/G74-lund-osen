@@ -1064,7 +1064,7 @@ def _innhold(
             [
                 avsnitt(foerste),
                 avsnitt_som_krever(
-                    "Lista viser dem med mest omsatt først.", '.sorteringen input[value="omsetning"]:checked'
+                    "Lista viser dem med mest omsatt først.", '.sorteringen input[value="omsatt"]:checked'
                 ),
                 Markup('<h3 class="omvisning-gruppe">Til høyre på hver rad</h3>'),
                 rader(hoeyre),

@@ -151,7 +151,8 @@ def _side(klient, adresse: str) -> str:
 
 def _delen(side: str) -> str:
     """«Børsdagen kort fortalt» på siden."""
-    return side[side.index('id="boersdagen-kort-fortalt"') :][:3000]
+    # Story 8.38 (AK33): oppsettet er lengre enn teksten, så hele delen.
+    return side[side.index('id="boersdagen-kort-fortalt"') :].split("</section>", 1)[0]
 
 
 def _merk(klient, symbol, til="merk", tilbake="/"):
@@ -176,7 +177,10 @@ class TestTekstenOmDagen:
         # Radene i tabellen er lista den dagen (story 2.11).
         assert 'id="rad-DNB"' in side and 'id="rad-NYA"' not in side
         delen = _delen(side)
-        assert OM_TIRSDAG in delen and '<p class="ki-tekst">' in delen
+        # Story 8.38 (AK33): teksten om dagen følger formene, så den står som oppsett.
+        from ki_i_testene import ren
+
+        assert OM_TIRSDAG in ren(delen) and 'class="ki-tekst"' in delen
         assert DAGEN_UTEN not in delen and OM_ONSDAG not in delen
 
     def test_dagen_etter_byttet_viser_sin_tekst(self, klient, tmp_path):
@@ -197,9 +201,12 @@ class TestTekstenOmDagen:
         dag før byttet, eller hvis en aksje som er tatt ut, kom med i den."""
         _byttet(tmp_path, merk_foer=("EQNR", "DNB"))
         delen = _delen(_side(klient, VALGT + TIRSDAG.isoformat()))
-        assert OM_TIRSDAG in delen
-        linja = delen[delen.index('<p class="min-liste-linje">') :].split("</p>")[0]
-        assert "I Min liste skilte Equinor (" in linja and "DNB" not in linja
+        from ki_i_testene import ren
+
+        assert OM_TIRSDAG in ren(delen)
+        # Story 8.38 (AK35): linja med lista og merkene.
+        linja = delen[delen.index('class="min-liste-linje"') :].split("Skrevet av appen.")[0]
+        assert "I Min liste skilte" in linja and "Equinor" in linja and "DNB" not in linja
 
     def test_en_dag_uten_rad_har_ingen_tekst(self, klient, tmp_path):
         """Vakt: mandag har kurser, men ingen henting og ingen rad i

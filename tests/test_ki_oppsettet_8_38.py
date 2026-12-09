@@ -60,7 +60,7 @@ class TestDagen:
         fra tabellen (AK34)."""
         m = _makroene()
         boksen = _boksen(_side(request.getfixturevalue("klient"), "/"))
-        assert '<div class="ki-tekst ki-oppsett">' in boksen
+        assert '<div class="ki-oppsett"><div class="ki-tekst">' in boksen
         for tekst in ("Børsen", "Skilte seg ut", "Bransjene"):
             assert f'<h3 class="ki-del">{tekst}</h3>' in boksen
         aksjene = boksen.split('<ul class="ki-aksjene">', 1)[1].split("</ul>", 1)[0]
@@ -95,7 +95,7 @@ class TestDagen:
     def test_tallene_har_prikket_strek(self, request):
         """Ville feilet hvis tallene i oppsettet mistet prikket strek (AK37)."""
         boksen = _boksen(_side(request.getfixturevalue("klient"), "/"))
-        oppsettet = boksen.split('<div class="ki-tekst ki-oppsett">', 1)[1].split("</div>", 1)[0]
+        oppsettet = boksen.split('<div class="ki-oppsett"><div class="ki-tekst">', 1)[1].split("</div>", 1)[0]
         assert '<span class="tall">10</span> av <span class="tall">18</span> aksjer' in oppsettet
 
     def test_ordene_er_de_samme(self):
@@ -214,7 +214,7 @@ class TestAksjen:
         holder (AK36)."""
         m = _makroene()
         ki = _ki(_side(request.getfixturevalue(versjon), adresse))
-        assert '<div class="ki-tekst ki-oppsett">' in ki and '<p class="ki-tekst">' not in ki
+        assert '<div class="ki-oppsett"><div class="ki-tekst">' in ki and '<p class="ki-tekst">' not in ki
         assert '<h3 class="ki-del">Sjekkene</h3>' in ki
         assert str(m.brikker([("T", "trend", "-1")])) in ki
         assert str(m.retningspille(RETNINGSVISNING[POSITIV])) in ki
@@ -223,7 +223,7 @@ class TestAksjen:
         """Ville feilet hvis den ekte versjonen uten KI-tekst fikk et tomt
         oppsett."""
         side = _side(request.getfixturevalue("ekte"), "/aksje/EQNR")
-        assert '<div class="ki-tekst ki-oppsett">' not in side
+        assert '<div class="ki-oppsett"><div class="ki-tekst">' not in side
 
 
 # --- AK37: prompten, formene og kontrollen er uendret ---------------------------
@@ -236,6 +236,18 @@ UENDRET = {
 }
 REGLER_DAGEN = "0445819e2a4428c68fe14d593fc13fdb4e4b202712760c4b0d1de290dba7414a"
 KONTROLLER_DAGEN = "3b54f076118abbd4b3833f7eb39441d3b2c98830c4e7e2a4898c2372ce0340b3"
+
+
+class TestLikSomKontrollen:
+    def test_slutten_og_normaliseringen(self):
+        """Ville feilet hvis ki_oppsett.py sa noe annet enn ki_dagen.py og
+        ki_kontroll.py, som webserveren ikke kan importere (AD-10)."""
+        import ki_kontroll
+        import ki_oppsett
+
+        assert ki_oppsett.AV_BRANSJENE == ki_dagen.AV_BRANSJENE
+        for tekst in ("A\u00adB\u200bC", "e\u0301", "Vanlig tekst."):
+            assert ki_oppsett.normaliser(tekst) == ki_kontroll.normaliser(tekst)
 
 
 class TestUendret:
