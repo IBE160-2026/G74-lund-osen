@@ -2,7 +2,7 @@
 title: "Endringslogg for PRD-en"
 status: aktiv
 created: 2026-11-12
-updated: 2026-12-08T22:52
+updated: 2026-12-09T00:54
 ---
 
 # Endringslogg for PRD-en
@@ -1863,3 +1863,5 @@ Linjene fra 8.26 (FR-108) og 3.7 (§4.6, FR-608) kom inn med main 13.11 og står
 
 > - **Omvisningen.** Omvisningen går gjennom oversikten og en aksjeside, ett
 >   steg om gangen,
+
+*Endret 2026-12-09 (FR-102, story 8.37c, gjennomgangen av PR 1, AKF16, regel 13):* setningen «Rekkefølgen er ikke en rangering fra godt til dårlig (NFR-06).» falt bort da rekkefølgen for Retning ble endret 08.12, uten at linja over sa det. Den er satt tilbake, fordi NFR-06 gjelder også den nye rekkefølgen.

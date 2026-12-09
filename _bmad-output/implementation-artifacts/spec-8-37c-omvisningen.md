@@ -2,7 +2,7 @@
 title: 'Story 8.37c: Omvisningen'
 type: 'feature'
 created: '2026-12-08'
-updated: '2026-12-09T00:38'
+updated: '2026-12-09T00:54'
 status: 'in-progress'
 route: 'dispatch'
 baseline_commit: '11bdff84'
@@ -633,8 +633,9 @@ setningene de låste.
   3].»
 - *Steg 2, retningen:* Positiv: «Alle pekte opp» (3), «Begge pekte opp» (2),
   «Den pekte opp» (1), «…, så retningen er [↑ Positiv].» · Negativ: det samme
-  med «ned» og [↓ Negativ] · Blandet: «De pekte hver sin vei, så retningen er
-  [↔ Blandet].» · Ingen: «Ingen pekte noen vei, så retningen er [– Ingen].»
+  med «ned» og [↓ Negativ] · Blandet: «De dro hver sin vei, så retningen er
+  [↔ Blandet].» (*Rettet 2026-12-09, AKF5:* «dro», som forslaget gruppen
+  godkjente og steg 7.) · Ingen: «Ingen pekte noen vei, så retningen er [– Ingen].»
 - *Steg 2, sjekkene:* «Trend: kursen er [x %] over/under snittet de siste 50
   børsdagene.» · «Bevegelse: den steg/falt [x %], mens den vanligvis svinger
   rundt [y %].» · «Interesse: det ble handlet [nesten 3 ganger] så mye som
@@ -643,7 +644,7 @@ setningene de låste.
 - *Steg 13:* [styrke] – «signalstyrken: alle tre sjekkene slo ut» / «to av tre
   sjekkene slo ut» / «én av tre sjekkene slo ut» / «ingen av sjekkene slo
   ut»; [retning] – «retningen: alle pekte ned» / «begge pekte opp» / «den
-  pekte ned» / «de pekte hver sin vei» / «ingen slo ut».
+  pekte ned» / «de dro hver sin vei» / «ingen slo ut».
 - *Steg 14, kortene:* «Trend: kursen er [x %] over/under snittet siste 50
   dager. Mer enn 2 % over gir +1 / under gir -1. …» · «Bevegelse: steg/falt
   [x %], mens den vanligvis svinger [y %]. …» · «Interesse: det ble handlet
@@ -1021,3 +1022,95 @@ langt), rettet og kjørt på nytt (17 bestått). Hele settet tar CI.
 28 ringer «Lista er full» i stedet for «Følg»; og eksempelteksten for
 «Venter på henting» i demoen er «kommer med neste henting; demoen henter
 ikke, så den blir stående» (delen viste bare slutten).
+## Gjennomgangen av PR 1 (09.12)
+
+*Lagt til 2026-12-09 (`date`).* Fire roller leste PR #205 på `00bd179e` 09.12
+kl. 00:31–00:42: blind leser (BL, 16 funn), kanttilfeller (ECH, 13), testene
+(TH, 21) og akseptkriteriene (AK, 17). Like funn er slått sammen, og den
+høyeste graden gjelder (regel 25).
+
+### Til gruppen (høy og middels, regel 25)
+
+Står åpne til gruppen har svart. Ingenting av dette er bygget.
+
+- **G1 (høy) BL1 + ECH1:** på oversikten uten data setter `_tabellsiden`
+  aldri `g.omvisning_side`, men `_ramme.html` faller tilbake til `aktiv`, så
+  omvisningen åpner seg selv med tomme bokser og bruker opp den automatiske
+  starten. *Forslag:* omvisningen og «Omvisning» står ikke på en side uten
+  tabell (også AKF13), og `vist` settes ikke der. Med test.
+- **G2 (høy) TH1:** nettlesertesten merker ikke en ring utenfor vinduet, så
+  rullingen er ikke prøvd. *Forslag:* testen sjekker at hver ring er inne i
+  vinduet etter rullingen, slik HE18 gjorde.
+- **G3 (middels) BL3 + AKF1 + ECH5:** telleren trekker bare fra `hopp`, så
+  den hopper over tall når et steg mangler på siden. *Forslag:* telleren
+  teller bare stegene som vises, med test.
+- **G4 (middels) BL2 + ECH6:** Esc i et hjelpevindu brukeren selv har åpnet,
+  lukker også omvisningen. *Forslag:* omvisningens lytter ser om et vindu
+  var åpent før hjelpen lukket det, med test.
+- **G5 (middels) BL4:** steg 17 sier «Gul kant: dagen skilte seg ut», men
+  kanten står bare ved 3 av 3. *Forslag:* «Gul kant: 3 av 3 den dagen.»
+- **G6 (middels) AKF2:** eksempelteksten i steg 20 står uendret. *Forslag:*
+  «Skilte seg ikke ut, men jeg ser på den igjen senere.»
+- **G7 (middels) AKF3:** steg 15 sier «Pek på grafen med musa» i stedet for
+  gruppens «Hold musa over grafen», fordi «hold» står på rådlista. *Forslag:*
+  som bygget; vises gruppen før flettingen.
+- **G8 (middels) spørsmål 30 + TH2 + AKF4:** små ringer som ville stått under
+  boksen, tegnes ikke. *Forslag:* som i spørsmål 30.
+- **G9 (middels) ECH2:** ved 390 px gir ringene rundt cellene i steg 2, 3, 7
+  og 8 sidelengs rulling av hele siden. *Forslag:* på smal skjerm ringes
+  tabellen, med test ved 390 px.
+- **G10 (middels) ECH3:** med tastaturet i steg 3 tar hjelpen fokus etter
+  boksen. *Forslag:* boksen får fokus tilbake etter at hjelpen er åpnet.
+- **G11 (middels) ECH4:** med «Mine notater» åpent åpnes hjelpen til høyre i
+  steg 3. *Forslag:* til venstre også da.
+- **G12 (middels) TH3–TH8:** hull i testene (`fortsett` og starten, at
+  omvisningen er vist huskes, sorteringen tilbake etter steg 8, steg 3 med
+  «Tilbake» og eget valg, velgerne mot siden, og fem tester om
+  hjelpevinduene i demoen som ble fjernet ved en feil). *Forslag:* testene
+  legges til, og de fem settes tilbake.
+
+### De lave (stående regel 08.12 kl. 21:43)
+
+*Svar: stående regel 08.12 kl. 21:43:* forslaget bygges, for hver av dem
+under, med de unntakene som står ved dem. Bygget 09.12 kl. 00:46–00:52 på
+grenen for PR 1.
+
+- **Bygget:** BL5 og ECH13 (ringene og luften nederst tegnes på nytt når
+  siden endrer seg, også etter at hjelpen er åpnet), BL8 (kommentarene),
+  BL9 (`docs/hjelp.md`), BL10 og ECH10 (oppryddingen er én funksjon, også for
+  en side fra hurtigbufferen), BL11 (adressen til aksjesiden kodes), BL12
+  (reserven regnes med kallene per aksje), BL13 (klonen i steg 17 er en dag
+  med vurdering), BL15 (eksempelet er fra siste børsdag), ECH7 (lagringen
+  slås opp i `try`, og det som skrives, huskes i minnet for siden), ECH9 og
+  AKF6 (`ganger` skilles fra grensen, og en dag uten endring «sto stille»),
+  ECH11 (rader faller bort uten det de forklarer), ECH12 (investorsiden
+  regnes av aksjen omvisningen går til, og aksjesiden uten kurser er en side
+  i omvisningen), AKF5 («De dro hver sin vei»), AKF7 («?» i første setning i
+  steg 3 er tegnet som knappen), AKF8 («Flytt»-knappen i hjelpefeltet sier
+  riktig side i steg 3), AKF9 (ringen rundt kortet eller skjemaet, og «Lagre
+  og følg med» bare uten stjerne), AKF10 («Etterpå» med teksten appen har),
+  AKF11 (steg 19 ringer toppen med logoen), AKF12 (steg 5 ringer streken, og
+  merket i steg 11 har klassen `etikett`), AKF15 (`EXPERIENCE.md`), TH10
+  (ankrene også i den ekte versjonen), TH11 (rullingen: en stor ring som er
+  fri, og helt til toppen), TH12 (flere av konstantene), TH13 (bevegelsen og
+  veien mot aksjesiden), TH14 og AKF17a (knappene i steg 20 mot malene), TH15
+  (rådordene i hvert utfall), TH16 (kommentarene ved avtrykkene), TH17 (ingen
+  nettkall og ingen migrasjon), TH18 (tittelen i steg 14, hoppet for den
+  ekte uten investorside), TH21 (60 s per oppstart av nettleseren).
+- **AKF16:** setningen «Rekkefølgen er ikke en rangering fra godt til dårlig
+  (NFR-06).» er satt tilbake i FR-102 (regel 13), med en linje i
+  endringsloggen.
+- **ECH8 står som den er:** den som svarte på det gamle tilbudet
+  (`ose-omvisning-svar`), får den nye omvisningen én gang, fordi den er ny.
+  Den gamle nøkkelen blir liggende og leses ikke.
+- **AKF13 venter,** fordi den følger G1.
+- **Står, med grunnen:** BL6 (to kolon i sumsetningen i steg 14) og BL14
+  («dager» og «børsdagene») er gruppens låste tekst. BL7 («gul» og
+  «oransje») er avgjort i spørsmål 15 og tas med ordlista i 8.42. BL16, TH19
+  og TH20 tas i PR 2, som har prøven ved 390 px og steg 25 og 27. AKF14:
+  demoen har kurser fra 02.01.2026 (`src/demo.py`), så kalenderen i demoen går
+  ikke et helt år tilbake; setningen i steg 10 gjelder gratisversjonen og
+  står. TH9 og AKF17c (knappenes plass sammenlignet mellom delene) er ikke
+  bygget: hver del er en egen nettleserkjøring, og det krever et valg av hvor
+  målingene samles. *Spørsmål 32 (lav):* *forslag:* målingene fra delene
+  sammenlignes i én test som kjører delene etter hverandre.

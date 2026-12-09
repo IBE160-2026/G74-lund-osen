@@ -77,7 +77,9 @@ def _kjoer(html: str, mappe: Path, bredde: int, hoeyde: int, skript: str, foer: 
     ]
     if sys.platform.startswith("linux"):
         kommando.insert(1, "--no-sandbox")
-    ut = subprocess.run(kommando, capture_output=True, text=True, encoding="utf-8", timeout=120)
+    # Gjennomgangen av PR 1 (TH21): 60 s per oppstart, så en nettleser som
+    # henger, ikke bruker opp tiden CI-jobben har (25 min).
+    ut = subprocess.run(kommando, capture_output=True, text=True, encoding="utf-8", timeout=60)
     treff = re.search(r'<pre id="resultat">(.*?)</pre>', ut.stdout, re.DOTALL)
     assert treff, ut.stderr[-2000:]
     svar = json.loads(html_modul.unescape(treff.group(1)))

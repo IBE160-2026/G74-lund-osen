@@ -2,7 +2,7 @@
 title: "Hjelp til «Kom i gang»"
 status: aktiv
 created: 2026-10-11
-updated: 2026-12-08T22:52
+updated: 2026-12-09T00:54
 ---
 
 # Hjelp til «Kom i gang»

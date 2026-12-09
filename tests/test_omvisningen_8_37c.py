@@ -277,7 +277,7 @@ ORDRETT = {
     20: [
         "Kom tilbake senere, så ser du hva som skjedde etterpå.",
         "lagrer teksten med dato og signal for dagen siden viser",
-        "lagrer og setter stjerne i Min liste",
+        # «Lagre og følg med» står bare uten stjerne (AKF9); se TestGjennomgangenAvPR1.
         "ny linje med dato i samme kort",
         "Ett kort per aksje. Slett fjerner hele kortet. Notatene lagres bare på denne maskinen.",
     ],
@@ -422,10 +422,15 @@ class TestTekstene:
     def test_knappene_i_steg_20_heter_som_i_appen(self, sidene):
         """10b: ville feilet hvis ordene ikke var knappene i appen."""
         html_ = steget(sidene["aksje"], 20)["html"]
-        for navn in ("Lagre notatet", omvisning.LAGRE_OG_FOELG, "Legg til"):
+        for navn in ("Lagre notatet", "Legg til"):
             assert f'<span class="omvisning-knapp">{navn}</span>' in html_
-        aksjesiden = sidene["aksje"]
-        assert '<button type="submit">Lagre notatet</button>' in aksjesiden or "Legg til</button>" in aksjesiden
+        # Gjennomgangen av PR 1 (TH14, AKF17): hvert navn står som knapp i malene.
+        aksje = (MALENE / "aksje.html").read_text(encoding="utf-8")
+        notat = (MALENE / "_notat.html").read_text(encoding="utf-8")
+        assert '<button type="submit">Lagre notatet</button>' in aksje
+        assert f'<button type="submit" name="foelg" value="1">{omvisning.LAGRE_OG_FOELG}</button>' in aksje
+        assert '<button type="submit">Legg til</button>' in notat
+        assert "Slett</button>" in notat
 
 
 # --- Tallene mot siden og konstantene -----------------------------------------
@@ -453,6 +458,10 @@ class TestTallene:
         assert f"{dagens} %" in steg2 and f"{vanlig} %" in steg2
         forhold = re.search(r"(\d+,\d+)", interesse).group(1)
         assert f"handlet {forhold} ganger" in steg14
+        # Gjennomgangen av PR 1 (TH13): bevegelsen også i steg 14, og veien.
+        assert f"{dagens} %, mens den vanligvis svinger {vanlig} %" in steg14
+        vei = "under" if trend.strip().startswith("-") else "over"
+        assert f"{prosent} % {vei} snittet" in steg2 and f"{prosent} % {vei} snittet" in steg14
 
     def test_tallene_kommer_fra_konstantene(self, monkeypatch):
         """Del 1, steg 2: ville feilet hvis 20, 18, 1, 15, 2 %, 1,5 eller 50
@@ -473,6 +482,21 @@ class TestTallene:
         assert "Mer enn 3 % under gir -1." in steg14 and "Over 1,8 gir utslag." in steg14
         assert "snittet siste 40 dager" in steg14
 
+    def test_flere_konstanter(self, monkeypatch):
+        """Gjennomgangen av PR 1 (TH12, BL12): INDEKSKALL, KALL_PER_AKSJE,
+        vinduet i steg 2 og terskelen i steg 4 er regnet, ikke skrevet inn."""
+        monkeypatch.setattr(omvisning, "INDEKSKALL", 2)
+        steg1 = tekst(omvisning._innhold(1, STANDARD, False, None, 2026, 15))
+        assert "18 aksjer, 2 til hovedindeksen og 0 i reserve." in steg1
+        monkeypatch.setattr(omvisning, "INDEKSKALL", 1)
+        monkeypatch.setattr(omvisning, "KALL_PER_AKSJE", 0)
+        assert "og 19 i reserve." in tekst(omvisning._innhold(1, STANDARD, False, None, 2026, 15))
+        p = Parametre(ma_vindu=40, terskel=3)
+        v = _vurdering(3, NEGATIV, avvik=-0.046, endring=-0.055, avvik_std=0.019, forhold=2.97)
+        e = omvisning.Eksempel("X", "X", datetime(2026, 10, 9).date(), v, _r(NEGATIV))
+        assert "de siste 40 børsdagene" in tekst(omvisning._innhold(2, p, False, e, 2026, 15))
+        assert "med 3 av 3" in tekst(omvisning._innhold(4, p, False, None, 2026, 15))
+
     def test_kl_22_fra_tidsgrensen(self, monkeypatch):
         from datetime import time
 
@@ -489,6 +513,16 @@ class TestTallene:
         assert ganger(2.4) == "2,4 ganger"
         assert ganger(1.6) == "1,6 ganger"
         assert ganger(1.97) == "nesten 2 ganger"
+        # Gjennomgangen av PR 1 (ECH9, AKF6): med grensen skilles 1,52 fra 1,5.
+        assert ganger(1.52, 1.5) == "1,52 ganger"
+        assert ganger(1.6, 1.5) == "1,6 ganger"
+
+    def test_en_flat_dag_sto_stille(self):
+        """Gjennomgangen av PR 1 (ECH9): ikke «steg 0,0 %»."""
+        v = _vurdering(1, POSITIV, t=1, b=0, i=0, endring=0.0)
+        e = omvisning.Eksempel("X", "X", datetime(2026, 10, 9).date(), v, _r(POSITIV))
+        t = tekst(omvisning._innhold(14, STANDARD, True, e, 2026, 15))
+        assert "Bevegelse: sto stille, mens den vanligvis svinger" in t and "steg 0" not in t
 
 
 def _r(retning):
@@ -547,7 +581,7 @@ class TestSetningene:
             (
                 3,
                 BLANDET,
-                "Alle tre slo ut, så signalstyrken er 3 av 3 . De pekte hver sin vei, så retningen er ↔ Blandet .",
+                "Alle tre slo ut, så signalstyrken er 3 av 3 . De dro hver sin vei, så retningen er ↔ Blandet .",
             ),
         ],
     )
@@ -577,7 +611,7 @@ class TestSetningene:
         v = _vurdering(2, BLANDET)
         e = omvisning.Eksempel("X", "X", datetime(2026, 10, 9).date(), v, _r(BLANDET))
         t = tekst(omvisning._innhold(13, STANDARD, True, e, 2026, 15))
-        assert "signalstyrken: to av tre sjekkene slo ut" in t and "retningen: de pekte hver sin vei" in t
+        assert "signalstyrken: to av tre sjekkene slo ut" in t and "retningen: de dro hver sin vei" in t
 
     def test_uten_vurdering_hoppes_eksempelstegene_over(self):
         """Spørsmål 2 og 16."""
@@ -742,10 +776,26 @@ def _deler(velger: str) -> list[str]:
     return ut
 
 
+def _finnes(html_: str, velger: str) -> bool:
+    for del_ in _deler(velger):
+        if del_.startswith("id="):
+            ok = del_ in html_
+        elif del_.startswith("aria:"):
+            ok = del_.removeprefix("aria:") in html_
+        else:
+            ok = re.search(rf'class="[^"]*\b{re.escape(del_)}\b', html_) is not None
+        if not ok:
+            return False
+    return True
+
+
 class TestAnkrene:
-    def test_hvert_anker_finnes_paa_siden(self, klient):
+    # Gjennomgangen av PR 1 (TH10): i demoen og i den ekte versjonen.
+    @pytest.mark.parametrize("versjon", ["klient", "ekte"])
+    def test_hvert_anker_finnes_paa_siden(self, request, versjon):
         """Ville feilet hvis et steg ringet noe siden ikke har, som lenken
         øverst på aksjesiden, kolonnen Endring eller toppen av oversikten."""
+        klient = request.getfixturevalue(versjon)
         oversikten = klient.get("/").data.decode("utf-8")
         aksjen = dataene(oversikten)["aksjen"]
         sidene = {
@@ -754,19 +804,22 @@ class TestAnkrene:
             "aksje": klient.get(aksjen).data.decode("utf-8"),
             "investorside": klient.get(f"/investorside/{aksjen.removeprefix('/aksje/')}").data.decode("utf-8"),
         }
-        for side in (sidene["/"], sidene["aksje"], sidene["investorside"]):
+        if versjon == "ekte":
+            del sidene["investorside"]
+        hopp = dataene(oversikten)["hopp"]
+        for side in [sidene[n] for n in ("/", "aksje", "investorside") if n in sidene]:
             for s in dataene(side)["steg"]:
-                if not s["html"]:
+                # Et steg eksempelet hopper over (steg 18 i den ekte uten
+                # investorside), ringer ingenting.
+                if not s["html"] or s["nr"] in hopp:
                     continue
                 html_ = sidene[s["adresse"]] if s["adresse"] else side
-                for velger in [*s["anker"], *s["ringer"], *([s["kolonne"]] if s["kolonne"] else [])]:
-                    for del_ in _deler(velger):
-                        if del_.startswith("id="):
-                            assert del_ in html_, (s["nr"], velger, del_)
-                        elif del_.startswith("aria:"):
-                            assert del_.removeprefix("aria:") in html_, (s["nr"], velger, del_)
-                        else:
-                            assert re.search(rf'class="[^"]*\b{re.escape(del_)}\b', html_), (s["nr"], velger, del_)
+                # Den store ringen tar med det av ankrene som finnes (steg 20:
+                # kortet eller skjemaet); hver liten ring og kolonnen må finnes.
+                if s["anker"]:
+                    assert any(_finnes(html_, v) for v in s["anker"]), (s["nr"], s["anker"])
+                for velger in [*s["ringer"], *([s["kolonne"]] if s["kolonne"] else [])]:
+                    assert _finnes(html_, velger), (s["nr"], velger)
 
 
 # --- Logikken i skriptet, med Node --------------------------------------------
@@ -836,6 +889,99 @@ class TestSkriptetMedNode:
         stor = "{'top':100,'bottom':1400,'left':20,'right':1340}"
         # Den rulles et stykke ned (20 % av vinduet), ikke helt til toppen.
         assert self._kjoer(f"o.rulling({stor}, [], {boks}, 768)") == 100 - 8 - 154
+        # Gjennomgangen av PR 1 (TH11): en stor ring som synes og er fri, gir 0.
+        fri = "{'top':100,'bottom':300,'left':20,'right':900}"
+        assert self._kjoer(f"o.rulling({fri}, [], {boks}, 768)") == 0
+        # Dekker boksen ringen også et stykke ned, rulles det helt til toppen.
+        lav = "{'top':900,'bottom':1300,'left':1000,'right':1340}"
+        assert self._kjoer(f"o.rulling(null, [{lav}], {boks}, 768)") == 900 - 8 - 16
+
+
+class TestGjennomgangenAvPR1:
+    """Hullene i testene fra gjennomgangen av PR 1 (#205), de lave."""
+
+    def test_raadordene_i_hvert_utfall(self):
+        """TH15: ville feilet hvis en setningsform som demoens øverste aksje
+        ikke har, fikk et ord fra rådlista (akseptkriterium 23)."""
+        for styrke, retning in (
+            (3, NEGATIV),
+            (3, POSITIV),
+            (3, BLANDET),
+            (2, POSITIV),
+            (2, BLANDET),
+            (1, NEGATIV),
+            (0, INGEN),
+        ):
+            v = _vurdering(styrke, retning)
+            e = omvisning.Eksempel("X", "X", datetime(2026, 10, 9).date(), v, _r(retning))
+            for nr in (2, 13, 14, 20):
+                for er_demo in (True, False):
+                    html_ = str(omvisning._innhold(nr, STANDARD, er_demo, e, 2026, 15))
+                    assert raadene(html_) == [], (styrke, retning, nr, raadene(html_))
+        assert raadene(str(omvisning._innhold(19, STANDARD, True, None, 2026, 15))) == []
+
+    def test_ingen_nettkall_og_ingen_migrasjon(self):
+        """TH17: ville feilet hvis omvisning.py importerte noe som kan hente
+        fra nettet eller lese basen, eller fikk en migrasjon (akseptkriterium 24)."""
+        import ast
+
+        tre = ast.parse((ROT / "src" / "omvisning.py").read_text(encoding="utf-8"))
+        importert = {n.module.split(".")[0] for n in ast.walk(tre) if isinstance(n, ast.ImportFrom)}
+        importert |= {a.name.split(".")[0] for n in ast.walk(tre) if isinstance(n, ast.Import) for a in n.names}
+        for forbudt in (
+            "urllib",
+            "http",
+            "requests",
+            "socket",
+            "sqlite3",
+            "lagring_sqlite",
+            "migrering",
+            "fetch_prices",
+        ):
+            assert forbudt not in importert, forbudt
+        assert (
+            not list((ROT / "src" / "migrasjoner").glob("*omvisning*"))
+            if (ROT / "src" / "migrasjoner").exists()
+            else True
+        )
+        skriptet = SKRIPTET.read_text(encoding="utf-8")
+        assert "ose-omvisning-vist" in skriptet and "fetch(" not in skriptet
+
+    def test_tittelen_i_steg_14(self):
+        """TH18: «Hvorfor [navn] fikk [x av 3]»."""
+        v = _vurdering(2, POSITIV)
+        e = omvisning.Eksempel("Brattfjell Energi", "BRFE", datetime(2026, 10, 9).date(), v, _r(POSITIV))
+        steg = next(s for s in omvisning.omvisningen(demo=True, eksempel=e) if s["nr"] == 14)
+        assert steg["tittel"] == "Hvorfor Brattfjell Energi fikk 2 av 3"
+
+    def test_den_ekte_uten_investorside_hopper_over_18(self, ekte):
+        """TH18: ville feilet hvis den ekte versjonen gikk til steg 18 for en
+        aksje uten lenke til investorsiden. Demoens symboler har ingen
+        adresse i den ekte lista."""
+        data = dataene(ekte.get("/").data.decode("utf-8"))
+        assert 18 in data["hopp"] and 19 in data["hopp"]
+
+    def test_eksempelet_er_fra_siste_boersdag(self, klient):
+        """BL15: ville feilet hvis eksempelet var en aksje som henger en dag etter."""
+        side = klient.get("/").data.decode("utf-8")
+        steg2 = tekst(steget(side, 2)["html"])
+        assert steg2.startswith("Et eksempel fra siste børsdag:")
+
+    def test_strekene_i_steg_5_og_merket_i_steg_11(self):
+        """AKF12 og ECH11: steg 5 ringer streken, og raden om streken og
+        merket i steg 11 faller bort uten det de forklarer."""
+        steg5 = next(s for s in omvisning.omvisningen(demo=True) if s["nr"] == 5)
+        assert steg5["ringer"] == ["1:strek:#aksjene tr.utslag td.selskap"]
+        html5 = str(omvisning._innhold(5, STANDARD, True, None, 2026, 15))
+        assert 'data-krever="#aksjene tr.utslag"' in html5
+        html11 = str(omvisning._innhold(11, STANDARD, True, None, 2026, 15))
+        assert 'class="etikett omvisning-etikett"' in html11 and "data-krever=" in html11
+
+    def test_lagre_og_foelg_med_bare_uten_stjerne(self):
+        """AKF9: ville feilet hvis raden sto når aksjen alt har stjerne."""
+        uten = str(omvisning._innhold(20, STANDARD, True, None, 2026, 15, False))
+        med = str(omvisning._innhold(20, STANDARD, True, None, 2026, 15, True))
+        assert omvisning.LAGRE_OG_FOELG in uten and omvisning.LAGRE_OG_FOELG not in med
 
 
 class TestPR2:
@@ -847,7 +993,7 @@ class TestPR2:
         import valg
 
         assert valg.FULL in tekst(steget(klient.get("/folg").data.decode("utf-8"), 27)["html"])
-        assert valg.FULL not in tekst(omvisning._innhold(27, STANDARD, True, None, 2026, 15, False))
+        assert valg.FULL not in tekst(omvisning._innhold(27, STANDARD, True, None, 2026, 15, full=False))
 
     def test_den_ekte_har_sine_ord(self):
         steg27 = tekst(omvisning._innhold(27, STANDARD, False, None, 2026, 15))

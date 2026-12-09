@@ -256,7 +256,7 @@ const OMVISNING = {
   },
 
   // «Steg 3 av 21»: nummeret blant stegene som vises (spørsmål 3), så
-  // telleren er 29 i demoen og 28 i den ekte når alt finnes.
+  // telleren er antallet steg i versjonen når alt finnes.
   teller(steg, j, hopp) {
     const vises = steg.filter((s) => !OMVISNING.hoppes(s, hopp));
     const nr = vises.indexOf(steg[j]) + 1;
@@ -463,17 +463,30 @@ if (typeof module === "object" && module.exports) {
   let fokusFoer = null;
   let hjelpen = null; // { felt, venstre } når steg 3 har åpnet hjelpen
 
-  function les(lager, noekkel) {
+  // Gjennomgangen av PR 1 (ECH7): er lagringen blokkert, kaster allerede
+  // oppslaget av localStorage og sessionStorage, så navnet slås opp i try.
+  // Det som skrives, huskes også i minnet for siden.
+  const minnet = {};
+  function lagret(navn) {
     try {
-      return lager.getItem(noekkel);
+      return window[navn];
     } catch {
       return null;
     }
   }
-  function skriv(lager, noekkel, verdi) {
+  function les(navn, noekkel) {
     try {
-      if (verdi === null) lager.removeItem(noekkel);
-      else lager.setItem(noekkel, verdi);
+      const v = lagret(navn).getItem(noekkel);
+      return v === null && navn + noekkel in minnet ? minnet[navn + noekkel] : v;
+    } catch {
+      return navn + noekkel in minnet ? minnet[navn + noekkel] : null;
+    }
+  }
+  function skriv(navn, noekkel, verdi) {
+    minnet[navn + noekkel] = verdi;
+    try {
+      if (verdi === null) lagret(navn).removeItem(noekkel);
+      else lagret(navn).setItem(noekkel, verdi);
     } catch {
       // Lagringen er slått av: omvisningen virker på denne siden.
     }
@@ -495,20 +508,20 @@ if (typeof module === "object" && module.exports) {
       hopp = null;
     }
     if (Array.isArray(hopp)) {
-      skriv(sessionStorage, O.HOPP, JSON.stringify(hopp));
-      if (data.dataset.aksjen) skriv(sessionStorage, O.AKSJEN, data.dataset.aksjen);
+      skriv("sessionStorage", O.HOPP, JSON.stringify(hopp));
+      if (data.dataset.aksjen) skriv("sessionStorage", O.AKSJEN, data.dataset.aksjen);
     }
   }
   function hopp() {
     try {
-      const h = JSON.parse(les(sessionStorage, O.HOPP) || "[]");
+      const h = JSON.parse(les("sessionStorage", O.HOPP) || "[]");
       return Array.isArray(h) ? h : [];
     } catch {
       return [];
     }
   }
   function aksjen() {
-    return les(sessionStorage, O.AKSJEN);
+    return les("sessionStorage", O.AKSJEN);
   }
   // Symbolet til aksjen i eksempelet, som stegene på børsometeret ringer.
   function symbolet() {
@@ -518,6 +531,7 @@ if (typeof module === "object" && module.exports) {
   function elementene(velger) {
     const foerste = velger.startsWith("1:");
     let v = foerste ? velger.slice(2) : velger;
+    if (v.startsWith("strek:")) v = v.slice(6);
     if (v.includes("{symbol}")) {
       const s = symbolet();
       if (!s) return [];
@@ -584,7 +598,12 @@ if (typeof module === "object" && module.exports) {
     }
     const stor = O.samlet(store);
     let smaa = [];
-    for (const v of s.ringer || []) smaa.push(...elementene(v).map(ruten));
+    for (const v of s.ringer || []) {
+      // Gjennomgangen av PR 1 (AKF12): steg 5 ringer streken til venstre i
+      // raden, ikke hele cellen.
+      const strek = v.replace(/^1:/, "").startsWith("strek:");
+      smaa.push(...elementene(v).map(ruten).map((r) => (strek ? { ...r, right: r.left + 6 } : r)));
+    }
     // Steg 3: bare spørsmålstegnene som står i vinduet.
     if (s.handling === "hjelpen") {
       const b = boksrute();
@@ -665,7 +684,18 @@ if (typeof module === "object" && module.exports) {
     if (!knapp || !felt) return;
     hjelpen = { felt, venstre: rot.classList.contains("felt-venstre") };
     if (window.innerWidth >= O.BRED) rot.classList.add("felt-venstre");
+    flyttTekst();
     if (!felt.matches(":popover-open")) knapp.click();
+    // Gjennomgangen av PR 1 (BL5): smalere enn 1056 px får plassen under «?»
+    // høyden sin etter at feltet er åpnet, så ringene tegnes på nytt da.
+    felt.addEventListener("toggle", paaNytt, { once: true });
+  }
+  // Gjennomgangen av PR 1 (AKF8): «Flytt til høyre» når feltet står til venstre.
+  function flyttTekst() {
+    const venstre = rot.classList.contains("felt-venstre");
+    for (const k of document.querySelectorAll(".hjelpevindu button.flytt")) {
+      k.textContent = venstre ? "Flytt til høyre" : "Flytt til venstre";
+    }
   }
   function lukkHjelpen() {
     if (!hjelpen) return;
@@ -676,6 +706,7 @@ if (typeof module === "object" && module.exports) {
     }
     rot.classList.toggle("felt-venstre", hjelpen.venstre);
     hjelpen = null;
+    flyttTekst();
   }
 
   // Steg 24: tabellen i børsometeret er åpen fra start. Har brukeren lukket
@@ -705,8 +736,8 @@ if (typeof module === "object" && module.exports) {
     panelet = {
       panel,
       venstre: rot.classList.contains("panel-venstre"),
-      aapent: les(localStorage, NOTATPANEL.AAPENT),
-      siden: les(localStorage, NOTATPANEL.SIDEN),
+      aapent: les("localStorage", NOTATPANEL.AAPENT),
+      siden: les("localStorage", NOTATPANEL.SIDEN),
     };
     rot.classList.add("panel-venstre");
     const flytt = panel.querySelector("button.panelflytt");
@@ -721,8 +752,8 @@ if (typeof module === "object" && module.exports) {
       const lukk = panel.querySelector("button.panellukk");
       if (lukk) lukk.click();
     }
-    skriv(localStorage, NOTATPANEL.AAPENT, aapent);
-    skriv(localStorage, NOTATPANEL.SIDEN, siden);
+    skriv("localStorage", NOTATPANEL.AAPENT, aapent);
+    skriv("localStorage", NOTATPANEL.SIDEN, siden);
     rot.classList.toggle("panel-venstre", venstre);
     const flytt = panel.querySelector("button.panelflytt");
     if (flytt) flytt.textContent = NOTATPANEL.flyttTekst(venstre);
@@ -735,17 +766,23 @@ if (typeof module === "object" && module.exports) {
     fjernRingene();
   }
 
-  function avslutt() {
-    const s = steg[naa];
+  function rydd() {
     forlatSteget();
-    skriv(sessionStorage, O.STEGET, null);
     naa = -1;
     if (boksen) boksen.remove();
     boksen = null;
+    if (observatoeren) observatoeren.disconnect();
+    observatoeren = null;
     document.body.classList.remove("omvisning-aapen");
     document.body.style.paddingBottom = "";
     document.removeEventListener("keydown", tast);
     window.removeEventListener("resize", paaNytt);
+  }
+
+  function avslutt() {
+    const s = steg[naa];
+    skriv("sessionStorage", O.STEGET, null);
+    rydd();
     // Steg 8 sorterte tabellen: tilbake til standardrekkefølgen (spørsmål 18).
     if (s && s.handling === "sorter" && her() === s.adresse) {
       window.location.href = O.ADRESSE.oversikt;
@@ -768,8 +805,11 @@ if (typeof module === "object" && module.exports) {
   }
 
   function paaNytt() {
-    if (naa >= 0) tegnRingene(steg[naa]);
+    if (naa < 0 || !boksen) return;
+    document.body.style.paddingBottom = boksen.offsetHeight + 32 + "px";
+    tegnRingene(steg[naa]);
   }
+  let observatoeren = null;
 
   function knapp(tekst, klasse, handling) {
     const b = document.createElement("button");
@@ -793,7 +833,7 @@ if (typeof module === "object" && module.exports) {
       const adresse = O.adresse(s, aksjen());
       if (!adresse) return gaaTil(j + retning, retning);
       forlatSteget();
-      skriv(sessionStorage, O.STEGET, O.tilstand(j, retning, adresse));
+      skriv("sessionStorage", O.STEGET, O.tilstand(j, retning, adresse));
       window.location.href = adresse;
       return;
     }
@@ -812,6 +852,19 @@ if (typeof module === "object" && module.exports) {
     document.body.classList.add("omvisning-aapen");
     document.addEventListener("keydown", tast);
     window.addEventListener("resize", paaNytt);
+    if (typeof ResizeObserver === "function") {
+      // Ringene er en del av siden; de endrer ikke høyden, så ingen løkke.
+      let venter = false;
+      observatoeren = new ResizeObserver(() => {
+        if (venter) return;
+        venter = true;
+        requestAnimationFrame(() => {
+          venter = false;
+          paaNytt();
+        });
+      });
+      observatoeren.observe(document.body);
+    }
   }
 
   function vis(j) {
@@ -819,7 +872,7 @@ if (typeof module === "object" && module.exports) {
     const h = hopp();
     forlatSteget();
     naa = j;
-    skriv(sessionStorage, O.STEGET, O.tilstand(j, 1, her()));
+    skriv("sessionStorage", O.STEGET, O.tilstand(j, 1, her()));
     if (!boksen) lagBoksen();
     boksen.replaceChildren();
     const teller = document.createElement("p");
@@ -862,12 +915,12 @@ if (typeof module === "object" && module.exports) {
 
   function start() {
     if (boksen) avslutt();
-    skriv(localStorage, O.VIST, "ja");
-    skriv(sessionStorage, O.AKSJEN, null);
-    skriv(sessionStorage, O.HOPP, null);
+    skriv("localStorage", O.VIST, "ja");
+    skriv("sessionStorage", O.AKSJEN, null);
+    skriv("sessionStorage", O.HOPP, null);
     const foerste = O.ADRESSE.oversikt;
     if (SIDE !== "oversikt" || her() !== foerste) {
-      skriv(sessionStorage, O.STEGET, O.tilstand(0, 1, foerste));
+      skriv("sessionStorage", O.STEGET, O.tilstand(0, 1, foerste));
       window.location.href = foerste;
       return;
     }
@@ -881,7 +934,7 @@ if (typeof module === "object" && module.exports) {
   }
 
   function oppstart() {
-    const lagret = les(sessionStorage, O.STEGET);
+    const lagret = les("sessionStorage", O.STEGET);
     const videre = lagret === null ? null : O.fortsett(lagret, her(), steg.length);
     if (videre && O.paaSiden(steg, videre.i, SIDE)) {
       if (SIDE === "oversikt") lesOversikten();
@@ -889,13 +942,9 @@ if (typeof module === "object" && module.exports) {
       return;
     }
     // En annen side enn den omvisningen gikk til: den lukkes stille.
-    if (lagret !== null) skriv(sessionStorage, O.STEGET, null);
-    if (boksen) {
-      forlatSteget();
-      boksen.remove();
-      boksen = null;
-    }
-    if (O.skalAapneSelv(SIDE, les(localStorage, O.VIST), false) && her() === O.ADRESSE.oversikt) start();
+    if (lagret !== null) skriv("sessionStorage", O.STEGET, null);
+    if (boksen) rydd();
+    if (O.skalAapneSelv(SIDE, les("localStorage", O.VIST), false) && her() === O.ADRESSE.oversikt) start();
   }
 
   // Skriftene kan flytte siden når de er lastet: ringene tegnes på nytt.
