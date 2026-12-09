@@ -2,7 +2,7 @@
 title: 'Story 8.37c: Omvisningen'
 type: 'feature'
 created: '2026-12-08'
-updated: '2026-12-09T11:15'
+updated: '2026-12-09T11:19'
 status: 'in-progress'
 route: 'dispatch'
 baseline_commit: '11bdff84'
@@ -617,7 +617,7 @@ nye.
 | Steg | Låst tekst | Ny tekst |
 |---|---|---|
 | 2 | «Derfor er den verdt å se nærmere på: når flere sjekker …» | «Derfor skiller den seg ut: når flere sjekker …» (resten som før) |
-| 14 | «Derfor er den verdt å følge med på. Om det er tid for å kjøpe eller selge, sier ikke signalet: det må du vurdere selv.» | «Derfor skiller den seg ut. Signalet sier ikke hva du bør gjøre: det må du vurdere selv.» |
+| 14 | «Derfor er den verdt å følge med på. Om det er tid for å kjøpe eller selge, sier ikke signalet: det må du vurdere selv.» | «Derfor skiller den seg ut. Signalet sier ikke om det er tid for å kjøpe eller selge: det må du vurdere selv.» *Rettet 2026-12-09 (gruppens svar kl. 11:20):* var «Signalet sier ikke hva du bør gjøre: det må du vurdere selv.» |
 | 15 | «Hold musa over grafen for tallene hver dag.» | «Før musa over grafen for å se tallene hver dag.» Funnet ved byggingen: «hold» står på rådlista (`RAAD` i `ki_kontroll.py`, «hold(?:e\|er)?\b»). *Rettet 2026-12-09 (gruppens svar kl. 01:35 på G7):* var «Pek på grafen med musa for tallene hver dag.» |
 | 17 | «Gul kant: dagen skilte seg ut.» | «Gul kant: 3 av 3 den dagen.» *Lagt til 2026-12-09 (gruppens svar kl. 01:35 på G5):* kanten står bare ved 3 av 3. |
 | 20 | eksempelteksten «Skilte seg ikke ut, men vil følge med.» | står som gruppen skrev. *Rettet 2026-12-09 ved byggingen:* rådordtesten fra 9.12 stopper den ikke, fordi «ikke» står foran i samme setning, så spørsmål 1 tok den med ved en feil. Gruppens svar 09.12 kl. 01:35 på G6: står, fordi det er brukerens egne ord i et notat. |
@@ -661,7 +661,9 @@ setningene de låste.
   2: «[A] og [B] var uvanlige på samme dag.» · 1: «[A] var uvanlig.» (A og B
   er «Kursen over tid», «Dagen» og «Handelen» etter sjekken) · 0: ingen
   setning. Ved 2 eller 3 av 3: «Derfor skiller den seg ut.» Alltid: «Signalet
-  sier ikke hva du bør gjøre: det må du vurdere selv.»
+  sier ikke om det er tid for å kjøpe eller selge: det må du vurdere selv.»
+  (*Rettet 2026-12-09, gruppens svar kl. 11:20:* var «Signalet sier ikke hva
+  du bør gjøre: det må du vurdere selv.»)
 - Er den øverste aksjen uten vurdering, brukes den første med vurdering i
   tabellen. Finnes ingen, hoppes steg 2, 13 og 14 over.
 
@@ -694,6 +696,7 @@ Der det var usikkert om et spørsmål var lavt, står det som middels.
    testen for setningene gruppen har godkjent, men det svekker testen for
    NFR-06.
    *Svar 08.12 kl. 22:20 (gruppens svar, rådet anbefalte det):* nye ord. Meningen i steg 14 beholdes («Signalet sier ikke hva du bør gjøre: det må du vurdere selv.»). Knappenavnet «Lagre og følg med» godtas som merke i boksen. De nye ordene står samlet i «Til gruppen før flettingen» og vises gruppen før flettingen. Omvisningen sjekkes med reglene fra 9.12, fordi den låste teksten i steg 1, 2, 14 og 28 har ord som den strengere lista stopper også der ingenting er et råd.
+   *Svar 09.12 kl. 11:20 (gruppens svar, rådet anbefalte det):* den siste setningen i steg 14 blir «Signalet sier ikke om det er tid for å kjøpe eller selge: det må du vurdere selv.» Gruppen beholder «kjøpe eller selge», og «ikke» står nå foran i samme setning, så rådordtesten fra 9.12 stopper den ikke. «Derfor skiller den seg ut.» står foran som før ved 2 eller 3 av 3. Setningen i steg 2 («Signalet sier hva som skjedde, ikke hva du bør gjøre.») er ikke endret.
 
 2. **Steg 2, 13 og 14 når den øverste aksjen ikke har 3 av 3 i samme
    retning. (middels)** Delene sier «Mangler et tall, faller linja bort» og
