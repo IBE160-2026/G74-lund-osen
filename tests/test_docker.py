@@ -2019,7 +2019,7 @@ HOEYDE_PAA_AKSJESIDEN = 2258
 # Rettingene etter gjennomgangen av 8.41: app.py, historikk.py, _perioder.html og en kommentar i stil.css.
 # Avtrykkene er regnet ut på nytt 08.12, uten nye bilder.
 # Story 8.37c: regnet ut på nytt 08.12 og 09.12, uten nye bilder (se AVTRYKK_BAK_BILDET).
-AVTRYKK_BAK_AKSJESIDEN = "a4437c3404661b95b9e432ed53cd8a41ae660fdaa0be840ca98c442ab1201c57"
+AVTRYKK_BAK_AKSJESIDEN = "6750b32d875a880c2ff48874a703d012b2ab9a0153fbf28a84b927c4bdb608a1"
 SLIK_TAS_AKSJESIDEN = (
     "Aksjesiden er endret, så bildet av den viser noe annet enn demoen. Ta "
     f"{AKSJESIDEBILDET} på nytt med fremgangsmåten i spesifikasjonen 3.3b, mot /aksje/BRFE: "
@@ -2462,26 +2462,26 @@ BILDENE_PAA_MOBIL = (
 # Innstillinger, «Følg en aksje», børsometeret og Min liste. vis-meg-rundt-demo.png viser
 # den gamle omvisningen og tas på nytt når gruppen har godkjent den nye (spørsmål 25).
 AVTRYKK_BAK_DE_NYE_BILDENE = {
-    "docs/appen/folg-en-aksje-demo.png": "4e8ba91f39952dfe3b1a84534c57bd1fe13afd1e9972155449591a4ffd250a80",
+    "docs/appen/folg-en-aksje-demo.png": "7bc3d5801bdd9c6c37c54e55a16f315c0285b6b17a7a4654732281eac2ce2308",
     TOPPEN_AV_OVERSIKTEN: "85e1e208705fba431634ddaba266f4a391c7a09eb4e0528186d43c8cfe1a559f",
-    "docs/appen/boersometeret-demo.png": "3fe16e1ec99d8eccea86bebdc5b0819d7a600a736571b6e9e13b6a47054f63af",
-    "docs/appen/min-liste-demo.png": "53005f1669aa87f813945d0e38a79f8877042bed7f7d486ad191d812abe8c4f1",
+    "docs/appen/boersometeret-demo.png": "9cffaff0286b9bfbf9fc3ce327c3d44aeda15cfb686a31f9845ae52e7ee3145d",
+    "docs/appen/min-liste-demo.png": "4a595a4c84998e35a6fee70f481ea4c69fbe490e3eb16c22afff520b6a5283a2",
     "docs/appen/mobil/oversikten-390-demo.png": "85e1e208705fba431634ddaba266f4a391c7a09eb4e0528186d43c8cfe1a559f",
-    "docs/appen/mobil/boersometeret-390-demo.png": "3fe16e1ec99d8eccea86bebdc5b0819d7a600a736571b6e9e13b6a47054f63af",
-    "docs/appen/din-egen-liste-demo.png": "53005f1669aa87f813945d0e38a79f8877042bed7f7d486ad191d812abe8c4f1",
-    "docs/appen/investorsiden-brfe-demo.png": "e2485cffd97336fbde0143690dd20975354d3bff52b4b133064e3ed7fcd8d6c5",
-    "docs/appen/mobil/investorsiden-brfe-390-demo.png": "e2485cffd97336fbde0143690dd20975354d3bff52b4b133064e3ed7fcd8d6c5",
-    "docs/appen/mobil/folg-en-aksje-390-demo.png": "4e8ba91f39952dfe3b1a84534c57bd1fe13afd1e9972155449591a4ffd250a80",
-    "docs/appen/mobil/notatene-brfe-390-demo.png": "a4437c3404661b95b9e432ed53cd8a41ae660fdaa0be840ca98c442ab1201c57",
-    "docs/appen/notatene-brfe-demo.png": "a4437c3404661b95b9e432ed53cd8a41ae660fdaa0be840ca98c442ab1201c57",
-    "docs/appen/notatene-min-liste-demo.png": "53005f1669aa87f813945d0e38a79f8877042bed7f7d486ad191d812abe8c4f1",
-    "docs/appen/innstillinger-demo.png": "643b121b55a10edee3055e2ca4f509b003a0d1bfed458715b93db4afa52b762b",
+    "docs/appen/mobil/boersometeret-390-demo.png": "9cffaff0286b9bfbf9fc3ce327c3d44aeda15cfb686a31f9845ae52e7ee3145d",
+    "docs/appen/din-egen-liste-demo.png": "4a595a4c84998e35a6fee70f481ea4c69fbe490e3eb16c22afff520b6a5283a2",
+    "docs/appen/investorsiden-brfe-demo.png": "478be24f6c99105a03b0959ee5967d2d2b24f39b00c0a45d5a6c5212a049c280",
+    "docs/appen/mobil/investorsiden-brfe-390-demo.png": "478be24f6c99105a03b0959ee5967d2d2b24f39b00c0a45d5a6c5212a049c280",
+    "docs/appen/mobil/folg-en-aksje-390-demo.png": "7bc3d5801bdd9c6c37c54e55a16f315c0285b6b17a7a4654732281eac2ce2308",
+    "docs/appen/mobil/notatene-brfe-390-demo.png": "6750b32d875a880c2ff48874a703d012b2ab9a0153fbf28a84b927c4bdb608a1",
+    "docs/appen/notatene-brfe-demo.png": "6750b32d875a880c2ff48874a703d012b2ab9a0153fbf28a84b927c4bdb608a1",
+    "docs/appen/notatene-min-liste-demo.png": "4a595a4c84998e35a6fee70f481ea4c69fbe490e3eb16c22afff520b6a5283a2",
+    "docs/appen/innstillinger-demo.png": "d8974f02c75deba7a1878a501fe35a2ef77ccfe1705b0581993c43772f47bcba",
     # Story 3.3k: de to nye bildene.
-    "docs/appen/notatpanelet-demo.png": "53005f1669aa87f813945d0e38a79f8877042bed7f7d486ad191d812abe8c4f1",
-    "docs/appen/vis-meg-rundt-demo.png": "53005f1669aa87f813945d0e38a79f8877042bed7f7d486ad191d812abe8c4f1",
+    "docs/appen/notatpanelet-demo.png": "4a595a4c84998e35a6fee70f481ea4c69fbe490e3eb16c22afff520b6a5283a2",
+    "docs/appen/vis-meg-rundt-demo.png": "4a595a4c84998e35a6fee70f481ea4c69fbe490e3eb16c22afff520b6a5283a2",
     # Story 9.21 (gruppens svar 17.11 kl. 22:18): de to nye bildene.
-    "docs/appen/signalet-dag-for-dag-demo.png": "a4437c3404661b95b9e432ed53cd8a41ae660fdaa0be840ca98c442ab1201c57",
-    "docs/appen/slett-notatet-demo.png": "88830cd9a54686fa55edb43a5e3a4009f1689febece5c692e8fefe98e8b4f53a",
+    "docs/appen/signalet-dag-for-dag-demo.png": "6750b32d875a880c2ff48874a703d012b2ab9a0153fbf28a84b927c4bdb608a1",
+    "docs/appen/slett-notatet-demo.png": "59e5c46018c71c202fcfaede63ed0db42919202c2a5daad10a678668cf2917de",
 }
 SLIK_TAS_DE_NYE_BILDENE = (
     "Siden bak {bildet} er endret, så bildet viser noe annet enn demoen. Ta det på nytt som "
@@ -2691,6 +2691,10 @@ class TestBildeneAvAppen:
         tekst = README.read_text(encoding="utf-8")
         beskrivelse = next(a for a in tekst.split("\n\n") if a.startswith("OSE Signal viser"))
         etter = tekst.split(beskrivelse + "\n\n", 1)[1]
+        # Story 9.34 (gruppens egne ord 09.12 kl. 21:56): avsnittet om navnet står
+        # rett under beskrivelsen, før «Innhold».
+        assert etter.startswith(NAVNET + "\n\n"), etter[:120]
+        etter = etter.split("\n\n", 1)[1]
         # Story 9.31 (gruppens svar 03.12 kl. 21:57 og 21:59): «Innhold» og «Til faglærer» står rett
         # under beskrivelsen. Så kommer toppen av oversikten, linja med lenken til
         # bildesiden, linja om bildene ved 390 px, og tabellen bak en knapp. Ville feilet
@@ -4010,7 +4014,9 @@ class TestReadmeForNybegynnere:
         assert avsnitt[-13] == "Til faglærer:", avsnitt[-13]
         assert SKJERMBILDET not in "\n\n".join(avsnitt[-13:-7])
         assert avsnitt[-14].startswith("**Innhold:** "), avsnitt[-14]
-        assert avsnitt[-15].startswith("OSE Signal viser"), avsnitt[-15]
+        # Story 9.34 (gruppens egne ord 09.12 kl. 21:56): navnet mellom beskrivelsen og «Innhold».
+        assert avsnitt[-15] == NAVNET, avsnitt[-15]
+        assert avsnitt[-16].startswith("OSE Signal viser"), avsnitt[-16]
         # Det eneste bak en knapp før «Kom i gang» er tabellen.
         assert tekst.split(kom_i_gang, 1)[0].count("<details>") == 1
         assert _tabellen().startswith("| | Demoen | Den ekte versjonen |")
@@ -4972,7 +4978,7 @@ AVTRYKK_I_KOM_I_GANG = {
     # snarveien spør før nettleseren og venter høyst 30 sekunder. Var 1f7571e7....
     # Story 9.19 (gruppens svar 17.11 kl. 18:26, regel 19): «Mobil kommer kanskje senere.»
     # Var f9b7a68d....
-    "Slik virker dobbeltklikket": "c0cf6784462a11dbfe012cd87a2a2fcc34270235caf06b4db8f29823c193b14d",
+    "Slik virker dobbeltklikket": "21429af6c0ad4ec5439e545ec198dd2709941944776845078be805fce288ad92",
     "Står du fast?": "830bc5284b7e7c7445ab840daad4b7e8a2a22a5fb8678b9f8dd1979f0f4e7082",
 }
 
@@ -5373,6 +5379,12 @@ LINUX_LINJA = "**Linux:** bruk [Docker](#med-docker-desktop) eller [uv](#uten-do
 # (tillegg 2, gruppens svar 12.11 kl. 16:41): to setninger om den lokale
 # modellen, gratis standard som hentes første gang, minnet den er prøvd med
 # (malinger.md §19), egen nøkkel, og at appen virker uten KI-tekst.
+# Story 9.34: avsnittet om navnet, gruppens egne ord 09.12 kl. 21:56, ordrett.
+NAVNET = (
+    "Vi kalte appen OSE Signal fordi den viser signaler for aksjer på Oslo Børs. OSE står for Oslo Stock "
+    "Exchange. Ordet «Signal» viser til de tre tingene vi sjekker for hver aksje: trend, bevegelse og "
+    "interesse. Jo flere av sjekkene som gir utslag, desto sterkere blir signalet."
+)
 EKTE_LINJA = (
     '<a name="den-ekte-versjonen"></a>**Ekte kurser:** last ned ZIP-fila fra GitHub (Code → Download ZIP), '
     "pakk den ut og dobbeltklikk «Start den ekte versjonen» der, i stedet for «Start demoen». Den spør etter en gratis nøkkel fra EODHD første gang, og starter bare i en kopi fra "
@@ -5676,7 +5688,8 @@ class TestHovedveien:
             "**Advarselen fra Windows.**",
             "**Godkjenningen på Mac.**",
             "**Den ekte versjonen** starter bare i en kopi fra «Download ZIP»",
-            "Den ekte versjonen spør etter nøkkelen fra EODHD første gang.",
+            # Story 9.34 (gruppens svar 09.12 kl. 21:08, steg 2): som vinduet, i tre steg.
+            "Den ekte versjonen spør etter nøkkelen fra EODHD første gang, i tre steg.",
             # Story 3.5i: stien fra docs/installasjon.md.
             "Skriptene står i [`start/`](../start/)",
             "Den bruker port 8000, som Docker.",
