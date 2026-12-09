@@ -716,6 +716,7 @@ def _omvisningen():
         full=_lista_er_full(),
         bytte=_et_bytte(),
         har_stjerne=bool(g.get("omvisning_har_stjerne")),
+        ki_tjeneste=g.get("omvisning_ki_tjeneste", ""),
     )
     ut = {"steg": steg, "hopp": None, "aksjen": "", "side": side}
     if side == "oversikt" and g.get("omvisning_paa_oversikten"):
@@ -2596,6 +2597,9 @@ def _ki_visning(post, detalj, siste: date) -> KIVisning:
         return KIVisning(UKJENT)
     # Proevd mot vurderingen som vises, ikke den for siste boersdag (8.16b).
     visning = bygg_ki_visning(rad, detalj.vurdering, andre_har_rader=andre_har_rader)
+    # Story 8.38 (spørsmål 12): omvisningen sier hvor modellen kjører, ut fra
+    # tjenesten bak teksten siden viser.
+    g.omvisning_ki_tjeneste = rad.tjeneste if rad is not None and visning.vist and not visning.for_haand else ""
     # Story 8.2b, b (U6): i demoen er grunnen at demoen bare har KI-tekst for
     # siste boersdag. Den ekte versjonen har teksten som foer. Gjennomgangen
     # av 8.2b (BH3, ECH3): bare for en dag foer siste dag i serien, saa en

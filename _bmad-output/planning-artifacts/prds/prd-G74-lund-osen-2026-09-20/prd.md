@@ -2,7 +2,7 @@
 title: "PRD — OSE Signal"
 status: aktiv
 created: 2026-09-20
-updated: 2026-12-09T21:06
+updated: 2026-12-09T21:16
 ---
 
 # PRD — OSE Signal
@@ -653,7 +653,9 @@ bruker. Da kan ikke hjelpen si én ting mens koden gjør en annen.
   børsometeret, Min liste, «Følg en aksje» og Innstillinger, ett steg om gangen, i en boks som står fast nede til høyre, med «Lukk»,
   «Tilbake» og «Neste» på samme sted i alle stegene og «Ferdig» på det siste.
   Hvert steg ringer inn det det forklarer. Navn, tall og merker hentes fra
-  aksjen og dagen på skjermen, og de faste tallene fra parametrene.
+  aksjen og dagen på skjermen, og de faste tallene fra parametrene. Knapper,
+  merker, stjerner og brytere i boksen tegnes som i appen, og en fast tekst
+  ved et tall fra appen stemmer for hvert utfall.
 - **Knappen øverst.** «Omvisning» står i raden øverst på sidene når «Vis
   hjelp» er på og appen har aksjer med kurser. Et trykk starter omvisningen
   med en gang, uten spørsmål.

@@ -1710,6 +1710,34 @@ header.stripe button.sideknapp[hidden] { display: none; }
 .omvisning .ikke-maalt { font-style: italic; color: var(--dempet); }
 /* Gjennomgangen av PR 2 (ECH7): kopiene i boksen kan ikke brukes. */
 .omvisning-klon input { pointer-events: none; }
+/* Story 8.38 (AK41): knappene fra stripa står på blekk i boksen, som i stripa. */
+.omvisning-klon:has(> .sideknapp) { display: inline-block; padding: 4px; border-radius: 999px; background: var(--blekk); }
+.omvisning-klon .sideknapp { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; padding: 0 12px; box-sizing: border-box;
+                             border: 1px solid var(--stripe-kant); border-radius: 999px; color: var(--stripe-tekst);
+                             font-size: 13px; font-weight: 600; text-decoration: none; }
+.omvisning-klon .sideknapp .ikon { flex: none; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2;
+                                   stroke-linecap: round; stroke-linejoin: round; }
+/* Story 8.38 (AK44): summen i steg 14 i en boks, med gul kant og lys gul
+   bakgrunn bare ved 3 av 3, i samme gull som ringen (.omvisning-ring). */
+.omvisning-sum { margin: 0 0 8px; padding: 8px 10px; border: 1px solid var(--strek); border-radius: 10px; background: var(--hvit); color: var(--blekk); }
+.omvisning-sum.tre-av-tre { border: 2px solid var(--oransje); background: color-mix(in srgb, var(--oransje) 16%, var(--hvit)); }
+/* Story 8.38 (AK40): statusene som en rekke med piler. «Hentet» er grått,
+   som de andre statusene i appen (spørsmål 30). */
+.omvisning-statusrekke { list-style: none; margin: 0 0 8px; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; }
+.omvisning-statusrekke li { display: inline-flex; align-items: center; gap: 6px; }
+.omvisning-pil { color: var(--dempet); font-weight: 700; }
+.omvisning-status { font-weight: 600; color: var(--dempet); white-space: nowrap; }
+.omvisning h3.omvisning-gruppe { margin: 6px 0 2px; font-size: 13px; color: var(--blekk); }
+/* Story 8.38 (AK47): små ruter med klassene fra børsometeret. */
+.omvisning-ruteskala { display: flex; flex-direction: column; gap: 3px; }
+.omvisning-ruteskala.storrelser { flex-direction: row; align-items: flex-end; gap: 4px; }
+.omvisning-ruteledd { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.omvisning-liten-rute { display: inline-block; flex: none; width: 14px; height: 14px; border-radius: 2px; box-sizing: border-box; }
+.omvisning-liten-rute.liten { width: 10px; height: 10px; }
+.omvisning-liten-rute.middels { width: 16px; height: 16px; }
+.omvisning-liten-rute.stor { width: 22px; height: 22px; }
+.omvisning-liten-rute.ramme-moerk, .omvisning-liten-rute.ramme-gul { border: 3px solid var(--blekk); }
+.omvisning-liten-rute.ramme-gul { border-color: var(--gul-symbol); }
 .omvisning-knapper { display: flex; flex-wrap: nowrap; justify-content: flex-end; gap: 8px; margin-top: 8px; flex: none; }
 .omvisning-knapper button { font: inherit; padding: 6px 14px; border: 1px solid var(--strek-2); border-radius: 999px;
                             background: var(--hvit); color: var(--blekk); cursor: pointer; }

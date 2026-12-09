@@ -736,7 +736,10 @@ if (typeof module === "object" && module.exports) {
   function rull(s) {
     const m = maalene(s);
     const b = boksrute();
-    const stor = O.samlet([m.stor, m.kolonne].filter(Boolean));
+    // Story 8.38 (AK46): «over» er det som skal stå synlig over ringen, som
+    // overskriften «Mine notater», uten egen ring.
+    const over = (s.over || []).flatMap((v) => elementene(v)).map(synlig).filter(Boolean);
+    const stor = O.samlet([m.stor, m.kolonne, ...over].filter(Boolean));
     const dy = O.rulling(stor, m.smaa, b, window.innerHeight);
     if (dy) window.scrollBy({ top: dy, left: 0, behavior: "instant" });
   }
@@ -769,7 +772,8 @@ if (typeof module === "object" && module.exports) {
     }
     for (const el of innhold.querySelectorAll("[data-tekst-fra]")) {
       const kilde = finnEn(el.dataset.tekstFra);
-      if (kilde) el.textContent = kilde.textContent.trim();
+      // Story 8.38 (AK45): uten kolon til slutt, som «Desember samlet:».
+      if (kilde) el.textContent = kilde.textContent.trim().replace(/:$/, "");
       else (el.closest("li") || el).remove();
     }
     for (const el of innhold.querySelectorAll("[data-klon]")) {
@@ -779,6 +783,8 @@ if (typeof module === "object" && module.exports) {
         continue;
       }
       const kopi = kilde.cloneNode(true);
+      // Story 8.38 (AK49): en klasse på kopien, som «valgt» på en valgbrikke.
+      if (el.dataset.klonKlasse) kopi.classList.add(...el.dataset.klonKlasse.split(" "));
       for (const k of [kopi, ...kopi.querySelectorAll("[id]")]) k.removeAttribute("id");
       for (const a of kopi.querySelectorAll("a")) a.removeAttribute("href");
       // Gjennomgangen av PR 2 (ECH7): ingen telling fra siden, og ingen

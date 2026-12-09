@@ -2,7 +2,7 @@
 title: "Endringslogg for PRD-en"
 status: aktiv
 created: 2026-11-12
-updated: 2026-12-09T21:06
+updated: 2026-12-09T21:16
 ---
 
 # Endringslogg for PRD-en
@@ -1872,3 +1872,5 @@ Linjene fra 8.26 (FR-108) og 3.7 (§4.6, FR-608) kom inn med main 13.11 og står
 >   hjelp» er på. Et trykk starter omvisningen med en gang, uten spørsmål.
 
 *Endret 2026-12-09 (FR-109, story 8.38, AK24–AK26, gruppens svar 09.12 kl. 20:50, rådet anbefalte det):* merkene i hjelpen. Avsnittet «Merkene i hjelpen» og konsekvensen om merkene er lagt til i FR-109; ingen tekst er tatt ut.
+
+*Endret 2026-12-09 (FR-109, story 8.38, AK41 og AK42, tillegg 2, gruppens gjennomgang 09.12 kl. 19:50–20:30, rådet anbefalte det):* omvisningen tegner knapper, merker, stjerner og brytere som i appen, og fast tekst ved et tall fra appen stemmer for hvert utfall. Setningen er lagt til i avsnittet «Omvisningen»; ingen tekst er tatt ut.
