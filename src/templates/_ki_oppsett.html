@@ -1,0 +1,32 @@
+{#- Story 8.38 (AK33-AK37, del 3, gruppens svar 05.12 kl. 22:50 og 23:03):
+    KI-teksten i deler med små overskrifter, og aksjene og retningene med
+    merkene fra tabellen (_brikker.html). Oppsettet kommer fra ki_oppsett.py,
+    og bare når hver setning er en fast form; ellers står teksten som før, i
+    én <p class="ki-tekst">. Tallene har prikket strek som før. -#}
+{% from "_brikker.html" import brikker, retningspille, styrke %}
+
+{% macro aksjene(linje) -%}
+<ul class="ki-aksjene">{% for a in linje.aksjer %}<li>{{ styrke(a.styrke, antall_sjekker, parametre.terskel) }} {{ retningspille(a.retning) }} <span class="ki-navn">{{ a.navn }}</span></li>{% endfor %}{% if linje.andre %}<li class="ki-andre">og {{ linje.andre|prikkede_tall }}</li>{% endif %}</ul>
+{%- endmacro %}
+
+{% macro linja(l) -%}
+<li>{% if l.brikke %}{{ brikker([l.brikke]) }} {% elif l.retning %}{{ retningspille(l.retning) }} {% endif %}{{ l.tekst|prikkede_tall }}
+{%- if l.aksjer %}{{ aksjene(l) }}{% endif %}
+{%- if l.retninger %}<ul class="ki-retningene">{% for r, t in l.retninger %}<li>{{ retningspille(r) }} {{ t|prikkede_tall }}</li>{% endfor %}</ul>{% endif %}
+{%- if l.slutt and l.aksjer and l.slutt.strip() != "." %}<span class="ki-slutt">{{ l.slutt.strip() }}</span>{% endif %}</li>
+{%- endmacro %}
+
+{% macro ki_oppsett(oppsett) -%}
+<div class="ki-tekst ki-oppsett">
+  {%- if oppsett.merket %}<p class="ki-merket">{{ oppsett.merket|prikkede_tall }}</p>{% endif %}
+  {%- for del in oppsett.deler %}
+  <h3 class="ki-del">{{ del.overskrift }}</h3>
+  <ul class="ki-linjer">{% for l in del.linjer %}{{ linja(l) }}{% endfor %}</ul>
+  {%- endfor %}
+</div>
+{%- endmacro %}
+
+{#- Linja om Min liste (AK35), med samme liste og merker. -#}
+{% macro min_liste(linje) -%}
+<div class="min-liste-linje"><span>{{ linje.tekst }}</span>{{ aksjene(linje) }}<span class="ki-slutt">{{ linje.slutt.strip() }}</span> <span class="merke-app">Skrevet av appen.</span></div>
+{%- endmacro %}

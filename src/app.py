@@ -88,6 +88,7 @@ from hjelpetekster import (
 from hovedindeks import Hovedindeksvisning, bygg_hovedindeks, er_bedre, valgt_indeks
 from investorsider import demoside, eodhd_demoside
 from justeringsdager import justeringsdager
+from ki_oppsett import aksjens_oppsett, dagens_oppsett, min_liste_oppsett
 from ki_visning import (
     AV,
     DAGEN_AV,
@@ -252,6 +253,10 @@ app.jinja_env.filters["med_og"] = med_og
 app.jinja_env.filters["prikkede_tall"] = prikkede_tall
 # Story 8.20a (U88): og navnene paa sjekkene med fet skrift.
 app.jinja_env.filters["ki_tekst"] = ki_tekst
+# Story 8.38 (AK33-AK37): KI-oppsettet, når hver setning er en fast form.
+app.jinja_env.filters["dagens_oppsett"] = dagens_oppsett
+app.jinja_env.filters["aksjens_oppsett"] = aksjens_oppsett
+app.jinja_env.filters["min_liste_oppsett"] = min_liste_oppsett
 # Story 2.7b: «oktober 2026» ved pilene i historikken.
 app.jinja_env.filters["maanedsnavn"] = maanedsnavn
 # Story 8.15: retningen et klikk på en kolonne gir.

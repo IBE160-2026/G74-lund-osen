@@ -1153,7 +1153,14 @@ def _alle_stegene(eksempel: Eksempel | None) -> list[dict]:
             handling="sorter",
             adresse=ADRESSE_SORTERT,
         ),
-        _steg(9, "oversikt", "Dagen med ord, av KI", anker=["#boersdagen-kort-fortalt"], adresse=ADRESSE_OVERSIKT),
+        # Story 8.38 (AK38, spørsmål 11): ringen tar med det nye oppsettet.
+        _steg(
+            9,
+            "oversikt",
+            "Dagen med ord, av KI",
+            anker=["#boersdagen-kort-fortalt", "#boersdagen-kort-fortalt .ki-oppsett"],
+            adresse=ADRESSE_OVERSIKT,
+        ),
         _steg(10, "oversikt", "Hvilken dag vil du se?", anker=[".periodehode"], adresse=ADRESSE_OVERSIKT),
         _steg(
             11,
@@ -1180,7 +1187,7 @@ def _alle_stegene(eksempel: Eksempel | None) -> list[dict]:
             ringer=[".sjekkort .skala .prikk"],
         ),
         _steg(15, "aksje", "Kursgrafen: hva linjene betyr", anker=["main figure"]),
-        _steg(16, "aksje", "Signalet forklart, med og uten KI", anker=["#ki-teksten"]),
+        _steg(16, "aksje", "Signalet forklart, med og uten KI", anker=["#ki-teksten", "#ki-teksten .ki-oppsett"]),
         _steg(
             17,
             "aksje",

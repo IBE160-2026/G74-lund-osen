@@ -4,6 +4,7 @@
 {% from "_brikker.html" import brikker, ettertid, retningspille, styrke, verdibrikke -%}
 {% from "_perioder.html" import periodevalg with context -%}
 {% from "_notat.html" import notatet with context -%}
+{% from "_ki_oppsett.html" import ki_oppsett, min_liste with context -%}
 {#- Story 8.15: navnet i kolonneraden er en lenke som sorterer, med en vinkel
     som SVG (pilene er bare for retning, designregler §4). Vinkelen viser
     retningen et klikk gir, eller den som gjelder når kolonnen er valgt.
@@ -475,10 +476,12 @@
         </form>
       </div>
       {% if boersdagen.tekst %}
-        <p class="ki-tekst">{{ boersdagen.tekst|prikkede_tall }}</p>
+        {#- Story 8.38 (AK33, AK34): oppsettet når hver setning er en fast form. #}
+        {% set oppsett = boersdagen.tekst|dagens_oppsett %}{% if oppsett %}{{ ki_oppsett(oppsett) }}{% else %}<p class="ki-tekst">{{ boersdagen.tekst|prikkede_tall }}</p>{% endif %}
         {% if not boersdagen.for_haand %}<p class="modell">Modell: {{ boersdagen.modell }}</p>{% endif %}
         {#- Story 10.10, spørsmål 10: linja om Min liste skrives av appen, ikke av KI. #}
-        {% if boersdagen.min_liste %}<p class="min-liste-linje">{{ boersdagen.min_liste }} <span class="merke-app">Skrevet av appen.</span></p>{% endif %}
+        {#- Story 8.38 (AK35): samme liste med merker. #}
+        {% if boersdagen.min_liste %}{% set ml = boersdagen.min_liste|min_liste_oppsett %}{% if ml %}{{ min_liste(ml) }}{% else %}<p class="min-liste-linje">{{ boersdagen.min_liste }} <span class="merke-app">Skrevet av appen.</span></p>{% endif %}{% endif %}
       {% else %}
         {#- Story 3.7 (tillegg 1): en dag uten modell lenker til installasjonen. #}
         <p class="uten">{{ boersdagen.uten }}{% if boersdagen.lenke %} <a href="{{ ki_teksten_url }}">Slik slår du den på</a>{% endif %}</p>
