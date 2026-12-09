@@ -2,7 +2,7 @@
 title: 'Story 8.37c: Omvisningen'
 type: 'feature'
 created: '2026-12-08'
-updated: '2026-12-09T03:51'
+updated: '2026-12-09T11:15'
 status: 'in-progress'
 route: 'dispatch'
 baseline_commit: '11bdff84'
@@ -1190,6 +1190,44 @@ R4 (G11 gir to felt samtidig i steg 3), R5 («Følg» i steg 27 eller 28 går
 til `/folg?kode=…`, og omvisningen fortsetter der). R6 (`valg.FULL` i både
 steg 27 og 28) er gruppens tekst og står. AKF6 hører til R3 og venter.
 
+*Rettet 2026-12-09 (`date`):* gruppen svarte 09.12 kl. 11:12 på R1–R6, alle
+etter rådets anbefaling. Svarene står her, ved hver R:
+
+- **R1:** *Svar 09.12 kl. 11:12 (gruppens svar, rådet anbefalte det):* setningsdelene settes tilbake i
+  PR 2 som på `5289446e`, og resten av `docs/` sjekkes for flere tap.
+- **R2:** *Svar 09.12 kl. 11:12 (gruppens svar, rådet anbefalte det):* G14 godtas som bygget: et
+  panel som alt er åpent, står til venstre i steg 26, og boksen står på samme
+  sted i alle steg. Svarlinja ved G14 får en Rettet-linje, og testen prøves
+  med «Lukk» og «Neste».
+- **R3:** *Svar 09.12 kl. 11:12 (gruppens svar, rådet anbefalte det):* velgeren blir
+  `1:#foelgbare .utenformerke` igjen, og rullingen fra G2 tar den inn. En
+  liten ring som ikke kommer i vinduet sammen med ankeret, tegnes ikke
+  (spørsmål 10). Regelen gjelder også ECH4, og `xfail` tas bort. AKF6 følger
+  R3.
+- **R4:** *Svar 09.12 kl. 11:12 (gruppens svar, rådet anbefalte det):* i steg 3 med «Mine notater» åpent
+  til høyre står panelet til venstre, som i steg 26, og hjelpen over det, så
+  siden gir plass til ett felt. Med test ved 1056 og 1366 px.
+- **R5:** *Svar 09.12 kl. 11:12 (gruppens svar, rådet anbefalte det):* `sammeAdresse` godtar `/folg` bare
+  uten `kode=` og `bytt=`; ellers lukkes omvisningen stille, som ved en
+  lenke. Med test.
+- **R6:** *Svar 09.12 kl. 11:12 (gruppens svar, rådet anbefalte det):* når lista er full, tas avsnittet
+  `valg.FULL` ut av steg 27, fordi steg 28 har raden. Ingen ny tekst.
+- **Ordene i et bytte** i steg 28, «Bytt inn – legger aksjen til i stedet
+  for den du bytter ut», er godkjent i samme svar.
+
+På grenen for PR 1, der koden for ringene og steg 3 står:
+
+- **R3:** `tegnRingene` i `hjelp.js` tegner ikke en liten ring som står
+  utenfor vinduet etter rullingen. `test_ringene_og_knappene` krever at ingen
+  liten ring i demoen faller utenfor ved 1366×768 og 1920×1080, og `xfail`
+  er tatt bort fra testen ved 390 px (ECH4). Velgeren i steg 28 og testene
+  for den står i PR 2.
+- **R4:** klassen `omvisning-hjelpen` i steg 3 legger nå panelet til venstre
+  og hjelpen over det (`stil.css`), uten å endre brukerens valg. Testen
+  måler ved 1056 og 1366 px at hjelpen og panelet står til venstre, at
+  siden gir plass til ett felt (432 px), og at panelet står til høyre igjen
+  etter steget.
+
 ### De lave (stående regel 08.12 kl. 21:43)
 
 *Svar: stående regel 08.12 kl. 21:43:* forslaget bygges. På grenen for PR 1:
@@ -1215,7 +1253,8 @@ steg 27 og 28) er gruppens tekst og står. AKF6 hører til R3 og venter.
 - **ECH4:** testen for ringene i vinduet kjøres også ved 390 × 844 for alle
   delene. På aksjesiden står en liten ring i steg 14 under vinduet. Rettingen
   er regelen i R3, så den delen er merket som ventende (`xfail`, strict) til
-  gruppen har svart.
+  gruppen har svart. *Rettet 2026-12-09:* `xfail` er tatt bort etter svaret
+  kl. 11:12 på R3.
 - **ECH5:** et steg som manglet, men finnes nå, tas ut av lista over stegene
   som mangler (`OMVISNING.oppdaterMangler`), så telleren aldri viser «Steg 0
   av N».
