@@ -6357,3 +6357,19 @@ Som **gruppe som leser CI for main** vil vi at jobben for dobbeltklikket på mac
 **Avhenger av:** 3.5a. **Én økt:** ja.
 
 *Lagt til 2026-12-05:* 9.33 er flettet. PR #194 er squash-flettet i `373a5697` 05.12 kl. 15:18, låst til head-en `db3e9221`, etter at brukertest 2 var tatt, som beskjeden 04.12 kl. 23:03 i `docs/ai-prompts/2026-12-05.md` sier. CI var grønn i alle fire jobbene (run 47446989826), med 6974 bestått og 101 hoppet over i jobben `pytest`. Gjennomgangen med fire roller hadde 1 på middels, som er rettet. Om grensen teller tiden i køen, er ikke bevist: punktet om den første macOS-jobben som står i kø over 15 minutter, står åpent i «Kontroll».
+
+### Story 9.34: README-en etter prøven 07.12
+
+*Lagt til 2026-12-09, etter gruppens svar kl. 20:50, steg 3; rådet anbefalte det.* README-storyen fra rekkefølgen 08.12 kl. 17:44 og 21:43. Spesifikasjonen står i `_bmad-output/implementation-artifacts/spec-9-34-readme-etter-proeven.md`.
+
+Som **faglærer som åpner README-en** vil jeg se demoen, den ekte versjonen, snarveien og Docker i hvert sitt korte avsnitt, så jeg vet hva jeg skal dobbeltklikke og hva den ekte versjonen trenger.
+
+**Oppfyller:** gruppens svar 09.12 kl. 20:50 og teksten godkjent 09.12 kl. 00:22, og den delen av «Det som følger» etter README-prøven 07.12 (`docs/kvalitetssikring.md` §9) som er tekst · **Begrenses av:** regel 3, 13 og 19; ingen kode i `src/` eller `start/`
+
+**Kontroll — hva testen ser etter:**
+- «Til faglærer» har de fire avsnittene «Demoen», «Den ekte versjonen», «Snarvei» og «Med Docker Desktop» i den rekkefølgen, og så punktene «Testene», «Dokumentene» og «Prosessen og KI-bruken»
+- Brukertestene er lenket under «Prosessen og KI-bruken»
+- Kommandoene for Docker, som ikke lenger står i README-en, står i `docs/installasjon.md`
+- **Ville feilet hvis:** et avsnitt manglet eller sto i en annen rekkefølge, en lenke fra før falt ut uten grunn, eller «docker compose» sto igjen i README-en
+
+**Avhenger av:** 9.32. **Én økt:** ja.

@@ -31,7 +31,7 @@
 # Rettet 2026-11-09 (gruppens svar 08.11 kl. 22:14): avgjoerelser som staar som en persons, som
 # «Marians beslutning», var gruppens, og svaret ble gitt i oekta for gruppen.
 generated: 09-24-2026 19:26
-last_updated: 09-12-2026 19:43
+last_updated: 09-12-2026 20:58
 project: G74-lund-osen
 project_key: NOKEY
 tracking_system: file-system
@@ -342,6 +342,10 @@ development_status:
   # Story 9.33 (2026-12-05, gruppens svar 04.12 kl. 23:02 og 23:40): jobben for dobbeltklikket i CI taaler koen for macOS.
   # 2026-12-05: flettet i 373a5697 etter brukertest 2.
   9-33-grensen-for-macos-jobben: done
+  # Story 9.34 (2026-12-09, gruppens svar kl. 20:50, steg 3): README-storyen. «Til faglaerer» faar teksten
+  # gruppen godkjente 09.12 kl. 00:22, og brukertestene lenkes under «Prosessen og KI-bruken». Ført i vinduet,
+  # ikke av en byggeagent. Det som krever kode etter README-proeven 07.12, legges fram for gruppen.
+  9-34-readme-etter-proeven: review
   epic-9-retrospective: optional
 
   epic-10: in-progress
