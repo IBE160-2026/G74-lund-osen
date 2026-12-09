@@ -1663,10 +1663,12 @@ class TestReadmenSierAtV1ErFerdig:
         assert _tabellraden("Endringer i lista") == [
             "Endringer i lista",
             "Tas ikke i bruk, fordi demoen ikke henter",
-            "Tas i bruk ved hentingen etter kl. 22",
+            # Story 8.38 (AK20): som den gule boksen.
+            "Venter på hentingen etter kl. 22",
         ]
         index = (ROT / "src" / "templates" / "index.html").read_text(encoding="utf-8")
-        assert "Demoen henter ikke, så {{" in index and "ikke i bruk her." in index
+        # Story 8.38 (AK20): «(Demoen henter ikke.)» til slutt i den gule boksen.
+        assert "(Demoen henter ikke.)" in index
 
     def test_ingen_linje_sier_under_utvikling(self):
         """Ville feilet hvis README-en noe sted sa at appen eller prosjektet er
@@ -1727,7 +1729,7 @@ class TestTabellenOmForskjellene:
         """Ville feilet hvis raden sa at demoen tar endringer i bruk."""
         _, demoen, ekte = _tabellraden("Endringer i lista")
         assert demoen == "Tas ikke i bruk, fordi demoen ikke henter"
-        assert ekte == "Tas i bruk ved hentingen etter kl. 22"
+        assert ekte == "Venter på hentingen etter kl. 22"
 
     def test_notatene(self):
         """Ville feilet hvis startskriptene ikke lenger lagde demobasen på
