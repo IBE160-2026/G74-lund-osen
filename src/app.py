@@ -638,7 +638,12 @@ def _lista_er_full() -> bool:
     if request.endpoint not in _RUTER_MED_BASE:
         return False
     egne = _egne()
-    return bool(egne and egne["full"])
+    if not (egne and egne["full"]):
+        return False
+    # Svaret 09.12 kl. 01:35 på G15: et bytte tar ingen ny plass, så radene på
+    # «Følg en aksje» sier «Bytt inn», ikke «Lista er full» (folg.html).
+    bytt = (request.args.get("bytt") or "").strip().upper()
+    return not (request.endpoint == "folg_side" and bytt in {a.symbol for a in egne["lista"]})
 
 
 # Story 8.37c: rutene som har steg i omvisningen, utenom oversikten, Min liste,

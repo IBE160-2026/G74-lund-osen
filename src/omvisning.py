@@ -765,7 +765,7 @@ def _innhold(
     if nr == 22:
         return Markup("").join(
             [
-                avsnitt("Hele lista på ett blikk. Hvilke bransjer steg, og hvilke falt? Det står i overskriften."),
+                avsnitt("Hele lista på ett blikk. Hvilke bransjer steg, og hvilke falt? Det står over hver bransje."),
                 rader(
                     rad(
                         Markup('<span class="omvisning-rute"></span><span class="omvisning-rute ned"></span>'),
@@ -883,7 +883,12 @@ def _innhold(
             [
                 avsnitt(f"Lista viser {lista}, mest omsatt først."),
                 rader(
-                    rad(merke("Følg", "knapp omvisning-knapp"), "legger aksjen til"),
+                    # Svaret 09.12 kl. 01:35 på G15: med full liste står «Lista
+                    # er full» på radene i stedet for «Følg», med teksten siden
+                    # viser.
+                    rad(merke("Lista er full", "lista-full"), FULL)
+                    if full
+                    else rad(merke("Følg", "knapp omvisning-knapp"), "legger aksjen til"),
                     rad(merke("Venter på henting"), venter),
                     rad(
                         merke("Utenfor målingen", "utenformerke"),
@@ -1069,7 +1074,11 @@ def _alle_stegene(eksempel: Eksempel | None) -> list[dict]:
             "folg",
             "Følg en aksje med ett trykk",
             anker=["#alle-tittel", "#foelgbare tr:nth-child(-n+3)"],
-            ringer=["1:#foelgbare a.knapp", "1:#foelgbare .lista-full", "1:#foelgbare .utenformerke"],
+            ringer=[
+                "1:#foelgbare a.knapp",
+                "1:#foelgbare .lista-full",
+                "1:#foelgbare tr:nth-child(-n+3) .utenformerke",
+            ],
             adresse="/folg",
         ),
         _steg(

@@ -856,23 +856,33 @@ if (typeof module === "object" && module.exports) {
     const panel = document.getElementById("notatpanel");
     const knappen = document.getElementById("notatknapp");
     const bred = window.matchMedia("(min-width: 1056px)").matches;
-    if (!panel || !knappen || !bred || !panel.hidden) return;
+    if (!panel || !knappen || !bred) return;
     panelet = {
       panel,
       venstre: rot.classList.contains("panel-venstre"),
       aapent: les("localStorage", NOTATPANEL.AAPENT),
       siden: les("localStorage", NOTATPANEL.SIDEN),
+      // Svaret 09.12 kl. 01:35 på G14: et panel som alt er åpent, ringes og
+      // flyttes til venstre som ellers, så boksen ikke dekker det, og står
+      // åpent etter steget.
+      varAapent: !panel.hidden,
     };
     rot.classList.add("panel-venstre");
     const flytt = panel.querySelector("button.panelflytt");
     if (flytt) flytt.textContent = NOTATPANEL.flyttTekst(true);
+    if (panelet.varAapent) return;
     knappen.click();
+    // G13: panelskriptet lagrer «åpent» når knappen trykkes. Det gamle valget
+    // skrives tilbake med en gang, så en ny lasting, en lenke eller Tilbake i
+    // steg 26 ikke lar panelet stå åpent etterpå.
+    skriv("localStorage", NOTATPANEL.AAPENT, panelet.aapent);
   }
   function lukkPanelet() {
     if (!panelet) return;
     const { panel, venstre, aapent, siden } = panelet;
+    const varAapent = panelet.varAapent;
     panelet = null;
-    if (!panel.hidden) {
+    if (!panel.hidden && !varAapent) {
       const lukk = panel.querySelector("button.panellukk");
       if (lukk) lukk.click();
     }
