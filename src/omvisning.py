@@ -278,7 +278,9 @@ def summen(v: Vurdering, r: Retningsvisning, p: Parametre) -> Markup:
         deler.append(f"{_UVANLIG[slo[0]]} var uvanlig.")
     if v.styrke >= p.terskel:
         deler.append("Derfor skiller den seg ut.")
-    deler.append("Signalet sier ikke hva du bør gjøre: det må du vurdere selv.")
+    # Gruppens svar 09.12 kl. 11:20: «kjøpe eller selge» står, med «ikke» foran
+    # i samme setning.
+    deler.append("Signalet sier ikke om det er tid for å kjøpe eller selge: det må du vurdere selv.")
     return Markup(" ").join(deler)
 
 

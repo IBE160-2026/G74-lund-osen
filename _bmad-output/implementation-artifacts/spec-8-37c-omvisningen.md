@@ -2,7 +2,7 @@
 title: 'Story 8.37c: Omvisningen'
 type: 'feature'
 created: '2026-12-08'
-updated: '2026-12-09T04:09'
+updated: '2026-12-09T11:19'
 status: 'in-progress'
 route: 'dispatch'
 baseline_commit: '11bdff84'
@@ -617,7 +617,7 @@ nye.
 | Steg | Låst tekst | Ny tekst |
 |---|---|---|
 | 2 | «Derfor er den verdt å se nærmere på: når flere sjekker …» | «Derfor skiller den seg ut: når flere sjekker …» (resten som før) |
-| 14 | «Derfor er den verdt å følge med på. Om det er tid for å kjøpe eller selge, sier ikke signalet: det må du vurdere selv.» | «Derfor skiller den seg ut. Signalet sier ikke hva du bør gjøre: det må du vurdere selv.» |
+| 14 | «Derfor er den verdt å følge med på. Om det er tid for å kjøpe eller selge, sier ikke signalet: det må du vurdere selv.» | «Derfor skiller den seg ut. Signalet sier ikke om det er tid for å kjøpe eller selge: det må du vurdere selv.» *Rettet 2026-12-09 (gruppens svar kl. 11:20):* var «Signalet sier ikke hva du bør gjøre: det må du vurdere selv.» |
 | 15 | «Hold musa over grafen for tallene hver dag.» | «Før musa over grafen for å se tallene hver dag.» Funnet ved byggingen: «hold» står på rådlista (`RAAD` i `ki_kontroll.py`, «hold(?:e\|er)?\b»). *Rettet 2026-12-09 (gruppens svar kl. 01:35 på G7):* var «Pek på grafen med musa for tallene hver dag.» |
 | 17 | «Gul kant: dagen skilte seg ut.» | «Gul kant: 3 av 3 den dagen.» *Lagt til 2026-12-09 (gruppens svar kl. 01:35 på G5):* kanten står bare ved 3 av 3. |
 | 20 | eksempelteksten «Skilte seg ikke ut, men vil følge med.» | står som gruppen skrev. *Rettet 2026-12-09 ved byggingen:* rådordtesten fra 9.12 stopper den ikke, fordi «ikke» står foran i samme setning, så spørsmål 1 tok den med ved en feil. Gruppens svar 09.12 kl. 01:35 på G6: står, fordi det er brukerens egne ord i et notat. |
@@ -664,7 +664,9 @@ setningene de låste.
   2: «[A] og [B] var uvanlige på samme dag.» · 1: «[A] var uvanlig.» (A og B
   er «Kursen over tid», «Dagen» og «Handelen» etter sjekken) · 0: ingen
   setning. Ved 2 eller 3 av 3: «Derfor skiller den seg ut.» Alltid: «Signalet
-  sier ikke hva du bør gjøre: det må du vurdere selv.»
+  sier ikke om det er tid for å kjøpe eller selge: det må du vurdere selv.»
+  (*Rettet 2026-12-09, gruppens svar kl. 11:20:* var «Signalet sier ikke hva
+  du bør gjøre: det må du vurdere selv.»)
 - Er den øverste aksjen uten vurdering, brukes den første med vurdering i
   tabellen. Finnes ingen, hoppes steg 2, 13 og 14 over.
 
@@ -697,6 +699,7 @@ Der det var usikkert om et spørsmål var lavt, står det som middels.
    testen for setningene gruppen har godkjent, men det svekker testen for
    NFR-06.
    *Svar 08.12 kl. 22:20 (gruppens svar, rådet anbefalte det):* nye ord. Meningen i steg 14 beholdes («Signalet sier ikke hva du bør gjøre: det må du vurdere selv.»). Knappenavnet «Lagre og følg med» godtas som merke i boksen. De nye ordene står samlet i «Til gruppen før flettingen» og vises gruppen før flettingen. Omvisningen sjekkes med reglene fra 9.12, fordi den låste teksten i steg 1, 2, 14 og 28 har ord som den strengere lista stopper også der ingenting er et råd.
+   *Svar 09.12 kl. 11:20 (gruppens svar, rådet anbefalte det):* den siste setningen i steg 14 blir «Signalet sier ikke om det er tid for å kjøpe eller selge: det må du vurdere selv.» Gruppen beholder «kjøpe eller selge», og «ikke» står nå foran i samme setning, så rådordtesten fra 9.12 stopper den ikke. «Derfor skiller den seg ut.» står foran som før ved 2 eller 3 av 3. Setningen i steg 2 («Signalet sier hva som skjedde, ikke hva du bør gjøre.») er ikke endret.
 
 2. **Steg 2, 13 og 14 når den øverste aksjen ikke har 3 av 3 i samme
    retning. (middels)** Delene sier «Mangler et tall, faller linja bort» og
@@ -1365,6 +1368,44 @@ R4 (G11 gir to felt samtidig i steg 3), R5 («Følg» i steg 27 eller 28 går
 til `/folg?kode=…`, og omvisningen fortsetter der). R6 (`valg.FULL` i både
 steg 27 og 28) er gruppens tekst og står. AKF6 hører til R3 og venter.
 
+*Rettet 2026-12-09 (`date`):* gruppen svarte 09.12 kl. 11:12 på R1–R6, alle
+etter rådets anbefaling. Svarene står her, ved hver R:
+
+- **R1:** *Svar 09.12 kl. 11:12 (gruppens svar, rådet anbefalte det):* setningsdelene settes tilbake i
+  PR 2 som på `5289446e`, og resten av `docs/` sjekkes for flere tap.
+- **R2:** *Svar 09.12 kl. 11:12 (gruppens svar, rådet anbefalte det):* G14 godtas som bygget: et
+  panel som alt er åpent, står til venstre i steg 26, og boksen står på samme
+  sted i alle steg. Svarlinja ved G14 får en Rettet-linje, og testen prøves
+  med «Lukk» og «Neste».
+- **R3:** *Svar 09.12 kl. 11:12 (gruppens svar, rådet anbefalte det):* velgeren blir
+  `1:#foelgbare .utenformerke` igjen, og rullingen fra G2 tar den inn. En
+  liten ring som ikke kommer i vinduet sammen med ankeret, tegnes ikke
+  (spørsmål 10). Regelen gjelder også ECH4, og `xfail` tas bort. AKF6 følger
+  R3.
+- **R4:** *Svar 09.12 kl. 11:12 (gruppens svar, rådet anbefalte det):* i steg 3 med «Mine notater» åpent
+  til høyre står panelet til venstre, som i steg 26, og hjelpen over det, så
+  siden gir plass til ett felt. Med test ved 1056 og 1366 px.
+- **R5:** *Svar 09.12 kl. 11:12 (gruppens svar, rådet anbefalte det):* `sammeAdresse` godtar `/folg` bare
+  uten `kode=` og `bytt=`; ellers lukkes omvisningen stille, som ved en
+  lenke. Med test.
+- **R6:** *Svar 09.12 kl. 11:12 (gruppens svar, rådet anbefalte det):* når lista er full, tas avsnittet
+  `valg.FULL` ut av steg 27, fordi steg 28 har raden. Ingen ny tekst.
+- **Ordene i et bytte** i steg 28, «Bytt inn – legger aksjen til i stedet
+  for den du bytter ut», er godkjent i samme svar.
+
+På grenen for PR 1, der koden for ringene og steg 3 står:
+
+- **R3:** `tegnRingene` i `hjelp.js` tegner ikke en liten ring som står
+  utenfor vinduet etter rullingen. `test_ringene_og_knappene` krever at ingen
+  liten ring i demoen faller utenfor ved 1366×768 og 1920×1080, og `xfail`
+  er tatt bort fra testen ved 390 px (ECH4). Velgeren i steg 28 og testene
+  for den står i PR 2.
+- **R4:** klassen `omvisning-hjelpen` i steg 3 legger nå panelet til venstre
+  og hjelpen over det (`stil.css`), uten å endre brukerens valg. Testen
+  måler ved 1056 og 1366 px at hjelpen og panelet står til venstre, at
+  siden gir plass til ett felt (432 px), og at panelet står til høyre igjen
+  etter steget.
+
 ### De lave (stående regel 08.12 kl. 21:43)
 
 *Svar: stående regel 08.12 kl. 21:43:* forslaget bygges. På grenen for PR 1:
@@ -1390,7 +1431,8 @@ steg 27 og 28) er gruppens tekst og står. AKF6 hører til R3 og venter.
 - **ECH4:** testen for ringene i vinduet kjøres også ved 390 × 844 for alle
   delene. På aksjesiden står en liten ring i steg 14 under vinduet. Rettingen
   er regelen i R3, så den delen er merket som ventende (`xfail`, strict) til
-  gruppen har svart.
+  gruppen har svart. *Rettet 2026-12-09:* `xfail` er tatt bort etter svaret
+  kl. 11:12 på R3.
 - **ECH5:** et steg som manglet, men finnes nå, tas ut av lista over stegene
   som mangler (`OMVISNING.oppdaterMangler`), så telleren aldri viser «Steg 0
   av N».

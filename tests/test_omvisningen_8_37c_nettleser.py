@@ -123,7 +123,9 @@ SKRIPTET = """
         const under = m[2] < b.right && m[3] > b.left && m[0] < b.bottom && m[1] > b.top;
         // Steg 3 ringer bare spørsmålstegnene som står fritt i vinduet (del 1).
         if (s.handling === "hjelpen" && (m[0] < 0 || m[1] > innerHeight || under)) continue;
-        ut.push({m, under});
+        // Svaret 09.12 kl. 11:12 på R3: utenfor vinduet etter rullingen.
+        const ute = !under && (m[0] < 0 || m[1] > innerHeight);
+        ut.push({m, under, ute});
       }
     }
     return ut;
@@ -237,6 +239,10 @@ def test_ringene_og_knappene(klient, tmp_path, bredde, hoeyde, delen):  # noqa: 
         # manglet uten at boksen dekket den, eller boksen dekket en ring i et
         # annet steg eller ved 1080 px.
         under = [m for m in s["maal"] if m["under"]]
+        # R3: en liten ring som ikke kommer i vinduet, tegnes ikke; i demoen
+        # ved disse størrelsene kommer alle med.
+        ute = [m for m in s["maal"] if m["ute"]]
+        assert not ute, (nr, "liten ring utenfor vinduet", ute)
         assert len(s["smaa"]) == len(s["maal"]) - len(under), (nr, len(s["smaa"]), s["maal"])
         assert len(under) <= FAAR_IKKE_PLASS.get(hoeyde, {}).get(nr, 0), (nr, "ring som ikke får plass", under)
         for ring in s["store"]:

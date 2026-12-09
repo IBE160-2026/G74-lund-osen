@@ -317,22 +317,30 @@ def test_g9_ingen_sidelengs_rulling_ved_390_px(klient, tmp_path, delen):  # noqa
                 assert venstre >= tabellen[0] - 8.5 and hoeyre <= tabellen[1] + 8.5, (tittel, venstre, hoeyre, tabellen)
 
 
-def test_g11_steg_3_til_venstre_med_panelet_aapent(klient, tmp_path):  # noqa: F811
-    """Svaret på G11 (ECH4): ville feilet hvis hjelpen i steg 3 sto til høyre
-    over «Mine notater» når panelet er åpent til høyre, eller panelet ble
-    endret av steget."""
+@pytest.mark.parametrize("bredde", [1056, 1366])
+def test_g11_og_r4_steg_3_med_panelet_aapent(klient, tmp_path, bredde):  # noqa: F811
+    """Svaret på G11 (ECH4) og svaret 09.12 kl. 11:12 på R4 (BL1, ECH6): ville
+    feilet hvis hjelpen i steg 3 sto til høyre over «Mine notater», hvis siden
+    ga plass til to felt (hjelpen og panelet), eller hvis panelet ikke sto til
+    venstre under hjelpen i steget og til høyre igjen etterpå."""
     html = klient.get("/").data.decode("utf-8")
     i = _indeksen(html, 3)
     skriptet = """
       await vent(80);
-      const felt = document.querySelector(".hjelpevindu:popover-open");
-      const rute = felt ? felt.getBoundingClientRect() : null;
-      const i_steget = {hjelp: felt ? felt.id : null, hoeyre: rute ? rute.right : null, bredde: innerWidth,
-                        panelet: document.documentElement.classList.contains("notatpanel-aapent")};
+      const maal = () => {
+        const felt = document.querySelector(".hjelpevindu:popover-open");
+        const panel = document.getElementById("notatpanel");
+        const st = getComputedStyle(document.body);
+        const p = panel.getBoundingClientRect();
+        return {hjelp: felt ? felt.id : null, hjelpHoeyre: felt ? felt.getBoundingClientRect().right : null,
+                panelVenstre: p.left, panelHoeyre: p.right, panelet: !panel.hidden,
+                plass: parseFloat(st.paddingLeft) + parseFloat(st.paddingRight), bredde: innerWidth,
+                hoved: document.querySelector("main").getBoundingClientRect().width};
+      };
+      const i_steget = maal();
       document.querySelector(".omvisning .omvisning-neste").click();
       await vent(80);
-      ferdig({i_steget, etter: {hjelp: document.querySelector(".hjelpevindu:popover-open") ? "åpen" : null,
-              panelet: document.documentElement.classList.contains("notatpanel-aapent"),
+      ferdig({i_steget, etter: {...maal(),
               lagret: [localStorage.getItem("ose-notatpanel"), localStorage.getItem("ose-notatpanel-side")]}});
     """
     foer = _foer(
@@ -340,10 +348,15 @@ def test_g11_steg_3_til_venstre_med_panelet_aapent(klient, tmp_path):  # noqa: F
         steget=i,
         ekstra="localStorage.setItem('ose-notatpanel', 'ja'); localStorage.setItem('ose-notatpanel-side', 'hoeyre');",
     )
-    r = _kjoer(html, tmp_path, BREDDE, HOEYDE, skriptet, foer)
-    assert r["i_steget"]["hjelp"] == "hjelp-signalstyrke" and r["i_steget"]["panelet"] is True, r
-    assert r["i_steget"]["hoeyre"] <= r["i_steget"]["bredde"] / 2, r
-    assert r["etter"] == {"hjelp": None, "panelet": True, "lagret": ["ja", "hoeyre"]}, r
+    r = _kjoer(html, tmp_path, bredde, HOEYDE, skriptet, foer)
+    s, e = r["i_steget"], r["etter"]
+    assert s["hjelp"] == "hjelp-signalstyrke" and s["panelet"] is True, r
+    # Hjelpen og panelet står begge til venstre, hjelpen over panelet.
+    assert s["hjelpHoeyre"] <= s["bredde"] / 2 and s["panelHoeyre"] <= s["bredde"] / 2, r
+    # Plass til ett felt (432 px), så hovedfeltet har resten av bredden.
+    assert s["plass"] == 432 and s["hoved"] >= s["bredde"] - 432 - 1 - 32, r
+    assert e["hjelp"] is None and e["panelet"] is True and e["panelHoeyre"] >= e["bredde"] - 17, r
+    assert e["lagret"] == ["ja", "hoeyre"], r
 
 
 # Merkene i boksen som demoen ikke har noe å fylle med, så raden faller bort
@@ -529,15 +542,9 @@ def test_g19_ringene_paa_folg_i_den_ekte_versjonen(ekte, tmp_path, bredde, hoeyd
         assert len(s["smaa"]) == len([m for m in s["maal"] if not m["under"]]), s
 
 
-# Aksjesiden (steg 13–18) ved 390 px: i steg 14 står en liten ring under
-# vinduet. Rettingen er regelen i R3 (en liten ring utenfor vinduet tegnes
-# ikke), som venter på gruppens svar. strict: testen feiler når det er rettet.
-R3_VENTER = pytest.mark.xfail(strict=True, reason="R3: en liten ring utenfor vinduet ved 390 px, venter på gruppen")
-
-
-@pytest.mark.parametrize(
-    "delen", [pytest.param(d, marks=R3_VENTER) if DELENE[d][1][0] == 13 else d for d in range(len(DELENE))]
-)
+# Svaret 09.12 kl. 11:12 på R3: en liten ring som ikke kommer i vinduet, tegnes
+# ikke, så aksjesiden ved 390 px (steg 14) er ikke lenger et unntak.
+@pytest.mark.parametrize("delen", range(len(DELENE)))
 def test_ech4_de_smaa_ringene_staar_i_vinduet_ved_390_px(klient, tmp_path, delen):  # noqa: F811
     """Gjennomgangen av rettingene (ECH4), G2 ved 390 × 844: ville feilet
     hvis en liten ring sto utenfor vinduet eller under boksen etter
