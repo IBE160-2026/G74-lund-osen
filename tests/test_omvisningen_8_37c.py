@@ -287,7 +287,8 @@ ORDRETT = {
         "Øverst står siden du kom fra, for eksempel ‹ Markedsoversikt eller ‹ Børsometer. Trykk der for å gå tilbake."
     ],
     22: [
-        "Hele lista på ett blikk. Hvilke bransjer steg, og hvilke falt? Det står i overskriften.",
+        # Svaret 09.12 kl. 01:35 på G16.
+        "Hele lista på ett blikk. Hvilke bransjer steg, og hvilke falt? Det står over hver bransje.",
         "under: én rute per aksje, samlet etter bransje",
         "Mål mot børsen: slo aksjene hovedindeksen?",
         "Slik leser du børsometeret: fargene, rammene og størrelsen. Neste steg viser dem på kartet.",
@@ -326,7 +327,9 @@ ORDRETT = {
     ],
     28: [
         "Lista viser alle demoselskapene du kan følge, mest omsatt først.",
-        "legger aksjen til",
+        # Svaret 09.12 kl. 01:35 på G15: demolista er full, så raden er «Lista
+        # er full» med teksten siden viser.
+        "Lista er full Appen følger 18 aksjer, som er taket.",
         # TH9 og AKF9: demoteksten for «Venter på henting».
         "Venter på henting demoen henter ikke, så den blir stående",
         "handles lite, under 32 MNOK om dagen. Du kan følge den, men sjekkene er ikke prøvd ut på så lite handel",

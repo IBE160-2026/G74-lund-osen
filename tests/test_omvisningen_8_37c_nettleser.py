@@ -108,6 +108,9 @@ SKRIPTET = """
     const ut = [];
     for (const v0 of s.ringer || []) {
       let v = v0.startsWith("1:") ? v0.slice(2) : v0;
+      // Steg 23 ringer ruta til aksjen i eksempelet ({symbol}).
+      const symbol = (sessionStorage.getItem("ose-omvisning-aksje") || "").replace("/aksje/", "");
+      v = v.split("{symbol}").join(symbol);
       const strek = v.startsWith("strek:");
       if (strek) v = v.slice(6);
       let el = Array.from(document.querySelectorAll(v)).filter((e) => e.getClientRects().length);

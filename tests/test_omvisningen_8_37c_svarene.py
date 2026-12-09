@@ -145,3 +145,51 @@ class TestSkriptetMedNode:
             ("min_liste", "/"),
         ):
             assert self._kjoer(f"o.startHer({json.dumps(side)}, {json.dumps(her)})") is False, (side, her)
+
+
+class TestPR2:
+    """Svarene kl. 01:35 på G15, G16, G19 og G20 (TH6) i gjennomgangen av PR 2."""
+
+    def test_g15_full_liste_i_steg_28(self, klient):  # noqa: F811
+        """Ville feilet hvis steg 28 med full liste sa «Følg – legger aksjen
+        til», eller ikke forklarte «Lista er full» med teksten siden viser."""
+        import valg
+
+        html_ = steget(klient.get("/folg").data.decode("utf-8"), 28)["html"]
+        assert '<span class="lista-full">Lista er full</span>' in html_ and valg.FULL in tekst(html_)
+        assert "legger aksjen til" not in html_
+
+    def test_g20_th6_ikke_full_gjennom_appen(self, klient):  # noqa: F811
+        """G20 (TH6): ville feilet hvis steg 27 og 28 hadde teksten om full
+        liste etter at en aksje er fjernet, gjennom appen."""
+        import valg
+
+        svar = klient.post("/fjern", data={"symbol": "HAVR", "tilbake": "oversikten"})
+        assert svar.status_code == 303 and "feil=" not in svar.headers["Location"]
+        side = klient.get("/folg").data.decode("utf-8")
+        assert valg.FULL not in tekst(steget(side, 27)["html"])
+        tjueaatte = steget(side, 28)["html"]
+        assert valg.FULL not in tekst(tjueaatte) and "legger aksjen til" in tjueaatte
+
+    def test_g16_over_hver_bransje(self):
+        """Ville feilet hvis steg 22 sa at bransjene står i overskriften."""
+        tjueto = tekst(omvisning._innhold(22, STANDARD, True, None, 2026, 15))
+        assert "Det står over hver bransje." in tjueto and "overskriften" not in tjueto
+
+    def test_g19_utenfor_maalingen_bare_i_de_oeverste_radene(self):
+        """Ville feilet hvis den lille ringen i steg 28 gikk rundt det første
+        «Utenfor målingen» lenger ned enn radene steget ringer."""
+        steg = next(s for s in omvisning.omvisningen(demo=True) if s["nr"] == 28)
+        assert "1:#foelgbare tr:nth-child(-n+3) .utenformerke" in steg["ringer"]
+        assert "#foelgbare tr:nth-child(-n+3)" in steg["anker"]
+
+    def test_g15_et_bytte_er_ikke_full_liste(self, klient):  # noqa: F811
+        """Svaret på G15: i et bytte sier radene «Bytt inn», ikke «Lista er
+        full». Ville feilet hvis steg 27 eller 28 hadde teksten om full liste
+        på /folg?bytt=."""
+        import valg
+
+        side = klient.get("/folg?bytt=HAVR").data.decode("utf-8")
+        for nr in (27, 28):
+            html_ = steget(side, nr)["html"]
+            assert valg.FULL not in tekst(html_) and "Lista er full" not in html_, nr
