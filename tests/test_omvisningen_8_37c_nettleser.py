@@ -339,17 +339,18 @@ def test_boksen_ved_390_px(klient, tmp_path, delen):  # noqa: F811
         assert s["neste"][0] >= 0 and s["neste"][1] >= 0, s
 
 
+@pytest.mark.parametrize("aapen", [False, True])
 @pytest.mark.parametrize(("bredde", "hoeyde"), STOERRELSENE)
-def test_steg_24_aapner_og_lukker_tabellen_brukeren_har_lukket(klient, tmp_path, bredde, hoeyde):  # noqa: F811
+def test_steg_24_aapner_og_lukker_tabellen_brukeren_har_lukket(klient, tmp_path, bredde, hoeyde, aapen):  # noqa: F811
     """Gjennomgangen av PR 2 (AKF7a; akseptkriterium 14, spørsmål 11): ville
     feilet hvis steg 24 ikke åpnet tabellen brukeren har lukket, eller lot den
-    stå åpen etterpå."""
+    stå åpen etterpå. Gjennomgangen av rettingene (AKF7): ville også feilet
+    hvis steget lukket en tabell brukeren hadde åpen."""
     aksjen = dataene(klient.get("/").data.decode("utf-8"))["aksjen"]
-    html = (
-        klient.get("/boersometer")
-        .data.decode("utf-8")
-        .replace('<details class="tallene" open>', '<details class="tallene">')
-    )
+    html = klient.get("/boersometer").data.decode("utf-8")
+    assert '<details class="tallene" open>' in html
+    if not aapen:
+        html = html.replace('<details class="tallene" open>', '<details class="tallene">')
     steg = dataene(html)["steg"]
     i = next(j for j, s in enumerate(steg) if s["nr"] == 24)
     skriptet = """
@@ -361,7 +362,7 @@ def test_steg_24_aapner_og_lukker_tabellen_brukeren_har_lukket(klient, tmp_path,
       ferdig({i_steget, etter: d.open});
     """
     r = _kjoer(html, tmp_path, bredde, hoeyde, skriptet, _foer("/boersometer", i, aksjen))
-    assert r == {"i_steget": True, "etter": False}, r
+    assert r == {"i_steget": True, "etter": aapen}, r
 
 
 @pytest.mark.parametrize(("bredde", "hoeyde"), STOERRELSENE)

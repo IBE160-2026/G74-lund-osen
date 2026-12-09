@@ -1097,6 +1097,6 @@ class TestGjennomgangenAvPR2:
 
             g.basefeil = True
             # Svaret 09.12 kl. 01:35 på G1: en side som ikke får lest basen,
-            # har ingen omvisning i det hele tatt.
-            ut = app_modul._omvisningen()["omvisning"]
-            assert ut is None or ut["side"] == ""
+            # har ingen omvisning i det hele tatt (gjennomgangen av rettingene,
+            # AKF8 og TH6: bare det utfallet godtas).
+            assert app_modul._omvisningen()["omvisning"] is None

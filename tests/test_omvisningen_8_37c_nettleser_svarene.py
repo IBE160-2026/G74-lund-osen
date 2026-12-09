@@ -553,3 +553,36 @@ def test_ech4_de_smaa_ringene_staar_i_vinduet_ved_390_px(klient, tmp_path, delen
         for ring in s["smaa"]:
             assert -0.5 <= ring[0] and ring[1] <= s["hoeyde"] + 0.5, (s["tittel"], "utenfor vinduet", ring)
             assert ring[1] <= s["boks"][0] + 0.5, (s["tittel"], "under boksen", ring, s["boks"])
+
+
+@pytest.mark.parametrize("handling", ["Lukk", "Flytt"])
+def test_ech7_det_brukeren_gjoer_med_panelet_i_steg_26_staar(klient, tmp_path, handling):  # noqa: F811
+    """Gjennomgangen av rettingene (ECH7): ville feilet hvis valget brukeren
+    gjorde med panelet i steg 26 («Lukk» eller «Flytt» i panelet), ble skrevet
+    over med valget fra før steget når omvisningen gikk videre."""
+    html, foer = _panelsiden(klient, "ja", "hoeyre" if handling == "Lukk" else "venstre")
+    knappen = "button.panellukk" if handling == "Lukk" else "button.panelflytt"
+    gjoer = f'document.querySelector("#notatpanel {knappen}").click(); await vent(80); ' + LUKK
+    r = _kjoer(html, tmp_path, BREDDE, HOEYDE, PANELET.replace("HANDLING", gjoer), foer)
+    if handling == "Lukk":
+        assert (r["etter"]["aapent"], r["etter"]["lagret"]) == (False, [None, "hoeyre"]), r
+    else:
+        # Panelet sto til venstre fra før og i steget; «Flytt» der flytter det
+        # til høyre, og det valget står etter steget.
+        assert (r["etter"]["aapent"], r["etter"]["venstre"], r["etter"]["lagret"]) == (True, False, ["ja", "hoeyre"]), r
+
+
+def test_th5_symbolet_i_steg_23(klient, tmp_path):  # noqa: F811
+    """Gjennomgangen av rettingene (TH5): ville feilet hvis symbolet til
+    eksempelet ikke ble fylt inn i steg 23 («for eksempel , for å gå …»)."""
+    aksjen = dataene(klient.get("/").data.decode("utf-8"))["aksjen"]
+    html = klient.get("/boersometer").data.decode("utf-8")
+    skriptet = """
+      await vent(80);
+      const el = document.querySelector(".omvisning .omvisning-symbol");
+      ferdig({symbol: el ? el.textContent : null, tittel: document.querySelector(".omvisning h2").textContent});
+    """
+    r = _kjoer(
+        html, tmp_path, BREDDE, HOEYDE, skriptet, _foer("/boersometer", steget=_indeksen(html, 23), aksjen=aksjen)
+    )
+    assert r["symbol"] == aksjen.removeprefix("/aksje/"), r

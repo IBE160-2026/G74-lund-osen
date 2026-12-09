@@ -225,3 +225,24 @@ class TestPR2:
         for nr in (27, 28):
             html_ = steget(side, nr)["html"]
             assert valg.FULL not in tekst(html_) and "Lista er full" not in html_, nr
+
+
+class TestGjennomgangenAvRettingene:
+    """De lave fra gjennomgangen av rettingene som gjelder PR 2."""
+
+    def test_bl6_lista_er_full_i_boksen_som_i_appen(self):
+        """BL6: ville feilet hvis «Lista er full» i boksen sto i vanlig farge,
+        ikke dempet som i lista."""
+        stilen = (ROT / "src" / "static" / "stil.css").read_text(encoding="utf-8")
+        assert ".omvisning .lista-full { color: var(--dempet); white-space: nowrap; }" in stilen
+
+    def test_th8_steg_28_i_et_bytte_sier_bytt_inn(self, klient):  # noqa: F811
+        """TH8: ville feilet hvis steg 28 sa «Følg» på /folg?bytt=, der
+        knappen på radene heter «Bytt inn»."""
+        side = klient.get("/folg?bytt=HAVR").data.decode("utf-8")
+        assert ">Bytt inn</a>" in side
+        html_ = steget(side, 28)["html"]
+        assert '<span class="knapp omvisning-knapp">Bytt inn</span>' in html_
+        assert ">Følg</span>" not in html_
+        vanlig = steget(klient.get("/folg").data.decode("utf-8"), 28)["html"]
+        assert "Bytt inn" not in vanlig
