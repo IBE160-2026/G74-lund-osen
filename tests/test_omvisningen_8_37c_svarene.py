@@ -46,6 +46,15 @@ class TestG1UtenAksjer:
         side = _klient(monkeypatch).get("/").data.decode("utf-8")
         assert 'id="omvisning"' not in side and "omvisning-start" not in side
 
+    def test_basefeil(self):
+        """Gjennomgangen av rettingene (ECH9): ville feilet hvis en side som
+        ikke får lest basen, hadde omvisningen."""
+        from flask import g
+
+        with app_modul.app.test_request_context("/boersometer"):
+            g.basefeil = "OperationalError"
+            assert app_modul._omvisningen()["omvisning"] is None
+
     @pytest.mark.parametrize("adresse", SIDENE)
     def test_med_aksjer_staar_knappen(self, klient, adresse):  # noqa: F811
         """Vokter: ville feilet hvis rettingen tok knappen bort også når
@@ -72,6 +81,17 @@ class TestTekstene:
         """Svaret på G6: eksempelnotatet i steg 20 står som gruppen skrev det."""
         html_ = str(omvisning._innhold(20, STANDARD, True, _eksempel(), 2026, 15))
         assert '<p class="notattekst">Skilte seg ikke ut, men vil følge med.</p>' in html_
+
+    def test_th5_klassene_i_unntakene_staar_i_malene(self):
+        """Gjennomgangen av rettingene (TH5): merkene testen for TH7 godtar at
+        mangler i testbasene («Laget av KI» om dagen og en dag i ettertid),
+        står i malene. Ville feilet hvis en av klassene fikk nytt navn."""
+        maler = ROT / "src" / "templates"
+        oversikten = (maler / "index.html").read_text(encoding="utf-8")
+        aksjen = (maler / "aksje.html").read_text(encoding="utf-8")
+        boersdagen = oversikten.split('id="boersdagen-kort-fortalt"', 1)[1].split("</section>", 1)[0]
+        assert "merke-ki" in boersdagen
+        assert 'id="signalet-dag-for-dag"' in aksjen and "{% if dag.ettertid %} ettertid{% endif %}" in aksjen
 
     def test_g7_foer_musa_over_grafen(self, klient):  # noqa: F811
         """Svaret på G7: steg 15 sier «Før musa over grafen for å se tallene
@@ -107,10 +127,22 @@ class TestSkriptetMedNode:
         assert self._kjoer(f"o.mangler({self.STEG}, 'aksje', '/aksje/X', {self.UTEN_B})") == []
 
     def test_g3_telleren_hopper_ikke_over_et_tall(self):
-        """Svaret på G3: ville feilet hvis telleren talte et steg som manglet
-        på siden sin (BL3: «Steg 8 av 21» til «Steg 10 av 21»)."""
+        """Svaret på G3: telleren trekker fra stegene den får i hopp, også dem
+        som manglet på siden sin. Gjennomgangen av rettingene (TH4): teller er
+        ikke endret av rettingen og vokter bare dette; at stegene som manglet,
+        kommer med, prøves i test_g3_stegene_som_mangler_paa_siden og i
+        nettleseren (test_g3_telleren_teller_bare_stegene_som_vises)."""
         assert self._kjoer(f"o.teller({self.STEG}, 4, [9])") == "Steg 4 av 4"
         assert self._kjoer(f"o.teller({self.STEG}, 4, [])") == "Steg 5 av 5"
+
+    def test_ech5_et_steg_som_finnes_igjen_telles(self):
+        """Gjennomgangen av rettingene (ECH5): ville feilet hvis et steg som
+        manglet på siden, men finnes nå, ble stående som manglende, så
+        telleren viste «Steg 0 av N»."""
+        naa = "(s) => s.nr !== 2"
+        assert self._kjoer(f"o.oppdaterMangler([9, 2], {self.STEG}, 'oversikt', '/', {naa})") == [2]
+        assert self._kjoer(f"o.oppdaterMangler([], {self.STEG}, 'oversikt', '/', {self.UTEN_B})") == [9]
+        assert self._kjoer(f"o.oppdaterMangler([9], {self.STEG}, 'aksje', '/aksje/X', () => true)") == [9]
 
     def test_th3_fortsett(self):
         """G12 (TH3): ville feilet hvis omvisningen fortsatte på en side

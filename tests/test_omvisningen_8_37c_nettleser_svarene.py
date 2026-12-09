@@ -16,8 +16,8 @@ import pytest
 import app as app_modul
 import omvisning
 from test_hjelpefeltet import NETTLESER
-from test_omvisningen_8_37c import _klient, dataene, demomal, klient  # noqa: F401
-from test_omvisningen_8_37c_nettleser import DELENE, _kjoer
+from test_omvisningen_8_37c import _klient, dataene, demomal, ekte, ektemal, klient  # noqa: F401
+from test_omvisningen_8_37c_nettleser import DELENE, SKRIPTET, _kjoer
 
 pytestmark = pytest.mark.skipif(
     NETTLESER is None and not os.environ.get("CI"), reason="ingen Edge eller Chrome å prøve omvisningen i"
@@ -37,7 +37,13 @@ def _adressen(side: str, aksjen: str) -> str:
 
 
 def _foer(
-    adresse: str, *, steget: int | None = None, aksjen: str = "", vist: str | None = "ja", ekstra: str = ""
+    adresse: str,
+    *,
+    steget: int | None = None,
+    aksjen: str = "",
+    vist: str | None = "ja",
+    ekstra: str = "",
+    hopp: list[int] | None = None,
 ) -> str:
     """Før skriptet: adressen, omvisningen på steget (indeksen) eller ikke i
     gang, om den har åpnet seg selv, og at testen fanger hvor den går."""
@@ -53,7 +59,7 @@ def _foer(
         "window.gikk = []; window.omvisningGaa = (a) => window.gikk.push(a);"
         "try { localStorage.removeItem('ose-omvisning-vist');"
         f"{vist_}{tilstand}"
-        "sessionStorage.setItem('ose-omvisning-hopp', '[]');"
+        f"sessionStorage.setItem('ose-omvisning-hopp', {json.dumps(json.dumps(hopp or []))});"
         "sessionStorage.removeItem('ose-omvisning-mangler');"
         f"sessionStorage.setItem('ose-omvisning-aksje', {json.dumps(aksjen)});"
         "sessionStorage.removeItem('hjelpefelt-side');"
@@ -162,7 +168,9 @@ def test_th5_steg_8_setter_sorteringen_tilbake(klient, tmp_path):  # noqa: F811
 def test_th6_steg_3_holder_brukerens_valg(klient, tmp_path, valget):  # noqa: F811
     """G12 (TH6, akseptkriterium 10): ville feilet hvis «Tilbake», «Lukk»
     eller Esc i steg 3 lot hjelpen stå åpen, eller endret siden brukeren
-    hadde valgt for hjelpen."""
+    hadde valgt for hjelpen. Gjennomgangen av rettingene (ECH8): ville feilet
+    hvis «?» i tabellen fikk fokus etter «Lukk» eller Esc, ikke knappen
+    «Omvisning», eller fokuset forlot boksen etter «Tilbake»."""
     html = klient.get("/").data.decode("utf-8")
     i = _indeksen(html, 3)
     skriptet = (
@@ -181,20 +189,24 @@ def test_th6_steg_3_holder_brukerens_valg(klient, tmp_path, valget):  # noqa: F8
         await vent(80);
         ut[navn] = {{i_steget, hjelp: aapen(), venstre: document.documentElement.classList.contains("felt-venstre"),
                     valget: sessionStorage.getItem("hjelpefelt-side"),
-                    boks: Boolean(document.querySelector(".omvisning"))}};
+                    boks: Boolean(document.querySelector(".omvisning")),
+                    fokus: document.activeElement.closest(".omvisning") ? "boksen"
+                      : document.activeElement.matches(".omvisning-start") ? "Omvisning"
+                      : document.activeElement.tagName}};
       }}
       ferdig(ut);
     """
     )
     foer = _foer("/", steget=i, ekstra=f"sessionStorage.setItem('hjelpefelt-side', {json.dumps(valget)});")
     r = _kjoer(html, tmp_path, BREDDE, HOEYDE, skriptet, foer)
-    for navn, boks in (("Tilbake", True), ("Lukk", False), ("Esc", False)):
+    for navn, boks, fokus in (("Tilbake", True, "boksen"), ("Lukk", False, "Omvisning"), ("Esc", False, "Omvisning")):
         assert r[navn] == {
             "i_steget": ["hjelp-signalstyrke", True],
             "hjelp": None,
             "venstre": valget == "venstre",
             "valget": valget,
             "boks": boks,
+            "fokus": fokus,
         }, (navn, r[navn])
 
 
@@ -259,7 +271,9 @@ def test_g3_telleren_teller_bare_stegene_som_vises(klient, tmp_path):  # noqa: F
 def test_g9_ingen_sidelengs_rulling_ved_390_px(klient, tmp_path, delen):  # noqa: F811
     """Svaret på G9 (ECH2): ville feilet hvis ringene rundt celler i
     tabellen, som ruller sidelengs på smal skjerm, gjorde hele siden bredere
-    enn vinduet i steg 1–8."""
+    enn vinduet i steg 1–8. Gjennomgangen av rettingene (TH3): ville også
+    feilet hvis steg 2 og 7 ikke ringet noe i tabellen, eller en ring der
+    gikk utenfor tabellen sidelengs."""
     aksjen = dataene(klient.get("/").data.decode("utf-8"))["aksjen"]
     side, numrene = DELENE[delen]
     adresse = _adressen(side, aksjen)
@@ -269,16 +283,30 @@ def test_g9_ingen_sidelengs_rulling_ved_390_px(klient, tmp_path, delen):  # noqa
       const ut = [];
       for (let n = 0; n < {len(numrene)}; n++) {{
         const boks = document.querySelector(".omvisning");
+        const t = document.querySelector("#aksjene").getBoundingClientRect();
+        const ringene = Array.from(document.querySelectorAll(".omvisning-ring")).map((el) => {{
+          const x = el.getBoundingClientRect();
+          return [x.left, x.right, el.classList.contains("liten") ? "liten" : "stor"];
+        }});
         ut.push([boks.querySelector("h2").textContent, document.documentElement.scrollWidth,
-                 document.documentElement.clientWidth, document.querySelectorAll(".omvisning-ring").length]);
+                 document.documentElement.clientWidth, ringene, [t.left, t.right]]);
         if (n < {len(numrene) - 1}) {{ boks.querySelector(".omvisning-neste").click(); await vent(80); }}
       }}
       ferdig({{ut}});
     """
     r = _kjoer(html, tmp_path, 390, 844, skriptet, _foer(adresse, steget=_indeksen(html, numrene[0]), aksjen=aksjen))
     assert len(r["ut"]) == len(numrene), r
-    for tittel, bredest, bredde, _ringer in r["ut"]:
+    titlene = {s["nr"]: s["tittel"] for s in dataene(html)["steg"]}
+    for tittel, bredest, bredde, ringene, tabellen in r["ut"]:
         assert bredest <= bredde, (tittel, bredest, bredde)
+        for venstre, hoeyre, _ in ringene:
+            assert hoeyre - venstre > 0 and venstre >= -0.5 and hoeyre <= bredde + 0.5, (tittel, venstre, hoeyre)
+        # Steg 2 og 7 ringer bare noe i tabellen: ringen går rundt det som
+        # synes i den, med luften rundt (8 px).
+        if tittel in (titlene[2], titlene[7]):
+            assert ringene, (tittel, "ingen ring")
+            for venstre, hoeyre, _ in ringene:
+                assert venstre >= tabellen[0] - 8.5 and hoeyre <= tabellen[1] + 8.5, (tittel, venstre, hoeyre, tabellen)
 
 
 def test_g11_steg_3_til_venstre_med_panelet_aapent(klient, tmp_path):  # noqa: F811
@@ -311,7 +339,9 @@ def test_g11_steg_3_til_venstre_med_panelet_aapent(klient, tmp_path):  # noqa: F
 
 
 # Merkene i boksen som demoen ikke har noe å fylle med, så raden faller bort
-# («Mangler et tall, faller linja bort»). Alle andre må treffe siden.
+# («Mangler et tall, faller linja bort»). Alle andre må treffe siden. Den
+# ekte versjonen kjøres også (gjennomgangen av rettingene, TH5), så en
+# klasse som får nytt navn i malen, fanges der.
 UTEN_I_DEMOEN = {
     # Steg 9: teksten om dagen i demoen er skrevet for hånd (8.35), så
     # «Laget av KI» står ikke, og heller ikke raden om det.
@@ -321,14 +351,26 @@ UTEN_I_DEMOEN = {
 }
 
 
+# Testbasen for den ekte versjonen har demoens tall uten demomerket, så de
+# samme to mangler der. At klassene står i malene, vokter
+# test_th5_klassene_i_unntakene_staar_i_malene.
+UTEN_I_DEN_EKTE = UTEN_I_DEMOEN
+
+
+@pytest.mark.parametrize("versjon", ["klient", "ekte"])
 @pytest.mark.parametrize("delen", range(len(DELENE)))
-def test_th7_merkene_i_boksen_treffer_siden(klient, tmp_path, delen):  # noqa: F811
+def test_th7_merkene_i_boksen_treffer_siden(request, tmp_path, delen, versjon):
     """G12 (TH7, akseptkriterium 6): ville feilet hvis en velger i
     data-krever, data-tekst-fra eller data-klon ikke traff noe på siden, så
     raden forsvant stille fra boksen, for eksempel når en klasse i malen fikk
     nytt navn."""
-    aksjen = dataene(klient.get("/").data.decode("utf-8"))["aksjen"]
+    klient = request.getfixturevalue(versjon)  # noqa: F811
+    oversikten = dataene(klient.get("/").data.decode("utf-8"))
+    aksjen, hopp = oversikten["aksjen"], oversikten["hopp"]
     side, numrene = DELENE[delen]
+    numrene = [nr for nr in numrene if nr not in hopp]
+    if not numrene:
+        pytest.skip("eksempelet hopper over alle stegene i delen")
     adresse = _adressen(side, aksjen)
     html = klient.get(adresse).data.decode("utf-8")
     skriptet = f"""
@@ -349,8 +391,40 @@ def test_th7_merkene_i_boksen_treffer_siden(klient, tmp_path, delen):  # noqa: F
       ferdig({{ut}});
     """
     r = _kjoer(
-        html, tmp_path, BREDDE, HOEYDE, skriptet, _foer(adresse, steget=_indeksen(html, numrene[0]), aksjen=aksjen)
+        html,
+        tmp_path,
+        BREDDE,
+        HOEYDE,
+        skriptet,
+        _foer(adresse, steget=_indeksen(html, numrene[0]), aksjen=aksjen, hopp=hopp),
     )
     assert [nr for nr, _ in r["ut"]] == numrene, r
+    unntak = UTEN_I_DEMOEN if versjon == "klient" else UTEN_I_DEN_EKTE
     for nr, mangler in r["ut"]:
-        assert set(mangler) <= UTEN_I_DEMOEN, (nr, mangler)
+        assert set(mangler) <= unntak, (nr, mangler)
+
+
+# Aksjesiden (steg 13–18) ved 390 px: i steg 14 står en liten ring under
+# vinduet. Rettingen er regelen i R3 (en liten ring utenfor vinduet tegnes
+# ikke), som venter på gruppens svar. strict: testen feiler når det er rettet.
+R3_VENTER = pytest.mark.xfail(strict=True, reason="R3: en liten ring utenfor vinduet ved 390 px, venter på gruppen")
+
+
+@pytest.mark.parametrize(
+    "delen", [pytest.param(d, marks=R3_VENTER) if DELENE[d][1][0] == 13 else d for d in range(len(DELENE))]
+)
+def test_ech4_de_smaa_ringene_staar_i_vinduet_ved_390_px(klient, tmp_path, delen):  # noqa: F811
+    """Gjennomgangen av rettingene (ECH4), G2 ved 390 × 844: ville feilet
+    hvis en liten ring sto utenfor vinduet eller under boksen etter
+    rullingen på telefonen."""
+    aksjen = dataene(klient.get("/").data.decode("utf-8"))["aksjen"]
+    side, numrene = DELENE[delen]
+    adresse = _adressen(side, aksjen)
+    html = klient.get(adresse).data.decode("utf-8")
+    skriptet = SKRIPTET.replace("ANTALL", str(len(numrene)))
+    r = _kjoer(html, tmp_path, 390, 844, skriptet, _foer(adresse, steget=_indeksen(html, numrene[0]), aksjen=aksjen))
+    assert "feil" not in r and len(r["steg"]) == len(numrene), r
+    for s in r["steg"]:
+        for ring in s["smaa"]:
+            assert -0.5 <= ring[0] and ring[1] <= s["hoeyde"] + 0.5, (s["tittel"], "utenfor vinduet", ring)
+            assert ring[1] <= s["boks"][0] + 0.5, (s["tittel"], "under boksen", ring, s["boks"])

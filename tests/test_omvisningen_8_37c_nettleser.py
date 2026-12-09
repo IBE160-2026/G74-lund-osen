@@ -40,7 +40,9 @@ MED_SMAA_RINGER = {3, 5, 8, 11, 14, 17}
 # Svaret 09.12 kl. 01:35 på G8 (spørsmål 30): ved 768 px høyde får ikke alle
 # de små ringene i steg 14 og 17 plass over boksen, og de som ikke får plass,
 # tegnes ikke. Ingen andre steg, og ingen steg ved 1080 px, mister en ring.
-FAAR_IKKE_PLASS = {768: {14, 17}}
+# Gjennomgangen av rettingene (TH2): antallet som kan mangle, står ved steget:
+# prikken i det tredje kortet i steg 14 og linja «… samlet» i steg 17.
+FAAR_IKKE_PLASS = {768: {14: 1, 17: 1}}
 
 
 def _kjoer(html: str, mappe: Path, bredde: int, hoeyde: int, skript: str, foer: str) -> dict:
@@ -217,7 +219,7 @@ def test_ringene_og_knappene(klient, tmp_path, bredde, hoeyde, delen):  # noqa: 
         # annet steg eller ved 1080 px.
         under = [m for m in s["maal"] if m["under"]]
         assert len(s["smaa"]) == len(s["maal"]) - len(under), (nr, len(s["smaa"]), s["maal"])
-        assert not under or nr in FAAR_IKKE_PLASS.get(hoeyde, set()), (nr, "ring som ikke får plass", under)
+        assert len(under) <= FAAR_IKKE_PLASS.get(hoeyde, {}).get(nr, 0), (nr, "ring som ikke får plass", under)
         for ring in s["store"]:
             # En stor ring rundt en hel tabell (høyere enn plassen over boksen)
             # kan gå under boksen nederst; en ring rundt noe mindre kan ikke.
