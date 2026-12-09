@@ -171,7 +171,9 @@ Ingen før gjennomgangen.
 - [x] Jobben har 45 minutter, og hvert steg som kjører noe, har høyst 10 (`tests/test_dobbeltklikk.py` og den nye fila: 86 bestått og 7 hoppet over)
 - [x] Gjennomgangen med fire roller er tatt 05.12: 0 høye, 1 på middels, som er rettet, og 9 lave
 - [x] CI er grønn, og PR-en er flettet låst til head-en, etter brukertest 2
-- [ ] Etter flettingen: første macOS-jobb som står i kø over 15 minutter, er ført her med utfallet
+- [x] Etter flettingen: første macOS-jobb som står i kø over 15 minutter, er ført her med utfallet
+
+*Lagt til 2026-12-09 (`date`; tidene fra `gh run view` og GitHubs API, i norsk tid):* den første macOS-jobben etter flettingen som sto i kø over 15 minutter, var i run 47853197037 (PR #201, 8.35) 07.12. Den ble satt i kø kl. 16:22:10 og avbrutt kl. 16:37:11, etter 15 minutter og 1 sekund, uten at et steg startet. Fra 07.12 til 09.12 ble 21 macOS-jobber avbrutt slik, etter mellom 15 minutter og 1 sekund og 16 minutter og 8 sekunder i kø, alle uten steg. De fire som er slått opp, har GitHubs merknad «The job was not acquired by Runner of type hosted even after multiple attempts». Blant dem er fem forsøk på PR #206 (run 48343568988) 09.12, avbrutt kl. 17:15:54, 18:14:13, 18:30:04, 18:45:49 og 19:01:02; det sjette forsøket fikk maskin kl. 19:06:37 og var grønt kl. 19:06:59. Kjøringene på main etter flettingen av PR #205 (run 48343456021, kl. 17:00:20–17:15:21) og på `5ed12c52` (run 48371419575, kl. 19:14:38–19:29:40) ble avbrutt på samme måte. Ingen jobb ble avbrutt ved grensen på 45 minutter, og ingen av jobbene som fikk maskin, hadde stått i kø over 15 minutter (lengst 14 minutter og 2 sekunder). Utfallet er det «Vurderingen» kaller at GitHub gir opp: jobben avbrytes etter om lag 15 minutter i kø selv om `timeout-minutes` er 45, så grensen på 45 minutter hindret ikke avbruddet. Det som har hjulpet, er å kjøre jobben på nytt.
 
 *Svar 2026-12-05 kl. 14:22 (gruppens svar, rådet anbefalte det; instruksjonen 06.12 kl. 22:14 i `docs/ai-prompts/2026-12-06.md`):* grensen på høyst 10 minutter for hvert steg i macOS-jobben blir. Den var ikke bestilt (AK1 i gjennomgangen), og står nå etter gruppens svar.
 
