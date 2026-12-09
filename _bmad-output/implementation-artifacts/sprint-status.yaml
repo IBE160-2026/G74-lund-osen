@@ -31,7 +31,7 @@
 # Rettet 2026-11-09 (gruppens svar 08.11 kl. 22:14): avgjoerelser som staar som en persons, som
 # «Marians beslutning», var gruppens, og svaret ble gitt i oekta for gruppen.
 generated: 09-24-2026 19:26
-last_updated: 09-12-2026 00:38
+last_updated: 09-12-2026 19:52
 project: G74-lund-osen
 project_key: NOKEY
 tracking_system: file-system
@@ -274,6 +274,11 @@ development_status:
   # 2026-12-08: bygget, og PR #204 er aapnet som utkast. Gjennomgangen med fire roller er ikke tatt.
   # 2026-12-08: flettet i 11bdff84.
   8-41-tilbake-lenken: done
+  # Story 8.38 (2026-12-09, del 1-3 med vedtakene 05.-07.12 og gruppens svar 09.12 kl. 19:32, 19:34 og 19:40):
+  # de smaa tekstene, KI-oppsettet (9b, flyttet fra 8.42), funnene i omvisningen og S1 og S2 fra 8.41.
+  # 2026-12-09: spesifikasjonen er skrevet (spec-8-38-de-smaa-tekstene.md). Storyen venter paa gruppens svar
+  # paa spoersmaalene paa middels og hoeyt. 8.42 er etter dette dag for dag, U144 og ordlista, uten 9b.
+  8-38-de-smaa-tekstene: backlog
   epic-8-retrospective: optional
 
   epic-9: in-progress
