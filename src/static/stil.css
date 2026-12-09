@@ -1820,3 +1820,8 @@ header.stripe button.sideknapp[hidden] { display: none; }
   header.stripe .sider { column-gap: 6px; }
   header.stripe .sideknapp { padding: 0 8px; }
 }
+
+/* Story 8.38 (AK46): linja «Ingen notater … ennå.» er ikke bredere enn
+   teksten, så ringen rundt den i steg 20 ikke går under boksen. */
+:where(.side-aksje) section.notater > p.uten { width: fit-content; }
+

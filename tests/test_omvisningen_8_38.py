@@ -311,7 +311,7 @@ class TestRegel2:
         assert f"Notatene lagres bare på denne maskinen{slutt}" in tekst(_html(20, "aksje", demo=demo, eksempel=eks))
         assert f"Min liste lagres på denne maskinen{slutt}" in tekst(_html(25, "min_liste", demo=demo))
         assert f"Valgene huskes på maskinen{slutt}" in tekst(_html(29, "innstillinger", demo=demo))
-        assert 'data-krever=".sorteringen input[value=&#34;omsetning&#34;]:checked"' in _html(28, "folg", demo=demo)
+        assert 'data-krever=".sorteringen input[value=&#34;omsatt&#34;]:checked"' in _html(28, "folg", demo=demo)
 
     def test_moerk_ramme_som_boersometeret(self):
         """Ville feilet hvis mørk ramme i steg 23 fulgte terskelen og ikke
