@@ -2,7 +2,7 @@
 title: 'Story 8.37c: Omvisningen'
 type: 'feature'
 created: '2026-12-08'
-updated: '2026-12-09T11:19'
+updated: '2026-12-09T11:26'
 status: 'in-progress'
 route: 'dispatch'
 baseline_commit: '11bdff84'
@@ -624,8 +624,9 @@ nye.
 | 20 | raden «Lagre og følg med – …» | står, som merke tegnet som knappen i appen (unntaket for knappenavnet) |
 | 28 | tittelen «Følg med ett trykk» | «Følg en aksje med ett trykk» |
 | 22 | «Hvilke bransjer steg, og hvilke falt? Det står i overskriften.» | «… Det står over hver bransje.» *Lagt til 2026-12-09 (gruppens svar kl. 01:35 på G16).* |
-| 28 | raden «[Følg] – legger aksjen til» i et bytte (`/folg?bytt=…`) | «[Bytt inn] – legger aksjen til i stedet for den du bytter ut», med ordet knappen på radene har. *Lagt til 2026-12-09 (gjennomgangen av rettingene, TH8, stående regel 08.12 kl. 21:43).* |
+| 28 | raden «[Følg] – legger aksjen til» i et bytte (`/folg?bytt=…`) | «[Bytt inn] – legger aksjen til i stedet for den du bytter ut», med ordet knappen på radene har. *Lagt til 2026-12-09 (gjennomgangen av rettingene, TH8, stående regel 08.12 kl. 21:43).* Godkjent i gruppens svar 09.12 kl. 11:12. Etter R5 lukkes omvisningen på `/folg?bytt=…`, så raden vises ikke i omvisningen nå; den står, fordi den er godkjent og ikke skader. |
 | 28 | raden «[Følg] – legger aksjen til» med full liste | raden «Lista er full» (tegnet som i appen) – «Appen følger 18 aksjer, som er taket. Fjern en under «Dine egne aksjer», eller bytt ut en i Min liste, for å følge en annen.» (`valg.FULL`, som siden viser). *Lagt til 2026-12-09 (gruppens svar kl. 01:35 på G15).* |
+| 27 | avsnittet `valg.FULL` med full liste | tatt ut, fordi steg 28 har raden «Lista er full» med den samme teksten. Ingen ny tekst. *Lagt til 2026-12-09 (gruppens svar kl. 11:12 på R6).* |
 
 **Setningsformene i steg 2, 13 og 14 (spørsmål 2).** [n] er antallet som slo
 ut, og verdiene kommer fra den lagrede vurderingen. Ved 3 av 3 og Negativ er
@@ -1246,6 +1247,10 @@ etter rådets anbefaling. Svarene står ved hver G, og det som ble bygget, i
   flyttes ikke, og boksen dekker den nederste delen. *Forslag:* panelet
   ringes der det står, og boksen legges så den ikke dekker det.
   *Svar 09.12 kl. 01:35 (gruppens svar, rådet anbefalte det):* som foreslått.
+  *Rettet 2026-12-09 (gruppens svar kl. 11:12 på R2):* bygget annerledes enn
+  forslaget og godtatt slik: et panel som alt er åpent, står til venstre i
+  steg 26, som når steget åpner det, og boksen står på samme sted i alle steg.
+  Etter steget står panelet åpent på brukerens side.
 - **G15 BL2:** med full liste ringer steg 28 «Lista er full» mens raden sier
   «[Følg] legger aksjen til». *Forslag:* med full liste står raden «Lista er
   full» med forklaringen fra `valg.FULL` i stedet for «Følg».
@@ -1459,3 +1464,25 @@ På grenen for PR 2, etter at PR 1 med de lave over er flettet inn:
 - **ECH7:** når steg 26 forlates, skrives valget fra før steget tilbake bare
   der localStorage fortsatt har det omvisningen la der. Har brukeren trykket
   «Lukk» eller «Flytt» i panelet i steget, står det.
+
+På grenen for PR 2, etter svarene kl. 11:12 (`date`):
+
+- **R1:** setningsdelene «til venstre fra 1056 px og ellers under «?»» og
+  «steget om toppen av aksjesiden» står igjen i `docs/hjelp.md`, som på
+  `5289446e`. Resten av `git diff 5289446e 3b2a6d65 -- docs/` er sjekket:
+  utenom tallet på steg og «stegene» om notatene er det bare det PR 2 har
+  lagt til, og dagsfila.
+- **R2:** svarlinja ved G14 har en Rettet-linje, og testen for G14 kjøres med
+  «Lukk» og «Neste».
+- **R3:** velgeren er `1:#foelgbare .utenformerke`. I demoen står det første
+  merket i rad 4, og ringen tegnes rundt det. Med en testbase der det første
+  merket står i rad 41 (40 oppdiktede aksjer med høy omsetning, bransjen fra
+  `ferdige_lister.BRANSJE`), står ingen liten ring utenfor vinduet ved
+  1366×768 og 1920×1080. AKF6 er tatt med dette.
+- **R5:** `sammeAdresse` godtar `/folg` bare uten `kode=` og `bytt=`, så
+  «Følg» og «Bytt inn» på en rad lukker omvisningen stille. Raden for et
+  bytte i steg 28 (TH8) vises derfor ikke i omvisningen; den står, fordi
+  ordene er godkjent.
+- **R6:** avsnittet `valg.FULL` er tatt ut av steg 27; steg 28 har raden.
+- **Hjelpen** sier også at panelet står til venstre under hjelpen i steg 3
+  (R4), og at «Følg» og «Bytt inn» på en rad lukker omvisningen (R5).
