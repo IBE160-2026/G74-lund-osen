@@ -239,7 +239,15 @@ const OMVISNING = {
   // Om steget kan vises her uten å gå til en annen side: samme side, og
   // samme adresse når steget har en (steg 8 er oversikten sortert).
   her(s, side, her) {
-    return s.side === side && (!s.adresse || s.adresse === her);
+    return s.side === side && (!s.adresse || OMVISNING.sammeAdresse(s.adresse, her));
+  },
+
+  // Gjennomgangen av PR 2 (ECH9): «Følg en aksje» skriver om adressen når
+  // brukeren søker og filtrerer, men det er samme side.
+  sammeAdresse(a, b) {
+    if (a === b) return true;
+    const sti = (x) => String(x || "").split(/[?#]/)[0];
+    return sti(a) === "/folg" && sti(b) === "/folg";
   },
 
   // Indeksen til steget man kommer til fra i i retningen (1 eller -1). Et
@@ -264,21 +272,26 @@ const OMVISNING = {
   },
 
   // Tilstanden som lagres når omvisningen går til en side.
-  tilstand(i, retning, adresse) {
-    return JSON.stringify({ i, retning, adresse });
+  tilstand(i, retning, adresse, nr) {
+    return JSON.stringify(nr === undefined ? { i, retning, adresse } : { i, retning, adresse, nr });
   },
 
   // Om omvisningen skal fortsette på siden med adressen her: bare når siden
   // er den omvisningen selv gikk til, så en lenke, nettleserens Tilbake eller
   // en feilside lukker den. Gir {i, retning} eller null.
-  fortsett(lagret, her, antall) {
+  fortsett(lagret, her, antall, steg) {
     let t;
     try {
       t = JSON.parse(lagret);
     } catch {
       return null;
     }
-    if (!t || typeof t !== "object" || t.adresse !== her) return null;
+    if (!t || typeof t !== "object" || !OMVISNING.sammeAdresse(t.adresse, her)) return null;
+    // Gjennomgangen av PR 2 (ECH11): stegnummeret går foran indeksen.
+    if (Array.isArray(steg) && Number.isInteger(t.nr)) {
+      const j = steg.findIndex((s) => s.nr === t.nr);
+      if (j >= 0) return { i: j, retning: t.retning === -1 ? -1 : 1 };
+    }
     if (!Number.isInteger(t.i) || t.i < 0 || t.i >= antall) return null;
     return { i: t.i, retning: t.retning === -1 ? -1 : 1 };
   },
@@ -570,13 +583,16 @@ if (typeof module === "object" && module.exports) {
     return boksen ? ruten(boksen) : null;
   }
 
-  function tegnRing(r, klasse) {
+  function tegnRing(r, klasse, fast) {
     const l = O.LUFT;
     const ring = document.createElement("div");
     ring.className = "omvisning-ring " + klasse;
     ring.setAttribute("aria-hidden", "true");
-    ring.style.top = r.top + window.scrollY - l + "px";
-    ring.style.left = r.left + window.scrollX - l + "px";
+    // Gjennomgangen av PR 2 (BL10): ringen rundt noe som står fast i
+    // vinduet, som panelet, står også fast.
+    if (fast) ring.style.position = "fixed";
+    ring.style.top = r.top + (fast ? 0 : window.scrollY) - l + "px";
+    ring.style.left = r.left + (fast ? 0 : window.scrollX) - l + "px";
     ring.style.width = r.right - r.left + 2 * l + "px";
     ring.style.height = r.bottom - r.top + 2 * l + "px";
     document.body.appendChild(ring);
@@ -611,8 +627,7 @@ if (typeof module === "object" && module.exports) {
     }
     // Steg 26: panelet når det er åpnet, ellers bare knappen.
     if (panelet && !panelet.panel.hidden) {
-      const p = O.samlet([stor, ruten(panelet.panel)]);
-      return { stor: p, smaa, kolonne: null };
+      return { stor: null, fast: ruten(panelet.panel), smaa, kolonne: null };
     }
     const th = s.kolonne ? document.querySelector(s.kolonne) : null;
     const kolonne = th ? O.samlet(kolonnen(th, 0).map(ruten)) : null;
@@ -624,6 +639,7 @@ if (typeof module === "object" && module.exports) {
     const m = maalene(s);
     if (m.kolonne) tegnRing(m.kolonne, "kolonne-gul");
     if (m.stor) tegnRing(m.stor, "stor");
+    if (m.fast) tegnRing(m.fast, "stor", true);
     // Del 6: får ikke alle de små ringene plass over boksen, ringes færre:
     // en liten ring står aldri under boksen.
     const b = boksrute();
@@ -640,6 +656,15 @@ if (typeof module === "object" && module.exports) {
 
   // Merkene boksen henter fra siden: teksten i et element, en kopi av et
   // element, og rader som bare står når elementet finnes.
+  // Gjennomgangen av PR 2 (BL9, ECH6): en velger nettleseren ikke kan
+  // (som :has i en eldre nettleser), gir ingen treff i stedet for en feil.
+  function finnEn(velger) {
+    try {
+      return document.querySelector(velger);
+    } catch {
+      return null;
+    }
+  }
   function fyllInn(innhold) {
     for (const el of innhold.querySelectorAll("[data-krever]")) {
       let finnesDet = false;
@@ -656,12 +681,12 @@ if (typeof module === "object" && module.exports) {
       else (el.closest("p") || el).remove();
     }
     for (const el of innhold.querySelectorAll("[data-tekst-fra]")) {
-      const kilde = document.querySelector(el.dataset.tekstFra);
+      const kilde = finnEn(el.dataset.tekstFra);
       if (kilde) el.textContent = kilde.textContent.trim();
       else (el.closest("li") || el).remove();
     }
     for (const el of innhold.querySelectorAll("[data-klon]")) {
-      const kilde = document.querySelector(el.dataset.klon);
+      const kilde = finnEn(el.dataset.klon);
       if (!kilde) {
         (el.closest("li") || el).remove();
         continue;
@@ -669,8 +694,17 @@ if (typeof module === "object" && module.exports) {
       const kopi = kilde.cloneNode(true);
       for (const k of [kopi, ...kopi.querySelectorAll("[id]")]) k.removeAttribute("id");
       for (const a of kopi.querySelectorAll("a")) a.removeAttribute("href");
+      // Gjennomgangen av PR 2 (ECH7): ingen telling fra siden, og ingen
+      // kontroll som kan få fokus eller krysses av i boksen.
+      for (const k of kopi.querySelectorAll(".antall, .skjult")) k.remove();
+      for (const k of kopi.querySelectorAll("input, button, a, select")) {
+        k.setAttribute("tabindex", "-1");
+        if ("disabled" in k) k.disabled = true;
+        k.removeAttribute("name");
+      }
       const liste = document.createElement("ul");
       liste.className = "omvisning-klon";
+      liste.inert = true;
       liste.append(kopi);
       el.replaceWith(liste);
     }
@@ -732,7 +766,8 @@ if (typeof module === "object" && module.exports) {
   function aapnePanelet() {
     const panel = document.getElementById("notatpanel");
     const knappen = document.getElementById("notatknapp");
-    if (!panel || !knappen || window.innerWidth < O.BRED || !panel.hidden) return;
+    const bred = window.matchMedia("(min-width: 1056px)").matches;
+    if (!panel || !knappen || !bred || !panel.hidden) return;
     panelet = {
       panel,
       venstre: rot.classList.contains("panel-venstre"),
@@ -777,6 +812,13 @@ if (typeof module === "object" && module.exports) {
     document.body.style.paddingBottom = "";
     document.removeEventListener("keydown", tast);
     window.removeEventListener("resize", paaNytt);
+    document.removeEventListener("click", etterKlikk, true);
+    document.removeEventListener("toggle", etterKlikk, true);
+  }
+  // Gjennomgangen av PR 2 (ECH10): etter et klikk eller når tabellen åpnes
+  // eller lukkes, tegnes ringene på nytt når siden har endret seg.
+  function etterKlikk() {
+    setTimeout(paaNytt, 0);
   }
 
   function avslutt() {
@@ -797,6 +839,8 @@ if (typeof module === "object" && module.exports) {
 
   function tast(e) {
     if (!boksen) return;
+    const felt = e.target;
+    if (felt && felt.matches && felt.matches('input[type="search"]') && felt.value) return;
     const aapent = document.querySelector(".hjelpevindu:popover-open");
     if (O.skalLukke(e.key, aapent !== null, hjelpen !== null && aapent === hjelpen.felt)) {
       e.preventDefault();
@@ -833,7 +877,7 @@ if (typeof module === "object" && module.exports) {
       const adresse = O.adresse(s, aksjen());
       if (!adresse) return gaaTil(j + retning, retning);
       forlatSteget();
-      skriv("sessionStorage", O.STEGET, O.tilstand(j, retning, adresse));
+      skriv("sessionStorage", O.STEGET, O.tilstand(j, retning, adresse, s.nr));
       window.location.href = adresse;
       return;
     }
@@ -852,6 +896,8 @@ if (typeof module === "object" && module.exports) {
     document.body.classList.add("omvisning-aapen");
     document.addEventListener("keydown", tast);
     window.addEventListener("resize", paaNytt);
+    document.addEventListener("click", etterKlikk, true);
+    document.addEventListener("toggle", etterKlikk, true);
     if (typeof ResizeObserver === "function") {
       // Ringene er en del av siden; de endrer ikke høyden, så ingen løkke.
       let venter = false;
@@ -872,7 +918,7 @@ if (typeof module === "object" && module.exports) {
     const h = hopp();
     forlatSteget();
     naa = j;
-    skriv("sessionStorage", O.STEGET, O.tilstand(j, 1, her()));
+    skriv("sessionStorage", O.STEGET, O.tilstand(j, 1, her(), s.nr));
     if (!boksen) lagBoksen();
     boksen.replaceChildren();
     const teller = document.createElement("p");
@@ -935,7 +981,7 @@ if (typeof module === "object" && module.exports) {
 
   function oppstart() {
     const lagret = les("sessionStorage", O.STEGET);
-    const videre = lagret === null ? null : O.fortsett(lagret, her(), steg.length);
+    const videre = lagret === null ? null : O.fortsett(lagret, her(), steg.length, steg);
     if (videre && O.paaSiden(steg, videre.i, SIDE)) {
       if (SIDE === "oversikt") lesOversikten();
       gaaTil(videre.i, videre.retning);

@@ -300,7 +300,8 @@ ORDRETT = {
         "Tallene bak kartet, samlet etter bransje.",
         "volum mot vanlig: lavt, vanlig eller høyt. 1,00 er som vanlig, over 1,5 kan Interesse slå ut",
         "gul strek: aksjen skilte seg ut",
-        "trykk igjen for å lukke",
+        # TH9: merket som appen viser når tabellen er åpen (spørsmål 11).
+        "Se tallene som tabell ▴ trykk igjen for å lukke",
     ],
     25: [
         "alle aksjene appen følger",
@@ -324,13 +325,16 @@ ORDRETT = {
     28: [
         "Lista viser alle demoselskapene du kan følge, mest omsatt først.",
         "legger aksjen til",
+        # TH9 og AKF9: demoteksten for «Venter på henting».
+        "Venter på henting demoen henter ikke, så den blir stående",
         "handles lite, under 32 MNOK om dagen. Du kan følge den, men sjekkene er ikke prøvd ut på så lite handel",
         "omsetningen måles når appen har kall til overs. Aksjen kan følges likevel.",
     ],
     29: [
         "Vis hjelp: viser ? og knappen Omvisning",
         "KI-tekst: av eller på",
-        "av eller på",
+        # Gjennomgangen av PR 2 (TH9): kortet «Notater» med sin forklaring.
+        "Notater av eller på",
         "Valgene huskes på maskinen. Omvisningen finner du igjen under «Omvisning» øverst.",
     ],
 }
@@ -873,6 +877,18 @@ class TestSkriptetMedNode:
         assert self._kjoer("o.skalAapneSelv('oversikt', 'ja', false)") is False
         assert self._kjoer("o.skalAapneSelv('aksje', null, false)") is False
 
+    def test_folg_med_valg_er_samme_side(self):
+        """Gjennomgangen av PR 2 (ECH9): søket og filtrene skriver om adressen."""
+        assert self._kjoer("o.sammeAdresse('/folg', '/folg?q=eq&sorter=navn')") is True
+        assert self._kjoer("o.sammeAdresse('/', '/?sorter=endring&orden=synkende')") is False
+
+    def test_stegnummeret_gaar_foran_indeksen(self):
+        """Gjennomgangen av PR 2 (ECH11): med ett steg færre på siden finnes
+        steget igjen ved nummeret."""
+        lagret = "JSON.stringify({i: 5, retning: 1, adresse: '/innstillinger', nr: 29})"
+        steg = "[{nr: 27}, {nr: 28}, {nr: 29}]"
+        assert self._kjoer(f"o.fortsett({lagret}, '/innstillinger', 3, {steg})") == {"i": 2, "retning": 1}
+
     def test_esc(self):
         assert self._kjoer("o.skalLukke('Escape', false, false)") is True
         assert self._kjoer("o.skalLukke('Escape', true, false)") is False
@@ -989,7 +1005,9 @@ class TestPR2:
 
     def test_full_liste_har_teksten_siden_viser(self, klient):
         """Del 5, steg 27: ville feilet hvis steget ikke hadde valg.FULL når
-        lista er full, eller hadde den når den ikke er det."""
+        lista i demoen er full (gjennom appen), eller hadde den når steget lages
+        uten full liste. Gjennomgangen av PR 2 (BL14): demobasen er alltid
+        full, så «ikke full» prøves på steget, ikke gjennom appen."""
         import valg
 
         assert valg.FULL in tekst(steget(klient.get("/folg").data.decode("utf-8"), 27)["html"])
@@ -1010,17 +1028,67 @@ class TestPR2:
         """Spørsmål 13 (gruppens svar kl. 22:20)."""
         assert "lørdag" not in tekst(omvisning._innhold(28, STANDARD, True, None, 2026, 15))
 
-    def test_ankrene_paa_de_andre_sidene(self, klient):
+    @pytest.mark.parametrize("versjon", ["klient", "ekte"])
+    def test_ankrene_paa_de_andre_sidene(self, request, versjon):
         """Ville feilet hvis et steg på børsometeret, i Min liste, på «Følg en
-        aksje» eller i Innstillinger ringet noe siden ikke har."""
+        aksje» eller i Innstillinger ringet noe siden ikke har. Gjennomgangen
+        av PR 2 (TH10): i demoen og i den ekte versjonen, med symbolet til
+        eksempelet, og hver side har steget sitt."""
+        klient = request.getfixturevalue(versjon)
+        symbol = dataene(klient.get("/").data.decode("utf-8"))["aksjen"].removeprefix("/aksje/")
+        for adresse, nr in (("/boersometer", 22), ("/min-liste?vis=alle", 25), ("/folg", 27), ("/innstillinger", 29)):
+            assert steget(klient.get(adresse).data.decode("utf-8"), nr)["html"], adresse
         for adresse in ("/boersometer", "/min-liste?vis=alle", "/folg", "/innstillinger"):
             side = klient.get(adresse).data.decode("utf-8")
             for s in dataene(side)["steg"]:
                 if not s["html"]:
                     continue
                 for velger in [*s["anker"], *s["ringer"]]:
-                    for del_ in _deler(velger.replace("{symbol}", "BRFE")):
+                    for del_ in _deler(velger.replace("{symbol}", symbol)):
                         if del_.startswith("id="):
                             assert del_ in side, (s["nr"], velger, del_)
                         elif not del_.startswith("aria:"):
                             assert re.search(rf'class="[^"]*\b{re.escape(del_)}\b', side), (s["nr"], velger, del_)
+
+
+class TestGjennomgangenAvPR2:
+    """De lave fra gjennomgangen av PR 2 (#206)."""
+
+    def test_konstantene_i_steg_23_24_og_27(self, monkeypatch):
+        """TH8: ville feilet hvis 2 %, 1,5, 18 eller 20 var skrevet inn for hånd."""
+        monkeypatch.setattr(omvisning, "GRENSE_STERK", 3.0)
+        monkeypatch.setattr(omvisning, "TAK", 17)
+        monkeypatch.setattr(omvisning, "KVOTE", 25)
+        p = Parametre(volumfaktor=1.8)
+        assert "mørk = 3 % eller mer" in tekst(omvisning._innhold(23, p, True, None, 2026, 15))
+        assert "over 1,8 kan Interesse slå ut" in tekst(omvisning._innhold(24, p, True, None, 2026, 15))
+        assert "Høyst 17 i alt, fordi gratisversjonen av kursdataene gir 25 kall om dagen." in tekst(
+            omvisning._innhold(27, p, True, None, 2026, 15)
+        )
+
+    def test_merket_i_steg_24_og_kravet_er_samme_celle(self):
+        """BL4, ECH8, AKF6."""
+        html_ = str(omvisning._innhold(24, STANDARD, True, None, 2026, 15))
+        velger = "table.boersometertabell tbody td.tall:nth-child(3):has(.volumord)"
+        assert f'data-tekst-fra="{velger}"' in html_ and f'data-krever="{velger}"' in html_
+
+    def test_mine_notater_bare_fra_1056_px(self):
+        """BL5: raden om panelet står bare der panelet finnes."""
+        html_ = str(omvisning._innhold(26, STANDARD, True, None, 2026, 15))
+        assert '<li class="omvisning-rad bare-bred-rad">' in html_ and "åpner og lukker panelet" in html_
+
+    def test_klonen_for_omsetning_er_ikke_alle(self):
+        """AKF4."""
+        assert ".omsetningsfilter label.valgbrikke:nth-of-type(2)" in str(
+            omvisning._innhold(27, STANDARD, True, None, 2026, 15)
+        )
+
+    def test_en_feilside_er_ikke_en_side_i_omvisningen(self, klient, monkeypatch):
+        """BL8: ville feilet hvis en feilside på /folg fikk sidenavnet."""
+        import app as app_modul
+
+        with app_modul.app.test_request_context("/folg"):
+            from flask import g
+
+            g.basefeil = True
+            assert app_modul._omvisningen()["omvisning"]["side"] == ""

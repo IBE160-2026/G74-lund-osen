@@ -128,14 +128,16 @@ def merke(tekst: str, klasse: str = "omvisning-ord") -> Markup:
     return Markup('<span class="{}">{}</span>').format(klasse, tekst)
 
 
-def rad(merket: Markup | str, forklaring: str, krever: str = "") -> Markup:
+def rad(merket: Markup | str, forklaring: str, krever: str = "", bare_bred: bool = False) -> Markup:
     """En rad: merke – forklaring. krever er et element raden trenger på
     siden; finnes det ikke, tar skriptet bort raden («Mangler et tall, faller
-    linja bort»)."""
+    linja bort»). bare_bred: raden står bare fra 1056 px (gjennomgangen av
+    PR 2, BL5)."""
     attr = Markup(' data-krever="{}"').format(krever) if krever else Markup("")
-    return Markup(
-        '<li class="omvisning-rad"{}><span class="merket">{}</span><span class="forklaring">{}</span></li>'
-    ).format(attr, merket, forklaring)
+    klasse = "omvisning-rad bare-bred-rad" if bare_bred else "omvisning-rad"
+    return Markup('<li class="{}"{}><span class="merket">{}</span><span class="forklaring">{}</span></li>').format(
+        klasse, attr, merket, forklaring
+    )
 
 
 def rader(*innhold: Markup) -> Markup:
@@ -808,10 +810,13 @@ def _innhold(
                 avsnitt("Tallene bak kartet, samlet etter bransje."),
                 rader(
                     rad(
-                        merke(fra_siden("table.boersometertabell tbody td.tall:nth-child(3)"), "omvisning-ord"),
+                        merke(
+                            fra_siden("table.boersometertabell tbody td.tall:nth-child(3):has(.volumord)"),
+                            "omvisning-ord",
+                        ),
                         f"volum mot vanlig: lavt, vanlig eller høyt. {tall(1, 'forhold')} er som vanlig, over "
                         f"{tall(p.volumfaktor, 'faktor')} kan Interesse slå ut",
-                        krever="table.boersometertabell tbody td.tall:nth-child(3) .volumord",
+                        krever="table.boersometertabell tbody td.tall:nth-child(3):has(.volumord)",
                     ),
                     rad(Markup('<span class="omvisning-strek"></span>'), "gul strek: aksjen skilte seg ut"),
                     # Spørsmål 11: merket som appen viser når tabellen er åpen.
@@ -835,7 +840,7 @@ def _innhold(
             [
                 avsnitt("Alle notatene dine samlet, uansett hvor du er i appen."),
                 rader(
-                    rad(knapp("Mine notater"), "åpner og lukker panelet"),
+                    rad(knapp("Mine notater"), "åpner og lukker panelet", bare_bred=True),
                     rad(
                         knapp(fra_siden("#notatpanel button.panelflytt")),
                         "flytter panelet til den andre siden",
@@ -856,7 +861,8 @@ def _innhold(
                 rad(merke("Søk"), "navn eller ticker"),
                 rad(
                     Markup("{} {}").format(
-                        klon(".bransjefilter label.valgbrikke:not(.tom)"), klon(".omsetningsfilter label.valgbrikke")
+                        klon(".bransjefilter label.valgbrikke:not(.tom)"),
+                        klon(".omsetningsfilter label.valgbrikke:nth-of-type(2)"),
                     ),
                     "filtrer på bransje og omsetning",
                 ),
@@ -871,14 +877,12 @@ def _innhold(
         return Markup("").join(deler)
     if nr == 28:
         lista = "alle demoselskapene du kan følge" if demo else "alle aksjene på Oslo Børs du kan følge"
-        venter = (
-            "kommer med neste henting; demoen henter ikke, så den blir stående" if demo else "kommer med neste henting"
-        )
+        venter = "demoen henter ikke, så den blir stående" if demo else "kommer med neste henting"
         return Markup("").join(
             [
                 avsnitt(f"Lista viser {lista}, mest omsatt først."),
                 rader(
-                    rad(knapp("Følg"), "legger aksjen til"),
+                    rad(merke("Følg", "knapp omvisning-knapp"), "legger aksjen til"),
                     rad(merke("Venter på henting"), venter),
                     rad(
                         merke("Utenfor målingen", "utenformerke"),

@@ -659,9 +659,11 @@ def _omvisningen():
         return {"omvisning": None}
     demo = bool(g.get("eksempeltall", False))
     eksempel: Eksempel | None = g.get("omvisning_eksempel")
-    # PR 2: børsometeret, «Følg en aksje» og Innstillinger setter ikke siden
-    # selv, så den leses av ruta.
-    side = g.get("omvisning_side") or _OMVISNINGENS_SIDER.get(request.endpoint, "")
+    # PR 2: på børsometeret, «Følg en aksje» og Innstillinger leses siden av
+    # ruta (de setter ikke g.omvisning_side). «Følg en aksje» sender i tillegg
+    # omvisning_side til malen, for data-side. Gjennomgangen av PR 2 (BL8): en
+    # feilside på samme adresse får ikke sidenavnet, så omvisningen lukkes der.
+    side = g.get("omvisning_side") or ("" if g.get("basefeil") else _OMVISNINGENS_SIDER.get(request.endpoint, ""))
     steg = omvisningen(
         STANDARD,
         notater=valgene[innstillinger.VIS_NOTATER],

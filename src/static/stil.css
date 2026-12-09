@@ -1690,8 +1690,12 @@ header.stripe button.sideknapp[hidden] { display: none; }
 .omvisning-notatkort p { margin: 0 0 4px; }
 .omvisning-notatkort .etterpaa-tittel { font-weight: 700; }
 .omvisning-klon { list-style: none; margin: 0; padding: 0; font-size: 12.5px; max-width: 170px; }
-.omvisning .bare-bred { display: none; }
-@media (min-width: 1056px) { .omvisning .bare-bred { display: inline; } }
+.omvisning .bare-bred, .omvisning .bare-bred-rad { display: none; }
+@media (min-width: 1056px) { .omvisning .bare-bred { display: inline; } .omvisning .bare-bred-rad { display: grid; } }
+/* Gjennomgangen av PR 2 (AKF5): merket «ikke målt ennå» som i lista. */
+.omvisning .ikke-maalt { font-style: italic; color: var(--dempet); }
+/* Gjennomgangen av PR 2 (ECH7): kopiene i boksen kan ikke brukes. */
+.omvisning-klon input { pointer-events: none; }
 .omvisning-knapper { display: flex; flex-wrap: nowrap; justify-content: flex-end; gap: 8px; margin-top: 8px; flex: none; }
 .omvisning-knapper button { font: inherit; padding: 6px 14px; border: 1px solid var(--strek-2); border-radius: 999px;
                             background: var(--hvit); color: var(--blekk); cursor: pointer; }

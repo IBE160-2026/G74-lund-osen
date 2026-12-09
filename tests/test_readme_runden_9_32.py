@@ -50,7 +50,7 @@ PUNKTENE = {
         "1bf2d13a3d5aa223",
         "9969e08027064c1a",
         # Story 8.37c: punktet om omvisningen.
-        "cb5184bf2c32ceaa",
+        "1c9dff523b3f0487",
         "2d1cdeaf4ff58c38",
         "bd4cc416254b86f2",
         "97e97de9cac42df2",

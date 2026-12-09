@@ -104,7 +104,7 @@ Versjon 1 er ferdig: 8 punkter ferdig, 8 ekstra ferdig, og README-prøven står 
 - Egne notater på aksjesiden, og alle notatene i et panel fra knappen øverst
 - Ikonet i fanen og snarveien i Windows, også for demoen, med spørsmålet før nettleseren og tilbudet om Gemma første gang
 - Faste bransjer, «Følg en aksje» med hele lista og «Din egen liste: kom i gang» i tre steg
-- «Omvisning», som går gjennom oversikten og de fem andre sidene, og starter av seg selv første gang
+- «Omvisning», som går gjennom oversikten og de andre sidene, og starter av seg selv første gang
 - Bak «Oppdatert» øverst: når nye kurser tidligst kan hentes, i den ekte versjonen
 - «De 15 mest omsatte» på hele børsen som ferdig liste, ved siden av bransjelistene
 - «Din egen liste: kom i gang» som tavla, og styrken for én dag likt overalt
