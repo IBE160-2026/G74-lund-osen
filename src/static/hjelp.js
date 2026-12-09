@@ -262,6 +262,15 @@ const OMVISNING = {
   mangler(steg, side, her, finnes) {
     return steg.filter((s) => OMVISNING.her(s, side, her) && !finnes(s)).map((s) => s.nr);
   },
+  // Lista over stegene som mangler, etter siden her: stegene her som mangler
+  // nå, legges til, og stegene her som finnes nå, tas ut, så et steg som har
+  // kommet til, telles igjen (gjennomgangen av rettingene, ECH5: ellers «Steg 0
+  // av N»). Stegene på andre sider står som de var.
+  oppdaterMangler(naa, steg, side, her, finnes) {
+    const herNaa = steg.filter((s) => OMVISNING.her(s, side, her)).map((s) => s.nr);
+    const mangler = OMVISNING.mangler(steg, side, her, finnes);
+    return [...naa.filter((nr) => !herNaa.includes(nr)), ...mangler];
+  },
 
   // «Steg 3 av 21»: nummeret blant stegene som vises (spørsmål 3), så
   // telleren er antallet steg i versjonen når alt finnes. hopp er stegene
@@ -278,8 +287,11 @@ const OMVISNING = {
   },
 
   // Om omvisningen skal fortsette på siden med adressen her: bare når siden
-  // er den omvisningen selv gikk til, så en lenke, nettleserens Tilbake eller
-  // en feilside lukker den. Gir {i, retning} eller null.
+  // er den omvisningen selv gikk til, så en lenke eller nettleserens Tilbake
+  // lukker den. En side som ikke får lest basen, har ingen omvisning, og
+  // tilstanden står, så omvisningen fortsetter på steget etter F5 når basen
+  // virker igjen (gjennomgangen av rettingene, ECH9). Gir {i, retning} eller
+  // null.
   fortsett(lagret, her, antall) {
     let t;
     try {
@@ -306,8 +318,9 @@ const OMVISNING = {
     return tast === "Escape" && (!vinduAapent || omvisningensVindu);
   },
 
-  // Om steget i hører til siden: en feilside på samme adresse har et annet
-  // navn, og da lukkes omvisningen i stedet for å laste siden på nytt.
+  // Om steget i hører til siden: en annen side på samme adresse har et annet
+  // navn, og da lukkes omvisningen i stedet for å laste siden på nytt. (En
+  // side med basefeil har ingen omvisning, se fortsett.)
   paaSiden(steg, i, side) {
     return Boolean(steg[i]) && steg[i].side === side;
   },
@@ -478,6 +491,7 @@ if (typeof module === "object" && module.exports) {
   let naa = -1; // steget som vises
   let fokusFoer = null;
   let hjelpen = null; // { felt, venstre } når steg 3 har åpnet hjelpen
+  let fokusEtter = null; // det som får fokus når omvisningen er lukket
 
   // Gjennomgangen av PR 1 (ECH7): er lagringen blokkert, kaster allerede
   // oppslaget av localStorage og sessionStorage, så navnet slås opp i try.
@@ -558,8 +572,8 @@ if (typeof module === "object" && module.exports) {
   }
   function merkMangler() {
     const naa = manglet();
-    const nye = O.mangler(steg, SIDE, her(), finnes).filter((nr) => !naa.includes(nr));
-    if (nye.length) skriv("sessionStorage", O.MANGLER, JSON.stringify([...naa, ...nye]));
+    const nye = O.oppdaterMangler(naa, steg, SIDE, her(), finnes);
+    if (JSON.stringify(nye) !== JSON.stringify(naa)) skriv("sessionStorage", O.MANGLER, JSON.stringify(nye));
   }
 
   function elementene(velger) {
@@ -758,17 +772,22 @@ if (typeof module === "object" && module.exports) {
   function lukkHjelpen() {
     if (!hjelpen) return;
     try {
-      if (hjelpen.felt.matches(":popover-open")) {
+      const aapent = hjelpen.felt.matches(":popover-open");
+      // Esc i steg 3: hjelpen har alt lukket feltet, og hendelsen kommer etterpå.
+      if (aapent || hjelpen.lukketAvEsc) {
         // G10: hjelpen gir «?» fokus når feltet lukkes; står omvisningen
         // fortsatt, får boksen det tilbake.
         hjelpen.felt.addEventListener(
           "toggle",
           () => {
             if (boksen) boksen.focus({ preventScroll: true });
+            // Gjennomgangen av rettingene (ECH8): er omvisningen lukket, får
+            // det avslutt ga fokus, det tilbake, ikke «?» i tabellen.
+            else if (fokusEtter && document.contains(fokusEtter)) fokusEtter.focus({ preventScroll: true });
           },
           { once: true }
         );
-        hjelpen.felt.hidePopover();
+        if (aapent) hjelpen.felt.hidePopover();
       }
     } catch {
       // Uten popover i nettleseren er det ingenting å lukke.
@@ -812,6 +831,7 @@ if (typeof module === "object" && module.exports) {
       fokusFoer && fokusFoer !== document.body && document.contains(fokusFoer)
         ? fokusFoer
         : document.querySelector("button.omvisning-start:not([hidden])");
+    fokusEtter = tilbake;
     if (tilbake) tilbake.focus();
   }
 
@@ -828,6 +848,7 @@ if (typeof module === "object" && module.exports) {
     vinduVedTasten = null;
     if (O.skalLukke(e.key, aapent !== null, hjelpen !== null && aapent === hjelpen.felt)) {
       e.preventDefault();
+      if (hjelpen !== null && aapent === hjelpen.felt) hjelpen.lukketAvEsc = true;
       avslutt();
     }
   }
