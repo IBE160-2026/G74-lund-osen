@@ -93,7 +93,8 @@ class TestTilfellene:
         monkeypatch.setattr(boersdag, "TIDSGRENSE", time(21, 30))
         assert neste_henting_tekst(ONSDAG, kl(11, 12, 15)) == "nye kurser fra kl. 21.30 i kveld"
         # Gjennomgangen (ECH7): hjelpen viser grensen på samme måte.
-        assert "fra kl. 21.30 en børsdag" in hjelpetekster()["neste_henting"].tekst
+        # Story 8.38 (AK55): «tidligst kl. … en børsdag».
+        assert "tidligst kl. 21.30 en børsdag" in hjelpetekster()["neste_henting"].tekst
         assert neste_henting_tekst(ONSDAG, kl(11, 12, 21, 45)) == "nye kurser kan hentes nå"
 
     def test_hentingen_og_stripa_har_samme_grense(self):
@@ -198,11 +199,9 @@ class TestHjelpen:
         docs/hjelp.md ikke sa at linja ikke lover en henting, og at demoen
         ikke viser den."""
         tekst = hjelpetekster()["neste_henting"].tekst
-        assert f"fra kl. {TIDSGRENSE.hour} en børsdag" in tekst  # kl. 22, uten minutter
-        assert (
-            "men ikke om de blir hentet: det avhenger av at appen eller kveldsjobben kjører" in tekst
-            and "Demoen henter ikke" in tekst
-        )
+        # Story 8.38 (AK55, tillegget kl. 21:10).
+        assert f"tidligst kl. {TIDSGRENSE.hour} en børsdag" in tekst  # kl. 22, uten minutter
+        assert "Kursene hentes bare hvis appen eller kveldsjobben kjører." in tekst and "Demoen henter ikke" in tekst
         hjelp = (ROT / "docs" / "hjelp.md").read_text(encoding="utf-8")
         assert "Det sier ikke at en henting kommer" in hjelp and "Demoen henter ikke og viser det ikke." in hjelp
 

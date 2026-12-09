@@ -367,7 +367,8 @@ class TestSidene:
         monkeypatch.setattr(app_modul, "Hjelp", Opptak)
         # Gjennomgangen av 8.20a (ECH5): teksten om streken står bare når
         # grafen har en dag merket, som ved den første knappen.
-        for adresse in SIDENE + ("/aksje/BRFE?periode=siste",):
+        # Story 8.38 (AK14): hjelpen ved overskriften på Innstillinger.
+        for adresse in SIDENE + ("/aksje/BRFE?periode=siste", "/innstillinger"):
             _side(klient, adresse)
         # Story 8.26 (tillegg 8): teksten om demoen står bare i demoen, som
         # test_vis_meg_rundt_8_26.py viser.

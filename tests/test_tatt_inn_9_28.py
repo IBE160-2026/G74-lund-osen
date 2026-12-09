@@ -305,7 +305,12 @@ class TestSidene:
         klient = _klient(monkeypatch, ga_ingen, kl(9, 22, 23))
         side = klient.get(adresse).data.decode("utf-8")
         tekst = _synlig(side)
-        assert INGEN_KURSER in tekst and EODHD not in tekst
+        # Story 8.38 (AK23): vinduet ved «Oppdatert» er det samme overalt;
+        # aksjesiden sier fortsatt at EODHD ikke ga kurser.
+        if adresse == "/":
+            assert INGEN_KURSER in tekst and EODHD not in tekst
+        else:
+            assert EODHD in tekst
         assert "Tatt inn." not in tekst
         if adresse == "/":
             assert HENTET in _egne(side)
