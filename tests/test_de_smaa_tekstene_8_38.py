@@ -180,19 +180,15 @@ class TestSammeForm:
         assert f'<p class="merkerad">{_felt(m.rammeproeve("uten-ramme"))} ' in vinduet
 
     @pytest.mark.parametrize(
-        "versjon,adresse",
-        [("klient", "/aksje/BRFE"), ("ekte", "/aksje/EQNR"), ("klient", "/boersometer"), ("klient", "/")],
+        "versjon,adresse", [("klient", "/aksje/BRFE"), ("ekte", "/aksje/EQNR"), ("klient", "/boersometer")]
     )
     def test_hoeyst_60_ord_uten_merkene(self, request, versjon, adresse):
         """Ville feilet hvis ordene i merkene ble talt, eller en rad gjorde et
-        vindu lengre enn 60 ord (spørsmål 4)."""
+        vindu lengre enn 60 ord (spørsmål 4). Grensen gjelder aksjesiden og
+        Børsometer, som i 8.20a og 8.20b; oversikten har ingen."""
         side = _side(request.getfixturevalue(versjon), adresse)
         for id_ in re.findall(r'<div id="(hjelp-[a-z-]+)" class="hjelpevindu"', side):
             if id_ in {"hjelp-ki", "hjelp-flere", "hjelp-kallene"}:
-                continue
-            # Oversikten har ingen grense på 60 ord fra før; her telles bare
-            # de to vinduene med merker.
-            if adresse == "/" and id_ not in {"hjelp-signalstyrke", "hjelp-retning"}:
                 continue
             innhold = _vinduet(side, id_).split("</div>", 1)[1].split('<p class="vist">')[0]
             assert len(re.findall(r"\w+", uten_merker(innhold))) <= 60, (adresse, id_)

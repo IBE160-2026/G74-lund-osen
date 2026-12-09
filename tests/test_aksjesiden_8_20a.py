@@ -379,7 +379,10 @@ def _vinduene(html: str) -> dict[str, str]:
     for id_, innhold in deler:
         uten_topp = innhold.split("</div>", 1)[1]
         # Story 8.26: linja om hvordan vinduet lukkes, telles ikke.
-        vinduene[id_] = _synlig(uten_topp.split('<p class="vist">')[0].split('<p class="lukkes">')[0])
+        # Story 8.38 (spørsmål 4): ordene i merkene telles ikke.
+        from test_de_smaa_tekstene_8_38 import uten_merker
+
+        vinduene[id_] = uten_merker(uten_topp.split('<p class="vist">')[0].split('<p class="lukkes">')[0])
     return vinduene
 
 

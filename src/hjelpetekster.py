@@ -213,12 +213,13 @@ class Hjelpetekst:
     @property
     def ren(self) -> str:
         """Teksten slik den leses, med teksten i merkene."""
-        return re.sub(r"\s+", " ", "".join(d.tekst if isinstance(d, Merke) else d for d in self.deler)).strip()
+        # Bare vanlige blanke slås sammen: \s fanger også hardt mellomrom (regel 21).
+        return re.sub(r"[ \t\r\n]+", " ", "".join(d.tekst if isinstance(d, Merke) else d for d in self.deler)).strip()
 
     @property
     def uten_merker(self) -> str:
         """Teksten uten merkene. Ordene i merkene telles ikke (spørsmål 4)."""
-        return re.sub(r"\s+", " ", MERKE.sub("", self.tekst)).strip()
+        return re.sub(r"[ \t\r\n]+", " ", MERKE.sub("", self.tekst)).strip()
 
 
 def _ord_med_eller(tall_: list[int]) -> str:
@@ -342,12 +343,13 @@ def hjelpetekster(p: Parametre = STANDARD) -> dict[str, Hjelpetekst]:
         ),
         "ramme_moerk": Hjelpetekst(
             "",
-            f"⟦ramme-moerk⟧ ⟦{p.terskel} av {ANTALL_SJEKKER}⟧ siste børsdag: mørk ramme",
+            # Mørk ved ANTALL_SJEKKER - 1, som boersometer.ramme(), ikke ved terskelen.
+            f"⟦ramme-moerk⟧ ⟦{ANTALL_SJEKKER - 1} av {ANTALL_SJEKKER}⟧ siste børsdag: mørk ramme",
             ((BOERSOMETER, "def ramme("), ("src/templates/boersometer.html", 'class="proeve ramme-moerk"')),
         ),
         "ramme_uten": Hjelpetekst(
             "",
-            f"⟦uten-ramme⟧ uten ramme: {' eller '.join(f'⟦{n} av {ANTALL_SJEKKER}⟧' for n in range(p.terskel))}",
+            f"⟦uten-ramme⟧ uten ramme: {' eller '.join(f'⟦{n} av {ANTALL_SJEKKER}⟧' for n in range(ANTALL_SJEKKER - 1))}",
             ((BOERSOMETER, "def ramme("), ("src/templates/boersometer.html", 'class="proeve uten-ramme"')),
         ),
         # Story 8.23 (tillegg 3, gruppens svar kl. 15:54): «?» ved «Endring» og
@@ -410,7 +412,7 @@ def hjelpetekster(p: Parametre = STANDARD) -> dict[str, Hjelpetekst]:
             "Den stiplede linja er indeksen: grønn når den steg, rød når den falt, grå ved 0,00 %. "
             # Story 8.2a, c (U20): symbolet over søyla er en lenke.
             # Lenken under søylene til børsometeret forklarer seg selv (tillegg 18).
-            "Et gult bransjesymbol er 3 av 3 siste børsdag.",
+            "Et gult bransjesymbol er ⟦3 av 3⟧ siste børsdag.",
             (
                 (PRD, "#### FR-105 — Søylene under hovedindeksen"),
                 (HOVEDINDEKS_MAL, 'class="til-boersometer"'),
@@ -447,7 +449,7 @@ def hjelpetekster(p: Parametre = STANDARD) -> dict[str, Hjelpetekst]:
             # Story 2.17 (gruppens svar 14.11 kl. 05:41-05:49): dagene i ettertid.
             "det appen skrev hver børsdag, aldri regnet på nytt, og «i ettertid» er regnet senere. "
             f"Uka og måneden teller dagene med signalstyrke {terskel} eller mer, og "
-            f"{ANTALL_SJEKKER} av {ANTALL_SJEKKER} har ring. "
+            f"⟦{ANTALL_SJEKKER} av {ANTALL_SJEKKER}⟧ har ring. "
             "Klikk på en dag med kurs for å se hele siden for den dagen.",
             (
                 (AKSJE_MAL, "Signalet dag for dag"),
@@ -587,7 +589,8 @@ def hjelpetekster(p: Parametre = STANDARD) -> dict[str, Hjelpetekst]:
         "utslag": Hjelpetekst(
             "",
             "Både ⟦+1⟧ og ⟦-1⟧ teller som utslag. Ring rundt tallet betyr "
-            f"{_ord_med_eller(list(range(p.terskel, ANTALL_SJEKKER + 1)))}.",
+            # 3 av 3 har alltid ring (styrke() i _brikker.html), også med en terskel over 3.
+            f"{_ord_med_eller(sorted(set(range(p.terskel, ANTALL_SJEKKER + 1)) | {ANTALL_SJEKKER}))}.",
             (
                 (SIGNALBEREGNING, "def finn_styrke("),
                 ("src/templates/_brikker.html", "{% macro styrke(verdi, antall, terskel) -%}"),

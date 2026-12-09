@@ -621,9 +621,11 @@ class TestSidene:
         tekster = hjelpetekster()
         brfe = _side(klient, "/aksje/BRFE")
         vrds = _side(klient, "/aksje/VRDS")
+        # Story 8.38 (AK26): «sjekkene» har merker, så teksten leses uten taggene.
+        brfe_tekst, vrds_tekst = re.sub(r"<[^>]+>", "", brfe), re.sub(r"<[^>]+>", "", vrds)
         for noekkel in ("grafen", "sjekkene"):
-            assert str(escape(tekster[noekkel].tekst)) in brfe, noekkel
-            assert str(escape(tekster[noekkel].tekst)) not in vrds, noekkel
+            assert str(escape(tekster[noekkel].ren)) in brfe_tekst, noekkel
+            assert str(escape(tekster[noekkel].ren)) not in vrds_tekst, noekkel
         assert tekster["grafen_uten_snitt"].tekst in vrds
         assert tekster["sjekkene_uten"].tekst in vrds
 
@@ -724,7 +726,7 @@ class TestStory80c:
         slo ut» bare i raden rett etter merket «3 av 3». Ville feilet hvis
         unntaket slapp gjennom «alle tre» et annet sted."""
         assert ALLE_TRE_ETTER_MERKET.sub("", "3 av 3 alle tre slo ut") == ""
-        assert re.search(r"\balle tre\b",ALLE_TRE_ETTER_MERKET.sub("", "Både alle tre slo ut"))
+        assert re.search(r"\balle tre\b", ALLE_TRE_ETTER_MERKET.sub("", "Både alle tre slo ut"))
         assert hjelpetekster()["styrke_3"].ren == "3 av 3 alle tre slo ut"
 
     def test_ingen_side_har_ord_ordlista_har_valgt_bort(self, klient, base):
@@ -832,6 +834,12 @@ class TestHjelpefeltet:
             ".hjelpevindu .lukkes",
             # Story 8.26 (tillegg 12): kallene, regnet av lista, i vinduet.
             ".hjelpevindu .kallene",
+            # Story 8.38 (AK24-AK26): merkene fra tabellen i hjelpen.
+            ".hjelpevindu p.merkerad",
+            ".hjelpevindu p.merkerad > .merkefelt:first-child",
+            ".hjelpevindu .retningspille",
+            ".hjelpevindu .merkefelt .proeve",
+            ".hjelpevindu .merkefelt .proeve.uten-ramme",
         }, uten_klassen
         assert all("display" not in k for v, k in reglene if v == ".hjelpevindu button.flytt")
         assert re.search(r"\.hjelpefelt body:has\(\.hjelpevindu:popover-open\)", stil)

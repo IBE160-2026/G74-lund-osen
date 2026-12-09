@@ -1548,7 +1548,8 @@ class TestStory80c:
         )
         html = klient.get("/").data.decode("utf-8")
         # Story 8.0e PR 2: pillen staar ogsaa i linja over tabellen.
-        tabell = html[html.index("<table") :]
+        # Story 8.38: hjelpen og boksen har også pillen som merke, så bare tabellen.
+        tabell = html[html.index("<table") : html.index("</table>")]
         assert tabell.count('class="pille tre-av-tre"') == 1
         assert '<span class="pille tre-av-tre">3 av 3</span>' in tabell
         # Story 8.0d, PR 3: hvit pille ved 2 av 3 (gruppen 14.10 kl. 19:59).
@@ -1681,7 +1682,8 @@ class TestStory80c:
         # summen er flyttet til vinduene, og forbeholdet står nederst i rammen
         # «Signalet forklart». Ville fortsatt feilet uten forbeholdet.
         assert "Summen teller sjekkene som slo ut, uten vekting." in html
-        assert "noen +1 og noen -1." in html
+        # Story 8.38 (AK25): +1 og -1 er merker, så teksten leses uten taggene.
+        assert "noen +1 og noen -1." in re.sub(r"<[^>]+>", "", html)
         assert "og sier ikke om du bør kjøpe eller selge." in html
         assert "summen av tallene" not in html
 
@@ -2333,7 +2335,8 @@ class TestStory80eTekst:
             "Signalstyrke 0–3 T, B og I er trend, bevegelse og interesse, og hver gir +1, 0 eller -1. "
             "Både +1 og -1 teller som utslag. "
             "Øverst i cellen står hvor mange som slo ut, fra 0 av 3 til 3 av 3.",
-            "Halvfet og strek Aksjen skilte seg ut, med 2 eller 3 av 3. Raden står slik også når du sorterer tabellen.",
+            # Story 8.38 (AK26): styrkene er merker.
+            "Halvfet og strek Aksjen skilte seg ut, med 2 av 3 eller 3 av 3. Raden står slik også når du sorterer tabellen.",
             # Story 8.38 (AK26): Blandet er pillen fra tabellen, med symbolet.
             "Retning Om sjekkene som slo ut, ga +1 eller -1. Ga noen +1 og noen -1, står det ↔Blandet. "
             "Ikke et råd om å kjøpe eller selge.",

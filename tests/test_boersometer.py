@@ -489,7 +489,13 @@ class TestSiden:
             html.count(f'<span class="styrke ikke-vurdert">{IKKE_VURDERT}</span>') == 16
         )  # Story 8.35: 18 aksjer, uten Varde Systemer og aksjen uten kurser
         assert f'<span class="tekst">{IKKE_VURDERT}</span>' not in html
-        assert html.count("3 av 3 siste børsdag</span>") == 4 and "2 av 3</span>" not in html
+        # Story 8.38 (AK26): «Slik leser du børsometeret» har «2 av 3» som merke;
+        # testen gjelder rutene og tabellen, så kortet tas ut.
+        uten_kortet = re.sub(r'<section class="slik-leser".*?</section>', "", html, flags=re.S)
+        uten_kortet = re.sub(
+            r'<div id="hjelp-[^"]+" class="hjelpevindu" popover>.*?\n</div>', "", uten_kortet, flags=re.S
+        )
+        assert html.count("3 av 3 siste børsdag</span>") == 4 and "2 av 3</span>" not in uten_kortet
         tabell = html.split('<table class="boersometertabell">')[1]
         assert "av 3</td>" not in tabell
 

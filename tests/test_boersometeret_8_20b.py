@@ -144,7 +144,8 @@ class TestStoerrelsenOgGult:
         """Svaret 06.11 kl. 22:57: rammen ved 3 av 3 i --gul-symbol og ringen
         i --oransje, som i appen. Ville feilet med én nyanse for begge."""
         assert re.search(r"\.rute\.ramme-gul, [^{]*\.proeve\.ramme-gul \{ border-color: var\(--gul-symbol\); \}", STIL)
-        assert "border: 2px solid var(--oransje)" in _regel(".pille.tre-av-tre")
+        # Story 8.38 (spørsmål 28): pillen er ikke lenger bare for oversikten.
+        assert re.search(r"\n\.pille\.tre-av-tre \{[^}]*border: 2px solid var\(--oransje\)", STIL)
         farger = dict(re.findall(r"--(oransje|gul-symbol): (#[0-9A-Fa-f]{6});", STIL))
         assert farger["oransje"].lower() != farger["gul-symbol"].lower()
 
@@ -252,7 +253,10 @@ def test_det_verste_kartet_faar_plass():
 def _vinduene(html: str) -> dict[str, str]:
     deler = re.findall(r'<div id="(hjelp-[a-z-]+)" class="hjelpevindu" popover>(.*?)\n</div>', html, flags=re.S)
     # Story 8.26: linja om hvordan vinduet lukkes, telles ikke.
-    return {id_: _synlig(innhold.split("</div>", 1)[1].split('<p class="lukkes">')[0]) for id_, innhold in deler}
+    # Story 8.38 (spørsmål 4): ordene i merkene telles ikke.
+    from test_de_smaa_tekstene_8_38 import uten_merker
+
+    return {id_: uten_merker(innhold.split("</div>", 1)[1].split('<p class="lukkes">')[0]) for id_, innhold in deler}
 
 
 class TestHjelpevinduene:
