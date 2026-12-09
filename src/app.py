@@ -653,8 +653,12 @@ _OMVISNINGENS_SIDER = {"boersometer": "boersometer", "folg_side": "folg", "innst
 
 def _basen_har_aksjer() -> bool:
     """Story 8.37c (svaret 09.12 kl. 01:35 på G1): sann når basen har kurser,
-    så oversikten har en tabell. En side som ikke leser basen (investorsiden
-    i demoen), nås bare fra en aksje, og regnes som før. Bare lesing."""
+    så oversikten har en tabell. Usann ved basefeil og uten demobasen, så en
+    side som ikke får lest basen, har ingen omvisning; tilstanden i
+    nettleseren står, og omvisningen fortsetter etter F5 når basen virker
+    igjen. En rute utenfor _RUTER_MED_BASE leser ikke basen og regnes som
+    før (gjennomgangen av rettingene, AKF4 og ECH9; investorsiden i demoen
+    står i settet og prøves som de andre). Bare lesing."""
     if request.endpoint not in _RUTER_MED_BASE:
         return True
     tilkobling = g.get("tilkobling")
