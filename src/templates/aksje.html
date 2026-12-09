@@ -580,7 +580,9 @@
   {% if vis_grafhjelp %}
     {{ hjelpevindu("hjelp-graf", "Kursgrafen", [("", grafhjelp)]) }}
   {% endif %}
-  {{ hjelpevindu("hjelp-styrke", "Signalstyrke", [("", ["signalstyrke", "ringen", "ikke_raad_kort"])]) }}
+  {#- Story 8.38 (AK24, spørsmål 4): radene med merkene, og uten linja om
+      «–», som ukjent_aksje sier her. #}
+  {{ hjelpevindu("hjelp-styrke", "Signalstyrke", [("", ["signalstyrke"] + hjelp.rader("styrke_") + ["utslag", "ikke_raad"])]) }}
   {{ hjelpevindu("hjelp-retning-aksje", "Retning", [
     ("", ["retning_aksje", "positiv_aksje", "negativ_aksje", "blandet_aksje", "ingen_aksje", "ukjent_aksje", "oftere_positiv"]),
   ]) }}
@@ -593,7 +595,8 @@
   {% if detalj.sjekker %}{{ hjelpevindu("hjelp-ki", "Signalet forklart", [("", ["signalet_forklart"])], avsnitt=([demo_for_haand] if eksempeltall else [])) }}{% endif %}
   {% if detalj.sjekker %}
     {% for sjekk in detalj.sjekker %}
-      {{ hjelpevindu("hjelp-" ~ sjekk.navn|lower, sjekk.navn, [("", [sjekk.navn|lower])]) }}
+      {#- Story 8.38 (AK25): én rad per verdi, med brikken fra tabellen. #}
+      {{ hjelpevindu("hjelp-" ~ sjekk.navn|lower, sjekk.navn, [("", [sjekk.navn|lower] + hjelp.rader(sjekk.navn|lower ~ "_"))]) }}
     {% endfor %}
   {% endif %}
 {% endblock %}

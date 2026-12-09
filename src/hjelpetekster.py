@@ -19,10 +19,18 @@ det det forklarer, hver tekst har hoeyst 3 setninger utenom grensene og
 skjevhet, og retningen forklares med +1 og -1 (FR-704, rettet 13.10).
 """
 
-from dataclasses import dataclass
+import re
+from dataclasses import dataclass, field, replace
 
 from demo import SLUTTDATO
-from markedsoversikt import RETNINGSVISNING, UKJENT_RETNING, UTEN_DATA_TEKST, grensen_som_tekst
+from markedsoversikt import (
+    RETNINGSVISNING,
+    SJEKKBOKSTAVER,
+    UKJENT_RETNING,
+    UTEN_DATA_TEKST,
+    Retningsvisning,
+    grensen_som_tekst,
+)
 from perioder import UKEDAGER
 from signalberegning import (
     BLANDET,
@@ -99,12 +107,76 @@ ANDEL_NEGATIV = 29.5
 # Betingelsen for hver retning, med ordene i FR-704 (rettet 13.10: +1 og -1,
 # ikke «peker opp» og «peker ned»). Ordet og symbolet foran kommer fra
 # RETNINGSVISNING.
+# Story 8.38 (AK25): som rader, med retningen og +1 og -1 som merker.
 _RETNINGSBETINGELSE = {
-    POSITIV: "alle sjekkene som slo ut, ga +1.",
-    NEGATIV: "alle sjekkene som slo ut, ga -1.",
-    BLANDET: "noen av sjekkene som slo ut, ga +1, og noen -1.",
+    POSITIV: "alle sjekkene som slo ut, ga ⟦+1⟧.",
+    NEGATIV: "alle sjekkene som slo ut, ga ⟦-1⟧.",
+    BLANDET: "noen av sjekkene som slo ut, ga ⟦+1⟧, og noen ⟦-1⟧.",
     INGEN: "ingen av sjekkene slo ut, og styrken er 0.",
 }
+
+# Story 8.38 (AK24, del 2): radene i hjelpen for Signalstyrke, fra antallet
+# sjekker ned til 1. Ordene for antallet står med tall i merket foran.
+_ANTALL_SOM_ORD = {1: "én", 2: "to", 3: "tre"}
+
+
+def _styrkerad(n: int, terskel: int) -> str:
+    if n == ANTALL_SJEKKER:
+        # Spørsmål 3 (svaret 09.12 kl. 20:50): «alle tre» bare rett etter
+        # merket «3 av 3», der tallet står med sifre (designregler §4).
+        forklaring = f"alle {_ANTALL_SOM_ORD[n]} slo ut"
+    elif n >= terskel:
+        forklaring = f"{_ANTALL_SOM_ORD[n]} slo ut: står under «Skilte seg ut»"
+    else:
+        forklaring = f"{_ANTALL_SOM_ORD[n]} slo ut, uten ring"
+    return f"⟦{n} av {ANTALL_SJEKKER}⟧ {forklaring}"
+
+
+# Story 8.38 (AK24-AK26, gruppens svar 09.12 kl. 20:50): et resultat i en
+# hjelpetekst står som det samme merket som i tabellen. I teksten skrives
+# merket mellom ⟦ og ⟧, og _hjelp.html tegner det med makroene i
+# _brikker.html, så ingen merker skrives som tekst i malene:
+#   ⟦+1⟧ ⟦0⟧ ⟦-1⟧        en brikke med verdien, uten bokstav
+#   ⟦T +1⟧               brikken fra tabellen, med bokstaven for sjekken
+#   ⟦3 av 3⟧             styrken, med ring fra terskelen
+#   ⟦Positiv⟧ ⟦Ukjent⟧   retningen i pillen fra tabellen
+#   ⟦ramme-gul⟧          ruta fra børsometeret, uten tekst
+MERKE = re.compile(r"⟦([^⟧]+)⟧")
+_RETNINGENE = {**RETNINGSVISNING, UKJENT_RETNING.tekst: UKJENT_RETNING}
+_SJEKKNAVN = dict(SJEKKBOKSTAVER)
+RAMMENE = ("ramme-gul", "ramme-moerk", "uten-ramme")
+
+
+@dataclass(frozen=True)
+class Merke:
+    """Et merke i en hjelpetekst. tekst er det som leses, som i tabellen."""
+
+    slag: str
+    tekst: str
+    verdi: str = ""
+    bokstav: str = ""
+    navn: str = ""
+    styrke: int = 0
+    antall: int = 0
+    terskel: int = 0
+    retning: Retningsvisning | None = None
+    klasse: str = ""
+
+
+def les_merke(innhold: str, terskel: int) -> Merke:
+    """Merket mellom ⟦ og ⟧, eller ValueError for et merke malen ikke kjenner."""
+    if innhold in ("+1", "0", "-1"):
+        return Merke("verdi", innhold, verdi=innhold)
+    if m := re.fullmatch(r"([TBI]) ([+-]1|0)", innhold):
+        return Merke("brikke", innhold, verdi=m[2], bokstav=m[1], navn=_SJEKKNAVN[m[1]])
+    if m := re.fullmatch(r"(\d+) av (\d+)", innhold):
+        return Merke("styrke", innhold, styrke=int(m[1]), antall=int(m[2]), terskel=terskel)
+    if innhold in _RETNINGENE:
+        visning = _RETNINGENE[innhold]
+        return Merke("retning", f"{visning.symbol} {visning.tekst}", retning=visning)
+    if innhold in RAMMENE:
+        return Merke("ramme", "", klasse=innhold)
+    raise ValueError(f"Ukjent merke ⟦{innhold}⟧ i hjelpetekster.py")
 
 
 @dataclass(frozen=True)
@@ -114,16 +186,45 @@ class Hjelpetekst:
 
     kilder er par av (fil, sted): fila fra roten av repoet, og tekst som
     staar ordrett i den.
+
+    Story 8.38: tekst kan ha merker mellom ⟦ og ⟧ (se MERKE). ren er teksten
+    slik den leses, deler er teksten og merkene i rekkefølge for malen, og en
+    tekst som begynner med et merke, er en rad: merket og en kort forklaring.
     """
 
     tittel: str
     tekst: str
     kilder: tuple[tuple[str, str], ...]
+    terskel: int = field(default=STANDARD.terskel, compare=False)
+
+    @property
+    def deler(self) -> tuple[str | Merke, ...]:
+        biter = MERKE.split(self.tekst)
+        return tuple(les_merke(b, self.terskel) if i % 2 else b for i, b in enumerate(biter) if i % 2 or b)
+
+    @property
+    def merker(self) -> tuple[Merke, ...]:
+        return tuple(d for d in self.deler if isinstance(d, Merke))
+
+    @property
+    def er_rad(self) -> bool:
+        return self.tekst.startswith("⟦")
+
+    @property
+    def ren(self) -> str:
+        """Teksten slik den leses, med teksten i merkene."""
+        return re.sub(r"\s+", " ", "".join(d.tekst if isinstance(d, Merke) else d for d in self.deler)).strip()
+
+    @property
+    def uten_merker(self) -> str:
+        """Teksten uten merkene. Ordene i merkene telles ikke (spørsmål 4)."""
+        return re.sub(r"\s+", " ", MERKE.sub("", self.tekst)).strip()
 
 
-def _retningstittel(retning: str) -> str:
-    visning = RETNINGSVISNING[retning]
-    return f"{visning.symbol} {visning.tekst}:"
+def _ord_med_eller(tall_: list[int]) -> str:
+    """«2 eller 3», «3», «1, 2 eller 3»."""
+    tekster = [str(n) for n in tall_]
+    return tekster[0] if len(tekster) == 1 else f"{', '.join(tekster[:-1])} eller {tekster[-1]}"
 
 
 def _vis(verdi: float, slag: str) -> str:
@@ -166,6 +267,8 @@ UTEN_KURSER_HVORFOR = (
 # Story 8.26 (tillegg 7): styrkene under terskelen, «0 eller 1», regnet av
 # Parametre så ordene følger terskelen.
 UNDER_TERSKELEN = " eller ".join(str(n) for n in range(STANDARD.terskel))
+# Story 8.38 (AK26): det samme med styrkene som merker, «⟦0 av 3⟧ eller ⟦1 av 3⟧».
+UNDER_TERSKELEN_MERKER = " eller ".join(f"⟦{n} av {ANTALL_SJEKKER}⟧" for n in range(STANDARD.terskel))
 
 # Story 8.26 (gruppens svar 11.11 kl. 18:09, tillegg 5): hvorfor den første
 # knappen i periodevalget heter «Fredag» i demoen. Dagen og datoen fra
@@ -227,13 +330,25 @@ def hjelpetekster(p: Parametre = STANDARD) -> dict[str, Hjelpetekst]:
         # Story 8.20b (svaret 06.11 kl. 22:57): størrelsen og rammen.
         "boersometeret_ruta": Hjelpetekst(
             "",
-            "For én dag følger størrelsen volumet mot vanlig, og for en periode er rutene like store. "
-            f"Gul ramme er {ANTALL_SJEKKER} av {ANTALL_SJEKKER} og mørk {ANTALL_SJEKKER - 1} av "
-            f"{ANTALL_SJEKKER}, begge siste børsdag. Uten ramme: {UNDER_TERSKELEN} av {ANTALL_SJEKKER}.",
-            (
-                (BOERSOMETER, "def vekt("),
-                (BOERSOMETER, "def ramme("),
-            ),
+            "For én dag følger størrelsen volumet mot vanlig, og for en periode er rutene like store.",
+            ((BOERSOMETER, "def vekt("),),
+        ),
+        # Story 8.38 (AK25): rammen som rader, med ruta fra børsometeret og
+        # styrken som merker.
+        "ramme_gul": Hjelpetekst(
+            "",
+            f"⟦ramme-gul⟧ ⟦{ANTALL_SJEKKER} av {ANTALL_SJEKKER}⟧ siste børsdag: gul ramme",
+            ((BOERSOMETER, "def ramme("), ("src/templates/boersometer.html", 'class="proeve ramme-gul"')),
+        ),
+        "ramme_moerk": Hjelpetekst(
+            "",
+            f"⟦ramme-moerk⟧ ⟦{p.terskel} av {ANTALL_SJEKKER}⟧ siste børsdag: mørk ramme",
+            ((BOERSOMETER, "def ramme("), ("src/templates/boersometer.html", 'class="proeve ramme-moerk"')),
+        ),
+        "ramme_uten": Hjelpetekst(
+            "",
+            f"⟦uten-ramme⟧ uten ramme: {' eller '.join(f'⟦{n} av {ANTALL_SJEKKER}⟧' for n in range(p.terskel))}",
+            ((BOERSOMETER, "def ramme("), ("src/templates/boersometer.html", 'class="proeve uten-ramme"')),
         ),
         # Story 8.23 (tillegg 3, gruppens svar kl. 15:54): «?» ved «Endring» og
         # «Volum mot vanlig» i tabellen på Børsometeret, og snittet i bransjeraden.
@@ -442,46 +557,47 @@ def hjelpetekster(p: Parametre = STANDARD) -> dict[str, Hjelpetekst]:
         # aksjesiden.
         "uten_ramme": Hjelpetekst(
             "",
-            f"Uten ramme: {UNDER_TERSKELEN} av {ANTALL_SJEKKER}.",
+            # Story 8.38 (AK26): styrkene som merker.
+            f"Uten ramme: {UNDER_TERSKELEN_MERKER}.",
             (("src/templates/boersometer.html", 'class="proeve uten-ramme"'), (BOERSOMETER, "def ramme(")),
         ),
-        "ringen": Hjelpetekst(
-            "",
-            # Gjennomgangen (VG3): de samme ordene som rammen, så vinduene holder
-            # seg under 60 ord (8.20a). Ringen ved 2 og 3 av 3 står i docs/hjelp.md.
-            f"Uten ring: {UNDER_TERSKELEN} av {ANTALL_SJEKKER}.",
-            ((INDEX_MAL, "pille to-av-tre"), (AKSJE_MAL, '"to-av-tre"')),
-        ),
+        # Story 8.38 (AK24, del 2, gruppens svar 09.12 kl. 20:50): første
+        # linje, så én rad per styrke med merket fra tabellen (styrke_3,
+        # styrke_2, styrke_1), så utslaget og ringen, og til sist ikke_raad.
         "signalstyrke": Hjelpetekst(
             "Signalstyrke:",
-            # Story 8.20a (del J): «Skilte seg ut», som oversikten sier.
-            f"hvor mange av de {ANTALL_SJEKKER} sjekkene som slo ut, fra 0 til "
-            f"{ANTALL_SJEKKER}. Både +1 og -1 teller, så en sjekk med +1 og en "
-            f"med -1 gir 2. Med {terskel} eller mer står aksjen under «Skilte seg ut» i oversikten.",
+            f"hvor mange av de {ANTALL_SJEKKER} sjekkene som slo ut, fra 0 til {ANTALL_SJEKKER}.",
             (
                 (PRD, "#### FR-703 — Signalstyrke"),
-                (PRD, "#### FR-705"),
                 (SIGNALBEREGNING, "def finn_styrke("),
-                (INDEX_MAL, "Skilte seg ut <span"),
             ),
         ),
-        # Story 8.20a (del E): det siste i vinduet for signalstyrken paa
-        # aksjesiden, som ikke_raad i én setning.
-        "ikke_raad_kort": Hjelpetekst(
+        **{
+            f"styrke_{n}": Hjelpetekst(
+                "",
+                _styrkerad(n, p.terskel),
+                (
+                    (PRD, "#### FR-705"),
+                    (INDEX_MAL, "Skilte seg ut <span"),
+                    ("src/templates/_brikker.html", "{% macro styrke(verdi, antall, terskel) -%}"),
+                ),
+            )
+            for n in range(ANTALL_SJEKKER, 0, -1)
+        },
+        "utslag": Hjelpetekst(
             "",
-            "Signalet er ikke en spådom og ikke et råd.",
+            "Både ⟦+1⟧ og ⟦-1⟧ teller som utslag. Ring rundt tallet betyr "
+            f"{_ord_med_eller(list(range(p.terskel, ANTALL_SJEKKER + 1)))}.",
             (
-                (PRD, "### NFR-06 — Løsningen gir ikke investeringsråd"),
-                (BEGRUNNELSER, "Om de sier noe om kursen videre, er ikke målt (FR-703)."),
+                (SIGNALBEREGNING, "def finn_styrke("),
+                ("src/templates/_brikker.html", "{% macro styrke(verdi, antall, terskel) -%}"),
             ),
         ),
         "uten_styrke": Hjelpetekst(
             "",
-            "Står det «–» med en tekst under i stedet for et tall, finnes det "
-            "ingen vurdering for dagen, og teksten sier hvorfor. "
-            # Story 8.2a, d (gruppens svar 24.10 kl. 11:29): tallene ved en
-            # kort kursserie, som på aksjesiden.
-            "Er kursserien for kort, står hvor mange dager den har og hvor mange signalet trenger.",
+            # Story 8.38 (AK24): del 2 ordrett. At en kort kursserie gir
+            # antallet dager, står under teksten på siden og i docs/hjelp.md.
+            "«–» i stedet for et tall: ingen vurdering den dagen, og teksten under sier hvorfor.",
             (
                 (PRD, "| Signalstyrke | Tom |"),
                 (MARKEDSOVERSIKT, "GRUNNTEKST"),
@@ -494,13 +610,14 @@ def hjelpetekster(p: Parametre = STANDARD) -> dict[str, Hjelpetekst]:
         ),
         "retning": Hjelpetekst(
             "",
-            "Retningen sier om sjekkene som slo ut, ga +1 eller -1, ikke hvor kursen går videre.",
+            "Retningen sier om sjekkene som slo ut, ga ⟦+1⟧ eller ⟦-1⟧, ikke hvor kursen går videre.",
             ((PRD, "#### FR-103"), (BEGRUNNELSER, "Om de sier noe om kursen videre, er ikke målt (FR-703).")),
         ),
+        # Story 8.38 (AK25): én rad per retning, med pillen fra tabellen.
         **{
             noekkel: Hjelpetekst(
-                _retningstittel(retning),
-                _RETNINGSBETINGELSE[retning],
+                "",
+                f"⟦{retning}⟧ {_RETNINGSBETINGELSE[retning]}",
                 ((PRD, "#### FR-704 — Retning"), (MARKEDSOVERSIKT, "_SYMBOL_OG_KLASSE")),
             )
             for noekkel, retning in (
@@ -511,9 +628,9 @@ def hjelpetekster(p: Parametre = STANDARD) -> dict[str, Hjelpetekst]:
             )
         },
         "ukjent": Hjelpetekst(
-            f"{UKJENT_RETNING.symbol} {UKJENT_RETNING.tekst}:",
+            "",
             # Story 8.26 (tillegg 2): også en aksje uten kurser.
-            f"det finnes ingen vurdering for dagen, eller aksjen har ingen kurser ennå eller venter på hentingen, og grunnen står under "
+            f"⟦{UKJENT_RETNING.tekst}⟧ det finnes ingen vurdering for dagen, eller aksjen har ingen kurser ennå eller venter på hentingen, og grunnen står under "
             f"signalstyrken. Det er ikke en femte retning: «{INGEN}» betyr at "
             f"sjekkene ble regnet uten at noen slo ut.",
             ((PRD, "«Ukjent» er ikke en femte retning i FR-704"), (MARKEDSOVERSIKT, "UKJENT_RETNING")),
@@ -524,27 +641,27 @@ def hjelpetekster(p: Parametre = STANDARD) -> dict[str, Hjelpetekst]:
         # kl. 10:33, 2). Maalingen og grensene staar i docs/hjelp.md.
         "retning_aksje": Hjelpetekst(
             "Retning:",
-            "om de sjekkene som slo ut, ga +1 eller -1, ikke hvor kursen går videre.",
+            "om de sjekkene som slo ut, ga ⟦+1⟧ eller ⟦-1⟧, ikke hvor kursen går videre.",
             ((PRD, "#### FR-103"), (BEGRUNNELSER, "Om de sier noe om kursen videre, er ikke målt (FR-703).")),
         ),
         **{
             noekkel: Hjelpetekst(
-                _retningstittel(retning),
-                betingelse,
+                "",
+                f"⟦{retning}⟧ {betingelse}",
                 ((PRD, "#### FR-704 — Retning"), (MARKEDSOVERSIKT, "_SYMBOL_OG_KLASSE")),
             )
             for noekkel, retning, betingelse in (
-                ("positiv_aksje", POSITIV, "alle ga +1."),
-                ("negativ_aksje", NEGATIV, "alle ga -1."),
-                ("blandet_aksje", BLANDET, "noen +1 og noen -1."),
+                ("positiv_aksje", POSITIV, "alle ga ⟦+1⟧."),
+                ("negativ_aksje", NEGATIV, "alle ga ⟦-1⟧."),
+                ("blandet_aksje", BLANDET, "noen ⟦+1⟧ og noen ⟦-1⟧."),
                 ("ingen_aksje", INGEN, "ingen slo ut."),
             )
         },
         "ukjent_aksje": Hjelpetekst(
-            f"{UKJENT_RETNING.symbol} {UKJENT_RETNING.tekst}:",
+            "",
             # Gjennomgangen av 8.20a (BH1): at det ikke er en femte retning, staar i
             # docs/hjelp.md, «Hvorfor står det «ikke vurdert»?», fordi vinduet har 60 ord.
-            "ingen vurdering for dagen, og grunnen står under kortene.",
+            f"⟦{UKJENT_RETNING.tekst}⟧ ingen vurdering for dagen, og grunnen står under kortene.",
             ((PRD, "«Ukjent» er ikke en femte retning i FR-704"), (AKSJE_MAL, '<p class="mangler">')),
         ),
         "oftere_positiv": Hjelpetekst(
@@ -558,16 +675,17 @@ def hjelpetekster(p: Parametre = STANDARD) -> dict[str, Hjelpetekst]:
         "trend": Hjelpetekst(
             "Trend:",
             # Story 8.20a (del J): «kursen justert for utbytte».
-            f"ligger kursen justert for utbytte mer enn {sone} over eller "
-            f"under snittet av de siste {ma} børsdagene? Over gir +1, under "
-            f"gir -1, og innenfor {sone} gir 0.",
+            f"ligger kursen justert for utbytte mer enn {sone} over eller under snittet av de siste {ma} børsdagene?",
             ((PRD, "#### FR-701"), (PRD, "#### FR-702"), (SIGNALBEREGNING, "def trend(")),
         ),
+        # Story 8.38 (AK25): én rad per verdi, med brikken fra tabellen.
+        "trend_pluss": Hjelpetekst("", f"⟦T +1⟧ mer enn {sone} over", ((SIGNALBEREGNING, "def trend("),)),
+        "trend_null": Hjelpetekst("", f"⟦T 0⟧ innenfor {sone}", ((SIGNALBEREGNING, "def trend("),)),
+        "trend_minus": Hjelpetekst("", f"⟦T -1⟧ mer enn {sone} under", ((SIGNALBEREGNING, "def trend("),)),
         "bevegelse": Hjelpetekst(
             "Bevegelse:",
             f"endringen fra børsdagen før, mot de vanlige svingningene de "
-            f"{volatilitet} børsdagene før. Slår ut over 1 standardavvik: +1 når "
-            f"kursen steg, -1 når den falt. Måles mot hvor mye akkurat denne "
+            f"{volatilitet} børsdagene før. Slår ut over 1 standardavvik. Måles mot hvor mye akkurat denne "
             f"aksjen pleier å svinge.",
             (
                 (PRD, "#### FR-701"),
@@ -575,14 +693,21 @@ def hjelpetekster(p: Parametre = STANDARD) -> dict[str, Hjelpetekst]:
                 (BEGRUNNELSER, "så en rolig og en urolig aksje måles hver på sitt"),
             ),
         ),
+        "bevegelse_pluss": Hjelpetekst("", "⟦B +1⟧ slo ut, og kursen steg", ((SIGNALBEREGNING, "def bevegelse("),)),
+        "bevegelse_null": Hjelpetekst("", "⟦B 0⟧ innenfor 1 standardavvik", ((SIGNALBEREGNING, "def bevegelse("),)),
+        "bevegelse_minus": Hjelpetekst("", "⟦B -1⟧ slo ut, og kursen falt", ((SIGNALBEREGNING, "def bevegelse("),)),
         "interesse": Hjelpetekst(
             "Interesse:",
             f"volumet mot medianvolumet de {volum} børsdagene før. Slår ut over "
             f"{faktor} ganger medianen. Volum har ingen retning i seg selv, så "
-            f"fortegnet følger dagens kursendring: +1 en dag kursen steg, -1 "
-            f"en dag den falt, og 0 når kursen var uendret.",
+            f"fortegnet følger dagens kursendring.",
             ((PRD, "#### FR-701"), (SIGNALBEREGNING, "def interesse(")),
         ),
+        "interesse_pluss": Hjelpetekst("", "⟦I +1⟧ slo ut en dag kursen steg", ((SIGNALBEREGNING, "def interesse("),)),
+        "interesse_null": Hjelpetekst(
+            "", "⟦I 0⟧ slo ikke ut, eller kursen var uendret", ((SIGNALBEREGNING, "def interesse("),)
+        ),
+        "interesse_minus": Hjelpetekst("", "⟦I -1⟧ slo ut en dag kursen falt", ((SIGNALBEREGNING, "def interesse("),)),
         # Story 8.20a (del E, spoersmaal 2 i 8.20): «Ga», «Målt mot» og summen
         # forklares i vinduet ved «Hvorfor signalet ble …». Teksten om
         # grensene og maalingen staar i docs/hjelp.md, «Hvordan ble grensene
@@ -590,7 +715,7 @@ def hjelpetekster(p: Parametre = STANDARD) -> dict[str, Hjelpetekst]:
         "sjekkene": Hjelpetekst(
             "Hvorfor signalet ble:",
             f"{ANTALL_SJEKKER} sjekker, hver på sin del av dataene: kursnivå, endring og volum. "
-            "«Ga» er det sjekken ga: +1, 0 eller -1, og «Målt mot» er tallet sjekken ble avgjort av, "
+            "«Ga» er det sjekken ga: ⟦+1⟧, ⟦0⟧ eller ⟦-1⟧, og «Målt mot» er tallet sjekken ble avgjort av, "
             "med prikken mot feltet der sjekken gir 0. Summen teller sjekkene som slo ut, uten vekting.",
             (
                 (BEGRUNNELSER, "### Hvorfor akkurat disse tre sjekkene (FR-701)"),
@@ -655,7 +780,7 @@ def hjelpetekster(p: Parametre = STANDARD) -> dict[str, Hjelpetekst]:
             # Story 8.26 (tillegg 18, ønsket 11.11 kl. 22:09): høyst 50 ord, én ting per setning.
             "øverst i hver rad står alltid siste børsdag. Med en periode eller en dag du velger, står "
             "en linje under hver rad: sluttkursen den dagen, endringen derfra til siste børsdag og "
-            "signalet som er lagret for dagen. «3 av 3» gjelder siste børsdag.",
+            "signalet som er lagret for dagen. ⟦3 av 3⟧ gjelder siste børsdag.",
             (
                 (MARKEDSOVERSIKT, "def bygg_sammenligning("),
                 (APP, "def _periodestart("),
@@ -819,18 +944,19 @@ def hjelpetekster(p: Parametre = STANDARD) -> dict[str, Hjelpetekst]:
                 (KI_VISNING, "def prikkede_tall("),
             ),
         ),
+        # Story 8.38 (AK24, spørsmål 17): del 2 ordrett. At det ikke er målt
+        # om sjekkene sier noe om kursen videre, står i docs/hjelp.md.
         "ikke_raad": Hjelpetekst(
             "",
-            "Signalet er ikke en spådom: om sjekkene sier noe om kursen "
-            "videre, er ikke målt. Det er heller ikke et råd om å kjøpe eller "
-            "selge.",
+            "Signalet er ikke en spådom og ikke et råd om å kjøpe eller selge.",
             (
                 (PRD, "### NFR-06 — Løsningen gir ikke investeringsråd"),
                 (BEGRUNNELSER, "Om de sier noe om kursen videre, er ikke målt (FR-703)."),
             ),
         ),
     }
-    return tekster
+    # Story 8.38: styrkene i merkene får ringen fra terskelen i p.
+    return {n: replace(t, terskel=p.terskel) for n, t in tekster.items()}
 
 
 class Hjelp:
@@ -842,6 +968,11 @@ class Hjelp:
 
     def __init__(self, tekster: dict[str, Hjelpetekst]):
         self._tekster = dict(tekster)
+
+    def rader(self, prefiks: str) -> list[str]:
+        """Story 8.38: nøklene som begynner med prefiks, i rekkefølgen i
+        hjelpetekster(), som radene for styrken og for hver sjekk."""
+        return [n for n in self._tekster if n.startswith(prefiks)]
 
     def tekst(self, noekkel: str) -> Hjelpetekst:
         try:

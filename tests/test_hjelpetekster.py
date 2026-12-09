@@ -35,13 +35,14 @@ ROT = Path(__file__).resolve().parent.parent
 
 # Tallene med dagens parametre, slik de staar i tekstene.
 # Story 8.20a (del E): «styrke 2 eller mer» er «Med 2 eller mer».
+# Story 8.38 (AK24): «Ring rundt tallet betyr 2 eller 3.»
 STANDARDTALL = (
     f"mer enn 2{NB}%",
     "de siste 50 børsdagene",
     "de 20 børsdagene før",
     "1,5 ganger",
     "trenger 51 børsdager",
-    "Med 2 eller mer",
+    "Ring rundt tallet betyr 2 eller 3.",
 )
 
 ANDRE = Parametre(
@@ -55,7 +56,8 @@ ANDRE = Parametre(
 
 
 def _alt(tekster, uten=()) -> str:
-    return "\n".join(f"{t.tittel} {t.tekst}" for n, t in tekster.items() if n not in uten)
+    # Story 8.38: teksten slik den leses, med teksten i merkene.
+    return "\n".join(f"{t.tittel} {t.ren}" for n, t in tekster.items() if n not in uten)
 
 
 class TestTalleneFraParametre:
@@ -78,7 +80,7 @@ class TestTalleneFraParametre:
             "de 25 børsdagene før",
             "2,5 ganger",
             "trenger 41 børsdager",
-            "Med 3 eller mer",
+            "Ring rundt tallet betyr 3.",
         ):
             assert tekst in alt, tekst
 
@@ -144,22 +146,37 @@ class TestTekstenSierDetKodenGjoer:
 
     @pytest.mark.parametrize(
         "siste, verdi, setning",
-        [(103.0, 1, "+1 en dag kursen steg"), (97.0, -1, "-1 en dag den falt"), (100.0, 0, "0 når kursen var uendret")],
+        # Story 8.38 (AK25): én rad per verdi, med brikken fra tabellen.
+        [
+            (103.0, 1, ("interesse_pluss", "⟦I +1⟧ slo ut en dag kursen steg")),
+            (97.0, -1, ("interesse_minus", "⟦I -1⟧ slo ut en dag kursen falt")),
+            (100.0, 0, ("interesse_null", "⟦I 0⟧ slo ikke ut, eller kursen var uendret")),
+        ],
     )
     def test_interesse(self, siste, verdi, setning):
         volumer = [100.0] * 21 + [200.0]
         assert interesse(_serie(siste), volumer).verdi == verdi
-        assert setning in hjelpetekster()["interesse"].tekst
+        assert hjelpetekster()[setning[0]].tekst == setning[1]
 
     @pytest.mark.parametrize(
         "siste, verdi, setning",
-        [(110.0, 1, "Over gir +1"), (90.0, -1, "under gir -1"), (100.5, 0, f"innenfor 2{NB}% gir 0")],
+        [
+            (110.0, 1, ("trend_pluss", f"⟦T +1⟧ mer enn 2{NB}% over")),
+            (90.0, -1, ("trend_minus", f"⟦T -1⟧ mer enn 2{NB}% under")),
+            (100.5, 0, ("trend_null", f"⟦T 0⟧ innenfor 2{NB}%")),
+        ],
     )
     def test_trend(self, siste, verdi, setning):
         assert trend(_serie(siste, 50)).verdi == verdi
-        assert setning in hjelpetekster()["trend"].tekst
+        assert hjelpetekster()[setning[0]].tekst == setning[1]
 
-    @pytest.mark.parametrize("siste, verdi, setning", [(110.0, 1, "+1 når kursen steg"), (90.0, -1, "-1 når den falt")])
+    @pytest.mark.parametrize(
+        "siste, verdi, setning",
+        [
+            (110.0, 1, ("bevegelse_pluss", "⟦B +1⟧ slo ut, og kursen steg")),
+            (90.0, -1, ("bevegelse_minus", "⟦B -1⟧ slo ut, og kursen falt")),
+        ],
+    )
     def test_bevegelse(self, siste, verdi, setning):
         """VG8 i gjennomgangen av PR #35: setningen om fortegnet i bevegelse
         er bundet til koden, som trend og interesse."""
@@ -167,7 +184,7 @@ class TestTekstenSierDetKodenGjoer:
 
         kurser = [100.0 + (i % 2) for i in range(30)] + [siste]
         assert bevegelse(kurser).verdi == verdi
-        assert setning in hjelpetekster()["bevegelse"].tekst
+        assert hjelpetekster()[setning[0]].tekst == setning[1]
 
     def test_endringen_sier_hvor_datoene_staar(self):
         """Svar 32 i 8.0d (rettet kl. 13:05): én tekst for oversikten og
@@ -191,7 +208,9 @@ class TestRetningen:
         """Kontrollpunktet: retningen forklares med ordene i FR-704, bygget
         av de samme konstantene som tabellen viser."""
         visning = RETNINGSVISNING[retning]
-        assert hjelpetekster()[noekkel].tittel == f"{visning.symbol} {visning.tekst}:"
+        # Story 8.38 (AK25): pillen fra tabellen står først i raden.
+        assert hjelpetekster()[noekkel].ren.startswith(f"{visning.symbol} {visning.tekst} ")
+        assert hjelpetekster()[noekkel].merker[0].retning == visning
 
     def test_ikke_opp_og_ned_som_navn(self):
         """FR-103, endret 21.09: «Opp» og «Ned» er fjernet som ord for
@@ -206,7 +225,8 @@ class TestRetningen:
         Ville feilet hvis de to sto som én tekst."""
         tekster = hjelpetekster()
         ingen, ukjent = tekster["ingen"], tekster["ukjent"]
-        assert ingen.tittel == "– Ingen:" and ukjent.tittel == "– Ukjent:"
+        # Story 8.38 (AK25): som rader med pillen og teksten fra tabellen.
+        assert ingen.ren.startswith("– Ingen ") and ukjent.ren.startswith("– Ukjent ")
         assert "styrken er 0" in ingen.tekst
         assert "ingen vurdering" in ukjent.tekst
         assert "styrken er 0" not in ukjent.tekst
@@ -445,10 +465,13 @@ class TestSidene:
                 .split('<div id="hjelp-')[0]
                 .split("</body>")[0]
             )
-            avsnitt = re.findall(r"<p>(.*?)</p>", del_, flags=re.DOTALL)
+            avsnitt = re.findall(r'<p(?: class="merkerad")?>(.*?)</p>', del_, flags=re.DOTALL)
             funnet = []
             for p_ in avsnitt:
-                treff = [n for n, t in tekster.items() if t.tekst and str(escape(t.tekst)) in p_]
+                # Story 8.38: teksten slik den leses, uten taggene rundt merkene.
+                # Mellomrommene telles ikke, fordi pillen har symbolet i en egen span.
+                lest = re.sub(r"\s+", "", re.sub(r"<[^>]+>", "", p_))
+                treff = [n for n, t in tekster.items() if t.tekst and re.sub(r"\s+", "", str(escape(t.ren))) in lest]
                 assert len(treff) == 1, (id_, p_)
                 funnet.append(treff[0])
             return funnet
@@ -465,7 +488,16 @@ class TestSidene:
                 "hjelp-sluttkurs": ["sluttkurs"],
                 "hjelp-endring": ["endring", "utbyttejustert"],
                 # Story 8.26 (tillegg 7): «Uten ring» etter signalstyrken.
-                "hjelp-signalstyrke": ["signalstyrke", "ringen", "uten_styrke", "ikke_raad"],
+                # Story 8.38 (AK24): radene med merkene i stedet for «Uten ring».
+                "hjelp-signalstyrke": [
+                    "signalstyrke",
+                    "styrke_3",
+                    "styrke_2",
+                    "styrke_1",
+                    "utslag",
+                    "uten_styrke",
+                    "ikke_raad",
+                ],
                 "hjelp-retning": ["retning", "positiv", "negativ", "blandet", "ingen", "ukjent"],
                 # Story 8.19: neste henting.
                 "hjelp-hentet": ["data_hentet", "neste_henting", "uten_data"],
@@ -489,7 +521,7 @@ class TestSidene:
                 # Story 2.9c: den stiplede linja, når basen har indeksen.
                 # Story 8.16: periodene i samme vindu som grafen.
                 "hjelp-graf": ["grafen", "indekslinja", "perioden"],
-                "hjelp-styrke": ["signalstyrke", "ringen", "ikke_raad_kort"],
+                "hjelp-styrke": ["signalstyrke", "styrke_3", "styrke_2", "styrke_1", "utslag", "ikke_raad"],
                 "hjelp-retning-aksje": [
                     "retning_aksje",
                     "positiv_aksje",
@@ -505,9 +537,9 @@ class TestSidene:
                 # Gruppens svar 04.11 kl. 22:23, 3: «?» ved KI-delen. Story
                 # 10.9, del D: ved rammen «Signalet forklart».
                 "hjelp-ki": ["signalet_forklart"],
-                "hjelp-trend": ["trend"],
-                "hjelp-bevegelse": ["bevegelse"],
-                "hjelp-interesse": ["interesse"],
+                "hjelp-trend": ["trend", "trend_pluss", "trend_null", "trend_minus"],
+                "hjelp-bevegelse": ["bevegelse", "bevegelse_pluss", "bevegelse_null", "bevegelse_minus"],
+                "hjelp-interesse": ["interesse", "interesse_pluss", "interesse_null", "interesse_minus"],
             },
         }
         for adresse, vinduer in forventet.items():
@@ -531,7 +563,7 @@ class TestSidene:
         vindu = html.split('<div id="hjelp-signalstyrke"')[1].split("</body>")[0]
         assert "<h2>Signalstyrke</h2>" in vindu
         for noekkel in ("signalstyrke", "uten_styrke", "ikke_raad"):
-            assert hjelpetekster()[noekkel].tekst in vindu, noekkel
+            assert hjelpetekster()[noekkel].uten_merker in vindu, noekkel
 
     def test_ingen_skript_og_ingenting_fra_nettet(self, klient, base):
         """Kontrollpunktet: uten nettkall. Ville feilet hvis en side hentet
@@ -645,6 +677,11 @@ VALGT_BORT = (
 )
 
 
+# Story 8.38 (spørsmål 3, designregler §4, lagt til 09.12): «alle tre slo ut»
+# er lov bare rett etter merket «3 av 3», der tallet står med sifre.
+ALLE_TRE_ETTER_MERKET = re.compile(r"\b3 av 3 alle tre slo ut\b")
+
+
 def synlig_tekst(html: str) -> str:
     """Teksten paa siden uten <style> og tagger, med mellomrom slaatt sammen,
     saa et ord som er delt over to linjer i malen ogsaa blir funnet (ECH3), og
@@ -678,8 +715,17 @@ class TestStory80c:
     def test_ingen_tekst_har_ord_ordlista_har_valgt_bort(self):
         """Ville feilet med «peker opp» i hjelpen for retning, som foer 8.0c."""
         for noekkel, tekst in hjelpetekster().items():
+            hele = ALLE_TRE_ETTER_MERKET.sub("", f"{tekst.tittel} {tekst.ren}")
             for ord_ in VALGT_BORT:
-                assert not re.search(ord_, f"{tekst.tittel} {tekst.tekst}", re.IGNORECASE), (noekkel, ord_)
+                assert not re.search(ord_, hele, re.IGNORECASE), (noekkel, ord_)
+
+    def test_alle_tre_bare_rett_etter_merket(self):
+        """Story 8.38 (spørsmål 3, gruppens svar 09.12 kl. 20:50): «alle tre
+        slo ut» bare i raden rett etter merket «3 av 3». Ville feilet hvis
+        unntaket slapp gjennom «alle tre» et annet sted."""
+        assert ALLE_TRE_ETTER_MERKET.sub("", "3 av 3 alle tre slo ut") == ""
+        assert re.search(r"\balle tre\b",ALLE_TRE_ETTER_MERKET.sub("", "Både alle tre slo ut"))
+        assert hjelpetekster()["styrke_3"].ren == "3 av 3 alle tre slo ut"
 
     def test_ingen_side_har_ord_ordlista_har_valgt_bort(self, klient, base):
         """Malene ogsaa: fotnotene sa «hvor kraftig» og «summen av tallene»
@@ -696,7 +742,7 @@ class TestStory80c:
                 1 if adresse.startswith("/aksje/") or adresse == "/" else 0
             ), adresse
             html = re.sub(r'<p class="ki-tekst">.*?</p>', "", side, flags=re.DOTALL)
-            tekst = synlig_tekst(html)
+            tekst = ALLE_TRE_ETTER_MERKET.sub("", synlig_tekst(html))
             for ord_ in VALGT_BORT:
                 assert not re.search(ord_, tekst, re.IGNORECASE), (adresse, ord_)
 

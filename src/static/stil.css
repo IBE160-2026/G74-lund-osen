@@ -223,6 +223,16 @@ header.stripe button.hjelpeknapp:focus-visible, .tabellboks thead button.hjelpek
                   line-height: 1.2; color: var(--blekk); margin: 0.5rem 0 0; }
 .hjelpevindu h3 { font-size: 0.9rem; margin: 1rem 0 0.3rem; }
 .hjelpevindu p { font-size: 15px; line-height: 1.55; margin: 0.4rem 0; }
+/* Story 8.38 (AK24-AK26): merkene fra tabellen i hjelpen. En rad har merket
+   først, i en fast bredde, så forklaringene står under hverandre. */
+.merkefelt { white-space: nowrap; }
+.merkefelt .brikke, .merkefelt .retningspille, .merkefelt .pille, .merkefelt .styrketall { vertical-align: 0.05em; }
+.hjelpevindu p.merkerad { margin: 0.3rem 0; }
+.hjelpevindu p.merkerad > .merkefelt:first-child { display: inline-block; min-width: 5.5rem; }
+.hjelpevindu .retningspille { height: 24px; padding: 0 8px; font-size: 13px; }
+.hjelpevindu .merkefelt .proeve { display: inline-block; box-sizing: border-box; width: 13px; height: 13px; border-width: 3px;
+                     border-radius: 2px; background: var(--trinn-noeytral); box-shadow: none; vertical-align: -0.1em; }
+.hjelpevindu .merkefelt .proeve.uten-ramme { border: 1px solid var(--strek-2); }
 .hjelpevindu button.lukk {
   font: inherit; font-size: 0.85rem; min-height: 44px; padding: 0 0.9rem; cursor: pointer;
   border: 1px solid var(--strek-2); border-radius: 8px; background: var(--kort); color: var(--blekk);
@@ -613,14 +623,16 @@ td .justeringsdag { display: block; font-size: 12px; font-weight: 400; color: va
 
 :where(.side-oversikt) .styrke { font-variant-numeric: tabular-nums; }
 /* designregler §3: ringen rundt 3 av 3, i sterk oransje (14.10). */
-:where(.side-oversikt) .pille { white-space: nowrap; padding: 0.05rem 0.45rem; border-radius: 999px; }
+/* Story 8.38 (spørsmål 28): pillene er ikke lenger bare for oversikten, så
+   merkene i hjelpen og på aksjesiden ser ut som i tabellen. */
+.pille { white-space: nowrap; padding: 0.05rem 0.45rem; border-radius: 999px; }
 /* Story 8.0e, svar 8: svart fyll og hvit tekst inne i ringen, som i
    designforslaget. 2 av 3 faar ikke fyll. */
-:where(.side-oversikt) .pille.tre-av-tre { border: 2px solid var(--oransje); background: var(--fyll); color: var(--hvit); }
+.pille.tre-av-tre { border: 2px solid var(--oransje); background: var(--fyll); color: var(--hvit); }
 /* Story 8.0d, PR 3: 2 av 3 er en hvit pille med tekst og kant i blekk,
    uten ring (gruppen 14.10 kl. 19:59). 1 og 0 av 3 er tekst. */
-:where(.side-oversikt) .pille.to-av-tre { border: 1.5px solid var(--blekk); background: var(--hvit); color: var(--blekk); }
-:where(.side-oversikt) .styrketall { font-weight: 700; color: var(--tekst); white-space: nowrap; }
+.pille.to-av-tre { border: 1.5px solid var(--blekk); background: var(--hvit); color: var(--blekk); }
+.styrketall { font-weight: 700; color: var(--tekst); white-space: nowrap; }
 :where(.side-oversikt) td.styrke .pille, :where(.side-oversikt) td.styrke .styrketall { font-size: 13px; font-weight: 700; }
 /* Brikkene står under tallet, høyrestilt som det. */
 :where(.side-oversikt) td.styrke .sjekker { justify-content: flex-end; }

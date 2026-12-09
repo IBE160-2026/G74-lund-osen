@@ -2,7 +2,7 @@
 {% from "_hjelp.html" import hjelpeknapp, hjelpevindu with context -%}
 {% from "_bransjer.html" import bransjesymbol -%}
 {% from "_perioder.html" import periodevalg with context -%}
-{% from "_brikker.html" import ettertid -%}
+{% from "_brikker.html" import ettertid, med_merker, styrke -%}
 {#- Story 8.6 (FR-106, avgjørelsen 22.10 kl. 23:19): børsometeret som på
     tavla. Én rute per aksje, ordnet etter bransje med symbolet. Fargen er
     endringen slik den vises, størrelsen volumforholdet, og rammen signalet:
@@ -52,7 +52,7 @@
           <span class="grenser" aria-hidden="true">{% for grense in skalagrenser %}<span>{{ grense }}</span>{% endfor %}</span>
           <span class="skjult">{% for trinn, tekst in fargetrinn %}{{ tekst }}{% if not loop.last %}, {% else %}.{% endif %} {% endfor %}</span></span></li>
         <li><span class="symbolfelt rammefelt" aria-hidden="true"><span class="proeve ramme-moerk"></span><span class="proeve ramme-gul"></span><span class="proeve uten-ramme"></span></span>
-          <span><strong>Rammen</strong> Den tykke rammen rundt ruta er mørk ved {{ antall_sjekker - 1 }} av {{ antall_sjekker }} på siste børsdag og gul ved {{ antall_sjekker }} av {{ antall_sjekker }} på siste børsdag, også en annen dag. Ringen rundt styrken i ruta viser det samme for siste børsdag, som i tabellen på oversikten. {% if dagen == siste %}Tabellen under viser de samme aksjene med halvfet skrift og strek.{% else %}Tabellen under har strek ved aksjene med gul ramme, uten halvfet skrift.{% endif %} {{ hjelp.tekst("uten_ramme").tekst }}</span></li>
+          <span><strong>Rammen</strong> Den tykke rammen rundt ruta er mørk ved {{ styrke(parametre.terskel, antall_sjekker, parametre.terskel) }} på siste børsdag og gul ved {{ styrke(antall_sjekker, antall_sjekker, parametre.terskel) }} på siste børsdag, også en annen dag. Ringen rundt styrken i ruta viser det samme for siste børsdag, som i tabellen på oversikten. {% if dagen == siste %}Tabellen under viser de samme aksjene med halvfet skrift og strek.{% else %}Tabellen under har strek ved aksjene med gul ramme, uten halvfet skrift.{% endif %} {{ med_merker(hjelp.tekst("uten_ramme")) }}</span></li>
         <li><span class="symbolfelt stoerrelsefelt" aria-hidden="true"><span></span><span></span><span></span></span>
           <span><strong>Størrelsen</strong> Én dag: jo mer det ble handlet enn vanlig, mot medianen for de {{ volum_vindu }} børsdagene før, jo større rute. En periode: alle rutene er like store.</span></li>
         <li><span class="symbolfelt" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 3l14 8-6 2-3 6z"/></svg></span>
@@ -72,7 +72,7 @@
     {% if ugyldig %}<p class="forklaring">Datoen kunne ikke leses, så siden viser siste børsdag.</p>{% endif %}
     {% if foer_foerste %}<p class="forklaring">{{ valgt|dato }} er før første kurs, så siden viser første børsdag med kurs, {{ dagen|dato }}.</p>
     {% elif valgt and valgt != dagen %}<p class="forklaring">{{ valgt|dato }} har ingen kurs, så siden viser børsdagen før, {{ dagen|dato }}.</p>{% endif %}
-    {% if dagen != siste %}<p class="forklaring">Gul ramme betyr 3 av 3 på siste børsdag, {{ siste|dato }}.</p>{% endif %}
+    {% if dagen != siste %}<p class="forklaring">Gul ramme betyr {{ styrke(antall_sjekker, antall_sjekker, parametre.terskel) }} på siste børsdag, {{ siste|dato }}.</p>{% endif %}
 
 
     {#- Story 8.6b, d: rutene som et fylt kart i to nivåer, regnet i
@@ -194,7 +194,8 @@
       Ingen kurser i basen ennå. Hent dem med <code>{{ hentekommando }}</code>.
     </p>
   {% endif %}
-  {{ hjelpevindu("hjelp-boersometer", "Børsometer", [("", ["boersometeret", "boersometeret_ruta"])]) }}
+  {#- Story 8.38 (AK25): rammene som rader, med ruta og styrken som merker. #}
+  {{ hjelpevindu("hjelp-boersometer", "Børsometer", [("", ["boersometeret", "boersometeret_ruta"] + hjelp.rader("ramme_"))]) }}
   {#- Story 8.17b: periodevalget. #}
   {% if bransjer %}{{ hjelpevindu("hjelp-perioden", "Periodene", [("", ["perioden_boersometeret", "foerste_knapp"] + (["foerste_knapp_demo"] if eksempeltall else []))]) }}{% endif %}
   {#- Story 8.23 (tillegg 3): «?» ved kolonnene i tabellen. #}

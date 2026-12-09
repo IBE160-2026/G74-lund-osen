@@ -109,7 +109,9 @@ def test_linja_sier_hva_halvfet_og_strek_betyr(klient):
     """Ordlyden fra gruppens svar, med tallene fra terskelen og antallet
     sjekker. Hver setning står på egen linje, som de andre punktene (U24)."""
     linja = _linja(_html(klient, "/"))
-    assert re.findall(r'<span class="setning">([^<]*)</span>', linja) == [
+    # Story 8.38 (AK26): styrkene er merker fra styrke(), så teksten leses uten taggene.
+    setningene = re.findall(r'<span class="setning">(.*?)</span>(?= <span class="setning">|</span>)', linja)
+    assert [re.sub(r"<[^>]+>", "", s) for s in setningene] == [
         "Aksjen skilte seg ut, med 2 eller 3 av 3.",
         "Raden står slik også når du sorterer tabellen.",
     ]
