@@ -363,7 +363,7 @@ class TestBunnen:
         eller modellnavnet ikke sto i en linje under teksten."""
         rammen = _side(klient, "/aksje/BRFE").split('<section class="ki"', 1)[1].split("</section>", 1)[0]
         assert "Laget av KI." in rammen
-        assert rammen.index('<p class="ki-tekst">') < rammen.index('<p class="modell">Modell: ')
+        assert rammen.index('class="ki-tekst"') < rammen.index('<p class="modell">Modell: ')
 
     def test_rekkefoelgen_etter_grafen(self, klient):
         html = _side(klient, "/aksje/BRFE")
@@ -467,7 +467,10 @@ class TestFeteNavn:
         assert "&lt;b&gt;" in str(ki_tekst("Trend <b> & 3"))
 
     def test_paa_siden(self, klient):
-        rammen = _side(klient, "/aksje/BRFE").split('<p class="ki-tekst">', 1)[1].split("</p>", 1)[0]
+        # Story 8.38 (AK36): teksten står i oppsettet, med navnet fet én gang per sjekk.
+        from ki_i_testene import ki_blokken
+
+        rammen = ki_blokken(_side(klient, "/aksje/BRFE"))
         assert len(re.findall(r"<strong>\w+</strong>", rammen)) == 3, rammen
 
 

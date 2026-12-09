@@ -52,9 +52,10 @@ class TestSammeValg:
     def test_teksten_fra_utdraget(self, klient):
         side = klient.get("/innstillinger").data.decode("utf-8")
         assert "<h2>KI-tekst</h2>" in side and "Vis KI-tekst" in side
+        # Story 8.38 (AK15, spørsmål 5): bryteren ved hver tekst er det samme valget.
         assert (
-            "Noen setninger om dagen og om hver aksje, skrevet av en språkmodell når kursene hentes. Merket «Laget av "
-            "KI». Hver KI-tekst har også sin egen bryter." in side
+            "Korte tekster om dagen og om hver aksje, skrevet av en språkmodell ut fra appens tall og sjekket før de "
+            "vises. Merket «Laget av KI». Av skjuler alle. Bryteren ved hver tekst er det samme valget." in side
         )
 
     def test_innstillinger_slaar_av_bryteren_ved_teksten(self, klient):

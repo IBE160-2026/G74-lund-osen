@@ -356,7 +356,8 @@ class TestDirekteOgUkjent:
         klient = request.getfixturevalue(hvilken)
         side = _side(klient, f"/aksje/{AKSJEN[hvilken]}?fra=%2Fmin-liste&fra=%2Fboersometer")
         assert _toppen(side) == ("‹ Markedsoversikt", "/", ["Markedsoversikt"], [])
-        assert "fra=" not in side
+        # Story 8.38: data-tekst-fra i omvisningen er ikke leddet fra.
+        assert not re.search(r"[?&]fra=", side)
 
     @VERSJONENE
     def test_html_i_verdien_avvises_og_staar_ikke_i_siden(self, request, hvilken):
@@ -1135,7 +1136,8 @@ class TestGjennomgangen:
         hvor den kom fra. Det eneste unntaket er «Appen følger alt …» på
         «Følg en aksje» (folg.html), som står som et lavt spørsmål til gruppen
         (S1). Skjemaene (action) sender med fra selv og telles ikke."""
-        unntak = {("folg.html", '<a href="/aksje/{{ valgt.kode }}">')}
+        # Story 8.38 (AK31, S1): «Appen følger alt …» går gjennom aksjelenke.
+        unntak = set()
         funnet = set()
         for mal in sorted((ROT / "src" / "templates").glob("*.html")):
             tekst = mal.read_text(encoding="utf-8")

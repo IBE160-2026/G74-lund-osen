@@ -381,8 +381,8 @@ class TestSidene:
         assert "Demo Børs · 09.10 · 18 aksjer" in oversikt
         assert "Tabellen har" not in oversikt
         assert "Oslo Børs · " not in oversikt
-        assert f"Demoversjon. {app_modul.EKSEMPELTALL_MERKE}" in oversikt
-        assert f"Demoversjon. {app_modul.EKSEMPELTALL_MERKE}" in detalj
+        assert app_modul.EKSEMPELTALL_MERKE in oversikt
+        assert app_modul.EKSEMPELTALL_MERKE in detalj
         # Story 8.2a, d: grunnen for Varde Systemer har tallene, som aksjesiden.
         for tekst in (
             "Brattfjell Energi",
@@ -430,8 +430,9 @@ class TestSidene:
                 # popovertarget (mutant M12).
                 assert f'class="hjelpeknapp" popovertarget="{vindu}"' in html, (adresse, vindu)
                 assert f'<div id="{vindu}" class="hjelpevindu" popover>' in html, (adresse, vindu)
+            # Story 8.38 (AK25): teksten uten merkene står etter merket i raden.
             for noekkel in noekler:
-                assert tekster[noekkel].tekst in html, (adresse, noekkel)
+                assert tekster[noekkel].uten_merker in html, (adresse, noekkel)
 
     def test_den_ekte_basen_uten_bryter_har_ikke_merket(self, klient):
         aapne_base(Path(lagring_sqlite.BASE_STI)).close()
@@ -526,8 +527,8 @@ class TestSidene:
         # Story 8.0d: merket staar som egen rad i stripa ogsaa her.
         stripe = html.split('<header class="stripe">', 1)[1].split("</header>", 1)[0]
         # Story 3.3i (U51): lenken til den ekte versjonen etter merket.
-        assert f'<p class="eksempeltall">Demoversjon. {app_modul.EKSEMPELTALL_MERKE} Ekte kurser' in stripe
-        assert f"Demoversjon. {app_modul.EKSEMPELTALL_MERKE}" in html
+        assert f'<p class="eksempeltall">{app_modul.EKSEMPELTALL_MERKE} Ekte kurser' in stripe
+        assert app_modul.EKSEMPELTALL_MERKE in html
         assert app_modul.UNDER_ARBEID_TEKST in html
 
     def test_en_demobase_som_ose_db_migreres_ikke(self, klient, mal, monkeypatch):
@@ -585,7 +586,7 @@ class TestStory80cIDemoen:
     def test_merkingen_og_ordene_i_demoen(self, klient, monkeypatch, demobase):
         import re
 
-        from test_hjelpetekster import VALGT_BORT, synlig_tekst
+        from test_hjelpetekster import ALLE_TRE_ETTER_MERKET, VALGT_BORT, synlig_tekst
 
         monkeypatch.setenv(app_modul.I_DEMO, "1")
         oversikt = klient.get("/").data.decode("utf-8")
@@ -607,10 +608,10 @@ class TestStory80cIDemoen:
         detalj = re.sub(r'<p class="ki-tekst">.*?</p>', "", detalj, flags=re.DOTALL)
         for html in (oversikt, detalj):
             assert app_modul.UNDER_ARBEID_TEKST in html
-            assert f"Demoversjon. {app_modul.EKSEMPELTALL_MERKE}" in html
+            assert app_modul.EKSEMPELTALL_MERKE in html
             assert "popovertarget=" in html
             for ord_ in VALGT_BORT:
-                assert not re.search(ord_, synlig_tekst(html), re.IGNORECASE), ord_
+                assert not re.search(ord_, ALLE_TRE_ETTER_MERKET.sub("", synlig_tekst(html)), re.IGNORECASE), ord_
 
     def test_setningene_om_ingen_utslag_i_demoen(self, klient, monkeypatch, demobase):
         """Svar 3 paa BH1/ECH2 med demobasen (FR-411). Demobasen har aksjer
