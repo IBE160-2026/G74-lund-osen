@@ -2,7 +2,7 @@
 title: 'Story 8.37c: Omvisningen'
 type: 'feature'
 created: '2026-12-08'
-updated: '2026-12-09T03:51'
+updated: '2026-12-09T04:09'
 status: 'in-progress'
 route: 'dispatch'
 baseline_commit: '11bdff84'
@@ -624,6 +624,7 @@ nye.
 | 20 | raden «Lagre og følg med – …» | står, som merke tegnet som knappen i appen (unntaket for knappenavnet) |
 | 28 | tittelen «Følg med ett trykk» | «Følg en aksje med ett trykk» |
 | 22 | «Hvilke bransjer steg, og hvilke falt? Det står i overskriften.» | «… Det står over hver bransje.» *Lagt til 2026-12-09 (gruppens svar kl. 01:35 på G16).* |
+| 28 | raden «[Følg] – legger aksjen til» i et bytte (`/folg?bytt=…`) | «[Bytt inn] – legger aksjen til i stedet for den du bytter ut», med ordet knappen på radene har. *Lagt til 2026-12-09 (gjennomgangen av rettingene, TH8, stående regel 08.12 kl. 21:43).* |
 | 28 | raden «[Følg] – legger aksjen til» med full liste | raden «Lista er full» (tegnet som i appen) – «Appen følger 18 aksjer, som er taket. Fjern en under «Dine egne aksjer», eller bytt ut en i Min liste, for å følge en annen.» (`valg.FULL`, som siden viser). *Lagt til 2026-12-09 (gruppens svar kl. 01:35 på G15).* |
 
 **Setningsformene i steg 2, 13 og 14 (spørsmål 2).** [n] er antallet som slo
@@ -1395,3 +1396,24 @@ steg 27 og 28) er gruppens tekst og står. AKF6 hører til R3 og venter.
   av N».
 - **ECH8:** etter «Lukk» eller Esc i steg 3 får det omvisningen gir fokus til,
   fokuset tilbake, ikke «?» i tabellen.
+
+På grenen for PR 2, etter at PR 1 med de lave over er flettet inn:
+
+- **AKF5:** U155 sier «steg 27», med en datert linje under tabellen om hvor
+  raden kommer fra og hvorfor den står der.
+- **AKF7:** testen for steg 24 kjøres også med tabellen åpen fra før, og
+  krever at den står åpen etterpå.
+- **AKF8, BL4 og TH6:** testen for en side med basefeil krever at den ikke
+  har omvisningen, og grenen fra BL8 i `_omvisningen`, som ikke lenger kunne
+  nås, er tatt bort.
+- **AKF9:** `updated` er satt fra `date` i `docs/ux-logg.md` og her.
+- **BL6:** «Lista er full» i boksen er dempet og brytes ikke, som i lista
+  (`stil.css`).
+- **TH5:** en test krever symbolet til eksempelet i steg 23.
+- **TH8:** i et bytte sier steg 28 «Bytt inn – legger aksjen til i stedet for
+  den du bytter ut», med ordet knappen på radene har (`_et_bytte` i
+  `src/app.py`). Ordene står i «Til gruppen før flettingen».
+- **TH9:** kommentaren ved `AVTRYKK_BAK_BILDET` sier G1–G19.
+- **ECH7:** når steg 26 forlates, skrives valget fra før steget tilbake bare
+  der localStorage fortsatt har det omvisningen la der. Har brukeren trykket
+  «Lukk» eller «Flytt» i panelet i steget, står det.
