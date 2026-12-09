@@ -4449,7 +4449,9 @@ class TestReadmeForNybegynnere:
             ("**Demoen:** dobbeltklikk «Start demoen»", DOBBELTKLIKK_LENKE, f"#{DOBBELTKLIKK_ANKER}"),
             # Story 3.3i (U52): den ekte versjonen etter demoen.
             (
-                "**Den ekte versjonen:** dobbeltklikk «Start den ekte versjonen»",
+                # Story 9.34 (svaret 09.12 kl. 21:20, steg 2): ZIP-steget først.
+                "**Den ekte versjonen:** last ned ZIP-fila fra GitHub (Code → Download ZIP), pakk den ut og "
+                "dobbeltklikk «Start den ekte versjonen» der",
                 "den ekte versjonen",
                 f"#{_anker('Den ekte versjonen')}",
             ),
@@ -4970,7 +4972,7 @@ AVTRYKK_I_KOM_I_GANG = {
     # snarveien spør før nettleseren og venter høyst 30 sekunder. Var 1f7571e7....
     # Story 9.19 (gruppens svar 17.11 kl. 18:26, regel 19): «Mobil kommer kanskje senere.»
     # Var f9b7a68d....
-    "Slik virker dobbeltklikket": "48ad48ed9a2513b62691fe3f159a93ac5357e90d83eedbf0d682f11419c63abc",
+    "Slik virker dobbeltklikket": "c0cf6784462a11dbfe012cd87a2a2fcc34270235caf06b4db8f29823c193b14d",
     "Står du fast?": "830bc5284b7e7c7445ab840daad4b7e8a2a22a5fb8678b9f8dd1979f0f4e7082",
 }
 
@@ -5372,10 +5374,13 @@ LINUX_LINJA = "**Linux:** bruk [Docker](#med-docker-desktop) eller [uv](#uten-do
 # modellen, gratis standard som hentes første gang, minnet den er prøvd med
 # (malinger.md §19), egen nøkkel, og at appen virker uten KI-tekst.
 EKTE_LINJA = (
-    '<a name="den-ekte-versjonen"></a>**Ekte kurser:** dobbeltklikk «Start den ekte versjonen» i stedet for '
-    "«Start demoen». Den spør etter en gratis nøkkel fra EODHD første gang, og starter bare i en kopi fra "
+    '<a name="den-ekte-versjonen"></a>**Ekte kurser:** last ned ZIP-fila fra GitHub (Code → Download ZIP), '
+    "pakk den ut og dobbeltklikk «Start den ekte versjonen» der, i stedet for «Start demoen». Den spør etter en gratis nøkkel fra EODHD første gang, og starter bare i en kopi fra "
     "ZIP-fila, ikke i en klon. Første gang tilbyr den også å hente Gemma, en gratis språkmodell som skriver "
-    "KI-teksten på maskinen (prøvd med 15,7 GB minne), eller å bruke din egen API-nøkkel. Appen virker også "
+    "KI-teksten på maskinen (prøvd med 15,7 GB minne), eller å bruke din egen API-nøkkel. "
+    # Story 9.34 (svaret 09.12 kl. 21:08, steg 2): grunnen til at «Hent Gemma»
+    # feilet første gang 07.12, er ikke funnet.
+    "Feiler «Hent Gemma», prøv en gang til. Appen virker også "
     "uten KI-tekst. Docker, uv, Linux, hjelp når du står fast og mer for den som vil: "
     "[Installasjonen](docs/installasjon.md)."
 )

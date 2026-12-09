@@ -297,7 +297,7 @@ Ja, med din egen nøkkel til Gemini, Anthropic eller OpenAI. Sett `OSE_KI_TJENES
 
 ### Vinduet spør om KI-teksten første gang.
 
-Den ekte versjonen spør første gang, etter nøkkelen, hvem som skal skrive KI-teksten: 1 henter Gemma, en gratis språkmodell som kjører på maskinen, og installerer Ollama først; 2 bruker din egen API-nøkkel til Gemini, Anthropic eller OpenAI, og da sendes tallene teksten bygger på, til tjenesten, og det kan koste der; 3 er ikke nå, og vinduet spør ikke igjen. Appen virker også uten KI-tekst. Svarer du ikke på 30 sekunder, spør vinduet igjen neste gang. Mer står under «Den lokale modellen for KI-teksten» i [installasjonen](installasjon.md#ki-teksten).
+Den ekte versjonen spør første gang, etter nøkkelen, hvem som skal skrive KI-teksten: 1 henter Gemma, en gratis språkmodell som kjører på maskinen, og installerer Ollama først; 2 bruker din egen API-nøkkel til Gemini, Anthropic eller OpenAI, og da sendes tallene teksten bygger på, til tjenesten, og det kan koste der; 3 er ikke nå, og vinduet spør ikke igjen. Feiler «Hent Gemma», prøv en gang til. Appen virker også uten KI-tekst. Svarer du ikke på 30 sekunder, spør vinduet igjen neste gang. Mer står under «Den lokale modellen for KI-teksten» i [installasjonen](installasjon.md#ki-teksten).
 
 ### Det står at KI-teksten lages når maskinen har en modell.
 
