@@ -247,8 +247,9 @@ ORDRETT = {
         "Trend: snittet siste 50 dager. Kursen langt over eller under gir utslag",
         "Bevegelse: lyst bånd, vanlig sving. Kursen utenfor båndet gir utslag",
         "Interesse: gul strek i volumet. Søyle over streken gir utslag",
-        "Prikkene på kurslinja er dagene som skilte seg ut, i fargen for retningen, med gul ring ved 3 av 3. Pek på "
-        "grafen med musa for tallene hver dag.",
+        # Svaret 09.12 kl. 01:35 på G7: «Før musa over grafen».
+        "Prikkene på kurslinja er dagene som skilte seg ut, i fargen for retningen, med gul ring ved 3 av 3. Før "
+        "musa over grafen for å se tallene hver dag.",
     ],
     16: [
         "øverst: appen selv, etter reglene. Står alltid.",
@@ -266,7 +267,8 @@ ORDRETT = {
         "hvor mange ganger aksjen har hatt 3 av 3",
         "til høyre: hvor mange dager den uka skilte seg ut",
         "nederst: dagene som skilte seg ut, og hvor ofte hver sjekk slo ut",
-        "Gul kant: dagen skilte seg ut. KI skriver bare samme kveld, aldri i ettertid, så den ikke finner på noe selv.",
+        # Svaret 09.12 kl. 01:35 på G5: kanten står bare ved 3 av 3.
+        "Gul kant: 3 av 3 den dagen. KI skriver bare samme kveld, aldri i ettertid, så den ikke finner på noe selv.",
     ],
     18: [
         "Signalet bygger bare på kurs og volum. Nyheter, rapporter og planer finner du hos selskapet selv.",

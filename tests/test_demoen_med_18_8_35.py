@@ -23,6 +23,7 @@ import pytest
 import app as app_modul
 import demo
 import demo_ki
+import hjelpetekster
 import valg
 from ki_dagen import kontroller_dagen
 from ki_kontroll import kontroller
@@ -484,3 +485,70 @@ class TestInvestorsiden:
 # Story 8.37c: omvisningen er skrevet på nytt, og stegene her (AK12 og
 # gruppens svar 07.12 kl. 21:00) gjelder den gamle. Den nye prøves i
 # test_omvisningen_8_37c.py.
+
+
+class TestHjelpenOgTekstene:
+    """Gjennomgangen av PR 1 for 8.37c (TH8, gruppens svar 09.12 kl. 01:35 på
+    G12): de fem testene om hjelpevinduene og docs/hjelp.md i demoen gjaldt
+    ikke omvisningen, og er satt tilbake slik de sto før 8.37c."""
+
+    @pytest.mark.parametrize(
+        ("sti", "vindu"), [("/", "hjelp-boersdagen"), ("/aksje/BRFE", "hjelp-ki"), ("/aksje/MTFJ", "hjelp-ki")]
+    )
+    def test_hjelpen_sier_i_demoen_at_noen_tekster_er_skrevet_for_haand(self, klient, sti, vindu):
+        """Svarene kl. 20:55 og 23:17 (spørsmål 12). Ville feilet hvis
+        hjelpen bak «?» ved «Børsdagen kort fortalt» eller «Signalet forklart»
+        i demoen bare sa «språkmodell», også der teksten er merket som
+        skrevet for hånd."""
+        side = _side(klient, sti)
+        vinduet = side.split(f'<div id="{vindu}" class="hjelpevindu"', 1)[1].split('<p class="lukkes">', 1)[0]
+        assert "språkmodell" in vinduet
+        assert f"<p>{SETNINGEN_OM_DEMOEN}</p>" in vinduet
+        # Bare i hjelpevinduet, ikke som tekst på siden eller i et annet vindu.
+        assert side.count(f"<p>{SETNINGEN_OM_DEMOEN}</p>") == 1
+
+    def test_den_ekte_versjonen_har_ikke_setningen_om_demoen(self, klient, tmp_path, monkeypatch):
+        """Svaret kl. 20:55: bare i demoen. Ville feilet hvis den ekte
+        versjonen sa «I demoen …» i hjelpen eller i omvisningen."""
+        import lagring_sqlite
+        from test_fetch_prices import OEYEBLIKK_22_09, kjoer_23
+
+        assert SETNINGEN_OM_DEMOEN in _side(klient)
+        raa, basen = tmp_path / "raa", tmp_path / "db" / "ose.db"
+        kjoer_23(raa, basen, OEYEBLIKK_22_09)
+        monkeypatch.setattr(lagring_sqlite, "BASE_STI", basen)
+        monkeypatch.delenv(app_modul.I_DEMO, raising=False)
+        ekte = app_modul.app.test_client()
+        for sti in ("/", "/aksje/EQNR"):
+            assert "I demoen er noen av tekstene" not in _side(ekte, sti), sti
+        # Svaret kl. 23:17: unntaket fra ordgrensen gjelder bare demoen. Vinduet
+        # ved «Signalet forklart» i den ekte versjonen holder 60 ord, telt som
+        # i test_ki_teksten_forklarer.py.
+        vinduet = _side(ekte, "/aksje/EQNR").split('<div id="hjelp-ki" class="hjelpevindu" popover>', 1)[1]
+        vinduet = vinduet.split("</div>\n", 2)[1].split('<p class="lukkes">')[0]
+        assert len(re.findall(r"\w+", re.sub(r"<[^>]+>", " ", vinduet))) <= 60, vinduet
+
+    @pytest.mark.parametrize("sti", ["/", "/aksje/MTFJ", "/boersometer", "/min-liste"])
+    def test_ingen_side_sier_med_vilje_uten_kurser(self, klient, sti):
+        """AK13. Ville feilet hvis teksten om aksjen som med vilje er uten
+        kurser, sto igjen etter at Matfjord Merkevarer fikk kurser."""
+        assert "med vilje uten kurser" not in _side(klient, sti)
+        assert not hasattr(hjelpetekster, "DEMO_UTEN_KURSER")
+
+    def test_hjelpen_sier_hva_demoen_har(self):
+        """AK1 (regel 19). Ville feilet hvis docs/hjelp.md fortsatt sa 15
+        selskaper og en aksje uten kurser."""
+        assert "18 oppdiktede selskaper" in HJELPEN and "15 oppdiktede selskaper" not in HJELPEN
+        assert "med vilje uten kurser" not in HJELPEN and "har ingen kurser i demoen" not in HJELPEN
+        for navn in DE_TRE.values():
+            assert navn in HJELPEN, navn
+        assert MERKET in HJELPEN
+
+    def test_hjelpen_foelger_sidene_etter_svarene_kl_20_55_og_21_00(self):
+        """Regel 19. Ville feilet hvis docs/hjelp.md ikke hadde setningen om
+        tekstene skrevet for hånd, eller fortsatt sa at «Følg en aksje» bare
+        viser tittelen når lista er full."""
+        assert SETNINGEN_OM_DEMOEN in HJELPEN
+        # Svaret kl. 23:17: også vinduet ved «Signalet forklart».
+        assert "ved «Børsdagen kort fortalt» og ved «Signalet forklart»" in HJELPEN
+        assert "«Lista er full»" in HJELPEN
