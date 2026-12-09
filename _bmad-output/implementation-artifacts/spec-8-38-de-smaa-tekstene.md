@@ -2,7 +2,7 @@
 title: 'Story 8.38: De små tekstene'
 type: 'feature'
 created: '2026-12-09'
-updated: '2026-12-09T22:49'
+updated: '2026-12-09T23:11'
 status: 'draft'
 route: 'dispatch'
 baseline_commit: '796daf9e'
@@ -1305,11 +1305,54 @@ treff: «Signalet er ikke en spådom og ikke et råd om å kjøpe eller selge.»
 - Én runde med fire roller per PR, regel 25, og fletting låst til head-en når
   CI er grønn, utenom pausene.
 
+## Det som ble gjort
+
+Bygget 09.12 etter gruppens svar kl. 20:50, i fem PR-er og i rekkefølgen
+fra svaret, steg 2. Rettingene etter CI og spørsmål 40 og 42 (svaret kl.
+22:47) kom samme kveld. Hver PR har main som base, så CI kjører;
+diffen til en PR tar med de forrige til de er flettet.
+
+| PR | Del i spesifikasjonen | Gren | AK | Nye tester som feilet før | Lokalt etter |
+|---|---|---|---|---|---|
+| #208 | 3, merkene i hjelpen | `story-8-38-de-smaa-tekstene` | 24–26 | 27 av 31 | 112 passed |
+| #209 | 4, omvisningen | `story-8-38-omvisningen` | 27–30, 40–50 | 53 av 59 (7 hoppet over) | 216 passed med 8.37c |
+| #210 | 5, KI-oppsettet | `story-8-38-ki-oppsettet` | 33–38 | alle (`ki_oppsett` fantes ikke) | 23 passed |
+| #211 | 1, tekstene | `story-8-38-tekstene` | 5–17, 19–23, 31, 32, 51–56 | 40 av 49 | hele fila |
+| #212 | 2, utseendet med «?» | `story-8-38-utseendet` | 1–4, 18, 21 | 17 av 19 | 97 passed med nettlesertesten |
+
+Avvik fra spesifikasjonen, som står i hver PR:
+
+- Mørk ramme følger `boersometer.ramme()` (`ANTALL_SJEKKER - 1`), ikke
+  terskelen, i hjelpen og i steg 21 (23). Forslaget i R17 stemte ikke med
+  koden.
+- AK41: kontrollene i boksen er kopier av elementene på siden (`data-klon`),
+  ikke makroer i en ny `_kontroller.html`.
+- AK45 og AK46 har en nettlesertest
+  (`tests/test_omvisningen_8_38_nettleser.py`). «over» gjør bare at siden
+  rulles mindre, så ringen ikke flyttes ned under boksen.
+- Steg 26 (28) er tettere enn i spesifikasjonen: setningen om sorteringen står
+  i første avsnitt, og gruppene er små linjer, ikke overskrifter. Radene
+  under gruppene står uten luft. Ellers dekket boksen ringen rundt det første
+  «Utenfor målingen» ved 768 px høyde (R3 i 8.37c) og ved 390 px bredde
+  (ECH4).
+- AK21: merket «Utenfor målingen» i ruta er bare for skjermleseren.
+- U147 (spørsmål 27): teksten med «6 mnd» og dato er overskriften over
+  kursgrafen; datoen står i en egen linje.
+- Spørsmål 40 og 42 (middels, tillegget kl. 21:10) er bygget i #211 som
+  foreslått, etter svaret kl. 22:47, med resten av AK53–AK57.
+- README-linjene om «Demoversjon» og «Venter på hentingen etter kl. 22» står i
+  #211 (regel 19). «Til faglærer», avsnittet om navnet og linja «Ekte
+  kurser» er urørt, fordi #207 har dem.
+- Flettecommiten 64d734ea i #212 mangler Co-authored-by-linjene. Den skrives
+  ikke om (regel 7).
+- Spørsmål 29 (Rettet-linjene i `spec-8-37c-omvisningen.md`) gjøres når 8.38
+  føres.
+
 ## Kontroll
 
 - [x] Spesifikasjonen er første commit på grenen
 - [x] Spørsmål 1 (høy) og 2–7, 9, 11–13, 30, 31 og 33–36 (middels) er svart på av gruppen (regel 25), 09.12 kl. 20:50
-- [ ] Testene feiler før rettingen, i demoen og i den ekte versjonen
+- [x] Testene feiler før rettingen, i demoen og i den ekte versjonen
 - [ ] AK1–AK52 har hver minst én test, og testene består etter rettingen
 - [ ] Avtrykkene i `tests/test_docker.py` er regnet på nytt
 - [ ] `ruff check` og `ruff format --check` er grønne
