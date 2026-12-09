@@ -106,6 +106,22 @@ def utenfor_maalingen(median_nok: float | None) -> bool:
     return median_nok is None or median_nok < GRENSE_MNOK * 1_000_000
 
 
+# Story 8.38 (AK8, U141, del 1): forklaringen ved merket på «Følg en aksje».
+UTENFOR_FORKLART = (
+    "Kan følges. Grensene i sjekkene er ikke målt på aksjer som omsettes så lite, så signalet er mindre sikkert."
+)
+
+
+def omsetningslinje(grense: float | None = None) -> str:
+    """Story 8.38 (AK7): linja under «Målt omsetning», med grensen fra
+    GRENSE_MNOK."""
+    g = f"{GRENSE_MNOK if grense is None else grense:.0f}"
+    return (
+        "Alle aksjene kan følges. Grensene i sjekkene er målt på aksjer som omsettes for over "
+        f"{g} MNOK om dagen. Aksjer under det får merket «Utenfor målingen»."
+    )
+
+
 def utenfor_tekst(median_nok: float | None, maalt: date | None, *, kursene: bool = False) -> str:
     """Teksten bak merket «Utenfor målingen» (utdraget 08.11 §2). Story
     8.11c: er medianen regnet av kursene i appen, som i de ferdige listene,

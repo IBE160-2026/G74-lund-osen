@@ -31,13 +31,15 @@
 
   {% if full %}
     <p class="full"{% if feil == full_tekst %} role="alert"{% endif %}>{{ full_tekst }}</p>
-    <p class="full-lenke"><a href="/#dine-egne-aksjer">Dine egne aksjer</a></p>
+    {#- Story 8.38 (AK32, S2 fra 8.41): dit «Følg en aksje» kom fra. #}
+    <p class="full-lenke"><a href="{{ tilbake_adresse }}">Dine egne aksjer</a></p>
   {% endif %}
   {% if valgt and alt_fulgt %}
     {#- Story 8.26 (tillegg 3): «appen følger», ikke «i lista». #}
     {#- Story 8.34: navnet er en lenke, fordi aksjen har en side også mens
         den venter. #}
-    <p class="feil">Appen følger alt <a href="/aksje/{{ valgt.kode }}">{{ valgt.navn }}</a>, eller den venter på hentingen.</p>
+    {#- Story 8.38 (AK31, S1 fra 8.41): gjennom aksjelenke, med fra. #}
+    <p class="feil">Appen følger alt <a href="{{ aksjelenke(valgt.kode) }}">{{ valgt.navn }}</a>, eller den venter på hentingen.</p>
     <p><a href="{{ tilbake_adresse }}"><span aria-hidden="true">‹ </span>{{ tilbake_navn }}</a></p>
   {% elif valgt and not bransje %}
     {#- Story 8.22 (spørsmål 1): uten bransje i lista kan aksjen ikke følges. #}
@@ -88,7 +90,7 @@
       {#- Story 8.26 (tillegg 17): dataene skriptet filtrerer og sorterer med. #}
       <tr class="foelgbar" data-kode="{{ a.kode|lower }}" data-navn="{{ a.navn|lower }}" data-bransje="{{ a.bransje }}" data-omsetning="{{ 'ikke' if a.median is none else ('under' if a.utenfor else 'over') }}" data-median="{{ a.median if a.median is not none else '' }}" data-rang="{{ rang.get(a.bransje, rang|length) }}"{% if a.kode not in treff %} hidden{% endif %}>
         <td class="selskap">{{ a.navn }}<span class="skjult">, </span><span class="linje">{{ a.kode }} · {{ bransjesymbol(a.bransje) }}{{ a.bransje }}</span></td>
-        <td class="tall omsetning">{% if a.median is not none %}ca. {{ (a.median / mill)|tall('mnok') }} MNOK<span class="skjult">, </span><span class="fra">{{ 'regnet av kursene til' if a.kursene else 'målt' }} {{ a.dag|dato }}</span>{% if a.utenfor %}<span class="utenformerke">Utenfor målingen</span>{% endif %}{% else %}<span class="ikke-maalt">ikke målt ennå</span>{% endif %}</td>
+        <td class="tall omsetning">{% if a.median is not none %}ca. {{ (a.median / mill)|tall('mnok') }} MNOK<span class="skjult">, </span><span class="fra">{{ 'regnet av kursene til' if a.kursene else 'målt' }} {{ a.dag|dato }}</span>{% if a.utenfor %}<button type="button" class="utenformerke" popovertarget="utenfor-forklart" title="{{ utenfor_forklart }}" aria-describedby="utenfor-forklart-tekst">Utenfor målingen</button>{% endif %}{% else %}<span class="ikke-maalt">ikke målt ennå</span>{% endif %}</td>
         <td class="valg">{% if egne and egne.full and not gammel %}<span class="lista-full">Lista er full</span>{% else %}<a class="knapp" href="{{ folglenke(a.kode, gammel.symbol if gammel else none) }}" aria-label="{{ 'Bytt inn' if gammel else 'Følg' }} {{ a.navn }}">{{ 'Bytt inn' if gammel else 'Følg' }}</a>{% endif %}</td>
       </tr>
     {%- endmacro %}
@@ -116,9 +118,12 @@
             bransje med 0 er grå og kan ikke velges. #}
         {% for b in bransjene %}{% set n = per_bransje.get(b, 0) %}<label class="valgbrikke{% if not n and b not in valgte_bransjer %} tom{% endif %}"><input type="checkbox" name="bransje" value="{{ b }}"{% if b in valgte_bransjer %} checked{% elif not n %} disabled{% endif %}> {{ bransjesymbol(b) }}{{ b }} <span class="antall">{{ n }}</span><span class="skjult"> {{ "aksje" if n == 1 else "aksjer" }}</span></label>{% endfor %}
       </fieldset>
+      {#- Story 8.38 (AK7, AK9, AK10, U141): tall på knappene som bransjene, en
+          knapp med 0 grå og ikke valgbar, og én linje under. #}
       <fieldset class="omsetningsfilter">
         <legend>Målt omsetning</legend>
-        {% for verdi, tekst in omsetningsfilter %}<label class="valgbrikke"><input type="radio" name="omsetning" value="{{ verdi }}"{% if verdi == valgt_omsetning %} checked{% endif %}> {{ tekst }}</label>{% endfor %}
+        {% for verdi, tekst in omsetningsfilter %}{% set n = per_omsetning.get(verdi, 0) if verdi else none %}<label class="valgbrikke{% if verdi and not n and verdi != valgt_omsetning %} tom{% endif %}"{% if verdi %} data-antall="{{ n }}"{% endif %}><input type="radio" name="omsetning" value="{{ verdi }}"{% if verdi == valgt_omsetning %} checked{% elif verdi and not n %} disabled{% endif %}> {{ tekst }}{% if verdi %} <span class="antall">{{ n }}</span><span class="skjult"> {{ "aksje" if n == 1 else "aksjer" }}</span>{% endif %}</label>{% endfor %}
+        <p class="omsetningslinje">{{ omsetningslinje }}</p>
       </fieldset>
       <fieldset class="sorteringen">
         <legend>Sorter</legend>
@@ -140,9 +145,13 @@
       </tbody>
     </table>
     </div>
-    <p class="ingen" id="ingen-treff"{% if treff %} hidden{% endif %}>Ingen aksjer passer med søket og filteret.</p>
+    {#- Story 8.38 (AK10, AK11): grunnen til at lista er tom, og «Vis alle»
+        utenfor skjemaet, så skriptet ikke skjuler den eller tar den for «Alle». #}
+    <p class="ingen" id="ingen-treff"{% if treff %} hidden{% endif %} data-ingen="{{ ingen_treff }}"{% for v, t in tomme_grunner.items() %} data-grunn-{{ v }}="{{ t }}"{% endfor %}><span class="grunn">{{ tom_grunn }}</span> <a class="knapp vis-alle" href="{{ vis_alle }}#filteret">Vis alle</a></p>
+    <div id="utenfor-forklart" class="utenfor-forklart" popover><p id="utenfor-forklart-tekst">{{ utenfor_forklart }}</p></div>
     <p><a href="{{ tilbake_adresse }}"><span aria-hidden="true">‹ </span>{{ tilbake_navn }}</a></p>
-    {{ hjelpevindu("hjelp-folg", "Følg en aksje", [("", ["foelg_en_aksje"])]) }}
+    {#- Story 8.38 (AK51): datoen for børslista, bare i den ekte versjonen. #}
+    {{ hjelpevindu("hjelp-folg", "Følg en aksje", [("", ["foelg_en_aksje"] + ([] if eksempeltall else ["boerslista"]))]) }}
   {% endif %}
 </section>
 {% endblock %}

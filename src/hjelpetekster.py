@@ -27,7 +27,6 @@ from markedsoversikt import (
     RETNINGSVISNING,
     SJEKKBOKSTAVER,
     UKJENT_RETNING,
-    UTEN_DATA_TEKST,
     Retningsvisning,
     grensen_som_tekst,
 )
@@ -291,6 +290,9 @@ def hjelpetekster(p: Parametre = STANDARD) -> dict[str, Hjelpetekst]:
     from boersometer import GRENSE_STERK
 
     soeylegrense = _vis(GRENSE_STERK, "grense")
+    # Story 8.38 (AK51): her, fordi omsetning.py importerer hentingen.
+    from omsetning import boerslista_dato
+
     faktor = _vis(p.volumfaktor, "faktor")
     ma = _vis(p.ma_vindu, "heltall")
     volatilitet = _vis(p.volatilitet_vindu, "heltall")
@@ -356,7 +358,9 @@ def hjelpetekster(p: Parametre = STANDARD) -> dict[str, Hjelpetekst]:
         # «Volum mot vanlig» i tabellen på Børsometeret, og snittet i bransjeraden.
         "boersometer_endring": Hjelpetekst(
             "Endring:",
-            "endringen i sluttkursen fra børsdagen før, eller for perioden du har valgt, justert for utbytte. "
+            # Story 8.38 (AK56, spørsmål 41): samme ord som «endring», fordi begge
+            # regnes av endring_i_prosent fra raden før i serien.
+            "endringen i sluttkursen fra forrige dag med kurs, eller for perioden du har valgt, justert for utbytte. "
             "Snitt i raden for bransjen er gjennomsnittet av endringen for aksjene i bransjen som har kurs, "
             "uten vekt.",
             (
@@ -486,35 +490,42 @@ def hjelpetekster(p: Parametre = STANDARD) -> dict[str, Hjelpetekst]:
                 (AKSJE_MAL, "Begge linjene er tegnet på kursen justert for utbytte"),
             ),
         ),
-        "data_hentet": Hjelpetekst(
-            # Story 8.0d, PR 2, svar 5: tidspunktet heter «Oppdatert» i stripa.
+        # Story 8.38 (AK17, AK23, del 2, spørsmål 16): ett vindu ved «Oppdatert»
+        # på alle seks sidene, med tre korte avsnitt: når kursene sist ble
+        # hentet, når nye kan komme, og hva «Ingen kurser ennå» betyr. At
+        # oversikten viser det eldste tidspunktet, og detaljene om
+        # kveldsjobben, står i docs/hjelp.md.
+        "oppdatert": Hjelpetekst(
             "Oppdatert:",
-            "når kursene sist ble hentet, i norsk tid. Øverst står det eldste "
-            "tidspunktet blant aksjene. En aksje som ble hentet tidligere enn "
-            "de nyeste, har sitt eget tidspunkt under navnet.",
+            "når kursene sist ble hentet, i norsk tid.",
             (
                 (PRD, "##### Hvor gamle dataene er"),
                 (MARKEDSOVERSIKT, "def sidens_tidsstempel("),
-                (MARKEDSOVERSIKT, "def eldre_enn_nyeste("),
+            ),
+        ),
+        "ingen_kurser": Hjelpetekst(
+            "Ingen kurser ennå:",
+            # Kort, så vinduet holder 60 ord på aksjesiden og Børsometer. At appen
+            # slutter å følge en egen aksje uten kurser, står i docs/hjelp.md.
+            "appen har ikke fått kurser for aksjen. En aksje som nettopp er tatt inn, får dem ved en senere henting.",
+            (
+                (MARKEDSOVERSIKT, "class RadUtenData"),
+                (MARKEDSOVERSIKT, "def kursene_kommer_tekst("),
+                (VALG, "def ikke_forsoekt("),
             ),
         ),
         # Story 8.19 (U60): det som staar bak «Oppdatert …» i den ekte versjonen.
         # Grensen regnes av TIDSGRENSE, som i stripa (grensen_som_tekst).
+        # Story 8.38 (AK55, tillegget kl. 21:10): klokkeslettet fra TIDSGRENSE.
         "neste_henting": Hjelpetekst(
             "Neste henting:",
-            f"i den ekte versjonen står bak tidspunktet når nye kurser tidligst kan hentes, fra "
-            f"{grensen_som_tekst()} en børsdag, men ikke om de blir hentet: det avhenger av at appen eller kveldsjobben kjører. "
-            "Demoen henter ikke og viser det ikke.",
+            f"tidligst {grensen_som_tekst()} en børsdag. Kursene hentes bare hvis appen eller kveldsjobben kjører. "
+            "Demoen henter ikke.",
             (
                 (BOERSDAG, "def neste_henting("),
                 (MARKEDSOVERSIKT, "def neste_henting_tekst("),
                 (APP, "def _neste_henting("),
             ),
-        ),
-        "data_hentet_aksje": Hjelpetekst(
-            "Data hentet:",
-            "når kursene for aksjen sist ble hentet, i norsk tid.",
-            ((PRD, "##### Hvor gamle dataene er"), (APP, "hentet=post.hentet")),
         ),
         # Story 8.2a, b (U23): en aksje uten kurser har en rad nederst i
         # tabellen, ikke bare navnet under den.
@@ -522,33 +533,6 @@ def hjelpetekster(p: Parametre = STANDARD) -> dict[str, Hjelpetekst]:
         # Story 9.28 (AA1 i 9.27, gruppens svar 23.11 kl. 23:27): en egen
         # aksje som bare er tatt inn, er ikke forsøkt hentet. Da står denne i
         # stedet for, eller sammen med, «uten_data».
-        "tatt_inn_uten_kurser": Hjelpetekst(
-            "Tatt inn uten kurser:",
-            "En aksje du har valgt selv, er tatt inn i lista, men kursene er ikke hentet ennå. "
-            "De kommer ved en senere henting, og statusen under «Dine egne aksjer» sier når. "
-            "Raden står nederst i tabellen, med «–» og lenke til aksjesiden.",
-            (
-                (VALG, "def ikke_forsoekt("),
-                (MARKEDSOVERSIKT, "def kursene_kommer_tekst("),
-                (MARKEDSOVERSIKT, "class RadUtenData"),
-            ),
-        ),
-        "uten_data": Hjelpetekst(
-            UTEN_DATA_TEKST[0].upper() + UTEN_DATA_TEKST[1:] + ":",
-            # Gjennomgangen 24.10 (BH7): nederst uten sortering. Sortert på
-            # Selskap står den etter navnet.
-            # Story 8.26 (tillegg 8): først hvorfor, så hvor raden står.
-            # Story 8.26 (tillegg 18, ønsket 11.11 kl. 22:09): høyst 50 ord, én ting per setning.
-            # Tillegg 22: tre setninger (8.0c), så raden og aksjen som venter i én.
-            UTEN_KURSER_HVORFOR + " Raden står nederst i tabellen, med «–» og lenke til aksjesiden, "
-            "og en aksje som venter, står under med «venter på henting».",
-            (
-                # Gjennomgangen 24.10 (BH1): den daterte linja fra 8.2a.
-                (PRD, "en aksje uten en eneste kursrad har en rad nederst i tabellen"),
-                (MARKEDSOVERSIKT, "def uten_kurser("),
-                (MARKEDSOVERSIKT, "class RadUtenData"),
-            ),
-        ),
         # Story 8.26 (tillegg 5): ved «?» for periodevalget overalt, og i demoen
         # dagen kursene slutter.
         "foerste_knapp": Hjelpetekst("", FOERSTE_KNAPP, ((PERIODER, "def foerste_knapp("),)),
@@ -885,9 +869,17 @@ def hjelpetekster(p: Parametre = STANDARD) -> dict[str, Hjelpetekst]:
         ),
         "kallene_lista": Hjelpetekst(
             "Kallene:",
+            # Story 8.38 (AK53, spørsmål 39): kallene som er igjen, går først til
+            # nye forsøk og så til målingen av omsetningen (omsetning.py).
             f"hver aksje bruker {KALL_PER_AKSJE} av de {KVOTE} kallene i døgnet hos EODHD, og hovedindeksen "
-            f"{INDEKSKALL}. Det som er igjen, er margin til et nytt forsøk hvis noe feiler.",
-            ((VALG, "KVOTE = 20"), (VALG, "INDEKSKALL = 1"), (VALG, "KALL_PER_AKSJE = 1")),
+            f"{INDEKSKALL}. Resten går først til et nytt forsøk hvis noe feiler, og så til å måle omsetningen "
+            "for andre aksjer, så «Følg en aksje» kan vise den.",
+            (
+                (VALG, "KVOTE = 20"),
+                (VALG, "INDEKSKALL = 1"),
+                (VALG, "KALL_PER_AKSJE = 1"),
+                ("src/omsetning.py", "Hentingen og nye forsoek faar kallene foerst"),
+            ),
         ),
         "ferdige_lister_kort": Hjelpetekst(
             "De ferdige listene:",
@@ -916,15 +908,31 @@ def hjelpetekster(p: Parametre = STANDARD) -> dict[str, Hjelpetekst]:
         "foelg_en_aksje": Hjelpetekst(
             "",
             # Story 8.26 (tillegg 18, ønsket 11.11 kl. 22:09): høyst 50 ord, én ting per setning.
-            "Lista har aksjene på Oslo Børs med en bransje som appen ikke følger, og tallet på en bransje er "
-            "hvor mange som kan følges. «Mest omsatt først» ordner etter median omsetning de 3 siste "
-            "månedene, ikke etter signalet. Under 32 MNOK om dagen, eller ikke målt, merkes «Utenfor målingen».",
+            # Story 8.38 (AK54, tillegget kl. 21:10): første setningen. Setningen
+            # om en aksje som ikke er målt, venter på svaret på spørsmål 40.
+            "Lista har aksjene på Oslo Børs appen ikke følger ennå, med en bransje appen kjenner. "
+            "«Mest omsatt først» ordner etter omsetningen de 3 siste månedene, ikke etter signalet. "
+            "Under 32 MNOK om dagen, eller ikke målt, merkes «Utenfor målingen».",
             (
                 (FERDIGE_LISTER, "def foelgbare("),
                 (FERDIGE_LISTER, "def sorter("),
                 (FERDIGE_LISTER, "def bransjen("),
                 (VALG, "GRENSE_MNOK = 32.0"),
             ),
+        ),
+        # Story 8.38 (AK14, del 1): hjelpen ved overskriften på Innstillinger.
+        "innstillinger": Hjelpetekst(
+            "",
+            "Et trykk på en bryter slår valget av eller på med en gang, og gjelder alle sidene. "
+            "Valgene endrer ikke signalet.",
+            ((APP, "def innstillinger_side("), (APP, "def lagre_innstilling(")),
+        ),
+        # Story 8.38 (AK51, tillegg 2, spørsmål 36): datoen er datoen i navnet på
+        # fila lista leses fra (omsetning.LISTEFIL), ikke skrevet inn.
+        "boerslista": Hjelpetekst(
+            "",
+            f"Lista over Oslo Børs er fra {boerslista_dato():%d.%m.%Y}. Nye aksjer kommer med når lista leses på nytt.",
+            (("src/omsetning.py", "LISTEFIL = PROSJEKTROT"), ("src/fetch_prices.py", "omsetning.LISTEFIL")),
         ),
         # Story 10.6 (utdraget 08.11 §3): hjelpen ved «Børsdagen kort
         # fortalt», med ordene fra utdraget i tre setninger, fordi hver

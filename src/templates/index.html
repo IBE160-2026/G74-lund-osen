@@ -139,7 +139,6 @@
           </tr>
           {%- endif %}
 {% endmacro -%}
-{% block oppdatert_hjelp %}{% if rader and hentet %} {{ hjelpeknapp("hjelp-hentet", "Hjelp: oppdatert") }}{% endif %}{% endblock %}
 {% block tittel %}{% if aktiv == "min_liste" %}Min liste — OSE Signal{% else %}OSE Signal{% endif %}{% endblock %}
 {% block side %}side-oversikt{% endblock %}
 {% block innhold %}
@@ -151,7 +150,9 @@
       noe som ikke skjer. En endring som venter, står som før. #}
   {% set venter = egne.ventende if egne else 0 %}
   {% if venter %}
-    <p class="venter-melding" role="status">{% if eksempeltall %}Eksempeltall: {% endif %}{{ venter }} {{ "endring" if venter == 1 else "endringer" }} i lista tas i bruk ved hentingen etter {{ tidsgrense() }}.{% if eksempeltall %} Demoen henter ikke, så {{ "den tas" if venter == 1 else "de tas" }} ikke i bruk her.{% endif %}</p>
+    {#- Story 8.38 (AK20, del 2): det samme i begge versjoner, uten
+        «Eksempeltall:», og i demoen «(Demoen henter ikke.)» til slutt. #}
+    <p class="venter-melding" role="status">{{ venter }} {{ "endring" if venter == 1 else "endringer" }} i lista venter på hentingen etter {{ tidsgrense() }}.{% if eksempeltall %} (Demoen henter ikke.){% endif %}</p>
   {% endif %}
   {#- Story 8.3: Min liste har overskriften, en kort tekst, knappen «Alle /
       Min liste» med antallet, og samme tabell i samme rekkefølge (FR-102).
@@ -259,12 +260,14 @@
         {% else %}
           <h1 class="overskrift">Markedsoversikt</h1>
         {% endif %}
+        {#- Story 8.38 (AK12, U134, spørsmål 26): hva appen gjør, rett under
+            overskriften, uten nye ord. #}
+        <p class="innledning hva-appen-gjoer">OSE Signal er et regelbasert signal for aksjer på {{ boers }}: {{ antall_sjekker }} faste sjekker måler kurs og volum mot aksjens egen historikk.</p>
         <p class="meta">{{ boers }} · {{ dato|dato }} · {{ antall_maalt }} {{ "aksje" if antall_maalt == 1 else "aksjer" }}</p>
         {%- if tallforklaring %}
         <p class="meta tallforklaring">{{ tallforklaring }}</p>
         {%- endif %}
         <p class="innledning">
-          OSE Signal er et regelbasert signal for aksjer på {{ boers }}: {{ antall_sjekker }} faste sjekker måler kurs og volum mot aksjens egen historikk.
           {%- if n == 1 %} Hos 1 aksje slo minst {{ parametre.terskel }} av {{ antall_sjekker }} ut.
           {%- elif n > 1 %} Hos disse {{ n }} slo minst {{ parametre.terskel }} av {{ antall_sjekker }} ut.{% endif %}
           Det viser hvor du kan se nærmere, ikke hva du bør kjøpe eller selge.
@@ -526,11 +529,6 @@
     {{ hjelpevindu("hjelp-retning", "Retning", [
       ("", ["retning", "positiv", "negativ", "blandet", "ingen", "ukjent"]),
     ]) }}
-    {% if hentet %}
-      {#- Svar 5: vinduet heter «Oppdatert», som i ordlista (§4). #}
-      {#- Story 8.35: demoen har ingen aksje som med vilje er uten kurser,
-          så linja om den fra 8.26 (tillegg 8) er tatt ut. #}
-      {{ hjelpevindu("hjelp-hentet", "Oppdatert", [("", ["data_hentet", "neste_henting"] + uten_kurser_hjelp|default(["uten_data"]))]) }}
-    {% endif %}
+    {#- Story 8.38 (AK17): vinduet ved «Oppdatert» står i _ramme.html. #}
   {% endif %}
 {% endblock %}

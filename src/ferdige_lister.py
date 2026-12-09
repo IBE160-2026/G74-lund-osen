@@ -358,13 +358,34 @@ assert not UTE & set(BRANSJE)
 OVER = "over"
 UNDER = "under"
 IKKE_MAALT = "ikke"
+
+
 # Gjennomgangen av 8.22 (BH7): grensen fra valg.GRENSE_MNOK, ikke skrevet inn.
-OMSETNINGSFILTER = (
-    ("", "Alle"),
-    (OVER, f"Over {GRENSE_MNOK:.0f} MNOK"),
-    (UNDER, f"Under {GRENSE_MNOK:.0f} MNOK"),
-    (IKKE_MAALT, "Ikke målt ennå"),
-)
+# Story 8.38 (AK9): «Under 32 MNOK (kan følges)», regnet av grensen når
+# siden vises, så en test kan bytte den.
+def omsetningsfilter(grense: float | None = None) -> tuple[tuple[str, str], ...]:
+    import valg
+
+    g = f"{valg.GRENSE_MNOK if grense is None else grense:.0f}"
+    return (
+        ("", "Alle"),
+        (OVER, f"Over {g} MNOK"),
+        (UNDER, f"Under {g} MNOK (kan følges)"),
+        (IKKE_MAALT, "Ikke målt ennå"),
+    )
+
+
+OMSETNINGSFILTER = omsetningsfilter(GRENSE_MNOK)
+
+
+def omsetningsgruppe(a: "Foelgbar") -> str:
+    """Story 8.38 (AK10): gruppen under «Målt omsetning» for en aksje, som
+    filtrer() leser den."""
+    if a.median is None:
+        return IKKE_MAALT
+    return UNDER if a.utenfor else OVER
+
+
 # Tillegg 3 til 8.22 (svarene 10.11 kl. 22:44): sorteringen erstatter kortet
 # «Mest omsatt» med de tre forslagene, som testpersonen ønsket. Omsetningen
 # er median omsetning, aldri kursen eller signalet (NFR-06).

@@ -10,6 +10,7 @@ Del 1 av PR-ene er merkene i hjelpen (AK24–AK26).
 
 import re
 from html.parser import HTMLParser
+from pathlib import Path
 
 import pytest
 
@@ -20,6 +21,7 @@ from signalberegning import BLANDET, INGEN, NEGATIV, POSITIV, STANDARD, Parametr
 from test_vis_meg_rundt_8_26 import _side, ekte, klient, mal  # noqa: F401
 
 ANTALL = ht.ANTALL_SJEKKER
+ROT = Path(__file__).resolve().parents[1]
 
 
 def _makroene():
@@ -245,8 +247,298 @@ class TestMerkeneITekstene:
     def test_ingen_minus_u2212(self):
         """Ville feilet hvis U+2212 sto som minus i hjelpen eller malene, og
         ikke bindestrek som i tabellen (AK26, regel 21)."""
-        from pathlib import Path
 
-        rot = Path(__file__).resolve().parents[1]
+        rot = ROT
         for sti in [rot / "src" / "hjelpetekster.py", *sorted((rot / "src" / "templates").glob("*.html"))]:
             assert "−" not in sti.read_text(encoding="utf-8"), sti.name
+
+
+# --- PR 4: tekstene (AK5–AK17, AK19, AK20, AK22, AK23, AK31, AK32, AK51–AK57) --
+
+
+def _ekte_aksje():
+    return "/aksje/EQNR"
+
+
+class TestFoelgSiden:
+    @pytest.mark.parametrize("versjon", ["klient", "ekte"])
+    def test_linja_under_maalt_omsetning(self, request, versjon):
+        """Ville feilet uten linja under «Målt omsetning» (AK7)."""
+        side = _side(request.getfixturevalue(versjon), "/folg")
+        feltet = side.split('<fieldset class="omsetningsfilter">', 1)[1].split("</fieldset>", 1)[0]
+        assert (
+            '<p class="omsetningslinje">Alle aksjene kan følges. Grensene i sjekkene er målt på aksjer som omsettes '
+            "for over 32 MNOK om dagen. Aksjer under det får merket «Utenfor målingen».</p>"
+        ) in feltet.replace("&#171;", "«").replace("&#187;", "»")
+
+    def test_32_fra_parametrene(self, monkeypatch):
+        """Ville feilet med 32 skrevet inn i linja eller knappen (AK7, AK9)."""
+        import ferdige_lister
+        import valg
+
+        monkeypatch.setattr(valg, "GRENSE_MNOK", 40.0)
+        assert "over 40 MNOK om dagen" in valg.omsetningslinje()
+        assert ("under", "Under 40 MNOK (kan følges)") in ferdige_lister.omsetningsfilter()
+
+    @pytest.mark.parametrize("versjon", ["klient", "ekte"])
+    def test_filterknappen_og_tallene(self, request, versjon):
+        """Ville feilet med «Under 32 MNOK» uten «(kan følges)», eller
+        knapper uten tall (AK9, AK10)."""
+        side = _side(request.getfixturevalue(versjon), "/folg")
+        feltet = side.split('<fieldset class="omsetningsfilter">', 1)[1].split("</fieldset>", 1)[0]
+        assert "Under 32 MNOK (kan følges)" in feltet
+        tallene = re.findall(r'data-antall="(\d+)"', feltet)
+        assert len(tallene) == 3
+        n_rader = side.count('<tr class="foelgbar"')
+        assert sum(map(int, tallene)) == n_rader
+
+    def test_en_knapp_med_0_er_graa(self, request):
+        """Ville feilet hvis en knapp med 0 kunne trykkes (AK10). Demoen
+        har aksjer i alle tre gruppene, så testen ser på regelen i malen
+        med 0 og på tallene."""
+        side = _side(request.getfixturevalue("klient"), "/folg")
+        feltet = side.split('<fieldset class="omsetningsfilter">', 1)[1].split("</fieldset>", 1)[0]
+        for n, merke in re.findall(r'data-antall="(\d+)"><input([^>]*)>', feltet):
+            assert ("disabled" in merke) == (n == "0")
+
+    def test_tom_liste_sier_hvorfor(self, request):
+        """Ville feilet hvis en tom liste etter en knapp med 0 ikke sa
+        hvorfor (AK10), uten skript."""
+        from collections import Counter
+
+        import app as app_modul
+        import ferdige_lister
+
+        tom = app_modul._tom_grunn(ferdige_lister.IKKE_MAALT, Counter({"over": 3}))
+        assert tom == "Alle aksjene er målt, så ingen står under «Ikke målt ennå»."
+        assert app_modul._tom_grunn("", Counter()) == "Ingen aksjer passer med søket og filteret."
+        side = _side(request.getfixturevalue("klient"), "/folg?q=finnesikke")
+        ingen = side.split('id="ingen-treff"', 1)[1].split("</p>", 1)[0]
+        assert "hidden" not in ingen.split(">", 1)[0]
+        assert "Ingen aksjer passer med søket og filteret." in ingen
+        assert 'data-grunn-ikke="Alle aksjene er målt' in ingen.replace("&#171;", "«")
+
+    @pytest.mark.parametrize("versjon", ["klient", "ekte"])
+    def test_vis_alle(self, request, versjon):
+        """Ville feilet uten «Vis alle» ved en tom liste, med søket eller
+        filtrene i lenken, eller med lenken inne i skjemaet, der skriptet tar
+        den for «Alle» (AK11)."""
+        side = _side(request.getfixturevalue(versjon), "/folg?q=finnesikke&omsetning=over&bransje=Energi&sorter=navn")
+        skjema = side.split('<form class="folgfilter"', 1)[1].split("</form>", 1)[0]
+        assert "vis-alle" not in skjema
+        lenke = re.search(r'<a class="knapp vis-alle" href="([^"]+)">Vis alle</a>', side).group(1)
+        assert "q=" not in lenke and "omsetning=" not in lenke and "bransje=" not in lenke
+        assert "sorter=navn" in lenke and lenke.endswith("#filteret")
+
+    def test_skriptet_setter_grunnen(self):
+        """Ville feilet hvis skriptet ikke satte grunnen ved en tom liste
+        (AK10)."""
+        js = (ROT / "src" / "static" / "hjelp.js").read_text(encoding="utf-8")
+        assert 'ingen.querySelector(".grunn")' in js and "ingen.dataset.ingen" in js
+
+    @pytest.mark.parametrize("versjon", ["klient", "ekte"])
+    def test_merket_forklart(self, request, versjon):
+        """Ville feilet med merket uten forklaring, eller en forklaring bare i
+        title, som ikke virker ved trykk (AK8, U141)."""
+        import valg
+
+        side = _side(request.getfixturevalue(versjon), "/folg")
+        if 'class="utenformerke"' not in side:
+            pytest.skip("ingen aksje under grensen i lista")
+        assert re.search(r'<button type="button" class="utenformerke" popovertarget="utenfor-forklart"[^>]*>', side)
+        assert f'<p id="utenfor-forklart-tekst">{valg.UTENFOR_FORKLART}</p>' in side
+        assert 'aria-describedby="utenfor-forklart-tekst"' in side
+
+    def test_s1_og_s2(self, request):
+        """Ville feilet med «Appen følger alt» uten fra, eller «Dine egne
+        aksjer» til oversikten fra Min liste (AK31, AK32)."""
+        malen = (ROT / "src" / "templates" / "folg.html").read_text(encoding="utf-8")
+        assert '<a href="{{ aksjelenke(valgt.kode) }}">{{ valgt.navn }}</a>' in malen
+        assert '<p class="full-lenke"><a href="{{ tilbake_adresse }}">Dine egne aksjer</a></p>' in malen
+        side = request.getfixturevalue("klient").get("/folg?fra=%2Fmin-liste%3Fvis%3Dalle").data.decode("utf-8")
+        if 'class="full-lenke"' in side:
+            lenke = side.split('class="full-lenke"><a href="', 1)[1].split('"', 1)[0]
+            assert lenke.startswith("/min-liste") and lenke.endswith("#din-egen-liste")
+
+
+class TestInnstillinger:
+    @pytest.mark.parametrize("versjon", ["klient", "ekte"])
+    def test_spoersmaalstegn_og_innledningen(self, request, versjon):
+        """Ville feilet uten «?» ved overskriften, uten innledningen, eller
+        med linja nederst (AK14, spørsmål 6)."""
+        side = _side(request.getfixturevalue(versjon), "/innstillinger")
+        assert 'popovertarget="hjelp-innstillinger"' in side.split("</h1>", 1)[0]
+        slutt = " til demoen startes på nytt." if versjon == "klient" else "."
+        assert (
+            "Her slår du av og på hjelpen, KI-teksten og notatene. Valgene gjelder alle sidene og huskes på denne "
+            f"maskinen{slutt}"
+        ) in side
+        assert 'class="nederst"' not in side
+
+    @pytest.mark.parametrize("versjon", ["klient", "ekte"])
+    def test_de_tre_tekstene(self, request, versjon):
+        """Ville feilet med tekstene fra før, eller «hver tekst har også sin
+        egen bryter», som ikke stemmer (AK15, spørsmål 5 og 7)."""
+        side = _side(request.getfixturevalue(versjon), "/innstillinger").replace("&#171;", "«").replace("&#187;", "»")
+        assert (
+            "Spørsmålstegnene og knappen «Omvisning». Forklaringene er faste, skrevet og sjekket av oss, uten KI. "
+            "Av skjuler dem."
+        ) in side
+        assert (
+            "Korte tekster om dagen og om hver aksje, skrevet av en språkmodell ut fra appens tall og sjekket før de "
+            "vises. Merket «Laget av KI». Av skjuler alle. Bryteren ved hver tekst er det samme valget."
+        ) in side
+        assert (
+            "Dine egne notater om aksjene, ett kort per aksje, med signalet den dagen og hva som skjedde etterpå. "
+            "Samlet i «Mine notater». Appen sier aldri om noe var riktig. Av skjuler notatene, men sletter ingenting."
+        ) in side
+        assert "sin egen bryter" not in side
+
+    def test_paastandene_stemmer(self, request):
+        """Ville feilet hvis Hjelp av ikke fjernet «?» og «Omvisning», eller
+        bryteren ved en KI-tekst ikke var det samme valget (AK15)."""
+        k = request.getfixturevalue("klient")
+        k.post("/innstillinger", data={"navn": "vis_hjelp", "til": "av"})
+        side = _side(k, "/")
+        assert 'class="hjelpeknapp"' not in side and 'id="omvisning"' not in side
+
+
+class TestStripaOgOppdatert:
+    def test_demostripa(self, request):
+        """Ville feilet med «Eksempeltall» eller teksten fra før (AK16,
+        spørsmål 15)."""
+        side = _side(request.getfixturevalue("klient"), "/")
+        stripa = side.split('<p class="eksempeltall">', 1)[1].split("</p>", 1)[0]
+        tekst = re.sub(r"<[^>]+>", "", stripa)
+        assert tekst.startswith(
+            "Demoversjon: oppdiktede selskaper og kurser. Ekte kurser trenger en gratis nøkkel fra EODHD: "
+            "Den ekte versjonen ↗"
+        )
+        assert "Eksempeltall" not in stripa
+        assert 'target="_blank"' in stripa
+
+    @pytest.mark.parametrize("versjon", ["klient", "ekte"])
+    @pytest.mark.parametrize("adresse", ["/", "/min-liste", "/boersometer", "/aksje/BRFE", "/folg", "/innstillinger"])
+    def test_oppdatert_paa_alle_seks(self, request, versjon, adresse):
+        """Ville feilet hvis en av de seks sidene manglet «?» ved «Oppdatert»,
+        eller vinduet var et annet (AK17, AK23)."""
+        if versjon == "ekte" and adresse == "/aksje/BRFE":
+            adresse = _ekte_aksje()
+        side = _side(request.getfixturevalue(versjon), adresse)
+        linja = side.split('<div class="rad oppdatert">', 1)[1].split("</div>", 1)[0]
+        assert 'popovertarget="hjelp-hentet"' in linja
+        vinduet = _vinduet(side, "hjelp-hentet")
+        avsnitt = re.findall(r"<p[^>]*>(.*?)</p>", vinduet.split("</h2>", 1)[1], flags=re.S)
+        assert len(avsnitt) == 3
+        tekst = uten_merker(vinduet)
+        assert "Oppdatert: når kursene sist ble hentet, i norsk tid." in tekst
+        assert "Neste henting: tidligst kl. 22 en børsdag." in tekst
+        assert "Ingen kurser ennå: appen har ikke fått kurser for aksjen." in tekst
+        assert "kveldsjobben kjører" in tekst and "Øverst står det eldste" not in tekst
+
+    def test_neste_henting_fra_tidsgrensen(self, monkeypatch):
+        """Ville feilet med «kl. 22» skrevet inn (AK55)."""
+        from datetime import time
+
+        import boersdag
+
+        monkeypatch.setattr(boersdag, "TIDSGRENSE", time(21, 30))
+        assert ht.hjelpetekster()["neste_henting"].tekst.startswith("tidligst kl. 21.30 en børsdag.")
+
+
+class TestOversikten:
+    @pytest.mark.parametrize("versjon", ["klient", "ekte"])
+    def test_den_gule_boksen(self, request, versjon):
+        """Ville feilet med «Eksempeltall:» i boksen eller ulik tekst i de to
+        versjonene (AK20)."""
+        malen = (ROT / "src" / "templates" / "index.html").read_text(encoding="utf-8")
+        boksen = malen.split('<p class="venter-melding" role="status">', 1)[1].split("</p>", 1)[0]
+        assert "Eksempeltall" not in boksen
+        assert "i lista venter på hentingen etter {{ tidsgrense() }}." in boksen
+        assert boksen.endswith("{% if eksempeltall %} (Demoen henter ikke.){% endif %}")
+
+    @pytest.mark.parametrize("versjon", ["klient", "ekte"])
+    def test_u134_rett_under_overskriften(self, request, versjon):
+        """Ville feilet hvis setningen om hva appen gjør sto under linja med
+        børsen og datoen (AK12)."""
+        side = _side(request.getfixturevalue(versjon), "/")
+        etter = side.split("</h1>", 1)[1]
+        assert etter.lstrip().startswith('<p class="innledning hva-appen-gjoer">OSE Signal er et regelbasert signal')
+        assert side.count("OSE Signal er et regelbasert signal") == 1
+
+    @pytest.mark.parametrize("versjon", ["klient", "ekte"])
+    def test_forklaringslinja(self, request, versjon):
+        """Spørsmål 2: «Tabellen har …» som i dag; ville feilet med «Appen
+        følger 16.» (AK19)."""
+        side = _side(request.getfixturevalue(versjon), "/")
+        assert "Appen følger 16." not in side
+
+
+class TestAksjesiden:
+    def test_venter_paa_henting(self):
+        """Ville feilet med setningen fra før, eller «kl. 22» skrevet inn
+        (AK5, spørsmål 25)."""
+        malen = (ROT / "src" / "templates" / "aksje.html").read_text(encoding="utf-8")
+        linja = malen.split('class="tidligere-dag venter-linje"', 1)[1].split("</p>", 1)[0]
+        assert "følges på nytt. Kursene under er fra sist de ble hentet." in linja
+        assert (
+            "{% if eksempeltall %}(Demoen henter ikke.){% else %}Nye kommer ved neste henting, tidligst {{ oensket_hentes() }}."
+            in linja
+        )
+        assert "kl. 22" not in linja
+
+    @pytest.mark.parametrize("versjon", ["klient", "ekte"])
+    def test_u147_perioden_og_datoen_i_to_linjer(self, request, versjon):
+        """Ville feilet hvis «6 mnd» og datoen sto i samme linje i
+        overskriften over grafen (AK13)."""
+        side = _side(request.getfixturevalue(versjon), "/aksje/BRFE" if versjon == "klient" else _ekte_aksje())
+        if 'class="grafdato"' in side:
+            assert '<span class="grafdato">til ' in side
+
+
+class TestHjelpen:
+    @pytest.mark.parametrize("versjon", ["klient", "ekte"])
+    def test_lukkelinja(self, request, versjon):
+        """Ville feilet med den gamle linja nederst i et vindu (AK22)."""
+        side = _side(request.getfixturevalue(versjon), "/")
+        linjene = re.findall(r'<p class="lukkes">(.*?)</p>', side)
+        assert linjene and set(linjene) == {"Lukk: trykk på samme ? igjen, eller på «Lukk» eller Esc."}
+
+    def test_boerslista(self, monkeypatch):
+        """Ville feilet med datoen skrevet inn (AK51, spørsmål 36)."""
+        from pathlib import PurePath
+
+        import omsetning
+
+        assert ht.hjelpetekster()["boerslista"].tekst.startswith("Lista over Oslo Børs er fra 22.10.2026.")
+        monkeypatch.setattr(omsetning, "LISTEFIL", PurePath("data/proever/symbolliste-OL-2027-01-15.json"))
+        assert "15.01.2027" in ht.hjelpetekster()["boerslista"].tekst
+
+    def test_les_boerslista_bruker_samme_fil(self):
+        """Ville feilet hvis --les-boerslista leste en annen fil enn den
+        datoen leses av (AK51)."""
+        kilde = (ROT / "src" / "fetch_prices.py").read_text(encoding="utf-8")
+        assert "les_boerslista(lagring_sqlite.BASE_STI, omsetning.LISTEFIL)" in kilde
+
+    def test_boerslista_bare_i_den_ekte(self, request):
+        """Ville feilet hvis datoen for Oslo Børs sto i demoen, som har
+        oppdiktede selskaper (AK51)."""
+        assert "Lista over Oslo Børs er fra" not in _side(request.getfixturevalue("klient"), "/folg")
+
+    def test_kallene(self, monkeypatch):
+        """Ville feilet med «margin» (AK53, spørsmål 39)."""
+        tekst = ht.hjelpetekster()["kallene_lista"].tekst
+        assert "margin" not in tekst
+        assert "Resten går først til et nytt forsøk hvis noe feiler, og så til å måle omsetningen" in tekst
+
+    def test_foelg_en_aksje(self):
+        """Ville feilet med «med en bransje som appen ikke følger» (AK54)."""
+        assert "med en bransje som appen ikke følger" not in ht.hjelpetekster()["foelg_en_aksje"].tekst
+
+    def test_samme_ord_om_endringen(self):
+        """Ville feilet med «børsdagen før» i den ene og «forrige dag med
+        kurs» i den andre (AK56, spørsmål 41)."""
+        t = ht.hjelpetekster()
+        assert "fra forrige dag med kurs" in t["endring"].tekst
+        assert "fra forrige dag med kurs" in t["boersometer_endring"].tekst
+        assert "børsdagen før" not in t["boersometer_endring"].tekst

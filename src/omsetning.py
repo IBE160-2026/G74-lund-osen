@@ -82,6 +82,22 @@ from omsetningsregning import MAANEDER, Maaling, _tall, regn_ut, vindu  # noqa: 
 # Lista over aksjene paa Oslo Boers fra §40, lest lokalt uten kall. Fila er
 # raadata og spores ikke (regel 10).
 LISTEFIL = PROSJEKTROT / "data" / "proever" / "symbolliste-OL-2026-10-22.json"
+
+
+def boerslista_dato(fil=None):
+    """Story 8.38 (AK51, spørsmål 36): datoen lista over Oslo Børs er fra,
+    lest av navnet på fila (ÅÅÅÅ-MM-DD), uten migrasjon. Webserveren leser
+    ikke fila, og basen har ikke datoen."""
+    import re
+    from datetime import date
+
+    navn = (fil or LISTEFIL).name
+    treff = re.search(r"(\d{4})-(\d{2})-(\d{2})", navn)
+    if treff is None:
+        raise ValueError(f"Ingen dato i navnet på børslista: {navn}")
+    return date(int(treff[1]), int(treff[2]), int(treff[3]))
+
+
 AKSJETYPE = "Common Stock"
 
 PREFIKS = "omsetning"

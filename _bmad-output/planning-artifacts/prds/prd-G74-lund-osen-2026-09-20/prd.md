@@ -2,7 +2,7 @@
 title: "PRD — OSE Signal"
 status: aktiv
 created: 2026-09-20
-updated: 2026-12-09T21:20
+updated: 2026-12-09T21:27
 ---
 
 # PRD — OSE Signal
@@ -463,7 +463,7 @@ Stripa øverst sier når dataene sist ble oppdatert. Tidspunktet er det **eldste
 hentetidspunktet blant aksjene som vises. En rad som ble hentet tidligere enn de
 nyeste, har «hentet» med tidspunktet under navnet. En rad med en eldre dag enn
 sidens har «siste kurs» med ukedag og dato. Det er ingen sjette kolonne.
-Ukedagen i overskriften og datoen under den er den eldste dagen blant radene.
+Ukedagen i overskriften og datoen under den er tabellens siste dag. «Oppdatert …» i stripa bruker fortsatt det eldste tidspunktet blant aksjene.
 Hovedindeksen, søylene og linja over tabellen gjelder den nyeste dagen (FR-104).
 Tidsstempler vises i norsk tid.
 
