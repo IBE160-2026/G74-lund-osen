@@ -444,6 +444,23 @@ class TestGrunnenPaaSiden:
     def test_ingen_rader_for_dagen_paa_siden(self, klient, aksje):
         assert f'<p class="uten">{MODELL}</p>' in side(klient)
 
+    def test_modellen_er_klar_uten_lenken(self, klient, aksje):
+        """Story 9.34 (gruppens svar 09.12 kl. 21:08, steg 2; README-prøven
+        07.12): når startskriptet har merket at modellen er klar, sier siden
+        at teksten kommer ved neste henting, uten lenken til installasjonen.
+        Ville feilet hvis siden fortsatt sa «Slik slår du den på»."""
+        import lagring_sqlite
+
+        merket = Path(lagring_sqlite.BASE_STI).parent.parent / "ki-modell-klar"
+        merket.parent.mkdir(parents=True, exist_ok=True)
+        merket.write_text("klar\n", encoding="utf-8")
+        html = side(klient)
+        assert (
+            '<p class="uten">Ingen KI-tekst for denne dagen ennå. '
+            "Språkmodellen er klar, og teksten kommer ved neste henting.</p>"
+        ) in html
+        assert "Slik slår du den på" not in html and MODELL not in html
+
     def test_rader_for_andre_aksjer_men_ikke_denne(self, klient, aksje):
         """Ville feilet hvis siden ga grunnen for dagen (B1)."""
         skriv_kirad(kirad(aksje, emne=Emne.aksje("DNB", aksje)))

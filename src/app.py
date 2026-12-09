@@ -91,6 +91,7 @@ from justeringsdager import justeringsdager
 from ki_visning import (
     AV,
     DAGEN_AV,
+    DAGEN_MODELLEN_ER_KLAR,
     DAGEN_UTEN,
     DAGEN_UTEN_MODELL,
     INGEN_I_DEMOEN,
@@ -98,6 +99,8 @@ from ki_visning import (
     INGEN_RAD,
     KAPSEL,
     MERKE_FOR_HAAND,
+    MODELL_KLAR_FIL,
+    MODELLEN_ER_KLAR,
     PAA,
     PERIODEN_UTEN,
     UKJENT,
@@ -208,6 +211,14 @@ def les_flagg(argv: list[str]) -> None:
     """--demo setter bryteren, saa kommandoen er lik i PowerShell og bash."""
     if "--demo" in argv:
         os.environ[I_DEMO] = "1"
+
+
+def modellen_er_klar() -> bool:
+    """Story 9.34 (gruppens svar 09.12 kl. 21:08, steg 2): startskriptet
+    skriver data/ki-modell-klar naar Gemma er hentet eller en egen noekkel er
+    lagret. Bare lesing av om fila finnes, ved siden av db/, uten nettverk
+    (AD-8) og uten aa importere en modell."""
+    return (Path(lagring_sqlite.BASE_STI).parent.parent / MODELL_KLAR_FIL).is_file()
 
 
 def _base_sti() -> Path:
@@ -2603,7 +2614,8 @@ def _ki_visning(post, detalj, siste: date) -> KIVisning:
     # eldre dag kan ikke faa teksten senere (AD-7), saa der staar grunnen som
     # foer (gjennomgangen, ECH4, BH1).
     if visning.tilstand == INGEN_RAD and not g.get("eksempeltall") and detalj.dato == siste:
-        return KIVisning(INGEN_MODELL)
+        # Story 9.34: er modellen klar, kommer teksten ved neste henting, uten lenken.
+        return KIVisning(MODELLEN_ER_KLAR if modellen_er_klar() else INGEN_MODELL)
     return visning
 
 
@@ -2656,6 +2668,9 @@ def _boersdagen(
             # dagen, saa en maskin med modellen ikke faar linja (ECH4, ECH5).
             if g.get("eksempeltall") or dag != siste or andre_aksjer_har_ki_rad(g.tilkobling, dag, ""):
                 return {**bryter, "uten": DAGEN_UTEN}
+            # Story 9.34: er modellen klar, kommer teksten ved neste henting, uten lenken.
+            if modellen_er_klar():
+                return {**bryter, "uten": DAGEN_MODELLEN_ER_KLAR}
             return {**bryter, "uten": DAGEN_UTEN_MODELL, "lenke": True}
         lager = SqliteIndekslager(g.tilkobling)
         symboler = lager.symboler()

@@ -376,7 +376,9 @@ class TestKIValget:
         klasse, url = ollama
         klasse.modeller = ["gemma4:e4b"]
         ut, rot, kall = self._tilby(tmp_path, url, "1", winget=True)
-        assert SPOERSMAAL_KI not in ut.stdout and kall == [] and not (rot / "data").exists()
+        # Story 9.34: modellen finnes, så merket for siden skrives, og bare det.
+        assert SPOERSMAAL_KI not in ut.stdout and kall == []
+        assert sorted(p.name for p in (rot / "data").iterdir()) == ["ki-modell-klar"]
         assert "appen starter" in ut.stdout
 
     def test_ja_installerer_ollama_og_henter_saa_modellen(self, tmp_path, ollama):
@@ -390,7 +392,9 @@ class TestKIValget:
         assert kall[0].startswith("winget install --id Ollama.Ollama --exact --source winget")
         assert kall[1] == "ollama pull gemma4:e4b"
         assert "Gemma er hentet." in ut.stdout and "appen starter" in ut.stdout
-        assert not (rot / ".env").exists() and not (rot / "data").exists()
+        # Story 9.34: merket for siden, og ikke noe nei.
+        assert not (rot / ".env").exists()
+        assert sorted(p.name for p in (rot / "data").iterdir()) == ["ki-modell-klar"]
 
     def test_bare_modellen_naar_ollama_finnes(self, tmp_path, ollama):
         """Ville feilet hvis Ollama ble installert på nytt når den finnes."""
@@ -479,7 +483,9 @@ class TestKIValget:
         ]
         assert etter == forventet, etter
         assert FALSK_NOEKKEL not in ut.stdout and FALSK_NOEKKEL not in ut.stderr
-        assert "Valget er lagret i .env" in ut.stdout and kall == [] and not (rot / "data").exists()
+        assert "Valget er lagret i .env" in ut.stdout and kall == []
+        # Story 9.34: merket for siden, og ikke noe nei.
+        assert sorted(p.name for p in (rot / "data").iterdir()) == ["ki-modell-klar"]
 
     def test_egen_noekkel_uten_linjene_fra_foer(self, tmp_path, ollama):
         """Ville feilet hvis linjene ikke ble lagt til når .env mangler dem."""
@@ -780,6 +786,29 @@ class TestKIValgetEtterGjennomgangen:
         ut, _, kall = self._tilby(tmp_path, _lukket_port(), "1", ollama_finnes=True)
         assert "ollama serve" in kall and "ollama pull gemma4:e4b" not in kall, kall
         assert "Ollama svarte ikke etter 1 sekunder." in ut.stdout and "appen starter" in ut.stdout
+        # Story 9.34 (gruppens svar 09.12 kl. 22:47, steg 2): en linje mens det venter.
+        assert "Venter på at Ollama starter (høyst 1 sekunder) …" in ut.stdout, ut.stdout
+
+    def test_fristen_er_2_minutter_rett_etter_en_ny_installasjon(self, tmp_path, ollama):
+        """Story 9.34 (gruppens svar 09.12 kl. 22:47, steg 2; «Hent Gemma»
+        feilet første gang for en ny bruker 07.12). Ville feilet hvis fristen
+        rett etter en ny installasjon av Ollama var 30 sekunder, eller hvis en
+        Ollama som fantes fra før, fikk den lange fristen."""
+        klasse, url = ollama
+        klasse.modeller = []
+        # Fristen fra skriptet, ikke fra OSE_START_OLLAMA_VENT, og uten å vente.
+        foer = (
+            "$env:OSE_START_OLLAMA_VENT = $null; "
+            'function Ki-StartOllama([string]$Ollama, [int]$Sekunder) { Write-Host "FRIST $Sekunder"; return $false };'
+        )
+        ny, finnes = tmp_path / "ny", tmp_path / "finnes"
+        ny.mkdir()
+        finnes.mkdir()
+        ut, _, _ = self._tilby(ny, url, "1", winget=True, foer=foer)
+        assert "FRIST 120" in ut.stdout and "FRIST 30" not in ut.stdout, ut.stdout + ut.stderr
+        assert "Ollama svarte ikke etter 120 sekunder." in ut.stdout
+        ut, _, _ = self._tilby(finnes, url, "1", winget=True, ollama_finnes=True, foer=foer)
+        assert "FRIST 30" in ut.stdout and "FRIST 120" not in ut.stdout, ut.stdout + ut.stderr
 
     def test_uten_winget_aapnes_siden_i_nettleseren(self, tmp_path, ollama):
         """VG6. Ville feilet hvis siden der Ollama lastes ned, ikke ble åpnet."""

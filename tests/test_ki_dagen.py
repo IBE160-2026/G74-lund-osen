@@ -564,6 +564,25 @@ class TestForsiden:
             'docs/installasjon.md#ki-teksten">Slik slår du den på</a></p>'
         ) in side
 
+    def test_uten_rad_med_modellen_klar(self, klient):
+        """Story 9.34 (gruppens svar 09.12 kl. 21:08, steg 2): med merket fra
+        startskriptet sier linja at modellen er klar og at teksten kommer ved
+        neste henting, uten lenken. Ville feilet hvis lenken sto igjen."""
+        from pathlib import Path
+
+        import lagring_sqlite
+
+        merket = Path(lagring_sqlite.BASE_STI).parent.parent / "ki-modell-klar"
+        merket.parent.mkdir(parents=True, exist_ok=True)
+        merket.write_text("klar\n", encoding="utf-8")
+        forsiden_med(None)
+        side = html(klient)
+        assert (
+            '<p class="uten">Dagen er uten KI-tekst ennå. '
+            "Språkmodellen er klar, og teksten kommer ved neste henting.</p>"
+        ) in side
+        assert "Slik slår du den på" not in side and DAGEN_UTEN_MODELL not in side
+
     def test_uten_dagstekst_men_med_tekster_for_aksjene_staar_ikke_linja(self, klient):
         """Story 3.7 (gjennomgangen, ECH5). Ville feilet hvis forsiden sa at
         maskinen trenger en modell når aksjene har KI-tekst den dagen."""

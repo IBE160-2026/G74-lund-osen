@@ -63,6 +63,13 @@ INGEN_I_DEMOEN = "ingen_i_demoen"
 # uten ny migrasjon. En tekst kontrollen stoppet, har en rad. Siden lenker
 # til installasjonen, og demoen er som foer.
 INGEN_MODELL = "ingen_modell"
+# Story 9.34 (gruppens svar 09.12 kl. 21:08, steg 2; README-proeven 07.12):
+# startskriptet har merket at modellen er hentet eller en egen noekkel er
+# lagret (MODELL_KLAR_FIL), men teksten er ikke laget ennaa. Da lenker siden
+# ikke til installasjonen.
+MODELLEN_ER_KLAR = "modellen_er_klar"
+# Fila startskriptet skriver i data/, ved siden av db/ (start/ki-modell.ps1).
+MODELL_KLAR_FIL = "ki-modell-klar"
 
 GRUNNER = {
     # Svar kl. 23:57 15.10: siden sier hvorfor med det loggen kan vise. Den
@@ -79,6 +86,7 @@ GRUNNER = {
     STOPPET_AV_VAKTEN: "Ingen KI-tekst for denne dagen: teksten ble stoppet, fordi den kunne leses som et råd.",
     INGEN_I_DEMOEN: "Ingen KI-tekst for denne dagen: demoen har KI-tekst bare for siste børsdag.",
     INGEN_MODELL: "Ingen KI-tekst for denne dagen. Den lages når kursene hentes, på en maskin med en språkmodell.",
+    MODELLEN_ER_KLAR: "Ingen KI-tekst for denne dagen ennå. Språkmodellen er klar, og teksten kommer ved neste henting.",
 }
 
 
@@ -205,6 +213,8 @@ def ki_tekst(tekst: str) -> Markup:
 DAGEN_UTEN = "Dagen er uten KI-tekst."
 # Story 3.7 (tillegg 1): dagen har ingen rad i KI-loggen, i den ekte versjonen.
 DAGEN_UTEN_MODELL = "Dagen er uten KI-tekst. Den lages når kursene hentes, på en maskin med en språkmodell."
+# Story 9.34: som MODELLEN_ER_KLAR, for «Børsdagen kort fortalt».
+DAGEN_MODELLEN_ER_KLAR = "Dagen er uten KI-tekst ennå. Språkmodellen er klar, og teksten kommer ved neste henting."
 PERIODEN_UTEN = "Perioden er uten KI-tekst. Teksten skrives for én børsdag om gangen."
 DAGEN_AV = "KI-teksten er slått av. Tabellen over viser bare det reglene har regnet ut."
 
