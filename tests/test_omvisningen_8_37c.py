@@ -545,7 +545,10 @@ class TestSetningene:
         assert "Sum: to av tre slo ut og pekte opp: 2 av 3 ↑ Positiv ." in t
         assert "Kursen over tid og handelen var uvanlige på samme dag. Derfor skiller den seg ut." in t
         assert t.rstrip().endswith("Prikken med ring er dagen: havner den utenfor, slår sjekken ut.")
-        assert "Signalet sier ikke hva du bør gjøre: det må du vurdere selv." in t
+        # Gruppens svar 09.12 kl. 11:20: den siste setningen i steg 14.
+        assert t.count("Signalet sier ikke om det er tid for å kjøpe eller selge: det må du vurdere selv.") == 1
+        assert "Signalet sier ikke hva du bør gjøre" not in t
+        assert raadene("Signalet sier ikke om det er tid for å kjøpe eller selge: det må du vurdere selv.") == []
 
     def test_steg_13_tilpasses(self):
         v = _vurdering(2, BLANDET)
