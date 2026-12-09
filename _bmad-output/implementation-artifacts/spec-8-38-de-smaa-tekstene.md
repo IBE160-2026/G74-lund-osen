@@ -2,7 +2,7 @@
 title: 'Story 8.38: De små tekstene'
 type: 'feature'
 created: '2026-12-09'
-updated: '2026-12-09T19:47'
+updated: '2026-12-09T19:56'
 status: 'draft'
 route: 'dispatch'
 baseline_commit: '796daf9e'
@@ -49,6 +49,7 @@ kl. 19:32 (`docs/ai-prompts/2026-12-09.md` 212–225).
 | Beskjeden kl. 19:32 (`2026-12-09.md` 225) | Steg 6 og 22 |
 | Tillegget kl. 19:34 (`instruks-1934-8-38.txt`) | Steg 7. Står også i del 3, steg 3 |
 | Svaret 08.12 kl. 20:36 (`spec-8-41-tilbake-lenken.md` 589–600) | S1 og S2 på «Følg en aksje» |
+| Tillegget 09.12 kl. 19:42 (`instruks-8-38-tillegg-1942.txt`), gruppens svar, rådet anbefalte det | Steg 10 (samme tekst som del 3) og steg 12 gjort visuelt, som steg 10 (AK40) |
 | Beskjedene 07.12 kl. 11:12–11:44 (`2026-12-07.md` 244–352) | Gul strek i forklaringene, samme høyde på kolonneoverskriftene, stegkortene, overskriftene på Børsometer |
 | Svarene om 8.34, 07.12 kl. 16:14 (`2026-12-07.md` 384–398) | «Alle tre svarene føres og bygges i story 8.38» (384): svar 2 og 3 (svar 1 er «la det stå») |
 | Svaret 08.12 kl. 17:44, steg 2 (`2026-12-08.md` 432) | Rekkefølgen og lista over hva 8.38 er |
@@ -453,7 +454,7 @@ og står ordrett.
   mange som slo ut». Samme form som AK24 (spørsmål 3).
 - **AK29 Steg 22.** Raden om rutene er «under: én rute per aksje, samlet etter
   bransje. Trykk på en rute for å gå til aksjesiden.»
-- **AK30 Steg 10.** Kortene: «[I går] – Siste børsdag», der merket er navnet
+- **AK30 Steg 10** (del 3 og tillegget kl. 19:42, med samme tekst). Kortene: «[I går] – Siste børsdag», der merket er navnet
   knappen har den dagen («I dag», «I går» eller ukedagen, lest fra siden som i
   dag); «[1 uke] [1 mnd] – Endringen over en periode»; «[‹ dato ›] – Bla, eller
   velg en dag». Linja under: «Alt på siden følger valget.» Det grå: ««I år» er
@@ -496,6 +497,21 @@ og står ordrett.
 - **AK38 Omvisningen, steg 9 og 16.** Begge ringer boksen med det nye
   oppsettet. Teksten: spørsmål 11 og 12.
 
+- **AK40 Steg 12, visuelt som steg 10** (tillegget kl. 19:42). Tittelen
+  «Dine egne aksjer» (i dag «Aksjer appen henter fordi du har valgt dem»,
+  `omvisning.py` 996). Innledningen: «Legg til aksjer appen skal hente, opptil
+  18 i alt. De får merket [Egen].», med merket tegnet som i appen
+  (`<span class="egenmerke">Egen</span>`, `_egne.html` 34; `stil.css`
+  1322–1324, `--egen: #1D4ED8`). Tre kort: «[+ Følg en aksje] – Legg til»,
+  «[Fjern] – Ta ut», «[Angre] – Før kl. 22». Så «Statusen følger hentingen
+  kl. 22:» og statusene som en rekke med piler: «Venter på henting – valgt i
+  dag» → «Tatt inn – kursene kommer» → «Hentet – står i tabellen», der
+  «Hentet» har fargen i spørsmål 30. Under, for seg: «Fjernes ved hentingen –
+  tas ut etter kl. 22». Det grå: «Taket er 18. Stjernen ★ velger bare hva som
+  står i Min liste.» 18 kommer fra `valg.TAK`, og «kl. 22» fra
+  `grensen_som_tekst()` (`boersdag.TIDSGRENSE = time(22, 0)`). Ringen er som
+  før (`anker=["#dine-egne-aksjer"]`, `omvisning.py` 997). Spørsmål 30–32.
+
 **H. Det felles**
 
 - **AK39 Dokumentene og rådordene.** Alle nye tekster går gjennom
@@ -536,6 +552,7 @@ antallet som feilet, føres under «Det som ble gjort».
 | 24, 25 | `test_de_smaa_tekstene_8_38.py` | et merke skrevet som tekst i stedet for med makroen, eller en rad som mangler |
 | 26 | `test_de_smaa_tekstene_8_38.py` | «+1», «-1» eller «3 av 3» som ren tekst i en hjelpetekst der et merke skal stå, eller U+2212 |
 | 27–30 | `tests/test_omvisningen_8_37c.py` (`ORDRETT`) og storyfila | den gamle raden i steg 6, 7, 10 eller 22 |
+| 40 | `test_de_smaa_tekstene_8_38.py` og `tests/test_omvisningen_8_37c.py` (`ORDRETT` 228–240, `TITLENE` 359) | den gamle tittelen eller teksten i steg 12; statusene i en annen rekkefølge enn i appen; «Egen» som ren tekst og ikke `egenmerke`; 18 eller kl. 22 skrevet inn (testen bytter `TAK` og `TIDSGRENSE` og ser teksten endre seg); «Hentet» i en annen farge enn spørsmål 30 gir |
 | 31, 32 | `test_de_smaa_tekstene_8_38.py` | lenken uten `fra`, eller «Dine egne aksjer» til oversikten fra Min liste |
 | 33–36 | `test_ki_oppsettet_8_38.py` | teksten i én `<p>` når formene holder; en del som mangler; «1 andre» |
 | 37 | `test_ki_oppsettet_8_38.py` | en endring i prompten, formene eller kontrollen; oppsett av en tekst med en setning utenfor formene (testen lager en slik tekst og ser den vist som i dag) |
@@ -666,7 +683,7 @@ i kode og tester, og en ny nettlesertest. Den er for stor til én PR.
 
 1. **8.38-1, tekstene:** AK5–AK17, AK19, AK20, AK22, AK23, AK31, AK32.
 2. **8.38-2, utseendet:** AK1–AK4, AK18, AK21, med nettlesertesten.
-3. **8.38-3, merkene i hjelpen og omvisningen:** AK24–AK30.
+3. **8.38-3, merkene i hjelpen og omvisningen:** AK24–AK30 og AK40.
 4. **8.38-4, KI-oppsettet:** AK33–AK38.
 
 AK39 gjelder alle fire. Hver PR får én runde med fire roller etter regel 25 og
@@ -849,6 +866,40 @@ som middels.
     til 8.38 (del 3, gruppens svar 09.12 kl. 19:34), og 8.42 er dag for dag,
     U144 og ordlista.
 
+*Lagt til 2026-12-09 etter tillegget kl. 19:42 (steg 10 og 12 i omvisningen):*
+spørsmål 30–32. Slått opp: statusene settes i `app.py` 3107–3127 («venter»
+for et ønske, så «tatt_inn» eller «hentet»), og står som tekst i `_egne.html`
+36–41 («Hentet. Står i tabellen over.», «Tatt inn. Kursene kommer ved hentingen
+…», «Venter på henting …», «Fjernes ved hentingen …»), alle i `--dempet`
+(`stil.css` 1309 og 1316). `valg.TAK = 18` (`src/valg.py` 33).
+`boersdag.TIDSGRENSE = time(22, 0)` (`src/boersdag.py` 33), skrevet «kl. 22»
+av `grensen_som_tekst` (`markedsoversikt.py` 761–765). At stjernen bare velger
+hva som står i Min liste, står alt i steg 12 i dag (`omvisning.py` 594–596).
+«Angre før kl. 22» står også i steg 12 i dag (585); om «Angre» virker etter
+kl. 22 til hentingen har tatt ønsket, er fortsatt ikke slått opp (som i 8.37c).
+
+30. **Fargen på «Hentet» (middels; AK40).** Statusene har ingen egen farge:
+    alle står i `--dempet` (`stil.css` 1309, 1316). Det nærmeste appen har for
+    noe som er i orden, er haken ✓ ved «Nøkkelen virket …» i `--opp: #13703C`
+    (`stil.css` 1416, `_egne.html` 93–94), men `--opp` er fargen for Positiv
+    og en kurs som steg (FR-103), så grønn ved «Hentet» kan leses som et
+    signal. *Forslag:* grå, med `--dempet`, slik gruppen skriver for det
+    tilfellet at appen ikke har en farge for ferdig. *Alternativ:* «Hentet»
+    med haken ✓ i `--opp`, som «Nøkkelen virket».
+31. **«Venter på henting – valgt i dag» (middels; AK40).** Ønsket tas av
+    hentingen «i kveld etter kl. 22» på en børsdag fram til midnatt, og ellers
+    neste børsdag (`oensket_hentes_tekst`, `markedsoversikt.py` 803–811). En
+    aksje valgt lørdag står derfor som «Venter på henting» også søndag, og en
+    valgt etter midnatt venter til kvelden. «valgt i dag» stemmer ikke alltid.
+    *Forslag:* «Venter på henting – valgt, ikke hentet ennå». *Alternativ:*
+    teksten som gruppen skrev; statusen i tabellen sier alltid når.
+32. **«Tatt inn» kan hoppes over (lav; AK40).** «Tatt inn» er en aksje som er
+    tatt inn i lista av en kjøring uten kall (story 9.28, kommentaren i
+    `_egne.html` 37–38); får hentingen kurser, går en aksje rett fra «Venter
+    på henting» til «Hentet» (`app.py` 3107–3112). Rekkefølgen i rekka stemmer
+    når alle tre kommer. *Forslag:* rekka som gruppen skrev; pilene viser
+    rekkefølgen, ikke at hver aksje er innom alle.
+
 ## Til gruppen før flettingen
 
 Tekstene gruppen skal se ordrett før flettingen. Alle er sjekket mot `RAAD`
@@ -861,7 +912,7 @@ treff: «Signalet er ikke en spådom og ikke et råd om å kjøpe eller selge.»
 - **De nye tekstene fra del 1–3**, slik de står over i AK7–AK30 og AK33–AK36.
 - **Forslagene i spørsmålene:** 2 (forklaringslinja), 3 («alle slo ut» hvis
   alternativet velges), 5 (KI-tekst), 6 (innledningen i demoen), 7 (Notater),
-  9 («Hovedindeksen»), 12 (det grå i steg 16), 16 (første avsnitt ved
+  9 («Hovedindeksen»), 12 (det grå i steg 16), 31 (statusen i steg 12), 16 (første avsnitt ved
   «Oppdatert»), 25 («Venter på henting» i demoen), 26 (U134) og 27 (U147).
 - **Tekstene byggingen skriver selv:** grunnen ved tom liste for hver knapp
   under «Målt omsetning» (AK10), de tre avsnittene ved «Oppdatert» (AK23),
@@ -903,9 +954,9 @@ treff: «Signalet er ikke en spådom og ikke et råd om å kjøpe eller selge.»
 ## Kontroll
 
 - [x] Spesifikasjonen er første commit på grenen
-- [ ] Spørsmål 1 (høy) og 2–7, 9, 11–13 (middels) er svart på av gruppen (regel 25)
+- [ ] Spørsmål 1 (høy) og 2–7, 9, 11–13, 30 og 31 (middels) er svart på av gruppen (regel 25)
 - [ ] Testene feiler før rettingen, i demoen og i den ekte versjonen
-- [ ] AK1–AK39 har hver minst én test, og testene består etter rettingen
+- [ ] AK1–AK40 har hver minst én test, og testene består etter rettingen
 - [ ] Avtrykkene i `tests/test_docker.py` er regnet på nytt
 - [ ] `ruff check` og `ruff format --check` er grønne
 - [ ] Gjennomgangen med fire roller er tatt per PR
