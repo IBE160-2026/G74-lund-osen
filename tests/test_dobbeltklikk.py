@@ -193,12 +193,18 @@ def test_vinduet_sier_hvor_noekkelen_staar_og_hvordan_den_limes_inn(navn):
     ikke vises paa Windows, der Read-Host viser stjerner. Det samme staar i
     README-en og hjelpen."""
     meldinger = "\n".join(l for l in _kode(SKRIPTENE[navn]) if re.search(r"\b(Write-Host|Read-Host|echo|read -r)\b", l))
-    assert "Nøkkelen står som «API token» under «Dashboard» hos EODHD, med kopiknappen til høyre." in meldinger
+    # Story 9.34 (gruppens svar 09.12 kl. 21:08, steg 2): tre nummererte linjer.
+    assert "1. Lag en gratis konto (siden åpnes nå)." in meldinger
+    assert "Har du en konto hos EODHD fra før, logger du inn." in meldinger
+    assert "2. Kopier «API token» under «Dashboard», med kopiknappen til høyre." in meldinger
+    assert meldinger.index("1. Lag") < meldinger.index("2. Kopier") < meldinger.index("3. Lim den inn her")
     if navn == "start.ps1":
-        assert "Ctrl+V eller et høyreklikk" in meldinger and "Den vises som stjerner." in meldinger
+        assert "3. Lim den inn her med høyreklikk eller Ctrl+V, og trykk Enter." in meldinger
+        assert "Den vises som stjerner." in meldinger
         assert "vises ikke" not in meldinger and "Cmd+V" not in meldinger
     else:
-        assert "Cmd+V" in meldinger and "Den vises ikke mens du limer inn" in meldinger
+        assert "3. Lim den inn her med Cmd+V, og trykk Enter." in meldinger
+        assert "Den vises ikke mens du limer inn" in meldinger
         assert "Ctrl+V" not in meldinger and "stjerner" not in meldinger
     for tekst in (_delen_i_readme(), _hjelp()):
         assert "«API token» under «Dashboard»" in tekst and "kopiknappen til høyre" in tekst
