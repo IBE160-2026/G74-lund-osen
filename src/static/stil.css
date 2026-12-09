@@ -1729,11 +1729,15 @@ header.stripe button.sideknapp[hidden] { display: none; }
   .hjelpefelt.notatpanel-aapent body:has(.hjelpevindu:popover-open) { padding-right: var(--notatpanel); padding-left: 0; }
   .hjelpefelt.notatpanel-aapent.panel-venstre body:has(.hjelpevindu:popover-open) { padding-right: 0; padding-left: var(--notatpanel); }
   .hjelpefelt.notatpanel-aapent .hjelpevindu button.flytt { display: none; }
-  /* Story 8.37c (svaret 09.12 kl. 01:35 på G11): i steg 3 står hjelpen til
-     venstre, som steget sier, også når panelet er åpent til høyre. */
+  /* Story 8.37c (svaret 09.12 kl. 01:35 på G11 og kl. 11:12 på R4): i steg 3
+     står hjelpen til venstre, som steget sier, også når panelet er åpent til
+     høyre. Panelet står da til venstre i steget, som i steg 26, og hjelpen
+     over det, så siden gir plass til ett felt. Brukerens valg endres ikke. */
+  .notatpanel-aapent.omvisning-hjelpen:not(.panel-venstre) .notatpanel:not([hidden]) { inset: 16px auto 16px 16px; }
+  .notatpanel-aapent.omvisning-hjelpen:not(.panel-venstre) body { padding-right: 0; padding-left: var(--notatpanel); }
   .hjelpefelt.notatpanel-aapent.omvisning-hjelpen:not(.panel-venstre) .hjelpevindu { inset: 16px auto 16px 16px; }
   .hjelpefelt.notatpanel-aapent.omvisning-hjelpen:not(.panel-venstre) body:has(.hjelpevindu:popover-open) {
-    padding-left: var(--hjelpefelt); padding-right: var(--notatpanel);
+    padding-right: 0; padding-left: var(--notatpanel);
   }
 }
 .notatpanel:focus { outline: none; }

@@ -690,9 +690,13 @@ if (typeof module === "object" && module.exports) {
     if (m.kolonne) tegnRing(m.kolonne, "kolonne-gul");
     if (m.stor) tegnRing(m.stor, "stor");
     // Del 6: får ikke alle de små ringene plass over boksen, ringes færre:
-    // en liten ring står aldri under boksen.
+    // en liten ring står aldri under boksen. Svaret 09.12 kl. 11:12 på R3
+    // (spørsmål 10): en liten ring som ikke kom i vinduet sammen med ankeret
+    // etter rullingen, tegnes heller ikke.
     const b = boksrute();
-    for (const r of m.smaa) if (!O.dekker(r, b)) tegnRing(r, "liten");
+    for (const r of m.smaa) {
+      if (!O.dekker(r, b) && r.top >= 0 && r.bottom <= window.innerHeight) tegnRing(r, "liten");
+    }
   }
 
   function rull(s) {
