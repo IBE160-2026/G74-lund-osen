@@ -2,7 +2,7 @@
 title: "Leveranseliste — IBE160, gruppe G74"
 status: aktiv
 created: 2026-09-22
-updated: 2026-12-01T20:14
+updated: 2026-12-10T13:42
 ---
 
 # Leveranseliste — IBE160, gruppe G74
@@ -458,6 +458,29 @@ beskrevet i README.md filen hvordan man kjører applikasjonen og hvilke API
 nøkler man trenger.» README-en dekker det i [«Kom i gang»](../README.md#kom-i-gang),
 og nøklene i [«API-nøkler»](../README.md#api-noekler).
 
+### Faglærer til alle gruppene, 2026-12-09
+
+*Lagt til 2026-12-10 (gruppens instruksjon kl. 13:42, punkt 13 i PRD-sjekken):* faglærers beskjed til alle gruppene 09.12, ordrett slik gruppen limte den inn, med signaturen tatt ut:
+
+> Innlevering:
+> 1. Kodebasen på github, skal bare ligge på github. Dere skal ikke laste opp dette noe sted. Den 15. des. lages en tag av hvert repo. Dere trenger ikke gjøre noe.
+> 2. Reflkesjonsrapporten skal leveres som markdown (.md) på WISEflow (15.des)
+>
+> Karakterprosenter:
+> 1. Kodebase: 70% av karakteren
+> 2. Refleksjonsrapport: 30% av karakteren
+> 3. Gruppeinnlevering
+>
+> Ikke nødvendig med publisert nettside:
+> Det er IKKE nødvendig å publisere nettsiden, det gir heller ingen fordel (men det er jo kjekt å se appen)
+> Dere skal IKKE laste opp API nøkler av noe slag, dere skal derimot dokumentere hva slags API nøkler som man trenger for å kjøre appen lokalt. Jeg vil da generere mine egne API nøkler for å teste applikasjonen deres.
+>
+> Kriterier:
+> Applikasjon: Jeg har allerede oppgitt kriteriene tidligere, men det viktigste er at appen fungerer korrekt ift kriteriene fra PRDen.
+> Refleksjonsrapport: Det viktigste er at DERE har skrevet denne med egne ord. Hvis dere velger å generere denne med AI, blir dere ikke tatt for juks, men en refleksjonsrapport er en personlig rapport. AI er ikke god på generere personlige rapporter.
+
+Det svarer på C og F under, og på punkt 13 og 21 i §8 i PRD-en (endringsloggen 10.12). Nøklene står i [«API-nøkler»](../README.md#api-noekler), som etter beskjeden 19.11.
+
 ---
 
 ## Antatt, ikke bekreftet
@@ -491,6 +514,8 @@ suksessmål».*
 
 *Lagt til 2026-12-01 (gruppens svar kl. 20:10):* prosjektinnleveringen er tirsdag 15. desember 2026. Kilde: faglærer, muntlig. Klokkeslettet er ikke bekreftet, og gruppen spør faglærer. Hvor refleksjonsrapporten leveres, er ikke kjent ennå.
 
+*Lagt til 2026-12-10 (faglærers beskjed 09.12, over):* «Den 15. des. lages en tag av hvert repo. Dere trenger ikke gjøre noe.» Refleksjonsrapporten leveres som markdown (.md) på WISEflow 15.12. Beskjeden oppgir ikke noe klokkeslett.
+
 ### D. Dato for demonstrasjonen
 
 Ukjent, samme åpne punkt 13, samme eier og status — avventer Bård Inge. PRD §7 fører «Før
@@ -512,6 +537,8 @@ enn tilstrekkelig for å vise hvordan løsningen fungerer» (svaret 05.10, under
 noen presentasjon, og at faglærer leser README-en og prøver demoen selv. Det er
 en antakelse, ikke bekreftet av faglærer. Demomanuset er laget og holdes som
 reserve. Det ligger ikke i repoet (slått opp 12.11 i filene git sporer).
+
+*Lagt til 2026-12-10 (faglærers beskjed 09.12, over):* beskjeden nevner ingen demonstrasjon. Faglærer vil lage egne API-nøkler for å teste appen.
 
 ### E. Om PRD og arkitekturdokument er innleveringskrav i seg selv
 
@@ -535,6 +562,8 @@ og stilt på nytt i Teams 22.09.
 Lengde, struktur og format er ukjent. Det eneste som er bekreftet, er *når* den
 skrives. *Rettet 2026-09-24:* innholdet er også bekreftet. Emnesiden gir tre
 innholdskrav, sitert under «Eksamen» øverst.
+
+*Lagt til 2026-12-10 (faglærers beskjed 09.12, over):* formatet er markdown (.md), levert på WISEflow 15.12, og rapporten teller 30 % av karakteren. «Det viktigste er at DERE har skrevet denne med egne ord.» Lengde og struktur er fortsatt ikke oppgitt.
 
 ---
 

@@ -2,7 +2,7 @@
 title: "Endringslogg for PRD-en"
 status: aktiv
 created: 2026-11-12
-updated: 2026-12-09T21:16
+updated: 2026-12-10T15:32
 ---
 
 # Endringslogg for PRD-en
@@ -1870,6 +1870,46 @@ Linjene fra 8.26 (FR-108) og 3.7 (§4.6, FR-608) kom inn med main 13.11 og står
 
 > - **Knappen øverst.** «Omvisning» står i raden øverst på sidene når «Vis
 >   hjelp» er på. Et trykk starter omvisningen med en gang, uten spørsmål.
+
+*Rettet 2026-12-10 (FR-601, story 9.34, PRD-sjekken punkt 5, gruppens svar 10.12 kl. 13:15; appen etter gruppens svar 09.12 kl. 21:08 og 10.12 kl. 11:40, T1 og T3, rådet anbefalte det):* appen sier ikke lenger «Slik slår du den på» når språkmodellen er klar. Merket `data/ki-modell-klar` skrives av vinduet når Gemma er hentet eller en egen nøkkel er lagret, og av hentingen når modellen har gitt tekst. Hentingen sletter det når modellen eller nøkkelen ikke virker, og med `OSE_KI_TJENESTE=av` teller det ikke. Siden lover tekst ved neste henting bare for inneværende børsdag (AD-7). FR-601 og konsekvensene er rettet der de står. Den gamle teksten:
+
+> - Har den siste børsdagen ingen tekster i loggen i den ekte versjonen, sier den
+>   at teksten lages når kursene hentes, på en maskin med en språkmodell, med
+>   lenken «Slik slår du den på».
+
+> - Den siste børsdagen uten rader i loggen gir lenken «Slik slår du den på».
+
+*Rettet 2026-12-10 (FR-102, PRD-sjekken punkt 6, gruppens svar 10.12 kl. 13:15, rådet anbefalte det):* teksten for skjermleseren og linja over tabellen sier «stigende (A til Å)» og «synkende (Å til A)» for Selskap og «stigende (Positiv først)» og «synkende (Ingen først)» for Retning, slik `src/templates/index.html` skriver dem. Setningen er rettet der den står. Den gamle teksten:
+
+> For Retning står det «stigende (A til Å)» eller «synkende (Å til A)».
+
+*Rettet 2026-12-10 (FR-111, PRD-sjekken punkt 7, gruppens svar 10.12 kl. 13:15, rådet anbefalte det):* panelet viser kortet med den nyeste teksten først, som FR-208 og `notater.sorter_kort`, ikke den nyeste notatdagen. Den gamle teksten:
+
+> … panelet viser de samme notatene som Min liste, den nyeste notatdagen først.
+
+*Rettet 2026-12-10 (FR-208, PRD-sjekken punkt 11, gruppens svar 10.12 kl. 13:15, rådet anbefalte det):* knappen heter «Vis alle linjene (N)», med antallet linjer, slik `src/templates/_notat.html` skriver den. Den gamle teksten:
+
+> … og resten bak «Vis alle linjene».
+
+*Rettet 2026-12-10 (§8 punkt 28, PRD-sjekken punkt 12, gruppens svar 10.12 kl. 13:15, rådet anbefalte det):* punktet om terskelen i SM-1 er lukket. Brukertest 2 og gruppens avgjørelse 06.12 står i kolonne 2, og fristen er «Lukket 10.12». Gruppens egen måling etter 8.38 er ikke gjort. Raden er rettet der den står. Den gamle slutten på raden:
+
+> … avgjøres etter brukertest 2 | Gruppen | Etter brukertest 2 |
+
+*Rettet 2026-12-10 (§8 punkt 22, PRD-sjekken punkt 14, gruppens svar 10.12 kl. 13:15, rådet anbefalte det):* kodegjennomgangen ble gjort 24.11, og fristen i raden er «Lukket» med lenke til `kodegjennomgang-v1.md`. Den gamle slutten på raden:
+
+> … står i `docs/kvalitetssikring.md` §5 | Gruppen | Før innleveringen |
+
+*Status 2026-12-10 (SM-9, PRD-sjekken punkt 15, gruppens svar 10.12 kl. 13:15):* README-prøven ble tatt 07.12, én dag før fristen «senest én uke før innleveringen» (08.12), på samme PC med en ny Windows-bruker, ikke på en ren maskin. §9 i `docs/kvalitetssikring.md` sier selv at kravet om en ren maskin ikke er oppfylt. En ny prøve tas 14.12 på en ny Windows-bruker. SM-9 er ikke nådd slik målet er skrevet. `prd.md` er ikke endret.
+
+*Status 2026-12-10 (SM-2 og SM-5, PRD-sjekken punkt 1, gruppens egne ord 10.12 kl. 13:00):* brukslogga (`docs/brukslogg.md`) har nå 04.11 og 05.–10.12, ført 10.12 i ettertid etter gruppens egne ord. 15.11–04.12 er ikke ført, og regnes ikke som loggført. SM-2 (minst 4 av 5 børsdager fra første fungerende versjon) er ikke nådd over hele perioden. Uka 07.–11.12 har fire av fem børsdager ført så langt (07., 08., 09. og 10.12). SM-5 (minst tre dager i uka de to siste ukene før innleveringen 15.12): uka 30.11–06.12 har to dager ført (05. og 06.12), og uka 07.–13.12 har fire så langt. Den første av de to ukene når ikke terskelen. Bruken gruppen beskriver er «i hovedsak omvisningen, spørsmål, språket og at klikking fra sted til sted fungerer», mens utviklingen pågår. PRD-en sier «Adopsjon som bare er testing, teller ikke», og SM-5 gjelder bruk etter at utviklingen er ferdig. Status for SM-5 avgjøres 14.12. `prd.md` er ikke endret.
+
+*Status 2026-12-10 kl. 13:39 (SM-5, Marians egne ord, ført i brukslogga):* Marian har brukt appen 05.–10.12 også til å sjekke aksjer og følge med, og til egne vurderinger av aksjer, med notater lagt til og fjernet. Bruken er derfor ikke bare testing (motmålet «Adopsjon som bare er testing, teller ikke» i §7). Tallene i statusen over for de to ukene står. Status for SM-5 avgjøres 14.12. `prd.md` er ikke endret.
+
+*Rettet 2026-12-10 (§8 punkt 13 og 21, PRD-sjekken punkt 13, gruppens instruksjon 10.12 kl. 13:42, rådet anbefalte det):* faglærers beskjed til alle gruppene 09.12 står ordrett i `docs/innlevering.md`, under «Faglærer til alle gruppene, 2026-12-09». Punkt 13: det lages en tag av hvert repo 15.12, og refleksjonsrapporten leveres som markdown (.md) på WISEflow 15.12. Beskjeden nevner ingen demonstrasjon og oppgir ikke noe klokkeslett. Punkt 21: beskjeden lister «Kodebase» 70 %, «Refleksjonsrapport» 30 % og «Gruppeinnlevering», uten prosent. Begge punktene er lukket, og radene er rettet der de står. Den gamle slutten på radene:
+
+> | 13 | … SM-1, SM-5, SM-6, SM-8 og SM-9 er bundet til dem | Gruppen | Avventer faglærer: klokkeslettet og demonstrasjonen |
+
+> | 21 | … lister to (`docs/innlevering.md`, «Eksamen») | Gruppen | Sammen med punkt 13 |
 
 *Endret 2026-12-09 (FR-109, story 8.38, AK24–AK26, gruppens svar 09.12 kl. 20:50, rådet anbefalte det):* merkene i hjelpen. Avsnittet «Merkene i hjelpen» og konsekvensen om merkene er lagt til i FR-109; ingen tekst er tatt ut.
 

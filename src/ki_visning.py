@@ -63,6 +63,17 @@ INGEN_I_DEMOEN = "ingen_i_demoen"
 # uten ny migrasjon. En tekst kontrollen stoppet, har en rad. Siden lenker
 # til installasjonen, og demoen er som foer.
 INGEN_MODELL = "ingen_modell"
+# Story 9.34 (gruppens svar 09.12 kl. 21:08, steg 2; README-proeven 07.12):
+# startskriptet har merket at modellen er hentet eller en egen noekkel er
+# lagret (MODELL_KLAR_FIL), men teksten er ikke laget ennaa. Da lenker siden
+# ikke til installasjonen.
+MODELLEN_ER_KLAR = "modellen_er_klar"
+# Gruppens svar 10.12 kl. 11:40 (T1 i gjennomgangen av 9.34): merket finnes,
+# men siste dag er ikke inneværende børsdag, så den dagen kan ikke få tekst
+# (AD-7). Teksten kommer fra neste henting etter kl. 22.
+MODELLEN_ER_KLAR_SENERE = "modellen_er_klar_senere"
+# Fila startskriptet skriver i data/, ved siden av db/ (start/ki-modell.ps1).
+MODELL_KLAR_FIL = "ki-modell-klar"
 
 GRUNNER = {
     # Svar kl. 23:57 15.10: siden sier hvorfor med det loggen kan vise. Den
@@ -79,6 +90,11 @@ GRUNNER = {
     STOPPET_AV_VAKTEN: "Ingen KI-tekst for denne dagen: teksten ble stoppet, fordi den kunne leses som et råd.",
     INGEN_I_DEMOEN: "Ingen KI-tekst for denne dagen: demoen har KI-tekst bare for siste børsdag.",
     INGEN_MODELL: "Ingen KI-tekst for denne dagen. Den lages når kursene hentes, på en maskin med en språkmodell.",
+    MODELLEN_ER_KLAR: "Ingen KI-tekst for denne dagen ennå. Språkmodellen er klar, og teksten kommer ved neste henting.",
+    MODELLEN_ER_KLAR_SENERE: (
+        "Ingen KI-tekst for denne dagen. Språkmodellen er klar. "
+        "KI-teksten lages fra neste henting etter kl. 22, ikke for denne dagen."
+    ),
 }
 
 
@@ -205,6 +221,13 @@ def ki_tekst(tekst: str) -> Markup:
 DAGEN_UTEN = "Dagen er uten KI-tekst."
 # Story 3.7 (tillegg 1): dagen har ingen rad i KI-loggen, i den ekte versjonen.
 DAGEN_UTEN_MODELL = "Dagen er uten KI-tekst. Den lages når kursene hentes, på en maskin med en språkmodell."
+# Story 9.34: som MODELLEN_ER_KLAR, for «Børsdagen kort fortalt».
+DAGEN_MODELLEN_ER_KLAR = "Dagen er uten KI-tekst ennå. Språkmodellen er klar, og teksten kommer ved neste henting."
+# T1 (gruppens svar 10.12 kl. 11:40): som MODELLEN_ER_KLAR_SENERE.
+DAGEN_MODELLEN_ER_KLAR_SENERE = (
+    "Dagen er uten KI-tekst. Språkmodellen er klar. KI-teksten lages fra neste henting etter kl. 22, "
+    "ikke for denne dagen."
+)
 PERIODEN_UTEN = "Perioden er uten KI-tekst. Teksten skrives for én børsdag om gangen."
 DAGEN_AV = "KI-teksten er slått av. Tabellen over viser bare det reglene har regnet ut."
 
