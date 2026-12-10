@@ -345,6 +345,8 @@ development_status:
   # Story 9.34 (2026-12-09, gruppens svar kl. 20:50, steg 3): README-storyen. «Til faglaerer» faar teksten
   # gruppen godkjente 09.12 kl. 00:22, og brukertestene lenkes under «Prosessen og KI-bruken». Ført i vinduet,
   # ikke av en byggeagent. Det som krever kode etter README-proeven 07.12, legges fram for gruppen.
+  # 2026-12-10 (gjennomgangen, BL4 og AKF3): koden er bygget etter gruppens svar 09.12 kl. 21:08 og 22:47,
+  # og storyen har hatt én runde med fire roller (PR #207).
   9-34-readme-etter-proeven: review
   epic-9-retrospective: optional
 

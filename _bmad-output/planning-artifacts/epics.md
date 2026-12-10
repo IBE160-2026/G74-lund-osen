@@ -6385,3 +6385,7 @@ README-en har også fått steget for ZIP-fila og avsnittet om navnet, med gruppe
 - Navnet står ordrett rett etter beskrivelsen.
 
 Storyen får én runde med fire roller (regel 25).
+
+*Lagt til 2026-12-10 (gjennomgangen av 9.34, BL4 og AKF3):* gruppens svar 09.12 kl. 22:47, steg 2, mangler over. «Hent Gemma» venter høyst 2 minutter på Ollama rett etter en ny installasjon, i stedet for 30 sekunder, og vinduet skriver «Venter på at Ollama starter …» mens det venter. Setningen «Feiler «Hent Gemma», prøv en gang til.» over er tekst, ikke kode. Kontrollen har derfor to punkter til:
+- Fristen er 120 sekunder rett etter en ny installasjon av Ollama, og 30 sekunder når Ollama fantes fra før.
+- ZIP-steget står i «Til faglærer», i linja «Ekte kurser» og i installasjonen.
