@@ -182,13 +182,16 @@ else
     unset OSE_DEMO
     [ -f .env ] || cp .env.example .env
     if ! grep -q '^EODHD_API_KEY=[^[:space:]]' .env; then
-        echo "Første gang trenger den ekte versjonen en nøkkel fra EODHD. Registreringssiden åpnes nå."
+        # Story 9.34 (gruppens svar 09.12 kl. 21:08, steg 2): tre nummererte linjer.
+        echo "Første gang trenger den ekte versjonen en nøkkel fra EODHD."
         # Forprøven 24.10 (funn 1–3): hvor nøkkelen står, og hvordan den limes inn.
         # BH10 i 2.16 (story 8.20a): også en konto fra før, som README-en (U75).
-        echo "Lag en gratis konto. Har du en konto hos EODHD fra før, logger du inn. Nøkkelen står som «API token» under «Dashboard» hos EODHD, med kopiknappen til høyre."
-        echo "Lim den inn her med Cmd+V. Den vises ikke mens du limer inn, men den kommer med."
+        echo "1. Lag en gratis konto (siden åpnes nå). Har du en konto hos EODHD fra før, logger du inn."
+        echo "2. Kopier «API token» under «Dashboard», med kopiknappen til høyre."
+        echo "3. Lim den inn her med Cmd+V, og trykk Enter. Den vises ikke mens du limer inn, men den kommer med."
         aapne "https://eodhd.com/register"
-        read -r -s -p "Lim inn nøkkelen og trykk Enter: " noekkel
+        # Gjennomgangen av 9.34, BL8: linje 3 sier alt, så spørsmålet er bare ordet.
+        read -r -s -p "Nøkkelen: " noekkel
         echo
         noekkel="${noekkel//[[:space:]]/}"
         [ -n "$noekkel" ] || stopp "ingen nøkkel ble limt inn. Dobbeltklikk på nytt, og lim inn nøkkelen når vinduet spør."

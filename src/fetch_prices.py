@@ -138,7 +138,7 @@ from eodhd import UgyldigSerie, hoey_og_lav_mot_slutt, serie_fra_eodhd
 from ettertid import fyll_i_ettertid
 from indeksdata import HOVEDINDEKS, Indeks, bare_boersdager
 from ki_modell import Modell
-from ki_tekst import lag_ki_tekster, modell_fra_miljoeet
+from ki_tekst import lag_ki_tekster, modell_fra_miljoeet, modellmerket
 from kursdata import AKSJEUNIVERS, Aksje, Kursrad
 from lagring_fil import (
     KURSPREFIKS,
@@ -1468,7 +1468,9 @@ def _henting(
                     )
             finally:
                 # Story 10.2: KI-radene som mangler, uten kall til EODHD.
-                lag_ki_tekster(base_sti, dato, klokke, modell, skriv, lista, med_dagen=True)
+                lag_ki_tekster(
+                    base_sti, dato, klokke, modell, skriv, lista, med_dagen=True, merke=modellmerket(base_sti)
+                )
             if raad:
                 skriv(
                     f"Aksjene er i orden, men {HOVEDINDEKS.navn.lower()} mangler børsdagen "
@@ -1498,7 +1500,15 @@ def _henting(
             # saa de ikke venter paa at forsoeket kommer gjennom.
             # Sa sjekken nei, sjekkes det ikke paa nytt etter forsoeket.
             if not lag_ki_tekster(
-                base_sti, dato, klokke, modell, skriv, lista, basen_har_kursene=False, med_dagen=True
+                base_sti,
+                dato,
+                klokke,
+                modell,
+                skriv,
+                lista,
+                basen_har_kursene=False,
+                med_dagen=True,
+                merke=modellmerket(base_sti),
             ):
                 modell = None
             return nytt_forsoek(
@@ -1652,6 +1662,8 @@ def _henting(
         basen_har_kursene=alle_har_dagen,
         foerste_henting=foerste_henting,
         med_dagen=True,
+        # T3 (gruppens svar 10.12 kl. 11:40): hentingen eier merket siden leser.
+        merke=modellmerket(base_sti),
     )
     if foerste_henting:
         # Story 2.3c: hva foerste henting gir, og kallene samme kveld, slik
@@ -2008,7 +2020,17 @@ def nytt_forsoek(
             sys.exit(1)
         if not skriv_vurderinger(base_sti, dato, dag, skrevne, klokke, skriv, lista, bare=skrevne):
             sys.exit(1)
-        lag_ki_tekster(base_sti, dato, klokke, modell, skriv, lista, basen_har_kursene=False, med_dagen=True)
+        lag_ki_tekster(
+            base_sti,
+            dato,
+            klokke,
+            modell,
+            skriv,
+            lista,
+            basen_har_kursene=False,
+            med_dagen=True,
+            merke=modellmerket(base_sti),
+        )
 
     fortsatt = sorted(
         symbol for symbol in mangler if symbol not in skrevne or not any(rad.dato == dato for rad in serier[symbol])
