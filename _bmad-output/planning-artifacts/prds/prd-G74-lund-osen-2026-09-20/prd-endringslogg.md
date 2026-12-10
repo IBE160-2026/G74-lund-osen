@@ -2,7 +2,7 @@
 title: "Endringslogg for PRD-en"
 status: aktiv
 created: 2026-11-12
-updated: 2026-12-10T13:40
+updated: 2026-12-10T13:42
 ---
 
 # Endringslogg for PRD-en
@@ -1896,3 +1896,9 @@ Linjene fra 8.26 (FR-108) og 3.7 (§4.6, FR-608) kom inn med main 13.11 og står
 *Status 2026-12-10 (SM-2 og SM-5, PRD-sjekken punkt 1, gruppens egne ord 10.12 kl. 13:00):* brukslogga (`docs/brukslogg.md`) har nå 04.11 og 05.–10.12, ført 10.12 i ettertid etter gruppens egne ord. 15.11–04.12 er ikke ført, og regnes ikke som loggført. SM-2 (minst 4 av 5 børsdager fra første fungerende versjon) er ikke nådd over hele perioden. Uka 07.–11.12 har fire av fem børsdager ført så langt (07., 08., 09. og 10.12). SM-5 (minst tre dager i uka de to siste ukene før innleveringen 15.12): uka 30.11–06.12 har to dager ført (05. og 06.12), og uka 07.–13.12 har fire så langt. Den første av de to ukene når ikke terskelen. Bruken gruppen beskriver er «i hovedsak omvisningen, spørsmål, språket og at klikking fra sted til sted fungerer», mens utviklingen pågår. PRD-en sier «Adopsjon som bare er testing, teller ikke», og SM-5 gjelder bruk etter at utviklingen er ferdig. Status for SM-5 avgjøres 14.12. `prd.md` er ikke endret.
 
 *Status 2026-12-10 kl. 13:39 (SM-5, Marians egne ord, ført i brukslogga):* Marian har brukt appen 05.–10.12 også til å sjekke aksjer og følge med, og til egne vurderinger av aksjer, med notater lagt til og fjernet. Bruken er derfor ikke bare testing (motmålet «Adopsjon som bare er testing, teller ikke» i §7). Tallene i statusen over for de to ukene står. Status for SM-5 avgjøres 14.12. `prd.md` er ikke endret.
+
+*Rettet 2026-12-10 (§8 punkt 13 og 21, PRD-sjekken punkt 13, gruppens instruksjon 10.12 kl. 13:42, rådet anbefalte det):* faglærers beskjed til alle gruppene 09.12 står ordrett i `docs/innlevering.md`, under «Faglærer til alle gruppene, 2026-12-09». Punkt 13: det lages en tag av hvert repo 15.12, og refleksjonsrapporten leveres som markdown (.md) på WISEflow 15.12. Beskjeden nevner ingen demonstrasjon og oppgir ikke noe klokkeslett. Punkt 21: beskjeden lister «Kodebase» 70 %, «Refleksjonsrapport» 30 % og «Gruppeinnlevering», uten prosent. Begge punktene er lukket, og radene er rettet der de står. Den gamle slutten på radene:
+
+> | 13 | … SM-1, SM-5, SM-6, SM-8 og SM-9 er bundet til dem | Gruppen | Avventer faglærer: klokkeslettet og demonstrasjonen |
+
+> | 21 | … lister to (`docs/innlevering.md`, «Eksamen») | Gruppen | Sammen med punkt 13 |
