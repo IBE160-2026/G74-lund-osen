@@ -290,6 +290,11 @@ development_status:
   # 2026-12-10: spesifikasjonen er skrevet, og gruppen svarte kl. 20:00 paa spoersmaal 1-18.
   # 2026-12-10: bygget, og PR #214 er aapnet som utkast. Spoersmaal 19 og tekstene venter paa gruppen.
   8-39-kursgrafen: review
+  # Story 8.42 (2026-12-10, del 1 og 2 kl. 19:15): dag for dag, U144, U142, «1 egen aksje» og ordlista.
+  # 2026-12-10: spesifikasjonen er skrevet, og gruppen svarte kl. 20:05 paa spoersmaal 1-24.
+  # 2026-12-10: bygget oppaa 8.39 (5a595247), og PR-en er aapnet som utkast. Spoersmaal 25 og 26 og
+  # tekstene venter paa gruppen. Fredag legges den oppaa main etter at 8.39 er flettet.
+  8-42-dag-for-dag-og-ordlista: review
   epic-8-retrospective: optional
 
   epic-9: in-progress

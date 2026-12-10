@@ -2,7 +2,7 @@
 title: "UX-loggen"
 status: aktiv
 created: 2026-10-20
-updated: 2026-12-10T21:38
+updated: 2026-12-10T22:21
 ---
 
 # UX-loggen
@@ -844,3 +844,5 @@ Talt: løst 7, delvis 3, står 34, må ses på siden 1, i alt 45.
 *Lagt til 2026-12-09 (story 8.37c, gjennomgangen av rettingene, AKF5):* U155 er G17 fra gjennomgangen av PR 2 i 8.37c, ikke et funn fra nettlesertesten, og raden står her fordi U154 står her. Setningen om avvikling og fusjon hører til steg 27 i omvisningen, som raden nå sier.
 
 *Lagt til 2026-12-10 (story 8.39, gruppens svar kl. 21:30, steg 1; rådet og vinduet anbefalte det):* U for utbytte ved justeringsdagene i kursgrafen, og story 2.15 «Utbytte fra EODHD» (svaret 13.10 på spørsmål 6, aldri ført i `epics.md`), er videre arbeid i 8.39, ikke en egen story, og 2.15 bygges ikke før innleveringen. 8.39 er bygget uten U, og FR-407 og testene står som i dag (svar 1 kl. 20:00). Undersøkelsen 10.12 (dagsfila `docs/ai-prompts/2026-12-10.md`, `1a752995`), bare ved lesing, fant: gratiskontoen gir utbytte for 1 år («Dividends & splits» på eodhd.com/pricing, lest 10.12), og `/api/div` svarte på gratisnivået i prøven 13.10 (`docs/kilder-og-rettigheter.md`); det koster ett kall per aksje; kallene må tas en dag uten henting (svar 21 13.10 i `sprint-change-proposal-2026-10-13.md`); det krever en ny migrering; FR-407 og tre tester i `tests/test_justeringsdager_2_6_8_14.py` må da rettes; og vilkårene for `/api/div` er ikke lest.
+
+*Status 2026-12-10 (story 8.42, gruppens svar 10.12 kl. 20:05, spørsmål 13 og 14):* U142 og U144 er bygget i 8.42, på grenen og ikke flettet. U142: kolonnen med «Følg» på «Følg en aksje» har den synlige overskriften «Følg», og knappen står i hovedstilen, som «+ Følg en aksje». U144: knappen på «Er du sikker?» heter «Bytt hele lista», og siden lister aksjene som fjernes, med navn og ticker, og «har et notatkort, som blir liggende» ved dem som har ett, når «Notater» er på. Ingen migrering.

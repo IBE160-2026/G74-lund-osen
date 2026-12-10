@@ -2,7 +2,7 @@
 title: "Skjermene i OSE Signal"
 status: aktiv
 created: 2026-11-22
-updated: 2026-12-10T21:25
+updated: 2026-12-10T22:21
 ---
 
 # Skjermene i OSE Signal
@@ -710,6 +710,10 @@ Ingen ny skjerm ennå: de små tekstene på Følg-siden, Innstillinger, demostri
 ### 8.39 Kursgrafen, graftittelen og Børsometeret
 
 Ingen ny skjerm ennå: de grå merkene T, B og I og navnene ved båndet og strekene i kursgrafen, tittelen «fram til» dagen ved alle knappene, steg 15 i omvisningen med én rad per merke, og overskriften og linja under på Børsometer er bygget, og bildene tas samlet senere. [Spesifikasjonen](../_bmad-output/implementation-artifacts/spec-8-39-kursgrafen.md)
+
+### 8.42 Dag for dag, U144 og ordlista
+
+Ingen ny skjerm ennå: forklaringen over «Signalet dag for dag», pilene som stopper ved første måned med signal, linja om grensen bakover, datofeltet som viser dagen med en gang, «Bytt hele lista» med aksjene som fjernes, overskriften «Følg» og ordene fra [ordlista](ordlista.md) er bygget, og bildene tas samlet senere: kalenderen for mars 2026 i demoen og «Er du sikker?» for «De 15 mest omsatte» (spørsmål 24). [Spesifikasjonen](../_bmad-output/implementation-artifacts/spec-8-42-dag-for-dag-og-ordlista.md)
 
 ## Epic 9: Dokumentasjon av prosessen
 

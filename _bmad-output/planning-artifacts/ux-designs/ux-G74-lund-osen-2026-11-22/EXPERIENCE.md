@@ -3,7 +3,7 @@ title: "EXPERIENCE.md — OSE Signal"
 name: OSE Signal
 status: final
 created: 2026-11-22
-updated: 2026-12-09T00:54
+updated: 2026-12-10T22:21
 sources:
   - _bmad-output/planning-artifacts/prds/prd-G74-lund-osen-2026-09-20/prd.md
   - src/app.py
@@ -157,6 +157,8 @@ Hentet fra endringer kildene har ført, ikke diktet opp:
 | Tilbud | «Første gang her? «Vis meg rundt» viser deg denne siden, ett steg om gangen.» | `hjelp.js:314` |
 | Bekreftelse | «Notatet om {navn} fra {dato} slettes, og det kan ikke angres.» | `bekreft_slett_notat.html:12` |
 
+*Rettet 2026-12-10 (story 8.42, U144, gruppens svar 10.12 kl. 20:05, spørsmål 13):* knappen i `ferdig_liste.html` heter «Bytt hele lista», ikke «Bruk denne lista», og siden lister aksjene som fjernes, med navn og ticker, og «har et notatkort, som blir liggende» ved dem som har ett når «Notater» er på.
+
 ## Komponentmønstre (Component Patterns)
 
 Oppførselen. Utseendet står i `DESIGN.md`.
@@ -184,6 +186,8 @@ Oppførselen. Utseendet står i `DESIGN.md`.
 | Panelet «Mine notater» | Alle sidene fra 1056 px | Åpnes av knappen i stripa, med «Flytt til venstre» og «Lukk». Henter ingenting. Om det er åpent, huskes i nettleseren (`_ramme.html:108-119`, `hjelp.js:886-891`). Har et skjema for et nytt notat: på aksjesiden for aksjen og dagen siden viser, når aksjen ikke har et kort, ellers med et valg blant aksjene i lista, som går til `POST /notat` og legger teksten til som en linje når aksjen alt har et kort. Kortene har «Legg til» og «Slett» som i Min liste (`_notatpanel.html:30-53`, `src/app.py:1662-1685`) | FR-111, FR-208; `tests/test_notatpanel_8_27.py::test_skriptet_henter_ingenting`, `tests/test_notatpanel_8_27.py::test_utenfor_aksjesiden_med_valget` |
 | Justeringsdagen | Tabellen på oversikten, aksjesiden, kursgrafen | På oversikten står «justeringsdag» under endringen, med forklaringen når man peker på merket, men ikke for en periode (`index.html:91`). Aksjesiden har «Justeringsdag: kilden regnet de eldre kursene om, så sluttkursen og endringen stemmer ikke helt.» (`aksje.html:79`). Grafen har en kort strek nederst for hver justeringsdag, og teksten under sier hvor mange det var det siste året (`aksje.html:260`, `aksje.html:325`). Merket bruker ikke ordet «utbytte» | FR-407, story 2.6 og 8.14; `tests/test_justeringsdager_2_6_8_14.py::test_bare_aksjen_med_justeringsdag_merkes`, `tests/test_justeringsdager_2_6_8_14.py::test_ikke_for_en_periode`, `tests/test_justeringsdager_2_6_8_14.py::test_kortet_sier_justeringsdag`, `tests/test_justeringsdager_2_6_8_14.py::test_grafen_og_antallet`, `tests/test_justeringsdager_2_6_8_14.py::test_ordet_er_justeringsdag` |
 | Merkene «Egen» og «Utenfor målingen» | «Dine egne aksjer», Min liste, aksjesiden, børsometeret, «Følg en aksje», «Er du sikker?» | «Egen» står ved navnet på en aksje brukeren har valgt selv (`_egne.html:29,150`). «Utenfor målingen» står ved en aksje som omsettes for under grensen signalet er målt på, eller som ikke er målt. På aksjesiden står omsetningen ved siden av (`aksje.html:41-42`, `boersometer.html:120`, `ferdig_liste.html:20`, `folg.html:46,51`) | FR-412, FR-413 (`prd.md:1236,1248`); `tests/test_funnene_8_23.py::test_navnet_og_symbolet_skilles`, `tests/test_utenfor_maalingen_8_11c.py::test_merket_og_den_ferdige_lista_er_enige` |
+
+*Rettet 2026-12-10 (story 8.42, gruppens svar 10.12 kl. 20:05, spørsmål 8):* i periodevelgeren vises en dag valgt i kalenderen i datofeltet med en gang (`hjelp.js`, nederst). «Vis dagen» står for tastaturet og uten skript.
 
 ## Tilstandsmønstre (State Patterns)
 

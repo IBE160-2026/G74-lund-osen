@@ -2,7 +2,7 @@
 title: "PRD — OSE Signal"
 status: aktiv
 created: 2026-09-20
-updated: 2026-12-10T20:16
+updated: 2026-12-10T22:21
 ---
 
 # PRD — OSE Signal
@@ -415,7 +415,10 @@ tabellen sidelengs.
 
 **Periodevalget.** Over tabellen velges siste børsdag («I dag», «I går» eller
 ukedagen), 1 uke, 1 mnd, 3 mnd, 6 mnd, I år eller 1 år. Det går også an å velge
-en dag i datofeltet med «Vis dagen». Oversikten åpner på siste børsdag.
+en dag i datofeltet. En dag valgt i kalenderen i feltet vises med en gang, og
+«Vis dagen» står for tastaturet og uten skript. Er dagen før første dag med
+signal, sier en linje fra hvilken dag signalet regnes, og hvorfor det ikke går
+lenger tilbake. Oversikten åpner på siste børsdag.
 Startdagen for hver periode følger én regel, lik for oversikten og kursgrafen
 (FR-201, `designregler.md` §2). Endringen over en periode regnes av kursserien,
 på den justerte sluttkursen. Signalet for en dag vises bare der vurderingen er
@@ -442,7 +445,7 @@ navnet som lenke, «–» i hver kolonne og «ingen kurser ennå». En aksje som
 på den første hentingen, har «venter på henting», og navnet er en lenke til
 aksjesiden, som sier det samme (FR-204). Overskriften teller aksjene som ble
 målt den dagen, og bare dem av de som skilte seg ut. Det er samme tall som
-hovedindeksen sammenligner (FR-104), også med «Vis dagen», der begge teller
+hovedindeksen sammenligner (FR-104), også med en dag valgt i datofeltet, der begge teller
 aksjene i lista den dagen. Overskriften, linja under og forklaringslinja gjelder
 samme dag, tabellens siste, og en aksje som henger etter, telles som «mangler
 kurs». Har tabellen flere aksjer enn de målte, sier en linje under hvorfor:
@@ -765,7 +768,8 @@ valg står som «Venter på henting» (FR-411).
 #### FR-201 — Kursgraf med periodevalg
 
 Kursgrafen har periodevalget fra FR-101, med de samme knappene: siste børsdag,
-1 uke, 1 mnd, 3 mnd, 6 mnd, I år og 1 år, og datofeltet med «Vis dagen». Grafen
+1 uke, 1 mnd, 3 mnd, 6 mnd, I år og 1 år, og datofeltet, der en dag valgt i
+kalenderen vises med en gang og «Vis dagen» står for tastaturet og uten skript. Grafen
 åpner med 6 mnd. Siste børsdag og en dag valgt i datofeltet viser 6 mnd fram til
 dagen. Dagen er merket, med endringen den dagen og signalet som er lagret for
 den. Startdagen for hver periode er den samme i oversikten og grafen. Regelen
@@ -828,7 +832,12 @@ Aksjesiden viser i tillegg:
 - Rammen «Signalet forklart» etter kursgrafen, med appens setninger om
   sjekkene og bryteren, og KI-teksten når KI er på (FR-602)
 - «Signalet dag for dag», de lagrede vurderingene måned for måned, med skillet i
-  FR-409
+  FR-409. Over kalenderen står en kort forklaring av alle merkene i den, og
+  pilene går ikke lenger tilbake enn første måned med signal. Der, og i en
+  måned før, står linja «Signalet regnes fra [første dag]. Kursene før brukes
+  til snittet. Lengre historikk krever en betalt konto hos EODHD og en
+  børskalender for årene før 2026. Det er ikke med i denne versjonen.» Ingen
+  rader fjernes
 - Lenken til selskapets investorside. Den åpnes i nettleseren og hentes aldri av
   programmet. I demoen går den til en oppdiktet investorside i appen. Appen
   lenker ikke til Euronexts nettsteder, fordi vilkårene forbyr lenker uten
