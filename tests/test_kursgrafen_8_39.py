@@ -239,7 +239,7 @@ class TestAK9OgAK10Justeringsdagen:
         side = _side(versjon, f"/aksje/{demo.JUSTERT_I_DEMOEN}")
         assert '<line class="justeringsdag"' in _svg(side)
         femten = steget(side, 15)["html"]
-        rad = [r for r in femten.split("<li") if "justeringsdag:" in r]
+        rad = [r for r in femten.split("<li class=") if "justeringsdag:" in r]
         assert len(rad) == 1 and 'data-krever="svg.graf line.justeringsdag"' in rad[0]
         assert "justeringsdag: kursen er justert den dagen" in tekst(rad[0]) and "utbytte" not in rad[0]
 

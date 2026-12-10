@@ -1721,16 +1721,15 @@ header.stripe button.sideknapp[hidden] { display: none; }
 .omvisning-soeyle.sterk.opp { background: var(--opp); }
 .omvisning-soeyle.sterk.ned { background: var(--ned); }
 .omvisning-soeyle.lys.opp { background: color-mix(in srgb, var(--opp) 35%, var(--hvit)); }
-/* Steg 11, 15 og 22: et lite bilde av linja for hovedindeksen, tegnet med
+/* Steg 11 og 22: et lite bilde av linja for hovedindeksen, tegnet med
    en gradient, så bare linjene på siden er stiplet med en kant. */
 .omvisning-stiplet { display: inline-block; width: 26px; height: 2px; vertical-align: middle;
                      background: repeating-linear-gradient(90deg, var(--dempet) 0 5px, transparent 5px 9px); }
 .omvisning-nullstrek { display: inline-block; width: 26px; border-top: 2px solid var(--strek-2); vertical-align: middle; }
 .omvisning-etikett { font-size: 12px; font-weight: 700; padding: 0 5px; border: 1px solid var(--strek-2); border-radius: 4px; }
-.omvisning-linje { display: inline-block; width: 22px; border-top: 3px solid var(--kurs); vertical-align: middle; }
-.omvisning-linje.snitt { border-top-color: var(--snitt); }
-.omvisning-baand { display: inline-block; width: 22px; height: 12px; background: color-mix(in srgb, var(--kurs) 12%, var(--hvit)); }
-.omvisning-gulstrek { display: inline-block; width: 22px; border-top: 2px solid var(--gul-symbol); vertical-align: middle; }
+/* Story 8.39 (steg 4 kl. 19:10): merkene i steg 15 er små SVG-er med
+   klassene fra kursgrafen, så fargen, formen og streken er grafens. */
+.omvisning-graf { display: inline-block; width: 26px; height: 14px; vertical-align: middle; overflow: visible; }
 .omvisning-tall { display: inline-flex; width: 20px; height: 20px; align-items: center; justify-content: center; border-radius: 50%;
                   background: var(--fyll); color: var(--hvit); font-size: 12px; font-weight: 700; }
 .omvisning-notatkort { border: 1px solid var(--strek); border-radius: 10px; padding: 8px 10px; margin: 0 0 8px; background: var(--hvit); font-size: 13px; }
