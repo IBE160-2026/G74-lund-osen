@@ -246,7 +246,10 @@ class TestGjennomgangenAvRettingene:
         side = klient.get("/folg?bytt=HAVR").data.decode("utf-8")
         assert ">Bytt inn</a>" in side
         html_ = steget(side, 28)["html"]
-        assert '<span class="knapp omvisning-knapp">Bytt inn</span>' in html_
+        # Svaret på S6 og S9 (10.12 kl. 00:05): knappen er en kopi fra raden, og
+        # gruppen under heter etter den.
+        assert 'data-klon="#foelgbare td.valg a.knapp"' in html_
+        assert "Etter et trykk på «Bytt inn»" in html_.replace("&#171;", "«").replace("&#187;", "»")
         assert ">Følg</span>" not in html_
         vanlig = steget(klient.get("/folg").data.decode("utf-8"), 28)["html"]
         assert "Bytt inn" not in vanlig

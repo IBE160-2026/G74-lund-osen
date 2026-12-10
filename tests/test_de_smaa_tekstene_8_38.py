@@ -253,6 +253,39 @@ class TestMerkeneITekstene:
             assert "−" not in sti.read_text(encoding="utf-8"), sti.name
 
 
+# Gjennomgangen av 8.38 (09.12–10.12), de lave funnene i PR 1, bygget etter den
+# stående regelen 08.12 kl. 21:43.
+def _stil() -> str:
+    from pathlib import Path
+
+    return (Path(__file__).resolve().parents[1] / "src" / "static" / "stil.css").read_text(encoding="utf-8")
+
+
+class TestGjennomgangenPr1:
+    def test_pillene_er_halvfete_overalt(self):
+        """BL6: ville feilet med «3 av 3» og «2 av 3» i vanlig vekt i hjelpen
+        og KI-oppsettet, mens «1 av 3» og «0 av 3» (styrketall) er halvfete."""
+        regel = re.search(r"^\.pille \{([^}]*)\}", _stil(), re.M).group(1)
+        assert "font-weight: 700" in regel, regel
+
+    def test_uten_ramme_folger_boersometeret(self):
+        """BL9: ville feilet med «Uten ramme» regnet av terskelen i den ene
+        teksten og av ANTALL_SJEKKER - 1 i den andre."""
+        import boersometer
+
+        uten = [n for n in range(ANTALL + 1) if boersometer.ramme(n) is None]
+        assert ht.UTEN_RAMME_MERKER == " eller ".join(f"⟦{n} av {ANTALL}⟧" for n in uten)
+        tekster = ht.hjelpetekster()
+        assert ht.UTEN_RAMME_MERKER in tekster["uten_ramme"].tekst
+        assert ht.UTEN_RAMME_MERKER in tekster["ramme_uten"].tekst
+
+    def test_kommentaren_om_ringen_viser_til_spoersmaal_18(self):
+        """BL10 og AKF8: ville feilet med kommentaren som bare sier at 2 av 3
+        er «uten ring», mens hjelpen sier «Ring rundt tallet betyr 2 eller 3»."""
+        foer = _stil().split(".pille.to-av-tre {", 1)[0].rsplit("*/", 2)[-2]
+        assert "spørsmål 18" in foer, foer
+
+
 # --- PR 4: tekstene (AK5–AK17, AK19, AK20, AK22, AK23, AK31, AK32, AK51–AK57) --
 
 
@@ -606,7 +639,7 @@ class TestHjelpen:
         assert "så den merkes «Utenfor målingen» når den følges, til omsetningen er målt." in malen
         assert '<span class="ikke-maalt">ikke målt ennå</span>' in malen
         steg = next(s["html"] for s in omvisning.omvisningen(side="folg") if s["nr"] == 28)
-        assert "merkes «Utenfor målingen» da." in steg.replace("&#171;", "«").replace("&#187;", "»")
+        assert "merkes «Utenfor målingen» når den følges." in steg.replace("&#171;", "«").replace("&#187;", "»")
         side = _side(request.getfixturevalue("klient"), "/folg")
         assert t["ikke_maalt_folg"].tekst in side.replace("&#171;", "«").replace("&#187;", "»")
 

@@ -5,8 +5,11 @@
     én <p class="ki-tekst">. Tallene har prikket strek som før. -#}
 {% from "_brikker.html" import brikker, retningspille, styrke %}
 
-{% macro aksjene(linje) -%}
-<ul class="ki-aksjene">{% for a in linje.aksjer %}<li>{{ styrke(a.styrke, antall_sjekker, parametre.terskel) }} {{ retningspille(a.retning) }} <span class="ki-navn">{{ a.navn }}</span></li>{% endfor %}{% if linje.andre %}<li class="ki-andre">og {{ linje.andre|prikkede_tall }}</li>{% endif %}</ul>
+{#- Svaret på S5 (ECH2, 10.12 kl. 00:05): prikket strek bare på tallene i
+    KI-teksten, som kontrollen har sjekket (sjekket), ikke i linja om Min
+    liste, som appen skriver selv. -#}
+{% macro aksjene(linje, sjekket=true) -%}
+<ul class="ki-aksjene">{% for a in linje.aksjer %}<li>{% if sjekket %}<span class="tall">{{ styrke(a.styrke, antall_sjekker, parametre.terskel) }}</span>{% else %}{{ styrke(a.styrke, antall_sjekker, parametre.terskel) }}{% endif %} {{ retningspille(a.retning) }} <span class="ki-navn">{{ a.navn }}</span></li>{% endfor %}{% if linje.andre %}<li class="ki-andre">og {% if sjekket %}{{ linje.andre|prikkede_tall }}{% else %}{{ linje.andre }}{% endif %}</li>{% endif %}</ul>
 {%- endmacro %}
 
 {% macro linja(l) -%}
@@ -22,7 +25,9 @@
 <div class="ki-oppsett"><div class="ki-tekst">
   {%- if oppsett.merket %}<p class="ki-merket">{{ oppsett.merket|prikkede_tall }}</p>{% endif %}
   {%- for del in oppsett.deler %}
-  <h3 class="ki-del">{{ del.overskrift }}</h3>
+  {#- Gjennomgangen av 8.38 (BL7, ECH3): eget navn, fordi .ki-del på
+      aksjesiden er rammen rundt KI-teksten, med strek og luft. -#}
+  <h3 class="ki-delnavn">{{ del.overskrift }}</h3>
   <ul class="ki-linjer">{% for l in del.linjer %}{{ linja(l) }}{% endfor %}</ul>
   {%- endfor %}
 </div></div><!-- /ki-oppsett -->
@@ -30,5 +35,5 @@
 
 {#- Linja om Min liste (AK35), med samme liste og merker. -#}
 {% macro min_liste(linje) -%}
-<div class="min-liste-linje"><span>{{ linje.tekst }}</span>{{ aksjene(linje) }}<span class="ki-slutt">{{ linje.slutt.strip() }}</span> <span class="merke-app">Skrevet av appen.</span></div>
+<div class="min-liste-linje"><span>{{ linje.tekst }}</span>{{ aksjene(linje, sjekket=false) }}<span class="ki-slutt">{{ linje.slutt.strip() }}</span> <span class="merke-app">Skrevet av appen.</span></div>
 {%- endmacro %}

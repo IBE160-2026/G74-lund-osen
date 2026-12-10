@@ -199,7 +199,9 @@ def dagens_oppsett(tekst: str | None) -> Oppsett | None:
                 break
         else:
             return None
-    return Oppsett(tuple(Del(navn, tuple(linjer)) for navn, linjer in deler.items() if linjer))
+    # Gjennomgangen av 8.38 (ECH5): uten deler står teksten som før.
+    fylte = tuple(Del(navn, tuple(linjer)) for navn, linjer in deler.items() if linjer)
+    return Oppsett(fylte) if fylte else None
 
 
 _MIN_LISTE = re.compile(r"I Min liste skilte (.+) seg ut\.")
@@ -211,7 +213,9 @@ def min_liste_oppsett(linje: str | None) -> Linje | None:
     lista, som da står som før."""
     if not linje or not (treff := _MIN_LISTE.fullmatch(linje)):
         return None
-    lest = les_aksjene(treff[1].replace(" annen", " andre"))
+    # Gjennomgangen av 8.38 (ECH6): bare «og 1 annen» til slutt, ikke «annen»
+    # inne i et navn.
+    lest = les_aksjene(re.sub(r" og 1 annen$", " og 1 andre", treff[1]))
     if lest is None:
         return None
     aksjer, antall = lest
@@ -275,4 +279,6 @@ def aksjens_oppsett(tekst: str | None) -> Oppsett | None:
             deler[HOVEDINDEKSEN_OVERSKRIFT].append(Linje(tekst=setning))
         else:
             return None
-    return Oppsett(tuple(Del(navn, tuple(linjer)) for navn, linjer in deler.items() if linjer), merket=merket)
+    # Gjennomgangen av 8.38 (ECH5): bare merket, eller ingen deler, gir teksten som før.
+    fylte = tuple(Del(navn, tuple(linjer)) for navn, linjer in deler.items() if linjer)
+    return Oppsett(fylte, merket=merket) if fylte else None

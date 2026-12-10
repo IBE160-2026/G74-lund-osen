@@ -2,7 +2,7 @@
 title: 'Story 8.38: De små tekstene'
 type: 'feature'
 created: '2026-12-09'
-updated: '2026-12-09T22:49'
+updated: '2026-12-10T01:30'
 status: 'draft'
 route: 'dispatch'
 baseline_commit: '796daf9e'
@@ -992,8 +992,10 @@ som middels.
    aksje, med signalet den dagen og hva som skjedde etterpå. Samlet i «Mine
    notater». Appen sier aldri om noe var riktig. Av skjuler notatene, men sletter
    ingenting.» Utbyttet står i `docs/hjelp.md`. *Alternativ:* teksten som del 1.
-8. *(Avgjort av delene; se «Kollisjoner som delene alt avgjør».)*
    *Svar 09.12 kl. 20:50 (gruppen, rådet anbefalte det):* som foreslått.
+   *Rettet 10.12 (AKF5 i gjennomgangen):* svaret sto under spørsmål 8 og er
+   flyttet hit; spørsmål 8 ble avgjort av delene.
+8. *(Avgjort av delene; se «Kollisjoner som delene alt avgjør».)*
 9. **Setningene i «Signalet forklart» uten del (middels; AK36).** Teksten om
    aksjen har også `SAMME_VEI`/`MOTSATT_VEI`, `SAMME_VEI_AV_FEM`, `SKIFT` og
    noen ganger `MERKET` (`ki_formene.py` 56, 84–85, 96–104), og alle demotekstene
