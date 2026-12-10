@@ -60,6 +60,10 @@ import lagring_sqlite
 # tall her.
 import valg
 from boersdag import OSLO, UtenforKalenderen, innevaerende_boersdag, norsk_dato
+
+# Lista over aksjene paa Oslo Boers fra §40. Svaret paa S1 (10.12 kl. 00:05):
+# fila og datoen staar i boerslista.py, som webserveren kan importere.
+from boerslista import LISTEFIL, boerslista_dato  # noqa: F401
 from fetch_prices import (
     BASEFEIL,
     UlesbarKvote,
@@ -72,31 +76,11 @@ from fetch_prices import (
 )
 from indeksdata import HOVEDINDEKS
 from kursdata import AKSJEUNIVERS, Aksje
-from lagring_fil import PROSJEKTROT
 
 # Story 8.11b: utregningen staar i omsetningsregning.py, saa webserveren kan
 # bruke den uten aa importere fetch_prices (AD-10). Navnene importeres her
 # som foer.
 from omsetningsregning import MAANEDER, Maaling, _tall, regn_ut, vindu  # noqa: F401
-
-# Lista over aksjene paa Oslo Boers fra §40, lest lokalt uten kall. Fila er
-# raadata og spores ikke (regel 10).
-LISTEFIL = PROSJEKTROT / "data" / "proever" / "symbolliste-OL-2026-10-22.json"
-
-
-def boerslista_dato(fil=None):
-    """Story 8.38 (AK51, spørsmål 36): datoen lista over Oslo Børs er fra,
-    lest av navnet på fila (ÅÅÅÅ-MM-DD), uten migrasjon. Webserveren leser
-    ikke fila, og basen har ikke datoen."""
-    import re
-    from datetime import date
-
-    navn = (fil or LISTEFIL).name
-    treff = re.search(r"(\d{4})-(\d{2})-(\d{2})", navn)
-    if treff is None:
-        raise ValueError(f"Ingen dato i navnet på børslista: {navn}")
-    return date(int(treff[1]), int(treff[2]), int(treff[3]))
-
 
 AKSJETYPE = "Common Stock"
 

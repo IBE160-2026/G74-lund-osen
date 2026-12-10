@@ -281,6 +281,14 @@ DEMO_FOERSTE_KNAPP = (
 )
 
 
+def _grense_mnok() -> str:
+    """Grensen for «Utenfor målingen» som i valg.omsetningslinje(), lest når
+    tekstene lages (gjennomgangen av 8.38, AKF11)."""
+    import valg
+
+    return f"{valg.GRENSE_MNOK:.0f}"
+
+
 def hjelpetekster(p: Parametre = STANDARD) -> dict[str, Hjelpetekst]:
     """Alle hjelpetekstene, med tallene fra p. Teksten om maalingen bruker
     MAALTE_GRENSER, fordi den sier hva som ble maalt."""
@@ -291,7 +299,8 @@ def hjelpetekster(p: Parametre = STANDARD) -> dict[str, Hjelpetekst]:
 
     soeylegrense = _vis(GRENSE_STERK, "grense")
     # Story 8.38 (AK51): her, fordi omsetning.py importerer hentingen.
-    from omsetning import boerslista_dato
+    # Svaret på S1 (BL1): ikke fra omsetning.py, som importerer hentingen.
+    from boerslista import boerslista_dato
 
     faktor = _vis(p.volumfaktor, "faktor")
     ma = _vis(p.ma_vindu, "heltall")
@@ -915,7 +924,8 @@ def hjelpetekster(p: Parametre = STANDARD) -> dict[str, Hjelpetekst]:
             # (ikke_maalt_folg), likt med lista, siden for én aksje og steg 26.
             "Lista har aksjene på Oslo Børs appen ikke følger ennå, med en bransje appen kjenner. "
             "«Mest omsatt først» ordner etter omsetningen de 3 siste månedene, ikke etter signalet. "
-            "Under 32 MNOK om dagen merkes «Utenfor målingen».",
+            # Gjennomgangen av 8.38 (AKF11, ECH14): grensen fra valg.GRENSE_MNOK.
+            f"Under {_grense_mnok()} MNOK om dagen merkes «Utenfor målingen».",
             (
                 (FERDIGE_LISTER, "def foelgbare("),
                 (FERDIGE_LISTER, "def sorter("),
@@ -939,11 +949,11 @@ def hjelpetekster(p: Parametre = STANDARD) -> dict[str, Hjelpetekst]:
             ((APP, "def innstillinger_side("), (APP, "def lagre_innstilling(")),
         ),
         # Story 8.38 (AK51, tillegg 2, spørsmål 36): datoen er datoen i navnet på
-        # fila lista leses fra (omsetning.LISTEFIL), ikke skrevet inn.
+        # fila lista leses fra (boerslista.LISTEFIL), ikke skrevet inn.
         "boerslista": Hjelpetekst(
             "",
             f"Lista over Oslo Børs er fra {boerslista_dato():%d.%m.%Y}. Nye aksjer kommer med når lista leses på nytt.",
-            (("src/omsetning.py", "LISTEFIL = PROSJEKTROT"), ("src/fetch_prices.py", "omsetning.LISTEFIL")),
+            (("src/boerslista.py", "LISTEFIL = PROSJEKTROT"), ("src/fetch_prices.py", "omsetning.LISTEFIL")),
         ),
         # Story 10.6 (utdraget 08.11 §3): hjelpen ved «Børsdagen kort
         # fortalt», med ordene fra utdraget i tre setninger, fordi hver

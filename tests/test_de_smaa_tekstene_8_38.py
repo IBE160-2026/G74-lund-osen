@@ -260,6 +260,33 @@ def _ekte_aksje():
     return "/aksje/EQNR"
 
 
+def _maal_en(side: str, monkeypatch) -> None:
+    """Gjennomgangen av 8.38 (TH8): én aksje som kan følges, får en måling av
+    omsetningen i testbasen (regel 22). Har lista ingen aksjer, kommer en
+    oppdiktet med, med bransjen fra ferdige_lister, som i
+    test_omvisningen_8_37c_nettleser_svarene.py."""
+    import sqlite3
+
+    import ferdige_lister
+    import lagring_sqlite
+
+    treff = re.search(r'<tr class="foelgbar" data-kode="([^"]+)"', side)
+    kode = treff.group(1).upper() if treff else "TESTA"
+    tilkobling = sqlite3.connect(lagring_sqlite.BASE_STI)
+    try:
+        if treff is None:
+            tilkobling.execute("INSERT INTO boersliste (kode, navn) VALUES (?, ?)", (kode, "Testselskap A"))
+            monkeypatch.setitem(ferdige_lister.BRANSJE, kode, "Energi")
+        tilkobling.execute(
+            "INSERT INTO omsetning (symbol, maalt, fra, til, handelsdager, dager_uten_volum, rader_uten_tall, "
+            "median_omsetning, feil) VALUES (?, '2026-10-01', '2026-07-01', '2026-09-30', 63, 0, 0, 1000000.0, NULL)",
+            (kode,),
+        )
+        tilkobling.commit()
+    finally:
+        tilkobling.close()
+
+
 class TestFoelgSiden:
     @pytest.mark.parametrize("versjon", ["klient", "ekte"])
     def test_linja_under_maalt_omsetning(self, request, versjon):
@@ -339,12 +366,23 @@ class TestFoelgSiden:
     @pytest.mark.parametrize("versjon", ["klient", "ekte"])
     def test_merket_forklart(self, request, versjon):
         """Ville feilet med merket uten forklaring, eller en forklaring bare i
-        title, som ikke virker ved trykk (AK8, U141)."""
+        title, som ikke virker ved trykk (AK8, U141). Gjennomgangen av 8.38
+        (TH8): grensen settes over alle aksjene, så de målte står under den i
+        begge versjonene, og teksten er gruppens ordrett."""
         import valg
 
-        side = _side(request.getfixturevalue(versjon), "/folg")
-        if 'class="utenformerke"' not in side:
-            pytest.skip("ingen aksje under grensen i lista")
+        assert valg.UTENFOR_FORKLART == (
+            "Kan følges. Grensene i sjekkene er ikke målt på aksjer som omsettes så lite, så signalet er mindre sikkert."
+        )
+        monkeypatch = request.getfixturevalue("monkeypatch")
+        monkeypatch.setattr(valg, "GRENSE_MNOK", 10**9)
+        k = request.getfixturevalue(versjon)
+        if 'class="utenformerke"' not in _side(k, "/folg"):
+            # Den ekte testbasen har ingen måling for aksjene som kan følges, så
+            # én får en måling under grensen.
+            _maal_en(_side(k, "/folg"), monkeypatch)
+        side = _side(k, "/folg")
+        assert 'class="utenformerke"' in side
         assert re.search(r'<button type="button" class="utenformerke" popovertarget="utenfor-forklart"[^>]*>', side)
         assert f'<p id="utenfor-forklart-tekst">{valg.UTENFOR_FORKLART}</p>' in side
         assert 'aria-describedby="utenfor-forklart-tekst"' in side
@@ -355,10 +393,16 @@ class TestFoelgSiden:
         malen = (ROT / "src" / "templates" / "folg.html").read_text(encoding="utf-8")
         assert '<a href="{{ aksjelenke(valgt.kode) }}">{{ valgt.navn }}</a>' in malen
         assert '<p class="full-lenke"><a href="{{ tilbake_adresse }}">Dine egne aksjer</a></p>' in malen
-        side = request.getfixturevalue("klient").get("/folg?fra=%2Fmin-liste%3Fvis%3Dalle").data.decode("utf-8")
-        if 'class="full-lenke"' in side:
+        # Gjennomgangen av 8.38 (TH10): demoen har full liste, så lenken står;
+        # fra Min liste og fra oversikten.
+        for fra, start, slutt in (
+            ("%2Fmin-liste%3Fvis%3Dalle", "/min-liste", "#din-egen-liste"),
+            ("%2F", "/", "#dine-egne-aksjer"),
+        ):
+            side = request.getfixturevalue("klient").get(f"/folg?fra={fra}").data.decode("utf-8")
+            assert 'class="full-lenke"' in side, fra
             lenke = side.split('class="full-lenke"><a href="', 1)[1].split('"', 1)[0]
-            assert lenke.startswith("/min-liste") and lenke.endswith("#din-egen-liste")
+            assert lenke.startswith(start) and lenke.endswith(slutt), lenke
 
 
 class TestInnstillinger:
@@ -395,8 +439,10 @@ class TestInnstillinger:
         assert "sin egen bryter" not in side
 
     def test_paastandene_stemmer(self, request):
-        """Ville feilet hvis Hjelp av ikke fjernet «?» og «Omvisning», eller
-        bryteren ved en KI-tekst ikke var det samme valget (AK15)."""
+        """Ville feilet hvis Hjelp av ikke fjernet «?» og «Omvisning» (AK15).
+        Gjennomgangen av 8.38 (TH17): at bryteren ved en KI-tekst er det samme
+        valget, prøves i test_innstillinger_ki.py, og at Notater av sletter
+        ingenting, i test_notater.py."""
         k = request.getfixturevalue("klient")
         k.post("/innstillinger", data={"navn": "vis_hjelp", "til": "av"})
         side = _side(k, "/")
@@ -447,10 +493,11 @@ class TestStripaOgOppdatert:
 
 
 class TestOversikten:
-    @pytest.mark.parametrize("versjon", ["klient", "ekte"])
-    def test_den_gule_boksen(self, request, versjon):
+    def test_den_gule_boksen(self):
         """Ville feilet med «Eksempeltall:» i boksen eller ulik tekst i de to
-        versjonene (AK20)."""
+        versjonene (AK20). Leser malen; den ferdige teksten med en ventende
+        endring prøves i test_funnene_8_23.py (demoen) og
+        test_vis_meg_rundt_8_26.py (den ekte), gjennomgangen av 8.38 (TH9)."""
         malen = (ROT / "src" / "templates" / "index.html").read_text(encoding="utf-8")
         boksen = malen.split('<p class="venter-melding" role="status">', 1)[1].split("</p>", 1)[0]
         assert "Eksempeltall" not in boksen
@@ -487,13 +534,21 @@ class TestAksjesiden:
         )
         assert "kl. 22" not in linja
 
-    @pytest.mark.parametrize("versjon", ["klient", "ekte"])
+    @pytest.mark.parametrize("versjon", ["klient"])
     def test_u147_perioden_og_datoen_i_to_linjer(self, request, versjon):
         """Ville feilet hvis «6 mnd» og datoen sto i samme linje i
-        overskriften over grafen (AK13)."""
-        side = _side(request.getfixturevalue(versjon), "/aksje/BRFE" if versjon == "klient" else _ekte_aksje())
-        if 'class="grafdato"' in side:
-            assert re.search(r"fram til<span class=\"grafdato\"> \w+dag \d\d\.\d\d", side)
+        overskriften over grafen (AK13). Gjennomgangen av 8.38 (TH10): i
+        demoen; i den ekte versjonen har testbasen for kort kursserie til
+        overskriften med datoen, og test_app.py
+        prøver den der (test_velg_dag_uten_vurdering_viser_ikke_vurdert)."""
+        k = request.getfixturevalue(versjon)
+        adresse = "/aksje/BRFE" if versjon == "klient" else _ekte_aksje()
+        # Gjennomgangen av 8.38 (TH10): datoen står med en valgt dag, og må stå,
+        # ellers sjekker testen ingenting.
+        dag = re.search(r'id="velg-dag"[^>]*max="(\d{4}-\d{2}-\d{2})"', _side(k, adresse)).group(1)
+        side = _side(k, f"{adresse}?periode=velg&dag={dag}")
+        assert 'class="grafdato"' in side
+        assert re.search(r"fram til<span class=\"grafdato\"> \w+dag \d\d\.\d\d", side)
 
 
 class TestHjelpen:
@@ -508,10 +563,13 @@ class TestHjelpen:
         """Ville feilet med datoen skrevet inn (AK51, spørsmål 36)."""
         from pathlib import PurePath
 
+        import boerslista
         import omsetning
 
         assert ht.hjelpetekster()["boerslista"].tekst.startswith("Lista over Oslo Børs er fra 22.10.2026.")
-        monkeypatch.setattr(omsetning, "LISTEFIL", PurePath("data/proever/symbolliste-OL-2027-01-15.json"))
+        # Svaret på S1: fila står i boerslista.py, og omsetning.py bruker den samme.
+        assert omsetning.LISTEFIL is boerslista.LISTEFIL
+        monkeypatch.setattr(boerslista, "LISTEFIL", PurePath("data/proever/symbolliste-OL-2027-01-15.json"))
         assert "15.01.2027" in ht.hjelpetekster()["boerslista"].tekst
 
     def test_les_boerslista_bruker_samme_fil(self):
@@ -566,3 +624,92 @@ class TestHjelpen:
         assert "fra forrige dag med kurs" in t["endring"].tekst
         assert "fra forrige dag med kurs" in t["boersometer_endring"].tekst
         assert "børsdagen før" not in t["boersometer_endring"].tekst
+
+
+# Gjennomgangen av 8.38 (09.12–10.12), de lave funnene i PR 4, bygget etter den
+# stående regelen 08.12 kl. 21:43.
+def _hjelp_md() -> str:
+    return (ROT / "docs" / "hjelp.md").read_text(encoding="utf-8")
+
+
+def _avsnittet(tekst: str, overskrift: str) -> str:
+    return tekst.split(overskrift, 1)[1].split("\n### ", 1)[0]
+
+
+class TestGjennomgangenPr4:
+    def test_hjelp_md_om_vinduet_ved_oppdatert(self):
+        """BL4: ville feilet med at «?» ved «Oppdatert» sier at aksjen er tatt
+        inn, eller at «?» sier at appen slutter å følge den; vinduet sier bare
+        hva «Ingen kurser ennå» betyr."""
+        hjelp = _hjelp_md()
+        assert "«?» ved «Oppdatert» og siden for aksjen sier" not in hjelp
+        assert "«?» sier som før at appen slutter å følge den" not in hjelp
+        assert "«?» ved «Oppdatert» sier kort hva «Ingen kurser ennå» betyr." in hjelp
+        assert "appen slutter å følge den hvis det gjentar seg" in hjelp
+
+    def test_raden_uten_kurser_har_lenken(self):
+        """TH16 og AKF15: ville feilet uten at hjelpen sier at raden uten kurser
+        har navnet som lenke til aksjesiden, som uten_data sa før (regel 13).
+        Statusen under «Dine egne aksjer» står alt i hjelpen."""
+        hjelp = _hjelp_md()
+        assert "står nederst med «–», «ingen kurser ennå» og navnet som lenke til aksjesiden" in hjelp
+        assert "«Tatt inn. Kursene kommer ved hentingen i morgen etter kl. 22.»" in hjelp
+
+    def test_endringen_med_samme_ord_i_hjelp_md(self):
+        """AKF14: ville feilet med «fra børsdagen før» om endringen i
+        børsometeret, mens hjelpen i appen sier «fra forrige dag med kurs»
+        (spørsmål 41)."""
+        delen = _avsnittet(_hjelp_md(), "### Hva viser børsometeret?")
+        assert "fra børsdagen før" not in delen and "endringen fra forrige dag med kurs" in delen
+
+    def test_grensen_i_foelg_en_aksje_fra_parametrene(self, monkeypatch):
+        """AKF11 og ECH14 (grensen): ville feilet med 32 skrevet inn i
+        hjelpen på «Følg en aksje»."""
+        import valg
+
+        monkeypatch.setattr(valg, "GRENSE_MNOK", 40.0)
+        assert "Under 40 MNOK om dagen merkes «Utenfor målingen»." in ht.hjelpetekster()["foelg_en_aksje"].tekst
+
+    @pytest.mark.parametrize("versjon", ["klient", "ekte"])
+    def test_signalet_viser_hvor(self, request, versjon):
+        """ECH13: ville feilet med «Det viser hvor …», der «Det» ikke viser til
+        noe etter at setningen om hva appen gjør, ble flyttet opp (U134)."""
+        side = _side(request.getfixturevalue(versjon), "/")
+        assert "Signalet viser hvor du kan se nærmere, ikke hva du bør kjøpe eller selge." in side
+        assert "Det viser hvor du kan se nærmere" not in side
+
+    def test_ak6_og_ak52_i_dokumentene(self):
+        """TH14: dokumenttestene spesifikasjonen lover for AK6 og AK52."""
+        spec = (ROT / "_bmad-output" / "implementation-artifacts").glob("spec-8-0-*.md")
+        tekst = next(spec).read_text(encoding="utf-8")
+        assert "*Endret 2026-12-09 (story 8.38, AK6, svar 3 07.12 kl. 16:14):*" in tekst
+        prd = next((ROT / "_bmad-output" / "planning-artifacts" / "prds").glob("*/prd.md")).read_text(encoding="utf-8")
+        assert "«Oppdatert …» i stripa bruker fortsatt det eldste tidspunktet blant aksjene." in prd
+        ux = (ROT / "docs" / "ux-logg.md").read_text(encoding="utf-8")
+        rad = next(linje for linje in ux.splitlines() if linje.startswith("| U156 |"))
+        assert "Lista over Oslo Børs oppdateres ikke av seg selv" in rad and "AK51, AK52" in rad
+
+
+# Gruppens svar 10.12 kl. 00:05 på S1–S16 (rådet anbefalte det), funnene i PR 4.
+class TestSvarenePr4:
+    @pytest.mark.parametrize("versjon", ["klient", "ekte"])
+    def test_s12_en_knapp_med_0_er_graa_og_har_grunnen(self, request, versjon, monkeypatch):
+        """S12 (TH2): med grensen over alle aksjene har «Over …» ingen aksjer.
+        Ville feilet hvis knappen med 0 kunne trykkes, ikke var grå, eller
+        lista ikke sa hvorfor den er tom når knappen er valgt (AK10)."""
+        import app as app_modul
+        import valg
+
+        monkeypatch.setattr(valg, "GRENSE_MNOK", 10**9)
+        k = request.getfixturevalue(versjon)
+        side = _side(k, "/folg")
+        feltet = side.split('<fieldset class="omsetningsfilter">', 1)[1].split("</fieldset>", 1)[0]
+        over = re.search(
+            r'<label class="valgbrikke([^"]*)" data-antall="(\d+)"><input type="radio" name="omsetning" value="over"([^>]*)>',
+            feltet,
+        )
+        assert over and over[2] == "0" and "tom" in over[1].split() and "disabled" in over[3], feltet
+        valgt = _side(k, "/folg?omsetning=over")
+        ingen = re.search(r'<p class="ingen" id="ingen-treff"([^>]*)><span class="grunn">([^<]*)</span>', valgt)
+        assert ingen and "hidden" not in ingen[1], ingen
+        assert ingen[2].replace("&#171;", "«").replace("&#187;", "»") == app_modul.tomme_grunner()["over"]
