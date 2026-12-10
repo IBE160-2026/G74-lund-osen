@@ -2500,6 +2500,8 @@ BILDENE_PAA_MOBIL = (
 # Story 8.38, PR 4: valg.py etter gruppens svar 10.12 kl. 11:40 på spørsmål 46, regnet ut på nytt
 # 10.12, uten nye bilder. Var 21a78dce..., eb79ccbd..., 0d840ca2..., fe0ad7b2..., b0a27e6d...,
 # 1890221d... og af298dfa....
+# Story 8.38, PR 4: innstillinger.html etter gruppens svar 10.12 kl. 11:40 på spørsmål 43, regnet ut
+# på nytt 10.12, uten nytt bilde. Var 28000677... for innstillinger-demo.png.
 AVTRYKK_BAK_DE_NYE_BILDENE = {
     "docs/appen/folg-en-aksje-demo.png": "90c541003e11457dd41393a50c63c599e2aab7118016632a4a71814f282f067c",
     TOPPEN_AV_OVERSIKTEN: "fc7f5fd491e07c1506a4cc6fcc205361820e3e7c1a5d02ea3d5f0416455f686d",
@@ -2514,7 +2516,7 @@ AVTRYKK_BAK_DE_NYE_BILDENE = {
     "docs/appen/mobil/notatene-brfe-390-demo.png": "54ef9535e5e00301cfab3ba6d71df34716dfe801ca9ef072375e743823b26b62",
     "docs/appen/notatene-brfe-demo.png": "54ef9535e5e00301cfab3ba6d71df34716dfe801ca9ef072375e743823b26b62",
     "docs/appen/notatene-min-liste-demo.png": "c12868d7f36668d5da9153b14cc5a4af2de05d185842632e0e959faa6522e395",
-    "docs/appen/innstillinger-demo.png": "28000677c74e024c9cc31dd252aa435d8db1ad0bdee22218f135f25859654feb",
+    "docs/appen/innstillinger-demo.png": "495b2ddfa21230f9770d80cc2297467081deda8049f6d9a3b09ad24942c5ae6c",
     # Story 3.3k: de to nye bildene.
     "docs/appen/notatpanelet-demo.png": "c12868d7f36668d5da9153b14cc5a4af2de05d185842632e0e959faa6522e395",
     "docs/appen/vis-meg-rundt-demo.png": "c12868d7f36668d5da9153b14cc5a4af2de05d185842632e0e959faa6522e395",

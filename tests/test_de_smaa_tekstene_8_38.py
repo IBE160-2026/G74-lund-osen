@@ -764,3 +764,21 @@ class TestSvaret10_12:
             assert "mindre sikkert" not in (ROT / fil).read_text(encoding="utf-8"), fil
         hjelp = " ".join((ROT / "docs" / "hjelp.md").read_text(encoding="utf-8").split())
         assert f"viser «{valg.UTENFOR_FORKLART}»" in hjelp
+
+    @pytest.mark.parametrize("versjon", ["klient", "ekte"])
+    def test_43_ki_teksten_i_demoen(self, request, versjon):
+        """Spørsmål 43 (AKF9): ville feilet hvis KI-teksten på Innstillinger i
+        demoen ikke sa at noen tekster er skrevet for hånd, eller hvis den
+        ekte versjonen sa det."""
+        side = _side(request.getfixturevalue(versjon), "/innstillinger").replace("&#171;", "«").replace("&#187;", "»")
+        tekst = (
+            "Korte tekster om dagen og om hver aksje, skrevet av en språkmodell ut fra appens tall og sjekket før de "
+            "vises. Merket «Laget av KI». Av skjuler alle. Bryteren ved hver tekst er det samme valget."
+        )
+        demo = " I demoen er noen skrevet for hånd, og merket slik."
+        if versjon == "klient":
+            assert f"<p>{tekst}{demo}</p>" in side
+        else:
+            assert f"<p>{tekst}</p>" in side and "skrevet for hånd" not in side
+        hjelp = " ".join((ROT / "docs" / "hjelp.md").read_text(encoding="utf-8").split())
+        assert f"i demoen slutter teksten med «{demo.strip()}»" in hjelp
