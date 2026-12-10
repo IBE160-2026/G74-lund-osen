@@ -107,12 +107,10 @@ def utenfor_maalingen(median_nok: float | None) -> bool:
 
 
 # Story 8.38 (AK8, U141, del 1): forklaringen ved merket på «Følg en aksje».
-# Gruppens svar 10.12 kl. 11:40 på spørsmål 46 (BL11): slutten er «så grensene
-# er ikke prøvd ut på så lite handel», som den gamle raden i steg 28.
-UTENFOR_FORKLART = (
-    "Kan følges. Grensene i sjekkene er ikke målt på aksjer som omsettes så lite, "
-    "så grensene er ikke prøvd ut på så lite handel."
-)
+# Gruppens svar 10.12 kl. 11:40 på spørsmål 46 (BL11) og kl. 15:36: teksten er
+# gruppens ordrett. Grensene er målt på aksjene over GRENSE_MNOK (prd.md §3,
+# designregler.md), så de er satt ut fra aksjer som handles mer.
+UTENFOR_FORKLART = "Kan følges, men grensene i sjekkene er satt ut fra aksjer som handles mer."
 
 
 def omsetningslinje(grense: float | None = None) -> str:

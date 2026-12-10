@@ -402,14 +402,11 @@ class TestFoelgSiden:
         title, som ikke virker ved trykk (AK8, U141). Gjennomgangen av 8.38
         (TH8): grensen settes over alle aksjene, så de målte står under den i
         begge versjonene, og teksten er gruppens ordrett. Gruppens svar 10.12
-        kl. 11:40 på spørsmål 46 (BL11): slutten er «så grensene er ikke prøvd
-        ut på så lite handel»."""
+        kl. 11:40 på spørsmål 46 (BL11) og kl. 15:36: teksten er gruppens
+        ordrett."""
         import valg
 
-        assert valg.UTENFOR_FORKLART == (
-            "Kan følges. Grensene i sjekkene er ikke målt på aksjer som omsettes så lite, "
-            "så grensene er ikke prøvd ut på så lite handel."
-        )
+        assert valg.UTENFOR_FORKLART == "Kan følges, men grensene i sjekkene er satt ut fra aksjer som handles mer."
         monkeypatch = request.getfixturevalue("monkeypatch")
         monkeypatch.setattr(valg, "GRENSE_MNOK", 10**9)
         k = request.getfixturevalue(versjon)
@@ -756,12 +753,17 @@ class TestSvaret10_12:
     def test_46_ikke_mindre_sikkert(self):
         """Spørsmål 46 (BL11): ville feilet med «så signalet er mindre
         sikkert», som kan leses som at signalet ellers er sikkert, i
-        forklaringen ved merket eller i hjelpen som siterer den."""
+        forklaringen ved merket eller i hjelpen som siterer den. Gruppens svar
+        10.12 kl. 15:36: forklaringen er «Kan følges, men grensene i sjekkene er
+        satt ut fra aksjer som handles mer.», og den eldre setningen står ikke
+        igjen."""
         import valg
 
-        assert valg.UTENFOR_FORKLART.endswith(", så grensene er ikke prøvd ut på så lite handel.")
+        assert valg.UTENFOR_FORKLART == "Kan følges, men grensene i sjekkene er satt ut fra aksjer som handles mer."
         for fil in ("src/valg.py", "docs/hjelp.md"):
-            assert "mindre sikkert" not in (ROT / fil).read_text(encoding="utf-8"), fil
+            tekst = (ROT / fil).read_text(encoding="utf-8")
+            assert "mindre sikkert" not in tekst and "prøvd ut på så lite handel" not in tekst, fil
+            assert "ikke målt på aksjer som omsettes så lite" not in tekst, fil
         hjelp = " ".join((ROT / "docs" / "hjelp.md").read_text(encoding="utf-8").split())
         assert f"viser «{valg.UTENFOR_FORKLART}»" in hjelp
 
