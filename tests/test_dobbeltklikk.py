@@ -216,6 +216,31 @@ def test_vinduet_sier_hvor_noekkelen_staar_og_hvordan_den_limes_inn(navn):
         assert "På Windows vises den som stjerner" in tekst
 
 
+def _svaret_i_hjelpen(overskrift: str) -> str:
+    hjelp = (ROT / "docs" / "hjelp.md").read_text(encoding="utf-8")
+    return hjelp.split(f"### {overskrift}\n", 1)[1].split("\n### ", 1)[0]
+
+
+def test_hjelpen_sier_at_hent_gemma_kan_proeves_igjen():
+    """Story 9.34 (gruppens svar 09.12 kl. 21:08 og 22:47, steg 2;
+    gjennomgangen, TH1): setningen står i hjelpen, ikke bare i README-en.
+    Ville feilet hvis den ble slettet fra svaret."""
+    svaret = _svaret_i_hjelpen("Vinduet spør om KI-teksten første gang.")
+    assert "Feiler «Hent Gemma», prøv en gang til." in svaret
+
+
+def test_hjelpen_og_installasjonen_forklarer_merket():
+    """Story 9.34 (gjennomgangen, BL5, ECH5 og AKF7): hjelpen forklarer linja
+    om at språkmodellen er klar, og både hjelpen og installasjonen sier at
+    fila kan slettes når modellen er fjernet. Ville feilet uten svaret eller
+    uten setningen i installasjonen."""
+    svaret = _svaret_i_hjelpen("Det står at språkmodellen er klar.")
+    assert "`data\\ki-modell-klar`" in svaret and "sletter du fila" in svaret
+    assert "bare for inneværende børsdag" in svaret and "`OSE_KI_TJENESTE=av`" in svaret
+    tekst = installasjonen()
+    assert "`data\\ki-modell-klar`" in tekst and "Er modellen fjernet etterpå, slett fila." in tekst
+
+
 def test_noekkelen_skrives_bare_til_env():
     """Ville feilet hvis noekkelen ble skrevet til en annen fil enn .env."""
     ps1 = "\n".join(_kode(PS1))

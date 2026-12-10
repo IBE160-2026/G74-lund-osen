@@ -303,6 +303,10 @@ Den ekte versjonen spør første gang, etter nøkkelen, hvem som skal skrive KI-
 
 Da finnes ingen KI-tekst for siste børsdag i basen, fordi ingen modell svarte da kursene ble hentet, eller KI-teksten var av. For en eldre dag står grunnen som før, fordi teksten bare kan lages for inneværende børsdag. Hentingen sa hvorfor i én linje. Lenken «Slik slår du den på» går til [installasjonen](installasjon.md#ki-teksten). En tekst som kontrollen stoppet, har en annen linje, som sier hvorfor.
 
+### Det står at språkmodellen er klar.
+
+Vinduet har hentet Gemma, funnet modellen i Ollama eller lagret din egen nøkkel, og har skrevet det i `data\ki-modell-klar`. KI-teksten lages bare for inneværende børsdag, av en henting etter kl. 22. Står `OSE_KI_TJENESTE=av` i `.env`, står lenken «Slik slår du den på» i stedet. Er modellen fjernet etterpå, sletter du fila, så kommer lenken tilbake.
+
 ## Når appen kjører, eller ikke
 
 ### Siden åpnes ikke.
