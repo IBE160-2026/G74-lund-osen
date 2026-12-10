@@ -1482,7 +1482,9 @@ HOEYDE_PAA_BILDET = 1939
 # Story 8.38, PR 3: ki_oppsett.py, app.py og index.html etter gruppens svar 10.12 kl. 11:40 på
 # spørsmål 45. Var ed8dfd13.... Regnet ut på nytt 10.12, uten nye bilder.
 # Linjene om spørsmål 45 og 46 over er flettet inn i PR 4 10.12. Var 730e9c17... i PR 4.
-AVTRYKK_BAK_BILDET = "21a78dceb9ff057b427b4c5f5108bd8c3d2427b79a5af2325e0e06e9c4e85d44"
+# Story 8.38, PR 4: valg.py etter gruppens svar 10.12 kl. 11:40 på spørsmål 46. Var 21a78dce....
+# Regnet ut på nytt 10.12, uten nye bilder.
+AVTRYKK_BAK_BILDET = "fc7f5fd491e07c1506a4cc6fcc205361820e3e7c1a5d02ea3d5f0416455f686d"
 SLIK_TAS_BILDET = (
     "Oversikten er endret, så skjermbildet viser noe annet enn demoen. Ta "
     f"{SKJERMBILDET} på nytt etter «Bildet» i spesifikasjonen 3.3b: demobasen i en "
@@ -2044,7 +2046,8 @@ HOEYDE_PAA_AKSJESIDEN = 2258
 # PR 3. Var 7af39df6....
 # Story 8.38, PR 3: app.py etter gruppens svar 10.12 kl. 11:40 på spørsmål 45. Var 8a7d94d6....
 # Linjene om spørsmål 45 og 46 over er flettet inn i PR 4 10.12. Var 548a3c72... i PR 4.
-AVTRYKK_BAK_AKSJESIDEN = "eb79ccbd8328fa0ebf303783722a7d5cb14b6a12b1ae8e9e22386c75de701138"
+# Story 8.38, PR 4: valg.py etter gruppens svar 10.12 kl. 11:40 på spørsmål 46. Var eb79ccbd....
+AVTRYKK_BAK_AKSJESIDEN = "54ef9535e5e00301cfab3ba6d71df34716dfe801ca9ef072375e743823b26b62"
 SLIK_TAS_AKSJESIDEN = (
     "Aksjesiden er endret, så bildet av den viser noe annet enn demoen. Ta "
     f"{AKSJESIDEBILDET} på nytt med fremgangsmåten i spesifikasjonen 3.3b, mot /aksje/BRFE: "
@@ -2494,27 +2497,30 @@ BILDENE_PAA_MOBIL = (
 # a631f2b8..., e09ffa16..., 0bfdb267..., 17382941..., 1c81150f... og 13c6d71f....
 # Linjene om spørsmål 45 og 46 over er flettet inn i PR 4 10.12. Var 730e9c17..., 548a3c72..., 931848cd...,
 # 5d1f243d..., 56d3dbe4..., 4cdd25ab..., 7b117a4f... og dcea4bb0... i PR 4.
+# Story 8.38, PR 4: valg.py etter gruppens svar 10.12 kl. 11:40 på spørsmål 46, regnet ut på nytt
+# 10.12, uten nye bilder. Var 21a78dce..., eb79ccbd..., 0d840ca2..., fe0ad7b2..., b0a27e6d...,
+# 1890221d... og af298dfa....
 AVTRYKK_BAK_DE_NYE_BILDENE = {
-    "docs/appen/folg-en-aksje-demo.png": "b0a27e6d82545c5226fa5feaacbe28b546ee7098ff49c595406855a408dab8e6",
-    TOPPEN_AV_OVERSIKTEN: "21a78dceb9ff057b427b4c5f5108bd8c3d2427b79a5af2325e0e06e9c4e85d44",
-    "docs/appen/boersometeret-demo.png": "0d840ca215e2070977129be9a8359ac8c47d05d642645f7f423c5b86c6eac92d",
-    "docs/appen/min-liste-demo.png": "fe0ad7b2e276a3157f1f829a8d450fa295b5b26fbd688ce033061a47b31928f3",
-    "docs/appen/mobil/oversikten-390-demo.png": "21a78dceb9ff057b427b4c5f5108bd8c3d2427b79a5af2325e0e06e9c4e85d44",
-    "docs/appen/mobil/boersometeret-390-demo.png": "0d840ca215e2070977129be9a8359ac8c47d05d642645f7f423c5b86c6eac92d",
-    "docs/appen/din-egen-liste-demo.png": "fe0ad7b2e276a3157f1f829a8d450fa295b5b26fbd688ce033061a47b31928f3",
+    "docs/appen/folg-en-aksje-demo.png": "90c541003e11457dd41393a50c63c599e2aab7118016632a4a71814f282f067c",
+    TOPPEN_AV_OVERSIKTEN: "fc7f5fd491e07c1506a4cc6fcc205361820e3e7c1a5d02ea3d5f0416455f686d",
+    "docs/appen/boersometeret-demo.png": "fd5681d5c9b44e130ee503aff809586d79ffa078b5644c04d6cbca224a6383f3",
+    "docs/appen/min-liste-demo.png": "c12868d7f36668d5da9153b14cc5a4af2de05d185842632e0e959faa6522e395",
+    "docs/appen/mobil/oversikten-390-demo.png": "fc7f5fd491e07c1506a4cc6fcc205361820e3e7c1a5d02ea3d5f0416455f686d",
+    "docs/appen/mobil/boersometeret-390-demo.png": "fd5681d5c9b44e130ee503aff809586d79ffa078b5644c04d6cbca224a6383f3",
+    "docs/appen/din-egen-liste-demo.png": "c12868d7f36668d5da9153b14cc5a4af2de05d185842632e0e959faa6522e395",
     "docs/appen/investorsiden-brfe-demo.png": "6f578427882867c45414ebac09f81cd62a6e970633c7f285c4d95945e67e8aea",
     "docs/appen/mobil/investorsiden-brfe-390-demo.png": "6f578427882867c45414ebac09f81cd62a6e970633c7f285c4d95945e67e8aea",
-    "docs/appen/mobil/folg-en-aksje-390-demo.png": "b0a27e6d82545c5226fa5feaacbe28b546ee7098ff49c595406855a408dab8e6",
-    "docs/appen/mobil/notatene-brfe-390-demo.png": "eb79ccbd8328fa0ebf303783722a7d5cb14b6a12b1ae8e9e22386c75de701138",
-    "docs/appen/notatene-brfe-demo.png": "eb79ccbd8328fa0ebf303783722a7d5cb14b6a12b1ae8e9e22386c75de701138",
-    "docs/appen/notatene-min-liste-demo.png": "fe0ad7b2e276a3157f1f829a8d450fa295b5b26fbd688ce033061a47b31928f3",
-    "docs/appen/innstillinger-demo.png": "1890221de29990085e9635f0602b106916eb77e3b2c7496db29f90d35ea4c155",
+    "docs/appen/mobil/folg-en-aksje-390-demo.png": "90c541003e11457dd41393a50c63c599e2aab7118016632a4a71814f282f067c",
+    "docs/appen/mobil/notatene-brfe-390-demo.png": "54ef9535e5e00301cfab3ba6d71df34716dfe801ca9ef072375e743823b26b62",
+    "docs/appen/notatene-brfe-demo.png": "54ef9535e5e00301cfab3ba6d71df34716dfe801ca9ef072375e743823b26b62",
+    "docs/appen/notatene-min-liste-demo.png": "c12868d7f36668d5da9153b14cc5a4af2de05d185842632e0e959faa6522e395",
+    "docs/appen/innstillinger-demo.png": "28000677c74e024c9cc31dd252aa435d8db1ad0bdee22218f135f25859654feb",
     # Story 3.3k: de to nye bildene.
-    "docs/appen/notatpanelet-demo.png": "fe0ad7b2e276a3157f1f829a8d450fa295b5b26fbd688ce033061a47b31928f3",
-    "docs/appen/vis-meg-rundt-demo.png": "fe0ad7b2e276a3157f1f829a8d450fa295b5b26fbd688ce033061a47b31928f3",
+    "docs/appen/notatpanelet-demo.png": "c12868d7f36668d5da9153b14cc5a4af2de05d185842632e0e959faa6522e395",
+    "docs/appen/vis-meg-rundt-demo.png": "c12868d7f36668d5da9153b14cc5a4af2de05d185842632e0e959faa6522e395",
     # Story 9.21 (gruppens svar 17.11 kl. 22:18): de to nye bildene.
-    "docs/appen/signalet-dag-for-dag-demo.png": "eb79ccbd8328fa0ebf303783722a7d5cb14b6a12b1ae8e9e22386c75de701138",
-    "docs/appen/slett-notatet-demo.png": "af298dfa311125c649e6deeed745240de9021ca241243aa8148ccd4c066b0a8a",
+    "docs/appen/signalet-dag-for-dag-demo.png": "54ef9535e5e00301cfab3ba6d71df34716dfe801ca9ef072375e743823b26b62",
+    "docs/appen/slett-notatet-demo.png": "647bad189fff52ca9d95004f9caa2bc208592242c3cc2670547a8e7703674ed8",
 }
 SLIK_TAS_DE_NYE_BILDENE = (
     "Siden bak {bildet} er endret, så bildet viser noe annet enn demoen. Ta det på nytt som "

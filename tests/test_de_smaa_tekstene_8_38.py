@@ -401,11 +401,14 @@ class TestFoelgSiden:
         """Ville feilet med merket uten forklaring, eller en forklaring bare i
         title, som ikke virker ved trykk (AK8, U141). Gjennomgangen av 8.38
         (TH8): grensen settes over alle aksjene, så de målte står under den i
-        begge versjonene, og teksten er gruppens ordrett."""
+        begge versjonene, og teksten er gruppens ordrett. Gruppens svar 10.12
+        kl. 11:40 på spørsmål 46 (BL11): slutten er «så grensene er ikke prøvd
+        ut på så lite handel»."""
         import valg
 
         assert valg.UTENFOR_FORKLART == (
-            "Kan følges. Grensene i sjekkene er ikke målt på aksjer som omsettes så lite, så signalet er mindre sikkert."
+            "Kan følges. Grensene i sjekkene er ikke målt på aksjer som omsettes så lite, "
+            "så grensene er ikke prøvd ut på så lite handel."
         )
         monkeypatch = request.getfixturevalue("monkeypatch")
         monkeypatch.setattr(valg, "GRENSE_MNOK", 10**9)
@@ -746,3 +749,18 @@ class TestSvarenePr4:
         ingen = re.search(r'<p class="ingen" id="ingen-treff"([^>]*)><span class="grunn">([^<]*)</span>', valgt)
         assert ingen and "hidden" not in ingen[1], ingen
         assert ingen[2].replace("&#171;", "«").replace("&#187;", "»") == app_modul.tomme_grunner()["over"]
+
+
+# Gruppens svar 10.12 kl. 11:40 på spørsmål 43–46 (rådet anbefalte det).
+class TestSvaret10_12:
+    def test_46_ikke_mindre_sikkert(self):
+        """Spørsmål 46 (BL11): ville feilet med «så signalet er mindre
+        sikkert», som kan leses som at signalet ellers er sikkert, i
+        forklaringen ved merket eller i hjelpen som siterer den."""
+        import valg
+
+        assert valg.UTENFOR_FORKLART.endswith(", så grensene er ikke prøvd ut på så lite handel.")
+        for fil in ("src/valg.py", "docs/hjelp.md"):
+            assert "mindre sikkert" not in (ROT / fil).read_text(encoding="utf-8"), fil
+        hjelp = " ".join((ROT / "docs" / "hjelp.md").read_text(encoding="utf-8").split())
+        assert f"viser «{valg.UTENFOR_FORKLART}»" in hjelp
