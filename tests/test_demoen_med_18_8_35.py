@@ -175,7 +175,13 @@ class TestKurseneOgIndeksen:
             if aksje.symbol == "MTFJ":
                 continue
             for r in demo.serie(nummer, aksje, dager):
-                h.update(f"{aksje.symbol};{r.dato};{r.slutt!r};{r.justert_slutt!r};{r.volum}\n".encode())
+                # Lagt til 2026-12-10 (story 8.39, spørsmål 2): sluttkursen før
+                # den oppdiktede justeringsdagen er høyere; her er den den
+                # justerte, så avtrykket viser at alt annet er som før.
+                slutt = r.slutt
+                if aksje.symbol == demo.JUSTERT_I_DEMOEN and r.dato < demo.JUSTERINGSDAG:
+                    slutt = r.justert_slutt
+                h.update(f"{aksje.symbol};{r.dato};{slutt!r};{r.justert_slutt!r};{r.volum}\n".encode())
         assert h.hexdigest() == SERIENE_FOER
 
     def test_demoindeksen_regnes_av_de_15(self, mal):
