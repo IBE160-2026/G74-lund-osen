@@ -810,6 +810,20 @@ class TestKIValgetEtterGjennomgangen:
         ut, _, _ = self._tilby(finnes, url, "1", winget=True, ollama_finnes=True, foer=foer)
         assert "FRIST 30" in ut.stdout and "FRIST 120" not in ut.stdout, ut.stdout + ut.stderr
 
+    def test_merket_naar_en_stoppet_ollama_startes_og_har_modellen(self, tmp_path, ollama):
+        """Story 9.34 (gjennomgangen, TH2): Ollama finnes, men svarer ikke før
+        den er startet, og har da modellen (ECH7). Ville feilet uten merket på
+        den veien, eller hvis vinduet spurte likevel."""
+        klasse, url = ollama
+        foer = (
+            "$script:kallPaaModellen = 0; "
+            "function Ki-HarModellen { $script:kallPaaModellen++; return ($script:kallPaaModellen -gt 1) }; "
+            "function Ki-StartOllama([string]$Ollama, [int]$Sekunder) { return $true };"
+        )
+        ut, rot, kall = self._tilby(tmp_path, url, "1", ollama_finnes=True, foer=foer)
+        assert SPOERSMAAL_KI not in ut.stdout and "appen starter" in ut.stdout, ut.stdout + ut.stderr
+        assert sorted(p.name for p in (rot / "data").iterdir()) == ["ki-modell-klar"]
+
     def test_uten_winget_aapnes_siden_i_nettleseren(self, tmp_path, ollama):
         """VG6. Ville feilet hvis siden der Ollama lastes ned, ikke ble åpnet."""
         klasse, url = ollama
