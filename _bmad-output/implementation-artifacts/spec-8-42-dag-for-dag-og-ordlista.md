@@ -2,7 +2,7 @@
 title: 'Story 8.42: Dag for dag, U144 og ordlista'
 type: 'feature'
 created: '2026-12-10'
-updated: '2026-12-10T21:32'
+updated: '2026-12-10T22:04'
 status: 'draft'
 route: 'dispatch'
 baseline_commit: '27694608'
@@ -566,6 +566,42 @@ Ingenting av det er rørt her.
    `docs/skjermene.md`, `docs/ux-logg.md`, `epics.md`, `sprint-status.yaml` og
    avtrykkene i `tests/test_docker.py`, som regnes ut på nytt etter at 8.39 er
    flettet inn.
+
+### Løst mot det 8.39 har gjort (10.12)
+
+8.42 er bygget oppå grenen for 8.39, flettet inn to ganger med merge, ikke
+rebase, fordi grenen er pushet: `cd4e2bfb` i `9b02b633` og `5a595247` (PR #214,
+ingen flere commits i kveld) i `7a637ff6`. Lest i `spec-8-39-kursgrafen.md`
+(«Det som ble gjort» og «Til gruppen før flettingen») og i koden på grenen.
+Kollisjonene er løst mot 8.39, ikke mot main:
+
+1. **Børsometer.** 8.39 har ny overskrift og linje under (`boersometer.py`,
+   `boersometer.html` 24–34) og la overskriften inn i første setning av
+   `boersometeret`. «Klikk på en rute» i `boersometeret` (O3), «Klikk» og
+   «mot medianen» i boksen (O19–O21), `boersometer_endring` (O5),
+   `boersometer_volum` (O6) og `perioden_boersometeret` (O14) var ikke rørt av
+   8.39, og er rettet her oppå 8.39 sin tekst. Linja ved en dag før signalet
+   står under periodevalget (AK5), etter beskjeden.
+2. **Forklaringene under kursgrafen (spørsmål 19).** **Ferdig i 8.39:**
+   navnet «{n}-dagers snitt (Trend)» i grafen og etiketten for skjermleseren
+   (O30), og den korte linja «Båndet og søylene viser Bevegelse og Interesse.»
+   (O31). Det som sto igjen, er «Mer om grafen» (O32: «sjekk 2 (Bevegelse)»,
+   «ett standardavvik», «medianvolumet», «sjekk 3 (Interesse)», «× medianen»),
+   steg 15 i omvisningen («snittet siste {n} dager», O29) og `docs/hjelp.md`
+   194 (O37). De er rettet her, med «det vanlige» som stemmer med svaret på
+   8.39 sp. 8, «Mørk strek: vanlig volum de 20 børsdagene før» (presiseringen
+   i svaret 10.12 kl. 20:05). Tallene står i `docs/hjelp.md`.
+3. **Graftittelen og periodevalget.** 8.39 flyttet ikke periodevalget. Linja
+   ved en dag før signalet står i linja øverst på aksjesiden (spørsmål 5),
+   ikke ved grafen.
+4. **Steg 15.** Bare «dager» → «børsdagene» i Trend-raden (O29); resten er
+   8.39 sitt og står.
+5. **`hjelpetekster.py`.** 8.39 tok setningen om T, B og I ut av `grafen` igjen
+   (`cfee6665`, 60 ord i vinduet), og rørte ikke `utbyttejustert`. 8.42 rører
+   ingen av dem.
+6. **Felles filer.** Avtrykkene er regnet ut på nytt oppå 8.39, med
+   historikklinjer «Story 8.42, …». `prd.md` og `prd-endringslogg.md` har 8.39
+   sine linjer først, og 8.42 sin under.
 
 ## Størrelsen og delingen
 
