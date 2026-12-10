@@ -1261,7 +1261,16 @@ def _alle_stegene(eksempel: Eksempel | None) -> list[dict]:
             handling="sorter",
             adresse=ADRESSE_SORTERT,
         ),
-        _steg(9, "oversikt", "Dagen med ord, av KI", anker=["#boersdagen-kort-fortalt"], adresse=ADRESSE_OVERSIKT),
+        # Story 8.38 (AK38, spørsmål 11): ringen tar med det nye oppsettet.
+        _steg(
+            9,
+            "oversikt",
+            "Dagen med ord, av KI",
+            # Gjennomgangen av 8.38 (ECH12): med KI-oppsettet ringes bare det, fordi
+            # hele delen er høyere enn plassen over boksen; uten oppsett hele delen.
+            anker=["#boersdagen-kort-fortalt:not(:has(.ki-oppsett))", "#boersdagen-kort-fortalt .ki-oppsett"],
+            adresse=ADRESSE_OVERSIKT,
+        ),
         _steg(10, "oversikt", "Hvilken dag vil du se?", anker=[".periodehode"], adresse=ADRESSE_OVERSIKT),
         _steg(
             11,
@@ -1288,7 +1297,9 @@ def _alle_stegene(eksempel: Eksempel | None) -> list[dict]:
             ringer=[".sjekkort .skala .prikk"],
         ),
         _steg(15, "aksje", "Kursgrafen: hva linjene betyr", anker=["main figure"]),
-        _steg(16, "aksje", "Signalet forklart, med og uten KI", anker=["#ki-teksten"]),
+        # Gjennomgangen av 8.38 (ECH12): ringen tar hele delen, som før; med bare
+        # oppsettet gikk den 5 px inn under boksen ved 1920 px, uten å være for høy.
+        _steg(16, "aksje", "Signalet forklart, med og uten KI", anker=["#ki-teksten", "#ki-teksten .ki-oppsett"]),
         _steg(
             17,
             "aksje",

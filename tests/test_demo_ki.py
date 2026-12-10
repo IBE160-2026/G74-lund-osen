@@ -348,7 +348,10 @@ class TestAksjesiden:
         for rad in radene:
             side = klient.get(f"/aksje/{rad.emne.symbol}").data.decode("utf-8")
             assert "Eksempeltall" in side
-            assert f'<p class="ki-tekst">{ki_tekst(rad.tekst)}</p>' in side, rad.emne.symbol
+            # Story 8.38 (AK36): som avsnitt eller som oppsett.
+            from ki_i_testene import viser_teksten
+
+            assert viser_teksten(side, rad.tekst), rad.emne.symbol
             if rad.modell == SKREVET_FOR_HAAND:
                 assert MERKE_FOR_HAAND in side and '<p class="modell">' not in side, rad.emne.symbol
                 assert '<p class="merke-ki">Laget av KI.' not in side, rad.emne.symbol
@@ -393,16 +396,56 @@ class TestAksjesiden:
         demo.lag_demobase(demo_sti(), skriv=lambda _: None)
         rad = next(r for r in radene if r.besto)
         adresse = f"/aksje/{rad.emne.symbol}"
-        tekst = f'<p class="ki-tekst">{ki_tekst(rad.tekst)}</p>'
+        # Story 8.38 (AK36): teksten som avsnitt eller som oppsett.
+        from ki_i_testene import viser_teksten
+
         paa = klient.get(adresse).data.decode("utf-8")
         # Story 8.2b, c (U33): bryteren, med «På» og «Av».
-        assert tekst in paa and 'role="switch" aria-checked="true"' in paa
+        assert viser_teksten(paa, rad.tekst) and 'role="switch" aria-checked="true"' in paa
         svar = klient.post("/ki", data={"til": "av", "tilbake": adresse})
         assert svar.status_code == 303
         av = klient.get(adresse).data.decode("utf-8")
-        assert tekst not in av and 'role="switch" aria-checked="false"' in av
+        assert not viser_teksten(av, rad.tekst) and 'role="switch" aria-checked="false"' in av
         klient.post("/ki", data={"til": "paa", "tilbake": adresse})
-        assert tekst in klient.get(adresse).data.decode("utf-8")
+        assert viser_teksten(klient.get(adresse).data.decode("utf-8"), rad.tekst)
+
+    def test_s16_markupen_i_oppsettet_er_som_i_teksten(self, klient, radene):
+        """Gruppens svar på S16 (TH7, 10.12 kl. 00:05): for hver tekst som står
+        som oppsett, har tallene prikket strek og navnene på sjekkene er fete,
+        like mange som i teksten før (ki_tekst), og ordene er de samme (AK37).
+        Ville feilet hvis en linje i oppsettet mistet prikkede_tall."""
+        from ki_i_testene import ki_blokken
+        from ki_oppsett import (
+            HOVEDINDEKSEN_OVERSKRIFT,
+            RETNINGEN_OVERSKRIFT,
+            SISTE_20_OVERSKRIFT,
+            SJEKKENE_OVERSKRIFT,
+            aksjens_oppsett,
+        )
+
+        demo.lag_demobase(demo_sti(), skriv=lambda _: None)
+        sett_opp = 0
+        for rad in radene:
+            if aksjens_oppsett(rad.tekst) is None:
+                continue
+            side = klient.get(f"/aksje/{rad.emne.symbol}").data.decode("utf-8")
+            blokk = ki_blokken(side)
+            assert blokk and blokk.startswith('<div class="ki-oppsett">'), rad.emne.symbol
+            foer = str(ki_tekst(rad.tekst))
+            assert blokk.count('<span class="tall">') == foer.count('<span class="tall">'), rad.emne.symbol
+            assert blokk.count("<strong>") == foer.count("<strong>"), rad.emne.symbol
+            uten = re.sub(r"<h3[^>]*>.*?</h3>", "", blokk)
+            for navn in (SJEKKENE_OVERSKRIFT, RETNINGEN_OVERSKRIFT, SISTE_20_OVERSKRIFT, HOVEDINDEKSEN_OVERSKRIFT):
+                assert f">{navn}</h3>" not in uten
+            ord_ = lambda t: sorted(
+                w for w in re.findall(r"[\wæøåÆØÅ]+", re.sub(r"<[^>]+>", " ", t).lower()) if w != "og"
+            )  # noqa: E731
+            # Hvert ord i teksten står i oppsettet; merkene (brikkene og pillene) kommer i tillegg.
+            from collections import Counter
+
+            assert not (Counter(ord_(rad.tekst)) - Counter(ord_(uten))), rad.emne.symbol
+            sett_opp += 1
+        assert sett_opp > 0
 
     def test_setningen_om_samme_dag_er_regnet_som_grunnlaget(self, klient, radene, dagene):
         """Story 10.2i, gruppens svar 5.11 kl. 19:13: setningen om samme dag

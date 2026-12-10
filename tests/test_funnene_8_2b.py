@@ -364,7 +364,9 @@ def test_bryteren_staar_i_rammen_som_en_bryter(klient):
                 continue
             assert farge not in regel, (farge, regel)
     assert "var(--oransje)" in _regel(paa)
-    assert "border-radius: 16px" in _regel(".ki") and "font-size: 17px" in _regel(".ki p.ki-tekst")
+    assert "border-radius: 16px" in _regel(".ki") and "font-size: 17px" in _regel(
+        ".ki .ki-tekst"
+    )  # Gjennomgangen av 8.38 (ECH4): uten p
 
 
 def test_med_ki_av_staar_bare_bryteren(klient):

@@ -2,7 +2,7 @@
 title: "PRD — OSE Signal"
 status: aktiv
 created: 2026-09-20
-updated: 2026-12-10T15:32
+updated: 2026-12-10T15:34
 ---
 
 # PRD — OSE Signal
@@ -1634,6 +1634,13 @@ Grunnlaget har ingen prosenter. Teksten lages én gang i hentingen, med ett
 kall til modellen per børsdag (NFR-02). Den logges som i FR-604 og FR-605, og den
 er merket med modellen. Kontrollen i FR-603 gjelder. Teksten vises bare når
 grunnlaget stemmer med det siden viser. Den gir ikke råd og spår ikke (NFR-06).
+
+Når hver setning er en av de faste formene, deler appen teksten i «Børsen»,
+«Skilte seg ut» og «Bransjene», med små overskrifter, og aksjene som skilte seg
+ut står én per linje med merkene fra tabellen. Det samme gjelder teksten om
+aksjen i FR-706 («Sjekkene», «Retningen», «De siste 20 børsdagene» og
+«Hovedindeksen») og linja appen skriver om Min liste. Ordene er de samme,
+utenom «1 annen» for «1 andre». Ellers vises teksten som én tekst.
 
 *Konsekvenser:*
 - Teksten om dagen har én rad i loggen per børsdag.

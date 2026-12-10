@@ -769,7 +769,9 @@ a.tilbake:focus-visible { outline: 3px solid var(--blekk); outline-offset: 2px; 
                                    gap: 8px 16px; margin: 0 0 10px; }
 :where(.side-aksje) .ki h2 { margin: 0; font-size: 28px; }
 :where(.side-aksje) .ki .merke-ki { color: var(--dempet); font-size: 13.5px; margin: 0 0 10px; }
-:where(.side-aksje) .ki p.ki-tekst { margin: 0; font-size: 17px; line-height: 1.55; color: var(--tekst); }
+/* Gjennomgangen av 8.38 (BL7, ECH4): .ki-tekst uten p, så KI-oppsettet
+   (en div) har samme skrift som teksten. */
+:where(.side-aksje) .ki .ki-tekst { margin: 0; font-size: 17px; line-height: 1.55; color: var(--tekst); }
 :where(.side-aksje) .ki .tall { text-decoration: underline dotted currentColor; text-decoration-thickness: 1.5px;
                                 text-underline-offset: 3px; }
 :where(.side-aksje) .ki .uten { color: var(--dempet); margin: 0; }
@@ -777,7 +779,7 @@ a.tilbake:focus-visible { outline: 3px solid var(--blekk); outline-offset: 2px; 
    under teksten, og linja om grunnlaget nederst i rammen. */
 :where(.side-aksje) .ki p.modell { color: var(--dempet); font-size: 12.5px; margin: 8px 0 0; }
 :where(.side-aksje) .ki p.grunnlaget { color: var(--dempet); font-size: 13px; margin: 14px 0 0; padding: 12px 0 0; border-top: 1px solid var(--strek); }
-:where(.side-aksje) .ki p.ki-tekst strong { font-weight: 700; color: var(--blekk); }
+:where(.side-aksje) .ki .ki-tekst strong { font-weight: 700; color: var(--blekk); }
 /* Story 10.9, del C: appens setninger først i rammen, og KI-delen under en
    strek. */
 :where(.side-aksje) .ki p.dagene, :where(.side-aksje) .ki p.samme-dag { margin: 0 0 4px; font-size: 16px; line-height: 1.5; }
@@ -1559,14 +1561,15 @@ p.investorboble .skjult { position: absolute; width: 1px; height: 1px; overflow:
 :where(.side-oversikt) .boersdagen h2 { margin: 0; font-size: 24px; }
 :where(.side-oversikt) .boersdagen .merke-ki { color: var(--dempet); font-size: 13.5px; padding: 2px 10px; border: 1px solid var(--strek);
                                                border-radius: 999px; }
-:where(.side-oversikt) .boersdagen p.ki-tekst { margin: 0; font-size: 17px; line-height: 1.55; color: var(--tekst); }
+:where(.side-oversikt) .boersdagen .ki-tekst { margin: 0; font-size: 17px; line-height: 1.55; color: var(--tekst); }
 :where(.side-oversikt) .boersdagen .tall { text-decoration: underline dotted currentColor; text-decoration-thickness: 1.5px;
                                            text-underline-offset: 3px; }
 :where(.side-oversikt) .boersdagen p.modell { color: var(--dempet); font-size: 12.5px; margin: 8px 0 0; }
 :where(.side-oversikt) .boersdagen .uten { color: var(--dempet); margin: 0; }
 /* Story 10.10, spørsmål 10 (gjennomgangen, ECH3): linja om Min liste skrives av appen, med en strek over
    og merket «Skrevet av appen.» dempet, så den skiller seg fra KI-teksten. */
-:where(.side-oversikt) .boersdagen p.min-liste-linje { margin: 12px 0 0; padding-top: 10px; border-top: 1px solid var(--strek); }
+/* Svaret på S4 (ECH1, 10.12 kl. 00:05): også linja i KI-oppsettet, som er en <div>. */
+:where(.side-oversikt) .boersdagen .min-liste-linje { margin: 12px 0 0; padding-top: 10px; border-top: 1px solid var(--strek); }
 :where(.side-oversikt) .boersdagen .merke-app { color: var(--dempet); font-size: 12.5px; }
 
 /* Story 8.21 (gruppens svar 10.11 kl. 14:32): «Mine notater» under «Signalet
@@ -1836,6 +1839,22 @@ header.stripe button.sideknapp[hidden] { display: none; }
   header.stripe .sider { column-gap: 6px; }
   header.stripe .sideknapp { padding: 0 8px; }
 }
+
+/* Story 8.38 (AK33-AK37): KI-oppsettet. Små overskrifter som «Slik leser du
+   signalet», én linje per sjekk, retning eller aksje, med merkene fra
+   tabellen foran. */
+.ki-oppsett h3.ki-delnavn { font-family: "IBM Plex Sans", system-ui, sans-serif; font-size: 12.5px; font-weight: 700;
+                            text-transform: uppercase; letter-spacing: 0.07em; color: var(--dempet); margin: 12px 0 4px; }
+.ki-oppsett h3.ki-delnavn:first-of-type { margin-top: 4px; }
+.ki-oppsett ul.ki-linjer, .ki-oppsett ul.ki-aksjene, .ki-oppsett ul.ki-retningene,
+.min-liste-linje ul.ki-aksjene { list-style: none; margin: 0; padding: 0; }
+.ki-oppsett ul.ki-linjer > li { margin: 0 0 6px; }
+.ki-oppsett ul.ki-aksjene, .ki-oppsett ul.ki-retningene, .min-liste-linje ul.ki-aksjene { margin: 4px 0 0 0; }
+.ki-oppsett ul.ki-aksjene li, .ki-oppsett ul.ki-retningene li, .min-liste-linje ul.ki-aksjene li {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 2px 0; }
+.ki-oppsett .retningspille, .min-liste-linje .retningspille { height: 24px; padding: 0 8px; font-size: 12.5px; }
+.ki-oppsett .ki-merket { margin: 0 0 6px; color: var(--dempet); }
+.ki-oppsett .ki-slutt, .min-liste-linje .ki-slutt { display: block; }
 
 /* Story 8.38 (AK46): linja «Ingen notater … ennå.» er ikke bredere enn
    teksten, så ringen rundt den i steg 20 ikke går under boksen. */

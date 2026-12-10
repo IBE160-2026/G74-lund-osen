@@ -64,6 +64,44 @@ def test_steg_20_overskriften_over_ringen(klient, tmp_path, bredde, hoeyde):  # 
         assert _inne_i(r["uten"], ring), r
 
 
+# Gjennomgangen av 8.38 (ECH12): KI-oppsettet gjør delene i steg 9 og 16 høyere.
+OPPSETTET = """
+  window.dispatchEvent(new PageTransitionEvent("pageshow", {persisted: true}));
+  await vent(120);
+  const r = (el) => { if (!el) return null; const x = el.getBoundingClientRect(); return [x.top, x.bottom, x.left, x.right]; };
+  ferdig({
+    store: Array.from(document.querySelectorAll(".omvisning-ring.stor")).map(r),
+    oppsettet: r(document.querySelector(".ki-oppsett")),
+    boks: r(document.querySelector(".omvisning")),
+  });
+"""
+
+
+@pytest.mark.parametrize(("bredde", "hoeyde"), [(1366, 768), (390, 844)])
+@pytest.mark.parametrize(("nr", "oversikten"), [(9, True)])
+def test_ringen_rundt_ki_oppsettet(klient, tmp_path, bredde, hoeyde, nr, oversikten):  # noqa: F811
+    """ECH12: med KI-oppsettet rundet den store ringen i steg 9 hele delen og
+    gikk under boksen. Nå ringer den bare oppsettet. Ville feilet med ringen
+    rundt hele delen; går ringen under boksen, er det fordi oppsettet alene er
+    høyere enn plassen over boksen. Steg 16 ringer hele delen som før: med bare
+    oppsettet gikk ringen 5 px inn under boksen ved 1920 px (CI 10.12)."""
+    side = klient.get("/").data.decode("utf-8")
+    aksjen = dataene(side)["aksjen"]
+    adresse = "/" if oversikten else aksjen
+    html = side if oversikten else klient.get(aksjen).data.decode("utf-8")
+    i = next(j for j, s in enumerate(dataene(html)["steg"]) if s["nr"] == nr)
+    assert 'class="ki-oppsett"' in html
+    r = _kjoer(html, tmp_path, bredde, hoeyde, OPPSETTET, _foer(adresse, i, aksjen))
+    o, boks = r["oppsettet"], r["boks"]
+    assert len(r["store"]) == 1, r
+    ring = r["store"][0]
+    luft = 12
+    assert ring[0] >= o[0] - luft and ring[1] <= o[1] + luft, (nr, bredde, ring, o)
+    overlapp = ring[2] < boks[3] and ring[3] > boks[2] and ring[0] < boks[1] and ring[1] > boks[0]
+    # Som «hel» i test_ringene_og_knappene: en ring høyere enn plassen over boksen.
+    assert not overlapp or ring[1] - ring[0] > boks[0], (nr, bredde, hoeyde, ring, boks)
+
+
 # Gjennomgangen av 8.38 (09.12–10.12), de lave funnene i PR 2.
 STEG_27 = """
   await vent(80);

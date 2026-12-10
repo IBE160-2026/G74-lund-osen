@@ -200,6 +200,24 @@ class TestSiden:
         # Story 8.20a (del D): modellen i en liten linje under teksten.
         assert "Laget av KI." in html and '<p class="modell">Modell: gemma4:e4b, lokal</p>' in html
 
+    def test_s14_en_tekst_i_fast_form_staar_som_oppsett(self, klient, aksje):
+        """Gruppens svar på S14 (TH4 c, 10.12 kl. 00:05): en lagret tekst om
+        aksjen som består, og der hver setning er en fast form, står som
+        KI-oppsett i den ekte versjonen (AK36). Ville feilet hvis
+        aksjens_oppsett ga None for de faste formene."""
+        import json
+        from pathlib import Path
+
+        from ki_oppsett import aksjens_oppsett
+
+        radene = json.loads(
+            (Path(__file__).resolve().parents[1] / "src" / "demo_ki_tekster.json").read_text(encoding="utf-8")
+        )["radene"]
+        tekst = next(r["tekst"] for r in radene if aksjens_oppsett(r["tekst"]) is not None)
+        skriv_kirad(kirad(aksje, tekst=tekst))
+        html = side(klient)
+        assert '<div class="ki-oppsett">' in html and '<h3 class="ki-del' in html
+
     def test_regelforklaringen_staar_alltid(self, klient, aksje):
         skriv_kirad(kirad(aksje))
         for kapsel in (None, "av"):
@@ -400,7 +418,8 @@ class TestEtterGjennomgangen:
         symbol = next(r.emne.symbol for r in les_radene() if r.besto)
         html = klient.get(f"/aksje/{symbol}").data.decode("utf-8")
         assert "Eksempeltall" in html
-        assert "Laget av KI." in html and '<p class="ki-tekst">' in html
+        # Story 8.38 (AK36): som avsnitt eller som oppsett.
+        assert "Laget av KI." in html and 'class="ki-tekst"' in html
         assert "Ingen KI-tekst for denne dagen" not in html
 
 
@@ -412,7 +431,10 @@ def test_webserveren_importerer_ingen_modell_heller_ikke_under_en_forespoersel(t
         "import sys, pathlib; sys.path.insert(0, sys.argv[1]); import lagring_sqlite; "
         "lagring_sqlite.BASE_STI = pathlib.Path(sys.argv[2]) / 'db' / 'ose.db'; import app; "
         "app.app.config['TESTING'] = True; app.app.test_client().get('/aksje/EQNR'); "
-        "print(sorted(m for m in sys.modules if m.startswith('ki_') and m != 'ki_visning'))"
+        # Story 8.38 (AK33-AK37): KI-oppsettet og formene det leser, er ikke
+        # modellfiler og importerer ingen modell (test_webserveren_importerer_ingen_modell).
+        "print(sorted(m for m in sys.modules if m.startswith('ki_') "
+        "and m not in ('ki_visning', 'ki_oppsett', 'ki_formene')))"
     )
     ut = subprocess.run(
         [sys.executable, "-c", kode, str(src), str(tmp_path)], capture_output=True, text=True, check=True

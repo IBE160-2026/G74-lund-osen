@@ -703,15 +703,26 @@ class TestForsiden:
         finally:
             tilkobling.close()
         side = html(klient)
+        # Story 8.38 (AK35): linja med lista og merkene, eller som før.
         linja = re.search(
             r'<p class="min-liste-linje">I Min liste skilte [^<]+ \(3 av 3, positiv\) seg ut\. '
-            r'<span class="merke-app">Skrevet av appen\.</span></p>',
+            r'<span class="merke-app">Skrevet av appen\.</span></p>'
+            r'|<div class="min-liste-linje"><span>I Min liste skilte</span><ul class="ki-aksjene">.*?'
+            r'<span class="merke-app">Skrevet av appen\.</span></div>',
             side,
         )
         assert linja and side.index('class="ki-tekst"') < linja.start(), side[side.index("boersdagen-kort-fortalt") :][
             :1500
         ]
         assert "min-liste-linje" not in html(klient, kapsel="av")
+
+    def test_s14_teksten_om_dagen_staar_som_oppsett(self, klient):
+        """Gruppens svar på S14 (TH4 c, 10.12 kl. 00:05): en lagret tekst om
+        dagen i fast form står som KI-oppsett på oversikten i den ekte
+        versjonen (AK33). Ville feilet hvis dagens_oppsett ga None der."""
+        forsiden_med(TEKSTEN)
+        side = html(klient)
+        assert '<div class="ki-oppsett">' in side
 
     def test_hentingen_og_forsiden_regner_det_samme_grunnlaget(self, klient):
         """Story 10.10, tillegget (gjennomgangen, VG2, FR-607): med 12 vurderte
@@ -755,7 +766,8 @@ class TestForsiden:
         assert grunnlag[VANLIG] == 1
         forsiden_med(TEKSTEN, grunnlag=dict(grunnlag))
         side = html(klient)
-        assert '<p class="ki-tekst">' in side and DAGEN_UTEN not in side
+        # Story 8.38 (AK33): som avsnitt eller som oppsett.
+        assert 'class="ki-tekst"' in side and DAGEN_UTEN not in side
 
     def test_vakta_stopper_et_raad(self):
         """NFR-06: ville feilet hvis en tekst som besto kontrollen, men sier
@@ -847,7 +859,11 @@ class TestDemoen:
         delen = side.split('id="boersdagen-kort-fortalt"', 1)[1].split("</section>", 1)[0]
         assert MERKE_FOR_HAAND in delen and "Modell:" not in delen and "Laget av KI" not in delen
 
-        assert str(prikkede_tall(tekst)) in side and DAGEN_UTEN not in side
+        # Story 8.38 (AK33): teksten i demoen følger formene, så den står som oppsett.
+        from ki_i_testene import viser_teksten
+
+        assert viser_teksten(side, tekst) and DAGEN_UTEN not in side
+        _ = prikkede_tall
 
 
 class TestEtterGjennomgangen:

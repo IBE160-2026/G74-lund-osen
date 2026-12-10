@@ -5,6 +5,7 @@
 {% from "_perioder.html" import periodevalg with context -%}
 {% from "_investorboble.html" import investorboble -%}
 {% from "_notat.html" import notatet with context -%}
+{% from "_ki_oppsett.html" import ki_oppsett with context -%}
 {% block tittel %}{{ detalj.aksje.navn }} — OSE Signal{% endblock %}
 {#- Story 8.0d, PR 3: tidspunktet står bare i stripa, med «?» ved siden av
     (ECH8 i PR 2). #}
@@ -422,10 +423,11 @@
               ingen linje med modellen. #}
           {% if ki.vist and ki.for_haand %}
             <p class="merke-ki for-haand">{{ merke_for_haand }} Regelforklaringen over er det signalet bygger på.</p>
-            <p class="ki-tekst">{{ ki.tekst|ki_tekst }}</p>
+            {#- Story 8.38 (AK36): oppsettet når hver setning er en fast form. #}
+            {% set oppsett = ki.tekst|aksjens_oppsett %}{% if oppsett %}{{ ki_oppsett(oppsett) }}{% else %}<p class="ki-tekst">{{ ki.tekst|ki_tekst }}</p>{% endif %}
           {% elif ki.vist %}
             <p class="merke-ki">Laget av KI. Regelforklaringen over er det signalet bygger på.</p>
-            <p class="ki-tekst">{{ ki.tekst|ki_tekst }}</p>
+            {% set oppsett = ki.tekst|aksjens_oppsett %}{% if oppsett %}{{ ki_oppsett(oppsett) }}{% else %}<p class="ki-tekst">{{ ki.tekst|ki_tekst }}</p>{% endif %}
             <p class="modell">Modell: {{ ki.modell }}</p>
           {% else %}
             {#- Story 3.7 (tillegg 1): en dag uten modell lenker til installasjonen. #}

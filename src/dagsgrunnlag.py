@@ -276,7 +276,9 @@ def min_liste_linje(
         return "Ingen av aksjene i Min liste skilte seg ut."
     deler = [f"{navn} ({styrke} av 3, {retning.lower()})" for styrke, navn, _s, retning in ut[:MEST_NAVN]]
     if len(ut) > MEST_NAVN:
-        deler.append(f"{len(ut) - MEST_NAVN} andre")
+        # Story 8.38 (AK35): «1 annen», ellers «N andre».
+        resten = len(ut) - MEST_NAVN
+        deler.append(f"{resten} annen" if resten == 1 else f"{resten} andre")
     oppramsing = deler[0] if len(deler) == 1 else ", ".join(deler[:-1]) + " og " + deler[-1]
     return f"I Min liste skilte {oppramsing} seg ut."
 
