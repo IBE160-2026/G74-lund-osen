@@ -2,7 +2,7 @@
 title: "Brukslogga"
 status: aktiv
 created: 2026-11-03
-updated: 2026-12-10T13:05
+updated: 2026-12-10T13:40
 ---
 
 # Brukslogga
@@ -29,6 +29,8 @@ Ingen kurser, volumer eller annet innhold fra kildene for en bestemt dag (regel 
 *Lagt til 2026-11-15 (gruppens svar 15.11 kl. 05:20, spørsmål 9 i `spec-9-13-dokumentrunden-etter-v1-1.md`, rådet anbefalte det):* ingen linje er ført fra 05.11 til 14.11, så de dagene regnes ikke som loggført (status for SM-2 og SM-5 i §7 i PRD-en). Logga føres igjen fra 15.11, med én linje for hver dag gruppen bruker appen, i tabellen over.
 
 *Lagt til 2026-12-10 (gruppens egne ord 10.12 kl. 13:00, punkt 1 i PRD-sjekken):* bruken 05.–10.12 er ført 10.12, i ettertid, etter gruppens egne ord: «har brukt appen ekte fra lør 5/12 og hver dag fremover, i hovedsak omvisningen, spørsmål, språket og at klikking fra sted til sted fungerer. testet både ekte og demo». «Feil vi så» har bare gruppens egne funn i appen som står i dagsfilene, med lenke. Ingen linje er ført for 15.11–04.12. Gruppen gir nye linjer hver dag fram til 14.12.
+
+*Lagt til 2026-12-10 (Marians egne ord 10.12 kl. 13:39, med skrivefeilene rettet og samme mening):* Marian Osen, 05.–10.12: «Ja, har også brukt den for å sjekke aksjer og fulgt med, og brukt infoen i mitt daglige liv til å ta vurderinger på aksjer. Har gjort at jeg har fått øynene opp, lagt til og fjernet notater og sett om noe har endret seg. Skal også prøve å lage Min liste, men venter til jeg har fått gått igjennom punktene. Så brukt den slik som jeg tenkte og ønsket at en skulle gjøre.»
 
 | Dato | Hvem | Hva vi gjorde i appen | Feil vi så |
 |---|---|---|---|
