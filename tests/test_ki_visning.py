@@ -200,6 +200,24 @@ class TestSiden:
         # Story 8.20a (del D): modellen i en liten linje under teksten.
         assert "Laget av KI." in html and '<p class="modell">Modell: gemma4:e4b, lokal</p>' in html
 
+    def test_s14_en_tekst_i_fast_form_staar_som_oppsett(self, klient, aksje):
+        """Gruppens svar på S14 (TH4 c, 10.12 kl. 00:05): en lagret tekst om
+        aksjen som består, og der hver setning er en fast form, står som
+        KI-oppsett i den ekte versjonen (AK36). Ville feilet hvis
+        aksjens_oppsett ga None for de faste formene."""
+        import json
+        from pathlib import Path
+
+        from ki_oppsett import aksjens_oppsett
+
+        radene = json.loads(
+            (Path(__file__).resolve().parents[1] / "src" / "demo_ki_tekster.json").read_text(encoding="utf-8")
+        )["radene"]
+        tekst = next(r["tekst"] for r in radene if aksjens_oppsett(r["tekst"]) is not None)
+        skriv_kirad(kirad(aksje, tekst=tekst))
+        html = side(klient)
+        assert '<div class="ki-oppsett">' in html and '<h3 class="ki-del' in html
+
     def test_regelforklaringen_staar_alltid(self, klient, aksje):
         skriv_kirad(kirad(aksje))
         for kapsel in (None, "av"):

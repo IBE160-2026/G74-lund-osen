@@ -1161,7 +1161,9 @@ def _alle_stegene(eksempel: Eksempel | None) -> list[dict]:
             9,
             "oversikt",
             "Dagen med ord, av KI",
-            anker=["#boersdagen-kort-fortalt", "#boersdagen-kort-fortalt .ki-oppsett"],
+            # Gjennomgangen av 8.38 (ECH12): med KI-oppsettet ringes bare det, fordi
+            # hele delen er høyere enn plassen over boksen; uten oppsett hele delen.
+            anker=["#boersdagen-kort-fortalt:not(:has(.ki-oppsett))", "#boersdagen-kort-fortalt .ki-oppsett"],
             adresse=ADRESSE_OVERSIKT,
         ),
         _steg(10, "oversikt", "Hvilken dag vil du se?", anker=[".periodehode"], adresse=ADRESSE_OVERSIKT),
@@ -1190,7 +1192,13 @@ def _alle_stegene(eksempel: Eksempel | None) -> list[dict]:
             ringer=[".sjekkort .skala .prikk"],
         ),
         _steg(15, "aksje", "Kursgrafen: hva linjene betyr", anker=["main figure"]),
-        _steg(16, "aksje", "Signalet forklart, med og uten KI", anker=["#ki-teksten", "#ki-teksten .ki-oppsett"]),
+        # Gjennomgangen av 8.38 (ECH12): som steg 9.
+        _steg(
+            16,
+            "aksje",
+            "Signalet forklart, med og uten KI",
+            anker=["#ki-teksten:not(:has(.ki-oppsett))", "#ki-teksten .ki-oppsett"],
+        ),
         _steg(
             17,
             "aksje",

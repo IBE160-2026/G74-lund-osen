@@ -626,6 +626,14 @@ class TestForsiden:
         ]
         assert "min-liste-linje" not in html(klient, kapsel="av")
 
+    def test_s14_teksten_om_dagen_staar_som_oppsett(self, klient):
+        """Gruppens svar på S14 (TH4 c, 10.12 kl. 00:05): en lagret tekst om
+        dagen i fast form står som KI-oppsett på oversikten i den ekte
+        versjonen (AK33). Ville feilet hvis dagens_oppsett ga None der."""
+        forsiden_med(TEKSTEN)
+        side = html(klient)
+        assert '<div class="ki-oppsett">' in side
+
     def test_hentingen_og_forsiden_regner_det_samme_grunnlaget(self, klient):
         """Story 10.10, tillegget (gjennomgangen, VG2, FR-607): med 12 vurderte
         dager før har grunnlaget fra hentingen antallet mot vanlig, og

@@ -62,13 +62,14 @@ class TestDagen:
         boksen = _boksen(_side(request.getfixturevalue("klient"), "/"))
         assert '<div class="ki-oppsett"><div class="ki-tekst">' in boksen
         for tekst in ("Børsen", "Skilte seg ut", "Bransjene"):
-            assert f'<h3 class="ki-del">{tekst}</h3>' in boksen
+            assert f'<h3 class="ki-delnavn">{tekst}</h3>' in boksen
         aksjene = boksen.split('<ul class="ki-aksjene">', 1)[1].split("</ul>", 1)[0]
+        # Svaret på S5: styrken har prikket strek, fordi kontrollen har sjekket den.
         assert (
-            f"<li>{m.styrke(3, 3, 2)} {m.retningspille(RETNINGSVISNING[NEGATIV])} "
+            f'<li><span class="tall">{m.styrke(3, 3, 2)}</span> {m.retningspille(RETNINGSVISNING[NEGATIV])} '
             '<span class="ki-navn">Brattfjell Energi</span></li>'
         ) in aksjene
-        assert f"{m.styrke(2, 3, 2)} {m.retningspille(RETNINGSVISNING[BLANDET])}" in aksjene
+        assert f'<span class="tall">{m.styrke(2, 3, 2)}</span> {m.retningspille(RETNINGSVISNING[BLANDET])}' in aksjene
         assert aksjene.count("<li>") == 5
         assert '<li class="ki-andre">og <span class="tall">5</span> andre</li>' in aksjene
 
@@ -215,7 +216,7 @@ class TestAksjen:
         m = _makroene()
         ki = _ki(_side(request.getfixturevalue(versjon), adresse))
         assert '<div class="ki-oppsett"><div class="ki-tekst">' in ki and '<p class="ki-tekst">' not in ki
-        assert '<h3 class="ki-del">Sjekkene</h3>' in ki
+        assert '<h3 class="ki-delnavn">Sjekkene</h3>' in ki
         assert str(m.brikker([("T", "trend", "-1")])) in ki
         assert str(m.retningspille(RETNINGSVISNING[POSITIV])) in ki
 
@@ -233,6 +234,9 @@ UENDRET = {
     "ki_prompt.py": "c9c26d9a8302c1565961cb3e0d160b7a0a3fa4a7f7d50e1d0d1109f677840ab8",
     "ki_formene.py": "c1ada50d23c158b67ed0374855a37efe9bb09f3ae217ece1af3bc2c80e4e3a66",
     "ki_kontroll.py": "a7dab03de6d3a1db6d9ada9c78d9b507e2b698c6e6bfe0b48179ef262e6c330e",
+    # Svaret på S15 (TH5, 10.12 kl. 00:05): hele fila, med formene på modulnivå,
+    # BRANSJEFORMEN og setning_om_navnene, som kontrollen og prompten bruker.
+    "ki_dagen.py": "c99d15b27fd6f63446066e77ef5bbdb34dd2b265f6b8f8e4a3abb95f68d10bec",
 }
 REGLER_DAGEN = "0445819e2a4428c68fe14d593fc13fdb4e4b202712760c4b0d1de290dba7414a"
 KONTROLLER_DAGEN = "3b54f076118abbd4b3833f7eb39441d3b2c98830c4e7e2a4898c2372ce0340b3"
@@ -281,3 +285,162 @@ class TestOmvisningen:
         """Spørsmål 11: steg 9 beholder sin tekst."""
         html = next(s["html"] for s in omvisning.omvisningen(side="oversikt") if s["nr"] == 9)
         assert "Kort om dagen: børsen, aksjene som skilte seg ut, og bransjene." in html
+
+
+# Gjennomgangen av 8.38 (09.12–10.12), de lave funnene i PR 3, bygget etter den
+# stående regelen 08.12 kl. 21:43.
+def _stil() -> str:
+    return (ROT / "src" / "static" / "stil.css").read_text(encoding="utf-8")
+
+
+class TestGjennomgangenPr3:
+    def test_overskriftene_har_eget_klassenavn(self):
+        """BL7 og ECH3: ville feilet med <h3 class="ki-del">, som på
+        aksjesiden også får streken og luften fra rammen rundt KI-teksten."""
+        malen = (ROT / "src" / "templates" / "_ki_oppsett.html").read_text(encoding="utf-8")
+        assert '<h3 class="ki-delnavn">' in malen and 'class="ki-del"' not in malen
+
+    def test_overskriftene_paa_aksjesiden(self, klient):  # noqa: F811
+        """BL7 og ECH3: på siden står overskriftene med det nye navnet."""
+        ki = _ki(_side(klient, "/aksje/BRFE"))
+        assert '<h3 class="ki-delnavn">Sjekkene</h3>' in ki
+
+    def test_oppsettet_har_skriften_til_ki_teksten(self):
+        """BL7 og ECH4: ville feilet hvis bare <p class="ki-tekst"> fikk 17 px
+        og fargen --tekst, så oppsettet sto i 16 px og blekk."""
+        stil = _stil()
+        for side in ("side-aksje) .ki ", "side-oversikt) .boersdagen "):
+            regel = re.search(re.escape(side) + r"\.ki-tekst \{([^}]*)\}", stil)
+            assert regel and "font-size: 17px" in regel.group(1) and "color: var(--tekst)" in regel.group(1), side
+        assert re.search(r"side-aksje\) \.ki \.ki-tekst strong \{", stil)
+
+    def test_et_oppsett_uten_deler_er_ingen_oppsett(self):
+        """ECH5: ville feilet med en tom boks for en tekst med bare merket
+        eller bare hvitt rom, i stedet for teksten som før."""
+        from ki_formene import MERKE, les_setning
+
+        merket = "Grensene er ikke målt på denne aksjen."
+        assert les_setning(merket) is not None and les_setning(merket).navn == MERKE
+        assert aksjens_oppsett(merket) is None
+        assert aksjens_oppsett("   ") is None
+        assert dagens_oppsett("   ") is None
+
+    def test_annen_byttes_bare_til_slutt(self):
+        """ECH6 (tilleggsmerknaden): ville feilet hvis «annen» inne i et navn
+        ble byttet med «andre»."""
+        linje = min_liste_oppsett("I Min liste skilte Ny annen Kraft (3 av 3, positiv) og 1 annen seg ut.")
+        assert linje is not None
+        assert [a.navn for a in linje.aksjer] == ["Ny annen Kraft"] and linje.andre == "1 annen"
+
+    def test_de_usynlige_tegnene_er_de_samme(self):
+        """ECH7 og TH6: ville feilet hvis kopien i ki_oppsett.py manglet et av
+        tegnene ki_kontroll.py tar bort."""
+        import ki_kontroll
+        import ki_oppsett
+        import ki_visning
+
+        assert ki_oppsett._USYNLIGE == ki_kontroll._USYNLIGE == ki_visning._USYNLIGE
+
+    @pytest.mark.parametrize("antall", [1, 2, 5])
+    @pytest.mark.parametrize("andre_", [0, 1, 4])
+    def test_lista_leses_slik_ki_dagen_skriver_den(self, antall, andre_):
+        """TH6 (og TH4 b): det setning_om_navnene i ki_dagen.py skriver, leses
+        av kopien i ki_oppsett.py, med og uten «andre»."""
+        from dagsgrunnlag import ANDRE, NAVNENE
+        from ki_oppsett import les_aksjene
+
+        navnene = [
+            {"navn": f"Selskap {i} ASA", "styrke": 3 - i % 2, "retning": ("positiv", "negativ")[i % 2]}
+            for i in range(antall)
+        ]
+        setning = ki_dagen.setning_om_navnene({NAVNENE: navnene, ANDRE: andre_})
+        lest = les_aksjene(setning[len("Blant dem var ") : -1])
+        assert lest is not None, setning
+        aksjer, rest = lest
+        assert [(a.navn, a.styrke) for a in aksjer] == [(n["navn"], n["styrke"]) for n in navnene]
+        assert rest == (str(andre_) if andre_ else ""), setning
+
+
+def test_oppsettet_er_med_i_avtrykket_for_oversikten():
+    """TH15: ville feilet hvis en endring i ki_oppsett.py eller ki_formene.py,
+    som bestemmer hvordan «Børsdagen kort fortalt» ser ut, ikke ga rød test
+    for bildene av oversikten."""
+    from test_docker import MALENE_BAK_BILDET
+
+    assert "src/ki_oppsett.py" in MALENE_BAK_BILDET and "src/ki_formene.py" in MALENE_BAK_BILDET
+
+
+# Gruppens svar 10.12 kl. 00:05 på S1–S16 (rådet anbefalte det), funnene i PR 3.
+class TestSvarenePr3:
+    def test_s4_linja_om_min_liste_har_streken(self):
+        """S4 (ECH1): ville feilet hvis streken og luften over linja om Min
+        liste bare gjaldt en <p>, så linja i oppsettet (en <div>) sto rett
+        under modellinja uten skille."""
+        regel = re.search(r"side-oversikt\) \.boersdagen \.min-liste-linje \{([^}]*)\}", _stil())
+        assert (
+            regel and "border-top: 1px solid var(--strek)" in regel.group(1) and "padding-top: 10px" in regel.group(1)
+        )
+
+    def test_s5_prikket_strek_bare_paa_det_som_er_sjekket(self, klient):  # noqa: F811
+        """S5 (ECH2): ville feilet hvis styrken i «Blant dem var …» mistet den
+        prikkede streken, eller «og N andre» i linja om Min liste, som appen
+        skriver selv, fikk den."""
+        malen = (ROT / "src" / "templates" / "_ki_oppsett.html").read_text(encoding="utf-8")
+        assert '<span class="tall">{{ styrke(' in malen
+        side = _side(klient, "/")
+        blant = _boksen(side).split('<ul class="ki-aksjene">', 1)[1].split("</ul>", 1)[0]
+        assert '<span class="tall"><span class="pille' in blant
+        from flask import render_template_string
+
+        import app as app_modul
+        from ki_oppsett import Linje, Punkt
+        from signalberegning import STANDARD
+
+        linje = Linje(
+            tekst="I Min liste skilte",
+            aksjer=(Punkt("Selskap A", 3, RETNINGSVISNING[POSITIV]),),
+            andre="2 andre",
+            slutt=" seg ut.",
+        )
+        with app_modul.app.test_request_context("/"):
+            html = render_template_string(
+                '{% from "_ki_oppsett.html" import min_liste with context %}{{ min_liste(linje) }}',
+                linje=linje,
+                antall_sjekker=3,
+                parametre=STANDARD,
+            )
+        assert 'class="tall"' not in html and "og 2 andre" in html
+
+    def test_s14_hver_form_for_dagen_faar_oppsettet(self):
+        """S14 (TH4 a): ville feilet hvis en av formene i REGLER_DAGEN ikke ble
+        lest av dagens_oppsett, så teksten sto som før i den ekte versjonen."""
+        from ki_oppsett import AV_BRANSJENE
+
+        setningene = [
+            "Hovedindeksen steg fredag.",
+            "Hovedindeksen falt mandag.",
+            "Hovedindeksen var uendret onsdag.",
+            "De siste fem børsdagene steg hovedindeksen.",
+            "De siste fem børsdagene falt hovedindeksen.",
+            "De siste fem børsdagene var hovedindeksen uendret.",
+            "9 av 15 aksjer gjorde det bedre enn indeksen.",
+            "4 skilte seg ut: 2 med positiv retning, 1 negativ og 1 blandet.",
+            "1 skilte seg ut: 1 med negativ retning.",
+            "Ingen aksjer skilte seg ut.",
+            "Det var flere enn vanlig: snittet de siste 20 børsdagene er 3.",
+            "Det var færre enn vanlig: snittet de siste 20 børsdagene er 3.",
+            "Det var like mange som vanlig: snittet de siste 20 børsdagene er 3.",
+            f"I snitt steg energi mest {AV_BRANSJENE}.",
+            f"I snitt falt sjømat mest {AV_BRANSJENE}.",
+            "I energi steg 3 av 4 aksjer.",
+            "Blant dem var Selskap A ASA (3 av 3, positiv) og 2 andre.",
+        ]
+        for setning in setningene:
+            assert dagens_oppsett(setning) is not None, setning
+        assert dagens_oppsett(" ".join(setningene)) is not None
+
+    def test_s15_hele_ki_dagen_er_uendret(self):
+        """S15 (TH5): ville feilet med en endring i formene på modulnivå i
+        ki_dagen.py, som _F_ANDRE eller BRANSJEFORMEN, som kontrollen og
+        prompten for dagen bruker."""
+        assert "ki_dagen.py" in UENDRET
