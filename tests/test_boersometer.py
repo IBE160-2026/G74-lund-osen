@@ -1073,9 +1073,10 @@ class TestFotnotenEtterStartdagen:
 # --- Story 8.6b: børsometeret som tavla ------------------------------------
 
 # Story 8.20b (U98): én tekst for en dag og en periode, som skissen.
+# Story 8.42 (O19, gruppens svar 10.12 kl. 20:05): «Trykk», som ordlista.
 FORKLARINGEN = (
     "Hver rute er en aksje, samlet etter bransje. Fargen viser endringen i perioden du velger, og rammen viser "
-    "signalet siste børsdag. Klikk på en rute for å se aksjen. Bildet viser hva som skjedde, ikke hva du bør "
+    "signalet siste børsdag. Trykk på en rute for å se aksjen. Bildet viser hva som skjedde, ikke hva du bør "
     "kjøpe eller selge."
 )
 
@@ -1411,7 +1412,8 @@ class TestFargetrinnene:
             "også en annen dag." in re.sub(r"<[^>]+>", "", kortet)
         )
         # Gjennomgangen (VG5): vinduet for volumet kommer fra Parametre.
-        assert f"mot medianen for de {STANDARD.volum_vindu} børsdagene før" in kortet
+        # Story 8.42 (O21, gruppens svar 10.12 kl. 20:05): «det vanlige», som ordlista.
+        assert f"mot det vanlige for de {STANDARD.volum_vindu} børsdagene før" in kortet
         assert html.index('<section class="slik-leser"') < html.index('<section class="bransje"')
 
     def test_hjelpen_sier_det(self):

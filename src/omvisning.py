@@ -582,8 +582,8 @@ def _innhold(
         return Markup("").join(
             [
                 kortene(
-                    kort(brikke("T", 1), "Slo ut opp"),
-                    kort(brikke("T", -1), "Slo ut ned"),
+                    kort(brikke("T", 1), "Slo ut, +1"),
+                    kort(brikke("T", -1), "Slo ut, -1"),
                     kort(brikke("I", 0), "Slo ikke ut"),
                 ),
                 rader(
@@ -592,8 +592,8 @@ def _innhold(
                     rad(styrkepille(ANTALL_SJEKKER, p), "alle tre slo ut"),
                     rad(styrkepille(2, p), "to slo ut"),
                     rad(styrkepille(1, p), "én slo ut"),
-                    rad(retningspille(RETNINGSVISNING[POSITIV]), "de som slo ut, gikk opp"),
-                    rad(retningspille(RETNINGSVISNING[NEGATIV]), "de som slo ut, gikk ned"),
+                    rad(retningspille(RETNINGSVISNING[POSITIV]), "alle som slo ut, ga +1"),
+                    rad(retningspille(RETNINGSVISNING[NEGATIV]), "alle som slo ut, ga -1"),
                     rad(retningspille(RETNINGSVISNING[BLANDET]), "de dro hver sin vei"),
                     rad(retningspille(RETNINGSVISNING[INGEN]), "ingen slo ut"),
                 ),
@@ -802,7 +802,7 @@ def _innhold(
                     rad(grafmerke("indeks"), "hovedindeksen"),
                     rad(
                         Markup("{} {}").format(brikke("T", None), grafmerke("snitt")),
-                        f"Trend: snittet siste {vindu} dager. Kursen langt over eller under gir utslag",
+                        f"Trend: snittet de siste {vindu} børsdagene. Kursen langt over eller under gir utslag",
                     ),
                     rad(
                         Markup("{} {}").format(brikke("B", None), grafmerke("baand")),
@@ -899,7 +899,7 @@ def _innhold(
                     ),
                 ),
                 graatt(
-                    f"Gul kant: {ANTALL_SJEKKER} av {ANTALL_SJEKKER} den dagen. KI skriver bare samme kveld, aldri i ettertid, så den "
+                    f"Gul strek: {ANTALL_SJEKKER} av {ANTALL_SJEKKER} den dagen. KI skriver bare samme kveld, aldri i ettertid, så den "
                     "ikke finner på noe selv."
                 ),
             ]

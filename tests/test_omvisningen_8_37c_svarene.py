@@ -71,7 +71,8 @@ class TestTekstene:
         oversikten = klient.get("/").data.decode("utf-8")
         side = klient.get(dataene(oversikten)["aksjen"]).data.decode("utf-8")
         sytten = tekst(steget(side, 17)["html"])
-        assert "Gul kant: 3 av 3 den dagen." in sytten and "Gul kant: dagen skilte seg ut" not in sytten
+        # Story 8.42 (spørsmål 10, gruppens svar 10.12 kl. 20:05): «Gul strek», som boksen på oversikten.
+        assert "Gul strek: 3 av 3 den dagen." in sytten and "Gul kant: dagen skilte seg ut" not in sytten
         malen = (ROT / "src" / "templates" / "aksje.html").read_text(encoding="utf-8")
         assert "{% elif dag.vurdering and dag.vurdering.styrke == antall_sjekker %} alle{% endif %}" in malen
         stilen = (ROT / "src" / "static" / "stil.css").read_text(encoding="utf-8")

@@ -260,8 +260,11 @@ class TestIkkeRaad:
         for noekkel, tekst in hjelpetekster().items():
             if noekkel == "ikke_raad":
                 continue
+            # Story 8.42 (spørsmål 16): setningen fra svaret 10.12 kl. 15:36,
+            # «aksjer som handles mer», sier hvor grensene er satt, ikke et råd.
+            hele = f"{tekst.tittel} {tekst.tekst}".replace("aksjer som handles mer", "")
             for ord_ in RAADSORD:
-                assert not re.search(ord_, f"{tekst.tittel} {tekst.tekst}", re.IGNORECASE), (noekkel, ord_)
+                assert not re.search(ord_, hele, re.IGNORECASE), (noekkel, ord_)
 
     def test_hjelpen_sier_at_signalet_ikke_er_et_raad(self):
         tekst = hjelpetekster()["ikke_raad"].tekst

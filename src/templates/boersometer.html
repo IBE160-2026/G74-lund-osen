@@ -36,7 +36,7 @@
     {#- Story 8.6b, a (avgjørelsen 24.10 kl. 11:54): forklaringen øverst, som på tavla.
         Story 8.20b (U98): én tekst for en dag og en periode, som skissen, og
         det som er ulikt, står i kortet «Mål mot børsen». #}
-    <p class="innledning">Hver rute er en aksje, samlet etter bransje. Fargen viser endringen i perioden du velger, og rammen viser signalet siste børsdag. Klikk på en rute for å se aksjen. Bildet viser hva som skjedde, ikke hva du bør kjøpe eller selge.</p>
+    <p class="innledning">Hver rute er en aksje, samlet etter bransje. Fargen viser endringen i perioden du velger, og rammen viser signalet siste børsdag. Trykk på en rute for å se aksjen. Bildet viser hva som skjedde, ikke hva du bør kjøpe eller selge.</p>
     {#- Story 8.6b, b (avgjørelsen 24.10 kl. 11:54): søylene står bare på
         oversikten, og hovedindeksen står som et tall for dagen som vises,
         med fortegn og farge etter tallet slik det vises, eller «–».
@@ -62,9 +62,9 @@
         <li><span class="symbolfelt rammefelt" aria-hidden="true"><span class="proeve ramme-moerk"></span><span class="proeve ramme-gul"></span><span class="proeve uten-ramme"></span></span>
           <span><strong>Rammen</strong> Den tykke rammen rundt ruta er mørk ved {{ styrke(antall_sjekker - 1, antall_sjekker, parametre.terskel) }} på siste børsdag og gul ved {{ styrke(antall_sjekker, antall_sjekker, parametre.terskel) }} på siste børsdag, også en annen dag. Ringen rundt styrken i ruta viser det samme for siste børsdag, som i tabellen på oversikten. {% if dagen == siste %}Tabellen under viser de samme aksjene med gul strek.{% else %}Tabellen under har gul strek ved aksjene med gul ramme.{% endif %} {{ med_merker(hjelp.tekst("uten_ramme")) }}</span></li>
         <li><span class="symbolfelt stoerrelsefelt" aria-hidden="true"><span></span><span></span><span></span></span>
-          <span><strong>Størrelsen</strong> Én dag: jo mer det ble handlet enn vanlig, mot medianen for de {{ volum_vindu }} børsdagene før, jo større rute. En periode: alle rutene er like store.</span></li>
+          <span><strong>Størrelsen</strong> Én dag: jo mer det ble handlet enn vanlig, mot det vanlige for de {{ volum_vindu }} børsdagene før, jo større rute. En periode: alle rutene er like store.</span></li>
         <li><span class="symbolfelt" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 3l14 8-6 2-3 6z"/></svg></span>
-          <span><strong>Ruta</strong> Klikk for å se sjekkene, tallene bak og kursgrafen.</span></li>
+          <span><strong>Ruta</strong> Trykk for å se sjekkene, tallene bak og kursgrafen.</span></li>
       </ul>
     </section>
     </div>

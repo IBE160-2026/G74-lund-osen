@@ -184,15 +184,16 @@ ORDRETT = {
         "Trykk på et selskap for å gå rett til aksjesiden. Det virker overalt der et selskap står.",
     ],
     7: [
-        "Slo ut opp",
-        "Slo ut ned",
+        # Story 8.42 (spørsmål 11, gruppens svar 10.12 kl. 20:05): retningen med +1 og -1, ikke opp og ned.
+        "Slo ut, +1",
+        "Slo ut, -1",
         "Slo ikke ut",
         # Story 8.38 (AK28): tre rader med merkene fra tabellen.
         "alle tre slo ut",
         "to slo ut",
         "én slo ut",
-        "de som slo ut, gikk opp",
-        "de som slo ut, gikk ned",
+        "alle som slo ut, ga +1",
+        "alle som slo ut, ga -1",
         "de dro hver sin vei",
         "ingen slo ut",
         "De tre teller like mye. Forklaringen står alltid i boksen «Slik leser du signalet» på oversikten. Bruk "
@@ -256,7 +257,8 @@ ORDRETT = {
         "Nøkkeltallene øverst: sluttkurs, endring, signalstyrke og retning for dagen.",
     ],
     15: [
-        "Trend: snittet siste 50 dager. Kursen langt over eller under gir utslag",
+        # Story 8.42 (spørsmål 19, gruppens svar 10.12 kl. 20:05): Trend, Bevegelse og Interesse og «det vanlige».
+        "Trend: snittet de siste 50 børsdagene. Kursen langt over eller under gir utslag",
         "Bevegelse: lyst bånd, vanlig sving. Kursen utenfor båndet gir utslag",
         "Interesse: gul strek i volumet. Søyle over streken gir utslag",
         # Svaret 09.12 kl. 01:35 på G7: «Før musa over grafen».
@@ -286,7 +288,8 @@ ORDRETT = {
         "nederst: dagene som skilte seg ut, og hvor ofte hver sjekk slo ut",
         # Story 8.38 (AK45): merket er teksten på siden, fylt inn av skriptet.
         # Svaret 09.12 kl. 01:35 på G5: kanten står bare ved 3 av 3.
-        "Gul kant: 3 av 3 den dagen. KI skriver bare samme kveld, aldri i ettertid, så den ikke finner på noe selv.",
+        # Story 8.42 (spørsmål 10, gruppens svar 10.12 kl. 20:05): «Gul strek», som boksen på oversikten.
+        "Gul strek: 3 av 3 den dagen. KI skriver bare samme kveld, aldri i ettertid, så den ikke finner på noe selv.",
     ],
     18: [
         "Signalet bygger bare på kurs og volum. Nyheter, rapporter og planer finner du hos selskapet selv.",
@@ -527,7 +530,8 @@ class TestTallene:
         # Story 8.38 (AK40): steg 12 sier taket, ikke hvor mange appen starter med.
         assert "Taket er 17." in tekst(omvisning._innhold(12, p, False, None, 2026, 14))
         assert "mørk søyle: 3 % eller mer" in tekst(omvisning._innhold(11, p, False, None, 2026, 15))
-        assert "Trend: snittet siste 40 dager" in tekst(omvisning._innhold(15, p, False, None, 2026, 15))
+        # Story 8.42 (spørsmål 19, gruppens svar 10.12 kl. 20:05): Trend, Bevegelse og Interesse og «det vanlige».
+        assert "Trend: snittet de siste 40 børsdagene" in tekst(omvisning._innhold(15, p, False, None, 2026, 15))
         v = _vurdering(3, NEGATIV, avvik=-0.046, endring=-0.055, avvik_std=0.019, forhold=2.97)
         e = omvisning.Eksempel("Brattfjell", "BRFE", datetime(2026, 10, 9).date(), v, _r(NEGATIV))
         steg14 = tekst(omvisning._innhold(14, p, False, e, 2026, 15))

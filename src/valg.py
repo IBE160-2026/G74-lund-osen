@@ -128,14 +128,12 @@ def utenfor_tekst(median_nok: float | None, maalt: date | None, *, kursene: bool
     8.11c: er medianen regnet av kursene i appen, som i de ferdige listene,
     står dagen som den siste dagen med kurser."""
     if median_nok is None or maalt is None:
-        return "Omsetningen er ikke målt ennå. Signalet er målt på aksjer som omsettes for over 32 MNOK om dagen."
+        # Story 8.42 (O24, spørsmål 17, gruppens svar 10.12 kl. 20:05): samme setning overalt.
+        return f"Omsetningen er ikke målt ennå. {UTENFOR_FORKLART}"
     # Gjennomgangen av 8.11c (BH5): tallet med tall(), som på «Følg en aksje» (regel 21).
     mnok = tall(median_nok / 1_000_000, "mnok")
     kilde = f"regnet av kursene til {maalt:%d.%m.%Y}" if kursene else f"målt {maalt:%d.%m.%Y}"
-    return (
-        f"Median daglig omsetning de 3 siste månedene er {mnok} MNOK, {kilde}. Signalet er målt på "
-        "aksjer som omsettes for over 32 MNOK om dagen, og er ikke prøvd på en aksje som omsettes så lite."
-    )
+    return f"Median daglig omsetning de 3 siste månedene er {mnok} MNOK, {kilde}. {UTENFOR_FORKLART}"
 
 
 def kallene(i_lista: int, folg: int, fjern: int) -> tuple[int, int, int]:

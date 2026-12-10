@@ -215,7 +215,8 @@ class TestAK8TekstenUnderGrafen:
         assert "50-dagers snitt (sjekk 1)" not in side
         assert "og den tynne er 50-dagers snitt (Trend)" in side
         assert "Båndet og søylene viser Bevegelse og Interesse." in side
-        assert "sjekk 2 (Bevegelse)" in side and "sjekk 3 (Interesse)" in side
+        # Story 8.42 (spørsmål 19, gruppens svar 10.12 kl. 20:05): Trend, Bevegelse og Interesse og «det vanlige».
+        assert "Det lyse båndet er Bevegelse" in side and "grensen for Interesse" in side
 
 
 class TestAK9OgAK10Justeringsdagen:
@@ -288,7 +289,8 @@ class TestAK11OgAK12Tittelen:
 RADENE = [
     ("polyline", "kurslinje", "kursen"),
     ("polyline", "indekslinje", "hovedindeksen"),
-    ("polyline", "ma50linje", "Trend: snittet siste 50 dager. Kursen langt over eller under gir utslag"),
+    # Story 8.42 (spørsmål 19, gruppens svar 10.12 kl. 20:05): Trend, Bevegelse og Interesse og «det vanlige».
+    ("polyline", "ma50linje", "Trend: snittet de siste 50 børsdagene. Kursen langt over eller under gir utslag"),
     ("rect", "baand", "Bevegelse: lyst bånd, vanlig sving. Kursen utenfor båndet gir utslag"),
     ("polyline", "grensestrek", "Interesse: gul strek i volumet. Søyle over streken gir utslag"),
     ("polyline", "medianstrek", "Mørk strek: vanlig volum de 20 børsdagene før"),

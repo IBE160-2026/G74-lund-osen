@@ -298,7 +298,7 @@
           {%- set tallene = range(parametre.terskel, antall_sjekker + 1)|list %}
           <li><span class="symbolfelt" aria-hidden="true"><span class="radproeve">Aa</span></span><span><strong>Gul strek</strong> <span class="setning">Aksjen skilte seg ut{% if tallene %}, med {% for n in tallene %}{{ styrke(n, antall_sjekker, parametre.terskel) }}{% if loop.revindex == 2 %} eller {% elif not loop.last %}, {% endif %}{% endfor %}{% endif %}.</span> <span class="setning">Raden står slik også når du sorterer tabellen.</span></span></li>
           <li><span class="symbolfelt" aria-hidden="true"><span class="pil opp">↑</span><span class="pil blandet">↔</span><span class="pil ned">↓</span></span><span><strong>Retning</strong> <span class="setning">Om sjekkene som slo ut, ga {{ verdibrikke("+1") }} eller {{ verdibrikke("-1") }}.</span> <span class="setning">Ga noen {{ verdibrikke("+1") }} og noen {{ verdibrikke("-1") }}, står det {{ retningspille(blandet_visning) }}.</span> <span class="setning">Ikke et råd om å kjøpe eller selge.</span></span></li>
-          <li><span class="symbolfelt" aria-hidden="true"><svg class="peker" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" focusable="false"><path d="M6 3.5v15.5l4.2-4.1 2.9 6.4 2.6-1.2-2.9-6.3h5.9z"/></svg></span><span><strong>Selskapsnavnet</strong> <span class="setning">Klikk for å se sjekkene, tallene bak og kursgrafen.</span></span></li>
+          <li><span class="symbolfelt" aria-hidden="true"><svg class="peker" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" focusable="false"><path d="M6 3.5v15.5l4.2-4.1 2.9 6.4 2.6-1.2-2.9-6.3h5.9z"/></svg></span><span><strong>Selskapsnavnet</strong> <span class="setning">Trykk for å se sjekkene, tallene bak og kursgrafen.</span></span></li>
         </ul>
       </section>
     </div>
@@ -314,7 +314,7 @@
       {#- Story 8.42 (AK5, spørsmål 3 og 5): en dag før første dag med signal. #}
       {% if grensen_fra %}{{ grensen_bakover(grensen_fra) }}{% endif %}
       {% if valg.periode == "velg" %}
-        <p class="periodelinje">Tabellen viser {{ valg.dag|ukedag }} {{ valg.dag|dato }}: sluttkursen, endringen den dagen og signalet som er lagret for dagen. En oransje strek og «{{ antall_sjekker }} av {{ antall_sjekker }} siste børsdag» viser aksjene som fikk {{ antall_sjekker }} av {{ antall_sjekker }} siste børsdag.</p>
+        <p class="periodelinje">Tabellen viser {{ valg.dag|ukedag }} {{ valg.dag|dato }}: sluttkursen, endringen den dagen og signalet som er lagret for dagen. En gul strek og «{{ antall_sjekker }} av {{ antall_sjekker }} siste børsdag» viser aksjene som fikk {{ antall_sjekker }} av {{ antall_sjekker }} siste børsdag.</p>
       {% elif periodestart %}
         <p class="periodelinje">Endringen gjelder {{ periodenavn }}, fra {{ periodestart|dato }} til {{ siste_dag|dato }}. Sluttkursen og signalet gjelder siste børsdag.</p>
       {% endif %}
