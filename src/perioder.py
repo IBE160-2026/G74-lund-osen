@@ -111,6 +111,16 @@ OVERSKRIFT = {
     VELG: "6 måneder fram til",
 }
 
+
+def graftittel(periode: str) -> str:
+    """Story 8.39 (spørsmål 4, gruppens svar 10.12 kl. 20:00): overskriften
+    over kursgrafen har «fram til» og dagen ved alle knappene, for eksempel
+    «3 måneder fram til» og dagen etter i malen. OVERSKRIFT står som før,
+    fordi oversikten og børsometeret bruker periodenavnet alene."""
+    tittel = OVERSKRIFT[periode]
+    return tittel if tittel.endswith(" fram til") else f"{tittel} fram til"
+
+
 # Merkene paa aksen: dagene for 1 uke, foerste dag serien har i hver uke for
 # 1 mnd (ogsaa den foerste, avkortede uka), og maanedene ellers. Med flere
 # enn 8 maaneder, som 1 aar og I aar fra september, faar annenhver maaned

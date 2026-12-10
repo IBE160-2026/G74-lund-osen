@@ -423,7 +423,11 @@ class TestSidene:
             ('<span class="etikett">Signalstyrke ', "hjelp-styrke"),
             ('<span class="etikett">Retning ', "hjelp-retning-aksje"),
             ('<span class="etikett">Endring ', "hjelp-endring"),
-            ('<h2 id="kursgrafen">Kursutvikling, 6 måneder ', "hjelp-graf"),
+            # Story 8.39 (spørsmål 4): «fram til» og dagen ved alle knappene.
+            (
+                '<h2 id="kursgrafen">Kursutvikling, 6 måneder fram til<span class="grafdato"> fredag 09.10</span> ',
+                "hjelp-graf",
+            ),
             ("<h3>Trend ", "hjelp-trend"),
             ("<h3>Bevegelse ", "hjelp-bevegelse"),
             ("<h3>Interesse ", "hjelp-interesse"),

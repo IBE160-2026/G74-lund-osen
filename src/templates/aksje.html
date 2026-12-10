@@ -185,14 +185,19 @@
       perioden. Siste børsdag og «Velg dag» viser 6 mnd fram til dagen. #}
   {#- Story 8.2b, b (U39): begynner kursserien etter startdagen, sier
       overskriften dagene grafen har, ikke perioden. #}
-  <h2 id="{{ grafanker }}">{% if kort_serie and graf %}Kursutvikling fra {{ graf.forste_dato|dato }} til {{ graf.siste_dato|dato }}{% else %}Kursutvikling, {{ overskrift }}{% if dagen %}<span class="grafdato"> {{ dagen.dato|ukedag }} {{ dagen.dato|dato }}</span>{% endif %}{% endif %}{% if vis_grafhjelp %} {{ hjelpeknapp("hjelp-graf", "Hjelp: kursgrafen") }}{% endif %}</h2>
+  {#- Story 8.39 (spørsmål 4, gruppens svar 10.12 kl. 20:00): «fram til» og
+      dagen ved alle knappene, med datoen i en egen linje som etter U147
+      (spørsmål 19). #}
+  <h2 id="{{ grafanker }}">{% if kort_serie and graf %}Kursutvikling fra {{ graf.forste_dato|dato }} til {{ graf.siste_dato|dato }}{% else %}Kursutvikling, {{ overskrift }}{% if titteldag %}<span class="grafdato"> {{ titteldag|ukedag }} {{ titteldag|dato }}</span>{% endif %}{% endif %}{% if vis_grafhjelp %} {{ hjelpeknapp("hjelp-graf", "Hjelp: kursgrafen") }}{% endif %}</h2>
   {{ periodevalg(knapper, valg.periode, "/aksje/" ~ detalj.aksje.symbol, valg.dag, foerste_valgbare, siste_i_serien, "Periode for kursgrafen", grafanker, ekstra=([("fra", fra_ledd)] if fra_ledd else ())) }}
   {% if valg.beskjed %}<p class="periodebeskjed" role="status">{{ valg.beskjed }}</p>{% endif %}
-  {#- Story 8.16b: for en valgt dag står endringen og signalet i kortene. #}
-  {% if dagen and dagen_i_linja %}
-    <p class="dagen"><strong>{{ dagen.dato|ukedag|capitalize }} {{ dagen.dato|dato }}:</strong>
-      endring <span class="{{ 'opp' if dagen.endring and dagen.endring > 0 else 'ned' if dagen.endring and dagen.endring < 0 else '' }}">{% if dagen.endring is not none %}{{ dagen.endring|tall('endring') }}{% else %}–{% endif %}</span>.
-      Signal: {% if dagen.vurdering %}{{ dagen.vurdering.styrke }} av {{ antall_sjekker }}, <span class="{{ dagen.retning.klasse }}"><span aria-hidden="true">{{ dagen.retning.symbol }}</span> {{ dagen.retning.tekst }}</span>{% if dagen.ettertid %} {{ ettertid(true) }}{% endif %}{% else %}– {{ dagen.tekst }}{% endif %}.
+  {#- Story 8.16b: for en valgt dag står endringen og signalet i kortene.
+      Story 8.39 (spørsmål 4): linja står ved alle knappene unntatt «Vis
+      dagen», med siste børsdag (dagslinja i app.py). #}
+  {% if dagslinja %}
+    <p class="dagen"><strong>{{ dagslinja.dato|ukedag|capitalize }} {{ dagslinja.dato|dato }}:</strong>
+      endring <span class="{{ 'opp' if dagslinja.endring and dagslinja.endring > 0 else 'ned' if dagslinja.endring and dagslinja.endring < 0 else '' }}">{% if dagslinja.endring is not none %}{{ dagslinja.endring|tall('endring') }}{% else %}–{% endif %}</span>.
+      Signal: {% if dagslinja.vurdering %}{{ dagslinja.vurdering.styrke }} av {{ antall_sjekker }}, <span class="{{ dagslinja.retning.klasse }}"><span aria-hidden="true">{{ dagslinja.retning.symbol }}</span> {{ dagslinja.retning.tekst }}</span>{% if dagslinja.ettertid %} {{ ettertid(true) }}{% endif %}{% else %}– {{ dagslinja.tekst }}{% endif %}.
     </p>
   {% endif %}
   {% if graf %}

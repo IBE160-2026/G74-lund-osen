@@ -175,6 +175,7 @@ from perioder import (
     Valg,
     dagen_i_feltet,
     foerste_kursdag,
+    graftittel,
     knappene,
     les_valg,
     pilene,
@@ -1739,6 +1740,15 @@ def aksjedetalj(symbol: str):
         detalj = bygg_detalj(post, rader, i_dag, STANDARD, start=start, slutt=slutt)
         if valg.periode == SISTE:
             dagen = bygg_dagen(rader, slutt, oversiktsleser.vurdering(post.aksje.symbol, slutt), i_dag, post.ut)
+    # Story 8.39 (spørsmål 4, gruppens svar 10.12 kl. 20:00): linja over
+    # grafen med endringen og signalet står ved alle knappene unntatt «Vis
+    # dagen», der kortene alt har dagen. Bare den første knappen merker dagen
+    # i grafen, som før.
+    dagslinja = None
+    if valg.periode != VELG:
+        dagslinja = dagen or bygg_dagen(
+            rader, slutt, oversiktsleser.vurdering(post.aksje.symbol, slutt), i_dag, post.ut
+        )
     if detalj is None:
         abort(404)
 
@@ -1828,13 +1838,15 @@ def aksjedetalj(symbol: str):
             dagen=dagen,
             # Story 8.16b: merket øverst bare for en dag før siste børsdag.
             tidligere_dag=valg.periode == VELG and slutt != rader[-1].dato,
-            # Linja over grafen bare for den første knappen: for en valgt dag
-            # står endringen og signalet i kortene.
-            dagen_i_linja=valg.periode == SISTE,
+            # Story 8.39: linja over grafen ved alle knappene unntatt «Vis
+            # dagen»; for en valgt dag står endringen og signalet i kortene.
+            dagslinja=dagslinja,
             ki_tilbake=tilbake,
             grafanker=GRAFANKER,
             ki_anker=KI_ANKER,
-            overskrift=OVERSKRIFT[valg.periode],
+            # Story 8.39 (spørsmål 4): «fram til» og dagen ved alle knappene.
+            overskrift=graftittel(valg.periode),
+            titteldag=slutt,
             knapper=knappene(rader[-1].dato, i_dag),
             # 1 aar og de andre periodene viser bare det serien har (FR-201).
             kort_serie=rader[0].dato > start,
