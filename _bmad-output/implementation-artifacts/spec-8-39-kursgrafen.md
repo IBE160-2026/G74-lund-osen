@@ -2,7 +2,7 @@
 title: 'Story 8.39: Kursgrafen, graftittelen og Børsometeret'
 type: 'feature'
 created: '2026-12-10'
-updated: '2026-12-10T20:39'
+updated: '2026-12-10T21:41'
 status: 'draft'
 route: 'dispatch'
 baseline_commit: '13408622'
@@ -726,7 +726,31 @@ figuren er høyere enn plassen over boksen ved 390 px, før og etter, og kan da 
 under boksen nederst etter regelen i testen. Det er ikke målt med tall ved 390
 px om ringen går lenger ned enn før.
 
-**Hele kodesettet:** se under, når kjøringen er ferdig.
+**Hele kodesettet** (`uv run pytest -q --no-header -p no:cacheprovider`, uten
+`--dokumentene`), på `0d10c33e`: den første kjøringen kl. 20:35 ble stoppet for
+lite minne ved 10 %, og ble startet igjen uten å spørre (svaret 14.11 kl. 05:18).
+Den andre gikk fra kl. 20:39 til 21:25: **5 feilet, 8229 passerte og 32 ble
+hoppet over.** CI på #214 (pytest) fant de samme fem; `docker` og de to
+`dobbeltklikk`-jobbene var grønne. De fem, rettet etterpå:
+
+- `test_aksjesiden_8_20a.py`, 60 ord i hvert vindu (to): vinduet ved grafen
+  med streken hadde 67 ord. Setningen om T, B og I er tatt ut av hjelpen bak
+  «?» og står bare i `docs/hjelp.md` (`cfee6665`). Spørsmål 14 sa «innenfor
+  grensen på 60 ord», og det er ikke plass til den der.
+- `test_skjermene_9_26.py` (tre): 8.39 sto ikke i `epics.md`, «De 133 andre» i
+  `docs/vurderingsmatrise.md` og «175 storyer» fulgte ikke, og 2.6 hadde to
+  avsnitt (Rettet-linja). Story 8.39 står nå i `epics.md` og i sprintstatusen
+  som `review`, tallene er 176 og 134, og skjermene har ett avsnitt per story
+  (`d46764c5`).
+
+Testfilene for de fem og resten som ble berørt, ble kjørt på nytt kl. 21:26–21:38:
+1483 passerte, 1 hoppet over.
+
+**Tillegget kl. 21:30** (gruppens svar 10.12 kl. 21:30, `c7ad4965`): U for
+utbytte og 2.15 er ført som videre arbeid i 8.39 med én linje i
+`docs/ux-logg.md` og én i `prd-endringslogg.md`, med det undersøkelsen
+(`1a752995`) fant. Raden i ux-loggen fra 12.10 om 15 og 16 kall har en datert
+linje om at den er løst. `prd.md`, FR-407 og testene er ikke endret.
 
 ## Til gruppen før flettingen
 
@@ -784,12 +808,10 @@ resten forslag (spørsmål 7).
 
 **Hjelpen bak «?»** (`src/hjelpetekster.py`)
 
-- Ved grafen (758): «Grå T, B og I viser sjekkene.» Egne (spørsmål 14). Vinduet
-  ved grafen har også streken og perioden, og med dem var det plass til sju ord
-  innenfor 60 (`tests/test_aksjesiden_8_20a.py` og
-  `tests/test_de_smaa_tekstene_8_38.py`). En lengre setning, «De grå merkene T, B
-  og I ved navnene viser hvor Trend, Bevegelse og Interesse står i grafen: …»,
-  ga 81 ord og ble kortet.
+- Ved grafen: ingen ny tekst. Vinduet har 60 ord med streken og perioden
+  (`tests/test_aksjesiden_8_20a.py`), så setningen om de grå merkene står bare i
+  `docs/hjelp.md` (se «Det som ble gjort»). Avvik fra forslaget i spørsmål 14,
+  som gruppen kan se på.
 - Børsometer (340–341): «én rute per aksje, samlet etter bransje, og
   overskriften sier hvilke bransjer steg og falt mest.» Egne (spørsmål 14).
   Teksten har høyst tre setninger (`TestStory80c` i `tests/test_hjelpetekster.py`),
