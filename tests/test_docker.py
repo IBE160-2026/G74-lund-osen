@@ -2971,6 +2971,8 @@ DOBBELTKLIKK_ANKER = "enklest-dobbeltklikk-uten-docker"
 TIL_FAGLAERER_LENKENE = (
     "#enklest-dobbeltklikk-uten-docker",
     "docs/installasjon.md#med-docker-desktop",
+    # Gruppens svar 10.12 kl. 11:40 (spørsmål A): lenken til demoen etter steg 1–4.
+    "docs/installasjon.md#demoen",
     "#den-ekte-versjonen",
     "#tester",
     "_bmad-output/planning-artifacts/product-brief.md",
@@ -4470,6 +4472,8 @@ class TestReadmeForNybegynnere:
             ),
             # Story 3.5i: Docker staar i docs/installasjon.md.
             ("**Med Docker Desktop:**", "steg 1–4", "docs/installasjon.md#med-docker-desktop"),
+            # Gruppens svar 10.12 kl. 11:40 (spørsmål A): så demoen.
+            (", så ", "demoen", "docs/installasjon.md#demoen"),
             # Story 3.3e (gjennomgangen, VG7): uv installeres foerst.
             ("med to kommandoer etter at uv er installert", "Tester", f"#{_anker('Tester')}"),
         ]
@@ -4988,7 +4992,8 @@ AVTRYKK_I_KOM_I_GANG = {
     # Var f9b7a68d....
     # Story 9.34 (gruppens svar 09.12 kl. 21:08 og 21:20): ZIP-steget og nøkkelen i tre steg.
     # Var 48ad48ed.... Gjennomgangen (BL8): «og vinduet viser tre steg». Var 21429af6....
-    "Slik virker dobbeltklikket": "395031c714f6d8214aa6b0f47fb42adb3111d769b3ed984427cd915b707d68e8",
+    # Gruppens svar 10.12 kl. 11:40 (T2): «I en klon stopper vinduet», uten den doble setningen. Var 395031c7....
+    "Slik virker dobbeltklikket": "8e8b0b1d20af0538a5c19ba96ba9e587d4d40610589490e3eb80976b6895366d",
     "Står du fast?": "830bc5284b7e7c7445ab840daad4b7e8a2a22a5fb8678b9f8dd1979f0f4e7082",
 }
 
@@ -5413,16 +5418,18 @@ TIL_FAGLAERER_AVSNITTENE = (
     "**Demoen:** dobbeltklikk «Start demoen» ([Enklest: dobbeltklikk](#enklest-dobbeltklikk-uten-docker)). "
     "Demoen har oppdiktede tall og trenger verken konto eller nøkkel. Første gang åpner omvisningen seg "
     "selv, og du finner den igjen under «Omvisning» øverst.",
+    # Gruppens svar 10.12 kl. 11:40 (T4): «på Windows» i gruppens setning, så den stemmer på Mac.
     "**Den ekte versjonen:** last ned ZIP-fila fra GitHub (Code → Download ZIP), pakk den ut og dobbeltklikk "
     "«Start den ekte versjonen» der ([den ekte versjonen](#den-ekte-versjonen)). Den starter bare i en kopi "
     "fra ZIP-fila, ikke i en klon, og viser ekte kurser. Første gang trenger den en gratis nøkkel fra EODHD. "
     "Lag en gratis konto hos EODHD, kopier nøkkelen derfra og lim den inn når vinduet spør. KI-teksten "
-    "skrives av Gemma, en gratis språkmodell som vinduet tilbyr å hente til maskinen første gang. Den "
+    "skrives av Gemma, en gratis språkmodell som vinduet på Windows tilbyr å hente til maskinen første gang. Den "
     "trenger mye minne, og er prøvd med 15,7 GB. Du kan også bruke en egen nøkkel til en KI-tjeneste. Uten "
     "modell virker appen, men uten KI-tekst. Demoen har ferdige KI-tekster og trenger ingen modell.",
     "**Snarvei:** på Windows spør vinduet første gang om det skal lage en snarvei på skrivebordet, «OSE "
     "Signal (demo)» for demoen og «OSE Signal» for den ekte. Begge kan ligge på samme maskin.",
-    "**Med Docker Desktop:** [steg 1–4](docs/installasjon.md#med-docker-desktop).",
+    # Gruppens svar 10.12 kl. 11:40 (spørsmål A): lenken til demoen etter steg 1–4.
+    "**Med Docker Desktop:** [steg 1–4](docs/installasjon.md#med-docker-desktop), så [demoen](docs/installasjon.md#demoen).",
 )
 
 

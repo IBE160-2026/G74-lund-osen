@@ -89,7 +89,10 @@ def test_med_docker_har_kommandoene_fra_installasjonen():
     ikke sto som en hel linje i en boks i docs/installasjon.md. Story 9.34:
     kommandoene står bare i installasjonen."""
     linja = _med_docker()
-    assert linja == "**Med Docker Desktop:** [steg 1–4](docs/installasjon.md#med-docker-desktop).", linja
+    # Gruppens svar 10.12 kl. 11:40 (spørsmål A): så demoen.
+    assert linja == (
+        "**Med Docker Desktop:** [steg 1–4](docs/installasjon.md#med-docker-desktop), så [demoen](docs/installasjon.md#demoen)."
+    ), linja
     boksene = re.findall(r"(?ms)^```\n(.*?)\n```$", _les(ROT / "docs/installasjon.md"))
     for kommando in ("docker compose up --build demo", "docker compose --profile demo down"):
         assert kommando in boksene, kommando

@@ -155,7 +155,10 @@ def test_med_docker_desktop_lenker_til_stegene_der_kommandoene_staar():
     docs/installasjon.md. Ville feilet hvis avsnittet manglet, eller et av
     faktaene ikke sto noe sted."""
     avsnittet = [linje for linje in _til_faglaerer() if linje.startswith("**Med Docker Desktop:**")]
-    assert avsnittet == ["**Med Docker Desktop:** [steg 1–4](docs/installasjon.md#med-docker-desktop)."]
+    # Gruppens svar 10.12 kl. 11:40 (spørsmål A): så demoen.
+    assert avsnittet == [
+        "**Med Docker Desktop:** [steg 1–4](docs/installasjon.md#med-docker-desktop), så [demoen](docs/installasjon.md#demoen)."
+    ]
     installasjonen = (ROT / "docs" / "installasjon.md").read_text(encoding="utf-8")
     for del_ in (
         "docker compose up --build demo",

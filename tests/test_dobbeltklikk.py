@@ -244,6 +244,19 @@ def test_hjelpen_og_installasjonen_forklarer_merket():
     assert "Hentingen skriver fila når modellen har gitt tekst" in tekst
 
 
+def test_installasjonen_sier_hvor_vinduet_stopper_og_hva_mac_bruker():
+    """Gruppens svar 10.12 kl. 11:40 (T2 og T4 i gjennomgangen av 9.34): «Der»
+    pekte på ZIP-kopien, så vernet ble sagt motsatt. Nå står «I en klon», og
+    den doble setningen om «Download ZIP» er borte. På Mac spør ikke vinduet om
+    KI-teksten, og installasjonen sier hva Mac bruker. Ville feilet med teksten
+    fra før."""
+    tekst = installasjonen()
+    assert "I en klon stopper vinduet før noe installeres eller hentes" in tekst
+    assert "Der stopper vinduet" not in tekst and "Last ned en egen kopi" not in tekst
+    assert "**På Mac** spør ikke vinduet om KI-teksten." in tekst
+    assert "se «Egen nøkkel til Gemini, Anthropic eller OpenAI» under." in tekst
+
+
 def test_noekkelen_skrives_bare_til_env():
     """Ville feilet hvis noekkelen ble skrevet til en annen fil enn .env."""
     ps1 = "\n".join(_kode(PS1))
