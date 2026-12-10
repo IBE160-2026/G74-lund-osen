@@ -2,7 +2,7 @@
 title: "Endringslogg for PRD-en"
 status: aktiv
 created: 2026-11-12
-updated: 2026-12-09T03:51
+updated: 2026-12-10T13:00
 ---
 
 # Endringslogg for PRD-en
@@ -1870,3 +1870,11 @@ Linjene fra 8.26 (FR-108) og 3.7 (§4.6, FR-608) kom inn med main 13.11 og står
 
 > - **Knappen øverst.** «Omvisning» står i raden øverst på sidene når «Vis
 >   hjelp» er på. Et trykk starter omvisningen med en gang, uten spørsmål.
+
+*Rettet 2026-12-10 (FR-601, story 9.34, PRD-sjekken punkt 5, gruppens svar 10.12 kl. 13:15; appen etter gruppens svar 09.12 kl. 21:08 og 10.12 kl. 11:40, T1 og T3, rådet anbefalte det):* appen sier ikke lenger «Slik slår du den på» når språkmodellen er klar. Merket `data/ki-modell-klar` skrives av vinduet når Gemma er hentet eller en egen nøkkel er lagret, og av hentingen når modellen har gitt tekst. Hentingen sletter det når modellen eller nøkkelen ikke virker, og med `OSE_KI_TJENESTE=av` teller det ikke. Siden lover tekst ved neste henting bare for inneværende børsdag (AD-7). FR-601 og konsekvensene er rettet der de står. Den gamle teksten:
+
+> - Har den siste børsdagen ingen tekster i loggen i den ekte versjonen, sier den
+>   at teksten lages når kursene hentes, på en maskin med en språkmodell, med
+>   lenken «Slik slår du den på».
+
+> - Den siste børsdagen uten rader i loggen gir lenken «Slik slår du den på».

@@ -2,7 +2,7 @@
 title: "PRD — OSE Signal"
 status: aktiv
 created: 2026-09-20
-updated: 2026-12-09T03:51
+updated: 2026-12-10T13:00
 ---
 
 # PRD — OSE Signal
@@ -1429,6 +1429,12 @@ Med KI på sier siden hvorfor en tekst mangler:
 - Har den siste børsdagen ingen tekster i loggen i den ekte versjonen, sier den
   at teksten lages når kursene hentes, på en maskin med en språkmodell, med
   lenken «Slik slår du den på».
+- Er språkmodellen klar (`data/ki-modell-klar`, skrevet av vinduet og av
+  hentingen, og ikke med `OSE_KI_TJENESTE=av`), står ikke lenken. Er den
+  siste børsdagen inneværende børsdag, sier siden at språkmodellen er klar,
+  og at teksten kommer ved neste henting. Ellers sier den at språkmodellen er
+  klar, og at KI-teksten lages fra neste henting etter kl. 22, ikke for denne
+  dagen (AD-7).
 - Har en tidligere dag ingen tekster i loggen, sier den at KI var av, eller at
   modellen ikke svarte da hentingen gikk.
 - Svarte ikke modellen da hentingen gikk, sier den det.
@@ -1446,7 +1452,12 @@ Med KI på sier siden hvorfor en tekst mangler:
   av, under «Børsdagen kort fortalt» (FR-607).
 - Et klikk på bryteren ved teksten endrer valget i Innstillinger.
 - En tidligere dag uten rader i loggen gir meldingen om at KI var av, eller at modellen ikke svarte.
-- Den siste børsdagen uten rader i loggen gir lenken «Slik slår du den på».
+- Den siste børsdagen uten rader i loggen gir lenken «Slik slår du den på»,
+  bortsett fra når språkmodellen er klar.
+- Med språkmodellen klar lover siden tekst ved neste henting bare for
+  inneværende børsdag.
+- Hentingen skriver merket når modellen har gitt tekst, og sletter det når
+  modellen eller nøkkelen ikke virker.
 
 #### FR-602 — Visningen når KI-laget er av
 

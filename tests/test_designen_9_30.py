@@ -59,7 +59,8 @@ def test_readme_viser_til_designen_under_til_faglaerer():
     """Ville feilet hvis underpunktet «Designen» manglet under «Prosessen og
     KI-bruken» i «Til faglærer», eller «Dokumentene» ikke lenket til fila."""
     readme = _les(ROT / "README.md")
-    lista = readme.split("Til faglærer:\n", 1)[1].split("\n\n", 1)[0].splitlines()
+    # Story 9.34: «Til faglærer» har fire avsnitt før lista, så blokka går til bildet.
+    lista = readme.split("Til faglærer:\n", 1)[1].split("\n![", 1)[0].splitlines()
     i = [n for n, linje in enumerate(lista) if linje.startswith("  - Designen: ")]
     assert len(i) == 1, lista
     assert "](docs/designen.md)" in lista[i[0]]
