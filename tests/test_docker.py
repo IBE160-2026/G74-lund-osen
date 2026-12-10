@@ -4983,7 +4983,9 @@ AVTRYKK_I_KOM_I_GANG = {
     # snarveien spør før nettleseren og venter høyst 30 sekunder. Var 1f7571e7....
     # Story 9.19 (gruppens svar 17.11 kl. 18:26, regel 19): «Mobil kommer kanskje senere.»
     # Var f9b7a68d....
-    "Slik virker dobbeltklikket": "21429af6c0ad4ec5439e545ec198dd2709941944776845078be805fce288ad92",
+    # Story 9.34 (gruppens svar 09.12 kl. 21:08 og 21:20): ZIP-steget og nøkkelen i tre steg.
+    # Var 48ad48ed.... Gjennomgangen (BL8): «og vinduet viser tre steg». Var 21429af6....
+    "Slik virker dobbeltklikket": "395031c714f6d8214aa6b0f47fb42adb3111d769b3ed984427cd915b707d68e8",
     "Står du fast?": "830bc5284b7e7c7445ab840daad4b7e8a2a22a5fb8678b9f8dd1979f0f4e7082",
 }
 
@@ -5694,7 +5696,7 @@ class TestHovedveien:
             "**Godkjenningen på Mac.**",
             "**Den ekte versjonen** starter bare i en kopi fra «Download ZIP»",
             # Story 9.34 (gruppens svar 09.12 kl. 21:08, steg 2): som vinduet, i tre steg.
-            "Den ekte versjonen spør etter nøkkelen fra EODHD første gang, i tre steg.",
+            "Den ekte versjonen spør etter nøkkelen fra EODHD første gang, og vinduet viser tre steg.",
             # Story 3.5i: stien fra docs/installasjon.md.
             "Skriptene står i [`start/`](../start/)",
             "Den bruker port 8000, som Docker.",

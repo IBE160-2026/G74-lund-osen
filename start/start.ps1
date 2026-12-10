@@ -280,7 +280,8 @@ if ($Versjon -eq 'demo') {
         Write-Host '2. Kopier «API token» under «Dashboard», med kopiknappen til høyre.'
         Write-Host '3. Lim den inn her med høyreklikk eller Ctrl+V, og trykk Enter. Den vises som stjerner.'
         if ($env:OSE_START_UTEN_NETTLESER -ne '1') { Start-Process 'https://eodhd.com/register' }
-        $sikker = Read-Host 'Lim inn nøkkelen og trykk Enter' -AsSecureString
+        # Gjennomgangen av 9.34, BL8: linje 3 sier alt, så spørsmålet er bare ordet.
+        $sikker = Read-Host 'Nøkkelen' -AsSecureString
         $peker = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($sikker)
         try {
             # Uten mellomrom og linjeskift, som i start.sh (gjennomgangen, BH7).

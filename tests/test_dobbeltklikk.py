@@ -198,6 +198,10 @@ def test_vinduet_sier_hvor_noekkelen_staar_og_hvordan_den_limes_inn(navn):
     assert "Har du en konto hos EODHD fra før, logger du inn." in meldinger
     assert "2. Kopier «API token» under «Dashboard», med kopiknappen til høyre." in meldinger
     assert meldinger.index("1. Lag") < meldinger.index("2. Kopier") < meldinger.index("3. Lim den inn her")
+    # Gjennomgangen av 9.34, BL8: spørsmålet gjentar ikke linje 3. Ville
+    # feilet med «Lim inn nøkkelen og trykk Enter» rett under linja.
+    assert "Lim inn nøkkelen og trykk Enter" not in meldinger
+    assert re.search(r"""(Read-Host '|read -r -s -p ")Nøkkelen""", meldinger)
     if navn == "start.ps1":
         assert "3. Lim den inn her med høyreklikk eller Ctrl+V, og trykk Enter." in meldinger
         assert "Den vises som stjerner." in meldinger

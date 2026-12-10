@@ -190,7 +190,8 @@ else
         echo "2. Kopier «API token» under «Dashboard», med kopiknappen til høyre."
         echo "3. Lim den inn her med Cmd+V, og trykk Enter. Den vises ikke mens du limer inn, men den kommer med."
         aapne "https://eodhd.com/register"
-        read -r -s -p "Lim inn nøkkelen og trykk Enter: " noekkel
+        # Gjennomgangen av 9.34, BL8: linje 3 sier alt, så spørsmålet er bare ordet.
+        read -r -s -p "Nøkkelen: " noekkel
         echo
         noekkel="${noekkel//[[:space:]]/}"
         [ -n "$noekkel" ] || stopp "ingen nøkkel ble limt inn. Dobbeltklikk på nytt, og lim inn nøkkelen når vinduet spør."
