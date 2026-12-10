@@ -1468,3 +1468,30 @@ if (typeof module === "object" && module.exports) {
     else start();
   });
 })();
+
+// Story 8.42 (AK6, spørsmål 8, gruppens svar 10.12 kl. 20:05): en dag valgt i
+// kalenderen i datofeltet vises med en gang, på alle fire sidene. Nettleseren
+// sier ikke om datoen kom fra kalenderen eller fra tastaturet, så skjemaet
+// sendes ved change bare når ingen tast er trykket i feltet siden siden ble
+// vist, eller siden feltet sist ble trykket på med musa eller fingeren. Har
+// man trykket en tast, sender Enter eller «Vis dagen». Datoen må være hel og
+// mellom min og max. Uten skriptet virker «Vis dagen» som før.
+(function () {
+  if (typeof document === "undefined") return;
+  const felt = document.getElementById("velg-dag");
+  if (!felt || !felt.form) return;
+  let tastet = false;
+  felt.addEventListener("keydown", (e) => {
+    if (e.key !== "Enter" && e.key !== "Tab") tastet = true;
+  });
+  felt.addEventListener("pointerdown", () => {
+    tastet = false;
+  });
+  felt.addEventListener("change", () => {
+    const verdi = felt.value;
+    if (tastet || !/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(verdi)) return;
+    if ((felt.min && verdi < felt.min) || (felt.max && verdi > felt.max)) return;
+    if (typeof felt.form.requestSubmit === "function") felt.form.requestSubmit();
+    else felt.form.submit();
+  });
+})();

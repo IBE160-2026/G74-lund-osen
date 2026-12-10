@@ -771,8 +771,9 @@ def hjelpetekster(p: Parametre = STANDARD) -> dict[str, Hjelpetekst]:
             "Periodene:",
             # Story 8.26 (tillegg 18, ønsket 11.11 kl. 22:09): høyst 50 ord, én ting per setning.
             "den første knappen viser siste børsdag, og de andre endringen fra den første kursen i "
-            "perioden til siste børsdag. «Vis dagen» viser en dag du velger, med signalet som er lagret "
-            "for den. Søylene følger samme periode eller dag.",
+            # Story 8.42 (AK7): en dag valgt i datofeltet vises med en gang.
+            "perioden til siste børsdag. En dag du velger i datofeltet, vises med en gang, med signalet "
+            "som er lagret for den. Søylene følger samme periode eller dag.",
             (
                 (PERIODER, "def startdag("),
                 (PERIODER, "def foerste_kursdag("),
@@ -802,9 +803,10 @@ def hjelpetekster(p: Parametre = STANDARD) -> dict[str, Hjelpetekst]:
             # Story 8.20b (U95): teksten fra utkastet i spesifikasjonen for 8.20.
             # Gjennomgangen (BH16): hvor perioden slutter, og at snittet følger den.
             # Story 8.26 (tillegg 18, ønsket 11.11 kl. 22:09): høyst 50 ord, én ting per setning.
+            # Story 8.42 (AK7): en dag valgt i datofeltet vises med en gang.
             "den første knappen viser siste børsdag, de andre endringen i perioden, i fargen og "
-            "snittet, og «Vis dagen» en dag du velger. Ved en periode er rutene like store. "
-            "Rammen er signalet siste børsdag.",
+            "snittet, og en dag i feltet vises med en gang. Ved en periode er rutene "
+            "like store. Rammen er signalet siste børsdag.",
             (
                 (BOERSOMETER, "def vekt("),
                 (MARKEDSOVERSIKT, "def periodeendring("),
@@ -820,7 +822,8 @@ def hjelpetekster(p: Parametre = STANDARD) -> dict[str, Hjelpetekst]:
             "",
             # Gjennomgangen av 8.20a (ECH5): streken staar for seg. At en dag viser
             # signalet som er lagret for den, staar i docs/hjelp.md (BH1).
-            "Knappene velger hvor langt tilbake grafen går, og datoen med «Vis dagen» viser hele siden for en dag.",
+            # Story 8.42 (AK7): en dag i datofeltet viser hele siden med en gang.
+            "Knappene velger hvor langt tilbake grafen går, og en dag i datofeltet viser hele siden med en gang.",
             (
                 (PERIODER, "def startdag("),
                 (PERIODE_MAL, 'class="periodevalg"'),
