@@ -5594,6 +5594,23 @@ Som **bruker som leser sidene for første gang** vil jeg at de små tekstene sie
 
 **Avhenger av:** 8.22, 8.26, 8.34, 8.37c, 8.41, 10.16, og svarene på spørsmålene på middels og høyt. **Én økt:** nei; forslaget er fem PR-er (spørsmål 13 i spesifikasjonen).
 
+### Story 8.39: Kursgrafen, graftittelen og Børsometeret
+
+*Lagt til 2026-12-10, etter beskjeden kl. 19:10, steg 4, og gruppens svar kl. 20:00 på spørsmål 1–18 (rådet anbefalte alle).* Spesifikasjonen står i `_bmad-output/implementation-artifacts/spec-8-39-kursgrafen.md`, skrevet på grenen `story-8-39-kursgrafen`. 8.39 og 8.40 er én story (svaret 08.12 kl. 21:43). Bygget i PR #214, som er et utkast. Spørsmål 19 (middels) og tekstene i «Til gruppen før flettingen» venter på gruppen før flettingen.
+
+Som **bruker som ser på kursgrafen og Børsometeret** vil jeg at hvert merke i grafen har et navn og en forklaring, at tittelen sier hvilken periode og dag grafen viser, og at Børsometeret sier med én setning hvilke bransjer som steg og falt mest, så jeg ikke må lete etter hva linjene og tallene betyr.
+
+**Oppfyller:** steg 6 i beskjeden 07.12 kl. 11:44, svaret 07.12 kl. 00:50, gruppe B i sjekken 08.12 og steg 4 i beskjeden 10.12 kl. 19:10 · **Berører:** FR-106, FR-202, FR-206 og FR-407 · **Begrenses av:** AD-8, regel 22, ingen migrering, ingen API-kall og ingen modell
+
+**Kontroll — hva testen ser etter:**
+- Kursgrafen har de grå merkene T, B og I uten tall, navnene ved båndet og strekene i volumet, også i den smale grafen, og ingenting står utenfor grafen eller oppå noe annet
+- Tittelen har «fram til» og dagen ved alle knappene
+- Steg 15 i omvisningen har én rad per merke, tegnet som i grafen, uten U for utbytte
+- Overskriften på Børsometer lages av appen uten KI, og linja under teller de målte aksjene
+- **Ville feilet hvis:** et merke hadde tall eller farge for utslag, et navn sto uten linja det hører til, eller overskriften fulgte bryteren for KI
+
+**Avhenger av:** 8.38 og svarene 10.12 kl. 20:00. **Én økt:** ja, én PR (spørsmål 17).
+
 ---
 
 ## Epic 9: Dokumentasjon av prosessen
