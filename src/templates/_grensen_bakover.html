@@ -1,0 +1,8 @@
+{#- Story 8.42 (del 1, steg 2, gruppens svar 10.12 kl. 20:05): linja om
+    grensen bakover, likt på alle sidene der den står (spørsmål 5). fra er
+    første dag med signal, regnet av appen, og året er boersdag.FOERSTE_AAR,
+    lest når linja lages (foerste_aar). Ordene er gruppens fra del 1. element
+    er «p» for en egen linje og «span» inne i en linje som alt står. -#}
+{% macro grensen_bakover(fra, element="p") -%}
+<{{ element }} class="grensen-bakover">Signalet regnes fra {{ fra|dato }}. Kursene før brukes til snittet. Lengre historikk krever en betalt konto hos EODHD og en børskalender for årene før {{ foerste_aar() }}. Det er ikke med i denne versjonen.</{{ element }}>
+{%- endmacro %}

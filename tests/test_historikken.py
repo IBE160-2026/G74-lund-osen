@@ -232,7 +232,15 @@ class TestTallene:
     def test_en_maaned_uten_vurdering(self, klient, base):
         """Ville feilet med «0 av 0», eller tall for sjekkene uten en
         eneste vurdering."""
-        tekst = _tekst(_avsnittet(_side(klient, f"/aksje/{SYMBOL}?maaned=2026-05")))
+        # Story 8.42 (AK1): forklaringen over kalenderen sier «slo ut» om
+        # merkene, så den tas ut her; testen gjelder tallene for måneden.
+        avsnittet = re.sub(
+            r'<ul class="dagforklaring".*?</ul>',
+            "",
+            _avsnittet(_side(klient, f"/aksje/{SYMBOL}?maaned=2026-05")),
+            flags=re.S,
+        )
+        tekst = _tekst(avsnittet)
         assert f"Mai samlet: {NAVN} har ingen dager med vurdering." in tekst
         assert "slo ut" not in tekst
 
@@ -307,14 +315,18 @@ class TestPilene:
         assert piler == [(f"/aksje/{SYMBOL}?maaned=2026-01#signalet-dag-for-dag", "januar 2026 ›")]
 
     @pytest.mark.parametrize(
-        "maaned, forrige, neste",
-        [("2026-09", "‹ august 2026", "oktober 2026 ›"), ("2026-01", "‹ desember 2025", "februar 2026 ›")],
+        "maaned, piler_",
+        [("2026-09", ["oktober 2026 ›"]), ("2026-01", ["februar 2026 ›"])],
     )
-    def test_nest_siste_og_nest_foerste_maaned_har_begge_pilene(self, klient, base, maaned, forrige, neste):
-        """Ville feilet hvis en pil forsvant en måned for tidlig (ECH5)."""
+    def test_nest_siste_og_nest_foerste_maaned_har_begge_pilene(self, klient, base, maaned, piler_):
+        """Ville feilet hvis en pil forsvant en måned for tidlig (ECH5).
+        Story 8.42 (AK2, gruppens svar 10.12 kl. 20:05): pila bakover går ikke
+        lenger tilbake enn første måned med signal, september 2026 i basen,
+        så «‹ august 2026» og «‹ desember 2025» står ikke lenger. Før gikk
+        pilene så langt kursserien gikk."""
         avsnittet = _avsnittet(_side(klient, f"/aksje/{SYMBOL}?maaned={maaned}"))
         piler = [tekst for _, tekst in re.findall(r'<a class="pil" href="([^"]+)">([^<]+)</a>', avsnittet)]
-        assert piler == [forrige, neste]
+        assert piler == piler_
         assert "periodebeskjed" not in avsnittet
 
     def test_siste_maaned_i_adressen_gir_ingen_beskjed(self, klient, base):
@@ -329,7 +341,15 @@ class TestPilene:
         assert (maaned.forrige, maaned.neste) == (date(2026, 1, 1), None)
 
     def test_pilene_beholder_dagen_eller_perioden(self, klient, base):
-        """Ville feilet hvis en pil tok bort dagen eller perioden siden viser."""
+        """Ville feilet hvis en pil tok bort dagen eller perioden siden viser.
+        Story 8.42 (AK2): pilene går ikke lenger tilbake enn første måned med
+        signal, så testen skriver en vurdering 05.01.2026 først, og pilene
+        står som før fra februar."""
+        tilkobling = sqlite3.connect(lagring_sqlite.BASE_STI)
+        try:
+            _skriv_rad(tilkobling, SYMBOL, date(2026, 1, 5), _vurdering(1, 0, 0))
+        finally:
+            tilkobling.close()
         avsnittet = _avsnittet(_side(klient, f"/aksje/{SYMBOL}?dag=2026-05-13"))
         assert '<span class="maaned">Mai 2026</span>' in avsnittet
         assert f'href="/aksje/{SYMBOL}?maaned=2026-04&amp;dag=2026-05-13#signalet-dag-for-dag"' in avsnittet

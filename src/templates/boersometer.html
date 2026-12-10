@@ -3,6 +3,7 @@
 {% from "_bransjer.html" import bransjesymbol -%}
 {% from "_perioder.html" import periodevalg with context -%}
 {% from "_brikker.html" import ettertid, med_merker, styrke -%}
+{% from "_grensen_bakover.html" import grensen_bakover with context -%}
 {#- Story 8.6 (FR-106, avgjørelsen 22.10 kl. 23:19): børsometeret som på
     tavla. Én rute per aksje, ordnet etter bransje med symbolet. Fargen er
     endringen slik den vises, størrelsen volumforholdet, og rammen signalet:
@@ -76,6 +77,8 @@
         holder periodevalget i vinduet etter et trykk, som på aksjesiden. #}
     <div class="periodehode" id="{{ periodeanker }}">{{ hjelpeknapp("hjelp-perioden", "Hjelp: periodene") }} {{ periodevalg(knapper, valg.periode, "/boersometer", valg.dag, foerste, siste, "Periode for børsometeret", anker=periodeanker, kursdager=kursdager) }}</div>
     {% if valg.beskjed %}<p class="periodebeskjed" role="status">{{ valg.beskjed }}</p>{% endif %}
+      {#- Story 8.42 (AK5, spørsmål 3 og 5): en dag før første dag med signal. #}
+      {% if grensen_fra %}{{ grensen_bakover(grensen_fra) }}{% endif %}
     {% if ugyldig %}<p class="forklaring">Datoen kunne ikke leses, så siden viser siste børsdag.</p>{% endif %}
     {% if foer_foerste %}<p class="forklaring">{{ valgt|dato }} er før første kurs, så siden viser første børsdag med kurs, {{ dagen|dato }}.</p>
     {% elif valgt and valgt != dagen %}<p class="forklaring">{{ valgt|dato }} har ingen kurs, så siden viser børsdagen før, {{ dagen|dato }}.</p>{% endif %}

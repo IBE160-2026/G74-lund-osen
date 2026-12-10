@@ -910,6 +910,18 @@ a.tilbake:focus-visible { outline: 3px solid var(--blekk); outline-offset: 2px; 
                              padding: 6px; border: 1px solid var(--strek); border-radius: 8px; background: var(--kort);
                              font-size: 13px; }
 :where(.side-aksje) li.dag.alle { box-shadow: inset 4px 0 0 var(--oransje); }
+/* Story 8.42 (AK1): forklaringen over kalenderen, én rad per merke med merket
+   først. Prøvene har kanten og streken fra dagene i kalenderen. */
+:where(.side-aksje) ul.dagforklaring { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 6px; font-size: 13.5px; }
+:where(.side-aksje) ul.dagforklaring li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+:where(.side-aksje) ul.dagforklaring .dagmerker { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+:where(.side-aksje) ul.dagforklaring .retningspille { height: 24px; padding: 0 8px; font-size: 12.5px; }
+:where(.side-aksje) ul.dagforklaring .tilstand { color: var(--dempet); }
+:where(.side-aksje) .dagproeve { display: inline-block; width: 28px; height: 20px; box-sizing: border-box;
+                                 border: 1px solid var(--strek); border-radius: 6px; background: var(--kort); }
+:where(.side-aksje) .dagproeve.alle { box-shadow: inset 4px 0 0 var(--oransje); }
+:where(.side-aksje) .dagproeve.ettertid { border: 1.5px dashed var(--dempet-2); }
+:where(.side-aksje) p.grensen-bakover, :where(.side-oversikt) p.grensen-bakover { margin: 6px 0 12px; font-size: 13.5px; color: var(--dempet); max-width: 70ch; }
 :where(.side-aksje) li.dag.tom, :where(.side-aksje) li.dag.utenfor { background: transparent; border-color: transparent; }
 :where(.side-aksje) li.dag .dato { font-weight: 600; color: inherit; }
 :where(.side-aksje) li.dag a.dato { text-decoration: underline; }
@@ -1330,6 +1342,7 @@ p.investorboble .skjult { position: absolute; width: 1px; height: 1px; overflow:
 @media (forced-colors: active) {
   .ettertid-merke { border-color: CanvasText; }
   :where(.side-aksje) li.dag.ettertid { border-color: CanvasText; }
+  :where(.side-aksje) .dagproeve.ettertid { border-color: CanvasText; }
   :where(.side-aksje) .signaldag.ettertid { fill: Canvas; stroke: CanvasText; }
   :where(.side-oversikt) .rute.ettertid { outline-color: CanvasText; }
 }

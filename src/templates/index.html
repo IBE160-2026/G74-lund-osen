@@ -5,6 +5,7 @@
 {% from "_perioder.html" import periodevalg with context -%}
 {% from "_notat.html" import notatet with context -%}
 {% from "_ki_oppsett.html" import ki_oppsett, min_liste with context -%}
+{% from "_grensen_bakover.html" import grensen_bakover with context -%}
 {#- Story 8.15: navnet i kolonneraden er en lenke som sorterer, med en vinkel
     som SVG (pilene er bare for retning, designregler §4). Vinkelen viser
     retningen et klikk gir, eller den som gjelder når kolonnen er valgt.
@@ -199,6 +200,8 @@
           holder periodevalget i vinduet etter et trykk, som på aksjesiden (U36). #}
       <div class="periodehode" id="{{ periodeanker }}">{{ hjelpeknapp("hjelp-sammenlign", "Hjelp: sammenlign siste børsdag med") }} {{ periodevalg(knapper, valg.periode, sidesti, valg.dag, foerste_valgbare, siste_dag, "Sammenlign siste børsdag med", anker=periodeanker, ekstra=[("vis", "alle")] if alle else []) }}</div>
       {% if valg.beskjed %}<p class="periodebeskjed" role="status">{{ valg.beskjed }}</p>{% endif %}
+      {#- Story 8.42 (AK5, spørsmål 3 og 5): en dag før første dag med signal. #}
+      {% if grensen_fra %}{{ grensen_bakover(grensen_fra) }}{% endif %}
       {% if valg.periode == "velg" %}
         <p class="periodelinje">Øverst i hver rad står siste børsdag, {{ siste_dag|ukedag }} {{ siste_dag|dato }}. Linja under er {{ valg.dag|ukedag }} {{ valg.dag|dato }}: sluttkursen den dagen, endringen derfra til siste børsdag og signalet som er lagret for dagen.</p>
       {% elif periodestart %}
@@ -308,6 +311,8 @@
       {#- Story 8.26 (tillegg 6): ankeret holder periodevalget i vinduet. #}
       <div class="periodehode" id="{{ periodeanker }}">{{ hjelpeknapp("hjelp-perioden", "Hjelp: periodene") }} {{ periodevalg(knapper, valg.periode, sidesti, valg.dag, foerste_valgbare, siste_dag, "Periode for oversikten", anker=periodeanker, ekstra=[("vis", "min")] if bare_min else []) }}</div>
       {% if valg.beskjed %}<p class="periodebeskjed" role="status">{{ valg.beskjed }}</p>{% endif %}
+      {#- Story 8.42 (AK5, spørsmål 3 og 5): en dag før første dag med signal. #}
+      {% if grensen_fra %}{{ grensen_bakover(grensen_fra) }}{% endif %}
       {% if valg.periode == "velg" %}
         <p class="periodelinje">Tabellen viser {{ valg.dag|ukedag }} {{ valg.dag|dato }}: sluttkursen, endringen den dagen og signalet som er lagret for dagen. En oransje strek og «{{ antall_sjekker }} av {{ antall_sjekker }} siste børsdag» viser aksjene som fikk {{ antall_sjekker }} av {{ antall_sjekker }} siste børsdag.</p>
       {% elif periodestart %}
