@@ -1427,6 +1427,13 @@ p.investorboble .skjult { position: absolute; width: 1px; height: 1px; overflow:
 :where(.side-oversikt) .folgtabell td.omsetning { font-weight: 600; }
 :where(.side-oversikt) .folgtabell td.omsetning .utenformerke { margin-top: 4px; }
 :where(.side-oversikt) .folgtabell td.valg { width: 1%; text-align: right; white-space: nowrap; }
+/* Story 8.42 (U142): kolonnen med «Følg» har en synlig overskrift, til høyre som knappen. */
+:where(.side-oversikt) .folgtabell th.valg { text-align: right; }
+/* Story 8.42 (U144): aksjene som fjernes, over den nye lista på «Er du sikker?». */
+:where(.side-oversikt) ul.fjernes { margin: 4px 0 12px; padding-left: 1.2em; }
+:where(.side-oversikt) ul.fjernes .linje { color: var(--dempet); }
+:where(.side-oversikt) ul.fjernes .notatkort-merknad { font-style: italic; }
+:where(.side-oversikt) p.fjernes-tittel, :where(.side-oversikt) p.ferdig-tittel { margin: 12px 0 4px; font-weight: 600; }
 :where(.side-oversikt) .folgtabell .knapp { min-height: 36px; }
 :where(.side-oversikt) .folgtabell .ikke-maalt { color: var(--dempet); font-style: italic; font-weight: 400; }
 /* Story 8.35 (gruppens svar 07.12 kl. 20:55): «Lista er full» der «Følg» sto. */

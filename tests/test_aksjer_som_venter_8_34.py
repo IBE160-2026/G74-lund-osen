@@ -483,14 +483,16 @@ class TestAppenFoelger:
         (gruppens svar 06.12 kl. 18:00)."""
         _foelg(klient)
         side = _side(klient)
-        assert '<p class="antall-egne">1 egen · appen følger 15 nå, 16 etter neste henting</p>' in side
+        # Story 8.42 (spørsmål 15, gruppens svar 10.12 kl. 20:05): «1 egen aksje» og «3 egne aksjer».
+        assert '<p class="antall-egne">1 egen aksje · appen følger 15 nå, 16 etter neste henting</p>' in side
         assert "appen følger 16 av 18" not in side
 
     def test_aksjer_som_fjernes_gir_begge_tallene(self, klient):
         """Ville feilet hvis oversikten sa «appen følger 14 av 18» mens lista
         har 15 og Min liste viser 15 kort, som i funnet 06.12 kl. 13:35."""
         assert klient.post("/fjern", data={"symbol": "DNB"}).status_code == 303
-        assert '<p class="antall-egne">0 egne · appen følger 15 nå, 14 etter neste henting</p>' in _side(klient)
+        # Story 8.42 (spørsmål 15, gruppens svar 10.12 kl. 20:05): «1 egen aksje» og «3 egne aksjer».
+        assert '<p class="antall-egne">0 egne aksjer · appen følger 15 nå, 14 etter neste henting</p>' in _side(klient)
         flere = _side(klient, "/min-liste")
         assert (
             '<p class="antall-egne">Appen følger 15 nå, 14 etter neste henting. Da er 4 av 18 plasser ledige.</p>'
@@ -525,18 +527,21 @@ class TestAppenFoelger:
         assert '<p class="antall-egne">Appen følger 15 nå, 18 etter neste henting, som er taket.</p>' in _side(
             klient, "/min-liste"
         )
-        assert "3 egne · appen følger 15 nå, 18 etter neste henting</p>" in _side(klient)
+        # Story 8.42 (spørsmål 15, gruppens svar 10.12 kl. 20:05): «1 egen aksje» og «3 egne aksjer».
+        assert "3 egne aksjer · appen følger 15 nå, 18 etter neste henting</p>" in _side(klient)
 
     def test_like_tall_staar_som_foer(self, klient):
         """Ville feilet hvis den nye formen sto når lista nå og lista etter
         neste henting er like, uten ønsker eller etter et bytte."""
         vanlig_oversikt = "appen følger 15 av 18</p>"
         vanlig_min_liste = '<p class="antall-egne">Appen følger 15 av 18, 3 plasser ledige.</p>'
-        assert f'<p class="antall-egne">0 egne · {vanlig_oversikt}' in _side(klient)
+        # Story 8.42 (spørsmål 15, gruppens svar 10.12 kl. 20:05): «1 egen aksje» og «3 egne aksjer».
+        assert f'<p class="antall-egne">0 egne aksjer · {vanlig_oversikt}' in _side(klient)
         assert vanlig_min_liste in _side(klient, "/min-liste")
         _foelg(klient, "NYA", bytt="DNB")
         side = _side(klient)
-        assert f"1 egen · {vanlig_oversikt}" in side and not NAA_OG_ETTER.search(side)
+        # Story 8.42 (spørsmål 15, gruppens svar 10.12 kl. 20:05): «1 egen aksje» og «3 egne aksjer».
+        assert f"1 egen aksje · {vanlig_oversikt}" in side and not NAA_OG_ETTER.search(side)
         flere = _side(klient, "/min-liste")
         assert vanlig_min_liste in flere and not NAA_OG_ETTER.search(flere)
 
@@ -629,7 +634,8 @@ class TestDemoen:
         med de 15 og tre egne, 18 av 18."""
         side = _side(demoklient)
         assert INGEN_VENTER not in side and not NAA_OG_ETTER.search(side)
-        assert '<p class="antall-egne">3 egne · appen følger 18 av 18</p>' in side
+        # Story 8.42 (spørsmål 15, gruppens svar 10.12 kl. 20:05): «1 egen aksje» og «3 egne aksjer».
+        assert '<p class="antall-egne">3 egne aksjer · appen følger 18 av 18</p>' in side
         flere = _side(demoklient, "/min-liste")
         assert '<p class="antall-egne">Appen følger 18 av 18, som er taket.</p>' in flere
         assert "Start med dagens 18" in flere
@@ -645,7 +651,8 @@ class TestDemoen:
         assert _overskriften(side) == _overskriften(foer)
         assert _overskriften(side)[1] == _hovedindeksen(side) == 18
         assert _forklaringen(side) == "Tabellen har 19 aksjer. 1 har ikke tall fredag: 1 venter på henting."
-        assert "3 egne · appen følger 18 av 18</p>" in side
+        # Story 8.42 (spørsmål 15, gruppens svar 10.12 kl. 20:05): «1 egen aksje» og «3 egne aksjer».
+        assert "3 egne aksjer · appen følger 18 av 18</p>" in side
         assert "Demoen henter ingenting" in _egne(side)
 
 
@@ -1023,7 +1030,8 @@ class TestSvarene0712:
         side = _side(klient)
         assert _forklaringen(side) == "Tabellen har 16 aksjer. 1 har ikke tall tirsdag: 1 venter på henting."
         assert "Appen følger 16." not in side
-        assert "1 egen · appen følger 15 nå, 16 etter neste henting</p>" in side
+        # Story 8.42 (spørsmål 15, gruppens svar 10.12 kl. 20:05): «1 egen aksje» og «3 egne aksjer».
+        assert "1 egen aksje · appen følger 15 nå, 16 etter neste henting</p>" in side
 
     def test_forklaringslinja_i_entall(self):
         """Ville feilet hvis linja sa «Tabellen har 1 aksjer.»."""
@@ -1092,12 +1100,15 @@ class TestSvarene0712:
     def test_en_egen_staar_i_entall(self, klient):
         """Ville feilet hvis «Dine egne aksjer» sa «1 egne» (BL4), eller
         entallet også sto for 0 eller 2."""
-        assert '<p class="antall-egne">0 egne · ' in _side(klient)
+        # Story 8.42 (spørsmål 15, gruppens svar 10.12 kl. 20:05): «1 egen aksje» og «3 egne aksjer».
+        assert '<p class="antall-egne">0 egne aksjer · ' in _side(klient)
         _foelg(klient)
         side = _side(klient)
-        assert '<p class="antall-egne">1 egen · ' in side and "1 egne" not in side
+        # Story 8.42 (spørsmål 15, gruppens svar 10.12 kl. 20:05): «1 egen aksje» og «3 egne aksjer».
+        assert '<p class="antall-egne">1 egen aksje · ' in side and "1 egne" not in side
         _foelg(klient, "NYB")
-        assert '<p class="antall-egne">2 egne · ' in _side(klient)
+        # Story 8.42 (spørsmål 15, gruppens svar 10.12 kl. 20:05): «1 egen aksje» og «3 egne aksjer».
+        assert '<p class="antall-egne">2 egne aksjer · ' in _side(klient)
 
 
 def test_hjelpen_sier_hva_siden_viser_og_hvordan_tallene_staar():
@@ -1105,7 +1116,8 @@ def test_hjelpen_sier_hva_siden_viser_og_hvordan_tallene_staar():
     står uten lenke til en aksjeside, eller ikke sa hvordan tallene står når
     lista nå og lista etter neste henting er ulike."""
     assert "uten lenke til en aksjeside" not in HJELPEN
-    assert "«1 egen · appen følger 15 nå, 16 etter neste henting»" in HJELPEN
+    # Story 8.42 (spørsmål 15, gruppens svar 10.12 kl. 20:05): «1 egen aksje» og «3 egne aksjer».
+    assert "«1 egen aksje · appen følger 15 nå, 16 etter neste henting»" in HJELPEN
     assert "venter på henting»" in HJELPEN and "Kursene kommer ved neste henting, tidligst" in HJELPEN
     assert f"«{valg.FULL}»" in HJELPEN
     assert "«Tabellen har 16 aksjer. 2 har ikke tall fredag: 1 venter på henting, 1 mangler kurs.»" in HJELPEN

@@ -113,12 +113,15 @@ class TestAK10U144:
 class TestAK11U142:
     def test_foelg_har_synlig_overskrift_og_hovedstil(self, versjon):
         """Spørsmål 14: ville feilet med kolonnen uten synlig overskrift, eller
-        «Følg» som en vanlig knapp."""
+        knappen i raden som en vanlig knapp. Demoen følger 18 av 18, så
+        knappene prøves i et bytte, der de heter «Bytt inn»."""
         side = _side(versjon, "/folg")
         hode = re.search(r"<thead>(.*?)</thead>", side, re.DOTALL).group(1)
         assert re.search(r'<th class="valg">Følg</th>', hode), hode
-        knapper = re.findall(r'<td class="valg"><a class="([^"]+)"[^>]*>Følg</a>', side)
+        side = _side(versjon, "/folg?bytt=BRFE")
+        knapper = re.findall(r'<td class="valg"><a class="([^"]+)"[^>]*>Bytt inn</a>', side)
         assert knapper and set(knapper) == {"knapp hoved"}, set(knapper)
+        assert '<th class="valg">Bytt inn</th>' in side
 
 
 class TestAK12Egne:

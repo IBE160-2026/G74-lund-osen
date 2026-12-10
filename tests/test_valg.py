@@ -228,7 +228,8 @@ class TestSidene:
     def test_dine_egne_aksjer_paa_oversikten(self, klient):
         """Utdraget §1: ville feilet hvis delen eller «x av 18» manglet."""
         side = klient.get("/").data.decode("utf-8")
-        assert "Dine egne aksjer" in side and "0 egne · appen følger 15 av 18" in side
+        # Story 8.42 (spørsmål 15, gruppens svar 10.12 kl. 20:05): «1 egen aksje» og «3 egne aksjer».
+        assert "Dine egne aksjer" in side and "0 egne aksjer · appen følger 15 av 18" in side
         assert 'href="/folg"' in side
 
     def test_foelg_en_aksje_fra_siden(self, klient):
@@ -338,7 +339,8 @@ def test_demoen_virker_likt(tmp_path, monkeypatch):
     side = klient.get("/").data.decode("utf-8")
     # Story 8.34: lista nå og lista etter neste henting, når de er ulike.
     # Story 8.35: én fjernes og én følges, så det er 18 nå og 18 etterpå.
-    assert "3 egne · appen følger 18 av 18" in side
+    # Story 8.42 (spørsmål 15, gruppens svar 10.12 kl. 20:05): «1 egen aksje» og «3 egne aksjer».
+    assert "3 egne aksjer · appen følger 18 av 18" in side
     assert "Venter på henting i kveld etter kl. 22." in side and "Demoen henter ingenting" in side
 
 
@@ -485,7 +487,8 @@ def test_en_egen_aksje_staar_i_tabellen_med_merket(stier, monkeypatch):
     app_modul.app.config["TESTING"] = True
     side = app_modul.app.test_client().get("/").data.decode("utf-8")
     assert '<a href="/aksje/NYA">Ny Aksje ASA</a> <span class="egenmerke">Egen</span>' in side
-    assert "Hentet. Står i tabellen over." in side and "1 egen · appen følger 16 av 18" in side
+    # Story 8.42 (spørsmål 15, gruppens svar 10.12 kl. 20:05): «1 egen aksje» og «3 egne aksjer».
+    assert "Hentet. Står i tabellen over." in side and "1 egen aksje · appen følger 16 av 18" in side
     # Story 8.11c (spørsmål 9 i 8.11b): etter hentingen regnes medianen av
     # kursene, som i de ferdige listene. Her sto «Omsetningen er ikke målt ennå.»
     assert (

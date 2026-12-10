@@ -86,12 +86,15 @@
         radene i tabellen på oversikten, med navnet og tickeren og
         bransjeikonet under, omsetningen i en egen kolonne og «Følg» til
         høyre. #}
+    {#- Story 8.42 (U142, spørsmål 14, gruppens svar 10.12 kl. 20:05): kolonnen
+        har den synlige overskriften «Følg», og knappen står i hovedstilen,
+        som «+ Følg en aksje», så den skiller seg ut i raden. #}
     {% macro rad(a) -%}
       {#- Story 8.26 (tillegg 17): dataene skriptet filtrerer og sorterer med. #}
       <tr class="foelgbar" data-kode="{{ a.kode|lower }}" data-navn="{{ a.navn|lower }}" data-bransje="{{ a.bransje }}" data-omsetning="{{ 'ikke' if a.median is none else ('under' if a.utenfor else 'over') }}" data-median="{{ a.median if a.median is not none else '' }}" data-rang="{{ rang.get(a.bransje, rang|length) }}"{% if a.kode not in treff %} hidden{% endif %}>
         <td class="selskap">{{ a.navn }}<span class="skjult">, </span><span class="linje">{{ a.kode }} · {{ bransjesymbol(a.bransje) }}{{ a.bransje }}</span></td>
         <td class="tall omsetning">{% if a.median is not none %}ca. {{ (a.median / mill)|tall('mnok') }} MNOK<span class="skjult">, </span><span class="fra">{{ 'regnet av kursene til' if a.kursene else 'målt' }} {{ a.dag|dato }}</span>{% if a.utenfor %}<button type="button" class="utenformerke" popovertarget="utenfor-forklart" title="{{ utenfor_forklart }}" aria-describedby="utenfor-forklart-tekst">Utenfor målingen</button>{% endif %}{% else %}<span class="ikke-maalt">ikke målt ennå</span>{% endif %}</td>
-        <td class="valg">{% if egne and egne.full and not gammel %}<span class="lista-full">Lista er full</span>{% else %}<a class="knapp" href="{{ folglenke(a.kode, gammel.symbol if gammel else none) }}" aria-label="{{ 'Bytt inn' if gammel else 'Følg' }} {{ a.navn }}">{{ 'Bytt inn' if gammel else 'Følg' }}</a>{% endif %}</td>
+        <td class="valg">{% if egne and egne.full and not gammel %}<span class="lista-full">Lista er full</span>{% else %}<a class="knapp hoved" href="{{ folglenke(a.kode, gammel.symbol if gammel else none) }}" aria-label="{{ 'Bytt inn' if gammel else 'Følg' }} {{ a.navn }}">{{ 'Bytt inn' if gammel else 'Følg' }}</a>{% endif %}</td>
       </tr>
     {%- endmacro %}
     <p class="antall-folg"><span id="antall-alle">{{ alle|length }}</span> aksjer på {{ 'Demo Børs' if eksempeltall else 'Oslo Børs' }} kan følges. {{ hjelpeknapp("hjelp-folg", "Hjelp: følg en aksje") }}</p>
@@ -138,7 +141,7 @@
     <div class="tabellboks folgtabell" role="region" aria-label="Aksjene som kan følges" tabindex="0">
     <table>
       <thead>
-        <tr><th>Selskap</th><th class="tall">Omsetning<span class="under">median per dag, 3 mnd.</span></th><th><span class="skjult">{{ 'Bytt inn' if gammel else 'Følg' }}</span></th></tr>
+        <tr><th>Selskap</th><th class="tall">Omsetning<span class="under">median per dag, 3 mnd.</span></th><th class="valg">{{ 'Bytt inn' if gammel else 'Følg' }}</th></tr>
       </thead>
       <tbody id="foelgbare">
       {% for a in rader %}{{ rad(a) }}{% endfor %}

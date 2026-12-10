@@ -63,7 +63,7 @@ class TestLista:
         maal(stier[1], [("NYA", 50e6), ("NYB", 10e6)])
         html = _side(klient)
         rad_c = html.split('data-kode="nyc" data-navn="ny c asa"', 1)[1].split("</tr>", 1)[0]
-        assert "ikke målt ennå" in rad_c and '<a class="knapp" href="/folg?kode=NYC"' in rad_c
+        assert "ikke målt ennå" in rad_c and '<a class="knapp hoved" href="/folg?kode=NYC"' in rad_c
         assert ">Følg</a>" in rad_c
         rad_a = html.split('data-kode="nya" data-navn="ny aksje asa"', 1)[1].split("</tr>", 1)[0]
         assert (
@@ -84,7 +84,8 @@ class TestLista:
             1
         ]
         hode = boksen.split("<thead>", 1)[1].split("</thead>", 1)[0]
-        assert re.findall(r"<th[^>]*>", hode) == ["<th>", '<th class="tall">', "<th>"]
+        # Story 8.42 (U142, spørsmål 14): kolonnen med «Følg» har en synlig overskrift.
+        assert re.findall(r"<th[^>]*>", hode) == ["<th>", '<th class="tall">', '<th class="valg">']
         assert ">Selskap</th>" in hode and ">Omsetning<span" in hode
         # Story 8.26 (tillegg 17): raden har flere data- for skriptet etter navnet.
         rad = boksen.split('data-kode="nya" data-navn="ny aksje asa"', 1)[1].split(">", 1)[1].split("</tr>", 1)[0]
@@ -105,13 +106,14 @@ class TestLista:
         filterskjemaet (gjennomgangen, VG10)."""
         maal(stier[1], [("NYA", 50e6)])
         html = _side(klient, "/folg?bytt=DNB&bransje=Kraft")
-        assert '<a class="knapp" href="/folg?kode=NYA&amp;bytt=DNB" aria-label="Bytt inn Ny Aksje ASA">' in html
+        assert '<a class="knapp hoved" href="/folg?kode=NYA&amp;bytt=DNB" aria-label="Bytt inn Ny Aksje ASA">' in html
         skjema = html.split('<form class="folgfilter"', 1)[1].split("</form>", 1)[0]
         assert '<input type="hidden" name="bytt" value="DNB">' in skjema
         # Gjennomgangen (VG11): byttet med flere bransjer og sorteringen.
         html = _side(klient, "/folg?bytt=DNB&bransje=Kraft&bransje=Helse&sorter=navn")
         assert _rader(html) == ["NYA", "NYB", "NYC", "NYD"]
-        assert '<th><span class="skjult">Bytt inn</span></th>' in html
+        # Story 8.42 (U142, spørsmål 14): overskriften står synlig.
+        assert '<th class="valg">Bytt inn</th>' in html
         assert '<input type="radio" name="sorter" value="navn" checked>' in html
 
     def test_hjelpen_ved_spoersmaalstegnet(self, klient):  # noqa: F811
@@ -324,7 +326,9 @@ def test_skriptet_filtrerer_paa_det_samme_som_serveren():
     ved et piltrykk (gjennomgangen, BH4, ECH2, VG1). Det kjøres ikke i en
     nettleser i testene; bildene er tatt med skriptet i Edge."""
     js = (ROT / "src" / "static" / "hjelp.js").read_text(encoding="utf-8")
-    del_ = js.split("Story 8.22", 1)[1]
+    # Story 8.42 (AK6): datofeltet sender skjemaet ved et valg i kalenderen,
+    # i en egen del nederst i hjelp.js, så den tas ikke med her.
+    del_ = js.split("Story 8.22", 1)[1].split("Story 8.42", 1)[0]
     assert 'querySelector("input[data-folgsok]")' in del_
     # Story 8.26 (tillegg 17): søket, brikkene og sorteringen virker med en gang
     # i FOLGLISTA, uten å sende skjemaet; «Vis» står bare uten skriptet.
@@ -436,7 +440,8 @@ class TestDemoen:
         html = _side(k, "/ferdig-liste?bransje=Kraft")
         assert "Er du sikker?" in html and "Havlys Kraft" in html
         assert '<a class="knapp" href="/min-liste#ferdige-lister">Avbryt</a>' in html
-        assert "Bruk denne lista</button>" in html
+        # Story 8.42 (U144, spørsmål 13, gruppens svar 10.12 kl. 20:05): knappen heter «Bytt hele lista».
+        assert "Bytt hele lista</button>" in html
         assert "Demoen henter ingenting, så lista står som «Venter på henting»." in html
 
     def test_bare_oppdiktede_selskaper_i_demoen(self, tmp_path, monkeypatch):

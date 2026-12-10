@@ -3579,8 +3579,19 @@ def ferdig_liste_side():
         aksjene = egne["ferdige"].get(bransje)
     if not aksjene:
         abort(404)
+    # Story 8.42 (U144, spørsmål 13, gruppens svar 10.12 kl. 20:05): aksjene
+    # som fjernes, står med navn, og ved hver står om den har et notatkort,
+    # bare når «Notater» er på. Bare lesing.
+    med_kort: frozenset[str] = frozenset()
+    tilkobling = g.get("tilkobling")
+    if tilkobling is not None and innstillinger.les(tilkobling)[innstillinger.VIS_NOTATER]:
+        try:
+            med_kort = frozenset(kort.notat.symbol for kort in SqliteNotatlager(tilkobling).alle_kort())
+        except (*BASEFEIL, ValueError) as feil:
+            app.logger.warning("Notatkortene kunne ikke leses: %s: %s", type(feil).__name__, feil)
     return render_template(
         "ferdig_liste.html",
+        med_kort=med_kort,
         aktiv="min_liste",
         sidesti="/ferdig-liste",
         egne=egne,
