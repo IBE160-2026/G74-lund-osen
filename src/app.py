@@ -88,7 +88,7 @@ from hjelpetekster import (
 from hovedindeks import Hovedindeksvisning, bygg_hovedindeks, er_bedre, valgt_indeks
 from investorsider import demoside, eodhd_demoside
 from justeringsdager import justeringsdager
-from ki_oppsett import aksjens_oppsett, dagens_oppsett, min_liste_oppsett
+from ki_oppsett import aksjens_oppsett, dagens_oppsett, en_annen, min_liste_oppsett
 from ki_visning import (
     AV,
     DAGEN_AV,
@@ -257,6 +257,9 @@ app.jinja_env.filters["ki_tekst"] = ki_tekst
 app.jinja_env.filters["dagens_oppsett"] = dagens_oppsett
 app.jinja_env.filters["aksjens_oppsett"] = aksjens_oppsett
 app.jinja_env.filters["min_liste_oppsett"] = min_liste_oppsett
+# Gruppens svar 10.12 kl. 11:40 på spørsmål 45 (ECH6): «og 1 annen» også i
+# teksten om dagen som står som før.
+app.jinja_env.filters["en_annen"] = en_annen
 # Story 2.7b: «oktober 2026» ved pilene i historikken.
 app.jinja_env.filters["maanedsnavn"] = maanedsnavn
 # Story 8.15: retningen et klikk på en kolonne gir.
