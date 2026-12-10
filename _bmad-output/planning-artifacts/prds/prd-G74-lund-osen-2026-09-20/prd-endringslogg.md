@@ -1885,3 +1885,4 @@ Linjene fra 8.26 (FR-108) og 3.7 (§4.6, FR-608) kom inn med main 13.11 og står
 
 *Endret 2026-12-09 (FR-109, story 8.38, AK18, spørsmål 1, gruppens svar 09.12 kl. 20:50, rådet anbefalte det):* utseendet på «?» er lagt til i avsnittet «Hjelpen bak «?»». FR-101, FR-106 og FR-112 sier ikke hvordan raden «Gul strek», kolonneoverskriftene, overskriftene i Børsometer og stegkortene ser ut, så de er ikke endret (AK1–AK4, AK21).
 
+*Endret 2026-12-10 (FR-412, story 8.38, AK21, S2 i gjennomgangen, gruppens svar 10.12 kl. 00:05, rådet anbefalte det):* merket «Utenfor målingen» står synlig under endringen i en rute i Børsometer der det er plass, og alltid i tabellen under. Linja 09.12 om AK21 sa at merket bare leses av skjermleseren i ruta. Kravet er uendret.

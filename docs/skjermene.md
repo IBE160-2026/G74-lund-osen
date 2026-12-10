@@ -2,7 +2,7 @@
 title: "Skjermene i OSE Signal"
 status: aktiv
 created: 2026-11-22
-updated: 2026-12-09T19:52
+updated: 2026-12-10T00:48
 ---
 
 # Skjermene i OSE Signal
@@ -705,7 +705,7 @@ Ingen ny skjerm ennå: lenken øverst på aksjesiden sier hvor man kom fra, «�
 
 ### 8.38 De små tekstene
 
-Ikke bygget: de små tekstene på Følg-siden, Innstillinger, demostripa, hjelpen og omvisningen, spørsmålstegnene i gull og KI-oppsettet, og storyen venter på gruppens svar på spørsmålene på middels og høyt i spesifikasjonen. [Spesifikasjonen](../_bmad-output/implementation-artifacts/spec-8-38-de-smaa-tekstene.md)
+Ingen ny skjerm ennå: de små tekstene på Følg-siden, Innstillinger, demostripa, hjelpen og omvisningen, spørsmålstegnene i gull og KI-oppsettet er bygget i fem PR-er (#208–#212), og bildene tas samlet etter flettingen. [Spesifikasjonen](../_bmad-output/implementation-artifacts/spec-8-38-de-smaa-tekstene.md)
 
 ## Epic 9: Dokumentasjon av prosessen
 

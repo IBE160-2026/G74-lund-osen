@@ -2,7 +2,7 @@
 title: 'Story 8.38: De små tekstene'
 type: 'feature'
 created: '2026-12-09'
-updated: '2026-12-09T23:11'
+updated: '2026-12-10T00:48'
 status: 'draft'
 route: 'dispatch'
 baseline_commit: '796daf9e'
@@ -569,6 +569,11 @@ Under står begge numrene, «steg 18 (20)», med den ekte først.
   510). *Test:* `test_omvisningen_8_38.py` henter hvert element fra siden det
   står på og fra boksen, og sammenligner tagg, klasser, `aria`-attributter og
   SVG. Ville feilet med `knapp("Vis KI-tekst")` i dag.
+  *Rettet 10.12 (AKF16 i gjennomgangen):* byggingen bruker kopier fra siden
+  (`data-klon`), ikke makroer (avvik 2, spørsmål 44). Testen sjekker at
+  `data-klon` med velgeren står i steget og at velgeren treffer siden
+  (`test_ingen_kontroll_tegnet_som_tekst`, og nettlesertesten TH7 i 8.37c); den
+  sammenligner ikke tagg, klasser, `aria` og SVG, fordi kopien er elementet.
 - **AK42 Regel 2: fast tekst ved tall fra appen stemmer uansett utfall.**
   Tabellen under er gjennomgangen av alle stegene. *Test:* hvert steg lages
   for hver styrke (0–3), hver retning, hver sjekk (+1, 0, -1, uten tall),
@@ -1250,6 +1255,97 @@ står i tabellen under «Tillegg 2»; de lave der bygges med forslaget.
     tillegget ordrett.
     *Svar 09.12 kl. 22:47 (gruppen, rådet anbefalte det):* som foreslått.
 
+*Lagt til 2026-12-10 fra gjennomgangen av alle fem PR-ene (lave funn der
+forslaget er et spørsmål til gruppen):*
+
+43. **KI-tekst på Innstillinger i demoen (lav; AKF9).** Teksten sier «skrevet
+    av en språkmodell … Merket «Laget av KI».», også i demoen. I demoen er
+    teksten om dagen og fem tekster om aksjer skrevet for hånd, med et annet
+    merke (`ki_visning.py` 89, `docs/hjelp.md` 166). *Forslag:* teksten i
+    demoen slutter med «I demoen er noen skrevet for hånd, og merket slik.»,
+    som hjelpen for «Signalet forklart». *Alternativ:* som nå.
+44. **Kopier fra siden i stedet for makroer (lav; AKF16, AK41, avvik 2).** Det
+    godkjente forslaget i spørsmål 37 var makroer i `_kontroller.html`. Byggingen
+    bruker kopier fra siden (`data-klon`), som har stilen og tilstanden fra
+    appen, og en rad faller bort når elementet ikke finnes på siden (for
+    eksempel ☆-raden i steg 25 når alle aksjene har stjerne). *Forslag:*
+    kopiene står. *Alternativ:* makroene i spørsmål 37.
+45. **«og 1 andre» når KI-oppsettet faller tilbake (lav; ECH6, AK34).**
+    Rettingen til «og 1 annen» skjer bare i oppsettet. Står én setning utenfor
+    formene, eller har et navn punktum og mellomrom («Wilh. Wilhelmsen»), står
+    teksten som før, med «1 andre». *Forslag:* et filter bytter bare
+    «og 1 andre» med «og 1 annen» også i teksten som faller tilbake.
+    *Alternativ:* rettingen gjelder bare oppsettet, og spesifikasjonen sier det.
+    Bygget nå: i linja om Min liste byttes bare «og 1 annen» til slutt, ikke
+    «annen» inne i et navn (`ki_oppsett.min_liste_oppsett`).
+46. **«så signalet er mindre sikkert» (lav; BL11, AK8).** Setningen er gruppens
+    ordrett (`valg.UTENFOR_FORKLART`, og steg 12 og 26), men «mindre sikkert»
+    kan leses som at signalet ellers er sikkert, mot «Signalet er ikke en
+    spådom». Henger sammen med S7 (steg 12). *Forslag:* «… så grensene er ikke
+    prøvd ut på så lite handel», som den gamle raden i steg 28. *Alternativ:*
+    som nå.
+
+
+## Gjennomgangen av alle fem PR-ene (09.–10.12)
+
+Fire roller lest mot head-ene `6ffa9b5c`, `1b764407`, `918e4911`, `2f0645cc`
+og `83b49316`: ingen høye, 16 på middels (S1–S16) og 44 lave. Funnene står i
+scratchpad (`8-38-funn.md` og `8-38-{BL,ECH,TH,AKF}.md`). De lave er bygget
+etter den stående regelen 08.12 kl. 21:43, med forslaget i fila, i den PR-en
+der de oppsto.
+
+- **S1 (BL1, #211)** Webserveren lastet modellfilene ved hver side gjennom
+  `hjelpetekster()` → `omsetning` → `fetch_prices` (AD-10). *Forslag:*
+  `LISTEFIL` og `boerslista_dato` i en egen modul, og testen ber om en side
+  som viser hjelpen. *Svar 10.12 kl. 00:05 (gruppen, rådet anbefalte det):* som foreslått: `src/boerslista.py`, og BH14-testen
+  ber også om `/innstillinger`.
+- **S2 (BL2, AKF2, #212)** «Utenfor målingen» var bare for skjermleseren i
+  ruta i Børsometer. *Svar 10.12 kl. 00:05 (gruppen, rådet anbefalte det):* merket står synlig under endringen i ruta der det
+  er plass (`utenforplass` i `boersometer.py`, klassen `utenfor-bredest`), og
+  alltid i tabellen under.
+- **S3 (BL3, #212)** `docs/hjelp.md` sa «halvfet» om radene. *Svar 10.12 kl. 00:05 (gruppen, rådet anbefalte det):* som
+  foreslått: «gul strek», og en test finner «halvfet».
+- **S4 (ECH1, #210)** Linja om Min liste mistet streken. *Svar 10.12 kl. 00:05 (gruppen, rådet anbefalte det):* som
+  foreslått: regelen gjelder også `<div>`.
+- **S5 (ECH2, #210)** Prikket strek på styrken i «Blant dem var», ikke på
+  «og N andre» i linja om Min liste. *Svar 10.12 kl. 00:05 (gruppen, rådet anbefalte det):* som foreslått.
+- **S6 (ECH8, BL8, #209)** Gruppen «Etter et trykk på «Følg»» med full liste og
+  i et bytte. *Svar 10.12 kl. 00:05 (gruppen, rådet anbefalte det):* som foreslått: ingen gruppe med full liste, og «Etter et
+  trykk på «Bytt inn»» i et bytte.
+- **S7 (ECH9, #209)** Steg 12: «handles lite» om en aksje som ikke er målt.
+  *Svar 10.12 kl. 00:05 (gruppen, rådet anbefalte det):* rådets tekst rettes som foreslått: «handles lite, eller er ikke målt
+  ennå. Kan følges, men signalet er mindre sikkert».
+- **S8 (AKF1)** «Til gruppen før flettingen» viste ingen tekst ordrett. *Svar 10.12 kl. 00:05 (gruppen, rådet anbefalte det):*
+  delen er skrevet om fra koden på #212, med fil og linje og hvem sine ord
+  hver tekst er. Gruppen leser den før flettingen.
+- **S9 (AKF3, #209)** Knappene i boksen var `omvisning-knapp`. *Svar 10.12 kl. 00:05 (gruppen, rådet anbefalte det):* som
+  foreslått: kopier fra siden (`data-klon`), i elementene de står i der
+  (`data-klon-omslag`), med knappen fra appen som reserve når siden ikke har
+  den (`data-klon-reserve`).
+- **S10 (AKF4, #211)** Leddet «, med en bransje appen kjenner» i
+  `foelg_en_aksje`. *Svar 10.12 kl. 00:05 (gruppen, rådet anbefalte det):* leddet beholdes, fordi det er riktig (lista utelater
+  aksjer uten en bransje appen kjenner, spørsmål 34); rådet anbefalte det, mot
+  forslaget. Teksten er som før.
+- **S11 (TH1, #209)** Testen for AK30 prøvde ikke steg 10. *Svar 10.12 kl. 00:05 (gruppen, rådet anbefalte det):* en
+  nettlesertest med siste dag i dag, i går og for tre dager siden.
+- **S12 (TH2, #211)** Testen for den grå knappen med 0 møtte aldri en 0.
+  *Svar 10.12 kl. 00:05 (gruppen, rådet anbefalte det):* grensen settes over alle aksjene i testen, så «Over …» har 0, i
+  begge versjonene.
+- **S13 (TH3, #209)** Testen fra 8.41 for `fra` var løsnet. *Svar 10.12 kl. 00:05 (gruppen, rådet anbefalte det):* som
+  foreslått.
+- **S14 (TH4, #210)** KI-oppsettet var bare prøvd i demoen. *Svar 10.12 kl. 00:05 (gruppen, rådet anbefalte det):* én tekst
+  per fast form, og en tekst om dagen og en om aksjen i den ekte versjonen.
+- **S15 (TH5, #210)** *Svar 10.12 kl. 00:05 (gruppen, rådet anbefalte det):* avtrykket av hele `src/ki_dagen.py`.
+- **S16 (TH7, #210)** *Svar 10.12 kl. 00:05 (gruppen, rådet anbefalte det):* testen i `test_demo_ki.py` teller prikket strek
+  og fete navn i oppsettet mot teksten, og ordene.
+
+De lave som venter eller er spørsmål: BL11 er spørsmål 46, ECH6 (det som
+faller tilbake) spørsmål 45, AKF9 spørsmål 43 og AKF16 spørsmål 44. BL12 og
+AKF6 er rettet i #212. ECH14 sier at børsen også skal være en verdi i
+`foelg_en_aksje`; etter svaret på S10 står teksten som før, så bare grensen
+er tatt fra `valg.GRENSE_MNOK` (AKF11). TH19 for AK21 i den ekte versjonen
+følger S2.
+
 ## Til gruppen før flettingen
 
 Tekstene gruppen skal se ordrett før flettingen. Alle er sjekket mot `RAAD`
@@ -1272,6 +1368,17 @@ treff: «Signalet er ikke en spådom og ikke et råd om å kjøpe eller selge.»
   under «Målt omsetning» (AK10), de tre avsnittene ved «Oppdatert» (AK23),
   radene for Retning, «Gul strek», børsometeret og de tre sjekkene (AK25), og
   overskriftene i KI-oppsettet om spørsmål 9 får forslaget.
+- *Lagt til 2026-12-10 (AKF13 i gjennomgangen):* **U147 (spørsmål 27).**
+  Testpersonen leste teksten med «6 mnd» og dato. Den står i overskriften over
+  kursgrafen på aksjesiden (`aksje.html` 184), ikke over tabellen i «Signalet
+  dag for dag» (`aksje.html` 448–480), så byggingen valgte overskriften. Den
+  har nå to linjer: «Kursutvikling, ‹perioden› fram til» og under den
+  «‹ukedag› ‹dato›» (`span.grafdato`). Statusen i `docs/ux-logg.md` venter på
+  gruppens ja.
+- *Lagt til 2026-12-10 (ECH13 i gjennomgangen):* **«Signalet viser hvor du kan
+  se nærmere, ikke hva du bør kjøpe eller selge.»** på oversikten. Før sto «Det
+  viser hvor …», og «Det» viste til setningen om hva appen gjør, som er flyttet
+  opp (U134). Spørsmål 26 sa «ingen nye ord», så gruppen ser ordet «Signalet».
 
 ## Det som ikke er slått opp
 
@@ -1317,7 +1424,7 @@ diffen til en PR tar med de forrige til de er flettet.
 | #208 | 3, merkene i hjelpen | `story-8-38-de-smaa-tekstene` | 24–26 | 27 av 31 | 112 passed |
 | #209 | 4, omvisningen | `story-8-38-omvisningen` | 27–30, 40–50 | 53 av 59 (7 hoppet over) | 216 passed med 8.37c |
 | #210 | 5, KI-oppsettet | `story-8-38-ki-oppsettet` | 33–38 | alle (`ki_oppsett` fantes ikke) | 23 passed |
-| #211 | 1, tekstene | `story-8-38-tekstene` | 5–17, 19–23, 31, 32, 51–56 | 40 av 49 | hele fila |
+| #211 | 1, tekstene | `story-8-38-tekstene` | 5–17, 19–23, 31, 32, 51–57 | 40 av 49 | hele fila |
 | #212 | 2, utseendet med «?» | `story-8-38-utseendet` | 1–4, 18, 21 | 17 av 19 | 97 passed med nettlesertesten |
 
 Avvik fra spesifikasjonen, som står i hver PR:
@@ -1353,7 +1460,7 @@ Avvik fra spesifikasjonen, som står i hver PR:
 - [x] Spesifikasjonen er første commit på grenen
 - [x] Spørsmål 1 (høy) og 2–7, 9, 11–13, 30, 31 og 33–36 (middels) er svart på av gruppen (regel 25), 09.12 kl. 20:50
 - [x] Testene feiler før rettingen, i demoen og i den ekte versjonen
-- [ ] AK1–AK52 har hver minst én test, og testene består etter rettingen
+- [ ] AK1–AK57 har hver minst én test, og testene består etter rettingen
 - [ ] Avtrykkene i `tests/test_docker.py` er regnet på nytt
 - [ ] `ruff check` og `ruff format --check` er grønne
 - [ ] Gjennomgangen med fire roller er tatt per PR

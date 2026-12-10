@@ -2,7 +2,7 @@
 title: "Designregler"
 status: aktiv
 created: 2026-10-01
-updated: 2026-12-09T21:29
+updated: 2026-12-10T00:48
 ---
 
 # Designregler
@@ -92,6 +92,10 @@ Regler for hvordan alle skjermbildene ser ut. Kravene står i `prd.md` og `epics
 *Lagt til 2026-12-04 (story 8.32, gjennomgangen og gruppens svar 04.12 kl. 18:26, rådet anbefalte det):* linja over endrer tabellen i børsometeret fra story 8.20b, som hadde «streken i --oransje ved 3 av 3 siste børsdag» og ingen halvfet rad. En annen dag sier «Rammen» i stedet: «Tabellen under har strek ved aksjene med gul ramme, uten halvfet skrift.» Et kjent unntak står: en aksje uten kurs siste børsdag. Oversikten bygger raden av aksjens nyeste kursdag, så raden kan ha halvfet skrift og strek der, mens børsometeret viser «Ingen kurs» og raden i tabellen ikke er merket. `tests/test_halvfet_og_strek_8_32.py` låser unntaket.
 
 *Lagt til 2026-12-09 (story 8.38, spørsmål 1, gruppens svar kl. 20:50, rådet anbefalte det):* «?» er unntaket fra «Gult betyr 3 av 3». Spørsmålstegnene har gull ring i `--gul-symbol`, lys gul fyll (`--hjelp-bakgrunn`) og tegnet i `--blekk` på lys bakgrunn, og fyll i `--blekk` med ring og tegn i `--oransje` på mørk bakgrunn. Raden «Gul strek» i «Slik leser du signalet» heter det den viser (AK1), og brukeren leser «gul strek» overalt; tokenet heter som før.
+
+*Lagt til 2026-12-10 (story 8.38, AK1 og AK26, AKF7 i gjennomgangen):* linjene 04.12 over siterer tekster som er endret. Linja i kortet heter nå «Gul strek»: «Aksjen skilte seg ut, med [2 av 3] eller [3 av 3].», med styrkene som merker. «Rammen» i «Slik leser du børsometeret» sier «Tabellen under viser de samme aksjene med gul strek.», og en annen dag «Tabellen under har gul strek ved aksjene med gul ramme.» Regelen for radene er den samme.
+
+*Lagt til 2026-12-10 (story 8.38, AK4, spørsmål 14, AKF7 i gjennomgangen):* overskriftene i Børsometer, «Mål mot børsen» og «Slik leser du børsometeret», har samme stil som «Slik leser du signalet» på oversikten: IBM Plex Sans, 12,5 px, halvfet, store bokstaver og `--dempet`.
 
 ## 4. Ordliste – samme ord på alle sidene (01.10)
 
