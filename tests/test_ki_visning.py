@@ -467,6 +467,82 @@ class TestGrunnenPaaSiden:
     def test_ingen_rader_for_dagen_paa_siden(self, klient, aksje):
         assert f'<p class="uten">{MODELL}</p>' in side(klient)
 
+    def test_modellen_er_klar_uten_lenken(self, klient, aksje, monkeypatch):
+        """Story 9.34 (gruppens svar 09.12 kl. 21:08, steg 2; README-prøven
+        07.12): når startskriptet har merket at modellen er klar, sier siden
+        at teksten kommer ved neste henting, uten lenken til installasjonen.
+        Ville feilet hvis siden fortsatt sa «Slik slår du den på»."""
+        import lagring_sqlite
+
+        # Story 9.34 (gjennomgangen, BL6): KI er på, som etter vinduet.
+        monkeypatch.setenv("OSE_KI_TJENESTE", "lokal")
+        # T1 (gruppens svar 10.12 kl. 11:40): siste dag er inneværende børsdag.
+        # Serien teller kalenderdager, så siste dag er lørdag 31.10, og sjekken
+        # svarer ja her. Grensen er prøvd med børsdager i test_ki_dagen.py
+        # (test_merket_naar_dagen_ikke_er_innevaerende).
+        monkeypatch.setattr(app_modul, "kan_faa_teksten", lambda dag: dag == aksje)
+        merket = Path(lagring_sqlite.BASE_STI).parent.parent / "ki-modell-klar"
+        merket.parent.mkdir(parents=True, exist_ok=True)
+        merket.write_text("klar\n", encoding="utf-8")
+        html = side(klient)
+        assert (
+            '<p class="uten">Ingen KI-tekst for denne dagen ennå. '
+            "Språkmodellen er klar, og teksten kommer ved neste henting.</p>"
+        ) in html
+        assert "Slik slår du den på" not in html and MODELL not in html
+
+    def test_modellen_er_klar_men_dagen_er_ikke_innevaerende(self, klient, aksje, monkeypatch):
+        """Gruppens svar 10.12 kl. 11:40 (T1 i gjennomgangen av 9.34): er siste
+        dag ikke inneværende børsdag, kan den ikke få tekst (AD-7), og siden
+        lover den ikke. Klokka er 31.12, to måneder etter siste dag. Ville
+        feilet med «teksten kommer ved neste henting» for alle dager."""
+        import lagring_sqlite
+
+        monkeypatch.setenv("OSE_KI_TJENESTE", "lokal")
+        merket = Path(lagring_sqlite.BASE_STI).parent.parent / "ki-modell-klar"
+        merket.parent.mkdir(parents=True, exist_ok=True)
+        merket.write_text("klar\n", encoding="utf-8")
+        html = side(klient)
+        assert (
+            '<p class="uten">Ingen KI-tekst for denne dagen. Språkmodellen er klar. '
+            "KI-teksten lages fra neste henting etter kl. 22, ikke for denne dagen.</p>"
+        ) in html
+        assert "teksten kommer ved neste henting" not in html and "Slik slår du den på" not in html
+
+    @pytest.mark.parametrize("fra", ["miljoeet", ".env"])
+    def test_merket_teller_ikke_naar_ki_er_av(self, klient, aksje, monkeypatch, tmp_path, fra):
+        """Story 9.34 (gjennomgangen, BL6): står OSE_KI_TJENESTE=av i miljøet
+        eller i .env etter at merket er skrevet, lager hentingen ingen tekst.
+        Da står lenken som før. Ville feilet hvis merket alene ga «klar»."""
+        import app as app_modul
+        import lagring_sqlite
+
+        merket = Path(lagring_sqlite.BASE_STI).parent.parent / "ki-modell-klar"
+        merket.parent.mkdir(parents=True, exist_ok=True)
+        merket.write_text("klar\n", encoding="utf-8")
+        env = tmp_path / "env-fila"
+        monkeypatch.setattr(app_modul, "ENV_FIL", env)
+        if fra == ".env":
+            monkeypatch.delenv("OSE_KI_TJENESTE")
+            env.write_text("OSE_KI_TJENESTE=av\n", encoding="utf-8")
+        html = side(klient)
+        assert f'<p class="uten">{MODELL}</p>' in html and "Språkmodellen er klar" not in html
+
+    def test_merket_med_lokal_i_env_fila(self, klient, aksje, monkeypatch, tmp_path):
+        """Story 9.34 (gjennomgangen, BL6): uten variabelen i miljøet leses
+        .env, som hentingen gjør. Med «lokal» der gjelder merket."""
+        import app as app_modul
+        import lagring_sqlite
+
+        merket = Path(lagring_sqlite.BASE_STI).parent.parent / "ki-modell-klar"
+        merket.parent.mkdir(parents=True, exist_ok=True)
+        merket.write_text("klar\n", encoding="utf-8")
+        env = tmp_path / "env-fila"
+        env.write_text("OSE_KI_TJENESTE=lokal\n", encoding="utf-8")
+        monkeypatch.setattr(app_modul, "ENV_FIL", env)
+        monkeypatch.delenv("OSE_KI_TJENESTE")
+        assert "Språkmodellen er klar" in side(klient)
+
     def test_rader_for_andre_aksjer_men_ikke_denne(self, klient, aksje):
         """Ville feilet hvis siden ga grunnen for dagen (B1)."""
         skriv_kirad(kirad(aksje, emne=Emne.aksje("DNB", aksje)))
@@ -582,6 +658,19 @@ class TestStory816bDenValgteDagen:
         # senere (AD-7), så der står grunnen som før, uten linja om modellen.
         assert f'<p class="uten">{DAGEN}</p>' in html and "på en maskin med en språkmodell" not in html
         assert TEKST not in html
+
+    def test_merket_endrer_ikke_en_eldre_dag(self, klient, dag, monkeypatch):
+        """Story 9.34 (gjennomgangen, TH3): med merket og KI på står grunnen
+        for en eldre dag som før. Ville feilet hvis merket ble sjekket for
+        andre dager enn siste dag."""
+        import lagring_sqlite
+
+        monkeypatch.setenv("OSE_KI_TJENESTE", "lokal")
+        merket = Path(lagring_sqlite.BASE_STI).parent.parent / "ki-modell-klar"
+        merket.parent.mkdir(parents=True, exist_ok=True)
+        merket.write_text("klar\n", encoding="utf-8")
+        html = klient.get(f"/aksje/EQNR?dag={dag.isoformat()}").data.decode("utf-8")
+        assert f'<p class="uten">{DAGEN}</p>' in html and "Språkmodellen er klar" not in html
 
     def test_ki_teksten_proeves_mot_vurderingen_for_dagen(self, klient, aksje):
         """Ville feilet hvis KI-raden for dagen ble prøvd mot vurderingen for

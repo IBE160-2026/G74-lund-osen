@@ -37,6 +37,7 @@ from functools import partial
 from pathlib import Path
 from urllib.parse import parse_qs, quote, unquote_plus, urlencode, urlsplit
 
+from dotenv import dotenv_values
 from flask import Flask, abort, g, redirect, render_template, request
 
 import ferdige_lister
@@ -92,6 +93,8 @@ from ki_oppsett import aksjens_oppsett, dagens_oppsett, en_annen, min_liste_opps
 from ki_visning import (
     AV,
     DAGEN_AV,
+    DAGEN_MODELLEN_ER_KLAR,
+    DAGEN_MODELLEN_ER_KLAR_SENERE,
     DAGEN_UTEN,
     DAGEN_UTEN_MODELL,
     INGEN_I_DEMOEN,
@@ -99,6 +102,9 @@ from ki_visning import (
     INGEN_RAD,
     KAPSEL,
     MERKE_FOR_HAAND,
+    MODELL_KLAR_FIL,
+    MODELLEN_ER_KLAR,
+    MODELLEN_ER_KLAR_SENERE,
     PAA,
     PERIODEN_UTEN,
     UKJENT,
@@ -200,6 +206,11 @@ I_DOCKER = "OSE_I_DOCKER"
 # av merket i basen, ikke av bryteren.
 I_DEMO = "OSE_DEMO"
 
+# Gjennomgangen av 9.34, BL6: tjenesten hentingen bruker, og .env den leser
+# (fetch_prices.py og ki_tekst.ki_innstillinger).
+KI_TJENESTE = "OSE_KI_TJENESTE"
+ENV_FIL = Path(__file__).resolve().parent.parent / ".env"
+
 
 def demo_paa() -> bool:
     """Om bryteren er paa, lest fra miljoeet (AD-12)."""
@@ -210,6 +221,32 @@ def les_flagg(argv: list[str]) -> None:
     """--demo setter bryteren, saa kommandoen er lik i PowerShell og bash."""
     if "--demo" in argv:
         os.environ[I_DEMO] = "1"
+
+
+def modellen_er_klar() -> bool:
+    """Story 9.34 (gruppens svar 09.12 kl. 21:08, steg 2): startskriptet
+    skriver data/ki-modell-klar naar Gemma er hentet eller en egen noekkel er
+    lagret. Bare lesing av om fila finnes, ved siden av db/, uten nettverk
+    (AD-8) og uten aa importere en modell.
+
+    Gjennomgangen av 9.34, BL6: staar OSE_KI_TJENESTE=av i miljoeet eller i
+    .env, lager hentingen ingen tekst, og merket teller ikke. Miljoeet foerst,
+    saa .env, som ki_innstillinger i ki_tekst.py, som webserveren ikke
+    importerer (AD-10). .env leses bare naar merket finnes."""
+    if not (Path(lagring_sqlite.BASE_STI).parent.parent / MODELL_KLAR_FIL).is_file():
+        return False
+    tjeneste = os.environ.get(KI_TJENESTE)
+    if tjeneste is None and ENV_FIL.is_file():
+        tjeneste = dotenv_values(ENV_FIL).get(KI_TJENESTE)
+    return (tjeneste or "").strip().lower() != "av"
+
+
+def kan_faa_teksten(dag: date) -> bool:
+    """Gruppens svar 10.12 kl. 11:40 (T1 i gjennomgangen av 9.34): KI-tekst
+    kan bare lages for inneværende børsdag (AD-7), som skrivbar() i
+    ki_tekst.py. Er dag en eldre dag, kommer teksten aldri, og siden sier
+    at den lages fra neste henting etter kl. 22, ikke for denne dagen."""
+    return _innevaerende(idag()) == dag
 
 
 def _base_sti() -> Path:
@@ -2619,7 +2656,11 @@ def _ki_visning(post, detalj, siste: date) -> KIVisning:
     # eldre dag kan ikke faa teksten senere (AD-7), saa der staar grunnen som
     # foer (gjennomgangen, ECH4, BH1).
     if visning.tilstand == INGEN_RAD and not g.get("eksempeltall") and detalj.dato == siste:
-        return KIVisning(INGEN_MODELL)
+        # Story 9.34: er modellen klar, kommer teksten ved neste henting, uten lenken.
+        if not modellen_er_klar():
+            return KIVisning(INGEN_MODELL)
+        # T1 (gruppens svar 10.12 kl. 11:40): bare naar siste dag kan faa teksten.
+        return KIVisning(MODELLEN_ER_KLAR if kan_faa_teksten(siste) else MODELLEN_ER_KLAR_SENERE)
     return visning
 
 
@@ -2672,6 +2713,11 @@ def _boersdagen(
             # dagen, saa en maskin med modellen ikke faar linja (ECH4, ECH5).
             if g.get("eksempeltall") or dag != siste or andre_aksjer_har_ki_rad(g.tilkobling, dag, ""):
                 return {**bryter, "uten": DAGEN_UTEN}
+            # Story 9.34: er modellen klar, kommer teksten ved neste henting, uten lenken.
+            if modellen_er_klar():
+                # T1 (gruppens svar 10.12 kl. 11:40), som paa aksjesiden.
+                klar = DAGEN_MODELLEN_ER_KLAR if kan_faa_teksten(dag) else DAGEN_MODELLEN_ER_KLAR_SENERE
+                return {**bryter, "uten": klar}
             return {**bryter, "uten": DAGEN_UTEN_MODELL, "lenke": True}
         lager = SqliteIndekslager(g.tilkobling)
         symboler = lager.symboler()
