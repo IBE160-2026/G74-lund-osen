@@ -748,6 +748,127 @@ class TestSvarenePr4:
         assert ingen[2].replace("&#171;", "«").replace("&#187;", "»") == app_modul.tomme_grunner()["over"]
 
 
+# --- PR 5: utseendet (AK1, AK18; resten i ..._nettleser.py) --------------------
+
+STIL = (ROT / "src" / "static" / "stil.css").read_text(encoding="utf-8")
+
+
+def _token(navn: str) -> str:
+    return re.search(rf"--{navn}:\s*(#[0-9A-Fa-f]{{6}})", STIL).group(1)
+
+
+def _luminans(hex_: str) -> float:
+    def kanal(c):
+        c = int(c, 16) / 255
+        return c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4
+
+    r, g, b = (kanal(hex_[i : i + 2]) for i in (1, 3, 5))
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+
+
+def _kontrast(a: str, b: str) -> float:
+    la, lb = sorted((_luminans(a), _luminans(b)), reverse=True)
+    return (la + 0.05) / (lb + 0.05)
+
+
+class TestGulStrek:
+    @pytest.mark.parametrize("versjon", ["klient", "ekte"])
+    def test_raden_heter_gul_strek(self, request, versjon):
+        """Ville feilet med «Halvfet og strek» i boksen (AK1)."""
+        side = _side(request.getfixturevalue(versjon), "/")
+        assert "<strong>Gul strek</strong>" in side and "Halvfet og strek" not in side
+
+    @pytest.mark.parametrize("versjon", ["klient", "ekte"])
+    def test_boersometeret_sier_gul_strek(self, request, versjon):
+        """Ville feilet med «halvfet skrift og strek» i «Slik leser du
+        børsometeret» (AK1)."""
+        side = _side(request.getfixturevalue(versjon), "/boersometer")
+        rammen = side.split('class="symbolfelt rammefelt"', 1)[1].split("</li>", 1)[0]
+        assert "med gul strek" in rammen and "halvfet" not in rammen
+
+    def test_hjelpen_sier_ikke_halvfet_og_strek(self):
+        """Ville feilet med «Halvfet og strek» eller oransje strek i
+        docs/hjelp.md (AK1, spørsmål 21)."""
+        hjelpen = (ROT / "docs" / "hjelp.md").read_text(encoding="utf-8")
+        assert "Halvfet og strek" not in hjelpen and "halvfet skrift og strek" not in hjelpen
+        assert "oransje strek" not in hjelpen and "sterk oransje" not in hjelpen
+
+
+class TestSpoersmaalstegnene:
+    def test_kontrasten(self):
+        """Ville feilet med ringen i --oransje på lys bakgrunn (1,64:1), eller
+        et tegn under 4,5:1 (AK18, spørsmål 1)."""
+        ring, fyll, blekk, gull = _token("gul-symbol"), _token("hjelp-bakgrunn"), _token("blekk"), _token("oransje")
+        for bakgrunn in (_token("bakgrunn"), _token("kort"), fyll):
+            assert _kontrast(ring, bakgrunn) >= 3, bakgrunn
+        assert _kontrast(blekk, fyll) >= 4.5
+        assert _kontrast(gull, blekk) >= 4.5
+
+    def test_reglene(self):
+        """Ville feilet med 44 px, radial-gradient i blekk, eller uten ring
+        (AK18)."""
+        regel = re.search(r"\nbutton\.hjelpeknapp \{([^}]*)\}", STIL).group(1)
+        assert "width: 28px; height: 28px" in regel
+        assert "border: 2px solid var(--gul-symbol)" in regel
+        assert "background: var(--hjelp-bakgrunn)" in regel and "color: var(--blekk)" in regel
+        moerk = re.search(
+            r"header\.stripe button\.hjelpeknapp, \.tabellboks thead button\.hjelpeknapp \{([^}]*)\}", STIL
+        ).group(1)
+        assert (
+            "color: var(--oransje)" in moerk
+            and "border-color: var(--oransje)" in moerk
+            and "background: var(--blekk)" in moerk
+        )
+        assert "@media" not in STIL.split("button.hjelpeknapp {", 1)[1].split("}", 1)[0]
+
+    def test_omvisningen_tegner_dem_som_de_ser_ut(self):
+        """Ville feilet med «?» i omvisningen som en vanlig knapp (AK18)."""
+        regel = re.search(r"\n\.omvisning \.omvisning-sp \{([^}]*)\}", STIL).group(1)
+        assert "border: 2px solid var(--gul-symbol)" in regel and "background: var(--hjelp-bakgrunn)" in regel
+
+
+class TestGjennomgangenPr5:
+    def test_omvisningen_tegner_spoersmaalstegnet_paa_28_px(self):
+        """AKF12: ville feilet med «?» på 24 px i omvisningen, mens
+        button.hjelpeknapp er 28 px (AK18: omvisningen tegner dem som de ser
+        ut)."""
+        stil = (ROT / "src" / "static" / "stil.css").read_text(encoding="utf-8")
+        # Regelen med målene; en tidligere regel for samme velger har bare kanten.
+        sp = next(r for r in re.findall(r"\.omvisning \.omvisning-sp \{([^}]*)\}", stil) if "width" in r)
+        knapp = re.search(r"^button\.hjelpeknapp \{([^}]*)\}", stil, re.M).group(1)
+        assert "width: 28px; height: 28px" in sp and "width: 28px; height: 28px" in knapp, (sp, knapp)
+
+
+# Gruppens svar 10.12 kl. 00:05 på S1–S16 (rådet anbefalte det), funnene i PR 5.
+class TestSvarenePr5:
+    def test_s3_hjelpen_sier_ikke_halvfet(self):
+        """S3 (BL3): ville feilet med «halvfet» om radene som skilte seg ut i
+        docs/hjelp.md, mot beskjeden 07.12 og AK1: alle selskapsnavnene er
+        halvfete, så ordet skiller ikke radene."""
+        hjelp = (ROT / "docs" / "hjelp.md").read_text(encoding="utf-8")
+        assert "halvfet" not in hjelp.lower()
+        assert "sier hva den gule streken til venstre i en rad betyr" in hjelp
+
+    def test_s2_merket_i_tabellen_i_boersometer(self, request, monkeypatch):
+        """S2 (BL2, AKF2): ville feilet hvis «Utenfor målingen» ikke sto synlig
+        i tabellen i Børsometer, der ruta ikke har plass (FR-412)."""
+        import valg
+
+        monkeypatch.setattr(valg, "GRENSE_MNOK", 10**9)
+        side = _side(request.getfixturevalue("klient"), "/boersometer")
+        tabellen = side.split('<table class="boersometertabell', 1)[1].split("</table>", 1)[0]
+        assert re.search(r'<td class="selskap">(?:(?!</td>).)*<span class="utenformerke"', tabellen, re.S)
+
+    def test_s2_klassene_for_plassen_under_endringen(self):
+        """S2: ruta får klassen utenfor-N der merket har plass under endringen,
+        regnet i boersometer.py som merket og grunnen."""
+        import boersometer
+
+        malen = (ROT / "src" / "templates" / "boersometer.html").read_text(encoding="utf-8")
+        assert "{% for navn in kartrute.utenfor|sort %} utenfor-{{ navn }}{% endfor %}" in malen
+        assert hasattr(boersometer, "utenforplass")
+
+
 # Gruppens svar 10.12 kl. 11:40 på spørsmål 43–46 (rådet anbefalte det).
 class TestSvaret10_12:
     def test_46_ikke_mindre_sikkert(self):

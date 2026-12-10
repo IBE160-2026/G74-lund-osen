@@ -484,8 +484,9 @@ class TestRammen:
         vinduet med merket «Hjelp» og tittelen i Newsreader."""
         stil = _stil(sidene["oversikten"])
         knapp = _regel(stil, "button.hjelpeknapp")
-        assert "width: 44px; height: 44px" in knapp
-        assert "radial-gradient(circle, var(--blekk) 10.5px" in knapp
+        # Story 8.38 (AK18, spørsmål 1): 28 px, gull ring og lys gul fyll.
+        assert "width: 28px; height: 28px" in knapp
+        assert "border: 2px solid var(--gul-symbol)" in knapp and "background: var(--hjelp-bakgrunn)" in knapp
         assert '"Newsreader"' in _regel(stil, ".hjelpevindu h2")
         for navn in ("oversikten", "oversikten i demoen"):
             assert '<span class="hjelpemerke">Hjelp</span>' in sidene[navn], navn
@@ -581,18 +582,18 @@ class TestOversikten:
         blekk, eller fokus i blekk på blekk."""
         stil = _stil(sidene["oversikten"])
         farger = _farger(stil)
+        # Story 8.38 (AK18, spørsmål 1): på blekk fyll i blekk, og ring og tegn i
+        # --oransje (9,68:1), med fokus i samme gull.
         blekk = _regel(stil, "header.stripe button.hjelpeknapp, .tabellboks thead button.hjelpeknapp")
-        sirkel = re.search(r"radial-gradient\(circle, var\(--([a-z-]+)\) 10\.5px", blekk).group(1)
+        assert "background: var(--blekk)" in blekk
         tegn = re.search(r"(?<!-)color: var\(--([a-z-]+)\)", blekk).group(1)
-        assert _kontrast(farger[sirkel], farger["blekk"]) >= 3.0, sirkel
-        assert _kontrast(farger[tegn], farger[sirkel]) >= 4.5, (tegn, sirkel)
+        ring = re.search(r"border-color: var\(--([a-z-]+)\)", blekk).group(1)
+        assert _kontrast(farger[tegn], farger["blekk"]) >= 4.5, tegn
+        assert _kontrast(farger[ring], farger["blekk"]) >= 3.0, ring
         fokus = _regel(
             stil, "header.stripe button.hjelpeknapp:focus-visible, .tabellboks thead button.hjelpeknapp:focus-visible"
         )
-        ring = re.findall(r"var\(--([a-z-]+)\) 1[3-6](?:\.5)?px", fokus)
-        assert ring and all(_kontrast(farger[f], farger["blekk"]) >= 3.0 for f in ring), ring
-        # VG7: ingen outline rundt klikkflaten her heller.
-        assert "outline" not in fokus
+        assert "outline-color: var(--oransje)" in fokus
         # VG3 og BH6: kolonneraden er blekk, med navnene i hvitt, og kortet
         # har svart topp.
         kolonner = _regel(stil, "thead th")
@@ -617,14 +618,11 @@ class TestOversikten:
 
     def test_fokusringen_staar_rundt_sirkelen(self, sidene):
         """Ringen fulgte klikkflaten på 44 px og dekket en del av «Selskap».
-        Nå står den 2 px utenfor sirkelen på 22 px og er 3 px bred. Ville
-        feilet med vanlig outline på knappen."""
+        Story 8.38 (AK18): knappen er sirkelen, 28 px, så fokus er en ring
+        2 px utenfor den, 3 px bred. Ville feilet uten fokus på knappen."""
         stil = _stil(sidene["oversikten"])
         fokus = _regel(stil, "button.hjelpeknapp:focus-visible")
-        assert "outline: none" in fokus
-        stopp = [float(x) for x in re.findall(r"([\d.]+)px", fokus)]
-        assert stopp[0] == 10.5 and max(stopp) <= 17, stopp
-        assert "var(--blekk) 13.5px, var(--blekk) 16px" in fokus
+        assert "outline: 3px solid var(--blekk)" in fokus and "outline-offset: 2px" in fokus
         assert re.search(
             r"@media \(forced-colors: active\) \{\s*button\.hjelpeknapp:focus-visible \{ outline: 3px solid; \}", stil
         )

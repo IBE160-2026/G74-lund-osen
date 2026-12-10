@@ -2341,7 +2341,8 @@ class TestStory80eTekst:
             "Både +1 og -1 teller som utslag. "
             "Øverst i cellen står hvor mange som slo ut, fra 0 av 3 til 3 av 3.",
             # Story 8.38 (AK26): styrkene er merker.
-            "Halvfet og strek Aksjen skilte seg ut, med 2 av 3 eller 3 av 3. Raden står slik også når du sorterer tabellen.",
+            # Story 8.38 (AK1): raden heter «Gul strek».
+            "Gul strek Aksjen skilte seg ut, med 2 av 3 eller 3 av 3. Raden står slik også når du sorterer tabellen.",
             # Story 8.38 (AK26): Blandet er pillen fra tabellen, med symbolet.
             "Retning Om sjekkene som slo ut, ga +1 eller -1. Ga noen +1 og noen -1, står det ↔Blandet. "
             "Ikke et råd om å kjøpe eller selge.",

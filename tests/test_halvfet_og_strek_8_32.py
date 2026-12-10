@@ -71,7 +71,8 @@ def _punkter(html: str) -> list[str]:
 
 def _linja(html: str) -> str:
     """Punktet «Halvfet og strek» i «Slik leser du tabellen»."""
-    treff = [p for p in _punkter(html) if "<strong>Halvfet og strek</strong>" in p]
+    # Story 8.38 (AK1): raden heter «Gul strek».
+    treff = [p for p in _punkter(html) if "<strong>Gul strek</strong>" in p]
     assert len(treff) == 1, [_tekst(p)[:40] for p in _punkter(html)]
     return treff[0]
 
@@ -102,7 +103,7 @@ def test_linja_staar_rett_etter_signalstyrke(klient):
     """Ville feilet uten linja, eller med linja et annet sted i kortet."""
     punkter = _punkter(_html(klient, "/"))
     titler = [re.search(r"<strong>(.*?)</strong>", p).group(1) for p in punkter]
-    assert titler == ["Signalstyrke 0–3", "Halvfet og strek", "Retning", "Selskapsnavnet"]
+    assert titler == ["Signalstyrke 0–3", "Gul strek", "Retning", "Selskapsnavnet"]
 
 
 def test_linja_sier_hva_halvfet_og_strek_betyr(klient):
@@ -255,7 +256,8 @@ def test_rammen_sier_at_tabellen_viser_de_samme_aksjene(klient):
     """Ville feilet uten setningen i «Rammen»."""
     rammen = [p for p in _punkter(_html(klient, "/boersometer")) if "<strong>Rammen</strong>" in p]
     assert len(rammen) == 1
-    assert "Tabellen under viser de samme aksjene med halvfet skrift og strek." in _tekst(rammen[0])
+    # Story 8.38 (AK1): «gul strek».
+    assert "Tabellen under viser de samme aksjene med gul strek." in _tekst(rammen[0])
 
 
 def test_rammen_en_annen_dag_sier_bare_strek(klient):
@@ -263,4 +265,4 @@ def test_rammen_en_annen_dag_sier_bare_strek(klient):
     html = _html(klient, f"/boersometer?periode=velg&dag={ANNEN_DAG}")
     rammen = _tekst([p for p in _punkter(html) if "<strong>Rammen</strong>" in p][0])
     assert "halvfet skrift og strek" not in rammen
-    assert "Tabellen under har strek ved aksjene med gul ramme, uten halvfet skrift." in rammen
+    assert "Tabellen under har gul strek ved aksjene med gul ramme." in rammen

@@ -2,7 +2,7 @@
 title: "Endringslogg for PRD-en"
 status: aktiv
 created: 2026-11-12
-updated: 2026-12-10T15:35
+updated: 2026-12-10T15:36
 ---
 
 # Endringslogg for PRD-en
@@ -1922,6 +1922,10 @@ Linjene fra 8.26 (FR-108) og 3.7 (§4.6, FR-608) kom inn med main 13.11 og står
 > Ukedagen i overskriften og datoen under den er den eldste dagen blant radene.
 
 *Endret 2026-12-09 (FR-109, FR-110, FR-411, FR-412 og FR-415, story 8.38, PR-en med tekstene, del 1 og 2 og tillegget kl. 21:10, gruppens svar 09.12 kl. 20:50, rådet anbefalte det):* «?» ved «Oppdatert» på alle seks sidene med ett vindu i tre avsnitt, «?» og innledningen øverst på Innstillinger, demostripa «Demoversjon: oppdiktede selskaper og kurser.», den gule boksen uten «Eksempeltall:», og på «Følg en aksje» linja under «Målt omsetning», forklaringen ved merket «Utenfor målingen», tallene på knappene og «Vis alle». Kravtekstene sier ikke ordlyden i disse tekstene, så ingenting i dem er endret.
+
+*Endret 2026-12-09 (FR-109, story 8.38, AK18, spørsmål 1, gruppens svar 09.12 kl. 20:50, rådet anbefalte det):* utseendet på «?» er lagt til i avsnittet «Hjelpen bak «?»». FR-101, FR-106 og FR-112 sier ikke hvordan raden «Gul strek», kolonneoverskriftene, overskriftene i Børsometer og stegkortene ser ut, så de er ikke endret (AK1–AK4, AK21).
+
+*Endret 2026-12-10 (FR-412, story 8.38, AK21, S2 i gjennomgangen, gruppens svar 10.12 kl. 00:05, rådet anbefalte det):* merket «Utenfor målingen» står synlig under endringen i en rute i Børsometer der det er plass, og alltid i tabellen under. Linja 09.12 om AK21 sa at merket bare leses av skjermleseren i ruta. Kravet er uendret.
 
 *Endret 2026-12-10 (FR-411 og NFR-08, story 8.38, PRD-sjekken punkt 3, gruppens svar 10.12 kl. 13:15):* demosidene sier ikke lenger «Eksempeltall», men har demostripa «Demoversjon: oppdiktede selskaper og kurser.» (spørsmål 15 og AK16 i 8.38). Linja over sa at kravtekstene ikke sier ordlyden, men FR-411 og NFR-08 krevde ordet «Eksempeltall» på hver demoside. Setningene er rettet der de står. Etter 8.38 står ordet bare som merket ved notatene i demoen (`_notat.html`). De gamle setningene:
 

@@ -2,7 +2,7 @@
 title: 'Story 8.38: De små tekstene'
 type: 'feature'
 created: '2026-12-09'
-updated: '2026-12-10T01:30'
+updated: '2026-12-10T16:12'
 status: 'draft'
 route: 'dispatch'
 baseline_commit: '796daf9e'
@@ -378,6 +378,12 @@ og står ordrett.
   følges. Grensene i sjekkene er ikke målt på aksjer som omsettes så lite, så
   signalet er mindre sikkert.» Teksten kan nås med tastaturet og leses av
   skjermleseren, også på mobil (et `title` alene virker ikke ved trykk).
+  *Rettet 10.12 etter gruppens svar kl. 11:40 på spørsmål 46:* slutten er
+  «så grensene er ikke prøvd ut på så lite handel», ikke «så signalet er
+  mindre sikkert».
+  *Rettet 10.12 etter gruppens svar kl. 15:36 (rådet anbefalte det):*
+  forklaringen er «Kan følges, men grensene i sjekkene er satt ut fra aksjer
+  som handles mer.»
 - **AK9 Filterknappen.** Knappen heter «Under 32 MNOK (kan følges)», med 32 fra
   `GRENSE_MNOK`.
 - **AK10 Tallene og de grå knappene.** Knappene under «Målt omsetning» har tall
@@ -569,6 +575,11 @@ Under står begge numrene, «steg 18 (20)», med den ekte først.
   510). *Test:* `test_omvisningen_8_38.py` henter hvert element fra siden det
   står på og fra boksen, og sammenligner tagg, klasser, `aria`-attributter og
   SVG. Ville feilet med `knapp("Vis KI-tekst")` i dag.
+  *Rettet 10.12 (AKF16 i gjennomgangen):* byggingen bruker kopier fra siden
+  (`data-klon`), ikke makroer (avvik 2, spørsmål 44). Testen sjekker at
+  `data-klon` med velgeren står i steget og at velgeren treffer siden
+  (`test_ingen_kontroll_tegnet_som_tekst`, og nettlesertesten TH7 i 8.37c); den
+  sammenligner ikke tagg, klasser, `aria` og SVG, fordi kopien er elementet.
 - **AK42 Regel 2: fast tekst ved tall fra appen stemmer uansett utfall.**
   Tabellen under er gjennomgangen av alle stegene. *Test:* hvert steg lages
   for hver styrke (0–3), hver retning, hver sjekk (+1, 0, -1, uten tall),
@@ -1252,28 +1263,601 @@ står i tabellen under «Tillegg 2»; de lave der bygges med forslaget.
     tillegget ordrett.
     *Svar 09.12 kl. 22:47 (gruppen, rådet anbefalte det):* som foreslått.
 
+*Lagt til 2026-12-10 fra gjennomgangen av alle fem PR-ene (lave funn der
+forslaget er et spørsmål til gruppen):*
+
+43. **KI-tekst på Innstillinger i demoen (lav; AKF9).** Teksten sier «skrevet
+    av en språkmodell … Merket «Laget av KI».», også i demoen. I demoen er
+    teksten om dagen og fem tekster om aksjer skrevet for hånd, med et annet
+    merke (`ki_visning.py` 89, `docs/hjelp.md` 166). *Forslag:* teksten i
+    demoen slutter med «I demoen er noen skrevet for hånd, og merket slik.»,
+    som hjelpen for «Signalet forklart». *Alternativ:* som nå.
+    *Svar 10.12 kl. 11:40 (gruppen, rådet anbefalte det):* som foreslått.
+    Bygget 10.12 i #211 (`d55a4b50`): `innstillinger.html` har setningen
+    ordrett fra forslaget, bare i demoen (`eksempeltall`), og
+    `docs/hjelp.md` sier det. Hjelpen for «Signalet forklart» sier «I demoen
+    er noen av tekstene skrevet for hånd, og merket slik.» (`DEMO_FOR_HAAND`);
+    forslaget har «noen» uten «av tekstene», og byggingen bruker forslagets
+    ord. Gruppen ser forskjellen i «Til gruppen før flettingen». `test_43_ki_teksten_i_demoen` i
+    `test_de_smaa_tekstene_8_38.py` feilet mot koden fra før, i demoen og i
+    den ekte versjonen (hjelpen).
+44. **Kopier fra siden i stedet for makroer (lav; AKF16, AK41, avvik 2).** Det
+    godkjente forslaget i spørsmål 37 var makroer i `_kontroller.html`. Byggingen
+    bruker kopier fra siden (`data-klon`), som har stilen og tilstanden fra
+    appen, og en rad faller bort når elementet ikke finnes på siden (for
+    eksempel ☆-raden i steg 25 når alle aksjene har stjerne). *Forslag:*
+    kopiene står. *Alternativ:* makroene i spørsmål 37.
+    *Svar 10.12 kl. 11:40 (gruppen, rådet anbefalte det):* som foreslått.
+    Kopiene fra siden (`data-klon`) står, og koden er ikke endret.
+45. **«og 1 andre» når KI-oppsettet faller tilbake (lav; ECH6, AK34).**
+    Rettingen til «og 1 annen» skjer bare i oppsettet. Står én setning utenfor
+    formene, eller har et navn punktum og mellomrom («Wilh. Wilhelmsen»), står
+    teksten som før, med «1 andre». *Forslag:* et filter bytter bare
+    «og 1 andre» med «og 1 annen» også i teksten som faller tilbake.
+    *Alternativ:* rettingen gjelder bare oppsettet, og spesifikasjonen sier det.
+    Bygget nå: i linja om Min liste byttes bare «og 1 annen» til slutt, ikke
+    «annen» inne i et navn (`ki_oppsett.min_liste_oppsett`).
+    *Svar 10.12 kl. 11:40 (gruppen, rådet anbefalte det):* som foreslått.
+    Bygget 10.12 i #210 (`ac04da11`): filteret `ki_oppsett.en_annen` bytter
+    bare «) og 1 andre» etter parentesen for den siste aksjen med «) og 1
+    annen», og `index.html` bruker det for teksten om dagen når den står i én
+    `<p class="ki-tekst">`. Et navn har ingen parentes, så «andre» eller
+    «annen» inne i et navn, «og 11 andre» og «andres» står. De to nye testene
+    i `TestSvaret10_12` (`test_ki_oppsettet_8_38.py`) feilet mot koden fra
+    før: filteret fantes ikke, og oversikten med «Wilh. Wilhelmsen» viste «og
+    1 andre».
+46. **«så signalet er mindre sikkert» (lav; BL11, AK8).** Setningen er gruppens
+    ordrett (`valg.UTENFOR_FORKLART`, og steg 12 og 26), men «mindre sikkert»
+    kan leses som at signalet ellers er sikkert, mot «Signalet er ikke en
+    spådom». Henger sammen med S7 (steg 12). *Forslag:* «… så grensene er ikke
+    prøvd ut på så lite handel», som den gamle raden i steg 28. *Alternativ:*
+    som nå.
+    *Svar 10.12 kl. 11:40 (gruppen, rådet anbefalte det):* som foreslått.
+    Svaret kaller «mindre sikkert» rådets ord. Setningen står i del 1 og i
+    tillegg 2 (`docs/ai-prompts/2026-12-09.md` 272 og 400), og tillegg 2 sier
+    at alle svarene der er etter rådets anbefaling. Rettingen er gruppens svar.
+    Bygget 10.12 med `grep` etter «mindre sikkert» i `src/`, `tests/` og
+    `docs/hjelp.md`: steg 12 og 28 i `omvisning.py` i #209 (`2d5aecd9`), og
+    `valg.UTENFOR_FORKLART` og `docs/hjelp.md` i #211 (`bc25ecc4`). I
+    omvisningen står «Kan følges, men grensene er ikke prøvd ut på så lite
+    handel». Forklaringen ved merket blir «Kan følges. Grensene i sjekkene er
+    ikke målt på aksjer som omsettes så lite, så grensene er ikke prøvd ut på
+    så lite handel.», der «Grensene» og «grensene» nå står i begge leddene;
+    se «Til gruppen før flettingen». Testene som feilet mot koden fra før:
+    `TestSvaret10_12::test_46_ikke_mindre_sikkert` i
+    `test_omvisningen_8_38.py` og `test_de_smaa_tekstene_8_38.py`, og de
+    eldre testene med teksten (`TestSteg12::test_teksten_og_merkene`,
+    `test_steg_26_foelg_en_aksje`, `test_s7_utenfor_maalingen_i_steg_12`,
+    `test_teksten_staar_ordrett[28]` og `test_merket_forklart`). Det som står
+    i dagsfilene, i svaret på S7 og i spørsmålet over, er historikk og står
+    som før.
+    *Svar 10.12 kl. 15:36 (gruppen, rådet anbefalte det), på merknaden om to
+    ganger «grensene» (se «Særskilt»):* forklaringen blir ordrett «Kan følges,
+    men grensene i sjekkene er satt ut fra aksjer som handles mer.», den
+    samme setningen overalt. Sjekket mot koden før byggingen: grensene i
+    sjekkene er målt på de 15 aksjene, som alle omsettes for over 32 MNOK
+    (`prd.md` 363–364, «grensene i signalet er målt på dem»;
+    `valg.GRENSE_MNOK`; `designregler.md` 125), så setningen stemmer. Bygget 10.12 i #209
+    (`a534bae8`, steg 12 og 28) og #211 (`0109d5db`, `valg.UTENFOR_FORKLART`,
+    Følg-siden og `docs/hjelp.md`). `grep` etter «prøvd ut på så lite handel»
+    og «ikke målt på aksjer som omsettes så lite» finner ingen i `src/`,
+    `tests/` (utenom testene som leter etter dem) eller `docs/hjelp.md`.
+    `test_46_ikke_mindre_sikkert` i begge testfilene leter også etter den
+    eldre setningen; den, `test_merket_forklart` og de eldre testene med
+    teksten feilet mot koden fra før.
+
+
+## Gjennomgangen av alle fem PR-ene (09.–10.12)
+
+Fire roller lest mot head-ene `6ffa9b5c`, `1b764407`, `918e4911`, `2f0645cc`
+og `83b49316`: ingen høye, 16 på middels (S1–S16) og 44 lave. Funnene står i
+scratchpad (`8-38-funn.md` og `8-38-{BL,ECH,TH,AKF}.md`). De lave er bygget
+etter den stående regelen 08.12 kl. 21:43, med forslaget i fila, i den PR-en
+der de oppsto.
+
+- **S1 (BL1, #211)** Webserveren lastet modellfilene ved hver side gjennom
+  `hjelpetekster()` → `omsetning` → `fetch_prices` (AD-10). *Forslag:*
+  `LISTEFIL` og `boerslista_dato` i en egen modul, og testen ber om en side
+  som viser hjelpen. *Svar 10.12 kl. 00:05 (gruppen, rådet anbefalte det):* som foreslått: `src/boerslista.py`, og BH14-testen
+  ber også om `/innstillinger`.
+- **S2 (BL2, AKF2, #212)** «Utenfor målingen» var bare for skjermleseren i
+  ruta i Børsometer. *Svar 10.12 kl. 00:05 (gruppen, rådet anbefalte det):* merket står synlig under endringen i ruta der det
+  er plass (`utenforplass` i `boersometer.py`, klassen `utenfor-bredest`), og
+  alltid i tabellen under.
+- **S3 (BL3, #212)** `docs/hjelp.md` sa «halvfet» om radene. *Svar 10.12 kl. 00:05 (gruppen, rådet anbefalte det):* som
+  foreslått: «gul strek», og en test finner «halvfet».
+- **S4 (ECH1, #210)** Linja om Min liste mistet streken. *Svar 10.12 kl. 00:05 (gruppen, rådet anbefalte det):* som
+  foreslått: regelen gjelder også `<div>`.
+- **S5 (ECH2, #210)** Prikket strek på styrken i «Blant dem var», ikke på
+  «og N andre» i linja om Min liste. *Svar 10.12 kl. 00:05 (gruppen, rådet anbefalte det):* som foreslått.
+- **S6 (ECH8, BL8, #209)** Gruppen «Etter et trykk på «Følg»» med full liste og
+  i et bytte. *Svar 10.12 kl. 00:05 (gruppen, rådet anbefalte det):* som foreslått: ingen gruppe med full liste, og «Etter et
+  trykk på «Bytt inn»» i et bytte.
+- **S7 (ECH9, #209)** Steg 12: «handles lite» om en aksje som ikke er målt.
+  *Svar 10.12 kl. 00:05 (gruppen, rådet anbefalte det):* rådets tekst rettes som foreslått: «handles lite, eller er ikke målt
+  ennå. Kan følges, men signalet er mindre sikkert».
+- **S8 (AKF1)** «Til gruppen før flettingen» viste ingen tekst ordrett. *Svar 10.12 kl. 00:05 (gruppen, rådet anbefalte det):*
+  delen er skrevet om fra koden på #212, med fil og linje og hvem sine ord
+  hver tekst er. Gruppen leser den før flettingen.
+- **S9 (AKF3, #209)** Knappene i boksen var `omvisning-knapp`. *Svar 10.12 kl. 00:05 (gruppen, rådet anbefalte det):* som
+  foreslått: kopier fra siden (`data-klon`), i elementene de står i der
+  (`data-klon-omslag`), med knappen fra appen som reserve når siden ikke har
+  den (`data-klon-reserve`).
+- **S10 (AKF4, #211)** Leddet «, med en bransje appen kjenner» i
+  `foelg_en_aksje`. *Svar 10.12 kl. 00:05 (gruppen, rådet anbefalte det):* leddet beholdes, fordi det er riktig (lista utelater
+  aksjer uten en bransje appen kjenner, spørsmål 34); rådet anbefalte det, mot
+  forslaget. Teksten er som før.
+- **S11 (TH1, #209)** Testen for AK30 prøvde ikke steg 10. *Svar 10.12 kl. 00:05 (gruppen, rådet anbefalte det):* en
+  nettlesertest med siste dag i dag, i går og for tre dager siden.
+- **S12 (TH2, #211)** Testen for den grå knappen med 0 møtte aldri en 0.
+  *Svar 10.12 kl. 00:05 (gruppen, rådet anbefalte det):* grensen settes over alle aksjene i testen, så «Over …» har 0, i
+  begge versjonene.
+- **S13 (TH3, #209)** Testen fra 8.41 for `fra` var løsnet. *Svar 10.12 kl. 00:05 (gruppen, rådet anbefalte det):* som
+  foreslått.
+- **S14 (TH4, #210)** KI-oppsettet var bare prøvd i demoen. *Svar 10.12 kl. 00:05 (gruppen, rådet anbefalte det):* én tekst
+  per fast form, og en tekst om dagen og en om aksjen i den ekte versjonen.
+- **S15 (TH5, #210)** *Svar 10.12 kl. 00:05 (gruppen, rådet anbefalte det):* avtrykket av hele `src/ki_dagen.py`.
+- **S16 (TH7, #210)** *Svar 10.12 kl. 00:05 (gruppen, rådet anbefalte det):* testen i `test_demo_ki.py` teller prikket strek
+  og fete navn i oppsettet mot teksten, og ordene.
+
+De lave som venter eller er spørsmål: BL11 er spørsmål 46, ECH6 (det som
+faller tilbake) spørsmål 45, AKF9 spørsmål 43 og AKF16 spørsmål 44. Alle
+fire er besvart 10.12 kl. 11:40 og bygget (se spørsmålene). BL12 og
+AKF6 er rettet i #212. ECH14 sier at børsen også skal være en verdi i
+`foelg_en_aksje`; etter svaret på S10 står teksten som før, så bare grensen
+er tatt fra `valg.GRENSE_MNOK` (AKF11). TH19 for AK21 i den ekte versjonen
+følger S2.
+
 ## Til gruppen før flettingen
 
-Tekstene gruppen skal se ordrett før flettingen. Alle er sjekket mot `RAAD`
-og `GJETNING` (med `AARSAKER`) i `src/ki_kontroll.py` 890–962. Bare én har
-treff: «Signalet er ikke en spådom og ikke et råd om å kjøpe eller selge.»
-(«råd», «kjøp», «selg»), og «ikke» står foran i samme setning, så
-`tests/test_raadordene_9_12.py` stopper den ikke (spørsmål 17 for
-`tests/test_hjelpetekster.py`).
+*Skrevet om 10.12 etter svaret på S8 (AKF1), fra koden på grenen for #212
+(`16b6f2ab`), etter rettingene fra gjennomgangen og svarene kl. 00:05. Gruppen
+leser delen før flettingen.*
 
-- **De nye tekstene fra del 1–3**, slik de står over i AK7–AK30 og AK33–AK36,
-  og fra tilleggene kl. 19:42 og tillegg 2 (AK40, AK43–AK51), med radene som
-  endres etter R1–R21 under «Tillegg 2».
-- **Forslagene i spørsmål 33–35** (rutene, første linje i steg 26 (28) og
-  raden om «Over 32 MNOK»).
-- **Forslagene i spørsmålene:** 2 (forklaringslinja), 3 («alle slo ut» hvis
-  alternativet velges), 5 (KI-tekst), 6 (innledningen i demoen), 7 (Notater),
-  9 («Hovedindeksen»), 12 (det grå i steg 16), 31 (statusen i steg 12), 16 (første avsnitt ved
-  «Oppdatert»), 25 («Venter på henting» i demoen), 26 (U134) og 27 (U147).
-- **Tekstene byggingen skriver selv:** grunnen ved tom liste for hver knapp
-  under «Målt omsetning» (AK10), de tre avsnittene ved «Oppdatert» (AK23),
-  radene for Retning, «Gul strek», børsometeret og de tre sjekkene (AK25), og
-  overskriftene i KI-oppsettet om spørsmål 9 får forslaget.
+*Laget på nytt 10.12 etter svaret kl. 11:40 på spørsmål 43–46, med det samme
+skriptet, fra koden på #212 (`6001abcc`). Tekstene som er endret, er de tre
+med «grensene er ikke prøvd ut på så lite handel» (spørsmål 46), KI-teksten på
+Innstillinger (spørsmål 43) og den nye raden om «og 1 annen» (spørsmål 45);
+merkingen av dem er satt for hånd. Resten er linjenumre som har flyttet seg.*
+
+*Laget på nytt 10.12 etter gruppens svar kl. 15:36 og flettingen av main, fra
+koden på #212 (`0287e944`). De tre radene med forklaringen ved «Utenfor
+målingen» har nå «Kan følges, men grensene i sjekkene er satt ut fra aksjer
+som handles mer.», merket for hånd som gruppens ordrett. Resten er
+linjenumre.*
+
+Hver ny eller endret tekst står ordrett, med fil og linje. Merkene, som
+brikkene og pillene, står som [T +1], [3 av 3] eller [Blandet]. Et felt fra
+appen står som ‹navn›, og en kontroll som omvisningen kopierer fra siden, som
+[kopi fra siden: velger]. Hvem sine ord teksten er, står i kursiv:
+
+- *gruppens ordrett*: står ordrett i del 1–3, tilleggene eller et svar
+  (akseptkriteriene i spesifikasjonen);
+- *forslag fra spørsmål N*: forslaget i spørsmålet, godkjent av gruppen eller
+  den stående regelen for lave;
+- *forslag fra gjennomgangen*: forslaget i et funn, godkjent 10.12 kl. 00:05;
+- *byggeagentens egne*: står ikke ordrett i spesifikasjonen.
+
+Merkingen er slått opp mot spesifikasjonen av et skript, setning for setning.
+*Gruppens, med byggeagentens ord i resten* betyr at minst én setning står
+ordrett der og minst én ikke gjør det.
+
+Alle tekstene er sjekket mot `RAAD` og `GJETNING` (med `AARSAKER`) i
+`src/ki_kontroll.py`. Bare én har treff: «Signalet er ikke en spådom og ikke
+et råd om å kjøpe eller selge.» («råd», «kjøp», «selg»), og «ikke» står foran
+i samme setning, så `tests/test_raadordene_9_12.py` stopper den ikke
+(spørsmål 17 for `tests/test_hjelpetekster.py`).
+
+### Hjelpen bak «?» (`hjelpetekster.py`)
+
+- «Signalstyrke: hvor mange av de 3 sjekkene som slo ut, fra 0 til 3.» — `src/hjelpetekster.py` 567. *byggeagentens egne.*
+- «[3 av 3] alle tre slo ut» — `src/hjelpetekster.py` 114. *forslag fra spørsmål 3.*
+- «[2 av 3] to slo ut: står under «Skilte seg ut»» — `src/hjelpetekster.py` 114. *gruppens ordrett.*
+- «[1 av 3] én slo ut, uten ring» — `src/hjelpetekster.py` 114. *gruppens ordrett.*
+- «Både [+1] og [-1] teller som utslag. Ring rundt tallet betyr 2 eller 3.» — `src/hjelpetekster.py` 587. *gruppens, med byggeagentens ord i resten.*
+- ««–» i stedet for et tall: ingen vurdering den dagen, og teksten under sier hvorfor.» — `src/hjelpetekster.py` 597. *gruppens ordrett.*
+- «Signalet er ikke en spådom og ikke et råd om å kjøpe eller selge.» — `src/hjelpetekster.py` 986. *gruppens ordrett.*
+- «Retningen sier om sjekkene som slo ut, ga [+1] eller [-1], ikke hvor kursen går videre.» — `src/hjelpetekster.py` 612. *byggeagentens egne.*
+- «Retning: om de sjekkene som slo ut, ga [+1] eller [-1], ikke hvor kursen går videre.» — `src/hjelpetekster.py` 643. *byggeagentens egne.*
+- «Positiv har vært vanligere enn negativ i perioder der kursene steg, fordi en trend kan vare i uker.» — `src/hjelpetekster.py` 668. *forslag fra spørsmål 42.*
+- «Trend: ligger kursen justert for utbytte mer enn 2 % over eller under snittet av de siste 50 børsdagene?» — `src/hjelpetekster.py` 678. *byggeagentens egne.*
+- «[T +1] mer enn 2 % over» — `src/hjelpetekster.py` 685. *byggeagentens egne.*
+- «[T 0] innenfor 2 %» — `src/hjelpetekster.py` 686. *byggeagentens egne.*
+- «[T -1] mer enn 2 % under» — `src/hjelpetekster.py` 687. *byggeagentens egne.*
+- «Bevegelse: endringen fra børsdagen før, mot de vanlige svingningene de 20 børsdagene før. Slår ut over 1 standardavvik. Måles mot hvor mye akkurat denne aksjen pleier å svinge.» — `src/hjelpetekster.py` 688. *byggeagentens egne.*
+- «[B +1] slo ut, og kursen steg» — `src/hjelpetekster.py` 699. *byggeagentens egne.*
+- «[B 0] innenfor 1 standardavvik» — `src/hjelpetekster.py` 700. *byggeagentens egne.*
+- «[B -1] slo ut, og kursen falt» — `src/hjelpetekster.py` 701. *byggeagentens egne.*
+- «Interesse: volumet mot medianvolumet de 20 børsdagene før. Slår ut over 1,5 ganger medianen. Volum har ingen retning i seg selv, så fortegnet følger dagens kursendring.» — `src/hjelpetekster.py` 702. *byggeagentens egne.*
+- «[I +1] slo ut en dag kursen steg» — `src/hjelpetekster.py` 709. *byggeagentens egne.*
+- «[I 0] slo ikke ut, eller kursen var uendret» — `src/hjelpetekster.py` 710. *byggeagentens egne.*
+- «[I -1] slo ut en dag kursen falt» — `src/hjelpetekster.py` 713. *byggeagentens egne.*
+- «Hvorfor signalet ble: 3 sjekker, hver på sin del av dataene: kursnivå, endring og volum. «Ga» er det sjekken ga: [+1], [0] eller [-1], og «Målt mot» er tallet sjekken ble avgjort av, med prikken mot feltet der sjekken gir 0. Summen teller sjekkene som slo ut, uten vekting.» — `src/hjelpetekster.py` 718. *byggeagentens egne.*
+- «Sammenlign siste børsdag med: øverst i hver rad står alltid siste børsdag. Med en periode eller en dag du velger, står en linje under hver rad: sluttkursen den dagen, endringen derfra til siste børsdag og signalet som er lagret for dagen. [3 av 3] gjelder siste børsdag.» — `src/hjelpetekster.py` 781. *byggeagentens egne.*
+- «Søylene: endringen for hver aksje, fra størst fall til størst stigning, mørk fra 2 % opp eller ned. Den stiplede linja er indeksen: grønn når den steg, rød når den falt, grå ved 0,00 %. Et gult bransjesymbol er [3 av 3] siste børsdag.» — `src/hjelpetekster.py` 423. *byggeagentens egne.*
+- «Signalet dag for dag: det appen skrev hver børsdag, aldri regnet på nytt, og «i ettertid» er regnet senere. Uka og måneden teller dagene med signalstyrke 2 eller mer, og [3 av 3] har ring. Klikk på en dag med kurs for å se hele siden for den dagen.» — `src/hjelpetekster.py` 461. *byggeagentens egne.*
+- «For én dag følger størrelsen volumet mot vanlig, og for en periode er rutene like store.» — `src/hjelpetekster.py` 347. *byggeagentens egne.*
+- «[ramme-gul] [3 av 3] siste børsdag: gul ramme» — `src/hjelpetekster.py` 354. *byggeagentens egne.*
+- «[ramme-moerk] [2 av 3] siste børsdag: mørk ramme» — `src/hjelpetekster.py` 359. *byggeagentens egne.*
+- «[uten-ramme] uten ramme: [0 av 3] eller [1 av 3]» — `src/hjelpetekster.py` 365. *byggeagentens egne.*
+- «Uten ramme: [0 av 3] eller [1 av 3].» — `src/hjelpetekster.py` 557. *byggeagentens egne.*
+- «Endring: endringen i prosent fra forrige dag med kurs, regnet på kursen justert for utbytte. På aksjesiden står de to dagene ved endringen, med ukedag og dato.» — `src/hjelpetekster.py` 480. *byggeagentens egne.*
+- «Endring: endringen i sluttkursen fra forrige dag med kurs, eller for perioden du har valgt, justert for utbytte. Snitt i raden for bransjen er gjennomsnittet av endringen for aksjene i bransjen som har kurs, uten vekt.» — `src/hjelpetekster.py` 372. *byggeagentens egne.*
+- «Oppdatert: når kursene sist ble hentet, i norsk tid.» — `src/hjelpetekster.py` 511. *byggeagentens egne.*
+- «Neste henting: tidligst kl. 22 en børsdag. Kursene hentes bare hvis appen eller kveldsjobben kjører. Demoen henter ikke.» — `src/hjelpetekster.py` 533. *gruppens ordrett.*
+- «Ingen kurser ennå: appen har ikke fått kurser for aksjen. En aksje som nettopp er tatt inn, får dem ved en senere henting.» — `src/hjelpetekster.py` 519. *byggeagentens egne.*
+- «Et trykk på en bryter slår valget av eller på med en gang, og gjelder alle sidene. Valgene endrer ikke signalet.» — `src/hjelpetekster.py` 950. *byggeagentens egne.*
+- «Kallene: hver aksje bruker 1 av de 20 kallene i døgnet hos EODHD, og hovedindeksen 1. Resten går først til et nytt forsøk hvis noe feiler, og så til å måle omsetningen for andre aksjer, så «Følg en aksje» kan vise den.» — `src/hjelpetekster.py` 886. *byggeagentens egne.*
+- «Lista har aksjene på Oslo Børs appen ikke følger ennå, med en bransje appen kjenner. «Mest omsatt først» ordner etter omsetningen de 3 siste månedene, ikke etter signalet. Under 32 MNOK om dagen merkes «Utenfor målingen».» — `src/hjelpetekster.py` 924. *byggeagentens egne.*
+- «En aksje som ikke er målt ennå, merkes «Utenfor målingen» når den følges.» — `src/hjelpetekster.py` 944. *forslag fra spørsmål 40.*
+- «Lista over Oslo Børs er fra 22.10.2026. Nye aksjer kommer med når lista leses på nytt.» — `src/hjelpetekster.py` 958. *gruppens, med byggeagentens ord i resten.*
+- «[Blandet] noen av sjekkene som slo ut, ga [+1], og noen [-1].» — `src/hjelpetekster.py` 627. *byggeagentens egne.*
+- «[Blandet] noen [+1] og noen [-1].» — `src/hjelpetekster.py` 627. *byggeagentens egne.*
+
+### «Følg en aksje» og Innstillinger
+
+- «Alle aksjene kan følges. Grensene i sjekkene er målt på aksjer som omsettes for over 32 MNOK om dagen. Aksjer under det får merket «Utenfor målingen».» — `src/valg.py` 116. *gruppens ordrett.*
+- «Kan følges, men grensene i sjekkene er satt ut fra aksjer som handles mer.» — `src/valg.py` 113. *gruppens ordrett (svaret 10.12 kl. 15:36 på merknaden etter spørsmål 46, rådet anbefalte det).*
+- «Over 32 MNOK» — `src/ferdige_lister.py` 366. *forslag fra spørsmål 35.*
+- «Under 32 MNOK (kan følges)» — `src/ferdige_lister.py` 366. *gruppens ordrett.*
+- «Ikke målt ennå» — `src/ferdige_lister.py` 366. *forslag fra spørsmål 40.*
+- «Alle aksjene er målt, så ingen står under «Ikke målt ennå».» — `src/app.py` 3300. *gruppens ordrett.*
+- «Ingen av aksjene er målt over 32 MNOK, så ingen står under «Over 32 MNOK».» — `src/app.py` 3301. *byggeagentens egne.*
+- «Ingen av aksjene er målt under 32 MNOK, så ingen står under «Under 32 MNOK (kan følges)».» — `src/app.py` 3302. *byggeagentens egne.*
+- «Ingen aksjer passer med søket og filteret.» — `src/app.py` 3294. *byggeagentens egne.*
+- «Demoversjon: oppdiktede selskaper og kurser.» — `src/app.py` 567. *gruppens ordrett.*
+
+### Malene
+
+- «Her slår du av og på hjelpen, KI-teksten og notatene. Valgene gjelder alle sidene og huskes på denne maskinen til demoen startes på nytt.» — `src/templates/innstillinger.html` 14. *gruppens, med byggeagentens ord i resten.*
+- «Spørsmålstegnene og knappen «Omvisning». Forklaringene er faste, skrevet og sjekket av oss, uten KI. Av skjuler dem.» — `src/templates/innstillinger.html` 28. *gruppens ordrett.*
+- «Korte tekster om dagen og om hver aksje, skrevet av en språkmodell ut fra appens tall og sjekket før de vises. Merket «Laget av KI». Av skjuler alle. Bryteren ved hver tekst er det samme valget. I demoen er noen skrevet for hånd, og merket slik.» — `src/templates/innstillinger.html` 42. *byggeagentens egne; siste setning, «I demoen er noen skrevet for hånd, og merket slik.», står bare i demoen og er forslaget i spørsmål 43 ordrett. Hjelpen for «Signalet forklart» sier «I demoen er noen av tekstene skrevet for hånd, og merket slik.».*
+- «Dine egne notater om aksjene, ett kort per aksje, med signalet den dagen og hva som skjedde etterpå. Samlet i «Mine notater». Appen sier aldri om noe var riktig. Av skjuler notatene, men sletter ingenting.» — `src/templates/innstillinger.html` 59. *forslag fra spørsmål 7.*
+- «Signalet viser hvor du kan se nærmere, ikke hva du bør kjøpe eller selge.» — `src/templates/index.html` 275. *byggeagentens egne.*
+- «‹venter› ‹"endring" if venter == 1 else "endringer"› i lista venter på hentingen etter ‹tidsgrense›. (Demoen henter ikke.)» — `src/templates/index.html` 155. *byggeagentens egne.*
+- «Gul strek: Aksjen skilte seg ut, med [2 av 3] eller [3 av 3]. Raden står slik også når du sorterer tabellen.» — `src/templates/index.html` 296. *byggeagentens egne: merkene i stedet for «2 eller 3 av 3» (AK26, avvik 4).*
+- «Tabellen under viser de samme aksjene med gul strek.» — `src/templates/boersometer.html` 55. *byggeagentens egne.*
+- «Tabellen under har gul strek ved aksjene med gul ramme.» — `src/templates/boersometer.html` 55. *byggeagentens egne.*
+- «Venter på henting: ‹detalj.aksje.navn› følges på nytt. Kursene under er fra sist de ble hentet. (Demoen henter ikke.)Nye kommer ved neste henting, tidligst ‹oensket_hentes›.» — `src/templates/aksje.html` 34. *gruppens, med byggeagentens ord i resten.*
+- «‹ukedag› ‹dato›» — `src/templates/aksje.html` 184. *byggeagentens egne.*
+- «Median omsetning de 3 siste månedene: ca. ‹tall› MNOK om dagen, ‹'regnet av kursene til' if omsetning.kursene else 'målt'› ‹dato›. Det er under de ‹tall› MNOK signalet er målt på, så den merkes «Utenfor målingen».Det er over de ‹tall› MNOK signalet er målt på.» — `src/templates/folg.html` 52. *byggeagentens egne.*
+- «Vis alle» — `src/templates/folg.html` 150. *forslag fra spørsmål 23.*
+- «Lukk: trykk på samme ? igjen, eller på «Lukk» eller Esc.» — `src/templates/_hjelp.html` 51. *gruppens ordrett.*
+- «ki-delnavn">‹del.overskrift›» — `src/templates/_ki_oppsett.html` 30. *byggeagentens egne.*
+- «og 1 annen» i stedet for «og 1 andre» i teksten om dagen som står som før, bare etter parentesen for den siste aksjen — `src/ki_oppsett.py` 121 (`en_annen`), brukt i `src/templates/index.html` 488. *forslag fra spørsmål 45.*
+
+### Omvisningen (`omvisning.py`), stegene med teksten i boksen
+
+- **Steg 1 (demoen), «Velkommen til OSE Signal»** (`src/omvisning.py` 418):
+  - «Hvilke aksjer på Oslo Børs skilte seg ut siste børsdag – og hvorfor?» *byggeagentens egne.*
+  - «Hver børsdag sjekker appen tre ting:» *byggeagentens egne.*
+  - «T +1 Trend Hvilken vei kursen har gått over tid» *byggeagentens egne.*
+  - «B +1 Bevegelse Svingte mer enn den pleier i dag» *byggeagentens egne.*
+  - «I +1 Interesse Ble handlet mer enn vanlig» *byggeagentens egne.*
+  - «T +1 B +1 I +1 3 av 3 Alt grønt: opp på alle tre» *byggeagentens egne.*
+  - «T -1 B -1 I -1 3 av 3 Alt rødt: ned på alle tre» *byggeagentens egne.*
+  - «Jo flere som slår ut, jo mer har endret seg. Signalet sier hva som har skjedd – ikke hva du bør kjøpe eller selge.» *byggeagentens egne.*
+  - «Kursene kommer fra EODHD, en tjeneste for børsdata. Gratisversjonen gir 20 kall om dagen: 18 aksjer, 1 til hovedindeksen og 1 i reserve. Du velger blant aksjene på Oslo Børs. KI kan forklare signalet med ord. Demo med oppdiktede selskaper.» *byggeagentens egne.*
+- **Steg 3 (demoen), «Lurer du på noe? Trykk på ?»** (`src/omvisning.py` 479):
+  - «Trykk på ? ved en overskrift for å få en forklaring. Her er hjelpen for Signalstyrke åpnet til venstre .» *byggeagentens egne.*
+  - «Lukk: trykk på ? igjen, eller på [kopi fra siden: .hjelpevindu button.lukk].» *byggeagentens egne.*
+  - «Kan slås av under Innstillinger.» *byggeagentens egne.*
+- **Steg 4 (demoen), «Det viktigste først»** (`src/omvisning.py` 501):
+  - «Overskriften hvor mange av aksjene som skilte seg ut siste børsdag, med 2 eller 3 av 3» *byggeagentens egne.*
+  - «3 av 3 disse slo ut på alle tre sjekkene» *byggeagentens egne.*
+  - «Mangler noen aksjer tall, står det under overskriften hvorfor.» *gruppens ordrett.*
+- **Steg 5 (demoen), «Tabellen: alle aksjene»** (`src/omvisning.py` 519):
+  - «Skilte seg ut 2 eller 3 av 3 står øverst i standard rekkefølge, med gul strek til venstre» *byggeagentens egne.*
+  - «[kopi fra siden: #aksjene button.stjerneknapp.merket] gul stjerne: aksjen er i Min liste» *byggeagentens egne.*
+  - «[kopi fra siden: #aksjene button.stjerneknapp:not(.merket)] tom stjerne: ikke i Min liste. Trykk for å legge den til» *byggeagentens egne.*
+  - «[kopi fra siden: nav.visvalg a.visknapp:nth-of-type(1)] alle aksjene appen følger» *byggeagentens egne.*
+  - «[kopi fra siden: nav.visvalg a.visknapp:nth-of-type(2)] bare dem med gul stjerne. Tallet på knappen er hvor mange» *byggeagentens egne.*
+  - «Stjernen endrer ikke hvilke aksjer appen henter. Det velger du under «Dine egne aksjer».» *byggeagentens egne.*
+- **Steg 6 (demoen), «Trykk på et selskap»** (`src/omvisning.py` 548):
+  - «Navn navnene med strek i tabellene» *byggeagentens egne.*
+  - «Trykk på et selskap for å gå rett til aksjesiden. Det virker overalt der et selskap står.» *byggeagentens egne.*
+- **Steg 7 (demoen), «Signalstyrke og retning»** (`src/omvisning.py` 556):
+  - «T +1 Slo ut opp» *byggeagentens egne.*
+  - «T -1 Slo ut ned» *byggeagentens egne.*
+  - «I 0 Slo ikke ut» *byggeagentens egne.*
+  - «3 av 3 alle tre slo ut» *byggeagentens egne.*
+  - «2 av 3 to slo ut» *byggeagentens egne.*
+  - «1 av 3 én slo ut» *byggeagentens egne.*
+  - «↑ Positiv de som slo ut, gikk opp» *byggeagentens egne.*
+  - «↓ Negativ de som slo ut, gikk ned» *byggeagentens egne.*
+  - «↔ Blandet de dro hver sin vei» *byggeagentens egne.*
+  - «– Ingen ingen slo ut» *byggeagentens egne.*
+  - «De tre teller like mye. Forklaringen står alltid i boksen «Slik leser du signalet» på oversikten. Bruk signalet til å velge hvilke aksjer du vil se nærmere på: les aksjesiden og selskapets egne sider, og gjør din egen vurdering.» *byggeagentens egne.*
+- **Steg 8 (demoen), «Sorter etter det som betyr noe for deg»** (`src/omvisning.py` 582):
+  - «Trykk på en overskrift for å sortere. Her er tabellen sortert på Endring.» *byggeagentens egne.*
+  - «Selskap A til Å» *byggeagentens egne.*
+  - «Sluttkurs høyest kurs øverst» *byggeagentens egne.*
+  - «Endring størst oppgang øverst» *byggeagentens egne.*
+  - «Signalstyrke 3 av 3 øverst» *byggeagentens egne.*
+  - «Retning Positiv øverst» *byggeagentens egne.*
+  - «Trykk to ganger for motsatt vei. «Standard rekkefølge» tar deg tilbake: de som skilte seg ut, øverst.» *byggeagentens egne.*
+- **Steg 9 (demoen), «Dagen med ord, av KI»** (`src/omvisning.py` 599):
+  - «Kort om dagen: børsen, aksjene som skilte seg ut, og bransjene.» *gruppens ordrett.*
+  - «Laget av KI skrevet av en språkmodell» *byggeagentens egne.*
+  - «[kopi fra siden: #boersdagen-kort-fortalt form.dagsbryter] av og på her, eller under Innstillinger» *byggeagentens egne.*
+  - «Hvordan KI holdes i sjakk, ser du på aksjesiden.» *byggeagentens egne.*
+- **Steg 10 (demoen), «Hvilken dag vil du se?»** (`src/omvisning.py` 619):
+  - «[kopi fra siden: .periodevalg li:first-child a] Siste børsdag» *gruppens ordrett.*
+  - «[kopi fra siden: .periodevalg li:nth-child(2) a] [kopi fra siden: .periodevalg li:nth-child(3) a] Endringen over en periode» *gruppens ordrett.*
+  - «[kopi fra siden: .periodevalg li.datoen] Bla, eller velg en dag» *gruppens ordrett.*
+  - «Alt på siden følger valget.» *gruppens ordrett.*
+  - ««I år» er fra 1. januar, «1 år» de siste 12 månedene. Gratiskontoen hos EODHD gir kurser ett år tilbake.» *gruppens ordrett.*
+- **Steg 11 (demoen), «Slo aksjene børsen?»** (`src/omvisning.py` 643):
+  - «mørk søyle: 2 % eller mer, opp eller ned» *byggeagentens egne.*
+  - «lys søyle: under 2 %» *byggeagentens egne.*
+  - «hovedindeksen» *forslag fra spørsmål 39.*
+  - «0 %, ingen endring» *byggeagentens egne.*
+  - «trykk på merket over en søyle for å gå rett til aksjen» *byggeagentens egne.*
+  - «Gapet mellom 0-streken og den stiplede linja er hvor mye indeksen endret seg. En søyle som går lenger opp enn den stiplede linja, gjorde det bedre enn indeksen. Tallet under indeksen sier hvor mange som gjorde det.» *byggeagentens egne.*
+  - «Linja er rød når indeksen falt, grønn når den steg, og grå når den sto stille.» *byggeagentens egne.*
+- **Steg 12 (demoen), «Dine egne aksjer»** (`src/omvisning.py` 671):
+  - «Egen du har lagt den til selv» *byggeagentens egne.*
+  - «Utenfor målingen handles lite, eller er ikke målt ennå. Kan følges, men grensene i sjekkene er satt ut fra aksjer som handles mer.» *gruppens, med byggeagentens ord i resten; «Kan følges, men grensene i sjekkene er satt ut fra aksjer som handles mer.» er gruppens ordrett (svaret 10.12 kl. 15:36).*
+  - «Legg til aksjer appen skal hente, opptil 18 i alt. De får merket Egen .» *gruppens ordrett.*
+  - «[kopi fra siden: #dine-egne-aksjer a.knapp.hoved] Legg til» *gruppens ordrett.*
+  - «[kopi fra siden: #dine-egne-aksjer form[action="/fjern"] button.knapp.liten] Ta ut» *byggeagentens egne.*
+  - «[kopi fra siden: #dine-egne-aksjer form[action="/angre"] button.knapp.liten] Før kl. 22» *byggeagentens egne.*
+  - «Statusen følger hentingen kl. 22:» *gruppens ordrett.*
+  - «Venter på henting valgt, ikke hentet ennå» *byggeagentens egne.*
+  - «→ Tatt inn kursene kommer» *byggeagentens egne.*
+  - «→ Hentet står i tabellen» *byggeagentens egne.*
+  - «Fjernes ved hentingen tas ut etter kl. 22» *byggeagentens egne.*
+  - «Taket er 18. Stjernen ★ velger bare hva som står i Min liste.» *gruppens ordrett.*
+- **Steg 15 (demoen), «Kursgrafen: hva linjene betyr»** (`src/omvisning.py` 766):
+  - «kursen» *forslag fra spørsmål 16.*
+  - «hovedindeksen» *forslag fra spørsmål 39.*
+  - «T Trend: snittet siste 50 dager. Kursen langt over eller under gir utslag» *byggeagentens egne.*
+  - «B Bevegelse: lyst bånd, vanlig sving. Kursen utenfor båndet gir utslag» *byggeagentens egne.*
+  - «I Interesse: gul strek i volumet. Søyle over streken gir utslag» *byggeagentens egne.*
+  - «Prikkene på kurslinja er dagene som skilte seg ut, i fargen for retningen, med gul ring ved 3 av 3. Før musa over grafen for å se tallene hver dag.» *byggeagentens egne.*
+- **Steg 16 (demoen), «Signalet forklart, med og uten KI»** (`src/omvisning.py` 792):
+  - «Uten KI øverst: appen selv, etter reglene. Står alltid.» *byggeagentens egne.*
+  - «Med KI Laget av KI under: en språkmodell forklarer de tre sjekkene med vanlige ord» *byggeagentens egne.*
+  - «Slik holdes KI i sjakk:» *byggeagentens egne.*
+  - «1 den får bare appens tall for aksjen og dagen» *byggeagentens egne.*
+  - «2 hvert tall sjekkes, og er merket med prikket strek» *byggeagentens egne.*
+  - «3 stemmer et tall ikke, eller står det «kjøp» eller «selg», vises ikke teksten» *byggeagentens egne.*
+  - «[kopi fra siden: #ki-teksten form.ki-bryter] slå KI av og på her eller under Innstillinger. Signalet blir det samme.» *byggeagentens egne.*
+  - «I demoen er tekstene laget på forhånd.» *forslag fra spørsmål 12.*
+- **Steg 17 (demoen), «Hva skjedde dag for dag?»** (`src/omvisning.py` 830):
+  - «[kopi fra siden: #signalet-dag-for-dag li.dag:not(.tom):not(.utenfor):not(.ettertid):has(.retningspille)] hver børsdag: retningen, de tre merkene og signalstyrken. Trykk på en dag for hele siden den dagen.» *byggeagentens egne.*
+  - «[kopi fra siden: #signalet-dag-for-dag li.dag.ettertid] regnet ut fra kursene etterpå, ikke samme kveld. Signalstyrken er med, KI-teksten ikke.» *byggeagentens egne.*
+  - «Øverst hvor mange ganger aksjen har hatt 3 av 3» *byggeagentens egne.*
+  - «Uka til høyre: hvor mange dager den uka skilte seg ut» *byggeagentens egne.*
+  - «[tekst fra siden: #signalet-dag-for-dag p.maanedssum strong] nederst: dagene som skilte seg ut, og hvor ofte hver sjekk slo ut» *gruppens ordrett.*
+  - «Gul kant: 3 av 3 den dagen. KI skriver bare samme kveld, aldri i ettertid, så den ikke finner på noe selv.» *byggeagentens egne.*
+- **Steg 18 (demoen), «Vil du vite hva som skjer i selskapet?»** (`src/omvisning.py` 865):
+  - «Signalet bygger bare på kurs og volum. Nyheter, rapporter og planer finner du hos selskapet selv.» *byggeagentens egne.*
+  - «[kopi fra siden: .investorboble a] selskapets egne sider med årsrapporter, kvartalstall og presentasjoner» *byggeagentens egne.*
+  - «I demoen åpnes en oppdiktet side i samme vindu. I den ekte versjonen står ↗, og selskapets egen side åpnes i et nytt vindu. Appen henter ingenting derfra.» *byggeagentens egne.*
+- **Steg 20 (demoen), «Notatene: skriv ned hva du tenker»** (`src/omvisning.py` 895):
+  - «Kom tilbake senere, så ser du hva som skjedde etterpå.» *byggeagentens egne.*
+  - «[kopi fra siden: .notatknapper button:not([name])] lagrer teksten med dato og signal for dagen siden viser» *byggeagentens egne.*
+  - «[kopi fra siden: .notatknapper button[name="foelg"]] lagrer og setter stjerne i Min liste» *byggeagentens egne.*
+  - «[kopi fra siden: form.legg-til button] ny linje med dato i samme kort» *byggeagentens egne.*
+  - «Ett kort per aksje. Slett fjerner hele kortet. Notatene lagres bare på denne maskinen til demoen startes på nytt.» *byggeagentens egne.*
+- **Steg 21 (demoen), «Veien tilbake»** (`src/omvisning.py` 945):
+  - «Øverst står siden du kom fra, for eksempel ‹ Markedsoversikt eller ‹ Børsometer. Trykk der for å gå tilbake.» *byggeagentens egne.*
+- **Steg 25 (demoen), «Min liste: bare aksjene med gul stjerne»** (`src/omvisning.py` 1046):
+  - «[kopi fra siden: nav.visvalg a.visknapp:nth-of-type(1)] alle aksjene appen følger» *byggeagentens egne.*
+  - «[kopi fra siden: nav.visvalg a.visknapp:nth-of-type(2)] bare aksjene med gul stjerne ★» *byggeagentens egne.*
+  - «[kopi fra siden: #aksjene button.stjerneknapp.merket] i Min liste: trykk for å ta den ut» *gruppens ordrett.*
+  - «[kopi fra siden: #aksjene button.stjerneknapp:not(.merket)] ikke i Min liste: trykk for å ta den inn» *gruppens ordrett.*
+  - «Min liste lagres på denne maskinen til demoen startes på nytt.» *byggeagentens egne.*
+- **Steg 26 (demoen), «Mine notater: alltid for hånden»** (`src/omvisning.py` 1068):
+  - «Alle notatene dine samlet, uansett hvor du er i appen.» *byggeagentens egne.*
+  - «[kopi fra siden: #notatknapp] åpner og lukker panelet» *byggeagentens egne.*
+  - «[kopi fra siden: #notatpanel button.panelflytt] flytter panelet til den andre siden» *byggeagentens egne.*
+  - «[kopi fra siden: header.stripe a.sideknapp[href="/innstillinger"]] slå av notatene helt, så forsvinner knappen» *byggeagentens egne.*
+- **Steg 27 (demoen), «Følg flere aksjer»** (`src/omvisning.py` 1087):
+  - «Søk navn eller ticker» *byggeagentens egne.*
+  - «[kopi fra siden: .bransjefilter label.valgbrikke:not(.tom)] [kopi fra siden: .omsetningsfilter label.valgbrikke:nth-of-type(2)] filtrer på bransje og omsetning» *byggeagentens egne.*
+  - «[kopi fra siden: .sorteringen label.valgbrikke:has(input:checked)] sorter lista» *byggeagentens egne.*
+  - «[kopi fra siden: .omsetningsfilter label.valgbrikke:nth-of-type(2)] viser bare aksjene grensene i sjekkene er satt for. [kopi fra siden: .omsetningsfilter label.valgbrikke:nth-of-type(1)] viser alle, og alle kan følges.» *forslag fra spørsmål 35.*
+  - «Høyst 18 i alt, fordi gratisversjonen av kursdataene gir 20 kall om dagen. I demoen kan du velge blant noen få oppdiktede selskaper.» *byggeagentens egne.*
+- **Steg 28 (demoen), «Følg en aksje med ett trykk»** (`src/omvisning.py` 1124):
+  - «Alle demoselskapene i lista kan følges, også de som handles lite. Lista viser dem med mest omsatt først.» *gruppens, med byggeagentens ord i resten.*
+  - «Til høyre på hver rad» *gruppens ordrett.*
+  - «[kopi fra siden: #foelgbare td.valg a.knapp] legger aksjen til» *gruppens ordrett.*
+  - «Ved navnet og omsetningen» *gruppens ordrett.*
+  - «Utenfor målingen handles lite. Kan følges, men grensene i sjekkene er satt ut fra aksjer som handles mer.» *gruppens, med byggeagentens ord i resten; «Kan følges, men grensene i sjekkene er satt ut fra aksjer som handles mer.» er gruppens ordrett (svaret 10.12 kl. 15:36).*
+  - «ikke målt ennå måles når appen har kall til overs. Kan følges likevel, og merkes «Utenfor målingen» når den følges.» *byggeagentens egne.*
+  - «Etter et trykk på «Følg»» *gruppens ordrett.*
+  - «Venter på henting → demoen henter ikke, så den blir stående» *byggeagentens egne.*
+- **Steg 29 (demoen), «Innstillinger»** (`src/omvisning.py` 1192):
+  - «? Vis hjelp: viser ? og knappen Omvisning» *byggeagentens egne.*
+  - «[kopi fra siden: #ki-valget button.innstillingsbryter] KI-tekst: av eller på» *byggeagentens egne.*
+  - «[kopi fra siden: #notater-valget button.innstillingsbryter] Notater: av eller på» *byggeagentens egne.*
+  - «Valgene huskes på maskinen til demoen startes på nytt. Omvisningen finner du igjen under «Omvisning» øverst.» *byggeagentens egne.*
+- **Steg 22 (demoen), «Børsometeret: hele lista som et kart»** (`src/omvisning.py` 950):
+  - «Hele lista på ett blikk. Hvilke bransjer steg, og hvilke falt? Det står over hver bransje.» *byggeagentens egne.*
+  - «under: én rute per aksje, samlet etter bransje» *gruppens ordrett.*
+  - «Mål mot børsen: slo aksjene hovedindeksen?» *byggeagentens egne.*
+  - «Slik leser du børsometeret: fargene, rammene og størrelsen. Neste steg viser dem på kartet.» *gruppens, med byggeagentens ord i resten.*
+- **Steg 23 (demoen), «Bransjene: én rute per aksje»** (`src/omvisning.py` 969):
+  - «opp 2 % + opp 0,5 % + under ±0,5 % ned 0,5 % + ned 2 % + Fargen» *byggeagentens egne.*
+  - «Størrelsen mer handel enn vanlig gir større rute» *byggeagentens egne.*
+  - «2 av 3 3 av 3 Rammen» *byggeagentens egne.*
+  - «For en periode er alle like store.» *byggeagentens egne.*
+  - «Trykk på en rute, for eksempel , for å gå rett til aksjesiden.» *byggeagentens egne.*
+- **Steg 24 (demoen), «Se tallene som tabell»** (`src/omvisning.py` 1026):
+  - «Tallene bak kartet, samlet etter bransje.» *byggeagentens egne.*
+  - «[tekst fra siden: table.boersometertabell tbody td.tall:nth-child(3):has(.volumord)] volum mot vanlig: lavt, vanlig eller høyt. 1,00 er som vanlig, over 1,5 kan Interesse slå ut» *byggeagentens egne.*
+  - «gul strek: aksjen skilte seg ut» *byggeagentens egne.*
+  - «[kopi fra siden: details.tallene > summary] trykk igjen for å lukke» *byggeagentens egne.*
+- **Steg 1 (den ekte), «Velkommen til OSE Signal»** (`src/omvisning.py` 418):
+  - «Hvilke aksjer på Oslo Børs skilte seg ut siste børsdag – og hvorfor?» *byggeagentens egne.*
+  - «Hver børsdag sjekker appen tre ting:» *byggeagentens egne.*
+  - «T +1 Trend Hvilken vei kursen har gått over tid» *byggeagentens egne.*
+  - «B +1 Bevegelse Svingte mer enn den pleier i dag» *byggeagentens egne.*
+  - «I +1 Interesse Ble handlet mer enn vanlig» *byggeagentens egne.*
+  - «T +1 B +1 I +1 3 av 3 Alt grønt: opp på alle tre» *byggeagentens egne.*
+  - «T -1 B -1 I -1 3 av 3 Alt rødt: ned på alle tre» *byggeagentens egne.*
+  - «Jo flere som slår ut, jo mer har endret seg. Signalet sier hva som har skjedd – ikke hva du bør kjøpe eller selge.» *byggeagentens egne.*
+  - «Kursene kommer fra EODHD, en tjeneste for børsdata. Gratisversjonen gir 20 kall om dagen: 18 aksjer, 1 til hovedindeksen og 1 i reserve. Du velger blant aksjene på Oslo Børs. KI kan forklare signalet med ord.» *byggeagentens egne.*
+- **Steg 16 (den ekte), «Signalet forklart, med og uten KI»** (`src/omvisning.py` 792):
+  - «Uten KI øverst: appen selv, etter reglene. Står alltid.» *byggeagentens egne.*
+  - «Med KI Laget av KI under: en språkmodell forklarer de tre sjekkene med vanlige ord» *byggeagentens egne.*
+  - «Slik holdes KI i sjakk:» *byggeagentens egne.*
+  - «1 den får bare appens tall for aksjen og dagen» *byggeagentens egne.*
+  - «2 hvert tall sjekkes, og er merket med prikket strek» *byggeagentens egne.*
+  - «3 stemmer et tall ikke, eller står det «kjøp» eller «selg», vises ikke teksten» *byggeagentens egne.*
+  - «[kopi fra siden: #ki-teksten form.ki-bryter] slå KI av og på her eller under Innstillinger. Signalet blir det samme.» *byggeagentens egne.*
+- **Steg 18 (den ekte), «Vil du vite hva som skjer i selskapet?»** (`src/omvisning.py` 865):
+  - «Signalet bygger bare på kurs og volum. Nyheter, rapporter og planer finner du hos selskapet selv.» *byggeagentens egne.*
+  - «[kopi fra siden: .investorboble a] selskapets egne sider med årsrapporter, kvartalstall og presentasjoner» *byggeagentens egne.*
+  - «↗ betyr at selskapets egen side åpnes i et nytt vindu. Appen henter ingenting derfra.» *byggeagentens egne.*
+- **Steg 20 (den ekte), «Notatene: skriv ned hva du tenker»** (`src/omvisning.py` 895):
+  - «Kom tilbake senere, så ser du hva som skjedde etterpå.» *byggeagentens egne.*
+  - «[kopi fra siden: .notatknapper button:not([name])] lagrer teksten med dato og signal for dagen siden viser» *byggeagentens egne.*
+  - «[kopi fra siden: .notatknapper button[name="foelg"]] lagrer og setter stjerne i Min liste» *byggeagentens egne.*
+  - «[kopi fra siden: form.legg-til button] ny linje med dato i samme kort» *byggeagentens egne.*
+  - «Ett kort per aksje. Slett fjerner hele kortet. Notatene lagres bare på denne maskinen.» *gruppens, med byggeagentens ord i resten.*
+- **Steg 25 (den ekte), «Min liste: bare aksjene med gul stjerne»** (`src/omvisning.py` 1046):
+  - «[kopi fra siden: nav.visvalg a.visknapp:nth-of-type(1)] alle aksjene appen følger» *byggeagentens egne.*
+  - «[kopi fra siden: nav.visvalg a.visknapp:nth-of-type(2)] bare aksjene med gul stjerne ★» *byggeagentens egne.*
+  - «[kopi fra siden: #aksjene button.stjerneknapp.merket] i Min liste: trykk for å ta den ut» *gruppens ordrett.*
+  - «[kopi fra siden: #aksjene button.stjerneknapp:not(.merket)] ikke i Min liste: trykk for å ta den inn» *gruppens ordrett.*
+  - «Min liste lagres på denne maskinen.» *gruppens ordrett.*
+- **Steg 27 (den ekte), «Følg flere aksjer»** (`src/omvisning.py` 1087):
+  - «Søk navn eller ticker» *byggeagentens egne.*
+  - «[kopi fra siden: .bransjefilter label.valgbrikke:not(.tom)] [kopi fra siden: .omsetningsfilter label.valgbrikke:nth-of-type(2)] filtrer på bransje og omsetning» *byggeagentens egne.*
+  - «[kopi fra siden: .sorteringen label.valgbrikke:has(input:checked)] sorter lista» *byggeagentens egne.*
+  - «[kopi fra siden: .omsetningsfilter label.valgbrikke:nth-of-type(2)] viser bare aksjene grensene i sjekkene er satt for. [kopi fra siden: .omsetningsfilter label.valgbrikke:nth-of-type(1)] viser alle, og alle kan følges.» *forslag fra spørsmål 35.*
+  - «Høyst 18 i alt, fordi gratisversjonen av kursdataene gir 20 kall om dagen. Du kan velge blant nesten alle aksjene på Oslo Børs.» *gruppens, med byggeagentens ord i resten.*
+- **Steg 28 (den ekte), «Følg en aksje med ett trykk»** (`src/omvisning.py` 1124):
+  - «Alle aksjene i lista kan følges, også de som handles lite. Lista viser dem med mest omsatt først.» *forslag fra spørsmål 34.*
+  - «Til høyre på hver rad» *gruppens ordrett.*
+  - «[kopi fra siden: #foelgbare td.valg a.knapp] legger aksjen til» *gruppens ordrett.*
+  - «Ved navnet og omsetningen» *gruppens ordrett.*
+  - «Utenfor målingen handles lite. Kan følges, men grensene i sjekkene er satt ut fra aksjer som handles mer.» *gruppens, med byggeagentens ord i resten; «Kan følges, men grensene i sjekkene er satt ut fra aksjer som handles mer.» er gruppens ordrett (svaret 10.12 kl. 15:36).*
+  - «ikke målt ennå måles når appen har kall til overs. Kan følges likevel, og merkes «Utenfor målingen» når den følges.» *byggeagentens egne.*
+  - «Etter et trykk på «Følg»» *gruppens ordrett.*
+  - «Venter på henting → med fra neste henting» *gruppens ordrett.*
+- **Steg 29 (den ekte), «Innstillinger»** (`src/omvisning.py` 1192):
+  - «? Vis hjelp: viser ? og knappen Omvisning» *byggeagentens egne.*
+  - «[kopi fra siden: #ki-valget button.innstillingsbryter] KI-tekst: av eller på» *byggeagentens egne.*
+  - «[kopi fra siden: #notater-valget button.innstillingsbryter] Notater: av eller på» *byggeagentens egne.*
+  - «Valgene huskes på maskinen. Omvisningen finner du igjen under «Omvisning» øverst.» *gruppens, med byggeagentens ord i resten.*
+
+### Ord byggeagenten har valgt selv (de 28 punktene i AKF-gjennomgangen)
+
+Punktene fra `8-38-AKF.md`, med det som er endret etter gjennomgangen. Tekstene
+står ordrett i lista over.
+
+1. Sjekkradene i hjelpen: «[T +1] mer enn 2 % over», «[T 0] innenfor 2 %»,
+   «[T -1] mer enn 2 % under», «[B +1] slo ut, og kursen steg», «[B 0] innenfor
+   1 standardavvik», «[B -1] slo ut, og kursen falt», «[I +1] slo ut en dag
+   kursen steg», «[I 0] slo ikke ut, eller kursen var uendret» og «[I -1] slo
+   ut en dag kursen falt», og hovedtekstene for de tre sjekkene, som er kortet.
+2. Rammeradene: «[3 av 3] siste børsdag: gul ramme», «[2 av 3] siste børsdag:
+   mørk ramme» og «uten ramme: [0 av 3] eller [1 av 3]», regnet av
+   `boersometer.ramme()` (BL9), og `boersometeret_ruta`.
+3. Retningsradene med merket først.
+4. «Gul strek»: «Aksjen skilte seg ut, med [2 av 3] eller [3 av 3].» (avvik 4).
+5. «Ga noen [+1] og noen [-1], står det [Blandet].» i «Slik leser du signalet».
+6. «Rammen» i Børsometer: «Tabellen under viser de samme aksjene med gul
+   strek.» og «Tabellen under har gul strek ved aksjene med gul ramme.»
+7. Steg 28 i demoen: «Alle demoselskapene i lista kan følges, også de som
+   handles lite.»
+8. Steg 28: gruppene er små linjer. Etter S6 står gruppen «Etter et trykk …»
+   ikke med full liste, og heter «Etter et trykk på «Bytt inn»» i et bytte.
+   Pila står ved «Venter på henting» (AKF10).
+9. Steg 23: rutene har «opp 2 % +», «opp 0,5 % +», «under ±0,5 %», «ned 0,5 %
+   +» og «ned 2 % +» (spørsmål 33). Rammene har styrken som pille (BL6).
+10. Steg 29: «Notater: av eller på» ved bryteren «Vis notater».
+11. Radene fra R1–R21 (de lave forslagene), som «Mangler noen aksjer tall,
+    står det under overskriften hvorfor.» og «… til demoen startes på nytt.» i
+    steg 20, 25 og 29.
+12. Steg 12: statusrekka (spørsmål 31), og etter S7 «handles lite, eller er
+    ikke målt ennå».
+13. Overskriftene i KI-oppsettet: «Sjekkene», «Retningen», «De siste 20
+    børsdagene» og «Hovedindeksen» (spørsmål 9, avvik 5).
+14. Vinduet ved overskriften på Innstillinger.
+15. «Ingen kurser ennå: …».
+16. «Oppdatert: når kursene sist ble hentet, i norsk tid.» (spørsmål 16).
+17. `foelg_en_aksje`: «, med en bransje appen kjenner». Etter svaret på S10
+    står leddet, fordi det er riktig (spørsmål 34).
+18. Grunnene ved tom liste for «Over» og «Under».
+19. `folg.html`: «Omsetningen er ikke målt ennå, så den merkes «Utenfor
+    målingen» når den følges, til omsetningen er målt.»
+20. Steg 28: «… og merkes «Utenfor målingen» når den følges.» (spørsmål 40;
+    «da» er byttet etter S6, BL8).
+21. «En aksje som ikke er målt ennå, merkes «Utenfor målingen» når den
+    følges.» (spørsmål 40).
+22. «Venter på henting» i demoen: «… (Demoen henter ikke.)» (spørsmål 25).
+23. Datoen for børslista står bare i den ekte versjonen.
+24. Kursgrafen: datoen på egen linje (U147, spørsmål 27). Se under.
+25. Vinduene heter «Oppdatert» og «Innstillinger», og knappene «Hjelp:
+    oppdatert» og «Hjelp: innstillinger».
+26. README: «(«Demoversjon»)» og «Venter på hentingen etter kl. 22».
+27. `docs/hjelp.md`: de nye avsnittene er byggeagentens prosa.
+28. Utseendet i #212: «Utenfor målingen» står etter S2 synlig under endringen
+    der ruta har plass, og alltid i tabellen; «Mål mot børsen» har den små grå
+    stilen (spørsmål 14); «?» ved periodeknappene har `margin-top: 4px` og
+    krymper ikke (TH19); titlene i stegkortene har `min-height: 52px`.
+
+### Særskilt
+
+- **U147 (spørsmål 27, AKF13).** Testpersonen leste teksten med «6 mnd» og
+  dato. Den står i overskriften over kursgrafen på aksjesiden, ikke over
+  tabellen i «Signalet dag for dag», så byggingen valgte overskriften. Den har
+  nå to linjer: «Kursutvikling, ‹perioden› fram til» og under den «‹ukedag›
+  ‹dato›» (`span.grafdato`). Statusen i `docs/ux-logg.md` venter på gruppens ja.
+- **«Signalet viser hvor du kan se nærmere, ikke hva du bør kjøpe eller
+  selge.»** (ECH13). Før sto «Det viser hvor …», og «Det» viste til setningen
+  om hva appen gjør, som er flyttet opp (U134). Spørsmål 26 sa «ingen nye
+  ord», så gruppen ser ordet «Signalet».
+- **Spørsmål 43–46** fra de lave er besvart 10.12 kl. 11:40 (gruppen, rådet
+  anbefalte det), som foreslått, og bygget: KI-tekst i demoen (AKF9) i #211,
+  kopiene i stedet for makroene (AKF16) står uten kodeendring, «og 1 annen» i
+  teksten som faller tilbake (ECH6) i #210, og «så grensene er ikke prøvd ut
+  på så lite handel» i stedet for «så signalet er mindre sikkert» (BL11) i
+  #209 og #211. Tekstene står ordrett over, med hvem sine ord de er.
+- **Spørsmål 46: to ganger «grensene».** Med svaret blir forklaringen ved
+  merket «Kan følges. Grensene i sjekkene er ikke målt på aksjer som omsettes
+  så lite, så grensene er ikke prøvd ut på så lite handel.» Første ledd er
+  gruppens ord fra del 1, og andre ledd er forslaget i spørsmål 46. De sier
+  nesten det samme. Byggingen har ikke endret mer enn svaret sier; gruppen
+  ser setningen her.
+  *Svar 10.12 kl. 15:36 (gruppen, rådet anbefalte det):* forklaringen blir
+  «Kan følges, men grensene i sjekkene er satt ut fra aksjer som handles
+  mer.», bygget i #209 og #211 (se spørsmål 46).
+
+### PRD-sjekken, punkt 3 og 4 (gruppens svar 10.12 kl. 13:15, steg 2)
+
+- **Punkt 3, «Eksempeltall» (FR-411, NFR-08).** Sjekket mot koden på #211 og
+  #212: ordet står ikke på hver demoside etter 8.38. Demostripa i
+  `_ramme.html` sier `EKSEMPELTALL_MERKE`, «Demoversjon: oppdiktede selskaper
+  og kurser.» (`src/app.py` 530, spørsmål 15 og AK16), og ordet står bare som
+  merket ved notatene i demoen (`_notat.html` 44). Appen gjør det spørsmål 15
+  avgjorde, så PRD-en er rettet, ikke appen: FR-411 (to setninger) og NFR-08
+  i `prd.md` sier nå demostripa, med en datert linje i `prd-endringslogg.md`
+  med de gamle setningene, i #211 (`a1a15b28`). Linja 09.12 i
+  endringsloggen sa at kravtekstene ikke sier ordlyden; FR-411 og NFR-08
+  gjorde det. `TestPrdSjekken` i `test_de_smaa_tekstene_8_38.py` prøver
+  stripa på åtte demosider, at den ekte versjonen ikke har den, og PRD-en;
+  testen for PRD-en feilet mot PRD-en fra før. FR-207 (`prd.md` 907)
+  sier også at oppdiktede eks.datoer i demoen er merket «Eksempeltall». Den
+  er ikke endret: punktet gjelder FR-411 og NFR-08, og FR-207 er merket «Ikke
+  i v1».
+- **Punkt 4, webserveren og modellen (NFR-02, NFR-04).** Sjekket på #211 og
+  #212: rettingen for S1 er inne (`src/boerslista.py`; `hjelpetekster.py`
+  importerer `boerslista_dato` derfra, ikke fra `omsetning.py`), og
+  `test_webserveren_importerer_ingen_modell_heller_ikke_under_en_forespoersel`
+  i `tests/test_ki_visning.py` ber om `/innstillinger`, som viser hjelpen
+  (`hjelp-innstillinger`), og krever at verken `fetch_prices`, `omsetning`
+  eller en `ki_`-modul utenom `ki_visning`, `ki_oppsett` og `ki_formene` er
+  lastet. Prøvd 10.12 med koden i testen: med `hjelpetekster.py` fra
+  `434cad59` (før S1) laster forespørselen mot `/innstillinger`
+  `fetch_prices`, `omsetning` og elleve `ki_`-moduler, blant dem `ki_modell`;
+  uten forespørselen lastes ingen (`/aksje/EQNR` gir 404 i testbasen). Testen
+  har alt forespørselen, så den er ikke endret.
 
 ## Det som ikke er slått opp
 
@@ -1307,12 +1891,55 @@ treff: «Signalet er ikke en spådom og ikke et råd om å kjøpe eller selge.»
 - Én runde med fire roller per PR, regel 25, og fletting låst til head-en når
   CI er grønn, utenom pausene.
 
+## Det som ble gjort
+
+Bygget 09.12 etter gruppens svar kl. 20:50, i fem PR-er og i rekkefølgen
+fra svaret, steg 2. Rettingene etter CI og spørsmål 40 og 42 (svaret kl.
+22:47) kom samme kveld. Hver PR har main som base, så CI kjører;
+diffen til en PR tar med de forrige til de er flettet.
+
+| PR | Del i spesifikasjonen | Gren | AK | Nye tester som feilet før | Lokalt etter |
+|---|---|---|---|---|---|
+| #208 | 3, merkene i hjelpen | `story-8-38-de-smaa-tekstene` | 24–26 | 27 av 31 | 112 passed |
+| #209 | 4, omvisningen | `story-8-38-omvisningen` | 27–30, 40–50 | 53 av 59 (7 hoppet over) | 216 passed med 8.37c |
+| #210 | 5, KI-oppsettet | `story-8-38-ki-oppsettet` | 33–38 | alle (`ki_oppsett` fantes ikke) | 23 passed |
+| #211 | 1, tekstene | `story-8-38-tekstene` | 5–17, 19–23, 31, 32, 51–57 | 40 av 49 | hele fila |
+| #212 | 2, utseendet med «?» | `story-8-38-utseendet` | 1–4, 18, 21 | 17 av 19 | 97 passed med nettlesertesten |
+
+Avvik fra spesifikasjonen, som står i hver PR:
+
+- Mørk ramme følger `boersometer.ramme()` (`ANTALL_SJEKKER - 1`), ikke
+  terskelen, i hjelpen og i steg 21 (23). Forslaget i R17 stemte ikke med
+  koden.
+- AK41: kontrollene i boksen er kopier av elementene på siden (`data-klon`),
+  ikke makroer i en ny `_kontroller.html`.
+- AK45 og AK46 har en nettlesertest
+  (`tests/test_omvisningen_8_38_nettleser.py`). «over» gjør bare at siden
+  rulles mindre, så ringen ikke flyttes ned under boksen.
+- Steg 26 (28) er tettere enn i spesifikasjonen: setningen om sorteringen står
+  i første avsnitt, og gruppene er små linjer, ikke overskrifter. Radene
+  under gruppene står uten luft. Ellers dekket boksen ringen rundt det første
+  «Utenfor målingen» ved 768 px høyde (R3 i 8.37c) og ved 390 px bredde
+  (ECH4).
+- AK21: merket «Utenfor målingen» i ruta er bare for skjermleseren.
+- U147 (spørsmål 27): teksten med «6 mnd» og dato er overskriften over
+  kursgrafen; datoen står i en egen linje.
+- Spørsmål 40 og 42 (middels, tillegget kl. 21:10) er bygget i #211 som
+  foreslått, etter svaret kl. 22:47, med resten av AK53–AK57.
+- README-linjene om «Demoversjon» og «Venter på hentingen etter kl. 22» står i
+  #211 (regel 19). «Til faglærer», avsnittet om navnet og linja «Ekte
+  kurser» er urørt, fordi #207 har dem.
+- Flettecommiten 64d734ea i #212 mangler Co-authored-by-linjene. Den skrives
+  ikke om (regel 7).
+- Spørsmål 29 (Rettet-linjene i `spec-8-37c-omvisningen.md`) gjøres når 8.38
+  føres.
+
 ## Kontroll
 
 - [x] Spesifikasjonen er første commit på grenen
 - [x] Spørsmål 1 (høy) og 2–7, 9, 11–13, 30, 31 og 33–36 (middels) er svart på av gruppen (regel 25), 09.12 kl. 20:50
-- [ ] Testene feiler før rettingen, i demoen og i den ekte versjonen
-- [ ] AK1–AK52 har hver minst én test, og testene består etter rettingen
+- [x] Testene feiler før rettingen, i demoen og i den ekte versjonen
+- [ ] AK1–AK57 har hver minst én test, og testene består etter rettingen
 - [ ] Avtrykkene i `tests/test_docker.py` er regnet på nytt
 - [ ] `ruff check` og `ruff format --check` er grønne
 - [ ] Gjennomgangen med fire roller er tatt per PR

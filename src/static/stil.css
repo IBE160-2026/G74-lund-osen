@@ -175,11 +175,19 @@ footer.bunnlinje p { border-top: 1px solid var(--strek); padding-top: 1rem; marg
    22 px i en klikkflate på 44 × 44 px. De negative marginene gjør at
    flaten ikke skyver teksten rundt fra hverandre, og 5 px luft står
    igjen på hver side av sirkelen. */
+/* Story 8.38 (AK18, spørsmål 1, gruppens svar 09.12 kl. 20:50): gull ring
+   i --gul-symbol (3,41:1 mot siden, 3,82:1 mot et kort), lys gul fyll og
+   tegnet i blekk (15,82:1) på lys bakgrunn; på blekk fyll i blekk, og ring
+   og tegn i --oransje (9,68:1). Feltet er 28 × 28 px, også på mobil, som
+   holder WCAG 2.5.8; avviket fra 44 px står i designregler, D7. Margen
+   holder linja like høy som før. */
 button.hjelpeknapp {
+  /* Gjennomgangen av 8.38 (TH19): krymper ikke i en rad på smal skjerm. */
+  flex: none;
   font: inherit; font-size: 13px; font-weight: 700; line-height: 1;
-  width: 44px; height: 44px; padding: 0; margin: -11px -6px -11px -6px;
-  border: 0; border-radius: 50%; color: var(--hvit); cursor: pointer; vertical-align: middle;
-  background: radial-gradient(circle, var(--blekk) 10.5px, transparent 11px);
+  width: 28px; height: 28px; padding: 0; margin: -4px 2px; box-sizing: border-box;
+  border: 2px solid var(--gul-symbol); border-radius: 50%; color: var(--blekk); cursor: pointer; vertical-align: middle;
+  background: var(--hjelp-bakgrunn);
 }
 /* PR 2 av 8.0d: fokusringen står rundt sirkelen, 2 px utenfor og 3 px
    bred, og ikke rundt klikkflaten, som dekket en del av ordet ved
@@ -187,18 +195,12 @@ button.hjelpeknapp {
    sirkelen hvit og ringen oransje, som fokus i stripa. Tabellen på
    aksjesiden har lys kolonnerad og beholder den svarte sirkelen
    (gjennomgangen, BH1). */
-button.hjelpeknapp:focus-visible {
-  outline: none;
-  background: radial-gradient(circle, var(--blekk) 10.5px, transparent 11px, transparent 13px,
-                              var(--blekk) 13.5px, var(--blekk) 16px, transparent 16.5px);
-}
+button.hjelpeknapp:focus-visible { outline: 3px solid var(--blekk); outline-offset: 2px; }
 header.stripe button.hjelpeknapp, .tabellboks thead button.hjelpeknapp {
-  color: var(--blekk);
-  background: radial-gradient(circle, var(--hvit) 10.5px, transparent 11px);
+  color: var(--oransje); border-color: var(--oransje); background: var(--blekk);
 }
 header.stripe button.hjelpeknapp:focus-visible, .tabellboks thead button.hjelpeknapp:focus-visible {
-  background: radial-gradient(circle, var(--hvit) 10.5px, transparent 11px, transparent 13px,
-                              var(--oransje) 13.5px, var(--oransje) 16px, transparent 16.5px);
+  outline-color: var(--oransje);
 }
 /* Uten bakgrunner (Windows med høy kontrast) står vanlig fokus. */
 @media (forced-colors: active) {
@@ -488,7 +490,7 @@ p.fotnote { color: var(--dempet); font-size: 0.85rem; margin-top: 1.5rem; }
 :where(.side-oversikt) td:first-child, :where(.side-oversikt) th:first-child { padding-left: 22px; }
 /* Kolonneraden i blekk med navnene i hvitt. */
 :where(.side-oversikt) thead th { background: var(--blekk); color: var(--hvit); font-size: 14px; font-weight: 700; height: 64px;
-           box-sizing: border-box; border-bottom: 0; vertical-align: middle; white-space: nowrap; }
+           box-sizing: border-box; border-bottom: 0; vertical-align: top; padding-top: 14px; white-space: nowrap; }
 :where(.side-oversikt) thead th .under { display: block; font-size: 12px; font-weight: 400; color: var(--kolonne-tekst-2); }
 /* Story 8.0c: overskriften staar over tallene. */
 :where(.side-oversikt) th.tall { text-align: right; }
@@ -547,7 +549,8 @@ td .justeringsdag { display: block; font-size: 12px; font-weight: 400; color: va
    er 44 px, med sirkelen i midten: -4 + 44 / 2 = 18. Periodevalget krymper
    og bryter knappene inne i seg, så det står ved siden av «?» også ved
    390 px, og ikke på linja under. */
-:where(.side-oversikt) .periodehode > button.hjelpeknapp { margin-top: -4px; }
+/* Story 8.38 (AK18): «?» er 28 px, så midten står 18 px ned, midt på den første knappen (36 px). */
+:where(.side-oversikt) .periodehode > button.hjelpeknapp { margin-top: 4px; }
 :where(.side-oversikt) .periodehode > nav.periodevalg { flex: 1 1 0; min-width: 0; }
 :where(.side-oversikt) td.selskap { font-weight: 600; }
 /* Story 8.0: navnet ser ut som en lenke, og fokus synes. */
@@ -955,7 +958,10 @@ a.tilbake:focus-visible { outline: 3px solid var(--blekk); outline-offset: 2px; 
 @media (min-width: 1056px) { :where(.side-oversikt) .kortene { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
 :where(.side-oversikt) section.maal { margin: 0; padding: 20px 22px; background: var(--kort); border: 1px solid var(--strek); border-radius: 16px;
                                       font-size: 16px; line-height: 1.55; color: var(--tekst); }
-:where(.side-oversikt) section.maal h2 { font-family: "Newsreader", Georgia, serif; font-size: 24px; font-weight: 600; margin: 0 0 12px; color: var(--blekk); }
+/* Story 8.38 (AK4, spørsmål 14): samme overskriftsstil som «Slik leser du
+   børsometeret» og «Slik leser du signalet». */
+:where(.side-oversikt) section.maal h2 { font-family: "IBM Plex Sans", system-ui, sans-serif; font-size: 12.5px; font-weight: 700;
+                                         text-transform: uppercase; letter-spacing: 0.07em; color: var(--dempet); margin: 0 0 0.75rem; }
 :where(.side-oversikt) section.maal p { margin: 0 0 8px; }
 :where(.side-oversikt) section.maal .indekslinje { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
 :where(.side-oversikt) section.maal .indeksnavn { font-weight: 600; color: var(--blekk); }
@@ -1072,11 +1078,16 @@ a.tilbake:focus-visible { outline: 3px solid var(--blekk); outline-offset: 2px; 
 :where(.side-oversikt) .rute > .endring { grid-area: endring; }
 @media (width > 760px) {
   @container (width >= 1008px) {
-    :where(.side-oversikt) .rute.nivaa-bredest-4 { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto auto auto minmax(0, 1fr);
-      grid-template-areas: "ticker styrke" "navn navn" "merke merke" "tekst tekst" "endring endring"; gap: 0 8px; padding: 10px 12px; }
+    :where(.side-oversikt) .rute.nivaa-bredest-4 { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto auto auto minmax(0, 1fr) auto;
+      grid-template-areas: "ticker styrke" "navn navn" "merke merke" "tekst tekst" "endring endring" "utenfor utenfor"; gap: 0 8px; padding: 10px 12px; }
     :where(.side-oversikt) .rute.nivaa-bredest-4.navn-bredest > .navn { display: block; }
     :where(.side-oversikt) .rute.nivaa-bredest-4 > .ticker { font-size: 22px; font-weight: 600; }
     :where(.side-oversikt) .rute.nivaa-bredest-4 > .endring { align-self: end; font-size: 28px; font-weight: 600; }
+    /* Svaret på S2 (10.12 kl. 00:05): merket under endringen der det er plass. */
+    :where(.side-oversikt) .rute.nivaa-bredest-4.utenfor-bredest > .utenformerke {
+      position: static; width: auto; height: auto; overflow: visible; clip: auto; grid-area: utenfor; justify-self: start;
+      margin-top: 2px; padding: 1px 8px; border: 1px solid var(--strek-2); background: var(--hvit); color: var(--dempet);
+      font-size: 12.5px; line-height: 1.2; }
     :where(.side-oversikt) .rute.nivaa-bredest-4:not(.styrke-bredest) > .styrke, :where(.side-oversikt) .rute.nivaa-bredest-4:not(.merke-bredest) > .merke, :where(.side-oversikt) .rute.nivaa-bredest-4:not(.grunn-bredest) > .tekst { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   }
   @container (width < 1008px) {
@@ -1426,7 +1437,9 @@ p.investorboble .skjult { position: absolute; width: 1px; height: 1px; overflow:
 /* Story 8.26 (gruppens svar 11.11 kl. 20:28, tillegg 12): som tavla «Min
    liste» 13.10: tittelen i Newsreader ved siden av tallet, like høye kort og
    handlingen nederst, og statusen i steg 2 som én linje med ✓. */
-:where(.side-oversikt) .kort-steg .steg-topp { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+/* Story 8.38 (AK3): like høye titler, så teksten under starter på samme
+   linje når kortene står side om side. Plass til to linjer. */
+:where(.side-oversikt) .kort-steg .steg-topp { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; min-height: 52px; }
 :where(.side-oversikt) .kort-steg .steg-topp h3 { margin: 0; font-family: "Newsreader", Georgia, serif; font-size: 20px; font-weight: 600; }
 :where(.side-oversikt) .kort-steg .stegnummer { flex: none; }
 :where(.side-oversikt) .kort-steg .handling { margin-top: auto; padding-top: 10px; }
@@ -1677,8 +1690,11 @@ header.stripe button.sideknapp[hidden] { display: none; }
 .omvisning .retningspille { height: 24px; padding: 0 8px; font-size: 12.5px; }
 .omvisning .brikke.graa { background: var(--hvit); color: var(--dempet); border-color: var(--strek-2); }
 .omvisning .merke-ki { color: var(--dempet); font-size: 12.5px; padding: 1px 8px; border: 1px solid var(--strek); border-radius: 999px; }
-.omvisning .omvisning-sp { display: inline-block; padding: 0 7px; border: 1px solid var(--strek-2); font-weight: 700;
-                           border-radius: 999px; background: var(--hvit); color: var(--blekk); font-size: 13px; white-space: nowrap; }
+/* Story 8.38 (AK18): omvisningen tegner «?» som det ser ut, 28 px som
+   button.hjelpeknapp (gjennomgangen av 8.38, AKF12). */
+.omvisning .omvisning-sp { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px;
+                           padding: 0; box-sizing: border-box; border: 2px solid var(--gul-symbol); border-radius: 50%;
+                           background: var(--hjelp-bakgrunn); color: var(--blekk); font-weight: 700; font-size: 13px; white-space: nowrap; }
 .omvisning-ord, .omvisning-kolonnenavn { font-weight: 600; color: var(--blekk); white-space: nowrap; }
 .omvisning-stjerne { color: var(--dempet-2); font-size: 16px; }
 .omvisning-stjerne.merket { color: var(--gul-symbol); }
@@ -1873,6 +1889,14 @@ header.stripe button.sideknapp[hidden] { display: none; }
 @media (min-width: 1280px) { header.stripe .eksempeltall { white-space: nowrap; } }
 :where(.side-aksje) .grafdato { display: block; font-size: 0.75em; font-weight: 400; color: var(--dempet); }
 :where(.side-oversikt) p.hva-appen-gjoer { margin: 0.25rem 0 0.5rem; }
+
+/* Story 8.38 (AK21): merket «Utenfor målingen» står ikke over endringen i
+   ruta. Svaret på S2 (10.12 kl. 00:05): det står synlig under endringen i en
+   stor rute der det er plass (klassen utenfor-bredest, utenforplass i
+   boersometer.py, regelen står med nivå 4), og ellers bare for skjermleseren i ruta. Det står alltid
+   synlig i tabellen under. */
+:where(.side-oversikt) .rute > .utenformerke { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0);
+                                               white-space: nowrap; padding: 0; border: 0; }
 
 /* Story 8.38 (AK46): linja «Ingen notater … ennå.» er ikke bredere enn
    teksten, så ringen rundt den i steg 20 ikke går under boksen. */
