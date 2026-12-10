@@ -2,7 +2,7 @@
 title: "Endringslogg for PRD-en"
 status: aktiv
 created: 2026-11-12
-updated: 2026-12-10T15:36
+updated: 2026-12-10T20:16
 ---
 
 # Endringslogg for PRD-en
@@ -1935,3 +1935,9 @@ Linjene fra 8.26 (FR-108) og 3.7 (§4.6, FR-608) kom inn med main 13.11 og står
 
 > Oppdiktede tall merkes «Eksempeltall» på hver side der de vises.
 
+
+*Endret 2026-12-10 (FR-202, FR-206 og FR-106, story 8.39, steg 6 i beskjeden 07.12 kl. 11:44, svaret 07.12 kl. 00:50 og gruppens svar 10.12 kl. 20:00, rådet anbefalte det; PRD-sjekken punkt 8):* navnet på snittet i kursgrafen er «50-dagers snitt (Trend)», og FR-202 har fått et avsnitt om de grå merkene T, B og I, B-raden «Lyst bånd: vanlig sving (Bevegelse)», «Grense (Interesse)» og «Vanlig volum», og en konsekvens om median 0. FR-206 sier at retningen har både form og farge, som grafen har hatt siden 8.8. FR-106 har fått et avsnitt om overskriften og linja under på Børsometer, og konsekvensen at overskriften er den samme med KI av og på. FR-407 står: 8.39 bygges uten U for utbytte (spørsmål 1). De gamle setningene:
+
+> Grafen tegner kursen og 50-dagers glidende snitt («50-dagers snitt (sjekk 1)»).
+
+> Kursgrafen markerer dagene der den lagrede vurderingen hadde styrke på terskelen eller over (FR-705). Hver retning har sin form, og 3 av 3 har en gul ring.

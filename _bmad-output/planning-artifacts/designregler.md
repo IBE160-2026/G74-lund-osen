@@ -2,7 +2,7 @@
 title: "Designregler"
 status: aktiv
 created: 2026-10-01
-updated: 2026-12-10T00:48
+updated: 2026-12-10T20:17
 ---
 
 # Designregler
@@ -138,6 +138,7 @@ Regler for hvordan alle skjermbildene ser ut. Kravene står i `prd.md` og `epics
 - Sammenligning: hver rad får en linje til for dagen du sammenligner med: sluttkursen, endringen siden da, og T, B og I den dagen, med T rett under T. Retningen står bare for i går. Kolonnehodet sier «i går», og datoen står i gult under.
   *Rettet 2026-10-13, endringsforslaget 13.10 (punkt 4.3):* retningen står bare for siste børsdag. Kolonnehodet følger den første knappen i periodevalget (§2), og datoen står under, uten gult (§3).
 - U ved kursen: aksjen har betalt utbytte i perioden. Endringen er justert for utbytte, sluttkursen er ikke det, så de to stemmer ikke helt med hverandre (FR-101, FR-407).
+  *Rettet 2026-12-10 (story 8.39, spørsmål 1 og 16, gruppens svar 10.12 kl. 20:00):* merket heter «justeringsdag» og er en kort strek nederst i kursgrafen, uten U, fordi appen ser at kursen ble regnet om, ikke hvorfor (FR-407). U for utbytte venter på data fra kilden.
 - Ikke vurdert: en dag uten lagret vurdering. Signalet regnes aldri ut på nytt av kursene i ettertid (designregler §2, story 2.7).
   *Rettet 2026-10-13, endringsforslaget 13.10 (punkt 4.3):* «Ikke vurdert: en børsdag uten lagret vurdering. Har raden en grunn, står grunnen, og en dag som ikke er børsdag, står som «ikke børsdag» (§2, FR-409). Signalet regnes aldri ut på nytt i ettertid (FR-101, story 2.7).»
 - KI-tekst: tekst fra språkmodellen, alltid merket «Laget av KI». Modellnavnet står i en liten linje under teksten (FR-602).
@@ -250,6 +251,8 @@ Ord kan endres rett i tavla. I appen samles hjelpetekstene i én fil (8.0b).
 *Rettet 2026-11-04 (gruppens svar kl. 09:58, story 8.2b):* søylene har også en grense ved 2 %: lys farge under 2 % opp eller ned, og mørk fra 2 %, som i børsometeret (`spec-8-6b-som-tavla.md`, punkt c). 0,00 % er fortsatt Ingen. Lengden viser fortsatt størrelsen.
 
 *Lagt til 2026-10-18 (story 2.9c, spesifikasjonen `spec-2-9c-hovedindeksen-i-kursgrafen.md`):* **Stiplet linje brukes bare for hovedindeksen,** under søylene på forsiden og i kursgrafen på aksjesiden. Kurslinja og snittet er heltrukne, som før. I kursgrafen er linja 1,5 px i Dempet `#5F646C` (5,96:1 mot hvitt), med 6 px strek og 4 px mellomrom, og regnet om så den starter på aksjens kurs den første dagen i grafen som indeksen har.
+
+*Lagt til 2026-12-10 (story 8.39, steg 6 i beskjeden 07.12 kl. 11:44, gruppens svar 10.12 kl. 20:00):* **De grå merkene i kursgrafen.** Ved navnene står små grå merker T, B og I uten tall, med fargene til den grå brikken i omvisningen: hvit fyll, kant i `--strek-2` og bokstaven i Dempet. De forklarer linjene, ikke dagens utslag, så de er aldri grønne eller røde. Båndet er `--kurs` med `--baand-styrke` 0,16 (var 0,08), og ruta ved B og ruta i omvisningens steg 15 er tegnet med samme regel. Merkene i steg 15 er tegnet med klassene fra grafen.
 
 **Fokus.** På lys bakgrunn er fokus `outline: 3px solid` i blekk med `outline-offset: 2px` (15,85:1). I stripa er fokus lys gul (9,68:1).
 
