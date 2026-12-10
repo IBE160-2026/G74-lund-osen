@@ -37,6 +37,7 @@ from functools import partial
 from pathlib import Path
 from urllib.parse import parse_qs, quote, unquote_plus, urlencode, urlsplit
 
+from dotenv import dotenv_values
 from flask import Flask, abort, g, redirect, render_template, request
 
 import ferdige_lister
@@ -201,6 +202,11 @@ I_DOCKER = "OSE_I_DOCKER"
 # av merket i basen, ikke av bryteren.
 I_DEMO = "OSE_DEMO"
 
+# Gjennomgangen av 9.34, BL6: tjenesten hentingen bruker, og .env den leser
+# (fetch_prices.py og ki_tekst.ki_innstillinger).
+KI_TJENESTE = "OSE_KI_TJENESTE"
+ENV_FIL = Path(__file__).resolve().parent.parent / ".env"
+
 
 def demo_paa() -> bool:
     """Om bryteren er paa, lest fra miljoeet (AD-12)."""
@@ -217,8 +223,18 @@ def modellen_er_klar() -> bool:
     """Story 9.34 (gruppens svar 09.12 kl. 21:08, steg 2): startskriptet
     skriver data/ki-modell-klar naar Gemma er hentet eller en egen noekkel er
     lagret. Bare lesing av om fila finnes, ved siden av db/, uten nettverk
-    (AD-8) og uten aa importere en modell."""
-    return (Path(lagring_sqlite.BASE_STI).parent.parent / MODELL_KLAR_FIL).is_file()
+    (AD-8) og uten aa importere en modell.
+
+    Gjennomgangen av 9.34, BL6: staar OSE_KI_TJENESTE=av i miljoeet eller i
+    .env, lager hentingen ingen tekst, og merket teller ikke. Miljoeet foerst,
+    saa .env, som ki_innstillinger i ki_tekst.py, som webserveren ikke
+    importerer (AD-10). .env leses bare naar merket finnes."""
+    if not (Path(lagring_sqlite.BASE_STI).parent.parent / MODELL_KLAR_FIL).is_file():
+        return False
+    tjeneste = os.environ.get(KI_TJENESTE)
+    if tjeneste is None and ENV_FIL.is_file():
+        tjeneste = dotenv_values(ENV_FIL).get(KI_TJENESTE)
+    return (tjeneste or "").strip().lower() != "av"
 
 
 def _base_sti() -> Path:

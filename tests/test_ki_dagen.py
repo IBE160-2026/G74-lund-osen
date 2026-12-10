@@ -564,7 +564,7 @@ class TestForsiden:
             'docs/installasjon.md#ki-teksten">Slik slår du den på</a></p>'
         ) in side
 
-    def test_uten_rad_med_modellen_klar(self, klient):
+    def test_uten_rad_med_modellen_klar(self, klient, monkeypatch):
         """Story 9.34 (gruppens svar 09.12 kl. 21:08, steg 2): med merket fra
         startskriptet sier linja at modellen er klar og at teksten kommer ved
         neste henting, uten lenken. Ville feilet hvis lenken sto igjen."""
@@ -572,6 +572,8 @@ class TestForsiden:
 
         import lagring_sqlite
 
+        # Story 9.34 (gjennomgangen, BL6): KI er på, som etter vinduet.
+        monkeypatch.setenv("OSE_KI_TJENESTE", "lokal")
         merket = Path(lagring_sqlite.BASE_STI).parent.parent / "ki-modell-klar"
         merket.parent.mkdir(parents=True, exist_ok=True)
         merket.write_text("klar\n", encoding="utf-8")
@@ -582,6 +584,42 @@ class TestForsiden:
             "Språkmodellen er klar, og teksten kommer ved neste henting.</p>"
         ) in side
         assert "Slik slår du den på" not in side and DAGEN_UTEN_MODELL not in side
+
+    @pytest.mark.parametrize("tilfelle", ["eldre dag", "andre aksjer har tekst"])
+    def test_merket_endrer_ikke_de_andre_tilfellene(self, klient, monkeypatch, tilfelle):
+        """Story 9.34 (gjennomgangen, TH3): med merket og KI på står linja
+        som før for en eldre dag og når aksjene har KI-tekst den dagen. Ville
+        feilet hvis merket ble sjekket før de to."""
+        from pathlib import Path
+
+        import lagring_sqlite
+        from test_ki_visning import kirad
+
+        monkeypatch.setenv("OSE_KI_TJENESTE", "lokal")
+        merket = Path(lagring_sqlite.BASE_STI).parent.parent / "ki-modell-klar"
+        merket.parent.mkdir(parents=True, exist_ok=True)
+        merket.write_text("klar\n", encoding="utf-8")
+        forsiden_med(None)
+        if tilfelle == "eldre dag":
+            side = html(klient, f"/?periode=velg&dag={TORSDAG.isoformat()}")
+        else:
+            skriv_kirad(kirad(FREDAG))
+            side = html(klient)
+        assert DAGEN_UTEN in side and "Språkmodellen er klar" not in side
+
+    def test_merket_teller_ikke_naar_ki_er_av(self, klient):
+        """Story 9.34 (gjennomgangen, BL6): med OSE_KI_TJENESTE=av, som
+        testene har, står linja med lenken selv om merket finnes."""
+        from pathlib import Path
+
+        import lagring_sqlite
+
+        merket = Path(lagring_sqlite.BASE_STI).parent.parent / "ki-modell-klar"
+        merket.parent.mkdir(parents=True, exist_ok=True)
+        merket.write_text("klar\n", encoding="utf-8")
+        forsiden_med(None)
+        side = html(klient)
+        assert DAGEN_UTEN_MODELL in side and "Språkmodellen er klar" not in side
 
     def test_uten_dagstekst_men_med_tekster_for_aksjene_staar_ikke_linja(self, klient):
         """Story 3.7 (gjennomgangen, ECH5). Ville feilet hvis forsiden sa at
