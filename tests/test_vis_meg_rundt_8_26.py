@@ -632,7 +632,7 @@ class TestOrdeneOmLista:
         """Svaret kl. 17:47, del 2: ville feilet hvis siden sa «N av 18 aksjer
         i lista» der «lista» betyr alle aksjene appen følger."""
         side = _side(klient, "/")
-        assert re.search(r"\d+ egne · appen følger \d+ av 18</p>", side)
+        assert re.search(r"\d+ egne aksjer · appen følger \d+ av 18</p>", side)
         assert "aksjer i lista</p>" not in side
         # Tillegg 14 og 15: med «, som er taket.» eller de ledige plassene.
         assert re.search(
@@ -982,7 +982,9 @@ class TestBrikkeneIFoelg:
         """Ville feilet hvis «Vis» sto med skriptet, eller et klikk på en
         brikke fortsatt sendte skjemaet og lastet siden."""
         kilde = SKRIPTET.read_text(encoding="utf-8")
-        blokk = kilde[kilde.index("// Story 8.22 (spørsmål 8): søket i «Følg en aksje»") :]
+        # Story 8.42 (AK6): datofeltet sender skjemaet ved et valg i kalenderen,
+        # i en egen del nederst i hjelp.js, så den tas ikke med her.
+        blokk = kilde[kilde.index("// Story 8.22 (spørsmål 8): søket i «Følg en aksje»") :].split("// Story 8.42", 1)[0]
         assert 'querySelectorAll("button[type=submit]")) knapp.hidden = true' in blokk
         assert "form.submit()" not in blokk
         assert 'skjema.addEventListener("change", oppdater)' in blokk

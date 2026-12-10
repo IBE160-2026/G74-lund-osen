@@ -79,7 +79,7 @@ class TestToppenOgSummen:
         assert not etter_summen.lstrip().startswith('<p class="fotnote">')
         assert "Ingen vekting og ingen skjult formel" not in html
         vinduene = html.split('<div id="hjelp-', 1)[1]
-        assert "uten vekting" in vinduene
+        assert "teller like mye" in vinduene
 
     def test_to_av_tre_har_svart_ring_i_summen_og_kortet(self, klient):
         """Del A (spørsmål 13): ville feilet hvis 2 av 3 sto uten ring i

@@ -368,7 +368,7 @@
         samme skala.
         {% endif %}
         {#- Story 8.7: sjekk 2 og 3 i grafen, med tallene fra Parametre. #}
-        <span class="sjekkene-i-grafen">{% if graf.baand %}Det lyse båndet er Bevegelse: forrige dags kurs pluss og minus det vanlige svinget de {{ parametre.volatilitet_vindu }} børsdagene før. En kurs utenfor båndet er en endring større enn det vanlige. {% endif %}{% if graf.volumfelt %}Søylene under grafen er volumet. Den mørke streken er vanlig volum de {{ parametre.volum_vindu }} børsdagene før, og den gule er grensen for Interesse, {{ parametre.volumfaktor|tall('faktor') }} ganger det vanlige.{% if graf.uten_median %} Streken mangler for {{ graf.uten_median }} {{ "dag" if graf.uten_median == 1 else "dager" }} i grafen, fordi det var for få dager før, eller det vanlige volumet var 0.{% endif %}{% endif %}</span>
+        <span class="sjekkene-i-grafen">{% if graf.baand %}Det lyse båndet er Bevegelse: forrige dags kurs pluss og minus det vanlige svinget de {{ parametre.volatilitet_vindu }} dagene før. En kurs utenfor båndet er en endring større enn det vanlige. {% endif %}{% if graf.volumfelt %}Søylene under grafen er volumet. Den mørke streken er vanlig volum de {{ parametre.volum_vindu }} dagene før, og den gule er grensen for Interesse, {{ parametre.volumfaktor|tall('faktor') }} ganger det vanlige.{% if graf.uten_median %} Streken mangler for {{ graf.uten_median }} {{ "dag" if graf.uten_median == 1 else "dager" }} i grafen, fordi det var for få dager før, eller det vanlige volumet var 0.{% endif %}{% endif %}</span>
         {% if graf.har_indeks %}
         <span class="indeksforklaring">Den stiplede linja er hovedindeksen {{ indeks_symbol }}, regnet om så den starter på aksjens kurs {{ graf.indeksstart|dato }}. Ligger aksjens linje over den stiplede, har aksjen gått bedre enn indeksen fra startdagen til den dagen.{% if graf.indeksslutt and graf.indeksslutt < graf.siste_dato %} Indeksen går bare til {{ graf.indeksslutt|dato }}.{% endif %}</span>
         {% elif indeks_feilet %}
@@ -478,7 +478,7 @@
     </div>
     {#- Story 8.2b, b (U16): ingressen er kort, og resten står i hjelpen ved
         «?» (gjennomgangen, BH4: tallene teller terskelen, som oversikten). #}
-    <p class="ingress">Det appen skrev om {{ detalj.aksje.navn }} hver børsdag, eller hvorfor det mangler. Trykk på en dag med kurs for å se hele siden for den dagen.</p>
+    <p class="ingress">Det appen skrev om {{ detalj.aksje.navn }} hver børsdag, eller hvorfor det mangler. Trykk på en dag med kurs for å se hele siden for dagen.</p>
     {#- Story 8.23 (tillegg 2): hvor ofte aksjen fikk 3 av 3 det siste året, og
         sist. Er serien kortere enn et år, står «siden» og den første dagen.
         Bare antall og datoer (NFR-06). #}

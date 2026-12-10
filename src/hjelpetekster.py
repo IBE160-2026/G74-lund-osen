@@ -472,8 +472,7 @@ def hjelpetekster(p: Parametre = STANDARD) -> dict[str, Hjelpetekst]:
             # Story 8.26 (tillegg 18, ønsket 11.11 kl. 22:09): høyst 50 ord, én ting per setning.
             # Story 2.17 (gruppens svar 14.11 kl. 05:41-05:49): dagene i ettertid.
             # Story 8.42 (O4, gruppens svar 10.12 kl. 20:05): «i ettertid» med ordene fra forklaringen over kalenderen.
-            "det appen skrev hver børsdag, aldri regnet på nytt, og «i ettertid» betyr at signalet ble "
-            "regnet ut senere fra kursene. "
+            "det appen skrev hver børsdag, aldri regnet på nytt; «i ettertid» er regnet senere fra kursene. "
             f"Uka og måneden teller dagene med signalstyrke {terskel} eller mer, og "
             f"⟦{ANTALL_SJEKKER} av {ANTALL_SJEKKER}⟧ har ring. "
             "Trykk på en dag med kurs for å se hele siden for den dagen.",
@@ -731,7 +730,7 @@ def hjelpetekster(p: Parametre = STANDARD) -> dict[str, Hjelpetekst]:
             "Hvorfor signalet ble:",
             f"{ANTALL_SJEKKER} sjekker, hver på sin del av dataene: kursnivå, endring og volum. "
             "«Ga» er det sjekken ga: ⟦+1⟧, ⟦0⟧ eller ⟦-1⟧, og «Målt mot» er tallet sjekken ble avgjort av, "
-            "med prikken mot feltet der sjekken gir 0. Summen teller sjekkene som slo ut, og de teller like mye.",
+            "med prikken mot feltet der sjekken gir 0. Sjekkene som slo ut, teller like mye i summen.",
             (
                 (BEGRUNNELSER, "### Hvorfor akkurat disse tre sjekkene (FR-701)"),
                 (PRD, "#### FR-706"),

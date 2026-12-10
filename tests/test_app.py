@@ -1681,7 +1681,7 @@ class TestStory80c:
         # Story 8.20a (del A og D, spørsmål 3 og 4 i 8.20): fotnoten under
         # summen er flyttet til vinduene, og forbeholdet står nederst i rammen
         # «Signalet forklart». Ville fortsatt feilet uten forbeholdet.
-        assert "Summen teller sjekkene som slo ut, uten vekting." in html
+        assert "Sjekkene som slo ut, teller like mye i summen." in html
         # Story 8.38 (AK25): +1 og -1 er merker, så teksten leses uten taggene.
         assert "noen +1 og noen -1." in re.sub(r"<[^>]+>", "", html)
         assert "og sier ikke om du bør kjøpe eller selge." in html
@@ -2346,7 +2346,7 @@ class TestStory80eTekst:
             # Story 8.38 (AK26): Blandet er pillen fra tabellen, med symbolet.
             "Retning Om sjekkene som slo ut, ga +1 eller -1. Ga noen +1 og noen -1, står det ↔Blandet. "
             "Ikke et råd om å kjøpe eller selge.",
-            "Selskapsnavnet Klikk for å se sjekkene, tallene bak og kursgrafen.",
+            "Selskapsnavnet Trykk for å se sjekkene, tallene bak og kursgrafen.",
         ]
         assert "Klikk på T" not in html
         # Story 8.37c (gruppens svar 08.12 kl. 16:55): boksen heter «Slik leser du signalet».
@@ -2795,7 +2795,15 @@ class TestStory80dAksjesiden:
         # Rettet 2026-11-14 (story 2.17, gruppens svar kl. 05:41-05:49): også
         # merket for en dag med signalet regnet i ettertid er stiplet, i
         # grafen, i historikken og overalt merket står (designregler §3 og §5).
-        assert stiplet == [".indekslinje", ".signaldag.ettertid", ".ettertid-merke", "li.dag.ettertid"], stiplet
+        # Story 8.42 (gruppens svar 10.12 kl. 20:05): prøven av den stiplede
+        # rammen i forklaringen over kalenderen (AK1) er stiplet som dagen.
+        assert stiplet == [
+            ".indekslinje",
+            ".dagproeve.ettertid",
+            ".signaldag.ettertid",
+            ".ettertid-merke",
+            "li.dag.ettertid",
+        ], stiplet
         assert "stroke-dasharray" not in html.split("</head>", 1)[1]
         assert "stroke-width: 1.75" in _regel(stil, ".ma50linje")
         assert "stroke-width: 2.5" in _regel(stil, ".kurslinje")
@@ -2804,7 +2812,9 @@ class TestStory80dAksjesiden:
         assert '<text class="linjenavn kurs" x=' in html
         assert '<text class="linjenavn snitt" x=' in html
         assert "var(--snitt)" in _regel(stil, ".linjenavn.snitt")
-        assert "stipl" not in _synlig(html).lower()
+        # Story 8.42 (AK1, del 1): forklaringen over kalenderen har gruppens
+        # setning «Stiplet ramme og «i ettertid»: …», så den tas ut her.
+        assert "stipl" not in _synlig(re.sub(r'<ul class="dagforklaring".*?</ul>', "", html, flags=re.DOTALL)).lower()
         # Gjennomgangen 15.10 (VG4): prikken ved enden av kurslinja.
         assert '<circle class="sistepunkt"' in html
         # Gjennomgangen (VG4, BH5): etiketten sier hvilken linje som er hva,
@@ -3916,6 +3926,11 @@ class TestStory816bDagenPaaHeleSiden:
         siste børsdag, eller med merket på siden for siste børsdag."""
         self._aksjen()
         html = klient.get("/aksje/EQNR?dag=2026-10-01").data.decode("utf-8")
+        # Story 8.42 (AK5, spørsmål 5, gruppens svar 10.12 kl. 20:05): basen har
+        # signal bare fra 09.10, så linja om grensen bakover står i merket. Den
+        # prøves i test_dag_for_dag_8_42.py og tas ut her.
+        assert '<span class="grensen-bakover">Signalet regnes fra 09.10.' in html
+        html = re.sub(r' <span class="grensen-bakover">.*?</span>', "", html, flags=re.DOTALL)
         merket = (
             '<p class="tidligere-dag" role="note">Siden viser torsdag 01.10, ikke siste børsdag. '
             '<a href="/aksje/EQNR">Tilbake til siste børsdag</a></p>'

@@ -208,11 +208,13 @@ class TestAksjesiden:
             svg = side.split(klasse, 1)[1].split("</svg>", 1)[0]
             assert 'class="volumsoeyle"' in svg and 'class="baand"' in svg and 'class="medianstrek"' in svg
         tekst = side.split('class="sjekkene-i-grafen">', 1)[1].split("</span>", 1)[0]
-        assert "Det lyse båndet er sjekk 2" in tekst and "Søylene under grafen er volumet" in tekst
+        assert "Det lyse båndet er Bevegelse" in tekst and "Søylene under grafen er volumet" in tekst
         # «dagene før», ikke «børsdagene»: testen mot råd leser «bør» (test_app.py).
-        assert f"i prosent de {STANDARD.volatilitet_vindu} dagene før" in tekst
-        assert f"medianvolumet de {STANDARD.volum_vindu} dagene før" in tekst
-        assert "1,5 × medianen" in tekst
+        # Story 8.42 (spørsmål 19, gruppens svar 10.12 kl. 20:05): «det vanlige»,
+        # og tallene står i docs/hjelp.md.
+        assert f"det vanlige svinget de {STANDARD.volatilitet_vindu} dagene før" in tekst
+        assert f"vanlig volum de {STANDARD.volum_vindu} dagene før" in tekst
+        assert "1,5 ganger det vanlige" in tekst
         # Gjennomgangen (VG4): de første dagene i grafen har ikke nok dager før.
         assert "Streken mangler for" in tekst
 

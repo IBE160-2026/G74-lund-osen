@@ -48,6 +48,9 @@ KI_FORMEN = "positivt, negativt, blandet og uten retning"
 # Omvisningen sier «De dro hver sin vei» om Blandet (8.37c), og «Følg en aksje»
 # sier «Det er under de 32 MNOK signalet er målt på» (utdraget 08.11).
 VENTER_PAA_SVAR = {"hver sin vei", "signalet er målt på"}
+# KI-formen for de siste 20 børsdagene sier «uten retning» (O42 i avvikslista,
+# bare ført opp, fordi KI-formene står, AK18). Den står på aksjesiden.
+KI_FORMENS_ORD = {"uten retning"}
 # Spørsmål 26 (middels): kortene for sjekkene på aksjesiden (FR-706) sier
 # «Sjekk 1», «standardavvik», «medianvolumet» og «× medianen». De sto ikke i
 # avvikslista og er ikke rettet før gruppen har svart, så kortene tas ut her.
@@ -126,12 +129,20 @@ class TestAK14Vakten:
         steg i omvisningen eller i en lapp (title), som «Klikk på en rute» på
         Børsometer før 8.42. KI-teksten tas ut, som i test_hjelpetekster.py."""
         sett = set()
+        import app as app_modul
+
         for adresse in SIDENE:
+            # Investorsiden i appen finnes bare i demoen (story 10.5).
+            if adresse.startswith("/investorside/") and not app_modul.demo_paa():
+                continue
             side = _side(versjon, adresse)
             html = re.sub(r'<p class="ki-tekst">.*?</p>', "", side, flags=re.DOTALL)
             html = SJEKKORTENE.sub("", html)
             synlig = synlig_tekst(html) + " " + " ".join(re.findall(r'title="([^"]*)"', html))
-            assert not _funn(synlig, VENTER_PAA_SVAR), (adresse, _funn(synlig, VENTER_PAA_SVAR))
+            assert not _funn(synlig, VENTER_PAA_SVAR | KI_FORMENS_ORD), (
+                adresse,
+                _funn(synlig, VENTER_PAA_SVAR | KI_FORMENS_ORD),
+            )
             if 'id="omvisning"' in side:
                 for steg in dataene(side)["steg"]:
                     if steg["html"]:
@@ -204,7 +215,7 @@ class TestAK15DeLaveStedene:
         assert "«Ingen» betyr at sjekkene ble regnet, men ingen slo ut." in h["ukjent"]
         assert "Slår ut når endringen er større enn aksjen vanligvis svinger." in h["bevegelse"]
         assert "Slår ut over 1,5 ganger det vanlige." in h["interesse"]
-        assert "og de teller like mye." in h["sjekkene"]
+        assert "Sjekkene som slo ut, teller like mye i summen." in h["sjekkene"]
 
 
 class TestAK16DineEgneAksjer:
