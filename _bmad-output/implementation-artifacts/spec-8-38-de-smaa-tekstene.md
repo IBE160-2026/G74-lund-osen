@@ -2,7 +2,7 @@
 title: 'Story 8.38: De små tekstene'
 type: 'feature'
 created: '2026-12-09'
-updated: '2026-12-10T14:43'
+updated: '2026-12-10T16:12'
 status: 'draft'
 route: 'dispatch'
 baseline_commit: '796daf9e'
@@ -381,6 +381,9 @@ og står ordrett.
   *Rettet 10.12 etter gruppens svar kl. 11:40 på spørsmål 46:* slutten er
   «så grensene er ikke prøvd ut på så lite handel», ikke «så signalet er
   mindre sikkert».
+  *Rettet 10.12 etter gruppens svar kl. 15:36 (rådet anbefalte det):*
+  forklaringen er «Kan følges, men grensene i sjekkene er satt ut fra aksjer
+  som handles mer.»
 - **AK9 Filterknappen.** Knappen heter «Under 32 MNOK (kan følges)», med 32 fra
   `GRENSE_MNOK`.
 - **AK10 Tallene og de grå knappene.** Knappene under «Målt omsetning» har tall
@@ -1328,6 +1331,20 @@ forslaget er et spørsmål til gruppen):*
     `test_teksten_staar_ordrett[28]` og `test_merket_forklart`). Det som står
     i dagsfilene, i svaret på S7 og i spørsmålet over, er historikk og står
     som før.
+    *Svar 10.12 kl. 15:36 (gruppen, rådet anbefalte det), på merknaden om to
+    ganger «grensene» (se «Særskilt»):* forklaringen blir ordrett «Kan følges,
+    men grensene i sjekkene er satt ut fra aksjer som handles mer.», den
+    samme setningen overalt. Sjekket mot koden før byggingen: grensene i
+    sjekkene er målt på de 15 aksjene, som alle omsettes for over 32 MNOK
+    (`prd.md` 363–364, «grensene i signalet er målt på dem»;
+    `valg.GRENSE_MNOK`; `designregler.md` 125), så setningen stemmer. Bygget 10.12 i #209
+    (`a534bae8`, steg 12 og 28) og #211 (`0109d5db`, `valg.UTENFOR_FORKLART`,
+    Følg-siden og `docs/hjelp.md`). `grep` etter «prøvd ut på så lite handel»
+    og «ikke målt på aksjer som omsettes så lite» finner ingen i `src/`,
+    `tests/` (utenom testene som leter etter dem) eller `docs/hjelp.md`.
+    `test_46_ikke_mindre_sikkert` i begge testfilene leter også etter den
+    eldre setningen; den, `test_merket_forklart` og de eldre testene med
+    teksten feilet mot koden fra før.
 
 
 ## Gjennomgangen av alle fem PR-ene (09.–10.12)
@@ -1403,6 +1420,12 @@ med «grensene er ikke prøvd ut på så lite handel» (spørsmål 46), KI-tekst
 Innstillinger (spørsmål 43) og den nye raden om «og 1 annen» (spørsmål 45);
 merkingen av dem er satt for hånd. Resten er linjenumre som har flyttet seg.*
 
+*Laget på nytt 10.12 etter gruppens svar kl. 15:36 og flettingen av main, fra
+koden på #212 (`0287e944`). De tre radene med forklaringen ved «Utenfor
+målingen» har nå «Kan følges, men grensene i sjekkene er satt ut fra aksjer
+som handles mer.», merket for hånd som gruppens ordrett. Resten er
+linjenumre.*
+
 Hver ny eller endret tekst står ordrett, med fil og linje. Merkene, som
 brikkene og pillene, står som [T +1], [3 av 3] eller [Blandet]. Et felt fra
 appen står som ‹navn›, og en kontroll som omvisningen kopierer fra siden, som
@@ -1473,16 +1496,16 @@ i samme setning, så `tests/test_raadordene_9_12.py` stopper den ikke
 
 ### «Følg en aksje» og Innstillinger
 
-- «Alle aksjene kan følges. Grensene i sjekkene er målt på aksjer som omsettes for over 32 MNOK om dagen. Aksjer under det får merket «Utenfor målingen».» — `src/valg.py` 118. *gruppens ordrett.*
-- «Kan følges. Grensene i sjekkene er ikke målt på aksjer som omsettes så lite, så grensene er ikke prøvd ut på så lite handel.» — `src/valg.py` 112. *gruppens ordrett (del 1), med slutten «så grensene er ikke prøvd ut på så lite handel» fra forslaget i spørsmål 46, som erstatter «så signalet er mindre sikkert».*
+- «Alle aksjene kan følges. Grensene i sjekkene er målt på aksjer som omsettes for over 32 MNOK om dagen. Aksjer under det får merket «Utenfor målingen».» — `src/valg.py` 116. *gruppens ordrett.*
+- «Kan følges, men grensene i sjekkene er satt ut fra aksjer som handles mer.» — `src/valg.py` 113. *gruppens ordrett (svaret 10.12 kl. 15:36 på merknaden etter spørsmål 46, rådet anbefalte det).*
 - «Over 32 MNOK» — `src/ferdige_lister.py` 366. *forslag fra spørsmål 35.*
 - «Under 32 MNOK (kan følges)» — `src/ferdige_lister.py` 366. *gruppens ordrett.*
 - «Ikke målt ennå» — `src/ferdige_lister.py` 366. *forslag fra spørsmål 40.*
-- «Alle aksjene er målt, så ingen står under «Ikke målt ennå».» — `src/app.py` 3254. *gruppens ordrett.*
-- «Ingen av aksjene er målt over 32 MNOK, så ingen står under «Over 32 MNOK».» — `src/app.py` 3255. *byggeagentens egne.*
-- «Ingen av aksjene er målt under 32 MNOK, så ingen står under «Under 32 MNOK (kan følges)».» — `src/app.py` 3256. *byggeagentens egne.*
-- «Ingen aksjer passer med søket og filteret.» — `src/app.py` 3248. *byggeagentens egne.*
-- «Demoversjon: oppdiktede selskaper og kurser.» — `src/app.py` 530. *gruppens ordrett.*
+- «Alle aksjene er målt, så ingen står under «Ikke målt ennå».» — `src/app.py` 3300. *gruppens ordrett.*
+- «Ingen av aksjene er målt over 32 MNOK, så ingen står under «Over 32 MNOK».» — `src/app.py` 3301. *byggeagentens egne.*
+- «Ingen av aksjene er målt under 32 MNOK, så ingen står under «Under 32 MNOK (kan følges)».» — `src/app.py` 3302. *byggeagentens egne.*
+- «Ingen aksjer passer med søket og filteret.» — `src/app.py` 3294. *byggeagentens egne.*
+- «Demoversjon: oppdiktede selskaper og kurser.» — `src/app.py` 567. *gruppens ordrett.*
 
 ### Malene
 
@@ -1574,7 +1597,7 @@ i samme setning, så `tests/test_raadordene_9_12.py` stopper den ikke
   - «Linja er rød når indeksen falt, grønn når den steg, og grå når den sto stille.» *byggeagentens egne.*
 - **Steg 12 (demoen), «Dine egne aksjer»** (`src/omvisning.py` 671):
   - «Egen du har lagt den til selv» *byggeagentens egne.*
-  - «Utenfor målingen handles lite, eller er ikke målt ennå. Kan følges, men grensene er ikke prøvd ut på så lite handel» *gruppens, med byggeagentens ord i resten; «grensene er ikke prøvd ut på så lite handel» er forslaget i spørsmål 46, som erstatter «signalet er mindre sikkert».*
+  - «Utenfor målingen handles lite, eller er ikke målt ennå. Kan følges, men grensene i sjekkene er satt ut fra aksjer som handles mer.» *gruppens, med byggeagentens ord i resten; «Kan følges, men grensene i sjekkene er satt ut fra aksjer som handles mer.» er gruppens ordrett (svaret 10.12 kl. 15:36).*
   - «Legg til aksjer appen skal hente, opptil 18 i alt. De får merket Egen .» *gruppens ordrett.*
   - «[kopi fra siden: #dine-egne-aksjer a.knapp.hoved] Legg til» *gruppens ordrett.*
   - «[kopi fra siden: #dine-egne-aksjer form[action="/fjern"] button.knapp.liten] Ta ut» *byggeagentens egne.*
@@ -1642,11 +1665,11 @@ i samme setning, så `tests/test_raadordene_9_12.py` stopper den ikke
   - «Til høyre på hver rad» *gruppens ordrett.*
   - «[kopi fra siden: #foelgbare td.valg a.knapp] legger aksjen til» *gruppens ordrett.*
   - «Ved navnet og omsetningen» *gruppens ordrett.*
-  - «Utenfor målingen handles lite. Kan følges, men grensene er ikke prøvd ut på så lite handel» *gruppens, med byggeagentens ord i resten; «grensene er ikke prøvd ut på så lite handel» er forslaget i spørsmål 46, som erstatter «signalet er mindre sikkert».*
+  - «Utenfor målingen handles lite. Kan følges, men grensene i sjekkene er satt ut fra aksjer som handles mer.» *gruppens, med byggeagentens ord i resten; «Kan følges, men grensene i sjekkene er satt ut fra aksjer som handles mer.» er gruppens ordrett (svaret 10.12 kl. 15:36).*
   - «ikke målt ennå måles når appen har kall til overs. Kan følges likevel, og merkes «Utenfor målingen» når den følges.» *byggeagentens egne.*
   - «Etter et trykk på «Følg»» *gruppens ordrett.*
   - «Venter på henting → demoen henter ikke, så den blir stående» *byggeagentens egne.*
-- **Steg 29 (demoen), «Innstillinger»** (`src/omvisning.py` 1189):
+- **Steg 29 (demoen), «Innstillinger»** (`src/omvisning.py` 1192):
   - «? Vis hjelp: viser ? og knappen Omvisning» *byggeagentens egne.*
   - «[kopi fra siden: #ki-valget button.innstillingsbryter] KI-tekst: av eller på» *byggeagentens egne.*
   - «[kopi fra siden: #notater-valget button.innstillingsbryter] Notater: av eller på» *byggeagentens egne.*
@@ -1712,11 +1735,11 @@ i samme setning, så `tests/test_raadordene_9_12.py` stopper den ikke
   - «Til høyre på hver rad» *gruppens ordrett.*
   - «[kopi fra siden: #foelgbare td.valg a.knapp] legger aksjen til» *gruppens ordrett.*
   - «Ved navnet og omsetningen» *gruppens ordrett.*
-  - «Utenfor målingen handles lite. Kan følges, men grensene er ikke prøvd ut på så lite handel» *gruppens, med byggeagentens ord i resten; «grensene er ikke prøvd ut på så lite handel» er forslaget i spørsmål 46, som erstatter «signalet er mindre sikkert».*
+  - «Utenfor målingen handles lite. Kan følges, men grensene i sjekkene er satt ut fra aksjer som handles mer.» *gruppens, med byggeagentens ord i resten; «Kan følges, men grensene i sjekkene er satt ut fra aksjer som handles mer.» er gruppens ordrett (svaret 10.12 kl. 15:36).*
   - «ikke målt ennå måles når appen har kall til overs. Kan følges likevel, og merkes «Utenfor målingen» når den følges.» *byggeagentens egne.*
   - «Etter et trykk på «Følg»» *gruppens ordrett.*
   - «Venter på henting → med fra neste henting» *gruppens ordrett.*
-- **Steg 29 (den ekte), «Innstillinger»** (`src/omvisning.py` 1189):
+- **Steg 29 (den ekte), «Innstillinger»** (`src/omvisning.py` 1192):
   - «? Vis hjelp: viser ? og knappen Omvisning» *byggeagentens egne.*
   - «[kopi fra siden: #ki-valget button.innstillingsbryter] KI-tekst: av eller på» *byggeagentens egne.*
   - «[kopi fra siden: #notater-valget button.innstillingsbryter] Notater: av eller på» *byggeagentens egne.*
@@ -1802,6 +1825,9 @@ står ordrett i lista over.
   gruppens ord fra del 1, og andre ledd er forslaget i spørsmål 46. De sier
   nesten det samme. Byggingen har ikke endret mer enn svaret sier; gruppen
   ser setningen her.
+  *Svar 10.12 kl. 15:36 (gruppen, rådet anbefalte det):* forklaringen blir
+  «Kan følges, men grensene i sjekkene er satt ut fra aksjer som handles
+  mer.», bygget i #209 og #211 (se spørsmål 46).
 
 ### PRD-sjekken, punkt 3 og 4 (gruppens svar 10.12 kl. 13:15, steg 2)
 
