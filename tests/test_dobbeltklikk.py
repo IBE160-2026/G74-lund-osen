@@ -231,14 +231,17 @@ def test_hjelpen_sier_at_hent_gemma_kan_proeves_igjen():
 
 def test_hjelpen_og_installasjonen_forklarer_merket():
     """Story 9.34 (gjennomgangen, BL5, ECH5 og AKF7): hjelpen forklarer linja
-    om at språkmodellen er klar, og både hjelpen og installasjonen sier at
-    fila kan slettes når modellen er fjernet. Ville feilet uten svaret eller
-    uten setningen i installasjonen."""
+    om at språkmodellen er klar. Ville feilet uten svaret eller uten
+    setningen i installasjonen. Gruppens svar 10.12 kl. 11:40 (T1 og T3):
+    hentingen eier fila, og hjelpen sier hva som står for en eldre dag. Ville
+    feilet med «sletter du fila» eller «slett fila» igjen."""
     svaret = _svaret_i_hjelpen("Det står at språkmodellen er klar.")
-    assert "`data\\ki-modell-klar`" in svaret and "sletter du fila" in svaret
-    assert "bare for inneværende børsdag" in svaret and "`OSE_KI_TJENESTE=av`" in svaret
+    assert "`data\\ki-modell-klar`" in svaret and "bare for inneværende børsdag" in svaret
+    assert "`OSE_KI_TJENESTE=av`" in svaret and "ikke for denne dagen" in svaret
+    assert "sletter den fila, og lenken kommer tilbake." in svaret and "sletter du fila" not in svaret
     tekst = installasjonen()
-    assert "`data\\ki-modell-klar`" in tekst and "Er modellen fjernet etterpå, slett fila." in tekst
+    assert "`data\\ki-modell-klar`" in tekst and "slett fila" not in tekst
+    assert "Hentingen skriver fila når modellen har gitt tekst" in tekst
 
 
 def test_noekkelen_skrives_bare_til_env():

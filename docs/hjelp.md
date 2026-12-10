@@ -305,7 +305,7 @@ Da finnes ingen KI-tekst for siste børsdag i basen, fordi ingen modell svarte d
 
 ### Det står at språkmodellen er klar.
 
-Vinduet har hentet Gemma, funnet modellen i Ollama eller lagret din egen nøkkel, og har skrevet det i `data\ki-modell-klar`. KI-teksten lages bare for inneværende børsdag, av en henting etter kl. 22. Står `OSE_KI_TJENESTE=av` i `.env`, står lenken «Slik slår du den på» i stedet. Er modellen fjernet etterpå, sletter du fila, så kommer lenken tilbake.
+Vinduet har hentet Gemma, funnet modellen i Ollama eller lagret din egen nøkkel, eller hentingen har fått KI-tekst fra modellen, og det står i `data\ki-modell-klar`. KI-teksten lages bare for inneværende børsdag, av en henting etter kl. 22. Gjelder siden en eldre børsdag, står det at teksten lages fra neste henting, ikke for denne dagen. Står `OSE_KI_TJENESTE=av` i `.env`, står lenken «Slik slår du den på» i stedet. Får hentingen ikke laget tekst fordi modellen eller nøkkelen ikke virker, sletter den fila, og lenken kommer tilbake.
 
 ## Når appen kjører, eller ikke
 

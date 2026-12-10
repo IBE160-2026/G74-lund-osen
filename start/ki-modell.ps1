@@ -101,7 +101,9 @@ function Ki-SkrivEnv([string]$Sti, [Collections.Specialized.OrderedDictionary]$V
 # eller en egen nøkkel er lagret, skrives data\ki-modell-klar. Siden leser
 # fila og sier at KI-teksten kommer ved neste henting, uten lenken til
 # installasjonen (src/ki_visning.py, MODELL_KLAR_FIL). En feil her stopper
-# ingenting.
+# ingenting. Gruppens svar 10.12 kl. 11:40 (T3): hentingen eier merket
+# etterpå, og skriver eller sletter det etter hva modellen ga
+# (merk_klar i src/ki_tekst.py).
 function Ki-MerkKlar([string]$Rot) {
     try {
         New-Item -ItemType Directory -Force -Path (Join-Path $Rot 'data') -ErrorAction Stop | Out-Null
