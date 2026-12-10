@@ -482,8 +482,10 @@
         </form>
       </div>
       {% if boersdagen.tekst %}
-        {#- Story 8.38 (AK33, AK34): oppsettet når hver setning er en fast form. #}
-        {% set oppsett = boersdagen.tekst|dagens_oppsett %}{% if oppsett %}{{ ki_oppsett(oppsett) }}{% else %}<p class="ki-tekst">{{ boersdagen.tekst|prikkede_tall }}</p>{% endif %}
+        {#- Story 8.38 (AK33, AK34): oppsettet når hver setning er en fast form.
+            Gruppens svar 10.12 kl. 11:40 på spørsmål 45 (ECH6): «og 1 annen»
+            også i teksten som faller tilbake. #}
+        {% set oppsett = boersdagen.tekst|dagens_oppsett %}{% if oppsett %}{{ ki_oppsett(oppsett) }}{% else %}<p class="ki-tekst">{{ boersdagen.tekst|en_annen|prikkede_tall }}</p>{% endif %}
         {% if not boersdagen.for_haand %}<p class="modell">Modell: {{ boersdagen.modell }}</p>{% endif %}
         {#- Story 10.10, spørsmål 10: linja om Min liste skrives av appen, ikke av KI. #}
         {#- Story 8.38 (AK35): samme liste med merker. #}

@@ -444,3 +444,42 @@ class TestSvarenePr3:
         ki_dagen.py, som _F_ANDRE eller BRANSJEFORMEN, som kontrollen og
         prompten for dagen bruker."""
         assert "ki_dagen.py" in UENDRET
+
+
+# Gruppens svar 10.12 kl. 11:40 på spørsmål 43–46 (rådet anbefalte det).
+class TestSvaret10_12:
+    def test_45_en_annen_bytter_bare_etter_lista(self):
+        """Spørsmål 45 (ECH6): ville feilet uten filteret, eller hvis det
+        byttet «andre» inne i et navn, i «og 11 andre» eller i «andres»."""
+        from ki_oppsett import en_annen
+
+        assert en_annen("Blant dem var A (3 av 3, positiv) og 1 andre.") == (
+            "Blant dem var A (3 av 3, positiv) og 1 annen."
+        )
+        for uendret in (
+            "Blant dem var A (3 av 3, positiv) og 11 andre.",
+            "Blant dem var A (3 av 3, positiv) og 2 andre.",
+            "Blant dem var Ny og 1 andre Kraft (3 av 3, positiv) og 2 andre.",
+            "Blant dem var A (3 av 3, positiv) og 1 andres.",
+        ):
+            assert en_annen(uendret) == uendret
+        assert en_annen(None) is None and en_annen("") == ""
+
+    def test_45_teksten_som_faller_tilbake_sier_en_annen(self, request, monkeypatch):
+        """Spørsmål 45 (ECH6): ville feilet med «og 1 andre» på oversikten når
+        teksten om dagen står som før, her fordi et navn har punktum og
+        mellomrom («Wilh. Wilhelmsen»)."""
+        import dataclasses
+
+        import app as app_modul
+
+        tekst = DAGEN.replace("og 5 andre.", "og 1 andre.").replace("Brattfjell Energi", "Wilh. Wilhelmsen")
+        assert "og 1 andre." in tekst and dagens_oppsett(tekst) is None
+        bygg = app_modul.bygg_dagsvisning
+        monkeypatch.setattr(
+            app_modul, "bygg_dagsvisning", lambda rad, g: dataclasses.replace(bygg(rad, g), tekst=tekst)
+        )
+        boksen = _boksen(_side(request.getfixturevalue("klient"), "/"))
+        assert '<p class="ki-tekst">' in boksen and '<div class="ki-oppsett">' not in boksen
+        assert 'og <span class="tall">1</span> annen.' in boksen
+        assert "andre." not in boksen

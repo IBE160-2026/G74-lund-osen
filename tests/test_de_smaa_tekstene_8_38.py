@@ -401,11 +401,14 @@ class TestFoelgSiden:
         """Ville feilet med merket uten forklaring, eller en forklaring bare i
         title, som ikke virker ved trykk (AK8, U141). Gjennomgangen av 8.38
         (TH8): grensen settes over alle aksjene, så de målte står under den i
-        begge versjonene, og teksten er gruppens ordrett."""
+        begge versjonene, og teksten er gruppens ordrett. Gruppens svar 10.12
+        kl. 11:40 på spørsmål 46 (BL11): slutten er «så grensene er ikke prøvd
+        ut på så lite handel»."""
         import valg
 
         assert valg.UTENFOR_FORKLART == (
-            "Kan følges. Grensene i sjekkene er ikke målt på aksjer som omsettes så lite, så signalet er mindre sikkert."
+            "Kan følges. Grensene i sjekkene er ikke målt på aksjer som omsettes så lite, "
+            "så grensene er ikke prøvd ut på så lite handel."
         )
         monkeypatch = request.getfixturevalue("monkeypatch")
         monkeypatch.setattr(valg, "GRENSE_MNOK", 10**9)
@@ -867,3 +870,78 @@ class TestSvarenePr5:
         malen = (ROT / "src" / "templates" / "boersometer.html").read_text(encoding="utf-8")
         assert "{% for navn in kartrute.utenfor|sort %} utenfor-{{ navn }}{% endfor %}" in malen
         assert hasattr(boersometer, "utenforplass")
+
+
+# Gruppens svar 10.12 kl. 11:40 på spørsmål 43–46 (rådet anbefalte det).
+class TestSvaret10_12:
+    def test_46_ikke_mindre_sikkert(self):
+        """Spørsmål 46 (BL11): ville feilet med «så signalet er mindre
+        sikkert», som kan leses som at signalet ellers er sikkert, i
+        forklaringen ved merket eller i hjelpen som siterer den."""
+        import valg
+
+        assert valg.UTENFOR_FORKLART.endswith(", så grensene er ikke prøvd ut på så lite handel.")
+        for fil in ("src/valg.py", "docs/hjelp.md"):
+            assert "mindre sikkert" not in (ROT / fil).read_text(encoding="utf-8"), fil
+        hjelp = " ".join((ROT / "docs" / "hjelp.md").read_text(encoding="utf-8").split())
+        assert f"viser «{valg.UTENFOR_FORKLART}»" in hjelp
+
+    @pytest.mark.parametrize("versjon", ["klient", "ekte"])
+    def test_43_ki_teksten_i_demoen(self, request, versjon):
+        """Spørsmål 43 (AKF9): ville feilet hvis KI-teksten på Innstillinger i
+        demoen ikke sa at noen tekster er skrevet for hånd, eller hvis den
+        ekte versjonen sa det."""
+        side = _side(request.getfixturevalue(versjon), "/innstillinger").replace("&#171;", "«").replace("&#187;", "»")
+        tekst = (
+            "Korte tekster om dagen og om hver aksje, skrevet av en språkmodell ut fra appens tall og sjekket før de "
+            "vises. Merket «Laget av KI». Av skjuler alle. Bryteren ved hver tekst er det samme valget."
+        )
+        demo = " I demoen er noen skrevet for hånd, og merket slik."
+        if versjon == "klient":
+            assert f"<p>{tekst}{demo}</p>" in side
+        else:
+            assert f"<p>{tekst}</p>" in side and "skrevet for hånd" not in side
+        hjelp = " ".join((ROT / "docs" / "hjelp.md").read_text(encoding="utf-8").split())
+        assert f"i demoen slutter teksten med «{demo.strip()}»" in hjelp
+
+
+# Gruppens svar 10.12 kl. 13:15, PRD-sjekken punkt 3 (FR-411 og NFR-08).
+class TestPrdSjekken:
+    SIDENE = (
+        "/",
+        "/min-liste?vis=alle",
+        "/boersometer",
+        "/aksje/BRFE",
+        "/investorside/BRFE",
+        "/eodhd-demo",
+        "/folg",
+        "/innstillinger",
+    )
+
+    def test_punkt_3_demostripa_paa_hver_demoside(self, request):
+        """Punkt 3: ville feilet hvis en side fra demobasen manglet demostripa,
+        eller hvis stripa sa «Eksempeltall» (AK16)."""
+        k = request.getfixturevalue("klient")
+        for adresse in self.SIDENE:
+            side = _side(k, adresse)
+            stripa = side.split('<p class="eksempeltall">', 1)[1].split("</p>", 1)[0]
+            assert stripa.startswith(app_modul.EKSEMPELTALL_MERKE), adresse
+            assert "Eksempeltall" not in stripa, adresse
+
+    def test_punkt_3_ekte_uten_stripa(self, request):
+        """Punkt 3: ville feilet hvis en side fra den ekte basen hadde stripa."""
+        side = _side(request.getfixturevalue("ekte"), "/")
+        assert '<p class="eksempeltall">' not in side and app_modul.EKSEMPELTALL_MERKE not in side
+
+    def test_punkt_3_prd_sier_det_appen_sier(self):
+        """Punkt 3: ville feilet med «Eksempeltall» på hver demoside i FR-411 og
+        NFR-08, som appen ikke lenger sier etter 8.38."""
+        prd = (
+            ROT / "_bmad-output" / "planning-artifacts" / "prds" / "prd-G74-lund-osen-2026-09-20" / "prd.md"
+        ).read_text(encoding="utf-8")
+        fr_411 = prd.split("#### FR-411", 1)[1].split("\n#### ", 1)[0]
+        nfr_08 = prd.split("### NFR-08", 1)[1].split("\n### ", 1)[0]
+        for krav in (fr_411, nfr_08):
+            tekst = " ".join(krav.split())
+            assert "Eksempeltall" not in tekst
+            assert f"demostripa «{app_modul.EKSEMPELTALL_MERKE}»" in tekst
