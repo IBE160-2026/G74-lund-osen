@@ -1747,6 +1747,9 @@ header.stripe button.sideknapp[hidden] { display: none; }
 .omvisning-status { font-weight: 600; color: var(--dempet); white-space: nowrap; }
 .omvisning-innhold p.omvisning-gruppe { margin: 2px 0 0; font-size: 12px; font-weight: 700; line-height: 1.25; color: var(--blekk); }
 .omvisning-innhold p.omvisning-gruppe + .omvisning-rader { margin-bottom: 2px; }
+/* Story 8.38 (spørsmål 40): raden om «ikke målt ennå» ble lengre, så radene under
+   gruppene i steg 26 står tettere, og ringene ved 390 px står fortsatt over boksen (ECH4). */
+.omvisning-innhold p.omvisning-gruppe + .omvisning-rader .omvisning-rad { padding: 0; }
 /* Story 8.38 (AK47): små ruter med klassene fra børsometeret. */
 .omvisning-ruteskala { display: flex; flex-direction: column; gap: 3px; }
 .omvisning-ruteskala.storrelser { flex-direction: row; align-items: flex-end; gap: 4px; }
@@ -1855,6 +1858,21 @@ header.stripe button.sideknapp[hidden] { display: none; }
 .ki-oppsett .retningspille, .min-liste-linje .retningspille { height: 24px; padding: 0 8px; font-size: 12.5px; }
 .ki-oppsett .ki-merket { margin: 0 0 6px; color: var(--dempet); }
 .ki-oppsett .ki-slutt, .min-liste-linje .ki-slutt { display: block; }
+
+/* Story 8.38 (AK7, AK8, AK11, AK16): «Følg en aksje» og demostripa. Linja
+   under «Målt omsetning», merket som en knapp med forklaringen ved trykk og
+   mus over, «Vis alle» ved en tom liste, og demostripa på én linje fra
+   1280 px. */
+:where(.side-oversikt) .omsetningsfilter .omsetningslinje { flex-basis: 100%; margin: 6px 0 0; color: var(--dempet); font-size: 13.5px; }
+:where(.side-oversikt) button.utenformerke { font: inherit; font-size: 12.5px; font-weight: 600; background: none; cursor: pointer; }
+:where(.side-oversikt) button.utenformerke:focus-visible { outline: 3px solid var(--blekk); outline-offset: 2px; }
+.utenfor-forklart { max-width: min(360px, calc(100vw - 2rem)); padding: 12px 16px; border: 1px solid var(--strek-2); border-radius: 12px;
+                    background: var(--kort); color: var(--tekst); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18); }
+.utenfor-forklart p { margin: 0; }
+:where(.side-oversikt) p.ingen .vis-alle { margin-left: 8px; }
+@media (min-width: 1280px) { header.stripe .eksempeltall { white-space: nowrap; } }
+:where(.side-aksje) .grafdato { display: block; font-size: 0.75em; font-weight: 400; color: var(--dempet); }
+:where(.side-oversikt) p.hva-appen-gjoer { margin: 0.25rem 0 0.5rem; }
 
 /* Story 8.38 (AK46): linja «Ingen notater … ennå.» er ikke bredere enn
    teksten, så ringen rundt den i steg 20 ikke går under boksen. */

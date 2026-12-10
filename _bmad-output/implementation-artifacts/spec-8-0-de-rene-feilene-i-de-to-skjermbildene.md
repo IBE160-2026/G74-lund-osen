@@ -33,6 +33,7 @@ context:
 ## Beslutninger (godkjent 30.09 kl. 20:12)
 
 - **Datoen over tabellen er den eldste datoen blant radene som vises**, samme prinsipp som tidsstempelet i FR-101 («Hvor gamle dataene er»). Tester: radene i to rekkefølger gir samme dato, og når én rad har eldre dato enn de andre, vises den eldre. En mutant som bruker den nyeste datoen skal fanges.
+  *Endret 2026-12-09 (story 8.38, AK6, svar 3 07.12 kl. 16:14):* overskriften og linja under viser tabellens siste dag, og «Oppdatert …» i stripa bruker fortsatt den eldste. FR-101 i `prd.md` er rettet der den står, med en datert linje i `prd-endringslogg.md`.
 - **Fotnoten i `aksje.html`:** «Signalet bygger bare på kurs og volum. Børsmeldinger og kommende finansielle hendelser er ikke med i denne versjonen.» Docstringene i `app.py` og `aksjedetalj.py` sier grunnen: Euronext ga ikke tillatelse innen fristen, så plan B gjelder fra 28.09 (Epic 10 i `epics.md`), og KI-forklaringen kommer med Epic 10. Testen: fotnoten har ikke «under avklaring» og sier «kurs og volum».
 - **Spinen:** `tallformat.py` i mappetreet og i grafen, med kantene `signal --> tallformat` og `app --> tallformat`.
 

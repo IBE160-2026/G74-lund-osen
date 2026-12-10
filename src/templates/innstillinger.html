@@ -5,9 +5,13 @@
     ordrett fra utdraget. #}
 {% block tittel %}Innstillinger — OSE Signal{% endblock %}
 {% block side %}side-oversikt{% endblock %}
+{% from "_hjelp.html" import hjelpeknapp, hjelpevindu with context -%}
 {% block innhold %}
 <section class="innstillinger" aria-labelledby="innstillinger-tittel">
-  <h1 class="overskrift" id="innstillinger-tittel">Innstillinger</h1>
+  {#- Story 8.38 (AK14, del 1, spørsmål 6): «?» ved overskriften og
+      innledningen øverst; i demoen lages basen på nytt ved hver start. #}
+  <h1 class="overskrift" id="innstillinger-tittel">Innstillinger {{ hjelpeknapp("hjelp-innstillinger", "Hjelp: innstillinger") }}</h1>
+  <p class="innledning">Her slår du av og på hjelpen, KI-teksten og notatene. Valgene gjelder alle sidene og huskes på denne maskinen{% if eksempeltall %} til demoen startes på nytt{% endif %}.</p>
   {#- Gjennomgangen (ECH1): også en base, eller en demobase, fra før 0011. #}
   {% if not kan_lagres %}<p class="feil">Valgene kan ikke lagres i denne basen ennå. Kjør hentingen, eller lag demobasen på nytt, så har den tabellen for valgene.</p>{% endif %}
   <div class="valg" id="hjelp-valget">
@@ -20,7 +24,8 @@
     {#- Story 9.18 (HE5, gruppens svar 17.11 kl. 13:03–13:33): av tar også bort
         knappene for omvisningen, og teksten sier det. Story 8.37c: knappen
         heter «Omvisning» (_ramme.html). #}
-    <p>Faste forklaringer som vi har skrevet og sjekket: hva tallene, bokstavene og fargene betyr. Lik for alle aksjer hver dag, og uten KI. Av skjuler også knappen «Omvisning».</p>
+    {#- Story 8.38 (AK15, del 1). #}
+    <p>Spørsmålstegnene og knappen «Omvisning». Forklaringene er faste, skrevet og sjekket av oss, uten KI. Av skjuler dem.</p>
   </div>
   {#- Story 8.10b (utdraget 08.11 §4): «Vis KI-tekst», samme valg som
       bryteren ved hver KI-tekst (FR-601). #}
@@ -31,7 +36,10 @@
       <input type="hidden" name="til" value="{{ 'av' if ki_er_paa else 'paa' }}">
       <button type="submit" class="innstillingsbryter" role="switch" aria-checked="{{ 'true' if ki_er_paa else 'false' }}"{% if not kan_lagres %} disabled{% endif %}><span class="spor" aria-hidden="true"></span><span class="navn">Vis KI-tekst</span> <span class="verdi" aria-hidden="true">{{ 'På' if ki_er_paa else 'Av' }}</span></button>
     </form>
-    <p>Noen setninger om dagen og om hver aksje, skrevet av en språkmodell når kursene hentes. Merket «Laget av KI». Hver KI-tekst har også sin egen bryter.</p>
+    {#- Story 8.38 (AK15, spørsmål 5): bryteren ved hver tekst skriver det samme valget (/ki).
+        Gruppens svar 10.12 kl. 11:40 på spørsmål 43 (AKF9): i demoen er noen
+        tekster skrevet for hånd, og siden sier det. #}
+    <p>Korte tekster om dagen og om hver aksje, skrevet av en språkmodell ut fra appens tall og sjekket før de vises. Merket «Laget av KI». Av skjuler alle. Bryteren ved hver tekst er det samme valget.{% if eksempeltall %} I demoen er noen skrevet for hånd, og merket slik.{% endif %}</p>
   </div>
   {#- Story 8.21 (tillegget 10.11 kl. 14:44, punkt 1): «Notater», på fra
       start. Av skjuler notatene på aksjesidene og i Min liste, og sletter
@@ -39,15 +47,18 @@
   {#- Story 8.26 (tillegg 6): id-en er ankeret bryteren sender tilbake til. #}
   <div class="valg" id="notater-valget">
     {#- Story 8.24 (gruppens svar 10.11 kl. 22:59): uten «?», fordi
-        forklaringen står under bryteren, som ved Hjelp og KI-tekst. #}
+        forklaringen står under bryteren, som ved Hjelp og KI-tekst. Story
+        8.38: «?» står ved overskriften for hele siden (del 1). #}
     <h2>Notater</h2>
     <form method="post" action="/innstillinger">
       <input type="hidden" name="navn" value="vis_notater">
       <input type="hidden" name="til" value="{{ 'av' if valgene.vis_notater else 'paa' }}">
       <button type="submit" class="innstillingsbryter" role="switch" aria-checked="{{ 'true' if valgene.vis_notater else 'false' }}"{% if not notater_kan_lagres %} disabled{% endif %}><span class="spor" aria-hidden="true"></span><span class="navn">Vis notater</span> <span class="verdi" aria-hidden="true">{{ 'På' if valgene.vis_notater else 'Av' }}</span></button>
     </form>
-    <p>Dine egne notater på aksjesiden, samlet nederst i Min liste. Under hvert notat står hva aksjen og hovedindeksen gjorde etterpå, på kurs justert for utbytte. Appen sier aldri om noe var riktig. Av skjuler notatene, men sletter ingenting.</p>
+    {#- Story 8.38 (AK15, spørsmål 7): utbyttet står i docs/hjelp.md. #}
+    <p>Dine egne notater om aksjene, ett kort per aksje, med signalet den dagen og hva som skjedde etterpå. Samlet i «Mine notater». Appen sier aldri om noe var riktig. Av skjuler notatene, men sletter ingenting.</p>
   </div>
-  <p class="nederst">Valgene gjelder alle sidene og lagres på denne maskinen.</p>
+  {#- Story 8.38 (AK14): linja nederst er flyttet opp i innledningen. #}
+  {{ hjelpevindu("hjelp-innstillinger", "Innstillinger", [("", ["innstillinger"])]) }}
 </section>
 {% endblock %}

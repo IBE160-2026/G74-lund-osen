@@ -1160,7 +1160,8 @@ def _innhold(
                     ),
                     rad(
                         merke("ikke målt ennå", "ikke-maalt"),
-                        "måles når appen har kall til overs. Kan følges likevel.",
+                        # Story 8.38 (spørsmål 40, og S6/BL8 i gjennomgangen): merket kommer når aksjen følges.
+                        "måles når appen har kall til overs. Kan følges likevel, og merkes «Utenfor målingen» når den følges.",
                     ),
                 ),
                 # Svaret på S6 (ECH8, BL8, 10.12 kl. 00:05): med full liste finnes

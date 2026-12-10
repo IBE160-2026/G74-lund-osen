@@ -2,7 +2,7 @@
 title: "Endringslogg for PRD-en"
 status: aktiv
 created: 2026-11-12
-updated: 2026-12-10T15:34
+updated: 2026-12-10T15:35
 ---
 
 # Endringslogg for PRD-en
@@ -1916,3 +1916,18 @@ Linjene fra 8.26 (FR-108) og 3.7 (§4.6, FR-608) kom inn med main 13.11 og står
 *Endret 2026-12-09 (FR-109, story 8.38, AK41 og AK42, tillegg 2, gruppens gjennomgang 09.12 kl. 19:50–20:30, rådet anbefalte det):* omvisningen tegner knapper, merker, stjerner og brytere som i appen, og fast tekst ved et tall fra appen stemmer for hvert utfall. Setningen er lagt til i avsnittet «Omvisningen»; ingen tekst er tatt ut.
 
 *Endret 2026-12-09 (FR-607 og FR-706, story 8.38, AK33–AK37, del 3, gruppens svar 05.12 kl. 22:50 og 23:03 og 09.12 kl. 20:50, rådet anbefalte det):* KI-oppsettet. Avsnittet om delene og merkene er lagt til i FR-607; ingen tekst er tatt ut. Prompten, formene og kontrollen er uendret.
+
+*Endret 2026-12-09 (FR-101, story 8.38, AK6, svar 3 07.12 kl. 16:14):* overskriften og linja under viser tabellens siste dag, og «Oppdatert …» bruker fortsatt den eldste. Setningen i FR-101 er rettet der den står. Den gamle setningen:
+
+> Ukedagen i overskriften og datoen under den er den eldste dagen blant radene.
+
+*Endret 2026-12-09 (FR-109, FR-110, FR-411, FR-412 og FR-415, story 8.38, PR-en med tekstene, del 1 og 2 og tillegget kl. 21:10, gruppens svar 09.12 kl. 20:50, rådet anbefalte det):* «?» ved «Oppdatert» på alle seks sidene med ett vindu i tre avsnitt, «?» og innledningen øverst på Innstillinger, demostripa «Demoversjon: oppdiktede selskaper og kurser.», den gule boksen uten «Eksempeltall:», og på «Følg en aksje» linja under «Målt omsetning», forklaringen ved merket «Utenfor målingen», tallene på knappene og «Vis alle». Kravtekstene sier ikke ordlyden i disse tekstene, så ingenting i dem er endret.
+
+*Endret 2026-12-10 (FR-411 og NFR-08, story 8.38, PRD-sjekken punkt 3, gruppens svar 10.12 kl. 13:15):* demosidene sier ikke lenger «Eksempeltall», men har demostripa «Demoversjon: oppdiktede selskaper og kurser.» (spørsmål 15 og AK16 i 8.38). Linja over sa at kravtekstene ikke sier ordlyden, men FR-411 og NFR-08 krevde ordet «Eksempeltall» på hver demoside. Setningene er rettet der de står. Etter 8.38 står ordet bare som merket ved notatene i demoen (`_notat.html`). De gamle setningene:
+
+> Basen er merket som demobase, og hver side som viser den, sier «Eksempeltall» (NFR-08). Merket avgjøres av basen. En demobase vises derfor aldri uten merket, og en ekte base aldri med det.
+
+> Hver side fra demobasen har «Eksempeltall».
+
+> Oppdiktede tall merkes «Eksempeltall» på hver side der de vises.
+

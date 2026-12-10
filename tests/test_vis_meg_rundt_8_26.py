@@ -128,7 +128,8 @@ class TestFunnene:
         side = _side(request.getfixturevalue(versjon), "/")
         vinduer = side.count('class="hjelpevindu" popover>')
         assert vinduer > 0
-        assert side.count('<p class="lukkes">Lukk med «Lukk», Esc eller et nytt trykk på samme «?».</p>') == vinduer
+        # Story 8.38 (AK22): linja fra del 2.
+        assert side.count('<p class="lukkes">Lukk: trykk på samme ? igjen, eller på «Lukk» eller Esc.</p>') == vinduer
 
     def test_brikkene_staar_innenfor_ruta(self):
         """Ville feilet hvis feltet med de tre brikkene i «Slik leser du
@@ -315,7 +316,9 @@ class TestIngenKurserEnnaa:
         assert hvorfor.startswith("EODHD har ikke gitt kurser for aksjen.")
         k = request.getfixturevalue(versjon)
         vindu = _side(k, "/").split('id="hjelp-hentet"', 1)[1].split('<p class="lukkes">', 1)[0]
-        assert hvorfor in html.unescape(vindu)
+        # Story 8.38 (AK23, spørsmål 16): ett kort vindu ved «Oppdatert» på alle
+        # sidene; hvorfor står på aksjesiden og i docs/hjelp.md.
+        assert ht.hjelpetekster()["ingen_kurser"].tekst in html.unescape(vindu)
         if versjon == "klient_uten_kurser":
             assert hvorfor in html.unescape(_side(k, "/aksje/MTFJ"))
 
@@ -365,7 +368,7 @@ class TestIngenKurserEnnaa:
         gjelder en aksje uten kurser."""
         tekst = ht.hjelpetekster()["ukjent"].tekst
         assert "eller aksjen har ingen kurser ennå" in tekst
-        assert ht.hjelpetekster()["uten_data"].tittel == "Ingen kurser ennå:"
+        assert ht.hjelpetekster()["ingen_kurser"].tittel == "Ingen kurser ennå:"
 
 
 # --- 3) Tillegg 1: fotnoten og de løse tekstene -----------------------------
@@ -1187,7 +1190,7 @@ class TestEksempelboksenBorte:
             )
         side = _side(ekte, "/")
         melding = side.split('<p class="venter-melding" role="status">', 1)[1].split("</p>", 1)[0]
-        assert melding == "1 endring i lista tas i bruk ved hentingen etter kl. 22."
+        assert melding == "1 endring i lista venter på hentingen etter kl. 22."
 
 
 # Tillegg 18, steg 3 (gruppens svar 11.11 kl. 22:13): stegene om styrken og
@@ -1543,9 +1546,10 @@ class TestUtenKurserEtterSvaret:
         setninger (8.0c). Likt i demoen og i den ekte versjonen."""
         k = request.getfixturevalue(versjon)
         vindu = html.unescape(_side(k, "/").split('id="hjelp-hentet"', 1)[1].split('<p class="lukkes">', 1)[0])
-        assert "<strong>Ingen kurser ennå:</strong> EODHD har ikke gitt kurser for aksjen." in vindu
+        # Story 8.38 (AK23): det tredje avsnittet i vinduet ved «Oppdatert».
+        assert "<strong>Ingen kurser ennå:</strong> appen har ikke fått kurser for aksjen." in vindu
         assert "Uten data" not in vindu
-        tekst = ht.hjelpetekster()["uten_data"].tekst
+        tekst = ht.hjelpetekster()["ingen_kurser"].tekst
         assert len(re.findall(r"[.!?](?:\s|$)", tekst)) <= 3, tekst
 
     def test_linja_om_matfjord_i_demoen_er_borte(self, klient):
@@ -1560,7 +1564,8 @@ class TestUtenKurserEtterSvaret:
         lagt til og venter på hentingen» som grunn."""
         hjelpen = (ROT / "docs" / "hjelp.md").read_text(encoding="utf-8")
         assert "fordi den nettopp er lagt til og venter på hentingen om kvelden" not in hjelpen
-        assert "«?» ved «Oppdatert» sier hvorfor: EODHD har ikke gitt kurser for aksjen." in hjelpen
+        # Story 8.38 (AK23): hvorfor står i docs/hjelp.md, med det vinduet sier.
+        assert "hva «Ingen kurser ennå» betyr: appen har ikke fått kurser for aksjen fra EODHD." in hjelpen
         assert "slutter appen å følge en aksje du har valgt selv" in hjelpen
 
 
@@ -1653,10 +1658,12 @@ class TestReadmenSierAtV1ErFerdig:
         assert _tabellraden("Endringer i lista") == [
             "Endringer i lista",
             "Tas ikke i bruk, fordi demoen ikke henter",
-            "Tas i bruk ved hentingen etter kl. 22",
+            # Story 8.38 (AK20): som den gule boksen.
+            "Venter på hentingen etter kl. 22",
         ]
         index = (ROT / "src" / "templates" / "index.html").read_text(encoding="utf-8")
-        assert "Demoen henter ikke, så {{" in index and "ikke i bruk her." in index
+        # Story 8.38 (AK20): «(Demoen henter ikke.)» til slutt i den gule boksen.
+        assert "(Demoen henter ikke.)" in index
 
     def test_ingen_linje_sier_under_utvikling(self):
         """Ville feilet hvis README-en noe sted sa at appen eller prosjektet er
@@ -1717,7 +1724,7 @@ class TestTabellenOmForskjellene:
         """Ville feilet hvis raden sa at demoen tar endringer i bruk."""
         _, demoen, ekte = _tabellraden("Endringer i lista")
         assert demoen == "Tas ikke i bruk, fordi demoen ikke henter"
-        assert ekte == "Tas i bruk ved hentingen etter kl. 22"
+        assert ekte == "Venter på hentingen etter kl. 22"
 
     def test_notatene(self):
         """Ville feilet hvis startskriptene ikke lenger lagde demobasen på

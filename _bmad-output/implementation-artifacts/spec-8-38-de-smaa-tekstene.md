@@ -2,7 +2,7 @@
 title: 'Story 8.38: De små tekstene'
 type: 'feature'
 created: '2026-12-09'
-updated: '2026-12-10T00:44'
+updated: '2026-12-10T01:30'
 status: 'draft'
 route: 'dispatch'
 baseline_commit: '796daf9e'
@@ -1238,6 +1238,7 @@ står i tabellen under «Tillegg 2»; de lave der bygges med forslaget.
     følges.» *Alternativ:* lista viser også merket «Utenfor målingen» ved
     «ikke målt ennå», som resten av appen (kode i `folg.html` og
     `Foelgbar.utenfor`, og VG5-testene).
+    *Svar 09.12 kl. 22:47 (gruppen, rådet anbefalte det):* som foreslått.
 41. **«forrige dag med kurs» og «børsdagen før» (lav; AK56).** Begge regnes
     av `endring_i_prosent` fra raden før i serien. *Forslag:* «fra forrige dag
     med kurs» i begge, fordi det er det koden gjør når en aksje mangler kurs en
@@ -1249,6 +1250,7 @@ står i tabellen under «Tillegg 2»; de lave der bygges med forslaget.
     *Forslag:* «Positiv har vært vanligere enn negativ i perioder der kursene
     steg, fordi en trend kan vare i uker.» *Alternativ:* forslaget fra
     tillegget ordrett.
+    *Svar 09.12 kl. 22:47 (gruppen, rådet anbefalte det):* som foreslått.
 
 ## Til gruppen før flettingen
 

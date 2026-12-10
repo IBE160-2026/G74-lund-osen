@@ -28,6 +28,10 @@ OSLO = ZoneInfo("Europe/Oslo")
 EODHD = "EODHD har ikke gitt kurser for aksjen."
 SLUTTER = "slutter appen å følge en aksje du har valgt selv"
 HENTET = "Hentet. Står i tabellen over."
+# Story 8.38 (AK23, spørsmål 16): ett vindu ved «Oppdatert» på alle sidene, med
+# én tekst om «Ingen kurser ennå» som ikke sier at EODHD ikke ga kurser.
+INGEN_KURSER = "Ingen kurser ennå: appen har ikke fått kurser for aksjen."
+TATT_INN = "En aksje som nettopp er tatt inn, får dem ved en senere henting."
 
 
 def kl(maaned: int, dag: int, time_: int, minutt: int = 0) -> datetime:
@@ -277,7 +281,7 @@ class TestSidene:
         assert svar.status_code == 200
         side = _synlig(svar.data.decode("utf-8"))
         assert EODHD not in side and SLUTTER not in side
-        assert "kursene er ikke hentet ennå" in side
+        assert TATT_INN in _synlig(side)
 
     def test_siden_for_aksjen_sier_naar_kursene_kommer(self, tatt_inn, monkeypatch):
         """Ville feilet hvis siden for aksjen ikke sa at den er tatt inn, og
@@ -301,8 +305,13 @@ class TestSidene:
         klient = _klient(monkeypatch, ga_ingen, kl(9, 22, 23))
         side = klient.get(adresse).data.decode("utf-8")
         tekst = _synlig(side)
-        assert EODHD in tekst and SLUTTER in tekst
-        assert "kursene er ikke hentet ennå" not in tekst and "Tatt inn." not in tekst
+        # Story 8.38 (AK23): vinduet ved «Oppdatert» er det samme overalt;
+        # aksjesiden sier fortsatt at EODHD ikke ga kurser.
+        if adresse == "/":
+            assert INGEN_KURSER in tekst and EODHD not in tekst
+        else:
+            assert EODHD in tekst
+        assert "Tatt inn." not in tekst
         if adresse == "/":
             assert HENTET in _egne(side)
 
@@ -313,7 +322,7 @@ class TestSidene:
         kjoer_23(raa, base, OEYEBLIKK_22_09)
         klient = _klient(monkeypatch, base, kl(9, 22, 23))
         tekst = _synlig(klient.get("/").data.decode("utf-8"))
-        assert EODHD in tekst and "kursene er ikke hentet ennå" not in tekst
+        assert INGEN_KURSER in tekst and EODHD not in tekst
 
 
 @pytest.fixture
@@ -348,7 +357,7 @@ def test_blandet_viser_begge_tekstene(blandet, monkeypatch):
     klient = _klient(monkeypatch, blandet, kl(9, 22, 23))
     side = klient.get("/").data.decode("utf-8")
     tekst = _synlig(side)
-    assert EODHD in tekst and "kursene er ikke hentet ennå" in tekst
+    assert INGEN_KURSER in tekst and TATT_INN in tekst
     egne = _egne(side)
     assert egne.count("Tatt inn. Kursene kommer ved hentingen i morgen etter kl. 22.") == 1
     assert egne.count(HENTET) == 1

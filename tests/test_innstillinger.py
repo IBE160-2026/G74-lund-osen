@@ -71,21 +71,22 @@ class TestSiden:
         side = klient.get("/innstillinger").data.decode("utf-8")
         # Gjennomgangen (VG7): hele teksten, ordrett fra utdraget §4.
         assert "<h2>Hjelp</h2>" in side and "Vis hjelp" in side
+        # Story 8.38 (AK14, AK15): tekstene fra del 1, og innledningen øverst.
         assert (
-            "Faste forklaringer som vi har skrevet og sjekket: hva tallene, bokstavene og fargene betyr. "
-            "Lik for alle aksjer hver dag, og uten KI." in side
+            "Spørsmålstegnene og knappen «Omvisning». Forklaringene er faste, skrevet og sjekket av oss, uten KI. "
+            "Av skjuler dem." in side
         )
-        assert "Valgene gjelder alle sidene og lagres på denne maskinen." in side
+        assert "Valgene gjelder alle sidene og huskes på denne maskinen" in side
 
     def test_teksten_sier_at_av_ogsaa_skjuler_omvisningen(self, klient):
         """Story 9.18 (HE5, gruppens svar 17.11 kl. 13:03–13:33): ville feilet
         hvis teksten under «Vis hjelp» bare nevnte forklaringene, når av også
         tar bort knappen for omvisningen. Story 8.37c: knappen heter
         «Omvisning», og omvisningen har ikke lenger et steg om «Hjelp»."""
-        setningen = "Av skjuler også knappen «Omvisning»."
+        # Story 8.38 (AK15): «Spørsmålstegnene og knappen «Omvisning». … Av skjuler dem.»
         side = klient.get("/innstillinger").data.decode("utf-8")
         valget = side.split('id="hjelp-valget"', 1)[1].split("</div>", 1)[0]
-        assert f"og uten KI. {setningen}</p>" in valget
+        assert "Spørsmålstegnene og knappen «Omvisning»." in valget and "Av skjuler dem.</p>" in valget
 
     def test_vis_hjelp_av_tar_bort_hjelpen_paa_alle_sidene(self, klient):
         """Ville feilet hvis en side viste «?» med hjelpen av, eller valget

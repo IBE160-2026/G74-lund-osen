@@ -430,7 +430,11 @@ def test_webserveren_importerer_ingen_modell_heller_ikke_under_en_forespoersel(t
     kode = (
         "import sys, pathlib; sys.path.insert(0, sys.argv[1]); import lagring_sqlite; "
         "lagring_sqlite.BASE_STI = pathlib.Path(sys.argv[2]) / 'db' / 'ose.db'; import app; "
-        "app.app.config['TESTING'] = True; app.app.test_client().get('/aksje/EQNR'); "
+        "app.app.config['TESTING'] = True; k = app.app.test_client(); k.get('/aksje/EQNR'); "
+        # Svaret på S1 (BL1, 10.12 kl. 00:05): også en side som viser hjelpen, så
+        # context-prosessoren for hjelpetekstene kjører.
+        "assert k.get('/innstillinger').status_code == 200; "
+        "print(sorted(m for m in sys.modules if m in ('fetch_prices', 'omsetning'))); "
         # Story 8.38 (AK33-AK37): KI-oppsettet og formene det leser, er ikke
         # modellfiler og importerer ingen modell (test_webserveren_importerer_ingen_modell).
         "print(sorted(m for m in sys.modules if m.startswith('ki_') "
@@ -439,7 +443,8 @@ def test_webserveren_importerer_ingen_modell_heller_ikke_under_en_forespoersel(t
     ut = subprocess.run(
         [sys.executable, "-c", kode, str(src), str(tmp_path)], capture_output=True, text=True, check=True
     )
-    assert ut.stdout.strip().splitlines()[-1] == "[]"
+    linjene = ut.stdout.strip().splitlines()
+    assert linjene[-1] == "[]" and linjene[-2] == "[]", linjene
 
 
 DAGEN = "Ingen KI-tekst for denne dagen: KI var slått av, eller modellen svarte ikke da hentingen gikk."

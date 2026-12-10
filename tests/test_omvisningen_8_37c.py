@@ -361,8 +361,9 @@ ORDRETT = {
         "Ved navnet og omsetningen",
         # Gruppens svar 10.12 kl. 11:40 på spørsmål 46 (BL11) og kl. 15:36.
         "Utenfor målingen handles lite. Kan følges, men grensene i sjekkene er satt ut fra aksjer som handles mer.",
-        "ikke målt ennå måles når appen har kall til overs. Kan følges likevel.",
-        # Svaret på S6: demoen har full liste, så raden «Venter på henting» står ikke.
+        "ikke målt ennå måles når appen har kall til overs. Kan følges likevel, og merkes «Utenfor målingen» når den følges.",
+        # Svaret på S6: demoen har full liste, så gruppen «Etter et trykk …» og raden
+        # «Venter på henting» står ikke.
     ],
     29: [
         "Vis hjelp: viser ? og knappen Omvisning",
@@ -756,7 +757,8 @@ class TestKnappen:
 
     def test_innstillinger_nevner_omvisning(self, klient):
         side = klient.get("/innstillinger").data.decode("utf-8")
-        assert "Av skjuler også knappen «Omvisning».</p>" in side
+        # Story 8.38 (AK15): «Spørsmålstegnene og knappen «Omvisning». … Av skjuler dem.»
+        assert "Spørsmålstegnene og knappen «Omvisning»." in side
 
 
 # --- Navnet på boksen ------------------------------------------------------------

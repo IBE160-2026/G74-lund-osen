@@ -200,7 +200,7 @@ KONTROLLENE = [
         "folg",
         "/folg",
         ".omsetningsfilter label.valgbrikke:nth-of-type(2)",
-        r'<label class="valgbrikke"><input type="radio" name="omsetning" value="over"',
+        r'<label class="valgbrikke"[^>]*><input type="radio" name="omsetning" value="over"',
     ),
     (
         29,
@@ -430,7 +430,9 @@ class TestStegene:
         if full:
             assert "Lista er full taket er 18. Fjern eller bytt ut en først." in t
         assert "handles lite. Kan følges, men grensene i sjekkene er satt ut fra aksjer som handles mer." in t
-        assert "måles når appen har kall til overs. Kan følges likevel." in t
+        assert (
+            "måles når appen har kall til overs. Kan følges likevel, og merkes «Utenfor målingen» når den følges." in t
+        )
         # Svaret på S6: med full liste står ikke raden «Venter på henting».
         if not full:
             assert ("demoen henter ikke" in t) == demo

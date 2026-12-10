@@ -1,3 +1,4 @@
+{% from "_hjelp.html" import hjelpeknapp, hjelpevindu with context -%}
 {#- Story 8.0d, PR 1: den felles rammen for alle sidene, etter designregler
     §5. Skriften ligger i appen (§1), og ingenting hentes fra nettet. Stripa
     har ingen knapp, lenke eller ikon til en side som ikke finnes
@@ -84,15 +85,17 @@
         {#- Story 8.19 (U60): når nye kurser tidligst kan hentes, bare i den ekte versjonen, fordi demoen ikke henter.
             Spørsmål 10: regnet av den siste kursdagen i basen (kursdag_felles), ikke av tidspunktet. #}
         {%- if not eksempeltall and kursdag_felles %}{% set neste = kursdag_felles|neste_henting %}{% if neste %}<span class="neste-henting" id="neste-henting"> · {{ neste }}</span>{% endif %}{% endif %}</span>
-      {#- PR 2: «?» ved tidspunktet, på sidene som har vinduet. #}
-      {% block oppdatert_hjelp %}{% endblock %}
+      {#- Story 8.38 (AK17, spørsmål 16): «?» ved tidspunktet på alle seks
+          sidene, med samme vindu (under). #}
+      {{ hjelpeknapp("hjelp-hentet", "Hjelp: oppdatert") }}
     </div>
     {% endif %}
     {% if eksempeltall %}
     <div class="rad demo">
       {#- Story 8.26 (ønsket 11.11 kl. 17:53): lenken ut av appen åpnes i en
           ny fane, som lenken til investorsiden, så demoen står åpen. #}
-      <p class="eksempeltall">Demoversjon. {{ eksempeltall_merke }} Ekte kurser trenger en gratis nøkkel fra EODHD: se <a href="{{ ekte_versjonen_url }}" target="_blank" rel="noreferrer">Den ekte versjonen<span class="pil" aria-hidden="true"> ↗</span><span class="skjult"> (åpnes i en ny fane)</span></a>.</p>
+      {#- Story 8.38 (AK16, del 1): på én linje fra 1280 px (stil.css). #}
+      <p class="eksempeltall">{{ eksempeltall_merke }} Ekte kurser trenger en gratis nøkkel fra EODHD: <a href="{{ ekte_versjonen_url }}" target="_blank" rel="noreferrer">Den ekte versjonen<span class="pil" aria-hidden="true"> ↗</span><span class="skjult"> (åpnes i en ny fane)</span></a>.</p>
     </div>
     {% endif %}
     {#- Story 8.25 og 8.37c: stegene i omvisningen, som skriptet leser. Ikke
@@ -106,6 +109,8 @@
   <main>
     {% block innhold %}{% endblock %}
   </main>
+  {#- Story 8.38 (AK17, AK23): vinduet ved «Oppdatert», likt på alle sidene. #}
+  {% if hentet %}{{ hjelpevindu("hjelp-hentet", "Oppdatert", [("", ["oppdatert", "neste_henting", "ingen_kurser"])]) }}{% endif %}
 
   {#- Story 8.27: panelet for «Mine notater». Skjult til skriptet åpner det
       fra 1056 px. Innholdet står i en <template>, som ikke vises og ikke

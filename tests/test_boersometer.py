@@ -920,7 +920,9 @@ class TestSvaretKl0924:
         tekster = hjelpetekster(STANDARD)
         # Story 8.20b: teksten om rammen står i docs/hjelp.md.
         assert "også når du velger en annen dag" in _avsnittet()
-        assert "lenke til aksjesiden" in tekster["uten_data"].tekst
+        # Story 8.38 (AK23): vinduet ved «Oppdatert» har «Ingen kurser ennå» kort;
+        # raden og lenken står i docs/hjelp.md.
+        assert "Ingen kurser ennå:" == tekster["ingen_kurser"].tittel
         hjelp = (Path(__file__).resolve().parents[1] / "docs" / "hjelp.md").read_text(encoding="utf-8")
         assert "også en dag uten vurdering" in hjelp
         assert "For en aksje uten kurser sier aksjesiden at det ikke finnes kurser ennå" in hjelp

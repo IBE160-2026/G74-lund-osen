@@ -1257,6 +1257,16 @@ if (typeof module === "object" && module.exports) {
     if (antall) antall.textContent = String(vist);
     if (filtrert) filtrert.textContent = String(iFilteret);
     if (ingen) ingen.hidden = vist > 0;
+    // Story 8.38 (AK10): grunnen til at lista er tom. En knapp under «Målt
+    // omsetning» med 0 har sin egen grunn, ellers står teksten fra før.
+    const grunn = ingen ? ingen.querySelector(".grunn") : null;
+    if (grunn) {
+      const valgtOmsetning = skjema.querySelector("input[name=omsetning]:checked");
+      const merke = valgtOmsetning ? valgtOmsetning.closest("label") : null;
+      const tom = omsetning && merke && merke.dataset.antall === "0";
+      const noekkel = "grunn" + omsetning.charAt(0).toUpperCase() + omsetning.slice(1);
+      grunn.textContent = (tom && ingen.dataset[noekkel]) || ingen.dataset.ingen;
+    }
     if (ordnet) ordnet.hidden = sortering !== "omsatt";
     if (tittel) {
       const liste = bransjer.length > 1 ? bransjer.slice(0, -1).join(", ") + " og " + bransjer[bransjer.length - 1] : bransjer[0];

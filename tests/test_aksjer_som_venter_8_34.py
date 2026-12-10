@@ -1050,8 +1050,9 @@ class TestSvarene0712:
         assert f'<a href="/aksje/DNB">{navn}</a>' in _raden(_side(klient), "DNB")
         side = _side(klient, "/aksje/DNB")
         assert _linja_om_at_aksjen_venter(side) == (
-            f"Venter på henting: {navn} følges på nytt, og siden viser kursene som ble hentet sist, "
-            "til nye kommer ved neste henting, tidligst i kveld etter kl. 22."
+            # Story 8.38 (AK5): tre korte setninger.
+            f"Venter på henting: {navn} følges på nytt. Kursene under er fra sist de ble hentet. "
+            "Nye kommer ved neste henting, tidligst i kveld etter kl. 22."
         )
         assert side.index("venter-linje") < side.index('<div class="merkene">')
         assert '<svg class="graf' in side
@@ -1077,8 +1078,8 @@ class TestSvarene0712:
             (symbol, navn, sektor),
         )
         assert _linja_om_at_aksjen_venter(_side(demoklient, f"/aksje/{symbol}")) == (
-            f"Venter på henting: {navn} følges på nytt, og siden viser kursene som ble hentet sist, "
-            "fordi demoen ikke henter nye."
+            # Story 8.38 (AK5, spørsmål 25).
+            f"Venter på henting: {navn} følges på nytt. Kursene under er fra sist de ble hentet. (Demoen henter ikke.)"
         )
 
     def test_teksten_om_full_liste_nevner_bytt_ut_i_min_liste(self, klient):

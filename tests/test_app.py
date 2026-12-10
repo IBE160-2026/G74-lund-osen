@@ -2269,11 +2269,16 @@ class TestStory80eTekst:
         """Svar 4. Ville feilet med «Hos 1 aksjer»."""
         _lagret("KOG", 0.0, 1, 1, 0)
         _lagret("EQNR", 0.0, 0, 0, 0)
+        # Story 8.38 (AK12, U134): den første setningen står rett under overskriften.
+        synlig = _synlig(klient.get("/").data.decode("utf-8"))
         assert (
             "OSE Signal er et regelbasert signal for aksjer på Oslo Børs: 3 faste sjekker "
-            "måler kurs og volum mot aksjens egen historikk. Hos 1 aksje slo minst 2 av 3 ut. "
-            "Det viser hvor du kan se nærmere, ikke hva du bør kjøpe eller selge."
-        ) in _synlig(klient.get("/").data.decode("utf-8"))
+            "måler kurs og volum mot aksjens egen historikk."
+        ) in synlig
+        assert (
+            "Hos 1 aksje slo minst 2 av 3 ut. Signalet viser hvor du kan se nærmere, ikke hva du bør kjøpe eller selge."
+            in synlig
+        )
 
     def test_innledningen_med_flere_og_terskelen_fra_parametre(self, klient, monkeypatch):
         import dataclasses
@@ -3656,7 +3661,10 @@ class TestPeriodeneIKursgrafen:
         assert '<p class="dagen">' not in html
         # Story 8.20a (del B): dagen står i feltet, og knappen heter «Vis dagen».
         assert _valgt(html) == ["Vis dagen"] and 'required value="2026-10-01"' in html
-        assert '<h2 id="kursgrafen">Kursutvikling, 6 måneder fram til torsdag 01.10 ' in html
+        # Story 8.38 (AK13, U147): datoen står i en egen linje.
+        assert (
+            '<h2 id="kursgrafen">Kursutvikling, 6 måneder fram til<span class="grafdato"> torsdag 01.10</span>' in html
+        )
         # Story 8.20a (del C, U89): datoen i en lapp øverst på streken, uten punktet.
         assert 'class="dagstrek"' in html and 'class="daglapp"' in html and 'class="dagpunkt"' not in html
         assert _foerste_og_siste_dag(html) == "01.04 til 01.10"

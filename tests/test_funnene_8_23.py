@@ -364,8 +364,8 @@ class TestEndringerSomVenter:
         for sti in ("/", "/min-liste"):
             html = _html(klient, sti)
             melding = html.split('<p class="venter-melding" role="status">', 1)[1].split("</p>", 1)[0]
-            assert melding.startswith("Eksempeltall: 1 endring i lista tas i bruk ved hentingen etter kl. 22."), sti
-            assert "Demoen henter ikke, så den tas ikke i bruk her." in melding
+            # Story 8.38 (AK20): det samme i begge versjoner, og «(Demoen henter ikke.)».
+            assert melding == "1 endring i lista venter på hentingen etter kl. 22. (Demoen henter ikke.)", sti
             assert html.index("venter-melding") < html.index('class="tabellboks"')
 
     def test_to_endringer(self, klient):
@@ -378,10 +378,7 @@ class TestEndringerSomVenter:
                     (symbol,),
                 )
         melding = _html(klient, "/").split('<p class="venter-melding" role="status">', 1)[1].split("</p>", 1)[0]
-        assert melding == (
-            "Eksempeltall: 2 endringer i lista tas i bruk ved hentingen etter kl. 22. "
-            "Demoen henter ikke, så de tas ikke i bruk her."
-        )
+        assert melding == ("2 endringer i lista venter på hentingen etter kl. 22. (Demoen henter ikke.)")
 
 
 class TestTreAvTreDetSisteAaret:

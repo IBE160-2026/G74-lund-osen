@@ -563,7 +563,8 @@ def _aapne_basen() -> None:
 
 # Story 8.0c: merket staar ett sted, ikke kopiert i tre maler, og demoen
 # sier «Demoversjon.» foran det (tillegget 11.10).
-EKSEMPELTALL_MERKE = "Eksempeltall: oppdiktede selskaper og kurser, ikke data fra Oslo Børs."
+# Story 8.38 (AK16, spørsmål 15): demostripa, uten ordet «Eksempeltall».
+EKSEMPELTALL_MERKE = "Demoversjon: oppdiktede selskaper og kurser."
 # Story 3.3i (U51): demolinja lenker til stegene for den ekte versjonen i
 # README-en paa GitHub. Den staar bare i demoen, i samme blokk som merket.
 EKTE_VERSJONEN_URL = "https://github.com/IBE160-2026/G74-lund-osen#den-ekte-versjonen"
@@ -1372,14 +1373,10 @@ def _tabellsiden(aktiv: str):
     annen_dag_valgt = not i_lista and valg is not None and valg.periode == VELG
     alle_uten_data = [*rader_uten_data(poster), *([] if annen_dag_valgt else venter)]
     mangler = alle_uten_data
-    # Story 9.28 (AA1 i 9.27): «?» ved «Oppdatert» sier ikke at EODHD ikke ga
-    # kurser når aksjene uten kurser bare er tatt inn. Er noen av dem
-    # forsøkt hentet, eller ingen er uten kurser, står teksten som før.
+    # Story 8.38 (AK23, spørsmål 16): vinduet ved «Oppdatert» er det samme på
+    # alle sidene, med én tekst om «Ingen kurser ennå» for en aksje EODHD ikke
+    # ga kurser for og en som bare er tatt inn (9.28, AA1 i 9.27).
     uten = {rad.aksje.symbol for rad in rader_uten_data(poster)}
-    bare_tatt_inn = uten & set(_tatt_inn_uten_kurser())
-    uten_kurser_hjelp = [] if uten and uten == bare_tatt_inn else ["uten_data"]
-    if bare_tatt_inn:
-        uten_kurser_hjelp.append("tatt_inn_uten_kurser")
     # Gjennomgangen (BH8, ECH2): antallet er de merkede som har en rad i
     # tabellen, saa knappen og tabellen sier det samme. Story 8.2a, b: ogsaa
     # en merket aksje uten kurser, som naa har en rad.
@@ -1486,7 +1483,6 @@ def _tabellsiden(aktiv: str):
         # Gruppens svar 03.11 kl. 14:28: en rad med eldre dag viser datoen sin.
         egne_dager=egne_dager(rader, siste_dagen),
         mangler=mangler,
-        uten_kurser_hjelp=uten_kurser_hjelp,
         # Antallet rader i tabellen: aksjene i lista, også de uten kurser
         # (8.2a, b), og aksjene som venter (8.26, tillegg 3). Det står på
         # knappen «Alle» og i forklaringslinja («Tabellen har N aksjer.»). Story
@@ -3293,6 +3289,26 @@ def _samme_side() -> None:
 INGEN_BRANSJE = "Aksjen har ingen bransje i lista over Oslo Børs, så den kan ikke følges."
 
 
+# Story 8.38 (AK10): hvorfor lista på «Følg en aksje» er tom. Teksten for en
+# knapp med 0, og ellers den fra før.
+INGEN_TREFF = "Ingen aksjer passer med søket og filteret."
+
+
+def tomme_grunner(grense: float | None = None) -> dict[str, str]:
+    g = f"{valg.GRENSE_MNOK if grense is None else grense:.0f}"
+    return {
+        ferdige_lister.IKKE_MAALT: "Alle aksjene er målt, så ingen står under «Ikke målt ennå».",
+        ferdige_lister.OVER: f"Ingen av aksjene er målt over {g} MNOK, så ingen står under «Over {g} MNOK».",
+        ferdige_lister.UNDER: f"Ingen av aksjene er målt under {g} MNOK, så ingen står under «Under {g} MNOK (kan følges)».",
+    }
+
+
+def _tom_grunn(valgt_omsetning: str, per_omsetning: Counter) -> str:
+    if valgt_omsetning and not per_omsetning.get(valgt_omsetning):
+        return tomme_grunner()[valgt_omsetning]
+    return INGEN_TREFF
+
+
 @app.route("/folg")
 def folg_side():
     """«Følg en aksje» og «Bytt ut» - story 2.12, utdraget §1 og §2. En side
@@ -3347,12 +3363,12 @@ def folg_side():
         + ([(FRA, g.fra_folg)] if g.fra_folg else [])
     )
     valgt_omsetning = request.args.get("omsetning") or ""
-    if valgt_omsetning not in {v for v, _ in ferdige_lister.OMSETNINGSFILTER}:
+    if valgt_omsetning not in {v for v, _ in ferdige_lister.omsetningsfilter()}:
         valgt_omsetning = ""
     valgt_sortering = request.args.get("sorter") or ""
     if valgt_sortering not in {v for v, _ in ferdige_lister.SORTERINGER}:
         valgt_sortering = ferdige_lister.OMSATT
-    alle, rader, treff, filtrert, per_bransje = [], [], set(), set(), Counter()
+    alle, rader, treff, filtrert, per_bransje, per_omsetning = [], [], set(), set(), Counter(), Counter()
     if valgt is None:
         opptatt = set(i_lista) | {o.symbol for o in lager.ventende() if o.handling == valg.FOLG}
         alle = ferdige_lister.foelgbare(g.tilkobling, opptatt, medianene)
@@ -3363,6 +3379,9 @@ def folg_side():
         filtrert = {a.kode for a in ferdige_lister.filtrer(alle, "", valgte_bransjer, valgt_omsetning)}
         treff = {a.kode for a in ferdige_lister.filtrer(alle, sok, valgte_bransjer, valgt_omsetning)}
         per_bransje = Counter(a.bransje for a in alle)
+        # Story 8.38 (AK10, spørsmål 22): tallene på knappene under «Målt
+        # omsetning» teller alle som kan følges, som bransjene.
+        per_omsetning = Counter(ferdige_lister.omsetningsgruppe(a) for a in alle)
     # Gjennomgangen (ECH11): en aksje som alt er i lista, eller venter, kan
     # ikke følges, og siden sier det før skjemaet sendes.
     alt_fulgt = valgt is not None and (
@@ -3374,6 +3393,15 @@ def folg_side():
     # Story 8.41 (svaret 08.12 kl. 17:44, spørsmål 7): knappen som er fylt, og
     # lenkene tilbake, foelger hvor man kom fra.
     tilbake_navn, tilbake_adresse, aktiv = _folg_tilbake(kom, gammel is not None)
+    # Story 8.38 (AK31, S1 fra 8.41): lenken til aksjesiden tar med det «Følg
+    # en aksje» kom fra, gjennom aksjelenke.
+    g.fra_aksje = g.fra_folg
+    # Story 8.38 (AK11, spørsmål 23): «Vis alle» nullstiller søket og filtrene,
+    # og beholder sorteringen, et bytte og hvor man kom fra.
+    vis_alle = urlencode(
+        [(k, v) for k, v in (("sorter", request.args.get("sorter") or ""), ("bytt", bytt or "")) if v]
+        + ([(FRA, g.fra_folg)] if g.fra_folg else [])
+    )
     return render_template(
         "folg.html",
         aktiv=aktiv,
@@ -3398,7 +3426,14 @@ def folg_side():
         omsatt=ferdige_lister.OMSATT,
         valgt_omsetning=valgt_omsetning,
         bransjene=valg.BRANSJENE,
-        omsetningsfilter=ferdige_lister.OMSETNINGSFILTER,
+        omsetningsfilter=ferdige_lister.omsetningsfilter(),
+        per_omsetning=per_omsetning,
+        omsetningslinje=valg.omsetningslinje(),
+        utenfor_forklart=valg.UTENFOR_FORKLART,
+        vis_alle="/folg" + (f"?{vis_alle}" if vis_alle else ""),
+        tom_grunn=_tom_grunn(valgt_omsetning, per_omsetning),
+        tomme_grunner=tomme_grunner(),
+        ingen_treff=INGEN_TREFF,
         alt_fulgt=alt_fulgt,
         bransje=bransje,
         mill=1_000_000,
