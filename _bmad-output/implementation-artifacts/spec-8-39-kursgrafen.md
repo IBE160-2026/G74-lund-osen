@@ -2,7 +2,7 @@
 title: 'Story 8.39: Kursgrafen, graftittelen og Børsometeret'
 type: 'feature'
 created: '2026-12-10'
-updated: '2026-12-10T19:18'
+updated: '2026-12-10T19:59'
 status: 'draft'
 route: 'dispatch'
 baseline_commit: '13408622'
@@ -508,6 +508,10 @@ står det som middels.
    utbytte. *Alternativ (D):* bruk `eksdato`-tabellen: den har bare den kommende
    datoen per aksje, ingen historikk, og webserveren leser den ikke. B og D
    anbefales ikke.
+   *Svar 10.12 kl. 20:00 (gruppen, rådet anbefalte det):* «8.39 bygges uten U.
+   Streken står, og raden i steg 15 blir «justeringsdag: kursen er justert den
+   dagen». FR-407 og testene står.» Undersøkelsen av U for utbytte (steg 3 i
+   samme instruksjon) er ikke en del av 8.39.
 2. **Demoen har ingen justeringsdag (middels; AK10, AK14, AK23).** `demo.py` 314
    og 334 setter `justert_slutt=slutt`, så streken, raden i steg 15 og «Hva er en
    justeringsdag?» kan ikke sees i demoen. *Forslag:* én oppdiktet justeringsdag
@@ -518,6 +522,8 @@ står det som middels.
    Raden i steg 15 står da i begge versjonene, med `krever` på streken.
    *Alternativ:* demoen står uten, og raden har `krever`, så den bare står når
    grafen har en strek, altså ikke i demoen.
+   *Svar 10.12 kl. 20:00 (gruppen, rådet anbefalte det):* «én oppdiktet
+   justeringsdag for én demoaksje, som foreslått.»
 3. **Navnet «Lyst bånd: vanlig sving (Bevegelse)» får ikke plass (middels; AK3,
    AK7).** Feltet til høyre er 170 px (`graf.py` 49), laget for «50-dagers snitt
    (sjekk 1)». Navnet med merket B og ruta er om lag 35 tegn, med
@@ -526,6 +532,8 @@ står det som middels.
    målt i nettleseren (AK7). *Alternativ:* feltet gjøres bredere, så grafen blir
    om lag 90 px smalere ved 720 px; eller B-raden står under grafen i stedet for
    ved navnene.
+   *Svar 10.12 kl. 20:00 (gruppen, rådet anbefalte det):* «som foreslått.
+   Tekstene vises gruppen før flettingen.»
 4. **Graftittelen og «dagslinja» (middels; AK11, AK12).** Den fulle teksten for
    vedtaket om graftittelen står ikke i dagsfilene (sjekken 08.12 kl. 16:56:
    ordene fra gruppe A–F er ikke limt inn), bare linja «B (graftittelen):
@@ -536,6 +544,8 @@ står det som middels.
    til fredag 09.10» på én linje ved alle knappene, og `p.dagen` med siste
    børsdag ved alle knappene unntatt «Vis dagen», der kortene øverst alt har
    dagen. *Alternativ:* bare tittelen, og `p.dagen` som i dag.
+   *Svar 10.12 kl. 20:00 (gruppen, rådet anbefalte det):* «som foreslått.
+   Tekstene vises gruppen før flettingen.»
 5. **Setningene i overskriften på Børsometeret (middels; AK16).** Svaret kl. 00:50
    gir eksempelet, men ikke alle setningene. *Forslag:*
    «Sjømat steg mest, energi falt mest fredag»; «Alle bransjene steg fredag,
@@ -545,6 +555,8 @@ står det som middels.
    aksjer med endring), som i KI-teksten. Ingen bransje med to aksjer: «Børsometer»
    som i dag. *Alternativ:* «Alle bransjene med minst to aksjer steg …», som
    sier regelen rett ut, men er lengre.
+   *Svar 10.12 kl. 20:00 (gruppen, rådet anbefalte det):* «som foreslått.
+   Tekstene vises gruppen før flettingen.»
 6. **Forklaringslinja på Børsometeret sier «Tabellen har N aksjer» (middels;
    AK19).** Svaret sier «samme forklaring som på oversikten», men tabellen på
    Børsometeret har ikke aksjene som venter, så «Tabellen har 16 aksjer.» stemmer
@@ -552,6 +564,8 @@ står det som middels.
    Børsometeret viser bare andre setning: «2 har ikke tall fredag: 1 venter på
    henting, 1 mangler kurs.» *Alternativ:* hele linja som på oversikten, med
    «Tabellen har …».
+   *Svar 10.12 kl. 20:00 (gruppen, rådet anbefalte det):* «som foreslått.
+   Tekstene vises gruppen før flettingen.»
 7. **Steg 22: to svar som møtes (middels; AK20).** Svaret 07.12 kl. 00:50 sier at
    steget nevner overskriften: «Overskriften sier hvilke bransjer som steg og
    falt mest.» Svaret 09.12 kl. 01:35 på G16 byttet «Det står i overskriften» med
@@ -560,6 +574,8 @@ står det som middels.
    ett blikk. Overskriften sier hvilke bransjer som steg og falt mest. Snittet
    for hver bransje står over den.», og testen fra G16 endres med en
    «Lagt til»-linje. *Alternativ:* bare gruppens setning i stedet for de to siste.
+   *Svar 10.12 kl. 20:00 (gruppen, rådet anbefalte det):* «som foreslått.
+   Tekstene vises gruppen før flettingen.»
 8. **Tekstene i de nye radene i steg 15 (middels; AK14).** Bare raden for U er gitt.
    *Forslag*, i rekkefølgen i AK14, med tallene fra parametrene: [mørk strek]
    «Vanlig volum: medianen de 20 børsdagene før»; [grønn rund prikk] «positiv: en
@@ -568,50 +584,63 @@ står det som middels.
    117); [strek nederst] etter spørsmål 1. Kursen, hovedindeksen, T, B og I står
    som i dag. Tekstene vises gruppen før flettingen. *Alternativ:* gruppen gir
    tekstene.
+   *Svar 10.12 kl. 20:00 (gruppen, rådet anbefalte det):* «radene som foreslått,
+   men uten «median»: «Mørk strek: vanlig volum de 20 børsdagene før» (ordlista
+   i 8.42 tar bort «median»).»
 9. **Setningen om musa (lav; AK15).** Den grå setningen har to setninger.
    *Forslag:* «Prikkene på kurslinja er …» tas bort, og «Før musa over grafen for
    å se tallene hver dag.» (svaret på G7) står som grå linje. *Alternativ:* begge
    tas bort.
+   *Svar 10.12 kl. 20:00 (gruppen, rådet anbefalte det):* «Spørsmål 9-18 som foreslått.»
 10. **Hvor sterkt båndet blir (lav; AK1).** *Forslag:* `fill-opacity` 0,16 av
     `--kurs`, i ett token som også ruta i steg 15 og ved B-raden bruker, så de er
     like. *Alternativ:* 0,12, som ruta i omvisningen har i dag.
+    *Svar 10.12 kl. 20:00 (gruppen, rådet anbefalte det):* «Spørsmål 9-18 som foreslått.»
 11. **«(sjekk 1)» i etiketten og teksten under grafen (lav; AK8).** *Forslag:*
     etiketten for skjermleseren følger navnet («50-dagers snitt (Trend)»), og den
     korte linja under grafen sier «Båndet og søylene viser Bevegelse og
     Interesse» i stedet for «sjekk 2 og 3». «Mer om grafen» står, med navnene i
     parentes der sjekken nevnes. *Alternativ:* bare etiketten.
+    *Svar 10.12 kl. 20:00 (gruppen, rådet anbefalte det):* «Spørsmål 9-18 som foreslått.»
 12. **Hva x og y teller på Børsometeret (lav; AK18).** *Forslag:* x er de målte
     aksjene (`maalte_aksjer`), og y bransjene med minst én målt aksje, så x og y
     gjelder samme aksjer, og forklaringslinja sier resten. Med «Vis dagen» står
     ingen forklaringslinje, som på oversikten. *Alternativ:* y er alle bransjene i
     kartet.
+    *Svar 10.12 kl. 20:00 (gruppen, rådet anbefalte det):* «Spørsmål 9-18 som foreslått.»
 13. **Boksen i steg 15 ved 390 px (lav; AK14).** Steget får elleve rader, og boksen
     vokser oppover. Det er ikke målt om ringen rundt figuren da havner under
     boksen. *Forslag:* målt i byggingen; havner ringen under boksen, legges det
     fram som et nytt spørsmål før noe annet endres.
+    *Svar 10.12 kl. 20:00 (gruppen, rådet anbefalte det):* «Spørsmål 9-18 som foreslått.»
 14. **Hjelpen (lav; AK22).** *Forslag:* `docs/hjelp.md` følger navnene, merkene og
     overskriften der teksten står; hjelpen bak «?» ved grafen får én setning om de
     grå merkene T, B og I innenfor grensen på 60 ord, og hjelpen bak «?» på
     Børsometeret én setning om overskriften. *Alternativ:* bare `docs/hjelp.md`.
+    *Svar 10.12 kl. 20:00 (gruppen, rådet anbefalte det):* «Spørsmål 9-18 som foreslått.»
 15. **Hvem som skrev tekstene i steg 15 (lav).** `spec-8-37c-omvisningen.md` 209
     har dem som gruppens tekst fra del 4, og `spec-8-38-de-smaa-tekstene.md`
     1611–1617 som byggeagentens egne. *Forslag:* del 4 er kilden, så radene som
     står, er gruppens; en Rettet-linje i spesifikasjonen for 8.38 når 8.39 føres.
     *Alternativ:* la spriket stå.
+    *Svar 10.12 kl. 20:00 (gruppen, rådet anbefalte det):* «Spørsmål 9-18 som foreslått.»
 16. **«U ved kursen» i `designregler.md` §4 (lav; AK24).** Linja 140 sier at U er
     utbytte, mens FR-407 sier at appen ikke sier utbytte. *Forslag:* en datert
     linje under: merket heter «justeringsdag», og U for utbytte venter på data
     fra kilden (spørsmål 1). *Alternativ:* etter svaret på spørsmål 1, hvis det
     blir C.
+    *Svar 10.12 kl. 20:00 (gruppen, rådet anbefalte det):* «Spørsmål 9-18 som foreslått.»
 17. **Én PR (lav).** *Forslag:* én PR, fordi storyen er én gjennomgang og én
     føring (svaret 08.12 kl. 21:43). Blir den for stor til én gjennomgang, deles
     den i kursgrafen med omvisningen og Børsometeret med tittelen, og det sies fra.
+    *Svar 10.12 kl. 20:00 (gruppen, rådet anbefalte det):* «Spørsmål 9-18 som foreslått.»
 18. **Kanttilfellene i overskriften (lav; AK16).** *Forslag:* to bransjer med likt
     snitt slik det vises: begge nevnes («Sjømat og kraft steg mest …»); bare én
     bransje telles: «Sjømat steg fredag» eller «… falt …»; et snitt på 0,00 %
     slik det vises, regnes verken som opp eller ned, og ingen opp gir bare
     «Energi falt mest fredag». Rekkefølgen regnes på snittet med full presisjon,
     og «steg» og «falt» etter tallet slik det vises (regel 21).
+    *Svar 10.12 kl. 20:00 (gruppen, rådet anbefalte det):* «Spørsmål 9-18 som foreslått.»
 
 ## Det som ikke er slått opp
 
