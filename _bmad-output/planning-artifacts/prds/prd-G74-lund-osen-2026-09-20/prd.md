@@ -1969,9 +1969,9 @@ lukkede, står ordrett i endringsloggen.
 |---|---|---|---|
 | 13 | **Datoer for demonstrasjon og prosjektinnlevering.** Prosjektinnleveringen er tirsdag 15. desember 2026 (faglærer, muntlig). Klokkeslettet og datoen for demonstrasjonen er ikke oppgitt ennå (`docs/innlevering.md`). SM-1, SM-5, SM-6, SM-8 og SM-9 er bundet til dem | Gruppen | Avventer faglærer: klokkeslettet og demonstrasjonen |
 | 21 | **Hva er emnesidens tredje del?** Emnesiden sier «tre deler», men lister to (`docs/innlevering.md`, «Eksamen») | Gruppen | Sammen med punkt 13 |
-| 22 | **Kodegjennomgang.** Én samlet kodegjennomgang av v1-koden med BMAD. Gjennomgangene per PR står i `docs/kvalitetssikring.md` §5 | Gruppen | Før innleveringen |
+| 22 | **Kodegjennomgang.** Én samlet kodegjennomgang av v1-koden med BMAD. Gjennomgangene per PR står i `docs/kvalitetssikring.md` §5 | Gruppen | Lukket: gjennomgangen ble gjort 24.11, i [`kodegjennomgang-v1.md`](../../../implementation-artifacts/kodegjennomgang-v1.md) |
 | 27 | **En misvisende KI-tekst med riktige tall** (FR-603). Kontrollen fanger feil tall, retning og styrke, ord fra rådlista og gjetningslista, og ord om målingen som strider mot fortegnet, og for teksten om én aksje hver setning utenfor formene, men ikke en misvisende tekst der hver setning er en form med riktige tall. Hvordan det kunne oppdages og skrives som en testbar konsekvens, er refleksjonsspørsmål 2 i tilbakemeldingen 12.11 | Gruppen | Til refleksjonsrapporten |
-| 28 | **Terskelen «under 5 minutter» i SM-1.** Brukertesten 10.11 brukte over 5 minutter, så SM-1 er ikke nådd (`docs/brukertest.md`). Om terskelen står, eller appen endres, avgjøres etter brukertest 2 | Gruppen | Etter brukertest 2 |
+| 28 | **Terskelen «under 5 minutter» i SM-1.** Brukertesten 10.11 brukte over 5 minutter, så SM-1 er ikke nådd (`docs/brukertest.md`). Om terskelen står, eller appen endres, avgjøres etter brukertest 2. Brukertest 2 ble tatt 05.12: forklaringen kom etter 8 minutter, så SM-1 er ikke nådd (`docs/brukertest.md`). Gruppen avgjorde 06.12 kl. 22:36 at terskelen står på 5 minutter (`docs/ai-prompts/2026-12-06.md`). | Gruppen | Lukket 10.12 |
 
 ### Utenfor v1
 

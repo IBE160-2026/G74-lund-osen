@@ -1882,3 +1882,11 @@ Linjene fra 8.26 (FR-108) og 3.7 (§4.6, FR-608) kom inn med main 13.11 og står
 *Rettet 2026-12-10 (FR-208, PRD-sjekken punkt 11, gruppens svar 10.12 kl. 13:15, rådet anbefalte det):* knappen heter «Vis alle linjene (N)», med antallet linjer, slik `src/templates/_notat.html` skriver den. Den gamle teksten:
 
 > … og resten bak «Vis alle linjene».
+
+*Rettet 2026-12-10 (§8 punkt 28, PRD-sjekken punkt 12, gruppens svar 10.12 kl. 13:15, rådet anbefalte det):* punktet om terskelen i SM-1 er lukket. Brukertest 2 og gruppens avgjørelse 06.12 står i kolonne 2, og fristen er «Lukket 10.12». Gruppens egen måling etter 8.38 er ikke gjort. Raden er rettet der den står. Den gamle slutten på raden:
+
+> … avgjøres etter brukertest 2 | Gruppen | Etter brukertest 2 |
+
+*Rettet 2026-12-10 (§8 punkt 22, PRD-sjekken punkt 14, gruppens svar 10.12 kl. 13:15, rådet anbefalte det):* kodegjennomgangen ble gjort 24.11, og fristen i raden er «Lukket» med lenke til `kodegjennomgang-v1.md`. Den gamle slutten på raden:
+
+> … står i `docs/kvalitetssikring.md` §5 | Gruppen | Før innleveringen |
