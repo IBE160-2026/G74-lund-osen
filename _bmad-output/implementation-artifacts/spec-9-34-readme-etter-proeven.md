@@ -2,8 +2,8 @@
 title: 'Story 9.34: README-en etter prøven 07.12'
 type: 'chore'
 created: '2026-12-09'
-updated: '2026-12-10T12:18'
-status: 'in-review'
+updated: '2026-12-10T13:53'
+status: 'done'
 route: 'dispatch'
 baseline_commit: 'f19f92d4'
 context:
@@ -165,3 +165,5 @@ Commitene er `de18336a` (BL6 og TH3), `e12abd0d` (BL8), `f52aa06c` (hjelpen og T
   - «Feiler «Hent Gemma», prøv en gang til.» er gruppens ord, og svaret kl. 22:47 sier at setningen står.
   - *Lagt til 10.12:* linja «Ekte kurser» sier fortsatt «Første gang tilbyr den også å hente Gemma», uten «på Windows». Svaret på T4 gjaldt avsnittet «Den ekte versjonen», så linja er ikke endret. Den legges fram med de andre ordene under.
 - **Ordene vinduet har valgt selv:** AKF lister ti steder der ordene ikke er gruppens, for eksempel «(høyst N sekunder)» i linja mens vinduet venter, og innholdet i merket. De står i `9-34-AKF.md` i scratchpad og legges fram med T1–T4.
+
+*Ferdig 2026-12-10:* flettet i `06d191a4` (#207), låst til head-en `40f6ca17`, med CI grønn i alle fire jobbene (run 48541289218) og --dokumentene grønn (4177 passed og 8 skipped). Radene står i `docs/kvalitetssikring.md`.
