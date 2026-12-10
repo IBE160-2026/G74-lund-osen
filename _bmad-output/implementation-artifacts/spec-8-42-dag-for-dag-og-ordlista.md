@@ -2,7 +2,7 @@
 title: 'Story 8.42: Dag for dag, U144 og ordlista'
 type: 'feature'
 created: '2026-12-10'
-updated: '2026-12-10T22:21'
+updated: '2026-12-11T00:51'
 status: 'draft'
 route: 'dispatch'
 baseline_commit: '27694608'
@@ -29,7 +29,7 @@ stående regelen 08.12 kl. 21:43 («Lave som foreslått», del 1, steg 0).
 *Lagt til 2026-12-10:* gruppen svarte kl. 20:05 på alle 24 spørsmålene, og
 beskjeden kl. 21:32 sa at 8.42 bygges i kveld oppå 8.39, ikke etter at 8.39 er
 flettet. Storyen er bygget; se «Det som ble gjort», «Til gruppen før
-flettingen» og de nye spørsmålene 25 og 26.
+flettingen» og de nye spørsmålene 25–27.
 
 ## Storyen
 
@@ -782,7 +782,8 @@ som middels.
 
 ### Nye spørsmål fra byggingen 10.12
 
-Funnet av vakten i AK14 under byggingen. Begge er middels og står åpne til
+Funnet av vakten i AK14 under byggingen (25 og 26) og av hele kodesettet
+(27). Alle er middels og står åpne til
 gruppen har svart (regel 25). De er ikke bygget, fordi de ville endret
 gruppens ord utover svarene 10.12 kl. 20:05, og vakten hopper over dem
 (`VENTER_PAA_SVAR` og `SJEKKORTENE` i `tests/test_ordlista_8_42.py`, og
@@ -815,6 +816,19 @@ gruppens ord utover svarene 10.12 kl. 20:05, og vakten hopper over dem
     sjekken ble avgjort av, og ordlista får det som unntak. *Alternativ:* alt
     rettes til «det vanlige», etter en sjekk av at KI-formene og avtrykkene
     står.
+27. **Steg 17 i omvisningen ved 1920 × 1080 (middels; AK1, spørsmål 21).**
+    Funnet av hele kodesettet 11.12 kl. 00:38. Forklaringen over kalenderen
+    står mellom linja om 3 av 3 det siste året og pilene, som AK1 sier.
+    Steg 17 har en liten ring ved den linja og den store ringen rundt
+    `ol.uker` og «‹Måned› samlet» (8.38, AK45). Med forklaringen imellom
+    får den lille ringen ikke plass, og den store går under boksen nederst,
+    så «… samlet» er dekket (`test_ringene_og_knappene[3-1920-1080]`: «ring
+    under boksen»). Ved 1366 × 768 sto testen. Ikke rettet, fordi det
+    endrer omvisningen fra 8.37c og 8.38 eller plasseringen i AK1.
+    *Forslag:* steg 17 tar ikke med den lille ringen ved linja om 3 av 3
+    (`omvisning.py`, `ringer` for steg 17), så siden rulles til kalenderen.
+    *Alternativ:* forklaringen står under pilene, rett over ukene, og den
+    store ringen i steg 17 tar den med.
 
 ## Det som ble gjort
 
@@ -858,8 +872,27 @@ endret en fil bak dem, med en linje «Story 8.42, …: … Var xxxxxxxx....»
   demoen?»). De to er dokumenttester og kjøres med `--dokumentene`.
 
 **Etter byggingen.** De nye testene og de eldre som er endret, sto i
-kjøringene av filene som rører det som er endret (kl. 21:54–22:10). Hele
-kodesettet er ikke kjørt ennå (ingen pytest kl. 22:15–23:50).
+kjøringene av filene som rører det som er endret (kl. 21:54–22:10). **Hele
+kodesettet** (`uv run pytest -q --no-header -p no:cacheprovider`) ble kjørt
+10.12 kl. 23:51 til 11.12 kl. 00:38 med 8.39 (`5a595247`) flettet inn: **21 feilet, 8301
+sto og 32 ble hoppet over.** Alle de 21 var tekster eller tall som 8.42
+endret med vilje, og er rettet i en egen commit med en linje om svaret i
+hver test: «uten vekting», «Klikk», «sjekk 2», «Bruk denne lista» og «egne»
+i eldre tester; den stiplede prøven i forklaringen; linja om grensen bakover
+i merket øverst for en dag før signalet (`test_app.py`, 816b); avtrykket av
+«Dokumentene» i README-en (`AVTRYKK_I_PILENE`) og tallene på skjermsiden
+og i vurderingsmatrisen (177 storyer, 135 uten bilde); en regel i stilarket
+med to sider (`test_utseende.py`); delen av `hjelp.js` for datofeltet i
+`test_vis_meg_rundt_8_26.py`; ordene i ingressen og i `historikken`; «bør» i
+«børsdagene» i «Mer om grafen»; og KI-formens «uten retning» (O42) på
+aksjesiden. Etter rettingen er de 20 filene kjørt på nytt (se under).
+
+**Etter rettingen** sto alle de 20 filene unntatt én test:
+`test_omvisningen_8_37c_nettleser.py::test_ringene_og_knappene[3-1920-1080]`
+feiler fortsatt. Det er spørsmål 27, som venter på gruppen, og testen er ikke
+endret. Forklaringen står nå med radene ved siden av hverandre (`flex-wrap`),
+ikke under hverandre, så den tar mindre plass; det flyttet ringen 30 px, men
+ikke nok.
 
 **Eldre tester som er endret**, hver med en linje om svaret:
 `test_historikken.py` (pilene, og forklaringen tatt ut av tellingen for
@@ -920,14 +953,14 @@ parametrene eller konstantene.
 | «Stiplet ramme og «i ettertid»: signalet for dagen ble regnet ut senere fra kursene, ikke samme kveld. Slike dager har ingen KI-tekst.» | 499 | gruppens (del 1) |
 | «– ikke vurdert», så «Ingen vurdering for dagen. Grunnen står etter streken.» | 500 | egne |
 | «Signalet regnes fra {dato}. Kursene før brukes til snittet. Lengre historikk krever en betalt konto hos EODHD og en børskalender for årene før {FOERSTE_AAR}. Det er ikke med i denne versjonen.» | `_grensen_bakover.html` 7, brukt i `aksje.html` 30 og 514, `index.html` 204 og 315, `boersometer.html` 81 | gruppens (del 1); datoen og året fra appen |
-| Ingressen: «… Trykk på en dag med kurs for å se hele siden for den dagen.» | 481 | forslag (O22) |
+| Ingressen: «… Trykk på en dag med kurs for å se hele siden for dagen.» | 481 | forslag (O22); «den» er tatt ut, fordi ingressen har høyst 25 ord (`test_funnene_8_2b.py`) |
 
 **Kursgrafen, «Mer om grafen»** (`aksje.html` 371; spørsmål 19, presisert mot 8.39 sp. 8)
 
 | Tekst | Hvem |
 |---|---|
-| «Det lyse båndet er Bevegelse: forrige dags kurs pluss og minus det vanlige svinget de {n} børsdagene før. En kurs utenfor båndet er en endring større enn det vanlige.» | egne, etter forslaget i spørsmål 19 |
-| «Den mørke streken er vanlig volum de {n} børsdagene før, og den gule er grensen for Interesse, {faktor} ganger det vanlige.» | egne; «vanlig volum de {n} børsdagene før» som svaret på 8.39 sp. 8 |
+| «Det lyse båndet er Bevegelse: forrige dags kurs pluss og minus det vanlige svinget de {n} dagene før. En kurs utenfor båndet er en endring større enn det vanlige.» | egne, etter forslaget i spørsmål 19 |
+| «Den mørke streken er vanlig volum de {n} dagene før, og den gule er grensen for Interesse, {faktor} ganger det vanlige.» | egne; «vanlig volum» som svaret på 8.39 sp. 8, men «dagene», ikke «børsdagene»: vakten for råd i `test_app.py` (`TestIndekslinjaPaaAksjesiden`) ser etter «bør» som del av et ord, og «dagene» sto der før |
 | «… eller det vanlige volumet var 0.» | egne |
 
 **Hjelpen bak «?»** (`src/hjelpetekster.py`)
@@ -939,12 +972,12 @@ parametrene eller konstantene.
 | `boersometer_endring` | «Snitt i raden for bransjen er snittet av endringen for aksjene i bransjen som har kurs, og de teller like mye.» | 383–384 | forslag (O5) |
 | `boersometer_volum` | «dagens volum mot det vanlige de {n} børsdagene før. …» | 392 | forslag (O6) |
 | `hovedindeksen` | ««Gikk bedre» teller aksjene med kurs samme dag som steg mer eller falt mindre enn indeksen, med tallene slik de står. Lik teller ikke.» | 409–410 | forslag (O7) |
-| `historikken` | «det appen skrev hver børsdag, aldri regnet på nytt, og «i ettertid» betyr at signalet ble regnet ut senere fra kursene. … Trykk på en dag med kurs for å se hele siden for den dagen.» | 475–479 | forslag (O4), ordene fra del 1 |
+| `historikken` | «det appen skrev hver børsdag, aldri regnet på nytt; «i ettertid» er regnet senere fra kursene. … Trykk på en dag med kurs for å se hele siden for den dagen.» | 475–478 | forslag (O4); kortet til 50 ord (`test_vis_meg_rundt_8_26.py`) |
 | `ukjent` | «… og grunnen står under signalstyrken. «Ingen» betyr at sjekkene ble regnet, men ingen slo ut.» | 644–645 | forslag (O8) |
 | `bevegelse` | «Slår ut når endringen er større enn aksjen vanligvis svinger.» | 701 | forslag (O9) |
 | `bevegelse_null` | «B 0 innenfor det vanlige» | 711 | forslag (O10) |
 | `interesse` | «volumet mot det vanlige de {n} børsdagene før. Slår ut over {faktor} ganger det vanlige. Volum har ingen retning i seg selv, så +1 eller -1 følger dagens kursendring.» (+1 og -1 som merker) | 716–718 | forslag (O11) |
-| `sjekkene` | «Summen teller sjekkene som slo ut, og de teller like mye.» | 734 | forslag (O12) |
+| `sjekkene` | «Sjekkene som slo ut, teller like mye i summen.» | 734 | forslag (O12), skrevet om for å holde 50 ord (`test_vis_meg_rundt_8_26.py`) |
 | `perioden_oversikten` | «… En dag du velger i datofeltet, vises med en gang, med signalet som er lagret for den. …» | 784–785 | egne (AK7) |
 | `perioden_boersometeret` | «… og en dag i feltet vises med en gang. …» | 816–818 | egne (AK7), kortet for 60 ord |
 | `perioden` | «Knappene velger hvor langt tilbake grafen går, og en dag i datofeltet viser hele siden med en gang.» | 835 | egne (AK7) |
