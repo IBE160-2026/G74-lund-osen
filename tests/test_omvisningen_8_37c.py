@@ -359,8 +359,8 @@ ORDRETT = {
         # Demolista er full (svaret 09.12 kl. 01:35 på G15).
         "Lista er full taket er 18. Fjern eller bytt ut en først.",
         "Ved navnet og omsetningen",
-        # Gruppens svar 10.12 kl. 11:40 på spørsmål 46 (BL11).
-        "Utenfor målingen handles lite. Kan følges, men grensene er ikke prøvd ut på så lite handel",
+        # Gruppens svar 10.12 kl. 11:40 på spørsmål 46 (BL11) og kl. 15:36.
+        "Utenfor målingen handles lite. Kan følges, men grensene i sjekkene er satt ut fra aksjer som handles mer.",
         "ikke målt ennå måles når appen har kall til overs. Kan følges likevel.",
         # Svaret på S6: demoen har full liste, så raden «Venter på henting» står ikke.
     ],
