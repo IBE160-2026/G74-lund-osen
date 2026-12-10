@@ -1255,7 +1255,8 @@ class TestUtenRamme:
         side = _side(klient, "/boersometer")
         rammen = side.split('class="symbolfelt rammefelt"', 1)[1].split("</li>", 1)[0]
         assert '<span class="proeve uten-ramme"></span>' in rammen
-        assert "Uten ramme: 0 eller 1 av 3." in rammen
+        # Story 8.38 (AK26): styrkene som merker, så teksten leses uten taggene.
+        assert "Uten ramme: 0 av 3 eller 1 av 3." in re.sub(r"<[^>]+>", "", rammen)
 
     @pytest.mark.parametrize(
         "adresse,vindu",
@@ -1263,15 +1264,18 @@ class TestUtenRamme:
     )
     def test_ringen_med_de_samme_ordene(self, klient, adresse, vindu):
         """Ville feilet hvis oversikten, Min liste eller aksjesiden ikke sa
-        hva som er uten ring, med de samme ordene som børsometeret."""
+        hva som er uten ring. Story 8.38 (AK24): raden «1 av 3 – én slo ut,
+        uten ring» og «Ring rundt tallet betyr 2 eller 3.» i stedet for «Uten
+        ring: 0 eller 1 av 3.»."""
         side = _side(klient, adresse)
         assert f'<div id="{vindu}" class="hjelpevindu"' in side, adresse
-        assert "Uten ring: 0 eller 1 av 3." in _vinduet(side, vindu)
+        assert "én slo ut, uten ring" in _vinduet(side, vindu)
+        assert "Ring rundt tallet betyr 2 eller 3." in _vinduet(side, vindu)
 
     def test_ogsaa_i_den_ekte_versjonen(self, ekte):
         """Ville feilet hvis setningene bare sto i demoen."""
-        assert "Uten ramme: 0 eller 1 av 3." in _side(ekte, "/boersometer")
-        assert "Uten ring: 0 eller 1 av 3." in _side(ekte, "/")
+        assert "Uten ramme: 0 av 3 eller 1 av 3." in re.sub(r"<[^>]+>", "", _side(ekte, "/boersometer"))
+        assert "én slo ut, uten ring" in _side(ekte, "/")
 
     def test_regnet_av_terskelen(self):
         """Ville feilet hvis «0 eller 1» var skrevet for hånd og ikke fulgte

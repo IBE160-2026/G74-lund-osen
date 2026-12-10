@@ -2,7 +2,7 @@
 title: "PRD — OSE Signal"
 status: aktiv
 created: 2026-09-20
-updated: 2026-12-10T13:52
+updated: 2026-12-10T15:31
 ---
 
 # PRD — OSE Signal
@@ -646,6 +646,10 @@ bruker. Da kan ikke hjelpen si én ting mens koden gjør en annen.
 
 - **Hjelpen bak «?».** Et «?» ved det som forklares, åpner en kort tekst, og et
   nytt trykk lukker den.
+- **Merkene i hjelpen.** Der hjelpen nevner resultatet av en sjekk,
+  signalstyrken eller retningen, står det samme merket som i tabellen, laget
+  av samme kode, med bindestrek som minus. Signalstyrke, retningen, hver sjekk
+  og børsometeret har én rad per merke med en kort forklaring.
 - **Omvisningen.** Omvisningen går gjennom oversikten, en aksjeside,
   børsometeret, Min liste, «Følg en aksje» og Innstillinger, ett steg om gangen, i en boks som står fast nede til høyre, med «Lukk»,
   «Tilbake» og «Neste» på samme sted i alle stegene og «Ferdig» på det siste.
@@ -669,6 +673,7 @@ leses som et råd (NFR-06).
 - Hvert tall i hjelpen er lik parameteren i beregningen.
 - Hvert steg i omvisningen peker på noe som finnes på siden.
 - Ingen hjelpetekst har et ord fra rådlista.
+- Et resultat i hjelpen er tegnet med det samme merket som i tabellen.
 - Omvisningen starter av seg selv bare første gang, og knappen øverst står fortsatt.
 - Et trykk på «Omvisning» starter omvisningen uten spørsmål.
 - Med «Vis hjelp» av står ikke knappen, og omvisningen starter ikke av seg selv.

@@ -5577,6 +5577,23 @@ Som **bruker som åpner en aksje fra Børsometer, Min liste eller notatene** vil
 
 *Lagt til 2026-12-08:* story 8.41 er flettet. PR #204 er squash-flettet i `11bdff84` tirsdag 08.12 kl. 20:48, låst til head-en `92daf4b3`, etter gruppens svar 08.12 kl. 16:55 (steg 2), 17:44, 20:02 og 20:36, i `docs/ai-prompts/2026-12-08.md`. CI var grønn i alle fire jobbene (run 48144251351). Lenkene til aksjesiden fra Markedsoversikt, Børsometer, Min liste og notatene har leddet `fra`, og lenken øverst på aksjesiden heter «‹ Markedsoversikt», «‹ Børsometer» eller «‹ Min liste» og går tilbake dit med perioden og sorteringen man hadde; knappen for den siden har kanten. Direkte, eller med en verdi appen ikke selv bygger, er det «‹ Markedsoversikt» til `/`. Valgene på aksjesiden beholder leddet, og «Følg en aksje» har lenker som heter der de går. `fra` leses mot en lukket liste med `/`, `/boersometer` og `/min-liste` og bygges på nytt, så en annen vert, `//`, `\`, linjeskift og for lange verdier er som ingen `fra`. Vinkelen «‹» står med en datert linje i `designregler.md`, FR-101 og FR-203 i `prd.md` er rettet med den gamle teksten i `prd-endringslogg.md`, og `docs/hjelp.md` er rettet der teksten sto. Grensen for jobben `pytest` i CI er 25 minutter etter svaret kl. 20:02, fordi suiten tok 894,96 s på grenen og jobben ble avbrutt ved grensen på 15. Gjennomgangen med fire roller hadde ingen høye funn, 3 på middels og 20 lave, og alle er rettet; to lave (lenken «Appen følger alt …» og «Dine egne aksjer» under teksten om full liste på «Følg en aksje») tas i 8.38 etter svaret kl. 20:36. Storyfila ga 282 bestått i én samlet kjøring lokalt; hele settet er kjørt i CI. Tallet 228 som feilet før byggingen, gjelder testfila slik den var da, og kan ikke kjøres på nytt fra grenen. Bildene i `docs/appen/` tas samlet etter 8.37c, og sidene er ikke prøvd med trykk i en nettleser, bare målt i Edge uten hode. Storyen ble bygget av byggeagenter; den første stoppet på grensen for modellen, og en ny agent på Opus gjorde rettingene.
 
+### Story 8.38: De små tekstene
+
+*Lagt til 2026-12-09, etter del 1–3 (vedtakene 05.–07.12, og gruppens svar 09.12 kl. 19:34 og 19:40) og beskjedene kl. 19:32 og 19:34. Rådet anbefalte alle.* Spesifikasjonen står i `_bmad-output/implementation-artifacts/spec-8-38-de-smaa-tekstene.md`, skrevet på grenen `story-8-38-de-smaa-tekstene`. Storyen tar også det som var lovet 8.38 07.12 (gul strek i forklaringene, samme høyde på kolonneoverskriftene, stegkortene og overskriftene i Børsometer, og svar 2 og 3 om 8.34), S1 og S2 fra 8.41 (svaret 08.12 kl. 20:36), og KI-oppsettet (9b), som del 3 flytter fra 8.42 til 8.38. 8.42 er etter dette dag for dag, U144 og ordlista med avvikslista. **Ikke bygget, og venter på gruppen:** ett spørsmål på høyt (spørsmålstegnene i gull mot «Gult betyr 3 av 3» og kontrasten) og seksten på middels. De lave bygges etter den stående regelen 08.12 kl. 21:43.
+
+Som **bruker som leser sidene for første gang** vil jeg at de små tekstene sier det appen faktisk gjør, med de samme merkene som i tabellen, så jeg ikke må gjette hva en knapp, et merke eller et spørsmålstegn betyr.
+
+**Oppfyller:** vedtakene 05.–07.12 (del 1–3), gruppens svar 09.12 kl. 19:32, 19:34 og 19:40, og 08.12 kl. 20:36 · **Berører:** FR-101, FR-106, FR-109, FR-110, FR-112, FR-411, FR-412, FR-415, FR-602, FR-607 og FR-706, som leses mot endringen ved byggingen · **Begrenses av:** AD-8, NFR-06, regel 22, ingen migrering, ingen API-kall og ingen modell; prompten, formene og kontrollen for KI-tekstene endres ikke
+
+**Kontroll — hva testen ser etter:**
+- Følg-siden har linja under «Målt omsetning», forklaringen ved «Utenfor målingen», tallene og de grå knappene, grunnen ved tom liste og «Vis alle», med 32 fra parametrene
+- Innstillinger, demostripa, «?» ved «Oppdatert» på alle seks sidene, lukkelinja og hjelpen ved «Oppdatert» har tekstene gruppen ga, og hver påstand stemmer med det appen gjør
+- Hjelpen for Signalstyrke og de andre har merkene fra tabellen, laget av de samme makroene
+- KI-teksten deles av appen bare når hver setning har den faste formen; ellers vises den som før
+- **Ville feilet hvis:** en tekst sa noe appen ikke gjør, et merke var skrevet som tekst, 32 eller kl. 22 var skrevet inn, eller prompten eller kontrollen var endret
+
+**Avhenger av:** 8.22, 8.26, 8.34, 8.37c, 8.41, 10.16, og svarene på spørsmålene på middels og høyt. **Én økt:** nei; forslaget er fem PR-er (spørsmål 13 i spesifikasjonen).
+
 ---
 
 ## Epic 9: Dokumentasjon av prosessen

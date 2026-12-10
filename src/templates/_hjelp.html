@@ -5,6 +5,7 @@
     Knappen staar der hjelpen gjelder, og vinduet sist i <body>, fordi en
     <th> ikke kan ha overskrifter. Grått, aldri gult (designregler §3).
     Importeres med «with context», saa hjelp er med. -#}
+{%- from "_brikker.html" import med_merker %}
 
 {#- Story 8.10 (FR-110): med «Vis hjelp» av står ingen knapp og intet
     vindu. vis_hjelp kommer fra innstillingene; uten den er hjelpen på. #}
@@ -34,7 +35,9 @@
     {% if overskrift %}<h3>{{ overskrift }}</h3>{% endif %}
     {% for noekkel in noekler %}
       {% set tekst = hjelp.tekst(noekkel) %}
-      <p>{% if tekst.tittel %}<strong>{{ tekst.tittel }}</strong> {% endif %}{{ tekst.tekst }}</p>
+      {#- Story 8.38 (AK24-AK26): merkene fra tabellen, og en tekst som
+          begynner med et merke, er en rad med merket og en kort forklaring. #}
+      <p{% if tekst.er_rad %} class="merkerad"{% endif %}>{% if tekst.tittel %}<strong>{{ tekst.tittel }}</strong> {% endif %}{{ med_merker(tekst) }}</p>
     {% endfor %}
   {% endfor %}
   {#- Story 8.26 (tillegg 14): avsnitt med tall siden har regnet ut. #}

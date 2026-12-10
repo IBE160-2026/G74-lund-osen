@@ -2,7 +2,7 @@
 title: "Endringslogg for PRD-en"
 status: aktiv
 created: 2026-11-12
-updated: 2026-12-10T13:52
+updated: 2026-12-10T15:31
 ---
 
 # Endringslogg for PRD-en
@@ -1910,3 +1910,5 @@ Linjene fra 8.26 (FR-108) og 3.7 (§4.6, FR-608) kom inn med main 13.11 og står
 > | 13 | … SM-1, SM-5, SM-6, SM-8 og SM-9 er bundet til dem | Gruppen | Avventer faglærer: klokkeslettet og demonstrasjonen |
 
 > | 21 | … lister to (`docs/innlevering.md`, «Eksamen») | Gruppen | Sammen med punkt 13 |
+
+*Endret 2026-12-09 (FR-109, story 8.38, AK24–AK26, gruppens svar 09.12 kl. 20:50, rådet anbefalte det):* merkene i hjelpen. Avsnittet «Merkene i hjelpen» og konsekvensen om merkene er lagt til i FR-109; ingen tekst er tatt ut.

@@ -27,3 +27,32 @@
 {%- elif verdi >= terskel %}<span class="pille to-av-tre">{{ verdi }} av {{ antall }}</span>
 {%- else %}<span class="styrketall">{{ verdi }} av {{ antall }}</span>{% endif %}
 {%- endmacro %}
+
+{#- Story 8.38 (AK24-AK26, gruppens svar 09.12 kl. 20:50): merkene i
+    hjelpen og i boksene «Slik leser du …», laget av de samme makroene som
+    tabellen. verdibrikke er brikken uten bokstav, for +1, 0 og -1 når
+    teksten ikke gjelder én sjekk. rammeproeve er ruta fra børsometeret. -#}
+{% macro verdibrikke(verdi) -%}
+<span class="brikke {{ 'pluss' if verdi == '+1' else 'minus' if verdi == '-1' else 'null' }}">{{ verdi }}</span>
+{%- endmacro %}
+
+{% macro rammeproeve(klasse) -%}
+<span class="proeve {{ klasse }}" aria-hidden="true"></span>
+{%- endmacro %}
+
+{#- Et merke fra hjelpetekster.Merke. -#}
+{% macro merke(m) -%}
+{%- if m.slag == "verdi" %}{{ verdibrikke(m.verdi) }}
+{%- elif m.slag == "brikke" %}{{ brikker([(m.bokstav, m.navn, m.verdi)]) }}
+{%- elif m.slag == "styrke" %}{{ styrke(m.styrke, m.antall, m.terskel) }}
+{%- elif m.slag == "retning" %}{{ retningspille(m.retning) }}
+{%- elif m.slag == "ramme" %}{{ rammeproeve(m.klasse) }}
+{%- endif %}
+{%- endmacro %}
+
+{#- En hjelpetekst med merkene på plass: teksten og merkene i rekkefølge.
+    Merket står i <span class="merkefelt">, så ordene i det kan holdes
+    utenfor ordgrensene (spørsmål 4). -#}
+{% macro med_merker(tekst) -%}
+{%- for del in tekst.deler %}{% if del is string %}{{ del }}{% else %}<span class="merkefelt">{{ merke(del) }}</span>{% endif %}{% endfor %}
+{%- endmacro %}

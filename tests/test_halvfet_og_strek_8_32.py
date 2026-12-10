@@ -109,8 +109,10 @@ def test_linja_sier_hva_halvfet_og_strek_betyr(klient):
     """Ordlyden fra gruppens svar, med tallene fra terskelen og antallet
     sjekker. Hver setning står på egen linje, som de andre punktene (U24)."""
     linja = _linja(_html(klient, "/"))
-    assert re.findall(r'<span class="setning">([^<]*)</span>', linja) == [
-        "Aksjen skilte seg ut, med 2 eller 3 av 3.",
+    # Story 8.38 (AK26): styrkene er merker fra styrke(), så teksten leses uten taggene.
+    setningene = re.findall(r'<span class="setning">(.*?)</span>(?= <span class="setning">|</span>)', linja)
+    assert [re.sub(r"<[^>]+>", "", s) for s in setningene] == [
+        "Aksjen skilte seg ut, med 2 av 3 eller 3 av 3.",
         "Raden står slik også når du sorterer tabellen.",
     ]
 
@@ -118,7 +120,8 @@ def test_linja_sier_hva_halvfet_og_strek_betyr(klient):
 @pytest.mark.parametrize(
     ("terskel", "setning"),
     [
-        (1, "Aksjen skilte seg ut, med 1, 2 eller 3 av 3."),
+        # Story 8.38 (AK26): styrkene som merker.
+        (1, "Aksjen skilte seg ut, med 1 av 3, 2 av 3 eller 3 av 3."),
         (3, "Aksjen skilte seg ut, med 3 av 3."),
     ],
 )
@@ -126,7 +129,8 @@ def test_linja_foelger_terskelen(klient, monkeypatch, terskel, setning):
     """Ville feilet hvis «2 eller 3» sto fast i malen."""
     monkeypatch.setattr(app_modul, "STANDARD", dataclasses.replace(app_modul.STANDARD, terskel=terskel))
     linja = _linja(_html(klient, "/"))
-    assert re.findall(r'<span class="setning">([^<]*)</span>', linja)[0] == setning
+    setningene = re.findall(r'<span class="setning">(.*?)</span>(?= <span class="setning">|</span>)', linja)
+    assert re.sub(r"<[^>]+>", "", setningene[0]) == setning
 
 
 def test_linja_staar_ogsaa_naar_tabellen_er_sortert(klient):

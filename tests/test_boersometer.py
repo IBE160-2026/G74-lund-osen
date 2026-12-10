@@ -489,7 +489,13 @@ class TestSiden:
             html.count(f'<span class="styrke ikke-vurdert">{IKKE_VURDERT}</span>') == 16
         )  # Story 8.35: 18 aksjer, uten Varde Systemer og aksjen uten kurser
         assert f'<span class="tekst">{IKKE_VURDERT}</span>' not in html
-        assert html.count("3 av 3 siste børsdag</span>") == 4 and "2 av 3</span>" not in html
+        # Story 8.38 (AK26): «Slik leser du børsometeret» har «2 av 3» som merke;
+        # testen gjelder rutene og tabellen, så kortet tas ut.
+        uten_kortet = re.sub(r'<section class="slik-leser".*?</section>', "", html, flags=re.S)
+        uten_kortet = re.sub(
+            r'<div id="hjelp-[^"]+" class="hjelpevindu" popover>.*?\n</div>', "", uten_kortet, flags=re.S
+        )
+        assert html.count("3 av 3 siste børsdag</span>") == 4 and "2 av 3</span>" not in uten_kortet
         tabell = html.split('<table class="boersometertabell">')[1]
         assert "av 3</td>" not in tabell
 
@@ -513,7 +519,10 @@ class TestSiden:
         rammer = {symbol: re.search(r"ramme-(\w+)", klasser) for klasser, symbol in _ruter(html)}
         assert {s for s, r in rammer.items() if r and r.group(1) == "gul"} == {"BRFE", "KVST", "LKSV", "TRHF"}
         assert not any(r and r.group(1) == "moerk" for r in rammer.values())
-        assert "3 av 3 siste børsdag" in html and "Gul ramme betyr 3 av 3 på siste børsdag, 09.10" in html
+        # Story 8.38 (AK26): «3 av 3» er merket fra styrke(), så teksten leses uten taggene.
+        assert "3 av 3 siste børsdag" in html and "Gul ramme betyr 3 av 3 på siste børsdag, 09.10" in re.sub(
+            r"<[^>]+>", "", html
+        )
 
     def test_lenkene_har_dagen_som_vises(self, klient):
         """Gjennomgangen (BH4, ECH2): ville feilet hvis en rute for 08.10
@@ -844,7 +853,7 @@ class TestSvaretKl0924:
             rute = re.search(rf'<span class="ticker">{symbol}</span>.*?</a>', ruter, re.S).group(0)
             # Gjennomgangen av 8.2b (ECH3): med skilletegn for skjermleseren.
             assert '<span class="merke"><span class="skjult">, </span>3 av 3 siste børsdag</span>' in rute, symbol
-        assert "Gul ramme betyr 3 av 3 på siste børsdag, 09.10" in html
+        assert "Gul ramme betyr 3 av 3 på siste børsdag, 09.10" in re.sub(r"<[^>]+>", "", html)
 
     def test_aksjesiden_uten_kurser_svarer_200_med_beskjed(self, klient):
         """b) MTFJ har ingen kurser i demobasen her (til 8.35 i demoen selv). Ville feilet med 404 (mutant
@@ -1389,7 +1398,7 @@ class TestFargetrinnene:
         # Story 8.23 (A4): forklaringen sier også hva ringen og den tykke rammen er.
         assert (
             "Den tykke rammen rundt ruta er mørk ved 2 av 3 på siste børsdag og gul ved 3 av 3 på siste børsdag, "
-            "også en annen dag." in kortet
+            "også en annen dag." in re.sub(r"<[^>]+>", "", kortet)
         )
         # Gjennomgangen (VG5): vinduet for volumet kommer fra Parametre.
         assert f"mot medianen for de {STANDARD.volum_vindu} børsdagene før" in kortet

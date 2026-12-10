@@ -126,7 +126,14 @@ def test_hver_setning_i_slik_leser_staar_paa_egen_linje(klient):
     samme linje, eller linjeavstanden var endret."""
     del_ = _html(klient, "/").split('<section class="slik-leser"', 1)[1].split("</section>", 1)[0]
     punkter = re.findall(r"<li>(.*?)</li>", del_, flags=re.DOTALL)
-    setninger = [re.findall(r'<span class="setning">([^<]*)</span>', p) for p in punkter]
+    # Story 8.38 (AK26): setningene kan ha merker, så de leses til neste setning.
+    setninger = [
+        [
+            re.sub(r"<[^>]+>", "", s)
+            for s in re.findall(r'<span class="setning">(.*?)</span>(?= <span class="setning">|</span>)', p)
+        ]
+        for p in punkter
+    ]
     # Story 8.32: «Halvfet og strek» står etter «Signalstyrke», med to setninger.
     assert [len(s) for s in setninger] == [3, 2, 3, 1], setninger
     assert all(s.endswith(".") for punkt in setninger for s in punkt)
@@ -151,15 +158,16 @@ def test_hovedindeksen_og_soeylene_har_hvert_sitt_vindu(klient):
     indeks = _vindu(html, "hjelp-hovedindeks")
     soeyler = _vindu(html, "hjelp-soeylene")
     tekster = hjelpetekster()
-    assert tekster["hovedindeksen"].tekst in indeks and "Søylene:" not in indeks
-    assert tekster["soeylene"].tekst in soeyler and "Hovedindeksen:" not in soeyler
+    # Story 8.38 (AK26): «3 av 3» i søylene er et merke, så teksten leses uten taggene.
+    assert tekster["hovedindeksen"].ren in re.sub(r"<[^>]+>", "", indeks) and "Søylene:" not in indeks
+    assert tekster["soeylene"].ren in re.sub(r"<[^>]+>", "", soeyler) and "Hovedindeksen:" not in soeyler
     tittel = re.search(r'<figcaption class="soeyletittel">(.*?)</figcaption>', _figur(html), flags=re.DOTALL).group(1)
     assert 'popovertarget="hjelp-soeylene"' in tittel
     assert html.count('popovertarget="hjelp-soeylene" aria-label') == 1
     # Tekstene var 44 og 78 ord før 8.2b (talt på a6d59bb).
     # Gjennomgangen (VG2): bare lengden, så fakta kan stå (regel 13).
     assert len(tekster["hovedindeksen"].tekst.split()) < 44
-    assert len(tekster["soeylene"].tekst.split()) < 78
+    assert len(tekster["soeylene"].ren.split()) < 78
     assert "med kurs samme dag" in tekster["hovedindeksen"].tekst
     assert "grå ved 0,00" in tekster["soeylene"].tekst
 

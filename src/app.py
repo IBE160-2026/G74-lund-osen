@@ -132,6 +132,7 @@ from lagring_sqlite import (
     les_merket,
 )
 from markedsoversikt import (
+    RETNINGSVISNING,
     UTEN_DATA_TEKST,
     Sortering,
     antall_vurdert,
@@ -791,6 +792,9 @@ def _hjelp():
         "parametre": STANDARD,
         "antall_sjekker": ANTALL_SJEKKER,
         "blandet": BLANDET,
+        # Story 8.38 (AK26): retningen som pille i boksen «Slik leser du
+        # signalet», med samme makro som tabellen.
+        "blandet_visning": RETNINGSVISNING[BLANDET],
     }
 
 

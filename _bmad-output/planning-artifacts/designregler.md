@@ -2,7 +2,7 @@
 title: "Designregler"
 status: aktiv
 created: 2026-10-01
-updated: 2026-12-08T22:49
+updated: 2026-12-09T21:06
 ---
 
 # Designregler
@@ -108,6 +108,7 @@ Regler for hvordan alle skjermbildene ser ut. Kravene står i `prd.md` og `epics
   *Rettet 2026-10-13, endringsforslaget 13.10 (punkt 4.3):* 3 av 3 merkes med gul ring rundt, som i §3.
   *Lagt til 2026-10-14 (gruppen 14.10 kl. 17:17 og skissen gruppen valgte like etter, instruksjonen kl. 17:31):* ringen og streken ved 3 av 3 er sterk oransje `#F2B53A`, og streken ved 2 av 3 lys oransje `#F8DE9C` (§3).
 - Tall med sifre, også små: «3 av 3 sjekker», ikke «alle tre».
+  *Lagt til 2026-12-09 (story 8.38, spørsmål 3, gruppens svar kl. 20:50, rådet anbefalte det):* «alle tre slo ut» er lov bare i raden rett etter merket «3 av 3» i hjelpen for Signalstyrke og i omvisningen, der tallet står med sifre i merket. Ellers gjelder regelen. Et resultat i hjelpen står som merket fra tabellen (T -1, B +1, I 0, 3 av 3, ↓ Negativ), med bindestrek som minus.
 - Endring: fra forrige børsdag, utbyttejustert, med fortegn. Kolonnehodet sier «i går», som den første knappen i periodevalget.
   *Rettet 2026-10-13, endringsforslaget 13.10 (punkt 4.3):* endringen gjelder siste børsdag. Kolonnehodet følger den første knappen i periodevalget, som heter «I går», «I dag» eller ukedagen (§2).
 - Retning forklares med tall: «1 sjekk ga +1, 2 ga -1», ikke «peker hver sin vei». På aksjesiden står sjekkene med navn: «Trend ga +1. Bevegelse og interesse ga -1.»
