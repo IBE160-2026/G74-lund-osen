@@ -2,7 +2,7 @@
 title: 'Story 9.34: README-en etter prøven 07.12'
 type: 'chore'
 created: '2026-12-09'
-updated: '2026-12-09T20:58'
+updated: '2026-12-10T04:28'
 status: 'in-review'
 route: 'dispatch'
 baseline_commit: 'f19f92d4'
@@ -29,6 +29,7 @@ Storyen er ført av vinduet, ikke av en byggeagent, som svaret sier.
 ## Det som er gjort
 
 - **«Til faglærer» i `README.md`:** punktet «Prøv appen», med underpunktene «Hovedflyten i demoen», «Brukertesten» og «Med Docker», er byttet ut med de fire avsnittene, ordrett som i svaret. Punktene «Testene», «Dokumentene» og «Prosessen og KI-bruken» står som før. «Prosessen og KI-bruken» har fått lenken [brukertestene](../../docs/brukertest.md).
+  - *Rettet 2026-12-10 (gjennomgangen, AKF4):* teksten står ordrett, unntatt første setning i «Den ekte versjonen». Den har ZIP-steget fra svaret kl. 21:20, steg 2.
 - **Testene som låste det gamle oppsettet, er rettet:**
   - Det gjelder 13 tester i `tests/test_docker.py`, `tests/test_readme_runden_9_32.py` og `tests/test_designen_9_30.py`.
   - De leser nå blokka fra «Til faglærer:» til bildet av toppen, fordi de fire avsnittene har tomme linjer mellom seg.
@@ -45,6 +46,8 @@ Storyen er ført av vinduet, ikke av en byggeagent, som svaret sier.
 | «Prøv gjerne ekte kurser etterpå, med en gratis nøkkel fra EODHD» | Avsnittet «Den ekte versjonen» sier det samme, med lenken til `#den-ekte-versjonen`. |
 | Underpunktet «Brukertesten» med målet på under 5 minutter og prøven 10.11 | `docs/brukertest.md`, som nå er lenket under «Prosessen og KI-bruken». |
 | Underpunktet «Hovedflyten i demoen» (story 8.26, gruppens svar 12.11 kl. 16:23) | Står ikke noe annet sted i README-en. Avsnittet «Demoen» sier at omvisningen åpner seg selv første gang. *Svar 09.12 kl. 21:08, steg 1 (gruppens svar, rådet anbefalte det):* hovedflyten står ute. Gruppen valgte det 09.12 kl. 00:18 hos rådet, fordi omvisningen viser det samme første gang. |
+| *Lagt til 2026-12-10 (gjennomgangen, TH5):* i underpunktet «Brukertesten»: «Etter det har appen fått rikere KI-tekster og en omvisning, som etter brukertest 2 er skrevet på nytt og starter av seg selv første gang» | Står ikke noe annet sted i README-en eller i `docs/brukertest.md` (søk 10.12). Lagt fram som spørsmål B under «Gjennomgangen». |
+| *Lagt til 2026-12-10 (gjennomgangen, TH5):* i underpunktet «Med Docker»: «KI-teksten i Docker et grafikkort fra NVIDIA eller en egen nøkkel til en KI-tjeneste» | `docs/installasjon.md`, sjekket av `tests/test_uklare_krav_9_29.py`. |
 
 ## Sjekket mot koden
 
@@ -54,6 +57,8 @@ Storyen er ført av vinduet, ikke av en byggeagent, som svaret sier.
   - Spørsmålet «Lim inn nøkkelen og trykk Enter».
 
   README-teksten «Lag en gratis konto hos EODHD, kopier nøkkelen derfra og lim den inn når vinduet spør.» stemmer med dette.
+
+  *Rettet 2026-12-10 (gjennomgangen, AKF4):* sitatet over gjelder vinduet før `dc330428`. Nå står de tre nummererte linjene i `start/start.ps1:279–281` og `start/start.sh:189–191`, se «Vinduet for nøkkelen» under. Spørsmålet under linjene er bare «Nøkkelen» (BL8).
 - **Snarveiene** heter «OSE Signal (demo)» og «OSE Signal» (`start/snarvei.ps1:17–18`).
 - **Den ekte versjonen** starter ikke i en klon (`start/start.ps1:223`).
 - **«Vis meg rundt»** står ikke i README-en.
@@ -99,3 +104,55 @@ Fra «Det som følger» etter README-prøven 07.12 i `docs/kvalitetssikring.md` 
 
 - Godkjenningen 09.12 kl. 00:22 står ikke i noen dagsfil i repoet. Teksten er tatt ordrett fra svaret kl. 20:50, som sier at det er den godkjente teksten. *Svar 09.12 kl. 21:08, steg 1:* godkjenningen ble gitt hos rådet og står i rådets logg, ikke i en dagsfil.
 - Prøven på en ny Windows-bruker er ikke tatt på nytt. Den neste er mandag 14.12.
+
+## Gjennomgangen (10.12)
+
+Fire roller på Opus leste head `f56cbd1f` med git, uten å kjøre noe. Ingen fant høye funn.
+
+| Rolle | Høy | Middels | Lav |
+|---|---|---|---|
+| BL | 0 | 2 | 7 |
+| ECH | 0 | 2 | 4 |
+| TH | 0 | 0 | 6 |
+| AKF | 0 | 1 | 8 |
+
+### Til gruppen (middels, regel 25), åpne
+
+- **T1 (BL1 + ECH1):** «Språkmodellen er klar, og teksten kommer ved neste henting.» lover tekst for en dag som ikke kan få den, fordi KI-tekst bare kan lages for inneværende børsdag (AD-7). Startes appen på dagtid, er siste dag i basen forrige børsdag.
+  - *Forslag:* teksten står bare når siste dag er inneværende børsdag. Ellers står: «Språkmodellen er klar. KI-teksten lages fra neste henting etter kl. 22, ikke for denne dagen.»
+- **T2 (BL2 + AKF1 + ECH4):** i `docs/installasjon.md` står ZIP-setningen foran «Der stopper vinduet …», så «Der» peker på ZIP-kopien.
+  - *Forslag:* «I en klon stopper vinduet …», og den doble setningen om «Download ZIP» tas bort.
+- **T3 (ECH2):** merket viser det vinduet så ved start, ikke det hentingen fant, for eksempel når Ollama ikke svarer om kvelden eller nøkkelen ikke kan sendes.
+  - *Forslag:* hentingen eier merket. Den sletter det når teksten ikke kan lages på grunn av modellen eller nøkkelen, og skriver det når rader er skrevet. Delen om `OSE_KI_TJENESTE=av` er bygget som BL6.
+- **T4 (ECH6, lav, men gruppens tekst):** avsnittet «Den ekte versjonen» sier at vinduet tilbyr Gemma. Det gjør det bare på Windows.
+  - *Forslag:* teksten står, og installasjonen sier hva Mac bruker. Alternativet er «på Windows» i setningen.
+
+### Lave, bygget etter den stående regelen 08.12 kl. 21:43
+
+Commitene er `de18336a` (BL6 og TH3), `e12abd0d` (BL8), `f52aa06c` (hjelpen og TH1), `25a83ecb` (TH2), `fd7a48c0` (TH4), `4946408c` (AKF8) og `441390ce` (BL3, BL4, AKF2 og AKF3). Kodetestene: 7851 passed og 25 skipped, med ett avtrykk rettet etterpå (pila «Dokumentene» etter AKF8).
+
+- **BL3 og AKF2:** linja i `docs/skjermene.md` sier hva storyen endrer, og hvorfor det ikke er tatt bilde.
+- **BL4 og AKF3:** `epics.md` har en datert linje for svaret kl. 22:47 med to nye kontrollpunkter, og `sprint-status.yaml` har en ny kommentarlinje.
+- **BL5, ECH5 og AKF7:** hjelpen har svaret «Det står at språkmodellen er klar.», og installasjonen sier når `data\ki-modell-klar` skrives og at fila kan slettes. Testen `test_hjelpen_og_installasjonen_forklarer_merket` feilet uten dem.
+- **BL6:** `modellen_er_klar()` sier nei når `OSE_KI_TJENESTE=av` står i miljøet eller i `.env`, uten å importere `ki_tekst` (AD-10). Testene `test_merket_teller_ikke_naar_ki_er_av` (aksjesiden og «Børsdagen kort fortalt») feilet mot koden fra før.
+- **BL8:** spørsmålet under de tre linjene er bare «Nøkkelen», så vinduet ikke ber om det samme to ganger. Installasjonen sier «og vinduet viser tre steg». Testen for vinduet feilet mot skriptene fra før.
+- **ECH3, kjent begrensning (lav):** merket skrives bare av vinduet på Windows. Hentes modellen for hånd, etter et «3» eller på Mac, skrives det ikke, og siden viser lenken som før. Installasjonen sier det nå. T3 vil dekke det hvis hentingen eier merket.
+- **TH1:** `test_hjelpen_sier_at_hent_gemma_kan_proeves_igjen`. Den strammer inn og besto mot koden fra før.
+- **TH2:** `test_merket_naar_en_stoppet_ollama_startes_og_har_modellen`. Den feilet med `Ki-MerkKlar` tatt bort fra den veien (prøvd 10.12).
+- **TH3:** `test_merket_endrer_ikke_en_eldre_dag` og `test_merket_endrer_ikke_de_andre_tilfellene`. De feilet med sjekken av merket flyttet foran (prøvd 10.12). Demoen er ikke med, fordi demoen har KI-tekst for siste dag.
+- **TH4:** `TIL_FAGLAERER_AVSNITTENE` i `tests/test_docker.py` har de fire avsnittene ordrett. Testen feilet med ett ord endret (prøvd 10.12).
+- **TH5:** to rader i tabellen «Det som er tatt ut av README-en».
+- **TH6 og AKF9, avvik fra regel 8:** avtrykkene for `src/app.py` og installasjonen ble regnet ut i `71471614`, commiten for navnet, ikke i `4eb5d74f` og `dc330428`. `4eb5d74f` har også både KI-delen og fristen for «Hent Gemma», og `202178eb` både ZIP-steget og setningen om «Hent Gemma». Historikken skrives ikke om (regel 7). Avtrykkene har nå historikklinjer.
+- **AKF4:** `updated` er satt fra `date`, og «Sjekket mot koden» og «Det som er gjort» har Rettet-linjer.
+- **AKF5:** linja om «Hent Gemma» i `.logs/marian-osen/issues.md` føres med sesjonsloggen på main.
+- **AKF6, åpent punkt:** ordene «API token» og «Dashboard» hos EODHD er fra forprøven 24.10, ikke sett på nytt 09.12, fordi det krever en konto. *Forslag:* de sjekkes ved prøven 14.12. README-en følger gjennom gruppens tekst i «Til faglærer» og lenken til installasjonen, og de tre stegene står ikke i «Ekte kurser».
+- **AKF8:** README-en sier «brukertest 2 tatt 05.12» i stedet for «gjenstår» (`docs/brukertest.md`, «Før testen (brukertest 2)»). Avtrykket i pila «Dokumentene» er regnet ut på nytt.
+
+### Ikke bygget, fordi forslaget endrer gruppens ord eller går mot et svar
+
+- **Spørsmål A, BL7:** «Med Docker Desktop: [steg 1–4]» stopper før demoen startes. Steg 5–7 står i pila «Demoen». Teksten er gruppens. *Spørsmål:* «steg 1–7», lenken til `#demoen` tilbake, eller som det står?
+- **Spørsmål B, TH5:** setningen om at appen har fått rikere KI-tekster og en ny omvisning etter brukertestene, står ikke noe annet sted. *Spørsmål:* står den ute, eller skal den inn under «Prosessen og KI-bruken»?
+- **BL9:** de to første delene går mot svarene, og den tredje er T4.
+  - ZIP-steget i linja «Ekte kurser» står etter svaret kl. 21:20, steg 2: «og i delen om den ekte versjonen».
+  - «Feiler «Hent Gemma», prøv en gang til.» er gruppens ord, og svaret kl. 22:47 sier at setningen står.
+- **Ordene vinduet har valgt selv:** AKF lister ti steder der ordene ikke er gruppens, for eksempel «(høyst N sekunder)» i linja mens vinduet venter, og innholdet i merket. De står i `9-34-AKF.md` i scratchpad og legges fram med T1–T4.
