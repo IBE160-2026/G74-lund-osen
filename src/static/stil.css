@@ -232,7 +232,7 @@ header.stripe button.hjelpeknapp:focus-visible, .tabellboks thead button.hjelpek
 .hjelpevindu .merkefelt .proeve { display: inline-block; box-sizing: border-box; width: 13px; height: 13px; border-width: 3px;
                      border-radius: 2px; background: var(--trinn-noeytral); box-shadow: none; vertical-align: -0.1em; }
 .hjelpevindu .merkefelt .proeve.uten-ramme { border: 1px solid var(--strek-2); }
-.hjelpevindu button.lukk, .omvisning-klon button.lukk {
+.hjelpevindu button.lukk {
   font: inherit; font-size: 0.85rem; min-height: 44px; padding: 0 0.9rem; cursor: pointer;
   border: 1px solid var(--strek-2); border-radius: 8px; background: var(--kort); color: var(--blekk);
 }
@@ -1674,9 +1674,8 @@ header.stripe button.sideknapp[hidden] { display: none; }
 .omvisning .retningspille { height: 24px; padding: 0 8px; font-size: 12.5px; }
 .omvisning .brikke.graa { background: var(--hvit); color: var(--dempet); border-color: var(--strek-2); }
 .omvisning .merke-ki { color: var(--dempet); font-size: 12.5px; padding: 1px 8px; border: 1px solid var(--strek); border-radius: 999px; }
-.omvisning .omvisning-sp { display: inline-block; padding: 1px 10px; border: 1px solid var(--strek-2);
-                                             border-radius: 999px; background: var(--hvit); color: var(--blekk); font-size: 13px; white-space: nowrap; }
-.omvisning .omvisning-sp { padding: 0 7px; font-weight: 700; }
+.omvisning .omvisning-sp { display: inline-block; padding: 0 7px; border: 1px solid var(--strek-2); font-weight: 700;
+                           border-radius: 999px; background: var(--hvit); color: var(--blekk); font-size: 13px; white-space: nowrap; }
 .omvisning-ord, .omvisning-kolonnenavn { font-weight: 600; color: var(--blekk); white-space: nowrap; }
 .omvisning-stjerne { color: var(--dempet-2); font-size: 16px; }
 .omvisning-stjerne.merket { color: var(--gul-symbol); }
@@ -1717,6 +1716,9 @@ header.stripe button.sideknapp[hidden] { display: none; }
 .omvisning-klon input { pointer-events: none; }
 /* Gjennomgangen av 8.38 (BL5): en kopi inne i en setning står i linja. */
 .forklaring .omvisning-klon { display: inline-block; vertical-align: middle; }
+/* Svaret på S9: «Lukk» fra hjelpen, med stilen fra .hjelpevindu button.lukk. */
+.omvisning-klon button.lukk { font: inherit; font-size: 0.85rem; min-height: 44px; padding: 0 0.9rem;
+                              border: 1px solid var(--strek-2); border-radius: 8px; background: var(--kort); color: var(--blekk); }
 /* Svaret på S9 (10.12 kl. 00:05): knappene er kopier, i elementene de står i på
    siden, uten luften rundt dem der. */
 .omvisning-klon nav.periodevalg, .omvisning-klon p.investorboble, .omvisning-klon details.tallene { margin: 0; }

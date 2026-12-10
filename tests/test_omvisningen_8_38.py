@@ -583,7 +583,7 @@ class TestSvarenePr2:
             "form.legg-til button",
         ):
             assert f'data-klon="{velger}"' in html, velger
-        assert 'data-klon-reserve="&lt;button type="button"&gt;Legg til&lt;/button&gt;"' in html
+        assert 'data-klon-reserve="button|Legg til"' in html
 
     @pytest.mark.parametrize(
         ("full", "bytte", "ventet"), [(False, False, "Følg"), (False, True, "Bytt inn"), (True, False, None)]
