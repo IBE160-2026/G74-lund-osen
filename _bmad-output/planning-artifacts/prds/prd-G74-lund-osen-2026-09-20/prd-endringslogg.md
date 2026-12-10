@@ -2,7 +2,7 @@
 title: "Endringslogg for PRD-en"
 status: aktiv
 created: 2026-11-12
-updated: 2026-12-09T03:51
+updated: 2026-12-10T13:07
 ---
 
 # Endringslogg for PRD-en
@@ -1870,3 +1870,15 @@ Linjene fra 8.26 (FR-108) og 3.7 (§4.6, FR-608) kom inn med main 13.11 og står
 
 > - **Knappen øverst.** «Omvisning» står i raden øverst på sidene når «Vis
 >   hjelp» er på. Et trykk starter omvisningen med en gang, uten spørsmål.
+
+*Rettet 2026-12-10 (FR-102, PRD-sjekken punkt 6, gruppens svar 10.12 kl. 13:15, rådet anbefalte det):* teksten for skjermleseren og linja over tabellen sier «(A til Å)» og «(Å til A)» for Selskap og «(Positiv først)» og «(Ingen først)» for Retning, slik `src/templates/index.html` skriver dem. Setningen er rettet der den står. Den gamle teksten:
+
+> For Retning står det «stigende (A til Å)» eller «synkende (Å til A)».
+
+*Rettet 2026-12-10 (FR-111, PRD-sjekken punkt 7, gruppens svar 10.12 kl. 13:15, rådet anbefalte det):* panelet viser kortet med den nyeste teksten først, som FR-208 og `notater.sorter_kort`, ikke den nyeste notatdagen. Den gamle teksten:
+
+> … panelet viser de samme notatene som Min liste, den nyeste notatdagen først.
+
+*Rettet 2026-12-10 (FR-208, PRD-sjekken punkt 11, gruppens svar 10.12 kl. 13:15, rådet anbefalte det):* knappen heter «Vis alle linjene (N)», med antallet linjer, slik `src/templates/_notat.html` skriver den. Den gamle teksten:
+
+> … og resten bak «Vis alle linjene».

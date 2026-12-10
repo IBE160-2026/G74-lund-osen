@@ -2,7 +2,7 @@
 title: "PRD — OSE Signal"
 status: aktiv
 created: 2026-09-20
-updated: 2026-12-09T03:51
+updated: 2026-12-10T13:07
 ---
 
 # PRD — OSE Signal
@@ -509,8 +509,8 @@ sist i begge retninger. Rekkefølgen er ikke en rangering fra godt til dårlig
 begge retninger.
 
 Med en kolonne valgt blir tabellen én liste. Linja over tabellen og teksten for
-skjermleseren sier kolonnen og retningen. For Retning står det «stigende (A til
-Å)» eller «synkende (Å til A)». Lenken «Standard rekkefølge» tar standarden
+skjermleseren sier kolonnen og retningen. For Selskap står det «(A til Å)» eller
+«(Å til A)», og for Retning «(Positiv først)» eller «(Ingen først)». Lenken «Standard rekkefølge» tar standarden
 tilbake. Det samme gjelder Min liste.
 
 *Konsekvenser:*
@@ -712,7 +712,7 @@ ikke en portefølje.
 - Merket står etter en omstart.
 - Et klikk på stjernen gjør ingen API-kall og går tilbake til samme side med sorteringen.
 - Et merke for en aksje som ikke er i lista, avvises med en feil (400).
-- Med «Vis notater» på har raden øverst på hver side knappen «Mine notater», og panelet viser de samme notatene som Min liste, den nyeste notatdagen først.
+- Med «Vis notater» på har raden øverst på hver side knappen «Mine notater», og panelet viser de samme notatene som Min liste, kortet med den nyeste teksten først.
 
 #### FR-112 — Din egen liste
 
@@ -929,7 +929,7 @@ før svaret. Etter «Legg til» og «Slett» står siden ved kortet.
 Aksjesiden viser kortet for aksjen. Min liste og panelet viser alle kortene,
 det med den nyeste teksten først, med navnet på aksjen som lenke (FR-111). Et
 kort viser det første notatet og de tre nyeste linjene, og resten bak «Vis
-alle linjene».
+alle linjene (N)», med antallet.
 
 Kortet har, ovenfra og ned, det første notatet, linjene, «Etterpå», «Signalet
 nå:», «Legg til» og «Slett», med bare fakta:
