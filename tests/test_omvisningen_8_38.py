@@ -84,7 +84,8 @@ class TestFunnene:
             "«I år» er fra 1. januar, «1 år» de siste 12 månedene. Gratiskontoen hos EODHD gir kurser ett år tilbake.",
         ):
             assert del_ in t, del_
-        assert 'data-tekst-fra=".periodevalg li:first-child a"' in html
+        # Svaret på S9: knappen er en kopi fra periodevalget, med navnet den har den dagen.
+        assert 'data-klon=".periodevalg li:first-child a"' in html
         for gammel in (
             "heter «I dag», «I går» eller ukedagen",
             "Alt under følger valget",
@@ -150,7 +151,7 @@ class TestSteg12:
             in html
         )
         assert (
-            'data-krever=".utenformerke"><span class="merket"><span class="utenformerke">Utenfor målingen</span></span><span class="forklaring">handles lite. Kan følges, men signalet er mindre sikkert</span>'
+            'data-krever=".utenformerke"><span class="merket"><span class="utenformerke">Utenfor målingen</span></span><span class="forklaring">handles lite, eller er ikke målt ennå. Kan følges, men signalet er mindre sikkert</span>'
             in html
         )
 
@@ -320,7 +321,8 @@ class TestRegel2:
 
         assert boersometer.ramme(2) == boersometer.MOERK
         html = _html(23, "boersometer")
-        assert re.search(r'ramme-moerk"></span><span>2 av 3<', html)
+        # Gjennomgangen av 8.38 (BL6): styrken som pille.
+        assert re.search(r'ramme-moerk"></span>\s*<span[^>]*>2 av 3<', html)
 
     @pytest.mark.parametrize(
         "demo,tjeneste,ventet",
@@ -420,7 +422,8 @@ class TestStegene:
         t = tekst(html)
         assert ("Alle demoselskapene i lista kan følges" if demo else "Alle aksjene i lista kan følges") in t
         assert "på Oslo Børs" not in t
-        for gruppe in ("Til høyre på hver rad", "Ved navnet og omsetningen", "Etter et trykk på «Følg»"):
+        # Svaret på S6: gruppen etter et trykk følger knappen (test_s6_gruppen_etter_et_trykk).
+        for gruppe in ("Til høyre på hver rad", "Ved navnet og omsetningen"):
             assert f'<p class="omvisning-gruppe">{gruppe}</p>' in html.replace("&#171;", "«").replace("&#187;", "»"), (
                 gruppe
             )
@@ -428,9 +431,11 @@ class TestStegene:
             assert "Lista er full taket er 18. Fjern eller bytt ut en først." in t
         assert "handles lite. Kan følges, men signalet er mindre sikkert" in t
         assert "måles når appen har kall til overs. Kan følges likevel." in t
-        assert ("demoen henter ikke" in t) == demo
-        if not demo:
-            assert "Venter på henting med fra neste henting" in t
+        # Svaret på S6: med full liste står ikke raden «Venter på henting».
+        if not full:
+            assert ("demoen henter ikke" in t) == demo
+        if not demo and not full:
+            assert "Venter på henting → med fra neste henting" in t
 
 
 # --- Sidene i begge versjonene ------------------------------------------------
@@ -470,3 +475,133 @@ class TestSidene:
         steg = next(s for s in _dataene(side) if s["nr"] == 16)
         assert "I demoen er tekstene laget på forhånd." in steg["html"]
         assert "Modellen kjører lokalt" not in steg["html"]
+
+
+# Gjennomgangen av 8.38 (09.12–10.12), de lave funnene i PR 2, bygget etter den
+# stående regelen 08.12 kl. 21:43.
+class TestGjennomgangenPr2:
+    def test_alle_kopieres_uten_avkrysning(self):
+        """BL5 og ECH11: ville feilet hvis kopien av «Alle» tok med
+        avkrysningen fra siden, så to valg i samme gruppe så valgt ut, eller
+        hvis raden sto når «Over 32 MNOK» er tom."""
+        html = _html(27, "folg")
+        assert 'data-klon=".omsetningsfilter label.valgbrikke:nth-of-type(1)" data-klon-uten="checked"' in html
+        assert 'data-krever=".omsetningsfilter label.valgbrikke:nth-of-type(2):not(.tom)"' in html
+
+    def test_skriptet_tar_bort_avkrysningen(self):
+        """BL5: ville feilet hvis skriptet ikke tok bort avkrysningen i en
+        kopi med data-klon-uten, eller kopien sto som blokk midt i setningen."""
+        from pathlib import Path
+
+        rot = Path(__file__).resolve().parents[1] / "src" / "static"
+        js = (rot / "hjelp.js").read_text(encoding="utf-8")
+        assert "el.dataset.klonUten" in js and ".checked = false" in js
+        stil = (rot / "stil.css").read_text(encoding="utf-8")
+        regel = re.search(r"\.forklaring \.omvisning-klon \{([^}]*)\}", stil)
+        assert regel and "display: inline-block" in regel.group(1)
+
+    def test_steg_23_rammene_med_styrken_som_i_tabellen(self):
+        """BL6: ville feilet med «2 av 3» og «3 av 3» som ren tekst ved
+        rammene, mens hjelpen for børsometeret viser dem som piller."""
+        html = _html(23, "boersometer")
+        assert re.search(r'ramme-moerk"></span>\s*<span class="pille to-av-tre">2 av 3</span>', html), html
+        assert re.search(r'ramme-gul"></span>\s*<span class="pille tre-av-tre">3 av 3</span>', html), html
+
+    def test_moerk_ramme_ogsaa_med_terskel_3(self):
+        """TH12: med terskel 2 er terskelen og ANTALL_SJEKKER - 1 like, så
+        testen over kunne ikke skille dem. Med terskel 3 står mørk ramme
+        fortsatt ved 2 av 3, som boersometer.ramme()."""
+        from signalberegning import Parametre
+
+        html = _html(23, "boersometer", p=Parametre(terskel=3))
+        assert re.search(r'ramme-moerk"></span>\s*<span[^>]*>2 av 3</span>', html), html
+
+    def test_foelg_en_aksje_bare_naar_knappen_finnes(self):
+        """ECH10: ville feilet hvis kortet «+ Følg en aksje» sto i steg 12 med
+        full liste, der _egne.html ikke har knappen."""
+        html = _html(12, "oversikt")
+        kortet = re.search(
+            r'<li class="omvisning-kort"[^>]*>(?:(?!</li>).)*data-klon="#dine-egne-aksjer a.knapp.hoved"', html, re.S
+        ).group(0)
+        assert 'data-krever="#dine-egne-aksjer a.knapp.hoved"' in kortet, kortet
+
+    @pytest.mark.parametrize("demo", [True, False])
+    def test_pila_ved_venter_paa_henting(self, demo):
+        """AKF10: ville feilet uten pila mellom «Venter på henting» og teksten,
+        som tillegg 2 viser og statusrekka i steg 12 har."""
+        html = _html(28, "folg", demo=demo)
+        assert re.search(
+            r'Venter på henting</span>\s*<span class="omvisning-pil" aria-hidden="true">→</span></span>', html
+        ), html
+
+
+# Gruppens svar 10.12 kl. 00:05 på S1–S16 (rådet anbefalte det), funnene i PR 2.
+KNAPPENE_FRA_SIDEN = {
+    3: [".hjelpevindu button.lukk"],
+    10: [
+        ".periodevalg li:first-child a",
+        ".periodevalg li:nth-child(2) a",
+        ".periodevalg li:nth-child(3) a",
+        ".periodevalg li.datoen",
+    ],
+    12: [
+        "#dine-egne-aksjer a.knapp.hoved",
+        '#dine-egne-aksjer form[action="/fjern"] button.knapp.liten',
+        '#dine-egne-aksjer form[action="/angre"] button.knapp.liten',
+    ],
+    28: ["#foelgbare td.valg a.knapp"],
+}
+
+
+class TestSvarenePr2:
+    def test_s9_ingen_knapp_tegnet_som_merke(self):
+        """S9 (AKF3, regel 1 i tillegg 2): ville feilet med en knapp i boksen
+        tegnet som omvisning-knapp, hvit med grå kant, i stedet for som i
+        appen. Gjelder alle stegene i begge versjonene."""
+        for demo, side in product(
+            (True, False), ("oversikt", "aksje", "min_liste", "folg", "innstillinger", "boersometer")
+        ):
+            for s in omvisning.omvisningen(demo=demo, side=side, eksempel=_eks()):
+                assert "omvisning-knapp" not in s["html"], (demo, side, s["nr"])
+
+    @pytest.mark.parametrize("nr", sorted(KNAPPENE_FRA_SIDEN))
+    def test_s9_knappene_er_kopier_fra_siden(self, nr):
+        """S9: knappene i stegene er kopier av knappene på siden."""
+        side = {3: "oversikt", 10: "oversikt", 12: "oversikt", 28: "folg"}[nr]
+        html = _html(nr, side).replace("&#34;", '"')
+        for velger in KNAPPENE_FRA_SIDEN[nr]:
+            assert f'data-klon="{velger}"' in html, (nr, velger)
+
+    def test_s9_knappene_ved_notatene(self):
+        """S9: «Lagre notatet», «Lagre og følg med» og «Legg til» i steg 20 er
+        kopier av knappene ved notatene, og «Legg til», som bare står når
+        aksjen har et notat, har knappen fra appen som reserve."""
+        html = _html(20, "aksje", eksempel=_eks()).replace("&#34;", '"')
+        for velger in (
+            ".notatknapper button:not([name])",
+            '.notatknapper button[name="foelg"]',
+            "form.legg-til button",
+        ):
+            assert f'data-klon="{velger}"' in html, velger
+        assert 'data-klon-reserve="&lt;button type="button"&gt;Legg til&lt;/button&gt;"' in html
+
+    @pytest.mark.parametrize(
+        ("full", "bytte", "ventet"), [(False, False, "Følg"), (False, True, "Bytt inn"), (True, False, None)]
+    )
+    def test_s6_gruppen_etter_et_trykk(self, full, bytte, ventet):
+        """S6 (ECH8, BL8): ville feilet med «Etter et trykk på «Følg»» når
+        lista er full, der det ikke finnes noen «Følg», og i et bytte, der
+        knappen heter «Bytt inn»."""
+        html = _html(28, "folg", demo=False, full=full, bytte=bytte).replace("&#171;", "«").replace("&#187;", "»")
+        if ventet is None:
+            assert "Etter et trykk" not in html and "Venter på henting" not in html
+        else:
+            assert f'<p class="omvisning-gruppe">Etter et trykk på «{ventet}»</p>' in html
+            assert "Venter på henting" in html
+
+    @pytest.mark.parametrize("demo", [True, False])
+    def test_s7_utenfor_maalingen_i_steg_12(self, demo):
+        """S7 (ECH9): ville feilet med «handles lite» alene, mens merket også
+        står på en egen aksje som ikke er målt ennå (svaret på spørsmål 40)."""
+        t = tekst(_html(12, "oversikt", demo=demo))
+        assert "handles lite, eller er ikke målt ennå. Kan følges, men signalet er mindre sikkert" in t

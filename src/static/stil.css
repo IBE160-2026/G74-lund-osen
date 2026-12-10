@@ -232,7 +232,7 @@ header.stripe button.hjelpeknapp:focus-visible, .tabellboks thead button.hjelpek
 .hjelpevindu .merkefelt .proeve { display: inline-block; box-sizing: border-box; width: 13px; height: 13px; border-width: 3px;
                      border-radius: 2px; background: var(--trinn-noeytral); box-shadow: none; vertical-align: -0.1em; }
 .hjelpevindu .merkefelt .proeve.uten-ramme { border: 1px solid var(--strek-2); }
-.hjelpevindu button.lukk {
+.hjelpevindu button.lukk, .omvisning-klon button.lukk {
   font: inherit; font-size: 0.85rem; min-height: 44px; padding: 0 0.9rem; cursor: pointer;
   border: 1px solid var(--strek-2); border-radius: 8px; background: var(--kort); color: var(--blekk);
 }
@@ -1579,7 +1579,7 @@ p.investorboble .skjult { position: absolute; width: 1px; height: 1px; overflow:
 .nytt-notat label { display: block; font-weight: 600; margin: 0 0 6px; }
 .nytt-notat textarea { box-sizing: border-box; width: 100%; max-width: 640px; font: inherit; padding: 8px 10px;
                                            border: 1px solid var(--strek-2); border-radius: 10px; }
-.notater button { font: inherit; padding: 6px 14px; border: 1px solid var(--strek-2); border-radius: 999px;
+.notater button, .omvisning-klon .notatknapper button { font: inherit; padding: 6px 14px; border: 1px solid var(--strek-2); border-radius: 999px;
                                       background: var(--hvit); color: var(--blekk); cursor: pointer; }
 .notater button:focus-visible,
 .nytt-notat textarea:focus-visible { outline: 3px solid var(--blekk); outline-offset: 2px; }
@@ -1670,7 +1670,7 @@ header.stripe button.sideknapp[hidden] { display: none; }
 .omvisning .retningspille { height: 24px; padding: 0 8px; font-size: 12.5px; }
 .omvisning .brikke.graa { background: var(--hvit); color: var(--dempet); border-color: var(--strek-2); }
 .omvisning .merke-ki { color: var(--dempet); font-size: 12.5px; padding: 1px 8px; border: 1px solid var(--strek); border-radius: 999px; }
-.omvisning-knapp, .omvisning .omvisning-sp { display: inline-block; padding: 1px 10px; border: 1px solid var(--strek-2);
+.omvisning .omvisning-sp { display: inline-block; padding: 1px 10px; border: 1px solid var(--strek-2);
                                              border-radius: 999px; background: var(--hvit); color: var(--blekk); font-size: 13px; white-space: nowrap; }
 .omvisning .omvisning-sp { padding: 0 7px; font-weight: 700; }
 .omvisning-ord, .omvisning-kolonnenavn { font-weight: 600; color: var(--blekk); white-space: nowrap; }
@@ -1711,6 +1711,14 @@ header.stripe button.sideknapp[hidden] { display: none; }
 .omvisning .ikke-maalt { font-style: italic; color: var(--dempet); }
 /* Gjennomgangen av PR 2 (ECH7): kopiene i boksen kan ikke brukes. */
 .omvisning-klon input { pointer-events: none; }
+/* Gjennomgangen av 8.38 (BL5): en kopi inne i en setning står i linja. */
+.forklaring .omvisning-klon { display: inline-block; vertical-align: middle; }
+/* Svaret på S9 (10.12 kl. 00:05): knappene er kopier, i elementene de står i på
+   siden, uten luften rundt dem der. */
+.omvisning-klon nav.periodevalg, .omvisning-klon p.investorboble, .omvisning-klon details.tallene { margin: 0; }
+.omvisning-klon:has(> p.investorboble) { max-width: none; }
+.omvisning-lenkelinje .omvisning-klon { display: inline-block; vertical-align: middle; }
+.omvisning-kort .omvisning-klon, .omvisning-rad .omvisning-klon { display: inline-block; vertical-align: middle; }
 /* Story 8.38 (AK41): knappene fra stripa står på blekk i boksen, som i stripa. */
 .omvisning-klon:has(> .sideknapp) { display: inline-block; padding: 4px; border-radius: 999px; background: var(--blekk); }
 .omvisning-klon .sideknapp { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; padding: 0 12px; box-sizing: border-box;
@@ -1797,7 +1805,7 @@ header.stripe button.sideknapp[hidden] { display: none; }
 .notatpanel-topp { display: flex; align-items: center; gap: 8px; }
 .notatpanel-topp h2 { font-family: "Newsreader", Georgia, serif; font-size: 23px; font-weight: 600; line-height: 1.2;
                       color: var(--blekk); margin: 0 auto 0 0; }
-.notatpanel button, .notatpanel select {
+.notatpanel button, .notatpanel select, .omvisning-klon button.panelflytt {
   font: inherit; font-size: 0.85rem; min-height: 36px; padding: 0 0.9rem; cursor: pointer;
   border: 1px solid var(--strek-2); border-radius: 8px; background: var(--hvit); color: var(--blekk);
 }

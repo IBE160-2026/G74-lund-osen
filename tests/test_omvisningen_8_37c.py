@@ -160,12 +160,15 @@ ORDRETT = {
     ],
     3: [
         "Trykk på ? ved en overskrift for å få en forklaring.",
-        "Lukk: trykk på ? igjen, eller på Lukk .",
+        # Svaret på S9: «Lukk» er en kopi av knappen i hjelpen.
+        "Lukk: trykk på ? igjen, eller på",
         "Kan slås av under Innstillinger.",
     ],
     4: [
         "hvor mange av aksjene som skilte seg ut siste børsdag, med 2 eller 3 av 3",
         "disse slo ut på alle tre sjekkene",
+        # Gjennomgangen av 8.38 (TH13): setningen fra R4.
+        "Mangler noen aksjer tall, står det under overskriften hvorfor.",
     ],
     5: [
         # Story 8.38 (R5): øverst bare i standard rekkefølge.
@@ -321,7 +324,8 @@ ORDRETT = {
         "volum mot vanlig: lavt, vanlig eller høyt. 1,00 er som vanlig, over 1,5 kan Interesse slå ut",
         "gul strek: aksjen skilte seg ut",
         # TH9: merket som appen viser når tabellen er åpen (spørsmål 11).
-        "Se tallene som tabell ▴ trykk igjen for å lukke",
+        # Svaret på S9: knappen er en kopi fra siden.
+        "trykk igjen for å lukke",
     ],
     # Story 8.38 (AK48, R18).
     25: [
@@ -357,8 +361,7 @@ ORDRETT = {
         "Ved navnet og omsetningen",
         "Utenfor målingen handles lite. Kan følges, men signalet er mindre sikkert",
         "ikke målt ennå måles når appen har kall til overs. Kan følges likevel.",
-        "Etter et trykk på «Følg»",
-        "Venter på henting demoen henter ikke, så den blir stående",
+        # Svaret på S6: demoen har full liste, så raden «Venter på henting» står ikke.
     ],
     29: [
         "Vis hjelp: viser ? og knappen Omvisning",
@@ -445,8 +448,11 @@ class TestTekstene:
     def test_investorsiden_ulik_i_demoen_og_den_ekte(self):
         demoen = tekst(omvisning._innhold(18, STANDARD, True, None, 2026, 15))
         den_ekte = tekst(omvisning._innhold(18, STANDARD, False, None, 2026, 15))
-        assert "I demoen åpnes en oppdiktet side i samme vindu." in demoen and "Investorsiden ↗" not in demoen
-        assert den_ekte.startswith("Signalet bygger") and "Investorsiden ↗" in den_ekte
+        assert "I demoen åpnes en oppdiktet side i samme vindu." in demoen
+        assert den_ekte.startswith("Signalet bygger")
+        # Svaret på S9: lenken er en kopi fra siden, med ↗ i den ekte.
+        for i_demoen in (True, False):
+            assert 'data-klon=".investorboble a"' in str(omvisning._innhold(18, STANDARD, i_demoen, None, 2026, 15))
         assert "↗ betyr at selskapets egen side åpnes i et nytt vindu. Appen henter ingenting derfra." in den_ekte
 
     def test_ingen_tenkt_kjoep(self, sidene):
@@ -458,8 +464,9 @@ class TestTekstene:
     def test_knappene_i_steg_20_heter_som_i_appen(self, sidene):
         """10b: ville feilet hvis ordene ikke var knappene i appen."""
         html_ = steget(sidene["aksje"], 20)["html"]
-        for navn in ("Lagre notatet", "Legg til"):
-            assert f'<span class="omvisning-knapp">{navn}</span>' in html_
+        # Svaret på S9 (10.12 kl. 00:05): knappene er kopier fra siden.
+        for velger in (".notatknapper button:not([name])", "form.legg-til button"):
+            assert f'data-klon="{velger}"' in html_
         # Gjennomgangen av PR 1 (TH14, AKF17): hvert navn står som knapp i malene.
         aksje = (MALENE / "aksje.html").read_text(encoding="utf-8")
         notat = (MALENE / "_notat.html").read_text(encoding="utf-8")
@@ -1039,7 +1046,9 @@ class TestGjennomgangenAvPR1:
         """AKF9: ville feilet hvis raden sto når aksjen alt har stjerne."""
         uten = str(omvisning._innhold(20, STANDARD, True, None, 2026, 15, False))
         med = str(omvisning._innhold(20, STANDARD, True, None, 2026, 15, True))
-        assert omvisning.LAGRE_OG_FOELG in uten and omvisning.LAGRE_OG_FOELG not in med
+        # Svaret på S9: knappen er en kopi fra siden.
+        velger = 'data-klon=".notatknapper button[name=&#34;foelg&#34;]"'
+        assert velger in uten and velger not in med
 
 
 class TestPR2:
@@ -1068,7 +1077,8 @@ class TestPR2:
         steg28 = tekst(omvisning._innhold(28, STANDARD, False, None, 2026, 15))
         # Story 8.38 (AK50, spørsmål 34).
         assert "Alle aksjene i lista kan følges, også de som handles lite." in steg28
-        assert "Venter på henting med fra neste henting" in steg28
+        # Gjennomgangen av 8.38 (AKF10): med pila.
+        assert "Venter på henting → med fra neste henting" in steg28
 
     def test_32_mnok_fra_grensen(self):
         """Story 8.38 (AK49): 32 står i brikken, som er en kopi fra siden, så

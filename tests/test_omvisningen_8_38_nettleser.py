@@ -62,3 +62,90 @@ def test_steg_20_overskriften_over_ringen(klient, tmp_path, bredde, hoeyde):  # 
     assert r["overskrift"][0] >= 0 and r["overskrift"][1] <= ring[0] + 0.5, r
     if r["uten"]:
         assert _inne_i(r["uten"], ring), r
+
+
+# Gjennomgangen av 8.38 (09.12–10.12), de lave funnene i PR 2.
+STEG_27 = """
+  await vent(80);
+  const boks = document.querySelector(".omvisning");
+  const kopiene = Array.from(boks.querySelectorAll("ul.omvisning-klon")).filter((ul) => ul.closest(".omsetningsfilter-kopi, .forklaring, .merket"));
+  const omsetning = Array.from(boks.querySelectorAll("ul.omvisning-klon")).filter((ul) => /MNOK|Alle/.test(ul.textContent));
+  ferdig({
+    tittel: boks.querySelector("h2").textContent,
+    valgte: omsetning.filter((ul) => ul.querySelector("input:checked, .valgt")).map((ul) => ul.textContent.trim()),
+    alle: omsetning.filter((ul) => ul.closest(".forklaring")).map((ul) => getComputedStyle(ul).display),
+    antall: kopiene.length,
+  });
+"""
+
+
+def test_steg_27_bare_ett_valg_ser_valgt_ut(klient, tmp_path):  # noqa: F811
+    """BL5 og ECH11: ville feilet hvis kopien av «Alle» tok med avkrysningen
+    fra siden, så både «Over 32 MNOK» og «Alle» så valgt ut, eller hvis «Alle»
+    sto som blokk midt i setningen."""
+    from test_omvisningen_8_37c_nettleser_svarene import BREDDE, HOEYDE, _indeksen
+    from test_omvisningen_8_37c_nettleser_svarene import _foer as foer_fra
+
+    aksjen = dataene(klient.get("/").data.decode("utf-8"))["aksjen"]
+    html = klient.get("/folg").data.decode("utf-8")
+    r = _kjoer(html, tmp_path, BREDDE, HOEYDE, STEG_27, foer_fra("/folg", steget=_indeksen(html, 27), aksjen=aksjen))
+    assert len(r["valgte"]) == 1 and r["valgte"][0].startswith("Over"), r
+    assert r["alle"] == ["inline-block"], r
+
+
+STEG_12 = """
+  await vent(80);
+  const boks = document.querySelector(".omvisning");
+  ferdig({tittel: boks.querySelector("h2").textContent, merket: boks.querySelectorAll(".omvisning-rad .utenformerke").length,
+          paa_siden: document.querySelectorAll("main .utenformerke").length});
+"""
+
+
+@pytest.mark.parametrize("under", [False, True])
+def test_steg_12_raden_om_utenfor_maalingen(klient, tmp_path, monkeypatch, under):  # noqa: F811
+    """TH11: raden «Utenfor målingen» i steg 12 står med en egen aksje under
+    grensen, og ikke uten (AK43). Grensen settes over alle aksjene i demoen,
+    så de egne aksjene står under den."""
+    import valg
+    from test_omvisningen_8_37c_nettleser_svarene import BREDDE, HOEYDE, _indeksen
+    from test_omvisningen_8_37c_nettleser_svarene import _foer as foer_fra
+
+    if under:
+        monkeypatch.setattr(valg, "GRENSE_MNOK", 10**9)
+    html = klient.get("/").data.decode("utf-8")
+    aksjen = dataene(html)["aksjen"]
+    r = _kjoer(html, tmp_path, BREDDE, HOEYDE, STEG_12, foer_fra("/", steget=_indeksen(html, 12), aksjen=aksjen))
+    assert r["tittel"] == "Dine egne aksjer", r
+    assert (r["paa_siden"] > 0) is under, r
+    assert r["merket"] == (1 if under else 0), r
+
+
+# Gruppens svar 10.12 kl. 00:05 på S11 (TH1): steg 10 kjørt med siste dag i dag,
+# i går og for tre dager siden.
+STEG_10 = """
+  await vent(80);
+  const boks = document.querySelector(".omvisning");
+  const kort = boks.querySelector(".omvisning-kort .merket");
+  ferdig({tittel: boks.querySelector("h2").textContent, merket: kort ? kort.textContent.trim() : null});
+"""
+
+
+@pytest.mark.parametrize("dager_etter", [0, 1, 3])
+def test_s11_merket_i_steg_10_er_navnet_paa_knappen(klient, tmp_path, monkeypatch, dager_etter):  # noqa: F811
+    """S11: ville feilet hvis merket i steg 10 var skrevet fast, eller ikke
+    fulgte navnet den første knappen har den dagen («I dag», «I går» eller
+    ukedagen, AK30)."""
+    from datetime import datetime, time, timedelta, timezone
+
+    import app as app_modul
+    from demo import SLUTTDATO
+    from perioder import foerste_knapp
+    from test_omvisningen_8_37c_nettleser_svarene import BREDDE, HOEYDE, _indeksen
+    from test_omvisningen_8_37c_nettleser_svarene import _foer as foer_fra
+
+    idag = SLUTTDATO + timedelta(days=dager_etter)
+    monkeypatch.setattr(app_modul, "naa", lambda: datetime.combine(idag, time(10, 0), tzinfo=timezone.utc))
+    html = klient.get("/").data.decode("utf-8")
+    aksjen = dataene(html)["aksjen"]
+    r = _kjoer(html, tmp_path, BREDDE, HOEYDE, STEG_10, foer_fra("/", steget=_indeksen(html, 10), aksjen=aksjen))
+    assert r["merket"] == foerste_knapp(SLUTTDATO, idag), r
