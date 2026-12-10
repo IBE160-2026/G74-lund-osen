@@ -2,7 +2,7 @@
 title: "Endringslogg for PRD-en"
 status: aktiv
 created: 2026-11-12
-updated: 2026-12-10T20:16
+updated: 2026-12-10T21:38
 ---
 
 # Endringslogg for PRD-en
@@ -1941,3 +1941,5 @@ Linjene fra 8.26 (FR-108) og 3.7 (§4.6, FR-608) kom inn med main 13.11 og står
 > Grafen tegner kursen og 50-dagers glidende snitt («50-dagers snitt (sjekk 1)»).
 
 > Kursgrafen markerer dagene der den lagrede vurderingen hadde styrke på terskelen eller over (FR-705). Hver retning har sin form, og 3 av 3 har en gul ring.
+
+*Lagt til 2026-12-10 (FR-407, story 8.39, gruppens svar 10.12 kl. 21:30, rådet og vinduet anbefalte det):* U for utbytte og story 2.15 «Utbytte fra EODHD» er videre arbeid i 8.39, ikke en egen story, og 2.15 bygges ikke før innleveringen. FR-407 står som i dag, og `prd.md` er ikke endret. Undersøkelsen 10.12 (dagsfila `docs/ai-prompts/2026-12-10.md`, `1a752995`), bare ved lesing, fant: gratiskontoen gir utbytte for 1 år («Dividends & splits» på eodhd.com/pricing, lest 10.12), og `/api/div` svarte på gratisnivået i prøven 13.10 (`docs/kilder-og-rettigheter.md`); det koster ett kall per aksje; kallene må tas en dag uten henting (svar 21 13.10 i `sprint-change-proposal-2026-10-13.md`); det krever en ny migrering; FR-407 og tre tester i `tests/test_justeringsdager_2_6_8_14.py` må da rettes; og vilkårene for `/api/div` er ikke lest.

@@ -2,7 +2,7 @@
 title: "UX-loggen"
 status: aktiv
 created: 2026-10-20
-updated: 2026-12-10T20:17
+updated: 2026-12-10T21:38
 ---
 
 # UX-loggen
@@ -474,6 +474,8 @@ Eldst først, 444 rader fra 2026-09-25. Radene kommer fra «Avgjort»-, «Rettet
 | 2026-10-21 | Linja kl. 22:57 tok med tallene som står på siden, og det bryter med grunnlaget for avgjørelsen 04.10 om ikke å spørre EODHD. | gruppen | Den nye promptversjonen gir modellen bare egne resultater, ingen kurser, volumer, prosenter eller forholdstall. Teksten kan vise til tallene på siden uten å gjenta dem. Det åpne punktet er lukket, og EODHD spørres ikke. | [`epics.md`](../_bmad-output/planning-artifacts/epics.md), «Prioritering» og story 10.1, «*Avgjort 2026-10-21 kl. 23:51*»; [`kilder-og-rettigheter.md`](kilder-og-rettigheter.md), «Betingelse 4 og KI-tjenestene (2026-10-04)» |
 | 2026-10-25 | «Kom i gang» hadde Docker Desktop som hovedmåten, og dobbeltklikket uten Docker (3.5a) sto bak en pil under «Mer for den som vil». | gruppen | Dobbeltklikket blir den anbefalte hovedveien i «Kom i gang», Docker den andre og uv i terminalen den tredje, med tre veier etter behov og dobbeltklikket som egen del (innspillet kl. 11:26). Dockerfilen og `compose.yaml` leveres som før. Bygges i 3.5f. | [`epics.md`](../_bmad-output/planning-artifacts/epics.md), story 3.5, «*Avgjort 2026-10-25 kl. 11:32*» og «*Innspill kl. 11:26*» |
 
+*Rettet 2026-12-10 (story 8.39, gruppens svar kl. 21:30, steg 2):* raden 2026-10-12 «Når hovedindeksen hentes (story 2.8), bruker en henting 16 kall, og hjelpen sier 15.» over er løst. README-en (85), `docs/hjelp.md` (260 og 264), `docs/installasjon.md` (85), `src/hjelpetekster.py` (890) og `src/omvisning.py` (419), linjenumrene på main 10.12, sier ett kall per aksje pluss ett for hovedindeksen, altså 16 med 15 aksjer. Ingen tekst er rettet.
+
 *Rettet 2026-10-21 kl. 18:33:* Raden 2026-10-13 «Testeren av README-en skulle se det nye utseendet.» over: delen om README-prøven i uke 43 (gruppens svar 18.10 kl. 00:03) gjelder ikke lenger. Prøven på en ren maskin er utsatt til v1 er ferdig bygget, etter avgjørelsen 2026-10-21 kl. 18:33 under «Prioritering» og story 3.3 i `epics.md`.
 
 *Rettet 2026-10-21 kl. 18:33:* Raden 2026-10-18 «README-en skulle prøves av andre etter at de to README-PR-ene var flettet.» over om README-prøven i uke 43 (gruppens svar 18.10 kl. 00:03) gjelder ikke lenger. Prøven på en ren maskin er utsatt til v1 er ferdig bygget, etter avgjørelsen 2026-10-21 kl. 18:33 under «Prioritering» og story 3.3 i `epics.md`.
@@ -840,3 +842,5 @@ Talt: løst 7, delvis 3, står 34, må ses på siden 1, i alt 45.
 | U157 | 08.12, sjekken av vedtakene 05.–07.12, gruppe B | Aksjesiden, kursgrafen | Graftittelen hadde dagen bare ved den første knappen og «Vis dagen»; ved de andre sto for eksempel «Kursutvikling, 1 uke» uten dag, og linja med endringen og signalet sto bare ved den første knappen. | Sjekken 08.12 kl. 16:56 i `docs/ai-prompts/2026-12-08.md`, gruppe B: «B (graftittelen): «Kursutvikling, <periode> fram til <dag>» og dagslinja på alle periodevalg på aksjesiden.» | Tittelen «Kursutvikling, <periode> fram til» med dagen ved alle knappene, og linja med endringen og signalet ved alle knappene unntatt «Vis dagen» (spørsmål 4 i 8.39). | `perioder.py`, `app.py` og malen for aksjesiden | Bygget i 8.39 |
 
 *Lagt til 2026-12-09 (story 8.37c, gjennomgangen av rettingene, AKF5):* U155 er G17 fra gjennomgangen av PR 2 i 8.37c, ikke et funn fra nettlesertesten, og raden står her fordi U154 står her. Setningen om avvikling og fusjon hører til steg 27 i omvisningen, som raden nå sier.
+
+*Lagt til 2026-12-10 (story 8.39, gruppens svar kl. 21:30, steg 1; rådet og vinduet anbefalte det):* U for utbytte ved justeringsdagene i kursgrafen, og story 2.15 «Utbytte fra EODHD» (svaret 13.10 på spørsmål 6, aldri ført i `epics.md`), er videre arbeid i 8.39, ikke en egen story, og 2.15 bygges ikke før innleveringen. 8.39 er bygget uten U, og FR-407 og testene står som i dag (svar 1 kl. 20:00). Undersøkelsen 10.12 (dagsfila `docs/ai-prompts/2026-12-10.md`, `1a752995`), bare ved lesing, fant: gratiskontoen gir utbytte for 1 år («Dividends & splits» på eodhd.com/pricing, lest 10.12), og `/api/div` svarte på gratisnivået i prøven 13.10 (`docs/kilder-og-rettigheter.md`); det koster ett kall per aksje; kallene må tas en dag uten henting (svar 21 13.10 i `sprint-change-proposal-2026-10-13.md`); det krever en ny migrering; FR-407 og tre tester i `tests/test_justeringsdager_2_6_8_14.py` må da rettes; og vilkårene for `/api/div` er ikke lest.
