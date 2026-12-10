@@ -782,3 +782,45 @@ class TestSvaret10_12:
             assert f"<p>{tekst}</p>" in side and "skrevet for hånd" not in side
         hjelp = " ".join((ROT / "docs" / "hjelp.md").read_text(encoding="utf-8").split())
         assert f"i demoen slutter teksten med «{demo.strip()}»" in hjelp
+
+
+# Gruppens svar 10.12 kl. 13:15, PRD-sjekken punkt 3 (FR-411 og NFR-08).
+class TestPrdSjekken:
+    SIDENE = (
+        "/",
+        "/min-liste?vis=alle",
+        "/boersometer",
+        "/aksje/BRFE",
+        "/investorside/BRFE",
+        "/eodhd-demo",
+        "/folg",
+        "/innstillinger",
+    )
+
+    def test_punkt_3_demostripa_paa_hver_demoside(self, request):
+        """Punkt 3: ville feilet hvis en side fra demobasen manglet demostripa,
+        eller hvis stripa sa «Eksempeltall» (AK16)."""
+        k = request.getfixturevalue("klient")
+        for adresse in self.SIDENE:
+            side = _side(k, adresse)
+            stripa = side.split('<p class="eksempeltall">', 1)[1].split("</p>", 1)[0]
+            assert stripa.startswith(app_modul.EKSEMPELTALL_MERKE), adresse
+            assert "Eksempeltall" not in stripa, adresse
+
+    def test_punkt_3_ekte_uten_stripa(self, request):
+        """Punkt 3: ville feilet hvis en side fra den ekte basen hadde stripa."""
+        side = _side(request.getfixturevalue("ekte"), "/")
+        assert '<p class="eksempeltall">' not in side and app_modul.EKSEMPELTALL_MERKE not in side
+
+    def test_punkt_3_prd_sier_det_appen_sier(self):
+        """Punkt 3: ville feilet med «Eksempeltall» på hver demoside i FR-411 og
+        NFR-08, som appen ikke lenger sier etter 8.38."""
+        prd = (
+            ROT / "_bmad-output" / "planning-artifacts" / "prds" / "prd-G74-lund-osen-2026-09-20" / "prd.md"
+        ).read_text(encoding="utf-8")
+        fr_411 = prd.split("#### FR-411", 1)[1].split("\n#### ", 1)[0]
+        nfr_08 = prd.split("### NFR-08", 1)[1].split("\n### ", 1)[0]
+        for krav in (fr_411, nfr_08):
+            tekst = " ".join(krav.split())
+            assert "Eksempeltall" not in tekst
+            assert f"demostripa «{app_modul.EKSEMPELTALL_MERKE}»" in tekst

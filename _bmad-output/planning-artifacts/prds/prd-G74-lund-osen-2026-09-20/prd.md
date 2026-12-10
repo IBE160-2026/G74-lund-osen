@@ -2,7 +2,7 @@
 title: "PRD — OSE Signal"
 status: aktiv
 created: 2026-09-20
-updated: 2026-12-09T21:27
+updated: 2026-12-10T13:56
 ---
 
 # PRD — OSE Signal
@@ -1240,9 +1240,10 @@ kommando lager demobasen.
   fast tall, så samme kommando gir samme base. Serien er lang nok til alt sidene
   viser, også MA50 fra grafens første punkt.
 - Vurderingene regnes med den samme beregningen som hentingen bruker.
-- Basen er merket som demobase, og hver side som viser den, sier
-  «Eksempeltall» (NFR-08). Merket avgjøres av basen. En demobase vises derfor
-  aldri uten merket, og en ekte base aldri med det.
+- Basen er merket som demobase, og hver side som viser den, har demostripa
+  «Demoversjon: oppdiktede selskaper og kurser.» (NFR-08). Stripa avgjøres av
+  basen. En demobase vises derfor aldri uten stripa, og en ekte base aldri med
+  den.
 - Demokommandoen nekter å skrive til en base uten demomerket. Hentingen
   nekter å skrive til en demobase.
 - Én bryter avgjør hvilken base webserveren åpner, og webserveren lager aldri
@@ -1256,7 +1257,8 @@ kommando lager demobasen.
 
 *Konsekvenser:*
 - Demokommandoen kjørt to ganger gir byte for byte samme kurser.
-- Hver side fra demobasen har «Eksempeltall».
+- Hver side fra demobasen har demostripa «Demoversjon: oppdiktede selskaper og
+  kurser.»
 - Hentingen mot demobasen nekter og bruker 0 kall.
 - Demokommandoen mot en base uten merket nekter.
 
@@ -1885,7 +1887,8 @@ Et tall vises bare når det kommer fra dataene, er regnet etter en regel som st�
 skrevet, og har bestått kontrollen. Mangler tallet, eller ser det feil ut, vises
 «–» med grunnen. Appen viser aldri et anslag eller et reservetall. Mangler den
 ene av sluttkursen og den justerte sluttkursen, brukes ikke den andre i stedet. Oppdiktede tall merkes
-«Eksempeltall» på hver side der de vises. De vises aldri sammen med ekte tall,
+med demostripa «Demoversjon: oppdiktede selskaper og kurser.» på hver side der
+de vises. De vises aldri sammen med ekte tall,
 fordi en side leser enten demobasen eller den ekte basen.
 
 *Konsekvenser:*
