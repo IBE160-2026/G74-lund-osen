@@ -63,6 +63,9 @@ from boersometer import (
 from boersometer import (
     med_perioden as rute_med_perioden,
 )
+from boersometer import (
+    overskriften as boersometerets_overskrift,
+)
 from dagene import foerste_dag_i_rekka, lag_dagsbilde, setning_om_dagene, setning_om_samme_dag, tell_dagene
 from dagsgrunnlag import dagsgrunnlag, min_liste_linje, vanlig_fra
 from demo import DEMOKOMMANDO, DEMOKOMMANDO_DOCKER, STARTDAG, gammel_demobase
@@ -144,6 +147,7 @@ from markedsoversikt import (
     egne_dager,
     eldre_enn_nyeste,
     grensen_som_tekst,
+    har_kurs,
     ingen_skilte_seg_ut,
     kursene_kommer_tekst,
     maalte_aksjer,
@@ -1170,11 +1174,28 @@ def boersometer():
     g.fra_aksje = boersometer_adresse(
         None if valg.beskjed else valg.periode, dagen.isoformat() if valg.periode == VELG else None
     )
+    # Story 8.39 (svaret 07.12 kl. 00:50, spørsmål 6 og 12, gruppens svar
+    # 10.12 kl. 20:00): linja under overskriften følger oversikten. x er
+    # aksjene som ble målt dagen, talt av maalte_aksjer som der, og y
+    # bransjene med minst én av dem. Forklaringslinja har grunnene uten
+    # «Tabellen har …», fordi tabellen her ikke har aksjene som venter, og
+    # står ikke med «Vis dagen», som på oversikten.
+    valglager = _valglager()
+    venter = rader_som_venter(
+        [(o.symbol, o.navn, o.sektor) for o in valglager.ventende() if o.handling == ONSKE_FOLG] if valglager else [],
+        {post.aksje.symbol for post in poster},
+    )
+    maalte = maalte_aksjer([serier[post.aksje.symbol] for post in poster], dagen, len(venter))
+    maalte_bransjer = {post.aksje.sektor for post in poster if har_kurs(serier[post.aksje.symbol], dagen)}
     return render_template(
         "boersometer.html",
         bransjer=bransjer,
         kart=kartet,
-        antall_aksjer=len(ruter),
+        # Story 8.39: overskriften laget av appen, uten KI (spørsmål 5 og 18).
+        overskrift=boersometerets_overskrift(bransjer, dagen, periode=periodestart is not None),
+        antall_aksjer=maalte.maalt,
+        antall_bransjer=len(maalte_bransjer),
+        tallforklaring=None if valg.periode == VELG else maalte.grunner,
         ikke_vurdert=ikke_vurdert,
         annen_grunn=annen_grunn,
         **_fotnoten([dagen] if ikke_vurdert else [], i_dag),

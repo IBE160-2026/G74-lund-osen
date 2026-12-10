@@ -333,14 +333,17 @@ def hjelpetekster(p: Parametre = STANDARD) -> dict[str, Hjelpetekst]:
         # Story 8.6 (FR-106, avgjørelsen 22.10 kl. 23:19): børsometeret.
         # Story 8.20b (U95, svaret 06.11 kl. 23:07): høyst 60 ord i vinduet,
         # og resten i docs/hjelp.md, «Hva viser børsometeret?».
+        # Story 8.39 (spørsmål 14): overskriften, i den første setningen, fordi
+        # teksten har høyst tre setninger og vinduet 60 ord.
         "boersometeret": Hjelpetekst(
             "Børsometer:",
-            "én rute per aksje, samlet etter bransje. Fargen er endringen, i fem trinn. "
-            "Klikk på en rute for å se aksjen.",
+            "én rute per aksje, samlet etter bransje, og overskriften sier hvilke bransjer steg og "
+            "falt mest. Fargen er endringen, i fem trinn. Klikk på en rute for å se aksjen.",
             (
                 (PRD, "#### FR-106 — Børsometeret"),
                 (BOERSOMETER, "def fargetrinn("),
                 (BOERSOMETER, "def bygg_boersometer("),
+                (BOERSOMETER, "def overskriften("),
             ),
         ),
         # Story 8.20b (svaret 06.11 kl. 22:57): størrelsen og rammen.
