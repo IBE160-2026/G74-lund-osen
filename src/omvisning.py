@@ -680,9 +680,11 @@ def _innhold(
                     rad(egenmerke(), "du har lagt den til selv"),
                     # Svaret på S7 (ECH9, 10.12 kl. 00:05): merket står også på en
                     # egen aksje som ikke er målt ennå (spørsmål 40). Rådets tekst rettet.
+                    # Gruppens svar 10.12 kl. 11:40 på spørsmål 46 (BL11): «grensene er
+                    # ikke prøvd ut på så lite handel», som den gamle raden i steg 28.
                     rad(
                         utenformerke(),
-                        "handles lite, eller er ikke målt ennå. Kan følges, men signalet er mindre sikkert",
+                        "handles lite, eller er ikke målt ennå. Kan følges, men grensene er ikke prøvd ut på så lite handel",
                         krever=".utenformerke",
                     ),
                 ),
@@ -1151,7 +1153,8 @@ def _innhold(
                 rader(hoeyre),
                 Markup('<p class="omvisning-gruppe">Ved navnet og omsetningen</p>'),
                 rader(
-                    rad(utenformerke(), "handles lite. Kan følges, men signalet er mindre sikkert"),
+                    # Gruppens svar 10.12 kl. 11:40 på spørsmål 46 (BL11), som steg 12.
+                    rad(utenformerke(), "handles lite. Kan følges, men grensene er ikke prøvd ut på så lite handel"),
                     rad(
                         merke("ikke målt ennå", "ikke-maalt"),
                         "måles når appen har kall til overs. Kan følges likevel.",
