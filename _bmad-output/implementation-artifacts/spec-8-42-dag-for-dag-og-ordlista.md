@@ -1,0 +1,733 @@
+---
+title: 'Story 8.42: Dag for dag, U144 og ordlista'
+type: 'feature'
+created: '2026-12-10'
+updated: '2026-12-10T19:31'
+status: 'draft'
+route: 'dispatch'
+baseline_commit: '27694608'
+context:
+  - '{project-root}/CLAUDE.md'
+  - '{project-root}/_bmad-output/implementation-artifacts/spec-8-38-de-smaa-tekstene.md'
+  - '{project-root}/_bmad-output/implementation-artifacts/spec-8-37c-omvisningen.md'
+  - '{project-root}/_bmad-output/planning-artifacts/designregler.md'
+  - '{project-root}/docs/ai-prompts/2026-12-08.md'
+  - '{project-root}/docs/ai-prompts/2026-12-09.md'
+  - '{project-root}/docs/ai-prompts/2026-12-10.md'
+  - '{project-root}/docs/ux-logg.md'
+---
+
+Skrevet 10.12 kl. 19:27 (`date`) på grenen `story-8-42-dag-for-dag-og-ordlista`,
+som står på `27694608` (`origin/main`). **Ingenting er bygget:** ingen kode,
+ingen tester, ingen pytest og ingen dokumenter utenom denne spesifikasjonen
+(del 1: «skriv BARE spesifikasjonen nå, på egen gren, uten pytest og uten å røre
+filene 8.39 endrer. Bygg først når begge delene er inne og 8.39 er flettet.»).
+Begge delene er inne. Storyen bygges når 8.39 er flettet og gruppen har svart
+på spørsmålene på middels (regel 25). De lave bygges med forslaget etter den
+stående regelen 08.12 kl. 21:43 («Lave som foreslått», del 1, steg 0).
+
+## Storyen
+
+Som **bruker som blar bakover i signalet** vil jeg at kalenderen forklarer
+merkene sine, starter der signalet starter og sier hvorfor den ikke går lenger
+tilbake, at en dag jeg velger vises med en gang, og at alle tekstene i appen
+bruker de samme ordene, så jeg ikke må lure på om to ord betyr det samme.
+
+## Grunnlaget
+
+Alt er lest ordrett i denne økta.
+
+| Kilde | Hva den avgjør |
+|---|---|
+| Del 1 av 2, gruppens svar 10.12 kl. 19:15 (`docs/ai-prompts/2026-12-10.md` 288–311, scratchpad `instruks-1915-842-del1.txt`) | Steg 1: én story, vedtakene fra 05.12 kl. 23:04–23:15, test som feiler først i demoen og den ekte versjonen. Steg 2: «Signalet dag for dag», grensen bakover, datovalget overalt, omvisningen. Steg 3: U144, U142, «1 egen» / «3 egne» |
+| Del 2 av 2 (`2026-12-10.md` 313–330, `instruks-842-del2.txt`) | Steg 1: ordlista (svaret 05.12 kl. 23:21) og avvikslista. Steg 2: steg 2 i beskjeden 09.12 kl. 21:10, `dine_egne_aksjer`, spørsmål 43, PRD-punkt 9, bildene |
+| Beskjeden 09.12 kl. 21:10, steg 2 (`2026-12-09.md` 498) | «Klikk» → «Trykk» overalt, faguttrykkene, `hovedindeksen`, `ukjent`, `dine_egne_aksjer` |
+| Rådets gjennomgang av de 60 hjelpetekstene (`C:\Users\maria\Downloads\hjelpetekstene-gjennomgatt-0912.md`, lest) | Forslagene merket «8.42 ordlista» og «8.42»: `endring`, `selskap`, `boersometer_endring`, `boersometer_volum`, `bevegelse`, `interesse`, `historikken`, `perioden_oversikten`, `perioden_boersometeret`, `perioden` |
+| Svaret 10.12 kl. 15:36 (`2026-12-10.md` 204–220) | «Kan følges, men grensene i sjekkene er satt ut fra aksjer som handles mer.», «Samme setning overalt der forklaringen står» |
+| Svaret 10.12 kl. 19:10, steg 3 (`2026-12-10.md` 277) | Spørsmål 43 får hjelpens ord, «I demoen er noen av tekstene skrevet for hånd, og merket slik.» |
+| PRD-sjekken kl. 13:15, steg 2 (`2026-12-10.md` 79), og rådets liste punkt 9 (`C:\Users\maria\Downloads\prd-sjekk-runde-1-1012.md` 18, lest) | «9 («Vis dagen») i 8.42»; FR-101, FR-104 og FR-201 |
+| Sjekken av vedtakene 05.–07.12, gruppe C og F (`2026-12-08.md` 401, 404) og utfallet (415) | Hva som manglet 08.12: forklaringen «Stiplet ramme …», linja «Signalet regnes fra …», datovalget, ordlista; «1 egen» finnes |
+| Svaret 08.12 kl. 21:43, slik `spec-8-37c-omvisningen.md` 63 gjengir det | «dag for dag, 9b, U144 og ordlista blir 8.42». Del 2 og del 3 av 8.38 flyttet 9b til 8.38 (`spec-8-38-de-smaa-tekstene.md` 53, 67–77) |
+| Spørsmål 15 i `spec-8-37c-omvisningen.md` 808–813 | «gul» i omvisningen; `index.html` og `docs/hjelp.md` tas med ordlista i 8.42 |
+| `docs/ux-logg.md` 808 (U142), 810 (U144), 813 (U147) | Forslagene og statusene |
+
+**Vedtakene 05.12 kl. 23:04–23:15 og 23:21 står ikke ordrett i noen kilde som er
+lest.** `docs/ai-prompts/2026-12-05.md` har 238 linjer, og den siste overskriften
+er «21:53»; klokkeslettene 23:04–23:15 og 23:21 står ikke der (søkt). I
+`2026-12-06.md` 243 er «gruppens funn kl. 23:21» et annet funn, 06.12, om
+knappene i Min liste (8.36). Utført-linja 08.12 kl. 16:56 sier at «Ordene fra
+gruppe A–F står ikke i dagsfilene 05.12–07.12» (`2026-12-08.md` 415). Vedtakene
+står derfor bare slik del 1 og del 2 gjengir dem, og ingenting her siteres som
+gruppens ord fra 05.12 utover det de to delene sier.
+
+## Står alt på main
+
+Slått opp i `27694608`. Disse punktene bygges ikke, men voktes av testene.
+
+| Punkt | Hvor | Merknad |
+|---|---|---|
+| «1 egen», ikke «1 egne» | `src/templates/_egne.html` 14–15, bygget i 8.34 (`fd529c7c`, svaret 07.12 kl. 08:45, BL4 i `spec-8-34-aksjer-som-venter.md` 364–366) | Hva funnet 05.12 var, er ikke kjent (spørsmål 15) |
+| Dagene i ettertid har stiplet ramme og merket «i ettertid» i kalenderen | `aksje.html` 493 og 500, `_brikker.html` 22–24, `stil.css` 1309 og 1314 | Bare forklaringen over kalenderen mangler (AK1) |
+| Gul strek i venstre kant ved 3 av 3 i kalenderen | `stil.css` 900 (`li.dag.alle { box-shadow: inset 4px 0 0 var(--oransje) }`), `aksje.html` 493 | Kanten står bare ved 3 av 3 (svaret 09.12 kl. 01:35 på G5, kommentaren i `tests/test_omvisningen_8_37c.py` 284) |
+| Kalenderen viser T, B og I, retningen og styrken med makroene fra tabellen | `aksje.html` 496–500 (`retningspille`, `brikker`, `styrke`, `ettertid`) | Forklaringen bruker de samme makroene |
+| «Endring» og «Endring» i Børsometer sier begge «fra forrige dag med kurs» | `hjelpetekster.py` 376 og 484, 8.38 (AK56, spørsmål 41) | Rådets punkt om `endring` er løst |
+| `kallene_lista`, `neste_henting`, `foelg_en_aksje`, `oftere_positiv` er rettet | `hjelpetekster.py` 886–899, 533–542, 924–940, 668–677 (8.38, AK53–AK55, AK57) | Rådets punkter merket «8.38» er ikke med her |
+| Hjelpen for Signalstyrke har merkene | `hjelpetekster.py` 564–596, `aksje.html` 589 (8.38, AK24) | |
+| «Gul» i omvisningen (spørsmål 15 i 8.37c) | `omvisning.py` 526 og 1040 | `docs/hjelp.md` 168 og 174 sier også «lys gul» og «sterk gul» |
+| Gratiskontoen gir kurser ett år tilbake, sagt i appen og dokumentene | `docs/installasjon.md` 85, `docs/kilder-og-rettigheter.md` 30, `_egne.html` 78, `omvisning.py` 638–639 | Kilden for linja står under «Grensen bakover» |
+| Første dag med en rad finnes alt to steder | `app.py` 2538–2552 (`_signaldagene`, `min(radene)`), `historikk.py` 311–315 (`AlleSjekkene.fra`) | Begge tar med rader med grunn; spørsmål 2 |
+| Knappen «Vis dagen» står og virker uten skript | `_perioder.html` 40–65, `perioder.py` 38–46 | Den blir stående (del 1) |
+
+## Det som er slått opp
+
+Linjenumrene gjelder `27694608`.
+
+### «Signalet dag for dag»
+
+- Delen: `aksje.html` 447–519. Overskriften 453, ingressen 457 («Det appen
+  skrev om ‹navn› hver børsdag, eller hvorfor det mangler. Velg en dag med kurs
+  for å se hele siden for den dagen.»), linja om 3 av 3 det siste året 464–465,
+  månedspilene 466–475, beskjeden 476, «Kursserien går fra … så dagene utenfor
+  står tomme.» 479, kolonnenavnene 482, dagene 488–505, uka 508, måneden
+  512–518.
+- **Merkene i en dag:** retningen som pille, T, B og I som brikker, styrken
+  (pille fra terskelen, tekst under), merket «i ettertid» med stiplet ramme
+  (`aksje.html` 493–500); uten vurdering «– ‹grunn›» (502), for eksempel «ikke
+  vurdert», «ikke børsdag» eller «utenfor børskalenderen, som begynner i 2026»
+  (`markedsoversikt.py` 72–88, 117–120); en dag utenfor kursserien står tom
+  (`historikk.py` 218–219, `stil.css` 901); en dag i en annen måned er tom og
+  skjult for skjermleseren (`aksje.html` 490). Dagen med kurs er en lenke
+  (494), ikke seriens første dag (`historikk.py` 222).
+- **Ingen forklaring av merkene** står over kalenderen i dag; vinduet bak «?»
+  er `historikken` (`hjelpetekster.py` 461–477, `aksje.html` 594).
+- **Bla-knappene:** `bygg_maaned` setter `forrige` og `neste` til nærmeste
+  måned med en **kursrad** (`historikk.py` 262–264), ikke med signal.
+  `les_maaned` godtar en måned i adressen fra første til siste kursrad, ellers
+  måneden for dagen og en beskjed (154–178). `app.py` 2555–2563 bygger
+  måneden, og 1864 gir lenken «Til ‹måned›».
+- **Hvilken måned kalenderen starter på:** måneden for dagen siden viser, siste
+  børsdag eller dagen fra datofeltet (`historikk.py` 161–163, `app.py` 1767).
+  Pilene kan så bla tilbake til første måned med en kursrad.
+- **Demoen:** kursene starter 02.01.2026 (`demo.py` 129), kveldsradene
+  21.09.2026 (`demo.py` 132), og dagene før er regnet i ettertid fra 13.03.2026
+  (`docs/hjelp.md` 182). Regnet i denne økta: den 51. børsdagen fra 02.01.2026
+  er 13.03.2026 (`boersdag.er_boersdag`, `nodvendige_dager()` = 51). I dag går
+  «‹» i demoen tilbake til januar og februar, der dagene står som «ikke
+  vurdert».
+- **Den ekte versjonen:** hver henting tar et år bakover (`docs/hjelp.md` 274),
+  og børskalenderen begynner i 2026 (`boersdag.py` 40, `FOERSTE_AAR = 2026`).
+  En dag i 2025 uten rad står som «utenfor børskalenderen, som begynner i 2026»
+  (`markedsoversikt.py` 83–88, 110–111), og i ettertid regnes ingen dag før
+  kalenderen (`ettertid.py` 19–20 og 56). Pilene går i dag tilbake til
+  måneder der alle dagene står slik (`tests/test_historikken.py` 303–317 låser
+  «‹ desember 2025» i testbasen). Den ekte basen er ikke lest.
+
+### Første dag med signal
+
+Kan regnes av det siden alt leser, uten ny spørring på aksjesiden:
+`_vurderingene` (`app.py` 2523–2535) leser alle radene for aksjen fra
+`date.min` til siste dag i grafen, med radene i ettertid. Første dag med signal
+er da den minste datoen med en `Vurdering` (en rad med `grunn IS NULL`,
+`lagring_sqlite.py` 637–645), kveld eller ettertid. For en side med hele lista
+trengs én spørring, for eksempel `MIN(dato)` per symbol i `vurdering` der
+`grunn IS NULL` (AD-3, bare lesing). De to stedene som alt regner en første dag,
+tar med rader med grunn (`_signaldagene`, `app.py` 2552; `AlleSjekkene.fra`,
+`historikk.py` 311). Spørsmål 2 og 3.
+
+### Datovalg og periodeknapper
+
+Alle fire sidene bruker makroen `periodevalg` (`_perioder.html` 30–68): lenker
+for knappene, og et skjema med GET, feltet `<input type="date" id="velg-dag"
+name="dag" required>` med `min` og `max` (53–56), pilene til forrige og neste
+børsdag og knappen «Vis dagen» (64). **Det finnes ikke noe skript for
+datofeltet:** `hjelp.js` har ingen `velg-dag` og ingen lytter på feltet (søkt).
+
+| Sted | Mal og kode | Første dag feltet godtar | En dag før signalet |
+|---|---|---|---|
+| Oversikten | `index.html` 309–310, `app.py` 1583–1596 (`_valget`), 1575–1580 | dagen etter første kurs i seriene (`_foerste_valgbare`) | Radene står med «– ikke vurdert» eller, i 2025, «– utenfor børskalenderen, som begynner i 2026» (`les_tilstand`); overskriften er «Markedsoversikt» når ingen rad er vurdert (`index.html` 258–262); fotnoten «ikke vurdert» (436). Ingen linje sier hvor signalet starter |
+| Min liste, «Sammenlign siste børsdag med» | `index.html` 200–201 | som oversikten | Linja under hver rad har «signalet som er lagret for dagen» (`hjelpetekster.py` 781–792), altså «– ikke vurdert» |
+| Børsometer | `boersometer.html` 70–75, `app.py` 1098–1118 | første kurs; en dag før gir første børsdag med kurs og en linje (`boersometer.html` 73) | Ruta får teksten fra `les_tilstand` og ingen styrke (`boersometer.py` 319–329); fotnoten (179). **8.39 rører filen** |
+| Aksjesiden, kursgrafen | `aksje.html` 185–186, `app.py` 1723–1743, 1843 | andre dag i serien (`foerste_valgbare`) | Kortene og sjekkene sier «ikke vurdert» med fotnoten (`aksje.html` 169); kalenderen viser måneden for dagen; linja «Siden viser … ikke siste børsdag» (23) |
+
+Periodeknappene (1 uke til 1 år) viser endringen i perioden, og signalet gjelder
+siste børsdag (`hjelpetekster.py` 767–769, `index.html` 314), så en periode som
+starter før signalet, viser ingen dag uten signal i tabellen. I kursgrafen står
+prikkene bare fra første rad, og teksten sier «før den dagen er det ikke lagret
+noe signal» (`aksje.html` 333). Den teksten er 8.39 sin.
+
+### Omvisningen
+
+- Steg 10 «Hvilken dag vil du se?» (`omvisning.py` 619–642, 1275): kopierer
+  `.periodevalg li.datoen` med «Vis dagen» (634). Låst ordrett i
+  `tests/test_omvisningen_8_37c.py` 219–225 og `tests/test_omvisningen_8_38.py`
+  75–90 og 543–548. Knappen blir stående, så kopien og teksten «Bla, eller
+  velg en dag» stemmer fortsatt.
+- Steg 17 «Hva skjedde dag for dag?» (`omvisning.py` 830–863, 1304–1315): ringer
+  `ol.uker` og `p.maanedssum`, og har den grå linja «Gul kant: 3 av 3 den dagen.
+  …» (860). Låst i `tests/test_omvisningen_8_37c.py` 277–286. Den nye
+  forklaringen over kalenderen står over `ol.uker`, utenfor ringen.
+- Steg 15 (kursgrafen, 766–791) er 8.39 sitt og røres ikke.
+
+### U144, U142 og «Dine egne aksjer»
+
+- **U144** (`ux-logg.md` 810): forslaget er «Knappen heter «Bytt hele lista», og
+  siden lister aksjene som fjernes, med navn, og sier fra om de har notater.»,
+  i `ferdig_liste.html`, uten migrering. I dag: knappen heter «Bruk denne lista»
+  (`ferdig_liste.html` 26), og siden sier bare antallet som fjernes, «og ‹n›
+  aksjer som er i lista nå, fjernes» (17), uten navn og uten notater. Lista som
+  fjernes er `ut` (13). Ruten er `app.py` 3483–3511, og POST 3514–3537.
+  Bygget etter 05.12 i filen: bare 8.37a (`3a1da493`, 08.12). Notatene er siden
+  8.37b ett kort per aksje (`notater.py` 9–12, `alle_kort` 109), og bryteren
+  «Notater» skjuler dem (`innstillinger`). Spørsmål 13.
+- **U142** (`ux-logg.md` 808): «Han måtte ha hjelp til å finne hvor aksjen
+  følges.» I dag står «Følg» som en knapp i tredje kolonne, til høyre i raden
+  (`folg.html` 94), og kolonnen har ingen synlig overskrift (`<span
+  class="skjult">`, 141). Mellom søkefeltet (105–109) og lista står bransjene,
+  omsetningen og sorteringen (114–134). Navnet i raden er ikke en lenke (92).
+  Spørsmål 14.
+- **«1 egen» / «3 egne»** (gruppe F, `2026-12-08.md` 404): på main står
+  «‹n› egen» eller «‹n› egne» foran «· appen følger …» (`_egne.html` 15), og
+  `antall_egne` teller radene som ikke fjernes (`app.py` 3232). Hva
+  tekstsjekken 05.12 fant, står ikke i noen kilde som er lest; det nærmeste er
+  funnet 06.12 kl. 13:35 om «3 egne · appen følger 14 av 18» mot «18 av 18»
+  (`2026-12-06.md` 23), som 8.34 rettet i tallene. Spørsmål 15.
+- **`dine_egne_aksjer`** (`hjelpetekster.py` 907–919): «Appen følger opptil 18
+  aksjer. «Følg» gir stjerne og merket «Egen», og aksjen hentes ved neste
+  henting om kvelden og bruker da 1 kall om dagen. Signalet er målt på aksjer
+  som omsettes for over 32 MNOK om dagen, og andre merkes «Utenfor målingen».»
+  18 og 32 er skrevet inn, mens `foelg_en_aksje` leser `GRENSE_MNOK` (933).
+  `valg.UTENFOR_FORKLART` (`valg.py` 113) har setningen fra 15:36 ordrett.
+
+### Spørsmål 43
+
+`innstillinger.html` 42 har i demoen «I demoen er noen skrevet for hånd, og
+merket slik.» `DEMO_FOR_HAAND` (`hjelpetekster.py` 1029) er «I demoen er noen
+av tekstene skrevet for hånd, og merket slik.» `docs/hjelp.md` 228 siterer den
+korte, og `tests/test_de_smaa_tekstene_8_38.py` 901 låser den.
+
+### PRD-en
+
+«Vis dagen» står tre steder i `prd.md`: FR-101 418 («Det går også an å velge en
+dag i datofeltet med «Vis dagen».») og 445 («… (FR-104), også med «Vis
+dagen» …»), og FR-201 760 («og datofeltet med «Vis dagen»»). FR-104 (544–573)
+har ikke ordet; 567 sier «Med en dag valgt i datofeltet», som stemmer også når
+dagen vises med en gang. Rådets punkt 9 sier «FR-101, FR-104 og FR-201»; spriket
+er spørsmål 12. FR-203 (803–831) har «Signalet dag for dag» (813–814, 830) og
+får forklaringen og grensen bakover.
+
+## Grensen bakover
+
+Del 1 gir linja ordrett:
+
+> «Signalet regnes fra [første dag]. Kursene før brukes til snittet. Lengre
+> historikk krever en betalt konto hos EODHD og en børskalender for årene før
+> 2026. Det er ikke med i denne versjonen.»
+
+- **[første dag]** regnes av appen per aksje, som under «Første dag med
+  signal», og skrives med filteret `dato`, som datoene ellers i delen.
+- **«2026»** er `boersdag.FOERSTE_AAR` (`boersdag.py` 40), lest når linja lages,
+  så linja følger kalenderen. Ordene står ellers som gruppen skrev dem.
+- **«Kursene før brukes til snittet»** stemmer med koden: signalet trenger 51
+  kursdager (`signalberegning.py` 126–128: lengste vindu, `MA_VINDU = 50`, pluss
+  dagen), og en dag i ettertid regnes med kursene til og med dagen, også dem
+  før kalenderen (`ettertid.py` 52–60).
+- **Kilden for ett år på gratiskontoen:** eodhd.com/help/plans, sjekket av
+  gruppen 05.12 (del 1, steg 2). Den er gruppens kilde og er ikke åpnet i denne
+  økta; ingen nettverkskall er gjort. Repoet sier det samme i
+  `docs/installasjon.md` 85 (med lenken https://eodhd.com/pricing) og
+  `docs/kilder-og-rettigheter.md` 30 («bare ett år tilbake»).
+
+## Akseptkriteriene
+
+Hvert kriterium har en test som feiler før byggingen, i demoen og i den ekte
+versjonen (en testbase under `tmp_path`, regel 22) der det gjelder. Der et
+spørsmål står åpent, gjelder forslaget når gruppen har sagt ja. Tekst i «…» som
+er merket «del 1» eller «del 2», er gruppens og står ordrett.
+
+**A. «Signalet dag for dag» (del 1, steg 2)**
+
+- **AK1 Forklaringen over kalenderen.** Mellom linja om 3 av 3 det siste året
+  og månedspilene står en kort forklaring av alle merkene i kalenderen, som
+  rader med merket først, laget av makroene i `_brikker.html` (som 8.38, AK24):
+  retningen, T, B og I, styrken, gul strek i kanten (spørsmål 9), stiplet ramme
+  og «i ettertid» med setningen fra del 1 ordrett: «Stiplet ramme og «i
+  ettertid»: signalet for dagen ble regnet ut senere fra kursene, ikke samme
+  kveld. Slike dager har ingen KI-tekst.», og «–» med grunnen. Ordene er
+  ordlistas (AK13). Testen: hvert merke som finnes i kalenderen, finnes i
+  forklaringen, med samme klasse; ingen merker skrevet som tekst.
+- **AK2 Bla-knappene starter på første måned med signal.** «‹» står ikke i
+  første måned med signal for aksjen (første rad med vurdering, kveld eller i
+  ettertid, spørsmål 2), og ikke i en måned før den. «›» og lenken «Til
+  ‹måned›» står som før. Demoen: BRFE har ingen «‹» i mars 2026. Den ekte
+  versjonen: en testbase med kurser fra desember 2025 og signal fra januar 2026
+  har ingen «‹» i januar. Testen regner første måned av basen, ikke en dato i
+  testen.
+- **AK3 Linja om grensen bakover.** Linja i «Grensen bakover» står ordrett, med
+  datoen regnet av appen og året fra `FOERSTE_AAR`, i første måned med signal og
+  i en måned før den (spørsmål 5 og 6). Testen bytter `FOERSTE_AAR` og første
+  rad i testbasen og ser linja endre seg.
+- **AK4 Ingenting fjernes fra dataene.** Antall rader i `kurs` og `vurdering` er
+  det samme før og etter at siden er vist, og en måned før første signal kan
+  fortsatt vises med `?maaned=` (spørsmål 6), uten feilside.
+
+**B. Datovalget (del 1, steg 2)**
+
+- **AK5 En dag før signalet.** Velges en dag før første dag med signal på
+  oversikten, Min liste, Børsometer eller aksjesiden, står samme linje som i
+  AK3 (spørsmål 3 og 5). Tabellene viser «– ikke vurdert» eller «– utenfor
+  børskalenderen …» som før. Testen velger en dag før og en dag etter første
+  signal på alle fire sidene, i begge versjonene.
+- **AK6 Dagen vises med en gang.** Når en hel, gyldig dato er valgt i kalenderen
+  i datofeltet, går siden til dagen uten «Vis dagen», på alle fire sidene.
+  Skriver man datoen med tastaturet, vises ingenting før Enter eller «Vis
+  dagen». Uten skript virker «Vis dagen» som i dag. En dato utenfor `min` og
+  `max` eller en halv dato sender ingenting (spørsmål 8). Testen kjører i Edge
+  eller Chrome uten hode, som `tests/test_hjelpefeltet.py`, og teller
+  sidevisningene.
+- **AK7 Hjelpetekstene for periodene.** `perioden_oversikten`,
+  `perioden_boersometeret` og `perioden` (`hjelpetekster.py` 764–825) sier at en
+  dag valgt i datofeltet vises med en gang, ikke at «Vis dagen» viser den.
+  Høyst 50 ord (8.26, tillegg 18).
+- **AK8 Omvisningen.** Steg 10 og 17 endres bare der en test ellers ryker;
+  teksten fra 8.37c står ellers (del 1). `ORDRETT` for steg 10 og 17 i
+  `tests/test_omvisningen_8_37c.py` er uendret, med mindre gruppen svarer ja på
+  spørsmål 10 eller 11.
+- **AK9 PRD-en.** FR-101 (418, 445) og FR-201 (760) sier at en dag valgt i
+  datofeltet vises med en gang, og at «Vis dagen» står for tastaturet og uten
+  skript. FR-203 (813–814, 830) sier at forklaringen står over kalenderen, at
+  pilene starter på første måned med signal, og linja om grensen bakover.
+  Datert linje under «Endringer etter 12.11» i `prd-endringslogg.md` med
+  kravenes ID. FR-104: spørsmål 12. Testen: dokumenttesten leser linjene.
+
+**C. U144, U142 og «Dine egne aksjer» (del 1, steg 3)**
+
+- **AK10 U144.** På «Er du sikker?» for en ferdig liste heter knappen «Bytt hele
+  lista», og siden lister aksjene som fjernes, med navn, og sier ved hver om
+  den har et notatkort (spørsmål 13). Demoen: «De 15 mest omsatte» med den
+  fulle lista i demoen. Den ekte versjonen: en testbase med et notatkort på en
+  aksje som fjernes.
+- **AK11 U142.** Som svaret på spørsmål 14.
+- **AK12 «1 egen» / «3 egne».** Som svaret på spørsmål 15.
+
+**D. Ordlista (del 2)**
+
+- **AK13 Ordlista finnes.** Lista under «Ordlista» står der svaret på spørsmål
+  1 sier, med ordet, hva det betyr, merket og ordene som ikke brukes.
+- **AK14 Vakten.** Ordene ordlista har valgt bort, står ikke i hjelpetekstene,
+  omvisningen, malene og appens deler av `docs/hjelp.md`. Testen utvider
+  `VALGT_BORT` (`tests/test_hjelpetekster.py` 669–683) og leser ordene fra
+  ordlista, så et nytt ord i lista gir en ny sjekk. KI-teksten tas ut som i dag
+  (744–750), og installasjonsdelene av `docs/hjelp.md` er unntatt «Klikk»
+  (spørsmål 18).
+- **AK15 De lave stedene i avvikslista** er rettet som foreslått, hvert med en
+  test som feiler før.
+- **AK16 `dine_egne_aksjer`** har setningen fra 15:36 (spørsmål 16), med 18 fra
+  `valg.TAK` og 32 fra `valg.GRENSE_MNOK`. Testen bytter verdiene.
+- **AK17 Spørsmål 43.** `innstillinger.html` 42 har `DEMO_FOR_HAAND` i demoen,
+  lest fra konstanten, og `docs/hjelp.md` 228 siterer den. Den ekte versjonen
+  har ikke setningen.
+- **AK18 KI-formene og prompten er uendret.** `ki_formene.py`, `ki_prompt.py`,
+  `ki_kontroll.py` og `ki_dagen.py` er ikke i diffen, og `AVTRYKK` i
+  `tests/test_ki_dagen.py` 312 og `tests/test_ki_modell.py` 75 er uendret.
+  Avvikene der står bare i avvikslista.
+
+**E. Avtrykkene, bildene og dokumentene**
+
+- **AK19 Avtrykkene og bildene** som under «Avtrykkene og bildene».
+- **AK20 Dokumentene** som under «Dokumentene», i samme commit som endringen de
+  beskriver (regel 19).
+
+## Ordlista
+
+### Ordene som brukes overalt
+
+Forslag til innholdet (spørsmål 1 om hvor den står). Ordene fra del 2 står
+først. «Ikke bruk» gjelder appens tekster, hjelpen og omvisningen, ikke
+KI-formene (AK18) og ikke installasjonen.
+
+| Ordet | Betyr | Merket | Ikke bruk |
+|---|---|---|---|
+| Trend (T) | kursen mot snittet de siste 50 børsdagene | brikken T +1, T 0, T -1 | «sjekk 1», «MA50» |
+| Bevegelse (B) | dagens endring mot hvor mye aksjen vanligvis svinger | brikken B | «sjekk 2», «standardavvik» |
+| Interesse (I) | volumet mot det vanlige | brikken I | «sjekk 3», «median», «medianvolumet», «fortegnet» |
+| Positiv | alle sjekkene som slo ut, ga +1 | ↑ Positiv | «opp» om retningen |
+| Negativ | alle sjekkene som slo ut, ga -1 | ↓ Negativ | «ned» om retningen |
+| Blandet | noen ga +1 og noen -1 | ↔ Blandet | «hver sin vei», «spriker» |
+| Ingen | ingen av sjekkene slo ut, styrken er 0 | – Ingen | «uten retning» |
+| Ukjent | ingen vurdering for dagen; grunnen står under | – Ukjent | «femte retning» |
+| signalstyrke | hvor mange av de 3 sjekkene som slo ut, 0–3 | pillen «3 av 3», «2 av 3»; «1 av 3» som tekst | «hvor kraftig», «summen av tallene» |
+| slo ut | ga +1 eller -1 | +1, -1 | |
+| Skilte seg ut | signalstyrke 2 eller mer | gul strek i tabellen | |
+| gul (strek, ring, ramme, symbol) | 3 av 3; lys gul strek ved 2 av 3 i tabellen | | «oransje» om 3 av 3 |
+| «i ettertid» | signalet for dagen ble regnet ut senere fra kursene, ikke samme kveld; ingen KI-tekst | merket «i ettertid», stiplet ramme | |
+| ikke vurdert | en børsdag uten lagret vurdering | «– ikke vurdert» | |
+| Min liste | aksjene med gul stjerne | ★ | |
+| Dine egne aksjer | aksjene du har lagt til selv, opptil 18 i alt | «Egen» | |
+| Utenfor målingen | omsettes for under 32 MNOK om dagen, eller ikke målt; «Kan følges, men grensene i sjekkene er satt ut fra aksjer som handles mer.» | grått merke | «mindre sikkert», «Signalet er målt på» |
+| teller like mye | uten vekt i en sum eller et snitt | | «uten vekt», «uten vekting» |
+| det vanlige | medianen eller de vanlige svingningene, i appens tekster; tallene står i `docs/hjelp.md` | | |
+| Trykk | å velge en lenke, knapp eller dag | | «Klikk» |
+| Vis dagen | knappen ved datofeltet | | «Velg dag» |
+| siste børsdag | siste dag med kurser i dataene | | «i går» om noe annet enn knappen |
+| hovedindeksen | OSEBX, i demoen DEMIX | stiplet linje | |
+| kursen justert for utbytte | kursen EODHD har regnet om bakover ved utbytte | | |
+
+### Avvikslista
+
+Hvert sted der omvisningen, hjelpetekstene, boksene «Slik leser du …»,
+`docs/hjelp.md` eller forklaringene under grafene sier noe ulikt eller bruker
+faguttrykk. **44 steder: 31 lave, 10 middels og 3 bare ført opp** (KI-formene).
+K betyr at 8.39 rører samme fil eller tekst (se «Kollisjoner med 8.39»), og at
+stedet bygges på main etter 8.39.
+
+| Nr | Sted | Står i dag | Forslag | Grad |
+|---|---|---|---|---|
+| O1 | `hjelpetekster.py` 322, `selskap` | «Klikk på et selskapsnavn …» | «Trykk på et selskapsnavn …» | lav |
+| O2 | `hjelpetekster.py` 323, `selskap` | «Klikk på «Selskap» for å sortere …» | «Trykk på «Selskap» …» | lav |
+| O3 | `hjelpetekster.py` 339, `boersometeret` | «Klikk på en rute for å se aksjen.» | «Trykk på en rute …» | lav, K |
+| O4 | `hjelpetekster.py` 467–470, `historikken` | «… «i ettertid» er regnet senere …», «Klikk på en dag med kurs …» | «Trykk på en dag med kurs …», og «i ettertid» med ordene fra AK1; høyst 50 ord | lav |
+| O5 | `hjelpetekster.py` 376–378, `boersometer_endring` | «gjennomsnittet av endringen … uten vekt» | «snittet av endringen for aksjene i bransjen som har kurs, og de teller like mye» | lav, K |
+| O6 | `hjelpetekster.py` 386, `boersometer_volum` | «dagens volum delt på medianen for de 20 børsdagene før» | «dagens volum mot det vanlige de 20 børsdagene før» | lav, K |
+| O7 | `hjelpetekster.py` 401–403, `hovedindeksen` | «… større endring enn indeksen, slik tallene vises, og lik teller ikke.» | «… som steg mer eller falt mindre enn indeksen, med tallene slik de står. Lik teller ikke.» (regelen i FR-104 står) | lav |
+| O8 | `hjelpetekster.py` 634–636, `ukjent` | «Det er ikke en femte retning: «Ingen» betyr …» | «… og grunnen står under signalstyrken. «Ingen» betyr at sjekkene ble regnet, men ingen slo ut.» | lav |
+| O9 | `hjelpetekster.py` 690–692, `bevegelse` | «Slår ut over 1 standardavvik.» | «Slår ut når endringen er større enn aksjen vanligvis svinger.» (grensen står i `docs/hjelp.md` 194) | lav |
+| O10 | `hjelpetekster.py` 700, `bevegelse_null` | «innenfor 1 standardavvik» | «innenfor det vanlige» | lav |
+| O11 | `hjelpetekster.py` 704–706, `interesse` | «volumet mot medianvolumet …», «1,5 ganger medianen», «fortegnet følger dagens kursendring» | «volumet mot det vanlige de 20 børsdagene før. Slår ut over 1,5 ganger det vanlige. Volum har ingen retning i seg selv, så +1 eller -1 følger dagens kursendring.» | lav |
+| O12 | `hjelpetekster.py` 722, `sjekkene` | «Summen teller sjekkene som slo ut, uten vekting.» | «… og de teller like mye.» (omvisningen steg 7 sier «De tre teller like mye.», `omvisning.py` 576) | lav |
+| O13 | `hjelpetekster.py` 767–769, `perioden_oversikten` | ««Vis dagen» viser en dag du velger …» | AK7 | lav |
+| O14 | `hjelpetekster.py` 799–801, `perioden_boersometeret` | «og «Vis dagen» en dag du velger» | AK7 | lav, K |
+| O15 | `hjelpetekster.py` 817, `perioden` | «datoen med «Vis dagen» viser hele siden for en dag» | AK7 | lav, K |
+| O16 | `hjelpetekster.py` 910–912, `dine_egne_aksjer` | «Signalet er målt på aksjer som omsettes for over 32 MNOK …» | AK16, spørsmål 16 | lav |
+| O17 | `index.html` 298, «Slik leser du signalet» | «Klikk for å se sjekkene …» | «Trykk for å se …» | lav |
+| O18 | `index.html` 312, linja ved en valgt dag | «En oransje strek og «3 av 3 siste børsdag» …» | «En gul strek …» (spørsmål 15 i 8.37c) | lav |
+| O19 | `boersometer.html` 31, innledningen | «Klikk på en rute for å se aksjen.» | «Trykk …» | lav, K |
+| O20 | `boersometer.html` 59, «Slik leser du børsometeret» | «Klikk for å se sjekkene …» | «Trykk …» | lav, K |
+| O21 | `boersometer.html` 57, «Slik leser du børsometeret» | «mot medianen for de 20 børsdagene før» | «mot det vanlige for de 20 børsdagene før» | lav, K |
+| O22 | `aksje.html` 457, ingressen til «Signalet dag for dag» | «Velg en dag med kurs for å se hele siden …» | «Trykk på en dag med kurs …», som omvisningen steg 17 (`omvisning.py` 836) | lav |
+| O23 | `innstillinger.html` 42 | «I demoen er noen skrevet for hånd, og merket slik.» | `DEMO_FOR_HAAND` (AK17) | lav |
+| O24 | `valg.py` 131 og 137, `utenfor_tekst`, teksten bak merket (`app.py` 3202 og 678; `title` i `index.html` 64 og `boersometer.html` 118, og synlig på aksjesiden, `aksje.html` 53) | «Signalet er målt på aksjer som omsettes for over 32 MNOK …», «… ikke prøvd på en aksje som omsettes så lite» | spørsmål 17 | middels |
+| O25 | `valg.py` 121–122, `omsetningslinje` | «Grensene i sjekkene er målt på aksjer som omsettes for over …» | spørsmål 18 | middels |
+| O26 | `omvisning.py` 560–561, steg 7 | kortene «Slo ut opp», «Slo ut ned» | spørsmål 11 | middels |
+| O27 | `omvisning.py` 570–571, steg 7 | «de som slo ut, gikk opp», «… gikk ned» | spørsmål 11 | middels |
+| O28 | `omvisning.py` 860, steg 17 | «Gul kant: 3 av 3 den dagen.» | spørsmål 10 | middels |
+| O29 | `omvisning.py` 775, steg 15 | «Trend: snittet siste 50 dager» (hjelpen: «børsdagene») | spørsmål 19 | middels, K |
+| O30 | `aksje.html` 203 og 208, linjenavnet og `aria-label` | «50-dagers snitt (sjekk 1)» | spørsmål 19 | middels, K |
+| O31 | `aksje.html` 323, kort forklaring under grafen | «Båndet og søylene viser sjekk 2 og 3.» | spørsmål 19 | middels, K |
+| O32 | `aksje.html` 347, «Mer om grafen» | «sjekk 2», «ett standardavvik», «medianvolumet», «sjekk 3», «× medianen» | spørsmål 19 | middels, K |
+| O33 | `docs/hjelp.md` 166, «Hva er demoen?» | «du klikker på et selskapsnavn», «Klikker du på et kolonnenavn», «et nytt klikk» | «trykker», «Trykker du», «et nytt trykk» | lav |
+| O34 | `docs/hjelp.md` 174, «Hva viser børsometeret?» | «et klikk på ruta», «Klikk på en rute», «uten vekt», «mot medianen» | «trykk», «teller like mye», «mot det vanlige» | lav, K |
+| O35 | `docs/hjelp.md` 178, «Hva gjør knappene over hovedindeksen?» | «Velg en dag i feltet og trykk «Vis dagen»», «Med datoen og «Vis dagen»» | som AK6 | lav |
+| O36 | `docs/hjelp.md` 182, «Hva sa appen om en aksje tidligere?» | «Klikk på en dag med kurs», «i pillen med oransje ring» | «Trykk …», «med gul ring»; forklaringen og grensen bakover (AK1–AK3) | lav |
+| O37 | `docs/hjelp.md` 194, «Hva er båndet og søylene i kursgrafen?» | «sjekk 1/2/3», «standardavvik», «medianvolumet» | spørsmål 19 | middels, K |
+| O38 | `docs/hjelp.md` 228, «Hva er «Innstillinger»?» | siterer «I demoen er noen skrevet for hånd …» | AK17 | lav |
+| O39 | `docs/hjelp.md` 232, «Hva er «Mine notater»?» | «dagen du har valgt med «Vis dagen»» | «dagen du har valgt i datofeltet» | lav |
+| O40 | `docs/hjelp.md` 246, «Hvordan følger jeg andre aksjer?» | «når du klikker på en bransje», «fordi signalet bare er målt på aksjer som omsettes mer», «Med «Vis dagen»» | «trykker», «fordi grensene i sjekkene er satt ut fra aksjer som handles mer» (15:36: «Samme setning overalt … hjelpen»), «Med en dag valgt i datofeltet» | lav |
+| O41 | `docs/hjelp.md` 254, «Hva betyr «ikke i lista»?» | «Med «Vis dagen» for en dag …» | «Med en dag valgt i datofeltet …» | lav |
+| O42 | `ki_formene.py` 92, KI-formen for de siste 20 | «uten retning» (tabellen: «Ingen») | bare ført opp; KI-oppsettet viser pillen «Ingen» (`ki_oppsett.py` 243) | ført opp |
+| O43 | `ki_formene.py` 56, `MERKET` | «Grensene er ikke målt på denne aksjen.» (15:36: «satt ut fra aksjer som handles mer») | bare ført opp | ført opp |
+| O44 | `docs/hjelp.md` 200, om KI-teksten | «positivt, negativt, blandet og uten retning» | står, fordi den beskriver KI-formen | ført opp |
+
+## Testene
+
+Nye testfiler, hver test med en docstring som begynner «Ville feilet hvis …».
+Testene bruker demoen og en testbase under `tmp_path` (regel 22) og gjør ingen
+nettkall (AD-8). Nettlesertesten bruker Edge eller Chrome uten hode, som
+`tests/test_hjelpefeltet.py`. Testene skrives og kjøres før byggingen, og
+antallet som feilet, føres under «Det som ble gjort».
+
+| AK | Testfil | Ville fanget |
+|---|---|---|
+| 1 | `test_dag_for_dag_8_42.py` | en kalender uten forklaring, et merke i kalenderen som mangler i forklaringen, eller setningen fra del 1 som ikke står ordrett |
+| 2, 3, 4 | `test_dag_for_dag_8_42.py` | «‹» i første måned med signal (demoen: mars 2026), linja med en dato eller et år skrevet inn, en rad som er borte fra basen, eller en feilside for `?maaned=` før signalet |
+| 5 | `test_dag_for_dag_8_42.py` | en side av de fire uten linja ved en dag før signalet, eller linja ved en dag etter |
+| 6 | `test_dag_for_dag_8_42_nettleser.py` | en side som ikke går til dagen etter et valg i kalenderen, en visning for hvert tastetrykk, eller «Vis dagen» som ikke virker uten skript |
+| 7 | `test_dag_for_dag_8_42.py` | «Vis dagen» viser … i en av de tre tekstene, eller over 50 ord |
+| 8 | `tests/test_omvisningen_8_37c.py` (`ORDRETT`), uendret | en endret tekst i steg 10 eller 17 uten svar |
+| 9 | `tests/dokumenttestene.py` (som for 8.41) | FR-101 eller FR-201 med «Vis dagen» som eneste vei, eller ingen datert linje |
+| 10–12 | `test_ferdig_liste_8_42.py`, `test_dag_for_dag_8_42.py` | «Bruk denne lista», en aksje som fjernes uten navn, et notatkort som ikke nevnes |
+| 13, 14 | `test_ordlista_8_42.py`, `tests/test_hjelpetekster.py` | et ord ordlista har valgt bort på en side, i en hjelpetekst, i omvisningen eller i appens deler av `docs/hjelp.md` |
+| 15 | `test_ordlista_8_42.py` | den gamle teksten på et lavt sted i avvikslista |
+| 16 | `test_ordlista_8_42.py` | 18 eller 32 skrevet inn (testen bytter `TAK` og `GRENSE_MNOK`) |
+| 17 | `test_ordlista_8_42.py` | den korte setningen i demoen, eller setningen i den ekte versjonen |
+| 18 | `tests/test_ki_dagen.py`, `tests/test_ki_modell.py` | en endring i formene eller prompten |
+
+### Eldre tester som må endres
+
+Talt med søk, ikke lest én for én:
+
+- **Pilene:** `tests/test_historikken.py` 303–307 og 309–318 låser «‹ desember
+  2025» og pilene ut fra kursserien. De sa det motsatte av del 1, og endres med
+  en linje om svaret.
+- **«Klikk»:** `tests/test_app.py` 2349 («Selskapsnavnet Klikk for å se …»),
+  `tests/test_boersometer.py` 1070 (K).
+- **U144:** `tests/test_ferdige_lister.py` 187 og
+  `tests/test_foelg_en_aksje_8_22.py` 439 («Bruk denne lista»).
+- **Spørsmål 43:** `tests/test_de_smaa_tekstene_8_38.py` 901.
+- **«Vis dagen»:** testene som sjekker knappen
+  (`tests/test_aksjesiden_8_20a.py` 179–188,
+  `tests/test_periodevalget_min_liste_boersometer.py` 209–210 og 230–231,
+  `tests/test_app.py` 3598–3599 og 3663–3664) står, fordi knappen blir stående.
+- **Omvisningen:** bare ved ja på spørsmål 10 eller 11:
+  `tests/test_omvisningen_8_37c.py` 285 og `ORDRETT` for steg 7.
+
+## Avtrykkene og bildene
+
+Alle avtrykkene bak bildene tar med `src/templates/_*.html` og
+`src/static/*.js` og `*.css` (`tests/test_docker.py` 2613–2630), og
+`MALENE_BAK_BILDET` (1008–1045) har `hjelpetekster.py`, `omvisning.py`,
+`perioder.py` og `valg.py`. Endringen i `_perioder.html` og `hjelp.js` (AK6)
+endrer derfor alle disse, og de regnes ut på nytt i samme commit som endrer
+filene:
+
+- `AVTRYKK_BAK_BILDET` (1500)
+- `AVTRYKK_BAK_AKSJESIDEN` (2084)
+- alle 18 i `AVTRYKK_BAK_DE_NYE_BILDENE` (2567–2588)
+
+Uendret: `AVTRYKK_AV_BILDENE` (2753, bare hvis `docs/appen/bilder.md` endres),
+`AVTRYKK_I_PILENE` (5011) og `AVTRYKK_I_KOM_I_GANG` (5078), fordi pilene og
+installasjonen ikke endres, og `AVTRYKK` i `tests/test_ki_dagen.py` 312 og
+`tests/test_ki_modell.py` 75 (AK18).
+
+**Bildene der boksene er avbildet, tas på nytt** (del 2, steg 2), fra demoen,
+med fremgangsmåten i `SLIK_TAS_BILDET`, `SLIK_TAS_AKSJESIDEN` og
+`SLIK_TAS_DE_NYE_BILDENE`:
+
+| Bilde | Hva som er endret i bildet |
+|---|---|
+| `docs/appen/signalet-dag-for-dag-demo.png` | forklaringen over kalenderen, pilene og linja (AK1–AK3); tatt av `?maaned=2026-09`, så en tidligere måned trengs for å vise linja (spørsmål 24) |
+| `docs/appen/oversikten-topp-demo.png`, `docs/appen/oversikten-demo.png`, `docs/appen/mobil/oversikten-390-demo.png` | «Slik leser du signalet», «Trykk» (O17) |
+| `docs/appen/boersometeret-demo.png`, `docs/appen/mobil/boersometeret-390-demo.png` | «Slik leser du børsometeret» (O19–O21), etter 8.39 |
+| `docs/appen/innstillinger-demo.png` | setningen fra spørsmål 43 (AK17) |
+| `docs/appen/aksjesiden-brfe-demo.png` | ingressen er ikke med i bildet; tas bare hvis bildet endres (avtrykket regnes uansett) |
+
+Bildet av «Er du sikker?» er `docs/skjermene/8-28-er-du-sikker.png`, ikke i
+`docs/appen/`; 8.42 får et eget bilde under «Dokumentene».
+
+## Dokumentene
+
+- **`prd.md`** (levende, regel 19) og **`prd-endringslogg.md`** (datert linje
+  under «Endringer etter 12.11», 1607): FR-101 418 og 445, FR-201 760, FR-203
+  813–814 og 830 (AK9). FR-412 (1267–1305) for «Bytt hele lista» (AK10) og
+  FR-415 (1354–) for U142, hvis svaret endrer siden. FR-104: spørsmål 12.
+- **`docs/hjelp.md`** (levende): O33–O41, og «Hva sa appen om en aksje
+  tidligere?» (182) med forklaringen og grensen bakover. «Hva er de ferdige
+  listene?» (250) med «Bytt hele lista».
+- **Omvisningen:** ingen endring utenom AK8.
+- **`docs/skjermene.md`:** ny del «### 8.42 Dag for dag, U144 og ordlista» etter
+  8.38, med bildet av kalenderen og bildet av «Er du sikker?». Linja 598 om
+  8.20a står (spørsmål 23).
+- **Ordlista** der spørsmål 1 sier, med frontmatter som `prd.md` (regel 4), og
+  lenke i «Dokumentene» i `README.md` (regel 19). `designregler.md` §4 (100–)
+  får en datert linje om at ordlista står der.
+- **`designregler.md` §2** (38, 41): datert linje om at en dag valgt i
+  kalenderen vises med en gang, og at «Vis dagen» står.
+- **`ux-designs/ux-G74-lund-osen-2026-11-22/EXPERIENCE.md`** 148 («Bruk denne
+  lista») og 177 (datofeltet med «Vis dagen»): Rettet-linjer.
+- **`docs/ux-logg.md`:** U142 (808) og U144 (810) får statusen «bygget i 8.42»,
+  eller svaret.
+- **`epics.md`** og **`sprint-status.yaml`:** 8.42 har verken blokk eller linje
+  (søkt på «8.42» og «8-42»; bare kommentarer i `sprint-status.yaml` 282–284 og
+  i blokken for 8.38). Blokken og linja føres når storyen bygges.
+- **`docs/kvalitetssikring.md`:** radene når storyen er done.
+- **`README.md`** 100 («Periodene i kursgrafen med «Vis dagen» …») står,
+  fordi knappen står.
+
+## Kollisjoner med 8.39
+
+8.39 (kursgrafen, graftittelen og Børsometer, med steg 15 i omvisningen)
+skrives på grenen `story-8-39-kursgrafen`, som ved skrivingen står på
+`13408622` uten egne commits og uten spesifikasjon i arbeidskopien. Hva 8.39
+endrer, er derfor lest bare av instruksjonen kl. 19:10, steg 4
+(`2026-12-10.md` 279), og PRD-sjekken punkt 8 (FR-202 og FR-206). 8.42 bygges
+etter at 8.39 er flettet, og de stedene under rebaseres på 8.39 før byggingen.
+Ingenting av det er rørt her.
+
+1. **Børsometer** (`boersometer.html`, `boersometer.py`): O19–O21 («Klikk»,
+   «medianen»), linja ved en dag før signalet (AK5, ved 70–75), og
+   hjelpetekstene `boersometeret`, `boersometer_endring`, `boersometer_volum`
+   og `perioden_boersometeret` (O3, O5, O6, O14). Også `docs/hjelp.md` 174
+   (O34) og testen i `tests/test_boersometer.py` 1070.
+2. **Forklaringene under kursgrafen** (`aksje.html` 184–360): «sjekk 1/2/3»,
+   «standardavvik» og «median» (O30–O32, spørsmål 19) og `docs/hjelp.md` 186
+   og 194 (O37). 8.42 legger forslaget fram og venter på 8.39.
+3. **Graftittelen og periodevalget på aksjesiden** (`aksje.html` 184–186): AK5
+   og AK6 rører periodevalget ved siden av tittelen, og hjelpeteksten
+   `perioden` (O15) står ved kursgrafen. Forslaget er å sette linja ved
+   «Siden viser … ikke siste børsdag» (`aksje.html` 23), ikke ved grafen
+   (spørsmål 5).
+4. **Steg 15 i omvisningen** (`omvisning.py` 766–791): røres ikke; O29 er et
+   spørsmål. `ORDRETT` i `tests/test_omvisningen_8_37c.py` har steg 10 og 17
+   (8.42) og 15 (8.39) i samme ordbok.
+5. **`hjelpetekster.py`**: 8.39 endrer trolig `grafen` og `utbyttejustert`
+   (rådets liste: «Følger steg 15 og «U» i 8.39»); 8.42 endrer andre nøkler i
+   samme fil.
+6. **Felles filer som begge legger til i:** `prd.md` (FR-201 for 8.42 og
+   FR-202, FR-206 og FR-106 for 8.39), `prd-endringslogg.md`, `docs/hjelp.md`,
+   `docs/skjermene.md`, `docs/ux-logg.md`, `epics.md`, `sprint-status.yaml` og
+   avtrykkene i `tests/test_docker.py`, som regnes ut på nytt etter at 8.39 er
+   flettet inn.
+
+## Størrelsen og delingen
+
+Anslag, ikke målt: 1 500–2 500 linjer i kode og tester, og en ny
+nettlesertest. **Forslag: tre PR-er** (spørsmål 22): (1) dag for dag og
+datovalget, AK1–AK9; (2) U144, U142 og «1 egen», AK10–AK12; (3) ordlista,
+AK13–AK18. AK19 og AK20 gjelder alle tre. Hver PR får én runde med fire roller
+etter regel 25 og flettes låst til head-en når CI er grønn, utenom pausene om
+kvelden (del 2, steg 2).
+
+## Spørsmål til gruppen
+
+Hvert spørsmål har en grad, et forslag og et alternativ. Middels står åpne til
+gruppen har svart (regel 25). De lave bygges med forslaget etter den stående
+regelen 08.12 kl. 21:43. Der det var usikkert om et spørsmål var lavt, står det
+som middels.
+
+1. **Hvor ordlista står (lav; AK13).** Del 2 gir valget «i ux-logg.md eller en
+   egen fil». `designregler.md` §4 (100–160) har alt en ordliste fra 01.10, med
+   linjer som ikke lenger gjelder (for eksempel «Velg dag» og «Kolonnehodet
+   sier «i går»»). *Forslag:* en egen fil, `docs/ordlista.md`, med frontmatter
+   som `prd.md` og status `aktiv`, levende som `docs/hjelp.md` (teksten rettes
+   der den står), lenket i «Dokumentene» i README-en, og en datert linje i §4
+   som peker dit. Testen i AK14 leser «Ikke bruk» derfra. *Alternativ:* en ny
+   del nederst i `docs/ux-logg.md`, uten lenke i README-en.
+2. **Hva er første dag med signal (lav; AK2, AK3).** *Forslag:* første dag med
+   en rad med vurdering, kveld eller i ettertid, for aksjen siden viser. En
+   rad med grunn teller ikke, fordi den ikke har et signal. *Alternativ:* første
+   rad med vurdering eller grunn, som «Signalet er lagret fra …» under grafen
+   (`app.py` 2552).
+3. **Første dag på sidene med hele lista (middels; AK5).** Oversikten, Min liste
+   og Børsometer viser mange aksjer, og en egen aksje kan ha signal fra senere
+   enn de andre. *Forslag:* linja bruker den tidligste første dagen blant
+   aksjene i lista, og står når dagen som er valgt, er før den. En rad for en
+   aksje med signal fra senere står med «– ikke vurdert» og fotnoten som før.
+   *Alternativ:* linja står når minst én rad i tabellen er før sin egen første
+   dag, med den seneste datoen.
+4. **Linja i demoen (middels; AK3).** I demoen starter de oppdiktede kursene
+   02.01.2026 (`demo.py` 129) fordi demoen er laget slik, ikke på grunn av
+   kontoen. *Forslag:* samme linje i begge versjonene, fordi den sier hva appen
+   krever; demostripa sier alt at tallene er oppdiktet. *Alternativ:* i demoen
+   en setning til, «I demoen starter de oppdiktede kursene 02.01.2026.», med
+   datoen fra `demo.FOERSTE_DAG`.
+5. **Hvor linja står (lav; AK3, AK5).** *Forslag:* i kalenderen under
+   månedspilene, der «‹» mangler; på oversikten og i Min liste under
+   periodevalget, der `periodebeskjed` står (`index.html` 310 og 201); på
+   Børsometer under periodevalget (71, K); og på aksjesiden i linja øverst
+   «Siden viser … ikke siste børsdag» (`aksje.html` 23), ikke ved grafen.
+   Teksten står i én delmal. *Alternativ:* under fotnoten «ikke vurdert», som
+   står på alle tre sidene (`_fotnote_ikke_vurdert.html`).
+6. **En måned før første signal i adressen (lav; AK4).** *Forslag:* `?maaned=`
+   for en måned før første signal viser måneden som før (ingenting fjernes),
+   uten «‹», med linja. *Alternativ:* som en måned utenfor kursserien:
+   måneden for dagen og en beskjed (`historikk.py` 173–177).
+7. **En aksje uten en eneste vurdering (lav).** Varde Systemer i demoen har
+   ingen (`aksje.html` 464, «Signalet er ikke regnet ennå»). *Forslag:* pilene
+   som i dag, ut fra kursserien, og ingen linje, fordi det ikke finnes noen
+   første dag. *Alternativ:* ingen piler.
+8. **Kalender mot tastatur (lav; AK6).** Nettleseren sier ikke om datoen kom
+   fra kalenderen eller tastaturet. *Forslag:* skriptet sender skjemaet ved
+   `change` bare når ingen tast er trykket i feltet siden siden ble vist eller
+   siden sist, og datoen er gyldig og mellom `min` og `max`. Har man trykket en
+   tast, sender Enter eller «Vis dagen». *Alternativ:* `change` med en kort
+   pause, som kan gi en visning midt i en dato som skrives.
+9. **Gul strek i kalenderen bare ved 3 av 3 (lav; AK1).** I tabellen har 2 av 3
+   lys gul strek (`docs/hjelp.md` 174), i kalenderen har bare 3 av 3 kanten
+   (`stil.css` 900; svaret 09.12 kl. 01:35 på G5). *Forslag:* som nå, og
+   forklaringen sier «Gul strek i kanten: 3 av 3 den dagen.» *Alternativ:* lys
+   gul strek ved 2 av 3 også i kalenderen, som tabellen.
+10. **Steg 17 «Gul kant» (middels; O28).** Del 1 sier «den gule streken i
+    kanten», boksen på oversikten «Gul strek», og omvisningen «Gul kant»
+    (`omvisning.py` 860, låst i `tests/test_omvisningen_8_37c.py` 285).
+    *Forslag:* «Gul strek: 3 av 3 den dagen. …», resten av setningen som før.
+    *Alternativ:* som nå, fordi teksten fra 8.37c står (del 1).
+11. **Steg 7: «gikk opp» og «Slo ut opp» (middels; O26, O27).** Retningen
+    forklares med +1 og -1, ikke opp og ned (`designregler.md` §4, FR-704;
+    `markedsoversikt.py` 45–51: «Opp» og «Ned» inviterer til å lese pilen som
+    kursbevegelse). Omvisningen steg 7 sier «de som slo ut, gikk opp» og har
+    kortene «Slo ut opp» og «Slo ut ned» (`omvisning.py` 560–561, 570–571).
+    *Forslag:* «alle som slo ut, ga +1», «alle som slo ut, ga -1», og kortene
+    «Slo ut, +1» og «Slo ut, -1». *Alternativ:* som nå (teksten fra 8.37c).
+12. **FR-104 og «Vis dagen» (lav; AK9, regel 12).** Rådets punkt 9 sier at
+    FR-101, FR-104 og FR-201 sier «Vis dagen». I `prd.md` står ordet i FR-101
+    (418, 445) og FR-201 (760); FR-104 sier «Med en dag valgt i datofeltet»
+    (567), som fortsatt stemmer. *Forslag:* FR-101 og FR-201 rettes, og FR-104
+    står. *Alternativ:* FR-104 får samme setning som FR-101.
+13. **U144 etter notatkortet (middels; AK10).** Forslaget i U144 er fra 05.12;
+    8.37b (08.12) gjorde notatene om til ett kort per aksje, og bryteren
+    «Notater» kan skjule dem. *Forslag:* knappen «Bytt hele lista»; under
+    setningen om hva som skjer står aksjene som fjernes, med navnet og
+    tickeren, og «har et notatkort, som blir liggende» ved dem som har det, bare
+    når «Notater» er på. *Alternativ:* «har notater» ved hver uansett bryteren.
+14. **U142, «Følg» i raden (middels; AK11).** «Følg» står til høyre i tredje
+    kolonne uten synlig overskrift (`folg.html` 94, 141), langt under søket.
+    *Forslag:* kolonnen får den synlige overskriften «Følg», og knappen står i
+    hovedstilen (`knapp hoved`), som «+ Følg en aksje», så den skiller seg ut i
+    raden. *Alternativ:* knappen står først i raden, foran navnet.
+15. **«1 egen» / «3 egne» (middels; AK12).** Hva tekstsjekken 05.12 fant, står
+    ikke i noen kilde som er lest. På main: «3 egne · appen følger 18 av 18»
+    (`_egne.html` 15). To tall står ved siden av hverandre, og «egne» står uten
+    substantiv. *Forslag:* «3 egne aksjer · appen følger 18 av 18» og «1 egen
+    aksje · …». *Alternativ:* gruppen sier hva som ble funnet 05.12, og
+    forslaget skrives etter det.
+16. **`dine_egne_aksjer`: to ordlyder (lav; AK16, regel 12).** Beskjeden 09.12
+    kl. 21:10 sier «Grensene i sjekkene er satt for aksjer som handles for over
+    32 MNOK om dagen» (`2026-12-09.md` 498). Del 2 sier «samme ord som
+    «Utenfor målingen» etter svaret 10.12 kl. 15:36 («… grensene i sjekkene er
+    satt ut fra aksjer som handles mer»)». De er enige om «grensene i sjekkene
+    er satt». *Forslag:* den nyeste: «Under 32 MNOK om dagen merkes «Utenfor
+    målingen»: kan følges, men grensene i sjekkene er satt ut fra aksjer som
+    handles mer.» *Alternativ:* ordlyden fra 09.12.
+17. **Teksten bak merket «Utenfor målingen» (middels; O24).** `utenfor_tekst`
+    (`valg.py` 126–138, «utdraget 08.11 §2») sier «Signalet er målt på aksjer
+    som omsettes for over 32 MNOK om dagen», mens svaret 15:36 sier «Samme
+    setning overalt der forklaringen står». *Forslag:* den andre setningen blir
+    `UTENFOR_FORKLART`, og målingen med datoen står foran som før.
+    *Alternativ:* som nå.
+18. **Linja under «Målt omsetning» (middels; O25).** «Grensene i sjekkene er
+    målt på aksjer som omsettes for over 32 MNOK om dagen» (`valg.py` 121–122)
+    er gruppens tekst fra 8.38 (AK7). Den sier det samme som 15:36 med andre ord.
+    *Forslag:* som nå. *Alternativ:* «satt ut fra aksjer som omsettes for over
+    32 MNOK om dagen».
+19. **«sjekk 1/2/3», «standardavvik» og «median» i grafen (middels; O29–O32,
+    O37, K).** Del 2 nevner «sjekk 1» i grafen mot «Trend». Alle stedene er i
+    kursgrafen, som 8.39 bygger om. *Forslag:* «Trend», «Bevegelse» og
+    «Interesse» med brikkene, og «det vanlige» der median og standardavvik står
+    i appen; tallene står i `docs/hjelp.md`. Bygges i 8.42 etter 8.39, med
+    rebasen. *Alternativ:* tas i 8.39.
+20. **«Klikk» i `docs/hjelp.md` (lav; AK14).** «Klikk» står også i
+    installasjonen (dobbeltklikk, «Klikk «Mer informasjon»» i Windows,
+    `docs/hjelp.md` 12–40, 116). *Forslag:* «Trykk» i appens deler, fra
+    «## Demoen» (152); installasjonen står, fordi den beskriver Windows og
+    macOS. *Alternativ:* «Trykk» overalt.
+21. **Steg 17 og forklaringen (lav; AK8).** Den nye forklaringen står over
+    `ol.uker`, utenfor ringen i steg 17. *Forslag:* ringen og teksten står (del
+    1). *Alternativ:* ringen tar med forklaringen.
+22. **Delingen (lav).** *Forslag:* tre PR-er, som under «Størrelsen og
+    delingen». *Alternativ:* én PR.
+23. **`docs/skjermene.md` 598 (lav).** Linja beskriver bildet fra 8.20a med
+    «Vis dagen». *Forslag:* står, fordi den beskriver bildet fra da, og knappen
+    står. *Alternativ:* en Rettet-linje.
+24. **Bildet av kalenderen (lav).** `signalet-dag-for-dag-demo.png` er tatt av
+    `?maaned=2026-09` (`tests/test_docker.py` 2233 og 2606–2609), som ikke viser linja.
+    *Forslag:* bildet tas som før av september, og et nytt bilde av mars 2026
+    går i `docs/skjermene/` under 8.42. *Alternativ:* bildet tas av mars 2026.
+
+## Det som ikke er slått opp
+
+- **Vedtakene 05.12 kl. 23:04–23:15 og 23:21** står ikke ordrett i noen kilde
+  som er lest (se «Grunnlaget»). Hva tekstsjekken 05.12 fant om «1 egen» /
+  «3 egne», er heller ikke kjent.
+- **eodhd.com/help/plans** er ikke åpnet; ingen nettverkskall er gjort. Ett år
+  på gratiskontoen står som gruppens kilde, sjekket 05.12.
+- **Den ekte basen** er ikke lest, så første dag med signal i den ekte
+  versjonen er ikke kjent. `docs/hjelp.md` 182 sier at dagene før første
+  henting er regnet i ettertid «fra 2026».
+- **Hendelsene til `input type="date"`** i Edge, Chrome, Firefox og Safari, og
+  om `change` kommer for hvert tastetrykk når datoen er gyldig, er ikke prøvd i
+  en nettleser.
+- **Hvordan ruta i Børsometer ser ut** for en dag før signalet, er bare lest i
+  koden (`boersometer.py` 319–329), ikke sett.
+- **Hva 8.39 endrer,** utover instruksjonen kl. 19:10, steg 4, og PRD-sjekken
+  punkt 8: spesifikasjonen er ikke skrevet ennå.
+- **Appen er ikke kjørt,** og ingen tester er kjørt (del 1: uten pytest).
+  Antall ord i de nye hjelpetekstene er ikke telt.
