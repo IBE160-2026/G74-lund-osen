@@ -2276,7 +2276,7 @@ class TestStory80eTekst:
             "måler kurs og volum mot aksjens egen historikk."
         ) in synlig
         assert (
-            "Hos 1 aksje slo minst 2 av 3 ut. Det viser hvor du kan se nærmere, ikke hva du bør kjøpe eller selge."
+            "Hos 1 aksje slo minst 2 av 3 ut. Signalet viser hvor du kan se nærmere, ikke hva du bør kjøpe eller selge."
             in synlig
         )
 

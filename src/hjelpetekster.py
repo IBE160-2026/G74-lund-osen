@@ -269,6 +269,10 @@ UTEN_KURSER_HVORFOR = (
 UNDER_TERSKELEN = " eller ".join(str(n) for n in range(STANDARD.terskel))
 # Story 8.38 (AK26): det samme med styrkene som merker, «⟦0 av 3⟧ eller ⟦1 av 3⟧».
 UNDER_TERSKELEN_MERKER = " eller ".join(f"⟦{n} av {ANTALL_SJEKKER}⟧" for n in range(STANDARD.terskel))
+# Gjennomgangen av 8.38 (BL9): rammen i børsometeret følger
+# boersometer.ramme(), mørk ved ANTALL_SJEKKER - 1, ikke terskelen. Én konstant
+# for «uten ramme» i «Slik leser du børsometeret» og i hjelpen.
+UTEN_RAMME_MERKER = " eller ".join(f"⟦{n} av {ANTALL_SJEKKER}⟧" for n in range(ANTALL_SJEKKER - 1))
 
 # Story 8.26 (gruppens svar 11.11 kl. 18:09, tillegg 5): hvorfor den første
 # knappen i periodevalget heter «Fredag» i demoen. Dagen og datoen fra
@@ -281,6 +285,14 @@ DEMO_FOERSTE_KNAPP = (
 )
 
 
+def _grense_mnok() -> str:
+    """Grensen for «Utenfor målingen» som i valg.omsetningslinje(), lest når
+    tekstene lages (gjennomgangen av 8.38, AKF11)."""
+    import valg
+
+    return f"{valg.GRENSE_MNOK:.0f}"
+
+
 def hjelpetekster(p: Parametre = STANDARD) -> dict[str, Hjelpetekst]:
     """Alle hjelpetekstene, med tallene fra p. Teksten om maalingen bruker
     MAALTE_GRENSER, fordi den sier hva som ble maalt."""
@@ -291,7 +303,8 @@ def hjelpetekster(p: Parametre = STANDARD) -> dict[str, Hjelpetekst]:
 
     soeylegrense = _vis(GRENSE_STERK, "grense")
     # Story 8.38 (AK51): her, fordi omsetning.py importerer hentingen.
-    from omsetning import boerslista_dato
+    # Svaret på S1 (BL1): ikke fra omsetning.py, som importerer hentingen.
+    from boerslista import boerslista_dato
 
     faktor = _vis(p.volumfaktor, "faktor")
     ma = _vis(p.ma_vindu, "heltall")
@@ -351,7 +364,7 @@ def hjelpetekster(p: Parametre = STANDARD) -> dict[str, Hjelpetekst]:
         ),
         "ramme_uten": Hjelpetekst(
             "",
-            f"⟦uten-ramme⟧ uten ramme: {' eller '.join(f'⟦{n} av {ANTALL_SJEKKER}⟧' for n in range(ANTALL_SJEKKER - 1))}",
+            f"⟦uten-ramme⟧ uten ramme: {UTEN_RAMME_MERKER}",
             ((BOERSOMETER, "def ramme("), ("src/templates/boersometer.html", 'class="proeve uten-ramme"')),
         ),
         # Story 8.23 (tillegg 3, gruppens svar kl. 15:54): «?» ved «Endring» og
@@ -544,7 +557,8 @@ def hjelpetekster(p: Parametre = STANDARD) -> dict[str, Hjelpetekst]:
         "uten_ramme": Hjelpetekst(
             "",
             # Story 8.38 (AK26): styrkene som merker.
-            f"Uten ramme: {UNDER_TERSKELEN_MERKER}.",
+            # Gjennomgangen av 8.38 (BL9): som boersometer.ramme().
+            f"Uten ramme: {UTEN_RAMME_MERKER}.",
             (("src/templates/boersometer.html", 'class="proeve uten-ramme"'), (BOERSOMETER, "def ramme(")),
         ),
         # Story 8.38 (AK24, del 2, gruppens svar 09.12 kl. 20:50): første
@@ -915,7 +929,8 @@ def hjelpetekster(p: Parametre = STANDARD) -> dict[str, Hjelpetekst]:
             # (ikke_maalt_folg), likt med lista, siden for én aksje og steg 26.
             "Lista har aksjene på Oslo Børs appen ikke følger ennå, med en bransje appen kjenner. "
             "«Mest omsatt først» ordner etter omsetningen de 3 siste månedene, ikke etter signalet. "
-            "Under 32 MNOK om dagen merkes «Utenfor målingen».",
+            # Gjennomgangen av 8.38 (AKF11, ECH14): grensen fra valg.GRENSE_MNOK.
+            f"Under {_grense_mnok()} MNOK om dagen merkes «Utenfor målingen».",
             (
                 (FERDIGE_LISTER, "def foelgbare("),
                 (FERDIGE_LISTER, "def sorter("),
@@ -939,11 +954,11 @@ def hjelpetekster(p: Parametre = STANDARD) -> dict[str, Hjelpetekst]:
             ((APP, "def innstillinger_side("), (APP, "def lagre_innstilling(")),
         ),
         # Story 8.38 (AK51, tillegg 2, spørsmål 36): datoen er datoen i navnet på
-        # fila lista leses fra (omsetning.LISTEFIL), ikke skrevet inn.
+        # fila lista leses fra (boerslista.LISTEFIL), ikke skrevet inn.
         "boerslista": Hjelpetekst(
             "",
             f"Lista over Oslo Børs er fra {boerslista_dato():%d.%m.%Y}. Nye aksjer kommer med når lista leses på nytt.",
-            (("src/omsetning.py", "LISTEFIL = PROSJEKTROT"), ("src/fetch_prices.py", "omsetning.LISTEFIL")),
+            (("src/boerslista.py", "LISTEFIL = PROSJEKTROT"), ("src/fetch_prices.py", "omsetning.LISTEFIL")),
         ),
         # Story 10.6 (utdraget 08.11 §3): hjelpen ved «Børsdagen kort
         # fortalt», med ordene fra utdraget i tre setninger, fordi hver
