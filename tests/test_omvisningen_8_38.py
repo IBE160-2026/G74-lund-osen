@@ -151,7 +151,7 @@ class TestSteg12:
             in html
         )
         assert (
-            'data-krever=".utenformerke"><span class="merket"><span class="utenformerke">Utenfor målingen</span></span><span class="forklaring">handles lite, eller er ikke målt ennå. Kan følges, men signalet er mindre sikkert</span>'
+            'data-krever=".utenformerke"><span class="merket"><span class="utenformerke">Utenfor målingen</span></span><span class="forklaring">handles lite, eller er ikke målt ennå. Kan følges, men grensene er ikke prøvd ut på så lite handel</span>'
             in html
         )
 
@@ -429,7 +429,7 @@ class TestStegene:
             )
         if full:
             assert "Lista er full taket er 18. Fjern eller bytt ut en først." in t
-        assert "handles lite. Kan følges, men signalet er mindre sikkert" in t
+        assert "handles lite. Kan følges, men grensene er ikke prøvd ut på så lite handel" in t
         assert "måles når appen har kall til overs. Kan følges likevel." in t
         # Svaret på S6: med full liste står ikke raden «Venter på henting».
         if not full:
@@ -604,4 +604,27 @@ class TestSvarenePr2:
         """S7 (ECH9): ville feilet med «handles lite» alene, mens merket også
         står på en egen aksje som ikke er målt ennå (svaret på spørsmål 40)."""
         t = tekst(_html(12, "oversikt", demo=demo))
-        assert "handles lite, eller er ikke målt ennå. Kan følges, men signalet er mindre sikkert" in t
+        assert "handles lite, eller er ikke målt ennå. Kan følges, men grensene er ikke prøvd ut på så lite handel" in t
+
+
+# Gruppens svar 10.12 kl. 11:40 på spørsmål 43–46 (rådet anbefalte det).
+class TestSvaret10_12:
+    @pytest.mark.parametrize("demo", [True, False])
+    def test_46_ikke_mindre_sikkert(self, demo):
+        """Spørsmål 46 (BL11): ville feilet med «så signalet er mindre
+        sikkert», som kan leses som at signalet ellers er sikkert, i steg 12
+        eller i raden om merket på «Følg en aksje», eller noe annet sted i
+        omvisningen."""
+        from pathlib import Path
+
+        kilde = (Path(__file__).resolve().parents[1] / "src" / "omvisning.py").read_text(encoding="utf-8")
+        assert "mindre sikkert" not in kilde
+        sidene = {s["side"] for s in omvisning.omvisningen(demo=demo)}
+        alle = " ".join(
+            tekst(s["html"])
+            for side in sidene
+            for s in omvisning.omvisningen(side=side, demo=demo)
+            if s["side"] == side
+        )
+        assert "mindre sikkert" not in alle
+        assert alle.count("Kan følges, men grensene er ikke prøvd ut på så lite handel") >= 2
