@@ -80,7 +80,7 @@ class TestTekstene:
     def test_g6_eksempelnotatet_er_brukerens_ord(self):
         """Svaret på G6: eksempelnotatet i steg 20 står som gruppen skrev det."""
         html_ = str(omvisning._innhold(20, STANDARD, True, _eksempel(), 2026, 15))
-        assert '<p class="notattekst">Skilte seg ikke ut, men vil følge med.</p>' in html_
+        assert '<p class="notattekst">Ser på den igjen senere.</p>' in html_
 
     def test_th5_klassene_i_unntakene_staar_i_malene(self):
         """Gjennomgangen av rettingene (TH5): merkene testen for TH7 godtar at
@@ -188,7 +188,10 @@ class TestPR2:
         import valg
 
         html_ = steget(klient.get("/folg").data.decode("utf-8"), 28)["html"]
-        assert '<span class="lista-full">Lista er full</span>' in html_ and valg.FULL in tekst(html_)
+        # Story 8.38 (AK50, tillegg 2): teksten ved «Lista er full».
+        assert '<span class="lista-full">Lista er full</span>' in html_
+        assert "taket er 18. Fjern eller bytt ut en først." in tekst(html_)
+        _ = valg
         assert "legger aksjen til" not in html_
 
     def test_g20_th6_ikke_full_gjennom_appen(self, klient):  # noqa: F811
@@ -243,7 +246,10 @@ class TestGjennomgangenAvRettingene:
         side = klient.get("/folg?bytt=HAVR").data.decode("utf-8")
         assert ">Bytt inn</a>" in side
         html_ = steget(side, 28)["html"]
-        assert '<span class="knapp omvisning-knapp">Bytt inn</span>' in html_
+        # Svaret på S6 og S9 (10.12 kl. 00:05): knappen er en kopi fra raden, og
+        # gruppen under heter etter den.
+        assert 'data-klon="#foelgbare td.valg a.knapp"' in html_
+        assert "Etter et trykk på «Bytt inn»" in html_.replace("&#171;", "«").replace("&#187;", "»")
         assert ">Følg</span>" not in html_
         vanlig = steget(klient.get("/folg").data.decode("utf-8"), 28)["html"]
         assert "Bytt inn" not in vanlig

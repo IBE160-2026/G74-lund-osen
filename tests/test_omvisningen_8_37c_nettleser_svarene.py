@@ -369,6 +369,13 @@ UTEN_I_DEMOEN = {
     "#boersdagen-kort-fortalt .merke-ki:not(.for-haand)",
     # Steg 17: demoen har ingen dag regnet i ettertid.
     "#signalet-dag-for-dag li.dag.ettertid",
+    # Story 8.38 (R4): linja om aksjer uten tall står bare når noen mangler.
+    ".tallforklaring",
+    # Story 8.38 (AK43): ingen aksje under grensen på oversikten i testbasene.
+    ".utenformerke",
+    # Svaret på S9 og ECH10: begge testbasene har full liste, så «+ Følg en
+    # aksje» står ikke, og kortet faller bort.
+    "#dine-egne-aksjer a.knapp.hoved",
 }
 
 
@@ -403,7 +410,8 @@ def test_th7_merkene_i_boksen_treffer_siden(request, tmp_path, delen, versjon):
         const s = stegene.find((x) => x.tittel === boks.querySelector("h2").textContent);
         const tolket = new DOMParser().parseFromString(s.html || "", "text/html");
         const velgerne = [];
-        for (const el of tolket.querySelectorAll("[data-krever], [data-tekst-fra], [data-klon]")) {{
+        // Svaret på S9: en kopi med reserve kan mangle på siden.
+        for (const el of tolket.querySelectorAll("[data-krever], [data-tekst-fra], [data-klon]:not([data-klon-reserve])")) {{
           velgerne.push(el.dataset.krever || el.dataset.tekstFra || el.dataset.klon);
         }}
         ut.push([s.nr, velgerne.filter((v) => !document.querySelector(v))]);

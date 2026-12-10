@@ -145,7 +145,8 @@ class TestAntallet:
 # etter svaret kl. 22:20 der rådordene stoppet dem.
 ORDRETT = {
     1: [
-        "Hvilke aksjer på Oslo Børs skilte seg ut i dag – og hvorfor?",
+        # Story 8.38 (R1): siste børsdag, ikke «i dag».
+        "Hvilke aksjer på Oslo Børs skilte seg ut siste børsdag – og hvorfor?",
         "Hver børsdag sjekker appen tre ting:",
         "Hvilken vei kursen har gått over tid",
         "Svingte mer enn den pleier i dag",
@@ -159,16 +160,19 @@ ORDRETT = {
     ],
     3: [
         "Trykk på ? ved en overskrift for å få en forklaring.",
-        "Lukk: trykk på ? igjen, eller på Lukk .",
+        # Svaret på S9: «Lukk» er en kopi av knappen i hjelpen.
+        "Lukk: trykk på ? igjen, eller på",
         "Kan slås av under Innstillinger.",
     ],
     4: [
         "hvor mange av aksjene som skilte seg ut siste børsdag, med 2 eller 3 av 3",
         "disse slo ut på alle tre sjekkene",
-        "Mangler noen aksjer tall i dag, står det under hvorfor.",
+        # Gjennomgangen av 8.38 (TH13): setningen fra R4.
+        "Mangler noen aksjer tall, står det under overskriften hvorfor.",
     ],
     5: [
-        "2 eller 3 av 3 står øverst, med gul strek til venstre",
+        # Story 8.38 (R5): øverst bare i standard rekkefølge.
+        "2 eller 3 av 3 står øverst i standard rekkefølge, med gul strek til venstre",
         "gul stjerne: aksjen er i Min liste",
         "tom stjerne: ikke i Min liste. Trykk for å legge den til",
         "alle aksjene appen følger",
@@ -177,14 +181,16 @@ ORDRETT = {
     ],
     6: [
         "navnene med strek i tabellene",
-        "rutene i Børsometeret, uten strek",
         "Trykk på et selskap for å gå rett til aksjesiden. Det virker overalt der et selskap står.",
     ],
     7: [
         "Slo ut opp",
         "Slo ut ned",
         "Slo ikke ut",
-        "hvor mange som slo ut",
+        # Story 8.38 (AK28): tre rader med merkene fra tabellen.
+        "alle tre slo ut",
+        "to slo ut",
+        "én slo ut",
         "de som slo ut, gikk opp",
         "de som slo ut, gikk ned",
         "de dro hver sin vei",
@@ -203,17 +209,20 @@ ORDRETT = {
         "Trykk to ganger for motsatt vei. «Standard rekkefølge» tar deg tilbake: de som skilte seg ut, øverst.",
     ],
     9: [
+        # Story 8.38 (R7): «Kort om dagen …» står bare med en KI-tekst på siden
+        # (data-krever), og står fortsatt i html.
         "Kort om dagen: børsen, aksjene som skilte seg ut, og bransjene.",
         "skrevet av en språkmodell",
         "av og på her, eller under Innstillinger",
         "Hvordan KI holdes i sjakk, ser du på aksjesiden.",
     ],
     10: [
-        "Siste børsdag: heter «I dag», «I går» eller ukedagen",
-        "En periode: endringen over hele perioden",
-        "En annen dag: bla eller velg en dato",
-        "Alt under følger valget: indeksen, tabellen og signalet.",
-        "«I år» er fra 1. januar, «1 år» de siste 12 månedene. Gratisversjonen av kursdataene går bare ett år tilbake.",
+        # Story 8.38 (AK30, del 3 og tillegget kl. 19:42).
+        "Siste børsdag",
+        "Endringen over en periode",
+        "Bla, eller velg en dag",
+        "Alt på siden følger valget.",
+        "«I år» er fra 1. januar, «1 år» de siste 12 månedene. Gratiskontoen hos EODHD gir kurser ett år tilbake.",
     ],
     11: [
         "mørk søyle: 2 % eller mer, opp eller ned",
@@ -223,20 +232,22 @@ ORDRETT = {
         "trykk på merket over en søyle for å gå rett til aksjen",
         "Gapet mellom 0-streken og den stiplede linja er hvor mye indeksen endret seg. En søyle som går lenger opp "
         "enn den stiplede linja, gjorde det bedre enn indeksen. Tallet under indeksen sier hvor mange som gjorde det.",
-        "Linja er rød når indeksen falt, og grønn når den steg.",
+        # Story 8.38 (R8).
+        "Linja er rød når indeksen falt, grønn når den steg, og grå når den sto stille.",
     ],
+    # Story 8.38 (AK40 og AK43): steg 12 visuelt, som steg 10.
     12: [
-        "Appen starter med 15 aksjer. Her legger du til dine egne, opptil 18 i alt. De får merket «Egen».",
-        "legg til en aksje",
-        "ta ut en aksje du har lagt til",
-        "ombestemt deg? Angre før kl. 22",
-        "Statusen ved hver aksje:",
-        "ny i dag. Tallene kommer etter kl. 22, når børsdagen er ferdig",
-        "med i lista. Kursene kommer ved neste henting",
-        "har fått tall og står i tabellen",
-        "tas ut etter kl. 22",
-        "Er det 18 aksjer, må du fjerne en før du kan legge til en ny. Stjernen ★ er noe annet: den velger bare hva "
-        "som står i Min liste.",
+        "du har lagt den til selv",
+        "Legg til aksjer appen skal hente, opptil 18 i alt. De får merket Egen .",
+        "Legg til",
+        "Ta ut",
+        "Før kl. 22",
+        "Statusen følger hentingen kl. 22:",
+        "Venter på henting valgt, ikke hentet ennå",
+        "Tatt inn kursene kommer",
+        "Hentet står i tabellen",
+        "Fjernes ved hentingen tas ut etter kl. 22",
+        "Taket er 18. Stjernen ★ velger bare hva som står i Min liste.",
     ],
     13: [
         "Det samme du så i steg 2, nå på aksjens egen side:",
@@ -260,7 +271,8 @@ ORDRETT = {
         "hvert tall sjekkes, og er merket med prikket strek",
         "stemmer et tall ikke, eller står det «kjøp» eller «selg», vises ikke teksten",
         "slå KI av og på her eller under Innstillinger. Signalet blir det samme.",
-        "Modellen kjører lokalt på maskinen.",
+        # Story 8.38 (spørsmål 12): i demoen er tekstene laget på forhånd.
+        "I demoen er tekstene laget på forhånd.",
     ],
     17: [
         "hver børsdag: retningen, de tre merkene og signalstyrken. Trykk på en dag for hele siden den dagen.",
@@ -268,6 +280,7 @@ ORDRETT = {
         "hvor mange ganger aksjen har hatt 3 av 3",
         "til høyre: hvor mange dager den uka skilte seg ut",
         "nederst: dagene som skilte seg ut, og hvor ofte hver sjekk slo ut",
+        # Story 8.38 (AK45): merket er teksten på siden, fylt inn av skriptet.
         # Svaret 09.12 kl. 01:35 på G5: kanten står bare ved 3 av 3.
         "Gul kant: 3 av 3 den dagen. KI skriver bare samme kveld, aldri i ettertid, så den ikke finner på noe selv.",
     ],
@@ -281,7 +294,9 @@ ORDRETT = {
         "lagrer teksten med dato og signal for dagen siden viser",
         # «Lagre og følg med» står bare uten stjerne (AKF9); se TestGjennomgangenAvPR1.
         "ny linje med dato i samme kort",
-        "Ett kort per aksje. Slett fjerner hele kortet. Notatene lagres bare på denne maskinen.",
+        # Story 8.38 (R15): i demoen til demoen startes på nytt.
+        "Ett kort per aksje. Slett fjerner hele kortet. Notatene lagres bare på denne maskinen til demoen startes på "
+        "nytt.",
     ],
     21: [
         "Øverst står siden du kom fra, for eksempel ‹ Markedsoversikt eller ‹ Børsometer. Trykk der for å gå tilbake."
@@ -293,10 +308,15 @@ ORDRETT = {
         "Mål mot børsen: slo aksjene hovedindeksen?",
         "Slik leser du børsometeret: fargene, rammene og størrelsen. Neste steg viser dem på kartet.",
     ],
+    # Story 8.38 (AK47): små ruter som i børsometeret (spørsmål 33).
     23: [
-        "grønn opp, rød ned; mørk = 2 % eller mer",
-        "jo mer handel enn vanlig, jo større (én dag); for en periode er alle like store",
-        "mørk 2 av 3, gul 3 av 3",
+        "opp 2 % +",
+        "opp 0,5 % +",
+        "under ±0,5 %",
+        "ned 0,5 % +",
+        "ned 2 % +",
+        "mer handel enn vanlig gir større rute",
+        "For en periode er alle like store.",
         "for å gå rett til aksjesiden.",
     ],
     24: [
@@ -304,13 +324,16 @@ ORDRETT = {
         "volum mot vanlig: lavt, vanlig eller høyt. 1,00 er som vanlig, over 1,5 kan Interesse slå ut",
         "gul strek: aksjen skilte seg ut",
         # TH9: merket som appen viser når tabellen er åpen (spørsmål 11).
-        "Se tallene som tabell ▴ trykk igjen for å lukke",
+        # Svaret på S9: knappen er en kopi fra siden.
+        "trykk igjen for å lukke",
     ],
+    # Story 8.38 (AK48, R18).
     25: [
         "alle aksjene appen følger",
         "bare aksjene med gul stjerne ★",
-        "trykk på stjernen for å ta en aksje inn eller ut",
-        "Min liste lagres på denne maskinen.",
+        "i Min liste: trykk for å ta den ut",
+        "ikke i Min liste: trykk for å ta den inn",
+        "Min liste lagres på denne maskinen til demoen startes på nytt.",
     ],
     26: [
         "Alle notatene dine samlet, uansett hvor du er i appen.",
@@ -322,25 +345,32 @@ ORDRETT = {
         "navn eller ticker",
         "filtrer på bransje og omsetning",
         "sorter lista",
+        # Story 8.38 (AK49, spørsmål 35).
+        "viser bare aksjene grensene i sjekkene er satt for.",
+        "viser alle, og alle kan følges.",
         "Høyst 18 i alt, fordi gratisversjonen av kursdataene gir 20 kall om dagen. I demoen kan du velge blant noen "
         "få oppdiktede selskaper.",
     ],
+    # Story 8.38 (AK50, tillegg 2, spørsmål 34): første linje og tre grupper.
     28: [
-        "Lista viser alle demoselskapene du kan følge, mest omsatt først.",
-        # Svaret 09.12 kl. 01:35 på G15: demolista er full, så raden er «Lista
-        # er full» med teksten siden viser.
-        "Lista er full Appen følger 18 aksjer, som er taket.",
-        # TH9 og AKF9: demoteksten for «Venter på henting».
-        "Venter på henting demoen henter ikke, så den blir stående",
-        "handles lite, under 32 MNOK om dagen. Du kan følge den, men sjekkene er ikke prøvd ut på så lite handel",
-        "omsetningen måles når appen har kall til overs. Aksjen kan følges likevel.",
+        "Alle demoselskapene i lista kan følges, også de som handles lite.",
+        "Lista viser dem med mest omsatt først.",
+        "Til høyre på hver rad",
+        # Demolista er full (svaret 09.12 kl. 01:35 på G15).
+        "Lista er full taket er 18. Fjern eller bytt ut en først.",
+        "Ved navnet og omsetningen",
+        # Gruppens svar 10.12 kl. 11:40 på spørsmål 46 (BL11) og kl. 15:36.
+        "Utenfor målingen handles lite. Kan følges, men grensene i sjekkene er satt ut fra aksjer som handles mer.",
+        "ikke målt ennå måles når appen har kall til overs. Kan følges likevel.",
+        # Svaret på S6: demoen har full liste, så raden «Venter på henting» står ikke.
     ],
     29: [
         "Vis hjelp: viser ? og knappen Omvisning",
         "KI-tekst: av eller på",
         # Gjennomgangen av PR 2 (TH9): kortet «Notater» med sin forklaring.
-        "Notater av eller på",
-        "Valgene huskes på maskinen. Omvisningen finner du igjen under «Omvisning» øverst.",
+        "Notater: av eller på",
+        # Story 8.38 (R21): i demoen til demoen startes på nytt.
+        "Valgene huskes på maskinen til demoen startes på nytt. Omvisningen finner du igjen under «Omvisning» øverst.",
     ],
 }
 
@@ -356,7 +386,8 @@ TITLENE = {
     9: "Dagen med ord, av KI",
     10: "Hvilken dag vil du se?",
     11: "Slo aksjene børsen?",
-    12: "Aksjer appen henter fordi du har valgt dem",
+    # Story 8.38 (AK40).
+    12: "Dine egne aksjer",
     13: "Her er aksjen fra eksempelet",
     15: "Kursgrafen: hva linjene betyr",
     16: "Signalet forklart, med og uten KI",
@@ -418,8 +449,11 @@ class TestTekstene:
     def test_investorsiden_ulik_i_demoen_og_den_ekte(self):
         demoen = tekst(omvisning._innhold(18, STANDARD, True, None, 2026, 15))
         den_ekte = tekst(omvisning._innhold(18, STANDARD, False, None, 2026, 15))
-        assert "I demoen åpnes en oppdiktet side i samme vindu." in demoen and "Investorsiden ↗" not in demoen
-        assert den_ekte.startswith("Signalet bygger") and "Investorsiden ↗" in den_ekte
+        assert "I demoen åpnes en oppdiktet side i samme vindu." in demoen
+        assert den_ekte.startswith("Signalet bygger")
+        # Svaret på S9: lenken er en kopi fra siden, med ↗ i den ekte.
+        for i_demoen in (True, False):
+            assert 'data-klon=".investorboble a"' in str(omvisning._innhold(18, STANDARD, i_demoen, None, 2026, 15))
         assert "↗ betyr at selskapets egen side åpnes i et nytt vindu. Appen henter ingenting derfra." in den_ekte
 
     def test_ingen_tenkt_kjoep(self, sidene):
@@ -431,8 +465,9 @@ class TestTekstene:
     def test_knappene_i_steg_20_heter_som_i_appen(self, sidene):
         """10b: ville feilet hvis ordene ikke var knappene i appen."""
         html_ = steget(sidene["aksje"], 20)["html"]
-        for navn in ("Lagre notatet", "Legg til"):
-            assert f'<span class="omvisning-knapp">{navn}</span>' in html_
+        # Svaret på S9 (10.12 kl. 00:05): knappene er kopier fra siden.
+        for velger in (".notatknapper button:not([name])", "form.legg-til button"):
+            assert f'data-klon="{velger}"' in html_
         # Gjennomgangen av PR 1 (TH14, AKF17): hvert navn står som knapp i malene.
         aksje = (MALENE / "aksje.html").read_text(encoding="utf-8")
         notat = (MALENE / "_notat.html").read_text(encoding="utf-8")
@@ -482,7 +517,8 @@ class TestTallene:
         steg1 = tekst(omvisning._innhold(1, p, False, None, 2026, 15))
         assert "Gratisversjonen gir 25 kall om dagen: 17 aksjer, 1 til hovedindeksen og 7 i reserve." in steg1
         assert "opptil 17 i alt" in tekst(omvisning._innhold(12, p, False, None, 2026, 14))
-        assert "Appen starter med 14 aksjer." in tekst(omvisning._innhold(12, p, False, None, 2026, 14))
+        # Story 8.38 (AK40): steg 12 sier taket, ikke hvor mange appen starter med.
+        assert "Taket er 17." in tekst(omvisning._innhold(12, p, False, None, 2026, 14))
         assert "mørk søyle: 3 % eller mer" in tekst(omvisning._innhold(11, p, False, None, 2026, 15))
         assert "Trend: snittet siste 40 dager" in tekst(omvisning._innhold(15, p, False, None, 2026, 15))
         v = _vurdering(3, NEGATIV, avvik=-0.046, endring=-0.055, avvik_std=0.019, forhold=2.97)
@@ -512,7 +548,8 @@ class TestTallene:
         import boersdag
 
         monkeypatch.setattr(boersdag, "TIDSGRENSE", time(21, 30))
-        assert "Angre før kl. 21.30" in tekst(omvisning._innhold(12, STANDARD, False, None, 2026, 15))
+        # Story 8.38 (AK40): kortet «[Angre] – Før kl. 22».
+        assert "Før kl. 21.30" in tekst(omvisning._innhold(12, STANDARD, False, None, 2026, 15))
 
     def test_ganger_med_ord(self):
         """Spørsmål 23 (stående regel 08.12 kl. 21:43)."""
@@ -573,7 +610,8 @@ class TestSetningene:
         v = _vurdering(3, NEGATIV, avvik=-0.046, endring=-0.055, avvik_std=0.019, forhold=2.97)
         e = omvisning.Eksempel("Brattfjell Energi", "BRFE", datetime(2026, 10, 9).date(), v, _r(NEGATIV))
         t = tekst(omvisning._innhold(2, STANDARD, True, e, 2026, 15))
-        assert "Et eksempel fra siste børsdag: Brattfjell Energi fikk 3 av 3 ↓ Negativ ." in t
+        # Story 8.38 (R2): dagen eksempelet er fra.
+        assert "Et eksempel fra fredag 09.10: Brattfjell Energi fikk 3 av 3 ↓ Negativ ." in t
         assert "Trend: kursen er 4,6 % under snittet de siste 50 børsdagene." in t
         assert "Bevegelse: den falt 5,5 %, mens den vanligvis svinger rundt 1,9 %." in t
         assert "Interesse: det ble handlet nesten 3 ganger så mye som vanlig." in t
@@ -661,12 +699,11 @@ class TestRaadordene:
                         assert raadene(del_) == [], (s["nr"], raadene(del_))
 
     def test_eksempelteksten_i_steg_20_staar_som_gruppen_skrev(self):
-        """10b: teksten står ordrett, fordi «ikke» står foran «følge med» i
-        samme setning, og rådordtesten fra 9.12 godtar den."""
-        assert raadene("Skilte seg ikke ut, men vil følge med.") == []
-        assert "Skilte seg ikke ut, men vil følge med." in tekst(
-            omvisning._innhold(20, STANDARD, True, _eksempel(), 2026, 15)
-        )
+        """10b: teksten står ordrett, og rådordtesten fra 9.12 godtar den.
+        Story 8.38 (AK46, tillegg 2): «Ser på den igjen senere.», fordi
+        «Skilte seg ikke ut» sto ved eksempelet med 3 av 3."""
+        assert raadene(omvisning.EKSEMPELNOTATET) == []
+        assert "Ser på den igjen senere." in tekst(omvisning._innhold(20, STANDARD, True, _eksempel(), 2026, 15))
 
     def test_de_gamle_ordene_stoppes(self):
         """Ville feilet hvis testen ikke stoppet ordene gruppen ba om nye ord for."""
@@ -993,7 +1030,8 @@ class TestGjennomgangenAvPR1:
         """BL15: ville feilet hvis eksempelet var en aksje som henger en dag etter."""
         side = klient.get("/").data.decode("utf-8")
         steg2 = tekst(steget(side, 2)["html"])
-        assert steg2.startswith("Et eksempel fra siste børsdag:")
+        # Story 8.38 (R2): dagen eksempelet er fra, som er siste børsdag i demoen.
+        assert steg2.startswith("Et eksempel fra fredag 09.10:")
 
     def test_strekene_i_steg_5_og_merket_i_steg_11(self):
         """AKF12 og ECH11: steg 5 ringer streken, og raden om streken og
@@ -1009,7 +1047,9 @@ class TestGjennomgangenAvPR1:
         """AKF9: ville feilet hvis raden sto når aksjen alt har stjerne."""
         uten = str(omvisning._innhold(20, STANDARD, True, None, 2026, 15, False))
         med = str(omvisning._innhold(20, STANDARD, True, None, 2026, 15, True))
-        assert omvisning.LAGRE_OG_FOELG in uten and omvisning.LAGRE_OG_FOELG not in med
+        # Svaret på S9: knappen er en kopi fra siden.
+        velger = 'data-klon=".notatknapper button[name=&#34;foelg&#34;]"'
+        assert velger in uten and velger not in med
 
 
 class TestPR2:
@@ -1024,21 +1064,30 @@ class TestPR2:
 
         # Svaret 09.12 kl. 11:12 på R6: med full liste står teksten bare ved
         # raden «Lista er full» i steg 28, ikke også i steg 27.
+        # Story 8.38 (AK50, tillegg 2): «Lista er full – taket er 18. Fjern eller
+        # bytt ut en først.» i stedet for valg.FULL.
         side = klient.get("/folg").data.decode("utf-8")
+        full = "Lista er full taket er 18. Fjern eller bytt ut en først."
         assert valg.FULL not in tekst(steget(side, 27)["html"])
-        assert valg.FULL in tekst(steget(side, 28)["html"])
-        assert valg.FULL not in tekst(omvisning._innhold(27, STANDARD, True, None, 2026, 15, full=False))
+        assert full in tekst(steget(side, 28)["html"])
+        assert "Lista er full" not in tekst(omvisning._innhold(28, STANDARD, True, None, 2026, 15, full=False))
 
     def test_den_ekte_har_sine_ord(self):
         steg27 = tekst(omvisning._innhold(27, STANDARD, False, None, 2026, 15))
         assert steg27.endswith("Du kan velge blant nesten alle aksjene på Oslo Børs.")
         steg28 = tekst(omvisning._innhold(28, STANDARD, False, None, 2026, 15))
-        assert "Lista viser alle aksjene på Oslo Børs du kan følge, mest omsatt først." in steg28
-        assert "Venter på henting kommer med neste henting Utenfor" in steg28
+        # Story 8.38 (AK50, spørsmål 34).
+        assert "Alle aksjene i lista kan følges, også de som handles lite." in steg28
+        # Gjennomgangen av 8.38 (AKF10): med pila.
+        assert "Venter på henting → med fra neste henting" in steg28
 
-    def test_32_mnok_fra_grensen(self, monkeypatch):
-        monkeypatch.setattr(omvisning, "GRENSE_MNOK", 40.0)
-        assert "under 40 MNOK om dagen" in tekst(omvisning._innhold(28, STANDARD, False, None, 2026, 15))
+    def test_32_mnok_fra_grensen(self):
+        """Story 8.38 (AK49): 32 står i brikken, som er en kopi fra siden, så
+        steget skriver ikke tallet selv."""
+        assert "MNOK" not in tekst(omvisning._innhold(28, STANDARD, False, None, 2026, 15))
+        assert 'data-klon=".omsetningsfilter label.valgbrikke:nth-of-type(2)"' in str(
+            omvisning._innhold(27, STANDARD, False, None, 2026, 15)
+        )
 
     def test_ikke_hver_loerdag(self):
         """Spørsmål 13 (gruppens svar kl. 22:20)."""
@@ -1076,7 +1125,8 @@ class TestGjennomgangenAvPR2:
         monkeypatch.setattr(omvisning, "TAK", 17)
         monkeypatch.setattr(omvisning, "KVOTE", 25)
         p = Parametre(volumfaktor=1.8)
-        assert "mørk = 3 % eller mer" in tekst(omvisning._innhold(23, p, True, None, 2026, 15))
+        # Story 8.38 (AK47): «opp 3 % +» i de små rutene.
+        assert "opp 3 % +" in tekst(omvisning._innhold(23, p, True, None, 2026, 15))
         assert "over 1,8 kan Interesse slå ut" in tekst(omvisning._innhold(24, p, True, None, 2026, 15))
         assert "Høyst 17 i alt, fordi gratisversjonen av kursdataene gir 25 kall om dagen." in tekst(
             omvisning._innhold(27, p, True, None, 2026, 15)

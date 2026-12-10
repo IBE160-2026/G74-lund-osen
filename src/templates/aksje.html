@@ -510,7 +510,8 @@
       <p class="maanedssum"><strong>{{ historikk.navn|capitalize }} samlet:</strong> {{ detalj.aksje.navn }} skilte seg ut {{ historikk.skilte_seg_ut }} av {{ historikk.vurdert }} {{ "børsdag" if historikk.vurdert == 1 else "børsdager" }}{% if historikk.ettertid %}, {{ historikk.ettertid }} i ettertid{% endif %}.
         {% for navn, antall in historikk.utslag %}{% if loop.first %}{{ navn|capitalize }} slo ut {{ antall }} {{ "dag" if antall == 1 else "dager" }}{% elif loop.last %} og {{ navn }} {{ antall }}{% else %}, {{ navn }} {{ antall }}{% endif %}{% endfor %}.</p>
     {% else %}
-      <p class="maanedssum"><strong>{{ historikk.navn|capitalize }} samlet:</strong> {{ detalj.aksje.navn }} har ingen dager med vurdering.</p>
+      {#- Story 8.38 (R13): omvisningen tar bort raden om måneden uten vurderte dager. #}
+      <p class="maanedssum uten-vurdering"><strong>{{ historikk.navn|capitalize }} samlet:</strong> {{ detalj.aksje.navn }} har ingen dager med vurdering.</p>
     {% endif %}
   </section>
 

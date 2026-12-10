@@ -21,14 +21,14 @@ from datetime import date
 
 from markupsafe import Markup
 
-from boersometer import GRENSE_STERK
+from boersometer import GRENSE_LYS, GRENSE_STERK, _noeyaktig
 from demo import DEMOUNIVERS
 from kursdata import AKSJEUNIVERS
 from markedsoversikt import RETNINGSVISNING, UKJENT_RETNING, Retningsvisning, grensen_som_tekst
 from signalberegning import BLANDET, INGEN, NEGATIV, POSITIV, STANDARD, Parametre, bevegelsesdesimaler
 from tallformat import dato as dato_tekst
 from tallformat import desimaler_mot_grense, ganger, tall, ukedag
-from valg import FULL, GRENSE_MNOK, INDEKSKALL, KALL_PER_AKSJE, KVOTE, TAK
+from valg import INDEKSKALL, KALL_PER_AKSJE, KVOTE, TAK
 from vurderingsdata import Vurdering
 
 ANTALL_SJEKKER = 3
@@ -119,11 +119,6 @@ def retningspille(r: Retningsvisning) -> Markup:
     )
 
 
-def knapp(tekst: str) -> Markup:
-    """En knapp fra appen, tegnet som merke (den virker ikke i boksen)."""
-    return Markup('<span class="omvisning-knapp">{}</span>').format(tekst)
-
-
 def merke(tekst: str, klasse: str = "omvisning-ord") -> Markup:
     return Markup('<span class="{}">{}</span>').format(klasse, tekst)
 
@@ -144,11 +139,14 @@ def rader(*innhold: Markup) -> Markup:
     return Markup('<ul class="omvisning-rader">{}</ul>').format(Markup("").join(innhold))
 
 
-def kort(merket: Markup | str, tekst: str, navn: str = "") -> Markup:
+def kort(merket: Markup | str, tekst: str, navn: str = "", krever: str = "") -> Markup:
+    """Et kort med merke og tekst. krever som i rad() (gjennomgangen av 8.38,
+    ECH10)."""
     navnet = Markup('<span class="kortnavn">{}</span>').format(navn) if navn else Markup("")
+    attr = Markup(' data-krever="{}"').format(krever) if krever else Markup("")
     return Markup(
-        '<li class="omvisning-kort"><span class="merket">{}</span>{}<span class="forklaring">{}</span></li>'
-    ).format(merket, navnet, tekst)
+        '<li class="omvisning-kort"{}><span class="merket">{}</span>{}<span class="forklaring">{}</span></li>'
+    ).format(attr, merket, navnet, tekst)
 
 
 def kortene(*innhold: Markup) -> Markup:
@@ -163,14 +161,57 @@ def graatt(tekst: Markup | str) -> Markup:
     return Markup('<p class="omvisning-graa">{}</p>').format(tekst)
 
 
+# Svaret på S9: elementene periodeknappene står i på siden (_perioder.html).
+PERIODEVALG = "nav.periodevalg>ul>li"
+
+
 def fra_siden(velger: str) -> Markup:
     """Teksten i et element på siden, fylt inn av skriptet."""
     return Markup('<span class="fra-siden" data-tekst-fra="{}"></span>').format(velger)
 
 
-def klon(velger: str) -> Markup:
-    """En kopi av et element på siden, satt inn av skriptet."""
-    return Markup('<span class="klon" data-klon="{}"></span>').format(velger)
+def klon(velger: str, klasse: str = "", uten_valg: bool = False, omslag: str = "", reserve: str = "") -> Markup:
+    """En kopi av et element på siden, satt inn av skriptet. Story 8.38
+    (AK41, regel 1 i tillegg 2): kontrollene i boksen er kopier av dem i
+    appen, så farge, fyll, ikon og tilstand er de samme. klasse legges på
+    kopien, som «valgt» på en valgbrikke (AK49). uten_valg: kopien står uten
+    avkrysningen fra siden (gjennomgangen av 8.38, BL5 og ECH11).
+
+    Svaret på S9 (10.12 kl. 00:05): også knappene er kopier. omslag er
+    elementene kopien står i, som «nav.periodevalg>ul>li», så stilen fra appen,
+    som er knyttet til dem, gjelder i boksen. reserve er knappen fra appen,
+    med klassene derfra, når siden ikke har den, som «Angre» uten en aksje som
+    venter."""
+    attr = Markup(' data-klon-klasse="{}"').format(klasse) if klasse else Markup("")
+    if uten_valg:
+        attr += Markup(' data-klon-uten="checked"')
+    if omslag:
+        attr += Markup(' data-klon-omslag="{}"').format(omslag)
+    if reserve:
+        attr += Markup(' data-klon-reserve="{}"').format(reserve)
+    return Markup('<span class="klon" data-klon="{}"{}></span>').format(velger, attr)
+
+
+def avsnitt_som_krever(tekst: Markup | str, krever: str, graa: bool = False) -> Markup:
+    """Story 8.38 (regel 2 i tillegg 2): et avsnitt som bare står når
+    elementet finnes på siden, som en rad med krever."""
+    klasse = "omvisning-graa" if graa else "omvisning-avsnitt"
+    return Markup('<p class="{}" data-krever="{}">{}</p>').format(klasse, krever, tekst)
+
+
+def egenmerke() -> Markup:
+    """Merket «Egen» som i appen (_egne.html, index.html)."""
+    return Markup('<span class="egenmerke">Egen</span>')
+
+
+def utenformerke() -> Markup:
+    """Merket «Utenfor målingen» som i appen."""
+    return Markup('<span class="utenformerke">Utenfor målingen</span>')
+
+
+def smaa_ruter(*klasser: str) -> Markup:
+    """Story 8.38 (AK47): små ruter med klassene fra børsometeret."""
+    return Markup("").join(Markup('<span class="omvisning-liten-rute {}"></span>').format(k) for k in klasser)
 
 
 # --- Setningene om eksempelet (spørsmål 2, «Til gruppen før flettingen») ------
@@ -277,11 +318,17 @@ def summen(v: Vurdering, r: Retningsvisning, p: Parametre) -> Markup:
     elif len(slo) == 1:
         deler.append(f"{_UVANLIG[slo[0]]} var uvanlig.")
     if v.styrke >= p.terskel:
-        deler.append("Derfor skiller den seg ut.")
-    # Gruppens svar 09.12 kl. 11:20: «kjøpe eller selge» står, med «ikke» foran
-    # i samme setning.
-    deler.append("Signalet sier ikke om det er tid for å kjøpe eller selge: det må du vurdere selv.")
-    return Markup(" ").join(deler)
+        # Story 8.38 (AK44): i fet.
+        deler.append(Markup("<strong>Derfor skiller den seg ut.</strong>"))
+    # Story 8.38 (AK44, tillegg 2): summen står i en egen boks, gul ved 3 av 3,
+    # og linja om kjøpe eller selge under boksen (IKKE_KJOEP_ELLER_SALG).
+    klasse = "omvisning-sum tre-av-tre" if v.styrke == ANTALL_SJEKKER else "omvisning-sum"
+    return Markup('<div class="{}">{}</div>').format(klasse, Markup(" ").join(deler))
+
+
+# Gruppens svar 09.12 kl. 11:20: «kjøpe eller selge» står, med «ikke» foran i
+# samme setning. Story 8.38 (AK44): under boksen med summen.
+IKKE_KJOEP_ELLER_SALG = "Signalet sier ikke om det er tid for å kjøpe eller selge: det må du vurdere selv."
 
 
 def _styrkeord(v: Vurdering) -> str:
@@ -306,6 +353,21 @@ def _dagen(dag: date, i_aar: int) -> str:
     return f"{ukedag(dag)} {dato_tekst(dag, i_aar)}"
 
 
+# Story 8.38 (AK46, tillegg 2): eksempelnotatet sier ingenting om signalet,
+# som kan ha 3 av 3. Trekker tilbake svaret på G6 09.12 kl. 01:35.
+EKSEMPELNOTATET = "Ser på den igjen senere."
+
+# Story 8.38 (spørsmål 12): tjenestene bak KI-teksten (ki_tekst.py).
+LOKAL = "lokal"
+TJENESTENE = {"gemini": "Gemini", "anthropic": "Anthropic", "openai": "OpenAI"}
+
+
+def _lagres(start: str, demo: bool, hvor: str = "på denne maskinen") -> str:
+    """Story 8.38 (R15, R18, R21, spørsmål 6): i demoen lages basen på nytt
+    ved hver start (start.ps1), så det som lagres, huskes til da."""
+    return f"{start} {hvor} til demoen startes på nytt." if demo else f"{start} {hvor}."
+
+
 # --- Stegene ---------------------------------------------------------------
 
 
@@ -325,6 +387,9 @@ def _steg(nr: int, side: str, tittel: str, **resten) -> dict:
         "kolonnerader": resten.get("kolonnerader", 0),
         "handling": resten.get("handling", ""),
         "adresse": resten.get("adresse", ""),
+        # Story 8.38 (AK46): elementer som skal stå synlige over ringen når
+        # siden rulles, uten egen ring.
+        "over": resten.get("over", []),
         "html": "",
     }
 
@@ -339,6 +404,7 @@ def _innhold(
     har_stjerne: bool = False,
     full: bool = False,
     bytte: bool = False,
+    ki_tjeneste: str = "",
 ) -> Markup:
     """Teksten i steg nr, ordrett fra delene, med verdiene fra appen."""
     terskel_til = [tall(n, "heltall") for n in range(p.terskel, ANTALL_SJEKKER + 1)]
@@ -361,7 +427,8 @@ def _innhold(
         tre = styrkepille(ANTALL_SJEKKER, p)
         return Markup("").join(
             [
-                avsnitt("Hvilke aksjer på Oslo Børs skilte seg ut i dag – og hvorfor?"),
+                # Story 8.38 (R1): siste børsdag er ikke alltid i dag.
+                avsnitt("Hvilke aksjer på Oslo Børs skilte seg ut siste børsdag – og hvorfor?"),
                 avsnitt("Hver børsdag sjekker appen tre ting:"),
                 kortene(
                     kort(brikke("T", 1), "Hvilken vei kursen har gått over tid", "Trend"),
@@ -379,7 +446,7 @@ def _innhold(
                 graatt(graa),
             ]
         )
-    if nr == 2 and v is not None:
+    if nr == 2 and v is not None and eksempel is not None:
         linjer = [
             rad(brikke("T", v.trend), trendlinje(v, p)),
             rad(brikke("B", v.bevegelse), bevegelseslinje(v)),
@@ -394,8 +461,9 @@ def _innhold(
         return Markup("").join(
             [
                 avsnitt(
-                    Markup("Et eksempel fra siste børsdag: {} fikk {} {}.").format(
-                        navn, styrkepille(v.styrke, p), retningspille(r)
+                    # Story 8.38 (R2): dagen eksempelet er fra, som kan være en annen dag.
+                    Markup("Et eksempel fra {}: {} fikk {} {}.").format(
+                        _dagen(eksempel.dag, i_aar), navn, styrkepille(v.styrke, p), retningspille(r)
                     )
                 ),
                 rader(*linjer),
@@ -420,7 +488,11 @@ def _innhold(
                 ),
                 avsnitt(
                     Markup("Lukk: trykk på {} igjen, eller på {}.").format(
-                        Markup('<span class="hjelpeknapp omvisning-sp">?</span>'), knapp("Lukk")
+                        Markup('<span class="hjelpeknapp omvisning-sp">?</span>'),
+                        klon(
+                            ".hjelpevindu button.lukk",
+                            reserve="button.lukk|Lukk",
+                        ),
                     )
                 ),
                 graatt("Kan slås av under Innstillinger."),
@@ -430,13 +502,18 @@ def _innhold(
         return Markup("").join(
             [
                 rader(
+                    # Story 8.38 (R3): uten vurdering heter overskriften «Markedsoversikt».
                     rad(
                         merke("Overskriften"),
                         f"hvor mange av aksjene som skilte seg ut siste børsdag, med {to_eller_tre}",
+                        krever="h1.overskrift mark",
                     ),
                     rad(styrkepille(ANTALL_SJEKKER, p), "disse slo ut på alle tre sjekkene", krever="p.alle-sjekkene"),
                 ),
-                graatt("Mangler noen aksjer tall i dag, står det under hvorfor."),
+                # Story 8.38 (R4): linja står bare når den står på siden.
+                avsnitt_som_krever(
+                    "Mangler noen aksjer tall, står det under overskriften hvorfor.", ".tallforklaring", graa=True
+                ),
             ]
         )
     if nr == 5:
@@ -445,17 +522,25 @@ def _innhold(
                 rader(
                     rad(
                         Markup('<span class="omvisning-strek"></span>{}').format(merke("Skilte seg ut")),
-                        f"{to_eller_tre} står øverst, med gul strek til venstre",
+                        # Story 8.38 (R5): øverst bare i standard rekkefølge.
+                        f"{to_eller_tre} står øverst i standard rekkefølge, med gul strek til venstre",
                         krever="#aksjene tr.utslag",
                     ),
+                    # Story 8.38 (AK41): stjernene og valgene er kopier fra siden.
                     rad(
-                        merke("★", "omvisning-stjerne merket"),
+                        klon("#aksjene button.stjerneknapp.merket"),
                         "gul stjerne: aksjen er i Min liste",
                         krever="#aksjene button.stjerneknapp.merket",
                     ),
-                    rad(merke("☆", "omvisning-stjerne"), "tom stjerne: ikke i Min liste. Trykk for å legge den til"),
-                    rad(knapp("Alle"), "alle aksjene appen følger"),
-                    rad(knapp("Min liste"), "bare dem med gul stjerne. Tallet på knappen er hvor mange"),
+                    rad(
+                        klon("#aksjene button.stjerneknapp:not(.merket)"),
+                        "tom stjerne: ikke i Min liste. Trykk for å legge den til",
+                    ),
+                    rad(klon("nav.visvalg a.visknapp:nth-of-type(1)"), "alle aksjene appen følger"),
+                    rad(
+                        klon("nav.visvalg a.visknapp:nth-of-type(2)"),
+                        "bare dem med gul stjerne. Tallet på knappen er hvor mange",
+                    ),
                 ),
                 graatt("Stjernen endrer ikke hvilke aksjer appen henter. Det velger du under «Dine egne aksjer»."),
             ]
@@ -463,10 +548,8 @@ def _innhold(
     if nr == 6:
         return Markup("").join(
             [
-                rader(
-                    rad(merke("Navn", "omvisning-navn"), "navnene med strek i tabellene"),
-                    rad(merke("", "omvisning-rute"), "rutene i Børsometeret, uten strek"),
-                ),
+                # Story 8.38 (AK27): rutene vises ikke på oversikten, så raden om dem er tatt ut.
+                rader(rad(merke("Navn", "omvisning-navn"), "navnene med strek i tabellene")),
                 avsnitt("Trykk på et selskap for å gå rett til aksjesiden. Det virker overalt der et selskap står."),
             ]
         )
@@ -479,7 +562,11 @@ def _innhold(
                     kort(brikke("I", 0), "Slo ikke ut"),
                 ),
                 rader(
-                    rad(styrkepille(2, p), "hvor mange som slo ut"),
+                    # Story 8.38 (AK28): tre rader med merkene fra tabellen, som hjelpen for
+                    # Signalstyrke. «alle tre» bare rett etter merket (spørsmål 3).
+                    rad(styrkepille(ANTALL_SJEKKER, p), "alle tre slo ut"),
+                    rad(styrkepille(2, p), "to slo ut"),
+                    rad(styrkepille(1, p), "én slo ut"),
                     rad(retningspille(RETNINGSVISNING[POSITIV]), "de som slo ut, gikk opp"),
                     rad(retningspille(RETNINGSVISNING[NEGATIV]), "de som slo ut, gikk ned"),
                     rad(retningspille(RETNINGSVISNING[BLANDET]), "de dro hver sin vei"),
@@ -512,14 +599,19 @@ def _innhold(
     if nr == 9:
         return Markup("").join(
             [
-                avsnitt("Kort om dagen: børsen, aksjene som skilte seg ut, og bransjene."),
+                # Story 8.38 (R7): bare når dagen har en KI-tekst på siden.
+                avsnitt_som_krever(
+                    "Kort om dagen: børsen, aksjene som skilte seg ut, og bransjene.",
+                    "#boersdagen-kort-fortalt .ki-tekst",
+                ),
                 rader(
                     rad(
                         merke("Laget av KI", "merke-ki"),
                         "skrevet av en språkmodell",
                         krever="#boersdagen-kort-fortalt .merke-ki:not(.for-haand)",
                     ),
-                    rad(knapp("Vis KI-tekst"), "av og på her, eller under Innstillinger"),
+                    # Story 8.38 (AK41): bryteren fra siden, gul når den er på.
+                    rad(klon("#boersdagen-kort-fortalt form.dagsbryter"), "av og på her, eller under Innstillinger"),
                 ),
                 graatt("Hvordan KI holdes i sjakk, ser du på aksjesiden."),
             ]
@@ -527,21 +619,24 @@ def _innhold(
     if nr == 10:
         return Markup("").join(
             [
+                # Story 8.38 (AK30, del 3 og tillegget kl. 19:42): merket er navnet
+                # knappen har den dagen, lest fra siden.
                 kortene(
+                    # Svaret på S9: knappene er kopier fra periodevalget på siden.
+                    kort(klon(".periodevalg li:first-child a", omslag=PERIODEVALG), "Siste børsdag"),
                     kort(
-                        knapp(fra_siden(".periodevalg li:first-child a")),
-                        "Siste børsdag: heter «I dag», «I går» eller ukedagen",
+                        Markup("{} {}").format(
+                            klon(".periodevalg li:nth-child(2) a", omslag=PERIODEVALG),
+                            klon(".periodevalg li:nth-child(3) a", omslag=PERIODEVALG),
+                        ),
+                        "Endringen over en periode",
                     ),
-                    kort(
-                        Markup("{} {}").format(knapp("1 uke"), knapp("1 mnd")),
-                        "En periode: endringen over hele perioden",
-                    ),
-                    kort(knapp("‹ dato ›"), "En annen dag: bla eller velg en dato"),
+                    kort(klon(".periodevalg li.datoen", omslag="nav.periodevalg>ul"), "Bla, eller velg en dag"),
                 ),
-                avsnitt("Alt under følger valget: indeksen, tabellen og signalet."),
+                avsnitt("Alt på siden følger valget."),
                 graatt(
-                    "«I år» er fra 1. januar, «1 år» de siste 12 månedene. Gratisversjonen av kursdataene går bare "
-                    "ett år tilbake."
+                    "«I år» er fra 1. januar, «1 år» de siste 12 månedene. Gratiskontoen hos EODHD gir kurser ett "
+                    "år tilbake."
                 ),
             ]
         )
@@ -569,32 +664,68 @@ def _innhold(
                     "lenger opp enn den stiplede linja, gjorde det bedre enn indeksen. Tallet under indeksen sier "
                     "hvor mange som gjorde det."
                 ),
-                graatt("Linja er rød når indeksen falt, og grønn når den steg."),
+                # Story 8.38 (R8): grå når indeksen sto stille (designregler, 2.9b).
+                graatt("Linja er rød når indeksen falt, grønn når den steg, og grå når den sto stille."),
             ]
         )
     if nr == 12:
+        # Story 8.38 (AK40, tillegget kl. 19:42, og AK43, tillegg 2): visuelt som
+        # steg 10. Statusene i rekkefølgen appen setter dem (app.py, _egne.html),
+        # «valgt, ikke hentet ennå» (spørsmål 31) og «Hentet» i grått, fordi appen
+        # ikke har en farge for ferdig (spørsmål 30).
+        pil = Markup('<span class="omvisning-pil" aria-hidden="true">→</span>')
         return Markup("").join(
             [
+                rader(
+                    rad(egenmerke(), "du har lagt den til selv"),
+                    # Svaret på S7 (ECH9, 10.12 kl. 00:05): merket står også på en
+                    # egen aksje som ikke er målt ennå (spørsmål 40). Rådets tekst rettet.
+                    # Gruppens svar 10.12 kl. 11:40 på spørsmål 46 (BL11) og kl. 15:36:
+                    # forklaringen er den samme som ved merket på «Følg en aksje».
+                    rad(
+                        utenformerke(),
+                        "handles lite, eller er ikke målt ennå. Kan følges, men grensene i sjekkene er satt ut fra aksjer som handles mer.",
+                        krever=".utenformerke",
+                    ),
+                ),
                 avsnitt(
-                    f"Appen starter med {aksjer_fra_start} aksjer. Her legger du til dine egne, opptil {TAK} i alt. "
-                    "De får merket «Egen»."
+                    Markup("Legg til aksjer appen skal hente, opptil {} i alt. De får merket {}.").format(
+                        TAK, egenmerke()
+                    )
                 ),
-                rader(
-                    rad(knapp("+ Følg en aksje"), "legg til en aksje"),
-                    rad(knapp("Fjern"), "ta ut en aksje du har lagt til"),
-                    rad(knapp("Angre"), f"ombestemt deg? Angre før {kl}"),
+                kortene(
+                    # Gjennomgangen av 8.38 (ECH10): med full liste har siden ingen
+                    # «+ Følg en aksje», så kortet faller bort.
+                    kort(klon("#dine-egne-aksjer a.knapp.hoved"), "Legg til", krever="#dine-egne-aksjer a.knapp.hoved"),
+                    # Svaret på S9: «Fjern» og «Angre» fra lista, eller knappen fra
+                    # appen når lista ikke har en slik rad.
+                    kort(
+                        klon(
+                            '#dine-egne-aksjer form[action="/fjern"] button.knapp.liten',
+                            omslag="span.egnetabell",
+                            reserve="button.knapp.liten|Fjern",
+                        ),
+                        "Ta ut",
+                    ),
+                    kort(
+                        klon(
+                            '#dine-egne-aksjer form[action="/angre"] button.knapp.liten',
+                            omslag="span.egnetabell",
+                            reserve="button.knapp.liten|Angre",
+                        ),
+                        f"Før {kl}",
+                    ),
                 ),
-                avsnitt("Statusen ved hver aksje:"),
-                rader(
-                    rad(merke("Venter på henting"), f"ny i dag. Tallene kommer etter {kl}, når børsdagen er ferdig"),
-                    rad(merke("Tatt inn"), "med i lista. Kursene kommer ved neste henting"),
-                    rad(merke("Hentet"), "har fått tall og står i tabellen"),
-                    rad(merke("Fjernes ved hentingen"), f"tas ut etter {kl}"),
+                avsnitt(f"Statusen følger hentingen {kl}:"),
+                Markup('<ol class="omvisning-statusrekke">{}{}{}</ol>').format(
+                    Markup("<li>{} valgt, ikke hentet ennå</li>").format(
+                        merke("Venter på henting", "omvisning-status")
+                    ),
+                    Markup("<li>{}{} kursene kommer</li>").format(pil, merke("Tatt inn", "omvisning-status")),
+                    Markup("<li>{}{} står i tabellen</li>").format(pil, merke("Hentet", "omvisning-status hentet")),
                 ),
-                graatt(
-                    f"Er det {TAK} aksjer, må du fjerne en før du kan legge til en ny. Stjernen ★ er noe annet: den "
-                    "velger bare hva som står i Min liste."
-                ),
+                rader(rad(merke("Fjernes ved hentingen", "omvisning-status"), f"tas ut etter {kl}")),
+                graatt(f"Taket er {TAK}. Stjernen ★ velger bare hva som står i Min liste."),
             ]
         )
     if nr == 13 and v is not None:
@@ -625,7 +756,8 @@ def _innhold(
                     f"med det vanlige for {navn}:"
                 ),
                 rader(*linjer),
-                avsnitt(summen(v, r, p)),
+                summen(v, r, p),
+                avsnitt(IKKE_KJOEP_ELLER_SALG),
                 graatt(
                     "Det grå feltet er det vanlige. Prikken med ring er dagen: havner den utenfor, slår sjekken ut."
                 ),
@@ -658,13 +790,24 @@ def _innhold(
             ]
         )
     if nr == 16:
+        # Story 8.38 (spørsmål 12): det grå følger tjenesten bak teksten på siden.
+        if demo:
+            modellen = "I demoen er tekstene laget på forhånd."
+        elif ki_tjeneste == LOKAL:
+            modellen = "Modellen kjører lokalt på maskinen."
+        elif ki_tjeneste in TJENESTENE:
+            modellen = f"Modellen kjører hos {TJENESTENE[ki_tjeneste]}, med nøkkelen din."
+        else:
+            modellen = ""
         return Markup("").join(
             [
                 rader(
                     rad(merke("Uten KI"), "øverst: appen selv, etter reglene. Står alltid."),
+                    # Story 8.38 (R10): bare når siden viser en tekst laget av KI.
                     rad(
                         Markup("{} {}").format(merke("Med KI"), merke("Laget av KI", "merke-ki")),
                         "under: en språkmodell forklarer de tre sjekkene med vanlige ord",
+                        krever=".ki .merke-ki:not(.for-haand)",
                     ),
                 ),
                 avsnitt("Slik holdes KI i sjakk:"),
@@ -675,11 +818,13 @@ def _innhold(
                         merke("3", "omvisning-tall"),
                         "stemmer et tall ikke, eller står det «kjøp» eller «selg», vises ikke teksten",
                     ),
+                    # Story 8.38 (AK41): bryteren fra siden.
                     rad(
-                        knapp("Vis KI-tekst"), "slå KI av og på her eller under Innstillinger. Signalet blir det samme."
+                        klon("#ki-teksten form.ki-bryter"),
+                        "slå KI av og på her eller under Innstillinger. Signalet blir det samme.",
                     ),
                 ),
-                graatt("Modellen kjører lokalt på maskinen."),
+                *([graatt(modellen)] if modellen else []),
             ]
         )
     if nr == 17:
@@ -696,9 +841,20 @@ def _innhold(
                         "regnet ut fra kursene etterpå, ikke samme kveld. Signalstyrken er med, KI-teksten ikke.",
                         krever="#signalet-dag-for-dag li.dag.ettertid",
                     ),
-                    rad(merke("Øverst"), f"hvor mange ganger aksjen har hatt {ANTALL_SJEKKER} av {ANTALL_SJEKKER}"),
+                    # Story 8.38 (R12): bare når aksjen er vurdert.
+                    rad(
+                        merke("Øverst"),
+                        f"hvor mange ganger aksjen har hatt {ANTALL_SJEKKER} av {ANTALL_SJEKKER}",
+                        krever="#signalet-dag-for-dag p.alle-sjekkene-aaret .pille",
+                    ),
                     rad(merke("Uka"), "til høyre: hvor mange dager den uka skilte seg ut"),
-                    rad(merke("Måneden samlet"), "nederst: dagene som skilte seg ut, og hvor ofte hver sjekk slo ut"),
+                    # Story 8.38 (AK45, R13): merket er teksten på siden, som
+                    # «Desember samlet», og raden faller bort uten vurderte dager.
+                    rad(
+                        merke(fra_siden("#signalet-dag-for-dag p.maanedssum strong")),
+                        "nederst: dagene som skilte seg ut, og hvor ofte hver sjekk slo ut",
+                        krever="#signalet-dag-for-dag p.maanedssum:not(.uten-vurdering)",
+                    ),
                 ),
                 graatt(
                     f"Gul kant: {ANTALL_SJEKKER} av {ANTALL_SJEKKER} den dagen. KI skriver bare samme kveld, aldri i ettertid, så den "
@@ -712,16 +868,20 @@ def _innhold(
                 "I demoen åpnes en oppdiktet side i samme vindu. I den ekte versjonen står ↗, og selskapets egen "
                 "side åpnes i et nytt vindu. Appen henter ingenting derfra."
             )
-            lenke = knapp("Investorsiden")
+            lenke = klon(".investorboble a", omslag="p.investorboble")
         else:
             graa = "↗ betyr at selskapets egen side åpnes i et nytt vindu. Appen henter ingenting derfra."
-            lenke = knapp("Investorsiden ↗")
+            lenke = klon(".investorboble a", omslag="p.investorboble")
         return Markup("").join(
             [
                 avsnitt(
                     "Signalet bygger bare på kurs og volum. Nyheter, rapporter og planer finner du hos selskapet selv."
                 ),
-                rader(rad(lenke, "selskapets egne sider med årsrapporter, kvartalstall og presentasjoner")),
+                # Svaret på S9: lenken er en kopi fra siden, i linja med teksten, så
+                # boksen ikke blir høyere enn plassen under ringen (steg 18).
+                Markup('<p class="omvisning-avsnitt omvisning-lenkelinje">{} {}</p>').format(
+                    lenke, "selskapets egne sider med årsrapporter, kvartalstall og presentasjoner"
+                ),
                 graatt(graa),
             ]
         )
@@ -737,7 +897,7 @@ def _innhold(
         if eksempel is not None and v is not None:
             notatkort = Markup(
                 '<div class="omvisning-notatkort"><p class="notatlinje">{} {} {}</p>'
-                '<p class="notattekst">Skilte seg ikke ut, men vil følge med.</p>'
+                '<p class="notattekst">{}</p>'
                 '<p><span class="etterpaa-tittel">Etterpå</span> Ingen børsdager med kurs etter notatdagen '
                 "ennå.</p>"
                 '<p><span class="etterpaa-tittel">Signalet nå:</span> {} {}</p></div>'
@@ -745,6 +905,7 @@ def _innhold(
                 _dagen(eksempel.dag, i_aar),
                 retningspille(r),
                 styrkepille(v.styrke, p),
+                EKSEMPELNOTATET,
                 retningspille(r),
                 styrkepille(v.styrke, p),
             )
@@ -753,11 +914,32 @@ def _innhold(
                 avsnitt("Kom tilbake senere, så ser du hva som skjedde etterpå."),
                 notatkort,
                 rader(
-                    rad(knapp("Lagre notatet"), "lagrer teksten med dato og signal for dagen siden viser"),
-                    *([] if har_stjerne else [rad(knapp(LAGRE_OG_FOELG), "lagrer og setter stjerne i Min liste")]),
-                    rad(knapp("Legg til"), "ny linje med dato i samme kort"),
+                    # Svaret på S9: kopier av knappene ved notatene.
+                    rad(
+                        klon(".notatknapper button:not([name])", omslag="span.notatknapper"),
+                        "lagrer teksten med dato og signal for dagen siden viser",
+                    ),
+                    *(
+                        []
+                        if har_stjerne
+                        else [
+                            rad(
+                                klon('.notatknapper button[name="foelg"]', omslag="span.notatknapper"),
+                                "lagrer og setter stjerne i Min liste",
+                            )
+                        ]
+                    ),
+                    rad(
+                        klon(
+                            "form.legg-til button",
+                            omslag="span.notatknapper",
+                            reserve="button|Legg til",
+                        ),
+                        "ny linje med dato i samme kort",
+                    ),
                 ),
-                graatt("Ett kort per aksje. Slett fjerner hele kortet. Notatene lagres bare på denne maskinen."),
+                # Story 8.38 (R15): demobasen lages på nytt ved hver start.
+                graatt(f"Ett kort per aksje. Slett fjerner hele kortet. {_lagres('Notatene lagres bare', demo)}"),
             ]
         )
     if nr == 21:
@@ -785,21 +967,54 @@ def _innhold(
             ]
         )
     if nr == 23:
+        # Story 8.38 (AK47, tillegg 2, spørsmål 33): små ruter med klassene fra
+        # børsometeret, fem fargetrinn med grensene fra boersometer.py, tre
+        # størrelser og rammene. Mørk ramme er ANTALL_SJEKKER - 1, som
+        # boersometer.ramme() (R17).
+        # Desimalene som i skalaen i «Slik leser du børsometeret» (skalagrenser).
+        lys = tall(GRENSE_LYS, "grense", desimaler=_noeyaktig(GRENSE_LYS))
+
+        def ledd(klasser: str, tekst: str | Markup) -> Markup:
+            # Gjennomgangen av 8.38 (BL6): styrken ved rammene som pille, som i
+            # hjelpen for børsometeret; teksten ellers i et vanlig spenn.
+            if not isinstance(tekst, Markup):
+                tekst = Markup("<span>{}</span>").format(tekst)
+            return Markup('<span class="omvisning-ruteledd">{}{}</span>').format(smaa_ruter(klasser), tekst)
+
+        fargene = (
+            ("trinn-opp", f"opp {grense_sterk} +"),
+            ("trinn-lys-opp", f"opp {lys} +"),
+            ("trinn-noeytral", f"under ±{lys}"),
+            ("trinn-lys-ned", f"ned {lys} +"),
+            ("trinn-ned", f"ned {grense_sterk} +"),
+        )
         return Markup("").join(
             [
                 kortene(
-                    kort(merke("Fargen"), f"grønn opp, rød ned; mørk = {grense_sterk} eller mer"),
                     kort(
-                        merke("Størrelsen"),
-                        "jo mer handel enn vanlig, jo større (én dag); for en periode er alle like store",
+                        Markup('<span class="omvisning-ruteskala">{}</span>').format(
+                            Markup("").join(ledd(k, t) for k, t in fargene)
+                        ),
+                        "",
+                        "Fargen",
                     ),
-                    # Spørsmål 14 (stående regel 08.12 kl. 21:43): ordene fra kortet
-                    # «Slik leser du børsometeret», «mørk» og «gul».
                     kort(
-                        merke("Rammen"),
-                        f"mørk {ANTALL_SJEKKER - 1} av {ANTALL_SJEKKER}, gul {ANTALL_SJEKKER} av {ANTALL_SJEKKER}",
+                        Markup('<span class="omvisning-ruteskala storrelser">{}</span>').format(
+                            smaa_ruter("trinn-noeytral liten", "trinn-noeytral middels", "trinn-noeytral stor")
+                        ),
+                        "mer handel enn vanlig gir større rute",
+                        "Størrelsen",
+                    ),
+                    kort(
+                        Markup('<span class="omvisning-ruteskala">{}{}</span>').format(
+                            ledd("trinn-noeytral ramme-moerk", styrkepille(ANTALL_SJEKKER - 1, p)),
+                            ledd("trinn-noeytral ramme-gul", styrkepille(ANTALL_SJEKKER, p)),
+                        ),
+                        "",
+                        "Rammen",
                     ),
                 ),
+                graatt("For en periode er alle like store."),
                 graatt(
                     Markup(
                         'Trykk på en rute, for eksempel <span class="omvisning-symbol" data-symbol></span>, for å '
@@ -824,19 +1039,30 @@ def _innhold(
                     ),
                     rad(Markup('<span class="omvisning-strek"></span>'), "gul strek: aksjen skilte seg ut"),
                     # Spørsmål 11: merket som appen viser når tabellen er åpen.
-                    rad(knapp("Se tallene som tabell ▴"), "trykk igjen for å lukke"),
+                    rad(klon("details.tallene > summary", omslag="details.tallene[open]"), "trykk igjen for å lukke"),
                 ),
             ]
         )
     if nr == 25:
+        # Story 8.38 (AK48, tillegg 2): valgene og stjernene er kopier fra siden.
         return Markup("").join(
             [
                 rader(
-                    rad(knapp("Alle"), "alle aksjene appen følger"),
-                    rad(knapp("Min liste"), "bare aksjene med gul stjerne ★"),
-                    rad(merke("☆", "omvisning-stjerne"), "trykk på stjernen for å ta en aksje inn eller ut"),
+                    rad(klon("nav.visvalg a.visknapp:nth-of-type(1)"), "alle aksjene appen følger"),
+                    rad(klon("nav.visvalg a.visknapp:nth-of-type(2)"), "bare aksjene med gul stjerne ★"),
+                    rad(
+                        klon("#aksjene button.stjerneknapp.merket"),
+                        "i Min liste: trykk for å ta den ut",
+                        krever="#aksjene button.stjerneknapp.merket",
+                    ),
+                    rad(
+                        klon("#aksjene button.stjerneknapp:not(.merket)"),
+                        "ikke i Min liste: trykk for å ta den inn",
+                        krever="#aksjene button.stjerneknapp:not(.merket)",
+                    ),
                 ),
-                graatt("Min liste lagres på denne maskinen."),
+                # Story 8.38 (R18): demobasen lages på nytt ved hver start.
+                graatt(_lagres("Min liste lagres", demo)),
             ]
         )
     if nr == 26:
@@ -844,13 +1070,17 @@ def _innhold(
             [
                 avsnitt("Alle notatene dine samlet, uansett hvor du er i appen."),
                 rader(
-                    rad(knapp("Mine notater"), "åpner og lukker panelet", bare_bred=True),
+                    # Story 8.38 (AK41): knappen fra stripa, med ikonet.
+                    rad(klon("#notatknapp"), "åpner og lukker panelet", bare_bred=True),
                     rad(
-                        knapp(fra_siden("#notatpanel button.panelflytt")),
+                        klon("#notatpanel button.panelflytt"),
                         "flytter panelet til den andre siden",
                         krever="#notatpanel:not([hidden])",
                     ),
-                    rad(knapp("Innstillinger"), "slå av notatene helt, så forsvinner knappen"),
+                    rad(
+                        klon('header.stripe a.sideknapp[href="/innstillinger"]'),
+                        "slå av notatene helt, så forsvinner knappen",
+                    ),
                 ),
             ]
         )
@@ -871,6 +1101,18 @@ def _innhold(
                     "filtrer på bransje og omsetning",
                 ),
                 rad(klon(".sorteringen label.valgbrikke:has(input:checked)"), "sorter lista"),
+                # Story 8.38 (AK49, spørsmål 35): «Over 32 MNOK» tegnet valgt, og
+                # teksten stemmer uansett hva som er valgt.
+                rad(
+                    klon(".omsetningsfilter label.valgbrikke:nth-of-type(2)", "valgt"),
+                    # Gjennomgangen av 8.38 (BL5, ECH11): «Alle» uten avkrysningen
+                    # fra siden, så bare «Over 32 MNOK» ser valgt ut, og raden står
+                    # ikke når «Over 32 MNOK» er tom.
+                    Markup(
+                        "viser bare aksjene grensene i sjekkene er satt for. {} viser alle, og alle kan følges."
+                    ).format(klon(".omsetningsfilter label.valgbrikke:nth-of-type(1)", uten_valg=True)),
+                    krever=".omsetningsfilter label.valgbrikke:nth-of-type(2):not(.tom)",
+                ),
             ),
         ]
         # Svaret 09.12 kl. 11:12 på R6: med full liste står teksten ved raden
@@ -880,35 +1122,69 @@ def _innhold(
         )
         return Markup("").join(deler)
     if nr == 28:
-        lista = "alle demoselskapene du kan følge" if demo else "alle aksjene på Oslo Børs du kan følge"
-        venter = "demoen henter ikke, så den blir stående" if demo else "kommer med neste henting"
+        # Story 8.38 (AK50, tillegg 2, spørsmål 34): første linje og tre
+        # grupper. «mest omsatt først» bare når den sorteringen er valgt (R20).
+        venter = "demoen henter ikke, så den blir stående" if demo else "med fra neste henting"
+        foerste = (
+            "Alle demoselskapene i lista kan følges, også de som handles lite."
+            if demo
+            else "Alle aksjene i lista kan følges, også de som handles lite."
+        )
+        if full:
+            hoeyre = rad(merke("Lista er full", "lista-full"), f"taket er {TAK}. Fjern eller bytt ut en først.")
+        elif bytte:
+            # Gjennomgangen av rettingene (TH8): i et bytte heter knappen på radene «Bytt inn».
+            hoeyre = rad(
+                klon("#foelgbare td.valg a.knapp", omslag="span.folgtabell"),
+                "legger aksjen til i stedet for den du bytter ut",
+            )
+        else:
+            hoeyre = rad(klon("#foelgbare td.valg a.knapp", omslag="span.folgtabell"), "legger aksjen til")
         return Markup("").join(
             [
-                avsnitt(f"Lista viser {lista}, mest omsatt først."),
-                rader(
-                    # Svaret 09.12 kl. 01:35 på G15: med full liste står «Lista
-                    # er full» på radene i stedet for «Følg», med teksten siden
-                    # viser.
-                    rad(merke("Lista er full", "lista-full"), FULL)
-                    if full
-                    # Gjennomgangen av rettingene (TH8): i et bytte heter
-                    # knappen på radene «Bytt inn».
-                    else rad(
-                        merke("Bytt inn", "knapp omvisning-knapp"), "legger aksjen til i stedet for den du bytter ut"
+                # Tett oppsett, så boksen ved 768 px høyde ikke dekker ringen rundt
+                # det første «Utenfor målingen» (svaret på R3 i 8.37c).
+                avsnitt(
+                    Markup('{}<span data-krever="{}"> Lista viser dem med mest omsatt først.</span>').format(
+                        foerste, '.sorteringen input[value="omsatt"]:checked'
                     )
-                    if bytte
-                    else rad(merke("Følg", "knapp omvisning-knapp"), "legger aksjen til"),
-                    rad(merke("Venter på henting"), venter),
+                ),
+                Markup('<p class="omvisning-gruppe">Til høyre på hver rad</p>'),
+                rader(hoeyre),
+                Markup('<p class="omvisning-gruppe">Ved navnet og omsetningen</p>'),
+                rader(
+                    # Gruppens svar 10.12 kl. 11:40 på spørsmål 46 (BL11) og kl. 15:36, som steg 12.
                     rad(
-                        merke("Utenfor målingen", "utenformerke"),
-                        f"handles lite, under {tall(GRENSE_MNOK, 'heltall')} MNOK om dagen. Du kan følge den, men "
-                        "sjekkene er ikke prøvd ut på så lite handel",
+                        utenformerke(),
+                        "handles lite. Kan følges, men grensene i sjekkene er satt ut fra aksjer som handles mer.",
                     ),
-                    # Spørsmål 13 (gruppens svar kl. 22:20): ikke «hver lørdag».
                     rad(
                         merke("ikke målt ennå", "ikke-maalt"),
-                        "omsetningen måles når appen har kall til overs. Aksjen kan følges likevel.",
+                        "måles når appen har kall til overs. Kan følges likevel.",
                     ),
+                ),
+                # Svaret på S6 (ECH8, BL8, 10.12 kl. 00:05): med full liste finnes
+                # ingen «Følg», så gruppen faller bort, og i et bytte heter knappen
+                # «Bytt inn».
+                *(
+                    []
+                    if full
+                    else [
+                        Markup('<p class="omvisning-gruppe">Etter et trykk på «{}»</p>').format(
+                            "Bytt inn" if bytte else "Følg"
+                        ),
+                        # Gjennomgangen av 8.38 (AKF10): pila fra tillegg 2, som i
+                        # statusrekka i steg 12.
+                        rader(
+                            rad(
+                                Markup("{} {}").format(
+                                    merke("Venter på henting", "omvisning-status"),
+                                    Markup('<span class="omvisning-pil" aria-hidden="true">→</span>'),
+                                ),
+                                venter,
+                            )
+                        ),
+                    ]
                 ),
             ]
         )
@@ -920,10 +1196,15 @@ def _innhold(
                         Markup('<span class="hjelpeknapp omvisning-sp">?</span>'),
                         "Vis hjelp: viser ? og knappen Omvisning",
                     ),
-                    kort(knapp("Vis KI-tekst"), "KI-tekst: av eller på"),
-                    kort(knapp("Notater"), "av eller på"),
+                    # Story 8.38 (AK41): bryterne fra siden.
+                    kort(klon("#ki-valget button.innstillingsbryter"), "KI-tekst: av eller på"),
+                    kort(klon("#notater-valget button.innstillingsbryter"), "Notater: av eller på"),
                 ),
-                graatt("Valgene huskes på maskinen. Omvisningen finner du igjen under «Omvisning» øverst."),
+                # Story 8.38 (R21): demobasen lages på nytt ved hver start.
+                graatt(
+                    f"{_lagres('Valgene huskes', demo, 'på maskinen')} Omvisningen finner du igjen under «Omvisning» "
+                    "øverst."
+                ),
             ]
         )
     return Markup("")
@@ -993,7 +1274,8 @@ def _alle_stegene(eksempel: Eksempel | None) -> list[dict]:
         _steg(
             12,
             "oversikt",
-            "Aksjer appen henter fordi du har valgt dem",
+            # Story 8.38 (AK40): tittelen fra tillegget kl. 19:42.
+            "Dine egne aksjer",
             anker=["#dine-egne-aksjer"],
             adresse=ADRESSE_OVERSIKT,
         ),
@@ -1011,7 +1293,8 @@ def _alle_stegene(eksempel: Eksempel | None) -> list[dict]:
             17,
             "aksje",
             "Hva skjedde dag for dag?",
-            anker=["#signalet-dag-for-dag ol.uker"],
+            # Story 8.38 (AK45): den store ringen tar med «‹Måned› samlet».
+            anker=["#signalet-dag-for-dag ol.uker", "#signalet-dag-for-dag p.maanedssum"],
             ringer=[
                 "#signalet-dag-for-dag p.alle-sjekkene-aaret",
                 "#signalet-dag-for-dag .ukehode span:last-child",
@@ -1024,7 +1307,10 @@ def _alle_stegene(eksempel: Eksempel | None) -> list[dict]:
             20,
             "aksje",
             "Notatene: skriv ned hva du tenker",
-            anker=["#mine-notater li.notatkort", "#mine-notater form.nytt-notat"],
+            # Story 8.38 (AK46): ringen tar med linja «Ingen notater …», og
+            # overskriften står synlig over ringen.
+            anker=["#mine-notater li.notatkort", "#mine-notater form.nytt-notat", "#mine-notater > p.uten"],
+            over=["#notater-tittel"],
         ),
         _steg(21, "aksje", "Veien tilbake", anker=["a.tilbake"]),
         # PR 2: Børsometer, Min liste, «Følg en aksje» og Innstillinger. Det
@@ -1123,6 +1409,7 @@ def omvisningen(
     har_stjerne: bool = False,
     full: bool = False,
     bytte: bool = False,
+    ki_tjeneste: str = "",
 ) -> list[dict]:
     """Stegene i omvisningen for versjonen: 29 i demoen og 28 i den ekte
     (steg 19 bare i demoen), uten stegene om notatene med «Notater» av.
@@ -1142,7 +1429,9 @@ def omvisningen(
         if nr > SISTE_STEG or (nr in BARE_I_DEMOEN and not demo) or (nr in OM_NOTATENE and not notater):
             continue
         if steg["side"] == side:
-            steg["html"] = str(_innhold(nr, p, demo, eksempel, i_aar, aksjer_fra_start, har_stjerne, full, bytte))
+            steg["html"] = str(
+                _innhold(nr, p, demo, eksempel, i_aar, aksjer_fra_start, har_stjerne, full, bytte, ki_tjeneste)
+            )
         ut.append(steg)
     return ut
 

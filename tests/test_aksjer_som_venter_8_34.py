@@ -359,7 +359,9 @@ class TestOverskriften:
         assert _overskriften(side)[1] == 15
         assert re.fullmatch(r"Oslo Børs · \d\d\.\d\d · 15 aksjer", _linja(side)), _linja(side)
         assert _forklaringen(side) is None
-        assert "tallforklaring" not in side and "har ikke tall" not in side and INGEN_VENTER not in side
+        # Story 8.38 (R4): omvisningen har velgeren .tallforklaring i data-steg.
+        uten_steg = re.sub(r' data-steg="[^"]*"', "", side)
+        assert "tallforklaring" not in uten_steg and "har ikke tall" not in side and INGEN_VENTER not in side
 
     def test_forklaringen_sier_hvor_mange_som_venter(self, klient):
         """Ville feilet hvis linja under ikke sa hvorfor overskriften teller
@@ -779,7 +781,7 @@ class TestKantene:
             t.close()
         side = _side(klient, f"/?periode=velg&dag={dagen}")
         assert f'value="{dagen}"' in side and "periodebeskjed" not in side
-        assert _forklaringen(side) is None and "tallforklaring" not in side
+        assert _forklaringen(side) is None and "tallforklaring" not in re.sub(r' data-steg="[^"]*"', "", side)
 
     def test_med_en_periode_er_overskriften_og_forklaringen_som_for_siste_boersdag(self, klient, base):
         """Ville feilet hvis overskriften eller forklaringslinja ble en annen

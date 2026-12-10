@@ -612,7 +612,9 @@ if (typeof module === "object" && module.exports) {
     } catch {
       return [];
     }
-    funnet = funnet.filter((el) => el.getClientRects().length > 0);
+    // Svaret på S9 (10.12 kl. 00:05): kopiene i boksen er ikke det ringene
+    // skal rundt, selv om de har klassene fra siden.
+    funnet = funnet.filter((el) => el.getClientRects().length > 0 && !el.closest(".omvisning"));
     return foerste ? funnet.slice(0, 1) : funnet;
   }
   function finnes(s) {
@@ -737,7 +739,13 @@ if (typeof module === "object" && module.exports) {
     const m = maalene(s);
     const b = boksrute();
     const stor = O.samlet([m.stor, m.kolonne].filter(Boolean));
-    const dy = O.rulling(stor, m.smaa, b, window.innerHeight);
+    let dy = O.rulling(stor, m.smaa, b, window.innerHeight);
+    // Story 8.38 (AK46): «over» er det som skal stå synlig over ringen, som
+    // overskriften «Mine notater», uten egen ring. Siden rulles da mindre,
+    // aldri mer, så ringen ikke flyttes ned under boksen uten grunn.
+    for (const r of (s.over || []).flatMap((v) => elementene(v)).map(synlig).filter(Boolean)) {
+      if (r.top - dy < OMVISNING.LUFT) dy = Math.min(dy, r.top - OMVISNING.LUFT);
+    }
     if (dy) window.scrollBy({ top: dy, left: 0, behavior: "instant" });
   }
 
@@ -769,22 +777,62 @@ if (typeof module === "object" && module.exports) {
     }
     for (const el of innhold.querySelectorAll("[data-tekst-fra]")) {
       const kilde = finnEn(el.dataset.tekstFra);
-      if (kilde) el.textContent = kilde.textContent.trim();
+      // Story 8.38 (AK45): uten kolon til slutt, som «Desember samlet:».
+      if (kilde) el.textContent = kilde.textContent.trim().replace(/:$/, "");
       else (el.closest("li") || el).remove();
     }
+    // Svaret på S9 (10.12 kl. 00:05): elementene en kopi står i, som
+    // «nav.periodevalg>ul>li» eller «details.tallene[open]».
+    const omslag = (kopi, spes) => {
+      let ytre = null;
+      let indre = null;
+      for (const ledd of spes.split(">")) {
+        const m = ledd.match(/^([a-z]+)((?:\.[\w-]+)*)((?:\[[\w-]+\])*)$/);
+        const e = document.createElement(m[1]);
+        if (m[2]) e.className = m[2].slice(1).split(".").join(" ");
+        for (const a of m[3].match(/[\w-]+/g) || []) e.setAttribute(a, "");
+        if (indre) indre.append(e);
+        else ytre = e;
+        indre = e;
+      }
+      indre.append(kopi);
+      return ytre;
+    };
     for (const el of innhold.querySelectorAll("[data-klon]")) {
       const kilde = finnEn(el.dataset.klon);
-      if (!kilde) {
+      let kopi = null;
+      if (kilde) kopi = kilde.cloneNode(true);
+      else if (el.dataset.klonReserve) {
+        // Svaret på S9: knappen fra appen når siden ikke har den, som
+        // «button.knapp.liten|Angre»: elementet med klassene, og teksten.
+        const [spes, tekst] = el.dataset.klonReserve.split("|");
+        const [tag, ...klasser] = spes.split(".");
+        kopi = document.createElement(tag);
+        if (klasser.length) kopi.className = klasser.join(" ");
+        if (tag === "button") kopi.type = "button";
+        kopi.textContent = tekst || "";
+      }
+      if (!kopi) {
         (el.closest("li") || el).remove();
         continue;
       }
-      const kopi = kilde.cloneNode(true);
+      // Story 8.38 (AK49): en klasse på kopien, som «valgt» på en valgbrikke.
+      if (el.dataset.klonKlasse) kopi.classList.add(...el.dataset.klonKlasse.split(" "));
+      // Gjennomgangen av 8.38 (BL5, ECH11): kopien uten avkrysningen fra
+      // siden, så bare ett valg i en gruppe ser valgt ut.
+      if (el.dataset.klonUten === "checked") {
+        for (const k of [kopi, ...kopi.querySelectorAll("input")]) {
+          if ("checked" in k) k.checked = false;
+          k.removeAttribute("checked");
+        }
+      }
       for (const k of [kopi, ...kopi.querySelectorAll("[id]")]) k.removeAttribute("id");
-      for (const a of kopi.querySelectorAll("a")) a.removeAttribute("href");
+      for (const a of [kopi, ...kopi.querySelectorAll("a")]) if (a.tagName === "A") a.removeAttribute("href");
       // Gjennomgangen av PR 2 (ECH7): ingen telling fra siden, og ingen
       // kontroll som kan få fokus eller krysses av i boksen.
       for (const k of kopi.querySelectorAll(".antall, .skjult")) k.remove();
-      for (const k of kopi.querySelectorAll("input, button, a, select")) {
+      for (const k of [kopi, ...kopi.querySelectorAll("input, button, a, select")]) {
+        if (!k.matches("input, button, a, select")) continue;
         k.setAttribute("tabindex", "-1");
         if ("disabled" in k) k.disabled = true;
         k.removeAttribute("name");
@@ -792,7 +840,7 @@ if (typeof module === "object" && module.exports) {
       const liste = document.createElement("ul");
       liste.className = "omvisning-klon";
       liste.inert = true;
-      liste.append(kopi);
+      liste.append(el.dataset.klonOmslag ? omslag(kopi, el.dataset.klonOmslag) : kopi);
       el.replaceWith(liste);
     }
   }
