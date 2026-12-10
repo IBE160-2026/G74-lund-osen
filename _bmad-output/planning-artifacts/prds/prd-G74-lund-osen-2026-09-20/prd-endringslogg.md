@@ -1871,7 +1871,7 @@ Linjene fra 8.26 (FR-108) og 3.7 (§4.6, FR-608) kom inn med main 13.11 og står
 > - **Knappen øverst.** «Omvisning» står i raden øverst på sidene når «Vis
 >   hjelp» er på. Et trykk starter omvisningen med en gang, uten spørsmål.
 
-*Rettet 2026-12-10 (FR-102, PRD-sjekken punkt 6, gruppens svar 10.12 kl. 13:15, rådet anbefalte det):* teksten for skjermleseren og linja over tabellen sier «(A til Å)» og «(Å til A)» for Selskap og «(Positiv først)» og «(Ingen først)» for Retning, slik `src/templates/index.html` skriver dem. Setningen er rettet der den står. Den gamle teksten:
+*Rettet 2026-12-10 (FR-102, PRD-sjekken punkt 6, gruppens svar 10.12 kl. 13:15, rådet anbefalte det):* teksten for skjermleseren og linja over tabellen sier «stigende (A til Å)» og «synkende (Å til A)» for Selskap og «stigende (Positiv først)» og «synkende (Ingen først)» for Retning, slik `src/templates/index.html` skriver dem. Setningen er rettet der den står. Den gamle teksten:
 
 > For Retning står det «stigende (A til Å)» eller «synkende (Å til A)».
 

@@ -2,7 +2,7 @@
 title: "PRD — OSE Signal"
 status: aktiv
 created: 2026-09-20
-updated: 2026-12-10T13:07
+updated: 2026-12-10T13:08
 ---
 
 # PRD — OSE Signal
@@ -509,8 +509,9 @@ sist i begge retninger. Rekkefølgen er ikke en rangering fra godt til dårlig
 begge retninger.
 
 Med en kolonne valgt blir tabellen én liste. Linja over tabellen og teksten for
-skjermleseren sier kolonnen og retningen. For Selskap står det «(A til Å)» eller
-«(Å til A)», og for Retning «(Positiv først)» eller «(Ingen først)». Lenken «Standard rekkefølge» tar standarden
+skjermleseren sier kolonnen og retningen. For Selskap står det «stigende (A til
+Å)» eller «synkende (Å til A)», og for Retning «stigende (Positiv først)» eller
+«synkende (Ingen først)». Lenken «Standard rekkefølge» tar standarden
 tilbake. Det samme gjelder Min liste.
 
 *Konsekvenser:*
