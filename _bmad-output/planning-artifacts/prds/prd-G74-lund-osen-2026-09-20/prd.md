@@ -2,7 +2,7 @@
 title: "PRD — OSE Signal"
 status: aktiv
 created: 2026-09-20
-updated: 2026-12-09T21:06
+updated: 2026-12-10T15:31
 ---
 
 # PRD — OSE Signal
@@ -509,8 +509,9 @@ sist i begge retninger. Rekkefølgen er ikke en rangering fra godt til dårlig
 begge retninger.
 
 Med en kolonne valgt blir tabellen én liste. Linja over tabellen og teksten for
-skjermleseren sier kolonnen og retningen. For Retning står det «stigende (A til
-Å)» eller «synkende (Å til A)». Lenken «Standard rekkefølge» tar standarden
+skjermleseren sier kolonnen og retningen. For Selskap står det «stigende (A til
+Å)» eller «synkende (Å til A)», og for Retning «stigende (Positiv først)» eller
+«synkende (Ingen først)». Lenken «Standard rekkefølge» tar standarden
 tilbake. Det samme gjelder Min liste.
 
 *Konsekvenser:*
@@ -717,7 +718,7 @@ ikke en portefølje.
 - Merket står etter en omstart.
 - Et klikk på stjernen gjør ingen API-kall og går tilbake til samme side med sorteringen.
 - Et merke for en aksje som ikke er i lista, avvises med en feil (400).
-- Med «Vis notater» på har raden øverst på hver side knappen «Mine notater», og panelet viser de samme notatene som Min liste, den nyeste notatdagen først.
+- Med «Vis notater» på har raden øverst på hver side knappen «Mine notater», og panelet viser de samme notatene som Min liste, kortet med den nyeste teksten først.
 
 #### FR-112 — Din egen liste
 
@@ -934,7 +935,7 @@ før svaret. Etter «Legg til» og «Slett» står siden ved kortet.
 Aksjesiden viser kortet for aksjen. Min liste og panelet viser alle kortene,
 det med den nyeste teksten først, med navnet på aksjen som lenke (FR-111). Et
 kort viser det første notatet og de tre nyeste linjene, og resten bak «Vis
-alle linjene».
+alle linjene (N)», med antallet.
 
 Kortet har, ovenfra og ned, det første notatet, linjene, «Etterpå», «Signalet
 nå:», «Legg til» og «Slett», med bare fakta:
@@ -1434,6 +1435,12 @@ Med KI på sier siden hvorfor en tekst mangler:
 - Har den siste børsdagen ingen tekster i loggen i den ekte versjonen, sier den
   at teksten lages når kursene hentes, på en maskin med en språkmodell, med
   lenken «Slik slår du den på».
+- Er språkmodellen klar (`data/ki-modell-klar`, skrevet av vinduet og av
+  hentingen, og ikke med `OSE_KI_TJENESTE=av`), står ikke lenken. Er den
+  siste børsdagen inneværende børsdag, sier siden at språkmodellen er klar,
+  og at teksten kommer ved neste henting. Ellers sier den at språkmodellen er
+  klar, og at KI-teksten lages fra neste henting etter kl. 22, ikke for denne
+  dagen (AD-7).
 - Har en tidligere dag ingen tekster i loggen, sier den at KI var av, eller at
   modellen ikke svarte da hentingen gikk.
 - Svarte ikke modellen da hentingen gikk, sier den det.
@@ -1451,7 +1458,12 @@ Med KI på sier siden hvorfor en tekst mangler:
   av, under «Børsdagen kort fortalt» (FR-607).
 - Et klikk på bryteren ved teksten endrer valget i Innstillinger.
 - En tidligere dag uten rader i loggen gir meldingen om at KI var av, eller at modellen ikke svarte.
-- Den siste børsdagen uten rader i loggen gir lenken «Slik slår du den på».
+- Den siste børsdagen uten rader i loggen gir lenken «Slik slår du den på»,
+  bortsett fra når språkmodellen er klar.
+- Med språkmodellen klar lover siden tekst ved neste henting bare for
+  inneværende børsdag.
+- Hentingen skriver merket når modellen har gitt tekst, og sletter det når
+  modellen eller nøkkelen ikke virker.
 
 #### FR-602 — Visningen når KI-laget er av
 
@@ -1972,11 +1984,11 @@ lukkede, står ordrett i endringsloggen.
 
 | # | Punkt | Eier | Frist |
 |---|---|---|---|
-| 13 | **Datoer for demonstrasjon og prosjektinnlevering.** Prosjektinnleveringen er tirsdag 15. desember 2026 (faglærer, muntlig). Klokkeslettet og datoen for demonstrasjonen er ikke oppgitt ennå (`docs/innlevering.md`). SM-1, SM-5, SM-6, SM-8 og SM-9 er bundet til dem | Gruppen | Avventer faglærer: klokkeslettet og demonstrasjonen |
-| 21 | **Hva er emnesidens tredje del?** Emnesiden sier «tre deler», men lister to (`docs/innlevering.md`, «Eksamen») | Gruppen | Sammen med punkt 13 |
-| 22 | **Kodegjennomgang.** Én samlet kodegjennomgang av v1-koden med BMAD. Gjennomgangene per PR står i `docs/kvalitetssikring.md` §5 | Gruppen | Før innleveringen |
+| 13 | **Datoer for demonstrasjon og prosjektinnlevering.** Prosjektinnleveringen er tirsdag 15. desember 2026 (faglærer, muntlig). Klokkeslettet og datoen for demonstrasjonen er ikke oppgitt ennå (`docs/innlevering.md`). SM-1, SM-5, SM-6, SM-8 og SM-9 er bundet til dem. Faglærers beskjed 09.12 (`docs/innlevering.md`): det lages en tag av hvert repo 15.12, og gruppen trenger ikke gjøre noe; refleksjonsrapporten leveres som markdown (.md) på WISEflow 15.12. Beskjeden nevner ingen demonstrasjon og oppgir ikke noe klokkeslett | Gruppen | Lukket 10.12 med faglærers beskjed 09.12 |
+| 21 | **Hva er emnesidens tredje del?** Emnesiden sier «tre deler», men lister to (`docs/innlevering.md`, «Eksamen»). Faglærers beskjed 09.12 lister under «Karakterprosenter» «Kodebase: 70% av karakteren», «Refleksjonsrapport: 30% av karakteren» og «Gruppeinnlevering», uten prosent | Gruppen | Lukket 10.12 med faglærers beskjed 09.12 |
+| 22 | **Kodegjennomgang.** Én samlet kodegjennomgang av v1-koden med BMAD. Gjennomgangene per PR står i `docs/kvalitetssikring.md` §5 | Gruppen | Lukket: gjennomgangen ble gjort 24.11, i [`kodegjennomgang-v1.md`](../../../implementation-artifacts/kodegjennomgang-v1.md) |
 | 27 | **En misvisende KI-tekst med riktige tall** (FR-603). Kontrollen fanger feil tall, retning og styrke, ord fra rådlista og gjetningslista, og ord om målingen som strider mot fortegnet, og for teksten om én aksje hver setning utenfor formene, men ikke en misvisende tekst der hver setning er en form med riktige tall. Hvordan det kunne oppdages og skrives som en testbar konsekvens, er refleksjonsspørsmål 2 i tilbakemeldingen 12.11 | Gruppen | Til refleksjonsrapporten |
-| 28 | **Terskelen «under 5 minutter» i SM-1.** Brukertesten 10.11 brukte over 5 minutter, så SM-1 er ikke nådd (`docs/brukertest.md`). Om terskelen står, eller appen endres, avgjøres etter brukertest 2 | Gruppen | Etter brukertest 2 |
+| 28 | **Terskelen «under 5 minutter» i SM-1.** Brukertesten 10.11 brukte over 5 minutter, så SM-1 er ikke nådd (`docs/brukertest.md`). Om terskelen står, eller appen endres, avgjøres etter brukertest 2. Brukertest 2 ble tatt 05.12: forklaringen kom etter 8 minutter, så SM-1 er ikke nådd (`docs/brukertest.md`). Gruppen avgjorde 06.12 kl. 22:36 at terskelen står på 5 minutter (`docs/ai-prompts/2026-12-06.md`). | Gruppen | Lukket 10.12 |
 
 ### Utenfor v1
 
