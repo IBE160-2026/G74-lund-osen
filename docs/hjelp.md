@@ -299,11 +299,15 @@ Ja, med din egen nøkkel til Gemini, Anthropic eller OpenAI. Sett `OSE_KI_TJENES
 
 ### Vinduet spør om KI-teksten første gang.
 
-Den ekte versjonen spør første gang, etter nøkkelen, hvem som skal skrive KI-teksten: 1 henter Gemma, en gratis språkmodell som kjører på maskinen, og installerer Ollama først; 2 bruker din egen API-nøkkel til Gemini, Anthropic eller OpenAI, og da sendes tallene teksten bygger på, til tjenesten, og det kan koste der; 3 er ikke nå, og vinduet spør ikke igjen. Appen virker også uten KI-tekst. Svarer du ikke på 30 sekunder, spør vinduet igjen neste gang. Mer står under «Den lokale modellen for KI-teksten» i [installasjonen](installasjon.md#ki-teksten).
+Den ekte versjonen spør første gang, etter nøkkelen, hvem som skal skrive KI-teksten: 1 henter Gemma, en gratis språkmodell som kjører på maskinen, og installerer Ollama først; 2 bruker din egen API-nøkkel til Gemini, Anthropic eller OpenAI, og da sendes tallene teksten bygger på, til tjenesten, og det kan koste der; 3 er ikke nå, og vinduet spør ikke igjen. Feiler «Hent Gemma», prøv en gang til. Appen virker også uten KI-tekst. Svarer du ikke på 30 sekunder, spør vinduet igjen neste gang. Mer står under «Den lokale modellen for KI-teksten» i [installasjonen](installasjon.md#ki-teksten).
 
 ### Det står at KI-teksten lages når maskinen har en modell.
 
 Da finnes ingen KI-tekst for siste børsdag i basen, fordi ingen modell svarte da kursene ble hentet, eller KI-teksten var av. For en eldre dag står grunnen som før, fordi teksten bare kan lages for inneværende børsdag. Hentingen sa hvorfor i én linje. Lenken «Slik slår du den på» går til [installasjonen](installasjon.md#ki-teksten). En tekst som kontrollen stoppet, har en annen linje, som sier hvorfor.
+
+### Det står at språkmodellen er klar.
+
+Vinduet har hentet Gemma, funnet modellen i Ollama eller lagret din egen nøkkel, eller hentingen har fått KI-tekst fra modellen, og det står i `data\ki-modell-klar`. KI-teksten lages bare for inneværende børsdag, av en henting etter kl. 22. Gjelder siden en eldre børsdag, står det at teksten lages fra neste henting, ikke for denne dagen. Står `OSE_KI_TJENESTE=av` i `.env`, står lenken «Slik slår du den på» i stedet. Får hentingen ikke laget tekst fordi modellen eller nøkkelen ikke virker, sletter den fila, og lenken kommer tilbake.
 
 ## Når appen kjører, eller ikke
 

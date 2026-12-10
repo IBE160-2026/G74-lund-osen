@@ -97,6 +97,20 @@ function Ki-SkrivEnv([string]$Sti, [Collections.Specialized.OrderedDictionary]$V
     [IO.File]::WriteAllText($Sti, (($nye -join "`r`n") + "`r`n"), (New-Object System.Text.UTF8Encoding($false)))
 }
 
+# Story 9.34 (gruppens svar 09.12 kl. 21:08, steg 2): når Gemma er hentet
+# eller en egen nøkkel er lagret, skrives data\ki-modell-klar. Siden leser
+# fila og sier at KI-teksten kommer ved neste henting, uten lenken til
+# installasjonen (src/ki_visning.py, MODELL_KLAR_FIL). En feil her stopper
+# ingenting. Gruppens svar 10.12 kl. 11:40 (T3): hentingen eier merket
+# etterpå, og skriver eller sletter det etter hva modellen ga
+# (merk_klar i src/ki_tekst.py).
+function Ki-MerkKlar([string]$Rot) {
+    try {
+        New-Item -ItemType Directory -Force -Path (Join-Path $Rot 'data') -ErrorAction Stop | Out-Null
+        Set-Content -LiteralPath (Join-Path $Rot 'data\ki-modell-klar') -Value 'Modellen er klar. KI-teksten lages ved neste henting.' -Encoding UTF8 -ErrorAction Stop
+    } catch { }
+}
+
 function Ki-Senere([string]$Hva, [string]$Del = $KiLokal) {
     Write-Host "$Hva Appen starter som før, uten KI-tekst. Vinduet spør igjen neste gang, og hvordan det gjøres for hånd, står under $Del i docs/installasjon.md."
 }
@@ -122,6 +136,8 @@ function Ki-StartOllama([string]$Ollama, [int]$Sekunder) {
     # $Sekunder, målt med klokka (ECH9). Gir om den svarer.
     if ($null -ne (Ki-OllamaSvarer)) { return $true }
     Write-Host 'Starter Ollama.'
+    # Story 9.34 (gruppens svar 09.12 kl. 22:47, steg 2): en linje mens det venter.
+    Write-Host "Venter på at Ollama starter (høyst $Sekunder sekunder) …"
     try { Start-Process -FilePath $Ollama -ArgumentList 'serve' -WindowStyle Hidden -ErrorAction Stop | Out-Null } catch { }
     $slutt = (Get-Date).AddSeconds($Sekunder)
     while ((Get-Date) -lt $slutt) {
@@ -137,9 +153,15 @@ function Ki-Vent([int]$Standard) {
     return $Standard
 }
 
-function Ki-HentGemma {
+function Ki-HentGemma([string]$Rot) {
     $ollama = Ki-FinnOllama
+    # Story 9.34 (gruppens svar 09.12 kl. 22:47, steg 2): «Hent Gemma» feilet
+    # første gang for en ny Windows-bruker 07.12. Grunnen er ikke funnet, men
+    # rett etter en ny installasjon kan Ollama bruke lenger tid på å starte
+    # første gang, så fristen er da 2 minutter, ikke 30 sekunder.
+    $ny = $false
     if (-not $ollama) {
+        $ny = $true
         if (Get-Command winget -ErrorAction SilentlyContinue) {
             Write-Host "Installerer Ollama med winget ($KiWingetPakke)."
             & winget install --id $KiWingetPakke --exact --source winget --accept-package-agreements --accept-source-agreements
@@ -157,12 +179,13 @@ function Ki-HentGemma {
         if (-not $ollama) { $ollama = Ki-FinnOllama }
         if (-not $ollama) { Ki-Senere 'Ollama ble ikke funnet etter installasjonen.'; return }
     }
-    $vent = Ki-Vent 30
+    $vent = Ki-Vent $(if ($ny) { 120 } else { 30 })
     if (-not (Ki-StartOllama $ollama $vent)) { Ki-Senere "Ollama svarte ikke etter $vent sekunder."; return }
     Write-Host "Henter $KiModell. Framdriften står under."
     & $ollama pull $KiModell
     if ($LASTEXITCODE -ne 0) { Ki-Senere "Gemma ble ikke hentet (kode $LASTEXITCODE). Sjekk at maskinen er koblet til nettet."; return }
     Write-Host 'Gemma er hentet. Hentingen lager KI-teksten med den, og ingenting sendes ut.'
+    Ki-MerkKlar $Rot
 }
 
 function Ki-EgenNoekkel([string]$Rot) {
@@ -193,6 +216,7 @@ function Ki-EgenNoekkel([string]$Rot) {
         return
     }
     Remove-Variable noekkel, verdier
+    Ki-MerkKlar $Rot
     Write-Host "Valget er lagret i .env: KI-teksten lages av $($t.Navn) med nøkkelen din. Det endres i .env, se $KiEgen i docs/installasjon.md."
 }
 
@@ -209,10 +233,10 @@ function Tilby-KI([string]$Rot) {
         $tjeneste = if ($null -ne $env:OSE_KI_TJENESTE) { $env:OSE_KI_TJENESTE } else { Ki-Verdi $linjer 'OSE_KI_TJENESTE' }
         if ($null -ne $tjeneste -and $tjeneste.Trim().ToLower() -ne 'lokal') { return }
         $script:KiUrl = Ki-OllamaUrl $linjer
-        if (Ki-HarModellen) { return }
+        if (Ki-HarModellen) { Ki-MerkKlar $Rot; return }
         # Er Ollama installert, men stoppet, startes den før det spørres (ECH7).
         $ollama = Ki-FinnOllama
-        if ($ollama -and (Ki-StartOllama $ollama (Ki-Vent 10)) -and (Ki-HarModellen)) { return }
+        if ($ollama -and (Ki-StartOllama $ollama (Ki-Vent 10)) -and (Ki-HarModellen)) { Ki-MerkKlar $Rot; return }
         Write-Host ''
         Write-Host 'KI-teksten på aksjesidene skrives av en språkmodell. Appen virker også uten.'
         Write-Host '  1  Hent Gemma, en gratis språkmodell som kjører på denne maskinen. Ollama installeres,'
@@ -236,7 +260,7 @@ function Tilby-KI([string]$Rot) {
             return
         }
         switch ("$svar".Trim()) {
-            '1' { Ki-HentGemma; return }
+            '1' { Ki-HentGemma $Rot; return }
             '2' { Ki-EgenNoekkel $Rot; return }
             '3' { }
             '' { }

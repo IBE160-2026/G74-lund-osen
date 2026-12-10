@@ -72,6 +72,12 @@ en rad om det, og modellen kalles for neste aksje og for dagen. Slaget
 kommer fra lag_ki_rad_med_slag, aldri fra teksten i grunnen. Etter
 GRENSE_PAA_RAD slike svar paa rad kalles modellen ikke for resten, saa en
 modell som svarer tomt hver gang, ikke kalles én gang per aksje.
+
+Gruppens svar 10.12 kl. 11:40 (T3 i gjennomgangen av 9.34): hentingen eier
+merket data/ki-modell-klar som siden leser (app.modellen_er_klar). Det
+slettes naar teksten ikke kan lages paa grunn av modellen eller noekkelen,
+og skrives naar modellen har gitt tekst i rader som er skrevet (merk_klar).
+Vinduet skriver det fortsatt ved start, og hentingen retter det etterpaa.
 """
 
 import sqlite3
@@ -98,6 +104,7 @@ from ki_grunnlag import ki_grunnlag, lag_dagsbilde
 from ki_lokal import STANDARD_URL, OllamaModell
 from ki_modell import SVARET, TJENESTEN, Modell, lag_ki_rad_med_slag
 from ki_openai import OpenAIModell
+from ki_visning import MODELL_KLAR_FIL
 from kilogg import Emne, IkkeInnevaerendeBoersdag, KIRad
 from kursdata import AKSJEUNIVERS, Aksje
 from lagring_sqlite import SqliteIndekslager, SqliteKILogg, SqliteKurslager, SqliteVurderingslager, aapne_base
@@ -339,6 +346,27 @@ def _hva_naa(grunn: str) -> str:
     return "Start Ollama, eller installer den, se «Den lokale modellen» i docs/installasjon.md"
 
 
+def modellmerket(base_sti: Path) -> Path:
+    """Merket ved siden av db/, der siden leser det (app.modellen_er_klar)."""
+    return Path(base_sti).parent.parent / MODELL_KLAR_FIL
+
+
+def merk_klar(merke: Path | None, klar: bool, dato: date, skriv: Callable[[str], None]) -> None:
+    """T3 (gruppens svar 10.12 kl. 11:40): skriver merket naar modellen har
+    gitt tekst, og sletter det naar teksten ikke kan lages paa grunn av
+    modellen eller noekkelen. Uten merke (demoen) gjoeres ingenting. En feil
+    her stopper aldri hentingen (NFR-04)."""
+    if merke is None:
+        return
+    try:
+        if klar:
+            merke.write_text(f"Modellen ga KI-tekst for børsdagen {dato.isoformat()}.\n", encoding="utf-8")
+        else:
+            merke.unlink(missing_ok=True)
+    except OSError as feil:
+        skriv(f"KI-teksten: {merke.name} kunne ikke {'skrives' if klar else 'slettes'} ({type(feil).__name__}).")
+
+
 def lag_ki_tekster(
     base_sti: Path,
     dato: date,
@@ -349,6 +377,7 @@ def lag_ki_tekster(
     basen_har_kursene: bool = True,
     foerste_henting: bool = False,
     med_dagen: bool = False,
+    merke: Path | None = None,
 ) -> bool:
     """KI-raden for hver aksje som har en vurdering og mangler raden.
 
@@ -369,6 +398,8 @@ def lag_ki_tekster(
         return forrige_boersdag(dagens) if foerste_henting else dagens
 
     if modell is None:
+        # T3: uten modell lages ingen tekst, og siden sier ikke at den er klar.
+        merk_klar(merke, False, dato, skriv)
         return True
     besto = stoppet = feilet = sto = 0
     # Story 10.15 (G11 i kodegjennomgangen av v1): feilene som gjaldt bare det
@@ -413,6 +444,9 @@ def lag_ki_tekster(
             raise IkkeInnevaerendeBoersdag(dato.isoformat())
         # Sjekken en gang, ogsaa ved foerste henting.
         grunn = _ikke_klar(modell) if mangler or dagens_grunnlag is not None else None
+        if grunn:
+            # T3: modellen eller noekkelen er ikke klar, saa merket slettes.
+            merk_klar(merke, False, dato, skriv)
         if grunn and foerste_henting:
             # Gjennomgangen av 2.3c, ECH1: etter foerste henting er dagen
             # ikke inneveerende boersdag, saa teksten kan ikke lages senere.
@@ -504,6 +538,13 @@ def lag_ki_tekster(
         return True
     finally:
         tilkobling.close()
+    # T3: modellen ga tekst, ogsaa en tekst kontrollen stoppet, saa merket
+    # skrives. Feilet modellen for alle radene som ble skrevet, slettes det.
+    # Ble ingen rader skrevet, staar merket som det var.
+    if besto + stoppet or om_dagen in ("besto kontrollen", "ble stoppet av kontrollen"):
+        merk_klar(merke, True, dato, skriv)
+    elif feilet or om_dagen == "modellen feilet":
+        merk_klar(merke, False, dato, skriv)
     skriv(
         f"KI-tekst for børsdagen {dato.isoformat()} ({modell.tjeneste}, {modell.modell}): "
         f"{besto} besto kontrollen, {stoppet} ble stoppet av kontrollen, og modellen feilet "

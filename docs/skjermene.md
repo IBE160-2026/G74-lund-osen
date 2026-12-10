@@ -2,7 +2,7 @@
 title: "Skjermene i OSE Signal"
 status: aktiv
 created: 2026-11-22
-updated: 2026-12-10T00:48
+updated: 2026-12-10T15:36
 ---
 
 # Skjermene i OSE Signal
@@ -858,3 +858,7 @@ Ingen ny skjerm: storyen viser tre rader av tabellen «Demoen og den ekte versjo
 ### 9.33 Jobben for dobbeltklikket i CI tåler køen for macOS
 
 Ingen skjerm: storyen endrer bare tidsgrensene i én jobb i CI. [Spesifikasjonen](../_bmad-output/implementation-artifacts/spec-9-33-grensen-for-macos-jobben.md)
+
+### 9.34 README-en etter prøven 07.12
+
+Ingen skjerm: storyen endrer teksten i README-en, installasjonen og hjelpen, vinduet i startskriptene, og en linje i KI-delen på aksjesiden og i «Børsdagen kort fortalt». Linja vises bare i den ekte versjonen, og bildene er fra demoen, så det er ikke tatt bilde av den. [Spesifikasjonen](../_bmad-output/implementation-artifacts/spec-9-34-readme-etter-proeven.md)

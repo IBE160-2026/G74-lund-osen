@@ -193,17 +193,68 @@ def test_vinduet_sier_hvor_noekkelen_staar_og_hvordan_den_limes_inn(navn):
     ikke vises paa Windows, der Read-Host viser stjerner. Det samme staar i
     README-en og hjelpen."""
     meldinger = "\n".join(l for l in _kode(SKRIPTENE[navn]) if re.search(r"\b(Write-Host|Read-Host|echo|read -r)\b", l))
-    assert "Nøkkelen står som «API token» under «Dashboard» hos EODHD, med kopiknappen til høyre." in meldinger
+    # Story 9.34 (gruppens svar 09.12 kl. 21:08, steg 2): tre nummererte linjer.
+    assert "1. Lag en gratis konto (siden åpnes nå)." in meldinger
+    assert "Har du en konto hos EODHD fra før, logger du inn." in meldinger
+    assert "2. Kopier «API token» under «Dashboard», med kopiknappen til høyre." in meldinger
+    assert meldinger.index("1. Lag") < meldinger.index("2. Kopier") < meldinger.index("3. Lim den inn her")
+    # Gjennomgangen av 9.34, BL8: spørsmålet gjentar ikke linje 3. Ville
+    # feilet med «Lim inn nøkkelen og trykk Enter» rett under linja.
+    assert "Lim inn nøkkelen og trykk Enter" not in meldinger
+    assert re.search(r"""(Read-Host '|read -r -s -p ")Nøkkelen""", meldinger)
     if navn == "start.ps1":
-        assert "Ctrl+V eller et høyreklikk" in meldinger and "Den vises som stjerner." in meldinger
+        assert "3. Lim den inn her med høyreklikk eller Ctrl+V, og trykk Enter." in meldinger
+        assert "Den vises som stjerner." in meldinger
         assert "vises ikke" not in meldinger and "Cmd+V" not in meldinger
     else:
-        assert "Cmd+V" in meldinger and "Den vises ikke mens du limer inn" in meldinger
+        assert "3. Lim den inn her med Cmd+V, og trykk Enter." in meldinger
+        assert "Den vises ikke mens du limer inn" in meldinger
         assert "Ctrl+V" not in meldinger and "stjerner" not in meldinger
     for tekst in (_delen_i_readme(), _hjelp()):
         assert "«API token» under «Dashboard»" in tekst and "kopiknappen til høyre" in tekst
         assert "Ctrl+V eller et høyreklikk på Windows, og med Cmd+V på Mac" in tekst
         assert "På Windows vises den som stjerner" in tekst
+
+
+def _svaret_i_hjelpen(overskrift: str) -> str:
+    hjelp = (ROT / "docs" / "hjelp.md").read_text(encoding="utf-8")
+    return hjelp.split(f"### {overskrift}\n", 1)[1].split("\n### ", 1)[0]
+
+
+def test_hjelpen_sier_at_hent_gemma_kan_proeves_igjen():
+    """Story 9.34 (gruppens svar 09.12 kl. 21:08 og 22:47, steg 2;
+    gjennomgangen, TH1): setningen står i hjelpen, ikke bare i README-en.
+    Ville feilet hvis den ble slettet fra svaret."""
+    svaret = _svaret_i_hjelpen("Vinduet spør om KI-teksten første gang.")
+    assert "Feiler «Hent Gemma», prøv en gang til." in svaret
+
+
+def test_hjelpen_og_installasjonen_forklarer_merket():
+    """Story 9.34 (gjennomgangen, BL5, ECH5 og AKF7): hjelpen forklarer linja
+    om at språkmodellen er klar. Ville feilet uten svaret eller uten
+    setningen i installasjonen. Gruppens svar 10.12 kl. 11:40 (T1 og T3):
+    hentingen eier fila, og hjelpen sier hva som står for en eldre dag. Ville
+    feilet med «sletter du fila» eller «slett fila» igjen."""
+    svaret = _svaret_i_hjelpen("Det står at språkmodellen er klar.")
+    assert "`data\\ki-modell-klar`" in svaret and "bare for inneværende børsdag" in svaret
+    assert "`OSE_KI_TJENESTE=av`" in svaret and "ikke for denne dagen" in svaret
+    assert "sletter den fila, og lenken kommer tilbake." in svaret and "sletter du fila" not in svaret
+    tekst = installasjonen()
+    assert "`data\\ki-modell-klar`" in tekst and "slett fila" not in tekst
+    assert "Hentingen skriver fila når modellen har gitt tekst" in tekst
+
+
+def test_installasjonen_sier_hvor_vinduet_stopper_og_hva_mac_bruker():
+    """Gruppens svar 10.12 kl. 11:40 (T2 og T4 i gjennomgangen av 9.34): «Der»
+    pekte på ZIP-kopien, så vernet ble sagt motsatt. Nå står «I en klon», og
+    den doble setningen om «Download ZIP» er borte. På Mac spør ikke vinduet om
+    KI-teksten, og installasjonen sier hva Mac bruker. Ville feilet med teksten
+    fra før."""
+    tekst = installasjonen()
+    assert "I en klon stopper vinduet før noe installeres eller hentes" in tekst
+    assert "Der stopper vinduet" not in tekst and "Last ned en egen kopi" not in tekst
+    assert "**På Mac** spør ikke vinduet om KI-teksten." in tekst
+    assert "se «Egen nøkkel til Gemini, Anthropic eller OpenAI» under." in tekst
 
 
 def test_noekkelen_skrives_bare_til_env():
