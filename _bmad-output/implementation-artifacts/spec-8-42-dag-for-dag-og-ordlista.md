@@ -2,7 +2,7 @@
 title: 'Story 8.42: Dag for dag, U144 og ordlista'
 type: 'feature'
 created: '2026-12-10'
-updated: '2026-12-10T19:31'
+updated: '2026-12-10T21:32'
 status: 'draft'
 route: 'dispatch'
 baseline_commit: '27694608'
@@ -591,11 +591,13 @@ som middels.
    der den står), lenket i «Dokumentene» i README-en, og en datert linje i §4
    som peker dit. Testen i AK14 leser «Ikke bruk» derfra. *Alternativ:* en ny
    del nederst i `docs/ux-logg.md`, uten lenke i README-en.
+   *Svar 10.12 kl. 20:05 (gruppen, rådet anbefalte det):* som foreslått.
 2. **Hva er første dag med signal (lav; AK2, AK3).** *Forslag:* første dag med
    en rad med vurdering, kveld eller i ettertid, for aksjen siden viser. En
    rad med grunn teller ikke, fordi den ikke har et signal. *Alternativ:* første
    rad med vurdering eller grunn, som «Signalet er lagret fra …» under grafen
    (`app.py` 2552).
+   *Svar 10.12 kl. 20:05 (gruppen, rådet anbefalte det):* som foreslått.
 3. **Første dag på sidene med hele lista (middels; AK5).** Oversikten, Min liste
    og Børsometer viser mange aksjer, og en egen aksje kan ha signal fra senere
    enn de andre. *Forslag:* linja bruker den tidligste første dagen blant
@@ -603,12 +605,14 @@ som middels.
    aksje med signal fra senere står med «– ikke vurdert» og fotnoten som før.
    *Alternativ:* linja står når minst én rad i tabellen er før sin egen første
    dag, med den seneste datoen.
+   *Svar 10.12 kl. 20:05 (gruppen, rådet anbefalte det):* som foreslått.
 4. **Linja i demoen (middels; AK3).** I demoen starter de oppdiktede kursene
    02.01.2026 (`demo.py` 129) fordi demoen er laget slik, ikke på grunn av
    kontoen. *Forslag:* samme linje i begge versjonene, fordi den sier hva appen
    krever; demostripa sier alt at tallene er oppdiktet. *Alternativ:* i demoen
    en setning til, «I demoen starter de oppdiktede kursene 02.01.2026.», med
    datoen fra `demo.FOERSTE_DAG`.
+   *Svar 10.12 kl. 20:05 (gruppen, rådet anbefalte det):* som foreslått.
 5. **Hvor linja står (lav; AK3, AK5).** *Forslag:* i kalenderen under
    månedspilene, der «‹» mangler; på oversikten og i Min liste under
    periodevalget, der `periodebeskjed` står (`index.html` 310 og 201); på
@@ -616,30 +620,36 @@ som middels.
    «Siden viser … ikke siste børsdag» (`aksje.html` 23), ikke ved grafen.
    Teksten står i én delmal. *Alternativ:* under fotnoten «ikke vurdert», som
    står på alle tre sidene (`_fotnote_ikke_vurdert.html`).
+   *Svar 10.12 kl. 20:05 (gruppen, rådet anbefalte det):* som foreslått.
 6. **En måned før første signal i adressen (lav; AK4).** *Forslag:* `?maaned=`
    for en måned før første signal viser måneden som før (ingenting fjernes),
    uten «‹», med linja. *Alternativ:* som en måned utenfor kursserien:
    måneden for dagen og en beskjed (`historikk.py` 173–177).
+   *Svar 10.12 kl. 20:05 (gruppen, rådet anbefalte det):* som foreslått.
 7. **En aksje uten en eneste vurdering (lav).** Varde Systemer i demoen har
    ingen (`aksje.html` 464, «Signalet er ikke regnet ennå»). *Forslag:* pilene
    som i dag, ut fra kursserien, og ingen linje, fordi det ikke finnes noen
    første dag. *Alternativ:* ingen piler.
+   *Svar 10.12 kl. 20:05 (gruppen, rådet anbefalte det):* som foreslått.
 8. **Kalender mot tastatur (lav; AK6).** Nettleseren sier ikke om datoen kom
    fra kalenderen eller tastaturet. *Forslag:* skriptet sender skjemaet ved
    `change` bare når ingen tast er trykket i feltet siden siden ble vist eller
    siden sist, og datoen er gyldig og mellom `min` og `max`. Har man trykket en
    tast, sender Enter eller «Vis dagen». *Alternativ:* `change` med en kort
    pause, som kan gi en visning midt i en dato som skrives.
+   *Svar 10.12 kl. 20:05 (gruppen, rådet anbefalte det):* som foreslått.
 9. **Gul strek i kalenderen bare ved 3 av 3 (lav; AK1).** I tabellen har 2 av 3
    lys gul strek (`docs/hjelp.md` 174), i kalenderen har bare 3 av 3 kanten
    (`stil.css` 900; svaret 09.12 kl. 01:35 på G5). *Forslag:* som nå, og
    forklaringen sier «Gul strek i kanten: 3 av 3 den dagen.» *Alternativ:* lys
    gul strek ved 2 av 3 også i kalenderen, som tabellen.
+   *Svar 10.12 kl. 20:05 (gruppen, rådet anbefalte det):* som foreslått.
 10. **Steg 17 «Gul kant» (middels; O28).** Del 1 sier «den gule streken i
     kanten», boksen på oversikten «Gul strek», og omvisningen «Gul kant»
     (`omvisning.py` 860, låst i `tests/test_omvisningen_8_37c.py` 285).
     *Forslag:* «Gul strek: 3 av 3 den dagen. …», resten av setningen som før.
     *Alternativ:* som nå, fordi teksten fra 8.37c står (del 1).
+    *Svar 10.12 kl. 20:05 (gruppen, rådet anbefalte det):* som foreslått.
 11. **Steg 7: «gikk opp» og «Slo ut opp» (middels; O26, O27).** Retningen
     forklares med +1 og -1, ikke opp og ned (`designregler.md` §4, FR-704;
     `markedsoversikt.py` 45–51: «Opp» og «Ned» inviterer til å lese pilen som
@@ -647,28 +657,33 @@ som middels.
     kortene «Slo ut opp» og «Slo ut ned» (`omvisning.py` 560–561, 570–571).
     *Forslag:* «alle som slo ut, ga +1», «alle som slo ut, ga -1», og kortene
     «Slo ut, +1» og «Slo ut, -1». *Alternativ:* som nå (teksten fra 8.37c).
+    *Svar 10.12 kl. 20:05 (gruppen, rådet anbefalte det):* som foreslått.
 12. **FR-104 og «Vis dagen» (lav; AK9, regel 12).** Rådets punkt 9 sier at
     FR-101, FR-104 og FR-201 sier «Vis dagen». I `prd.md` står ordet i FR-101
     (418, 445) og FR-201 (760); FR-104 sier «Med en dag valgt i datofeltet»
     (567), som fortsatt stemmer. *Forslag:* FR-101 og FR-201 rettes, og FR-104
     står. *Alternativ:* FR-104 får samme setning som FR-101.
+    *Svar 10.12 kl. 20:05 (gruppen, rådet anbefalte det):* som foreslått.
 13. **U144 etter notatkortet (middels; AK10).** Forslaget i U144 er fra 05.12;
     8.37b (08.12) gjorde notatene om til ett kort per aksje, og bryteren
     «Notater» kan skjule dem. *Forslag:* knappen «Bytt hele lista»; under
     setningen om hva som skjer står aksjene som fjernes, med navnet og
     tickeren, og «har et notatkort, som blir liggende» ved dem som har det, bare
     når «Notater» er på. *Alternativ:* «har notater» ved hver uansett bryteren.
+    *Svar 10.12 kl. 20:05 (gruppen, rådet anbefalte det):* som foreslått.
 14. **U142, «Følg» i raden (middels; AK11).** «Følg» står til høyre i tredje
     kolonne uten synlig overskrift (`folg.html` 94, 141), langt under søket.
     *Forslag:* kolonnen får den synlige overskriften «Følg», og knappen står i
     hovedstilen (`knapp hoved`), som «+ Følg en aksje», så den skiller seg ut i
     raden. *Alternativ:* knappen står først i raden, foran navnet.
+    *Svar 10.12 kl. 20:05 (gruppen, rådet anbefalte det):* som foreslått.
 15. **«1 egen» / «3 egne» (middels; AK12).** Hva tekstsjekken 05.12 fant, står
     ikke i noen kilde som er lest. På main: «3 egne · appen følger 18 av 18»
     (`_egne.html` 15). To tall står ved siden av hverandre, og «egne» står uten
     substantiv. *Forslag:* «3 egne aksjer · appen følger 18 av 18» og «1 egen
     aksje · …». *Alternativ:* gruppen sier hva som ble funnet 05.12, og
     forslaget skrives etter det.
+    *Svar 10.12 kl. 20:05 (gruppen, rådet anbefalte det):* som foreslått.
 16. **`dine_egne_aksjer`: to ordlyder (lav; AK16, regel 12).** Beskjeden 09.12
     kl. 21:10 sier «Grensene i sjekkene er satt for aksjer som handles for over
     32 MNOK om dagen» (`2026-12-09.md` 498). Del 2 sier «samme ord som
@@ -677,40 +692,52 @@ som middels.
     er satt». *Forslag:* den nyeste: «Under 32 MNOK om dagen merkes «Utenfor
     målingen»: kan følges, men grensene i sjekkene er satt ut fra aksjer som
     handles mer.» *Alternativ:* ordlyden fra 09.12.
+    *Svar 10.12 kl. 20:05 (gruppen, rådet anbefalte det):* som foreslått.
 17. **Teksten bak merket «Utenfor målingen» (middels; O24).** `utenfor_tekst`
     (`valg.py` 126–138, «utdraget 08.11 §2») sier «Signalet er målt på aksjer
     som omsettes for over 32 MNOK om dagen», mens svaret 15:36 sier «Samme
     setning overalt der forklaringen står». *Forslag:* den andre setningen blir
     `UTENFOR_FORKLART`, og målingen med datoen står foran som før.
     *Alternativ:* som nå.
+    *Svar 10.12 kl. 20:05 (gruppen, rådet anbefalte det):* som foreslått.
 18. **Linja under «Målt omsetning» (middels; O25).** «Grensene i sjekkene er
     målt på aksjer som omsettes for over 32 MNOK om dagen» (`valg.py` 121–122)
     er gruppens tekst fra 8.38 (AK7). Den sier det samme som 15:36 med andre ord.
     *Forslag:* som nå. *Alternativ:* «satt ut fra aksjer som omsettes for over
     32 MNOK om dagen».
+    *Svar 10.12 kl. 20:05 (gruppen, rådet anbefalte det):* som foreslått.
 19. **«sjekk 1/2/3», «standardavvik» og «median» i grafen (middels; O29–O32,
     O37, K).** Del 2 nevner «sjekk 1» i grafen mot «Trend». Alle stedene er i
     kursgrafen, som 8.39 bygger om. *Forslag:* «Trend», «Bevegelse» og
     «Interesse» med brikkene, og «det vanlige» der median og standardavvik står
     i appen; tallene står i `docs/hjelp.md`. Bygges i 8.42 etter 8.39, med
     rebasen. *Alternativ:* tas i 8.39.
+    *Svar 10.12 kl. 20:05 (gruppen, rådet anbefalte det):* som foreslått.
+    Presiseringen i svaret: «Nr. 19 («det vanlige») skal stemme med svaret på
+    8.39 sp. 8 («Mørk strek: vanlig volum de 20 børsdagene før»).» Det 8.39 alt
+    har gjort, står under «Kollisjoner med 8.39».
 20. **«Klikk» i `docs/hjelp.md` (lav; AK14).** «Klikk» står også i
     installasjonen (dobbeltklikk, «Klikk «Mer informasjon»» i Windows,
     `docs/hjelp.md` 12–40, 116). *Forslag:* «Trykk» i appens deler, fra
     «## Demoen» (152); installasjonen står, fordi den beskriver Windows og
     macOS. *Alternativ:* «Trykk» overalt.
+    *Svar 10.12 kl. 20:05 (gruppen, rådet anbefalte det):* som foreslått.
 21. **Steg 17 og forklaringen (lav; AK8).** Den nye forklaringen står over
     `ol.uker`, utenfor ringen i steg 17. *Forslag:* ringen og teksten står (del
     1). *Alternativ:* ringen tar med forklaringen.
+    *Svar 10.12 kl. 20:05 (gruppen, rådet anbefalte det):* som foreslått.
 22. **Delingen (lav).** *Forslag:* tre PR-er, som under «Størrelsen og
     delingen». *Alternativ:* én PR.
+    *Svar 10.12 kl. 20:05 (gruppen, rådet anbefalte det):* som foreslått.
 23. **`docs/skjermene.md` 598 (lav).** Linja beskriver bildet fra 8.20a med
     «Vis dagen». *Forslag:* står, fordi den beskriver bildet fra da, og knappen
     står. *Alternativ:* en Rettet-linje.
+    *Svar 10.12 kl. 20:05 (gruppen, rådet anbefalte det):* som foreslått.
 24. **Bildet av kalenderen (lav).** `signalet-dag-for-dag-demo.png` er tatt av
     `?maaned=2026-09` (`tests/test_docker.py` 2233 og 2606–2609), som ikke viser linja.
     *Forslag:* bildet tas som før av september, og et nytt bilde av mars 2026
     går i `docs/skjermene/` under 8.42. *Alternativ:* bildet tas av mars 2026.
+    *Svar 10.12 kl. 20:05 (gruppen, rådet anbefalte det):* som foreslått.
 
 ## Det som ikke er slått opp
 
