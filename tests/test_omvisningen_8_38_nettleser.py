@@ -78,12 +78,13 @@ OPPSETTET = """
 
 
 @pytest.mark.parametrize(("bredde", "hoeyde"), [(1366, 768), (390, 844)])
-@pytest.mark.parametrize(("nr", "oversikten"), [(9, True), (16, False)])
+@pytest.mark.parametrize(("nr", "oversikten"), [(9, True)])
 def test_ringen_rundt_ki_oppsettet(klient, tmp_path, bredde, hoeyde, nr, oversikten):  # noqa: F811
-    """ECH12: med KI-oppsettet rundet den store ringen i steg 9 og 16 hele
-    delen og gikk under boksen. Nå ringer den bare oppsettet. Ville feilet
-    med ringen rundt hele delen; går ringen under boksen, er det fordi
-    oppsettet alene er høyere enn plassen over boksen."""
+    """ECH12: med KI-oppsettet rundet den store ringen i steg 9 hele delen og
+    gikk under boksen. Nå ringer den bare oppsettet. Ville feilet med ringen
+    rundt hele delen; går ringen under boksen, er det fordi oppsettet alene er
+    høyere enn plassen over boksen. Steg 16 ringer hele delen som før: med bare
+    oppsettet gikk ringen 5 px inn under boksen ved 1920 px (CI 10.12)."""
     side = klient.get("/").data.decode("utf-8")
     aksjen = dataene(side)["aksjen"]
     adresse = "/" if oversikten else aksjen

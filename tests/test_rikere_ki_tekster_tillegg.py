@@ -270,7 +270,8 @@ def test_linja_om_min_liste_har_egen_stil():
     from pathlib import Path
 
     stil = (Path(__file__).resolve().parents[1] / "src" / "static" / "stil.css").read_text(encoding="utf-8")
-    assert ".boersdagen p.min-liste-linje {" in stil and ".boersdagen .merke-app {" in stil
+    # Svaret på S4 (10.12 kl. 00:05): regelen gjelder også linja i KI-oppsettet, en <div>.
+    assert ".boersdagen .min-liste-linje {" in stil and ".boersdagen .merke-app {" in stil
 
 
 class TestSvaret1930:

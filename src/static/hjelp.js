@@ -803,10 +803,14 @@ if (typeof module === "object" && module.exports) {
       let kopi = null;
       if (kilde) kopi = kilde.cloneNode(true);
       else if (el.dataset.klonReserve) {
-        // Svaret på S9: knappen fra appen når siden ikke har den.
-        const mal = document.createElement("template");
-        mal.innerHTML = el.dataset.klonReserve;
-        kopi = mal.content.firstElementChild;
+        // Svaret på S9: knappen fra appen når siden ikke har den, som
+        // «button.knapp.liten|Angre»: elementet med klassene, og teksten.
+        const [spes, tekst] = el.dataset.klonReserve.split("|");
+        const [tag, ...klasser] = spes.split(".");
+        kopi = document.createElement(tag);
+        if (klasser.length) kopi.className = klasser.join(" ");
+        if (tag === "button") kopi.type = "button";
+        kopi.textContent = tekst || "";
       }
       if (!kopi) {
         (el.closest("li") || el).remove();

@@ -234,7 +234,7 @@ header.stripe button.hjelpeknapp:focus-visible, .tabellboks thead button.hjelpek
 .hjelpevindu .merkefelt .proeve { display: inline-block; box-sizing: border-box; width: 13px; height: 13px; border-width: 3px;
                      border-radius: 2px; background: var(--trinn-noeytral); box-shadow: none; vertical-align: -0.1em; }
 .hjelpevindu .merkefelt .proeve.uten-ramme { border: 1px solid var(--strek-2); }
-.hjelpevindu button.lukk, .omvisning-klon button.lukk {
+.hjelpevindu button.lukk {
   font: inherit; font-size: 0.85rem; min-height: 44px; padding: 0 0.9rem; cursor: pointer;
   border: 1px solid var(--strek-2); border-radius: 8px; background: var(--kort); color: var(--blekk);
 }
@@ -1083,6 +1083,11 @@ a.tilbake:focus-visible { outline: 3px solid var(--blekk); outline-offset: 2px; 
     :where(.side-oversikt) .rute.nivaa-bredest-4.navn-bredest > .navn { display: block; }
     :where(.side-oversikt) .rute.nivaa-bredest-4 > .ticker { font-size: 22px; font-weight: 600; }
     :where(.side-oversikt) .rute.nivaa-bredest-4 > .endring { align-self: end; font-size: 28px; font-weight: 600; }
+    /* Svaret på S2 (10.12 kl. 00:05): merket under endringen der det er plass. */
+    :where(.side-oversikt) .rute.nivaa-bredest-4.utenfor-bredest > .utenformerke {
+      position: static; width: auto; height: auto; overflow: visible; clip: auto; grid-area: utenfor; justify-self: start;
+      margin-top: 2px; padding: 1px 8px; border: 1px solid var(--strek-2); background: var(--hvit); color: var(--dempet);
+      font-size: 12.5px; line-height: 1.2; }
     :where(.side-oversikt) .rute.nivaa-bredest-4:not(.styrke-bredest) > .styrke, :where(.side-oversikt) .rute.nivaa-bredest-4:not(.merke-bredest) > .merke, :where(.side-oversikt) .rute.nivaa-bredest-4:not(.grunn-bredest) > .tekst { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   }
   @container (width < 1008px) {
@@ -1685,13 +1690,11 @@ header.stripe button.sideknapp[hidden] { display: none; }
 .omvisning .retningspille { height: 24px; padding: 0 8px; font-size: 12.5px; }
 .omvisning .brikke.graa { background: var(--hvit); color: var(--dempet); border-color: var(--strek-2); }
 .omvisning .merke-ki { color: var(--dempet); font-size: 12.5px; padding: 1px 8px; border: 1px solid var(--strek); border-radius: 999px; }
-.omvisning .omvisning-sp { display: inline-block; padding: 1px 10px; border: 1px solid var(--strek-2);
-                                             border-radius: 999px; background: var(--hvit); color: var(--blekk); font-size: 13px; white-space: nowrap; }
 /* Story 8.38 (AK18): omvisningen tegner «?» som det ser ut, 28 px som
    button.hjelpeknapp (gjennomgangen av 8.38, AKF12). */
 .omvisning .omvisning-sp { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px;
                            padding: 0; box-sizing: border-box; border: 2px solid var(--gul-symbol); border-radius: 50%;
-                           background: var(--hjelp-bakgrunn); color: var(--blekk); font-weight: 700; }
+                           background: var(--hjelp-bakgrunn); color: var(--blekk); font-weight: 700; font-size: 13px; white-space: nowrap; }
 .omvisning-ord, .omvisning-kolonnenavn { font-weight: 600; color: var(--blekk); white-space: nowrap; }
 .omvisning-stjerne { color: var(--dempet-2); font-size: 16px; }
 .omvisning-stjerne.merket { color: var(--gul-symbol); }
@@ -1732,6 +1735,9 @@ header.stripe button.sideknapp[hidden] { display: none; }
 .omvisning-klon input { pointer-events: none; }
 /* Gjennomgangen av 8.38 (BL5): en kopi inne i en setning står i linja. */
 .forklaring .omvisning-klon { display: inline-block; vertical-align: middle; }
+/* Svaret på S9: «Lukk» fra hjelpen, med stilen fra .hjelpevindu button.lukk. */
+.omvisning-klon button.lukk { font: inherit; font-size: 0.85rem; min-height: 44px; padding: 0 0.9rem;
+                              border: 1px solid var(--strek-2); border-radius: 8px; background: var(--kort); color: var(--blekk); }
 /* Svaret på S9 (10.12 kl. 00:05): knappene er kopier, i elementene de står i på
    siden, uten luften rundt dem der. */
 .omvisning-klon nav.periodevalg, .omvisning-klon p.investorboble, .omvisning-klon details.tallene { margin: 0; }
@@ -1887,18 +1893,10 @@ header.stripe button.sideknapp[hidden] { display: none; }
 /* Story 8.38 (AK21): merket «Utenfor målingen» står ikke over endringen i
    ruta. Svaret på S2 (10.12 kl. 00:05): det står synlig under endringen i en
    stor rute der det er plass (klassen utenfor-bredest, utenforplass i
-   boersometer.py), og ellers bare for skjermleseren i ruta. Det står alltid
+   boersometer.py, regelen står med nivå 4), og ellers bare for skjermleseren i ruta. Det står alltid
    synlig i tabellen under. */
 :where(.side-oversikt) .rute > .utenformerke { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0);
                                                white-space: nowrap; padding: 0; border: 0; }
-@media (width > 760px) {
-  @container (width >= 1008px) {
-    :where(.side-oversikt) .rute.nivaa-bredest-4.utenfor-bredest > .utenformerke {
-      position: static; width: auto; height: auto; overflow: visible; clip: auto; grid-area: utenfor; justify-self: start;
-      margin-top: 2px; padding: 1px 8px; border: 1px solid var(--strek-2); background: var(--hvit); color: var(--dempet);
-      font-size: 12.5px; line-height: 1.2; }
-  }
-}
 
 /* Story 8.38 (AK46): linja «Ingen notater … ennå.» er ikke bredere enn
    teksten, så ringen rundt den i steg 20 ikke går under boksen. */
