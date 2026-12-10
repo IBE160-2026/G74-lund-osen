@@ -2,7 +2,7 @@
 title: 'Story 8.38: De små tekstene'
 type: 'feature'
 created: '2026-12-09'
-updated: '2026-12-10T01:32'
+updated: '2026-12-10T01:58'
 status: 'draft'
 route: 'dispatch'
 baseline_commit: '796daf9e'
@@ -1351,7 +1351,7 @@ følger S2.
 ## Til gruppen før flettingen
 
 *Skrevet om 10.12 etter svaret på S8 (AKF1), fra koden på grenen for #212
-(`6cd02eaf`), etter rettingene fra gjennomgangen og svarene kl. 00:05. Gruppen
+(`16b6f2ab`), etter rettingene fra gjennomgangen og svarene kl. 00:05. Gruppen
 leser delen før flettingen.*
 
 Hver ny eller endret tekst står ordrett, med fil og linje. Merkene, som
@@ -1455,7 +1455,7 @@ i samme setning, så `tests/test_raadordene_9_12.py` stopper den ikke
 
 ### Omvisningen (`omvisning.py`), stegene med teksten i boksen
 
-- **Steg 1 (demoen), «Velkommen til OSE Signal»** (`src/omvisning.py` 420):
+- **Steg 1 (demoen), «Velkommen til OSE Signal»** (`src/omvisning.py` 418):
   - «Hvilke aksjer på Oslo Børs skilte seg ut siste børsdag – og hvorfor?» *byggeagentens egne.*
   - «Hver børsdag sjekker appen tre ting:» *byggeagentens egne.*
   - «T +1 Trend Hvilken vei kursen har gått over tid» *byggeagentens egne.*
@@ -1465,25 +1465,25 @@ i samme setning, så `tests/test_raadordene_9_12.py` stopper den ikke
   - «T -1 B -1 I -1 3 av 3 Alt rødt: ned på alle tre» *byggeagentens egne.*
   - «Jo flere som slår ut, jo mer har endret seg. Signalet sier hva som har skjedd – ikke hva du bør kjøpe eller selge.» *byggeagentens egne.*
   - «Kursene kommer fra EODHD, en tjeneste for børsdata. Gratisversjonen gir 20 kall om dagen: 18 aksjer, 1 til hovedindeksen og 1 i reserve. Du velger blant aksjene på Oslo Børs. KI kan forklare signalet med ord. Demo med oppdiktede selskaper.» *byggeagentens egne.*
-- **Steg 3 (demoen), «Lurer du på noe? Trykk på ?»** (`src/omvisning.py` 481):
+- **Steg 3 (demoen), «Lurer du på noe? Trykk på ?»** (`src/omvisning.py` 479):
   - «Trykk på ? ved en overskrift for å få en forklaring. Her er hjelpen for Signalstyrke åpnet til venstre .» *byggeagentens egne.*
   - «Lukk: trykk på ? igjen, eller på [kopi fra siden: .hjelpevindu button.lukk].» *byggeagentens egne.*
   - «Kan slås av under Innstillinger.» *byggeagentens egne.*
-- **Steg 4 (demoen), «Det viktigste først»** (`src/omvisning.py` 503):
+- **Steg 4 (demoen), «Det viktigste først»** (`src/omvisning.py` 501):
   - «Overskriften hvor mange av aksjene som skilte seg ut siste børsdag, med 2 eller 3 av 3» *byggeagentens egne.*
   - «3 av 3 disse slo ut på alle tre sjekkene» *byggeagentens egne.*
   - «Mangler noen aksjer tall, står det under overskriften hvorfor.» *gruppens ordrett.*
-- **Steg 5 (demoen), «Tabellen: alle aksjene»** (`src/omvisning.py` 521):
+- **Steg 5 (demoen), «Tabellen: alle aksjene»** (`src/omvisning.py` 519):
   - «Skilte seg ut 2 eller 3 av 3 står øverst i standard rekkefølge, med gul strek til venstre» *byggeagentens egne.*
   - «[kopi fra siden: #aksjene button.stjerneknapp.merket] gul stjerne: aksjen er i Min liste» *byggeagentens egne.*
   - «[kopi fra siden: #aksjene button.stjerneknapp:not(.merket)] tom stjerne: ikke i Min liste. Trykk for å legge den til» *byggeagentens egne.*
   - «[kopi fra siden: nav.visvalg a.visknapp:nth-of-type(1)] alle aksjene appen følger» *byggeagentens egne.*
   - «[kopi fra siden: nav.visvalg a.visknapp:nth-of-type(2)] bare dem med gul stjerne. Tallet på knappen er hvor mange» *byggeagentens egne.*
   - «Stjernen endrer ikke hvilke aksjer appen henter. Det velger du under «Dine egne aksjer».» *byggeagentens egne.*
-- **Steg 6 (demoen), «Trykk på et selskap»** (`src/omvisning.py` 550):
+- **Steg 6 (demoen), «Trykk på et selskap»** (`src/omvisning.py` 548):
   - «Navn navnene med strek i tabellene» *byggeagentens egne.*
   - «Trykk på et selskap for å gå rett til aksjesiden. Det virker overalt der et selskap står.» *byggeagentens egne.*
-- **Steg 7 (demoen), «Signalstyrke og retning»** (`src/omvisning.py` 558):
+- **Steg 7 (demoen), «Signalstyrke og retning»** (`src/omvisning.py` 556):
   - «T +1 Slo ut opp» *byggeagentens egne.*
   - «T -1 Slo ut ned» *byggeagentens egne.*
   - «I 0 Slo ikke ut» *byggeagentens egne.*
@@ -1495,7 +1495,7 @@ i samme setning, så `tests/test_raadordene_9_12.py` stopper den ikke
   - «↔ Blandet de dro hver sin vei» *byggeagentens egne.*
   - «– Ingen ingen slo ut» *byggeagentens egne.*
   - «De tre teller like mye. Forklaringen står alltid i boksen «Slik leser du signalet» på oversikten. Bruk signalet til å velge hvilke aksjer du vil se nærmere på: les aksjesiden og selskapets egne sider, og gjør din egen vurdering.» *byggeagentens egne.*
-- **Steg 8 (demoen), «Sorter etter det som betyr noe for deg»** (`src/omvisning.py` 584):
+- **Steg 8 (demoen), «Sorter etter det som betyr noe for deg»** (`src/omvisning.py` 582):
   - «Trykk på en overskrift for å sortere. Her er tabellen sortert på Endring.» *byggeagentens egne.*
   - «Selskap A til Å» *byggeagentens egne.*
   - «Sluttkurs høyest kurs øverst» *byggeagentens egne.*
@@ -1503,18 +1503,18 @@ i samme setning, så `tests/test_raadordene_9_12.py` stopper den ikke
   - «Signalstyrke 3 av 3 øverst» *byggeagentens egne.*
   - «Retning Positiv øverst» *byggeagentens egne.*
   - «Trykk to ganger for motsatt vei. «Standard rekkefølge» tar deg tilbake: de som skilte seg ut, øverst.» *byggeagentens egne.*
-- **Steg 9 (demoen), «Dagen med ord, av KI»** (`src/omvisning.py` 601):
+- **Steg 9 (demoen), «Dagen med ord, av KI»** (`src/omvisning.py` 599):
   - «Kort om dagen: børsen, aksjene som skilte seg ut, og bransjene.» *gruppens ordrett.*
   - «Laget av KI skrevet av en språkmodell» *byggeagentens egne.*
   - «[kopi fra siden: #boersdagen-kort-fortalt form.dagsbryter] av og på her, eller under Innstillinger» *byggeagentens egne.*
   - «Hvordan KI holdes i sjakk, ser du på aksjesiden.» *byggeagentens egne.*
-- **Steg 10 (demoen), «Hvilken dag vil du se?»** (`src/omvisning.py` 621):
+- **Steg 10 (demoen), «Hvilken dag vil du se?»** (`src/omvisning.py` 619):
   - «[kopi fra siden: .periodevalg li:first-child a] Siste børsdag» *gruppens ordrett.*
   - «[kopi fra siden: .periodevalg li:nth-child(2) a] [kopi fra siden: .periodevalg li:nth-child(3) a] Endringen over en periode» *gruppens ordrett.*
   - «[kopi fra siden: .periodevalg li.datoen] Bla, eller velg en dag» *gruppens ordrett.*
   - «Alt på siden følger valget.» *gruppens ordrett.*
   - ««I år» er fra 1. januar, «1 år» de siste 12 månedene. Gratiskontoen hos EODHD gir kurser ett år tilbake.» *gruppens ordrett.*
-- **Steg 11 (demoen), «Slo aksjene børsen?»** (`src/omvisning.py` 645):
+- **Steg 11 (demoen), «Slo aksjene børsen?»** (`src/omvisning.py` 643):
   - «mørk søyle: 2 % eller mer, opp eller ned» *byggeagentens egne.*
   - «lys søyle: under 2 %» *byggeagentens egne.*
   - «hovedindeksen» *forslag fra spørsmål 39.*
@@ -1522,7 +1522,7 @@ i samme setning, så `tests/test_raadordene_9_12.py` stopper den ikke
   - «trykk på merket over en søyle for å gå rett til aksjen» *byggeagentens egne.*
   - «Gapet mellom 0-streken og den stiplede linja er hvor mye indeksen endret seg. En søyle som går lenger opp enn den stiplede linja, gjorde det bedre enn indeksen. Tallet under indeksen sier hvor mange som gjorde det.» *byggeagentens egne.*
   - «Linja er rød når indeksen falt, grønn når den steg, og grå når den sto stille.» *byggeagentens egne.*
-- **Steg 12 (demoen), «Dine egne aksjer»** (`src/omvisning.py` 673):
+- **Steg 12 (demoen), «Dine egne aksjer»** (`src/omvisning.py` 671):
   - «Egen du har lagt den til selv» *byggeagentens egne.*
   - «Utenfor målingen handles lite, eller er ikke målt ennå. Kan følges, men signalet er mindre sikkert» *gruppens, med byggeagentens ord i resten.*
   - «Legg til aksjer appen skal hente, opptil 18 i alt. De får merket Egen .» *gruppens ordrett.*
@@ -1535,14 +1535,14 @@ i samme setning, så `tests/test_raadordene_9_12.py` stopper den ikke
   - «→ Hentet står i tabellen» *byggeagentens egne.*
   - «Fjernes ved hentingen tas ut etter kl. 22» *byggeagentens egne.*
   - «Taket er 18. Stjernen ★ velger bare hva som står i Min liste.» *gruppens ordrett.*
-- **Steg 15 (demoen), «Kursgrafen: hva linjene betyr»** (`src/omvisning.py` 766):
+- **Steg 15 (demoen), «Kursgrafen: hva linjene betyr»** (`src/omvisning.py` 764):
   - «kursen» *forslag fra spørsmål 16.*
   - «hovedindeksen» *forslag fra spørsmål 39.*
   - «T Trend: snittet siste 50 dager. Kursen langt over eller under gir utslag» *byggeagentens egne.*
   - «B Bevegelse: lyst bånd, vanlig sving. Kursen utenfor båndet gir utslag» *byggeagentens egne.*
   - «I Interesse: gul strek i volumet. Søyle over streken gir utslag» *byggeagentens egne.*
   - «Prikkene på kurslinja er dagene som skilte seg ut, i fargen for retningen, med gul ring ved 3 av 3. Før musa over grafen for å se tallene hver dag.» *byggeagentens egne.*
-- **Steg 16 (demoen), «Signalet forklart, med og uten KI»** (`src/omvisning.py` 792):
+- **Steg 16 (demoen), «Signalet forklart, med og uten KI»** (`src/omvisning.py` 790):
   - «Uten KI øverst: appen selv, etter reglene. Står alltid.» *byggeagentens egne.*
   - «Med KI Laget av KI under: en språkmodell forklarer de tre sjekkene med vanlige ord» *byggeagentens egne.*
   - «Slik holdes KI i sjakk:» *byggeagentens egne.*
@@ -1551,43 +1551,43 @@ i samme setning, så `tests/test_raadordene_9_12.py` stopper den ikke
   - «3 stemmer et tall ikke, eller står det «kjøp» eller «selg», vises ikke teksten» *byggeagentens egne.*
   - «[kopi fra siden: #ki-teksten form.ki-bryter] slå KI av og på her eller under Innstillinger. Signalet blir det samme.» *byggeagentens egne.*
   - «I demoen er tekstene laget på forhånd.» *forslag fra spørsmål 12.*
-- **Steg 17 (demoen), «Hva skjedde dag for dag?»** (`src/omvisning.py` 830):
+- **Steg 17 (demoen), «Hva skjedde dag for dag?»** (`src/omvisning.py` 828):
   - «[kopi fra siden: #signalet-dag-for-dag li.dag:not(.tom):not(.utenfor):not(.ettertid):has(.retningspille)] hver børsdag: retningen, de tre merkene og signalstyrken. Trykk på en dag for hele siden den dagen.» *byggeagentens egne.*
   - «[kopi fra siden: #signalet-dag-for-dag li.dag.ettertid] regnet ut fra kursene etterpå, ikke samme kveld. Signalstyrken er med, KI-teksten ikke.» *byggeagentens egne.*
   - «Øverst hvor mange ganger aksjen har hatt 3 av 3» *byggeagentens egne.*
   - «Uka til høyre: hvor mange dager den uka skilte seg ut» *byggeagentens egne.*
   - «[tekst fra siden: #signalet-dag-for-dag p.maanedssum strong] nederst: dagene som skilte seg ut, og hvor ofte hver sjekk slo ut» *gruppens ordrett.*
   - «Gul kant: 3 av 3 den dagen. KI skriver bare samme kveld, aldri i ettertid, så den ikke finner på noe selv.» *byggeagentens egne.*
-- **Steg 18 (demoen), «Vil du vite hva som skjer i selskapet?»** (`src/omvisning.py` 865):
+- **Steg 18 (demoen), «Vil du vite hva som skjer i selskapet?»** (`src/omvisning.py` 863):
   - «Signalet bygger bare på kurs og volum. Nyheter, rapporter og planer finner du hos selskapet selv.» *byggeagentens egne.*
   - «[kopi fra siden: .investorboble a] selskapets egne sider med årsrapporter, kvartalstall og presentasjoner» *byggeagentens egne.*
   - «I demoen åpnes en oppdiktet side i samme vindu. I den ekte versjonen står ↗, og selskapets egen side åpnes i et nytt vindu. Appen henter ingenting derfra.» *byggeagentens egne.*
-- **Steg 20 (demoen), «Notatene: skriv ned hva du tenker»** (`src/omvisning.py` 895):
+- **Steg 20 (demoen), «Notatene: skriv ned hva du tenker»** (`src/omvisning.py` 893):
   - «Kom tilbake senere, så ser du hva som skjedde etterpå.» *byggeagentens egne.*
   - «[kopi fra siden: .notatknapper button:not([name])] lagrer teksten med dato og signal for dagen siden viser» *byggeagentens egne.*
   - «[kopi fra siden: .notatknapper button[name="foelg"]] lagrer og setter stjerne i Min liste» *byggeagentens egne.*
   - «[kopi fra siden: form.legg-til button] ny linje med dato i samme kort» *byggeagentens egne.*
   - «Ett kort per aksje. Slett fjerner hele kortet. Notatene lagres bare på denne maskinen til demoen startes på nytt.» *byggeagentens egne.*
-- **Steg 21 (demoen), «Veien tilbake»** (`src/omvisning.py` 945):
+- **Steg 21 (demoen), «Veien tilbake»** (`src/omvisning.py` 943):
   - «Øverst står siden du kom fra, for eksempel ‹ Markedsoversikt eller ‹ Børsometer. Trykk der for å gå tilbake.» *byggeagentens egne.*
-- **Steg 25 (demoen), «Min liste: bare aksjene med gul stjerne»** (`src/omvisning.py` 1046):
+- **Steg 25 (demoen), «Min liste: bare aksjene med gul stjerne»** (`src/omvisning.py` 1044):
   - «[kopi fra siden: nav.visvalg a.visknapp:nth-of-type(1)] alle aksjene appen følger» *byggeagentens egne.*
   - «[kopi fra siden: nav.visvalg a.visknapp:nth-of-type(2)] bare aksjene med gul stjerne ★» *byggeagentens egne.*
   - «[kopi fra siden: #aksjene button.stjerneknapp.merket] i Min liste: trykk for å ta den ut» *gruppens ordrett.*
   - «[kopi fra siden: #aksjene button.stjerneknapp:not(.merket)] ikke i Min liste: trykk for å ta den inn» *gruppens ordrett.*
   - «Min liste lagres på denne maskinen til demoen startes på nytt.» *byggeagentens egne.*
-- **Steg 26 (demoen), «Mine notater: alltid for hånden»** (`src/omvisning.py` 1068):
+- **Steg 26 (demoen), «Mine notater: alltid for hånden»** (`src/omvisning.py` 1066):
   - «Alle notatene dine samlet, uansett hvor du er i appen.» *byggeagentens egne.*
   - «[kopi fra siden: #notatknapp] åpner og lukker panelet» *byggeagentens egne.*
   - «[kopi fra siden: #notatpanel button.panelflytt] flytter panelet til den andre siden» *byggeagentens egne.*
   - «[kopi fra siden: header.stripe a.sideknapp[href="/innstillinger"]] slå av notatene helt, så forsvinner knappen» *byggeagentens egne.*
-- **Steg 27 (demoen), «Følg flere aksjer»** (`src/omvisning.py` 1087):
+- **Steg 27 (demoen), «Følg flere aksjer»** (`src/omvisning.py` 1085):
   - «Søk navn eller ticker» *byggeagentens egne.*
   - «[kopi fra siden: .bransjefilter label.valgbrikke:not(.tom)] [kopi fra siden: .omsetningsfilter label.valgbrikke:nth-of-type(2)] filtrer på bransje og omsetning» *byggeagentens egne.*
   - «[kopi fra siden: .sorteringen label.valgbrikke:has(input:checked)] sorter lista» *byggeagentens egne.*
   - «[kopi fra siden: .omsetningsfilter label.valgbrikke:nth-of-type(2)] viser bare aksjene grensene i sjekkene er satt for. [kopi fra siden: .omsetningsfilter label.valgbrikke:nth-of-type(1)] viser alle, og alle kan følges.» *forslag fra spørsmål 35.*
   - «Høyst 18 i alt, fordi gratisversjonen av kursdataene gir 20 kall om dagen. I demoen kan du velge blant noen få oppdiktede selskaper.» *byggeagentens egne.*
-- **Steg 28 (demoen), «Følg en aksje med ett trykk»** (`src/omvisning.py` 1124):
+- **Steg 28 (demoen), «Følg en aksje med ett trykk»** (`src/omvisning.py` 1122):
   - «Alle demoselskapene i lista kan følges, også de som handles lite. Lista viser dem med mest omsatt først.» *gruppens, med byggeagentens ord i resten.*
   - «Til høyre på hver rad» *gruppens ordrett.*
   - «[kopi fra siden: #foelgbare td.valg a.knapp] legger aksjen til» *gruppens ordrett.*
@@ -1596,28 +1596,28 @@ i samme setning, så `tests/test_raadordene_9_12.py` stopper den ikke
   - «ikke målt ennå måles når appen har kall til overs. Kan følges likevel, og merkes «Utenfor målingen» når den følges.» *byggeagentens egne.*
   - «Etter et trykk på «Følg»» *gruppens ordrett.*
   - «Venter på henting → demoen henter ikke, så den blir stående» *byggeagentens egne.*
-- **Steg 29 (demoen), «Innstillinger»** (`src/omvisning.py` 1188):
+- **Steg 29 (demoen), «Innstillinger»** (`src/omvisning.py` 1186):
   - «? Vis hjelp: viser ? og knappen Omvisning» *byggeagentens egne.*
   - «[kopi fra siden: #ki-valget button.innstillingsbryter] KI-tekst: av eller på» *byggeagentens egne.*
   - «[kopi fra siden: #notater-valget button.innstillingsbryter] Notater: av eller på» *byggeagentens egne.*
   - «Valgene huskes på maskinen til demoen startes på nytt. Omvisningen finner du igjen under «Omvisning» øverst.» *byggeagentens egne.*
-- **Steg 22 (demoen), «Børsometeret: hele lista som et kart»** (`src/omvisning.py` 950):
+- **Steg 22 (demoen), «Børsometeret: hele lista som et kart»** (`src/omvisning.py` 948):
   - «Hele lista på ett blikk. Hvilke bransjer steg, og hvilke falt? Det står over hver bransje.» *byggeagentens egne.*
   - «under: én rute per aksje, samlet etter bransje» *gruppens ordrett.*
   - «Mål mot børsen: slo aksjene hovedindeksen?» *byggeagentens egne.*
   - «Slik leser du børsometeret: fargene, rammene og størrelsen. Neste steg viser dem på kartet.» *gruppens, med byggeagentens ord i resten.*
-- **Steg 23 (demoen), «Bransjene: én rute per aksje»** (`src/omvisning.py` 969):
+- **Steg 23 (demoen), «Bransjene: én rute per aksje»** (`src/omvisning.py` 967):
   - «opp 2 % + opp 0,5 % + under ±0,5 % ned 0,5 % + ned 2 % + Fargen» *byggeagentens egne.*
   - «Størrelsen mer handel enn vanlig gir større rute» *byggeagentens egne.*
   - «2 av 3 3 av 3 Rammen» *byggeagentens egne.*
   - «For en periode er alle like store.» *byggeagentens egne.*
   - «Trykk på en rute, for eksempel , for å gå rett til aksjesiden.» *byggeagentens egne.*
-- **Steg 24 (demoen), «Se tallene som tabell»** (`src/omvisning.py` 1026):
+- **Steg 24 (demoen), «Se tallene som tabell»** (`src/omvisning.py` 1024):
   - «Tallene bak kartet, samlet etter bransje.» *byggeagentens egne.*
   - «[tekst fra siden: table.boersometertabell tbody td.tall:nth-child(3):has(.volumord)] volum mot vanlig: lavt, vanlig eller høyt. 1,00 er som vanlig, over 1,5 kan Interesse slå ut» *byggeagentens egne.*
   - «gul strek: aksjen skilte seg ut» *byggeagentens egne.*
   - «[kopi fra siden: details.tallene > summary] trykk igjen for å lukke» *byggeagentens egne.*
-- **Steg 1 (den ekte), «Velkommen til OSE Signal»** (`src/omvisning.py` 420):
+- **Steg 1 (den ekte), «Velkommen til OSE Signal»** (`src/omvisning.py` 418):
   - «Hvilke aksjer på Oslo Børs skilte seg ut siste børsdag – og hvorfor?» *byggeagentens egne.*
   - «Hver børsdag sjekker appen tre ting:» *byggeagentens egne.*
   - «T +1 Trend Hvilken vei kursen har gått over tid» *byggeagentens egne.*
@@ -1627,7 +1627,7 @@ i samme setning, så `tests/test_raadordene_9_12.py` stopper den ikke
   - «T -1 B -1 I -1 3 av 3 Alt rødt: ned på alle tre» *byggeagentens egne.*
   - «Jo flere som slår ut, jo mer har endret seg. Signalet sier hva som har skjedd – ikke hva du bør kjøpe eller selge.» *byggeagentens egne.*
   - «Kursene kommer fra EODHD, en tjeneste for børsdata. Gratisversjonen gir 20 kall om dagen: 18 aksjer, 1 til hovedindeksen og 1 i reserve. Du velger blant aksjene på Oslo Børs. KI kan forklare signalet med ord.» *byggeagentens egne.*
-- **Steg 16 (den ekte), «Signalet forklart, med og uten KI»** (`src/omvisning.py` 792):
+- **Steg 16 (den ekte), «Signalet forklart, med og uten KI»** (`src/omvisning.py` 790):
   - «Uten KI øverst: appen selv, etter reglene. Står alltid.» *byggeagentens egne.*
   - «Med KI Laget av KI under: en språkmodell forklarer de tre sjekkene med vanlige ord» *byggeagentens egne.*
   - «Slik holdes KI i sjakk:» *byggeagentens egne.*
@@ -1635,29 +1635,29 @@ i samme setning, så `tests/test_raadordene_9_12.py` stopper den ikke
   - «2 hvert tall sjekkes, og er merket med prikket strek» *byggeagentens egne.*
   - «3 stemmer et tall ikke, eller står det «kjøp» eller «selg», vises ikke teksten» *byggeagentens egne.*
   - «[kopi fra siden: #ki-teksten form.ki-bryter] slå KI av og på her eller under Innstillinger. Signalet blir det samme.» *byggeagentens egne.*
-- **Steg 18 (den ekte), «Vil du vite hva som skjer i selskapet?»** (`src/omvisning.py` 865):
+- **Steg 18 (den ekte), «Vil du vite hva som skjer i selskapet?»** (`src/omvisning.py` 863):
   - «Signalet bygger bare på kurs og volum. Nyheter, rapporter og planer finner du hos selskapet selv.» *byggeagentens egne.*
   - «[kopi fra siden: .investorboble a] selskapets egne sider med årsrapporter, kvartalstall og presentasjoner» *byggeagentens egne.*
   - «↗ betyr at selskapets egen side åpnes i et nytt vindu. Appen henter ingenting derfra.» *byggeagentens egne.*
-- **Steg 20 (den ekte), «Notatene: skriv ned hva du tenker»** (`src/omvisning.py` 895):
+- **Steg 20 (den ekte), «Notatene: skriv ned hva du tenker»** (`src/omvisning.py` 893):
   - «Kom tilbake senere, så ser du hva som skjedde etterpå.» *byggeagentens egne.*
   - «[kopi fra siden: .notatknapper button:not([name])] lagrer teksten med dato og signal for dagen siden viser» *byggeagentens egne.*
   - «[kopi fra siden: .notatknapper button[name="foelg"]] lagrer og setter stjerne i Min liste» *byggeagentens egne.*
   - «[kopi fra siden: form.legg-til button] ny linje med dato i samme kort» *byggeagentens egne.*
   - «Ett kort per aksje. Slett fjerner hele kortet. Notatene lagres bare på denne maskinen.» *gruppens, med byggeagentens ord i resten.*
-- **Steg 25 (den ekte), «Min liste: bare aksjene med gul stjerne»** (`src/omvisning.py` 1046):
+- **Steg 25 (den ekte), «Min liste: bare aksjene med gul stjerne»** (`src/omvisning.py` 1044):
   - «[kopi fra siden: nav.visvalg a.visknapp:nth-of-type(1)] alle aksjene appen følger» *byggeagentens egne.*
   - «[kopi fra siden: nav.visvalg a.visknapp:nth-of-type(2)] bare aksjene med gul stjerne ★» *byggeagentens egne.*
   - «[kopi fra siden: #aksjene button.stjerneknapp.merket] i Min liste: trykk for å ta den ut» *gruppens ordrett.*
   - «[kopi fra siden: #aksjene button.stjerneknapp:not(.merket)] ikke i Min liste: trykk for å ta den inn» *gruppens ordrett.*
   - «Min liste lagres på denne maskinen.» *gruppens ordrett.*
-- **Steg 27 (den ekte), «Følg flere aksjer»** (`src/omvisning.py` 1087):
+- **Steg 27 (den ekte), «Følg flere aksjer»** (`src/omvisning.py` 1085):
   - «Søk navn eller ticker» *byggeagentens egne.*
   - «[kopi fra siden: .bransjefilter label.valgbrikke:not(.tom)] [kopi fra siden: .omsetningsfilter label.valgbrikke:nth-of-type(2)] filtrer på bransje og omsetning» *byggeagentens egne.*
   - «[kopi fra siden: .sorteringen label.valgbrikke:has(input:checked)] sorter lista» *byggeagentens egne.*
   - «[kopi fra siden: .omsetningsfilter label.valgbrikke:nth-of-type(2)] viser bare aksjene grensene i sjekkene er satt for. [kopi fra siden: .omsetningsfilter label.valgbrikke:nth-of-type(1)] viser alle, og alle kan følges.» *forslag fra spørsmål 35.*
   - «Høyst 18 i alt, fordi gratisversjonen av kursdataene gir 20 kall om dagen. Du kan velge blant nesten alle aksjene på Oslo Børs.» *gruppens, med byggeagentens ord i resten.*
-- **Steg 28 (den ekte), «Følg en aksje med ett trykk»** (`src/omvisning.py` 1124):
+- **Steg 28 (den ekte), «Følg en aksje med ett trykk»** (`src/omvisning.py` 1122):
   - «Alle aksjene i lista kan følges, også de som handles lite. Lista viser dem med mest omsatt først.» *forslag fra spørsmål 34.*
   - «Til høyre på hver rad» *gruppens ordrett.*
   - «[kopi fra siden: #foelgbare td.valg a.knapp] legger aksjen til» *gruppens ordrett.*
@@ -1666,7 +1666,7 @@ i samme setning, så `tests/test_raadordene_9_12.py` stopper den ikke
   - «ikke målt ennå måles når appen har kall til overs. Kan følges likevel, og merkes «Utenfor målingen» når den følges.» *byggeagentens egne.*
   - «Etter et trykk på «Følg»» *gruppens ordrett.*
   - «Venter på henting → med fra neste henting» *gruppens ordrett.*
-- **Steg 29 (den ekte), «Innstillinger»** (`src/omvisning.py` 1188):
+- **Steg 29 (den ekte), «Innstillinger»** (`src/omvisning.py` 1186):
   - «? Vis hjelp: viser ? og knappen Omvisning» *byggeagentens egne.*
   - «[kopi fra siden: #ki-valget button.innstillingsbryter] KI-tekst: av eller på» *byggeagentens egne.*
   - «[kopi fra siden: #notater-valget button.innstillingsbryter] Notater: av eller på» *byggeagentens egne.*
