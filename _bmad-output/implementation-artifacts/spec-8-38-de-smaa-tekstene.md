@@ -1803,6 +1803,36 @@ står ordrett i lista over.
   nesten det samme. Byggingen har ikke endret mer enn svaret sier; gruppen
   ser setningen her.
 
+### PRD-sjekken, punkt 3 og 4 (gruppens svar 10.12 kl. 13:15, steg 2)
+
+- **Punkt 3, «Eksempeltall» (FR-411, NFR-08).** Sjekket mot koden på #211 og
+  #212: ordet står ikke på hver demoside etter 8.38. Demostripa i
+  `_ramme.html` sier `EKSEMPELTALL_MERKE`, «Demoversjon: oppdiktede selskaper
+  og kurser.» (`src/app.py` 530, spørsmål 15 og AK16), og ordet står bare som
+  merket ved notatene i demoen (`_notat.html` 44). Appen gjør det spørsmål 15
+  avgjorde, så PRD-en er rettet, ikke appen: FR-411 (to setninger) og NFR-08
+  i `prd.md` sier nå demostripa, med en datert linje i `prd-endringslogg.md`
+  med de gamle setningene, i #211 (`a1a15b28`). Linja 09.12 i
+  endringsloggen sa at kravtekstene ikke sier ordlyden; FR-411 og NFR-08
+  gjorde det. `TestPrdSjekken` i `test_de_smaa_tekstene_8_38.py` prøver
+  stripa på åtte demosider, at den ekte versjonen ikke har den, og PRD-en;
+  testen for PRD-en feilet mot PRD-en fra før. FR-207 (`prd.md` 907)
+  sier også at oppdiktede eks.datoer i demoen er merket «Eksempeltall». Den
+  er ikke endret: punktet gjelder FR-411 og NFR-08, og FR-207 er merket «Ikke
+  i v1».
+- **Punkt 4, webserveren og modellen (NFR-02, NFR-04).** Sjekket på #211 og
+  #212: rettingen for S1 er inne (`src/boerslista.py`; `hjelpetekster.py`
+  importerer `boerslista_dato` derfra, ikke fra `omsetning.py`), og
+  `test_webserveren_importerer_ingen_modell_heller_ikke_under_en_forespoersel`
+  i `tests/test_ki_visning.py` ber om `/innstillinger`, som viser hjelpen
+  (`hjelp-innstillinger`), og krever at verken `fetch_prices`, `omsetning`
+  eller en `ki_`-modul utenom `ki_visning`, `ki_oppsett` og `ki_formene` er
+  lastet. Prøvd 10.12 med koden i testen: med `hjelpetekster.py` fra
+  `434cad59` (før S1) laster forespørselen mot `/innstillinger`
+  `fetch_prices`, `omsetning` og elleve `ki_`-moduler, blant dem `ki_modell`;
+  uten forespørselen lastes ingen (`/aksje/EQNR` gir 404 i testbasen). Testen
+  har alt forespørselen, så den er ikke endret.
+
 ## Det som ikke er slått opp
 
 - Svarene 05.12 kl. 22:50 og 23:03 og vedtakene 05.12 kl. 23:19 (forslag A) og
