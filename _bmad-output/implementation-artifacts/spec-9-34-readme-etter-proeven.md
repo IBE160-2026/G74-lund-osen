@@ -2,7 +2,7 @@
 title: 'Story 9.34: README-en etter prøven 07.12'
 type: 'chore'
 created: '2026-12-09'
-updated: '2026-12-10T04:28'
+updated: '2026-12-10T12:18'
 status: 'in-review'
 route: 'dispatch'
 baseline_commit: 'f19f92d4'
@@ -118,14 +118,20 @@ Fire roller på Opus leste head `f56cbd1f` med git, uten å kjøre noe. Ingen fa
 
 ### Til gruppen (middels, regel 25), åpne
 
+*Lagt til 10.12: besvart av gruppen 10.12 kl. 11:40, alle etter rådets anbefaling. Svarene står ved hvert punkt, og de er bygget.*
+
 - **T1 (BL1 + ECH1):** «Språkmodellen er klar, og teksten kommer ved neste henting.» lover tekst for en dag som ikke kan få den, fordi KI-tekst bare kan lages for inneværende børsdag (AD-7). Startes appen på dagtid, er siste dag i basen forrige børsdag.
   - *Forslag:* teksten står bare når siste dag er inneværende børsdag. Ellers står: «Språkmodellen er klar. KI-teksten lages fra neste henting etter kl. 22, ikke for denne dagen.»
+  - *Svar 10.12 kl. 11:40 (gruppen, rådet anbefalte det):* som foreslått. Bygget i `40ca07c9`: `kan_faa_teksten()` i `src/app.py` sammenligner med inneværende børsdag, som `skrivbar()` i `ki_tekst.py`, på aksjesiden og ved «Børsdagen kort fortalt». `test_modellen_er_klar_men_dagen_er_ikke_innevaerende` og `test_merket_naar_dagen_ikke_er_innevaerende` (søndag etter fredagen, mandag på dagtid, 31.12) feilet mot koden fra før. Hjelpen sier det i `c29b1ed9`.
 - **T2 (BL2 + AKF1 + ECH4):** i `docs/installasjon.md` står ZIP-setningen foran «Der stopper vinduet …», så «Der» peker på ZIP-kopien.
   - *Forslag:* «I en klon stopper vinduet …», og den doble setningen om «Download ZIP» tas bort.
+  - *Svar 10.12 kl. 11:40 (gruppen, rådet anbefalte det):* som foreslått. Bygget i `a09be45d`, med `test_installasjonen_sier_hvor_vinduet_stopper_og_hva_mac_bruker`.
 - **T3 (ECH2):** merket viser det vinduet så ved start, ikke det hentingen fant, for eksempel når Ollama ikke svarer om kvelden eller nøkkelen ikke kan sendes.
   - *Forslag:* hentingen eier merket. Den sletter det når teksten ikke kan lages på grunn av modellen eller nøkkelen, og skriver det når rader er skrevet. Delen om `OSE_KI_TJENESTE=av` er bygget som BL6.
+  - *Svar 10.12 kl. 11:40 (gruppen, rådet anbefalte det):* som foreslått. Bygget i `c29b1ed9`: `merk_klar()` i `src/ki_tekst.py`, kalt med `merke=modellmerket(base_sti)` fra de fire stedene i `fetch_prices.py`. Merket skrives når modellen har gitt tekst, også en tekst kontrollen stoppet. Det slettes når sjekken sier at modellen eller nøkkelen ikke er klar, når modellen feilet for alle radene som ble skrevet, og uten modell. Ble ingen rader skrevet, står det. Demoen sender ikke med merket. De ti testene i `TestMerketForModellen` feilet mot koden fra før. Det dekker også ECH3: hentes modellen for hånd eller på Mac, skrives merket etter første tekst.
 - **T4 (ECH6, lav, men gruppens tekst):** avsnittet «Den ekte versjonen» sier at vinduet tilbyr Gemma. Det gjør det bare på Windows.
   - *Forslag:* teksten står, og installasjonen sier hva Mac bruker. Alternativet er «på Windows» i setningen.
+  - *Svar 10.12 kl. 11:40 (gruppen, rådet anbefalte det):* «på Windows» settes inn i gruppens setning i «Den ekte versjonen», så den stemmer på Mac, og installasjonen sier hva Mac bruker. Bygget i `a09be45d`: «som vinduet på Windows tilbyr å hente», og et avsnitt «**På Mac** spør ikke vinduet om KI-teksten.» i «Den lokale modellen for KI-teksten».
 
 ### Lave, bygget etter den stående regelen 08.12 kl. 21:43
 
@@ -151,8 +157,11 @@ Commitene er `de18336a` (BL6 og TH3), `e12abd0d` (BL8), `f52aa06c` (hjelpen og T
 ### Ikke bygget, fordi forslaget endrer gruppens ord eller går mot et svar
 
 - **Spørsmål A, BL7:** «Med Docker Desktop: [steg 1–4]» stopper før demoen startes. Steg 5–7 står i pila «Demoen». Teksten er gruppens. *Spørsmål:* «steg 1–7», lenken til `#demoen` tilbake, eller som det står?
+  - *Svar 10.12 kl. 11:40 (gruppen, rådet anbefalte det):* «**Med Docker Desktop:** [steg 1–4](docs/installasjon.md#med-docker-desktop), så [demoen](docs/installasjon.md#demoen).» Bygget i `a09be45d`, med de tre testene som holder linja.
 - **Spørsmål B, TH5:** setningen om at appen har fått rikere KI-tekster og en ny omvisning etter brukertestene, står ikke noe annet sted. *Spørsmål:* står den ute, eller skal den inn under «Prosessen og KI-bruken»?
+  - *Svar 10.12 kl. 11:40 (gruppen, rådet anbefalte det):* setningen står ute. Ingenting er endret.
 - **BL9:** de to første delene går mot svarene, og den tredje er T4.
   - ZIP-steget i linja «Ekte kurser» står etter svaret kl. 21:20, steg 2: «og i delen om den ekte versjonen».
   - «Feiler «Hent Gemma», prøv en gang til.» er gruppens ord, og svaret kl. 22:47 sier at setningen står.
+  - *Lagt til 10.12:* linja «Ekte kurser» sier fortsatt «Første gang tilbyr den også å hente Gemma», uten «på Windows». Svaret på T4 gjaldt avsnittet «Den ekte versjonen», så linja er ikke endret. Den legges fram med de andre ordene under.
 - **Ordene vinduet har valgt selv:** AKF lister ti steder der ordene ikke er gruppens, for eksempel «(høyst N sekunder)» i linja mens vinduet venter, og innholdet i merket. De står i `9-34-AKF.md` i scratchpad og legges fram med T1–T4.
