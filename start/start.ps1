@@ -272,13 +272,16 @@ if ($Versjon -eq 'demo') {
     $linjer = @(Get-Content -LiteralPath '.env' -Encoding UTF8)
     $harNoekkel = @($linjer | Where-Object { $_ -match '^EODHD_API_KEY=\S' }).Count -gt 0
     if (-not $harNoekkel) {
-        Write-Host 'Første gang trenger den ekte versjonen en nøkkel fra EODHD. Registreringssiden åpnes nå.'
+        # Story 9.34 (gruppens svar 09.12 kl. 21:08, steg 2): tre nummererte linjer.
+        Write-Host 'Første gang trenger den ekte versjonen en nøkkel fra EODHD.'
         # Forprøven 24.10 (funn 1–3): hvor nøkkelen står, og hvordan den limes inn.
         # BH10 i 2.16 (story 8.20a): også en konto fra før, som README-en (U75).
-        Write-Host 'Lag en gratis konto. Har du en konto hos EODHD fra før, logger du inn. Nøkkelen står som «API token» under «Dashboard» hos EODHD, med kopiknappen til høyre.'
-        Write-Host 'Lim den inn her med Ctrl+V eller et høyreklikk. Den vises som stjerner.'
+        Write-Host '1. Lag en gratis konto (siden åpnes nå). Har du en konto hos EODHD fra før, logger du inn.'
+        Write-Host '2. Kopier «API token» under «Dashboard», med kopiknappen til høyre.'
+        Write-Host '3. Lim den inn her med høyreklikk eller Ctrl+V, og trykk Enter. Den vises som stjerner.'
         if ($env:OSE_START_UTEN_NETTLESER -ne '1') { Start-Process 'https://eodhd.com/register' }
-        $sikker = Read-Host 'Lim inn nøkkelen og trykk Enter' -AsSecureString
+        # Gjennomgangen av 9.34, BL8: linje 3 sier alt, så spørsmålet er bare ordet.
+        $sikker = Read-Host 'Nøkkelen' -AsSecureString
         $peker = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($sikker)
         try {
             # Uten mellomrom og linjeskift, som i start.sh (gjennomgangen, BH7).

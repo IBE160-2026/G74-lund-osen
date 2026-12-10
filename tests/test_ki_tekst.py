@@ -543,6 +543,89 @@ class TestForhaandssjekken:
         assert modell.sjekker == 1 and modell.kall == 16  # Story 10.6: og ett kall for teksten om dagen.
 
 
+class TestMerketForModellen:
+    """Gruppens svar 10.12 kl. 11:40 (T3 i gjennomgangen av 9.34): hentingen
+    eier data/ki-modell-klar, som siden leser. Merket ligger ved siden av db/,
+    her i tmp_path. Hver test ville feilet hvis hentingen lot merket være."""
+
+    @staticmethod
+    def merket(base):
+        merket = base.parent.parent / "ki-modell-klar"
+        assert merket == ki_tekst.modellmerket(base)
+        return merket
+
+    @staticmethod
+    def med_merket(base):
+        merket = TestMerketForModellen.merket(base)
+        merket.parent.mkdir(parents=True, exist_ok=True)
+        merket.write_text("Modellen er klar. KI-teksten lages ved neste henting.\n", encoding="utf-8")
+        return merket
+
+    @pytest.mark.parametrize(
+        "grunn",
+        [
+            "Ollama svarer ikke (kjører den?)",
+            "modellen gemma4:e4b er ikke hentet (ollama pull gemma4:e4b)",
+            "OSE_KI_GEMINI_NOKKEL mangler",
+        ],
+    )
+    def test_slettes_naar_modellen_eller_noekkelen_ikke_er_klar(self, stier, grunn):
+        raa, base = stier
+        merket = self.med_merket(base)
+        kjoer(raa, base, SjekketModell(grunn))
+        assert not merket.exists()
+
+    def test_skrives_naar_modellen_ga_tekst(self, stier):
+        """Også uten merket fra vinduet, for eksempel når modellen er hentet
+        for hånd eller på Mac (ECH3)."""
+        raa, base = stier
+        kjoer(raa, base, SjekketModell(None))
+        assert self.merket(base).read_text(encoding="utf-8") == "Modellen ga KI-tekst for børsdagen 2026-09-22.\n"
+
+    def test_slettes_naar_modellen_feilet_for_alle(self, stier):
+        raa, base = stier
+        merket = self.med_merket(base)
+        kjoer(raa, base, SjekketModell(None, feil=ModellFeilet("tidsavbrudd etter 180 s")))
+        assert all(r.modellen_feilet for r in radene(base).values())
+        assert not merket.exists()
+
+    def test_slettes_uten_modell(self, stier):
+        """OSE_KI_TJENESTE=av, eller en verdi hentingen ikke kan bruke."""
+        raa, base = stier
+        merket = self.med_merket(base)
+        kjoer(raa, base, None)
+        assert not merket.exists()
+
+    @pytest.mark.parametrize("fra_foer", [True, False])
+    def test_staar_naar_ingen_rader_mangler(self, stier, fra_foer):
+        """Samme kveld igjen: ingen rader skrives, modellen sjekkes ikke, og
+        merket står som det var."""
+        raa, base = stier
+        kjoer(raa, base, FalskModell())
+        merket = self.merket(base)
+        if fra_foer:
+            merket.write_text("fra vinduet\n", encoding="utf-8")
+        else:
+            merket.unlink()
+        kjoer(raa, base, SjekketModell("skal ikke brukes"))
+        assert merket.exists() == fra_foer
+
+    def test_demoen_roerer_ikke_merket(self, stier):
+        """Uten merke, som demo_ki.py kaller, skrives ingen fil."""
+        raa, base = stier
+        kjoer(raa, base, None)
+        lag_ki_tekster(base, TIRSDAG, lambda: OEYEBLIKK, FalskModell(), lambda _: None)
+        assert not self.merket(base).exists()
+
+    def test_en_feil_med_merket_stopper_ikke_hentingen(self, stier):
+        """NFR-04: merket er en mappe her, så det kan ikke skrives."""
+        raa, base = stier
+        self.merket(base).mkdir(parents=True)
+        kode, _, ut = kjoer(raa, base, FalskModell())
+        assert kode == 0 and "15 besto kontrollen" in ut
+        assert "KI-teksten: ki-modell-klar kunne ikke skrives (" in ut
+
+
 class TestSjekkenEtterGjennomgangen:
     """Gjennomgangen av svar c."""
 

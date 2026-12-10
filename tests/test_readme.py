@@ -33,7 +33,11 @@ def test_readme_sier_hva_man_gjoer_med_en_konto_fra_foer():
         linje for linje in tekst.splitlines() if linje.startswith("Den ekte versjonen spør etter nøkkelen")
     )
     assert KONTO_FRA_FOER in steg_5
-    assert KONTO_FRA_FOER in noekkelen
+    # Story 9.34 (gruppens svar 09.12 kl. 21:08, steg 2): avsnittet følger
+    # vinduet i tre steg. Kontoen fra før står i steg 1, og «API token» under
+    # «Dashboard» i steg 2.
+    assert "1. Lag en gratis konto" in noekkelen and "Har du en konto hos EODHD fra før, logger du inn." in noekkelen
+    assert "2. Kopier «API token» under «Dashboard»" in noekkelen
 
 
 def test_hver_lenke_i_readme_peker_paa_noe_som_finnes():

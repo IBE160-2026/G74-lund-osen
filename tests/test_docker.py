@@ -2019,7 +2019,12 @@ HOEYDE_PAA_AKSJESIDEN = 2258
 # Rettingene etter gjennomgangen av 8.41: app.py, historikk.py, _perioder.html og en kommentar i stil.css.
 # Avtrykkene er regnet ut på nytt 08.12, uten nye bilder.
 # Story 8.37c: regnet ut på nytt 08.12 og 09.12, uten nye bilder (se AVTRYKK_BAK_BILDET).
-AVTRYKK_BAK_AKSJESIDEN = "a4437c3404661b95b9e432ed53cd8a41ae660fdaa0be840ca98c442ab1201c57"
+# Story 9.34: src/app.py og src/ki_visning.py (KI-delen når modellen er klar), regnet ut på nytt 09.12
+# (gjennomgangen, TH6: i commiten for navnet, ikke i commiten for koden), og app.py igjen 10.12 for
+# OSE_KI_TJENESTE=av (BL6). Uten nye bilder: demoen viser ikke den nye linja.
+# T1 (gruppens svar 10.12 kl. 11:40): app.py og ki_visning.py, linja for en dag som ikke kan få
+# teksten. Var bc326c6d.... Uten nye bilder.
+AVTRYKK_BAK_AKSJESIDEN = "c58787ad48ec8864f7d5c40939d14baa53d3852426751f6ee072998ee0da6598"
 SLIK_TAS_AKSJESIDEN = (
     "Aksjesiden er endret, så bildet av den viser noe annet enn demoen. Ta "
     f"{AKSJESIDEBILDET} på nytt med fremgangsmåten i spesifikasjonen 3.3b, mot /aksje/BRFE: "
@@ -2461,27 +2466,29 @@ BILDENE_PAA_MOBIL = (
 # Story 8.37c: regnet ut på nytt 08.12 og 09.12, også for PR 2, uten nye bilder; det gjelder også
 # Innstillinger, «Følg en aksje», børsometeret og Min liste. vis-meg-rundt-demo.png viser
 # den gamle omvisningen og tas på nytt når gruppen har godkjent den nye (spørsmål 25).
+# Story 9.34: src/app.py og src/ki_visning.py, regnet ut på nytt 09.12 og 10.12 som
+# AVTRYKK_BAK_AKSJESIDEN, uten nye bilder, og igjen 10.12 for T1.
 AVTRYKK_BAK_DE_NYE_BILDENE = {
-    "docs/appen/folg-en-aksje-demo.png": "4e8ba91f39952dfe3b1a84534c57bd1fe13afd1e9972155449591a4ffd250a80",
+    "docs/appen/folg-en-aksje-demo.png": "af7f45921847508954a0315da831e7c26129f5165155d9fe9ae3f17921efaa3c",
     TOPPEN_AV_OVERSIKTEN: "85e1e208705fba431634ddaba266f4a391c7a09eb4e0528186d43c8cfe1a559f",
-    "docs/appen/boersometeret-demo.png": "3fe16e1ec99d8eccea86bebdc5b0819d7a600a736571b6e9e13b6a47054f63af",
-    "docs/appen/min-liste-demo.png": "53005f1669aa87f813945d0e38a79f8877042bed7f7d486ad191d812abe8c4f1",
+    "docs/appen/boersometeret-demo.png": "4c08f7ca1e8526389a4443fe2f921b28b63583da54017a489a47dfc5e019ebec",
+    "docs/appen/min-liste-demo.png": "554228ff9590e2a35b35423e477a3e97c12aed4dfc03bf14700da5e49b6830aa",
     "docs/appen/mobil/oversikten-390-demo.png": "85e1e208705fba431634ddaba266f4a391c7a09eb4e0528186d43c8cfe1a559f",
-    "docs/appen/mobil/boersometeret-390-demo.png": "3fe16e1ec99d8eccea86bebdc5b0819d7a600a736571b6e9e13b6a47054f63af",
-    "docs/appen/din-egen-liste-demo.png": "53005f1669aa87f813945d0e38a79f8877042bed7f7d486ad191d812abe8c4f1",
-    "docs/appen/investorsiden-brfe-demo.png": "e2485cffd97336fbde0143690dd20975354d3bff52b4b133064e3ed7fcd8d6c5",
-    "docs/appen/mobil/investorsiden-brfe-390-demo.png": "e2485cffd97336fbde0143690dd20975354d3bff52b4b133064e3ed7fcd8d6c5",
-    "docs/appen/mobil/folg-en-aksje-390-demo.png": "4e8ba91f39952dfe3b1a84534c57bd1fe13afd1e9972155449591a4ffd250a80",
-    "docs/appen/mobil/notatene-brfe-390-demo.png": "a4437c3404661b95b9e432ed53cd8a41ae660fdaa0be840ca98c442ab1201c57",
-    "docs/appen/notatene-brfe-demo.png": "a4437c3404661b95b9e432ed53cd8a41ae660fdaa0be840ca98c442ab1201c57",
-    "docs/appen/notatene-min-liste-demo.png": "53005f1669aa87f813945d0e38a79f8877042bed7f7d486ad191d812abe8c4f1",
-    "docs/appen/innstillinger-demo.png": "643b121b55a10edee3055e2ca4f509b003a0d1bfed458715b93db4afa52b762b",
+    "docs/appen/mobil/boersometeret-390-demo.png": "4c08f7ca1e8526389a4443fe2f921b28b63583da54017a489a47dfc5e019ebec",
+    "docs/appen/din-egen-liste-demo.png": "554228ff9590e2a35b35423e477a3e97c12aed4dfc03bf14700da5e49b6830aa",
+    "docs/appen/investorsiden-brfe-demo.png": "a5e67c03b0b95a3ad61f94a0fbcb3f4b72d76af2e24f1013cce04a25697ff28c",
+    "docs/appen/mobil/investorsiden-brfe-390-demo.png": "a5e67c03b0b95a3ad61f94a0fbcb3f4b72d76af2e24f1013cce04a25697ff28c",
+    "docs/appen/mobil/folg-en-aksje-390-demo.png": "af7f45921847508954a0315da831e7c26129f5165155d9fe9ae3f17921efaa3c",
+    "docs/appen/mobil/notatene-brfe-390-demo.png": "c58787ad48ec8864f7d5c40939d14baa53d3852426751f6ee072998ee0da6598",
+    "docs/appen/notatene-brfe-demo.png": "c58787ad48ec8864f7d5c40939d14baa53d3852426751f6ee072998ee0da6598",
+    "docs/appen/notatene-min-liste-demo.png": "554228ff9590e2a35b35423e477a3e97c12aed4dfc03bf14700da5e49b6830aa",
+    "docs/appen/innstillinger-demo.png": "d849a461873a16361da6ebfac7dc3024b257c80d67a0781c3d19ad9baf5023e7",
     # Story 3.3k: de to nye bildene.
-    "docs/appen/notatpanelet-demo.png": "53005f1669aa87f813945d0e38a79f8877042bed7f7d486ad191d812abe8c4f1",
-    "docs/appen/vis-meg-rundt-demo.png": "53005f1669aa87f813945d0e38a79f8877042bed7f7d486ad191d812abe8c4f1",
+    "docs/appen/notatpanelet-demo.png": "554228ff9590e2a35b35423e477a3e97c12aed4dfc03bf14700da5e49b6830aa",
+    "docs/appen/vis-meg-rundt-demo.png": "554228ff9590e2a35b35423e477a3e97c12aed4dfc03bf14700da5e49b6830aa",
     # Story 9.21 (gruppens svar 17.11 kl. 22:18): de to nye bildene.
-    "docs/appen/signalet-dag-for-dag-demo.png": "a4437c3404661b95b9e432ed53cd8a41ae660fdaa0be840ca98c442ab1201c57",
-    "docs/appen/slett-notatet-demo.png": "88830cd9a54686fa55edb43a5e3a4009f1689febece5c692e8fefe98e8b4f53a",
+    "docs/appen/signalet-dag-for-dag-demo.png": "c58787ad48ec8864f7d5c40939d14baa53d3852426751f6ee072998ee0da6598",
+    "docs/appen/slett-notatet-demo.png": "3abdb169184ada9844946daf46016b2915389ec4b4af43e26ba1bb1e27f3dc9b",
 }
 SLIK_TAS_DE_NYE_BILDENE = (
     "Siden bak {bildet} er endret, så bildet viser noe annet enn demoen. Ta det på nytt som "
@@ -2691,6 +2698,10 @@ class TestBildeneAvAppen:
         tekst = README.read_text(encoding="utf-8")
         beskrivelse = next(a for a in tekst.split("\n\n") if a.startswith("OSE Signal viser"))
         etter = tekst.split(beskrivelse + "\n\n", 1)[1]
+        # Story 9.34 (gruppens egne ord 09.12 kl. 21:56): avsnittet om navnet står
+        # rett under beskrivelsen, før «Innhold».
+        assert etter.startswith(NAVNET + "\n\n"), etter[:120]
+        etter = etter.split("\n\n", 1)[1]
         # Story 9.31 (gruppens svar 03.12 kl. 21:57 og 21:59): «Innhold» og «Til faglærer» står rett
         # under beskrivelsen. Så kommer toppen av oversikten, linja med lenken til
         # bildesiden, linja om bildene ved 390 px, og tabellen bak en knapp. Ville feilet
@@ -2699,7 +2710,9 @@ class TestBildeneAvAppen:
         assert etter.startswith("**Innhold:** "), etter[:80]
         etter = etter.split("\n\n", 1)[1]
         assert etter.startswith("Til faglærer:\n"), etter[:80]
-        etter = etter.split("\n\n", 1)[1]
+        # Story 9.34 (gruppens svar 09.12 kl. 20:50): «Til faglærer» har fire avsnitt og
+        # lista, så delen går til bildet av toppen.
+        etter = "![" + etter.split("\n\n![", 1)[1]
         toppen, etter = etter.split("\n\n", 1)
         alt, sti, under = re.fullmatch(r"!\[([^\]]*)\]\(([^)]+)\)\n(.*)", toppen).groups()
         assert sti == TOPPEN_AV_OVERSIKTEN and (ROT / sti).is_file(), sti
@@ -2958,6 +2971,7 @@ DOBBELTKLIKK_ANKER = "enklest-dobbeltklikk-uten-docker"
 TIL_FAGLAERER_LENKENE = (
     "#enklest-dobbeltklikk-uten-docker",
     "docs/installasjon.md#med-docker-desktop",
+    # Gruppens svar 10.12 kl. 11:40 (spørsmål A): lenken til demoen etter steg 1–4.
     "docs/installasjon.md#demoen",
     "#den-ekte-versjonen",
     "#tester",
@@ -3997,10 +4011,21 @@ class TestReadmeForNybegynnere:
         assert avsnitt[-5] == MOBILLINJEN, avsnitt[-5]
         assert avsnitt[-6] == BILDELINJEN, avsnitt[-6]
         assert avsnitt[-7].startswith("![Toppen av oversikten i demoen"), avsnitt[-7]
-        assert avsnitt[-8].startswith("Til faglærer:"), avsnitt[-8]
-        assert SKJERMBILDET not in avsnitt[-8]
-        assert avsnitt[-9].startswith("**Innhold:** "), avsnitt[-9]
-        assert avsnitt[-10].startswith("OSE Signal viser"), avsnitt[-10]
+        # Story 9.34 (gruppens svar 09.12 kl. 20:50): «Til faglærer:» står alene, så
+        # kommer fire avsnitt med fete overskrifter og lista med testene og dokumentene.
+        assert avsnitt[-8].startswith("- Testene: "), avsnitt[-8]
+        assert [a.split(":**", 1)[0] for a in avsnitt[-12:-8]] == [
+            "**Demoen",
+            "**Den ekte versjonen",
+            "**Snarvei",
+            "**Med Docker Desktop",
+        ], avsnitt[-12:-8]
+        assert avsnitt[-13] == "Til faglærer:", avsnitt[-13]
+        assert SKJERMBILDET not in "\n\n".join(avsnitt[-13:-7])
+        assert avsnitt[-14].startswith("**Innhold:** "), avsnitt[-14]
+        # Story 9.34 (gruppens egne ord 09.12 kl. 21:56): navnet mellom beskrivelsen og «Innhold».
+        assert avsnitt[-15] == NAVNET, avsnitt[-15]
+        assert avsnitt[-16].startswith("OSE Signal viser"), avsnitt[-16]
         # Det eneste bak en knapp før «Kom i gang» er tabellen.
         assert tekst.split(kom_i_gang, 1)[0].count("<details>") == 1
         assert _tabellen().startswith("| | Demoen | Den ekte versjonen |")
@@ -4422,36 +4447,40 @@ class TestReadmeForNybegynnere:
         hver med en kort forklaring foran. Story 3.5h (gruppens svar 29.10
         kl. 19:36, a): de står i de to første av fire punkter, «Prøv appen»
         og «Testene». Ville feilet med en lenke til en overskrift som ikke
-        finnes, eller med lenkene i en annen rekkefølge."""
+        finnes, eller med lenkene i en annen rekkefølge.
+
+        Story 9.34 (gruppens svar 09.12 kl. 20:50, teksten godkjent kl. 00:22):
+        «Prøv appen» er blitt fire avsnitt, «Demoen», «Den ekte versjonen»,
+        «Snarvei» og «Med Docker Desktop». Lenkene til demoen, den ekte
+        versjonen, Docker og «Tester» kommer fortsatt i den rekkefølgen.
+        Lenken til «Demoen» i installasjonen, hovedflyten og brukertesten som
+        underpunkter er tatt ut; brukertestene lenkes under «Prosessen og
+        KI-bruken»."""
         tekst = README.read_text(encoding="utf-8")
-        lista = tekst.split("Til faglærer:\n", 1)[1].split("\n\n", 1)[0].splitlines()
-        # Story 3.5i: Docker og demoen staar i docs/installasjon.md, saa
-        # maalet er fila og ankeret der. Den ekte versjonen er linja i
-        # README-en, med ankeret fra foer.
+        blokka = tekst.split("Til faglærer:\n", 1)[1].split("\n\n![", 1)[0].strip("\n")
         forventet = [
-            # Story 3.5f: foerst dobbeltklikket, saa Docker. Story 3.5g:
-            # lenketeksten uten «(anbefalt)», og ankeret fra foer.
-            ("med et dobbeltklikk på «Start demoen»", DOBBELTKLIKK_LENKE, f"#{DOBBELTKLIKK_ANKER}"),
-            # Gjennomgangen, BH2: demolenken sier ogsaa hvor steg 1-4 staar.
-            ("eller med Docker Desktop etter", "steg 1–4", "docs/installasjon.md#med-docker-desktop"),
-            # Gjennomgangen av 3.5h (BH11): demoen står i parentes rett etter steg 1-4.
-            ("](docs/installasjon.md#med-docker-desktop) (", "demoen", f"docs/installasjon.md#{_anker('Demoen')}"),
-            # Story 3.3i (U52): en invitasjon til den ekte versjonen, etter demoen.
+            # Story 3.5f: foerst dobbeltklikket. Story 3.5g: lenketeksten
+            # uten «(anbefalt)», og ankeret fra foer.
+            ("**Demoen:** dobbeltklikk «Start demoen»", DOBBELTKLIKK_LENKE, f"#{DOBBELTKLIKK_ANKER}"),
+            # Story 3.3i (U52): den ekte versjonen etter demoen.
             (
-                "Prøv gjerne ekte kurser etterpå, med en gratis nøkkel fra EODHD",
+                # Story 9.34 (svaret 09.12 kl. 21:20, steg 2): ZIP-steget først.
+                "**Den ekte versjonen:** last ned ZIP-fila fra GitHub (Code → Download ZIP), pakk den ut og "
+                "dobbeltklikk «Start den ekte versjonen» der",
                 "den ekte versjonen",
                 f"#{_anker('Den ekte versjonen')}",
             ),
+            # Story 3.5i: Docker staar i docs/installasjon.md.
+            ("**Med Docker Desktop:**", "steg 1–4", "docs/installasjon.md#med-docker-desktop"),
+            # Gruppens svar 10.12 kl. 11:40 (spørsmål A): så demoen.
+            (", så ", "demoen", "docs/installasjon.md#demoen"),
             # Story 3.3e (gjennomgangen, VG7): uv installeres foerst.
             ("med to kommandoer etter at uv er installert", "Tester", f"#{_anker('Tester')}"),
         ]
-        # Story 8.26 (tillegg 23, gruppens svar 12.11 kl. 16:23): hovedflyten
-        # og brukertesten står som underpunkter til «Prøv appen», så de to
-        # første er punktene på øverste nivå.
-        lista = [linje for linje in lista if linje.startswith("- ")]
-        assert lista[0].startswith("- Prøv appen: demoen med oppdiktede tall, uten konto og nøkkel"), lista[0]
-        assert lista[1].startswith("- Testene: "), lista[1]
-        to_foerste = "\n".join(lista[:2])
+        avsnittene = [a for a in blokka.split("\n\n") if a.startswith("**")]
+        lista = [linje for linje in blokka.splitlines() if linje.startswith("- ")]
+        assert lista[0].startswith("- Testene: "), lista[0]
+        to_foerste = "\n".join([*avsnittene, lista[0]])
         funnet = re.findall(r"\[([^\]]+)\]\(([^)]+)\)", to_foerste)
         assert funnet == [(t, a) for _, t, a in forventet], funnet
         forrige = 0
@@ -4472,11 +4501,18 @@ class TestReadmeForNybegynnere:
         flere enn fire punkter, eller en lenke til et anker eller en fil
         brøt."""
         tekst = README.read_text(encoding="utf-8")
-        lista = tekst.split("Til faglærer:\n", 1)[1].split("\n\n", 1)[0].splitlines()
+        lista = tekst.split("Til faglærer:\n", 1)[1].split("\n\n![", 1)[0].splitlines()
         # Gruppens svar 05.11 kl. 12:20: «Dokumentene» er delt i korte punkter
         # under, så de fire er punktene på øverste nivå.
+        # Story 9.34 (gruppens svar 09.12 kl. 20:50): «Prøv appen» er blitt de fire
+        # avsnittene «Demoen», «Den ekte versjonen», «Snarvei» og «Med Docker Desktop».
+        assert [linje.split(":**", 1)[0] for linje in lista if linje.startswith("**")] == [
+            "**Demoen",
+            "**Den ekte versjonen",
+            "**Snarvei",
+            "**Med Docker Desktop",
+        ], lista
         assert [linje.split(":", 1)[0] for linje in lista if linje.startswith("- ")] == [
-            "- Prøv appen",
             "- Testene",
             "- Dokumentene",
             "- Prosessen og KI-bruken",
@@ -4501,7 +4537,9 @@ class TestReadmeForNybegynnere:
         claude = (ROT / "CLAUDE.md").read_text(encoding="utf-8")
         # Regel 17 kan bryte linja mellom «er nå» og taggen.
         gjeldende = re.findall(r"[Gg]jeldende tag er(?:\s+nå)?\s+`([^`]+)`", claude)[-1]
-        lista = tekst.split("Til faglærer:\n", 1)[1].split("\n\n", 1)[0]
+        lista = tekst.split("Til faglærer:\n", 1)[1].split("\n\n![", 1)[0]
+        # Story 9.34: lista står etter de fire avsnittene.
+        lista = lista.rsplit("\n\n", 1)[1]
         assert all(l.startswith(("- ", "  - ")) for l in lista.splitlines()), lista
         brief = [l for l in lista.splitlines() if "](_bmad-output/planning-artifacts/product-brief.md)" in l]
         assert len(brief) == 1, lista
@@ -4891,7 +4929,8 @@ AVTRYKK_I_PILENE = {
     # Story 9.24 (regel 19): lenken til UX-spesifikasjonen, DESIGN.md og EXPERIENCE.md. Var eddf4e73....
     # Story 9.26 (regel 19): lenken til siden med skjermene. Var ee9a0fc8....
     # Story 9.30 (regel 19): lenken til historien om designen. Var c0e15cc0....
-    "Dokumentene": "74b22f5eb85f8f193c7f79a150b78a983d587d225be87e8b9ccd34ae055fe96a",
+    # Gjennomgangen av 9.34 (AKF8): brukertest 2 er tatt 05.12. Var 74b22f5e....
+    "Dokumentene": "69930f82b008ee77514ea2b295dbb62225fbf76b9eeaeda78322b418e54d5fa4",
     # Instruksjonen 08.11 kl. 13:00 (regel 19): skissene fra 06.11 ble
     # bygget 07.11 i 8.20a, 8.20b og 3.4h. Var 19ecc179....
     # Gruppens ønske 09.11 kl. 22:01 (regel 19): investorsiden ved 390 px i
@@ -4951,7 +4990,10 @@ AVTRYKK_I_KOM_I_GANG = {
     # snarveien spør før nettleseren og venter høyst 30 sekunder. Var 1f7571e7....
     # Story 9.19 (gruppens svar 17.11 kl. 18:26, regel 19): «Mobil kommer kanskje senere.»
     # Var f9b7a68d....
-    "Slik virker dobbeltklikket": "48ad48ed9a2513b62691fe3f159a93ac5357e90d83eedbf0d682f11419c63abc",
+    # Story 9.34 (gruppens svar 09.12 kl. 21:08 og 21:20): ZIP-steget og nøkkelen i tre steg.
+    # Var 48ad48ed.... Gjennomgangen (BL8): «og vinduet viser tre steg». Var 21429af6....
+    # Gruppens svar 10.12 kl. 11:40 (T2): «I en klon stopper vinduet», uten den doble setningen. Var 395031c7....
+    "Slik virker dobbeltklikket": "8e8b0b1d20af0538a5c19ba96ba9e587d4d40610589490e3eb80976b6895366d",
     "Står du fast?": "830bc5284b7e7c7445ab840daad4b7e8a2a22a5fb8678b9f8dd1979f0f4e7082",
 }
 
@@ -5176,7 +5218,11 @@ class TestReadmeBakPiler:
         # Story 9.31 (gruppens svar 03.12 kl. 21:57 og 21:59): bildene av appen lenkes fra
         # docs/appen/bilder.md, med stiene regnet fra rota som før.
         lenker += Counter(re.findall(r"\]\(([^)\s]+)\)", _bildesiden()))
-        assert not Counter(LENKENE_FOER_3_3H) - lenker, Counter(LENKENE_FOER_3_3H) - lenker
+        # Story 9.34 (gruppens svar 09.12 kl. 20:50): lenken til «Demoen» i installasjonen
+        # er tatt ut av «Til faglærer»; avsnittet står fortsatt i installasjonen.
+        borte = Counter({"#demoen": 1})
+        assert "demoen" in _ankrene(installasjonen)
+        assert not Counter(LENKENE_FOER_3_3H) - lenker - borte, Counter(LENKENE_FOER_3_3H) - lenker - borte
         # Ankrene lenkene går til, finnes én gang i fila de står i.
         for maal in LENKENE_FOER_3_3H:
             if maal.startswith("#"):
@@ -5348,14 +5394,52 @@ LINUX_LINJA = "**Linux:** bruk [Docker](#med-docker-desktop) eller [uv](#uten-do
 # (tillegg 2, gruppens svar 12.11 kl. 16:41): to setninger om den lokale
 # modellen, gratis standard som hentes første gang, minnet den er prøvd med
 # (malinger.md §19), egen nøkkel, og at appen virker uten KI-tekst.
+# Story 9.34: avsnittet om navnet, gruppens egne ord 09.12 kl. 21:56, ordrett.
+NAVNET = (
+    "Vi kalte appen OSE Signal fordi den viser signaler for aksjer på Oslo Børs. OSE står for Oslo Stock "
+    "Exchange. Ordet «Signal» viser til de tre tingene vi sjekker for hver aksje: trend, bevegelse og "
+    "interesse. Jo flere av sjekkene som gir utslag, desto sterkere blir signalet."
+)
 EKTE_LINJA = (
-    '<a name="den-ekte-versjonen"></a>**Ekte kurser:** dobbeltklikk «Start den ekte versjonen» i stedet for '
-    "«Start demoen». Den spør etter en gratis nøkkel fra EODHD første gang, og starter bare i en kopi fra "
+    '<a name="den-ekte-versjonen"></a>**Ekte kurser:** last ned ZIP-fila fra GitHub (Code → Download ZIP), '
+    "pakk den ut og dobbeltklikk «Start den ekte versjonen» der, i stedet for «Start demoen». Den spør etter en gratis nøkkel fra EODHD første gang, og starter bare i en kopi fra "
     "ZIP-fila, ikke i en klon. Første gang tilbyr den også å hente Gemma, en gratis språkmodell som skriver "
-    "KI-teksten på maskinen (prøvd med 15,7 GB minne), eller å bruke din egen API-nøkkel. Appen virker også "
+    "KI-teksten på maskinen (prøvd med 15,7 GB minne), eller å bruke din egen API-nøkkel. "
+    # Story 9.34 (svaret 09.12 kl. 21:08, steg 2): grunnen til at «Hent Gemma»
+    # feilet første gang 07.12, er ikke funnet.
+    "Feiler «Hent Gemma», prøv en gang til. Appen virker også "
     "uten KI-tekst. Docker, uv, Linux, hjelp når du står fast og mer for den som vil: "
     "[Installasjonen](docs/installasjon.md)."
 )
+# Story 9.34 (gjennomgangen, TH4): de fire avsnittene under «Til faglærer:»,
+# gruppens tekst fra svaret 09.12 kl. 20:50 (godkjent kl. 00:22), ordrett. Første
+# setning i «Den ekte versjonen» har ZIP-steget fra svaret kl. 21:20, steg 2.
+TIL_FAGLAERER_AVSNITTENE = (
+    "**Demoen:** dobbeltklikk «Start demoen» ([Enklest: dobbeltklikk](#enklest-dobbeltklikk-uten-docker)). "
+    "Demoen har oppdiktede tall og trenger verken konto eller nøkkel. Første gang åpner omvisningen seg "
+    "selv, og du finner den igjen under «Omvisning» øverst.",
+    # Gruppens svar 10.12 kl. 11:40 (T4): «på Windows» i gruppens setning, så den stemmer på Mac.
+    "**Den ekte versjonen:** last ned ZIP-fila fra GitHub (Code → Download ZIP), pakk den ut og dobbeltklikk "
+    "«Start den ekte versjonen» der ([den ekte versjonen](#den-ekte-versjonen)). Den starter bare i en kopi "
+    "fra ZIP-fila, ikke i en klon, og viser ekte kurser. Første gang trenger den en gratis nøkkel fra EODHD. "
+    "Lag en gratis konto hos EODHD, kopier nøkkelen derfra og lim den inn når vinduet spør. KI-teksten "
+    "skrives av Gemma, en gratis språkmodell som vinduet på Windows tilbyr å hente til maskinen første gang. Den "
+    "trenger mye minne, og er prøvd med 15,7 GB. Du kan også bruke en egen nøkkel til en KI-tjeneste. Uten "
+    "modell virker appen, men uten KI-tekst. Demoen har ferdige KI-tekster og trenger ingen modell.",
+    "**Snarvei:** på Windows spør vinduet første gang om det skal lage en snarvei på skrivebordet, «OSE "
+    "Signal (demo)» for demoen og «OSE Signal» for den ekte. Begge kan ligge på samme maskin.",
+    # Gruppens svar 10.12 kl. 11:40 (spørsmål A): lenken til demoen etter steg 1–4.
+    "**Med Docker Desktop:** [steg 1–4](docs/installasjon.md#med-docker-desktop), så [demoen](docs/installasjon.md#demoen).",
+)
+
+
+def test_de_fire_avsnittene_til_faglaereren_staar_ordrett():
+    """Story 9.34 (gjennomgangen, TH4): blokka under «Til faglærer:» begynner
+    med de fire avsnittene, ordrett og i rekkefølge. Ville feilet hvis en
+    setning i gruppens tekst ble endret eller slettet."""
+    tekst = README.read_text(encoding="utf-8")
+    blokka = tekst.split("Til faglærer:\n", 1)[1].split("\n\n![", 1)[0].strip("\n")
+    assert blokka.split("\n\n")[:4] == list(TIL_FAGLAERER_AVSNITTENE)
 
 
 class TestHovedveien:
@@ -5418,13 +5502,12 @@ class TestHovedveien:
         # underpunktet «Med Docker» under «Prøv appen» i «Til faglærer».
         # Svaret 08.11 kl. 11:24 erstattes bare for dem: «docker compose» står
         # ikke på noen annen linje i README-en, og ikke under «Kom i gang».
+        # Story 9.34 (gruppens svar 09.12 kl. 20:50): «Med Docker Desktop» lenker bare til
+        # steg 1–4, så «docker compose» står ikke lenger i README-en, men i installasjonen.
         med_docker = [linje for linje in readme.splitlines() if "docker compose" in linje]
-        assert len(med_docker) == 1 and med_docker[0].startswith("  - Med Docker: "), med_docker
-        assert med_docker[0].count("docker compose") == 2, med_docker
-        assert re.findall(r"`(docker [^`]+)`", med_docker[0]) == [
-            "docker compose up --build demo",
-            "docker compose --profile demo down",
-        ], med_docker
+        assert med_docker == [], med_docker
+        assert "docker compose up --build demo" in _installasjonen()
+        assert "docker compose --profile demo down" in _installasjonen()
         assert "docker compose" not in del_
         # c): linja om den ekte versjonen, slik den står i spesifikasjonen,
         # med ankeret EKTE_VERSJONEN_URL går til, én gang i README-en.
@@ -5649,7 +5732,8 @@ class TestHovedveien:
             "**Advarselen fra Windows.**",
             "**Godkjenningen på Mac.**",
             "**Den ekte versjonen** starter bare i en kopi fra «Download ZIP»",
-            "Den ekte versjonen spør etter nøkkelen fra EODHD første gang.",
+            # Story 9.34 (gruppens svar 09.12 kl. 21:08, steg 2): som vinduet, i tre steg.
+            "Den ekte versjonen spør etter nøkkelen fra EODHD første gang, og vinduet viser tre steg.",
             # Story 3.5i: stien fra docs/installasjon.md.
             "Skriptene står i [`start/`](../start/)",
             "Den bruker port 8000, som Docker.",
@@ -5787,10 +5871,11 @@ class TestHovedveien:
     def test_til_faglaerer_viser_foerst_til_dobbeltklikket_og_saa_til_docker(self):
         """Ville feilet hvis «Til faglærer» viste til Docker foer
         dobbeltklikket."""
-        lista = README.read_text(encoding="utf-8").split("Til faglærer:\n", 1)[1].split("\n\n", 1)[0]
+        lista = README.read_text(encoding="utf-8").split("Til faglærer:\n", 1)[1].split("\n\n![", 1)[0]
         # Story 3.5i: Docker og demoen i docs/installasjon.md.
-        docker, demoen = "](docs/installasjon.md#med-docker-desktop)", "](docs/installasjon.md#demoen)"
-        assert lista.index("](#enklest-dobbeltklikk-uten-docker)") < lista.index(docker) < lista.index(demoen)
+        # Story 9.34: avsnittene «Demoen», «Den ekte versjonen» og så «Med Docker Desktop».
+        docker, ekte = "](docs/installasjon.md#med-docker-desktop)", "](#den-ekte-versjonen)"
+        assert lista.index("](#enklest-dobbeltklikk-uten-docker)") < lista.index(ekte) < lista.index(docker)
 
     def test_mappestrukturen_forklarer_alt_i_rota(self):
         """Ville feilet hvis en fil eller mappe i rota som git sporer, ikke
@@ -5897,7 +5982,7 @@ class TestKortFortalt:
     def test_readme_lenker_til_kort_fortalt_under_til_faglaerer(self):
         """Regel 19. Ville feilet hvis lenken falt ut da «Til faglærer» ble
         kortet ned."""
-        lista = README.read_text(encoding="utf-8").split("Til faglærer:\n", 1)[1].split("\n\n", 1)[0]
+        lista = README.read_text(encoding="utf-8").split("Til faglærer:\n", 1)[1].split("\n\n![", 1)[0]
         assert sum("prd.md#kort-fortalt)" in linje for linje in lista.splitlines()) == 1
         assert "kort-fortalt" in _ankrene(PRD.read_text(encoding="utf-8"))
 
