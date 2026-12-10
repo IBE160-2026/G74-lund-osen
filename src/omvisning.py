@@ -1293,13 +1293,9 @@ def _alle_stegene(eksempel: Eksempel | None) -> list[dict]:
             ringer=[".sjekkort .skala .prikk"],
         ),
         _steg(15, "aksje", "Kursgrafen: hva linjene betyr", anker=["main figure"]),
-        # Gjennomgangen av 8.38 (ECH12): som steg 9.
-        _steg(
-            16,
-            "aksje",
-            "Signalet forklart, med og uten KI",
-            anker=["#ki-teksten:not(:has(.ki-oppsett))", "#ki-teksten .ki-oppsett"],
-        ),
+        # Gjennomgangen av 8.38 (ECH12): ringen tar hele delen, som før; med bare
+        # oppsettet gikk den 5 px inn under boksen ved 1920 px, uten å være for høy.
+        _steg(16, "aksje", "Signalet forklart, med og uten KI", anker=["#ki-teksten", "#ki-teksten .ki-oppsett"]),
         _steg(
             17,
             "aksje",
