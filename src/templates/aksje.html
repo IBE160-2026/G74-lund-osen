@@ -6,6 +6,10 @@
 {% from "_investorboble.html" import investorboble -%}
 {% from "_notat.html" import notatet with context -%}
 {% from "_ki_oppsett.html" import ki_oppsett with context -%}
+{#- Story 8.39: det grå merket T, B eller I i kursgrafen, uten tall, med samme
+    farger som den grå brikken i omvisningen (stil.css). y er grunnlinja til
+    navnet etter merket. #}
+{% macro grafmerke(bokstav, x, y) %}<g class="grafmerke"><rect class="grafmerke-ramme" x="{{ "%.1f"|format(x) }}" y="{{ "%.1f"|format(y - 11) }}" width="14" height="14" rx="3"></rect><text class="grafmerke-bokstav" text-anchor="middle" x="{{ "%.1f"|format(x + 7) }}" y="{{ "%.1f"|format(y - 0.5) }}">{{ bokstav }}</text></g>{% endmacro %}
 {% block tittel %}{{ detalj.aksje.navn }} — OSE Signal{% endblock %}
 {#- Story 8.0d, PR 3: tidspunktet står bare i stripa, med «?» ved siden av
     (ECH8 i PR 2). #}
@@ -200,12 +204,17 @@
           Stilarket viser den ene av dem, etter bredden på figuren. #}
       {#- Story 8.20a (del C, spørsmål 10 i 8.20, U90): «Kurs (justert for
           utbytte)», som skissen. #}
-      {%- set linjenavn = {"kurs": "Kurs (justert for utbytte)", "snitt": parametre.ma_vindu ~ "-dagers snitt (sjekk 1)", "indeks": "Hovedindeksen"} %}
-      {%- set linjeklasse = {"kurs": "kurslinje", "snitt": "ma50linje", "indeks": "indekslinje"} %}
+      {#- Story 8.39 (steg 6 kl. 11:44, gruppens svar 07.12 kl. 11:41): et grått
+          merke T foran snittet, B-raden under kursen på to linjer (spørsmål 3),
+          og I og «Vanlig volum» ved strekene i volumet. Merkene er grå uten
+          tall, fordi de forklarer linjene, ikke dagens utslag. #}
+      {%- set linjenavn = {"kurs": "Kurs (justert for utbytte)", "snitt": parametre.ma_vindu ~ "-dagers snitt (Trend)", "indeks": "Hovedindeksen", "baand": "Lyst bånd: vanlig sving", "baand2": "(Bevegelse)", "grense": "Grense (Interesse)", "median": "Vanlig volum"} %}
+      {%- set linjeklasse = {"kurs": "kurslinje", "snitt": "ma50linje", "indeks": "indekslinje", "grense": "grensestrek", "median": "medianstrek"} %}
+      {%- set grafmerkene = {"baand": "B", "snitt": "T", "grense": "I"} %}
       {#- Gjennomgangen av 8.2c (BH5): bare grafene som finnes. #}
       {% for g in (graf, graf_smal) if g %}
       <svg class="graf{% if g.smal %} smal{% endif %}" viewBox="0 0 {{ g.bredde }} {{ g.totalhoyde }}" role="img"
-           aria-label="Kursutvikling for {{ detalj.aksje.navn }}: den tykke linja er kursen justert for utbytte{% if g.har_ma50 %}, og den tynne er {{ parametre.ma_vindu }}-dagers snitt (sjekk 1){% endif %}{% if g.har_indeks %}. Den stiplede er hovedindeksen {{ indeks_symbol }}, regnet om så den starter på aksjens kurs {{ g.indeksstart|dato }}{% elif indeks_feilet %}. Hovedindeksen kunne ikke leses{% else %}. Hovedindeksen mangler for perioden{% endif %}">
+           aria-label="Kursutvikling for {{ detalj.aksje.navn }}: den tykke linja er kursen justert for utbytte{% if g.har_ma50 %}, og den tynne er {{ parametre.ma_vindu }}-dagers snitt (Trend){% endif %}{% if g.har_indeks %}. Den stiplede er hovedindeksen {{ indeks_symbol }}, regnet om så den starter på aksjens kurs {{ g.indeksstart|dato }}{% elif indeks_feilet %}. Hovedindeksen kunne ikke leses{% else %}. Hovedindeksen mangler for perioden{% endif %}">
         {% for linje in g.rutenett %}
           {#- Story 8.2b, b (U41): tallene står i feltet til venstre, ikke
               inne i grafen. #}
@@ -270,13 +279,17 @@
             justeringsdag grafen har. #}
         {% for d, x in g.justeringsdager %}<line class="justeringsdag" x1="{{ "%.1f"|format(x) }}" y1="{{ g.bunn - 10 }}" x2="{{ "%.1f"|format(x) }}" y2="{{ g.bunn }}"></line>{% endfor %}
         {% if g.kursnavn %}<text class="linjenavn kurs" x="{{ "%.1f"|format(g.kursnavn.x) }}" y="{{ "%.1f"|format(g.kursnavn.y) }}">{{ linjenavn.kurs }}</text>{% endif %}
-        {% if g.snittnavn %}<text class="linjenavn snitt" x="{{ "%.1f"|format(g.snittnavn.x) }}" y="{{ "%.1f"|format(g.snittnavn.y) }}">{{ linjenavn.snitt }}</text>{% endif %}
+        {% if g.baandnavn %}{{ grafmerke("B", g.baandnavn.x, g.baandnavn.y) }}<rect class="baand" x="{{ "%.1f"|format(g.baandnavn.x + 18) }}" y="{{ "%.1f"|format(g.baandnavn.y - 9) }}" width="10" height="10"></rect><text class="linjenavn baand" x="{{ "%.1f"|format(g.baandnavn.x + 32) }}" y="{{ "%.1f"|format(g.baandnavn.y) }}">{{ linjenavn.baand }}</text><text class="linjenavn baand" x="{{ "%.1f"|format(g.baandnavn.x + 32) }}" y="{{ "%.1f"|format(g.baandnavn.y + 16) }}">{{ linjenavn.baand2 }}</text>{% endif %}
+        {% if g.snittnavn %}{{ grafmerke("T", g.snittnavn.x, g.snittnavn.y) }}<text class="linjenavn snitt" x="{{ "%.1f"|format(g.snittnavn.x + 18) }}" y="{{ "%.1f"|format(g.snittnavn.y) }}">{{ linjenavn.snitt }}</text>{% endif %}
         {% if g.indeksnavn %}<text class="linjenavn indeks" x="{{ "%.1f"|format(g.indeksnavn.x) }}" y="{{ "%.1f"|format(g.indeksnavn.y) }}">{{ linjenavn.indeks }}</text>{% endif %}
         {#- Story 8.2c: på smal skjerm står navnene under datoene, hvert
-            med et stykke av linja det hører til. #}
+            med et stykke av linja det hører til. Story 8.39: B med en rute i
+            båndets farge, og merket foran navnet for T, B og I. #}
         {% for f in g.forklaring %}
-          <line class="{{ linjeklasse[f.klasse] }}" x1="{{ g.venstre }}" y1="{{ f.y - 4 }}" x2="{{ g.venstre + 20 }}" y2="{{ f.y - 4 }}"></line>
-          <text class="linjenavn {{ f.klasse }}" x="{{ g.venstre + 26 }}" y="{{ f.y }}">{{ linjenavn[f.klasse] }}</text>
+          {% if f.klasse == "baand" %}<rect class="baand" x="{{ g.venstre + 5 }}" y="{{ f.y - 9 }}" width="10" height="10"></rect>
+          {%- elif f.klasse in linjeklasse %}<line class="{{ linjeklasse[f.klasse] }}" x1="{{ g.venstre }}" y1="{{ f.y - 4 }}" x2="{{ g.venstre + 20 }}" y2="{{ f.y - 4 }}"></line>{% endif %}
+          {% if f.klasse in grafmerkene %}{{ grafmerke(grafmerkene[f.klasse], g.venstre + 26, f.y) }}{% endif %}
+          <text class="linjenavn {{ 'baand' if f.klasse == 'baand2' else f.klasse }}" x="{{ g.venstre + (44 if f.klasse in grafmerkene or f.klasse == 'baand2' else 26) }}" y="{{ f.y }}">{{ linjenavn[f.klasse] }}</text>
         {% endfor %}
         {#- Story 8.20a (del C, gruppens svar 07.11 kl. 10:33, U92): lappen
             med verdiene ved musepekeren, i appens stil som i skissen, med CSS
@@ -291,6 +304,9 @@
           {% for x, y, b, h in g.volumsoeyler %}<rect class="volumsoeyle" x="{{ "%.1f"|format(x) }}" y="{{ "%.1f"|format(y) }}" width="{{ "%.1f"|format(b) }}" height="{{ "%.1f"|format(h) }}"></rect>{% endfor %}
           {% for m in g.medianstreker %}<polyline class="medianstrek" points="{{ m }}"></polyline>{% endfor %}
           {% for m in g.grensestreker %}<polyline class="grensestrek" points="{{ m }}"></polyline>{% endfor %}
+          {#- Story 8.39: navnene ved enden av strekene, i feltet til høyre. #}
+          {% if g.grensenavn %}{{ grafmerke("I", g.grensenavn.x, g.grensenavn.y) }}<text class="linjenavn grense" x="{{ "%.1f"|format(g.grensenavn.x + 18) }}" y="{{ "%.1f"|format(g.grensenavn.y) }}">{{ linjenavn.grense }}</text>{% endif %}
+          {% if g.mediannavn %}<text class="linjenavn median" x="{{ "%.1f"|format(g.mediannavn.x) }}" y="{{ "%.1f"|format(g.mediannavn.y) }}">{{ linjenavn.median }}</text>{% endif %}
         </g>
         {% endif %}
         <g class="musefelt" aria-hidden="true">
@@ -320,7 +336,7 @@
         {#- Story 8.23 (tillegg 2, gruppens svar kl. 14:53 og 14:59): først en kort
             forklaring i vanlig størrelse av linjene og tegnene, og detaljene bak
             «Mer om grafen», med de samme setningene som før. #}
-        <p class="graf-kort">{% if graf.har_ma50 %}Linjene er kursen og {{ parametre.ma_vindu }}-dagers snittet{% else %}Linja er kursen{% endif %}{% if graf.har_indeks %}, og den stiplede er hovedindeksen{% endif %}.{% if signal_fra and graf.signaldager %} Prikkene er dager med signalstyrke {{ parametre.terskel }} eller mer.{% endif %}{% if graf.baand and graf.volumfelt %} Båndet og søylene viser sjekk 2 og 3.{% elif graf.baand %} Båndet viser sjekk 2.{% elif graf.volumfelt %} Søylene viser sjekk 3.{% endif %}{% if graf.justeringsdager %} De korte strekene nederst er justeringsdager.{% endif %}</p>
+        <p class="graf-kort">{% if graf.har_ma50 %}Linjene er kursen og {{ parametre.ma_vindu }}-dagers snittet{% else %}Linja er kursen{% endif %}{% if graf.har_indeks %}, og den stiplede er hovedindeksen{% endif %}.{% if signal_fra and graf.signaldager %} Prikkene er dager med signalstyrke {{ parametre.terskel }} eller mer.{% endif %}{% if graf.baand and graf.volumfelt %} Båndet og søylene viser Bevegelse og Interesse.{% elif graf.baand %} Båndet viser Bevegelse.{% elif graf.volumfelt %} Søylene viser Interesse.{% endif %}{% if graf.justeringsdager %} De korte strekene nederst er justeringsdager.{% endif %}</p>
         <details class="mer-om-grafen"><summary>Mer om grafen</summary><p>
         {{ graf.forste_dato|dato }} til {{ graf.siste_dato|dato }}.
         {#- FR-201: 1 år, og de andre periodene, viser bare det serien har. #}
@@ -344,7 +360,7 @@
         samme skala.
         {% endif %}
         {#- Story 8.7: sjekk 2 og 3 i grafen, med tallene fra Parametre. #}
-        <span class="sjekkene-i-grafen">{% if graf.baand %}Det lyse båndet er sjekk 2: forrige dags kurs pluss og minus ett standardavvik av endringene i prosent de {{ parametre.volatilitet_vindu }} dagene før. En kurs utenfor båndet er en endring større enn ett standardavvik. {% endif %}{% if graf.volumfelt %}Søylene under grafen er volumet. Den mørke streken er medianvolumet de {{ parametre.volum_vindu }} dagene før, og den gule er grensen for sjekk 3, {{ parametre.volumfaktor|tall('faktor') }} × medianen.{% if graf.uten_median %} Streken mangler for {{ graf.uten_median }} {{ "dag" if graf.uten_median == 1 else "dager" }} i grafen, fordi det var for få dager før, eller medianvolumet var 0.{% endif %}{% endif %}</span>
+        <span class="sjekkene-i-grafen">{% if graf.baand %}Det lyse båndet er sjekk 2 (Bevegelse): forrige dags kurs pluss og minus ett standardavvik av endringene i prosent de {{ parametre.volatilitet_vindu }} dagene før. En kurs utenfor båndet er en endring større enn ett standardavvik. {% endif %}{% if graf.volumfelt %}Søylene under grafen er volumet. Den mørke streken er medianvolumet de {{ parametre.volum_vindu }} dagene før, og den gule er grensen for sjekk 3 (Interesse), {{ parametre.volumfaktor|tall('faktor') }} × medianen.{% if graf.uten_median %} Streken mangler for {{ graf.uten_median }} {{ "dag" if graf.uten_median == 1 else "dager" }} i grafen, fordi det var for få dager før, eller medianvolumet var 0.{% endif %}{% endif %}</span>
         {% if graf.har_indeks %}
         <span class="indeksforklaring">Den stiplede linja er hovedindeksen {{ indeks_symbol }}, regnet om så den starter på aksjens kurs {{ graf.indeksstart|dato }}. Ligger aksjens linje over den stiplede, har aksjen gått bedre enn indeksen fra startdagen til den dagen.{% if graf.indeksslutt and graf.indeksslutt < graf.siste_dato %} Indeksen går bare til {{ graf.indeksslutt|dato }}.{% endif %}</span>
         {% elif indeks_feilet %}

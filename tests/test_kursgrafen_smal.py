@@ -48,8 +48,11 @@ def test_den_smale_grafen_har_det_samme_som_den_brede(aksjesiden, side):
 
     bred, smal = _svg(aksjesiden, "graf"), _svg(aksjesiden, "graf smal")
     # Story 8.7: feltet for volumet står under grafen, i samme SVG. Her sto
-    # SMAL_HOYDE alene.
-    assert f'viewBox="0 0 {SMAL_BREDDE} {SMAL_HOYDE + VOLUMFELT}"' in smal
+    # SMAL_HOYDE alene. Story 8.39: forklaringen har sju linjer, fire flere
+    # enn feltet i SMAL_HOYDE har plass til, og grafen er like mye høyere.
+    from graf import FORKLARINGSLINJE
+
+    assert f'viewBox="0 0 {SMAL_BREDDE} {SMAL_HOYDE + 4 * FORKLARINGSLINJE + VOLUMFELT}"' in smal
     for teller in (
         r'<polyline class="kurslinje"',
         r'<polyline class="ma50linje"',
@@ -68,7 +71,8 @@ def test_den_smale_grafen_har_det_samme_som_den_brede(aksjesiden, side):
     # Story 8.20a (del C, U92): lappen ved musepekeren for hver dag i begge.
     assert len(re.findall(r'<g class="musedag">', bred)) == len(re.findall(r'<g class="musedag">', smal)) > 0
     navn = lambda svg: sorted(re.findall(r'<text class="linjenavn (\w+)"[^>]*>([^<]*)</text>', svg))  # noqa: E731
-    assert navn(bred) == navn(smal) and len(navn(smal)) == 3
+    # Story 8.39: også B-raden på to linjer, «Grense (Interesse)» og «Vanlig volum». Var 3.
+    assert navn(bred) == navn(smal) and len(navn(smal)) == 7
     etikett = re.compile(r'aria-label="([^"]*)"')
     assert etikett.search(bred).group(1) == etikett.search(smal).group(1)
 

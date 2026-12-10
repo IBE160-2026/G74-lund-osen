@@ -746,13 +746,17 @@ def hjelpetekster(p: Parametre = STANDARD) -> dict[str, Hjelpetekst]:
         ),
         # Story 8.20a (del E): én tekst om grafen, med snittet bare naar det
         # vises. Navnene staar ved linjene, saa teksten sier dem ikke.
+        # Story 8.39 (spørsmål 14, gruppens svar 10.12 kl. 20:00): én setning
+        # om de grå merkene T, B og I ved navnene. Vinduet har plass til sju ord
+        # til innenfor 60 ord med streken og perioden.
         "grafen": Hjelpetekst(
             "Kursutvikling:",
             f"den tykke linja er kursen justert for utbytte, og den tynne snittet av de siste {ma} "
-            "børsdagene, som trenden måler mot.",
+            "børsdagene, som trenden måler mot. Grå T, B og I viser sjekkene.",
             (
                 (AKSJE_MAL, '"Kurs (justert for utbytte)"'),
                 (AKSJEDETALJ, "glidende_snitt(kurser, p.ma_vindu)"),
+                (AKSJE_MAL, 'class="grafmerke"'),
             ),
         ),
         "grafen_uten_snitt": Hjelpetekst(

@@ -416,11 +416,13 @@ class TestSmalSkjerm:
     def test_forklaringen_faar_plass(self):
         """Gjennomgangen av 8.2c (BH11): ville feilet hvis det lengste navnet,
         ogsaa med et snitt paa tre sifre, gikk forbi hoeyre kant, eller hvis
-        den nederste linja i forklaringen gikk under grafen."""
-        from graf import SMAL_BREDDE, TEGNBREDDE
+        den nederste linja i forklaringen gikk under grafen. Story 8.39:
+        navnet er «(Trend)» med det grå merket T foran."""
+        from graf import MERKEBREDDE, MERKELUFT, SMAL_BREDDE, TEGNBREDDE
 
         _, smal = self._par()
-        assert VENSTRE + 26 + len("999-dagers snitt (sjekk 1)") * TEGNBREDDE <= SMAL_BREDDE
+        bredde = VENSTRE + 26 + MERKEBREDDE + MERKELUFT + len("999-dagers snitt (Trend)") * TEGNBREDDE
+        assert bredde <= SMAL_BREDDE
         assert smal.forklaring[-1].y + 4 <= smal.hoyde
 
     def test_navnene_paa_linjene_staar_i_forklaringen(self):
