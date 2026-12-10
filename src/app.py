@@ -93,6 +93,7 @@ from ki_visning import (
     AV,
     DAGEN_AV,
     DAGEN_MODELLEN_ER_KLAR,
+    DAGEN_MODELLEN_ER_KLAR_SENERE,
     DAGEN_UTEN,
     DAGEN_UTEN_MODELL,
     INGEN_I_DEMOEN,
@@ -102,6 +103,7 @@ from ki_visning import (
     MERKE_FOR_HAAND,
     MODELL_KLAR_FIL,
     MODELLEN_ER_KLAR,
+    MODELLEN_ER_KLAR_SENERE,
     PAA,
     PERIODEN_UTEN,
     UKJENT,
@@ -235,6 +237,14 @@ def modellen_er_klar() -> bool:
     if tjeneste is None and ENV_FIL.is_file():
         tjeneste = dotenv_values(ENV_FIL).get(KI_TJENESTE)
     return (tjeneste or "").strip().lower() != "av"
+
+
+def kan_faa_teksten(dag: date) -> bool:
+    """Gruppens svar 10.12 kl. 11:40 (T1 i gjennomgangen av 9.34): KI-tekst
+    kan bare lages for inneværende børsdag (AD-7), som skrivbar() i
+    ki_tekst.py. Er dag en eldre dag, kommer teksten aldri, og siden sier
+    at den lages fra neste henting etter kl. 22, ikke for denne dagen."""
+    return _innevaerende(idag()) == dag
 
 
 def _base_sti() -> Path:
@@ -2631,7 +2641,10 @@ def _ki_visning(post, detalj, siste: date) -> KIVisning:
     # foer (gjennomgangen, ECH4, BH1).
     if visning.tilstand == INGEN_RAD and not g.get("eksempeltall") and detalj.dato == siste:
         # Story 9.34: er modellen klar, kommer teksten ved neste henting, uten lenken.
-        return KIVisning(MODELLEN_ER_KLAR if modellen_er_klar() else INGEN_MODELL)
+        if not modellen_er_klar():
+            return KIVisning(INGEN_MODELL)
+        # T1 (gruppens svar 10.12 kl. 11:40): bare naar siste dag kan faa teksten.
+        return KIVisning(MODELLEN_ER_KLAR if kan_faa_teksten(siste) else MODELLEN_ER_KLAR_SENERE)
     return visning
 
 
@@ -2686,7 +2699,9 @@ def _boersdagen(
                 return {**bryter, "uten": DAGEN_UTEN}
             # Story 9.34: er modellen klar, kommer teksten ved neste henting, uten lenken.
             if modellen_er_klar():
-                return {**bryter, "uten": DAGEN_MODELLEN_ER_KLAR}
+                # T1 (gruppens svar 10.12 kl. 11:40), som paa aksjesiden.
+                klar = DAGEN_MODELLEN_ER_KLAR if kan_faa_teksten(dag) else DAGEN_MODELLEN_ER_KLAR_SENERE
+                return {**bryter, "uten": klar}
             return {**bryter, "uten": DAGEN_UTEN_MODELL, "lenke": True}
         lager = SqliteIndekslager(g.tilkobling)
         symboler = lager.symboler()

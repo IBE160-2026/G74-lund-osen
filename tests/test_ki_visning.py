@@ -453,6 +453,11 @@ class TestGrunnenPaaSiden:
 
         # Story 9.34 (gjennomgangen, BL6): KI er på, som etter vinduet.
         monkeypatch.setenv("OSE_KI_TJENESTE", "lokal")
+        # T1 (gruppens svar 10.12 kl. 11:40): siste dag er inneværende børsdag.
+        # Serien teller kalenderdager, så siste dag er lørdag 31.10, og sjekken
+        # svarer ja her. Grensen er prøvd med børsdager i test_ki_dagen.py
+        # (test_merket_naar_dagen_ikke_er_innevaerende).
+        monkeypatch.setattr(app_modul, "kan_faa_teksten", lambda dag: dag == aksje)
         merket = Path(lagring_sqlite.BASE_STI).parent.parent / "ki-modell-klar"
         merket.parent.mkdir(parents=True, exist_ok=True)
         merket.write_text("klar\n", encoding="utf-8")
@@ -462,6 +467,24 @@ class TestGrunnenPaaSiden:
             "Språkmodellen er klar, og teksten kommer ved neste henting.</p>"
         ) in html
         assert "Slik slår du den på" not in html and MODELL not in html
+
+    def test_modellen_er_klar_men_dagen_er_ikke_innevaerende(self, klient, aksje, monkeypatch):
+        """Gruppens svar 10.12 kl. 11:40 (T1 i gjennomgangen av 9.34): er siste
+        dag ikke inneværende børsdag, kan den ikke få tekst (AD-7), og siden
+        lover den ikke. Klokka er 31.12, to måneder etter siste dag. Ville
+        feilet med «teksten kommer ved neste henting» for alle dager."""
+        import lagring_sqlite
+
+        monkeypatch.setenv("OSE_KI_TJENESTE", "lokal")
+        merket = Path(lagring_sqlite.BASE_STI).parent.parent / "ki-modell-klar"
+        merket.parent.mkdir(parents=True, exist_ok=True)
+        merket.write_text("klar\n", encoding="utf-8")
+        html = side(klient)
+        assert (
+            '<p class="uten">Ingen KI-tekst for denne dagen. Språkmodellen er klar. '
+            "KI-teksten lages fra neste henting etter kl. 22, ikke for denne dagen.</p>"
+        ) in html
+        assert "teksten kommer ved neste henting" not in html and "Slik slår du den på" not in html
 
     @pytest.mark.parametrize("fra", ["miljoeet", ".env"])
     def test_merket_teller_ikke_naar_ki_er_av(self, klient, aksje, monkeypatch, tmp_path, fra):
