@@ -2,7 +2,7 @@
 title: "Endringslogg for PRD-en"
 status: aktiv
 created: 2026-11-12
-updated: 2026-12-10T13:07
+updated: 2026-12-10T13:08
 ---
 
 # Endringslogg for PRD-en
@@ -1890,3 +1890,7 @@ Linjene fra 8.26 (FR-108) og 3.7 (§4.6, FR-608) kom inn med main 13.11 og står
 *Rettet 2026-12-10 (§8 punkt 22, PRD-sjekken punkt 14, gruppens svar 10.12 kl. 13:15, rådet anbefalte det):* kodegjennomgangen ble gjort 24.11, og fristen i raden er «Lukket» med lenke til `kodegjennomgang-v1.md`. Den gamle slutten på raden:
 
 > … står i `docs/kvalitetssikring.md` §5 | Gruppen | Før innleveringen |
+
+*Status 2026-12-10 (SM-9, PRD-sjekken punkt 15, gruppens svar 10.12 kl. 13:15):* README-prøven ble tatt 07.12, én dag før fristen «senest én uke før innleveringen» (08.12), på samme PC med en ny Windows-bruker, ikke på en ren maskin. §9 i `docs/kvalitetssikring.md` sier selv at kravet om en ren maskin ikke er oppfylt. En ny prøve tas 14.12 på en ny Windows-bruker. SM-9 er ikke nådd slik målet er skrevet. `prd.md` er ikke endret.
+
+*Status 2026-12-10 (SM-2 og SM-5, PRD-sjekken punkt 1, gruppens egne ord 10.12 kl. 13:00):* brukslogga (`docs/brukslogg.md`) har nå 04.11 og 05.–10.12, ført 10.12 i ettertid etter gruppens egne ord. 15.11–04.12 er ikke ført, og regnes ikke som loggført. SM-2 (minst 4 av 5 børsdager fra første fungerende versjon) er ikke nådd over hele perioden. Uka 07.–11.12 har fire av fem børsdager ført så langt (07., 08., 09. og 10.12). SM-5 (minst tre dager i uka de to siste ukene før innleveringen 15.12): uka 30.11–06.12 har to dager ført (05. og 06.12), og uka 07.–13.12 har fire så langt. Den første av de to ukene når ikke terskelen. Bruken gruppen beskriver er «i hovedsak omvisningen, spørsmål, språket og at klikking fra sted til sted fungerer», mens utviklingen pågår. PRD-en sier «Adopsjon som bare er testing, teller ikke», og SM-5 gjelder bruk etter at utviklingen er ferdig. Status for SM-5 avgjøres 14.12. `prd.md` er ikke endret.
