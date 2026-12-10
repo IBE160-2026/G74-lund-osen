@@ -170,9 +170,7 @@ def fra_siden(velger: str) -> Markup:
     return Markup('<span class="fra-siden" data-tekst-fra="{}"></span>').format(velger)
 
 
-def klon(
-    velger: str, klasse: str = "", uten_valg: bool = False, omslag: str = "", reserve: Markup | str = ""
-) -> Markup:
+def klon(velger: str, klasse: str = "", uten_valg: bool = False, omslag: str = "", reserve: str = "") -> Markup:
     """En kopi av et element på siden, satt inn av skriptet. Story 8.38
     (AK41, regel 1 i tillegg 2): kontrollene i boksen er kopier av dem i
     appen, så farge, fyll, ikon og tilstand er de samme. klasse legges på
@@ -190,7 +188,7 @@ def klon(
     if omslag:
         attr += Markup(' data-klon-omslag="{}"').format(omslag)
     if reserve:
-        attr += Markup(' data-klon-reserve="{}"').format(str(reserve))
+        attr += Markup(' data-klon-reserve="{}"').format(reserve)
     return Markup('<span class="klon" data-klon="{}"{}></span>').format(velger, attr)
 
 
@@ -493,7 +491,7 @@ def _innhold(
                         Markup('<span class="hjelpeknapp omvisning-sp">?</span>'),
                         klon(
                             ".hjelpevindu button.lukk",
-                            reserve=Markup('<button type="button" class="lukk">Lukk</button>'),
+                            reserve="button.lukk|Lukk",
                         ),
                     )
                 ),
@@ -703,7 +701,7 @@ def _innhold(
                         klon(
                             '#dine-egne-aksjer form[action="/fjern"] button.knapp.liten',
                             omslag="span.egnetabell",
-                            reserve=Markup('<button type="button" class="knapp liten">Fjern</button>'),
+                            reserve="button.knapp.liten|Fjern",
                         ),
                         "Ta ut",
                     ),
@@ -711,7 +709,7 @@ def _innhold(
                         klon(
                             '#dine-egne-aksjer form[action="/angre"] button.knapp.liten',
                             omslag="span.egnetabell",
-                            reserve=Markup('<button type="button" class="knapp liten">Angre</button>'),
+                            reserve="button.knapp.liten|Angre",
                         ),
                         f"Før {kl}",
                     ),
@@ -933,7 +931,7 @@ def _innhold(
                         klon(
                             "form.legg-til button",
                             omslag="span.notatknapper",
-                            reserve=Markup('<button type="button">Legg til</button>'),
+                            reserve="button|Legg til",
                         ),
                         "ny linje med dato i samme kort",
                     ),
@@ -1294,13 +1292,9 @@ def _alle_stegene(eksempel: Eksempel | None) -> list[dict]:
             ringer=[".sjekkort .skala .prikk"],
         ),
         _steg(15, "aksje", "Kursgrafen: hva linjene betyr", anker=["main figure"]),
-        # Gjennomgangen av 8.38 (ECH12): som steg 9.
-        _steg(
-            16,
-            "aksje",
-            "Signalet forklart, med og uten KI",
-            anker=["#ki-teksten:not(:has(.ki-oppsett))", "#ki-teksten .ki-oppsett"],
-        ),
+        # Gjennomgangen av 8.38 (ECH12): ringen tar hele delen, som før; med bare
+        # oppsettet gikk den 5 px inn under boksen ved 1920 px, uten å være for høy.
+        _steg(16, "aksje", "Signalet forklart, med og uten KI", anker=["#ki-teksten", "#ki-teksten .ki-oppsett"]),
         _steg(
             17,
             "aksje",
