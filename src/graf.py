@@ -61,6 +61,15 @@ SMAL_HOYDE = 250
 SMAL_HOEYRE = 8
 FORKLARING = 52
 FORKLARINGSLINJE = 16
+# Story 8.39 (steg 6 kl. 11:44, spørsmål 3): linjene i forklaringen paa smal
+# skjerm, i denne rekkefoelgen. baand og baand2 er B-raden paa to linjer,
+# grense er den gule streken i volumet og median den moerke.
+FORKLARINGSKLASSER = ("kurs", "baand", "baand2", "snitt", "indeks", "grense", "median")
+# Story 8.39: det graa merket T, B eller I foran et navn, og ruta i baandets
+# farge ved B, med luften etter dem.
+MERKEBREDDE = 14
+RUTEBREDDE = 10
+MERKELUFT = 4
 # Plassen et tegn i 12 px trenger, anslaatt litt romslig for IBM Plex Sans,
 # og luften mellom to navn paa aksen.
 TEGNBREDDE = 7
@@ -244,6 +253,12 @@ class Graf:
     volumfelt: bool = False
     volumtopp: float = 0.0
     volumbunn: float = 0.0
+    # Story 8.39: B-raden under kursnavnet, og navnene ved enden av den gule
+    # og den moerke streken i volumet, i feltet til hoeyre. None paa smal
+    # skjerm, der de staar i forklaringen, og naar grafen ikke har dem.
+    baandnavn: Navn | None = None
+    grensenavn: Navn | None = None
+    mediannavn: Navn | None = None
 
     # Story 8.2b, b (U41): kantene paa tegneflaten, som malen tegner
     # rutenettet og merkene etter.
@@ -458,30 +473,58 @@ def _siste(punkter: str) -> tuple[float, float] | None:
     return float(x), float(y)
 
 
-def _navnene(linjer: tuple[str, ...], bredde: int, hoyde: int) -> tuple[Navn | None, ...]:
+def _plassene(ender: list[float], linjer: list[int], oeverst: float, nederst: float) -> list[float]:
+    """Grunnlinja for hvert navn, i rekkefoelgen ender staar i (ovenfra): ved
+    enden, minst NAVNEAVSTAND per linje navnet over har, og innenfor oeverst
+    og nederst. Story 8.39: et navn kan ha flere linjer (linjer)."""
+    plass = [max(oeverst, y + 4) for y in ender]
+    for j in range(1, len(plass)):
+        plass[j] = max(plass[j], plass[j - 1] + NAVNEAVSTAND * linjer[j - 1])
+    if plass and plass[-1] + NAVNEAVSTAND * (linjer[-1] - 1) > nederst:
+        plass[-1] = nederst - NAVNEAVSTAND * (linjer[-1] - 1)
+        for j in range(len(plass) - 2, -1, -1):
+            plass[j] = min(plass[j], plass[j + 1] - NAVNEAVSTAND * linjer[j])
+    return plass
+
+
+def _navnene(
+    linjer: tuple[str, ...], bredde: int, hoyde: int, hoeyder: tuple[int, ...] | None = None
+) -> tuple[Navn | None, ...]:
     """Hvor navnene paa linjene staar, i samme rekkefoelge som linjene: i
     feltet til hoeyre, ved hoeyden linja ender paa, og minst NAVNEAVSTAND
     fra hverandre, saa de ikke ligger oppaa hverandre. Den hoeyeste linja
     har det oeverste navnet. Story 8.2b, b (U41, U47): ved siden av enden,
     ikke over eller under den, saa ingen linje krysser et navn. y er
-    grunnlinja, 4 under enden, saa teksten i 12 px staar midt paa linja."""
+    grunnlinja, 4 under enden, saa teksten i 12 px staar midt paa linja.
+    Story 8.39: hoeyder er hvor mange linjer hvert navn tar, som kursnavnet
+    med B-raden under seg."""
     ender = sorted((ende[1], i) for i, ende in enumerate(map(_siste, linjer)) if ende is not None)
     if not ender:
         return tuple(None for _ in linjer)
+    hoeyder = hoeyder or tuple(1 for _ in linjer)
     # Gjennomgangen av 8.0d (BH2, ECH1): innenfor tegneflaten, over datoene.
-    oeverst, nederst = MARG_Y + 4, hoyde - BUNN
-    plass = [max(oeverst, y + 4) for y, _ in ender]
-    for j in range(1, len(plass)):
-        plass[j] = max(plass[j], plass[j - 1] + NAVNEAVSTAND)
-    if plass[-1] > nederst:
-        plass[-1] = nederst
-        for j in range(len(plass) - 2, -1, -1):
-            plass[j] = min(plass[j], plass[j + 1] - NAVNEAVSTAND)
+    plass = _plassene([y for y, _ in ender], [hoeyder[i] for _, i in ender], MARG_Y + 4, hoyde - BUNN)
     x = bredde - HOEYRE + NAVNEMARG
     ut: list[Navn | None] = [None] * len(linjer)
     for (_, i), y in zip(ender, plass, strict=True):
         ut[i] = Navn(x, y)
     return tuple(ut)
+
+
+def _volumnavnene(
+    grensestreker: tuple[str, ...], medianstreker: tuple[str, ...], bredde: int, hoyde: int
+) -> tuple[Navn | None, Navn | None]:
+    """Story 8.39 (steg 6 kl. 11:44): «Grense (Interesse)» ved enden av den
+    gule streken og «Vanlig volum» ved enden av den mørke, i feltet til
+    hoeyre ved volumet, under datoene og innenfor SVG-en."""
+    ender = [_siste(grensestreker[-1]), _siste(medianstreker[-1])]
+    rekke = sorted((ende[1], i) for i, ende in enumerate(ender) if ende is not None)
+    plass = _plassene([y for y, _ in rekke], [1] * len(rekke), hoyde + 12, hoyde + VOLUMFELT - 4)
+    x = bredde - HOEYRE + NAVNEMARG
+    ut: list[Navn | None] = [None, None]
+    for (_, i), y in zip(rekke, plass, strict=True):
+        ut[i] = Navn(x, y)
+    return ut[0], ut[1]
 
 
 def _rutenett(lav: float, hoy: float, hoyde: int, linjer: int = 3, bunn: int = BUNN) -> tuple[Rutelinje, ...]:
@@ -492,11 +535,12 @@ def _rutenett(lav: float, hoy: float, hoyde: int, linjer: int = 3, bunn: int = B
     return tuple(ut)
 
 
-def _forklaringen(linjer: tuple[tuple[str, str], ...], hoyde: int) -> tuple[Forklaring, ...]:
+def _forklaringen(klasser: tuple[str, ...], hoyde: int) -> tuple[Forklaring, ...]:
     """Story 8.2c: en linje i forklaringen for hver linje grafen har, i
-    samme rekkefoelge som navnene staar i malen, i feltet under datoene."""
-    foerste = hoyde - FORKLARING + FORKLARINGSLINJE - 4
-    klasser = [klasse for klasse, punkter in linjer if punkter]
+    samme rekkefoelge som navnene staar i malen, i feltet under datoene.
+    Story 8.39: klasser er linjene grafen har, i FORKLARINGSKLASSER sin
+    rekkefoelge, og feltet er hoeyt nok til dem alle (bygg_graf)."""
+    foerste = hoyde - FORKLARINGSLINJE * max(3, len(klasser)) - 4 + FORKLARINGSLINJE - 4
     return tuple(Forklaring(klasse, foerste + FORKLARINGSLINJE * i) for i, klasse in enumerate(klasser))
 
 
@@ -631,20 +675,47 @@ def bygg_graf(
         return None
 
     hoeyre, bunn = HOEYRE, BUNN
-    if smal:
-        bredde, hoyde = SMAL_BREDDE, SMAL_HOYDE
-        hoeyre, bunn = SMAL_HOEYRE, BUNN + FORKLARING
     omregnet = indeksverdier(punkter, indeks)
+    # Story 8.39 (steg 6 kl. 11:44): båndet og strekene i volumet har navn, og
+    # den smale grafen får en linje i forklaringen for hver av dem. Om de
+    # finnes, avhenger ikke av målene, så det regnes før målene settes.
+    har_baand = har_streker = False
+    if volumfaktor is not None:
+        har_baand = sum(1 for p in punkter if p.avvik is not None and p.forrige is not None) >= 2
+        har_streker = bool(_volumet(punkter, volumfaktor, bredde, hoyde, hoeyre)[1])
+    if smal:
+        finnes = {
+            "kurs": True,
+            "baand": har_baand,
+            "baand2": har_baand,
+            "snitt": sum(1 for p in punkter if p.ma50 is not None) >= 2,
+            "indeks": sum(1 for p in punkter if omregnet.get(p.dato) is not None) >= 2,
+            "grense": har_streker,
+            "median": har_streker,
+        }
+        klassene = tuple(k for k in FORKLARINGSKLASSER if finnes[k])
+        # Feltet for forklaringen har plass til tre linjer (FORKLARING), og
+        # hver linje til gjør grafen høyere, så tegneflaten er like høy.
+        ekstra = FORKLARINGSLINJE * max(0, len(klassene) - 3)
+        bredde, hoyde = SMAL_BREDDE, SMAL_HOYDE + ekstra
+        hoeyre, bunn = SMAL_HOEYRE, BUNN + FORKLARING + ekstra
     lav, hoy = _spenn(punkter, tuple(omregnet.values()))
     kurslinje = _koordinater(punkter, lambda p: p.kurs, lav, hoy, bredde, hoyde, hoeyre, bunn)
     ma50linje = _koordinater(punkter, lambda p: p.ma50, lav, hoy, bredde, hoyde, hoeyre, bunn)
     indekslinje = _koordinater(punkter, lambda p: omregnet.get(p.dato), lav, hoy, bredde, hoyde, hoeyre, bunn)
+    baandnavn = None
     if smal:
         kursnavn = snittnavn = indeksnavn = None
-        forklaring = _forklaringen((("kurs", kurslinje), ("snitt", ma50linje), ("indeks", indekslinje)), hoyde)
+        forklaring = _forklaringen(klassene, hoyde)
         aksen = _uten_overlapp(aksemerker(punkter, bredde, merker, hoeyre, tynn=False), bredde)
     else:
-        kursnavn, snittnavn, indeksnavn = _navnene((kurslinje, ma50linje, indekslinje), bredde, hoyde)
+        # Story 8.39: B-raden står under kursnavnet, på to linjer (spørsmål 3),
+        # så kursnavnet tar tre linjer i feltet til høyre når grafen har båndet.
+        kursnavn, snittnavn, indeksnavn = _navnene(
+            (kurslinje, ma50linje, indekslinje), bredde, hoyde, (3 if har_baand else 1, 1, 1)
+        )
+        if har_baand and kursnavn is not None:
+            baandnavn = Navn(kursnavn.x, kursnavn.y + NAVNEAVSTAND)
         forklaring = ()
         aksen = aksemerker(punkter, bredde, merker)
     siste = _siste(kurslinje)
@@ -687,6 +758,9 @@ def bygg_graf(
         soeyler, medianstreker, grensestreker, uten_median, volumtopp, volumbunn = _volumet(
             punkter, volumfaktor, bredde, hoyde, hoeyre
         )
+    grensenavn = mediannavn = None
+    if not smal and grensestreker:
+        grensenavn, mediannavn = _volumnavnene(grensestreker, medianstreker, bredde, hoyde)
     return Graf(
         bredde=bredde,
         hoyde=hoyde,
@@ -723,4 +797,7 @@ def bygg_graf(
         volumfelt=volumfaktor is not None,
         volumtopp=volumtopp,
         volumbunn=volumbunn,
+        baandnavn=baandnavn,
+        grensenavn=grensenavn,
+        mediannavn=mediannavn,
     )

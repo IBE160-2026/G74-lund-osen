@@ -303,7 +303,8 @@ def test_grafen_har_felt_til_tallene_datoene_og_navnene(klient):
         for par in linje.split()
     ]
     navn = dict(re.findall(r'<text class="linjenavn (\w+)" x="([\d.]+)"', svg))
-    assert set(navn) == {"kurs", "snitt", "indeks"}
+    # Story 8.39: også B-raden og navnene ved strekene i volumet.
+    assert set(navn) == {"kurs", "snitt", "indeks", "baand", "grense", "median"}
     assert min(float(x) for x in navn.values()) > max(xer)
     assert re.search(r'<text class="linjenavn indeks" [^>]*>Hovedindeksen</text>', svg)
     assert "var(--dempet)" in _regel(".linjenavn.indeks")

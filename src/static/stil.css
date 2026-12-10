@@ -91,6 +91,9 @@
   --brun: #6B4E00;
   --hjelp-bakgrunn: #FFF1CC;
   --kurs: #1F4E8C;
+  /* Story 8.39 (spørsmål 10): hvor sterkt båndet for Bevegelse er, brukt av
+     båndet, ruta ved B i grafen og ruta i omvisningens steg 15. Var 0.08. */
+  --baand-styrke: 0.16;
   --snitt: #9A5A0E;
   --stripe-tekst: #DADDE2;
   --stripe-tekst-2: #C9CCD2;
@@ -823,6 +826,15 @@ a.tilbake:focus-visible { outline: 3px solid var(--blekk); outline-offset: 2px; 
 :where(.side-aksje) .linjenavn.snitt { fill: var(--snitt); }
 /* Story 8.2b, b (U47): navnet ved den stiplede linja, i Dempet som linja. */
 :where(.side-aksje) .linjenavn.indeks { fill: var(--dempet); }
+/* Story 8.39: navnene ved båndet og strekene i volumet, i fargen til det de
+   viser, og --brun for den gule streken, så teksten har nok kontrast. */
+:where(.side-aksje) .linjenavn.baand { fill: var(--kurs); }
+:where(.side-aksje) .linjenavn.grense { fill: var(--brun); }
+:where(.side-aksje) .linjenavn.median { fill: var(--tekst); }
+/* Story 8.39 (steg 6 kl. 11:44): de grå merkene T, B og I i grafen, med
+   fargene til .omvisning .brikke.graa, og uten tall. */
+:where(.side-aksje) .grafmerke-ramme { fill: var(--hvit); stroke: var(--strek-2); stroke-width: 1.5; }
+:where(.side-aksje) .grafmerke-bokstav { font-size: 11px; font-weight: 700; fill: var(--dempet); }
 :where(.side-aksje) figcaption { color: var(--dempet); font-size: 0.85rem; margin-top: 0.6rem; }
 /* Story 8.23 (tillegg 2): den korte forklaringen i vanlig størrelse, og detaljene
    bak «Mer om grafen». */
@@ -1285,7 +1297,7 @@ p.investorboble .skjult { position: absolute; width: 1px; height: 1px; overflow:
 /* Story 8.14 (FR-407): justeringsdagene, en kort strek nederst i grafen. */
 :where(.side-aksje) line.justeringsdag { stroke: var(--tekst); stroke-width: 2; }
 /* Story 8.7 (FR-202, tillegget): båndet for sjekk 2 og volumet for sjekk 3. */
-:where(.side-aksje) .baand { fill: var(--kurs); fill-opacity: 0.08; stroke: none; }
+:where(.side-aksje) .baand { fill: var(--kurs); fill-opacity: var(--baand-styrke); stroke: none; }
 :where(.side-aksje) .volumsoeyle { fill: var(--dempet); fill-opacity: 0.45; }
 :where(.side-aksje) .medianstrek { fill: none; stroke: var(--tekst); stroke-width: 1.5; }
 /* Heltrukket og gul: stiplet er bare hovedindeksen (designregler §5). */
@@ -1709,16 +1721,15 @@ header.stripe button.sideknapp[hidden] { display: none; }
 .omvisning-soeyle.sterk.opp { background: var(--opp); }
 .omvisning-soeyle.sterk.ned { background: var(--ned); }
 .omvisning-soeyle.lys.opp { background: color-mix(in srgb, var(--opp) 35%, var(--hvit)); }
-/* Steg 11, 15 og 22: et lite bilde av linja for hovedindeksen, tegnet med
+/* Steg 11 og 22: et lite bilde av linja for hovedindeksen, tegnet med
    en gradient, så bare linjene på siden er stiplet med en kant. */
 .omvisning-stiplet { display: inline-block; width: 26px; height: 2px; vertical-align: middle;
                      background: repeating-linear-gradient(90deg, var(--dempet) 0 5px, transparent 5px 9px); }
 .omvisning-nullstrek { display: inline-block; width: 26px; border-top: 2px solid var(--strek-2); vertical-align: middle; }
 .omvisning-etikett { font-size: 12px; font-weight: 700; padding: 0 5px; border: 1px solid var(--strek-2); border-radius: 4px; }
-.omvisning-linje { display: inline-block; width: 22px; border-top: 3px solid var(--kurs); vertical-align: middle; }
-.omvisning-linje.snitt { border-top-color: var(--snitt); }
-.omvisning-baand { display: inline-block; width: 22px; height: 12px; background: color-mix(in srgb, var(--kurs) 12%, var(--hvit)); }
-.omvisning-gulstrek { display: inline-block; width: 22px; border-top: 2px solid var(--gul-symbol); vertical-align: middle; }
+/* Story 8.39 (steg 4 kl. 19:10): merkene i steg 15 er små SVG-er med
+   klassene fra kursgrafen, så fargen, formen og streken er grafens. */
+.omvisning-graf { display: inline-block; width: 26px; height: 14px; vertical-align: middle; overflow: visible; }
 .omvisning-tall { display: inline-flex; width: 20px; height: 20px; align-items: center; justify-content: center; border-radius: 50%;
                   background: var(--fyll); color: var(--hvit); font-size: 12px; font-weight: 700; }
 .omvisning-notatkort { border: 1px solid var(--strek); border-radius: 10px; padding: 8px 10px; margin: 0 0 8px; background: var(--hvit); font-size: 13px; }

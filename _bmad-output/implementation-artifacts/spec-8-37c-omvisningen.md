@@ -2,7 +2,7 @@
 title: 'Story 8.37c: Omvisningen'
 type: 'feature'
 created: '2026-12-08'
-updated: '2026-12-09T19:43'
+updated: '2026-12-10T19:02'
 status: 'done'
 route: 'dispatch'
 baseline_commit: '11bdff84'
@@ -571,6 +571,7 @@ Talt med `grep`, ikke lest én for én (antall `def test_` i fila i parentes):
   (del 6, 07.12 kl. 01:13).
 - KI-oppsettet i «Signalet forklart» bygges i 8.42 (9b) (svaret kl. 16:55,
   steg 3, og svaret kl. 21:43, steg 1). Steg 16 ringer boksen slik den er.
+  *Rettet 2026-12-10 (spørsmål 29 i 8.38):* 9b er flyttet til 8.38 (del 3, gruppens svar 09.12 kl. 19:34) og flettet i #210. 8.42 er dag for dag, U144 og ordlista.
 - 8.38, 8.39 og 8.42 og de andre vedtakene fra 05.–07.12 hører ikke hit
   (svarene kl. 17:44 og 21:43).
 - Ingen API-kall, ingen modell, ingen migrasjon. Den ekte versjonen,
@@ -620,7 +621,7 @@ nye.
 | 14 | «Derfor er den verdt å følge med på. Om det er tid for å kjøpe eller selge, sier ikke signalet: det må du vurdere selv.» | «Derfor skiller den seg ut. Signalet sier ikke om det er tid for å kjøpe eller selge: det må du vurdere selv.» *Rettet 2026-12-09 (gruppens svar kl. 11:20):* var «Signalet sier ikke hva du bør gjøre: det må du vurdere selv.» |
 | 15 | «Hold musa over grafen for tallene hver dag.» | «Før musa over grafen for å se tallene hver dag.» Funnet ved byggingen: «hold» står på rådlista (`RAAD` i `ki_kontroll.py`, «hold(?:e\|er)?\b»). *Rettet 2026-12-09 (gruppens svar kl. 01:35 på G7):* var «Pek på grafen med musa for tallene hver dag.» |
 | 17 | «Gul kant: dagen skilte seg ut.» | «Gul kant: 3 av 3 den dagen.» *Lagt til 2026-12-09 (gruppens svar kl. 01:35 på G5):* kanten står bare ved 3 av 3. |
-| 20 | eksempelteksten «Skilte seg ikke ut, men vil følge med.» | står som gruppen skrev. *Rettet 2026-12-09 ved byggingen:* rådordtesten fra 9.12 stopper den ikke, fordi «ikke» står foran i samme setning, så spørsmål 1 tok den med ved en feil. Gruppens svar 09.12 kl. 01:35 på G6: står, fordi det er brukerens egne ord i et notat. |
+| 20 | eksempelteksten «Skilte seg ikke ut, men vil følge med.» | står som gruppen skrev. *Rettet 2026-12-09 ved byggingen:* rådordtesten fra 9.12 stopper den ikke, fordi «ikke» står foran i samme setning, så spørsmål 1 tok den med ved en feil. Gruppens svar 09.12 kl. 01:35 på G6: står, fordi det er brukerens egne ord i et notat. *Rettet 2026-12-10 (spørsmål 29 i 8.38):* svaret på G6 er trukket tilbake i tillegg 2 til 8.38 (AK46, gruppens gjennomgang 09.12): eksempelnotatet er «Ser på den igjen senere.» |
 | 20 | raden «Lagre og følg med – …» | står, som merke tegnet som knappen i appen (unntaket for knappenavnet) |
 | 28 | tittelen «Følg med ett trykk» | «Følg en aksje med ett trykk» |
 | 22 | «Hvilke bransjer steg, og hvilke falt? Det står i overskriften.» | «… Det står over hver bransje.» *Lagt til 2026-12-09 (gruppens svar kl. 01:35 på G16).* |

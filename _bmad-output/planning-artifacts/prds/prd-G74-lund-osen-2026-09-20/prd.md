@@ -2,7 +2,7 @@
 title: "PRD — OSE Signal"
 status: aktiv
 created: 2026-09-20
-updated: 2026-12-10T15:35
+updated: 2026-12-10T20:16
 ---
 
 # PRD — OSE Signal
@@ -603,7 +603,15 @@ snittet av endringen. En bransje med én aksje merkes «1 aksje». Siden har
 periodevalget fra FR-101, forklaringen «Slik leser du børsometeret» og en tabell
 med de samme tallene. Den gjør ingen nye kall, og ingenting nytt lagres.
 
+Overskriften sier hvilke bransjer som steg og falt mest, for eksempel «Sjømat
+steg mest, energi falt mest fredag», og «i perioden» ved en periode. Appen lager
+den av snittet per bransje med faste setninger, uten KI. Bare bransjer med minst
+to aksjer med endring telles, og er alle opp eller alle ned, sier den det. Linja
+under sier hvor mange aksjer som ble målt, i hvor mange bransjer, med samme
+telling og samme grunner som oversikten (FR-101).
+
 *Konsekvenser:*
+- Overskriften er den samme med KI av og på.
 - Snittet for en bransje er snittet av endringene i FR-101 for aksjene i bransjen.
 - Antallet ruter er antallet aksjer i lista. En aksje uten kurser har «Ingen kurser ennå», og en uten kurs den dagen har «Ingen kurs».
 - Tabellen og rutene viser samme endring.
@@ -780,7 +788,7 @@ aldri på nytt (FR-408).
 
 #### FR-202 — MA50-linjen tegnes oppå kursen
 
-Grafen tegner kursen og 50-dagers glidende snitt («50-dagers snitt (sjekk 1)»).
+Grafen tegner kursen og 50-dagers glidende snitt («50-dagers snitt (Trend)»).
 Hovedindeksen står som en stiplet linje, regnet om så den starter på aksjens
 kurs. **Kurslinja og MA50 tegnes på samme serie, den justerte sluttkursen.**
 Tegnforklaringen sier at kursen er justert for utbytte. Begrunnelse: grafen
@@ -794,11 +802,20 @@ et bånd med standardavviket fra sjekk 2. Tallene hentes fra parametrene
 beregningen bruker. Mangler volumet, eller er medianen 0, tegnes ikke streken, og
 grafen sier det (NFR-08). Detaljene står bak «Mer om grafen».
 
+Navnene står ved enden av linjene. Foran snittet står et grått merke T. Under
+kursnavnet står et grått merke B, en liten rute i båndets farge og
+«Lyst bånd: vanlig sving (Bevegelse)». Ved den gule streken i volumet står et
+grått merke I og «Grense (Interesse)», og ved den mørke «Vanlig volum». Merkene er grå uten
+tall, fordi de forklarer linjene, ikke dagens utslag. Navnene står bare når
+linja, båndet eller streken finnes. Den smale grafen har de samme navnene og
+merkene i forklaringen under datoene.
+
 *Konsekvenser:*
 - MA50 i grafen er lik snittet trendsjekken brukte for samme dag.
 - Grensestreken er 1,5 × medianen sjekk 3 brukte.
 - Med median 0 finnes ingen grensestrek, og en tekst sier hvorfor.
 - Oversikten viser sluttkursen og grafen den justerte, og tegnforklaringen sier det.
+- Med median 0 hele perioden står verken «Grense (Interesse)» eller «Vanlig volum».
 
 #### FR-203 — Øvrig innhold
 
@@ -884,7 +901,9 @@ Mangler et tall, står grunnen, ikke et gjettet svar (NFR-03).
 #### FR-206 — Signaldager i kursgrafen
 
 Kursgrafen markerer dagene der den lagrede vurderingen hadde styrke på terskelen
-eller over (FR-705). Hver retning har sin form, og 3 av 3 har en gul ring.
+eller over (FR-705). Hver retning har sin form og farge: en grønn rund prikk for
+positiv, en rød firkant for negativ og en lilla rute for blandet, og 3 av 3 har
+en gul ring.
 Markeringen leses fra de lagrede vurderingene, og signalet regnes aldri på nytt
 (FR-408). Grafen sier fra hvilken dato markeringene finnes. En dag med grunn, en
 dag uten rad og en dag som ikke er børsdag, markeres ikke. De ser aldri ut som

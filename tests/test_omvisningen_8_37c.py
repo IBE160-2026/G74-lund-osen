@@ -260,8 +260,12 @@ ORDRETT = {
         "Bevegelse: lyst bånd, vanlig sving. Kursen utenfor båndet gir utslag",
         "Interesse: gul strek i volumet. Søyle over streken gir utslag",
         # Svaret 09.12 kl. 01:35 på G7: «Før musa over grafen».
-        "Prikkene på kurslinja er dagene som skilte seg ut, i fargen for retningen, med gul ring ved 3 av 3. Før "
-        "musa over grafen for å se tallene hver dag.",
+        # Story 8.39 (spørsmål 9, gruppens svar 10.12 kl. 20:00): setningen om
+        # prikkene er tatt bort, og det er en rad per merke (steg 4 kl. 19:10).
+        "Mørk strek: vanlig volum de 20 børsdagene før",
+        "positiv: en dag som skilte seg ut, 2 eller 3 av 3",
+        "3 av 3: alle tre slo ut",
+        "Før musa over grafen for å se tallene hver dag.",
     ],
     16: [
         "øverst: appen selv, etter reglene. Står alltid.",
@@ -302,8 +306,10 @@ ORDRETT = {
         "Øverst står siden du kom fra, for eksempel ‹ Markedsoversikt eller ‹ Børsometer. Trykk der for å gå tilbake."
     ],
     22: [
-        # Svaret 09.12 kl. 01:35 på G16.
-        "Hele lista på ett blikk. Hvilke bransjer steg, og hvilke falt? Det står over hver bransje.",
+        # Svaret 09.12 kl. 01:35 på G16. Story 8.39 (spørsmål 7, gruppens svar
+        # 10.12 kl. 20:00): overskriften sier det nå (svaret 07.12 kl. 00:50).
+        "Hele lista på ett blikk. Overskriften sier hvilke bransjer som steg og falt mest. Snittet for hver bransje "
+        "står over den.",
         "under: én rute per aksje, samlet etter bransje",
         "Mål mot børsen: slo aksjene hovedindeksen?",
         "Slik leser du børsometeret: fargene, rammene og størrelsen. Neste steg viser dem på kartet.",

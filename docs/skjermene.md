@@ -2,7 +2,7 @@
 title: "Skjermene i OSE Signal"
 status: aktiv
 created: 2026-11-22
-updated: 2026-12-10T16:11
+updated: 2026-12-10T20:16
 ---
 
 # Skjermene i OSE Signal
@@ -117,7 +117,9 @@ Ingen skjerm: hentingen skriver vurderingene i samme kjøring som kursene. [Spes
 
 ### 2.6 Utbyttedager merkes
 
-Ingen skjerm i demoen: de oppdiktede kursene har ingen justeringsdager, så merket vises ikke (spørsmål 6 i spesifikasjonen). [Spesifikasjonen](../_bmad-output/implementation-artifacts/spec-2-6-justeringsdager.md)
+Ingen skjerm ennå: fra 8.39 har demoen én oppdiktet justeringsdag for Brattfjell Energi, mandag 17.08. Bildene er ikke tatt på nytt. [Spesifikasjonen](../_bmad-output/implementation-artifacts/spec-2-6-justeringsdager.md)
+
+*Rettet 2026-12-10 (story 8.39, spørsmål 2):* før sto det at de oppdiktede kursene ikke hadde noen justeringsdag, så merket ikke ble vist i demoen.
 
 ### 2.7 Historikken i aksjedetaljen
 
@@ -553,7 +555,9 @@ Ikke bygget: «Ekstra, hvis tiden rekker», står som backlog i sprintstatusen. 
 
 ### 8.14 Justeringsdager i kursgrafen
 
-Ikke synlig i demoen: demoen har ingen justeringsdager, så grafen har ingen streker, og «Mer om grafen» sier bare at det ikke var noen det siste året. [Spesifikasjonen](../_bmad-output/implementation-artifacts/spec-2-6-justeringsdager.md)
+Ingen ny skjerm ennå: fra 8.39 har kursgrafen for Brattfjell Energi i demoen én strek nederst, mandag 17.08, og omvisningens steg 15 har raden «justeringsdag: kursen er justert den dagen». Bildene tas samlet senere. [Spesifikasjonen](../_bmad-output/implementation-artifacts/spec-2-6-justeringsdager.md)
+
+*Rettet 2026-12-10 (story 8.39, spørsmål 2):* før sto det at streken ikke var synlig i demoen, fordi demoen ikke hadde noen justeringsdag.
 
 ### 8.15 Sortering ved klikk i kolonneraden
 
@@ -706,6 +710,10 @@ Ingen ny skjerm ennå: lenken øverst på aksjesiden sier hvor man kom fra, «�
 ### 8.38 De små tekstene
 
 Ingen ny skjerm ennå: de små tekstene på Følg-siden, Innstillinger, demostripa, hjelpen og omvisningen, spørsmålstegnene i gull og KI-oppsettet er bygget i fem PR-er (#208–#212), og bildene tas samlet etter flettingen. [Spesifikasjonen](../_bmad-output/implementation-artifacts/spec-8-38-de-smaa-tekstene.md)
+
+### 8.39 Kursgrafen, graftittelen og Børsometeret
+
+Ingen ny skjerm ennå: de grå merkene T, B og I og navnene ved båndet og strekene i kursgrafen, tittelen «fram til» dagen ved alle knappene, steg 15 i omvisningen med én rad per merke, og overskriften og linja under på Børsometer er bygget, og bildene tas samlet senere. [Spesifikasjonen](../_bmad-output/implementation-artifacts/spec-8-39-kursgrafen.md)
 
 ## Epic 9: Dokumentasjon av prosessen
 

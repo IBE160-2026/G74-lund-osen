@@ -2,8 +2,8 @@
 title: 'Story 8.38: De små tekstene'
 type: 'feature'
 created: '2026-12-09'
-updated: '2026-12-10T16:12'
-status: 'draft'
+updated: '2026-12-10T19:02'
+status: 'done'
 route: 'dispatch'
 baseline_commit: '796daf9e'
 context:
@@ -1944,3 +1944,5 @@ Avvik fra spesifikasjonen, som står i hver PR:
 - [ ] `ruff check` og `ruff format --check` er grønne
 - [ ] Gjennomgangen med fire roller er tatt per PR
 - [ ] CI er grønn, og hver PR er flettet låst til head-en
+
+*Ferdig 2026-12-10:* flettet i rekkefølge, hver låst til head-en med CI grønn i alle fire jobbene: #208 i `0d3b9927`, #209 i `f1bb0bce`, #210 i `564e32f1`, #211 i `382bc7de` og #212 i `d5fe8001`. Etter hver squash-fletting ble main flettet inn i neste gren, med samme tre som den testede head-en. Hele kodesettet på #212 (`b02396bb`): 8012 passed, og de 127 som feilet med 0xC0000142 (en underprosess som ikke fikk starte, mens maskinen hadde lite minne), besto ved omkjøring. Spørsmål 29 er ført i `spec-8-37c-omvisningen.md`. Radene står i `docs/kvalitetssikring.md`.

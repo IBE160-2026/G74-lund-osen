@@ -207,9 +207,15 @@ class TestPR2:
         assert valg.FULL not in tekst(tjueaatte) and "legger aksjen til" in tjueaatte
 
     def test_g16_over_hver_bransje(self):
-        """Ville feilet hvis steg 22 sa at bransjene står i overskriften."""
+        """Ville feilet hvis steg 22 ikke sa at snittet står over hver bransje.
+
+        Lagt til 2026-12-10 (story 8.39, spørsmål 7, gruppens svar 10.12 kl.
+        20:00): overskriften på Børsometer sier nå hvilke bransjer som steg og
+        falt mest (svaret 07.12 kl. 00:50), så steget nevner den. Før krevde
+        testen at ordet «overskriften» ikke sto i steget."""
         tjueto = tekst(omvisning._innhold(22, STANDARD, True, None, 2026, 15))
-        assert "Det står over hver bransje." in tjueto and "overskriften" not in tjueto
+        assert "Snittet for hver bransje står over den." in tjueto
+        assert "Overskriften sier hvilke bransjer som steg og falt mest." in tjueto
 
     def test_g19_og_r3_velgeren_for_utenfor_maalingen(self):
         """Svaret 09.12 kl. 11:12 på R3: den lille ringen går rundt det første

@@ -94,6 +94,31 @@ def brikke(bokstav: str, verdi: int | None) -> Markup:
     )
 
 
+# Story 8.39 (steg 4 kl. 19:10): merkene i steg 15, tegnet som i kursgrafen:
+# en liten SVG med samme element og klasse som i grafen (aksje.html), så
+# fargen, formen og streken kommer fra de samme reglene i stil.css.
+_GRAFMERKER = {
+    "kurs": '<polyline class="kurslinje" points="2,7 24,7"></polyline>',
+    "indeks": '<polyline class="indekslinje" points="1,7 25,7"></polyline>',
+    "snitt": '<polyline class="ma50linje" points="2,7 24,7"></polyline>',
+    "baand": '<rect class="baand" x="3" y="1" width="20" height="12"></rect>',
+    "grense": '<polyline class="grensestrek" points="2,7 24,7"></polyline>',
+    "median": '<polyline class="medianstrek" points="2,7 24,7"></polyline>',
+    "positiv": '<circle class="signaldag positiv" cx="13" cy="7" r="4"></circle>',
+    "negativ": '<rect class="signaldag negativ" x="9" y="3" width="8" height="8"></rect>',
+    "blandet": '<polygon class="signaldag blandet" points="13,1.8 18.2,7 13,12.2 7.8,7"></polygon>',
+    "alle": '<circle class="signaldag positiv alle" cx="13" cy="7" r="5"></circle>',
+    "justeringsdag": '<line class="justeringsdag" x1="13" y1="3" x2="13" y2="13"></line>',
+}
+
+
+def grafmerke(navn: str) -> Markup:
+    """Et merke fra kursgrafen til en rad i steg 15."""
+    return Markup('<svg class="omvisning-graf" viewBox="0 0 26 14" aria-hidden="true">{}</svg>').format(
+        Markup(_GRAFMERKER[navn])
+    )
+
+
 def brikkene(t: int, b: int, i: int) -> Markup:
     return Markup('<span class="sjekker">{} {} {}</span>').format(brikke("T", t), brikke("B", b), brikke("I", i))
 
@@ -764,29 +789,46 @@ def _innhold(
             ]
         )
     if nr == 15:
+        # Story 8.39 (steg 4 kl. 19:10, gruppens svar 10.12 kl. 20:00): én rad
+        # per merke i kursgrafen, tegnet med klassene fra grafen (grafmerke).
+        # Raden for justeringsdagen står bare når grafen har en strek
+        # (spørsmål 2), og ordet «utbytte» står ikke (spørsmål 1, FR-407).
         vindu = tall(p.ma_vindu, "heltall")
+        dager = tall(p.volum_vindu, "heltall")
         return Markup("").join(
             [
                 rader(
-                    rad(Markup('<span class="omvisning-linje kurs"></span>'), "kursen"),
-                    rad(Markup('<span class="omvisning-stiplet"></span>'), "hovedindeksen"),
+                    rad(grafmerke("kurs"), "kursen"),
+                    rad(grafmerke("indeks"), "hovedindeksen"),
                     rad(
-                        Markup('{} <span class="omvisning-linje snitt"></span>').format(brikke("T", None)),
+                        Markup("{} {}").format(brikke("T", None), grafmerke("snitt")),
                         f"Trend: snittet siste {vindu} dager. Kursen langt over eller under gir utslag",
                     ),
                     rad(
-                        Markup('{} <span class="omvisning-baand"></span>').format(brikke("B", None)),
+                        Markup("{} {}").format(brikke("B", None), grafmerke("baand")),
                         "Bevegelse: lyst bånd, vanlig sving. Kursen utenfor båndet gir utslag",
                     ),
                     rad(
-                        Markup('{} <span class="omvisning-gulstrek"></span>').format(brikke("I", None)),
+                        Markup("{} {}").format(brikke("I", None), grafmerke("grense")),
                         "Interesse: gul strek i volumet. Søyle over streken gir utslag",
                     ),
+                    rad(grafmerke("median"), f"Mørk strek: vanlig volum de {dager} børsdagene før"),
+                    rad(
+                        grafmerke("positiv"),
+                        f"positiv: en dag som skilte seg ut, {p.terskel} eller {ANTALL_SJEKKER} av {ANTALL_SJEKKER}",
+                    ),
+                    rad(grafmerke("negativ"), "negativ"),
+                    rad(grafmerke("blandet"), "blandet"),
+                    rad(grafmerke("alle"), f"{ANTALL_SJEKKER} av {ANTALL_SJEKKER}: alle tre slo ut"),
+                    rad(
+                        grafmerke("justeringsdag"),
+                        "justeringsdag: kursen er justert den dagen",
+                        krever="svg.graf line.justeringsdag",
+                    ),
                 ),
-                graatt(
-                    "Prikkene på kurslinja er dagene som skilte seg ut, i fargen for retningen, med gul ring ved "
-                    f"{ANTALL_SJEKKER} av {ANTALL_SJEKKER}. Før musa over grafen for å se tallene hver dag."
-                ),
+                # Spørsmål 9: setningen om prikkene er borte, og setningen om
+                # musa (svaret på G7) står.
+                graatt("Før musa over grafen for å se tallene hver dag."),
             ]
         )
     if nr == 16:
@@ -950,7 +992,13 @@ def _innhold(
     if nr == 22:
         return Markup("").join(
             [
-                avsnitt("Hele lista på ett blikk. Hvilke bransjer steg, og hvilke falt? Det står over hver bransje."),
+                # Story 8.39 (spørsmål 7, gruppens svar 10.12 kl. 20:00):
+                # overskriften sier det nå (svaret 07.12 kl. 00:50), og snittet
+                # står over hver bransje, som etter svaret på G16.
+                avsnitt(
+                    "Hele lista på ett blikk. Overskriften sier hvilke bransjer som steg og falt mest. Snittet for "
+                    "hver bransje står over den."
+                ),
                 rader(
                     rad(
                         Markup('<span class="omvisning-rute"></span><span class="omvisning-rute ned"></span>'),

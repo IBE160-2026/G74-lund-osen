@@ -17,8 +17,14 @@ Regelen for kursene (spesifikasjonen til 3.4, Boundaries):
   paa random(), ikke med gauss() eller normalvariate().
 - Daglig logavkastning er drift + volatilitet * z, med drift og volatilitet
   etter sektor. Volumet er et nivaa per aksje ganger exp(0,3 * z), og med
-  sannsynlighet 0,04 tre ganger det. adjusted_close er lik close. Kursene
-  avrundes til to desimaler og volumet til heltall.
+  sannsynlighet 0,04 tre ganger det. adjusted_close er lik close, unntatt
+  dagene foer JUSTERINGSDAG for JUSTERT_I_DEMOEN (under). Kursene avrundes til
+  to desimaler og volumet til heltall.
+- Story 8.39 (spoersmaal 2, gruppens svar 10.12 kl. 20:00): Brattfjell Energi
+  har én oppdiktet justeringsdag, mandag 17.08. Sluttkursen dagene foer er 3 %
+  hoeyere enn den justerte kursen, som naar kilden regner de eldre kursene om.
+  Den justerte kursen, som signalet, grafen og endringen bruker, er som foer,
+  saa vurderingene og eksempeltekstene staar.
 - Siste dag faller Brattfjell Energi 6 % med tre ganger volumet, saa minst en
   aksje skiller seg ut.
 - Siste dag har tre aksjer til en fast endring fra sluttkursen dagen foer og
@@ -205,6 +211,14 @@ DEMOMAALT = {
 NYLIG_NOTERT = "VRDS"
 SKILLER_SEG_UT = "BRFE"
 
+# Story 8.39 (spoersmaal 2): den ene justeringsdagen i demoen, innenfor 6
+# maaneder fra SLUTTDATO, saa den staar i kursgrafen fra start, og foer
+# eksempelnotatet 22.09. Sluttkursen foer dagen er JUSTERING hoeyere enn den
+# justerte (justeringsdager.py ser forskjellen i endringen den dagen).
+JUSTERT_I_DEMOEN = "BRFE"
+JUSTERINGSDAG = date(2026, 8, 17)
+JUSTERING = 0.03
+
 # Story 8.3: de fem som er merket i Min liste naar demoen starter. BRFE, KVST
 # og NLYS skiller seg ut paa SLUTTDATO, LSTF og SGNT er blant de oevrige.
 MERKET_I_DEMOEN = ("BRFE", "KVST", "NLYS", "LSTF", "SGNT")
@@ -311,7 +325,12 @@ def serie(nummer: int, aksje: Aksje, dager: list[date]) -> list[Kursrad]:
             kurs = rader[-1].slutt * (1 + endring)
             volum = volumnivaa * faktor
         slutt = round(kurs, 2)
-        rader.append(Kursrad(dato=dag, slutt=slutt, justert_slutt=slutt, volum=int(round(volum))))
+        # Story 8.39: dagene før justeringsdagen har en høyere sluttkurs, og
+        # den justerte kursen er den samme som før.
+        ujustert = (
+            round(slutt * (1 + JUSTERING), 2) if aksje.symbol == JUSTERT_I_DEMOEN and dag < JUSTERINGSDAG else slutt
+        )
+        rader.append(Kursrad(dato=dag, slutt=ujustert, justert_slutt=slutt, volum=int(round(volum))))
     if aksje.symbol == NYLIG_NOTERT:
         rader = rader[-NYLIG_NOTERT_DAGER:]
     return rader
