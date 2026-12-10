@@ -7,7 +7,8 @@ tabellen. Ordene er de samme som i teksten: oppsettet leser bare
 setningene, og prompten, formene og kontrollen (ki_prompt.py,
 ki_formene.py, ki_kontroll.py og REGLER_DAGEN og kontroller_dagen i
 ki_dagen.py) er uendret. Eneste unntak er «1 andre», som vises som «1
-annen».
+annen», også i teksten som står som før (en_annen, gruppens svar 10.12
+kl. 11:40 på spørsmål 45).
 
 Oppsettet gjøres bare når hver setning er en fast form, lest med
 fullmatch (spørsmål 10). Ellers gir funksjonene None, og siden viser
@@ -108,6 +109,18 @@ class Oppsett:
 def andre(antall: str) -> str:
     """«1 annen», ellers «N andre» (AK34, AK35)."""
     return f"{antall} annen" if antall == "1" else f"{antall} andre"
+
+
+# Gruppens svar 10.12 kl. 11:40 på spørsmål 45 (ECH6): når teksten om dagen
+# står som før, byttes bare «og 1 andre» etter lista, der det står etter
+# parentesen for den siste aksjen. Et navn har ingen parentes (_AKSJE), så
+# «andre» eller «annen» inne i et navn byttes ikke.
+_EN_ANDRE = re.compile(r"\) og 1 andre(?![\w-])")
+
+
+def en_annen(tekst: str | None) -> str | None:
+    """Teksten med «) og 1 andre» som «) og 1 annen», ellers uendret."""
+    return _EN_ANDRE.sub(") og 1 annen", tekst) if tekst else tekst
 
 
 # --- Lista over aksjer: «Navn (3 av 3, negativ)» ------------------------------
