@@ -498,6 +498,9 @@ class Kartrute:
     grunn: frozenset[str] = frozenset()
     merke: frozenset[str] = frozenset()
     navn: frozenset[str] = frozenset()
+    # Svaret på S2 (10.12 kl. 00:05): klassene der merket «Utenfor målingen»
+    # har plass under endringen i en stor rute (utenforplass).
+    utenfor: frozenset[str] = frozenset()
 
 
 @dataclass(frozen=True)
@@ -745,6 +748,35 @@ def _stor_linjer(rute: Rute, b: float, h: float) -> tuple[bool, bool, bool] | No
     return navn, merke, grunn
 
 
+# Svaret på S2 (gruppens svar 10.12 kl. 00:05): merket «Utenfor målingen»
+# under endringen i en stor rute, i 12,5 px med 1 px luft og kant over og
+# under (stil.css), og bredden av teksten med luften og kanten til siden.
+UTENFORMERKET = "Utenfor målingen"
+UTENFORLINJE = 12.5 * RUTELINJE + 4
+UTENFORBREDDE = HALVFET_EM * 12.5 * len(UTENFORMERKET) + 2 * 8 + 2
+
+
+def utenforplass(rute: Rute, b: float, h: float) -> bool:
+    """Om en stor rute, som er b × h px, har plass til merket «Utenfor
+    målingen» under endringen, etter navnet, merket og grunnen som i
+    _stor_linjer. Ruta får klassen uansett om aksjen er målt; malen setter
+    merket bare ved en aksje utenfor målingen."""
+    linjene = _stor_linjer(rute, b, h)
+    if linjene is None:
+        return False
+    navn, merke, grunn = linjene
+    bredde = b - 2 * RUTERAMME - 2 * STORLUFT[1]
+    rest = h - STOR[1]
+    linje = RUTESKRIFT * RUTELINJE
+    if merke:
+        if not navn:
+            rest += STORNAVN * RUTELINJE + STORGAP
+        rest -= _linjer(MERKET, bredde, HALVFET_EM) * linje + STORGAP
+    if grunn:
+        rest -= _linjer(rute.grunn, bredde) * linje + STORGAP
+    return bredde >= UTENFORBREDDE and rest >= UTENFORLINJE + STORGAP
+
+
 def tekstnivaa(b: float, h: float, symbol: str) -> int:
     """Hvor mye tekst ruta har plass til, i px (spesifikasjonen 8.6b, «Navnet»).
     Gruppens svar 04.11 kl. 10:01 og 10:04: teksten er 14 px, ikke 13 og 12,
@@ -866,6 +898,7 @@ def kart(bransjer: list[Bransje], flatene: tuple[Flate, ...] = FLATENE) -> Kart:
         grunn: list[set[str]] = [set() for _ in bransje.ruter]
         merke: list[set[str]] = [set() for _ in bransje.ruter]
         navn: list[set[str]] = [set() for _ in bransje.ruter]
+        utenfor: list[set[str]] = [set() for _ in bransje.ruter]
         for flate in flatene:
             hoeyde = forhold[flate.navn] * flate.bredde
             (fx, fy, fb, fh), ruter = lagt[flate.navn][n]
@@ -894,6 +927,11 @@ def kart(bransjer: list[Bransje], flatene: tuple[Flate, ...] = FLATENE) -> Kart:
                         merke[i].add(klasse)
                     if med_navn:
                         navn[i].add(klasse)
+                    # Svaret på S2: plass til merket under endringen i en stor rute.
+                    if nivaa[i][klasse] == 4:
+                        skala = bredde / flate.bredde
+                        if utenforplass(bransje.ruter[i], rb * skala - 2 * KANT, rh * skala - 2 * KANT):
+                            utenfor[i].add(klasse)
         kartruter = [
             Kartrute(
                 rute=r,
@@ -904,6 +942,7 @@ def kart(bransjer: list[Bransje], flatene: tuple[Flate, ...] = FLATENE) -> Kart:
                 grunn=frozenset(grunn[i]),
                 merke=frozenset(merke[i]),
                 navn=frozenset(navn[i]),
+                utenfor=frozenset(utenfor[i]),
             )
             for i, r in enumerate(bransje.ruter)
         ]

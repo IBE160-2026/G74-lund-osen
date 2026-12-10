@@ -42,6 +42,15 @@ def _sider(k, *adresser):
     return {a: k.get(a).data.decode("utf-8") for a in adresser}
 
 
+def _versjonen(request, versjon):
+    """Gjennomgangen av 8.38 (TH19): demoen, eller den ekte versjonen fra
+    testbasen uten demomerket."""
+    if versjon == "demoen":
+        return request.getfixturevalue("demoen")
+    request.getfixturevalue("base")
+    return request.getfixturevalue("klient")
+
+
 NAVNENE_I_KOLONNERADEN = """
   const ut = {tabeller: []};
   for (const rad of document.querySelectorAll("table thead tr")) {
@@ -62,11 +71,13 @@ NAVNENE_I_KOLONNERADEN = """
 
 
 class TestUtseendet:
+    @pytest.mark.parametrize("versjon", ["demoen", "ekte"])
     @pytest.mark.parametrize("adresse", ["/", "/min-liste?vis=alle", "/boersometer", "/folg"])
-    def test_navnene_paa_samme_hoeyde(self, demoen, tmp_path, adresse):
+    def test_navnene_paa_samme_hoeyde(self, request, tmp_path, adresse, versjon):
         """Ville feilet med en overskrift med en linje under som står 7–8 px
-        lavere enn naboen, som målt 07.12 (AK2)."""
-        r = _kjoer(_sider(demoen, adresse)[adresse], tmp_path, 1280, NAVNENE_I_KOLONNERADEN)
+        lavere enn naboen, som målt 07.12 (AK2). I begge versjonene (TH19)."""
+        k = _versjonen(request, versjon)
+        r = _kjoer(_sider(k, adresse)[adresse], tmp_path, 1280, NAVNENE_I_KOLONNERADEN)
         assert r["tabeller"], adresse
         for topper in r["tabeller"]:
             assert max(topper) - min(topper) <= 1, (adresse, topper)
@@ -92,11 +103,23 @@ class TestUtseendet:
         topper = [t for t in r["topper"] if t is not None]
         assert len(topper) >= 3 and max(topper) - min(topper) <= 1, topper
 
-    def test_overskriftene_i_boersometer(self, demoen, tmp_path):
+    @pytest.mark.parametrize("versjon", ["demoen", "ekte"])
+    def test_overskriftene_i_boersometer(self, request, tmp_path, versjon):
         """Ville feilet med ulik font-family eller font-size på «Mål mot
-        børsen» og «Slik leser du børsometeret» (AK4)."""
+        børsen» og «Slik leser du børsometeret» (AK4). I begge versjonene, og
+        «Slik leser du signalet» på oversikten har samme stil (TH19)."""
+        k = _versjonen(request, versjon)
+        oversikten = _kjoer(
+            _sider(k, "/")["/"],
+            tmp_path / "oversikten",
+            1280,
+            """
+          const s = getComputedStyle(document.querySelector("section.slik-leser h2"));
+          ferdig({leser: [s.fontFamily, s.fontSize, s.textTransform]});
+        """,
+        )
         r = _kjoer(
-            _sider(demoen, "/boersometer")["/boersometer"],
+            _sider(k, "/boersometer")["/boersometer"],
             tmp_path,
             1280,
             """
@@ -104,7 +127,7 @@ class TestUtseendet:
           ferdig({maal: stil("section.maal h2"), leser: stil("section.slik-leser h2")});
         """,
         )
-        assert r["maal"] == r["leser"]
+        assert r["maal"] == r["leser"] == oversikten["leser"], (r, oversikten)
 
     def test_demostripa_paa_en_linje(self, demoen, tmp_path):
         """Ville feilet med stripa på to linjer ved 1280 px (AK16)."""
@@ -121,11 +144,13 @@ class TestUtseendet:
         )
         assert r["hoeyde"] - r["topp"] < 1.6 * r["linje"], r
 
+    @pytest.mark.parametrize("versjon", ["demoen", "ekte"])
     @pytest.mark.parametrize("bredde", [1280, 390])
-    def test_spoersmaalstegnene(self, demoen, tmp_path, bredde):
-        """Ville feilet med et «?» på 44 px, eller uten ring (AK18)."""
+    def test_spoersmaalstegnene(self, request, tmp_path, bredde, versjon):
+        """Ville feilet med et «?» på 44 px, eller uten ring (AK18). I begge
+        versjonene (TH19)."""
         r = _kjoer(
-            _sider(demoen, "/")["/"],
+            _sider(_versjonen(request, versjon), "/")["/"],
             tmp_path,
             bredde,
             """
@@ -175,3 +200,41 @@ class TestUtseendet:
         )
         assert r["antall"] > 0
         assert r["over"] == []
+
+
+# Gruppens svar 10.12 kl. 00:05 på S2 (BL2, AKF2): merket står synlig under
+# endringen i ruta der det er plass.
+UNDER_ENDRINGEN = """
+  for (const r of document.querySelectorAll(".kart a.rute")) {
+    if (r.querySelector(".utenformerke")) continue;
+    const m = document.createElement("span");
+    m.className = "utenformerke"; m.title = "Utenfor målingen"; m.textContent = "Utenfor målingen";
+    const skjult = r.querySelectorAll(":scope > .skjult");
+    r.insertBefore(m, skjult.length ? skjult[skjult.length - 1] : null);
+  }
+  await vent(50);
+  const synlige = [];
+  for (const m of document.querySelectorAll(".rute > .utenformerke")) {
+    const a = m.getBoundingClientRect();
+    if (a.width <= 1 || a.height <= 1) continue;
+    const r = m.parentElement.getBoundingClientRect();
+    const endring = m.parentElement.querySelector(".endring");
+    if (!endring) continue;
+    const e = endring.getBoundingClientRect();
+    synlige.push({under: a.top >= e.bottom - 0.5, inne: a.bottom <= r.bottom + 0.5 && a.right <= r.right + 0.5,
+                  klasser: m.parentElement.className});
+  }
+  ferdig({synlige});
+"""
+
+
+@pytest.mark.parametrize("bredde", [1280, 390])
+def test_s2_merket_synlig_under_endringen(demoen, tmp_path, bredde):
+    """S2: ville feilet hvis merket «Utenfor målingen» bare var for
+    skjermleseren i ruta, eller sto over endringen eller utenfor ruta. Ved
+    1280 px har de store rutene plass til det."""
+    r = _kjoer(_sider(demoen, "/boersometer")["/boersometer"], tmp_path, bredde, UNDER_ENDRINGEN)
+    if bredde == 1280:
+        assert r["synlige"], r
+    for m in r["synlige"]:
+        assert m["under"] and m["inne"] and " utenfor-" in m["klasser"], m

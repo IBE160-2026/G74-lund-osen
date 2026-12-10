@@ -645,3 +645,45 @@ class TestSpoersmaalstegnene:
         """Ville feilet med «?» i omvisningen som en vanlig knapp (AK18)."""
         regel = re.search(r"\n\.omvisning \.omvisning-sp \{([^}]*)\}", STIL).group(1)
         assert "border: 2px solid var(--gul-symbol)" in regel and "background: var(--hjelp-bakgrunn)" in regel
+
+
+class TestGjennomgangenPr5:
+    def test_omvisningen_tegner_spoersmaalstegnet_paa_28_px(self):
+        """AKF12: ville feilet med «?» på 24 px i omvisningen, mens
+        button.hjelpeknapp er 28 px (AK18: omvisningen tegner dem som de ser
+        ut)."""
+        stil = (ROT / "src" / "static" / "stil.css").read_text(encoding="utf-8")
+        # Regelen med målene; en tidligere regel for samme velger har bare kanten.
+        sp = next(r for r in re.findall(r"\.omvisning \.omvisning-sp \{([^}]*)\}", stil) if "width" in r)
+        knapp = re.search(r"^button\.hjelpeknapp \{([^}]*)\}", stil, re.M).group(1)
+        assert "width: 28px; height: 28px" in sp and "width: 28px; height: 28px" in knapp, (sp, knapp)
+
+
+# Gruppens svar 10.12 kl. 00:05 på S1–S16 (rådet anbefalte det), funnene i PR 5.
+class TestSvarenePr5:
+    def test_s3_hjelpen_sier_ikke_halvfet(self):
+        """S3 (BL3): ville feilet med «halvfet» om radene som skilte seg ut i
+        docs/hjelp.md, mot beskjeden 07.12 og AK1: alle selskapsnavnene er
+        halvfete, så ordet skiller ikke radene."""
+        hjelp = (ROT / "docs" / "hjelp.md").read_text(encoding="utf-8")
+        assert "halvfet" not in hjelp.lower()
+        assert "sier hva den gule streken til venstre i en rad betyr" in hjelp
+
+    def test_s2_merket_i_tabellen_i_boersometer(self, request, monkeypatch):
+        """S2 (BL2, AKF2): ville feilet hvis «Utenfor målingen» ikke sto synlig
+        i tabellen i Børsometer, der ruta ikke har plass (FR-412)."""
+        import valg
+
+        monkeypatch.setattr(valg, "GRENSE_MNOK", 10**9)
+        side = _side(request.getfixturevalue("klient"), "/boersometer")
+        tabellen = side.split('<table class="boersometertabell', 1)[1].split("</table>", 1)[0]
+        assert re.search(r'<td class="selskap">(?:(?!</td>).)*<span class="utenformerke"', tabellen, re.S)
+
+    def test_s2_klassene_for_plassen_under_endringen(self):
+        """S2: ruta får klassen utenfor-N der merket har plass under endringen,
+        regnet i boersometer.py som merket og grunnen."""
+        import boersometer
+
+        malen = (ROT / "src" / "templates" / "boersometer.html").read_text(encoding="utf-8")
+        assert "{% for navn in kartrute.utenfor|sort %} utenfor-{{ navn }}{% endfor %}" in malen
+        assert hasattr(boersometer, "utenforplass")

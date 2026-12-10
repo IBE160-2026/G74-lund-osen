@@ -182,6 +182,8 @@ footer.bunnlinje p { border-top: 1px solid var(--strek); padding-top: 1rem; marg
    holder WCAG 2.5.8; avviket fra 44 px står i designregler, D7. Margen
    holder linja like høy som før. */
 button.hjelpeknapp {
+  /* Gjennomgangen av 8.38 (TH19): krymper ikke i en rad på smal skjerm. */
+  flex: none;
   font: inherit; font-size: 13px; font-weight: 700; line-height: 1;
   width: 28px; height: 28px; padding: 0; margin: -4px 2px; box-sizing: border-box;
   border: 2px solid var(--gul-symbol); border-radius: 50%; color: var(--blekk); cursor: pointer; vertical-align: middle;
@@ -1070,8 +1072,8 @@ a.tilbake:focus-visible { outline: 3px solid var(--blekk); outline-offset: 2px; 
 :where(.side-oversikt) .rute > .endring { grid-area: endring; }
 @media (width > 760px) {
   @container (width >= 1008px) {
-    :where(.side-oversikt) .rute.nivaa-bredest-4 { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto auto auto minmax(0, 1fr);
-      grid-template-areas: "ticker styrke" "navn navn" "merke merke" "tekst tekst" "endring endring"; gap: 0 8px; padding: 10px 12px; }
+    :where(.side-oversikt) .rute.nivaa-bredest-4 { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto auto auto minmax(0, 1fr) auto;
+      grid-template-areas: "ticker styrke" "navn navn" "merke merke" "tekst tekst" "endring endring" "utenfor utenfor"; gap: 0 8px; padding: 10px 12px; }
     :where(.side-oversikt) .rute.nivaa-bredest-4.navn-bredest > .navn { display: block; }
     :where(.side-oversikt) .rute.nivaa-bredest-4 > .ticker { font-size: 22px; font-weight: 600; }
     :where(.side-oversikt) .rute.nivaa-bredest-4 > .endring { align-self: end; font-size: 28px; font-weight: 600; }
@@ -1678,8 +1680,9 @@ header.stripe button.sideknapp[hidden] { display: none; }
 .omvisning .merke-ki { color: var(--dempet); font-size: 12.5px; padding: 1px 8px; border: 1px solid var(--strek); border-radius: 999px; }
 .omvisning-knapp, .omvisning .omvisning-sp { display: inline-block; padding: 1px 10px; border: 1px solid var(--strek-2);
                                              border-radius: 999px; background: var(--hvit); color: var(--blekk); font-size: 13px; white-space: nowrap; }
-/* Story 8.38 (AK18): omvisningen tegner «?» som det ser ut. */
-.omvisning .omvisning-sp { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px;
+/* Story 8.38 (AK18): omvisningen tegner «?» som det ser ut, 28 px som
+   button.hjelpeknapp (gjennomgangen av 8.38, AKF12). */
+.omvisning .omvisning-sp { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px;
                            padding: 0; box-sizing: border-box; border: 2px solid var(--gul-symbol); border-radius: 50%;
                            background: var(--hjelp-bakgrunn); color: var(--blekk); font-weight: 700; }
 .omvisning-ord, .omvisning-kolonnenavn { font-weight: 600; color: var(--blekk); white-space: nowrap; }
@@ -1867,11 +1870,20 @@ header.stripe button.sideknapp[hidden] { display: none; }
 :where(.side-oversikt) p.hva-appen-gjoer { margin: 0.25rem 0 0.5rem; }
 
 /* Story 8.38 (AK21): merket «Utenfor målingen» står ikke over endringen i
-   ruta. Ruta har ikke plass til det på noe nivå (plassen regnes uten det i
-   boersometer.py), så det leses av skjermleseren og står synlig i tabellen
-   under og på aksjesiden. */
+   ruta. Svaret på S2 (10.12 kl. 00:05): det står synlig under endringen i en
+   stor rute der det er plass (klassen utenfor-bredest, utenforplass i
+   boersometer.py), og ellers bare for skjermleseren i ruta. Det står alltid
+   synlig i tabellen under. */
 :where(.side-oversikt) .rute > .utenformerke { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0);
                                                white-space: nowrap; padding: 0; border: 0; }
+@media (width > 760px) {
+  @container (width >= 1008px) {
+    :where(.side-oversikt) .rute.nivaa-bredest-4.utenfor-bredest > .utenformerke {
+      position: static; width: auto; height: auto; overflow: visible; clip: auto; grid-area: utenfor; justify-self: start;
+      margin-top: 2px; padding: 1px 8px; border: 1px solid var(--strek-2); background: var(--hvit); color: var(--dempet);
+      font-size: 12.5px; line-height: 1.2; }
+  }
+}
 
 /* Story 8.38 (AK46): linja «Ingen notater … ennå.» er ikke bredere enn
    teksten, så ringen rundt den i steg 20 ikke går under boksen. */
