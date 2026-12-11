@@ -2,7 +2,7 @@
 title: 'Story 8.44: Funnene i den ekte versjonen 11.12'
 type: 'feature'
 created: '2026-12-11'
-updated: '2026-12-11T18:41'
+updated: '2026-12-11T19:04'
 status: 'draft'
 route: 'dispatch'
 baseline_commit: '749c8778'
@@ -53,6 +53,8 @@ Alt i tabellen er lest ordrett i denne økta.
 | Spørsmålet kl. 18:11 (`origin/main`, `2026-12-11.md` 452–470) | Hvert sted som sier at rammen, ringen eller streken gjelder siste børsdag, med ny tekst, og en vakttest som feiler først |
 | Funnene kl. 18:14, steg 2 (`origin/main`, `2026-12-11.md` 472–492) | «Alle 18» og «Min liste»: siden blir stående som når man blar i datoene; sorteringen beholder landingen «hvis ikke annet er avtalt» |
 | Svaret kl. 18:20 (`origin/main`, `2026-12-11.md` 492–508) | Dagraden: «Sammenligningen står (FR-101, FR-111).» Tallet får formen dag → siste, og setningen «Det er den samme endringen som siste børsdag.» når forrige børsdag er valgt. «Én dag i bildet» gjelder rammen, ringen og streken. «Sorteringen: lavt spørsmål som foreslått.» |
+| Funnene kl. 19:00, steg 2 (`origin/main`, `2026-12-11.md` 576–594) | «i alle stegene i omvisningen med rader (merke til venstre, forklaring til høyre) får kolonnen med merkene fast bredde, så alle forklaringene starter på samme linje. Merkene tegnes i samme størrelse som i appen; «Alle» og «Min liste» skal ikke være større knapper enn i appen. Nettlesertest som måler at forklaringene i et steg starter på samme x ved 390, 1280 og 1920 bredde.» |
+| Funnet kl. 19:02 (`origin/main`, `2026-12-11.md` 596–604) | «i omvisningen dekker ringen rundt «Selskap» i tabellhodet linja «★ = Min liste». Ingen ring i omvisningen skal dekke tekst; ta med en nettlesertest som sjekker at ringene ikke overlapper tekst i tabellhodet ved 390, 1280 og 1920 bredde.» |
 | Setningene for «Børsdagen kort fortalt» | Fire setninger, gitt ordrett i beskjeden fra vinduet til denne agenten som «setningene gruppen har godtatt». Svaret kl. 17:58, som svaret kl. 18:12 viser til, er ikke kommet inn i vinduet (`2026-12-11.md` 434), så kilden er vinduets beskjed, ikke en dagsfil |
 
 Prosenten i eksempelet i svaret kl. 18:20 er tatt ut av dagsfila (regel 16).
@@ -304,6 +306,62 @@ ruta er 13 × 13 px (237–239). Luften mellom ruta og teksten er altså det som
 igjen av 5,5 rem. 8.42 endrer høyden på merkene i `.hjelpevindu p` og
 selektoren på 237, men ikke 236.
 
+### 10. Radene i omvisningen (funnene kl. 19:00)
+
+- **En rad** er `rad()` i `src/omvisning.py` 152–161: `<li class="omvisning-rad">`
+  med `<span class="merket">` og `<span class="forklaring">`, samlet i
+  `<ul class="omvisning-rader">` av `rader()` (164–165). Kortene (`kort()`,
+  `kortene()`, 168–179) er ikke rader og er ikke med.
+- **Bredden:** hver rad er sitt eget rutenett,
+  `.omvisning-rad { display: grid; grid-template-columns: minmax(0, auto) 1fr; gap: 4px 10px; … }`
+  (`stil.css` 1697), og `.omvisning-rad .merket` er `inline-flex` med
+  `flex-wrap: wrap` (1698). Kolonnen med merket er altså så bred som merket i
+  hver rad for seg, og forklaringene starter på ulik x når merkene er ulike.
+  Radene under en gruppe i steg 29 har `padding: 0` (1781–1784), og rader med
+  `bare_bred` står bare fra 1056 px (1744 og 1747).
+- **Størrelsen på merkene** i boksen: `.omvisning .pille`, `.retningspille`
+  (24 px høy), `.brikke.graa`, `.omvisning-ord`, `.omvisning-strek` (4 × 18 px),
+  `.omvisning-ramme`, `.omvisning-rute`, `.omvisning-graf` (26 × 14 px) og de
+  andre `.omvisning-*` i `stil.css` 1703–1740. Kopiene fra siden er
+  `.omvisning-klon` med `font-size: 12.5px; max-width: 170px` (1743), og i en
+  rad `display: inline-block` (1762). «Alle» og «Min liste» er kopier av
+  `nav.visvalg a.visknapp` (`omvisning.py` 568–570 og 1128–1129), og knappen har
+  stilen fra siden, `:where(.side-oversikt) a.visknapp { … min-height: 44px; padding: 0 16px; … }`
+  (`stil.css` 600–603), med skriften fra kopien. Hvor stor knappen blir i
+  boksen mot på siden, er ikke målt.
+- **Stegene med rader** (`nr` i `_innhold()`, som er nummeret i demoen,
+  `SISTE_STEG = 30`, `omvisning.py` 52), med første `rad`/`rader` i fila:
+  1 (467), 2 (480), 4 (533), 5 (551, med «Alle» og «Min liste»), 6 (581), 7
+  (593), 8 (615), 9 (636), 11 (675), 12 (708), 13 (764), 14 (775), 15 (805), 16
+  (839), 17 (870), 18 (899), 21 (982), 23 (1031), 25 (1107), 26 (1127, med «Alle»
+  og «Min liste»), 27 (1149), 28 (1171) og 29 (1211). Telt med et skript som
+  leste `omvisning.py`; steg 6 har én rad.
+
+### 11. Ringene i tabellhodet (funnet kl. 19:02)
+
+- **Tabellhodet:** «Selskap» er `sorterlenke()` (`a.sorter`) i `<th>`, og
+  rett under står `<span class="under">★ = Min liste</span>` i den samme
+  cellen (`index.html` 360), med `display: block; font-size: 12px`
+  (`stil.css` 497). `a.sorter` er `inline-flex` (565).
+- **Steget som ringer «Selskap»** er steg 8, «Sorter etter det som betyr noe
+  for deg»: `ringer=["#aksjene thead th a.sorter", "p.sortert"]` og
+  `kolonne="#kolonne-endring"` (`omvisning.py` 1333–1340). Hver `a.sorter` får
+  en liten ring.
+- **Ringen** tegnes av `tegnRing()` i `hjelp.js` 675–691, `O.LUFT = 8` px
+  utenfor rektangelet til det ringede (221) på alle fire sider, med kant 2,5 px
+  for `.liten` og 3 px ellers (`stil.css` 1802–1805). Den nederste kanten
+  rundt «Selskap» ligger altså 8–11 px under lenken, der linja «★ = Min liste»
+  står. Målene kommer fra `maalene()` (698–728).
+- **De andre stegene som ringer i tabellhodet:** steg 7, «Signalstyrke og
+  retning», med `anker=["#kolonne-signal", "#kolonne-retning"]` og
+  `kolonnerader=3` (1325–1332), som gir den store ringen rundt de to
+  kolonneoverskriftene og tre rader (`hjelp.js` 703), og den gule rammen rundt
+  kolonnen «Endring» i steg 8 (`kolonne-gul`, 725–733). Steg 5 ringer hele
+  tabellen (`anker=["#aksjetoppen", "#aksjene"]`) og streken i raden (1310–1317).
+- **8.42** endrer ikke tabellhodet på oversikten, `tegnRing()` eller
+  `.omvisning-ring` (lest i diffen mot main). Den endrer teksten i «Slik leser
+  du tabellen» og ankeret står.
+
 ## Akseptkriteriene
 
 Hvert kriterium har en test som feiler før byggingen, i demoen og i den ekte
@@ -465,6 +523,32 @@ spesifikasjonens, og alle nye tekster står i «Til gruppen før flettingen».
 - **AK23 Dokumentene** følger i samme commit som endringen de beskriver
   (regel 19), og PRD-en har datert linje under «Endringer etter 12.11».
 
+**I. Radene i omvisningen (funnene kl. 19:00)**
+
+- **AK24 Forklaringene starter på samme x.** I hvert steg med rader har
+  kolonnen med merkene fast bredde, så alle forklaringene i steget starter på
+  samme x. Forslag: én bredde per steg (`.omvisning-rader` som rutenett med
+  `subgrid`, eller en fast bredde som `--merkekolonne`), så et steg med korte
+  merker ikke får unødig luft (spørsmål 17). Merkene tegnes i samme størrelse
+  som i appen, og «Alle» og «Min liste» i steg 5 og 26 er ikke høyere eller
+  bredere enn de samme knappene på siden. Nettlesertest ved 390, 1280 og 1920
+  px, i demoen og i den ekte versjonen (testbase): for hvert steg med rader
+  måles venstre x for `.forklaring` i hver synlige rad, og alle i steget er like
+  (±1 px). I steg 5 og 26 måles høyden (og bredden) på kopien av «Alle» og «Min
+  liste» i boksen mot `nav.visvalg a.visknapp` på siden, og kopien er ikke
+  større (±1 px). Rader som er skjult (`bare_bred` under 1056 px, eller tatt bort
+  av `data-krever`), er ikke med.
+
+- **AK25 Ingen ring dekker tekst (funnet kl. 19:02).** I hvert steg som ringer
+  noe i tabellhodet (7 og 8 med forslaget; testen finner dem selv av `ringer`,
+  `anker` med en `th` og `kolonne`), krysser ikke kanten på noen ring en tekst i
+  tabellhodet: hver tekst i `#aksjene thead` er helt innenfor innerkanten eller
+  helt utenfor ytterkanten av ringen. Testen tar rektanglene til tekstnodene i
+  tabellhodet med en `Range` (blant dem «★ = Min liste» og «Selskap») og
+  rektangelet til hver `.omvisning-ring` minus kanten, ved 390, 1280 og 1920
+  px i demoen, også når tabellen ruller sidelengs ved 390 px. Ringen rundt
+  «Selskap» i steg 8 dekker ikke «★ = Min liste» (spørsmål 19).
+
 ## Tekstene som endres
 
 Alle nye tekster er **forslag** og står i «Til gruppen før flettingen» (spørsmålet
@@ -534,6 +618,8 @@ spesifikasjonen. Aldri to pytest samtidig.
 | 18 | FR-106 eller designregler §3 med regelen fra VG1 |
 | 19 | siden som hopper til «Aksjene», så periodeknappene havner over vinduet |
 | 20 | luften i hjelpen som før |
+| 24 | en forklaring som starter lenger til høyre enn de andre i steget, eller «Alle» og «Min liste» større i boksen enn på siden |
+| 25 | ringen rundt «Selskap» over «★ = Min liste», eller en annen ring som krysser en tekst i tabellhodet |
 
 ### Eldre tester som må endres
 
@@ -555,6 +641,9 @@ Talt med søk på `749c8778`, ikke lest én for én:
   børsdagene»).
 - **Teksten om dagen:** `test_ki_dagen.py` og `test_valgt_dag_10_13.py`, som
   bruker `DAGEN_UTEN`.
+- **Radene i omvisningen:** nettlesertestene for omvisningen
+  (`test_omvisningen_8_37c_nettleser*.py`, `test_omvisningen_8_38_nettleser.py`),
+  hvis de måler plassen i boksen eller ringene; ikke lest.
 
 ## Avtrykkene og bildene
 
@@ -669,6 +758,24 @@ oppå main etter at 8.42 og 8.43 er flettet.
 11. **Felles filer:** `prd.md`, `prd-endringslogg.md`, `docs/ux-logg.md`,
     `docs/skjermene.md`, `designregler.md`, `EXPERIENCE.md`, `epics.md` og
     `sprint-status.yaml`. 8.42 endrer FR-201 og FR-202, ikke FR-106 eller FR-208.
+12. **Merkene i omvisningen og tillegg A (AK24):** tillegg A i 8.42 (svaret
+    kl. 17:29) gir merkene i boksene «Slik leser du …», i forklaringen over
+    kalenderen og i hjelpen bak «?» én lav høyde, `--merke-hoeyde: 18px`, med
+    regelen `:is(.slik-leser li, ul.dagforklaring li, .hjelpevindu p) :is(.brikke, .retningspille, .pille)`,
+    og ikonene til venstre i boksene 44 × 44 px (`--ikon`). Regelen gjelder ikke
+    `.omvisning`, der `.retningspille` fortsatt er 24 px. «Samme størrelse som i
+    appen» kan da bety tabellen eller boksene etter 8.42, og det er spørsmål 18.
+    8.42 endrer også `.omvisning .brikke.graa` (delt med «Mer om grafen») og
+    gir steg 18 en smalere boks (`.omvisning-smal`, 420 px fra 640 px), og den
+    smalere boksen gir mindre plass til merkekolonnen. Teksten i radene i steg
+    4, 7, 15 og 18 er endret i 8.42 («alle som slo ut, ga +1» og flere). AK24
+    måles etter at 8.42 er flettet.
+13. **Ringene i tabellhodet (AK25):** 8.42 endrer verken tabellhodet,
+    `tegnRing()` eller `.omvisning-ring`, så ingen kollisjon i koden. AK25
+    kolliderer heller ikke med AK24: AK24 gjelder radene i boksen, AK25
+    ringene på siden. Begge rører `stil.css` nær `.omvisning-*` (1696–1806),
+    og hvis forslaget i spørsmål 19 gir ringene i tabellhodet mindre luft,
+    gjelder det også ringene rundt kolonnene i steg 7 og 8.
 
 ### Med 8.43
 
@@ -791,6 +898,22 @@ regelen 08.12 kl. 21:43. Ingen er høye.
     typografisk minus. *Alternativ:* med ukedag, som
     kildelinja på 8.42.
     *Svar 11.12 kl. 18:40 (gruppen):* lav, som foreslått (stående regel 08.12 kl. 21:43).
+17. **Bredden på merkekolonnen (lav; AK24).** *Forslag:* bredden følger det
+    bredeste merket i hvert steg (`subgrid` eller én bredde regnet per steg), så
+    forklaringene starter på samme x i steget, men ikke nødvendigvis i alle
+    stegene. *Alternativ:* én fast bredde for alle stegene.
+18. **«Samme størrelse som i appen» (middels; AK24).** Etter tillegg A i 8.42
+    har merkene i boksene «Slik leser du …» og i hjelpen en lavere høyde (18 px)
+    enn i tabellen, der for eksempel retningspillen er 24 px i KI-oppsettet og i
+    omvisningen. *Forslag:* merkene i omvisningen får høyden fra boksene etter
+    8.42 (`--merke-hoeyde`), fordi boksen i omvisningen er en forklaring som
+    boksene. «Alle» og «Min liste» er kopier og får knappens størrelse fra
+    siden. *Alternativ:* merkene får størrelsen fra tabellen, som i dag.
+19. **Ringen rundt «Selskap» (lav; AK25).** *Forslag:* i steg 8 ringes hele
+    overskriften (`#aksjene thead th` med `a.sorter`) i stedet for bare lenken,
+    så «★ = Min liste» står inne i ringen og ikke under kanten; luften rundt de
+    andre ringene står. *Alternativ:* luften under ringene i tabellhodet blir
+    mindre enn 8 px, så ringen slutter over linja.
 
 ## Det som ikke er slått opp
 
@@ -809,6 +932,11 @@ regelen 08.12 kl. 21:43. Ingen er høye.
   `origin/story-8-42-dag-for-dag-og-ordlista` står 37 commits bak.
 - **Bildene:** hvilke bilder som når bunnen av siden, er ikke målt, og
   høydene er ikke målt.
+- **Omvisningen:** bredden på merkene og knappene i boksen er ikke målt, og
+  hvilke steg som har forklaringer på ulik x i dag, er ikke sett. Hvilket steg
+  som ble hoppet over i «Steg 5 av 28», er ikke avgjort (statusen kl. 19:01).
+- **Ringene** er ikke målt i en nettleser; at kanten dekker «★ = Min liste», er
+  gruppens funn, og at den gjør det i steg 8, er lest av koden.
 - **Appen er ikke kjørt**, og ingen tester er kjørt. Ordene i de nye
   hjelpetekstene er ikke telt mot grensene (60 ord i vinduet på Børsometer, 50
   i periodevinduet), og luften i hjelpen og plassen for merkene på linja er
