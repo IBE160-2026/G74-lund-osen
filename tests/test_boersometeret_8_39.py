@@ -151,8 +151,10 @@ class TestAK18OgAK19LinjaUnder:
         assert "Tabellen har" not in html.split('tallforklaring">', 1)[1].split("</p>", 1)[0]
 
     def test_ingen_forklaring_med_vis_dagen(self, ekte):  # noqa: F811
-        """Vokter: som på oversikten, ingen forklaringslinje med «Vis
-        dagen»."""
+        """Vokter: ingen forklaringslinje med «Vis dagen» når alle aksjene
+        har kurs dagen (SGNT mangler bare 09.10). Lagt til 2026-12-11
+        (gjennomgangen, T5): med «Vis dagen» står grunnene for dagen når en
+        aksje mangler kurs den dagen (test_rettingene_8_39.py)."""
         _uten_siste_kurs("SGNT")
         html = ekte.get("/boersometer?dag=2026-10-08").get_data(as_text=True)
         assert "tallforklaring" not in html

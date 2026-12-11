@@ -2,7 +2,7 @@
 title: "PRD — OSE Signal"
 status: aktiv
 created: 2026-09-20
-updated: 2026-12-10T20:16
+updated: 2026-12-11T12:32
 ---
 
 # PRD — OSE Signal
@@ -608,7 +608,8 @@ steg mest, energi falt mest fredag», og «i perioden» ved en periode. Appen la
 den av snittet per bransje med faste setninger, uten KI. Bare bransjer med minst
 to aksjer med endring telles, og er alle opp eller alle ned, sier den det. Linja
 under sier hvor mange aksjer som ble målt, i hvor mange bransjer, med samme
-telling og samme grunner som oversikten (FR-101).
+telling og samme grunner som oversikten (FR-101). Med «Vis dagen» står grunnene
+for dagen, uten aksjene som venter, fordi kartet viser lista i dag.
 
 *Konsekvenser:*
 - Overskriften er den samme med KI av og på.

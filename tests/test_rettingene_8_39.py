@@ -238,7 +238,7 @@ class TestT6Boersometer:
         boersometeret = hjelp.split("### Hva viser børsometeret?", 1)[1].split("###", 1)[0]
         assert "0,00 %" in boersometeret
         prd = (PRD / "prd.md").read_text(encoding="utf-8")
-        fr106 = prd.split("#### FR-106", 1)[1].split("#### ", 1)[0]
+        fr106 = " ".join(prd.split("#### FR-106", 1)[1].split("#### ", 1)[0].split())
         assert "Telles ingen bransje, eller står alle som telles på 0,00 %, står «Børsometer»." in fr106
         logg = (PRD / "prd-endringslogg.md").read_text(encoding="utf-8").split("Endringer etter 12.11", 1)[1]
         assert "11.12" in logg and "T6" in logg
@@ -274,7 +274,7 @@ class TestT5VisDagen:
         """T5: FR-106 sier at «Vis dagen» har grunnene for dagen, med en datert
         linje i endringsloggen."""
         prd = (PRD / "prd.md").read_text(encoding="utf-8")
-        fr106 = prd.split("#### FR-106", 1)[1].split("#### ", 1)[0]
+        fr106 = " ".join(prd.split("#### FR-106", 1)[1].split("#### ", 1)[0].split())
         assert "Med «Vis dagen» står grunnene for dagen" in fr106
         logg = (PRD / "prd-endringslogg.md").read_text(encoding="utf-8").split("Endringer etter 12.11", 1)[1]
         assert "T5" in logg
@@ -541,5 +541,5 @@ class TestLaveDokumentene:
         """AKF9: FR-201 sier at tittelen har «fram til» og dagen ved alle
         knappene, og at linja over grafen står ved alle unntatt «Vis dagen»."""
         prd = (PRD / "prd.md").read_text(encoding="utf-8")
-        fr201 = prd.split("#### FR-201", 1)[1].split("#### ", 1)[0]
+        fr201 = " ".join(prd.split("#### FR-201", 1)[1].split("#### ", 1)[0].split())
         assert "«Kursutvikling, 3 måneder fram til»" in fr201 and "unntatt «Vis dagen»" in fr201

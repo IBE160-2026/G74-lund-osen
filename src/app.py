@@ -1178,14 +1178,19 @@ def boersometer():
     # 10.12 kl. 20:00): linja under overskriften følger oversikten. x er
     # aksjene som ble målt dagen, talt av maalte_aksjer som der, og y
     # bransjene med minst én av dem. Forklaringslinja har grunnene uten
-    # «Tabellen har …», fordi tabellen her ikke har aksjene som venter, og
-    # står ikke med «Vis dagen», som på oversikten.
+    # «Tabellen har …», fordi tabellen her ikke har aksjene som venter.
+    # Gjennomgangen 11.12 (T5, gruppens svar kl. 12:15): med «Vis dagen»
+    # står grunnene for dagen også, fordi kartet her er lista i dag og ikke
+    # lista den dagen, som tabellen på oversikten. Aksjene som venter, regnes
+    # ikke med da, fordi de venter i dag og ikke den dagen.
     valglager = _valglager()
     venter = rader_som_venter(
         [(o.symbol, o.navn, o.sektor) for o in valglager.ventende() if o.handling == ONSKE_FOLG] if valglager else [],
         {post.aksje.symbol for post in poster},
     )
-    maalte = maalte_aksjer([serier[post.aksje.symbol] for post in poster], dagen, len(venter))
+    maalte = maalte_aksjer(
+        [serier[post.aksje.symbol] for post in poster], dagen, 0 if valg.periode == VELG else len(venter)
+    )
     maalte_bransjer = {post.aksje.sektor for post in poster if har_kurs(serier[post.aksje.symbol], dagen)}
     return render_template(
         "boersometer.html",
@@ -1195,7 +1200,7 @@ def boersometer():
         overskrift=boersometerets_overskrift(bransjer, dagen, periode=periodestart is not None),
         antall_aksjer=maalte.maalt,
         antall_bransjer=len(maalte_bransjer),
-        tallforklaring=None if valg.periode == VELG else maalte.grunner,
+        tallforklaring=maalte.grunner,
         ikke_vurdert=ikke_vurdert,
         annen_grunn=annen_grunn,
         **_fotnoten([dagen] if ikke_vurdert else [], i_dag),
