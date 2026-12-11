@@ -2,7 +2,7 @@
 title: 'Story 8.39: Kursgrafen, graftittelen og Børsometeret'
 type: 'feature'
 created: '2026-12-10'
-updated: '2026-12-11T13:57'
+updated: '2026-12-11T14:17'
 status: 'draft'
 route: 'dispatch'
 baseline_commit: '13408622'
@@ -713,6 +713,93 @@ Funnet under byggingen. Middels og høyt står åpne til gruppen har svart (rege
     utenfor ved 390, står radene i boksen i to kolonner på smal skjerm, og det
     måles på nytt. Test som feiler først. Legg fram tallene før og etter.»
     (`docs/ai-prompts/2026-12-11.md` 115.)
+    *Bygget og målt 11.12:* `test_grafen_og_navnene_synes_i_steg_15` i
+    `tests/test_rettingene_8_39_nettleser.py` (`ad7c2927`) krever at boksen i
+    steg 15 ikke dekker `main figure svg.graf`, navnene (`text.linjenavn`),
+    de grå merkene eller «Volum», eller ringen rundt figuren, at grafen og
+    navnene står i vinduet, og ved 390 px at boksen står øverst med grafen
+    under. Den feilet ved alle tre størrelsene kl. 13:47, på koden fra før
+    (`8034185e` med `origin/main` flettet inn, bare dagsfila). (b) er bygget i
+    `52ea4549`: steget har `boks="oeverst"` (`omvisning.py`), boksen får
+    klassen `oeverst` (`hjelp.js`, `stil.css`), og siden rulles så ringen
+    begynner 8 px under boksen. Ingen tekst er endret. Etter (b) står testen
+    ved 1920 × 1080 og feiler ved 390 × 844 og 1280 × 800, fordi grafen går
+    under vinduet. Radene i to kolonner på smal skjerm er prøvd og målt uten
+    commit, og hjalp ikke. Se spørsmål 21.
+
+    Målt i Edge uten hode på `/aksje/BRFE` i demoen, med omvisningen på steg
+    15 og `_kjoer` og `_foer` som 12:16, kl. 13:47 (før), 13:49 (b) og 13:50
+    (to kolonner). Tallene er px fra toppen av vinduet etter rullingen,
+    avrundet til én desimal. «Dekket» er at boksen ligger over. Navnene er de
+    sju navnene, de grå merkene T, B og I og «Volum», 11 i alt.
+
+    | 390 × 844 | Før | (b), boksen øverst | (b) og to kolonner |
+    |---|---|---|---|
+    | Boksen, topp–bunn | 422,0–844,0 (422,0 høy) | 0,0–422,0 (422,0 høy, halve vinduet) | 0,0–422,0 (422,0 høy) |
+    | Innholdet i boksen | 355 i et felt på 304 | 355 i et felt på 304 | 367 i et felt på 304; radene for T, B og I er 97 høye, mot 42 |
+    | Ringen rundt `main figure`, topp–bunn | 160,1–841,2, dekket | 430,1–1111,2, 8,1 under boksen, ikke dekket | som (b) |
+    | `svg.graf.smal`, topp–bunn | 189,1–632,6, dekket fra 422,0 | 459,1–902,6, 58,6 under vinduet | som (b) |
+    | Kurslinja | 224,4–376,8, over boksen | 494,4–646,8, i vinduet | som (b) |
+    | Navnene | 409,1–558,6, alle 11 dekket | 679,1–828,6, ingen dekket, alle i vinduet | som (b) |
+    | Volumsøylene begynner | 563,5, dekket | 833,5; vinduet slutter ved 844,0 | som (b) |
+
+    | 1280 × 800 | Før | (b), boksen øverst |
+    |---|---|---|
+    | Boksen, topp–bunn | 311,3–784,0 (472,7 høy), x 804–1264 | 16,0–488,7 (472,7 høy), x 804–1264 |
+    | Innholdet i boksen | 355 i et felt på 355 | 355 i et felt på 355 |
+    | Ringen rundt `main figure`, topp–bunn | 159,8–777,0, dekket | 496,8–1114,0, ikke dekket |
+    | `svg.graf`, topp–bunn | 188,8–648,4, x 159–1121, dekket | 525,8–985,4, 185,4 under vinduet |
+    | Kurslinja | 234,1–492,3 | 571,1–829,3, 29,3 under vinduet |
+    | Navnene | 300,0–640,5, 10 av 11 dekket (alle utenom «Volum») | 637,0–977,5, ingen dekket; «Volum», I, «Grense (Interesse)» og «Vanlig volum» under vinduet |
+    | Volumsøylene begynner | 565,5 | 902,5, under vinduet |
+
+    | 1920 × 1080 | Før | (b), boksen øverst |
+    |---|---|---|
+    | Boksen, topp–bunn | 591,3–1064,0 (472,7 høy), x 1444–1904 | 16,0–488,7 (472,7 høy), x 1444–1904 |
+    | Ringen rundt `main figure`, topp–bunn | 159,8–777,0, x 448–1472: 28 px inn under boksen | 496,8–1114,0, ikke dekket |
+    | `svg.graf`, topp–bunn | 188,8–648,4, x 479–1441, ikke dekket | 525,8–985,4, ikke dekket, i vinduet |
+    | Kurslinja | 234,1–492,3 | 571,1–829,3 |
+    | Navnene | 300,0–640,5, ingen dekket | 637,0–977,5, ingen dekket, alle i vinduet |
+    | Volumsøylene begynner | 565,5 | 902,5 |
+
+    Testen før: feilet ved 390 og 1280 fordi boksen dekket grafen, og ved 1920
+    fordi den dekket ringen. Etter (b): står ved 1920, feiler ved 390 og 1280
+    («grafen utenfor vinduet»). To kolonner endrer ikke tallene ved 1280 og
+    1920, fordi regelen bare gjelder under 640 px.
+
+    Med boksen øverst står «Neste» nederst i boksen i steg 15, ikke nede til
+    høyre som i de andre stegene. De tre eldre testene for plassen til
+    knappene og boksen ved 390 px i `test_omvisningen_8_37c_nettleser.py` har
+    steg 15 som unntak (`OEVERST`), med en linje om hvorfor.
+
+### Nytt spørsmål fra byggingen 11.12
+
+21. **Steg 15: grafen får ikke plass under boksen ved 390 × 844 og 1280 × 800
+    (høy; følger av svaret på spørsmål 20, regel 25).** Målt (tabellene under
+    spørsmål 20): med (b) dekker boksen ingenting, men grafen går 58,6 px under
+    vinduet ved 390 og 185,4 px ved 1280 × 800. Ved 390 står kurslinja og alle
+    navnene i vinduet, men volumsøylene med den gule og den mørke streken
+    begynner 10,5 px over bunnen av vinduet. Ved 1280 står også «Volum», I,
+    «Grense (Interesse)» og «Vanlig volum» under vinduet. To kolonner hjelper
+    ikke ved 390: boksen er alt så høy den får være (halve vinduet), og i
+    kolonner på 170 px blir radene for T, B og I fem linjer høye, så innholdet
+    blir 367 px mot 355. Ved 1280 × 800 er boksen 472,7 px og grafen 459,6 px,
+    og med plassen mellom dem slutter grafen ved 985,4 i et vindu på 800. To
+    kolonner er ikke committet.
+    - **(c) Boksen i steg 15 er høyst så høy at grafen får plass under den**,
+      og resten av radene rulles i boksen. Regnet av tallene, ikke bygget eller
+      målt: ved 390 høyst 363,4 px, med om lag 245 av 355 px synlige i feltet
+      (110 rulles, mot 51 nå); ved 1280 × 800 høyst 287,3 px, med om lag 170
+      av 355 synlige (185 rulles); ved 1920 som nå.
+    - **(d) (b) som bygget.** Testen krever da ved 390 og 1280 bare at boksen
+      ikke dekker noe; ved 390 står navnene i vinduet, men ved 1280 × 800 står
+      fire navn og søylene under vinduet.
+    - **(e) En bredere boks med radene i to kolonner fra 640 px**, bare i steg
+      15. Ikke målt; ved 1280 × 800 trengs en boks på høyst 287,3 px.
+    *Forslag:* (c), fordi det er det eneste som oppfyller testen ved alle tre
+    størrelsene. Prisen er at radene i boksen må rulles, mest ved 1280.
+    *Alternativ:* (d). Ingenting av (c) eller (e) er bygget, og flettingen
+    venter på svaret.
 
 ### Gjennomgangen 11.12 og gruppens svar
 
@@ -960,6 +1047,9 @@ linja over grafen, og feilet da.
 
 **Spørsmål 20** (høy, T1) venter på gruppen, og ingen av de to rettingene er
 bygget. Flettingen venter på svaret.
+*Lagt til 2026-12-11:* gruppen svarte kl. 13:45 (b). Den er bygget og målt
+(`ad7c2927` og `52ea4549`), med tabellene under spørsmål 20, og spørsmål 21
+venter på gruppen.
 
 ## Til gruppen før flettingen
 
@@ -1096,6 +1186,11 @@ Endringsloggen for PRD-en har en datert linje for T5, T6, FR-201 og FR-202
 Avsnittene i FR-106, FR-202 og FR-206 fra 10.12 står i `prd.md` der kravene
 står, og de gamle setningene i endringsloggen (linja 10.12 om FR-202, FR-206 og
 FR-106).
+
+*Lagt til 2026-12-11 (spørsmål 20):* ingen tekst er endret. I steg 15 står
+boksen øverst i vinduet, med «Neste» nederst i boksen, ikke nede til høyre som
+i de andre stegene (`52ea4549`). Grafen får likevel ikke plass under boksen ved
+390 × 844 og 1280 × 800; det er spørsmål 21, og flettingen venter på svaret.
 
 ### Merknader til gruppen: lave som ikke er bygget
 
