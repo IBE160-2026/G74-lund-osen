@@ -2,7 +2,7 @@
 title: "Endringslogg for PRD-en"
 status: aktiv
 created: 2026-11-12
-updated: 2026-12-10T15:36
+updated: 2026-12-11T13:09
 ---
 
 # Endringslogg for PRD-en
@@ -1935,3 +1935,21 @@ Linjene fra 8.26 (FR-108) og 3.7 (§4.6, FR-608) kom inn med main 13.11 og står
 
 > Oppdiktede tall merkes «Eksempeltall» på hver side der de vises.
 
+
+*Endret 2026-12-10 (FR-202, FR-206 og FR-106, story 8.39, steg 6 i beskjeden 07.12 kl. 11:44, svaret 07.12 kl. 00:50 og gruppens svar 10.12 kl. 20:00, rådet anbefalte det; PRD-sjekken punkt 8):* navnet på snittet i kursgrafen er «50-dagers snitt (Trend)», og FR-202 har fått et avsnitt om de grå merkene T, B og I, B-raden «Lyst bånd: vanlig sving (Bevegelse)», «Grense (Interesse)» og «Vanlig volum», og en konsekvens om median 0. FR-206 sier at retningen har både form og farge, som grafen har hatt siden 8.8. FR-106 har fått et avsnitt om overskriften og linja under på Børsometer, og konsekvensen at overskriften er den samme med KI av og på. FR-407 står: 8.39 bygges uten U for utbytte (spørsmål 1). De gamle setningene:
+
+> Grafen tegner kursen og 50-dagers glidende snitt («50-dagers snitt (sjekk 1)»).
+
+> Kursgrafen markerer dagene der den lagrede vurderingen hadde styrke på terskelen eller over (FR-705). Hver retning har sin form, og 3 av 3 har en gul ring.
+
+*Lagt til 2026-12-10 (FR-407, story 8.39, gruppens svar 10.12 kl. 21:30, rådet og vinduet anbefalte det):* U for utbytte og story 2.15 «Utbytte fra EODHD» er videre arbeid i 8.39, ikke en egen story, og 2.15 bygges ikke før innleveringen. FR-407 står som i dag, og `prd.md` er ikke endret. Undersøkelsen 10.12 (dagsfila `docs/ai-prompts/2026-12-10.md`, `1a752995`), bare ved lesing, fant: gratiskontoen gir utbytte for 1 år («Dividends & splits» på eodhd.com/pricing, lest 10.12), og `/api/div` svarte på gratisnivået i prøven 13.10 (`docs/kilder-og-rettigheter.md`); det koster ett kall per aksje; kallene må tas en dag uten henting (svar 21 13.10 i `sprint-change-proposal-2026-10-13.md`); det krever en ny migrering; FR-407 og tre tester i `tests/test_justeringsdager_2_6_8_14.py` må da rettes; og vilkårene for `/api/div` er ikke lest.
+
+*Endret 2026-12-11 (FR-106, story 8.39, T5 i gjennomgangen 11.12, ECH1, gruppens svar 11.12 kl. 12:15, rådet anbefalte det):* med «Vis dagen» viser Børsometer grunnene for dagen, uten aksjene som venter, fordi kartet viser lista i dag og ikke lista den dagen. Setningen er lagt til i avsnittet om overskriften og linja under; ingen tekst er tatt ut.
+
+*Endret 2026-12-11 (FR-106, story 8.39, T6 i gjennomgangen 11.12, ECH2, TH3 og BL9, gruppens svar 11.12 kl. 12:15, rådet anbefalte det):* overskriften er «Børsometer» når ingen bransje telles, og når alle som telles, står på 0,00 % slik det vises. Setningen «Telles ingen bransje, eller står alle som telles på 0,00 %, står «Børsometer».» er lagt til i avsnittet om overskriften; ingen tekst er tatt ut. Gruppen sa ja til «Børsometer» ved 0,00 %.
+
+*Endret 2026-12-11 (FR-201, story 8.39, spørsmål 4 og 19, AKF9 i gjennomgangen 11.12):* overskriften over kursgrafen har «fram til» og dagen ved alle knappene, med datoen på linja under (svaret 10.12 kl. 22:35 og U147), og linja over grafen med endringen og signalet står ved alle knappene unntatt «Vis dagen» (svaret 10.12 kl. 20:00). Setningen er lagt til i første avsnitt; ingen tekst er tatt ut.
+
+*Endret 2026-12-11 (FR-202, story 8.39, gruppens svar 11.12 kl. 11:30, rådet anbefalte det):* «Grense (Interesse)» har en liten strek i samme gul som streken i volumet foran ordene, og teksten står i brunt. Den gamle teksten:
+
+> Ved den gule streken i volumet står et grått merke I og «Grense (Interesse)», og ved den mørke «Vanlig volum».

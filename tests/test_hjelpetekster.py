@@ -423,7 +423,11 @@ class TestSidene:
             ('<span class="etikett">Signalstyrke ', "hjelp-styrke"),
             ('<span class="etikett">Retning ', "hjelp-retning-aksje"),
             ('<span class="etikett">Endring ', "hjelp-endring"),
-            ('<h2 id="kursgrafen">Kursutvikling, 6 måneder ', "hjelp-graf"),
+            # Story 8.39 (spørsmål 4): «fram til» og dagen ved alle knappene.
+            (
+                '<h2 id="kursgrafen">Kursutvikling, 6 måneder fram til<span class="grafdato"> fredag 09.10</span> ',
+                "hjelp-graf",
+            ),
             ("<h3>Trend ", "hjelp-trend"),
             ("<h3>Bevegelse ", "hjelp-bevegelse"),
             ("<h3>Interesse ", "hjelp-interesse"),
@@ -644,13 +648,14 @@ class TestSidene:
 class TestSnittetIGrafen:
     def test_ma_vinduet_kommer_fra_parametre(self, klient, base, monkeypatch):
         """Svar 4 11.10: «50-dagers snitt» i aksje.html hentes fra Parametre.
-        Ville feilet hvis 50 sto fast i malen."""
-        assert "50-dagers snitt (sjekk 1)" in _side(klient, "/aksje/BRFE")
+        Ville feilet hvis 50 sto fast i malen. Story 8.39 (steg 6 kl. 11:44):
+        navnet er «50-dagers snitt (Trend)», ikke «(sjekk 1)»."""
+        assert "50-dagers snitt (Trend)" in _side(klient, "/aksje/BRFE")
         monkeypatch.setattr(app_modul, "STANDARD", Parametre(ma_vindu=40))
         html = _side(klient, "/aksje/BRFE")
-        assert "40-dagers snitt (sjekk 1)" in html
+        assert "40-dagers snitt (Trend)" in html and "(sjekk 1)" not in html
         # Story 8.0d, PR 3 (svar 19): etiketten for skjermleseren.
-        assert "den tynne er 40-dagers snitt (sjekk 1)" in html
+        assert "den tynne er 40-dagers snitt (Trend)" in html
         assert "50-dagers" not in html
         # Hjelpen foelger samme parametre som navnet paa linja i grafen.
         assert "snittet av de siste 40 børsdagene" in html

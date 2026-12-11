@@ -638,7 +638,7 @@ class TestHjelpen:
         malen = (ROT / "src" / "templates" / "folg.html").read_text(encoding="utf-8")
         assert "så den merkes «Utenfor målingen» når den følges, til omsetningen er målt." in malen
         assert '<span class="ikke-maalt">ikke målt ennå</span>' in malen
-        steg = next(s["html"] for s in omvisning.omvisningen(side="folg") if s["nr"] == 28)
+        steg = next(s["html"] for s in omvisning.omvisningen(side="folg") if s["nr"] == 29)
         assert "merkes «Utenfor målingen» når den følges." in steg.replace("&#171;", "«").replace("&#187;", "»")
         side = _side(request.getfixturevalue("klient"), "/folg")
         assert t["ikke_maalt_folg"].tekst in side.replace("&#171;", "«").replace("&#187;", "»")
