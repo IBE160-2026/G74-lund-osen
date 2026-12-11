@@ -2,7 +2,7 @@
 title: "UX-loggen"
 status: aktiv
 created: 2026-10-20
-updated: 2026-12-11T14:32
+updated: 2026-12-11T18:26
 ---
 
 # UX-loggen
@@ -840,6 +840,9 @@ Talt: løst 7, delvis 3, står 34, må ses på siden 1, i alt 45.
 | U155 | 09.12, gjennomgangen av PR 2 i 8.37c (AKF2, G17) | «Følg en aksje», hjelpen bak «?», og omvisningen, steg 27 | Del 5 av omvisningsteksten sier at avvikling og fusjon forklares bare i hjelpen bak «?», men ingen hjelpetekst nevner dem. | Gruppens svar 09.12 kl. 01:35 på G17 i `_bmad-output/implementation-artifacts/spec-8-37c-omvisningen.md`: kreves ikke i hjelpen nå, og føres her som videre arbeid | Mulig forbedring: én setning i hjelpen bak «?» på «Følg en aksje» om hva som skjer med en aksje som avvikles eller fusjoneres, innenfor grensen for ordene i hjelpen. | Én hjelpetekst i `src/hjelpetekster.py` og avsnittet i `docs/hjelp.md` | Videre arbeid, ikke i 8.37c |
 | U156 | 09.12, gruppens gjennomgang av omvisningen i den ekte versjonen (tillegg 2 til 8.38) | «Følg en aksje», hjelpen bak «?» | Lista over Oslo Børs oppdateres ikke av seg selv: den leses av `--les-boerslista` fra en fil med datoen i navnet, og hjelpen sier datoen. | Tillegg 2 til 8.38, steg 3, i `_bmad-output/implementation-artifacts/spec-8-38-de-smaa-tekstene.md` (AK51, AK52) | Mulig forbedring: lista leses på nytt av seg selv, for eksempel av kveldsjobben, så nye aksjer kommer med. | Hentingen og en ny fil, og regel 22 om hvem som skriver basen | Videre arbeid, sammen med U155 |
 | U157 | 08.12, sjekken av vedtakene 05.–07.12, gruppe B | Aksjesiden, kursgrafen | Graftittelen hadde dagen bare ved den første knappen og «Vis dagen»; ved de andre sto for eksempel «Kursutvikling, 1 uke» uten dag, og linja med endringen og signalet sto bare ved den første knappen. | Sjekken 08.12 kl. 16:56 i `docs/ai-prompts/2026-12-08.md`, gruppe B: «B (graftittelen): «Kursutvikling, <periode> fram til <dag>» og dagslinja på alle periodevalg på aksjesiden.» | Tittelen «Kursutvikling, <periode> fram til» med dagen ved alle knappene, og linja med endringen og signalet ved alle knappene unntatt «Vis dagen» (spørsmål 4 i 8.39). | `perioder.py`, `app.py` og malen for aksjesiden | Bygget i 8.39 |
+| U158 | 11.12 kl. 17:45, gruppens bruk av den ekte versjonen, KI-tekst på | Aksjesiden, «Signalet forklart» | Merkene T +1, B -1 og I -1 står på egen linje over setningen, mens Blandet står til venstre på samme linje. | Gruppens svar 11.12 kl. 17:50, punkt 2 (`docs/ai-prompts/2026-12-11.md`) | Merkene står til venstre på samme linje som setningen, som Blandet. | Malen for «Signalet forklart» og `stil.css` | Liten story søndag 13.12 |
+| U159 | 11.12 kl. 17:45, gruppens bruk av den ekte versjonen, KI-tekst på | Aksjesiden, «Signalet forklart» | «Signalet ble slik denne dagen.» sier lite, og «Aksjen gikk samme vei som hovedindeksen.» gjentas av setningen etter. | Gruppens svar 11.12 kl. 17:50, punkt 3 (`docs/ai-prompts/2026-12-11.md`) | Er setningene KI-formene, føres de bare opp, fordi formene ikke endres før innleveringen. | Sjekkes i storyen: KI-formene eller regelteksten | Liten story søndag 13.12; bare føring hvis det er KI-formene |
+| U160 | 11.12 kl. 17:45, gruppens bruk av den ekte versjonen, KI-tekst på | Aksjesiden, «Signalet forklart» | «Positiv» fulgt av «positivt 17» gjentar ordet. | Gruppens svar 11.12 kl. 17:50, punkt 4 (`docs/ai-prompts/2026-12-11.md`) | «Positiv · 17 dager» (gruppens forslag) | Teksten om dagene i «Signalet forklart» | Liten story søndag 13.12 |
 
 *Lagt til 2026-12-09 (story 8.37c, gjennomgangen av rettingene, AKF5):* U155 er G17 fra gjennomgangen av PR 2 i 8.37c, ikke et funn fra nettlesertesten, og raden står her fordi U154 står her. Setningen om avvikling og fusjon hører til steg 27 i omvisningen, som raden nå sier.
 
@@ -848,3 +851,5 @@ Talt: løst 7, delvis 3, står 34, må ses på siden 1, i alt 45.
 *Lagt til 2026-12-11 (gjennomgangen av 8.39, AKF8):* U42 er delvis løst i 8.39 (svar 2 10.12 kl. 20:00): Brattfjell Energi har én oppdiktet justeringsdag i demoen, mandag 17.08, med streken i kursgrafen og raden i steg 16 i omvisningen. Linja 22.11 om U42 og U91 sier at demoen ikke har justeringsdager; det gjaldt til 8.39. U for utbytte er videre arbeid (linja over, svaret kl. 21:30).
 
 *Lagt til 2026-12-11 (story 8.39, gruppens svar kl. 14:25 på spørsmål 21):* steget om kursgrafen i omvisningen er delt i to, «Linjene i grafen» (steg 15) og «Merkene på kurslinja» (steg 16), og stegene etter har ett nummer til: 30 i demoen og 29 i den ekte versjonen. Stegnumrene i radene og linjene over er dem som gjaldt da de ble skrevet.
+
+*Lagt til 2026-12-11 (gruppens svar kl. 17:50, steg 2):* U158–U160 er fra «Signalet forklart» i den ekte versjonen, med KI-teksten på, og samles til en liten story søndag 13.12, ikke 8.42. Punkt 1 (linja «Laget av KI. Regelforklaringen over …») bygges i 8.42. Andre funn gruppen melder fra nå, føres her til den samme storyen.
