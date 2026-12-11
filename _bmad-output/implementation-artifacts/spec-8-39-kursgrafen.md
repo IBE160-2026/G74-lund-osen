@@ -2,7 +2,7 @@
 title: 'Story 8.39: Kursgrafen, graftittelen og Børsometeret'
 type: 'feature'
 created: '2026-12-10'
-updated: '2026-12-11T13:10'
+updated: '2026-12-11T13:57'
 status: 'draft'
 route: 'dispatch'
 baseline_commit: '13408622'
@@ -706,6 +706,13 @@ Funnet under byggingen. Middels og høyt står åpne til gruppen har svart (rege
     *Forslag:* (b), fordi (a) målt lar fem av navnene stå under boksen.
     *Alternativ:* (a). Ingen av dem er bygget, og flettingen venter på svaret
     (svaret 11.12 kl. 12:15).
+    *Svar 11.12 kl. 13:45 (gruppen, rådet anbefalte det):* «Forslag (b): boksen
+    står øverst i steg 15. En nettlesertest måler ved 390 x 844 i demoen
+    (/aksje/BRFE) at hele grafen med navnene synes under boksen, og at ingen
+    navn står under boksen; mål også ved 1280 og 1920 bredde. Faller noe
+    utenfor ved 390, står radene i boksen i to kolonner på smal skjerm, og det
+    måles på nytt. Test som feiler først. Legg fram tallene før og etter.»
+    (`docs/ai-prompts/2026-12-11.md` 115.)
 
 ### Gjennomgangen 11.12 og gruppens svar
 
