@@ -725,7 +725,11 @@ Funnet under byggingen. Middels og høyt står åpne til gruppen har svart (rege
     begynner 8 px under boksen. Ingen tekst er endret. Etter (b) står testen
     ved 1920 × 1080 og feiler ved 390 × 844 og 1280 × 800, fordi grafen går
     under vinduet. Radene i to kolonner på smal skjerm er prøvd og målt uten
-    commit, og hjalp ikke. Se spørsmål 21.
+    commit, og hjalp ikke. Se spørsmål 21. De berørte testfilene, med alle
+    nettlesertestene for omvisningen, `test_docker.py` og `test_ruff.py`, ble
+    kjørt kl. 14:02–14:16: 675 passerte, 8 ble hoppet over og 3 feilet, den nye
+    testen ved 390 og 1280 og `test_ruff.py` på den midlertidige målefila, som
+    er slettet etterpå.
 
     Målt i Edge uten hode på `/aksje/BRFE` i demoen, med omvisningen på steg
     15 og `_kjoer` og `_foer` som 12:16, kl. 13:47 (før), 13:49 (b) og 13:50
