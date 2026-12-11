@@ -2,7 +2,7 @@
 title: 'Story 8.44: Funnene i den ekte versjonen 11.12'
 type: 'feature'
 created: '2026-12-11'
-updated: '2026-12-11T19:04'
+updated: '2026-12-11T19:06'
 status: 'draft'
 route: 'dispatch'
 baseline_commit: '749c8778'
@@ -55,6 +55,8 @@ Alt i tabellen er lest ordrett i denne økta.
 | Svaret kl. 18:20 (`origin/main`, `2026-12-11.md` 492–508) | Dagraden: «Sammenligningen står (FR-101, FR-111).» Tallet får formen dag → siste, og setningen «Det er den samme endringen som siste børsdag.» når forrige børsdag er valgt. «Én dag i bildet» gjelder rammen, ringen og streken. «Sorteringen: lavt spørsmål som foreslått.» |
 | Funnene kl. 19:00, steg 2 (`origin/main`, `2026-12-11.md` 576–594) | «i alle stegene i omvisningen med rader (merke til venstre, forklaring til høyre) får kolonnen med merkene fast bredde, så alle forklaringene starter på samme linje. Merkene tegnes i samme størrelse som i appen; «Alle» og «Min liste» skal ikke være større knapper enn i appen. Nettlesertest som måler at forklaringene i et steg starter på samme x ved 390, 1280 og 1920 bredde.» |
 | Funnet kl. 19:02 (`origin/main`, `2026-12-11.md` 596–604) | «i omvisningen dekker ringen rundt «Selskap» i tabellhodet linja «★ = Min liste». Ingen ring i omvisningen skal dekke tekst; ta med en nettlesertest som sjekker at ringene ikke overlapper tekst i tabellhodet ved 390, 1280 og 1920 bredde.» |
+| Funnet kl. 19:04 (`origin/main`, `2026-12-11.md` 606–614) | «utvid regelen for ringene i omvisningen fra kl. 19:02: ingen ring skal krysse eller dekke andre elementer, heller ikke kanten på kortene under (eksempel: ringen rundt periodeknappene går over kortet «Hovedindeksen»). Testen sjekker alle stegene med ring, ved 390, 1280 og 1920 bredde.» Statusen: «Regelen erstatter kriteriet fra kl. 19:02.» |
+| Svarene kl. 18:40 og statusen kl. 18:51 (`origin/main`, `2026-12-11.md` 532–564) | Spørsmål 4, 5, 8 og 10 (svarene står ved spørsmålene). Morgenoppgaven «Morgensjekk OSE Signal» er «en planlagt Claude-kjøring i skyen. Den kloner det offentlige repoet i steg 1, og har derfor ikke `data/logg/`.» |
 | Setningene for «Børsdagen kort fortalt» | Fire setninger, gitt ordrett i beskjeden fra vinduet til denne agenten som «setningene gruppen har godtatt». Svaret kl. 17:58, som svaret kl. 18:12 viser til, er ikke kommet inn i vinduet (`2026-12-11.md` 434), så kilden er vinduets beskjed, ikke en dagsfil |
 
 Prosenten i eksempelet i svaret kl. 18:20 er tatt ut av dagsfila (regel 16).
@@ -337,7 +339,7 @@ selektoren på 237, men ikke 236.
   og «Min liste»), 27 (1149), 28 (1171) og 29 (1211). Telt med et skript som
   leste `omvisning.py`; steg 6 har én rad.
 
-### 11. Ringene i tabellhodet (funnet kl. 19:02)
+### 11. Ringene i omvisningen (funnene kl. 19:02 og 19:04)
 
 - **Tabellhodet:** «Selskap» er `sorterlenke()` (`a.sorter`) i `<th>`, og
   rett under står `<span class="under">★ = Min liste</span>` i den samme
@@ -358,6 +360,16 @@ selektoren på 237, men ikke 236.
   kolonneoverskriftene og tre rader (`hjelp.js` 703), og den gule rammen rundt
   kolonnen «Endring» i steg 8 (`kolonne-gul`, 725–733). Steg 5 ringer hele
   tabellen (`anker=["#aksjetoppen", "#aksjene"]`) og streken i raden (1310–1317).
+- **Ringen rundt periodeknappene** er steg 10, «Hvilken dag vil du se?»,
+  `anker=[".periodehode"]` (`omvisning.py` 1353). Rett under `div.periodehode`
+  står kortet `section.hovedindeks` (`_hovedindeks.html` 14, tatt med i
+  `index.html` 318), så den store ringen, 8 px utenfor, går over kanten på
+  kortet. Steg 11 ringer selve kortet (`anker=["section.hovedindeks"]`, 1354–1360).
+- **Stegene med ring** er alle `_steg()` med `anker`, `ringer` eller `kolonne`
+  (`omvisning.py` 1298–1480), og `maalene()` i `hjelp.js` 698–728 lager
+  rektanglene: den store ringen rundt alt i `anker`, en liten ring rundt hvert
+  treff i `ringer`, og den gule rammen rundt `kolonne`. Steg 27 ringer panelet
+  med en fast ring (722–723).
 - **8.42** endrer ikke tabellhodet på oversikten, `tegnRing()` eller
   `.omvisning-ring` (lest i diffen mot main). Den endrer teksten i «Slik leser
   du tabellen» og ankeret står.
@@ -427,25 +439,24 @@ spesifikasjonens, og alle nye tekster står i «Til gruppen før flettingen».
   stedet for «Dagen er uten KI-tekst.»:
   - modellen feilet: «Dagen er uten KI-tekst: modellen ga ingen tekst da hentingen gikk.»
   - teksten besto ikke kontrollen: «Dagen er uten KI-tekst: teksten sa mer enn grunnlaget, og ble ikke vist.»
-  - grunnlaget i raden er ikke det siden regner: «Dagen er uten KI-tekst: vurderingen er skrevet på nytt etter at teksten ble laget.» (se spørsmål 10)
+  - grunnlaget i raden er ikke det siden regner: «Dagen er uten KI-tekst: grunnlaget er endret etter at teksten ble laget.» (svaret kl. 18:40 på spørsmål 10)
   - vakta mot råd: «Dagen er uten KI-tekst: teksten ble stoppet, fordi den kunne leses som et råd.»
 
-  Setningene er gruppens (se «Grunnlaget»). Uten rad står setningene som i
+  Setningene er gruppens (se «Grunnlaget», og svaret kl. 18:40 for den tredje). Uten rad står setningene som i
   dag (`app.py` 2741–2757). En rad som ikke gjelder dagen, og en feil ved
   lesingen, gir «Dagen er uten KI-tekst.» som før. `bygg_dagsvisning()` gir
   grunnen; den leser ikke mer enn i dag (AD-10). Testen har én rad per grunn i
   en testbase, og 10.12-tilfellet (besto ikke, modellen feilet ikke).
 - **AK10 Ingen setning lover ny tekst (FR-604).** Ingen av setningene i AK9
   har «på nytt», «senere», «igjen» eller «kommer»; testen leser konstantene.
-- **AK11 Morgensjekken.** Som spørsmål 8 og 9 avgjør. Med forslaget har
-  rapporten én linje «KI-tekst for dagen: laget», ellers «KI-tekst for dagen:
-  ‹grunn›», lest av kveldsloggen for børsdagen. Grunnene bruker de samme
-  ordene som AK9 der loggen kan si dem: «teksten sa mer enn grunnlaget»
-  (stoppet av kontrollen), «modellen ga ingen tekst» (modellen feilet),
-  «modellen var ikke klar» og «ikke forsøkt». Testen gir funksjonen
-  oppdiktede logglinjer i formene fra `ki_tekst.py` 453–562, også en dag med
-  flere kjøringer der den siste sier «sto fra før», og ingen logg. Linja har
-  ingen kurser, volum, nøkler eller navn (regel 16).
+- **AK11 Morgensjekken: ingen kode, venter på gruppen.** Etter svaret kl.
+  18:40 på spørsmål 8 har 8.44 ingen kode i morgensjekken: `morgensjekk.py` og
+  `morgenrapport.py` er ikke i diffen. Den planlagte morgenoppgaven «Morgensjekk
+  OSE Signal» skulle få én setning om å lese linja «Teksten om dagen:» i
+  kveldsloggen. Men oppgaven kjører i skyen og kloner det offentlige repoet, så
+  den har ikke `data/logg/` og kan ikke lese kveldsloggen (statusen kl. 18:51).
+  Gruppen har fått spørsmålet om det skal bli videre arbeid. AK11 venter på
+  svaret og har ingen test før det. Ordene i spørsmål 9 gjelder hvis linja kommer.
 
 **E. «Én dag i bildet» (beskjeden kl. 18:10, spørsmålet kl. 18:11, svaret kl. 18:20)**
 
@@ -539,15 +550,35 @@ spesifikasjonens, og alle nye tekster står i «Til gruppen før flettingen».
   større (±1 px). Rader som er skjult (`bare_bred` under 1056 px, eller tatt bort
   av `data-krever`), er ikke med.
 
-- **AK25 Ingen ring dekker tekst (funnet kl. 19:02).** I hvert steg som ringer
-  noe i tabellhodet (7 og 8 med forslaget; testen finner dem selv av `ringer`,
-  `anker` med en `th` og `kolonne`), krysser ikke kanten på noen ring en tekst i
-  tabellhodet: hver tekst i `#aksjene thead` er helt innenfor innerkanten eller
-  helt utenfor ytterkanten av ringen. Testen tar rektanglene til tekstnodene i
-  tabellhodet med en `Range` (blant dem «★ = Min liste» og «Selskap») og
-  rektangelet til hver `.omvisning-ring` minus kanten, ved 390, 1280 og 1920
-  px i demoen, også når tabellen ruller sidelengs ved 390 px. Ringen rundt
-  «Selskap» i steg 8 dekker ikke «★ = Min liste» (spørsmål 19).
+- **AK25 Ingen ring krysser eller dekker andre elementer (funnene kl. 19:02
+  og 19:04).** Erstatter kriteriet fra kl. 19:02. I hvert steg med ring krysser
+  eller dekker ingen ring noe annet synlig element på siden enn det steget
+  ringer og elementene inni det, heller ikke kanten på et kort. To eksempler
+  fra gruppen: ringen rundt «Selskap» i steg 8 dekker ikke «★ = Min liste», og
+  ringen rundt periodeknappene i steg 10 går ikke over kortet «Hovedindeksen».
+  - **Stegene:** alle stegene med `anker`, `ringer` eller `kolonne` i
+    `omvisningen()`. Testen finner dem selv av dataene, så et nytt steg kommer
+    med. Kjøres i demoen ved 390, 1280 og 1920 px, med tabellen rullet slik
+    skriptet lar den stå.
+  - **Hva som måles:** for hver `.omvisning-ring` tar testen rektangelet
+    (`getBoundingClientRect`), og det indre rektangelet uten kanten
+    (`border-width` fra stilen). Mot den måles hvert synlig element på siden,
+    utenfor boksen og utenfor ringene: tekstene (rektanglene til tekstnodene,
+    med en `Range`), og elementene som tegner noe selv (en kant, en bakgrunn
+    som ikke er gjennomsiktig, en knapp, et felt, et bilde eller en SVG).
+  - **Synlig:** bredde og høyde over 0, ikke `display: none`, ikke
+    `visibility: hidden`, `opacity` over 0, og innenfor vinduet eller boksen
+    elementet ruller i.
+  - **Krysse:** ringens rektangel og elementets rektangel overlapper med mer enn
+    1 px i begge retninger (marginen er 1 px), og elementet står ikke helt inne
+    i det indre rektangelet (med 1 px margin). For et element med kant eller
+    bakgrunn (et kort) teller det også som kryssing når ringen står inne i
+    kortet, men går over kortets kant: ringen må da stå helt innenfor
+    kortets indre kant.
+  - **Unntak:** det ringede, elementene inni det, og kortene og boksene rundt
+    det ringede så langt ringen står helt innenfor dem. Andre unntak står i en
+    liste i testen med grunnen, og testen feiler hvis et unntak ikke lenger
+    trengs.
 
 ## Tekstene som endres
 
@@ -619,7 +650,7 @@ spesifikasjonen. Aldri to pytest samtidig.
 | 19 | siden som hopper til «Aksjene», så periodeknappene havner over vinduet |
 | 20 | luften i hjelpen som før |
 | 24 | en forklaring som starter lenger til høyre enn de andre i steget, eller «Alle» og «Min liste» større i boksen enn på siden |
-| 25 | ringen rundt «Selskap» over «★ = Min liste», eller en annen ring som krysser en tekst i tabellhodet |
+| 25 | ringen rundt «Selskap» over «★ = Min liste», ringen rundt periodeknappene over kanten på «Hovedindeksen», eller en annen ring som krysser et element |
 
 ### Eldre tester som må endres
 
@@ -770,12 +801,24 @@ oppå main etter at 8.42 og 8.43 er flettet.
     smalere boksen gir mindre plass til merkekolonnen. Teksten i radene i steg
     4, 7, 15 og 18 er endret i 8.42 («alle som slo ut, ga +1» og flere). AK24
     måles etter at 8.42 er flettet.
-13. **Ringene i tabellhodet (AK25):** 8.42 endrer verken tabellhodet,
-    `tegnRing()` eller `.omvisning-ring`, så ingen kollisjon i koden. AK25
-    kolliderer heller ikke med AK24: AK24 gjelder radene i boksen, AK25
-    ringene på siden. Begge rører `stil.css` nær `.omvisning-*` (1696–1806),
-    og hvis forslaget i spørsmål 19 gir ringene i tabellhodet mindre luft,
-    gjelder det også ringene rundt kolonnene i steg 7 og 8.
+13. **Ringene i omvisningen (AK25):** 8.42 endrer ikke `tegnRing()`,
+    `maalene()` eller `.omvisning-ring`, men endrer det som står ved de ringede:
+    - linja om grensen bakover (`grensen_bakover()`) står rett under
+      `div.periodehode` på oversikten, i Min liste og på Børsometer med en valgt
+      dag før første dag med signal (`index.html` 205 og 317, `boersometer.html`
+      85 på 8.42), så ringen i steg 10 kan krysse den linja i stedet for kortet;
+    - kildelinja er en ny makro under overskriften på alle sidene (tillegg B);
+    - «Mer om grafen» er bygget om i rader under grafen (tillegg D), som steg 15
+      og 16 ringer rundt;
+    - forklaringen over kalenderen (`ul.dagforklaring`) og «Til ‹måned›» står
+      ved «Signalet dag for dag» (AK1, tillegg F), som steg 17 ringer;
+    - steg 18 har en smalere boks (`.omvisning-smal`), og boksen er unntatt i
+      testen, men rullingen etter boksen (`hjelp.js` 376–406) kan flytte siden.
+
+    AK25 måles derfor etter at 8.42 er flettet. Mot AK24 er det ingen kollisjon:
+    AK24 gjelder radene i boksen, AK25 ringene på siden. Begge rører `stil.css`
+    nær `.omvisning-*` (1696–1806). Forslaget i spørsmål 19 gjelder alle
+    ringene, også rundt kolonnene i steg 7 og 8.
 
 ### Med 8.43
 
@@ -909,17 +952,18 @@ regelen 08.12 kl. 21:43. Ingen er høye.
     8.42 (`--merke-hoeyde`), fordi boksen i omvisningen er en forklaring som
     boksene. «Alle» og «Min liste» er kopier og får knappens størrelse fra
     siden. *Alternativ:* merkene får størrelsen fra tabellen, som i dag.
-19. **Ringen rundt «Selskap» (lav; AK25).** *Forslag:* i steg 8 ringes hele
-    overskriften (`#aksjene thead th` med `a.sorter`) i stedet for bare lenken,
-    så «★ = Min liste» står inne i ringen og ikke under kanten; luften rundt de
-    andre ringene står. *Alternativ:* luften under ringene i tabellhodet blir
-    mindre enn 8 px, så ringen slutter over linja.
+19. **Ringene i omvisningen (lav; AK25).** *Forslag:* luften rundt en ring
+    (`O.LUFT`, 8 px) blir det som er ledig opp til nærmeste element, høyst 8 px
+    og minst 2 px, regnet i `tegnRing()`; går det ikke, ringes en større
+    helhet: i steg 8 hele kolonneoverskriften, så «★ = Min liste» står inne i
+    ringen, og i steg 10 periodehodet med linja under, uten å gå inn i kortet
+    «Hovedindeksen». *Alternativ:* luften settes ned til 2 px for alle ringene.
 
 ## Det som ikke er slått opp
 
 - **Instruksjonen til den planlagte oppgaven «Morgensjekk OSE Signal»** er
-  ikke funnet: den står ikke i repoet, og ikke under `~/.claude/skills`,
-  `~/.claude/jobs` eller `.claude/` i hovedmappa (søkt på filnavn).
+  ikke lest her. Den står ikke i repoet eller under `~/.claude/`; at den kjører
+  i skyen, er fra vinduets oppslag (statusen kl. 18:51).
 - **Kveldsloggen** i `data/logg/` er ikke lest. Formen på linjene er lest i
   `ki_tekst.py`, ikke i en logg. At alle 18 besto 10.12, og grunnen fra
   KI-loggen, er fra statusen kl. 17:59.
@@ -935,8 +979,9 @@ regelen 08.12 kl. 21:43. Ingen er høye.
 - **Omvisningen:** bredden på merkene og knappene i boksen er ikke målt, og
   hvilke steg som har forklaringer på ulik x i dag, er ikke sett. Hvilket steg
   som ble hoppet over i «Steg 5 av 28», er ikke avgjort (statusen kl. 19:01).
-- **Ringene** er ikke målt i en nettleser; at kanten dekker «★ = Min liste», er
-  gruppens funn, og at den gjør det i steg 8, er lest av koden.
+- **Ringene** er ikke målt i en nettleser. At ringene dekker «★ = Min liste» og
+  kanten på «Hovedindeksen», er gruppens funn; stegene (8 og 10) er lest av
+  koden. Hvilke andre steg som har en ring over et element i dag, er ikke sett.
 - **Appen er ikke kjørt**, og ingen tester er kjørt. Ordene i de nye
   hjelpetekstene er ikke telt mot grensene (60 ord i vinduet på Børsometer, 50
   i periodevinduet), og luften i hjelpen og plassen for merkene på linja er
