@@ -2,7 +2,7 @@
 title: "PRD — OSE Signal"
 status: aktiv
 created: 2026-09-20
-updated: 2026-12-11T13:06
+updated: 2026-12-11T13:09
 ---
 
 # PRD — OSE Signal
@@ -811,7 +811,8 @@ grafen sier det (NFR-08). Detaljene står bak «Mer om grafen».
 Navnene står ved enden av linjene. Foran snittet står et grått merke T. Under
 kursnavnet står et grått merke B, en liten rute i båndets farge og
 «Lyst bånd: vanlig sving (Bevegelse)». Ved den gule streken i volumet står et
-grått merke I og «Grense (Interesse)», og ved den mørke «Vanlig volum». Merkene er grå uten
+grått merke I, en liten strek i samme gul og «Grense (Interesse)» i brunt, og ved
+den mørke «Vanlig volum». Merkene er grå uten
 tall, fordi de forklarer linjene, ikke dagens utslag. Navnene står bare når
 linja, båndet eller streken finnes. Den smale grafen har de samme navnene og
 merkene i forklaringen under datoene.
