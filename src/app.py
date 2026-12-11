@@ -1234,8 +1234,14 @@ def boersometer():
         # Story 8.17b: periodevalget, og perioden i adressen.
         valg=valg,
         # Story 8.42 (AK5, spørsmål 3 og 5): linja om grensen bakover under
-        # periodevalget, som på oversikten.
-        grensen_fra=_grensen_fra(dagen, _signalet_fra(post.aksje for post in poster)) if valg.periode == VELG else None,
+        # periodevalget, som på oversikten. Gjennomgangen 11.12 (L9, ECH4):
+        # regnet over de samme aksjene som oversikten, lista i dag og lista
+        # den dagen, så de to sidene gir samme dato.
+        grensen_fra=_grensen_fra(
+            dagen, _signalet_fra(post.aksje for post in (*poster, *oversiktsleser.oversikt(valg.dag)))
+        )
+        if valg.periode == VELG
+        else None,
         knapper=knappene(siste, i_dag),
         periodestart=periodestart,
         periodenavn=OVERSKRIFT.get(valg.periode) if periodestart is not None else None,

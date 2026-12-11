@@ -344,6 +344,35 @@ class TestAK5EnDagFoerSignalet:
         assert '<p class="grensen-bakover">' in _delen(side)
 
 
+class TestL9BoersometerSomOversikten:
+    def test_samme_dato_naar_en_aksje_er_tatt_ut(self, ekte):  # noqa: F811
+        """Gjennomgangen 11.12 (L9, ECH4): ville feilet hvis Børsometer
+        regnet første dag med signal bare over lista i dag, mens oversikten
+        tar med aksjene i lista den dagen som er valgt. Testen gir en aksje
+        en vurdering før de andre og tar den ut av lista etterpå."""
+        foerste = _foerste_signal(ekte)
+        tidlig = _boersdag_foer(_boersdag_foer(foerste))
+        tilkobling = sqlite3.connect(lagring_sqlite.BASE_STI)
+        try:
+            symbol = tilkobling.execute(
+                "SELECT MIN(symbol) FROM vurdering WHERE grunn IS NULL AND dato = ?", (foerste.isoformat(),)
+            ).fetchone()[0]
+            _skriv_rad(tilkobling, symbol, tidlig, _vurdering(1, 0, 0))
+            with tilkobling:
+                ut = (foerste + timedelta(days=30)).isoformat()
+                tilkobling.execute("UPDATE aksje SET ut = ? WHERE symbol = ?", (ut, symbol))
+        finally:
+            tilkobling.close()
+        dag = _boersdag_foer(tidlig).isoformat()
+        oversikten = LINJA.search(tekst(_side(ekte, f"/?periode=velg&dag={dag}")))
+        boersometer = LINJA.search(tekst(_uten_kalenderen(_side(ekte, f"/boersometer?dag={dag}"))))
+        assert oversikten and boersometer, (oversikten, boersometer)
+        assert boersometer.group(1) == oversikten.group(1) == f"{tidlig:%d.%m}", (
+            boersometer.group(1),
+            oversikten.group(1),
+        )
+
+
 class TestAK7Hjelpetekstene:
     @pytest.mark.parametrize("noekkel", ["perioden_oversikten", "perioden_boersometeret", "perioden"])
     def test_dagen_vises_med_en_gang(self, noekkel):
