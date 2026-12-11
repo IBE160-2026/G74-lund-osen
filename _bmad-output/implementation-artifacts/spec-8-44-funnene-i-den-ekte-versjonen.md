@@ -2,7 +2,7 @@
 title: 'Story 8.44: Funnene i den ekte versjonen 11.12'
 type: 'feature'
 created: '2026-12-11'
-updated: '2026-12-11T20:32'
+updated: '2026-12-11T20:40'
 status: 'draft'
 route: 'dispatch'
 baseline_commit: '749c8778'
@@ -638,9 +638,22 @@ spesifikasjonens, og alle nye tekster står i «Til gruppen før flettingen».
 - **AK28 Investorsidene i demoen** som spørsmål 20 avgjør. Hver side lages som
   de andre, med en tegning merket «Illustrasjon laget av KI». Ingen ekte
   selskaper eller kurser.
+  *Svar 11.12 kl. 20:41 (gruppen, rådet anbefalte det):* alle 30 demoaksjene
+  har investorside. De 15 i `DEMOUNIVERS` og Vikvåg Forbruk (VKVF) får siden
+  med tegning, merket «Illustrasjon laget av KI». VKVF får en ny tegning som
+  de andre. De 14 andre, altså de tre i `EGNE_I_DEMOEN` og de 11 andre i
+  `DEMOBOERSEN`, får en enkel side med samme oppsett og tekst, men uten
+  tegning. Ingen ekte selskaper eller kurser. Boblen «Investorsiden til …»
+  står da for alle 30. Kommentaren om 8.35 i `_investorboble.html` 9–11
+  rettes, og `har_demoside()` gir sant for alle demoaksjene.
 - **AK29 Testene for demoen.** En test feiler hvis en lagret demotekst ikke
   består kontrollen. En test feiler også hvis en demoaksje mangler
   investorside eller tegning, med de aksjene spørsmål 20 gir.
+  *Svar 11.12 kl. 20:41:* testen går gjennom alle 30 demoaksjene. Den feiler
+  hvis lenken til investorsiden er død (svarer ikke 200) eller siden mangler.
+  Den sjekker også at de 16 med tegning har tegningen og merket. Testen
+  finner aksjene fra `DEMOUNIVERS`, `EGNE_I_DEMOEN` og `DEMOBOERSEN`, så en ny
+  demoaksje kommer med av seg selv.
 - **AK30 Dagsteksten linje for linje, i begge versjonene (steg 2).** Teksten
   under «Børsdagen kort fortalt» står med én setning per linje, i grupper:
   indeksen, hvem som skilte seg ut og bransjene. Det er bare visning, så
@@ -1062,6 +1075,11 @@ regelen 08.12 kl. 21:43. Ingen er høye.
     boblen ikke står for en aksje uten side.
     *Alternativ:* alle 30, og avgjørelsen i 8.35 får en Rettet-linje. Det er
     det største arbeidet i 8.44.
+    *Svar 11.12 kl. 20:41 (gruppen, rådet anbefalte det):* alle 30. De 15 og
+    Vikvåg Forbruk får side med tegning, og de 14 andre en enkel side uten
+    tegning (AK28 og AK29). Avgjørelsen i 8.35 om at bare de 15 har en side,
+    gjelder ikke lenger.
+
 21. **«Børsdagen kort fortalt» (middels; AK30).** På main får demoteksten
     allerede oppsettet med én setning per linje, i tre grupper (punkt 13).
     *Spørsmål:* hva så dere kl. 20:10? Det kan ha vært et avsnitt (da finnes
@@ -1113,3 +1131,5 @@ regelen 08.12 kl. 21:43. Ingen er høye.
 *Lagt til 2026-12-11 (gruppens svar kl. 20:35):* spørsmål 21 er besvart. AK30 faller bort, og AK31 (én setning i `docs/hjelp.md` om ZIP-kopien) er lagt til. Demosjekken (AK26–AK29) står, og spørsmål 20 venter.
 
 *Lagt til 2026-12-11 (gruppens svar kl. 20:33, rådet anbefalte det):* AK32 er lenken til siste børsdag etter setningen om KI-tekst i demoen. Den gjelder bare demoen, og testen skrives først.
+
+*Lagt til 2026-12-11 (gruppens svar kl. 20:41):* spørsmål 20 er besvart. Alle 30 demoaksjene har investorside, 16 med tegning og 14 uten. Testen går gjennom alle (AK28 og AK29).
