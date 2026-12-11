@@ -917,7 +917,7 @@ fra `_brikker.html`; «1 av 3» er tekst (`.styrketall`), som i tabellen.
 - **AKA4** Ingen tekst endres.
 - **AKA5** Testen er `tests/test_merkene_i_boksene_8_42_nettleser.py`, ved
   390, 1280 og 1920 px, i demoen og i den ekte versjonen.
-- **AKA6** Bildene `docs/skjermene/8-42-boksen-foer.png` og
+- **AKA6** Bildene `_bmad-output/implementation-artifacts/8-42-boksen-foer.png` og
   `8-42-boksen-etter.png` (oversikten, 1280 px, demoen).
 
 ### Tillegg B: kildelinja under overskriften (kl. 17:33)
@@ -981,7 +981,7 @@ i `signalberegning.py` 31–41. De settes inn fra `Parametre`, ikke som tekst.
 - **AKD2** En rad står bare når grafen har det raden forklarer.
 - **AKD3** Ingen ord fra «Ikke bruk» i ordlista.
 - **AKD4** Skriften i radene har samme `font-size` og farge som brødteksten.
-- **AKD5** Bildene `docs/skjermene/8-42-mer-om-grafen-390.png` og
+- **AKD5** Bildene `_bmad-output/implementation-artifacts/8-42-mer-om-grafen-390.png` og
   `8-42-mer-om-grafen-1280.png` (demoen).
 - **AKD6** Hjelpen, `docs/hjelp.md` og FR-202 følger, med en datert linje i
   endringsloggen.
@@ -1034,7 +1034,7 @@ ny linje i ruta, og står 6 px for høyt der også.
   At alle fire står på én linje ved 390 px, krever mindre skrift eller luft
   (spørsmål 32).
 - **AKF3** Testen er `tests/test_maanedslinja_8_42_nettleser.py`.
-- **AKF4** Bildene `docs/skjermene/8-42-maanedslinja-foer.png` og
+- **AKF4** Bildene `_bmad-output/implementation-artifacts/8-42-maanedslinja-foer.png` og
   `8-42-maanedslinja-etter.png` (1280 px, demoen).
 
 ### Spørsmål fra tilleggene
@@ -1372,6 +1372,39 @@ i `test_graftittelen_og_kurslinja_8_42.py`, `test_spoersmaal_28_samme_ord_som_8_
 i `test_prd_8_42.py`, og raden for trenden i `test_mer_om_grafen_8_42.py`. De
 ble kjørt mot en kopi av `25e50085` (`git archive`) før rettingen.
 
+### Rettet etter CI 11.12 kl. 21:51
+
+CI på `099f972a` hadde 11 feil i pytest-jobben (8387 besto). De tre andre
+jobbene var grønne. Rettet:
+
+- Bildene fra tilleggene A, D og F lå i `docs/skjermene/`. Galleriet der
+  krever at hvert bilde er 1280 px bredt og vist på `docs/skjermene.md`, og
+  har ett eller to bilder per story (`test_skjermene_9_26.py`). Bildene er
+  flyttet ved siden av denne spesifikasjonen, i
+  `_bmad-output/implementation-artifacts/8-42-*.png`, og lenkene er rettet.
+  Tilleggene ba om `docs/skjermene/`, så stedet er et åpent punkt (spørsmål 36).
+- `--merke-hoeyde` og `--ikon` står i den ene `:root`-regelen, og velgerne
+  for «Mer om grafen» er skrevet ut uten `:is(…)` (`test_utseende.py`).
+- Vinduet ved kursgrafen ble 62 ord med «og splitt» (grensen er 60,
+  `test_aksjesiden_8_20a.py`). Hjelpeteksten `grafen` er nå «den tykke linja
+  er kursen justert for utbytte og splitt, den tynne snittet de siste {n}
+  børsdagene, som trenden måler mot.», med «snittet de siste {n} børsdagene»
+  som i raden for trenden (spørsmål 37).
+- Tre tester for kildelinja i `test_aksjer_som_venter_8_34.py` og én for
+  kurslinja i `test_boersometeret_8_20b.py` (merkene i «Mer om grafen» har
+  samme klasse) er rettet.
+
+36. **Stedet for bildene fra tilleggene (lav).** Tilleggene A, D og F ba
+    om bilder i `docs/skjermene/`, men galleriet tar bare 1280 px brede bilder
+    som står på `docs/skjermene.md`, ett eller to per story. *Bygget nå:*
+    bildene ligger ved spesifikasjonen. *Forslag:* slik, og bildet av 8.42 i
+    galleriet tas samlet senere, som linja der sier. *Alternativ:* to av
+    bildene gjøres 1280 px brede og føres i galleriet.
+37. **Hjelpen ved kursgrafen etter «og splitt» (lav; spørsmål 35).** Teksten
+    var «…, og den tynne snittet av de siste {n} børsdagene, …». «og» og «av»
+    er tatt ut, så vinduet holder 60 ord. *Forslag:* slik. *Alternativ:*
+    «og splitt» står ikke i vinduet ved grafen.
+
 ## Til gruppen før flettingen
 
 Svaret 10.12 kl. 20:05 sier at tekstene vises gruppen før flettingen. Hver ny
@@ -1508,8 +1541,8 @@ Spørsmål 28 under gjelder «Med «Vis dagen»» i tre tekster fra 8.39.
 ordrett. `{n}` er tallet fra Parametre.
 
 *Tillegg A* (ingen tekst endret). Bildene:
-[før](../../docs/skjermene/8-42-boksen-foer.png) og
-[etter](../../docs/skjermene/8-42-boksen-etter.png), boksen «Slik leser du
+[før](8-42-boksen-foer.png) og
+[etter](8-42-boksen-etter.png), boksen «Slik leser du
 signalet» på oversikten, 1280 px, demoen.
 
 *Tillegg B, kildelinja* (`src/templates/_kildelinje.html` 8; gruppens form):
@@ -1535,8 +1568,8 @@ aksjer» (gruppens), og forklaringen etter (egne).
 | Ordlista: «Kurs (justert)» – «navnet på kurslinja i grafen: kursen EODHD har regnet om bakover, justert for utbytte og splitt, fordi appen ikke kan skille dem»; ikke bruk «Kurs (justert for utbytte)» | `docs/ordlista.md` | egne, etter gruppens svar |
 
 *Tillegg D, «Mer om grafen»* (`src/templates/aksje.html` 374–417). Bildene:
-[390 px](../../docs/skjermene/8-42-mer-om-grafen-390.png) og
-[1280 px](../../docs/skjermene/8-42-mer-om-grafen-1280.png), BRFE i demoen.
+[390 px](8-42-mer-om-grafen-390.png) og
+[1280 px](8-42-mer-om-grafen-1280.png), BRFE i demoen.
 
 | Rad | Tekst | Hvem |
 |---|---|---|
@@ -1586,8 +1619,8 @@ KI-formene og kontrollen er ikke endret (testen
 `test_prompten_formene_og_kontrollen_er_urort`).
 
 *Tillegg F* (ingen tekst endret). Bildene:
-[før](../../docs/skjermene/8-42-maanedslinja-foer.png) og
-[etter](../../docs/skjermene/8-42-maanedslinja-etter.png), linja over
+[før](8-42-maanedslinja-foer.png) og
+[etter](8-42-maanedslinja-etter.png), linja over
 kalenderen på `/aksje/BRFE?maaned=2026-09`, 1280 px, demoen.
 
 ## Det som ikke er slått opp
