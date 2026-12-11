@@ -74,3 +74,25 @@ def test_kalenderen_sender_tastaturet_venter(versjon, tmp_path, adresse):
     assert r["finnes"] and r["min"] and r["max"], r
     assert r["kalender"] == 1, r
     assert r["halv"] == 0 and r["utenfor"] == 0 and r["tastatur"] == 0, r
+
+
+RADENE = r"""
+const ul = document.querySelector('ul.dagforklaring');
+const li = ul ? [...ul.children].map((e) => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.bottom]; }) : [];
+ferdig({finnes: !!ul, li});
+"""
+
+
+@pytest.mark.skipif(NETTLESER is None and not os.environ.get("CI"), reason="ingen Edge eller Chrome")
+@pytest.mark.parametrize("bredde", [390, 1280, 1920])
+def test_forklaringen_star_som_rader(versjon, tmp_path, bredde):
+    """Gjennomgangen 11.12 (L6, AKF4): ville feilet med forklaringen over
+    kalenderen i flere kolonner (flex-wrap), når AK1 sier rader: hver rad
+    begynner ved samme venstre kant, under den forrige."""
+    side = versjon.get("/aksje/BRFE").get_data(as_text=True)
+    r = _kjoer(side, tmp_path, bredde, RADENE)
+    assert r["finnes"] and len(r["li"]) >= 6, r
+    venstre = {round(x[0]) for x in r["li"]}
+    assert len(venstre) == 1, r["li"]
+    for forrige, neste in zip(r["li"], r["li"][1:], strict=False):
+        assert neste[1] >= forrige[2] - 0.5, (forrige, neste)

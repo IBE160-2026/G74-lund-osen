@@ -958,7 +958,8 @@ a.tilbake:focus-visible { outline: 3px solid var(--blekk); outline-offset: 2px; 
 :where(.side-aksje) li.dag.alle { box-shadow: inset 4px 0 0 var(--oransje); }
 /* Story 8.42 (AK1): forklaringen over kalenderen, én rad per merke med merket
    først. Prøvene har kanten og streken fra dagene i kalenderen. */
-:where(.side-aksje) ul.dagforklaring { list-style: none; margin: 0 0 12px; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13.5px;
+/* Gjennomgangen 11.12 (L6, AKF4): radene står under hverandre, ikke i kolonner. */
+:where(.side-aksje) ul.dagforklaring { list-style: none; margin: 0 0 12px; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 13.5px;
                                      line-height: 1.45; }
 :where(.side-aksje) ul.dagforklaring li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
 :where(.side-aksje) ul.dagforklaring .dagmerker { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; }
