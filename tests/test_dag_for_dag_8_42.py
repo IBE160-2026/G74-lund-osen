@@ -328,6 +328,21 @@ class TestAK5EnDagFoerSignalet:
         oeverst = re.search(r'<p class="tidligere-dag"[^>]*>(.*?)</p>', side, re.DOTALL)
         assert oeverst and LINJA.search(tekst(oeverst.group(1))), "linja står ikke øverst"
 
+    def test_linja_staar_en_gang_paa_aksjesiden(self, versjon):
+        """Gjennomgangen 11.12 (L1, ECH3): ville feilet med linja både øverst
+        og under pilene for en dag før første signal. Under pilene står den
+        bare når linja øverst ikke står, også når pilene har bladd tilbake
+        til første måned med signal fra en dag etter."""
+        foerste = _foerste_signal(versjon, "BRFE")
+        foer = _boersdag_foer(_boersdag_foer(foerste))
+        side = _side(versjon, f"/aksje/BRFE?periode=velg&dag={foer.isoformat()}")
+        assert len(LINJA.findall(tekst(side))) == 1, LINJA.findall(tekst(side))
+        assert '<p class="grensen-bakover">' not in _delen(side)
+        etter = foerste + timedelta(days=7)
+        side = _side(versjon, f"/aksje/BRFE?periode=velg&dag={etter.isoformat()}&maaned={_maaned(foerste)}")
+        assert len(LINJA.findall(tekst(side))) == 1, LINJA.findall(tekst(side))
+        assert '<p class="grensen-bakover">' in _delen(side)
+
 
 class TestAK7Hjelpetekstene:
     @pytest.mark.parametrize("noekkel", ["perioden_oversikten", "perioden_boersometeret", "perioden"])
