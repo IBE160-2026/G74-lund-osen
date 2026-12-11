@@ -234,9 +234,9 @@ header.stripe button.hjelpeknapp:focus-visible, .tabellboks thead button.hjelpek
 .merkefelt .brikke, .merkefelt .retningspille, .merkefelt .pille, .merkefelt .styrketall { vertical-align: 0.05em; }
 .hjelpevindu p.merkerad { margin: 0.3rem 0; }
 .hjelpevindu p.merkerad > .merkefelt:first-child { display: inline-block; min-width: 5.5rem; }
-.hjelpevindu .merkefelt .proeve { display: inline-block; box-sizing: border-box; width: 13px; height: 13px; border-width: 3px;
+.hjelpevindu .merkefelt .proeve, .slik-leser li .merkefelt .proeve { display: inline-block; box-sizing: border-box; width: 13px; height: 13px; border-width: 3px;
                      border-radius: 2px; background: var(--trinn-noeytral); box-shadow: none; vertical-align: -0.1em; }
-.hjelpevindu .merkefelt .proeve.uten-ramme { border: 1px solid var(--strek-2); }
+.hjelpevindu .merkefelt .proeve.uten-ramme, .slik-leser li .merkefelt .proeve.uten-ramme { border: 1px solid var(--strek-2); }
 .hjelpevindu button.lukk {
   font: inherit; font-size: 0.85rem; min-height: 44px; padding: 0 0.9rem; cursor: pointer;
   border: 1px solid var(--strek-2); border-radius: 8px; background: var(--kort); color: var(--blekk);
@@ -295,6 +295,21 @@ header.stripe button.hjelpeknapp:focus-visible, .tabellboks thead button.hjelpek
 .retningspille.ingen { background: var(--ingen-bakgrunn); color: var(--dempet); }
 /* Story 8.38 (AK25): pillen i hjelpen er litt lavere, som i omvisningen. */
 .hjelpevindu .retningspille { height: 24px; padding: 0 8px; font-size: 13px; }
+/* Story 8.42 (tillegget, gruppens svar 11.12 kl. 17:29): merkene inne i
+   teksten i boksene «Slik leser du …», i forklaringen over kalenderen og i
+   hjelpen bak «?» har én og samme lave høyde, lavere enn linja, så linjene
+   står like langt fra hverandre. Formen og fargene er de samme som i
+   tabellen; bare høyden, luften og skriften er mindre. */
+:root { --merke-hoeyde: 18px; }
+:is(.slik-leser li, ul.dagforklaring li, .hjelpevindu p) :is(.brikke, .retningspille, .pille) {
+  display: inline-flex; align-items: center; box-sizing: border-box; height: var(--merke-hoeyde);
+  line-height: 1; vertical-align: baseline; font-size: 11.5px; padding-top: 0; padding-bottom: 0; }
+:is(.slik-leser li, ul.dagforklaring li, .hjelpevindu p) .brikke { min-width: 28px; padding: 0 4px; border-radius: 5px; }
+:is(.slik-leser li, ul.dagforklaring li, .hjelpevindu p) .retningspille { padding: 0 7px; gap: 0.3rem; }
+:is(.slik-leser li, ul.dagforklaring li, .hjelpevindu p) .pille { padding: 0 6px; }
+/* «1 av 3» er tekst, som i tabellen, og står på grunnlinja (ikke løftet
+   0,05em som i 8.38), så raden ikke blir høyere enn de andre. */
+:is(.slik-leser li, ul.dagforklaring li, .hjelpevindu p) .styrketall { vertical-align: baseline; }
 .retningstekst.ukjent { color: var(--dempet); white-space: nowrap; }
 
 /* Story 8.16: periodevalget (_perioder.html). */
@@ -364,19 +379,23 @@ p.fotnote { color: var(--dempet); font-size: 0.85rem; margin-top: 1.5rem; }
 :where(.side-oversikt) section.slik-leser h2 { font-family: "IBM Plex Sans", system-ui, sans-serif; font-size: 12.5px; font-weight: 700;
                         text-transform: uppercase; letter-spacing: 0.07em; color: var(--dempet); margin: 0 0 0.75rem; }
 :where(.side-oversikt) section.slik-leser ul { list-style: none; margin: 0; padding: 0; }
-:where(.side-oversikt) section.slik-leser li { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 12px; align-items: start;
+:where(.side-oversikt) section.slik-leser li { display: grid; grid-template-columns: var(--ikon) minmax(0, 1fr); gap: 12px; align-items: start;
                         font-size: 13.5px; line-height: 1.45; color: var(--dempet); }
 :where(.side-oversikt) section.slik-leser li + li { margin-top: 14px; }
 :where(.side-oversikt) section.slik-leser strong { display: block; font-size: 15px; font-weight: 600; color: var(--blekk); }
 /* Story 8.2b, a (U24): hver setning på egen linje, med samme linjeavstand. */
 :where(.side-oversikt) section.slik-leser .setning { display: block; }
-:where(.side-oversikt) .symbolfelt { width: 36px; height: 36px; border-radius: 10px; background: var(--bakgrunn);
+/* Story 8.42 (tillegget, gruppens svar 11.12 kl. 17:29): alle ikonene i
+   kolonnen til venstre er like store, 44 × 44 px, med samme hjørner og
+   bakgrunn og uten ramme, også +1, 0 og -1, som før vokste (8.26). */
+:root { --ikon: 44px; }
+:where(.side-oversikt) .symbolfelt { width: var(--ikon); height: var(--ikon); box-sizing: border-box; border-radius: 10px; background: var(--bakgrunn);
               display: flex; align-items: center; justify-content: center; gap: 1px; color: var(--tekst); }
 /* Svaret kl. 12:15 (15.10, BH20): en grønn +1 over en rød -1, med en egen
    klasse, så regelen for .brikke i rammen ikke virker inn. */
-:where(.side-oversikt) .utslagsfelt { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+:where(.side-oversikt) .utslagsfelt { display: flex; flex-direction: column; align-items: center; gap: 1px; }
 /* Story 8.2b, a (U25): symbolene er større, i det samme feltet på 36 × 36 px. */
-:where(.side-oversikt) .utslagsfelt span { font-size: 12px; font-weight: 700; line-height: 1; padding: 2px 4px; border-radius: 4px;
+:where(.side-oversikt) .utslagsfelt span { font-size: 10.5px; font-weight: 700; line-height: 1; padding: 1px 3px; border-radius: 3px;
                     color: var(--hvit); white-space: nowrap; font-variant-numeric: tabular-nums; }
 :where(.side-oversikt) .utslagsfelt .pluss { background: var(--opp); }
 :where(.side-oversikt) .utslagsfelt .minus { background: var(--ned); }
@@ -386,7 +405,8 @@ p.fotnote { color: var(--dempet); font-size: 0.85rem; margin-top: 1.5rem; }
 /* Story 8.26 (funnene fra demoprøven): de tre brikkene er høyere enn 36 px,
    så feltet vokser med dem og har luft rundt, i stedet for at brikkene står
    utenfor den grå ruta og inntil overskriften. */
-:where(.side-oversikt) .symbolfelt:has(> .utslagsfelt) { height: auto; padding: 6px 0; }
+/* Story 8.42 (tillegget): de tre får plass i feltet på 44 × 44 px, så feltet
+   vokser ikke lenger. */
 :where(.side-oversikt) .symbolfelt .pil { font-size: 16px; font-weight: 700; line-height: 1; }
 :where(.side-oversikt) .symbolfelt svg { width: 22px; height: 22px; }
 /* Story 8.32 (gruppens svar 03.12 kl. 22:40): en liten rad med strek og
@@ -917,12 +937,14 @@ a.tilbake:focus-visible { outline: 3px solid var(--blekk); outline-offset: 2px; 
 :where(.side-aksje) li.dag.alle { box-shadow: inset 4px 0 0 var(--oransje); }
 /* Story 8.42 (AK1): forklaringen over kalenderen, én rad per merke med merket
    først. Prøvene har kanten og streken fra dagene i kalenderen. */
-:where(.side-aksje) ul.dagforklaring { list-style: none; margin: 0 0 12px; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13.5px; }
+:where(.side-aksje) ul.dagforklaring { list-style: none; margin: 0 0 12px; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13.5px;
+                                     line-height: 1.45; }
 :where(.side-aksje) ul.dagforklaring li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
 :where(.side-aksje) ul.dagforklaring .dagmerker { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; }
 :where(.side-aksje) ul.dagforklaring .retningspille { height: 24px; padding: 0 8px; font-size: 12.5px; }
 :where(.side-aksje) ul.dagforklaring .tilstand { color: var(--dempet); }
-:where(.side-aksje) .dagproeve { display: inline-block; width: 28px; height: 20px; box-sizing: border-box;
+/* Story 8.42 (tillegget 11.12 kl. 17:29): prøven har merkenes høyde. */
+:where(.side-aksje) .dagproeve { display: inline-block; width: 28px; height: var(--merke-hoeyde); box-sizing: border-box;
                                  border: 1px solid var(--strek); border-radius: 6px; background: var(--kort); }
 :where(.side-aksje) .dagproeve.alle { box-shadow: inset 4px 0 0 var(--oransje); }
 :where(.side-aksje) .dagproeve.ettertid { border: 1.5px dashed var(--dempet-2); }
