@@ -2,7 +2,7 @@
 title: "Endringslogg for PRD-en"
 status: aktiv
 created: 2026-11-12
-updated: 2026-12-11T13:09
+updated: 2026-12-11T18:26
 ---
 
 # Endringslogg for PRD-en
@@ -1953,3 +1953,5 @@ Linjene fra 8.26 (FR-108) og 3.7 (§4.6, FR-608) kom inn med main 13.11 og står
 *Endret 2026-12-11 (FR-202, story 8.39, gruppens svar 11.12 kl. 11:30, rådet anbefalte det):* «Grense (Interesse)» har en liten strek i samme gul som streken i volumet foran ordene, og teksten står i brunt. Den gamle teksten:
 
 > Ved den gule streken i volumet står et grått merke I og «Grense (Interesse)», og ved den mørke «Vanlig volum».
+
+*Lagt til 2026-12-11 (gruppens svar kl. 18:12, steg 2; videre arbeid):* kontrollen stoppet teksten om dagen 20.11, 24.11 og 10.12, fordi modellen skrev «… mest av bransjene med minst to aksjer» uten `bransje_mest_opp` i grunnlaget. Prompten tilbyr formen også når grunnlaget mangler feltet. Kontrollen virket som FR-603 sier. Prompten, formene og kontrollen endres ikke før innleveringen. Grunnen vises under «Børsdagen kort fortalt» i 8.44.

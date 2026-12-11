@@ -853,3 +853,5 @@ Talt: løst 7, delvis 3, står 34, må ses på siden 1, i alt 45.
 *Lagt til 2026-12-11 (story 8.39, gruppens svar kl. 14:25 på spørsmål 21):* steget om kursgrafen i omvisningen er delt i to, «Linjene i grafen» (steg 15) og «Merkene på kurslinja» (steg 16), og stegene etter har ett nummer til: 30 i demoen og 29 i den ekte versjonen. Stegnumrene i radene og linjene over er dem som gjaldt da de ble skrevet.
 
 *Lagt til 2026-12-11 (gruppens svar kl. 17:50, steg 2):* U158–U160 er fra «Signalet forklart» i den ekte versjonen, med KI-teksten på, og samles til en liten story søndag 13.12, ikke 8.42. Punkt 1 (linja «Laget av KI. Regelforklaringen over …») bygges i 8.42. Andre funn gruppen melder fra nå, føres her til den samme storyen.
+
+*Lagt til 2026-12-11 (gruppens svar kl. 18:12, steg 2; videre arbeid):* kontrollen stoppet teksten om dagen 20.11, 24.11 og 10.12, fordi modellen skrev «… mest av bransjene med minst to aksjer» uten `bransje_mest_opp` i grunnlaget. Prompten tilbyr formen også når grunnlaget mangler feltet. Kontrollen virket som FR-603 sier. Prompten, formene og kontrollen endres ikke før innleveringen. Grunnen vises under «Børsdagen kort fortalt» i 8.44.
