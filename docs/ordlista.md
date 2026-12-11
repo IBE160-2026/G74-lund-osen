@@ -2,7 +2,7 @@
 title: "Ordlista"
 status: aktiv
 created: 2026-12-10
-updated: 2026-12-11T17:52
+updated: 2026-12-11T17:53
 ---
 
 # Ordlista
@@ -48,7 +48,7 @@ gjelder bare i den sammenhengen, og sjekkes ikke av testen.
 | siste børsdag | siste dag med kurser i dataene | | «i går» om noe annet enn knappen |
 | hovedindeksen | OSEBX, i demoen DEMIX | stiplet linje | |
 | kildelinja | den grå linja under overskriften, lik på alle sidene: «Oslo Børs · torsdag 10.12 · 18 aksjer», med ukedag; aksjesiden har bare dagen, og Børsometer «… i 9 bransjer» etter antallet | | |
-| kursen justert for utbytte | kursen EODHD har regnet om bakover ved utbytte | | |
+| Kurs (justert) | navnet på kurslinja i grafen: kursen EODHD har regnet om bakover, justert for utbytte og splitt, fordi appen ikke kan skille dem | den tykke linja | «Kurs (justert for utbytte)» |
 
 ## Unntakene
 

@@ -2,7 +2,7 @@
 title: "Endringslogg for PRD-en"
 status: aktiv
 created: 2026-11-12
-updated: 2026-12-11T16:29
+updated: 2026-12-11T17:53
 ---
 
 # Endringslogg for PRD-en
@@ -1963,3 +1963,7 @@ Linjene fra 8.26 (FR-108) og 3.7 (§4.6, FR-608) kom inn med main 13.11 og står
 *Endret 2026-12-11 (FR-202, story 8.39, gruppens svar 11.12 kl. 11:30, rådet anbefalte det):* «Grense (Interesse)» har en liten strek i samme gul som streken i volumet foran ordene, og teksten står i brunt. Den gamle teksten:
 
 > Ved den gule streken i volumet står et grått merke I og «Grense (Interesse)», og ved den mørke «Vanlig volum».
+
+*Endret 2026-12-11 (FR-202, story 8.42, tillegg C, gruppens svar 11.12 kl. 17:38, rådet anbefalte det):* kurslinja heter «Kurs (justert)», fordi kursen fra EODHD er justert for både utbytte og splitt, og appen ikke kan skille dem (undersøkelsen 10.12). FR-407 står: «utbytte» står ikke ved merket for justeringsdagen. Den gamle teksten:
+
+> Tegnforklaringen sier at kursen er justert for utbytte.

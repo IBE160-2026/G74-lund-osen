@@ -276,9 +276,10 @@ class TestGrafen:
 
     def test_kurslinja_heter_kurs_justert_for_utbytte(self, klient):
         """Del C (spørsmål 10, U90): ville feilet hvis «Utbyttejustert kurs»
-        sto igjen i grafen."""
+        sto igjen i grafen. Story 8.42, tillegg C (gruppens svar 11.12 kl.
+        17:38): navnet er «Kurs (justert)»."""
         html = _side(klient, "/aksje/BRFE")
-        assert "Kurs (justert for utbytte)" in html
+        assert "Kurs (justert)" in html
         assert "Utbyttejustert kurs" not in html and "utbyttejustert kurs" not in html
 
     def test_lappen_ved_musepekeren_er_norsk_og_uten_skript(self, klient):

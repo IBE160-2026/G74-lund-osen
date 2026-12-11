@@ -1956,7 +1956,10 @@ header.stripe button.sideknapp[hidden] { display: none; }
 .utenfor-forklart p { margin: 0; }
 :where(.side-oversikt) p.ingen .vis-alle { margin-left: 8px; }
 @media (min-width: 1280px) { header.stripe .eksempeltall { white-space: nowrap; } }
-:where(.side-aksje) .grafdato { display: block; font-size: 0.75em; font-weight: 400; color: var(--dempet); }
+/* Story 8.42, tillegg C (gruppens svar 11.12 kl. 17:38): datoen har samme
+   størrelse, skrift og farge som resten av tittelen, og står fortsatt på egen
+   linje (U147). */
+:where(.side-aksje) .grafdato { display: block; font: inherit; color: inherit; }
 :where(.side-oversikt) p.hva-appen-gjoer { margin: 0.25rem 0 0.5rem; }
 
 /* Story 8.38 (AK21): merket «Utenfor målingen» står ikke over endringen i

@@ -221,7 +221,10 @@
           merke T foran snittet, B-raden under kursen på to linjer (spørsmål 3),
           og I og «Vanlig volum» ved strekene i volumet. Merkene er grå uten
           tall, fordi de forklarer linjene, ikke dagens utslag. #}
-      {%- set linjenavn = {"kurs": "Kurs (justert for utbytte)", "snitt": parametre.ma_vindu ~ "-dagers snitt (Trend)", "indeks": "Hovedindeksen", "baand": "Lyst bånd: vanlig sving", "baand2": "(Bevegelse)", "grense": "Grense (Interesse)", "median": "Vanlig volum"} %}
+      {#- Story 8.42, tillegg C (gruppens svar 11.12 kl. 17:38): «Kurs
+          (justert)», fordi kursen fra EODHD er justert for både utbytte og
+          splitt, og appen ikke kan skille dem. #}
+      {%- set linjenavn = {"kurs": "Kurs (justert)", "snitt": parametre.ma_vindu ~ "-dagers snitt (Trend)", "indeks": "Hovedindeksen", "baand": "Lyst bånd: vanlig sving", "baand2": "(Bevegelse)", "grense": "Grense (Interesse)", "median": "Vanlig volum"} %}
       {%- set linjeklasse = {"kurs": "kurslinje", "snitt": "ma50linje", "indeks": "indekslinje", "grense": "grensestrek", "median": "medianstrek"} %}
       {%- set grafmerkene = {"baand": "B", "snitt": "T", "grense": "I"} %}
       {#- Gjennomgangen av 8.2c (BH5): bare grafene som finnes. #}

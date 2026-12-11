@@ -2,7 +2,7 @@
 title: "PRD — OSE Signal"
 status: aktiv
 created: 2026-09-20
-updated: 2026-12-11T16:29
+updated: 2026-12-11T17:53
 ---
 
 # PRD — OSE Signal
@@ -801,7 +801,8 @@ aldri på nytt (FR-408).
 Grafen tegner kursen og 50-dagers glidende snitt («50-dagers snitt (Trend)»).
 Hovedindeksen står som en stiplet linje, regnet om så den starter på aksjens
 kurs. **Kurslinja og MA50 tegnes på samme serie, den justerte sluttkursen.**
-Tegnforklaringen sier at kursen er justert for utbytte. Begrunnelse: grafen
+Kurslinja heter «Kurs (justert)», og «Mer om grafen» sier at kursen er justert for
+utbytte og splitt. Begrunnelse: grafen
 finnes for å forklare signalet. En annen serie enn den signalet bruker, ville
 forklart noe annet enn det som skjedde (`begrunnelser.md` §13).
 

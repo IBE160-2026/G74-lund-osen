@@ -769,14 +769,14 @@ def hjelpetekster(p: Parametre = STANDARD) -> dict[str, Hjelpetekst]:
             f"den tykke linja er kursen justert for utbytte, og den tynne snittet av de siste {ma} "
             "børsdagene, som trenden måler mot.",
             (
-                (AKSJE_MAL, '"Kurs (justert for utbytte)"'),
+                (AKSJE_MAL, '"Kurs (justert)"'),
                 (AKSJEDETALJ, "glidende_snitt(kurser, p.ma_vindu)"),
             ),
         ),
         "grafen_uten_snitt": Hjelpetekst(
             "Kursutvikling:",
             "den tykke linja er kursen justert for utbytte.",
-            ((AKSJE_MAL, '"Kurs (justert for utbytte)"'),),
+            ((AKSJE_MAL, '"Kurs (justert)"'),),
         ),
         # Story 8.17a: periodevalget i oversikten, med søylene og linja.
         "perioden_oversikten": Hjelpetekst(
