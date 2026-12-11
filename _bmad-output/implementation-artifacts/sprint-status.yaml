@@ -31,7 +31,7 @@
 # Rettet 2026-11-09 (gruppens svar 08.11 kl. 22:14): avgjoerelser som staar som en persons, som
 # «Marians beslutning», var gruppens, og svaret ble gitt i oekta for gruppen.
 generated: 09-24-2026 19:26
-last_updated: 10-12-2026 21:25
+last_updated: 11-12-2026 12:19
 project: G74-lund-osen
 project_key: NOKEY
 tracking_system: file-system
@@ -289,6 +289,7 @@ development_status:
   # Story 8.39 (2026-12-10, beskjeden kl. 19:10, steg 4): kursgrafen, graftittelen og Boersometeret (med 8.40).
   # 2026-12-10: spesifikasjonen er skrevet, og gruppen svarte kl. 20:00 paa spoersmaal 1-18.
   # 2026-12-10: bygget, og PR #214 er aapnet som utkast. Spoersmaal 19 og tekstene venter paa gruppen.
+  # 2026-12-11: spoersmaal 19 er besvart 10.12 kl. 22:35. Etter gjennomgangen (T1-T7) venter spoersmaal 20 og tekstene paa gruppen.
   8-39-kursgrafen: review
   epic-8-retrospective: optional
 
