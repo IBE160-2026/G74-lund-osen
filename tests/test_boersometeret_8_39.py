@@ -31,7 +31,9 @@ def _b(navn: str, *endringer) -> Bransje:
 
 
 def _h1(html: str) -> str:
-    treff = re.search(r'<h1 class="overskrift">(.*?)<button', html, re.S)
+    # Lagt til 2026-12-11 (gjennomgangen, T6): h1 har klassen setning når
+    # overskriften er en setning.
+    treff = re.search(r'<h1 class="overskrift[^"]*">(.*?)<button', html, re.S)
     assert treff, "overskriften mangler"
     return " ".join(treff.group(1).split())
 

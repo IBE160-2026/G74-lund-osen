@@ -226,9 +226,9 @@ class TestT6Boersometer:
         alltid sier hvilke bransjer som steg, eller manglet «som». TH21: ordene
         står i vinduet på siden."""
         h = hjelpetekster.hjelpetekster()["boersometeret"]
-        assert "når overskriften er en setning, sier den hvilke bransjer som steg og falt mest" in h.tekst
+        assert "overskriften sier hvilke bransjer som steg og falt mest, når den kan" in h.tekst
         side = _side(klient, "/boersometer")
-        vindu = side.split('id="hjelp-boersometer"', 1)[1].split("</div>", 1)[0]
+        vindu = side.split('id="hjelp-boersometer"', 1)[1].split('id="hjelp-', 1)[0]
         assert "hvilke bransjer som steg og falt mest" in vindu
 
     def test_hjelp_md_og_prd_tar_med_null(self):

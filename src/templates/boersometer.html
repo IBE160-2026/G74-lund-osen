@@ -25,8 +25,10 @@
   {#- Story 8.39 (svaret 07.12 kl. 00:50): en overskrift som sier noe, laget
       av appen fra tallene med faste setninger, uten KI (boersometer.overskriften).
       Linja under følger oversikten: de målte aksjene og bransjene deres, og
-      grunnene når appen følger flere (spørsmål 6 og 12). #}
-  <h1 class="overskrift">{{ overskrift or uten_setning }} {{ hjelpeknapp("hjelp-boersometer", "Hjelp: børsometeret") }}</h1>
+      grunnene når appen følger flere (spørsmål 6 og 12). Gjennomgangen 11.12
+      (T6): klassen setning når overskriften er en setning, så omvisningen
+      bare sier noe om den da. #}
+  <h1 class="overskrift{% if overskrift and overskrift != uten_setning %} setning{% endif %}">{{ overskrift or uten_setning }} {{ hjelpeknapp("hjelp-boersometer", "Hjelp: børsometeret") }}</h1>
   {% if bransjer %}
     <p class="meta">{{ "Demo Børs" if eksempeltall else "Oslo Børs" }} · {{ dagen|ukedag }} {{ dagen|dato }} · {{ antall_ord(antall_aksjer, "aksje", "aksjer") }} i {{ antall_ord(antall_bransjer, "bransje", "bransjer") }}</p>
     {%- if tallforklaring %}

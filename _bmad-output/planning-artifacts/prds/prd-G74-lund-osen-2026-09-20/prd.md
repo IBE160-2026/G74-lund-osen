@@ -2,7 +2,7 @@
 title: "PRD — OSE Signal"
 status: aktiv
 created: 2026-09-20
-updated: 2026-12-11T12:32
+updated: 2026-12-11T12:40
 ---
 
 # PRD — OSE Signal
@@ -606,7 +606,8 @@ med de samme tallene. Den gjør ingen nye kall, og ingenting nytt lagres.
 Overskriften sier hvilke bransjer som steg og falt mest, for eksempel «Sjømat
 steg mest, energi falt mest fredag», og «i perioden» ved en periode. Appen lager
 den av snittet per bransje med faste setninger, uten KI. Bare bransjer med minst
-to aksjer med endring telles, og er alle opp eller alle ned, sier den det. Linja
+to aksjer med endring telles, og er alle opp eller alle ned, sier den det. Telles
+ingen bransje, eller står alle som telles på 0,00 %, står «Børsometer». Linja
 under sier hvor mange aksjer som ble målt, i hvor mange bransjer, med samme
 telling og samme grunner som oversikten (FR-101). Med «Vis dagen» står grunnene
 for dagen, uten aksjene som venter, fordi kartet viser lista i dag.

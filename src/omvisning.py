@@ -995,10 +995,15 @@ def _innhold(
                 # Story 8.39 (spørsmål 7, gruppens svar 10.12 kl. 20:00):
                 # overskriften sier det nå (svaret 07.12 kl. 00:50), og snittet
                 # står over hver bransje, som etter svaret på G16.
-                avsnitt(
-                    "Hele lista på ett blikk. Overskriften sier hvilke bransjer som steg og falt mest. Snittet for "
-                    "hver bransje står over den."
+                # Gjennomgangen 11.12 (T6, gruppens svar kl. 12:15): setningen
+                # om overskriften står bare når overskriften er en setning
+                # (h1.overskrift.setning), ikke når den er «Børsometer». Ordene
+                # er de samme.
+                avsnitt("Hele lista på ett blikk."),
+                avsnitt_som_krever(
+                    "Overskriften sier hvilke bransjer som steg og falt mest.", "main h1.overskrift.setning"
                 ),
+                avsnitt("Snittet for hver bransje står over den."),
                 rader(
                     rad(
                         Markup('<span class="omvisning-rute"></span><span class="omvisning-rute ned"></span>'),

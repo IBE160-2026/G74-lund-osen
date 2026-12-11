@@ -2,7 +2,7 @@
 title: "Endringslogg for PRD-en"
 status: aktiv
 created: 2026-11-12
-updated: 2026-12-11T12:32
+updated: 2026-12-11T12:40
 ---
 
 # Endringslogg for PRD-en
@@ -1945,3 +1945,5 @@ Linjene fra 8.26 (FR-108) og 3.7 (§4.6, FR-608) kom inn med main 13.11 og står
 *Lagt til 2026-12-10 (FR-407, story 8.39, gruppens svar 10.12 kl. 21:30, rådet og vinduet anbefalte det):* U for utbytte og story 2.15 «Utbytte fra EODHD» er videre arbeid i 8.39, ikke en egen story, og 2.15 bygges ikke før innleveringen. FR-407 står som i dag, og `prd.md` er ikke endret. Undersøkelsen 10.12 (dagsfila `docs/ai-prompts/2026-12-10.md`, `1a752995`), bare ved lesing, fant: gratiskontoen gir utbytte for 1 år («Dividends & splits» på eodhd.com/pricing, lest 10.12), og `/api/div` svarte på gratisnivået i prøven 13.10 (`docs/kilder-og-rettigheter.md`); det koster ett kall per aksje; kallene må tas en dag uten henting (svar 21 13.10 i `sprint-change-proposal-2026-10-13.md`); det krever en ny migrering; FR-407 og tre tester i `tests/test_justeringsdager_2_6_8_14.py` må da rettes; og vilkårene for `/api/div` er ikke lest.
 
 *Endret 2026-12-11 (FR-106, story 8.39, T5 i gjennomgangen 11.12, ECH1, gruppens svar 11.12 kl. 12:15, rådet anbefalte det):* med «Vis dagen» viser Børsometer grunnene for dagen, uten aksjene som venter, fordi kartet viser lista i dag og ikke lista den dagen. Setningen er lagt til i avsnittet om overskriften og linja under; ingen tekst er tatt ut.
+
+*Endret 2026-12-11 (FR-106, story 8.39, T6 i gjennomgangen 11.12, ECH2, TH3 og BL9, gruppens svar 11.12 kl. 12:15, rådet anbefalte det):* overskriften er «Børsometer» når ingen bransje telles, og når alle som telles, står på 0,00 % slik det vises. Setningen «Telles ingen bransje, eller står alle som telles på 0,00 %, står «Børsometer».» er lagt til i avsnittet om overskriften; ingen tekst er tatt ut. Gruppen sa ja til «Børsometer» ved 0,00 %.
