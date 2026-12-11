@@ -100,6 +100,9 @@ def foerste_kursdag(serier, start: date, slutt: date) -> date | None:
 
 # Overskriften over grafen for hver periode (FR-201). Siste boersdag og
 # «Velg dag» faar dagen etter seg i malen: «6 måneder fram til fredag 09.10».
+# Gjennomgangen av 8.39 (BL12): fra 8.39 faar alle knappene «fram til» og
+# dagen i malen, gjennom graftittel under; oversikten og Børsometer bruker
+# periodenavnet alene.
 OVERSKRIFT = {
     SISTE: "6 måneder fram til",
     EN_UKE: "1 uke",

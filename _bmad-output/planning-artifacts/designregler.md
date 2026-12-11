@@ -2,7 +2,7 @@
 title: "Designregler"
 status: aktiv
 created: 2026-10-01
-updated: 2026-12-10T22:21
+updated: 2026-12-11T16:29
 ---
 
 # Designregler
@@ -142,6 +142,7 @@ Regler for hvordan alle skjermbildene ser ut. Kravene står i `prd.md` og `epics
   *Rettet 2026-10-13, endringsforslaget 13.10 (punkt 4.3):* retningen står bare for siste børsdag. Kolonnehodet følger den første knappen i periodevalget (§2), og datoen står under, uten gult (§3).
 - U ved kursen: aksjen har betalt utbytte i perioden. Endringen er justert for utbytte, sluttkursen er ikke det, så de to stemmer ikke helt med hverandre (FR-101, FR-407).
   *Rettet 2026-12-10 (story 8.39, spørsmål 1 og 16, gruppens svar 10.12 kl. 20:00):* merket heter «justeringsdag» og er en kort strek nederst i kursgrafen, uten U, fordi appen ser at kursen ble regnet om, ikke hvorfor (FR-407). U for utbytte venter på data fra kilden.
+  *Rettet 2026-12-11 (gjennomgangen av 8.39, AKF7):* merket heter «justeringsdag»: ordet under endringen i oversikten og Min liste, og en kort strek nederst i kursgrafen, uten U (FR-407). Linja over beskrev bare grafen.
 - Ikke vurdert: en dag uten lagret vurdering. Signalet regnes aldri ut på nytt av kursene i ettertid (designregler §2, story 2.7).
   *Rettet 2026-10-13, endringsforslaget 13.10 (punkt 4.3):* «Ikke vurdert: en børsdag uten lagret vurdering. Har raden en grunn, står grunnen, og en dag som ikke er børsdag, står som «ikke børsdag» (§2, FR-409). Signalet regnes aldri ut på nytt i ettertid (FR-101, story 2.7).»
 - KI-tekst: tekst fra språkmodellen, alltid merket «Laget av KI». Modellnavnet står i en liten linje under teksten (FR-602).

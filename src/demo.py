@@ -434,6 +434,7 @@ def gammel_demobase(tilkobling) -> bool:
     signalet ble regnet i ettertid, altsaa ikke har en eneste rad i ettertid.
     Story 8.35: eller er laget foer demoen fikk 18 aksjer, altsaa mangler en
     av de tre egne i aksje. Ingenting i demoen sletter en rad i aksje.
+    Gjennomgangen av 8.39 (ECH4): eller mangler justeringsdagen.
     Leser bare."""
     kolonner = {rad[1] for rad in tilkobling.execute("PRAGMA table_info(vurdering)")}
     if "regnet" not in kolonner:
@@ -445,6 +446,16 @@ def gammel_demobase(tilkobling) -> bool:
         "SELECT 1 FROM vurdering WHERE dato < ? AND regnet = 'kveld' LIMIT 1", (STARTDAG.isoformat(),)
     ).fetchone()
     if rad is not None:
+        return True
+    # Gjennomgangen av 8.39 (ECH4): eller er laget foer demoen fikk
+    # justeringsdagen, altsaa har lik sluttkurs og justert kurs for
+    # JUSTERT_I_DEMOEN dagen foer JUSTERINGSDAG. Da har grafen ingen strek, og
+    # siden sier at demobasen maa lages paa nytt.
+    foer = tilkobling.execute(
+        "SELECT slutt, justert_slutt FROM kurs WHERE symbol = ? AND dato < ? ORDER BY dato DESC LIMIT 1",
+        (JUSTERT_I_DEMOEN, JUSTERINGSDAG.isoformat()),
+    ).fetchone()
+    if foer is not None and foer[0] == foer[1]:
         return True
     return tilkobling.execute("SELECT 1 FROM vurdering WHERE regnet = 'ettertid' LIMIT 1").fetchone() is None
 

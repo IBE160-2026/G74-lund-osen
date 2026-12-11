@@ -2,7 +2,7 @@
 title: 'Story 8.37c: Omvisningen'
 type: 'feature'
 created: '2026-12-08'
-updated: '2026-12-10T19:02'
+updated: '2026-12-11T14:32'
 status: 'done'
 route: 'dispatch'
 baseline_commit: '11bdff84'
@@ -27,6 +27,12 @@ høyt (regel 25).
 `spec-8-37-ombyggingen-av-notatene.md`. Med den nye omvisningsteksten er den
 blitt en ombygging av hele omvisningen, og har derfor egen spesifikasjon.
 Nøkkelen i `sprint-status.yaml` og overskriften i `epics.md` står som før.
+
+*Lagt til 2026-12-11 (story 8.39, gruppens svar kl. 14:25 på spørsmål 21):*
+steg 15 i omvisningen er delt i to, «Linjene i grafen» og «Merkene på
+kurslinja», og stegene etter har ett nummer til: 30 i demoen og 29 i den
+ekte versjonen. Stegnumrene i denne spesifikasjonen er dem som gjaldt da
+den ble skrevet; fra steg 16 er de ett lavere enn i appen nå.
 
 *Lagt til 2026-12-08 (gruppens svar kl. 22:20, rådet anbefalte alle):*
 spørsmålene på middels og høyt er besvart, og hvert svar står ved spørsmålet.

@@ -827,14 +827,18 @@ a.tilbake:focus-visible { outline: 3px solid var(--blekk); outline-offset: 2px; 
 /* Story 8.2b, b (U47): navnet ved den stiplede linja, i Dempet som linja. */
 :where(.side-aksje) .linjenavn.indeks { fill: var(--dempet); }
 /* Story 8.39: navnene ved båndet og strekene i volumet, i fargen til det de
-   viser, og --brun for den gule streken, så teksten har nok kontrast. */
-:where(.side-aksje) .linjenavn.baand { fill: var(--kurs); }
+   viser, og --brun for den gule streken, så teksten har nok kontrast.
+   Gjennomgangen 11.12 (T2): navnet ved B heter baandnavn, ikke baand, så
+   regelen for .baand (dekkevnen 0,16 og ingen kant) ikke treffer teksten. */
+:where(.side-aksje) .linjenavn.baandnavn { fill: var(--kurs); }
 :where(.side-aksje) .linjenavn.grense { fill: var(--brun); }
 :where(.side-aksje) .linjenavn.median { fill: var(--tekst); }
 /* Story 8.39 (steg 6 kl. 11:44): de grå merkene T, B og I i grafen, med
    fargene til .omvisning .brikke.graa, og uten tall. */
 :where(.side-aksje) .grafmerke-ramme { fill: var(--hvit); stroke: var(--strek-2); stroke-width: 1.5; }
-:where(.side-aksje) .grafmerke-bokstav { font-size: 11px; font-weight: 700; fill: var(--dempet); }
+/* Gjennomgangen 11.12 (T7, TH7): 12 px, som teksten ellers i grafen, så den er
+   minst 11,5 px også når den brede grafen er så smal som den vises (690 px). Var 11. */
+:where(.side-aksje) .grafmerke-bokstav { font-size: 12px; font-weight: 700; fill: var(--dempet); }
 :where(.side-aksje) figcaption { color: var(--dempet); font-size: 0.85rem; margin-top: 0.6rem; }
 /* Story 8.23 (tillegg 2): den korte forklaringen i vanlig størrelse, og detaljene
    bak «Mer om grafen». */
@@ -850,7 +854,8 @@ a.tilbake:focus-visible { outline: 3px solid var(--blekk); outline-offset: 2px; 
 /* Story 8.20a (del C, spørsmål 9 i 8.20, U89): datoen i en svart lapp øverst
    på streken. */
 :where(.side-aksje) .daglapp { fill: var(--blekk); }
-:where(.side-aksje) .daglapptekst { fill: var(--hvit); font-size: 11.5px; font-weight: 700; font-variant-numeric: tabular-nums; }
+/* Gjennomgangen 11.12 (T7, TH7): 12 px, av samme grunn. Var 11,5. */
+:where(.side-aksje) .daglapptekst { fill: var(--hvit); font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
 /* Story 8.20a (del C, gruppens svar 07.11 kl. 10:33, U92): lappen ved
    musepekeren, hvit med kant som kortene, vises straks musa er over dagen.
    Bare CSS, ingen overgang og intet skript. */
@@ -1703,8 +1708,8 @@ header.stripe button.sideknapp[hidden] { display: none; }
              max-height: calc(100vh - 32px); display: flex; flex-direction: column; box-sizing: border-box;
              padding: 14px 18px 12px; background: var(--kort); color: var(--tekst); border: 1px solid var(--strek-2);
              border-radius: 16px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18); font-size: 13.5px; line-height: 1.35; }
-/* Story 8.42 (spørsmål 27, gruppens svar 11.12 kl. 11:20): steg 17 har en
-   smalere boks, så den står til høyre for kalenderen ved 1920 px. «Neste» står
+/* Story 8.42 (spørsmål 27, gruppens svar 11.12 kl. 11:20): steg 18 (steg 17
+   før 8.39 delte steg 15 i to) har en smalere boks, så den står til høyre for kalenderen ved 1920 px. «Neste» står
    på samme sted, fordi knappene står til høyre. Ikke under 640 px. */
 @media (min-width: 640px) { .omvisning.omvisning-smal { width: min(420px, calc(100vw - 32px)); } }
 .omvisning:focus-visible { outline: 3px solid var(--blekk); outline-offset: 2px; }
@@ -1752,7 +1757,7 @@ header.stripe button.sideknapp[hidden] { display: none; }
                      background: repeating-linear-gradient(90deg, var(--dempet) 0 5px, transparent 5px 9px); }
 .omvisning-nullstrek { display: inline-block; width: 26px; border-top: 2px solid var(--strek-2); vertical-align: middle; }
 .omvisning-etikett { font-size: 12px; font-weight: 700; padding: 0 5px; border: 1px solid var(--strek-2); border-radius: 4px; }
-/* Story 8.39 (steg 4 kl. 19:10): merkene i steg 15 er små SVG-er med
+/* Story 8.39 (steg 4 kl. 19:10): merkene i steg 15 og 16 er små SVG-er med
    klassene fra kursgrafen, så fargen, formen og streken er grafens. */
 .omvisning-graf { display: inline-block; width: 26px; height: 14px; vertical-align: middle; overflow: visible; }
 .omvisning-tall { display: inline-flex; width: 20px; height: 20px; align-items: center; justify-content: center; border-radius: 50%;
@@ -1762,7 +1767,7 @@ header.stripe button.sideknapp[hidden] { display: none; }
 .omvisning-notatkort .etterpaa-tittel { font-weight: 700; }
 .omvisning-klon { list-style: none; margin: 0; padding: 0; font-size: 12.5px; max-width: 170px; }
 .omvisning .bare-bred, .omvisning .bare-bred-rad { display: none; }
-/* Gjennomgangen av rettingene (BL6): «Lista er full» i steg 28 som i lista. */
+/* Gjennomgangen av rettingene (BL6): «Lista er full» i steg 29 som i lista. */
 .omvisning .lista-full { color: var(--dempet); white-space: nowrap; }
 @media (min-width: 1056px) { .omvisning .bare-bred { display: inline; } .omvisning .bare-bred-rad { display: grid; } }
 /* Gjennomgangen av PR 2 (AKF5): merket «ikke målt ennå» som i lista. */
@@ -1800,7 +1805,7 @@ header.stripe button.sideknapp[hidden] { display: none; }
 .omvisning-innhold p.omvisning-gruppe { margin: 2px 0 0; font-size: 12px; font-weight: 700; line-height: 1.25; color: var(--blekk); }
 .omvisning-innhold p.omvisning-gruppe + .omvisning-rader { margin-bottom: 2px; }
 /* Story 8.38 (spørsmål 40): raden om «ikke målt ennå» ble lengre, så radene under
-   gruppene i steg 26 står tettere, og ringene ved 390 px står fortsatt over boksen (ECH4). */
+   gruppene i steg 29 står tettere, og ringene ved 390 px står fortsatt over boksen (ECH4). */
 .omvisning-innhold p.omvisning-gruppe + .omvisning-rader .omvisning-rad { padding: 0; }
 /* Story 8.38 (AK47): små ruter med klassene fra børsometeret. */
 .omvisning-ruteskala { display: flex; flex-direction: column; gap: 3px; }
@@ -1824,8 +1829,14 @@ header.stripe button.sideknapp[hidden] { display: none; }
 .omvisning-ring.liten { border-width: 2.5px; border-radius: 8px; }
 .omvisning-ring.kolonne-gul { border-color: var(--oransje); background: color-mix(in srgb, var(--oransje) 16%, transparent); }
 @media (forced-colors: active) { .omvisning-ring { border-color: Highlight; } }
+/* Story 8.39 (spørsmål 20, svaret 11.12 kl. 13:45): i steg 15 og 16 står boksen
+   øverst, så kursgrafen med navnene står under den (hjelp.js). Spørsmål 21
+   (svaret kl. 14:25): boksen er bredere, så radene for T, B og I står på én
+   linje og grafen med volumet får plass under boksen ved 1280 × 800. */
+.omvisning.oeverst { top: 16px; bottom: auto; width: min(600px, calc(100vw - 32px)); }
 @media (max-width: 639.98px) {
   .omvisning { left: 0; right: 0; bottom: 0; width: 100%; max-height: 50vh; border-radius: 16px 16px 0 0; }
+  .omvisning.oeverst { top: 0; bottom: auto; width: 100%; border-radius: 0 0 16px 16px; }
   .omvisning-kortene { grid-template-columns: 1fr; }
 }
 /* Story 8.27 (gruppens svar 11.11 kl. 21:09–21:20): «Mine notater» i et
@@ -1855,7 +1866,7 @@ header.stripe button.sideknapp[hidden] { display: none; }
   .hjelpefelt.notatpanel-aapent .hjelpevindu button.flytt { display: none; }
   /* Story 8.37c (svaret 09.12 kl. 01:35 på G11 og kl. 11:12 på R4): i steg 3
      står hjelpen til venstre, som steget sier, også når panelet er åpent til
-     høyre. Panelet står da til venstre i steget, som i steg 26, og hjelpen
+     høyre. Panelet står da til venstre i steget, som i steg 27, og hjelpen
      over det, så siden gir plass til ett felt. Brukerens valg endres ikke. */
   .notatpanel-aapent.omvisning-hjelpen:not(.panel-venstre) .notatpanel:not([hidden]) { inset: 16px auto 16px 16px; }
   .notatpanel-aapent.omvisning-hjelpen:not(.panel-venstre) body { padding-right: 0; padding-left: var(--notatpanel); }
@@ -1935,6 +1946,6 @@ header.stripe button.sideknapp[hidden] { display: none; }
                                                white-space: nowrap; padding: 0; border: 0; }
 
 /* Story 8.38 (AK46): linja «Ingen notater … ennå.» er ikke bredere enn
-   teksten, så ringen rundt den i steg 20 ikke går under boksen. */
+   teksten, så ringen rundt den i steg 21 ikke går under boksen. */
 :where(.side-aksje) section.notater > p.uten { width: fit-content; }
 

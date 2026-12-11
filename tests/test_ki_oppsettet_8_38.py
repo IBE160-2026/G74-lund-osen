@@ -279,7 +279,7 @@ class TestOmvisningen:
         boksen med det nye oppsettet (AK38)."""
         stegene = {s["nr"]: s for s in omvisning.omvisningen(demo=True)}
         assert "#boersdagen-kort-fortalt .ki-oppsett" in stegene[9]["anker"]
-        assert "#ki-teksten .ki-oppsett" in stegene[16]["anker"]
+        assert "#ki-teksten .ki-oppsett" in stegene[17]["anker"]
 
     def test_teksten_i_steg_9_staar(self):
         """Spørsmål 11: steg 9 beholder sin tekst."""

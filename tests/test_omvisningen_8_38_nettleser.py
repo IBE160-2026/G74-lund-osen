@@ -43,7 +43,7 @@ def _steget(klient, nr):  # noqa: F811
 def test_steg_17_ringen_tar_med_maaneden(klient, tmp_path, bredde, hoeyde):  # noqa: F811
     """Ville feilet hvis linja «‹Måned› samlet» lå utenfor den store ringen,
     som før 8.38 (AK45)."""
-    html, aksjen, i = _steget(klient, 17)
+    html, aksjen, i = _steget(klient, 18)
     r = _kjoer(html, tmp_path, bredde, hoeyde, SKRIPTET, _foer(aksjen, i, aksjen))
     assert r["tittel"] == "Hva skjedde dag for dag?"
     assert r["maaned"] and r["store"]
@@ -54,7 +54,7 @@ def test_steg_17_ringen_tar_med_maaneden(klient, tmp_path, bredde, hoeyde):  # n
 def test_steg_20_overskriften_over_ringen(klient, tmp_path, bredde, hoeyde):  # noqa: F811
     """Ville feilet hvis rullingen ikke viste overskriften «Mine notater» over
     ringen, eller ringen kuttet linja «Ingen notater for … ennå.» (AK46)."""
-    html, aksjen, i = _steget(klient, 20)
+    html, aksjen, i = _steget(klient, 21)
     r = _kjoer(html, tmp_path, bredde, hoeyde, SKRIPTET, _foer(aksjen, i, aksjen))
     assert r["tittel"] == "Notatene: skriv ned hva du tenker"
     assert r["overskrift"] and r["store"]
@@ -126,7 +126,7 @@ def test_steg_27_bare_ett_valg_ser_valgt_ut(klient, tmp_path):  # noqa: F811
 
     aksjen = dataene(klient.get("/").data.decode("utf-8"))["aksjen"]
     html = klient.get("/folg").data.decode("utf-8")
-    r = _kjoer(html, tmp_path, BREDDE, HOEYDE, STEG_27, foer_fra("/folg", steget=_indeksen(html, 27), aksjen=aksjen))
+    r = _kjoer(html, tmp_path, BREDDE, HOEYDE, STEG_27, foer_fra("/folg", steget=_indeksen(html, 28), aksjen=aksjen))
     assert len(r["valgte"]) == 1 and r["valgte"][0].startswith("Over"), r
     assert r["alle"] == ["inline-block"], r
 

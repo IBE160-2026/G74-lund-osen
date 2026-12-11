@@ -2,7 +2,7 @@
 title: 'Story 8.39: Kursgrafen, graftittelen og Børsometeret'
 type: 'feature'
 created: '2026-12-10'
-updated: '2026-12-10T21:41'
+updated: '2026-12-11T15:52'
 status: 'draft'
 route: 'dispatch'
 baseline_commit: '13408622'
@@ -29,6 +29,13 @@ forslaget etter den stående regelen 08.12 kl. 21:43.
 *Lagt til 2026-12-10 (gruppens svar kl. 20:00):* svarene står ved hvert
 spørsmål, og storyen er bygget på grenen etter dem. Se «Det som ble gjort» og
 «Til gruppen før flettingen» nederst, og spørsmål 19, som byggingen fant.
+
+*Lagt til 2026-12-11 (gruppens svar kl. 14:25 på spørsmål 21):* steg 15 i
+omvisningen er delt i to, «Linjene i grafen» (15) og «Merkene på kurslinja»
+(16), og stegene etter har ett nummer til. Stegnumrene ellers i denne
+spesifikasjonen er dem som gjaldt da de ble skrevet: steg 22 (Børsometer) er
+steg 23 i appen nå, og radene om merkene på kurslinja, som justeringsdagen,
+står i steg 16.
 
 ## Storyen
 
@@ -390,6 +397,9 @@ gruppens der kilden er nevnt, ellers et forslag.
 - **AK19 Forklaringslinja** står bare når x er færre enn aksjene appen følger, med
   grunnene fra samme funksjon som oversikten (spørsmål 6). Ingen linje med «Vis
   dagen», som på oversikten.
+  *Rettet 2026-12-11 (gruppens svar kl. 12:15, T5):* med «Vis dagen» står
+  grunnene for dagen fra samme funksjon, uten venter-tallet, for eksempel «1
+  har ikke tall mandag: 1 mangler kurs.».
 - **AK20 Omvisningen, steg 22,** nevner overskriften (spørsmål 7).
 
 **E. Dokumentene**
@@ -561,6 +571,8 @@ står det som middels.
    sier regelen rett ut, men er lengre.
    *Svar 10.12 kl. 20:00 (gruppen, rådet anbefalte det):* «som foreslått.
    Tekstene vises gruppen før flettingen.»
+   *Svar 11.12 kl. 12:15 (T4):* «Alle bransjene med minst to aksjer steg ...»
+   (og «falt»), altså alternativet for disse to setningene.
 6. **Forklaringslinja på Børsometeret sier «Tabellen har N aksjer» (middels;
    AK19).** Svaret sier «samme forklaring som på oversikten», men tabellen på
    Børsometeret har ikke aksjene som venter, så «Tabellen har 16 aksjer.» stemmer
@@ -612,11 +624,16 @@ står det som middels.
     ingen forklaringslinje, som på oversikten. *Alternativ:* y er alle bransjene i
     kartet.
     *Svar 10.12 kl. 20:00 (gruppen, rådet anbefalte det):* «Spørsmål 9-18 som foreslått.»
+    *Svar 11.12 kl. 12:15 (T5):* med «Vis dagen» viser Børsometer grunnene
+    for dagen fra samme funksjon, uten venter-tallet, fordi kartet der er
+    lista i dag og ikke lista den dagen. Oversikten står som før.
 13. **Boksen i steg 15 ved 390 px (lav; AK14).** Steget får elleve rader, og boksen
     vokser oppover. Det er ikke målt om ringen rundt figuren da havner under
     boksen. *Forslag:* målt i byggingen; havner ringen under boksen, legges det
     fram som et nytt spørsmål før noe annet endres.
     *Svar 10.12 kl. 20:00 (gruppen, rådet anbefalte det):* «Spørsmål 9-18 som foreslått.»
+    *Svar 11.12 kl. 12:15 (T1):* tallene legges fram som spørsmål 20 med de to
+    rettingene, og flettingen venter på svaret.
 14. **Hjelpen (lav; AK22).** *Forslag:* `docs/hjelp.md` følger navnene, merkene og
     overskriften der teksten står; hjelpen bak «?» ved grafen får én setning om de
     grå merkene T, B og I innenfor grensen på 60 ord, og hjelpen bak «?» på
@@ -665,6 +682,280 @@ Funnet under byggingen. Middels og høyt står åpne til gruppen har svart (rege
     *Alternativ:* én linje, som svaret på spørsmål 4 sa; da endres bare
     `.grafdato` til `display: inline` og testene for tittelen, og U147 får en
     linje i ux-loggen om at gruppen valgte én linje.
+    *Svar 10.12 kl. 22:35 (gruppen, rådet anbefalte det):* «Graftittelen står
+    som bygget: «fram til» med datoen på egen linje, etter U147 fra brukertest
+    2. Det lave avviket (setningen om T, B og I bare i docs/hjelp.md) står.»
+    (`docs/ai-prompts/2026-12-10.md` 460.) BL2 og BL3 i gjennomgangen 11.12 er
+    dermed besvart.
+
+### Nytt spørsmål fra gjennomgangen 11.12
+
+20. **Steg 15 ved 390 px: navnene T, B og I står under boksen (høy; T1, svar
+    13).** Målt 11.12 (tabellen under «Spørsmål 13» i «Det som ble gjort»): ved
+    390 × 844 er boksen i steg 15 på head 422 px høy, halve vinduet, mot 362,5
+    px før 8.39. Ringen rundt `main figure` går 419,2 px under toppen av
+    boksen, mot 248,3 før. Kurslinja står over boksen, men seks av de sju
+    navnene i forklaringen under den smale grafen, med T, B og I, står helt
+    under boksen, og det sjuende 5,1 px. Før 8.39 sto alle tre navnene over
+    boksen. Innholdet i boksen er 51 px høyere enn feltet og må rulles.
+    De to rettingene fra gjennomgangen:
+    - **(a) Ankeret på `main figure svg.graf.smal` på smal skjerm.** Prøvd i den
+      midlertidige worktreen på `5a595247`, uten commit: ringen blir 160,1–619,6
+      og går 197,6 px under boksen. Siden ruller 21 px lenger, og navnene står
+      på 388,1–513,1: «Kurs (justert for utbytte)» står over boksen og «Lyst
+      bånd: vanlig sving» nesten (2,0 px under), men «(Bevegelse)», T,
+      «Hovedindeksen», I og «Vanlig volum» står fortsatt under boksen.
+    - **(b) Boksen øverst i steg 15.** Ikke målt, fordi omvisningen ikke har en
+      boks øverst i dag og den måtte bygges i `hjelp.js`. Regnet av tallene
+      over: med boksen øverst er det 422 px under den, og `svg.graf.smal` er
+      443,5 px høy, så om lag 21 px av SVG-en, nederst i forklaringen, kommer
+      under vinduet hvis grafen begynner rett under boksen.
+    *Forslag:* (b), fordi (a) målt lar fem av navnene stå under boksen.
+    *Alternativ:* (a). Ingen av dem er bygget, og flettingen venter på svaret
+    (svaret 11.12 kl. 12:15).
+    *Svar 11.12 kl. 13:45 (gruppen, rådet anbefalte det):* «Forslag (b): boksen
+    står øverst i steg 15. En nettlesertest måler ved 390 x 844 i demoen
+    (/aksje/BRFE) at hele grafen med navnene synes under boksen, og at ingen
+    navn står under boksen; mål også ved 1280 og 1920 bredde. Faller noe
+    utenfor ved 390, står radene i boksen i to kolonner på smal skjerm, og det
+    måles på nytt. Test som feiler først. Legg fram tallene før og etter.»
+    (`docs/ai-prompts/2026-12-11.md` 115.)
+    *Bygget og målt 11.12:* `test_grafen_og_navnene_synes_i_steg_15` i
+    `tests/test_rettingene_8_39_nettleser.py` (`ad7c2927`) krever at boksen i
+    steg 15 ikke dekker `main figure svg.graf`, navnene (`text.linjenavn`),
+    de grå merkene eller «Volum», eller ringen rundt figuren, at grafen og
+    navnene står i vinduet, og ved 390 px at boksen står øverst med grafen
+    under. Den feilet ved alle tre størrelsene kl. 13:47, på koden fra før
+    (`8034185e` med `origin/main` flettet inn, bare dagsfila). (b) er bygget i
+    `52ea4549`: steget har `boks="oeverst"` (`omvisning.py`), boksen får
+    klassen `oeverst` (`hjelp.js`, `stil.css`), og siden rulles så ringen
+    begynner 8 px under boksen. Ingen tekst er endret. Etter (b) står testen
+    ved 1920 × 1080 og feiler ved 390 × 844 og 1280 × 800, fordi grafen går
+    under vinduet. Radene i to kolonner på smal skjerm er prøvd og målt uten
+    commit, og hjalp ikke. Se spørsmål 21. De berørte testfilene, med alle
+    nettlesertestene for omvisningen, `test_docker.py` og `test_ruff.py`, ble
+    kjørt kl. 14:02–14:16: 675 passerte, 8 ble hoppet over og 3 feilet, den nye
+    testen ved 390 og 1280 og `test_ruff.py` på den midlertidige målefila, som
+    er slettet etterpå.
+
+    Målt i Edge uten hode på `/aksje/BRFE` i demoen, med omvisningen på steg
+    15 og `_kjoer` og `_foer` som 12:16, kl. 13:47 (før), 13:49 (b) og 13:50
+    (to kolonner). Tallene er px fra toppen av vinduet etter rullingen,
+    avrundet til én desimal. «Dekket» er at boksen ligger over. Navnene er de
+    sju navnene, de grå merkene T, B og I og «Volum», 11 i alt.
+
+    | 390 × 844 | Før | (b), boksen øverst | (b) og to kolonner |
+    |---|---|---|---|
+    | Boksen, topp–bunn | 422,0–844,0 (422,0 høy) | 0,0–422,0 (422,0 høy, halve vinduet) | 0,0–422,0 (422,0 høy) |
+    | Innholdet i boksen | 355 i et felt på 304 | 355 i et felt på 304 | 367 i et felt på 304; radene for T, B og I er 97 høye, mot 42 |
+    | Ringen rundt `main figure`, topp–bunn | 160,1–841,2, dekket | 430,1–1111,2, 8,1 under boksen, ikke dekket | som (b) |
+    | `svg.graf.smal`, topp–bunn | 189,1–632,6, dekket fra 422,0 | 459,1–902,6, 58,6 under vinduet | som (b) |
+    | Kurslinja | 224,4–376,8, over boksen | 494,4–646,8, i vinduet | som (b) |
+    | Navnene | 409,1–558,6, alle 11 dekket | 679,1–828,6, ingen dekket, alle i vinduet | som (b) |
+    | Volumsøylene begynner | 563,5, dekket | 833,5; vinduet slutter ved 844,0 | som (b) |
+
+    | 1280 × 800 | Før | (b), boksen øverst |
+    |---|---|---|
+    | Boksen, topp–bunn | 311,3–784,0 (472,7 høy), x 804–1264 | 16,0–488,7 (472,7 høy), x 804–1264 |
+    | Innholdet i boksen | 355 i et felt på 355 | 355 i et felt på 355 |
+    | Ringen rundt `main figure`, topp–bunn | 159,8–777,0, dekket | 496,8–1114,0, ikke dekket |
+    | `svg.graf`, topp–bunn | 188,8–648,4, x 159–1121, dekket | 525,8–985,4, 185,4 under vinduet |
+    | Kurslinja | 234,1–492,3 | 571,1–829,3, 29,3 under vinduet |
+    | Navnene | 300,0–640,5, 10 av 11 dekket (alle utenom «Volum») | 637,0–977,5, ingen dekket; «Volum», I, «Grense (Interesse)» og «Vanlig volum» under vinduet |
+    | Volumsøylene begynner | 565,5 | 902,5, under vinduet |
+
+    | 1920 × 1080 | Før | (b), boksen øverst |
+    |---|---|---|
+    | Boksen, topp–bunn | 591,3–1064,0 (472,7 høy), x 1444–1904 | 16,0–488,7 (472,7 høy), x 1444–1904 |
+    | Ringen rundt `main figure`, topp–bunn | 159,8–777,0, x 448–1472: 28 px inn under boksen | 496,8–1114,0, ikke dekket |
+    | `svg.graf`, topp–bunn | 188,8–648,4, x 479–1441, ikke dekket | 525,8–985,4, ikke dekket, i vinduet |
+    | Kurslinja | 234,1–492,3 | 571,1–829,3 |
+    | Navnene | 300,0–640,5, ingen dekket | 637,0–977,5, ingen dekket, alle i vinduet |
+    | Volumsøylene begynner | 565,5 | 902,5 |
+
+    Testen før: feilet ved 390 og 1280 fordi boksen dekket grafen, og ved 1920
+    fordi den dekket ringen. Etter (b): står ved 1920, feiler ved 390 og 1280
+    («grafen utenfor vinduet»). To kolonner endrer ikke tallene ved 1280 og
+    1920, fordi regelen bare gjelder under 640 px.
+
+    Med boksen øverst står «Neste» nederst i boksen i steg 15, ikke nede til
+    høyre som i de andre stegene. De tre eldre testene for plassen til
+    knappene og boksen ved 390 px i `test_omvisningen_8_37c_nettleser.py` har
+    steg 15 som unntak (`OEVERST`), med en linje om hvorfor.
+
+### Nytt spørsmål fra byggingen 11.12
+
+21. **Steg 15: grafen får ikke plass under boksen ved 390 × 844 og 1280 × 800
+    (høy; følger av svaret på spørsmål 20, regel 25).** Målt (tabellene under
+    spørsmål 20): med (b) dekker boksen ingenting, men grafen går 58,6 px under
+    vinduet ved 390 og 185,4 px ved 1280 × 800. Ved 390 står kurslinja og alle
+    navnene i vinduet, men volumsøylene med den gule og den mørke streken
+    begynner 10,5 px over bunnen av vinduet. Ved 1280 står også «Volum», I,
+    «Grense (Interesse)» og «Vanlig volum» under vinduet. To kolonner hjelper
+    ikke ved 390: boksen er alt så høy den får være (halve vinduet), og i
+    kolonner på 170 px blir radene for T, B og I fem linjer høye, så innholdet
+    blir 367 px mot 355. Ved 1280 × 800 er boksen 472,7 px og grafen 459,6 px,
+    og med plassen mellom dem slutter grafen ved 985,4 i et vindu på 800. To
+    kolonner er ikke committet.
+    - **(c) Boksen i steg 15 er høyst så høy at grafen får plass under den**,
+      og resten av radene rulles i boksen. Regnet av tallene, ikke bygget eller
+      målt: ved 390 høyst 363,4 px, med om lag 245 av 355 px synlige i feltet
+      (110 rulles, mot 51 nå); ved 1280 × 800 høyst 287,3 px, med om lag 170
+      av 355 synlige (185 rulles); ved 1920 som nå.
+    - **(d) (b) som bygget.** Testen krever da ved 390 og 1280 bare at boksen
+      ikke dekker noe; ved 390 står navnene i vinduet, men ved 1280 × 800 står
+      fire navn og søylene under vinduet.
+    - **(e) En bredere boks med radene i to kolonner fra 640 px**, bare i steg
+      15. Ikke målt; ved 1280 × 800 trengs en boks på høyst 287,3 px.
+    *Forslag:* (c), fordi det er det eneste som oppfyller testen ved alle tre
+    størrelsene. Prisen er at radene i boksen må rulles, mest ved 1280.
+    *Alternativ:* (d). Ingenting av (c) eller (e) er bygget, og flettingen
+    venter på svaret.
+    *Svar 11.12 kl. 14:25 (gruppen, rådet anbefalte det, ikke et av forslagene
+    c–e):* «Bygg oppå den lokale head-en 661480eb, med boksen øverst som i (b):
+    - Steg 15a «Linjene i grafen»: kursen, hovedindeksen, T (Trend), B
+      (Bevegelse), I (Interesse, gul strek) og «Mørk strek: vanlig volum de 20
+      børsdagene før». Ringen rundt hele grafen med volumet.
+    - Steg 15b «Merkene på kurslinja»: positiv, negativ, blandet, 3 av 3 og
+      justeringsdag (bare når grafen har en strek). Ringen rundt kurslinja. Den
+      grå linja om musa står i 15b.
+    - Tekstene i radene som vedtatt; bare overskriftene er nye og vises
+      gruppen før flettingen.
+    Steg 2. Nettlesertesten fra svaret kl. 13:45 gjelder begge stegene, ved 390
+    x 844, 1280 x 800 og 1920 x 1080: det steget forklarer, synes helt under
+    boksen. Steget etter får nytt nummer, og alle steder som viser til
+    stegnummer eller antall steg (omvisningen, tester, docs, ux-logg) følger.
+    Legg fram tallene før og etter.» (`docs/ai-prompts/2026-12-11.md` 143–149.)
+    *Bygget og målt 11.12:* testene `test_linjene_i_grafen_synes_under_boksen`
+    og `test_merkene_paa_kurslinja_synes_under_boksen` i
+    `tests/test_rettingene_8_39_nettleser.py` (`8a71926f`) finner stegene på
+    overskriften og krever at boksen står øverst, og at det steget forklarer,
+    står helt under boksen og i vinduet: i steg 15 grafen med volumet, navnene,
+    de grå merkene, «Volum» og ringen, som går rundt hele grafen; i steg 16
+    kurslinja, prikkene for dagene, streken for justeringsdagen og ringen
+    rundt kurslinja. Alle seks feilet kl. 14:25 på `661480eb` med main
+    flettet inn, fordi stegene ikke fantes. Delingen er bygget i `647cf7a3`:
+    steg 15 «Linjene i grafen» og steg 16 «Merkene på kurslinja», begge med
+    boksen øverst, og stegene etter har ett nummer til (30 i demoen og 29 i
+    den ekte versjonen). Ingen tekst i radene er endret.
+
+    Første gang sto testene ved 390 og 1920, men steg 15 feilet ved 1280 ×
+    800: boksen var 326,0 px høy (16,0–342,0), og grafen sluttet ved 817,4,
+    17,4 under vinduet, fordi radene for T, B og I sto på to linjer. Boksen med
+    `oeverst` er derfor høyst 600 px bred fra 640 px, mot 460 i de andre
+    stegene, så de tre radene står på én linje (`stil.css`, egne). Da sto alle
+    seks.
+
+    De eldre testene med stegnummer følger de nye numrene. Testnavnene og
+    docstringene som ikke ble endret, har numrene fra da de ble skrevet, som
+    `test_steg_21_rutene` i `test_omvisningen_8_38.py` før. Kjørt 11.12, på
+    koden i `647cf7a3`:
+    - de berørte testfilene uten nettleser kl. 14:31–15:29, og de som feilet
+      på gamle stegnumre, på nytt kl. 15:32 og 15:38. `test_ruff.py` feilet
+      én gang med kode 3221225794 (lite minne) og sto ved neste kjøring.
+    - alle nettlesertestene for omvisningen kl. 15:39–15:49: 227 passerte og
+      8 ble hoppet over.
+    - `test_docker.py` og dokumenttestene kl. 15:50–15:52: 332 passerte.
+
+    Målt i Edge uten hode på `/aksje/BRFE` i demoen, som under spørsmål 20,
+    kl. 13:49 (før, `661480eb`) og 14:30 (etter). Px fra toppen av vinduet
+    etter rullingen, avrundet til én desimal. Navnene er de sju navnene, de
+    grå merkene T, B og I og «Volum». Merkene er prikkene for dagene og
+    streken for justeringsdagen, 47 på BRFE.
+
+    | 390 × 844 | Før: steg 15, alle radene | Etter: steg 15, linjene | Etter: steg 16, merkene |
+    |---|---|---|---|
+    | Rader i boksen | 11 | 6 | 5 |
+    | Boksen, topp–bunn | 0,0–422,0 (422,0 høy) | 0,0–326,0 (326,0 høy) | 0,0–272,7 (272,7 høy) |
+    | Innholdet i boksen | 355 i et felt på 304 | 208 i et felt på 208 | 155 i et felt på 155 |
+    | Ringen, topp–bunn | rundt `main figure`, 430,1–1111,2 | rundt grafen, 334,1–793,6 | rundt kurslinja, 280,3–448,8 |
+    | `svg.graf.smal`, topp–bunn | 459,1–902,6, 58,6 under vinduet | 342,1–785,6, i vinduet | 253,1–696,6 |
+    | Kurslinja | 494,4–646,8 | 377,4–529,8 | 288,4–440,8, under boksen |
+    | Navnene | 679,1–828,6, i vinduet | 562,1–711,6, i vinduet | 473,1–622,6 |
+    | Merkene på kurslinja | ikke målt | 383,3–538,3 | 294,3–449,3, under boksen |
+    | Volumsøylene begynner | 833,5; vinduet slutter ved 844,0 | 716,5, i vinduet | 627,5 |
+
+    | 1280 × 800 | Før: steg 15, alle radene | Etter: steg 15, linjene | Etter: steg 16, merkene |
+    |---|---|---|---|
+    | Rader i boksen | 11 | 6 | 5 |
+    | Boksen, topp–bunn | 16,0–488,7 (472,7 høy), x 804–1264 | 16,0–304,7 (288,7 høy), x 664–1264 | 16,0–288,7 (272,7 høy), x 664–1264 |
+    | Innholdet i boksen | 355 i et felt på 355 | 171 i et felt på 171 | 155 i et felt på 155 |
+    | Ringen, topp–bunn | rundt `main figure`, 496,8–1114,0 | rundt grafen, 312,8–788,4 | rundt kurslinja, 297,0–571,3 |
+    | `svg.graf`, topp–bunn | 525,8–985,4, 185,4 under vinduet | 320,8–780,4, i vinduet | 259,8–719,4 |
+    | Kurslinja | 571,1–829,3, 29,3 under vinduet | 366,1–624,3 | 305,1–563,3, under boksen |
+    | Navnene | 637,0–977,5; «Volum», I, «Grense (Interesse)» og «Vanlig volum» under vinduet | 432,0–772,5, i vinduet | 371,0–711,5 |
+    | Merkene på kurslinja | ikke målt | 377,1–638,8 | 316,1–577,8, under boksen |
+    | Volumsøylene begynner | 902,5, under vinduet | 697,5, i vinduet | 636,5 |
+
+    | 1920 × 1080 | Før: steg 15, alle radene | Etter: steg 15, linjene | Etter: steg 16, merkene |
+    |---|---|---|---|
+    | Boksen, topp–bunn | 16,0–488,7 (472,7 høy), x 1444–1904 | 16,0–304,7 (288,7 høy), x 1304–1904 | 16,0–288,7 (272,7 høy), x 1304–1904 |
+    | Ringen, topp–bunn | rundt `main figure`, 496,8–1114,0 | rundt grafen, 312,8–788,4 | rundt kurslinja, 297,0–571,3 |
+    | `svg.graf`, topp–bunn | 525,8–985,4, i vinduet | 320,8–780,4, i vinduet | 259,8–719,4 |
+    | Kurslinja | 571,1–829,3 | 366,1–624,3 | 305,1–563,3, under boksen |
+    | Navnene | 637,0–977,5, i vinduet | 432,0–772,5, i vinduet | 371,0–711,5 |
+    | Merkene på kurslinja | ikke målt | 377,1–638,8 | 316,1–577,8, under boksen |
+
+    I steg 16 er bare det steget forklarer, kurslinja med merkene, krevd under
+    boksen; toppen av grafen over kurslinja står bak boksen (253,1 ved 390 og
+    259,8 ved 1280 og 1920).
+
+### Gjennomgangen 11.12 og gruppens svar
+
+Fire roller leste #214 på `5a595247` 11.12 (BL, ECH, TH og AKF). Like funn er
+slått sammen til T1–T7 (høy og middels, regel 25). Svarene er ordrett fra
+`docs/ai-prompts/2026-12-11.md` 49 (kl. 11:30) og 73 (kl. 12:15).
+
+*Svar 11.12 kl. 11:30 (gruppen, rådet anbefalte det), retting før fletting:*
+«Grense (Interesse)» i kursgrafen får en liten gul strek eller rute foran
+ordene, i samme gul som streken i volumet, slik B-raden har en rute i båndets
+farge. Teksten står i brunt så den kan leses. Test som feiler først.»
+
+*Svar 11.12 kl. 12:15 (gruppen, rådet anbefalte det):* «8.39 (#214): T1, T2,
+T3, T5, T6 og T7 som foreslått, også ja til «Børsometer» ved 0,00 % (T6). T4:
+«Alle bransjene med minst to aksjer steg ...» (og «falt»). Bygg T2 sammen med
+rettingen av «Grense (Interesse)». T1: legg fram tallene som spørsmål 20 med de
+to rettingene; flettingen venter på svaret. Nye eller endrede tekster vises
+gruppen før flettingen.»
+
+- **T1 (høy; AKF1, BL4, TH8, ECH3): steg 15 ved 390 px er ikke målt (spørsmål
+  13).** *Forslag:* mål toppen av boksen, bunnen av ringen og overlappet ved
+  390 × 844 på `043bccee` og på head, og legg tallene fram som et nytt
+  spørsmål med to rettinger. *Svar 12:15:* som foreslått; tallene står under
+  spørsmål 13 og som spørsmål 20, og ingen av rettingene bygges før gruppen
+  har svart. Flettingen venter på svaret.
+- **T2 (høy; TH1): B-navnet arver båndets `fill-opacity` 0,16 og `stroke:
+  none`.** *Forslag:* en egen klasse for B-navnet (`baandnavn`) med full
+  dekning og hvit kant, og en nettlesertest som krever `fillOpacity` 1, hvit
+  `stroke` og kontrast på minst 4,5 for hver `text.linjenavn` ved 1280 og 390
+  px. *Svar 12:15:* som foreslått, bygget sammen med rettingen kl. 11:30.
+- **T3 (høy; TH2): en aksje som venter, er ikke prøvd på Børsometer (AK19).**
+  *Forslag:* en testbase med ett ønske om å følge en aksje som venter, og én
+  aksje som mangler kurs, og et ønske for en aksje som alt er i lista, som
+  ikke telles. *Svar 12:15:* som foreslått.
+- **T4 (middels; BL1): «Alle bransjene steg» over en rød rute for en bransje
+  med én aksje.** *Svar 12:15:* «Alle bransjene med minst to aksjer steg ...»
+  (og «falt»). Det er alternativet i spørsmål 5, og det erstatter forslaget der
+  for disse to setningene.
+- **T5 (middels; ECH1): Børsometer med «Vis dagen» teller færre aksjer enn
+  rutene, uten forklaring.** *Forslag:* med «Vis dagen» viser Børsometer
+  grunnene for dagen fra samme funksjon, for eksempel «1 har ikke tall mandag:
+  1 mangler kurs.», og venter-tallet regnes ikke med. *Svar 12:15:* som
+  foreslått. Det endrer svaret på spørsmål 12 og AK19 for Børsometer; se dem.
+- **T6 (middels; ECH2, TH3, BL9): overskriften er «Børsometer» i tilfeller
+  som steg 22, hjelpen og FR-106 ikke tar med.** *Forslag:* FR-106 får
+  setningen «Telles ingen bransje, eller står alle som telles på 0,00 %, står
+  «Børsometer».»; midtsetningen i steg 22 står bare når overskriften er en
+  setning (`avsnitt_som_krever`, h1 med egen klasse); hjelpen bak «?» får «når
+  den har en» innenfor 60 ord; `docs/hjelp.md` tar med 0,00 %; en test der
+  alle bransjene som telles, står på 0,00 %. *Svar 12:15:* som foreslått, og ja
+  til «Børsometer» ved 0,00 %.
+- **T7 (middels; TH4–TH7): fire testhull.** *Forslag:* fargen i steg 15 mot
+  grafen med `getComputedStyle`, plassen til volumnavnene, kursnavnet på tre
+  linjer, og 11 px ved 690 px. *Svar 12:15:* som foreslått.
+- **De lave** bygges med forslaget i rollefilene etter den stående regelen
+  08.12 kl. 21:43, unntatt dem som går mot et svar (se «Til gruppen før
+  flettingen»).
 
 ## Det som ble gjort
 
@@ -726,6 +1017,28 @@ figuren er høyere enn plassen over boksen ved 390 px, før og etter, og kan da 
 under boksen nederst etter regelen i testen. Det er ikke målt med tall ved 390
 px om ringen går lenger ned enn før.
 
+*Lagt til 2026-12-11 (T1, målt kl. 12:16 og 12:17):* målt i Edge uten hode ved
+390 × 844 på `/aksje/BRFE` i demoen, med omvisningen på steg 15, `_kjoer` og
+`_foer` fra `tests/test_omvisningen_8_37c_nettleser.py` og et midlertidig
+måleskript i to midlertidige worktreer, som er slettet etterpå. Tallene er px
+fra toppen av vinduet etter rullingen, avrundet til én desimal.
+
+| | `043bccee` (før 8.39) | `5a595247` (head) |
+|---|---|---|
+| Rader i steg 15 | 5 | 11 |
+| Boksen, topp–bunn | 481,5–844,0 (362,5 høy) | 422,0–844,0 (422,0 høy, halve vinduet) |
+| Innholdet i boksen | 244 i et felt på 244, ingen rulling | 355 i et felt på 304, 51 må rulles i boksen |
+| Ringen rundt `main figure`, topp–bunn | 160,1–729,9 | 160,1–841,2 |
+| Ringen under toppen av boksen | 248,3 | 419,2 |
+| `svg.graf.smal`, topp–bunn | 189,1–561,3 | 189,1–632,6 |
+| Kurslinja nederst, og plassen til boksen | 376,8, 104,8 over | 376,8, 45,2 over |
+| Navnene i forklaringen | 3, 409,1–462,8, alle over boksen | 7, 409,1–534,1: «Kurs (justert for utbytte)» 5,1 under toppen av boksen, de seks andre helt under |
+| Volumsøylene begynner | 536,6, under boksen | 607,9, under boksen |
+
+Kurslinja står over boksen begge gangene. Navnene til T, B og I, som steg 15
+forklarer, står under boksen på head, og den delen av ringen som er under
+boksen, er 170,9 px høyere enn før. Det er spørsmål 20.
+
 **Hele kodesettet** (`uv run pytest -q --no-header -p no:cacheprovider`, uten
 `--dokumentene`), på `0d10c33e`: den første kjøringen kl. 20:35 ble stoppet for
 lite minne ved 10 %, og ble startet igjen uten å spørre (svaret 14.11 kl. 05:18).
@@ -751,6 +1064,91 @@ utbytte og 2.15 er ført som videre arbeid i 8.39 med én linje i
 `docs/ux-logg.md` og én i `prd-endringslogg.md`, med det undersøkelsen
 (`1a752995`) fant. Raden i ux-loggen fra 12.10 om 15 og 16 kall har en datert
 linje om at den er løst. `prd.md`, FR-407 og testene er ikke endret.
+
+*Merknad 2026-12-11 (AKF10, regel 8):* `c7ad4965` har to saker fra beskjeden
+kl. 21:30 (U og 2.15 som videre arbeid, og raden 12.10), og `d46764c5` har 8.39
+i `epics.md` og sprintstatusen, tallene i skjermene og vurderingsmatrisen og
+avsnittet for 2.6. Historikken skrives ikke om (regel 7). Rettingene under er
+delt i én sak per commit.
+
+### Rettingene 11.12 etter gjennomgangen
+
+Bygget 11.12 kl. 12:14–13:10 (`git log`) på grenen, etter at `origin/main`
+var hentet inn med merge (`ea4693a8`). Svarene står ved spørsmålene og under
+«Gjennomgangen 11.12 og gruppens svar». Commitene, i rekkefølge:
+
+| Commit | Sak |
+|---|---|
+| `048060dc` | Svarene kl. 22:35, 11:30 og 12:15 ved hvert spørsmål og T1–T7 |
+| `95acdede` | `epics.md` og sprintstatusen: spørsmål 19 er besvart, spørsmål 20 venter (AKF2) |
+| `22a1a2d3` | T1: steg 15 målt ved 390 px, og spørsmål 20 |
+| `75ea338c` | `updated` i `docs/hjelp.md` (AKF5) |
+| `a02f0d98` | Testene for rettingene, skrevet og kjørt før rettingene |
+| `19d1d2b9` | Gul strek foran «Grense (Interesse)» (svaret kl. 11:30) og `baandnavn` (T2) |
+| `c0d3fe6a` | «Alle bransjene med minst to aksjer …» (T4) |
+| `ae635d7c` | Grunnene med «Vis dagen» på Børsometer, FR-106 og hjelpen (T5) |
+| `c0839f48` | `UTEN_SETNING` og `med_og` (ECH9, BL14) |
+| `913e44f4` | Steg 22, h1 med klassen `setning`, hjelpen bak «?», FR-106 og hjelpen ved 0,00 % (T6, BL8, BL9) |
+| `a0cb0d10` | Merkebokstaven og datoen i lappen i 12 px (T7, TH7) |
+| `80fab71a` | Avstandene i malen fra `graf.py` (ECH8, BL13, TH19, BL12) |
+| `e840b480` | «mandag 17.08» i hjelpen (BL11) |
+| `dfcc6a78` | `krever` på radene for T, B, I og den mørke streken i steg 15 (ECH5) |
+| `3c8b3fb8` | `designregler.md` §4 (AKF7) |
+| `67a7a72c` | `docs/ux-logg.md`, U42 delvis løst (AKF8) |
+| `67a7db3a` | Tallene i raden for positiv gjennom `tall()` (ECH6, TH16) |
+| `3503dbcc` | En demobase uten justeringsdagen er gammel (ECH4) |
+| `e271a115` | FR-201 (AKF9) |
+| `72f39d85` | Sluttkursen til BRFE før 17.08 i `test_demoen_med_18_8_35.py` (ECH7, TH18) |
+| `59e9d35f` | Kommentaren i `perioder.py` og docstringen i `test_boersometer.py` (BL12) |
+| `ce291128` | «Ville feilet hvis …» i docstringene (TH20) |
+| `90763654` | FR-202 og `docs/hjelp.md` om den gule streken (svaret kl. 11:30) |
+
+Avtrykkene i `tests/test_docker.py` er regnet ut på nytt i hver commit som
+endret en fil bak dem, med én linje «Var xxxxxxxx....» per commit. Bildene i
+`docs/appen/` er ikke tatt på nytt.
+
+**Testene før rettingene.** `tests/test_rettingene_8_39.py` og
+`tests/test_rettingene_8_39_nettleser.py` ble kjørt mot koden fra før (`a02f0d98`,
+uten endringer i `src/`) kl. 12:27: **31 feilet og 24 sto.** Feilet:
+gul strek foran «Grense (Interesse)» (demo og ekte), `baandnavn` (tre), T4,
+h1 med `setning` (to), steg 22 (to), hjelpen bak «?», 0,00 % i hjelpen og
+FR-106, T5 (fire, med FR-106), «I» rett foran «Grense» (to), skriften på 12 px,
+ECH8 (to), ECH5, ECH6 og TH16, ECH9, ECH4, BL11, AKF9, og nettlesertesten for
+navnene (fire: B-navnet hadde dekkevnen 0,16 og ingen kant, og den gule streken
+manglet). I den første kjøringen kl. 12:26 feilet også TH9 og TH11, fordi
+demoens overskrift ikke var fylt inn i testen; den ble fylt inn fra utfallet
+(«Sjømat steg mest, finans falt mest fredag»), og i kjøringen kl. 12:27 sto
+begge. Sto: T3 (en som venter og en som mangler kurs, også på `/`), TH4
+(merkene i steg 15 mot grafen), TH5 (plassen til volumnavnene), TH6
+(kursnavnet øverst, i midten og nederst), TH9, TH10, TH12–TH15, TH17 (11 rader
+på BRFE og 10 på KVST), TH21–TH23, «Børsometer» ved 0,00 % i funksjonen, og
+tre voktere (den smale grafen, brunt, ingen linje med «Vis dagen» når alle har
+kurs). De som sto, tetter testhull der koden alt gjorde det riktige.
+Testen for TH4 feilet først på en feil i testen: den sammenlignet prikken i
+steg 15 med en prikk «i ettertid» i grafen, fordi velgeren også traff
+elementer med flere klasser. Den ble rettet til samme klasse, og da sto den.
+Testen for AKF9 sto først, fordi FR-201 alt hadde ordene «fram til» og «Vis
+dagen» i en annen sammenheng; den ble skjerpet til setningen om tittelen og
+linja over grafen, og feilet da.
+
+**Funn underveis:**
+
+- Hjelpen bak «?» på Børsometer fikk 65 ord og så 61 med «når overskriften er
+  en setning» (`test_de_smaa_tekstene_8_38.py`, høyst 60). Teksten er kortet
+  til 60: «samlet» og «og» er tatt ut, «en rute» er «ruta», og «når den kan»
+  står for «når den har en» (ECH2). Den står under «Til gruppen».
+- Med merkebokstaven på 12 px lå bokstaven B oppå linja over i forklaringen
+  på smal skjerm ved 390 px (`test_kursgrafen_8_39_nettleser.py`, AK7).
+  Bokstaven står nå på grunnlinja til navnet, ikke 0,5 px over, og da står
+  ingenting oppå noe annet.
+- Testene for FR-106 og FR-201 leser avsnittet uten linjeskift, fordi
+  setningene brytes over to linjer i `prd.md`.
+
+**Spørsmål 20** (høy, T1) venter på gruppen, og ingen av de to rettingene er
+bygget. Flettingen venter på svaret.
+*Lagt til 2026-12-11:* gruppen svarte kl. 13:45 (b). Den er bygget og målt
+(`ad7c2927` og `52ea4549`), med tabellene under spørsmål 20, og spørsmål 21
+venter på gruppen.
 
 ## Til gruppen før flettingen
 
@@ -812,6 +1210,8 @@ resten forslag (spørsmål 7).
   (`tests/test_aksjesiden_8_20a.py`), så setningen om de grå merkene står bare i
   `docs/hjelp.md` (se «Det som ble gjort»). Avvik fra forslaget i spørsmål 14,
   som gruppen kan se på.
+  *Lagt til 2026-12-11:* gruppen svarte 10.12 kl. 22:35 at det lave avviket
+  står (spørsmål 19).
 - Børsometer (340–341): «én rute per aksje, samlet etter bransje, og
   overskriften sier hvilke bransjer steg og falt mest.» Egne (spørsmål 14).
   Teksten har høyst tre setninger (`TestStory80c` i `tests/test_hjelpetekster.py`),
@@ -826,7 +1226,113 @@ resten forslag (spørsmål 7).
   med en linje i `prd-endringslogg.md`.
 - `designregler.md` 141 (Rettet-linja under «U ved kursen») og 255 (de grå
   merkene i §5).
-- `docs/ux-logg.md` 840 (U157) og `docs/skjermene.md` 120, 558 og 714.
+- `docs/ux-logg.md` 842 (U157) og 846 (U for utbytte, svaret kl. 21:30), og
+  `docs/skjermene.md` 120, 556 og 712. *Rettet 2026-12-11 (AKF4):* sto «840
+  (U157)» og «120, 558 og 714».
+
+*Lagt til 2026-12-11:* linjenumrene i tabellene over gjelder `5a595247`. Det
+som er endret etter gjennomgangen, står under med linjene på grenen nå.
+
+### Nye og endrede tekster etter gjennomgangen 11.12
+
+| Tekst, ordrett | Hvor | Hvem |
+|---|---|---|
+| En liten gul strek (`line.grensestrek`) mellom merket I og «Grense (Interesse)», teksten i brunt som før | `src/templates/aksje.html` 320 | gruppens (svaret kl. 11:30) |
+| Navnet ved B har klassen `baandnavn`, med full dekning og hvit kant; ordene er de samme | `aksje.html` 288 og 301, `src/static/stil.css` 833 | forslag (T2) |
+| «Alle bransjene med minst to aksjer steg fredag, sjømat mest», «Alle bransjene med minst to aksjer falt fredag, energi mest», og «i perioden» ved en periode | `src/boersometer.py` 398 og 400 | gruppens (svaret kl. 12:15, T4) |
+| Med «Vis dagen»: forklaringslinja med grunnene for dagen, for eksempel «1 har ikke tall mandag: 1 mangler kurs.», uten dem som venter | `src/app.py` 1194 og 1205 (teksten fra `maalte_aksjer`, som før) | forslag (T5) |
+| Steg 22 i tre avsnitt: «Hele lista på ett blikk.», «Overskriften sier hvilke bransjer som steg og falt mest.» (bare når h1 er en setning) og «Snittet for hver bransje står over den.» Ordene er de samme | `src/omvisning.py` 1015–1019, `src/templates/boersometer.html` 31 | gruppens og forslag som før; `krever` etter T6 |
+| Hjelpen bak «?» på Børsometer: «én rute per aksje etter bransje; overskriften sier hvilke bransjer som steg og falt mest, når den kan. Fargen er endringen, i fem trinn. Klikk på ruta for å se aksjen.» Var: «én rute per aksje, samlet etter bransje, og overskriften sier hvilke bransjer steg og falt mest. Fargen er endringen, i fem trinn. Klikk på en rute for å se aksjen.» | `src/hjelpetekster.py` 343–344 | egne (T6 og BL8, kortet til 60 ord) |
+| «positiv: en dag som skilte seg ut, 2 eller 3 av 3», og «positiv: en dag som skilte seg ut, 3 av 3» når terskelen er 3 | `omvisning.py` 831 | forslag (spørsmål 8), og egne for terskelen 3 (ECH6) |
+| Radene for T, B, I og den mørke streken i steg 15 står bare når grafen har snittet, båndet eller strekene; ordene er de samme | `omvisning.py` 812, 817, 822 og 827 | egne (ECH5) |
+| Merkebokstaven og datoen i lappen i 12 px (var 11 og 11,5), og bokstaven på grunnlinja til navnet | `stil.css` 841 og 858, `aksje.html` 13 | egne (T7, TH7) |
+| `docs/hjelp.md` 174: «Er alle opp eller alle ned, sier den det: «Alle bransjene med minst to aksjer steg fredag, sjømat mest». Telles ingen bransje, eller står alle som telles på 0,00 %, står «Børsometer», og omvisningen sier da ikke noe om overskriften.» og «Med «Vis dagen» sier linja det samme for den dagen, uten aksjene som venter på henting, fordi rutene er lista i dag.» | `docs/hjelp.md` 174 | egne (T4, T5 og T6) |
+| `docs/hjelp.md` 190: «Omvisningen forklarer streken i steget om kursgrafen når grafen har en. Det gjelder både demoen og den ekte versjonen. I demoen har Brattfjell Energi én oppdiktet justeringsdag, mandag 17.08.» | `docs/hjelp.md` 190 | egne (BL11) |
+| `docs/hjelp.md` 194: «… og I ved den gule streken i volumet med en liten strek i samme gul og «Grense (Interesse)» i brunt.» | `docs/hjelp.md` 194 | egne (svaret kl. 11:30) |
+| FR-106: «Telles ingen bransje, eller står alle som telles på 0,00 %, står «Børsometer».» og «Med «Vis dagen» står grunnene for dagen, uten aksjene som venter, fordi kartet viser lista i dag.» | `prd.md` 609–613 | forslag (T6) og egne (T5) |
+| FR-201: «Overskriften over grafen sier perioden og dagen den går fram til ved alle knappene, for eksempel «Kursutvikling, 3 måneder fram til» med datoen på linja under (U147), og linja over grafen med endringen og signalet for siste børsdag står ved alle knappene unntatt «Vis dagen», der kortene øverst har dagen.» | `prd.md` 776–779 | egne (AKF9) |
+| FR-202: «Ved den gule streken i volumet står et grått merke I, en liten strek i samme gul og «Grense (Interesse)» i brunt, og ved den mørke «Vanlig volum».» | `prd.md` 813–815 | egne (svaret kl. 11:30) |
+| `designregler.md` §4: «merket heter «justeringsdag»: ordet under endringen i oversikten og Min liste, og en kort strek nederst i kursgrafen, uten U (FR-407). Linja over beskrev bare grafen.» | `designregler.md` 142 | forslag (AKF7) |
+| `docs/ux-logg.md`: «U42 er delvis løst i 8.39 (svar 2 10.12 kl. 20:00): Brattfjell Energi har én oppdiktet justeringsdag i demoen, mandag 17.08, med streken i kursgrafen og raden i steg 15 i omvisningen. …» | `docs/ux-logg.md` 848 | forslag (AKF8) |
+
+Endringsloggen for PRD-en har en datert linje for T5, T6, FR-201 og FR-202
+(`prd-endringslogg.md`, nederst).
+
+**De nye setningene i `docs/hjelp.md` fra byggingen 10.12** (AKF3), ordrett, egne:
+
+- 174: «Overskriften sier hvilke bransjer som steg og falt mest, for eksempel
+  «Sjømat steg mest, energi falt mest fredag», og «i perioden» ved en periode.
+  Appen lager den av snittet per bransje med faste setninger, uten KI, og teller
+  bare bransjer med minst to aksjer med endring.» og «Linja under sier hvor mange
+  aksjer som ble målt den dagen, og i hvor mange bransjer, talt som på
+  oversikten. Følger appen flere, sier en linje under hvorfor, for eksempel «1
+  har ikke tall fredag: 1 mangler kurs.».»
+- 178: «Overskriften over grafen sier perioden og dagen den går fram til, for
+  eksempel «Kursutvikling, 3 måneder fram til» og «fredag 09.10» på linja under,
+  ved alle knappene. Linja over grafen med endringen og signalet for siste
+  børsdag står også ved alle knappene, men ikke med «Vis dagen», der kortene
+  øverst har dagen.»
+- 194: «Båndet og søylene viser sjekk 2 og 3 i grafen, Bevegelse og Interesse,
+  som snittet viser sjekk 1, Trend. Ved navnene til høyre i grafen står de grå
+  merkene T, B og I, uten tall, fordi de forklarer linjene og ikke dagens
+  utslag: T foran «50-dagers snitt (Trend)», B under kursnavnet med en liten rute
+  i båndets farge og «Lyst bånd: vanlig sving (Bevegelse)» på to linjer, og I ved
+  den gule streken i volumet med en liten strek i samme gul og «Grense
+  (Interesse)» i brunt. Ved den mørke streken står «Vanlig volum». Et navn står
+  bare når linja, båndet eller streken finnes. På smal skjerm står de samme
+  navnene og merkene i forklaringen under datoene.»
+
+Avsnittene i FR-106, FR-202 og FR-206 fra 10.12 står i `prd.md` der kravene
+står, og de gamle setningene i endringsloggen (linja 10.12 om FR-202, FR-206 og
+FR-106).
+
+*Lagt til 2026-12-11 (spørsmål 20):* ingen tekst er endret. I steg 15 står
+boksen øverst i vinduet, med «Neste» nederst i boksen, ikke nede til høyre som
+i de andre stegene (`52ea4549`). Grafen får likevel ikke plass under boksen ved
+390 × 844 og 1280 × 800; det er spørsmål 21, og flettingen venter på svaret.
+
+*Lagt til 2026-12-11 (spørsmål 21, svaret kl. 14:25):* steg 15 er delt i to,
+med de to nye overskriftene, ordrett (`src/omvisning.py`, `_alle_stegene`):
+
+| Tekst | Hvor | Hvem |
+|---|---|---|
+| «Linjene i grafen» (steg 15: kursen, hovedindeksen, T, B, I og den mørke streken) | `omvisning.py`, steg 15 | gruppens (svaret kl. 14:25) |
+| «Merkene på kurslinja» (steg 16: positiv, negativ, blandet, 3 av 3, justeringsdag og den grå linja om musa) | `omvisning.py`, steg 16 | gruppens (svaret kl. 14:25) |
+
+Tittelen «Kursgrafen: hva linjene betyr» er borte. Radene har de samme
+ordene. Boksen står øverst i begge stegene og er høyst 600 px bred fra 640 px
+(egne, se spørsmål 21). `docs/hjelp.md` sier «30 steg i demoen og 29 i den
+ekte versjonen» (var 29 og 28), og stegene etter har ett nummer til.
+
+### Merknader til gruppen: lave som ikke er bygget
+
+De lave er bygget etter den stående regelen 08.12 kl. 21:43, unntatt disse,
+fordi de går mot et svar eller trenger en ny tekst:
+
+- **BL5:** raden «justeringsdag: kursen er justert den dagen» kan leses som at
+  kursen den dagen ble endret. Forslaget er «justeringsdag: kilden regnet de
+  eldre kursene om den dagen». Ikke bygget: teksten er gruppens (svar 1).
+- **BL6:** raden «Mørk strek: vanlig volum de 20 børsdagene før» begynner med
+  merket, ikke med det merket betyr, og grafen sier «Vanlig volum». Forslaget er
+  «vanlig volum: de 20 børsdagene før». Ikke bygget: teksten er gruppens (svar 8).
+- **BL7:** raden for 3 av 3 viser bare en grønn prikk med gul ring, mens en
+  negativ eller blandet dag også får gul ring; «negativ» og «blandet» står uten
+  et ord om prikken. Forslaget er en ring rundt en grå form, eller «3 av 3: alle
+  tre slo ut, gul ring i alle retninger», og «negativ: samme, med kursen ned».
+  Ikke bygget: tekstene er forslaget gruppen sa ja til (spørsmål 8).
+- **BL10:** ved en periode kan «endring» i linja over grafen leses som endringen
+  i perioden. Forslaget er «endring fra dagen før». Ikke bygget: linja står som
+  før etter svar 4.
+- **AKF6:** linjene i `docs/ux-logg.md` 846 og `prd-endringslogg.md` (10.12, FR-407)
+  sier «gratiskontoen gir utbytte for 1 år». Dagsfila (`1a752995`) sier «Dividends
+  & splits» uten «1 år», og «1 år» står i beskjeden kl. 21:30. Linja sier også
+  at 2.15 er «aldri ført i `epics.md`», mens `epics.md` 2189 nevner nummeret.
+  Forslaget er en ny datert linje om kilden. Ikke bygget: det gjelder ordene i
+  svaret kl. 21:30.
+- **ECH5, raden for «i ettertid»:** prikken med hvit midte og stiplet kant har
+  ingen rad i steg 15. En ny rad er ny tekst, og den gjør boksen høyere ved
+  390 px, som er spørsmål 20. Ikke bygget; `krever` på radene for T, B, I og
+  den mørke streken er bygget.
 
 ## Det som ikke er slått opp
 
@@ -843,7 +1349,8 @@ resten forslag (spørsmål 7).
 - Om tabellen `eksdato` i basen har rader. `data/` og basen er ikke lest.
 - Hvor mye plass navnene faktisk tar i nettleseren; bredden er regnet med
   `TEGNBREDDE = 7`, som er et anslag (`graf.py` 64–66).
-- Høyden på boksen i steg 15 ved 390 px (spørsmål 13).
+- Høyden på boksen i steg 15 ved 390 px (spørsmål 13). *Lagt til 2026-12-11:*
+  målt i T1; se «Spørsmål 13» i «Det som ble gjort» og spørsmål 20.
 - Om avtrykket for aksjesiden også regnes av `stil.css`; funksjonen som regner
   det, er ikke lest. `AVTRYKK_I_PILENE` og `AVTRYKK_I_KOM_I_GANG` er ikke lest.
 - Om svaret 13.10 på spørsmål 6 senere er trukket tilbake. Søk i dagsfilene,

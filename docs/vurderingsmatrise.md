@@ -2,7 +2,7 @@
 title: "Vurderingsmatrise for del 1"
 status: aktiv
 created: 2026-10-16
-updated: 2026-12-11T00:51
+updated: 2026-12-11T16:29
 ---
 
 # Vurderingsmatrise for del 1

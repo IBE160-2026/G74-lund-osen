@@ -67,10 +67,10 @@ class TestFunnene:
     def test_steg_22_raden_om_rutene_staar(self):
         """Ville feilet hvis setningen om å trykke på en rute var lagt til i
         steg 22; steget om rutene har den (AK29, rådets retting)."""
-        t = tekst(_html(22, "boersometer"))
+        t = tekst(_html(23, "boersometer"))
         assert "under: én rute per aksje, samlet etter bransje" in t
         assert "Trykk på en rute" not in t
-        assert "for å gå rett til aksjesiden" in tekst(_html(23, "boersometer"))
+        assert "for å gå rett til aksjesiden" in tekst(_html(24, "boersometer"))
 
     def test_steg_10(self):
         """Ville feilet med kortene, linja eller det grå fra før (AK30)."""
@@ -186,31 +186,31 @@ KONTROLLENE = [
     (5, "oversikt", "/", "#aksjene button.stjerneknapp:not(.merket)", r'<button type="submit" class="stjerneknapp"'),
     (5, "oversikt", "/", "nav.visvalg a.visknapp:nth-of-type(1)", r'<a class="visknapp"[^>]*>Alle'),
     (9, "oversikt", "/", "#boersdagen-kort-fortalt form.dagsbryter", r'<form class="dagsbryter"'),
-    (16, "aksje", "/aksje/BRFE", "#ki-teksten form.ki-bryter", r'<form class="ki-bryter"'),
+    (17, "aksje", "/aksje/BRFE", "#ki-teksten form.ki-bryter", r'<form class="ki-bryter"'),
     (
-        25,
+        26,
         "min_liste",
         "/min-liste?vis=alle",
         "nav.visvalg a.visknapp:nth-of-type(2)",
         r'<a class="visknapp"[^>]*>Min liste',
     ),
-    (26, "min_liste", "/min-liste?vis=alle", "#notatknapp", r'id="notatknapp"><svg class="ikon"'),
+    (27, "min_liste", "/min-liste?vis=alle", "#notatknapp", r'id="notatknapp"><svg class="ikon"'),
     (
-        27,
+        28,
         "folg",
         "/folg",
         ".omsetningsfilter label.valgbrikke:nth-of-type(2)",
         r'<label class="valgbrikke"[^>]*><input type="radio" name="omsetning" value="over"',
     ),
     (
-        29,
+        30,
         "innstillinger",
         "/innstillinger",
         "#ki-valget button.innstillingsbryter",
         r'class="innstillingsbryter" role="switch"',
     ),
     (
-        29,
+        30,
         "innstillinger",
         "/innstillinger",
         "#notater-valget button.innstillingsbryter",
@@ -243,7 +243,7 @@ class TestKontrollene:
     def test_over_32_tegnes_valgt(self):
         """Ville feilet hvis «Over 32 MNOK» sto som i lista, uten ✓ og fyll
         (AK49)."""
-        html = _html(27, "folg")
+        html = _html(28, "folg")
         assert 'data-klon=".omsetningsfilter label.valgbrikke:nth-of-type(2)" data-klon-klasse="valgt"' in html
 
     def test_skriptet_legger_paa_klassen(self):
@@ -285,7 +285,7 @@ class TestRegel2:
         sum_ = html14.split('<div class="omvisning-sum', 1)[1].split("</div>", 1)[0]
         assert "kjøpe eller selge" not in sum_
         assert "kjøpe eller selge" in html14.split("</div>", 1)[1]
-        html20 = _html(20, "aksje", eksempel=eks)
+        html20 = _html(21, "aksje", eksempel=eks)
         assert '<p class="notattekst">Ser på den igjen senere.</p>' in html20
         assert "Skilte seg" not in tekst(html20)
 
@@ -303,16 +303,16 @@ class TestRegel2:
         assert "står øverst i standard rekkefølge" in tekst(_html(5, "oversikt", demo=demo))
         assert 'data-krever="#boersdagen-kort-fortalt .ki-tekst"' in _html(9, "oversikt", demo=demo)
         assert "og grå når den sto stille." in tekst(_html(11, "oversikt", demo=demo, eksempel=eks))
-        assert 'data-krever=".ki .merke-ki:not(.for-haand)"' in _html(16, "aksje", demo=demo, eksempel=eks)
-        h17 = _html(17, "aksje", demo=demo, eksempel=eks)
+        assert 'data-krever=".ki .merke-ki:not(.for-haand)"' in _html(17, "aksje", demo=demo, eksempel=eks)
+        h17 = _html(18, "aksje", demo=demo, eksempel=eks)
         assert 'data-krever="#signalet-dag-for-dag p.alle-sjekkene-aaret .pille"' in h17
         assert 'data-tekst-fra="#signalet-dag-for-dag p.maanedssum strong"' in h17
         assert "Måneden samlet" not in h17
         slutt = " til demoen startes på nytt." if demo else "."
-        assert f"Notatene lagres bare på denne maskinen{slutt}" in tekst(_html(20, "aksje", demo=demo, eksempel=eks))
-        assert f"Min liste lagres på denne maskinen{slutt}" in tekst(_html(25, "min_liste", demo=demo))
-        assert f"Valgene huskes på maskinen{slutt}" in tekst(_html(29, "innstillinger", demo=demo))
-        assert 'data-krever=".sorteringen input[value=&#34;omsatt&#34;]:checked"' in _html(28, "folg", demo=demo)
+        assert f"Notatene lagres bare på denne maskinen{slutt}" in tekst(_html(21, "aksje", demo=demo, eksempel=eks))
+        assert f"Min liste lagres på denne maskinen{slutt}" in tekst(_html(26, "min_liste", demo=demo))
+        assert f"Valgene huskes på maskinen{slutt}" in tekst(_html(30, "innstillinger", demo=demo))
+        assert 'data-krever=".sorteringen input[value=&#34;omsatt&#34;]:checked"' in _html(29, "folg", demo=demo)
 
     def test_moerk_ramme_som_boersometeret(self):
         """Ville feilet hvis mørk ramme i steg 23 fulgte terskelen og ikke
@@ -320,7 +320,7 @@ class TestRegel2:
         import boersometer
 
         assert boersometer.ramme(2) == boersometer.MOERK
-        html = _html(23, "boersometer")
+        html = _html(24, "boersometer")
         # Gjennomgangen av 8.38 (BL6): styrken som pille.
         assert re.search(r'ramme-moerk"></span>\s*<span[^>]*>2 av 3<', html)
 
@@ -336,7 +336,7 @@ class TestRegel2:
     def test_det_graa_i_steg_16_foelger_tjenesten(self, demo, tjeneste, ventet):
         """Ville feilet med «Modellen kjører lokalt på maskinen.» med en
         nøkkel til Gemini eller i demoen (spørsmål 12)."""
-        t = tekst(_html(16, "aksje", demo=demo, ki_tjeneste=tjeneste, eksempel=_eks()))
+        t = tekst(_html(17, "aksje", demo=demo, ki_tjeneste=tjeneste, eksempel=_eks()))
         if ventet:
             assert ventet in t
         assert ("Modellen kjører lokalt" in t) == (ventet == "Modellen kjører lokalt på maskinen.")
@@ -348,13 +348,13 @@ class TestRegel2:
 class TestStegene:
     def test_steg_17_ringen_tar_med_maaneden(self):
         """Ville feilet hvis den store ringen bare tok med ol.uker (AK45)."""
-        steg = next(s for s in omvisning.omvisningen() if s["nr"] == 17)
+        steg = next(s for s in omvisning.omvisningen() if s["nr"] == 18)
         assert "#signalet-dag-for-dag p.maanedssum" in steg["anker"]
 
     def test_steg_20_notatene(self):
         """Ville feilet hvis ringen kuttet linja «Ingen notater …», eller
         overskriften ikke skulle stå synlig over ringen (AK46)."""
-        steg = next(s for s in omvisning.omvisningen() if s["nr"] == 20)
+        steg = next(s for s in omvisning.omvisningen() if s["nr"] == 21)
         assert "#mine-notater > p.uten" in steg["anker"]
         assert steg["over"] == ["#notater-tittel"]
 
@@ -369,7 +369,7 @@ class TestStegene:
         """Ville feilet med «grønn opp, rød ned; mørk = 2 % eller mer» som før,
         uten de små rutene med klassene fra børsometeret (AK47, spørsmål
         33)."""
-        html = _html(23, "boersometer")
+        html = _html(24, "boersometer")
         t = tekst(html)
         for k in (
             "trinn-opp",
@@ -396,19 +396,19 @@ class TestStegene:
         """Ville feilet med 2 og 0,5 skrevet inn (AK47)."""
         monkeypatch.setattr(omvisning, "GRENSE_STERK", 3.0)
         monkeypatch.setattr(omvisning, "GRENSE_LYS", 0.75)
-        t = tekst(_html(23, "boersometer"))
+        t = tekst(_html(24, "boersometer"))
         assert "opp 3 % +" in t and "under ±0,75 %" in t
 
     def test_steg_23_min_liste(self):
         """Ville feilet uten de to radene om stjernene (AK48)."""
-        t = tekst(_html(25, "min_liste"))
+        t = tekst(_html(26, "min_liste"))
         assert "i Min liste: trykk for å ta den ut" in t
         assert "ikke i Min liste: trykk for å ta den inn" in t
 
     def test_steg_25_omsetningen(self):
         """Ville feilet med «Velg [Alle] for å se resten», som bare stemmer
         når «Over 32 MNOK» er valgt (AK49, spørsmål 35, rådets feil)."""
-        t = tekst(_html(27, "folg"))
+        t = tekst(_html(28, "folg"))
         assert "viser bare aksjene grensene i sjekkene er satt for." in t
         assert "viser alle, og alle kan følges." in t
         assert "Velg" not in t
@@ -418,7 +418,7 @@ class TestStegene:
     def test_steg_26_foelg_en_aksje(self, demo, full, bytte):
         """Ville feilet med «alle aksjene på Oslo Børs» (spørsmål 34, rådets
         feil), uten de tre gruppene, eller med taket skrevet inn (AK50)."""
-        html = _html(28, "folg", demo=demo, full=full, bytte=bytte)
+        html = _html(29, "folg", demo=demo, full=full, bytte=bytte)
         t = tekst(html)
         assert ("Alle demoselskapene i lista kan følges" if demo else "Alle aksjene i lista kan følges") in t
         assert "på Oslo Børs" not in t
@@ -467,14 +467,14 @@ class TestSidene:
         """Ville feilet hvis appen ikke ga omvisningen tjenesten bak teksten
         (spørsmål 12): uten tekst står ikke setningen."""
         side = _side(request.getfixturevalue("ekte"), "/aksje/BRFE")
-        steg = next(s for s in _dataene(side) if s["nr"] == 16)
+        steg = next(s for s in _dataene(side) if s["nr"] == 17)
         assert "I demoen er tekstene laget på forhånd." not in steg["html"]
 
     def test_demoen_sier_laget_paa_forhaand(self, request):
         """Ville feilet med «Modellen kjører lokalt på maskinen.» i demoen
         (spørsmål 12)."""
         side = _side(request.getfixturevalue("klient"), "/aksje/BRFE")
-        steg = next(s for s in _dataene(side) if s["nr"] == 16)
+        steg = next(s for s in _dataene(side) if s["nr"] == 17)
         assert "I demoen er tekstene laget på forhånd." in steg["html"]
         assert "Modellen kjører lokalt" not in steg["html"]
 
@@ -486,7 +486,7 @@ class TestGjennomgangenPr2:
         """BL5 og ECH11: ville feilet hvis kopien av «Alle» tok med
         avkrysningen fra siden, så to valg i samme gruppe så valgt ut, eller
         hvis raden sto når «Over 32 MNOK» er tom."""
-        html = _html(27, "folg")
+        html = _html(28, "folg")
         assert 'data-klon=".omsetningsfilter label.valgbrikke:nth-of-type(1)" data-klon-uten="checked"' in html
         assert 'data-krever=".omsetningsfilter label.valgbrikke:nth-of-type(2):not(.tom)"' in html
 
@@ -505,7 +505,7 @@ class TestGjennomgangenPr2:
     def test_steg_23_rammene_med_styrken_som_i_tabellen(self):
         """BL6: ville feilet med «2 av 3» og «3 av 3» som ren tekst ved
         rammene, mens hjelpen for børsometeret viser dem som piller."""
-        html = _html(23, "boersometer")
+        html = _html(24, "boersometer")
         assert re.search(r'ramme-moerk"></span>\s*<span class="pille to-av-tre">2 av 3</span>', html), html
         assert re.search(r'ramme-gul"></span>\s*<span class="pille tre-av-tre">3 av 3</span>', html), html
 
@@ -515,7 +515,7 @@ class TestGjennomgangenPr2:
         fortsatt ved 2 av 3, som boersometer.ramme()."""
         from signalberegning import Parametre
 
-        html = _html(23, "boersometer", p=Parametre(terskel=3))
+        html = _html(24, "boersometer", p=Parametre(terskel=3))
         assert re.search(r'ramme-moerk"></span>\s*<span[^>]*>2 av 3</span>', html), html
 
     def test_foelg_en_aksje_bare_naar_knappen_finnes(self):
@@ -531,7 +531,7 @@ class TestGjennomgangenPr2:
     def test_pila_ved_venter_paa_henting(self, demo):
         """AKF10: ville feilet uten pila mellom «Venter på henting» og teksten,
         som tillegg 2 viser og statusrekka i steg 12 har."""
-        html = _html(28, "folg", demo=demo)
+        html = _html(29, "folg", demo=demo)
         assert re.search(
             r'Venter på henting</span>\s*<span class="omvisning-pil" aria-hidden="true">→</span></span>', html
         ), html
@@ -551,7 +551,7 @@ KNAPPENE_FRA_SIDEN = {
         '#dine-egne-aksjer form[action="/fjern"] button.knapp.liten',
         '#dine-egne-aksjer form[action="/angre"] button.knapp.liten',
     ],
-    28: ["#foelgbare td.valg a.knapp"],
+    29: ["#foelgbare td.valg a.knapp"],
 }
 
 
@@ -569,7 +569,7 @@ class TestSvarenePr2:
     @pytest.mark.parametrize("nr", sorted(KNAPPENE_FRA_SIDEN))
     def test_s9_knappene_er_kopier_fra_siden(self, nr):
         """S9: knappene i stegene er kopier av knappene på siden."""
-        side = {3: "oversikt", 10: "oversikt", 12: "oversikt", 28: "folg"}[nr]
+        side = {3: "oversikt", 10: "oversikt", 12: "oversikt", 29: "folg"}[nr]
         html = _html(nr, side).replace("&#34;", '"')
         for velger in KNAPPENE_FRA_SIDEN[nr]:
             assert f'data-klon="{velger}"' in html, (nr, velger)
@@ -578,7 +578,7 @@ class TestSvarenePr2:
         """S9: «Lagre notatet», «Lagre og følg med» og «Legg til» i steg 20 er
         kopier av knappene ved notatene, og «Legg til», som bare står når
         aksjen har et notat, har knappen fra appen som reserve."""
-        html = _html(20, "aksje", eksempel=_eks()).replace("&#34;", '"')
+        html = _html(21, "aksje", eksempel=_eks()).replace("&#34;", '"')
         for velger in (
             ".notatknapper button:not([name])",
             '.notatknapper button[name="foelg"]',
@@ -594,7 +594,7 @@ class TestSvarenePr2:
         """S6 (ECH8, BL8): ville feilet med «Etter et trykk på «Følg»» når
         lista er full, der det ikke finnes noen «Følg», og i et bytte, der
         knappen heter «Bytt inn»."""
-        html = _html(28, "folg", demo=False, full=full, bytte=bytte).replace("&#171;", "«").replace("&#187;", "»")
+        html = _html(29, "folg", demo=False, full=full, bytte=bytte).replace("&#171;", "«").replace("&#187;", "»")
         if ventet is None:
             assert "Etter et trykk" not in html and "Venter på henting" not in html
         else:

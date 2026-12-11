@@ -70,7 +70,7 @@ class TestTekstene:
         andre dager enn 3 av 3."""
         oversikten = klient.get("/").data.decode("utf-8")
         side = klient.get(dataene(oversikten)["aksjen"]).data.decode("utf-8")
-        sytten = tekst(steget(side, 17)["html"])
+        sytten = tekst(steget(side, 18)["html"])
         # Story 8.42 (spørsmål 10, gruppens svar 10.12 kl. 20:05): «Gul strek», som boksen på oversikten.
         assert "Gul strek: 3 av 3 den dagen." in sytten and "Gul kant: dagen skilte seg ut" not in sytten
         malen = (ROT / "src" / "templates" / "aksje.html").read_text(encoding="utf-8")
@@ -80,7 +80,7 @@ class TestTekstene:
 
     def test_g6_eksempelnotatet_er_brukerens_ord(self):
         """Svaret på G6: eksempelnotatet i steg 20 står som gruppen skrev det."""
-        html_ = str(omvisning._innhold(20, STANDARD, True, _eksempel(), 2026, 15))
+        html_ = str(omvisning._innhold(21, STANDARD, True, _eksempel(), 2026, 15))
         assert '<p class="notattekst">Ser på den igjen senere.</p>' in html_
 
     def test_th5_klassene_i_unntakene_staar_i_malene(self):
@@ -95,12 +95,12 @@ class TestTekstene:
         assert 'id="signalet-dag-for-dag"' in aksjen and "{% if dag.ettertid %} ettertid{% endif %}" in aksjen
 
     def test_g7_foer_musa_over_grafen(self, klient):  # noqa: F811
-        """Svaret på G7: steg 15 sier «Før musa over grafen for å se tallene
-        hver dag.», og rådordtesten stopper den ikke."""
+        """Svaret på G7: steg 16 (steg 15 før spørsmål 21 i 8.39) sier «Før musa
+        over grafen for å se tallene hver dag.», og rådordtesten stopper den ikke."""
         setningen = "Før musa over grafen for å se tallene hver dag."
         assert raadene(setningen) == []
         oversikten = klient.get("/").data.decode("utf-8")
-        femten = tekst(steget(klient.get(dataene(oversikten)["aksjen"]).data.decode("utf-8"), 15)["html"])
+        femten = tekst(steget(klient.get(dataene(oversikten)["aksjen"]).data.decode("utf-8"), 16)["html"])
         assert femten.endswith(setningen) and "Pek på grafen" not in femten
 
 
@@ -188,7 +188,7 @@ class TestPR2:
         til», eller ikke forklarte «Lista er full» med teksten siden viser."""
         import valg
 
-        html_ = steget(klient.get("/folg").data.decode("utf-8"), 28)["html"]
+        html_ = steget(klient.get("/folg").data.decode("utf-8"), 29)["html"]
         # Story 8.38 (AK50, tillegg 2): teksten ved «Lista er full».
         assert '<span class="lista-full">Lista er full</span>' in html_
         assert "taket er 18. Fjern eller bytt ut en først." in tekst(html_)
@@ -203,8 +203,8 @@ class TestPR2:
         svar = klient.post("/fjern", data={"symbol": "HAVR", "tilbake": "oversikten"})
         assert svar.status_code == 303 and "feil=" not in svar.headers["Location"]
         side = klient.get("/folg").data.decode("utf-8")
-        assert valg.FULL not in tekst(steget(side, 27)["html"])
-        tjueaatte = steget(side, 28)["html"]
+        assert valg.FULL not in tekst(steget(side, 28)["html"])
+        tjueaatte = steget(side, 29)["html"]
         assert valg.FULL not in tekst(tjueaatte) and "legger aksjen til" in tjueaatte
 
     def test_g16_over_hver_bransje(self):
@@ -214,7 +214,7 @@ class TestPR2:
         20:00): overskriften på Børsometer sier nå hvilke bransjer som steg og
         falt mest (svaret 07.12 kl. 00:50), så steget nevner den. Før krevde
         testen at ordet «overskriften» ikke sto i steget."""
-        tjueto = tekst(omvisning._innhold(22, STANDARD, True, None, 2026, 15))
+        tjueto = tekst(omvisning._innhold(23, STANDARD, True, None, 2026, 15))
         assert "Snittet for hver bransje står over den." in tjueto
         assert "Overskriften sier hvilke bransjer som steg og falt mest." in tjueto
 
@@ -222,7 +222,7 @@ class TestPR2:
         """Svaret 09.12 kl. 11:12 på R3: den lille ringen går rundt det første
         «Utenfor målingen» i lista, og rullingen tar den inn; en ring som ikke
         kommer i vinduet, tegnes ikke (hjelp.js)."""
-        steg = next(s for s in omvisning.omvisningen(demo=True) if s["nr"] == 28)
+        steg = next(s for s in omvisning.omvisningen(demo=True) if s["nr"] == 29)
         assert "1:#foelgbare .utenformerke" in steg["ringer"]
         assert "#foelgbare tr:nth-child(-n+3)" in steg["anker"]
 
@@ -252,11 +252,11 @@ class TestGjennomgangenAvRettingene:
         knappen på radene heter «Bytt inn»."""
         side = klient.get("/folg?bytt=HAVR").data.decode("utf-8")
         assert ">Bytt inn</a>" in side
-        html_ = steget(side, 28)["html"]
+        html_ = steget(side, 29)["html"]
         # Svaret på S6 og S9 (10.12 kl. 00:05): knappen er en kopi fra raden, og
         # gruppen under heter etter den.
         assert 'data-klon="#foelgbare td.valg a.knapp"' in html_
         assert "Etter et trykk på «Bytt inn»" in html_.replace("&#171;", "«").replace("&#187;", "»")
         assert ">Følg</span>" not in html_
-        vanlig = steget(klient.get("/folg").data.decode("utf-8"), 28)["html"]
+        vanlig = steget(klient.get("/folg").data.decode("utf-8"), 29)["html"]
         assert "Bytt inn" not in vanlig

@@ -109,18 +109,19 @@ def steget(side: str, nr: int) -> dict:
 
 
 class TestAntallet:
-    def test_29_i_demoen_og_28_i_den_ekte(self):
+    def test_30_i_demoen_og_29_i_den_ekte(self):
         """Del 1, steg 2: ville feilet hvis et steg manglet eller sto to
-        ganger, eller steg 19 sto i den ekte versjonen."""
+        ganger, eller steg 20 sto i den ekte versjonen. Story 8.39 (spørsmål
+        21): steg 15 er delt i to, så det er ett steg til."""
         demoen = [s["nr"] for s in omvisning.omvisningen(demo=True)]
         den_ekte = [s["nr"] for s in omvisning.omvisningen(demo=False)]
-        assert demoen == list(range(1, 30)) and len(demoen) == 29
-        assert den_ekte == [n for n in range(1, 30) if n != 19] and len(den_ekte) == 28
+        assert demoen == list(range(1, 31)) and len(demoen) == 30
+        assert den_ekte == [n for n in range(1, 31) if n != 20] and len(den_ekte) == 29
 
-    def test_notatene_av_tar_bort_steg_20_og_26(self):
+    def test_notatene_av_tar_bort_steg_21_og_27(self):
         """Spørsmål 5: ville feilet hvis et steg om notatene sto med «Notater» av."""
         numrene = [s["nr"] for s in omvisning.omvisningen(demo=True, notater=False)]
-        assert 20 not in numrene and 26 not in numrene and len(numrene) == 27
+        assert 21 not in numrene and 27 not in numrene and len(numrene) == 28
 
     def test_bare_stegene_paa_siden_har_teksten(self):
         steg = omvisning.omvisningen(demo=True, side="oversikt")
@@ -262,15 +263,19 @@ ORDRETT = {
         "Trend: snittet de siste 50 børsdagene. Kursen langt over eller under gir utslag",
         "Bevegelse: lyst bånd, vanlig sving. Kursen utenfor båndet gir utslag",
         "Interesse: gul strek i volumet. Søyle over streken gir utslag",
-        # Svaret 09.12 kl. 01:35 på G7: «Før musa over grafen».
         # Story 8.39 (spørsmål 9, gruppens svar 10.12 kl. 20:00): setningen om
         # prikkene er tatt bort, og det er en rad per merke (steg 4 kl. 19:10).
         "Mørk strek: vanlig volum de 20 børsdagene før",
+    ],
+    # Story 8.39 (spørsmål 21, svaret 11.12 kl. 14:25): merkene på kurslinja i
+    # eget steg, med den grå linja om musa.
+    16: [
         "positiv: en dag som skilte seg ut, 2 eller 3 av 3",
         "3 av 3: alle tre slo ut",
+        # Svaret 09.12 kl. 01:35 på G7: «Før musa over grafen».
         "Før musa over grafen for å se tallene hver dag.",
     ],
-    16: [
+    17: [
         "øverst: appen selv, etter reglene. Står alltid.",
         "under: en språkmodell forklarer de tre sjekkene med vanlige ord",
         "Slik holdes KI i sjakk:",
@@ -281,7 +286,7 @@ ORDRETT = {
         # Story 8.38 (spørsmål 12): i demoen er tekstene laget på forhånd.
         "I demoen er tekstene laget på forhånd.",
     ],
-    17: [
+    18: [
         "hver børsdag: retningen, de tre merkene og signalstyrken. Trykk på en dag for hele siden den dagen.",
         "regnet ut fra kursene etterpå, ikke samme kveld. Signalstyrken er med, KI-teksten ikke.",
         "hvor mange ganger aksjen har hatt 3 av 3",
@@ -292,12 +297,12 @@ ORDRETT = {
         # Story 8.42 (spørsmål 10, gruppens svar 10.12 kl. 20:05): «Gul strek», som boksen på oversikten.
         "Gul strek: 3 av 3 den dagen. KI skriver bare samme kveld, aldri i ettertid, så den ikke finner på noe selv.",
     ],
-    18: [
+    19: [
         "Signalet bygger bare på kurs og volum. Nyheter, rapporter og planer finner du hos selskapet selv.",
         "selskapets egne sider med årsrapporter, kvartalstall og presentasjoner",
     ],
-    19: ["Slik kan en investorside se ut. Denne er oppdiktet.", "Neste tar deg tilbake til aksjesiden."],
-    20: [
+    20: ["Slik kan en investorside se ut. Denne er oppdiktet.", "Neste tar deg tilbake til aksjesiden."],
+    21: [
         "Kom tilbake senere, så ser du hva som skjedde etterpå.",
         "lagrer teksten med dato og signal for dagen siden viser",
         # «Lagre og følg med» står bare uten stjerne (AKF9); se TestGjennomgangenAvPR1.
@@ -306,10 +311,10 @@ ORDRETT = {
         "Ett kort per aksje. Slett fjerner hele kortet. Notatene lagres bare på denne maskinen til demoen startes på "
         "nytt.",
     ],
-    21: [
+    22: [
         "Øverst står siden du kom fra, for eksempel ‹ Markedsoversikt eller ‹ Børsometer. Trykk der for å gå tilbake."
     ],
-    22: [
+    23: [
         # Svaret 09.12 kl. 01:35 på G16. Story 8.39 (spørsmål 7, gruppens svar
         # 10.12 kl. 20:00): overskriften sier det nå (svaret 07.12 kl. 00:50).
         "Hele lista på ett blikk. Overskriften sier hvilke bransjer som steg og falt mest. Snittet for hver bransje "
@@ -319,7 +324,7 @@ ORDRETT = {
         "Slik leser du børsometeret: fargene, rammene og størrelsen. Neste steg viser dem på kartet.",
     ],
     # Story 8.38 (AK47): små ruter som i børsometeret (spørsmål 33).
-    23: [
+    24: [
         "opp 2 % +",
         "opp 0,5 % +",
         "under ±0,5 %",
@@ -329,7 +334,7 @@ ORDRETT = {
         "For en periode er alle like store.",
         "for å gå rett til aksjesiden.",
     ],
-    24: [
+    25: [
         "Tallene bak kartet, samlet etter bransje.",
         "volum mot vanlig: lavt, vanlig eller høyt. 1,00 er som vanlig, over 1,5 kan Interesse slå ut",
         "gul strek: aksjen skilte seg ut",
@@ -338,20 +343,20 @@ ORDRETT = {
         "trykk igjen for å lukke",
     ],
     # Story 8.38 (AK48, R18).
-    25: [
+    26: [
         "alle aksjene appen følger",
         "bare aksjene med gul stjerne ★",
         "i Min liste: trykk for å ta den ut",
         "ikke i Min liste: trykk for å ta den inn",
         "Min liste lagres på denne maskinen til demoen startes på nytt.",
     ],
-    26: [
+    27: [
         "Alle notatene dine samlet, uansett hvor du er i appen.",
         "åpner og lukker panelet",
         "flytter panelet til den andre siden",
         "slå av notatene helt, så forsvinner knappen",
     ],
-    27: [
+    28: [
         "navn eller ticker",
         "filtrer på bransje og omsetning",
         "sorter lista",
@@ -362,7 +367,7 @@ ORDRETT = {
         "få oppdiktede selskaper.",
     ],
     # Story 8.38 (AK50, tillegg 2, spørsmål 34): første linje og tre grupper.
-    28: [
+    29: [
         "Alle demoselskapene i lista kan følges, også de som handles lite.",
         "Lista viser dem med mest omsatt først.",
         "Til høyre på hver rad",
@@ -375,7 +380,7 @@ ORDRETT = {
         # Svaret på S6: demoen har full liste, så gruppen «Etter et trykk …» og raden
         # «Venter på henting» står ikke.
     ],
-    29: [
+    30: [
         "Vis hjelp: viser ? og knappen Omvisning",
         "KI-tekst: av eller på",
         # Gjennomgangen av PR 2 (TH9): kortet «Notater» med sin forklaring.
@@ -400,21 +405,23 @@ TITLENE = {
     # Story 8.38 (AK40).
     12: "Dine egne aksjer",
     13: "Her er aksjen fra eksempelet",
-    15: "Kursgrafen: hva linjene betyr",
-    16: "Signalet forklart, med og uten KI",
-    17: "Hva skjedde dag for dag?",
-    18: "Vil du vite hva som skjer i selskapet?",
-    19: "Slik ser det ut i demoen",
-    20: "Notatene: skriv ned hva du tenker",
-    21: "Veien tilbake",
-    22: "Børsometeret: hele lista som et kart",
-    23: "Bransjene: én rute per aksje",
-    24: "Se tallene som tabell",
-    25: "Min liste: bare aksjene med gul stjerne",
-    26: "Mine notater: alltid for hånden",
-    27: "Følg flere aksjer",
-    28: "Følg en aksje med ett trykk",
-    29: "Innstillinger",
+    # Story 8.39 (spørsmål 21, svaret 11.12 kl. 14:25).
+    15: "Linjene i grafen",
+    16: "Merkene på kurslinja",
+    17: "Signalet forklart, med og uten KI",
+    18: "Hva skjedde dag for dag?",
+    19: "Vil du vite hva som skjer i selskapet?",
+    20: "Slik ser det ut i demoen",
+    21: "Notatene: skriv ned hva du tenker",
+    22: "Veien tilbake",
+    23: "Børsometeret: hele lista som et kart",
+    24: "Bransjene: én rute per aksje",
+    25: "Se tallene som tabell",
+    26: "Min liste: bare aksjene med gul stjerne",
+    27: "Mine notater: alltid for hånden",
+    28: "Følg flere aksjer",
+    29: "Følg en aksje med ett trykk",
+    30: "Innstillinger",
 }
 
 
@@ -458,13 +465,13 @@ class TestTekstene:
         assert "Demo med oppdiktede selskaper." not in den_ekte
 
     def test_investorsiden_ulik_i_demoen_og_den_ekte(self):
-        demoen = tekst(omvisning._innhold(18, STANDARD, True, None, 2026, 15))
-        den_ekte = tekst(omvisning._innhold(18, STANDARD, False, None, 2026, 15))
+        demoen = tekst(omvisning._innhold(19, STANDARD, True, None, 2026, 15))
+        den_ekte = tekst(omvisning._innhold(19, STANDARD, False, None, 2026, 15))
         assert "I demoen åpnes en oppdiktet side i samme vindu." in demoen
         assert den_ekte.startswith("Signalet bygger")
         # Svaret på S9: lenken er en kopi fra siden, med ↗ i den ekte.
         for i_demoen in (True, False):
-            assert 'data-klon=".investorboble a"' in str(omvisning._innhold(18, STANDARD, i_demoen, None, 2026, 15))
+            assert 'data-klon=".investorboble a"' in str(omvisning._innhold(19, STANDARD, i_demoen, None, 2026, 15))
         assert "↗ betyr at selskapets egen side åpnes i et nytt vindu. Appen henter ingenting derfra." in den_ekte
 
     def test_ingen_tenkt_kjoep(self, sidene):
@@ -475,7 +482,7 @@ class TestTekstene:
 
     def test_knappene_i_steg_20_heter_som_i_appen(self, sidene):
         """10b: ville feilet hvis ordene ikke var knappene i appen."""
-        html_ = steget(sidene["aksje"], 20)["html"]
+        html_ = steget(sidene["aksje"], 21)["html"]
         # Svaret på S9 (10.12 kl. 00:05): knappene er kopier fra siden.
         for velger in (".notatknapper button:not([name])", "form.legg-til button"):
             assert f'data-klon="{velger}"' in html_
@@ -678,10 +685,10 @@ class TestSetningene:
 
     def test_uten_vurdering_hoppes_eksempelstegene_over(self):
         """Spørsmål 2 og 16."""
-        assert omvisning.hopp(None, True) == [2, 13, 14, 16]
+        assert omvisning.hopp(None, True) == [2, 13, 14, 17]
         v = _vurdering(3, NEGATIV)
         e = omvisning.Eksempel("X", "X", datetime(2026, 10, 9).date(), v, _r(NEGATIV))
-        assert omvisning.hopp(e, False) == [18, 19]
+        assert omvisning.hopp(e, False) == [19, 20]
         assert omvisning.hopp(e, True) == []
 
 
@@ -716,7 +723,7 @@ class TestRaadordene:
         Story 8.38 (AK46, tillegg 2): «Ser på den igjen senere.», fordi
         «Skilte seg ikke ut» sto ved eksempelet med 3 av 3."""
         assert raadene(omvisning.EKSEMPELNOTATET) == []
-        assert "Ser på den igjen senere." in tekst(omvisning._innhold(20, STANDARD, True, _eksempel(), 2026, 15))
+        assert "Ser på den igjen senere." in tekst(omvisning._innhold(21, STANDARD, True, _eksempel(), 2026, 15))
 
     def test_de_gamle_ordene_stoppes(self):
         """Ville feilet hvis testen ikke stoppet ordene gruppen ba om nye ord for."""
@@ -872,12 +879,12 @@ class TestAnkrene:
         hopp = dataene(oversikten)["hopp"]
         for side in [sidene[n] for n in ("/", "aksje", "investorside") if n in sidene]:
             for s in dataene(side)["steg"]:
-                # Et steg eksempelet hopper over (steg 18 i den ekte uten
+                # Et steg eksempelet hopper over (steg 19 i den ekte uten
                 # investorside), ringer ingenting.
                 if not s["html"] or s["nr"] in hopp:
                     continue
                 html_ = sidene[s["adresse"]] if s["adresse"] else side
-                # Den store ringen tar med det av ankrene som finnes (steg 20:
+                # Den store ringen tar med det av ankrene som finnes (steg 21:
                 # kortet eller skjemaet); hver liten ring og kolonnen må finnes.
                 if s["anker"]:
                     assert any(_finnes(html_, v) for v in s["anker"]), (s["nr"], s["anker"])
@@ -899,7 +906,7 @@ class TestSkriptetMedNode:
     STEG = (
         '[{"nr":1,"side":"oversikt","adresse":"/","anker":[]},{"nr":2,"side":"oversikt","adresse":"/","anker":["a"]},'
         '{"nr":8,"side":"oversikt","adresse":"/?sorter=endring&orden=synkende","anker":[]},'
-        '{"nr":13,"side":"aksje","adresse":"","anker":["b"]},{"nr":19,"side":"investorside","adresse":"","anker":[]}]'
+        '{"nr":13,"side":"aksje","adresse":"","anker":["b"]},{"nr":20,"side":"investorside","adresse":"","anker":[]}]'
     )
 
     def test_telleren_teller_stegene_som_vises(self):
@@ -948,8 +955,8 @@ class TestSkriptetMedNode:
     def test_stegnummeret_gaar_foran_indeksen(self):
         """Gjennomgangen av PR 2 (ECH11): med ett steg færre på siden finnes
         steget igjen ved nummeret."""
-        lagret = "JSON.stringify({i: 5, retning: 1, adresse: '/innstillinger', nr: 29})"
-        steg = "[{nr: 27}, {nr: 28}, {nr: 29}]"
+        lagret = "JSON.stringify({i: 5, retning: 1, adresse: '/innstillinger', nr: 30})"
+        steg = "[{nr: 28}, {nr: 29}, {nr: 30}]"
         assert self._kjoer(f"o.fortsett({lagret}, '/innstillinger', 3, {steg})") == {"i": 2, "retning": 1}
 
     def test_esc(self):
@@ -993,11 +1000,11 @@ class TestGjennomgangenAvPR1:
         ):
             v = _vurdering(styrke, retning)
             e = omvisning.Eksempel("X", "X", datetime(2026, 10, 9).date(), v, _r(retning))
-            for nr in (2, 13, 14, 20):
+            for nr in (2, 13, 14, 21):
                 for er_demo in (True, False):
                     html_ = str(omvisning._innhold(nr, STANDARD, er_demo, e, 2026, 15))
                     assert raadene(html_) == [], (styrke, retning, nr, raadene(html_))
-        assert raadene(str(omvisning._innhold(19, STANDARD, True, None, 2026, 15))) == []
+        assert raadene(str(omvisning._innhold(20, STANDARD, True, None, 2026, 15))) == []
 
     def test_ingen_nettkall_og_ingen_migrasjon(self):
         """TH17: ville feilet hvis omvisning.py importerte noe som kan hente
@@ -1033,12 +1040,12 @@ class TestGjennomgangenAvPR1:
         steg = next(s for s in omvisning.omvisningen(demo=True, eksempel=e) if s["nr"] == 14)
         assert steg["tittel"] == "Hvorfor Brattfjell Energi fikk 2 av 3"
 
-    def test_den_ekte_uten_investorside_hopper_over_18(self, ekte):
-        """TH18: ville feilet hvis den ekte versjonen gikk til steg 18 for en
+    def test_den_ekte_uten_investorside_hopper_over_19(self, ekte):
+        """TH18: ville feilet hvis den ekte versjonen gikk til steg 19 for en
         aksje uten lenke til investorsiden. Demoens symboler har ingen
         adresse i den ekte lista."""
         data = dataene(ekte.get("/").data.decode("utf-8"))
-        assert 18 in data["hopp"] and 19 in data["hopp"]
+        assert 19 in data["hopp"] and 20 in data["hopp"]
 
     def test_eksempelet_er_fra_siste_boersdag(self, klient):
         """BL15: ville feilet hvis eksempelet var en aksje som henger en dag etter."""
@@ -1059,37 +1066,37 @@ class TestGjennomgangenAvPR1:
 
     def test_lagre_og_foelg_med_bare_uten_stjerne(self):
         """AKF9: ville feilet hvis raden sto når aksjen alt har stjerne."""
-        uten = str(omvisning._innhold(20, STANDARD, True, None, 2026, 15, False))
-        med = str(omvisning._innhold(20, STANDARD, True, None, 2026, 15, True))
+        uten = str(omvisning._innhold(21, STANDARD, True, None, 2026, 15, False))
+        med = str(omvisning._innhold(21, STANDARD, True, None, 2026, 15, True))
         # Svaret på S9: knappen er en kopi fra siden.
         velger = 'data-klon=".notatknapper button[name=&#34;foelg&#34;]"'
         assert velger in uten and velger not in med
 
 
 class TestPR2:
-    """Steg 22–29 (PR 2)."""
+    """Steg 22–29 (PR 2); fra 8.39 steg 23–30."""
 
     def test_full_liste_har_teksten_siden_viser(self, klient):
-        """Del 5, steg 27: ville feilet hvis steget ikke hadde valg.FULL når
+        """Del 5, steg 28: ville feilet hvis steget ikke hadde valg.FULL når
         lista i demoen er full (gjennom appen), eller hadde den når steget lages
         uten full liste. Gjennomgangen av PR 2 (BL14): demobasen er alltid
         full, så «ikke full» prøves på steget, ikke gjennom appen."""
         import valg
 
         # Svaret 09.12 kl. 11:12 på R6: med full liste står teksten bare ved
-        # raden «Lista er full» i steg 28, ikke også i steg 27.
+        # raden «Lista er full» i steg 29, ikke også i steg 28.
         # Story 8.38 (AK50, tillegg 2): «Lista er full – taket er 18. Fjern eller
         # bytt ut en først.» i stedet for valg.FULL.
         side = klient.get("/folg").data.decode("utf-8")
         full = "Lista er full taket er 18. Fjern eller bytt ut en først."
-        assert valg.FULL not in tekst(steget(side, 27)["html"])
-        assert full in tekst(steget(side, 28)["html"])
-        assert "Lista er full" not in tekst(omvisning._innhold(28, STANDARD, True, None, 2026, 15, full=False))
+        assert valg.FULL not in tekst(steget(side, 28)["html"])
+        assert full in tekst(steget(side, 29)["html"])
+        assert "Lista er full" not in tekst(omvisning._innhold(29, STANDARD, True, None, 2026, 15, full=False))
 
     def test_den_ekte_har_sine_ord(self):
-        steg27 = tekst(omvisning._innhold(27, STANDARD, False, None, 2026, 15))
+        steg27 = tekst(omvisning._innhold(28, STANDARD, False, None, 2026, 15))
         assert steg27.endswith("Du kan velge blant nesten alle aksjene på Oslo Børs.")
-        steg28 = tekst(omvisning._innhold(28, STANDARD, False, None, 2026, 15))
+        steg28 = tekst(omvisning._innhold(29, STANDARD, False, None, 2026, 15))
         # Story 8.38 (AK50, spørsmål 34).
         assert "Alle aksjene i lista kan følges, også de som handles lite." in steg28
         # Gjennomgangen av 8.38 (AKF10): med pila.
@@ -1098,14 +1105,14 @@ class TestPR2:
     def test_32_mnok_fra_grensen(self):
         """Story 8.38 (AK49): 32 står i brikken, som er en kopi fra siden, så
         steget skriver ikke tallet selv."""
-        assert "MNOK" not in tekst(omvisning._innhold(28, STANDARD, False, None, 2026, 15))
+        assert "MNOK" not in tekst(omvisning._innhold(29, STANDARD, False, None, 2026, 15))
         assert 'data-klon=".omsetningsfilter label.valgbrikke:nth-of-type(2)"' in str(
-            omvisning._innhold(27, STANDARD, False, None, 2026, 15)
+            omvisning._innhold(28, STANDARD, False, None, 2026, 15)
         )
 
     def test_ikke_hver_loerdag(self):
         """Spørsmål 13 (gruppens svar kl. 22:20)."""
-        assert "lørdag" not in tekst(omvisning._innhold(28, STANDARD, True, None, 2026, 15))
+        assert "lørdag" not in tekst(omvisning._innhold(29, STANDARD, True, None, 2026, 15))
 
     @pytest.mark.parametrize("versjon", ["klient", "ekte"])
     def test_ankrene_paa_de_andre_sidene(self, request, versjon):
@@ -1115,7 +1122,7 @@ class TestPR2:
         eksempelet, og hver side har steget sitt."""
         klient = request.getfixturevalue(versjon)
         symbol = dataene(klient.get("/").data.decode("utf-8"))["aksjen"].removeprefix("/aksje/")
-        for adresse, nr in (("/boersometer", 22), ("/min-liste?vis=alle", 25), ("/folg", 27), ("/innstillinger", 29)):
+        for adresse, nr in (("/boersometer", 23), ("/min-liste?vis=alle", 26), ("/folg", 28), ("/innstillinger", 30)):
             assert steget(klient.get(adresse).data.decode("utf-8"), nr)["html"], adresse
         for adresse in ("/boersometer", "/min-liste?vis=alle", "/folg", "/innstillinger"):
             side = klient.get(adresse).data.decode("utf-8")
@@ -1140,27 +1147,27 @@ class TestGjennomgangenAvPR2:
         monkeypatch.setattr(omvisning, "KVOTE", 25)
         p = Parametre(volumfaktor=1.8)
         # Story 8.38 (AK47): «opp 3 % +» i de små rutene.
-        assert "opp 3 % +" in tekst(omvisning._innhold(23, p, True, None, 2026, 15))
-        assert "over 1,8 kan Interesse slå ut" in tekst(omvisning._innhold(24, p, True, None, 2026, 15))
+        assert "opp 3 % +" in tekst(omvisning._innhold(24, p, True, None, 2026, 15))
+        assert "over 1,8 kan Interesse slå ut" in tekst(omvisning._innhold(25, p, True, None, 2026, 15))
         assert "Høyst 17 i alt, fordi gratisversjonen av kursdataene gir 25 kall om dagen." in tekst(
-            omvisning._innhold(27, p, True, None, 2026, 15)
+            omvisning._innhold(28, p, True, None, 2026, 15)
         )
 
     def test_merket_i_steg_24_og_kravet_er_samme_celle(self):
         """BL4, ECH8, AKF6."""
-        html_ = str(omvisning._innhold(24, STANDARD, True, None, 2026, 15))
+        html_ = str(omvisning._innhold(25, STANDARD, True, None, 2026, 15))
         velger = "table.boersometertabell tbody td.tall:nth-child(3):has(.volumord)"
         assert f'data-tekst-fra="{velger}"' in html_ and f'data-krever="{velger}"' in html_
 
     def test_mine_notater_bare_fra_1056_px(self):
         """BL5: raden om panelet står bare der panelet finnes."""
-        html_ = str(omvisning._innhold(26, STANDARD, True, None, 2026, 15))
+        html_ = str(omvisning._innhold(27, STANDARD, True, None, 2026, 15))
         assert '<li class="omvisning-rad bare-bred-rad">' in html_ and "åpner og lukker panelet" in html_
 
     def test_klonen_for_omsetning_er_ikke_alle(self):
         """AKF4."""
         assert ".omsetningsfilter label.valgbrikke:nth-of-type(2)" in str(
-            omvisning._innhold(27, STANDARD, True, None, 2026, 15)
+            omvisning._innhold(28, STANDARD, True, None, 2026, 15)
         )
 
     def test_en_feilside_er_ikke_en_side_i_omvisningen(self, klient, monkeypatch):

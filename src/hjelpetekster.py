@@ -337,10 +337,14 @@ def hjelpetekster(p: Parametre = STANDARD) -> dict[str, Hjelpetekst]:
         # og resten i docs/hjelp.md, «Hva viser børsometeret?».
         # Story 8.39 (spørsmål 14): overskriften, i den første setningen, fordi
         # teksten har høyst tre setninger og vinduet 60 ord.
+        # Gjennomgangen 11.12 (T6 og BL8): «når den kan», fordi overskriften er
+        # «Børsometer» uten en bransje som telles, og «som». «samlet» og «og»
+        # er tatt ut, og «ruta» står for «en rute», så vinduet holder 60 ord.
+        # Story 8.42 (O1, gruppens svar 10.12 kl. 20:05): «Trykk», som ordlista.
         "boersometeret": Hjelpetekst(
             "Børsometer:",
-            "én rute per aksje, samlet etter bransje, og overskriften sier hvilke bransjer steg og "
-            "falt mest. Fargen er endringen, i fem trinn. Trykk på en rute for å se aksjen.",
+            "én rute per aksje etter bransje; overskriften sier hvilke bransjer som steg og falt mest, når "
+            "den kan. Fargen er endringen, i fem trinn. Trykk på ruta for å se aksjen.",
             (
                 (PRD, "#### FR-106 — Børsometeret"),
                 (BOERSOMETER, "def fargetrinn("),
@@ -946,7 +950,7 @@ def hjelpetekster(p: Parametre = STANDARD) -> dict[str, Hjelpetekst]:
             # Story 8.26 (tillegg 18, ønsket 11.11 kl. 22:09): høyst 50 ord, én ting per setning.
             # Story 8.38 (AK54, tillegget kl. 21:10, spørsmål 40, gruppens svar
             # 09.12 kl. 22:47): en aksje som ikke er målt, står i egen tekst
-            # (ikke_maalt_folg), likt med lista, siden for én aksje og steg 26.
+            # (ikke_maalt_folg), likt med lista, siden for én aksje og steg 29.
             "Lista har aksjene på Oslo Børs appen ikke følger ennå, med en bransje appen kjenner. "
             "«Mest omsatt først» ordner etter omsetningen de 3 siste månedene, ikke etter signalet. "
             # Gjennomgangen av 8.38 (AKF11, ECH14): grensen fra valg.GRENSE_MNOK.

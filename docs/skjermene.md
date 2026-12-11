@@ -2,7 +2,7 @@
 title: "Skjermene i OSE Signal"
 status: aktiv
 created: 2026-11-22
-updated: 2026-12-11T00:51
+updated: 2026-12-11T16:29
 ---
 
 # Skjermene i OSE Signal
@@ -553,7 +553,7 @@ Ikke bygget: «Ekstra, hvis tiden rekker», står som backlog i sprintstatusen. 
 
 ### 8.14 Justeringsdager i kursgrafen
 
-Ingen ny skjerm ennå: fra 8.39 har kursgrafen for Brattfjell Energi i demoen én strek nederst, mandag 17.08, og omvisningens steg 15 har raden «justeringsdag: kursen er justert den dagen». Før 8.39 var streken ikke synlig i demoen. Bildene tas samlet senere. [Spesifikasjonen](../_bmad-output/implementation-artifacts/spec-2-6-justeringsdager.md)
+Ingen ny skjerm ennå: fra 8.39 har kursgrafen for Brattfjell Energi i demoen én strek nederst, mandag 17.08, og omvisningens steg 16 har raden «justeringsdag: kursen er justert den dagen». Før 8.39 var streken ikke synlig i demoen. Bildene tas samlet senere. [Spesifikasjonen](../_bmad-output/implementation-artifacts/spec-2-6-justeringsdager.md)
 
 ### 8.15 Sortering ved klikk i kolonneraden
 
@@ -709,7 +709,7 @@ Ingen ny skjerm ennå: de små tekstene på Følg-siden, Innstillinger, demostri
 
 ### 8.39 Kursgrafen, graftittelen og Børsometeret
 
-Ingen ny skjerm ennå: de grå merkene T, B og I og navnene ved båndet og strekene i kursgrafen, tittelen «fram til» dagen ved alle knappene, steg 15 i omvisningen med én rad per merke, og overskriften og linja under på Børsometer er bygget, og bildene tas samlet senere. [Spesifikasjonen](../_bmad-output/implementation-artifacts/spec-8-39-kursgrafen.md)
+Ingen ny skjerm ennå: de grå merkene T, B og I og navnene ved båndet og strekene i kursgrafen, tittelen «fram til» dagen ved alle knappene, steg 15 og 16 i omvisningen med én rad per merke, og overskriften og linja under på Børsometer er bygget, og bildene tas samlet senere. [Spesifikasjonen](../_bmad-output/implementation-artifacts/spec-8-39-kursgrafen.md)
 
 ### 8.42 Dag for dag, U144 og ordlista
 

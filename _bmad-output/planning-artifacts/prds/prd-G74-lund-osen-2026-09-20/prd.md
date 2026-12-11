@@ -2,7 +2,7 @@
 title: "PRD — OSE Signal"
 status: aktiv
 created: 2026-09-20
-updated: 2026-12-10T22:21
+updated: 2026-12-11T16:29
 ---
 
 # PRD — OSE Signal
@@ -609,9 +609,11 @@ med de samme tallene. Den gjør ingen nye kall, og ingenting nytt lagres.
 Overskriften sier hvilke bransjer som steg og falt mest, for eksempel «Sjømat
 steg mest, energi falt mest fredag», og «i perioden» ved en periode. Appen lager
 den av snittet per bransje med faste setninger, uten KI. Bare bransjer med minst
-to aksjer med endring telles, og er alle opp eller alle ned, sier den det. Linja
+to aksjer med endring telles, og er alle opp eller alle ned, sier den det. Telles
+ingen bransje, eller står alle som telles på 0,00 %, står «Børsometer». Linja
 under sier hvor mange aksjer som ble målt, i hvor mange bransjer, med samme
-telling og samme grunner som oversikten (FR-101).
+telling og samme grunner som oversikten (FR-101). Med «Vis dagen» står grunnene
+for dagen, uten aksjene som venter, fordi kartet viser lista i dag.
 
 *Konsekvenser:*
 - Overskriften er den samme med KI av og på.
@@ -775,6 +777,10 @@ dagen. Dagen er merket, med endringen den dagen og signalet som er lagret for
 den. Startdagen for hver periode er den samme i oversikten og grafen. Regelen
 testes med faste datoer rundt helger, helligdager og nyttår (NFR-08). Har serien
 færre dager enn perioden, tegnes det som finnes, med datoene på aksen.
+Overskriften over grafen sier perioden og dagen den går fram til ved alle
+knappene, for eksempel «Kursutvikling, 3 måneder fram til» med datoen på linja
+under (U147), og linja over grafen med endringen og signalet for siste børsdag
+står ved alle knappene unntatt «Vis dagen», der kortene øverst har dagen.
 
 **Grafen tegnes på den justerte sluttkursen**, både kurslinja og MA50-linja i
 FR-202.
@@ -809,7 +815,8 @@ grafen sier det (NFR-08). Detaljene står bak «Mer om grafen».
 Navnene står ved enden av linjene. Foran snittet står et grått merke T. Under
 kursnavnet står et grått merke B, en liten rute i båndets farge og
 «Lyst bånd: vanlig sving (Bevegelse)». Ved den gule streken i volumet står et
-grått merke I og «Grense (Interesse)», og ved den mørke «Vanlig volum». Merkene er grå uten
+grått merke I, en liten strek i samme gul og «Grense (Interesse)» i brunt, og ved
+den mørke «Vanlig volum». Merkene er grå uten
 tall, fordi de forklarer linjene, ikke dagens utslag. Navnene står bare når
 linja, båndet eller streken finnes. Den smale grafen har de samme navnene og
 merkene i forklaringen under datoene.

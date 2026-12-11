@@ -405,8 +405,10 @@ class TestSiden:
         assert not any(t.endswith("1 aksjer") for t in overskrifter.values())
 
     def test_antallet_telles_fra_lista(self, klient):
-        """Demoen har 18 aksjer i 9 bransjer (story 8.35; før 15 i 8). Ville feilet med 13 bransjer
-        eller et fast antall.
+        """Kartet har 18 ruter i 9 bransjer (story 8.35; før 15 i 8), og linja
+        under teller de 17 målte i 8 bransjer (8.39). Ville feilet med 13
+        bransjer eller et fast antall. Rettet 2026-12-11 (gjennomgangen av
+        8.39, BL12): første linje sa «Demoen har 18 aksjer i 9 bransjer».
 
         Lagt til 2026-12-10 (story 8.39, svaret 07.12 kl. 00:50 og spørsmål 6 og
         12): basen her har Matfjord Merkevarer uten kurser, alene i Konsum, og

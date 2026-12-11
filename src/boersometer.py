@@ -46,7 +46,7 @@ from markedsoversikt import (
     periodeendring,
 )
 from signalberegning import STANDARD, Parametre
-from tallformat import avrundet, dato, tall, ukedag
+from tallformat import avrundet, dato, med_og, tall, ukedag
 from tilstand import MED_SIGNAL
 from vurderingsdata import Grunn, Vurdering
 
@@ -358,14 +358,10 @@ def bygg_boersometer(ruter: list[Rute]) -> list[Bransje]:
     return [Bransje(navn=navn, ruter=tuple(grupper[navn])) for navn in rekkefoelge]
 
 
-# Story 8.39: overskriften når ingen bransje telles, som før.
-BOERSOMETER = "Børsometer"
-
-
-def _navnene(navn: list[str]) -> str:
-    """«sjømat», «sjømat og kraft» eller «energi, sjømat og kraft»."""
-    smaa = [n.lower() for n in navn]
-    return smaa[0] if len(smaa) == 1 else f"{', '.join(smaa[:-1])} og {smaa[-1]}"
+# Story 8.39: overskriften når ingen bransje telles, som før. Gjennomgangen
+# 11.12 (ECH9): eget navn, fordi BOERSOMETER i app.py er sidenavnet og i
+# hjelpetekster.py stien. Malen får den fra app.py (uten_setning).
+UTEN_SETNING = "Børsometer"
 
 
 def overskriften(bransjer: list[Bransje], dag: date, periode: bool = False) -> str:
@@ -374,7 +370,8 @@ def overskriften(bransjer: list[Bransje], dag: date, periode: bool = False) -> s
     per bransje med faste setninger, uten KI: «Sjømat steg mest, energi falt
     mest fredag», og «i perioden» for en periode. Bare bransjer med minst
     MINST_I_BRANSJEN aksjer med endring telles, som i KI-teksten (dagene.py).
-    Er alle opp eller alle ned, sier den det. «Steg» og «falt» følger snittet
+    Er alle opp eller alle ned, sier den det, med «Alle bransjene med minst to
+    aksjer» (gjennomgangen 11.12, T4). «Steg» og «falt» følger snittet
     slik det vises (regel 21), så 0,00 % er verken opp eller ned, og bransjer
     med likt snitt slik det vises nevnes begge. Uten en bransje som telles,
     eller når ingen steg eller falt, står «Børsometer» som før."""
@@ -383,21 +380,24 @@ def overskriften(bransjer: list[Bransje], dag: date, periode: bool = False) -> s
     opp = [b for b in tellende if vist[b.navn] > 0]
     ned = [b for b in tellende if vist[b.navn] < 0]
     if not opp and not ned:
-        return BOERSOMETER
+        return UTEN_SETNING
     naar = "i perioden" if periode else ukedag(dag)
 
     def mest(gruppe: list[Bransje], stoerst: bool) -> str:
         topp = (max if stoerst else min)(gruppe, key=lambda b: b.snitt)
-        return _navnene([b.navn for b in gruppe if vist[b.navn] == vist[topp.navn]])
+        # Gjennomgangen 11.12 (BL14, ECH9): navnene bindes som ellers i appen.
+        return med_og([b.navn.lower() for b in gruppe if vist[b.navn] == vist[topp.navn]])
 
     if len(tellende) == 1:
         setning = f"{mest(tellende, True)} {'steg' if opp else 'falt'} {naar}"
     elif opp and ned:
         setning = f"{mest(opp, True)} steg mest, {mest(ned, False)} falt mest {naar}"
+    # Gjennomgangen 11.12 (T4, gruppens svar kl. 12:15): «med minst to
+    # aksjer», så setningen ikke sier noe om en bransje med én aksje i kartet.
     elif len(opp) == len(tellende):
-        setning = f"Alle bransjene steg {naar}, {mest(opp, True)} mest"
+        setning = f"Alle bransjene med minst to aksjer steg {naar}, {mest(opp, True)} mest"
     elif len(ned) == len(tellende):
-        setning = f"Alle bransjene falt {naar}, {mest(ned, False)} mest"
+        setning = f"Alle bransjene med minst to aksjer falt {naar}, {mest(ned, False)} mest"
     elif opp:
         setning = f"{mest(opp, True)} steg mest {naar}"
     else:

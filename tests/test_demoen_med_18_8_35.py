@@ -180,6 +180,9 @@ class TestKurseneOgIndeksen:
                 # justerte, så avtrykket viser at alt annet er som før.
                 slutt = r.slutt
                 if aksje.symbol == demo.JUSTERT_I_DEMOEN and r.dato < demo.JUSTERINGSDAG:
+                    # Gjennomgangen av 8.39 (ECH7, TH18): sluttkursen er den
+                    # justerte med JUSTERING lagt til, ikke hvilken som helst.
+                    assert r.slutt == round(r.justert_slutt * (1 + demo.JUSTERING), 2), r
                     slutt = r.justert_slutt
                 h.update(f"{aksje.symbol};{r.dato};{slutt!r};{r.justert_slutt!r};{r.volum}\n".encode())
         assert h.hexdigest() == SERIENE_FOER
