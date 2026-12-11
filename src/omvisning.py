@@ -793,6 +793,9 @@ def _innhold(
         # per merke i kursgrafen, tegnet med klassene fra grafen (grafmerke).
         # Raden for justeringsdagen står bare når grafen har en strek
         # (spørsmål 2), og ordet «utbytte» står ikke (spørsmål 1, FR-407).
+        # Gjennomgangen 11.12 (ECH5): radene for T, B, I og den mørke streken
+        # har krever, som raden for justeringsdagen, så steget ikke forklarer
+        # en linje grafen ikke har (kort serie eller median 0).
         vindu = tall(p.ma_vindu, "heltall")
         dager = tall(p.volum_vindu, "heltall")
         return Markup("").join(
@@ -803,16 +806,23 @@ def _innhold(
                     rad(
                         Markup("{} {}").format(brikke("T", None), grafmerke("snitt")),
                         f"Trend: snittet siste {vindu} dager. Kursen langt over eller under gir utslag",
+                        krever="svg.graf polyline.ma50linje",
                     ),
                     rad(
                         Markup("{} {}").format(brikke("B", None), grafmerke("baand")),
                         "Bevegelse: lyst bånd, vanlig sving. Kursen utenfor båndet gir utslag",
+                        krever="svg.graf polygon.baand",
                     ),
                     rad(
                         Markup("{} {}").format(brikke("I", None), grafmerke("grense")),
                         "Interesse: gul strek i volumet. Søyle over streken gir utslag",
+                        krever="svg.graf polyline.grensestrek",
                     ),
-                    rad(grafmerke("median"), f"Mørk strek: vanlig volum de {dager} børsdagene før"),
+                    rad(
+                        grafmerke("median"),
+                        f"Mørk strek: vanlig volum de {dager} børsdagene før",
+                        krever="svg.graf polyline.medianstrek",
+                    ),
                     rad(
                         grafmerke("positiv"),
                         f"positiv: en dag som skilte seg ut, {p.terskel} eller {ANTALL_SJEKKER} av {ANTALL_SJEKKER}",
