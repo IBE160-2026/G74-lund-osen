@@ -8,8 +8,9 @@
 {% from "_ki_oppsett.html" import ki_oppsett with context -%}
 {#- Story 8.39: det grå merket T, B eller I i kursgrafen, uten tall, med samme
     farger som den grå brikken i omvisningen (stil.css). y er grunnlinja til
-    navnet etter merket. #}
-{% macro grafmerke(bokstav, x, y) %}<g class="grafmerke"><rect class="grafmerke-ramme" x="{{ "%.1f"|format(x) }}" y="{{ "%.1f"|format(y - 11) }}" width="14" height="14" rx="3"></rect><text class="grafmerke-bokstav" text-anchor="middle" x="{{ "%.1f"|format(x + 7) }}" y="{{ "%.1f"|format(y) }}">{{ bokstav }}</text></g>{% endmacro %}
+    navnet etter merket. Gjennomgangen av 8.39 (ECH8): målene m kommer fra
+    graf.py (Navnemaal), ikke skrevet inn her. #}
+{% macro grafmerke(bokstav, x, y, m) %}<g class="grafmerke"><rect class="grafmerke-ramme" x="{{ "%.1f"|format(x) }}" y="{{ "%.1f"|format(y - m.merketopp) }}" width="{{ m.merke }}" height="{{ m.merke }}" rx="3"></rect><text class="grafmerke-bokstav" text-anchor="middle" x="{{ "%.1f"|format(x + m.merke / 2) }}" y="{{ "%.1f"|format(y) }}">{{ bokstav }}</text></g>{% endmacro %}
 {% block tittel %}{{ detalj.aksje.navn }} — OSE Signal{% endblock %}
 {#- Story 8.0d, PR 3: tidspunktet står bare i stripa, med «?» ved siden av
     (ECH8 i PR 2). #}
@@ -284,8 +285,8 @@
             justeringsdag grafen har. #}
         {% for d, x in g.justeringsdager %}<line class="justeringsdag" x1="{{ "%.1f"|format(x) }}" y1="{{ g.bunn - 10 }}" x2="{{ "%.1f"|format(x) }}" y2="{{ g.bunn }}"></line>{% endfor %}
         {% if g.kursnavn %}<text class="linjenavn kurs" x="{{ "%.1f"|format(g.kursnavn.x) }}" y="{{ "%.1f"|format(g.kursnavn.y) }}">{{ linjenavn.kurs }}</text>{% endif %}
-        {% if g.baandnavn %}{{ grafmerke("B", g.baandnavn.x, g.baandnavn.y) }}<rect class="baand" x="{{ "%.1f"|format(g.baandnavn.x + 18) }}" y="{{ "%.1f"|format(g.baandnavn.y - 9) }}" width="10" height="10"></rect><text class="linjenavn baandnavn" x="{{ "%.1f"|format(g.baandnavn.x + 32) }}" y="{{ "%.1f"|format(g.baandnavn.y) }}">{{ linjenavn.baand }}</text><text class="linjenavn baandnavn" x="{{ "%.1f"|format(g.baandnavn.x + 32) }}" y="{{ "%.1f"|format(g.baandnavn.y + 16) }}">{{ linjenavn.baand2 }}</text>{% endif %}
-        {% if g.snittnavn %}{{ grafmerke("T", g.snittnavn.x, g.snittnavn.y) }}<text class="linjenavn snitt" x="{{ "%.1f"|format(g.snittnavn.x + 18) }}" y="{{ "%.1f"|format(g.snittnavn.y) }}">{{ linjenavn.snitt }}</text>{% endif %}
+        {% if g.baandnavn %}{{ grafmerke("B", g.baandnavn.x, g.baandnavn.y, g.maal) }}<rect class="baand" x="{{ "%.1f"|format(g.baandnavn.x + g.maal.etter_merket) }}" y="{{ "%.1f"|format(g.baandnavn.y - g.maal.over - g.maal.rute / 2) }}" width="{{ g.maal.rute }}" height="{{ g.maal.rute }}"></rect><text class="linjenavn baandnavn" x="{{ "%.1f"|format(g.baandnavn.x + g.maal.etter_ruta) }}" y="{{ "%.1f"|format(g.baandnavn.y) }}">{{ linjenavn.baand }}</text><text class="linjenavn baandnavn" x="{{ "%.1f"|format(g.baandnavn.x + g.maal.etter_ruta) }}" y="{{ "%.1f"|format(g.baandnavn.y + g.maal.linje) }}">{{ linjenavn.baand2 }}</text>{% endif %}
+        {% if g.snittnavn %}{{ grafmerke("T", g.snittnavn.x, g.snittnavn.y, g.maal) }}<text class="linjenavn snitt" x="{{ "%.1f"|format(g.snittnavn.x + g.maal.etter_merket) }}" y="{{ "%.1f"|format(g.snittnavn.y) }}">{{ linjenavn.snitt }}</text>{% endif %}
         {% if g.indeksnavn %}<text class="linjenavn indeks" x="{{ "%.1f"|format(g.indeksnavn.x) }}" y="{{ "%.1f"|format(g.indeksnavn.y) }}">{{ linjenavn.indeks }}</text>{% endif %}
         {#- Story 8.2c: på smal skjerm står navnene under datoene, hvert
             med et stykke av linja det hører til. Story 8.39: B med en rute i
@@ -294,10 +295,10 @@
             arver båndets dekkevne og mister den hvite kanten fra regelen for
             .baand. #}
         {% for f in g.forklaring %}
-          {% if f.klasse == "baand" %}<rect class="baand" x="{{ g.venstre + 5 }}" y="{{ f.y - 9 }}" width="10" height="10"></rect>
-          {%- elif f.klasse in linjeklasse %}<line class="{{ linjeklasse[f.klasse] }}" x1="{{ g.venstre }}" y1="{{ f.y - 4 }}" x2="{{ g.venstre + 20 }}" y2="{{ f.y - 4 }}"></line>{% endif %}
-          {% if f.klasse in grafmerkene %}{{ grafmerke(grafmerkene[f.klasse], g.venstre + 26, f.y) }}{% endif %}
-          <text class="linjenavn {{ 'baandnavn' if f.klasse in ('baand', 'baand2') else f.klasse }}" x="{{ g.venstre + (44 if f.klasse in grafmerkene or f.klasse == 'baand2' else 26) }}" y="{{ f.y }}">{{ linjenavn[f.klasse] }}</text>
+          {% if f.klasse == "baand" %}<rect class="baand" x="{{ g.venstre + (g.maal.strek - g.maal.rute) // 2 }}" y="{{ f.y - g.maal.over - g.maal.rute // 2 }}" width="{{ g.maal.rute }}" height="{{ g.maal.rute }}"></rect>
+          {%- elif f.klasse in linjeklasse %}<line class="{{ linjeklasse[f.klasse] }}" x1="{{ g.venstre }}" y1="{{ f.y - g.maal.over }}" x2="{{ g.venstre + g.maal.strek }}" y2="{{ f.y - g.maal.over }}"></line>{% endif %}
+          {% if f.klasse in grafmerkene %}{{ grafmerke(grafmerkene[f.klasse], g.venstre + g.maal.etter_streken, f.y, g.maal) }}{% endif %}
+          <text class="linjenavn {{ 'baandnavn' if f.klasse in ('baand', 'baand2') else f.klasse }}" x="{{ g.venstre + g.maal.etter_streken + (g.maal.etter_merket if f.klasse in grafmerkene or f.klasse == 'baand2' else 0) }}" y="{{ f.y }}">{{ linjenavn[f.klasse] }}</text>
         {% endfor %}
         {#- Story 8.20a (del C, gruppens svar 07.11 kl. 10:33, U92): lappen
             med verdiene ved musepekeren, i appens stil som i skissen, med CSS
@@ -316,7 +317,7 @@
               Gruppens svar 11.12 kl. 11:30: en liten gul strek foran «Grense
               (Interesse)», i samme gul som streken i volumet (klassen
               grensestrek), slik B-raden har en rute i båndets farge. #}
-          {% if g.grensenavn %}{{ grafmerke("I", g.grensenavn.x, g.grensenavn.y) }}<line class="grensestrek" x1="{{ "%.1f"|format(g.grensenavn.x + 18) }}" y1="{{ "%.1f"|format(g.grensenavn.y - 4) }}" x2="{{ "%.1f"|format(g.grensenavn.x + 28) }}" y2="{{ "%.1f"|format(g.grensenavn.y - 4) }}"></line><text class="linjenavn grense" x="{{ "%.1f"|format(g.grensenavn.x + 32) }}" y="{{ "%.1f"|format(g.grensenavn.y) }}">{{ linjenavn.grense }}</text>{% endif %}
+          {% if g.grensenavn %}{{ grafmerke("I", g.grensenavn.x, g.grensenavn.y, g.maal) }}<line class="grensestrek" x1="{{ "%.1f"|format(g.grensenavn.x + g.maal.etter_merket) }}" y1="{{ "%.1f"|format(g.grensenavn.y - g.maal.over) }}" x2="{{ "%.1f"|format(g.grensenavn.x + g.maal.etter_merket + g.maal.rute) }}" y2="{{ "%.1f"|format(g.grensenavn.y - g.maal.over) }}"></line><text class="linjenavn grense" x="{{ "%.1f"|format(g.grensenavn.x + g.maal.etter_ruta) }}" y="{{ "%.1f"|format(g.grensenavn.y) }}">{{ linjenavn.grense }}</text>{% endif %}
           {% if g.mediannavn %}<text class="linjenavn median" x="{{ "%.1f"|format(g.mediannavn.x) }}" y="{{ "%.1f"|format(g.mediannavn.y) }}">{{ linjenavn.median }}</text>{% endif %}
         </g>
         {% endif %}

@@ -42,9 +42,12 @@ HOYDE = 260
 # aldri dekker toppen av kurslinja. Tegneflaten begynner derfor ved 26, ikke 12.
 MARG_Y = 26
 # Story 8.2b, b (U41, U47): feltene rundt tegneflaten. VENSTRE har plass til
-# tallene ved rutenettet («2 000» i 12 px), HOEYRE til det lengste navnet,
-# «50-dagers snitt (sjekk 1)», og BUNN til datoene og maanedsnavnene. MARG_X
-# paa 8 px til begge sider er borte.
+# tallene ved rutenettet («2 000» i 12 px), HOEYRE til navnene, og BUNN til
+# datoene og maanedsnavnene. MARG_X paa 8 px til begge sider er borte.
+# Gjennomgangen av 8.39 (BL12, ECH8, AKF9): de lengste navnene er T foran
+# «50-dagers snitt (Trend)» og B med ruta foran «Lyst bånd: vanlig sving».
+# Anslaget med TEGNBREDDE gir mer enn feltet, saa det er maalingen i
+# nettleseren (test_kursgrafen_8_39_nettleser.py, AK7) som verner plassen.
 VENSTRE = 44
 HOEYRE = 170
 BUNN = 22
@@ -131,6 +134,28 @@ class Maanedsmerke:
 # hoeyeste linja faar navnet over seg og den laveste under, og under denne
 # avstanden skyves de fra hverandre, saa de ikke ligger oppaa hverandre.
 NAVNEAVSTAND = 16
+
+
+@dataclass(frozen=True)
+class Navnemaal:
+    """Gjennomgangen av 8.39 (ECH8, BL13, TH19): avstandene malen tegner
+    navnene, merkene og ruta med, regnet av konstantene over, saa malen og
+    plassregningen ikke kan skli fra hverandre. over er hvor langt over
+    grunnlinja midten av teksten i 12 px staar, og strek lengden paa stykket
+    av linja foran et navn i forklaringen paa smal skjerm."""
+
+    merke: int = MERKEBREDDE
+    merketopp: int = MERKEBREDDE - 3
+    rute: int = RUTEBREDDE
+    etter_merket: int = MERKEBREDDE + MERKELUFT
+    etter_ruta: int = MERKEBREDDE + MERKELUFT + RUTEBREDDE + MERKELUFT
+    linje: int = NAVNEAVSTAND
+    over: int = 4
+    strek: int = 20
+    etter_streken: int = 26
+
+
+NAVNEMAAL = Navnemaal()
 
 
 @dataclass(frozen=True)
@@ -290,6 +315,11 @@ class Graf:
     @property
     def har_indeks(self) -> bool:
         return bool(self.indekslinje)
+
+    @property
+    def maal(self) -> Navnemaal:
+        """Avstandene til navnene og merkene, til malen."""
+        return NAVNEMAAL
 
 
 def indeksverdier(punkter: tuple[Punkt, ...], indeks: dict[date, float] | None) -> dict[date, float]:
