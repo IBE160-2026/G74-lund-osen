@@ -1,0 +1,9 @@
+{#- Story 8.42, tillegg B (gruppens svar 11.12 kl. 17:33): den grå kildelinja
+    under overskriften, lik på alle sidene, med ukedag som på Børsometer etter
+    8.39: «Oslo Børs · torsdag 10.12 · 18 aksjer». «Demo Børs» i demoen
+    (svar 1 i 8.0e). tillegg er det som står etter dagen, som antallet aksjer;
+    aksjesiden gjelder én aksje og har ingen. Importeres «with context», så
+    eksempeltall er med. -#}
+{% macro kildelinje(dag, tillegg="") -%}
+<p class="meta">{{ "Demo Børs" if eksempeltall else "Oslo Børs" }} · {{ dag|ukedag }} {{ dag|dato }}{% if tillegg %} · {{ tillegg }}{% endif %}</p>
+{%- endmacro %}

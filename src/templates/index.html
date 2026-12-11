@@ -1,5 +1,6 @@
 {% extends "_ramme.html" %}
 {% from "_hjelp.html" import hjelpeknapp, hjelpevindu with context -%}
+{% from "_kildelinje.html" import kildelinje with context -%}
 {% from "_bransjer.html" import bransjesymbol -%}
 {% from "_brikker.html" import brikker, ettertid, retningspille, styrke, verdibrikke -%}
 {% from "_perioder.html" import periodevalg with context -%}
@@ -266,7 +267,8 @@
         {#- Story 8.38 (AK12, U134, spørsmål 26): hva appen gjør, rett under
             overskriften, uten nye ord. #}
         <p class="innledning hva-appen-gjoer">OSE Signal er et regelbasert signal for aksjer på {{ boers }}: {{ antall_sjekker }} faste sjekker måler kurs og volum mot aksjens egen historikk.</p>
-        <p class="meta">{{ boers }} · {{ dato|dato }} · {{ antall_maalt }} {{ "aksje" if antall_maalt == 1 else "aksjer" }}</p>
+        {#- Story 8.42, tillegg B: kildelinja med ukedag, fra makroen. #}
+        {{ kildelinje(dato, antall_maalt ~ (" aksje" if antall_maalt == 1 else " aksjer")) }}
         {%- if tallforklaring %}
         <p class="meta tallforklaring">{{ tallforklaring }}</p>
         {%- endif %}

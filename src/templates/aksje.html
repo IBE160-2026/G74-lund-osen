@@ -1,5 +1,6 @@
 {% extends "_ramme.html" %}
 {% from "_hjelp.html" import hjelpeknapp, hjelpevindu with context -%}
+{% from "_kildelinje.html" import kildelinje with context -%}
 {% from "_bransjer.html" import bransjesymbol -%}
 {% from "_brikker.html" import brikker, ettertid, retningspille, styrke -%}
 {% from "_grensen_bakover.html" import grensen_bakover with context -%}
@@ -61,7 +62,8 @@
     <p class="utenfor-linje"><span class="utenformerke" title="{{ utenfor[detalj.aksje.symbol] }}">Utenfor målingen</span> {{ utenfor[detalj.aksje.symbol] }}</p>
   {% endif %}
   {#- Svar 18: børsen og datoen, «Demo Børs» i demoen. #}
-  <p class="meta">{{ "Demo Børs" if eksempeltall else "Oslo Børs" }} · {{ detalj.dato|dato }}</p>
+  {#- Story 8.42, tillegg B: med ukedag, fra makroen. #}
+  {{ kildelinje(detalj.dato) }}
   {#- Story 2.17 (gruppens svar 14.11 kl. 05:41-05:49): en dag med signalet
       regnet i ettertid sier det under datoen. #}
   {% if detalj.ettertid %}<p class="ettertid-linje" role="note">{{ ettertid(true) }} Signalet for {{ detalj.dato|ukedag }} {{ detalj.dato|dato }} er regnet i ettertid av kursene til og med dagen, fordi dagen ikke har en vurdering fra kvelden.</p>{% endif %}

@@ -1,5 +1,6 @@
 {% extends "_ramme.html" %}
 {% from "_hjelp.html" import hjelpeknapp, hjelpevindu with context -%}
+{% from "_kildelinje.html" import kildelinje with context -%}
 {% from "_bransjer.html" import bransjesymbol -%}
 {% from "_perioder.html" import periodevalg with context -%}
 {% from "_brikker.html" import ettertid, med_merker, styrke -%}
@@ -31,7 +32,8 @@
       bare sier noe om den da. #}
   <h1 class="overskrift{% if overskrift and overskrift != uten_setning %} setning{% endif %}">{{ overskrift or uten_setning }} {{ hjelpeknapp("hjelp-boersometer", "Hjelp: børsometeret") }}</h1>
   {% if bransjer %}
-    <p class="meta">{{ "Demo Børs" if eksempeltall else "Oslo Børs" }} · {{ dagen|ukedag }} {{ dagen|dato }} · {{ antall_ord(antall_aksjer, "aksje", "aksjer") }} i {{ antall_ord(antall_bransjer, "bransje", "bransjer") }}</p>
+    {#- Story 8.42, tillegg B: fra makroen, som de andre sidene. #}
+    {{ kildelinje(dagen, antall_ord(antall_aksjer, "aksje", "aksjer") ~ " i " ~ antall_ord(antall_bransjer, "bransje", "bransjer")) }}
     {%- if tallforklaring %}
     <p class="meta tallforklaring">{{ tallforklaring }}</p>
     {%- endif %}
