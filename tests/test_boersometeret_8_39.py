@@ -47,17 +47,21 @@ class TestAK16Setningene:
         assert boersometer.overskriften(b, FREDAG, periode=True) == "Sjømat steg mest, energi falt mest i perioden"
 
     def test_alle_opp_og_alle_ned(self):
-        """Spørsmål 5: er alle opp eller alle ned, sier den det."""
+        """Spørsmål 5: er alle opp eller alle ned, sier den det. Lagt til
+        2026-12-11 (gjennomgangen, T4, gruppens svar kl. 12:15): «Alle
+        bransjene med minst to aksjer»."""
         opp = [_b("Energi", 1.0, 1.2), _b("Sjømat", 2.0, 3.0)]
-        assert boersometer.overskriften(opp, FREDAG) == "Alle bransjene steg fredag, sjømat mest"
+        assert boersometer.overskriften(opp, FREDAG) == "Alle bransjene med minst to aksjer steg fredag, sjømat mest"
         ned = [_b("Energi", -1.0, -3.0), _b("Sjømat", -1.0, -0.4)]
-        assert boersometer.overskriften(ned, FREDAG) == "Alle bransjene falt fredag, energi mest"
+        assert boersometer.overskriften(ned, FREDAG) == "Alle bransjene med minst to aksjer falt fredag, energi mest"
 
     def test_bransjer_med_en_aksje_telles_ikke(self):
         """Ville feilet hvis en bransje med bare én aksje, eller bare én med
-        endring, ble telt (MINST_I_BRANSJEN, som KI-teksten)."""
+        endring, ble telt (MINST_I_BRANSJEN, som KI-teksten). Lagt til
+        2026-12-11 (T4): setningen sier at den gjelder bransjene med minst to
+        aksjer, så Energi og Kraft ned står ikke i strid med den."""
         b = [_b("Energi", -5.0), _b("Kraft", -4.0, None), _b("Sjømat", 1.0, 3.0), _b("Finans", 0.5, 0.7)]
-        assert boersometer.overskriften(b, FREDAG) == "Alle bransjene steg fredag, sjømat mest"
+        assert boersometer.overskriften(b, FREDAG) == "Alle bransjene med minst to aksjer steg fredag, sjømat mest"
 
     def test_ingen_bransje_med_to_aksjer(self):
         """Spørsmål 5: uten en bransje som telles, står «Børsometer» som før."""

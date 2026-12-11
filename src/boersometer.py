@@ -374,7 +374,8 @@ def overskriften(bransjer: list[Bransje], dag: date, periode: bool = False) -> s
     per bransje med faste setninger, uten KI: «Sjømat steg mest, energi falt
     mest fredag», og «i perioden» for en periode. Bare bransjer med minst
     MINST_I_BRANSJEN aksjer med endring telles, som i KI-teksten (dagene.py).
-    Er alle opp eller alle ned, sier den det. «Steg» og «falt» følger snittet
+    Er alle opp eller alle ned, sier den det, med «Alle bransjene med minst to
+    aksjer» (gjennomgangen 11.12, T4). «Steg» og «falt» følger snittet
     slik det vises (regel 21), så 0,00 % er verken opp eller ned, og bransjer
     med likt snitt slik det vises nevnes begge. Uten en bransje som telles,
     eller når ingen steg eller falt, står «Børsometer» som før."""
@@ -394,10 +395,12 @@ def overskriften(bransjer: list[Bransje], dag: date, periode: bool = False) -> s
         setning = f"{mest(tellende, True)} {'steg' if opp else 'falt'} {naar}"
     elif opp and ned:
         setning = f"{mest(opp, True)} steg mest, {mest(ned, False)} falt mest {naar}"
+    # Gjennomgangen 11.12 (T4, gruppens svar kl. 12:15): «med minst to
+    # aksjer», så setningen ikke sier noe om en bransje med én aksje i kartet.
     elif len(opp) == len(tellende):
-        setning = f"Alle bransjene steg {naar}, {mest(opp, True)} mest"
+        setning = f"Alle bransjene med minst to aksjer steg {naar}, {mest(opp, True)} mest"
     elif len(ned) == len(tellende):
-        setning = f"Alle bransjene falt {naar}, {mest(ned, False)} mest"
+        setning = f"Alle bransjene med minst to aksjer falt {naar}, {mest(ned, False)} mest"
     elif opp:
         setning = f"{mest(opp, True)} steg mest {naar}"
     else:

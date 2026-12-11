@@ -2585,13 +2585,14 @@ BILDENE_PAA_MOBIL = (
 # Story 8.39, Børsometer: regnet ut på nytt 10.12, uten nye bilder. Var 119f032f..., 8562aa1f..., 1fb9b998..., 5119302b..., 511223b5..., 3ad0362d..., ef068ded... og 38ec6aab....
 # Story 8.39, hjelpen ved grafen uten setningen om T, B og I: regnet ut på nytt 10.12, uten nye bilder. Var e08c49ef..., bc923fcd..., b77f5e3f..., 666b7831..., 3b8883ff..., 2ab786c3... og aae988f7....
 # Story 8.39, B-navnet og den gule streken foran «Grense (Interesse)» (T2 og svaret kl. 11:30): regnet ut på nytt 11.12, uten nye bilder. Var 1c37414d..., 3cadcc08..., d9cb4f08..., 118286a2..., c713be0a..., c3c61d33..., c4682330... og f364e551....
+# Story 8.39, «Alle bransjene med minst to aksjer» (T4): regnet ut på nytt 11.12, uten nye bilder. Var 247d01a0....
 AVTRYKK_BAK_DE_NYE_BILDENE = {
     "docs/appen/folg-en-aksje-demo.png": "b418fa5952296c42319be997e7b2c1fce0f809103616ea4c93401749e9e22313",
     TOPPEN_AV_OVERSIKTEN: "01b020340dbe3194794d8b793bd747e29967c327766b75649dc61d85fa95ca52",
-    "docs/appen/boersometeret-demo.png": "247d01a09e9b38697a3d975fd0ee8e99272261aafa183a13315476304dc58211",
+    "docs/appen/boersometeret-demo.png": "349bee829d12aea31c46116f69ed73def2dd34f07ccaa0ea595596833b9d9527",
     "docs/appen/min-liste-demo.png": "2b12e8b0e59b8bba5c0fb0ca6ac819a216b62f2d74e97043993775f02ff01b57",
     "docs/appen/mobil/oversikten-390-demo.png": "01b020340dbe3194794d8b793bd747e29967c327766b75649dc61d85fa95ca52",
-    "docs/appen/mobil/boersometeret-390-demo.png": "247d01a09e9b38697a3d975fd0ee8e99272261aafa183a13315476304dc58211",
+    "docs/appen/mobil/boersometeret-390-demo.png": "349bee829d12aea31c46116f69ed73def2dd34f07ccaa0ea595596833b9d9527",
     "docs/appen/din-egen-liste-demo.png": "2b12e8b0e59b8bba5c0fb0ca6ac819a216b62f2d74e97043993775f02ff01b57",
     "docs/appen/investorsiden-brfe-demo.png": "60b3e50f78621fb40cb2c6eeed8617a778fb2c2a61e90fc68f2a25a437e7a8fe",
     "docs/appen/mobil/investorsiden-brfe-390-demo.png": "60b3e50f78621fb40cb2c6eeed8617a778fb2c2a61e90fc68f2a25a437e7a8fe",
