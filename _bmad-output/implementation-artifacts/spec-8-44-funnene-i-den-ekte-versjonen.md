@@ -2,7 +2,7 @@
 title: 'Story 8.44: Funnene i den ekte versjonen 11.12'
 type: 'feature'
 created: '2026-12-11'
-updated: '2026-12-11T20:22'
+updated: '2026-12-11T20:32'
 status: 'draft'
 route: 'dispatch'
 baseline_commit: '749c8778'
@@ -657,6 +657,21 @@ spesifikasjonens, og alle nye tekster står i «Til gruppen før flettingen».
   skrives der den står, uten Rettet-linje. README-en endres ikke. En test
   finner setningen under overskriften.
 
+- **AK32 Lenke til siste børsdag i demoen (gruppens svar kl. 20:33, rådet
+  anbefalte det).** I demoen står setningen «Ingen KI-tekst for denne dagen:
+  demoen har KI-tekst bare for siste børsdag.» (`GRUNNER[INGEN_I_DEMOEN]`,
+  `ki_visning.py` 91, satt i `app.py` 2689) i «Signalet forklart». Rett etter
+  den kommer lenken «Se KI-teksten for ‹ukedag dato› ›». Den åpner samme aksje
+  på siste børsdag. Appen regner datoen med de samme funksjonene som
+  ellers (`ukedag` og `dato` i `tallformat.py`), i samme form som kildelinja
+  med ukedag fra 8.42. Lenken står bare i demoen, og setningen endres ikke.
+  Testen skrives først og feiler før koden. Den finner lenken med riktig dato
+  og adresse i demoen på en eldre dag, og at lenken ikke står i den ekte
+  versjonen eller på siste børsdag. Den eldre testen i
+  `tests/test_funnene_8_2b.py` 242 sjekker hele `<p class="uten">` og må
+  kanskje endres. Hvis den gjør det, føres det under «Eldre tester som må
+  endres».
+
 ## Tekstene som endres
 
 Alle nye tekster er **forslag** og står i «Til gruppen før flettingen» (spørsmålet
@@ -1096,3 +1111,5 @@ regelen 08.12 kl. 21:43. Ingen er høye.
 *Lagt til 2026-12-11 (gruppens svar kl. 20:20):* spørsmål 18 er besvart med forslaget, med merker på 18 px. Spørsmål 8 og AK11 er besvart med «ingen setning og ingen kode», og en morgensjekk på PC-en er videre arbeid. Det erstatter svarene kl. 18:40 og 18:52.
 
 *Lagt til 2026-12-11 (gruppens svar kl. 20:35):* spørsmål 21 er besvart. AK30 faller bort, og AK31 (én setning i `docs/hjelp.md` om ZIP-kopien) er lagt til. Demosjekken (AK26–AK29) står, og spørsmål 20 venter.
+
+*Lagt til 2026-12-11 (gruppens svar kl. 20:33, rådet anbefalte det):* AK32 er lenken til siste børsdag etter setningen om KI-tekst i demoen. Den gjelder bare demoen, og testen skrives først.
