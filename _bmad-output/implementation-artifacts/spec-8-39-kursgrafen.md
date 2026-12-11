@@ -2,7 +2,7 @@
 title: 'Story 8.39: Kursgrafen, graftittelen og Børsometeret'
 type: 'feature'
 created: '2026-12-10'
-updated: '2026-12-11T12:18'
+updated: '2026-12-11T13:10'
 status: 'draft'
 route: 'dispatch'
 baseline_commit: '13408622'
@@ -872,6 +872,88 @@ utbytte og 2.15 er ført som videre arbeid i 8.39 med én linje i
 (`1a752995`) fant. Raden i ux-loggen fra 12.10 om 15 og 16 kall har en datert
 linje om at den er løst. `prd.md`, FR-407 og testene er ikke endret.
 
+*Merknad 2026-12-11 (AKF10, regel 8):* `c7ad4965` har to saker fra beskjeden
+kl. 21:30 (U og 2.15 som videre arbeid, og raden 12.10), og `d46764c5` har 8.39
+i `epics.md` og sprintstatusen, tallene i skjermene og vurderingsmatrisen og
+avsnittet for 2.6. Historikken skrives ikke om (regel 7). Rettingene under er
+delt i én sak per commit.
+
+### Rettingene 11.12 etter gjennomgangen
+
+Bygget 11.12 kl. 12:14–13:10 (`git log`) på grenen, etter at `origin/main`
+var hentet inn med merge (`ea4693a8`). Svarene står ved spørsmålene og under
+«Gjennomgangen 11.12 og gruppens svar». Commitene, i rekkefølge:
+
+| Commit | Sak |
+|---|---|
+| `048060dc` | Svarene kl. 22:35, 11:30 og 12:15 ved hvert spørsmål og T1–T7 |
+| `95acdede` | `epics.md` og sprintstatusen: spørsmål 19 er besvart, spørsmål 20 venter (AKF2) |
+| `22a1a2d3` | T1: steg 15 målt ved 390 px, og spørsmål 20 |
+| `75ea338c` | `updated` i `docs/hjelp.md` (AKF5) |
+| `a02f0d98` | Testene for rettingene, skrevet og kjørt før rettingene |
+| `19d1d2b9` | Gul strek foran «Grense (Interesse)» (svaret kl. 11:30) og `baandnavn` (T2) |
+| `c0d3fe6a` | «Alle bransjene med minst to aksjer …» (T4) |
+| `ae635d7c` | Grunnene med «Vis dagen» på Børsometer, FR-106 og hjelpen (T5) |
+| `c0839f48` | `UTEN_SETNING` og `med_og` (ECH9, BL14) |
+| `913e44f4` | Steg 22, h1 med klassen `setning`, hjelpen bak «?», FR-106 og hjelpen ved 0,00 % (T6, BL8, BL9) |
+| `a0cb0d10` | Merkebokstaven og datoen i lappen i 12 px (T7, TH7) |
+| `80fab71a` | Avstandene i malen fra `graf.py` (ECH8, BL13, TH19, BL12) |
+| `e840b480` | «mandag 17.08» i hjelpen (BL11) |
+| `dfcc6a78` | `krever` på radene for T, B, I og den mørke streken i steg 15 (ECH5) |
+| `3c8b3fb8` | `designregler.md` §4 (AKF7) |
+| `67a7a72c` | `docs/ux-logg.md`, U42 delvis løst (AKF8) |
+| `67a7db3a` | Tallene i raden for positiv gjennom `tall()` (ECH6, TH16) |
+| `3503dbcc` | En demobase uten justeringsdagen er gammel (ECH4) |
+| `e271a115` | FR-201 (AKF9) |
+| `72f39d85` | Sluttkursen til BRFE før 17.08 i `test_demoen_med_18_8_35.py` (ECH7, TH18) |
+| `59e9d35f` | Kommentaren i `perioder.py` og docstringen i `test_boersometer.py` (BL12) |
+| `ce291128` | «Ville feilet hvis …» i docstringene (TH20) |
+| `90763654` | FR-202 og `docs/hjelp.md` om den gule streken (svaret kl. 11:30) |
+
+Avtrykkene i `tests/test_docker.py` er regnet ut på nytt i hver commit som
+endret en fil bak dem, med én linje «Var xxxxxxxx....» per commit. Bildene i
+`docs/appen/` er ikke tatt på nytt.
+
+**Testene før rettingene.** `tests/test_rettingene_8_39.py` og
+`tests/test_rettingene_8_39_nettleser.py` ble kjørt mot koden fra før (`a02f0d98`,
+uten endringer i `src/`) kl. 12:27: **31 feilet og 24 sto.** Feilet:
+gul strek foran «Grense (Interesse)» (demo og ekte), `baandnavn` (tre), T4,
+h1 med `setning` (to), steg 22 (to), hjelpen bak «?», 0,00 % i hjelpen og
+FR-106, T5 (fire, med FR-106), «I» rett foran «Grense» (to), skriften på 12 px,
+ECH8 (to), ECH5, ECH6 og TH16, ECH9, ECH4, BL11, AKF9, og nettlesertesten for
+navnene (fire: B-navnet hadde dekkevnen 0,16 og ingen kant, og den gule streken
+manglet). I den første kjøringen kl. 12:26 feilet også TH9 og TH11, fordi
+demoens overskrift ikke var fylt inn i testen; den ble fylt inn fra utfallet
+(«Sjømat steg mest, finans falt mest fredag»), og i kjøringen kl. 12:27 sto
+begge. Sto: T3 (en som venter og en som mangler kurs, også på `/`), TH4
+(merkene i steg 15 mot grafen), TH5 (plassen til volumnavnene), TH6
+(kursnavnet øverst, i midten og nederst), TH9, TH10, TH12–TH15, TH17 (11 rader
+på BRFE og 10 på KVST), TH21–TH23, «Børsometer» ved 0,00 % i funksjonen, og
+tre voktere (den smale grafen, brunt, ingen linje med «Vis dagen» når alle har
+kurs). De som sto, tetter testhull der koden alt gjorde det riktige.
+Testen for TH4 feilet først på en feil i testen: den sammenlignet prikken i
+steg 15 med en prikk «i ettertid» i grafen, fordi velgeren også traff
+elementer med flere klasser. Den ble rettet til samme klasse, og da sto den.
+Testen for AKF9 sto først, fordi FR-201 alt hadde ordene «fram til» og «Vis
+dagen» i en annen sammenheng; den ble skjerpet til setningen om tittelen og
+linja over grafen, og feilet da.
+
+**Funn underveis:**
+
+- Hjelpen bak «?» på Børsometer fikk 65 ord og så 61 med «når overskriften er
+  en setning» (`test_de_smaa_tekstene_8_38.py`, høyst 60). Teksten er kortet
+  til 60: «samlet» og «og» er tatt ut, «en rute» er «ruta», og «når den kan»
+  står for «når den har en» (ECH2). Den står under «Til gruppen».
+- Med merkebokstaven på 12 px lå bokstaven B oppå linja over i forklaringen
+  på smal skjerm ved 390 px (`test_kursgrafen_8_39_nettleser.py`, AK7).
+  Bokstaven står nå på grunnlinja til navnet, ikke 0,5 px over, og da står
+  ingenting oppå noe annet.
+- Testene for FR-106 og FR-201 leser avsnittet uten linjeskift, fordi
+  setningene brytes over to linjer i `prd.md`.
+
+**Spørsmål 20** (høy, T1) venter på gruppen, og ingen av de to rettingene er
+bygget. Flettingen venter på svaret.
+
 ## Til gruppen før flettingen
 
 Svar 3–7 sier at tekstene vises gruppen før flettingen. Hver ny eller endret
@@ -948,7 +1030,95 @@ resten forslag (spørsmål 7).
   med en linje i `prd-endringslogg.md`.
 - `designregler.md` 141 (Rettet-linja under «U ved kursen») og 255 (de grå
   merkene i §5).
-- `docs/ux-logg.md` 840 (U157) og `docs/skjermene.md` 120, 558 og 714.
+- `docs/ux-logg.md` 842 (U157) og 846 (U for utbytte, svaret kl. 21:30), og
+  `docs/skjermene.md` 120, 556 og 712. *Rettet 2026-12-11 (AKF4):* sto «840
+  (U157)» og «120, 558 og 714».
+
+*Lagt til 2026-12-11:* linjenumrene i tabellene over gjelder `5a595247`. Det
+som er endret etter gjennomgangen, står under med linjene på grenen nå.
+
+### Nye og endrede tekster etter gjennomgangen 11.12
+
+| Tekst, ordrett | Hvor | Hvem |
+|---|---|---|
+| En liten gul strek (`line.grensestrek`) mellom merket I og «Grense (Interesse)», teksten i brunt som før | `src/templates/aksje.html` 320 | gruppens (svaret kl. 11:30) |
+| Navnet ved B har klassen `baandnavn`, med full dekning og hvit kant; ordene er de samme | `aksje.html` 288 og 301, `src/static/stil.css` 833 | forslag (T2) |
+| «Alle bransjene med minst to aksjer steg fredag, sjømat mest», «Alle bransjene med minst to aksjer falt fredag, energi mest», og «i perioden» ved en periode | `src/boersometer.py` 398 og 400 | gruppens (svaret kl. 12:15, T4) |
+| Med «Vis dagen»: forklaringslinja med grunnene for dagen, for eksempel «1 har ikke tall mandag: 1 mangler kurs.», uten dem som venter | `src/app.py` 1194 og 1205 (teksten fra `maalte_aksjer`, som før) | forslag (T5) |
+| Steg 22 i tre avsnitt: «Hele lista på ett blikk.», «Overskriften sier hvilke bransjer som steg og falt mest.» (bare når h1 er en setning) og «Snittet for hver bransje står over den.» Ordene er de samme | `src/omvisning.py` 1015–1019, `src/templates/boersometer.html` 31 | gruppens og forslag som før; `krever` etter T6 |
+| Hjelpen bak «?» på Børsometer: «én rute per aksje etter bransje; overskriften sier hvilke bransjer som steg og falt mest, når den kan. Fargen er endringen, i fem trinn. Klikk på ruta for å se aksjen.» Var: «én rute per aksje, samlet etter bransje, og overskriften sier hvilke bransjer steg og falt mest. Fargen er endringen, i fem trinn. Klikk på en rute for å se aksjen.» | `src/hjelpetekster.py` 343–344 | egne (T6 og BL8, kortet til 60 ord) |
+| «positiv: en dag som skilte seg ut, 2 eller 3 av 3», og «positiv: en dag som skilte seg ut, 3 av 3» når terskelen er 3 | `omvisning.py` 831 | forslag (spørsmål 8), og egne for terskelen 3 (ECH6) |
+| Radene for T, B, I og den mørke streken i steg 15 står bare når grafen har snittet, båndet eller strekene; ordene er de samme | `omvisning.py` 812, 817, 822 og 827 | egne (ECH5) |
+| Merkebokstaven og datoen i lappen i 12 px (var 11 og 11,5), og bokstaven på grunnlinja til navnet | `stil.css` 841 og 858, `aksje.html` 13 | egne (T7, TH7) |
+| `docs/hjelp.md` 174: «Er alle opp eller alle ned, sier den det: «Alle bransjene med minst to aksjer steg fredag, sjømat mest». Telles ingen bransje, eller står alle som telles på 0,00 %, står «Børsometer», og omvisningen sier da ikke noe om overskriften.» og «Med «Vis dagen» sier linja det samme for den dagen, uten aksjene som venter på henting, fordi rutene er lista i dag.» | `docs/hjelp.md` 174 | egne (T4, T5 og T6) |
+| `docs/hjelp.md` 190: «Omvisningen forklarer streken i steget om kursgrafen når grafen har en. Det gjelder både demoen og den ekte versjonen. I demoen har Brattfjell Energi én oppdiktet justeringsdag, mandag 17.08.» | `docs/hjelp.md` 190 | egne (BL11) |
+| `docs/hjelp.md` 194: «… og I ved den gule streken i volumet med en liten strek i samme gul og «Grense (Interesse)» i brunt.» | `docs/hjelp.md` 194 | egne (svaret kl. 11:30) |
+| FR-106: «Telles ingen bransje, eller står alle som telles på 0,00 %, står «Børsometer».» og «Med «Vis dagen» står grunnene for dagen, uten aksjene som venter, fordi kartet viser lista i dag.» | `prd.md` 609–613 | forslag (T6) og egne (T5) |
+| FR-201: «Overskriften over grafen sier perioden og dagen den går fram til ved alle knappene, for eksempel «Kursutvikling, 3 måneder fram til» med datoen på linja under (U147), og linja over grafen med endringen og signalet for siste børsdag står ved alle knappene unntatt «Vis dagen», der kortene øverst har dagen.» | `prd.md` 776–779 | egne (AKF9) |
+| FR-202: «Ved den gule streken i volumet står et grått merke I, en liten strek i samme gul og «Grense (Interesse)» i brunt, og ved den mørke «Vanlig volum».» | `prd.md` 813–815 | egne (svaret kl. 11:30) |
+| `designregler.md` §4: «merket heter «justeringsdag»: ordet under endringen i oversikten og Min liste, og en kort strek nederst i kursgrafen, uten U (FR-407). Linja over beskrev bare grafen.» | `designregler.md` 142 | forslag (AKF7) |
+| `docs/ux-logg.md`: «U42 er delvis løst i 8.39 (svar 2 10.12 kl. 20:00): Brattfjell Energi har én oppdiktet justeringsdag i demoen, mandag 17.08, med streken i kursgrafen og raden i steg 15 i omvisningen. …» | `docs/ux-logg.md` 848 | forslag (AKF8) |
+
+Endringsloggen for PRD-en har en datert linje for T5, T6, FR-201 og FR-202
+(`prd-endringslogg.md`, nederst).
+
+**De nye setningene i `docs/hjelp.md` fra byggingen 10.12** (AKF3), ordrett, egne:
+
+- 174: «Overskriften sier hvilke bransjer som steg og falt mest, for eksempel
+  «Sjømat steg mest, energi falt mest fredag», og «i perioden» ved en periode.
+  Appen lager den av snittet per bransje med faste setninger, uten KI, og teller
+  bare bransjer med minst to aksjer med endring.» og «Linja under sier hvor mange
+  aksjer som ble målt den dagen, og i hvor mange bransjer, talt som på
+  oversikten. Følger appen flere, sier en linje under hvorfor, for eksempel «1
+  har ikke tall fredag: 1 mangler kurs.».»
+- 178: «Overskriften over grafen sier perioden og dagen den går fram til, for
+  eksempel «Kursutvikling, 3 måneder fram til» og «fredag 09.10» på linja under,
+  ved alle knappene. Linja over grafen med endringen og signalet for siste
+  børsdag står også ved alle knappene, men ikke med «Vis dagen», der kortene
+  øverst har dagen.»
+- 194: «Båndet og søylene viser sjekk 2 og 3 i grafen, Bevegelse og Interesse,
+  som snittet viser sjekk 1, Trend. Ved navnene til høyre i grafen står de grå
+  merkene T, B og I, uten tall, fordi de forklarer linjene og ikke dagens
+  utslag: T foran «50-dagers snitt (Trend)», B under kursnavnet med en liten rute
+  i båndets farge og «Lyst bånd: vanlig sving (Bevegelse)» på to linjer, og I ved
+  den gule streken i volumet med en liten strek i samme gul og «Grense
+  (Interesse)» i brunt. Ved den mørke streken står «Vanlig volum». Et navn står
+  bare når linja, båndet eller streken finnes. På smal skjerm står de samme
+  navnene og merkene i forklaringen under datoene.»
+
+Avsnittene i FR-106, FR-202 og FR-206 fra 10.12 står i `prd.md` der kravene
+står, og de gamle setningene i endringsloggen (linja 10.12 om FR-202, FR-206 og
+FR-106).
+
+### Merknader til gruppen: lave som ikke er bygget
+
+De lave er bygget etter den stående regelen 08.12 kl. 21:43, unntatt disse,
+fordi de går mot et svar eller trenger en ny tekst:
+
+- **BL5:** raden «justeringsdag: kursen er justert den dagen» kan leses som at
+  kursen den dagen ble endret. Forslaget er «justeringsdag: kilden regnet de
+  eldre kursene om den dagen». Ikke bygget: teksten er gruppens (svar 1).
+- **BL6:** raden «Mørk strek: vanlig volum de 20 børsdagene før» begynner med
+  merket, ikke med det merket betyr, og grafen sier «Vanlig volum». Forslaget er
+  «vanlig volum: de 20 børsdagene før». Ikke bygget: teksten er gruppens (svar 8).
+- **BL7:** raden for 3 av 3 viser bare en grønn prikk med gul ring, mens en
+  negativ eller blandet dag også får gul ring; «negativ» og «blandet» står uten
+  et ord om prikken. Forslaget er en ring rundt en grå form, eller «3 av 3: alle
+  tre slo ut, gul ring i alle retninger», og «negativ: samme, med kursen ned».
+  Ikke bygget: tekstene er forslaget gruppen sa ja til (spørsmål 8).
+- **BL10:** ved en periode kan «endring» i linja over grafen leses som endringen
+  i perioden. Forslaget er «endring fra dagen før». Ikke bygget: linja står som
+  før etter svar 4.
+- **AKF6:** linjene i `docs/ux-logg.md` 846 og `prd-endringslogg.md` (10.12, FR-407)
+  sier «gratiskontoen gir utbytte for 1 år». Dagsfila (`1a752995`) sier «Dividends
+  & splits» uten «1 år», og «1 år» står i beskjeden kl. 21:30. Linja sier også
+  at 2.15 er «aldri ført i `epics.md`», mens `epics.md` 2189 nevner nummeret.
+  Forslaget er en ny datert linje om kilden. Ikke bygget: det gjelder ordene i
+  svaret kl. 21:30.
+- **ECH5, raden for «i ettertid»:** prikken med hvit midte og stiplet kant har
+  ingen rad i steg 15. En ny rad er ny tekst, og den gjør boksen høyere ved
+  390 px, som er spørsmål 20. Ikke bygget; `krever` på radene for T, B, I og
+  den mørke streken er bygget.
 
 ## Det som ikke er slått opp
 
