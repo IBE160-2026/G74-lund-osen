@@ -2,7 +2,7 @@
 title: "Endringslogg for PRD-en"
 status: aktiv
 created: 2026-11-12
-updated: 2026-12-11T20:19
+updated: 2026-12-11T20:20
 ---
 
 # Endringslogg for PRD-en
@@ -1975,3 +1975,9 @@ Linjene fra 8.26 (FR-108) og 3.7 (§4.6, FR-608) kom inn med main 13.11 og står
 *Endret 2026-12-11 (FR-607, story 8.42, tillegg E, spørsmål 31, gruppens svar 11.12 kl. 20:20, rådet anbefalte det):* delen av KI-teksten om aksjen med T, B og I heter «Om sjekkene», fordi «Sjekkene» er navnet på hjelpen for regelforklaringen under «Hvorfor signalet ble …». Linja over KI-teksten sier hvor regelforklaringen står. Prompten, formene og kontrollen er ikke endret. Den gamle teksten:
 
 > Det samme gjelder teksten om aksjen i FR-706 («Sjekkene», «Retningen», «De siste 20 børsdagene» og «Hovedindeksen») …
+
+*Endret 2026-12-11 (FR-106 og FR-201, story 8.42, spørsmål 28, gruppens svar 11.12 kl. 20:20, rådet anbefalte det):* tekstene fra 8.39 bruker samme ord som 8.42 for en tidligere dag, «en dag valgt i datofeltet», fordi en dag valgt i kalenderen vises med en gang, og «Vis dagen» står for tastaturet og uten skript. Ingen krav er endret. De gamle tekstene:
+
+> Med «Vis dagen» står grunnene for dagen, uten aksjene som venter, fordi kartet viser lista i dag.
+
+> … og linja over grafen med endringen og signalet for siste børsdag står ved alle knappene unntatt «Vis dagen», der kortene øverst har dagen.

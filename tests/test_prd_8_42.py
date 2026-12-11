@@ -42,3 +42,20 @@ def test_datert_linje():
     """Ville feilet uten en datert linje med kravenes ID under «Endringer etter 12.11»."""
     etter = LOGGEN.read_text(encoding="utf-8").split("## Endringer etter 12.11", 1)[1]
     assert re.search(r"^\*Endret 2026-12-1\d \(FR-101, FR-201 og FR-203, story 8\.42", etter, re.M)
+
+
+def test_spoersmaal_28_samme_ord_som_8_42():
+    """Spørsmål 28 (gruppens svar 11.12 kl. 20:20): ville feilet med «Med
+    «Vis dagen»» og «unntatt «Vis dagen»» i tekstene fra 8.39 i FR-106,
+    FR-201 og docs/hjelp.md, når 8.42 sier «Med en dag valgt i datofeltet»."""
+    fr106, fr201 = _krav("FR-106"), _krav("FR-201")
+    assert "Med en dag valgt i datofeltet står grunnene for dagen" in fr106
+    assert "Med «Vis dagen» står grunnene" not in fr106
+    assert "unntatt med en dag valgt i datofeltet, der kortene øverst har dagen" in fr201
+    assert "unntatt «Vis dagen»" not in fr201
+    hjelpen = " ".join((ROT / "docs" / "hjelp.md").read_text(encoding="utf-8").split())
+    assert "Med en dag valgt i datofeltet sier linja det samme for den dagen" in hjelpen
+    assert "Med «Vis dagen» sier linja" not in hjelpen
+    assert "men ikke med «Vis dagen», der kortene øverst har dagen" not in hjelpen
+    etter = LOGGEN.read_text(encoding="utf-8").split("## Endringer etter 12.11", 1)[1]
+    assert re.search(r"^\*Endret 2026-12-11 \(FR-106 og FR-201, story 8\.42, spørsmål 28", etter, re.M)

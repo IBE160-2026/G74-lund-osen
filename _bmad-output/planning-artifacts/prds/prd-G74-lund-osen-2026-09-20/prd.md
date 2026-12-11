@@ -2,7 +2,7 @@
 title: "PRD — OSE Signal"
 status: aktiv
 created: 2026-09-20
-updated: 2026-12-11T20:19
+updated: 2026-12-11T20:20
 ---
 
 # PRD — OSE Signal
@@ -612,8 +612,8 @@ den av snittet per bransje med faste setninger, uten KI. Bare bransjer med minst
 to aksjer med endring telles, og er alle opp eller alle ned, sier den det. Telles
 ingen bransje, eller står alle som telles på 0,00 %, står «Børsometer». Linja
 under sier hvor mange aksjer som ble målt, i hvor mange bransjer, med samme
-telling og samme grunner som oversikten (FR-101). Med «Vis dagen» står grunnene
-for dagen, uten aksjene som venter, fordi kartet viser lista i dag.
+telling og samme grunner som oversikten (FR-101). Med en dag valgt i datofeltet står
+grunnene for dagen, uten aksjene som venter, fordi kartet viser lista i dag.
 
 *Konsekvenser:*
 - Overskriften er den samme med KI av og på.
@@ -780,7 +780,8 @@ færre dager enn perioden, tegnes det som finnes, med datoene på aksen.
 Overskriften over grafen sier perioden og dagen den går fram til ved alle
 knappene, for eksempel «Kursutvikling, 3 måneder fram til» med datoen på linja
 under (U147), og linja over grafen med endringen og signalet for siste børsdag
-står ved alle knappene unntatt «Vis dagen», der kortene øverst har dagen.
+står ved alle knappene unntatt med en dag valgt i datofeltet, der kortene
+øverst har dagen.
 
 **Grafen tegnes på den justerte sluttkursen**, både kurslinja og MA50-linja i
 FR-202.
