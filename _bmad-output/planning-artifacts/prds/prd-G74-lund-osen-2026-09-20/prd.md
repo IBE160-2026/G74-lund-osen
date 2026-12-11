@@ -2,7 +2,7 @@
 title: "PRD — OSE Signal"
 status: aktiv
 created: 2026-09-20
-updated: 2026-12-11T17:53
+updated: 2026-12-11T17:59
 ---
 
 # PRD — OSE Signal
@@ -811,7 +811,9 @@ for medianvolumet og én for grensen sjekk 3 slår ut ved. De regnes med samme
 funksjon, samme vindu og samme faktor som sjekken. Rundt forrige dags kurs står
 et bånd med standardavviket fra sjekk 2. Tallene hentes fra parametrene
 beregningen bruker. Mangler volumet, eller er medianen 0, tegnes ikke streken, og
-grafen sier det (NFR-08). Detaljene står bak «Mer om grafen».
+grafen sier det (NFR-08). Detaljene står bak «Mer om grafen», med én linje
+øverst og tre grupper, «Linjene», «Merkene på kurslinja» og «Volumet», med én
+rad per ting og merket tegnet som i grafen til venstre, i vanlig skrift.
 
 Navnene står ved enden av linjene. Foran snittet står et grått merke T. Under
 kursnavnet står et grått merke B, en liten rute i båndets farge og

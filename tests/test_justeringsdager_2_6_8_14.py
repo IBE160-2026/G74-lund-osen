@@ -191,9 +191,10 @@ class TestAksjesiden:
         # To dager, i den brede og den smale grafen.
         assert side.count('<line class="justeringsdag"') == 4
         tekst = _spennet(side, "justeringstekst")
-        assert "Det siste året var det 2 justeringsdager, den siste 22.09." in tekst
-        # Skjermleseren får datoene (gjennomgangen, BH4), og forklaringen står.
-        assert "(15.09, 22.09)" in tekst and "De korte strekene nederst" in tekst
+        # Story 8.42, tillegg D (gruppens svar 11.12 kl. 17:45): «Mer om grafen» i rader: raden for justeringsdagen sier antallet og den siste (FR-407).
+        assert "Justeringsdag · 2 det siste året, sist 22.09" in tekst
+        # Skjermleseren får datoene (gjennomgangen, BH4).
+        assert "(15.09, 22.09)" in tekst
 
     def test_strekene_staar_ved_dagene(self, klient):
         """Gjennomgangen (VG1): ville feilet hvis strekene sto et annet sted
@@ -225,7 +226,8 @@ class TestAksjesiden:
         bred = side.split('<svg class="graf"', 1)[1].split("</svg>", 1)[0]
         assert bred.count('<line class="justeringsdag"') == 1
         tekst = _spennet(side, "justeringstekst")
-        assert "(15.09)" in tekst and "Det siste året var det 1 justeringsdag, den siste 15.09." in tekst
+        # Story 8.42, tillegg D (gruppens svar 11.12 kl. 17:45): «Mer om grafen» i rader.
+        assert "(15.09)" in tekst and "Justeringsdag · 1 det siste året, sist 15.09" in tekst
         # Dagen grafen slutter på, er ikke en justeringsdag i oversikten heller.
         assert 'class="justeringsdag"' not in _side(klient, "/?periode=velg&dag=2026-09-21")
 

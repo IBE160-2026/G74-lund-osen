@@ -324,7 +324,8 @@ class TestTekstenUnderGrafen:
         kort = fig.split('<p class="graf-kort">', 1)[1].split("</p>", 1)[0]
         assert kort.startswith("Linjene er kursen og 50-dagers snittet")
         detaljer = fig.split('<details class="mer-om-grafen"><summary>Mer om grafen</summary>', 1)[1]
-        assert "Det lyse båndet er Bevegelse" in detaljer and "Den stiplede linja er hovedindeksen" in detaljer
+        # Story 8.42, tillegg D (gruppens svar 11.12 kl. 17:45): «Mer om grafen» i rader.
+        assert "Bevegelse: det lyse båndet" in detaljer and "Hovedindeksen, regnet om" in detaljer
         assert "font-size: 1rem" in _regel("figcaption .graf-kort")
 
 

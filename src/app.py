@@ -171,7 +171,7 @@ from markedsoversikt import (
 from migrering import MigrasjonsFeil
 from minliste import UkjentAksje
 from notater import MAKS_TEGN, HarKort, LikTekst, UgyldigNotat
-from omvisning import SLIK_LESER, Eksempel, eksempel_fra, hopp, omvisningen
+from omvisning import SLIK_LESER, Eksempel, brikke, eksempel_fra, grafmerke, hopp, omvisningen
 from oversiktsdata import Oversiktsleser
 from perioder import (
     AKSEMERKER,
@@ -313,6 +313,10 @@ app.jinja_env.globals["neste_orden"] = neste_orden
 # Story 8.20a (del B): dagen i datofeltet og pilene ved den.
 app.jinja_env.globals["dagen_i_feltet"] = dagen_i_feltet
 app.jinja_env.globals["pilene"] = pilene
+# Story 8.42, tillegg D: merkene fra grafen og de grå brikkene T, B og I i
+# «Mer om grafen», de samme som i steg 15 og 16 i omvisningen.
+app.jinja_env.globals["linjemerke"] = grafmerke
+app.jinja_env.globals["graa_brikke"] = lambda bokstav: brikke(bokstav, None)
 # Story 8.20a (del C): størrelsen på lappen ved musepekeren i grafen.
 app.jinja_env.globals["lappbredde"] = LAPPBREDDE
 app.jinja_env.globals["lapphoyde"] = LAPPHOYDE

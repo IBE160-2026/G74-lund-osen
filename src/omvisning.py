@@ -109,6 +109,8 @@ _GRAFMERKER = {
     "negativ": '<rect class="signaldag negativ" x="9" y="3" width="8" height="8"></rect>',
     "blandet": '<polygon class="signaldag blandet" points="13,1.8 18.2,7 13,12.2 7.8,7"></polygon>',
     "alle": '<circle class="signaldag positiv alle" cx="13" cy="7" r="5"></circle>',
+    # Story 8.42, tillegg D: prikken for en dag regnet i ettertid, i «Mer om grafen».
+    "ettertid": '<circle class="signaldag positiv ettertid" cx="13" cy="7" r="4"></circle>',
     "justeringsdag": '<line class="justeringsdag" x1="13" y1="3" x2="13" y2="13"></line>',
 }
 

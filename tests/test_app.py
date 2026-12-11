@@ -3379,18 +3379,16 @@ class TestIndekslinjaPaaAksjesiden:
         html = klient.get("/aksje/EQNR").data.decode("utf-8")
         start = _boersdager_til(FREDAG_09_10, 61)[0].strftime("%d.%m")
         tekst = _synlig(html.split("<figcaption>", 1)[1].split("</figcaption>", 1)[0])
-        assert f"Den stiplede linja er hovedindeksen OSEBX, regnet om så den starter på aksjens kurs {start}." in tekst
+        # Story 8.42, tillegg D (gruppens svar 11.12 kl. 17:45): raden for
+        # indeksen i «Mer om grafen», med symbolet og startdagen for
+        # skjermleser, og linja øverst om kursen.
         assert (
-            "Ligger aksjens linje over den stiplede, har aksjen gått bedre enn indeksen fra startdagen til den dagen."
-            in tekst
+            "Hovedindeksen, regnet om så den starter på aksjens kurs. Over den stiplede = bedre enn indeksen." in tekst
         )
+        assert f"Indeksen er OSEBX, og den starter på aksjens kurs {start}." in tekst
         # Gjennomgangen (BH3, VG7): tre linjer, ikke «Begge linjene».
         assert "Begge linjene" not in tekst
-        # Story 8.20a (del J): «kursen justert for utbytte», som grafen.
-        assert (
-            "Kursen og snittet er tegnet på kursen justert for utbytte, og indeksen er regnet om til samme skala."
-            in tekst
-        )
+        assert "Kursen er justert for utbytte og splitt." in tekst
         etikett = re.search(r'<svg class="graf"[^>]*aria-label="([^"]*)"', html).group(1)
         assert f"Den stiplede er hovedindeksen OSEBX, regnet om så den starter på aksjens kurs {start}" in etikett
         assert raadsord_ved_grafen(tekst) == [] and raadsord_ved_grafen(etikett) == []

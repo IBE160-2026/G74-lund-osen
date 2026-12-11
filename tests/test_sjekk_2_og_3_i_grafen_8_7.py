@@ -5,6 +5,7 @@ Spesifikasjonen er spec-8-7-sjekk-2-og-3-i-grafen.md. Kursene er oppdiktet
 (regel 22). Ingen nettkall (AD-8).
 """
 
+import re
 from dataclasses import replace
 from datetime import date, datetime, timedelta, timezone
 
@@ -207,16 +208,18 @@ class TestAksjesiden:
         for klasse in ('<svg class="graf"', '<svg class="graf smal"'):
             svg = side.split(klasse, 1)[1].split("</svg>", 1)[0]
             assert 'class="volumsoeyle"' in svg and 'class="baand"' in svg and 'class="medianstrek"' in svg
-        tekst = side.split('class="sjekkene-i-grafen">', 1)[1].split("</span>", 1)[0]
-        assert "Det lyse båndet er Bevegelse" in tekst and "Søylene under grafen er volumet" in tekst
+        # Story 8.42, tillegg D (gruppens svar 11.12 kl. 17:45): «Mer om grafen» i rader: radene for båndet og volumet.
+        tekst = side.split('<details class="mer-om-grafen">', 1)[1].split("</details>", 1)[0]
+        tekst = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", tekst))
+        assert "Bevegelse: det lyse båndet" in tekst and "Interesse: den gule streken" in tekst
         # Story 8.42 (spørsmål 19, gruppens svar 10.12 kl. 20:05): «det vanlige»,
         # og tallene står i docs/hjelp.md. Gruppens svar 11.12 kl. 11:20, steg 2:
         # «børsdagene», fordi vakten mot råd (test_app.py) nå leser «bør» som eget
         # ord, og «Mørk strek: vanlig volum de 20 børsdagene før» (8.39 sp. 8).
-        assert f"det vanlige svinget de {STANDARD.volatilitet_vindu} børsdagene før" in tekst
-        assert f"vanlig volum de {STANDARD.volum_vindu} børsdagene før" in tekst
+        assert f"vanlig sving de {STANDARD.volatilitet_vindu} børsdagene før" in tekst
+        assert f"Vanlig volum de {STANDARD.volum_vindu} børsdagene før" in tekst
         assert " dagene før" not in tekst
-        assert "1,5 ganger det vanlige" in tekst
+        assert "1,5 × vanlig volum" in tekst
         # Gjennomgangen (VG4): de første dagene i grafen har ikke nok dager før.
         assert "Streken mangler for" in tekst
 

@@ -914,7 +914,8 @@ class TestIndekslinjaIDemoen:
         y = [float(par.split(",")[1]) for par in indeks]
         assert all(MARG_Y - 0.05 <= v <= HOYDE - MARG_Y + 0.05 for v in y)
         assert y[-1] != y[0]
-        assert "Den stiplede linja er hovedindeksen DEMIX" in _synlig(html)
+        # Story 8.42, tillegg D (gruppens svar 11.12 kl. 17:45): «Mer om grafen» i rader: symbolet står for skjermleser i raden for indeksen.
+        assert "Indeksen er DEMIX" in _synlig(html)
         # «?» forklarer linja.
         vinduet = html.split('<div id="hjelp-graf"', 1)[1].split('<div id="hjelp-', 1)[0]
         # Story 8.20a (del E): én setning om den stiplede linja.

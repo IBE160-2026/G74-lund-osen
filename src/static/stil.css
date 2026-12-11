@@ -867,6 +867,18 @@ a.tilbake:focus-visible { outline: 3px solid var(--blekk); outline-offset: 2px; 
                                                           display: inline-flex; align-items: center; }
 :where(.side-aksje) figcaption .mer-om-grafen > summary:focus-visible { outline: 3px solid var(--blekk); outline-offset: 2px; }
 :where(.side-aksje) figcaption .mer-om-grafen > p { margin: 0; }
+/* Story 8.42, tillegg D (gruppens svar 11.12 kl. 17:45): radene i «Mer om
+   grafen» i vanlig størrelse og farge, som den korte linja over (graf-kort),
+   med merket fra grafen til venstre i en fast bredde. */
+:where(.side-aksje) figcaption .mer-om-grafen :is(.grafrad-topp, .grafrad-ekstra, .grafrad, .grafgruppe) { color: var(--tekst); font-size: 1rem; }
+:where(.side-aksje) figcaption .mer-om-grafen .grafrad-topp { margin: 0 0 4px; }
+:where(.side-aksje) figcaption .mer-om-grafen p.grafrad-ekstra { margin: 0 0 4px; }
+:where(.side-aksje) figcaption .mer-om-grafen .grafgruppe { font-weight: 600; margin: 12px 0 4px; }
+:where(.side-aksje) figcaption .mer-om-grafen ul.grafrader { list-style: none; margin: 0; padding: 0; }
+:where(.side-aksje) figcaption .mer-om-grafen li.grafrad { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 10px; align-items: baseline; padding: 2px 0; }
+:where(.side-aksje) figcaption .mer-om-grafen li.grafrad-ekstra { padding: 2px 0 2px 74px; }
+:where(.side-aksje) figcaption .mer-om-grafen .grafmerket { display: inline-flex; align-items: center; gap: 4px; align-self: center; }
+:where(.side-aksje) figcaption .mer-om-grafen .grafmerket .brikke { min-width: 22px; height: var(--merke-hoeyde); font-size: 11.5px; padding: 0 4px; border-radius: 5px; }
 
 :where(.side-aksje) .mangler { color: var(--dempet); font-style: italic; }
 /* Story 8.16: dagen som er merket i grafen. Periodevalget står over. */
@@ -1754,7 +1766,7 @@ header.stripe button.sideknapp[hidden] { display: none; }
 .omvisning .pille.to-av-tre { border: 1.5px solid var(--blekk); background: var(--hvit); color: var(--blekk); }
 .omvisning .styrketall { font-weight: 700; }
 .omvisning .retningspille { height: 24px; padding: 0 8px; font-size: 12.5px; }
-.omvisning .brikke.graa { background: var(--hvit); color: var(--dempet); border-color: var(--strek-2); }
+.omvisning .brikke.graa, .mer-om-grafen .brikke.graa { background: var(--hvit); color: var(--dempet); border-color: var(--strek-2); }
 .omvisning .merke-ki { color: var(--dempet); font-size: 12.5px; padding: 1px 8px; border: 1px solid var(--strek); border-radius: 999px; }
 /* Story 8.38 (AK18): omvisningen tegner «?» som det ser ut, 28 px som
    button.hjelpeknapp (gjennomgangen av 8.38, AKF12). */

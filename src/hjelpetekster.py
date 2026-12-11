@@ -503,8 +503,10 @@ def hjelpetekster(p: Parametre = STANDARD) -> dict[str, Hjelpetekst]:
             ),
         ),
         # Story 8.20a (del J, spoersmaal 10 i 8.20): tittelen som i grafen.
+        # Story 8.42, tillegg C og D: navnet i grafen er «Kurs (justert)», og
+        # «Mer om grafen» sier «justert for utbytte og splitt» (spørsmål 35).
         "utbyttejustert": Hjelpetekst(
-            "Kurs justert for utbytte:",
+            "Kurs (justert):",
             # Story 8.26 (tillegg 18): EODHD, ikke «kilden».
             "EODHD regner kursen om bakover ved hvert nytt utbytte, så et "
             "ordinært utbytte ikke ser ut som et kursfall. Endringen, de "
@@ -512,7 +514,7 @@ def hjelpetekster(p: Parametre = STANDARD) -> dict[str, Hjelpetekst]:
             (
                 (PRD, "#### FR-701"),
                 (SIGNALBEREGNING, "Kildens justerte kurs regnes om bakover ved hvert nytt"),
-                (AKSJE_MAL, "Begge linjene er tegnet på kursen justert for utbytte"),
+                (AKSJE_MAL, "Kursen er justert for utbytte og splitt."),
             ),
         ),
         # Story 8.38 (AK17, AK23, del 2, spørsmål 16): ett vindu ved «Oppdatert»

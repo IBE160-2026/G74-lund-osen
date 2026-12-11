@@ -80,7 +80,11 @@ class TestGrafen:
         graf = side.split('<svg class="graf"', 1)[1].split("</svg>", 1)[0]
         assert '<circle class="signaldag positiv alle"' in graf
         assert '<polygon class="signaldag blandet"' in graf and '<rect class="signaldag negativ"' in graf
-        assert "Rund prikk er positiv, firkant negativ og rute blandet." in side
+        # Story 8.42, tillegg D (gruppens svar 11.12 kl. 17:45): «Mer om grafen» i rader: hver retning har en rad med formen fra grafen.
+        for rad, form in (("positiv", "circle"), ("negativ", "rect"), ("blandet", "polygon")):
+            assert re.search(
+                rf'data-rad="{rad}"><span class="grafmerket"><svg[^>]*><{form} class="signaldag {rad}"', side
+            )
 
     def test_prikkene_tegnes_over_siste_punktet(self, klient, aksjen):
         """Gjennomgangen (ECH2, VG3): ville feilet hvis siste-punktet dekket prikken."""
@@ -96,7 +100,8 @@ class TestGrafen:
         css = (Path(app_modul.__file__).parent / "static" / "stil.css").read_text(encoding="utf-8")
         assert re.search(r":where\(\.side-aksje\) figcaption \.skjult \{ position: absolute;", css)
         side = klient.get("/aksje/EQNR?periode=3-mnd").data.decode("utf-8")
-        assert '3 dager i grafen<span class="skjult">: 21.10' in side
+        # Story 8.42, tillegg D (gruppens svar 11.12 kl. 17:45): «Mer om grafen» i rader: antallet og lista står for skjermleser i raden for positiv.
+        assert '<span class="skjult">. 3 dager i grafen: 21.10' in side
 
     def test_datoen_markeringene_starter(self, klient, aksjen):
         """Ville feilet hvis grafen ikke sa datoen, eller hadde markeringer før den."""

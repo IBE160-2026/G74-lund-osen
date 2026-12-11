@@ -218,7 +218,8 @@ class TestAK8TekstenUnderGrafen:
         assert "og den tynne er 50-dagers snitt (Trend)" in side
         assert "Båndet og søylene viser Bevegelse og Interesse." in side
         # Story 8.42 (spørsmål 19, gruppens svar 10.12 kl. 20:05): Trend, Bevegelse og Interesse og «det vanlige».
-        assert "Det lyse båndet er Bevegelse" in side and "grensen for Interesse" in side
+        # Story 8.42, tillegg D (gruppens svar 11.12 kl. 17:45): «Mer om grafen» i rader.
+        assert "Bevegelse: det lyse båndet" in side and "Interesse: den gule streken" in side
 
 
 class TestAK9OgAK10Justeringsdagen:
