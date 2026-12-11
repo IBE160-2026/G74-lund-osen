@@ -386,11 +386,15 @@ class TestDokumentene:
         assert "Overskriften sier hvilke bransjer som steg og falt mest" in boersometeret
 
     def test_ak23_skjermene(self):
+        """Ville feilet uten avsnittet for 8.39 i skjermene, eller med «demoen
+        har ingen justeringsdager» (TH20, lagt til 2026-12-11)."""
         skjermene = (ROT / "docs" / "skjermene.md").read_text(encoding="utf-8")
         assert "8.39 Kursgrafen, graftittelen og Børsometeret" in skjermene
         assert "demoen har ingen justeringsdager" not in skjermene
 
     def test_ak24_designreglene(self):
+        """Ville feilet uten linja om «justeringsdag» under «U ved kursen» og
+        uten de grå merkene i §5 (TH20, lagt til 2026-12-11)."""
         regler = (ROT / "_bmad-output" / "planning-artifacts" / "designregler.md").read_text(encoding="utf-8")
         u = regler.split("U ved kursen", 1)[1].split("\n\n", 1)[0]
         assert "8.39" in u and "justeringsdag" in u

@@ -45,11 +45,14 @@ class TestAK16Setningene:
         assert boersometer.overskriften(b, FREDAG) == "Sjømat steg mest, energi falt mest fredag"
 
     def test_i_perioden(self):
+        """Ville feilet hvis en periode ga ukedagen i stedet for «i perioden».
+        Lagt til 2026-12-11 (gjennomgangen, TH20)."""
         b = [_b("Energi", -2.0, -1.0), _b("Sjømat", 1.0, 3.0)]
         assert boersometer.overskriften(b, FREDAG, periode=True) == "Sjømat steg mest, energi falt mest i perioden"
 
     def test_alle_opp_og_alle_ned(self):
-        """Spørsmål 5: er alle opp eller alle ned, sier den det. Lagt til
+        """Spørsmål 5: ville feilet hvis alle opp eller alle ned ga «… steg mest»
+        uten å si at alle gjorde det (TH20). Lagt til
         2026-12-11 (gjennomgangen, T4, gruppens svar kl. 12:15): «Alle
         bransjene med minst to aksjer»."""
         opp = [_b("Energi", 1.0, 1.2), _b("Sjømat", 2.0, 3.0)]
@@ -71,19 +74,21 @@ class TestAK16Setningene:
         assert boersometer.overskriften([], FREDAG) == "Børsometer"
 
     def test_bare_en_bransje(self):
-        """Spørsmål 18: bare én bransje telles."""
+        """Spørsmål 18: ville feilet med «steg mest» når bare én bransje
+        telles (TH20, lagt til 2026-12-11)."""
         assert boersometer.overskriften([_b("Sjømat", 1.0, 3.0)], FREDAG) == "Sjømat steg fredag"
         assert boersometer.overskriften([_b("Energi", -1.0, -3.0)], FREDAG) == "Energi falt fredag"
 
     def test_likt_snitt_slik_det_vises(self):
-        """Spørsmål 18: to bransjer med likt snitt slik det vises, nevnes
-        begge."""
+        """Spørsmål 18: ville feilet hvis bare én av to bransjer med likt snitt
+        slik det vises ble nevnt (TH20, lagt til 2026-12-11)."""
         b = [_b("Sjømat", 1.0, 3.0), _b("Kraft", 2.001, 1.999), _b("Energi", -1.0, -2.0)]
         assert boersometer.overskriften(b, FREDAG) == "Sjømat og kraft steg mest, energi falt mest fredag"
 
     def test_null_er_verken_opp_eller_ned(self):
-        """Spørsmål 18: 0,00 % slik det vises regnes verken som opp eller ned,
-        og ingen opp gir bare «… falt mest»."""
+        """Spørsmål 18: ville feilet hvis 0,00 % slik det vises ble regnet som
+        opp eller ned, eller ingen opp ga mer enn «… falt mest» (TH20, lagt
+        til 2026-12-11)."""
         b = [_b("Sjømat", 0.001, -0.002), _b("Energi", -1.0, -2.0)]
         assert boersometer.overskriften(b, FREDAG) == "Energi falt mest fredag"
         b = [_b("Sjømat", 0.001, -0.002), _b("Energi", 1.0, 2.0)]
@@ -95,6 +100,8 @@ class TestAK16Setningene:
         assert h1 != "Børsometer" and re.fullmatch(r"[A-ZÆØÅ][\wæøå ,]+ (fredag|i perioden)", h1), h1
 
     def test_den_ekte(self, ekte):  # noqa: F811
+        """Ville feilet med «Børsometer» alene i den ekte versjonen, eller
+        uten ukedagen og «i perioden» (TH20, lagt til 2026-12-11)."""
         h1 = _h1(ekte.get("/boersometer").get_data(as_text=True))
         assert h1 != "Børsometer" and h1.endswith(" fredag"), h1
         assert _h1(ekte.get("/boersometer?periode=1-mnd").get_data(as_text=True)).endswith(" i perioden")
@@ -162,8 +169,9 @@ class TestAK18OgAK19LinjaUnder:
         assert "tallforklaring" not in html
 
     def test_grunnene_fra_samme_funksjon(self):
-        """Spørsmål 6: oversikten og Børsometer får grunnene fra
-        maalte_aksjer, og oversikten har «Tabellen har» foran."""
+        """Spørsmål 6: ville feilet hvis oversikten og Børsometer ikke fikk
+        grunnene fra maalte_aksjer, eller oversikten ikke hadde «Tabellen har»
+        foran (TH20, lagt til 2026-12-11)."""
         from kursdata import Kursrad
 
         rad = Kursrad(dato=FREDAG, slutt=10.0, justert_slutt=10.0, volum=1)
