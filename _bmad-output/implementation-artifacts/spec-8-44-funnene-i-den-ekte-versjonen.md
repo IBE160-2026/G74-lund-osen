@@ -1,0 +1,800 @@
+---
+title: 'Story 8.44: Funnene i den ekte versjonen 11.12'
+type: 'feature'
+created: '2026-12-11'
+updated: '2026-12-11T18:29'
+status: 'draft'
+route: 'dispatch'
+baseline_commit: '749c8778'
+context:
+  - '{project-root}/CLAUDE.md'
+  - '{project-root}/docs/ai-prompts/2026-12-11.md'
+  - '{project-root}/_bmad-output/implementation-artifacts/spec-8-6-boersometeret.md'
+  - '{project-root}/_bmad-output/implementation-artifacts/spec-8-33-angre-ved-hver-som-fjernes.md'
+  - '{project-root}/_bmad-output/implementation-artifacts/spec-8-36-hoppene.md'
+  - '{project-root}/_bmad-output/implementation-artifacts/spec-8-38-de-smaa-tekstene.md'
+  - '{project-root}/_bmad-output/planning-artifacts/designregler.md'
+  - '{project-root}/docs/ux-logg.md'
+---
+
+Skrevet 11.12 fra kl. 18:24 (`date`) på grenen
+`story-8-44-funnene-i-den-ekte-versjonen`, som står på `749c8778`
+(`origin/main`). **Ingenting er bygget:** ingen kode, ingen tester, ingen
+pytest og ingen dokumenter utenom denne spesifikasjonen. Basen, DB-kopiene,
+`data/` og kveldsjobbens logg er ikke lest, ingen API-kall eller modell er
+brukt, og hovedmappa er ikke rørt (regel 26). Storyen bygges etter at 8.43 er
+flettet (svaret 11.12 kl. 18:10). Spørsmålene på middels venter på gruppen
+(regel 25), og de lave bygges med forslaget etter den stående regelen 08.12 kl.
+21:43.
+
+Linjenumrene gjelder `749c8778`, utenom der en annen gren er nevnt. 8.42 er
+lest i worktreen `G74-lund-osen-8-42`, head `d0674282`, som er 37 commits
+foran `origin/story-8-42-dag-for-dag-og-ordlista` (ikke pushet ved
+skrivingen). 8.43 er lest på `origin/story-8-43-tre-nivaaer`, `a6193d3f`.
+
+## Storyen
+
+Som **bruker av den ekte versjonen** vil jeg at det som står på siden, gjelder
+dagen jeg ser på, at merkene og tallene i «Signalet forklart» er lette å lese,
+at jeg kan ta bort én linje i et notat og angre det, at siden sier hvorfor
+dagen er uten KI-tekst, og at siden blir stående når jeg bytter mellom «Alle»
+og «Min liste», så jeg ikke mister kalenderen og periodeknappene.
+
+## Grunnlaget
+
+Alt i tabellen er lest ordrett i denne økta.
+
+| Kilde | Hva den avgjør |
+|---|---|
+| Beskjeden 11.12 kl. 18:10 (`docs/ai-prompts/2026-12-11.md` 405–430, og `instruks-1810-844.txt` i arbeidsmappa) | Storyen: «Signalet forklart» punkt 2–4, «Slett linja» med Angre, linja ved «Lagre og følg med», bunnteksten, morgensjekken, «Én dag i bildet», luften i hjelpen til Børsometer. «skriv BARE spesifikasjonen … Bygges etter at 8.43 er flettet.» |
+| Svaret 11.12 kl. 18:12 (`2026-12-11.md` 432–450, og `instruks-1812.txt`) | «én kort setning per grunn, som på aksjesiden, med ordene du foreslo; ingen setning lover at teksten lages på nytt (FR-604). Morgensjekk-linja i 8.44 bruker de samme grunnene.» Bunnteksten «fjernes helt»; «README linje 91 rettes med README-prøven 14.12.» Steg 2: videre arbeid i `ux-logg.md` og `prd-endringslogg.md` om teksten om dagen 20.11, 24.11 og 10.12 |
+| Beskjeden kl. 17:50, punkt 2–4 (`2026-12-11.md` 340–362) | U158–U160: merkene T, B og I, de to setningene, og «Positiv · 17 dager» |
+| Statusen kl. 17:59 etter beskjeden kl. 17:57 (`2026-12-11.md` 382–403) | Funnet om 10.12: alle 18 aksjetekstene besto, teksten om dagen ble «stoppet av kontrollen», grunnen «1: … mest av bransjene med minst to aksjer, men bransje_mest_opp mangler i grunnlaget», også 20.11 og 24.11, og `bygg_dagsvisning` viser «Dagen er uten KI-tekst.» uansett grunn |
+| Spørsmålet kl. 18:11 (`origin/main`, `2026-12-11.md` 452–470) | Hvert sted som sier at rammen, ringen eller streken gjelder siste børsdag, med ny tekst, og en vakttest som feiler først |
+| Funnene kl. 18:14, steg 2 (`origin/main`, `2026-12-11.md` 472–492) | «Alle 18» og «Min liste»: siden blir stående som når man blar i datoene; sorteringen beholder landingen «hvis ikke annet er avtalt» |
+| Svaret kl. 18:20 (`origin/main`, `2026-12-11.md` 492–508) | Dagraden: «Sammenligningen står (FR-101, FR-111).» Tallet får formen dag → siste, og setningen «Det er den samme endringen som siste børsdag.» når forrige børsdag er valgt. «Én dag i bildet» gjelder rammen, ringen og streken. «Sorteringen: lavt spørsmål som foreslått.» |
+| Setningene for «Børsdagen kort fortalt» | Fire setninger, gitt ordrett i beskjeden fra vinduet til denne agenten som «setningene gruppen har godtatt». Svaret kl. 17:58, som svaret kl. 18:12 viser til, er ikke kommet inn i vinduet (`2026-12-11.md` 434), så kilden er vinduets beskjed, ikke en dagsfil |
+
+Prosenten i eksempelet i svaret kl. 18:20 er tatt ut av dagsfila (regel 16).
+Eksemplene her er fra demoen, eller står med ‹endring›.
+
+## Det som er slått opp
+
+### 1. «Signalet forklart» (U158–U160)
+
+U158–U160 står ikke i `docs/ux-logg.md` på `749c8778` (søkt på «U158»);
+siste rad er U157 (842). Skriptet `ux_158_160.py` i arbeidsmappa fører dem.
+Ordene under er fra beskjeden kl. 17:50.
+
+- **Merkene T, B og I (U158).** Med KI-oppsettet (8.38) har hver setning om en
+  sjekk en `Linje` med `brikke` (`src/ki_oppsett.py` 276–279), og malen skriver
+  `{{ brikker([l.brikke]) }} {{ l.tekst|ki_tekst }}` (`src/templates/_ki_oppsett.html`
+  16). `brikker()` lager `<span class="sjekker">` (`_brikker.html` 5), og
+  `.sjekker` er `display: flex; … margin-top: 4px;` (`src/static/stil.css` 278),
+  så merket blir en egen blokk over setningen. Retningen bruker
+  `retningspille()`, en vanlig `span` (`_brikker.html` 9), og står derfor på
+  samme linje. Notatene har alt regelen `:is(.etterpaa, .notatsignal) .sjekker {
+  display: inline-flex; vertical-align: middle; … }` (`stil.css` 1676), og
+  `.ki-oppsett` har sine egne regler i `stil.css` 1884–1898, uten `.sjekker`.
+- **Setningene i U159 er bare delvis KI-formene.**
+  - «Signalet ble slik denne dagen.» er **ikke** en KI-form. Det er appens
+    setning `DAGENE_EN_ANNEN` (`src/dagene.py` 75), valgt av
+    `setning_om_dagene()` når rekka er 1 dag og dagen ikke er i dag (127–133),
+    og vist i `<p class="dagene">` (`aksje.html` 437) over KI-teksten. Prompten
+    får ikke dagene (`ki_prompt.py` 42–46), og kontrollen stopper setningen hvis
+    modellen skriver den (`tests/test_ki_modell.py` 1704–1706).
+  - «Aksjen gikk samme vei som hovedindeksen.» **er** en KI-form: `SAMME_VEI`
+    (`src/ki_formene.py` 84), ordlyden om hovedindeksen. Setningen etter, «Aksjen
+    gikk samme vei som hovedindeksen N av de N dagene som kunne telles av de
+    siste 5 børsdagene.», er også en form, `SAMME_VEI_AV_FEM` (96–99). Begge
+    står under «Hovedindeksen» i oppsettet (`ki_oppsett.py` 291–292). Etter
+    beskjeden kl. 17:50 føres de bare opp; formene endres ikke.
+- **«Positiv … positivt 17» (U160).** Setningen om de siste 20 børsdagene er
+  formen «setningen om de siste 20 børsdagene» (`SISTE_20`, `ki_formene.py` 109; ordene i
+  `RETNINGSORDENE` 88–93 og `setning_om_retningene` 160). Oppsettet deler den i
+  hodet «Av de siste 20 børsdagene var signalet» og ett ledd per retning, der
+  leddet er teksten fra modellen, «positivt 17» (`ki_oppsett.py` 240–254,
+  283–288). Malen skriver pillen og så leddet: `{{ retningspille(r) }} {{ t|prikkede_tall }}`
+  (`_ki_oppsett.html` 18). Pillen sier «Positiv», og teksten «positivt 17».
+  Oppsettet bruker ellers modellens ord, med ett unntak: «1 andre» vises som
+  «1 annen» (`ki_oppsett.py` 1–15, `en_annen` 114–123, svaret 10.12 kl. 11:40).
+  «Positiv · 17 dager» blir unntak nummer to.
+
+### 2. Notatkortet: «Slett linja» med Angre
+
+- **Basen tillater å slette en linje.** `0017_notatlinje.sql` har triggerne
+  `notatlinje_kjent_notat_insert`, `notatlinje_ikke_foer_notatet_insert`,
+  `notat_slett_linjene` og `notatlinje_endres_ikke` (`BEFORE UPDATE`). Ingen
+  trigger stopper `DELETE FROM notatlinje`, og kommentaren sier «Et notat og en
+  linje kan slettes, men ikke endres.» En linje kan settes inn igjen med samme
+  `notat`, `dato`, `tekst` og `laget` så lenge kortet finnes og dagen ikke er før
+  kortets (de to `INSERT`-triggerne). `id` er `INTEGER PRIMARY KEY` uten
+  `AUTOINCREMENT`, så en id kan brukes på nytt av SQLite etter en sletting.
+- **Regelen om at en linje ikke kan slettes, står i koden og i PRD-en, ikke i
+  basen:** `notater.py` 9–12 («En linje kan verken endres eller slettes for
+  seg; «Slett» tar kortet med linjene.»), `prd.md` FR-208 959–962 («en linje kan
+  ikke slettes for seg») og `docs/hjelp.md` 234–236.
+- **Porten har ingen sletting av en linje.** `Notatlager` har `skriv`,
+  `legg_til` og `slett` (kortet) (`notater.py` 99–128), og `SqliteNotatlager`
+  det samme (`lagring_sqlite.py` 963–1090; `slett` 1047–1051 sletter kortet).
+- **Angre i appen i dag (8.33)** gjelder et ønske som venter på hentingen:
+  raden «Fjernes ved hentingen …» med knappen `<button type="submit" class="knapp liten">Angre</button>`
+  i et skjema med POST til `/angre` (`_egne.html` 44 og 165), og ruta sletter
+  ønsket i `oenske` (`app.py` 3607–3620, `valg.angre`, `valg.py` 364). Det er
+  altså en ventende endring som angres, ikke noe som er slettet. Et notatkort
+  slettes etter spørsmålet «Slett notatet?» (`app.py` 2466–2512,
+  `bekreft_slett_notat.html`), uten Angre.
+- **Kvitteringen etter lagring** kommer av adressen (`?lagret=…`) og leses i
+  `_kvitteringen()` (`app.py` 2078–2108). Teksten i en slettet linje kan ikke gå
+  i adressen.
+- **Rutene** står i to lister: rutene som leser basen (`_RUTER_MED_BASE`,
+  `app.py` 447–476) og rutene som skriver (`_SKRIVERE`, 481–494). En ny rute
+  må stå i begge.
+- **Demoen** har én linje: BRFE har kortet fra 22.09 og linja fra 01.10
+  (`demo.py` 231–239, `skriv_demonotatene` 357–370).
+
+**Svaret: «Slett linja» trenger ingen migrering.** Angre trenger heller ingen
+migrering hvis linja settes inn igjen med de samme verdiene, men da må den
+slettede linja holdes et sted utenfor basen til Angre er trykket. Skal Angre
+virke som i 8.33, med linja stående som «slettes» til den er bekreftet, eller
+overleve en omstart med samme id, trengs en ny migrering (0018). Da blir Angre
+videre arbeid. Valget er spørsmål 4.
+
+### 3. «Lagre og følg med»
+
+Knappen står tre steder, alltid under linja «Notatet lagres når du trykker en
+av knappene.»:
+
+- aksjesiden, skjemaet for et nytt notat, bare uten stjerne (`aksje.html`
+  584–588: `{% if not har_stjerne %}`);
+- panelet «Mine notater» for aksjen siden viser, bare uten stjerne
+  (`_notatpanel.html` 44–49);
+- panelet med aksjen valgt i en liste, alltid (`_notatpanel.html` 63–68).
+
+Knappen sender `foelg=1`. `skriv()` og `legg_til()` setter da stjernen i
+`min_liste` i samme transaksjon som notatet (`lagring_sqlite.py` 974–994 og
+1016–1045, `app.py` 2120–2123), og kvitteringen sier «Notatet er lagret, og
+‹navn› har fått stjerne i Min liste.» (`app.py` 2106–2107). Siden forklarer ikke
+knappen før den trykkes. `docs/hjelp.md` 232 sier «“Lagre og følg med” lagrer
+det og gir aksjen stjerne i Min liste.».
+
+### 4. Bunnteksten
+
+- `UNDER_ARBEID = True` og `UNDER_ARBEID_TEKST = "Versjon 1 er ferdig."`
+  (`app.py` 582–588), lagt i malene som `under_arbeid` (665), og skrevet i
+  `<footer class="bunnlinje">` i `_ramme.html` 132–136. Stilen er
+  `footer.bunnlinje` (`stil.css` 172–173).
+- **Testene:** `tests/test_app.py` 1692–1718 (to tester), `tests/test_demo.py`
+  551 og 632, `tests/test_docker.py` 2682–2685 (`_avtrykk_bak_bildet` tar
+  teksten med i hvert avtrykk), og `tests/test_utseende.py` 458 (rekkefølgen
+  `</header>` < `<main>` < `<footer class="bunnlinje">`).
+- **Dokumentene:** `docs/innlevering.md` 272–278 (§5), `EXPERIENCE.md` 68
+  («**Bunnlinja** sier «Versjon 1 er ferdig.» (`src/app.py:476`)»),
+  `epics.md` 5273. `README.md` 91 er «Status», ikke bunnteksten, og rettes med
+  README-prøven 14.12 (svaret kl. 18:12), ikke i 8.44.
+  `docs/kvalitetssikring.md` 440, `docs/reflection-log.md` 3489 og
+  `docs/vurderingsmatrise.md` 36 er historikk og står.
+
+### 5. «Børsdagen kort fortalt» og grunnene
+
+- `_boersdagen()` (`app.py` 2703–2800): uten rad i KI-loggen gir den
+  `DAGEN_UTEN`, `DAGEN_UTEN_MODELL` med lenken, eller `DAGEN_MODELLEN_ER_KLAR`
+  / `…_SENERE` (2741–2757). Med en rad kaller den `bygg_dagsvisning()` (2776)
+  og gir `DAGEN_UTEN` for alt som ikke vises (2777–2778). En feil ved lesingen
+  gir også `DAGEN_UTEN` (2773–2775).
+- `bygg_dagsvisning()` (`src/ki_visning.py` 260–277) gir `Dagsvisning()` uten
+  grunn i fire tilfeller: raden besto ikke eller har ingen tekst (270), raden
+  er ikke for dagen eller grunnlaget er ikke det samme som det siden regner
+  (272–273), og vakta mot råd (274–276). Raden har `modellen_feilet` (brukt i
+  `bygg_ki_visning`, 141–142), så «modellen feilet» og «kontrollen stoppet» kan
+  skilles.
+- Aksjesiden har én setning per grunn i `GRUNNER` (`ki_visning.py` 78–100):
+  `MODELLEN_FEILET`, `BESTO_IKKE` («teksten sa mer enn regelen»),
+  `STEMMER_IKKE` og `STOPPET_AV_VAKTEN`. De fire setningene gruppen har godtatt
+  for dagen, er de samme med «Dagen er uten KI-tekst:» foran, og med
+  «grunnlaget» i stedet for «regelen» i den første.
+- **Ingen av de fire lover en ny tekst** (FR-604: «Finnes raden, kalles ikke
+  modellen på nytt. En rad kan verken endres eller slettes.», `prd.md`
+  1597–1625).
+- **10.12** er tilfellet `not rad.besto` uten `modellen_feilet`, altså «teksten
+  sa mer enn grunnlaget». Grunnen og datoene er fra statusen kl. 17:59, ikke
+  lest her.
+
+### 6. Morgensjekken
+
+- **Koden:** `.github/scripts/morgensjekk.py` (560 linjer) og
+  `morgenrapport.py`, kjørt av `.github/workflows/morgensjekk.yml` kl. 04:47 UTC
+  på GitHub. Skriptet leser bare repoet (`git`, filene; docstring 1–4), og på
+  GitHub finnes ikke `data/`. Det har ingen del om KI-teksten.
+- **Den planlagte Claude-kjøringen** «Morgensjekk OSE Signal» bruker det samme
+  skriptet (`morgensjekk.yml` 6–7). Instruksjonen til den er ikke funnet i
+  repoet eller under `~/.claude/` (se «Det som ikke er slått opp»), og
+  spesifikasjonene 2.10, 2.19, 9.22 og 9.23 sier at den «endres ikke».
+- **Kveldsjobbens logg:** `start/kveldshenting.ps1` skriver alt til
+  `data/logg/kveldshenting-<dato>.log` i hovedkopien (28–29), og kjøringene
+  22:15, 22:45, 23:15 og 23:45 (`docs/hjelp.md` 278) går til samme dag. Linjene
+  om KI-teksten kommer fra `lag_ki_tekster()` i `src/ki_tekst.py`:
+  - 548–562: «KI-tekst for børsdagen ‹dato› (‹tjeneste›, ‹modell›): N besto
+    kontrollen, N ble stoppet av kontrollen, og modellen feilet for N. …
+    Teksten om dagen: ‹om_dagen›.» `om_dagen` er «besto kontrollen», «ble
+    stoppet av kontrollen», «modellen feilet» eller «sto fra før» (518–525),
+    eller fra `_grunnlaget_for_dagen()`: «venter til alle aksjene har en rad
+    for dagen» eller «ble ikke laget» (280–305). Uten `om_dagen` står ikke
+    leddet.
+  - 461–476: «Ingen KI-tekst for børsdagen ‹dato› ennå: ‹grunn›. … Teksten om
+    dagen venter.» når modellen eller nøkkelen ikke er klar; 453–459 ved første
+    henting.
+  - 165, 177–182, 188–191 og 203: «Ingen KI-tekst i kveld.» eller «KI-teksten
+    lages ikke før …» når tjenesten eller nøkkelen ikke kan brukes, og 400–403:
+    uten modell skrives ingen linje om teksten.
+  - 527–536: «KI-teksten stoppet …» ved en ny børsdag eller en feil.
+- **Det linja kan lese uten basen,** er altså kveldsloggen for dagen. Den har
+  ingen kurser eller volum. Den sier ikke det siden avgjør når den vises
+  (`STEMMER_IKKE` og vakta), så morgensjekken kan si «laget», ikke «vist».
+
+### 7. «Én dag i bildet»
+
+**VG1** er funnet i gjennomgangen av 8.6: «VG1 rammen fulgte dagen som vises |
+høy | rettet: gult følger 3 av 3 på siste børsdag, 2 av 3 merkes bare siste
+børsdag (designregler §3)» (`spec-8-6-boersometeret.md` 60), med Rettet-linja
+49. Regelen står i `boersometer.py` 16–19 («Rammen (designregler §3,
+gjennomgangen VG1): gult betyr 3 av 3 på siste børsdag …») og som kommentar i
+`app.py` 1131–1132, og i `designregler.md` §3 65–66 og 84 («Linja over om 2 av
+3 bare for siste børsdag gjelder fortsatt …»). 8.17a tok den samme regelen inn
+i oversikten (`markedsoversikt.py` 174–181 og 280–313).
+
+I dag, med «Vis dagen» og en annen dag enn siste børsdag:
+
+| Hvor | Tallet | Gul ramme / ring (3 av 3) | Mørk ramme / hvit pille (2 av 3) | Gul strek | Kilde |
+|---|---|---|---|---|---|
+| Børsometer, ruta | styrken den dagen, som tekst uten pille | rammen fra **siste børsdag** (`Rute.ramme`, `siste_styrke`), med merket «3 av 3 siste børsdag» | ingen | – | `boersometer.py` 168–174, 738; `boersometer.html` 112–122 |
+| Børsometer, tabellen | styrken den dagen | – | – | strek (`class="gul"`) fra rammen, altså siste børsdag, uten halvfet | `boersometer.html` 159–167 |
+| Oversikten, tabellen | styrken den dagen, `styrketall` uten pille | – | ikke merket | strek (`class="gul"`) og merket «3 av 3 siste børsdag» ved 3 av 3 **siste børsdag** | `index.html` 51–58, 108, 122; `markedsoversikt.py` 280–313; `app.py` 1311, 1363–1370 |
+| Oversikten, søylene | endringen den dagen | gult bransjesymbol fra siste børsdag | – | – | `hovedindeks.py` 25–30; `app.py` 1311, 1454 |
+| Linja over | – | Børsometer: «Gul ramme betyr 3 av 3 på siste børsdag, ‹dato›.» | – | Oversikten: «En oransje strek og «3 av 3 siste børsdag» viser aksjene som fikk 3 av 3 siste børsdag.» | `boersometer.html` 84; `index.html` 312 |
+
+Overskriften og «N av M aksjer skilte seg ut» følger alt dagen (`app.py`
+1379–1385, 8.26 tillegg 17), og det gjør også hvilke rader som skilte seg ut
+(1384–1385). På siste børsdag er alt som før: rammen fra `ramme(styrke)`, pille
+og ring, halvfet og strek etter terskelen. Ved en periode er signalet og rammen
+siste børsdag (`boersometer.py` 337–347, `index.html` 314).
+
+**Dagraden** i Min liste (`index.html` 127–139) er `rad.under` fra
+`bygg_sammenligning()` (`markedsoversikt.py` 316–360), laget bare i Min liste
+(`app.py` 1335). Endringen er fra den valgte dagen til radens siste børsdag
+(349–350), vist som `‹endring›<span class="skjult"> til siste børsdag</span>`
+(136). Linja over er `index.html` 203 og 205. Med forrige børsdag valgt er det
+samme endring som i hovedraden, med vilje (statusen kl. 18:16). Datoene på
+siden skrives med `ukedag` og `dato` (`tallformat.py`), og 8.42 gjør
+kildelinja lik overalt med ukedag: «Oslo Børs · torsdag 10.12 · 18 aksjer»
+(`_kildelinje.html` på 8.42). Endringen vises med `tall(…, 'endring')`, med
+fortegn, bindestrek som minus og hardt mellomrom foran % (`tallformat.py` 8–9,
+38–40; regel 21).
+
+### 8. «Alle 18» og «Min liste»
+
+- Knappene står i `nav.visvalg` to steder: oversikten (`index.html` 337–338) og
+  Min liste (`index.html` 220–221). Alle fire lenkene ender på `#aksjetoppen`,
+  `div.aksjetopp` med «Aksjene» og knappene (`index.html` 328 på oversikten og
+  216 i Min liste), fra 8.36
+  (kommentaren 322–326, gruppens svar 05.12 kl. 15:30). Stjernen sender også dit
+  (`app.py` 2938, 3186–3187), og sorteringen også (`index.html` 28–29).
+- **Bla i datoene:** pilene ‹ › og datofeltet i `periodevalg()` sender til
+  `#{{ anker }}` (`_perioder.html` 10–11, 37, 40, 47, 59), og ankeret er
+  `PERIODEANKER = "perioden"` (`app.py` 2826–2828) på `div.periodehode`
+  (`index.html` 200 og 309, `boersometer.html` 79). Siden lander med
+  periodeknappene øverst. Ingen skript husker hvor siden sto (søkt på
+  `scrollY` og `sessionStorage` i `hjelp.js`; bare hjelpefeltet og omvisningen
+  bruker dem).
+- **8.42** endrer ikke ankrene. Den legger til at en dag valgt i kalenderen i
+  datofeltet sendes med en gang (`hjelp.js`, siste del på 8.42), med samme
+  `action` og anker, og «Til ‹måned›» på aksjesiden (tillegg F).
+- Testene som låser `#aksjetoppen` på knappene: `tests/test_funnene_8_2b.py`
+  475–479, `tests/test_funnene_8_23.py` 128, `tests/test_min_liste.py` 604–607,
+  og flere som søkt på (`test_aksjer_som_venter_8_34.py`, `test_app.py`,
+  `test_periodevalget_*.py`, `test_utseende.py`, `test_vis_meg_rundt_8_26.py`).
+
+### 9. Hjelpen til Børsometer
+
+Vinduet `hjelp-boersometer` (`boersometer.html` 209) har radene `ramme_gul`,
+`ramme_moerk` og `ramme_uten` (`hjelpetekster.py` 359–375). Hver rad er
+`<p class="merkerad">` med merket først (`_hjelp.html` 39–41). Stilen gir det
+første merket `display: inline-block; min-width: 5.5rem` (`stil.css` 236), og
+ruta er 13 × 13 px (237–239). Luften mellom ruta og teksten er altså det som er
+igjen av 5,5 rem. 8.42 endrer høyden på merkene i `.hjelpevindu p` og
+selektoren på 237, men ikke 236.
+
+## Akseptkriteriene
+
+Hvert kriterium har en test som feiler før byggingen, i demoen og i den ekte
+versjonen (en testbase under `tmp_path`, regel 22) der det gjelder. Tekst i «…»
+merket «gruppens» står ordrett. Tekst merket «forslag» er denne
+spesifikasjonens, og alle nye tekster står i «Til gruppen før flettingen».
+
+**A. «Signalet forklart» (U158–U160, beskjeden kl. 17:50)**
+
+- **AK1 Merkene på linja (U158).** I KI-oppsettet står T, B og I til venstre på
+  samme linje som setningen, som Blandet. Nettlesertest ved 390, 1280 og 1920 px
+  på aksjesiden for BRFE i demoen: merket og første linje i setningen har
+  overlappende loddrett utstrekning (toppen av merket er under toppen av
+  linjeboksen og over bunnen), og merket er til venstre for teksten.
+- **AK2 «Positiv · 17 dager» (U160).** Leddene i setningen om de siste 20
+  børsdagene vises som pillen og «· N dager» (forslag; «1 dag» i entall,
+  spørsmål 6). Tallet har prikket strek som før. Leddet med modellens ord
+  («positivt 17») står ikke synlig, og skjermleseren får hele setningen som
+  før (forslag: setningen i `<span class="skjult">`). Testen bruker en tekst i
+  formen `SISTE_20` med alle fire retningene.
+- **AK3 KI-formene er urørt.** `ki_formene.py`, `ki_prompt.py`,
+  `ki_kontroll.py`, `ki_dagen.py` og `ki_tekst.py` er ikke i diffen, og
+  `AVTRYKK` i `tests/test_ki_dagen.py` og `tests/test_ki_modell.py` er
+  uendret. U159 er ført i `docs/ux-logg.md` med at «Aksjen gikk samme vei som
+  hovedindeksen.» og setningen etter er KI-former og står, og hva som ble gjort
+  med «Signalet ble slik denne dagen.» (spørsmål 5).
+
+**B. Notatkortet (beskjeden kl. 18:10)**
+
+- **AK4 «Slett linja».** Ved hver linje i et kort, også bak «Vis alle linjene
+  (N)», står knappen «Slett linja» (gruppens navn), på aksjesiden, i Min liste og
+  i panelet. Den sletter bare den linja: det første notatet, de andre linjene,
+  «Etterpå» og «Signalet nå:» er de samme etter. En linje i et annet kort, en
+  ukjent id og en linje for en annen aksje slettes ikke (400 eller tilbake uten
+  sletting, som `slett_notat`). Ingen redigering: ingen rute eller knapp
+  endrer teksten eller datoen.
+- **AK5 Angre** som spørsmål 4 avgjør. Med forslaget: etter «Slett linja» står
+  siden ved kortet med kvitteringen «Linja fra ‹ukedag dato› er slettet.»
+  (forslag) og knappen «Angre», tegnet som i 8.33 (`knapp liten`). «Angre»
+  setter linja tilbake med samme dato, tekst og tidspunkt, på samme plass i
+  rekkefølgen. Uten skript virker begge.
+- **AK6 Ingen ny migrering.** `src/migrasjoner/` er ikke i diffen. De nye rutene
+  står i `_RUTER_MED_BASE` og `_SKRIVERE` (`app.py` 447–494), og skriver
+  bare `notatlinje` (regel 22, tillegget 08.12).
+- **AK7 Linja ved «Lagre og følg med».** Rett under knappene, der knappen står
+  (de tre stedene i «Det som er slått opp» 3), står én linje: «“Lagre og følg
+  med” lagrer notatet og legger aksjen i Min liste ★.» (gruppens ord fra
+  beskjeden kl. 18:10). Navnet på knappen står. Der knappen ikke står (aksjen
+  har stjerne), står ikke linja. Linja bruker ikke ord fra `RAADSORD`.
+
+**C. Bunnteksten (svaret kl. 18:12)**
+
+- **AK8 Bunnteksten er borte.** Ingen side har «Versjon 1 er ferdig.» eller
+  `class="under-arbeid"`, i demoen og den ekte versjonen. `UNDER_ARBEID`,
+  `UNDER_ARBEID_TEKST` og `under_arbeid` finnes ikke i `src/`, og
+  `<footer class="bunnlinje">` som spørsmål 7 avgjør. Testene i `test_app.py`
+  1692–1718 og `test_demo.py` 551 og 632 er snudd til å kreve at teksten ikke
+  står; `_avtrykk_bak_bildet` er uten leddet.
+
+**D. «Børsdagen kort fortalt» og morgensjekken (svaret kl. 18:12)**
+
+- **AK9 Én setning per grunn.** Med en rad i KI-loggen for dagen står, i
+  stedet for «Dagen er uten KI-tekst.»:
+  - modellen feilet: «Dagen er uten KI-tekst: modellen ga ingen tekst da hentingen gikk.»
+  - teksten besto ikke kontrollen: «Dagen er uten KI-tekst: teksten sa mer enn grunnlaget, og ble ikke vist.»
+  - grunnlaget i raden er ikke det siden regner: «Dagen er uten KI-tekst: vurderingen er skrevet på nytt etter at teksten ble laget.» (se spørsmål 10)
+  - vakta mot råd: «Dagen er uten KI-tekst: teksten ble stoppet, fordi den kunne leses som et råd.»
+
+  Setningene er gruppens (se «Grunnlaget»). Uten rad står setningene som i
+  dag (`app.py` 2741–2757). En rad som ikke gjelder dagen, og en feil ved
+  lesingen, gir «Dagen er uten KI-tekst.» som før. `bygg_dagsvisning()` gir
+  grunnen; den leser ikke mer enn i dag (AD-10). Testen har én rad per grunn i
+  en testbase, og 10.12-tilfellet (besto ikke, modellen feilet ikke).
+- **AK10 Ingen setning lover ny tekst (FR-604).** Ingen av setningene i AK9
+  har «på nytt», «senere», «igjen» eller «kommer»; testen leser konstantene.
+- **AK11 Morgensjekken.** Som spørsmål 8 og 9 avgjør. Med forslaget har
+  rapporten én linje «KI-tekst for dagen: laget», ellers «KI-tekst for dagen:
+  ‹grunn›», lest av kveldsloggen for børsdagen. Grunnene bruker de samme
+  ordene som AK9 der loggen kan si dem: «teksten sa mer enn grunnlaget»
+  (stoppet av kontrollen), «modellen ga ingen tekst» (modellen feilet),
+  «modellen var ikke klar» og «ikke forsøkt». Testen gir funksjonen
+  oppdiktede logglinjer i formene fra `ki_tekst.py` 453–562, også en dag med
+  flere kjøringer der den siste sier «sto fra før», og ingen logg. Linja har
+  ingen kurser, volum, nøkler eller navn (regel 16).
+
+**E. «Én dag i bildet» (beskjeden kl. 18:10, spørsmålet kl. 18:11, svaret kl. 18:20)**
+
+- **AK12 Børsometer følger dagen.** Med «Vis dagen» og en annen dag enn siste
+  børsdag har ruta gul ramme ved 3 av 3 **den dagen**, mørk ramme ved 2 av 3
+  den dagen, og ingen ramme ellers; tallet står i pillen med ring (`tre-av-tre`)
+  eller hvit pille (`to-av-tre`) som på siste børsdag. Merket «3 av 3 siste
+  børsdag» finnes ikke lenger (`MERKET`, `boersometer.py` 738, og plassen det
+  regnes inn i, 688, 764, 787, 880, 892). Tabellen under har halvfet og strek
+  etter terskelen for dagen, som på siste børsdag (`class="utslag"`, `alle`).
+  Testen bruker en dag der en aksje har 3 av 3 den dagen og ikke siste børsdag,
+  og en med 3 av 3 siste børsdag og ikke den dagen.
+- **AK13 Oversikten følger dagen.** Med «Vis dagen» har raden pille, halvfet og
+  gul strek etter styrken den dagen, som på siste børsdag, og merket «3 av 3
+  siste børsdag» (`gul-siste`) finnes ikke. Søylene som spørsmål 11 avgjør.
+- **AK14 Siste børsdag og perioden er som før.** HTML-en for oversikten,
+  Børsometer og Min liste uten valgt dag, og med en periode, har de samme
+  klassene for rammene, pillene og radene som før byggingen. Denne testen er
+  et vern og består også før byggingen; det står i testen.
+- **AK15 Dagraden er en uttalt sammenligning (svaret kl. 18:20).** Rammen,
+  ringen og streken i AK12–AK14 gjelder ikke dagraden. Tallet i dagraden har
+  formen «‹dag› → ‹siste›: ‹endring›», for eksempel «08.10 → 09.10: ‹endring›»
+  i demoen, med endringen som `tall(…, 'endring')` (spørsmål 16). Velges
+  forrige børsdag i Min liste, har linja over tabellen setningen «Det er den
+  samme endringen som siste børsdag.» (gruppens), og ved en annen dag eller en
+  periode står den ikke. Testen feiler mot koden fra før, i demoen (08.10 og
+  07.10 mot 09.10) og i en testbase.
+- **AK16 Tekstene sier dagen.** Hvert sted i tabellen under «Tekstene som
+  endres» har den nye teksten. Linja over tabellen på oversikten og
+  Børsometer sier «den dagen», ikke «siste børsdag».
+- **AK17 Vakta mot «siste børsdag».** Ny test som feiler først. Den leser
+  - sidene i demoen og i en testbase: oversikten, Børsometer og Min liste,
+    både siste børsdag, en valgt dag og en periode, og aksjesiden;
+  - alle hjelpetekstene i `hjelpetekster.py`, slik de vises;
+  - alle stegene i omvisningen, i begge versjonene;
+  - malene i `src/templates/`, uten Jinja-kommentarene;
+  - `docs/hjelp.md` fra «Demoen».
+
+  Teksten tas uten tagger og med vanlige mellomrom, og deles i setninger. En
+  setning feiler når den har `\b(ramm\w*|ring\w*|strek\w*)\b` og «siste
+  børsdag» (i den rekkefølgen eller omvendt), eller «‹N› av ‹N› siste
+  børsdag» (også `av {{ antall_sjekker }} siste børsdag` i malene). Unntak står i
+  en liste i testen, med grunnen, og testen feiler også hvis et unntak ikke
+  lenger finnes. Med forslaget er det ett: «dagen grafen viser, er en strek med
+  datoen» i `docs/hjelp.md` 178 (kursgrafen, ikke signalet). Min liste med
+  «Sammenlign siste børsdag med» har ingen setning som treffer.
+- **AK18 Hjelpen, omvisningen og PRD-en følger** (se «Dokumentene»). FR-106,
+  FR-105, FR-101 og designregler §3 sier at rammen, ringen og streken gjelder
+  dagen siden viser, og at dagraden er en sammenligning.
+
+**F. «Alle 18» og «Min liste» (funnene kl. 18:14, svaret kl. 18:20)**
+
+- **AK19 Siden blir stående.** De fire lenkene i `nav.visvalg` ender på
+  `#perioden`, som pilene i datoene (forslag, spørsmål 13). Sorteringen og
+  stjernen lander som før på `#aksjetoppen` (spørsmål 12). Nettlesertest ved 390,
+  1280 og 1920 px, i demoen, på oversikten og i Min liste: siden åpnes slik den
+  står etter et trykk på en pil i datoene (`#perioden`), «Alle» og «Min liste»
+  trykkes etter tur, og toppen av `div.periodehode` er på samme sted i vinduet
+  før og etter (±1 px), og periodeknappene og datofeltet er i vinduet.
+
+**G. Hjelpen til Børsometer (beskjeden kl. 18:10)**
+
+- **AK20 Mindre luft.** I vinduet «Børsometer» er avstanden fra høyre kant av
+  ruta til første tegn i teksten høyst 12 px (forslag, spørsmål 15) i de tre
+  radene, ved 390, 1280 og 1920 px. Nettlesertest som måler den før og etter.
+  Radene i de andre vinduene er som før.
+
+**H. Avtrykkene, bildene og dokumentene**
+
+- **AK21 Avtrykkene** regnes ut på nytt i samme commit som filene (se
+  «Avtrykkene og bildene»).
+- **AK22 Bildene** som endres, tas på nytt i demoen, og
+  `docs/skjermene.md` får en del for 8.44 med bildene før og etter av det som
+  er nytt.
+- **AK23 Dokumentene** følger i samme commit som endringen de beskriver
+  (regel 19), og PRD-en har datert linje under «Endringer etter 12.11».
+
+## Tekstene som endres
+
+Alle nye tekster er **forslag** og står i «Til gruppen før flettingen» (spørsmålet
+kl. 18:11). Ordene følger ordlista på 8.42: «gul», ikke «oransje», om 3 av 3;
+«Trykk», ikke «Klikk»; «det vanlige», ikke «median». Linjene er `749c8778`,
+med linja på 8.42 (`d0674282`) i parentes der den er en annen.
+
+| # | Fil og linje | I dag | Ny tekst (forslag) |
+|---|---|---|---|
+| T1 | `boersometer.html` 40 (8.42: 43), innledningen | «… Fargen viser endringen i perioden du velger, og rammen viser signalet siste børsdag. Trykk på en rute …» (8.42) | «… Fargen viser endringen i perioden du velger, og rammen viser signalet den dagen du ser på. Trykk på en rute …» |
+| T2 | `boersometer.html` 64 (8.42: 67), «Slik leser du børsometeret», «Rammen» | «Den tykke rammen rundt ruta er mørk ved ⟦2 av 3⟧ på siste børsdag og gul ved ⟦3 av 3⟧ på siste børsdag, også en annen dag. Ringen rundt styrken i ruta viser det samme for siste børsdag, som i tabellen på oversikten. ‹Tabellen under viser de samme aksjene med gul strek. / Tabellen under har gul strek ved aksjene med gul ramme.›» | «Den tykke rammen rundt ruta er mørk ved ⟦2 av 3⟧ og gul ved ⟦3 av 3⟧ den dagen du ser på. Ringen rundt styrken i ruta viser det samme, som i tabellen på oversikten. Tabellen under viser de samme aksjene med gul strek.» Ved en periode: «… den siste dagen i perioden.» |
+| T3 | `boersometer.html` 84 (8.42: 89), linja over kartet en annen dag | «Gul ramme betyr ⟦3 av 3⟧ på siste børsdag, ‹dato›.» | «Rammene og streken i tabellen viser signalet den dagen.» |
+| T4 | `boersometer.html` 122 (8.42: 127), i ruta | «3 av 3 siste børsdag» | tas bort (AK12) |
+| T5 | `index.html` 312 (8.42: 319), linja over tabellen på oversikten | «Tabellen viser ‹ukedag dato›: sluttkursen, endringen den dagen og signalet som er lagret for dagen. En oransje strek (8.42: gul strek) og «3 av 3 siste børsdag» viser aksjene som fikk 3 av 3 siste børsdag.» | «Tabellen viser ‹ukedag dato›: sluttkursen, endringen den dagen og signalet som er lagret for dagen. Gul strek og halvfet skrift viser aksjene som skilte seg ut den dagen.» |
+| T6 | `index.html` 122 (8.42: 124), i raden | «3 av 3 siste børsdag» | tas bort (AK13) |
+| T7 | `hjelpetekster.py` 362 (8.42: 365), `ramme_gul` | «⟦ramme-gul⟧ ⟦3 av 3⟧ siste børsdag: gul ramme» | «⟦ramme-gul⟧ ⟦3 av 3⟧ dagen du ser på: gul ramme» |
+| T8 | `hjelpetekster.py` 368 (8.42: 371), `ramme_moerk` | «⟦ramme-moerk⟧ ⟦2 av 3⟧ siste børsdag: mørk ramme» | «⟦ramme-moerk⟧ ⟦2 av 3⟧ dagen du ser på: mørk ramme» |
+| T9 | `hjelpetekster.py` 808–810 (8.42: 821–823), `perioden_boersometeret` | «… Ved en periode er rutene like store. Rammen er signalet siste børsdag.» | «… Ved en periode er rutene like store. Rammen er signalet dagen du ser på, og ved en periode den siste dagen.» |
+| T10 | `hjelpetekster.py` 438 (8.42: 443), `soeylene` | «Et gult bransjesymbol er ⟦3 av 3⟧ siste børsdag.» | med forslaget i spørsmål 11: «Et gult bransjesymbol er ⟦3 av 3⟧ den dagen.» |
+| T11 | `docs/hjelp.md` 174, Børsometer | «En stor rute med gul ramme en annen dag har merket «3 av 3 siste børsdag» …», «… «3 av 3» og «2 av 3» i ring for siste børsdag …», «En annen dag står styrken i en rute med gul ramme bare der merket «3 av 3 siste børsdag» også får plass.», «… rammen er fortsatt signalet siste børsdag.», «Gult står da fortsatt ved 3 av 3 på siste børsdag, også en dag uten vurdering, og mørk ramme står bare for siste børsdag.», «… styrken i ring på siste børsdag.», «En annen dag har raden bare den gule streken ved 3 av 3 siste børsdag.», «… ringen rundt styrken viser det samme for siste børsdag.» | Setningene om merket tas bort. Resten: «Med «Vis dagen» ser du en tidligere dag, og rammen, ringen og streken viser signalet den dagen, som for siste børsdag. Ved en periode viser de den siste dagen.» og «… ringen rundt styrken viser det samme.» |
+| T12 | `docs/hjelp.md` 178, oversikten | «Aksjene som fikk 3 av 3 siste børsdag, har gul strek og teksten «3 av 3 siste børsdag», og 2 av 3 merkes bare for siste børsdag.» | «Med en dag valgt har aksjene som skilte seg ut den dagen, gul strek og halvfet skrift, og styrken står i pillen, som for siste børsdag.» |
+| T13 | `docs/hjelp.md` 178, Min liste | «… en linje under med datoen, sluttkursen den dagen, endringen derfra til siste børsdag og signalet …» | «… en linje under med sluttkursen den dagen, endringen derfra til siste børsdag, skrevet «‹dag› → ‹siste›: ‹endring›», og signalet … Velger du forrige børsdag, er det den samme endringen som siste børsdag, og linja over tabellen sier det.» |
+| T14 | `index.html` 203 (8.42: 207), linja over tabellen i Min liste med en dag | «Øverst i hver rad står siste børsdag, … Linja under er ‹ukedag dato›: sluttkursen den dagen, endringen derfra til siste børsdag og signalet som er lagret for dagen.» | det samme, og når dagen er forrige børsdag: «Det er den samme endringen som siste børsdag.» (gruppens) til slutt |
+| T15 | `index.html` 136 (8.42: 138), dagraden | «‹endring›» med «til siste børsdag» skjult | «‹dag› → ‹siste›: ‹endring›», med «→» skjult for skjermleseren og «til» lest i stedet (forslag) |
+| T16 | `aksje.html` 586–587, `_notatpanel.html` 47–48 og 66–67 | (ingen linje) | «“Lagre og følg med” lagrer notatet og legger aksjen i Min liste ★.» (gruppens) |
+| T17 | `_notat.html` 29–34, ved hver linje | (ingen knapp) | «Slett linja» (gruppens), og etter sletting «Linja fra ‹ukedag dato› er slettet.» og «Angre» |
+| T18 | `omvisning.py` 1008, steget om notatene | «Ett kort per aksje. Slett fjerner hele kortet.» | «Ett kort per aksje. «Slett linja» tar bort én linje, og «Slett» hele kortet.» |
+| T19 | `docs/hjelp.md` 234–236, notatene | «Det første notatet og linjene kan ikke endres, og en linje kan ikke slettes for seg.» | «Det første notatet og linjene kan ikke endres. «Slett linja» tar bort én linje, og «Angre» setter den tilbake.» |
+| T20 | `docs/hjelp.md` 206, «Børsdagen kort fortalt» | «Ellers står «Dagen er uten KI-tekst.»» | «Ellers står «Dagen er uten KI-tekst.», med grunnen når den er kjent, for eksempel «Dagen er uten KI-tekst: teksten sa mer enn grunnlaget, og ble ikke vist.».» |
+| T21 | `docs/hjelp.md` 232, «Lagre og følg med» | som i dag | en setning om linja under knappene |
+
+Kommentarene som sier det samme, rettes med koden: `boersometer.py` 16–19,
+279, 307, 341 og 831; `boersometer.html` 8–11, 112–118, 148–151 og 163–167;
+`index.html` 51–53 og 127–130; `markedsoversikt.py` 174–181 og 290–293;
+`hovedindeks.py` 30 (med spørsmål 11); `app.py` 1131–1136.
+
+Omvisningen har ingen setning som sier at rammen, ringen eller streken gjelder
+siste børsdag (søkt i `omvisning.py` på `749c8778` og 8.42). Steg 24 og 25 viser
+rammene og «gul strek: aksjen skilte seg ut» uten dag, og omvisningen går på
+siste børsdag. Den endres bare i T18, og vakta i AK17 leser den.
+
+## Testene
+
+Nye filer `tests/test_funnene_8_44.py` og `tests/test_funnene_8_44_nettleser.py`,
+hver test med en docstring som begynner «Ville feilet hvis …». Demoen og en
+testbase under `tmp_path` (regel 22), ingen nettkall (AD-8), og
+nettlesertestene hopper over uten nettleser, men ikke i CI, som i 8.42.
+Testene skrives og kjøres før byggingen, og antallet som feilet, føres i
+spesifikasjonen. Aldri to pytest samtidig.
+
+| AK | Ville fanget |
+|---|---|
+| 1 | T, B og I over setningen, eller til høyre for den |
+| 2 | «positivt 17» synlig etter pillen, «1 dager», eller et tall uten prikket strek |
+| 3 | en endret form, prompt eller kontroll, eller et nytt `AVTRYKK` |
+| 4 | en knapp som sletter kortet, en annen linje eller en linje i et annet kort, eller en rute som endrer en linje |
+| 5 | en linje som kommer tilbake med en annen dato, tekst eller plass, eller en Angre som ikke virker uten skript |
+| 6 | en ny fil i `src/migrasjoner/`, eller en ny rute som mangler i `_RUTER_MED_BASE` eller `_SKRIVERE` |
+| 7 | linja der knappen ikke står, eller uten linja der den står |
+| 8 | «Versjon 1 er ferdig.» på en side, eller `UNDER_ARBEID` i koden |
+| 9, 10 | «Dagen er uten KI-tekst.» uten grunn for en rad som besto ikke, eller en setning som lover en ny tekst |
+| 11 | «laget» for en dag kontrollen stoppet, en grunn fra en tidligere kjøring samme kveld, eller en kurs i linja |
+| 12, 13 | gult eller mørkt fra siste børsdag en annen dag, eller merket «3 av 3 siste børsdag» |
+| 14 | en endring på siste børsdag eller ved en periode |
+| 15 | dagraden uten «→», eller setningen ved en annen dag enn forrige børsdag |
+| 16, 17 | en tekst som sier at rammen, ringen eller streken gjelder siste børsdag |
+| 18 | FR-106 eller designregler §3 med regelen fra VG1 |
+| 19 | siden som hopper til «Aksjene», så periodeknappene havner over vinduet |
+| 20 | luften i hjelpen som før |
+
+### Eldre tester som må endres
+
+Talt med søk på `749c8778`, ikke lest én for én:
+
+- **Bunnteksten:** `test_app.py` 1692–1718, `test_demo.py` 551 og 632,
+  `test_docker.py` 2682–2685, `test_utseende.py` 458 (med spørsmål 7).
+- **Merket og regelen fra VG1:** treff på «av 3 siste børsdag» i
+  `test_boersometer.py` (også «Gul ramme betyr»), `test_boersometeret_8_20b.py`,
+  `test_funnene_8_2b.py`, `test_halvfet_og_strek_8_32.py`,
+  `test_periodevalget_min_liste_boersometer.py`,
+  `test_periodevalget_oversikten.py` og `test_utseende.py`.
+- **Ankeret:** testene som krever `#aksjetoppen` på «Alle» og «Min liste»
+  (se «Det som er slått opp» 8); de som gjelder sorteringen og stjernen, står.
+- **Notatene:** `test_omvisningen_8_37c.py` («Slett fjerner hele kortet»), og
+  testene for FR-208 som leser «kan ikke slettes for seg» (ingen treff i
+  `tests/` på den teksten; PRD-testene leser kravet).
+- **KI-oppsettet:** `test_ki_oppsettet_8_38.py` (leddene i «De siste 20
+  børsdagene»).
+- **Teksten om dagen:** `test_ki_dagen.py` og `test_valgt_dag_10_13.py`, som
+  bruker `DAGEN_UTEN`.
+
+## Avtrykkene og bildene
+
+`stil.css` tas med i alle avtrykkene (`SKRIFTFILER`, `test_docker.py` 1046), og
+`_avtrykk_bak_bildet` tar med `UNDER_ARBEID_TEKST` (2682–2685), så 8.44 endrer
+alle, regnet ut på nytt i samme commit som filene:
+
+- `AVTRYKK_BAK_BILDET` (1515)
+- `AVTRYKK_BAK_AKSJESIDEN` (2117)
+- alle 18 i `AVTRYKK_BAK_DE_NYE_BILDENE` (2617–2638)
+
+Uendret: `AVTRYKK_AV_BILDENE` (2803, bare hvis `docs/appen/bilder.md` endres)
+og `AVTRYKK` i `test_ki_dagen.py` og `test_ki_modell.py` (AK3).
+
+**Bildene som tas på nytt**, fra demoen, med `SLIK_TAS_DE_NYE_BILDENE` og
+`SLIK_TAS_BILDET`:
+
+| Bilde | Hvorfor |
+|---|---|
+| `docs/appen/aksjesiden-brfe-demo.png` | KI-teksten for BRFE: merkene på linja og «Positiv · N dager» |
+| `docs/appen/notatene-brfe-demo.png`, `docs/appen/mobil/notatene-brfe-390-demo.png`, `docs/appen/notatene-min-liste-demo.png` | «Slett linja» ved linja fra 01.10 i kortet for BRFE |
+| `docs/appen/boersometeret-demo.png`, `docs/appen/mobil/boersometeret-390-demo.png` | «Rammen» og innledningen (T1, T2), og bunnteksten |
+| bildene av hele siden: `mobil/oversikten-390-demo.png`, `investorsiden-brfe-demo.png`, `mobil/investorsiden-brfe-390-demo.png`, `folg-en-aksje-demo.png`, `mobil/folg-en-aksje-390-demo.png`, `innstillinger-demo.png`, `slett-notatet-demo.png`, `min-liste-demo.png` | bunnteksten, hvis bildet når bunnen av siden (ikke målt; byggingen ser etter, og høyden i `DE_NYE_BILDENE` følger) |
+
+Bildene med en valgt dag finnes ikke i `docs/appen/`, så «Én dag i bildet»
+vises i `docs/skjermene.md` med egne bilder før og etter: Børsometer og
+oversikten med «Vis dagen», Min liste med forrige børsdag, hjelpen til
+Børsometer, og knappene «Alle» og «Min liste».
+
+## Dokumentene
+
+- **`prd.md`** (levende, regel 19):
+  - FR-106 (596–619): rammen viser signalet den dagen siden viser; ved en
+    periode den siste dagen. Konsekvens: «Med «Vis dagen» har en aksje med 3 av
+    3 den dagen gul ramme, også når den ikke hadde det siste børsdag.»
+  - FR-101 (Periodevalget, 416–423) og FR-105 (575–595): rammen, ringen,
+    streken og symbolet (spørsmål 11) følger dagen.
+  - FR-111 (709–740): dagraden er en sammenligning, med formen og setningen fra
+    svaret kl. 18:20.
+  - FR-208 (959–962 og konsekvensene 989–997): «Slett linja» og Angre, og
+    linja under «Lagre og følg med».
+  - FR-607 (1649–1679): én setning per grunn når dagen er uten tekst.
+
+  **`prd-endringslogg.md`:** én datert linje per krav under «Endringer etter
+  12.11», og linja fra steg 2 i svaret kl. 18:12 (videre arbeid: teksten om
+  dagen 20.11, 24.11 og 10.12, prompten tilbyr formen også uten
+  `bransje_mest_opp`, og kontrollen virket som FR-603 sier), hvis vinduet ikke
+  har ført den før.
+- **`docs/hjelp.md`** (levende): T11–T13 og T19–T21.
+- **Omvisningen:** T18.
+- **`docs/ordlista.md`** (fra 8.42, levende): «Slett linja» og «Angre», og
+  «siste børsdag» får «om rammen, ringen eller streken» under «Ikke bruk».
+- **`docs/ux-logg.md`:** U158–U160 får utfallet, og linja om teksten om dagen
+  som videre arbeid (steg 2, kl. 18:12), hvis vinduet ikke har ført den.
+- **`designregler.md`** §3 (65–66, 84 og 90–92): datert linje om at VG1 er
+  erstattet: rammen, ringen og streken følger dagen siden viser.
+- **`EXPERIENCE.md`** 68: datert linje om at bunnlinja er tatt bort.
+- **`docs/innlevering.md`** §5 (272–278): datert linje om at linja er tatt bort.
+- **`docs/skjermene.md`:** ny del «### 8.44 Funnene i den ekte versjonen».
+- **`notater.py`** 9–12 og docstringene i porten: en linje kan slettes for seg.
+- **`epics.md`** og **`sprint-status.yaml`:** 8.44 har verken blokk eller linje
+  (søkt på «8.44» og «8-44»). De føres når storyen bygges.
+- **`docs/kvalitetssikring.md`:** radene når storyen er done.
+
+## Kollisjoner
+
+### Med 8.42
+
+8.42 er PR #215 på `story-8-42-dag-for-dag-og-ordlista`, med tilleggene 11.12
+kl. 17:29–17:50 bygget lokalt til `d0674282`. Linja «Laget av KI» (punkt 1 i
+beskjeden kl. 17:50) er ikke bygget ved `d0674282`: `aksje.html` 489 og 493 sier
+fortsatt «Regelforklaringen over …». Ingenting på grenen er rørt. 8.44 bygges
+oppå main etter at 8.42 og 8.43 er flettet.
+
+1. **`boersometer.html`:** 8.42 bytter «Klikk» med «Trykk» i innledningen og
+   «Ruta» (43, 71), setter inn `kildelinje()` og `grensen_bakover()` (36, 85).
+   8.44 endrer den samme innledningen (T1), «Rammen» (T2, 67), linja 89 (T3),
+   ruta 127 og tabellen. Samme linjer: løses for hånd, med ordene fra 8.42.
+2. **`index.html`:** 8.42 bytter «oransje strek» med «gul strek» i 319 og
+   setter `grensen_bakover()` inn over linjene 207 og 319. 8.44 skriver om 319
+   (T5), legger setningen til 207 (T14), endrer dagraden 138 og radene 56–60 og
+   124, og ankrene, som 8.42 har på 224–225 og 344–345 (main: 220–221 og
+   337–338). Samme linjer i 319: løses for hånd.
+3. **`hjelpetekster.py`:** 8.42 endrer `perioden_boersometeret` (821–823) og
+   andre tekster rundt `ramme_*`. 8.44 endrer `ramme_gul`, `ramme_moerk`,
+   `soeylene` og `perioden_boersometeret` (T7–T10). Samme oppføring i T9.
+4. **`stil.css`:** 8.42 (tillegg A) gir merkene i `.hjelpevindu p` høyden
+   `--merke-hoeyde` og legger `.slik-leser li .merkefelt .proeve` til regelen på
+   237. 8.44 endrer `p.merkerad > .merkefelt:first-child` (236) og legger en
+   regel for `.ki-oppsett .sjekker`. Luften i AK20 måles etter 8.42.
+5. **`aksje.html`:** 8.42 bygger om «Mer om grafen» og, med punkt 1, linja
+   «Laget av KI» ved KI-teksten (489–493). 8.44 endrer ikke de linjene, men
+   KI-oppsettet rett under (`_ki_oppsett.html`) og skjemaet for notatet
+   (584–588 på main). Nettlesertesten i AK1 kjøres etter punkt 1.
+6. **`app.py`:** 8.42 legger til `_signalet_fra`, `_grensen_fra` og
+   `grensen_fra=` i rutene for Børsometer, oversikten og aksjesiden, og «U144»
+   ved «Er du sikker?». 8.44 endrer `boersometer()` (1131–1147), `_boersdagen()`,
+   notatrutene, `UNDER_ARBEID` og lista over skrivere. Andre funksjoner, men samme
+   ruter i Børsometer og oversikten.
+7. **`lagring_sqlite.py`:** 8.42 legger til `foerste_signaldag` (+17). 8.44
+   legger til sletting og innsetting av én linje i `SqliteNotatlager`. Andre
+   linjer.
+8. **`docs/hjelp.md`** 174, 178, 206 og 232–236 er lange linjer. 8.42 endrer
+   174 og 178 («gul ring», «En dag du velger i datofeltet, vises med en gang»).
+   8.44 endrer de samme linjene (T11–T13): løses for hånd.
+9. **`docs/ordlista.md`** finnes bare på 8.42, og `tests/test_ordlista_8_42.py`
+   leser «Ikke bruk». De nye tekstene i 8.44 sjekkes mot den: ingen «Klikk»,
+   «median», «oransje» om 3 av 3 eller «sjekk 2/3».
+10. **`tests/test_docker.py`**, `test_app.py`, `test_demo.py` og
+    `test_boersometer.py`: 8.42 endrer dem. Avtrykkene regnes ut på nytt etter
+    at 8.42 og 8.43 er flettet.
+11. **Felles filer:** `prd.md`, `prd-endringslogg.md`, `docs/ux-logg.md`,
+    `docs/skjermene.md`, `designregler.md`, `EXPERIENCE.md`, `epics.md` og
+    `sprint-status.yaml`. 8.42 endrer FR-201 og FR-202, ikke FR-106 eller FR-208.
+
+### Med 8.43
+
+8.43 har bare spesifikasjonen på `story-8-43-tre-nivaaer` (`a6193d3f`), og
+bygges før 8.44. Ifølge den endrer 8.43 `folg.html`, `hjelp.js` (filteret),
+`valg.py`, `ferdige_lister.py`, `demo.py`, `hjelpetekster.py`
+(`foelg_en_aksje`), `docs/hjelp.md` 246, FR-415 og `docs/ordlista.md`.
+
+1. **`hjelpetekster.py`:** andre oppføringer enn 8.44. Ingen konflikt.
+2. **`docs/hjelp.md`:** 8.43 endrer 246, 8.44 174–236. Ingen konflikt.
+3. **`tests/test_docker.py`:** de samme tre avtrykkene og bildene av «Følg en
+   aksje» (8.43 tar dem på nytt for filteret, 8.44 for bunnteksten). Tas én gang,
+   etter at begge er bygget, hvis 8.44 kommer før bildene i 8.43 er tatt.
+4. **`demo.py`:** 8.43 gir VKVF en oppdiktet måling (spørsmål 7 i 8.43). 8.44
+   endrer ikke `demo.py`. Ingen konflikt.
+5. **Felles filer:** `prd.md` (FR-415 mot FR-106/FR-111/FR-208/FR-607),
+   `prd-endringslogg.md`, `docs/ux-logg.md`, `designregler.md` (§4 mot §3),
+   `docs/ordlista.md`, `docs/skjermene.md`, `epics.md`, `sprint-status.yaml`:
+   hver sin linje, lagt til nederst.
+
+## Spørsmål til gruppen
+
+Hvert spørsmål har en grad, et forslag og et alternativ. Middels står åpne til
+gruppen har svart (regel 25). De lave bygges med forslaget etter den stående
+regelen 08.12 kl. 21:43. Ingen er høye.
+
+1. **Tekstene (lav; AK16, T1–T21).** *Forslag:* tekstene i «Tekstene som
+   endres» som de står, vist i «Til gruppen før flettingen», der gruppen kan
+   bytte dem før flettingen. *Alternativ:* gruppen leser tabellen før byggingen.
+2. **Delingen (lav).** *Forslag:* to PR-er: (1) «Signalet forklart»,
+   notatkortet, «Lagre og følg med», bunnteksten, grunnene og morgensjekken;
+   (2) «Én dag i bildet», dagraden, knappene «Alle» og «Min liste» og hjelpen
+   til Børsometer, fordi (2) har flest tekster og bilder. *Alternativ:* én PR.
+3. **«Slett linja» spør ikke først (lav; AK4).** *Forslag:* linja slettes med
+   en gang, og Angre er veien tilbake, som 8.33. *Alternativ:* spørsmålet
+   «Slett linja?» først, som for kortet, og ingen Angre.
+4. **Angre etter «Slett linja» (middels; AK5, AK6).** Slettingen trenger ingen
+   migrering, men Angre må holde den slettede linja et sted.
+   *Forslag:* webserveren holder de siste slettede linjene i minnet til Angre
+   eller til appen startes på nytt, og «Angre» setter linja inn igjen med samme
+   dato, tekst og tidspunkt (ny id). Etter en omstart står kvitteringen uten
+   «Angre». Ingen migrering. *Alternativ a:* teksten følger med i skjemaet til
+   «Angre», så den går gjennom nettleseren; ingen migrering, men ruta må godta en
+   linje med tidspunktet fra skjemaet. *Alternativ b:* en ny tabell (migrering
+   0018) med linjene som er slettet, så Angre overlever en omstart og beholder
+   id-en. Det er videre arbeid etter beskjeden kl. 18:10, og 8.44 har da
+   «Slett linja» med spørsmålet først (spørsmål 3, alternativet).
+5. **«Signalet ble slik denne dagen.» (middels; AK3, U159).** Setningen er
+   appens (`dagene.py` 75), ikke en KI-form, så den kan endres uten å røre
+   formene. *Forslag:* setningen om dagene står ikke når rekka er én dag, verken
+   «Signalet ble slik i dag.» eller «… denne dagen.», fordi «Signalet dag for
+   dag» viser det. *Alternativ:* setningen står og føres bare opp i U159.
+6. **Leddene i «De siste 20 børsdagene» (lav; AK2).** *Forslag:* «Positiv ·
+   17 dager», «1 dag» i entall, og pillen «Ingen» for «uten retning» med «· N
+   dager». *Alternativ:* «· 17» uten «dager».
+7. **`<footer>` (lav; AK8).** *Forslag:* hele `<footer class="bunnlinje">` og
+   stilen tas bort, og `test_utseende.py` 458 sjekker bare `</header>` <
+   `<main>`; luften nederst på siden måles i bildene. *Alternativ:* `<footer>`
+   står tom.
+8. **Hvor morgensjekken leser KI-teksten (middels; AK11).** Skriptet kjører på
+   GitHub, der `data/` ikke finnes, og den planlagte oppgaven «Morgensjekk OSE
+   Signal» er sagt å ikke endres (2.10, 2.19, 9.22, 9.23). *Forslag:* en ren
+   funksjon i `morgensjekk.py` som leser kveldsloggen når stien gis som
+   argument; på GitHub står «KI-tekst for dagen: ikke lest (kveldsloggen er bare
+   på maskinen)». Den planlagte oppgaven må da gi stien, og det er en endring i
+   oppgaven, utenfor repoet. *Alternativ:* ingen kode; instruksjonen til den
+   planlagte oppgaven får én setning om å lese linja «Teksten om dagen:» i
+   kveldsloggen.
+9. **Ordene i morgensjekken (lav; AK11).** *Forslag:* «Teksten om dagen:
+   besto kontrollen» → «laget»; «ble stoppet av kontrollen» → «teksten sa mer
+   enn grunnlaget»; «modellen feilet» → «modellen ga ingen tekst»; «Ingen
+   KI-tekst … ennå» eller «Ingen KI-tekst i kveld» → «modellen var ikke klar»;
+   «venter til alle aksjene …», «ble ikke laget» eller ingen linje → «ikke
+   forsøkt». Linjer med «sto fra før» hoppes over, og den siste kjøringen som
+   sier noe annet, gjelder. De to grunnene siden avgjør (`STEMMER_IKKE` og
+   vakta), kan ikke leses av loggen. *Alternativ:* loggens egne ord.
+10. **Setningen ved et grunnlag som ikke stemmer (middels; AK9).** For dagen
+    sammenligner `bygg_dagsvisning()` hele grunnlaget, ikke bare vurderingene
+    (`ki_visning.py` 272–273): lista den dagen, kursene og hovedindeksen er med
+    (`app.py` 2758–2772). Setningen «vurderingen er skrevet på nytt etter at
+    teksten ble laget» kan da være feil, for eksempel når indeksen er hentet
+    senere. *Forslag:* setningen gruppen har godtatt, brukt som den står.
+    *Alternativ:* «Dagen er uten KI-tekst: grunnlaget er endret etter at teksten
+    ble laget.»
+11. **Gult bransjesymbol over søylene (lav; AK13, T10).** *Forslag:* symbolet
+    følger dagen, som rammen og streken, fordi «alt gjelder dagen du ser på».
+    *Alternativ:* symbolet står for siste børsdag, og FR-105 sier det.
+12. **Sorteringen (lav; AK19).** *Forslag:* sorteringen og stjernen beholder
+    landingen ved «Aksjene» (`#aksjetoppen`) fra 8.36, fordi den som sorterer,
+    ser på tabellen.
+    *Svar 11.12 kl. 18:20 (gruppen, rådet anbefalte det):* «Sorteringen: lavt spørsmål som foreslått.»
+13. **Hvordan siden blir stående (lav; AK19).** *Forslag:* «Alle» og «Min
+    liste» lander på `#perioden`, som pilene i datoene, uten skript. *Alternativ:*
+    et skript husker hvor siden sto og ruller dit, med `#perioden` uten skript.
+14. **Setningen om forrige børsdag (lav; AK15).** *Forslag:* setningen står når
+    den valgte dagen er børsdagen før siste børsdag i kalenderen
+    (`boersdag.py`), også om en aksje mangler kurs en av dagene. *Alternativ:*
+    bare når alle radene har kurs begge dagene.
+15. **Luften i hjelpen (lav; AK20).** *Forslag:* høyst 12 px fra ruta til
+    teksten i radene med rammene, med en egen bredde for ruta i stedet for 5,5
+    rem. *Alternativ:* samme bredde for alle merkene i vinduet, mindre enn 5,5
+    rem.
+16. **Datoene og minus i dagraden (lav; AK15).** *Forslag:* «08.10 → 09.10»
+    uten ukedag, fordi ukedagen og datoen alt står først i raden, og endringen
+    med `tall(…, 'endring')`, altså bindestrek som minus etter regel 21, ikke
+    typografisk minus. *Alternativ:* med ukedag, som
+    kildelinja på 8.42.
+
+## Det som ikke er slått opp
+
+- **Instruksjonen til den planlagte oppgaven «Morgensjekk OSE Signal»** er
+  ikke funnet: den står ikke i repoet, og ikke under `~/.claude/skills`,
+  `~/.claude/jobs` eller `.claude/` i hovedmappa (søkt på filnavn).
+- **Kveldsloggen** i `data/logg/` er ikke lest. Formen på linjene er lest i
+  `ki_tekst.py`, ikke i en logg. At alle 18 besto 10.12, og grunnen fra
+  KI-loggen, er fra statusen kl. 17:59.
+- **Basen og DB-kopiene** er ikke lest, og heller ikke hvor ofte grunnlaget for
+  dagen ikke stemmer (spørsmål 10).
+- **U158–U160** står ikke på `749c8778`; ordene er fra beskjeden kl. 17:50.
+- **Svaret kl. 17:58** er ikke kommet inn i vinduet; de fire setningene er fra
+  vinduets beskjed til denne agenten.
+- **8.42 etter `d0674282`** og linja «Laget av KI» (punkt 1) er ikke sett.
+  `origin/story-8-42-dag-for-dag-og-ordlista` står 37 commits bak.
+- **Bildene:** hvilke bilder som når bunnen av siden, er ikke målt, og
+  høydene er ikke målt.
+- **Appen er ikke kjørt**, og ingen tester er kjørt. Ordene i de nye
+  hjelpetekstene er ikke telt mot grensene (60 ord i vinduet på Børsometer, 50
+  i periodevinduet), og luften i hjelpen og plassen for merkene på linja er
+  ikke målt.
