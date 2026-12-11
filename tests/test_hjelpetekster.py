@@ -254,17 +254,45 @@ RAADSORD = (
 )
 
 
+def raadsord_i(tekst: str) -> list[str]:
+    """Mønstrene fra RAADSORD som treffer teksten."""
+    # Story 8.42 (spørsmål 16): setningen fra svaret 10.12 kl. 15:36,
+    # «aksjer som handles mer», sier hvor grensene er satt, ikke et råd.
+    tekst = tekst.replace("aksjer som handles mer", "")
+    return [ord_ for ord_ in RAADSORD if re.search(ord_, tekst, re.IGNORECASE)]
+
+
 class TestIkkeRaad:
     def test_ingen_tekst_kan_leses_som_et_raad(self):
         """Ville feilet hvis en tekst sa noe som kan leses som et raad."""
         for noekkel, tekst in hjelpetekster().items():
             if noekkel == "ikke_raad":
                 continue
-            # Story 8.42 (spørsmål 16): setningen fra svaret 10.12 kl. 15:36,
-            # «aksjer som handles mer», sier hvor grensene er satt, ikke et råd.
-            hele = f"{tekst.tittel} {tekst.tekst}".replace("aksjer som handles mer", "")
-            for ord_ in RAADSORD:
-                assert not re.search(ord_, hele, re.IGNORECASE), (noekkel, ord_)
+            assert raadsord_i(f"{tekst.tittel} {tekst.tekst}") == [], noekkel
+
+    @pytest.mark.parametrize(
+        "tekst",
+        [
+            "Kan følges, men grensene i sjekkene er satt ut fra aksjer som handles mer.",
+            "Utenfor målingen handles lite.",
+            "Alle kan følges, også de som handles lite.",
+            "Den handles mer enn før.",
+        ],
+    )
+    def test_handles_mer_og_handles_lite_er_ikke_raad(self, tekst):
+        """Story 8.42, gruppens svar 11.12 kl. 11:20, steg 2: bare «handles
+        mer» og «handles lite» slipper gjennom. Ville feilet med «handl» som
+        stoppet dem, som før 11.12 for alt annet enn «aksjer som handles mer»."""
+        assert raadsord_i(tekst) == []
+
+    @pytest.mark.parametrize(
+        "raad",
+        ["Handle nå.", "Du bør handle.", "bør handle", "handle nå", "Den handles mye.", "Handler du nå?"],
+    )
+    def test_et_raad_med_handl_stoppes_fortsatt(self, raad):
+        """Ville feilet hvis vakten slapp gjennom mer enn «handles mer» og
+        «handles lite»."""
+        assert raadsord_i(raad)
 
     def test_hjelpen_sier_at_signalet_ikke_er_et_raad(self):
         tekst = hjelpetekster()["ikke_raad"].tekst

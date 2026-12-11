@@ -3311,6 +3311,30 @@ def _punktene(html: str, klasse: str) -> list[tuple[float, float]]:
     return [tuple(float(t) for t in par.split(",")) for par in treff.group(1).split()]
 
 
+# Ordene vakten under grafen ser etter (NFR-06).
+RAADSORD_VED_GRAFEN = ("kjøp", "selg", "bør")
+
+
+def raadsord_ved_grafen(tekst: str) -> list[str]:
+    """Ordene fra RAADSORD_VED_GRAFEN som står i teksten."""
+    return [ord_ for ord_ in RAADSORD_VED_GRAFEN if ord_ in tekst.lower()]
+
+
+class TestVaktenVedGrafen:
+    """Story 8.42, gruppens svar 11.12 kl. 11:20, steg 2: «bør» skal treffe som
+    eget ord, ikke inne i «børsdagene», og vakten stopper fortsatt et råd."""
+
+    def test_boersdagene_er_ikke_et_raad(self):
+        """Ville feilet med «bør» som del av et ord, som før 11.12."""
+        assert raadsord_ved_grafen("Den mørke streken er vanlig volum de 20 børsdagene før.") == []
+        assert raadsord_ved_grafen("Børsdagene før") == []
+
+    @pytest.mark.parametrize("raad", ["Du bør handle nå.", "bør handle", "Bør du vente?", "Det bør."])
+    def test_et_raad_stoppes_fortsatt(self, raad):
+        """Ville feilet hvis vakten sluttet å se «bør» som eget ord."""
+        assert raadsord_ved_grafen(raad)
+
+
 class TestIndekslinjaPaaAksjesiden:
     """Story 2.9c: hovedindeksen som stiplet linje i kursgrafen. Kontrollen
     under storyen i epics.md, på siden. Mutantene står i spesifikasjonen 2.9c."""
@@ -3363,8 +3387,7 @@ class TestIndekslinjaPaaAksjesiden:
         )
         etikett = re.search(r'<svg class="graf"[^>]*aria-label="([^"]*)"', html).group(1)
         assert f"Den stiplede er hovedindeksen OSEBX, regnet om så den starter på aksjens kurs {start}" in etikett
-        for ord_ in ("kjøp", "selg", "bør"):
-            assert ord_ not in tekst.lower() and ord_ not in etikett.lower(), ord_
+        assert raadsord_ved_grafen(tekst) == [] and raadsord_ved_grafen(etikett) == []
 
     def test_uten_indeks_ingen_linje_og_grafen_sier_det(self, klient):
         """Ville feilet hvis en linje ble tegnet uten indeks (mutant C3)."""

@@ -209,11 +209,13 @@ class TestAksjesiden:
             assert 'class="volumsoeyle"' in svg and 'class="baand"' in svg and 'class="medianstrek"' in svg
         tekst = side.split('class="sjekkene-i-grafen">', 1)[1].split("</span>", 1)[0]
         assert "Det lyse båndet er Bevegelse" in tekst and "Søylene under grafen er volumet" in tekst
-        # «dagene før», ikke «børsdagene»: testen mot råd leser «bør» (test_app.py).
         # Story 8.42 (spørsmål 19, gruppens svar 10.12 kl. 20:05): «det vanlige»,
-        # og tallene står i docs/hjelp.md.
-        assert f"det vanlige svinget de {STANDARD.volatilitet_vindu} dagene før" in tekst
-        assert f"vanlig volum de {STANDARD.volum_vindu} dagene før" in tekst
+        # og tallene står i docs/hjelp.md. Gruppens svar 11.12 kl. 11:20, steg 2:
+        # «børsdagene», fordi vakten mot råd (test_app.py) nå leser «bør» som eget
+        # ord, og «Mørk strek: vanlig volum de 20 børsdagene før» (8.39 sp. 8).
+        assert f"det vanlige svinget de {STANDARD.volatilitet_vindu} børsdagene før" in tekst
+        assert f"vanlig volum de {STANDARD.volum_vindu} børsdagene før" in tekst
+        assert " dagene før" not in tekst
         assert "1,5 ganger det vanlige" in tekst
         # Gjennomgangen (VG4): de første dagene i grafen har ikke nok dager før.
         assert "Streken mangler for" in tekst
