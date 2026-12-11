@@ -2,7 +2,7 @@
 title: 'Story 8.44: Funnene i den ekte versjonen 11.12'
 type: 'feature'
 created: '2026-12-11'
-updated: '2026-12-11T20:17'
+updated: '2026-12-11T20:22'
 status: 'draft'
 route: 'dispatch'
 baseline_commit: '749c8778'
@@ -647,6 +647,15 @@ spesifikasjonens, og alle nye tekster står i «Til gruppen før flettingen».
   teksten, formene, prompten og kontrollen endres ikke. Linja om Min liste
   med «Skrevet av appen» står. Spesifikasjonen viser bilder før og etter
   under «Til gruppen før flettingen». Hva som endres, avgjør spørsmål 21.
+  *Svar 11.12 kl. 20:35 (gruppen, rådet anbefalte det):* faller bort. 8.38
+  viser allerede dagsteksten gruppert, og funnet ble gjort i en gammel
+  ZIP-kopi fra 03.12. Overskriftene fra 8.38 står. AK26–AK29 står.
+- **AK31 En ZIP har versjonen fra den dagen den ble lastet ned (svaret kl.
+  20:35).** `docs/hjelp.md` får én setning under «Mappa finnes fra før.»: en
+  ZIP har versjonen fra den dagen den ble lastet ned, og for å få en nyere
+  versjon lastes en ny ZIP ned. Hjelpen er levende (regel 19), så setningen
+  skrives der den står, uten Rettet-linje. README-en endres ikke. En test
+  finner setningen under overskriften.
 
 ## Tekstene som endres
 
@@ -1047,6 +1056,10 @@ regelen 08.12 kl. 21:43. Ingen er høye.
     «Bransjene», som i beskjeden, i begge versjonene. En test viser at
     demoteksten får oppsettet, og en annen at dagens tekst i den ekte versjonen
     får det når hver setning er en form.
+    *Svar 11.12 kl. 20:35 (gruppen, rådet anbefalte det):* overskriftene fra
+    8.38 («Børsen», «Skilte seg ut») står, og AK30 faller bort. Snarveien «OSE
+    Signal (demo)» pekte på en ZIP-kopi fra 03.12, før 8.37c og 8.38. Kopien
+    har ikke `ki_oppsett.py` (lest i mappa 11.12). AK31 kommer i stedet.
 
 ## Det som ikke er slått opp
 
@@ -1081,3 +1094,5 @@ regelen 08.12 kl. 21:43. Ingen er høye.
 *Lagt til 2026-12-11 (beskjeden kl. 20:10, gruppens svar etter rådets råd):* to tillegg om demoen og KI-visningen. Det er punkt 12 og 13 under «Det som er slått opp», AK26–AK30 og spørsmål 20 og 21. Gruppen sa: «svært viktig at demoen også får endringene og sjekkene».
 
 *Lagt til 2026-12-11 (gruppens svar kl. 20:20):* spørsmål 18 er besvart med forslaget, med merker på 18 px. Spørsmål 8 og AK11 er besvart med «ingen setning og ingen kode», og en morgensjekk på PC-en er videre arbeid. Det erstatter svarene kl. 18:40 og 18:52.
+
+*Lagt til 2026-12-11 (gruppens svar kl. 20:35):* spørsmål 21 er besvart. AK30 faller bort, og AK31 (én setning i `docs/hjelp.md` om ZIP-kopien) er lagt til. Demosjekken (AK26–AK29) står, og spørsmål 20 venter.
