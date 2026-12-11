@@ -25,7 +25,8 @@ P = STANDARD
 # Raden, klassen på merket i grafen, og teksten. BRFE i demoen har alle.
 RADENE = {
     "kurs": ("kurslinje", "Kursen"),
-    "snitt": ("ma50linje", f"Trend: snittet de siste {P.ma_vindu} dagene. Kurs langt over eller under gir utslag."),
+    # Spørsmål 33 (gruppens svar 11.12 kl. 20:20): «børsdagene», som steg 15.
+    "snitt": ("ma50linje", f"Trend: snittet de siste {P.ma_vindu} børsdagene. Kurs langt over eller under gir utslag."),
     "baand": (
         "baand",
         f"Bevegelse: det lyse båndet er vanlig sving de {P.volatilitet_vindu} børsdagene før. "

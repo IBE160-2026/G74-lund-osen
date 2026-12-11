@@ -379,7 +379,7 @@
         <h3 class="grafgruppe">Linjene</h3>
         <ul class="grafrader">
           <li class="grafrad" data-rad="kurs"><span class="grafmerket">{{ linjemerke("kurs") }}</span><span>Kursen</span></li>
-          {% if graf.har_ma50 %}<li class="grafrad" data-rad="snitt"><span class="grafmerket">{{ graa_brikke("T") }}{{ linjemerke("snitt") }}</span><span>Trend: snittet de siste {{ parametre.ma_vindu }} dagene. Kurs langt over eller under gir utslag.</span></li>{% endif %}
+          {% if graf.har_ma50 %}<li class="grafrad" data-rad="snitt"><span class="grafmerket">{{ graa_brikke("T") }}{{ linjemerke("snitt") }}</span><span>Trend: snittet de siste {{ parametre.ma_vindu }} børsdagene. Kurs langt over eller under gir utslag.</span></li>{% endif %}
           {% if graf.baand %}<li class="grafrad" data-rad="baand"><span class="grafmerket">{{ graa_brikke("B") }}{{ linjemerke("baand") }}</span><span>Bevegelse: det lyse båndet er vanlig sving de {{ parametre.volatilitet_vindu }} børsdagene før. Kurs utenfor båndet gir utslag.</span></li>{% endif %}
           {#- Story 2.9c: indeksen, eller hvorfor den mangler. #}
           {% if graf.har_indeks %}<li class="grafrad" data-rad="indeks"><span class="grafmerket">{{ linjemerke("indeks") }}</span><span class="indeksforklaring">Hovedindeksen, regnet om så den starter på aksjens kurs. Over den stiplede = bedre enn indeksen.<span class="skjult"> Indeksen er {{ indeks_symbol }}, og den starter på aksjens kurs {{ graf.indeksstart|dato }}.</span></span></li>
