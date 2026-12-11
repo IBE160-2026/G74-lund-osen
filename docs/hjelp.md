@@ -2,7 +2,7 @@
 title: "Hjelp til «Kom i gang»"
 status: aktiv
 created: 2026-10-11
-updated: 2026-12-11T12:40
+updated: 2026-12-11T13:00
 ---
 
 # Hjelp til «Kom i gang»
@@ -187,7 +187,7 @@ Prikkene på kurslinja i kursgrafen på aksjesiden viser dagene aksjen skilte se
 
 ### Hva er en justeringsdag?
 
-Sluttkursen er kursen aksjen ble handlet til, mens endringen i prosent regnes på kursen kilden har justert. En dag kilden regner de eldre kursene om, for eksempel etter et utbytte, stemmer derfor ikke endringen med de to sluttkursene. Appen finner disse dagene i kursserien selv, uten andre kilder: endringen i sluttkursen og i den justerte kursen skiller seg med mer enn 0,1 prosentpoeng. Dagen står som «justeringsdag» under endringen i oversikten og Min liste, men ikke når de viser en periode, og i kortet for endringen på aksjesiden, som alltid gjelder én dag. I kursgrafen er hver justeringsdag en kort strek nederst, og under grafen står hvor mange det var det siste året til dagen siden viser, fra samme dato året før, og den siste. Appen ser bare at kursene ble regnet om, ikke hvorfor, og sier ingenting om neste gang. Den første dagen i kursserien kan ikke merkes, fordi den ikke har en dag før seg. I demoen har Brattfjell Energi én oppdiktet justeringsdag, mandag 17. august 2026. Omvisningen forklarer streken i steget om kursgrafen når grafen har en. Det gjelder både demoen og den ekte versjonen.
+Sluttkursen er kursen aksjen ble handlet til, mens endringen i prosent regnes på kursen kilden har justert. En dag kilden regner de eldre kursene om, for eksempel etter et utbytte, stemmer derfor ikke endringen med de to sluttkursene. Appen finner disse dagene i kursserien selv, uten andre kilder: endringen i sluttkursen og i den justerte kursen skiller seg med mer enn 0,1 prosentpoeng. Dagen står som «justeringsdag» under endringen i oversikten og Min liste, men ikke når de viser en periode, og i kortet for endringen på aksjesiden, som alltid gjelder én dag. I kursgrafen er hver justeringsdag en kort strek nederst, og under grafen står hvor mange det var det siste året til dagen siden viser, fra samme dato året før, og den siste. Appen ser bare at kursene ble regnet om, ikke hvorfor, og sier ingenting om neste gang. Den første dagen i kursserien kan ikke merkes, fordi den ikke har en dag før seg. Omvisningen forklarer streken i steget om kursgrafen når grafen har en. Det gjelder både demoen og den ekte versjonen. I demoen har Brattfjell Energi én oppdiktet justeringsdag, mandag 17.08.
 
 ### Hva er båndet og søylene i kursgrafen?
 
