@@ -1804,8 +1804,12 @@ header.stripe button.sideknapp[hidden] { display: none; }
 .omvisning-ring.liten { border-width: 2.5px; border-radius: 8px; }
 .omvisning-ring.kolonne-gul { border-color: var(--oransje); background: color-mix(in srgb, var(--oransje) 16%, transparent); }
 @media (forced-colors: active) { .omvisning-ring { border-color: Highlight; } }
+/* Story 8.39 (spørsmål 20, svaret 11.12 kl. 13:45): i steg 15 står boksen
+   øverst, så kursgrafen med navnene står under den (hjelp.js). */
+.omvisning.oeverst { top: 16px; bottom: auto; }
 @media (max-width: 639.98px) {
   .omvisning { left: 0; right: 0; bottom: 0; width: 100%; max-height: 50vh; border-radius: 16px 16px 0 0; }
+  .omvisning.oeverst { top: 0; bottom: auto; border-radius: 0 0 16px 16px; }
   .omvisning-kortene { grid-template-columns: 1fr; }
 }
 /* Story 8.27 (gruppens svar 11.11 kl. 21:09–21:20): «Mine notater» i et

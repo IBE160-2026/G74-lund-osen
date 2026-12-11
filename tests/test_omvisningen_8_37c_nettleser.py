@@ -43,6 +43,9 @@ MED_SMAA_RINGER = {3, 5, 8, 11, 14, 17, 23, 25, 26, 28}
 # Gjennomgangen av rettingene (TH2): antallet som kan mangle, står ved steget:
 # prikken i det tredje kortet i steg 14 og linja «… samlet» i steg 17.
 FAAR_IKKE_PLASS = {768: {14: 1, 17: 1}}
+# Story 8.39 (spørsmål 20, svaret 11.12 kl. 13:45): stegene der boksen står
+# øverst, så kursgrafen med navnene står under den.
+OEVERST = {15}
 
 
 def _kjoer(html: str, mappe: Path, bredde: int, hoeyde: int, skript: str, foer: str) -> dict:
@@ -265,8 +268,11 @@ def test_ringene_og_knappene(klient, tmp_path, bredde, hoeyde, delen):  # noqa: 
     # HE18: det første steget ruller ikke siden.
     if 1 in numrene:
         assert r["steg"][numrene.index(1)]["rullet"] == 0, r["steg"][0]
-    # Knappene står på samme sted i alle stegene på siden.
-    assert len({tuple(s["neste"]) for s in r["steg"]}) == 1, [s["neste"] for s in r["steg"]]
+    # Knappene står på samme sted i alle stegene på siden. Spørsmål 20 i 8.39
+    # (svaret 11.12 kl. 13:45): i steg 15 står boksen øverst, med knappene
+    # nederst i den.
+    plassene = {tuple(s["neste"]) for nr, s in zip(numrene, r["steg"], strict=True) if nr not in OEVERST}
+    assert len(plassene) == 1, [s["neste"] for s in r["steg"]]
     if 3 in numrene:
         tre = r["steg"][numrene.index(3)]
         assert tre["hjelp"] == "hjelp-signalstyrke" and tre["venstre"] is True, tre
@@ -337,11 +343,13 @@ def test_boksen_ved_390_px(klient, tmp_path, delen):  # noqa: F811
     i = next(j for j, s in enumerate(steg) if s["nr"] == numrene[0])
     r = _kjoer(html, tmp_path, 390, 844, SKRIPTET.replace("ANTALL", str(len(numrene))), _foer(adresse, i, aksjen))
     assert "feil" not in r, r
-    for s in r["steg"]:
+    for nr, s in zip(numrene, r["steg"], strict=True):
         topp, bunn, venstre, hoeyre = s["boks"]
-        # Gjennomgangen av PR 2 (TH12): i full bredde, nederst.
+        # Gjennomgangen av PR 2 (TH12): i full bredde, nederst; i steg 15
+        # øverst (spørsmål 20 i 8.39).
         assert abs(venstre) <= 0.5 and abs(hoeyre - 390) <= 0.5, s
-        assert abs(bunn - s["hoeyde"]) <= 0.5 and bunn - topp <= s["hoeyde"] / 2 + 1, s
+        kanten = abs(topp) if nr in OEVERST else abs(bunn - s["hoeyde"])
+        assert kanten <= 0.5 and bunn - topp <= s["hoeyde"] / 2 + 1, s
         assert s["neste"][0] >= 0 and s["neste"][1] >= 0, s
 
 
@@ -399,5 +407,6 @@ def test_knappene_paa_samme_sted_i_hele_omvisningen(klient, tmp_path, bredde, ho
         r = _kjoer(
             html, mappe, bredde, hoeyde, SKRIPTET.replace("ANTALL", str(len(numrene))), _foer(adresse, i, aksjen)
         )
-        plassene |= {tuple(s["neste"]) for s in r["steg"]}
+        # Spørsmål 20 i 8.39: steg 15, med boksen øverst, er unntaket.
+        plassene |= {tuple(s["neste"]) for nr, s in zip(numrene, r["steg"], strict=True) if nr not in OEVERST}
     assert len(plassene) == 1, plassene

@@ -395,6 +395,14 @@ const OMVISNING = {
     if (maaFri(dy)) dy = alle.top - l - 16;
     return dy;
   },
+  // Story 8.39 (spørsmål 20, svaret 11.12 kl. 13:45): står boksen øverst,
+  // rulles siden så ringen begynner rett under boksen, med luft imellom.
+  rullingUnder(stor, smaa, boks) {
+    const l = OMVISNING.LUFT;
+    const alle = OMVISNING.samlet([stor, ...smaa]);
+    if (!alle || !boks) return 0;
+    return Math.round(alle.top - l - (boks.bottom + l));
+  },
 };
 
 // Story 8.26 (gruppens svar 11.11 kl. 22:04, tillegg 17): «Følg en aksje»
@@ -739,7 +747,7 @@ if (typeof module === "object" && module.exports) {
     const m = maalene(s);
     const b = boksrute();
     const stor = O.samlet([m.stor, m.kolonne].filter(Boolean));
-    let dy = O.rulling(stor, m.smaa, b, window.innerHeight);
+    let dy = s.boks === "oeverst" ? O.rullingUnder(stor, m.smaa, b) : O.rulling(stor, m.smaa, b, window.innerHeight);
     // Story 8.38 (AK46): «over» er det som skal stå synlig over ringen, som
     // overskriften «Mine notater», uten egen ring. Siden rulles da mindre,
     // aldri mer, så ringen ikke flyttes ned under boksen uten grunn.
@@ -1126,6 +1134,7 @@ if (typeof module === "object" && module.exports) {
     skriv("sessionStorage", O.STEGET, O.tilstand(j, 1, her(), s.nr));
     if (!boksen) lagBoksen();
     boksen.replaceChildren();
+    boksen.classList.toggle("oeverst", s.boks === "oeverst");
     const teller = document.createElement("p");
     teller.className = "omvisning-teller";
     teller.textContent = O.teller(steg, j, h);

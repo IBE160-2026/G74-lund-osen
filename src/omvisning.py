@@ -415,6 +415,9 @@ def _steg(nr: int, side: str, tittel: str, **resten) -> dict:
         # Story 8.38 (AK46): elementer som skal stå synlige over ringen når
         # siden rulles, uten egen ring.
         "over": resten.get("over", []),
+        # Story 8.39 (spørsmål 20): "oeverst" når boksen står øverst i
+        # vinduet; ellers står den nede, som i de andre stegene.
+        "boks": resten.get("boks", ""),
         "html": "",
     }
 
@@ -1363,7 +1366,9 @@ def _alle_stegene(eksempel: Eksempel | None) -> list[dict]:
             anker=[".sjekkort-rad", "p.sumrad"],
             ringer=[".sjekkort .skala .prikk"],
         ),
-        _steg(15, "aksje", "Kursgrafen: hva linjene betyr", anker=["main figure"]),
+        # Story 8.39 (spørsmål 20, svaret 11.12 kl. 13:45): boksen står øverst,
+        # så grafen med navnene står under den, også ved 390 px.
+        _steg(15, "aksje", "Kursgrafen: hva linjene betyr", anker=["main figure"], boks="oeverst"),
         # Gjennomgangen av 8.38 (ECH12): ringen tar hele delen, som før; med bare
         # oppsettet gikk den 5 px inn under boksen ved 1920 px, uten å være for høy.
         _steg(16, "aksje", "Signalet forklart, med og uten KI", anker=["#ki-teksten", "#ki-teksten .ki-oppsett"]),
