@@ -139,7 +139,10 @@ class TestFunnene:
         tre brikkene får plass i 48 px (målt i
         test_merkene_i_boksene_8_42_nettleser.py)."""
         assert "width: var(--ikon); height: var(--ikon)" in _regel(":where(.side-oversikt) .symbolfelt")
-        assert ":root { --ikon: 48px; }" in (ROT / "src" / "static" / "stil.css").read_text(encoding="utf-8")
+        # Story 8.42: variabelen står i den ene :root-regelen (test_utseende).
+        assert re.search(
+            r":root \{[^}]*--ikon: 48px;", (ROT / "src" / "static" / "stil.css").read_text(encoding="utf-8")
+        )
         regel = _regel(":where(.side-oversikt) .utslagsfelt span")
         assert "line-height: 1; padding: 1px 4px" in regel
 

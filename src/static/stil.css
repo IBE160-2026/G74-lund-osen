@@ -103,6 +103,10 @@
   /* Story 8.0d, PR 3: det grå feltet i sjekkortene (designregler del 5). */
   --spor: #F1EFEA;
   --felt: #8A847A;
+  /* Story 8.42 (tilleggene kl. 17:29): høyden på merkene i boksene og
+     hjelpen, og ikonene i kolonnen til venstre. */
+  --merke-hoeyde: 18px;
+  --ikon: 48px;
 }
 
 body {
@@ -305,7 +309,6 @@ header.stripe button.hjelpeknapp:focus-visible, .tabellboks thead button.hjelpek
    hjelpen bak «?» har én og samme lave høyde, lavere enn linja, så linjene
    står like langt fra hverandre. Formen og fargene er de samme som i
    tabellen; bare høyden, luften og skriften er mindre. */
-:root { --merke-hoeyde: 18px; }
 :is(.slik-leser li, ul.dagforklaring li, .hjelpevindu p) :is(.brikke, .retningspille, .pille) {
   display: inline-flex; align-items: center; box-sizing: border-box; height: var(--merke-hoeyde);
   line-height: 1; vertical-align: baseline; font-size: 11.5px; padding-top: 0; padding-bottom: 0; }
@@ -393,7 +396,6 @@ p.fotnote { color: var(--dempet); font-size: 0.85rem; margin-top: 1.5rem; }
 /* Story 8.42 (tillegget, gruppens svar 11.12 kl. 17:29): alle ikonene i
    kolonnen til venstre er like store, 48 × 48 px, med samme hjørner og
    bakgrunn og uten ramme, også +1, 0 og -1, som før vokste (8.26). */
-:root { --ikon: 48px; }
 :where(.side-oversikt) .symbolfelt { width: var(--ikon); height: var(--ikon); box-sizing: border-box; border-radius: 10px; background: var(--bakgrunn);
               display: flex; align-items: center; justify-content: center; gap: 1px; color: var(--tekst); }
 /* Svaret kl. 12:15 (15.10, BH20): en grønn +1 over en rød -1, med en egen
@@ -875,7 +877,7 @@ a.tilbake:focus-visible { outline: 3px solid var(--blekk); outline-offset: 2px; 
 /* Story 8.42, tillegg D (gruppens svar 11.12 kl. 17:45): radene i «Mer om
    grafen» i vanlig størrelse og farge, som den korte linja over (graf-kort),
    med merket fra grafen til venstre i en fast bredde. */
-:where(.side-aksje) figcaption .mer-om-grafen :is(.grafrad-topp, .grafrad-ekstra, .grafrad, .grafgruppe) { color: var(--tekst); font-size: 1rem; }
+:where(.side-aksje) figcaption .mer-om-grafen .grafrad-topp, :where(.side-aksje) figcaption .mer-om-grafen .grafrad-ekstra, :where(.side-aksje) figcaption .mer-om-grafen .grafrad, :where(.side-aksje) figcaption .mer-om-grafen .grafgruppe { color: var(--tekst); font-size: 1rem; }
 :where(.side-aksje) figcaption .mer-om-grafen .grafrad-topp { margin: 0 0 4px; }
 :where(.side-aksje) figcaption .mer-om-grafen p.grafrad-ekstra { margin: 0 0 4px; }
 :where(.side-aksje) figcaption .mer-om-grafen .grafgruppe { font-weight: 600; margin: 12px 0 4px; }

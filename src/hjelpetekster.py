@@ -768,9 +768,11 @@ def hjelpetekster(p: Parametre = STANDARD) -> dict[str, Hjelpetekst]:
         # Story 8.39 (spørsmål 14): vinduet ved grafen har 60 ord med streken
         # og perioden før de grå merkene nevnes, så setningen om T, B og I står
         # bare i docs/hjelp.md, «Hva er båndet og søylene i kursgrafen?».
+        # Story 8.42 (spørsmål 35): med «og splitt» ble vinduet 62 ord, så
+        # «og» og «av» er tatt ut, og snittet heter som i raden for trenden.
         "grafen": Hjelpetekst(
             "Kursutvikling:",
-            f"den tykke linja er kursen justert for utbytte og splitt, og den tynne snittet av de siste {ma} "
+            f"den tykke linja er kursen justert for utbytte og splitt, den tynne snittet de siste {ma} "
             "børsdagene, som trenden måler mot.",
             (
                 (AKSJE_MAL, '"Kurs (justert)"'),

@@ -358,7 +358,8 @@ class TestOverskriften:
         overskriften og linja under endret seg (AK6)."""
         side = _side(klient)
         assert _overskriften(side)[1] == 15
-        assert re.fullmatch(r"Oslo Børs · \d\d\.\d\d · 15 aksjer", _linja(side)), _linja(side)
+        # Story 8.42, tillegg B (gruppens svar 11.12 kl. 17:33): kildelinja har ukedagen.
+        assert re.fullmatch(r"Oslo Børs · [a-zæøå]+dag \d\d\.\d\d · 15 aksjer", _linja(side)), _linja(side)
         assert _forklaringen(side) is None
         # Story 8.38 (R4): omvisningen har velgeren .tallforklaring i data-steg.
         uten_steg = re.sub(r' data-steg="[^"]*"', "", side)
@@ -625,7 +626,8 @@ class TestDemoen:
         kurs.»."""
         side = _side(demoklient)
         assert _overskriften(side)[1] == _hovedindeksen(side) == 18
-        assert _linja(side) == "Demo Børs · 09.10 · 18 aksjer"
+        # Story 8.42, tillegg B (gruppens svar 11.12 kl. 17:33): kildelinja har ukedagen.
+        assert _linja(side) == "Demo Børs · fredag 09.10 · 18 aksjer"
         assert _forklaringen(side) is None
         assert len(re.findall(r'id="rad-', side)) == 18
 
@@ -981,7 +983,8 @@ class TestSvarene0712:
         _henger_etter(base, "DNB")
         side = _side(klient)
         assert "<mark>14 av 14 aksjer</mark> skilte seg ut tirsdag</h1>" in side
-        assert _linja(side) == f"Oslo Børs · {siste:%d.%m} · 14 aksjer"
+        # Story 8.42, tillegg B (gruppens svar 11.12 kl. 17:33): kildelinja har ukedagen.
+        assert _linja(side) == f"Oslo Børs · tirsdag {siste:%d.%m} · 14 aksjer"
         assert _forklaringen(side).endswith(" 1 har ikke tall tirsdag: 1 mangler kurs.")
 
     @pytest.mark.parametrize("sti", ["/min-liste", "/min-liste?vis=alle"])
