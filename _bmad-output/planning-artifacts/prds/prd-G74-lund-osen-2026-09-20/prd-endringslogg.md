@@ -2,7 +2,7 @@
 title: "Endringslogg for PRD-en"
 status: aktiv
 created: 2026-11-12
-updated: 2026-12-11T12:40
+updated: 2026-12-11T13:06
 ---
 
 # Endringslogg for PRD-en
@@ -1947,3 +1947,5 @@ Linjene fra 8.26 (FR-108) og 3.7 (§4.6, FR-608) kom inn med main 13.11 og står
 *Endret 2026-12-11 (FR-106, story 8.39, T5 i gjennomgangen 11.12, ECH1, gruppens svar 11.12 kl. 12:15, rådet anbefalte det):* med «Vis dagen» viser Børsometer grunnene for dagen, uten aksjene som venter, fordi kartet viser lista i dag og ikke lista den dagen. Setningen er lagt til i avsnittet om overskriften og linja under; ingen tekst er tatt ut.
 
 *Endret 2026-12-11 (FR-106, story 8.39, T6 i gjennomgangen 11.12, ECH2, TH3 og BL9, gruppens svar 11.12 kl. 12:15, rådet anbefalte det):* overskriften er «Børsometer» når ingen bransje telles, og når alle som telles, står på 0,00 % slik det vises. Setningen «Telles ingen bransje, eller står alle som telles på 0,00 %, står «Børsometer».» er lagt til i avsnittet om overskriften; ingen tekst er tatt ut. Gruppen sa ja til «Børsometer» ved 0,00 %.
+
+*Endret 2026-12-11 (FR-201, story 8.39, spørsmål 4 og 19, AKF9 i gjennomgangen 11.12):* overskriften over kursgrafen har «fram til» og dagen ved alle knappene, med datoen på linja under (svaret 10.12 kl. 22:35 og U147), og linja over grafen med endringen og signalet står ved alle knappene unntatt «Vis dagen» (svaret 10.12 kl. 20:00). Setningen er lagt til i første avsnitt; ingen tekst er tatt ut.

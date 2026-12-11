@@ -2,7 +2,7 @@
 title: "PRD — OSE Signal"
 status: aktiv
 created: 2026-09-20
-updated: 2026-12-11T12:40
+updated: 2026-12-11T13:06
 ---
 
 # PRD — OSE Signal
@@ -773,6 +773,10 @@ dagen. Dagen er merket, med endringen den dagen og signalet som er lagret for
 den. Startdagen for hver periode er den samme i oversikten og grafen. Regelen
 testes med faste datoer rundt helger, helligdager og nyttår (NFR-08). Har serien
 færre dager enn perioden, tegnes det som finnes, med datoene på aksen.
+Overskriften over grafen sier perioden og dagen den går fram til ved alle
+knappene, for eksempel «Kursutvikling, 3 måneder fram til» med datoen på linja
+under (U147), og linja over grafen med endringen og signalet for siste børsdag
+står ved alle knappene unntatt «Vis dagen», der kortene øverst har dagen.
 
 **Grafen tegnes på den justerte sluttkursen**, både kurslinja og MA50-linja i
 FR-202.
