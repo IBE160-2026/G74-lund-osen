@@ -31,8 +31,17 @@ Byggeagenten for 8.42 (worktree `G74-lund-osen-8-42`, PR #215, utkast) skulle gj
   - de berørte filene og nodene som feilet: 697 besto og 1 feilet, som er rettet i `20575464`
   - testene for dokumentene etter flettingen: 26 besto
   - hele suiten er ikke kjørt lokalt (minnet og låsen). CI kjører den.
-- Pushet `099f972a` til #215 kl. 21:36. CI kjører.
+- Pushet `099f972a` til #215 kl. 21:36. CI hadde 11 feil i pytest, og 8387 tester besto.
+- Rettet i `ba7e20f5`:
+  - én `:root`-regel
+  - velgerne skrevet ut
+  - hjelpen ved grafen er igjen på 60 ord
+  - kildelinja i tre tester og kurslinja i én test
+- `e313bdc4`: bildene fra tilleggene er flyttet fra `docs/skjermene/` til ved siden av spesifikasjonen, fordi galleriet bare tar 1280 px. Spørsmål 36 og 37 står i spesifikasjonen.
+- Lokalt etter rettingen besto 448 tester.
+- CI på `e313bdc4` (kl. 22:41) er grønn i alle fire jobbene: pytest, docker og dobbeltklikk på Windows og macOS.
 
 ### Åpne punkter
 - Gjennomgangen av 8.42 med fire roller er ikke kjørt.
-- Hele testsuiten er ikke kjørt lokalt etter tilleggene. Bare CI kjører den.
+- Spørsmål 36 (stedet for bildene fra tilleggene) og 37 (hjelpen ved grafen, 60 ord med «og splitt») venter på gruppen. Begge er lave.
+- main har fått regel 26 (`96199ec4`, #216) etter flettingen i `099f972a`. Den er ikke flettet inn i grenen.
