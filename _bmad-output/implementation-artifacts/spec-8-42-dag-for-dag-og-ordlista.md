@@ -825,6 +825,22 @@ gruppens ord utover svarene 10.12 kl. 20:05, og vakten hopper over dem
     KI-teksten eller kontrollen. Gjør den det: la stå, før det som kjent avvik
     i docs/ordlista.md. Gjør den det ikke: rett bare det som vises, etter
     ordlista. Si hva du fant.»
+    *Slått opp 11.12 kl. 11:30 (lest i koden på grenen):* teksten går ikke
+    inn i grunnlaget eller kontrollen. `ki_grunnlag.ki_grunnlag`
+    (`ki_grunnlag.py` 117–178) bygger grunnlaget bare av fortegnene
+    (`sjekk.verdi` eller `Vurdering.trend/bevegelse/interesse`), styrken,
+    retningen, merket «Utenfor målingen», hovedindeksen og aksjen (fra
+    `Dagsbilde`) og antallene i mønstrene; `Sjekk.forklaring` leses ikke.
+    `dagsgrunnlag.py`, `ki_prompt.py` og `ki_kontroll.py` importerer bare
+    konstanter fra `signalberegning.py` (`dagsgrunnlag.py` 48, `ki_kontroll.py`
+    142), og kontrollen sammenligner KI-teksten med grunnlaget, ikke med
+    kortene. Teksten lagres heller ikke: basen har bare tallene
+    (`VURDERINGSKOLONNER`, `lagring_sqlite.py` 351–363), og
+    `signalberegning.sjekker_fra` (262–291) lager «Målt mot» på nytt av dem
+    når siden vises, som `_trendforklaring` sier (138). Det som står over,
+    «Teksten i `signalberegning.py` lagres med vurderingen», var feil. Derfor
+    er bare det som vises, rettet etter ordlista (se «Til gruppen før
+    flettingen»).
 27. **Steg 17 i omvisningen ved 1920 × 1080 (middels; AK1, spørsmål 21).**
     Funnet av hele kodesettet 11.12 kl. 00:38. Forklaringen over kalenderen
     står mellom linja om 3 av 3 det siste året og pilene, som AK1 sier.
@@ -985,6 +1001,20 @@ parametrene eller konstantene.
 | «Det lyse båndet er Bevegelse: forrige dags kurs pluss og minus det vanlige svinget de {n} børsdagene før. En kurs utenfor båndet er en endring større enn det vanlige.» | egne, etter forslaget i spørsmål 19; «børsdagene» etter svaret 11.12 kl. 11:20 (steg 2) |
 | «Den mørke streken er vanlig volum de {n} børsdagene før, og den gule er grensen for Interesse, {faktor} ganger det vanlige.» | egne; «vanlig volum de {n} børsdagene før» som svaret på 8.39 sp. 8, etter svaret 11.12 kl. 11:20 (steg 2): vakten for råd i `test_app.py` (`RAADSORD_VED_GRAFEN`) leser nå «bør» som eget ord |
 | «… eller det vanlige volumet var 0.» | egne |
+
+**Kortene for sjekkene på aksjesiden** (spørsmål 26, svaret 11.12 kl. 11:20:
+teksten går ikke inn i KI-grunnlaget eller kontrollen, så det som vises, er
+rettet etter ordlista)
+
+| Tekst | Her sto | Hvor | Hvem |
+|---|---|---|---|
+| «T», «B» og «I» øverst til venstre i kortet, og navnet («Trend») som `aria-label` | «Sjekk 1», «Sjekk 2», «Sjekk 3»; «Sjekk 1: Trend» | `aksje.html` 132–134 | egne, etter ordlista (merket «brikken T») |
+| «Dagens volum mot det vanlige de siste {n} børsdagene.» | «… mot medianvolumet de siste {n} børsdagene.» | `aksjedetalj.py` 138 | egne, etter ordlista |
+| «En endring større enn aksjen vanligvis svinger, gir +1 eller -1, etter retningen.» | «En endring større enn ett standardavvik gir …» | `aksjedetalj.py` 148 | egne, etter ordlista |
+| «Mer enn {faktor} ganger det vanlige gir +1 eller -1, etter dagens kursendring.» | «Mer enn {faktor} × medianen gir …» | `aksjedetalj.py` 149 | egne, etter ordlista |
+| «Målt mot»: «{endring} mot vanlig sving på {sving}», for eksempel «-3,4 % mot vanlig sving på 1,2 %» | «-3,4 % mot 1,2 % standardavvik» | `signalberegning.py` 160–161 | egne; «vanlig sving» som i grafen («Lyst bånd: vanlig sving») |
+| «Målt mot»: «volum {forhold} ganger det vanlige» | «volum {forhold} × medianen» | `signalberegning.py` 178 | egne, etter ordlista |
+| «Målt mot»: «–, det vanlige volumet de {n} dagene før er 0» | «–, medianvolumet de {n} dagene før er 0» | `signalberegning.py` 176 | egne, etter ordlista |
 
 **Hjelpen bak «?»** (`src/hjelpetekster.py`)
 

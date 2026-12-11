@@ -127,9 +127,11 @@
         signalet ble …» (spørsmål 2 i 8.20). #}
     <div class="sjekkort-rad">
       {% for sjekk in detalj.sjekker %}
-        <section class="sjekkort {{ sjekk.klasse }}{% if sjekk.bidro %} bidro{% endif %}" aria-label="Sjekk {{ sjekk.nummer }}: {{ sjekk.navn }}">
+        {#- Story 8.42 (spørsmål 26, gruppens svar 11.12 kl. 11:20): bokstaven
+            fra ordlista (T, B, I), ikke «Sjekk 1–3». #}
+        <section class="sjekkort {{ sjekk.klasse }}{% if sjekk.bidro %} bidro{% endif %}" aria-label="{{ sjekk.navn }}">
           <div class="topp">
-            <span>Sjekk {{ sjekk.nummer }}</span>
+            <span>{{ sjekk.navn[0] }}</span>
             <span class="ga">Ga
               <span class="resultat fortegn {{ sjekk.klasse }}">{{ sjekk.fortegn }} <span class="ord">{{ sjekk.ord }}</span></span></span>
           </div>

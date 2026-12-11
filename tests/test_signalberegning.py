@@ -308,11 +308,13 @@ class TestForklaringenPaaNorsk:
         """Ville feilet hvis «-1,2 % mot 1,2 % standardavvik» sto ved en
         sjekk som ga -1."""
         tekst = _bevegelsesforklaring(-0.01214, 0.01212)
-        assert tekst == f"-1,214{self.NB}% mot 1,212{self.NB}% standardavvik"
+        # Story 8.42 (spørsmål 26, gruppens svar 11.12 kl. 11:20): kortene etter ordlista.
+        assert tekst == f"-1,214{self.NB}% mot vanlig sving på 1,212{self.NB}%"
 
     def test_bevegelse_langt_fra_grensen_har_en_desimal(self):
         tekst = _bevegelsesforklaring(0.034, 0.012)
-        assert tekst == f"+3,4{self.NB}% mot 1,2{self.NB}% standardavvik"
+        # Story 8.42 (spørsmål 26, gruppens svar 11.12 kl. 11:20): kortene etter ordlista.
+        assert tekst == f"+3,4{self.NB}% mot vanlig sving på 1,2{self.NB}%"
 
     def test_trend_like_over_sonen_skilles(self):
         assert _trendforklaring(0.02004, STANDARD) == f"+2,004{self.NB}% mot 50-dagers snitt"
@@ -334,30 +336,35 @@ class TestForklaringenPaaNorsk:
         """Story 2.1c: teksten er tallet regelen avgjorde med (FR-706), ikke
         de to volumene. Erstatter de tre testene fra 8.0 for den gamle
         teksten (beslutning 1)."""
-        assert _interesseforklaring(4.95, STANDARD) == "volum 4,95 × medianen"
+        # Story 8.42 (spørsmål 26, gruppens svar 11.12 kl. 11:20): kortene etter ordlista.
+        assert _interesseforklaring(4.95, STANDARD) == "volum 4,95 ganger det vanlige"
 
     def test_interesse_paa_volumfaktoren_har_to_desimaler(self):
         """Noeyaktig paa grensen er det riktig at tallene er like."""
-        assert _interesseforklaring(1.5, STANDARD) == "volum 1,50 × medianen"
+        # Story 8.42 (spørsmål 26, gruppens svar 11.12 kl. 11:20): kortene etter ordlista.
+        assert _interesseforklaring(1.5, STANDARD) == "volum 1,50 ganger det vanlige"
 
     def test_interesse_naer_volumfaktoren_skilles(self):
         """Ville feilet hvis «1,50 × medianen» sto ved en sjekk som ga +1.
         desimaler_mot_grense gir flere desimaler, ikke fast to."""
-        assert _interesseforklaring(1.5004, STANDARD) == "volum 1,5004 × medianen"
-        assert _interesseforklaring(1.4996, STANDARD) == "volum 1,4996 × medianen"
+        # Story 8.42 (spørsmål 26, gruppens svar 11.12 kl. 11:20): kortene etter ordlista.
+        assert _interesseforklaring(1.5004, STANDARD) == "volum 1,5004 ganger det vanlige"
+        assert _interesseforklaring(1.4996, STANDARD) == "volum 1,4996 ganger det vanlige"
 
     def test_interesse_uten_median_viser_strek_og_grunnen(self):
         """NFR-08: aldri 0 og aldri et anslag. Vinduet kommer fra
         parametrene, ikke fra teksten."""
-        assert _interesseforklaring(None, STANDARD) == ("–, medianvolumet de 20 dagene før er 0")
-        assert _interesseforklaring(None, KORT) == "–, medianvolumet de 5 dagene før er 0"
+        # Story 8.42 (spørsmål 26, gruppens svar 11.12 kl. 11:20): kortene etter ordlista.
+        assert _interesseforklaring(None, STANDARD) == "–, det vanlige volumet de 20 dagene før er 0"
+        assert _interesseforklaring(None, KORT) == "–, det vanlige volumet de 5 dagene før er 0"
 
     def test_interesse_gjennom_beregn_signal(self):
         """Den ekte kallveien, ikke bare hjelperen: like volumer gir
         forholdstallet 1 med to desimaler og komma (regel 21)."""
         signal = beregn_signal(serie([100.0] * 60 + [104.0]))
         interesse = next(s for s in signal.sjekker if s.navn == "Interesse")
-        assert interesse.forklaring == "volum 1,00 × medianen"
+        # Story 8.42 (spørsmål 26, gruppens svar 11.12 kl. 11:20): kortene etter ordlista.
+        assert interesse.forklaring == "volum 1,00 ganger det vanlige"
 
     def test_forklaringene_i_et_signal_har_ikke_punktum(self):
         kurser = [100.0] * 60 + [104.0]
@@ -430,7 +437,8 @@ class TestMaalingen:
 
         assert resultat.maaling == 4.95
         assert resultat.verdi == 1
-        assert resultat.forklaring == "volum 4,95 × medianen"
+        # Story 8.42 (spørsmål 26, gruppens svar 11.12 kl. 11:20): kortene etter ordlista.
+        assert resultat.forklaring == "volum 4,95 ganger det vanlige"
 
     def test_forholdstall_noeyaktig_paa_volumfaktoren_gir_null(self):
         """Matrisen: 1,5 er ikke over 1,5. Ville feilet med >=."""
@@ -453,7 +461,8 @@ class TestMaalingen:
 
         assert resultat.maaling is None
         assert resultat.verdi == 0
-        assert resultat.forklaring == "–, medianvolumet de 5 dagene før er 0"
+        # Story 8.42 (spørsmål 26, gruppens svar 11.12 kl. 11:20): kortene etter ordlista.
+        assert resultat.forklaring == "–, det vanlige volumet de 5 dagene før er 0"
 
     SERIER = {
         "styrke 1": (0.002, False),

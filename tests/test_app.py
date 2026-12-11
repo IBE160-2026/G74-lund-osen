@@ -460,8 +460,9 @@ class TestAksjedetalj:
         html = klient.get("/aksje/EQNR").data.decode("utf-8")
 
         assert "mot 50-dagers snitt" in html
-        assert "standardavvik" in html
-        assert "× medianen" in html
+        # Story 8.42 (spørsmål 26, gruppens svar 11.12 kl. 11:20): kortene etter ordlista.
+        assert "mot vanlig sving på" in html
+        assert "ganger det vanlige" in html
 
     def test_tegner_baade_kurs_og_ma50(self, klient, monkeypatch):
         monter(monkeypatch, snapshot({"EQNR": serie([100.0 + i for i in range(80)])}))
@@ -1428,7 +1429,8 @@ class TestVurderingenIDetaljen:
 
         assert "3 av 3" in html
         assert "Blandet" in html
-        assert "volum 4,95 × medianen" in html
+        # Story 8.42 (spørsmål 26, gruppens svar 11.12 kl. 11:20): kortene etter ordlista.
+        assert "volum 4,95 ganger det vanlige" in html
         assert "mot 50-dagers snitt" in html
 
     def test_rad_med_grunn_gir_200_med_grafen_og_grunnen(self, klient):
@@ -2726,17 +2728,18 @@ class TestStory80dAksjesiden:
         både over skalaen og i teksten i kortet, ikke som 0,0."""
         _lagret("EQNR", 1.0, 0, 1, 0, standardavvik=0.0003)
         html = klient.get("/aksje/EQNR").data.decode("utf-8")
-        kort = html.split('aria-label="Sjekk 2: Bevegelse">', 1)[1].split("</section>", 1)[0]
+        kort = html.split('aria-label="Bevegelse">', 1)[1].split("</section>", 1)[0]
         assert re.findall(r'<span class="grense"[^>]*>([^<]*)</span>', kort) == [f"-0,03{NB}%", f"+0,03{NB}%"]
-        assert f"mot 0,03{NB}% standardavvik" in kort
+        # Story 8.42 (spørsmål 26, gruppens svar 11.12 kl. 11:20): kortene etter ordlista.
+        assert f"mot vanlig sving på 0,03{NB}%" in kort
         assert "0,0" + NB not in kort
         # Gjennomgangen av svarene 15.10 (VG1): gjennom ruten med en måling
         # som må skilles fra grensen med tre desimaler.
         _lagret("DNB", 1.23, 0, 1, 0, standardavvik=0.01234)
         html = klient.get("/aksje/DNB").data.decode("utf-8")
-        kort = html.split('aria-label="Sjekk 2: Bevegelse">', 1)[1].split("</section>", 1)[0]
+        kort = html.split('aria-label="Bevegelse">', 1)[1].split("</section>", 1)[0]
         assert re.findall(r'<span class="grense"[^>]*>([^<]*)</span>', kort) == [f"-1,234{NB}%", f"+1,234{NB}%"]
-        assert f"mot 1,234{NB}% standardavvik" in kort
+        assert f"mot vanlig sving på 1,234{NB}%" in kort
 
     def test_signalstyrken_har_brikkene(self, klient):
         _lagret("EQNR", 0.0, 1, -1, 0)
@@ -2750,8 +2753,11 @@ class TestStory80dAksjesiden:
         grafen, og skalaen er skjult for skjermlesere."""
         _lagret("EQNR", 0.0, 1, 0, 0)
         html = klient.get("/aksje/EQNR").data.decode("utf-8")
-        kort = re.findall(r'<section class="sjekkort[^"]*" aria-label="Sjekk (\d): (\w+)">', html)
-        assert kort == [("1", "Trend"), ("2", "Bevegelse"), ("3", "Interesse")]
+        # Story 8.42 (spørsmål 26, gruppens svar 11.12 kl. 11:20): kortene etter ordlista.
+        kort = re.findall(
+            r'<section class="sjekkort[^"]*" aria-label="(\w+)">\s*<div class="topp">\s*<span>(\w)</span>', html
+        )
+        assert kort == [("Trend", "T"), ("Bevegelse", "B"), ("Interesse", "I")]
         assert html.index('class="sjekkort') < html.index("<figure")
         skalaer = re.findall(r'<div class="skala"([^>]*)>(.*?)</div>', html, re.DOTALL)
         assert len(skalaer) == 3
@@ -2869,9 +2875,7 @@ class TestStory80dAksjesiden:
         monkeypatch.setattr(app_modul, "STANDARD", andre)
         _lagret("EQNR", 0.0, 1, 0, 0)
         html = klient.get("/aksje/EQNR").data.decode("utf-8")
-        kortene = re.findall(
-            r'<section class="sjekkort[^"]*" aria-label="Sjekk \d: (\w+)">(.*?)</section>', html, re.DOTALL
-        )
+        kortene = re.findall(r'<section class="sjekkort[^"]*" aria-label="(\w+)">(.*?)</section>', html, re.DOTALL)
         assert [navn for navn, _ in kortene] == ["Trend", "Bevegelse", "Interesse"]
         for navn, innhold in kortene:
             assert f'<p class="maaler">{hva_den_maaler(navn, andre)}</p>' in innhold, navn
@@ -2879,7 +2883,8 @@ class TestStory80dAksjesiden:
         trend, bevegelse, interesse = (innhold for _, innhold in kortene)
         assert "de siste 40 børsdagene" in trend and f"Mer enn 3{NB}% over snittet gir +1" in trend
         assert "de siste 15 børsdagene" in bevegelse
-        assert "de siste 25 børsdagene" in interesse and "Mer enn 2,5 × medianen" in interesse
+        # Story 8.42 (spørsmål 26, gruppens svar 11.12 kl. 11:20): kortene etter ordlista.
+        assert "de siste 25 børsdagene" in interesse and "Mer enn 2,5 ganger det vanlige" in interesse
 
     def test_endringen_uten_farge_naar_den_vises_som_null_og_strek_uten_dagen_foer(self, klient, monkeypatch):
         """Gjennomgangen 15.10 (VG3): en endring som vises som 0,00 % har
@@ -3909,8 +3914,9 @@ class TestStory816bDagenPaaHeleSiden:
         assert "Hvorfor signalet ble 3" in toppen
         # Gruppens svar 04.11 kl. 09:58: «?» ved «Ga» i alle tre kortene.
         # Story 8.20a (del E): «?» står ved navnet, ikke ved «Ga».
-        assert "Sjekk 2 Ga -1 negativ" in toppen and "+12,3 % mot 50-dagers snitt" in toppen
-        assert "volum 7,00 × medianen" in toppen
+        # Story 8.42 (spørsmål 26, gruppens svar 11.12 kl. 11:20): kortene etter ordlista.
+        assert "B Ga -1 negativ" in toppen and "+12,3 % mot 50-dagers snitt" in toppen
+        assert "volum 7,00 ganger det vanlige" in toppen
         assert "skilte seg ut fredag" not in toppen and "Positiv" not in toppen
 
     @pytest.mark.parametrize(
@@ -3930,7 +3936,8 @@ class TestStory816bDagenPaaHeleSiden:
         toppen = _toppen(klient.get(f"/aksje/EQNR?dag={dag}").data.decode("utf-8"))
         assert ventet in toppen
         assert "Signalstyrke ? – Retning ? – Ukjent" in toppen
-        assert "Hvorfor signalet ble ukjent" in toppen and "Sjekk 1" not in toppen
+        # Story 8.42 (spørsmål 26, gruppens svar 11.12 kl. 11:20): kortene etter ordlista.
+        assert "Hvorfor signalet ble ukjent" in toppen and "Målt mot" not in toppen
         # Story 8.26 (tillegg 20): stegene i omvisningen står i data-steg på alle sidene.
         assert "kort fortalt" not in re.sub(r' data-steg="[^"]*"', "", toppen)
 

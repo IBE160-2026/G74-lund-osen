@@ -49,10 +49,9 @@ KI_FORMEN = "positivt, negativt, blandet og uten retning"
 # KI-formen for de siste 20 børsdagene sier «uten retning» (O42 i avvikslista,
 # bare ført opp, fordi KI-formene står, AK18). Den står på aksjesiden.
 KI_FORMENS_ORD = {"uten retning"}
-# Spørsmål 26 (middels): kortene for sjekkene på aksjesiden (FR-706) sier
-# «Sjekk 1», «standardavvik», «medianvolumet» og «× medianen». De sto ikke i
-# avvikslista og er ikke rettet før gruppen har svart, så kortene tas ut her.
-SJEKKORTENE = re.compile(r'<section class="sjekkort.*?</section>', re.DOTALL)
+# Spørsmål 26 (gruppens svar 11.12 kl. 11:20): teksten i kortene for sjekkene
+# (FR-706) går ikke inn i KI-grunnlaget eller kontrollen, så den er rettet
+# etter ordlista, og kortene har ikke lenger unntak. Her sto SJEKKORTENE.
 
 
 @pytest.fixture(params=["demo", "ekte"])
@@ -135,7 +134,6 @@ class TestAK14Vakten:
                 continue
             side = _side(versjon, adresse)
             html = re.sub(r'<p class="ki-tekst">.*?</p>', "", side, flags=re.DOTALL)
-            html = SJEKKORTENE.sub("", html)
             synlig = synlig_tekst(html) + " " + " ".join(re.findall(r'title="([^"]*)"', html))
             assert not _funn(synlig, KI_FORMENS_ORD), (adresse, _funn(synlig, KI_FORMENS_ORD))
             if 'id="omvisning"' in side:
@@ -207,6 +205,38 @@ class TestAK15DeLaveStedene:
         assert "Slår ut når endringen er større enn aksjen vanligvis svinger." in h["bevegelse"]
         assert "Slår ut over 1,5 ganger det vanlige." in h["interesse"]
         assert "Sjekkene som slo ut, teller like mye i summen." in h["sjekkene"]
+
+
+class TestSpoersmaal26Kortene:
+    def test_kortene_sier_det_vanlige(self):
+        """Gruppens svar 11.12 kl. 11:20 på spørsmål 26: ville feilet med
+        «standardavvik», «medianvolumet» eller «× medianen» i kortene."""
+        from aksjedetalj import hva_den_maaler, regelen
+        from signalberegning import STANDARD, _bevegelsesforklaring, _interesseforklaring
+
+        assert hva_den_maaler("Interesse") == "Dagens volum mot det vanlige de siste 20 børsdagene."
+        assert (
+            regelen("Bevegelse") == "En endring større enn aksjen vanligvis svinger, gir +1 eller -1, etter retningen."
+        )
+        assert regelen("Interesse") == "Mer enn 1,5 ganger det vanlige gir +1 eller -1, etter dagens kursendring."
+        assert _bevegelsesforklaring(-0.034, 0.012).endswith("mot vanlig sving på 1,2 %")
+        assert _interesseforklaring(4.95, STANDARD) == "volum 4,95 ganger det vanlige"
+        assert _interesseforklaring(None, STANDARD) == "–, det vanlige volumet de 20 dagene før er 0"
+        tekst_ = " ".join(
+            [hva_den_maaler(n) for n in ("Trend", "Bevegelse", "Interesse")]
+            + [regelen(n) for n in ("Trend", "Bevegelse", "Interesse")]
+            + [
+                _bevegelsesforklaring(0.01, 0.02),
+                _interesseforklaring(2.0, STANDARD),
+                _interesseforklaring(None, STANDARD),
+            ]
+        )
+        assert not _funn(tekst_), _funn(tekst_)
+
+    def test_malen_har_ikke_sjekk_og_nummer(self):
+        """Ville feilet med «Sjekk {{ sjekk.nummer }}» i kortet, som før 11.12."""
+        mal = (MALENE / "aksje.html").read_text(encoding="utf-8")
+        assert "Sjekk {{ sjekk.nummer }}" not in mal
 
 
 class TestAK16DineEgneAksjer:

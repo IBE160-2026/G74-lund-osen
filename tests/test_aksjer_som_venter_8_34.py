@@ -196,7 +196,8 @@ class TestSiden:
         _foelg(klient)
         med_kurser = _side(klient, "/aksje/DNB")
         venter = _side(klient, "/aksje/NYA")
-        for kjennetegn in ('<svg class="graf', 'class="sjekkort', 'aria-label="Sjekk 1'):
+        # Story 8.42 (spørsmål 26, gruppens svar 11.12 kl. 11:20): kortene etter ordlista.
+        for kjennetegn in ('<svg class="graf', 'class="sjekkort', 'aria-label="Trend"'):
             assert kjennetegn in med_kurser, kjennetegn
             assert kjennetegn not in venter, kjennetegn
         assert "ingen kursgraf og ingen sjekker" in venter and "ingen kursgraf og ingen sjekker" not in med_kurser
