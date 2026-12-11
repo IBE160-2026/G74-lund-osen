@@ -2,7 +2,7 @@
 title: 'Story 8.44: Funnene i den ekte versjonen 11.12'
 type: 'feature'
 created: '2026-12-11'
-updated: '2026-12-11T18:29'
+updated: '2026-12-11T18:41'
 status: 'draft'
 route: 'dispatch'
 baseline_commit: '749c8778'
@@ -698,13 +698,16 @@ regelen 08.12 kl. 21:43. Ingen er høye.
 1. **Tekstene (lav; AK16, T1–T21).** *Forslag:* tekstene i «Tekstene som
    endres» som de står, vist i «Til gruppen før flettingen», der gruppen kan
    bytte dem før flettingen. *Alternativ:* gruppen leser tabellen før byggingen.
+   *Svar 11.12 kl. 18:40 (gruppen):* lav, som foreslått (stående regel 08.12 kl. 21:43).
 2. **Delingen (lav).** *Forslag:* to PR-er: (1) «Signalet forklart»,
    notatkortet, «Lagre og følg med», bunnteksten, grunnene og morgensjekken;
    (2) «Én dag i bildet», dagraden, knappene «Alle» og «Min liste» og hjelpen
    til Børsometer, fordi (2) har flest tekster og bilder. *Alternativ:* én PR.
+   *Svar 11.12 kl. 18:40 (gruppen):* lav, som foreslått (stående regel 08.12 kl. 21:43).
 3. **«Slett linja» spør ikke først (lav; AK4).** *Forslag:* linja slettes med
    en gang, og Angre er veien tilbake, som 8.33. *Alternativ:* spørsmålet
    «Slett linja?» først, som for kortet, og ingen Angre.
+   *Svar 11.12 kl. 18:40 (gruppen):* lav, som foreslått (stående regel 08.12 kl. 21:43).
 4. **Angre etter «Slett linja» (middels; AK5, AK6).** Slettingen trenger ingen
    migrering, men Angre må holde den slettede linja et sted.
    *Forslag:* webserveren holder de siste slettede linjene i minnet til Angre
@@ -716,18 +719,22 @@ regelen 08.12 kl. 21:43. Ingen er høye.
    0018) med linjene som er slettet, så Angre overlever en omstart og beholder
    id-en. Det er videre arbeid etter beskjeden kl. 18:10, og 8.44 har da
    «Slett linja» med spørsmålet først (spørsmål 3, alternativet).
+   *Svar 11.12 kl. 18:40 (gruppen, rådet anbefalte det):* forslaget: de slettede linjene holdes i minnet til Angre eller omstart, uten migrering.
 5. **«Signalet ble slik denne dagen.» (middels; AK3, U159).** Setningen er
    appens (`dagene.py` 75), ikke en KI-form, så den kan endres uten å røre
    formene. *Forslag:* setningen om dagene står ikke når rekka er én dag, verken
    «Signalet ble slik i dag.» eller «… denne dagen.», fordi «Signalet dag for
    dag» viser det. *Alternativ:* setningen står og føres bare opp i U159.
+   *Svar 11.12 kl. 18:40 (gruppen, rådet anbefalte det):* forslaget: setningen står ikke når rekka er én dag.
 6. **Leddene i «De siste 20 børsdagene» (lav; AK2).** *Forslag:* «Positiv ·
    17 dager», «1 dag» i entall, og pillen «Ingen» for «uten retning» med «· N
    dager». *Alternativ:* «· 17» uten «dager».
+   *Svar 11.12 kl. 18:40 (gruppen):* lav, som foreslått (stående regel 08.12 kl. 21:43).
 7. **`<footer>` (lav; AK8).** *Forslag:* hele `<footer class="bunnlinje">` og
    stilen tas bort, og `test_utseende.py` 458 sjekker bare `</header>` <
    `<main>`; luften nederst på siden måles i bildene. *Alternativ:* `<footer>`
    står tom.
+   *Svar 11.12 kl. 18:40 (gruppen):* lav, som foreslått (stående regel 08.12 kl. 21:43).
 8. **Hvor morgensjekken leser KI-teksten (middels; AK11).** Skriptet kjører på
    GitHub, der `data/` ikke finnes, og den planlagte oppgaven «Morgensjekk OSE
    Signal» er sagt å ikke endres (2.10, 2.19, 9.22, 9.23). *Forslag:* en ren
@@ -737,6 +744,7 @@ regelen 08.12 kl. 21:43. Ingen er høye.
    oppgaven, utenfor repoet. *Alternativ:* ingen kode; instruksjonen til den
    planlagte oppgaven får én setning om å lese linja «Teksten om dagen:» i
    kveldsloggen.
+   *Svar 11.12 kl. 18:40 (gruppen, rådet anbefalte det):* alternativet, ingen kode. Den planlagte morgenoppgaven får én setning om å lese linja «Teksten om dagen:» i kveldsloggen og ta den med i rapporten. Setningen vises gruppen før oppgaven endres, og oppgaven endres ikke før gruppen har sagt ja.
 9. **Ordene i morgensjekken (lav; AK11).** *Forslag:* «Teksten om dagen:
    besto kontrollen» → «laget»; «ble stoppet av kontrollen» → «teksten sa mer
    enn grunnlaget»; «modellen feilet» → «modellen ga ingen tekst»; «Ingen
@@ -745,6 +753,7 @@ regelen 08.12 kl. 21:43. Ingen er høye.
    forsøkt». Linjer med «sto fra før» hoppes over, og den siste kjøringen som
    sier noe annet, gjelder. De to grunnene siden avgjør (`STEMMER_IKKE` og
    vakta), kan ikke leses av loggen. *Alternativ:* loggens egne ord.
+   *Svar 11.12 kl. 18:40 (gruppen):* lav, som foreslått (stående regel 08.12 kl. 21:43).
 10. **Setningen ved et grunnlag som ikke stemmer (middels; AK9).** For dagen
     sammenligner `bygg_dagsvisning()` hele grunnlaget, ikke bare vurderingene
     (`ki_visning.py` 272–273): lista den dagen, kursene og hovedindeksen er med
@@ -753,9 +762,11 @@ regelen 08.12 kl. 21:43. Ingen er høye.
     senere. *Forslag:* setningen gruppen har godtatt, brukt som den står.
     *Alternativ:* «Dagen er uten KI-tekst: grunnlaget er endret etter at teksten
     ble laget.»
+    *Svar 11.12 kl. 18:40 (gruppen, rådet anbefalte det):* alternativet: «Dagen er uten KI-tekst: grunnlaget er endret etter at teksten ble laget.» Den erstatter «vurderingen er skrevet på nytt …».
 11. **Gult bransjesymbol over søylene (lav; AK13, T10).** *Forslag:* symbolet
     følger dagen, som rammen og streken, fordi «alt gjelder dagen du ser på».
     *Alternativ:* symbolet står for siste børsdag, og FR-105 sier det.
+    *Svar 11.12 kl. 18:40 (gruppen):* lav, som foreslått (stående regel 08.12 kl. 21:43).
 12. **Sorteringen (lav; AK19).** *Forslag:* sorteringen og stjernen beholder
     landingen ved «Aksjene» (`#aksjetoppen`) fra 8.36, fordi den som sorterer,
     ser på tabellen.
@@ -763,19 +774,23 @@ regelen 08.12 kl. 21:43. Ingen er høye.
 13. **Hvordan siden blir stående (lav; AK19).** *Forslag:* «Alle» og «Min
     liste» lander på `#perioden`, som pilene i datoene, uten skript. *Alternativ:*
     et skript husker hvor siden sto og ruller dit, med `#perioden` uten skript.
+    *Svar 11.12 kl. 18:40 (gruppen):* lav, som foreslått (stående regel 08.12 kl. 21:43).
 14. **Setningen om forrige børsdag (lav; AK15).** *Forslag:* setningen står når
     den valgte dagen er børsdagen før siste børsdag i kalenderen
     (`boersdag.py`), også om en aksje mangler kurs en av dagene. *Alternativ:*
     bare når alle radene har kurs begge dagene.
+    *Svar 11.12 kl. 18:40 (gruppen):* lav, som foreslått (stående regel 08.12 kl. 21:43).
 15. **Luften i hjelpen (lav; AK20).** *Forslag:* høyst 12 px fra ruta til
     teksten i radene med rammene, med en egen bredde for ruta i stedet for 5,5
     rem. *Alternativ:* samme bredde for alle merkene i vinduet, mindre enn 5,5
     rem.
+    *Svar 11.12 kl. 18:40 (gruppen):* lav, som foreslått (stående regel 08.12 kl. 21:43).
 16. **Datoene og minus i dagraden (lav; AK15).** *Forslag:* «08.10 → 09.10»
     uten ukedag, fordi ukedagen og datoen alt står først i raden, og endringen
     med `tall(…, 'endring')`, altså bindestrek som minus etter regel 21, ikke
     typografisk minus. *Alternativ:* med ukedag, som
     kildelinja på 8.42.
+    *Svar 11.12 kl. 18:40 (gruppen):* lav, som foreslått (stående regel 08.12 kl. 21:43).
 
 ## Det som ikke er slått opp
 
@@ -798,3 +813,5 @@ regelen 08.12 kl. 21:43. Ingen er høye.
   hjelpetekstene er ikke telt mot grensene (60 ord i vinduet på Børsometer, 50
   i periodevinduet), og luften i hjelpen og plassen for merkene på linja er
   ikke målt.
+
+*Lagt til 2026-12-11 (gruppens svar kl. 18:40, steg 2):* svaret kl. 17:58, som vinduet ikke fikk, sa at bunnteksten «Versjon 1 er ferdig.» fjernes helt. Det står også i beskjeden kl. 18:12, steg 1. 8.44 bygges etter at 8.43 er flettet, og bildene av «Følg en aksje» tas én gang etter 8.43 og 8.44.
