@@ -2,8 +2,8 @@
 title: 'Story 8.39: Kursgrafen, graftittelen og Børsometeret'
 type: 'feature'
 created: '2026-12-10'
-updated: '2026-12-11T15:52'
-status: 'draft'
+updated: '2026-12-11T16:24'
+status: 'done'
 route: 'dispatch'
 baseline_commit: '13408622'
 context:
@@ -1369,3 +1369,5 @@ fordi de går mot et svar eller trenger en ny tekst:
 - Én runde med fire roller, regel 25, og fletting låst til head-en når CI er
   grønn i alle fire jobbene, på dagtid. Main skal være ferdig og grønn mandag
   14.12 om kvelden (`2026-12-09.md` 541).
+
+*Ferdig 2026-12-11:* flettet i `12030488` (#214), låst til head-en `50d2014f`, med CI grønn i alle fire jobbene (run 48807202651). Spørsmål 15: Rettet-linja står i `spec-8-38-de-smaa-tekstene.md`. Radene står i `docs/kvalitetssikring.md`.

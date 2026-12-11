@@ -1972,6 +1972,8 @@ Linjene fra 8.26 (FR-108) og 3.7 (§4.6, FR-608) kom inn med main 13.11 og står
 
 > Detaljene står bak «Mer om grafen».
 
+*Lagt til 2026-12-11 (gruppens svar kl. 18:12, steg 2; videre arbeid):* kontrollen stoppet teksten om dagen 20.11, 24.11 og 10.12, fordi modellen skrev «… mest av bransjene med minst to aksjer» uten `bransje_mest_opp` i grunnlaget. Prompten tilbyr formen også når grunnlaget mangler feltet. Kontrollen virket som FR-603 sier. Prompten, formene og kontrollen endres ikke før innleveringen. Grunnen vises under «Børsdagen kort fortalt» i 8.44.
+
 *Endret 2026-12-11 (FR-607, story 8.42, tillegg E, spørsmål 31, gruppens svar 11.12 kl. 20:20, rådet anbefalte det):* delen av KI-teksten om aksjen med T, B og I heter «Om sjekkene», fordi «Sjekkene» er navnet på hjelpen for regelforklaringen under «Hvorfor signalet ble …». Linja over KI-teksten sier hvor regelforklaringen står. Prompten, formene og kontrollen er ikke endret. Den gamle teksten:
 
 > Det samme gjelder teksten om aksjen i FR-706 («Sjekkene», «Retningen», «De siste 20 børsdagene» og «Hovedindeksen») …
