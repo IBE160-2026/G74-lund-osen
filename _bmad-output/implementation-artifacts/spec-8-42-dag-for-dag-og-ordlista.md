@@ -2,7 +2,7 @@
 title: 'Story 8.42: Dag for dag, U144 og ordlista'
 type: 'feature'
 created: '2026-12-10'
-updated: '2026-12-11T20:18'
+updated: '2026-12-11T20:22'
 status: 'draft'
 route: 'dispatch'
 baseline_commit: '27694608'
@@ -1316,7 +1316,7 @@ committet først, én commit per tillegg, og rettingene etter:
 | `b9157fc1` | D: «Mer om grafen» i rader |
 | denne | Det som ble gjort, og tekstene til gruppen |
 
-E er ikke bygget (spørsmål 31). `538b3155` (B) ble committet før `3aae5d21`
+E er ikke bygget her (spørsmål 31; bygget etter svaret kl. 20:20, se under). `538b3155` (B) ble committet før `3aae5d21`
 (A), så avtrykkene for B er regnet ut i commiten for A.
 
 **Tillegg A, tallene før og etter** (målt med testens egen måling, i Edge
@@ -1352,6 +1352,25 @@ samme topp som «oktober 2026 ›».
 **Testene før rettingen** ble kjørt mot koden på `465042bc` med de nye
 testene lagt til, i en kopi i en midlertidig mappe (`git archive`), så
 worktreen ikke ble rørt. Utfallet står under «Testene» i rapporten.
+
+### Etter svaret 11.12 kl. 20:20
+
+Gruppen svarte på spørsmålene 28–35, alle som foreslått, og ba om et ord for
+KI-delen (spørsmål 31). Bygget 11.12 kl. 20:17–20:21 (`date`), med testene
+skrevet før hver retting:
+
+| Commit | Sak |
+|---|---|
+| `25e50085` | Svarene i spesifikasjonen, med ordet «Om sjekkene» |
+| `f35e5b1b` | E (31): linja over KI-teksten og «Om sjekkene»; FR-607 og endringsloggen |
+| `d5e42490` | D (33): «børsdagene» i raden for trenden |
+| `4da2265d` | C (35): «justert for utbytte og splitt» i hjelpen og etiketten |
+| `ccb15ea0` | 28: «Med en dag valgt i datofeltet» i FR-106, FR-201 og `docs/hjelp.md` |
+
+De nye testene: `tests/test_ki_linja_8_42.py`, `test_hjelpen_sier_utbytte_og_splitt`
+i `test_graftittelen_og_kurslinja_8_42.py`, `test_spoersmaal_28_samme_ord_som_8_42`
+i `test_prd_8_42.py`, og raden for trenden i `test_mer_om_grafen_8_42.py`. De
+ble kjørt mot en kopi av `25e50085` (`git archive`) før rettingen.
 
 ## Til gruppen før flettingen
 
@@ -1522,7 +1541,7 @@ aksjer» (gruppens), og forklaringen etter (egne).
 | Rad | Tekst | Hvem |
 |---|---|---|
 | Øverst | «Grafen viser {fra} til {til}. Kursen er justert for utbytte og splitt.» | gruppens |
-| Linjene | «Kursen» · T «Trend: snittet de siste {n} dagene. Kurs langt over eller under gir utslag.» · B «Bevegelse: det lyse båndet er vanlig sving de {n} børsdagene før. Kurs utenfor båndet gir utslag.» · stiplet «Hovedindeksen, regnet om så den starter på aksjens kurs. Over den stiplede = bedre enn indeksen.» | gruppens |
+| Linjene | «Kursen» · T «Trend: snittet de siste {n} børsdagene. Kurs langt over eller under gir utslag.» (etter svaret på spørsmål 33; skissen sa «dagene») · B «Bevegelse: det lyse båndet er vanlig sving de {n} børsdagene før. Kurs utenfor båndet gir utslag.» · stiplet «Hovedindeksen, regnet om så den starter på aksjens kurs. Over den stiplede = bedre enn indeksen.» | gruppens |
 | Merkene på kurslinja | «Positiv · signalstyrke {terskel} eller mer» · «Negativ» · «Blandet» · «Regnet i ettertid · {n} av {m} dager» · «Justeringsdag · {n} det siste året, sist {dato}» | gruppens; «dager» bøyd etter tallet |
 | Volumet | I «Interesse: den gule streken ({faktor} × vanlig volum). En søyle over streken gir utslag.» · «Vanlig volum de {n} børsdagene før» | gruppens |
 | For skjermleser i raden for indeksen | «Indeksen er {symbol}, og den starter på aksjens kurs {dato}.» | egne, symbolet og startdagen fra den gamle teksten |
@@ -1540,7 +1559,31 @@ tegnet på kursen justert for utbytte, og indeksen er regnet om til samme
 skala.» og «Ligger aksjens linje over den stiplede, har aksjen gått bedre enn
 indeksen fra startdagen til den dagen.» (radene sier det samme kortere).
 
-*Tillegg E:* ingen tekst endret (spørsmål 31).
+*Tillegg E:* bygget etter svaret 11.12 kl. 20:20 på spørsmål 31; se under.
+
+**Etter svaret 11.12 kl. 20:20** (spørsmålene 28, 31, 33 og 35). Tekstene som
+er nye eller endret, ordrett:
+
+| Tekst | Hvor | Hvem |
+|---|---|---|
+| «Laget av KI. Regelforklaringen er kortene under «Hvorfor signalet ble …» øverst på siden.» | `aksje.html` 493 | forslaget i spørsmål 31, gruppen sa ja |
+| «{merket for en tekst skrevet for hånd} Regelforklaringen er kortene under «Hvorfor signalet ble …» øverst på siden.» (demoen) | `aksje.html` 489 | samme, egne for demoen |
+| «Om sjekkene», overskriften på KI-delen med T, B og I (var «Sjekkene») | `ki_oppsett.py` 64 | egne, forslaget gruppen ba om |
+| «… deles på samme måte, i «Om sjekkene», med T, B eller I …» | `docs/hjelp.md` 208 | egne |
+| FR-607: «… teksten om aksjen i FR-706 («Om sjekkene», «Retningen», …» | `prd.md` 1683 | egne |
+| «Trend: snittet de siste {n} børsdagene. Kurs langt over eller under gir utslag.» | `aksje.html` 382 | gruppens, med ordet fra svaret på spørsmål 33 |
+| «justert for utbytte og splitt» i stedet for «justert for utbytte» i hjelpetekstene `boersometer_endring`, `endring`, `trend`, `grafen` og `grafen_uten_snitt` | `hjelpetekster.py` 385, 499, 697, 773, 782 | forslaget i spørsmål 35 |
+| Det samme i etiketten til grafen, «… den tykke linja er kursen justert for utbytte og splitt …» | `aksje.html` 233 | samme |
+| Det samme i hjelpen: «regnet på kursen justert for utbytte og splitt» og «på kurs justert for utbytte og splitt som endringen ellers» | `docs/hjelp.md` 178 og 236 | samme |
+| «Med en dag valgt i datofeltet sier linja det samme for den dagen, …» (var «Med «Vis dagen» …») | `docs/hjelp.md` 174 | 8.39 sin tekst, med ordet fra forslaget i spørsmål 28 |
+| «… står også ved alle knappene, men ikke med en dag valgt i datofeltet, der kortene øverst har dagen.» (var «men ikke med «Vis dagen»») | `docs/hjelp.md` 178 | samme; ikke nevnt i spørsmål 28, men samme setning som FR-201 |
+| FR-106: «Med en dag valgt i datofeltet står grunnene for dagen, …» | `prd.md` 615 | samme |
+| FR-201: «… står ved alle knappene unntatt med en dag valgt i datofeltet, der kortene øverst har dagen.» | `prd.md` 783 | samme |
+| To daterte linjer i endringsloggen for PRD-en (FR-607 og FR-106/FR-201) | `prd-endringslogg.md` nederst | egne |
+
+Hjelpeteksten `utbyttejustert` hadde ikke ordene og er uendret. Prompten,
+KI-formene og kontrollen er ikke endret (testen
+`test_prompten_formene_og_kontrollen_er_urort`).
 
 *Tillegg F* (ingen tekst endret). Bildene:
 [før](../../docs/skjermene/8-42-maanedslinja-foer.png) og
