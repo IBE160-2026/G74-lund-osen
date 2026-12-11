@@ -2,7 +2,7 @@
 title: 'Story 8.44: Funnene i den ekte versjonen 11.12'
 type: 'feature'
 created: '2026-12-11'
-updated: '2026-12-11T20:43'
+updated: '2026-12-11T20:46'
 status: 'draft'
 route: 'dispatch'
 baseline_commit: '749c8778'
@@ -731,9 +731,18 @@ spesifikasjonens, og alle nye tekster står i «Til gruppen før flettingen».
   ord og én ting per setning: «… «i ettertid» er regnet senere fra kursene,
   fordi appen ikke hentet den kvelden.» Begge tekstene vises i «Til gruppen
   før flettingen». Ordtellingen for hjelpen testes som før.
+  *Svar 11.12 kl. 20:46 (gruppen, rådet anbefalte det; spørsmål 23):*
+  forklaringen over kalenderen blir «Stiplet ramme og «i ettertid»: appen
+  skrev ingen vurdering den kvelden, fordi kursene ikke ble hentet da (før
+  appen begynte å hente, før aksjen kom med i lista, eller en kveld uten
+  henting). Signalet er regnet senere fra kursene, med regelen slik den er nå.
+  Slike dager har ingen KI-tekst.» Hjelpen bak ? kan si «bare kursene til og
+  med dagen», innenfor 50 ord.
 - **AK34 «Signalnett» (steg 2).** Ingen endring, fordi det er navnet på
   demoselskapet SGNT (punkt 14). Ingen test, fordi det ikke er noe å rette.
   Spørsmål 22.
+  *Svar 11.12 kl. 20:46 (gruppen, rådet anbefalte det):* som foreslått, ingen
+  endring.
 
 ## Tekstene som endres
 
@@ -1150,12 +1159,16 @@ regelen 08.12 kl. 21:43. Ingen er høye.
     investorsiden, tegningen og testene, og en lignende forveksling kan skje
     med andre navn. *Alternativ:* SGNT får et navn som ikke ligner et ord i
     appen. Da endres `demo.py`, tegningen, investorsiden og avtrykkene.
+    *Svar 11.12 kl. 20:46 (gruppen, rådet anbefalte det):* som foreslått, ingen endring («Signalnett» er demoselskapet SGNT).
+
 23. **«Signalet er det samme» (middels; AK33).** Eksempelteksten i beskjeden
     sier «Signalet er det samme», men signalet i ettertid regnes med regelen
     slik den er nå, ikke den som gjaldt den kvelden (punkt 14). *Forslag:*
     «Signalet er regnet senere, med regelen slik den er nå og bare kursene til
     og med dagen.» *Alternativ:* «Signalet er regnet på samme måte, men
     senere.», som er kortere og ikke nevner regelen.
+    *Svar 11.12 kl. 20:46 (gruppen, rådet anbefalte det):* forklaringen over kalenderen bruker «Signalet er regnet senere fra kursene, med regelen slik den er nå.» i stedet for den lange setningen. Resten av forslaget til AK33 står, både grunnene og «Slike dager har ingen KI-tekst.». «Bare kursene til og med dagen» kan stå i den kortere teksten i hjelpen bak ?, innenfor 50 ord.
+
 
 ## Det som ikke er slått opp
 
@@ -1198,3 +1211,5 @@ regelen 08.12 kl. 21:43. Ingen er høye.
 *Lagt til 2026-12-11 (gruppens svar kl. 20:41):* spørsmål 20 er besvart. Alle 30 demoaksjene har investorside, 16 med tegning og 14 uten. Testen går gjennom alle (AK28 og AK29).
 
 *Lagt til 2026-12-11 (beskjeden kl. 20:38, gruppens svar, rådet anbefalte det):* «i ettertid» og «Signalnett». Det er punkt 14 under «Det som er slått opp», AK33–AK34 og spørsmål 22–23. «Signalnett» er navnet på demoselskapet SGNT. «Signalet er det samme» stemmer ikke helt (spørsmål 23, middels).
+
+*Lagt til 2026-12-11 (gruppens svar kl. 20:46):* spørsmål 22 og 23 er besvart. «Signalnett» endres ikke, og forklaringen over kalenderen har den korte setningen om regelen (AK33).
