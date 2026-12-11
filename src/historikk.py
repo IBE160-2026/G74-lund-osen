@@ -24,7 +24,17 @@ from urllib.parse import quote
 
 from graf import MAANEDER
 from justeringsdager import aaret_foer
-from markedsoversikt import RETNINGSVISNING, SJEKKBOKSTAVER, Retningsvisning, les_tilstand
+from markedsoversikt import (
+    GRUNNTEKST,
+    IKKE_BOERSDAG,
+    IKKE_I_LISTA,
+    IKKE_VURDERT,
+    RETNINGSVISNING,
+    SJEKKBOKSTAVER,
+    Retningsvisning,
+    les_tilstand,
+    utenfor_kalenderen,
+)
 from perioder import _gjentatt
 from tallformat import fortegn
 from tilstand import MED_SIGNAL, Tilstand
@@ -139,6 +149,18 @@ class Maaned:
         """Story 8.42 (AK3, spoersmaal 5): maaneden er den foerste med signal
         eller foer den, saa linja om grensen bakover staar under pilene."""
         return self.signal_fra is not None and self.foerste <= self.signal_fra.replace(day=1)
+
+    @property
+    def tekstene_etter_streken(self) -> tuple[tuple[str, str], ...]:
+        """Gjennomgangen 11.12 av 8.42 (L7, BL14): radene i forklaringen over
+        kalenderen for tekstene etter «–»: «ikke vurdert» alltid, og hver
+        annen tekst kalenderen viser i maaneden, med forklaringen. Bare de
+        maaneden har, fordi alle sju ga en forklaring som presset «‹Maaned›
+        samlet» ut av vinduet i steg 18 i omvisningen ved 1366 x 768."""
+        i_maaneden = {
+            dag.tekst for uke in self.uker for dag in uke.dager if dag is not None and not dag.tom and dag.tekst
+        }
+        return tuple((t, f) for t, f in tekstene_etter_streken() if t == IKKE_VURDERT or t in i_maaneden)
 
     @property
     def har_tomme(self) -> bool:
@@ -291,6 +313,22 @@ def bygg_maaned(
         beskjed=beskjed,
         ettertid=sum(uke.ettertid for uke in uker),
         signal_fra=signal_fra,
+    )
+
+
+def tekstene_etter_streken() -> tuple[tuple[str, str], ...]:
+    """Gjennomgangen 11.12 av 8.42 (L7, BL14): hver tekst etter «–» som
+    kalenderen kan vise (les_tilstand), med forklaringen over kalenderen.
+    «datoen er etter i dag» er ikke med, fordi en dag etter siste kurs står
+    tom (_dag). Året for børskalenderen leses når teksten lages."""
+    return (
+        (IKKE_VURDERT, "En børsdag uten lagret vurdering."),
+        (IKKE_BOERSDAG, "Børsen var stengt."),
+        (IKKE_I_LISTA, "Aksjen var ikke i lista den dagen, så appen vurderte den ikke."),
+        (GRUNNTEKST[Grunn.SYMBOL_FEILET], "Hentingen av aksjen feilet den kvelden."),
+        (GRUNNTEKST[Grunn.KURS_IKKE_FRA_DAGEN], "Hentingen fikk ingen kurs fra dagen."),
+        (GRUNNTEKST[Grunn.SIGNAL_IKKE_REGNET], "Serien var for kort eller hadde hull."),
+        (utenfor_kalenderen(), "Appen kan ikke si om dagen var børsdag."),
     )
 
 

@@ -139,6 +139,10 @@ class TestAK1Forklaringen:
                 if re.search(moenster, kalender):
                     sett.add(navn)
                     assert re.search(moenster, forklaring), (maaned, navn)
+            # Gjennomgangen 11.12 (L7, BL14): teksten etter «–», ikke bare klassen.
+            tekstene = [tekst(t) for t in re.findall(r'<span class="tilstand">(.*?)</span>', forklaring, re.DOTALL)]
+            for t in re.findall(r'<span class="tilstand">(.*?)</span>', kalender, re.DOTALL):
+                assert tekst(t) in tekstene, (maaned, tekst(t))
             for klasse in ("alle", "ettertid"):
                 if re.search(rf'<li class="dag[^"]*\b{klasse}\b', kalender):
                     sett.add(klasse)
@@ -342,6 +346,59 @@ class TestAK5EnDagFoerSignalet:
         side = _side(versjon, f"/aksje/BRFE?periode=velg&dag={etter.isoformat()}&maaned={_maaned(foerste)}")
         assert len(LINJA.findall(tekst(side))) == 1, LINJA.findall(tekst(side))
         assert '<p class="grensen-bakover">' in _delen(side)
+
+
+class TestL7TekstenEtterStreken:
+    def test_hver_tekst_kalenderen_kan_vise_har_en_forklaring(self, versjon):
+        """Gjennomgangen 11.12 (L7, BL14): ville feilet hvis en tekst med «–»
+        som kalenderen kan vise, som «– ikke i lista», ikke hadde en rad i
+        forklaringen. Tekstene leses fra markedsoversikt.py. «datoen er etter
+        i dag» er ikke med, fordi en dag etter siste kurs står tom i
+        kalenderen. Forklaringen har «– ikke vurdert» alltid, og de andre når
+        måneden viser dem."""
+        import historikk
+        import markedsoversikt
+
+        tekstene = [
+            markedsoversikt.IKKE_VURDERT,
+            markedsoversikt.IKKE_BOERSDAG,
+            markedsoversikt.IKKE_I_LISTA,
+            *markedsoversikt.GRUNNTEKST.values(),
+            markedsoversikt.utenfor_kalenderen(),
+        ]
+        assert [t for t, _ in historikk.tekstene_etter_streken()] == tekstene
+        assert all(f for _, f in historikk.tekstene_etter_streken())
+        forklaring = _forklaringen(_delen(_side(versjon, "/aksje/BRFE")))
+        rader = [tekst(r) for r in re.findall(r'<span class="tilstand">(.*?)</span>', forklaring, re.DOTALL)]
+        assert rader[0] == f"– {markedsoversikt.IKKE_VURDERT}", rader
+
+    def test_tekstene_i_kalenderen_med_grunnene(self, historikk_klient, base):  # noqa: F811
+        """Gjennomgangen 11.12 (L7): ville feilet hvis en tekst med «–» i
+        kalenderen ikke sto i forklaringen over, med samme ord. Basen fra
+        test_historikken har en grunn, en manglende rad, en dag som ikke er
+        børsdag og en dag utenfor børskalenderen."""
+        sett = set()
+        for maaned in ("2026-10", "2026-05", "2025-12"):
+            delen = _delen(_side(historikk_klient, f"/aksje/{SYMBOL}?maaned={maaned}"))
+            forklaring = [tekst(r) for r in re.findall(r'<span class="tilstand">(.*?)</span>', _forklaringen(delen))]
+            for t in re.findall(r'<span class="tilstand">(.*?)</span>', _kalenderen(delen), re.DOTALL):
+                sett.add(tekst(t))
+                assert tekst(t) in forklaring, (maaned, tekst(t))
+        assert len(sett) >= 4, sett
+
+    def test_ikke_i_lista(self, historikk_klient, base):  # noqa: F811
+        """Gjennomgangen 11.12 (L7): ville feilet uten raden «– ikke i
+        lista» over en måned der aksjen er tatt ut av lista."""
+        tilkobling = sqlite3.connect(lagring_sqlite.BASE_STI)
+        try:
+            with tilkobling:
+                tilkobling.execute("UPDATE aksje SET ut = ? WHERE symbol = ?", ("2026-10-05", SYMBOL))
+        finally:
+            tilkobling.close()
+        delen = _delen(_side(historikk_klient, f"/aksje/{SYMBOL}?maaned=2026-10"))
+        assert "– ikke i lista" in tekst(_kalenderen(delen))
+        rader = [tekst(r) for r in re.findall(r'<span class="tilstand">(.*?)</span>', _forklaringen(delen))]
+        assert "– ikke i lista" in rader, rader
 
 
 class TestL9BoersometerSomOversikten:

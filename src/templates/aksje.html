@@ -536,7 +536,11 @@
       <li><span class="dagmerker">{{ styrke(antall_sjekker, antall_sjekker, parametre.terskel) }} {{ styrke(parametre.terskel, antall_sjekker, parametre.terskel) }} {{ styrke(parametre.terskel - 1, antall_sjekker, parametre.terskel) }}</span> <span>Signalstyrke: hvor mange av de {{ antall_sjekker }} sjekkene som slo ut.</span></li>
       <li><span class="dagmerker"><span class="dagproeve alle" aria-hidden="true"></span></span> <span>Gul strek i kanten: {{ antall_sjekker }} av {{ antall_sjekker }} den dagen.</span></li>
       <li><span class="dagmerker"><span class="dagproeve ettertid" aria-hidden="true"></span> {{ ettertid(true) }}</span> <span>Stiplet ramme og «i ettertid»: signalet for dagen ble regnet ut senere fra kursene, ikke samme kveld. Slike dager har ingen KI-tekst.</span></li>
-      <li><span class="dagmerker"><span class="tilstand">– ikke vurdert</span></span> <span>Ingen vurdering for dagen. Grunnen står etter streken.</span></li>
+      {#- Gjennomgangen 11.12 (L7, BL14): én rad for hver tekst etter «–» som
+          kalenderen viser i måneden, og «– ikke vurdert» alltid
+          (historikk.Maaned.tekstene_etter_streken). #}
+      {% for t, forklaring in historikk.tekstene_etter_streken %}<li><span class="dagmerker"><span class="tilstand">– {{ t }}</span></span> <span>{{ forklaring }}</span></li>
+      {% endfor %}
     </ul>
     <nav class="maanedspiler" aria-label="Måned i historikken">
       {% if historikk.forrige %}<a class="pil" href="{{ pil(historikk.forrige) }}">‹ {{ historikk.forrige|maanedsnavn }}</a>{% endif %}
