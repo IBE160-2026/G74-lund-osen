@@ -284,8 +284,10 @@ def trendlinje(v: Vurdering, p: Parametre, kort_form: bool = False) -> str:
     if kort_form:
         grense = tall(p.noytralsone * 100, "grense")
         gir = "-1" if v.trend_avvik < 0 else "+1"
+        # Gjennomgangen 11.12 (L5, AKF7): «snittet de siste … børsdagene», som
+        # svaret på spørsmål 33 i 8.42.
         return (
-            f"Trend: kursen er {_prosent(v.trend_avvik, antall)} {vei} snittet siste {vindu} dager. "
+            f"Trend: kursen er {_prosent(v.trend_avvik, antall)} {vei} snittet de siste {vindu} børsdagene. "
             f"Mer enn {grense} {vei} gir {gir}. Viser om noe har endret seg over tid."
         )
     return f"Trend: kursen er {_prosent(v.trend_avvik, antall)} {vei} snittet de siste {vindu} børsdagene."

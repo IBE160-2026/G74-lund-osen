@@ -544,7 +544,9 @@ class TestTallene:
         e = omvisning.Eksempel("Brattfjell", "BRFE", datetime(2026, 10, 9).date(), v, _r(NEGATIV))
         steg14 = tekst(omvisning._innhold(14, p, False, e, 2026, 15))
         assert "Mer enn 3 % under gir -1." in steg14 and "Over 1,8 gir utslag." in steg14
-        assert "snittet siste 40 dager" in steg14
+        # Gjennomgangen 11.12 (L5, AKF7): «snittet de siste … børsdagene», som
+        # svaret på spørsmål 33 i 8.42, ikke «snittet siste … dager».
+        assert "snittet de siste 40 børsdagene" in steg14 and "snittet siste" not in steg14
 
     def test_flere_konstanter(self, monkeypatch):
         """Gjennomgangen av PR 1 (TH12, BL12): INDEKSKALL, KALL_PER_AKSJE,
