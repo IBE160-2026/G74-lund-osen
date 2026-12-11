@@ -2,7 +2,7 @@
 title: 'Story 8.44: Funnene i den ekte versjonen 11.12'
 type: 'feature'
 created: '2026-12-11'
-updated: '2026-12-11T19:06'
+updated: '2026-12-11T20:14'
 status: 'draft'
 route: 'dispatch'
 baseline_commit: '749c8778'
@@ -374,6 +374,47 @@ selektoren på 237, men ikke 236.
   `.omvisning-ring` (lest i diffen mot main). Den endrer teksten i «Slik leser
   du tabellen» og ankeret står.
 
+### 12. Demoen (beskjeden kl. 20:10, steg 1)
+
+- **Demotekstene:** `src/demo_ki_tekster.json` og `src/demo_ki_dagen.json`
+  finnes på main. Teksten om dagen er raden `rad` i `demo_ki_dagen.json`, med
+  `modell` «skrevet for hånd» (linje 83). Merket for den står i `index.html`
+  (`merke_for_haand`, story 8.35), og `app.py` 343 og 2796 setter det.
+  `demo_ki_tekster.json` har også tekster med «skrevet for hånd» (linje 487).
+- **Demoaksjene:** demoen starter med 18 (story 8.35). Det er de 15 i
+  `DEMOUNIVERS` og de tre i `EGNE_I_DEMOEN` (`demo.py` 4 og 72). «Følg en
+  aksje» viser i tillegg 12 oppdiktede selskaper i `DEMOBOERSEN` (`demo.py`
+  178–195). Det er HVLK, NRDE, SKRH, TNDT, VKVF (Vikvåg Forbruk), BRKR, STRM,
+  LYSV, KVEI, FJHE, DATN og HAVR.
+- **Investorsidene:** 15 har en side og en tegning. Det er tegnestilene i
+  `SKRIFTER` (`investorsider.py` 52–67, blant dem BRFE, Brattfjell Energi) og
+  16 filer i `src/static/investorsider/`. Teksten «Illustrasjon laget av KI»
+  står i `investorside.html` 42. **Det er en avgjørelse at bare de 15 har en
+  side.** «Story 8.35: i demoen har bare de 15 en investorside
+  (investorsider.py). De tre egne har ingen, så boblen står ikke der, i stedet
+  for en lenke til en side som ikke finnes.» (`_investorboble.html` 9–11.)
+  Brattfjell Energi har alt en side. Vikvåg Forbruk og de 14 andre har ingen.
+- **Vikvåg Forbruk** står på main fra story 2.12. 8.43 bruker den i demoen
+  som aksjen under 10 MNOK (spørsmål 7 i `spec-8-43-tre-nivaaer.md`, svaret
+  11.12 kl. 12:18).
+
+### 13. «Børsdagen kort fortalt» i demoen (beskjeden kl. 20:10, steg 2)
+
+- **Oppsettet finnes fra 8.38.** `index.html` 484–487 viser teksten med
+  `ki_oppsett()` (`_ki_oppsett.html`) når `dagens_oppsett()`
+  (`ki_oppsett.py` 192) godtar hver setning som en fast form. Ellers står den
+  som ett avsnitt i `<p class="ki-tekst">`. Oppsettet har små overskrifter og
+  én setning per `<li>`.
+- **Overskriftene** er «Børsen», «Skilte seg ut» og «Bransjene»
+  (`ki_oppsett.py` 59–61). Beskjeden sier «Indeksen / Hvem skilte seg ut /
+  Bransjene».
+- **Demoteksten om dagen får oppsettet på main.** `dagens_oppsett()` kjørt på
+  `rad.tekst` i `demo_ki_dagen.json` ga tre deler: «Børsen», «Skilte seg ut»
+  og «Bransjene». Det ble kjørt med Python i føringsmappa 11.12, på
+  koden fra main. Appen er ikke kjørt.
+- Hovedmappa står på `fad51c3e`, der 8.38 er med. Hva gruppen så kl. 20:10, er
+  ikke sett her (spørsmål 21).
+
 ## Akseptkriteriene
 
 Hvert kriterium har en test som feiler før byggingen, i demoen og i den ekte
@@ -579,6 +620,28 @@ spesifikasjonens, og alle nye tekster står i «Til gruppen før flettingen».
     det ringede så langt ringen står helt innenfor dem. Andre unntak står i en
     liste i testen med grunnen, og testen feiler hvis et unntak ikke lenger
     trengs.
+
+- **AK26 Demosjekken (beskjeden kl. 20:10, steg 1).** Spesifikasjonen har en
+  tabell med hver endring i 8.38, 8.39, 8.42, 8.43 og 8.44. Kolonnene er
+  endringen, «sjekket i demoen» (ja eller nei) og testen som viser det. En
+  endring som ikke virker i demoen, rettes i 8.44 eller står som funn til
+  gruppen.
+- **AK27 Demotekstene og ordlista.** De lagrede KI-tekstene i demoen
+  (`demo_ki_tekster.json`, `demo_ki_dagen.json` og tekstene skrevet for hånd)
+  får ordlistas ord der de avviker. Formene står, merket for tekster skrevet
+  for hånd står, og hver tekst består fortsatt kontrollen.
+- **AK28 Investorsidene i demoen** som spørsmål 20 avgjør. Hver side lages som
+  de andre, med en tegning merket «Illustrasjon laget av KI». Ingen ekte
+  selskaper eller kurser.
+- **AK29 Testene for demoen.** En test feiler hvis en lagret demotekst ikke
+  består kontrollen. En test feiler også hvis en demoaksje mangler
+  investorside eller tegning, med de aksjene spørsmål 20 gir.
+- **AK30 Dagsteksten linje for linje, i begge versjonene (steg 2).** Teksten
+  under «Børsdagen kort fortalt» står med én setning per linje, i grupper:
+  indeksen, hvem som skilte seg ut og bransjene. Det er bare visning, så
+  teksten, formene, prompten og kontrollen endres ikke. Linja om Min liste
+  med «Skrevet av appen» står. Spesifikasjonen viser bilder før og etter
+  under «Til gruppen før flettingen». Hva som endres, avgjør spørsmål 21.
 
 ## Tekstene som endres
 
@@ -958,6 +1021,25 @@ regelen 08.12 kl. 21:43. Ingen er høye.
     helhet: i steg 8 hele kolonneoverskriften, så «★ = Min liste» står inne i
     ringen, og i steg 10 periodehodet med linja under, uten å gå inn i kortet
     «Hovedindeksen». *Alternativ:* luften settes ned til 2 px for alle ringene.
+20. **Investorsider for alle demoaksjene (middels; AK28, AK29).** Beskjeden
+    kl. 20:10 sier at alle demoaksjene skal ha investorside og tegning. Det
+    går mot avgjørelsen i 8.35 om at bare de 15 har en side (punkt 12). Med
+    alle må 15 nye sider og tegninger lages: de tre egne og de 12 i
+    `DEMOBOERSEN`. Brattfjell Energi har alt en.
+    *Forslag:* de 15 som i dag, pluss Vikvåg Forbruk, fordi 8.43 viser den i
+    demoen. Testen sjekker de 15 i `DEMOUNIVERS` og Vikvåg Forbruk, og at
+    boblen ikke står for en aksje uten side.
+    *Alternativ:* alle 30, og avgjørelsen i 8.35 får en Rettet-linje. Det er
+    det største arbeidet i 8.44.
+21. **«Børsdagen kort fortalt» (middels; AK30).** På main får demoteksten
+    allerede oppsettet med én setning per linje, i tre grupper (punkt 13).
+    *Spørsmål:* hva så dere kl. 20:10? Det kan ha vært et avsnitt (da finnes
+    en setning som ikke passer en form, og det er en feil), eller oppsettet
+    med andre overskrifter.
+    *Forslag:* overskriftene blir «Indeksen», «Hvem skilte seg ut» og
+    «Bransjene», som i beskjeden, i begge versjonene. En test viser at
+    demoteksten får oppsettet, og en annen at dagens tekst i den ekte versjonen
+    får det når hver setning er en form.
 
 ## Det som ikke er slått opp
 
@@ -988,3 +1070,5 @@ regelen 08.12 kl. 21:43. Ingen er høye.
   ikke målt.
 
 *Lagt til 2026-12-11 (gruppens svar kl. 18:40, steg 2):* svaret kl. 17:58, som vinduet ikke fikk, sa at bunnteksten «Versjon 1 er ferdig.» fjernes helt. Det står også i beskjeden kl. 18:12, steg 1. 8.44 bygges etter at 8.43 er flettet, og bildene av «Følg en aksje» tas én gang etter 8.43 og 8.44.
+
+*Lagt til 2026-12-11 (beskjeden kl. 20:10, gruppens svar etter rådets råd):* to tillegg om demoen og KI-visningen. Det er punkt 12 og 13 under «Det som er slått opp», AK26–AK30 og spørsmål 20 og 21. Gruppen sa: «svært viktig at demoen også får endringene og sjekkene».
