@@ -5,8 +5,8 @@ Rettingen kl. 11:30 og T2: navnene i kursgrafen kan leses, med full dekning,
 hvit kant og nok kontrast, og den gule streken foran «Grense (Interesse)» har
 fargen til streken i volumet. T7 (TH4): merkene i steg 15 har fargen, fyllet og
 streken til merkene i grafen. TH17: raden for justeringsdagen faller bort når
-grafen ikke har en strek. Spørsmål 20 (svaret kl. 13:45): grafen og navnene
-synes i steg 15, og boksen dekker dem ikke. Fremgangsmåten er den i test_hjelpefeltet.py og
+grafen ikke har en strek. Spørsmål 20 og 21 (svarene kl. 13:45 og 14:25):
+steg 15 er delt i to, og det hvert av dem forklarer, synes helt under boksen. Fremgangsmåten er den i test_hjelpefeltet.py og
 test_omvisningen_8_37c_nettleser.py: ingen server og ingenting fra nettet
 (AD-8). Testbasene ligger i tmp_path (regel 22).
 """
@@ -18,7 +18,7 @@ import pytest
 from test_hjelpefeltet import NETTLESER
 from test_hjelpefeltet import _kjoer as _kjoer_side
 from test_omvisningen_8_37c import dataene, demomal, klient  # noqa: F401
-from test_omvisningen_8_37c_nettleser import _foer, _kjoer, _overlapper
+from test_omvisningen_8_37c_nettleser import _foer, _kjoer
 
 pytestmark = pytest.mark.skipif(NETTLESER is None and not os.environ.get("CI"), reason="ingen Edge eller Chrome")
 
@@ -120,45 +120,84 @@ PLASSEN_I_STEG_15 = r"""
   // Navnene i forklaringen, de grå merkene og navnene i volumfeltet.
   const navn = Array.from(svg.querySelectorAll("text.linjenavn, g.grafmerke, .volumfelt text.volumnavn"))
     .map((t) => ({tekst: t.textContent.trim(), m: r(t)}));
+  // Merkene på kurslinja: prikkene for dagene og strekene for justeringsdagene.
+  const merker = Array.from(svg.querySelectorAll(".signaldag, line.justeringsdag"))
+    .filter((e) => e.getClientRects().length).map((e) => ({klasse: e.getAttribute("class"), m: r(e)}));
   const ring = document.querySelector(".omvisning-ring.stor");
   ferdig({tittel: boks.querySelector("h2").textContent, boks: r(boks), grafen: r(svg), klasse: svg.getAttribute("class"),
-          navn, ring: ring ? r(ring) : null, kurs: r(svg.querySelector("polyline.kurslinje")),
+          navn, merker, ring: ring ? r(ring) : null, kurs: r(svg.querySelector("polyline.kurslinje")),
+          rader: boks.querySelectorAll("li.omvisning-rad").length,
+          soeyler: Math.min(...Array.from(svg.querySelectorAll("rect.volumsoeyle")).map((e) => e.getBoundingClientRect().top)),
           innhold: [innhold.scrollHeight, innhold.clientHeight], hoeyde: innerHeight, vid: innerWidth,
           bredest: document.documentElement.scrollWidth, rullet: scrollY});
 """
+
+# Spørsmål 21 (svaret 11.12 kl. 14:25): steg 15 er delt i to.
+LINJENE = "Linjene i grafen"
+MERKENE = "Merkene på kurslinja"
 
 
 def _innenfor(m, bredde: int, hoeyde: int) -> bool:
     return m[0] >= -0.5 and m[1] <= hoeyde + 0.5 and m[2] >= -0.5 and m[3] <= bredde + 0.5
 
 
-@pytest.mark.parametrize(("bredde", "hoeyde"), [(390, 844), (1280, 800), (1920, 1080)])
-def test_grafen_og_navnene_synes_i_steg_15(klient, tmp_path, bredde, hoeyde):  # noqa: F811
-    """Spørsmål 20 (svaret 11.12 kl. 13:45): ville feilet hvis boksen i steg
-    15 dekket en del av grafen, et navn i forklaringen eller volumfeltet, et
-    grått merke eller ringen rundt figuren, eller hvis grafen eller et navn sto
-    utenfor vinduet. Ved 390 × 844 sto seks av de sju navnene under boksen
-    nederst (tabellen under «Spørsmål 13» i spesifikasjonen); boksen står
-    øverst, og grafen under den."""
+def _plassen(klient, tmp_path, tittel: str, bredde: int, hoeyde: int) -> dict:  # noqa: F811
     aksjen = dataene(klient.get("/").data.decode("utf-8"))["aksjen"]
     html = klient.get("/aksje/BRFE").data.decode("utf-8")
     steg = dataene(html)["steg"]
-    i = next(j for j, s in enumerate(steg) if s["nr"] == 15)
+    titlene = [s["tittel"] for s in steg]
+    assert tittel in titlene, titlene
+    i = titlene.index(tittel)
     r = _kjoer(html, tmp_path, bredde, hoeyde, PLASSEN_I_STEG_15, _foer("/aksje/BRFE", i, aksjen))
-    assert r["tittel"] == "Kursgrafen: hva linjene betyr", r
+    assert r["tittel"] == tittel, r
     assert r["klasse"] == ("graf smal" if bredde == 390 else "graf"), r
     assert r["bredest"] <= bredde, r
+    return r
+
+
+def _under_boksen(m, boks, bredde: int, hoeyde: int) -> bool:
+    """Helt under boksen, som står øverst, og helt i vinduet."""
+    return m[0] >= boks[1] - 0.5 and _innenfor(m, bredde, hoeyde)
+
+
+STOERRELSENE_21 = [(390, 844), (1280, 800), (1920, 1080)]
+
+
+@pytest.mark.parametrize(("bredde", "hoeyde"), STOERRELSENE_21)
+def test_linjene_i_grafen_synes_under_boksen(klient, tmp_path, bredde, hoeyde):  # noqa: F811
+    """Spørsmål 20 og 21 (svarene 11.12 kl. 13:45 og 14:25): ville feilet hvis
+    boksen i steget om linjene ikke sto øverst, eller hvis grafen med volumet,
+    et navn i forklaringen eller volumfeltet, et grått merke eller ringen ikke
+    sto helt under boksen og i vinduet. Ved 390 × 844 sto seks av de sju
+    navnene under boksen nederst (tabellen under «Spørsmål 13»), og med alle
+    radene i én boks øverst gikk grafen under vinduet (spørsmål 21)."""
+    r = _plassen(klient, tmp_path, LINJENE, bredde, hoeyde)
     boks = r["boks"]
-    assert not _overlapper(r["grafen"], boks), ("grafen under boksen", r)
-    assert _innenfor(r["grafen"], bredde, hoeyde), ("grafen utenfor vinduet", r)
+    assert boks[0] <= 16.5, ("boksen øverst", r)
+    assert _under_boksen(r["grafen"], boks, bredde, hoeyde), ("grafen", r)
     assert len([n for n in r["navn"] if n["tekst"] and n["tekst"] not in "TBI"]) >= 8, r
     for n in r["navn"]:
-        assert not _overlapper(n["m"], boks), ("navn under boksen", n, boks, r)
-        assert _innenfor(n["m"], bredde, hoeyde), ("navn utenfor vinduet", n, r)
-    assert r["ring"] and not _overlapper(r["ring"], boks), ("ringen under boksen", r)
-    if bredde == 390:
-        # Boksen øverst, i full bredde, og grafen under den.
-        assert abs(boks[0]) <= 0.5 and r["grafen"][0] >= boks[1], ("boksen øverst", r)
+        assert _under_boksen(n["m"], boks, bredde, hoeyde), ("navn", n, r)
+    assert r["ring"] and r["ring"][0] >= boks[1] - 0.5, ("ringen", r)
+    assert r["ring"][2] <= r["grafen"][2] and r["ring"][1] >= r["grafen"][1], ("ringen rundt hele grafen", r)
+
+
+@pytest.mark.parametrize(("bredde", "hoeyde"), STOERRELSENE_21)
+def test_merkene_paa_kurslinja_synes_under_boksen(klient, tmp_path, bredde, hoeyde):  # noqa: F811
+    """Spørsmål 21 (svaret 11.12 kl. 14:25): ville feilet hvis boksen i
+    steget om merkene ikke sto øverst, eller hvis kurslinja, en prikk for en
+    dag, streken for justeringsdagen eller ringen rundt kurslinja ikke sto
+    helt under boksen og i vinduet."""
+    r = _plassen(klient, tmp_path, MERKENE, bredde, hoeyde)
+    boks = r["boks"]
+    assert boks[0] <= 16.5, ("boksen øverst", r)
+    assert _under_boksen(r["kurs"], boks, bredde, hoeyde), ("kurslinja", r)
+    assert r["merker"] and any("justeringsdag" in m["klasse"] for m in r["merker"]), r
+    for m in r["merker"]:
+        assert _under_boksen(m["m"], boks, bredde, hoeyde), ("merke", m, r)
+    assert r["ring"] and _under_boksen(r["ring"], boks, bredde, hoeyde), ("ringen", r)
+    # Ringen er rundt kurslinja, ikke rundt hele grafen.
+    assert r["ring"][1] - r["ring"][0] < r["grafen"][1] - r["grafen"][0], ("ringen rundt kurslinja", r)
 
 
 @pytest.mark.parametrize(("adresse", "rader"), [("/aksje/BRFE", 11), ("/aksje/KVST", 10)])
