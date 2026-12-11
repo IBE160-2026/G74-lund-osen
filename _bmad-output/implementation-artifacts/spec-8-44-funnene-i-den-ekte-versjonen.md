@@ -2,7 +2,7 @@
 title: 'Story 8.44: Funnene i den ekte versjonen 11.12'
 type: 'feature'
 created: '2026-12-11'
-updated: '2026-12-11T20:14'
+updated: '2026-12-11T20:17'
 status: 'draft'
 route: 'dispatch'
 baseline_commit: '749c8778'
@@ -498,6 +498,11 @@ spesifikasjonens, og alle nye tekster står i «Til gruppen før flettingen».
   den har ikke `data/logg/` og kan ikke lese kveldsloggen (statusen kl. 18:51).
   Gruppen har fått spørsmålet om det skal bli videre arbeid. AK11 venter på
   svaret og har ingen test før det. Ordene i spørsmål 9 gjelder hvis linja kommer.
+  *Svar 11.12 kl. 20:20 (gruppen, rådet anbefalte det):* ingen setning og ingen
+  kode. Morgenoppgaven kjører i skyen og ser ikke kveldsloggen. Grunnen vises
+  på «Børsdagen kort fortalt» (AK7–AK10). En morgensjekk som kjører på PC-en,
+  føres som videre arbeid. AK11 er da at `morgensjekk.py`, `morgenrapport.py`
+  og morgenoppgaven ikke endres i 8.44. Spørsmål 9 faller bort.
 
 **E. «Én dag i bildet» (beskjeden kl. 18:10, spørsmålet kl. 18:11, svaret kl. 18:20)**
 
@@ -957,7 +962,8 @@ regelen 08.12 kl. 21:43. Ingen er høye.
    oppgaven, utenfor repoet. *Alternativ:* ingen kode; instruksjonen til den
    planlagte oppgaven får én setning om å lese linja «Teksten om dagen:» i
    kveldsloggen.
-   *Svar 11.12 kl. 18:40 (gruppen, rådet anbefalte det):* alternativet, ingen kode. Den planlagte morgenoppgaven får én setning om å lese linja «Teksten om dagen:» i kveldsloggen og ta den med i rapporten. Setningen vises gruppen før oppgaven endres, og oppgaven endres ikke før gruppen har sagt ja.
+   *Svar 11.12 kl. 18:40 (gruppen, rådet anbefalte det), erstattet kl. 20:20:* alternativet, ingen kode. Den planlagte morgenoppgaven får én setning om å lese linja «Teksten om dagen:» i kveldsloggen og ta den med i rapporten. Setningen vises gruppen før oppgaven endres, og oppgaven endres ikke før gruppen har sagt ja.
+   *Svar 11.12 kl. 20:20 (gruppen, rådet anbefalte det; erstatter svarene kl. 18:40 og 18:52):* ingen setning og ingen kode, fordi morgenoppgaven kjører i skyen og ikke ser kveldsloggen. Grunnen vises på «Børsdagen kort fortalt». En morgensjekk som kjører på PC-en, er videre arbeid.
 9. **Ordene i morgensjekken (lav; AK11).** *Forslag:* «Teksten om dagen:
    besto kontrollen» → «laget»; «ble stoppet av kontrollen» → «teksten sa mer
    enn grunnlaget»; «modellen feilet» → «modellen ga ingen tekst»; «Ingen
@@ -1015,6 +1021,7 @@ regelen 08.12 kl. 21:43. Ingen er høye.
     8.42 (`--merke-hoeyde`), fordi boksen i omvisningen er en forklaring som
     boksene. «Alle» og «Min liste» er kopier og får knappens størrelse fra
     siden. *Alternativ:* merkene får størrelsen fra tabellen, som i dag.
+    *Svar 11.12 kl. 20:20 (gruppen, rådet anbefalte det):* merkene er 18 px, som i 8.42 (forslaget).
 19. **Ringene i omvisningen (lav; AK25).** *Forslag:* luften rundt en ring
     (`O.LUFT`, 8 px) blir det som er ledig opp til nærmeste element, høyst 8 px
     og minst 2 px, regnet i `tegnRing()`; går det ikke, ringes en større
@@ -1072,3 +1079,5 @@ regelen 08.12 kl. 21:43. Ingen er høye.
 *Lagt til 2026-12-11 (gruppens svar kl. 18:40, steg 2):* svaret kl. 17:58, som vinduet ikke fikk, sa at bunnteksten «Versjon 1 er ferdig.» fjernes helt. Det står også i beskjeden kl. 18:12, steg 1. 8.44 bygges etter at 8.43 er flettet, og bildene av «Følg en aksje» tas én gang etter 8.43 og 8.44.
 
 *Lagt til 2026-12-11 (beskjeden kl. 20:10, gruppens svar etter rådets råd):* to tillegg om demoen og KI-visningen. Det er punkt 12 og 13 under «Det som er slått opp», AK26–AK30 og spørsmål 20 og 21. Gruppen sa: «svært viktig at demoen også får endringene og sjekkene».
+
+*Lagt til 2026-12-11 (gruppens svar kl. 20:20):* spørsmål 18 er besvart med forslaget, med merker på 18 px. Spørsmål 8 og AK11 er besvart med «ingen setning og ingen kode», og en morgensjekk på PC-en er videre arbeid. Det erstatter svarene kl. 18:40 og 18:52.
