@@ -3311,13 +3311,14 @@ def _punktene(html: str, klasse: str) -> list[tuple[float, float]]:
     return [tuple(float(t) for t in par.split(",")) for par in treff.group(1).split()]
 
 
-# Ordene vakten under grafen ser etter (NFR-06).
-RAADSORD_VED_GRAFEN = ("kjøp", "selg", "bør")
+# Ordene vakten under grafen ser etter (NFR-06). Gruppens svar 11.12 kl. 11:20,
+# steg 2: «bør» som eget ord, så «børsdagene» ikke stoppes.
+RAADSORD_VED_GRAFEN = (r"kjøp", r"selg", r"\bbør\b")
 
 
 def raadsord_ved_grafen(tekst: str) -> list[str]:
-    """Ordene fra RAADSORD_VED_GRAFEN som står i teksten."""
-    return [ord_ for ord_ in RAADSORD_VED_GRAFEN if ord_ in tekst.lower()]
+    """Mønstrene fra RAADSORD_VED_GRAFEN som treffer teksten."""
+    return [ord_ for ord_ in RAADSORD_VED_GRAFEN if re.search(ord_, tekst, re.IGNORECASE)]
 
 
 class TestVaktenVedGrafen:

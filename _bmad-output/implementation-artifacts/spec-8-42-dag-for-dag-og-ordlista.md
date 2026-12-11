@@ -982,8 +982,8 @@ parametrene eller konstantene.
 
 | Tekst | Hvem |
 |---|---|
-| «Det lyse båndet er Bevegelse: forrige dags kurs pluss og minus det vanlige svinget de {n} dagene før. En kurs utenfor båndet er en endring større enn det vanlige.» | egne, etter forslaget i spørsmål 19 |
-| «Den mørke streken er vanlig volum de {n} dagene før, og den gule er grensen for Interesse, {faktor} ganger det vanlige.» | egne; «vanlig volum» som svaret på 8.39 sp. 8, men «dagene», ikke «børsdagene»: vakten for råd i `test_app.py` (`TestIndekslinjaPaaAksjesiden`) ser etter «bør» som del av et ord, og «dagene» sto der før |
+| «Det lyse båndet er Bevegelse: forrige dags kurs pluss og minus det vanlige svinget de {n} børsdagene før. En kurs utenfor båndet er en endring større enn det vanlige.» | egne, etter forslaget i spørsmål 19; «børsdagene» etter svaret 11.12 kl. 11:20 (steg 2) |
+| «Den mørke streken er vanlig volum de {n} børsdagene før, og den gule er grensen for Interesse, {faktor} ganger det vanlige.» | egne; «vanlig volum de {n} børsdagene før» som svaret på 8.39 sp. 8, etter svaret 11.12 kl. 11:20 (steg 2): vakten for råd i `test_app.py` (`RAADSORD_VED_GRAFEN`) leser nå «bør» som eget ord |
 | «… eller det vanlige volumet var 0.» | egne |
 
 **Hjelpen bak «?»** (`src/hjelpetekster.py`)

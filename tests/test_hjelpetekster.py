@@ -248,7 +248,9 @@ RAADSORD = (
     r"\bkurspotensial",
     r"\bgevinst",
     r"\bsalg",
-    r"\bhandl",
+    # Gruppens svar 11.12 kl. 11:20, steg 2: bare «handles mer» og «handles
+    # lite» slipper gjennom, fordi de sier hvor mye aksjen omsettes.
+    r"\bhandl(?!es\s+(?:mer|lite)\b)",
     r"\binvester",
     r"\bverdt å",
 )
@@ -256,9 +258,6 @@ RAADSORD = (
 
 def raadsord_i(tekst: str) -> list[str]:
     """Mønstrene fra RAADSORD som treffer teksten."""
-    # Story 8.42 (spørsmål 16): setningen fra svaret 10.12 kl. 15:36,
-    # «aksjer som handles mer», sier hvor grensene er satt, ikke et råd.
-    tekst = tekst.replace("aksjer som handles mer", "")
     return [ord_ for ord_ in RAADSORD if re.search(ord_, tekst, re.IGNORECASE)]
 
 
@@ -282,7 +281,8 @@ class TestIkkeRaad:
     def test_handles_mer_og_handles_lite_er_ikke_raad(self, tekst):
         """Story 8.42, gruppens svar 11.12 kl. 11:20, steg 2: bare «handles
         mer» og «handles lite» slipper gjennom. Ville feilet med «handl» som
-        stoppet dem, som før 11.12 for alt annet enn «aksjer som handles mer»."""
+        stoppet dem, som før 11.12 for alt annet enn «aksjer som handles mer»
+        (setningen fra svaret 10.12 kl. 15:36, tatt ut av teksten i 8.42)."""
         assert raadsord_i(tekst) == []
 
     @pytest.mark.parametrize(
