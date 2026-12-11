@@ -2,7 +2,7 @@
 title: 'Story 8.43: Tre nivåer for omsetning på «Følg en aksje»'
 type: 'feature'
 created: '2026-12-11'
-updated: '2026-12-11T11:25'
+updated: '2026-12-11T12:15'
 status: 'draft'
 route: 'dispatch'
 baseline_commit: '7857aa06'
@@ -439,15 +439,18 @@ regelen 08.12 kl. 21:43.
    nye grenser og fire nivåer, **10 og 1 MNOK** («10–32», «1–10», «Under 1»;
    28, 75 og 122). Gruppen kan lese tallene i appen først (se «Hvor gruppen
    leser tallene i appen»).
+   *Svar 11.12 kl. 12:15 (gruppen, rådet anbefalte det):* grensen er 10 MNOK, med nivåene «Over 32 MNOK», «10-32 MNOK» og «Under 10 MNOK».
 2. **«Ikke målt ennå» (middels; AK1).** Beskjeden sier «tre nivåer pluss
    «Alle»». *Forslag:* «Ikke målt ennå» står som egen knapp etter nivåene, fordi
    en aksje uten måling ikke har et nivå, og 8.38 (AK10) og omvisningen steg 28
    viser den. *Alternativ:* knappen tas bort, og aksjene uten måling står bare
    under «Alle».
+   *Svar 11.12 kl. 12:15 (gruppen, rådet anbefalte det):* som foreslått: «Ikke målt ennå» er en egen knapp. (Gruppens nummer 2.)
 3. **Navnene på knappene (lav; AK1, AK7).** *Forslag:* «Over 32 MNOK», «10–32
    MNOK (kan følges)» og «Under 10 MNOK (kan følges)», med «(kan følges)» fra
    8.38 (AK9, U141) på begge nivåene under 32, og bare tall, ingen ord om
    nivået. *Alternativ:* uten «(kan følges)», som linja under sier alt.
+   *Svar 11.12 kl. 12:15 (gruppen):* lav, som foreslått (stående regel 08.12 kl. 21:43).
 4. **Linja under «Målt omsetning» (middels; AK8).** I dag: «Alle aksjene kan
    følges. Grensene i sjekkene er målt på aksjer som omsettes for over 32 MNOK
    om dagen. Aksjer under det får merket «Utenfor målingen».» (`valg.py`
@@ -455,54 +458,67 @@ regelen 08.12 kl. 21:43.
    bare hvor mye aksjen omsettes. Grensene i sjekkene er ikke prøvd ut på dem.»
    Begge leddene er det som er slått opp, og ingen av dem sier noe om hvor
    sikkert signalet er. *Alternativ:* linja står som nå.
+   *Svar 11.12 kl. 12:15 (gruppen, rådet anbefalte det):* som foreslått: setningen kommer under «Målt omsetning». (Gruppens nummer 3, rettet kl. 12:18.)
 5. **Merket i nivåene (lav; AK5).** *Forslag:* som nå: merket står på alle
    under 32 MNOK, i begge de nedre nivåene, med setningen vedtatt 15:36.
    *Alternativ:* ingen; steg 1 sier at merket står.
+   *Svar 11.12 kl. 12:15 (gruppen):* lav, som foreslått (stående regel 08.12 kl. 21:43).
 6. **Adressen (lav; AK4).** *Forslag:* nye nøkler, `over`, `mellom`, `lav` og
    `ikke`, og `under` fra en gammel adresse er ukjent og gir «Alle», som et
    ukjent valg i dag (`app.py` 3365–3367). *Alternativ:* `under` gir begge
    nivåene under 32, som før.
+   *Svar 11.12 kl. 12:15 (gruppen):* lav, som foreslått (stående regel 08.12 kl. 21:43).
 7. **Demoen (middels; AK11).** På «Følg en aksje» i demoen er NRDE (12,4) og
    STRM (21,5) under 32 (`demo.py` 194–203), så «Under 10» ville hatt 0 og vært
    grå. *Forslag:* VKVF (Vikvåg Forbruk), som ikke er målt i dag, får en
    oppdiktet måling på 4,0 MNOK i `DEMOMAALT`. Tre er fortsatt ikke målt (LYSV,
    SKRH og TNDT), og radene for Kraft i bildet er de samme. *Alternativ:*
    demoen som nå, med «Under 10 MNOK» grå med 0.
+   *Svar 11.12 kl. 12:18 (gruppen, rådet anbefalte det):* ja, som foreslått: Vikvåg Forbruk får en oppdiktet måling på 4,0 MNOK, så «Under 10 MNOK» ikke står tom i demoen. Svaret kl. 12:15 mente dette med «spørsmål 4» (gruppens nummer).
 8. **Tallet i knappene (lav; regel 21).** *Forslag:* grensene er hele MNOK og
    vises med `tall(…, 'heltall')` (`tallformat.py` 29), og en test sier at en
    grense med desimaler avvises. *Alternativ:* `tall(…, 'mnok')`, med én
    desimal når grensen har det.
+   *Svar 11.12 kl. 12:15 (gruppen):* lav, som foreslått (stående regel 08.12 kl. 21:43).
 9. **Avrundingen ved grensen (lav; AK2).** En aksje på 9,96 MNOK står som «ca.
    10,0 MNOK» i raden, men i «Under 10», som en på 31,96 i dag står som «ca.
    32,0» med merket. *Forslag:* som i dag: nivået regnes av den uavrundede
    medianen, som merket. *Alternativ:* raden viser to desimaler nær en grense.
+   *Svar 11.12 kl. 12:15 (gruppen):* lav, som foreslått (stående regel 08.12 kl. 21:43).
 10. **Omvisningen (lav; AK10).** *Forslag:* steg 27 og 28 står. Raden i steg 27
     viser «Over 32 MNOK» valgt og «viser bare aksjene grensene i sjekkene er
     satt for», som fortsatt stemmer, og rekkefølgen holder knappen på plass 2.
     *Alternativ:* en rad til i steg 27: de nye knappene, «viser hvor mye aksjen
     omsettes».
+   *Svar 11.12 kl. 12:15 (gruppen):* lav, som foreslått (stående regel 08.12 kl. 21:43).
 11. **Hjelpen (lav; AK9).** `foelg_en_aksje` sier i dag «Under 32 MNOK om dagen
     merkes «Utenfor målingen».» *Forslag:* etter den: «Nivåene under sier bare
     hvor mye aksjen omsettes.» *Alternativ:* hjelpen står, og bare linja på
     siden sier det.
+   *Svar 11.12 kl. 12:15 (gruppen):* lav, som foreslått (stående regel 08.12 kl. 21:43).
 12. **Siden for én aksje (lav).** «Følge … ?» sier om aksjen er over eller
     under 32 (`folg.html` 52–54), og 8.42 retter den samme linja (svaret kl.
     11:20 på spørsmål 25). *Forslag:* ingen endring i 8.43. *Alternativ:* linja
     nevner nivået.
+   *Svar 11.12 kl. 12:15 (gruppen):* lav, som foreslått (stående regel 08.12 kl. 21:43).
 13. **En måling under 32 MNOK (lav).** *Forslag:* ingen måling før
     innleveringen. Én linje i `prd-endringslogg.md` og i `docs/ux-logg.md`
     fører den som videre arbeid, med det som står under «Hva en måling ville
     kreve». *Alternativ:* målingen med 30 kall en helg, etter avtale (regel 6).
+   *Svar 11.12 kl. 12:15 (gruppen):* lav, som foreslått (stående regel 08.12 kl. 21:43).
 14. **Bransjelistene og «De 15 mest omsatte» (lav).** De ferdige listene viser
     ikke medianen og har ikke filteret (`ferdig_liste.html`). *Forslag:* ingen
     endring. *Alternativ:* nivået ved hver aksje i «Er du sikker?».
+   *Svar 11.12 kl. 12:15 (gruppen):* lav, som foreslått (stående regel 08.12 kl. 21:43).
 15. **Delingen (lav).** *Forslag:* én PR, fordi endringen er ett filter med
     tekstene sine. *Alternativ:* to PR-er, filteret og så tekstene.
+   *Svar 11.12 kl. 12:15 (gruppen):* lav, som foreslått (stående regel 08.12 kl. 21:43).
 16. **Ordlista (lav; AK7).** *Forslag:* en rad «Over 32 MNOK, 10–32 MNOK, Under
     10 MNOK | nivåene i filteret på «Følg en aksje»: bare hvor mye aksjen
     omsettes | brikkene under «Målt omsetning» | «høy», «middels», «lav»,
     «sikker», «pålitelig»», så vakten i `tests/test_ordlista_8_42.py` sjekker
     ordene. *Alternativ:* ingen ny rad, bare testen i AK7.
+   *Svar 11.12 kl. 12:15 (gruppen):* lav, som foreslått (stående regel 08.12 kl. 21:43).
 
 ## Det som ikke er slått opp
 
