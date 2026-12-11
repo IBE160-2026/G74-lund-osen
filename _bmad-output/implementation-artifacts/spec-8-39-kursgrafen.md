@@ -2,7 +2,7 @@
 title: 'Story 8.39: Kursgrafen, graftittelen og Børsometeret'
 type: 'feature'
 created: '2026-12-10'
-updated: '2026-12-11T14:25'
+updated: '2026-12-11T15:52'
 status: 'draft'
 route: 'dispatch'
 baseline_commit: '13408622'
@@ -29,6 +29,13 @@ forslaget etter den stående regelen 08.12 kl. 21:43.
 *Lagt til 2026-12-10 (gruppens svar kl. 20:00):* svarene står ved hvert
 spørsmål, og storyen er bygget på grenen etter dem. Se «Det som ble gjort» og
 «Til gruppen før flettingen» nederst, og spørsmål 19, som byggingen fant.
+
+*Lagt til 2026-12-11 (gruppens svar kl. 14:25 på spørsmål 21):* steg 15 i
+omvisningen er delt i to, «Linjene i grafen» (15) og «Merkene på kurslinja»
+(16), og stegene etter har ett nummer til. Stegnumrene ellers i denne
+spesifikasjonen er dem som gjaldt da de ble skrevet: steg 22 (Børsometer) er
+steg 23 i appen nå, og radene om merkene på kurslinja, som justeringsdagen,
+står i steg 16.
 
 ## Storyen
 
@@ -818,7 +825,80 @@ Funnet under byggingen. Middels og høyt står åpne til gruppen har svart (rege
     x 844, 1280 x 800 og 1920 x 1080: det steget forklarer, synes helt under
     boksen. Steget etter får nytt nummer, og alle steder som viser til
     stegnummer eller antall steg (omvisningen, tester, docs, ux-logg) følger.
-    Legg fram tallene før og etter.» (`docs/ai-prompts/2026-12-11.md` 143–152.)
+    Legg fram tallene før og etter.» (`docs/ai-prompts/2026-12-11.md` 143–149.)
+    *Bygget og målt 11.12:* testene `test_linjene_i_grafen_synes_under_boksen`
+    og `test_merkene_paa_kurslinja_synes_under_boksen` i
+    `tests/test_rettingene_8_39_nettleser.py` (`8a71926f`) finner stegene på
+    overskriften og krever at boksen står øverst, og at det steget forklarer,
+    står helt under boksen og i vinduet: i steg 15 grafen med volumet, navnene,
+    de grå merkene, «Volum» og ringen, som går rundt hele grafen; i steg 16
+    kurslinja, prikkene for dagene, streken for justeringsdagen og ringen
+    rundt kurslinja. Alle seks feilet kl. 14:25 på `661480eb` med main
+    flettet inn, fordi stegene ikke fantes. Delingen er bygget i `647cf7a3`:
+    steg 15 «Linjene i grafen» og steg 16 «Merkene på kurslinja», begge med
+    boksen øverst, og stegene etter har ett nummer til (30 i demoen og 29 i
+    den ekte versjonen). Ingen tekst i radene er endret.
+
+    Første gang sto testene ved 390 og 1920, men steg 15 feilet ved 1280 ×
+    800: boksen var 326,0 px høy (16,0–342,0), og grafen sluttet ved 817,4,
+    17,4 under vinduet, fordi radene for T, B og I sto på to linjer. Boksen med
+    `oeverst` er derfor høyst 600 px bred fra 640 px, mot 460 i de andre
+    stegene, så de tre radene står på én linje (`stil.css`, egne). Da sto alle
+    seks.
+
+    De eldre testene med stegnummer følger de nye numrene. Testnavnene og
+    docstringene som ikke ble endret, har numrene fra da de ble skrevet, som
+    `test_steg_21_rutene` i `test_omvisningen_8_38.py` før. Kjørt 11.12, på
+    koden i `647cf7a3`:
+    - de berørte testfilene uten nettleser kl. 14:31–15:29, og de som feilet
+      på gamle stegnumre, på nytt kl. 15:32 og 15:38. `test_ruff.py` feilet
+      én gang med kode 3221225794 (lite minne) og sto ved neste kjøring.
+    - alle nettlesertestene for omvisningen kl. 15:39–15:49: 227 passerte og
+      8 ble hoppet over.
+    - `test_docker.py` og dokumenttestene kl. 15:50–15:52: 332 passerte.
+
+    Målt i Edge uten hode på `/aksje/BRFE` i demoen, som under spørsmål 20,
+    kl. 13:49 (før, `661480eb`) og 14:30 (etter). Px fra toppen av vinduet
+    etter rullingen, avrundet til én desimal. Navnene er de sju navnene, de
+    grå merkene T, B og I og «Volum». Merkene er prikkene for dagene og
+    streken for justeringsdagen, 47 på BRFE.
+
+    | 390 × 844 | Før: steg 15, alle radene | Etter: steg 15, linjene | Etter: steg 16, merkene |
+    |---|---|---|---|
+    | Rader i boksen | 11 | 6 | 5 |
+    | Boksen, topp–bunn | 0,0–422,0 (422,0 høy) | 0,0–326,0 (326,0 høy) | 0,0–272,7 (272,7 høy) |
+    | Innholdet i boksen | 355 i et felt på 304 | 208 i et felt på 208 | 155 i et felt på 155 |
+    | Ringen, topp–bunn | rundt `main figure`, 430,1–1111,2 | rundt grafen, 334,1–793,6 | rundt kurslinja, 280,3–448,8 |
+    | `svg.graf.smal`, topp–bunn | 459,1–902,6, 58,6 under vinduet | 342,1–785,6, i vinduet | 253,1–696,6 |
+    | Kurslinja | 494,4–646,8 | 377,4–529,8 | 288,4–440,8, under boksen |
+    | Navnene | 679,1–828,6, i vinduet | 562,1–711,6, i vinduet | 473,1–622,6 |
+    | Merkene på kurslinja | ikke målt | 383,3–538,3 | 294,3–449,3, under boksen |
+    | Volumsøylene begynner | 833,5; vinduet slutter ved 844,0 | 716,5, i vinduet | 627,5 |
+
+    | 1280 × 800 | Før: steg 15, alle radene | Etter: steg 15, linjene | Etter: steg 16, merkene |
+    |---|---|---|---|
+    | Rader i boksen | 11 | 6 | 5 |
+    | Boksen, topp–bunn | 16,0–488,7 (472,7 høy), x 804–1264 | 16,0–304,7 (288,7 høy), x 664–1264 | 16,0–288,7 (272,7 høy), x 664–1264 |
+    | Innholdet i boksen | 355 i et felt på 355 | 171 i et felt på 171 | 155 i et felt på 155 |
+    | Ringen, topp–bunn | rundt `main figure`, 496,8–1114,0 | rundt grafen, 312,8–788,4 | rundt kurslinja, 297,0–571,3 |
+    | `svg.graf`, topp–bunn | 525,8–985,4, 185,4 under vinduet | 320,8–780,4, i vinduet | 259,8–719,4 |
+    | Kurslinja | 571,1–829,3, 29,3 under vinduet | 366,1–624,3 | 305,1–563,3, under boksen |
+    | Navnene | 637,0–977,5; «Volum», I, «Grense (Interesse)» og «Vanlig volum» under vinduet | 432,0–772,5, i vinduet | 371,0–711,5 |
+    | Merkene på kurslinja | ikke målt | 377,1–638,8 | 316,1–577,8, under boksen |
+    | Volumsøylene begynner | 902,5, under vinduet | 697,5, i vinduet | 636,5 |
+
+    | 1920 × 1080 | Før: steg 15, alle radene | Etter: steg 15, linjene | Etter: steg 16, merkene |
+    |---|---|---|---|
+    | Boksen, topp–bunn | 16,0–488,7 (472,7 høy), x 1444–1904 | 16,0–304,7 (288,7 høy), x 1304–1904 | 16,0–288,7 (272,7 høy), x 1304–1904 |
+    | Ringen, topp–bunn | rundt `main figure`, 496,8–1114,0 | rundt grafen, 312,8–788,4 | rundt kurslinja, 297,0–571,3 |
+    | `svg.graf`, topp–bunn | 525,8–985,4, i vinduet | 320,8–780,4, i vinduet | 259,8–719,4 |
+    | Kurslinja | 571,1–829,3 | 366,1–624,3 | 305,1–563,3, under boksen |
+    | Navnene | 637,0–977,5, i vinduet | 432,0–772,5, i vinduet | 371,0–711,5 |
+    | Merkene på kurslinja | ikke målt | 377,1–638,8 | 316,1–577,8, under boksen |
+
+    I steg 16 er bare det steget forklarer, kurslinja med merkene, krevd under
+    boksen; toppen av grafen over kurslinja står bak boksen (253,1 ved 390 og
+    259,8 ved 1280 og 1920).
 
 ### Gjennomgangen 11.12 og gruppens svar
 
@@ -1210,6 +1290,19 @@ FR-106).
 boksen øverst i vinduet, med «Neste» nederst i boksen, ikke nede til høyre som
 i de andre stegene (`52ea4549`). Grafen får likevel ikke plass under boksen ved
 390 × 844 og 1280 × 800; det er spørsmål 21, og flettingen venter på svaret.
+
+*Lagt til 2026-12-11 (spørsmål 21, svaret kl. 14:25):* steg 15 er delt i to,
+med de to nye overskriftene, ordrett (`src/omvisning.py`, `_alle_stegene`):
+
+| Tekst | Hvor | Hvem |
+|---|---|---|
+| «Linjene i grafen» (steg 15: kursen, hovedindeksen, T, B, I og den mørke streken) | `omvisning.py`, steg 15 | gruppens (svaret kl. 14:25) |
+| «Merkene på kurslinja» (steg 16: positiv, negativ, blandet, 3 av 3, justeringsdag og den grå linja om musa) | `omvisning.py`, steg 16 | gruppens (svaret kl. 14:25) |
+
+Tittelen «Kursgrafen: hva linjene betyr» er borte. Radene har de samme
+ordene. Boksen står øverst i begge stegene og er høyst 600 px bred fra 640 px
+(egne, se spørsmål 21). `docs/hjelp.md` sier «30 steg i demoen og 29 i den
+ekte versjonen» (var 29 og 28), og stegene etter har ett nummer til.
 
 ### Merknader til gruppen: lave som ikke er bygget
 
