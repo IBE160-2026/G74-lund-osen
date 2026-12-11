@@ -2,7 +2,7 @@
 title: 'Story 8.42: Dag for dag, U144 og ordlista'
 type: 'feature'
 created: '2026-12-10'
-updated: '2026-12-11T17:49'
+updated: '2026-12-11T18:02'
 status: 'draft'
 route: 'dispatch'
 baseline_commit: '27694608'
@@ -1288,6 +1288,58 @@ viser Bevegelse og Interesse.» var lik i begge. I `docs/hjelp.md` 194 hadde
 8.39 sin tekst fortsatt «sjekk 2 og 3», «sjekk 1, Trend», «sjekk 2,
 bevegelsen» og «sjekk 3, interessen»; etter flettingen står 8.42 sine ord der.
 
+### Tilleggene 11.12 kl. 17:29–17:50
+
+Bygget 11.12 kl. 17:31–18:01 (`date`) i worktreen. Testene ble skrevet og
+committet først, én commit per tillegg, og rettingene etter:
+
+| Commit | Sak |
+|---|---|
+| `465042bc` | Tilleggene og spørsmål 29–35 i spesifikasjonen |
+| `9ef966cf` | A: testen, før rettingen |
+| `0e644fc8` | B: testen, før rettingen |
+| `03c3fa5f` | C: testene, før rettingen |
+| `db560042` | D: testene, før rettingen |
+| `3630ae07` | F: testen, før rettingen |
+| `538b3155` | B: kildelinja med ukedag fra én makro |
+| `3aae5d21` | A: merkene og ikonene i boksene, med avtrykkene for A og B |
+| `48ee8517` | C: datoen i graftittelen og «Kurs (justert)» |
+| `dad2203c` | F: «Til ‹måned›» på linja med pilene |
+| `b9157fc1` | D: «Mer om grafen» i rader |
+| denne | Det som ble gjort, og tekstene til gruppen |
+
+E er ikke bygget (spørsmål 31). `538b3155` (B) ble committet før `3aae5d21`
+(A), så avtrykkene for B er regnet ut i commiten for A.
+
+**Tillegg A, tallene før og etter** (målt med testens egen måling, i Edge
+uten hode, demoen, 390, 1280 og 1920 px):
+
+| | Før | Etter |
+|---|---|---|
+| Høyden på merkene i teksten | 21,6–28 px (brikkene 24, retningen 28, pillene 21,6–24,6) | 18 px alle |
+| Linjehøyden i boksen / i hjelpen | 19,575 / 23,25 px | 19,575 / 23,25 px (uendret) |
+| Avstandene mellom grunnlinjene i boksen på oversikten | 19,56–26,55 px | 19,56 px |
+| Avstanden fra rad til rad i hjelpen | 28,05 og 28,8 px | 28,05 px |
+| Ikonene til venstre | 36 × 36 px, og 36 × 66 px for +1, 0, -1 | 44 × 44 px alle |
+| Avvik i testen (oversikten / Børsometer / aksjesiden) | 33–34 / 5 / 41–42 | 0 / 0 / 0 |
+
+Rettet i `stil.css`: merkene i `.slik-leser li`, `ul.dagforklaring li` og
+`.hjelpevindu p` har `--merke-hoeyde: 18px`, `line-height: 1` og 11,5 px
+skrift; «0 av 3» og «1 av 3» står på grunnlinja (8.38 løftet dem 0,05em, som
+ga en rad 0,75 px høyere); prøven uten ramme i boksen og dagprøven over
+kalenderen har samme høyde; forklaringen over kalenderen har `line-height:
+1,45`; ikonene er `--ikon: 44px`. Ingen tekst er endret.
+
+**Tillegg F, tallene før og etter** (`/aksje/BRFE?maaned=2026-09`, demoen):
+ved 1280 og 1920 px sto «Til oktober 2026» med toppen 6 px over pilene
+(3126,63 mot 3132,63); etter rettingen har alle fire samme topp, 3126,63, og
+pilene og lenken 44 px. Ved 390 px står lenken på linja den bryter til, med
+samme topp som «oktober 2026 ›».
+
+**Testene før rettingen** ble kjørt mot koden på `465042bc` med de nye
+testene lagt til, i en kopi i en midlertidig mappe (`git archive`), så
+worktreen ikke ble rørt. Utfallet står under «Testene» i rapporten.
+
 ## Til gruppen før flettingen
 
 Svaret 10.12 kl. 20:05 sier at tekstene vises gruppen før flettingen. Hver ny
@@ -1419,6 +1471,68 @@ skrevet. Disse er satt sammen av to tekster gruppen har sett:
 | `docs/hjelp.md` 194 (under grafen): «Båndet og søylene viser Bevegelse og Interesse i grafen, som snittet viser Trend.», «… I ved den gule streken i volumet med en liten strek i samme gul og «Grense (Interesse)» i brunt.», «Det lyse båndet rundt kurslinja er Bevegelse, det vanlige svinget: …» og «Den mørke streken over søylene er det vanlige volumet, medianvolumet de 20 børsdagene før, og den gule er grensen for Interesse, 1,5 ganger medianen: …» | `docs/hjelp.md` 194 | 8.39 (den gule streken, svaret kl. 11:30) og 8.42 (forslag O37) |
 
 Spørsmål 28 under gjelder «Med «Vis dagen»» i tre tekster fra 8.39.
+
+**Etter tilleggene 11.12 kl. 17:29–17:50.** Tekstene som er nye eller endret,
+ordrett. `{n}` er tallet fra Parametre.
+
+*Tillegg A* (ingen tekst endret). Bildene:
+[før](../../docs/skjermene/8-42-boksen-foer.png) og
+[etter](../../docs/skjermene/8-42-boksen-etter.png), boksen «Slik leser du
+signalet» på oversikten, 1280 px, demoen.
+
+*Tillegg B, kildelinja* (`src/templates/_kildelinje.html` 8; gruppens form):
+
+| Side | Linja i demoen | Linja i den ekte versjonen | Hvor |
+|---|---|---|---|
+| Oversikten og Min liste der (`/?vis=min`) | «Demo Børs · fredag 09.10 · 18 aksjer» | «Oslo Børs · {ukedag} {dd.mm} · {n} aksjer» | `index.html` 271 |
+| Børsometer | «Demo Børs · fredag 09.10 · 18 aksjer i 9 bransjer» | «Oslo Børs · {ukedag} {dd.mm} · {n} aksjer i {m} bransjer» | `boersometer.html` 36 |
+| Aksjesiden | «Demo Børs · fredag 09.10» | «Oslo Børs · {ukedag} {dd.mm}» | `aksje.html` 66 |
+
+Ordlista: raden «kildelinja» med formen «Oslo Børs · torsdag 10.12 · 18
+aksjer» (gruppens), og forklaringen etter (egne).
+
+*Tillegg C*
+
+| Tekst | Hvor | Hvem |
+|---|---|---|
+| «Kurs (justert)», navnet på kurslinja | `aksje.html` 227 | gruppens |
+| «Kurs (justert):», tittelen på hjelpen `utbyttejustert` | `hjelpetekster.py` 509 | egne, etter navnet |
+| «… og «fredag 09.10» på linja under, i samme størrelse, skrift og farge, …» | `docs/hjelp.md` 178 | egne |
+| «B under kursnavnet «Kurs (justert)» med en liten rute …» | `docs/hjelp.md` 194 | egne |
+| FR-202: «Kurslinja heter «Kurs (justert)», og «Mer om grafen» sier at kursen er justert for utbytte og splitt.» | `prd.md` 804–805 | egne, etter gruppens svar |
+| Ordlista: «Kurs (justert)» – «navnet på kurslinja i grafen: kursen EODHD har regnet om bakover, justert for utbytte og splitt, fordi appen ikke kan skille dem»; ikke bruk «Kurs (justert for utbytte)» | `docs/ordlista.md` | egne, etter gruppens svar |
+
+*Tillegg D, «Mer om grafen»* (`src/templates/aksje.html` 374–417). Bildene:
+[390 px](../../docs/skjermene/8-42-mer-om-grafen-390.png) og
+[1280 px](../../docs/skjermene/8-42-mer-om-grafen-1280.png), BRFE i demoen.
+
+| Rad | Tekst | Hvem |
+|---|---|---|
+| Øverst | «Grafen viser {fra} til {til}. Kursen er justert for utbytte og splitt.» | gruppens |
+| Linjene | «Kursen» · T «Trend: snittet de siste {n} dagene. Kurs langt over eller under gir utslag.» · B «Bevegelse: det lyse båndet er vanlig sving de {n} børsdagene før. Kurs utenfor båndet gir utslag.» · stiplet «Hovedindeksen, regnet om så den starter på aksjens kurs. Over den stiplede = bedre enn indeksen.» | gruppens |
+| Merkene på kurslinja | «Positiv · signalstyrke {terskel} eller mer» · «Negativ» · «Blandet» · «Regnet i ettertid · {n} av {m} dager» · «Justeringsdag · {n} det siste året, sist {dato}» | gruppens; «dager» bøyd etter tallet |
+| Volumet | I «Interesse: den gule streken ({faktor} × vanlig volum). En søyle over streken gir utslag.» · «Vanlig volum de {n} børsdagene før» | gruppens |
+| For skjermleser i raden for indeksen | «Indeksen er {symbol}, og den starter på aksjens kurs {dato}.» | egne, symbolet og startdagen fra den gamle teksten |
+| For skjermleser i raden for positiv | «{n} dager i grafen, {m} i ettertid: {dato} ({retning}, {s} av 3, i ettertid), …» | fra før (8.8) |
+| Uten merke, når det gjelder (spørsmål 29 og 30) | «Kursserien begynner …, så grafen viser bare det den har.», «Dagen er merket med en strek.», «{dato} har ingen kurs, så grafen slutter …», «Indeksen går bare til …», «Hovedindeksen kunne ikke leses, så den er ikke tegnet.», «Hovedindeksen mangler for perioden, så den er ikke tegnet.», «Signalet er lagret fra …, etter den siste dagen i grafen, så grafen har ingen prikker.», «Ingen av dagene i grafen hadde signalstyrke {n} eller mer.», «Signalet er lagret fra …; før den dagen er det ikke lagret noe signal.», «Det siste året var det {n} justeringsdager, den siste {dato}.» / «Ingen justeringsdager det siste året.», «Streken mangler for {n} dager i grafen, fordi det var for få dager før, eller det vanlige volumet var 0.» | fra før |
+| `docs/hjelp.md` 194 | «Der står øverst hvilke dager grafen viser, og at kursen er justert for utbytte og splitt, og så tre grupper, «Linjene», «Merkene på kurslinja» og «Volumet», med én rad per linje eller merke og merket tegnet som i grafen til venstre, i vanlig skrift. En rad står bare når grafen har det raden forklarer, og raden for justeringsdagen sier hvor mange det var det siste året og den siste.» | egne |
+| FR-202 | «Detaljene står bak «Mer om grafen», med én linje øverst og tre grupper, «Linjene», «Merkene på kurslinja» og «Volumet», med én rad per ting og merket tegnet som i grafen til venstre, i vanlig skrift.» | egne |
+
+Tatt ut av avsnittet, fordi skissen erstatter dem: «Rund prikk er positiv,
+firkant negativ og rute blandet.» (radene har formene), «En prikk med hvit
+midte og stiplet kant er regnet i ettertid.» (raden har merket), «kilden
+regnet de eldre kursene om, så sluttkursen og endringen stemmer ikke helt
+den dagen» (forklaringen står ved endringen, FR-407), «Kursen og snittet er
+tegnet på kursen justert for utbytte, og indeksen er regnet om til samme
+skala.» og «Ligger aksjens linje over den stiplede, har aksjen gått bedre enn
+indeksen fra startdagen til den dagen.» (radene sier det samme kortere).
+
+*Tillegg E:* ingen tekst endret (spørsmål 31).
+
+*Tillegg F* (ingen tekst endret). Bildene:
+[før](../../docs/skjermene/8-42-maanedslinja-foer.png) og
+[etter](../../docs/skjermene/8-42-maanedslinja-etter.png), linja over
+kalenderen på `/aksje/BRFE?maaned=2026-09`, 1280 px, demoen.
 
 ## Det som ikke er slått opp
 
