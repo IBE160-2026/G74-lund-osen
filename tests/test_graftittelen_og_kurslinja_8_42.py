@@ -87,3 +87,13 @@ def test_hjelpen_sier_utbytte_og_splitt(versjon):
     assert not UTEN_SPLITT.search(hjelpen)
     side = versjon.get("/aksje/BRFE").get_data(as_text=True)
     assert not UTEN_SPLITT.search(side)
+
+
+def test_hjelpen_kurs_justert_nevner_splitten():
+    """Gjennomgangen 11.12 (L4, BL4): ville feilet med «ved hvert nytt
+    utbytte» alene i hjelpen ved «Kurs (justert)», når linja er justert for
+    både utbytte og splitt."""
+    from hjelpetekster import hjelpetekster
+
+    tekst = hjelpetekster()["utbyttejustert"].ren
+    assert "EODHD regner kursen om bakover ved hvert nytt utbytte og hver splitt," in tekst, tekst

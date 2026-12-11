@@ -510,9 +510,12 @@ def hjelpetekster(p: Parametre = STANDARD) -> dict[str, Hjelpetekst]:
         "utbyttejustert": Hjelpetekst(
             "Kurs (justert):",
             # Story 8.26 (tillegg 18): EODHD, ikke «kilden».
-            "EODHD regner kursen om bakover ved hvert nytt utbytte, så et "
-            "ordinært utbytte ikke ser ut som et kursfall. Endringen, de "
-            f"{ANTALL_SJEKKER} sjekkene og kursgrafen bruker den.",
+            # Gjennomgangen 11.12 (L4, BL4): utbytte og splitt, som navnet på
+            # linja. «de 3» er tatt ut, så vinduet ved «Endring» holder 60 ord
+            # (test_aksjesiden_8_20a.py).
+            "EODHD regner kursen om bakover ved hvert nytt utbytte og hver splitt, så et "
+            "ordinært utbytte ikke ser ut som et kursfall. Endringen, sjekkene og "
+            "kursgrafen bruker den.",
             (
                 (PRD, "#### FR-701"),
                 (SIGNALBEREGNING, "Kildens justerte kurs regnes om bakover ved hvert nytt"),
