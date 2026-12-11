@@ -336,8 +336,8 @@ class TestT7Skriften:
         i den skaleres med 690 / 720. Ville feilet hvis en tekst i grafen var
         mindre enn 12 px, som merkebokstaven (11 px) og datoen i lappen (11,5
         px), som da blir mindre enn 11,5 px."""
-        svg = MALEN.split('<svg class="graf', 1)[1].split("</svg>", 1)[0]
-        klassene = {k.split()[0] for k in re.findall(r'<text class="([^"{]+)', svg)}
+        # Alle tekstene i malen står i grafen, også merket i makroen øverst.
+        klassene = {k.split()[0] for k in re.findall(r'<text class="([^"{]+)', MALEN)}
         assert {"linjenavn", "grafmerke-bokstav", "daglapptekst", "maanedstekst", "rutetekst"} <= klassene
         for klasse in sorted(klassene):
             treff = re.search(r":where\(\.side-aksje\) \." + re.escape(klasse) + r" \{[^}]*font-size: ([\d.]+)px", STIL)

@@ -1505,7 +1505,8 @@ HOEYDE_PAA_BILDET = 1939
 # Story 8.39, hjelpen ved grafen uten setningen om T, B og I: regnet ut på nytt 10.12, uten nye bilder. Var e08c49ef....
 # Story 8.39, B-navnet og den gule streken foran «Grense (Interesse)» (T2 og svaret kl. 11:30): regnet ut på nytt 11.12, uten nye bilder. Var 1c37414d....
 # Story 8.39, overskriften på Børsometer bare som setning i steg 22 og hjelpen (T6): regnet ut på nytt 11.12, uten nye bilder. Var 01b02034....
-AVTRYKK_BAK_BILDET = "48678518ea4065f6a84a0d787722f89eacf075b813366994b85a66b4fb0a85b8"
+# Story 8.39, merkebokstaven og datoen i lappen i 12 px (T7): regnet ut på nytt 11.12, uten nye bilder. Var 48678518....
+AVTRYKK_BAK_BILDET = "75c64a794a376e7b08a8e130f04e72f6fcc1ac98b83444d15ee3341e6764ebed"
 SLIK_TAS_BILDET = (
     "Oversikten er endret, så skjermbildet viser noe annet enn demoen. Ta "
     f"{SKJERMBILDET} på nytt etter «Bildet» i spesifikasjonen 3.3b: demobasen i en "
@@ -2099,7 +2100,8 @@ HOEYDE_PAA_AKSJESIDEN = 2258
 # Story 8.39, grunnene med «Vis dagen» på Børsometer (T5): regnet ut på nytt 11.12, uten nye bilder. Var b579d645....
 # Story 8.39, konstanten for overskriften uten setning og med_og (ECH9 og BL14): regnet ut på nytt 11.12, uten nye bilder. Var 8b3dbb2e....
 # Story 8.39, overskriften på Børsometer bare som setning i steg 22 og hjelpen (T6): regnet ut på nytt 11.12, uten nye bilder. Var b1e88d7c....
-AVTRYKK_BAK_AKSJESIDEN = "40f0e44cd63fd074bc68895b812a632b5f2cd4f10b4f88f3e966e46ed9cb132a"
+# Story 8.39, merkebokstaven og datoen i lappen i 12 px (T7): regnet ut på nytt 11.12, uten nye bilder. Var 40f0e44c....
+AVTRYKK_BAK_AKSJESIDEN = "b00d1a6892e16a8cdc3ce5ac6d8e03a22cb353df34b4a3ee0115ebe022ab8fb5"
 SLIK_TAS_AKSJESIDEN = (
     "Aksjesiden er endret, så bildet av den viser noe annet enn demoen. Ta "
     f"{AKSJESIDEBILDET} på nytt med fremgangsmåten i spesifikasjonen 3.3b, mot /aksje/BRFE: "
@@ -2593,27 +2595,28 @@ BILDENE_PAA_MOBIL = (
 # Story 8.39, grunnene med «Vis dagen» på Børsometer (T5): regnet ut på nytt 11.12, uten nye bilder. Var 60b3e50f..., 349bee82..., 2b12e8b0..., b418fa59..., b579d645..., 31ecb12c... og e66eb2ff....
 # Story 8.39, konstanten for overskriften uten setning og med_og (ECH9 og BL14): regnet ut på nytt 11.12, uten nye bilder. Var 1db596b7..., 45150b31..., 32f39faf..., d1bba640..., 8b3dbb2e..., 936e82be... og 51263dd3....
 # Story 8.39, overskriften på Børsometer bare som setning i steg 22 og hjelpen (T6): regnet ut på nytt 11.12, uten nye bilder. Var 01b02034..., fdf37f24..., 038ecae4..., 0205e6fa..., bef06f54..., b1e88d7c..., 7dfa130b... og 3ffe24a5....
+# Story 8.39, merkebokstaven og datoen i lappen i 12 px (T7): regnet ut på nytt 11.12, uten nye bilder. Var 48678518..., 8b2d97ed..., c13d1783..., d6b7f3cb..., 6c61287b..., 40f0e44c..., 33a5ff03... og f0887f00....
 AVTRYKK_BAK_DE_NYE_BILDENE = {
-    "docs/appen/folg-en-aksje-demo.png": "6c61287ba9b48d1ec64068235d6ebb08d474008e2f406a9f09c3516035c3819d",
-    TOPPEN_AV_OVERSIKTEN: "48678518ea4065f6a84a0d787722f89eacf075b813366994b85a66b4fb0a85b8",
-    "docs/appen/boersometeret-demo.png": "c13d1783cedecc77d5dba8cb2bfd3770355d4afacc2aa96c128560cdd0fe5ed1",
-    "docs/appen/min-liste-demo.png": "d6b7f3cbedcfad599cebb624aa035a242a0403a7a94d4cfc6c1eb62c055dc0fd",
-    "docs/appen/mobil/oversikten-390-demo.png": "48678518ea4065f6a84a0d787722f89eacf075b813366994b85a66b4fb0a85b8",
-    "docs/appen/mobil/boersometeret-390-demo.png": "c13d1783cedecc77d5dba8cb2bfd3770355d4afacc2aa96c128560cdd0fe5ed1",
-    "docs/appen/din-egen-liste-demo.png": "d6b7f3cbedcfad599cebb624aa035a242a0403a7a94d4cfc6c1eb62c055dc0fd",
-    "docs/appen/investorsiden-brfe-demo.png": "8b2d97ed24092ffdf12c99c755f69896ca89ee010a3d61545510bb24b42be988",
-    "docs/appen/mobil/investorsiden-brfe-390-demo.png": "8b2d97ed24092ffdf12c99c755f69896ca89ee010a3d61545510bb24b42be988",
-    "docs/appen/mobil/folg-en-aksje-390-demo.png": "6c61287ba9b48d1ec64068235d6ebb08d474008e2f406a9f09c3516035c3819d",
-    "docs/appen/mobil/notatene-brfe-390-demo.png": "40f0e44cd63fd074bc68895b812a632b5f2cd4f10b4f88f3e966e46ed9cb132a",
-    "docs/appen/notatene-brfe-demo.png": "40f0e44cd63fd074bc68895b812a632b5f2cd4f10b4f88f3e966e46ed9cb132a",
-    "docs/appen/notatene-min-liste-demo.png": "d6b7f3cbedcfad599cebb624aa035a242a0403a7a94d4cfc6c1eb62c055dc0fd",
-    "docs/appen/innstillinger-demo.png": "33a5ff03012a91cfd8e1dbd5065ff077bcd13634c9209b59ffc4655d8eec8be2",
+    "docs/appen/folg-en-aksje-demo.png": "b89896784d028391c26bbff45238023f259046b702018e03492dea1acde7b25f",
+    TOPPEN_AV_OVERSIKTEN: "75c64a794a376e7b08a8e130f04e72f6fcc1ac98b83444d15ee3341e6764ebed",
+    "docs/appen/boersometeret-demo.png": "dd284d8728300d4e152ed6a64698402670addea859059092c5b7438dcbeeb4a7",
+    "docs/appen/min-liste-demo.png": "dbf7e72046c8984c40543407f1b39cd188100b47ef625481e83ae3186de156e0",
+    "docs/appen/mobil/oversikten-390-demo.png": "75c64a794a376e7b08a8e130f04e72f6fcc1ac98b83444d15ee3341e6764ebed",
+    "docs/appen/mobil/boersometeret-390-demo.png": "dd284d8728300d4e152ed6a64698402670addea859059092c5b7438dcbeeb4a7",
+    "docs/appen/din-egen-liste-demo.png": "dbf7e72046c8984c40543407f1b39cd188100b47ef625481e83ae3186de156e0",
+    "docs/appen/investorsiden-brfe-demo.png": "089e6d37f1944980139be713cc19d36b0ea433f908b4c82b3ca5e28d4d08a370",
+    "docs/appen/mobil/investorsiden-brfe-390-demo.png": "089e6d37f1944980139be713cc19d36b0ea433f908b4c82b3ca5e28d4d08a370",
+    "docs/appen/mobil/folg-en-aksje-390-demo.png": "b89896784d028391c26bbff45238023f259046b702018e03492dea1acde7b25f",
+    "docs/appen/mobil/notatene-brfe-390-demo.png": "b00d1a6892e16a8cdc3ce5ac6d8e03a22cb353df34b4a3ee0115ebe022ab8fb5",
+    "docs/appen/notatene-brfe-demo.png": "b00d1a6892e16a8cdc3ce5ac6d8e03a22cb353df34b4a3ee0115ebe022ab8fb5",
+    "docs/appen/notatene-min-liste-demo.png": "dbf7e72046c8984c40543407f1b39cd188100b47ef625481e83ae3186de156e0",
+    "docs/appen/innstillinger-demo.png": "0e107d93578783d4eecc5ca116c87577e1ccceddde8bcd4ce07534b2b26bd984",
     # Story 3.3k: de to nye bildene.
-    "docs/appen/notatpanelet-demo.png": "d6b7f3cbedcfad599cebb624aa035a242a0403a7a94d4cfc6c1eb62c055dc0fd",
-    "docs/appen/vis-meg-rundt-demo.png": "d6b7f3cbedcfad599cebb624aa035a242a0403a7a94d4cfc6c1eb62c055dc0fd",
+    "docs/appen/notatpanelet-demo.png": "dbf7e72046c8984c40543407f1b39cd188100b47ef625481e83ae3186de156e0",
+    "docs/appen/vis-meg-rundt-demo.png": "dbf7e72046c8984c40543407f1b39cd188100b47ef625481e83ae3186de156e0",
     # Story 9.21 (gruppens svar 17.11 kl. 22:18): de to nye bildene.
-    "docs/appen/signalet-dag-for-dag-demo.png": "40f0e44cd63fd074bc68895b812a632b5f2cd4f10b4f88f3e966e46ed9cb132a",
-    "docs/appen/slett-notatet-demo.png": "f0887f00356f4f6458eef6588ebcb25e5e963a9624cbab55d59fc3b4cb5e9928",
+    "docs/appen/signalet-dag-for-dag-demo.png": "b00d1a6892e16a8cdc3ce5ac6d8e03a22cb353df34b4a3ee0115ebe022ab8fb5",
+    "docs/appen/slett-notatet-demo.png": "f544d3c73817e72d078276b54bd907d0c87997104697e1955ffdcd3dafc9e0bb",
 }
 SLIK_TAS_DE_NYE_BILDENE = (
     "Siden bak {bildet} er endret, så bildet viser noe annet enn demoen. Ta det på nytt som "

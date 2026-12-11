@@ -836,7 +836,9 @@ a.tilbake:focus-visible { outline: 3px solid var(--blekk); outline-offset: 2px; 
 /* Story 8.39 (steg 6 kl. 11:44): de grå merkene T, B og I i grafen, med
    fargene til .omvisning .brikke.graa, og uten tall. */
 :where(.side-aksje) .grafmerke-ramme { fill: var(--hvit); stroke: var(--strek-2); stroke-width: 1.5; }
-:where(.side-aksje) .grafmerke-bokstav { font-size: 11px; font-weight: 700; fill: var(--dempet); }
+/* Gjennomgangen 11.12 (T7, TH7): 12 px, som teksten ellers i grafen, så den er
+   minst 11,5 px også når den brede grafen er så smal som den vises (690 px). Var 11. */
+:where(.side-aksje) .grafmerke-bokstav { font-size: 12px; font-weight: 700; fill: var(--dempet); }
 :where(.side-aksje) figcaption { color: var(--dempet); font-size: 0.85rem; margin-top: 0.6rem; }
 /* Story 8.23 (tillegg 2): den korte forklaringen i vanlig størrelse, og detaljene
    bak «Mer om grafen». */
@@ -852,7 +854,8 @@ a.tilbake:focus-visible { outline: 3px solid var(--blekk); outline-offset: 2px; 
 /* Story 8.20a (del C, spørsmål 9 i 8.20, U89): datoen i en svart lapp øverst
    på streken. */
 :where(.side-aksje) .daglapp { fill: var(--blekk); }
-:where(.side-aksje) .daglapptekst { fill: var(--hvit); font-size: 11.5px; font-weight: 700; font-variant-numeric: tabular-nums; }
+/* Gjennomgangen 11.12 (T7, TH7): 12 px, av samme grunn. Var 11,5. */
+:where(.side-aksje) .daglapptekst { fill: var(--hvit); font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
 /* Story 8.20a (del C, gruppens svar 07.11 kl. 10:33, U92): lappen ved
    musepekeren, hvit med kant som kortene, vises straks musa er over dagen.
    Bare CSS, ingen overgang og intet skript. */

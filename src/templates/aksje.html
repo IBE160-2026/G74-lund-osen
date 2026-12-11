@@ -9,7 +9,7 @@
 {#- Story 8.39: det grå merket T, B eller I i kursgrafen, uten tall, med samme
     farger som den grå brikken i omvisningen (stil.css). y er grunnlinja til
     navnet etter merket. #}
-{% macro grafmerke(bokstav, x, y) %}<g class="grafmerke"><rect class="grafmerke-ramme" x="{{ "%.1f"|format(x) }}" y="{{ "%.1f"|format(y - 11) }}" width="14" height="14" rx="3"></rect><text class="grafmerke-bokstav" text-anchor="middle" x="{{ "%.1f"|format(x + 7) }}" y="{{ "%.1f"|format(y - 0.5) }}">{{ bokstav }}</text></g>{% endmacro %}
+{% macro grafmerke(bokstav, x, y) %}<g class="grafmerke"><rect class="grafmerke-ramme" x="{{ "%.1f"|format(x) }}" y="{{ "%.1f"|format(y - 11) }}" width="14" height="14" rx="3"></rect><text class="grafmerke-bokstav" text-anchor="middle" x="{{ "%.1f"|format(x + 7) }}" y="{{ "%.1f"|format(y) }}">{{ bokstav }}</text></g>{% endmacro %}
 {% block tittel %}{{ detalj.aksje.navn }} — OSE Signal{% endblock %}
 {#- Story 8.0d, PR 3: tidspunktet står bare i stripa, med «?» ved siden av
     (ECH8 i PR 2). #}
