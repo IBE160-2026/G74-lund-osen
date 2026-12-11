@@ -5602,6 +5602,8 @@ Som **bruker som leser sidene for første gang** vil jeg at de små tekstene sie
 
 *Lagt til 2026-12-11:* spørsmål 20 er besvart kl. 13:45: boksen står øverst i steg 15, bygget og målt. Grafen får likevel ikke plass under boksen ved 390 × 844 og 1280 × 800, og spørsmål 21 venter på gruppen før flettingen.
 
+*Lagt til 2026-12-11:* spørsmål 21 er besvart kl. 14:25: steg 15 i omvisningen er delt i «Linjene i grafen» og «Merkene på kurslinja», begge med boksen øverst, og stegene etter har ett nummer til (30 i demoen og 29 i den ekte versjonen). Grafen og det hvert steg forklarer, står under boksen ved 390 × 844, 1280 × 800 og 1920 × 1080.
+
 Som **bruker som ser på kursgrafen og Børsometeret** vil jeg at hvert merke i grafen har et navn og en forklaring, at tittelen sier hvilken periode og dag grafen viser, og at Børsometeret sier med én setning hvilke bransjer som steg og falt mest, så jeg ikke må lete etter hva linjene og tallene betyr.
 
 **Oppfyller:** steg 6 i beskjeden 07.12 kl. 11:44, svaret 07.12 kl. 00:50, gruppe B i sjekken 08.12 og steg 4 i beskjeden 10.12 kl. 19:10 · **Berører:** FR-106, FR-202, FR-206 og FR-407 · **Begrenses av:** AD-8, regel 22, ingen migrering, ingen API-kall og ingen modell
