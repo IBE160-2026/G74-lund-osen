@@ -2,7 +2,7 @@
 title: "Endringslogg for PRD-en"
 status: aktiv
 created: 2026-11-12
-updated: 2026-12-11T18:26
+updated: 2026-12-11T20:17
 ---
 
 # Endringslogg for PRD-en
@@ -1955,3 +1955,5 @@ Linjene fra 8.26 (FR-108) og 3.7 (§4.6, FR-608) kom inn med main 13.11 og står
 > Ved den gule streken i volumet står et grått merke I og «Grense (Interesse)», og ved den mørke «Vanlig volum».
 
 *Lagt til 2026-12-11 (gruppens svar kl. 18:12, steg 2; videre arbeid):* kontrollen stoppet teksten om dagen 20.11, 24.11 og 10.12, fordi modellen skrev «… mest av bransjene med minst to aksjer» uten `bransje_mest_opp` i grunnlaget. Prompten tilbyr formen også når grunnlaget mangler feltet. Kontrollen virket som FR-603 sier. Prompten, formene og kontrollen endres ikke før innleveringen. Grunnen vises under «Børsdagen kort fortalt» i 8.44.
+
+*Lagt til 2026-12-11 (gruppens svar kl. 20:20, rådet anbefalte det; videre arbeid):* morgensjekken sier ingenting om teksten om dagen. Morgenoppgaven «Morgensjekk OSE Signal» kjører i skyen og ser ikke kveldsloggen i `data/logg/`, så den får ingen setning, og `morgensjekk.py` får ingen kode. Grunnen til en dag uten tekst vises på «Børsdagen kort fortalt» (story 8.44). Videre arbeid: en morgensjekk som kjører på PC-en og leser kveldsloggen. Svaret erstatter svarene kl. 18:40 (spørsmål 8 i 8.44) og 18:52.
