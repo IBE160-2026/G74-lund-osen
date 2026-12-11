@@ -2,7 +2,7 @@
 title: 'Story 8.42: Dag for dag, U144 og ordlista'
 type: 'feature'
 created: '2026-12-10'
-updated: '2026-12-11T00:51'
+updated: '2026-12-11T16:31'
 status: 'draft'
 route: 'dispatch'
 baseline_commit: '27694608'
@@ -869,6 +869,22 @@ gruppens ord utover svarene 10.12 kl. 20:05, og vakten hopper over dem
   fortsatt stopper et råd. Står endringen i 8.39 (PR #214), rett den der før
   8.39 flettes.»
 
+### Nytt spørsmål fra flettingen 11.12
+
+28. **«Med «Vis dagen»» i tekstene fra 8.39 (lav).** 8.42 skrev «Med datoen og
+    «Vis dagen»» om til «Med en dag valgt i datofeltet», fordi en dag valgt i
+    kalenderen vises med en gang, og «Vis dagen» står for tastaturet og uten
+    skript (AK6, AK7, FR-101). Tre tekster som 8.39 skrev 11.12 (T5 og
+    spørsmål 4, gruppens svar kl. 12:15), sier fortsatt «Vis dagen» om å vise
+    en tidligere dag: «Med «Vis dagen» sier linja det samme for den dagen, …»
+    (`docs/hjelp.md` 174), «Med «Vis dagen» står grunnene for dagen, …»
+    (`prd.md` 615, FR-106) og «… står ved alle knappene unntatt «Vis dagen»,
+    der kortene øverst har dagen.» (`prd.md` 783, FR-201). Ingen av dem er
+    feil, fordi knappen står, men de bruker et annet ord enn 8.42 for det
+    samme. Ikke rettet, fordi det endrer tekster gruppen godkjente kl. 12:15.
+    *Forslag:* «Med en dag valgt i datofeltet …» i alle tre, og en datert
+    linje i endringsloggen for PRD-en. *Alternativ:* tekstene står.
+
 ## Det som ble gjort
 
 Bygget 10.12 kl. 21:30–22:15 (`date`) på grenen, oppå 8.39 (`5a595247`), som én
@@ -1020,6 +1036,54 @@ flettet; CI kjører det.
 (kortene for sjekkene, spørsmål 26), og bildene av omvisningen i steg 17
 hvis de tas.
 
+### Flettet oppå main 11.12
+
+Bygget 11.12 kl. 16:23–16:31 (`date`) i worktreen `G74-lund-osen-8-42`.
+8.39 er flettet til main som én squash-commit, `12030488` (#214). Grenen
+bygde på en eldre head av 8.39, `5a595247`. Main er flettet inn med merge,
+ikke rebase, fordi grenen er pushet: `3bf0ee06`.
+
+**Slik er konfliktene løst.** Git regnet flettingen fra `043bccee`, der 8.39
+ikke var med, og ga 27 filer med konflikt, fordi begge sider hadde 8.39 fra
+`5a595247`. Hver av dem er flettet på nytt med `git merge-file` mot
+`5a595247` som felles grunnlag (`origin/story-8-39-kursgrafen`, `50d2014f`,
+har samme tre som `12030488` og bygger på `5a595247`). Da sto 12 konflikter
+igjen. Filene git flettet selv, er sjekket på samme måte og var like, utenom
+linjeskift.
+
+| Fil | Konflikten | Løst slik |
+|---|---|---|
+| `src/hjelpetekster.py`, `boersometeret` | 8.39 skrev om teksten (T6, «når den kan», «Klikk på ruta»); 8.42 hadde «Trykk på en rute» (O3) | 8.39 sin tekst med «Trykk på ruta»; samme antall ord |
+| `src/omvisning.py`, `_steg` | begge la til `boks` | én `boks` med begge kommentarene: «oeverst» (8.39, steg 15 og 16) og «smal» (8.42) |
+| `src/omvisning.py`, steg 15 | 8.39 delte steget og la `krever` på radene (ECH5); 8.42 hadde «snittet de siste {n} børsdagene» (O29) | radene står i steg 15 «Linjene i grafen» med `krever`, og Trend-raden har 8.42 sin tekst |
+| `src/static/hjelp.js` | begge satte en klasse på boksen etter `s.boks` | begge linjene |
+| `tests/test_omvisningen_8_37c_nettleser.py` | `FAAR_IKKE_PLASS` og kommentaren | `{768: {14: 1}}` fra 8.42 (spørsmål 27), med steg 18, og `OEVERST = {15, 16}` fra 8.39 |
+| `tests/test_omvisningen_8_37c_svarene.py` | steg 17 «Gul strek» (8.42) mot steg 18 «Gul kant» (8.39) | steg 18 og «Gul strek» |
+| `docs/hjelp.md`, Børsometer og «Under grafen» | begge skrev om de samme avsnittene | flettet ord for ord mot `5a595247`, uten konflikt: 8.39 sine setninger (T4–T6, den gule streken, 17.08) og 8.42 sine ord («trykk», «det vanlige», «snittet», Bevegelse og Interesse for «sjekk 2» og «sjekk 3») |
+| `prd-endringslogg.md`, `docs/ux-logg.md` | begge la til nederst | begge, i tidsrekkefølge: 8.42 sin linje 10.12 først, så 8.39 sine linjer 11.12. «Løst mot det 8.39 har gjort» punkt 6 sa 8.39 først; beskjeden 11.12 sier tidsrekkefølge |
+| `tests/test_docker.py`, tre avtrykk | begge regnet ut på nytt | regnet ut på nytt etter flettingen; historikklinjene fra begge står, 8.39 sine først, og en linje «Story 8.42, main med 8.39 (#214, 12030488) flettet inn 11.12» med verdiene fra begge. Spesifikasjonen ber ikke om å slå sammen linjene for 8.42, så de står hver for seg |
+| `updated` i `designregler.md`, `prd.md`, `prd-endringslogg.md`, `docs/hjelp.md`, `docs/skjermene.md`, `docs/ux-logg.md`, `docs/vurderingsmatrise.md`, og `last_updated` i `sprint-status.yaml` | begge | satt fra `date` |
+
+**Stegnumrene.** 8.39 delte steg 15 i to (spørsmål 21, svaret kl. 14:25):
+steg 15 er «Linjene i grafen», steg 16 «Merkene på kurslinja», og stegene etter
+har ett nummer til, 30 i demoen og 29 i den ekte versjonen (`SISTE_STEG = 30`).
+Det 8.42 sa om steg 17, gjelder steget om kalenderen, «Hva skjedde dag for
+dag?», som nå er **steg 18**: svaret på spørsmål 27 (`boks="smal"` og den lille
+ringen ved `p.maanedssum strong`, `omvisning.py` 1400 og 1404), «Gul strek» i
+det grå (929) og `FAAR_IKKE_PLASS`. Kommentaren i `stil.css` (1711) sier nå
+steg 18. Steg 15 (O29) er fortsatt steg 15. Spørsmålene 10, 21 og 27 og
+tabellene over står med numrene fra da de ble skrevet; tabellen i «Til
+gruppen før flettingen» har de nye.
+
+**Teksten under grafen.** «sjekk 2» og «sjekk 3» i «Mer om grafen» ble rettet
+i 8.42 (`da221cb7`, nr. 19 og svaret 11.12 kl. 11:30), og flettingen rørte dem
+ikke: «Den mørke streken er vanlig volum de {n} børsdagene før, …»
+(`aksje.html` 380) stemmer med «Mørk strek: vanlig volum de {n} børsdagene
+før» i steg 15 (`omvisning.py` 828). Den korte linja «Båndet og søylene
+viser Bevegelse og Interesse.» var lik i begge. I `docs/hjelp.md` 194 hadde
+8.39 sin tekst fortsatt «sjekk 2 og 3», «sjekk 1, Trend», «sjekk 2,
+bevegelsen» og «sjekk 3, interessen»; etter flettingen står 8.42 sine ord der.
+
 ## Til gruppen før flettingen
 
 Svaret 10.12 kl. 20:05 sier at tekstene vises gruppen før flettingen. Hver ny
@@ -1070,7 +1134,7 @@ rettet etter ordlista)
 | Nøkkel | Ny tekst | Linje | Hvem |
 |---|---|---|---|
 | `selskap` | «Trykk på et selskapsnavn …», «Trykk på «Selskap» …» | 324–325 | forslag (O1, O2) |
-| `boersometeret` | «… Trykk på en rute for å se aksjen.» | 343 | forslag (O3) |
+| `boersometeret` | «… Trykk på ruta for å se aksjen.» (etter flettingen: teksten fra T6 i 8.39, med «Trykk» for «Klikk») | 347 | forslag (O3); resten av setningen er 8.39 sin (T6) |
 | `boersometer_endring` | «Snitt i raden for bransjen er snittet av endringen for aksjene i bransjen som har kurs, og de teller like mye.» | 383–384 | forslag (O5) |
 | `boersometer_volum` | «dagens volum mot det vanlige de {n} børsdagene før. …» | 392 | forslag (O6) |
 | `hovedindeksen` | ««Gikk bedre» teller aksjene med kurs samme dag som steg mer eller falt mindre enn indeksen, med tallene slik de står. Lik teller ikke.» | 409–410 | forslag (O7) |
@@ -1115,19 +1179,19 @@ handles mer.» og «Median daglig omsetning de 3 siste månedene er {mnok} MNOK,
 |---|---|---|
 | Kortene «Slo ut, +1» og «Slo ut, -1» i steg 7 | 585–586 | forslag (spørsmål 11) |
 | «alle som slo ut, ga +1», «alle som slo ut, ga -1» i steg 7 | 595–596 | forslag (spørsmål 11) |
-| «Trend: snittet de siste {n} børsdagene. Kursen langt over eller under gir utslag» i steg 15 | 805 | forslag (O29, spørsmål 19) |
-| «Gul strek: {n} av {n} den dagen. …», resten som før, i steg 17 | 902 | forslag (spørsmål 10) |
+| «Trend: snittet de siste {n} børsdagene. Kursen langt over eller under gir utslag» i steg 15, «Linjene i grafen» | 813 | forslag (O29, spørsmål 19) |
+| «Gul strek: {n} av {n} den dagen. …», resten som før, i steg 18 (kalenderen; steg 17 før 8.39 delte steg 15) | 929 | forslag (spørsmål 10) |
 | «Noen ga +1 og noen -1, så retningen er ↔ Blandet.» i eksempelet (steg 2); her sto «De dro hver sin vei, …» | 263 | ordlista, etter svaret 11.12 kl. 11:20 på spørsmål 25 |
 | «retningen: noen ga +1 og noen -1» i steg 13; her sto «retningen: de dro hver sin vei» | 374 | ordlista, etter svaret 11.12 kl. 11:20 på spørsmål 25 |
 | ↔ Blandet «noen ga +1 og noen -1» i steg 7; her sto «de dro hver sin vei» | 601 | ordlista, etter svaret 11.12 kl. 11:20 på spørsmål 25 |
 
-Steg 17 etter svaret 11.12 kl. 11:20 på spørsmål 27 (ingen ny tekst): boksen er
+Steg 17, nå steg 18, etter svaret 11.12 kl. 11:20 på spørsmål 27 (ingen ny tekst): boksen er
 420 px bred i steget, ikke 460 px, fra 640 px bredde (`stil.css`,
 `.omvisning-smal`; `omvisning.py`, `boks="smal"`; `hjelp.js`), så den står til
 høyre for kalenderen og den store ringen ved 1920 × 1080. «Neste» står på samme
 sted. Den lille ringen ved linja «‹Måned› samlet» tar bare «‹Måned› samlet:»
 (`p.maanedssum strong`), ikke hele linja. Forklaringen over kalenderen står
-(AK1). Ved 1366 × 768 mister steg 17 ikke lenger en ring
+(AK1). Ved 1366 × 768 mister steg 18 (før delingen 17) ikke lenger en ring
 (`FAAR_IKKE_PLASS` i `test_omvisningen_8_37c_nettleser.py`).
 
 **Dokumentene:** `docs/ordlista.md` (ny, forslaget i spesifikasjonen med
@@ -1139,6 +1203,18 @@ forklaringen og linja), PRD-en FR-101, FR-201 og FR-203 med linja i
 endringsloggen, `designregler.md` §2 og §4, `EXPERIENCE.md`, `docs/ux-logg.md`
 (U142, U144), `docs/skjermene.md`, `epics.md` og `sprint-status.yaml`. Alle
 egne, etter svarene.
+
+**Nytt eller endret etter flettingen med main 11.12.** Ingen ny tekst er
+skrevet. Disse er satt sammen av to tekster gruppen har sett:
+
+| Tekst | Hvor | Hvem |
+|---|---|---|
+| «Børsometer: én rute per aksje etter bransje; overskriften sier hvilke bransjer som steg og falt mest, når den kan. Fargen er endringen, i fem trinn. Trykk på ruta for å se aksjen.» | `src/hjelpetekster.py` 346–347 | 8.39 sin tekst (T6), med «Trykk» fra ordlista (O3) |
+| «Trend: snittet de siste {n} børsdagene. Kursen langt over eller under gir utslag», nå i steg 15 «Linjene i grafen», og bare når grafen har snittet (`krever`, ECH5 i 8.39) | `src/omvisning.py` 813 | forslag (O29); `krever` fra 8.39 |
+| `docs/hjelp.md` 174 (Børsometer): 8.39 sine setninger om overskriften og «Vis dagen» (T4–T6) står, med 8.42 sine ord: «et trykk på ruta», «mot det vanlige for de 20 børsdagene før», «Med en dag valgt i datofeltet ser du en tidligere dag», «Trykk på en rute for å se aksjen den dagen» og «snittet …, og de teller like mye» | `docs/hjelp.md` 174 | 8.39 (egne, T4–T6) og 8.42 (forslag O33–O41) |
+| `docs/hjelp.md` 194 (under grafen): «Båndet og søylene viser Bevegelse og Interesse i grafen, som snittet viser Trend.», «… I ved den gule streken i volumet med en liten strek i samme gul og «Grense (Interesse)» i brunt.», «Det lyse båndet rundt kurslinja er Bevegelse, det vanlige svinget: …» og «Den mørke streken over søylene er det vanlige volumet, medianvolumet de 20 børsdagene før, og den gule er grensen for Interesse, 1,5 ganger medianen: …» | `docs/hjelp.md` 194 | 8.39 (den gule streken, svaret kl. 11:30) og 8.42 (forslag O37) |
+
+Spørsmål 28 under gjelder «Med «Vis dagen»» i tre tekster fra 8.39.
 
 ## Det som ikke er slått opp
 
