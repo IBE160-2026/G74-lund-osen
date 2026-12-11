@@ -39,9 +39,10 @@ RADENE = {
     "positiv": ("signaldag positiv", f"Positiv · signalstyrke {P.terskel} eller mer"),
     "negativ": ("signaldag negativ", "Negativ"),
     "blandet": ("signaldag blandet", "Blandet"),
+    # Gjennomgangen 11.12 (L3, BL3): «ganger», som ellers i 8.42, ikke «×».
     "grense": (
         "grensestrek",
-        f"Interesse: den gule streken ({tall(P.volumfaktor, 'faktor')} × vanlig volum). "
+        f"Interesse: den gule streken ({tall(P.volumfaktor, 'faktor')} ganger vanlig volum). "
         "En søyle over streken gir utslag.",
     ),
     "median": ("medianstrek", f"Vanlig volum de {P.volum_vindu} børsdagene før"),

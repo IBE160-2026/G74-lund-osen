@@ -409,7 +409,7 @@
         {% if graf.volumfelt %}
         <h3 class="grafgruppe">Volumet</h3>
         <ul class="grafrader">
-          <li class="grafrad" data-rad="grense"><span class="grafmerket">{{ graa_brikke("I") }}{{ linjemerke("grense") }}</span><span>Interesse: den gule streken ({{ parametre.volumfaktor|tall('faktor') }} × vanlig volum). En søyle over streken gir utslag.</span></li>
+          <li class="grafrad" data-rad="grense"><span class="grafmerket">{{ graa_brikke("I") }}{{ linjemerke("grense") }}</span><span>Interesse: den gule streken ({{ parametre.volumfaktor|tall('faktor') }} ganger vanlig volum). En søyle over streken gir utslag.</span></li>
           <li class="grafrad" data-rad="median"><span class="grafmerket">{{ linjemerke("median") }}</span><span>Vanlig volum de {{ parametre.volum_vindu }} børsdagene før</span></li>
           {#- NFR-08: når streken mangler, sier grafen det. #}
           {% if graf.uten_median %}<li class="grafrad-ekstra">Streken mangler for {{ graf.uten_median }} {{ "dag" if graf.uten_median == 1 else "dager" }} i grafen, fordi det var for få dager før, eller det vanlige volumet var 0.</li>{% endif %}

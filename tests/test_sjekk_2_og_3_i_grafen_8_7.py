@@ -219,7 +219,8 @@ class TestAksjesiden:
         assert f"vanlig sving de {STANDARD.volatilitet_vindu} børsdagene før" in tekst
         assert f"Vanlig volum de {STANDARD.volum_vindu} børsdagene før" in tekst
         assert " dagene før" not in tekst
-        assert "1,5 × vanlig volum" in tekst
+        # Gjennomgangen 11.12 (L3, BL3): «ganger», som ellers i 8.42, ikke «×».
+        assert "1,5 ganger vanlig volum" in tekst
         # Gjennomgangen (VG4): de første dagene i grafen har ikke nok dager før.
         assert "Streken mangler for" in tekst
 
