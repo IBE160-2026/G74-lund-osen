@@ -2,7 +2,7 @@
 title: 'Story 8.42: Dag for dag, U144 og ordlista'
 type: 'feature'
 created: '2026-12-10'
-updated: '2026-12-11T20:22'
+updated: '2026-12-11T23:59'
 status: 'draft'
 route: 'dispatch'
 baseline_commit: '27694608'
@@ -1404,6 +1404,141 @@ jobbene var grønne. Rettet:
     var «…, og den tynne snittet av de siste {n} børsdagene, …». «og» og «av»
     er tatt ut, så vinduet holder 60 ord. *Forslag:* slik. *Alternativ:*
     «og splitt» står ikke i vinduet ved grafen.
+
+### Gjennomgangen 11.12 med fire roller
+
+Fire roller leste #215 på `42ccdcc1`, der main med regel 26 er flettet inn: BL
+(blind), ECH (kanttilfeller), TH (testene) og AKF (akseptkriteriene). Diffen
+var mot main, uten bildene, dagsfila, sesjonsloggen og denne spesifikasjonen.
+Hvert funn er sjekket mot koden i grenen av vinduet før graden ble satt. Like
+funn er slått sammen. Høy og middels er spørsmål til gruppen (regel 25). Lave
+bygges som foreslått (stående regel 08.12 kl. 21:43). Ingen høye funn.
+
+**Middels, spørsmål til gruppen lørdag morgen**
+
+38. **T1 (middels; AKF1, ECH5): radene Positiv, Negativ og Blandet står i «Mer
+    om grafen» selv om grafen ikke har slike dager.** Alle tre står inne i
+    samme `{% if n %}` (`aksje.html` 394–399). En graf med bare negative dager
+    viser «Positiv · signalstyrke 2 eller mer» og «Blandet». Det bryter AKD2
+    («En rad står bare når grafen har det raden forklarer») og `docs/hjelp.md`
+    194. *Forslag:* hver rad står bare når grafen har minst én dag med den
+    retningen. Terskelen står én gang, over radene: «Dagene med signalstyrke 2
+    eller mer:». Radene i «Volumet» står bare når streken og grensen er tegnet.
+    En test med en graf som bare har negative dager. *Alternativ:* radene står
+    som nå, og AKD2 får en Rettet-linje.
+39. **T2 (middels; BL1): tre krav fra FR-202 er borte fra «Mer om grafen»
+    (regel 13).** (1) Båndet går rundt forrige dags kurs. (2) «Begge linjene er
+    tegnet på kursen justert …», kravet om samme serie for kurslinja og MA50.
+    (3) At indekslinja er regnet om «fra startdagen». Ankeret i
+    `hjelpetekster.py` 519 som vaktet setningen om samme serie, er byttet til
+    «Kursen er justert for utbytte og splitt.». *Forslag:* (1) og (3) står i
+    radene: «Bevegelse: det lyse båndet rundt forrige dags kurs er …» og
+    «Hovedindeksen, regnet om så den starter på aksjens kurs den første dagen i
+    grafen.». (2) står i linja øverst: «Kursen og snittet er justert for
+    utbytte og splitt.», og ankeret vakter den. *Alternativ:* tekstene står som
+    nå, og FR-202 får en dato i endringsloggen.
+40. **T3 (middels; AKF2, BL11): bildene er ikke tatt på nytt.** AK19, svaret
+    på spørsmål 24 (et nytt bilde av mars 2026) og «Dokumentene» ber om nye
+    bilder. Avtrykkene i `test_docker.py` er regnet om «uten nye bilder», også
+    for `signalet-dag-for-dag-demo.png`, `folg-en-aksje-demo.png`,
+    `boersometeret-demo.png`, toppen av oversikten, `innstillinger-demo.png`,
+    `notatene-*` og `slett-notatet-demo.png`. `docs/skjermene.md` nevner bare
+    to. *Forslag:* alle bildene tas i én runde søndag, etter at 8.44 er
+    flettet og før README-prøven, fordi 8.43 og 8.44 endrer de samme sidene.
+    `docs/skjermene.md` får nå en liste over hvert bilde som må tas, med
+    storyen. *Alternativ:* bildene for 8.42 tas før flettingen lørdag.
+41. **T4 (middels; TH): to datoer for når signalet begynner.** «Signalet er
+    lagret fra …» i «Mer om grafen» (`aksje.html` 400–401) tar med rader med
+    grunn (`_signaldagene`, `app.py` 2604). Linja «Signalet regnes fra …»
+    (`foerste_signal`, `historikk.py` 297) tar dem ikke med. En aksje som først
+    fikk «Trenger 51 dager», viser da to ulike datoer på samme side. I den
+    ekte versjonen gjelder det aksjer som er tatt inn i lista. *Forslag:* «Mer
+    om grafen» bruker samme dato som linja, og sier «Signalet regnes fra …».
+    *Alternativ:* begge står, og setningen i «Mer om grafen» sier «Vurderinger
+    er lagret fra …, signalet fra …».
+42. **T5 (middels; AKF3, AKF5): ordlista og vakten.** Ordlista har «medianen»
+    og «medianvolumet», ikke «median» som i forslaget gruppen sa ja til (svar
+    1). «Median omsetning» står i appen på «Følg en aksje» (`folg.html` 52) og
+    i `docs/hjelp.md` 246. Vakten (`tests/test_ordlista_8_42.py`) godtar
+    «standardavvik», «medianen» og «medianvolumet» i hele `docs/hjelp.md`, men
+    ordlista gir unntaket bare i avsnittet om båndet og søylene. «regnes
+    medianen av kursene i appen» (hjelp.md 246) slipper derfor gjennom.
+    «uten retning» er unntatt på alle sider, ikke bare i KI-oppsettet. Ord med
+    «om …» etter seg («opp», «ned», «oransje», «i går») sjekkes ikke.
+    `VALGT_BORT` i `test_hjelpetekster.py` er ikke utvidet. *Forslag:*
+    «medianen» og «medianvolumet» står som bygget, og ordlista sier at «median
+    omsetning» er ordet på «Følg en aksje». Unntakene i vakten gjelder bare
+    avsnittet ordlista nevner og KI-oppsettet. hjelp.md 246 får «regnes
+    omsetningen av kursene i appen». Ordene med «om …» sjekkes der de står i
+    appens tekster. *Alternativ:* «median» velges bort, og «Median omsetning»
+    på «Følg en aksje» får et nytt ord.
+
+**Lave, bygges som foreslått**
+
+- **L1 (ECH3, BL): linja om grensen bakover står to ganger** når en dag før
+  første signal er valgt (`aksje.html` 32 og 553). Under pilene står den bare
+  når linja øverst ikke står. Test som feiler først.
+- **L2 (BL2): bare «Positiv» har «signalstyrke N eller mer».** Løses med T1.
+  Blir T1 alternativet, får «Negativ» og «Blandet» det samme.
+- **L3 (BL3): «×» i raden for Interesse** (`aksje.html` 412). Teksten blir
+  «… ({{ volumfaktor }} ganger vanlig volum)», som ellers i 8.42.
+- **L4 (BL4): hjelpen «Kurs (justert)» nevner bare utbytte.** «EODHD regner
+  kursen om bakover ved hvert nytt utbytte og hver splitt, …», innenfor
+  grensen for ord.
+- **L5 (AKF7): «snittet siste {vindu} dager» i omvisningen** (`omvisning.py`
+  288). Det blir «snittet de siste {vindu} børsdagene», som svaret på spørsmål
+  33.
+- **L6 (AKF4): forklaringen over kalenderen står i flere kolonner**
+  (`ul.dagforklaring`, `display: flex; flex-wrap: wrap`). Den står som rader,
+  som AK1 sier.
+- **L7 (BL14): forklaringen over kalenderen har ikke «– ikke i lista».** Den får
+  en rad for hver tekst med klassen `tilstand` som kalenderen kan vise, og
+  testen `MERKENE` sjekker teksten, ikke bare klassen.
+- **L8 (AKF13): T, B og I i kortene for sjekkene er vanlig tekst.** De blir
+  brikkene fra `_brikker.html`, som ordlista sier.
+- **L9 (ECH4): Børsometer og oversikten kan gi ulik dato i linja.** Børsometer
+  regner med de samme aksjene som oversikten (`app.py` 1238 mot 1578).
+- **L10 (TH1, TH2, TH3, ECH9): testene for første dag med signal.** En grunnrad
+  før første vurdering, linja på selve dagen (`<` og ikke `<=`), og en liste
+  der den tidligste aksjen ikke er med. Hjelperen i testen regner over de
+  samme aksjene som appen.
+- **L11 (TH4, BL15): nettlesertesten for datofeltet.** Den dekker en tast og
+  så `pointerdown` og et valg i kalenderen, og Enter etter tasting.
+- **L12 (TH5): feilgrenene** i `_signalet_fra` og ved lesingen av notatkortene
+  får en test hver med monkeypatch.
+- **L13 (TH6): merket for «Regnet i ettertid» i «Mer om grafen»** testes med
+  klassen.
+- **L14 (TH): testnavnet** `test_nest_siste_og_nest_foerste_maaned_har_begge_pilene`
+  sier det testen sjekker.
+- **L15 (BL13, BL12): docstringen i `_bevegelsesforklaring`** og kommentarene
+  om «steg 17» i `test_docker.py` (nå steg 18).
+- **L16 (AKF8): `updated` i `docs/hjelp.md`** settes fra `date` (regel 4).
+- **L17 (AKF9, BL): dokumentene om 8.42.** Kommentaren i `sprint-status.yaml`
+  og `last_updated`, «Berører» og kontrollpunktene for 8.42 i `epics.md`, og
+  linja i `docs/ux-logg.md` som sier «ikke flettet».
+- **L18 (BL7): eksempelet i FR-706** viser teksten appen viser nå, og
+  `prd-endringslogg.md` får en linje for spørsmål 25 og 26.
+- **L19 (BL10): Rettet-linjer i `EXPERIENCE.md`** for tillegg B–E og spørsmål
+  26, og raden «Periodevelgeren».
+- **L20 (BL17): raden «kildelinja» i ordlista** nevner «Demo Børs».
+
+**Avvist, med grunn**
+
+- ECH1: hjelpen sier «skrevet inn: Enter eller «Vis dagen»», og det stemmer
+  med `hjelp.js`.
+- ECH2: `reportValidity()` viser nettleserens melding, så siden sier fra.
+- ECH6: terskelen er 2 og sjekkene 3, så lista blir 3, 2 og 1. Det andre
+  tilfellet krever andre parametre.
+- ECH7 og ECH8: en median på nøyaktig 32 000 000 og en grense som ikke er et
+  heltall, er ikke tilfeller appen har.
+- BL5: «Omsetningen er ikke målt ennå. Kan følges, …» er gruppens svar på
+  spørsmål 17 (10.12 kl. 20:05).
+- BL16: siden «Er du sikker?» uten merknad når basen ikke kan leses. Det er
+  sjeldent, og rettingen krever en ny gren. Testen for feilgrenen er L12.
+- BL18: de to tekstene om grensen sier det samme med ulike ord.
+- AKF6: «i ettertid» i hjelpen rettes i 8.44 (AK33, svaret kl. 20:46).
+- AKF10 og AKF11: rettingen er i spesifikasjonen, ikke i koden.
+- AKF12: setningen fra kl. 15:36 gjelder bare under grensen, som bygget.
 
 ## Til gruppen før flettingen
 
