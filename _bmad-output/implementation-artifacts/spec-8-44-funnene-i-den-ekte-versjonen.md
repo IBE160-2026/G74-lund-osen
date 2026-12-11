@@ -2,7 +2,7 @@
 title: 'Story 8.44: Funnene i den ekte versjonen 11.12'
 type: 'feature'
 created: '2026-12-11'
-updated: '2026-12-11T20:40'
+updated: '2026-12-11T20:43'
 status: 'draft'
 route: 'dispatch'
 baseline_commit: '749c8778'
@@ -415,6 +415,41 @@ selektoren på 237, men ikke 236.
 - Hovedmappa står på `fad51c3e`, der 8.38 er med. Hva gruppen så kl. 20:10, er
   ikke sett her (spørsmål 21).
 
+### 14. «i ettertid» og «Signalnett» (beskjeden kl. 20:38)
+
+- **Når en dag får signalet i ettertid** (`src/ettertid.py` 1–24 og PRD-en,
+  FR-408, «Signalet regnet i ettertid»): til slutt i hver henting regnes
+  signalet for hver børsdag med kurser i basen som mangler en vurdering fra
+  kvelden. Det gjelder bare aksjer i lista som har nok kursdager. Dagen mangler
+  vurdering når ingen henting skrev den kvelden. Det er dagene før appen
+  begynte å hente, dagene før aksjen kom med i lista (`app.py` 2763–2764:
+  «En aksje som kom inn i lista senere, kan ha en rad i ettertid for
+  dagen.»), og kvelder uten henting (PRD-en: «KI-tekst for små hull, 1–3
+  kvelder uten henting, er ikke i v1»).
+- **«Signalet er det samme» stemmer ikke helt.** Signalet regnes med `vurder()`
+  fra kvelden, men med regelen og parametrene slik de er når det regnes, og
+  bare med kursene til og med dagen som står i basen (`ettertid.py` 3–8).
+  PRD-en sier at en vurdering skrevet senere «ville vært *dagens* parametres
+  svar, ikke datidens» (tabellen under «Kveldens vurdering etterfylles ikke»).
+  De riktige ordene er derfor «regnet senere, med regelen slik den er nå, og
+  bare kursene til og med dagen». «Uten KI-tekst» stemmer (FR-408: «Ingen
+  KI-tekst»).
+- **Tekstene i dag:** hjelpen bak ? ved «Signalet dag for dag» er
+  `hjelpetekster.py`, «historikken», høyst 50 ord og én ting per setning
+  (8.26). På main står «… og «i ettertid» er regnet senere.». På 8.42 står
+  «… «i ettertid» er regnet senere fra kursene.» (O4). Forklaringen over
+  kalenderen kommer fra 8.42 (`aksje.html`, `ul.dagforklaring`): «Stiplet
+  ramme og «i ettertid»: signalet for dagen ble regnet ut senere fra kursene,
+  ikke samme kveld. Slike dager har ingen KI-tekst.»
+- **«Signalnett» er ingen skrivefeil.** Det er navnet på det oppdiktede
+  telekomselskapet SGNT i demoen (`demo.py` 156: `Aksje("SGNT", "SGNT.OL",
+  "Signalnett", "Telekom")`). Det er brukt fra story 3.4
+  (`spec-3-4-demoversjonen.md` 67), og det har investorside og tegning
+  (`sgnt.svg`). Oppsummeringen under kalenderen er `aksje.html` 541 på main:
+  «‹Måned› samlet: ‹navnet på aksjen› skilte seg ut …». På siden for SGNT gir
+  den «September samlet: Signalnett skilte seg ut …». Ordet kommer fra
+  demodataene, ikke fra 8.42 eller fra en mal.
+
 ## Akseptkriteriene
 
 Hvert kriterium har en test som feiler før byggingen, i demoen og i den ekte
@@ -684,6 +719,21 @@ spesifikasjonens, og alle nye tekster står i «Til gruppen før flettingen».
   `tests/test_funnene_8_2b.py` 242 sjekker hele `<p class="uten">` og må
   kanskje endres. Hvis den gjør det, føres det under «Eldre tester som må
   endres».
+
+- **AK33 Grunnen til «i ettertid» (beskjeden kl. 20:38, steg 1).** Hjelpen bak
+  ? ved «Signalet dag for dag» og forklaringen over kalenderen fra 8.42 sier
+  hvorfor dagen er regnet i ettertid, med ordene fra punkt 14. Forslag til
+  forklaringen over kalenderen: «Stiplet ramme og «i ettertid»: appen skrev
+  ingen vurdering den kvelden, fordi kursene ikke ble hentet da (før appen
+  begynte å hente, før aksjen kom med i lista, eller en kveld uten henting).
+  Signalet er regnet senere, med regelen slik den er nå og bare kursene til og
+  med dagen. Slike dager har ingen KI-tekst.» Forslag til hjelpen, innenfor 50
+  ord og én ting per setning: «… «i ettertid» er regnet senere fra kursene,
+  fordi appen ikke hentet den kvelden.» Begge tekstene vises i «Til gruppen
+  før flettingen». Ordtellingen for hjelpen testes som før.
+- **AK34 «Signalnett» (steg 2).** Ingen endring, fordi det er navnet på
+  demoselskapet SGNT (punkt 14). Ingen test, fordi det ikke er noe å rette.
+  Spørsmål 22.
 
 ## Tekstene som endres
 
@@ -1094,6 +1144,19 @@ regelen 08.12 kl. 21:43. Ingen er høye.
     Signal (demo)» pekte på en ZIP-kopi fra 03.12, før 8.37c og 8.38. Kopien
     har ikke `ki_oppsett.py` (lest i mappa 11.12). AK31 kommer i stedet.
 
+22. **«Signalnett» (lav; AK34).** Gruppen leste «September samlet:
+    Signalnett skilte seg ut …» som en skrivefeil, men det er navnet på
+    demoselskapet SGNT. *Forslag:* ingen endring. Navnet står i
+    investorsiden, tegningen og testene, og en lignende forveksling kan skje
+    med andre navn. *Alternativ:* SGNT får et navn som ikke ligner et ord i
+    appen. Da endres `demo.py`, tegningen, investorsiden og avtrykkene.
+23. **«Signalet er det samme» (middels; AK33).** Eksempelteksten i beskjeden
+    sier «Signalet er det samme», men signalet i ettertid regnes med regelen
+    slik den er nå, ikke den som gjaldt den kvelden (punkt 14). *Forslag:*
+    «Signalet er regnet senere, med regelen slik den er nå og bare kursene til
+    og med dagen.» *Alternativ:* «Signalet er regnet på samme måte, men
+    senere.», som er kortere og ikke nevner regelen.
+
 ## Det som ikke er slått opp
 
 - **Instruksjonen til den planlagte oppgaven «Morgensjekk OSE Signal»** er
@@ -1133,3 +1196,5 @@ regelen 08.12 kl. 21:43. Ingen er høye.
 *Lagt til 2026-12-11 (gruppens svar kl. 20:33, rådet anbefalte det):* AK32 er lenken til siste børsdag etter setningen om KI-tekst i demoen. Den gjelder bare demoen, og testen skrives først.
 
 *Lagt til 2026-12-11 (gruppens svar kl. 20:41):* spørsmål 20 er besvart. Alle 30 demoaksjene har investorside, 16 med tegning og 14 uten. Testen går gjennom alle (AK28 og AK29).
+
+*Lagt til 2026-12-11 (beskjeden kl. 20:38, gruppens svar, rådet anbefalte det):* «i ettertid» og «Signalnett». Det er punkt 14 under «Det som er slått opp», AK33–AK34 og spørsmål 22–23. «Signalnett» er navnet på demoselskapet SGNT. «Signalet er det samme» stemmer ikke helt (spørsmål 23, middels).
