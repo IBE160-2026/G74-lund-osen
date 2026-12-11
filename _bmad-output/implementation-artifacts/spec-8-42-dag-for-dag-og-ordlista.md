@@ -971,6 +971,55 @@ signalet»), `docs/appen/boersometeret-demo.png` og
 `docs/skjermene/` under 8.42: kalenderen for mars 2026 og «Er du sikker?» for
 «De 15 mest omsatte» (spørsmål 24).
 
+### Etter svaret 11.12 kl. 11:20
+
+Bygget 11.12 kl. 11:18–11:48 (`date`) på grenen. Commitene, i rekkefølge:
+
+| Commit | Sak |
+|---|---|
+| `2a38b09d` | Svarene ved spørsmål 25–27 og svaret om vaktene |
+| `5bdc85a0` | Testene for vaktene, før rettingen |
+| `da221cb7` | Vaktene rettet, og «børsdagene» tilbake i «Mer om grafen» |
+| `7d6e38be` | Steg 17: smalere boks og ringen ved «‹Måned› samlet» (spørsmål 27) |
+| `8926f901` | Blandet i omvisningen og «Følg en aksje» etter ordlista (spørsmål 25) |
+| `bf229ba1` | Kortene for sjekkene etter ordlista (spørsmål 26) |
+| denne | Det som ble gjort etter svaret |
+
+**Hvor vaktene sto.** Vakten under grafen (`("kjøp", "selg", "bør")` som
+del av et ord, `test_app.py`, `TestIndekslinjaPaaAksjesiden`) kom fra main,
+`24849dd9` 18.10, ikke fra 8.39 eller 8.42. Unntaket for «aksjer som handles
+mer» i `TestIkkeRaad` (`test_hjelpetekster.py`) kom fra 8.42 (`3f84e823`), og
+`\bhandl` fra main (`faaa36ca` 17.10). «dagene før» i «Mer om grafen» kom fra
+8.7 på main (`2d0cfc8b`, PR #135); 8.42 skrev «børsdagene» og satte «dagene
+før» tilbake i `87b007ac`. Ingenting av dette står i 8.39
+(`5a595247`), så 8.39 trenger ingen retting for vaktene.
+
+**Testene som feilet først:**
+
+- Vaktene kl. 11:19: 5 feilet og 41 sto («børsdagene» lest som «bør»,
+  «handles lite» og «handles mer» uten «aksjer som» stoppet, og «dagene før»
+  i «Mer om grafen»). Testene som viser at «bør handle», «handle nå»,
+  «Handler du nå?» og «Den handles mye.» fortsatt stoppes, sto.
+- Steg 17 kl. 11:24: `test_ringene_og_knappene[3-1366-768]` og
+  `[3-1920-1080]` feilet med `FAAR_IKKE_PLASS` uten steg 17. Med bare den
+  lille ringen flyttet feilet 1920 × 1080 fortsatt, nå med den store ringen
+  under boksen (kl. 11:25); med den smalere boksen sto begge (kl. 11:27).
+- Spørsmål 25 kl. 11:34: 6 feilet (vakten for ordlista i omvisningen og i
+  `folg.html`, og tekstene i `test_omvisningen_8_37c.py`).
+- Spørsmål 26 kl. 11:39: 23 feilet (vakten for ordlista på aksjesiden, de to
+  nye testene i `TestSpoersmaal26Kortene` og 19 eldre tester som låste
+  «Sjekk 1–3», «standardavvik» og «× medianen»; hver har nå en linje om
+  svaret).
+
+**Etter rettingen** sto de berørte testfilene (kl. 11:20–11:47; én eldre
+test i `test_aksjedetalj.py` som var glemt, ble rettet kl. 11:47 før commiten). Hele
+kodesettet er ikke kjørt, fordi 8.42 legges oppå main etter at 8.39 er
+flettet; CI kjører det.
+
+**Bildet som også må tas på nytt:** `docs/appen/aksjesiden-brfe-demo.png`
+(kortene for sjekkene, spørsmål 26), og bildene av omvisningen i steg 17
+hvis de tas.
+
 ## Til gruppen før flettingen
 
 Svaret 10.12 kl. 20:05 sier at tekstene vises gruppen før flettingen. Hver ny
