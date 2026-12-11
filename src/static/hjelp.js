@@ -226,7 +226,7 @@ const OMVISNING = {
   },
 
   // Adressen et steg står på: stegets egen, aksjesiden fra oversikten, eller
-  // investorsiden for den samme aksjen (steg 19). null når den ikke er kjent.
+  // investorsiden for den samme aksjen (steg 20). null når den ikke er kjent.
   adresse(s, aksjen) {
     if (s.adresse) return s.adresse;
     if (s.side === "aksje") return aksjen || null;
@@ -718,7 +718,7 @@ if (typeof module === "object" && module.exports) {
       const b = boksrute();
       smaa = smaa.filter((r) => r.top >= 0 && r.bottom <= window.innerHeight && !O.dekker(r, b));
     }
-    // Steg 26: panelet når det er åpnet, ellers bare knappen.
+    // Steg 27: panelet når det er åpnet, ellers bare knappen.
     if (panelet && !panelet.panel.hidden) {
       return { stor: null, fast: ruten(panelet.panel), smaa, kolonne: null };
     }
@@ -915,7 +915,7 @@ if (typeof module === "object" && module.exports) {
     flyttTekst();
   }
 
-  // Steg 24: tabellen i børsometeret er åpen fra start. Har brukeren lukket
+  // Steg 25: tabellen i børsometeret er åpen fra start. Har brukeren lukket
   // den, åpner steget den, og lukker den igjen når steget forlates
   // (spørsmål 11).
   let tabellen = null;
@@ -931,7 +931,7 @@ if (typeof module === "object" && module.exports) {
     tabellen = null;
   }
 
-  // Steg 26: panelet «Mine notater» åpnes på venstre side fra 1056 px, og
+  // Steg 27: panelet «Mine notater» åpnes på venstre side fra 1056 px, og
   // lukkes og settes tilbake når steget forlates, også i localStorage, så
   // brukerens valg står (del 5). Smalere ringes bare knappen (spørsmål 6).
   let panelet = null;
@@ -957,7 +957,7 @@ if (typeof module === "object" && module.exports) {
     knappen.click();
     // G13: panelskriptet lagrer «åpent» når knappen trykkes. Det gamle valget
     // skrives tilbake med en gang, så en ny lasting, en lenke eller Tilbake i
-    // steg 26 ikke lar panelet stå åpent etterpå.
+    // steg 27 ikke lar panelet stå åpent etterpå.
     skriv("localStorage", NOTATPANEL.AAPENT, panelet.aapent);
   }
   function lukkPanelet() {
@@ -1211,7 +1211,7 @@ if (typeof module === "object" && module.exports) {
   // Skriftene kan flytte siden når de er lastet: ringene tegnes på nytt.
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(paaNytt);
   // Etter resten av fila, så panelet for «Mine notater» har knappen sin
-  // når steg 26 åpner det rett etter at siden er lastet.
+  // når steg 27 åpner det rett etter at siden er lastet.
   setTimeout(oppstart, 0);
   // En side fra hurtigbufferen ved «Tilbake» leser tilstanden på nytt.
   window.addEventListener("pageshow", (e) => {

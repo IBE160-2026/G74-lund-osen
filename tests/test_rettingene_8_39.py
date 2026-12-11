@@ -214,7 +214,7 @@ class TestT6Boersometer:
         """T6 (ECH2, TH3, BL9): ville feilet hvis setningen om overskriften sto
         uten krever, så steget sa noe overskriften «Børsometer» ikke sier.
         Ordene er de samme."""
-        html = next(s for s in omvisning.omvisningen(demo=demo_, side="boersometer") if s["nr"] == 22)["html"]
+        html = next(s for s in omvisning.omvisningen(demo=demo_, side="boersometer") if s["nr"] == 23)["html"]
         setningen = "Overskriften sier hvilke bransjer som steg og falt mest."
         treff = re.search(r'<p class="omvisning-avsnitt" data-krever="([^"]+)">([^<]*)</p>', html)
         assert treff and treff.group(2) == setningen, html
@@ -428,8 +428,9 @@ class TestLaveKursgrafen:
 class TestLaveSteg15:
     def test_ech5_krever_paa_t_b_i_og_den_moerke_streken(self):
         """ECH5: radene for T, B, I og den mørke streken står bare når grafen
-        har snittet, båndet eller strekene, som raden for justeringsdagen."""
-        femten = next(s for s in omvisning.omvisningen(demo=True, side="aksje") if s["nr"] == 15)["html"]
+        har snittet, båndet eller strekene, som raden for justeringsdagen.
+        Spørsmål 21: radene står i steg 15 og 16."""
+        femten = "".join(s["html"] for s in omvisning.omvisningen(demo=True, side="aksje") if s["nr"] in (15, 16))
         rader = femten.split('<li class="omvisning-rad"')[1:]
         krever = [re.search(r'^ data-krever="([^"]*)"', r) for r in rader]
         assert [k.group(1) if k else None for k in krever] == [
@@ -449,9 +450,13 @@ class TestLaveSteg15:
     def test_ech6_tallene_fra_tallfunksjonen(self):
         """ECH6 og TH16: ville feilet med «3 eller 3 av 3» når terskelen er 3,
         eller hvis tallene ikke fulgte parametrene."""
-        tre = tekst(omvisning._innhold(15, Parametre(terskel=3), True, None, 2026, 15))
+        # Spørsmål 21: raden for positiv står i steg 16, snittet og strekene i 15.
+        tre = tekst(omvisning._innhold(16, Parametre(terskel=3), True, None, 2026, 15))
         assert "positiv: en dag som skilte seg ut, 3 av 3" in tre and "3 eller 3 av 3" not in tre
-        andre = tekst(omvisning._innhold(15, Parametre(ma_vindu=40, volum_vindu=10, terskel=1), True, None, 2026, 15))
+        p = Parametre(ma_vindu=40, volum_vindu=10, terskel=1)
+        andre = tekst(omvisning._innhold(15, p, True, None, 2026, 15)) + tekst(
+            omvisning._innhold(16, p, True, None, 2026, 15)
+        )
         assert "snittet siste 40 dager" in andre and "de 10 børsdagene før" in andre and "1 eller 3 av 3" in andre
 
 

@@ -237,10 +237,11 @@ class TestAK9OgAK10Justeringsdagen:
 
     def test_streken_og_raden_i_steg_15(self, versjon):
         """Ville feilet uten streken i grafen, med «utbytte» i raden, eller
-        uten krever på streken, så raden står uten strek."""
+        uten krever på streken, så raden står uten strek. Raden står i steg 16
+        etter spørsmål 21 (svaret 11.12 kl. 14:25)."""
         side = _side(versjon, f"/aksje/{demo.JUSTERT_I_DEMOEN}")
         assert '<line class="justeringsdag"' in _svg(side)
-        femten = steget(side, 15)["html"]
+        femten = steget(side, 16)["html"]
         rad = [r for r in femten.split("<li class=") if "justeringsdag:" in r]
         assert len(rad) == 1 and 'data-krever="svg.graf line.justeringsdag"' in rad[0]
         assert "justeringsdag: kursen er justert den dagen" in tekst(rad[0]) and "utbytte" not in rad[0]
@@ -305,9 +306,14 @@ RADENE = [
 class TestAK14Steg15:
     @pytest.mark.parametrize("demo_", [True, False])
     def test_en_rad_per_merke_i_rekkefoelgen(self, demo_):
-        """Ville feilet med fem rader, som før, eller i en annen rekkefølge."""
-        femten = next(s for s in omvisning.omvisningen(demo=demo_, side="aksje") if s["nr"] == 15)["html"]
-        rader = femten.split('<li class="omvisning-rad"')[1:]
+        """Ville feilet med fem rader, som før, eller i en annen rekkefølge.
+        Spørsmål 21 (svaret 11.12 kl. 14:25): linjene i steg 15 og merkene på
+        kurslinja i steg 16."""
+        stegene = {s["nr"]: s["html"] for s in omvisning.omvisningen(demo=demo_, side="aksje")}
+        femten = stegene[15].split('<li class="omvisning-rad"')[1:]
+        seksten = stegene[16].split('<li class="omvisning-rad"')[1:]
+        assert (len(femten), len(seksten)) == (6, 5)
+        rader = femten + seksten
         assert len(rader) == len(RADENE)
         for rad, (tag, klasse, ord_) in zip(rader, RADENE, strict=True):
             assert f'<{tag} class="{klasse}"' in rad, klasse
@@ -328,9 +334,9 @@ class TestAK14Steg15:
             assert f'<{tag} class="{klasse}"' in grafen, klasse
 
     def test_ingen_omvisning_linje_eller_gulstrek(self):
-        """Ville feilet hvis steg 15 fortsatt tegnet merkene med egne spenn
-        som ikke er grafens."""
-        femten = next(s for s in omvisning.omvisningen(demo=True, side="aksje") if s["nr"] == 15)["html"]
+        """Ville feilet hvis steg 15 eller 16 fortsatt tegnet merkene med egne
+        spenn som ikke er grafens."""
+        femten = "".join(s["html"] for s in omvisning.omvisningen(demo=True, side="aksje") if s["nr"] in (15, 16))
         assert (
             "omvisning-linje" not in femten and "omvisning-gulstrek" not in femten and "omvisning-baand" not in femten
         )
@@ -340,10 +346,12 @@ class TestAK15DenGraaSetningen:
     @pytest.mark.parametrize("demo_", [True, False])
     def test_prikkesetningen_er_borte_musa_staar(self, demo_):
         """Spørsmål 9: ville feilet med «Prikkene på kurslinja er …» i steg
-        15, eller uten setningen om musa (svaret på G7)."""
-        femten = tekst(next(s for s in omvisning.omvisningen(demo=demo_, side="aksje") if s["nr"] == 15)["html"])
-        assert "Prikkene på kurslinja er dagene" not in femten
-        assert femten.endswith("Før musa over grafen for å se tallene hver dag.")
+        15 eller 16, eller uten setningen om musa (svaret på G7), som står i
+        steg 16 etter spørsmål 21."""
+        stegene = {s["nr"]: tekst(s["html"]) for s in omvisning.omvisningen(demo=demo_, side="aksje")}
+        assert "Prikkene på kurslinja er dagene" not in stegene[15] + stegene[16]
+        assert "Før musa over grafen" not in stegene[15]
+        assert stegene[16].endswith("Før musa over grafen for å se tallene hver dag.")
 
 
 # --- E. Dokumentene ----------------------------------------------------------------

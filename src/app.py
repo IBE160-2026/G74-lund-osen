@@ -686,7 +686,7 @@ def _utenfor_maalingen():
 
 def _lista_er_full() -> bool:
     """Story 8.35 (gruppens svar 07.12 kl. 21:00): sann når appen følger
-    TAK aksjer, så steg 28 i omvisningen (PR 2 av 8.37c) har raden «Lista er
+    TAK aksjer, så steg 29 i omvisningen (PR 2 av 8.37c) har raden «Lista er
     full» med teksten siden viser (valg.FULL; svaret 09.12 kl. 11:12 på R6).
     Bare lesing, og bare på rutene som leser basen."""
     if request.endpoint not in _RUTER_MED_BASE:
@@ -2555,7 +2555,7 @@ def demoselskap(symbol: str):
     # Story 8.41 (svaret 08.12 kl. 17:44, spørsmål 6): og med hvor aksjesiden kom fra.
     g.kom_fra = _kom_fra()
     g.fra_aksje = g.kom_fra.adresse if g.kom_fra.kjent else None
-    # Story 8.37c: steg 19 i omvisningen står på denne siden, bare i demoen.
+    # Story 8.37c: steg 20 i omvisningen står på denne siden, bare i demoen.
     g.omvisning_side = "investorside"
     return render_template("investorside.html", side=side, aktiv="aksje", omvisning_side="investorside")
 

@@ -188,7 +188,7 @@ class TestAK20Steg22:
         from test_omvisningen_8_37c import tekst
 
         for demo_ in (True, False):
-            steg = next(s for s in omvisning.omvisningen(demo=demo_, side="boersometer") if s["nr"] == 22)
+            steg = next(s for s in omvisning.omvisningen(demo=demo_, side="boersometer") if s["nr"] == 23)
             assert tekst(steg["html"]).startswith(
                 "Hele lista på ett blikk. Overskriften sier hvilke bransjer som steg og falt mest. Snittet for hver "
                 "bransje står over den."

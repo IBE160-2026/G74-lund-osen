@@ -93,21 +93,25 @@ STEG_15 = r"""
 """
 
 
-def _steg_15(klient, tmp_path, adresse: str) -> dict:  # noqa: F811
+def _steg_15(klient, tmp_path, adresse: str, nr: int = 15) -> dict:  # noqa: F811
+    """Steg 15 eller 16: spørsmål 21 delte steget om kursgrafen i to."""
     aksjen = dataene(klient.get("/").data.decode("utf-8"))["aksjen"]
     html = klient.get(adresse).data.decode("utf-8")
     steg = dataene(html)["steg"]
-    i = next(j for j, s in enumerate(steg) if s["nr"] == 15)
+    i = next(j for j, s in enumerate(steg) if s["nr"] == nr)
     return _kjoer(html, tmp_path, 1366, 768, STEG_15, _foer(adresse, i, aksjen))
 
 
 def test_merkene_i_steg_15_er_tegnet_som_i_grafen(klient, tmp_path):  # noqa: F811
-    """T7 (TH4): ville feilet hvis et merke i steg 15 fikk en annen farge,
+    """T7 (TH4): ville feilet hvis et merke i steg 15 eller 16 fikk en annen farge,
     et annet fyll, en annen dekkevne eller en annen strek enn merket med samme
     element og klasse i grafen, for eksempel med en regel bare for grafen."""
-    r = _steg_15(klient, tmp_path, "/aksje/BRFE")
-    assert r["tittel"] == "Kursgrafen: hva linjene betyr", r
-    assert len(r["merker"]) == 11 and r["ulike"] == [], r
+    femten = _steg_15(klient, tmp_path / "15", "/aksje/BRFE")
+    seksten = _steg_15(klient, tmp_path / "16", "/aksje/BRFE", 16)
+    assert femten["tittel"] == "Linjene i grafen" and seksten["tittel"] == "Merkene på kurslinja", (femten, seksten)
+    # Spørsmål 21: seks merker for linjene og fem for merkene på kurslinja.
+    assert len(femten["merker"]) == 6 and femten["ulike"] == [], femten
+    assert len(seksten["merker"]) == 5 and seksten["ulike"] == [], seksten
 
 
 PLASSEN_I_STEG_15 = r"""
@@ -200,9 +204,10 @@ def test_merkene_paa_kurslinja_synes_under_boksen(klient, tmp_path, bredde, hoey
     assert r["ring"][1] - r["ring"][0] < r["grafen"][1] - r["grafen"][0], ("ringen rundt kurslinja", r)
 
 
-@pytest.mark.parametrize(("adresse", "rader"), [("/aksje/BRFE", 11), ("/aksje/KVST", 10)])
+@pytest.mark.parametrize(("adresse", "rader"), [("/aksje/BRFE", 5), ("/aksje/KVST", 4)])
 def test_raden_for_justeringsdagen_bare_med_streken(klient, tmp_path, adresse, rader):  # noqa: F811
     """TH17: ville feilet hvis raden for justeringsdagen sto på en aksje uten
-    strek i grafen (KVST), eller manglet på BRFE, som har streken."""
-    r = _steg_15(klient, tmp_path, adresse)
+    strek i grafen (KVST), eller manglet på BRFE, som har streken. Raden står
+    i steg 16 etter spørsmål 21."""
+    r = _steg_15(klient, tmp_path, adresse, 16)
     assert r["rader"] == rader, r

@@ -935,7 +935,7 @@ def hjelpetekster(p: Parametre = STANDARD) -> dict[str, Hjelpetekst]:
             # Story 8.26 (tillegg 18, ønsket 11.11 kl. 22:09): høyst 50 ord, én ting per setning.
             # Story 8.38 (AK54, tillegget kl. 21:10, spørsmål 40, gruppens svar
             # 09.12 kl. 22:47): en aksje som ikke er målt, står i egen tekst
-            # (ikke_maalt_folg), likt med lista, siden for én aksje og steg 26.
+            # (ikke_maalt_folg), likt med lista, siden for én aksje og steg 29.
             "Lista har aksjene på Oslo Børs appen ikke følger ennå, med en bransje appen kjenner. "
             "«Mest omsatt først» ordner etter omsetningen de 3 siste månedene, ikke etter signalet. "
             # Gjennomgangen av 8.38 (AKF11, ECH14): grensen fra valg.GRENSE_MNOK.
