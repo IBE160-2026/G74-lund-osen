@@ -2,7 +2,7 @@
 title: 'Story 8.42: Dag for dag, U144 og ordlista'
 type: 'feature'
 created: '2026-12-10'
-updated: '2026-12-11T23:59'
+updated: 2026-12-12T00:44
 status: 'draft'
 route: 'dispatch'
 baseline_commit: '27694608'
@@ -1426,6 +1426,9 @@ bygges som foreslått (stående regel 08.12 kl. 21:43). Ingen høye funn.
     eller mer:». Radene i «Volumet» står bare når streken og grensen er tegnet.
     En test med en graf som bare har negative dager. *Alternativ:* radene står
     som nå, og AKD2 får en Rettet-linje.
+    *Svar 12.12 kl. 00:45 (gruppen, rådet anbefalte det):* radene Positiv,
+    Negativ og Blandet i «Mer om grafen» vises bare når grafen har slike
+    dager (AKD2). L2 følger med og bygges også.
 39. **T2 (middels; BL1): tre krav fra FR-202 er borte fra «Mer om grafen»
     (regel 13).** (1) Båndet går rundt forrige dags kurs. (2) «Begge linjene er
     tegnet på kursen justert …», kravet om samme serie for kurslinja og MA50.
@@ -1437,6 +1440,12 @@ bygges som foreslått (stående regel 08.12 kl. 21:43). Ingen høye funn.
     grafen.». (2) står i linja øverst: «Kursen og snittet er justert for
     utbytte og splitt.», og ankeret vakter den. *Alternativ:* tekstene står som
     nå, og FR-202 får en dato i endringsloggen.
+    *Svar 12.12 kl. 00:45 (gruppen, rådet anbefalte det):* de tre kravene
+    fra FR-202 settes inn igjen i «Mer om grafen» som korte rader med enkle
+    ord, uten faguttrykk (ordlista): båndet går rundt forrige dags kurs;
+    kursen og snittet bruker samme justerte serie; indeksen er regnet om fra
+    første dag i grafen. En vakt (anker) ser etter setningen om samme serie
+    igjen.
 40. **T3 (middels; AKF2, BL11): bildene er ikke tatt på nytt.** AK19, svaret
     på spørsmål 24 (et nytt bilde av mars 2026) og «Dokumentene» ber om nye
     bilder. Avtrykkene i `test_docker.py` er regnet om «uten nye bilder», også
@@ -1447,6 +1456,9 @@ bygges som foreslått (stående regel 08.12 kl. 21:43). Ingen høye funn.
     flettet og før README-prøven, fordi 8.43 og 8.44 endrer de samme sidene.
     `docs/skjermene.md` får nå en liste over hvert bilde som må tas, med
     storyen. *Alternativ:* bildene for 8.42 tas før flettingen lørdag.
+    *Svar 12.12 kl. 00:45 (gruppen, rådet anbefalte det):* ingen kode.
+    Bildene tas i én runde søndag, etter at 8.44 er flettet og før
+    README-prøven.
 41. **T4 (middels; TH): to datoer for når signalet begynner.** «Signalet er
     lagret fra …» i «Mer om grafen» (`aksje.html` 400–401) tar med rader med
     grunn (`_signaldagene`, `app.py` 2604). Linja «Signalet regnes fra …»
@@ -1456,6 +1468,10 @@ bygges som foreslått (stående regel 08.12 kl. 21:43). Ingen høye funn.
     om grafen» bruker samme dato som linja, og sier «Signalet regnes fra …».
     *Alternativ:* begge står, og setningen i «Mer om grafen» sier «Vurderinger
     er lagret fra …, signalet fra …».
+    *Svar 12.12 kl. 00:45 (gruppen, rådet anbefalte det):* aksjesiden viser
+    én dato for når signalet begynner, fra samme kilde overalt. Det gjelder
+    også aksjer som først fikk «Trenger 51 dager». «Mer om grafen» og linja
+    bruker altså samme dato.
 42. **T5 (middels; AKF3, AKF5): ordlista og vakten.** Ordlista har «medianen»
     og «medianvolumet», ikke «median» som i forslaget gruppen sa ja til (svar
     1). «Median omsetning» står i appen på «Følg en aksje» (`folg.html` 52) og
@@ -1472,6 +1488,13 @@ bygges som foreslått (stående regel 08.12 kl. 21:43). Ingen høye funn.
     omsetningen av kursene i appen». Ordene med «om …» sjekkes der de står i
     appens tekster. *Alternativ:* «median» velges bort, og «Median omsetning»
     på «Følg en aksje» får et nytt ord.
+    *Svar 12.12 kl. 00:45 (gruppen, rådet anbefalte det):* ordlista har både
+    «median» og «medianen» under ord som ikke brukes. Vakten strammes inn,
+    så den ikke slipper gjennom mer enn ordlista tillater. Unntakene gjelder
+    bare avsnittet ordlista nevner og KI-oppsettet, og ordene med «om …»
+    sjekkes. «median» i appens tekster («Median omsetning …» og
+    kolonneoverskriften i `folg.html`, «Median daglig omsetning …» i
+    `valg.py` og `docs/hjelp.md`) får et vanlig ord etter ordlista.
 
 **Lave, bygges som foreslått**
 
