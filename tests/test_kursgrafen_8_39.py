@@ -115,7 +115,8 @@ class TestAK3OgAK4NavneneVedBaandetOgVolumet:
         Ville feilet hvis B-raden sto et annet sted i feltet til høyre."""
         svg = _svg(_side(versjon))
         kurs = re.search(r'<text class="linjenavn kurs" x="([\d.]+)" y="([\d.]+)"', svg)
-        baand = re.search(r'<text class="linjenavn baand" x="([\d.]+)" y="([\d.]+)">Lyst bånd', svg)
+        # Lagt til 2026-12-11 (gjennomgangen, T2): klassen heter baandnavn.
+        baand = re.search(r'<text class="linjenavn baandnavn" x="([\d.]+)" y="([\d.]+)">Lyst bånd', svg)
         assert kurs and baand
         assert float(baand.group(2)) == pytest.approx(float(kurs.group(2)) + graf.NAVNEAVSTAND)
 
@@ -181,7 +182,8 @@ class TestAK6DenSmaleGrafen:
         hvis den siste linja havnet under feltet for forklaringen."""
         svg = _svg(_side(versjon), "graf smal")
         navnene = re.findall(r'<text class="linjenavn (\w+)" x="[\d.]+" y="([\d.]+)">([^<]*)</text>', svg)
-        assert [n[0] for n in navnene] == ["kurs", "baand", "baand", "snitt", "indeks", "grense", "median"]
+        # Lagt til 2026-12-11 (gjennomgangen, T2): klassen heter baandnavn.
+        assert [n[0] for n in navnene] == ["kurs", "baandnavn", "baandnavn", "snitt", "indeks", "grense", "median"]
         hoyde = graf.SMAL_HOYDE + graf.FORKLARINGSLINJE * (len(navnene) - 3)
         assert f'viewBox="0 0 {graf.SMAL_BREDDE} {hoyde + graf.VOLUMFELT}"' in svg
         assert max(float(y) for _, y, _ in navnene) <= hoyde - 4

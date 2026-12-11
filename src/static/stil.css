@@ -827,8 +827,10 @@ a.tilbake:focus-visible { outline: 3px solid var(--blekk); outline-offset: 2px; 
 /* Story 8.2b, b (U47): navnet ved den stiplede linja, i Dempet som linja. */
 :where(.side-aksje) .linjenavn.indeks { fill: var(--dempet); }
 /* Story 8.39: navnene ved båndet og strekene i volumet, i fargen til det de
-   viser, og --brun for den gule streken, så teksten har nok kontrast. */
-:where(.side-aksje) .linjenavn.baand { fill: var(--kurs); }
+   viser, og --brun for den gule streken, så teksten har nok kontrast.
+   Gjennomgangen 11.12 (T2): navnet ved B heter baandnavn, ikke baand, så
+   regelen for .baand (dekkevnen 0,16 og ingen kant) ikke treffer teksten. */
+:where(.side-aksje) .linjenavn.baandnavn { fill: var(--kurs); }
 :where(.side-aksje) .linjenavn.grense { fill: var(--brun); }
 :where(.side-aksje) .linjenavn.median { fill: var(--tekst); }
 /* Story 8.39 (steg 6 kl. 11:44): de grå merkene T, B og I i grafen, med
