@@ -2,7 +2,7 @@
 title: 'Story 8.42: Dag for dag, U144 og ordlista'
 type: 'feature'
 created: '2026-12-10'
-updated: '2026-12-11T16:31'
+updated: '2026-12-11T17:49'
 status: 'draft'
 route: 'dispatch'
 baseline_commit: '27694608'
@@ -884,6 +884,210 @@ gruppens ord utover svarene 10.12 kl. 20:05, og vakten hopper over dem
     samme. Ikke rettet, fordi det endrer tekster gruppen godkjente kl. 12:15.
     *Forslag:* «Med en dag valgt i datofeltet …» i alle tre, og en datert
     linje i endringsloggen for PRD-en. *Alternativ:* tekstene står.
+
+## Tilleggene 11.12 kl. 17:29–17:50
+
+Gruppen brukte den ekte versjonen etter 8.39 og sendte seks tillegg til 8.42,
+alle etter rådets råd. De bygges i rekkefølge i samme PR (#215). Hvert tillegg
+får en test som skrives først og feiler mot koden fra før.
+
+### Tillegg A: merkene og ikonene i boksene (kl. 17:29)
+
+Ordrett: «Steg 1.
+- Merkene inne i teksten (+1, 0, -1, 2 av 3, 3 av 3, Blandet og de andre) får én og samme lave høyde, ikke høyere enn linja, med samme form og farge som i tabellen. Linjeavstanden i boksen blir jevn.
+- Ikonene i kolonnen til venstre får samme størrelse, ramme og stil.
+- Gjelder alle boksene «Slik leser du ...» (oversikten, aksjesiden, børsometeret, Min liste) og samme merker i hjelpen bak «?».
+- Ingen tekst endres her; «Klikk» -> «Trykk» følger ordlista som før.
+Steg 2. Test som feiler først: en nettlesertest måler at merkene i boksen har samme høyde, og at avstanden mellom linjene er lik, ved 390, 1280 og 1920 bredde. Bilde av boksen før og etter legges ved «Til gruppen før flettingen». 8.42 flettes lørdag som før.»
+
+Slått opp: boksene er «Slik leser du signalet» (`index.html` 289, på
+oversikten og i Min liste på oversikten, `/?vis=min`), «Slik leser du
+børsometeret» (`boersometer.html` 56) og forklaringen over kalenderen på
+aksjesiden (`ul.dagforklaring`, AK1). Siden `/min-liste` har ingen slik boks;
+der måles hjelpen bak «?». Merkene er `.brikke`, `.retningspille` og `.pille`
+fra `_brikker.html`; «1 av 3» er tekst (`.styrketall`), som i tabellen.
+
+- **AKA1** Hvert merke i boksene og i hjelpen bak «?» er like høyt, på alle
+  sidene og i begge versjonene, og ikke høyere enn linja.
+- **AKA2** Avstanden mellom grunnlinjene i hver rad i boksene og i hvert
+  avsnitt i hjelpen er lik, og avstanden fra rad til rad i hjelpen er lik.
+- **AKA3** Ikonene i kolonnen til venstre har samme bredde, høyde, hjørner,
+  bakgrunn og ramme.
+- **AKA4** Ingen tekst endres.
+- **AKA5** Testen er `tests/test_merkene_i_boksene_8_42_nettleser.py`, ved
+  390, 1280 og 1920 px, i demoen og i den ekte versjonen.
+- **AKA6** Bildene `docs/skjermene/8-42-boksen-foer.png` og
+  `8-42-boksen-etter.png` (oversikten, 1280 px, demoen).
+
+### Tillegg B: kildelinja under overskriften (kl. 17:33)
+
+Ordrett: «Den grå kildelinja under overskriften skrives likt overalt, med ukedag, som på Børsometeret etter 8.39: «Oslo Børs · torsdag 10.12 · 18 aksjer». Oversikten har i dag «Oslo Børs · 10.12 · 18 aksjer». Finn alle sider med en slik linje, gjør dem like, før formen i docs/ordlista.md, og test som feiler først. Den grå, mindre skriften står som i dag.»
+
+Slått opp (`p.meta` i malene): oversikten og Min liste der (`index.html` 269,
+«{børs} · {dato} · {n} aksjer»), Børsometer (`boersometer.html` 34, «{børs} ·
+{ukedag} {dato} · {n} aksjer i {m} bransjer») og aksjesiden (`aksje.html` 64,
+«{børs} · {dato}»). Siden `/min-liste` har ingen slik linje.
+`aksje_uten_kurser.html` 23 har bare børsen, uten dag, og demoens
+investorside og EODHD-side har en annen linje (bransjen, steget); de endres
+ikke.
+
+- **AKB1** Linja er «{børs} · {ukedag} {dd.mm}», og «· {n} aksjer» der siden
+  teller aksjer, laget av én makro (`_kildelinje.html`), med ukedagen fra
+  filteret `ukedag`, som Børsometer.
+- **AKB2** Børsometer beholder «i {m} bransjer» etter antallet.
+- **AKB3** Den grå, mindre skriften (`p.meta`) står.
+- **AKB4** Formen står i `docs/ordlista.md`.
+- **AKB5** Testen sjekker linja på oversikten, Min liste på oversikten,
+  Børsometer og aksjesiden, i demoen og i den ekte versjonen.
+
+### Tillegg C: datoen i graftittelen og «Kurs (justert)» (kl. 17:38)
+
+Ordrett: «- Graftittelen på aksjesiden: datoen («torsdag 10.12») får samme størrelse, skrift og farge som «Kursutvikling, 6 måneder fram til». Linjeskiftet på smal skjerm etter U147 står.
+- Navnet på kurslinja blir «Kurs (justert)» i stedet for «Kurs (justert for utbytte)», fordi kursen fra EODHD er justert for både utbytte og splitt, og appen ikke kan skille dem (undersøkelsen 10.12). «Mer om grafen» får én setning om at kursen er justert for utbytte og splitt. Sjekk at FR-407 og testene om ordet «utbytte» fortsatt består, og før ordet i docs/ordlista.md.
+Steg 2. Test som feiler først for begge. Tekstene i «Til gruppen før flettingen».»
+
+Setningen om «Mer om grafen» er erstattet av tillegg D (kl. 17:45).
+
+- **AKC1** `span.grafdato` har samme `font-size`, `font-family`,
+  `font-weight` og `color` som resten av tittelen, ved 390, 1280 og 1920 px.
+  Datoen står fortsatt på egen linje (`display: block`, U147).
+- **AKC2** Navnet på kurslinja i grafen og i forklaringen under datoene på
+  smal skjerm er «Kurs (justert)». Hjelpen som peker på navnet, følger.
+- **AKC3** FR-407: «utbytte» står ikke ved merket for justeringsdagen, og
+  testene i `tests/test_justeringsdager_2_6_8_14.py` består.
+- **AKC4** `docs/ordlista.md` har «Kurs (justert)» og «justert for utbytte og
+  splitt». FR-202 og `docs/hjelp.md` følger, med en datert linje i
+  endringsloggen.
+
+### Tillegg D: «Mer om grafen» i rader (kl. 17:45)
+
+Ordrett: «I stedet for ett langt grått avsnitt: vanlig tekststørrelse og tekstfarge, én rad per ting med merket tegnet som i grafen (samme klasser) til venstre, i tre grupper:
+- Øverst én linje: «Grafen viser [fra] til [til]. Kursen er justert for utbytte og splitt.»
+- Linjene: «Kursen» · T «Trend: snittet de siste 50 dagene. Kurs langt over eller under gir utslag.» · B «Bevegelse: det lyse båndet er vanlig sving de 20 børsdagene før. Kurs utenfor båndet gir utslag.» · stiplet «Hovedindeksen, regnet om så den starter på aksjens kurs. Over den stiplede = bedre enn indeksen.»
+- Merkene på kurslinja: «Positiv · signalstyrke 2 eller mer» · «Negativ» · «Blandet» · «Regnet i ettertid · [n] av [m] dager» · «Justeringsdag · [n] det siste året, sist [dato]» (raden bare når grafen har en).
+- Volumet: I «Interesse: den gule streken (1,5 × vanlig volum). En søyle over streken gir utslag.» · «Vanlig volum de 20 børsdagene før».
+Tallene ({n}, datoene, terskelen 2) regnes av appen som i dag. Ingen «standardavvik», «median» eller «sjekk 2/3» (ordlista). Samme i demoen.
+Steg 2. Test som feiler først (radene og merkene finnes, ingen faguttrykk, skriftstørrelse lik brødteksten), nettleserbilde ved 390 og 1280 bredde i «Til gruppen før flettingen».»
+
+Tallene i teksten er de koden bruker: 50 (`MA_VINDU`), 20
+(`VOLATILITET_VINDU` og `VOLUM_VINDU`), 1,5 (`VOLUMFAKTOR`) og 2 (`TERSKEL`)
+i `signalberegning.py` 31–41. De settes inn fra `Parametre`, ikke som tekst.
+
+- **AKD1** «Mer om grafen» har én linje øverst og tre grupper, «Linjene»,
+  «Merkene på kurslinja» og «Volumet», med én rad per ting og merket til
+  venstre, tegnet med de samme klassene som i grafen (`grafmerke` fra
+  `omvisning.py`, som steg 15 og 16).
+- **AKD2** En rad står bare når grafen har det raden forklarer.
+- **AKD3** Ingen ord fra «Ikke bruk» i ordlista.
+- **AKD4** Skriften i radene har samme `font-size` og farge som brødteksten.
+- **AKD5** Bildene `docs/skjermene/8-42-mer-om-grafen-390.png` og
+  `8-42-mer-om-grafen-1280.png` (demoen).
+- **AKD6** Hjelpen, `docs/hjelp.md` og FR-202 følger, med en datert linje i
+  endringsloggen.
+
+### Tillegg E: linja «Laget av KI. Regelforklaringen over …» (kl. 17:50)
+
+Ordrett: «Punkt 1: linja «Laget av KI. Regelforklaringen over er det signalet bygger på.» står mellom KI-teksten og sjekkene, og sier «over» om sjekkene, som står under. Sjekk hvilke deler av boksen som er KI og hvilke som er regler, og gjør skillet tydelig: merket «Laget av KI» står ved KI-teksten, og ordet peker riktig vei til regelforklaringen. Prompten, KI-formene og kontrollen (10.16) endres ikke. Test som feiler først; teksten i «Til gruppen før flettingen».»
+
+**Slått opp og målt 11.12 (ikke bygget, spørsmål 31).** Linja står i
+`aksje.html` 459 (demoens tekst for hånd, med `merke_for_haand` foran) og 463
+(«Laget av KI. …»), rett over KI-teksten i rammen «Signalet forklart». Målt i
+Edge uten hode på `/aksje/BRFE` i demoen med KI på, toppen av hver del:
+
+| Del | 390 px | 1280 px |
+|---|---|---|
+| «Hvorfor signalet ble 3» og kortene for T, B og I (regelforklaringen, FR-602) | 949–2106 | 614–1030 |
+| Kursgrafen | (lenger ned) | 1317–1776 |
+| Rammen «Signalet forklart» | 3266 | 1957 |
+| «Signalet ble slik denne dagen.» og «Samme dag …» (appens setninger) | 3377–3477 | 2032–2084 |
+| «Laget av KI. Regelforklaringen over er det signalet bygger på.» | 3502 | 2109 |
+| KI-teksten, med den første delen «Sjekkene» og T, B og I som brikker | 3548–4426 | 2137–2699 |
+| «Signalet bygger bare på kurs og volum i sjekkene over, …» | 4464 | 2737 |
+
+Regelforklaringen står altså **over** rammen, så «over» peker riktig vei i
+begge bredder. Det som står under linja, er KI-teksten selv: `ki_oppsett.py`
+62 setter overskriften «Sjekkene» over KI-setningene om T, B og I, med
+brikkene fra tabellen (8.38, AK33–AK37). Det er trolig det som ble lest som
+sjekkene. «Under» ville pekt feil vei. Linja står ikke i prompten, i
+KI-formene eller i kontrollen, og ikke i avtrykkene i `test_ki_dagen.py` og
+`test_ki_modell.py`. Den er låst i `test_demo_ki.py` 357–361,
+`test_demoen_med_18_8_35.py` 43 og `test_designforslaget.py` 472 (bare
+«Laget av KI.»). En test som feiler først, kan ikke skrives for «over», fordi
+ordet alt peker riktig vei.
+
+### Tillegg F: «Til ‹måned›» i linja over kalenderen (kl. 17:48)
+
+Ordrett: «i «Signalet dag for dag» står lenken «Til desember 2026» et hakk høyere enn «‹ september 2026», «Oktober 2026» og «november 2026 ›» i linja over kalenderen. Alle fire skal stå på samme linje med samme høyde. 8.42 endrer bla-knappene uansett; er det alt rettet der, si fra. Nettlesertest som måler at de fire står på samme linje ved 390, 1280 og 1920 bredde, og bilde i «Til gruppen før flettingen».»
+
+**Ikke rettet i 8.42.** Målt på `/aksje/BRFE?maaned=2026-09` i demoen:
+«‹ august 2026» og «oktober 2026 ›» har toppen 3132,63 og høyden 44 px ved
+1280 og 1920 px, «Til oktober 2026» toppen 3126,63, 6 px høyere. Grunnen er
+`margin: 0 0 12px 8px` på `a.tilbake-maaned` (`stil.css` 918, 9.18), som
+løfter lenken i en rad med `align-items: center`. Ved 390 px får de fire
+ikke plass på én linje (rundt 550 px tekst og luft), så lenken bryter til en
+ny linje i ruta, og står 6 px for høyt der også.
+
+- **AKF1** «‹ ‹måned›», «‹Måned›», «‹måned› ›» og «Til ‹måned›» har samme
+  midtlinje og pilene og lenken samme høyde (44 px) ved 1280 og 1920 px.
+- **AKF2** Ved 390 px har det som står på samme linje, samme midtlinje.
+  At alle fire står på én linje ved 390 px, krever mindre skrift eller luft
+  (spørsmål 32).
+- **AKF3** Testen er `tests/test_maanedslinja_8_42_nettleser.py`.
+- **AKF4** Bildene `docs/skjermene/8-42-maanedslinja-foer.png` og
+  `8-42-maanedslinja-etter.png` (1280 px, demoen).
+
+### Spørsmål fra tilleggene
+
+29. **FR-407 og raden for justeringsdagen i «Mer om grafen» (middels;
+    tillegg D).** Tillegg D sier «Justeringsdag · [n] det siste året, sist
+    [dato]» med «raden bare når grafen har en». FR-407 sier at aksjesiden
+    sier hvor mange det var det siste året og den siste, «eller at det ikke
+    var noen» (`prd.md` 1152–1154), og
+    `test_ingen_justeringsdager` i `tests/test_justeringsdager_2_6_8_14.py`
+    låser «Ingen justeringsdager det siste året.». Uten en justeringsdag i
+    grafen ville den setningen forsvinne. Ikke bygget slik. *Bygget nå:*
+    raden med merket står når grafen har en justeringsdag; ellers står
+    setningen fra før (FR-407) som den er, uten merke, i samme gruppe.
+    *Forslag:* slik det er bygget. *Alternativ:* FR-407 endres, og
+    setningen tas bort.
+30. **Setningene i «Mer om grafen» som skissen ikke har (middels; tillegg
+    D, regel 13).** Avsnittet hadde setninger som bærer krav, og som
+    skissen ikke nevner: «Kursserien begynner …, så grafen viser bare det den
+    har.» (FR-201), «Signalet er lagret fra …» og «før den dagen er det ikke
+    lagret noe signal» (8.8), «Ingen av dagene i grafen hadde signalstyrke …»,
+    «Dagen er merket med en strek.» og «… har ingen kurs, så grafen slutter
+    …» (8.16b), «Streken mangler for {n} dager …» (NFR-08, FR-202),
+    «Indeksen går bare til …», «Hovedindeksen mangler for perioden …» og
+    «Hovedindeksen kunne ikke leses …» (2.9c), og lista over dagene for
+    skjermleser. Ikke tatt ut. *Bygget nå:* de står som rader uten merke i
+    gruppen de hører til, når de gjelder. *Forslag:* slik. *Alternativ:* de
+    tas ut, og kravene endres.
+31. **Linja «Laget av KI. Regelforklaringen over …» (middels; tillegg E).**
+    Målingen over viser at regelforklaringen står over, så «over» er riktig,
+    og «under» ville pekt feil vei. Det som står under, er KI-teksten med
+    delen «Sjekkene». Ikke bygget. *Forslag:* linja sier hvor
+    regelforklaringen står, for eksempel «Laget av KI. Regelforklaringen er
+    kortene under «Hvorfor signalet ble …» øverst på siden.», og delen i
+    KI-teksten heter noe annet enn «Sjekkene» (`ki_oppsett.py` 62, ikke
+    prompten eller formene). *Alternativ:* linja står, og bare overskriften i
+    KI-teksten endres.
+32. **Linja over kalenderen ved 390 px (lav; tillegg F).** De fire får ikke
+    plass på én linje ved 390 px. *Bygget nå:* samme midtlinje for det som
+    står på samme linje, og lenken bryter til neste linje i ruta.
+    *Forslag:* slik. *Alternativ:* mindre skrift og luft ved smal skjerm.
+33. **«Trend: snittet de siste 50 dagene» (lav; tillegg D).** Skissen sier
+    «dagene», steg 15 og ordlista «børsdagene» (O29). Bygget ordrett,
+    «dagene». *Forslag:* «børsdagene», som steg 15. *Alternativ:* som bygget.
+34. **«Regnet i ettertid · [n] av [m] dager» (lav; tillegg D).** Lest som
+    {dager i ettertid} av {dager med prikk i grafen}, som linja fra før
+    («{n} dager i grafen, {m} i ettertid»). *Forslag:* slik.
+35. **«justert for utbytte» i hjelpen (lav; tillegg C).** Navnet på linja er
+    «Kurs (justert)», og «Mer om grafen» sier «justert for utbytte og
+    splitt». Hjelpetekstene `endring`, `utbyttejustert`, `trend` og `grafen`
+    sier fortsatt «kursen justert for utbytte» (`hjelpetekster.py` 385, 497,
+    693, 769). Ikke endret, fordi tillegget gjaldt navnet og én setning.
+    *Forslag:* «justert for utbytte og splitt» der også. *Alternativ:* de
+    står.
 
 ## Det som ble gjort
 
