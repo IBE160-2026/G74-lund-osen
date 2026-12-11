@@ -2,7 +2,7 @@
 title: 'Story 8.39: Kursgrafen, graftittelen og Børsometeret'
 type: 'feature'
 created: '2026-12-10'
-updated: '2026-12-11T14:17'
+updated: '2026-12-11T14:25'
 status: 'draft'
 route: 'dispatch'
 baseline_commit: '13408622'
@@ -804,6 +804,21 @@ Funnet under byggingen. Middels og høyt står åpne til gruppen har svart (rege
     størrelsene. Prisen er at radene i boksen må rulles, mest ved 1280.
     *Alternativ:* (d). Ingenting av (c) eller (e) er bygget, og flettingen
     venter på svaret.
+    *Svar 11.12 kl. 14:25 (gruppen, rådet anbefalte det, ikke et av forslagene
+    c–e):* «Bygg oppå den lokale head-en 661480eb, med boksen øverst som i (b):
+    - Steg 15a «Linjene i grafen»: kursen, hovedindeksen, T (Trend), B
+      (Bevegelse), I (Interesse, gul strek) og «Mørk strek: vanlig volum de 20
+      børsdagene før». Ringen rundt hele grafen med volumet.
+    - Steg 15b «Merkene på kurslinja»: positiv, negativ, blandet, 3 av 3 og
+      justeringsdag (bare når grafen har en strek). Ringen rundt kurslinja. Den
+      grå linja om musa står i 15b.
+    - Tekstene i radene som vedtatt; bare overskriftene er nye og vises
+      gruppen før flettingen.
+    Steg 2. Nettlesertesten fra svaret kl. 13:45 gjelder begge stegene, ved 390
+    x 844, 1280 x 800 og 1920 x 1080: det steget forklarer, synes helt under
+    boksen. Steget etter får nytt nummer, og alle steder som viser til
+    stegnummer eller antall steg (omvisningen, tester, docs, ux-logg) følger.
+    Legg fram tallene før og etter.» (`docs/ai-prompts/2026-12-11.md` 143–152.)
 
 ### Gjennomgangen 11.12 og gruppens svar
 
