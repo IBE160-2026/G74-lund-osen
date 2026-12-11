@@ -259,7 +259,8 @@ def retningssetning(v: Vurdering, r: Retningsvisning) -> Markup:
         hvem = {3: "Alle", 2: "Begge", 1: "Den"}[v.styrke]
         start = f"{hvem} pekte {_VEI[v.retning]}"
     elif v.retning == BLANDET:
-        start = "De dro hver sin vei"
+        # Story 8.42 (spørsmål 25, gruppens svar 11.12 kl. 11:20): ordlistas ord.
+        start = "Noen ga +1 og noen -1"
     else:
         start = "Ingen pekte noen vei"
     return Markup("{}, så retningen er {}.").format(start, retningspille(r))
@@ -370,7 +371,7 @@ def _retningsord(v: Vurdering) -> str:
         hvem = {3: "alle", 2: "begge", 1: "den"}[v.styrke]
         return f"retningen: {hvem} pekte {_VEI[v.retning]}"
     if v.retning == BLANDET:
-        return "retningen: de dro hver sin vei"
+        return "retningen: noen ga +1 og noen -1"
     return "retningen: ingen slo ut"
 
 
@@ -597,7 +598,7 @@ def _innhold(
                     rad(styrkepille(1, p), "én slo ut"),
                     rad(retningspille(RETNINGSVISNING[POSITIV]), "alle som slo ut, ga +1"),
                     rad(retningspille(RETNINGSVISNING[NEGATIV]), "alle som slo ut, ga -1"),
-                    rad(retningspille(RETNINGSVISNING[BLANDET]), "de dro hver sin vei"),
+                    rad(retningspille(RETNINGSVISNING[BLANDET]), "noen ga +1 og noen -1"),
                     rad(retningspille(RETNINGSVISNING[INGEN]), "ingen slo ut"),
                 ),
                 graatt(

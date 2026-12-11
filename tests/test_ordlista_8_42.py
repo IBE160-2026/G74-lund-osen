@@ -43,11 +43,9 @@ SIDENE = (
 LOV_I_HJELPEN = {"standardavvik", "medianen", "medianvolumet"}
 KI_FORMEN = "positivt, negativt, blandet og uten retning"
 
-# Spørsmål 25 i spesifikasjonen (middels, regel 25): to steder der ordlista og
-# gruppens ord fra før spriker, og som ikke er rettet før gruppen har svart.
-# Omvisningen sier «De dro hver sin vei» om Blandet (8.37c), og «Følg en aksje»
-# sier «Det er under de 32 MNOK signalet er målt på» (utdraget 08.11).
-VENTER_PAA_SVAR = {"hver sin vei", "signalet er målt på"}
+# Spørsmål 25 (gruppens svar 11.12 kl. 11:20): «rett etter ordlista», så
+# omvisningen og «Følg en aksje» har ikke lenger unntak. Her sto
+# VENTER_PAA_SVAR med «hver sin vei» og «signalet er målt på».
 # KI-formen for de siste 20 børsdagene sier «uten retning» (O42 i avvikslista,
 # bare ført opp, fordi KI-formene står, AK18). Den står på aksjesiden.
 KI_FORMENS_ORD = {"uten retning"}
@@ -139,20 +137,13 @@ class TestAK14Vakten:
             html = re.sub(r'<p class="ki-tekst">.*?</p>', "", side, flags=re.DOTALL)
             html = SJEKKORTENE.sub("", html)
             synlig = synlig_tekst(html) + " " + " ".join(re.findall(r'title="([^"]*)"', html))
-            assert not _funn(synlig, VENTER_PAA_SVAR | KI_FORMENS_ORD), (
-                adresse,
-                _funn(synlig, VENTER_PAA_SVAR | KI_FORMENS_ORD),
-            )
+            assert not _funn(synlig, KI_FORMENS_ORD), (adresse, _funn(synlig, KI_FORMENS_ORD))
             if 'id="omvisning"' in side:
                 for steg in dataene(side)["steg"]:
                     if steg["html"]:
                         sett.add(steg["nr"])
                         innhold = f"{steg['tittel']} {tekst(steg['html'])}"
-                        assert not _funn(innhold, VENTER_PAA_SVAR), (
-                            adresse,
-                            steg["nr"],
-                            _funn(innhold, VENTER_PAA_SVAR),
-                        )
+                        assert not _funn(innhold), (adresse, steg["nr"], _funn(innhold))
         assert len(sett) >= 25, sorted(sett)
 
     def test_malene_uten_kommentarer(self):
@@ -165,7 +156,7 @@ class TestAK14Vakten:
             # title og aria-label er det.
             tekst_ = re.sub(r"\{%.*?%\}", " ", tekst_, flags=re.DOTALL)
             tekst_ = re.sub(r'(?<![\w-])(?!title=|aria-label=)[\w-]+="[^"]*"', " ", tekst_)
-            assert not _funn(tekst_, VENTER_PAA_SVAR), (mal.name, _funn(tekst_, VENTER_PAA_SVAR))
+            assert not _funn(tekst_), (mal.name, _funn(tekst_))
 
     def test_appens_deler_av_hjelpen(self):
         """Spørsmål 18 og 20: ville feilet med «Klikk» eller «sjekk 2» i appens

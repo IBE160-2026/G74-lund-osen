@@ -194,7 +194,8 @@ ORDRETT = {
         "én slo ut",
         "alle som slo ut, ga +1",
         "alle som slo ut, ga -1",
-        "de dro hver sin vei",
+        # Story 8.42 (spørsmål 25, gruppens svar 11.12 kl. 11:20): ordlistas ord om Blandet.
+        "noen ga +1 og noen -1",
         "ingen slo ut",
         "De tre teller like mye. Forklaringen står alltid i boksen «Slik leser du signalet» på oversikten. Bruk "
         "signalet til å velge hvilke aksjer du vil se nærmere på: les aksjesiden og selskapets egne sider, og gjør "
@@ -639,7 +640,7 @@ class TestSetningene:
             (
                 3,
                 BLANDET,
-                "Alle tre slo ut, så signalstyrken er 3 av 3 . De dro hver sin vei, så retningen er ↔ Blandet .",
+                "Alle tre slo ut, så signalstyrken er 3 av 3 . Noen ga +1 og noen -1, så retningen er ↔ Blandet .",
             ),
         ],
     )
@@ -672,7 +673,8 @@ class TestSetningene:
         v = _vurdering(2, BLANDET)
         e = omvisning.Eksempel("X", "X", datetime(2026, 10, 9).date(), v, _r(BLANDET))
         t = tekst(omvisning._innhold(13, STANDARD, True, e, 2026, 15))
-        assert "signalstyrken: to av tre sjekkene slo ut" in t and "retningen: de dro hver sin vei" in t
+        # Story 8.42 (spørsmål 25, gruppens svar 11.12 kl. 11:20): ordlistas ord om Blandet.
+        assert "signalstyrken: to av tre sjekkene slo ut" in t and "retningen: noen ga +1 og noen -1" in t
 
     def test_uten_vurdering_hoppes_eksempelstegene_over(self):
         """Spørsmål 2 og 16."""

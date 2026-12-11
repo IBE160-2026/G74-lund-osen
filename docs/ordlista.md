@@ -2,7 +2,7 @@
 title: "Ordlista"
 status: aktiv
 created: 2026-12-10
-updated: 2026-12-10T22:21
+updated: 2026-12-11T11:35
 ---
 
 # Ordlista
@@ -58,12 +58,11 @@ gjelder bare i den sammenhengen, og sjekkes ikke av testen.
 - **KI-formen i `docs/hjelp.md`.** Avsnittet om KI-teksten sier «positivt,
   negativt, blandet og uten retning», fordi det beskriver KI-formen, som ikke
   endres (O44 i spesifikasjonen for 8.42).
-- **Venter på gruppen.** Tre steder spriker med lista og er ikke rettet før
-  gruppen har svart (spørsmål 25 og 26 i spesifikasjonen for 8.42):
-  omvisningen sier «De dro hver sin vei» om Blandet, «Følg en aksje» sier
-  «Det er under de 32 MNOK signalet er målt på», og kortene for sjekkene på
-  aksjesiden sier «Sjekk 1», «standardavvik», «medianvolumet» og «× medianen».
-  Testen hopper over dem til svaret er bygget.
+- **Venter på gruppen.** Kortene for sjekkene på aksjesiden sier «Sjekk 1»,
+  «standardavvik», «medianvolumet» og «× medianen» (spørsmål 26 i
+  spesifikasjonen for 8.42). Testen hopper over dem til svaret er bygget.
+  Omvisningen og «Følg en aksje» er rettet etter lista (spørsmål 25, gruppens
+  svar 11.12 kl. 11:20).
 - **«Median» om omsetningen.** «Median daglig omsetning» og «median omsetning de
   3 siste månedene» på «Følg en aksje» er et tall, ikke det vanlige volumet, og
   står derfor ikke i «Ikke bruk».

@@ -50,7 +50,10 @@
     <p class="aksjetype">Aksje på {{ 'Demo Børs' if eksempeltall else 'Oslo Børs' }} · {{ valgt.kode }} · {{ bransjesymbol(bransje) }}{{ bransje }}</p>
     {% if omsetning and omsetning.median is not none %}
       <p class="omsetning">Median omsetning de 3 siste månedene: ca. {{ omsetning.median|tall('mnok') }} MNOK om dagen, {{ 'regnet av kursene til' if omsetning.kursene else 'målt' }} {{ omsetning.maalt|dato }}.
-      {% if omsetning.utenfor %}Det er under de {{ grense|tall('heltall') }} MNOK signalet er målt på, så den merkes «Utenfor målingen».{% else %}Det er over de {{ grense|tall('heltall') }} MNOK signalet er målt på.{% endif %}</p>
+      {#- Story 8.42 (spørsmål 25, gruppens svar 11.12 kl. 11:20): uten
+          «signalet er målt på». Under grensen følger setningen fra svaret
+          10.12 kl. 15:36 (utenfor_forklart) i linja under. #}
+      {% if omsetning.utenfor %}Det er under {{ grense|tall('heltall') }} MNOK, så den merkes «Utenfor målingen».{% else %}Det er over {{ grense|tall('heltall') }} MNOK, så den merkes ikke «Utenfor målingen».{% endif %}</p>
       {% if omsetning.utenfor %}<p>Median daglig omsetning de 3 siste månedene er {{ omsetning.median|tall('mnok') }} MNOK, {{ 'regnet av kursene til' if omsetning.kursene else 'målt' }} {{ omsetning.maalt|dato }}. {{ utenfor_forklart }}</p>{% endif %}
     {% else %}
       {#- Avvik fra utdraget (gjennomgangen, VG4, BH7): hentingen måler ikke

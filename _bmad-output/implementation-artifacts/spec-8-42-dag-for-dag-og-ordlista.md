@@ -1020,7 +1020,9 @@ parametrene eller konstantene.
 | «Denne fjernes:» / «Disse fjernes:», lista med navn og ticker, og «har et notatkort, som blir liggende» | `ferdig_liste.html` 22–24 | «har et notatkort, som blir liggende» forslag (spørsmål 13); overskriftene egne |
 | «Lista etter neste henting:» over den ferdige lista | `ferdig_liste.html` 27 | egne |
 | Overskriften «Følg» (eller «Bytt inn») i kolonnen, og knappen i hovedstilen | `folg.html` 144 og 97 | forslag (spørsmål 14) |
-| «… {mnok} MNOK, {kilde}. Kan følges, men grensene i sjekkene er satt ut fra aksjer som handles mer.» | `folg.html` 54 | forslag (spørsmål 17), setningen gruppens (15:36) |
+| «… {mnok} MNOK, {kilde}. Kan følges, men grensene i sjekkene er satt ut fra aksjer som handles mer.» | `folg.html` 57 | forslag (spørsmål 17), setningen gruppens (15:36) |
+| «Det er under {g} MNOK, så den merkes «Utenfor målingen».» Her sto «Det er under de {g} MNOK signalet er målt på, så den merkes «Utenfor målingen».» Setningen fra 15:36 («Kan følges, men grensene i sjekkene er satt ut fra aksjer som handles mer.», `valg.UTENFOR_FORKLART`) står i linja rett under, så den står ikke to ganger. | `folg.html` 56 | egne, etter svaret 11.12 kl. 11:20 på spørsmål 25 |
+| «Det er over {g} MNOK, så den merkes ikke «Utenfor målingen».» Her sto «Det er over de {g} MNOK signalet er målt på.» | `folg.html` 56 | egne, etter svaret 11.12 kl. 11:20 på spørsmål 25 |
 | «1 egen aksje · appen følger …» / «3 egne aksjer · …» | `_egne.html` 17 | forslag (spørsmål 15) |
 
 **Merket «Utenfor målingen»** (`src/valg.py` 132 og 136, spørsmål 17): «Omsetningen
@@ -1036,6 +1038,9 @@ handles mer.» og «Median daglig omsetning de 3 siste månedene er {mnok} MNOK,
 | «alle som slo ut, ga +1», «alle som slo ut, ga -1» i steg 7 | 595–596 | forslag (spørsmål 11) |
 | «Trend: snittet de siste {n} børsdagene. Kursen langt over eller under gir utslag» i steg 15 | 805 | forslag (O29, spørsmål 19) |
 | «Gul strek: {n} av {n} den dagen. …», resten som før, i steg 17 | 902 | forslag (spørsmål 10) |
+| «Noen ga +1 og noen -1, så retningen er ↔ Blandet.» i eksempelet (steg 2); her sto «De dro hver sin vei, …» | 263 | ordlista, etter svaret 11.12 kl. 11:20 på spørsmål 25 |
+| «retningen: noen ga +1 og noen -1» i steg 13; her sto «retningen: de dro hver sin vei» | 374 | ordlista, etter svaret 11.12 kl. 11:20 på spørsmål 25 |
+| ↔ Blandet «noen ga +1 og noen -1» i steg 7; her sto «de dro hver sin vei» | 601 | ordlista, etter svaret 11.12 kl. 11:20 på spørsmål 25 |
 
 Steg 17 etter svaret 11.12 kl. 11:20 på spørsmål 27 (ingen ny tekst): boksen er
 420 px bred i steget, ikke 460 px, fra 640 px bredde (`stil.css`,

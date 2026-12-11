@@ -333,8 +333,14 @@ def test_demoen_virker_likt(tmp_path, monkeypatch):
     monkeypatch.setattr(app_modul, "naa", lambda: datetime(2026, 10, 13, 12, 0).astimezone())
     klient = app_modul.app.test_client()
     bekreft = klient.get("/folg?kode=FJHE").data.decode("utf-8")
-    assert "Følge Fjordlys Helse?" in bekreft and "Det er over de 32 MNOK signalet er målt på." in bekreft
-    assert "så den merkes «Utenfor målingen»" in klient.get("/folg?kode=NRDE").data.decode("utf-8")
+    # Story 8.42 (spørsmål 25, gruppens svar 11.12 kl. 11:20): uten «signalet er målt på»,
+    # og under grensen følger setningen fra svaret 10.12 kl. 15:36 (valg.UTENFOR_FORKLART).
+    assert (
+        "Følge Fjordlys Helse?" in bekreft and "Det er over 32 MNOK, så den merkes ikke «Utenfor målingen»." in bekreft
+    )
+    under = klient.get("/folg?kode=NRDE").data.decode("utf-8")
+    assert "Det er under 32 MNOK, så den merkes «Utenfor målingen»." in under
+    assert valg.UTENFOR_FORKLART in under and "signalet er målt på" not in bekreft + under
     assert klient.post("/folg", data={"kode": "SKRH", "sektor": "Helse"}).status_code == 303
     side = klient.get("/").data.decode("utf-8")
     # Story 8.34: lista nå og lista etter neste henting, når de er ulike.
