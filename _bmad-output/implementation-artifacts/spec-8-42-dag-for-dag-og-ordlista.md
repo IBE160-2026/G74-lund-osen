@@ -801,6 +801,10 @@ gruppens ord utover svarene 10.12 kl. 20:05, og vakten hopper over dem
     grensene i sjekkene er satt ut fra, så den merkes «Utenfor målingen».» og
     «Det er over de 32 MNOK grensene i sjekkene er satt ut fra.» *Alternativ:*
     tekstene står, og ordlista får dem som unntak.
+    *Svar 11.12 kl. 11:20 (gruppen, rådet anbefalte det):* «rett etter
+    ordlista. Blandet i omvisningen får ordlistas ord. «Følg en aksje» får
+    setningen fra 10.12 kl. 15:36: «... grensene i sjekkene er satt ut fra
+    aksjer som handles mer». Tekstene i «Til gruppen før flettingen».»
 26. **Kortene for sjekkene på aksjesiden (middels; AK14).** Kortene under
     «Hvorfor signalet ble» (FR-706) sier «Sjekk 1», «Sjekk 2» og «Sjekk 3»
     (`aksje.html` 130–132), «Dagens volum mot medianvolumet …»
@@ -816,6 +820,11 @@ gruppens ord utover svarene 10.12 kl. 20:05, og vakten hopper over dem
     sjekken ble avgjort av, og ordlista får det som unntak. *Alternativ:* alt
     rettes til «det vanlige», etter en sjekk av at KI-formene og avtrykkene
     står.
+    *Svar 11.12 kl. 11:20 (gruppen, rådet anbefalte det):* «slå opp først om
+    teksten i kortene (FR-706, signalberegning.py) går inn i grunnlaget for
+    KI-teksten eller kontrollen. Gjør den det: la stå, før det som kjent avvik
+    i docs/ordlista.md. Gjør den det ikke: rett bare det som vises, etter
+    ordlista. Si hva du fant.»
 27. **Steg 17 i omvisningen ved 1920 × 1080 (middels; AK1, spørsmål 21).**
     Funnet av hele kodesettet 11.12 kl. 00:38. Forklaringen over kalenderen
     står mellom linja om 3 av 3 det siste året og pilene, som AK1 sier.
@@ -829,6 +838,20 @@ gruppens ord utover svarene 10.12 kl. 20:05, og vakten hopper over dem
     (`omvisning.py`, `ringer` for steg 17), så siden rulles til kalenderen.
     *Alternativ:* forklaringen står under pilene, rett over ukene, og den
     store ringen i steg 17 tar den med.
+    *Svar 11.12 kl. 11:20 (gruppen, rådet anbefalte det):* «forklaringen over
+    kalenderen (AK1) står. Flytt boksen og ringen i steg 17 så «... samlet» og
+    ringen synes på alle skjermstørrelsene testen bruker, også 1920 x 1080.»
+
+**Vaktene.** *Svar 11.12 kl. 11:20 (gruppen, rådet anbefalte det), steg 2:*
+«Vaktene: rett vakten, ikke teksten.
+- «bør» skal treffe som eget ord, ikke inne i «børsdagene». «Mørk strek: vanlig
+  volum de 20 børsdagene før» kommer tilbake (svaret på 8.39 sp. 8), og
+  «dagene før» tas bort der det ble endret.
+- «handl»: bare «handles mer» og «handles lite» slipper gjennom; råd som
+  «handle nå» eller «bør handle» skal fortsatt stoppes.
+- Begge endringene får test som feiler først, også en test som viser at vakten
+  fortsatt stopper et råd. Står endringen i 8.39 (PR #214), rett den der før
+  8.39 flettes.»
 
 ## Det som ble gjort
 
