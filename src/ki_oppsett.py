@@ -59,7 +59,9 @@ _RETNING = {"positiv": POSITIV, "negativ": NEGATIV, "blandet": BLANDET, "ingen":
 BOERSEN = "Børsen"
 SKILTE_SEG_UT = "Skilte seg ut"
 BRANSJENE = "Bransjene"
-SJEKKENE_OVERSKRIFT = "Sjekkene"
+# Story 8.42 (spørsmål 31, gruppens svar 11.12 kl. 20:20): «Sjekkene» er
+# navnet på hjelpen for regelforklaringen, så KI-delen heter «Om sjekkene».
+SJEKKENE_OVERSKRIFT = "Om sjekkene"
 RETNINGEN_OVERSKRIFT = "Retningen"
 SISTE_20_OVERSKRIFT = "De siste 20 børsdagene"
 HOVEDINDEKSEN_OVERSKRIFT = "Hovedindeksen"
@@ -255,7 +257,7 @@ def _retningene(oppramsing: str) -> tuple[tuple[Retningsvisning, str], ...] | No
 
 
 def aksjens_oppsett(tekst: str | None) -> Oppsett | None:
-    """Teksten om aksjen i «Sjekkene», «Retningen», «De siste 20
+    """Teksten om aksjen i «Om sjekkene», «Retningen», «De siste 20
     børsdagene» og «Hovedindeksen» (AK36, spørsmål 9). Merket står over
     delene. None når en setning ikke er en av formene (ki_formene.les_setning)."""
     if not tekst:

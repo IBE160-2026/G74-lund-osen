@@ -2,7 +2,7 @@
 title: "Endringslogg for PRD-en"
 status: aktiv
 created: 2026-11-12
-updated: 2026-12-11T17:59
+updated: 2026-12-11T20:19
 ---
 
 # Endringslogg for PRD-en
@@ -1971,3 +1971,7 @@ Linjene fra 8.26 (FR-108) og 3.7 (§4.6, FR-608) kom inn med main 13.11 og står
 *Endret 2026-12-11 (FR-202, story 8.42, tillegg D, gruppens svar 11.12 kl. 17:45, rådet anbefalte det etter en skisse):* «Mer om grafen» er ikke lenger ett grått avsnitt, men én linje øverst og tre grupper med én rad per ting og merket fra grafen til venstre. Setningen er lagt til i avsnittet om sjekkene i grafen. Den gamle teksten:
 
 > Detaljene står bak «Mer om grafen».
+
+*Endret 2026-12-11 (FR-607, story 8.42, tillegg E, spørsmål 31, gruppens svar 11.12 kl. 20:20, rådet anbefalte det):* delen av KI-teksten om aksjen med T, B og I heter «Om sjekkene», fordi «Sjekkene» er navnet på hjelpen for regelforklaringen under «Hvorfor signalet ble …». Linja over KI-teksten sier hvor regelforklaringen står. Prompten, formene og kontrollen er ikke endret. Den gamle teksten:
+
+> Det samme gjelder teksten om aksjen i FR-706 («Sjekkene», «Retningen», «De siste 20 børsdagene» og «Hovedindeksen») …

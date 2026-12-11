@@ -486,11 +486,11 @@
               skrevet for hånd i demoen sier det, aldri «Laget av KI», og har
               ingen linje med modellen. #}
           {% if ki.vist and ki.for_haand %}
-            <p class="merke-ki for-haand">{{ merke_for_haand }} Regelforklaringen over er det signalet bygger på.</p>
+            <p class="merke-ki for-haand">{{ merke_for_haand }} Regelforklaringen er kortene under «Hvorfor signalet ble …» øverst på siden.</p>
             {#- Story 8.38 (AK36): oppsettet når hver setning er en fast form. #}
             {% set oppsett = ki.tekst|aksjens_oppsett %}{% if oppsett %}{{ ki_oppsett(oppsett) }}{% else %}<p class="ki-tekst">{{ ki.tekst|ki_tekst }}</p>{% endif %}
           {% elif ki.vist %}
-            <p class="merke-ki">Laget av KI. Regelforklaringen over er det signalet bygger på.</p>
+            <p class="merke-ki">Laget av KI. Regelforklaringen er kortene under «Hvorfor signalet ble …» øverst på siden.</p>
             {% set oppsett = ki.tekst|aksjens_oppsett %}{% if oppsett %}{{ ki_oppsett(oppsett) }}{% else %}<p class="ki-tekst">{{ ki.tekst|ki_tekst }}</p>{% endif %}
             <p class="modell">Modell: {{ ki.modell }}</p>
           {% else %}
