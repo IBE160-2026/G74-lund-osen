@@ -2,7 +2,7 @@
 title: 'Story 8.42: Dag for dag, U144 og ordlista'
 type: 'feature'
 created: '2026-12-10'
-updated: '2026-12-11T19:11'
+updated: '2026-12-11T20:18'
 status: 'draft'
 route: 'dispatch'
 baseline_commit: '27694608'
@@ -884,6 +884,7 @@ gruppens ord utover svarene 10.12 kl. 20:05, og vakten hopper over dem
     samme. Ikke rettet, fordi det endrer tekster gruppen godkjente kl. 12:15.
     *Forslag:* «Med en dag valgt i datofeltet …» i alle tre, og en datert
     linje i endringsloggen for PRD-en. *Alternativ:* tekstene står.
+    *Svar 11.12 kl. 20:20 (gruppen, rådet anbefalte det):* som foreslått (lav). Bygget: se «Etter svaret 11.12 kl. 20:20».
 
 ## Tilleggene 11.12 kl. 17:29–17:50
 
@@ -1050,6 +1051,7 @@ ny linje i ruta, og står 6 px for høyt der også.
     setningen fra før (FR-407) som den er, uten merke, i samme gruppe.
     *Forslag:* slik det er bygget. *Alternativ:* FR-407 endres, og
     setningen tas bort.
+    *Svar 11.12 kl. 20:20 (gruppen, rådet anbefalte det):* som foreslått, slik det er bygget.
 30. **Setningene i «Mer om grafen» som skissen ikke har (middels; tillegg
     D, regel 13).** Avsnittet hadde setninger som bærer krav, og som
     skissen ikke nevner: «Kursserien begynner …, så grafen viser bare det den
@@ -1062,6 +1064,7 @@ ny linje i ruta, og står 6 px for høyt der også.
     skjermleser. Ikke tatt ut. *Bygget nå:* de står som rader uten merke i
     gruppen de hører til, når de gjelder. *Forslag:* slik. *Alternativ:* de
     tas ut, og kravene endres.
+    *Svar 11.12 kl. 20:20 (gruppen, rådet anbefalte det):* som foreslått, slik det er bygget.
 31. **Linja «Laget av KI. Regelforklaringen over …» (middels; tillegg E).**
     Målingen over viser at regelforklaringen står over, så «over» er riktig,
     og «under» ville pekt feil vei. Det som står under, er KI-teksten med
@@ -1071,16 +1074,20 @@ ny linje i ruta, og står 6 px for høyt der også.
     KI-teksten heter noe annet enn «Sjekkene» (`ki_oppsett.py` 62, ikke
     prompten eller formene). *Alternativ:* linja står, og bare overskriften i
     KI-teksten endres.
+    *Svar 11.12 kl. 20:20 (gruppen, rådet anbefalte det):* som foreslått: linja sier hvor regelforklaringen står, og KI-delen får en annen overskrift enn «Sjekkene» (`SJEKKENE_OVERSKRIFT`, `ki_oppsett.py` 62). Prompten, formene og kontrollen endres ikke. Gruppen ba om et forslag til ordet og at det bygges med forslaget. *Forslag til ordet, bygget:* «Om sjekkene». «Sjekkene» er alt navnet på hjelpen bak «?» ved «Hvorfor signalet ble …» (`aksje.html` 671), altså regelforklaringen. «Om sjekkene» sier at KI-teksten handler om sjekkene uten å være dem, og passer med de andre delene («Retningen», «Hovedindeksen»). Tillegg E er bygget etter dette svaret.
 32. **Linja over kalenderen ved 390 px (lav; tillegg F).** De fire får ikke
     plass på én linje ved 390 px. *Bygget nå:* samme midtlinje for det som
     står på samme linje, og lenken bryter til neste linje i ruta.
     *Forslag:* slik. *Alternativ:* mindre skrift og luft ved smal skjerm.
+    *Svar 11.12 kl. 20:20 (gruppen, rådet anbefalte det):* som foreslått (lav), slik det er bygget.
 33. **«Trend: snittet de siste 50 dagene» (lav; tillegg D).** Skissen sier
     «dagene», steg 15 og ordlista «børsdagene» (O29). Bygget ordrett,
     «dagene». *Forslag:* «børsdagene», som steg 15. *Alternativ:* som bygget.
+    *Svar 11.12 kl. 20:20 (gruppen, rådet anbefalte det):* som foreslått (lav): «børsdagene», som steg 15.
 34. **«Regnet i ettertid · [n] av [m] dager» (lav; tillegg D).** Lest som
     {dager i ettertid} av {dager med prikk i grafen}, som linja fra før
     («{n} dager i grafen, {m} i ettertid»). *Forslag:* slik.
+    *Svar 11.12 kl. 20:20 (gruppen, rådet anbefalte det):* som foreslått (lav), slik det er bygget.
 35. **«justert for utbytte» i hjelpen (lav; tillegg C).** Navnet på linja er
     «Kurs (justert)», og «Mer om grafen» sier «justert for utbytte og
     splitt». Hjelpetekstene `endring`, `utbyttejustert`, `trend` og `grafen`
@@ -1088,6 +1095,7 @@ ny linje i ruta, og står 6 px for høyt der også.
     693, 769). Ikke endret, fordi tillegget gjaldt navnet og én setning.
     *Forslag:* «justert for utbytte og splitt» der også. *Alternativ:* de
     står.
+    *Svar 11.12 kl. 20:20 (gruppen, rådet anbefalte det):* som foreslått (lav): «justert for utbytte og splitt» der også.
 
 ## Det som ble gjort
 
