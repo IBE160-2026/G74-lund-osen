@@ -194,7 +194,8 @@ class TestTekstenSierDetKodenGjoer:
         tekst = hjelpetekster()["endring"]
         assert (tekst.tittel, tekst.tekst) == (
             "Endring:",
-            "endringen i prosent fra forrige dag med kurs, regnet på kursen justert for utbytte. "
+            # Story 8.42 (spørsmål 35, gruppens svar 11.12 kl. 20:20): «og splitt».
+            "endringen i prosent fra forrige dag med kurs, regnet på kursen justert for utbytte og splitt. "
             "På aksjesiden står de to dagene ved endringen, med ukedag og dato.",
         )
 

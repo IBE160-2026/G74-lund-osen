@@ -69,3 +69,21 @@ def test_ordlista():
     assert "| Kurs (justert) |" in tekst
     assert "justert for utbytte og splitt" in tekst
     assert not re.search(r"^\| kursen justert for utbytte \|", tekst, re.M)
+
+
+UTEN_SPLITT = re.compile(r"justert for utbytte(?! og splitt)")
+
+
+def test_hjelpen_sier_utbytte_og_splitt(versjon):
+    """Spørsmål 35 (gruppens svar 11.12 kl. 20:20): ville feilet med
+    «kursen justert for utbytte» i hjelpetekstene, i docs/hjelp.md og i
+    etiketten til grafen, når linja heter «Kurs (justert)» og «Mer om
+    grafen» sier «justert for utbytte og splitt»."""
+    from hjelpetekster import hjelpetekster
+
+    for navn, tekst in hjelpetekster().items():
+        assert not UTEN_SPLITT.search(tekst.tekst), navn
+    hjelpen = (ROT / "docs" / "hjelp.md").read_text(encoding="utf-8")
+    assert not UTEN_SPLITT.search(hjelpen)
+    side = versjon.get("/aksje/BRFE").get_data(as_text=True)
+    assert not UTEN_SPLITT.search(side)

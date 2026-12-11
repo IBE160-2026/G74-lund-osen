@@ -382,7 +382,7 @@ def hjelpetekster(p: Parametre = STANDARD) -> dict[str, Hjelpetekst]:
             "Endring:",
             # Story 8.38 (AK56, spørsmål 41): samme ord som «endring», fordi begge
             # regnes av endring_i_prosent fra raden før i serien.
-            "endringen i sluttkursen fra forrige dag med kurs, eller for perioden du har valgt, justert for utbytte. "
+            "endringen i sluttkursen fra forrige dag med kurs, eller for perioden du har valgt, justert for utbytte og splitt. "
             # Story 8.42 (O5, gruppens svar 10.12 kl. 20:05): «teller like mye», som ordlista.
             "Snitt i raden for bransjen er snittet av endringen for aksjene i bransjen som har kurs, "
             "og de teller like mye.",
@@ -493,8 +493,10 @@ def hjelpetekster(p: Parametre = STANDARD) -> dict[str, Hjelpetekst]:
             "Endring:",
             # Story 8.2b, b (U31): datoene står alltid på aksjesiden.
             # Story 8.20a (del J): «kursen justert for utbytte», som grafen.
+            # Story 8.42 (spørsmål 35, gruppens svar 11.12 kl. 20:20): «og splitt»
+            # her og i de andre tekstene, som «Mer om grafen».
             "endringen i prosent fra forrige dag med kurs, regnet på "
-            "kursen justert for utbytte. På aksjesiden står de to dagene ved "
+            "kursen justert for utbytte og splitt. På aksjesiden står de to dagene ved "
             "endringen, med ukedag og dato.",
             (
                 (PRD, "| Endring | Endring i prosent, regnet på "),
@@ -692,7 +694,7 @@ def hjelpetekster(p: Parametre = STANDARD) -> dict[str, Hjelpetekst]:
         "trend": Hjelpetekst(
             "Trend:",
             # Story 8.20a (del J): «kursen justert for utbytte».
-            f"ligger kursen justert for utbytte mer enn {sone} over eller under snittet av de siste {ma} børsdagene?",
+            f"ligger kursen justert for utbytte og splitt mer enn {sone} over eller under snittet av de siste {ma} børsdagene?",
             ((PRD, "#### FR-701"), (PRD, "#### FR-702"), (SIGNALBEREGNING, "def trend(")),
         ),
         # Story 8.38 (AK25): én rad per verdi, med brikken fra tabellen.
@@ -768,7 +770,7 @@ def hjelpetekster(p: Parametre = STANDARD) -> dict[str, Hjelpetekst]:
         # bare i docs/hjelp.md, «Hva er båndet og søylene i kursgrafen?».
         "grafen": Hjelpetekst(
             "Kursutvikling:",
-            f"den tykke linja er kursen justert for utbytte, og den tynne snittet av de siste {ma} "
+            f"den tykke linja er kursen justert for utbytte og splitt, og den tynne snittet av de siste {ma} "
             "børsdagene, som trenden måler mot.",
             (
                 (AKSJE_MAL, '"Kurs (justert)"'),
@@ -777,7 +779,7 @@ def hjelpetekster(p: Parametre = STANDARD) -> dict[str, Hjelpetekst]:
         ),
         "grafen_uten_snitt": Hjelpetekst(
             "Kursutvikling:",
-            "den tykke linja er kursen justert for utbytte.",
+            "den tykke linja er kursen justert for utbytte og splitt.",
             ((AKSJE_MAL, '"Kurs (justert)"'),),
         ),
         # Story 8.17a: periodevalget i oversikten, med søylene og linja.

@@ -230,7 +230,7 @@
       {#- Gjennomgangen av 8.2c (BH5): bare grafene som finnes. #}
       {% for g in (graf, graf_smal) if g %}
       <svg class="graf{% if g.smal %} smal{% endif %}" viewBox="0 0 {{ g.bredde }} {{ g.totalhoyde }}" role="img"
-           aria-label="Kursutvikling for {{ detalj.aksje.navn }}: den tykke linja er kursen justert for utbytte{% if g.har_ma50 %}, og den tynne er {{ parametre.ma_vindu }}-dagers snitt (Trend){% endif %}{% if g.har_indeks %}. Den stiplede er hovedindeksen {{ indeks_symbol }}, regnet om så den starter på aksjens kurs {{ g.indeksstart|dato }}{% elif indeks_feilet %}. Hovedindeksen kunne ikke leses{% else %}. Hovedindeksen mangler for perioden{% endif %}">
+           aria-label="Kursutvikling for {{ detalj.aksje.navn }}: den tykke linja er kursen justert for utbytte og splitt{% if g.har_ma50 %}, og den tynne er {{ parametre.ma_vindu }}-dagers snitt (Trend){% endif %}{% if g.har_indeks %}. Den stiplede er hovedindeksen {{ indeks_symbol }}, regnet om så den starter på aksjens kurs {{ g.indeksstart|dato }}{% elif indeks_feilet %}. Hovedindeksen kunne ikke leses{% else %}. Hovedindeksen mangler for perioden{% endif %}">
         {% for linje in g.rutenett %}
           {#- Story 8.2b, b (U41): tallene står i feltet til venstre, ikke
               inne i grafen. #}

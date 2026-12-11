@@ -2838,7 +2838,8 @@ class TestStory80dAksjesiden:
         # med tykkelsen og ikke fargen.
         # Story 2.9c (gjennomgangen, ECH8): uten indeks sier etiketten det til slutt.
         assert re.search(
-            r'aria-label="Kursutvikling for Equinor: den tykke linja er kursen justert for utbytte, '
+            # Story 8.42 (spørsmål 35, gruppens svar 11.12 kl. 20:20): «og splitt».
+            r'aria-label="Kursutvikling for Equinor: den tykke linja er kursen justert for utbytte og splitt, '
             # Story 8.39 (spørsmål 11): «(Trend)», ikke «(sjekk 1)».
             r'og den tynne er \d+-dagers snitt \(Trend\)\. Hovedindeksen mangler for perioden"',
             html,
