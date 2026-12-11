@@ -46,8 +46,11 @@ def test_datoen_har_tittelens_stil(versjon, tmp_path, bredde):
     r = _kjoer(side, tmp_path, bredde, STILEN)
     assert r["finnes"], r
     assert r["dato"] == r["tittel"], r
-    # U147: datoen står på egen linje, under resten av tittelen.
-    assert r["visning"] == "block" and r["dato_topp"] > r["tittel_topp"], r
+    # U147: på smal skjerm står datoen på egen linje, under resten av
+    # tittelen. I et bredt vindu står den på samme linje, som før.
+    assert r["visning"] == "block", r
+    if bredde == 390:
+        assert r["dato_topp"] > r["tittel_topp"], r
 
 
 def test_navnet_paa_kurslinja(versjon):

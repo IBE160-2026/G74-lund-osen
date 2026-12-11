@@ -457,7 +457,10 @@ class TestLaveSteg15:
         andre = tekst(omvisning._innhold(15, p, True, None, 2026, 15)) + tekst(
             omvisning._innhold(16, p, True, None, 2026, 15)
         )
-        assert "snittet siste 40 dager" in andre and "de 10 børsdagene før" in andre and "1 eller 3 av 3" in andre
+        # Story 8.42 (O29, spørsmål 19): «snittet de siste {n} børsdagene» i steg 15.
+        assert (
+            "snittet de siste 40 børsdagene" in andre and "de 10 børsdagene før" in andre and "1 eller 3 av 3" in andre
+        )
 
 
 class TestLaveBoersometer:

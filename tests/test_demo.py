@@ -397,7 +397,8 @@ class TestSidene:
         # Story 8.34 (gruppens svar 06.12 kl. 22:52): de som ble målt.
         # Story 8.35 (gruppens svar 07.12 kl. 01:12): demoen starter med 18,
         # alle med kurser, så forklaringslinja ikke står der fra start.
-        assert "Demo Børs · 09.10 · 18 aksjer" in oversikt
+        # Story 8.42, tillegg B (gruppens svar 11.12 kl. 17:33): kildelinja har ukedagen.
+        assert "Demo Børs · fredag 09.10 · 18 aksjer" in oversikt
         assert "Tabellen har" not in oversikt
         assert "Oslo Børs · " not in oversikt
         assert app_modul.EKSEMPELTALL_MERKE in oversikt

@@ -34,6 +34,9 @@ HENTET = "2026-09-21T15:40:00+00:00"
 # Etter alle testseriene, saa ingen dato er etter i dag (tilstand).
 NAA = datetime(2026, 12, 31, 12, 0, tzinfo=timezone.utc)
 
+# Story 8.42, tillegg B: ukedagen i kildelinja.
+UKEDAG = r"(?:mandag|tirsdag|onsdag|torsdag|fredag|lørdag|søndag)"
+
 
 @pytest.fixture(autouse=True)
 def fast_klokke(monkeypatch):
@@ -291,7 +294,8 @@ def test_datoen_skrives_som_dd_mm(klient, monkeypatch):
 
     html = klient.get("/").data.decode("utf-8")
 
-    assert "Oslo Børs · 31.10 ·" in html
+    # Story 8.42, tillegg B (gruppens svar 11.12 kl. 17:33): kildelinja har ukedagen.
+    assert re.search(rf"Oslo Børs · {UKEDAG} 31\.10 ·", html)
 
 
 def test_data_hentet_leses_fra_oeyeblikksbildet(klient, monkeypatch):
@@ -511,7 +515,8 @@ class TestAksjedetalj:
         html = klient.get("/aksje/EQNR").data.decode("utf-8")
 
         # Story 8.0d, PR 3 (svar 18): «Oslo Børs · dato» under h1.
-        assert "Oslo Børs · 19.11" in html
+        # Story 8.42, tillegg B (gruppens svar 11.12 kl. 17:33): kildelinja har ukedagen.
+        assert re.search(rf"Oslo Børs · {UKEDAG} 19\.11", html)
         assert "01.09 til 19.11" in html
 
     def test_uleselig_symbol_gir_404(self, klient, monkeypatch):
@@ -1181,7 +1186,8 @@ class TestStory80:
 
         # Raden som henger etter, viser datoen sin under navnet.
         assert [rad[0] for rad in _tabell(html).rader][0] == "Equinor siste kurs fredag 30.10"
-        assert "Oslo Børs · 31.10 ·" in html and "Oslo Børs · 30.10 ·" not in html
+        # Story 8.42, tillegg B (gruppens svar 11.12 kl. 17:33): kildelinja har ukedagen.
+        assert re.search(rf"Oslo Børs · {UKEDAG} 31\.10 ·", html) and "30.10 ·" not in html
 
     def test_fotnoten_sier_det_som_stemmer(self, klient, monkeypatch):
         monter(monkeypatch, snapshot({"EQNR": serie([100.0] * 60 + [104.0])}))
@@ -1355,7 +1361,8 @@ class TestVurderingenPaaOversikten:
 
         assert rad[3].split()[0] == str(vurder(rader, i_gaar).styrke)
         assert "hentingen feilet" not in html
-        assert f"Oslo Børs · {i_gaar:%d.%m} ·" in html
+        # Story 8.42, tillegg B (gruppens svar 11.12 kl. 17:33): kildelinja har ukedagen.
+        assert re.search(rf"Oslo Børs · {UKEDAG} {i_gaar:%d\.%m} ·", html)
 
     def test_selskapene_og_lista_over_manglende_kommer_fra_aksje(self, klient):
         """AD-21, merknaden 03.10: siden leser selskapene fra aksje, ikke fra
@@ -1851,11 +1858,12 @@ class TestStory80c:
         monter(monkeypatch, snapshot({"EQNR": serie([100.0] * 61)}))
         monkeypatch.setattr(app_modul, "naa", lambda: datetime(2027, 1, 4, 12, 0, tzinfo=timezone.utc))
         html = klient.get("/").data.decode("utf-8")
-        assert re.search(r"Oslo Børs · \d\d\.\d\d\.2026 ·", html)
+        # Story 8.42, tillegg B (gruppens svar 11.12 kl. 17:33): kildelinja har ukedagen.
+        assert re.search(rf"Oslo Børs · {UKEDAG} \d\d\.\d\d\.2026 ·", html)
         assert re.search(r"Oppdatert [a-zø]+ \d\d\.\d\d\.2026 kl\. \d\d\.\d\d", html)
         # VG4: aksjesiden ogsaa, med datoen i meta-linja og grafens fra-til.
         detalj = klient.get("/aksje/EQNR").data.decode("utf-8")
-        assert re.search(r"Oslo Børs · \d\d\.\d\d\.2026", detalj)
+        assert re.search(rf"Oslo Børs · {UKEDAG} \d\d\.\d\d\.2026", detalj)
         assert re.search(r"\d\d\.\d\d\.2026 til \d\d\.\d\d\.2026\.", detalj)
 
     def test_ingen_synlig_iso_dato_paa_sidene(self, klient, monkeypatch):
@@ -2231,7 +2239,8 @@ class TestStory80eTekst:
         # VG2: båndene teller radene sine som før. Story 8.2a, b (U23): den
         # ene uten kurser har en rad i «Øvrige aksjer», og telles der.
         assert _tabell(html).ekstra["antall"] == [str(m - 2), "2"]
-        assert f"Oslo Børs · 31.10 · {m - 1} aksjer" in tekst
+        # Story 8.42, tillegg B (gruppens svar 11.12 kl. 17:33): kildelinja har ukedagen.
+        assert re.search(rf"Oslo Børs · {UKEDAG} 31\.10 · {m - 1} aksjer", tekst)
         assert f"Tabellen har {m} aksjer. 1 har ikke tall lørdag: 1 mangler kurs." in tekst
         assert [rad[0] for rad in _tabell(html).uten_data] == [mangler.navn]
         assert "Uten data i denne kilden" not in tekst
@@ -2246,7 +2255,8 @@ class TestStory80eTekst:
         skriv_serie("EQNR", rader, datetime.fromisoformat(HENTET), vurdert=False)
         html = klient.get("/").data.decode("utf-8")
         # Story 8.34: tallet er aksjene med kurs siste dag (31.10), bare KOG.
-        assert "Oslo Børs · 31.10 · 1 aksje" in _synlig(html)
+        # Story 8.42, tillegg B (gruppens svar 11.12 kl. 17:33): kildelinja har ukedagen.
+        assert re.search(rf"Oslo Børs · {UKEDAG} 31\.10 · 1 aksje", _synlig(html))
         assert "skilte seg ut lørdag</h1>" in html
 
     def test_ingen_over_terskelen_gir_0_og_ingen_setning_hos(self, klient):
@@ -2662,7 +2672,8 @@ class TestStory80dAksjesiden:
             r'<span class="merke">EQNR</span>\s*<span class="merke"><svg class="bransjesymbol"[^>]*aria-hidden="true"',
             html,
         )
-        assert '<p class="meta">Oslo Børs · 31.10</p>' in html
+        # Story 8.42, tillegg B (gruppens svar 11.12 kl. 17:33): kildelinja har ukedagen.
+        assert re.search(rf'<p class="meta">Oslo Børs · {UKEDAG} 31\.10</p>', html)
         assert "data hentet" not in html
 
     def test_demo_boers_paa_aksjesiden_i_demoen(self, klient, monkeypatch):
@@ -2675,7 +2686,7 @@ class TestStory80dAksjesiden:
         lag_demobase(sti, skriv=lambda *a: None)
         monkeypatch.setenv(app_modul.I_DEMO, "1")
         html = klient.get("/aksje/BRFE").data.decode("utf-8")
-        assert re.search(r'<p class="meta">Demo Børs · \d\d\.\d\d</p>', html)
+        assert re.search(rf'<p class="meta">Demo Børs · {UKEDAG} \d\d\.\d\d</p>', html)
         assert "Oslo Børs ·" not in html
 
     def test_endringen_er_det_fjerde_kortet_med_ukedagene(self, klient):
@@ -3537,7 +3548,8 @@ class TestIndekslinjaPaaAksjesiden:
         finally:
             tilkobling.close()
         tekst = _synlig(klient.get("/aksje/EQNR").data.decode("utf-8"))
-        assert "hovedindeksen OSEBX" in tekst and "hovedindeksen OBX" not in tekst
+        # Story 8.42, tillegg D (gruppens svar 11.12 kl. 17:45): «Mer om grafen» i rader.
+        assert "Indeksen er OSEBX" in tekst and "Indeksen er OBX" not in tekst
 
 
 class TestStipletBareForIndeksenPaaForsiden:
@@ -3597,7 +3609,8 @@ def _valgt(html: str) -> list[str]:
 
 def _foerste_og_siste_dag(html: str) -> str:
     # Story 8.23 (tillegg 2): datoene står først bak «Mer om grafen».
-    return re.search(r"<summary>Mer om grafen</summary><p>\s*(\S+ til \S+)\.", html).group(1)
+    # Story 8.42, tillegg D (gruppens svar 11.12 kl. 17:45): «Mer om grafen» i rader.
+    return re.search(r'<p class="grafrad-topp">Grafen viser (\S+ til \S+)\.', html).group(1)
 
 
 def _dagen(html: str) -> str:
@@ -3696,7 +3709,8 @@ class TestPeriodeneIKursgrafen:
         html = klient.get("/aksje/EQNR?periode=velg&dag=2026-10-01").data.decode("utf-8")
         # Story 8.16b: dagen står i kortene, ikke i en linje over grafen.
         toppen = _toppen(html)
-        assert "Oslo Børs · 01.10" in toppen and "Ingen vurdering for 01.10: ikke vurdert." in toppen
+        # Story 8.42, tillegg B (gruppens svar 11.12 kl. 17:33): kildelinja har ukedagen.
+        assert "Oslo Børs · torsdag 01.10" in toppen and "Ingen vurdering for 01.10: ikke vurdert." in toppen
         assert '<p class="dagen">' not in html
         # Story 8.20a (del B): dagen står i feltet, og knappen heter «Vis dagen».
         assert _valgt(html) == ["Vis dagen"] and 'required value="2026-10-01"' in html
@@ -3903,7 +3917,8 @@ class TestStory816bDagenPaaHeleSiden:
         siste = _hele_aaret()[-1]
         html = klient.get("/aksje/EQNR?periode=velg&dag=2026-10-01").data.decode("utf-8")
         toppen = _toppen(html)
-        assert "Equinor skilte seg ut torsdag Oslo Børs · 01.10" in toppen
+        # Story 8.42, tillegg B (gruppens svar 11.12 kl. 17:33): kildelinja har ukedagen.
+        assert "Equinor skilte seg ut torsdag Oslo Børs · torsdag 01.10" in toppen
         assert f"Sluttkurs ? {tall(rad.slutt, 'kurs')} NOK" in toppen
         assert tall(siste.slutt, "kurs") not in toppen
         # Story 8.2b, b (U31): med datoene.
@@ -3946,8 +3961,9 @@ class TestStory816bDagenPaaHeleSiden:
         toppen = _toppen(klient.get("/aksje/EQNR?dag=2026-10-03").data.decode("utf-8"))
         # Story 8.2b, c (U62): innledningen sto mellom datoen og kortene.
         # Story 8.26 (tillegg 1): den er borte, så kortene kommer rett etter.
-        assert "Oslo Børs · 03.10 Siden viser " not in toppen and "Oslo Børs · 03.10" in toppen
-        assert "Oslo Børs · 03.10 Sluttkurs ? – Endring ? – Signalstyrke ? –" in toppen
+        # Story 8.42, tillegg B (gruppens svar 11.12 kl. 17:33): kildelinja har ukedagen.
+        assert "Oslo Børs · lørdag 03.10 Siden viser " not in toppen and "Oslo Børs · lørdag 03.10" in toppen
+        assert "Oslo Børs · lørdag 03.10 Sluttkurs ? – Endring ? – Signalstyrke ? –" in toppen
         assert "NOK" not in toppen
 
     def test_merket_og_lenken_tilbake(self, klient):
@@ -3967,7 +3983,7 @@ class TestStory816bDagenPaaHeleSiden:
         assert merket in html
         assert html.index(merket) < html.index('<div class="sammendrag">')
         tilbake = klient.get("/aksje/EQNR").data.decode("utf-8")
-        assert 'class="tidligere-dag"' not in tilbake and "Oslo Børs · 09.10" in _toppen(tilbake)
+        assert 'class="tidligere-dag"' not in tilbake and "Oslo Børs · fredag 09.10" in _toppen(tilbake)
         # Siste børsdag valgt med «Velg dag» er ikke en tidligere dag.
         siste = klient.get("/aksje/EQNR?dag=2026-10-09").data.decode("utf-8")
         assert 'class="tidligere-dag"' not in siste
@@ -3990,7 +4006,8 @@ class TestStory816bDagenPaaHeleSiden:
         self._lagret_for_01_10()
         html = klient.get(f"/aksje/EQNR{spoerring}").data.decode("utf-8")
         toppen = _toppen(html)
-        assert "skilte seg ut fredag Oslo Børs · 09.10" in toppen
+        # Story 8.42, tillegg B (gruppens svar 11.12 kl. 17:33): kildelinja har ukedagen.
+        assert "skilte seg ut fredag Oslo Børs · fredag 09.10" in toppen
         assert "Signalstyrke ? 3 av 3" not in toppen
         assert 'class="tidligere-dag"' not in html
 

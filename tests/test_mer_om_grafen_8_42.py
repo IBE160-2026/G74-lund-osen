@@ -93,7 +93,9 @@ def test_gruppene_radene_og_merkene(versjon):
         innhold = rad(del_, navn)
         assert innhold is not None, navn
         assert re.search(rf'<svg class="omvisning-graf"[^>]*>\s*<\w+ class="{klasse}"', innhold), (navn, innhold)
-        assert synlig(innhold) == tekst, (navn, synlig(innhold))
+        # Teksten er det som står etter merket.
+        etter = innhold.split("</svg></span>", 1)[1]
+        assert synlig(etter) == tekst, (navn, synlig(etter))
     # T, B og I står som grå brikker foran merket, som navnene i grafen.
     for navn, bokstav in (("snitt", "T"), ("baand", "B"), ("grense", "I")):
         assert re.search(rf'<span class="sjekk brikke graa"><abbr title="[^"]+">{bokstav}</abbr>', rad(del_, navn))
@@ -116,7 +118,7 @@ def test_justeringsdagen(versjon):
 def test_ingen_fagord(versjon):
     """Ville feilet før tillegget: avsnittet sa «medianvolumet» og
     «standardavvik» (ordlista)."""
-    for adresse in ("/aksje/BRFE", "/aksje/DNB"):
+    for adresse in ("/aksje/BRFE", "/aksje/HVDO"):
         tekst = synlig(mer_om_grafen(versjon.get(adresse).get_data(as_text=True)))
         assert not _funn(tekst), (adresse, _funn(tekst))
         for ord_ in FAGORD:

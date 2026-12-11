@@ -234,9 +234,14 @@ header.stripe button.hjelpeknapp:focus-visible, .tabellboks thead button.hjelpek
 .merkefelt .brikke, .merkefelt .retningspille, .merkefelt .pille, .merkefelt .styrketall { vertical-align: 0.05em; }
 .hjelpevindu p.merkerad { margin: 0.3rem 0; }
 .hjelpevindu p.merkerad > .merkefelt:first-child { display: inline-block; min-width: 5.5rem; }
-.hjelpevindu .merkefelt .proeve, .slik-leser li .merkefelt .proeve { display: inline-block; box-sizing: border-box; width: 13px; height: 13px; border-width: 3px;
+.hjelpevindu .merkefelt .proeve { display: inline-block; box-sizing: border-box; width: 13px; height: 13px; border-width: 3px;
                      border-radius: 2px; background: var(--trinn-noeytral); box-shadow: none; vertical-align: -0.1em; }
-.hjelpevindu .merkefelt .proeve.uten-ramme, .slik-leser li .merkefelt .proeve.uten-ramme { border: 1px solid var(--strek-2); }
+.hjelpevindu .merkefelt .proeve.uten-ramme { border: 1px solid var(--strek-2); }
+/* Story 8.42, tillegg A: prøven i teksten i boksen «Slik leser du
+   børsometeret», som i hjelpen, så linja ikke blir høyere. */
+.slik-leser li .merkefelt .proeve { display: inline-block; box-sizing: border-box; width: 13px; height: 13px; border-width: 3px;
+                                    border-radius: 2px; background: var(--trinn-noeytral); box-shadow: none; vertical-align: -0.1em; }
+.slik-leser li .merkefelt .proeve.uten-ramme { border: 1px solid var(--strek-2); }
 .hjelpevindu button.lukk {
   font: inherit; font-size: 0.85rem; min-height: 44px; padding: 0 0.9rem; cursor: pointer;
   border: 1px solid var(--strek-2); border-radius: 8px; background: var(--kort); color: var(--blekk);
@@ -386,16 +391,16 @@ p.fotnote { color: var(--dempet); font-size: 0.85rem; margin-top: 1.5rem; }
 /* Story 8.2b, a (U24): hver setning på egen linje, med samme linjeavstand. */
 :where(.side-oversikt) section.slik-leser .setning { display: block; }
 /* Story 8.42 (tillegget, gruppens svar 11.12 kl. 17:29): alle ikonene i
-   kolonnen til venstre er like store, 44 × 44 px, med samme hjørner og
+   kolonnen til venstre er like store, 48 × 48 px, med samme hjørner og
    bakgrunn og uten ramme, også +1, 0 og -1, som før vokste (8.26). */
-:root { --ikon: 44px; }
+:root { --ikon: 48px; }
 :where(.side-oversikt) .symbolfelt { width: var(--ikon); height: var(--ikon); box-sizing: border-box; border-radius: 10px; background: var(--bakgrunn);
               display: flex; align-items: center; justify-content: center; gap: 1px; color: var(--tekst); }
 /* Svaret kl. 12:15 (15.10, BH20): en grønn +1 over en rød -1, med en egen
    klasse, så regelen for .brikke i rammen ikke virker inn. */
 :where(.side-oversikt) .utslagsfelt { display: flex; flex-direction: column; align-items: center; gap: 1px; }
 /* Story 8.2b, a (U25): symbolene er større, i det samme feltet på 36 × 36 px. */
-:where(.side-oversikt) .utslagsfelt span { font-size: 10.5px; font-weight: 700; line-height: 1; padding: 1px 3px; border-radius: 3px;
+:where(.side-oversikt) .utslagsfelt span { font-size: 12px; font-weight: 700; line-height: 1; padding: 1px 4px; border-radius: 4px;
                     color: var(--hvit); white-space: nowrap; font-variant-numeric: tabular-nums; }
 :where(.side-oversikt) .utslagsfelt .pluss { background: var(--opp); }
 :where(.side-oversikt) .utslagsfelt .minus { background: var(--ned); }
@@ -405,8 +410,8 @@ p.fotnote { color: var(--dempet); font-size: 0.85rem; margin-top: 1.5rem; }
 /* Story 8.26 (funnene fra demoprøven): de tre brikkene er høyere enn 36 px,
    så feltet vokser med dem og har luft rundt, i stedet for at brikkene står
    utenfor den grå ruta og inntil overskriften. */
-/* Story 8.42 (tillegget): de tre får plass i feltet på 44 × 44 px, så feltet
-   vokser ikke lenger. */
+/* Story 8.42 (tillegget): de tre får plass i feltet på 48 × 48 px, i 12 px
+   som U25, så feltet vokser ikke lenger. */
 :where(.side-oversikt) .symbolfelt .pil { font-size: 16px; font-weight: 700; line-height: 1; }
 :where(.side-oversikt) .symbolfelt svg { width: 22px; height: 22px; }
 /* Story 8.32 (gruppens svar 03.12 kl. 22:40): en liten rad med strek og
@@ -1766,7 +1771,9 @@ header.stripe button.sideknapp[hidden] { display: none; }
 .omvisning .pille.to-av-tre { border: 1.5px solid var(--blekk); background: var(--hvit); color: var(--blekk); }
 .omvisning .styrketall { font-weight: 700; }
 .omvisning .retningspille { height: 24px; padding: 0 8px; font-size: 12.5px; }
-.omvisning .brikke.graa, .mer-om-grafen .brikke.graa { background: var(--hvit); color: var(--dempet); border-color: var(--strek-2); }
+.omvisning .brikke.graa { background: var(--hvit); color: var(--dempet); border-color: var(--strek-2); }
+/* Story 8.42, tillegg D: den grå brikken i «Mer om grafen», som i omvisningen. */
+.mer-om-grafen .brikke.graa { background: var(--hvit); color: var(--dempet); border-color: var(--strek-2); }
 .omvisning .merke-ki { color: var(--dempet); font-size: 12.5px; padding: 1px 8px; border: 1px solid var(--strek); border-radius: 999px; }
 /* Story 8.38 (AK18): omvisningen tegner «?» som det ser ut, 28 px som
    button.hjelpeknapp (gjennomgangen av 8.38, AKF12). */

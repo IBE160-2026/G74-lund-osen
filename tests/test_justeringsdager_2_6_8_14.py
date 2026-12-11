@@ -188,8 +188,10 @@ class TestAksjesiden:
         """8.14: ville feilet hvis grafen ikke merket dagen, eller antallet og
         den siste datoen manglet i aksjedetaljen."""
         side = _side(klient, f"/aksje/{JUSTERT}")
-        # To dager, i den brede og den smale grafen.
-        assert side.count('<line class="justeringsdag"') == 4
+        # To dager, i den brede og den smale grafen. Story 8.42, tillegg D:
+        # merket i raden under «Mer om grafen» telles ikke.
+        grafene = "".join(re.findall(r'<svg class="graf.*?</svg>', side, re.DOTALL))
+        assert grafene.count('<line class="justeringsdag"') == 4
         tekst = _spennet(side, "justeringstekst")
         # Story 8.42, tillegg D (gruppens svar 11.12 kl. 17:45): «Mer om grafen» i rader: raden for justeringsdagen sier antallet og den siste (FR-407).
         assert "Justeringsdag · 2 det siste året, sist 22.09" in tekst

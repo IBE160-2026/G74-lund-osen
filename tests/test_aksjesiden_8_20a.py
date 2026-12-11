@@ -154,7 +154,7 @@ class TestDatoen:
         siste = _siste_dag(html)
         # Gjennomgangen av 8.20a (BH5): siste børsdag fra kortene på
         # aksjesiden, ikke bare max i det samme feltet.
-        meta = re.search(r'<p class="meta">[^<]*· (\d{2})\.(\d{2})', _side(klient, "/aksje/BRFE"))
+        meta = re.search(r'<p class="meta">[^<]*· \w+ (\d{2})\.(\d{2})', _side(klient, "/aksje/BRFE"))
         assert (siste.day, siste.month) == (int(meta.group(1)), int(meta.group(2)))
         assert f'id="velg-dag" name="dag" required value="{siste.isoformat()}"' in valget
         # Neste er grå på siste dag, forrige er en lenke.

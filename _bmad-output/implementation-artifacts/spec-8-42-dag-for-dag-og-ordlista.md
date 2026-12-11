@@ -2,7 +2,7 @@
 title: 'Story 8.42: Dag for dag, U144 og ordlista'
 type: 'feature'
 created: '2026-12-10'
-updated: '2026-12-11T18:02'
+updated: '2026-12-11T19:11'
 status: 'draft'
 route: 'dispatch'
 baseline_commit: '27694608'
@@ -1320,7 +1320,7 @@ uten hode, demoen, 390, 1280 og 1920 px):
 | Linjehøyden i boksen / i hjelpen | 19,575 / 23,25 px | 19,575 / 23,25 px (uendret) |
 | Avstandene mellom grunnlinjene i boksen på oversikten | 19,56–26,55 px | 19,56 px |
 | Avstanden fra rad til rad i hjelpen | 28,05 og 28,8 px | 28,05 px |
-| Ikonene til venstre | 36 × 36 px, og 36 × 66 px for +1, 0, -1 | 44 × 44 px alle |
+| Ikonene til venstre | 36 × 36 px, og 36 × 66 px for +1, 0, -1 | 48 × 48 px alle |
 | Avvik i testen (oversikten / Børsometer / aksjesiden) | 33–34 / 5 / 41–42 | 0 / 0 / 0 |
 
 Rettet i `stil.css`: merkene i `.slik-leser li`, `ul.dagforklaring li` og
@@ -1328,7 +1328,12 @@ Rettet i `stil.css`: merkene i `.slik-leser li`, `ul.dagforklaring li` og
 skrift; «0 av 3» og «1 av 3» står på grunnlinja (8.38 løftet dem 0,05em, som
 ga en rad 0,75 px høyere); prøven uten ramme i boksen og dagprøven over
 kalenderen har samme høyde; forklaringen over kalenderen har `line-height:
-1,45`; ikonene er `--ikon: 44px`. Ingen tekst er endret.
+1,45`; ikonene er `--ikon: 48px`. Ingen tekst er endret.
+
+*Rettet etter testene kl. 19:06:* ikonene var først 44 px med +1, 0 og -1 i
+10,5 px. `test_funnene_8_2b.py` låser 12 px fra U25 (8.2b, «symbolene er
+større»), så skriften er 12 px igjen, med 1 px luft over og under, og alle
+ikonene er 48 × 48 px, så de tre får plass. Bildet etter er tatt på nytt.
 
 **Tillegg F, tallene før og etter** (`/aksje/BRFE?maaned=2026-09`, demoen):
 ved 1280 og 1920 px sto «Til oktober 2026» med toppen 6 px over pilene

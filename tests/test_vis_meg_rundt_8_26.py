@@ -134,9 +134,14 @@ class TestFunnene:
     def test_brikkene_staar_innenfor_ruta(self):
         """Ville feilet hvis feltet med de tre brikkene i «Slik leser du
         tabellen» var låst til 36 px, så brikkene sto utenfor den grå ruta og
-        inntil overskriften."""
-        regel = _regel(":where(.side-oversikt) .symbolfelt:has(> .utslagsfelt)")
-        assert "height: auto" in regel and "padding: 6px 0" in regel
+        inntil overskriften. Story 8.42, tillegg A (gruppens svar 11.12 kl.
+        17:29): alle ikonene er like store, så feltet vokser ikke lenger; de
+        tre brikkene får plass i 48 px (målt i
+        test_merkene_i_boksene_8_42_nettleser.py)."""
+        assert "width: var(--ikon); height: var(--ikon)" in _regel(":where(.side-oversikt) .symbolfelt")
+        assert ":root { --ikon: 48px; }" in (ROT / "src" / "static" / "stil.css").read_text(encoding="utf-8")
+        regel = _regel(":where(.side-oversikt) .utslagsfelt span")
+        assert "line-height: 1; padding: 1px 4px" in regel
 
     @pytest.mark.parametrize("versjon", ["klient", "ekte"])
     def test_hovedindeksen_sier_hvilken_indeks(self, versjon, request):

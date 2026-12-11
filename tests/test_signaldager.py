@@ -106,8 +106,8 @@ class TestGrafen:
     def test_datoen_markeringene_starter(self, klient, aksjen):
         """Ville feilet hvis grafen ikke sa datoen, eller hadde markeringer før den."""
         side = klient.get("/aksje/EQNR?periode=3-mnd").data.decode("utf-8")
-        assert "viser dagene med signalstyrke 2 eller mer, fra 20.10" in side
-        assert "før den dagen er det ikke lagret noe signal" in side
+        # Story 8.42, tillegg D (gruppens svar 11.12 kl. 17:45): «Mer om grafen» i rader.
+        assert "Signalet er lagret fra 20.10; før den dagen er det ikke lagret noe signal." in side
         assert "21.10 (positiv, 3 av 3), 22.10 (blandet, 2 av 3), 23.10 (negativ, 2 av 3)" in side
 
     def test_uten_setningen_naar_grafen_starter_etter(self, klient, aksjen):

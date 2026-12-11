@@ -881,6 +881,13 @@ class TestHjelpefeltet:
             ".hjelpevindu .retningspille",
             ".hjelpevindu .merkefelt .proeve",
             ".hjelpevindu .merkefelt .proeve.uten-ramme",
+            # Story 8.42, tillegg A (gruppens svar 11.12 kl. 17:29): merkene i
+            # hjelpen har samme lave høyde som i boksene, også uten skriptet.
+            ":is(.slik-leser li, ul.dagforklaring li, .hjelpevindu p) :is(.brikke, .retningspille, .pille)",
+            ":is(.slik-leser li, ul.dagforklaring li, .hjelpevindu p) .brikke",
+            ":is(.slik-leser li, ul.dagforklaring li, .hjelpevindu p) .retningspille",
+            ":is(.slik-leser li, ul.dagforklaring li, .hjelpevindu p) .pille",
+            ":is(.slik-leser li, ul.dagforklaring li, .hjelpevindu p) .styrketall",
         }, uten_klassen
         assert all("display" not in k for v, k in reglene if v == ".hjelpevindu button.flytt")
         assert re.search(r"\.hjelpefelt body:has\(\.hjelpevindu:popover-open\)", stil)
