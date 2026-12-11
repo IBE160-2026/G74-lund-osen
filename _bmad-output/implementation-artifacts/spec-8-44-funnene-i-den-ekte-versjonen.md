@@ -2,7 +2,7 @@
 title: 'Story 8.44: Funnene i den ekte versjonen 11.12'
 type: 'feature'
 created: '2026-12-11'
-updated: '2026-12-11T20:46'
+updated: '2026-12-11T21:18'
 status: 'draft'
 route: 'dispatch'
 baseline_commit: '749c8778'
@@ -450,6 +450,26 @@ selektoren på 237, men ikke 236.
   den «September samlet: Signalnett skilte seg ut …». Ordet kommer fra
   demodataene, ikke fra 8.42 eller fra en mal.
 
+### 15. Stjernen (beskjeden kl. 21:16)
+
+- **Stjernen er et skjema** med `id="rad-‹symbol›"`, `method="post"` og
+  `action="/min-liste/merk"` (`index.html` 60). Det står både på oversikten og
+  i Min liste.
+- **Hvor den sender i dag** (`app.py` 3125–3137): tilbake til raden
+  (`#rad-‹symbol›`, gjennomgangen BH5), så raden havner øverst i vinduet. Det
+  er hoppet gruppen så. Når raden blir borte, sender den til `#aksjetoppen`
+  (8.2b og 8.23, ankeret fra 8.36). Det skjer når en aksje tas ut av Min liste
+  i Min liste uten «Alle», eller på oversikten med «Min liste».
+  *Rettet:* punkt 8 over sa at stjernen sender til `#aksjetoppen`. Det
+  gjelder bare når raden blir borte.
+- **Aksjesiden har ingen stjerne.** Søkt på `stjerne` i `aksje.html`. Det som
+  legger en aksje i Min liste der, er «Lagre og følg med» i notatet
+  (`aksje.html` 587 og `_notatpanel.html` 48, punkt 3).
+- **Omvisningen** viser stjernene som kopier fra siden (`omvisning.py`
+  558–566, 8.38 AK41). Kopiene er ikke skjemaer.
+- **Svaret på spørsmål 12 kl. 18:20** («sorteringen og stjernen beholder
+  landingen ved «Aksjene»») gjelder ikke lenger for stjernen. Sorteringen står.
+
 ## Akseptkriteriene
 
 Hvert kriterium har en test som feiler før byggingen, i demoen og i den ekte
@@ -743,6 +763,20 @@ spesifikasjonens, og alle nye tekster står i «Til gruppen før flettingen».
   Spørsmål 22.
   *Svar 11.12 kl. 20:46 (gruppen, rådet anbefalte det):* som foreslått, ingen
   endring.
+
+- **AK35 Stjernen flytter ikke siden (beskjeden kl. 21:16).** Et trykk på
+  stjernen, inn i eller ut av Min liste, lar siden stå der den sto, som «Alle»
+  og «Min liste» i AK19. Raden havner ikke øverst. Med skript sender
+  skjemaet med hvor siden sto, og siden ruller tilbake dit etter svaret. Uten
+  skript lander siden som før, ved raden eller ved `#aksjetoppen` når raden
+  blir borte. Det gjelder oversikten og Min liste. Aksjesiden har ingen
+  stjerne, og omvisningen har bare kopier (punkt 15).
+  *Nettlesertest* ved 390 og 1280 px, i demoen, på oversikten og i Min liste,
+  inn og ut. Den måler at stjernens rad, eller raden over når raden blir
+  borte, er på samme sted i vinduet før og etter trykket (±1 px).
+  *Rader som flytter seg* fordi lista sorteres på nytt, står som før. Testen
+  måler også om raden er i vinduet etter trykket, og spesifikasjonen sier fra
+  der den ikke er det (spørsmål 24).
 
 ## Tekstene som endres
 
@@ -1170,6 +1204,16 @@ regelen 08.12 kl. 21:43. Ingen er høye.
     *Svar 11.12 kl. 20:46 (gruppen, rådet anbefalte det):* forklaringen over kalenderen bruker «Signalet er regnet senere fra kursene, med regelen slik den er nå.» i stedet for den lange setningen. Resten av forslaget til AK33 står, både grunnene og «Slike dager har ingen KI-tekst.». «Bare kursene til og med dagen» kan stå i den kortere teksten i hjelpen bak ?, innenfor 50 ord.
 
 
+24. **Når raden forsvinner fra synet (lav; AK35).** I Min liste uten «Alle»
+    blir raden borte når aksjen tas ut, og en sortering kan flytte raden ut av
+    vinduet. *Forslag:* siden står likevel der den sto, og byggeagenten fører
+    hvert tilfelle testen finner, med bredde og side, i «Til gruppen før
+    flettingen». *Alternativ:* når raden er ute av vinduet etter trykket,
+    lander siden ved raden som før.
+25. **«Lagre og følg med» på aksjesiden (lav; AK35).** Aksjesiden har ingen
+    stjerne. *Forslag:* knappen i notatet lander som i dag, fordi den lagrer
+    notatet og ikke er en stjerne. *Alternativ:* den lar også siden stå.
+
 ## Det som ikke er slått opp
 
 - **Instruksjonen til den planlagte oppgaven «Morgensjekk OSE Signal»** er
@@ -1213,3 +1257,5 @@ regelen 08.12 kl. 21:43. Ingen er høye.
 *Lagt til 2026-12-11 (beskjeden kl. 20:38, gruppens svar, rådet anbefalte det):* «i ettertid» og «Signalnett». Det er punkt 14 under «Det som er slått opp», AK33–AK34 og spørsmål 22–23. «Signalnett» er navnet på demoselskapet SGNT. «Signalet er det samme» stemmer ikke helt (spørsmål 23, middels).
 
 *Lagt til 2026-12-11 (gruppens svar kl. 20:46):* spørsmål 22 og 23 er besvart. «Signalnett» endres ikke, og forklaringen over kalenderen har den korte setningen om regelen (AK33).
+
+*Lagt til 2026-12-11 (beskjeden kl. 21:16, gruppens svar, rådet anbefalte det):* stjernen. Det er punkt 15, AK35 og spørsmål 24 og 25. Punkt 8 er rettet i punkt 15: stjernen sender til raden, og til `#aksjetoppen` bare når raden blir borte.
