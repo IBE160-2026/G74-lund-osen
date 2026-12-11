@@ -50,6 +50,7 @@ from boersometer import (
     BRANSJER,
     GRENSE_STERK,
     UTEN_DATA,
+    UTEN_SETNING,
     annen_grunn_i_kartet,
     bygg_boersometer,
     bygg_rute,
@@ -1048,7 +1049,8 @@ def boersometer():
     i linja «Mål mot børsen», for dagen som vises, og søylene står bare på
     oversikten."""
     # Story 8.26 (tillegg 2): teksten i en rute uten kurser, fra boersometer.py.
-    felles = {"aktiv": BOERSOMETER, "uten_kurs_kort": UTEN_DATA}
+    # Gjennomgangen av 8.39 (ECH9): overskriften uten setning, fra boersometer.py.
+    felles = {"aktiv": BOERSOMETER, "uten_kurs_kort": UTEN_DATA, "uten_setning": UTEN_SETNING}
     if g.get("basefeil"):
         return _basen_kan_ikke_aapnes()
     if g.get("demo_mangler"):

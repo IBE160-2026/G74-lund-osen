@@ -26,7 +26,7 @@
       av appen fra tallene med faste setninger, uten KI (boersometer.overskriften).
       Linja under følger oversikten: de målte aksjene og bransjene deres, og
       grunnene når appen følger flere (spørsmål 6 og 12). #}
-  <h1 class="overskrift">{{ overskrift or "Børsometer" }} {{ hjelpeknapp("hjelp-boersometer", "Hjelp: børsometeret") }}</h1>
+  <h1 class="overskrift">{{ overskrift or uten_setning }} {{ hjelpeknapp("hjelp-boersometer", "Hjelp: børsometeret") }}</h1>
   {% if bransjer %}
     <p class="meta">{{ "Demo Børs" if eksempeltall else "Oslo Børs" }} · {{ dagen|ukedag }} {{ dagen|dato }} · {{ antall_ord(antall_aksjer, "aksje", "aksjer") }} i {{ antall_ord(antall_bransjer, "bransje", "bransjer") }}</p>
     {%- if tallforklaring %}

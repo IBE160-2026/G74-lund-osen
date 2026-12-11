@@ -461,12 +461,13 @@ class TestLaveBoersometer:
         navnene bindes med tallformat.med_og."""
         kilde = (ROT / "src" / "boersometer.py").read_text(encoding="utf-8")
         assert 'UTEN_SETNING = "Børsometer"' in kilde and "def _navnene(" not in kilde and "med_og(" in kilde
-        assert (
-            '"Børsometer"'
-            not in (ROT / "src" / "templates" / "boersometer.html")
-            .read_text(encoding="utf-8")
-            .split("{% block innhold %}", 1)[1]
+        # Overskriften i malen; tittelen på hjelpevinduet er et annet navn.
+        h1 = next(
+            linje
+            for linje in (ROT / "src" / "templates" / "boersometer.html").read_text(encoding="utf-8").splitlines()
+            if '<h1 class="overskrift' in linje
         )
+        assert '"Børsometer"' not in h1 and "uten_setning" in h1
 
     def test_th9_lik_med_ki_av_og_paa_i_innstillingene(self, ekte):  # noqa: F811
         """TH9: valget for KI står i innstillingene, slik brukeren setter det,
