@@ -795,9 +795,12 @@ def _innhold(
         # (spørsmål 2), og ordet «utbytte» står ikke (spørsmål 1, FR-407).
         # Gjennomgangen 11.12 (ECH5): radene for T, B, I og den mørke streken
         # har krever, som raden for justeringsdagen, så steget ikke forklarer
-        # en linje grafen ikke har (kort serie eller median 0).
+        # en linje grafen ikke har (kort serie eller median 0). ECH6: tallene
+        # går gjennom tall(), og «3 av 3» står alene når terskelen er 3.
         vindu = tall(p.ma_vindu, "heltall")
         dager = tall(p.volum_vindu, "heltall")
+        alle = f"{tall(ANTALL_SJEKKER, 'heltall')} av {tall(ANTALL_SJEKKER, 'heltall')}"
+        utslag = alle if p.terskel >= ANTALL_SJEKKER else f"{tall(p.terskel, 'heltall')} eller {alle}"
         return Markup("").join(
             [
                 rader(
@@ -825,11 +828,11 @@ def _innhold(
                     ),
                     rad(
                         grafmerke("positiv"),
-                        f"positiv: en dag som skilte seg ut, {p.terskel} eller {ANTALL_SJEKKER} av {ANTALL_SJEKKER}",
+                        f"positiv: en dag som skilte seg ut, {utslag}",
                     ),
                     rad(grafmerke("negativ"), "negativ"),
                     rad(grafmerke("blandet"), "blandet"),
-                    rad(grafmerke("alle"), f"{ANTALL_SJEKKER} av {ANTALL_SJEKKER}: alle tre slo ut"),
+                    rad(grafmerke("alle"), f"{alle}: alle tre slo ut"),
                     rad(
                         grafmerke("justeringsdag"),
                         "justeringsdag: kursen er justert den dagen",
