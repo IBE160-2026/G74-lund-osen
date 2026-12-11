@@ -681,6 +681,32 @@ Funnet under byggingen. Middels og høyt står åpne til gruppen har svart (rege
     (`docs/ai-prompts/2026-12-10.md` 460.) BL2 og BL3 i gjennomgangen 11.12 er
     dermed besvart.
 
+### Nytt spørsmål fra gjennomgangen 11.12
+
+20. **Steg 15 ved 390 px: navnene T, B og I står under boksen (høy; T1, svar
+    13).** Målt 11.12 (tabellen under «Spørsmål 13» i «Det som ble gjort»): ved
+    390 × 844 er boksen i steg 15 på head 422 px høy, halve vinduet, mot 362,5
+    px før 8.39. Ringen rundt `main figure` går 419,2 px under toppen av
+    boksen, mot 248,3 før. Kurslinja står over boksen, men seks av de sju
+    navnene i forklaringen under den smale grafen, med T, B og I, står helt
+    under boksen, og det sjuende 5,1 px. Før 8.39 sto alle tre navnene over
+    boksen. Innholdet i boksen er 51 px høyere enn feltet og må rulles.
+    De to rettingene fra gjennomgangen:
+    - **(a) Ankeret på `main figure svg.graf.smal` på smal skjerm.** Prøvd i den
+      midlertidige worktreen på `5a595247`, uten commit: ringen blir 160,1–619,6
+      og går 197,6 px under boksen. Siden ruller 21 px lenger, og navnene står
+      på 388,1–513,1: «Kurs (justert for utbytte)» står over boksen og «Lyst
+      bånd: vanlig sving» nesten (2,0 px under), men «(Bevegelse)», T,
+      «Hovedindeksen», I og «Vanlig volum» står fortsatt under boksen.
+    - **(b) Boksen øverst i steg 15.** Ikke målt, fordi omvisningen ikke har en
+      boks øverst i dag og den måtte bygges i `hjelp.js`. Regnet av tallene
+      over: med boksen øverst er det 422 px under den, og `svg.graf.smal` er
+      443,5 px høy, så om lag 21 px av SVG-en, nederst i forklaringen, kommer
+      under vinduet hvis grafen begynner rett under boksen.
+    *Forslag:* (b), fordi (a) målt lar fem av navnene stå under boksen.
+    *Alternativ:* (a). Ingen av dem er bygget, og flettingen venter på svaret
+    (svaret 11.12 kl. 12:15).
+
 ### Gjennomgangen 11.12 og gruppens svar
 
 Fire roller leste #214 på `5a595247` 11.12 (BL, ECH, TH og AKF). Like funn er
@@ -797,6 +823,28 @@ ring under boksen (`test_omvisningen_8_37c_nettleser.py`, 297 passerte). Ved
 figuren er høyere enn plassen over boksen ved 390 px, før og etter, og kan da gå
 under boksen nederst etter regelen i testen. Det er ikke målt med tall ved 390
 px om ringen går lenger ned enn før.
+
+*Lagt til 2026-12-11 (T1, målt kl. 12:16 og 12:17):* målt i Edge uten hode ved
+390 × 844 på `/aksje/BRFE` i demoen, med omvisningen på steg 15, `_kjoer` og
+`_foer` fra `tests/test_omvisningen_8_37c_nettleser.py` og et midlertidig
+måleskript i to midlertidige worktreer, som er slettet etterpå. Tallene er px
+fra toppen av vinduet etter rullingen, avrundet til én desimal.
+
+| | `043bccee` (før 8.39) | `5a595247` (head) |
+|---|---|---|
+| Rader i steg 15 | 5 | 11 |
+| Boksen, topp–bunn | 481,5–844,0 (362,5 høy) | 422,0–844,0 (422,0 høy, halve vinduet) |
+| Innholdet i boksen | 244 i et felt på 244, ingen rulling | 355 i et felt på 304, 51 må rulles i boksen |
+| Ringen rundt `main figure`, topp–bunn | 160,1–729,9 | 160,1–841,2 |
+| Ringen under toppen av boksen | 248,3 | 419,2 |
+| `svg.graf.smal`, topp–bunn | 189,1–561,3 | 189,1–632,6 |
+| Kurslinja nederst, og plassen til boksen | 376,8, 104,8 over | 376,8, 45,2 over |
+| Navnene i forklaringen | 3, 409,1–462,8, alle over boksen | 7, 409,1–534,1: «Kurs (justert for utbytte)» 5,1 under toppen av boksen, de seks andre helt under |
+| Volumsøylene begynner | 536,6, under boksen | 607,9, under boksen |
+
+Kurslinja står over boksen begge gangene. Navnene til T, B og I, som steg 15
+forklarer, står under boksen på head, og den delen av ringen som er under
+boksen, er 170,9 px høyere enn før. Det er spørsmål 20.
 
 **Hele kodesettet** (`uv run pytest -q --no-header -p no:cacheprovider`, uten
 `--dokumentene`), på `0d10c33e`: den første kjøringen kl. 20:35 ble stoppet for
@@ -917,7 +965,8 @@ resten forslag (spørsmål 7).
 - Om tabellen `eksdato` i basen har rader. `data/` og basen er ikke lest.
 - Hvor mye plass navnene faktisk tar i nettleseren; bredden er regnet med
   `TEGNBREDDE = 7`, som er et anslag (`graf.py` 64–66).
-- Høyden på boksen i steg 15 ved 390 px (spørsmål 13).
+- Høyden på boksen i steg 15 ved 390 px (spørsmål 13). *Lagt til 2026-12-11:*
+  målt i T1; se «Spørsmål 13» i «Det som ble gjort» og spørsmål 20.
 - Om avtrykket for aksjesiden også regnes av `stil.css`; funksjonen som regner
   det, er ikke lest. `AVTRYKK_I_PILENE` og `AVTRYKK_I_KOM_I_GANG` er ikke lest.
 - Om svaret 13.10 på spørsmål 6 senere er trukket tilbake. Søk i dagsfilene,
