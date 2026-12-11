@@ -1703,6 +1703,10 @@ header.stripe button.sideknapp[hidden] { display: none; }
              max-height: calc(100vh - 32px); display: flex; flex-direction: column; box-sizing: border-box;
              padding: 14px 18px 12px; background: var(--kort); color: var(--tekst); border: 1px solid var(--strek-2);
              border-radius: 16px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18); font-size: 13.5px; line-height: 1.35; }
+/* Story 8.42 (spørsmål 27, gruppens svar 11.12 kl. 11:20): steg 17 har en
+   smalere boks, så den står til høyre for kalenderen ved 1920 px. «Neste» står
+   på samme sted, fordi knappene står til høyre. Ikke under 640 px. */
+@media (min-width: 640px) { .omvisning.omvisning-smal { width: min(420px, calc(100vw - 32px)); } }
 .omvisning:focus-visible { outline: 3px solid var(--blekk); outline-offset: 2px; }
 .omvisning h2 { margin: 0 0 6px; font-size: 18px; color: var(--blekk); }
 .omvisning .omvisning-teller { color: var(--dempet); font-size: 13px; margin: 0 0 2px; }

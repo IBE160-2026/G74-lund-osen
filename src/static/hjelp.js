@@ -1126,6 +1126,8 @@ if (typeof module === "object" && module.exports) {
     skriv("sessionStorage", O.STEGET, O.tilstand(j, 1, her(), s.nr));
     if (!boksen) lagBoksen();
     boksen.replaceChildren();
+    // Story 8.42 (spørsmål 27): en smalere boks i steget (omvisning.py, boks).
+    boksen.classList.toggle("omvisning-smal", s.boks === "smal");
     const teller = document.createElement("p");
     teller.className = "omvisning-teller";
     teller.textContent = O.teller(steg, j, h);

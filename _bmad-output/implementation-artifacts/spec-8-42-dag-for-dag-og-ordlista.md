@@ -1037,6 +1037,15 @@ handles mer.» og «Median daglig omsetning de 3 siste månedene er {mnok} MNOK,
 | «Trend: snittet de siste {n} børsdagene. Kursen langt over eller under gir utslag» i steg 15 | 805 | forslag (O29, spørsmål 19) |
 | «Gul strek: {n} av {n} den dagen. …», resten som før, i steg 17 | 902 | forslag (spørsmål 10) |
 
+Steg 17 etter svaret 11.12 kl. 11:20 på spørsmål 27 (ingen ny tekst): boksen er
+420 px bred i steget, ikke 460 px, fra 640 px bredde (`stil.css`,
+`.omvisning-smal`; `omvisning.py`, `boks="smal"`; `hjelp.js`), så den står til
+høyre for kalenderen og den store ringen ved 1920 × 1080. «Neste» står på samme
+sted. Den lille ringen ved linja «‹Måned› samlet» tar bare «‹Måned› samlet:»
+(`p.maanedssum strong`), ikke hele linja. Forklaringen over kalenderen står
+(AK1). Ved 1366 × 768 mister steg 17 ikke lenger en ring
+(`FAAR_IKKE_PLASS` i `test_omvisningen_8_37c_nettleser.py`).
+
 **Dokumentene:** `docs/ordlista.md` (ny, forslaget i spesifikasjonen med
 «Unntakene», egne; under Interesse står «medianen» og «medianvolumet», ikke
 «median», fordi «median omsetning» på «Følg en aksje» er et tall og ikke det

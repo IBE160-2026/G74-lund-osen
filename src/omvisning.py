@@ -415,6 +415,9 @@ def _steg(nr: int, side: str, tittel: str, **resten) -> dict:
         # Story 8.38 (AK46): elementer som skal stå synlige over ringen når
         # siden rulles, uten egen ring.
         "over": resten.get("over", []),
+        # Story 8.42 (spørsmål 27): «smal» gir en smalere boks i steget, så
+        # den står til høyre for det ringede på en bred skjerm (stil.css).
+        "boks": resten.get("boks", ""),
         "html": "",
     }
 
@@ -1355,10 +1358,16 @@ def _alle_stegene(eksempel: Eksempel | None) -> list[dict]:
             "Hva skjedde dag for dag?",
             # Story 8.38 (AK45): den store ringen tar med «‹Måned› samlet».
             anker=["#signalet-dag-for-dag ol.uker", "#signalet-dag-for-dag p.maanedssum"],
+            # Story 8.42 (spørsmål 27, gruppens svar 11.12 kl. 11:20): den lille
+            # ringen tar «‹Måned› samlet» til venstre, ikke hele linja, så den
+            # ikke går inn under boksen til høyre ved 1366 × 768 og 1920 × 1080,
+            # og boksen er smalere, så den store ringen står til venstre for
+            # den ved 1920 × 1080. Forklaringen over kalenderen står (AK1).
+            boks="smal",
             ringer=[
                 "#signalet-dag-for-dag p.alle-sjekkene-aaret",
                 "#signalet-dag-for-dag .ukehode span:last-child",
-                "#signalet-dag-for-dag p.maanedssum",
+                "#signalet-dag-for-dag p.maanedssum strong",
             ],
         ),
         _steg(18, "aksje", "Vil du vite hva som skjer i selskapet?", anker=["p.investorboble a"]),
