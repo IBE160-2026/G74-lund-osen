@@ -2,7 +2,7 @@
 title: 'Story 8.39: Kursgrafen, graftittelen og Børsometeret'
 type: 'feature'
 created: '2026-12-10'
-updated: '2026-12-10T21:41'
+updated: '2026-12-11T12:18'
 status: 'draft'
 route: 'dispatch'
 baseline_commit: '13408622'
@@ -390,6 +390,9 @@ gruppens der kilden er nevnt, ellers et forslag.
 - **AK19 Forklaringslinja** står bare når x er færre enn aksjene appen følger, med
   grunnene fra samme funksjon som oversikten (spørsmål 6). Ingen linje med «Vis
   dagen», som på oversikten.
+  *Rettet 2026-12-11 (gruppens svar kl. 12:15, T5):* med «Vis dagen» står
+  grunnene for dagen fra samme funksjon, uten venter-tallet, for eksempel «1
+  har ikke tall mandag: 1 mangler kurs.».
 - **AK20 Omvisningen, steg 22,** nevner overskriften (spørsmål 7).
 
 **E. Dokumentene**
@@ -561,6 +564,8 @@ står det som middels.
    sier regelen rett ut, men er lengre.
    *Svar 10.12 kl. 20:00 (gruppen, rådet anbefalte det):* «som foreslått.
    Tekstene vises gruppen før flettingen.»
+   *Svar 11.12 kl. 12:15 (T4):* «Alle bransjene med minst to aksjer steg ...»
+   (og «falt»), altså alternativet for disse to setningene.
 6. **Forklaringslinja på Børsometeret sier «Tabellen har N aksjer» (middels;
    AK19).** Svaret sier «samme forklaring som på oversikten», men tabellen på
    Børsometeret har ikke aksjene som venter, så «Tabellen har 16 aksjer.» stemmer
@@ -612,11 +617,16 @@ står det som middels.
     ingen forklaringslinje, som på oversikten. *Alternativ:* y er alle bransjene i
     kartet.
     *Svar 10.12 kl. 20:00 (gruppen, rådet anbefalte det):* «Spørsmål 9-18 som foreslått.»
+    *Svar 11.12 kl. 12:15 (T5):* med «Vis dagen» viser Børsometer grunnene
+    for dagen fra samme funksjon, uten venter-tallet, fordi kartet der er
+    lista i dag og ikke lista den dagen. Oversikten står som før.
 13. **Boksen i steg 15 ved 390 px (lav; AK14).** Steget får elleve rader, og boksen
     vokser oppover. Det er ikke målt om ringen rundt figuren da havner under
     boksen. *Forslag:* målt i byggingen; havner ringen under boksen, legges det
     fram som et nytt spørsmål før noe annet endres.
     *Svar 10.12 kl. 20:00 (gruppen, rådet anbefalte det):* «Spørsmål 9-18 som foreslått.»
+    *Svar 11.12 kl. 12:15 (T1):* tallene legges fram som spørsmål 20 med de to
+    rettingene, og flettingen venter på svaret.
 14. **Hjelpen (lav; AK22).** *Forslag:* `docs/hjelp.md` følger navnene, merkene og
     overskriften der teksten står; hjelpen bak «?» ved grafen får én setning om de
     grå merkene T, B og I innenfor grensen på 60 ord, og hjelpen bak «?» på
@@ -665,6 +675,68 @@ Funnet under byggingen. Middels og høyt står åpne til gruppen har svart (rege
     *Alternativ:* én linje, som svaret på spørsmål 4 sa; da endres bare
     `.grafdato` til `display: inline` og testene for tittelen, og U147 får en
     linje i ux-loggen om at gruppen valgte én linje.
+    *Svar 10.12 kl. 22:35 (gruppen, rådet anbefalte det):* «Graftittelen står
+    som bygget: «fram til» med datoen på egen linje, etter U147 fra brukertest
+    2. Det lave avviket (setningen om T, B og I bare i docs/hjelp.md) står.»
+    (`docs/ai-prompts/2026-12-10.md` 460.) BL2 og BL3 i gjennomgangen 11.12 er
+    dermed besvart.
+
+### Gjennomgangen 11.12 og gruppens svar
+
+Fire roller leste #214 på `5a595247` 11.12 (BL, ECH, TH og AKF). Like funn er
+slått sammen til T1–T7 (høy og middels, regel 25). Svarene er ordrett fra
+`docs/ai-prompts/2026-12-11.md` 49 (kl. 11:30) og 73 (kl. 12:15).
+
+*Svar 11.12 kl. 11:30 (gruppen, rådet anbefalte det), retting før fletting:*
+«Grense (Interesse)» i kursgrafen får en liten gul strek eller rute foran
+ordene, i samme gul som streken i volumet, slik B-raden har en rute i båndets
+farge. Teksten står i brunt så den kan leses. Test som feiler først.»
+
+*Svar 11.12 kl. 12:15 (gruppen, rådet anbefalte det):* «8.39 (#214): T1, T2,
+T3, T5, T6 og T7 som foreslått, også ja til «Børsometer» ved 0,00 % (T6). T4:
+«Alle bransjene med minst to aksjer steg ...» (og «falt»). Bygg T2 sammen med
+rettingen av «Grense (Interesse)». T1: legg fram tallene som spørsmål 20 med de
+to rettingene; flettingen venter på svaret. Nye eller endrede tekster vises
+gruppen før flettingen.»
+
+- **T1 (høy; AKF1, BL4, TH8, ECH3): steg 15 ved 390 px er ikke målt (spørsmål
+  13).** *Forslag:* mål toppen av boksen, bunnen av ringen og overlappet ved
+  390 × 844 på `043bccee` og på head, og legg tallene fram som et nytt
+  spørsmål med to rettinger. *Svar 12:15:* som foreslått; tallene står under
+  spørsmål 13 og som spørsmål 20, og ingen av rettingene bygges før gruppen
+  har svart. Flettingen venter på svaret.
+- **T2 (høy; TH1): B-navnet arver båndets `fill-opacity` 0,16 og `stroke:
+  none`.** *Forslag:* en egen klasse for B-navnet (`baandnavn`) med full
+  dekning og hvit kant, og en nettlesertest som krever `fillOpacity` 1, hvit
+  `stroke` og kontrast på minst 4,5 for hver `text.linjenavn` ved 1280 og 390
+  px. *Svar 12:15:* som foreslått, bygget sammen med rettingen kl. 11:30.
+- **T3 (høy; TH2): en aksje som venter, er ikke prøvd på Børsometer (AK19).**
+  *Forslag:* en testbase med ett ønske om å følge en aksje som venter, og én
+  aksje som mangler kurs, og et ønske for en aksje som alt er i lista, som
+  ikke telles. *Svar 12:15:* som foreslått.
+- **T4 (middels; BL1): «Alle bransjene steg» over en rød rute for en bransje
+  med én aksje.** *Svar 12:15:* «Alle bransjene med minst to aksjer steg ...»
+  (og «falt»). Det er alternativet i spørsmål 5, og det erstatter forslaget der
+  for disse to setningene.
+- **T5 (middels; ECH1): Børsometer med «Vis dagen» teller færre aksjer enn
+  rutene, uten forklaring.** *Forslag:* med «Vis dagen» viser Børsometer
+  grunnene for dagen fra samme funksjon, for eksempel «1 har ikke tall mandag:
+  1 mangler kurs.», og venter-tallet regnes ikke med. *Svar 12:15:* som
+  foreslått. Det endrer svaret på spørsmål 12 og AK19 for Børsometer; se dem.
+- **T6 (middels; ECH2, TH3, BL9): overskriften er «Børsometer» i tilfeller
+  som steg 22, hjelpen og FR-106 ikke tar med.** *Forslag:* FR-106 får
+  setningen «Telles ingen bransje, eller står alle som telles på 0,00 %, står
+  «Børsometer».»; midtsetningen i steg 22 står bare når overskriften er en
+  setning (`avsnitt_som_krever`, h1 med egen klasse); hjelpen bak «?» får «når
+  den har en» innenfor 60 ord; `docs/hjelp.md` tar med 0,00 %; en test der
+  alle bransjene som telles, står på 0,00 %. *Svar 12:15:* som foreslått, og ja
+  til «Børsometer» ved 0,00 %.
+- **T7 (middels; TH4–TH7): fire testhull.** *Forslag:* fargen i steg 15 mot
+  grafen med `getComputedStyle`, plassen til volumnavnene, kursnavnet på tre
+  linjer, og 11 px ved 690 px. *Svar 12:15:* som foreslått.
+- **De lave** bygges med forslaget i rollefilene etter den stående regelen
+  08.12 kl. 21:43, unntatt dem som går mot et svar (se «Til gruppen før
+  flettingen»).
 
 ## Det som ble gjort
 
@@ -812,6 +884,8 @@ resten forslag (spørsmål 7).
   (`tests/test_aksjesiden_8_20a.py`), så setningen om de grå merkene står bare i
   `docs/hjelp.md` (se «Det som ble gjort»). Avvik fra forslaget i spørsmål 14,
   som gruppen kan se på.
+  *Lagt til 2026-12-11:* gruppen svarte 10.12 kl. 22:35 at det lave avviket
+  står (spørsmål 19).
 - Børsometer (340–341): «én rute per aksje, samlet etter bransje, og
   overskriften sier hvilke bransjer steg og falt mest.» Egne (spørsmål 14).
   Teksten har høyst tre setninger (`TestStory80c` i `tests/test_hjelpetekster.py`),
