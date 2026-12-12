@@ -5640,6 +5640,26 @@ Som **bruker som blar bakover i signalet** vil jeg at kalenderen forklarer merke
 
 **Avhenger av:** 8.39 og svarene 10.12 kl. 20:05. **Én økt:** ja, én PR på én gren; vinduet kan dele den (spørsmål 22).
 
+### Story 8.43: Tre nivåer for omsetning på «Følg en aksje»
+
+*Lagt til 2026-12-12, etter beskjeden 10.12 kl. 15:36, steg 1–2, og gruppens svar 11.12 kl. 12:15 og 12:18 på spørsmål 1–16 (rådet anbefalte de middels).* Spesifikasjonen står i `_bmad-output/implementation-artifacts/spec-8-43-tre-nivaaer.md`, skrevet på grenen `story-8-43-tre-nivaaer`. Bygget oppå main etter at 8.42 ble flettet (`73181944`).
+
+Som **bruker som velger en aksje å følge** vil jeg se aksjene på «Følg en aksje» delt i nivåer etter hvor mye de omsettes, så jeg ser hvor skillet går mellom aksjene grensene i sjekkene er satt for, og dem som handles mindre, uten at appen sier noe om hvor sikkert signalet er.
+
+**Oppfyller:** steg 1 og 2 i beskjeden 10.12 kl. 15:36, og U141 · **Berører:** FR-415 · **Begrenses av:** AD-3, AD-8, regel 21 og 22, ingen migrering, ingen API-kall og ingen endring i sjekkene, grensene i dem, merket «Utenfor målingen» eller KI-laget
+
+**Kontroll — hva testen ser etter:**
+- Under «Målt omsetning» står «Alle», «Over 32 MNOK», «10–32 MNOK (kan følges)», «Under 10 MNOK (kan følges)» og «Ikke målt ennå», med tall, og en knapp med 0 er grå og kan ikke trykkes
+- 32 kommer fra `valg.GRENSE_MNOK` og 10 fra `valg.NIVAAGRENSE_MNOK`, og en grense med desimaler avvises
+- En aksje på en grense står i nivået over, serveren og skriptet gir de samme radene, og hvert nivå har sin grunn når lista er tom
+- `?omsetning=under` fra før gir «Alle»
+- Merket «Utenfor målingen» står på begge de nedre nivåene og følger ikke den nye grensen, og `egne_utenfor()` er det samme
+- Ingen ord om hvor sikkert signalet er i knappene, linja, hjelpen eller omvisningen
+- Demoen har en aksje i hvert nivå, så ingen knapp er grå
+- **Ville feilet hvis:** en aksje på 10,0 MNOK sto i «Under 10», merket fulgte den nye grensen, eller 10 eller 32 var skrevet inn i en knapp
+
+**Avhenger av:** 8.42 (flettet). **Én økt:** ja, én PR (spørsmål 15).
+
 ---
 
 ## Epic 9: Dokumentasjon av prosessen
