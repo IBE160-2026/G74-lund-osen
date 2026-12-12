@@ -2,7 +2,7 @@
 title: 'Story 8.44: Funnene i den ekte versjonen 11.12'
 type: 'feature'
 created: '2026-12-11'
-updated: '2026-12-12T14:00'
+updated: '2026-12-12T14:13'
 status: 'draft'
 route: 'dispatch'
 baseline_commit: '749c8778'
@@ -834,6 +834,20 @@ spesifikasjonens, og alle nye tekster står i «Til gruppen før flettingen».
     versjonene. Boksen står på samme sted som før, har ikke vannrett
     rullefelt, ingen kontroll er kuttet, og boksen er høyst ca. 420 px bred
     (ved 390 px: full bredde minus margen).
+  - Bilde før og etter legges ved «Til gruppen før flettingen».
+- **AK40 Investorsiden i steg 20 «Slik ser det ut i demoen» (beskjeden kl.
+  14:10–14:12).** Steg 20 har ankeret `main header.selskap`
+  (`src/omvisning.py` 1416), og boksen står nede til høyre. Når steget åpnes,
+  ruller siden så slagordet og hele teksten under det («Oppdiktet selskap i
+  demoen. I den ekte versjonen åpner lenken …») er synlige og ikke dekket av
+  boksen. Boksen flyttes ikke.
+  - Får tegningen og teksten ikke plass samtidig, gjøres tegningen mindre i
+    dette steget, ikke teksten. Teksten brytes før boksen, så ingen linje går
+    inn under den.
+  - Testen feiler først: en nettlesertest ved 390, 1280 og 1920 px. Boksen
+    står på samme sted som før, hele teksten under slagordet er synlig i steg
+    20, og boksen overlapper ingen tekst. Testen gjelder alle investorsidene i
+    demoen som har tegning (16 etter AK28).
   - Bilde før og etter legges ved «Til gruppen før flettingen».
 
 ## Tekstene som endres
