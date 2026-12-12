@@ -488,3 +488,35 @@ class TestGjennomgangen:
         )
         assert svar.returncode == 0 and svar.stdout.strip() == "ok", svar.stderr
         assert not hasattr(ferdige_lister, "OMSETNINGSFILTER")
+
+    def test_l6_en_annen_nedre_grense(self, monkeypatch):
+        """L6 (TH2): ville feilet hvis 10 sto fast i omsetningsgruppe()."""
+        monkeypatch.setattr(valg, "NIVAAGRENSE_MNOK", 15.0)
+        assert ferdige_lister.omsetningsgruppe(_f("A", 12.0)) == "lav"
+        assert ferdige_lister.omsetningsgruppe(_f("B", 15.0)) == "mellom"
+
+    def test_l6_grunnen_for_over_ordrett(self, monkeypatch):
+        """L6 (TH3): ville feilet hvis grunnen for «Over 32 MNOK» endret seg,
+        eller ikke fulgte GRENSE_MNOK."""
+        assert app_modul.tomme_grunner()["over"] == (
+            "Ingen av aksjene er målt over 32 MNOK, så ingen står under «Over 32 MNOK»."
+        )
+        monkeypatch.setattr(valg, "GRENSE_MNOK", 40.0)
+        assert app_modul.tomme_grunner()["over"] == (
+            "Ingen av aksjene er målt over 40 MNOK, så ingen står under «Over 40 MNOK»."
+        )
+
+    @pytest.mark.parametrize("versjon", ["klient", "ekte"])
+    def test_l6_hjelpen_i_rekkefoelgen(self, request, versjon):
+        """L6 (TH4): ville feilet hvis setningen om nivåene ikke sto rett
+        etter foelg_en_aksje og før ikke_maalt_folg i vinduet."""
+        vindu = html.unescape(_side(request.getfixturevalue(versjon)).split('id="hjelp-folg"', 1)[1])
+        tekstene = ht.hjelpetekster()
+        plassene = [vindu.index(tekstene[n].ren) for n in ("foelg_en_aksje", "omsetningsnivaa_folg", "ikke_maalt_folg")]
+        assert plassene == sorted(plassene), plassene
+
+    def test_l6_under_fra_foer_filtrerer_ikke(self):
+        """L6 (TH7): ville feilet hvis filtrer() fortsatt filtrerte på
+        «under» fra før."""
+        rader = [_f("A", 50.0), _f("B", 20.0), _f("C", 5.0), _f("D", None)]
+        assert filtrer(rader, "", (), "under") == rader
