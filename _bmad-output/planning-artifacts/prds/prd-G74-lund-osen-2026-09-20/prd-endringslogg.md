@@ -2,7 +2,7 @@
 title: "Endringslogg for PRD-en"
 status: aktiv
 created: 2026-11-12
-updated: 2026-12-12T17:33
+updated: 2026-12-12T19:21
 ---
 
 # Endringslogg for PRD-en
@@ -2002,3 +2002,5 @@ Linjene fra 8.26 (FR-108) og 3.7 (§4.6, FR-608) kom inn med main 13.11 og står
 *Endret 2026-12-12 (FR-208, story 8.44, AK4–AK6, beskjeden 11.12 kl. 18:10 og gruppens svar kl. 18:40 på spørsmål 4):* en linje i notatkortet kan slettes for seg med «Slett linja», på aksjesiden, i Min liste og i panelet. Det første notatet og linjene kan fortsatt ikke endres. Etter «Slett linja» står siden ved kortet med kvitteringen «Linja fra ‹ukedag dato› er slettet.» og «Angre», som setter linja tilbake med samme dag, tekst og tidspunkt. Linja holdes i minnet til webserveren, så etter en omstart står kvitteringen uten «Angre». Webserveren skriver fortsatt bare `notatlinje`, uten en ny migrering. Endrer setningen «en linje kan ikke slettes for seg» i FR-208.
 
 *Endret 2026-12-12 (FR-208, story 8.44, AK7, beskjeden 11.12 kl. 18:10):* rett under knappene for notatet står «“Lagre og følg med” lagrer notatet og legger aksjen i Min liste ★.», på aksjesiden og i panelet, bare der knappen «Lagre og følg med» står, altså når aksjen ikke er i Min liste. Kravet er ellers uendret.
+
+*Endret 2026-12-12 (FR-109, story 8.44, AK44, gruppens svar 12.12 kl. 17:55):* omvisningen starter av seg selv de tre første gangene oversikten åpnes uten valg, ikke bare første gang, til brukeren trykker «Lukk» eller Esc eller kommer til siste steg. Gangene telles hver for seg i demoen og i den ekte versjonen og huskes i nettleseren. Knappen «Omvisning» virker som før. Endrer «Første gang» og konsekvensen «Omvisningen starter av seg selv bare første gang» i FR-109.

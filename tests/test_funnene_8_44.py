@@ -8,8 +8,10 @@ test_funnene_8_44_nettleser.py.
 """
 
 import html
+import json
 import re
 import sqlite3
+import subprocess
 from datetime import date, datetime
 from pathlib import Path
 
@@ -25,7 +27,7 @@ from ki_visning import DAGEN_UTEN, bygg_dagsvisning
 from kilogg import Emne, KIRad
 from test_ki_dagen import FREDAG, TEKSTEN, forsiden_med, grunnlaget
 from test_ki_visning import skriv_kirad
-from test_omvisningen_8_37c import _klient, demomal, ekte, ektemal, klient  # noqa: F401
+from test_omvisningen_8_37c import NODE, SKRIPTET, _klient, demomal, ekte, ektemal, klient  # noqa: F401
 from test_raadordene_9_12 import raadene
 
 ROT = Path(__file__).resolve().parents[1]
@@ -725,3 +727,58 @@ class TestAK42LinjaOmMinListe:
         assert re.match(r"I Min liste skilte (disse|denne) seg ut:", tekst(linja)), tekst(linja)
         assert "seg ut." not in tekst(linja)
         assert "Skrevet av appen." in linja
+
+
+# --- AK44: omvisningen åpner seg selv tre ganger ------------------------------
+
+
+def _node(uttrykk: str):
+    kode = f"const o = require({json.dumps(str(SKRIPTET))}); console.log(JSON.stringify({uttrykk}));"
+    svar = subprocess.run([NODE, "-e", kode], capture_output=True, text=True, timeout=60)
+    assert svar.returncode == 0, svar.stderr
+    return json.loads(svar.stdout)
+
+
+@pytest.mark.skipif(NODE is None, reason="Node finnes ikke på maskinen")
+class TestAK44TreGanger:
+    """AK44 (gruppens svar 12.12 kl. 17:55): omvisningen åpner seg selv de tre
+    første gangene oversikten åpnes, talt hver for seg i demoen og den ekte
+    versjonen. «Lukk» eller siste steg stopper det."""
+
+    def test_gang_1_2_og_3_men_ikke_4(self):
+        """Ville feilet hvis den åpnet seg bare første gang, som før, eller
+        også fjerde gang."""
+        gangene = _node(
+            "(() => { let v = null; const ut = []; for (let i = 0; i < 5; i++) {"
+            " const aapner = o.skalAapneSelv('oversikt', v, false); ut.push(aapner);"
+            " if (aapner) v = o.etterAapning(v); } return ut; })()"
+        )
+        assert gangene == [True, True, True, False, False]
+
+    def test_ikke_etter_lukk(self):
+        """Ville feilet hvis «Lukk» eller siste steg ikke stoppet den."""
+        assert _node("o.skalAapneSelv('oversikt', o.LUKKET, false)") is False
+        assert _node("o.skalAapneSelv('oversikt', o.etterAapning(null), false)") is True
+
+    def test_bare_paa_oversikten_og_ikke_i_gang(self):
+        assert _node("o.skalAapneSelv('aksje', null, false)") is False
+        assert _node("o.skalAapneSelv('oversikt', null, true)") is False
+
+    def test_demoen_og_den_ekte_telles_hver_for_seg(self):
+        """Ville feilet hvis demoen og den ekte versjonen delte nøkkelen, som
+        «ose-omvisning-vist» før (127.0.0.1:8000 for begge)."""
+        demo_, ekte_ = _node("[o.vistNoekkel('demo'), o.vistNoekkel('ekte')]")
+        assert demo_ != ekte_ and "ose-omvisning-vist" not in (demo_, ekte_)
+
+    def test_siden_sier_versjonen(self, klient, ekte):  # noqa: F811
+        """Ville feilet hvis skriptet ikke kunne se om siden er demoen."""
+        assert 'data-versjon="demo"' in side(klient, "/")
+        assert 'data-versjon="ekte"' in side(ekte, "/")
+
+    def test_lukk_og_siste_steg_skriver_lukket(self):
+        """Ville feilet hvis «Lukk», Esc eller siste steg ikke husket at
+        omvisningen ikke skal åpne seg selv igjen."""
+        kode = SKRIPTET.read_text(encoding="utf-8")
+        assert 'knapp("Lukk", "omvisning-lukk", lukket)' in kode
+        assert 'if (lov.ferdig) skriv("localStorage", vist, O.LUKKET);' in kode
+        assert 'skriv("localStorage", O.VIST' not in kode

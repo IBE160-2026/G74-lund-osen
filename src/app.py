@@ -784,7 +784,9 @@ def _omvisningen():
         har_stjerne=bool(g.get("omvisning_har_stjerne")),
         ki_tjeneste=g.get("omvisning_ki_tjeneste", ""),
     )
-    ut = {"steg": steg, "hopp": None, "aksjen": "", "side": side}
+    # Story 8.44 (AK44): skriptet teller gangene omvisningen åpner seg selv
+    # hver for seg i demoen og den ekte versjonen.
+    ut = {"steg": steg, "hopp": None, "aksjen": "", "side": side, "versjon": "demo" if demo else "ekte"}
     if side == "oversikt" and g.get("omvisning_paa_oversikten"):
         # Gjennomgangen av PR 1 (ECH12): investorsiden regnes av aksjen
         # omvisningen går til, også når den er uten vurdering. (BL11): adressen

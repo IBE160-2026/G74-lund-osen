@@ -216,7 +216,12 @@ const OMVISNING = {
   AKSJEN: "ose-omvisning-aksje", // sessionStorage: adressen til aksjesiden
   HOPP: "ose-omvisning-hopp", // sessionStorage: stegene som hoppes over
   MANGLER: "ose-omvisning-mangler", // sessionStorage: steg som manglet på siden sin
-  VIST: "ose-omvisning-vist", // localStorage: har åpnet seg selv én gang
+  // Story 8.44 (AK44, gruppens svar 12.12 kl. 17:55): hvor mange ganger
+  // omvisningen har åpnet seg selv, eller LUKKET, i localStorage, med én
+  // nøkkel for demoen og én for den ekte versjonen (vistNoekkel). Den gamle
+  // nøkkelen «ose-omvisning-vist» leses ikke, så den regnes som ingen gang.
+  GANGER: 3, // åpner seg selv de tre første gangene oversikten åpnes
+  LUKKET: "lukket", // «Lukk», Esc eller siste steg: åpner seg ikke selv igjen
   BRED: 1056, // fra denne bredden står hjelpen og panelet i kanten
   LUFT: 8, // ringen står så langt utenfor det ringede
 
@@ -342,10 +347,28 @@ const OMVISNING = {
     return Boolean(steg[i]) && steg[i].side === side;
   },
 
-  // Del 1, steg 2: omvisningen åpner seg selv første gang, bare på
-  // oversikten (spørsmål 20), og valget huskes i nettleseren.
+  // Del 1, steg 2: omvisningen åpner seg selv, bare på oversikten (spørsmål
+  // 20), og valget huskes i nettleseren. Story 8.44 (AK44): de tre første
+  // gangene, til den lukkes. vist er tallet på ganger som tekst, LUKKET eller
+  // null; en annen verdi regnes som LUKKET.
   skalAapneSelv(side, vist, iGang) {
-    return side === "oversikt" && vist === null && !iGang;
+    return side === "oversikt" && !iGang && OMVISNING.gangene(vist) < OMVISNING.GANGER;
+  },
+
+  gangene(vist) {
+    if (vist === null || vist === undefined) return 0;
+    return /^[0-9]+$/.test(String(vist)) ? Number(vist) : Infinity;
+  },
+
+  // Verdien som lagres når omvisningen har åpnet seg selv én gang til.
+  etterAapning(vist) {
+    return String(OMVISNING.gangene(vist) + 1);
+  },
+
+  // Nøkkelen i localStorage: hver sin for demoen og den ekte versjonen, som
+  // begge står på 127.0.0.1:8000.
+  vistNoekkel(versjon) {
+    return versjon === "demo" ? "ose-omvisning-demo" : "ose-omvisning-ekte";
   },
 
   // Spørsmål 18: omvisningen starter på oversikten uten valg. Står siden et
@@ -510,6 +533,7 @@ if (typeof module === "object" && module.exports) {
   if (!Array.isArray(steg) || steg.length === 0) return;
   const O = OMVISNING;
   const SIDE = data.dataset.side;
+  const vist = O.vistNoekkel(data.dataset.versjon);
   const rot = document.documentElement;
   let boksen = null;
   let ringene = [];
@@ -1035,6 +1059,11 @@ if (typeof module === "object" && module.exports) {
   function foerTasten(e) {
     if (e.key === "Escape") vinduVedTasten = document.querySelector(".hjelpevindu:popover-open");
   }
+  // Story 8.44 (AK44): «Lukk» og Esc stopper at omvisningen åpner seg selv.
+  function lukket() {
+    skriv("localStorage", vist, O.LUKKET);
+    avslutt();
+  }
   function tast(e) {
     if (!boksen) return;
     const aapent = e.key === "Escape" ? vinduVedTasten : null;
@@ -1044,7 +1073,7 @@ if (typeof module === "object" && module.exports) {
     if (O.skalLukke(e.key, aapent !== null, hjelpen !== null && aapent === hjelpen.felt)) {
       e.preventDefault();
       if (hjelpen !== null && aapent === hjelpen.felt) hjelpen.lukketAvEsc = true;
-      avslutt();
+      lukket();
     }
   }
   // G9: ringene følger med når tabellen rulles sidelengs i boksen sin.
@@ -1155,6 +1184,8 @@ if (typeof module === "object" && module.exports) {
     innhold.append(...tolket.body.childNodes);
     fyllInn(innhold);
     const lov = O.knappene(steg, j, SIDE, her(), sjekk, h);
+    // Story 8.44 (AK44): siste steg er nådd, så den åpner seg ikke selv igjen.
+    if (lov.ferdig) skriv("localStorage", vist, O.LUKKET);
     const knappene = document.createElement("div");
     knappene.className = "omvisning-knapper";
     const tilbake = knapp("Tilbake", "omvisning-tilbake", () => gaaTil(j - 1, -1));
@@ -1164,7 +1195,7 @@ if (typeof module === "object" && module.exports) {
       : knapp("Neste", "omvisning-neste", () => gaaTil(j + 1, 1));
     // Spørsmål 22 (stående regel 08.12 kl. 21:43): «Lukk» i alle steg utenom
     // det siste, på samme plass.
-    const lukk = knapp("Lukk", "omvisning-lukk", avslutt);
+    const lukk = knapp("Lukk", "omvisning-lukk", lukket);
     lukk.hidden = lov.ferdig;
     knappene.append(lukk, tilbake, neste);
     boksen.append(teller, tittel, innhold, knappene);
@@ -1177,7 +1208,6 @@ if (typeof module === "object" && module.exports) {
 
   function start() {
     if (boksen) avslutt();
-    skriv("localStorage", O.VIST, "ja");
     skriv("sessionStorage", O.AKSJEN, null);
     skriv("sessionStorage", O.HOPP, null);
     skriv("sessionStorage", O.MANGLER, null);
@@ -1207,7 +1237,10 @@ if (typeof module === "object" && module.exports) {
     // En annen side enn den omvisningen gikk til: den lukkes stille.
     if (lagret !== null) skriv("sessionStorage", O.STEGET, null);
     if (boksen) rydd();
-    if (O.skalAapneSelv(SIDE, les("localStorage", O.VIST), false) && her() === O.ADRESSE.oversikt) start();
+    if (O.skalAapneSelv(SIDE, les("localStorage", vist), false) && her() === O.ADRESSE.oversikt) {
+      skriv("localStorage", vist, O.etterAapning(les("localStorage", vist)));
+      start();
+    }
   }
 
   // Skriftene kan flytte siden når de er lastet: ringene tegnes på nytt.
