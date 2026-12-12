@@ -926,6 +926,21 @@ class TestAK47Nivaaene:
 DEMOORD = re.compile(r"(?i)\bdemo\w*|DEMIX")
 
 
+@pytest.fixture
+def ekte_med_osebx(ekte):  # noqa: F811
+    """Den ekte versjonen med testbasen fra 8.37c, der hovedindeksen heter
+    OSEBX som i en ekte base. Testbasen er laget av demoens kurser, så
+    indeksen het DEMIX der, og navnet kom fra dataene, ikke fra en tekst."""
+    tilkobling = sqlite3.connect(lagring_sqlite.BASE_STI)
+    try:
+        for tabell in ("indeks", "indeksserie"):
+            tilkobling.execute(f"UPDATE {tabell} SET symbol = 'OSEBX' WHERE symbol = 'DEMIX'")
+        tilkobling.commit()
+    finally:
+        tilkobling.close()
+    return ekte
+
+
 class TestAK47DemoordIDenEkte:
     """AK47 steg 2 (gruppens svar 12.12 kl. 19:15): setningene som bare
     gjelder demoen, vises bare i demoen."""
@@ -940,13 +955,13 @@ class TestAK47DemoordIDenEkte:
         assert "Demoen" not in t["neste_henting"].tekst
         assert t["neste_henting_demo"].tekst == "Demoen henter ikke."
 
-    def test_ingen_side_i_den_ekte_har_demoord(self, ekte):  # noqa: F811
+    def test_ingen_side_i_den_ekte_har_demoord(self, ekte_med_osebx):
         """Ville feilet med «DEMIX» ved Hovedindeksen eller «Demoen henter
         ikke.» bak «Oppdatert» i den ekte versjonen. Går gjennom alle
         adressene i app.url_map, som testen fra AK8, med hjelpevinduene."""
         funn = []
-        for adresse in _adressene(ekte):
-            svar = ekte.get(adresse)
+        for adresse in _adressene(ekte_med_osebx):
+            svar = ekte_med_osebx.get(adresse)
             if svar.status_code != 200:
                 continue
             for treff in DEMOORD.finditer(synlig(svar.get_data(as_text=True))):
