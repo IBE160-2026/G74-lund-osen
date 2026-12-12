@@ -42,7 +42,13 @@ KNAPPENE = [
     ("ikke", "Ikke målt ennå"),
 ]
 # AK7 (spørsmål 46 i 8.38): ord om hvor sikkert signalet er.
-SIKKERHET = ("høy", "middels", "lav", "sikker", "sikkert", "pålitelig", "stole på")
+# Gjennomgangen 12.12 (L7, TH8, BL5): stammer, så «høyt», «lavere», «sikre»,
+# «usikkert» og «påliteligheten» også fanges; mønsteret legger til \w*.
+# Unntakene står i UNNTAKENE: «Høyst» i steg 28 i omvisningen er taket på hvor
+# mange aksjer appen følger («Høyst 18 i alt»), og «høyre» i steg 29 er
+# «Til høyre på hver rad». Ingen av dem sier noe om nivåene.
+SIKKERHET = ("høy", "middels", "lav", "sikr", "sikker", "usikker", "pålitelig", "stole på")
+UNNTAKENE = ("høyst", "høyre")
 
 
 @pytest.fixture
@@ -328,7 +334,8 @@ class TestAK7IngenPaastandOmSikkerhet:
         tekstene = [synlig_tekst(_feltet(side))] + list(app_modul.tomme_grunner().values())
         for tekst in tekstene:
             for ord_ in SIKKERHET:
-                assert not re.search(rf"(?<![\w-]){ord_}(?!\w)", tekst, re.IGNORECASE), (ord_, tekst)
+                for treff in re.finditer(rf"(?<![\w-]){ord_}\w*", tekst, re.IGNORECASE):
+                    assert treff[0].lower() in UNNTAKENE, (treff[0], tekst)
 
     def test_hjelpen_og_omvisningen(self, klient):  # noqa: F811
         """Ville feilet med et ord om sikkerhet i hjelpen ved «Følg en aksje»
@@ -338,7 +345,8 @@ class TestAK7IngenPaastandOmSikkerhet:
         tekstene += [synlig_tekst(json.dumps(steg[nr], ensure_ascii=False)) for nr in (28, 29)]
         for tekst in tekstene:
             for ord_ in SIKKERHET:
-                assert not re.search(rf"(?<![\w-]){ord_}(?!\w)", tekst, re.IGNORECASE), (ord_, tekst)
+                for treff in re.finditer(rf"(?<![\w-]){ord_}\w*", tekst, re.IGNORECASE):
+                    assert treff[0].lower() in UNNTAKENE, (treff[0], tekst)
 
     def test_ordlista_har_nivaaene(self):
         """Spørsmål 16: ville feilet uten raden for nivåene, eller uten
@@ -347,7 +355,7 @@ class TestAK7IngenPaastandOmSikkerhet:
         rad = re.search(r"^\| Over 32 MNOK, 10–32 MNOK, Under 10 MNOK \|.*$", tekst, re.M)
         assert rad, "raden for nivåene mangler"
         assert "bare hvor mye aksjen omsettes" in rad[0] and "«Målt omsetning»" in rad[0]
-        for ord_ in ("høy", "middels", "lav", "sikker", "pålitelig"):
+        for ord_ in ("høy", "middels", "lav", "sikker", "pålitelig", "stole på"):
             assert f"«{ord_}» om nivåene" in rad[0], ord_
 
 
