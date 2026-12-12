@@ -394,9 +394,13 @@
           {#- Story 8.8: dagene med signalstyrke på terskelen eller over, med lista
               for skjermleser bare opptil 31 dager (BH4, BH6, ECH4). #}
           {% if n %}
-          <li class="grafrad" data-rad="positiv"><span class="grafmerket">{{ linjemerke("positiv") }}</span><span>Positiv · signalstyrke {{ parametre.terskel }} eller mer<span class="skjult">. {{ n }} {{ "dag" if n == 1 else "dager" }} i grafen{% if ne %}, {{ ne }} i ettertid{% endif %}{% if n <= 31 %}: {% for s in graf.signaldager %}{{ s.dato|dato }} ({{ s.retning|lower }}, {{ s.styrke }} av {{ antall_sjekker }}{% if s.ettertid %}, i ettertid{% endif %}){% if not loop.last %}, {% endif %}{% endfor %}{% endif %}</span></span></li>
-          <li class="grafrad" data-rad="negativ"><span class="grafmerket">{{ linjemerke("negativ") }}</span><span>Negativ</span></li>
-          <li class="grafrad" data-rad="blandet"><span class="grafmerket">{{ linjemerke("blandet") }}</span><span>Blandet</span></li>
+          {#- Gjennomgangen 11.12 (T1 og L2, spørsmål 38, svaret 12.12 kl. 00:45):
+              terskelen står én gang, over radene, og en retning står bare når
+              grafen har en dag med den (AKD2). #}
+          {%- set retningene = graf.signaldager|map(attribute="retning")|list %}
+          <li class="grafrad-ekstra" data-rad="terskel">Dagene med signalstyrke {{ parametre.terskel }} eller mer:<span class="skjult"> {{ n }} {{ "dag" if n == 1 else "dager" }} i grafen{% if ne %}, {{ ne }} i ettertid{% endif %}{% if n <= 31 %}: {% for s in graf.signaldager %}{{ s.dato|dato }} ({{ s.retning|lower }}, {{ s.styrke }} av {{ antall_sjekker }}{% if s.ettertid %}, i ettertid{% endif %}){% if not loop.last %}, {% endif %}{% endfor %}{% endif %}</span></li>
+          {% for retning in ("Positiv", "Negativ", "Blandet") if retning in retningene %}<li class="grafrad" data-rad="{{ retning|lower }}"><span class="grafmerket">{{ linjemerke(retning|lower) }}</span><span>{{ retning }}</span></li>
+          {% endfor %}
           {% if ne %}<li class="grafrad" data-rad="ettertid"><span class="grafmerket">{{ linjemerke("ettertid") }}</span><span>Regnet i ettertid · {{ ne }} av {{ n }} {{ "dag" if n == 1 else "dager" }}</span></li>{% endif %}
           {% endif %}
           {% if signal_fra and signal_fra > graf.siste_dato %}<li class="grafrad-ekstra">Signalet er lagret fra {{ signal_fra|dato }}, etter den siste dagen i grafen, så grafen har ingen prikker.</li>

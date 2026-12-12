@@ -101,7 +101,8 @@ class TestGrafen:
         assert re.search(r":where\(\.side-aksje\) figcaption \.skjult \{ position: absolute;", css)
         side = klient.get("/aksje/EQNR?periode=3-mnd").data.decode("utf-8")
         # Story 8.42, tillegg D (gruppens svar 11.12 kl. 17:45): «Mer om grafen» i rader: antallet og lista står for skjermleser i raden for positiv.
-        assert '<span class="skjult">. 3 dager i grafen: 21.10' in side
+        # Gjennomgangen 11.12 (T1 og L2, spørsmål 38): i linja over radene, med terskelen.
+        assert '<span class="skjult"> 3 dager i grafen: 21.10' in side
 
     def test_datoen_markeringene_starter(self, klient, aksjen):
         """Ville feilet hvis grafen ikke sa datoen, eller hadde markeringer før den."""

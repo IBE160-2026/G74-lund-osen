@@ -36,7 +36,9 @@ RADENE = {
         "indekslinje",
         "Hovedindeksen, regnet om så den starter på aksjens kurs. Over den stiplede = bedre enn indeksen.",
     ),
-    "positiv": ("signaldag positiv", f"Positiv · signalstyrke {P.terskel} eller mer"),
+    # Gjennomgangen 11.12 (T1 og L2, spørsmål 38): terskelen står én gang,
+    # over radene («Dagene med signalstyrke 2 eller mer:»), ikke bare ved Positiv.
+    "positiv": ("signaldag positiv", "Positiv"),
     "negativ": ("signaldag negativ", "Negativ"),
     "blandet": ("signaldag blandet", "Blandet"),
     # Gjennomgangen 11.12 (L3, BL3): «ganger», som ellers i 8.42, ikke «×».
@@ -71,6 +73,14 @@ def synlig(del_: str) -> str:
 def rad(del_: str, navn: str) -> str | None:
     treff = re.search(rf'<li class="grafrad" data-rad="{navn}">(.*?)</li>', del_, re.DOTALL)
     return treff.group(1) if treff else None
+
+
+def terskelen(del_: str) -> str:
+    """Gjennomgangen 11.12 (T1 og L2): linja over radene for retningene, med
+    lista for skjermleser."""
+    treff = re.search(r'<li class="grafrad-ekstra" data-rad="terskel">(.*?)</li>', del_, re.DOTALL)
+    assert treff, del_[:300]
+    return treff.group(1)
 
 
 def test_linja_oeverst(versjon):
@@ -131,10 +141,46 @@ def test_raden_for_ettertid(versjon):
     )
     tallene = re.fullmatch(r"Regnet i ettertid · (\d+) av (\d+) dager?", synlig(innhold))
     assert tallene, synlig(innhold)
-    skjult = re.search(r"(\d+) dager? i grafen, (\d+) i ettertid", rad(del_, "positiv"))
+    skjult = re.search(r"(\d+) dager? i grafen, (\d+) i ettertid", terskelen(del_))
     assert skjult and (tallene.group(1), tallene.group(2)) == (skjult.group(2), skjult.group(1)), skjult
     graf = side.split('<svg class="graf"', 1)[1].split("</svg>", 1)[0]
     assert re.search(r'class="signaldag [^"]*\bettertid\b', graf)
+
+
+class TestT1RetningeneGrafenHar:
+    """Gjennomgangen 11.12 (T1 og L2, spørsmål 38, svaret 12.12 kl. 00:45):
+    Positiv, Negativ og Blandet står bare når grafen har en dag med den
+    retningen (AKD2), og terskelen står én gang, over radene."""
+
+    def test_terskelen_en_gang_over_radene(self, versjon):
+        """Ville feilet med «signalstyrke 2 eller mer» bare ved Positiv (L2)."""
+        del_ = mer_om_grafen(versjon.get("/aksje/BRFE").get_data(as_text=True))
+        assert synlig(terskelen(del_)) == f"Dagene med signalstyrke {P.terskel} eller mer:"
+        assert synlig(del_).count(f"signalstyrke {P.terskel} eller mer") == 1, synlig(del_)
+        merkene = del_.split('data-rad="terskel"', 1)[1]
+        for navn in ("positiv", "negativ", "blandet"):
+            assert rad(merkene, navn) is not None, navn
+
+    def test_bare_retningene_grafen_har(self, versjon):
+        """Ville feilet med «Negativ» eller «Blandet» i «Mer om grafen» for en
+        graf uten slike dager, som før svaret. Testen går gjennom aksjene og
+        periodene og krever minst én graf som mangler en retning."""
+        forside = versjon.get("/").get_data(as_text=True)
+        symbolene = sorted(set(re.findall(r'href="/aksje/([A-Z0-9-]+)', forside)))
+        assert symbolene
+        mangler = 0
+        for symbol in symbolene:
+            for periode in ("1-uke", "1-mnd", "3-mnd"):
+                side = versjon.get(f"/aksje/{symbol}?periode={periode}").get_data(as_text=True)
+                if '<details class="mer-om-grafen">' not in side:
+                    continue
+                graf = side.split('<svg class="graf"', 1)[1].split("</svg>", 1)[0]
+                del_ = mer_om_grafen(side)
+                for navn in ("positiv", "negativ", "blandet"):
+                    har = re.search(rf'class="signaldag {navn}\b', graf) is not None
+                    mangler += not har
+                    assert (rad(del_, navn) is not None) == har, (symbol, periode, navn)
+        assert mangler, "ingen graf mangler en retning, så testen prøver ingenting"
 
 
 def test_ingen_fagord(versjon):
