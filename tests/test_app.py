@@ -2765,10 +2765,18 @@ class TestStory80dAksjesiden:
         _lagret("EQNR", 0.0, 1, 0, 0)
         html = klient.get("/aksje/EQNR").data.decode("utf-8")
         # Story 8.42 (spørsmål 26, gruppens svar 11.12 kl. 11:20): kortene etter ordlista.
+        # Gjennomgangen 11.12 (L8, AKF13): T, B og I er brikkene fra _brikker.html,
+        # med verdien, som ordlista sier («brikken T +1»), ikke vanlig tekst.
         kort = re.findall(
-            r'<section class="sjekkort[^"]*" aria-label="(\w+)">\s*<div class="topp">\s*<span>(\w)</span>', html
+            r'<section class="sjekkort[^"]*" aria-label="(\w+)">\s*<div class="topp">\s*'
+            r'<span class="sjekker"><span class="sjekk brikke (\w+)"><abbr title="(\w+)">(\w)</abbr> ([+-]?\d)</span></span>',
+            html,
         )
-        assert kort == [("Trend", "T"), ("Bevegelse", "B"), ("Interesse", "I")]
+        assert kort == [
+            ("Trend", "pluss", "trend", "T", "+1"),
+            ("Bevegelse", "null", "bevegelse", "B", "0"),
+            ("Interesse", "null", "interesse", "I", "0"),
+        ], kort
         assert html.index('class="sjekkort') < html.index("<figure")
         skalaer = re.findall(r'<div class="skala"([^>]*)>(.*?)</div>', html, re.DOTALL)
         assert len(skalaer) == 3
@@ -3929,7 +3937,8 @@ class TestStory816bDagenPaaHeleSiden:
         # Gruppens svar 04.11 kl. 09:58: «?» ved «Ga» i alle tre kortene.
         # Story 8.20a (del E): «?» står ved navnet, ikke ved «Ga».
         # Story 8.42 (spørsmål 26, gruppens svar 11.12 kl. 11:20): kortene etter ordlista.
-        assert "B Ga -1 negativ" in toppen and "+12,3 % mot 50-dagers snitt" in toppen
+        # Gjennomgangen 11.12 av 8.42 (L8, AKF13): bokstaven er brikken med verdien.
+        assert "B -1 Ga -1 negativ" in toppen and "+12,3 % mot 50-dagers snitt" in toppen
         assert "volum 7,00 ganger det vanlige" in toppen
         assert "skilte seg ut fredag" not in toppen and "Positiv" not in toppen
 
