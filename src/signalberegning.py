@@ -149,9 +149,11 @@ def bevegelsesdesimaler(dagens: float, avvik: float) -> int:
 
 
 def _bevegelsesforklaring(dagens: float, avvik: float) -> str:
-    """Dagens endring mot standardavviket, med like mange desimaler paa begge,
-    nok til at de skilles. Ville feilet hvis «-1,2 % mot 1,2 %
-    standardavvik» sto ved en sjekk som ga -1 (story 8.0)."""
+    """Dagens endring mot standardavviket, det vanlige svinget, med like
+    mange desimaler paa begge, nok til at de skilles. Ville feilet hvis
+    «-1,2 % mot vanlig sving på 1,2 %» sto ved en sjekk som ga -1 (story
+    8.0). Gjennomgangen 11.12 av 8.42 (L15, BL13): eksempelet har ordene
+    fra spørsmål 26, som teksten under."""
     antall = bevegelsesdesimaler(dagens, avvik)
     # Story 8.42 (spørsmål 26, gruppens svar 11.12 kl. 11:20): ordlistas ord.
     # Teksten lages naar siden vises (sjekker_fra), og er verken i basen eller
