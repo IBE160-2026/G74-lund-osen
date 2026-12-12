@@ -2,7 +2,7 @@
 title: 'Story 8.43: Tre nivåer for omsetning på «Følg en aksje»'
 type: 'feature'
 created: '2026-12-11'
-updated: '2026-12-12T12:42'
+updated: '2026-12-12T12:56'
 status: 'review'
 route: 'dispatch'
 baseline_commit: '7857aa06'
@@ -664,7 +664,7 @@ Alle nye eller endrede tekster i appen, ordrett. Linjenumrene gjelder
 | «10–32 MNOK (kan følges)» | `src/ferdige_lister.py` 399 | gruppens (spørsmål 1 og 3; tankestrek, se avvik 5) |
 | «Under 10 MNOK (kan følges)» | `src/ferdige_lister.py` 400 | gruppens (spørsmål 1 og 3) |
 | «Nivåene under 32 MNOK sier bare hvor mye aksjen omsettes. Grensene i sjekkene er ikke prøvd ut på dem.» (etter linja fra før) | `src/valg.py` 130 | gruppens (spørsmål 4) |
-| «Nivåene under sier bare hvor mye aksjen omsettes.» (hjelpen bak «?») | `src/hjelpetekster.py` 981 | gruppens (spørsmål 11), som egen tekst (avvik 1) |
+| «Nivåene under 32 MNOK sier bare hvor mye aksjen omsettes.» (hjelpen bak «?»), med 32 fra `GRENSE_MNOK` | `src/hjelpetekster.py` 982 | gruppens (spørsmål 11, og svaret 12.12 kl. 12:55 på BL11), som egen tekst (avvik 1) |
 | «Ingen av aksjene er målt mellom 10 og 32 MNOK, så ingen står under «10–32 MNOK (kan følges)».» | `src/app.py` 3405 | forslag (AK3) |
 | «Ingen av aksjene er målt under 10 MNOK, så ingen står under «Under 10 MNOK (kan følges)».» | `src/app.py` 3407 | forslag (AK3), som grunnen fra før |
 | «Ingen av aksjene er målt over 32 MNOK, så ingen står under «Over 32 MNOK».» (uendret) | `src/app.py` 3403 | fra før |

@@ -369,7 +369,8 @@ class TestAK8Linja:
 
 
 class TestAK9Hjelpen:
-    TEKSTEN = "Nivåene under sier bare hvor mye aksjen omsettes."
+    # Gruppens svar 12.12 kl. 12:55 på BL11: med grensen, som linja på siden.
+    TEKSTEN = "Nivåene under 32 MNOK sier bare hvor mye aksjen omsettes."
 
     def test_setningen_om_nivaaene(self):
         """Spørsmål 11: ville feilet uten setningen, over 50 ord, med et
@@ -381,6 +382,14 @@ class TestAK9Hjelpen:
         assert not [o for o in RAADSORD if re.search(o, tekst.tekst, re.IGNORECASE)]
         for fil, sted in tekst.kilder:
             assert sted in (ROT / fil).read_text(encoding="utf-8"), (fil, sted)
+
+    def test_bl11_grensen_fra_grense_mnok(self, monkeypatch):
+        """BL11 (gruppens svar 12.12 kl. 12:55): ville feilet med 32 skrevet
+        inn i hjelpen, eller uten tallet."""
+        monkeypatch.setattr(valg, "GRENSE_MNOK", 40.0)
+        assert ht.hjelpetekster()["omsetningsnivaa_folg"].tekst == (
+            "Nivåene under 40 MNOK sier bare hvor mye aksjen omsettes."
+        )
 
     @pytest.mark.parametrize("versjon", ["klient", "ekte"])
     def test_setningen_staar_i_vinduet_etter_grensen(self, request, versjon):
