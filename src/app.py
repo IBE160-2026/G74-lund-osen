@@ -2828,7 +2828,8 @@ def _boersdagen(
         return {**bryter, "uten": DAGEN_UTEN}
     visning = bygg_dagsvisning(rad, grunnlag)
     if not visning.vist:
-        return {**bryter, "uten": DAGEN_UTEN}
+        # Story 8.44 (AK9): grunnen når raden er kjent, som på aksjesiden.
+        return {**bryter, "uten": visning.grunn or DAGEN_UTEN}
     # Story 10.10, spoersmaal 10: Min liste er en linje appen skriver under
     # teksten, av lista slik den er naa, saa den aldri blir feil og teksten
     # ikke forsvinner naar lista endres (FR-607). Story 10.13: lista naa er

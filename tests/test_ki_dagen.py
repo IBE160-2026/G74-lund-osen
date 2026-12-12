@@ -20,7 +20,16 @@ from dagsgrunnlag import dagsgrunnlag
 from hjelpetekster import hjelpetekster
 from ki_dagen import DAGSPROMPTVERSJON, REGLER_DAGEN, kontroller_dagen, lag_dagsprompt, lag_dagsrad
 from ki_modell import ModellFeilet, Modellsvar
-from ki_visning import DAGEN_AV, DAGEN_UTEN, DAGEN_UTEN_MODELL, KAPSEL, PERIODEN_UTEN, bygg_dagsvisning
+from ki_visning import (
+    DAGEN_AV,
+    DAGEN_BESTO_IKKE,
+    DAGEN_STEMMER_IKKE,
+    DAGEN_UTEN,
+    DAGEN_UTEN_MODELL,
+    KAPSEL,
+    PERIODEN_UTEN,
+    bygg_dagsvisning,
+)
 from kilogg import Emne, KIRad
 from kursdata import Aksje, Kursrad
 from lagring_sqlite import SqliteKILogg, aapne_base
@@ -544,12 +553,14 @@ class TestForsiden:
         grunnlag = forsiden_med(None)
         forsiden_med(TEKSTEN, grunnlag={**grunnlag, "skilte_seg_ut": 2, "skilte_seg_ut_positiv": 2})
         side = html(klient)
-        assert TEKSTEN not in side and DAGEN_UTEN in side
+        # Story 8.44 (AK9, svaret 11.12 kl. 18:40 på spørsmål 10): grunnen står.
+        assert TEKSTEN not in side and DAGEN_STEMMER_IKKE in side
 
     def test_en_tekst_som_ikke_besto_vises_ikke(self, klient):
         forsiden_med(TEKSTEN, besto=False)
         side = html(klient)
-        assert TEKSTEN not in side and DAGEN_UTEN in side
+        # Story 8.44 (AK9): grunnen står, ikke bare «Dagen er uten KI-tekst.».
+        assert TEKSTEN not in side and DAGEN_BESTO_IKKE in side
         # Story 3.7 (tillegg 1, spørsmål 8): en tekst kontrollen stoppet, har en
         # rad, og er ikke en dag uten modell. Ville feilet hvis siden blandet dem.
         assert DAGEN_UTEN_MODELL not in side and "Slik slår du den på" not in side

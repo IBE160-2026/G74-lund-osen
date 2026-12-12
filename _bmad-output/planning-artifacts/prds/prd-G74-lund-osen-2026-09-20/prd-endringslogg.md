@@ -2,7 +2,7 @@
 title: "Endringslogg for PRD-en"
 status: aktiv
 created: 2026-11-12
-updated: 2026-12-12T13:00
+updated: 2026-12-12T16:53
 ---
 
 # Endringslogg for PRD-en
@@ -1996,3 +1996,5 @@ Linjene fra 8.26 (FR-108) og 3.7 (§4.6, FR-608) kom inn med main 13.11 og står
 *Lagt til 2026-12-12 (story 8.43, spørsmål 13, gruppens svar 11.12 kl. 12:15; videre arbeid):* ingen måling av signalet for aksjer under 32 MNOK før innleveringen. En måling som §7.4 i `malinger.md` for de to nedre nivåene ville vise hvordan sjekkene oppfører seg der, ikke om signalet treffer. Anslaget i `spec-8-43-tre-nivaaer.md` («Hva en måling ville kreve») er 30 kall for 15 aksjer i hvert nivå, og 3–5 timer. Ingen krav er endret.
 
 *Endret 2026-12-12 (FR-415, story 8.43, gjennomgangen 12.12, L5):* ny konsekvens: nivået regnes av det uavrundede tallet, så en aksje som vises som «ca. 10,0 MNOK», kan stå i under 10 MNOK, som merket «Utenfor målingen» (spørsmål 9 i spesifikasjonen for 8.43). Kravet er ellers uendret.
+
+*Endret 2026-12-12 (FR-607, story 8.44, AK9 og AK10, gruppens svar 11.12 kl. 18:12 og 18:40 på spørsmål 10):* når dagen har en rad i KI-loggen, men teksten ikke vises, sier «Børsdagen kort fortalt» hvorfor, med én setning per grunn: modellen ga ingen tekst, teksten sa mer enn grunnlaget, grunnlaget er endret etter at teksten ble laget, eller teksten ble stoppet fordi den kunne leses som et råd. Ingen av setningene lover en ny tekst (FR-604). Uten rad, ved en rad som ikke gjelder dagen og ved en feil ved lesingen står setningene som før. Ny konsekvens: grunnen vises bare der appen kjenner den fra raden.

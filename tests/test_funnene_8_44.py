@@ -9,10 +9,18 @@ test_funnene_8_44_nettleser.py.
 
 import html
 import re
+from datetime import datetime
 from pathlib import Path
 
 import pytest
 
+import app as app_modul
+import ki_visning
+from ki_dagen import DAGSPROMPTVERSJON
+from ki_visning import DAGEN_UTEN, bygg_dagsvisning
+from kilogg import Emne, KIRad
+from test_ki_dagen import FREDAG, TEKSTEN, forsiden_med, grunnlaget
+from test_ki_visning import skriv_kirad
 from test_omvisningen_8_37c import _klient, demomal, ekte, ektemal, klient  # noqa: F401
 
 ROT = Path(__file__).resolve().parents[1]
@@ -58,3 +66,140 @@ class TestAK8Bunnteksten:
             innhold = fil.read_text(encoding="utf-8")
             for navn in ("UNDER_ARBEID", "under_arbeid", "under-arbeid", "bunnlinje"):
                 assert navn not in innhold, (fil.name, navn)
+
+
+# --- D. «Børsdagen kort fortalt» -------------------------------------------
+
+
+@pytest.fixture
+def ki_klient(monkeypatch):
+    monkeypatch.setattr(app_modul, "naa", lambda: datetime(2026, 12, 31, 12, 0).astimezone())
+    app_modul.app.config["TESTING"] = True
+    return app_modul.app.test_client()
+
+
+def _delen(s: str) -> str:
+    i = s.index('id="boersdagen-kort-fortalt"')
+    return s[i : s.index("</section>", i)]
+
+
+def _rad(tekst, besto, grunnlag, grunn=None):
+    skriv_kirad(
+        KIRad(
+            emne=Emne.dagen(FREDAG),
+            grunnlag=grunnlag,
+            regelen="r",
+            tekst=tekst,
+            besto=besto,
+            grunn=grunn if grunn else (None if besto else "1: tallet"),
+            promptversjon=DAGSPROMPTVERSJON,
+            tjeneste="lokal",
+            modell="gemma4:e4b",
+        )
+    )
+
+
+def _grunnene() -> tuple[str, str, str, str]:
+    """Setningene, lest når testen kjører, så de andre testene i fila kan
+    kjøres mot koden fra før."""
+    return (
+        ki_visning.DAGEN_MODELLEN_FEILET,
+        ki_visning.DAGEN_BESTO_IKKE,
+        ki_visning.DAGEN_STEMMER_IKKE,
+        ki_visning.DAGEN_STOPPET_AV_VAKTEN,
+    )
+
+
+class TestAK9Grunnene:
+    """AK9 og AK10: én setning per grunn (svaret kl. 18:12, og kl. 18:40 på
+    spørsmål 10)."""
+
+    def test_konstantene(self):
+        """Ville feilet uten setningene (ImportError før byggingen)."""
+        DAGEN_MODELLEN_FEILET, DAGEN_BESTO_IKKE, DAGEN_STEMMER_IKKE, DAGEN_STOPPET_AV_VAKTEN = _grunnene()
+        assert DAGEN_MODELLEN_FEILET == "Dagen er uten KI-tekst: modellen ga ingen tekst da hentingen gikk."
+        assert DAGEN_BESTO_IKKE == "Dagen er uten KI-tekst: teksten sa mer enn grunnlaget, og ble ikke vist."
+        assert DAGEN_STEMMER_IKKE == "Dagen er uten KI-tekst: grunnlaget er endret etter at teksten ble laget."
+        assert DAGEN_STOPPET_AV_VAKTEN == (
+            "Dagen er uten KI-tekst: teksten ble stoppet, fordi den kunne leses som et råd."
+        )
+
+    def test_ingen_lover_ny_tekst(self):
+        """AK10 (FR-604): ville feilet med «på nytt», «senere», «igjen» eller
+        «kommer» i en av setningene."""
+        DAGEN_MODELLEN_FEILET, DAGEN_BESTO_IKKE, DAGEN_STEMMER_IKKE, DAGEN_STOPPET_AV_VAKTEN = _grunnene()
+        for s in (DAGEN_MODELLEN_FEILET, DAGEN_BESTO_IKKE, DAGEN_STEMMER_IKKE, DAGEN_STOPPET_AV_VAKTEN):
+            assert not re.search(r"på nytt|senere|igjen|kommer", s), s
+
+    def test_bygg_dagsvisning_gir_grunnen(self):
+        """Ville feilet hvis dagsvisningen ikke sa grunnen."""
+        DAGEN_MODELLEN_FEILET, DAGEN_BESTO_IKKE, DAGEN_STEMMER_IKKE, DAGEN_STOPPET_AV_VAKTEN = _grunnene()
+        g = grunnlaget()
+
+        def rad(**felt):
+            standard = dict(
+                emne=Emne.dagen(FREDAG),
+                grunnlag=g,
+                regelen="r",
+                tekst=TEKSTEN,
+                besto=True,
+                grunn=None,
+                promptversjon=DAGSPROMPTVERSJON,
+                tjeneste="lokal",
+                modell="m",
+            )
+            standard.update(felt)
+            return KIRad(**standard)
+
+        assert bygg_dagsvisning(rad(tekst=None, besto=False, grunn="modellen"), g).grunn == DAGEN_MODELLEN_FEILET
+        assert bygg_dagsvisning(rad(besto=False, grunn="1: tallet"), g).grunn == DAGEN_BESTO_IKKE
+        assert bygg_dagsvisning(rad(), {**g, "aksjer": 99}).grunn == DAGEN_STEMMER_IKKE
+        assert bygg_dagsvisning(rad(tekst="Kjøp nå."), g).grunn == DAGEN_STOPPET_AV_VAKTEN
+        # En rad for en aksje gjelder ikke dagen, og ingen rad gir ingen grunn.
+        assert bygg_dagsvisning(rad(emne=Emne.aksje("AAA", FREDAG)), g).grunn is None
+        assert bygg_dagsvisning(None, g).grunn is None
+        assert bygg_dagsvisning(rad(), g).vist
+
+    def _side(self, k):
+        return _delen(side(k, "/"))
+
+    def test_ti_tolv_tilfellet(self, ki_klient):
+        """10.12: teksten besto ikke, og modellen feilet ikke. Ville feilet
+        med «Dagen er uten KI-tekst.» uten grunn, som før."""
+        DAGEN_MODELLEN_FEILET, DAGEN_BESTO_IKKE, DAGEN_STEMMER_IKKE, DAGEN_STOPPET_AV_VAKTEN = _grunnene()
+        forsiden_med(TEKSTEN, besto=False)
+        d = self._side(ki_klient)
+        assert DAGEN_BESTO_IKKE in d and TEKSTEN not in d
+
+    def test_modellen_feilet(self, ki_klient):
+        DAGEN_MODELLEN_FEILET, DAGEN_BESTO_IKKE, DAGEN_STEMMER_IKKE, DAGEN_STOPPET_AV_VAKTEN = _grunnene()
+        g = forsiden_med(None)
+        _rad(None, False, g, grunn="modellen svarte ikke")
+        assert DAGEN_MODELLEN_FEILET in self._side(ki_klient)
+
+    def test_grunnlaget_stemmer_ikke(self, ki_klient):
+        DAGEN_MODELLEN_FEILET, DAGEN_BESTO_IKKE, DAGEN_STEMMER_IKKE, DAGEN_STOPPET_AV_VAKTEN = _grunnene()
+        g = forsiden_med(None)
+        _rad(TEKSTEN, True, {**g, "skilte_seg_ut": 2, "skilte_seg_ut_positiv": 2})
+        assert DAGEN_STEMMER_IKKE in self._side(ki_klient)
+
+    def test_vakta(self, ki_klient):
+        DAGEN_MODELLEN_FEILET, DAGEN_BESTO_IKKE, DAGEN_STEMMER_IKKE, DAGEN_STOPPET_AV_VAKTEN = _grunnene()
+        g = forsiden_med(None)
+        _rad("1 skilte seg ut: du bør kjøpe.", True, g)
+        assert DAGEN_STOPPET_AV_VAKTEN in self._side(ki_klient)
+
+    def test_uten_rad_som_foer(self, ki_klient):
+        """Vern: en dag uten rad har setningene fra før (besto før)."""
+        DAGEN_MODELLEN_FEILET, DAGEN_BESTO_IKKE, DAGEN_STEMMER_IKKE, DAGEN_STOPPET_AV_VAKTEN = _grunnene()
+        forsiden_med(None)
+        d = self._side(ki_klient)
+        assert "Dagen er uten KI-tekst" in d
+        for s in (DAGEN_MODELLEN_FEILET, DAGEN_BESTO_IKKE, DAGEN_STEMMER_IKKE, DAGEN_STOPPET_AV_VAKTEN):
+            assert s not in d
+
+    def test_hjelpen_har_eksempelet(self):
+        """T20: docs/hjelp.md sier at grunnen står når den er kjent."""
+        DAGEN_MODELLEN_FEILET, DAGEN_BESTO_IKKE, DAGEN_STEMMER_IKKE, DAGEN_STOPPET_AV_VAKTEN = _grunnene()
+        hjelp = (ROT / "docs" / "hjelp.md").read_text(encoding="utf-8")
+        assert DAGEN_BESTO_IKKE in hjelp and DAGEN_UTEN in hjelp
