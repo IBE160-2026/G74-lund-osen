@@ -1888,11 +1888,10 @@ header.stripe button.sideknapp[hidden] { display: none; }
 .omvisning-knapper button { font: inherit; padding: 6px 14px; border: 1px solid var(--strek-2); border-radius: 999px;
                             background: var(--hvit); color: var(--blekk); cursor: pointer; }
 .omvisning-knapper button[hidden] { display: none; }
-.omvisning-knapper .omvisning-neste { background: var(--fyll); border-color: var(--fyll); color: var(--hvit); }
 /* Story 8.44 (AK43 c, svaret 12.12 kl. 16:30): «Lukk» står sammen med de to
-   andre knappene til høyre, og «Neste» og «Ferdig» er like brede, så alle tre
-   står på samme sted i alle steg, også i den smale boksen. */
-.omvisning-knapper .omvisning-neste { min-width: 84px; }
+   andre knappene til høyre, og «Neste» og «Ferdig» er like brede (min-width),
+   så alle tre står på samme sted i alle steg, også i den smale boksen. */
+.omvisning-knapper .omvisning-neste { background: var(--fyll); border-color: var(--fyll); color: var(--hvit); min-width: 84px; }
 .omvisning-knapper button:disabled { opacity: 0.5; cursor: default; }
 .omvisning-ring { position: absolute; z-index: 40; pointer-events: none; box-sizing: border-box; border: 3px solid var(--oransje);
                   border-radius: 10px; }
