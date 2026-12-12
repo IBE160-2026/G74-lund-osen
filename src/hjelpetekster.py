@@ -291,7 +291,7 @@ def _grense_mnok() -> str:
     tekstene lages (gjennomgangen av 8.38, AKF11)."""
     import valg
 
-    return f"{valg.GRENSE_MNOK:.0f}"
+    return valg.hel_mnok(valg.GRENSE_MNOK)
 
 
 def hjelpetekster(p: Parametre = STANDARD) -> dict[str, Hjelpetekst]:
@@ -943,7 +943,7 @@ def hjelpetekster(p: Parametre = STANDARD) -> dict[str, Hjelpetekst]:
             # kl. 15:36, og taket og grensen fra valg.py.
             f"Appen følger opptil {valg.TAK} aksjer. «Følg» gir stjerne og merket «Egen», og aksjen hentes "
             "ved neste henting om kvelden og bruker da 1 kall om dagen. "
-            f"Under {valg.GRENSE_MNOK:.0f} MNOK om dagen merkes «Utenfor målingen»: "
+            f"Under {_grense_mnok()} MNOK om dagen merkes «Utenfor målingen»: "
             f"{valg.UTENFOR_FORKLART[0].lower()}{valg.UTENFOR_FORKLART[1:]}",
             (
                 (VALG, "TAK = 18"),

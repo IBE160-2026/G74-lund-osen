@@ -364,25 +364,14 @@ IKKE_MAALT = "ikke"
 NIVAAENE = (OVER, MELLOM, LAV, IKKE_MAALT)
 
 
-def hel_mnok(grense: float) -> str:
-    """Story 8.43 (spørsmål 8): en grense i hele MNOK, vist med tall(…,
-    'heltall'). En grense med desimaler avvises, så en knapp aldri viser et
-    rundet tall."""
-    from tallformat import tall
-
-    if not float(grense).is_integer():
-        raise ValueError(f"Grensen {grense!r} er ikke hele MNOK.")
-    return tall(grense, "heltall")
-
-
 def nivaagrensene(grense: float | None = None, nedre: float | None = None) -> tuple[str, str]:
     """Story 8.43: valg.GRENSE_MNOK og valg.NIVAAGRENSE_MNOK som tekst, lest
     når siden vises, så en test kan bytte dem."""
     import valg
 
     return (
-        hel_mnok(valg.GRENSE_MNOK if grense is None else grense),
-        hel_mnok(valg.NIVAAGRENSE_MNOK if nedre is None else nedre),
+        valg.hel_mnok(valg.GRENSE_MNOK if grense is None else grense),
+        valg.hel_mnok(valg.NIVAAGRENSE_MNOK if nedre is None else nedre),
     )
 
 

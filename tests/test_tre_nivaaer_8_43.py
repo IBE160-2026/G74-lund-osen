@@ -444,6 +444,18 @@ class TestAK12Prd:
 
 
 class TestGjennomgangen:
+    def test_l1_linja_og_hjelpen_avviser_en_grense_med_desimaler(self, monkeypatch):
+        """L1 (BL2, TH5, AKF3): ville feilet hvis linja under «Målt omsetning»
+        eller hjelpen rundet 32,5 til «32» eller «33» i stedet for å avvise den,
+        som knappene."""
+        monkeypatch.setattr(valg, "GRENSE_MNOK", 32.5)
+        with pytest.raises(ValueError):
+            valg.omsetningslinje()
+        with pytest.raises(ValueError):
+            ht._grense_mnok()
+        with pytest.raises(ValueError):
+            ht.hjelpetekster()
+
     def test_l3_ingen_knapper_regnes_ved_import(self):
         """L3 (ECH1): ville feilet hvis ferdige_lister regnet knappene da
         modulen ble importert, så en grense med desimaler stoppet hentingen og

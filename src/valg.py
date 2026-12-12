@@ -117,13 +117,23 @@ def utenfor_maalingen(median_nok: float | None) -> bool:
 UTENFOR_FORKLART = "Kan følges, men grensene i sjekkene er satt ut fra aksjer som handles mer."
 
 
+def hel_mnok(grense: float) -> str:
+    """Story 8.43 (spørsmål 8): en grense i hele MNOK, vist med tall(…,
+    'heltall'). En grense med desimaler avvises, så en knapp, linja under
+    «Målt omsetning» eller hjelpen aldri viser et rundet tall (gjennomgangen
+    12.12, L1)."""
+    if not float(grense).is_integer():
+        raise ValueError(f"Grensen {grense!r} er ikke hele MNOK.")
+    return tall(grense, "heltall")
+
+
 def omsetningslinje(grense: float | None = None) -> str:
     """Story 8.38 (AK7): linja under «Målt omsetning», med grensen fra
     GRENSE_MNOK. Story 8.43 (AK8, spørsmål 4, gruppens svar 11.12 kl. 12:15):
     én setning om nivåene under grensen, som bare sier hvor mye aksjen
     omsettes, og at grensene i sjekkene ikke er prøvd ut på dem (ingen måling
     i malinger.md har regnet signalet under grensen)."""
-    g = f"{GRENSE_MNOK if grense is None else grense:.0f}"
+    g = hel_mnok(GRENSE_MNOK if grense is None else grense)
     return (
         "Alle aksjene kan følges. Grensene i sjekkene er målt på aksjer som omsettes for over "
         f"{g} MNOK om dagen. Aksjer under det får merket «Utenfor målingen». "
