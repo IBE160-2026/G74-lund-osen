@@ -1511,7 +1511,7 @@ if (typeof module === "object" && module.exports) {
 // på stjernen, inn i eller ut av Min liste, lar siden stå der den sto. Før
 // skjemaet sendes, husker skriptet hvor raden og raden over sto i vinduet, og
 // etter svaret ruller det så raden, eller raden over når raden er borte, står
-// på samme sted. Uten skriptet lander siden som før, ved raden eller ved
+// på samme sted. Er raden øverst, brukes raden under i stedet for raden over. Uten skriptet lander siden som før, ved raden eller ved
 // «Aksjene» (#aksjetoppen). Bare stjernene; «Lagre og følg med» lander som før.
 (function () {
   if (typeof document === "undefined") return;
@@ -1528,7 +1528,8 @@ if (typeof module === "object" && module.exports) {
     const tr = skjema.closest("tr");
     if (!tr) return;
     const alle = radene();
-    const over = alle[alle.indexOf(tr) - 1];
+    const i = alle.indexOf(tr);
+    const over = alle[i - 1] || alle[i + 1];
     const overId = over ? over.querySelector('[id^="rad-"]').id : null;
     try {
       sessionStorage.setItem(

@@ -124,7 +124,8 @@ const tr = skjema.closest('tr');
 tr.scrollIntoView({block: 'center'});
 await vent(100);
 const alle = Array.from(document.querySelectorAll('tr [id^="rad-"]')).map((el) => el.closest('tr'));
-const over = alle[alle.indexOf(tr) - 1];
+// Raden over, eller raden under når raden er øverst (BRFE i demoen).
+const over = alle[alle.indexOf(tr) - 1] || alle[alle.indexOf(tr) + 1];
 sessionStorage.setItem('test-foer', JSON.stringify({topp: tr.getBoundingClientRect().top,
   over: over.querySelector('[id^="rad-"]').id, overTopp: over.getBoundingClientRect().top}));
 // Skjemaet sendes ikke herfra: hendelsen går, og neste side er svaret.
@@ -153,8 +154,8 @@ ferdig(r);
 )
 def test_stjernen_lar_siden_staa(klient, tmp_path, bredde, adresse, symbol):  # noqa: F811
     """AK35: raden, eller raden over når raden blir borte (BRFE ut av Min
-    liste uten «Alle»), står på samme sted i vinduet før og etter trykket
-    (±1 px). Ville feilet med siden ved raden (#rad-…) eller ved
+    liste uten «Alle»; raden under når den er øverst), står på samme sted i
+    vinduet før og etter trykket (±1 px). Ville feilet med siden ved raden (#rad-…) eller ved
     #aksjetoppen, som før."""
     foer = klient.get(adresse).get_data(as_text=True)
     # BRFE er merket i demoen og tas ut; HVDO er ikke merket og tas inn.
