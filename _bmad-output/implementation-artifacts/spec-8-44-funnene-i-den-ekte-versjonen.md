@@ -2,7 +2,7 @@
 title: 'Story 8.44: Funnene i den ekte versjonen 11.12'
 type: 'feature'
 created: '2026-12-11'
-updated: 2026-12-13T00:06
+updated: 2026-12-13T00:29
 status: 'draft'
 route: 'dispatch'
 baseline_commit: '749c8778'
@@ -1760,7 +1760,11 @@ svart. Bildene er `ak38-steg15-1366-foer.png` og
 Fra den samme CI-kjøringen: `test_funnene_8_44_nettleser.py::test_stjernen_lar_siden_staa`
 feilet 3 av 8 (raden øverst, topp -1, i stedet for på samme sted). Testen
 besto i de tre CI-kjøringene før, og alle 8 besto lokalt kl. 23:50. Den er
-ustabil i CI, og den er ikke rettet.
+ustabil i CI. På `d1e9de1c` feilet 2 av 8.
+*Rettet 2026-12-13:* i `3e266eeb` retter skriptet plassen igjen etter 50,
+150, 300 og 500 ms, til brukeren selv ruller eller trykker. Lokalt kl.
+00:24–00:29 besto 171 i `test_funnene_8_44_nettleser.py`,
+`test_hjelpefeltet.py` og `test_omvisningen_8_37c.py`.
 
 ### AK47 steg 3: de lange innledningene (spørsmål S1–S6)
 
