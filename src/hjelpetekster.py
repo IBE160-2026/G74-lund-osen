@@ -519,7 +519,9 @@ def hjelpetekster(p: Parametre = STANDARD) -> dict[str, Hjelpetekst]:
             (
                 (PRD, "#### FR-701"),
                 (SIGNALBEREGNING, "Kildens justerte kurs regnes om bakover ved hvert nytt"),
-                (AKSJE_MAL, "Kursen er justert for utbytte og splitt."),
+                # Gjennomgangen 11.12 (T2, spørsmål 39): setningen om samme
+                # justerte kurs for kursen og snittet (FR-202), igjen.
+                (AKSJE_MAL, "Kursen og snittet bruker den samme kursen, justert for utbytte og splitt."),
             ),
         ),
         # Story 8.38 (AK17, AK23, del 2, spørsmål 16): ett vindu ved «Oppdatert»

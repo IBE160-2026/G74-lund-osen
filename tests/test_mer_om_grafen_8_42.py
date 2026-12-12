@@ -29,12 +29,15 @@ RADENE = {
     "snitt": ("ma50linje", f"Trend: snittet de siste {P.ma_vindu} børsdagene. Kurs langt over eller under gir utslag."),
     "baand": (
         "baand",
-        f"Bevegelse: det lyse båndet er vanlig sving de {P.volatilitet_vindu} børsdagene før. "
+        # Gjennomgangen 11.12 (T2, spørsmål 39): båndet rundt forrige dags kurs (FR-202).
+        f"Bevegelse: det lyse båndet rundt forrige dags kurs er vanlig sving de {P.volatilitet_vindu} børsdagene før. "
         "Kurs utenfor båndet gir utslag.",
     ),
     "indeks": (
         "indekslinje",
-        "Hovedindeksen, regnet om så den starter på aksjens kurs. Over den stiplede = bedre enn indeksen.",
+        # Gjennomgangen 11.12 (T2): regnet om fra første dag i grafen (FR-202).
+        "Hovedindeksen, regnet om så den starter på aksjens kurs den første dagen i grafen. "
+        "Over den stiplede = bedre enn indeksen.",
     ),
     # Gjennomgangen 11.12 (T1 og L2, spørsmål 38): terskelen står én gang,
     # over radene («Dagene med signalstyrke 2 eller mer:»), ikke bare ved Positiv.
@@ -90,7 +93,9 @@ def test_linja_oeverst(versjon):
     topp = re.search(r'<p class="grafrad-topp">(.*?)</p>', del_, re.DOTALL)
     assert topp, del_[:300]
     assert re.fullmatch(
-        r"Grafen viser \d\d\.\d\d(?:\.\d{4})? til \d\d\.\d\d(?:\.\d{4})?\. Kursen er justert for utbytte og splitt\.",
+        # Gjennomgangen 11.12 (T2, spørsmål 39): samme justerte kurs for kursen og snittet (FR-202).
+        r"Grafen viser \d\d\.\d\d(?:\.\d{4})? til \d\d\.\d\d(?:\.\d{4})?\. "
+        r"Kursen og snittet bruker den samme kursen, justert for utbytte og splitt\.",
         synlig(topp.group(1)),
     ), synlig(topp.group(1))
 

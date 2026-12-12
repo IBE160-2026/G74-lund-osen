@@ -373,7 +373,11 @@
         {%- set n = graf.signaldager|length %}
         {%- set ne = graf.signaldager|selectattr("ettertid")|list|length %}
         {%- set nj = justeringer|length %}
-        <p class="grafrad-topp">Grafen viser {{ graf.forste_dato|dato }} til {{ graf.siste_dato|dato }}. Kursen er justert for utbytte og splitt.</p>
+        {#- Gjennomgangen 11.12 (T2, spørsmål 39, svaret 12.12 kl. 00:45): de tre
+            kravene fra FR-202 står igjen, med enkle ord: samme justerte kurs
+            for kursen og snittet her, båndet rundt forrige dags kurs og
+            indeksen regnet om fra første dag i radene. #}
+        <p class="grafrad-topp">Grafen viser {{ graf.forste_dato|dato }} til {{ graf.siste_dato|dato }}. {% if graf.har_ma50 %}Kursen og snittet bruker den samme kursen, justert for utbytte og splitt.{% else %}Kursen er justert for utbytte og splitt.{% endif %}</p>
         {#- FR-201: 1 år, og de andre periodene, viser bare det serien har. Story
             8.16b: dagen grafen viser. #}
         {% if kort_serie %}<p class="grafrad-ekstra">Kursserien begynner {{ serien_begynner|dato }}, så grafen viser bare det den har.</p>{% endif %}
@@ -382,9 +386,9 @@
         <ul class="grafrader">
           <li class="grafrad" data-rad="kurs"><span class="grafmerket">{{ linjemerke("kurs") }}</span><span>Kursen</span></li>
           {% if graf.har_ma50 %}<li class="grafrad" data-rad="snitt"><span class="grafmerket">{{ graa_brikke("T") }}{{ linjemerke("snitt") }}</span><span>Trend: snittet de siste {{ parametre.ma_vindu }} børsdagene. Kurs langt over eller under gir utslag.</span></li>{% endif %}
-          {% if graf.baand %}<li class="grafrad" data-rad="baand"><span class="grafmerket">{{ graa_brikke("B") }}{{ linjemerke("baand") }}</span><span>Bevegelse: det lyse båndet er vanlig sving de {{ parametre.volatilitet_vindu }} børsdagene før. Kurs utenfor båndet gir utslag.</span></li>{% endif %}
+          {% if graf.baand %}<li class="grafrad" data-rad="baand"><span class="grafmerket">{{ graa_brikke("B") }}{{ linjemerke("baand") }}</span><span>Bevegelse: det lyse båndet rundt forrige dags kurs er vanlig sving de {{ parametre.volatilitet_vindu }} børsdagene før. Kurs utenfor båndet gir utslag.</span></li>{% endif %}
           {#- Story 2.9c: indeksen, eller hvorfor den mangler. #}
-          {% if graf.har_indeks %}<li class="grafrad" data-rad="indeks"><span class="grafmerket">{{ linjemerke("indeks") }}</span><span class="indeksforklaring">Hovedindeksen, regnet om så den starter på aksjens kurs. Over den stiplede = bedre enn indeksen.<span class="skjult"> Indeksen er {{ indeks_symbol }}, og den starter på aksjens kurs {{ graf.indeksstart|dato }}.</span></span></li>
+          {% if graf.har_indeks %}<li class="grafrad" data-rad="indeks"><span class="grafmerket">{{ linjemerke("indeks") }}</span><span class="indeksforklaring">Hovedindeksen, regnet om så den starter på aksjens kurs {% if graf.indeksstart == graf.forste_dato %}den første dagen i grafen{% else %}{{ graf.indeksstart|dato }}{% endif %}. Over den stiplede = bedre enn indeksen.<span class="skjult"> Indeksen er {{ indeks_symbol }}, og den starter på aksjens kurs {{ graf.indeksstart|dato }}.</span></span></li>
           {% if graf.indeksslutt and graf.indeksslutt < graf.siste_dato %}<li class="grafrad-ekstra">Indeksen går bare til {{ graf.indeksslutt|dato }}.</li>{% endif %}
           {% elif indeks_feilet %}<li class="grafrad-ekstra"><span class="indeksforklaring">Hovedindeksen kunne ikke leses, så den er ikke tegnet.</span></li>
           {% else %}<li class="grafrad-ekstra"><span class="indeksforklaring">Hovedindeksen mangler for perioden, så den er ikke tegnet.</span></li>{% endif %}

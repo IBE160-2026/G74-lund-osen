@@ -3403,12 +3403,14 @@ class TestIndekslinjaPaaAksjesiden:
         # indeksen i «Mer om grafen», med symbolet og startdagen for
         # skjermleser, og linja øverst om kursen.
         assert (
-            "Hovedindeksen, regnet om så den starter på aksjens kurs. Over den stiplede = bedre enn indeksen." in tekst
+            # Gjennomgangen 11.12 av 8.42 (T2, spørsmål 39): fra første dag i grafen (FR-202).
+            "Hovedindeksen, regnet om så den starter på aksjens kurs den første dagen i grafen. "
+            "Over den stiplede = bedre enn indeksen." in tekst
         )
         assert f"Indeksen er OSEBX, og den starter på aksjens kurs {start}." in tekst
         # Gjennomgangen (BH3, VG7): tre linjer, ikke «Begge linjene».
         assert "Begge linjene" not in tekst
-        assert "Kursen er justert for utbytte og splitt." in tekst
+        assert "Kursen og snittet bruker den samme kursen, justert for utbytte og splitt." in tekst
         etikett = re.search(r'<svg class="graf"[^>]*aria-label="([^"]*)"', html).group(1)
         assert f"Den stiplede er hovedindeksen OSEBX, regnet om så den starter på aksjens kurs {start}" in etikett
         assert raadsord_ved_grafen(tekst) == [] and raadsord_ved_grafen(etikett) == []
@@ -3476,6 +3478,10 @@ class TestIndekslinjaPaaAksjesiden:
         indeks, kurs = _punktene(html, "indekslinje"), _punktene(html, "kurslinje")
         assert len(indeks) == 60 and indeks[0] == kurs[1]
         assert f"starter på aksjens kurs {dager[1].strftime('%d.%m')}." in _synlig(html)
+        # Gjennomgangen 11.12 av 8.42 (T2, spørsmål 39): raden sier dagen indeksen
+        # starter, ikke «den første dagen i grafen», når indeksen mangler den.
+        assert f"starter på aksjens kurs {dager[1].strftime('%d.%m')}. Over den stiplede" in _synlig(html)
+        assert "den første dagen i grafen" not in _synlig(html)
 
     def test_indeksen_som_slutter_foer_aksjen_sier_det(self, klient):
         """Gjennomgangen (BH9, ECH5): indeksen mangler de to siste dagene.
