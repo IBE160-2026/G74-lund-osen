@@ -600,11 +600,10 @@ class TestGjennomgangen:
         assert tilbake == {"/min-liste?vis=alle&amp;sorter=kurs&amp;orden=synkende"}
         # Story 8.23 (A2): lenken går til tabellen.
         assert '<a href="/min-liste?vis=alle#aksjetoppen">Standard rekkefølge</a>' in html
+        # Story 8.44 (AK19): «Alle» og «Min liste» ender på #perioden.
+        assert re.search(r'class="visknapp" href="/min-liste\?sorter=kurs&amp;orden=synkende#perioden">Min liste', html)
         assert re.search(
-            r'class="visknapp" href="/min-liste\?sorter=kurs&amp;orden=synkende#aksjetoppen">Min liste', html
-        )
-        assert re.search(
-            r'class="visknapp" href="/min-liste\?vis=alle&amp;sorter=kurs&amp;orden=synkende#aksjetoppen" aria-current',
+            r'class="visknapp" href="/min-liste\?vis=alle&amp;sorter=kurs&amp;orden=synkende#perioden" aria-current',
             html,
         )
         sorterlenker = re.findall(r'<a class="sorter[^"]*" href="([^"]*)"', html)
