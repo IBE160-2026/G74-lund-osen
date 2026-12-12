@@ -2,7 +2,7 @@
 title: 'Story 8.44: Funnene i den ekte versjonen 11.12'
 type: 'feature'
 created: '2026-12-11'
-updated: '2026-12-12T14:13'
+updated: '2026-12-12T16:25'
 status: 'draft'
 route: 'dispatch'
 baseline_commit: '749c8778'
@@ -849,6 +849,25 @@ spesifikasjonens, og alle nye tekster står i «Til gruppen før flettingen».
     20, og boksen overlapper ingen tekst. Testen gjelder alle investorsidene i
     demoen som har tegning (16 etter AK28).
   - Bilde før og etter legges ved «Til gruppen før flettingen».
+- **AK41 Ringen i steg 9 tar med Min liste (beskjeden kl. 16:18, steg 1).**
+  I dag ringer steg 9 bare KI-oppsettet (`anker` i `src/omvisning.py`
+  1359: `#boersdagen-kort-fortalt .ki-oppsett`, etter ECH12 i 8.38). Ringen
+  skal også ta med linja om Min liste med radene og «Skrevet av appen.» når
+  den står der (`min_liste(...)` i `src/templates/index.html` 499), i demoen
+  og den ekte versjonen. Testen feiler først: ringen omslutter Min liste-delen
+  når den vises. ECH12 sa at hele delen var høyere enn plassen over boksen;
+  det sjekkes ved 1366 × 768 og 1920 × 1080 som før.
+- **AK42 Linja om Min liste (beskjeden kl. 16:18, steg 2).** I dag står
+  «I Min liste skilte», så radene, og så «seg ut.» alene under
+  (`src/ki_oppsett.py` 237, `slutt=" seg ut."`, og
+  `src/templates/_ki_oppsett.html` 38). Den blir «I Min liste skilte disse
+  seg ut:» over radene, med ingenting etter, og «I Min liste skilte denne seg
+  ut:» når det bare er én aksje og ingen «annen» eller «andre». Det gjelder
+  appens egen linje, ikke KI-teksten. Linja regnes ut når siden vises
+  (`min_liste_linje` i `src/dagsgrunnlag.py` 261, kalt fra `src/app.py`
+  2850), og lagres ikke, så ingen lagret vurdering endres. «Ingen av aksjene
+  i Min liste skilte seg ut.» står som før. Med en test som feiler først.
+  Teksten vises gruppen før flettingen.
 
 ## Tekstene som endres
 
