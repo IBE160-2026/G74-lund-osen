@@ -510,6 +510,18 @@ class TestAK9Grunnene:
         assert DAGEN_BESTO_IKKE in hjelp and DAGEN_UTEN in hjelp
 
 
+# --- Hjelpen og ZIP-en (AK31) ------------------------------------------------
+
+
+class TestAK31ZipKopien:
+    def test_setningen_under_overskriften(self):
+        """Ville feilet uten setningen om ZIP-kopien under «Mappa finnes fra
+        før.»."""
+        hjelp = (ROT / "docs" / "hjelp.md").read_text(encoding="utf-8")
+        delen = hjelp.split("### Mappa finnes fra før.", 1)[1].split("\n## ", 1)[0].split("\n### ", 1)[0]
+        assert re.search(r"ZIP har versjonen fra den dagen den ble lastet ned[^.]*ny ZIP", delen), delen
+
+
 # --- AK32: lenken til siste børsdag i demoen ----------------------------------
 
 

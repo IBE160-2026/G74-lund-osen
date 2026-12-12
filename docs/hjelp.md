@@ -2,7 +2,7 @@
 title: "Hjelp til «Kom i gang»"
 status: aktiv
 created: 2026-10-11
-updated: 2026-12-12T17:28
+updated: 2026-12-12T17:29
 ---
 
 # Hjelp til «Kom i gang»
@@ -107,7 +107,7 @@ Har du fått koden som mappe eller ZIP-fil, pakker du den ut og går til steg 3.
 
 ### Mappa finnes fra før.
 
-Vil du laste ned på nytt, og det ligger en `.env` med nøkkelen din i den gamle mappa, flytter du den ut først. Slett så den gamle mappa og pakk ut på nytt. Demodataene ligger i Docker, ikke i mappa, så de går ikke tapt. Har du hentet koden med `git clone`, går du heller inn i mappa og skriver `git pull`.
+En ZIP har versjonen fra den dagen den ble lastet ned, så for å få en nyere versjon laster du ned en ny ZIP. Vil du laste ned på nytt, og det ligger en `.env` med nøkkelen din i den gamle mappa, flytter du den ut først. Slett så den gamle mappa og pakk ut på nytt. Demodataene ligger i Docker, ikke i mappa, så de går ikke tapt. Har du hentet koden med `git clone`, går du heller inn i mappa og skriver `git pull`.
 
 ## Steg 3: terminalvinduet
 
