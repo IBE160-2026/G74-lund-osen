@@ -698,9 +698,11 @@ def test_ak41_ringen_i_steg_9_tar_med_min_liste(versjon, tmp_path, bredde, hoeyd
     over boksen."""
     navn, k = versjon
     html = k.get("/").data.decode("utf-8")
+    # Klassene, ikke ordene: ankrene til steg 9 har «min-liste-linje» og
+    # «ki-oppsett» i velgerne, så ordene står alltid i siden.
     if navn == "demo":
-        assert "min-liste-linje" in html, "demoen har ingen linje om Min liste"
-    if "min-liste-linje" not in html or "ki-oppsett" not in html:
+        assert 'class="min-liste-linje"' in html, "demoen har ingen linje om Min liste"
+    if 'class="min-liste-linje"' not in html or 'class="ki-oppsett"' not in html:
         pytest.skip("ingen linje om Min liste med oppsettet")
     r = _ett_steg(k, tmp_path, "/", 9, bredde, hoeyde, STEG_9)
     assert len(r["store"]) == 1, r
