@@ -406,6 +406,10 @@
           <li class="grafrad-ekstra" data-rad="terskel">Dagene med signalstyrke {{ parametre.terskel }} eller mer:<span class="skjult"> {{ n }} {{ "dag" if n == 1 else "dager" }} i grafen{% if ne %}, {{ ne }} i ettertid{% endif %}{% if n <= 31 %}: {% for s in graf.signaldager %}{{ s.dato|dato }} ({{ s.retning|lower }}, {{ s.styrke }} av {{ antall_sjekker }}{% if s.ettertid %}, i ettertid{% endif %}){% if not loop.last %}, {% endif %}{% endfor %}{% endif %}</span></li>
           {% for retning in ("Positiv", "Negativ", "Blandet") if retning in retninger_i_grafen %}<li class="grafrad" data-rad="{{ retning|lower }}"><span class="grafmerket">{{ linjemerke(retning|lower) }}</span><span>{{ retning }}</span></li>
           {% endfor %}
+          {#- Story 8.44 (AK38, gruppens svar 12.12 kl. 14:08 på spørsmål 27): den
+              store prikken, som i steg 16 i omvisningen, bare når grafen har en
+              dag med alle tre. #}
+          {% if graf.signaldager|selectattr("alle")|list %}<li class="grafrad" data-rad="alle"><span class="grafmerket">{{ linjemerke("alle") }}</span><span>{{ antall_sjekker }} av {{ antall_sjekker }}: alle tre slo ut</span></li>{% endif %}
           {% if ne %}<li class="grafrad" data-rad="ettertid"><span class="grafmerket">{{ linjemerke("ettertid") }}</span><span>Regnet i ettertid · {{ ne }} av {{ n }} {{ "dag" if n == 1 else "dager" }}</span></li>{% endif %}
           {% endif %}
           {% if signal_fra and signal_fra > graf.siste_dato %}<li class="grafrad-ekstra">Signalet regnes fra {{ signal_fra|dato }}, etter den siste dagen i grafen, så grafen har ingen prikker.</li>

@@ -72,6 +72,7 @@ OPPSETTET = """
   ferdig({
     store: Array.from(document.querySelectorAll(".omvisning-ring.stor")).map(r),
     oppsettet: r(document.querySelector(".ki-oppsett")),
+    minListe: r(document.querySelector("#boersdagen-kort-fortalt .min-liste-linje")),
     boks: r(document.querySelector(".omvisning")),
   });
 """
@@ -84,7 +85,9 @@ def test_ringen_rundt_ki_oppsettet(klient, tmp_path, bredde, hoeyde, nr, oversik
     gikk under boksen. Nå ringer den bare oppsettet. Ville feilet med ringen
     rundt hele delen; går ringen under boksen, er det fordi oppsettet alene er
     høyere enn plassen over boksen. Steg 16 ringer hele delen som før: med bare
-    oppsettet gikk ringen 5 px inn under boksen ved 1920 px (CI 10.12)."""
+    oppsettet gikk ringen 5 px inn under boksen ved 1920 px (CI 10.12).
+    Story 8.44 (AK41, beskjeden 12.12 kl. 16:18): ringen tar også med linja om
+    Min liste under oppsettet, når den står der."""
     side = klient.get("/").data.decode("utf-8")
     aksjen = dataene(side)["aksjen"]
     adresse = "/" if oversikten else aksjen
@@ -96,7 +99,8 @@ def test_ringen_rundt_ki_oppsettet(klient, tmp_path, bredde, hoeyde, nr, oversik
     assert len(r["store"]) == 1, r
     ring = r["store"][0]
     luft = 12
-    assert ring[0] >= o[0] - luft and ring[1] <= o[1] + luft, (nr, bredde, ring, o)
+    bunn = max(o[1], r["minListe"][1]) if r["minListe"] else o[1]
+    assert ring[0] >= o[0] - luft and ring[1] <= bunn + luft, (nr, bredde, ring, o, r["minListe"])
     overlapp = ring[2] < boks[3] and ring[3] > boks[2] and ring[0] < boks[1] and ring[1] > boks[0]
     # Som «hel» i test_ringene_og_knappene: en ring høyere enn plassen over boksen.
     assert not overlapp or ring[1] - ring[0] > boks[0], (nr, bredde, hoeyde, ring, boks)

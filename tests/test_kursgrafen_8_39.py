@@ -290,19 +290,22 @@ class TestAK11OgAK12Tittelen:
 
 # --- C. Omvisningen, steg 15 ------------------------------------------------------
 
+# Story 8.44 (AK38, gruppens svar 12.12 kl. 14:08 på spørsmål 27): de korte
+# linjene, terskelen som overlinje i steg 16, og raden for «Regnet i ettertid».
 RADENE = [
-    ("polyline", "kurslinje", "kursen"),
-    ("polyline", "indekslinje", "hovedindeksen"),
+    ("polyline", "kurslinje", "Kursen"),
+    ("polyline", "indekslinje", "Hovedindeksen"),
     # Story 8.42 (spørsmål 19, gruppens svar 10.12 kl. 20:05): Trend, Bevegelse og Interesse og «det vanlige».
-    ("polyline", "ma50linje", "Trend: snittet de siste 50 børsdagene. Kursen langt over eller under gir utslag"),
-    ("rect", "baand", "Bevegelse: lyst bånd, vanlig sving. Kursen utenfor båndet gir utslag"),
-    ("polyline", "grensestrek", "Interesse: gul strek i volumet. Søyle over streken gir utslag"),
+    ("polyline", "ma50linje", "Trend: snittet de siste 50 børsdagene"),
+    ("rect", "baand", "Bevegelse: lyst bånd, vanlig sving"),
+    ("polyline", "grensestrek", "Interesse: gul strek i volumet"),
     ("polyline", "medianstrek", "Mørk strek: vanlig volum de 20 børsdagene før"),
-    ("circle", "signaldag positiv", "positiv: en dag som skilte seg ut, 2 eller 3 av 3"),
-    ("rect", "signaldag negativ", "negativ"),
-    ("polygon", "signaldag blandet", "blandet"),
+    ("circle", "signaldag positiv", "Positiv"),
+    ("rect", "signaldag negativ", "Negativ"),
+    ("polygon", "signaldag blandet", "Blandet"),
     ("circle", "signaldag positiv alle", "3 av 3: alle tre slo ut"),
-    ("line", "justeringsdag", "justeringsdag: kursen er justert den dagen"),
+    ("circle", "signaldag positiv ettertid", "Regnet i ettertid"),
+    ("line", "justeringsdag", "Justeringsdag: kursen er justert"),
 ]
 
 
@@ -315,7 +318,7 @@ class TestAK14Steg15:
         stegene = {s["nr"]: s["html"] for s in omvisning.omvisningen(demo=demo_, side="aksje")}
         femten = stegene[15].split('<li class="omvisning-rad"')[1:]
         seksten = stegene[16].split('<li class="omvisning-rad"')[1:]
-        assert (len(femten), len(seksten)) == (6, 5)
+        assert (len(femten), len(seksten)) == (6, 6)
         rader = femten + seksten
         assert len(rader) == len(RADENE)
         for rad, (tag, klasse, ord_) in zip(rader, RADENE, strict=True):

@@ -261,9 +261,11 @@ ORDRETT = {
     ],
     15: [
         # Story 8.42 (spørsmål 19, gruppens svar 10.12 kl. 20:05): Trend, Bevegelse og Interesse og «det vanlige».
-        "Trend: snittet de siste 50 børsdagene. Kursen langt over eller under gir utslag",
-        "Bevegelse: lyst bånd, vanlig sving. Kursen utenfor båndet gir utslag",
-        "Interesse: gul strek i volumet. Søyle over streken gir utslag",
+        # Story 8.44 (AK38, gruppens svar 12.12 kl. 14:08 på spørsmål 27): korte
+        # linjer, uten «… gir utslag».
+        "Trend: snittet de siste 50 børsdagene",
+        "Bevegelse: lyst bånd, vanlig sving",
+        "Interesse: gul strek i volumet",
         # Story 8.39 (spørsmål 9, gruppens svar 10.12 kl. 20:00): setningen om
         # prikkene er tatt bort, og det er en rad per merke (steg 4 kl. 19:10).
         "Mørk strek: vanlig volum de 20 børsdagene før",
@@ -271,7 +273,8 @@ ORDRETT = {
     # Story 8.39 (spørsmål 21, svaret 11.12 kl. 14:25): merkene på kurslinja i
     # eget steg, med den grå linja om musa.
     16: [
-        "positiv: en dag som skilte seg ut, 2 eller 3 av 3",
+        # Story 8.44 (AK38, svaret 12.12 kl. 14:08): terskelen som overlinje.
+        "Dager med 2 eller 3 av 3:",
         "3 av 3: alle tre slo ut",
         # Svaret 09.12 kl. 01:35 på G7: «Før musa over grafen».
         "Før musa over grafen for å se tallene hver dag.",

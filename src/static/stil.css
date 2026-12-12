@@ -1770,8 +1770,19 @@ header.stripe button.sideknapp[hidden] { display: none; }
 .omvisning-innhold { overflow-y: auto; min-height: 0; }
 .omvisning-innhold p { margin: 0 0 8px; }
 .omvisning-graa { color: var(--dempet); font-size: 13px; }
+/* Story 8.44 (AK43 b, svaret 12.12 kl. 16:30): en tynn strek over den grå
+   fotnoten, over den første når to står etter hverandre. */
+.omvisning-innhold > .omvisning-graa:not(.omvisning-graa + .omvisning-graa) { border-top: 1px solid var(--strek); padding-top: 6px; }
 .omvisning-rader, .omvisning-kortene { list-style: none; margin: 0 0 8px; padding: 0; }
-.omvisning-rad { display: grid; grid-template-columns: minmax(0, auto) 1fr; gap: 4px 10px; align-items: center; padding: 3px 0; }
+/* Story 8.44 (AK24, funnene 11.12 kl. 19:00, spørsmål 17): kolonnen med merkene
+   har én bredde i hvert steg, regnet av skriptet (--merkekolonne på innholdet),
+   så alle forklaringene i steget starter på samme x. Uten skriptet er
+   kolonnen så bred som merket i raden, som før. */
+.omvisning-rad { display: grid; grid-template-columns: var(--merkekolonne, minmax(0, auto)) 1fr; gap: 4px 10px; align-items: center; padding: 3px 0; }
+/* Story 8.44 (AK24 og AK43): et merke som er bredere enn kolonnen, står på en
+   linje for seg, og forklaringen under det, i kolonnen til høyre. */
+.omvisning-rad-bred > .merket { grid-column: 1 / -1; }
+.omvisning-rad-bred > .forklaring { grid-column: 2; }
 .omvisning-rad .merket { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; }
 .omvisning-kortene { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .omvisning-kort { display: flex; flex-direction: column; gap: 4px; padding: 8px; border: 1px solid var(--strek); border-radius: 10px;
@@ -1783,6 +1794,16 @@ header.stripe button.sideknapp[hidden] { display: none; }
 .omvisning .styrketall { font-weight: 700; }
 .omvisning .retningspille { height: 24px; padding: 0 8px; font-size: 12.5px; }
 .omvisning .brikke.graa { background: var(--hvit); color: var(--dempet); border-color: var(--strek-2); }
+/* Story 8.44 (AK24, gruppens svar 11.12 kl. 20:20 på spørsmål 18): merkene i
+   boksen har den lave høyden fra boksene «Slik leser du …» etter 8.42 (18 px),
+   fordi boksen er en forklaring som dem. Kopiene fra siden har størrelsen
+   derfra. */
+.omvisning-innhold :is(.brikke, .retningspille, .pille):not(.omvisning-klon *) {
+  display: inline-flex; align-items: center; box-sizing: border-box; height: var(--merke-hoeyde);
+  line-height: 1; vertical-align: baseline; font-size: 11.5px; padding-top: 0; padding-bottom: 0; }
+.omvisning-innhold .brikke:not(.omvisning-klon *) { min-width: 28px; padding: 0 4px; border-radius: 5px; }
+.omvisning-innhold .retningspille:not(.omvisning-klon *) { padding: 0 7px; gap: 0.3rem; }
+.omvisning-innhold .pille:not(.omvisning-klon *) { padding: 0 6px; }
 /* Story 8.42, tillegg D: den grå brikken i «Mer om grafen», som i omvisningen. */
 .mer-om-grafen .brikke.graa { background: var(--hvit); color: var(--dempet); border-color: var(--strek-2); }
 .omvisning .merke-ki { color: var(--dempet); font-size: 12.5px; padding: 1px 8px; border: 1px solid var(--strek); border-radius: 999px; }
@@ -1876,7 +1897,10 @@ header.stripe button.sideknapp[hidden] { display: none; }
                             background: var(--hvit); color: var(--blekk); cursor: pointer; }
 .omvisning-knapper button[hidden] { display: none; }
 .omvisning-knapper .omvisning-neste { background: var(--fyll); border-color: var(--fyll); color: var(--hvit); }
-.omvisning-knapper .omvisning-lukk { margin-right: auto; }
+/* Story 8.44 (AK43 c, svaret 12.12 kl. 16:30): «Lukk» står sammen med de to
+   andre knappene til høyre, og «Neste» og «Ferdig» er like brede, så alle tre
+   står på samme sted i alle steg, også i den smale boksen. */
+.omvisning-knapper .omvisning-neste { min-width: 84px; }
 .omvisning-knapper button:disabled { opacity: 0.5; cursor: default; }
 .omvisning-ring { position: absolute; z-index: 40; pointer-events: none; box-sizing: border-box; border: 3px solid var(--oransje);
                   border-radius: 10px; }
@@ -1888,9 +1912,19 @@ header.stripe button.sideknapp[hidden] { display: none; }
    (svaret kl. 14:25): boksen er bredere, så radene for T, B og I står på én
    linje og grafen med volumet får plass under boksen ved 1280 × 800. */
 .omvisning.oeverst { top: 16px; bottom: auto; width: min(600px, calc(100vw - 32px)); }
+/* Story 8.44 (AK38, ønsket 12.12 kl. 18:21): i steg 15 og 16 står den smale
+   boksen nede til høyre fra 640 px, som i de andre stegene, og siden ruller
+   så kurslinja står over den. Under 640 px står den øverst, som før. */
+@media (min-width: 640px) { .omvisning.omvisning-grafen { width: min(420px, calc(100vw - 32px)); } }
+/* Story 8.44 (AK39, beskjeden 12.12 kl. 14:02): i steg 10 står ‹ dato › på én
+   linje i kolonnen til venstre, og «Vis dagen» under. */
+.omvisning-rad .omvisning-klon:has(li.datoen) { max-width: none; }
+.omvisning-rad nav.periodevalg li.datoen { margin-left: 0; }
+.omvisning-rad nav.periodevalg li.datoen form { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: 6px; }
+.omvisning-rad nav.periodevalg li.datoen button[type="submit"] { grid-column: 1 / -1; justify-self: start; }
 @media (max-width: 639.98px) {
   .omvisning { left: 0; right: 0; bottom: 0; width: 100%; max-height: 50vh; border-radius: 16px 16px 0 0; }
-  .omvisning.oeverst { top: 0; bottom: auto; width: 100%; border-radius: 0 0 16px 16px; }
+  .omvisning.oeverst, .omvisning.omvisning-grafen { top: 0; bottom: auto; width: 100%; border-radius: 0 0 16px 16px; }
   .omvisning-kortene { grid-template-columns: 1fr; }
 }
 /* Story 8.27 (gruppens svar 11.11 kl. 21:09–21:20): «Mine notater» i et
