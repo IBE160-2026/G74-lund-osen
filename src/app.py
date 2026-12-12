@@ -937,6 +937,18 @@ def _basen_feilet_under_lesingen(feil):
     return _basen_kan_ikke_aapnes()
 
 
+def _er_forrige_boersdag(dag: date | None, siste: date | None) -> bool:
+    """Om dag er børsdagen før siste etter kalenderen (story 8.44, AK15,
+    spørsmål 14), også når en aksje mangler kurs den dagen. Usann utenfor
+    kalenderen."""
+    if dag is None or siste is None:
+        return False
+    try:
+        return boersdag.forrige_boersdag(siste) == dag
+    except boersdag.UtenforKalenderen:
+        return False
+
+
 def _hovedindeks(
     kurslager: Kursleser,
     poster: list,
@@ -1595,6 +1607,10 @@ def _tabellsiden(aktiv: str):
         periodestart=periodestart,
         foerste_valgbare=_foerste_valgbare(serier),
         siste_dag=siste_dagen,
+        # Story 8.44 (AK15, spørsmål 14, som foreslått): dagen i «Sammenlign
+        # siste børsdag med» er børsdagen før siste etter kalenderen, så
+        # endringen i dagraden er den samme som siste børsdag.
+        samme_endring=bool(sammenligner) and valg.periode == VELG and _er_forrige_boersdag(valg.dag, siste_dagen),
         periodeledd=ledd,
         standard_adresse=side_adresse(sti, None, alle, ledd, bare_min),
         # Story 2.12: «Dine egne aksjer» på oversikten og «Din egen liste» i

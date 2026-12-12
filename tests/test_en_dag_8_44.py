@@ -183,3 +183,51 @@ def test_ak14_siste_boersdag_og_perioden_som_foer(request, hvilken):
     k = request.getfixturevalue("klient" if hvilken == "demo" else "ekte")
     alt = "\n".join(f"{a}: {linje}" for a in SIDENE for linje in _signaturen(side(k, a)))
     assert hashlib.sha256(alt.encode("utf-8")).hexdigest() == SIGNATUREN_FOER[hvilken]
+
+
+# --- AK15: dagraden er en uttalt sammenligning --------------------------------
+
+SAMME = "Det er den samme endringen som siste børsdag."
+
+
+class TestAK15Dagraden:
+    def _dagrad(self, s: str, navn: str) -> str:
+        m = re.search(
+            rf'<tr class="sammenligning">\s*<td class="selskap"><span class="skjult">{navn}, .*?</tr>', s, re.S
+        )
+        assert m, navn
+        return m.group()
+
+    def test_formen(self, versjon):
+        """Ville feilet med bare endringen og «til siste børsdag» skjult, som
+        før (T15)."""
+        s = side(versjon, f"/min-liste?periode=velg&dag={DAGEN}")
+        rad = self._dagrad(s, "Brattfjell Energi")
+        celle = re.findall(r"<td[^>]*>(.*?)</td>", rad, re.S)[2]
+        assert re.fullmatch(r"08\.10 → 09\.10: -?\d+,\d\d %", synlig(celle)), synlig(celle)
+        # Skjermleseren får «til» i stedet for pila.
+        assert re.fullmatch(
+            r"08\.10 til 09\.10: -?\d+,\d\d %", tekst(re.sub(r'<span aria-hidden="true">.*?</span>', " ", celle))
+        ), celle
+        assert "til siste børsdag" not in rad
+
+    def test_samme_endring_ved_forrige_boersdag(self, versjon):
+        """Spørsmål 14: setningen står når dagen er børsdagen før siste. Ville
+        feilet uten setningen, som før (T14)."""
+        s = side(versjon, f"/min-liste?periode=velg&dag={DAGEN}")
+        linja = re.search(r'<p class="periodelinje">.*?</p>', s, re.S).group()
+        assert tekst(linja).endswith(SAMME), tekst(linja)
+
+    @pytest.mark.parametrize(
+        "adresse", [f"/min-liste?periode=velg&dag={FOER_DAGEN}", "/min-liste?periode=1-uke", "/min-liste"]
+    )
+    def test_ikke_ellers(self, versjon, adresse):
+        """Vern: ikke ved en annen dag, en periode eller uten valg."""
+        assert SAMME not in side(versjon, adresse)
+
+    def test_rammen_gjelder_ikke_dagraden(self, versjon):
+        """AK15, vern: dagraden har tallet uten pille og uten strek. Besto
+        også før byggingen."""
+        s = side(versjon, f"/min-liste?periode=velg&dag={DAGEN}")
+        for rad in re.findall(r'<tr class="sammenligning">.*?</tr>', s, re.S):
+            assert 'class="pille' not in rad and 'class="utslag' not in rad

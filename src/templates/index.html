@@ -124,13 +124,16 @@
           {#- Story 8.17b: «Sammenlign med» i Min liste. Linja under er dagen
               man sammenligner med: sluttkursen den dagen, endringen derfra
               til siste børsdag og signalet som er lagret for dagen, uten
-              pille og uten 2 av 3 (designregler §3). #}
+              pille og uten strek. Story 8.44 (AK15, svaret 11.12 kl. 18:20):
+              linja er en sammenligning, ikke en dag i bildet, og endringen
+              står som «‹dag› → ‹siste›: ‹endring›» (spørsmål 16). Pila er
+              skjult for skjermleseren, som leser «til». #}
           {%- if rad.under %}{% set under = rad.under %}
           <tr class="sammenligning">
             <td class="selskap"><span class="skjult">{{ rad.aksje.navn }}, sammenlignet med </span>{{ under.dato|ukedag }} {{ under.dato|dato }}</td>
             <td class="tall">{% if under.sluttkurs is not none %}{{ under.sluttkurs|tall('kurs') }}{% else %}–{% endif %}</td>
             {% set vist_under = under.endring_prosent|round(2) if under.endring_prosent is not none else none %}
-            <td class="tall {% if vist_under is not none %}{{ 'opp' if vist_under > 0 else 'ned' if vist_under < 0 else '' }}{% endif %}">{% if under.endring_prosent is not none %}{{ under.endring_prosent|tall('endring') }}<span class="skjult"> til siste børsdag</span>{% else %}–{% endif %}</td>
+            <td class="tall {% if vist_under is not none %}{{ 'opp' if vist_under > 0 else 'ned' if vist_under < 0 else '' }}{% endif %}">{% if under.endring_prosent is not none %}{{ under.dato|dato }}<span aria-hidden="true"> → </span><span class="skjult"> til </span>{{ rad.dato|dato }}: {{ under.endring_prosent|tall('endring') }}{% else %}–{% endif %}</td>
             <td class="tall styrke">{% if under.styrke is not none %}<span class="styrketall">{{ under.styrke }} av {{ antall_sjekker }}</span> {{ brikker(under.sjekker) }} {{ ettertid(under.ettertid) }}{% else %}– <span class="merke mangler">{{ under.tekst }}</span>{% endif %}</td>
             <td class="retning">{% if under.styrke is not none %}{{ retningspille(under.retning) }}{% endif %}</td>
           </tr>
@@ -199,7 +202,7 @@
       {#- Story 8.42 (AK5, spørsmål 3 og 5): en dag før første dag med signal. #}
       {% if grensen_fra %}{{ grensen_bakover(grensen_fra) }}{% endif %}
       {% if valg.periode == "velg" %}
-        <p class="periodelinje">Øverst i hver rad står siste børsdag, {{ siste_dag|ukedag }} {{ siste_dag|dato }}. Linja under er {{ valg.dag|ukedag }} {{ valg.dag|dato }}: sluttkursen den dagen, endringen derfra til siste børsdag og signalet som er lagret for dagen.</p>
+        <p class="periodelinje">Øverst i hver rad står siste børsdag, {{ siste_dag|ukedag }} {{ siste_dag|dato }}. Linja under er {{ valg.dag|ukedag }} {{ valg.dag|dato }}: sluttkursen den dagen, endringen derfra til siste børsdag og signalet som er lagret for dagen.{% if samme_endring %} Det er den samme endringen som siste børsdag.{% endif %}</p>
       {% elif periodestart %}
         <p class="periodelinje">Øverst i hver rad står siste børsdag, {{ siste_dag|ukedag }} {{ siste_dag|dato }}. Linja under er {{ periodestart|ukedag }} {{ periodestart|dato }}, den første kursen for {{ periodenavn }}: sluttkursen den dagen, endringen derfra til siste børsdag og signalet som er lagret for dagen.</p>
       {% endif %}
