@@ -2,7 +2,7 @@
 title: 'Story 8.44: Funnene i den ekte versjonen 11.12'
 type: 'feature'
 created: '2026-12-11'
-updated: '2026-12-12T13:10'
+updated: '2026-12-12T13:48'
 status: 'draft'
 route: 'dispatch'
 baseline_commit: '749c8778'
@@ -792,6 +792,29 @@ spesifikasjonens, og alle nye tekster står i «Til gruppen før flettingen».
   «…, 1 av dem i ettertid.», og flertall likt: «2 av dem i ettertid». Teksten
   står i `aksje.html` 539 (`{{ alle_sjekkene.ettertid }} i ettertid`). Med en
   test som feiler først. Teksten vises gruppen før flettingen.
+- **AK38 Boksen ved grafen i steg 15 og 16 (beskjedene kl. 13:41 og 13:45).**
+  I dag har steg 15 («Linjene i grafen») og 16 («Merkene på kurslinja»)
+  `boks="oeverst"` (`src/omvisning.py` 1391–1392, svaret 11.12 kl. 13:45 på
+  spørsmål 20 i 8.39). Boksen står da over kortene «Målt mot» og «Sum», mens
+  grafen står lenger ned og delvis utenfor skjermen.
+  - Ved 1280 px og bredere: siden ruller så grafen er synlig, og boksen står
+    ved siden av eller rett under grafen uten å dekke noen del av den
+    (linjene, merkene, båndet, volumet eller navnene til høyre). Boksen er
+    høyst ca. 420 px bred, og teksten brytes over flere linjer. Den smale
+    boksen fra steg 18 (`boks="smal"`) kan brukes.
+  - Ved 390 px står boksen fortsatt øverst med grafen under, som svaret på
+    spørsmål 20.
+  - Det gjelder de samme stegene i den ekte versjonen (29 steg), der 15 og 16
+    også er grafen.
+  - Steg 16 får korte linjer (Positiv, Negativ, Blandet, regnet i ettertid,
+    justeringsdag). Gammel og ny tekst legges fram for gruppen før byggingen.
+    Tillegget om «korte linjer» som beskjeden kl. 13:45 viser til, har ikke
+    kommet til vinduet ennå.
+  - Testen feiler først: en nettlesertest ved 390, 1280 og 1920 px, i demoen
+    og den ekte versjonen. Ved 1280 og 1920 står boksen innenfor grafens
+    høyde eller rett under, grafen er synlig, boksen overlapper ikke grafens
+    ramme, og boksen er høyst ca. 420 px bred. Ved 390 står boksen øverst.
+  - Bilde før og etter legges ved «Til gruppen før flettingen».
 
 ## Tekstene som endres
 
