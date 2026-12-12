@@ -7,11 +7,12 @@ aldri om kurser eller kjøp og salg (NFR-06).
 
 ## Innhold
 
-- `svg/` – 15 tegninger, én per oppdiktet selskap, `viewBox="0 0 420 300"`, med
+- `svg/` – 16 tegninger, én per oppdiktet selskap med tegning, `viewBox="0 0 420 300"`, med
   `<title>` og `<desc>` på norsk. Ingen eksterne filer. Teksten i tegningene er
-  bare korte formler og merker (E = mgh, y = sin(x), NPK, 99 %, NY, backup).
-- `forhandsvisning/` – slik siden er tenkt å se ut, ett PNG per selskap. Skriftene
-  i forhåndsvisningene er de samme som foreslås under.
+  bare korte formler og merker (E = mgh, y = sin(x), NPK, 99 %, NY, backup, FIFO).
+- `forhandsvisning/` – slik siden er tenkt å se ut, ett PNG per selskap med tegning.
+  Skriftene i forhåndsvisningene er de samme som foreslås under. Forhåndsvisningen
+  for VKVF (story 8.44) er et bilde av siden i appen ved 1280 px.
 - `bobler.json` – plassen til snakkeboblen og halen for hvert selskap, målt i
   forhåndsvisningen.
 
@@ -55,7 +56,11 @@ Inter Display (OFL), Lora (OFL) og Liberation Mono (OFL). De nye lagres i
 `src/static/fonts/` med lisensfila og føres i `docs/kilder-og-rettigheter.md`, så
 appen ikke henter noe utenfra.
 
-## De 15
+## Sidene med tegning
+
+De 15 fra story 3.4h, og Vikvåg Forbruk fra story 8.44 (gruppens svar 11.12
+kl. 20:41). Tegningen og slagordet for VKVF er laget av KI i 8.44, i samme stil,
+og venter på gruppens godkjenning før flettingen.
 
 | Symbol | Navn | Bransje | Skrift | Slagord | Fil |
 |---|---|---|---|---|---|
@@ -74,6 +79,30 @@ appen ikke henter noe utenfra.
 | LKSV | Laksevik Sjømat | Sjømat | Lora 600 kursiv | «Svømmer oppstrøms, som en god pull request.» | `lksv.svg` |
 | TROY | Tareøy Havbruk | Sjømat | IBM Plex Sans 400, store bokstaver, sperret 2 px | «Ikke en trojaner. Bare tare.» | `troy.svg` |
 | MTFJ | Matfjord Merkevarer | Konsum | Newsreader 72pt 500 | «404: Varene ble ikke funnet.» | `mtfj.svg` |
+| VKVF | Vikvåg Forbruk | Forbruk | Lora 700 | «Først inn, først ut. Også i kassa.» | `vkvf.svg` |
+
+## Sidene uten tegning
+
+Story 8.44 (gruppens svar 11.12 kl. 20:41): de andre demoaksjene, de tre egne og
+resten av «Demo Børs», har en enkel side med samme oppsett: lenken øverst,
+logoen, navnet, bransjen og teksten nederst, uten tegning, boble og KI-merke.
+De er 11, fordi de tre egne også står i «Demo Børs» (gruppens svar 12.12 kl. 17:40).
+Skriftene er snitt appen alt har. Lenken øverst går til aksjesiden når aksjen
+har en, ellers til «Følg en aksje».
+
+| Symbol | Navn | Bransje | Skrift |
+|---|---|---|---|
+| HAVR | Havrand Shipping | Shipping | Inter Display 800 kursiv |
+| HVLK | Havlys Kraft | Kraft | Inter Display 700 |
+| BRKR | Breivik Kraft | Kraft | Inter Display 900, store bokstaver |
+| NRDE | Nordnes Eiendom | Eiendom | Newsreader 600 |
+| SKRH | Skarvik Helse | Helse | IBM Plex Sans 500 |
+| TNDT | Tindtopp Teknologi | Teknologi | Liberation Mono 700 |
+| STRM | Strømsvik Kraft | Kraft | IBM Plex Sans 600, store bokstaver, sperret 2 px |
+| LYSV | Lysvann Kraft | Kraft | Lora 400 |
+| KVEI | Kvernvik Eiendom | Eiendom | Lora 500, kapitéler |
+| FJHE | Fjordlys Helse | Helse | Newsreader 72pt 500 |
+| DATN | Datanes Teknologi | Teknologi | Liberation Mono 400, store bokstaver |
 
 Navnet skrives aldri med små bokstaver. Det har alltid stor forbokstav, slik det
 står i resten av appen (gruppens svar kl. 13:03). Fem av navnene vises med bare

@@ -291,7 +291,7 @@ Nei. Porten er bare åpen på maskinen selv (127.0.0.1). Appen kan ikke nås fra
 
 ### Hvor finner jeg børsmeldingene?
 
-Appen viser ikke børsmeldingene. De står på NewsWeb og ofte også på selskapets investorside. Nederst på aksjesiden står boblen «Investorsiden til ‹navn›». I den ekte versjonen åpner den selskapets egen investorside i en ny fane, og appen henter ingenting derfra. Har appen ingen adresse til selskapet, står det ingen boble. I demoen er selskapene oppdiktet, så boblen går til en side i appen, i samme fane, med logoen og en tegning laget av KI. Lenken øverst på den siden tar deg tilbake til aksjen.
+Appen viser ikke børsmeldingene. De står på NewsWeb og ofte også på selskapets investorside. Nederst på aksjesiden står boblen «Investorsiden til ‹navn›». I den ekte versjonen åpner den selskapets egen investorside i en ny fane, og appen henter ingenting derfra. Har appen ingen adresse til selskapet, står det ingen boble. I demoen er selskapene oppdiktet, så boblen går til en side i appen, i samme fane, med logoen. Alle demoaksjene har en slik side, og 16 av dem har også en tegning laget av KI. Lenken øverst på den siden tar deg tilbake til aksjen.
 
 ### Kan KI-teksten lages uten grafikkort?
 

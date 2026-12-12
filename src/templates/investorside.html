@@ -11,12 +11,17 @@
 
     Boblen er vanlig tekst, og halen er pynt (spørsmål 6 og 7). Plassen står i
     bobler.json, i prosent av tegningen. På smal skjerm står boblen under
-    tegningen, uten hale, etter KI-merket. -#}
+    tegningen, uten hale, etter KI-merket.
+    Story 8.44 (gruppens svar 11.12 kl. 20:41, AK28): alle demoaksjene har en
+    side. Uten tegning står logoen, navnet og teksten nederst, uten boble og
+    uten KI-merke. Lenken øverst går til aksjesiden når den finnes, ellers
+    til «Følg en aksje», der aksjen kan velges. -#}
 {% block tittel %}{{ side.navn }} — OSE Signal{% endblock %}
 {% block side %}side-demoselskap{% endblock %}
 
 {% block innhold %}
-  <a class="tilbake" href="{{ aksjelenke(side.symbol) }}">Tilbake til {{ side.navn }}</a>
+  {% if har_aksjeside %}<a class="tilbake" href="{{ aksjelenke(side.symbol) }}">Tilbake til {{ side.navn }}</a>
+  {%- else %}<a class="tilbake" href="{{ folglenke() }}">Tilbake til Følg en aksje</a>{% endif %}
 
   <header class="selskap">
     <div class="selskapslogo {{ side.klasser }}" style="{{ side.stil }}" aria-hidden="true">
@@ -29,6 +34,7 @@
     </div>
   </header>
 
+  {% if side.tegning %}
   <div class="tegningsfelt">
     <figure class="tegningen">
       <div class="flate">
@@ -42,6 +48,7 @@
       <figcaption class="ki-merke">Illustrasjon laget av KI</figcaption>
     </figure>
   </div>
+  {% endif %}
 
   <p class="oppdiktet">Oppdiktet selskap i demoen. I den ekte versjonen åpner lenken på aksjesiden selskapets egen investorside i en ny fane.</p>
 {% endblock %}

@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 300" role="img" aria-labelledby="vkvf-t vkvf-d">
+  <title id="vkvf-t">Vikvåg Forbruk</title>
+  <desc id="vkvf-d">En måke står på kassaapparatet i en butikk ved en vik. Tre handlekurver med 1, 2 og 3 står i kø mot kassa, og en pil med FIFO viser at den som kom først inn, er den første ut.</desc>
+  <g stroke="#16181D" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M8 272H412" fill="none"/>
+    <path d="M172 150 C226 134 318 136 412 146" fill="none" stroke-width="2" stroke="#70757D"/>
+    <path d="M300 160 q8 -6 16 0 t16 0 t16 0 M346 176 q8 -6 16 0 t16 0 t16 0" fill="none" stroke-width="2" stroke="#70757D"/>
+    <rect x="34" y="170" width="132" height="102" fill="#E4E2DB"/>
+    <path d="M34 186 H166" fill="none" stroke-width="2"/>
+    <rect x="62" y="131" width="78" height="39" rx="4" fill="#FFFFFF"/>
+    <rect x="72" y="139" width="34" height="14" rx="2" fill="#F2B53A"/>
+    <path d="M114 142 h16 M114 150 h16 M114 158 h16" fill="none" stroke-width="2.5"/>
+    <ellipse cx="102" cy="116" rx="19" ry="11" fill="#FFFFFF"/>
+    <path d="M88 114 C96 106 110 108 116 116" fill="none" stroke-width="2.5" stroke="#70757D"/>
+    <path d="M84 117 L70 112 L80 122 Z" fill="#E4E2DB"/>
+    <circle cx="121" cy="100" r="9" fill="#FFFFFF"/>
+    <path d="M129 98 L141 102 L129 106 Z" fill="#F2B53A"/>
+    <circle cx="123" cy="97" r="1.8" fill="#16181D" stroke="none"/>
+    <path d="M97 127 V131 M107 127 V131" fill="none" stroke-width="2.5"/>
+    <path d="M186 226 C186 204 222 204 222 226" fill="none" stroke-width="3"/>
+    <path d="M176 226 H232 L226 266 H182 Z" fill="#F8DE9C"/>
+    <path d="M256 226 C256 204 292 204 292 226" fill="none" stroke-width="3"/>
+    <path d="M246 226 H302 L296 266 H252 Z" fill="#F8DE9C"/>
+    <path d="M326 226 C326 204 362 204 362 226" fill="none" stroke-width="3"/>
+    <path d="M316 226 H372 L366 266 H322 Z" fill="#F8DE9C"/>
+    <path d="M378 192 H190 M202 184 L190 192 L202 200" fill="none" stroke-width="2.5"/>
+  </g>
+  <g font-family="'IBM Plex Sans', Arial, sans-serif" font-weight="600" fill="#16181D" text-anchor="middle">
+    <text x="204" y="255" font-size="18">1</text>
+    <text x="274" y="255" font-size="18">2</text>
+    <text x="344" y="255" font-size="18">3</text>
+    <text x="284" y="184" font-size="13">FIFO</text>
+  </g>
+</svg>
