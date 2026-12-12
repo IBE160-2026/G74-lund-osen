@@ -400,10 +400,11 @@
           {% if n %}
           {#- Gjennomgangen 11.12 (T1 og L2, spørsmål 38, svaret 12.12 kl. 00:45):
               terskelen står én gang, over radene, og en retning står bare når
-              grafen har en dag med den (AKD2). #}
-          {%- set retningene = graf.signaldager|map(attribute="retning")|list %}
+              grafen har en dag med den (AKD2). Eget navn, fordi «retningene» er
+              retningene i forklaringen over kalenderen. #}
+          {%- set retninger_i_grafen = graf.signaldager|map(attribute="retning")|list %}
           <li class="grafrad-ekstra" data-rad="terskel">Dagene med signalstyrke {{ parametre.terskel }} eller mer:<span class="skjult"> {{ n }} {{ "dag" if n == 1 else "dager" }} i grafen{% if ne %}, {{ ne }} i ettertid{% endif %}{% if n <= 31 %}: {% for s in graf.signaldager %}{{ s.dato|dato }} ({{ s.retning|lower }}, {{ s.styrke }} av {{ antall_sjekker }}{% if s.ettertid %}, i ettertid{% endif %}){% if not loop.last %}, {% endif %}{% endfor %}{% endif %}</span></li>
-          {% for retning in ("Positiv", "Negativ", "Blandet") if retning in retningene %}<li class="grafrad" data-rad="{{ retning|lower }}"><span class="grafmerket">{{ linjemerke(retning|lower) }}</span><span>{{ retning }}</span></li>
+          {% for retning in ("Positiv", "Negativ", "Blandet") if retning in retninger_i_grafen %}<li class="grafrad" data-rad="{{ retning|lower }}"><span class="grafmerket">{{ linjemerke(retning|lower) }}</span><span>{{ retning }}</span></li>
           {% endfor %}
           {% if ne %}<li class="grafrad" data-rad="ettertid"><span class="grafmerket">{{ linjemerke("ettertid") }}</span><span>Regnet i ettertid · {{ ne }} av {{ n }} {{ "dag" if n == 1 else "dager" }}</span></li>{% endif %}
           {% endif %}
