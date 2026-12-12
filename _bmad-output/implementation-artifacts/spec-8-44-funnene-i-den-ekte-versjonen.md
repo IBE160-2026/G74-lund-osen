@@ -2,7 +2,7 @@
 title: 'Story 8.44: Funnene i den ekte versjonen 11.12'
 type: 'feature'
 created: '2026-12-11'
-updated: 2026-12-12T23:56
+updated: 2026-12-13T00:06
 status: 'draft'
 route: 'dispatch'
 baseline_commit: '749c8778'
@@ -1741,6 +1741,22 @@ ring. Den er ikke gjort mildere. Gruppen kan velge mellom:
 
 Funnet står åpent til gruppen har svart (regel 25).
 
+### Åpent: steg 15 ved 1366×768, boksen dekker hjørnet av grafen (13.12 kl. 00:06)
+
+Ønsket 12.12 kl. 18:21 sa at det skal legges fram som spørsmål, ikke rettes,
+hvis boksen nede til høyre dekker volumet eller navnene ved 1366×768.
+- Boksen står på [481, 752, 930, 1350] (topp, bunn, venstre, høyre), og
+  ringen rundt grafen på [154, 629, 194, 1172].
+- Boksen dekker det nederste høyre hjørnet av grafen, x 930–1172 og y
+  481–629, altså volumet og navnene til høyre.
+- I steg 16 står ringen rundt kurslinja over boksen.
+
+Tallene er omvisningsdelens. `e86775fc` gjorde testen fra 8.37c mildere før
+gruppen hadde svart. Det er tatt ut igjen i `ed413607` (regel 25), så
+`test_ringene_og_knappene` feiler i steg 15 ved 1366×768 til gruppen har
+svart. Bildene er `ak38-steg15-1366-foer.png` og
+`ak38-steg15-1366-etter.png` i jobbmappa `tmp/bilder-8-44/`.
+
 Fra den samme CI-kjøringen: `test_funnene_8_44_nettleser.py::test_stjernen_lar_siden_staa`
 feilet 3 av 8 (raden øverst, topp -1, i stedet for på samme sted). Testen
 besto i de tre CI-kjøringene før, og alle 8 besto lokalt kl. 23:50. Den er
@@ -1891,6 +1907,19 @@ fra `dd86504e`. `{vindu}` og `{utslag}` er tallene fra parameterne, som før.
   venstre (977), med samme tekst.
 - **AK24, AK25 og AK43 ellers:** utseendet, ringene og x-en. Ingen tekst er
   endret.
+- **«Mer om grafen», `src/templates/aksje.html` 412 (AK38, `208e262e`,
+  gruppens svar kl. 14:08):** ny rad «{n} av {n}: alle tre slo ut», bare når
+  grafen har en slik dag. Vakta i `tests/test_hjelpetekster.py`
+  (`ALLE_TRE_ETTER_MERKET`) godtar nå kolon etter merket,
+  `\b3 av 3:? alle tre slo ut\b` (`a31abd30`).
+- **Omvisningsdelens egne valg (egne):**
+  - «Lukk» står til høyre, og «Neste» har `min-width` (AK43 c,
+    `e35c4c29`);
+  - klassen `omvisning-rad-bred`;
+  - `KURSLINJA` er synlig i steg 15 og 16, fri av boksen;
+  - unntakene i AK25 per side og bredde, med grunn;
+  - rullingen i `40a20bda`: står den nederste lille ringen under vinduet,
+    ruller siden lenger, men aldri forbi det ringede øverst.
 - **Bildene:** omvisningsdelen tar bildene før og etter for AK38, AK39, AK40
   og AK43 etter kl. 23:50. De legges i jobbmappa `tmp/bilder-8-44/`, ikke i
   repoet.
