@@ -2,7 +2,7 @@
 title: 'Story 8.44: Funnene i den ekte versjonen 11.12'
 type: 'feature'
 created: '2026-12-11'
-updated: '2026-12-12T13:50'
+updated: '2026-12-12T13:59'
 status: 'draft'
 route: 'dispatch'
 baseline_commit: '749c8778'
@@ -814,6 +814,26 @@ spesifikasjonens, og alle nye tekster står i «Til gruppen før flettingen».
     og den ekte versjonen. Ved 1280 og 1920 står boksen innenfor grafens
     høyde eller rett under, grafen er synlig, boksen overlapper ikke grafens
     ramme, og boksen er høyst ca. 420 px bred. Ved 390 står boksen øverst.
+  - Bilde før og etter legges ved «Til gruppen før flettingen».
+- **AK39 Boksen i steg 10 «Hvilken dag vil du se?» (beskjeden kl. 14:02).**
+  I dag er innholdet tre kort ved siden av hverandre (`kortene(...)` i
+  `src/omvisning.py` 663–673). Den tredje kolonnen er kuttet, knappene står
+  under hverandre, og det kommer et vannrett rullefelt.
+  - Ny form: tre rader i en boks på ca. 420 px, med knappene til venstre og
+    forklaringen til høyre. «‹Fredag›» – «Siste børsdag»; «1 uke», «1 mnd» –
+    «Endringen over en periode»; ‹ dato › på én linje, og «Vis dagen» når den
+    står på siden – «Bla, eller velg en dag». Under radene står «Alt på siden
+    følger valget.» og den grå linja om «I år» og «1 år».
+  - Navnet på den første knappen leses fra siden, som i dag (8.38, AK30).
+  - Boksen står på samme sted som i dag, med samme hjørne og anker
+    (`.periodehode`). Bare formen inni endres, og ingen tekst endres. Det
+    gjelder demoen og den ekte versjonen.
+  - `kortene()` brukes også i fem andre steg (`omvisning.py` 472, 598, 735,
+    1080 og 1282). Bare steg 10 endres.
+  - Testen feiler først: en nettlesertest ved 390, 1280 og 1920 px, i begge
+    versjonene. Boksen står på samme sted som før, har ikke vannrett
+    rullefelt, ingen kontroll er kuttet, og boksen er høyst ca. 420 px bred
+    (ved 390 px: full bredde minus margen).
   - Bilde før og etter legges ved «Til gruppen før flettingen».
 
 ## Tekstene som endres
