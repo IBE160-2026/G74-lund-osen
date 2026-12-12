@@ -275,21 +275,27 @@ class TestAK5SjekkeneOgMerket:
 
     def test_den_nye_grensen_endrer_ikke_merket(self, monkeypatch, ektemal):  # noqa: F811
         """Ville feilet hvis merket, utenfor_maalingen() eller egne_utenfor()
-        endret seg når den nye grensen byttes."""
+        endret seg når den nye grensen byttes. Gjennomgangen 12.12 (L4): de
+        egne aksjene i demoen omsettes alle for over 32 MNOK, så testen gir
+        dem oppdiktede medianer, én i hvert nivå, og egne_utenfor() er ikke
+        tom."""
         rader = [_f("A", 50.0), _f("B", 20.0), _f("C", 5.0), _f("D", None)]
+        dag = date(2026, 10, 9)
+        medianer = {"HVLK": (20e6, dag), "BRKR": (5e6, dag), "HAVR": (50e6, dag)}
         t = sqlite3.connect(f"file:{ektemal}?mode=ro", uri=True)
         try:
             foer = (
                 [a.utenfor for a in rader],
                 [valg.utenfor_maalingen(m) for m in (50e6, 20e6, 5e6, None)],
-                ferdige_lister.egne_utenfor(t),
+                ferdige_lister.egne_utenfor(t, medianer),
             )
+            assert foer[2] == {"HVLK", "BRKR"}, foer[2]
             for ny in (1.0, 20.0, 31.0):
                 monkeypatch.setattr(valg, "NIVAAGRENSE_MNOK", ny)
                 etter = (
                     [a.utenfor for a in rader],
                     [valg.utenfor_maalingen(m) for m in (50e6, 20e6, 5e6, None)],
-                    ferdige_lister.egne_utenfor(t),
+                    ferdige_lister.egne_utenfor(t, medianer),
                 )
                 assert etter == foer, ny
         finally:
@@ -298,12 +304,19 @@ class TestAK5SjekkeneOgMerket:
         assert valg.GRENSE_MNOK == 32.0
 
     def test_ki_og_sjekkene_leser_ikke_den_nye_grensen(self):
-        """AK5, AK6: ville feilet hvis KI-grunnlaget, hentingen eller
-        sjekkene brukte den nye grensen."""
-        for fil in ("ki_grunnlag.py", "ki_tekst.py", "signalberegning.py", "omsetning.py", "fetch_prices.py"):
+        """AK5, AK6: ville feilet hvis KI-laget, hentingen, målingen eller
+        sjekkene brukte nivåene. Gjennomgangen 12.12 (L4, BL7, TH6, AKF2): alle
+        ki_*.py, og hver fil må finnes, så et nytt navn ikke slipper unna."""
+        filene = sorted((ROT / "src").glob("ki_*.py"))
+        assert len(filene) > 5, filene
+        for fil in ("signalberegning.py", "omsetning.py", "omsetningsregning.py", "fetch_prices.py"):
             sti = ROT / "src" / fil
-            if sti.exists():
-                assert "NIVAAGRENSE" not in sti.read_text(encoding="utf-8"), fil
+            assert sti.exists(), fil
+            filene.append(sti)
+        for sti in filene:
+            tekst = sti.read_text(encoding="utf-8")
+            for navn in ("NIVAAGRENSE", "omsetningsgruppe", "MELLOM", "LAV"):
+                assert not re.search(rf"{navn}", tekst), (sti.name, navn)
 
 
 class TestAK7IngenPaastandOmSikkerhet:
