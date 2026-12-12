@@ -26,6 +26,7 @@ from kilogg import Emne, KIRad
 from test_ki_dagen import FREDAG, TEKSTEN, forsiden_med, grunnlaget
 from test_ki_visning import skriv_kirad
 from test_omvisningen_8_37c import _klient, demomal, ekte, ektemal, klient  # noqa: F401
+from test_raadordene_9_12 import raadene
 
 ROT = Path(__file__).resolve().parents[1]
 SRC = ROT / "src"
@@ -318,6 +319,39 @@ class TestAK6IngenMigrering:
         _SKRIVERE."""
         for rute in ("slett_linje", "angre_linje"):
             assert rute in app_modul._RUTER_MED_BASE and rute in app_modul._SKRIVERE, rute
+
+
+# --- B7. Linja ved «Lagre og følg med» (AK7) ---------------------------------
+
+LAGRE_OG_FOELG = "“Lagre og følg med” lagrer notatet og legger aksjen i Min liste ★."
+
+
+class TestAK7LinjaVedKnappen:
+    """AK7: linja rett under knappene, bare der «Lagre og følg med» står."""
+
+    def test_aksjesiden_uten_stjerne(self, versjon):
+        """Ville feilet uten linja (HVDO har ikke stjerne og ikke kort)."""
+        s = side(versjon, "/aksje/HVDO")
+        skjema = re.search(r'<form class="nytt-notat".*?</form>', s, re.S).group()
+        assert "Lagre og følg med</button>" in skjema
+        assert skjema.count(LAGRE_OG_FOELG) == 1
+        assert skjema.index("</div>", skjema.index('class="notatknapper"')) < skjema.index(LAGRE_OG_FOELG)
+
+    def test_ikke_med_stjerne(self, versjon):
+        """Ville feilet med linja der knappen ikke står (KVST har stjerne og
+        kort; NLYS har stjerne)."""
+        for symbol in ("KVST", "NLYS"):
+            s = side(versjon, f"/aksje/{symbol}")
+            assert ("Lagre og følg med</button>" in s) == (LAGRE_OG_FOELG in s), symbol
+
+    def test_panelet(self, versjon):
+        """Ville feilet uten linja i panelet med aksjen valgt i en liste."""
+        s = side(versjon, "/")
+        mal = s[s.index('<template id="notatpanel-mal">') : s.index("</template>", s.index("notatpanel-mal"))]
+        assert mal.count("Lagre og følg med</button>") == mal.count(LAGRE_OG_FOELG) >= 1
+
+    def test_ingen_raadsord(self):
+        assert raadene(LAGRE_OG_FOELG) == []
 
 
 # --- C. Bunnteksten ----------------------------------------------------------

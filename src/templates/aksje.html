@@ -652,6 +652,9 @@
             <button type="submit">Lagre notatet</button>
             {% if not har_stjerne %}<button type="submit" name="foelg" value="1">Lagre og følg med</button>{% endif %}
           </div>
+          {#- Story 8.44 (AK7, gruppens ord fra beskjeden 11.12 kl. 18:10): linja
+              står bare der knappen står. #}
+          {% if not har_stjerne %}<p class="notatgrense foelg-linje">“Lagre og følg med” lagrer notatet og legger aksjen i Min liste ★.</p>{% endif %}
         </form>
       {% endif %}
       {% if notatene %}

@@ -2,7 +2,7 @@
 title: "Hjelp til «Kom i gang»"
 status: aktiv
 created: 2026-10-11
-updated: 2026-12-12T17:26
+updated: 2026-12-12T17:28
 ---
 
 # Hjelp til «Kom i gang»
@@ -229,7 +229,7 @@ Knappen «Innstillinger» står øverst på alle sidene, etter «Min liste». De
 
 ### Hva er «Mine notater»?
 
-Nederst på aksjesiden, etter «Signalet dag for dag» og knappen til investorsiden, står «Mine notater». Der skriver du et kort notat, høyst 280 tegn, om aksjen. Notatet får dagen siden viser: siste børsdag, eller dagen du har valgt i datofeltet. Notatet lagres når du trykker en av de to knappene. «Lagre notatet» lagrer det, og «Lagre og følg med» lagrer det og gir aksjen stjerne i Min liste. Har aksjen alt stjerne, står bare «Lagre notatet». Etterpå står en kvittering over notatet, så du ser at det er lagret.
+Nederst på aksjesiden, etter «Signalet dag for dag» og knappen til investorsiden, står «Mine notater». Der skriver du et kort notat, høyst 280 tegn, om aksjen. Notatet får dagen siden viser: siste børsdag, eller dagen du har valgt i datofeltet. Notatet lagres når du trykker en av de to knappene. «Lagre notatet» lagrer det, og «Lagre og følg med» lagrer det og gir aksjen stjerne i Min liste. Har aksjen alt stjerne, står bare «Lagre notatet». Der begge knappene står, sier en linje under dem at «Lagre og følg med» lagrer notatet og legger aksjen i Min liste. Etterpå står en kvittering over notatet, så du ser at det er lagret.
 
 Hver aksje har ett kort. Vil du skrive mer om aksjen senere, skriver du i feltet nederst i kortet og trykker «Legg til». Da kommer teksten som en ny linje med sin egen dato: dagen siden viser på aksjesiden, og siste dag med kurs for aksjen i Min liste og i panelet. En linje kan ikke få en dag før notatet. Kortet viser det første notatet og de tre nyeste linjene, og har det flere, viser «Vis alle linjene» med antallet resten. Det første notatet og linjene kan ikke endres. «Slett linja» tar bort én linje, og «Angre» setter den tilbake. Skriver du feil, legger du til en ny linje.
 
