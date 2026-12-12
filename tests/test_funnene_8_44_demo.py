@@ -14,6 +14,7 @@ også i demoen. Sidene lages med testklienten, demobasen ligger i tmp_path
 """
 
 import json
+import os
 import re
 from html.parser import HTMLParser
 from pathlib import Path
@@ -25,6 +26,8 @@ import demo_ki
 import investorsider
 from ki_dagen import kontroller_dagen
 from ki_kontroll import kontroller
+from test_hjelpefeltet import NETTLESER, _kjoer
+from test_kursgrafen_8_39_nettleser import MAAL as KURSGRAFEN_MAAL
 from test_omvisningen_8_37c import _klient, demomal, ekte, ektemal, klient  # noqa: F401
 from test_ordlista_8_42 import KI_FORMENS_ORD, _moenster, ikke_bruk
 
@@ -254,3 +257,28 @@ def test_merket_for_tekstene_skrevet_for_haand_staar():
     for_haand = {r["symbol"] for r in rader if r["modell"] == kilogg.SKREVET_FOR_HAAND}
     assert for_haand == {"MTFJ", *(a.symbol for a in demo.EGNE_I_DEMOEN)}
     assert demo_ki.les_dagsraden().modell == kilogg.SKREVET_FOR_HAAND
+
+
+# --- AK26: endringene i 8.38, 8.39, 8.42 og 8.43 i demoen -------------------
+# Demosjekken fant én test som bare kjørte i den ekte versjonen: AK7 i 8.39,
+# navnene og merkene i kursgrafen målt i nettleseren
+# (tests/test_kursgrafen_8_39_nettleser.py, med testbasen uten demomerket).
+# Her kjøres den samme målingen i demoen.
+
+KURSGRAFEN = ["/aksje/BRFE", "/aksje/BRFE?periode=1-uke", "/aksje/KVST", "/aksje/LKSV"]
+
+
+@pytest.mark.skipif(NETTLESER is None and not os.environ.get("CI"), reason="ingen Edge eller Chrome")
+@pytest.mark.parametrize("bredde", [1280, 390])
+@pytest.mark.parametrize("adresse", KURSGRAFEN)
+def test_kursgrafen_i_demoen_staar_fritt(klient, tmp_path, adresse, bredde):  # noqa: F811
+    """AK26 (AK7 i 8.39 i demoen). Ville feilet hvis et navn, et merke eller
+    en rute i kursgrafen i demoen gikk ut over SVG-en eller lå oppå et annet,
+    eller merkene T, B og I og ruta manglet."""
+    side = klient.get(adresse).get_data(as_text=True)
+    r = _kjoer(side, tmp_path, bredde, KURSGRAFEN_MAAL)
+    assert r["klasse"] == ("graf" if bredde == 1280 else "graf smal"), r
+    assert r["merker"] == 3 and r["ruter"] == 1, r
+    for navn in ("50-dagers snitt (Trend)", "Lyst bånd: vanlig sving", "(Bevegelse)", "Grense (Interesse)"):
+        assert navn in r["navn"], (navn, r)
+    assert r["utenfor"] == [] and r["overlapp"] == [], r
