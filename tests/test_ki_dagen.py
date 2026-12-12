@@ -707,7 +707,9 @@ class TestForsiden:
         import re
 
         forsiden_med(TEKSTEN)
-        assert "min-liste-linje" not in html(klient)
+        # Story 8.44 (AK41): omvisningen peker på linja, så klassenavnet står
+        # i siden også uten linja. Elementet er det som teller.
+        assert 'class="min-liste-linje"' not in html(klient)
         tilkobling = aapne_base(lagring_sqlite.BASE_STI)
         try:
             lagring_sqlite.SqliteMinlistelager(tilkobling).merk("EQNR")
@@ -726,7 +728,7 @@ class TestForsiden:
         assert linja and side.index('class="ki-tekst"') < linja.start(), side[side.index("boersdagen-kort-fortalt") :][
             :1500
         ]
-        assert "min-liste-linje" not in html(klient, kapsel="av")
+        assert 'class="min-liste-linje"' not in html(klient, kapsel="av")
 
     def test_s14_teksten_om_dagen_staar_som_oppsett(self, klient):
         """Gruppens svar på S14 (TH4 c, 10.12 kl. 00:05): en lagret tekst om
