@@ -5660,6 +5660,25 @@ Som **bruker som velger en aksje å følge** vil jeg se aksjene på «Følg en a
 
 **Avhenger av:** 8.42 (flettet). **Én økt:** ja, én PR (spørsmål 15).
 
+### Story 8.44: Funnene i den ekte versjonen 11.12
+
+*Lagt til 2026-12-12, etter beskjedene 11.12 kl. 17:50, 18:10, 19:00, 20:10, 20:38 og 21:16, og 12.12 kl. 13:08–16:18, og gruppens svar 11.12 kl. 18:12–20:46 og 12.12 kl. 16:30 (rådet anbefalte de middels).* Spesifikasjonen står i `_bmad-output/implementation-artifacts/spec-8-44-funnene-i-den-ekte-versjonen.md`, skrevet og bygget på grenen `story-8-44-funnene-i-den-ekte-versjonen`, oppå main med 8.42 og grenen for 8.43.
+
+Som **bruker av den ekte versjonen** vil jeg at det som står på siden, gjelder dagen jeg ser på, at merkene og tallene i «Signalet forklart» er lette å lese, at jeg kan ta bort én linje i et notat og angre det, at siden sier hvorfor dagen er uten KI-tekst, og at siden blir stående når jeg bytter mellom «Alle» og «Min liste», så jeg ikke mister kalenderen og periodeknappene.
+
+**Oppfyller:** funnene i beskjedene 11.12 og 12.12, og U158–U160 · **Berører:** FR-101, FR-105, FR-106, FR-111, FR-208, FR-604 og FR-607 · **Begrenses av:** AD-3, AD-7, AD-8, regel 16, 21 og 22, ingen migrering, ingen API-kall og ingen endring i KI-formene, prompten eller kontrollen
+
+**Kontroll — hva testen ser etter:**
+- I «Signalet forklart» står merkene T, B og I på linja med setningen, og leddene om de siste 20 børsdagene som «Positiv · 10 dager», med «1 dag» i entall og hele setningen for skjermleseren
+- «Slett linja» ved hver linje i notatkortet sletter bare den linja, og «Angre» setter den tilbake én gang, uten ny migrering
+- «Børsdagen kort fortalt» sier grunnen når teksten ikke vises, og ingen setning lover ny tekst (FR-604)
+- Rammen, ringen og streken følger dagen som vises, og dagraden er en uttalt sammenligning med siste børsdag
+- «Alle» og «Min liste» lander på perioden, og stjernen lar siden stå der den sto
+- I omvisningen starter forklaringene i et steg på samme x, og ingen ring krysser eller dekker andre elementer
+- **Ville feilet hvis:** bunnteksten sto igjen, en linje i et annet kort kunne slettes, «Angre» virket to ganger, eller en tekst sa «siste børsdag» om en annen dag
+
+**Avhenger av:** 8.42 (flettet) og 8.43. **Én økt:** ja, én PR.
+
 ---
 
 ## Epic 9: Dokumentasjon av prosessen
