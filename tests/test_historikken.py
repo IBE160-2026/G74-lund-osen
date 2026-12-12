@@ -318,8 +318,10 @@ class TestPilene:
         "maaned, piler_",
         [("2026-09", ["oktober 2026 ›"]), ("2026-01", ["februar 2026 ›"])],
     )
-    def test_nest_siste_og_nest_foerste_maaned_har_begge_pilene(self, klient, base, maaned, piler_):
+    def test_foerste_maaned_med_signal_og_en_foer_har_bare_pila_framover(self, klient, base, maaned, piler_):
         """Ville feilet hvis en pil forsvant en måned for tidlig (ECH5).
+        Gjennomgangen 11.12 (L14): navnet sier det testen sjekker. Før 8.42
+        het den test_nest_siste_og_nest_foerste_maaned_har_begge_pilene.
         Story 8.42 (AK2, gruppens svar 10.12 kl. 20:05): pila bakover går ikke
         lenger tilbake enn første måned med signal, september 2026 i basen,
         så «‹ august 2026» og «‹ desember 2025» står ikke lenger. Før gikk
