@@ -2,7 +2,7 @@
 title: "PRD — OSE Signal"
 status: aktiv
 created: 2026-09-20
-updated: 2026-12-12T16:39
+updated: 2026-12-12T22:53
 ---
 
 # PRD — OSE Signal
@@ -863,7 +863,7 @@ Aksjesiden viser i tillegg:
 - Aksjesiden har alle tre sjekkene, også når de ga 0.
 - Lenken til investorsiden åpnes i en ny fane i den ekte versjonen.
 - I demoen har alle demoaksjene en investorside i appen: de 15 og Vikvåg Forbruk med en
-  tegning laget av KI, de andre med en enkel side uten tegning (story 8.44).
+  tegning laget av KI, de andre med en enkel side uten tegning.
 - Lenken peker aldri til `newsweb.oslobors.no`, `oslobors.no` eller `live.euronext.com`.
 - Ingen kode i `src/` henter fra investorsiden.
 - «Signalet dag for dag» viser de lagrede vurderingene, og en dag uten rad, en dag med grunn og en dag regnet i ettertid er merket hver for seg og vises aldri som styrke 0 (FR-409).
