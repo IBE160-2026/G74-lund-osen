@@ -22,6 +22,7 @@ from hjelpetekster import hjelpetekster
 from test_historikken import SYMBOL, _skriv_rad, _vurdering, base, fast_klokke  # noqa: F401
 from test_historikken import klient as historikk_klient  # noqa: F401
 from test_omvisningen_8_37c import _klient, demomal, ekte, ektemal, klient, tekst  # noqa: F401
+from vurderingsdata import Grunn
 
 ROT = Path(__file__).resolve().parents[1]
 
@@ -399,6 +400,87 @@ class TestL7TekstenEtterStreken:
         assert "– ikke i lista" in tekst(_kalenderen(delen))
         rader = [tekst(r) for r in re.findall(r'<span class="tilstand">(.*?)</span>', _forklaringen(delen))]
         assert "– ikke i lista" in rader, rader
+
+
+def _signalet_fra_som_appen(dag: date) -> date | None:
+    """Gjennomgangen 11.12 (L10, ECH9): første dag med signal over de samme
+    aksjene som appen (_signalet_fra): lista i dag og lista den dagen, med
+    regelen fra oversikt(). En rad med grunn teller ikke."""
+    tilkobling = sqlite3.connect(lagring_sqlite.BASE_STI)
+    try:
+        verdi = tilkobling.execute(
+            "SELECT MIN(v.dato) FROM vurdering v JOIN aksje a ON a.symbol = v.symbol WHERE v.grunn IS NULL "
+            "AND (a.ut IS NULL OR ((a.inn IS NULL OR a.inn <= ?) AND a.ut > ?))",
+            (dag.isoformat(), dag.isoformat()),
+        ).fetchone()
+    finally:
+        tilkobling.close()
+    return date.fromisoformat(verdi[0]) if verdi[0] else None
+
+
+class TestL10FoersteDagMedSignal:
+    """Gjennomgangen 11.12 (L10, TH1, TH2, TH3, ECH9): tilfellene testene for
+    første dag med signal ikke dekket. I testbasen med demoens kurser uten
+    demomerket (tmp_path, regel 22)."""
+
+    @pytest.mark.parametrize("side", list(_fire()))
+    def test_en_grunn_foer_foerste_vurdering_teller_ikke(self, ekte, side):  # noqa: F811
+        """TH1: ville feilet hvis en rad med grunn før første vurdering ga
+        datoen i linja."""
+        foerste = _foerste_signal(ekte)
+        tidlig = _boersdag_foer(_boersdag_foer(_boersdag_foer(foerste)))
+        tilkobling = sqlite3.connect(lagring_sqlite.BASE_STI)
+        try:
+            _skriv_rad(tilkobling, "BRFE", tidlig, Grunn.SIGNAL_IKKE_REGNET)
+        finally:
+            tilkobling.close()
+        dag = _boersdag_foer(foerste)
+        treff = LINJA.search(tekst(_uten_kalenderen(_side(ekte, _fire()[side].format(dag.isoformat())))))
+        assert treff and treff.group(1) == f"{foerste:%d.%m}", (side, treff and treff.group(1))
+
+    @pytest.mark.parametrize("side", list(_fire()))
+    def test_ingen_linje_paa_selve_dagen(self, ekte, side):  # noqa: F811
+        """TH2: ville feilet med <= i stedet for < i _grensen_fra, så linja
+        sto på første dag med signal."""
+        foerste = _foerste_signal(ekte, "BRFE" if side == "aksjesiden" else None)
+        adresse = _fire()[side].format(foerste.isoformat())
+        assert not LINJA.search(tekst(_uten_kalenderen(_side(ekte, adresse)))), side
+
+    def test_den_tidligste_aksjen_er_ikke_i_lista(self, ekte):  # noqa: F811
+        """TH3: ville feilet hvis linja tok med en aksje som verken er i
+        lista i dag eller den dagen som er valgt. Aksjen får en vurdering
+        før de andre og tas ut før dagen."""
+        foerste = _foerste_signal(ekte)
+        tidlig = _boersdag_foer(_boersdag_foer(_boersdag_foer(_boersdag_foer(foerste))))
+        dag = _boersdag_foer(foerste)
+        tilkobling = sqlite3.connect(lagring_sqlite.BASE_STI)
+        try:
+            symbol = tilkobling.execute(
+                "SELECT MIN(symbol) FROM vurdering WHERE grunn IS NULL AND dato = ?", (foerste.isoformat(),)
+            ).fetchone()[0]
+            _skriv_rad(tilkobling, symbol, tidlig, _vurdering(1, 0, 0))
+            with tilkobling:
+                tilkobling.execute(
+                    "UPDATE aksje SET ut = ? WHERE symbol = ?",
+                    (_boersdag_foer(_boersdag_foer(foerste)).isoformat(), symbol),
+                )
+        finally:
+            tilkobling.close()
+        ventet = _signalet_fra_som_appen(dag)
+        assert ventet and ventet > tidlig, ventet
+        for navn in ("oversikten", "børsometer"):
+            treff = LINJA.search(tekst(_uten_kalenderen(_side(ekte, _fire()[navn].format(dag.isoformat())))))
+            assert treff and treff.group(1) == f"{ventet:%d.%m}", (navn, treff and treff.group(1))
+
+    def test_hjelperen_regner_som_appen(self, ekte):  # noqa: F811
+        """ECH9: ville feilet hvis hjelperen i testen regnet over andre
+        aksjer enn appen. Uten endringer i lista gir den samme dag som
+        _foerste_signal, og linja på oversikten sier den."""
+        foerste = _foerste_signal(ekte)
+        dag = _boersdag_foer(foerste)
+        assert _signalet_fra_som_appen(dag) == foerste
+        treff = LINJA.search(tekst(_side(ekte, f"/?periode=velg&dag={dag.isoformat()}")))
+        assert treff and treff.group(1) == f"{foerste:%d.%m}"
 
 
 class TestL12FeilgrenenForFoersteSignal:
