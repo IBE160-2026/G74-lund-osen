@@ -2,7 +2,7 @@
 title: 'Story 8.44: Funnene i den ekte versjonen 11.12'
 type: 'feature'
 created: '2026-12-11'
-updated: 2026-12-12T19:38
+updated: 2026-12-12T22:22
 status: 'draft'
 route: 'dispatch'
 baseline_commit: '749c8778'
@@ -1554,6 +1554,142 @@ regelen 08.12 kl. 21:43. Ingen er høye.
     krever derfor `krever` på radene, som radene i steg 15 har. Når terskelen
     er 3, blir overlinja «Dager med 3 av 3:», som i dag (ECH6 i 8.39).
 
+## Det som ble gjort
+
+Grenen `story-8-44-funnene-i-den-ekte-versjonen`, fra `dd86504e`. Én sak per
+commit, med testen som feiler først. Klokkeslettene er fra `date` i
+kjøringene. Kjøringene skjedde under låsen i
+`%TEMP%\ose-vindu\pytest.lock`, i en egen worktree med testbaser (regel 22).
+
+### Commitene
+
+- `ee316b90` spesifikasjonen. `84bbc7eb` AK8. `4ea365f4` AK9 og AK10.
+  `68ea5243` AK3. `d1276e0d` AK2. `292279cd` AK1. `e175ebac` AK42.
+  `f18c2091` AK4–AK6. `20e8aaae` AK7. `5046640c` AK32. `76ffe46e` AK33.
+  `b95ad9c0` AK37. `b4addcd1` AK31. `1332e9e0` AK19. `94ceb04d` AK20.
+  `ca5e2cc1` AK35.
+- `a58dc7a7` epics og sprint-status. `87c78a22` skjermene. `fd87312e` FR-208
+  i endringsloggen.
+- Rettet etter kjøringen 17:33–17:46: `be6514c1` (AK33, 50 ord),
+  `4a357350` (T18, steg 21), `e69fe99f` (AK35, den øverste raden) og
+  `09fcead5` (eldre tester).
+- Tilleggene 12.12: `94d5bbaa` spesifikasjonen. `452a7ae4` AK33, høyst 50
+  ord også med merket. `0f3c3967` AK8 på alle adressene. `2cd14188` AK44.
+  `cfe9d8ef` AK45. `82c08f6b` AK46. `c230ffa3` AK47. `106e9531` AK48.
+- Rettet etter kjøringen 19:16–19:35: `3bf191ab` (eldre tester) og
+  `b52aec19` (AK47, nivåene uten «(kan følges)»). Så kom svaret på S1–S6:
+  `e5b9bb64` spesifikasjonen og `12da4151` S1–S5.
+- `73db3acc` fletter demodelen (AK26–AK29). `81ea5ada` demoaksjene er 27.
+  `2c1488ea` testen for demoord med OSEBX. `d6c2ecbe` fletter én dag i
+  bildet (AK12 og AK13). Avtrykkene er regnet ut på nytt der, uten nye
+  bilder.
+
+*Rettet:* meldingen i `ca5e2cc1` sier at raden alltid står i vinduet etter
+stjernen. Det stemte ikke for den øverste raden (BRFE). Det er rettet i
+`e69fe99f`, og meldingen står (regel 7).
+
+### Kjøringene
+
+| Tid 12.12 | Mot | Hva | Utfall |
+|---|---|---|---|
+| 16:38 | `dd86504e` med de nye testene | rød, AK1–AK10, AK19–AK20, AK31–AK37, AK42 | 77 feilet, 13 besto |
+| – | `dd86504e` med testen for AK9 | rød, AK9 | 9 feilet, 13 besto |
+| 17:16–17:18 | `dd86504e` med alle de nye testene | rød, samlet | 75 feilet, 35 besto |
+| 17:33–17:46 | `ca5e2cc1` | grønn, hele suiten | 15 feilet, 1262 besto; rettet i de fire commitene over, så 676 besto i filene som feilet |
+| 19:06–19:11 | `09fcead5` med de nye testene | rød, AK44–AK46, AK8 | `test_funnene_8_44.py` 11 feilet, 23 besto; eldre tester 10 feilet, 181 besto; AK8 på alle adressene mot `dd86504e` 7 feilet |
+| 19:16 | `09fcead5` med de nye testene | rød, AK47, AK48 og AK33 | 11 feilet, 3 besto; `test_valg.py` 3 feilet, 1 besto |
+| 19:16–19:35 | arbeidsmappa | grønn, 17 filer | 16 feilet, 1049 besto, 1 hoppet over; rettet i `3bf191ab` og `b52aec19` |
+| 19:42 | `106e9531` med de nye testene | rød, S1–S5 | 7 feilet, 45 besto |
+| 19:42–19:54 | arbeidsmappa | grønn, 15 filer | 3 feilet, 1014 besto: testen for demoordene (testbasen har indeksen DEMIX fra dataene, så testen gir den navnet OSEBX, `2c1488ea`) og to ringer i omvisningen (AK25, omvisningsdelen) |
+| 19:56–22:14 | `73db3acc` med arbeidsmappa | grønn, hele suiten | ikke ferdig: stoppet kl. 22:14 før pausen kl. 22:15–23:50, uten utskrift, fordi utskriften gikk gjennom `tail` |
+
+Demodelen (egen gren og worktree): rød 16:35 med 27 feilet og 52 besto,
+grønn 17:46–17:52 med 523 bestått.
+
+Én dag i bildet (egen gren og worktree, fra `84bbc7eb`). Det røde er kjørt
+mot en kopi av `84bbc7eb` med de nye testene:
+- AK12: 7 av 7 feilet.
+- AK13: 6 av 6 feilet. Den første røde kjøringen feilet av feil grunn, fordi
+  testen hadde feil anker. Den ble kjørt på nytt etter rettingen.
+- AK14 er et vern: 2 av 2 besto før.
+
+Grønt ved commit:
+- AK12: 389 besto og 1 feilet. Den eldre testen som feilet, ble snudd og
+  besto.
+- AK13: 460 besto i de ni filene.
+- `test_docker.py` besto med 165 for hver.
+
+De eldre testene som ble snudd, står i commitene `9db666b6` og `d9a1aa60`.
+
+### Eldre tester som ble endret
+
+- `09fcead5`: `test_notatkortet_8_37b.py` (knappene og «Slett linja»),
+  `test_funnene_8_2b.py` og `test_funnene_8_23.py` (`#perioden`),
+  `test_ki_dagen.py` («denne»/«disse»), `test_hjelpetekster.py` (regelen
+  med `:has(> .proeve)`).
+- `3bf191ab`: `test_vis_meg_rundt_8_26.py` (`#perioden`, «De tre første
+  gangene», steg 2 uten handling i demoen), `test_de_smaa_tekstene_8_38.py`
+  (fire avsnitt i demoen), `test_hjelpetekster.py` (de to tekstene bare i
+  demoen).
+- Med AK-ene: `test_omvisningen_8_37c*.py` (AK44, nøklene),
+  `test_din_egen_liste_8_22.py` og `test_vis_meg_rundt_8_26.py` (AK45),
+  `test_de_smaa_tekstene_8_38.py`, `test_neste_henting.py` og
+  `test_hjelpetekster.py` (AK47), `test_valg.py` (AK48) og
+  `test_funnene_8_23.py` (S5).
+- «følg med» på rådlista (`test_raadordene_9_12.py`): unntaket for knappen
+  gjelder også navnet i «“…”» (AK7).
+
+### AK26: demosjekken
+
+Laget i demodelen. 8.44-radene står under tabellen.
+
+| Endringen | Story | Sjekket i demoen | Testen |
+|---|---|---|---|
+| «Slik leser du signalet»: gul strek, signalstyrke med merkene, samme form for Retning og børsometeret (AK1, AK18–AK26) | 8.38 | ja | `test_de_smaa_tekstene_8_38.py` `TestSignalstyrkenMedMerker`, `TestSammeForm`, `TestMerkeneITekstene` (versjon `klient` = demoen og `ekte`) |
+| Samme høyde i tabellene, overskriftene i Børsometer, demostripa på én linje, «?» og merket i ruta (AK2, AK4, AK16, AK18, AK21) | 8.38 | ja | `test_de_smaa_tekstene_8_38_nettleser.py` `TestUtseendet` (versjon `demoen` og `ekte`) |
+| «Følg en aksje»: linja under «Målt omsetning», filterknappen og tallene, «Vis alle», merket forklart, S1 og S2 (AK7–AK11, AK31, AK32) | 8.38 | ja | `test_de_smaa_tekstene_8_38.py` `TestFoelgSiden` (demo og ekte); `test_foelg_en_aksje_8_38_nettleser.py` (demo) |
+| KI-oppsettet: «Børsdagen kort fortalt» i tre deler, «I Min liste», «Signalet forklart» i tre deler, ordene urørt (AK33–AK37) | 8.38 | ja | `test_ki_oppsettet_8_38.py` (`klient` = demoen, og versjon demo og ekte) |
+| Omvisningen: steg 6, 7, 10, 12, 14, 17, 18, 21, 23, 25, 26, kopiene av kontrollene (AK27–AK30, AK38, AK40–AK50) | 8.38 | ja | `test_omvisningen_8_38.py` `TestSidene` (demo og ekte), `TestRegel2` (`demo` som parameter); `test_omvisningen_8_38_nettleser.py` (demo) |
+| Hjelpetekstene `kallene_lista`, `foelg_en_aksje`, `neste_henting`, `endring`, `oftere_positiv` (AK53–AK57) | 8.38 | ja | tekstene er felles for begge versjonene; vist i demoen i `test_de_smaa_tekstene_8_38.py` og `test_ordlista_8_42.py::test_sidene_og_omvisningen[demo]` |
+| Kursgrafen: båndet, T, B og I, «Vanlig volum», den smale grafen, teksten under (AK1–AK6, AK8) | 8.39 | ja | `test_kursgrafen_8_39.py` (fixture `versjon` med demo og ekte) |
+| Kursgrafen: ingenting står oppå noe annet ved 1280 og 390 px (AK7) | 8.39 | **nei → ja i 8.44** | `test_kursgrafen_8_39_nettleser.py` kjørte bare i testbasen uten demomerket; `test_funnene_8_44_demo.py::test_kursgrafen_i_demoen_staar_fritt` kjører samme måling i demoen |
+| Justeringsdagen i demoen og streken (AK9, AK10) | 8.39 | ja | `test_kursgrafen_8_39.py` `TestAK9OgAK10Justeringsdagen::test_demoen_har_en_justeringsdag` |
+| Graftittelen «fram til ‹ukedag dato›» og dagslinja (AK11, AK12) | 8.39 | ja | `test_kursgrafen_8_39.py` `TestAK11OgAK12Tittelen` (demo og ekte) |
+| Steg 15 med én rad per merke, den grå setningen borte (AK14, AK15) | 8.39 | ja | `test_kursgrafen_8_39.py` `TestAK14Steg15`, `TestAK15DenGraaSetningen` (`demo_`) |
+| Overskriften og linja under på Børsometer, steg 22 (AK16–AK20) | 8.39 | ja | `test_boersometeret_8_39.py::test_demoen`, `test_demoen_18_i_9_uten_forklaring`; `test_rettingene_8_39.py::test_th11_og_th12_demoens_overskrift` |
+| Rettingene etter gjennomgangen (grensen med gul strek, volumnavnene, Børsometer med null) | 8.39 | ja | `test_rettingene_8_39.py` (fixture `versjon` med demo og ekte); `test_rettingene_8_39_nettleser.py` (demo) |
+| Forklaringen over kalenderen, pilene, linja om grensen bakover, en dag før signalet (AK1–AK5) | 8.42 | ja | `test_dag_for_dag_8_42.py` (fixture `versjon` med demo og ekte) |
+| Dagen vises med en gang i kalenderen (AK6) | 8.42 | ja | `test_dag_for_dag_8_42_nettleser.py` (demo og ekte) |
+| Hjelpetekstene for periodene (AK7) | 8.42 | ja | `test_dag_for_dag_8_42.py` `TestAK7Hjelpetekstene` (tekstene er felles) |
+| U144 «Bytt hele lista», U142, «1 egen» / «3 egne» (AK10–AK12) | 8.42 | ja | `test_ferdig_liste_8_42.py` (demo og ekte) |
+| Ordlista og vakten (AK13–AK17) | 8.42 | ja | `test_ordlista_8_42.py::test_sidene_og_omvisningen` (demo og ekte) |
+| Tillegg A: merkene i boksene er like høye | 8.42 | ja | `test_merkene_i_boksene_8_42_nettleser.py` (demo og ekte) |
+| Tillegg B: kildelinja | 8.42 | ja | `test_kildelinja_8_42.py` (demo og ekte) |
+| Tillegg C: graftittelens dato og «Kurs (justert)» | 8.42 | ja | `test_graftittelen_og_kurslinja_8_42.py` (demo og ekte) |
+| Tillegg D: «Mer om grafen» | 8.42 | ja | `test_mer_om_grafen_8_42.py` (demo og ekte) |
+| Tillegg F: månedslinja og «Til ‹måned›» | 8.42 | ja | `test_maanedslinja_8_42_nettleser.py` (demo og ekte) |
+| Linja «Laget av KI» ved KI-teksten | 8.42 | ja | `test_ki_linja_8_42.py` (`klient` = demoen) |
+| Filteret i tre nivåer, tom liste, adressen (AK1–AK4) | 8.43 | ja | `test_tre_nivaaer_8_43.py` (versjon `klient` og `ekte`) |
+| Linja under «Målt omsetning» og hjelpen om nivåene (AK8, AK9) | 8.43 | ja | `test_tre_nivaaer_8_43.py` (versjon `klient` og `ekte`) |
+| Vikvåg Forbruk med 4,0 MNOK, ingen grå knapp i demoen (AK11) | 8.43 | ja | `test_tre_nivaaer_8_43.py::test_ingen_knapp_er_graa_i_demoen` |
+
+For 8.44 kjører disse klassene i `tests/test_funnene_8_44.py` i både demoen
+og den ekte versjonen (fixture `versjon`): AK3, AK7, AK8, AK9, AK19, AK31,
+AK33, AK36, AK37, AK44, AK45, AK46 og AK47. AK2 og AK42 kjører i demoen
+(`klient`). AK4–AK6 tester rutene og basen, og AK32 har én test for hver
+versjon. Demodelen har sine egne i `tests/test_funnene_8_44_demo.py`.
+
+### Avvik fra spesifikasjonen
+
+- AK47: nivåene står uten «(kan følges)» i hjelpen. Med det ble det 53 ord
+  mot grensen på 50 fra 8.43. `dine_egne_aksjer` står som før, og en egen
+  tekst om aksjer som ikke er målt ennå, står i samme vindu.
+- AK48: «som før» om 0 kall igjen stemte ikke (se AK48).
+- AK33: «fra kursene» er tatt ut av hjelpen til historikken. Testen fra
+  8.26 teller ordene i merket, og da var det 52.
+- Demodelen: de 11 enkle sidene har ikke slagord, boble eller KI-merke.
+  For 9 aksjer går lenken tilbake til «Følg en aksje».
+
 ## Til gruppen før flettingen
 
 ### AK47 steg 3: de lange innledningene (spørsmål S1–S6)
@@ -1639,11 +1775,33 @@ framover (NFR-06), og ordene er ordlistas.
   `kallene_lista` (42 ord, hvor kallene går). `dine_egne_aksjer` og
   `foelg_en_aksje` endres i steg 1.
 
+### Tekstene fra demodelen (AK26–AK29, flettet i `73db3acc`)
+
+- `src/static/investorsider/bobler.json` 650, slagordet til en av de nye
+  demoaksjene (**forslag**): «Først inn, først ut. Også i kassa.»
+- `src/templates/investorside.html` 24 (**egne**): lenken «Tilbake til Følg
+  en aksje» på sidene for aksjer som ikke er i oversikten.
+- `docs/hjelp.md` 294 (**forslag**): «Alle demoaksjene har en slik side, og
+  16 av dem har også en tegning laget av KI.»
+- `docs/installasjon.md` 71 (**forslag**): «16 av sidene har en tegning
+  laget av KI.»
+
+### Tekstene fra én dag i bildet (AK12 og AK13, flettet i `d6c2ecbe`)
+
+- T4, merket i ruta i `src/templates/boersometer.html`, og T6, gul for
+  siste børsdag i `src/templates/index.html`, er tatt bort. Ingen ny tekst
+  står i stedet.
+- Kommentarene i `boersometer.py`, `boersometer.html`, `index.html`,
+  `markedsoversikt.py`, `hovedindeks.py` og `app.py` er rettet med koden
+  (**egne**).
+- AK15–AK18 er ikke flettet ennå. Tekstene T1–T3, T5 og T7–T15 står derfor
+  ikke her.
+
 ### Tekstene fra AK44–AK48 (tilleggene 12.12 kl. 17:55–19:25)
 
 Merket står ved hver: **gruppens** (ordene fra svaret), **forslag** (våre ord,
 til gruppen) eller **egne** (bare ordene i koden, uten nytt innhold).
-Linjene er på grenen etter AK48.
+Linjene er på grenen etter fletten av én dag i bildet (`d6c2ecbe`).
 
 - **AK44, gruppens innhold, våre ord (forslag):**
   - `README.md` 15. Gammel: «Første gang åpner omvisningen seg selv, og du
@@ -1662,20 +1820,20 @@ Linjene er på grenen etter AK48.
   Slik kommer du i gang i den ekte versjonen. Demoen trenger ingen nøkkel.»
   Gammel, i kort 2 (`_egne.html` 95 på main): «✓ Demoen trenger ingen
   nøkkel.», som er tatt bort.
-- **AK46, gruppens:** `src/hjelpetekster.py` 1064 (`ny_paa_boersen_folg`):
+- **AK46, gruppens:** `src/hjelpetekster.py` 1067 (`ny_paa_boersen_folg`):
   «En aksje som er ny på børsen, får signal først når den har 51 børsdager
   med kurser. En aksje som tas av børsen, får ingen nye kurser og blir
   stående med siste dag.» Den samme setningen står i `docs/hjelp.md` under
   «Følg en aksje».
 - **AK47 steg 1 (forslag, med navnene fra siden):**
-  - `foelg_en_aksje` (1016). Gammel: «Under 32 MNOK om dagen merkes
+  - `foelg_en_aksje` (1006). Gammel: «Under 32 MNOK om dagen merkes
     «Utenfor målingen».» Ny: «Aksjene i «10–32 MNOK» og «Under 10 MNOK» merkes
     «Utenfor målingen».» Uten «(kan følges)», så grensen på 50 ord fra 8.43
     holder.
-  - `ikke_maalt_folg` (1046). Gammel: «En aksje som ikke er målt ennå, merkes
+  - `ikke_maalt_folg` (1049). Gammel: «En aksje som ikke er målt ennå, merkes
     «Utenfor målingen» når den følges.» Ny: «En aksje i «Ikke målt ennå»
     merkes «Utenfor målingen» når den følges, til omsetningen er målt.»
-  - `ikke_maalt_egne` (992), ny i vinduet ved «Dine egne aksjer»: «En aksje
+  - `ikke_maalt_egne` (993), ny i vinduet ved «Dine egne aksjer»: «En aksje
     som ikke er målt ennå, merkes også «Utenfor målingen», til omsetningen
     er målt.» `dine_egne_aksjer` står som før, fordi den har 48 ord og
     grensen er 50.
@@ -1684,17 +1842,20 @@ Linjene er på grenen etter AK48.
     MNOK» merkes «Utenfor målingen».»»
 - **AK47 steg 2 (gruppens):**
   - `hovedindeksnavnet` (i begge): «OSEBX er hovedindeksen på Oslo Børs.»
-    `hovedindeksnavnet_demo` (444), bare i demoen: «I demoen heter den
+    `hovedindeksnavnet_demo` (445), bare i demoen: «I demoen heter den
     oppdiktede indeksen DEMIX.» Før sto begge setningene i én tekst i begge
     versjonene.
   - `neste_henting`: «Demoen henter ikke.» er tatt ut og står i
-    `neste_henting_demo` (588), bare i demoen.
-  - `boerslista` (1088). Gammel: «Nye aksjer kommer med når lista leses på
+    `neste_henting_demo` (589), bare i demoen.
+  - `boerslista` (1086). Gammel: «Nye aksjer kommer med når lista leses på
     nytt.» Ny: «Lista leses ikke på nytt av seg selv, så nyere aksjer er ikke
     med.»
-  - `bytt_noekkel_docker` (948). Gammel: «… fordi den aldri rører den.» Ny:
+  - `bytt_noekkel_docker` (944). Gammel: «… fordi den aldri rører den.» Ny:
     «… fordi appen aldri viser eller lagrer nøkkelen på siden.»
-- **AK47 steg 3 (gruppens, svaret kl. 19:25):** S1–S5 over, med setningen
+- **AK47 steg 3 (gruppens, svaret kl. 19:25):** S1–S5 over, nå i
+  `src/hjelpetekster.py` 770 (`sjekkene`), 842 (`sammenlign_med`), 332
+  (`selskap`), 823 (`perioden_oversikten`) og 396 (`boersometer_endring`).
+  Linjetallene i spørsmålene over er fra før svaret. Setningen
   om prikken i `docs/hjelp.md`: «På aksjesiden er «Målt mot» tallet sjekken
   ble avgjort av, med prikken mot feltet der sjekken gir 0.» (forslag).
 - **AK48 (gruppens):** `src/templates/folg.html` 70–73. Gammel: «Med denne
