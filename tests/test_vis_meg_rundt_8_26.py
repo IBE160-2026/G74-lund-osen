@@ -1613,8 +1613,9 @@ class TestTilFaglaererEtterSvaret:
         linjene = _til_faglaerer()
         assert not [linje for linje in linjene if "Hovedflyten" in linje], linjene
         assert linjene[0].startswith("**Demoen:** "), linjene[0]
-        # Story 8.44 (AK44): de tre første gangene.
-        assert "De tre første gangene åpner omvisningen seg selv" in linjene[0]
+        # Story 8.44 (AK44): README-en får «De tre første gangene» i sin egen
+        # PR, så her står den som før.
+        assert "Første gang åpner omvisningen seg selv" in linjene[0]
         assert "du finner den igjen under «Omvisning» øverst" in linjene[0]
 
     def test_ordene_finnes_i_appen(self):
