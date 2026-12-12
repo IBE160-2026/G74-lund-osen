@@ -261,7 +261,13 @@ def test_ringene_og_knappene(klient, tmp_path, bredde, hoeyde, delen):  # noqa: 
             # En stor ring rundt en hel tabell (høyere enn plassen over boksen)
             # kan gå under boksen nederst; en ring rundt noe mindre kan ikke.
             hel = ring[1] - ring[0] > s["boks"][0]
-            assert hel or not _overlapper(ring, s["boks"]), (nr, "ring under boksen", ring, s["boks"])
+            # Story 8.44 (AK38, ønsket 12.12 kl. 18:21): i steg 15 og 16 står
+            # boksen nede til høyre fra 640 px, og ved 768 px høyde kan den
+            # dekke den nederste delen av ringen rundt grafen (volumet). Det er
+            # lagt fram som spørsmål. Kurslinja og merkene på den står aldri
+            # under boksen (test_funnene_8_44_omvisning_nettleser.py).
+            grafen = nr in OEVERST and bredde >= 640
+            assert hel or grafen or not _overlapper(ring, s["boks"]), (nr, "ring under boksen", ring, s["boks"])
         # Svaret 09.12 kl. 01:35 på G2 (TH1, som HE18 i 9.18): etter rullingen
         # står hver liten ring og hver ring rundt noe mindre enn en hel tabell
         # inne i vinduet, og en hel tabell begynner i vinduet.

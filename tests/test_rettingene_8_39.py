@@ -430,7 +430,10 @@ class TestLaveSteg15:
     def test_ech5_krever_paa_t_b_i_og_den_moerke_streken(self):
         """ECH5: radene for T, B, I og den mørke streken står bare når grafen
         har snittet, båndet eller strekene, som raden for justeringsdagen.
-        Spørsmål 21: radene står i steg 15 og 16."""
+        Spørsmål 21: radene står i steg 15 og 16. Story 8.44 (AK38, gruppens
+        svar 12.12 kl. 14:08 på spørsmål 27): retningene i steg 16 står bare
+        når grafen har dem, og «Regnet i ettertid» bare når grafen har en slik
+        dag, så de har også krever."""
         femten = "".join(s["html"] for s in omvisning.omvisningen(demo=True, side="aksje") if s["nr"] in (15, 16))
         rader = femten.split('<li class="omvisning-rad"')[1:]
         krever = [re.search(r'^ data-krever="([^"]*)"', r) for r in rader]
@@ -441,10 +444,11 @@ class TestLaveSteg15:
             "svg.graf polygon.baand",
             "svg.graf polyline.grensestrek",
             "svg.graf polyline.medianstrek",
+            "svg.graf .signaldag.positiv",
+            "svg.graf .signaldag.negativ",
+            "svg.graf .signaldag.blandet",
             None,
-            None,
-            None,
-            None,
+            "svg.graf .signaldag.ettertid",
             "svg.graf line.justeringsdag",
         ]
 
@@ -452,15 +456,19 @@ class TestLaveSteg15:
         """ECH6 og TH16: ville feilet med «3 eller 3 av 3» når terskelen er 3,
         eller hvis tallene ikke fulgte parametrene."""
         # Spørsmål 21: raden for positiv står i steg 16, snittet og strekene i 15.
+        # Story 8.44 (AK38, gruppens svar 12.12 kl. 14:08): terskelen står én
+        # gang, i overlinja over retningene.
         tre = tekst(omvisning._innhold(16, Parametre(terskel=3), True, None, 2026, 15))
-        assert "positiv: en dag som skilte seg ut, 3 av 3" in tre and "3 eller 3 av 3" not in tre
+        assert "Dager med 3 av 3:" in tre and "3 eller 3 av 3" not in tre
         p = Parametre(ma_vindu=40, volum_vindu=10, terskel=1)
         andre = tekst(omvisning._innhold(15, p, True, None, 2026, 15)) + tekst(
             omvisning._innhold(16, p, True, None, 2026, 15)
         )
         # Story 8.42 (O29, spørsmål 19): «snittet de siste {n} børsdagene» i steg 15.
         assert (
-            "snittet de siste 40 børsdagene" in andre and "de 10 børsdagene før" in andre and "1 eller 3 av 3" in andre
+            "snittet de siste 40 børsdagene" in andre
+            and "de 10 børsdagene før" in andre
+            and "Dager med 1 eller 3 av 3:" in andre
         )
 
 
