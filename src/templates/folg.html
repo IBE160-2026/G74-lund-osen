@@ -93,8 +93,10 @@
         har den synlige overskriften «Følg», og knappen står i hovedstilen,
         som «+ Følg en aksje», så den skiller seg ut i raden. #}
     {% macro rad(a) -%}
-      {#- Story 8.26 (tillegg 17): dataene skriptet filtrerer og sorterer med. #}
-      <tr class="foelgbar" data-kode="{{ a.kode|lower }}" data-navn="{{ a.navn|lower }}" data-bransje="{{ a.bransje }}" data-omsetning="{{ 'ikke' if a.median is none else ('under' if a.utenfor else 'over') }}" data-median="{{ a.median if a.median is not none else '' }}" data-rang="{{ rang.get(a.bransje, rang|length) }}"{% if a.kode not in treff %} hidden{% endif %}>
+      {#- Story 8.26 (tillegg 17): dataene skriptet filtrerer og sorterer med.
+          Story 8.43 (AK2): nivået fra ferdige_lister.omsetningsgruppe, som
+          filtrer() på serveren. #}
+      <tr class="foelgbar" data-kode="{{ a.kode|lower }}" data-navn="{{ a.navn|lower }}" data-bransje="{{ a.bransje }}" data-omsetning="{{ omsetningsgruppe(a) }}" data-median="{{ a.median if a.median is not none else '' }}" data-rang="{{ rang.get(a.bransje, rang|length) }}"{% if a.kode not in treff %} hidden{% endif %}>
         <td class="selskap">{{ a.navn }}<span class="skjult">, </span><span class="linje">{{ a.kode }} · {{ bransjesymbol(a.bransje) }}{{ a.bransje }}</span></td>
         <td class="tall omsetning">{% if a.median is not none %}ca. {{ (a.median / mill)|tall('mnok') }} MNOK<span class="skjult">, </span><span class="fra">{{ 'regnet av kursene til' if a.kursene else 'målt' }} {{ a.dag|dato }}</span>{% if a.utenfor %}<button type="button" class="utenformerke" popovertarget="utenfor-forklart" title="{{ utenfor_forklart }}" aria-describedby="utenfor-forklart-tekst">Utenfor målingen</button>{% endif %}{% else %}<span class="ikke-maalt">ikke målt ennå</span>{% endif %}</td>
         <td class="valg">{% if egne and egne.full and not gammel %}<span class="lista-full">Lista er full</span>{% else %}<a class="knapp hoved" href="{{ folglenke(a.kode, gammel.symbol if gammel else none) }}" aria-label="{{ 'Bytt inn' if gammel else 'Følg' }} {{ a.navn }}">{{ 'Bytt inn' if gammel else 'Følg' }}</a>{% endif %}</td>
@@ -157,7 +159,7 @@
     <div id="utenfor-forklart" class="utenfor-forklart" popover><p id="utenfor-forklart-tekst">{{ utenfor_forklart }}</p></div>
     <p><a href="{{ tilbake_adresse }}"><span aria-hidden="true">‹ </span>{{ tilbake_navn }}</a></p>
     {#- Story 8.38 (AK51): datoen for børslista, bare i den ekte versjonen. #}
-    {{ hjelpevindu("hjelp-folg", "Følg en aksje", [("", ["foelg_en_aksje", "ikke_maalt_folg"] + ([] if eksempeltall else ["boerslista"]))]) }}
+    {{ hjelpevindu("hjelp-folg", "Følg en aksje", [("", ["foelg_en_aksje", "omsetningsnivaa_folg", "ikke_maalt_folg"] + ([] if eksempeltall else ["boerslista"]))]) }}
   {% endif %}
 </section>
 {% endblock %}

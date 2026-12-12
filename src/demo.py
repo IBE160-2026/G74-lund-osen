@@ -177,9 +177,11 @@ DEMOINDEKS = Indeks("DEMIX", "DEMIX.OL", "Demoindeksen")
 INDEKS_START = 1400.0
 
 # Story 2.12 (spørsmål 10): oppdiktede selskaper på «Demo Børs» som kan
-# velges under «Følg en aksje», i tillegg til de 15. To har en måling av
-# omsetningen (i MNOK), én over og én under de 32 signalet er målt på, så
-# begge tekstene i dialogen vises. De andre er ikke målt.
+# velges under «Følg en aksje», i tillegg til de 15. HVLK og NRDE har en
+# måling av omsetningen (i MNOK), én over og én under de 32 signalet er målt
+# på, så begge tekstene i dialogen vises. Story 8.43 (spørsmål 7, rettet i
+# gjennomgangen 12.12, L10): VKVF har også en måling, 4 MNOK, så «Under 10
+# MNOK» ikke står tom i demoen. SKRH og TNDT er ikke målt (DEMOMAALT).
 DEMOBOERSEN: tuple[tuple[str, str], ...] = (
     ("HVLK", "Havlys Kraft"),
     ("NRDE", "Nordnes Eiendom"),
@@ -206,6 +208,10 @@ DEMOMAALT = {
     "FJHE": 64.0,
     "DATN": 55.0,
     "HAVR": 90.0,
+    # Story 8.43 (spørsmål 7, gruppens svar 11.12 kl. 12:18): oppdiktet måling,
+    # så «Under 10 MNOK» ikke står tom og grå i demoen. LYSV, SKRH og TNDT er
+    # fortsatt ikke målt.
+    "VKVF": 4.0,
 }
 
 NYLIG_NOTERT = "VRDS"

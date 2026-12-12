@@ -973,7 +973,7 @@ class TestGjennomgangen:
         fra = "/min-liste?vis=alle"
         klient = _demoen_med_plass(demoen)
         tre = _tre(_side(klient, _med_fra("/folg", fra)))
-        utenfor = [e for e in _finn(tre, "tr", "foelgbar") if e["attr"].get("data-omsetning") == "under"]
+        utenfor = [e for e in _finn(tre, "tr", "foelgbar") if e["attr"].get("data-omsetning") in ("mellom", "lav")]
         assert utenfor, "demoen har ingen aksje utenfor målingen å følge"
         kode = utenfor[0]["attr"]["data-kode"].upper()
         valgt = _side(klient, _med_fra(f"/folg?kode={kode}", fra))

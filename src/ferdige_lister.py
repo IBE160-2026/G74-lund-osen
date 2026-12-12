@@ -24,7 +24,7 @@ from dataclasses import dataclass
 from datetime import date, datetime
 
 from omsetningsregning import regn_ut, vindu
-from valg import BRANSJENE, GRENSE_MNOK, OSLO, TAK, egne_i_lista, siste_maaling, utenfor_maalingen
+from valg import BRANSJENE, OSLO, TAK, egne_i_lista, siste_maaling, utenfor_maalingen
 
 # Story 8.22 (gruppens svar 10.11 kl. 13:38, 14:43 og 15:22): alle aksjene i
 # lista over Oslo Børs, utenom MULTI og SCOIN, med bransjen fra kontrollsjekken
@@ -355,35 +355,58 @@ UTE = frozenset({"MULTI", "SCOIN"})
 assert not UTE & set(BRANSJE)
 
 # Story 8.22 (spørsmål 6): filteret på omsetning i «Følg en aksje».
+# Story 8.43 (spørsmål 6, gruppens svar 11.12 kl. 12:15): tre nivåer, «over»,
+# «mellom» og «lav», og «ikke». «under» fra før er et ukjent valg og gir «Alle».
 OVER = "over"
-UNDER = "under"
+MELLOM = "mellom"
+LAV = "lav"
 IKKE_MAALT = "ikke"
+NIVAAENE = (OVER, MELLOM, LAV, IKKE_MAALT)
+
+
+def nivaagrensene(grense: float | None = None, nedre: float | None = None) -> tuple[str, str]:
+    """Story 8.43: valg.GRENSE_MNOK og valg.NIVAAGRENSE_MNOK som tekst, lest
+    når siden vises, så en test kan bytte dem. Gjennomgangen 12.12 (L2, BL3,
+    ECH2): den nedre grensen ligger strengt mellom 0 og GRENSE_MNOK, ellers
+    ville knappene vist et nivå som «40–32 MNOK»."""
+    import valg
+
+    g = valg.GRENSE_MNOK if grense is None else grense
+    n = valg.NIVAAGRENSE_MNOK if nedre is None else nedre
+    if not 0 < n < g:
+        raise ValueError(f"Den nedre grensen {n!r} ligger ikke mellom 0 og {g!r} MNOK.")
+    return valg.hel_mnok(g), valg.hel_mnok(n)
 
 
 # Gjennomgangen av 8.22 (BH7): grensen fra valg.GRENSE_MNOK, ikke skrevet inn.
-# Story 8.38 (AK9): «Under 32 MNOK (kan følges)», regnet av grensen når
-# siden vises, så en test kan bytte den.
-def omsetningsfilter(grense: float | None = None) -> tuple[tuple[str, str], ...]:
-    import valg
-
-    g = f"{valg.GRENSE_MNOK if grense is None else grense:.0f}"
+# Story 8.38 (AK9): «(kan følges)» under grensen, regnet når siden vises, så
+# en test kan bytte den. Story 8.43 (AK1, spørsmål 1–3): «Over 32 MNOK»,
+# «10–32 MNOK (kan følges)», «Under 10 MNOK (kan følges)» og «Ikke målt
+# ennå», med bare tall og ingen ord om nivået.
+def omsetningsfilter(grense: float | None = None, nedre: float | None = None) -> tuple[tuple[str, str], ...]:
+    g, n = nivaagrensene(grense, nedre)
     return (
         ("", "Alle"),
         (OVER, f"Over {g} MNOK"),
-        (UNDER, f"Under {g} MNOK (kan følges)"),
+        (MELLOM, f"{n}–{g} MNOK (kan følges)"),
+        (LAV, f"Under {n} MNOK (kan følges)"),
         (IKKE_MAALT, "Ikke målt ennå"),
     )
 
 
-OMSETNINGSFILTER = omsetningsfilter(GRENSE_MNOK)
-
-
 def omsetningsgruppe(a: "Foelgbar") -> str:
     """Story 8.38 (AK10): gruppen under «Målt omsetning» for en aksje, som
-    filtrer() leser den."""
+    filtrer() og data-omsetning i folg.html leser den. Story 8.43 (AK2,
+    spørsmål 9): en aksje på en grense hører til nivået over, og nivået regnes
+    av den uavrundede medianen, som merket. Over GRENSE_MNOK er det samme som
+    uten merket (Foelgbar.utenfor), så merket og nivåene aldri spriker."""
+    import valg
+
     if a.median is None:
         return IKKE_MAALT
-    return UNDER if a.utenfor else OVER
+    if not a.utenfor:
+        return OVER
+    return MELLOM if a.median >= valg.NIVAAGRENSE_MNOK * 1_000_000 else LAV
 
 
 # Tillegg 3 til 8.22 (svarene 10.11 kl. 22:44): sorteringen erstatter kortet
@@ -517,9 +540,8 @@ def filtrer(rader: list[Foelgbar], tekst: str, bransjer: Collection[str], omsetn
             continue
         if bransjer and a.bransje not in bransjer:
             continue
-        if omsetning == IKKE_MAALT and a.median is not None:
-            continue
-        if omsetning in (OVER, UNDER) and (a.median is None or utenfor_maalingen(a.median) != (omsetning == UNDER)):
+        # Story 8.43 (AK2): ett nivå per aksje, fra omsetningsgruppe().
+        if omsetning in NIVAAENE and omsetningsgruppe(a) != omsetning:
             continue
         ut.append(a)
     return ut

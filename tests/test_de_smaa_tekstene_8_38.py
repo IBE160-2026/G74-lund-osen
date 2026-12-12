@@ -328,7 +328,9 @@ class TestFoelgSiden:
         feltet = side.split('<fieldset class="omsetningsfilter">', 1)[1].split("</fieldset>", 1)[0]
         assert (
             '<p class="omsetningslinje">Alle aksjene kan følges. Grensene i sjekkene er målt på aksjer som omsettes '
-            "for over 32 MNOK om dagen. Aksjer under det får merket «Utenfor målingen».</p>"
+            # Story 8.43 (AK8, spørsmål 4): setningen om nivåene etter.
+            "for over 32 MNOK om dagen. Aksjer under det får merket «Utenfor målingen». Nivåene under 32 MNOK "
+            "sier bare hvor mye aksjen omsettes. Grensene i sjekkene er ikke prøvd ut på dem.</p>"
         ) in feltet.replace("&#171;", "«").replace("&#187;", "»")
 
     def test_32_fra_parametrene(self, monkeypatch):
@@ -338,17 +340,19 @@ class TestFoelgSiden:
 
         monkeypatch.setattr(valg, "GRENSE_MNOK", 40.0)
         assert "over 40 MNOK om dagen" in valg.omsetningslinje()
-        assert ("under", "Under 40 MNOK (kan følges)") in ferdige_lister.omsetningsfilter()
+        # Story 8.43: knappen «10–40 MNOK (kan følges)» følger grensen.
+        assert ("mellom", "10–40 MNOK (kan følges)") in ferdige_lister.omsetningsfilter()
 
     @pytest.mark.parametrize("versjon", ["klient", "ekte"])
     def test_filterknappen_og_tallene(self, request, versjon):
         """Ville feilet med «Under 32 MNOK» uten «(kan følges)», eller
-        knapper uten tall (AK9, AK10)."""
+        knapper uten tall (AK9, AK10). Story 8.43: tre nivåer og «Ikke målt
+        ennå», så fire tall."""
         side = _side(request.getfixturevalue(versjon), "/folg")
         feltet = side.split('<fieldset class="omsetningsfilter">', 1)[1].split("</fieldset>", 1)[0]
-        assert "Under 32 MNOK (kan følges)" in feltet
+        assert "10–32 MNOK (kan følges)" in feltet and "Under 10 MNOK (kan følges)" in feltet
         tallene = re.findall(r'data-antall="(\d+)"', feltet)
-        assert len(tallene) == 3
+        assert len(tallene) == 4
         n_rader = side.count('<tr class="foelgbar"')
         assert sum(map(int, tallene)) == n_rader
 
