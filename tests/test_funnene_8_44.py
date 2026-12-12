@@ -50,6 +50,42 @@ def versjon(request):
     return request.getfixturevalue("klient" if request.param == "demo" else "ekte")
 
 
+# --- A. «Signalet forklart» -------------------------------------------------
+
+
+class TestAK2PositivNDager:
+    """AK2 (U160, spørsmål 6): pillen og «· N dager» i stedet for modellens
+    ord. Demoteksten for BRFE har alle fire retningene."""
+
+    def _delen(self, k) -> str:
+        s = side(k, "/aksje/BRFE")
+        i = s.index("De siste 20 børsdagene</h3>")
+        return s[i : s.index("</ul>", s.index('class="ki-retningene"', i)) + 5]
+
+    def test_pillen_og_dagene(self, klient):  # noqa: F811
+        """Ville feilet hvis leddet sto som «Positiv positivt 10» som før,
+        eller med «1 dager» i entall."""
+        d = synlig(self._delen(klient))
+        for ledd in ("Positiv · 10 dager", "Negativ · 2 dager", "Blandet · 2 dager", "Ingen · 1 dag"):
+            assert ledd in d, d
+        assert "positivt" not in d and "uten retning" not in d and "1 dager" not in d
+
+    def test_tallet_har_prikket_strek(self, klient):  # noqa: F811
+        """Ville feilet hvis tallet i leddet sto uten <span class="tall">."""
+        assert '· <span class="tall">10</span> dager' in self._delen(klient)
+
+    def test_skjermleseren_faar_hele_setningen(self, klient):  # noqa: F811
+        """Ville feilet hvis setningen med modellens ord ikke sto for
+        skjermleseren."""
+        skjult = re.findall(r'<span class="skjult">(.*?)</span>', self._delen(klient), flags=re.S)
+        assert any(
+            tekst(s)
+            == "Av de 15 vurderte børsdagene av de siste 20 var signalet positivt 10, negativt 2, blandet 2 og "
+            "uten retning 1."
+            for s in skjult
+        ), skjult
+
+
 # --- A3. Dagene og formene (AK3) ----------------------------------------------
 
 

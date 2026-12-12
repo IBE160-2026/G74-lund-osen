@@ -92,6 +92,9 @@ class Linje:
     andre: str = ""
     retninger: tuple[tuple[Retningsvisning, str], ...] = ()
     slutt: str = ""
+    # Story 8.44 (AK2, U160): hele setningen med modellens ord, for
+    # skjermleseren, når leddene vises som «Positiv · 17 dager».
+    setning: str = ""
 
 
 @dataclass(frozen=True)
@@ -287,7 +290,7 @@ def aksjens_oppsett(tekst: str | None) -> Oppsett | None:
             retningene = _retningene(treff[2]) if treff else None
             if retningene is None:
                 return None
-            deler[SISTE_20_OVERSKRIFT].append(Linje(tekst=treff[1], retninger=retningene, slutt="."))
+            deler[SISTE_20_OVERSKRIFT].append(Linje(tekst=treff[1], retninger=retningene, slutt=".", setning=setning))
         elif form.navn == SISTE_MAANED:
             deler[SISTE_20_OVERSKRIFT].append(Linje(tekst=setning))
         elif form.navn in (HOVEDINDEKSEN, SISTE_5):
