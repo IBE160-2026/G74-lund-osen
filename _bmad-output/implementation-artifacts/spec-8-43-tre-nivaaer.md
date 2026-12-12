@@ -2,7 +2,7 @@
 title: 'Story 8.43: Tre nivåer for omsetning på «Følg en aksje»'
 type: 'feature'
 created: '2026-12-11'
-updated: '2026-12-12T12:56'
+updated: '2026-12-12T13:08'
 status: 'review'
 route: 'dispatch'
 baseline_commit: '7857aa06'
@@ -129,7 +129,7 @@ Linjenumrene gjelder `7857aa06`, utenom der en annen gren er nevnt.
   over halvparten av de 20 dagene er uten volum. I tabellene som har kolonnen
   «Dager uten volum» (§50, 5290–5309; §51, 5597–5600; §52, 5676–5679; §53,
   5791–5838, til sammen 76 aksjer), har alle med minst én dag uten volum en
-  median på 0,1 MNOK eller lavere; HYN hadde volum 0 alle 64 dagene (5796).
+  median på 0,1 MNOK eller lavere; HYN ble ikke omsatt i hele perioden (5796).
   For de andre 186 er dagene uten volum ikke lest.
 - **Testdataene viser ikke noe skille.** Tallene i testene er valgt for å ligge
   over eller under 32: 50, 40, 10 og 90 MNOK på «Følg en aksje»
@@ -609,6 +609,11 @@ oppførsel, feilet: AK1 (rekkefølgen, konstantene, desimalene, den grå knappen
 AK2, AK3, AK4, AK5 (den nye grensen endrer ikke merket: `NIVAAGRENSE_MNOK`
 fantes ikke), AK7 (hjelpen og ordlista), AK8, AK9, AK11 og AK12.
 
+Kjøringen kl. 11:37 hadde 33 tester; fila har 34 i `207da9e9`. Den ene som kom
+til etterpå, kl. 11:41, er `TestAK8Linja::test_hjelp_md_siterer_linja`
+(`docs/hjelp.md` siterer linja under «Målt omsetning»). Den er ikke kjørt mot
+den gamle koden.
+
 | Commit | Sak | AK | Tester kjørt lokalt |
 |---|---|---|---|
 | `a89f34a1` | «Lagt oppå main etter 8.42» i spesifikasjonen | – | – |
@@ -618,8 +623,13 @@ fantes ikke), AK7 (hjelpen og ordlista), AK8, AK9, AK11 og AK12.
 | `207da9e9` | ordlista og vakten for nivåordene | AK7 | 34 besto i den nye fila; `test_ordlista_8_42.py` besto |
 | `5b5aca88` | `epics.md` og `sprint-status.yaml` | – | – |
 
-**AK6** endrer ikke oppførsel og har ingen egen test: `git diff
-origin/main...HEAD` har ingen av `ki_*.py`, `signalberegning.py`,
+**AK6** endrer ikke oppførsel. Testen
+`TestAK5SjekkeneOgMerket::test_ki_og_sjekkene_leser_ikke_den_nye_grensen`
+dekker AK5 og AK6: etter gjennomgangen 12.12 (L4) leser den alle `ki_*.py`,
+`signalberegning.py`, `omsetning.py`, `omsetningsregning.py` og
+`fetch_prices.py`, krever at hver fil finnes, og søker etter
+`NIVAAGRENSE`, `omsetningsgruppe`, `MELLOM` og `LAV`. I tillegg har `git diff
+origin/main...HEAD` ingen av `ki_*.py`, `signalberegning.py`,
 `omsetning.py`, `omsetningsregning.py`, `fetch_prices.py` eller
 `src/migrasjoner/`, og `AVTRYKK` i `tests/test_ki_dagen.py` og
 `tests/test_ki_modell.py` er uendret. `hjelp.js` er heller ikke endret:
@@ -653,26 +663,72 @@ søndag etter 8.44 (gruppens svar 12.12 kl. 00:45).
    omsetning», fordi bildene ikke er tatt (se AK13).
 7. **`docs/kvalitetssikring.md`** får radene når storyen er done.
 
+### Gjennomgangen 12.12 med fire roller
+
+PR #217 ble gjennomgått 12.12 av fire roller (BL, ECH, TH og AKF i
+funn-ID-ene). De lave funnene ble bygget som foreslått, én sak per commit,
+fra kl. 12:52 (`date`). Testene i klassen `TestGjennomgangen` og de andre
+nye testene ble kjørt mot koden før hver retting.
+
+| Funn | Retting | Commit | Testen først |
+|---|---|---|---|
+| L3 (ECH1) | `OMSETNINGSFILTER` er tatt bort: den ble ikke brukt og ble regnet ved import, så en grense med desimaler ville stoppet hentingen og KI-laget | `1a451b83` | `test_l3_ingen_knapper_regnes_ved_import` feilet (import med `GRENSE_MNOK = 32.5` ga `ValueError`) |
+| L1 (BL2, TH5, AKF3) | `hel_mnok()` er flyttet til `valg.py`; linja under «Målt omsetning», `_grense_mnok()` og «Dine egne aksjer» bruker den i stedet for `:.0f` | `cb1af2c2` | `test_l1_linja_og_hjelpen_avviser_en_grense_med_desimaler` feilet |
+| L2 (BL3, ECH2) | `nivaagrensene()` avviser en nedre grense som ikke ligger strengt mellom 0 og `GRENSE_MNOK` | `4680e920` | `test_l2_den_nedre_grensen_ligger_mellom_0_og_32` feilet for 40, 32, 0 og -5 |
+| L6 (TH2, TH3, TH4, TH7) | fire nye tester: nedre grense 15, grunnen for «Over» ordrett og med 40, rekkefølgen i hjelpen, «under» fra før filtrerer ikke | `c7b16c89` | besto (ingen endring i appen) |
+| L4 (BL7, TH6, AKF2) | testen for AK5 og AK6 leser alle filene i KI og hentingen og krever at de finnes; `egne_utenfor()` sammenlignes med oppdiktede medianer, så settet ikke er tomt | `ec8b530e`, `3bbdc9e4` | besto; `3bbdc9e4` retter et kontrolltegn i mønsteret der `\b` skulle stå |
+| L5 (BL9, ECH3) | `docs/hjelp.md` 246 og en ny konsekvens i FR-415: nivået regnes av det uavrundede tallet, så «ca. 10,0 MNOK» kan stå under «Under 10 MNOK»; datert linje i `prd-endringslogg.md` | `cd7c398b` | `TestAK12Prd::test_l5_det_uavrundede_tallet` feilet |
+| L7 (TH8, BL5) | «stole på» i raden i `docs/ordlista.md` 45; testen for AK7 fanger stammene med `\w*`, med to forklarte unntak («Høyst» i steg 28, «Til høyre på hver rad» i steg 29) | `5beb93b3` | `test_ordlista_har_nivaaene` feilet |
+| L8 (BL8, AKF4) | TestAK3 kjører linja i `hjelp.js` som lager nøkkelen for grunnen, i Node for mellom og lav; TestAK4 ser at sorteringen er valgt; docstring og kommentarer i 8.22 og 8.38 sier det testene sjekker | `255b00ad` | `test_skriptet_finner_grunnen` feilet mot en tenkt feil (`"grunn" + omsetning`); skriptet satt tilbake |
+| L9 (AKF1) | linja i `docs/ux-logg.md` har anslaget fra «Hva en måling ville kreve» | `dafd354f` | – |
+| L10 (ECH4, tilfelle 1) | kommentaren over `DEMOBOERSEN` sier at HVLK, NRDE og VKVF har en måling | `62ec80da` | – (bare kommentaren) |
+| L11 (BL10, AKF6) | denne spesifikasjonen: testen som kom etter kjøringen kl. 11:37, AK6 som L4, og HYN uten tall per dag | denne commiten | – |
+| L12 (AKF5) | bildene som tas på nytt søndag, under «Til gruppen før flettingen» | denne commiten | – |
+
+**Avvist, ikke bygget:** BL1, BL4, BL6 og ECH4, tilfelle 2.
+
+**Spørsmål til gruppen, besvart 12.12 kl. 12:55 (rådet anbefalte det):**
+
+- **TH1:** en test for at `data-antall` på hver av de fire knappene er likt
+  antallet rader med samme `data-omsetning`, i testbasen med en aksje på
+  nøyaktig 10 MNOK og en på 9,99, i demoen og med
+  `?bransje=Kraft&omsetning=mellom`. Bygget i `150fc685`. Mot en tenkt feil,
+  `>` i stedet for `>=` ved 10 MNOK i `omsetningsgruppe()`, feilet testen i
+  testbasen; koden ble satt tilbake. Ingen endring i appen.
+- **BL11:** hjelpen bak «?» sier «Nivåene under 32 MNOK sier bare hvor mye
+  aksjen omsettes.», med tallet fra `GRENSE_MNOK` gjennom `hel_mnok()`, som
+  linja på siden. Bygget i `8b27acbf`; testene for ordlyden og for en annen
+  grense feilet først. `docs/hjelp.md` og raden under «Til gruppen før
+  flettingen» er rettet.
+
+Avtrykkene er regnet ut på nytt i hver commit som endret filene bak dem, med en
+«Var …»-linje, uten nye bilder.
+
 ## Til gruppen før flettingen
 
 Alle nye eller endrede tekster i appen, ordrett. Linjenumrene gjelder
-`5b5aca88`.
+`62ec80da`, etter gjennomgangen 12.12.
 
 | Tekst | Fil og linje | Hvem |
 |---|---|---|
-| «Over 32 MNOK» (uendret) | `src/ferdige_lister.py` 398 | fra før |
-| «10–32 MNOK (kan følges)» | `src/ferdige_lister.py` 399 | gruppens (spørsmål 1 og 3; tankestrek, se avvik 5) |
-| «Under 10 MNOK (kan følges)» | `src/ferdige_lister.py` 400 | gruppens (spørsmål 1 og 3) |
-| «Nivåene under 32 MNOK sier bare hvor mye aksjen omsettes. Grensene i sjekkene er ikke prøvd ut på dem.» (etter linja fra før) | `src/valg.py` 130 | gruppens (spørsmål 4) |
+| «Over 32 MNOK» (uendret) | `src/ferdige_lister.py` 390 | fra før |
+| «10–32 MNOK (kan følges)» | `src/ferdige_lister.py` 391 | gruppens (spørsmål 1 og 3; tankestrek, se avvik 5) |
+| «Under 10 MNOK (kan følges)» | `src/ferdige_lister.py` 392 | gruppens (spørsmål 1 og 3) |
+| «Nivåene under 32 MNOK sier bare hvor mye aksjen omsettes. Grensene i sjekkene er ikke prøvd ut på dem.» (etter linja fra før) | `src/valg.py` 140 | gruppens (spørsmål 4) |
 | «Nivåene under 32 MNOK sier bare hvor mye aksjen omsettes.» (hjelpen bak «?»), med 32 fra `GRENSE_MNOK` | `src/hjelpetekster.py` 982 | gruppens (spørsmål 11, og svaret 12.12 kl. 12:55 på BL11), som egen tekst (avvik 1) |
 | «Ingen av aksjene er målt mellom 10 og 32 MNOK, så ingen står under «10–32 MNOK (kan følges)».» | `src/app.py` 3405 | forslag (AK3) |
 | «Ingen av aksjene er målt under 10 MNOK, så ingen står under «Under 10 MNOK (kan følges)».» | `src/app.py` 3407 | forslag (AK3), som grunnen fra før |
 | «Ingen av aksjene er målt over 32 MNOK, så ingen står under «Over 32 MNOK».» (uendret) | `src/app.py` 3403 | fra før |
-| Vikvåg Forbruk: «ca. 4,0 MNOK» i demoen | `src/demo.py` 212 | gruppens (spørsmål 7) |
-| `docs/hjelp.md` 246: knappene, «en aksje på 10 MNOK står i «10–32 MNOK», og nivåene endrer ikke merket «Utenfor målingen»», og linja under «Målt omsetning» | `docs/hjelp.md` 246 | egne, etter gruppens tekster |
+| Vikvåg Forbruk: «ca. 4,0 MNOK» i demoen | `src/demo.py` 214 | gruppens (spørsmål 7) |
+| `docs/hjelp.md` 246: knappene, «en aksje på 10 MNOK står i «10–32 MNOK», nivået regnes av det uavrundede tallet, så en aksje som vises som «ca. 10,0 MNOK», kan stå under «Under 10 MNOK», og nivåene endrer ikke merket «Utenfor målingen»», hjelpen bak «?» og linja under «Målt omsetning» | `docs/hjelp.md` 246 | egne, etter gruppens tekster |
 | `docs/hjelp.md` 250: «ferdige lister for alle de 13 bransjene» | `docs/hjelp.md` 250 | egen (avvik 2) |
-| Raden for nivåene i ordlista | `docs/ordlista.md` 45 | forslaget i spørsmål 16, med «om nivåene» (avvik 3) |
+| Raden for nivåene i ordlista | `docs/ordlista.md` 45 | forslaget i spørsmål 16, med «om nivåene» (avvik 3), og «stole på» fra gjennomgangen (L7) |
 
 Grensene vises som hele MNOK med `tall(…, 'heltall')` (spørsmål 8), og nivået
 regnes av den uavrundede medianen (spørsmål 9). `?omsetning=under` fra en
 gammel adresse gir «Alle» (spørsmål 6).
+
+**Bildene som tas på nytt søndag** (gjennomgangen 12.12, L12): «Følg en
+aksje», med de nye knappene, og Min liste, der Forbruk får en ferdig liste
+(avvik 2). Delen «### 8.43 Tre nivåer for omsetning» i `docs/skjermene.md`
+skrives da.
