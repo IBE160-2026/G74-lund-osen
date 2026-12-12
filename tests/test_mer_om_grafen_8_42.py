@@ -117,6 +117,26 @@ def test_justeringsdagen(versjon):
     assert "utbytte" not in synlig(innhold).lower()
 
 
+def test_raden_for_ettertid(versjon):
+    """Gjennomgangen 11.12 (L13, TH6): ville feilet hvis raden «Regnet i
+    ettertid» manglet merket fra grafen med klassen for en dag i ettertid,
+    eller tallene ikke var de samme som i lista for skjermleser. BRFE i
+    demoen har dager i ettertid i grafen."""
+    side = versjon.get("/aksje/BRFE").get_data(as_text=True)
+    del_ = mer_om_grafen(side)
+    innhold = rad(del_, "ettertid")
+    assert innhold is not None, del_[:300]
+    assert re.search(r'<svg class="omvisning-graf"[^>]*>\s*<circle class="signaldag positiv ettertid"', innhold), (
+        innhold
+    )
+    tallene = re.fullmatch(r"Regnet i ettertid · (\d+) av (\d+) dager?", synlig(innhold))
+    assert tallene, synlig(innhold)
+    skjult = re.search(r"(\d+) dager? i grafen, (\d+) i ettertid", rad(del_, "positiv"))
+    assert skjult and (tallene.group(1), tallene.group(2)) == (skjult.group(2), skjult.group(1)), skjult
+    graf = side.split('<svg class="graf"', 1)[1].split("</svg>", 1)[0]
+    assert re.search(r'class="signaldag [^"]*\bettertid\b', graf)
+
+
 def test_ingen_fagord(versjon):
     """Ville feilet før tillegget: avsnittet sa «medianvolumet» og
     «standardavvik» (ordlista)."""
