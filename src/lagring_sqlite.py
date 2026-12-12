@@ -420,6 +420,23 @@ def _kontroller_noekkel(symbol: str, dato: date, symboler: frozenset[str] = SYMB
         )
 
 
+def foerste_signaldag(tilkobling: sqlite3.Connection, symboler) -> date | None:
+    """Story 8.42 (spoersmaal 2 og 3, gruppens svar 10.12 kl. 20:05): foerste
+    dag med en rad med vurdering, kveld eller i ettertid, blant symbolene. En
+    rad med grunn teller ikke. None uten en eneste. Bare lesing, i en
+    spoerring (AD-3). En egen funksjon, ikke en metode, fordi porten
+    Vurderingslager bare har skriv, les og les_periode (AD-7)."""
+    symboler = sorted(set(symboler))
+    if not symboler:
+        return None
+    _krev_siste_versjon(tilkobling)
+    rad = tilkobling.execute(
+        "SELECT MIN(dato) FROM vurdering WHERE grunn IS NULL AND symbol IN (" + ", ".join("?" for _ in symboler) + ")",
+        symboler,
+    ).fetchone()
+    return date.fromisoformat(rad[0]) if rad and rad[0] else None
+
+
 class SqliteVurderingslager:
     """Vurderingslager i SQLite - story 1.6, AD-7, AD-18, AD-20.
 

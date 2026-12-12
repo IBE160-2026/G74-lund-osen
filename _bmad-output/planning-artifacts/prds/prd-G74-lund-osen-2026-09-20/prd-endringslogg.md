@@ -2,7 +2,7 @@
 title: "Endringslogg for PRD-en"
 status: aktiv
 created: 2026-11-12
-updated: 2026-12-11T20:17
+updated: 2026-12-12T04:12
 ---
 
 # Endringslogg for PRD-en
@@ -1944,6 +1944,16 @@ Linjene fra 8.26 (FR-108) og 3.7 (§4.6, FR-608) kom inn med main 13.11 og står
 
 *Lagt til 2026-12-10 (FR-407, story 8.39, gruppens svar 10.12 kl. 21:30, rådet og vinduet anbefalte det):* U for utbytte og story 2.15 «Utbytte fra EODHD» er videre arbeid i 8.39, ikke en egen story, og 2.15 bygges ikke før innleveringen. FR-407 står som i dag, og `prd.md` er ikke endret. Undersøkelsen 10.12 (dagsfila `docs/ai-prompts/2026-12-10.md`, `1a752995`), bare ved lesing, fant: gratiskontoen gir utbytte for 1 år («Dividends & splits» på eodhd.com/pricing, lest 10.12), og `/api/div` svarte på gratisnivået i prøven 13.10 (`docs/kilder-og-rettigheter.md`); det koster ett kall per aksje; kallene må tas en dag uten henting (svar 21 13.10 i `sprint-change-proposal-2026-10-13.md`); det krever en ny migrering; FR-407 og tre tester i `tests/test_justeringsdager_2_6_8_14.py` må da rettes; og vilkårene for `/api/div` er ikke lest.
 
+*Endret 2026-12-10 (FR-101, FR-201 og FR-203, story 8.42, del 1 av 2 kl. 19:15, PRD-sjekken punkt 9 og gruppens svar 10.12 kl. 20:05, rådet anbefalte det):* en dag valgt i kalenderen i datofeltet vises med en gang, og «Vis dagen» står for tastaturet og uten skript (FR-101 og FR-201). FR-101 sier også at en linje står når dagen er før første dag med signal. FR-203 har forklaringen av merkene over «Signalet dag for dag», pilene som stopper ved første måned med signal, og linja om grensen bakover med gruppens ord fra del 1. FR-104 står, fordi «Med en dag valgt i datofeltet» stemmer (spørsmål 12). De gamle setningene:
+
+> Det går også an å velge en dag i datofeltet med «Vis dagen».
+
+> Det er samme tall som hovedindeksen sammenligner (FR-104), også med «Vis dagen», der begge teller aksjene i lista den dagen.
+
+> Kursgrafen har periodevalget fra FR-101, med de samme knappene: siste børsdag, 1 uke, 1 mnd, 3 mnd, 6 mnd, I år og 1 år, og datofeltet med «Vis dagen».
+
+> «Signalet dag for dag», de lagrede vurderingene måned for måned, med skillet i FR-409
+
 *Endret 2026-12-11 (FR-106, story 8.39, T5 i gjennomgangen 11.12, ECH1, gruppens svar 11.12 kl. 12:15, rådet anbefalte det):* med «Vis dagen» viser Børsometer grunnene for dagen, uten aksjene som venter, fordi kartet viser lista i dag og ikke lista den dagen. Setningen er lagt til i avsnittet om overskriften og linja under; ingen tekst er tatt ut.
 
 *Endret 2026-12-11 (FR-106, story 8.39, T6 i gjennomgangen 11.12, ECH2, TH3 og BL9, gruppens svar 11.12 kl. 12:15, rådet anbefalte det):* overskriften er «Børsometer» når ingen bransje telles, og når alle som telles, står på 0,00 % slik det vises. Setningen «Telles ingen bransje, eller står alle som telles på 0,00 %, står «Børsometer».» er lagt til i avsnittet om overskriften; ingen tekst er tatt ut. Gruppen sa ja til «Børsometer» ved 0,00 %.
@@ -1954,6 +1964,29 @@ Linjene fra 8.26 (FR-108) og 3.7 (§4.6, FR-608) kom inn med main 13.11 og står
 
 > Ved den gule streken i volumet står et grått merke I og «Grense (Interesse)», og ved den mørke «Vanlig volum».
 
+*Endret 2026-12-11 (FR-202, story 8.42, tillegg C, gruppens svar 11.12 kl. 17:38, rådet anbefalte det):* kurslinja heter «Kurs (justert)», fordi kursen fra EODHD er justert for både utbytte og splitt, og appen ikke kan skille dem (undersøkelsen 10.12). FR-407 står: «utbytte» står ikke ved merket for justeringsdagen. Den gamle teksten:
+
+> Tegnforklaringen sier at kursen er justert for utbytte.
+
+*Endret 2026-12-11 (FR-202, story 8.42, tillegg D, gruppens svar 11.12 kl. 17:45, rådet anbefalte det etter en skisse):* «Mer om grafen» er ikke lenger ett grått avsnitt, men én linje øverst og tre grupper med én rad per ting og merket fra grafen til venstre. Setningen er lagt til i avsnittet om sjekkene i grafen. Den gamle teksten:
+
+> Detaljene står bak «Mer om grafen».
+
 *Lagt til 2026-12-11 (gruppens svar kl. 18:12, steg 2; videre arbeid):* kontrollen stoppet teksten om dagen 20.11, 24.11 og 10.12, fordi modellen skrev «… mest av bransjene med minst to aksjer» uten `bransje_mest_opp` i grunnlaget. Prompten tilbyr formen også når grunnlaget mangler feltet. Kontrollen virket som FR-603 sier. Prompten, formene og kontrollen endres ikke før innleveringen. Grunnen vises under «Børsdagen kort fortalt» i 8.44.
 
 *Lagt til 2026-12-11 (gruppens svar kl. 20:20, rådet anbefalte det; videre arbeid):* morgensjekken sier ingenting om teksten om dagen. Morgenoppgaven «Morgensjekk OSE Signal» kjører i skyen og ser ikke kveldsloggen i `data/logg/`, så den får ingen setning, og `morgensjekk.py` får ingen kode. Grunnen til en dag uten tekst vises på «Børsdagen kort fortalt» (story 8.44). Videre arbeid: en morgensjekk som kjører på PC-en og leser kveldsloggen. Svaret erstatter svarene kl. 18:40 (spørsmål 8 i 8.44) og 18:52.
+
+*Endret 2026-12-11 (FR-607, story 8.42, tillegg E, spørsmål 31, gruppens svar 11.12 kl. 20:20, rådet anbefalte det):* delen av KI-teksten om aksjen med T, B og I heter «Om sjekkene», fordi «Sjekkene» er navnet på hjelpen for regelforklaringen under «Hvorfor signalet ble …». Linja over KI-teksten sier hvor regelforklaringen står. Prompten, formene og kontrollen er ikke endret. Den gamle teksten:
+
+> Det samme gjelder teksten om aksjen i FR-706 («Sjekkene», «Retningen», «De siste 20 børsdagene» og «Hovedindeksen») …
+
+*Endret 2026-12-11 (FR-106 og FR-201, story 8.42, spørsmål 28, gruppens svar 11.12 kl. 20:20, rådet anbefalte det):* tekstene fra 8.39 bruker samme ord som 8.42 for en tidligere dag, «en dag valgt i datofeltet», fordi en dag valgt i kalenderen vises med en gang, og «Vis dagen» står for tastaturet og uten skript. Ingen krav er endret. De gamle tekstene:
+
+> Med «Vis dagen» står grunnene for dagen, uten aksjene som venter, fordi kartet viser lista i dag.
+
+> … og linja over grafen med endringen og signalet for siste børsdag står ved alle knappene unntatt «Vis dagen», der kortene øverst har dagen.
+
+*Endret 2026-12-12 (FR-706, story 8.42, spørsmål 25 og 26, gruppens svar 11.12 kl. 11:20, rådet anbefalte det; ført etter gjennomgangen 11.12, L18):* eksempelet i FR-706 viser «Målt mot» slik kortene for sjekkene sier det nå, med ordene fra ordlista: «vanlig sving» for standardavviket og «ganger det vanlige» for medianen, og vanlig bindestrek som minus (regel 21). Kravet er ikke endret. Svaret på spørsmål 25 rettet Blandet i omvisningen og setningen på «Følg en aksje» etter ordlista; ingen av dem står i PRD-en. Den gamle teksten:
+
+> Trend +1 (+3,1 % mot 50-dagers snitt) · Bevegelse −1 (−3,5 % mot 1,1 % standardavvik) ·
+> Interesse −1 (volum 4,95 × medianen) → styrke 3, retning Blandet

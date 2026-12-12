@@ -34,6 +34,9 @@ HENTET = "2026-09-21T15:40:00+00:00"
 # Etter alle testseriene, saa ingen dato er etter i dag (tilstand).
 NAA = datetime(2026, 12, 31, 12, 0, tzinfo=timezone.utc)
 
+# Story 8.42, tillegg B: ukedagen i kildelinja.
+UKEDAG = r"(?:mandag|tirsdag|onsdag|torsdag|fredag|lørdag|søndag)"
+
 
 @pytest.fixture(autouse=True)
 def fast_klokke(monkeypatch):
@@ -291,7 +294,8 @@ def test_datoen_skrives_som_dd_mm(klient, monkeypatch):
 
     html = klient.get("/").data.decode("utf-8")
 
-    assert "Oslo Børs · 31.10 ·" in html
+    # Story 8.42, tillegg B (gruppens svar 11.12 kl. 17:33): kildelinja har ukedagen.
+    assert re.search(rf"Oslo Børs · {UKEDAG} 31\.10 ·", html)
 
 
 def test_data_hentet_leses_fra_oeyeblikksbildet(klient, monkeypatch):
@@ -460,8 +464,9 @@ class TestAksjedetalj:
         html = klient.get("/aksje/EQNR").data.decode("utf-8")
 
         assert "mot 50-dagers snitt" in html
-        assert "standardavvik" in html
-        assert "× medianen" in html
+        # Story 8.42 (spørsmål 26, gruppens svar 11.12 kl. 11:20): kortene etter ordlista.
+        assert "mot vanlig sving på" in html
+        assert "ganger det vanlige" in html
 
     def test_tegner_baade_kurs_og_ma50(self, klient, monkeypatch):
         monter(monkeypatch, snapshot({"EQNR": serie([100.0 + i for i in range(80)])}))
@@ -510,7 +515,8 @@ class TestAksjedetalj:
         html = klient.get("/aksje/EQNR").data.decode("utf-8")
 
         # Story 8.0d, PR 3 (svar 18): «Oslo Børs · dato» under h1.
-        assert "Oslo Børs · 19.11" in html
+        # Story 8.42, tillegg B (gruppens svar 11.12 kl. 17:33): kildelinja har ukedagen.
+        assert re.search(rf"Oslo Børs · {UKEDAG} 19\.11", html)
         assert "01.09 til 19.11" in html
 
     def test_uleselig_symbol_gir_404(self, klient, monkeypatch):
@@ -1180,7 +1186,8 @@ class TestStory80:
 
         # Raden som henger etter, viser datoen sin under navnet.
         assert [rad[0] for rad in _tabell(html).rader][0] == "Equinor siste kurs fredag 30.10"
-        assert "Oslo Børs · 31.10 ·" in html and "Oslo Børs · 30.10 ·" not in html
+        # Story 8.42, tillegg B (gruppens svar 11.12 kl. 17:33): kildelinja har ukedagen.
+        assert re.search(rf"Oslo Børs · {UKEDAG} 31\.10 ·", html) and "30.10 ·" not in html
 
     def test_fotnoten_sier_det_som_stemmer(self, klient, monkeypatch):
         monter(monkeypatch, snapshot({"EQNR": serie([100.0] * 60 + [104.0])}))
@@ -1354,7 +1361,8 @@ class TestVurderingenPaaOversikten:
 
         assert rad[3].split()[0] == str(vurder(rader, i_gaar).styrke)
         assert "hentingen feilet" not in html
-        assert f"Oslo Børs · {i_gaar:%d.%m} ·" in html
+        # Story 8.42, tillegg B (gruppens svar 11.12 kl. 17:33): kildelinja har ukedagen.
+        assert re.search(rf"Oslo Børs · {UKEDAG} {i_gaar:%d\.%m} ·", html)
 
     def test_selskapene_og_lista_over_manglende_kommer_fra_aksje(self, klient):
         """AD-21, merknaden 03.10: siden leser selskapene fra aksje, ikke fra
@@ -1428,7 +1436,8 @@ class TestVurderingenIDetaljen:
 
         assert "3 av 3" in html
         assert "Blandet" in html
-        assert "volum 4,95 × medianen" in html
+        # Story 8.42 (spørsmål 26, gruppens svar 11.12 kl. 11:20): kortene etter ordlista.
+        assert "volum 4,95 ganger det vanlige" in html
         assert "mot 50-dagers snitt" in html
 
     def test_rad_med_grunn_gir_200_med_grafen_og_grunnen(self, klient):
@@ -1681,7 +1690,7 @@ class TestStory80c:
         # Story 8.20a (del A og D, spørsmål 3 og 4 i 8.20): fotnoten under
         # summen er flyttet til vinduene, og forbeholdet står nederst i rammen
         # «Signalet forklart». Ville fortsatt feilet uten forbeholdet.
-        assert "Summen teller sjekkene som slo ut, uten vekting." in html
+        assert "Sjekkene som slo ut, teller like mye i summen." in html
         # Story 8.38 (AK25): +1 og -1 er merker, så teksten leses uten taggene.
         assert "noen +1 og noen -1." in re.sub(r"<[^>]+>", "", html)
         assert "og sier ikke om du bør kjøpe eller selge." in html
@@ -1849,11 +1858,12 @@ class TestStory80c:
         monter(monkeypatch, snapshot({"EQNR": serie([100.0] * 61)}))
         monkeypatch.setattr(app_modul, "naa", lambda: datetime(2027, 1, 4, 12, 0, tzinfo=timezone.utc))
         html = klient.get("/").data.decode("utf-8")
-        assert re.search(r"Oslo Børs · \d\d\.\d\d\.2026 ·", html)
+        # Story 8.42, tillegg B (gruppens svar 11.12 kl. 17:33): kildelinja har ukedagen.
+        assert re.search(rf"Oslo Børs · {UKEDAG} \d\d\.\d\d\.2026 ·", html)
         assert re.search(r"Oppdatert [a-zø]+ \d\d\.\d\d\.2026 kl\. \d\d\.\d\d", html)
         # VG4: aksjesiden ogsaa, med datoen i meta-linja og grafens fra-til.
         detalj = klient.get("/aksje/EQNR").data.decode("utf-8")
-        assert re.search(r"Oslo Børs · \d\d\.\d\d\.2026", detalj)
+        assert re.search(rf"Oslo Børs · {UKEDAG} \d\d\.\d\d\.2026", detalj)
         assert re.search(r"\d\d\.\d\d\.2026 til \d\d\.\d\d\.2026\.", detalj)
 
     def test_ingen_synlig_iso_dato_paa_sidene(self, klient, monkeypatch):
@@ -2229,7 +2239,8 @@ class TestStory80eTekst:
         # VG2: båndene teller radene sine som før. Story 8.2a, b (U23): den
         # ene uten kurser har en rad i «Øvrige aksjer», og telles der.
         assert _tabell(html).ekstra["antall"] == [str(m - 2), "2"]
-        assert f"Oslo Børs · 31.10 · {m - 1} aksjer" in tekst
+        # Story 8.42, tillegg B (gruppens svar 11.12 kl. 17:33): kildelinja har ukedagen.
+        assert re.search(rf"Oslo Børs · {UKEDAG} 31\.10 · {m - 1} aksjer", tekst)
         assert f"Tabellen har {m} aksjer. 1 har ikke tall lørdag: 1 mangler kurs." in tekst
         assert [rad[0] for rad in _tabell(html).uten_data] == [mangler.navn]
         assert "Uten data i denne kilden" not in tekst
@@ -2244,7 +2255,8 @@ class TestStory80eTekst:
         skriv_serie("EQNR", rader, datetime.fromisoformat(HENTET), vurdert=False)
         html = klient.get("/").data.decode("utf-8")
         # Story 8.34: tallet er aksjene med kurs siste dag (31.10), bare KOG.
-        assert "Oslo Børs · 31.10 · 1 aksje" in _synlig(html)
+        # Story 8.42, tillegg B (gruppens svar 11.12 kl. 17:33): kildelinja har ukedagen.
+        assert re.search(rf"Oslo Børs · {UKEDAG} 31\.10 · 1 aksje", _synlig(html))
         assert "skilte seg ut lørdag</h1>" in html
 
     def test_ingen_over_terskelen_gir_0_og_ingen_setning_hos(self, klient):
@@ -2346,7 +2358,7 @@ class TestStory80eTekst:
             # Story 8.38 (AK26): Blandet er pillen fra tabellen, med symbolet.
             "Retning Om sjekkene som slo ut, ga +1 eller -1. Ga noen +1 og noen -1, står det ↔Blandet. "
             "Ikke et råd om å kjøpe eller selge.",
-            "Selskapsnavnet Klikk for å se sjekkene, tallene bak og kursgrafen.",
+            "Selskapsnavnet Trykk for å se sjekkene, tallene bak og kursgrafen.",
         ]
         assert "Klikk på T" not in html
         # Story 8.37c (gruppens svar 08.12 kl. 16:55): boksen heter «Slik leser du signalet».
@@ -2660,7 +2672,8 @@ class TestStory80dAksjesiden:
             r'<span class="merke">EQNR</span>\s*<span class="merke"><svg class="bransjesymbol"[^>]*aria-hidden="true"',
             html,
         )
-        assert '<p class="meta">Oslo Børs · 31.10</p>' in html
+        # Story 8.42, tillegg B (gruppens svar 11.12 kl. 17:33): kildelinja har ukedagen.
+        assert re.search(rf'<p class="meta">Oslo Børs · {UKEDAG} 31\.10</p>', html)
         assert "data hentet" not in html
 
     def test_demo_boers_paa_aksjesiden_i_demoen(self, klient, monkeypatch):
@@ -2673,7 +2686,7 @@ class TestStory80dAksjesiden:
         lag_demobase(sti, skriv=lambda *a: None)
         monkeypatch.setenv(app_modul.I_DEMO, "1")
         html = klient.get("/aksje/BRFE").data.decode("utf-8")
-        assert re.search(r'<p class="meta">Demo Børs · \d\d\.\d\d</p>', html)
+        assert re.search(rf'<p class="meta">Demo Børs · {UKEDAG} \d\d\.\d\d</p>', html)
         assert "Oslo Børs ·" not in html
 
     def test_endringen_er_det_fjerde_kortet_med_ukedagene(self, klient):
@@ -2726,17 +2739,18 @@ class TestStory80dAksjesiden:
         både over skalaen og i teksten i kortet, ikke som 0,0."""
         _lagret("EQNR", 1.0, 0, 1, 0, standardavvik=0.0003)
         html = klient.get("/aksje/EQNR").data.decode("utf-8")
-        kort = html.split('aria-label="Sjekk 2: Bevegelse">', 1)[1].split("</section>", 1)[0]
+        kort = html.split('aria-label="Bevegelse">', 1)[1].split("</section>", 1)[0]
         assert re.findall(r'<span class="grense"[^>]*>([^<]*)</span>', kort) == [f"-0,03{NB}%", f"+0,03{NB}%"]
-        assert f"mot 0,03{NB}% standardavvik" in kort
+        # Story 8.42 (spørsmål 26, gruppens svar 11.12 kl. 11:20): kortene etter ordlista.
+        assert f"mot vanlig sving på 0,03{NB}%" in kort
         assert "0,0" + NB not in kort
         # Gjennomgangen av svarene 15.10 (VG1): gjennom ruten med en måling
         # som må skilles fra grensen med tre desimaler.
         _lagret("DNB", 1.23, 0, 1, 0, standardavvik=0.01234)
         html = klient.get("/aksje/DNB").data.decode("utf-8")
-        kort = html.split('aria-label="Sjekk 2: Bevegelse">', 1)[1].split("</section>", 1)[0]
+        kort = html.split('aria-label="Bevegelse">', 1)[1].split("</section>", 1)[0]
         assert re.findall(r'<span class="grense"[^>]*>([^<]*)</span>', kort) == [f"-1,234{NB}%", f"+1,234{NB}%"]
-        assert f"mot 1,234{NB}% standardavvik" in kort
+        assert f"mot vanlig sving på 1,234{NB}%" in kort
 
     def test_signalstyrken_har_brikkene(self, klient):
         _lagret("EQNR", 0.0, 1, -1, 0)
@@ -2750,8 +2764,19 @@ class TestStory80dAksjesiden:
         grafen, og skalaen er skjult for skjermlesere."""
         _lagret("EQNR", 0.0, 1, 0, 0)
         html = klient.get("/aksje/EQNR").data.decode("utf-8")
-        kort = re.findall(r'<section class="sjekkort[^"]*" aria-label="Sjekk (\d): (\w+)">', html)
-        assert kort == [("1", "Trend"), ("2", "Bevegelse"), ("3", "Interesse")]
+        # Story 8.42 (spørsmål 26, gruppens svar 11.12 kl. 11:20): kortene etter ordlista.
+        # Gjennomgangen 11.12 (L8, AKF13): T, B og I er brikkene fra _brikker.html,
+        # med verdien, som ordlista sier («brikken T +1»), ikke vanlig tekst.
+        kort = re.findall(
+            r'<section class="sjekkort[^"]*" aria-label="(\w+)">\s*<div class="topp">\s*'
+            r'<span class="sjekker"><span class="sjekk brikke (\w+)"><abbr title="(\w+)">(\w)</abbr> ([+-]?\d)</span></span>',
+            html,
+        )
+        assert kort == [
+            ("Trend", "pluss", "trend", "T", "+1"),
+            ("Bevegelse", "null", "bevegelse", "B", "0"),
+            ("Interesse", "null", "interesse", "I", "0"),
+        ], kort
         assert html.index('class="sjekkort') < html.index("<figure")
         skalaer = re.findall(r'<div class="skala"([^>]*)>(.*?)</div>', html, re.DOTALL)
         assert len(skalaer) == 3
@@ -2795,7 +2820,15 @@ class TestStory80dAksjesiden:
         # Rettet 2026-11-14 (story 2.17, gruppens svar kl. 05:41-05:49): også
         # merket for en dag med signalet regnet i ettertid er stiplet, i
         # grafen, i historikken og overalt merket står (designregler §3 og §5).
-        assert stiplet == [".indekslinje", ".signaldag.ettertid", ".ettertid-merke", "li.dag.ettertid"], stiplet
+        # Story 8.42 (gruppens svar 10.12 kl. 20:05): prøven av den stiplede
+        # rammen i forklaringen over kalenderen (AK1) er stiplet som dagen.
+        assert stiplet == [
+            ".indekslinje",
+            ".dagproeve.ettertid",
+            ".signaldag.ettertid",
+            ".ettertid-merke",
+            "li.dag.ettertid",
+        ], stiplet
         assert "stroke-dasharray" not in html.split("</head>", 1)[1]
         assert "stroke-width: 1.75" in _regel(stil, ".ma50linje")
         assert "stroke-width: 2.5" in _regel(stil, ".kurslinje")
@@ -2804,14 +2837,17 @@ class TestStory80dAksjesiden:
         assert '<text class="linjenavn kurs" x=' in html
         assert '<text class="linjenavn snitt" x=' in html
         assert "var(--snitt)" in _regel(stil, ".linjenavn.snitt")
-        assert "stipl" not in _synlig(html).lower()
+        # Story 8.42 (AK1, del 1): forklaringen over kalenderen har gruppens
+        # setning «Stiplet ramme og «i ettertid»: …», så den tas ut her.
+        assert "stipl" not in _synlig(re.sub(r'<ul class="dagforklaring".*?</ul>', "", html, flags=re.DOTALL)).lower()
         # Gjennomgangen 15.10 (VG4): prikken ved enden av kurslinja.
         assert '<circle class="sistepunkt"' in html
         # Gjennomgangen (VG4, BH5): etiketten sier hvilken linje som er hva,
         # med tykkelsen og ikke fargen.
         # Story 2.9c (gjennomgangen, ECH8): uten indeks sier etiketten det til slutt.
         assert re.search(
-            r'aria-label="Kursutvikling for Equinor: den tykke linja er kursen justert for utbytte, '
+            # Story 8.42 (spørsmål 35, gruppens svar 11.12 kl. 20:20): «og splitt».
+            r'aria-label="Kursutvikling for Equinor: den tykke linja er kursen justert for utbytte og splitt, '
             # Story 8.39 (spørsmål 11): «(Trend)», ikke «(sjekk 1)».
             r'og den tynne er \d+-dagers snitt \(Trend\)\. Hovedindeksen mangler for perioden"',
             html,
@@ -2859,9 +2895,7 @@ class TestStory80dAksjesiden:
         monkeypatch.setattr(app_modul, "STANDARD", andre)
         _lagret("EQNR", 0.0, 1, 0, 0)
         html = klient.get("/aksje/EQNR").data.decode("utf-8")
-        kortene = re.findall(
-            r'<section class="sjekkort[^"]*" aria-label="Sjekk \d: (\w+)">(.*?)</section>', html, re.DOTALL
-        )
+        kortene = re.findall(r'<section class="sjekkort[^"]*" aria-label="(\w+)">(.*?)</section>', html, re.DOTALL)
         assert [navn for navn, _ in kortene] == ["Trend", "Bevegelse", "Interesse"]
         for navn, innhold in kortene:
             assert f'<p class="maaler">{hva_den_maaler(navn, andre)}</p>' in innhold, navn
@@ -2869,7 +2903,8 @@ class TestStory80dAksjesiden:
         trend, bevegelse, interesse = (innhold for _, innhold in kortene)
         assert "de siste 40 børsdagene" in trend and f"Mer enn 3{NB}% over snittet gir +1" in trend
         assert "de siste 15 børsdagene" in bevegelse
-        assert "de siste 25 børsdagene" in interesse and "Mer enn 2,5 × medianen" in interesse
+        # Story 8.42 (spørsmål 26, gruppens svar 11.12 kl. 11:20): kortene etter ordlista.
+        assert "de siste 25 børsdagene" in interesse and "Mer enn 2,5 ganger det vanlige" in interesse
 
     def test_endringen_uten_farge_naar_den_vises_som_null_og_strek_uten_dagen_foer(self, klient, monkeypatch):
         """Gjennomgangen 15.10 (VG3): en endring som vises som 0,00 % har
@@ -3301,6 +3336,31 @@ def _punktene(html: str, klasse: str) -> list[tuple[float, float]]:
     return [tuple(float(t) for t in par.split(",")) for par in treff.group(1).split()]
 
 
+# Ordene vakten under grafen ser etter (NFR-06). Gruppens svar 11.12 kl. 11:20,
+# steg 2: «bør» som eget ord, så «børsdagene» ikke stoppes.
+RAADSORD_VED_GRAFEN = (r"kjøp", r"selg", r"\bbør\b")
+
+
+def raadsord_ved_grafen(tekst: str) -> list[str]:
+    """Mønstrene fra RAADSORD_VED_GRAFEN som treffer teksten."""
+    return [ord_ for ord_ in RAADSORD_VED_GRAFEN if re.search(ord_, tekst, re.IGNORECASE)]
+
+
+class TestVaktenVedGrafen:
+    """Story 8.42, gruppens svar 11.12 kl. 11:20, steg 2: «bør» skal treffe som
+    eget ord, ikke inne i «børsdagene», og vakten stopper fortsatt et råd."""
+
+    def test_boersdagene_er_ikke_et_raad(self):
+        """Ville feilet med «bør» som del av et ord, som før 11.12."""
+        assert raadsord_ved_grafen("Den mørke streken er vanlig volum de 20 børsdagene før.") == []
+        assert raadsord_ved_grafen("Børsdagene før") == []
+
+    @pytest.mark.parametrize("raad", ["Du bør handle nå.", "bør handle", "Bør du vente?", "Det bør."])
+    def test_et_raad_stoppes_fortsatt(self, raad):
+        """Ville feilet hvis vakten sluttet å se «bør» som eget ord."""
+        assert raadsord_ved_grafen(raad)
+
+
 class TestIndekslinjaPaaAksjesiden:
     """Story 2.9c: hovedindeksen som stiplet linje i kursgrafen. Kontrollen
     under storyen i epics.md, på siden. Mutantene står i spesifikasjonen 2.9c."""
@@ -3339,22 +3399,21 @@ class TestIndekslinjaPaaAksjesiden:
         html = klient.get("/aksje/EQNR").data.decode("utf-8")
         start = _boersdager_til(FREDAG_09_10, 61)[0].strftime("%d.%m")
         tekst = _synlig(html.split("<figcaption>", 1)[1].split("</figcaption>", 1)[0])
-        assert f"Den stiplede linja er hovedindeksen OSEBX, regnet om så den starter på aksjens kurs {start}." in tekst
+        # Story 8.42, tillegg D (gruppens svar 11.12 kl. 17:45): raden for
+        # indeksen i «Mer om grafen», med symbolet og startdagen for
+        # skjermleser, og linja øverst om kursen.
         assert (
-            "Ligger aksjens linje over den stiplede, har aksjen gått bedre enn indeksen fra startdagen til den dagen."
-            in tekst
+            # Gjennomgangen 11.12 av 8.42 (T2, spørsmål 39): fra første dag i grafen (FR-202).
+            "Hovedindeksen, regnet om så den starter på aksjens kurs den første dagen i grafen. "
+            "Over den stiplede = bedre enn indeksen." in tekst
         )
+        assert f"Indeksen er OSEBX, og den starter på aksjens kurs {start}." in tekst
         # Gjennomgangen (BH3, VG7): tre linjer, ikke «Begge linjene».
         assert "Begge linjene" not in tekst
-        # Story 8.20a (del J): «kursen justert for utbytte», som grafen.
-        assert (
-            "Kursen og snittet er tegnet på kursen justert for utbytte, og indeksen er regnet om til samme skala."
-            in tekst
-        )
+        assert "Kursen og snittet bruker den samme kursen, justert for utbytte og splitt." in tekst
         etikett = re.search(r'<svg class="graf"[^>]*aria-label="([^"]*)"', html).group(1)
         assert f"Den stiplede er hovedindeksen OSEBX, regnet om så den starter på aksjens kurs {start}" in etikett
-        for ord_ in ("kjøp", "selg", "bør"):
-            assert ord_ not in tekst.lower() and ord_ not in etikett.lower(), ord_
+        assert raadsord_ved_grafen(tekst) == [] and raadsord_ved_grafen(etikett) == []
 
     def test_uten_indeks_ingen_linje_og_grafen_sier_det(self, klient):
         """Ville feilet hvis en linje ble tegnet uten indeks (mutant C3)."""
@@ -3419,6 +3478,10 @@ class TestIndekslinjaPaaAksjesiden:
         indeks, kurs = _punktene(html, "indekslinje"), _punktene(html, "kurslinje")
         assert len(indeks) == 60 and indeks[0] == kurs[1]
         assert f"starter på aksjens kurs {dager[1].strftime('%d.%m')}." in _synlig(html)
+        # Gjennomgangen 11.12 av 8.42 (T2, spørsmål 39): raden sier dagen indeksen
+        # starter, ikke «den første dagen i grafen», når indeksen mangler den.
+        assert f"starter på aksjens kurs {dager[1].strftime('%d.%m')}. Over den stiplede" in _synlig(html)
+        assert "den første dagen i grafen" not in _synlig(html)
 
     def test_indeksen_som_slutter_foer_aksjen_sier_det(self, klient):
         """Gjennomgangen (BH9, ECH5): indeksen mangler de to siste dagene.
@@ -3500,7 +3563,8 @@ class TestIndekslinjaPaaAksjesiden:
         finally:
             tilkobling.close()
         tekst = _synlig(klient.get("/aksje/EQNR").data.decode("utf-8"))
-        assert "hovedindeksen OSEBX" in tekst and "hovedindeksen OBX" not in tekst
+        # Story 8.42, tillegg D (gruppens svar 11.12 kl. 17:45): «Mer om grafen» i rader.
+        assert "Indeksen er OSEBX" in tekst and "Indeksen er OBX" not in tekst
 
 
 class TestStipletBareForIndeksenPaaForsiden:
@@ -3560,7 +3624,8 @@ def _valgt(html: str) -> list[str]:
 
 def _foerste_og_siste_dag(html: str) -> str:
     # Story 8.23 (tillegg 2): datoene står først bak «Mer om grafen».
-    return re.search(r"<summary>Mer om grafen</summary><p>\s*(\S+ til \S+)\.", html).group(1)
+    # Story 8.42, tillegg D (gruppens svar 11.12 kl. 17:45): «Mer om grafen» i rader.
+    return re.search(r'<p class="grafrad-topp">Grafen viser (\S+ til \S+)\.', html).group(1)
 
 
 def _dagen(html: str) -> str:
@@ -3659,7 +3724,8 @@ class TestPeriodeneIKursgrafen:
         html = klient.get("/aksje/EQNR?periode=velg&dag=2026-10-01").data.decode("utf-8")
         # Story 8.16b: dagen står i kortene, ikke i en linje over grafen.
         toppen = _toppen(html)
-        assert "Oslo Børs · 01.10" in toppen and "Ingen vurdering for 01.10: ikke vurdert." in toppen
+        # Story 8.42, tillegg B (gruppens svar 11.12 kl. 17:33): kildelinja har ukedagen.
+        assert "Oslo Børs · torsdag 01.10" in toppen and "Ingen vurdering for 01.10: ikke vurdert." in toppen
         assert '<p class="dagen">' not in html
         # Story 8.20a (del B): dagen står i feltet, og knappen heter «Vis dagen».
         assert _valgt(html) == ["Vis dagen"] and 'required value="2026-10-01"' in html
@@ -3866,7 +3932,8 @@ class TestStory816bDagenPaaHeleSiden:
         siste = _hele_aaret()[-1]
         html = klient.get("/aksje/EQNR?periode=velg&dag=2026-10-01").data.decode("utf-8")
         toppen = _toppen(html)
-        assert "Equinor skilte seg ut torsdag Oslo Børs · 01.10" in toppen
+        # Story 8.42, tillegg B (gruppens svar 11.12 kl. 17:33): kildelinja har ukedagen.
+        assert "Equinor skilte seg ut torsdag Oslo Børs · torsdag 01.10" in toppen
         assert f"Sluttkurs ? {tall(rad.slutt, 'kurs')} NOK" in toppen
         assert tall(siste.slutt, "kurs") not in toppen
         # Story 8.2b, b (U31): med datoene.
@@ -3875,8 +3942,10 @@ class TestStory816bDagenPaaHeleSiden:
         assert "Hvorfor signalet ble 3" in toppen
         # Gruppens svar 04.11 kl. 09:58: «?» ved «Ga» i alle tre kortene.
         # Story 8.20a (del E): «?» står ved navnet, ikke ved «Ga».
-        assert "Sjekk 2 Ga -1 negativ" in toppen and "+12,3 % mot 50-dagers snitt" in toppen
-        assert "volum 7,00 × medianen" in toppen
+        # Story 8.42 (spørsmål 26, gruppens svar 11.12 kl. 11:20): kortene etter ordlista.
+        # Gjennomgangen 11.12 av 8.42 (L8, AKF13): bokstaven er brikken med verdien.
+        assert "B -1 Ga -1 negativ" in toppen and "+12,3 % mot 50-dagers snitt" in toppen
+        assert "volum 7,00 ganger det vanlige" in toppen
         assert "skilte seg ut fredag" not in toppen and "Positiv" not in toppen
 
     @pytest.mark.parametrize(
@@ -3896,7 +3965,8 @@ class TestStory816bDagenPaaHeleSiden:
         toppen = _toppen(klient.get(f"/aksje/EQNR?dag={dag}").data.decode("utf-8"))
         assert ventet in toppen
         assert "Signalstyrke ? – Retning ? – Ukjent" in toppen
-        assert "Hvorfor signalet ble ukjent" in toppen and "Sjekk 1" not in toppen
+        # Story 8.42 (spørsmål 26, gruppens svar 11.12 kl. 11:20): kortene etter ordlista.
+        assert "Hvorfor signalet ble ukjent" in toppen and "Målt mot" not in toppen
         # Story 8.26 (tillegg 20): stegene i omvisningen står i data-steg på alle sidene.
         assert "kort fortalt" not in re.sub(r' data-steg="[^"]*"', "", toppen)
 
@@ -3907,8 +3977,9 @@ class TestStory816bDagenPaaHeleSiden:
         toppen = _toppen(klient.get("/aksje/EQNR?dag=2026-10-03").data.decode("utf-8"))
         # Story 8.2b, c (U62): innledningen sto mellom datoen og kortene.
         # Story 8.26 (tillegg 1): den er borte, så kortene kommer rett etter.
-        assert "Oslo Børs · 03.10 Siden viser " not in toppen and "Oslo Børs · 03.10" in toppen
-        assert "Oslo Børs · 03.10 Sluttkurs ? – Endring ? – Signalstyrke ? –" in toppen
+        # Story 8.42, tillegg B (gruppens svar 11.12 kl. 17:33): kildelinja har ukedagen.
+        assert "Oslo Børs · lørdag 03.10 Siden viser " not in toppen and "Oslo Børs · lørdag 03.10" in toppen
+        assert "Oslo Børs · lørdag 03.10 Sluttkurs ? – Endring ? – Signalstyrke ? –" in toppen
         assert "NOK" not in toppen
 
     def test_merket_og_lenken_tilbake(self, klient):
@@ -3916,6 +3987,11 @@ class TestStory816bDagenPaaHeleSiden:
         siste børsdag, eller med merket på siden for siste børsdag."""
         self._aksjen()
         html = klient.get("/aksje/EQNR?dag=2026-10-01").data.decode("utf-8")
+        # Story 8.42 (AK5, spørsmål 5, gruppens svar 10.12 kl. 20:05): basen har
+        # signal bare fra 09.10, så linja om grensen bakover står i merket. Den
+        # prøves i test_dag_for_dag_8_42.py og tas ut her.
+        assert '<span class="grensen-bakover">Signalet regnes fra 09.10.' in html
+        html = re.sub(r' <span class="grensen-bakover">.*?</span>', "", html, flags=re.DOTALL)
         merket = (
             '<p class="tidligere-dag" role="note">Siden viser torsdag 01.10, ikke siste børsdag. '
             '<a href="/aksje/EQNR">Tilbake til siste børsdag</a></p>'
@@ -3923,7 +3999,7 @@ class TestStory816bDagenPaaHeleSiden:
         assert merket in html
         assert html.index(merket) < html.index('<div class="sammendrag">')
         tilbake = klient.get("/aksje/EQNR").data.decode("utf-8")
-        assert 'class="tidligere-dag"' not in tilbake and "Oslo Børs · 09.10" in _toppen(tilbake)
+        assert 'class="tidligere-dag"' not in tilbake and "Oslo Børs · fredag 09.10" in _toppen(tilbake)
         # Siste børsdag valgt med «Velg dag» er ikke en tidligere dag.
         siste = klient.get("/aksje/EQNR?dag=2026-10-09").data.decode("utf-8")
         assert 'class="tidligere-dag"' not in siste
@@ -3946,7 +4022,8 @@ class TestStory816bDagenPaaHeleSiden:
         self._lagret_for_01_10()
         html = klient.get(f"/aksje/EQNR{spoerring}").data.decode("utf-8")
         toppen = _toppen(html)
-        assert "skilte seg ut fredag Oslo Børs · 09.10" in toppen
+        # Story 8.42, tillegg B (gruppens svar 11.12 kl. 17:33): kildelinja har ukedagen.
+        assert "skilte seg ut fredag Oslo Børs · fredag 09.10" in toppen
         assert "Signalstyrke ? 3 av 3" not in toppen
         assert 'class="tidligere-dag"' not in html
 

@@ -2,7 +2,7 @@
 title: "Designregler"
 status: aktiv
 created: 2026-10-01
-updated: 2026-12-11T13:01
+updated: 2026-12-11T16:29
 ---
 
 # Designregler
@@ -39,6 +39,7 @@ Regler for hvordan alle skjermbildene ser ut. Kravene står i `prd.md` og `epics
 - Den første knappen heter «I går» når siste børsdag i dataene var i går, og «I dag» når den er fra i dag. Ellers står ukedagen, for eksempel «Fredag» på en mandag. Knappen er valgt når siden åpnes. Unntaket er kursgrafen, som åpner med 6 mnd (FR-201).
 - «Velg dag» åpner en kalender, og dagen som er valgt, står på knappen. Signalet den dagen vises bare når vurderingen er lagret, ellers «– ikke lagret» (NFR-08).
   *Rettet 2026-11-07 (story 8.20a, gruppens svar 06.11 kl. 22:24, 23:23, 23:30, 23:34 og 23:42, og 07.11 kl. 10:33):* datoen står i feltet, ikke på knappen. Feltet viser siste børsdag ved den første knappen og dagen som er valgt, og er tomt i en periode. Datoen står etter periodeknappene på samme linje, og er linja for smal, står den med pilene og «Vis dagen» på egen linje til venstre. Pilene for forrige og neste børsdag står bare når feltet viser en dag, og er grå ved første og siste dag feltet godtar. På aksjesiden står datovelgeren bare ved grafen (spørsmål 6).
+  *Endret 2026-12-10 (story 8.42, del 1 kl. 19:15 og gruppens svar 10.12 kl. 20:05, spørsmål 8):* en dag valgt i kalenderen i feltet vises med en gang, på alle fire sidene. Skrevet med tastaturet vises dagen ved Enter eller «Vis dagen», som står, og uten skript virker «Vis dagen» som før. Er dagen før første dag med signal, står linja om grensen bakover under periodevalget, og på aksjesiden i linja øverst (spørsmål 5).
   *Rettet 2026-10-03 (story 2.2b, Marians beslutning kl. 22:30):* en dag uten rad viser «– ikke vurdert», samme tekst som oversikten og aksjedetaljen. Har raden en grunn, står grunnen i stedet.
   *Presisert 2026-10-04 (gjennomgangen av 2.2b):* «ikke vurdert» gjelder en børsdag uten rad. En dag som ikke er børsdag, viser «– ikke børsdag», så de to tilstandene i FR-409 ikke slås sammen.
 - Startdagen for periodene følger én skriftlig regel, lik for alle, som skrives og testes før et periodevalg bygges (NFR-08).
@@ -98,6 +99,8 @@ Regler for hvordan alle skjermbildene ser ut. Kravene står i `prd.md` og `epics
 *Lagt til 2026-12-10 (story 8.38, AK4, spørsmål 14, AKF7 i gjennomgangen):* overskriftene i Børsometer, «Mål mot børsen» og «Slik leser du børsometeret», har samme stil som «Slik leser du signalet» på oversikten: IBM Plex Sans, 12,5 px, halvfet, store bokstaver og `--dempet`.
 
 ## 4. Ordliste – samme ord på alle sidene (01.10)
+
+*Lagt til 2026-12-10 (story 8.42, gruppens svar 10.12 kl. 20:05, spørsmål 1):* ordlista som gjelder nå, står i [`docs/ordlista.md`](../../docs/ordlista.md), med ordet, hva det betyr, merket og ordene som ikke brukes. Lista under står som historikk fra 01.10, og der de to spriker, gjelder `docs/ordlista.md`. `tests/test_ordlista_8_42.py` leser «Ikke bruk» derfra.
 
 *Ført 2026-10-13 ordrett fra designtavla i Claude, versjon 1791623938-3408, med «-» for «•». Ordlista er ikke kontrollert mot koden og PRD-en etter 02.10. Det gjør den samlede endringen (samlelista punkt 8 og 10) før noe herfra brukes i appen.*
 

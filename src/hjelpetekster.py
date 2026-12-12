@@ -22,6 +22,7 @@ skjevhet, og retningen forklares med +1 og -1 (FR-704, rettet 13.10).
 import re
 from dataclasses import dataclass, field, replace
 
+import valg
 from demo import SLUTTDATO
 from markedsoversikt import (
     RETNINGSVISNING,
@@ -319,8 +320,9 @@ def hjelpetekster(p: Parametre = STANDARD) -> dict[str, Hjelpetekst]:
             # Story 8.15b (gjennomgangen, ECH2): «?» står ved en lenke som
             # sorterer, så teksten sier hva hvert klikk gjør.
             # Story 8.3: stjernen foran navnet, i samme celle.
-            "Klikk på et selskapsnavn i tabellen for å se sjekkene, tallene bak og kursgrafen. "
-            "Klikk på «Selskap» for å sortere A til Å, og en gang til for Å til A. "
+            # Story 8.42 (O1, O2, gruppens svar 10.12 kl. 20:05): «Trykk», som ordlista.
+            "Trykk på et selskapsnavn i tabellen for å se sjekkene, tallene bak og kursgrafen. "
+            "Trykk på «Selskap» for å sortere A til Å, og en gang til for Å til A. "
             "Stjernen foran navnet legger aksjen i Min liste, og et nytt trykk tar den ut.",
             (
                 (INDEX_MAL, '<a href="{{ aksjelenke(rad.aksje.symbol) }}">'),
@@ -338,10 +340,11 @@ def hjelpetekster(p: Parametre = STANDARD) -> dict[str, Hjelpetekst]:
         # Gjennomgangen 11.12 (T6 og BL8): «når den kan», fordi overskriften er
         # «Børsometer» uten en bransje som telles, og «som». «samlet» og «og»
         # er tatt ut, og «ruta» står for «en rute», så vinduet holder 60 ord.
+        # Story 8.42 (O1, gruppens svar 10.12 kl. 20:05): «Trykk», som ordlista.
         "boersometeret": Hjelpetekst(
             "Børsometer:",
             "én rute per aksje etter bransje; overskriften sier hvilke bransjer som steg og falt mest, når "
-            "den kan. Fargen er endringen, i fem trinn. Klikk på ruta for å se aksjen.",
+            "den kan. Fargen er endringen, i fem trinn. Trykk på ruta for å se aksjen.",
             (
                 (PRD, "#### FR-106 — Børsometeret"),
                 (BOERSOMETER, "def fargetrinn("),
@@ -379,9 +382,10 @@ def hjelpetekster(p: Parametre = STANDARD) -> dict[str, Hjelpetekst]:
             "Endring:",
             # Story 8.38 (AK56, spørsmål 41): samme ord som «endring», fordi begge
             # regnes av endring_i_prosent fra raden før i serien.
-            "endringen i sluttkursen fra forrige dag med kurs, eller for perioden du har valgt, justert for utbytte. "
-            "Snitt i raden for bransjen er gjennomsnittet av endringen for aksjene i bransjen som har kurs, "
-            "uten vekt.",
+            "endringen i sluttkursen fra forrige dag med kurs, eller for perioden du har valgt, justert for utbytte og splitt. "
+            # Story 8.42 (O5, gruppens svar 10.12 kl. 20:05): «teller like mye», som ordlista.
+            "Snitt i raden for bransjen er snittet av endringen for aksjene i bransjen som har kurs, "
+            "og de teller like mye.",
             (
                 (BOERSOMETER, "def snitt("),
                 (BOERSOMETER, "endringer = [r.endring for r in ruter if r.endring is not None]"),
@@ -389,7 +393,7 @@ def hjelpetekster(p: Parametre = STANDARD) -> dict[str, Hjelpetekst]:
         ),
         "boersometer_volum": Hjelpetekst(
             "Volum mot vanlig:",
-            f"dagens volum delt på medianen for de {p.volum_vindu} børsdagene før. Lavt er under 1, vanlig fra 1 "
+            f"dagens volum mot det vanlige de {p.volum_vindu} børsdagene før. Lavt er under 1, vanlig fra 1 "
             f"til og med {faktor}, og høyt over {faktor}, som gir utslag på interesse.",
             (
                 (BOERSOMETER, "def stoerrelse("),
@@ -405,8 +409,9 @@ def hjelpetekster(p: Parametre = STANDARD) -> dict[str, Hjelpetekst]:
             # Story 8.2b, a (U26): kortere, og søylene i et eget vindu.
             # Gjennomgangen av 8.2b (VG2): «med kurs samme dag» står igjen.
             "verdien den dagen tabellen viser, og endringen i prosent fra "
-            "børsdagen før. «Gikk bedre» teller aksjene med kurs samme dag og "
-            "større endring enn indeksen, slik tallene vises, og lik teller ikke.",
+            # Story 8.42 (O7, gruppens svar 10.12 kl. 20:05): regelen i FR-104 står, med enklere ord.
+            "børsdagen før. «Gikk bedre» teller aksjene med kurs samme dag som "
+            "steg mer eller falt mindre enn indeksen, med tallene slik de står. Lik teller ikke.",
             (
                 (PRD, "#### FR-104 — Hovedindeksen i markedsoversikten"),
                 (PRD, "«Bedre» avgjøres på endringen slik den vises, og lik er ikke bedre."),
@@ -470,10 +475,11 @@ def hjelpetekster(p: Parametre = STANDARD) -> dict[str, Hjelpetekst]:
             # Story 8.20a (del E): hoeyst 60 ord. Pilene staar ved maaneden.
             # Story 8.26 (tillegg 18, ønsket 11.11 kl. 22:09): høyst 50 ord, én ting per setning.
             # Story 2.17 (gruppens svar 14.11 kl. 05:41-05:49): dagene i ettertid.
-            "det appen skrev hver børsdag, aldri regnet på nytt, og «i ettertid» er regnet senere. "
+            # Story 8.42 (O4, gruppens svar 10.12 kl. 20:05): «i ettertid» med ordene fra forklaringen over kalenderen.
+            "det appen skrev hver børsdag, aldri regnet på nytt; «i ettertid» er regnet senere fra kursene. "
             f"Uka og måneden teller dagene med signalstyrke {terskel} eller mer, og "
             f"⟦{ANTALL_SJEKKER} av {ANTALL_SJEKKER}⟧ har ring. "
-            "Klikk på en dag med kurs for å se hele siden for den dagen.",
+            "Trykk på en dag med kurs for å se hele siden for den dagen.",
             (
                 (AKSJE_MAL, "Signalet dag for dag"),
                 (HISTORIKK, "Signalet regnes aldri her"),
@@ -487,8 +493,10 @@ def hjelpetekster(p: Parametre = STANDARD) -> dict[str, Hjelpetekst]:
             "Endring:",
             # Story 8.2b, b (U31): datoene står alltid på aksjesiden.
             # Story 8.20a (del J): «kursen justert for utbytte», som grafen.
+            # Story 8.42 (spørsmål 35, gruppens svar 11.12 kl. 20:20): «og splitt»
+            # her og i de andre tekstene, som «Mer om grafen».
             "endringen i prosent fra forrige dag med kurs, regnet på "
-            "kursen justert for utbytte. På aksjesiden står de to dagene ved "
+            "kursen justert for utbytte og splitt. På aksjesiden står de to dagene ved "
             "endringen, med ukedag og dato.",
             (
                 (PRD, "| Endring | Endring i prosent, regnet på "),
@@ -497,16 +505,23 @@ def hjelpetekster(p: Parametre = STANDARD) -> dict[str, Hjelpetekst]:
             ),
         ),
         # Story 8.20a (del J, spoersmaal 10 i 8.20): tittelen som i grafen.
+        # Story 8.42, tillegg C og D: navnet i grafen er «Kurs (justert)», og
+        # «Mer om grafen» sier «justert for utbytte og splitt» (spørsmål 35).
         "utbyttejustert": Hjelpetekst(
-            "Kurs justert for utbytte:",
+            "Kurs (justert):",
             # Story 8.26 (tillegg 18): EODHD, ikke «kilden».
-            "EODHD regner kursen om bakover ved hvert nytt utbytte, så et "
-            "ordinært utbytte ikke ser ut som et kursfall. Endringen, de "
-            f"{ANTALL_SJEKKER} sjekkene og kursgrafen bruker den.",
+            # Gjennomgangen 11.12 (L4, BL4): utbytte og splitt, som navnet på
+            # linja. «de 3» er tatt ut, så vinduet ved «Endring» holder 60 ord
+            # (test_aksjesiden_8_20a.py).
+            "EODHD regner kursen om bakover ved hvert nytt utbytte og hver splitt, så et "
+            "ordinært utbytte ikke ser ut som et kursfall. Endringen, sjekkene og "
+            "kursgrafen bruker den.",
             (
                 (PRD, "#### FR-701"),
                 (SIGNALBEREGNING, "Kildens justerte kurs regnes om bakover ved hvert nytt"),
-                (AKSJE_MAL, "Begge linjene er tegnet på kursen justert for utbytte"),
+                # Gjennomgangen 11.12 (T2, spørsmål 39): setningen om samme
+                # justerte kurs for kursen og snittet (FR-202), igjen.
+                (AKSJE_MAL, "Kursen og snittet bruker den samme kursen, justert for utbytte og splitt."),
             ),
         ),
         # Story 8.38 (AK17, AK23, del 2, spørsmål 16): ett vindu ved «Oppdatert»
@@ -638,8 +653,8 @@ def hjelpetekster(p: Parametre = STANDARD) -> dict[str, Hjelpetekst]:
             "",
             # Story 8.26 (tillegg 2): også en aksje uten kurser.
             f"⟦{UKJENT_RETNING.tekst}⟧ det finnes ingen vurdering for dagen, eller aksjen har ingen kurser ennå eller venter på hentingen, og grunnen står under "
-            f"signalstyrken. Det er ikke en femte retning: «{INGEN}» betyr at "
-            f"sjekkene ble regnet uten at noen slo ut.",
+            # Story 8.42 (O8, gruppens svar 10.12 kl. 20:05): uten «femte retning», som ordlista.
+            f"signalstyrken. «{INGEN}» betyr at sjekkene ble regnet, men ingen slo ut.",
             ((PRD, "«Ukjent» er ikke en femte retning i FR-704"), (MARKEDSOVERSIKT, "UKJENT_RETNING")),
         ),
         # Story 8.20a (del E): vinduet for retningen paa aksjesiden, med
@@ -684,7 +699,7 @@ def hjelpetekster(p: Parametre = STANDARD) -> dict[str, Hjelpetekst]:
         "trend": Hjelpetekst(
             "Trend:",
             # Story 8.20a (del J): «kursen justert for utbytte».
-            f"ligger kursen justert for utbytte mer enn {sone} over eller under snittet av de siste {ma} børsdagene?",
+            f"ligger kursen justert for utbytte og splitt mer enn {sone} over eller under snittet av de siste {ma} børsdagene?",
             ((PRD, "#### FR-701"), (PRD, "#### FR-702"), (SIGNALBEREGNING, "def trend(")),
         ),
         # Story 8.38 (AK25): én rad per verdi, med brikken fra tabellen.
@@ -694,7 +709,9 @@ def hjelpetekster(p: Parametre = STANDARD) -> dict[str, Hjelpetekst]:
         "bevegelse": Hjelpetekst(
             "Bevegelse:",
             f"endringen fra børsdagen før, mot de vanlige svingningene de "
-            f"{volatilitet} børsdagene før. Slår ut over 1 standardavvik. Måles mot hvor mye akkurat denne "
+            # Story 8.42 (O9, gruppens svar 10.12 kl. 20:05): grensen står i docs/hjelp.md.
+            f"{volatilitet} børsdagene før. Slår ut når endringen er større enn aksjen vanligvis svinger. "
+            "Måles mot hvor mye akkurat denne "
             f"aksjen pleier å svinge.",
             (
                 (PRD, "#### FR-701"),
@@ -703,13 +720,14 @@ def hjelpetekster(p: Parametre = STANDARD) -> dict[str, Hjelpetekst]:
             ),
         ),
         "bevegelse_pluss": Hjelpetekst("", "⟦B +1⟧ slo ut, og kursen steg", ((SIGNALBEREGNING, "def bevegelse("),)),
-        "bevegelse_null": Hjelpetekst("", "⟦B 0⟧ innenfor 1 standardavvik", ((SIGNALBEREGNING, "def bevegelse("),)),
+        "bevegelse_null": Hjelpetekst("", "⟦B 0⟧ innenfor det vanlige", ((SIGNALBEREGNING, "def bevegelse("),)),
         "bevegelse_minus": Hjelpetekst("", "⟦B -1⟧ slo ut, og kursen falt", ((SIGNALBEREGNING, "def bevegelse("),)),
         "interesse": Hjelpetekst(
             "Interesse:",
-            f"volumet mot medianvolumet de {volum} børsdagene før. Slår ut over "
-            f"{faktor} ganger medianen. Volum har ingen retning i seg selv, så "
-            f"fortegnet følger dagens kursendring.",
+            # Story 8.42 (O11, gruppens svar 10.12 kl. 20:05): «det vanlige», som «Mørk strek: vanlig volum» i steg 15.
+            f"volumet mot det vanlige de {volum} børsdagene før. Slår ut over "
+            f"{faktor} ganger det vanlige. Volum har ingen retning i seg selv, så "
+            f"⟦+1⟧ eller ⟦-1⟧ følger dagens kursendring.",
             ((PRD, "#### FR-701"), (SIGNALBEREGNING, "def interesse(")),
         ),
         "interesse_pluss": Hjelpetekst("", "⟦I +1⟧ slo ut en dag kursen steg", ((SIGNALBEREGNING, "def interesse("),)),
@@ -725,7 +743,7 @@ def hjelpetekster(p: Parametre = STANDARD) -> dict[str, Hjelpetekst]:
             "Hvorfor signalet ble:",
             f"{ANTALL_SJEKKER} sjekker, hver på sin del av dataene: kursnivå, endring og volum. "
             "«Ga» er det sjekken ga: ⟦+1⟧, ⟦0⟧ eller ⟦-1⟧, og «Målt mot» er tallet sjekken ble avgjort av, "
-            "med prikken mot feltet der sjekken gir 0. Summen teller sjekkene som slo ut, uten vekting.",
+            "med prikken mot feltet der sjekken gir 0. Sjekkene som slo ut, teller like mye i summen.",
             (
                 (BEGRUNNELSER, "### Hvorfor akkurat disse tre sjekkene (FR-701)"),
                 (PRD, "#### FR-706"),
@@ -755,27 +773,30 @@ def hjelpetekster(p: Parametre = STANDARD) -> dict[str, Hjelpetekst]:
         # Story 8.39 (spørsmål 14): vinduet ved grafen har 60 ord med streken
         # og perioden før de grå merkene nevnes, så setningen om T, B og I står
         # bare i docs/hjelp.md, «Hva er båndet og søylene i kursgrafen?».
+        # Story 8.42 (spørsmål 35): med «og splitt» ble vinduet 62 ord, så
+        # «og» og «av» er tatt ut, og snittet heter som i raden for trenden.
         "grafen": Hjelpetekst(
             "Kursutvikling:",
-            f"den tykke linja er kursen justert for utbytte, og den tynne snittet av de siste {ma} "
+            f"den tykke linja er kursen justert for utbytte og splitt, den tynne snittet de siste {ma} "
             "børsdagene, som trenden måler mot.",
             (
-                (AKSJE_MAL, '"Kurs (justert for utbytte)"'),
+                (AKSJE_MAL, '"Kurs (justert)"'),
                 (AKSJEDETALJ, "glidende_snitt(kurser, p.ma_vindu)"),
             ),
         ),
         "grafen_uten_snitt": Hjelpetekst(
             "Kursutvikling:",
-            "den tykke linja er kursen justert for utbytte.",
-            ((AKSJE_MAL, '"Kurs (justert for utbytte)"'),),
+            "den tykke linja er kursen justert for utbytte og splitt.",
+            ((AKSJE_MAL, '"Kurs (justert)"'),),
         ),
         # Story 8.17a: periodevalget i oversikten, med søylene og linja.
         "perioden_oversikten": Hjelpetekst(
             "Periodene:",
             # Story 8.26 (tillegg 18, ønsket 11.11 kl. 22:09): høyst 50 ord, én ting per setning.
             "den første knappen viser siste børsdag, og de andre endringen fra den første kursen i "
-            "perioden til siste børsdag. «Vis dagen» viser en dag du velger, med signalet som er lagret "
-            "for den. Søylene følger samme periode eller dag.",
+            # Story 8.42 (AK7): en dag valgt i datofeltet vises med en gang.
+            "perioden til siste børsdag. En dag du velger i datofeltet, vises med en gang, med signalet "
+            "som er lagret for den. Søylene følger samme periode eller dag.",
             (
                 (PERIODER, "def startdag("),
                 (PERIODER, "def foerste_kursdag("),
@@ -805,9 +826,10 @@ def hjelpetekster(p: Parametre = STANDARD) -> dict[str, Hjelpetekst]:
             # Story 8.20b (U95): teksten fra utkastet i spesifikasjonen for 8.20.
             # Gjennomgangen (BH16): hvor perioden slutter, og at snittet følger den.
             # Story 8.26 (tillegg 18, ønsket 11.11 kl. 22:09): høyst 50 ord, én ting per setning.
+            # Story 8.42 (AK7): en dag valgt i datofeltet vises med en gang.
             "den første knappen viser siste børsdag, de andre endringen i perioden, i fargen og "
-            "snittet, og «Vis dagen» en dag du velger. Ved en periode er rutene like store. "
-            "Rammen er signalet siste børsdag.",
+            "snittet, og en dag i feltet vises med en gang. Ved en periode er rutene "
+            "like store. Rammen er signalet siste børsdag.",
             (
                 (BOERSOMETER, "def vekt("),
                 (MARKEDSOVERSIKT, "def periodeendring("),
@@ -823,7 +845,8 @@ def hjelpetekster(p: Parametre = STANDARD) -> dict[str, Hjelpetekst]:
             "",
             # Gjennomgangen av 8.20a (ECH5): streken staar for seg. At en dag viser
             # signalet som er lagret for den, staar i docs/hjelp.md (BH1).
-            "Knappene velger hvor langt tilbake grafen går, og datoen med «Vis dagen» viser hele siden for en dag.",
+            # Story 8.42 (AK7): en dag i datofeltet viser hele siden med en gang.
+            "Knappene velger hvor langt tilbake grafen går, og en dag i datofeltet viser hele siden med en gang.",
             (
                 (PERIODER, "def startdag("),
                 (PERIODE_MAL, 'class="periodevalg"'),
@@ -916,9 +939,12 @@ def hjelpetekster(p: Parametre = STANDARD) -> dict[str, Hjelpetekst]:
         "dine_egne_aksjer": Hjelpetekst(
             "",
             # Story 8.26 (tillegg 18, ønsket 11.11 kl. 22:09): høyst 50 ord, én ting per setning.
-            "Appen følger opptil 18 aksjer. «Følg» gir stjerne og merket «Egen», og aksjen hentes ved "
-            "neste henting om kvelden og bruker da 1 kall om dagen. Signalet er målt på aksjer som omsettes "
-            "for over 32 MNOK om dagen, og andre merkes «Utenfor målingen».",
+            # Story 8.42 (O16, spørsmål 16, gruppens svar 10.12 kl. 20:05): setningen fra svaret 10.12
+            # kl. 15:36, og taket og grensen fra valg.py.
+            f"Appen følger opptil {valg.TAK} aksjer. «Følg» gir stjerne og merket «Egen», og aksjen hentes "
+            "ved neste henting om kvelden og bruker da 1 kall om dagen. "
+            f"Under {valg.GRENSE_MNOK:.0f} MNOK om dagen merkes «Utenfor målingen»: "
+            f"{valg.UTENFOR_FORKLART[0].lower()}{valg.UTENFOR_FORKLART[1:]}",
             (
                 (VALG, "TAK = 18"),
                 (VALG, "GRENSE_MNOK = 32.0"),

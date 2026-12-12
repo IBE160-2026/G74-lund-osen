@@ -898,7 +898,8 @@ class TestSvaret10_12:
             "Korte tekster om dagen og om hver aksje, skrevet av en språkmodell ut fra appens tall og sjekket før de "
             "vises. Merket «Laget av KI». Av skjuler alle. Bryteren ved hver tekst er det samme valget."
         )
-        demo = " I demoen er noen skrevet for hånd, og merket slik."
+        # Story 8.42 (spørsmål 43, AK17): i demoen setningen fra DEMO_FOR_HAAND.
+        demo = " I demoen er noen av tekstene skrevet for hånd, og merket slik."
         if versjon == "klient":
             assert f"<p>{tekst}{demo}</p>" in side
         else:

@@ -147,7 +147,9 @@ def test_symbolene_i_slik_leser_er_stoerre_i_samme_felt():
     assert "font-size: 12px" in _regel(".utslagsfelt span")
     assert "font-size: 16px" in _regel(".symbolfelt .pil")
     assert "width: 22px; height: 22px" in _regel(".symbolfelt svg")
-    assert "width: 36px; height: 36px" in _regel(".symbolfelt")
+    # Story 8.42, tillegg A (gruppens svar 11.12 kl. 17:29): alle ikonene er
+    # like store, 48 × 48 px (--ikon), så +1, 0 og -1 i 12 px får plass.
+    assert "width: var(--ikon); height: var(--ikon)" in _regel(".symbolfelt")
 
 
 def test_hovedindeksen_og_soeylene_har_hvert_sitt_vindu(klient):
