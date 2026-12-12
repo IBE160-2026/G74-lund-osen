@@ -977,3 +977,66 @@ class TestAK47DemoordIDenEkte:
         assert ht.hjelpetekster()["bytt_noekkel_docker"].tekst.endswith(
             "Siden har ikke noe felt for nøkkelen, fordi appen aldri viser eller lagrer nøkkelen på siden."
         )
+
+
+# --- AK47S3: de lange innledningene (svaret 12.12 kl. 19:25) ---------------
+
+
+class TestAK47Steg3Innledningene:
+    """AK47 steg 3 (gruppens svar 12.12 kl. 19:25 på S1–S6): kortere
+    innledninger, med ordene gruppen valgte. Det som er tatt ut, står i
+    docs/hjelp.md."""
+
+    @pytest.mark.parametrize(
+        "noekkel, forventet",
+        [
+            (
+                "sjekkene",
+                "Hvorfor signalet ble: 3 sjekker, på kursnivå, endring og volum. «Ga» er +1, 0 eller -1, og "
+                "«Målt mot» er tallet sjekken ble avgjort av. Sjekkene som slo ut, teller like mye i summen.",
+            ),
+            (
+                "sammenlign_med",
+                "Sammenlign siste børsdag med: øverst i hver rad står siste børsdag. Velger du en periode eller "
+                "en dag, står en linje under med sluttkursen den dagen, endringen derfra til siste børsdag og "
+                "signalet som er lagret. 3 av 3 gjelder siste børsdag.",
+            ),
+            (
+                "selskap",
+                "Trykk på et navn for å se sjekkene, tallene bak og kursgrafen. «Selskap» sorterer A til Å, og "
+                "et nytt trykk Å til A. Stjernen legger aksjen i Min liste, og et nytt trykk tar den ut.",
+            ),
+            (
+                "perioden_oversikten",
+                "Periodene: den første knappen viser siste børsdag, og de andre endringen fra første kurs i "
+                "perioden til siste børsdag. En dag du velger i datofeltet, vises med en gang, med signalet som "
+                "er lagret for den. Søylene følger valget.",
+            ),
+            (
+                "boersometer_endring",
+                "Endring: endringen i sluttkursen fra forrige dag med kurs, eller for perioden du har valgt, "
+                "justert for utbytte og splitt. Snitt er snittet for aksjene i bransjen som har kurs, og de "
+                "teller like mye.",
+            ),
+        ],
+    )
+    def test_ordlyden(self, noekkel, forventet):
+        """Ville feilet med den gamle, lengre innledningen."""
+        import hjelpetekster as ht
+
+        t = ht.hjelpetekster()[noekkel]
+        assert f"{t.tittel} {t.ren}".strip() == forventet
+        assert not raadene(t.ren)
+
+    def test_prikken_staar_i_hjelp_md(self):
+        """S1: ville feilet hvis setningen om prikken ikke sto i docs/hjelp.md."""
+        hjelpen = (ROT / "docs" / "hjelp.md").read_text(encoding="utf-8")
+        assert "med prikken mot feltet der sjekken gir 0." in hjelpen
+
+    def test_s6_staar(self):
+        """S6: ville feilet hvis tekstene gruppen lot stå, var endret."""
+        import hjelpetekster as ht
+
+        t = ht.hjelpetekster()
+        assert "aldri kurser, prosenter eller volumer" in t["signalet_forklart"].ren
+        assert t["kallene_lista"].ren.endswith("så «Følg en aksje» kan vise den.")

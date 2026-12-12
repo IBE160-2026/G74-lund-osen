@@ -247,7 +247,8 @@ class TestBoersometeret:
         vindu = html.split('id="hjelp-tabell-volum"', 1)[1][:3000]
         assert "Lavt er under 1, vanlig fra 1 til og med 1,5, og høyt over 1,5" in vindu
         endring = html.split('id="hjelp-tabell-endring"', 1)[1][:3000]
-        assert "snittet av endringen for aksjene i bransjen som har kurs, og de teller like mye" in endring
+        # Story 8.44 (AK47, S5, gruppens svar 12.12 kl. 19:25): kortere.
+        assert "Snitt er snittet for aksjene i bransjen som har kurs, og de teller like mye" in endring
 
     def test_knappen_ser_ut_som_en_knapp(self):
         """Ville feilet hvis «Se tallene som tabell» sto som vanlig tekst."""

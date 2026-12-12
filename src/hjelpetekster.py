@@ -335,9 +335,10 @@ def hjelpetekster(p: Parametre = STANDARD) -> dict[str, Hjelpetekst]:
             # sorterer, så teksten sier hva hvert klikk gjør.
             # Story 8.3: stjernen foran navnet, i samme celle.
             # Story 8.42 (O1, O2, gruppens svar 10.12 kl. 20:05): «Trykk», som ordlista.
-            "Trykk på et selskapsnavn i tabellen for å se sjekkene, tallene bak og kursgrafen. "
-            "Trykk på «Selskap» for å sortere A til Å, og en gang til for Å til A. "
-            "Stjernen foran navnet legger aksjen i Min liste, og et nytt trykk tar den ut.",
+            # Story 8.44 (AK47, steg 3, gruppens svar 12.12 kl. 19:25 på S3): kortere innledning.
+            "Trykk på et navn for å se sjekkene, tallene bak og kursgrafen. "
+            "«Selskap» sorterer A til Å, og et nytt trykk Å til A. "
+            "Stjernen legger aksjen i Min liste, og et nytt trykk tar den ut.",
             (
                 (INDEX_MAL, '<a href="{{ aksjelenke(rad.aksje.symbol) }}">'),
                 (INDEX_MAL, 'class="stjerneknapp'),
@@ -398,8 +399,8 @@ def hjelpetekster(p: Parametre = STANDARD) -> dict[str, Hjelpetekst]:
             # regnes av endring_i_prosent fra raden før i serien.
             "endringen i sluttkursen fra forrige dag med kurs, eller for perioden du har valgt, justert for utbytte og splitt. "
             # Story 8.42 (O5, gruppens svar 10.12 kl. 20:05): «teller like mye», som ordlista.
-            "Snitt i raden for bransjen er snittet av endringen for aksjene i bransjen som har kurs, "
-            "og de teller like mye.",
+            # Story 8.44 (AK47, steg 3, gruppens svar 12.12 kl. 19:25 på S5): kortere innledning.
+            "Snitt er snittet for aksjene i bransjen som har kurs, og de teller like mye.",
             (
                 (BOERSOMETER, "def snitt("),
                 (BOERSOMETER, "endringer = [r.endring for r in ruter if r.endring is not None]"),
@@ -768,9 +769,11 @@ def hjelpetekster(p: Parametre = STANDARD) -> dict[str, Hjelpetekst]:
         # valgt?», med hvorfor det er disse tre sjekkene.
         "sjekkene": Hjelpetekst(
             "Hvorfor signalet ble:",
-            f"{ANTALL_SJEKKER} sjekker, hver på sin del av dataene: kursnivå, endring og volum. "
-            "«Ga» er det sjekken ga: ⟦+1⟧, ⟦0⟧ eller ⟦-1⟧, og «Målt mot» er tallet sjekken ble avgjort av, "
-            "med prikken mot feltet der sjekken gir 0. Sjekkene som slo ut, teller like mye i summen.",
+            # Story 8.44 (AK47, steg 3, gruppens svar 12.12 kl. 19:25 på S1): kortere innledning.
+            # Prikken står i docs/hjelp.md.
+            f"{ANTALL_SJEKKER} sjekker, på kursnivå, endring og volum. "
+            "«Ga» er ⟦+1⟧, ⟦0⟧ eller ⟦-1⟧, og «Målt mot» er tallet sjekken ble avgjort av. "
+            "Sjekkene som slo ut, teller like mye i summen.",
             (
                 (BEGRUNNELSER, "### Hvorfor akkurat disse tre sjekkene (FR-701)"),
                 (PRD, "#### FR-706"),
@@ -820,10 +823,11 @@ def hjelpetekster(p: Parametre = STANDARD) -> dict[str, Hjelpetekst]:
         "perioden_oversikten": Hjelpetekst(
             "Periodene:",
             # Story 8.26 (tillegg 18, ønsket 11.11 kl. 22:09): høyst 50 ord, én ting per setning.
-            "den første knappen viser siste børsdag, og de andre endringen fra den første kursen i "
             # Story 8.42 (AK7): en dag valgt i datofeltet vises med en gang.
-            "perioden til siste børsdag. En dag du velger i datofeltet, vises med en gang, med signalet "
-            "som er lagret for den. Søylene følger samme periode eller dag.",
+            # Story 8.44 (AK47, steg 3, gruppens svar 12.12 kl. 19:25 på S4): kortere innledning.
+            "den første knappen viser siste børsdag, og de andre endringen fra første kurs i perioden til "
+            "siste børsdag. En dag du velger i datofeltet, vises med en gang, med signalet som er lagret "
+            "for den. Søylene følger valget.",
             (
                 (PERIODER, "def startdag("),
                 (PERIODER, "def foerste_kursdag("),
@@ -838,9 +842,10 @@ def hjelpetekster(p: Parametre = STANDARD) -> dict[str, Hjelpetekst]:
         "sammenlign_med": Hjelpetekst(
             "Sammenlign siste børsdag med:",
             # Story 8.26 (tillegg 18, ønsket 11.11 kl. 22:09): høyst 50 ord, én ting per setning.
-            "øverst i hver rad står alltid siste børsdag. Med en periode eller en dag du velger, står "
-            "en linje under hver rad: sluttkursen den dagen, endringen derfra til siste børsdag og "
-            "signalet som er lagret for dagen. ⟦3 av 3⟧ gjelder siste børsdag.",
+            # Story 8.44 (AK47, steg 3, gruppens svar 12.12 kl. 19:25 på S2): kortere innledning.
+            "øverst i hver rad står siste børsdag. Velger du en periode eller en dag, står en linje under "
+            "med sluttkursen den dagen, endringen derfra til siste børsdag og signalet som er lagret. "
+            "⟦3 av 3⟧ gjelder siste børsdag.",
             (
                 (MARKEDSOVERSIKT, "def bygg_sammenligning("),
                 (APP, "def _periodestart("),
