@@ -2,7 +2,7 @@
 title: 'Story 8.44: Funnene i den ekte versjonen 11.12'
 type: 'feature'
 created: '2026-12-11'
-updated: '2026-12-12T13:08'
+updated: '2026-12-12T13:10'
 status: 'draft'
 route: 'dispatch'
 baseline_commit: '749c8778'
@@ -784,7 +784,7 @@ spesifikasjonens, og alle nye tekster står i «Til gruppen før flettingen».
   «Gul strek i kanten: 3 av 3 den dagen.» (aksje.html 548) stemmer med den.
   «Gul strek» med «2 av 3 eller 3 av 3» i «Slik leser du signalet»
   (`src/templates/index.html` 301) gjelder radene i tabellen på oversikten.
-  Det som bygges, avhenger av svaret på spørsmål 26. Testen feiler først og
+  Etter svaret på spørsmål 26 endres ingen tekst og ingen regel. Testen feiler først og
   ser at forklaringen under kalenderen stemmer med regelen som tegner streken,
   i demoen og i den ekte versjonen (en testbase).
 - **AK37 «av dem i ettertid» (beskjeden kl. 13:08, steg 2).** Linja over
@@ -1237,6 +1237,11 @@ regelen 08.12 kl. 21:43. Ingen er høye.
     *Alternativt:* kalenderen tegner streken også ved 2 av 3, og forklaringen
     blir «Gul strek i kanten: 2 av 3 eller 3 av 3 den dagen.». Da teller linja
     over kalenderen færre dager enn strekene viser.
+    *Svar 12.12 kl. 13:16 (gruppen, rådet anbefalte det):* kalenderen beholder
+    gul strek bare ved 3 av 3, og forklaringen «Gul strek i kanten: 3 av 3 den
+    dagen.» står som den er. AK36 blir en test som låser at forklaringen og
+    regelen som tegner streken stemmer, og at antallet i linja over er likt
+    antallet streker, i demoen og den ekte versjonen. AK37 som før.
 
 ## Det som ikke er slått opp
 
