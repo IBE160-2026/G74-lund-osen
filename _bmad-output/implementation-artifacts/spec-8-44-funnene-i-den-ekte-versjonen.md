@@ -710,6 +710,10 @@ spesifikasjonens, og alle nye tekster står i «Til gruppen før flettingen».
   tegning. Ingen ekte selskaper eller kurser. Boblen «Investorsiden til …»
   står da for alle 30. Kommentaren om 8.35 i `_investorboble.html` 9–11
   rettes, og `har_demoside()` gir sant for alle demoaksjene.
+  *Rettet 2026-12-12 (gruppens svar 12.12 kl. 17:40):* demoaksjene er 27,
+  ikke 30: de 15 i `DEMOUNIVERS` og Vikvåg Forbruk med tegning (16), og de
+  andre 11 med en enkel side. Talt i koden på grenen: 27 sider, 16 med
+  tegning.
 - **AK29 Testene for demoen.** En test feiler hvis en lagret demotekst ikke
   består kontrollen. En test feiler også hvis en demoaksje mangler
   investorside eller tegning, med de aksjene spørsmål 20 gir.
