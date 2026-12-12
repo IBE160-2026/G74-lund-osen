@@ -538,7 +538,7 @@
         Systemer i demoen, står at signalet ikke er regnet ennå, og hvorfor,
         som øverst på siden. #}
     {% if alle_sjekkene and not alle_sjekkene.vurdert %}<p class="alle-sjekkene-aaret">Signalet er ikke regnet ennå: {% if detalj.for_kort_serie %}Trenger {{ detalj.noedvendige_dager }} dager for å regne signal, fikk {{ detalj.antall_dager }}.{% else %}{{ detalj.tekst }}.{% endif %}</p>
-    {% elif alle_sjekkene %}{% set n = alle_sjekkene.antall %}<p class="alle-sjekkene-aaret"><span class="pille tre-av-tre">{{ antall_sjekker }} av {{ antall_sjekker }}</span> {% if n == 0 %}aldri{% elif n == 1 %}én gang{% else %}{{ n }} ganger{% endif %} {% if alle_sjekkene.fra %}siden {{ alle_sjekkene.fra|dato }}{% else %}det siste året{% endif %}{% if alle_sjekkene.sist %}, sist {{ alle_sjekkene.sist|dato }}{% endif %}{% if alle_sjekkene.ettertid %}, {{ alle_sjekkene.ettertid }} i ettertid{% endif %}.</p>{% endif %}
+    {% elif alle_sjekkene %}{% set n = alle_sjekkene.antall %}<p class="alle-sjekkene-aaret"><span class="pille tre-av-tre">{{ antall_sjekker }} av {{ antall_sjekker }}</span> {% if n == 0 %}aldri{% elif n == 1 %}én gang{% else %}{{ n }} ganger{% endif %} {% if alle_sjekkene.fra %}siden {{ alle_sjekkene.fra|dato }}{% else %}det siste året{% endif %}{% if alle_sjekkene.sist %}, sist {{ alle_sjekkene.sist|dato }}{% endif %}{% if alle_sjekkene.ettertid %}, {{ alle_sjekkene.ettertid }} av dem i ettertid{% endif %}.</p>{% endif %}
     {#- Story 8.42 (AK1, del 1, steg 2, gruppens svar 10.12 kl. 20:05): en
         kort forklaring av alle merkene i kalenderen, med merket først, laget
         av de samme makroene som dagene. Setningen om «i ettertid» er

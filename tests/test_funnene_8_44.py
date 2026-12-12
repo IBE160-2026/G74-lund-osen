@@ -586,6 +586,21 @@ class TestAK36DenGuleStreken:
         assert historikk
 
 
+# --- AK37: «av dem i ettertid» ------------------------------------------------
+
+
+class TestAK37AvDemIEttertid:
+    def test_av_dem(self, versjon):
+        """Ville feilet med «, 6 i ettertid.» som før."""
+        s = tekst(re.search(r'<p class="alle-sjekkene-aaret">.*?</p>', side(versjon, "/aksje/BRFE"), re.S).group())
+        assert re.search(r", \d+ av dem i ettertid\.$", s), s
+
+    def test_malen(self):
+        mal = (MALENE / "aksje.html").read_text(encoding="utf-8")
+        assert "{{ alle_sjekkene.ettertid }} av dem i ettertid" in mal
+        assert "{{ alle_sjekkene.ettertid }} i ettertid" not in mal
+
+
 # --- AK42: linja om Min liste ------------------------------------------------
 
 

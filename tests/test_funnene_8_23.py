@@ -441,7 +441,8 @@ class TestTreAvTreDetSisteAaret:
         sist = date.fromisoformat(dager[-1]).strftime("%d.%m")
         fra = date.fromisoformat(foerste).strftime("%d.%m")
         assert ettertid
-        assert f"</span> {antall} siden {fra}, sist {sist}, {ettertid} i ettertid." in linje
+        # Story 8.44 (AK37, beskjeden 12.12 kl. 13:08): «N av dem i ettertid».
+        assert f"</span> {antall} siden {fra}, sist {sist}, {ettertid} av dem i ettertid." in linje
 
 
 class TestSjekkortene:
