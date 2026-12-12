@@ -452,6 +452,8 @@ def _rammen(klient, kapsel: str | None, symbol: str = "BRFE") -> str:
     if kapsel is not None:
         klient.set_cookie(KAPSEL, kapsel)
     html = klient.get(f"/aksje/{symbol}").get_data(as_text=True)
+    if '<section class="ki"' not in html:
+        return ""
     return html.split('<section class="ki"', 1)[1].split("</section>", 1)[0]
 
 
