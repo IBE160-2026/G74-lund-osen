@@ -308,8 +308,9 @@ ORDRETT = {
         # «Lagre og følg med» står bare uten stjerne (AKF9); se TestGjennomgangenAvPR1.
         "ny linje med dato i samme kort",
         # Story 8.38 (R15): i demoen til demoen startes på nytt.
-        "Ett kort per aksje. Slett fjerner hele kortet. Notatene lagres bare på denne maskinen til demoen startes på "
-        "nytt.",
+        # Story 8.44 (T18, AK4): «Slett linja» ved hver linje.
+        "Ett kort per aksje. «Slett linja» tar bort én linje, og «Slett» hele kortet. Notatene lagres bare på denne "
+        "maskinen til demoen startes på nytt.",
     ],
     22: [
         "Øverst står siden du kom fra, for eksempel ‹ Markedsoversikt eller ‹ Børsometer. Trykk der for å gå tilbake."

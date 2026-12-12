@@ -1015,7 +1015,11 @@ def _innhold(
                     ),
                 ),
                 # Story 8.38 (R15): demobasen lages på nytt ved hver start.
-                graatt(f"Ett kort per aksje. Slett fjerner hele kortet. {_lagres('Notatene lagres bare', demo)}"),
+                # Story 8.44 (T18, AK4): «Slett linja» ved hver linje.
+                graatt(
+                    "Ett kort per aksje. «Slett linja» tar bort én linje, og «Slett» hele kortet. "
+                    f"{_lagres('Notatene lagres bare', demo)}"
+                ),
             ]
         )
     if nr == 22:
