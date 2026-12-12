@@ -2,7 +2,7 @@
 title: 'Story 8.44: Funnene i den ekte versjonen 11.12'
 type: 'feature'
 created: '2026-12-11'
-updated: 2026-12-12T22:22
+updated: 2026-12-12T22:24
 status: 'draft'
 route: 'dispatch'
 baseline_commit: '749c8778'
@@ -1796,6 +1796,50 @@ framover (NFR-06), og ordene er ordlistas.
   (**egne**).
 - AK15–AK18 er ikke flettet ennå. Tekstene T1–T3, T5 og T7–T15 står derfor
   ikke her.
+
+### Tekstene fra omvisningen (AK24, AK25, AK38–AK41, AK43, flettet i `fd5575fe`)
+
+Linjene er i `src/omvisning.py` på grenen etter fletten. De gamle linjene er
+fra `dd86504e`. `{vindu}` og `{utslag}` er tallene fra parameterne, som før.
+
+- **Steg 15, AK38 (gruppens svar 12.12 kl. 14:08 på spørsmål 27).** Ordene
+  er fra svaret. Stor forbokstav er vår (**forslag**).
+  - 832–833. Gammel (816–817): «kursen», «hovedindeksen». Ny: «Kursen»,
+    «Hovedindeksen».
+  - 836. Gammel (820): «Trend: snittet de siste {vindu} børsdagene. Kursen
+    langt over eller under gir utslag». Ny: «Trend: snittet de siste
+    {vindu} børsdagene».
+  - 841. Gammel (825): «Bevegelse: lyst bånd, vanlig sving. Kursen utenfor
+    båndet gir utslag». Ny: «Bevegelse: lyst bånd, vanlig sving».
+  - 846. Gammel (830): «Interesse: gul strek i volumet. Søyle over streken
+    gir utslag». Ny: «Interesse: gul strek i volumet».
+  - Det som er tatt ut, «… gir utslag», står i «Mer om grafen».
+- **Steg 16, AK38 (samme svar):**
+  - 868 er ny: overlinja «Dager med {utslag}:».
+  - 870–872. Gammel (852–854): «positiv: en dag som skilte seg ut,
+    {utslag}», «negativ» og «blandet». Ny: «Positiv», «Negativ» og
+    «Blandet», og hver står bare når grafen har en slik dag.
+  - 874 er ny: «Regnet i ettertid», bare når grafen har en slik dag.
+  - 877. Gammel (859): «justeringsdag: kursen er justert den dagen». Ny:
+    «Justeringsdag: kursen er justert».
+- **Boksen i steg 15 og 16 (ønsket 12.12 kl. 18:21):**
+  - Fra 640 px står boksen nede til høyre, smal og lav, og siden ruller
+    slik at kurslinja står over boksen.
+  - Under 640 px står den øverst, som før.
+  - Ingen tekst er endret.
+- **AK39, steg 10:** tre rader i stedet for tre kort, i den smale boksen.
+  Ingen tekst er endret.
+- **AK40, steg 20:** slagordet, KI-merket og linja om at selskapet er
+  oppdiktet står synlige og fri av boksen. Ingen tekst er endret.
+- **AK41, steg 9:** ringen tar også med linja om Min liste. Ingen tekst er
+  endret.
+- **AK43 a, steg 19 (svaret 12.12 kl. 16:30):** lenken står i kolonnen til
+  venstre (977), med samme tekst.
+- **AK24, AK25 og AK43 ellers:** utseendet, ringene og x-en. Ingen tekst er
+  endret.
+- **Bildene:** omvisningsdelen tar bildene før og etter for AK38, AK39, AK40
+  og AK43 etter kl. 23:50. De legges i jobbmappa `tmp/bilder-8-44/`, ikke i
+  repoet.
 
 ### Tekstene fra AK44–AK48 (tilleggene 12.12 kl. 17:55–19:25)
 
