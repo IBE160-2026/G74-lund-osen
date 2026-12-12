@@ -366,13 +366,16 @@ NIVAAENE = (OVER, MELLOM, LAV, IKKE_MAALT)
 
 def nivaagrensene(grense: float | None = None, nedre: float | None = None) -> tuple[str, str]:
     """Story 8.43: valg.GRENSE_MNOK og valg.NIVAAGRENSE_MNOK som tekst, lest
-    når siden vises, så en test kan bytte dem."""
+    når siden vises, så en test kan bytte dem. Gjennomgangen 12.12 (L2, BL3,
+    ECH2): den nedre grensen ligger strengt mellom 0 og GRENSE_MNOK, ellers
+    ville knappene vist et nivå som «40–32 MNOK»."""
     import valg
 
-    return (
-        valg.hel_mnok(valg.GRENSE_MNOK if grense is None else grense),
-        valg.hel_mnok(valg.NIVAAGRENSE_MNOK if nedre is None else nedre),
-    )
+    g = valg.GRENSE_MNOK if grense is None else grense
+    n = valg.NIVAAGRENSE_MNOK if nedre is None else nedre
+    if not 0 < n < g:
+        raise ValueError(f"Den nedre grensen {n!r} ligger ikke mellom 0 og {g!r} MNOK.")
+    return valg.hel_mnok(g), valg.hel_mnok(n)
 
 
 # Gjennomgangen av 8.22 (BH7): grensen fra valg.GRENSE_MNOK, ikke skrevet inn.

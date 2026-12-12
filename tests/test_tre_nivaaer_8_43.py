@@ -456,6 +456,16 @@ class TestGjennomgangen:
         with pytest.raises(ValueError):
             ht.hjelpetekster()
 
+    @pytest.mark.parametrize("nedre", [40.0, 32.0, 0.0, -5.0])
+    def test_l2_den_nedre_grensen_ligger_mellom_0_og_32(self, monkeypatch, nedre):
+        """L2 (BL3, ECH2): ville feilet hvis en nedre grense på eller over 32,
+        eller på eller under 0, ga knapper som «40–32 MNOK»."""
+        monkeypatch.setattr(valg, "NIVAAGRENSE_MNOK", nedre)
+        with pytest.raises(ValueError):
+            ferdige_lister.nivaagrensene()
+        with pytest.raises(ValueError):
+            ferdige_lister.omsetningsfilter()
+
     def test_l3_ingen_knapper_regnes_ved_import(self):
         """L3 (ECH1): ville feilet hvis ferdige_lister regnet knappene da
         modulen ble importert, så en grense med desimaler stoppet hentingen og
