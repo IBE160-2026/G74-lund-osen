@@ -1962,6 +1962,9 @@ header.stripe button.sideknapp[hidden] { display: none; }
   display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 2px 0; }
 .ki-oppsett .retningspille, .min-liste-linje .retningspille { height: 24px; padding: 0 8px; font-size: 12.5px; }
 .ki-oppsett .ki-merket { margin: 0 0 6px; color: var(--dempet); }
+/* Story 8.44 (AK1, U158): T, B og I står til venstre på samme linje som
+   setningen, som pillen for retningen, ikke på en egen linje over. */
+.ki-oppsett ul.ki-linjer > li > .sjekker { display: inline-flex; vertical-align: middle; margin: 0 4px 0 0; }
 .ki-oppsett .ki-slutt, .min-liste-linje .ki-slutt { display: block; }
 
 /* Story 8.38 (AK7, AK8, AK11, AK16): «Følg en aksje» og demostripa. Linja
