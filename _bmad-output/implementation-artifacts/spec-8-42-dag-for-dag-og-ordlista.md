@@ -2,7 +2,7 @@
 title: 'Story 8.42: Dag for dag, U144 og ordlista'
 type: 'feature'
 created: '2026-12-10'
-updated: 2026-12-12T00:44
+updated: 2026-12-12T04:05
 status: 'draft'
 route: 'dispatch'
 baseline_commit: '27694608'
@@ -1563,6 +1563,61 @@ bygges som foreslått (stående regel 08.12 kl. 21:43). Ingen høye funn.
 - AKF10 og AKF11: rettingen er i spesifikasjonen, ikke i koden.
 - AKF12: setningen fra kl. 15:36 gjelder bare under grensen, som bygget.
 
+### Etter gjennomgangen 11.12
+
+De lave funnene L1–L20 og svarene 12.12 kl. 00:45 på spørsmål 38–42 (T1,
+T2, T4 og T5; T3 er uten kode). Én sak per commit. Hver endring i appen fikk
+først en test som feilet mot koden fra før; en test for noe som alt virket,
+er prøvd mot en endring som ble tatt tilbake. Tidene er fra `date` i
+kjøringene, `slutt` er når pytest var ferdig.
+
+| Funn | Commit | Testen først | Etter |
+|---|---|---|---|
+| L1 | `9ccfaab3` | `test_linja_staar_en_gang_paa_aksjesiden` feilet 2 ganger kl. 00:06 (linja to ganger) | 95 besto kl. 00:09 |
+| L3 | `061d43e8` | 3 feilet kl. 00:10 | 121 besto kl. 00:11 |
+| L4 | `df5fbae3` | `test_hjelpen_kurs_justert_nevner_splitten` feilet kl. 00:12; første tekst ga 62 ord i vinduet ved Endring, «de 3» er tatt ut | 290 besto kl. 00:20 |
+| L5 | `f55da2e8` | `test_tallene_kommer_fra_konstantene` feilet kl. 00:20 | 187 besto kl. 00:22, omvisningen i nettleseren 34 kl. 00:24 |
+| L6 | `bf7fe229` | `test_forklaringen_star_som_rader` feilet 4 ganger kl. 00:25 (1280 og 1920 px) | 142 besto kl. 00:31, omvisningen i nettleseren 34 kl. 00:33 |
+| L7 | `15424e5d` | `TestL7TekstenEtterStreken` feilet 4 ganger mot koden fra før | 202 besto, `slutt` 00:55 |
+| L8 | `c6ed001d` | `test_sjekkene_staar_som_kort_foer_grafen` feilet kl. 00:56 | 1354 besto og 1 feilet (`test_kortene_og_sjekkene_viser_den_valgte_dagen`, ny tekst «B -1 Ga -1»), rettet, `slutt` 01:15 |
+| L9 | `cc2e013f` | `test_samme_dato_naar_en_aksje_er_tatt_ut` feilet kl. 00:31 og 00:34 («13.03» på Børsometer mot «11.03» på oversikten) | 280 besto kl. 00:37 |
+| L10 | `c93a7f3c` | bare tester; med `<=` i `_grensen_fra` feilet `test_ingen_linje_paa_selve_dagen` 4 ganger, `slutt` 03:01 | 10 besto, `slutt` 02:57 |
+| L11 | `5699fab8` | bare test; uten `pointerdown` i `hjelp.js` feilet alle 8, `slutt` 03:01 | 8 besto, `slutt` 02:57 |
+| L12 | `1d1b0f1f` | bare tester; med bare `ValueError` fanget i de to grenene feilet alle 4 | 4 besto kl. 01:18 |
+| L13 | `f9d247da` | bare test; med merket for positiv i raden feilet den 2 ganger | 2 besto |
+| L14 | `19bac22d` | bare navnet | 2 besto kl. 01:17 |
+| L15 | `93d0547e` | ingen atferd | 212 besto kl. 01:17, avtrykkene uendret |
+| L16 | `6a0cb76e` | ingen atferd | `updated` fra `date` |
+| L17 | `687dcc9c` | dokumenter | `--dokumentene`: 4808 besto og 15 ble hoppet over, `slutt` 02:54 |
+| L18 | `9897a683` | `test_fr_706_viser_teksten_kortene_har` feilet kl. 01:19 mot PRD-en fra før | 5 besto kl. 01:19 |
+| L19 | `34290b9e` | dokument | 117 besto, `slutt` 02:57 |
+| L20 | `cd9a9a38` | `test_kildelinja_nevner_demo_boers` feilet kl. 01:18 mot ordlista fra før | 4 besto kl. 01:18 |
+| T1 og L2 | `954d7f54`, rettet i `77d9b3f0` | `TestT1RetningeneGrafenHar` og to rettede tester feilet 8 ganger, `slutt` 03:03:58 (BLGT, 1 mnd., hadde raden Negativ uten en negativ dag) | 658 besto, `slutt` 03:13:29; navnet `retningene` var alt i bruk i malen, så forklaringen over kalenderen mistet retningene (`TestAK1Forklaringen` feilet 4 ganger, `slutt` 03:29:19), rettet: 245 besto, `slutt` 03:32:01 |
+| T2 | `d78cc38a` | 5 feilet mot malen fra før, `slutt` 03:13:47 | 693 besto, `slutt` 03:20:51 |
+| T4 | `406eb37d` | 3 feilet mot koden fra før, `slutt` 03:21:18 | 652 besto, `slutt` 03:40:20 |
+| T5 | `fe489c4d` | `test_ordlista_8_42.py`: 4 feilet, `slutt` 03:40:46 («Alle pekte ned, så retningen er …» i omvisningen, «medianen» i «Hvordan følger jeg andre aksjer?», og ordlista uten «median») | 21 filer: 1013 besto og 8 ble hoppet over, `slutt` 04:05:35 |
+
+Avvik fra forslagene, til gruppen:
+
+- **L7:** forklaringen over kalenderen har «– ikke vurdert» alltid, og en rad
+  til bare for de andre tekstene etter «–» som måneden viser. Med alle sju
+  radene ble forklaringen så høy at «‹Måned› samlet» kom utenfor vinduet i
+  steg 18 i omvisningen ved 1366 × 768 (`test_ringene_og_knappene`).
+- **T1:** «Volumet» er som før. Svaret nevner bare Positiv, Negativ og
+  Blandet, ikke forslaget om radene i «Volumet».
+- **T2:** raden for indeksen sier datoen indeksen starter når den mangler
+  den første dagen i grafen, fordi «den første dagen i grafen» da ikke
+  stemmer (`test_en_indeks_uten_grafens_foerste_dag_starter_paa_den_neste`).
+- **T5:** vakten fant «Alle pekte opp/ned, så retningen er …» og «Sum: … slo
+  ut og pekte opp» i omvisningen, «opp» og «ned» om retningen. De er rettet
+  til «ga +1» og «ga -1», som «Noen ga +1 og noen -1». I `{{ … }}` i malene
+  leser vakten nå teksten i anførselstegn, men ikke navn i koden med bare
+  små bokstaver, som «median» i `linjemerke("median")`. «Median» står fortsatt
+  i dokumenter som ikke er appens tekster (`docs/kilder-og-rettigheter.md`
+  1155, `prd.md` 324 og 341, `designutdrag-2026-11-08.md`); ordlista gjelder
+  ikke dem.
+- **T3:** ingen kode, og ingen bilder er tatt.
+
 ## Til gruppen før flettingen
 
 Svaret 10.12 kl. 20:05 sier at tekstene vises gruppen før flettingen. Hver ny
@@ -1780,6 +1835,32 @@ KI-formene og kontrollen er ikke endret (testen
 [før](8-42-maanedslinja-foer.png) og
 [etter](8-42-maanedslinja-etter.png), linja over
 kalenderen på `/aksje/BRFE?maaned=2026-09`, 1280 px, demoen.
+
+**Etter gjennomgangen 11.12** (de lave funnene og svarene 12.12 kl. 00:45 på
+spørsmål 38–42). Linjene er på grenen etter T5.
+
+| Tekst | Hvor | Hvem |
+|---|---|---|
+| «Interesse: den gule streken ({faktor} ganger vanlig volum). En søyle over streken gir utslag.» (var «×») | `aksje.html` 423 | forslag (L3) |
+| «EODHD regner kursen om bakover ved hvert nytt utbytte og hver splitt, så et ordinært utbytte ikke ser ut som et kursfall. Endringen, sjekkene og kursgrafen bruker den.» | `hjelpetekster.py` 510, `utbyttejustert` | forslag (L4); «de 3» er tatt ut, så vinduet ved «Endring» holder 60 ord |
+| «Trend: kursen er … snittet de siste {n} børsdagene.» (var «snittet siste {n} dager») | `omvisning.py` 293 og 296 | forslag (L5) |
+| Forklaringen over kalenderen: «– ikke vurdert» / «En børsdag uten lagret vurdering.» (alltid), og når måneden har dem: «– ikke børsdag» / «Børsen var stengt.», «– ikke i lista» / «Aksjen var ikke i lista den dagen, så appen vurderte den ikke.», «– hentingen feilet» / «Hentingen av aksjen feilet den kvelden.», «– ingen kurs fra dagen» / «Hentingen fikk ingen kurs fra dagen.», «– signalet kunne ikke regnes» / «Serien var for kort eller hadde hull.», og «– utenfor børskalenderen, som begynner i {år}» / «Appen kan ikke si om dagen var børsdag.» | `historikk.py` 325–331, brukt i `aksje.html` 553 | egne (L7); tekstene etter «–» er de kalenderen viser (`markedsoversikt.py`) |
+| «… og «– ikke vurdert», med en rad til for hver annen tekst etter «–» som måneden har, som «– ikke børsdag», «– ikke i lista» eller en grunn.» | `docs/hjelp.md` 182 | egne (L7) |
+| Brikken «T +1», «B 0» eller «I -1» øverst i kortet for sjekken (var bokstaven alene) | `aksje.html` 139 | forslag (L8) |
+| «Dagene med signalstyrke {n} eller mer:», så radene «Positiv», «Negativ» og «Blandet», hver bare når grafen har en slik dag (var «Positiv · signalstyrke {n} eller mer» og alle tre radene) | `aksje.html` 406–407 | gruppens (T1 og L2) |
+| «Grafen viser … til …. Kursen og snittet bruker den samme kursen, justert for utbytte og splitt.» (uten snitt: «Kursen er justert for utbytte og splitt.», som før) | `aksje.html` 380 | egne, etter svaret på T2 |
+| «Bevegelse: det lyse båndet rundt forrige dags kurs er vanlig sving de {n} børsdagene før. Kurs utenfor båndet gir utslag.» | `aksje.html` 389 | forslag (T2) |
+| «Hovedindeksen, regnet om så den starter på aksjens kurs den første dagen i grafen. Over den stiplede = bedre enn indeksen.» (datoen i stedet for «den første dagen i grafen» når indeksen mangler den dagen) | `aksje.html` 391 | forslag (T2), datoen er egne |
+| «… og at kursen og snittet bruker den samme kursen, justert for utbytte og splitt, …» | `docs/hjelp.md` 194 | egne (T2) |
+| «Signalet regnes fra {dato}, etter den siste dagen i grafen, så grafen har ingen prikker.» og «Signalet regnes fra {dato}; før den dagen er det ikke lagret noe signal.» (var «Signalet er lagret fra …», med første rad, også en grunn) | `aksje.html` 411–412 | forslag (T4) |
+| «Under grafen står datoen signalet regnes fra, den første dagen med signal for aksjen, den samme som i linja «Signalet regnes fra …» på siden, og før den er det ingen prikker.» | `docs/hjelp.md` 186 | egne (T4) |
+| «Vanlig omsetning de 3 siste månedene: ca. {n} MNOK om dagen, …» (var «Median omsetning …») | `folg.html` 52 | egne (T5) |
+| «Vanlig daglig omsetning de 3 siste månedene er {n} MNOK, …» (var «Median daglig …») | `folg.html` 57 og `valg.py` 137 | egne (T5) |
+| «Ordnet etter vanlig omsetning de 3 siste månedene, ikke etter kursen eller signalet.» | `folg.html` 143 | egne (T5) |
+| Kolonnen «Omsetning», under: «vanlig per dag, 3 mnd.» (var «median per dag, 3 mnd.») | `folg.html` 147 | egne (T5) |
+| «Alle ga +1, så retningen er …», «Begge ga -1, …», «Den ga +1, …» (var «pekte opp/ned») og «Sum: to av tre slo ut og ga +1: …» (var «og pekte opp») | `omvisning.py` 252, 266 og 345 | egne (T5) |
+| «… ordner etter vanlig omsetning de 3 siste månedene, …», «Omsettes den vanligvis for mindre enn 32 MNOK om dagen de 3 siste månedene, …» og «… regnes den vanlige omsetningen av kursene i appen, …» | `docs/hjelp.md` 246 | egne (T5) |
+| Ordlista: «median» i «Ikke bruk» for Interesse, og «median», «medianen» for «det vanlige», med «vanlig omsetning» på «Følg en aksje»; unntaket for tallene gjelder bare avsnittet om båndet og søylene; «uten retning» er lov på sidene bare i KI-oppsettet; et nytt punkt «Ord med «om …»» erstatter «Median» om omsetningen | `docs/ordlista.md` | egne (T5) |
 
 ## Det som ikke er slått opp
 
