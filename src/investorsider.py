@@ -1,10 +1,17 @@
-"""Story 3.4h: sidene for de 15 oppdiktede selskapene i demoen.
+"""Story 3.4h: sidene for de oppdiktede selskapene i demoen.
 
 Tegningene og bobler.json i static/investorsider/ er kopier av filene i
 docs/bilder/investorsider/, godkjent 24.10 kl. 13:43, og en test krever at
 de er byte for byte like. Skriften per selskap er tabellen i LESMEG.md der.
 Ingenting hentes fra nettet (AD-2), og siden har ingen kurs, ingen endring
 og ingen tekst om kjøp eller salg (NFR-06).
+
+Story 8.44 (gruppens svar 11.12 kl. 20:41, AK28): alle demoaksjene har en
+side. De 15 i DEMOUNIVERS og Vikvåg Forbruk har tegning, merket
+«Illustrasjon laget av KI». De andre har en enkel side med samme oppsett og
+teksten nederst, uten tegning og uten boble. Demoaksjene er 27, 16 med
+tegning og 11 uten (gruppens svar 12.12 kl. 17:40), fordi de tre i
+EGNE_I_DEMOEN også står i DEMOBOERSEN.
 """
 
 import json
@@ -14,7 +21,9 @@ from functools import cache
 from html import unescape
 from pathlib import Path
 
-from demo import DEMOUNIVERS
+from demo import DEMOBOERSEN, DEMOUNIVERS, EGNE_I_DEMOEN
+from ferdige_lister import fast_bransje
+from kursdata import Aksje
 
 MAPPE = Path(__file__).resolve().parent / "static" / "investorsider"
 # Tegningen er 560 × 400 px, og plassen i bobler.json er piksler fra
@@ -48,7 +57,8 @@ KLASSER = {
     "Newsreader 72": "skrift-newsreader-72",
 }
 
-# Tabellen «De 15» i docs/bilder/investorsider/LESMEG.md.
+# Tabellene «Sidene med tegning» og «Sidene uten tegning» i
+# docs/bilder/investorsider/LESMEG.md.
 SKRIFTER = {
     "BRFE": Skrift("Inter Display", 900, store=True),
     "HVDO": Skrift("Lora", 700),
@@ -65,7 +75,32 @@ SKRIFTER = {
     "LKSV": Skrift("Lora", 600, kursiv=True),
     "TROY": Skrift("IBM Plex Sans", 400, store=True, sperring=2),
     "MTFJ": Skrift("Newsreader 72", 500),
+    # Story 8.44 (AK28): Vikvåg Forbruk med tegning, og de 11 uten, med
+    # snittene appen alt har.
+    "VKVF": Skrift("Lora", 700),
+    "HAVR": Skrift("Inter Display", 800, kursiv=True),
+    "HVLK": Skrift("Inter Display", 700),
+    "BRKR": Skrift("Inter Display", 900, store=True),
+    "NRDE": Skrift("Newsreader", 600),
+    "SKRH": Skrift("IBM Plex Sans", 500),
+    "TNDT": Skrift("Liberation Mono", 700),
+    "STRM": Skrift("IBM Plex Sans", 600, store=True, sperring=2),
+    "LYSV": Skrift("Lora", 400),
+    "KVEI": Skrift("Lora", 500, kapiteler=True),
+    "FJHE": Skrift("Newsreader 72", 500),
+    "DATN": Skrift("Liberation Mono", 400, store=True),
 }
+
+
+def demoaksjene() -> dict[str, Aksje]:
+    """Story 8.44: hver demoaksje én gang, i rekkefølgen i demo.py. Bransjen
+    for dem i DEMOBOERSEN er den faste fra ferdige_lister.DEMOBRANSJE."""
+    ut: dict[str, Aksje] = {}
+    for a in (*DEMOUNIVERS, *EGNE_I_DEMOEN):
+        ut.setdefault(a.symbol, a)
+    for symbol, navn in DEMOBOERSEN:
+        ut.setdefault(symbol, Aksje(symbol, f"{symbol}.OL", navn, fast_bransje(symbol) or ""))
+    return ut
 
 
 @dataclass(frozen=True)
@@ -74,17 +109,19 @@ class Demoside:
     navn: str
     bransje: str
     skrift: Skrift
-    slagord: str
+    # Story 8.44: en side uten tegning har heller ikke boble, så feltene
+    # under er tomme.
+    slagord: str = ""
     # Teksten i <desc> i tegningen, som alt (spørsmål 6).
-    beskrivelse: str
-    tegning: str
+    beskrivelse: str = ""
+    tegning: str | None = None
     # Boblen i prosent av tegningen, så den følger tegningen (del C).
-    venstre: float
-    topp: float
-    bredde: float
+    venstre: float = 0.0
+    topp: float = 0.0
+    bredde: float = 0.0
     # Halen i tegningens piksler, til points= i en SVG med samme mål.
-    flate: str
-    strek: str
+    flate: str = ""
+    strek: str = ""
 
     @property
     def klasser(self) -> str:
@@ -120,12 +157,15 @@ def _punkter(punkter: list[list[float]]) -> str:
 
 
 def demoside(symbol: str) -> Demoside | None:
-    """Siden for et av de 15 i demoen, eller None for et annet symbol."""
-    aksje = next((a for a in DEMOUNIVERS if a.symbol == symbol), None)
+    """Siden for en demoaksje, eller None for et annet symbol. Story 8.44:
+    med tegning når bobler.json har selskapet, ellers den enkle siden."""
+    aksje = demoaksjene().get(symbol)
     if aksje is None:
         return None
-    boble = _bobler()[symbol]
+    boble = _bobler().get(symbol)
     fil = MAPPE / f"{symbol.lower()}.svg"
+    if boble is None:
+        return Demoside(symbol=aksje.symbol, navn=aksje.navn, bransje=aksje.sektor, skrift=SKRIFTER[symbol])
     return Demoside(
         symbol=aksje.symbol,
         navn=aksje.navn,

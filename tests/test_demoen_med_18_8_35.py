@@ -478,12 +478,14 @@ class TestMerketPaaSidene:
 
 class TestInvestorsiden:
     @pytest.mark.parametrize("symbol", DE_TRE)
-    def test_de_tre_egne_har_ingen_lenke_til_en_side_som_ikke_finnes(self, klient, symbol):
-        """AK11. Ville feilet hvis boblen på aksjesiden lenket til en
-        investorside som svarer 404."""
+    def test_de_tre_egne_har_boblen_til_en_side_som_finnes(self, klient, symbol):
+        """AK11, snudd i story 8.44 (gruppens svar 11.12 kl. 20:41): de tre
+        egne har en enkel investorside uten tegning. Ville feilet hvis boblen
+        manglet på aksjesiden, eller lenket til en investorside som svarer
+        404."""
         side = _side(klient, f"/aksje/{symbol}")
-        assert "/investorside/" not in side
-        assert klient.get(f"/investorside/{symbol}").status_code == 404
+        assert f'href="/investorside/{symbol}"' in side
+        assert klient.get(f"/investorside/{symbol}").status_code == 200
 
     def test_de_15_har_boblen_som_foer(self, klient):
         """AK11. Vokter: ville feilet hvis boblen forsvant for de 15."""

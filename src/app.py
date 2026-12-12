@@ -349,8 +349,9 @@ app.jinja_env.globals["demo_for_haand"] = DEMO_FOR_HAAND
 app.jinja_env.globals["foerste_aar"] = lambda: boersdag.FOERSTE_AAR
 # Story 8.42 (AK1): de fire retningene i forklaringen over kalenderen.
 app.jinja_env.globals["retningene"] = tuple(RETNINGSVISNING.values())
-# Story 8.35: i demoen har bare de 15 en side i investorsider.py, så boblen
-# på aksjesiden står bare for dem (_investorboble.html).
+# Story 8.35: i demoen hadde bare de 15 en side i investorsider.py. Story
+# 8.44 (gruppens svar 11.12 kl. 20:41): alle demoaksjene har en, så boblen på
+# aksjesiden står for alle (_investorboble.html).
 app.jinja_env.globals["har_demoside"] = lambda symbol: demoside(symbol) is not None
 # Story 8.35: merket på en eksempeltekst skrevet for hånd i demoen.
 app.jinja_env.globals["merke_for_haand"] = MERKE_FOR_HAAND
@@ -1733,8 +1734,8 @@ def aksjedetalj(symbol: str):
             "aksje_uten_kurser.html",
             aksje=venter,
             venter_paa_henting=True,
-            # I demoen har bare de 15 oppdiktede selskapene en investorside,
-            # så boblen står ikke når lenken ville gitt 404.
+            # Story 8.44: i demoen har alle demoaksjene en investorside; en
+            # aksje utenfor dem får ikke boblen, så lenken aldri gir 404.
             uten_boble=bool(g.get("eksempeltall")) and demoside(venter.symbol) is None,
             kursene_kommer=None,
             hentet=None,
@@ -2575,10 +2576,11 @@ def eodhd_demo():
 
 @app.route("/investorside/<symbol>")
 def demoselskap(symbol: str):
-    """Story 3.4h: siden for et av de 15 oppdiktede selskapene, med logoen,
-    tegningen laget av KI og boblen. Bare i demoen (spørsmål 1): i den ekte
-    versjonen går boblen på aksjesiden til selskapets egen side, og ruta
-    svarer 404. Et symbol utenfor de 15 gir 404."""
+    """Story 3.4h: siden for et oppdiktet selskap, med logoen, tegningen
+    laget av KI og boblen. Bare i demoen (spørsmål 1): i den ekte versjonen
+    går boblen på aksjesiden til selskapets egen side, og ruta svarer 404.
+    Story 8.44 (AK28): alle demoaksjene har en side, de uten tegning en
+    enkel side. Et symbol utenfor demoaksjene gir 404."""
     if g.get("basefeil"):
         return _basen_kan_ikke_aapnes()
     if g.get("demo_mangler") or not g.get("eksempeltall"):
@@ -2586,13 +2588,22 @@ def demoselskap(symbol: str):
     side = demoside(normaliser_symbol(symbol))
     if side is None:
         abort(404)
+    # Story 8.44 (AK29): lenken øverst går til aksjesiden bare når den svarer,
+    # altså når aksjen står i basen eller venter på hentingen etter «Følg».
+    # De andre i DEMOBOERSEN har ingen aksjeside før de følges.
+    oversiktsleser = _leser_eller_basefeil(hent_oversiktsleser)
+    har_aksjeside = (
+        oversiktsleser is not None and oversiktsleser.post(side.symbol) is not None
+    ) or _venter_paa_henting(side.symbol) is not None
     # Spørsmål 9: stripa som på aksjesiden, uten en fylt knapp.
     # Story 8.41 (svaret 08.12 kl. 17:44, spørsmål 6): og med hvor aksjesiden kom fra.
     g.kom_fra = _kom_fra()
     g.fra_aksje = g.kom_fra.adresse if g.kom_fra.kjent else None
     # Story 8.37c: steg 20 i omvisningen står på denne siden, bare i demoen.
     g.omvisning_side = "investorside"
-    return render_template("investorside.html", side=side, aktiv="aksje", omvisning_side="investorside")
+    return render_template(
+        "investorside.html", side=side, har_aksjeside=har_aksjeside, aktiv="aksje", omvisning_side="investorside"
+    )
 
 
 def _vurderingene(post, til: date) -> dict | None:

@@ -3,10 +3,9 @@ gruppens svar 11.12 kl. 20:41 på spørsmål 20).
 
 Alle demoaksjene har en investorside: de 15 i DEMOUNIVERS og Vikvåg Forbruk
 med tegning merket «Illustrasjon laget av KI», de andre med en enkel side
-uten tegning. Svaret sa 30 (16 med tegning og 14 enkle), men de tre egne står
-også i DEMOBOERSEN, så demoaksjene er 27: 16 med tegning og 11 enkle (åpent
-punkt i spesifikasjonen, regel 12). Testen regner aksjene av listene i
-demo.py, så en ny demoaksje kommer med av seg selv.
+uten tegning. Demoaksjene er 27, 16 med tegning og 11 enkle (gruppens svar
+12.12 kl. 17:40), fordi de tre egne også står i DEMOBOERSEN. Testen regner
+aksjene av listene i demo.py, så en ny demoaksje kommer med av seg selv.
 
 De lagrede KI-tekstene i demoen består kontrollen og følger ordlista utenom
 KI-formene (AK27). Demosjekken (AK26) kjører målingen av kursgrafen fra 8.39
@@ -15,14 +14,18 @@ også i demoen. Sidene lages med testklienten, demobasen ligger i tmp_path
 """
 
 import json
+import re
+from html.parser import HTMLParser
 from pathlib import Path
 
 import pytest
 
 import demo
 import demo_ki
+import investorsider
 from ki_dagen import kontroller_dagen
 from ki_kontroll import kontroller
+from test_omvisningen_8_37c import _klient, demomal, ekte, ektemal, klient  # noqa: F401
 from test_ordlista_8_42 import KI_FORMENS_ORD, _moenster, ikke_bruk
 
 ROT = Path(__file__).resolve().parent.parent
@@ -33,6 +36,177 @@ NEDERST = (
     "Oppdiktet selskap i demoen. I den ekte versjonen åpner lenken på aksjesiden "
     "selskapets egen investorside i en ny fane."
 )
+
+
+def demoaksjene() -> dict[str, str]:
+    """Symbol og navn for hver demoaksje, i rekkefølgen i demo.py, uten de
+    som står i to lister to ganger."""
+    ut: dict[str, str] = {}
+    for a in (*demo.DEMOUNIVERS, *demo.EGNE_I_DEMOEN):
+        ut.setdefault(a.symbol, a.navn)
+    for symbol, navn in demo.DEMOBOERSEN:
+        ut.setdefault(symbol, navn)
+    return ut
+
+
+MED_TEGNING = {a.symbol for a in demo.DEMOUNIVERS} | {"VKVF"}
+
+
+class _Siden(HTMLParser):
+    """Lenkene, bildene og teksten i elementene med klassene under."""
+
+    KLASSER = ("tilbake", "ki-merke", "oppdiktet", "boble", "investorboble")
+
+    def __init__(self):
+        super().__init__()
+        self.stakk: list[tuple[str, set[str]]] = []
+        self.tekst: dict[str, str] = {}
+        self.attr: dict[str, dict] = {}
+        self.bilder: list[dict] = []
+        self.h1 = ""
+
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        klasser = set((a.get("class") or "").split())
+        for k in klasser & set(self.KLASSER):
+            self.attr.setdefault(k, a)
+            self.tekst.setdefault(k, "")
+        if tag == "img":
+            self.bilder.append(a)
+            return
+        if tag in ("meta", "link", "input", "br", "polygon", "polyline", "path", "circle", "rect"):
+            return
+        self.stakk.append((tag, klasser))
+
+    def handle_endtag(self, tag):
+        while self.stakk:
+            t, _ = self.stakk.pop()
+            if t == tag:
+                break
+
+    def handle_data(self, data):
+        for _, klasser in self.stakk:
+            for k in klasser & set(self.KLASSER):
+                self.tekst[k] += data
+        if any(t == "h1" for t, _ in self.stakk):
+            self.h1 += data
+
+
+def _les(html: str) -> _Siden:
+    p = _Siden()
+    p.feed(html.split("<main>", 1)[1].split("</main>", 1)[0])
+    return p
+
+
+def _ren(tekst: str) -> str:
+    return " ".join(tekst.split())
+
+
+# --- AK28 og AK29: en investorside for hver demoaksje ----------------------
+
+
+def test_demoaksjene_er_27():
+    """Ville feilet hvis listene i demo.py fikk en aksje til eller en mindre
+    uten at investorsidene og denne testen ble sett på. Tallet er 27 (gruppens
+    svar 12.12 kl. 17:40), fordi de tre egne også står i DEMOBOERSEN."""
+    assert len(demoaksjene()) == 27
+    assert len(MED_TEGNING) == 16
+    assert {a.symbol for a in demo.EGNE_I_DEMOEN} <= {s for s, _ in demo.DEMOBOERSEN}
+
+
+@pytest.mark.parametrize("symbol", list(demoaksjene()))
+def test_hver_demoaksje_har_en_investorside(klient, symbol):  # noqa: F811
+    """AK28 og AK29. Ville feilet hvis en demoaksje manglet investorsiden
+    (ikke 200), navnet var et annet enn i demo.py, teksten nederst manglet,
+    lenken tilbake var død, eller en side uten tegning hadde KI-merket eller
+    et bilde, eller en med tegning manglet tegningen eller merket."""
+    navn = demoaksjene()[symbol]
+    svar = klient.get(f"/investorside/{symbol}")
+    assert svar.status_code == 200, symbol
+    side = _les(svar.get_data(as_text=True))
+    assert _ren(side.h1) == navn
+    assert _ren(side.tekst["oppdiktet"]) == NEDERST
+    tilbake = side.attr["tilbake"]["href"]
+    assert klient.get(tilbake).status_code == 200, (symbol, tilbake)
+    if symbol in MED_TEGNING:
+        fil = f"{symbol.lower()}.svg"
+        assert [b["src"] for b in side.bilder] == [f"/static/investorsider/{fil}"]
+        assert (KOPIENE / fil).is_file() and (GODKJENT / "svg" / fil).is_file()
+        assert klient.get(f"/static/investorsider/{fil}").status_code == 200
+        assert _ren(side.tekst["ki-merke"]) == KI_MERKET
+        assert _ren(side.tekst["boble"]) == investorsider._bobler()[symbol]["slagord"]
+    else:
+        assert side.bilder == [] and "ki-merke" not in side.tekst and "boble" not in side.tekst
+
+
+def test_lenken_oeverst_gaar_til_aksjesiden_naar_aksjen_venter(klient, monkeypatch):  # noqa: F811
+    """AK29. Ville feilet hvis lenken øverst på siden for en aksje fra «Demo
+    Børs» som venter på hentingen etter «Følg», gikk til «Følg en aksje» og
+    ikke til aksjesiden, som da svarer 200."""
+    import app as app_modul
+    from kursdata import Aksje
+
+    html = klient.get("/investorside/VKVF").get_data(as_text=True)
+    assert _les(html).attr["tilbake"]["href"] == "/folg"
+    vkvf = Aksje("VKVF", "VKVF", "Vikvåg Forbruk", "Forbruk")
+    monkeypatch.setattr(app_modul, "_venter_paa_henting", lambda s: vkvf if s == "VKVF" else None)
+    side = _les(klient.get("/investorside/VKVF").get_data(as_text=True))
+    assert side.attr["tilbake"]["href"] == "/aksje/VKVF"
+    assert _ren(side.tekst["tilbake"]) == "Tilbake til Vikvåg Forbruk"
+    assert klient.get("/aksje/VKVF").status_code == 200
+
+
+@pytest.mark.parametrize("symbol", list(demoaksjene()))
+def test_har_demoside_for_alle(symbol):
+    """AK28. Ville feilet hvis har_demoside() ga usant for en demoaksje, så
+    boblen «Investorsiden til …» ikke sto på aksjesiden."""
+    import app as app_modul
+
+    assert app_modul.app.jinja_env.globals["har_demoside"](symbol) is True
+    assert investorsider.demoside(symbol).navn == demoaksjene()[symbol]
+
+
+def test_boblen_paa_aksjesiden_for_alle_med_aksjeside(klient):  # noqa: F811
+    """AK28. Ville feilet hvis boblen manglet for en demoaksje som har en
+    aksjeside, blant dem de tre egne, som ikke hadde den etter 8.35, eller
+    lenket til en investorside som ikke svarer 200."""
+    med_aksjeside = [s for s in demoaksjene() if klient.get(f"/aksje/{s}").status_code == 200]
+    # De 18 i lista har en aksjeside (VRDS er nylig notert, uten boble før).
+    assert {a.symbol for a in demo.DEMOLISTA} <= set(med_aksjeside)
+    for symbol in med_aksjeside:
+        html = klient.get(f"/aksje/{symbol}").get_data(as_text=True)
+        lenke = re.search(r'<p class="investorboble"><a href="([^"]+)">([^<]+)</a></p>', html)
+        assert lenke, symbol
+        assert lenke.group(1).split("?")[0] == f"/investorside/{symbol}"
+        assert _ren(lenke.group(2)) == f"Investorsiden til {demoaksjene()[symbol]}"
+        assert klient.get(lenke.group(1)).status_code == 200, symbol
+
+
+def test_ekte_versjonen_har_ingen_demoside(ekte):  # noqa: F811
+    """Vokter: ville feilet hvis en av de nye sidene svarte i den ekte
+    versjonen."""
+    for symbol in demoaksjene():
+        assert ekte.get(f"/investorside/{symbol}").status_code == 404, symbol
+
+
+def test_kopiene_er_de_godkjente_og_lesmeg_har_alle():
+    """AK28. Ville feilet hvis tegningen for VKVF manglet i
+    docs/bilder/investorsider/svg/ eller i kopiene, eller LESMEG.md ikke
+    hadde en rad for hver demoaksje."""
+    svg = {p.name for p in (GODKJENT / "svg").glob("*.svg")}
+    assert svg == {f"{s.lower()}.svg" for s in MED_TEGNING}
+    assert {p.name for p in KOPIENE.glob("*.svg")} == svg
+    lesmeg = (GODKJENT / "LESMEG.md").read_text(encoding="utf-8")
+    rader = set(re.findall(r"^\| ([A-Z]{4}) \|", lesmeg, re.M))
+    assert rader == set(demoaksjene())
+
+
+def test_kommentaren_om_835_er_rettet():
+    """AK28. Ville feilet hvis kommentaren i _investorboble.html fortsatt sa
+    at bare de 15 har en side."""
+    mal = (ROT / "src" / "templates" / "_investorboble.html").read_text(encoding="utf-8")
+    assert "bare de 15 har en investorside" not in mal
+    assert "alle demoaksjene" in mal
 
 
 # --- AK27: de lagrede tekstene i demoen -------------------------------------

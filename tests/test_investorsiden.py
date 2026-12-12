@@ -344,7 +344,8 @@ def test_ingen_kode_i_src_kaller_adressene():
         '@app.route("/investorside/<symbol>")',
         # Story 8.37c: siden for steg 19 i omvisningen.
         'g.omvisning_side = "investorside"',
-        'return render_template("investorside.html", side=side, aktiv="aksje", omvisning_side="investorside")',
+        # Story 8.44 (AK29): og om lenken øverst går til aksjesiden.
+        '"investorside.html", side=side, har_aksjeside=har_aksjeside, aktiv="aksje", omvisning_side="investorside"',
         # Story 8.41 (gruppens svar 08.12 kl. 17:44, spørsmål 6): lenken til siden i
         # demoen, med hvor aksjesiden kom fra. Den bruker ikke adressene.
         'return med_fra(f"/investorside/{symbol}", g.get("fra_aksje"))',
