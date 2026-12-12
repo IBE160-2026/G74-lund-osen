@@ -879,6 +879,9 @@ class TestHjelpefeltet:
             # Story 8.38 (AK24-AK26): merkene fra tabellen i hjelpen.
             ".hjelpevindu p.merkerad",
             ".hjelpevindu p.merkerad > .merkefelt:first-child",
+            # Story 8.44 (AK20, spørsmål 15): ruta for rammen har sin egen,
+            # smale bredde, også uten skriptet.
+            ".hjelpevindu p.merkerad > .merkefelt:first-child:has(> .proeve)",
             ".hjelpevindu .retningspille",
             ".hjelpevindu .merkefelt .proeve",
             ".hjelpevindu .merkefelt .proeve.uten-ramme",

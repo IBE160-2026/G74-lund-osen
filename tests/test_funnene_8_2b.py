@@ -380,11 +380,13 @@ def test_med_ki_av_staar_bare_bryteren(klient):
     setningen om dagene. Story 10.9, del C (gruppens svar 06.11 kl. 22:23):
     rammen «Signalet forklart» står også med KI av, med appens setninger og
     bryteren fast øverst, uten KI-tekst. Navnet på testen står fra 8.2b.
-    Ville feilet hvis KI-teksten sto med KI av, eller rammen manglet."""
+    Ville feilet hvis KI-teksten sto med KI av, eller rammen manglet.
+    Story 8.44 (AK3, spørsmål 5): rekka for BRFE i demoen er én dag, og da
+    står ingen setning om dagene, også med KI av."""
     klient.set_cookie(app_modul.KAPSEL, "av")
     html = _html(klient, "/aksje/BRFE")
     ki = html.split(f'<section class="ki" id="{app_modul.KI_ANKER}"', 1)[1].split("</section>", 1)[0]
-    assert "Signalet forklart</span>" in ki and '<p class="dagene">' in ki and 'class="ki-tekst"' not in ki
+    assert "Signalet forklart</span>" in ki and '<p class="dagene">' not in ki and 'class="ki-tekst"' not in ki
     assert re.search(r'<form class="ki-bryter"[^>]*>', ki)
     assert 'role="switch" aria-checked="false"' in html and '<span class="verdi" aria-hidden="true">Av</span>' in html
 
@@ -476,11 +478,11 @@ def test_oversikten_har_aksjene_med_antallet_og_valget(klient):
     # Story 8.23 (tillegg 2, B7): «Min liste» filtrerer tabellen på
     # oversikten (?vis=min), og begge lenkene går til tabellen.
     assert re.search(
-        r'<a class="visknapp" href="/\?periode=1-uke#aksjetoppen" aria-current="true">Alle <span class="antall">18</span></a>',
+        r'<a class="visknapp" href="/\?periode=1-uke#perioden" aria-current="true">Alle <span class="antall">18</span></a>',
         topp,
     )
     assert re.search(
-        r'<a class="visknapp" href="/\?vis=min&amp;periode=1-uke#aksjetoppen">Min liste <span class="antall">5</span></a>',
+        r'<a class="visknapp" href="/\?vis=min&amp;periode=1-uke#perioden">Min liste <span class="antall">5</span></a>',
         topp,
     )
     assert html.index('<div class="aksjetopp" id="aksjetoppen">') < html.index('class="tabellboks"')
@@ -566,9 +568,9 @@ def test_valget_paa_oversikten_beholder_sorteringen(klient):
         .split('<div class="aksjetopp" id="aksjetoppen">', 1)[1]
         .split("</nav>", 1)[0]
     )
-    assert 'href="/?sorter=kurs&amp;orden=stigende#aksjetoppen" aria-current="true">Alle' in topp
+    assert 'href="/?sorter=kurs&amp;orden=stigende#perioden" aria-current="true">Alle' in topp
     # Story 8.23 (tillegg 2, B7): «Min liste» filtrerer på oversikten.
-    assert 'href="/?vis=min&amp;sorter=kurs&amp;orden=stigende#aksjetoppen">Min liste' in topp
+    assert 'href="/?vis=min&amp;sorter=kurs&amp;orden=stigende#perioden">Min liste' in topp
 
 
 def test_de_nye_radene_brytes_paa_smal_skjerm():

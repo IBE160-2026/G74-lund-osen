@@ -715,10 +715,11 @@ class TestForsiden:
             tilkobling.close()
         side = html(klient)
         # Story 8.38 (AK35): linja med lista og merkene, eller som før.
+        # Story 8.44 (AK42): «I Min liste skilte denne/disse seg ut:» over radene.
         linja = re.search(
             r'<p class="min-liste-linje">I Min liste skilte [^<]+ \(3 av 3, positiv\) seg ut\. '
             r'<span class="merke-app">Skrevet av appen\.</span></p>'
-            r'|<div class="min-liste-linje"><span>I Min liste skilte</span><ul class="ki-aksjene">.*?'
+            r'|<div class="min-liste-linje"><span>I Min liste skilte (?:denne|disse) seg ut:</span><ul class="ki-aksjene">.*?'
             r'<span class="merke-app">Skrevet av appen\.</span></div>',
             side,
         )

@@ -39,6 +39,8 @@ SISTE = "2026-10-09"  # siste dag med kurs i demobasen
 
 HVORFOR = "Ved hver linje står signalet den dagen du skrev, og nederst signalet nå, så du ser hva som har endret seg."
 LAGRES = "Notatet lagres når du trykker en av knappene."
+# Story 8.44 (AK7): linja rett under knappene, der «Lagre og følg med» står.
+KNAPPENE = "Lagre notatet Lagre og følg med “Lagre og følg med” lagrer notatet og legger aksjen i Min liste ★."
 
 
 def _ikke_under_data(sti: Path) -> Path:
@@ -549,6 +551,7 @@ class TestSkjemaet:
         """Akseptkriterium 1 og 2: ville feilet hvis skjemaet på aksjesiden
         eller i panelet manglet «Lagre notatet» eller «Lagre og følg med», hadde
         dem i en annen rekkefølge, eller manglet linja om at notatet lagres med
+        knappene. Story 8.44 (AK7): linja om «Lagre og følg med» står etter
         knappene."""
         side = _side(klient, f"/aksje/{AKSJE}?dag=2026-10-01")
         skjemaene = _finn(_tre(side), "form", "nytt-notat")
@@ -556,10 +559,10 @@ class TestSkjemaet:
         for skjema in skjemaene:
             tekst = _ren(skjema["tekst"])
             assert "Høyst 280 tegn." in tekst and LAGRES in tekst
-            assert tekst.endswith("Lagre notatet Lagre og følg med"), tekst
+            assert tekst.endswith(KNAPPENE), tekst
         assert "Notatet får datoen torsdag 01.10." in _ren(skjemaene[0]["tekst"])
         valget = _finn(_tre(_side(klient, "/")), "form", "nytt-notat")
-        assert len(valget) == 1 and _ren(valget[0]["tekst"]).endswith("Lagre notatet Lagre og følg med")
+        assert len(valget) == 1 and _ren(valget[0]["tekst"]).endswith(KNAPPENE)
         assert LAGRES in _ren(valget[0]["tekst"])
 
     def test_lagre_notatet_setter_ingen_stjerne(self, klient, demobase):
@@ -809,7 +812,11 @@ class TestKortet:
             kort = _kortene(_side(klient, adresse), i_panelet)
             assert len(kort) == antall, adresse
             kortet = next(k for k in kort if "foerste teksten" in k["tekst"])
+            # Story 8.44 (AK4): «Slett linja» står ved hver av de to linjene,
+            # og «Slett» for hele kortet er fortsatt sist.
             tekst = _ren(kortet["tekst"])
+            assert tekst.count("Slett linja") == 2, (adresse, tekst)
+            tekst = tekst.replace("Slett linja", "")
             plass = [
                 tekst.index(t)
                 for t in (
@@ -1055,13 +1062,15 @@ class TestLeggTil:
         assert len(_rader(demobase)) == 1
         assert [rad[2:4] for rad in _rader(demobase, "notatlinje")] == [(SISTE, "fra valget")]
 
-    def test_en_linje_kan_ikke_endres_eller_slettes_for_seg(self, klient, demobase):
+    def test_en_linje_kan_ikke_endres(self, klient, demobase):
         """Akseptkriterium 17 (spørsmål 8): ville feilet hvis appen hadde en
-        adresse som endrer eller sletter én linje."""
+        adresse som endrer én linje. Story 8.44 (AK4, AK5): «Slett linja» og
+        «Angre» har sine to adresser, og ingen andre; de prøves i
+        test_funnene_8_44.py."""
         _notat(klient)
         _linje(klient)
         (linja,) = _rader(demobase, "notatlinje")
-        for adresse in ("linje/slett", "linje/endre", f"linje/{linja[0]}/slett", f"linje/{linja[0]}"):
+        for adresse in ("linje/endre", f"linje/{linja[0]}/slett", f"linje/{linja[0]}"):
             svar = klient.post(f"/aksje/{AKSJE}/notat/{adresse}", data={"id": linja[0], "bekreftet": "1"})
             assert svar.status_code in (404, 405), adresse
         # «Slett» med en id som ikke er kortets, sletter ingenting.
@@ -1069,7 +1078,7 @@ class TestLeggTil:
         assert svar.status_code == 303 and len(_rader(demobase)) == 1
         assert _rader(demobase, "notatlinje") == [linja]
         regler = [str(r) for r in app_modul.app.url_map.iter_rules() if "notat" in str(r)]
-        assert sorted(regler) == ["/aksje/<symbol>/notat", "/aksje/<symbol>/notat/linje", "/aksje/<symbol>/notat/slett", "/notat"]  # fmt: skip
+        assert sorted(regler) == ["/aksje/<symbol>/notat", "/aksje/<symbol>/notat/linje", "/aksje/<symbol>/notat/linje/angre", "/aksje/<symbol>/notat/linje/slett", "/aksje/<symbol>/notat/slett", "/notat"]  # fmt: skip
 
 
 @pytest.fixture

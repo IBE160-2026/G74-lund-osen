@@ -125,7 +125,8 @@ class TestMinListePaaOversikten:
         assert set(_radene(html)) == set(demo.MERKET_I_DEMOEN)
         assert '<div class="aksjetopp" id="aksjetoppen">' in html and '<section class="hovedindeks"' in html
         topp = html.split('<div class="aksjetopp" id="aksjetoppen">', 1)[1].split("</nav>", 1)[0]
-        assert re.search(r'href="/\?vis=min#aksjetoppen" aria-current="true">Min liste', topp)
+        # Story 8.44 (AK19): «Alle» og «Min liste» lander på perioden.
+        assert re.search(r'href="/\?vis=min#perioden" aria-current="true">Min liste', topp)
 
     def test_beholder_perioden_og_sorteringen(self, klient):
         """Ville feilet hvis sorteringen, perioden eller «Standard rekkefølge»
