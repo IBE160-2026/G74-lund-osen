@@ -2,7 +2,7 @@
 title: "Ordlista"
 status: aktiv
 created: 2026-12-10
-updated: 2026-12-12T03:40
+updated: 2026-12-12T13:02
 ---
 
 # Ordlista
@@ -42,6 +42,7 @@ gjelder bare i den sammenhengen, og testen sjekker det i setningen det står i
 | Min liste | aksjene med gul stjerne | ★ | |
 | Dine egne aksjer | aksjene du har lagt til selv, opptil 18 i alt | «Egen» | |
 | Utenfor målingen | omsettes for under 32 MNOK om dagen, eller ikke målt; «Kan følges, men grensene i sjekkene er satt ut fra aksjer som handles mer.» | grått merke | «mindre sikkert», «Signalet er målt på» |
+| Over 32 MNOK, 10–32 MNOK, Under 10 MNOK | nivåene i filteret på «Følg en aksje»: bare hvor mye aksjen omsettes, ikke hvor sikkert signalet er; under 32 MNOK får aksjen merket «Utenfor målingen» i begge nivåene | brikkene under «Målt omsetning» | «høy» om nivåene, «middels» om nivåene, «lav» om nivåene, «sikker» om nivåene, «pålitelig» om nivåene, «stole på» om nivåene |
 | teller like mye | uten vekt i en sum eller et snitt | | «uten vekt», «uten vekting» |
 | det vanlige | medianen eller de vanlige svingningene, i appens tekster; tallene står i `docs/hjelp.md`; «vanlig omsetning» på «Følg en aksje» | | «median», «medianen» |
 | Trykk | å velge en lenke, knapp eller dag | | «Klikk» |

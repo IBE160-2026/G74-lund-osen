@@ -293,8 +293,9 @@ class TestEtterGjennomgangen:
         navn = re.findall(r"</svg>(\w+) <span class=\"antall\">", html)
         # Story 8.22 (tillegget 10.11 kl. 17:16): 11, med Helse og Teknologi
         # fra de nye målte i demoen. Var 9. Story 8.35: 12, fordi Matfjord
-        # Merkevarer har kurser, og Konsum dermed en liste.
-        assert {"Eiendom", "Kraft", "Helse", "Teknologi", "Konsum"} <= set(navn) and len(navn) == 12
+        # Merkevarer har kurser, og Konsum dermed en liste. Story 8.43 (spørsmål
+        # 7): 13, fordi Vikvåg Forbruk har en måling, og Forbruk dermed en liste.
+        assert {"Eiendom", "Kraft", "Helse", "Teknologi", "Konsum", "Forbruk"} <= set(navn) and len(navn) == 13
         assert navn == [b for b in BRANSJENE if b in navn]
 
 

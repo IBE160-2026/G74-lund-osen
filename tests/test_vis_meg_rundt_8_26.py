@@ -948,7 +948,8 @@ class TestBrikkeneIFoelg:
         for rad in re.findall(r'<tr class="foelgbar"[^>]*>', side):
             for felt in ("data-bransje", "data-omsetning", "data-median", "data-rang"):
                 assert felt + '="' in rad, (felt, rad)
-            assert re.search(r'data-omsetning="(over|under|ikke)"', rad)
+            # Story 8.43: tre nivåer og «ikke».
+            assert re.search(r'data-omsetning="(over|mellom|lav|ikke)"', rad)
 
     def test_samme_i_den_ekte_versjonen(self, ekte):
         """Ville feilet hvis antallet og den grå brikken bare fantes i demoen."""
@@ -976,7 +977,7 @@ class TestBrikkeneIFoelg:
                 f"{data}.sort((a, b) => o.FOLGLISTA.sammenlign(a, b, {json.dumps(sortering)})).map((r) => r.kode)"
             )
             assert js == server, sortering
-        for omsetning in ("over", "under", "ikke"):
+        for omsetning in ("over", "mellom", "lav", "ikke"):
             server = _synlige(_side(klient, f"/folg?omsetning={omsetning}&bransje=Kraft&bransje=Helse"))
             js = node._kjoer(
                 f"{data}.filter((r) => o.FOLGLISTA.passer(r, '', ['Kraft', 'Helse'], {json.dumps(omsetning)})).map((r) => r.kode)"

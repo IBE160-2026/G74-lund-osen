@@ -2,7 +2,7 @@
 title: "Designregler"
 status: aktiv
 created: 2026-10-01
-updated: 2026-12-11T16:29
+updated: 2026-12-12T11:41
 ---
 
 # Designregler
@@ -127,6 +127,7 @@ Regler for hvordan alle skjermbildene ser ut. Kravene står i `prd.md` og `epics
   *Lagt til 2026-11-22 (gruppens svar kl. 18:23, D1 og D2 i `DESIGN.md`, rådet anbefalte det):* appen gjelder. Merket «Egen» har tekst og kant i `--egen` `#1D4ED8`, og en egen aksje har ingen blå strek.
 - Utenfor målingen: en egen aksje som omsettes for under 32 MNOK om dagen. Grensene i signalet er målt på aksjer som omsettes for over 32 MNOK, og så mye handel gjør dem lette å kjøpe og selge (begrunnelser.md §2). Teksten sier ikke «de 15» (Marian 02.10 kl. 21.56). Ikke «krav» og ikke «omsatt for lite». Grått merke, fordi gult betyr 3 av 3.
   *Rettet 2026-10-13, endringsforslaget 13.10 (punkt 4.3):* «en egen aksje» blir «en aksje», fordi hele lista kan byttes (08.10). Resten står.
+  *Lagt til 2026-12-12 (story 8.43, gruppens svar 11.12 kl. 12:15, rådet anbefalte det):* filteret på «Følg en aksje» deler aksjene under 32 MNOK i to nivåer, «10–32 MNOK» og «Under 10 MNOK». Nivåene er bare visning og sier bare hvor mye aksjen omsettes, ikke hvor sikkert signalet er. Merket står som før på alle under 32 MNOK, med setningen fra svaret 10.12 kl. 15:36.
 - Børsen, bransjen eller selskapet: hvor dagens bevegelse ser ut til å komme fra, ikke hvorfor. Børsen er hovedindeksen, og tallet står med «for hovedindeksen». Regnes alltid av lista som er aktiv, også egne aksjer som er hentet. Svarene er «Børsen», «Bransjen», «Selskapet», «Selskapet eller bransjen» og «Liten bevegelse».
 - Bransjer: 13, hver med navn og symbol (tavla «Bransjer»). De 11 hos Euronext (ICB), med sjømat og shipping for seg, som Euronexts indekser OBSFX og OBSHX. Nye: Forbruk, Teknologi, Helse, Eiendom og Kraft.
 - Sortering: vinkler i den svarte kolonneraden. Pilene er bare for retning.

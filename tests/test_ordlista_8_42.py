@@ -65,6 +65,10 @@ OM_REGLENE = {
     "retningen": r"retning|\bpek",
     "3 av 3": r"3 av 3|alle tre|alle sjekkene",
     "noe annet enn knappen": r".",
+    # Story 8.43 (spørsmål 16): ordene om nivåene i filteret sjekkes i setninger
+    # om omsetningen i MNOK eller om nivåene, fordi «høy», «lav» og «sikker»
+    # står om andre ting i docs/hjelp.md og på sidene («Er du sikker?»).
+    "nivåene": r"MNOK|nivå",
 }
 # Knappen «I går» (perioder.foerste_knapp) og navnet på den i «…».
 KNAPPEN = re.compile(r"«I går»|>\s*I går\s*<")

@@ -3393,12 +3393,18 @@ INGEN_BRANSJE = "Aksjen har ingen bransje i lista over Oslo Børs, så den kan i
 INGEN_TREFF = "Ingen aksjer passer med søket og filteret."
 
 
-def tomme_grunner(grense: float | None = None) -> dict[str, str]:
-    g = f"{valg.GRENSE_MNOK if grense is None else grense:.0f}"
+def tomme_grunner(grense: float | None = None, nedre: float | None = None) -> dict[str, str]:
+    # Story 8.43 (AK3): en grunn for hvert nivå, med navnet på knappen fra
+    # omsetningsfilter() og grensene fra valg.py.
+    g, n = ferdige_lister.nivaagrensene(grense, nedre)
+    knapp = dict(ferdige_lister.omsetningsfilter(grense, nedre))
     return {
         ferdige_lister.IKKE_MAALT: "Alle aksjene er målt, så ingen står under «Ikke målt ennå».",
-        ferdige_lister.OVER: f"Ingen av aksjene er målt over {g} MNOK, så ingen står under «Over {g} MNOK».",
-        ferdige_lister.UNDER: f"Ingen av aksjene er målt under {g} MNOK, så ingen står under «Under {g} MNOK (kan følges)».",
+        ferdige_lister.OVER: f"Ingen av aksjene er målt over {g} MNOK, så ingen står under «{knapp[ferdige_lister.OVER]}».",
+        ferdige_lister.MELLOM: (
+            f"Ingen av aksjene er målt mellom {n} og {g} MNOK, så ingen står under «{knapp[ferdige_lister.MELLOM]}»."
+        ),
+        ferdige_lister.LAV: f"Ingen av aksjene er målt under {n} MNOK, så ingen står under «{knapp[ferdige_lister.LAV]}».",
     }
 
 
@@ -3526,6 +3532,7 @@ def folg_side():
         valgt_omsetning=valgt_omsetning,
         bransjene=valg.BRANSJENE,
         omsetningsfilter=ferdige_lister.omsetningsfilter(),
+        omsetningsgruppe=ferdige_lister.omsetningsgruppe,
         per_omsetning=per_omsetning,
         omsetningslinje=valg.omsetningslinje(),
         utenfor_forklart=valg.UTENFOR_FORKLART,

@@ -158,7 +158,8 @@ class TestFilteret:
         for b in ("Helse", "Kraft"):
             assert f'<input type="checkbox" name="bransje" value="{b}" checked>' in html
         assert '<h2 class="alle-tittel" id="alle-tittel">Alle som kan følges i Helse og Kraft</h2>' in html
-        assert _rader(_side(klient, "/folg?bransje=Kraft&bransje=Helse&omsetning=under")) == ["NYB"]
+        # Story 8.43: NYB med 10 MNOK står i «10–32 MNOK».
+        assert _rader(_side(klient, "/folg?bransje=Kraft&bransje=Helse&omsetning=mellom")) == ["NYB"]
         assert _rader(_side(klient, "/folg?bransje=Helse&bransje=Tull")) == ["NYB"]
 
     def test_alle_tar_bort_bransjene_og_beholder_resten(self, klient):  # noqa: F811
@@ -200,12 +201,14 @@ class TestFilteret:
         )
 
     def test_maalt_omsetning(self, klient, stier):  # noqa: F811
-        """Spørsmål 6: ville feilet hvis «Over 32 MNOK», «Under 32 MNOK» eller
-        «Ikke målt ennå» viste feil aksjer. NYC er målt med feil, og regnes
+        """Spørsmål 6: ville feilet hvis «Over 32 MNOK», «10–32 MNOK», «Under 10
+        MNOK» eller «Ikke målt ennå» viste feil aksjer (story 8.43). NYC er målt med feil, og regnes
         som ikke målt, som i Valglager.omsetning."""
         maal(stier[1], [("NYA", 50e6), ("NYB", 10e6), ("NYC", None)])
         assert _rader(_side(klient, "/folg?omsetning=over")) == ["NYA"]
-        assert _rader(_side(klient, "/folg?omsetning=under")) == ["NYB"]
+        # Story 8.43: NYB med 10 MNOK står i «10–32 MNOK», og ingen er under 10 MNOK.
+        assert _rader(_side(klient, "/folg?omsetning=mellom")) == ["NYB"]
+        assert _rader(_side(klient, "/folg?omsetning=lav")) == []
         assert _rader(_side(klient, "/folg?omsetning=ikke")) == ["NYC", "NYD"]
 
 
@@ -264,7 +267,7 @@ class TestFunksjonene:
         filtrene ga noe annet enn de fire valgene sier."""
         rader = [self.A, self.B, self.C]
         assert filtrer(rader, "CÆS", (), "") == [self.C]
-        assert filtrer(rader, "", ("Kraft",), "under") == [self.B]
+        assert filtrer(rader, "", ("Kraft",), "mellom") == [self.B]
         assert filtrer(rader, "", (), "ikke") == [self.C]
         assert filtrer(rader, " ", (), "") == rader
         # Gjennomgangen (BH5, ECH7): ticker og navn hver for seg, som skriptet.
@@ -280,7 +283,7 @@ class TestFunksjonene:
         paa = Foelgbar("PP", "På grensen", "Kraft", 32e6, date(2026, 10, 22), False)
         under = Foelgbar("UU", "Under", "Kraft", 32e6 - 1, date(2026, 10, 22), False)
         assert filtrer([paa, under], "", (), "over") == [paa] and not paa.utenfor
-        assert filtrer([paa, under], "", (), "under") == [under] and under.utenfor
+        assert filtrer([paa, under], "", (), "mellom") == [under] and under.utenfor
 
     def test_norsk_alfabet(self):
         """Gjennomgangen (ECH8): ville feilet hvis Å sto foran Æ og Ø, eller
@@ -398,8 +401,10 @@ class TestDemoen:
         # Story 8.35: Havlys Kraft og Breivik Kraft følges alt (før sto de først her).
         assert _rader(kraft) == ["STRM", "LYSV"]
         assert _rader(_side(k, "/folg?bransje=Kraft&sorter=navn")) == ["LYSV", "STRM"]
-        assert _rader(_side(k, "/folg?omsetning=under")) == ["STRM", "NRDE"]
-        assert set(_rader(_side(k, "/folg?omsetning=ikke"))) == {"LYSV", "SKRH", "TNDT", "VKVF"}
+        assert _rader(_side(k, "/folg?omsetning=mellom")) == ["STRM", "NRDE"]
+        # Story 8.43 (spørsmål 7): Vikvåg Forbruk har en oppdiktet måling på 4,0 MNOK.
+        assert _rader(_side(k, "/folg?omsetning=lav")) == ["VKVF"]
+        assert set(_rader(_side(k, "/folg?omsetning=ikke"))) == {"LYSV", "SKRH", "TNDT"}
         assert _rader(_side(k, "/folg?q=fjord")) == ["FJHE"]
 
     def test_brikkene_og_det_valgte_i_demoen(self, tmp_path, monkeypatch):
@@ -428,7 +433,8 @@ class TestDemoen:
         med ikon og antall for hver av bransjelistene (som hjelpen sier),
         eller siden «Er du sikker?» manglet aksjene, «Avbryt», «Bruk denne
         lista» eller demoboksen. Story 8.35: tolv, fordi Matfjord Merkevarer
-        har kurser og Konsum dermed en liste. Var elleve."""
+        har kurser og Konsum dermed en liste. Var elleve. Story 8.43 (spørsmål
+        7): 13, fordi Vikvåg Forbruk er målt og Forbruk dermed har en liste."""
         k = self._klient(tmp_path, monkeypatch)
         min_liste = _side(k, "/min-liste")
         knappene = re.findall(
@@ -436,8 +442,8 @@ class TestDemoen:
             min_liste,
             re.S,
         )
-        assert len(knappene) == 12
-        assert "ferdige lister for tolv bransjer" in (ROT / "docs" / "hjelp.md").read_text(encoding="utf-8")
+        assert len(knappene) == 13
+        assert "ferdige lister for alle de 13 bransjene" in (ROT / "docs" / "hjelp.md").read_text(encoding="utf-8")
         html = _side(k, "/ferdig-liste?bransje=Kraft")
         assert "Er du sikker?" in html and "Havlys Kraft" in html
         assert '<a class="knapp" href="/min-liste#ferdige-lister">Avbryt</a>' in html
@@ -460,7 +466,7 @@ class TestDemoen:
         sidene = ("/folg", "/folg?bransje=Kraft", "/folg?omsetning=ikke", "/folg?kode=STRM", "/min-liste", "/")
         # Gjennomgangen av tillegg 3 (VG5): aksjene i de ferdige listene står på siden «Er du sikker?».
         sidene += tuple(re.findall(r'href="(/ferdig-liste\?bransje=[^"]+)"', _side(k, "/min-liste")))
-        assert len(sidene) == 6 + 12
+        assert len(sidene) == 6 + 13
         for adresse in sidene:
             html = k.get(adresse).data.decode("utf-8").split("<main>", 1)[1]
             for aksje in AKSJEUNIVERS:
