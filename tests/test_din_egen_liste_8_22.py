@@ -119,7 +119,9 @@ def test_demoen_viser_kortene_og_trenger_ingen_noekkel(tmp_path, monkeypatch):
     assert len(kortene) == 3
     # Story 8.26 (tillegg 12): én linje med ✓, de ferdige listene som brikker
     # i steg 3, og «Åpne eodhd.com» til siden i demoen.
-    assert '<span class="hake" aria-hidden="true">✓</span> Demoen trenger ingen nøkkel.</span>' in kortene[1]
+    # Story 8.44 (AK45): linja står over kortene i demoen, ikke i kort 2.
+    assert "Demoen trenger ingen nøkkel" not in kortene[1]
+    assert html.count("Slik kommer du i gang i den ekte versjonen. Demoen trenger ingen nøkkel.") == 1
     assert 'id="ferdige-lister"' in kortene[2] and 'class="knapp ferdigknapp"' in kortene[2]
     assert '<a class="knapp" href="/eodhd-demo">Åpne eodhd.com</a>' in kortene[0] and "eodhd.com/register" not in html
 
@@ -358,6 +360,7 @@ def test_demoen_har_det_samme_kortet(tmp_path, monkeypatch):
     monkeypatch.delenv(app_modul.I_DOCKER, raising=False)
     monkeypatch.setattr(app_modul, "naa", lambda: datetime(2026, 10, 13, 12, 0).astimezone())
     andre = _kortene(app_modul.app.test_client().get("/min-liste").data.decode("utf-8"))[1]
-    assert '<span class="hake" aria-hidden="true">✓</span> Demoen trenger ingen nøkkel.</span>' in andre
+    # Story 8.44 (AK45): linja står over kortene i demoen, ikke i kort 2.
+    assert "Demoen trenger ingen nøkkel" not in andre
     assert "Nøkkelen virket" not in andre and "Ingen henting har lagret kurser ennå" not in andre
     assert 'popovertarget="hjelp-noekkel"' in andre and "<input" not in andre

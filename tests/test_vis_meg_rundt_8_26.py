@@ -815,7 +815,8 @@ class TestDinEgenListeSomTavla:
             assert "eodhd.com/register" not in _side(klient, sti), sti
         kortene = _stegene(_side(klient, "/min-liste"))
         assert '<a class="knapp" href="/eodhd-demo">Åpne eodhd.com</a>' in kortene[0]
-        assert '<span class="hake" aria-hidden="true">✓</span> Demoen trenger ingen nøkkel.</span>' in kortene[1]
+        # Story 8.44 (AK45): linja står over kortene i demoen, ikke i kort 2.
+        assert "Demoen trenger ingen nøkkel" not in kortene[1]
 
     def test_den_ekte_versjonen_lenker_til_registreringen(self, ekte):
         """Ville feilet hvis den ekte versjonen ikke åpnet registreringen hos

@@ -782,3 +782,37 @@ class TestAK44TreGanger:
         assert 'knapp("Lukk", "omvisning-lukk", lukket)' in kode
         assert 'if (lov.ferdig) skriv("localStorage", vist, O.LUKKET);' in kode
         assert 'skriv("localStorage", O.VIST' not in kode
+
+
+# --- AK45: linja om nøkkelen over kortene i demoen ----------------------------
+
+AK45_LINJA = "Slik kommer du i gang i den ekte versjonen. Demoen trenger ingen nøkkel."
+
+
+def _kom_i_gang(k) -> str:
+    s = side(k, "/min-liste")
+    start = s.index('id="egen-liste-tittel"')
+    return s[start : s.index("</ol>", s.index('<ol class="stegkort">', start)) + 5]
+
+
+class TestAK45LinjaOverKortene:
+    """AK45 (gruppens svar 12.12 kl. 18:03): i demoen står «✓ Slik kommer du i
+    gang i den ekte versjonen. Demoen trenger ingen nøkkel.» over de tre
+    kortene, og ikke nederst i kort 2. Den ekte versjonen er som før."""
+
+    def test_en_gang_over_kortene_i_demoen(self, klient):  # noqa: F811
+        """Ville feilet med linja nederst i kort 2, som før."""
+        s = side(klient, "/min-liste")
+        assert s.count(AK45_LINJA) == 1
+        delen = _kom_i_gang(klient)
+        foer, _, kortene = delen.partition('<ol class="stegkort">')
+        assert AK45_LINJA in tekst(foer) and "Demoen trenger ingen nøkkel" not in kortene
+        assert '<span class="noekkelstatus virker"><span class="hake" aria-hidden="true">✓</span> ' + AK45_LINJA in foer
+
+    def test_ikke_i_den_ekte_versjonen(self, ekte):  # noqa: F811
+        """Ville feilet hvis linja sto i den ekte versjonen."""
+        s = side(ekte, "/min-liste")
+        assert "Demoen trenger ingen nøkkel" not in s and "Slik kommer du i gang i den ekte" not in s
+
+    def test_ingen_raadsord(self):
+        assert not raadene(AK45_LINJA)

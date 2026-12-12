@@ -1527,6 +1527,9 @@ p.investorboble .skjult { position: absolute; width: 1px; height: 1px; overflow:
 :where(.side-oversikt) .kort-steg .handling .noekkelstatus { display: block; margin: 0; }
 :where(.side-oversikt) .kort-steg .noekkelstatus.virker { border: none; padding: 0; }
 :where(.side-oversikt) .kort-steg .hake { color: var(--opp); font-weight: 700; }
+/* Story 8.44 (AK45): linja i demoen over kortene, i samme stil som linja med ✓ i kort 2 før. */
+:where(.side-oversikt) .egne > p.demonoekkel { font-size: 14px; }
+:where(.side-oversikt) .egne > p.demonoekkel .hake { color: var(--opp); font-weight: 700; }
 :where(.side-oversikt) .stegknapper { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 :where(.side-oversikt) .folgskjema { display: grid; gap: 10px; margin: 16px 0; }
 :where(.side-oversikt) .folgskjema .knapper { display: flex; gap: 12px; justify-content: flex-end; }
