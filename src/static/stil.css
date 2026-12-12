@@ -1904,9 +1904,13 @@ header.stripe button.sideknapp[hidden] { display: none; }
    (svaret kl. 14:25): boksen er bredere, så radene for T, B og I står på én
    linje og grafen med volumet får plass under boksen ved 1280 × 800. */
 .omvisning.oeverst { top: 16px; bottom: auto; width: min(600px, calc(100vw - 32px)); }
+/* Story 8.44 (AK38, ønsket 12.12 kl. 18:21): i steg 15 og 16 står den smale
+   boksen nede til høyre fra 640 px, som i de andre stegene, og siden ruller
+   så kurslinja står over den. Under 640 px står den øverst, som før. */
+@media (min-width: 640px) { .omvisning.omvisning-grafen { width: min(420px, calc(100vw - 32px)); } }
 @media (max-width: 639.98px) {
   .omvisning { left: 0; right: 0; bottom: 0; width: 100%; max-height: 50vh; border-radius: 16px 16px 0 0; }
-  .omvisning.oeverst { top: 0; bottom: auto; width: 100%; border-radius: 0 0 16px 16px; }
+  .omvisning.oeverst, .omvisning.omvisning-grafen { top: 0; bottom: auto; width: 100%; border-radius: 0 0 16px 16px; }
   .omvisning-kortene { grid-template-columns: 1fr; }
 }
 /* Story 8.27 (gruppens svar 11.11 kl. 21:09–21:20): «Mine notater» i et

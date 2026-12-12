@@ -495,3 +495,77 @@ def test_ak25_ingen_ring_krysser_noe(klient, tmp_path, side, bredde):  # noqa: F
     assert feil == [], "\n".join(map(str, feil))
     ubrukte = {u for u, (her, _) in UNNTAK.items() if (side, bredde) in her} - brukt
     assert not ubrukte, f"Unntak som ikke trengs lenger: {ubrukte}"
+
+
+# --- AK38: boksen nede til høyre i steg 15 og 16 (ønsket 12.12 kl. 18:21) --------
+
+GRAFEN = r"""
+await visPaaNytt(INDEKSEN, ADRESSEN);
+const boks = document.querySelector(".omvisning");
+const graf = document.querySelector("main figure svg.graf");
+const linja = document.querySelector("main figure svg.graf polyline.kurslinje");
+const merkene = Array.from(document.querySelectorAll("main figure svg.graf .signaldag")).filter(synligEl).map(R);
+const rader = Array.from(boks.querySelectorAll(".omvisning-rad, .omvisning-innhold > p")).filter(synligEl)
+  .map((el) => ({tekst: el.textContent.trim().slice(0, 50), linjer: linjer(el.querySelector(":scope > .forklaring") || el)}));
+ferdig({boks: R(boks), graf: graf ? R(graf) : null, linja: linja ? R(linja) : null, merkene, rader, hoeyde: innerHeight});
+"""
+
+
+def _ett_steg(k, tmp_path, adresse, nr, bredde, hoeyde, skript, aksjen=None):
+    html = k.get(adresse).data.decode("utf-8")
+    d = dataene(html)
+    i = next(j for j, s in enumerate(d["steg"]) if s["nr"] == nr)
+    aksjen = aksjen or dataene(k.get("/").data.decode("utf-8"))["aksjen"]
+    skript = HJELP + skript.replace("INDEKSEN", str(i)).replace("ADRESSEN", json.dumps(adresse))
+    return _kjoer(html, tmp_path, bredde, hoeyde, skript, _foer(adresse, i, aksjen))
+
+
+def _hoeyre_nede(boks, bredde, hoeyde) -> bool:
+    """Boksen står nede til høyre, 16 px fra kantene, som i de andre stegene."""
+    return abs(bredde - 16 - boks[3]) <= SLINGRE and abs(hoeyde - 16 - boks[1]) <= SLINGRE
+
+
+@pytest.mark.parametrize("bredde", [390, 1280, 1366, 1920])
+@pytest.mark.parametrize("nr", [15, 16])
+def test_ak38_boksen_nede_til_hoeyre_under_kurslinja(versjon, tmp_path, nr, bredde):
+    """Ville feilet hvis boksen i steg 15 eller 16 sto øverst ved 1280, 1366
+    eller 1920 px, ikke nede til høyre som i de andre stegene, var bredere enn
+    ca. 420 px, dekket kurslinja eller et merke på den, eller hadde en linje
+    som brytes; eller ikke sto øverst ved 390 px (AK38, gruppens ønske 12.12
+    kl. 18:21). Volumet og navnene til høyre er ikke med."""
+    _, k = versjon
+    aksjen = dataene(k.get("/").data.decode("utf-8"))["aksjen"]
+    hoeyde = HOEYDENE[bredde]
+    r = _ett_steg(k, tmp_path, aksjen, nr, bredde, hoeyde, GRAFEN)
+    boks, linja = r["boks"], r["linja"]
+    assert r["graf"] and linja, r
+    if bredde == 390:
+        assert abs(boks[0]) <= SLINGRE, ("boksen står ikke øverst", boks)
+        return
+    assert boks[3] - boks[2] <= 425, ("boksen er for bred", boks)
+    assert _hoeyre_nede(boks, bredde, hoeyde), ("boksen står ikke nede til høyre", boks)
+    assert linja[0] >= -SLINGRE and linja[1] <= hoeyde + SLINGRE, ("kurslinja er ikke i vinduet", linja, hoeyde)
+
+    def dekker(x):
+        return boks[2] < x[3] - SLINGRE and boks[3] > x[2] + SLINGRE and boks[0] < x[1] - SLINGRE and boks[1] > x[0]
+
+    assert not dekker(linja), ("boksen dekker kurslinja", boks, linja)
+    assert [m for m in r["merkene"] if dekker(m)] == [], ("boksen dekker merker på kurslinja", boks)
+    brutt = [x for x in r["rader"] if x["linjer"] > 1]
+    assert brutt == [], brutt
+
+
+@pytest.mark.parametrize("bredde", [1280, 1920])
+def test_ak38_knappene_som_i_steg_14_og_17(versjon, tmp_path, bredde):
+    """Ville feilet hvis «Lukk», «Tilbake» eller «Neste» i steg 15 eller 16
+    sto et annet sted enn i steg 14 og 17, så gruppen måtte flytte musa for å
+    gå videre (AK38, ønsket 12.12 kl. 18:21)."""
+    stegene = {s["nr"]: s for s in _stegene(versjon, tmp_path, "aksje", bredde)}
+    assert {14, 15, 16, 17} <= set(stegene), sorted(stegene)
+    for navn in ("lukk", "tilbake", "neste"):
+        punkt = {nr: stegene[nr]["knapper"][navn] for nr in (14, 15, 16, 17)}
+        assert all(p for p in punkt.values()), (navn, punkt)
+        hoeyre = {nr: round(p[3]) for nr, p in punkt.items()}
+        bunn = {nr: round(p[1]) for nr, p in punkt.items()}
+        assert max(hoeyre.values()) - min(hoeyre.values()) <= SLINGRE, (navn, hoeyre)
+        assert max(bunn.values()) - min(bunn.values()) <= SLINGRE, (navn, bunn)

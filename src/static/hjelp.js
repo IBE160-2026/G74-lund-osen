@@ -915,14 +915,49 @@ if (typeof module === "object" && module.exports) {
     const m = maalene(s);
     const b = boksrute();
     const stor = O.samlet([m.stor, m.kolonne].filter(Boolean));
-    let dy = s.boks === "oeverst" ? O.rullingUnder(stor, m.smaa, b) : O.rulling(stor, m.smaa, b, window.innerHeight);
+    let dy = boksenOeverst(s) ? O.rullingUnder(stor, m.smaa, b) : O.rulling(stor, m.smaa, b, window.innerHeight);
     // Story 8.38 (AK46): «over» er det som skal stå synlig over ringen, som
     // overskriften «Mine notater», uten egen ring. Siden rulles da mindre,
     // aldri mer, så ringen ikke flyttes ned under boksen uten grunn.
     for (const r of (s.over || []).flatMap((v) => elementene(v)).map(synlig).filter(Boolean)) {
       if (r.top - dy < OMVISNING.LUFT) dy = Math.min(dy, r.top - OMVISNING.LUFT);
     }
+    // Story 8.44 (AK38 og AK40): kurslinja i steg 15 og 16, og slagordet og
+    // teksten under i steg 20, står i vinduet og fri av boksen. Ringen kan da
+    // gå over toppen av vinduet.
+    const rom = rommet(s);
+    if (rom && rom[0] <= rom[1]) dy = Math.min(Math.max(dy, rom[0]), rom[1]);
     if (dy) window.scrollBy({ top: dy, left: 0, behavior: "instant" });
+  }
+
+  // Story 8.44 (AK38, ønsket 12.12 kl. 18:21): i steg 15 og 16 står boksen
+  // øverst bare under 640 px.
+  function boksenOeverst(s) {
+    return s.boks === "oeverst" || (s.boks === "grafen" && window.matchMedia("(max-width: 639.98px)").matches);
+  }
+  // Story 8.44 (AK38 og AK40): det som skal stå synlig og fri av boksen i
+  // steget, i steg 15 og 16 kurslinja og merkene på den, og i steg 20
+  // slagordet og teksten under.
+  function synligeDeler(s) {
+    return (s.synlig || []).flatMap((v) => elementene(v)).filter((el) => el.getClientRects().length > 0);
+  }
+  // Hvor mye siden kan rulles så alt i synlig står i vinduet, over boksen
+  // der det står over eller under den: [minst, mest], eller null uten noe.
+  function rommet(s) {
+    const deler = synligeDeler(s).map(synlig).filter(Boolean);
+    if (!deler.length) return null;
+    const b = boksrute();
+    const oeverst = b && b.top < window.innerHeight / 2;
+    let minst = -Infinity;
+    let mest = Infinity;
+    for (const r of deler) {
+      const ved = b && r.left < b.right && r.right > b.left;
+      const bunn = ved && !oeverst ? b.top - O.LUFT : window.innerHeight - O.LUFT;
+      const topp = ved && oeverst ? b.bottom + O.LUFT : O.LUFT;
+      minst = Math.max(minst, r.bottom - bunn);
+      mest = Math.min(mest, r.top - topp);
+    }
+    return [minst, mest];
   }
 
   // Merkene boksen henter fra siden: teksten i et element, en kopi av et
@@ -1346,6 +1381,7 @@ if (typeof module === "object" && module.exports) {
     // Story 8.42 (spørsmål 27): en smalere boks i steget (omvisning.py, boks).
     boksen.classList.toggle("omvisning-smal", s.boks === "smal");
     boksen.classList.toggle("oeverst", s.boks === "oeverst");
+    boksen.classList.toggle("omvisning-grafen", s.boks === "grafen");
     const teller = document.createElement("p");
     teller.className = "omvisning-teller";
     teller.textContent = O.teller(steg, j, h);

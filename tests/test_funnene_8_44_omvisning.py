@@ -27,6 +27,112 @@ def _steget(nr: int, p: Parametre = STANDARD) -> str:
     return str(omvisning._innhold(nr, p, True, None, 2026, 15))
 
 
+# --- AK38: steg 15 og 16 med korte linjer (svaret 12.12 kl. 14:08) -------------
+
+
+def test_ak38_steg_15_har_de_korte_linjene():
+    """Ville feilet hvis en linje i steg 15 hadde setningen om utslaget, som
+    står i «Mer om grafen», eller liten forbokstav (spørsmål 27)."""
+    assert _forklaringene(_steget(15)) == [
+        "Kursen",
+        "Hovedindeksen",
+        "Trend: snittet de siste 50 børsdagene",
+        "Bevegelse: lyst bånd, vanlig sving",
+        "Interesse: gul strek i volumet",
+        "Mørk strek: vanlig volum de 20 børsdagene før",
+    ]
+
+
+def test_ak38_steg_16_har_overlinja_og_de_korte_linjene():
+    """Ville feilet hvis terskelen sto i raden for Positiv, retningene hadde
+    tall eller liten forbokstav, eller raden for «Regnet i ettertid» manglet
+    (svaret 12.12 kl. 14:08)."""
+    html = _steget(16)
+    assert '<p class="omvisning-gruppe">Dager med 2 eller 3 av 3:</p>' in html
+    assert _forklaringene(html) == [
+        "Positiv",
+        "Negativ",
+        "Blandet",
+        "3 av 3: alle tre slo ut",
+        "Regnet i ettertid",
+        "Justeringsdag: kursen er justert",
+    ]
+    assert "Før musa over grafen for å se tallene hver dag." in html
+
+
+def test_ak38_steg_16_med_terskel_3():
+    """Ville feilet hvis overlinja sa «2 eller 3 av 3» når terskelen er 3
+    (ECH6 i 8.39, merknaden ved spørsmål 27)."""
+    html = _steget(16, Parametre(terskel=3))
+    assert '<p class="omvisning-gruppe">Dager med 3 av 3:</p>' in html
+
+
+def test_ak38_steg_16_bare_retningene_grafen_har():
+    """Ville feilet hvis radene for retningene, «Regnet i ettertid» og
+    justeringsdagen sto uten krever, så steget forklarte et merke grafen ikke
+    har (merknaden ved spørsmål 27)."""
+    krever = dict(zip(_forklaringene(_steget(16)), _krever(_steget(16)), strict=True))
+    assert krever["Positiv"] == "svg.graf .signaldag.positiv"
+    assert krever["Negativ"] == "svg.graf .signaldag.negativ"
+    assert krever["Blandet"] == "svg.graf .signaldag.blandet"
+    assert krever["Regnet i ettertid"] == "svg.graf .signaldag.ettertid"
+    assert krever["Justeringsdag: kursen er justert"] == "svg.graf line.justeringsdag"
+    assert krever["3 av 3: alle tre slo ut"] == ""
+
+
+def _grafene(side: str) -> str:
+    """Kursgrafene på siden, uten merkene i omvisningen (data-steg), som
+    også har den store prikken."""
+    return "".join(re.findall(r'<svg class="graf[ "].*?</svg>', side, re.DOTALL))
+
+
+def _mer_om_grafen(side: str) -> str:
+    return side.split('<details class="mer-om-grafen">', 1)[1].split("</details>", 1)[0]
+
+
+@pytest.fixture(params=["demo", "ekte"])
+def versjon(request):
+    return request.getfixturevalue("klient" if request.param == "demo" else "ekte")
+
+
+def test_ak38_mer_om_grafen_har_3_av_3_naar_grafen_har_en_slik_dag(versjon):
+    """Ville feilet hvis «Mer om grafen» manglet raden for den store prikken
+    når grafen har en dag med 3 av 3 (svaret 12.12 kl. 14:08)."""
+    side = versjon.get("/aksje/BRFE").data.decode("utf-8")
+    assert 'class="signaldag positiv alle' in _grafene(side) or 'class="signaldag negativ alle' in _grafene(side)
+    mer = _mer_om_grafen(side)
+    assert re.search(r'<li class="grafrad" data-rad="alle">.*?<span>3 av 3: alle tre slo ut</span></li>', mer), mer
+
+
+def test_ak38_mer_om_grafen_uten_3_av_3_naar_grafen_ikke_har_det(versjon, monkeypatch):
+    """Ville feilet hvis raden for den store prikken sto i «Mer om grafen»
+    uten en dag med 3 av 3 i grafen. Grafen får ingen slike dager ved at
+    ingen signaldag regnes som 3 av 3."""
+    from dataclasses import replace
+
+    import app as app_modul
+
+    gammel = app_modul.bygg_graf
+
+    def uten_alle(*a, **k):
+        g = gammel(*a, **k)
+        return replace(g, signaldager=tuple(replace(s, alle=False) for s in g.signaldager))
+
+    monkeypatch.setattr(app_modul, "bygg_graf", uten_alle)
+    side = versjon.get("/aksje/BRFE").data.decode("utf-8")
+    grafene = _grafene(side)
+    assert "signaldag positiv" in grafene
+    assert "signaldag positiv alle" not in grafene and "signaldag negativ alle" not in grafene
+    assert 'data-rad="alle"' not in _mer_om_grafen(side)
+
+
+def test_ak38_stegene_15_og_16_har_boksen_ved_grafen():
+    """Ville feilet hvis steg 15 og 16 hadde boksen øverst på alle bredder
+    (boks="oeverst"), så den sto over kortene og grafen lenger ned (AK38)."""
+    stegene = {s["nr"]: s for s in omvisning.omvisningen(demo=True)}
+    assert stegene[15]["boks"] == stegene[16]["boks"] == "grafen"
+
+
 # --- AK43: steg 19 med lenken i kolonnen ---------------------------------------
 
 

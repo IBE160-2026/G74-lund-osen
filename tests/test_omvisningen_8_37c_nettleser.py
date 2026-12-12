@@ -47,7 +47,9 @@ MED_SMAA_RINGER = {3, 5, 8, 11, 14, 18, 24, 26, 27, 29}
 # størrelsene, også 1920 × 1080, så steg 18 mister ingen ring.
 FAAR_IKKE_PLASS = {768: {14: 1}}
 # Story 8.39 (spørsmål 20, svaret 11.12 kl. 13:45): stegene der boksen står
-# øverst, så kursgrafen med navnene står under den.
+# øverst, så kursgrafen med navnene står under den. Story 8.44 (AK38, ønsket
+# 12.12 kl. 18:21): bare under 640 px. Fra 640 px står boksen nede til høyre
+# også i steg 15 og 16, med knappene på samme sted som i de andre stegene.
 OEVERST = {15, 16}
 
 
@@ -274,10 +276,9 @@ def test_ringene_og_knappene(klient, tmp_path, bredde, hoeyde, delen):  # noqa: 
     # HE18: det første steget ruller ikke siden.
     if 1 in numrene:
         assert r["steg"][numrene.index(1)]["rullet"] == 0, r["steg"][0]
-    # Knappene står på samme sted i alle stegene på siden. Spørsmål 20 i 8.39
-    # (svaret 11.12 kl. 13:45): i steg 15 og 16 står boksen øverst, med knappene
-    # nederst i den.
-    plassene = {tuple(s["neste"]) for nr, s in zip(numrene, r["steg"], strict=True) if nr not in OEVERST}
+    # Knappene står på samme sted i alle stegene på siden, også i steg 15 og 16
+    # (AK38 i 8.44, ønsket 12.12 kl. 18:21).
+    plassene = {tuple(s["neste"]) for nr, s in zip(numrene, r["steg"], strict=True)}
     assert len(plassene) == 1, [s["neste"] for s in r["steg"]]
     if 3 in numrene:
         tre = r["steg"][numrene.index(3)]
@@ -413,6 +414,6 @@ def test_knappene_paa_samme_sted_i_hele_omvisningen(klient, tmp_path, bredde, ho
         r = _kjoer(
             html, mappe, bredde, hoeyde, SKRIPTET.replace("ANTALL", str(len(numrene))), _foer(adresse, i, aksjen)
         )
-        # Spørsmål 20 og 21 i 8.39: steg 15 og 16, med boksen øverst, er unntaket.
-        plassene |= {tuple(s["neste"]) for nr, s in zip(numrene, r["steg"], strict=True) if nr not in OEVERST}
+        # AK38 i 8.44 (ønsket 12.12 kl. 18:21): også steg 15 og 16.
+        plassene |= {tuple(s["neste"]) for nr, s in zip(numrene, r["steg"], strict=True)}
     assert len(plassene) == 1, plassene
