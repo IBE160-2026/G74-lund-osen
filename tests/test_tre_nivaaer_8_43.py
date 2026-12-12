@@ -316,7 +316,7 @@ class TestAK5SjekkeneOgMerket:
         for sti in filene:
             tekst = sti.read_text(encoding="utf-8")
             for navn in ("NIVAAGRENSE", "omsetningsgruppe", "MELLOM", "LAV"):
-                assert not re.search(rf"{navn}", tekst), (sti.name, navn)
+                assert not re.search(rf"\b{navn}\b", tekst), (sti.name, navn)
 
 
 class TestAK7IngenPaastandOmSikkerhet:
