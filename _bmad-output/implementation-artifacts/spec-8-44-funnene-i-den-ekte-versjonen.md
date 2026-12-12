@@ -2,7 +2,7 @@
 title: 'Story 8.44: Funnene i den ekte versjonen 11.12'
 type: 'feature'
 created: '2026-12-11'
-updated: 2026-12-12T22:53
+updated: 2026-12-12T23:56
 status: 'draft'
 route: 'dispatch'
 baseline_commit: '749c8778'
@@ -1715,6 +1715,36 @@ under er godtatt: to i AK47, ett i AK48 og ett i AK33. Beskjeden om demotekstene
   For 9 aksjer går lenken tilbake til «Følg en aksje».
 
 ## Til gruppen før flettingen
+
+### Åpent: steg 18 ved 1366×768 mister en ring på grunn av AK33 (12.12 kl. 23:57)
+
+Testen er `test_omvisningen_8_37c_nettleser.py::test_ringene_og_knappene[3-1366-768]`.
+Den feiler i CI på `7458042e` og lokalt kl. 23:50. I steg 18 står den lille
+ringen rundt «Desember samlet» på 775–795, under vinduet, som er 768 høyt.
+
+Omvisningsdelen målte kl. 23:52–23:55:
+- Den nye «i ettertid»-raden fra AK33 (`76ffe46e`, i forklaringen over
+  kalenderen i `src/templates/aksje.html`) brytes over flere linjer ved
+  1366 px. Forklaringen blir 45 px høyere.
+- Spennet fra den øverste lille ringen til den nederste er 771 px. Uten
+  AK33 var det 725.
+- `40a20bda` (rullingen) kan derfor ikke hjelpe. Den står, fordi den retter
+  et annet hull.
+
+Testen har rett etter svaret 11.12 kl. 11:20: steg 18 skal ikke miste noen
+ring. Den er ikke gjort mildere. Gruppen kan velge mellom:
+1. kortere tekst i AK33-raden, om lag 45 px mindre ved 1366 px;
+2. at steg 18 ved 768 px høyde slipper ringen rundt «Øverst» eller
+   «‹Måned› samlet», noe som går mot svaret kl. 11:20;
+3. at steget gjør forklaringen lavere mens det står åpent, som AK40 gjør i
+   steg 20. Det er en ny oppførsel.
+
+Funnet står åpent til gruppen har svart (regel 25).
+
+Fra den samme CI-kjøringen: `test_funnene_8_44_nettleser.py::test_stjernen_lar_siden_staa`
+feilet 3 av 8 (raden øverst, topp -1, i stedet for på samme sted). Testen
+besto i de tre CI-kjøringene før, og alle 8 besto lokalt kl. 23:50. Den er
+ustabil i CI, og den er ikke rettet.
 
 ### AK47 steg 3: de lange innledningene (spørsmål S1–S6)
 
