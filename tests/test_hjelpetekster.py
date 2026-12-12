@@ -410,7 +410,8 @@ class TestSidene:
         # Story 8.35: teksten om aksjen som med vilje er uten kurser i demoen, er tatt ut.
         # Story 8.38 (AK23): «tatt_inn_uten_kurser» er tatt ut, og ett vindu ved
         # «Oppdatert» har «ingen_kurser» på alle sidene.
-        assert bedt_om == set(hjelpetekster()) - {"foerste_knapp_demo"}
+        # Story 8.44 (AK47): også setningene om DEMIX og om at demoen ikke henter.
+        assert bedt_om == set(hjelpetekster()) - {"foerste_knapp_demo", "hovedindeksnavnet_demo", "neste_henting_demo"}
 
     def test_hvert_spoersmaalstegn_staar_ved_det_det_forklarer(self, klient, base):
         """Story 8.0c, den nye delen 2 (godkjent 13.10 kl. 15:36): «?» ved

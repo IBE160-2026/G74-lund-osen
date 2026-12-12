@@ -758,7 +758,8 @@ class TestEtterGjennomgangenAvTillegg6Og8:
         side = _side(klient, "/min-liste")
         nav = side.split('<div class="aksjetopp" id="aksjetoppen">', 1)[1].split("</nav>", 1)[0]
         lenkene = re.findall(r'<a class="visknapp" href="([^"]+)"', nav)
-        assert len(lenkene) == 2 and all(lenke.endswith("#aksjetoppen") for lenke in lenkene)
+        # Story 8.44 (AK19): lenkene lander på perioden.
+        assert len(lenkene) == 2 and all(lenke.endswith("#perioden") for lenke in lenkene)
 
 
 # --- 8) Tillegg 10: lenkene har samme farge før og etter besøk ---------------
@@ -809,6 +810,11 @@ class TestDinEgenListeSomTavla:
             assert re.search(
                 rf'<div class="steg-topp"><span class="stegnummer" aria-hidden="true">{nummer}</span><h3>', kort
             ), nummer
+            # Story 8.44 (AK45): i demoen står linja om nøkkelen over kortene,
+            # så steg 2 har ingen handling der.
+            if versjon == "klient" and nummer == 2:
+                assert '<p class="handling">' not in kort
+                continue
             assert kort.rstrip().endswith("</p>") and '<p class="handling">' in kort, nummer
         assert "kort-steg .handling { margin-top: auto;" in STIL
 
@@ -1607,7 +1613,8 @@ class TestTilFaglaererEtterSvaret:
         linjene = _til_faglaerer()
         assert not [linje for linje in linjene if "Hovedflyten" in linje], linjene
         assert linjene[0].startswith("**Demoen:** "), linjene[0]
-        assert "Første gang åpner omvisningen seg selv" in linjene[0]
+        # Story 8.44 (AK44): de tre første gangene.
+        assert "De tre første gangene åpner omvisningen seg selv" in linjene[0]
         assert "du finner den igjen under «Omvisning» øverst" in linjene[0]
 
     def test_ordene_finnes_i_appen(self):

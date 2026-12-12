@@ -512,7 +512,9 @@ class TestStripaOgOppdatert:
         assert 'popovertarget="hjelp-hentet"' in linja
         vinduet = _vinduet(side, "hjelp-hentet")
         avsnitt = re.findall(r"<p[^>]*>(.*?)</p>", vinduet.split("</h2>", 1)[1], flags=re.S)
-        assert len(avsnitt) == 3
+        # Story 8.44 (AK47): «Demoen henter ikke.» er et eget avsnitt, bare i demoen.
+        assert len(avsnitt) == (4 if versjon == "klient" else 3)
+        assert ("Demoen henter ikke." in uten_merker(vinduet)) == (versjon == "klient")
         tekst = uten_merker(vinduet)
         assert "Oppdatert: når kursene sist ble hentet, i norsk tid." in tekst
         assert "Neste henting: tidligst kl. 22 en børsdag." in tekst
