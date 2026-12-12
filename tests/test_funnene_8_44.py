@@ -510,6 +510,23 @@ class TestAK9Grunnene:
         assert DAGEN_BESTO_IKKE in hjelp and DAGEN_UTEN in hjelp
 
 
+# --- AK32: lenken til siste børsdag i demoen ----------------------------------
+
+
+class TestAK32LenkenISiden:
+    def test_lenken_paa_en_eldre_dag(self, klient):  # noqa: F811
+        """Ville feilet uten lenken etter setningen i demoen."""
+        s = side(klient, "/aksje/KVST?periode=velg&dag=2026-10-08")
+        uten = re.search(r'<p class="uten">(.*?)</p>', s[s.index("Signalet forklart") :], re.S).group(1)
+        assert uten.startswith("Ingen KI-tekst for denne dagen: demoen har KI-tekst bare for siste børsdag.")
+        lenke = re.search(r'<a href="([^"]+)">Se KI-teksten for fredag 09.10 ›</a>', uten)
+        assert lenke and lenke.group(1).split("#")[0] == "/aksje/KVST", uten
+
+    def test_ikke_paa_siste_boersdag_eller_i_den_ekte(self, klient, ekte):  # noqa: F811
+        assert "Se KI-teksten for" not in side(klient, "/aksje/KVST")
+        assert "Se KI-teksten for" not in side(ekte, "/aksje/KVST?periode=velg&dag=2026-10-08")
+
+
 # --- AK42: linja om Min liste ------------------------------------------------
 
 

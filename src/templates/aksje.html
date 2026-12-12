@@ -506,7 +506,9 @@
             <p class="modell">Modell: {{ ki.modell }}</p>
           {% else %}
             {#- Story 3.7 (tillegg 1): en dag uten modell lenker til installasjonen. #}
-            <p class="uten">{{ ki.grunn }}{% if ki.tilstand == "ingen_modell" %} <a href="{{ ki_teksten_url }}">Slik slår du den på</a>{% endif %}</p>
+            {#- Story 8.44 (AK32, gruppens svar 11.12 kl. 20:33): i demoen lenker
+                setningen til samme aksje på siste børsdag. #}
+            <p class="uten">{{ ki.grunn }}{% if ki.tilstand == "ingen_modell" %} <a href="{{ ki_teksten_url }}">Slik slår du den på</a>{% elif ki.tilstand == "ingen_i_demoen" %} <a href="{{ aksjelenke(detalj.aksje.symbol) }}#{{ ki_anker }}">Se KI-teksten for {{ siste_i_serien|ukedag }} {{ siste_i_serien|dato }} ›</a>{% endif %}</p>
           {% endif %}
         </div>
       {% endif %}

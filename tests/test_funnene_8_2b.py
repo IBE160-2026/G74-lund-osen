@@ -240,8 +240,10 @@ def test_demoen_sier_at_ki_teksten_bare_er_for_siste_boersdag(klient):
     var slått av …») for en tidligere dag, eller sa det for siste børsdag.
     Den ekte versjonen står i test_ki_visning.py."""
     tidligere = _html(klient, "/aksje/KVST?periode=velg&dag=2026-10-08")
+    # Story 8.44 (AK32): lenken til siste børsdag står etter setningen, så
+    # avsnittet begynner med setningen og slutter ikke der.
     assert (
-        '<p class="uten">Ingen KI-tekst for denne dagen: demoen har KI-tekst bare for siste børsdag.</p>' in tidligere
+        '<p class="uten">Ingen KI-tekst for denne dagen: demoen har KI-tekst bare for siste børsdag. <a ' in tidligere
     )
     assert "KI var slått av" not in tidligere
     assert "demoen har KI-tekst bare" not in _html(klient, "/aksje/BRFE")
