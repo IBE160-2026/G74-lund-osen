@@ -2,7 +2,7 @@
 title: "Endringslogg for PRD-en"
 status: aktiv
 created: 2026-11-12
-updated: 2026-12-12T16:53
+updated: 2026-12-12T17:25
 ---
 
 # Endringslogg for PRD-en
@@ -1998,3 +1998,5 @@ Linjene fra 8.26 (FR-108) og 3.7 (§4.6, FR-608) kom inn med main 13.11 og står
 *Endret 2026-12-12 (FR-415, story 8.43, gjennomgangen 12.12, L5):* ny konsekvens: nivået regnes av det uavrundede tallet, så en aksje som vises som «ca. 10,0 MNOK», kan stå i under 10 MNOK, som merket «Utenfor målingen» (spørsmål 9 i spesifikasjonen for 8.43). Kravet er ellers uendret.
 
 *Endret 2026-12-12 (FR-607, story 8.44, AK9 og AK10, gruppens svar 11.12 kl. 18:12 og 18:40 på spørsmål 10):* når dagen har en rad i KI-loggen, men teksten ikke vises, sier «Børsdagen kort fortalt» hvorfor, med én setning per grunn: modellen ga ingen tekst, teksten sa mer enn grunnlaget, grunnlaget er endret etter at teksten ble laget, eller teksten ble stoppet fordi den kunne leses som et råd. Ingen av setningene lover en ny tekst (FR-604). Uten rad, ved en rad som ikke gjelder dagen og ved en feil ved lesingen står setningene som før. Ny konsekvens: grunnen vises bare der appen kjenner den fra raden.
+
+*Endret 2026-12-12 (FR-208, story 8.44, AK4–AK6, beskjeden 11.12 kl. 18:10 og gruppens svar kl. 18:40 på spørsmål 4):* en linje i notatkortet kan slettes for seg med «Slett linja», på aksjesiden, i Min liste og i panelet. Det første notatet og linjene kan fortsatt ikke endres. Etter «Slett linja» står siden ved kortet med kvitteringen «Linja fra ‹ukedag dato› er slettet.» og «Angre», som setter linja tilbake med samme dag, tekst og tidspunkt. Linja holdes i minnet til webserveren, så etter en omstart står kvitteringen uten «Angre». Webserveren skriver fortsatt bare `notatlinje`, uten en ny migrering. Endrer setningen «en linje kan ikke slettes for seg» i FR-208.

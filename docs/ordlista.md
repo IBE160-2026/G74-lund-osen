@@ -2,7 +2,7 @@
 title: "Ordlista"
 status: aktiv
 created: 2026-12-10
-updated: 2026-12-12T13:02
+updated: 2026-12-12T17:25
 ---
 
 # Ordlista
@@ -51,6 +51,8 @@ gjelder bare i den sammenhengen, og testen sjekker det i setningen det står i
 | hovedindeksen | OSEBX, i demoen DEMIX | stiplet linje | |
 | kildelinja | den grå linja under overskriften, lik på alle sidene: «Oslo Børs · torsdag 10.12 · 18 aksjer», med ukedag; i demoen står «Demo Børs» i stedet for «Oslo Børs»; aksjesiden har bare dagen, og Børsometer «… i 9 bransjer» etter antallet | | |
 | Kurs (justert) | navnet på kurslinja i grafen: kursen EODHD har regnet om bakover, justert for utbytte og splitt, fordi appen ikke kan skille dem | den tykke linja | «Kurs (justert for utbytte)» |
+| Slett linja | knappen ved en linje i notatkortet: tar bort bare den linja, ikke kortet | knappen «Slett linja» | |
+| Angre | knappen i kvitteringen etter «Slett linja»: setter linja tilbake med samme dag og tekst, så lenge appen ikke er startet på nytt | knappen «Angre» | |
 
 ## Unntakene
 

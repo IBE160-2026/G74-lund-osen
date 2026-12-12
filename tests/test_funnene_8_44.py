@@ -9,6 +9,7 @@ test_funnene_8_44_nettleser.py.
 
 import html
 import re
+import sqlite3
 from datetime import date, datetime
 from pathlib import Path
 
@@ -16,6 +17,7 @@ import pytest
 
 import app as app_modul
 import ki_visning
+import lagring_sqlite
 from dagene import setning_om_dagene
 from ki_dagen import DAGSPROMPTVERSJON
 from ki_oppsett import min_liste_oppsett
@@ -114,6 +116,208 @@ class TestAK3FormeneOgDagene:
         u159 = next(linje for linje in logg.splitlines() if linje.startswith("| U159 |"))
         assert "Aksjen gikk samme vei som hovedindeksen." in u159 and "KI-form" in u159
         assert "Signalet ble slik denne dagen." in u159
+
+
+# --- B. Notatkortet ----------------------------------------------------------
+
+
+def _linja(k) -> tuple[int, int]:
+    """Id-en til kortet og linja for BRFE (linja fra 01.10 i demoen)."""
+    tilkobling = sqlite3.connect(lagring_sqlite.BASE_STI if not _er_demo() else lagring_sqlite.demo_sti())
+    try:
+        (kort,) = tilkobling.execute("SELECT id FROM notat WHERE symbol = 'BRFE'").fetchone()
+        (linje,) = tilkobling.execute("SELECT id FROM notatlinje WHERE notat = ?", (kort,)).fetchone()
+    finally:
+        tilkobling.close()
+    return kort, linje
+
+
+def _er_demo() -> bool:
+    import os
+
+    return bool(os.environ.get(app_modul.I_DEMO))
+
+
+def _linjene(k) -> list[tuple]:
+    tilkobling = sqlite3.connect(lagring_sqlite.demo_sti() if _er_demo() else lagring_sqlite.BASE_STI)
+    try:
+        return tilkobling.execute("SELECT notat, dato, tekst, laget FROM notatlinje ORDER BY laget, id").fetchall()
+    finally:
+        tilkobling.close()
+
+
+def _kortene() -> list[tuple]:
+    tilkobling = sqlite3.connect(lagring_sqlite.demo_sti() if _er_demo() else lagring_sqlite.BASE_STI)
+    try:
+        return tilkobling.execute("SELECT id, symbol, dato, tekst, laget FROM notat ORDER BY id").fetchall()
+    finally:
+        tilkobling.close()
+
+
+@pytest.fixture
+def med_notater(request, versjon):
+    """Den ekte testbasen har notatene fra demoen."""
+    if not _er_demo():
+        from demo import skriv_demonotatene
+
+        tilkobling = lagring_sqlite.aapne_base(lagring_sqlite.BASE_STI)
+        try:
+            if not tilkobling.execute("SELECT 1 FROM notat").fetchone():
+                skriv_demonotatene(tilkobling)
+        finally:
+            tilkobling.close()
+    return versjon
+
+
+class TestAK4SlettLinja:
+    """AK4 og AK6: «Slett linja» ved hver linje, som sletter bare den linja."""
+
+    @pytest.mark.parametrize("adresse", ["/aksje/BRFE", "/min-liste"])
+    def test_knappen_staar_ved_linja(self, med_notater, adresse):
+        """Ville feilet uten knappen «Slett linja» med id-en til linja."""
+        _kort, linje = _linja(med_notater)
+        s = side(med_notater, adresse)
+        skjema = re.search(r'<form class="slett-linje"[^>]*action="/aksje/BRFE/notat/linje/slett".*?</form>', s, re.S)
+        assert skjema, adresse
+        assert f'name="linje" value="{linje}"' in skjema.group() and ">Slett linja</button>" in skjema.group()
+
+    def test_knappen_staar_i_panelet(self, med_notater):
+        """Ville feilet uten knappen i malen for panelet."""
+        s = side(med_notater, "/")
+        mal = s[s.index('<template id="notatpanel-mal">') : s.index("</template>", s.index("notatpanel-mal"))]
+        assert ">Slett linja</button>" in mal
+
+    def test_bak_vis_alle_linjene(self, med_notater):
+        """Ville feilet hvis en linje bak «Vis alle linjene (N)» sto uten
+        knappen. BRFE får fire linjer til, så den eldste er skjult."""
+        tilkobling = lagring_sqlite.aapne_base(lagring_sqlite.demo_sti() if _er_demo() else lagring_sqlite.BASE_STI)
+        try:
+            lager = lagring_sqlite.SqliteNotatlager(tilkobling)
+            for i in range(4):
+                lager.legg_til(
+                    "BRFE", date(2026, 10, 2 + i), f"Linje {i}.", datetime(2026, 10, 2 + i, 23, 0).astimezone()
+                )
+        finally:
+            tilkobling.close()
+        s = side(med_notater, "/aksje/BRFE")
+        start = s.index('<details class="alle-linjer">')
+        skjulte = s[start : s.index("</details>", start)]
+        assert skjulte.count(">Slett linja</button>") >= 1
+        start = s.index('id="notatkort-BRFE"')
+        kort = s[start : s.index('class="notatknapper"', start)]
+        assert kort.count(">Slett linja</button>") == 5
+
+    def test_sletter_bare_den_linja(self, med_notater):
+        """Ville feilet uten ruta (404), eller hvis kortet, det første
+        notatet eller en annen linje ble slettet."""
+        kort, linje = _linja(med_notater)
+        tilkobling = lagring_sqlite.aapne_base(lagring_sqlite.demo_sti() if _er_demo() else lagring_sqlite.BASE_STI)
+        try:
+            lagring_sqlite.SqliteNotatlager(tilkobling).legg_til(
+                "BRFE", date(2026, 10, 5), "En linje til.", datetime(2026, 10, 5, 23, 0).astimezone()
+            )
+        finally:
+            tilkobling.close()
+        foer_kort, foer_linjer = _kortene(), _linjene(med_notater)
+        etterpaa_foer = synlig(side(med_notater, "/aksje/BRFE").split('class="etterpaa"', 1)[1].split("</div>", 1)[0])
+        svar = med_notater.post("/aksje/BRFE/notat/linje/slett", data={"linje": str(linje), "vis": ""})
+        assert svar.status_code == 303
+        assert _kortene() == foer_kort
+        assert _linjene(med_notater) == [r for r in foer_linjer if r[2] != foer_linjer[0][2]]
+        assert len(_linjene(med_notater)) == len(foer_linjer) - 1
+        s = side(med_notater, "/aksje/BRFE")
+        assert synlig(s.split('class="etterpaa"', 1)[1].split("</div>", 1)[0]) == etterpaa_foer
+        assert "Signalet nå:" in s and kort
+
+    @pytest.mark.parametrize("hvordan", ["annet_kort", "ukjent", "annen_aksje"])
+    def test_ingen_sletting_utenfor_kortet(self, med_notater, hvordan):
+        """Ville feilet hvis en linje i et annet kort, en ukjent id eller en
+        linje for en annen aksje ble slettet (som slett_notat)."""
+        _kort, linje = _linja(med_notater)
+        foer = _linjene(med_notater)
+        if hvordan == "annet_kort":
+            svar = med_notater.post("/aksje/KVST/notat/linje/slett", data={"linje": str(linje)})
+        elif hvordan == "ukjent":
+            svar = med_notater.post("/aksje/BRFE/notat/linje/slett", data={"linje": "999999"})
+        else:
+            svar = med_notater.post("/aksje/NLYS/notat/linje/slett", data={"linje": str(linje)})
+        assert svar.status_code in (303, 400)
+        assert _linjene(med_notater) == foer
+
+    def test_ugyldig_id_gir_400(self, med_notater):
+        assert med_notater.post("/aksje/BRFE/notat/linje/slett", data={"linje": "x"}).status_code == 400
+
+    def test_ingen_redigering(self):
+        """Ville feilet hvis en rute eller en knapp endret teksten eller
+        datoen i en linje."""
+        regler = [r.rule for r in app_modul.app.url_map.iter_rules()]
+        assert not [r for r in regler if re.search(r"endre|rediger", r)]
+        assert "UPDATE notatlinje" not in (SRC / "lagring_sqlite.py").read_text(encoding="utf-8")
+
+
+class TestAK5Angre:
+    """AK5 (spørsmål 4, svaret kl. 18:40): kvitteringen og «Angre», med
+    linja i minnet til webserveren."""
+
+    def test_kvittering_og_angre(self, med_notater):
+        """Ville feilet uten kvitteringen, uten «Angre», eller hvis linja kom
+        tilbake med en annen dato, tekst, tid eller plass."""
+        _kort, linje = _linja(med_notater)
+        foer = _linjene(med_notater)
+        svar = med_notater.post("/aksje/BRFE/notat/linje/slett", data={"linje": str(linje), "vis": ""})
+        adresse = svar.headers["Location"]
+        assert adresse.endswith("#notatkort-BRFE"), adresse
+        s = side(med_notater, adresse)
+        assert "Linja fra torsdag 01.10 er slettet." in synlig(s)
+        angre = re.search(r'<form class="angre-linje"[^>]*action="(/aksje/BRFE/notat/linje/angre)".*?</form>', s, re.S)
+        assert angre and '<button type="submit" class="knapp liten">Angre</button>' in angre.group()
+        felt = dict(re.findall(r'<input type="hidden" name="(\w+)" value="([^"]*)">', angre.group()))
+        tilbake = med_notater.post(angre.group(1), data=felt)
+        assert tilbake.status_code == 303
+        assert _linjene(med_notater) == foer
+
+    def test_angre_bare_en_gang(self, med_notater):
+        """Ville feilet hvis «Angre» to ganger satte inn linja to ganger."""
+        _kort, linje = _linja(med_notater)
+        foer = _linjene(med_notater)
+        s = side(
+            med_notater,
+            med_notater.post("/aksje/BRFE/notat/linje/slett", data={"linje": str(linje)}).headers["Location"],
+        )
+        angre = re.search(r'<form class="angre-linje".*?</form>', s, re.S).group()
+        felt = dict(re.findall(r'<input type="hidden" name="(\w+)" value="([^"]*)">', angre))
+        med_notater.post("/aksje/BRFE/notat/linje/angre", data=felt)
+        med_notater.post("/aksje/BRFE/notat/linje/angre", data=felt)
+        assert _linjene(med_notater) == foer
+
+    def test_etter_omstart_uten_angre(self, med_notater, monkeypatch):
+        """Ville feilet hvis kvitteringen hadde «Angre» når linja ikke lenger
+        er i minnet (en omstart)."""
+        _kort, linje = _linja(med_notater)
+        adresse = med_notater.post("/aksje/BRFE/notat/linje/slett", data={"linje": str(linje)}).headers["Location"]
+        app_modul.SLETTEDE_LINJER.clear()
+        s = side(med_notater, adresse)
+        assert "Linja fra torsdag 01.10 er slettet." in synlig(s)
+        assert 'class="angre-linje"' not in s
+
+    def test_ingen_kvittering_av_adressen_alene(self, med_notater):
+        """Ville feilet hvis en adresse med en dato ga kvittering for en
+        aksje uten kort (som GT6)."""
+        s = side(med_notater, "/aksje/HVDO?slettet=HVDO,2026-10-01#notatkort-HVDO")
+        assert "er slettet." not in synlig(s)
+
+
+class TestAK6IngenMigrering:
+    def test_ingen_ny_migrasjon(self):
+        """Ville feilet med en ny fil i src/migrasjoner/ etter 0017."""
+        filene = sorted(p.name for p in (SRC / "migrasjoner").glob("*.sql"))
+        assert filene[-1].startswith("0017_"), filene
+
+    def test_rutene_staar_i_listene(self):
+        """Ville feilet hvis en ny rute manglet i _RUTER_MED_BASE eller
+        _SKRIVERE."""
+        for rute in ("slett_linje", "angre_linje"):
+            assert rute in app_modul._RUTER_MED_BASE and rute in app_modul._SKRIVERE, rute
 
 
 # --- C. Bunnteksten ----------------------------------------------------------

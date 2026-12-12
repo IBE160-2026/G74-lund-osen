@@ -25,11 +25,12 @@ stier. Bare de to rutene roerer basen.
 import hashlib
 import os
 import re
+import secrets
 import sqlite3
 import sys
 import threading
 import unicodedata
-from collections import Counter
+from collections import Counter, OrderedDict
 from collections.abc import Callable
 from dataclasses import dataclass, replace
 from datetime import date, datetime, timedelta, timezone
@@ -170,7 +171,7 @@ from markedsoversikt import (
 )
 from migrering import MigrasjonsFeil
 from minliste import UkjentAksje
-from notater import MAKS_TEGN, HarKort, LikTekst, UgyldigNotat
+from notater import MAKS_TEGN, HarKort, LikTekst, Notatlinje, UgyldigNotat
 from omvisning import SLIK_LESER, Eksempel, brikke, eksempel_fra, grafmerke, hopp, omvisningen
 from oversiktsdata import Oversiktsleser
 from perioder import (
@@ -486,6 +487,9 @@ _RUTER_MED_BASE = {
     "skriv_notat_valgt",
     # Story 8.37b: «Legg til» i notatkortet.
     "legg_til_linje",
+    # Story 8.44 (AK4, AK5): «Slett linja» og «Angre».
+    "slett_linje",
+    "angre_linje",
 }
 
 # Story 8.3: ruta som skriver merkingen. Bare den aapner en demobase for
@@ -504,6 +508,10 @@ _SKRIVERE |= {"skriv_notat_valgt"}
 # tabellen notatlinje fra 0017, og «Lagre og følg med» også stjernen i
 # min_liste, i samme transaksjon som notatet.
 _SKRIVERE |= {"legg_til_linje"}
+# Story 8.44 (AK6, beskjeden 11.12 kl. 18:10 og svaret kl. 18:40 på spørsmål
+# 4): «Slett linja» og «Angre» skriver bare tabellen notatlinje fra 0017, uten
+# en ny migrering.
+_SKRIVERE |= {"slett_linje", "angre_linje"}
 
 
 def _basefeil(feil: BaseException) -> str:
@@ -1993,6 +2001,16 @@ PANELKORT = f"{NOTATPANEL}-kort-"
 LAGRET = "lagret"
 MED_STJERNE = "stjerne"
 I_PANELET = "panel"
+# Story 8.44 (AK5, gruppens svar 11.12 kl. 18:40 på spørsmål 4): kvitteringen
+# etter «Slett linja»: slettet=<symbol>,<dag>, med nøkkelen til linja i minnet
+# når «Angre» kan sette den tilbake, og «,panel» når skjemaet sto i panelet.
+# Linja holdes i minnet til webserveren, ikke i basen, så den er borte etter en
+# omstart, og da står kvitteringen uten «Angre». Høyst SLETTEDE_MAKS linjer.
+SLETTET = "slettet"
+SLETTEDE_MAKS = 50
+SLETTEDE_LINJER: "OrderedDict[str, tuple[str, Notatlinje]]" = OrderedDict()
+_SLETTEDE_LAAS = threading.Lock()
+_ANGRE_NOEKKEL = re.compile(r"[0-9a-f]{16}")
 # Svaret på spørsmål 21: kortet viser de tre nyeste linjene, og resten bak
 # «Vis alle linjene (N)».
 LINJER_VIST = 3
@@ -2135,6 +2153,48 @@ def _kvitteringen():
     if MED_STJERNE in merker:
         tekst = f"Notatet er lagret, og {post.aksje.navn} har fått stjerne i Min liste."
     return {"notatkvittering": tekst, "notatkvittering_i_panelet": I_PANELET in merker}
+
+
+@app.context_processor
+def _linjekvitteringen():
+    """Story 8.44 (AK5): kvitteringen i kortet etter «Slett linja», med
+    «Angre» når linja fortsatt er i minnet. Som for notatene (GT6) gir
+    adressen alene ingen kvittering: aksjen må ha et kort, og på aksjesiden
+    må det være aksjen siden viser. Bare lesing."""
+    ingen = {"linjekvittering": None}
+    verdi = request.args.get(SLETTET)
+    if not verdi or request.method != "GET" or g.get("tilkobling") is None:
+        return ingen
+    delene = verdi.split(",")
+    if len(delene) < 2:
+        return ingen
+    symbol, dag, *resten = delene
+    i_panelet = resten[-1:] == [I_PANELET]
+    if i_panelet:
+        resten = resten[:-1]
+    if len(resten) > 1 or (resten and not _ANGRE_NOEKKEL.fullmatch(resten[0])):
+        return ingen
+    if not _DAG.fullmatch(dag) or not _gyldig_dato(dag):
+        return ingen
+    aksjen = g.get("notatpanel_aksje")
+    try:
+        post = SqliteOversiktsleser(g.tilkobling).post(normaliser_symbol(symbol))
+        if post is None or (aksjen is not None and aksjen["symbol"] != post.aksje.symbol):
+            return ingen
+        if SqliteNotatlager(g.tilkobling).kort(post.aksje.symbol) is None:
+            return ingen
+    except (*BASEFEIL, ValueError) as feil:
+        app.logger.warning("Kvitteringen kunne ikke leses: %s", type(feil).__name__)
+        return ingen
+    slettedag = date.fromisoformat(dag)
+    angre = None
+    if resten:
+        with _SLETTEDE_LAAS:
+            lagret = SLETTEDE_LINJER.get(resten[0])
+        if lagret is not None and lagret[0] == post.aksje.symbol and lagret[1].dato == slettedag:
+            angre = resten[0]
+    tekst = f"Linja fra {ukedag(slettedag)} {dato(slettedag, idag().year)} er slettet."
+    return {"linjekvittering": {"symbol": post.aksje.symbol, "tekst": tekst, "angre": angre, "i_panelet": i_panelet}}
 
 
 def _lagre(lager, post, dag: date, tekst: str, foelg: bool) -> tuple[str | None, str | None]:
@@ -2359,14 +2419,19 @@ def _godtatt_visning(visningen: str | None) -> str | None:
     return None
 
 
-def _med_kvittering(adresse: str, lagret: str | None) -> str:
+def _med_kvittering(adresse: str, lagret: str | None, navn: str = LAGRET) -> str:
     if not lagret:
         return adresse
-    return adresse + ("&" if "?" in adresse else "?") + f"{LAGRET}={quote(lagret, safe=',')}"
+    return adresse + ("&" if "?" in adresse else "?") + f"{navn}={quote(lagret, safe=',')}"
 
 
 def _tilbake_til_notatene(
-    symbol: str, visningen: str | None, *, kort: str | None = None, lagret: str | None = None
+    symbol: str,
+    visningen: str | None,
+    *,
+    kort: str | None = None,
+    lagret: str | None = None,
+    slettet: str | None = None,
 ) -> str:
     """Samme side, med samme periode eller dag, ved «Mine notater» (del B).
     En visning siden ikke kjenner, gir standardvisningen. Story 8.37b
@@ -2377,11 +2442,14 @@ def _tilbake_til_notatene(
     tilbake = _panelsiden(request.form.get("tilbake"))
     if tilbake is not None:
         i_panelet = f"{lagret},{I_PANELET}" if lagret else None
-        return _med_kvittering(tilbake, i_panelet) + (f"#{PANELKORT}{kort}" if kort else f"#{NOTATPANEL}")
+        # Story 8.44 (AK5): kvitteringen etter «Slett linja» står i panelet.
+        slettet_i_panelet = f"{slettet},{I_PANELET}" if slettet else None
+        adressen = _med_kvittering(_med_kvittering(tilbake, i_panelet), slettet_i_panelet, SLETTET)
+        return adressen + (f"#{PANELKORT}{kort}" if kort else f"#{NOTATPANEL}")
     anker = f"#{KORTANKER}{kort}" if kort else f"#{NOTATANKER}"
     # Story 8.24: skjemaene i Min liste sender tilbake dit, til «Mine notater».
     if visningen in MIN_LISTE_TILBAKE:
-        return _med_kvittering(MIN_LISTE_TILBAKE[visningen], lagret) + anker
+        return _med_kvittering(_med_kvittering(MIN_LISTE_TILBAKE[visningen], lagret), slettet, SLETTET) + anker
     adresse_ = f"/aksje/{symbol}"
     treff = _VISNINGEN.fullmatch(visningen or "")
     sporsmaal = []
@@ -2392,7 +2460,7 @@ def _tilbake_til_notatene(
     # Story 8.41: skjemaene nederst paa aksjesiden sender med hvor man kom fra.
     kom = _kom_fra(skjema=True)
     adresse_ = med_fra(adresse_ + ("?" + "&".join(sporsmaal) if sporsmaal else ""), kom.adresse if kom.kjent else None)
-    return _med_kvittering(adresse_, lagret) + anker
+    return _med_kvittering(_med_kvittering(adresse_, lagret), slettet, SLETTET) + anker
 
 
 def _etter_slettingen(symbol: str, kortene: list) -> str | None:
@@ -2488,6 +2556,68 @@ def legg_til_linje(symbol: str):
     except BASEFEIL as feil:
         g.basefeil = _basefeil(feil)
         return _basen_kan_ikke_aapnes()
+    tilbake = _tilbake_til_notatene(post.aksje.symbol, request.form.get("vis"), kort=post.aksje.symbol)
+    return redirect(tilbake, code=303)
+
+
+@app.post("/aksje/<symbol>/notat/linje/slett")
+def slett_linje(symbol: str):
+    """Story 8.44 (AK4, beskjeden 11.12 kl. 18:10): «Slett linja» sletter
+    bare den linja i kortet for aksjen. En linje i et annet kort, en ukjent
+    id og en id som ikke er et tall, slettes ikke (400 for en id som ikke er
+    et tall, ellers tilbake til kortet uten sletting, som slett_notat). Linja
+    holdes i minnet, så «Angre» kan sette den tilbake (AK5). Webserveren
+    skriver bare tabellen notatlinje her (AD-3, regel 22)."""
+    post, _kursdager, feilside = _notatsiden(symbol)
+    if feilside is not None:
+        return feilside
+    linje_id = request.form.get("linje", "")
+    if not _NOTAT_ID.fullmatch(linje_id):
+        abort(400)
+    try:
+        linja = SqliteNotatlager(g.tilkobling).slett_linje(post.aksje.symbol, int(linje_id))
+    except BASEFEIL as feil:
+        g.basefeil = _basefeil(feil)
+        return _basen_kan_ikke_aapnes()
+    slettet = None
+    if linja is not None:
+        noekkel = secrets.token_hex(8)
+        with _SLETTEDE_LAAS:
+            SLETTEDE_LINJER[noekkel] = (post.aksje.symbol, linja)
+            while len(SLETTEDE_LINJER) > SLETTEDE_MAKS:
+                SLETTEDE_LINJER.popitem(last=False)
+        slettet = f"{post.aksje.symbol},{linja.dato.isoformat()},{noekkel}"
+    tilbake = _tilbake_til_notatene(post.aksje.symbol, request.form.get("vis"), kort=post.aksje.symbol, slettet=slettet)
+    return redirect(tilbake, code=303)
+
+
+@app.post("/aksje/<symbol>/notat/linje/angre")
+def angre_linje(symbol: str):
+    """Story 8.44 (AK5, gruppens svar 11.12 kl. 18:40 på spørsmål 4):
+    «Angre» setter linja tilbake i kortet, med samme dag, tekst og tidspunkt,
+    så den står på samme plass. Bare én gang: nøkkelen tas ut av minnet. En
+    nøkkel som ikke er kjent, for eksempel etter en omstart, gir tilbake til
+    kortet uten innsetting."""
+    post, _kursdager, feilside = _notatsiden(symbol)
+    if feilside is not None:
+        return feilside
+    noekkel = request.form.get("angre", "")
+    if not _ANGRE_NOEKKEL.fullmatch(noekkel):
+        abort(400)
+    with _SLETTEDE_LAAS:
+        lagret = SLETTEDE_LINJER.get(noekkel)
+        if lagret is not None and lagret[0] == post.aksje.symbol:
+            del SLETTEDE_LINJER[noekkel]
+        else:
+            lagret = None
+    if lagret is not None:
+        try:
+            SqliteNotatlager(g.tilkobling).sett_inn_linje(post.aksje.symbol, lagret[1])
+        except BASEFEIL as feil:
+            with _SLETTEDE_LAAS:
+                SLETTEDE_LINJER[noekkel] = lagret
+            g.basefeil = _basefeil(feil)
+            return _basen_kan_ikke_aapnes()
     tilbake = _tilbake_til_notatene(post.aksje.symbol, request.form.get("vis"), kort=post.aksje.symbol)
     return redirect(tilbake, code=303)
 

@@ -11,6 +11,11 @@ første notatet står som før, og det som skrives om aksjen senere, er linjer
 med hver sin dato (Notatlinje). En linje kan verken endres eller slettes for
 seg; «Slett» tar kortet med linjene.
 
+Story 8.44 (beskjeden 11.12 kl. 18:10, gruppens svar kl. 18:40 på spørsmål 4):
+en linje kan slettes for seg med «Slett linja», og settes inn igjen med samme
+dag, tekst og tidspunkt med «Angre» (slett_linje og sett_inn_linje). En linje
+kan fortsatt ikke endres.
+
 «Etterpå» under hvert notat står i etterpaa.py. Her står porten og
 minneutgaven, uten andre importer enn standardbiblioteket, så
 lagring_sqlite.py kan importere den. SQLite-adapteren er SqliteNotatlager i
@@ -127,6 +132,16 @@ class Notatlager(Protocol):
         """Sletter kortet med linjene når det hører til aksjen. Gir om noe
         ble slettet."""
 
+    def slett_linje(self, symbol: str, linje_id: int) -> Notatlinje | None:
+        """Story 8.44: sletter linja når den står i kortet for aksjen, og gir
+        den slettede linja, eller None når ingenting ble slettet."""
+
+    def sett_inn_linje(self, symbol: str, linje: Notatlinje) -> Notatlinje | None:
+        """Story 8.44: «Angre» setter linja inn igjen i kortet den sto i, med
+        samme dag, tekst og tidspunkt, så den får samme plass (sorter_linjer).
+        Id-en kan bli en annen. None når kortet ikke lenger finnes eller
+        aksjen ikke står i lista."""
+
 
 def rens(tekst: object) -> str:
     """Teksten slik den lagres: ett avsnitt, uten mellomrom før og etter
@@ -229,3 +244,20 @@ class MinneNotatlager:
         del self._notater[notat_id]
         self._linjer = {id_: linje for id_, linje in self._linjer.items() if linje.notat != notat_id}
         return True
+
+    def slett_linje(self, symbol: str, linje_id: int) -> Notatlinje | None:
+        linje = self._linjer.get(linje_id)
+        kort = self.kort(symbol)
+        if linje is None or kort is None or linje.notat != kort.notat.id:
+            return None
+        del self._linjer[linje_id]
+        return linje
+
+    def sett_inn_linje(self, symbol: str, linje: Notatlinje) -> Notatlinje | None:
+        kort = self.kort(symbol)
+        if symbol not in self._symboler or kort is None or kort.notat.id != linje.notat:
+            return None
+        ny = Notatlinje(self._neste_linje, linje.notat, linje.dato, linje.tekst, linje.laget)
+        self._linjer[ny.id] = ny
+        self._neste_linje += 1
+        return ny
