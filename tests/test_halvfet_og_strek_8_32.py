@@ -186,6 +186,11 @@ def test_en_annen_dag_merker_de_to_tabellene_de_samme_radene(klient):
     Ville feilet med class="gul", som før."""
     html = _html(klient, f"/boersometer?periode=velg&dag={ANNEN_DAG}")
     boersometeret = _rader_boersometeret(html)
+    # Story 8.44 (AK13): oversikten merker dagen på samme måte.
+    oversikten = _rader_oversikten(_html(klient, f"/?periode=velg&dag={ANNEN_DAG}"))
+    felles = set(oversikten) & set(boersometeret)
+    assert felles
+    assert {s: boersometeret[s] for s in felles} == {s: oversikten[s] for s in felles}
     tabell = html.split('<table class="boersometertabell">', 1)[1].split("</table>", 1)[0]
     for symbol, klasse in boersometeret.items():
         rad = tabell.split(f'href="/aksje/{symbol}', 1)[1].split("</tr>", 1)[0]

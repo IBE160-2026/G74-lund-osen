@@ -947,7 +947,8 @@ def _hovedindeks(
     nettkall (AD-10).
 
     Story 2.9b: soeylene faar de samme seriene, og tre_av_tre er symbolene
-    med 3 av 3 paa siste boersdag, fra radene i tabellen.
+    med 3 av 3 den dagen tabellen viser, fra radene i tabellen (story 8.44,
+    AK13: ogsaa med «Vis dagen»).
 
     Story 8.17a: soeylene og linja foelger perioden og dagen i valg, og
     seriene som alt er lest for tabellen, brukes paa nytt. slutt er
@@ -1376,7 +1377,6 @@ def _tabellsiden(aktiv: str):
                     valg.dag,
                     oversiktsleser.vurdering(post.aksje.symbol, valg.dag),
                     i_dag,
-                    post.aksje.symbol in tre_av_tre,
                 )
                 for post in poster_dagen
                 if post.nyeste is not None
@@ -1388,11 +1388,16 @@ def _tabellsiden(aktiv: str):
     skilte_seg_ut, oevrige = del_i_to(rader if annen_dag else vist)
     # Story 8.26 (gruppens svar 11.11 kl. 22:04, tillegg 17): med «Vis dagen»
     # sier overskriften og linja om 3 av 3 dagen tabellen viser, ikke siste
-    # børsdag. Radene for en annen dag merker ikke 2 av 3 (8.17a), så de som
-    # skilte seg ut den dagen, regnes av styrken mot terskelen.
+    # børsdag. Story 8.44 (AK13): radene for en annen dag merkes etter
+    # signalet den dagen, så de som skilte seg ut, er skiller_seg_ut.
     dagens_rader = vist if annen_dag else rader
     if annen_dag:
-        skilte_seg_ut = [rad for rad in vist if rad.styrke is not None and rad.styrke >= STANDARD.terskel]
+        skilte_seg_ut = [rad for rad in vist if rad.skiller_seg_ut]
+    # Story 8.44 (AK13, spørsmål 11, som foreslått): det gule bransjesymbolet
+    # over søylene følger dagen tabellen viser, også med «Vis dagen».
+    gule_symboler = (
+        frozenset(rad.aksje.symbol for rad in vist if rad.styrke == ANTALL_SJEKKER) if annen_dag else tre_av_tre
+    )
     # Story 8.3: merkingen leses fra sin egen port, bare lesing her.
     minlista = _leser_eller_basefeil(lambda: SqliteMinlistelager(g.tilkobling))
     # Story 8.26 (tillegg 3): også stjernen på en aksje som venter.
@@ -1461,7 +1466,7 @@ def _tabellsiden(aktiv: str):
     hovedindeks, indeks_feilet = (
         (None, False)
         if i_lista
-        else _hovedindeks(leser, poster_dagen, tre_av_tre, valg, serier_dagen, siste_dagen, periodestart)
+        else _hovedindeks(leser, poster_dagen, gule_symboler, valg, serier_dagen, siste_dagen, periodestart)
     )
     # Story 3.4e: datoene som er «ikke vurdert» i det siden viser, én gang.
     ikke_vurdert = [rad.dato for rad in (vist if annen_dag else (*skilte_seg_ut, *oevrige)) if rad.ikke_vurdert]

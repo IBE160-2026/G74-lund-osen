@@ -653,12 +653,12 @@ class TestOversikten:
         stil = _stil(sidene["oversikten i demoen"])
         assert "inset 4px 0 0 var(--oransje)" in _regel(stil, "tr.utslag.alle td:first-child")
         assert "inset 4px 0 0 var(--lys-oransje)" in _regel(stil, "tr.utslag td:first-child")
-        # Story 8.17a: streken for 3 av 3 siste børsdag ved «Velg dag», også
-        # i sterk oransje.
-        assert "inset 4px 0 0 var(--oransje)" in _regel(stil, "tr.gul td:first-child")
+        # Story 8.17a: streken for 3 av 3 siste børsdag ved «Velg dag» (tr.gul)
+        # er tatt bort i story 8.44 (AK13); en annen dag merkes som siste børsdag.
+        assert "tr.gul" not in stil
         # Story 8.32: og streken i symbolet for «Halvfet og strek» i kortet.
         assert "inset 4px 0 0 var(--oransje)" in _regel(stil, ".symbolfelt .radproeve")
-        assert len(re.findall(r"inset 4px", stil)) == 4
+        assert len(re.findall(r"inset 4px", stil)) == 3
         # Gjennomgangen: radene uten strek skrives «<tr >».
         sett = set()
         for rad in re.findall(

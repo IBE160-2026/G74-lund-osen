@@ -184,7 +184,8 @@ class TestTabellen:
             assert '<span class="pille tre-av-tre">3 av 3</span>' in rad
         assert '<span class="pille to-av-tre">2 av 3</span>' in tabell
         assert "inset 4px 0 0 var(--oransje)" in _regel("tr.utslag.alle td:first-child")
-        assert "inset 4px 0 0 var(--oransje)" in _regel("tr.gul td:first-child")
+        # Story 8.44 (AK13): tr.gul, streken fra siste børsdag en annen dag, er tatt bort.
+        assert "tr.gul" not in STIL
         assert "background: var(--baand-oevrige)" in _regel("tr.del.oevrige th")
 
     def test_ingen_ring_ved_3_av_3_en_annen_dag(self, klient):

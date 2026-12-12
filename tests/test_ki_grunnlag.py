@@ -478,7 +478,7 @@ class TestDagsbildet:
         for slutt in (101.0, 99.0, 100.001):
             hull = [Kursrad(dato=d, slutt=k, justert_slutt=k, volum=0) for d, k in ((UKA[-4], 100.0), (FREDAG, slutt))]
             post = Oversiktspost(aksje=self.LISTA[0], nyeste=hull[-1], forrige=hull[0], hentet=None, innhold=None)
-            rad = bygg_rad_for_dag(post, hull, FREDAG, None, FREDAG, False)
+            rad = bygg_rad_for_dag(post, hull, FREDAG, None, FREDAG)
             assert self._bildet({"EQNR": hull}).aksjen == bevegelse(rad.endring_prosent)
 
     def test_ingen_ordlyd_paa_en_dag_med_hull(self):
@@ -497,7 +497,7 @@ class TestDagsbildet:
         indeks = _kurser(1000.0, 1010.0)
         hull = [Kursrad(dato=d, slutt=k, justert_slutt=k, volum=0) for d, k in ((UKA[-3], 100.0), (FREDAG, 101.0))]
         post = Oversiktspost(aksje=self.LISTA[0], nyeste=hull[-1], forrige=hull[0], hentet=None, innhold=None)
-        rad = bygg_rad_for_dag(post, hull, FREDAG, None, FREDAG, False)
+        rad = bygg_rad_for_dag(post, hull, FREDAG, None, FREDAG)
         bildet = self._bildet({"EQNR": hull}, indeks)
         assert bildet.aksjen == bevegelse(rad.endring_prosent) == STEG
         assert bildet.hovedindeksen == STEG

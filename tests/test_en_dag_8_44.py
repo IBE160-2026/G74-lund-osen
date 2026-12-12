@@ -110,6 +110,36 @@ class TestAK12Boersometer:
         assert "merke-{{" not in (MALENE / "boersometer.html").read_text(encoding="utf-8")
 
 
+# --- AK13: oversikten følger dagen --------------------------------------------
+
+
+class TestAK13Oversikten:
+    def test_radene_er_dagens(self, versjon):
+        """Ville feilet med strek fra 3 av 3 siste børsdag, uten pille og
+        uten halvfet, som før (8.17a)."""
+        s = side(versjon, f"/?periode=velg&dag={DAGEN}")
+        start = 'id="aksjene"'
+        attr, rad = _tabellrad(s, "HVLK", start)
+        assert attr == 'class="utslag alle"' and '<span class="pille tre-av-tre">3 av 3</span>' in rad
+        attr, rad = _tabellrad(s, "JGRD", start)
+        assert attr == 'class="utslag"' and '<span class="pille to-av-tre">2 av 3</span>' in rad
+        attr, rad = _tabellrad(s, "BRFE", start)
+        assert attr == "" and 'class="pille' not in rad
+
+    def test_merket_er_borte(self, versjon):
+        """Ville feilet med «3 av 3 siste børsdag» (gul-siste) i radene (T6)."""
+        s = side(versjon, f"/?periode=velg&dag={DAGEN}")
+        assert "gul-siste" not in s and 'class="gul"' not in s
+        assert "tre_av_tre_siste" not in (SRC / "markedsoversikt.py").read_text(encoding="utf-8")
+
+    def test_soeylene_er_dagens(self, versjon):
+        """Spørsmål 11 (som foreslått): gult bransjesymbol følger dagen. Ville
+        feilet med symbolet fra siste børsdag (BRFE gul, HVLK ikke)."""
+        s = side(versjon, f"/?periode=velg&dag={DAGEN}")
+        gule = set(re.findall(r'<a class="etikett tre-av-tre" href="/aksje/(\w+)', s))
+        assert gule == {"HVLK"}, gule
+
+
 # --- AK14: siste børsdag og perioden er som før -------------------------------
 
 SIDENE = [
