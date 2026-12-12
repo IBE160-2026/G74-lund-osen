@@ -527,6 +527,65 @@ class TestAK32LenkenISiden:
         assert "Se KI-teksten for" not in side(ekte, "/aksje/KVST?periode=velg&dag=2026-10-08")
 
 
+# --- AK33, AK36 og AK37: kalenderen -------------------------------------------
+
+I_ETTERTID = (
+    "Stiplet ramme og «i ettertid»: appen skrev ingen vurdering den kvelden, fordi kursene ikke ble hentet da "
+    "(før appen begynte å hente, før aksjen kom med i lista, eller en kveld uten henting). Signalet er regnet "
+    "senere fra kursene, med regelen slik den er nå. Slike dager har ingen KI-tekst."
+)
+
+
+class TestAK33IEttertid:
+    def test_forklaringen_over_kalenderen(self, versjon):
+        """Ville feilet med «… ble regnet ut senere fra kursene, ikke samme
+        kveld.» som før (svaret kl. 20:46)."""
+        s = side(versjon, "/aksje/BRFE")
+        forklaring = re.search(r'<ul class="dagforklaring".*?</ul>', s, re.S).group()
+        assert I_ETTERTID in tekst(forklaring)
+
+    def test_hjelpen_sier_grunnen(self):
+        """Ville feilet uten grunnen i hjelpen bak ?, eller over 50 ord."""
+        from hjelpetekster import hjelpetekster
+
+        h = hjelpetekster()["historikken"]
+        hele = f"{h.tittel} {h.tekst}"
+        assert "fordi appen ikke hentet den kvelden" in hele
+        assert len(re.findall(r"\w+", re.sub(r"⟦[^⟧]*⟧", "x", hele))) <= 50
+
+
+class TestAK36DenGuleStreken:
+    """AK36 (svaret 12.12 kl. 13:16): forklaringen og regelen som tegner
+    streken stemmer, og antallet i linja over er antallet streker."""
+
+    def test_forklaringen_og_strekene(self, versjon):
+        """Ville feilet hvis kalenderen tegnet streken ved 2 av 3, eller
+        tallet i linja over var et annet enn strekene i månedene."""
+        import historikk
+
+        forside = side(versjon, "/aksje/BRFE")
+        assert "Gul strek i kanten: 3 av 3 den dagen." in tekst(forside)
+        linja = re.search(r'<p class="alle-sjekkene-aaret">.*?</p>', forside, re.S).group()
+        treff = re.search(r"(\d+) ganger siden (\d\d)\.(\d\d)", tekst(linja))
+        antall = int(treff.group(1))
+        fra = date(2026, int(treff.group(3)), int(treff.group(2)))
+        streker = 0
+        maaned = date(fra.year, fra.month, 1)
+        while maaned <= date(2026, 10, 1):
+            s = side(versjon, f"/aksje/BRFE?maaned={maaned:%Y-%m}")
+            kalender = s[s.index('class="dagforklaring"') :]
+            dager = re.findall(r'<li class="dag([^"]*)">(.*?)</li>', kalender, re.S)
+            for klasser, innhold in dager:
+                if " alle" in klasser:
+                    streker += 1
+                    assert "3 av 3" in tekst(innhold), innhold
+                elif "av 3" in tekst(innhold):
+                    assert "3 av 3" not in tekst(innhold)
+            maaned = date(maaned.year + (maaned.month == 12), maaned.month % 12 + 1, 1)
+        assert streker == antall, (streker, antall)
+        assert historikk
+
+
 # --- AK42: linja om Min liste ------------------------------------------------
 
 
