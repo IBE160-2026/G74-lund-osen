@@ -9,13 +9,14 @@ test_funnene_8_44_nettleser.py.
 
 import html
 import re
-from datetime import datetime
+from datetime import date, datetime
 from pathlib import Path
 
 import pytest
 
 import app as app_modul
 import ki_visning
+from dagene import setning_om_dagene
 from ki_dagen import DAGSPROMPTVERSJON
 from ki_visning import DAGEN_UTEN, bygg_dagsvisning
 from kilogg import Emne, KIRad
@@ -47,6 +48,35 @@ def tekst(stykke: str) -> str:
 @pytest.fixture(params=["demo", "ekte"])
 def versjon(request):
     return request.getfixturevalue("klient" if request.param == "demo" else "ekte")
+
+
+# --- A3. Dagene og formene (AK3) ----------------------------------------------
+
+
+class TestAK3FormeneOgDagene:
+    """AK3 og spørsmål 5: KI-formene er urørt, og setningen om dagene står
+    ikke når rekka er én dag."""
+
+    @pytest.mark.parametrize("annen_dag", [False, True])
+    def test_ingen_setning_ved_en_dag(self, annen_dag):
+        """Ville feilet med «Signalet ble slik i dag.» eller «… denne dagen.»
+        som før."""
+        assert setning_om_dagene(1, False, annen_dag, fra=date(2026, 11, 3), i_aar=2026) is None
+
+    def test_flere_dager_og_minst_som_foer(self):
+        """Vern: setningene for flere dager og «minst» står (besto før)."""
+        assert setning_om_dagene(2, False, fra=date(2026, 11, 3), i_aar=2026).startswith("Signalet har vært slik i")
+        assert setning_om_dagene(1, True, fra=date(2026, 11, 3), i_aar=2026).startswith("Signalet har vært slik minst")
+
+    def test_ux_loggen_har_u158_til_u160(self):
+        """Ville feilet uten radene i ux-loggen, og uten at U159 sier at de
+        to setningene om hovedindeksen er KI-former og står."""
+        logg = (ROT / "docs" / "ux-logg.md").read_text(encoding="utf-8")
+        for u in ("U158", "U159", "U160"):
+            assert f"| {u} |" in logg, u
+        u159 = next(linje for linje in logg.splitlines() if linje.startswith("| U159 |"))
+        assert "Aksjen gikk samme vei som hovedindeksen." in u159 and "KI-form" in u159
+        assert "Signalet ble slik denne dagen." in u159
 
 
 # --- C. Bunnteksten ----------------------------------------------------------

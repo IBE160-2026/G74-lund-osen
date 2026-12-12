@@ -2,7 +2,7 @@
 title: "UX-loggen"
 status: aktiv
 created: 2026-10-20
-updated: 2026-12-12T13:05
+updated: 2026-12-12T17:18
 ---
 
 # UX-loggen
@@ -861,3 +861,5 @@ Talt: løst 7, delvis 3, står 34, må ses på siden 1, i alt 45.
 *Lagt til 2026-12-11 (gruppens svar kl. 17:50, steg 2):* U158–U160 er fra «Signalet forklart» i den ekte versjonen, med KI-teksten på, og samles til en liten story søndag 13.12, ikke 8.42. Punkt 1 (linja «Laget av KI. Regelforklaringen over …») bygges i 8.42. Andre funn gruppen melder fra nå, føres her til den samme storyen.
 
 *Lagt til 2026-12-11 (gruppens svar kl. 18:12, steg 2; videre arbeid):* kontrollen stoppet teksten om dagen 20.11, 24.11 og 10.12, fordi modellen skrev «… mest av bransjene med minst to aksjer» uten `bransje_mest_opp` i grunnlaget. Prompten tilbyr formen også når grunnlaget mangler feltet. Kontrollen virket som FR-603 sier. Prompten, formene og kontrollen endres ikke før innleveringen. Grunnen vises under «Børsdagen kort fortalt» i 8.44.
+
+*Lagt til 2026-12-12 (story 8.44, AK1–AK3, gruppens svar 11.12 kl. 18:40 på spørsmål 5 og 6):* U158 er bygget: T, B og I står til venstre på samme linje som setningen i «Signalet forklart». U160 er bygget: leddene i «De siste 20 børsdagene» står som pillen og «· N dager», med «1 dag» i entall, og skjermleseren får hele setningen med modellens ord. U159: «Aksjen gikk samme vei som hovedindeksen.» og setningen etter er KI-former (`ki_formene.py`), og står, fordi formene ikke endres før innleveringen. «Signalet ble slik denne dagen.» er appens setning (`dagene.py`), ikke en KI-form, og står ikke lenger når rekka er én dag, verken den eller «Signalet ble slik i dag.», fordi «Signalet dag for dag» viser det.

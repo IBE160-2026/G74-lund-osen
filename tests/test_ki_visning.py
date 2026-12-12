@@ -752,14 +752,15 @@ class TestSetningenOmDagene:
             # I dag (svaret kl. 12:12 a). Story 10.9, del A: med datoen for
             # den foerste dagen i rekka, og med «minst» bare «minst siden»
             # (spoersmaal 2, svaret 07.11 kl. 08:58).
-            (1, False, False, "Signalet ble slik i dag."),
+            # Story 8.44 (spørsmål 5): ingen setning når rekka er én dag.
+            (1, False, False, None),
             (4, False, False, "Signalet har vært slik i 4 børsdager på rad, siden tirsdag 03.11."),
             (12, True, False, "Signalet har vært slik minst siden tirsdag 03.11."),
             (1, True, False, "Signalet har vært slik minst siden tirsdag 03.11."),
             (1234, False, False, "Signalet har vært slik i 1 234 børsdager på rad, siden tirsdag 03.11."),
             (1234, True, False, "Signalet har vært slik minst siden tirsdag 03.11."),
             # En dag som ikke er i dag (svarene kl. 12:12 a) og c) og 12:19 d).
-            (1, False, True, "Signalet ble slik denne dagen."),
+            (1, False, True, None),
             (4, False, True, "Denne dagen hadde signalet vært slik i 4 børsdager på rad, siden tirsdag 03.11."),
             (12, True, True, "Denne dagen hadde signalet vært slik minst siden tirsdag 03.11."),
             (1, True, True, "Denne dagen hadde signalet vært slik minst siden tirsdag 03.11."),
@@ -813,6 +814,10 @@ class TestSetningenOmDagene:
         from dagene import setning_om_dagene
 
         setning = setning_om_dagene(dager, minst, annen_dag=annen, fra=date(2026, 11, 3), i_aar=2026)
+        if setning is None:
+            # Story 8.44 (spørsmål 5): én dag uten «minst» har ingen setning.
+            assert dager == 1 and not minst
+            return
         assert "første gang" not in setning
         if annen:
             assert "Signalet har vært" not in setning and "denne dagen" in setning.lower()
@@ -847,10 +852,13 @@ class TestSetningenOmDagene:
         assert html.index("Signalet forklart") < html.index("ki-bryter") < html.index(setning) < html.index(TEKST)
 
     def test_en_dag_paa_siden(self, klient, aksje):
-        """Ville feilet hvis en annen vurdering dagen foer ikke ga «Signalet
-        ble slik i dag.» (svaret kl. 12:12 a)."""
+        """Story 8.44 (U159, gruppens svar 11.12 kl. 18:40 på spørsmål 5):
+        med en annen vurdering dagen før er rekka én dag, og setningen om
+        dagene står ikke. Ville feilet med «Signalet ble slik i dag.», som
+        svaret kl. 12:12 a) ga før."""
         skriv_vurdering("EQNR", date(2026, 10, 30), ANNEN)
-        assert '<p class="dagene">Signalet ble slik i dag.</p>' in side(klient)
+        html = side(klient)
+        assert 'class="dagene"' not in html and "Signalet ble slik" not in html
 
     def test_minst_paa_siden(self, klient, aksje):
         """Uten rad for boersdagen foer er antallet det minste det kan vaere.
@@ -868,13 +876,14 @@ class TestSetningenOmDagene:
     )
     def test_ogsaa_uten_ki_tekst(self, klient, aksje, kapsel, endret):
         """KI av, teksten stoppet, modellen feilet, og ingen rad. Ville feilet
-        hvis setningen bare sto naar KI-teksten ble vist."""
-        skriv_vurdering("EQNR", date(2026, 10, 30), ANNEN)
+        hvis setningen bare sto naar KI-teksten ble vist. Story 8.44
+        (spørsmål 5): rekka er «minst», fordi en rekke på én dag ikke lenger
+        har en setning."""
         if endret is not None:
             skriv_kirad(kirad(aksje, **endret))
         html = side(klient, kapsel)
         assert TEKST not in html
-        assert '<p class="dagene">Signalet ble slik i dag.</p>' in html
+        assert '<p class="dagene">Signalet har vært slik minst siden lørdag 31.10.</p>' in html
 
     def test_ingen_setning_uten_vurdering(self, klient):
         """En dag med en grunn har ikke noe signal. Ville feilet hvis siden
@@ -886,11 +895,13 @@ class TestSetningenOmDagene:
 
     def test_en_valgt_dag(self, klient, aksje):
         """«Velg dag» 30.10, med en annen vurdering 29.10. Ville feilet hvis
-        siden sa «i dag» om en tidligere dag."""
+        siden sa «i dag» om en tidligere dag. Story 8.44 (spørsmål 5): rekka
+        er én dag, så setningen står ikke, verken med «i dag» eller «denne
+        dagen»."""
         skriv_vurdering("EQNR", date(2026, 10, 30), VURDERING)
         skriv_vurdering("EQNR", date(2026, 10, 29), ANNEN)
         html = klient.get("/aksje/EQNR?dag=2026-10-30").get_data(as_text=True)
-        assert '<p class="dagene">Signalet ble slik denne dagen.</p>' in html
+        assert 'class="dagene"' not in html and "Signalet ble slik" not in html
 
     def test_en_valgt_dag_med_flere_dager(self, klient, aksje):
         """Svaret kl. 12:19 d): «Velg dag» 30.10 med tre dager paa rad. Ville
@@ -909,7 +920,9 @@ class TestSetningenOmDagene:
         siste boersdag ikke i dag. Ville feilet hvis siden sa «i dag» om den."""
         monkeypatch.setattr(app_modul, "naa", lambda: datetime(2026, 11, 2, 12, 0).astimezone())
         skriv_vurdering("EQNR", date(2026, 10, 30), ANNEN)
-        assert '<p class="dagene">Signalet ble slik denne dagen.</p>' in side(klient)
+        # Story 8.44 (spørsmål 5): en rekke på én dag har ingen setning.
+        html = side(klient)
+        assert 'class="dagene"' not in html and "Signalet ble slik" not in html
 
     def test_minst_paa_siste_dag_som_ikke_er_i_dag(self, klient, aksje, monkeypatch):
         """Svarene kl. 12:12 c) og 12:19 d): ogsaa uten «Velg dag». aksje
@@ -920,20 +933,15 @@ class TestSetningenOmDagene:
         monkeypatch.setattr(app_modul, "naa", lambda: datetime(2026, 11, 2, 12, 0).astimezone())
         assert '<p class="dagene">Denne dagen hadde signalet vært slik minst siden lørdag 31.10.</p>' in side(klient)
 
-    @pytest.mark.parametrize(
-        "naa, setning",
-        [
-            (datetime(2026, 10, 31, 12, 0), "Signalet ble slik i dag."),
-            (datetime(2026, 12, 31, 12, 0), "Signalet ble slik denne dagen."),
-        ],
-    )
-    def test_velg_dag_paa_siste_dag(self, klient, aksje, monkeypatch, naa, setning):
-        """Gjennomgangen, VG2, BH16: «Velg dag» paa siste dag i serien. Ville
-        feilet hvis «i dag» fulgte valget av dag, og ikke datoen."""
+    @pytest.mark.parametrize("naa", [datetime(2026, 10, 31, 12, 0), datetime(2026, 12, 31, 12, 0)])
+    def test_velg_dag_paa_siste_dag(self, klient, aksje, monkeypatch, naa):
+        """Gjennomgangen, VG2, BH16: «Velg dag» paa siste dag i serien. Story
+        8.44 (spørsmål 5): rekka er én dag, så setningen står ikke, verken
+        «Signalet ble slik i dag.» eller «… denne dagen.», som før."""
         monkeypatch.setattr(app_modul, "naa", lambda: naa.astimezone())
         skriv_vurdering("EQNR", date(2026, 10, 30), ANNEN)
         html = klient.get("/aksje/EQNR?dag=2026-10-31").get_data(as_text=True)
-        assert f'<p class="dagene">{setning}</p>' in html
+        assert 'class="dagene"' not in html and "Signalet ble slik" not in html
 
     @pytest.mark.parametrize("feil", [sqlite3.OperationalError("database is locked"), RuntimeError("versjonen")])
     def test_uten_setning_naar_dagene_ikke_kan_leses(self, klient, aksje, monkeypatch, feil):
