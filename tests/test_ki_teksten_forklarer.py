@@ -448,11 +448,23 @@ def klient(mal, monkeypatch):
     return app_modul.app.test_client()
 
 
-def _rammen(klient, kapsel: str | None) -> str:
+def _rammen(klient, kapsel: str | None, symbol: str = "BRFE") -> str:
     if kapsel is not None:
         klient.set_cookie(KAPSEL, kapsel)
-    html = klient.get("/aksje/BRFE").get_data(as_text=True)
+    html = klient.get(f"/aksje/{symbol}").get_data(as_text=True)
     return html.split('<section class="ki"', 1)[1].split("</section>", 1)[0]
+
+
+def _med_dagene(klient) -> str:
+    """Den første demoaksjen der rammen har setningen om dagene, setningen om
+    samme dag og en KI-tekst. Story 8.44 (AK3, spørsmål 5): rekka på én dag
+    har ingen setning om dagene lenger, og BRFE har ingen slik setning i
+    demoen (CI på PR #218)."""
+    for aksje in demo.DEMOUNIVERS:
+        rammen = _rammen(klient, None, aksje.symbol)
+        if all(m in rammen for m in ('<p class="dagene">', '<p class="samme-dag">', 'class="ki-tekst"')):
+            return aksje.symbol
+    raise AssertionError("ingen demoaksje har setningene om dagene og samme dag og en KI-tekst")
 
 
 class TestRammen:
@@ -469,14 +481,15 @@ class TestRammen:
     def test_med_ki_av_staar_appens_setninger_i_rammen(self, klient):
         """Del C: med KI av står rammen med appens setninger og bryteren,
         uten KI-tekst. Ville feilet hvis bare bryteren sto, som før."""
-        rammen = _rammen(klient, "av")
+        symbol = _med_dagene(klient)
+        rammen = _rammen(klient, "av", symbol)
         assert '<p class="dagene">' in rammen and 'class="ki-tekst"' not in rammen
         # Gjennomgangen (VG11): også setningen om samme dag.
         assert '<p class="samme-dag">' in rammen
 
     def test_appens_setninger_foer_ki_teksten(self, klient):
         """Del C: ville feilet hvis KI-teksten sto før appens setninger."""
-        rammen = _rammen(klient, None)
+        rammen = _rammen(klient, None, _med_dagene(klient))
         # Story 8.38 (AK36): teksten kan stå i oppsettet, med class="ki-tekst" inni.
         assert rammen.index('<p class="dagene">') < rammen.index('class="ki-tekst"')
 
