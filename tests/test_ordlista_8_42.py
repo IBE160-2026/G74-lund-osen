@@ -108,6 +108,15 @@ class TestAK13Ordlista:
         assert {"Klikk", "sjekk 1", "standardavvik", "uten vekt"} <= set(ikke_bruk())
         assert "opp" not in ikke_bruk() and "oransje" not in ikke_bruk()
 
+    def test_kildelinja_nevner_demo_boers(self):
+        """Gjennomgangen 11.12 (L20, BL17): ville feilet hvis raden
+        «kildelinja» bare sa «Oslo Børs», når demoen viser «Demo Børs»
+        (_kildelinje.html)."""
+        rad = re.search(r"^\| kildelinja \|.*$", ORDLISTA.read_text(encoding="utf-8"), re.M)
+        assert rad and "«Demo Børs»" in rad.group(0) and "«Oslo Børs" in rad.group(0), rad
+        mal = (ROT / "src" / "templates" / "_kildelinje.html").read_text(encoding="utf-8")
+        assert '"Demo Børs" if eksempeltall else "Oslo Børs"' in mal
+
     def test_lenket_i_readme(self):
         """Regel 19: ville feilet uten lenken i «Dokumentene»."""
         readme = (ROT / "README.md").read_text(encoding="utf-8")
