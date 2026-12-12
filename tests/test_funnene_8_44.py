@@ -373,6 +373,71 @@ class TestAK8Bunnteksten:
                 assert navn not in innhold, (fil.name, navn)
 
 
+# --- C2. Bunnteksten på alle adressene (AK8, funnet 12.12 kl. 18:01) -------
+
+
+def _adressene(k) -> list[str]:
+    """Alle GET-adressene i app.url_map, med symbolet fylt inn av den første
+    aksjen i tabellen, og valgene på oversikten, i Min liste og på dagene."""
+    symbol = re.search(r'href="/aksje/([^"?#]+)', side(k, "/")).group(1)
+    ut = []
+    for regel in app_modul.app.url_map.iter_rules():
+        if "GET" not in regel.methods or regel.rule.startswith("/static"):
+            continue
+        ut.append(regel.rule.replace("<symbol>", symbol))
+    ut += [
+        "/?vis=min",
+        "/?periode=1-uke",
+        "/?sorter=kurs&orden=stigende",
+        "/min-liste?vis=alle",
+        f"/aksje/{symbol}?dag=2026-10-01",
+        "/boersometer?dag=2026-10-01",
+        "/finnes-ikke",
+        "/notat",
+    ]
+    return ut
+
+
+class TestAK8BunntekstenPaaAlleAdressene:
+    """Funnet 12.12 kl. 18:01: «Versjon 1 er ferdig.» sto også nederst på
+    «eodhd.com i demoen». Testen går gjennom alle adressene, også de nye som
+    kommer i app.url_map, i demoen og i den ekte versjonen med testbase."""
+
+    def test_ingen_adresse_har_teksten(self, versjon):
+        """Ville feilet på main før 8.44, der _ramme.html hadde bunnlinja."""
+        adressene = _adressene(versjon)
+        assert "/eodhd-demo" in adressene and "/innstillinger" in adressene
+        for adresse in adressene:
+            svar = versjon.get(adresse)
+            assert svar.status_code in (200, 302, 303, 404, 405), (adresse, svar.status_code)
+            assert "Versjon 1 er ferdig" not in svar.get_data(as_text=True), adresse
+
+    def test_siden_som_spoer_foer_sletting(self, versjon):
+        """Ville feilet hvis siden «Er du sikker?» for et notat hadde linja."""
+        symbol = re.search(r'href="/aksje/([^"?#]+)', side(versjon, "/")).group(1)
+        svar = versjon.post(f"/aksje/{symbol}/notat/slett", data={"id": "1"})
+        assert "Versjon 1 er ferdig" not in svar.get_data(as_text=True)
+
+    def test_basefeilen(self, versjon, monkeypatch):
+        """Ville feilet hvis siden med basefeil (503) hadde linja."""
+
+        def feiler(*_a, **_k):
+            raise sqlite3.OperationalError("database is locked")
+
+        monkeypatch.setattr(app_modul, "hent_leser", feiler)
+        svar = versjon.get("/")
+        assert svar.status_code == 503
+        assert "Versjon 1 er ferdig" not in svar.get_data(as_text=True)
+
+    def test_ingen_mal_eller_kode_har_teksten(self):
+        """Ville feilet hvis teksten sto igjen i en mal eller i app.py."""
+        for fil in [*MALENE.glob("*.html"), Path(app_modul.__file__)]:
+            linjene = [
+                linja for linja in fil.read_text(encoding="utf-8").splitlines() if "Versjon 1 er ferdig" in linja
+            ]
+            assert all(linja.lstrip().startswith("#") for linja in linjene), fil
+
+
 # --- D. «Børsdagen kort fortalt» -------------------------------------------
 
 
