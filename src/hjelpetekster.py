@@ -311,6 +311,7 @@ def hjelpetekster(p: Parametre = STANDARD) -> dict[str, Hjelpetekst]:
     import ferdige_lister
 
     nivaa = _nivaanavn()
+    grense, nedre = ferdige_lister.nivaagrensene()
     # Gruppens svar 04.11 kl. 09:58. Her, fordi boersometer.py importerer
     # denne modulen.
     from boersometer import GRENSE_STERK
@@ -1006,14 +1007,16 @@ def hjelpetekster(p: Parametre = STANDARD) -> dict[str, Hjelpetekst]:
             "Lista har aksjene på Oslo Børs appen ikke følger ennå, med en bransje appen kjenner. "
             "«Mest omsatt først» ordner etter omsetningen de 3 siste månedene, ikke etter signalet. "
             # Gjennomgangen av 8.38 (AKF11, ECH14): grensen fra valg.GRENSE_MNOK.
-            # Story 8.44 (AK47, gruppens svar 12.12 kl. 19:15): nivåene med
-            # navnene fra siden, som ble lagt til i 8.43.
-            f"Aksjene i «{nivaa[ferdige_lister.MELLOM]}» og «{nivaa[ferdige_lister.LAV]}» merkes «Utenfor målingen».",
+            # Story 8.44 (AK47, gruppens svar 12.12 kl. 19:15): nivåene fra
+            # 8.43, med tallene fra nivaagrensene() og uten «(kan følges)», så
+            # teksten og omsetningsnivaa_folg til sammen er høyst 50 ord
+            # (8.43, spørsmål 11).
+            f"Aksjene i «{nedre}–{grense} MNOK» og «Under {nedre} MNOK» merkes «Utenfor målingen».",
             (
                 (FERDIGE_LISTER, "def foelgbare("),
                 (FERDIGE_LISTER, "def sorter("),
                 (FERDIGE_LISTER, "def bransjen("),
-                (FERDIGE_LISTER, "def omsetningsfilter("),
+                (FERDIGE_LISTER, "def nivaagrensene("),
                 (VALG, "GRENSE_MNOK = 32.0"),
                 (VALG, "NIVAAGRENSE_MNOK = 10.0"),
             ),

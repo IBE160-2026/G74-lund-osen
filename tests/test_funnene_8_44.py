@@ -770,10 +770,11 @@ class TestAK44TreGanger:
         demo_, ekte_ = _node("[o.vistNoekkel('demo'), o.vistNoekkel('ekte')]")
         assert demo_ != ekte_ and "ose-omvisning-vist" not in (demo_, ekte_)
 
-    def test_siden_sier_versjonen(self, klient, ekte):  # noqa: F811
-        """Ville feilet hvis skriptet ikke kunne se om siden er demoen."""
-        assert 'data-versjon="demo"' in side(klient, "/")
-        assert 'data-versjon="ekte"' in side(ekte, "/")
+    def test_siden_sier_versjonen(self, versjon, request):
+        """Ville feilet hvis skriptet ikke kunne se om siden er demoen. Én
+        versjon per kjøring, fordi klient og ekte setter miljøet hver for seg."""
+        navn = request.node.callspec.params["versjon"]
+        assert f'data-versjon="{navn}"' in side(versjon, "/")
 
     def test_lukk_og_siste_steg_skriver_lukket(self):
         """Ville feilet hvis «Lukk», Esc eller siste steg ikke husket at
@@ -877,18 +878,15 @@ class TestAK47Nivaaene:
     def test_foelg_en_aksje(self, monkeypatch):
         """Ville feilet med «Under 32 MNOK om dagen merkes …», eller med
         tallene skrevet inn (testen bytter grensene)."""
-        import ferdige_lister
         import hjelpetekster as ht
         import valg
 
-        n = _nivaaene()
         assert ht.hjelpetekster()["foelg_en_aksje"].ren.endswith(
-            f"Aksjene i «{n[ferdige_lister.MELLOM]}» og «{n[ferdige_lister.LAV]}» merkes «Utenfor målingen»."
+            "Aksjene i «10–32 MNOK» og «Under 10 MNOK» merkes «Utenfor målingen»."
         )
-        assert "«10–32 MNOK (kan følges)» og «Under 10 MNOK (kan følges)»" in ht.hjelpetekster()["foelg_en_aksje"].ren
         monkeypatch.setattr(valg, "GRENSE_MNOK", 33.0)
         monkeypatch.setattr(valg, "NIVAAGRENSE_MNOK", 11.0)
-        assert "«11–33 MNOK (kan følges)» og «Under 11 MNOK (kan følges)»" in ht.hjelpetekster()["foelg_en_aksje"].ren
+        assert "«11–33 MNOK» og «Under 11 MNOK»" in ht.hjelpetekster()["foelg_en_aksje"].ren
 
     def test_ikke_maalt(self):
         """Ville feilet uten navnet på nivået, «Ikke målt ennå»."""
@@ -916,15 +914,13 @@ class TestAK47Nivaaene:
     def test_i_vinduet(self, versjon):
         """Ville feilet hvis vinduet ved «Følg en aksje» hadde den gamle setningen."""
         vindu = html.unescape(side(versjon, "/folg").split('id="hjelp-folg"', 1)[1])
-        assert "Aksjene i «10–32 MNOK (kan følges)» og «Under 10 MNOK (kan følges)» merkes «Utenfor målingen»." in vindu
+        assert "Aksjene i «10–32 MNOK» og «Under 10 MNOK» merkes «Utenfor målingen»." in vindu
         assert "Under 32 MNOK om dagen merkes" not in vindu
 
     def test_hjelp_md(self):
         """Ville feilet hvis docs/hjelp.md ikke sa det samme som hjelpen."""
         hjelpen = (ROT / "docs" / "hjelp.md").read_text(encoding="utf-8")
-        assert "«Aksjene i «10–32 MNOK (kan følges)» og «Under 10 MNOK (kan følges)» merkes «Utenfor målingen».»" in (
-            hjelpen
-        )
+        assert "«Aksjene i «10–32 MNOK» og «Under 10 MNOK» merkes «Utenfor målingen».»" in hjelpen
 
 
 DEMOORD = re.compile(r"(?i)\bdemo\w*|DEMIX")

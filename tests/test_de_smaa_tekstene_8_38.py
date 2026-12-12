@@ -711,7 +711,10 @@ class TestGjennomgangenPr4:
         import valg
 
         monkeypatch.setattr(valg, "GRENSE_MNOK", 40.0)
-        assert "Under 40 MNOK om dagen merkes «Utenfor målingen»." in ht.hjelpetekster()["foelg_en_aksje"].tekst
+        # Story 8.44 (AK47): nivåene fra 8.43 i stedet for «Under 32 MNOK om dagen».
+        assert (
+            "«10–40 MNOK» og «Under 10 MNOK» merkes «Utenfor målingen»." in ht.hjelpetekster()["foelg_en_aksje"].tekst
+        )
 
     @pytest.mark.parametrize("versjon", ["klient", "ekte"])
     def test_signalet_viser_hvor(self, request, versjon):
