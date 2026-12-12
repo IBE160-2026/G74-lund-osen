@@ -2,8 +2,8 @@
 title: 'Story 8.43: Tre nivåer for omsetning på «Følg en aksje»'
 type: 'feature'
 created: '2026-12-11'
-updated: '2026-12-12T13:29'
-status: 'review'
+updated: '2026-12-12T16:27'
+status: 'done'
 route: 'dispatch'
 baseline_commit: '7857aa06'
 context:
@@ -735,3 +735,5 @@ gammel adresse gir «Alle» (spørsmål 6).
 aksje», med de nye knappene, og Min liste, der Forbruk får en ferdig liste
 (avvik 2). Bildene legges da inn i delen for 8.43 i `docs/skjermene.md`, som
 nå har linja «Ingen ny skjerm ennå» (avvik 6).
+
+*Ferdig 2026-12-12:* flettet i `e04ff903` (#217) etter gruppens svar kl. 16:30, låst til head-en `bd11f5c4`, med CI grønn i alle fire jobbene (run 48981978927). Avvikene er godtatt: 13 ferdige lister, tankestrek i «10–32», og nivået regnes av det uavrundede tallet. Ingen ny migrering. Radene står i `docs/kvalitetssikring.md`.
