@@ -327,6 +327,16 @@ class TestAK7IngenPaastandOmSikkerhet:
             for ord_ in SIKKERHET:
                 assert not re.search(rf"(?<![\w-]){ord_}(?!\w)", tekst, re.IGNORECASE), (ord_, tekst)
 
+    def test_ordlista_har_nivaaene(self):
+        """Spørsmål 16: ville feilet uten raden for nivåene, eller uten
+        ordene under «Ikke bruk»."""
+        tekst = (ROT / "docs" / "ordlista.md").read_text(encoding="utf-8")
+        rad = re.search(r"^\| Over 32 MNOK, 10–32 MNOK, Under 10 MNOK \|.*$", tekst, re.M)
+        assert rad, "raden for nivåene mangler"
+        assert "bare hvor mye aksjen omsettes" in rad[0] and "«Målt omsetning»" in rad[0]
+        for ord_ in ("høy", "middels", "lav", "sikker", "pålitelig"):
+            assert f"«{ord_}» om nivåene" in rad[0], ord_
+
 
 # --- C. Tekstene -------------------------------------------------------------
 
