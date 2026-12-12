@@ -477,8 +477,10 @@ def hjelpetekster(p: Parametre = STANDARD) -> dict[str, Hjelpetekst]:
             # Story 2.17 (gruppens svar 14.11 kl. 05:41-05:49): dagene i ettertid.
             # Story 8.42 (O4, gruppens svar 10.12 kl. 20:05): «i ettertid» med ordene fra forklaringen over kalenderen.
             # Story 8.44 (AK33, gruppens svar 11.12 kl. 20:46): og hvorfor. Siste
-            # setning er kortet inn, så hjelpen fortsatt er høyst 50 ord.
-            "det appen skrev hver børsdag, aldri regnet på nytt; «i ettertid» er regnet senere fra kursene, "
+            # setning er kortet inn, så hjelpen fortsatt er høyst 50 ord. «fra
+            # kursene» er tatt ut, så den er høyst 50 ord også med ordene i
+            # merket, som testen fra 8.26 teller (docs/hjelp.md sier det).
+            "det appen skrev hver børsdag, aldri regnet på nytt; «i ettertid» er regnet senere, "
             "fordi appen ikke hentet den kvelden. "
             f"Uka og måneden teller dagene med signalstyrke {terskel} eller mer, og "
             f"⟦{ANTALL_SJEKKER} av {ANTALL_SJEKKER}⟧ har ring. "

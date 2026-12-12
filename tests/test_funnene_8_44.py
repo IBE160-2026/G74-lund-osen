@@ -575,13 +575,15 @@ class TestAK33IEttertid:
         assert I_ETTERTID in tekst(forklaring)
 
     def test_hjelpen_sier_grunnen(self):
-        """Ville feilet uten grunnen i hjelpen bak ?, eller over 50 ord."""
+        """Ville feilet uten grunnen i hjelpen bak ?, eller over 50 ord, også
+        med ordene i merket «3 av 3»."""
         from hjelpetekster import hjelpetekster
 
         h = hjelpetekster()["historikken"]
         hele = f"{h.tittel} {h.tekst}"
         assert "fordi appen ikke hentet den kvelden" in hele
-        assert len(re.findall(r"\w+", re.sub(r"⟦[^⟧]*⟧", "x", hele))) <= 50
+        # Med ordene i merket, som testen fra 8.26 (VG4) teller.
+        assert len(re.findall(r"\w+", hele)) <= 50
 
 
 class TestAK36DenGuleStreken:
