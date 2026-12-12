@@ -960,6 +960,44 @@ if (typeof module === "object" && module.exports) {
     return [minst, mest];
   }
 
+  // Story 8.44 (AK40, beskjeden 12.12 kl. 14:10–14:12): i steget brytes en
+  // tekst ved siden av boksen før boksen, så ingen linje går inn under den.
+  // Får tegningen og teksten ikke plass samtidig, blir tegningen mindre i
+  // steget, ikke teksten. Alt settes tilbake når steget forlates.
+  let endretStil = [];
+  function settStil(el, egenskap, verdi) {
+    endretStil.push([el, egenskap, el.style.getPropertyValue(egenskap)]);
+    el.style.setProperty(egenskap, verdi);
+  }
+  function settStilTilbake() {
+    for (const [el, egenskap, verdi] of endretStil.reverse()) {
+      if (verdi) el.style.setProperty(egenskap, verdi);
+      else el.style.removeProperty(egenskap);
+    }
+    endretStil = [];
+  }
+  function gjoerPlass(s) {
+    const b = boksrute();
+    if (!synligeDeler(s).length || !b) return;
+    if (b.left > 40) {
+      for (const el of synligeDeler(s)) {
+        if (el.localName === "svg" || getComputedStyle(el).position === "absolute") continue;
+        const r = ruten(el);
+        if (r.right > b.left - 16) settStil(el, "max-width", Math.max(160, b.left - 16 - r.left) + "px");
+      }
+    }
+    const rom = rommet(s);
+    const bilde = document.querySelector(".tegningsfelt img");
+    if (!rom || rom[0] <= rom[1] || !bilde) return;
+    const r = ruten(bilde);
+    const hoeyde = r.bottom - r.top;
+    const faktor = Math.max(0.4, (hoeyde - (rom[0] - rom[1])) / hoeyde);
+    const flate = bilde.closest(".flate");
+    if (flate && getComputedStyle(flate).display !== "contents") settStil(flate, "width", (r.right - r.left) * faktor + "px");
+    settStil(bilde, "width", (r.right - r.left) * faktor + "px");
+    settStil(bilde, "height", "auto");
+  }
+
   // Merkene boksen henter fra siden: teksten i et element, en kopi av et
   // element, og rader som bare står når elementet finnes.
   // Gjennomgangen av PR 2 (BL9, ECH6): en velger nettleseren ikke kan
@@ -1230,6 +1268,7 @@ if (typeof module === "object" && module.exports) {
     lukkTabellen();
     lukkPanelet();
     fjernRingene();
+    settStilTilbake();
   }
 
   function rydd() {
@@ -1416,6 +1455,7 @@ if (typeof module === "object" && module.exports) {
     merkekolonne(innhold);
     document.body.style.paddingBottom = boksen.offsetHeight + 32 + "px";
     if (s.handling === "hjelpen") aapneHjelpen();
+    gjoerPlass(s);
     rull(s);
     tegnRingene(s);
     boksen.focus({ preventScroll: true });

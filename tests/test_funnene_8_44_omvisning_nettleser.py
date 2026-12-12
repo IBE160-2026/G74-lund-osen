@@ -609,3 +609,71 @@ def test_ak39_steg_10_tre_rader_uten_rullefelt(versjon, tmp_path, bredde):
     else:
         assert boks[3] - boks[2] <= 425, ("boksen er for bred", boks)
         assert _hoeyre_nede(boks, bredde, hoeyde), ("boksen er flyttet", boks)
+
+
+# --- AK40: investorsiden i steg 20 -----------------------------------------------
+
+STEG_20 = r"""
+await visPaaNytt(INDEKSEN, ADRESSEN);
+const boks = document.querySelector(".omvisning");
+const b = R(boks);
+const deler = {};
+for (const v of ["p.boble", "figcaption.ki-merke", "p.oppdiktet"]) { const e = document.querySelector(v); deler[v] = e ? R(e) : null; }
+const dekket = [];
+const gaa = document.createTreeWalker(document.querySelector("main"), NodeFilter.SHOW_TEXT);
+for (let n = gaa.nextNode(); n; n = gaa.nextNode()) {
+  if (!n.data.trim() || n.parentElement.closest(".skjult") || !synligEl(n.parentElement)) continue;
+  const rr = document.createRange();
+  rr.selectNodeContents(n);
+  for (const k of rr.getClientRects()) {
+    if (k.width > 1 && k.height > 1 && k.left < b[3] - 1 && k.right > b[2] + 1 && k.top < b[1] - 1 && k.bottom > b[0] + 1)
+      dekket.push(n.data.trim().slice(0, 30));
+  }
+}
+ferdig({boks: b, deler, dekket, hoeyde: innerHeight, bredde: document.documentElement.clientWidth});
+"""
+
+
+def _demosymbolene() -> list[str]:
+    import demo
+
+    alle = [a.symbol for a in demo.DEMOUNIVERS]
+    alle += [a.symbol for a in getattr(demo, "EGNE_I_DEMOEN", ())]
+    alle += [a[0] if isinstance(a, tuple) else a.symbol for a in getattr(demo, "DEMOBOERSEN", ())]
+    return list(dict.fromkeys(alle))
+
+
+@pytest.mark.parametrize("bredde", BREDDENE)
+@pytest.mark.parametrize("symbol", _demosymbolene())
+def test_ak40_teksten_under_slagordet_er_synlig(klient, tmp_path, symbol, bredde):  # noqa: F811
+    """Ville feilet hvis steg 20 lot slagordet, «Illustrasjon laget av KI» eller
+    «Oppdiktet selskap i demoen …» stå under boksen eller utenfor vinduet,
+    eller en linje i teksten gikk inn under boksen (beskjeden kl. 14:10–14:12,
+    AK40). Gjelder investorsidene i demoen som har tegning."""
+    adresse = f"/investorside/{symbol}"
+    svar = klient.get(adresse)
+    side = svar.data.decode("utf-8")
+    if (
+        svar.status_code != 200
+        or '<figure class="tegningen">' not in side
+        or "<img" not in side.split('<figure class="tegningen">')[1][:400]
+    ):
+        pytest.skip(f"{symbol} har ingen investorside med tegning")
+    hoeyde = HOEYDENE[bredde]
+    r = _ett_steg(klient, tmp_path, adresse, 20, bredde, hoeyde, STEG_20, aksjen=f"/aksje/{symbol}")
+    boks = r["boks"]
+    if bredde == 390:
+        assert abs(boks[1] - hoeyde) <= SLINGRE and abs(boks[2]) <= SLINGRE, ("boksen er flyttet", boks)
+    else:
+        assert _hoeyre_nede(boks, bredde, hoeyde), ("boksen er flyttet", boks)
+    for v, d in r["deler"].items():
+        assert d, (v, "mangler")
+        assert d[0] >= -SLINGRE and d[1] <= hoeyde + SLINGRE, (v, "utenfor vinduet", d, hoeyde)
+        under = (
+            boks[2] < d[3] - SLINGRE
+            and boks[3] > d[2] + SLINGRE
+            and boks[0] < d[1] - SLINGRE
+            and boks[1] > d[0] + SLINGRE
+        )
+        assert not under, (v, "under boksen", d, boks)
+    assert r["dekket"] == [], r["dekket"]

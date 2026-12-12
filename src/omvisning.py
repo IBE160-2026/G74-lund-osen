@@ -1449,7 +1449,15 @@ def _alle_stegene(eksempel: Eksempel | None) -> list[dict]:
             ],
         ),
         _steg(19, "aksje", "Vil du vite hva som skjer i selskapet?", anker=["p.investorboble a"]),
-        _steg(20, "investorside", "Slik ser det ut i demoen", anker=["main header.selskap"]),
+        # Story 8.44 (AK40, beskjeden 12.12 kl. 14:10–14:12): slagordet og teksten
+        # under står synlige og fri av boksen, som flyttes ikke.
+        _steg(
+            20,
+            "investorside",
+            "Slik ser det ut i demoen",
+            anker=["main header.selskap"],
+            synlig=["p.boble", "figcaption.ki-merke", "p.oppdiktet"],
+        ),
         _steg(
             21,
             "aksje",
