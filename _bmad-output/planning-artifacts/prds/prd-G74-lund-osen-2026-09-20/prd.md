@@ -2,7 +2,7 @@
 title: "PRD — OSE Signal"
 status: aktiv
 created: 2026-09-20
-updated: 2026-12-11T20:20
+updated: 2026-12-12T01:19
 ---
 
 # PRD — OSE Signal
@@ -1831,8 +1831,8 @@ akkurat den tingen ikke skjedde.
 «Trend +1» kan ikke etterprøves uten å vite hvor langt over snittet kursen lå.
 Med målingen kan brukeren regne etter:
 
-> Trend +1 (+3,1 % mot 50-dagers snitt) · Bevegelse −1 (−3,5 % mot 1,1 % standardavvik) ·
-> Interesse −1 (volum 4,95 × medianen) → styrke 3, retning Blandet
+> Trend +1 (+3,1 % mot 50-dagers snitt) · Bevegelse -1 (-3,5 % mot vanlig sving på 1,1 %) ·
+> Interesse -1 (volum 4,95 ganger det vanlige) → styrke 3, retning Blandet
 
 Tallene i parentes er grunnlaget. Styrken og retningen etter pila er utledet av
 dem. Det er ingen vekting og ingen skjult formel. Er medianvolumet 0, står «–»

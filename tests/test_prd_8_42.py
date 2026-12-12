@@ -59,3 +59,21 @@ def test_spoersmaal_28_samme_ord_som_8_42():
     assert "men ikke med «Vis dagen», der kortene øverst har dagen" not in hjelpen
     etter = LOGGEN.read_text(encoding="utf-8").split("## Endringer etter 12.11", 1)[1]
     assert re.search(r"^\*Endret 2026-12-11 \(FR-106 og FR-201, story 8\.42, spørsmål 28", etter, re.M)
+
+
+def test_fr_706_viser_teksten_kortene_har():
+    """Gjennomgangen 11.12 (L18, BL7): ville feilet med «1,1 % standardavvik»
+    og «× medianen» i eksempelet i FR-706, når kortene for sjekkene sier
+    ordene fra ordlista (spørsmål 26). Eksempelet lages av de samme
+    funksjonene som kortene, og endringen har en datert linje."""
+    from signalberegning import STANDARD, _bevegelsesforklaring, _interesseforklaring
+
+    krav = _krav("FR-706")
+    # Dokumentet har vanlig mellomrom foran %, sidene hardt (regel 21).
+    bevegelse = _bevegelsesforklaring(-0.035, 0.011).replace(" ", " ")
+    interesse = _interesseforklaring(4.95, STANDARD).replace(" ", " ")
+    assert f"Bevegelse -1 ({bevegelse})" in krav, krav
+    assert f"Interesse -1 ({interesse})" in krav, krav
+    assert "standardavvik)" not in krav and "× medianen" not in krav
+    etter = LOGGEN.read_text(encoding="utf-8").split("## Endringer etter 12.11", 1)[1]
+    assert re.search(r"^\*Endret 2026-12-12 \(FR-706, story 8\.42, spørsmål 25 og 26", etter, re.M)

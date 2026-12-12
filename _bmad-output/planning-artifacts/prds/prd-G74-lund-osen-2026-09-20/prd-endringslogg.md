@@ -2,7 +2,7 @@
 title: "Endringslogg for PRD-en"
 status: aktiv
 created: 2026-11-12
-updated: 2026-12-11T20:20
+updated: 2026-12-12T01:19
 ---
 
 # Endringslogg for PRD-en
@@ -1983,3 +1983,8 @@ Linjene fra 8.26 (FR-108) og 3.7 (§4.6, FR-608) kom inn med main 13.11 og står
 > Med «Vis dagen» står grunnene for dagen, uten aksjene som venter, fordi kartet viser lista i dag.
 
 > … og linja over grafen med endringen og signalet for siste børsdag står ved alle knappene unntatt «Vis dagen», der kortene øverst har dagen.
+
+*Endret 2026-12-12 (FR-706, story 8.42, spørsmål 25 og 26, gruppens svar 11.12 kl. 11:20, rådet anbefalte det; ført etter gjennomgangen 11.12, L18):* eksempelet i FR-706 viser «Målt mot» slik kortene for sjekkene sier det nå, med ordene fra ordlista: «vanlig sving» for standardavviket og «ganger det vanlige» for medianen, og vanlig bindestrek som minus (regel 21). Kravet er ikke endret. Svaret på spørsmål 25 rettet Blandet i omvisningen og setningen på «Følg en aksje» etter ordlista; ingen av dem står i PRD-en. Den gamle teksten:
+
+> Trend +1 (+3,1 % mot 50-dagers snitt) · Bevegelse −1 (−3,5 % mot 1,1 % standardavvik) ·
+> Interesse −1 (volum 4,95 × medianen) → styrke 3, retning Blandet
