@@ -2,7 +2,7 @@
 title: "UX-loggen"
 status: aktiv
 created: 2026-10-20
-updated: 2026-12-12T11:41
+updated: 2026-12-12T13:05
 ---
 
 # UX-loggen
@@ -828,7 +828,7 @@ Talt: løst 7, delvis 3, står 34, må ses på siden 1, i alt 45.
 
 *Lagt til 2026-12-08 (story 8.37c, gruppens svar kl. 17:44, steg 2, og kl. 22:20):* U135, U136 og U139 er overtatt av 8.37c, den nye omvisningen. U135: omvisningen starter av seg selv første gang oversikten åpnes, i stedet for et tilbud. U136: det er én knapp, «Omvisning», i stedet for «Vis meg rundt» og «Spill av omvisningen». U139: steg 3 peker på spørsmålstegnene og åpner hjelpen for Signalstyrke. 8.37c bygges i to PR-er, og er ikke flettet ennå. U137, U138 og U140 er ikke endret av dette. Funnene fra nettlesertesten i 8.37c føres fra U155.
 
-*Lagt til 2026-12-12 (story 8.43, gruppens svar 11.12 kl. 12:15 og 12:18, rådet anbefalte det):* U141 er videreført i story 8.43. Filteret under «Målt omsetning» på «Følg en aksje» har tre nivåer, «Over 32 MNOK», «10–32 MNOK (kan følges)» og «Under 10 MNOK (kan følges)», og «Ikke målt ennå». Nivåene sier bare hvor mye aksjen omsettes, og merket «Utenfor målingen» står som før på alle under 32 MNOK. En måling av signalet under 32 MNOK er videre arbeid (spørsmål 13). Se [`spec-8-43-tre-nivaaer.md`](../_bmad-output/implementation-artifacts/spec-8-43-tre-nivaaer.md).
+*Lagt til 2026-12-12 (story 8.43, gruppens svar 11.12 kl. 12:15 og 12:18, rådet anbefalte det):* U141 er videreført i story 8.43. Filteret under «Målt omsetning» på «Følg en aksje» har tre nivåer, «Over 32 MNOK», «10–32 MNOK (kan følges)» og «Under 10 MNOK (kan følges)», og «Ikke målt ennå». Nivåene sier bare hvor mye aksjen omsettes, og merket «Utenfor målingen» står som før på alle under 32 MNOK. En måling av signalet under 32 MNOK er videre arbeid (spørsmål 13). Anslaget i [`spec-8-43-tre-nivaaer.md`](../_bmad-output/implementation-artifacts/spec-8-43-tre-nivaaer.md) («Hva en måling ville kreve») er 30 kall for 15 aksjer i hvert nivå, og 3–5 timer.
 
 ## Story 8.36: hoppene, og to kjente begrensninger
 
