@@ -1506,3 +1506,64 @@ if (typeof module === "object" && module.exports) {
     else felt.form.submit();
   });
 })();
+
+// Story 8.44 (AK35, beskjeden 11.12 kl. 21:16, spørsmål 24 og 25): et trykk
+// på stjernen, inn i eller ut av Min liste, lar siden stå der den sto. Før
+// skjemaet sendes, husker skriptet hvor raden og raden over sto i vinduet, og
+// etter svaret ruller det så raden, eller raden over når raden er borte, står
+// på samme sted. Uten skriptet lander siden som før, ved raden eller ved
+// «Aksjene» (#aksjetoppen). Bare stjernene; «Lagre og følg med» lander som før.
+(function () {
+  if (typeof document === "undefined") return;
+  const NOEKKEL = "ose-stjernen";
+  const raden = (id) => {
+    const el = id && document.getElementById(id);
+    const tr = el && el.closest("tr");
+    return tr && tr.getClientRects().length ? tr : null;
+  };
+  const radene = () => Array.from(document.querySelectorAll('tr [id^="rad-"]')).map((el) => el.closest("tr"));
+  document.addEventListener("submit", (e) => {
+    const skjema = e.target;
+    if (!(skjema instanceof HTMLFormElement) || !skjema.classList.contains("stjerne")) return;
+    const tr = skjema.closest("tr");
+    if (!tr) return;
+    const alle = radene();
+    const over = alle[alle.indexOf(tr) - 1];
+    const overId = over ? over.querySelector('[id^="rad-"]').id : null;
+    try {
+      sessionStorage.setItem(
+        NOEKKEL,
+        JSON.stringify({
+          id: skjema.id,
+          topp: tr.getBoundingClientRect().top,
+          over: overId,
+          overTopp: over ? over.getBoundingClientRect().top : null,
+          tid: Date.now(),
+        }),
+      );
+    } catch (_feil) {
+      // Uten sessionStorage lander siden som før.
+    }
+  });
+  const tilbake = () => {
+    let lagret = null;
+    try {
+      lagret = JSON.parse(sessionStorage.getItem(NOEKKEL) || "null");
+      sessionStorage.removeItem(NOEKKEL);
+    } catch (_feil) {
+      return;
+    }
+    if (!lagret || Date.now() - lagret.tid > 30000) return;
+    let tr = raden(lagret.id);
+    let topp = lagret.topp;
+    if (!tr && lagret.over) {
+      tr = raden(lagret.over);
+      topp = lagret.overTopp;
+    }
+    if (!tr || topp === null) return;
+    window.scrollBy(0, tr.getBoundingClientRect().top - topp);
+  };
+  // Etter at nettleseren har rullet til ankeret i adressen.
+  if (document.readyState === "complete") requestAnimationFrame(tilbake);
+  else window.addEventListener("load", () => requestAnimationFrame(tilbake));
+})();
