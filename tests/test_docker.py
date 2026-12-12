@@ -2788,8 +2788,9 @@ BILDENE_PAA_MOBIL = (
 # demoen sier over kortene at den ikke trenger nøkkel (AK45): regnet ut på nytt 12.12, uten nye bilder. Var 5f850e11..., 18db26bc..., 6ec700e0..., 0998a54c..., 217358b7..., 0dcfb033..., 11b8312c... og 45516f92....
 # hjelpen ved «Følg en aksje» om nye aksjer og aksjer som tas av børsen (AK46): regnet ut på nytt 12.12, uten nye bilder. Var 296e1a58..., b81eed66..., a823f2a5..., 6695c721..., a575064e..., c1eeed87... og ddc214ce....
 # hjelpetekstene sier nivåene og viser demoordene bare i demoen (AK47): regnet ut på nytt 12.12, uten nye bilder. Var 863605d8..., 01e4f689..., ddf70a81..., c32def52..., f1c7a90d..., 3b77b082..., 3355c0d8... og 5537448e....
+# «Følge …?» sier hva kallene som er igjen, brukes til (AK48): regnet ut på nytt 12.12, uten nye bilder. Var bfbaac59....
 AVTRYKK_BAK_DE_NYE_BILDENE = {
-    "docs/appen/folg-en-aksje-demo.png": "bfbaac59781fd9f66629ebc7c51df44d5b4dc1186830509d03531be7bdfa6bbf",
+    "docs/appen/folg-en-aksje-demo.png": "8aadc4201c292fd53809c71e67c3140e1404dcd79cbef8de6564ab0b3eff49ca",
     TOPPEN_AV_OVERSIKTEN: "a20f03072d3bcf0276404c4735b165ee1f06e0624115494913ab90ade2ef9459",
     "docs/appen/boersometeret-demo.png": "44b59ec4544b6ba794037545834515a4ba0625e05606dc39273b64ce66035a30",
     "docs/appen/min-liste-demo.png": "31e297fbd05bee4f83dd67bf9c42bbaa514aff6ffc80ad9bc91784a941e25fbc",
@@ -2798,7 +2799,7 @@ AVTRYKK_BAK_DE_NYE_BILDENE = {
     "docs/appen/din-egen-liste-demo.png": "31e297fbd05bee4f83dd67bf9c42bbaa514aff6ffc80ad9bc91784a941e25fbc",
     "docs/appen/investorsiden-brfe-demo.png": "00b3062725e6fe3cb6bfb59232d122e9d7394b149d9bd6fe169c12a66a71d285",
     "docs/appen/mobil/investorsiden-brfe-390-demo.png": "00b3062725e6fe3cb6bfb59232d122e9d7394b149d9bd6fe169c12a66a71d285",
-    "docs/appen/mobil/folg-en-aksje-390-demo.png": "bfbaac59781fd9f66629ebc7c51df44d5b4dc1186830509d03531be7bdfa6bbf",
+    "docs/appen/mobil/folg-en-aksje-390-demo.png": "8aadc4201c292fd53809c71e67c3140e1404dcd79cbef8de6564ab0b3eff49ca",
     "docs/appen/mobil/notatene-brfe-390-demo.png": "261cc78b8b6867d63f65ea61ad6aa0d440a98ab376f2fdb55c00038ba28514e5",
     "docs/appen/notatene-brfe-demo.png": "261cc78b8b6867d63f65ea61ad6aa0d440a98ab376f2fdb55c00038ba28514e5",
     "docs/appen/notatene-min-liste-demo.png": "31e297fbd05bee4f83dd67bf9c42bbaa514aff6ffc80ad9bc91784a941e25fbc",

@@ -461,6 +461,34 @@ class TestEtterGjennomgangen:
         side = klient.get("/folg?kode=NYA").data.decode("utf-8")
         assert "Siste henting brukte 16 av 20 kall. Med denne bruker neste henting 17, og 3 er igjen" in side
 
+    # Story 8.44 (AK48, gruppens svar 12.12 kl. 19:12): kallene som er igjen,
+    # går først til nye forsøk og så til å måle omsetningen for andre aksjer
+    # (omsetning.py). Kvoten byttes, så det er 3, 1 og 0 igjen.
+    @pytest.mark.parametrize(
+        "kvote, setningen",
+        [
+            (
+                20,
+                "Med denne bruker neste henting 17, og 3 er igjen til nye forsøk og til å måle omsetningen "
+                "for andre aksjer.",
+            ),
+            (
+                18,
+                "Med denne bruker neste henting 17, og 1 er igjen til et nytt forsøk og til å måle omsetningen "
+                "for andre aksjer.",
+            ),
+            (17, "Med denne bruker neste henting 17.</p>"),
+        ],
+    )
+    def test_kallene_som_er_igjen(self, klient, monkeypatch, kvote, setningen):
+        """AK48: ville feilet med «… er igjen til nye forsøk.» uten målingen,
+        med «nye forsøk» ved 1, eller med en setning om 0 kall igjen."""
+        monkeypatch.setattr(valg, "KVOTE", kvote)
+        side = klient.get("/folg?kode=NYA").data.decode("utf-8")
+        assert setningen in side
+        if kvote == 17:
+            assert "er igjen til" not in side
+
     def test_en_aksje_i_lista_kan_ikke_foelges_igjen(self, klient, stier):
         """ECH11: ville feilet hvis siden viste «Følge …?» for en aksje i lista."""
         med_boersen(stier[1], [("DNB", "DnB ASA")])
