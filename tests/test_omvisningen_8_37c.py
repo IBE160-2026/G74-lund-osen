@@ -989,6 +989,20 @@ class TestSkriptetMedNode:
         lav = "{'top':900,'bottom':1300,'left':1000,'right':1340}"
         assert self._kjoer(f"o.rulling(null, [{lav}], {boks}, 768)") == 900 - 8 - 16
 
+    def test_rullingen_holder_de_smaa_ringene_i_vinduet(self):
+        """Story 8.44 (CI på #218): ville feilet med steg 18 ved 1366 × 768, der
+        den nederste lille ringen («Desember samlet») sto under vinduet når siden
+        ble rullet et stykke ned. Siden rulles lenger, men aldri forbi toppen."""
+        boks = '{"top":500,"bottom":752,"left":946,"right":1350}'
+        stor = "{'top':300,'bottom':920,'left':20,'right':900}"
+        liten = "{'top':900,'bottom':920,'left':180,'right':300}"
+        # Et stykke ned ville gitt 300 - 8 - 154 = 138, og ringen sto på 762–782.
+        assert self._kjoer(f"o.rulling({stor}, [{liten}], {boks}, 768)") == 920 + 8 - 768
+        # Får ringen ikke plass, rulles det til det ringede står øverst.
+        hoey = "{'top':300,'bottom':1400,'left':20,'right':900}"
+        nederst = "{'top':1380,'bottom':1400,'left':180,'right':300}"
+        assert self._kjoer(f"o.rulling({hoey}, [{nederst}], {boks}, 768)") == 300 - 8 - 16
+
 
 class TestGjennomgangenAvPR1:
     """Hullene i testene fra gjennomgangen av PR 1 (#205), de lave."""

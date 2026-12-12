@@ -416,6 +416,16 @@ const OMVISNING = {
     const stykkeNed = Math.round(Math.min(hoeyde * 0.2, 160));
     let dy = alle.top - l - stykkeNed;
     if (maaFri(dy)) dy = alle.top - l - 16;
+    // Story 8.44 (CI på #218, steg 18 ved 1366 × 768): de små ringene står i
+    // vinduet. Går den nederste under vinduet et stykke ned, rulles siden
+    // lenger, til den står i vinduet, men aldri lenger enn til det ringede
+    // står øverst. Kommer en liten ring da under boksen, står det ringede
+    // øverst, som når boksen dekker en ring et stykke ned.
+    const smaaBunn = Math.max(...smaa.map((r) => r.bottom));
+    if (smaaBunn + l - dy > hoeyde) {
+      dy = Math.max(dy, Math.min(smaaBunn + l - hoeyde, alle.top - l - 16));
+      if (maaFri(dy)) dy = alle.top - l - 16;
+    }
     return dy;
   },
   // Story 8.39 (spørsmål 20, svaret 11.12 kl. 13:45): står boksen øverst,
