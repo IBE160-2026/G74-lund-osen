@@ -42,7 +42,10 @@ MED_SMAA_RINGER = {3, 5, 8, 11, 14, 18, 24, 26, 27, 29}
 # tegnes ikke. Ingen andre steg, og ingen steg ved 1080 px, mister en ring.
 # Gjennomgangen av rettingene (TH2): antallet som kan mangle, står ved steget:
 # prikken i det tredje kortet i steg 14 og linja «… samlet» i steg 18.
-FAAR_IKKE_PLASS = {768: {14: 1, 18: 1}}
+# Story 8.42 (spørsmål 27, gruppens svar 11.12 kl. 11:20): «… samlet» og
+# ringen synes i steg 18 (steg 17 før 8.39 delte steg 15 i to) ved alle
+# størrelsene, også 1920 × 1080, så steg 18 mister ingen ring.
+FAAR_IKKE_PLASS = {768: {14: 1}}
 # Story 8.39 (spørsmål 20, svaret 11.12 kl. 13:45): stegene der boksen står
 # øverst, så kursgrafen med navnene står under den.
 OEVERST = {15, 16}
@@ -240,7 +243,8 @@ def test_ringene_og_knappene(klient, tmp_path, bredde, hoeyde, delen):  # noqa: 
         if nr in MED_SMAA_RINGER:
             assert s["smaa"], (nr, "ingen små ringer")
         # G8 (TH2): hver liten ring steget har, er tegnet, utenom dem boksen
-        # dekker i steg 14 og 18 ved 768 px høyde. Ville feilet hvis en ring
+        # dekker i steg 14 ved 768 px høyde (steg 18 fra 8.42, spørsmål 27,
+        # mister ingen ring). Ville feilet hvis en ring
         # manglet uten at boksen dekket den, eller boksen dekket en ring i et
         # annet steg eller ved 1080 px.
         under = [m for m in s["maal"] if m["under"]]

@@ -109,6 +109,8 @@ _GRAFMERKER = {
     "negativ": '<rect class="signaldag negativ" x="9" y="3" width="8" height="8"></rect>',
     "blandet": '<polygon class="signaldag blandet" points="13,1.8 18.2,7 13,12.2 7.8,7"></polygon>',
     "alle": '<circle class="signaldag positiv alle" cx="13" cy="7" r="5"></circle>',
+    # Story 8.42, tillegg D: prikken for en dag regnet i ettertid, i «Mer om grafen».
+    "ettertid": '<circle class="signaldag positiv ettertid" cx="13" cy="7" r="4"></circle>',
     "justeringsdag": '<line class="justeringsdag" x1="13" y1="3" x2="13" y2="13"></line>',
 }
 
@@ -244,7 +246,10 @@ def smaa_ruter(*klasser: str) -> Markup:
 
 _ORD_FOR_ANTALL = {3: "Alle tre", 2: "To av tre", 1: "Én", 0: "Ingen"}
 _SMAA_ORD_FOR_ANTALL = {3: "alle tre", 2: "to av tre", 1: "én", 0: "ingen"}
-_VEI = {POSITIV: "opp", NEGATIV: "ned"}
+# Gjennomgangen 11.12 av 8.42 (T5, spørsmål 42, svaret 12.12 kl. 00:45):
+# ordlista har valgt bort «opp» og «ned» om retningen, så sjekkene «ga +1»
+# eller «ga -1», som «Noen ga +1 og noen -1». Her sto «pekte opp/ned».
+_VEI = {POSITIV: "ga +1", NEGATIV: "ga -1"}
 
 
 def _sjekkene(v: Vurdering) -> tuple[int, int, int]:
@@ -258,9 +263,10 @@ def styrkesetning(v: Vurdering) -> Markup:
 def retningssetning(v: Vurdering, r: Retningsvisning) -> Markup:
     if v.retning in _VEI:
         hvem = {3: "Alle", 2: "Begge", 1: "Den"}[v.styrke]
-        start = f"{hvem} pekte {_VEI[v.retning]}"
+        start = f"{hvem} {_VEI[v.retning]}"
     elif v.retning == BLANDET:
-        start = "De dro hver sin vei"
+        # Story 8.42 (spørsmål 25, gruppens svar 11.12 kl. 11:20): ordlistas ord.
+        start = "Noen ga +1 og noen -1"
     else:
         start = "Ingen pekte noen vei"
     return Markup("{}, så retningen er {}.").format(start, retningspille(r))
@@ -281,8 +287,10 @@ def trendlinje(v: Vurdering, p: Parametre, kort_form: bool = False) -> str:
     if kort_form:
         grense = tall(p.noytralsone * 100, "grense")
         gir = "-1" if v.trend_avvik < 0 else "+1"
+        # Gjennomgangen 11.12 (L5, AKF7): «snittet de siste … børsdagene», som
+        # svaret på spørsmål 33 i 8.42.
         return (
-            f"Trend: kursen er {_prosent(v.trend_avvik, antall)} {vei} snittet siste {vindu} dager. "
+            f"Trend: kursen er {_prosent(v.trend_avvik, antall)} {vei} snittet de siste {vindu} børsdagene. "
             f"Mer enn {grense} {vei} gir {gir}. Viser om noe har endret seg over tid."
         )
     return f"Trend: kursen er {_prosent(v.trend_avvik, antall)} {vei} snittet de siste {vindu} børsdagene."
@@ -334,7 +342,7 @@ def summen(v: Vurdering, r: Retningsvisning, p: Parametre) -> Markup:
     elif v.retning == BLANDET:
         start = f"Sum: {_SMAA_ORD_FOR_ANTALL[v.styrke]} slo ut, i hver sin retning"
     else:
-        start = f"Sum: {_SMAA_ORD_FOR_ANTALL[v.styrke]} slo ut og pekte {_VEI.get(v.retning, 'ingen vei')}"
+        start = f"Sum: {_SMAA_ORD_FOR_ANTALL[v.styrke]} slo ut og {_VEI.get(v.retning, 'pekte ingen vei')}"
     deler = [Markup("{}: {} {}.").format(start, styrkepille(v.styrke, p), retningspille(r))]
     slo = [navn for navn in ("trend", "bevegelse", "interesse") if getattr(v, navn) != 0]
     if len(slo) == 3:
@@ -371,7 +379,7 @@ def _retningsord(v: Vurdering) -> str:
         hvem = {3: "alle", 2: "begge", 1: "den"}[v.styrke]
         return f"retningen: {hvem} pekte {_VEI[v.retning]}"
     if v.retning == BLANDET:
-        return "retningen: de dro hver sin vei"
+        return "retningen: noen ga +1 og noen -1"
     return "retningen: ingen slo ut"
 
 
@@ -418,6 +426,8 @@ def _steg(nr: int, side: str, tittel: str, **resten) -> dict:
         "over": resten.get("over", []),
         # Story 8.39 (spørsmål 20): "oeverst" når boksen står øverst i
         # vinduet; ellers står den nede, som i de andre stegene.
+        # Story 8.42 (spørsmål 27): «smal» gir en smalere boks i steget, så
+        # den står til høyre for det ringede på en bred skjerm (stil.css).
         "boks": resten.get("boks", ""),
         "html": "",
     }
@@ -586,8 +596,8 @@ def _innhold(
         return Markup("").join(
             [
                 kortene(
-                    kort(brikke("T", 1), "Slo ut opp"),
-                    kort(brikke("T", -1), "Slo ut ned"),
+                    kort(brikke("T", 1), "Slo ut, +1"),
+                    kort(brikke("T", -1), "Slo ut, -1"),
                     kort(brikke("I", 0), "Slo ikke ut"),
                 ),
                 rader(
@@ -596,9 +606,9 @@ def _innhold(
                     rad(styrkepille(ANTALL_SJEKKER, p), "alle tre slo ut"),
                     rad(styrkepille(2, p), "to slo ut"),
                     rad(styrkepille(1, p), "én slo ut"),
-                    rad(retningspille(RETNINGSVISNING[POSITIV]), "de som slo ut, gikk opp"),
-                    rad(retningspille(RETNINGSVISNING[NEGATIV]), "de som slo ut, gikk ned"),
-                    rad(retningspille(RETNINGSVISNING[BLANDET]), "de dro hver sin vei"),
+                    rad(retningspille(RETNINGSVISNING[POSITIV]), "alle som slo ut, ga +1"),
+                    rad(retningspille(RETNINGSVISNING[NEGATIV]), "alle som slo ut, ga -1"),
+                    rad(retningspille(RETNINGSVISNING[BLANDET]), "noen ga +1 og noen -1"),
                     rad(retningspille(RETNINGSVISNING[INGEN]), "ingen slo ut"),
                 ),
                 graatt(
@@ -807,7 +817,7 @@ def _innhold(
             rad(grafmerke("indeks"), "hovedindeksen"),
             rad(
                 Markup("{} {}").format(brikke("T", None), grafmerke("snitt")),
-                f"Trend: snittet siste {vindu} dager. Kursen langt over eller under gir utslag",
+                f"Trend: snittet de siste {vindu} børsdagene. Kursen langt over eller under gir utslag",
                 krever="svg.graf polyline.ma50linje",
             ),
             rad(
@@ -923,7 +933,7 @@ def _innhold(
                     ),
                 ),
                 graatt(
-                    f"Gul kant: {ANTALL_SJEKKER} av {ANTALL_SJEKKER} den dagen. KI skriver bare samme kveld, aldri i ettertid, så den "
+                    f"Gul strek: {ANTALL_SJEKKER} av {ANTALL_SJEKKER} den dagen. KI skriver bare samme kveld, aldri i ettertid, så den "
                     "ikke finner på noe selv."
                 ),
             ]
@@ -1389,10 +1399,16 @@ def _alle_stegene(eksempel: Eksempel | None) -> list[dict]:
             "Hva skjedde dag for dag?",
             # Story 8.38 (AK45): den store ringen tar med «‹Måned› samlet».
             anker=["#signalet-dag-for-dag ol.uker", "#signalet-dag-for-dag p.maanedssum"],
+            # Story 8.42 (spørsmål 27, gruppens svar 11.12 kl. 11:20): den lille
+            # ringen tar «‹Måned› samlet» til venstre, ikke hele linja, så den
+            # ikke går inn under boksen til høyre ved 1366 × 768 og 1920 × 1080,
+            # og boksen er smalere, så den store ringen står til venstre for
+            # den ved 1920 × 1080. Forklaringen over kalenderen står (AK1).
+            boks="smal",
             ringer=[
                 "#signalet-dag-for-dag p.alle-sjekkene-aaret",
                 "#signalet-dag-for-dag .ukehode span:last-child",
-                "#signalet-dag-for-dag p.maanedssum",
+                "#signalet-dag-for-dag p.maanedssum strong",
             ],
         ),
         _steg(19, "aksje", "Vil du vite hva som skjer i selskapet?", anker=["p.investorboble a"]),

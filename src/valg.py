@@ -55,6 +55,10 @@ KALL_PER_AKSJE = 1
 # Signalet er målt på aksjer som omsettes for over 32 MNOK om dagen (utdraget
 # 08.11 §1, malinger.md §36).
 GRENSE_MNOK = 32.0
+# Story 8.43 (spørsmål 1, gruppens svar 11.12 kl. 12:15): grensen mellom de to
+# nedre nivåene i filteret på «Følg en aksje», «10–32 MNOK» og «Under 10 MNOK».
+# Bare visning: sjekkene og merket «Utenfor målingen» følger GRENSE_MNOK.
+NIVAAGRENSE_MNOK = 10.0
 BRANSJENE = (
     "Energi",
     "Finans",
@@ -113,13 +117,27 @@ def utenfor_maalingen(median_nok: float | None) -> bool:
 UTENFOR_FORKLART = "Kan følges, men grensene i sjekkene er satt ut fra aksjer som handles mer."
 
 
+def hel_mnok(grense: float) -> str:
+    """Story 8.43 (spørsmål 8): en grense i hele MNOK, vist med tall(…,
+    'heltall'). En grense med desimaler avvises, så en knapp, linja under
+    «Målt omsetning» eller hjelpen aldri viser et rundet tall (gjennomgangen
+    12.12, L1)."""
+    if not float(grense).is_integer():
+        raise ValueError(f"Grensen {grense!r} er ikke hele MNOK.")
+    return tall(grense, "heltall")
+
+
 def omsetningslinje(grense: float | None = None) -> str:
     """Story 8.38 (AK7): linja under «Målt omsetning», med grensen fra
-    GRENSE_MNOK."""
-    g = f"{GRENSE_MNOK if grense is None else grense:.0f}"
+    GRENSE_MNOK. Story 8.43 (AK8, spørsmål 4, gruppens svar 11.12 kl. 12:15):
+    én setning om nivåene under grensen, som bare sier hvor mye aksjen
+    omsettes, og at grensene i sjekkene ikke er prøvd ut på dem (ingen måling
+    i malinger.md har regnet signalet under grensen)."""
+    g = hel_mnok(GRENSE_MNOK if grense is None else grense)
     return (
         "Alle aksjene kan følges. Grensene i sjekkene er målt på aksjer som omsettes for over "
-        f"{g} MNOK om dagen. Aksjer under det får merket «Utenfor målingen»."
+        f"{g} MNOK om dagen. Aksjer under det får merket «Utenfor målingen». "
+        f"Nivåene under {g} MNOK sier bare hvor mye aksjen omsettes. Grensene i sjekkene er ikke prøvd ut på dem."
     )
 
 
@@ -128,14 +146,13 @@ def utenfor_tekst(median_nok: float | None, maalt: date | None, *, kursene: bool
     8.11c: er medianen regnet av kursene i appen, som i de ferdige listene,
     står dagen som den siste dagen med kurser."""
     if median_nok is None or maalt is None:
-        return "Omsetningen er ikke målt ennå. Signalet er målt på aksjer som omsettes for over 32 MNOK om dagen."
+        # Story 8.42 (O24, spørsmål 17, gruppens svar 10.12 kl. 20:05): samme setning overalt.
+        return f"Omsetningen er ikke målt ennå. {UTENFOR_FORKLART}"
     # Gjennomgangen av 8.11c (BH5): tallet med tall(), som på «Følg en aksje» (regel 21).
     mnok = tall(median_nok / 1_000_000, "mnok")
     kilde = f"regnet av kursene til {maalt:%d.%m.%Y}" if kursene else f"målt {maalt:%d.%m.%Y}"
-    return (
-        f"Median daglig omsetning de 3 siste månedene er {mnok} MNOK, {kilde}. Signalet er målt på "
-        "aksjer som omsettes for over 32 MNOK om dagen, og er ikke prøvd på en aksje som omsettes så lite."
-    )
+    # Gjennomgangen 11.12 av 8.42 (T5, spørsmål 42): «vanlig», ikke «median» (ordlista).
+    return f"Vanlig daglig omsetning de 3 siste månedene er {mnok} MNOK, {kilde}. {UTENFOR_FORKLART}"
 
 
 def kallene(i_lista: int, folg: int, fjern: int) -> tuple[int, int, int]:

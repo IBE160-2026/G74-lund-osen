@@ -24,7 +24,17 @@ from urllib.parse import quote
 
 from graf import MAANEDER
 from justeringsdager import aaret_foer
-from markedsoversikt import RETNINGSVISNING, SJEKKBOKSTAVER, Retningsvisning, les_tilstand
+from markedsoversikt import (
+    GRUNNTEKST,
+    IKKE_BOERSDAG,
+    IKKE_I_LISTA,
+    IKKE_VURDERT,
+    RETNINGSVISNING,
+    SJEKKBOKSTAVER,
+    Retningsvisning,
+    les_tilstand,
+    utenfor_kalenderen,
+)
 from perioder import _gjentatt
 from tallformat import fortegn
 from tilstand import MED_SIGNAL, Tilstand
@@ -112,7 +122,13 @@ class Maaned:
     forrige og neste er den 1. i naermeste maaned foer og etter med en
     kursrad, None naar det ikke finnes en (gjennomgangen, VG9). kurs_fra og
     kurs_til er foerste og siste kursrad. beskjed er en kort tekst naar
-    adressen hadde en maaned som ikke kunne vises."""
+    adressen hadde en maaned som ikke kunne vises.
+
+    Story 8.42 (spoersmaal 2, 6 og 7, gruppens svar 10.12 kl. 20:05):
+    signal_fra er foerste dag med en rad med vurdering, kveld eller i
+    ettertid, og forrige gaar ikke lenger tilbake enn maaneden for den. En
+    maaned foer kan fortsatt vises fra adressen. Uten en eneste vurdering er
+    signal_fra None, og pilene gaar saa langt kursserien gaar, som foer."""
 
     foerste: date
     uker: tuple[Uke, ...]
@@ -126,6 +142,25 @@ class Maaned:
     beskjed: str | None = None
     # Story 2.17: de vurderte dagene med signalet regnet i ettertid.
     ettertid: int = 0
+    signal_fra: date | None = None
+
+    @property
+    def foer_signalet(self) -> bool:
+        """Story 8.42 (AK3, spoersmaal 5): maaneden er den foerste med signal
+        eller foer den, saa linja om grensen bakover staar under pilene."""
+        return self.signal_fra is not None and self.foerste <= self.signal_fra.replace(day=1)
+
+    @property
+    def tekstene_etter_streken(self) -> tuple[tuple[str, str], ...]:
+        """Gjennomgangen 11.12 av 8.42 (L7, BL14): radene i forklaringen over
+        kalenderen for tekstene etter «–»: «ikke vurdert» alltid, og hver
+        annen tekst kalenderen viser i maaneden, med forklaringen. Bare de
+        maaneden har, fordi alle sju ga en forklaring som presset «‹Maaned›
+        samlet» ut av vinduet i steg 18 i omvisningen ved 1366 x 768."""
+        i_maaneden = {
+            dag.tekst for uke in self.uker for dag in uke.dager if dag is not None and not dag.tom and dag.tekst
+        }
+        return tuple((t, f) for t, f in tekstene_etter_streken() if t == IKKE_VURDERT or t in i_maaneden)
 
     @property
     def har_tomme(self) -> bool:
@@ -230,6 +265,7 @@ def bygg_maaned(
     terskel: int,
     beskjed: str | None = None,
     ut: date | None = None,
+    signal_fra: date | None = None,
 ) -> Maaned:
     """Maaneden med ukene, dagene og tallene.
 
@@ -260,7 +296,9 @@ def bygg_maaned(
         mandag += timedelta(days=7)
     vurderinger = [dag.vurdering for uke in uker for dag in uke.dager if dag is not None and dag.vurdering]
     maaneder = sorted({dag.replace(day=1) for dag in kursdatoer})
-    forrige = [m for m in maaneder if m < maaned]
+    # Story 8.42 (AK2): pila bakover stopper ved foerste maaned med signal.
+    grense = signal_fra.replace(day=1) if signal_fra else date.min
+    forrige = [m for m in maaneder if grense <= m < maaned]
     neste = [m for m in maaneder if m > maaned]
     return Maaned(
         foerste=maaned,
@@ -274,7 +312,31 @@ def bygg_maaned(
         kurs_til=siste,
         beskjed=beskjed,
         ettertid=sum(uke.ettertid for uke in uker),
+        signal_fra=signal_fra,
     )
+
+
+def tekstene_etter_streken() -> tuple[tuple[str, str], ...]:
+    """Gjennomgangen 11.12 av 8.42 (L7, BL14): hver tekst etter «–» som
+    kalenderen kan vise (les_tilstand), med forklaringen over kalenderen.
+    «datoen er etter i dag» er ikke med, fordi en dag etter siste kurs står
+    tom (_dag). Året for børskalenderen leses når teksten lages."""
+    return (
+        (IKKE_VURDERT, "En børsdag uten lagret vurdering."),
+        (IKKE_BOERSDAG, "Børsen var stengt."),
+        (IKKE_I_LISTA, "Aksjen var ikke i lista den dagen, så appen vurderte den ikke."),
+        (GRUNNTEKST[Grunn.SYMBOL_FEILET], "Hentingen av aksjen feilet den kvelden."),
+        (GRUNNTEKST[Grunn.KURS_IKKE_FRA_DAGEN], "Hentingen fikk ingen kurs fra dagen."),
+        (GRUNNTEKST[Grunn.SIGNAL_IKKE_REGNET], "Serien var for kort eller hadde hull."),
+        (utenfor_kalenderen(), "Appen kan ikke si om dagen var børsdag."),
+    )
+
+
+def foerste_signal(vurderingene: dict[date, Vurdering | Grunn] | None) -> date | None:
+    """Story 8.42 (spoersmaal 2): foerste dag med en rad med vurdering, kveld
+    eller i ettertid. En rad med grunn teller ikke, fordi den ikke har et
+    signal. None uten en eneste, eller naar radene ikke kunne leses."""
+    return min((d for d, v in (vurderingene or {}).items() if isinstance(v, Vurdering)), default=None)
 
 
 @dataclass(frozen=True)

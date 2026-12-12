@@ -2,7 +2,7 @@
 title: 'Story 8.38: De små tekstene'
 type: 'feature'
 created: '2026-12-09'
-updated: '2026-12-11T14:32'
+updated: '2026-12-11T16:24'
 status: 'done'
 route: 'dispatch'
 baseline_commit: '796daf9e'
@@ -1615,6 +1615,7 @@ i samme setning, så `tests/test_raadordene_9_12.py` stopper den ikke
   - «Fjernes ved hentingen tas ut etter kl. 22» *byggeagentens egne.*
   - «Taket er 18. Stjernen ★ velger bare hva som står i Min liste.» *gruppens ordrett.*
 - **Steg 15 (demoen), «Kursgrafen: hva linjene betyr»** (`src/omvisning.py` 766):
+  *Rettet 2026-12-11 (spørsmål 15 i 8.39, gruppens svar 10.12 kl. 20:00):* radene i steg 15 er gruppens tekst fra del 4 (`spec-8-37c-omvisningen.md` 209), ikke byggeagentens egne. Steget er delt i 15 og 16 i 8.39 (svaret 11.12 kl. 14:25).
   - «kursen» *forslag fra spørsmål 16.*
   - «hovedindeksen» *forslag fra spørsmål 39.*
   - «T Trend: snittet siste 50 dager. Kursen langt over eller under gir utslag» *byggeagentens egne.*

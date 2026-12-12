@@ -185,16 +185,18 @@ ORDRETT = {
         "Trykk på et selskap for å gå rett til aksjesiden. Det virker overalt der et selskap står.",
     ],
     7: [
-        "Slo ut opp",
-        "Slo ut ned",
+        # Story 8.42 (spørsmål 11, gruppens svar 10.12 kl. 20:05): retningen med +1 og -1, ikke opp og ned.
+        "Slo ut, +1",
+        "Slo ut, -1",
         "Slo ikke ut",
         # Story 8.38 (AK28): tre rader med merkene fra tabellen.
         "alle tre slo ut",
         "to slo ut",
         "én slo ut",
-        "de som slo ut, gikk opp",
-        "de som slo ut, gikk ned",
-        "de dro hver sin vei",
+        "alle som slo ut, ga +1",
+        "alle som slo ut, ga -1",
+        # Story 8.42 (spørsmål 25, gruppens svar 11.12 kl. 11:20): ordlistas ord om Blandet.
+        "noen ga +1 og noen -1",
         "ingen slo ut",
         "De tre teller like mye. Forklaringen står alltid i boksen «Slik leser du signalet» på oversikten. Bruk "
         "signalet til å velge hvilke aksjer du vil se nærmere på: les aksjesiden og selskapets egne sider, og gjør "
@@ -257,7 +259,8 @@ ORDRETT = {
         "Nøkkeltallene øverst: sluttkurs, endring, signalstyrke og retning for dagen.",
     ],
     15: [
-        "Trend: snittet siste 50 dager. Kursen langt over eller under gir utslag",
+        # Story 8.42 (spørsmål 19, gruppens svar 10.12 kl. 20:05): Trend, Bevegelse og Interesse og «det vanlige».
+        "Trend: snittet de siste 50 børsdagene. Kursen langt over eller under gir utslag",
         "Bevegelse: lyst bånd, vanlig sving. Kursen utenfor båndet gir utslag",
         "Interesse: gul strek i volumet. Søyle over streken gir utslag",
         # Story 8.39 (spørsmål 9, gruppens svar 10.12 kl. 20:00): setningen om
@@ -291,7 +294,8 @@ ORDRETT = {
         "nederst: dagene som skilte seg ut, og hvor ofte hver sjekk slo ut",
         # Story 8.38 (AK45): merket er teksten på siden, fylt inn av skriptet.
         # Svaret 09.12 kl. 01:35 på G5: kanten står bare ved 3 av 3.
-        "Gul kant: 3 av 3 den dagen. KI skriver bare samme kveld, aldri i ettertid, så den ikke finner på noe selv.",
+        # Story 8.42 (spørsmål 10, gruppens svar 10.12 kl. 20:05): «Gul strek», som boksen på oversikten.
+        "Gul strek: 3 av 3 den dagen. KI skriver bare samme kveld, aldri i ettertid, så den ikke finner på noe selv.",
     ],
     19: [
         "Signalet bygger bare på kurs og volum. Nyheter, rapporter og planer finner du hos selskapet selv.",
@@ -534,12 +538,15 @@ class TestTallene:
         # Story 8.38 (AK40): steg 12 sier taket, ikke hvor mange appen starter med.
         assert "Taket er 17." in tekst(omvisning._innhold(12, p, False, None, 2026, 14))
         assert "mørk søyle: 3 % eller mer" in tekst(omvisning._innhold(11, p, False, None, 2026, 15))
-        assert "Trend: snittet siste 40 dager" in tekst(omvisning._innhold(15, p, False, None, 2026, 15))
+        # Story 8.42 (spørsmål 19, gruppens svar 10.12 kl. 20:05): Trend, Bevegelse og Interesse og «det vanlige».
+        assert "Trend: snittet de siste 40 børsdagene" in tekst(omvisning._innhold(15, p, False, None, 2026, 15))
         v = _vurdering(3, NEGATIV, avvik=-0.046, endring=-0.055, avvik_std=0.019, forhold=2.97)
         e = omvisning.Eksempel("Brattfjell", "BRFE", datetime(2026, 10, 9).date(), v, _r(NEGATIV))
         steg14 = tekst(omvisning._innhold(14, p, False, e, 2026, 15))
         assert "Mer enn 3 % under gir -1." in steg14 and "Over 1,8 gir utslag." in steg14
-        assert "snittet siste 40 dager" in steg14
+        # Gjennomgangen 11.12 (L5, AKF7): «snittet de siste … børsdagene», som
+        # svaret på spørsmål 33 i 8.42, ikke «snittet siste … dager».
+        assert "snittet de siste 40 børsdagene" in steg14 and "snittet siste" not in steg14
 
     def test_flere_konstanter(self, monkeypatch):
         """Gjennomgangen av PR 1 (TH12, BL12): INDEKSKALL, KALL_PER_AKSJE,
@@ -629,20 +636,20 @@ class TestSetningene:
         assert "Trend: kursen er 4,6 % under snittet de siste 50 børsdagene." in t
         assert "Bevegelse: den falt 5,5 %, mens den vanligvis svinger rundt 1,9 %." in t
         assert "Interesse: det ble handlet nesten 3 ganger så mye som vanlig." in t
-        assert "Alle tre slo ut, så signalstyrken er 3 av 3 . Alle pekte ned, så retningen er ↓ Negativ ." in t
+        assert "Alle tre slo ut, så signalstyrken er 3 av 3 . Alle ga -1, så retningen er ↓ Negativ ." in t
         assert "Derfor skiller den seg ut: når flere sjekker slår ut samme dag" in t
         assert "Signalet sier hva som skjedde, ikke hva du bør gjøre." in t
 
     @pytest.mark.parametrize(
         ("styrke", "retning", "forventet"),
         [
-            (2, POSITIV, "To av tre slo ut, så signalstyrken er 2 av 3 . Begge pekte opp, så retningen er ↑ Positiv ."),
-            (1, NEGATIV, "Én slo ut, så signalstyrken er 1 av 3 . Den pekte ned, så retningen er ↓ Negativ ."),
+            (2, POSITIV, "To av tre slo ut, så signalstyrken er 2 av 3 . Begge ga +1, så retningen er ↑ Positiv ."),
+            (1, NEGATIV, "Én slo ut, så signalstyrken er 1 av 3 . Den ga -1, så retningen er ↓ Negativ ."),
             (0, INGEN, "Ingen slo ut, så signalstyrken er 0 av 3 . Ingen pekte noen vei, så retningen er – Ingen ."),
             (
                 3,
                 BLANDET,
-                "Alle tre slo ut, så signalstyrken er 3 av 3 . De dro hver sin vei, så retningen er ↔ Blandet .",
+                "Alle tre slo ut, så signalstyrken er 3 av 3 . Noen ga +1 og noen -1, så retningen er ↔ Blandet .",
             ),
         ],
     )
@@ -663,7 +670,7 @@ class TestSetningene:
         v = _vurdering(2, POSITIV, t=1, b=0, i=1)
         e = omvisning.Eksempel("X", "X", datetime(2026, 10, 9).date(), v, _r(POSITIV))
         t = tekst(omvisning._innhold(14, STANDARD, True, e, 2026, 15))
-        assert "Sum: to av tre slo ut og pekte opp: 2 av 3 ↑ Positiv ." in t
+        assert "Sum: to av tre slo ut og ga +1: 2 av 3 ↑ Positiv ." in t
         assert "Kursen over tid og handelen var uvanlige på samme dag. Derfor skiller den seg ut." in t
         assert t.rstrip().endswith("Prikken med ring er dagen: havner den utenfor, slår sjekken ut.")
         # Gruppens svar 09.12 kl. 11:20: den siste setningen i steg 14.
@@ -675,7 +682,8 @@ class TestSetningene:
         v = _vurdering(2, BLANDET)
         e = omvisning.Eksempel("X", "X", datetime(2026, 10, 9).date(), v, _r(BLANDET))
         t = tekst(omvisning._innhold(13, STANDARD, True, e, 2026, 15))
-        assert "signalstyrken: to av tre sjekkene slo ut" in t and "retningen: de dro hver sin vei" in t
+        # Story 8.42 (spørsmål 25, gruppens svar 11.12 kl. 11:20): ordlistas ord om Blandet.
+        assert "signalstyrken: to av tre sjekkene slo ut" in t and "retningen: noen ga +1 og noen -1" in t
 
     def test_uten_vurdering_hoppes_eksempelstegene_over(self):
         """Spørsmål 2 og 16."""

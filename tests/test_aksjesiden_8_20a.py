@@ -79,7 +79,7 @@ class TestToppenOgSummen:
         assert not etter_summen.lstrip().startswith('<p class="fotnote">')
         assert "Ingen vekting og ingen skjult formel" not in html
         vinduene = html.split('<div id="hjelp-', 1)[1]
-        assert "uten vekting" in vinduene
+        assert "teller like mye" in vinduene
 
     def test_to_av_tre_har_svart_ring_i_summen_og_kortet(self, klient):
         """Del A (spørsmål 13): ville feilet hvis 2 av 3 sto uten ring i
@@ -154,7 +154,7 @@ class TestDatoen:
         siste = _siste_dag(html)
         # Gjennomgangen av 8.20a (BH5): siste børsdag fra kortene på
         # aksjesiden, ikke bare max i det samme feltet.
-        meta = re.search(r'<p class="meta">[^<]*· (\d{2})\.(\d{2})', _side(klient, "/aksje/BRFE"))
+        meta = re.search(r'<p class="meta">[^<]*· \w+ (\d{2})\.(\d{2})', _side(klient, "/aksje/BRFE"))
         assert (siste.day, siste.month) == (int(meta.group(1)), int(meta.group(2)))
         assert f'id="velg-dag" name="dag" required value="{siste.isoformat()}"' in valget
         # Neste er grå på siste dag, forrige er en lenke.
@@ -276,9 +276,10 @@ class TestGrafen:
 
     def test_kurslinja_heter_kurs_justert_for_utbytte(self, klient):
         """Del C (spørsmål 10, U90): ville feilet hvis «Utbyttejustert kurs»
-        sto igjen i grafen."""
+        sto igjen i grafen. Story 8.42, tillegg C (gruppens svar 11.12 kl.
+        17:38): navnet er «Kurs (justert)»."""
         html = _side(klient, "/aksje/BRFE")
-        assert "Kurs (justert for utbytte)" in html
+        assert "Kurs (justert)" in html
         assert "Utbyttejustert kurs" not in html and "utbyttejustert kurs" not in html
 
     def test_lappen_ved_musepekeren_er_norsk_og_uten_skript(self, klient):

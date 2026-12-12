@@ -2,7 +2,7 @@
 title: "Designregler"
 status: aktiv
 created: 2026-10-01
-updated: 2026-12-11T13:01
+updated: 2026-12-12T11:41
 ---
 
 # Designregler
@@ -39,6 +39,7 @@ Regler for hvordan alle skjermbildene ser ut. Kravene står i `prd.md` og `epics
 - Den første knappen heter «I går» når siste børsdag i dataene var i går, og «I dag» når den er fra i dag. Ellers står ukedagen, for eksempel «Fredag» på en mandag. Knappen er valgt når siden åpnes. Unntaket er kursgrafen, som åpner med 6 mnd (FR-201).
 - «Velg dag» åpner en kalender, og dagen som er valgt, står på knappen. Signalet den dagen vises bare når vurderingen er lagret, ellers «– ikke lagret» (NFR-08).
   *Rettet 2026-11-07 (story 8.20a, gruppens svar 06.11 kl. 22:24, 23:23, 23:30, 23:34 og 23:42, og 07.11 kl. 10:33):* datoen står i feltet, ikke på knappen. Feltet viser siste børsdag ved den første knappen og dagen som er valgt, og er tomt i en periode. Datoen står etter periodeknappene på samme linje, og er linja for smal, står den med pilene og «Vis dagen» på egen linje til venstre. Pilene for forrige og neste børsdag står bare når feltet viser en dag, og er grå ved første og siste dag feltet godtar. På aksjesiden står datovelgeren bare ved grafen (spørsmål 6).
+  *Endret 2026-12-10 (story 8.42, del 1 kl. 19:15 og gruppens svar 10.12 kl. 20:05, spørsmål 8):* en dag valgt i kalenderen i feltet vises med en gang, på alle fire sidene. Skrevet med tastaturet vises dagen ved Enter eller «Vis dagen», som står, og uten skript virker «Vis dagen» som før. Er dagen før første dag med signal, står linja om grensen bakover under periodevalget, og på aksjesiden i linja øverst (spørsmål 5).
   *Rettet 2026-10-03 (story 2.2b, Marians beslutning kl. 22:30):* en dag uten rad viser «– ikke vurdert», samme tekst som oversikten og aksjedetaljen. Har raden en grunn, står grunnen i stedet.
   *Presisert 2026-10-04 (gjennomgangen av 2.2b):* «ikke vurdert» gjelder en børsdag uten rad. En dag som ikke er børsdag, viser «– ikke børsdag», så de to tilstandene i FR-409 ikke slås sammen.
 - Startdagen for periodene følger én skriftlig regel, lik for alle, som skrives og testes før et periodevalg bygges (NFR-08).
@@ -99,6 +100,8 @@ Regler for hvordan alle skjermbildene ser ut. Kravene står i `prd.md` og `epics
 
 ## 4. Ordliste – samme ord på alle sidene (01.10)
 
+*Lagt til 2026-12-10 (story 8.42, gruppens svar 10.12 kl. 20:05, spørsmål 1):* ordlista som gjelder nå, står i [`docs/ordlista.md`](../../docs/ordlista.md), med ordet, hva det betyr, merket og ordene som ikke brukes. Lista under står som historikk fra 01.10, og der de to spriker, gjelder `docs/ordlista.md`. `tests/test_ordlista_8_42.py` leser «Ikke bruk» derfra.
+
 *Ført 2026-10-13 ordrett fra designtavla i Claude, versjon 1791623938-3408, med «-» for «•». Ordlista er ikke kontrollert mot koden og PRD-en etter 02.10. Det gjør den samlede endringen (samlelista punkt 8 og 10) før noe herfra brukes i appen.*
 
 *Lagt til 2026-10-13:* kontrollert i endringsforslaget 13.10, punkt 4.3, og rettet under punktene. Punkt 21 venter til etter prøven i kveld (svar 6 og N1).
@@ -124,6 +127,7 @@ Regler for hvordan alle skjermbildene ser ut. Kravene står i `prd.md` og `epics
   *Lagt til 2026-11-22 (gruppens svar kl. 18:23, D1 og D2 i `DESIGN.md`, rådet anbefalte det):* appen gjelder. Merket «Egen» har tekst og kant i `--egen` `#1D4ED8`, og en egen aksje har ingen blå strek.
 - Utenfor målingen: en egen aksje som omsettes for under 32 MNOK om dagen. Grensene i signalet er målt på aksjer som omsettes for over 32 MNOK, og så mye handel gjør dem lette å kjøpe og selge (begrunnelser.md §2). Teksten sier ikke «de 15» (Marian 02.10 kl. 21.56). Ikke «krav» og ikke «omsatt for lite». Grått merke, fordi gult betyr 3 av 3.
   *Rettet 2026-10-13, endringsforslaget 13.10 (punkt 4.3):* «en egen aksje» blir «en aksje», fordi hele lista kan byttes (08.10). Resten står.
+  *Lagt til 2026-12-12 (story 8.43, gruppens svar 11.12 kl. 12:15, rådet anbefalte det):* filteret på «Følg en aksje» deler aksjene under 32 MNOK i to nivåer, «10–32 MNOK» og «Under 10 MNOK». Nivåene er bare visning og sier bare hvor mye aksjen omsettes, ikke hvor sikkert signalet er. Merket står som før på alle under 32 MNOK, med setningen fra svaret 10.12 kl. 15:36.
 - Børsen, bransjen eller selskapet: hvor dagens bevegelse ser ut til å komme fra, ikke hvorfor. Børsen er hovedindeksen, og tallet står med «for hovedindeksen». Regnes alltid av lista som er aktiv, også egne aksjer som er hentet. Svarene er «Børsen», «Bransjen», «Selskapet», «Selskapet eller bransjen» og «Liten bevegelse».
 - Bransjer: 13, hver med navn og symbol (tavla «Bransjer»). De 11 hos Euronext (ICB), med sjømat og shipping for seg, som Euronexts indekser OBSFX og OBSHX. Nye: Forbruk, Teknologi, Helse, Eiendom og Kraft.
 - Sortering: vinkler i den svarte kolonneraden. Pilene er bare for retning.

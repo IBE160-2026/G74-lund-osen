@@ -1,7 +1,9 @@
 {% extends "_ramme.html" %}
 {% from "_hjelp.html" import hjelpeknapp, hjelpevindu with context -%}
+{% from "_kildelinje.html" import kildelinje with context -%}
 {% from "_bransjer.html" import bransjesymbol -%}
 {% from "_brikker.html" import brikker, ettertid, retningspille, styrke -%}
+{% from "_grensen_bakover.html" import grensen_bakover with context -%}
 {% from "_perioder.html" import periodevalg with context -%}
 {% from "_investorboble.html" import investorboble -%}
 {% from "_notat.html" import notatet with context -%}
@@ -25,7 +27,9 @@
   {#- Story 8.16b (gruppens svar 19.10 kl. 00:00): med «Velg dag» viser hele
       siden dagen, og merket sier det, med en lenke tilbake. #}
   {% if tidligere_dag %}
-    <p class="tidligere-dag" role="note">Siden viser {{ detalj.dato|ukedag }} {{ detalj.dato|dato }}, ikke siste børsdag. <a href="{{ aksjelenke(detalj.aksje.symbol) }}">Tilbake til siste børsdag</a></p>
+    {#- Story 8.42 (AK5, spørsmål 5): en dag før første dag med signal får
+        linja om grensen bakover her, ikke ved grafen. #}
+    <p class="tidligere-dag" role="note">Siden viser {{ detalj.dato|ukedag }} {{ detalj.dato|dato }}, ikke siste børsdag.{% if grensen_fra %} {{ grensen_bakover(grensen_fra, "span") }}{% endif %} <a href="{{ aksjelenke(detalj.aksje.symbol) }}">Tilbake til siste børsdag</a></p>
   {% endif %}
 
   {#- Story 8.34 (gruppens svar 07.12 kl. 08:45, GT5): en aksje som er tatt ut
@@ -58,7 +62,8 @@
     <p class="utenfor-linje"><span class="utenformerke" title="{{ utenfor[detalj.aksje.symbol] }}">Utenfor målingen</span> {{ utenfor[detalj.aksje.symbol] }}</p>
   {% endif %}
   {#- Svar 18: børsen og datoen, «Demo Børs» i demoen. #}
-  <p class="meta">{{ "Demo Børs" if eksempeltall else "Oslo Børs" }} · {{ detalj.dato|dato }}</p>
+  {#- Story 8.42, tillegg B: med ukedag, fra makroen. #}
+  {{ kildelinje(detalj.dato) }}
   {#- Story 2.17 (gruppens svar 14.11 kl. 05:41-05:49): en dag med signalet
       regnet i ettertid sier det under datoen. #}
   {% if detalj.ettertid %}<p class="ettertid-linje" role="note">{{ ettertid(true) }} Signalet for {{ detalj.dato|ukedag }} {{ detalj.dato|dato }} er regnet i ettertid av kursene til og med dagen, fordi dagen ikke har en vurdering fra kvelden.</p>{% endif %}
@@ -125,9 +130,13 @@
         signalet ble …» (spørsmål 2 i 8.20). #}
     <div class="sjekkort-rad">
       {% for sjekk in detalj.sjekker %}
-        <section class="sjekkort {{ sjekk.klasse }}{% if sjekk.bidro %} bidro{% endif %}" aria-label="Sjekk {{ sjekk.nummer }}: {{ sjekk.navn }}">
+        {#- Story 8.42 (spørsmål 26, gruppens svar 11.12 kl. 11:20): bokstaven
+            fra ordlista (T, B, I), ikke «Sjekk 1–3». #}
+        <section class="sjekkort {{ sjekk.klasse }}{% if sjekk.bidro %} bidro{% endif %}" aria-label="{{ sjekk.navn }}">
           <div class="topp">
-            <span>Sjekk {{ sjekk.nummer }}</span>
+            {#- Gjennomgangen 11.12 (L8, AKF13): brikken fra _brikker.html, som
+                ordlista sier, ikke vanlig tekst. #}
+            {{ brikker([(sjekk.navn[0], sjekk.navn|lower, sjekk.fortegn)]) }}
             <span class="ga">Ga
               <span class="resultat fortegn {{ sjekk.klasse }}">{{ sjekk.fortegn }} <span class="ord">{{ sjekk.ord }}</span></span></span>
           </div>
@@ -214,13 +223,16 @@
           merke T foran snittet, B-raden under kursen på to linjer (spørsmål 3),
           og I og «Vanlig volum» ved strekene i volumet. Merkene er grå uten
           tall, fordi de forklarer linjene, ikke dagens utslag. #}
-      {%- set linjenavn = {"kurs": "Kurs (justert for utbytte)", "snitt": parametre.ma_vindu ~ "-dagers snitt (Trend)", "indeks": "Hovedindeksen", "baand": "Lyst bånd: vanlig sving", "baand2": "(Bevegelse)", "grense": "Grense (Interesse)", "median": "Vanlig volum"} %}
+      {#- Story 8.42, tillegg C (gruppens svar 11.12 kl. 17:38): «Kurs
+          (justert)», fordi kursen fra EODHD er justert for både utbytte og
+          splitt, og appen ikke kan skille dem. #}
+      {%- set linjenavn = {"kurs": "Kurs (justert)", "snitt": parametre.ma_vindu ~ "-dagers snitt (Trend)", "indeks": "Hovedindeksen", "baand": "Lyst bånd: vanlig sving", "baand2": "(Bevegelse)", "grense": "Grense (Interesse)", "median": "Vanlig volum"} %}
       {%- set linjeklasse = {"kurs": "kurslinje", "snitt": "ma50linje", "indeks": "indekslinje", "grense": "grensestrek", "median": "medianstrek"} %}
       {%- set grafmerkene = {"baand": "B", "snitt": "T", "grense": "I"} %}
       {#- Gjennomgangen av 8.2c (BH5): bare grafene som finnes. #}
       {% for g in (graf, graf_smal) if g %}
       <svg class="graf{% if g.smal %} smal{% endif %}" viewBox="0 0 {{ g.bredde }} {{ g.totalhoyde }}" role="img"
-           aria-label="Kursutvikling for {{ detalj.aksje.navn }}: den tykke linja er kursen justert for utbytte{% if g.har_ma50 %}, og den tynne er {{ parametre.ma_vindu }}-dagers snitt (Trend){% endif %}{% if g.har_indeks %}. Den stiplede er hovedindeksen {{ indeks_symbol }}, regnet om så den starter på aksjens kurs {{ g.indeksstart|dato }}{% elif indeks_feilet %}. Hovedindeksen kunne ikke leses{% else %}. Hovedindeksen mangler for perioden{% endif %}">
+           aria-label="Kursutvikling for {{ detalj.aksje.navn }}: den tykke linja er kursen justert for utbytte og splitt{% if g.har_ma50 %}, og den tynne er {{ parametre.ma_vindu }}-dagers snitt (Trend){% endif %}{% if g.har_indeks %}. Den stiplede er hovedindeksen {{ indeks_symbol }}, regnet om så den starter på aksjens kurs {{ g.indeksstart|dato }}{% elif indeks_feilet %}. Hovedindeksen kunne ikke leses{% else %}. Hovedindeksen mangler for perioden{% endif %}">
         {% for linje in g.rutenett %}
           {#- Story 8.2b, b (U41): tallene står i feltet til venstre, ikke
               inne i grafen. #}
@@ -349,38 +361,72 @@
             forklaring i vanlig størrelse av linjene og tegnene, og detaljene bak
             «Mer om grafen», med de samme setningene som før. #}
         <p class="graf-kort">{% if graf.har_ma50 %}Linjene er kursen og {{ parametre.ma_vindu }}-dagers snittet{% else %}Linja er kursen{% endif %}{% if graf.har_indeks %}, og den stiplede er hovedindeksen{% endif %}.{% if signal_fra and graf.signaldager %} Prikkene er dager med signalstyrke {{ parametre.terskel }} eller mer.{% endif %}{% if graf.baand and graf.volumfelt %} Båndet og søylene viser Bevegelse og Interesse.{% elif graf.baand %} Båndet viser Bevegelse.{% elif graf.volumfelt %} Søylene viser Interesse.{% endif %}{% if graf.justeringsdager %} De korte strekene nederst er justeringsdager.{% endif %}</p>
-        <details class="mer-om-grafen"><summary>Mer om grafen</summary><p>
-        {{ graf.forste_dato|dato }} til {{ graf.siste_dato|dato }}.
-        {#- FR-201: 1 år, og de andre periodene, viser bare det serien har. #}
-        {% if kort_serie %}Kursserien begynner {{ serien_begynner|dato }}, så grafen viser bare det den har.{% endif %}
-        {#- Story 8.8: datoen markeringene starter, og hvor mange dager. #}
-        {#- Gjennomgangen (BH4, BH6, ECH4): antallet står, lista over dagene
-            bare for skjermleser og bare opptil 31, og en startdato etter
-            grafen sies for seg. #}
-        {% if signal_fra and signal_fra > graf.siste_dato %}Signalet er lagret fra {{ signal_fra|dato }}, etter den siste dagen i grafen, så grafen har ingen prikker.
-        {% elif signal_fra %}{% set n = graf.signaldager|length %}Prikkene på kurslinja viser dagene med signalstyrke {{ parametre.terskel }} eller mer, fra {{ signal_fra|dato }}{% if signal_fra > graf.forste_dato %}; før den dagen er det ikke lagret noe signal{% endif %}. {% if n %}Rund prikk er positiv, firkant negativ og rute blandet.{% set ne = graf.signaldager|selectattr("ettertid")|list|length %}{% if ne %} En prikk med hvit midte og stiplet kant er regnet i ettertid.{% endif %} {{ n }} {{ "dag" if n == 1 else "dager" }} i grafen{% if ne %}, {{ ne }} i ettertid{% endif %}{% if n <= 31 %}<span class="skjult">: {% for s in graf.signaldager %}{{ s.dato|dato }} ({{ s.retning|lower }}, {{ s.styrke }} av {{ antall_sjekker }}{% if s.ettertid %}, i ettertid{% endif %}){% if not loop.last %}, {% endif %}{% endfor %}</span>{% endif %}.{% else %}Ingen av dagene i grafen hadde signalstyrke {{ parametre.terskel }} eller mer.{% endif %}{% endif %}
-        {#- Story 8.14 (FR-407): antallet det siste året og den siste dagen,
-            regnet av kursserien. Ordet «utbytte» står ikke her. #}
-        <span class="justeringstekst">{% set nj = justeringer|length %}{% if graf.justeringsdager %}De korte strekene nederst i grafen er justeringsdager<span class="skjult"> ({% for d, x in graf.justeringsdager %}{{ d|dato }}{% if not loop.last %}, {% endif %}{% endfor %})</span>: kilden regnet de eldre kursene om, så sluttkursen og endringen stemmer ikke helt den dagen. {% endif %}{% if nj %}Det siste året var det {{ nj }} {{ "justeringsdag" if nj == 1 else "justeringsdager" }}, den siste {{ justeringer[-1]|dato }}.{% else %}Ingen justeringsdager det siste året.{% endif %}</span>
-        {% if dagen and graf.merket %}Dagen er merket med en strek.{% elif dagen %}{{ dagen.dato|dato }} har ingen kurs, så grafen slutter {{ graf.siste_dato|dato }}.{% endif %}
-        {#- Story 2.9c (gjennomgangen, BH3): tre linjer når indeksen er med. #}
-        {% if graf.har_indeks %}
-        Kursen og snittet er tegnet på kursen justert for utbytte, og indeksen er
-        regnet om til samme skala.
-        {% else %}
-        Begge linjene er tegnet på kursen justert for utbytte, så de ligger på
-        samme skala.
+        <details class="mer-om-grafen"><summary>Mer om grafen</summary>
+        {#- Story 8.42, tillegg D (gruppens svar 11.12 kl. 17:45, rådet anbefalte
+            det etter en skisse): i stedet for ett langt grått avsnitt, én linje
+            øverst og tre grupper med én rad per ting, i vanlig størrelse og
+            farge, med merket tegnet som i grafen (grafmerke fra omvisning.py,
+            som steg 15 og 16) til venstre. Tallene kommer fra Parametre. En rad
+            står bare når grafen har det raden forklarer. Setningene fra før som
+            bærer krav og som skissen ikke har, står som rader uten merke
+            (grafrad-ekstra, spørsmål 29 og 30 i spesifikasjonen for 8.42). #}
+        {%- set n = graf.signaldager|length %}
+        {%- set ne = graf.signaldager|selectattr("ettertid")|list|length %}
+        {%- set nj = justeringer|length %}
+        {#- Gjennomgangen 11.12 (T2, spørsmål 39, svaret 12.12 kl. 00:45): de tre
+            kravene fra FR-202 står igjen, med enkle ord: samme justerte kurs
+            for kursen og snittet her, båndet rundt forrige dags kurs og
+            indeksen regnet om fra første dag i radene. #}
+        <p class="grafrad-topp">Grafen viser {{ graf.forste_dato|dato }} til {{ graf.siste_dato|dato }}. {% if graf.har_ma50 %}Kursen og snittet bruker den samme kursen, justert for utbytte og splitt.{% else %}Kursen er justert for utbytte og splitt.{% endif %}</p>
+        {#- FR-201: 1 år, og de andre periodene, viser bare det serien har. Story
+            8.16b: dagen grafen viser. #}
+        {% if kort_serie %}<p class="grafrad-ekstra">Kursserien begynner {{ serien_begynner|dato }}, så grafen viser bare det den har.</p>{% endif %}
+        {% if dagen and graf.merket %}<p class="grafrad-ekstra">Dagen er merket med en strek.</p>{% elif dagen %}<p class="grafrad-ekstra">{{ dagen.dato|dato }} har ingen kurs, så grafen slutter {{ graf.siste_dato|dato }}.</p>{% endif %}
+        <h3 class="grafgruppe">Linjene</h3>
+        <ul class="grafrader">
+          <li class="grafrad" data-rad="kurs"><span class="grafmerket">{{ linjemerke("kurs") }}</span><span>Kursen</span></li>
+          {% if graf.har_ma50 %}<li class="grafrad" data-rad="snitt"><span class="grafmerket">{{ graa_brikke("T") }}{{ linjemerke("snitt") }}</span><span>Trend: snittet de siste {{ parametre.ma_vindu }} børsdagene. Kurs langt over eller under gir utslag.</span></li>{% endif %}
+          {% if graf.baand %}<li class="grafrad" data-rad="baand"><span class="grafmerket">{{ graa_brikke("B") }}{{ linjemerke("baand") }}</span><span>Bevegelse: det lyse båndet rundt forrige dags kurs er vanlig sving de {{ parametre.volatilitet_vindu }} børsdagene før. Kurs utenfor båndet gir utslag.</span></li>{% endif %}
+          {#- Story 2.9c: indeksen, eller hvorfor den mangler. #}
+          {% if graf.har_indeks %}<li class="grafrad" data-rad="indeks"><span class="grafmerket">{{ linjemerke("indeks") }}</span><span class="indeksforklaring">Hovedindeksen, regnet om så den starter på aksjens kurs {% if graf.indeksstart == graf.forste_dato %}den første dagen i grafen{% else %}{{ graf.indeksstart|dato }}{% endif %}. Over den stiplede = bedre enn indeksen.<span class="skjult"> Indeksen er {{ indeks_symbol }}, og den starter på aksjens kurs {{ graf.indeksstart|dato }}.</span></span></li>
+          {% if graf.indeksslutt and graf.indeksslutt < graf.siste_dato %}<li class="grafrad-ekstra">Indeksen går bare til {{ graf.indeksslutt|dato }}.</li>{% endif %}
+          {% elif indeks_feilet %}<li class="grafrad-ekstra"><span class="indeksforklaring">Hovedindeksen kunne ikke leses, så den er ikke tegnet.</span></li>
+          {% else %}<li class="grafrad-ekstra"><span class="indeksforklaring">Hovedindeksen mangler for perioden, så den er ikke tegnet.</span></li>{% endif %}
+        </ul>
+        <h3 class="grafgruppe">Merkene på kurslinja</h3>
+        <ul class="grafrader">
+          {#- Story 8.8: dagene med signalstyrke på terskelen eller over, med lista
+              for skjermleser bare opptil 31 dager (BH4, BH6, ECH4). #}
+          {% if n %}
+          {#- Gjennomgangen 11.12 (T1 og L2, spørsmål 38, svaret 12.12 kl. 00:45):
+              terskelen står én gang, over radene, og en retning står bare når
+              grafen har en dag med den (AKD2). Eget navn, fordi «retningene» er
+              retningene i forklaringen over kalenderen. #}
+          {%- set retninger_i_grafen = graf.signaldager|map(attribute="retning")|list %}
+          <li class="grafrad-ekstra" data-rad="terskel">Dagene med signalstyrke {{ parametre.terskel }} eller mer:<span class="skjult"> {{ n }} {{ "dag" if n == 1 else "dager" }} i grafen{% if ne %}, {{ ne }} i ettertid{% endif %}{% if n <= 31 %}: {% for s in graf.signaldager %}{{ s.dato|dato }} ({{ s.retning|lower }}, {{ s.styrke }} av {{ antall_sjekker }}{% if s.ettertid %}, i ettertid{% endif %}){% if not loop.last %}, {% endif %}{% endfor %}{% endif %}</span></li>
+          {% for retning in ("Positiv", "Negativ", "Blandet") if retning in retninger_i_grafen %}<li class="grafrad" data-rad="{{ retning|lower }}"><span class="grafmerket">{{ linjemerke(retning|lower) }}</span><span>{{ retning }}</span></li>
+          {% endfor %}
+          {% if ne %}<li class="grafrad" data-rad="ettertid"><span class="grafmerket">{{ linjemerke("ettertid") }}</span><span>Regnet i ettertid · {{ ne }} av {{ n }} {{ "dag" if n == 1 else "dager" }}</span></li>{% endif %}
+          {% endif %}
+          {% if signal_fra and signal_fra > graf.siste_dato %}<li class="grafrad-ekstra">Signalet regnes fra {{ signal_fra|dato }}, etter den siste dagen i grafen, så grafen har ingen prikker.</li>
+          {% elif signal_fra %}<li class="grafrad-ekstra">Signalet regnes fra {{ signal_fra|dato }}{% if signal_fra > graf.forste_dato %}; før den dagen er det ikke lagret noe signal{% endif %}.</li>
+          {%- if not n %}<li class="grafrad-ekstra">Ingen av dagene i grafen hadde signalstyrke {{ parametre.terskel }} eller mer.</li>{% endif %}{% endif %}
+          {#- Story 8.14 (FR-407): antallet det siste året og den siste dagen,
+              regnet av kursserien. Ordet «utbytte» står ikke her. Uten en
+              justeringsdag i grafen står setningen fra før (spørsmål 29). #}
+          {% if graf.justeringsdager %}<li class="grafrad" data-rad="justeringsdag"><span class="grafmerket">{{ linjemerke("justeringsdag") }}</span><span class="justeringstekst">Justeringsdag{% if nj %} · {{ nj }} det siste året, sist {{ justeringer[-1]|dato }}{% endif %}<span class="skjult"> ({% for d, x in graf.justeringsdager %}{{ d|dato }}{% if not loop.last %}, {% endif %}{% endfor %})</span></span></li>
+          {% else %}<li class="grafrad-ekstra"><span class="justeringstekst">{% if nj %}Det siste året var det {{ nj }} {{ "justeringsdag" if nj == 1 else "justeringsdager" }}, den siste {{ justeringer[-1]|dato }}.{% else %}Ingen justeringsdager det siste året.{% endif %}</span></li>{% endif %}
+        </ul>
+        {% if graf.volumfelt %}
+        <h3 class="grafgruppe">Volumet</h3>
+        <ul class="grafrader">
+          <li class="grafrad" data-rad="grense"><span class="grafmerket">{{ graa_brikke("I") }}{{ linjemerke("grense") }}</span><span>Interesse: den gule streken ({{ parametre.volumfaktor|tall('faktor') }} ganger vanlig volum). En søyle over streken gir utslag.</span></li>
+          <li class="grafrad" data-rad="median"><span class="grafmerket">{{ linjemerke("median") }}</span><span>Vanlig volum de {{ parametre.volum_vindu }} børsdagene før</span></li>
+          {#- NFR-08: når streken mangler, sier grafen det. #}
+          {% if graf.uten_median %}<li class="grafrad-ekstra">Streken mangler for {{ graf.uten_median }} {{ "dag" if graf.uten_median == 1 else "dager" }} i grafen, fordi det var for få dager før, eller det vanlige volumet var 0.</li>{% endif %}
+        </ul>
         {% endif %}
-        {#- Story 8.7: sjekk 2 og 3 i grafen, med tallene fra Parametre. #}
-        <span class="sjekkene-i-grafen">{% if graf.baand %}Det lyse båndet er sjekk 2 (Bevegelse): forrige dags kurs pluss og minus ett standardavvik av endringene i prosent de {{ parametre.volatilitet_vindu }} dagene før. En kurs utenfor båndet er en endring større enn ett standardavvik. {% endif %}{% if graf.volumfelt %}Søylene under grafen er volumet. Den mørke streken er medianvolumet de {{ parametre.volum_vindu }} dagene før, og den gule er grensen for sjekk 3 (Interesse), {{ parametre.volumfaktor|tall('faktor') }} × medianen.{% if graf.uten_median %} Streken mangler for {{ graf.uten_median }} {{ "dag" if graf.uten_median == 1 else "dager" }} i grafen, fordi det var for få dager før, eller medianvolumet var 0.{% endif %}{% endif %}</span>
-        {% if graf.har_indeks %}
-        <span class="indeksforklaring">Den stiplede linja er hovedindeksen {{ indeks_symbol }}, regnet om så den starter på aksjens kurs {{ graf.indeksstart|dato }}. Ligger aksjens linje over den stiplede, har aksjen gått bedre enn indeksen fra startdagen til den dagen.{% if graf.indeksslutt and graf.indeksslutt < graf.siste_dato %} Indeksen går bare til {{ graf.indeksslutt|dato }}.{% endif %}</span>
-        {% elif indeks_feilet %}
-        <span class="indeksforklaring">Hovedindeksen kunne ikke leses, så den er ikke tegnet.</span>
-        {% else %}
-        <span class="indeksforklaring">Hovedindeksen mangler for perioden, så den er ikke tegnet.</span>
-        {% endif %}
-        </p></details>
+        </details>
       </figcaption>
     </figure>
   {% else %}
@@ -451,11 +497,11 @@
               skrevet for hånd i demoen sier det, aldri «Laget av KI», og har
               ingen linje med modellen. #}
           {% if ki.vist and ki.for_haand %}
-            <p class="merke-ki for-haand">{{ merke_for_haand }} Regelforklaringen over er det signalet bygger på.</p>
+            <p class="merke-ki for-haand">{{ merke_for_haand }} Regelforklaringen er kortene under «Hvorfor signalet ble …» øverst på siden.</p>
             {#- Story 8.38 (AK36): oppsettet når hver setning er en fast form. #}
             {% set oppsett = ki.tekst|aksjens_oppsett %}{% if oppsett %}{{ ki_oppsett(oppsett) }}{% else %}<p class="ki-tekst">{{ ki.tekst|ki_tekst }}</p>{% endif %}
           {% elif ki.vist %}
-            <p class="merke-ki">Laget av KI. Regelforklaringen over er det signalet bygger på.</p>
+            <p class="merke-ki">Laget av KI. Regelforklaringen er kortene under «Hvorfor signalet ble …» øverst på siden.</p>
             {% set oppsett = ki.tekst|aksjens_oppsett %}{% if oppsett %}{{ ki_oppsett(oppsett) }}{% else %}<p class="ki-tekst">{{ ki.tekst|ki_tekst }}</p>{% endif %}
             <p class="modell">Modell: {{ ki.modell }}</p>
           {% else %}
@@ -482,7 +528,7 @@
     </div>
     {#- Story 8.2b, b (U16): ingressen er kort, og resten står i hjelpen ved
         «?» (gjennomgangen, BH4: tallene teller terskelen, som oversikten). #}
-    <p class="ingress">Det appen skrev om {{ detalj.aksje.navn }} hver børsdag, eller hvorfor det mangler. Velg en dag med kurs for å se hele siden for den dagen.</p>
+    <p class="ingress">Det appen skrev om {{ detalj.aksje.navn }} hver børsdag, eller hvorfor det mangler. Trykk på en dag med kurs for å se hele siden for dagen.</p>
     {#- Story 8.23 (tillegg 2): hvor ofte aksjen fikk 3 av 3 det siste året, og
         sist. Er serien kortere enn et år, står «siden» og den første dagen.
         Bare antall og datoer (NFR-06). #}
@@ -491,6 +537,22 @@
         som øverst på siden. #}
     {% if alle_sjekkene and not alle_sjekkene.vurdert %}<p class="alle-sjekkene-aaret">Signalet er ikke regnet ennå: {% if detalj.for_kort_serie %}Trenger {{ detalj.noedvendige_dager }} dager for å regne signal, fikk {{ detalj.antall_dager }}.{% else %}{{ detalj.tekst }}.{% endif %}</p>
     {% elif alle_sjekkene %}{% set n = alle_sjekkene.antall %}<p class="alle-sjekkene-aaret"><span class="pille tre-av-tre">{{ antall_sjekker }} av {{ antall_sjekker }}</span> {% if n == 0 %}aldri{% elif n == 1 %}én gang{% else %}{{ n }} ganger{% endif %} {% if alle_sjekkene.fra %}siden {{ alle_sjekkene.fra|dato }}{% else %}det siste året{% endif %}{% if alle_sjekkene.sist %}, sist {{ alle_sjekkene.sist|dato }}{% endif %}{% if alle_sjekkene.ettertid %}, {{ alle_sjekkene.ettertid }} i ettertid{% endif %}.</p>{% endif %}
+    {#- Story 8.42 (AK1, del 1, steg 2, gruppens svar 10.12 kl. 20:05): en
+        kort forklaring av alle merkene i kalenderen, med merket først, laget
+        av de samme makroene som dagene. Setningen om «i ettertid» er
+        gruppens fra del 1, og den om den gule streken forslaget i spørsmål 9. #}
+    <ul class="dagforklaring" aria-label="Merkene i kalenderen">
+      <li><span class="dagmerker">{% for r in retningene %}{{ retningspille(r) }}{% if not loop.last %} {% endif %}{% endfor %}</span> <span>Retningen: hva sjekkene som slo ut, ga den dagen.</span></li>
+      <li><span class="dagmerker">{{ brikker([("T", "trend", "+1"), ("B", "bevegelse", "0"), ("I", "interesse", "-1")]) }}</span> <span>Trend, Bevegelse og Interesse, og hva hver av dem ga.</span></li>
+      <li><span class="dagmerker">{{ styrke(antall_sjekker, antall_sjekker, parametre.terskel) }} {{ styrke(parametre.terskel, antall_sjekker, parametre.terskel) }} {{ styrke(parametre.terskel - 1, antall_sjekker, parametre.terskel) }}</span> <span>Signalstyrke: hvor mange av de {{ antall_sjekker }} sjekkene som slo ut.</span></li>
+      <li><span class="dagmerker"><span class="dagproeve alle" aria-hidden="true"></span></span> <span>Gul strek i kanten: {{ antall_sjekker }} av {{ antall_sjekker }} den dagen.</span></li>
+      <li><span class="dagmerker"><span class="dagproeve ettertid" aria-hidden="true"></span> {{ ettertid(true) }}</span> <span>Stiplet ramme og «i ettertid»: signalet for dagen ble regnet ut senere fra kursene, ikke samme kveld. Slike dager har ingen KI-tekst.</span></li>
+      {#- Gjennomgangen 11.12 (L7, BL14): én rad for hver tekst etter «–» som
+          kalenderen viser i måneden, og «– ikke vurdert» alltid
+          (historikk.Maaned.tekstene_etter_streken). #}
+      {% for t, forklaring in historikk.tekstene_etter_streken %}<li><span class="dagmerker"><span class="tilstand">– {{ t }}</span></span> <span>{{ forklaring }}</span></li>
+      {% endfor %}
+    </ul>
     <nav class="maanedspiler" aria-label="Måned i historikken">
       {% if historikk.forrige %}<a class="pil" href="{{ pil(historikk.forrige) }}">‹ {{ historikk.forrige|maanedsnavn }}</a>{% endif %}
       <span class="maaned">{{ historikk.tittel|capitalize }}</span>
@@ -501,6 +563,10 @@
           for måneden (gjennomgangen av 9.18, BH2). #}
       {% if maaned_for_dagen %}<a class="tilbake-maaned" href="{{ pil(maaned_for_dagen) }}">Til {{ maaned_for_dagen|maanedsnavn }}</a>{% endif %}
     </nav>
+    {#- Story 8.42 (AK3, spørsmål 5 og 6): i første måned med signal og
+        månedene før står linja om grensen bakover under pilene, der «‹» mangler.
+        Gjennomgangen 11.12 (L1, ECH3): ikke når den alt står i linja øverst. #}
+    {% if historikk.foer_signalet and not (tidligere_dag and grensen_fra) %}{{ grensen_bakover(historikk.signal_fra) }}{% endif %}
     {% if historikk.beskjed %}<p class="periodebeskjed" role="status">{{ historikk.beskjed }}</p>{% endif %}
     {#- Gjennomgangen (ECH1, ECH2): dagene utenfor kursserien står tomme, og
         siden sier hvor langt den går, så de ikke leses som et hull. #}

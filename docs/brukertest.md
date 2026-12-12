@@ -2,7 +2,7 @@
 title: "Brukertesten"
 status: aktiv
 created: 2026-10-23
-updated: 2026-12-07T10:59
+updated: 2026-12-11T19:27
 ---
 
 # Brukertesten
@@ -265,6 +265,47 @@ Spørsmålet for SM-11 har sine egne felt under «Oppgave B, et ekstra spørsmå
 - Kriteriene og oppgavene ble laget med KI, og gruppen stilte ikke nok kritiske spørsmål til dem før testen.
 - Resultatet står uendret: 8 minutter, SM-1 ikke nådd. Hovedfunnet var at det viktige kom for langt ut i omvisningen.
 - Til en neste test: still spørsmålet rett ut, ta tiden fra start til svar, og bruk minst én person til.
+
+## Brukertest 3
+
+*Lagt til 2026-12-11 (gruppens svar kl. 19:30, rådet anbefalte det, instruksjonen i `docs/ai-prompts/2026-12-11.md`):* testen prøver SM-1 i §7 i PRD-en på nytt, etter at omvisningen er bygget om (8.37c, 8.38 og 8.39). Den tas søndag 13.12, etter at 8.42 er flettet. Den har samme oppgave og samme regler som oppgave A i brukertest 2, men tas i demoen, og ikke i den ekte versjonen som 05.12. Målet er det samme: under 5 minutter, uten hjelp. Delen er et forslag til gruppen før testen, og ingen kode er endret.
+
+**Reglene.** Én person utenfor gruppen, som ikke har sett appen før. Demoen, startet med «Start demoen» og åpnet på oversikten. Én i gruppen tar tiden med en klokke og skriver ned det personen sier, ordrett. Ingen hjelp underveis. Spør personen om noe, er svaret «Gjør det du ville gjort hvis du satt alene.».
+
+**Oppgaven, ordrett.** «Dette er en nettside om aksjer på Oslo Børs. Se deg rundt som du vil, og si høyt hva du ser og tenker. Jeg kan ikke hjelpe deg underveis.» Deretter, med en gang: «Finn en aksje som skiller seg ut, og si hvorfor den skiller seg ut.»
+
+**De to svakhetene fra 06.12, og forslaget til hvordan de håndteres.** Målet på 5 minutter endres ikke.
+
+- *Personen fikk ikke spørsmålet stilt rett ut.* Forslag: spørsmålet «Finn en aksje som skiller seg ut, og si hvorfor den skiller seg ut.» stilles rett etter innledningen, og tiden tas fra det er stilt til svaret. Det er det gruppen selv skrev 06.12 under «Til en neste test». Personen kan da spørre om oppgaven, men får bare det faste svaret over.
+- *Kriteriene og oppgaven var laget med KI.* Forslag: gruppen leser oppgaveteksten, feltene og hva som teller som et riktig svar, og godkjenner dem med egne ord før testen. Godkjenningen føres i dagsfila med klokkeslett. Et riktig svar er at personen sier at aksjen skiller seg ut fordi flere av de tre sjekkene (trend, bevegelse og interesse) slo ut samme vei, med egne ord. Gruppen avgjør det etter testen, ut fra det personen sa ordrett.
+
+### Før testen (brukertest 3)
+
+| Felt | Notat |
+|---|---|
+| Dato | |
+| Muntlig ja til observasjon og anonyme notater, klokkeslett | |
+| 8.42 er flettet, og demoen er startet fra main etter flettingen | |
+| Gruppen har godkjent oppgaven, feltene og hva som teller som riktig svar (klokkeslett i dagsfila) | |
+| Demoen åpnet på oversikten, med «Vis KI-tekst» som demoen starter med | |
+
+### Oppgave A (brukertest 3)
+
+| Felt | Notat |
+|---|---|
+| Klokkeslett da spørsmålet ble stilt | |
+| Aksjen personen valgte | |
+| Forklaringen av hvorfor aksjen skiller seg ut, ordrett | |
+| Tiden fra spørsmålet ble stilt til forklaringen | |
+| Under 5 minutter (ja eller nei) | |
+| Hadde personen ikke forklart noe etter 10 minutter, så oppgaven ble avsluttet (ja eller nei) | |
+| Spilte personen av omvisningen, og når | |
+| Steder der personen stoppet opp, rullet tilbake på siden eller mistet raden de så på, med klokkeslett | |
+| Spørsmål personen stilte | |
+| Det personen sa ellers, ordrett | |
+| Funn, med forslag til UX-loggen | |
+
+Resultatet føres etterpå her, i §7 i PRD-en (SM-1, med en datert linje i `prd-endringslogg.md`) og i vurderingsmatrisen, med det tallet testen gir, også om det er over 5 minutter.
 
 ## Funnene
 

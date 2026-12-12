@@ -577,7 +577,8 @@ class TestVisningen:
         html = _side(klient, f"/aksje/{symbol}?dag={dag}")
         figuren = html.split("<figure>", 1)[1].split("</figure>", 1)[0]
         assert re.search(r'class="signaldag [a-z]+( alle)? ettertid"', figuren)
-        assert "En prikk med hvit midte og stiplet kant er regnet i ettertid." in _synlig(figuren)
+        # Story 8.42, tillegg D (gruppens svar 11.12 kl. 17:45): «Mer om grafen» i rader: raden for dagene regnet i ettertid.
+        assert re.search(r"Regnet i ettertid · \d+ av \d+ dager", _synlig(figuren))
         # Lista over dagene for skjermleseren står bare med 31 dager eller færre.
         n = len(re.findall(r'class="signaldag ', figuren))
         assert n > 31 or re.search(r"\(\w+, \d av 3, i ettertid\)", _synlig(figuren))

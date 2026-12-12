@@ -61,7 +61,9 @@ def _de_ferdige_listene() -> str:
     sikker?» for hver bransje, ikke i Min liste."""
     lenker = re.findall(r'href="(/ferdig-liste\?bransje=[^"]+)"', _side("/min-liste"))
     assert lenker
-    return "".join(_side(lenke) for lenke in lenker)
+    # Story 8.42 (gruppens svar 10.12 kl. 20:05): «Er du sikker?» lister også
+    # aksjene som fjernes (U144), så bare den ferdige lista tas med.
+    return "".join(_side(lenke).split('<ol class="ferdig-liste">', 1)[1].split("</ol>", 1)[0] for lenke in lenker)
 
 
 class TestMedianene:

@@ -134,7 +134,8 @@ def hva_den_maaler(navn: str, p: Parametre = STANDARD) -> str:
     return {
         "Trend": f"Sluttkursen mot snittet av de siste {p.ma_vindu} børsdagene.",
         "Bevegelse": f"Dagens endring mot hvor mye aksjen har svingt de siste {p.volatilitet_vindu} børsdagene.",
-        "Interesse": f"Dagens volum mot medianvolumet de siste {p.volum_vindu} børsdagene.",
+        # Story 8.42 (spørsmål 26, gruppens svar 11.12 kl. 11:20): ordlistas ord.
+        "Interesse": f"Dagens volum mot det vanlige de siste {p.volum_vindu} børsdagene.",
     }[navn]
 
 
@@ -143,8 +144,9 @@ def regelen(navn: str, p: Parametre = STANDARD) -> str:
     return {
         "Trend": f"Mer enn {tall(p.noytralsone * 100, 'grense')} over snittet gir +1, og mer enn "
         f"{tall(p.noytralsone * 100, 'grense')} under gir -1.",
-        "Bevegelse": "En endring større enn ett standardavvik gir +1 eller -1, etter retningen.",
-        "Interesse": f"Mer enn {tall(p.volumfaktor, 'faktor')} × medianen gir +1 eller -1, etter dagens kursendring.",
+        # Story 8.42 (spørsmål 26, gruppens svar 11.12 kl. 11:20): ordlistas ord.
+        "Bevegelse": "En endring større enn aksjen vanligvis svinger, gir +1 eller -1, etter retningen.",
+        "Interesse": f"Mer enn {tall(p.volumfaktor, 'faktor')} ganger det vanlige gir +1 eller -1, etter dagens kursendring.",
     }[navn]
 
 

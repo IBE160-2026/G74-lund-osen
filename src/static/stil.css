@@ -103,6 +103,10 @@
   /* Story 8.0d, PR 3: det grå feltet i sjekkortene (designregler del 5). */
   --spor: #F1EFEA;
   --felt: #8A847A;
+  /* Story 8.42 (tilleggene kl. 17:29): høyden på merkene i boksene og
+     hjelpen, og ikonene i kolonnen til venstre. */
+  --merke-hoeyde: 18px;
+  --ikon: 48px;
 }
 
 body {
@@ -237,6 +241,11 @@ header.stripe button.hjelpeknapp:focus-visible, .tabellboks thead button.hjelpek
 .hjelpevindu .merkefelt .proeve { display: inline-block; box-sizing: border-box; width: 13px; height: 13px; border-width: 3px;
                      border-radius: 2px; background: var(--trinn-noeytral); box-shadow: none; vertical-align: -0.1em; }
 .hjelpevindu .merkefelt .proeve.uten-ramme { border: 1px solid var(--strek-2); }
+/* Story 8.42, tillegg A: prøven i teksten i boksen «Slik leser du
+   børsometeret», som i hjelpen, så linja ikke blir høyere. */
+.slik-leser li .merkefelt .proeve { display: inline-block; box-sizing: border-box; width: 13px; height: 13px; border-width: 3px;
+                                    border-radius: 2px; background: var(--trinn-noeytral); box-shadow: none; vertical-align: -0.1em; }
+.slik-leser li .merkefelt .proeve.uten-ramme { border: 1px solid var(--strek-2); }
 .hjelpevindu button.lukk {
   font: inherit; font-size: 0.85rem; min-height: 44px; padding: 0 0.9rem; cursor: pointer;
   border: 1px solid var(--strek-2); border-radius: 8px; background: var(--kort); color: var(--blekk);
@@ -295,6 +304,20 @@ header.stripe button.hjelpeknapp:focus-visible, .tabellboks thead button.hjelpek
 .retningspille.ingen { background: var(--ingen-bakgrunn); color: var(--dempet); }
 /* Story 8.38 (AK25): pillen i hjelpen er litt lavere, som i omvisningen. */
 .hjelpevindu .retningspille { height: 24px; padding: 0 8px; font-size: 13px; }
+/* Story 8.42 (tillegget, gruppens svar 11.12 kl. 17:29): merkene inne i
+   teksten i boksene «Slik leser du …», i forklaringen over kalenderen og i
+   hjelpen bak «?» har én og samme lave høyde, lavere enn linja, så linjene
+   står like langt fra hverandre. Formen og fargene er de samme som i
+   tabellen; bare høyden, luften og skriften er mindre. */
+:is(.slik-leser li, ul.dagforklaring li, .hjelpevindu p) :is(.brikke, .retningspille, .pille) {
+  display: inline-flex; align-items: center; box-sizing: border-box; height: var(--merke-hoeyde);
+  line-height: 1; vertical-align: baseline; font-size: 11.5px; padding-top: 0; padding-bottom: 0; }
+:is(.slik-leser li, ul.dagforklaring li, .hjelpevindu p) .brikke { min-width: 28px; padding: 0 4px; border-radius: 5px; }
+:is(.slik-leser li, ul.dagforklaring li, .hjelpevindu p) .retningspille { padding: 0 7px; gap: 0.3rem; }
+:is(.slik-leser li, ul.dagforklaring li, .hjelpevindu p) .pille { padding: 0 6px; }
+/* «1 av 3» er tekst, som i tabellen, og står på grunnlinja (ikke løftet
+   0,05em som i 8.38), så raden ikke blir høyere enn de andre. */
+:is(.slik-leser li, ul.dagforklaring li, .hjelpevindu p) .styrketall { vertical-align: baseline; }
 .retningstekst.ukjent { color: var(--dempet); white-space: nowrap; }
 
 /* Story 8.16: periodevalget (_perioder.html). */
@@ -364,19 +387,22 @@ p.fotnote { color: var(--dempet); font-size: 0.85rem; margin-top: 1.5rem; }
 :where(.side-oversikt) section.slik-leser h2 { font-family: "IBM Plex Sans", system-ui, sans-serif; font-size: 12.5px; font-weight: 700;
                         text-transform: uppercase; letter-spacing: 0.07em; color: var(--dempet); margin: 0 0 0.75rem; }
 :where(.side-oversikt) section.slik-leser ul { list-style: none; margin: 0; padding: 0; }
-:where(.side-oversikt) section.slik-leser li { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 12px; align-items: start;
+:where(.side-oversikt) section.slik-leser li { display: grid; grid-template-columns: var(--ikon) minmax(0, 1fr); gap: 12px; align-items: start;
                         font-size: 13.5px; line-height: 1.45; color: var(--dempet); }
 :where(.side-oversikt) section.slik-leser li + li { margin-top: 14px; }
 :where(.side-oversikt) section.slik-leser strong { display: block; font-size: 15px; font-weight: 600; color: var(--blekk); }
 /* Story 8.2b, a (U24): hver setning på egen linje, med samme linjeavstand. */
 :where(.side-oversikt) section.slik-leser .setning { display: block; }
-:where(.side-oversikt) .symbolfelt { width: 36px; height: 36px; border-radius: 10px; background: var(--bakgrunn);
+/* Story 8.42 (tillegget, gruppens svar 11.12 kl. 17:29): alle ikonene i
+   kolonnen til venstre er like store, 48 × 48 px, med samme hjørner og
+   bakgrunn og uten ramme, også +1, 0 og -1, som før vokste (8.26). */
+:where(.side-oversikt) .symbolfelt { width: var(--ikon); height: var(--ikon); box-sizing: border-box; border-radius: 10px; background: var(--bakgrunn);
               display: flex; align-items: center; justify-content: center; gap: 1px; color: var(--tekst); }
 /* Svaret kl. 12:15 (15.10, BH20): en grønn +1 over en rød -1, med en egen
    klasse, så regelen for .brikke i rammen ikke virker inn. */
-:where(.side-oversikt) .utslagsfelt { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+:where(.side-oversikt) .utslagsfelt { display: flex; flex-direction: column; align-items: center; gap: 1px; }
 /* Story 8.2b, a (U25): symbolene er større, i det samme feltet på 36 × 36 px. */
-:where(.side-oversikt) .utslagsfelt span { font-size: 12px; font-weight: 700; line-height: 1; padding: 2px 4px; border-radius: 4px;
+:where(.side-oversikt) .utslagsfelt span { font-size: 12px; font-weight: 700; line-height: 1; padding: 1px 4px; border-radius: 4px;
                     color: var(--hvit); white-space: nowrap; font-variant-numeric: tabular-nums; }
 :where(.side-oversikt) .utslagsfelt .pluss { background: var(--opp); }
 :where(.side-oversikt) .utslagsfelt .minus { background: var(--ned); }
@@ -386,7 +412,8 @@ p.fotnote { color: var(--dempet); font-size: 0.85rem; margin-top: 1.5rem; }
 /* Story 8.26 (funnene fra demoprøven): de tre brikkene er høyere enn 36 px,
    så feltet vokser med dem og har luft rundt, i stedet for at brikkene står
    utenfor den grå ruta og inntil overskriften. */
-:where(.side-oversikt) .symbolfelt:has(> .utslagsfelt) { height: auto; padding: 6px 0; }
+/* Story 8.42 (tillegget): de tre får plass i feltet på 48 × 48 px, i 12 px
+   som U25, så feltet vokser ikke lenger. */
 :where(.side-oversikt) .symbolfelt .pil { font-size: 16px; font-weight: 700; line-height: 1; }
 :where(.side-oversikt) .symbolfelt svg { width: 22px; height: 22px; }
 /* Story 8.32 (gruppens svar 03.12 kl. 22:40): en liten rad med strek og
@@ -847,6 +874,18 @@ a.tilbake:focus-visible { outline: 3px solid var(--blekk); outline-offset: 2px; 
                                                           display: inline-flex; align-items: center; }
 :where(.side-aksje) figcaption .mer-om-grafen > summary:focus-visible { outline: 3px solid var(--blekk); outline-offset: 2px; }
 :where(.side-aksje) figcaption .mer-om-grafen > p { margin: 0; }
+/* Story 8.42, tillegg D (gruppens svar 11.12 kl. 17:45): radene i «Mer om
+   grafen» i vanlig størrelse og farge, som den korte linja over (graf-kort),
+   med merket fra grafen til venstre i en fast bredde. */
+:where(.side-aksje) figcaption .mer-om-grafen .grafrad-topp, :where(.side-aksje) figcaption .mer-om-grafen .grafrad-ekstra, :where(.side-aksje) figcaption .mer-om-grafen .grafrad, :where(.side-aksje) figcaption .mer-om-grafen .grafgruppe { color: var(--tekst); font-size: 1rem; }
+:where(.side-aksje) figcaption .mer-om-grafen .grafrad-topp { margin: 0 0 4px; }
+:where(.side-aksje) figcaption .mer-om-grafen p.grafrad-ekstra { margin: 0 0 4px; }
+:where(.side-aksje) figcaption .mer-om-grafen .grafgruppe { font-weight: 600; margin: 12px 0 4px; }
+:where(.side-aksje) figcaption .mer-om-grafen ul.grafrader { list-style: none; margin: 0; padding: 0; }
+:where(.side-aksje) figcaption .mer-om-grafen li.grafrad { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 10px; align-items: baseline; padding: 2px 0; }
+:where(.side-aksje) figcaption .mer-om-grafen li.grafrad-ekstra { padding: 2px 0 2px 74px; }
+:where(.side-aksje) figcaption .mer-om-grafen .grafmerket { display: inline-flex; align-items: center; gap: 4px; align-self: center; }
+:where(.side-aksje) figcaption .mer-om-grafen .grafmerket .brikke { min-width: 22px; height: var(--merke-hoeyde); font-size: 11.5px; padding: 0 4px; border-radius: 5px; }
 
 :where(.side-aksje) .mangler { color: var(--dempet); font-style: italic; }
 /* Story 8.16: dagen som er merket i grafen. Periodevalget står over. */
@@ -895,7 +934,9 @@ a.tilbake:focus-visible { outline: 3px solid var(--blekk); outline-offset: 2px; 
 :where(.side-aksje) .maanedspiler a.pil:hover { background: var(--bakgrunn); }
 /* Story 9.18 (HE14, gruppens svar 17.11 kl. 13:03–13:33): lenken tilbake til
    måneden for dagen står ved månedsvelgeren, 44 px høy som pilene. */
-:where(.side-aksje) a.tilbake-maaned { display: inline-flex; align-items: center; min-height: 44px; margin: 0 0 12px 8px;
+/* Story 8.42, tillegg F (gruppens svar 11.12 kl. 17:48): uten margin under,
+   så lenken står på samme linje og i samme høyde som pilene. */
+:where(.side-aksje) a.tilbake-maaned { display: inline-flex; align-items: center; min-height: 44px; margin: 0 0 0 8px;
                                        padding: 0 4px; color: var(--blekk); font-weight: 600; }
 :where(.side-aksje) .historikk a:focus-visible { outline: 3px solid var(--blekk); outline-offset: 2px; }
 :where(.side-aksje) ol.uker, :where(.side-aksje) ol.dager { list-style: none; margin: 0; padding: 0; }
@@ -915,6 +956,22 @@ a.tilbake:focus-visible { outline: 3px solid var(--blekk); outline-offset: 2px; 
                              padding: 6px; border: 1px solid var(--strek); border-radius: 8px; background: var(--kort);
                              font-size: 13px; }
 :where(.side-aksje) li.dag.alle { box-shadow: inset 4px 0 0 var(--oransje); }
+/* Story 8.42 (AK1): forklaringen over kalenderen, én rad per merke med merket
+   først. Prøvene har kanten og streken fra dagene i kalenderen. */
+/* Gjennomgangen 11.12 (L6, AKF4): radene står under hverandre, ikke i kolonner. */
+:where(.side-aksje) ul.dagforklaring { list-style: none; margin: 0 0 12px; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 13.5px;
+                                     line-height: 1.45; }
+:where(.side-aksje) ul.dagforklaring li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+:where(.side-aksje) ul.dagforklaring .dagmerker { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+:where(.side-aksje) ul.dagforklaring .retningspille { height: 24px; padding: 0 8px; font-size: 12.5px; }
+:where(.side-aksje) ul.dagforklaring .tilstand { color: var(--dempet); }
+/* Story 8.42 (tillegget 11.12 kl. 17:29): prøven har merkenes høyde. */
+:where(.side-aksje) .dagproeve { display: inline-block; width: 28px; height: var(--merke-hoeyde); box-sizing: border-box;
+                                 border: 1px solid var(--strek); border-radius: 6px; background: var(--kort); }
+:where(.side-aksje) .dagproeve.alle { box-shadow: inset 4px 0 0 var(--oransje); }
+:where(.side-aksje) .dagproeve.ettertid { border: 1.5px dashed var(--dempet-2); }
+:where(.side-aksje) p.grensen-bakover { margin: 6px 0 12px; font-size: 13.5px; color: var(--dempet); max-width: 70ch; }
+:where(.side-oversikt) p.grensen-bakover { margin: 8px 0 12px; font-size: 13.5px; color: var(--dempet); max-width: 70ch; }
 :where(.side-aksje) li.dag.tom, :where(.side-aksje) li.dag.utenfor { background: transparent; border-color: transparent; }
 :where(.side-aksje) li.dag .dato { font-weight: 600; color: inherit; }
 :where(.side-aksje) li.dag a.dato { text-decoration: underline; }
@@ -1335,6 +1392,7 @@ p.investorboble .skjult { position: absolute; width: 1px; height: 1px; overflow:
 @media (forced-colors: active) {
   .ettertid-merke { border-color: CanvasText; }
   :where(.side-aksje) li.dag.ettertid { border-color: CanvasText; }
+  :where(.side-aksje) .dagproeve.ettertid { border-color: CanvasText; }
   :where(.side-aksje) .signaldag.ettertid { fill: Canvas; stroke: CanvasText; }
   :where(.side-oversikt) .rute.ettertid { outline-color: CanvasText; }
 }
@@ -1419,6 +1477,13 @@ p.investorboble .skjult { position: absolute; width: 1px; height: 1px; overflow:
 :where(.side-oversikt) .folgtabell td.omsetning { font-weight: 600; }
 :where(.side-oversikt) .folgtabell td.omsetning .utenformerke { margin-top: 4px; }
 :where(.side-oversikt) .folgtabell td.valg { width: 1%; text-align: right; white-space: nowrap; }
+/* Story 8.42 (U142): kolonnen med «Følg» har en synlig overskrift, til høyre som knappen. */
+:where(.side-oversikt) .folgtabell th.valg { text-align: right; }
+/* Story 8.42 (U144): aksjene som fjernes, over den nye lista på «Er du sikker?». */
+:where(.side-oversikt) ul.fjernes { margin: 4px 0 12px; padding-left: 1.2em; }
+:where(.side-oversikt) ul.fjernes .linje { color: var(--dempet); }
+:where(.side-oversikt) ul.fjernes .notatkort-merknad { font-style: italic; }
+:where(.side-oversikt) p.fjernes-tittel, :where(.side-oversikt) p.ferdig-tittel { margin: 12px 0 4px; font-weight: 600; }
 :where(.side-oversikt) .folgtabell .knapp { min-height: 36px; }
 :where(.side-oversikt) .folgtabell .ikke-maalt { color: var(--dempet); font-style: italic; font-weight: 400; }
 /* Story 8.35 (gruppens svar 07.12 kl. 20:55): «Lista er full» der «Følg» sto. */
@@ -1687,6 +1752,10 @@ header.stripe button.sideknapp[hidden] { display: none; }
              max-height: calc(100vh - 32px); display: flex; flex-direction: column; box-sizing: border-box;
              padding: 14px 18px 12px; background: var(--kort); color: var(--tekst); border: 1px solid var(--strek-2);
              border-radius: 16px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18); font-size: 13.5px; line-height: 1.35; }
+/* Story 8.42 (spørsmål 27, gruppens svar 11.12 kl. 11:20): steg 18 (steg 17
+   før 8.39 delte steg 15 i to) har en smalere boks, så den står til høyre for kalenderen ved 1920 px. «Neste» står
+   på samme sted, fordi knappene står til høyre. Ikke under 640 px. */
+@media (min-width: 640px) { .omvisning.omvisning-smal { width: min(420px, calc(100vw - 32px)); } }
 .omvisning:focus-visible { outline: 3px solid var(--blekk); outline-offset: 2px; }
 .omvisning h2 { margin: 0 0 6px; font-size: 18px; color: var(--blekk); }
 .omvisning .omvisning-teller { color: var(--dempet); font-size: 13px; margin: 0 0 2px; }
@@ -1706,6 +1775,8 @@ header.stripe button.sideknapp[hidden] { display: none; }
 .omvisning .styrketall { font-weight: 700; }
 .omvisning .retningspille { height: 24px; padding: 0 8px; font-size: 12.5px; }
 .omvisning .brikke.graa { background: var(--hvit); color: var(--dempet); border-color: var(--strek-2); }
+/* Story 8.42, tillegg D: den grå brikken i «Mer om grafen», som i omvisningen. */
+.mer-om-grafen .brikke.graa { background: var(--hvit); color: var(--dempet); border-color: var(--strek-2); }
 .omvisning .merke-ki { color: var(--dempet); font-size: 12.5px; padding: 1px 8px; border: 1px solid var(--strek); border-radius: 999px; }
 /* Story 8.38 (AK18): omvisningen tegner «?» som det ser ut, 28 px som
    button.hjelpeknapp (gjennomgangen av 8.38, AKF12). */
@@ -1909,7 +1980,10 @@ header.stripe button.sideknapp[hidden] { display: none; }
 .utenfor-forklart p { margin: 0; }
 :where(.side-oversikt) p.ingen .vis-alle { margin-left: 8px; }
 @media (min-width: 1280px) { header.stripe .eksempeltall { white-space: nowrap; } }
-:where(.side-aksje) .grafdato { display: block; font-size: 0.75em; font-weight: 400; color: var(--dempet); }
+/* Story 8.42, tillegg C (gruppens svar 11.12 kl. 17:38): datoen har samme
+   størrelse, skrift og farge som resten av tittelen, og står fortsatt på egen
+   linje (U147). */
+:where(.side-aksje) .grafdato { display: block; font: inherit; color: inherit; }
 :where(.side-oversikt) p.hva-appen-gjoer { margin: 0.25rem 0 0.5rem; }
 
 /* Story 8.38 (AK21): merket «Utenfor målingen» står ikke over endringen i

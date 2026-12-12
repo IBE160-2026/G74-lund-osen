@@ -1,10 +1,12 @@
 {% extends "_ramme.html" %}
 {% from "_hjelp.html" import hjelpeknapp, hjelpevindu with context -%}
+{% from "_kildelinje.html" import kildelinje with context -%}
 {% from "_bransjer.html" import bransjesymbol -%}
 {% from "_brikker.html" import brikker, ettertid, retningspille, styrke, verdibrikke -%}
 {% from "_perioder.html" import periodevalg with context -%}
 {% from "_notat.html" import notatet with context -%}
 {% from "_ki_oppsett.html" import ki_oppsett, min_liste with context -%}
+{% from "_grensen_bakover.html" import grensen_bakover with context -%}
 {#- Story 8.15: navnet i kolonneraden er en lenke som sorterer, med en vinkel
     som SVG (pilene er bare for retning, designregler §4). Vinkelen viser
     retningen et klikk gir, eller den som gjelder når kolonnen er valgt.
@@ -199,6 +201,8 @@
           holder periodevalget i vinduet etter et trykk, som på aksjesiden (U36). #}
       <div class="periodehode" id="{{ periodeanker }}">{{ hjelpeknapp("hjelp-sammenlign", "Hjelp: sammenlign siste børsdag med") }} {{ periodevalg(knapper, valg.periode, sidesti, valg.dag, foerste_valgbare, siste_dag, "Sammenlign siste børsdag med", anker=periodeanker, ekstra=[("vis", "alle")] if alle else []) }}</div>
       {% if valg.beskjed %}<p class="periodebeskjed" role="status">{{ valg.beskjed }}</p>{% endif %}
+      {#- Story 8.42 (AK5, spørsmål 3 og 5): en dag før første dag med signal. #}
+      {% if grensen_fra %}{{ grensen_bakover(grensen_fra) }}{% endif %}
       {% if valg.periode == "velg" %}
         <p class="periodelinje">Øverst i hver rad står siste børsdag, {{ siste_dag|ukedag }} {{ siste_dag|dato }}. Linja under er {{ valg.dag|ukedag }} {{ valg.dag|dato }}: sluttkursen den dagen, endringen derfra til siste børsdag og signalet som er lagret for dagen.</p>
       {% elif periodestart %}
@@ -263,7 +267,8 @@
         {#- Story 8.38 (AK12, U134, spørsmål 26): hva appen gjør, rett under
             overskriften, uten nye ord. #}
         <p class="innledning hva-appen-gjoer">OSE Signal er et regelbasert signal for aksjer på {{ boers }}: {{ antall_sjekker }} faste sjekker måler kurs og volum mot aksjens egen historikk.</p>
-        <p class="meta">{{ boers }} · {{ dato|dato }} · {{ antall_maalt }} {{ "aksje" if antall_maalt == 1 else "aksjer" }}</p>
+        {#- Story 8.42, tillegg B: kildelinja med ukedag, fra makroen. #}
+        {{ kildelinje(dato, antall_maalt ~ (" aksje" if antall_maalt == 1 else " aksjer")) }}
         {%- if tallforklaring %}
         <p class="meta tallforklaring">{{ tallforklaring }}</p>
         {%- endif %}
@@ -295,7 +300,7 @@
           {%- set tallene = range(parametre.terskel, antall_sjekker + 1)|list %}
           <li><span class="symbolfelt" aria-hidden="true"><span class="radproeve">Aa</span></span><span><strong>Gul strek</strong> <span class="setning">Aksjen skilte seg ut{% if tallene %}, med {% for n in tallene %}{{ styrke(n, antall_sjekker, parametre.terskel) }}{% if loop.revindex == 2 %} eller {% elif not loop.last %}, {% endif %}{% endfor %}{% endif %}.</span> <span class="setning">Raden står slik også når du sorterer tabellen.</span></span></li>
           <li><span class="symbolfelt" aria-hidden="true"><span class="pil opp">↑</span><span class="pil blandet">↔</span><span class="pil ned">↓</span></span><span><strong>Retning</strong> <span class="setning">Om sjekkene som slo ut, ga {{ verdibrikke("+1") }} eller {{ verdibrikke("-1") }}.</span> <span class="setning">Ga noen {{ verdibrikke("+1") }} og noen {{ verdibrikke("-1") }}, står det {{ retningspille(blandet_visning) }}.</span> <span class="setning">Ikke et råd om å kjøpe eller selge.</span></span></li>
-          <li><span class="symbolfelt" aria-hidden="true"><svg class="peker" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" focusable="false"><path d="M6 3.5v15.5l4.2-4.1 2.9 6.4 2.6-1.2-2.9-6.3h5.9z"/></svg></span><span><strong>Selskapsnavnet</strong> <span class="setning">Klikk for å se sjekkene, tallene bak og kursgrafen.</span></span></li>
+          <li><span class="symbolfelt" aria-hidden="true"><svg class="peker" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" focusable="false"><path d="M6 3.5v15.5l4.2-4.1 2.9 6.4 2.6-1.2-2.9-6.3h5.9z"/></svg></span><span><strong>Selskapsnavnet</strong> <span class="setning">Trykk for å se sjekkene, tallene bak og kursgrafen.</span></span></li>
         </ul>
       </section>
     </div>
@@ -308,8 +313,10 @@
       {#- Story 8.26 (tillegg 6): ankeret holder periodevalget i vinduet. #}
       <div class="periodehode" id="{{ periodeanker }}">{{ hjelpeknapp("hjelp-perioden", "Hjelp: periodene") }} {{ periodevalg(knapper, valg.periode, sidesti, valg.dag, foerste_valgbare, siste_dag, "Periode for oversikten", anker=periodeanker, ekstra=[("vis", "min")] if bare_min else []) }}</div>
       {% if valg.beskjed %}<p class="periodebeskjed" role="status">{{ valg.beskjed }}</p>{% endif %}
+      {#- Story 8.42 (AK5, spørsmål 3 og 5): en dag før første dag med signal. #}
+      {% if grensen_fra %}{{ grensen_bakover(grensen_fra) }}{% endif %}
       {% if valg.periode == "velg" %}
-        <p class="periodelinje">Tabellen viser {{ valg.dag|ukedag }} {{ valg.dag|dato }}: sluttkursen, endringen den dagen og signalet som er lagret for dagen. En oransje strek og «{{ antall_sjekker }} av {{ antall_sjekker }} siste børsdag» viser aksjene som fikk {{ antall_sjekker }} av {{ antall_sjekker }} siste børsdag.</p>
+        <p class="periodelinje">Tabellen viser {{ valg.dag|ukedag }} {{ valg.dag|dato }}: sluttkursen, endringen den dagen og signalet som er lagret for dagen. En gul strek og «{{ antall_sjekker }} av {{ antall_sjekker }} siste børsdag» viser aksjene som fikk {{ antall_sjekker }} av {{ antall_sjekker }} siste børsdag.</p>
       {% elif periodestart %}
         <p class="periodelinje">Endringen gjelder {{ periodenavn }}, fra {{ periodestart|dato }} til {{ siste_dag|dato }}. Sluttkursen og signalet gjelder siste børsdag.</p>
       {% endif %}

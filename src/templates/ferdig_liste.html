@@ -15,6 +15,16 @@
       ønskene bare når noen venter. #}
   {#- Story 8.28: «De 15 mest omsatte» gjelder hele børsen, ikke en bransje. #}
   <p class="foer-knappen">Lista di blir {{ "den mest omsatte aksjen" if aksjene|length == 1 else "de " ~ aksjene|length ~ " mest omsatte aksjene" }} {% if mest %}på hele børsen{% else %}i {{ bransjesymbol(bransje) }}{{ bransje }}{% endif %} ved neste henting{% if ut %}, og {{ ut|length }} {{ "aksje" if ut|length == 1 else "aksjer" }} som er i lista nå, fjernes{% else %}, og ingen av aksjene som er i lista nå, fjernes{% endif %}.{% if egne.ventende %} Ønskene som venter, forsvinner.{% endif %}</p>
+  {#- Story 8.42 (U144, spørsmål 13, gruppens svar 10.12 kl. 20:05): aksjene
+      som fjernes, med navnet og tickeren, og notatkortet ved dem som har ett,
+      bare når «Notater» er på (med_kort er tom ellers). #}
+  {% if ut %}
+  <p class="fjernes-tittel">{{ "Denne fjernes:" if ut|length == 1 else "Disse fjernes:" }}</p>
+  <ul class="fjernes">
+    {% for a in ut %}<li><span class="navn">{{ a.navn }}</span> <span class="linje">{{ a.symbol }}</span>{% if a.symbol in med_kort %} <span class="notatkort-merknad">har et notatkort, som blir liggende</span>{% endif %}</li>{% endfor %}
+  </ul>
+  {% endif %}
+  <p class="ferdig-tittel">Lista etter neste henting:</p>
   <ol class="ferdig-liste">
     {% for a in aksjene %}<li><span class="navn">{{ a.navn }}</span> <span class="linje">{{ a.symbol }}{% if mest %} · {{ bransjesymbol(a.bransje) }}{{ a.bransje }}{% endif %}</span>{% if a.symbol in egne.ferdige_utenfor %} <span class="utenformerke">Utenfor målingen</span>{% endif %}</li>{% endfor %}
   </ol>
@@ -23,7 +33,7 @@
   <form method="post" action="/ferdig-liste" class="knapper">
     {% if mest %}<input type="hidden" name="liste" value="{{ egne.mest_omsatte_noekkel }}">{% else %}<input type="hidden" name="bransje" value="{{ bransje }}">{% endif %}
     <a class="knapp" href="/min-liste#ferdige-lister">Avbryt</a>
-    <button type="submit" class="knapp hoved">Bruk denne lista</button>
+    <button type="submit" class="knapp hoved">Bytt hele lista</button>
   </form>
   {% if eksempeltall %}<p class="demoboks">Demoen henter ingenting, så lista står som «Venter på henting». I den ekte versjonen byttes den ved neste henting etter {{ tidsgrense() }}.</p>{% endif %}
 </section>

@@ -2,7 +2,7 @@
 title: "Brukslogga"
 status: aktiv
 created: 2026-11-03
-updated: 2026-12-10T13:40
+updated: 2026-12-11T19:27
 ---
 
 # Brukslogga
@@ -40,3 +40,4 @@ Ingen kurser, volumer eller annet innhold fra kildene for en bestemt dag (regel 
 | 2026-12-08 | Gruppen | «har brukt appen ekte fra lør 5/12 og hver dag fremover, i hovedsak omvisningen, spørsmål, språket og at klikking fra sted til sted fungerer. testet både ekte og demo» | – |
 | 2026-12-09 | Gruppen | «har brukt appen ekte fra lør 5/12 og hver dag fremover, i hovedsak omvisningen, spørsmål, språket og at klikking fra sted til sted fungerer. testet både ekte og demo» | Fra [dagsfila 09.12](ai-prompts/2026-12-09.md): steg 6 i omvisningen står på oversikten, der rutene i Børsometeret ikke vises (kl. 19:32), og gruppens gjennomgang av omvisningen i den ekte versjonen kl. 19:50–20:30 (tillegg 2 til 8.38). |
 | 2026-12-10 | Gruppen | «har brukt appen ekte fra lør 5/12 og hver dag fremover, i hovedsak omvisningen, spørsmål, språket og at klikking fra sted til sted fungerer. testet både ekte og demo» | – |
+| 2026-12-11 | Marian Osen | «har også testet ekte versjonen i dag og kommet med justeringer, jo mer man ser jo mer kritisk blir man. så hele uken har jeg testet.» | Gruppens funn i den ekte versjonen kl. 17:29–19:04, ført i [dagsfila 11.12](ai-prompts/2026-12-11.md) og tatt med i 8.42 og 8.44. |

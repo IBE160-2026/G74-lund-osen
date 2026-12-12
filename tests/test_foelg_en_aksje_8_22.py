@@ -63,7 +63,7 @@ class TestLista:
         maal(stier[1], [("NYA", 50e6), ("NYB", 10e6)])
         html = _side(klient)
         rad_c = html.split('data-kode="nyc" data-navn="ny c asa"', 1)[1].split("</tr>", 1)[0]
-        assert "ikke målt ennå" in rad_c and '<a class="knapp" href="/folg?kode=NYC"' in rad_c
+        assert "ikke målt ennå" in rad_c and '<a class="knapp hoved" href="/folg?kode=NYC"' in rad_c
         assert ">Følg</a>" in rad_c
         rad_a = html.split('data-kode="nya" data-navn="ny aksje asa"', 1)[1].split("</tr>", 1)[0]
         assert (
@@ -84,7 +84,8 @@ class TestLista:
             1
         ]
         hode = boksen.split("<thead>", 1)[1].split("</thead>", 1)[0]
-        assert re.findall(r"<th[^>]*>", hode) == ["<th>", '<th class="tall">', "<th>"]
+        # Story 8.42 (U142, spørsmål 14): kolonnen med «Følg» har en synlig overskrift.
+        assert re.findall(r"<th[^>]*>", hode) == ["<th>", '<th class="tall">', '<th class="valg">']
         assert ">Selskap</th>" in hode and ">Omsetning<span" in hode
         # Story 8.26 (tillegg 17): raden har flere data- for skriptet etter navnet.
         rad = boksen.split('data-kode="nya" data-navn="ny aksje asa"', 1)[1].split(">", 1)[1].split("</tr>", 1)[0]
@@ -105,13 +106,14 @@ class TestLista:
         filterskjemaet (gjennomgangen, VG10)."""
         maal(stier[1], [("NYA", 50e6)])
         html = _side(klient, "/folg?bytt=DNB&bransje=Kraft")
-        assert '<a class="knapp" href="/folg?kode=NYA&amp;bytt=DNB" aria-label="Bytt inn Ny Aksje ASA">' in html
+        assert '<a class="knapp hoved" href="/folg?kode=NYA&amp;bytt=DNB" aria-label="Bytt inn Ny Aksje ASA">' in html
         skjema = html.split('<form class="folgfilter"', 1)[1].split("</form>", 1)[0]
         assert '<input type="hidden" name="bytt" value="DNB">' in skjema
         # Gjennomgangen (VG11): byttet med flere bransjer og sorteringen.
         html = _side(klient, "/folg?bytt=DNB&bransje=Kraft&bransje=Helse&sorter=navn")
         assert _rader(html) == ["NYA", "NYB", "NYC", "NYD"]
-        assert '<th><span class="skjult">Bytt inn</span></th>' in html
+        # Story 8.42 (U142, spørsmål 14): overskriften står synlig.
+        assert '<th class="valg">Bytt inn</th>' in html
         assert '<input type="radio" name="sorter" value="navn" checked>' in html
 
     def test_hjelpen_ved_spoersmaalstegnet(self, klient):  # noqa: F811
@@ -156,7 +158,8 @@ class TestFilteret:
         for b in ("Helse", "Kraft"):
             assert f'<input type="checkbox" name="bransje" value="{b}" checked>' in html
         assert '<h2 class="alle-tittel" id="alle-tittel">Alle som kan følges i Helse og Kraft</h2>' in html
-        assert _rader(_side(klient, "/folg?bransje=Kraft&bransje=Helse&omsetning=under")) == ["NYB"]
+        # Story 8.43: NYB med 10 MNOK står i «10–32 MNOK».
+        assert _rader(_side(klient, "/folg?bransje=Kraft&bransje=Helse&omsetning=mellom")) == ["NYB"]
         assert _rader(_side(klient, "/folg?bransje=Helse&bransje=Tull")) == ["NYB"]
 
     def test_alle_tar_bort_bransjene_og_beholder_resten(self, klient):  # noqa: F811
@@ -198,12 +201,14 @@ class TestFilteret:
         )
 
     def test_maalt_omsetning(self, klient, stier):  # noqa: F811
-        """Spørsmål 6: ville feilet hvis «Over 32 MNOK», «Under 32 MNOK» eller
-        «Ikke målt ennå» viste feil aksjer. NYC er målt med feil, og regnes
+        """Spørsmål 6: ville feilet hvis «Over 32 MNOK», «10–32 MNOK», «Under 10
+        MNOK» eller «Ikke målt ennå» viste feil aksjer (story 8.43). NYC er målt med feil, og regnes
         som ikke målt, som i Valglager.omsetning."""
         maal(stier[1], [("NYA", 50e6), ("NYB", 10e6), ("NYC", None)])
         assert _rader(_side(klient, "/folg?omsetning=over")) == ["NYA"]
-        assert _rader(_side(klient, "/folg?omsetning=under")) == ["NYB"]
+        # Story 8.43: NYB med 10 MNOK står i «10–32 MNOK», og ingen er under 10 MNOK.
+        assert _rader(_side(klient, "/folg?omsetning=mellom")) == ["NYB"]
+        assert _rader(_side(klient, "/folg?omsetning=lav")) == []
         assert _rader(_side(klient, "/folg?omsetning=ikke")) == ["NYC", "NYD"]
 
 
@@ -243,7 +248,8 @@ class TestSorteringen:
         maal(stier[1], [("NYA", 50e6)])
         html = _side(klient)
         assert 'class="forslagene"' not in html and "høyst tre" not in html
-        linja = "Ordnet etter median omsetning de 3 siste månedene, ikke etter kursen eller signalet."
+        # Gjennomgangen 11.12 av 8.42 (T5, spørsmål 42): «vanlig», ikke «median».
+        linja = "Ordnet etter vanlig omsetning de 3 siste månedene, ikke etter kursen eller signalet."
         assert linja in html.split('<p class="antall-vist">', 1)[1].split("</p>", 1)[0]
         # Story 8.26 (tillegg 17): linja står skjult, så skriptet kan vise den ved «Mest omsatt først».
         assert f'<span id="ordnet-etter" hidden> {linja}</span>' in _side(klient, "/folg?sorter=navn")
@@ -261,7 +267,7 @@ class TestFunksjonene:
         filtrene ga noe annet enn de fire valgene sier."""
         rader = [self.A, self.B, self.C]
         assert filtrer(rader, "CÆS", (), "") == [self.C]
-        assert filtrer(rader, "", ("Kraft",), "under") == [self.B]
+        assert filtrer(rader, "", ("Kraft",), "mellom") == [self.B]
         assert filtrer(rader, "", (), "ikke") == [self.C]
         assert filtrer(rader, " ", (), "") == rader
         # Gjennomgangen (BH5, ECH7): ticker og navn hver for seg, som skriptet.
@@ -277,7 +283,7 @@ class TestFunksjonene:
         paa = Foelgbar("PP", "På grensen", "Kraft", 32e6, date(2026, 10, 22), False)
         under = Foelgbar("UU", "Under", "Kraft", 32e6 - 1, date(2026, 10, 22), False)
         assert filtrer([paa, under], "", (), "over") == [paa] and not paa.utenfor
-        assert filtrer([paa, under], "", (), "under") == [under] and under.utenfor
+        assert filtrer([paa, under], "", (), "mellom") == [under] and under.utenfor
 
     def test_norsk_alfabet(self):
         """Gjennomgangen (ECH8): ville feilet hvis Å sto foran Æ og Ø, eller
@@ -324,7 +330,9 @@ def test_skriptet_filtrerer_paa_det_samme_som_serveren():
     ved et piltrykk (gjennomgangen, BH4, ECH2, VG1). Det kjøres ikke i en
     nettleser i testene; bildene er tatt med skriptet i Edge."""
     js = (ROT / "src" / "static" / "hjelp.js").read_text(encoding="utf-8")
-    del_ = js.split("Story 8.22", 1)[1]
+    # Story 8.42 (AK6): datofeltet sender skjemaet ved et valg i kalenderen,
+    # i en egen del nederst i hjelp.js, så den tas ikke med her.
+    del_ = js.split("Story 8.22", 1)[1].split("Story 8.42", 1)[0]
     assert 'querySelector("input[data-folgsok]")' in del_
     # Story 8.26 (tillegg 17): søket, brikkene og sorteringen virker med en gang
     # i FOLGLISTA, uten å sende skjemaet; «Vis» står bare uten skriptet.
@@ -393,8 +401,10 @@ class TestDemoen:
         # Story 8.35: Havlys Kraft og Breivik Kraft følges alt (før sto de først her).
         assert _rader(kraft) == ["STRM", "LYSV"]
         assert _rader(_side(k, "/folg?bransje=Kraft&sorter=navn")) == ["LYSV", "STRM"]
-        assert _rader(_side(k, "/folg?omsetning=under")) == ["STRM", "NRDE"]
-        assert set(_rader(_side(k, "/folg?omsetning=ikke"))) == {"LYSV", "SKRH", "TNDT", "VKVF"}
+        assert _rader(_side(k, "/folg?omsetning=mellom")) == ["STRM", "NRDE"]
+        # Story 8.43 (spørsmål 7): Vikvåg Forbruk har en oppdiktet måling på 4,0 MNOK.
+        assert _rader(_side(k, "/folg?omsetning=lav")) == ["VKVF"]
+        assert set(_rader(_side(k, "/folg?omsetning=ikke"))) == {"LYSV", "SKRH", "TNDT"}
         assert _rader(_side(k, "/folg?q=fjord")) == ["FJHE"]
 
     def test_brikkene_og_det_valgte_i_demoen(self, tmp_path, monkeypatch):
@@ -410,7 +420,7 @@ class TestDemoen:
         for b in ("Helse", "Kraft"):
             assert f'<input type="checkbox" name="bransje" value="{b}" checked>' in html
         assert '<a class="valgbrikke" href="/folg#filteret">Alle</a>' in html
-        assert "Ordnet etter median omsetning de 3 siste månedene, ikke etter kursen eller signalet." in html
+        assert "Ordnet etter vanlig omsetning de 3 siste månedene, ikke etter kursen eller signalet." in html
         assert _rader(_side(k, "/folg?bransje=Kraft&bransje=Helse&sorter=bransje")) == [
             "FJHE",
             "SKRH",
@@ -423,7 +433,8 @@ class TestDemoen:
         med ikon og antall for hver av bransjelistene (som hjelpen sier),
         eller siden «Er du sikker?» manglet aksjene, «Avbryt», «Bruk denne
         lista» eller demoboksen. Story 8.35: tolv, fordi Matfjord Merkevarer
-        har kurser og Konsum dermed en liste. Var elleve."""
+        har kurser og Konsum dermed en liste. Var elleve. Story 8.43 (spørsmål
+        7): 13, fordi Vikvåg Forbruk er målt og Forbruk dermed har en liste."""
         k = self._klient(tmp_path, monkeypatch)
         min_liste = _side(k, "/min-liste")
         knappene = re.findall(
@@ -431,12 +442,13 @@ class TestDemoen:
             min_liste,
             re.S,
         )
-        assert len(knappene) == 12
-        assert "ferdige lister for tolv bransjer" in (ROT / "docs" / "hjelp.md").read_text(encoding="utf-8")
+        assert len(knappene) == 13
+        assert "ferdige lister for alle de 13 bransjene" in (ROT / "docs" / "hjelp.md").read_text(encoding="utf-8")
         html = _side(k, "/ferdig-liste?bransje=Kraft")
         assert "Er du sikker?" in html and "Havlys Kraft" in html
         assert '<a class="knapp" href="/min-liste#ferdige-lister">Avbryt</a>' in html
-        assert "Bruk denne lista</button>" in html
+        # Story 8.42 (U144, spørsmål 13, gruppens svar 10.12 kl. 20:05): knappen heter «Bytt hele lista».
+        assert "Bytt hele lista</button>" in html
         assert "Demoen henter ingenting, så lista står som «Venter på henting»." in html
 
     def test_bare_oppdiktede_selskaper_i_demoen(self, tmp_path, monkeypatch):
@@ -454,7 +466,7 @@ class TestDemoen:
         sidene = ("/folg", "/folg?bransje=Kraft", "/folg?omsetning=ikke", "/folg?kode=STRM", "/min-liste", "/")
         # Gjennomgangen av tillegg 3 (VG5): aksjene i de ferdige listene står på siden «Er du sikker?».
         sidene += tuple(re.findall(r'href="(/ferdig-liste\?bransje=[^"]+)"', _side(k, "/min-liste")))
-        assert len(sidene) == 6 + 12
+        assert len(sidene) == 6 + 13
         for adresse in sidene:
             html = k.get(adresse).data.decode("utf-8").split("<main>", 1)[1]
             for aksje in AKSJEUNIVERS:

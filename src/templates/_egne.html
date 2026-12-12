@@ -11,8 +11,10 @@
     <h2><span id="egne-tittel">Dine egne aksjer</span> {{ hjelpeknapp("hjelp-egne", "Hjelp: dine egne aksjer") }}</h2>
     {#- Story 8.34 (gruppens svar 06.12 kl. 18:00): er lista nå og lista etter
         neste henting ulike, står begge tallene, her og i «Følg flere aksjer».
-        Gruppens svar 07.12 kl. 08:45 (BL4): «1 egen», ikke «1 egne». #}
-    <p class="antall-egne">{{ egne.antall_egne }} {{ "egen" if egne.antall_egne == 1 else "egne" }} · appen følger {% if egne.antall_naa != egne.antall %}{{ egne.antall_naa }} nå, {{ egne.antall }} etter neste henting{% else %}{{ egne.antall }} av {{ egne.tak }}{% endif %}</p>
+        Gruppens svar 07.12 kl. 08:45 (BL4): «1 egen», ikke «1 egne».
+        Story 8.42 (spørsmål 15, gruppens svar 10.12 kl. 20:05): med
+        substantivet, «1 egen aksje» og «3 egne aksjer». #}
+    <p class="antall-egne">{{ egne.antall_egne }} {{ "egen aksje" if egne.antall_egne == 1 else "egne aksjer" }} · appen følger {% if egne.antall_naa != egne.antall %}{{ egne.antall_naa }} nå, {{ egne.antall }} etter neste henting{% else %}{{ egne.antall }} av {{ egne.tak }}{% endif %}</p>
   </div>
   {% if egne.rader %}
   {#- Story 8.23 (A1, brukertesten 10.11): radene har samme utseende som

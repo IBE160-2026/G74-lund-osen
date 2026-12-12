@@ -310,7 +310,10 @@ def test_lappen_med_datoen_staar_over_tegneflaten(klient):
     assert figuren.count('<rect class="daglapp"') == 2  # den brede og den smale grafen
     for y in re.findall(r'<rect class="daglapp" x="[\d.]+" y="([\d.-]+)" width="44" height="18"', figuren):
         assert 0 <= float(y) and float(y) + 18 < MARG_Y
-    for linje in re.findall(r'<polyline class="kurslinje" points="([^"]+)"', figuren):
+    # Story 8.42, tillegg D: radene i «Mer om grafen» har små merker med samme
+    # klasse som linjene, så bare tegneflatene i grafen telles.
+    flatene = "".join(d.split("</svg>", 1)[0] for d in figuren.split('<svg class="graf')[1:])
+    for linje in re.findall(r'<polyline class="kurslinje" points="([^"]+)"', flatene):
         assert min(float(p.split(",")[1]) for p in linje.split()) >= MARG_Y - 0.05
 
 
