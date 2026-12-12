@@ -2,7 +2,7 @@
 title: 'Story 8.43: Tre nivåer for omsetning på «Følg en aksje»'
 type: 'feature'
 created: '2026-12-11'
-updated: '2026-12-12T13:08'
+updated: '2026-12-12T13:29'
 status: 'review'
 route: 'dispatch'
 baseline_commit: '7857aa06'
@@ -659,8 +659,11 @@ søndag etter 8.44 (gruppens svar 12.12 kl. 00:45).
 5. **Tankestrek:** knappen heter «10–32 MNOK (kan følges)» med tankestrek som
    i forslaget og i «A–Å». Svaret kl. 12:15 er skrevet med bindestrek
    («10-32 MNOK»).
-6. **`docs/skjermene.md`** har ikke fått delen «### 8.43 Tre nivåer for
-   omsetning», fordi bildene ikke er tatt (se AK13).
+6. **`docs/skjermene.md`** har delen «### 8.43 Tre nivåer for omsetning på
+   «Følg en aksje»» med linja «Ingen ny skjerm ennå», som 8.42, og 178
+   storyer i tallene øverst, fordi `tests/test_skjermene_9_26.py` krever en
+   del for hver story i `epics.md`. Bildene kommer søndag (se AK13). Delen kom
+   til etter at pytest i CI feilet på `618b973c`.
 7. **`docs/kvalitetssikring.md`** får radene når storyen er done.
 
 ### Gjennomgangen 12.12 med fire roller
@@ -730,5 +733,5 @@ gammel adresse gir «Alle» (spørsmål 6).
 
 **Bildene som tas på nytt søndag** (gjennomgangen 12.12, L12): «Følg en
 aksje», med de nye knappene, og Min liste, der Forbruk får en ferdig liste
-(avvik 2). Delen «### 8.43 Tre nivåer for omsetning» i `docs/skjermene.md`
-skrives da.
+(avvik 2). Bildene legges da inn i delen for 8.43 i `docs/skjermene.md`, som
+nå har linja «Ingen ny skjerm ennå» (avvik 6).
