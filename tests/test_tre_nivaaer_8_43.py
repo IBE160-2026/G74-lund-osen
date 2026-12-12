@@ -438,3 +438,22 @@ class TestAK12Prd:
         tekst = (ROT / "docs" / "hjelp.md").read_text(encoding="utf-8")
         assert "«Under 32 MNOK (kan følges)»" not in tekst
         assert "«Over 32 MNOK», «10–32 MNOK (kan følges)», «Under 10 MNOK (kan følges)» eller «Ikke målt ennå»" in tekst
+
+
+# --- Gjennomgangen 12.12 med fire roller (de lave, L1–L12) -------------------
+
+
+class TestGjennomgangen:
+    def test_l3_ingen_knapper_regnes_ved_import(self):
+        """L3 (ECH1): ville feilet hvis ferdige_lister regnet knappene da
+        modulen ble importert, så en grense med desimaler stoppet hentingen og
+        KI-laget, som importerer modulen."""
+        import subprocess
+        import sys
+
+        kode = "import valg; valg.GRENSE_MNOK = 32.5; import ferdige_lister; print('ok')"
+        svar = subprocess.run(
+            [sys.executable, "-c", kode], capture_output=True, text=True, timeout=120, cwd=ROT / "src"
+        )
+        assert svar.returncode == 0 and svar.stdout.strip() == "ok", svar.stderr
+        assert not hasattr(ferdige_lister, "OMSETNINGSFILTER")

@@ -24,7 +24,7 @@ from dataclasses import dataclass
 from datetime import date, datetime
 
 from omsetningsregning import regn_ut, vindu
-from valg import BRANSJENE, GRENSE_MNOK, OSLO, TAK, egne_i_lista, siste_maaling, utenfor_maalingen
+from valg import BRANSJENE, OSLO, TAK, egne_i_lista, siste_maaling, utenfor_maalingen
 
 # Story 8.22 (gruppens svar 10.11 kl. 13:38, 14:43 og 15:22): alle aksjene i
 # lista over Oslo Børs, utenom MULTI og SCOIN, med bransjen fra kontrollsjekken
@@ -400,9 +400,6 @@ def omsetningsfilter(grense: float | None = None, nedre: float | None = None) ->
         (LAV, f"Under {n} MNOK (kan følges)"),
         (IKKE_MAALT, "Ikke målt ennå"),
     )
-
-
-OMSETNINGSFILTER = omsetningsfilter(GRENSE_MNOK)
 
 
 def omsetningsgruppe(a: "Foelgbar") -> str:
