@@ -328,7 +328,9 @@ class TestFoelgSiden:
         feltet = side.split('<fieldset class="omsetningsfilter">', 1)[1].split("</fieldset>", 1)[0]
         assert (
             '<p class="omsetningslinje">Alle aksjene kan følges. Grensene i sjekkene er målt på aksjer som omsettes '
-            "for over 32 MNOK om dagen. Aksjer under det får merket «Utenfor målingen».</p>"
+            # Story 8.43 (AK8, spørsmål 4): setningen om nivåene etter.
+            "for over 32 MNOK om dagen. Aksjer under det får merket «Utenfor målingen». Nivåene under 32 MNOK "
+            "sier bare hvor mye aksjen omsettes. Grensene i sjekkene er ikke prøvd ut på dem.</p>"
         ) in feltet.replace("&#171;", "«").replace("&#187;", "»")
 
     def test_32_fra_parametrene(self, monkeypatch):

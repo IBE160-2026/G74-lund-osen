@@ -119,11 +119,15 @@ UTENFOR_FORKLART = "Kan følges, men grensene i sjekkene er satt ut fra aksjer s
 
 def omsetningslinje(grense: float | None = None) -> str:
     """Story 8.38 (AK7): linja under «Målt omsetning», med grensen fra
-    GRENSE_MNOK."""
+    GRENSE_MNOK. Story 8.43 (AK8, spørsmål 4, gruppens svar 11.12 kl. 12:15):
+    én setning om nivåene under grensen, som bare sier hvor mye aksjen
+    omsettes, og at grensene i sjekkene ikke er prøvd ut på dem (ingen måling
+    i malinger.md har regnet signalet under grensen)."""
     g = f"{GRENSE_MNOK if grense is None else grense:.0f}"
     return (
         "Alle aksjene kan følges. Grensene i sjekkene er målt på aksjer som omsettes for over "
-        f"{g} MNOK om dagen. Aksjer under det får merket «Utenfor målingen»."
+        f"{g} MNOK om dagen. Aksjer under det får merket «Utenfor målingen». "
+        f"Nivåene under {g} MNOK sier bare hvor mye aksjen omsettes. Grensene i sjekkene er ikke prøvd ut på dem."
     )
 
 

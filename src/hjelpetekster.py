@@ -973,6 +973,14 @@ def hjelpetekster(p: Parametre = STANDARD) -> dict[str, Hjelpetekst]:
                 (VALG, "GRENSE_MNOK = 32.0"),
             ),
         ),
+        # Story 8.43 (AK9, spørsmål 11, gruppens svar 11.12 kl. 12:15): setningen
+        # om nivåene, etter setningen om «Utenfor målingen». Egen tekst, fordi
+        # foelg_en_aksje alt har tre setninger (8.0c), som ikke_maalt_folg.
+        "omsetningsnivaa_folg": Hjelpetekst(
+            "",
+            "Nivåene under sier bare hvor mye aksjen omsettes.",
+            ((FERDIGE_LISTER, "def omsetningsgruppe("), (VALG, "NIVAAGRENSE_MNOK = 10.0")),
+        ),
         # Story 8.38 (AK54, spørsmål 40, gruppens svar 09.12 kl. 22:47): i lista
         # står «ikke målt ennå», og merket kommer når aksjen følges
         # (Foelgbar.utenfor og valg.utenfor_maalingen).

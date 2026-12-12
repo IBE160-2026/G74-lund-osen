@@ -20,12 +20,13 @@ import pytest
 
 import app as app_modul
 import ferdige_lister
+import hjelpetekster as ht
 import lagring_sqlite
 import valg
 from ferdige_lister import Foelgbar, filtrer
 from test_ferdige_lister import maal
 from test_fetch_prices import OEYEBLIKK_22_09, kjoer_23
-from test_hjelpetekster import synlig_tekst
+from test_hjelpetekster import RAADSORD, synlig_tekst
 from test_omvisningen_8_37c import _klient, dataene, demomal, ekte, ektemal, klient  # noqa: F401
 from test_valg import faste_bransjer, med_boersen, stier  # noqa: F401  (fiksturene)
 from test_vis_meg_rundt_8_26 import NODE, _Node
@@ -316,8 +317,68 @@ class TestAK7IngenPaastandOmSikkerhet:
             for ord_ in SIKKERHET:
                 assert not re.search(rf"(?<![\w-]){ord_}(?!\w)", tekst, re.IGNORECASE), (ord_, tekst)
 
+    def test_hjelpen_og_omvisningen(self, klient):  # noqa: F811
+        """Ville feilet med et ord om sikkerhet i hjelpen ved «Følg en aksje»
+        eller i stegene om filteret i omvisningen."""
+        tekstene = [ht.hjelpetekster()[n].tekst for n in ("foelg_en_aksje", "omsetningsnivaa_folg", "ikke_maalt_folg")]
+        steg = {s["nr"]: s for s in dataene(_side(klient))["steg"]}
+        tekstene += [synlig_tekst(json.dumps(steg[nr], ensure_ascii=False)) for nr in (28, 29)]
+        for tekst in tekstene:
+            for ord_ in SIKKERHET:
+                assert not re.search(rf"(?<![\w-]){ord_}(?!\w)", tekst, re.IGNORECASE), (ord_, tekst)
+
 
 # --- C. Tekstene -------------------------------------------------------------
+
+
+class TestAK8Linja:
+    @pytest.mark.parametrize("versjon", ["klient", "ekte"])
+    def test_setningen_under_maalt_omsetning(self, request, versjon):
+        """Spørsmål 4: ville feilet med linja fra før, uten setningen om
+        nivåene."""
+        feltet = _feltet(_side(request.getfixturevalue(versjon)))
+        assert (
+            '<p class="omsetningslinje">Alle aksjene kan følges. Grensene i sjekkene er målt på aksjer som omsettes '
+            "for over 32 MNOK om dagen. Aksjer under det får merket «Utenfor målingen». Nivåene under 32 MNOK sier "
+            "bare hvor mye aksjen omsettes. Grensene i sjekkene er ikke prøvd ut på dem.</p>"
+        ) in html.unescape(feltet)
+
+    def test_hjelp_md_siterer_linja(self):
+        """Regel 19: ville feilet hvis docs/hjelp.md siterte linja fra før."""
+        tekst = (ROT / "docs" / "hjelp.md").read_text(encoding="utf-8")
+        assert (
+            "Nivåene under 32 MNOK sier bare hvor mye aksjen omsettes. Grensene i sjekkene er ikke prøvd ut på dem."
+            in tekst
+        )
+
+    def test_32_fra_grense_mnok(self, monkeypatch):
+        """Ville feilet med 32 skrevet inn i den nye setningen."""
+        monkeypatch.setattr(valg, "GRENSE_MNOK", 40.0)
+        assert "Nivåene under 40 MNOK sier bare hvor mye aksjen omsettes." in valg.omsetningslinje()
+        assert "32" not in valg.omsetningslinje()
+
+
+class TestAK9Hjelpen:
+    TEKSTEN = "Nivåene under sier bare hvor mye aksjen omsettes."
+
+    def test_setningen_om_nivaaene(self):
+        """Spørsmål 11: ville feilet uten setningen, over 50 ord, med et
+        rådsord, eller uten kilde i koden."""
+        tekst = ht.hjelpetekster()["omsetningsnivaa_folg"]
+        assert tekst.tekst == self.TEKSTEN
+        foelg = ht.hjelpetekster()["foelg_en_aksje"].tekst
+        assert len(re.findall(r"\w+", f"{foelg} {tekst.tekst}")) <= 50
+        assert not [o for o in RAADSORD if re.search(o, tekst.tekst, re.IGNORECASE)]
+        for fil, sted in tekst.kilder:
+            assert sted in (ROT / fil).read_text(encoding="utf-8"), (fil, sted)
+
+    @pytest.mark.parametrize("versjon", ["klient", "ekte"])
+    def test_setningen_staar_i_vinduet_etter_grensen(self, request, versjon):
+        """Ville feilet hvis setningen ikke sto i hjelpen bak «?», eller sto
+        før setningen om «Utenfor målingen»."""
+        vindu = html.unescape(_side(request.getfixturevalue(versjon)).split('id="hjelp-folg"', 1)[1])
+        assert self.TEKSTEN in vindu
+        assert vindu.index("merkes «Utenfor målingen».") < vindu.index(self.TEKSTEN)
 
 
 class TestAK10Omvisningen:

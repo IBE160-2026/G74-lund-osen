@@ -159,7 +159,7 @@
     <div id="utenfor-forklart" class="utenfor-forklart" popover><p id="utenfor-forklart-tekst">{{ utenfor_forklart }}</p></div>
     <p><a href="{{ tilbake_adresse }}"><span aria-hidden="true">‹ </span>{{ tilbake_navn }}</a></p>
     {#- Story 8.38 (AK51): datoen for børslista, bare i den ekte versjonen. #}
-    {{ hjelpevindu("hjelp-folg", "Følg en aksje", [("", ["foelg_en_aksje", "ikke_maalt_folg"] + ([] if eksempeltall else ["boerslista"]))]) }}
+    {{ hjelpevindu("hjelp-folg", "Følg en aksje", [("", ["foelg_en_aksje", "omsetningsnivaa_folg", "ikke_maalt_folg"] + ([] if eksempeltall else ["boerslista"]))]) }}
   {% endif %}
 </section>
 {% endblock %}
