@@ -636,15 +636,15 @@ class TestSetningene:
         assert "Trend: kursen er 4,6 % under snittet de siste 50 børsdagene." in t
         assert "Bevegelse: den falt 5,5 %, mens den vanligvis svinger rundt 1,9 %." in t
         assert "Interesse: det ble handlet nesten 3 ganger så mye som vanlig." in t
-        assert "Alle tre slo ut, så signalstyrken er 3 av 3 . Alle pekte ned, så retningen er ↓ Negativ ." in t
+        assert "Alle tre slo ut, så signalstyrken er 3 av 3 . Alle ga -1, så retningen er ↓ Negativ ." in t
         assert "Derfor skiller den seg ut: når flere sjekker slår ut samme dag" in t
         assert "Signalet sier hva som skjedde, ikke hva du bør gjøre." in t
 
     @pytest.mark.parametrize(
         ("styrke", "retning", "forventet"),
         [
-            (2, POSITIV, "To av tre slo ut, så signalstyrken er 2 av 3 . Begge pekte opp, så retningen er ↑ Positiv ."),
-            (1, NEGATIV, "Én slo ut, så signalstyrken er 1 av 3 . Den pekte ned, så retningen er ↓ Negativ ."),
+            (2, POSITIV, "To av tre slo ut, så signalstyrken er 2 av 3 . Begge ga +1, så retningen er ↑ Positiv ."),
+            (1, NEGATIV, "Én slo ut, så signalstyrken er 1 av 3 . Den ga -1, så retningen er ↓ Negativ ."),
             (0, INGEN, "Ingen slo ut, så signalstyrken er 0 av 3 . Ingen pekte noen vei, så retningen er – Ingen ."),
             (
                 3,
@@ -670,7 +670,7 @@ class TestSetningene:
         v = _vurdering(2, POSITIV, t=1, b=0, i=1)
         e = omvisning.Eksempel("X", "X", datetime(2026, 10, 9).date(), v, _r(POSITIV))
         t = tekst(omvisning._innhold(14, STANDARD, True, e, 2026, 15))
-        assert "Sum: to av tre slo ut og pekte opp: 2 av 3 ↑ Positiv ." in t
+        assert "Sum: to av tre slo ut og ga +1: 2 av 3 ↑ Positiv ." in t
         assert "Kursen over tid og handelen var uvanlige på samme dag. Derfor skiller den seg ut." in t
         assert t.rstrip().endswith("Prikken med ring er dagen: havner den utenfor, slår sjekken ut.")
         # Gruppens svar 09.12 kl. 11:20: den siste setningen i steg 14.

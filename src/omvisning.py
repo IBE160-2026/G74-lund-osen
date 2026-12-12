@@ -246,7 +246,10 @@ def smaa_ruter(*klasser: str) -> Markup:
 
 _ORD_FOR_ANTALL = {3: "Alle tre", 2: "To av tre", 1: "Én", 0: "Ingen"}
 _SMAA_ORD_FOR_ANTALL = {3: "alle tre", 2: "to av tre", 1: "én", 0: "ingen"}
-_VEI = {POSITIV: "opp", NEGATIV: "ned"}
+# Gjennomgangen 11.12 av 8.42 (T5, spørsmål 42, svaret 12.12 kl. 00:45):
+# ordlista har valgt bort «opp» og «ned» om retningen, så sjekkene «ga +1»
+# eller «ga -1», som «Noen ga +1 og noen -1». Her sto «pekte opp/ned».
+_VEI = {POSITIV: "ga +1", NEGATIV: "ga -1"}
 
 
 def _sjekkene(v: Vurdering) -> tuple[int, int, int]:
@@ -260,7 +263,7 @@ def styrkesetning(v: Vurdering) -> Markup:
 def retningssetning(v: Vurdering, r: Retningsvisning) -> Markup:
     if v.retning in _VEI:
         hvem = {3: "Alle", 2: "Begge", 1: "Den"}[v.styrke]
-        start = f"{hvem} pekte {_VEI[v.retning]}"
+        start = f"{hvem} {_VEI[v.retning]}"
     elif v.retning == BLANDET:
         # Story 8.42 (spørsmål 25, gruppens svar 11.12 kl. 11:20): ordlistas ord.
         start = "Noen ga +1 og noen -1"
@@ -339,7 +342,7 @@ def summen(v: Vurdering, r: Retningsvisning, p: Parametre) -> Markup:
     elif v.retning == BLANDET:
         start = f"Sum: {_SMAA_ORD_FOR_ANTALL[v.styrke]} slo ut, i hver sin retning"
     else:
-        start = f"Sum: {_SMAA_ORD_FOR_ANTALL[v.styrke]} slo ut og pekte {_VEI.get(v.retning, 'ingen vei')}"
+        start = f"Sum: {_SMAA_ORD_FOR_ANTALL[v.styrke]} slo ut og {_VEI.get(v.retning, 'pekte ingen vei')}"
     deler = [Markup("{}: {} {}.").format(start, styrkepille(v.styrke, p), retningspille(r))]
     slo = [navn for navn in ("trend", "bevegelse", "interesse") if getattr(v, navn) != 0]
     if len(slo) == 3:

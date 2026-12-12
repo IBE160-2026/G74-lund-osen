@@ -133,7 +133,8 @@ def utenfor_tekst(median_nok: float | None, maalt: date | None, *, kursene: bool
     # Gjennomgangen av 8.11c (BH5): tallet med tall(), som på «Følg en aksje» (regel 21).
     mnok = tall(median_nok / 1_000_000, "mnok")
     kilde = f"regnet av kursene til {maalt:%d.%m.%Y}" if kursene else f"målt {maalt:%d.%m.%Y}"
-    return f"Median daglig omsetning de 3 siste månedene er {mnok} MNOK, {kilde}. {UTENFOR_FORKLART}"
+    # Gjennomgangen 11.12 av 8.42 (T5, spørsmål 42): «vanlig», ikke «median» (ordlista).
+    return f"Vanlig daglig omsetning de 3 siste månedene er {mnok} MNOK, {kilde}. {UTENFOR_FORKLART}"
 
 
 def kallene(i_lista: int, folg: int, fjern: int) -> tuple[int, int, int]:

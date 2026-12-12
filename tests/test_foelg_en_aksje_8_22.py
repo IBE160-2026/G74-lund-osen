@@ -245,7 +245,8 @@ class TestSorteringen:
         maal(stier[1], [("NYA", 50e6)])
         html = _side(klient)
         assert 'class="forslagene"' not in html and "høyst tre" not in html
-        linja = "Ordnet etter median omsetning de 3 siste månedene, ikke etter kursen eller signalet."
+        # Gjennomgangen 11.12 av 8.42 (T5, spørsmål 42): «vanlig», ikke «median».
+        linja = "Ordnet etter vanlig omsetning de 3 siste månedene, ikke etter kursen eller signalet."
         assert linja in html.split('<p class="antall-vist">', 1)[1].split("</p>", 1)[0]
         # Story 8.26 (tillegg 17): linja står skjult, så skriptet kan vise den ved «Mest omsatt først».
         assert f'<span id="ordnet-etter" hidden> {linja}</span>' in _side(klient, "/folg?sorter=navn")
@@ -414,7 +415,7 @@ class TestDemoen:
         for b in ("Helse", "Kraft"):
             assert f'<input type="checkbox" name="bransje" value="{b}" checked>' in html
         assert '<a class="valgbrikke" href="/folg#filteret">Alle</a>' in html
-        assert "Ordnet etter median omsetning de 3 siste månedene, ikke etter kursen eller signalet." in html
+        assert "Ordnet etter vanlig omsetning de 3 siste månedene, ikke etter kursen eller signalet." in html
         assert _rader(_side(k, "/folg?bransje=Kraft&bransje=Helse&sorter=bransje")) == [
             "FJHE",
             "SKRH",

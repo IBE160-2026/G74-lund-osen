@@ -40,7 +40,11 @@ SIDENE = (
 
 # docs/hjelp.md: tallene for det vanlige står der (spørsmål 19), og avsnittet
 # om KI-formen står (O44). Se «Unntakene» i ordlista.
-LOV_I_HJELPEN = {"standardavvik", "medianen", "medianvolumet"}
+# Gjennomgangen 11.12 (T5, spørsmål 42, svaret 12.12 kl. 00:45): bare i
+# avsnittet ordlista nevner, ikke i hele fila, og «median» er med, fordi
+# ordlista har valgt den bort.
+LOV_I_HJELPEN = {"standardavvik", "median", "medianen", "medianvolumet"}
+AVSNITTET_MED_TALLENE = "### Hva er båndet og søylene i kursgrafen?"
 KI_FORMEN = "positivt, negativt, blandet og uten retning"
 
 # Spørsmål 25 (gruppens svar 11.12 kl. 11:20): «rett etter ordlista», så
@@ -49,6 +53,21 @@ KI_FORMEN = "positivt, negativt, blandet og uten retning"
 # KI-formen for de siste 20 børsdagene sier «uten retning» (O42 i avvikslista,
 # bare ført opp, fordi KI-formene står, AK18). Den står på aksjesiden.
 KI_FORMENS_ORD = {"uten retning"}
+# Gjennomgangen 11.12 (T5): unntaket gjelder bare KI-oppsettet
+# (_ki_oppsett.html), som tas ut av siden før sjekken, ikke hele siden.
+KI_OPPSETTET = re.compile(r'<div class="ki-oppsett">.*?<!-- /ki-oppsett -->', re.DOTALL)
+
+# Gjennomgangen 11.12 (T5): et ord med «om …» etter seg sjekkes i setningen
+# det står i. Nøkkelen er teksten etter «om» i ordlista, og verdien det som
+# gjør setningen til den sammenhengen. Et nytt «om …» i ordlista uten en
+# linje her får test_hvert_om_har_en_regel til å feile.
+OM_REGLENE = {
+    "retningen": r"retning|\bpek",
+    "3 av 3": r"3 av 3|alle tre|alle sjekkene",
+    "noe annet enn knappen": r".",
+}
+# Knappen «I går» (perioder.foerste_knapp) og navnet på den i «…».
+KNAPPEN = re.compile(r"«I går»|>\s*I går\s*<")
 # Spørsmål 26 (gruppens svar 11.12 kl. 11:20): teksten i kortene for sjekkene
 # (FR-706) går ikke inn i KI-grunnlaget eller kontrollen, så den er rettet
 # etter ordlista, og kortene har ikke lenger unntak. Her sto SJEKKORTENE.
@@ -79,8 +98,42 @@ def _moenster(ord_: str) -> re.Pattern:
     return re.compile(r"(?<![\w-])" + re.escape(ord_) + slutt, re.IGNORECASE)
 
 
-def _funn(tekst_: str, unntak: set[str] = frozenset()) -> list[str]:
-    return [o for o in ikke_bruk() if o.lower() not in unntak and _moenster(o).search(tekst_)]
+def om_ordene() -> list[tuple[str, str]]:
+    """Gjennomgangen 11.12 (T5): ordene i «Ikke bruk» med «om …» etter seg,
+    med teksten etter «om» fram til neste «, » eller slutten."""
+    ordene = []
+    for linje in ORDLISTA.read_text(encoding="utf-8").splitlines():
+        celler = [c.strip() for c in linje.strip().strip("|").split("|")]
+        if len(celler) != 4 or celler[0] in ("Ordet", "---"):
+            continue
+        for treff in re.finditer(r"«([^»]+)»\s+om\s+([^,«]+?)\s*(?=,|$)", celler[3]):
+            ordene.append((treff.group(1), treff.group(2)))
+    return ordene
+
+
+def _om_funn(tekst_: str) -> list[tuple[str, str]]:
+    """Setningene der et ord med «om …» står i den sammenhengen ordlista
+    har valgt bort, som «Alle pekte opp, så retningen er …»."""
+    tekst_ = KNAPPEN.sub(" ", tekst_)
+    funn = []
+    for setning in re.split(r"(?<=[.!?])\s+", re.sub(r"\s+", " ", tekst_)):
+        for ord_, om in om_ordene():
+            if re.search(r"(?<![\w-])" + re.escape(ord_) + r"(?!\w)", setning, re.IGNORECASE) and re.search(
+                OM_REGLENE[om], setning, re.IGNORECASE
+            ):
+                funn.append((ord_, setning[:120]))
+    return funn
+
+
+def _funn(tekst_: str, unntak: set[str] = frozenset()) -> list:
+    return [o for o in ikke_bruk() if o.lower() not in unntak and _moenster(o).search(tekst_)] + _om_funn(tekst_)
+
+
+def _teksten_i(uttrykk: str) -> list[str]:
+    """Gjennomgangen 11.12 (T5): tekstene i anførselstegn i et {{ … }} i en
+    mal, uten navnene i koden."""
+    tekstene = [a or b for a, b in re.findall(r"'([^']*)'|\"([^\"]*)\"", uttrykk)]
+    return [t for t in tekstene if re.search(r"[^a-z0-9_-]", t)]
 
 
 def _side(klient, adresse: str) -> str:  # noqa: F811
@@ -107,6 +160,28 @@ class TestAK13Ordlista:
             assert f"| {ord_} |" in tekst_, ord_
         assert {"Klikk", "sjekk 1", "standardavvik", "uten vekt"} <= set(ikke_bruk())
         assert "opp" not in ikke_bruk() and "oransje" not in ikke_bruk()
+
+    def test_median_er_valgt_bort(self):
+        """Gjennomgangen 11.12 (T5, spørsmål 42, svaret 12.12 kl. 00:45):
+        ville feilet uten både «median» og «medianen» i «Ikke bruk», eller
+        med unntaket for «Median» om omsetningen."""
+        assert {"median", "medianen"} <= set(ikke_bruk())
+        assert "«Median» om omsetningen" not in ORDLISTA.read_text(encoding="utf-8")
+
+    def test_hvert_om_har_en_regel(self):
+        """Gjennomgangen 11.12 (T5): ville feilet med et ord med «om …» i
+        ordlista som vakten ikke har en regel for, eller uten ordene."""
+        ordene = om_ordene()
+        assert {"opp", "ned", "oransje", "i går"} <= {o for o, _ in ordene}, ordene
+        assert all(om in OM_REGLENE for _, om in ordene), ordene
+
+    def test_om_regelen_finner_retningen(self):
+        """Gjennomgangen 11.12 (T5): ville feilet hvis «opp» om retningen
+        slapp gjennom, eller «opp» om kursen ble stoppet."""
+        assert _om_funn("Alle pekte opp, så retningen er Positiv.")
+        assert not _om_funn("Rødt er ned og grønt er opp.")
+        assert _om_funn("Den var oransje ved 3 av 3.")
+        assert _om_funn("Kursen falt i går.") and not _om_funn("Knappen heter «I går».")
 
     def test_kildelinja_nevner_demo_boers(self):
         """Gjennomgangen 11.12 (L20, BL17): ville feilet hvis raden
@@ -143,8 +218,11 @@ class TestAK14Vakten:
                 continue
             side = _side(versjon, adresse)
             html = re.sub(r'<p class="ki-tekst">.*?</p>', "", side, flags=re.DOTALL)
+            # Gjennomgangen 11.12 (T5): «uten retning» er lov bare i KI-oppsettet.
+            html = KI_OPPSETTET.sub(" ", html)
+            html = KNAPPEN.sub(" ", html)
             synlig = synlig_tekst(html) + " " + " ".join(re.findall(r'title="([^"]*)"', html))
-            assert not _funn(synlig, KI_FORMENS_ORD), (adresse, _funn(synlig, KI_FORMENS_ORD))
+            assert not _funn(synlig), (adresse, _funn(synlig))
             if 'id="omvisning"' in side:
                 for steg in dataene(side)["steg"]:
                     if steg["html"]:
@@ -162,6 +240,11 @@ class TestAK14Vakten:
             # Klassenavn og koden i malen er ikke tekst (som «ma50linje»), men
             # title og aria-label er det.
             tekst_ = re.sub(r"\{%.*?%\}", " ", tekst_, flags=re.DOTALL)
+            # Gjennomgangen 11.12 (T5): i {{ … }} er bare tekst i anførselstegn
+            # tekst, ikke navnene i koden («omsetning.median»). En tekst med
+            # bare små bokstaver uten æøå, tall og bindestrek er et navn i
+            # koden, som «median» i linjemerke("median"), og tas ut.
+            tekst_ = re.sub(r"\{\{.*?\}\}", lambda m: " ".join(_teksten_i(m.group(0))), tekst_, flags=re.DOTALL)
             tekst_ = re.sub(r'(?<![\w-])(?!title=|aria-label=)[\w-]+="[^"]*"', " ", tekst_)
             assert not _funn(tekst_), (mal.name, _funn(tekst_))
 
@@ -172,10 +255,24 @@ class TestAK14Vakten:
         hjelp = HJELP.read_text(encoding="utf-8")
         assert "\n## Demoen" in hjelp
         appens = hjelp.split("\n## Demoen", 1)[1]
-        for avsnitt in appens.split("\n\n"):
-            if KI_FORMEN in avsnitt:
-                continue
-            assert not _funn(avsnitt, LOV_I_HJELPEN), (avsnitt[:80], _funn(avsnitt, LOV_I_HJELPEN))
+        # Gjennomgangen 11.12 (T5, spørsmål 42): tallene er lov bare i
+        # avsnittet ordlista nevner, og i avsnittet om KI-teksten tas bare
+        # KI-formen ut, ikke hele avsnittet.
+        assert AVSNITTET_MED_TALLENE in appens and appens.count(KI_FORMEN) == 1
+        for del_ in re.split(r"\n(?=### )", appens):
+            unntak = LOV_I_HJELPEN if del_.startswith(AVSNITTET_MED_TALLENE) else frozenset()
+            for avsnitt in del_.replace(KI_FORMEN, " ").split("\n\n"):
+                assert not _funn(avsnitt, unntak), (avsnitt[:80], _funn(avsnitt, unntak))
+
+    def test_unntakene_slipper_ikke_gjennom_andre_steder(self):
+        """Gjennomgangen 11.12 (T5, spørsmål 42): ville feilet hvis «medianen»
+        i et annet avsnitt enn det ordlista nevner, eller «uten retning» utenfor
+        KI-oppsettet, slapp gjennom, som «regnes medianen av kursene i appen»
+        i «Hvordan følger jeg andre aksjer?» før svaret."""
+        assert _funn("### Hvordan følger jeg andre aksjer?\n\nregnes medianen av kursene", frozenset())
+        side = '<div class="ki-oppsett"><p>uten retning</p></div><!-- /ki-oppsett --><p>uten retning</p>'
+        assert _funn(synlig_tekst(KI_OPPSETTET.sub(" ", side)))
+        assert not _funn(synlig_tekst(KI_OPPSETTET.sub(" ", side.rsplit("<p>", 1)[0])))
 
 
 # AK15: de gamle tekstene på de lave stedene i avvikslista, som ikke vakten

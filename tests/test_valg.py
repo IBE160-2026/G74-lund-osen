@@ -498,7 +498,7 @@ def test_en_egen_aksje_staar_i_tabellen_med_merket(stier, monkeypatch):
     # Story 8.11c (spørsmål 9 i 8.11b): etter hentingen regnes medianen av
     # kursene, som i de ferdige listene. Her sto «Omsetningen er ikke målt ennå.»
     assert (
-        'class="utenformerke" title="Median daglig omsetning de 3 siste månedene er 0,1 MNOK, '
+        'class="utenformerke" title="Vanlig daglig omsetning de 3 siste månedene er 0,1 MNOK, '
         "regnet av kursene til 22.09.2026." in side
     )
 

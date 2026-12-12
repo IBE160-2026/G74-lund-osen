@@ -49,12 +49,12 @@
     {#- Story 8.22 (svaret 10.11 kl. 13:38): bransjen er fast, med symbolet. #}
     <p class="aksjetype">Aksje på {{ 'Demo Børs' if eksempeltall else 'Oslo Børs' }} · {{ valgt.kode }} · {{ bransjesymbol(bransje) }}{{ bransje }}</p>
     {% if omsetning and omsetning.median is not none %}
-      <p class="omsetning">Median omsetning de 3 siste månedene: ca. {{ omsetning.median|tall('mnok') }} MNOK om dagen, {{ 'regnet av kursene til' if omsetning.kursene else 'målt' }} {{ omsetning.maalt|dato }}.
+      <p class="omsetning">Vanlig omsetning de 3 siste månedene: ca. {{ omsetning.median|tall('mnok') }} MNOK om dagen, {{ 'regnet av kursene til' if omsetning.kursene else 'målt' }} {{ omsetning.maalt|dato }}.
       {#- Story 8.42 (spørsmål 25, gruppens svar 11.12 kl. 11:20): uten
           «signalet er målt på». Under grensen følger setningen fra svaret
           10.12 kl. 15:36 (utenfor_forklart) i linja under. #}
       {% if omsetning.utenfor %}Det er under {{ grense|tall('heltall') }} MNOK, så den merkes «Utenfor målingen».{% else %}Det er over {{ grense|tall('heltall') }} MNOK, så den merkes ikke «Utenfor målingen».{% endif %}</p>
-      {% if omsetning.utenfor %}<p>Median daglig omsetning de 3 siste månedene er {{ omsetning.median|tall('mnok') }} MNOK, {{ 'regnet av kursene til' if omsetning.kursene else 'målt' }} {{ omsetning.maalt|dato }}. {{ utenfor_forklart }}</p>{% endif %}
+      {% if omsetning.utenfor %}<p>Vanlig daglig omsetning de 3 siste månedene er {{ omsetning.median|tall('mnok') }} MNOK, {{ 'regnet av kursene til' if omsetning.kursene else 'målt' }} {{ omsetning.maalt|dato }}. {{ utenfor_forklart }}</p>{% endif %}
     {% else %}
       {#- Avvik fra utdraget (gjennomgangen, VG4, BH7): hentingen måler ikke
           omsetningen med det samme kallet, så teksten sier ikke det. #}
@@ -140,11 +140,11 @@
       <p class="vis-nederst"><button type="submit" class="knapp">Vis</button></p>
     </form>
     <h2 class="alle-tittel" id="alle-tittel">Alle som kan følges{% if valgte_bransjer %} i {{ (valgte_bransjer[:-1]|join(", ") ~ " og " ~ valgte_bransjer[-1]) if valgte_bransjer|length > 1 else valgte_bransjer[0] }}{% endif %}</h2>
-    <p class="antall-vist"><span id="antall-vist">{{ treff|length }}</span> av <span id="antall-filtrert">{{ filtrert|length }}</span> vises.{% if rader|selectattr("median")|list %}<span id="ordnet-etter"{% if valgt_sortering != omsatt %} hidden{% endif %}> Ordnet etter median omsetning de 3 siste månedene, ikke etter kursen eller signalet.</span>{% endif %}</p>
+    <p class="antall-vist"><span id="antall-vist">{{ treff|length }}</span> av <span id="antall-filtrert">{{ filtrert|length }}</span> vises.{% if rader|selectattr("median")|list %}<span id="ordnet-etter"{% if valgt_sortering != omsatt %} hidden{% endif %}> Ordnet etter vanlig omsetning de 3 siste månedene, ikke etter kursen eller signalet.</span>{% endif %}</p>
     <div class="tabellboks folgtabell" role="region" aria-label="Aksjene som kan følges" tabindex="0">
     <table>
       <thead>
-        <tr><th>Selskap</th><th class="tall">Omsetning<span class="under">median per dag, 3 mnd.</span></th><th class="valg">{{ 'Bytt inn' if gammel else 'Følg' }}</th></tr>
+        <tr><th>Selskap</th><th class="tall">Omsetning<span class="under">vanlig per dag, 3 mnd.</span></th><th class="valg">{{ 'Bytt inn' if gammel else 'Følg' }}</th></tr>
       </thead>
       <tbody id="foelgbare">
       {% for a in rader %}{{ rad(a) }}{% endfor %}
