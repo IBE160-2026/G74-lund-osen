@@ -1134,12 +1134,9 @@ def boersometer():
         start = startdag(valg.periode, siste)
         periodestart = foerste_kursdag(serier.values(), start, siste) or start
     rader = bygg_oversikt(poster, i_dag, STANDARD)
-    # Gjennomgangen (VG1): gult foelger 3 av 3 paa siste boersdag, ogsaa naar
-    # siden viser en annen dag (designregler §3).
-    # Gjennomgangen 23.10 (ECH1): bare en rad fra sidens siste boersdag,
-    # saa en aksje der hentingen feilet den dagen, ikke faar gult fra
-    # en eldre dag.
-    siste_styrke = {rad.aksje.symbol: rad.styrke for rad in rader if rad.dato == siste}
+    # Story 8.44 (AK12): rammen foelger dagen siden viser, ogsaa en annen dag
+    # enn siste boersdag (designregler §3). Regelen fra VG1, gult fra siste
+    # boersdag, er tatt bort.
     ruter = [
         bygg_rute(
             post.aksje,
@@ -1149,8 +1146,6 @@ def boersometer():
             i_dag,
             # Gjennomgangen 24.10 (ECH2, BH10): samme Parametre som oversikten.
             p=STANDARD,
-            siste_styrke=siste_styrke.get(post.aksje.symbol),
-            er_siste=dagen == siste,
         )
         for post in poster
     ]

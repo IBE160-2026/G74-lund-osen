@@ -13,10 +13,10 @@ bransjen som har en endring, og en bransje med én aksje merkes «1 aksje»
 (FR-106). Antallet bransjer og aksjer telles fra lista, aldri fra et fast tall
 (føringen 30.09 under AD-21).
 
-Rammen (designregler §3, gjennomgangen VG1): gult betyr 3 av 3 på siste
-børsdag og står også når siden viser en annen dag, også en dag uten vurdering
-eller uten kurs (gruppens svar 23.10 kl. 09:24, a). 2 av 3 merkes bare for
-siste børsdag.
+Rammen (designregler §3): gult betyr 3 av 3 og mørkt 2 av 3 den dagen
+siden viser. Story 8.44 (AK12, svaret 11.12 kl. 18:20) tok bort regelen fra
+VG1, at gult fulgte siste børsdag også en annen dag, og merket «3 av 3 siste
+børsdag». Ved en periode er signalet og rammen den siste dagen.
 
 Story 8.6b (avgjørelsen 24.10 kl. 11:54): søylene står bare på oversikten,
 og hovedindeksen står som et tall i linja «Mål mot børsen», med endringen
@@ -91,8 +91,8 @@ NOEYTRAL, LYS_OPP, LYS_NED, STERK_OPP, STERK_NED = "noeytral", "lys-opp", "lys-n
 class Rute:
     """Én aksje i børsometeret.
 
-    styrke er fra vurderingen for dagen som vises, siste_styrke fra siste
-    børsdag. er_siste sier om dagen som vises, er siste børsdag."""
+    styrke er fra vurderingen for dagen som vises, og rammen er den dagens
+    (story 8.44, AK12)."""
 
     aksje: Aksje
     endring: float | None
@@ -103,8 +103,6 @@ class Rute:
     # Gjennomgangen av 8.26 (ECH4): uten en eneste kurs til og med dagen, ikke
     # bare uten kurs på dagen. Bare da sier tabellen «Ingen kurser ennå».
     aldri_kurs: bool = False
-    siste_styrke: int | None = None
-    er_siste: bool = True
     # Story 8.17b (gruppens svar 23.10 kl. 12:35, b): ved en periode er
     # endringen for perioden, og rutene er like store, fordi volumet mot
     # vanlig gjelder én dag. fra er dagen serien begynner, når den begynner
@@ -167,11 +165,9 @@ class Rute:
 
     @property
     def ramme(self) -> str | None:
-        if self.er_siste:
-            return ramme(self.styrke)
-        # Gruppens svar 23.10 kl. 09:24 (a): gult også en dag uten vurdering
-        # eller uten kurs.
-        return GUL if self.siste_styrke == ANTALL_SJEKKER else None
+        # Story 8.44 (AK12): rammen er signalet den dagen ruta viser, også en
+        # annen dag enn siste børsdag.
+        return ramme(self.styrke)
 
 
 @dataclass(frozen=True)
@@ -275,8 +271,8 @@ def vis_volumforhold(volumforhold: float, p: Parametre = STANDARD) -> str:
 
 
 def ramme(styrke: int | None) -> str | None:
-    """Gul ved 3 av 3, mørk ved 2 av 3, ellers ingen (designregler.md §3).
-    Gjelder siste børsdag; Rute.ramme sier hva som gjelder en annen dag."""
+    """Gul ved 3 av 3, mørk ved 2 av 3, ellers ingen (designregler.md §3),
+    for dagen styrken gjelder."""
     if styrke == ANTALL_SJEKKER:
         return GUL
     if styrke == ANTALL_SJEKKER - 1:
@@ -298,13 +294,11 @@ def bygg_rute(
     innhold: Vurdering | Grunn | None,
     dato: date,
     idag: date,
-    siste_styrke: int | None = None,
-    er_siste: bool = True,
     p: Parametre = STANDARD,
 ) -> Rute:
     """Ruta for én aksje på dato. kurser er kursradene til og med dato. En
-    aksje uten kurs på dato står med «Ingen kurser ennå», eller «Ingen kurs» når den har eldre kurser (var «Uten data»), og med gult bare ved 3 av 3
-    på siste børsdag."""
+    aksje uten kurs på dato står med «Ingen kurser ennå», eller «Ingen kurs» når den har eldre kurser (var «Uten data»), uten
+    ramme (story 8.44, AK12)."""
     if not kurser or kurser[-1].dato != dato:
         return Rute(
             aksje=aksje,
@@ -314,8 +308,6 @@ def bygg_rute(
             tekst=UTEN_DATA,
             uten_data=True,
             aldri_kurs=not kurser,
-            siste_styrke=siste_styrke,
-            er_siste=er_siste,
         )
     utfall, tekst = les_tilstand(innhold, dato, idag)
     # Story 8.2a, d (gruppens svar 24.10 kl. 11:29): ruta sier hvorfor, med
@@ -328,8 +320,6 @@ def bygg_rute(
         volumforhold=vurdering.volumforhold if vurdering else None,
         styrke=vurdering.styrke if vurdering else None,
         tekst=tekst,
-        siste_styrke=siste_styrke,
-        er_siste=er_siste,
         ettertid=utfall is not None and utfall.ettertid,
     )
 
@@ -338,7 +328,8 @@ def med_perioden(rute: Rute, serie: list[Kursrad], start: date, siste: date) -> 
     """Ruta ved en periode - story 8.17b (gruppens svar 23.10 kl. 12:35, b).
     Endringen er fra start, dagen den første kursen i perioden er fra, til
     siste børsdag, regnet som i oversikten (periodeendring), og ruta er like
-    stor som de andre. Signalet og rammen er siste børsdag, som før. En rute
+    stor som de andre. Signalet og rammen er siste børsdag, den siste dagen i
+    perioden, som før. En rute
     uten kurs siste børsdag står med «Ingen kurser ennå» eller «Ingen kurs» (var «Uten data»)."""
     if rute.uten_data:
         return replace(rute, lik_stoerrelse=True)
@@ -526,17 +517,15 @@ class Plass:
 class Kartrute:
     """En rute i kartet: plassen i prosent av feltet under overskriften per
     flate, og hvor mye tekst som står synlig per klasse i Flate.tekst (0
-    ingen, 1 symbolet, 2 også endringen, 3 også merket og grunnen). styrke
-    er klassene der ruta står på nivå 2 og har plass til styrken under
-    endringen (gruppens svar 04.11 kl. 19:21), og en annen dag ikke har gul
-    ramme (svaret kl. 20:53 og 20:56, 1). For en rute uten styrke er det
-    klassene der «ikke vurdert» har plass (svar 2). grunn er klassene der
-    ruta står på nivå 3 og har plass til hele grunnen (gjennomgangen av
+    ingen, 1 symbolet, 2 også endringen, 3 også grunnen). styrke er
+    klassene der ruta står på nivå 2 og har plass til styrken under
+    endringen (gruppens svar 04.11 kl. 19:21). For en rute uten styrke er
+    det klassene der «ikke vurdert» har plass (svar 2). grunn er klassene
+    der ruta står på nivå 3 og har plass til hele grunnen (gjennomgangen av
     svar 2, ECH1). Nivå 4 er en stor rute som i designforslaget (gruppens
-    svar 04.11 kl. 22:23, 1): der står styrken, grunnen og merket i
-    klassene i styrke, grunn og merke, og navnet i klassene i navn. En gul
-    rute en annen dag viser merket i stedet for navnet når merket ikke får
-    plass under det (gruppens svar 05.11 kl. 14:29, 1)."""
+    svar 04.11 kl. 22:23, 1): der står styrken og grunnen i klassene i
+    styrke og grunn, og navnet i klassene i navn. Story 8.44 (AK12): merket
+    «3 av 3 siste børsdag» en annen dag er tatt bort."""
 
     rute: Rute
     vekt: float
@@ -544,7 +533,6 @@ class Kartrute:
     nivaa: dict[str, int]
     styrke: frozenset[str] = frozenset()
     grunn: frozenset[str] = frozenset()
-    merke: frozenset[str] = frozenset()
     navn: frozenset[str] = frozenset()
     # Svaret på S2 (10.12 kl. 00:05): klassene der merket «Utenfor målingen»
     # har plass under endringen i en stor rute (utenforplass).
@@ -667,27 +655,20 @@ def squarify(
 
 def _nivaa_ved(
     flate: Flate, bredde: float, rb: float, rh: float, rute: Rute, stor: bool = True
-) -> tuple[int, bool, bool, bool, bool]:
+) -> tuple[int, bool, bool, bool]:
     """Tekstnivået for plassen rb × rh ved flate.bredde, regnet for den
     synlige ruta når kartet er bredde px bredt, om styrken står på nivå 2
-    eller 4, om hele grunnen står på nivå 3 eller 4, om merket står på
-    nivå 4, og om navnet står på nivå 4. Nivå 4 er en stor rute (gruppens
-    svar 04.11 kl. 22:23, 1). Der står styrken en annen dag i en gul rute
-    bare med merket, som på nivå 2 (svaret 04.11 kl. 20:53 og 20:56, 1), og
-    merket står i stedet for navnet når det ikke får plass under det
-    (gruppens svar 05.11 kl. 14:29, 1). Får merket ikke plass der heller,
-    er ruta ikke stor. Med stor=False er ingen rute stor (svar 2 kl. 14:29:
-    store ruter bare fra 1079 px, STORE_KLASSER)."""
+    eller 4, om hele grunnen står på nivå 3 eller 4, og om navnet står på
+    nivå 4. Nivå 4 er en stor rute (gruppens svar 04.11 kl. 22:23, 1). Med
+    stor=False er ingen rute stor (svar 2 kl. 14:29: store ruter bare fra
+    1079 px, STORE_KLASSER). Story 8.44 (AK12): merket «3 av 3 siste
+    børsdag» er tatt bort, så en gul rute en annen dag regnes som de andre."""
     skala = bredde / flate.bredde
     b, h = rb * skala - 2 * KANT, rh * skala - 2 * KANT
     nivaa = tekstnivaa(b, h, rute.aksje.symbol)
     if stor and nivaa == 3 and storplass(rute, b, h):
-        linjene = _stor_linjer(rute, b, h)
-        if linjene is not None:
-            navn, merke, grunn = linjene
-            styrke = not rute.uten_data and (merke or not (rute.ramme == GUL and not rute.er_siste))
-            return 4, styrke, grunn, merke, navn
-    return nivaa, nivaa == 2 and styrkelinje(rute, b, h), nivaa == 3 and grunnplass(rute, b, h), False, False
+        return 4, not rute.uten_data, _stor_grunn(rute, b, h), True
+    return nivaa, nivaa == 2 and styrkelinje(rute, b, h), nivaa == 3 and grunnplass(rute, b, h), False
 
 
 # Bredden og høyden ruta må ha for nivå 3, med teksten på 14 px.
@@ -734,8 +715,6 @@ HALVFET_EM = 0.62
 # grensen per rute regnes med 0,75 em. STOR[0] er regnet med det (AKRBP med
 # «ikke vurdert»: 206,5 px).
 STORSYMBOL_EM = 0.75
-# Merket for en annen dag i en gul rute, som i boersometer.html.
-MERKET = f"{ANTALL_SJEKKER} av {ANTALL_SJEKKER} siste børsdag"
 
 
 def stor_bredde(symbol: str, styrke: str | None, pille: bool, endring: str) -> float:
@@ -761,7 +740,7 @@ def _stor_bredde(rute: Rute) -> float:
     else:
         endring = UTEN_DATA if rute.uten_data else "–"
     styrke = None if rute.uten_data else rute.uten_styrke or f"{rute.styrke} av {ANTALL_SJEKKER}"
-    pille = rute.ramme == MOERK or (rute.ramme == GUL and rute.er_siste)
+    pille = rute.ramme in (MOERK, GUL)
     return stor_bredde(rute.aksje.symbol, styrke, pille, endring)
 
 
@@ -772,28 +751,12 @@ def storplass(rute: Rute, b: float, h: float) -> bool:
     return b >= _stor_bredde(rute) and h >= STOR[1]
 
 
-def _stor_linjer(rute: Rute, b: float, h: float) -> tuple[bool, bool, bool] | None:
-    """Om navnet, merket og grunnen står i en stor rute, som er b × h px
-    (svaret kl. 22:23, 1: «der de får plass»). Merket kommer først, og
-    grunnen bare under det når merket står. Gruppens svar 05.11 kl. 14:29,
-    1: en gul rute en annen dag uten plass til merket under navnet viser
-    merket og styrken i stedet for navnet. Får merket ikke plass der
-    heller, er svaret None, og ruta er ikke stor. Merket står i halvfet
-    skrift (gjennomgangen, ECH1), så linjene regnes med HALVFET_EM."""
+def _stor_grunn(rute: Rute, b: float, h: float) -> bool:
+    """Om grunnen står i en stor rute, som er b × h px, under navnet
+    (svaret kl. 22:23, 1: «der de får plass»). Story 8.44 (AK12): merket
+    «3 av 3 siste børsdag», som sto over grunnen en annen dag, er tatt bort."""
     bredde = b - 2 * RUTERAMME - 2 * STORLUFT[1]
-    rest = h - STOR[1]
-    linje = RUTESKRIFT * RUTELINJE
-    navn, merke = True, False
-    if rute.ramme == GUL and not rute.er_siste:
-        trengs = _linjer(MERKET, bredde, HALVFET_EM) * linje + STORGAP
-        if trengs > rest:
-            rest += STORNAVN * RUTELINJE + STORGAP
-            if trengs > rest:
-                return None
-            navn = False
-        merke, rest = True, rest - trengs
-    grunn = bool(rute.grunn) and _linjer(rute.grunn, bredde) * linje + STORGAP <= rest
-    return navn, merke, grunn
+    return bool(rute.grunn) and _linjer(rute.grunn, bredde) * RUTESKRIFT * RUTELINJE + STORGAP <= h - STOR[1]
 
 
 # Svaret på S2 (gruppens svar 10.12 kl. 00:05): merket «Utenfor målingen»
@@ -806,33 +769,25 @@ UTENFORBREDDE = HALVFET_EM * 12.5 * len(UTENFORMERKET) + 2 * 8 + 2
 
 def utenforplass(rute: Rute, b: float, h: float) -> bool:
     """Om en stor rute, som er b × h px, har plass til merket «Utenfor
-    målingen» under endringen, etter navnet, merket og grunnen som i
-    _stor_linjer. Ruta får klassen uansett om aksjen er målt; malen setter
-    merket bare ved en aksje utenfor målingen."""
-    linjene = _stor_linjer(rute, b, h)
-    if linjene is None:
-        return False
-    navn, merke, grunn = linjene
+    målingen» under endringen, etter navnet og grunnen som i _stor_grunn.
+    Ruta får klassen uansett om aksjen er målt; malen setter merket bare ved
+    en aksje utenfor målingen."""
     bredde = b - 2 * RUTERAMME - 2 * STORLUFT[1]
     rest = h - STOR[1]
-    linje = RUTESKRIFT * RUTELINJE
-    if merke:
-        if not navn:
-            rest += STORNAVN * RUTELINJE + STORGAP
-        rest -= _linjer(MERKET, bredde, HALVFET_EM) * linje + STORGAP
-    if grunn:
-        rest -= _linjer(rute.grunn, bredde) * linje + STORGAP
+    if _stor_grunn(rute, b, h):
+        rest -= _linjer(rute.grunn, bredde) * RUTESKRIFT * RUTELINJE + STORGAP
     return bredde >= UTENFORBREDDE and rest >= UTENFORLINJE + STORGAP
 
 
 def tekstnivaa(b: float, h: float, symbol: str) -> int:
     """Hvor mye tekst ruta har plass til, i px (spesifikasjonen 8.6b, «Navnet»).
     Gruppens svar 04.11 kl. 10:01 og 10:04: teksten er 14 px, ikke 13 og 12,
-    og nivå 3 har styrken og merket for siste børsdag. Grensene er skalert
-    med det og målt i Edge ved 1280, 1079, 900, 761, 760, 390, 360 og 320 px
-    (spesifikasjonen 8.2b). Gjennomgangen av 8.2b (BH2, ECH2, VG1): nivå 3
-    har plass til det lengste, en gul ramme en annen dag med navnet,
-    endringen, styrken og merket på to linjer (test_nivaa_3_har_plass_til_det_lengste)."""
+    og nivå 3 har styrken. Grensene er skalert med det og målt i Edge ved
+    1280, 1079, 900, 761, 760, 390, 360 og 320 px (spesifikasjonen 8.2b).
+    Gjennomgangen av 8.2b (BH2, ECH2, VG1): nivå 3 hadde plass til det
+    lengste, en gul ramme en annen dag med merket «3 av 3 siste børsdag» på
+    to linjer (test_nivaa_3_har_plass_til_det_lengste). Merket er tatt bort i
+    8.44 (AK12), og grensene står som før, så siste børsdag er uendret."""
     if b < 10 * len(symbol) + 10 or h < 40:
         return 0
     if b < 80 or h < 65:
@@ -871,25 +826,21 @@ def _linjer(tekst: str, bredde: float, em: float = EM_PER_TEGN) -> int:
 
 def grunnplass(rute: Rute, b: float, h: float) -> bool:
     """Om hele grunnen får plass i ruta, som er b × h px: under symbolet,
-    endringen, «ikke vurdert» og merket for en annen dag på to linjer, med
-    rammen. Gruppens svar 04.11 kl. 20:53 og 20:56, 2: hele grunnen der den
-    får plass. Gjennomgangen (ECH1): med «ikke vurdert» i tillegg kunne
-    grunnen kuttes på nivå 3 i en gul rute en annen dag."""
+    endringen og «ikke vurdert», med rammen. Gruppens svar 04.11 kl. 20:53
+    og 20:56, 2: hele grunnen der den får plass. Story 8.44 (AK12): merket
+    for en annen dag, som tok to linjer, er tatt bort."""
     if not rute.grunn:
         return False
-    merke = 2 if rute.ramme == GUL and not rute.er_siste else 0
-    linjer = 3 + merke + _linjer(rute.grunn, b - 2 * RUTERAMME - 2 * RUTELUFT[1])
+    linjer = 3 + _linjer(rute.grunn, b - 2 * RUTERAMME - 2 * RUTELUFT[1])
     return 2 * RUTERAMME + 2 * RUTELUFT[0] + linjer * RUTESKRIFT * RUTELINJE + (linjer - 1) * RUTEGAP <= h
 
 
 def styrkelinje(rute: Rute, b: float, h: float) -> bool:
-    """Om styrken står på nivå 2 i ruta, som er b × h px. Gruppens svar
-    04.11 kl. 20:53 og 20:56, 1 (ECH1 i spesifikasjonen 8.2b): en annen dag
-    står styrken i en rute med gul ramme bare når merket «3 av 3 siste
-    børsdag» også får plass, og merket står bare på nivå 3. Svar 2: en rute
-    uten styrke har «ikke vurdert» på den linja, med sin egen grense, og en
-    rute uten data har ingen linje."""
-    if rute.uten_data or (rute.ramme == GUL and not rute.er_siste):
+    """Om styrken står på nivå 2 i ruta, som er b × h px. Svar 2 (04.11 kl.
+    20:53 og 20:56): en rute uten styrke har «ikke vurdert» på den linja,
+    med sin egen grense, og en rute uten data har ingen linje. Story 8.44
+    (AK12): en gul rute en annen dag regnes som de andre."""
+    if rute.uten_data:
         return False
     if rute.uten_styrke:
         return ikke_vurdert_plass(b, h)
@@ -944,7 +895,6 @@ def kart(bransjer: list[Bransje], flatene: tuple[Flate, ...] = FLATENE) -> Kart:
         nivaa: list[dict[str, int]] = [{} for _ in bransje.ruter]
         styrke: list[set[str]] = [set() for _ in bransje.ruter]
         grunn: list[set[str]] = [set() for _ in bransje.ruter]
-        merke: list[set[str]] = [set() for _ in bransje.ruter]
         navn: list[set[str]] = [set() for _ in bransje.ruter]
         utenfor: list[set[str]] = [set() for _ in bransje.ruter]
         for flate in flatene:
@@ -964,15 +914,13 @@ def kart(bransjer: list[Bransje], flatene: tuple[Flate, ...] = FLATENE) -> Kart:
                     (rx - fx) / fb * 100, (ry - start) / kropp * 100, rb / fb * 100, rh / kropp * 100
                 )
                 for klasse, bredde in flate.tekst:
-                    nivaa[i][klasse], med_styrke, med_grunn, med_merke, med_navn = _nivaa_ved(
+                    nivaa[i][klasse], med_styrke, med_grunn, med_navn = _nivaa_ved(
                         flate, bredde, rb, rh, bransje.ruter[i], klasse in STORE_KLASSER
                     )
                     if med_styrke:
                         styrke[i].add(klasse)
                     if med_grunn:
                         grunn[i].add(klasse)
-                    if med_merke:
-                        merke[i].add(klasse)
                     if med_navn:
                         navn[i].add(klasse)
                     # Svaret på S2: plass til merket under endringen i en stor rute.
@@ -988,7 +936,6 @@ def kart(bransjer: list[Bransje], flatene: tuple[Flate, ...] = FLATENE) -> Kart:
                 nivaa=nivaa[i],
                 styrke=frozenset(styrke[i]),
                 grunn=frozenset(grunn[i]),
-                merke=frozenset(merke[i]),
                 navn=frozenset(navn[i]),
                 utenfor=frozenset(utenfor[i]),
             )

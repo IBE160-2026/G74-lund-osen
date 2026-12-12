@@ -119,7 +119,7 @@ def test_storplass_regnes_for_hver_rute(b, h, ventet):
     endringen i bredden."""
     from boersometer import MOERK, _stor_bredde, storplass
 
-    hvdo = _rute(aksje=_aksje("HVDO", "Havdyp Olje"), styrke=2, siste_styrke=2, endring=-1.67, er_siste=True)
+    hvdo = _rute(aksje=_aksje("HVDO", "Havdyp Olje"), styrke=2, endring=-1.67)
     assert hvdo.ramme == MOERK
     assert _stor_bredde(hvdo) == pytest.approx(166.4)
     assert storplass(hvdo, b, h) is ventet
@@ -156,80 +156,56 @@ def _rute(**kw):
 
 
 def test_merket_og_grunnen_der_de_faar_plass():
-    """Svar 1: merket og grunnen står mellom navnet og endringen der de får
-    plass, merket først (gjennomgangen, ECH1). En annen dag står styrken i
-    en gul rute bare med merket (svaret 04.11 kl. 20:53 og 20:56, 1).
-    Gruppens svar 05.11 kl. 14:29, 1: uten plass til merket under navnet
-    står merket og styrken i stedet for navnet, og uten plass der heller er
-    ruta ikke stor. Gjennomgangen (VG1, BH13): grunnen med og uten merket,
-    og høydene regnet fra konstantene. Ville feilet hvis merket eller
-    grunnen sto i en rute uten plass, styrken sto uten merket, en stor gul
-    rute en annen dag sto uten merket, navnet sto sammen med et merke som
-    ikke fikk plass under det, eller grunnen sto under et merke som ikke
-    fikk plass."""
+    """Svar 1: grunnen står under navnet der den får plass (gjennomgangen,
+    ECH1). Snudd i story 8.44 (AK12, svaret 11.12 kl. 18:20): merket «3 av
+    3 siste børsdag» er tatt bort, så en gul rute en annen dag er stor ved
+    samme grense som de andre, med styrken og navnet. Før 8.44 sto merket
+    først, i stedet for navnet når det ikke fikk plass under det (gruppens
+    svar 05.11 kl. 14:29, 1). Navnet på testen står, fordi
+    docs/kvalitetssikring.md viser til det. Ville feilet hvis grunnen sto i
+    en rute uten plass, eller en gul rute en annen dag regnet plass til
+    merket."""
     import boersometer as bm
     from boersometer import KANT, STOR, Flate, _nivaa_ved
 
     flate = Flate("prove", 100, 1, 100, (("prove", 100),))
     linje = bm.RUTESKRIFT * bm.RUTELINJE
-    navnet = bm.STORNAVN * bm.RUTELINJE + bm.STORGAP
-    # Ved 193 px er merket to linjer i halvfet skrift. Bredden er fast, så
-    # testen ikke følger STOR[0], som ble 207 etter gjennomgangen (ECH1).
     bredde = 193
-    assert bm._linjer(bm.MERKET, bredde - 2 * bm.RUTERAMME - 2 * bm.STORLUFT[1], bm.HALVFET_EM) == 2
-    merke = 2 * linje + bm.STORGAP
     # 0,001 px for avrundingen i flyttallene ved grensen.
     b, h = bredde + 2 * KANT, STOR[1] + 2 * KANT + 0.001
-    gul = _rute(styrke=1, siste_styrke=3, er_siste=False)
-    # Ikke plass til merket, heller ikke i stedet for navnet: ruta er ikke stor.
-    assert _nivaa_ved(flate, 100, b, h, gul) == (3, False, False, False, False)
-    assert _nivaa_ved(flate, 100, b, h + merke - navnet - 0.01, gul)[0] == 3
-    # Plass i stedet for navnet: merket og styrken, uten navnet.
-    assert _nivaa_ved(flate, 100, b, h + merke - navnet, gul) == (4, True, False, True, False)
-    assert _nivaa_ved(flate, 100, b, h + merke - 0.01, gul) == (4, True, False, True, False)
-    # Plass under navnet: alt (gjennomgangen, BH8: kommentaren sto over feil linje).
-    assert _nivaa_ved(flate, 100, b, h + merke, gul) == (4, True, False, True, True)
-    # Siste børsdag trenger ikke merket.
-    siste = _rute(styrke=3, siste_styrke=3)
-    assert _nivaa_ved(flate, 100, b, h, siste) == (4, True, False, False, True)
+    # En rute med 3 av 3 den dagen er stor med styrken og navnet, også en
+    # annen dag enn siste børsdag (Rute vet ikke lenger hvilken dag det er).
+    gul = _rute(styrke=3)
+    assert gul.ramme == bm.GUL
+    assert _nivaa_ved(flate, 100, b, h, gul) == (4, True, False, True)
+    assert _nivaa_ved(flate, 100, b, h - 1, gul)[0] == 3
     # Grunnen, «for kort historikk: 24 av 51 dager», er tre linjer ved 161 px.
     grunn = "for kort historikk: 24 av 51 dager"
     linjer = bm._linjer(grunn, bredde - 2 * bm.RUTERAMME - 2 * bm.STORLUFT[1])
     trengs = linjer * linje + bm.STORGAP
     uten = _rute(tekst=grunn)
     assert uten.grunn and uten.uten_styrke
-    assert _nivaa_ved(flate, 100, b, h + trengs - 1, uten) == (4, True, False, False, True)
-    assert _nivaa_ved(flate, 100, b, h + trengs, uten) == (4, True, True, False, True)
-    # En gul rute en annen dag: grunnen bare under merket.
-    gul_grunn = _rute(tekst=grunn, siste_styrke=3, er_siste=False)
-    assert _nivaa_ved(flate, 100, b, h + trengs, gul_grunn)[2] is False
-    assert _nivaa_ved(flate, 100, b, h + merke + trengs, gul_grunn) == (4, True, True, True, True)
+    assert _nivaa_ved(flate, 100, b, h + trengs - 1, uten) == (4, True, False, True)
+    assert _nivaa_ved(flate, 100, b, h + trengs, uten) == (4, True, True, True)
 
 
-def test_merket_i_stedet_for_navnet_som_lksv_18_09():
-    """Gruppens svar 05.11 kl. 14:29, 1: LKSV 18.09 er 231 × 123 px ved
-    1280 px i demoen. Der er merket én linje i halvfet skrift, og det får
-    plass i stedet for navnet, men ikke under det. Ville feilet hvis ruta
-    viste navnet uten merket og styrken, som før svaret."""
-    import boersometer as bm
-    from boersometer import KANT, Flate, _nivaa_ved
+def test_merket_er_borte_fra_koden_og_malen():
+    """Story 8.44 (AK12): MERKET og Kartrute.merke er tatt bort, og malen
+    skriver verken merket eller klassen merke-N. Testene
+    test_merket_i_stedet_for_navnet_som_lksv_18_09,
+    test_merket_er_det_malen_skriver og
+    test_kartet_og_siden_har_merket_i_en_stor_rute er tatt bort med merket.
+    Ville feilet med merket i koden eller malen, som før."""
+    import dataclasses
 
-    flate = Flate("prove", 100, 1, 100, (("prove", 100),))
-    assert bm._linjer(bm.MERKET, 231 - 2 * bm.RUTERAMME - 2 * bm.STORLUFT[1], bm.HALVFET_EM) == 1
-    gul = _rute(siste_styrke=3, er_siste=False)
-    assert _nivaa_ved(flate, 100, 231 + 2 * KANT, 123 + 2 * KANT, gul) == (4, True, False, True, False)
-
-
-def test_merket_er_det_malen_skriver():
-    """Gjennomgangen (VG3): høyden for merket regnes med MERKET, så teksten
-    må være den malen skriver. Ville feilet hvis malen fikk en annen tekst."""
     import boersometer as bm
 
+    assert not hasattr(bm, "MERKET")
+    assert "merke" not in {f.name for f in dataclasses.fields(bm.Kartrute)}
     mal = (Path(__file__).resolve().parent.parent / "src" / "templates" / "boersometer.html").read_text(
         encoding="utf-8"
     )
-    assert "{{ antall_sjekker }} av {{ antall_sjekker }} siste børsdag</span>" in mal
-    assert bm.MERKET == f"{bm.ANTALL_SJEKKER} av {bm.ANTALL_SJEKKER} siste børsdag"
+    assert "siste børsdag</span>" not in mal and "kartrute.merke" not in mal
 
 
 def test_navnet_staar_bare_med_navn_klassen():
@@ -246,16 +222,15 @@ def test_navnet_staar_bare_med_navn_klassen():
 
 
 def test_lksv_18_09_viser_merket_i_stedet_for_navnet(klient):
-    """Gruppens svar 05.11 kl. 14:29, 1, i demoen ved 1280 px: en gul rute en
-    annen dag er stor, med merket og styrken, men uten navn-bredest. Story
-    8.20b (U97): med to linjer i bransjeoverskriften er LKSV 18.09 ikke
-    lenger stor, og BRFE 06.10 er dagen i demoen som viser det. Navnet på
-    testen står, fordi docs/kvalitetssikring.md viser til det. Ville feilet
-    hvis ruta var stor uten merket, eller hadde både navnet og merket."""
+    """Snudd i story 8.44 (AK12): merket er tatt bort, så TRHF 07.10, som
+    før var stor med merket og styrken uten navnet, er stor med navnet og
+    styrken som de andre. Navnet på testen står, fordi
+    docs/kvalitetssikring.md viser til det. Ville feilet med merke-bredest,
+    eller uten navn-bredest, som før."""
     html = _html(klient, "/boersometer?periode=velg&dag=2026-10-07")
     klasser = re.search(r'<a class="rute ([^"]*)"[^>]*>\s*<span class="ticker">TRHF</span>', html).group(1).split()
-    assert {"nivaa-bredest-4", "merke-bredest", "styrke-bredest"} <= set(klasser), klasser
-    assert "navn-bredest" not in klasser, klasser
+    assert {"nivaa-bredest-4", "navn-bredest", "styrke-bredest"} <= set(klasser), klasser
+    assert not [k for k in klasser if k.startswith("merke-")], klasser
 
 
 @pytest.mark.parametrize(("endring", "stor"), [(-2.26, True), (1234.56, False)])
@@ -268,22 +243,6 @@ def test_endringen_maa_faa_plass_i_28_px(endring, stor):
     flate = Flate("prove", 100, 1, 100, (("prove", 100),))
     nivaa = _nivaa_ved(flate, 100, STOR[0] + 2 * KANT, STOR[1] + 2 * KANT, _rute(styrke=3, endring=endring))[0]
     assert (nivaa == 4) is stor
-
-
-def test_kartet_og_siden_har_merket_i_en_stor_rute():
-    """Gjennomgangen (VG3): kart() fyller Kartrute.merke, og malen skriver
-    merke-N. En gul rute en annen dag alene i kartet er stor og har plass til
-    merket. Ville feilet hvis kart() eller malen mistet merket, så stilen
-    skjulte det mens styrken sto."""
-    from boersometer import bygg_boersometer, kart
-
-    k = kart(bygg_boersometer([_rute(styrke=1, siste_styrke=3, er_siste=False)]))
-    rute = k.felt[0].ruter[0]
-    assert rute.nivaa["bredest"] == 4 and "bredest" in rute.merke and "bredest" in rute.styrke
-    mal = (Path(__file__).resolve().parent.parent / "src" / "templates" / "boersometer.html").read_text(
-        encoding="utf-8"
-    )
-    assert "{% for navn in kartrute.merke|sort %} merke-{{ navn }}{% endfor %}" in mal
 
 
 def test_fotnoten_for_en_annen_grunn_paa_nivaa_4():

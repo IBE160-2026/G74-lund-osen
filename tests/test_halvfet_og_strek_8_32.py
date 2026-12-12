@@ -179,18 +179,19 @@ def test_en_periode_merker_som_siste_boersdag(klient):
 
 
 def test_en_annen_dag_merker_de_to_tabellene_de_samme_radene(klient):
-    """En annen dag: strek ved 3 av 3 siste børsdag, uten halvfet, og 2 av 3
-    merkes ikke (story 8.17a). Ville feilet hvis børsometeret merket dagen
-    med halvfet."""
-    oversikten = _rader_oversikten(_html(klient, f"/?periode=velg&dag={ANNEN_DAG}"))
-    boersometeret = _rader_boersometeret(_html(klient, f"/boersometer?periode=velg&dag={ANNEN_DAG}"))
-    felles = set(oversikten) & set(boersometeret)
-    assert felles
-    assert {s: boersometeret[s] for s in felles} == {s: oversikten[s] for s in felles}
-    assert set(boersometeret.values()) == {"gul", ""}
-    # De samme aksjene som har 3 av 3 siste børsdag.
-    siste = _rader_boersometeret(_html(klient, "/boersometer"))
-    assert {s for s, k in boersometeret.items() if k == "gul"} == {s for s, k in siste.items() if k == "utslag alle"}
+    """Snudd i story 8.44 (AK12, svaret 11.12 kl. 18:20): en annen dag
+    merkes radene i børsometeret som siste børsdag, med halvfet og strek
+    fra signalet den dagen. Før 8.44 hadde de strek ved 3 av 3 siste
+    børsdag, uten halvfet (story 8.17a). Navnet på testen står som før.
+    Ville feilet med class="gul", som før."""
+    html = _html(klient, f"/boersometer?periode=velg&dag={ANNEN_DAG}")
+    boersometeret = _rader_boersometeret(html)
+    tabell = html.split('<table class="boersometertabell">', 1)[1].split("</table>", 1)[0]
+    for symbol, klasse in boersometeret.items():
+        rad = tabell.split(f'href="/aksje/{symbol}', 1)[1].split("</tr>", 1)[0]
+        ventet = "utslag alle" if "pille tre-av-tre" in rad else "utslag" if "pille to-av-tre" in rad else ""
+        assert klasse == ventet, (symbol, klasse)
+    assert {"utslag", ""} <= set(boersometeret.values())
 
 
 def test_merkingen_i_boersometeret_foelger_terskelen(klient, monkeypatch):

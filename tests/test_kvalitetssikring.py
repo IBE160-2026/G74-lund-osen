@@ -48,6 +48,14 @@ OMDOEPT: dict[str, str] = {
         "tests/test_fetch_prices.py::TestTidskontrollen::test_boersdag_kl_21_59_59_gir_0_kall_og_nevner_flagget"
     ),
     "tests/test_fetch_prices.py::TestVintertid::test_kl_20_59_i_oslo_i_november_nekter": "tests/test_fetch_prices.py::TestVintertid::test_kl_21_59_i_oslo_i_november_nekter",
+    # Story 8.44 (AK12): rammen følger dagen, og testene for gult fra siste
+    # børsdag er snudd og har fått nytt navn.
+    "tests/test_boersometer.py::TestRammen::test_en_annen_dag_foelger_gult_siste_boersdag": (
+        "tests/test_boersometer.py::TestRammen::test_rammen_foelger_dagen"
+    ),
+    "tests/test_boersometer.py::TestSvaretKl0924::test_uten_kurs_en_annen_dag_har_gult_fra_siste_boersdag": (
+        "tests/test_boersometer.py::TestSvaretKl0924::test_uten_kurs_en_annen_dag_har_ingen_ramme"
+    ),
 }
 
 # Story 8.26 (gruppens ønske 11.11 kl. 17:48, tillegg 4): testene som ble
@@ -69,6 +77,9 @@ TATT_BORT = {
     "test_knappen_og_stegene_peker_paa_noe_som_finnes",
     "test_teksten_og_steget_sier_at_av_ogsaa_skjuler_omvisningen",
     "test_tekstene_fra_tavla",
+    # Story 8.44 (AK12): merket «3 av 3 siste børsdag» er tatt bort, og testen
+    # for merket i stedet for navnet med det (test_designforslaget.py).
+    "test_merket_i_stedet_for_navnet_som_lksv_18_09",
 }
 
 # Antall spesifikasjoner med status done da testen ble skrevet, 17.10: 41 før
