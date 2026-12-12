@@ -2,7 +2,7 @@
 title: 'Story 8.43: Tre nivåer for omsetning på «Følg en aksje»'
 type: 'feature'
 created: '2026-12-11'
-updated: '2026-12-11T12:15'
+updated: '2026-12-12T11:34'
 status: 'draft'
 route: 'dispatch'
 baseline_commit: '7857aa06'
@@ -423,6 +423,60 @@ grenen er rørt. 8.43 bygges oppå main etter at 8.42 er flettet.
 7. **Felles filer som begge legger til i:** `prd-endringslogg.md`, `docs/ux-logg.md`,
    `docs/skjermene.md`, `designregler.md`, `epics.md` og `sprint-status.yaml`.
    8.42 endrer ikke FR-412 eller FR-415.
+
+## Lagt oppå main etter 8.42
+
+Skrevet 12.12 kl. 11:34 (`date`). 8.42 er flettet på main i `73181944` (#215),
+og main er flettet inn i grenen i `f0dce53f`. Linjenumrene under gjelder
+`f0dce53f`, lest i denne økta. Det som har endret seg siden kollisjonene over
+ble skrevet mot `feda9483`:
+
+1. **Ordene fra ordlista.** «Median omsetning» heter nå «Vanlig omsetning» på
+   siden for én aksje (`folg.html` 52 og 57), kolonnen sier «vanlig per dag, 3
+   mnd.» (`folg.html` 147), og linja ved «Mest omsatt først» sier «Ordnet etter
+   vanlig omsetning de 3 siste månedene» (143). `docs/ordlista.md` har
+   «median» og «medianen» under «Ikke bruk» i raden «det vanlige», og
+   `tests/test_ordlista_8_42.py` leser kolonnen. Tekstene i 8.43 bruker
+   derfor ikke «median»; nivåene sier «hvor mye aksjen omsettes».
+2. **Forklaringen ved merket** er `valg.UTENFOR_FORKLART` (`valg.py` 113) på
+   rad, popover og siden for én aksje (`folg.html` 57, 99, 157), og
+   `utenfor_tekst()` bruker den også for en aksje som ikke er målt (`valg.py`
+   130–132). 8.43 endrer ingen av dem (AK5).
+3. **Siden for én aksje** (spørsmål 12) sier nå «Det er under 32 MNOK, så den
+   merkes «Utenfor målingen».» eller «Det er over 32 MNOK, så den merkes ikke
+   «Utenfor målingen».» (`folg.html` 56), uten «signalet er målt på». 8.43
+   endrer den ikke, som svaret på spørsmål 12.
+4. **Filteret og raden** har flyttet seg: `data-omsetning` står i
+   `folg.html` 97, filteret i 129–133 og linja i 132. `FOLGLISTA.passer()`
+   står i `hjelp.js` 414–419, og grunnen for en tom liste i 1273–1280. Begge
+   sammenligner bare nøkkelen i `data-omsetning` med den valgte
+   (`rad.omsetning !== omsetning`) og lager navnet på grunnen av nøkkelen
+   (`"grunn" + …`), så nye nøkler virker uten at skriptet endres.
+   `tomme_grunner()` står i `app.py` 3396–3402, og et ukjent valg i adressen
+   blir «Alle» i 3465–3466.
+5. **Hjelpen.** `foelg_en_aksje` står i `hjelpetekster.py` 959–973 og har alt
+   tre setninger, som er taket i `test_hoeyst_tre_setninger_per_tekst`
+   (`tests/test_hjelpetekster.py` 749–757, story 8.0c). Setningen fra svaret på
+   spørsmål 11 får derfor sin egen tekst etter `foelg_en_aksje` i vinduet, som
+   `ikke_maalt_folg` (979–983) fikk i 8.38. `dine_egne_aksjer` (939–953) er
+   skrevet om av 8.42 og endres ikke. `RAADSORD` slipper nå bare gjennom
+   «handles mer» og «handles lite» (`tests/test_hjelpetekster.py` 254).
+6. **Omvisningen.** 8.39 delte steg 15, så stegene etter har ett nummer til:
+   filteret står nå i **steg 28** (`omvisning.py` 1174–1203), og «ikke målt
+   ennå» i steg 29. Steg 27 og 28 i spørsmål 10 og AK10 er altså steg 28 og
+   29 nå. Rekkefølgen med «Over 32 MNOK» på plass 2 holder fortsatt.
+7. **Ordlista vil stoppe nivåordene overalt.** «høy», «lav» og «sikker» står
+   i `docs/hjelp.md` om andre ting («høy» i 1 setning, «sikker» i 2, og «Er du
+   sikker?» er en side), og vakten leser hvert ord i «Ikke bruk» der det
+   begynner (`_moenster`). Raden fra spørsmål 16 får derfor ordene med «om
+   nivåene», som «opp» om retningen, og en regel i `OM_REGLENE` i
+   `tests/test_ordlista_8_42.py` sjekker dem bare i setninger med «MNOK» eller
+   «nivå». AK7 har sin egen test for knappene, linja, hjelpen og omvisningen.
+8. **Avtrykkene** er de fra 8.42: `AVTRYKK_BAK_BILDET` står i
+   `tests/test_docker.py` 1538, `AVTRYKK_BAK_AKSJESIDEN` i 2173 og
+   `AVTRYKK_BAK_DE_NYE_BILDENE` i 2706–2727.
+9. **Demoen.** `DEMOMAALT` står i `demo.py` 200–209, uendret av 8.42, med
+   NRDE 12,4 og STRM 21,5 som de to under 32.
 
 ## Spørsmål til gruppen
 
