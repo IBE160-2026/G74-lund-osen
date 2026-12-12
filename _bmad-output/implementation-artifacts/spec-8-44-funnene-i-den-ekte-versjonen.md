@@ -2,7 +2,7 @@
 title: 'Story 8.44: Funnene i den ekte versjonen 11.12'
 type: 'feature'
 created: '2026-12-11'
-updated: '2026-12-12T13:59'
+updated: '2026-12-12T14:00'
 status: 'draft'
 route: 'dispatch'
 baseline_commit: '749c8778'
@@ -1314,6 +1314,20 @@ regelen 08.12 kl. 21:43. Ingen er høye.
     `alle`). *Forslag:* raden står, og «Mer om grafen» får den. *Alternativ:*
     raden tas ut av steg 16, og står bare i «Mer om grafen». Testen fra AK38
     utvides: ingen linje i boksen brytes ved 1280 og 1920 px.
+    *Svar 12.12 kl. 14:08 (gruppen, rådet anbefalte det):* steg 15 som
+    foreslått. Steg 16 som foreslått, med én endring: terskelen står én gang,
+    som overlinje «Dager med 2 eller 3 av 3:», og så «Positiv», «Negativ» og
+    «Blandet» uten tall, bare de retningene grafen har. Så «3 av 3: alle tre
+    slo ut», «Regnet i ettertid» (bare når grafen har en slik dag),
+    «Justeringsdag: kursen er justert» og den grå linja som nå. Brytes «Mørk
+    strek: vanlig volum de 20 børsdagene før» i testen, legges en kortere
+    tekst fram som spørsmål. «3 av 3: alle tre slo ut» står både i steg 16 og
+    i «Mer om grafen», der bare når grafen har en slik dag, med en test som
+    feiler først. De endelige tekstene vises før flettingen.
+    *Merknad fra oppslaget:* steg 16 viser i dag alle tre retningene uten
+    `krever` (`src/omvisning.py` 847–849). «Bare de retningene grafen har»
+    krever derfor `krever` på radene, som radene i steg 15 har. Når terskelen
+    er 3, blir overlinja «Dager med 3 av 3:», som i dag (ECH6 i 8.39).
 
 ## Det som ikke er slått opp
 
