@@ -1841,7 +1841,7 @@ def aksjedetalj(symbol: str):
 
     # Story 8.2c: den brede og den smale grafen av de samme valgene
     # (gjennomgangen, BH6).
-    signal, signal_fra = _signaldagene(rader, vurderingene)
+    signal = _signaldagene(rader, vurderingene)
     # Story 8.14 (FR-407): justeringsdagene det siste året til dagen siden
     # viser, regnet av kursserien alene. Grafen får alle dagene i serien og
     # merker dem den har (gjennomgangen, BH1).
@@ -1888,8 +1888,11 @@ def aksjedetalj(symbol: str):
             # Story 8.2c: den samme grafen med egne mål, som stilarket viser
             # i stedet når figuren er smal.
             graf_smal=bygg_graf(detalj.punkter, smal=True, **grafvalg),
-            # Story 8.8: dagen markeringene starter.
-            signal_fra=signal_fra,
+            # Story 8.8: dagen markeringene starter. Gjennomgangen 11.12 av 8.42
+            # (T4, spørsmål 41, svaret 12.12 kl. 00:45): samme dato som linja
+            # under pilene i «Signalet dag for dag», første dag med signal, ikke
+            # første rad med en grunn.
+            signal_fra=signalet_starter,
             justeringer=justeringer,
             valg=valg,
             dagen=dagen,
@@ -2607,21 +2610,21 @@ def _vurderingene(post, til: date) -> dict | None:
         return None
 
 
-def _signaldagene(rader, radene: dict | None) -> tuple[dict[date, tuple[int, str, bool]], date | None]:
+def _signaldagene(rader, radene: dict | None) -> dict[date, tuple[int, str, bool]]:
     """Story 8.8 (FR-206): dagene aksjen skilte seg ut, {dato: (styrke,
-    retning, ettertid)}, og dagen den første raden i vurdering er fra, med
-    vurdering eller grunn. Lest med les_periode fra 2.7, aldri regnet av
+    retning, ettertid)}. Gjennomgangen 11.12 av 8.42 (T4): dagen signalet
+    regnes fra, kommer fra historikk.foerste_signal, ikke herfra. Lest med les_periode fra 2.7, aldri regnet av
     kursene (AD-7). En dag med grunn eller uten rad er ikke med. Kan
     vurderingene ikke leses, er det ingen markeringer, og grafen vises som
     før. Story 2.17: ettertid sier om signalet er regnet i ettertid."""
     if not rader or not radene:
-        return {}, None
+        return {}
     signal = {
         dag: (rad.styrke, rad.retning, rad.ettertid)
         for dag, rad in radene.items()
         if isinstance(rad, Vurdering) and rad.styrke >= STANDARD.terskel
     }
-    return signal, min(radene)
+    return signal
 
 
 def _signalet_fra(aksjer) -> date | None:

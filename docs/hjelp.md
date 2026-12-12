@@ -2,7 +2,7 @@
 title: "Hjelp til «Kom i gang»"
 status: aktiv
 created: 2026-10-11
-updated: 2026-12-12T03:21
+updated: 2026-12-12T03:40
 ---
 
 # Hjelp til «Kom i gang»
@@ -183,7 +183,7 @@ Nederst på aksjesiden står «Signalet dag for dag»: det appen skrev om aksjen
 
 ### Hva er prikkene på kurslinja?
 
-Prikkene på kurslinja i kursgrafen på aksjesiden viser dagene aksjen skilte seg ut, med signalstyrke 2 eller mer, som i oversikten. Fargen og formen er retningen den dagen: en grønn rund prikk for positiv, en rød firkant for negativ og en lilla rute for blandet, og en gul ring betyr 3 av 3. Under grafen står hvor mange slike dager grafen har. Prikkene er radene appen har lagret: signalet den kvelden, og dagene regnet i ettertid, som har hvit midte og stiplet kant. En dag uten signal, med en grunn eller som ikke er børsdag, har ingen prikk, og heller ikke en dag med styrke 0 eller 1. Under grafen står datoen den første raden for aksjen ble lagret, med signal eller med en grunn, og før den er det ingen prikker. I demoen er signalet lagret den kvelden fra mandag 21. september 2026, og dagene før er regnet i ettertid, fra mars.
+Prikkene på kurslinja i kursgrafen på aksjesiden viser dagene aksjen skilte seg ut, med signalstyrke 2 eller mer, som i oversikten. Fargen og formen er retningen den dagen: en grønn rund prikk for positiv, en rød firkant for negativ og en lilla rute for blandet, og en gul ring betyr 3 av 3. Under grafen står hvor mange slike dager grafen har. Prikkene er radene appen har lagret: signalet den kvelden, og dagene regnet i ettertid, som har hvit midte og stiplet kant. En dag uten signal, med en grunn eller som ikke er børsdag, har ingen prikk, og heller ikke en dag med styrke 0 eller 1. Under grafen står datoen signalet regnes fra, den første dagen med signal for aksjen, den samme som i linja «Signalet regnes fra …» på siden, og før den er det ingen prikker. I demoen er signalet lagret den kvelden fra mandag 21. september 2026, og dagene før er regnet i ettertid, fra mars.
 
 ### Hva er en justeringsdag?
 

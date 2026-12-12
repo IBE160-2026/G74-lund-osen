@@ -50,7 +50,8 @@ def klient():
 @pytest.fixture
 def aksjen():
     """EQNR med 61 dager fra 01.09 til 31.10, og fire lagrede dager: 3 av 3,
-    2 av 3 blandet, 2 av 3 negativ, 1 av 3, og en grunn. Signalet er lagret fra 20.10."""
+    2 av 3 blandet, 2 av 3 negativ, 1 av 3, og en grunn 20.10, før første
+    dag med signal 21.10."""
     rader = serie([100.0 + i for i in range(61)])
     skriv_serie("EQNR", rader, datetime.fromisoformat(HENTET), vurdert=False)
     skriv_vurdering("EQNR", date(2026, 10, 20), Grunn.SYMBOL_FEILET)
@@ -108,20 +109,31 @@ class TestGrafen:
         """Ville feilet hvis grafen ikke sa datoen, eller hadde markeringer før den."""
         side = klient.get("/aksje/EQNR?periode=3-mnd").data.decode("utf-8")
         # Story 8.42, tillegg D (gruppens svar 11.12 kl. 17:45): «Mer om grafen» i rader.
-        assert "Signalet er lagret fra 20.10; før den dagen er det ikke lagret noe signal." in side
+        # Gjennomgangen 11.12 av 8.42 (T4, spørsmål 41, svaret 12.12 kl. 00:45):
+        # første dag med signal, ikke raden med en grunn 20.10.
+        assert "Signalet regnes fra 21.10; før den dagen er det ikke lagret noe signal." in side
         assert "21.10 (positiv, 3 av 3), 22.10 (blandet, 2 av 3), 23.10 (negativ, 2 av 3)" in side
 
     def test_uten_setningen_naar_grafen_starter_etter(self, klient, aksjen):
         """VG5: ville feilet hvis «før den dagen» sto når grafen starter etter den."""
         side = klient.get("/aksje/EQNR?periode=1-uke").data.decode("utf-8")
-        assert "fra 20.10." in side and "før den dagen" not in side
+        assert "fra 21.10." in side and "før den dagen" not in side
 
     def test_velg_dag_foer_signalet(self, klient, aksjen):
         """Gjennomgangen (BH6, ECH4, VG4): ville feilet hvis teksten sa en
         startdato etter grafen som om den var i den."""
         side = klient.get("/aksje/EQNR?periode=velg&dag=2026-10-05").data.decode("utf-8")
-        assert "Signalet er lagret fra 20.10, etter den siste dagen i grafen, så grafen har ingen prikker." in side
+        assert "Signalet regnes fra 21.10, etter den siste dagen i grafen, så grafen har ingen prikker." in side
         assert _prikker(side) == []
+
+    def test_en_dato_paa_siden_etter_en_grunn(self, klient, aksjen):
+        """Gjennomgangen 11.12 av 8.42 (T4, spørsmål 41, svaret 12.12 kl.
+        00:45): ville feilet hvis «Mer om grafen» og linja under pilene i
+        «Signalet dag for dag» sa to ulike datoer for en aksje som først fikk
+        en grunn, som 20.10 og 21.10 før svaret."""
+        side = klient.get("/aksje/EQNR?periode=velg&dag=2026-10-05&maaned=2026-10").data.decode("utf-8")
+        datoene = re.findall(r"Signalet (?:er lagret|regnes) fra (\d\d\.\d\d)", side)
+        assert len(datoene) >= 2 and set(datoene) == {"21.10"}, datoene
 
     def test_uten_lagret_signal_ingen_prikker(self, klient):
         rader = serie([100.0 + i for i in range(61)])

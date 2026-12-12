@@ -408,8 +408,8 @@
           {% endfor %}
           {% if ne %}<li class="grafrad" data-rad="ettertid"><span class="grafmerket">{{ linjemerke("ettertid") }}</span><span>Regnet i ettertid · {{ ne }} av {{ n }} {{ "dag" if n == 1 else "dager" }}</span></li>{% endif %}
           {% endif %}
-          {% if signal_fra and signal_fra > graf.siste_dato %}<li class="grafrad-ekstra">Signalet er lagret fra {{ signal_fra|dato }}, etter den siste dagen i grafen, så grafen har ingen prikker.</li>
-          {% elif signal_fra %}<li class="grafrad-ekstra">Signalet er lagret fra {{ signal_fra|dato }}{% if signal_fra > graf.forste_dato %}; før den dagen er det ikke lagret noe signal{% endif %}.</li>
+          {% if signal_fra and signal_fra > graf.siste_dato %}<li class="grafrad-ekstra">Signalet regnes fra {{ signal_fra|dato }}, etter den siste dagen i grafen, så grafen har ingen prikker.</li>
+          {% elif signal_fra %}<li class="grafrad-ekstra">Signalet regnes fra {{ signal_fra|dato }}{% if signal_fra > graf.forste_dato %}; før den dagen er det ikke lagret noe signal{% endif %}.</li>
           {%- if not n %}<li class="grafrad-ekstra">Ingen av dagene i grafen hadde signalstyrke {{ parametre.terskel }} eller mer.</li>{% endif %}{% endif %}
           {#- Story 8.14 (FR-407): antallet det siste året og den siste dagen,
               regnet av kursserien. Ordet «utbytte» står ikke her. Uten en
