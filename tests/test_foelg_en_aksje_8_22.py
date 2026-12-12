@@ -402,7 +402,9 @@ class TestDemoen:
         assert _rader(kraft) == ["STRM", "LYSV"]
         assert _rader(_side(k, "/folg?bransje=Kraft&sorter=navn")) == ["LYSV", "STRM"]
         assert _rader(_side(k, "/folg?omsetning=mellom")) == ["STRM", "NRDE"]
-        assert set(_rader(_side(k, "/folg?omsetning=ikke"))) == {"LYSV", "SKRH", "TNDT", "VKVF"}
+        # Story 8.43 (spørsmål 7): Vikvåg Forbruk har en oppdiktet måling på 4,0 MNOK.
+        assert _rader(_side(k, "/folg?omsetning=lav")) == ["VKVF"]
+        assert set(_rader(_side(k, "/folg?omsetning=ikke"))) == {"LYSV", "SKRH", "TNDT"}
         assert _rader(_side(k, "/folg?q=fjord")) == ["FJHE"]
 
     def test_brikkene_og_det_valgte_i_demoen(self, tmp_path, monkeypatch):
@@ -431,7 +433,8 @@ class TestDemoen:
         med ikon og antall for hver av bransjelistene (som hjelpen sier),
         eller siden «Er du sikker?» manglet aksjene, «Avbryt», «Bruk denne
         lista» eller demoboksen. Story 8.35: tolv, fordi Matfjord Merkevarer
-        har kurser og Konsum dermed en liste. Var elleve."""
+        har kurser og Konsum dermed en liste. Var elleve. Story 8.43 (spørsmål
+        7): 13, fordi Vikvåg Forbruk er målt og Forbruk dermed har en liste."""
         k = self._klient(tmp_path, monkeypatch)
         min_liste = _side(k, "/min-liste")
         knappene = re.findall(
@@ -439,8 +442,8 @@ class TestDemoen:
             min_liste,
             re.S,
         )
-        assert len(knappene) == 12
-        assert "ferdige lister for tolv bransjer" in (ROT / "docs" / "hjelp.md").read_text(encoding="utf-8")
+        assert len(knappene) == 13
+        assert "ferdige lister for alle de 13 bransjene" in (ROT / "docs" / "hjelp.md").read_text(encoding="utf-8")
         html = _side(k, "/ferdig-liste?bransje=Kraft")
         assert "Er du sikker?" in html and "Havlys Kraft" in html
         assert '<a class="knapp" href="/min-liste#ferdige-lister">Avbryt</a>' in html
@@ -463,7 +466,7 @@ class TestDemoen:
         sidene = ("/folg", "/folg?bransje=Kraft", "/folg?omsetning=ikke", "/folg?kode=STRM", "/min-liste", "/")
         # Gjennomgangen av tillegg 3 (VG5): aksjene i de ferdige listene står på siden «Er du sikker?».
         sidene += tuple(re.findall(r'href="(/ferdig-liste\?bransje=[^"]+)"', _side(k, "/min-liste")))
-        assert len(sidene) == 6 + 12
+        assert len(sidene) == 6 + 13
         for adresse in sidene:
             html = k.get(adresse).data.decode("utf-8").split("<main>", 1)[1]
             for aksje in AKSJEUNIVERS:

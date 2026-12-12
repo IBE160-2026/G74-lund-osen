@@ -395,6 +395,18 @@ class TestAK10Omvisningen:
 # --- D. Demoen og PRD-en -----------------------------------------------------
 
 
+class TestAK11Demoen:
+    def test_ingen_knapp_er_graa_i_demoen(self, klient):  # noqa: F811
+        """Spørsmål 7: ville feilet med en grå knapp i demoen, eller uten
+        Vikvåg Forbruk i «Under 10 MNOK»."""
+        side = _side(klient)
+        knappene = _knappene(side)
+        assert all(k["antall"] and not k["tom"] for k in knappene[1:]), knappene
+        assert _rader(_side(klient, "/folg?omsetning=lav")) == ["VKVF"]
+        assert "ca. 4,0 MNOK" in _rad(side, "VKVF")
+        assert set(_rader(_side(klient, "/folg?omsetning=ikke"))) == {"LYSV", "SKRH", "TNDT"}
+
+
 class TestAK12Prd:
     def test_fr_415_har_nivaaene(self):
         """Ville feilet hvis FR-415 ikke nevnte nivåene og konsekvensen."""

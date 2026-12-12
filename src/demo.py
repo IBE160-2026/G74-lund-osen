@@ -206,6 +206,10 @@ DEMOMAALT = {
     "FJHE": 64.0,
     "DATN": 55.0,
     "HAVR": 90.0,
+    # Story 8.43 (spørsmål 7, gruppens svar 11.12 kl. 12:18): oppdiktet måling,
+    # så «Under 10 MNOK» ikke står tom og grå i demoen. LYSV, SKRH og TNDT er
+    # fortsatt ikke målt.
+    "VKVF": 4.0,
 }
 
 NYLIG_NOTERT = "VRDS"
