@@ -520,3 +520,37 @@ class TestGjennomgangen:
         «under» fra før."""
         rader = [_f("A", 50.0), _f("B", 20.0), _f("C", 5.0), _f("D", None)]
         assert filtrer(rader, "", (), "under") == rader
+
+
+def _antallet_og_radene(side: str) -> tuple[dict[str, int], dict[str, int]]:
+    """data-antall på hver knapp, og antallet rader med samme data-omsetning,
+    også de skjulte."""
+    knappene = {k["verdi"]: k["antall"] for k in _knappene(side) if k["verdi"]}
+    radene = {v: list(_grupper(side).values()).count(v) for v in knappene}
+    return knappene, radene
+
+
+class TestTH1TalletPaaKnappene:
+    """TH1 (gruppens svar 12.12 kl. 12:55): tallet på hver knapp er antallet
+    rader i nivået, også på en grense og med et filter valgt."""
+
+    def test_paa_grensen_i_testbasen(self, liten, stier):  # noqa: F811
+        """Ville feilet hvis antallet ble regnet med > ved 10 MNOK, så en
+        aksje på nøyaktig 10 MNOK ble telt i «Under 10»."""
+        maal(stier[1], [("NYA", 50e6), ("NYB", 10e6), ("NYC", 9.99e6)])
+        knappene, radene = _antallet_og_radene(_side(liten))
+        assert knappene == radene == {"over": 1, "mellom": 1, "lav": 1, "ikke": 1}, (knappene, radene)
+
+    def test_i_demoen(self, klient):  # noqa: F811
+        """Ville feilet hvis tallene i demoen ikke var to i «10–32», én i
+        «Under 10» og tre i «Ikke målt ennå», som radene."""
+        knappene, radene = _antallet_og_radene(_side(klient))
+        assert knappene == radene, (knappene, radene)
+        assert (knappene["mellom"], knappene["lav"], knappene["ikke"]) == (2, 1, 3)
+
+    def test_med_et_filter_valgt(self, klient):  # noqa: F811
+        """Ville feilet hvis tallene fulgte filteret eller bransjen i stedet
+        for å telle alle som kan følges (8.38, spørsmål 22)."""
+        uten = _antallet_og_radene(_side(klient))
+        med = _antallet_og_radene(_side(klient, "/folg?bransje=Kraft&omsetning=mellom"))
+        assert med == uten, (med, uten)
