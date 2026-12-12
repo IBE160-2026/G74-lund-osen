@@ -234,6 +234,9 @@ header.stripe button.hjelpeknapp:focus-visible, .tabellboks thead button.hjelpek
 .merkefelt .brikke, .merkefelt .retningspille, .merkefelt .pille, .merkefelt .styrketall { vertical-align: 0.05em; }
 .hjelpevindu p.merkerad { margin: 0.3rem 0; }
 .hjelpevindu p.merkerad > .merkefelt:first-child { display: inline-block; min-width: 5.5rem; }
+/* Story 8.44 (AK20, spørsmål 15): ruta for rammen i hjelpen til Børsometer
+   har sin egen, smale bredde, så teksten står høyst 12 px fra ruta. */
+.hjelpevindu p.merkerad > .merkefelt:first-child:has(> .proeve) { min-width: 1.25rem; }
 .hjelpevindu .merkefelt .proeve { display: inline-block; box-sizing: border-box; width: 13px; height: 13px; border-width: 3px;
                      border-radius: 2px; background: var(--trinn-noeytral); box-shadow: none; vertical-align: -0.1em; }
 .hjelpevindu .merkefelt .proeve.uten-ramme { border: 1px solid var(--strek-2); }

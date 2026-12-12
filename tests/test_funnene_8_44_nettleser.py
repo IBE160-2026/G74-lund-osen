@@ -74,3 +74,43 @@ def test_alle_og_min_liste_lar_siden_staa(klient, tmp_path, bredde, adresse):  #
         etter = _kjoer(html, tmp_path / anker / str(abs(hash(sti))), bredde, _rull_til(anker))
         assert abs(etter["topp"] - foer["topp"]) <= 1, (lenke, foer["topp"], etter["topp"])
         assert etter["knapper"] and etter["felt"] == foer["felt"], (lenke, etter)
+
+
+# --- AK20: luften i hjelpen til Børsometer ------------------------------------
+
+LUFTEN = r"""
+const v = document.getElementById('hjelp-boersometer');
+v.showPopover();
+await vent(100);
+const r = {luft: []};
+for (const p of v.querySelectorAll('p.merkerad')) {
+  const forste = p.querySelector(':scope > .merkefelt:first-child');
+  const proeve = forste && forste.querySelector(':scope > .proeve');
+  if (!proeve) continue;
+  const h = proeve.getBoundingClientRect().right;
+  let x = null;
+  for (let n = forste.nextSibling; n && x === null; n = n.nextSibling) {
+    if (n.nodeType === Node.TEXT_NODE) {
+      const i = n.data.search(/\S/);
+      if (i < 0) continue;
+      const omr = document.createRange();
+      omr.setStart(n, i);
+      omr.setEnd(n, i + 1);
+      x = omr.getBoundingClientRect().left;
+    } else if (n.nodeType === Node.ELEMENT_NODE) {
+      x = n.getBoundingClientRect().left;
+    }
+  }
+  r.luft.push(x - h);
+}
+ferdig(r);
+"""
+
+
+@pytest.mark.parametrize("bredde", [390, 1280, 1920])
+def test_luften_i_hjelpen_til_boersometer(klient, tmp_path, bredde):  # noqa: F811
+    """AK20 (spørsmål 15): høyst 12 px fra ruta til teksten i de tre radene
+    med rammene. Ville feilet med 5,5 rem for ruta, som før."""
+    r = _kjoer(klient.get("/boersometer").get_data(as_text=True), tmp_path, bredde, LUFTEN)
+    assert len(r["luft"]) == 3, r
+    assert all(0 <= luft <= 12 for luft in r["luft"]), (bredde, r["luft"])
