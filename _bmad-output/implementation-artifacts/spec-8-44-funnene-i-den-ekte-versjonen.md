@@ -2,7 +2,7 @@
 title: 'Story 8.44: Funnene i den ekte versjonen 11.12'
 type: 'feature'
 created: '2026-12-11'
-updated: '2026-12-12T16:25'
+updated: '2026-12-12T16:28'
 status: 'draft'
 route: 'dispatch'
 baseline_commit: '749c8778'
@@ -868,6 +868,22 @@ spesifikasjonens, og alle nye tekster står i «Til gruppen før flettingen».
   2850), og lagres ikke, så ingen lagret vurdering endres. «Ingen av aksjene
   i Min liste skilte seg ut.» står som før. Med en test som feiler først.
   Teksten vises gruppen før flettingen.
+- **AK43 Utseendet i omvisningen uten felles mal (svaret 12.12 kl. 16:30).**
+  Den felles malen ble ikke valgt: prøven viste en smalere side, flere brudd
+  og «Neste» som flyttet seg. Prøvegrenen og worktreen er slettet. I stedet,
+  bare utseende og ingen tekst:
+  - (a) Steg 18, 19, 20, 28 og 29 får merket eller knappen i en fast kolonne
+    til venstre, og kortene står som rader.
+  - (b) Alle steg med en grå fotnote får en tynn strek over den.
+  - (c) Bredden er som nå: 460 px, og 420 px i steg 18 (`boks="smal"`).
+    Boksen står nede til høyre og vokser oppover som i dag, så «Lukk»,
+    «Tilbake» og «Neste» står på samme sted i alle steg.
+  - AK38 og tilleggene for steg 10, 15, 16 og 20 gjelder fortsatt.
+  - Testen feiler først: ved 1280 og 1920 px står knappene på samme sted i
+    alle steg, streken står over fotnoten der det er en, og ingen rad i de
+    fem stegene brytes mer enn på main.
+  - Bilder før og etter av de fem stegene legges ved «Til gruppen før
+    flettingen».
 
 ## Tekstene som endres
 
