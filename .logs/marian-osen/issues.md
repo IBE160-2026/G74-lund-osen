@@ -528,3 +528,8 @@
 - [ ] 2026-12-09 [story-8-37c-flettet](874-2026-12-09-20-29-44-story-8-37c-flettet.md) — dobbeltklikket stopper i hovedmappa fordi den er en klon, som vernet sier; gruppen startet webserveren selv 09.12 med `waitress-serve` og `PYTHONPATH=src`, uten henting
 - [ ] 2026-12-11 [story-8-42-tilleggene-og-svarene](872-2026-12-11-21-36-58-story-8-42-tilleggene-og-svarene.md) — 8.42: gjennomgangen med fire roller er ikke kjørt (hele suiten er grønn i CI på `e313bdc4`)
 - [ ] 2026-12-11 [story-8-42-tilleggene-og-svarene](872-2026-12-11-21-36-58-story-8-42-tilleggene-og-svarene.md) — 8.42: spørsmål 36 (stedet for bildene fra tilleggene) og 37 (hjelpen ved grafen, 60 ord) venter på gruppen
+- [ ] 2026-12-12 [8-42-gjennomgatt-og-rettet-i-natt](872-2026-12-12-04-32-10-8-42-gjennomgatt-og-rettet-i-natt.md) — 8.42 flettes når gruppen har lest tekstene og avvikene og sagt «flett»; så 8.43, så 8.44
+- [ ] 2026-12-12 [8-42-gjennomgatt-og-rettet-i-natt](872-2026-12-12-04-32-10-8-42-gjennomgatt-og-rettet-i-natt.md) — lørdag: sjekklistene for README-prøven og brukertest 3 (kriteriet ordrett, «uoppfordret»), og planen i innlevering.md etter svaret kl. 19:50
+- [ ] 2026-12-12 [8-42-gjennomgatt-og-rettet-i-natt](872-2026-12-12-04-32-10-8-42-gjennomgatt-og-rettet-i-natt.md) — briefen: tillegget nederst og et datert unntak i regel 17, egen PR på dagtid
+- [ ] 2026-12-12 [8-42-gjennomgatt-og-rettet-i-natt](872-2026-12-12-04-32-10-8-42-gjennomgatt-og-rettet-i-natt.md) — bildene i én runde søndag etter 8.44 og før README-prøven
+- [ ] 2026-12-12 [8-42-gjennomgatt-og-rettet-i-natt](872-2026-12-12-04-32-10-8-42-gjennomgatt-og-rettet-i-natt.md) — «Median» i kilder-og-rettigheter.md, prd.md og designutdrag-2026-11-08.md (etter T5 i 8.42)
