@@ -510,6 +510,24 @@ class TestAK9Grunnene:
         assert DAGEN_BESTO_IKKE in hjelp and DAGEN_UTEN in hjelp
 
 
+# --- F. «Alle» og «Min liste» ----------------------------------------------
+
+
+class TestAK19Ankeret:
+    @pytest.mark.parametrize("adresse", ["/", "/?vis=min", "/min-liste", "/min-liste?vis=alle"])
+    def test_knappene_lander_paa_perioden(self, versjon, adresse):
+        """Ville feilet med #aksjetoppen på «Alle» og «Min liste», som før."""
+        s = side(versjon, adresse)
+        nav = re.search(r'<nav class="visvalg".*?</nav>', s, re.S).group()
+        lenkene = re.findall(r'<a class="visknapp" href="([^"]+)"', nav)
+        assert len(lenkene) == 2 and all(lenke.endswith("#perioden") for lenke in lenkene), lenkene
+
+    def test_sorteringen_som_foer(self, versjon):
+        """Vern (spørsmål 12): sorteringen lander ved «Aksjene» (besto før)."""
+        s = side(versjon, "/")
+        assert all(h.endswith("#aksjetoppen") for h in re.findall(r'<a class="sorter[^"]*" href="([^"]+)"', s))
+
+
 # --- Hjelpen og ZIP-en (AK31) ------------------------------------------------
 
 

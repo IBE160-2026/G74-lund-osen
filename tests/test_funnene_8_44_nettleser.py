@@ -38,3 +38,39 @@ def test_merkene_staar_paa_linja(klient, tmp_path, bredde):  # noqa: F811
         assert linje["mt"] < linje["tb"] and linje["mb"] > linje["tt"], (bredde, linje)
         # Merket står til venstre for teksten.
         assert linje["mh"] <= linje["tv"] + 0.5, (bredde, linje)
+
+
+# --- AK19: «Alle» og «Min liste» lar siden stå --------------------------------
+
+PERIODEHODET = r"""
+const hode = document.querySelector('div.periodehode');
+ferdig({topp: hode ? hode.getBoundingClientRect().top : null, y: scrollY,
+        felt: !!document.getElementById('velg-dag'),
+        knapper: Array.from(document.querySelectorAll('div.periodehode a, div.periodehode button'))
+          .filter((k) => k.getClientRects().length)
+          .every((k) => { const b = k.getBoundingClientRect(); return b.bottom > 0 && b.top < innerHeight; }),
+        lenker: Array.from(document.querySelectorAll('nav.visvalg a.visknapp')).map((a) => a.getAttribute('href'))});
+"""
+
+
+def _rull_til(anker: str) -> str:
+    """Skriptet som ruller til ankeret, som nettleseren gjør med en adresse
+    som ender på #anker, og så måler."""
+    return f"document.getElementById('{anker}').scrollIntoView(); await vent(100);" + PERIODEHODET
+
+
+@pytest.mark.parametrize("bredde", [390, 1280, 1920])
+@pytest.mark.parametrize("adresse", ["/", "/min-liste"])
+def test_alle_og_min_liste_lar_siden_staa(klient, tmp_path, bredde, adresse):  # noqa: F811
+    """AK19 (spørsmål 13): siden står som etter et trykk på en pil i datoene
+    (#perioden). Etter «Alle» og «Min liste» er toppen av div.periodehode på
+    samme sted (±1 px), og periodeknappene er i vinduet. Ville feilet med
+    #aksjetoppen, som før."""
+    foer = _kjoer(klient.get(adresse).get_data(as_text=True), tmp_path / "foer", bredde, _rull_til("perioden"))
+    assert foer["topp"] is not None and foer["knapper"], foer
+    for lenke in foer["lenker"]:
+        sti, _, anker = lenke.replace("&amp;", "&").partition("#")
+        html = klient.get(sti).get_data(as_text=True)
+        etter = _kjoer(html, tmp_path / anker / str(abs(hash(sti))), bredde, _rull_til(anker))
+        assert abs(etter["topp"] - foer["topp"]) <= 1, (lenke, foer["topp"], etter["topp"])
+        assert etter["knapper"] and etter["felt"] == foer["felt"], (lenke, etter)
