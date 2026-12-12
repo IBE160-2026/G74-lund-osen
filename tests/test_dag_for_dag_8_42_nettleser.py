@@ -76,6 +76,50 @@ def test_kalenderen_sender_tastaturet_venter(versjon, tmp_path, adresse):
     assert r["halv"] == 0 and r["utenfor"] == 0 and r["tastatur"] == 0, r
 
 
+# Gjennomgangen 11.12 (L11, TH4, BL15): en tast, så et trykk i feltet og et
+# valg i kalenderen, sender én gang. Enter etter tasting stoppes ikke av
+# skriptet (dispatchEvent gir true), og change etterpå sender ikke en gang
+# til, så nettleserens egen sending ved Enter er den eneste.
+TAST_SAA_KALENDER = r"""
+const felt = document.getElementById('velg-dag');
+const r = {finnes: !!felt};
+if (felt) {
+  const tast = (k) => felt.dispatchEvent(new KeyboardEvent('keydown', {key: k, bubbles: true, cancelable: true}));
+  const velg = (verdi) => {
+    felt.value = verdi;
+    felt.dispatchEvent(new Event('input', {bubbles: true}));
+    felt.dispatchEvent(new Event('change', {bubbles: true}));
+  };
+  window.__sendt = 0;
+  tast('1');
+  felt.dispatchEvent(new PointerEvent('pointerdown', {bubbles: true}));
+  velg(felt.max);
+  r.tast_saa_kalender = window.__sendt;
+  window.__sendt = 0;
+  tast('2');
+  felt.value = felt.min;
+  felt.dispatchEvent(new Event('input', {bubbles: true}));
+  r.enter_ikke_stoppet = tast('Enter');
+  felt.dispatchEvent(new Event('change', {bubbles: true}));
+  r.enter_og_change = window.__sendt;
+}
+ferdig(r);
+"""
+
+
+@pytest.mark.skipif(NETTLESER is None and not os.environ.get("CI"), reason="ingen Edge eller Chrome")
+@pytest.mark.parametrize("adresse", SIDENE)
+def test_tast_saa_kalenderen_og_enter(versjon, tmp_path, adresse):
+    """Gjennomgangen 11.12 (L11): ville feilet hvis et trykk i feltet etter
+    en tast ikke lot kalenderen sende (pointerdown), hvis skriptet stoppet
+    Enter, eller hvis change etter Enter sendte en gang til."""
+    side = versjon.get(adresse).get_data(as_text=True)
+    r = _kjoer(side, tmp_path, 1280, TAST_SAA_KALENDER, foer=FOER)
+    assert r["finnes"], r
+    assert r["tast_saa_kalender"] == 1, r
+    assert r["enter_ikke_stoppet"] is True and r["enter_og_change"] == 0, r
+
+
 RADENE = r"""
 const ul = document.querySelector('ul.dagforklaring');
 const li = ul ? [...ul.children].map((e) => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.bottom]; }) : [];
