@@ -2,8 +2,8 @@
 title: 'Story 8.43: Tre nivåer for omsetning på «Følg en aksje»'
 type: 'feature'
 created: '2026-12-11'
-updated: '2026-12-12T11:34'
-status: 'draft'
+updated: '2026-12-12T12:42'
+status: 'review'
 route: 'dispatch'
 baseline_commit: '7857aa06'
 context:
@@ -591,3 +591,88 @@ regelen 08.12 kl. 21:43.
 - **`extraLimit`** og kvoten i dag er ikke lest (ingen kall).
 - **Appen er ikke kjørt,** og ingen tester er kjørt. Antall ord i de nye
   tekstene er ikke telt, og hvordan knappene bryter ved 390 px, er ikke sett.
+
+## Det som ble gjort
+
+Bygget 12.12 fra kl. 11:31 til 12:42 (`date`) i worktreen for grenen
+`story-8-43-tre-nivaaer`, oppå main med 8.42 (`73181944`, flettet inn i
+`f0dce53f`). Ingen migrasjon, ingen API-kall, ingen modell og ingen nettkall i
+testene. Basen, DB-kopiene og `data/` er ikke lest. Ingen nye bilder.
+
+**Testene først.** `tests/test_tre_nivaaer_8_43.py` ble skrevet før koden og
+kjørt mot `a89f34a1` kl. 11:37: **25 feilet og 8 besto.** De 8 som besto, er
+vaktene for det som ikke skal endres: tallene summerer til radene (demo og
+ekte), merket i «Over 32» og ikke under, KI og hentingen leser ikke den nye
+grensen, ingen ord om sikkerhet i knappene og linja (demo og ekte), og
+«Over 32 MNOK» som knapp nummer to (demo og ekte). Hvert kriterium som endrer
+oppførsel, feilet: AK1 (rekkefølgen, konstantene, desimalene, den grå knappen),
+AK2, AK3, AK4, AK5 (den nye grensen endrer ikke merket: `NIVAAGRENSE_MNOK`
+fantes ikke), AK7 (hjelpen og ordlista), AK8, AK9, AK11 og AK12.
+
+| Commit | Sak | AK | Tester kjørt lokalt |
+|---|---|---|---|
+| `a89f34a1` | «Lagt oppå main etter 8.42» i spesifikasjonen | – | – |
+| `1ddfc10f` | filteret i tre nivåer, FR-415, endringsloggen, `docs/hjelp.md`, ux-loggen, designreglene og avtrykkene | AK1–AK5, AK10, AK12, AK13 | 13 berørte filer: 727 besto, 7 hoppet over |
+| `02ce4951` | linja under «Målt omsetning» og hjelpen om nivåene | AK8, AK9 | 144 besto |
+| `98844615` | Vikvåg Forbruk med 4,0 MNOK i demoen | AK11 | 316: 2 feilet (tolv ferdige lister i demoen, se avvik 2), rettet i samme commit, 37 besto på nytt |
+| `207da9e9` | ordlista og vakten for nivåordene | AK7 | 34 besto i den nye fila; `test_ordlista_8_42.py` besto |
+| `5b5aca88` | `epics.md` og `sprint-status.yaml` | – | – |
+
+**AK6** endrer ikke oppførsel og har ingen egen test: `git diff
+origin/main...HEAD` har ingen av `ki_*.py`, `signalberegning.py`,
+`omsetning.py`, `omsetningsregning.py`, `fetch_prices.py` eller
+`src/migrasjoner/`, og `AVTRYKK` i `tests/test_ki_dagen.py` og
+`tests/test_ki_modell.py` er uendret. `hjelp.js` er heller ikke endret:
+skriptet sammenligner bare nøkkelen i `data-omsetning`.
+
+**AK13:** `AVTRYKK_BAK_BILDET`, `AVTRYKK_BAK_AKSJESIDEN` og de 18 i
+`AVTRYKK_BAK_DE_NYE_BILDENE` er regnet ut på nytt i hver commit som endret
+filene bak dem, med en «Var …»-linje, uten nye bilder. Bildene tas i én runde
+søndag etter 8.44 (gruppens svar 12.12 kl. 00:45).
+
+### Avvik fra spesifikasjonen
+
+1. **Hjelpen (AK9, spørsmål 11):** setningen står som egen tekst,
+   `omsetningsnivaa_folg`, rett etter `foelg_en_aksje` i vinduet, ikke i
+   `foelg_en_aksje`, fordi den teksten alt har tre setninger, som er taket
+   (8.0c). Ordlyden er forslaget ordrett.
+2. **Demoen (AK11, spørsmål 7):** med en måling har Forbruk en ferdig liste i
+   demoen, så demoen har ferdige lister for alle de 13 bransjene, ikke tolv.
+   Det var ikke forutsett i spørsmål 7. `docs/hjelp.md` og to tester i 8.22
+   er rettet, og bildene av Min liste får en knapp til når de tas søndag.
+3. **Ordlista (spørsmål 16):** ordene står med «om nivåene», og vakten
+   sjekker dem bare i setninger med «MNOK» eller «nivå» (se punkt 7 under
+   «Lagt oppå main etter 8.42»). Uten det ville «høy», «lav» og «sikker»
+   stoppet tekster om andre ting.
+4. **Steg 28, ikke 27 (AK10):** 8.39 flyttet stegene ett nummer, så filteret
+   står i steg 28 og «ikke målt ennå» i steg 29. Ingen endring i omvisningen.
+5. **Tankestrek:** knappen heter «10–32 MNOK (kan følges)» med tankestrek som
+   i forslaget og i «A–Å». Svaret kl. 12:15 er skrevet med bindestrek
+   («10-32 MNOK»).
+6. **`docs/skjermene.md`** har ikke fått delen «### 8.43 Tre nivåer for
+   omsetning», fordi bildene ikke er tatt (se AK13).
+7. **`docs/kvalitetssikring.md`** får radene når storyen er done.
+
+## Til gruppen før flettingen
+
+Alle nye eller endrede tekster i appen, ordrett. Linjenumrene gjelder
+`5b5aca88`.
+
+| Tekst | Fil og linje | Hvem |
+|---|---|---|
+| «Over 32 MNOK» (uendret) | `src/ferdige_lister.py` 398 | fra før |
+| «10–32 MNOK (kan følges)» | `src/ferdige_lister.py` 399 | gruppens (spørsmål 1 og 3; tankestrek, se avvik 5) |
+| «Under 10 MNOK (kan følges)» | `src/ferdige_lister.py` 400 | gruppens (spørsmål 1 og 3) |
+| «Nivåene under 32 MNOK sier bare hvor mye aksjen omsettes. Grensene i sjekkene er ikke prøvd ut på dem.» (etter linja fra før) | `src/valg.py` 130 | gruppens (spørsmål 4) |
+| «Nivåene under sier bare hvor mye aksjen omsettes.» (hjelpen bak «?») | `src/hjelpetekster.py` 981 | gruppens (spørsmål 11), som egen tekst (avvik 1) |
+| «Ingen av aksjene er målt mellom 10 og 32 MNOK, så ingen står under «10–32 MNOK (kan følges)».» | `src/app.py` 3405 | forslag (AK3) |
+| «Ingen av aksjene er målt under 10 MNOK, så ingen står under «Under 10 MNOK (kan følges)».» | `src/app.py` 3407 | forslag (AK3), som grunnen fra før |
+| «Ingen av aksjene er målt over 32 MNOK, så ingen står under «Over 32 MNOK».» (uendret) | `src/app.py` 3403 | fra før |
+| Vikvåg Forbruk: «ca. 4,0 MNOK» i demoen | `src/demo.py` 212 | gruppens (spørsmål 7) |
+| `docs/hjelp.md` 246: knappene, «en aksje på 10 MNOK står i «10–32 MNOK», og nivåene endrer ikke merket «Utenfor målingen»», og linja under «Målt omsetning» | `docs/hjelp.md` 246 | egne, etter gruppens tekster |
+| `docs/hjelp.md` 250: «ferdige lister for alle de 13 bransjene» | `docs/hjelp.md` 250 | egen (avvik 2) |
+| Raden for nivåene i ordlista | `docs/ordlista.md` 45 | forslaget i spørsmål 16, med «om nivåene» (avvik 3) |
+
+Grensene vises som hele MNOK med `tall(…, 'heltall')` (spørsmål 8), og nivået
+regnes av den uavrundede medianen (spørsmål 9). `?omsetning=under` fra en
+gammel adresse gir «Alle» (spørsmål 6).
