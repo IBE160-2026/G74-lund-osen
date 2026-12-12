@@ -2,7 +2,7 @@
 title: 'Story 8.44: Funnene i den ekte versjonen 11.12'
 type: 'feature'
 created: '2026-12-11'
-updated: '2026-12-12T13:48'
+updated: '2026-12-12T13:50'
 status: 'draft'
 route: 'dispatch'
 baseline_commit: '749c8778'
@@ -1265,6 +1265,35 @@ regelen 08.12 kl. 21:43. Ingen er høye.
     dagen.» står som den er. AK36 blir en test som låser at forklaringen og
     regelen som tegner streken stemmer, og at antallet i linja over er likt
     antallet streker, i demoen og den ekte versjonen. AK37 som før.
+
+27. **De korte linjene i steg 15 og 16 (middels; AK38, beskjeden kl. 13:50).**
+    Hver linje skal få plass på én linje i den smale boksen. Det som tas ut,
+    skal stå i «Mer om grafen» (`src/templates/aksje.html` 364–428). Gammel
+    tekst er fra `src/omvisning.py` 805–866. 50 og 20 er tallene fra
+    `Parametre`, slik de er i dag.
+
+    | Steg og merke | Nå | Forslag | Det som tas ut, står i «Mer om grafen»? |
+    |---|---|---|---|
+    | 15, kurs | «kursen» | «Kursen» | ingenting tas ut |
+    | 15, indeks | «hovedindeksen» | «Hovedindeksen» | ingenting tas ut |
+    | 15, T | «Trend: snittet de siste 50 børsdagene. Kursen langt over eller under gir utslag» | «Trend: snittet de siste 50 børsdagene» | ja: «Kurs langt over eller under gir utslag.» |
+    | 15, B | «Bevegelse: lyst bånd, vanlig sving. Kursen utenfor båndet gir utslag» | «Bevegelse: lyst bånd, vanlig sving» | ja: «Kurs utenfor båndet gir utslag.» |
+    | 15, I | «Interesse: gul strek i volumet. Søyle over streken gir utslag» | «Interesse: gul strek i volumet» | ja: «En søyle over streken gir utslag.» |
+    | 15, mørk strek | «Mørk strek: vanlig volum de 20 børsdagene før» | som nå | ingenting tas ut |
+    | 16, positiv | «positiv: en dag som skilte seg ut, 2 eller 3 av 3» | «Positiv: 2 eller 3 av 3» | ja: «Dagene med signalstyrke 2 eller mer:» |
+    | 16, negativ | «negativ» | «Negativ» | ingenting tas ut |
+    | 16, blandet | «blandet» | «Blandet» | ingenting tas ut |
+    | 16, 3 av 3 | «3 av 3: alle tre slo ut» | som nå | **nei**: «Mer om grafen» har ingen rad for den store prikken. Forslag: raden «3 av 3: alle tre slo ut» legges til der, når grafen har en slik dag |
+    | 16, i ettertid | (ingen rad) | «Regnet i ettertid» (ny, når grafen har en slik dag) | står alt som «Regnet i ettertid · N av M dager» |
+    | 16, justeringsdag | «justeringsdag: kursen er justert den dagen» | «Justeringsdag: kursen er justert» | ingenting nytt tas ut |
+    | 16, grått | «Før musa over grafen for å se tallene hver dag.» | som nå | ingenting tas ut |
+
+    Når terskelen er 3, blir «Positiv: 2 eller 3 av 3» til «Positiv: 3 av 3»,
+    som i dag (ECH6 i 8.39). Beskjeden kl. 13:45 nevner ikke «3 av 3» for steg
+    16, men grafen tegner den store prikken (`aksje.html` 289, klassen
+    `alle`). *Forslag:* raden står, og «Mer om grafen» får den. *Alternativ:*
+    raden tas ut av steg 16, og står bare i «Mer om grafen». Testen fra AK38
+    utvides: ingen linje i boksen brytes ved 1280 og 1920 px.
 
 ## Det som ikke er slått opp
 
