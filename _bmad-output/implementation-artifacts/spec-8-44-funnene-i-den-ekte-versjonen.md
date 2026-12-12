@@ -2,7 +2,7 @@
 title: 'Story 8.44: Funnene i den ekte versjonen 11.12'
 type: 'feature'
 created: '2026-12-11'
-updated: '2026-12-11T21:18'
+updated: '2026-12-12T13:08'
 status: 'draft'
 route: 'dispatch'
 baseline_commit: '749c8778'
@@ -777,6 +777,21 @@ spesifikasjonens, og alle nye tekster står i «Til gruppen før flettingen».
   *Rader som flytter seg* fordi lista sorteres på nytt, står som før. Testen
   måler også om raden er i vinduet etter trykket, og spesifikasjonen sier fra
   der den ikke er det (spørsmål 24).
+- **AK36 Den gule streken i kalenderen (beskjeden kl. 13:08, steg 1).**
+  Kalenderen tegner gul strek i kanten bare ved 3 av 3: klassen `alle` settes
+  når `dag.vurdering.styrke == antall_sjekker` (`src/templates/aksje.html`
+  587), og streken er `li.dag.alle` i `src/static/stil.css` 958. Forklaringen
+  «Gul strek i kanten: 3 av 3 den dagen.» (aksje.html 548) stemmer med den.
+  «Gul strek» med «2 av 3 eller 3 av 3» i «Slik leser du signalet»
+  (`src/templates/index.html` 301) gjelder radene i tabellen på oversikten.
+  Det som bygges, avhenger av svaret på spørsmål 26. Testen feiler først og
+  ser at forklaringen under kalenderen stemmer med regelen som tegner streken,
+  i demoen og i den ekte versjonen (en testbase).
+- **AK37 «av dem i ettertid» (beskjeden kl. 13:08, steg 2).** Linja over
+  kalenderen, «3 ganger siden 13.03, sist 09.10, 1 i ettertid.», blir
+  «…, 1 av dem i ettertid.», og flertall likt: «2 av dem i ettertid». Teksten
+  står i `aksje.html` 539 (`{{ alle_sjekkene.ettertid }} i ettertid`). Med en
+  test som feiler først. Teksten vises gruppen før flettingen.
 
 ## Tekstene som endres
 
@@ -1213,6 +1228,15 @@ regelen 08.12 kl. 21:43. Ingen er høye.
 25. **«Lagre og følg med» på aksjesiden (lav; AK35).** Aksjesiden har ingen
     stjerne. *Forslag:* knappen i notatet lander som i dag, fordi den lagrer
     notatet og ikke er en stjerne. *Alternativ:* den lar også siden stå.
+26. **Den gule streken i kalenderen (middels; AK36).** Kalenderen på
+    aksjesiden har gul strek bare ved 3 av 3, og forklaringen sier det. På
+    oversikten betyr gul strek 2 av 3 eller 3 av 3. Linja over kalenderen
+    teller dagene med 3 av 3, så streken og tallet stemmer i dag.
+    *Forslag:* kalenderen beholder streken ved 3 av 3, og forklaringen blir
+    stående, så tallet i linja og strekene i kalenderen fortsatt er det samme.
+    *Alternativt:* kalenderen tegner streken også ved 2 av 3, og forklaringen
+    blir «Gul strek i kanten: 2 av 3 eller 3 av 3 den dagen.». Da teller linja
+    over kalenderen færre dager enn strekene viser.
 
 ## Det som ikke er slått opp
 
