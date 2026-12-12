@@ -377,3 +377,73 @@ def test_ak24_alle_og_min_liste_ikke_stoerre_enn_paa_siden(versjon, tmp_path, si
         for kopi, siden in zip(s["kopiene"], s["sidens"], strict=True):
             assert kopi[1] - kopi[0] <= siden[1] - siden[0] + SLINGRE, (s["nr"], "høyere", kopi, siden)
             assert kopi[3] - kopi[2] <= siden[3] - siden[2] + SLINGRE, (s["nr"], "bredere", kopi, siden)
+
+
+# --- AK43 -------------------------------------------------------------------
+
+FEM_STEG = {18, 19, 20, 28, 29}
+
+
+@pytest.mark.parametrize("bredde", [1280, 1920])
+def test_ak43_knappene_paa_samme_sted_i_alle_steg(versjon, tmp_path, bredde):
+    """Ville feilet hvis «Lukk», «Tilbake» eller «Neste» sto et annet sted i
+    ett steg enn i de andre, som «Lukk» i den smalere boksen i steg 18 før
+    8.44 (AK43 c). Et steg med boksen øverst (boks="oeverst") er ikke med,
+    som i test_omvisningen_8_37c_nettleser; etter AK38 har ingen steg det."""
+    plassene = {"lukk": set(), "tilbake": set(), "neste": set()}
+    for side in SIDENE:
+        navn, k = versjon
+        for s in _maal(k, tmp_path, navn, side, bredde) or []:
+            if s["oeverst"]:
+                continue
+            for knapp, r in s["knapper"].items():
+                if r is None:
+                    continue
+                # Fra høyre og nederste kant i vinduet, så siden ikke teller med.
+                b = HOEYDENE[bredde]
+                plassene[knapp].add((s["nr"], round(bredde - r[2]), round(bredde - r[3]), round(b - r[1])))
+    for knapp, steg in plassene.items():
+        assert steg, knapp
+        ulike = {(v, h, n) for _, v, h, n in steg}
+        assert len(ulike) == 1, (knapp, sorted(steg))
+
+
+@pytest.mark.parametrize("bredde", BREDDENE)
+@pytest.mark.parametrize("side", SIDENE)
+def test_ak43_strek_over_fotnoten(versjon, tmp_path, side, bredde):
+    """Ville feilet hvis en grå fotnote sto uten en tynn strek over (AK43 b)."""
+    feil = []
+    for s in _stegene(versjon, tmp_path, side, bredde):
+        for bredden in s["graa"]:
+            if not 0.5 <= bredden <= 1.5:
+                feil.append((s["nr"], bredden))
+    assert feil == []
+
+
+@pytest.mark.parametrize("bredde", [1280, 1920])
+@pytest.mark.parametrize("side", ["aksje", "investorside", "folg"])
+def test_ak43_radene_brytes_ikke_mer_enn_paa_main(versjon, tmp_path, side, bredde):
+    """Ville feilet hvis en rad i steg 18, 19, 20, 28 eller 29 fikk flere
+    linjer med den faste kolonnen enn med kolonnen fra main, der den var så
+    bred som merket i raden (AK43)."""
+    feil = []
+    sett = set()
+    for s in _stegene(versjon, tmp_path, side, bredde):
+        if s["nr"] not in FEM_STEG:
+            continue
+        sett.add(s["nr"])
+        for r in s["radene"]:
+            if r["linjer"] > r["paaMain"]:
+                feil.append((s["nr"], r["tekst"], r["linjer"], r["paaMain"]))
+    assert sett, "ingen av de fem stegene på siden"
+    assert feil == []
+
+
+@pytest.mark.parametrize("bredde", [1280, 1920])
+def test_ak43_steg_19_har_lenken_i_kolonnen(versjon, tmp_path, bredde):
+    """Ville feilet hvis lenken til investorsiden i steg 19 sto i linja med
+    teksten i stedet for i kolonnen til venstre (AK43 a)."""
+    s = next((s for s in _stegene(versjon, tmp_path, "aksje", bredde) if s["nr"] == 19), None)
+    if s is None:
+        pytest.skip("steg 19 vises ikke for eksempelet")
+    assert len(s["radene"]) == 1 and s["radene"][0]["tekst"].startswith("selskapets egne sider"), s["radene"]

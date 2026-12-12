@@ -1762,6 +1762,9 @@ header.stripe button.sideknapp[hidden] { display: none; }
 .omvisning-innhold { overflow-y: auto; min-height: 0; }
 .omvisning-innhold p { margin: 0 0 8px; }
 .omvisning-graa { color: var(--dempet); font-size: 13px; }
+/* Story 8.44 (AK43 b, svaret 12.12 kl. 16:30): en tynn strek over den grå
+   fotnoten, over den første når to står etter hverandre. */
+.omvisning-innhold > .omvisning-graa:not(.omvisning-graa + .omvisning-graa) { border-top: 1px solid var(--strek); padding-top: 6px; }
 .omvisning-rader, .omvisning-kortene { list-style: none; margin: 0 0 8px; padding: 0; }
 /* Story 8.44 (AK24, funnene 11.12 kl. 19:00, spørsmål 17): kolonnen med merkene
    har én bredde i hvert steg, regnet av skriptet (--merkekolonne på innholdet),
@@ -1886,7 +1889,10 @@ header.stripe button.sideknapp[hidden] { display: none; }
                             background: var(--hvit); color: var(--blekk); cursor: pointer; }
 .omvisning-knapper button[hidden] { display: none; }
 .omvisning-knapper .omvisning-neste { background: var(--fyll); border-color: var(--fyll); color: var(--hvit); }
-.omvisning-knapper .omvisning-lukk { margin-right: auto; }
+/* Story 8.44 (AK43 c, svaret 12.12 kl. 16:30): «Lukk» står sammen med de to
+   andre knappene til høyre, og «Neste» og «Ferdig» er like brede, så alle tre
+   står på samme sted i alle steg, også i den smale boksen. */
+.omvisning-knapper .omvisning-neste { min-width: 84px; }
 .omvisning-knapper button:disabled { opacity: 0.5; cursor: default; }
 .omvisning-ring { position: absolute; z-index: 40; pointer-events: none; box-sizing: border-box; border: 3px solid var(--oransje);
                   border-radius: 10px; }

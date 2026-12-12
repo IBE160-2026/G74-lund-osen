@@ -953,11 +953,10 @@ def _innhold(
                 avsnitt(
                     "Signalet bygger bare på kurs og volum. Nyheter, rapporter og planer finner du hos selskapet selv."
                 ),
-                # Svaret på S9: lenken er en kopi fra siden, i linja med teksten, så
-                # boksen ikke blir høyere enn plassen under ringen (steg 19).
-                Markup('<p class="omvisning-avsnitt omvisning-lenkelinje">{} {}</p>').format(
-                    lenke, "selskapets egne sider med årsrapporter, kvartalstall og presentasjoner"
-                ),
+                # Svaret på S9: lenken er en kopi fra siden. Story 8.44 (AK43 a,
+                # svaret 12.12 kl. 16:30): den står i kolonnen til venstre, som
+                # merkene i de andre stegene, og ikke i linja med teksten.
+                rader(rad(lenke, "selskapets egne sider med årsrapporter, kvartalstall og presentasjoner")),
                 graatt(graa),
             ]
         )
