@@ -2,7 +2,7 @@
 title: 'Story 8.44: Funnene i den ekte versjonen 11.12'
 type: 'feature'
 created: '2026-12-11'
-updated: 2026-12-12T19:20
+updated: 2026-12-12T19:38
 status: 'draft'
 route: 'dispatch'
 baseline_commit: '749c8778'
@@ -963,10 +963,12 @@ spesifikasjonens, og alle nye tekster står i «Til gruppen før flettingen».
 - **AK47 Hjelpetekstene etter rådets lesing (gruppens svar 12.12 kl. 19:15).**
   - Steg 1, nivåene (dekker også steg 2 i AK46): `dine_egne_aksjer`,
     `foelg_en_aksje` og `ikke_maalt_folg` sa bare «Under 32 MNOK … «Utenfor
-    målingen»». De sier nå det «Følg en aksje» viser etter 8.43. Navnene på
-    nivåene leses fra `ferdige_lister.omsetningsfilter()`, så de er de samme
-    som på siden, og tallene kommer fra `GRENSE_MNOK`, `NIVAAGRENSE_MNOK` og
-    `hel_mnok()`. `dine_egne_aksjer` står på oversikten, der nivåene ikke
+    målingen»». De sier nå det «Følg en aksje» viser etter 8.43. «Ikke målt
+    ennå» leses fra `ferdige_lister.omsetningsfilter()`, og tallene kommer fra
+    `nivaagrensene()`, altså `GRENSE_MNOK`, `NIVAAGRENSE_MNOK` og
+    `hel_mnok()`. Nivåene står uten «(kan følges)», som i `docs/hjelp.md`,
+    fordi `foelg_en_aksje` og `omsetningsnivaa_folg` til sammen skal ha høyst
+    50 ord (8.43, spørsmål 11). Med «(kan følges)» ble det 53. `dine_egne_aksjer` står på oversikten, der nivåene ikke
     vises. Den har alt tre setninger og 48 ord, så en ny tekst,
     `ikke_maalt_egne`, sier i samme vindu at en aksje som ikke er målt ennå,
     også merkes, som `egne_utenfor` gjør. `docs/hjelp.md` sier det samme.
@@ -985,8 +987,9 @@ spesifikasjonens, og alle nye tekster står i «Til gruppen før flettingen».
       eller lagrer nøkkelen på siden». Slått opp: webserveren leser ikke
       `EODHD_API_KEY` (`app.py`, AD-10), ingen mal har et felt for den, og
       statusen i steg 2 regnes av siste henting (`valg.siste_henting`).
-  - Steg 3, lange innledninger: ikke bygget. Spørsmålene S1–S6 står i «Til
-    gruppen før flettingen», med gammel og ny tekst, så gruppen velger.
+  - Steg 3, lange innledninger: spørsmålene S1–S6 står i «Til gruppen før
+    flettingen», med gammel og ny tekst. *Besvart 12.12 kl. 19:25:* S1–S5
+    er bygget med ordene gruppen valgte, og S6 står.
   - Testene for steg 1 og 2 feiler først. Gammel og ny tekst står i «Til
     gruppen før flettingen».
 
@@ -1612,12 +1615,92 @@ framover (NFR-06), og ordene er ordlistas.
     snittet for aksjene i bransjen som har kurs.»
   - Tas ut: «og de teller like mye», som står ordrett i `docs/hjelp.md` under
     Børsometer.
+- *Svar 12.12 kl. 19:25 (gruppen, rådet anbefalte alle):* S1 ny tekst, og
+  setningen om prikken står i `docs/hjelp.md`. S2: «Sammenlign siste
+  børsdag med: øverst i hver rad står siste børsdag. Velger du en periode
+  eller en dag, står en linje under med sluttkursen den dagen, endringen
+  derfra til siste børsdag og signalet som er lagret. 3 av 3 gjelder siste
+  børsdag.» S3: «Trykk på et navn for å se sjekkene, tallene bak og
+  kursgrafen. «Selskap» sorterer A til Å, og et nytt trykk Å til A. Stjernen
+  legger aksjen i Min liste, og et nytt trykk tar den ut.» S4: «Periodene:
+  den første knappen viser siste børsdag, og de andre endringen fra første
+  kurs i perioden til siste børsdag. En dag du velger i datofeltet, vises med
+  en gang, med signalet som er lagret for den. Søylene følger valget.» S5 ny
+  tekst, med «, og de teller like mye» på slutten. S6 står som før. Bygget
+  med en test for ordlyden (`TestAK47Steg3Innledningene`).
 - **S6 Disse foreslås stående**, fordi de sier noe viktig: `signalet_forklart`
   (50 ord, hva KI-teksten fikk og merket «Laget av KI»),
   `boersdagen_kort_fortalt` (50 ord, det samme for oversikten), `historikken`
   (52 ord, kortet alt i AK33), `soeylene` (43 ord, fargene og indekslinja) og
   `kallene_lista` (42 ord, hvor kallene går). `dine_egne_aksjer` og
   `foelg_en_aksje` endres i steg 1.
+
+### Tekstene fra AK44–AK48 (tilleggene 12.12 kl. 17:55–19:25)
+
+Merket står ved hver: **gruppens** (ordene fra svaret), **forslag** (våre ord,
+til gruppen) eller **egne** (bare ordene i koden, uten nytt innhold).
+Linjene er på grenen etter AK48.
+
+- **AK44, gruppens innhold, våre ord (forslag):**
+  - `README.md` 15. Gammel: «Første gang åpner omvisningen seg selv, og du
+    finner den igjen under «Omvisning» øverst.» Ny: «De tre første gangene
+    åpner omvisningen seg selv, til du lukker den, og du finner den igjen
+    under «Omvisning» øverst.»
+  - `README.md` 114. Gammel: «… og starter av seg selv første gang». Ny:
+    «… og starter av seg selv de tre første gangene, til du lukker den».
+  - `docs/hjelp.md` 222. Gammel: «Første gang oversikten åpnes i
+    nettleseren, starter omvisningen av seg selv, og at den har gjort det,
+    huskes i nettleseren, ikke i appen; …» Ny: «De tre første gangene
+    oversikten åpnes i nettleseren, starter omvisningen av seg selv, til du
+    lukker den eller går til siste steg. Demoen og den ekte versjonen teller
+    hver for seg. Det huskes i nettleseren, ikke i appen; …»
+- **AK45, gruppens:** `src/templates/_egne.html` 70, bare i demoen: «✓
+  Slik kommer du i gang i den ekte versjonen. Demoen trenger ingen nøkkel.»
+  Gammel, i kort 2 (`_egne.html` 95 på main): «✓ Demoen trenger ingen
+  nøkkel.», som er tatt bort.
+- **AK46, gruppens:** `src/hjelpetekster.py` 1064 (`ny_paa_boersen_folg`):
+  «En aksje som er ny på børsen, får signal først når den har 51 børsdager
+  med kurser. En aksje som tas av børsen, får ingen nye kurser og blir
+  stående med siste dag.» Den samme setningen står i `docs/hjelp.md` under
+  «Følg en aksje».
+- **AK47 steg 1 (forslag, med navnene fra siden):**
+  - `foelg_en_aksje` (1016). Gammel: «Under 32 MNOK om dagen merkes
+    «Utenfor målingen».» Ny: «Aksjene i «10–32 MNOK» og «Under 10 MNOK» merkes
+    «Utenfor målingen».» Uten «(kan følges)», så grensen på 50 ord fra 8.43
+    holder.
+  - `ikke_maalt_folg` (1046). Gammel: «En aksje som ikke er målt ennå, merkes
+    «Utenfor målingen» når den følges.» Ny: «En aksje i «Ikke målt ennå»
+    merkes «Utenfor målingen» når den følges, til omsetningen er målt.»
+  - `ikke_maalt_egne` (992), ny i vinduet ved «Dine egne aksjer»: «En aksje
+    som ikke er målt ennå, merkes også «Utenfor målingen», til omsetningen
+    er målt.» `dine_egne_aksjer` står som før, fordi den har 48 ord og
+    grensen er 50.
+  - `docs/hjelp.md`: «Hjelpen bak «?» sier også «Nivåene under 32 MNOK sier
+    bare hvor mye aksjen omsettes.» og «Aksjene i «10–32 MNOK» og «Under 10
+    MNOK» merkes «Utenfor målingen».»»
+- **AK47 steg 2 (gruppens):**
+  - `hovedindeksnavnet` (i begge): «OSEBX er hovedindeksen på Oslo Børs.»
+    `hovedindeksnavnet_demo` (444), bare i demoen: «I demoen heter den
+    oppdiktede indeksen DEMIX.» Før sto begge setningene i én tekst i begge
+    versjonene.
+  - `neste_henting`: «Demoen henter ikke.» er tatt ut og står i
+    `neste_henting_demo` (588), bare i demoen.
+  - `boerslista` (1088). Gammel: «Nye aksjer kommer med når lista leses på
+    nytt.» Ny: «Lista leses ikke på nytt av seg selv, så nyere aksjer er ikke
+    med.»
+  - `bytt_noekkel_docker` (948). Gammel: «… fordi den aldri rører den.» Ny:
+    «… fordi appen aldri viser eller lagrer nøkkelen på siden.»
+- **AK47 steg 3 (gruppens, svaret kl. 19:25):** S1–S5 over, med setningen
+  om prikken i `docs/hjelp.md`: «På aksjesiden er «Målt mot» tallet sjekken
+  ble avgjort av, med prikken mot feltet der sjekken gir 0.» (forslag).
+- **AK48 (gruppens):** `src/templates/folg.html` 70–73. Gammel: «Med denne
+  bruker neste henting 17, og 3 er igjen til nye forsøk.» Ny: «… og 3 er
+  igjen til nye forsøk og til å måle omsetningen for andre aksjer.» Med 1:
+  «… og 1 er igjen til et nytt forsøk og til å måle omsetningen for andre
+  aksjer.» Med 0: «Med denne bruker neste henting 20.»
+- **AK33, egne:** `historikken`: «fra kursene» er tatt ut av ««i ettertid»
+  er regnet senere fra kursene», så hjelpen har høyst 50 ord også med
+  ordene i merket «3 av 3», som testen fra 8.26 teller.
 
 ## Det som ikke er slått opp
 
