@@ -2,8 +2,8 @@
 title: 'Story 8.42: Dag for dag, U144 og ordlista'
 type: 'feature'
 created: '2026-12-10'
-updated: 2026-12-12T04:05
-status: 'draft'
+updated: '2026-12-12T11:31'
+status: 'done'
 route: 'dispatch'
 baseline_commit: '27694608'
 context:
@@ -1881,3 +1881,5 @@ spørsmål 38–42). Linjene er på grenen etter T5.
   punkt 8: spesifikasjonen er ikke skrevet ennå.
 - **Appen er ikke kjørt,** og ingen tester er kjørt (del 1: uten pytest).
   Antall ord i de nye hjelpetekstene er ikke telt.
+
+*Ferdig 2026-12-12:* flettet i `73181944` (#215) etter gruppens svar kl. 11:15, låst til head-en `eb53b2d3`, med CI grønn i alle fire jobbene (run 48962301899). Avvikene står som bygget. Radene står i `docs/kvalitetssikring.md`.
