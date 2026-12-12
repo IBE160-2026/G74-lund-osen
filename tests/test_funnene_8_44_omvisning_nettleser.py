@@ -677,3 +677,40 @@ def test_ak40_teksten_under_slagordet_er_synlig(klient, tmp_path, symbol, bredde
         )
         assert not under, (v, "under boksen", d, boks)
     assert r["dekket"] == [], r["dekket"]
+
+
+# --- AK41: ringen i steg 9 tar med Min liste --------------------------------------
+
+STEG_9 = r"""
+await visPaaNytt(INDEKSEN, ADRESSEN);
+const el = (v) => { const e = document.querySelector(v); return e ? R(e) : null; };
+ferdig({store: Array.from(document.querySelectorAll(".omvisning-ring.stor")).map(R),
+        ml: el("#boersdagen-kort-fortalt .min-liste-linje"), oppsett: el("#boersdagen-kort-fortalt .ki-oppsett"),
+        boks: R(document.querySelector(".omvisning"))});
+"""
+
+
+@pytest.mark.parametrize(("bredde", "hoeyde"), [(1366, 768), (1920, 1080)])
+def test_ak41_ringen_i_steg_9_tar_med_min_liste(versjon, tmp_path, bredde, hoeyde):
+    """Ville feilet hvis ringen i steg 9 bare tok KI-oppsettet, ikke linja om
+    Min liste med radene og «Skrevet av appen.» (beskjeden kl. 16:18, AK41).
+    Som ECH12: ringen går under boksen bare når den er høyere enn plassen
+    over boksen."""
+    navn, k = versjon
+    html = k.get("/").data.decode("utf-8")
+    if navn == "demo":
+        assert "min-liste-linje" in html, "demoen har ingen linje om Min liste"
+    if "min-liste-linje" not in html or "ki-oppsett" not in html:
+        pytest.skip("ingen linje om Min liste med oppsettet")
+    r = _ett_steg(k, tmp_path, "/", 9, bredde, hoeyde, STEG_9)
+    assert len(r["store"]) == 1, r
+    ring = r["store"][0]
+
+    def inni(a, b):
+        return a[0] >= b[0] - 0.5 and a[1] <= b[1] + 0.5 and a[2] >= b[2] - 0.5 and a[3] <= b[3] + 0.5
+
+    assert inni(r["ml"], ring), ("Min liste utenfor ringen", r["ml"], ring)
+    assert inni(r["oppsett"], ring), ("oppsettet utenfor ringen", r["oppsett"], ring)
+    boks = r["boks"]
+    overlapp = ring[2] < boks[3] and ring[3] > boks[2] and ring[0] < boks[1] and ring[1] > boks[0]
+    assert not overlapp or ring[1] - ring[0] > boks[0], (ring, boks)

@@ -1373,7 +1373,13 @@ def _alle_stegene(eksempel: Eksempel | None) -> list[dict]:
             "Dagen med ord, av KI",
             # Gjennomgangen av 8.38 (ECH12): med KI-oppsettet ringes bare det, fordi
             # hele delen er høyere enn plassen over boksen; uten oppsett hele delen.
-            anker=["#boersdagen-kort-fortalt:not(:has(.ki-oppsett))", "#boersdagen-kort-fortalt .ki-oppsett"],
+            # Story 8.44 (AK41, beskjeden 12.12 kl. 16:18): ringen tar også med
+            # linja om Min liste med radene og «Skrevet av appen.».
+            anker=[
+                "#boersdagen-kort-fortalt:not(:has(.ki-oppsett))",
+                "#boersdagen-kort-fortalt .ki-oppsett",
+                "#boersdagen-kort-fortalt .min-liste-linje",
+            ],
             adresse=ADRESSE_OVERSIKT,
         ),
         # Story 8.44 (AK39): den smale boksen (420 px) på samme sted, nede til høyre.

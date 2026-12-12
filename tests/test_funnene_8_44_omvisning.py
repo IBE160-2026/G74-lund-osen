@@ -156,6 +156,16 @@ def test_ak39_de_andre_kortene_er_som_foer():
         assert "omvisning-kortene" in _steget(nr), nr
 
 
+# --- AK41: ringen i steg 9 tar med Min liste ----------------------------------
+
+
+def test_ak41_steg_9_ringer_min_liste():
+    """Ville feilet hvis ringen i steg 9 bare tok KI-oppsettet og ikke linja
+    om Min liste med radene og «Skrevet av appen.» (AK41)."""
+    stegene = {s["nr"]: s for s in omvisning.omvisningen(demo=True)}
+    assert "#boersdagen-kort-fortalt .min-liste-linje" in stegene[9]["anker"]
+
+
 # --- AK43: steg 19 med lenken i kolonnen ---------------------------------------
 
 
