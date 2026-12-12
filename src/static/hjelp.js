@@ -761,6 +761,46 @@ if (typeof module === "object" && module.exports) {
   // element, og rader som bare står når elementet finnes.
   // Gjennomgangen av PR 2 (BL9, ECH6): en velger nettleseren ikke kan
   // (som :has i en eldre nettleser), gir ingen treff i stedet for en feil.
+  // Story 8.44 (AK24, funnene 11.12 kl. 19:00, spørsmål 17): kolonnen med
+  // merkene har én bredde i steget, så alle forklaringene starter på samme x.
+  // AK43 (svaret 12.12 kl. 16:30): ingen forklaring får flere linjer enn med
+  // kolonnen så bred som sitt eget merke, som før. Bredden er derfor den
+  // største av merkebreddene i steget der det holder. Et merke som er bredere
+  // enn kolonnen, står på en linje for seg, og forklaringen under det i
+  // kolonnen til høyre (omvisning-rad-bred).
+  function linjene(el) {
+    const topper = [];
+    const gaa = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    for (let n = gaa.nextNode(); n; n = gaa.nextNode()) {
+      if (!n.data.trim() || n.parentElement.closest(".omvisning-klon")) continue;
+      const omr = document.createRange();
+      omr.selectNodeContents(n);
+      for (const b of omr.getClientRects()) {
+        const midt = (b.top + b.bottom) / 2;
+        if (b.width > 1 && b.height > 1 && !topper.some((y) => Math.abs(y - midt) < 6)) topper.push(midt);
+      }
+    }
+    return topper.length;
+  }
+  function merkekolonne(innhold) {
+    if (!innhold) return;
+    innhold.style.removeProperty("--merkekolonne");
+    for (const li of innhold.querySelectorAll(".omvisning-rad-bred")) li.classList.remove("omvisning-rad-bred");
+    const rader = Array.from(innhold.querySelectorAll(".omvisning-rad")).filter((li) => li.getClientRects().length > 0);
+    if (rader.length < 2) return;
+    const merker = rader.map((li) => li.querySelector(":scope > .merket"));
+    const forklaringer = rader.map((li) => li.querySelector(":scope > .forklaring"));
+    if (merker.some((m) => !m) || forklaringer.some((f) => !f)) return;
+    const egne = merker.map((m) => m.getBoundingClientRect().width);
+    const foer = forklaringer.map(linjene);
+    const kandidater = [...new Set(egne.map(Math.ceil))].sort((a, b) => b - a);
+    for (const b of kandidater) {
+      innhold.style.setProperty("--merkekolonne", b + "px");
+      rader.forEach((li, i) => li.classList.toggle("omvisning-rad-bred", egne[i] > b + 0.5));
+      if (forklaringer.every((f, i) => linjene(f) <= foer[i])) return;
+    }
+  }
+
   function finnEn(velger) {
     try {
       return document.querySelector(velger);
@@ -1060,6 +1100,7 @@ if (typeof module === "object" && module.exports) {
 
   function paaNytt() {
     if (naa < 0 || !boksen) return;
+    merkekolonne(boksen.querySelector(".omvisning-innhold"));
     document.body.style.paddingBottom = boksen.offsetHeight + 32 + "px";
     tegnRingene(steg[naa]);
   }
@@ -1168,6 +1209,7 @@ if (typeof module === "object" && module.exports) {
     lukk.hidden = lov.ferdig;
     knappene.append(lukk, tilbake, neste);
     boksen.append(teller, tittel, innhold, knappene);
+    merkekolonne(innhold);
     document.body.style.paddingBottom = boksen.offsetHeight + 32 + "px";
     if (s.handling === "hjelpen") aapneHjelpen();
     rull(s);

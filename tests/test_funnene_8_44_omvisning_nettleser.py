@@ -1,0 +1,379 @@
+"""Story 8.44: omvisningen målt i nettleseren (AK24, AK25, AK38–AK41, AK43).
+
+Som test_omvisningen_8_37c_nettleser.py: siden lages av Flasks testklient mot
+demobasen, eller en testbase uten demomerket (den ekte versjonen), i
+tmp_path (regel 22), og åpnes fra fila i Edge eller Chrome uten hode, uten
+server og uten noe fra nettet (AD-8). Omvisningen vises på hvert steg på
+siden etter tur, som en side fra hurtigbufferen (pageshow), og hvert steg
+måles. Finnes ingen nettleser, hoppes testene over lokalt; i CI feiler de.
+
+Målingene her er regnet fra stegets velgere og fra siden, ikke fra koden
+som tegner ringene og boksen.
+"""
+
+import json
+
+import pytest
+
+import omvisning
+from test_omvisningen_8_37c import dataene, demomal, ekte, ektemal, klient  # noqa: F401
+from test_omvisningen_8_37c_nettleser import _foer, _kjoer, pytestmark  # noqa: F401
+
+BREDDENE = [390, 1280, 1920]
+HOEYDENE = {390: 844, 1280: 800, 1366: 768, 1920: 1080}
+# Så mye to mål kan skille seg og fortsatt være like (avrunding i px).
+SLINGRE = 1.0
+# Sidene omvisningen går gjennom, og adressen hver har i appen.
+SIDENE = ["oversikt", "sortert", "aksje", "investorside", "boersometer", "min_liste", "folg", "innstillinger"]
+
+
+def _adresse(side: str, aksjen: str) -> str:
+    return {
+        "oversikt": "/",
+        "sortert": omvisning.ADRESSE_SORTERT,
+        "aksje": aksjen,
+        "investorside": f"/investorside/{aksjen.removeprefix('/aksje/')}",
+        "boersometer": "/boersometer",
+        "min_liste": "/min-liste?vis=alle",
+        "folg": "/folg",
+        "innstillinger": "/innstillinger",
+    }[side]
+
+
+def _stegene_her(html: str, side: str, adresse: str) -> list[int]:
+    """Indeksene til stegene som vises på siden med adressen."""
+    stegside = "oversikt" if side == "sortert" else side
+    ut = []
+    for i, s in enumerate(dataene(html)["steg"]):
+        if s["side"] != stegside or not s["html"]:
+            continue
+        if s["adresse"] and s["adresse"] != adresse:
+            continue
+        if not s["adresse"] and side == "sortert":
+            continue
+        ut.append(i)
+    return ut
+
+
+# Hjelperne målingen bygger på. R gir [top, bottom, left, right].
+HJELP = r"""
+const R = (el) => { const x = el.getBoundingClientRect(); return [x.top, x.bottom, x.left, x.right]; };
+const synligEl = (el) => el.getClientRects().length > 0 &&
+  el.checkVisibility({opacityProperty: true, visibilityProperty: true});
+// Linjene i en tekst: teksten utenfor kopiene fra siden, gruppert etter
+// hvor linja står.
+const linjer = (el) => {
+  const topper = [];
+  const gaa = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+  for (let n = gaa.nextNode(); n; n = gaa.nextNode()) {
+    if (!n.data.trim() || n.parentElement.closest(".omvisning-klon, .skjult")) continue;
+    const r = document.createRange();
+    r.selectNodeContents(n);
+    for (const k of r.getClientRects()) {
+      const midt = (k.top + k.bottom) / 2;
+      if (k.width > 1 && k.height > 1 && !topper.some((y) => Math.abs(y - midt) < 6)) topper.push(midt);
+    }
+  }
+  return topper.length;
+};
+const visPaaNytt = async (i, adresse) => {
+  sessionStorage.setItem("ose-omvisning", JSON.stringify({i, retning: 1, adresse}));
+  window.dispatchEvent(new PageTransitionEvent("pageshow", {persisted: true}));
+  await vent(150);
+};
+"""
+
+# AK25: ringene mot alt annet synlig på siden. For hver ring: rektangelet og
+# det indre uten kanten. Hindringene er tekstene (rektanglene til
+# tekstnodene) og det elementene tegner selv: hele elementet for en knapp, et
+# felt, et bilde, en SVG eller en bakgrunn som ikke er gjennomsiktig, og
+# kantene for seg. Det ringede og det inni er unntatt, og et element rundt
+# det ringede som tegner noe (et kort), må ha ringen helt innenfor kanten.
+RINGENE = r"""
+const ringede = (s) => {
+  const symbol = (sessionStorage.getItem("ose-omvisning-aksje") || "").replace("/aksje/", "");
+  const finn = (v0) => {
+    let v = v0.replace(/^1:/, "");
+    if (v.startsWith("strek:")) v = v.slice(6);
+    v = v.split("{symbol}").join(symbol);
+    let el = [];
+    try { el = Array.from(document.querySelectorAll(v)); } catch (e) { el = []; }
+    return el.filter((e) => e.getClientRects().length && !e.closest(".omvisning"));
+  };
+  const ut = [];
+  for (const v of [...(s.anker || []), ...(s.ringer || [])]) ut.push(...finn(v));
+  // Kolonnene: overskriften og cellene under (steg 7 og 8).
+  const kolonne = (th) => {
+    const t = th.closest("table");
+    if (!t) return [];
+    return [th, ...Array.from(t.querySelectorAll("tbody tr")).map((r) => r.cells[th.cellIndex]).filter(Boolean)];
+  };
+  for (const el of [...ut]) if (el.tagName === "TH" && s.kolonnerader) ut.push(...kolonne(el));
+  if (s.kolonne) for (const th of finn(s.kolonne)) ut.push(...kolonne(th));
+  // Steg 27: panelet når det er åpent.
+  const panelet = document.getElementById("notatpanel");
+  if (panelet && !panelet.hidden && s.handling === "panelet") ut.push(panelet);
+  // Synes et element ikke i boksen det ruller sidelengs i (G9), ringer steget
+  // boksen.
+  return ut.map((el) => {
+    for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
+      if (p.scrollWidth > p.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(p).overflowX)) {
+        const a = R(el), b = R(p);
+        return Math.min(a[3], b[3]) - Math.max(a[2], b[2]) > 0 ? el : p;
+      }
+    }
+    return el;
+  });
+};
+const gjennomsiktig = (c) => !c || c === "transparent" || /rgba\([^)]*,\s*0\)$/.test(c);
+const rulleboks = (el) => {
+  for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
+    if (p.scrollWidth > p.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(p).overflowX)) return R(p);
+  }
+  return null;
+};
+const klipp = (r, el) => {
+  let [t, b, l, h] = r;
+  t = Math.max(t, 0); b = Math.min(b, innerHeight); l = Math.max(l, 0); h = Math.min(h, document.documentElement.clientWidth);
+  const box = rulleboks(el);
+  if (box) { l = Math.max(l, box[2]); h = Math.min(h, box[3]); }
+  return b - t > 0 && h - l > 0 ? [t, b, l, h] : null;
+};
+const overlapp = (a, b) => Math.min(a[1], b[1]) - Math.max(a[0], b[0]) > 1 && Math.min(a[3], b[3]) - Math.max(a[2], b[2]) > 1;
+const inni = (a, b) => a[0] >= b[0] - 1 && a[1] <= b[1] + 1 && a[2] >= b[2] - 1 && a[3] <= b[3] + 1;
+const navnet = (el) => el.tagName.toLowerCase() + (el.id ? "#" + el.id : "") +
+  (typeof el.className === "string" && el.className ? "." + el.className.trim().split(/\s+/).join(".") : "");
+const hindringer = (ringet) => {
+  const ut = [];
+  const unntatt = (el) => ringet.some((r) => r === el || r.contains(el));
+  // Bare det som når inn over en ring, kan krysse den (Min liste med alle
+  // aksjene har for mange elementer til å se på alle innen tidsgrensen).
+  const ringene = Array.from(document.querySelectorAll(".omvisning-ring")).map(R);
+  const naer = (r) => ringene.some((x) => overlapp(x, r));
+  for (const el of document.body.querySelectorAll("*")) {
+    const r = R(el);
+    if (!naer(r)) continue;
+    if (el.closest(".omvisning, .omvisning-ring, script, style, template") || !synligEl(el)) continue;
+    if (el.closest("svg") && el.tagName.toLowerCase() !== "svg") continue;
+    if (unntatt(el)) continue;
+    const s = getComputedStyle(el);
+    const side = (b, st) => b > 0 && st !== "none";
+    const bt = side(parseFloat(s.borderTopWidth), s.borderTopStyle) ? parseFloat(s.borderTopWidth) : 0;
+    const bb = side(parseFloat(s.borderBottomWidth), s.borderBottomStyle) ? parseFloat(s.borderBottomWidth) : 0;
+    const bl = side(parseFloat(s.borderLeftWidth), s.borderLeftStyle) ? parseFloat(s.borderLeftWidth) : 0;
+    const br = side(parseFloat(s.borderRightWidth), s.borderRightStyle) ? parseFloat(s.borderRightWidth) : 0;
+    const bakgrunn = !gjennomsiktig(s.backgroundColor) || s.backgroundImage !== "none";
+    const fylt = bakgrunn || /^(button|input|select|textarea|img|svg|canvas|video)$/i.test(el.tagName);
+    const deler = [];
+    if (fylt) deler.push([r, navnet(el)]);
+    else {
+      if (bt) deler.push([[r[0], r[0] + bt, r[2], r[3]], navnet(el) + " (kant)"]);
+      if (bb) deler.push([[r[1] - bb, r[1], r[2], r[3]], navnet(el) + " (kant)"]);
+      if (bl) deler.push([[r[0], r[1], r[2], r[2] + bl], navnet(el) + " (kant)"]);
+      if (br) deler.push([[r[0], r[1], r[3] - br, r[3]], navnet(el) + " (kant)"]);
+    }
+    if (!deler.length) continue;
+    ut.push({el, r, indre: [r[0] + bt, r[1] - bb, r[2] + bl, r[3] - br], navn: navnet(el),
+             deler: deler.map(([d, n]) => [klipp(d, el), n]).filter(([d]) => d)});
+  }
+  const gaa = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let n = gaa.nextNode(); n; n = gaa.nextNode()) {
+    const el = n.parentElement;
+    if (!n.data.trim() || !el || !naer(R(el))) continue;
+    if (el.closest(".omvisning, .omvisning-ring, script, style, title, .skjult") || unntatt(el) || !synligEl(el)) continue;
+    const rr = document.createRange();
+    rr.selectNodeContents(n);
+    for (const k of rr.getClientRects()) {
+      const c = klipp([k.top, k.bottom, k.left, k.right], el);
+      if (c && k.width > 1 && k.height > 1) ut.push({el: null, deler: [[c, "«" + n.data.trim().slice(0, 30) + "»"]]});
+    }
+  }
+  return ut;
+};
+// For hver ring: det den ringer (elementene med midten inne i ringen). Et
+// element rundt alt ringen ringer, og som tegner noe (et kort), må ha ringen
+// helt innenfor kanten. Et element rundt bare noe av det (som thead rundt
+// overskriften i en kolonne) er unntatt. Ellers teller det elementet tegner.
+const kryssinger = (s) => {
+  const ringet = ringede(s);
+  const hind = hindringer(ringet);
+  const ut = [];
+  for (const ring of document.querySelectorAll(".omvisning-ring")) {
+    const st = getComputedStyle(ring);
+    const r = R(ring);
+    const k = parseFloat(st.borderTopWidth);
+    const indre = [r[0] + k, r[1] - k, r[2] + k, r[3] - k];
+    const egne = ringet.filter((e) => { const x = R(e); const my = (x[0] + x[1]) / 2, mx = (x[2] + x[3]) / 2;
+      return my >= r[0] && my <= r[1] && mx >= r[2] && mx <= r[3]; });
+    for (const h of hind) {
+      if (h.el && egne.length && egne.some((e) => h.el.contains(e))) {
+        if (egne.every((e) => h.el.contains(e)) && h.el !== document.body && overlapp(r, h.r) && !inni(r, h.indre) && !inni(h.r, indre)) {
+          ut.push([ring.className, h.navn + " (rundt)", r.map(Math.round), h.indre.map(Math.round)]);
+        }
+        continue;
+      }
+      for (const [d, navn] of h.deler) {
+        if (overlapp(r, d) && !inni(d, indre)) ut.push([ring.className, navn, r.map(Math.round), d.map(Math.round)]);
+      }
+    }
+  }
+  return ut;
+};
+"""
+
+# Hvert steg: radene (AK24), knappene, fotnoten og linjene (AK43), og ringene
+# (AK25).
+STEGENE = r"""
+const ut = [];
+for (const i of INDEKSENE) {
+  // Det første steget er åpnet fra start (_foer).
+  if (i === INDEKSENE[0]) await vent(300);
+  else await visPaaNytt(i, ADRESSEN);
+  const boks = document.querySelector(".omvisning");
+  if (!boks) { ut.push({i, feil: "ingen boks"}); continue; }
+  const s = JSON.parse(document.getElementById("omvisning").dataset.steg)[i];
+  // Et steg som ikke vises for eksempelet, hoppes over av omvisningen, og
+  // boksen viser da et annet steg.
+  const tittel = boks.querySelector("h2");
+  if (!tittel || tittel.textContent.trim() !== s.tittel) { ut.push({i, nr: s.nr, hoppet: true}); continue; }
+  const rader = Array.from(boks.querySelectorAll(".omvisning-rad")).filter(synligEl);
+  const radene = rader.map((li) => {
+    const f = li.querySelector(":scope > .forklaring");
+    // Som på main: kolonnen med merket er så bred som merket i raden
+    // (grid-template-columns: minmax(0, auto) 1fr), målt på en kopi.
+    const kopi = li.cloneNode(true);
+    kopi.classList.remove("omvisning-rad-bred");
+    kopi.style.cssText = "position: absolute; visibility: hidden; left: 0; top: 0; width: " +
+      li.getBoundingClientRect().width + "px; grid-template-columns: minmax(0, auto) 1fr; grid-column: auto;";
+    li.parentElement.appendChild(kopi);
+    const paaMain = linjer(kopi.querySelector(":scope > .forklaring"));
+    kopi.remove();
+    return {x: R(f)[2], linjer: linjer(f), paaMain, tekst: f.textContent.trim().slice(0, 40)};
+  });
+  const merker = Array.from(boks.querySelectorAll(".omvisning-rad .merket :is(.pille, .retningspille, .brikke)"))
+    .filter((m) => synligEl(m) && !m.closest(".omvisning-klon")).map((m) => [m.className, R(m)[1] - R(m)[0]]);
+  const kn = (v) => { const b = boks.querySelector(v); return b && !b.hidden ? R(b) : null; };
+  const graa = Array.from(boks.querySelectorAll(".omvisning-innhold > .omvisning-graa")).filter(synligEl)
+    .filter((p) => !(p.previousElementSibling && p.previousElementSibling.matches(".omvisning-graa") && synligEl(p.previousElementSibling)))
+    .map((p) => parseFloat(getComputedStyle(p).borderTopWidth));
+  const kopiene = Array.from(boks.querySelectorAll("ul.omvisning-klon a.visknapp")).map(R);
+  const sidens = Array.from(document.querySelectorAll("nav.visvalg a.visknapp")).filter((a) => !a.closest(".omvisning")).map(R);
+  ut.push({
+    i, nr: s.nr, boks: R(boks), oeverst: s.boks === "oeverst", radene, merker, graa, kopiene, sidens,
+    knapper: {lukk: kn(".omvisning-lukk"), tilbake: kn(".omvisning-tilbake"), neste: kn(".omvisning-neste")},
+    kryss: kryssinger(s),
+  });
+}
+ferdig({ut});
+"""
+
+_MAALT: dict = {}
+
+
+def _maal(versjon_klient, tmp_path, versjon: str, side: str, bredde: int) -> list[dict] | None:
+    """Målingene for stegene på siden, regnet én gang per versjon, side og
+    bredde (testene under leser de samme)."""
+    noekkel = (versjon, side, bredde)
+    if noekkel in _MAALT:
+        return _MAALT[noekkel]
+    oversikten = versjon_klient.get("/").data.decode("utf-8")
+    aksjen = dataene(oversikten)["aksjen"]
+    adresse = _adresse(side, aksjen)
+    svar = versjon_klient.get(adresse)
+    if svar.status_code != 200:
+        _MAALT[noekkel] = None
+        return None
+    html = svar.data.decode("utf-8")
+    indeksene = _stegene_her(html, side, adresse)
+    if not indeksene:
+        _MAALT[noekkel] = None
+        return None
+    # Tre steg om gangen, så hver kjøring i Edge holder seg godt under
+    # tidsgrensen i _kjoer (30 s). Steg 27 åpner notatpanelet fra 1056 px, og
+    # panelskriptet laster da siden på nytt, så det steget måles alene, åpnet
+    # fra start (som i test_omvisningen_8_37c_nettleser).
+    stegene = dataene(html)["steg"]
+    delene: list[list[int]] = []
+    for i in indeksene:
+        if (
+            stegene[i].get("handling") == "panelet"
+            or not delene
+            or len(delene[-1]) == 3
+            or (stegene[delene[-1][0]].get("handling") == "panelet")
+        ):
+            delene.append([i])
+        else:
+            delene[-1].append(i)
+    ut = []
+    for del_ in delene:
+        # En feil i skriptet kommer tilbake som feil, ikke som en side uten svar.
+        skript = (
+            HJELP
+            + RINGENE
+            + "try {"
+            + STEGENE.replace("INDEKSENE", json.dumps(del_)).replace("ADRESSEN", json.dumps(adresse))
+            + "} catch (e) { ferdig({ut: [{feil: String((e && e.stack) || e)}]}); }"
+        )
+        ut += _kjoer(html, tmp_path, bredde, HOEYDENE[bredde], skript, _foer(adresse, del_[0], aksjen))["ut"]
+    ut = [s for s in ut if not s.get("hoppet")]
+    _MAALT[noekkel] = ut
+    return ut
+
+
+@pytest.fixture(params=["demo", "ekte"])
+def versjon(request):
+    return request.param, request.getfixturevalue("klient" if request.param == "demo" else "ekte")
+
+
+def _stegene(versjon, tmp_path, side, bredde):
+    navn, k = versjon
+    ut = _maal(k, tmp_path, navn, side, bredde)
+    if ut is None:
+        pytest.skip(f"{side} har ingen steg i {navn}")
+    assert all("feil" not in s for s in ut), ut
+    return ut
+
+
+# --- AK24 -------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("bredde", BREDDENE)
+@pytest.mark.parametrize("side", SIDENE)
+def test_ak24_forklaringene_starter_paa_samme_x(versjon, tmp_path, side, bredde):
+    """Ville feilet hvis en forklaring i et steg startet lenger til høyre enn
+    de andre, fordi kolonnen med merket var så bred som merket i hver rad for
+    seg (funnene 11.12 kl. 19:00, AK24)."""
+    feil = []
+    for s in _stegene(versjon, tmp_path, side, bredde):
+        xer = [r["x"] for r in s["radene"]]
+        if len(xer) > 1 and max(xer) - min(xer) > SLINGRE:
+            feil.append((s["nr"], [(round(r["x"], 1), r["tekst"]) for r in s["radene"]]))
+    assert feil == []
+
+
+@pytest.mark.parametrize("bredde", BREDDENE)
+@pytest.mark.parametrize("side", SIDENE)
+def test_ak24_merkene_er_18_px(versjon, tmp_path, side, bredde):
+    """Ville feilet hvis merkene i radene var høyere enn merkene i boksene
+    «Slik leser du …» etter 8.42 (18 px, svaret 11.12 kl. 20:20 på spørsmål
+    18), som retningspillen på 24 px."""
+    feil = []
+    for s in _stegene(versjon, tmp_path, side, bredde):
+        for klasse, h in s["merker"]:
+            if abs(h - 18) > 0.6:
+                feil.append((s["nr"], klasse, round(h, 2)))
+    assert feil == []
+
+
+@pytest.mark.parametrize("bredde", BREDDENE)
+@pytest.mark.parametrize("side", ["oversikt", "min_liste"])
+def test_ak24_alle_og_min_liste_ikke_stoerre_enn_paa_siden(versjon, tmp_path, side, bredde):
+    """Ville feilet hvis kopien av «Alle» eller «Min liste» i steg 5 eller 26
+    var høyere eller bredere enn knappen på siden (AK24)."""
+    stegene = [s for s in _stegene(versjon, tmp_path, side, bredde) if s["nr"] in (5, 26)]
+    assert stegene, "steg 5 eller 26 mangler"
+    for s in stegene:
+        assert len(s["kopiene"]) == 2 and len(s["sidens"]) == 2, s
+        for kopi, siden in zip(s["kopiene"], s["sidens"], strict=True):
+            assert kopi[1] - kopi[0] <= siden[1] - siden[0] + SLINGRE, (s["nr"], "høyere", kopi, siden)
+            assert kopi[3] - kopi[2] <= siden[3] - siden[2] + SLINGRE, (s["nr"], "bredere", kopi, siden)
