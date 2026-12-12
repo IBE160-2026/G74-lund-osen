@@ -440,6 +440,20 @@ class TestAK11Demoen:
 
 
 class TestAK12Prd:
+    def test_l5_det_uavrundede_tallet(self):
+        """Gjennomgangen 12.12 (L5, BL9, ECH3): ville feilet hvis docs/hjelp.md
+        eller FR-415 ikke sa at nivået regnes av det uavrundede tallet."""
+        setningen = "så en aksje som vises som «ca. 10,0 MNOK», kan stå under «Under 10 MNOK»"
+        assert setningen in (ROT / "docs" / "hjelp.md").read_text(encoding="utf-8")
+        prd = (PRD / "prd.md").read_text(encoding="utf-8")
+        fr = " ".join(prd.split("#### FR-415", 1)[1].split("#### FR-416", 1)[0].split())
+        assert (
+            "Nivået regnes av det uavrundede tallet, så en aksje som vises som «ca. 10,0 MNOK», kan stå i under 10 MNOK."
+            in fr
+        )
+        logg = (PRD / "prd-endringslogg.md").read_text(encoding="utf-8").split("## Endringer etter 12.11", 1)[1]
+        assert re.search(r"^\*Endret 2026-12-12 \(FR-415, story 8\.43, gjennomgangen 12\.12, L5", logg, re.M)
+
     def test_fr_415_har_nivaaene(self):
         """Ville feilet hvis FR-415 ikke nevnte nivåene og konsekvensen."""
         prd = (PRD / "prd.md").read_text(encoding="utf-8")

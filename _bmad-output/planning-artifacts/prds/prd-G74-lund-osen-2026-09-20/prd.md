@@ -2,7 +2,7 @@
 title: "PRD — OSE Signal"
 status: aktiv
 created: 2026-09-20
-updated: 2026-12-12T11:41
+updated: 2026-12-12T13:00
 ---
 
 # PRD — OSE Signal
@@ -1419,6 +1419,7 @@ henting, med «Fjern» eller «Angre».
 - En aksje appen følger, eller som venter, står ikke på siden.
 - Lista på siden er aldri ordnet etter kursen eller signalet.
 - En aksje på 10 MNOK står i 10–32 MNOK og er merket «Utenfor målingen».
+- Nivået regnes av det uavrundede tallet, så en aksje som vises som «ca. 10,0 MNOK», kan stå i under 10 MNOK.
 - Etter «Følg aksjen» har aksjen stjernen og står i Min liste før hentingen.
 - «Angre» tar bort både ønsket og stjernen.
 - Med 18 aksjer avvises et nytt ønske om å følge, og lista er uendret.

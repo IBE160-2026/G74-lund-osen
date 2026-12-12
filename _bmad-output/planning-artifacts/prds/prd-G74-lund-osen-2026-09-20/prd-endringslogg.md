@@ -2,7 +2,7 @@
 title: "Endringslogg for PRD-en"
 status: aktiv
 created: 2026-11-12
-updated: 2026-12-12T11:41
+updated: 2026-12-12T13:00
 ---
 
 # Endringslogg for PRD-en
@@ -1994,3 +1994,5 @@ Linjene fra 8.26 (FR-108) og 3.7 (§4.6, FR-608) kom inn med main 13.11 og står
 *Endret 2026-12-12 (FR-415, story 8.43, spørsmål 1–3, gruppens svar 11.12 kl. 12:15, rådet anbefalte det):* filteret på målt omsetning på «Følg en aksje» har tre nivåer, «Over 32 MNOK», «10–32 MNOK (kan følges)» og «Under 10 MNOK (kan følges)», og «Ikke målt ennå» som egen knapp. Grensen 10 MNOK er et valg om visning, ikke et resultat. Nivåene endrer ikke sjekkene, grensene i dem, merket «Utenfor målingen» eller grensen 32 MNOK i FR-412 og §3. Ny konsekvens: en aksje på 10 MNOK står i 10–32 MNOK og er merket «Utenfor målingen».
 
 *Lagt til 2026-12-12 (story 8.43, spørsmål 13, gruppens svar 11.12 kl. 12:15; videre arbeid):* ingen måling av signalet for aksjer under 32 MNOK før innleveringen. En måling som §7.4 i `malinger.md` for de to nedre nivåene ville vise hvordan sjekkene oppfører seg der, ikke om signalet treffer. Anslaget i `spec-8-43-tre-nivaaer.md` («Hva en måling ville kreve») er 30 kall for 15 aksjer i hvert nivå, og 3–5 timer. Ingen krav er endret.
+
+*Endret 2026-12-12 (FR-415, story 8.43, gjennomgangen 12.12, L5):* ny konsekvens: nivået regnes av det uavrundede tallet, så en aksje som vises som «ca. 10,0 MNOK», kan stå i under 10 MNOK, som merket «Utenfor målingen» (spørsmål 9 i spesifikasjonen for 8.43). Kravet er ellers uendret.
