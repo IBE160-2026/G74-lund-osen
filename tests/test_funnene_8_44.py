@@ -18,6 +18,7 @@ import app as app_modul
 import ki_visning
 from dagene import setning_om_dagene
 from ki_dagen import DAGSPROMPTVERSJON
+from ki_oppsett import min_liste_oppsett
 from ki_visning import DAGEN_UTEN, bygg_dagsvisning
 from kilogg import Emne, KIRad
 from test_ki_dagen import FREDAG, TEKSTEN, forsiden_med, grunnlaget
@@ -269,3 +270,32 @@ class TestAK9Grunnene:
         DAGEN_MODELLEN_FEILET, DAGEN_BESTO_IKKE, DAGEN_STEMMER_IKKE, DAGEN_STOPPET_AV_VAKTEN = _grunnene()
         hjelp = (ROT / "docs" / "hjelp.md").read_text(encoding="utf-8")
         assert DAGEN_BESTO_IKKE in hjelp and DAGEN_UTEN in hjelp
+
+
+# --- AK42: linja om Min liste ------------------------------------------------
+
+
+class TestAK42LinjaOmMinListe:
+    def test_disse(self):
+        """Ville feilet med «I Min liste skilte» og «seg ut.» under, som før."""
+        ml = min_liste_oppsett("I Min liste skilte A (3 av 3, positiv) og B (2 av 3, negativ) seg ut.")
+        assert ml.tekst == "I Min liste skilte disse seg ut:" and not ml.slutt.strip()
+
+    def test_denne(self):
+        ml = min_liste_oppsett("I Min liste skilte A (3 av 3, positiv) seg ut.")
+        assert ml.tekst == "I Min liste skilte denne seg ut:" and not ml.slutt.strip()
+
+    def test_en_og_en_annen_er_disse(self):
+        ml = min_liste_oppsett(
+            "I Min liste skilte A (3 av 3, positiv), B (2 av 3, negativ), C (2 av 3, positiv), D (2 av 3, "
+            "positiv), E (2 av 3, positiv), F (2 av 3, positiv) og 1 annen seg ut."
+        )
+        assert ml is None or ml.tekst == "I Min liste skilte disse seg ut:"
+
+    def test_siden(self, klient):  # noqa: F811
+        """Ville feilet med «seg ut.» etter radene i demoen."""
+        s = side(klient, "/")
+        linja = re.search(r'<div class="min-liste-linje">.*?</div>', s, re.S).group()
+        assert re.match(r"I Min liste skilte (disse|denne) seg ut:", tekst(linja)), tekst(linja)
+        assert "seg ut." not in tekst(linja)
+        assert "Skrevet av appen." in linja

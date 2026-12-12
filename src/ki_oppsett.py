@@ -237,7 +237,13 @@ def min_liste_oppsett(linje: str | None) -> Linje | None:
     if lest is None:
         return None
     aksjer, antall = lest
-    return Linje(tekst="I Min liste skilte", aksjer=aksjer, andre=andre(antall) if antall else "", slutt=" seg ut.")
+    # Story 8.44 (AK42, beskjeden 12.12 kl. 16:18): linja står over radene og
+    # slutter med kolon, og «denne» når det bare er én aksje uten «annen» eller
+    # «andre». Den regnes når siden vises og lagres ikke.
+    tekst = (
+        "I Min liste skilte denne seg ut:" if len(aksjer) == 1 and not antall else "I Min liste skilte disse seg ut:"
+    )
+    return Linje(tekst=tekst, aksjer=aksjer, andre=andre(antall) if antall else "")
 
 
 # --- Teksten om aksjen («Signalet forklart») ----------------------------------

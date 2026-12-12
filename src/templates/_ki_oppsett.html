@@ -38,7 +38,8 @@
 </div></div><!-- /ki-oppsett -->
 {%- endmacro %}
 
-{#- Linja om Min liste (AK35), med samme liste og merker. -#}
+{#- Linja om Min liste (AK35), med samme liste og merker. Story 8.44 (AK42):
+    linja står over radene og slutter med kolon, så ingenting står etter. -#}
 {% macro min_liste(linje) -%}
-<div class="min-liste-linje"><span>{{ linje.tekst }}</span>{{ aksjene(linje, sjekket=false) }}<span class="ki-slutt">{{ linje.slutt.strip() }}</span> <span class="merke-app">Skrevet av appen.</span></div>
+<div class="min-liste-linje"><span>{{ linje.tekst }}</span>{{ aksjene(linje, sjekket=false) }}{% if linje.slutt.strip() %}<span class="ki-slutt">{{ linje.slutt.strip() }}</span>{% endif %} <span class="merke-app">Skrevet av appen.</span></div>
 {%- endmacro %}
