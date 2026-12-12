@@ -447,3 +447,51 @@ def test_ak43_steg_19_har_lenken_i_kolonnen(versjon, tmp_path, bredde):
     if s is None:
         pytest.skip("steg 19 vises ikke for eksempelet")
     assert len(s["radene"]) == 1 and s["radene"][0]["tekst"].startswith("selskapets egne sider"), s["radene"]
+
+
+# --- AK25 -------------------------------------------------------------------
+
+# Unntakene: (steg, det ringen krysser) -> (sidene og breddene, grunnen). Alle
+# er tilfeller der det ringede står helt inntil kanten på cellen, kortet eller
+# vinduet, så ringen (3 px kant) ikke kan ha det inne uten å gå over kanten
+# (spørsmål 19: «går det ikke»). Testen feiler hvis et unntak ikke trengs
+# lenger på en side og bredde det står for.
+UNNTAK: dict = {
+    (6, "button.stjerneknapp.merket"): (
+        {("oversikt", 390)},
+        "★ står øverst i cellen med navnet, inntil kanten, og ringes med navnet",
+    ),
+    (7, "th"): (
+        {("oversikt", 1280), ("oversikt", 1920)},
+        "overskriften over gruppen går over alle kolonnene, så ringen om to kolonner krysser den",
+    ),
+    (26, "«3 av 3 ·»"): ({("min_liste", 390)}, "linja under ★ står nederst i kortet ved 390 px"),
+    (26, "«↔ Blandet»"): ({("min_liste", 390)}, "linja under ★ står nederst i kortet ved 390 px"),
+    (29, "th.valg"): ({("folg", 390)}, "tabellen går helt ut til kanten av vinduet ved 390 px"),
+}
+
+
+@pytest.mark.parametrize("bredde", BREDDENE)
+@pytest.mark.parametrize("side", SIDENE)
+def test_ak25_ingen_ring_krysser_noe(klient, tmp_path, side, bredde):  # noqa: F811
+    """Ville feilet hvis en ring krysset eller dekket et annet element enn det
+    steget ringer: ringen rundt «Selskap» over «★ = Min liste» i steg 8,
+    ringen rundt periodeknappene over kanten på «Hovedindeksen» i steg 10,
+    eller en annen ring over en tekst eller et kort (funnene 11.12 kl. 19:02
+    og 19:04, AK25). Stegene er alle med anker, ringer eller kolonne, funnet
+    av dataene."""
+    ut = _maal(klient, tmp_path, "demo", side, bredde)
+    if ut is None:
+        pytest.skip(f"{side} har ingen steg")
+    feil = []
+    brukt = set()
+    for s in ut:
+        for k in s["kryss"]:
+            noekkel = (s["nr"], k[1])
+            if noekkel in UNNTAK and (side, bredde) in UNNTAK[noekkel][0]:
+                brukt.add(noekkel)
+                continue
+            feil.append((s["nr"], *k))
+    assert feil == [], "\n".join(map(str, feil))
+    ubrukte = {u for u, (her, _) in UNNTAK.items() if (side, bredde) in her} - brukt
+    assert not ubrukte, f"Unntak som ikke trengs lenger: {ubrukte}"
