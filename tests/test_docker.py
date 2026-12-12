@@ -3273,6 +3273,8 @@ class TestBildeneIDocs:
         # i demoen, oppdiktede selskaper uten kurser.
         ventet += [f"docs/bilder/investorsider/svg/{navn}.svg" for navn in INVESTORSIDENE]
         ventet += [f"docs/bilder/investorsider/forhandsvisning/{navn}.png" for navn in INVESTORSIDENE]
+        # Story 8.44 (AK28): Vikvåg Forbruk har fått en tegning, som de 15.
+        ventet += ["docs/bilder/investorsider/svg/vkvf.svg", "docs/bilder/investorsider/forhandsvisning/vkvf.png"]
         assert filer == sorted(ventet), filer
 
 
