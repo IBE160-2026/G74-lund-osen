@@ -2,7 +2,7 @@
 title: "Leveranseliste — IBE160, gruppe G74"
 status: aktiv
 created: 2026-09-22
-updated: 2026-12-11T19:33
+updated: 2026-12-12T16:42
 ---
 
 # Leveranseliste — IBE160, gruppe G74
@@ -286,6 +286,10 @@ at vi kan følge progresjonen deres.» (hjelpelæreren, svaret 05.10, under
 *Lagt til 2026-11-14 (story 3.3k, tillegg 1, gruppens svar 12.11 kl. 16:23):*
 linja sier nå «Versjon 1 er ferdig.», som README-en etter 8.26, i demoen og
 den ekte versjonen. `UNDER_ARBEID` står på `True`, og navnene er de samme.
+
+*Lagt til 2026-12-12 (story 8.44, gruppens svar 11.12 kl. 17:58 og 18:12):*
+linja nederst er tatt bort, med bunnlinja og `UNDER_ARBEID`. Punktet er
+avgjort: sidene har ingen linje om versjonen ved innleveringen.
 
 ---
 

@@ -451,11 +451,13 @@ class TestRammen:
                 if "stripe" not in velger and velger.strip() != ".tabellboks thead a.sorter:focus-visible":
                     assert not re.search(r"gul|oransje|currentColor", regel), (navn, velger)
 
-    def test_stripa_og_bunnlinja_paa_alle_sidene(self, sidene):
+    def test_stripa_paa_alle_sidene(self, sidene):
+        # Story 8.44 (spørsmål 7): bunnlinja er tatt bort, så bare stripa og <main> sjekkes.
         for navn, html in sidene.items():
             stripe = _stripa(html)
             assert "OSE Signal" in stripe and 'aria-hidden="true"' in stripe, navn
-            assert html.index("</header>") < html.index("<main>") < html.index('<footer class="bunnlinje">'), navn
+            assert html.index("</header>") < html.index("<main>"), navn
+            assert "<footer" not in html, navn
         # VG1: hele teksten, også på aksjesiden. HENTET er 15.40 UTC
         # mandag 21.09, 17.40 i Norge.
         for navn in ("oversikten", "aksjesiden"):

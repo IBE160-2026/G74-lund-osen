@@ -173,10 +173,6 @@ header.stripe a.sideknapp[aria-current="page"] { background: var(--oransje); bor
 /* Story 8.2b, b (U2): delen aksjesiden hører til, med kant og uten fyll. */
 header.stripe a.sideknapp[aria-current="true"] { border: 2px solid var(--oransje); color: var(--hvit); }
 
-footer.bunnlinje { max-width: 65rem; margin: 2rem auto 0; padding: 0 16px 2rem; box-sizing: border-box; }
-footer.bunnlinje p { border-top: 1px solid var(--strek); padding-top: 1rem; margin: 0;
-                     font-size: 13px; line-height: 1.5; color: var(--dempet); }
-
 /* Story 8.0b og 8.0d: hjelpen bak «?» (_hjelp.html). */
 /* Story 8.0d (designregler §5, utdraget §7): «?» er en svart sirkel på
    22 px i en klikkflate på 44 × 44 px. De negative marginene gjør at
