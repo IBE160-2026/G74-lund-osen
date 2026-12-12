@@ -158,7 +158,8 @@ class TestFilteret:
         for b in ("Helse", "Kraft"):
             assert f'<input type="checkbox" name="bransje" value="{b}" checked>' in html
         assert '<h2 class="alle-tittel" id="alle-tittel">Alle som kan følges i Helse og Kraft</h2>' in html
-        assert _rader(_side(klient, "/folg?bransje=Kraft&bransje=Helse&omsetning=under")) == ["NYB"]
+        # Story 8.43: NYB med 10 MNOK står i «10–32 MNOK».
+        assert _rader(_side(klient, "/folg?bransje=Kraft&bransje=Helse&omsetning=mellom")) == ["NYB"]
         assert _rader(_side(klient, "/folg?bransje=Helse&bransje=Tull")) == ["NYB"]
 
     def test_alle_tar_bort_bransjene_og_beholder_resten(self, klient):  # noqa: F811
@@ -205,7 +206,9 @@ class TestFilteret:
         som ikke målt, som i Valglager.omsetning."""
         maal(stier[1], [("NYA", 50e6), ("NYB", 10e6), ("NYC", None)])
         assert _rader(_side(klient, "/folg?omsetning=over")) == ["NYA"]
-        assert _rader(_side(klient, "/folg?omsetning=under")) == ["NYB"]
+        # Story 8.43: NYB med 10 MNOK står i «10–32 MNOK», og «under» fra før er «Alle».
+        assert _rader(_side(klient, "/folg?omsetning=mellom")) == ["NYB"]
+        assert _rader(_side(klient, "/folg?omsetning=lav")) == []
         assert _rader(_side(klient, "/folg?omsetning=ikke")) == ["NYC", "NYD"]
 
 
@@ -264,7 +267,7 @@ class TestFunksjonene:
         filtrene ga noe annet enn de fire valgene sier."""
         rader = [self.A, self.B, self.C]
         assert filtrer(rader, "CÆS", (), "") == [self.C]
-        assert filtrer(rader, "", ("Kraft",), "under") == [self.B]
+        assert filtrer(rader, "", ("Kraft",), "mellom") == [self.B]
         assert filtrer(rader, "", (), "ikke") == [self.C]
         assert filtrer(rader, " ", (), "") == rader
         # Gjennomgangen (BH5, ECH7): ticker og navn hver for seg, som skriptet.
@@ -280,7 +283,7 @@ class TestFunksjonene:
         paa = Foelgbar("PP", "På grensen", "Kraft", 32e6, date(2026, 10, 22), False)
         under = Foelgbar("UU", "Under", "Kraft", 32e6 - 1, date(2026, 10, 22), False)
         assert filtrer([paa, under], "", (), "over") == [paa] and not paa.utenfor
-        assert filtrer([paa, under], "", (), "under") == [under] and under.utenfor
+        assert filtrer([paa, under], "", (), "mellom") == [under] and under.utenfor
 
     def test_norsk_alfabet(self):
         """Gjennomgangen (ECH8): ville feilet hvis Å sto foran Æ og Ø, eller
@@ -398,7 +401,7 @@ class TestDemoen:
         # Story 8.35: Havlys Kraft og Breivik Kraft følges alt (før sto de først her).
         assert _rader(kraft) == ["STRM", "LYSV"]
         assert _rader(_side(k, "/folg?bransje=Kraft&sorter=navn")) == ["LYSV", "STRM"]
-        assert _rader(_side(k, "/folg?omsetning=under")) == ["STRM", "NRDE"]
+        assert _rader(_side(k, "/folg?omsetning=mellom")) == ["STRM", "NRDE"]
         assert set(_rader(_side(k, "/folg?omsetning=ikke"))) == {"LYSV", "SKRH", "TNDT", "VKVF"}
         assert _rader(_side(k, "/folg?q=fjord")) == ["FJHE"]
 

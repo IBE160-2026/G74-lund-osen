@@ -2,7 +2,7 @@
 title: "PRD — OSE Signal"
 status: aktiv
 created: 2026-09-20
-updated: 2026-12-12T01:19
+updated: 2026-12-12T11:41
 ---
 
 # PRD — OSE Signal
@@ -1395,8 +1395,10 @@ svarer 403 på gratisnivået, og Euronext er ute (`begrunnelser.md` §11).
 «+ Følg en aksje» på oversikten og i Min liste åpner en egen side med aksjene på
 Oslo Børs som kan følges, uten dem appen følger eller som venter på henting. I
 demoen er selskapene oppdiktet (FR-411). Siden har søk på ticker eller navn,
-filter på én eller flere bransjer og på målt omsetning, og sorteringen «Mest
-omsatt først», «A–Å» eller «Bransje». Den sorterer aldri etter kursen eller
+filter på én eller flere bransjer og på målt omsetning i tre nivåer, Over 32
+MNOK, 10–32 MNOK og under 10 MNOK, og Ikke målt ennå, og sorteringen «Mest
+omsatt først», «A–Å» eller «Bransje». Nivåene er bare visning og endrer ikke
+sjekkene eller merket «Utenfor målingen» (FR-412). Den sorterer aldri etter kursen eller
 signalet (NFR-06). Hver rad har den målte omsetningen med datoen, eller «ikke
 målt ennå».
 
@@ -1416,6 +1418,7 @@ henting, med «Fjern» eller «Angre».
 *Konsekvenser:*
 - En aksje appen følger, eller som venter, står ikke på siden.
 - Lista på siden er aldri ordnet etter kursen eller signalet.
+- En aksje på 10 MNOK står i 10–32 MNOK og er merket «Utenfor målingen».
 - Etter «Følg aksjen» har aksjen stjernen og står i Min liste før hentingen.
 - «Angre» tar bort både ønsket og stjernen.
 - Med 18 aksjer avvises et nytt ønske om å følge, og lista er uendret.

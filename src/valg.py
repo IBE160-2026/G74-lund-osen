@@ -55,6 +55,10 @@ KALL_PER_AKSJE = 1
 # Signalet er målt på aksjer som omsettes for over 32 MNOK om dagen (utdraget
 # 08.11 §1, malinger.md §36).
 GRENSE_MNOK = 32.0
+# Story 8.43 (spørsmål 1, gruppens svar 11.12 kl. 12:15): grensen mellom de to
+# nedre nivåene i filteret på «Følg en aksje», «10–32 MNOK» og «Under 10 MNOK».
+# Bare visning: sjekkene og merket «Utenfor målingen» følger GRENSE_MNOK.
+NIVAAGRENSE_MNOK = 10.0
 BRANSJENE = (
     "Energi",
     "Finans",

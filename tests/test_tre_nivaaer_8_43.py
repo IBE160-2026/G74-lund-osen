@@ -1,0 +1,357 @@
+"""Story 8.43: tre nivåer for omsetning på «Følg en aksje»
+(spec-8-43-tre-nivaaer.md, AK1–AK13, gruppens svar 11.12 kl. 12:15 og 12:18).
+
+Grensen er 10 MNOK, og nivåene er «Over 32 MNOK», «10–32 MNOK» og «Under 10
+MNOK», med «Ikke målt ennå» som egen knapp. Nivåene er bare visning: sjekkene,
+grensene i dem og merket «Utenfor målingen» følger valg.GRENSE_MNOK som før.
+Sidene leses i demoen, i en testbase med demoens kurser uten demomerket, og i
+en liten testbase med fire oppdiktede aksjer, alle under tmp_path (regel 22).
+Ingen nettkall (AD-8), og ingen tall fra kildene (regel 16).
+"""
+
+import html
+import json
+import re
+import sqlite3
+from datetime import date, datetime
+from pathlib import Path
+
+import pytest
+
+import app as app_modul
+import ferdige_lister
+import lagring_sqlite
+import valg
+from ferdige_lister import Foelgbar, filtrer
+from test_ferdige_lister import maal
+from test_fetch_prices import OEYEBLIKK_22_09, kjoer_23
+from test_hjelpetekster import synlig_tekst
+from test_omvisningen_8_37c import _klient, dataene, demomal, ekte, ektemal, klient  # noqa: F401
+from test_valg import faste_bransjer, med_boersen, stier  # noqa: F401  (fiksturene)
+from test_vis_meg_rundt_8_26 import NODE, _Node
+
+ROT = Path(__file__).resolve().parents[1]
+PRD = ROT / "_bmad-output" / "planning-artifacts" / "prds" / "prd-G74-lund-osen-2026-09-20"
+
+KNAPPENE = [
+    ("", "Alle"),
+    ("over", "Over 32 MNOK"),
+    ("mellom", "10–32 MNOK (kan følges)"),
+    ("lav", "Under 10 MNOK (kan følges)"),
+    ("ikke", "Ikke målt ennå"),
+]
+# AK7 (spørsmål 46 i 8.38): ord om hvor sikkert signalet er.
+SIKKERHET = ("høy", "middels", "lav", "sikker", "sikkert", "pålitelig", "stole på")
+
+
+@pytest.fixture
+def liten(stier, monkeypatch):  # noqa: F811
+    """Testbasen fra test_valg.klient: NYA, NYC og NYD i Kraft og NYB i
+    Helse, uten måling."""
+    raa, base = stier
+    kjoer_23(raa, base, OEYEBLIKK_22_09)
+    med_boersen(base)
+    monkeypatch.setattr(lagring_sqlite, "BASE_STI", base)
+    monkeypatch.setattr(app_modul, "naa", lambda: datetime(2026, 9, 23, 12, 0).astimezone())
+    app_modul.app.config["TESTING"] = True
+    return app_modul.app.test_client()
+
+
+def _side(k, adresse="/folg") -> str:
+    svar = k.get(adresse)
+    assert svar.status_code == 200, adresse
+    return svar.get_data(as_text=True)
+
+
+def _feltet(side: str) -> str:
+    return side.split('<fieldset class="omsetningsfilter">', 1)[1].split("</fieldset>", 1)[0]
+
+
+def _knappene(side: str) -> list[dict]:
+    """Knappene under «Målt omsetning», i rekkefølgen de står."""
+    ut = []
+    for m in re.finditer(
+        r'<label class="valgbrikke([^"]*)"((?: data-antall="\d+")?)><input type="radio" name="omsetning" '
+        r'value="([^"]*)"([^>]*)>(.*?)</label>',
+        _feltet(side),
+    ):
+        tekst = html.unescape(re.sub(r"<[^>]+>.*", "", m[5])).strip()
+        antall = re.search(r'data-antall="(\d+)"', m[2])
+        ut.append(
+            {
+                "verdi": m[3],
+                "tekst": tekst,
+                "antall": int(antall[1]) if antall else None,
+                "tom": "tom" in m[1].split(),
+                "disabled": "disabled" in m[4],
+                "checked": "checked" in m[4],
+            }
+        )
+    return ut
+
+
+def _rader(side: str, synlige: bool = True) -> list[str]:
+    lista = side.split('<tbody id="foelgbare">', 1)[1].split("</tbody>", 1)[0]
+    return [
+        m[1].upper()
+        for m in re.finditer(r'<tr class="foelgbar" data-kode="([^"]+)"[^>]*>', lista)
+        if not (synlige and m[0].endswith(" hidden>"))
+    ]
+
+
+def _grupper(side: str) -> dict[str, str]:
+    return {
+        m[1].upper(): m[2]
+        for m in re.finditer(r'<tr class="foelgbar" data-kode="([^"]+)"[^>]*data-omsetning="([^"]*)"', side)
+    }
+
+
+def _rad(side: str, kode: str) -> str:
+    return side.split(f'data-kode="{kode.lower()}"', 1)[1].split("</tr>", 1)[0]
+
+
+def _f(kode: str, mnok: float | None) -> Foelgbar:
+    return Foelgbar(kode, kode, "Kraft", None if mnok is None else mnok * 1_000_000, date(2026, 10, 22), False)
+
+
+# --- A. Filteret -------------------------------------------------------------
+
+
+class TestAK1TreNivaaer:
+    @pytest.mark.parametrize("versjon", ["klient", "ekte"])
+    def test_knappene_i_rekkefoelgen(self, request, versjon):
+        """Ville feilet med fire knapper som før, feil rekkefølge, eller en
+        knapp uten tall."""
+        side = _side(request.getfixturevalue(versjon))
+        knappene = _knappene(side)
+        assert [(k["verdi"], k["tekst"]) for k in knappene] == KNAPPENE, knappene
+        assert knappene[0]["antall"] is None and all(k["antall"] is not None for k in knappene[1:])
+
+    def test_10_og_32_fra_konstantene(self, monkeypatch):
+        """Ville feilet med 10 eller 32 skrevet inn i knappene eller grunnene:
+        testen bytter begge og ser dem endre seg."""
+        monkeypatch.setattr(valg, "GRENSE_MNOK", 40.0)
+        monkeypatch.setattr(valg, "NIVAAGRENSE_MNOK", 15.0)
+        assert ferdige_lister.omsetningsfilter() == (
+            ("", "Alle"),
+            ("over", "Over 40 MNOK"),
+            ("mellom", "15–40 MNOK (kan følges)"),
+            ("lav", "Under 15 MNOK (kan følges)"),
+            ("ikke", "Ikke målt ennå"),
+        )
+        grunnene = app_modul.tomme_grunner()
+        assert "«15–40 MNOK (kan følges)»" in grunnene["mellom"] and "mellom 15 og 40 MNOK" in grunnene["mellom"]
+        assert "«Under 15 MNOK (kan følges)»" in grunnene["lav"] and "under 15 MNOK" in grunnene["lav"]
+
+    def test_en_grense_med_desimaler_avvises(self, monkeypatch):
+        """Spørsmål 8: grensene er hele MNOK. Ville feilet hvis 10,5 ble vist
+        som «10» eller «11» i en knapp."""
+        monkeypatch.setattr(valg, "NIVAAGRENSE_MNOK", 10.5)
+        with pytest.raises(ValueError):
+            ferdige_lister.omsetningsfilter()
+
+    def test_en_knapp_med_0_er_graa_og_kan_ikke_trykkes(self, liten, stier):  # noqa: F811
+        """Ville feilet hvis en ny knapp med 0 kunne trykkes eller ikke var
+        grå."""
+        maal(stier[1], [("NYA", 50e6)])
+        knappene = {k["verdi"]: k for k in _knappene(_side(liten))}
+        for verdi in ("mellom", "lav"):
+            assert knappene[verdi]["antall"] == 0 and knappene[verdi]["tom"] and knappene[verdi]["disabled"]
+        assert knappene["over"]["antall"] == 1 and not knappene["over"]["tom"]
+
+
+class TestAK2HverAksjeIEttNivaa:
+    def test_grensene_hoerer_til_nivaaet_over(self):
+        """Ville feilet med en aksje på 10,0 i «Under 10», en på 32,0 under
+        32, eller en aksje i to nivåer."""
+        rader = [_f("A", 32.0), _f("B", 31.99), _f("C", 10.0), _f("D", 9.99), _f("E", None)]
+        assert [ferdige_lister.omsetningsgruppe(a) for a in rader] == ["over", "mellom", "mellom", "lav", "ikke"]
+        for verdi in ("over", "mellom", "lav", "ikke"):
+            assert [a.kode for a in filtrer(rader, "", (), verdi)] == [
+                a.kode for a in rader if ferdige_lister.omsetningsgruppe(a) == verdi
+            ]
+        assert filtrer(rader, "", (), "") == rader
+
+    def test_nyb_med_10_mnok_staar_i_10_32(self, liten, stier):  # noqa: F811
+        """Ville feilet hvis NYB med 10 MNOK sto i «Under 10», eller tallene
+        på knappene ikke summerte til radene."""
+        maal(stier[1], [("NYA", 50e6), ("NYB", 10e6), ("NYC", 9.99e6)])
+        side = _side(liten)
+        assert _grupper(side) == {"NYA": "over", "NYB": "mellom", "NYC": "lav", "NYD": "ikke"}
+        assert _rader(_side(liten, "/folg?omsetning=over")) == ["NYA"]
+        assert _rader(_side(liten, "/folg?omsetning=mellom")) == ["NYB"]
+        assert _rader(_side(liten, "/folg?omsetning=lav")) == ["NYC"]
+        assert _rader(_side(liten, "/folg?omsetning=ikke")) == ["NYD"]
+        knappene = _knappene(side)
+        assert sum(k["antall"] for k in knappene[1:]) == len(_rader(side)) == 4
+
+    @pytest.mark.parametrize("versjon", ["klient", "ekte"])
+    def test_tallene_summerer_til_radene(self, request, versjon):
+        """Ville feilet hvis en aksje ble telt i to nivåer eller i ingen."""
+        side = _side(request.getfixturevalue(versjon))
+        assert sum(k["antall"] for k in _knappene(side)[1:]) == side.count('<tr class="foelgbar"')
+
+    @pytest.mark.skipif(NODE is None, reason="trenger node")
+    @pytest.mark.parametrize("versjon", ["klient", "ekte"])
+    def test_skriptet_gir_de_samme_radene_som_serveren(self, request, versjon):
+        """Ville feilet hvis FOLGLISTA.passer() i hjelp.js og filtrer() ga
+        ulike rader for et nivå."""
+        k = request.getfixturevalue(versjon)
+        side = _side(k)
+        rader = [
+            {n: html.unescape(v) for n, v in re.findall(r'data-([a-z]+)="([^"]*)"', rad)}
+            for rad in re.findall(r'<tr class="foelgbar"([^>]*)>', side)
+        ]
+        node = _Node()
+        for verdi in ("over", "mellom", "lav", "ikke"):
+            server = _rader(_side(k, f"/folg?omsetning={verdi}"))
+            js = node._kjoer(
+                f"{json.dumps(rader)}.filter((r) => o.FOLGLISTA.passer(r, '', [], {json.dumps(verdi)})).map((r) => r.kode)"
+            )
+            assert sorted(s.upper() for s in js) == sorted(server), verdi
+
+
+class TestAK3DenTommeLista:
+    def test_hvert_nytt_nivaa_har_sin_grunn(self, liten, stier):  # noqa: F811
+        """Ville feilet med en tom liste uten grunn for «10–32» eller «Under
+        10», uten skript eller med skript (data-grunn-…), eller uten «Vis
+        alle»."""
+        maal(stier[1], [("NYA", 50e6)])
+        grunnene = app_modul.tomme_grunner()
+        assert grunnene["mellom"] == (
+            "Ingen av aksjene er målt mellom 10 og 32 MNOK, så ingen står under «10–32 MNOK (kan følges)»."
+        )
+        assert (
+            grunnene["lav"]
+            == "Ingen av aksjene er målt under 10 MNOK, så ingen står under «Under 10 MNOK (kan følges)»."
+        )
+        for verdi in ("mellom", "lav"):
+            side = _side(liten, f"/folg?omsetning={verdi}")
+            ingen = re.search(r'<p class="ingen" id="ingen-treff"([^>]*)><span class="grunn">([^<]*)</span>', side)
+            assert ingen and "hidden" not in ingen[1], verdi
+            assert html.unescape(ingen[2]) == grunnene[verdi]
+            assert f'data-grunn-{verdi}="' in ingen[1]
+            assert 'class="knapp vis-alle"' in side
+        assert 'data-grunn-under="' not in _side(liten)
+
+
+class TestAK4Adressen:
+    def test_under_fra_foer_er_alle(self, liten, stier):  # noqa: F811
+        """Spørsmål 6: ville feilet med en feilside for ?omsetning=under, eller
+        hvis den gamle nøkkelen fortsatt filtrerte."""
+        maal(stier[1], [("NYA", 50e6), ("NYB", 10e6)])
+        side = _side(liten, "/folg?omsetning=under")
+        assert len(_rader(side)) == 4
+        assert next(k for k in _knappene(side) if k["verdi"] == "")["checked"]
+
+    def test_de_nye_noeklene_beholder_bransjene_og_byttet(self, liten, stier):  # noqa: F811
+        """Ville feilet hvis et nivå mistet bransjene, søket, sorteringen
+        eller byttet."""
+        maal(stier[1], [("NYA", 50e6), ("NYB", 12e6), ("NYC", 15e6), ("NYD", 2e6)])
+        side = _side(liten, "/folg?bransje=Kraft&omsetning=mellom&sorter=navn&bytt=DNB")
+        assert _rader(side) == ["NYC"]
+        assert next(k for k in _knappene(side) if k["verdi"] == "mellom")["checked"]
+        assert '<input type="hidden" name="bytt" value="DNB">' in side
+        assert '<input type="checkbox" name="bransje" value="Kraft" checked>' in side
+        assert "omsetning=mellom" in side.split('<a class="valgbrikke" href="', 1)[1].split('"', 1)[0]
+        assert _rader(_side(liten, "/folg?omsetning=lav&q=ny+d")) == ["NYD"]
+
+
+# --- B. Bare visning ---------------------------------------------------------
+
+
+class TestAK5SjekkeneOgMerket:
+    def test_merket_paa_begge_nedre_nivaaene(self, liten, stier):  # noqa: F811
+        """Spørsmål 5: ville feilet hvis merket fulgte den nye grensen, eller
+        sto i «Over 32»."""
+        maal(stier[1], [("NYA", 50e6), ("NYB", 12e6), ("NYC", 4e6)])
+        side = _side(liten)
+        assert "Utenfor målingen" not in _rad(side, "NYA")
+        for kode in ("NYB", "NYC"):
+            rad = _rad(side, kode)
+            assert "Utenfor målingen</button>" in rad and f'title="{valg.UTENFOR_FORKLART}"' in rad, kode
+        assert valg.UTENFOR_FORKLART == "Kan følges, men grensene i sjekkene er satt ut fra aksjer som handles mer."
+
+    def test_den_nye_grensen_endrer_ikke_merket(self, monkeypatch, ektemal):  # noqa: F811
+        """Ville feilet hvis merket, utenfor_maalingen() eller egne_utenfor()
+        endret seg når den nye grensen byttes."""
+        rader = [_f("A", 50.0), _f("B", 20.0), _f("C", 5.0), _f("D", None)]
+        t = sqlite3.connect(f"file:{ektemal}?mode=ro", uri=True)
+        try:
+            foer = (
+                [a.utenfor for a in rader],
+                [valg.utenfor_maalingen(m) for m in (50e6, 20e6, 5e6, None)],
+                ferdige_lister.egne_utenfor(t),
+            )
+            for ny in (1.0, 20.0, 31.0):
+                monkeypatch.setattr(valg, "NIVAAGRENSE_MNOK", ny)
+                etter = (
+                    [a.utenfor for a in rader],
+                    [valg.utenfor_maalingen(m) for m in (50e6, 20e6, 5e6, None)],
+                    ferdige_lister.egne_utenfor(t),
+                )
+                assert etter == foer, ny
+        finally:
+            t.close()
+        assert foer[0] == [False, True, True, False] and foer[1] == [False, True, True, True]
+        assert valg.GRENSE_MNOK == 32.0
+
+    def test_ki_og_sjekkene_leser_ikke_den_nye_grensen(self):
+        """AK5, AK6: ville feilet hvis KI-grunnlaget, hentingen eller
+        sjekkene brukte den nye grensen."""
+        for fil in ("ki_grunnlag.py", "ki_tekst.py", "signalberegning.py", "omsetning.py", "fetch_prices.py"):
+            sti = ROT / "src" / fil
+            if sti.exists():
+                assert "NIVAAGRENSE" not in sti.read_text(encoding="utf-8"), fil
+
+
+class TestAK7IngenPaastandOmSikkerhet:
+    @pytest.mark.parametrize("versjon", ["klient", "ekte"])
+    def test_knappene_linja_og_grunnene(self, request, versjon):
+        """Ville feilet med et ord om sikkerhet i knappene, linja under eller
+        grunnene for en tom liste."""
+        side = _side(request.getfixturevalue(versjon))
+        tekstene = [synlig_tekst(_feltet(side))] + list(app_modul.tomme_grunner().values())
+        for tekst in tekstene:
+            for ord_ in SIKKERHET:
+                assert not re.search(rf"(?<![\w-]){ord_}(?!\w)", tekst, re.IGNORECASE), (ord_, tekst)
+
+
+# --- C. Tekstene -------------------------------------------------------------
+
+
+class TestAK10Omvisningen:
+    @pytest.mark.parametrize("versjon", ["klient", "ekte"])
+    def test_knapp_nummer_to_er_over_32(self, request, versjon):
+        """Spørsmål 10: steg 28 kloner knapp nummer to. Ville feilet hvis den
+        ikke lenger var «Over 32 MNOK»."""
+        side = _side(request.getfixturevalue(versjon))
+        assert _knappene(side)[1]["tekst"] == "Over 32 MNOK"
+        steg = next(s for s in dataene(side)["steg"] if s["nr"] == 28)
+        assert ".omsetningsfilter label.valgbrikke:nth-of-type(2)" in json.dumps(steg)
+
+
+# --- D. Demoen og PRD-en -----------------------------------------------------
+
+
+class TestAK12Prd:
+    def test_fr_415_har_nivaaene(self):
+        """Ville feilet hvis FR-415 ikke nevnte nivåene og konsekvensen."""
+        prd = (PRD / "prd.md").read_text(encoding="utf-8")
+        fr = " ".join(prd.split("#### FR-415", 1)[1].split("#### FR-416", 1)[0].split())
+        assert "på målt omsetning i tre nivåer, Over 32 MNOK, 10–32 MNOK og under 10 MNOK, og Ikke målt ennå" in fr
+        assert "Nivåene er bare visning og endrer ikke sjekkene eller merket" in fr
+        assert "En aksje på 10 MNOK står i 10–32 MNOK og er merket «Utenfor målingen»." in fr
+
+    def test_datert_linje_i_endringsloggen(self):
+        """Regel 19: ville feilet uten en datert linje om FR-415 under
+        «Endringer etter 12.11»."""
+        logg = (PRD / "prd-endringslogg.md").read_text(encoding="utf-8").split("## Endringer etter 12.11", 1)[1]
+        assert re.search(r"^\*Endret 2026-12-12 \(FR-415, story 8\.43", logg, re.M)
+
+    def test_hjelp_md_nevner_de_nye_knappene(self):
+        """Regel 19: ville feilet hvis docs/hjelp.md fortsatt nevnte «Under 32
+        MNOK (kan følges)», eller ikke nevnte de nye knappene."""
+        tekst = (ROT / "docs" / "hjelp.md").read_text(encoding="utf-8")
+        assert "«Under 32 MNOK (kan følges)»" not in tekst
+        assert "«Over 32 MNOK», «10–32 MNOK (kan følges)», «Under 10 MNOK (kan følges)» eller «Ikke målt ennå»" in tekst
