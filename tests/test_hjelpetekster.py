@@ -722,7 +722,9 @@ VALGT_BORT = (
 
 # Story 8.38 (spørsmål 3, designregler §4, lagt til 09.12): «alle tre slo ut»
 # er lov bare rett etter merket «3 av 3», der tallet står med sifre.
-ALLE_TRE_ETTER_MERKET = re.compile(r"\b3 av 3 alle tre slo ut\b")
+# Story 8.44 (AK38, gruppens svar 12.12 kl. 14:08): raden «3 av 3: alle tre
+# slo ut» i «Mer om grafen» har kolon etter merket, som i steg 16.
+ALLE_TRE_ETTER_MERKET = re.compile(r"\b3 av 3:? alle tre slo ut\b")
 
 
 def synlig_tekst(html: str) -> str:
@@ -768,6 +770,7 @@ class TestStory80c:
         slo ut» bare i raden rett etter merket «3 av 3». Ville feilet hvis
         unntaket slapp gjennom «alle tre» et annet sted."""
         assert ALLE_TRE_ETTER_MERKET.sub("", "3 av 3 alle tre slo ut") == ""
+        assert ALLE_TRE_ETTER_MERKET.sub("", "3 av 3: alle tre slo ut") == ""
         assert re.search(r"\balle tre\b", ALLE_TRE_ETTER_MERKET.sub("", "Både alle tre slo ut"))
         assert hjelpetekster()["styrke_3"].ren == "3 av 3 alle tre slo ut"
 
