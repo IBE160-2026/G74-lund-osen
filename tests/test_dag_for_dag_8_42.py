@@ -401,6 +401,29 @@ class TestL7TekstenEtterStreken:
         assert "– ikke i lista" in rader, rader
 
 
+class TestL12FeilgrenenForFoersteSignal:
+    def test_basen_kan_ikke_leses(self, versjon, monkeypatch, caplog):
+        """Gjennomgangen 11.12 (L12, TH5): ville feilet hvis oversikten ga en
+        feil, eller sto med linja om grensen bakover, når første dag med
+        signal ikke kunne leses (_signalet_fra), eller feilen ikke ble
+        logget."""
+        import logging
+
+        import app as app_modul
+
+        foer = _boersdag_foer(_boersdag_foer(_foerste_signal(versjon))).isoformat()
+        assert LINJA.search(tekst(_side(versjon, f"/?periode=velg&dag={foer}")))
+
+        def feiler(tilkobling, symboler):
+            raise sqlite3.OperationalError("database is locked")
+
+        monkeypatch.setattr(app_modul, "foerste_signaldag", feiler)
+        with caplog.at_level(logging.WARNING):
+            side = _side(versjon, f"/?periode=velg&dag={foer}")
+        assert not LINJA.search(tekst(side))
+        assert "Første dag med signal kunne ikke leses: OperationalError: database is locked" in caplog.text
+
+
 class TestL9BoersometerSomOversikten:
     def test_samme_dato_naar_en_aksje_er_tatt_ut(self, ekte):  # noqa: F811
         """Gjennomgangen 11.12 (L9, ECH4): ville feilet hvis Børsometer

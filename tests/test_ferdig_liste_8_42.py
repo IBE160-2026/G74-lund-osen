@@ -7,6 +7,7 @@ Demoen og en testbase med demoens kurser uten demomerket (tmp_path, regel
 Ingen nettkall (AD-8).
 """
 
+import logging
 import re
 import sqlite3
 from datetime import date, datetime, timezone
@@ -108,6 +109,31 @@ class TestAK10U144:
         finally:
             tilkobling.close()
         assert "notatkort" not in _side(versjon)
+
+    def test_notatkortene_kan_ikke_leses(self, versjon, monkeypatch, caplog):
+        """Gjennomgangen 11.12 (L12, TH5): ville feilet hvis siden ga en
+        feil, eller sa noe om notatkortene, når de ikke kunne leses. Testen
+        skriver et kort på den første som fjernes, så siden ellers ville
+        sagt det, og lar lesingen feile."""
+        foerste = re.search(r'<span class="linje">([^<]+)</span>', _fjernes(_side(versjon))[0]).group(1).strip()
+        tilkobling = sqlite3.connect(_sti(versjon))
+        try:
+            if foerste not in _med_kort(versjon):
+                SqliteNotatlager(tilkobling).skriv(
+                    foerste, date(2026, 10, 1), "Et notat", datetime(2026, 10, 1, 18, tzinfo=timezone.utc)
+                )
+        finally:
+            tilkobling.close()
+        assert "har et notatkort" in _side(versjon)
+
+        def feiler(self):
+            raise sqlite3.OperationalError("database is locked")
+
+        monkeypatch.setattr(SqliteNotatlager, "alle_kort", feiler)
+        with caplog.at_level(logging.WARNING):
+            side = _side(versjon)
+        assert _fjernes(side) and "har et notatkort" not in side
+        assert "Notatkortene kunne ikke leses: OperationalError: database is locked" in caplog.text
 
 
 class TestAK11U142:
