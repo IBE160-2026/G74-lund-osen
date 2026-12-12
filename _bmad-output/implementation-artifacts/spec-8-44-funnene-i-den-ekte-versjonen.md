@@ -2,7 +2,7 @@
 title: 'Story 8.44: Funnene i den ekte versjonen 11.12'
 type: 'feature'
 created: '2026-12-11'
-updated: 2026-12-12T22:48
+updated: 2026-12-12T22:53
 status: 'draft'
 route: 'dispatch'
 baseline_commit: '749c8778'
@@ -1590,6 +1590,15 @@ kjøringene. Kjøringene skjedde under låsen i
 - Rettet etter kjøringen 19:16–19:35: `3bf191ab` (eldre tester) og
   `b52aec19` (AK47, nivåene uten «(kan følges)»). Så kom svaret på S1–S6:
   `e5b9bb64` spesifikasjonen og `12da4151` S1–S5.
+- Rettet etter CI på PR #218 (ad53612c: 59 feilet, 8971 besto):
+  - `19379f82`: AK19 i de eldre testene.
+  - `84f19071`: README-en står som før.
+  - `a6158549`: AK28, aksjer som venter.
+  - `e6c7a98c`: AK3, rammen.
+  - `b454cabc`: AK41, klassenavnet.
+  - `185d66c7`: storynummeret i PRD-en.
+  - `8cf444ac`: tegningen til VKVF.
+  - Feilene i omvisningen retter omvisningsdelen.
 - `73db3acc` fletter demodelen (AK26–AK29). `81ea5ada` demoaksjene er 27.
   `2c1488ea` testen for demoord med OSEBX. `d6c2ecbe` fletter én dag i
   bildet (AK12 og AK13). Avtrykkene er regnet ut på nytt der, uten nye
@@ -1862,7 +1871,9 @@ Merket står ved hver: **gruppens** (ordene fra svaret), **forslag** (våre ord,
 til gruppen) eller **egne** (bare ordene i koden, uten nytt innhold).
 Linjene er på grenen etter fletten av én dag i bildet (`d6c2ecbe`).
 
-- **AK44, gruppens innhold, våre ord (forslag):**
+- **AK44, gruppens innhold, våre ord (forslag):** De to linjene i README-en
+  er ikke på grenen. De ble tatt ut igjen i `84f19071`, fordi testene for
+  README-en låser teksten, og de går inn i README-PR-en søndag.
   - `README.md` 15. Gammel: «Første gang åpner omvisningen seg selv, og du
     finner den igjen under «Omvisning» øverst.» Ny: «De tre første gangene
     åpner omvisningen seg selv, til du lukker den, og du finner den igjen
