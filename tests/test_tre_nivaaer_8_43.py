@@ -13,6 +13,7 @@ import html
 import json
 import re
 import sqlite3
+import subprocess
 from datetime import date, datetime
 from pathlib import Path
 
@@ -241,6 +242,30 @@ class TestAK3DenTommeLista:
             assert 'class="knapp vis-alle"' in side
         assert 'data-grunn-under="' not in _side(liten)
 
+    @pytest.mark.skipif(NODE is None, reason="node finnes ikke")
+    def test_skriptet_finner_grunnen(self, liten, stier):  # noqa: F811
+        """Gjennomgangen 12.12 (L8, BL8, AKF4): ville feilet hvis nøkkelen
+        hjelp.js lager av knappen, ikke var data-grunn-… på siden, så en tom
+        liste fikk teksten fra før i stedet for grunnen. Linja med nøkkelen
+        kjøres i Node, som passer() i TestAK1."""
+        maal(stier[1], [("NYA", 50e6)])
+        skriptet = (ROT / "src" / "static" / "hjelp.js").read_text(encoding="utf-8")
+        linja = re.search(r"const noekkel = (.*);", skriptet)
+        assert linja, "linja med nøkkelen finnes ikke i hjelp.js"
+        for verdi in ("mellom", "lav"):
+            kode = f"const omsetning = {json.dumps(verdi)}; console.log(JSON.stringify({linja[1]}));"
+            svar = subprocess.run([NODE, "-e", kode], capture_output=True, text=True, timeout=60)
+            assert svar.returncode == 0, svar.stderr
+            noekkel = json.loads(svar.stdout)
+            side = _side(liten, f"/folg?omsetning={verdi}")
+            ingen = re.search(r'<p class="ingen" id="ingen-treff"([^>]*)>', side)[1]
+            # Slik dataset leser data-…: bindestrek og liten bokstav blir stor bokstav.
+            datasett = {
+                re.sub(r"-([a-z])", lambda m: m[1].upper(), navn): html.unescape(v)
+                for navn, v in re.findall(r'data-([a-z-]+)="([^"]*)"', ingen)
+            }
+            assert datasett.get(noekkel) == app_modul.tomme_grunner()[verdi], (verdi, noekkel)
+
 
 class TestAK4Adressen:
     def test_under_fra_foer_er_alle(self, liten, stier):  # noqa: F811
@@ -258,6 +283,8 @@ class TestAK4Adressen:
         side = _side(liten, "/folg?bransje=Kraft&omsetning=mellom&sorter=navn&bytt=DNB")
         assert _rader(side) == ["NYC"]
         assert next(k for k in _knappene(side) if k["verdi"] == "mellom")["checked"]
+        # Gjennomgangen 12.12 (L8): sorteringen er valgt.
+        assert '<input type="radio" name="sorter" value="navn" checked>' in side
         assert '<input type="hidden" name="bytt" value="DNB">' in side
         assert '<input type="checkbox" name="bransje" value="Kraft" checked>' in side
         assert "omsetning=mellom" in side.split('<a class="valgbrikke" href="', 1)[1].split('"', 1)[0]

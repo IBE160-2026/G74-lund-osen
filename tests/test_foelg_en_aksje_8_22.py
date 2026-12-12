@@ -201,12 +201,12 @@ class TestFilteret:
         )
 
     def test_maalt_omsetning(self, klient, stier):  # noqa: F811
-        """Spørsmål 6: ville feilet hvis «Over 32 MNOK», «Under 32 MNOK» eller
-        «Ikke målt ennå» viste feil aksjer. NYC er målt med feil, og regnes
+        """Spørsmål 6: ville feilet hvis «Over 32 MNOK», «10–32 MNOK», «Under 10
+        MNOK» eller «Ikke målt ennå» viste feil aksjer (story 8.43). NYC er målt med feil, og regnes
         som ikke målt, som i Valglager.omsetning."""
         maal(stier[1], [("NYA", 50e6), ("NYB", 10e6), ("NYC", None)])
         assert _rader(_side(klient, "/folg?omsetning=over")) == ["NYA"]
-        # Story 8.43: NYB med 10 MNOK står i «10–32 MNOK», og «under» fra før er «Alle».
+        # Story 8.43: NYB med 10 MNOK står i «10–32 MNOK», og ingen er under 10 MNOK.
         assert _rader(_side(klient, "/folg?omsetning=mellom")) == ["NYB"]
         assert _rader(_side(klient, "/folg?omsetning=lav")) == []
         assert _rader(_side(klient, "/folg?omsetning=ikke")) == ["NYC", "NYD"]

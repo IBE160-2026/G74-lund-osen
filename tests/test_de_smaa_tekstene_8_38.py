@@ -340,7 +340,7 @@ class TestFoelgSiden:
 
         monkeypatch.setattr(valg, "GRENSE_MNOK", 40.0)
         assert "over 40 MNOK om dagen" in valg.omsetningslinje()
-        # Story 8.43: «10–40 MNOK (kan følges)» og «Under 10 MNOK (kan følges)» etter grensen.
+        # Story 8.43: knappen «10–40 MNOK (kan følges)» følger grensen.
         assert ("mellom", "10–40 MNOK (kan følges)") in ferdige_lister.omsetningsfilter()
 
     @pytest.mark.parametrize("versjon", ["klient", "ekte"])
