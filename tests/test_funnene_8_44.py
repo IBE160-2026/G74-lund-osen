@@ -816,3 +816,46 @@ class TestAK45LinjaOverKortene:
 
     def test_ingen_raadsord(self):
         assert not raadene(AK45_LINJA)
+
+
+# --- AK46: hjelpen ved «Følg en aksje» ----------------------------------------
+
+
+class TestAK46HjelpenVedFoelg:
+    """AK46 (gruppens svar 12.12 kl. 19:00): en faktasetning om aksjer som er
+    nye på børsen eller tas av den, og setningene om «Utenfor målingen» slik
+    siden og koden gjør det etter 8.43."""
+
+    def test_ny_eller_tatt_av_boersen(self):
+        """Ville feilet uten teksten, eller med tallet skrevet for hånd."""
+        import hjelpetekster as ht
+        from signalberegning import nodvendige_dager
+
+        t = ht.hjelpetekster()["ny_paa_boersen_folg"]
+        assert t.tekst == (
+            f"En aksje som er ny på børsen, får signal først når den har {nodvendige_dager()} børsdager med "
+            "kurser. En aksje som tas av børsen, får ingen nye kurser og blir stående med siste dag."
+        )
+        assert ("src/signalberegning.py", "def nodvendige_dager(") in t.kilder
+        assert not raadene(t.tekst)
+
+    def test_i_vinduet_etter_ikke_maalt(self, versjon):
+        """Ville feilet hvis teksten ikke sto i hjelpen bak «?» ved «Følg en
+        aksje», etter teksten om aksjer som ikke er målt."""
+        import hjelpetekster as ht
+
+        vindu = html.unescape(side(versjon, "/folg").split('id="hjelp-folg"', 1)[1])
+        tekstene = ht.hjelpetekster()
+        plassene = [vindu.index(tekstene[n].ren) for n in ("ikke_maalt_folg", "ny_paa_boersen_folg")]
+        assert plassene == sorted(plassene)
+
+    def test_hjelp_md_har_setningene(self):
+        """Ville feilet hvis docs/hjelp.md ikke sa det samme som hjelpen."""
+        from signalberegning import nodvendige_dager
+
+        hjelpen = (ROT / "docs" / "hjelp.md").read_text(encoding="utf-8")
+        assert (
+            f"En aksje som er ny på børsen, får signal først når den har {nodvendige_dager()} børsdager med kurser."
+            in hjelpen
+        )
+        assert "En aksje som tas av børsen, får ingen nye kurser og blir stående med siste dag." in hjelpen

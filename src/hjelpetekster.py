@@ -999,6 +999,22 @@ def hjelpetekster(p: Parametre = STANDARD) -> dict[str, Hjelpetekst]:
             "En aksje som ikke er målt ennå, merkes «Utenfor målingen» når den følges.",
             ((FERDIGE_LISTER, "def utenfor(self) -> bool:"), (VALG, "def utenfor_maalingen(")),
         ),
+        # Story 8.44 (AK46, gruppens svar 12.12 kl. 19:00): en aksje som er ny
+        # på børsen eller tas av den. Egen tekst, fordi foelg_en_aksje alt har
+        # tre setninger (8.0c). Tallet er nodvendige_dager(). En aksje med
+        # kurser som ikke får nye, står i tabellen med sin siste dag og telles
+        # som «mangler kurs» (markedsoversikt.maalte_aksjer); bare en aksje uten
+        # en eneste kurs tas ut av seg selv (valg.uten_rader).
+        "ny_paa_boersen_folg": Hjelpetekst(
+            "",
+            f"En aksje som er ny på børsen, får signal først når den har {_vis(nodvendige_dager(), 'heltall')} "
+            "børsdager med kurser. En aksje som tas av børsen, får ingen nye kurser og blir stående med siste dag.",
+            (
+                (SIGNALBEREGNING, "def nodvendige_dager("),
+                (MARKEDSOVERSIKT, "def maalte_aksjer("),
+                (VALG, "def uten_rader("),
+            ),
+        ),
         # Story 8.38 (AK14, del 1): hjelpen ved overskriften på Innstillinger.
         "innstillinger": Hjelpetekst(
             "",
