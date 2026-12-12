@@ -149,11 +149,15 @@ class TestFunnene:
     @pytest.mark.parametrize("versjon", ["klient", "ekte"])
     def test_hovedindeksen_sier_hvilken_indeks(self, versjon, request):
         """Svaret kl. 17:06: ville feilet hvis «?» ved Hovedindeksen ikke sa
-        først hvilken indeks det er, med den samme teksten i begge versjonene."""
+        først hvilken indeks det er, med den samme teksten i begge versjonene.
+        Story 8.44 (AK47, gruppens svar 12.12 kl. 19:15): setningen om DEMIX
+        står bare i demoen."""
         side = _side(request.getfixturevalue(versjon), "/")
         vindu = side.split('id="hjelp-hovedindeks"', 1)[1].split('<p class="lukkes">', 1)[0]
         tekster = re.findall(r"<p>(?:<strong>[^<]*</strong> )?([^<]*)</p>", vindu)
-        assert tekster[0] == "OSEBX er hovedindeksen på Oslo Børs. I demoen heter den oppdiktede indeksen DEMIX."
+        assert tekster[0] == "OSEBX er hovedindeksen på Oslo Børs."
+        assert (tekster[1] == "I demoen heter den oppdiktede indeksen DEMIX.") == (versjon == "klient")
+        assert ("DEMIX" in vindu) == (versjon == "klient")
 
     def test_dine_egne_aksjer_som_oversikten(self, klient):
         """Svaret kl. 17:12: ville feilet hvis «Dine egne aksjer» hadde egen

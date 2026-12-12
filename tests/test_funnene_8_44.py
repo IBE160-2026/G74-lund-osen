@@ -859,3 +859,125 @@ class TestAK46HjelpenVedFoelg:
             in hjelpen
         )
         assert "En aksje som tas av børsen, får ingen nye kurser og blir stående med siste dag." in hjelpen
+
+
+# --- AK47: hjelpetekstene etter rådets lesing ---------------------------------
+
+
+def _nivaaene() -> dict[str, str]:
+    import ferdige_lister
+
+    return dict(ferdige_lister.omsetningsfilter())
+
+
+class TestAK47Nivaaene:
+    """AK47 steg 1 (gruppens svar 12.12 kl. 19:15): hjelpen sier nivåene slik
+    «Følg en aksje» viser dem etter 8.43, med navnene fra siden."""
+
+    def test_foelg_en_aksje(self, monkeypatch):
+        """Ville feilet med «Under 32 MNOK om dagen merkes …», eller med
+        tallene skrevet inn (testen bytter grensene)."""
+        import ferdige_lister
+        import hjelpetekster as ht
+        import valg
+
+        n = _nivaaene()
+        assert ht.hjelpetekster()["foelg_en_aksje"].ren.endswith(
+            f"Aksjene i «{n[ferdige_lister.MELLOM]}» og «{n[ferdige_lister.LAV]}» merkes «Utenfor målingen»."
+        )
+        assert "«10–32 MNOK (kan følges)» og «Under 10 MNOK (kan følges)»" in ht.hjelpetekster()["foelg_en_aksje"].ren
+        monkeypatch.setattr(valg, "GRENSE_MNOK", 33.0)
+        monkeypatch.setattr(valg, "NIVAAGRENSE_MNOK", 11.0)
+        assert "«11–33 MNOK (kan følges)» og «Under 11 MNOK (kan følges)»" in ht.hjelpetekster()["foelg_en_aksje"].ren
+
+    def test_ikke_maalt(self):
+        """Ville feilet uten navnet på nivået, «Ikke målt ennå»."""
+        import ferdige_lister
+        import hjelpetekster as ht
+
+        assert ht.hjelpetekster()["ikke_maalt_folg"].ren == (
+            f"En aksje i «{_nivaaene()[ferdige_lister.IKKE_MAALT]}» merkes «Utenfor målingen» når den følges, "
+            "til omsetningen er målt."
+        )
+
+    def test_dine_egne_aksjer(self):
+        """Ville feilet uten en tekst om aksjene som ikke er målt ennå, som
+        egne_utenfor merker, i vinduet ved «Dine egne aksjer». Teksten fra
+        8.42 står som før, så den har høyst 50 ord."""
+        import hjelpetekster as ht
+
+        t = ht.hjelpetekster()
+        assert t["ikke_maalt_egne"].tekst == (
+            "En aksje som ikke er målt ennå, merkes også «Utenfor målingen», til omsetningen er målt."
+        )
+        assert "Under 32 MNOK om dagen merkes «Utenfor målingen»: kan følges" in t["dine_egne_aksjer"].tekst
+        assert len(re.findall(r"\w+", t["dine_egne_aksjer"].tekst)) <= 50
+
+    def test_i_vinduet(self, versjon):
+        """Ville feilet hvis vinduet ved «Følg en aksje» hadde den gamle setningen."""
+        vindu = html.unescape(side(versjon, "/folg").split('id="hjelp-folg"', 1)[1])
+        assert "Aksjene i «10–32 MNOK (kan følges)» og «Under 10 MNOK (kan følges)» merkes «Utenfor målingen»." in vindu
+        assert "Under 32 MNOK om dagen merkes" not in vindu
+
+    def test_hjelp_md(self):
+        """Ville feilet hvis docs/hjelp.md ikke sa det samme som hjelpen."""
+        hjelpen = (ROT / "docs" / "hjelp.md").read_text(encoding="utf-8")
+        assert "«Aksjene i «10–32 MNOK (kan følges)» og «Under 10 MNOK (kan følges)» merkes «Utenfor målingen».»" in (
+            hjelpen
+        )
+
+
+DEMOORD = re.compile(r"(?i)\bdemo\w*|DEMIX")
+
+
+class TestAK47DemoordIDenEkte:
+    """AK47 steg 2 (gruppens svar 12.12 kl. 19:15): setningene som bare
+    gjelder demoen, vises bare i demoen."""
+
+    def test_tekstene(self):
+        """Ville feilet med setningene om demoen i tekstene begge versjonene viser."""
+        import hjelpetekster as ht
+
+        t = ht.hjelpetekster()
+        assert t["hovedindeksnavnet"].tekst == "OSEBX er hovedindeksen på Oslo Børs."
+        assert t["hovedindeksnavnet_demo"].tekst == "I demoen heter den oppdiktede indeksen DEMIX."
+        assert "Demoen" not in t["neste_henting"].tekst
+        assert t["neste_henting_demo"].tekst == "Demoen henter ikke."
+
+    def test_ingen_side_i_den_ekte_har_demoord(self, ekte):  # noqa: F811
+        """Ville feilet med «DEMIX» ved Hovedindeksen eller «Demoen henter
+        ikke.» bak «Oppdatert» i den ekte versjonen. Går gjennom alle
+        adressene i app.url_map, som testen fra AK8, med hjelpevinduene."""
+        funn = []
+        for adresse in _adressene(ekte):
+            svar = ekte.get(adresse)
+            if svar.status_code != 200:
+                continue
+            for treff in DEMOORD.finditer(synlig(svar.get_data(as_text=True))):
+                funn.append((adresse, treff[0]))
+        assert not funn, funn
+
+    def test_demoen_har_dem(self, klient):  # noqa: F811
+        """Ville feilet hvis setningene var borte fra demoen."""
+        forsiden = html.unescape(side(klient, "/"))
+        vindu = forsiden.split('id="hjelp-hovedindeks"', 1)[1]
+        assert "I demoen heter den oppdiktede indeksen DEMIX." in vindu
+        assert "Demoen henter ikke." in forsiden.split('id="hjelp-hentet"', 1)[1]
+
+    def test_boerslista(self):
+        """Ville feilet med «Nye aksjer kommer med når lista leses på nytt.»"""
+        import hjelpetekster as ht
+        from boerslista import boerslista_dato
+
+        assert ht.hjelpetekster()["boerslista"].tekst == (
+            f"Lista over Oslo Børs er fra {boerslista_dato():%d.%m.%Y}. "
+            "Lista leses ikke på nytt av seg selv, så nyere aksjer er ikke med."
+        )
+
+    def test_noekkelen(self):
+        """Ville feilet med «fordi den aldri rører den»."""
+        import hjelpetekster as ht
+
+        assert ht.hjelpetekster()["bytt_noekkel_docker"].tekst.endswith(
+            "Siden har ikke noe felt for nøkkelen, fordi appen aldri viser eller lagrer nøkkelen på siden."
+        )

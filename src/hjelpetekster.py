@@ -294,10 +294,23 @@ def _grense_mnok() -> str:
     return valg.hel_mnok(valg.GRENSE_MNOK)
 
 
+def _nivaanavn() -> dict[str, str]:
+    """Story 8.44 (AK47, gruppens svar 12.12 kl. 19:15): navnene på nivåene
+    slik «Følg en aksje» viser dem (ferdige_lister.omsetningsfilter), med
+    tallene fra GRENSE_MNOK, NIVAAGRENSE_MNOK og hel_mnok(). Inne i
+    funksjonen, som _grense_mnok()."""
+    import ferdige_lister
+
+    return dict(ferdige_lister.omsetningsfilter())
+
+
 def hjelpetekster(p: Parametre = STANDARD) -> dict[str, Hjelpetekst]:
     """Alle hjelpetekstene, med tallene fra p. Teksten om maalingen bruker
     MAALTE_GRENSER, fordi den sier hva som ble maalt."""
     sone = _vis(p.noytralsone * 100, "grense")
+    import ferdige_lister
+
+    nivaa = _nivaanavn()
     # Gruppens svar 04.11 kl. 09:58. Her, fordi boersometer.py importerer
     # denne modulen.
     from boersometer import GRENSE_STERK
@@ -422,11 +435,15 @@ def hjelpetekster(p: Parametre = STANDARD) -> dict[str, Hjelpetekst]:
         # i begge versjonene, først i vinduet ved Hovedindeksen.
         "hovedindeksnavnet": Hjelpetekst(
             "",
-            "OSEBX er hovedindeksen på Oslo Børs. I demoen heter den oppdiktede indeksen DEMIX.",
-            (
-                ("src/indeksdata.py", 'HOVEDINDEKS = Indeks("OSEBX"'),
-                ("src/demo.py", 'DEMOINDEKS = Indeks("DEMIX"'),
-            ),
+            # Story 8.44 (AK47, gruppens svar 12.12 kl. 19:15): setningen om DEMIX
+            # er en egen tekst, som bare vises i demoen.
+            "OSEBX er hovedindeksen på Oslo Børs.",
+            (("src/indeksdata.py", 'HOVEDINDEKS = Indeks("OSEBX"'),),
+        ),
+        "hovedindeksnavnet_demo": Hjelpetekst(
+            "",
+            "I demoen heter den oppdiktede indeksen DEMIX.",
+            (("src/demo.py", 'DEMOINDEKS = Indeks("DEMIX"'),),
         ),
         # Story 2.9b (FR-105): søylene under indeksen. Story 8.2b, a (U26):
         # i et eget vindu, og kortere, fordi forklaringen under søylene
@@ -558,13 +575,17 @@ def hjelpetekster(p: Parametre = STANDARD) -> dict[str, Hjelpetekst]:
         # Story 8.38 (AK55, tillegget kl. 21:10): klokkeslettet fra TIDSGRENSE.
         "neste_henting": Hjelpetekst(
             "Neste henting:",
-            f"tidligst {grensen_som_tekst()} en børsdag. Kursene hentes bare hvis appen eller kveldsjobben kjører. "
-            "Demoen henter ikke.",
+            # Story 8.44 (AK47, gruppens svar 12.12 kl. 19:15): «Demoen henter
+            # ikke.» er en egen tekst, som bare vises i demoen.
+            f"tidligst {grensen_som_tekst()} en børsdag. Kursene hentes bare hvis appen eller kveldsjobben kjører.",
             (
                 (BOERSDAG, "def neste_henting("),
                 (MARKEDSOVERSIKT, "def neste_henting_tekst("),
                 (APP, "def _neste_henting("),
             ),
+        ),
+        "neste_henting_demo": Hjelpetekst(
+            "", "Demoen henter ikke.", (("src/demo.py", "SLUTTDATO = date(2026, 10, 9)"),)
         ),
         # Story 8.2a, b (U23): en aksje uten kurser har en rad nederst i
         # tabellen, ikke bare navnet under den.
@@ -917,7 +938,10 @@ def hjelpetekster(p: Parametre = STANDARD) -> dict[str, Hjelpetekst]:
         "bytt_noekkel_docker": Hjelpetekst(
             "",
             "Med Docker, eller uten startskriptet, skriver du den nye nøkkelen etter EODHD_API_KEY= selv og "
-            "starter appen på nytt. Siden har ikke noe felt for nøkkelen, fordi den aldri rører den.",
+            # Story 8.44 (AK47, gruppens svar 12.12 kl. 19:15): webserveren leser
+            # aldri nøkkelen (AD-10).
+            "starter appen på nytt. Siden har ikke noe felt for nøkkelen, fordi appen aldri viser eller lagrer "
+            "nøkkelen på siden.",
             ((APP, "AD-10"),),
         ),
         "kallene_lista": Hjelpetekst(
@@ -957,6 +981,18 @@ def hjelpetekster(p: Parametre = STANDARD) -> dict[str, Hjelpetekst]:
                 (VALG, "def ta_i_bruk("),
             ),
         ),
+        # Story 8.44 (AK47, gruppens svar 12.12 kl. 19:15): en egen aksje som
+        # ikke er målt ennå, merkes også (egne_utenfor). Egen tekst, fordi
+        # dine_egne_aksjer alt har tre setninger (8.0c) og 48 ord.
+        "ikke_maalt_egne": Hjelpetekst(
+            "",
+            "En aksje som ikke er målt ennå, merkes også «Utenfor målingen», til omsetningen er målt.",
+            (
+                (FERDIGE_LISTER, "def egne_utenfor("),
+                (FERDIGE_LISTER, "def omsetningen("),
+                (VALG, "def utenfor_maalingen("),
+            ),
+        ),
         # Story 8.22: hjelpen ved «Følg en aksje», med lista, sorteringen og
         # merkene, i tre setninger (story 8.0c). Tillegg 3 (svarene 10.11 kl.
         # 22:44): sorteringen i stedet for forslagene, og at den ikke er en
@@ -970,12 +1006,16 @@ def hjelpetekster(p: Parametre = STANDARD) -> dict[str, Hjelpetekst]:
             "Lista har aksjene på Oslo Børs appen ikke følger ennå, med en bransje appen kjenner. "
             "«Mest omsatt først» ordner etter omsetningen de 3 siste månedene, ikke etter signalet. "
             # Gjennomgangen av 8.38 (AKF11, ECH14): grensen fra valg.GRENSE_MNOK.
-            f"Under {_grense_mnok()} MNOK om dagen merkes «Utenfor målingen».",
+            # Story 8.44 (AK47, gruppens svar 12.12 kl. 19:15): nivåene med
+            # navnene fra siden, som ble lagt til i 8.43.
+            f"Aksjene i «{nivaa[ferdige_lister.MELLOM]}» og «{nivaa[ferdige_lister.LAV]}» merkes «Utenfor målingen».",
             (
                 (FERDIGE_LISTER, "def foelgbare("),
                 (FERDIGE_LISTER, "def sorter("),
                 (FERDIGE_LISTER, "def bransjen("),
+                (FERDIGE_LISTER, "def omsetningsfilter("),
                 (VALG, "GRENSE_MNOK = 32.0"),
+                (VALG, "NIVAAGRENSE_MNOK = 10.0"),
             ),
         ),
         # Story 8.43 (AK9, spørsmål 11, gruppens svar 11.12 kl. 12:15): setningen
@@ -994,10 +1034,21 @@ def hjelpetekster(p: Parametre = STANDARD) -> dict[str, Hjelpetekst]:
         # Story 8.38 (AK54, spørsmål 40, gruppens svar 09.12 kl. 22:47): i lista
         # står «ikke målt ennå», og merket kommer når aksjen følges
         # (Foelgbar.utenfor og valg.utenfor_maalingen).
+        # Story 8.44 (AK46, gruppens svar 12.12 kl. 19:00): «til omsetningen
+        # er målt», som linja på siden (folg.html): når kursene er hentet,
+        # regnes omsetningen av dem (ferdige_lister.omsetningen), og merket
+        # følger den (egne_utenfor).
         "ikke_maalt_folg": Hjelpetekst(
             "",
-            "En aksje som ikke er målt ennå, merkes «Utenfor målingen» når den følges.",
-            ((FERDIGE_LISTER, "def utenfor(self) -> bool:"), (VALG, "def utenfor_maalingen(")),
+            # Story 8.44 (AK47): med navnet på nivået, som på siden.
+            f"En aksje i «{nivaa[ferdige_lister.IKKE_MAALT]}» merkes «Utenfor målingen» når den følges, "
+            "til omsetningen er målt.",
+            (
+                (FERDIGE_LISTER, "def utenfor(self) -> bool:"),
+                (VALG, "def utenfor_maalingen("),
+                (FERDIGE_LISTER, "def egne_utenfor("),
+                (FERDIGE_LISTER, "def omsetningen("),
+            ),
         ),
         # Story 8.44 (AK46, gruppens svar 12.12 kl. 19:00): en aksje som er ny
         # på børsen eller tas av den. Egen tekst, fordi foelg_en_aksje alt har
@@ -1026,8 +1077,15 @@ def hjelpetekster(p: Parametre = STANDARD) -> dict[str, Hjelpetekst]:
         # fila lista leses fra (boerslista.LISTEFIL), ikke skrevet inn.
         "boerslista": Hjelpetekst(
             "",
-            f"Lista over Oslo Børs er fra {boerslista_dato():%d.%m.%Y}. Nye aksjer kommer med når lista leses på nytt.",
-            (("src/boerslista.py", "LISTEFIL = PROSJEKTROT"), ("src/fetch_prices.py", "omsetning.LISTEFIL")),
+            # Story 8.44 (AK47, gruppens svar 12.12 kl. 19:15): lista leses bare
+            # med --les-boerslista, aldri av kveldshentingen.
+            f"Lista over Oslo Børs er fra {boerslista_dato():%d.%m.%Y}. "
+            "Lista leses ikke på nytt av seg selv, så nyere aksjer er ikke med.",
+            (
+                ("src/boerslista.py", "LISTEFIL = PROSJEKTROT"),
+                ("src/fetch_prices.py", "omsetning.LISTEFIL"),
+                ("src/fetch_prices.py", "if argumenter.les_boerslista:"),
+            ),
         ),
         # Story 10.6 (utdraget 08.11 §3): hjelpen ved «Børsdagen kort
         # fortalt», med ordene fra utdraget i tre setninger, fordi hver

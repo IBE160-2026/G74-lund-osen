@@ -545,7 +545,8 @@ class TestSidene:
                 # Story 8.26 (tillegg 5): den første knappen.
                 "hjelp-perioden": ["perioden_oversikten", "foerste_knapp"],
                 # Story 2.12: «Dine egne aksjer» under tabellen.
-                "hjelp-egne": ["dine_egne_aksjer"],
+                # Story 8.44 (AK47): og en aksje som ikke er målt ennå.
+                "hjelp-egne": ["dine_egne_aksjer", "ikke_maalt_egne"],
                 # Story 10.6: «Børsdagen kort fortalt» under tabellen.
                 "hjelp-boersdagen": ["boersdagen_kort_fortalt"],
             },

@@ -110,7 +110,7 @@
     {% block innhold %}{% endblock %}
   </main>
   {#- Story 8.38 (AK17, AK23): vinduet ved «Oppdatert», likt på alle sidene. #}
-  {% if hentet %}{{ hjelpevindu("hjelp-hentet", "Oppdatert", [("", ["oppdatert", "neste_henting", "ingen_kurser"])]) }}{% endif %}
+  {% if hentet %}{{ hjelpevindu("hjelp-hentet", "Oppdatert", [("", ["oppdatert", "neste_henting"] + (["neste_henting_demo"] if eksempeltall else []) + ["ingen_kurser"])]) }}{% endif %}
 
   {#- Story 8.27: panelet for «Mine notater». Skjult til skriptet åpner det
       fra 1056 px. Innholdet står i en <template>, som ikke vises og ikke

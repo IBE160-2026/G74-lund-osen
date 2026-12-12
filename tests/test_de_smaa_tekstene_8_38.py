@@ -638,7 +638,11 @@ class TestHjelpen:
 
         t = ht.hjelpetekster()
         assert "eller ikke målt" not in t["foelg_en_aksje"].tekst
-        assert t["ikke_maalt_folg"].tekst == "En aksje som ikke er målt ennå, merkes «Utenfor målingen» når den følges."
+        # Story 8.44 (AK46 og AK47): «til omsetningen er målt», som linja på
+        # siden, og navnet på nivået, som filteret.
+        assert t["ikke_maalt_folg"].tekst == (
+            "En aksje i «Ikke målt ennå» merkes «Utenfor målingen» når den følges, til omsetningen er målt."
+        )
         malen = (ROT / "src" / "templates" / "folg.html").read_text(encoding="utf-8")
         assert "så den merkes «Utenfor målingen» når den følges, til omsetningen er målt." in malen
         assert '<span class="ikke-maalt">ikke målt ennå</span>' in malen
