@@ -246,7 +246,7 @@ class TestBoersometeret:
         vindu = html.split('id="hjelp-tabell-volum"', 1)[1][:3000]
         assert "Lavt er under 1, vanlig fra 1 til og med 1,5, og høyt over 1,5" in vindu
         endring = html.split('id="hjelp-tabell-endring"', 1)[1][:3000]
-        assert "gjennomsnittet av endringen for aksjene i bransjen som har kurs, uten vekt" in endring
+        assert "snittet av endringen for aksjene i bransjen som har kurs, og de teller like mye" in endring
 
     def test_knappen_ser_ut_som_en_knapp(self):
         """Ville feilet hvis «Se tallene som tabell» sto som vanlig tekst."""
@@ -324,7 +324,8 @@ class TestTekstenUnderGrafen:
         kort = fig.split('<p class="graf-kort">', 1)[1].split("</p>", 1)[0]
         assert kort.startswith("Linjene er kursen og 50-dagers snittet")
         detaljer = fig.split('<details class="mer-om-grafen"><summary>Mer om grafen</summary>', 1)[1]
-        assert "Det lyse båndet er sjekk 2" in detaljer and "Den stiplede linja er hovedindeksen" in detaljer
+        # Story 8.42, tillegg D (gruppens svar 11.12 kl. 17:45): «Mer om grafen» i rader.
+        assert "Bevegelse: det lyse båndet" in detaljer and "Hovedindeksen, regnet om" in detaljer
         assert "font-size: 1rem" in _regel("figcaption .graf-kort")
 
 

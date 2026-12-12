@@ -175,7 +175,16 @@ class TestKurseneOgIndeksen:
             if aksje.symbol == "MTFJ":
                 continue
             for r in demo.serie(nummer, aksje, dager):
-                h.update(f"{aksje.symbol};{r.dato};{r.slutt!r};{r.justert_slutt!r};{r.volum}\n".encode())
+                # Lagt til 2026-12-10 (story 8.39, spørsmål 2): sluttkursen før
+                # den oppdiktede justeringsdagen er høyere; her er den den
+                # justerte, så avtrykket viser at alt annet er som før.
+                slutt = r.slutt
+                if aksje.symbol == demo.JUSTERT_I_DEMOEN and r.dato < demo.JUSTERINGSDAG:
+                    # Gjennomgangen av 8.39 (ECH7, TH18): sluttkursen er den
+                    # justerte med JUSTERING lagt til, ikke hvilken som helst.
+                    assert r.slutt == round(r.justert_slutt * (1 + demo.JUSTERING), 2), r
+                    slutt = r.justert_slutt
+                h.update(f"{aksje.symbol};{r.dato};{slutt!r};{r.justert_slutt!r};{r.volum}\n".encode())
         assert h.hexdigest() == SERIENE_FOER
 
     def test_demoindeksen_regnes_av_de_15(self, mal):
@@ -217,7 +226,8 @@ class TestOversikten:
         """AK2 og AK10. Ville feilet hvis de tre sto som «Venter på henting»,
         ikke var merket «Egen», eller var «Utenfor målingen»."""
         side = _side(klient)
-        assert "3 egne · appen følger 18 av 18" in side
+        # Story 8.42 (spørsmål 15, gruppens svar 10.12 kl. 20:05): «1 egen aksje» og «3 egne aksjer».
+        assert "3 egne aksjer · appen følger 18 av 18" in side
         radene = _egne_radene(side)
         assert set(radene) == set(DE_TRE)
         for symbol, rad in radene.items():
@@ -232,13 +242,15 @@ class TestOversikten:
         assert svar.status_code == 303 and "feil=" not in svar.headers["Location"]
         side = _side(klient)
         # Aksjen som fjernes, står i lista til en henting, og demoen henter ikke.
-        assert FORKLARINGSLINJA not in side and "2 egne · appen følger 18 nå, 17 etter neste henting" in side
+        # Story 8.42 (spørsmål 15, gruppens svar 10.12 kl. 20:05): «1 egen aksje» og «3 egne aksjer».
+        assert FORKLARINGSLINJA not in side and "2 egne aksjer · appen følger 18 nå, 17 etter neste henting" in side
         kode = re.search(r'href="/folg\?kode=([A-Z0-9-]+)"', _side(klient, "/folg")).group(1)
         svar = klient.post("/folg", data={"kode": kode})
         assert svar.status_code == 303 and "feil=" not in svar.headers["Location"]
         side = _side(klient)
         assert "Tabellen har 19 aksjer. 1 har ikke tall fredag: 1 venter på henting." in side
-        assert "3 egne · appen følger 18 av 18" in side
+        # Story 8.42 (spørsmål 15, gruppens svar 10.12 kl. 20:05): «1 egen aksje» og «3 egne aksjer».
+        assert "3 egne aksjer · appen følger 18 av 18" in side
         assert re.search(r"\d+ av 18 aksjer skilte seg ut fredag", _synlig(side))
 
 

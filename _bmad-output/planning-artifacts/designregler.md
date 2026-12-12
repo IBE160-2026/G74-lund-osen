@@ -2,7 +2,7 @@
 title: "Designregler"
 status: aktiv
 created: 2026-10-01
-updated: 2026-12-10T00:48
+updated: 2026-12-11T16:29
 ---
 
 # Designregler
@@ -39,6 +39,7 @@ Regler for hvordan alle skjermbildene ser ut. Kravene står i `prd.md` og `epics
 - Den første knappen heter «I går» når siste børsdag i dataene var i går, og «I dag» når den er fra i dag. Ellers står ukedagen, for eksempel «Fredag» på en mandag. Knappen er valgt når siden åpnes. Unntaket er kursgrafen, som åpner med 6 mnd (FR-201).
 - «Velg dag» åpner en kalender, og dagen som er valgt, står på knappen. Signalet den dagen vises bare når vurderingen er lagret, ellers «– ikke lagret» (NFR-08).
   *Rettet 2026-11-07 (story 8.20a, gruppens svar 06.11 kl. 22:24, 23:23, 23:30, 23:34 og 23:42, og 07.11 kl. 10:33):* datoen står i feltet, ikke på knappen. Feltet viser siste børsdag ved den første knappen og dagen som er valgt, og er tomt i en periode. Datoen står etter periodeknappene på samme linje, og er linja for smal, står den med pilene og «Vis dagen» på egen linje til venstre. Pilene for forrige og neste børsdag står bare når feltet viser en dag, og er grå ved første og siste dag feltet godtar. På aksjesiden står datovelgeren bare ved grafen (spørsmål 6).
+  *Endret 2026-12-10 (story 8.42, del 1 kl. 19:15 og gruppens svar 10.12 kl. 20:05, spørsmål 8):* en dag valgt i kalenderen i feltet vises med en gang, på alle fire sidene. Skrevet med tastaturet vises dagen ved Enter eller «Vis dagen», som står, og uten skript virker «Vis dagen» som før. Er dagen før første dag med signal, står linja om grensen bakover under periodevalget, og på aksjesiden i linja øverst (spørsmål 5).
   *Rettet 2026-10-03 (story 2.2b, Marians beslutning kl. 22:30):* en dag uten rad viser «– ikke vurdert», samme tekst som oversikten og aksjedetaljen. Har raden en grunn, står grunnen i stedet.
   *Presisert 2026-10-04 (gjennomgangen av 2.2b):* «ikke vurdert» gjelder en børsdag uten rad. En dag som ikke er børsdag, viser «– ikke børsdag», så de to tilstandene i FR-409 ikke slås sammen.
 - Startdagen for periodene følger én skriftlig regel, lik for alle, som skrives og testes før et periodevalg bygges (NFR-08).
@@ -99,6 +100,8 @@ Regler for hvordan alle skjermbildene ser ut. Kravene står i `prd.md` og `epics
 
 ## 4. Ordliste – samme ord på alle sidene (01.10)
 
+*Lagt til 2026-12-10 (story 8.42, gruppens svar 10.12 kl. 20:05, spørsmål 1):* ordlista som gjelder nå, står i [`docs/ordlista.md`](../../docs/ordlista.md), med ordet, hva det betyr, merket og ordene som ikke brukes. Lista under står som historikk fra 01.10, og der de to spriker, gjelder `docs/ordlista.md`. `tests/test_ordlista_8_42.py` leser «Ikke bruk» derfra.
+
 *Ført 2026-10-13 ordrett fra designtavla i Claude, versjon 1791623938-3408, med «-» for «•». Ordlista er ikke kontrollert mot koden og PRD-en etter 02.10. Det gjør den samlede endringen (samlelista punkt 8 og 10) før noe herfra brukes i appen.*
 
 *Lagt til 2026-10-13:* kontrollert i endringsforslaget 13.10, punkt 4.3, og rettet under punktene. Punkt 21 venter til etter prøven i kveld (svar 6 og N1).
@@ -138,6 +141,8 @@ Regler for hvordan alle skjermbildene ser ut. Kravene står i `prd.md` og `epics
 - Sammenligning: hver rad får en linje til for dagen du sammenligner med: sluttkursen, endringen siden da, og T, B og I den dagen, med T rett under T. Retningen står bare for i går. Kolonnehodet sier «i går», og datoen står i gult under.
   *Rettet 2026-10-13, endringsforslaget 13.10 (punkt 4.3):* retningen står bare for siste børsdag. Kolonnehodet følger den første knappen i periodevalget (§2), og datoen står under, uten gult (§3).
 - U ved kursen: aksjen har betalt utbytte i perioden. Endringen er justert for utbytte, sluttkursen er ikke det, så de to stemmer ikke helt med hverandre (FR-101, FR-407).
+  *Rettet 2026-12-10 (story 8.39, spørsmål 1 og 16, gruppens svar 10.12 kl. 20:00):* merket heter «justeringsdag» og er en kort strek nederst i kursgrafen, uten U, fordi appen ser at kursen ble regnet om, ikke hvorfor (FR-407). U for utbytte venter på data fra kilden.
+  *Rettet 2026-12-11 (gjennomgangen av 8.39, AKF7):* merket heter «justeringsdag»: ordet under endringen i oversikten og Min liste, og en kort strek nederst i kursgrafen, uten U (FR-407). Linja over beskrev bare grafen.
 - Ikke vurdert: en dag uten lagret vurdering. Signalet regnes aldri ut på nytt av kursene i ettertid (designregler §2, story 2.7).
   *Rettet 2026-10-13, endringsforslaget 13.10 (punkt 4.3):* «Ikke vurdert: en børsdag uten lagret vurdering. Har raden en grunn, står grunnen, og en dag som ikke er børsdag, står som «ikke børsdag» (§2, FR-409). Signalet regnes aldri ut på nytt i ettertid (FR-101, story 2.7).»
 - KI-tekst: tekst fra språkmodellen, alltid merket «Laget av KI». Modellnavnet står i en liten linje under teksten (FR-602).
@@ -250,6 +255,8 @@ Ord kan endres rett i tavla. I appen samles hjelpetekstene i én fil (8.0b).
 *Rettet 2026-11-04 (gruppens svar kl. 09:58, story 8.2b):* søylene har også en grense ved 2 %: lys farge under 2 % opp eller ned, og mørk fra 2 %, som i børsometeret (`spec-8-6b-som-tavla.md`, punkt c). 0,00 % er fortsatt Ingen. Lengden viser fortsatt størrelsen.
 
 *Lagt til 2026-10-18 (story 2.9c, spesifikasjonen `spec-2-9c-hovedindeksen-i-kursgrafen.md`):* **Stiplet linje brukes bare for hovedindeksen,** under søylene på forsiden og i kursgrafen på aksjesiden. Kurslinja og snittet er heltrukne, som før. I kursgrafen er linja 1,5 px i Dempet `#5F646C` (5,96:1 mot hvitt), med 6 px strek og 4 px mellomrom, og regnet om så den starter på aksjens kurs den første dagen i grafen som indeksen har.
+
+*Lagt til 2026-12-10 (story 8.39, steg 6 i beskjeden 07.12 kl. 11:44, gruppens svar 10.12 kl. 20:00):* **De grå merkene i kursgrafen.** Ved navnene står små grå merker T, B og I uten tall, med fargene til den grå brikken i omvisningen: hvit fyll, kant i `--strek-2` og bokstaven i Dempet. De forklarer linjene, ikke dagens utslag, så de er aldri grønne eller røde. Båndet er `--kurs` med `--baand-styrke` 0,16 (var 0,08), og ruta ved B og ruta i omvisningens steg 15 er tegnet med samme regel. Merkene i steg 15 er tegnet med klassene fra grafen.
 
 **Fokus.** På lys bakgrunn er fokus `outline: 3px solid` i blekk med `outline-offset: 2px` (15,85:1). I stripa er fokus lys gul (9,68:1).
 

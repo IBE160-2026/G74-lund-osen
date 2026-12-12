@@ -516,13 +516,16 @@ class MaalteAksjer:
     er M i «N av M aksjer skilte seg ut», foelger er aksjene i lista og dem
     som venter på hentingen, altså radene i tabellen («Tabellen har N
     aksjer.»), og forklaring er linja under overskriften, None
-    når alt er målt."""
+    når alt er målt. Story 8.39 (spørsmål 6, gruppens svar 10.12 kl. 20:00):
+    grunner er andre setning i forklaringen alene, som Børsometer viser,
+    fordi tabellen der ikke har aksjene som venter."""
 
     maalt: int
     foelger: int
     venter: int
     mangler_kurs: int
     forklaring: str | None
+    grunner: str | None = None
 
 
 def maalte_aksjer(serier: list[list[Kursrad]], dag: date | None, venter: int = 0) -> MaalteAksjer:
@@ -544,16 +547,15 @@ def maalte_aksjer(serier: list[list[Kursrad]], dag: date | None, venter: int = 0
         for antall, grunn in ((venter, "venter på henting"), (mangler_kurs, "mangler kurs"))
         if antall
     ]
-    forklaring = None
+    forklaring = setningen = None
     if grunner and dag is not None:
         # Gruppens svar 07.12 kl. 08:45 (GT4, BL2): «Tabellen har 16 aksjer.»,
         # ikke «Appen følger 16.», som sprikte med «appen følger 15 nå, 16
         # etter neste henting» under tabellen og kunne leses som «16.1».
         aksjer = "aksje" if foelger == 1 else "aksjer"
-        forklaring = (
-            f"Tabellen har {foelger} {aksjer}. {foelger - maalt} har ikke tall {ukedag(dag)}: {', '.join(grunner)}."
-        )
-    return MaalteAksjer(maalt, foelger, venter, mangler_kurs, forklaring)
+        setningen = f"{foelger - maalt} har ikke tall {ukedag(dag)}: {', '.join(grunner)}."
+        forklaring = f"Tabellen har {foelger} {aksjer}. {setningen}"
+    return MaalteAksjer(maalt, foelger, venter, mangler_kurs, forklaring, setningen)
 
 
 def sidens_tidsstempel(rader: list[Rad]) -> datetime | None:

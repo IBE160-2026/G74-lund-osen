@@ -151,7 +151,8 @@ class TestByggDetalj:
         d = detalj(serie([100.0] * 5 + [130.0], [0] * 5 + [1000]))
 
         interesse = next(s for s in d.sjekker if s.navn == "Interesse")
-        assert interesse.maaling == "–, medianvolumet de 3 dagene før er 0"
+        # Story 8.42 (spørsmål 26, gruppens svar 11.12 kl. 11:20): kortene etter ordlista.
+        assert interesse.maaling == "–, det vanlige volumet de 3 dagene før er 0"
         assert interesse.verdi == 0
 
     def test_styrken_er_summen_av_bidragsyterne(self):
@@ -271,8 +272,9 @@ class TestVurderingenIDetaljen:
         ]
         maalinger = [s.maaling for s in d.sjekker]
         assert maalinger[0] == f"+3,1{NB}% mot 5-dagers snitt"
-        assert maalinger[1].startswith(f"-3,5{NB}% mot 1,1{NB}%")
-        assert maalinger[2] == "volum 4,95 × medianen"
+        # Story 8.42 (spørsmål 26, gruppens svar 11.12 kl. 11:20): kortene etter ordlista.
+        assert maalinger[1].startswith(f"-3,5{NB}% mot vanlig sving på 1,1{NB}%")
+        assert maalinger[2] == "volum 4,95 ganger det vanlige"
         assert d.styrke == 3
         assert d.retning.tekst == "Blandet"
 
@@ -385,12 +387,13 @@ class TestSkalaen:
         ]:
             s = bygg_skala("Bevegelse", dagens, avvik)
             assert (s.lav_tekst, s.hoy_tekst) == (f"-{vist}{NB}%", f"+{vist}{NB}%"), (dagens, avvik)
-            assert f"mot {vist}{NB}% standardavvik" in _bevegelsesforklaring(dagens, avvik), (dagens, avvik)
+            # Story 8.42 (spørsmål 26, gruppens svar 11.12 kl. 11:20): kortene etter ordlista.
+            assert f"mot vanlig sving på {vist}{NB}%" in _bevegelsesforklaring(dagens, avvik), (dagens, avvik)
         # Uten måling: nok desimaler til at grensen ikke er 0,0.
         assert bygg_skala("Bevegelse", None, 0.0003).hoy_tekst == f"+0,03{NB}%"
         # En grense som er 0, vises som før: ingen skala, og 0,0 i teksten.
         assert bygg_skala("Bevegelse", 0.01, 0.0) is None
-        assert _bevegelsesforklaring(0.01, 0.0) == f"+1,0{NB}% mot 0,0{NB}% standardavvik"
+        assert _bevegelsesforklaring(0.01, 0.0) == f"+1,0{NB}% mot vanlig sving på 0,0{NB}%"
 
     def test_interesse_gaar_fra_0_til_fire_ganger_volumfaktoren(self):
         """Utdraget §8: feltet fra 0 til 1,5 ×, skalaen fra 0 til 6 ×."""

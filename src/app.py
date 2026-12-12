@@ -40,6 +40,7 @@ from urllib.parse import parse_qs, quote, unquote_plus, urlencode, urlsplit
 from dotenv import dotenv_values
 from flask import Flask, abort, g, redirect, render_template, request
 
+import boersdag
 import ferdige_lister
 import innstillinger
 import lagring_sqlite
@@ -50,6 +51,7 @@ from boersometer import (
     BRANSJER,
     GRENSE_STERK,
     UTEN_DATA,
+    UTEN_SETNING,
     annen_grunn_i_kartet,
     bygg_boersometer,
     bygg_rute,
@@ -63,6 +65,9 @@ from boersometer import (
 from boersometer import (
     med_perioden as rute_med_perioden,
 )
+from boersometer import (
+    overskriften as boersometerets_overskrift,
+)
 from dagene import foerste_dag_i_rekka, lag_dagsbilde, setning_om_dagene, setning_om_samme_dag, tell_dagene
 from dagsgrunnlag import dagsgrunnlag, min_liste_linje, vanlig_fra
 from demo import DEMOKOMMANDO, DEMOKOMMANDO_DOCKER, STARTDAG, gammel_demobase
@@ -74,6 +79,7 @@ from historikk import (
     adresse,
     alle_sjekkene_det_siste_aaret,
     bygg_maaned,
+    foerste_signal,
     kod_ledd,
     les_maaned,
     maanedsnavn,
@@ -129,6 +135,7 @@ from lagring_sqlite import (
     aapne_base,
     andre_aksjer_har_ki_rad,
     demo_sti,
+    foerste_signaldag,
     har_kurser,
     les_merket,
 )
@@ -144,6 +151,7 @@ from markedsoversikt import (
     egne_dager,
     eldre_enn_nyeste,
     grensen_som_tekst,
+    har_kurs,
     ingen_skilte_seg_ut,
     kursene_kommer_tekst,
     maalte_aksjer,
@@ -163,7 +171,7 @@ from markedsoversikt import (
 from migrering import MigrasjonsFeil
 from minliste import UkjentAksje
 from notater import MAKS_TEGN, HarKort, LikTekst, UgyldigNotat
-from omvisning import SLIK_LESER, Eksempel, eksempel_fra, hopp, omvisningen
+from omvisning import SLIK_LESER, Eksempel, brikke, eksempel_fra, grafmerke, hopp, omvisningen
 from oversiktsdata import Oversiktsleser
 from perioder import (
     AKSEMERKER,
@@ -175,6 +183,7 @@ from perioder import (
     Valg,
     dagen_i_feltet,
     foerste_kursdag,
+    graftittel,
     knappene,
     les_valg,
     pilene,
@@ -304,6 +313,10 @@ app.jinja_env.globals["neste_orden"] = neste_orden
 # Story 8.20a (del B): dagen i datofeltet og pilene ved den.
 app.jinja_env.globals["dagen_i_feltet"] = dagen_i_feltet
 app.jinja_env.globals["pilene"] = pilene
+# Story 8.42, tillegg D: merkene fra grafen og de grå brikkene T, B og I i
+# «Mer om grafen», de samme som i steg 15 og 16 i omvisningen.
+app.jinja_env.globals["linjemerke"] = grafmerke
+app.jinja_env.globals["graa_brikke"] = lambda bokstav: brikke(bokstav, None)
 # Story 8.20a (del C): størrelsen på lappen ved musepekeren i grafen.
 app.jinja_env.globals["lappbredde"] = LAPPBREDDE
 app.jinja_env.globals["lapphoyde"] = LAPPHOYDE
@@ -331,6 +344,11 @@ app.jinja_env.globals["full_tekst"] = valg.FULL
 # omvisningen. Gruppens svar 07.12 kl. 23:17 (spørsmål 12): også hjelpen bak
 # «?» ved «Signalet forklart» på aksjesiden, men ikke steget om den delen.
 app.jinja_env.globals["demo_for_haand"] = DEMO_FOR_HAAND
+# Story 8.42 (AK3): året børskalenderen begynner, lest når linja om grensen
+# bakover lages, så linja følger kalenderen.
+app.jinja_env.globals["foerste_aar"] = lambda: boersdag.FOERSTE_AAR
+# Story 8.42 (AK1): de fire retningene i forklaringen over kalenderen.
+app.jinja_env.globals["retningene"] = tuple(RETNINGSVISNING.values())
 # Story 8.35: i demoen har bare de 15 en side i investorsider.py, så boblen
 # på aksjesiden står bare for dem (_investorboble.html).
 app.jinja_env.globals["har_demoside"] = lambda symbol: demoside(symbol) is not None
@@ -680,7 +698,7 @@ def _utenfor_maalingen():
 
 def _lista_er_full() -> bool:
     """Story 8.35 (gruppens svar 07.12 kl. 21:00): sann når appen følger
-    TAK aksjer, så steg 28 i omvisningen (PR 2 av 8.37c) har raden «Lista er
+    TAK aksjer, så steg 29 i omvisningen (PR 2 av 8.37c) har raden «Lista er
     full» med teksten siden viser (valg.FULL; svaret 09.12 kl. 11:12 på R6).
     Bare lesing, og bare på rutene som leser basen."""
     if request.endpoint not in _RUTER_MED_BASE:
@@ -1043,7 +1061,8 @@ def boersometer():
     i linja «Mål mot børsen», for dagen som vises, og søylene står bare på
     oversikten."""
     # Story 8.26 (tillegg 2): teksten i en rute uten kurser, fra boersometer.py.
-    felles = {"aktiv": BOERSOMETER, "uten_kurs_kort": UTEN_DATA}
+    # Gjennomgangen av 8.39 (ECH9): overskriften uten setning, fra boersometer.py.
+    felles = {"aktiv": BOERSOMETER, "uten_kurs_kort": UTEN_DATA, "uten_setning": UTEN_SETNING}
     if g.get("basefeil"):
         return _basen_kan_ikke_aapnes()
     if g.get("demo_mangler"):
@@ -1169,11 +1188,33 @@ def boersometer():
     g.fra_aksje = boersometer_adresse(
         None if valg.beskjed else valg.periode, dagen.isoformat() if valg.periode == VELG else None
     )
+    # Story 8.39 (svaret 07.12 kl. 00:50, spørsmål 6 og 12, gruppens svar
+    # 10.12 kl. 20:00): linja under overskriften følger oversikten. x er
+    # aksjene som ble målt dagen, talt av maalte_aksjer som der, og y
+    # bransjene med minst én av dem. Forklaringslinja har grunnene uten
+    # «Tabellen har …», fordi tabellen her ikke har aksjene som venter.
+    # Gjennomgangen 11.12 (T5, gruppens svar kl. 12:15): med «Vis dagen»
+    # står grunnene for dagen også, fordi kartet her er lista i dag og ikke
+    # lista den dagen, som tabellen på oversikten. Aksjene som venter, regnes
+    # ikke med da, fordi de venter i dag og ikke den dagen.
+    valglager = _valglager()
+    venter = rader_som_venter(
+        [(o.symbol, o.navn, o.sektor) for o in valglager.ventende() if o.handling == ONSKE_FOLG] if valglager else [],
+        {post.aksje.symbol for post in poster},
+    )
+    maalte = maalte_aksjer(
+        [serier[post.aksje.symbol] for post in poster], dagen, 0 if valg.periode == VELG else len(venter)
+    )
+    maalte_bransjer = {post.aksje.sektor for post in poster if har_kurs(serier[post.aksje.symbol], dagen)}
     return render_template(
         "boersometer.html",
         bransjer=bransjer,
         kart=kartet,
-        antall_aksjer=len(ruter),
+        # Story 8.39: overskriften laget av appen, uten KI (spørsmål 5 og 18).
+        overskrift=boersometerets_overskrift(bransjer, dagen, periode=periodestart is not None),
+        antall_aksjer=maalte.maalt,
+        antall_bransjer=len(maalte_bransjer),
+        tallforklaring=maalte.grunner,
         ikke_vurdert=ikke_vurdert,
         annen_grunn=annen_grunn,
         **_fotnoten([dagen] if ikke_vurdert else [], i_dag),
@@ -1192,6 +1233,15 @@ def boersometer():
         skalagrenser=skalagrenser(),
         # Story 8.17b: periodevalget, og perioden i adressen.
         valg=valg,
+        # Story 8.42 (AK5, spørsmål 3 og 5): linja om grensen bakover under
+        # periodevalget, som på oversikten. Gjennomgangen 11.12 (L9, ECH4):
+        # regnet over de samme aksjene som oversikten, lista i dag og lista
+        # den dagen, så de to sidene gir samme dato.
+        grensen_fra=_grensen_fra(
+            dagen, _signalet_fra(post.aksje for post in (*poster, *oversiktsleser.oversikt(valg.dag)))
+        )
+        if valg.periode == VELG
+        else None,
         knapper=knappene(siste, i_dag),
         periodestart=periodestart,
         periodenavn=OVERSKRIFT.get(valg.periode) if periodestart is not None else None,
@@ -1528,6 +1578,12 @@ def _tabellsiden(aktiv: str):
         tilbake=side_adresse(sti, sortering, alle, ledd, bare_min),
         # Story 8.17a: periodevalget, og perioden og dagen i lenkene.
         valg=valg,
+        # Story 8.42 (AK5, spørsmål 3 og 5): linja om grensen bakover under
+        # periodevalget, når dagen som er valgt, er før den tidligste første
+        # dagen med signal blant aksjene i lista.
+        grensen_fra=_grensen_fra(valg.dag, _signalet_fra(post.aksje for post in (*poster, *poster_dagen)))
+        if valg and valg.periode == VELG
+        else None,
         knapper=knappene(siste_dagen, i_dag) if valg else (),
         # Gjennomgangen (ECH9): navnet midt i en setning, «i år» med liten i.
         periodenavn=OVERSKRIFT.get(valg.periode) if valg and valg.periode not in (SISTE, VELG) else None,
@@ -1739,6 +1795,15 @@ def aksjedetalj(symbol: str):
         detalj = bygg_detalj(post, rader, i_dag, STANDARD, start=start, slutt=slutt)
         if valg.periode == SISTE:
             dagen = bygg_dagen(rader, slutt, oversiktsleser.vurdering(post.aksje.symbol, slutt), i_dag, post.ut)
+    # Story 8.39 (spørsmål 4, gruppens svar 10.12 kl. 20:00): linja over
+    # grafen med endringen og signalet står ved alle knappene unntatt «Vis
+    # dagen», der kortene alt har dagen. Bare den første knappen merker dagen
+    # i grafen, som før.
+    dagslinja = None
+    if valg.periode != VELG:
+        dagslinja = dagen or bygg_dagen(
+            rader, slutt, oversiktsleser.vurdering(post.aksje.symbol, slutt), i_dag, post.ut
+        )
     if detalj is None:
         abort(404)
 
@@ -1764,7 +1829,9 @@ def aksjedetalj(symbol: str):
     # Story 8.41: og dit man kom fra.
     tilbake = med_fra(tilbake, g.fra_ledd)
     indeks_symbol, indeks, indeks_feilet = _indeksen_for_grafen()
-    historikk = _historikken(post, rader, slutt, i_dag)
+    # Story 8.42 (AK2, AK3, AK5): første dag med signal, av radene som alt er lest.
+    signalet_starter = foerste_signal(vurderingene)
+    historikk = _historikken(post, rader, slutt, i_dag, signalet_starter)
     # Pilene beholder dagen, eller perioden naar adressen hadde en gyldig.
     periode = valg.periode if request.args.get("periode") and not valg.beskjed and valg.periode != VELG else None
     dag = slutt if valg.periode == VELG else None
@@ -1774,7 +1841,7 @@ def aksjedetalj(symbol: str):
 
     # Story 8.2c: den brede og den smale grafen av de samme valgene
     # (gjennomgangen, BH6).
-    signal, signal_fra = _signaldagene(rader, vurderingene)
+    signal = _signaldagene(rader, vurderingene)
     # Story 8.14 (FR-407): justeringsdagene det siste året til dagen siden
     # viser, regnet av kursserien alene. Grafen får alle dagene i serien og
     # merker dem den har (gjennomgangen, BH1).
@@ -1821,20 +1888,28 @@ def aksjedetalj(symbol: str):
             # Story 8.2c: den samme grafen med egne mål, som stilarket viser
             # i stedet når figuren er smal.
             graf_smal=bygg_graf(detalj.punkter, smal=True, **grafvalg),
-            # Story 8.8: dagen markeringene starter.
-            signal_fra=signal_fra,
+            # Story 8.8: dagen markeringene starter. Gjennomgangen 11.12 av 8.42
+            # (T4, spørsmål 41, svaret 12.12 kl. 00:45): samme dato som linja
+            # under pilene i «Signalet dag for dag», første dag med signal, ikke
+            # første rad med en grunn.
+            signal_fra=signalet_starter,
             justeringer=justeringer,
             valg=valg,
             dagen=dagen,
             # Story 8.16b: merket øverst bare for en dag før siste børsdag.
             tidligere_dag=valg.periode == VELG and slutt != rader[-1].dato,
-            # Linja over grafen bare for den første knappen: for en valgt dag
-            # står endringen og signalet i kortene.
-            dagen_i_linja=valg.periode == SISTE,
+            # Story 8.42 (AK5, spørsmål 5): linja om grensen bakover i linja
+            # øverst, når dagen som er valgt, er før første dag med signal.
+            grensen_fra=_grensen_fra(slutt, signalet_starter) if valg.periode == VELG else None,
+            # Story 8.39: linja over grafen ved alle knappene unntatt «Vis
+            # dagen»; for en valgt dag står endringen og signalet i kortene.
+            dagslinja=dagslinja,
             ki_tilbake=tilbake,
             grafanker=GRAFANKER,
             ki_anker=KI_ANKER,
-            overskrift=OVERSKRIFT[valg.periode],
+            # Story 8.39 (spørsmål 4): «fram til» og dagen ved alle knappene.
+            overskrift=graftittel(valg.periode),
+            titteldag=slutt,
             knapper=knappene(rader[-1].dato, i_dag),
             # 1 aar og de andre periodene viser bare det serien har (FR-201).
             kort_serie=rader[0].dato > start,
@@ -2515,7 +2590,7 @@ def demoselskap(symbol: str):
     # Story 8.41 (svaret 08.12 kl. 17:44, spørsmål 6): og med hvor aksjesiden kom fra.
     g.kom_fra = _kom_fra()
     g.fra_aksje = g.kom_fra.adresse if g.kom_fra.kjent else None
-    # Story 8.37c: steg 19 i omvisningen står på denne siden, bare i demoen.
+    # Story 8.37c: steg 20 i omvisningen står på denne siden, bare i demoen.
     g.omvisning_side = "investorside"
     return render_template("investorside.html", side=side, aktiv="aksje", omvisning_side="investorside")
 
@@ -2535,32 +2610,56 @@ def _vurderingene(post, til: date) -> dict | None:
         return None
 
 
-def _signaldagene(rader, radene: dict | None) -> tuple[dict[date, tuple[int, str, bool]], date | None]:
+def _signaldagene(rader, radene: dict | None) -> dict[date, tuple[int, str, bool]]:
     """Story 8.8 (FR-206): dagene aksjen skilte seg ut, {dato: (styrke,
-    retning, ettertid)}, og dagen den første raden i vurdering er fra, med
-    vurdering eller grunn. Lest med les_periode fra 2.7, aldri regnet av
+    retning, ettertid)}. Gjennomgangen 11.12 av 8.42 (T4): dagen signalet
+    regnes fra, kommer fra historikk.foerste_signal, ikke herfra. Lest med les_periode fra 2.7, aldri regnet av
     kursene (AD-7). En dag med grunn eller uten rad er ikke med. Kan
     vurderingene ikke leses, er det ingen markeringer, og grafen vises som
     før. Story 2.17: ettertid sier om signalet er regnet i ettertid."""
     if not rader or not radene:
-        return {}, None
+        return {}
     signal = {
         dag: (rad.styrke, rad.retning, rad.ettertid)
         for dag, rad in radene.items()
         if isinstance(rad, Vurdering) and rad.styrke >= STANDARD.terskel
     }
-    return signal, min(radene)
+    return signal
 
 
-def _historikken(post, rader, dagen: date, i_dag: date) -> Maaned:
+def _signalet_fra(aksjer) -> date | None:
+    """Story 8.42 (spoersmaal 3, gruppens svar 10.12 kl. 20:05): den
+    tidligste foerste dagen med signal blant aksjene i lista, til linja om
+    grensen bakover paa oversikten, i Min liste og paa boersometeret. None
+    uten en eneste vurdering, eller naar basen ikke kan leses."""
+    tilkobling = g.get("tilkobling")
+    if tilkobling is None:
+        return None
+    try:
+        return foerste_signaldag(tilkobling, [aksje.symbol for aksje in aksjer])
+    except (*BASEFEIL, ValueError) as feil:
+        app.logger.warning("Første dag med signal kunne ikke leses: %s: %s", type(feil).__name__, feil)
+        return None
+
+
+def _grensen_fra(dagen: date | None, fra: date | None) -> date | None:
+    """Story 8.42 (AK5): første dag med signal når dagen som er valgt, er
+    før den, ellers None, og da står ikke linja."""
+    return fra if dagen is not None and fra is not None and dagen < fra else None
+
+
+def _historikken(post, rader, dagen: date, i_dag: date, signal_fra: date | None = None) -> Maaned:
     """Story 2.7b: maaneden i historikken, lest gjennom Vurderingslager i en
     spoerring (AD-3). Lista er aksjen siden viser, fra aksje i basen, saa
-    ogsaa demoselskapene kan leses. Signalet regnes aldri (AD-7)."""
+    ogsaa demoselskapene kan leses. Signalet regnes aldri (AD-7). Story
+    8.42: signal_fra er første dag med signal (historikk.foerste_signal)."""
     maaned, beskjed = les_maaned(request.args.get(PARAMETER), dagen, rader[0].dato, rader[-1].dato)
     lager = SqliteVurderingslager(g.tilkobling, naa, (post.aksje,))
     # Story 2.17: med radene regnet i ettertid, som historikken merker.
     radene = lager.les_periode(post.aksje.symbol, *perioden(maaned), med_ettertid=True)
-    return bygg_maaned(maaned, [rad.dato for rad in rader], radene, i_dag, STANDARD.terskel, beskjed, ut=post.ut)
+    return bygg_maaned(
+        maaned, [rad.dato for rad in rader], radene, i_dag, STANDARD.terskel, beskjed, ut=post.ut, signal_fra=signal_fra
+    )
 
 
 def _setningene_om_dagen(
@@ -3500,8 +3599,19 @@ def ferdig_liste_side():
         aksjene = egne["ferdige"].get(bransje)
     if not aksjene:
         abort(404)
+    # Story 8.42 (U144, spørsmål 13, gruppens svar 10.12 kl. 20:05): aksjene
+    # som fjernes, står med navn, og ved hver står om den har et notatkort,
+    # bare når «Notater» er på. Bare lesing.
+    med_kort: frozenset[str] = frozenset()
+    tilkobling = g.get("tilkobling")
+    if tilkobling is not None and innstillinger.les(tilkobling)[innstillinger.VIS_NOTATER]:
+        try:
+            med_kort = frozenset(kort.notat.symbol for kort in SqliteNotatlager(tilkobling).alle_kort())
+        except (*BASEFEIL, ValueError) as feil:
+            app.logger.warning("Notatkortene kunne ikke leses: %s: %s", type(feil).__name__, feil)
     return render_template(
         "ferdig_liste.html",
+        med_kort=med_kort,
         aktiv="min_liste",
         sidesti="/ferdig-liste",
         egne=egne,

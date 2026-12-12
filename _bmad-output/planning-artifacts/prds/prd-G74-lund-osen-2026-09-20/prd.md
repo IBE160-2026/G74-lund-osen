@@ -2,7 +2,7 @@
 title: "PRD — OSE Signal"
 status: aktiv
 created: 2026-09-20
-updated: 2026-12-10T15:35
+updated: 2026-12-12T01:19
 ---
 
 # PRD — OSE Signal
@@ -415,7 +415,10 @@ tabellen sidelengs.
 
 **Periodevalget.** Over tabellen velges siste børsdag («I dag», «I går» eller
 ukedagen), 1 uke, 1 mnd, 3 mnd, 6 mnd, I år eller 1 år. Det går også an å velge
-en dag i datofeltet med «Vis dagen». Oversikten åpner på siste børsdag.
+en dag i datofeltet. En dag valgt i kalenderen i feltet vises med en gang, og
+«Vis dagen» står for tastaturet og uten skript. Er dagen før første dag med
+signal, sier en linje fra hvilken dag signalet regnes, og hvorfor det ikke går
+lenger tilbake. Oversikten åpner på siste børsdag.
 Startdagen for hver periode følger én regel, lik for oversikten og kursgrafen
 (FR-201, `designregler.md` §2). Endringen over en periode regnes av kursserien,
 på den justerte sluttkursen. Signalet for en dag vises bare der vurderingen er
@@ -442,7 +445,7 @@ navnet som lenke, «–» i hver kolonne og «ingen kurser ennå». En aksje som
 på den første hentingen, har «venter på henting», og navnet er en lenke til
 aksjesiden, som sier det samme (FR-204). Overskriften teller aksjene som ble
 målt den dagen, og bare dem av de som skilte seg ut. Det er samme tall som
-hovedindeksen sammenligner (FR-104), også med «Vis dagen», der begge teller
+hovedindeksen sammenligner (FR-104), også med en dag valgt i datofeltet, der begge teller
 aksjene i lista den dagen. Overskriften, linja under og forklaringslinja gjelder
 samme dag, tabellens siste, og en aksje som henger etter, telles som «mangler
 kurs». Har tabellen flere aksjer enn de målte, sier en linje under hvorfor:
@@ -603,7 +606,17 @@ snittet av endringen. En bransje med én aksje merkes «1 aksje». Siden har
 periodevalget fra FR-101, forklaringen «Slik leser du børsometeret» og en tabell
 med de samme tallene. Den gjør ingen nye kall, og ingenting nytt lagres.
 
+Overskriften sier hvilke bransjer som steg og falt mest, for eksempel «Sjømat
+steg mest, energi falt mest fredag», og «i perioden» ved en periode. Appen lager
+den av snittet per bransje med faste setninger, uten KI. Bare bransjer med minst
+to aksjer med endring telles, og er alle opp eller alle ned, sier den det. Telles
+ingen bransje, eller står alle som telles på 0,00 %, står «Børsometer». Linja
+under sier hvor mange aksjer som ble målt, i hvor mange bransjer, med samme
+telling og samme grunner som oversikten (FR-101). Med en dag valgt i datofeltet står
+grunnene for dagen, uten aksjene som venter, fordi kartet viser lista i dag.
+
 *Konsekvenser:*
+- Overskriften er den samme med KI av og på.
 - Snittet for en bransje er snittet av endringene i FR-101 for aksjene i bransjen.
 - Antallet ruter er antallet aksjer i lista. En aksje uten kurser har «Ingen kurser ennå», og en uten kurs den dagen har «Ingen kurs».
 - Tabellen og rutene viser samme endring.
@@ -757,12 +770,18 @@ valg står som «Venter på henting» (FR-411).
 #### FR-201 — Kursgraf med periodevalg
 
 Kursgrafen har periodevalget fra FR-101, med de samme knappene: siste børsdag,
-1 uke, 1 mnd, 3 mnd, 6 mnd, I år og 1 år, og datofeltet med «Vis dagen». Grafen
+1 uke, 1 mnd, 3 mnd, 6 mnd, I år og 1 år, og datofeltet, der en dag valgt i
+kalenderen vises med en gang og «Vis dagen» står for tastaturet og uten skript. Grafen
 åpner med 6 mnd. Siste børsdag og en dag valgt i datofeltet viser 6 mnd fram til
 dagen. Dagen er merket, med endringen den dagen og signalet som er lagret for
 den. Startdagen for hver periode er den samme i oversikten og grafen. Regelen
 testes med faste datoer rundt helger, helligdager og nyttår (NFR-08). Har serien
 færre dager enn perioden, tegnes det som finnes, med datoene på aksen.
+Overskriften over grafen sier perioden og dagen den går fram til ved alle
+knappene, for eksempel «Kursutvikling, 3 måneder fram til» med datoen på linja
+under (U147), og linja over grafen med endringen og signalet for siste børsdag
+står ved alle knappene unntatt med en dag valgt i datofeltet, der kortene
+øverst har dagen.
 
 **Grafen tegnes på den justerte sluttkursen**, både kurslinja og MA50-linja i
 FR-202.
@@ -780,10 +799,11 @@ aldri på nytt (FR-408).
 
 #### FR-202 — MA50-linjen tegnes oppå kursen
 
-Grafen tegner kursen og 50-dagers glidende snitt («50-dagers snitt (sjekk 1)»).
+Grafen tegner kursen og 50-dagers glidende snitt («50-dagers snitt (Trend)»).
 Hovedindeksen står som en stiplet linje, regnet om så den starter på aksjens
 kurs. **Kurslinja og MA50 tegnes på samme serie, den justerte sluttkursen.**
-Tegnforklaringen sier at kursen er justert for utbytte. Begrunnelse: grafen
+Kurslinja heter «Kurs (justert)», og «Mer om grafen» sier at kursen er justert for
+utbytte og splitt. Begrunnelse: grafen
 finnes for å forklare signalet. En annen serie enn den signalet bruker, ville
 forklart noe annet enn det som skjedde (`begrunnelser.md` §13).
 
@@ -792,13 +812,25 @@ for medianvolumet og én for grensen sjekk 3 slår ut ved. De regnes med samme
 funksjon, samme vindu og samme faktor som sjekken. Rundt forrige dags kurs står
 et bånd med standardavviket fra sjekk 2. Tallene hentes fra parametrene
 beregningen bruker. Mangler volumet, eller er medianen 0, tegnes ikke streken, og
-grafen sier det (NFR-08). Detaljene står bak «Mer om grafen».
+grafen sier det (NFR-08). Detaljene står bak «Mer om grafen», med én linje
+øverst og tre grupper, «Linjene», «Merkene på kurslinja» og «Volumet», med én
+rad per ting og merket tegnet som i grafen til venstre, i vanlig skrift.
+
+Navnene står ved enden av linjene. Foran snittet står et grått merke T. Under
+kursnavnet står et grått merke B, en liten rute i båndets farge og
+«Lyst bånd: vanlig sving (Bevegelse)». Ved den gule streken i volumet står et
+grått merke I, en liten strek i samme gul og «Grense (Interesse)» i brunt, og ved
+den mørke «Vanlig volum». Merkene er grå uten
+tall, fordi de forklarer linjene, ikke dagens utslag. Navnene står bare når
+linja, båndet eller streken finnes. Den smale grafen har de samme navnene og
+merkene i forklaringen under datoene.
 
 *Konsekvenser:*
 - MA50 i grafen er lik snittet trendsjekken brukte for samme dag.
 - Grensestreken er 1,5 × medianen sjekk 3 brukte.
 - Med median 0 finnes ingen grensestrek, og en tekst sier hvorfor.
 - Oversikten viser sluttkursen og grafen den justerte, og tegnforklaringen sier det.
+- Med median 0 hele perioden står verken «Grense (Interesse)» eller «Vanlig volum».
 
 #### FR-203 — Øvrig innhold
 
@@ -811,7 +843,12 @@ Aksjesiden viser i tillegg:
 - Rammen «Signalet forklart» etter kursgrafen, med appens setninger om
   sjekkene og bryteren, og KI-teksten når KI er på (FR-602)
 - «Signalet dag for dag», de lagrede vurderingene måned for måned, med skillet i
-  FR-409
+  FR-409. Over kalenderen står en kort forklaring av alle merkene i den, og
+  pilene går ikke lenger tilbake enn første måned med signal. Der, og i en
+  måned før, står linja «Signalet regnes fra [første dag]. Kursene før brukes
+  til snittet. Lengre historikk krever en betalt konto hos EODHD og en
+  børskalender for årene før 2026. Det er ikke med i denne versjonen.» Ingen
+  rader fjernes
 - Lenken til selskapets investorside. Den åpnes i nettleseren og hentes aldri av
   programmet. I demoen går den til en oppdiktet investorside i appen. Appen
   lenker ikke til Euronexts nettsteder, fordi vilkårene forbyr lenker uten
@@ -884,7 +921,9 @@ Mangler et tall, står grunnen, ikke et gjettet svar (NFR-03).
 #### FR-206 — Signaldager i kursgrafen
 
 Kursgrafen markerer dagene der den lagrede vurderingen hadde styrke på terskelen
-eller over (FR-705). Hver retning har sin form, og 3 av 3 har en gul ring.
+eller over (FR-705). Hver retning har sin form og farge: en grønn rund prikk for
+positiv, en rød firkant for negativ og en lilla rute for blandet, og 3 av 3 har
+en gul ring.
 Markeringen leses fra de lagrede vurderingene, og signalet regnes aldri på nytt
 (FR-408). Grafen sier fra hvilken dato markeringene finnes. En dag med grunn, en
 dag uten rad og en dag som ikke er børsdag, markeres ikke. De ser aldri ut som
@@ -1641,7 +1680,7 @@ grunnlaget stemmer med det siden viser. Den gir ikke råd og spår ikke (NFR-06)
 Når hver setning er en av de faste formene, deler appen teksten i «Børsen»,
 «Skilte seg ut» og «Bransjene», med små overskrifter, og aksjene som skilte seg
 ut står én per linje med merkene fra tabellen. Det samme gjelder teksten om
-aksjen i FR-706 («Sjekkene», «Retningen», «De siste 20 børsdagene» og
+aksjen i FR-706 («Om sjekkene», «Retningen», «De siste 20 børsdagene» og
 «Hovedindeksen») og linja appen skriver om Min liste. Ordene er de samme,
 utenom «1 annen» for «1 andre». Ellers vises teksten som én tekst.
 
@@ -1792,8 +1831,8 @@ akkurat den tingen ikke skjedde.
 «Trend +1» kan ikke etterprøves uten å vite hvor langt over snittet kursen lå.
 Med målingen kan brukeren regne etter:
 
-> Trend +1 (+3,1 % mot 50-dagers snitt) · Bevegelse −1 (−3,5 % mot 1,1 % standardavvik) ·
-> Interesse −1 (volum 4,95 × medianen) → styrke 3, retning Blandet
+> Trend +1 (+3,1 % mot 50-dagers snitt) · Bevegelse -1 (-3,5 % mot vanlig sving på 1,1 %) ·
+> Interesse -1 (volum 4,95 ganger det vanlige) → styrke 3, retning Blandet
 
 Tallene i parentes er grunnlaget. Styrken og retningen etter pila er utledet av
 dem. Det er ingen vekting og ingen skjult formel. Er medianvolumet 0, står «–»

@@ -203,6 +203,15 @@ et sitat som ikke fantes».
     for å kunne flette. Lagt til 2026-11-05, etter gruppens svar kl. 21:01:
     ECH1 i PR #114 ble satt ned fra middels til lav i triagen, og PR-en ble
     flettet med funnet åpent.
+26. **Hovedmappa.** Bare vinduet henter main inn i hovedmappa
+    `C:\Users\maria\G74-lund-osen`, med `git merge --ff-only`, og bare etter
+    at gruppen har sagt «Begge er lukket». Har main en ny fil i
+    `src/migrasjoner`, hentes den ikke inn samme dag som den ble flettet. Den
+    hentes inn en annen dag, på dagtid, etter at gruppen har sagt «Begge er
+    lukket» og basen er kopiert. En ny økt leser main med `git fetch` og
+    `git log origin/main`, og henter aldri inn av seg selv i oppstarten.
+    Byggeagenter og andre agenter rører aldri hovedmappa. Lagt til
+    2026-12-11, etter gruppens svar kl. 17:16, 17:22 og 17:27.
 
 ## Sesjonslogg
 

@@ -134,9 +134,17 @@ class TestFunnene:
     def test_brikkene_staar_innenfor_ruta(self):
         """Ville feilet hvis feltet med de tre brikkene i «Slik leser du
         tabellen» var låst til 36 px, så brikkene sto utenfor den grå ruta og
-        inntil overskriften."""
-        regel = _regel(":where(.side-oversikt) .symbolfelt:has(> .utslagsfelt)")
-        assert "height: auto" in regel and "padding: 6px 0" in regel
+        inntil overskriften. Story 8.42, tillegg A (gruppens svar 11.12 kl.
+        17:29): alle ikonene er like store, så feltet vokser ikke lenger; de
+        tre brikkene får plass i 48 px (målt i
+        test_merkene_i_boksene_8_42_nettleser.py)."""
+        assert "width: var(--ikon); height: var(--ikon)" in _regel(":where(.side-oversikt) .symbolfelt")
+        # Story 8.42: variabelen står i den ene :root-regelen (test_utseende).
+        assert re.search(
+            r":root \{[^}]*--ikon: 48px;", (ROT / "src" / "static" / "stil.css").read_text(encoding="utf-8")
+        )
+        regel = _regel(":where(.side-oversikt) .utslagsfelt span")
+        assert "line-height: 1; padding: 1px 4px" in regel
 
     @pytest.mark.parametrize("versjon", ["klient", "ekte"])
     def test_hovedindeksen_sier_hvilken_indeks(self, versjon, request):
@@ -632,7 +640,7 @@ class TestOrdeneOmLista:
         """Svaret kl. 17:47, del 2: ville feilet hvis siden sa «N av 18 aksjer
         i lista» der «lista» betyr alle aksjene appen følger."""
         side = _side(klient, "/")
-        assert re.search(r"\d+ egne · appen følger \d+ av 18</p>", side)
+        assert re.search(r"\d+ egne aksjer · appen følger \d+ av 18</p>", side)
         assert "aksjer i lista</p>" not in side
         # Tillegg 14 og 15: med «, som er taket.» eller de ledige plassene.
         assert re.search(
@@ -982,7 +990,9 @@ class TestBrikkeneIFoelg:
         """Ville feilet hvis «Vis» sto med skriptet, eller et klikk på en
         brikke fortsatt sendte skjemaet og lastet siden."""
         kilde = SKRIPTET.read_text(encoding="utf-8")
-        blokk = kilde[kilde.index("// Story 8.22 (spørsmål 8): søket i «Følg en aksje»") :]
+        # Story 8.42 (AK6): datofeltet sender skjemaet ved et valg i kalenderen,
+        # i en egen del nederst i hjelp.js, så den tas ikke med her.
+        blokk = kilde[kilde.index("// Story 8.22 (spørsmål 8): søket i «Følg en aksje»") :].split("// Story 8.42", 1)[0]
         assert 'querySelectorAll("button[type=submit]")) knapp.hidden = true' in blokk
         assert "form.submit()" not in blokk
         assert 'skjema.addEventListener("change", oppdater)' in blokk

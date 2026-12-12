@@ -2,7 +2,7 @@
 title: 'Story 8.38: De små tekstene'
 type: 'feature'
 created: '2026-12-09'
-updated: '2026-12-10T19:02'
+updated: '2026-12-11T16:24'
 status: 'done'
 route: 'dispatch'
 baseline_commit: '796daf9e'
@@ -24,6 +24,12 @@ Del 2, steg 2, sier «Spesifikasjonen først, med ett akseptkriterium per punkt 
 del 1 og 2». Storyen bygges når gruppen har svart på spørsmålene på middels og
 høyt (regel 25). De lave bygges med forslaget etter den stående regelen 08.12
 kl. 21:43 («Lave som foreslått», del 3, steg 0).
+
+*Lagt til 2026-12-11 (story 8.39, gruppens svar kl. 14:25 på spørsmål 21):*
+steg 15 i omvisningen er delt i to, «Linjene i grafen» og «Merkene på
+kurslinja», og stegene etter har ett nummer til: 30 i demoen og 29 i den
+ekte versjonen. Stegnumrene i denne spesifikasjonen er dem som gjaldt da
+den ble skrevet; fra steg 16 er de ett lavere enn i appen nå.
 
 *Lagt til 2026-12-09:* gruppen svarte 09.12 kl. 20:50, alle etter rådets
 anbefaling: spørsmål 1 (høyt) og alle 16 på middels bygges som foreslått, og de
@@ -1609,6 +1615,7 @@ i samme setning, så `tests/test_raadordene_9_12.py` stopper den ikke
   - «Fjernes ved hentingen tas ut etter kl. 22» *byggeagentens egne.*
   - «Taket er 18. Stjernen ★ velger bare hva som står i Min liste.» *gruppens ordrett.*
 - **Steg 15 (demoen), «Kursgrafen: hva linjene betyr»** (`src/omvisning.py` 766):
+  *Rettet 2026-12-11 (spørsmål 15 i 8.39, gruppens svar 10.12 kl. 20:00):* radene i steg 15 er gruppens tekst fra del 4 (`spec-8-37c-omvisningen.md` 209), ikke byggeagentens egne. Steget er delt i 15 og 16 i 8.39 (svaret 11.12 kl. 14:25).
   - «kursen» *forslag fra spørsmål 16.*
   - «hovedindeksen» *forslag fra spørsmål 39.*
   - «T Trend: snittet siste 50 dager. Kursen langt over eller under gir utslag» *byggeagentens egne.*

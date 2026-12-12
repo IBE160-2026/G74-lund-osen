@@ -48,6 +48,24 @@ FINGERAVTRYKK_KURS = "e92012b8df47f6b0e00b7cae9c0a833956da3c90d668f7ac58173410c4
 # gamle FINGERAVTRYKK_KURS) og etter 17.10: like, saa froeet og de andre dagene
 # staar som foer (gjennomgangen, BH5).
 FINGERAVTRYKK_KURS_UTEN_SISTE_DAG = "f3bb1e35ae082562dafb38e0aa5667fede6cf9d8dc296d6ac73d55b57a762e02"
+
+
+def uten_justeringen(rader: list) -> list:
+    """Lagt til 2026-12-10 (story 8.39, spørsmål 2, gruppens svar kl. 20:00):
+    demoen har én oppdiktet justeringsdag, og sluttkursen dagene før den er
+    høyere enn den justerte. Radene (symbol, dato, slutt, justert_slutt,
+    volum) får her sluttkursen lik den justerte de dagene, så avtrykkene over
+    viser at alt annet er som før. Ville feilet hvis noe annet enn sluttkursen
+    til JUSTERT_I_DEMOEN før JUSTERINGSDAG var endret."""
+    ut = []
+    for r in rader:
+        if r[0] == demo.JUSTERT_I_DEMOEN and r[1] < demo.JUSTERINGSDAG.isoformat():
+            assert r[2] == round(r[3] * (1 + demo.JUSTERING), 2), r
+            r = (r[0], r[1], r[3], *r[3:])
+        ut.append(r)
+    return ut
+
+
 # Story 3.4c: vurderingene bare fra STARTDAG, 21.09, saa radene foer siste dag
 # er faerre. Var 74aaaa15....
 # Story 8.35: demoen har 18 aksjer, og Matfjord Merkevarer har kurser.
@@ -144,7 +162,8 @@ class TestDemokommandoen:
         finally:
             c.close()
         # Story 8.35: de 14 fra før for seg, og de fire nye for seg.
-        foer = [r for r in rader if r[0] not in NYE_I_8_35]
+        # Story 8.39: uten den oppdiktede justeringen (uten_justeringen).
+        foer = uten_justeringen([r for r in rader if r[0] not in NYE_I_8_35])
         nye = [r for r in rader if r[0] in NYE_I_8_35]
         assert hashlib.sha256(repr(foer).encode()).hexdigest() == FINGERAVTRYKK_KURS
         assert len(nye) == len(NYE_I_8_35) * len(demo.handelsdager())
@@ -378,7 +397,8 @@ class TestSidene:
         # Story 8.34 (gruppens svar 06.12 kl. 22:52): de som ble målt.
         # Story 8.35 (gruppens svar 07.12 kl. 01:12): demoen starter med 18,
         # alle med kurser, så forklaringslinja ikke står der fra start.
-        assert "Demo Børs · 09.10 · 18 aksjer" in oversikt
+        # Story 8.42, tillegg B (gruppens svar 11.12 kl. 17:33): kildelinja har ukedagen.
+        assert "Demo Børs · fredag 09.10 · 18 aksjer" in oversikt
         assert "Tabellen har" not in oversikt
         assert "Oslo Børs · " not in oversikt
         assert app_modul.EKSEMPELTALL_MERKE in oversikt
@@ -784,7 +804,8 @@ class TestAlleTiKombinasjonene:
             c.close()
         # Story 8.35: de 14 som hadde kurser før. De fire nye er ikke med i
         # avtrykkene, som derfor viser at de 14 er som før.
-        kurs = [r for r in kurs if r[0] not in NYE_I_8_35]
+        # Story 8.39: uten den oppdiktede justeringen (uten_justeringen).
+        kurs = uten_justeringen([r for r in kurs if r[0] not in NYE_I_8_35])
         vurdering = [r for r in vurdering if r[0] not in NYE_I_8_35]
         uten = [r for r in kurs if not (r[1] == demo.SLUTTDATO.isoformat() and r[0] in demo.SISTE_DAG)]
         assert len(kurs) - len(uten) == len(demo.SISTE_DAG) == 3
@@ -894,7 +915,8 @@ class TestIndekslinjaIDemoen:
         y = [float(par.split(",")[1]) for par in indeks]
         assert all(MARG_Y - 0.05 <= v <= HOYDE - MARG_Y + 0.05 for v in y)
         assert y[-1] != y[0]
-        assert "Den stiplede linja er hovedindeksen DEMIX" in _synlig(html)
+        # Story 8.42, tillegg D (gruppens svar 11.12 kl. 17:45): «Mer om grafen» i rader: symbolet står for skjermleser i raden for indeksen.
+        assert "Indeksen er DEMIX" in _synlig(html)
         # «?» forklarer linja.
         vinduet = html.split('<div id="hjelp-graf"', 1)[1].split('<div id="hjelp-', 1)[0]
         # Story 8.20a (del E): én setning om den stiplede linja.

@@ -37,7 +37,7 @@ ANTALL_SJEKKER = 3
 # Malen og steg 7 bruker det, så navnet står likt overalt.
 SLIK_LESER = "Slik leser du signalet"
 
-# Knappenavnet på aksjesiden (8.37b) som står som merke i steg 20. Unntaket
+# Knappenavnet på aksjesiden (8.37b) som står som merke i steg 21. Unntaket
 # i rådordtesten gjelder bare det (gruppens svar 08.12 kl. 22:20).
 LAGRE_OG_FOELG = "Lagre og følg med"
 
@@ -49,15 +49,16 @@ ADRESSE_SORTERT = "/?sorter=endring&orden=synkende"
 
 # Stegene bare i demoen, og stegene om notatene (borte med «Notater» av,
 # spørsmål 5).
-BARE_I_DEMOEN = frozenset({19})
-OM_NOTATENE = frozenset({20, 26})
+BARE_I_DEMOEN = frozenset({20})
+OM_NOTATENE = frozenset({21, 27})
 # Stegene som trenger eksempelet med en vurdering (spørsmål 2), og stegene
 # som trenger lenken til investorsiden (spørsmål 16).
-TRENGER_VURDERING = frozenset({2, 13, 14, 16})
-TRENGER_INVESTORSIDE = frozenset({18, 19})
+TRENGER_VURDERING = frozenset({2, 13, 14, 17})
+TRENGER_INVESTORSIDE = frozenset({19, 20})
 
-# PR 1 hadde steg 1–21. PR 2 la til 22–29.
-SISTE_STEG = 29
+# PR 1 hadde steg 1–21. PR 2 la til 22–29. Story 8.39 (spørsmål 21) delte steg
+# 15 i to, så stegene etter fikk ett nummer til, og det siste er 30.
+SISTE_STEG = 30
 
 
 @dataclass(frozen=True)
@@ -91,6 +92,33 @@ def brikke(bokstav: str, verdi: int | None) -> Markup:
     klasse = "pluss" if verdi > 0 else "minus" if verdi < 0 else "null"
     return Markup('<span class="sjekk brikke {}"><abbr title="{}">{}</abbr> {}</span>').format(
         klasse, _NAVN[bokstav], bokstav, _fortegn(verdi)
+    )
+
+
+# Story 8.39 (steg 4 kl. 19:10): merkene i steg 15 og 16, tegnet som i kursgrafen:
+# en liten SVG med samme element og klasse som i grafen (aksje.html), så
+# fargen, formen og streken kommer fra de samme reglene i stil.css.
+_GRAFMERKER = {
+    "kurs": '<polyline class="kurslinje" points="2,7 24,7"></polyline>',
+    "indeks": '<polyline class="indekslinje" points="1,7 25,7"></polyline>',
+    "snitt": '<polyline class="ma50linje" points="2,7 24,7"></polyline>',
+    "baand": '<rect class="baand" x="3" y="1" width="20" height="12"></rect>',
+    "grense": '<polyline class="grensestrek" points="2,7 24,7"></polyline>',
+    "median": '<polyline class="medianstrek" points="2,7 24,7"></polyline>',
+    "positiv": '<circle class="signaldag positiv" cx="13" cy="7" r="4"></circle>',
+    "negativ": '<rect class="signaldag negativ" x="9" y="3" width="8" height="8"></rect>',
+    "blandet": '<polygon class="signaldag blandet" points="13,1.8 18.2,7 13,12.2 7.8,7"></polygon>',
+    "alle": '<circle class="signaldag positiv alle" cx="13" cy="7" r="5"></circle>',
+    # Story 8.42, tillegg D: prikken for en dag regnet i ettertid, i «Mer om grafen».
+    "ettertid": '<circle class="signaldag positiv ettertid" cx="13" cy="7" r="4"></circle>',
+    "justeringsdag": '<line class="justeringsdag" x1="13" y1="3" x2="13" y2="13"></line>',
+}
+
+
+def grafmerke(navn: str) -> Markup:
+    """Et merke fra kursgrafen til en rad i steg 15 eller 16."""
+    return Markup('<svg class="omvisning-graf" viewBox="0 0 26 14" aria-hidden="true">{}</svg>').format(
+        Markup(_GRAFMERKER[navn])
     )
 
 
@@ -218,7 +246,10 @@ def smaa_ruter(*klasser: str) -> Markup:
 
 _ORD_FOR_ANTALL = {3: "Alle tre", 2: "To av tre", 1: "Én", 0: "Ingen"}
 _SMAA_ORD_FOR_ANTALL = {3: "alle tre", 2: "to av tre", 1: "én", 0: "ingen"}
-_VEI = {POSITIV: "opp", NEGATIV: "ned"}
+# Gjennomgangen 11.12 av 8.42 (T5, spørsmål 42, svaret 12.12 kl. 00:45):
+# ordlista har valgt bort «opp» og «ned» om retningen, så sjekkene «ga +1»
+# eller «ga -1», som «Noen ga +1 og noen -1». Her sto «pekte opp/ned».
+_VEI = {POSITIV: "ga +1", NEGATIV: "ga -1"}
 
 
 def _sjekkene(v: Vurdering) -> tuple[int, int, int]:
@@ -232,9 +263,10 @@ def styrkesetning(v: Vurdering) -> Markup:
 def retningssetning(v: Vurdering, r: Retningsvisning) -> Markup:
     if v.retning in _VEI:
         hvem = {3: "Alle", 2: "Begge", 1: "Den"}[v.styrke]
-        start = f"{hvem} pekte {_VEI[v.retning]}"
+        start = f"{hvem} {_VEI[v.retning]}"
     elif v.retning == BLANDET:
-        start = "De dro hver sin vei"
+        # Story 8.42 (spørsmål 25, gruppens svar 11.12 kl. 11:20): ordlistas ord.
+        start = "Noen ga +1 og noen -1"
     else:
         start = "Ingen pekte noen vei"
     return Markup("{}, så retningen er {}.").format(start, retningspille(r))
@@ -255,8 +287,10 @@ def trendlinje(v: Vurdering, p: Parametre, kort_form: bool = False) -> str:
     if kort_form:
         grense = tall(p.noytralsone * 100, "grense")
         gir = "-1" if v.trend_avvik < 0 else "+1"
+        # Gjennomgangen 11.12 (L5, AKF7): «snittet de siste … børsdagene», som
+        # svaret på spørsmål 33 i 8.42.
         return (
-            f"Trend: kursen er {_prosent(v.trend_avvik, antall)} {vei} snittet siste {vindu} dager. "
+            f"Trend: kursen er {_prosent(v.trend_avvik, antall)} {vei} snittet de siste {vindu} børsdagene. "
             f"Mer enn {grense} {vei} gir {gir}. Viser om noe har endret seg over tid."
         )
     return f"Trend: kursen er {_prosent(v.trend_avvik, antall)} {vei} snittet de siste {vindu} børsdagene."
@@ -308,7 +342,7 @@ def summen(v: Vurdering, r: Retningsvisning, p: Parametre) -> Markup:
     elif v.retning == BLANDET:
         start = f"Sum: {_SMAA_ORD_FOR_ANTALL[v.styrke]} slo ut, i hver sin retning"
     else:
-        start = f"Sum: {_SMAA_ORD_FOR_ANTALL[v.styrke]} slo ut og pekte {_VEI.get(v.retning, 'ingen vei')}"
+        start = f"Sum: {_SMAA_ORD_FOR_ANTALL[v.styrke]} slo ut og {_VEI.get(v.retning, 'pekte ingen vei')}"
     deler = [Markup("{}: {} {}.").format(start, styrkepille(v.styrke, p), retningspille(r))]
     slo = [navn for navn in ("trend", "bevegelse", "interesse") if getattr(v, navn) != 0]
     if len(slo) == 3:
@@ -345,7 +379,7 @@ def _retningsord(v: Vurdering) -> str:
         hvem = {3: "alle", 2: "begge", 1: "den"}[v.styrke]
         return f"retningen: {hvem} pekte {_VEI[v.retning]}"
     if v.retning == BLANDET:
-        return "retningen: de dro hver sin vei"
+        return "retningen: noen ga +1 og noen -1"
     return "retningen: ingen slo ut"
 
 
@@ -390,6 +424,11 @@ def _steg(nr: int, side: str, tittel: str, **resten) -> dict:
         # Story 8.38 (AK46): elementer som skal stå synlige over ringen når
         # siden rulles, uten egen ring.
         "over": resten.get("over", []),
+        # Story 8.39 (spørsmål 20): "oeverst" når boksen står øverst i
+        # vinduet; ellers står den nede, som i de andre stegene.
+        # Story 8.42 (spørsmål 27): «smal» gir en smalere boks i steget, så
+        # den står til høyre for det ringede på en bred skjerm (stil.css).
+        "boks": resten.get("boks", ""),
         "html": "",
     }
 
@@ -557,8 +596,8 @@ def _innhold(
         return Markup("").join(
             [
                 kortene(
-                    kort(brikke("T", 1), "Slo ut opp"),
-                    kort(brikke("T", -1), "Slo ut ned"),
+                    kort(brikke("T", 1), "Slo ut, +1"),
+                    kort(brikke("T", -1), "Slo ut, -1"),
                     kort(brikke("I", 0), "Slo ikke ut"),
                 ),
                 rader(
@@ -567,9 +606,9 @@ def _innhold(
                     rad(styrkepille(ANTALL_SJEKKER, p), "alle tre slo ut"),
                     rad(styrkepille(2, p), "to slo ut"),
                     rad(styrkepille(1, p), "én slo ut"),
-                    rad(retningspille(RETNINGSVISNING[POSITIV]), "de som slo ut, gikk opp"),
-                    rad(retningspille(RETNINGSVISNING[NEGATIV]), "de som slo ut, gikk ned"),
-                    rad(retningspille(RETNINGSVISNING[BLANDET]), "de dro hver sin vei"),
+                    rad(retningspille(RETNINGSVISNING[POSITIV]), "alle som slo ut, ga +1"),
+                    rad(retningspille(RETNINGSVISNING[NEGATIV]), "alle som slo ut, ga -1"),
+                    rad(retningspille(RETNINGSVISNING[BLANDET]), "noen ga +1 og noen -1"),
                     rad(retningspille(RETNINGSVISNING[INGEN]), "ingen slo ut"),
                 ),
                 graatt(
@@ -764,32 +803,69 @@ def _innhold(
             ]
         )
     if nr == 15:
+        # Story 8.39 (steg 4 kl. 19:10, gruppens svar 10.12 kl. 20:00): én rad
+        # per merke i kursgrafen, tegnet med klassene fra grafen (grafmerke).
+        # Spørsmål 21 (svaret 11.12 kl. 14:25): linjene her, merkene på
+        # kurslinja i steg 16.
+        # Gjennomgangen 11.12 (ECH5): radene for T, B, I og den mørke streken
+        # har krever, som raden for justeringsdagen, så steget ikke forklarer
+        # en linje grafen ikke har (kort serie eller median 0).
         vindu = tall(p.ma_vindu, "heltall")
+        dager = tall(p.volum_vindu, "heltall")
+        return rader(
+            rad(grafmerke("kurs"), "kursen"),
+            rad(grafmerke("indeks"), "hovedindeksen"),
+            rad(
+                Markup("{} {}").format(brikke("T", None), grafmerke("snitt")),
+                f"Trend: snittet de siste {vindu} børsdagene. Kursen langt over eller under gir utslag",
+                krever="svg.graf polyline.ma50linje",
+            ),
+            rad(
+                Markup("{} {}").format(brikke("B", None), grafmerke("baand")),
+                "Bevegelse: lyst bånd, vanlig sving. Kursen utenfor båndet gir utslag",
+                krever="svg.graf polygon.baand",
+            ),
+            rad(
+                Markup("{} {}").format(brikke("I", None), grafmerke("grense")),
+                "Interesse: gul strek i volumet. Søyle over streken gir utslag",
+                krever="svg.graf polyline.grensestrek",
+            ),
+            rad(
+                grafmerke("median"),
+                f"Mørk strek: vanlig volum de {dager} børsdagene før",
+                krever="svg.graf polyline.medianstrek",
+            ),
+        )
+    if nr == 16:
+        # Story 8.39 (spørsmål 21, svaret 11.12 kl. 14:25): merkene på
+        # kurslinja i et eget steg, med den grå linja om musa. Raden for
+        # justeringsdagen står bare når grafen har en strek (spørsmål 2), og
+        # ordet «utbytte» står ikke (spørsmål 1, FR-407). ECH6: tallene går
+        # gjennom tall(), og «3 av 3» står alene når terskelen er 3.
+        alle = f"{tall(ANTALL_SJEKKER, 'heltall')} av {tall(ANTALL_SJEKKER, 'heltall')}"
+        utslag = alle if p.terskel >= ANTALL_SJEKKER else f"{tall(p.terskel, 'heltall')} eller {alle}"
         return Markup("").join(
             [
                 rader(
-                    rad(Markup('<span class="omvisning-linje kurs"></span>'), "kursen"),
-                    rad(Markup('<span class="omvisning-stiplet"></span>'), "hovedindeksen"),
                     rad(
-                        Markup('{} <span class="omvisning-linje snitt"></span>').format(brikke("T", None)),
-                        f"Trend: snittet siste {vindu} dager. Kursen langt over eller under gir utslag",
+                        grafmerke("positiv"),
+                        f"positiv: en dag som skilte seg ut, {utslag}",
                     ),
+                    rad(grafmerke("negativ"), "negativ"),
+                    rad(grafmerke("blandet"), "blandet"),
+                    rad(grafmerke("alle"), f"{alle}: alle tre slo ut"),
                     rad(
-                        Markup('{} <span class="omvisning-baand"></span>').format(brikke("B", None)),
-                        "Bevegelse: lyst bånd, vanlig sving. Kursen utenfor båndet gir utslag",
-                    ),
-                    rad(
-                        Markup('{} <span class="omvisning-gulstrek"></span>').format(brikke("I", None)),
-                        "Interesse: gul strek i volumet. Søyle over streken gir utslag",
+                        grafmerke("justeringsdag"),
+                        "justeringsdag: kursen er justert den dagen",
+                        krever="svg.graf line.justeringsdag",
                     ),
                 ),
-                graatt(
-                    "Prikkene på kurslinja er dagene som skilte seg ut, i fargen for retningen, med gul ring ved "
-                    f"{ANTALL_SJEKKER} av {ANTALL_SJEKKER}. Før musa over grafen for å se tallene hver dag."
-                ),
+                # Spørsmål 9: setningen om prikkene er borte, og setningen om
+                # musa (svaret på G7) står.
+                graatt("Før musa over grafen for å se tallene hver dag."),
             ]
         )
-    if nr == 16:
+    if nr == 17:
         # Story 8.38 (spørsmål 12): det grå følger tjenesten bak teksten på siden.
         if demo:
             modellen = "I demoen er tekstene laget på forhånd."
@@ -827,7 +903,7 @@ def _innhold(
                 *([graatt(modellen)] if modellen else []),
             ]
         )
-    if nr == 17:
+    if nr == 18:
         return Markup("").join(
             [
                 rader(
@@ -857,12 +933,12 @@ def _innhold(
                     ),
                 ),
                 graatt(
-                    f"Gul kant: {ANTALL_SJEKKER} av {ANTALL_SJEKKER} den dagen. KI skriver bare samme kveld, aldri i ettertid, så den "
+                    f"Gul strek: {ANTALL_SJEKKER} av {ANTALL_SJEKKER} den dagen. KI skriver bare samme kveld, aldri i ettertid, så den "
                     "ikke finner på noe selv."
                 ),
             ]
         )
-    if nr == 18:
+    if nr == 19:
         if demo:
             graa = (
                 "I demoen åpnes en oppdiktet side i samme vindu. I den ekte versjonen står ↗, og selskapets egen "
@@ -878,21 +954,21 @@ def _innhold(
                     "Signalet bygger bare på kurs og volum. Nyheter, rapporter og planer finner du hos selskapet selv."
                 ),
                 # Svaret på S9: lenken er en kopi fra siden, i linja med teksten, så
-                # boksen ikke blir høyere enn plassen under ringen (steg 18).
+                # boksen ikke blir høyere enn plassen under ringen (steg 19).
                 Markup('<p class="omvisning-avsnitt omvisning-lenkelinje">{} {}</p>').format(
                     lenke, "selskapets egne sider med årsrapporter, kvartalstall og presentasjoner"
                 ),
                 graatt(graa),
             ]
         )
-    if nr == 19:
+    if nr == 20:
         return Markup("").join(
             [
                 avsnitt("Slik kan en investorside se ut. Denne er oppdiktet."),
                 graatt("Neste tar deg tilbake til aksjesiden."),
             ]
         )
-    if nr == 20:
+    if nr == 21:
         notatkort = Markup("")
         if eksempel is not None and v is not None:
             notatkort = Markup(
@@ -942,15 +1018,26 @@ def _innhold(
                 graatt(f"Ett kort per aksje. Slett fjerner hele kortet. {_lagres('Notatene lagres bare', demo)}"),
             ]
         )
-    if nr == 21:
+    if nr == 22:
         return avsnitt(
             "Øverst står siden du kom fra, for eksempel ‹ Markedsoversikt eller ‹ Børsometer. Trykk der for å gå "
             "tilbake."
         )
-    if nr == 22:
+    if nr == 23:
         return Markup("").join(
             [
-                avsnitt("Hele lista på ett blikk. Hvilke bransjer steg, og hvilke falt? Det står over hver bransje."),
+                # Story 8.39 (spørsmål 7, gruppens svar 10.12 kl. 20:00):
+                # overskriften sier det nå (svaret 07.12 kl. 00:50), og snittet
+                # står over hver bransje, som etter svaret på G16.
+                # Gjennomgangen 11.12 (T6, gruppens svar kl. 12:15): setningen
+                # om overskriften står bare når overskriften er en setning
+                # (h1.overskrift.setning), ikke når den er «Børsometer». Ordene
+                # er de samme.
+                avsnitt("Hele lista på ett blikk."),
+                avsnitt_som_krever(
+                    "Overskriften sier hvilke bransjer som steg og falt mest.", "main h1.overskrift.setning"
+                ),
+                avsnitt("Snittet for hver bransje står over den."),
                 rader(
                     rad(
                         Markup('<span class="omvisning-rute"></span><span class="omvisning-rute ned"></span>'),
@@ -966,7 +1053,7 @@ def _innhold(
                 ),
             ]
         )
-    if nr == 23:
+    if nr == 24:
         # Story 8.38 (AK47, tillegg 2, spørsmål 33): små ruter med klassene fra
         # børsometeret, fem fargetrinn med grensene fra boersometer.py, tre
         # størrelser og rammene. Mørk ramme er ANTALL_SJEKKER - 1, som
@@ -1023,7 +1110,7 @@ def _innhold(
                 ),
             ]
         )
-    if nr == 24:
+    if nr == 25:
         return Markup("").join(
             [
                 avsnitt("Tallene bak kartet, samlet etter bransje."),
@@ -1043,7 +1130,7 @@ def _innhold(
                 ),
             ]
         )
-    if nr == 25:
+    if nr == 26:
         # Story 8.38 (AK48, tillegg 2): valgene og stjernene er kopier fra siden.
         return Markup("").join(
             [
@@ -1065,7 +1152,7 @@ def _innhold(
                 graatt(_lagres("Min liste lagres", demo)),
             ]
         )
-    if nr == 26:
+    if nr == 27:
         return Markup("").join(
             [
                 avsnitt("Alle notatene dine samlet, uansett hvor du er i appen."),
@@ -1084,7 +1171,7 @@ def _innhold(
                 ),
             ]
         )
-    if nr == 27:
+    if nr == 28:
         siste = (
             "I demoen kan du velge blant noen få oppdiktede selskaper."
             if demo
@@ -1116,12 +1203,12 @@ def _innhold(
             ),
         ]
         # Svaret 09.12 kl. 11:12 på R6: med full liste står teksten ved raden
-        # «Lista er full» i steg 28, ikke også her.
+        # «Lista er full» i steg 29, ikke også her.
         deler.append(
             graatt(f"Høyst {TAK} i alt, fordi gratisversjonen av kursdataene gir {KVOTE} kall om dagen. {siste}")
         )
         return Markup("").join(deler)
-    if nr == 28:
+    if nr == 29:
         # Story 8.38 (AK50, tillegg 2, spørsmål 34): første linje og tre
         # grupper. «mest omsatt først» bare når den sorteringen er valgt (R20).
         venter = "demoen henter ikke, så den blir stående" if demo else "med fra neste henting"
@@ -1189,7 +1276,7 @@ def _innhold(
                 ),
             ]
         )
-    if nr == 29:
+    if nr == 30:
         return Markup("").join(
             [
                 kortene(
@@ -1212,7 +1299,7 @@ def _innhold(
 
 
 def _alle_stegene(eksempel: Eksempel | None) -> list[dict]:
-    """Stegene 1–21 med siden, tittelen og ringene (tabellen i
+    """Stegene 1–30 med siden, tittelen og ringene (tabellen i
     spesifikasjonen)."""
     navn = eksempel.navn if eksempel else ""
     symbol = eksempel.symbol if eksempel else ""
@@ -1297,26 +1384,37 @@ def _alle_stegene(eksempel: Eksempel | None) -> list[dict]:
             anker=[".sjekkort-rad", "p.sumrad"],
             ringer=[".sjekkort .skala .prikk"],
         ),
-        _steg(15, "aksje", "Kursgrafen: hva linjene betyr", anker=["main figure"]),
+        # Story 8.39 (spørsmål 20, svaret 11.12 kl. 13:45): boksen står øverst,
+        # så grafen med navnene står under den, også ved 390 px. Spørsmål 21
+        # (svaret 11.12 kl. 14:25): steget er delt i to, med ringen rundt hele
+        # grafen med volumet og så rundt kurslinja.
+        _steg(15, "aksje", "Linjene i grafen", anker=["main figure svg.graf"], boks="oeverst"),
+        _steg(16, "aksje", "Merkene på kurslinja", anker=["main figure svg.graf polyline.kurslinje"], boks="oeverst"),
         # Gjennomgangen av 8.38 (ECH12): ringen tar hele delen, som før; med bare
         # oppsettet gikk den 5 px inn under boksen ved 1920 px, uten å være for høy.
-        _steg(16, "aksje", "Signalet forklart, med og uten KI", anker=["#ki-teksten", "#ki-teksten .ki-oppsett"]),
+        _steg(17, "aksje", "Signalet forklart, med og uten KI", anker=["#ki-teksten", "#ki-teksten .ki-oppsett"]),
         _steg(
-            17,
+            18,
             "aksje",
             "Hva skjedde dag for dag?",
             # Story 8.38 (AK45): den store ringen tar med «‹Måned› samlet».
             anker=["#signalet-dag-for-dag ol.uker", "#signalet-dag-for-dag p.maanedssum"],
+            # Story 8.42 (spørsmål 27, gruppens svar 11.12 kl. 11:20): den lille
+            # ringen tar «‹Måned› samlet» til venstre, ikke hele linja, så den
+            # ikke går inn under boksen til høyre ved 1366 × 768 og 1920 × 1080,
+            # og boksen er smalere, så den store ringen står til venstre for
+            # den ved 1920 × 1080. Forklaringen over kalenderen står (AK1).
+            boks="smal",
             ringer=[
                 "#signalet-dag-for-dag p.alle-sjekkene-aaret",
                 "#signalet-dag-for-dag .ukehode span:last-child",
-                "#signalet-dag-for-dag p.maanedssum",
+                "#signalet-dag-for-dag p.maanedssum strong",
             ],
         ),
-        _steg(18, "aksje", "Vil du vite hva som skjer i selskapet?", anker=["p.investorboble a"]),
-        _steg(19, "investorside", "Slik ser det ut i demoen", anker=["main header.selskap"]),
+        _steg(19, "aksje", "Vil du vite hva som skjer i selskapet?", anker=["p.investorboble a"]),
+        _steg(20, "investorside", "Slik ser det ut i demoen", anker=["main header.selskap"]),
         _steg(
-            20,
+            21,
             "aksje",
             "Notatene: skriv ned hva du tenker",
             # Story 8.38 (AK46): ringen tar med linja «Ingen notater …», og
@@ -1324,18 +1422,18 @@ def _alle_stegene(eksempel: Eksempel | None) -> list[dict]:
             anker=["#mine-notater li.notatkort", "#mine-notater form.nytt-notat", "#mine-notater > p.uten"],
             over=["#notater-tittel"],
         ),
-        _steg(21, "aksje", "Veien tilbake", anker=["a.tilbake"]),
+        _steg(22, "aksje", "Veien tilbake", anker=["a.tilbake"]),
         # PR 2: Børsometer, Min liste, «Følg en aksje» og Innstillinger. Det
         # skriptet setter inn {symbol}, aksjen fra eksempelet.
         _steg(
-            22,
+            23,
             "boersometer",
             "Børsometeret: hele lista som et kart",
             anker=["main h1.overskrift", "main p.innledning", "main .kortene"],
             adresse="/boersometer",
         ),
         _steg(
-            23,
+            24,
             "boersometer",
             "Bransjene: én rute per aksje",
             anker=[".kart"],
@@ -1343,7 +1441,7 @@ def _alle_stegene(eksempel: Eksempel | None) -> list[dict]:
             adresse="/boersometer",
         ),
         _steg(
-            24,
+            25,
             "boersometer",
             "Se tallene som tabell",
             anker=["details.tallene"],
@@ -1351,7 +1449,7 @@ def _alle_stegene(eksempel: Eksempel | None) -> list[dict]:
             adresse="/boersometer",
         ),
         _steg(
-            25,
+            26,
             "min_liste",
             "Min liste: bare aksjene med gul stjerne",
             ringer=[
@@ -1362,7 +1460,7 @@ def _alle_stegene(eksempel: Eksempel | None) -> list[dict]:
             adresse="/min-liste?vis=alle",
         ),
         _steg(
-            26,
+            27,
             "min_liste",
             "Mine notater: alltid for hånden",
             ringer=["#notatknapp"],
@@ -1370,14 +1468,14 @@ def _alle_stegene(eksempel: Eksempel | None) -> list[dict]:
             adresse="/min-liste?vis=alle",
         ),
         _steg(
-            27,
+            28,
             "folg",
             "Følg flere aksjer",
             anker=["#folg-tittel", "form.folgfilter .sok", ".bransjefilter", ".omsetningsfilter", ".sorteringen"],
             adresse="/folg",
         ),
         _steg(
-            28,
+            29,
             "folg",
             "Følg en aksje med ett trykk",
             anker=["#alle-tittel", "#foelgbare tr:nth-child(-n+3)"],
@@ -1389,7 +1487,7 @@ def _alle_stegene(eksempel: Eksempel | None) -> list[dict]:
             adresse="/folg",
         ),
         _steg(
-            29,
+            30,
             "innstillinger",
             "Innstillinger",
             anker=["#hjelp-valget", "#ki-valget", "#notater-valget"],
@@ -1400,7 +1498,7 @@ def _alle_stegene(eksempel: Eksempel | None) -> list[dict]:
 
 def hopp(eksempel: Eksempel | None, har_investorside: bool) -> list[int]:
     """Stegene som hoppes over for eksempelet: uten vurdering steg 2, 13, 14
-    og 16, og uten investorside steg 18 og 19 (spørsmål 2 og 16)."""
+    og 17, og uten investorside steg 19 og 20 (spørsmål 2 og 16)."""
     ut: set[int] = set()
     if eksempel is None or eksempel.vurdering is None:
         ut |= TRENGER_VURDERING
@@ -1423,13 +1521,13 @@ def omvisningen(
     bytte: bool = False,
     ki_tjeneste: str = "",
 ) -> list[dict]:
-    """Stegene i omvisningen for versjonen: 29 i demoen og 28 i den ekte
-    (steg 19 bare i demoen), uten stegene om notatene med «Notater» av.
+    """Stegene i omvisningen for versjonen: 30 i demoen og 29 i den ekte
+    (steg 20 bare i demoen), uten stegene om notatene med «Notater» av.
     Stegene på side får teksten (html); de andre bare det skriptet trenger
-    for å gå videre. full er sann når appen følger TAK aksjer, så steg 28
+    for å gå videre. full er sann når appen følger TAK aksjer, så steg 29
     har raden «Lista er full» med teksten siden viser (valg.FULL); bytte er
     sann i et bytte, der knappen på radene heter «Bytt inn»."""
-    # Året bare datoene i steg 14 og 20 trenger, og de har eksempelet. Ingen
+    # Året bare datoene i steg 14 og 21 trenger, og de har eksempelet. Ingen
     # dagen i dag: appen gir i_aar fra klokka den bruker (AD-20).
     i_aar = i_aar if i_aar is not None else (eksempel.dag.year if eksempel else 0)
     # Steg 12: «Appen starter med 15 aksjer», lista appen starter med i versjonen.

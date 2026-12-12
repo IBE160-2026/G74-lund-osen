@@ -228,7 +228,8 @@ class TestSidene:
     def test_dine_egne_aksjer_paa_oversikten(self, klient):
         """Utdraget §1: ville feilet hvis delen eller «x av 18» manglet."""
         side = klient.get("/").data.decode("utf-8")
-        assert "Dine egne aksjer" in side and "0 egne · appen følger 15 av 18" in side
+        # Story 8.42 (spørsmål 15, gruppens svar 10.12 kl. 20:05): «1 egen aksje» og «3 egne aksjer».
+        assert "Dine egne aksjer" in side and "0 egne aksjer · appen følger 15 av 18" in side
         assert 'href="/folg"' in side
 
     def test_foelg_en_aksje_fra_siden(self, klient):
@@ -332,13 +333,20 @@ def test_demoen_virker_likt(tmp_path, monkeypatch):
     monkeypatch.setattr(app_modul, "naa", lambda: datetime(2026, 10, 13, 12, 0).astimezone())
     klient = app_modul.app.test_client()
     bekreft = klient.get("/folg?kode=FJHE").data.decode("utf-8")
-    assert "Følge Fjordlys Helse?" in bekreft and "Det er over de 32 MNOK signalet er målt på." in bekreft
-    assert "så den merkes «Utenfor målingen»" in klient.get("/folg?kode=NRDE").data.decode("utf-8")
+    # Story 8.42 (spørsmål 25, gruppens svar 11.12 kl. 11:20): uten «signalet er målt på»,
+    # og under grensen følger setningen fra svaret 10.12 kl. 15:36 (valg.UTENFOR_FORKLART).
+    assert (
+        "Følge Fjordlys Helse?" in bekreft and "Det er over 32 MNOK, så den merkes ikke «Utenfor målingen»." in bekreft
+    )
+    under = klient.get("/folg?kode=NRDE").data.decode("utf-8")
+    assert "Det er under 32 MNOK, så den merkes «Utenfor målingen»." in under
+    assert valg.UTENFOR_FORKLART in under and "signalet er målt på" not in bekreft + under
     assert klient.post("/folg", data={"kode": "SKRH", "sektor": "Helse"}).status_code == 303
     side = klient.get("/").data.decode("utf-8")
     # Story 8.34: lista nå og lista etter neste henting, når de er ulike.
     # Story 8.35: én fjernes og én følges, så det er 18 nå og 18 etterpå.
-    assert "3 egne · appen følger 18 av 18" in side
+    # Story 8.42 (spørsmål 15, gruppens svar 10.12 kl. 20:05): «1 egen aksje» og «3 egne aksjer».
+    assert "3 egne aksjer · appen følger 18 av 18" in side
     assert "Venter på henting i kveld etter kl. 22." in side and "Demoen henter ingenting" in side
 
 
@@ -485,11 +493,12 @@ def test_en_egen_aksje_staar_i_tabellen_med_merket(stier, monkeypatch):
     app_modul.app.config["TESTING"] = True
     side = app_modul.app.test_client().get("/").data.decode("utf-8")
     assert '<a href="/aksje/NYA">Ny Aksje ASA</a> <span class="egenmerke">Egen</span>' in side
-    assert "Hentet. Står i tabellen over." in side and "1 egen · appen følger 16 av 18" in side
+    # Story 8.42 (spørsmål 15, gruppens svar 10.12 kl. 20:05): «1 egen aksje» og «3 egne aksjer».
+    assert "Hentet. Står i tabellen over." in side and "1 egen aksje · appen følger 16 av 18" in side
     # Story 8.11c (spørsmål 9 i 8.11b): etter hentingen regnes medianen av
     # kursene, som i de ferdige listene. Her sto «Omsetningen er ikke målt ennå.»
     assert (
-        'class="utenformerke" title="Median daglig omsetning de 3 siste månedene er 0,1 MNOK, '
+        'class="utenformerke" title="Vanlig daglig omsetning de 3 siste månedene er 0,1 MNOK, '
         "regnet av kursene til 22.09.2026." in side
     )
 

@@ -174,13 +174,14 @@ class TestAksjen:
             assert aksjens_oppsett(rad["tekst"]) is not None, rad["symbol"]
 
     def test_delene_og_merkene(self):
-        """Ville feilet uten «Sjekkene» med T-, B- og I-merket, «Retningen» og
+        """Ville feilet uten «Om sjekkene» (8.42, var «Sjekkene») med T-, B- og I-merket, «Retningen» og
         «De siste 20 børsdagene» med merkene for retningene (AK36), og
         «Hovedindeksen» for resten (spørsmål 9)."""
         rad = next(r for r in AKSJENE if r["symbol"] == "BRFE")
         oppsett = aksjens_oppsett(rad["tekst"])
+        # Story 8.42 (spørsmål 31, gruppens svar 11.12 kl. 20:20): «Om sjekkene».
         assert [d.overskrift for d in oppsett.deler] == [
-            "Sjekkene",
+            "Om sjekkene",
             "Retningen",
             "De siste 20 børsdagene",
             "Hovedindeksen",
@@ -216,7 +217,8 @@ class TestAksjen:
         m = _makroene()
         ki = _ki(_side(request.getfixturevalue(versjon), adresse))
         assert '<div class="ki-oppsett"><div class="ki-tekst">' in ki and '<p class="ki-tekst">' not in ki
-        assert '<h3 class="ki-delnavn">Sjekkene</h3>' in ki
+        # Story 8.42 (spørsmål 31): overskriften heter «Om sjekkene».
+        assert '<h3 class="ki-delnavn">Om sjekkene</h3>' in ki
         assert str(m.brikker([("T", "trend", "-1")])) in ki
         assert str(m.retningspille(RETNINGSVISNING[POSITIV])) in ki
 
@@ -279,7 +281,7 @@ class TestOmvisningen:
         boksen med det nye oppsettet (AK38)."""
         stegene = {s["nr"]: s for s in omvisning.omvisningen(demo=True)}
         assert "#boersdagen-kort-fortalt .ki-oppsett" in stegene[9]["anker"]
-        assert "#ki-teksten .ki-oppsett" in stegene[16]["anker"]
+        assert "#ki-teksten .ki-oppsett" in stegene[17]["anker"]
 
     def test_teksten_i_steg_9_staar(self):
         """Spørsmål 11: steg 9 beholder sin tekst."""
@@ -303,7 +305,8 @@ class TestGjennomgangenPr3:
     def test_overskriftene_paa_aksjesiden(self, klient):  # noqa: F811
         """BL7 og ECH3: på siden står overskriftene med det nye navnet."""
         ki = _ki(_side(klient, "/aksje/BRFE"))
-        assert '<h3 class="ki-delnavn">Sjekkene</h3>' in ki
+        # Story 8.42 (spørsmål 31): overskriften heter «Om sjekkene».
+        assert '<h3 class="ki-delnavn">Om sjekkene</h3>' in ki
 
     def test_oppsettet_har_skriften_til_ki_teksten(self):
         """BL7 og ECH4: ville feilet hvis bare <p class="ki-tekst"> fikk 17 px

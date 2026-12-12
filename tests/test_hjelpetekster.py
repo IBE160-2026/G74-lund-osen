@@ -194,7 +194,8 @@ class TestTekstenSierDetKodenGjoer:
         tekst = hjelpetekster()["endring"]
         assert (tekst.tittel, tekst.tekst) == (
             "Endring:",
-            "endringen i prosent fra forrige dag med kurs, regnet på kursen justert for utbytte. "
+            # Story 8.42 (spørsmål 35, gruppens svar 11.12 kl. 20:20): «og splitt».
+            "endringen i prosent fra forrige dag med kurs, regnet på kursen justert for utbytte og splitt. "
             "På aksjesiden står de to dagene ved endringen, med ukedag og dato.",
         )
 
@@ -248,10 +249,17 @@ RAADSORD = (
     r"\bkurspotensial",
     r"\bgevinst",
     r"\bsalg",
-    r"\bhandl",
+    # Gruppens svar 11.12 kl. 11:20, steg 2: bare «handles mer» og «handles
+    # lite» slipper gjennom, fordi de sier hvor mye aksjen omsettes.
+    r"\bhandl(?!es\s+(?:mer|lite)\b)",
     r"\binvester",
     r"\bverdt å",
 )
+
+
+def raadsord_i(tekst: str) -> list[str]:
+    """Mønstrene fra RAADSORD som treffer teksten."""
+    return [ord_ for ord_ in RAADSORD if re.search(ord_, tekst, re.IGNORECASE)]
 
 
 class TestIkkeRaad:
@@ -260,8 +268,32 @@ class TestIkkeRaad:
         for noekkel, tekst in hjelpetekster().items():
             if noekkel == "ikke_raad":
                 continue
-            for ord_ in RAADSORD:
-                assert not re.search(ord_, f"{tekst.tittel} {tekst.tekst}", re.IGNORECASE), (noekkel, ord_)
+            assert raadsord_i(f"{tekst.tittel} {tekst.tekst}") == [], noekkel
+
+    @pytest.mark.parametrize(
+        "tekst",
+        [
+            "Kan følges, men grensene i sjekkene er satt ut fra aksjer som handles mer.",
+            "Utenfor målingen handles lite.",
+            "Alle kan følges, også de som handles lite.",
+            "Den handles mer enn før.",
+        ],
+    )
+    def test_handles_mer_og_handles_lite_er_ikke_raad(self, tekst):
+        """Story 8.42, gruppens svar 11.12 kl. 11:20, steg 2: bare «handles
+        mer» og «handles lite» slipper gjennom. Ville feilet med «handl» som
+        stoppet dem, som før 11.12 for alt annet enn «aksjer som handles mer»
+        (setningen fra svaret 10.12 kl. 15:36, tatt ut av teksten i 8.42)."""
+        assert raadsord_i(tekst) == []
+
+    @pytest.mark.parametrize(
+        "raad",
+        ["Handle nå.", "Du bør handle.", "bør handle", "handle nå", "Den handles mye.", "Handler du nå?"],
+    )
+    def test_et_raad_med_handl_stoppes_fortsatt(self, raad):
+        """Ville feilet hvis vakten slapp gjennom mer enn «handles mer» og
+        «handles lite»."""
+        assert raadsord_i(raad)
 
     def test_hjelpen_sier_at_signalet_ikke_er_et_raad(self):
         tekst = hjelpetekster()["ikke_raad"].tekst
@@ -423,7 +455,11 @@ class TestSidene:
             ('<span class="etikett">Signalstyrke ', "hjelp-styrke"),
             ('<span class="etikett">Retning ', "hjelp-retning-aksje"),
             ('<span class="etikett">Endring ', "hjelp-endring"),
-            ('<h2 id="kursgrafen">Kursutvikling, 6 måneder ', "hjelp-graf"),
+            # Story 8.39 (spørsmål 4): «fram til» og dagen ved alle knappene.
+            (
+                '<h2 id="kursgrafen">Kursutvikling, 6 måneder fram til<span class="grafdato"> fredag 09.10</span> ',
+                "hjelp-graf",
+            ),
             ("<h3>Trend ", "hjelp-trend"),
             ("<h3>Bevegelse ", "hjelp-bevegelse"),
             ("<h3>Interesse ", "hjelp-interesse"),
@@ -644,13 +680,14 @@ class TestSidene:
 class TestSnittetIGrafen:
     def test_ma_vinduet_kommer_fra_parametre(self, klient, base, monkeypatch):
         """Svar 4 11.10: «50-dagers snitt» i aksje.html hentes fra Parametre.
-        Ville feilet hvis 50 sto fast i malen."""
-        assert "50-dagers snitt (sjekk 1)" in _side(klient, "/aksje/BRFE")
+        Ville feilet hvis 50 sto fast i malen. Story 8.39 (steg 6 kl. 11:44):
+        navnet er «50-dagers snitt (Trend)», ikke «(sjekk 1)»."""
+        assert "50-dagers snitt (Trend)" in _side(klient, "/aksje/BRFE")
         monkeypatch.setattr(app_modul, "STANDARD", Parametre(ma_vindu=40))
         html = _side(klient, "/aksje/BRFE")
-        assert "40-dagers snitt (sjekk 1)" in html
+        assert "40-dagers snitt (Trend)" in html and "(sjekk 1)" not in html
         # Story 8.0d, PR 3 (svar 19): etiketten for skjermleseren.
-        assert "den tynne er 40-dagers snitt (sjekk 1)" in html
+        assert "den tynne er 40-dagers snitt (Trend)" in html
         assert "50-dagers" not in html
         # Hjelpen foelger samme parametre som navnet paa linja i grafen.
         assert "snittet av de siste 40 børsdagene" in html
@@ -845,6 +882,13 @@ class TestHjelpefeltet:
             ".hjelpevindu .retningspille",
             ".hjelpevindu .merkefelt .proeve",
             ".hjelpevindu .merkefelt .proeve.uten-ramme",
+            # Story 8.42, tillegg A (gruppens svar 11.12 kl. 17:29): merkene i
+            # hjelpen har samme lave høyde som i boksene, også uten skriptet.
+            ":is(.slik-leser li, ul.dagforklaring li, .hjelpevindu p) :is(.brikke, .retningspille, .pille)",
+            ":is(.slik-leser li, ul.dagforklaring li, .hjelpevindu p) .brikke",
+            ":is(.slik-leser li, ul.dagforklaring li, .hjelpevindu p) .retningspille",
+            ":is(.slik-leser li, ul.dagforklaring li, .hjelpevindu p) .pille",
+            ":is(.slik-leser li, ul.dagforklaring li, .hjelpevindu p) .styrketall",
         }, uten_klassen
         assert all("display" not in k for v, k in reglene if v == ".hjelpevindu button.flytt")
         assert re.search(r"\.hjelpefelt body:has\(\.hjelpevindu:popover-open\)", stil)

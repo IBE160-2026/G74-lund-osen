@@ -405,10 +405,18 @@ class TestSiden:
         assert not any(t.endswith("1 aksjer") for t in overskrifter.values())
 
     def test_antallet_telles_fra_lista(self, klient):
-        """Demoen har 18 aksjer i 9 bransjer (story 8.35; før 15 i 8). Ville feilet med 13 bransjer
-        eller et fast antall."""
+        """Kartet har 18 ruter i 9 bransjer (story 8.35; før 15 i 8), og linja
+        under teller de 17 målte i 8 bransjer (8.39). Ville feilet med 13
+        bransjer eller et fast antall. Rettet 2026-12-11 (gjennomgangen av
+        8.39, BL12): første linje sa «Demoen har 18 aksjer i 9 bransjer».
+
+        Lagt til 2026-12-10 (story 8.39, svaret 07.12 kl. 00:50 og spørsmål 6 og
+        12): basen her har Matfjord Merkevarer uten kurser, alene i Konsum, og
+        linja under overskriften teller bare de målte, med grunnen under. Før
+        sto «18 aksjer i 9 bransjer»."""
         html = _side(klient)
-        assert "18 aksjer i 9 bransjer" in html
+        assert "17 aksjer i 8 bransjer" in html
+        assert '<p class="meta tallforklaring">1 har ikke tall fredag: 1 mangler kurs.</p>' in html
         assert len(_overskrifter(html)) == 9 and len(_ruter(html)) == 18
 
     def test_en_kortere_liste_gir_faerre_bransjer_og_ruter(self, klient, monkeypatch):
@@ -792,7 +800,9 @@ class TestDenEkteVersjonen:
     def test_den_ekte_viser_det_samme_uten_merket(self, ekte):
         """Ville feilet hvis siden bare virket i demoen."""
         html = _side(ekte)
-        assert "Eksempeltall" not in html and "Oslo Børs · fredag 09.10 · 18 aksjer i 9 bransjer" in html
+        # Story 8.39: Matfjord Merkevarer har ingen kurser i basen her, så
+        # linja teller de 17 som ble målt (før «18 aksjer i 9 bransjer»).
+        assert "Eksempeltall" not in html and "Oslo Børs · fredag 09.10 · 17 aksjer i 8 bransjer" in html
         assert len(_ruter(html)) == 18
 
     def test_aksjesiden_uten_kurser_sier_ikke_demo(self, ekte):
@@ -1065,9 +1075,10 @@ class TestFotnotenEtterStartdagen:
 # --- Story 8.6b: børsometeret som tavla ------------------------------------
 
 # Story 8.20b (U98): én tekst for en dag og en periode, som skissen.
+# Story 8.42 (O19, gruppens svar 10.12 kl. 20:05): «Trykk», som ordlista.
 FORKLARINGEN = (
     "Hver rute er en aksje, samlet etter bransje. Fargen viser endringen i perioden du velger, og rammen viser "
-    "signalet siste børsdag. Klikk på en rute for å se aksjen. Bildet viser hva som skjedde, ikke hva du bør "
+    "signalet siste børsdag. Trykk på en rute for å se aksjen. Bildet viser hva som skjedde, ikke hva du bør "
     "kjøpe eller selge."
 )
 
@@ -1403,7 +1414,8 @@ class TestFargetrinnene:
             "også en annen dag." in re.sub(r"<[^>]+>", "", kortet)
         )
         # Gjennomgangen (VG5): vinduet for volumet kommer fra Parametre.
-        assert f"mot medianen for de {STANDARD.volum_vindu} børsdagene før" in kortet
+        # Story 8.42 (O21, gruppens svar 10.12 kl. 20:05): «det vanlige», som ordlista.
+        assert f"mot det vanlige for de {STANDARD.volum_vindu} børsdagene før" in kortet
         assert html.index('<section class="slik-leser"') < html.index('<section class="bransje"')
 
     def test_hjelpen_sier_det(self):

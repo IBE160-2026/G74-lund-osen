@@ -464,7 +464,7 @@ def _panelsiden(klienten, aapent: str | None, side: str) -> tuple[str, str]:
     lagret = f"localStorage.setItem('ose-notatpanel', {json.dumps(aapent)});" if aapent else ""
     foer = _foer(
         "/min-liste?vis=alle",
-        steget=_indeksen(html, 26),
+        steget=_indeksen(html, 27),
         aksjen=aksjen,
         ekstra=f"localStorage.removeItem('ose-notatpanel'); {lagret}"
         f"localStorage.setItem('ose-notatpanel-side', {json.dumps(side)});",
@@ -524,18 +524,19 @@ def test_g20_th4_steg_26_smalere_enn_1056(klient, tmp_path):  # noqa: F811
 
 
 def test_g18_et_steg_som_mangler_paa_boersometeret_telles_ikke(klient, tmp_path):  # noqa: F811
-    """Svaret på G18 (følger G1 og G3): uten kartet hoppes steg 23 over, og
-    telleren går fra 22 til 23, ikke til 24."""
+    """Svaret på G18 (følger G1 og G3): uten kartet hoppes steg 24 over, og
+    telleren går fra 23 til 24, ikke til 25 (steg 23, 22 og 24 før spørsmål
+    21 i 8.39)."""
     aksjen = dataene(klient.get("/").data.decode("utf-8"))["aksjen"]
     html = klient.get("/boersometer").data.decode("utf-8").replace('class="kart"', 'class="borte"')
     steg = dataene(html)["steg"]
     assert 'class="borte"' in html
-    foer = _foer("/boersometer", steget=_indeksen(html, 22), aksjen=aksjen)
+    foer = _foer("/boersometer", steget=_indeksen(html, 23), aksjen=aksjen)
     r = _kjoer(html, tmp_path, BREDDE, HOEYDE, TELLEREN.replace("ANTALL", "2"), foer)
     antall = len(steg) - 1
-    tjuefire = next(s["tittel"] for s in steg if s["nr"] == 24)
-    assert r["ut"][1] == [tjuefire, f"Steg 23 av {antall}"], r
-    assert json.loads(r["mangler"]) == [23], r
+    tjuefire = next(s["tittel"] for s in steg if s["nr"] == 25)
+    assert r["ut"][1] == [tjuefire, f"Steg 24 av {antall}"], r
+    assert json.loads(r["mangler"]) == [24], r
 
 
 @pytest.mark.parametrize(("bredde", "hoeyde"), [(1366, 768), (1920, 1080)])
@@ -545,7 +546,7 @@ def test_g19_ringene_paa_folg_i_den_ekte_versjonen(ekte, tmp_path, bredde, hoeyd
     aksjen = dataene(ekte.get("/").data.decode("utf-8"))["aksjen"]
     html = ekte.get("/folg").data.decode("utf-8")
     skriptet = SKRIPTET.replace("ANTALL", "2")
-    r = _kjoer(html, tmp_path, bredde, hoeyde, skriptet, _foer("/folg", steget=_indeksen(html, 27), aksjen=aksjen))
+    r = _kjoer(html, tmp_path, bredde, hoeyde, skriptet, _foer("/folg", steget=_indeksen(html, 28), aksjen=aksjen))
     assert "feil" not in r and len(r["steg"]) == 2, r
     for s in r["steg"]:
         for ring in s["smaa"]:
@@ -601,7 +602,7 @@ def test_th5_symbolet_i_steg_23(klient, tmp_path):  # noqa: F811
       ferdig({symbol: el ? el.textContent : null, tittel: document.querySelector(".omvisning h2").textContent});
     """
     r = _kjoer(
-        html, tmp_path, BREDDE, HOEYDE, skriptet, _foer("/boersometer", steget=_indeksen(html, 23), aksjen=aksjen)
+        html, tmp_path, BREDDE, HOEYDE, skriptet, _foer("/boersometer", steget=_indeksen(html, 24), aksjen=aksjen)
     )
     assert r["symbol"] == aksjen.removeprefix("/aksje/"), r
 
@@ -626,7 +627,7 @@ def test_r3_ringen_rundt_utenfor_maalingen_i_demoen(klient, tmp_path):  # noqa: 
     aksjen = dataene(klient.get("/").data.decode("utf-8"))["aksjen"]
     html = klient.get("/folg").data.decode("utf-8")
     r = _kjoer(
-        html, tmp_path, BREDDE, HOEYDE, RINGEN_RUNDT_MERKET, _foer("/folg", steget=_indeksen(html, 28), aksjen=aksjen)
+        html, tmp_path, BREDDE, HOEYDE, RINGEN_RUNDT_MERKET, _foer("/folg", steget=_indeksen(html, 29), aksjen=aksjen)
     )
     assert r["tittel"] == "Følg en aksje med ett trykk" and r["rundt"] is True, r
 
@@ -673,7 +674,7 @@ def test_r3_merket_langt_nede_gir_ingen_ring_utenfor_vinduet(langt_nede, tmp_pat
     aksjen = dataene(langt_nede.get("/").data.decode("utf-8"))["aksjen"]
     html = langt_nede.get("/folg").data.decode("utf-8")
     r = _kjoer(
-        html, tmp_path, bredde, hoeyde, RINGEN_RUNDT_MERKET, _foer("/folg", steget=_indeksen(html, 28), aksjen=aksjen)
+        html, tmp_path, bredde, hoeyde, RINGEN_RUNDT_MERKET, _foer("/folg", steget=_indeksen(html, 29), aksjen=aksjen)
     )
     assert r["rad"] >= 40, r
     for topp, bunn in r["smaa"]:
@@ -689,7 +690,7 @@ def test_r5_foelg_paa_en_rad_lukker_omvisningen(klient, tmp_path):  # noqa: F811
     assert svar.status_code == 303
     aksjen = dataene(klient.get("/").data.decode("utf-8"))["aksjen"]
     folg = klient.get("/folg").data.decode("utf-8")
-    i = _indeksen(folg, 28)
+    i = _indeksen(folg, 29)
     import re
 
     kode = re.search(r'href="/folg\?kode=([A-Z0-9-]+)"', folg).group(1)
@@ -699,7 +700,7 @@ def test_r5_foelg_paa_en_rad_lukker_omvisningen(klient, tmp_path):  # noqa: F811
         adresse,
         aksjen=aksjen,
         ekstra=(
-            f"sessionStorage.setItem('ose-omvisning', JSON.stringify({{i: {i}, retning: 1, adresse: '/folg', nr: 28}}));"
+            f"sessionStorage.setItem('ose-omvisning', JSON.stringify({{i: {i}, retning: 1, adresse: '/folg', nr: 29}}));"
         ),
     )
     skriptet = """

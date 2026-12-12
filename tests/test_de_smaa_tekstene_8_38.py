@@ -638,7 +638,7 @@ class TestHjelpen:
         malen = (ROT / "src" / "templates" / "folg.html").read_text(encoding="utf-8")
         assert "så den merkes «Utenfor målingen» når den følges, til omsetningen er målt." in malen
         assert '<span class="ikke-maalt">ikke målt ennå</span>' in malen
-        steg = next(s["html"] for s in omvisning.omvisningen(side="folg") if s["nr"] == 28)
+        steg = next(s["html"] for s in omvisning.omvisningen(side="folg") if s["nr"] == 29)
         assert "merkes «Utenfor målingen» når den følges." in steg.replace("&#171;", "«").replace("&#187;", "»")
         side = _side(request.getfixturevalue("klient"), "/folg")
         assert t["ikke_maalt_folg"].tekst in side.replace("&#171;", "«").replace("&#187;", "»")
@@ -898,7 +898,8 @@ class TestSvaret10_12:
             "Korte tekster om dagen og om hver aksje, skrevet av en språkmodell ut fra appens tall og sjekket før de "
             "vises. Merket «Laget av KI». Av skjuler alle. Bryteren ved hver tekst er det samme valget."
         )
-        demo = " I demoen er noen skrevet for hånd, og merket slik."
+        # Story 8.42 (spørsmål 43, AK17): i demoen setningen fra DEMO_FOR_HAAND.
+        demo = " I demoen er noen av tekstene skrevet for hånd, og merket slik."
         if versjon == "klient":
             assert f"<p>{tekst}{demo}</p>" in side
         else:
