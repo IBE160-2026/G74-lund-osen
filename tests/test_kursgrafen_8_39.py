@@ -240,13 +240,15 @@ class TestAK9OgAK10Justeringsdagen:
     def test_streken_og_raden_i_steg_15(self, versjon):
         """Ville feilet uten streken i grafen, med «utbytte» i raden, eller
         uten krever på streken, så raden står uten strek. Raden står i steg 16
-        etter spørsmål 21 (svaret 11.12 kl. 14:25)."""
+        etter spørsmål 21 (svaret 11.12 kl. 14:25). Story 8.44 (AK38, gruppens
+        svar 12.12 kl. 14:08 på spørsmål 27): den korte linja «Justeringsdag:
+        kursen er justert»."""
         side = _side(versjon, f"/aksje/{demo.JUSTERT_I_DEMOEN}")
         assert '<line class="justeringsdag"' in _svg(side)
         femten = steget(side, 16)["html"]
-        rad = [r for r in femten.split("<li class=") if "justeringsdag:" in r]
+        rad = [r for r in femten.split("<li class=") if "Justeringsdag:" in r]
         assert len(rad) == 1 and 'data-krever="svg.graf line.justeringsdag"' in rad[0]
-        assert "justeringsdag: kursen er justert den dagen" in tekst(rad[0]) and "utbytte" not in rad[0]
+        assert "Justeringsdag: kursen er justert" in tekst(rad[0]) and "utbytte" not in rad[0]
 
 
 # --- B. Graftittelen ------------------------------------------------------------
