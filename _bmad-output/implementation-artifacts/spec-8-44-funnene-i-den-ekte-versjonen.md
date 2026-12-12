@@ -2,7 +2,7 @@
 title: 'Story 8.44: Funnene i den ekte versjonen 11.12'
 type: 'feature'
 created: '2026-12-11'
-updated: '2026-12-12T16:40'
+updated: 2026-12-12T19:20
 status: 'draft'
 route: 'dispatch'
 baseline_commit: '749c8778'
@@ -528,6 +528,15 @@ spesifikasjonens, og alle nye tekster står i «Til gruppen før flettingen».
   `<footer class="bunnlinje">` som spørsmål 7 avgjør. Testene i `test_app.py`
   1692–1718 og `test_demo.py` 551 og 632 er snudd til å kreve at teksten ikke
   står; `_avtrykk_bak_bildet` er uten leddet.
+  *Utvidet 2026-12-12 (gruppens funn kl. 18:01):* «Versjon 1 er ferdig.» sto
+  også nederst på «eodhd.com i demoen» (`eodhd_demo.html`), siden «Åpne
+  eodhd.com» i «Kom i gang» åpner. Linja fjernes i den felles rammen, ikke
+  side for side. Alle sidene i appen bruker `_ramme.html`, også eodhd-siden,
+  basefeilen og «Er du sikker?»; 404 og 405 er Flasks egne sider uten ramme.
+  Testen går gjennom alle GET-adressene i `app.url_map`, med symbolet fylt
+  inn av den første aksjen i tabellen, valgene på oversikten, i Min liste og
+  på dagene, 404 og 405, «Er du sikker?» og basefeilen (503), i demoen og i
+  den ekte versjonen med testbase. Den feiler på main før 8.44.
 
 **D. «Børsdagen kort fortalt» og morgensjekken (svaret kl. 18:12)**
 
@@ -815,6 +824,18 @@ spesifikasjonens, og alle nye tekster står i «Til gruppen før flettingen».
     høyde eller rett under, grafen er synlig, boksen overlapper ikke grafens
     ramme, og boksen er høyst ca. 420 px bred. Ved 390 står boksen øverst.
   - Bilde før og etter legges ved «Til gruppen før flettingen».
+  *Endret 2026-12-12 (gruppens ønske kl. 18:21), erstatter «ved siden av
+  eller rett under grafen»:* gruppen vil trykke «Neste» og «Tilbake» gjennom
+  hele omvisningen uten å flytte musa. Steg 15 og 16 får boksen på samme
+  sted som de andre stegene, nede til høyre: `boks="oeverst"` tas bort, og
+  «Lukk», «Tilbake» og «Neste» står på samme sted som i steg 14 og 17. Siden
+  ruller så grafen står over boksen, og boksen er smal og lav, med de korte
+  linjene fra spørsmål 27, og dekker verken kurslinja eller merkene på den.
+  Dekker den en del av volumet eller navnene til høyre ved 1366 × 768, legges
+  det fram som et spørsmål med bilde. Ved 390 px står boksen øverst som før.
+  Testen feiler først: ved 1280 og 1920 px står de tre knappene på samme
+  punkt i steg 14, 15, 16 og 17 og i alle stegene, som i AK43, og boksen i
+  steg 15 og 16 overlapper ikke kurslinja.
 - **AK39 Boksen i steg 10 «Hvilken dag vil du se?» (beskjeden kl. 14:02).**
   I dag er innholdet tre kort ved siden av hverandre (`kortene(...)` i
   `src/omvisning.py` 663–673). Den tredje kolonnen er kuttet, knappene står
@@ -884,6 +905,108 @@ spesifikasjonens, og alle nye tekster står i «Til gruppen før flettingen».
     fem stegene brytes mer enn på main.
   - Bilder før og etter av de fem stegene legges ved «Til gruppen før
     flettingen».
+
+- **AK44 Omvisningen åpner seg selv tre ganger (gruppens svar 12.12 kl.
+  17:55).** Før åpnet omvisningen seg selv bare første gang på oversikten,
+  husket i localStorage med nøkkelen `O.VIST = "ose-omvisning-vist"`, som
+  demoen og den ekte versjonen delte på 127.0.0.1:8000.
+  - Den åpner seg selv de tre første gangene oversikten åpnes uten valg, som
+    før bare på oversikten. Gangene telles hver for seg i demoen
+    (`ose-omvisning-demo`) og den ekte versjonen (`ose-omvisning-ekte`).
+    Siden sier versjonen i `data-versjon` på `div#omvisning`.
+  - «Lukk», Esc og siste steg skriver `lukket`, og da åpner den seg ikke selv
+    igjen i den versjonen. Knappen «Omvisning» virker som før og teller ikke.
+  - Den gamle nøkkelen leses ikke, så den regnes som ingen gang. Det er det
+    enkleste: ingen kode leser den, og ingen flytter den over.
+  - Ingen migrering. Testen kjøres i Node (`O.skalAapneSelv`,
+    `O.etterAapning`, `O.vistNoekkel`) og feiler først: gang 1, 2 og 3, ikke
+    4, ikke etter `lukket`, og hver sin nøkkel. Nettlesertesten TH4 fra 8.37c
+    prøver det samme på siden.
+  - Tekstene som sa «første gang», rettes etter regel 19: `README.md` 15 og
+    114 og `docs/hjelp.md` 222. Bare de setningene endres i README-en.
+
+- **AK45 Linja om nøkkelen i demoen står over kortene (gruppens svar 12.12
+  kl. 18:03).** I «Din egen liste: kom i gang» i demoen (`_egne.html`) står
+  «✓ Slik kommer du i gang i den ekte versjonen. Demoen trenger ingen
+  nøkkel.» over de tre kortene, under innledningen, i samme stil som linja
+  med ✓ (`noekkelstatus virker` med `hake`). Linja «✓ Demoen trenger ingen
+  nøkkel.» nederst i kort 2 er tatt bort. Kortene, knappene og teksten i den
+  ekte versjonen er som før. Testen feiler først: linja står én gang i
+  demoen, over kortene og ikke i kort 2, og ikke i den ekte versjonen.
+  Bildet av «Din egen liste» tas i bilderunden søndag.
+
+- **AK46 Hjelpen ved «Følg en aksje» (gruppens svar 12.12 kl. 19:00).**
+  - Steg 1: en ny tekst i hjelpen bak «?», `ny_paa_boersen_folg`, fordi
+    `foelg_en_aksje` alt har tre setninger (8.0c): «En aksje som er ny på
+    børsen, får signal først når den har 51 børsdager med kurser. En aksje
+    som tas av børsen, får ingen nye kurser og blir stående med siste dag.»
+    Tallet er `nodvendige_dager()`. Begge halvdelene er slått opp i koden: en
+    aksje med færre dager får grunnen `signal_ikke_regnet` (FR-204), og
+    hjelpen ved signalet sier alt «Signalet trenger 51 børsdager med kurser»
+    (`hjelpetekster.py` 765), og en aksje med kurser som ikke får nye, står i
+    tabellen med sin siste dag og telles som «mangler kurs»
+    (`markedsoversikt.maalte_aksjer`). Bare en egen aksje uten en eneste kurs
+    tas ut av seg selv (`valg.uten_rader`). Appen vet ikke at en aksje er tatt
+    av børsen, og prøver å hente den hver kveld så lenge den er i lista.
+    Setningen står også i `docs/hjelp.md`.
+  - Steg 2 (*endret av AK47, gruppens svar 12.12 kl. 19:15, som dekker
+    det*): hver setning er sjekket mot siden og koden etter 8.43. «Under 32
+    MNOK om dagen merkes «Utenfor målingen».» stemmer for lista
+    (`Foelgbar.utenfor`: målt og under grensen, også på begge de nedre
+    nivåene). `ikke_maalt_folg` manglet at merket følger omsetningen når
+    kursene er hentet (`egne_utenfor` og `omsetningen`), og sier nå «… når den
+    følges, til omsetningen er målt.», som linja på siden (`folg.html` 61) og
+    `docs/hjelp.md`.
+  - Testen feiler først, og gammel og ny tekst står i «Til gruppen før
+    flettingen».
+
+- **AK47 Hjelpetekstene etter rådets lesing (gruppens svar 12.12 kl. 19:15).**
+  - Steg 1, nivåene (dekker også steg 2 i AK46): `dine_egne_aksjer`,
+    `foelg_en_aksje` og `ikke_maalt_folg` sa bare «Under 32 MNOK … «Utenfor
+    målingen»». De sier nå det «Følg en aksje» viser etter 8.43. Navnene på
+    nivåene leses fra `ferdige_lister.omsetningsfilter()`, så de er de samme
+    som på siden, og tallene kommer fra `GRENSE_MNOK`, `NIVAAGRENSE_MNOK` og
+    `hel_mnok()`. `dine_egne_aksjer` står på oversikten, der nivåene ikke
+    vises. Den har alt tre setninger og 48 ord, så en ny tekst,
+    `ikke_maalt_egne`, sier i samme vindu at en aksje som ikke er målt ennå,
+    også merkes, som `egne_utenfor` gjør. `docs/hjelp.md` sier det samme.
+  - Steg 2, demoord i den ekte versjonen: «I demoen heter den oppdiktede
+    indeksen DEMIX.» og «Demoen henter ikke.» er egne tekster
+    (`hovedindeksnavnet_demo`, `neste_henting_demo`) som bare vises i demoen.
+    Testen fra AK8 som går gjennom alle adressene i `app.url_map`, sjekker nå
+    også at ingen side eller hjelpetekst i den ekte versjonen, med testbase,
+    har «DEMIX», «Demoen henter ikke» eller en annen setning om demoen.
+    - Børslista: «Nye aksjer kommer med når lista leses på nytt.» blir «Lista
+      leses ikke på nytt av seg selv, så nyere aksjer er ikke med.». Slått opp:
+      `valg.les_boerslista` kalles bare fra `fetch_prices.py
+      --les-boerslista`, og verken kveldshentingen, startskriptene eller
+      Docker-oppsettet bruker flagget.
+    - Nøkkelen: «fordi den aldri rører den» blir «fordi appen aldri viser
+      eller lagrer nøkkelen på siden». Slått opp: webserveren leser ikke
+      `EODHD_API_KEY` (`app.py`, AD-10), ingen mal har et felt for den, og
+      statusen i steg 2 regnes av siste henting (`valg.siste_henting`).
+  - Steg 3, lange innledninger: ikke bygget. Spørsmålene S1–S6 står i «Til
+    gruppen før flettingen», med gammel og ny tekst, så gruppen velger.
+  - Testene for steg 1 og 2 feiler først. Gammel og ny tekst står i «Til
+    gruppen før flettingen».
+
+- **AK48 Kallene som er igjen, på «Følge …?» (gruppens svar 12.12 kl.
+  19:12).** Setningen i `folg.html` (66 på main) får ny slutt: «Med denne
+  bruker neste henting 17, og 3 er igjen til nye forsøk og til å måle
+  omsetningen for andre aksjer.» Med 1 igjen: «…, og 1 er igjen til et nytt
+  forsøk og til å måle omsetningen for andre aksjer.» Med 0 igjen står bare
+  «Med denne bruker neste henting 20.». Tallene kommer fra `valg.kallene()`
+  som før.
+  - Slått opp: målingen av omsetning (`omsetning.py`, `--maal-omsetning`,
+    som jobben kjører etter hentingen hver kveld) bruker kallene som er igjen
+    av dagens etter nye forsøk, aldri bonuskvoten, og måler aksjer som ikke
+    er i appens liste. `kallene_lista` sier det samme.
+  - Avvik fra svaret: «som før» om 0 igjen stemmer ikke. Malen hadde ingen
+    egen regel for 0 og ville skrevet «og 0 er igjen til nye forsøk.». Med
+    taket på 18 og 20 kall er det alltid minst 1 igjen her, fordi siden for
+    bytte har sin egen tekst, så 0 kan bare komme med andre tall i `valg.py`.
+  - Testen (`tests/test_valg.py`) bytter kvoten, så den dekker 3, 1 og 0
+    igjen, og feiler først.
 
 ## Tekstene som endres
 
@@ -1423,6 +1546,78 @@ regelen 08.12 kl. 21:43. Ingen er høye.
     `krever` (`src/omvisning.py` 847–849). «Bare de retningene grafen har»
     krever derfor `krever` på radene, som radene i steg 15 har. Når terskelen
     er 3, blir overlinja «Dager med 3 av 3:», som i dag (ECH6 i 8.39).
+
+## Til gruppen før flettingen
+
+### AK47 steg 3: de lange innledningene (spørsmål S1–S6)
+
+Gruppens svar 12.12 kl. 19:15. Ikke bygget: gruppen velger for hvert punkt
+«ny», «gammel» eller en egen tekst. Innledningen er den første teksten i
+vinduet bak «?», og ordene er telt med `\w+`, med tittelen. Alle er **forslag**.
+Det som tas ut, står alt i `docs/hjelp.md`, eller legges til der i samme
+commit (står ved punktet). Ingen ny tekst gir råd eller sier noe om kursen
+framover (NFR-06), og ordene er ordlistas.
+
+- **S1 Sjekkene** (`sjekkene`, `src/hjelpetekster.py` 746–749, aksjesiden,
+  50 ord).
+  - Gammel: «Hvorfor signalet ble: 3 sjekker, hver på sin del av dataene:
+    kursnivå, endring og volum. «Ga» er det sjekken ga: +1, 0 eller -1, og
+    «Målt mot» er tallet sjekken ble avgjort av, med prikken mot feltet der
+    sjekken gir 0. Sjekkene som slo ut, teller like mye i summen.»
+  - Ny (34 ord): «Hvorfor signalet ble: 3 sjekker, på kursnivå, endring og
+    volum. «Ga» er +1, 0 eller -1, og «Målt mot» er tallet sjekken ble avgjort
+    av. Sjekkene som slo ut, teller like mye i summen.»
+  - Tas ut: «hver på sin del av dataene» (står i `docs/hjelp.md`, «Signalet har
+    tre sjekker, hver på sin del av dataene»), og «med prikken mot feltet der
+    sjekken gir 0», som ikke står der og legges til ved sjekkene.
+- **S2 Sammenlign siste børsdag med** (`sammenlign_med`, 815–819, Min liste,
+  47 ord).
+  - Gammel: «Sammenlign siste børsdag med: øverst i hver rad står alltid siste
+    børsdag. Med en periode eller en dag du velger, står en linje under hver
+    rad: sluttkursen den dagen, endringen derfra til siste børsdag og signalet
+    som er lagret for dagen. 3 av 3 gjelder siste børsdag.»
+  - Ny (39 ord): «Sammenlign siste børsdag med: øverst i hver rad står siste
+    børsdag. Velger du en periode eller en dag, står en linje under med
+    sluttkursen den dagen, endringen derfra og signalet som er lagret. 3 av 3
+    gjelder siste børsdag.»
+  - Tas ut: «alltid» og «til siste børsdag», som står i `docs/hjelp.md` under
+    Min liste.
+- **S3 Selskap** (`selskap`, 318–321, oversikten, 46 ord).
+  - Gammel: «Trykk på et selskapsnavn i tabellen for å se sjekkene, tallene bak
+    og kursgrafen. Trykk på «Selskap» for å sortere A til Å, og en gang til for
+    Å til A. Stjernen foran navnet legger aksjen i Min liste, og et nytt trykk
+    tar den ut.»
+  - Ny (33 ord): «Trykk på et navn for å se aksjen. «Selskap» sorterer A til Å, og
+    et nytt trykk Å til A. Stjernen legger aksjen i Min liste, og et nytt
+    trykk tar den ut.»
+  - Tas ut: «sjekkene, tallene bak og kursgrafen», som `docs/hjelp.md`
+    beskriver under aksjesiden, og «foran navnet».
+- **S4 Periodene på oversikten** (`perioden_oversikten`, 797–801, 43 ord).
+  - Gammel: «Periodene: den første knappen viser siste børsdag, og de andre
+    endringen fra den første kursen i perioden til siste børsdag. En dag du
+    velger i datofeltet, vises med en gang, med signalet som er lagret for den.
+    Søylene følger samme periode eller dag.»
+  - Ny (33 ord): «Periodene: den første knappen viser siste børsdag, og de andre
+    endringen gjennom perioden. En dag du velger i datofeltet, vises med en
+    gang, med signalet som er lagret for den. Søylene følger valget.»
+  - Tas ut: «fra den første kursen i perioden til siste børsdag», som står
+    ordrett i `docs/hjelp.md`.
+- **S5 Endring på Børsometer** (`boersometer_endring`, 382–386, 41 ord).
+  - Gammel: «Endring: endringen i sluttkursen fra forrige dag med kurs, eller
+    for perioden du har valgt, justert for utbytte og splitt. Snitt i raden for
+    bransjen er snittet av endringen for aksjene i bransjen som har kurs, og de
+    teller like mye.»
+  - Ny (30 ord): «Endring: endringen i sluttkursen fra forrige dag med kurs,
+    eller for perioden du har valgt, justert for utbytte og splitt. Snitt er
+    snittet for aksjene i bransjen som har kurs.»
+  - Tas ut: «og de teller like mye», som står ordrett i `docs/hjelp.md` under
+    Børsometer.
+- **S6 Disse foreslås stående**, fordi de sier noe viktig: `signalet_forklart`
+  (50 ord, hva KI-teksten fikk og merket «Laget av KI»),
+  `boersdagen_kort_fortalt` (50 ord, det samme for oversikten), `historikken`
+  (52 ord, kortet alt i AK33), `soeylene` (43 ord, fargene og indekslinja) og
+  `kallene_lista` (42 ord, hvor kallene går). `dine_egne_aksjer` og
+  `foelg_en_aksje` endres i steg 1.
 
 ## Det som ikke er slått opp
 
