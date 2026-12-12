@@ -1891,7 +1891,23 @@ if (typeof module === "object" && module.exports) {
       topp = lagret.overTopp;
     }
     if (!tr || topp === null) return;
-    window.scrollBy(0, tr.getBoundingClientRect().top - topp);
+    // CI på PR #218: nettleseren kan rulle til ankeret i adressen etter den
+    // første rullingen her. Derfor rettes plassen igjen noen ganger det
+    // første halve sekundet, til brukeren selv ruller eller trykker.
+    let selv = false;
+    const stopp = () => {
+      selv = true;
+    };
+    for (const hendelse of ["wheel", "touchstart", "keydown", "mousedown"]) {
+      window.addEventListener(hendelse, stopp, { once: true, passive: true });
+    }
+    const juster = () => {
+      if (selv || !tr.isConnected) return;
+      const avvik = tr.getBoundingClientRect().top - topp;
+      if (Math.abs(avvik) > 0.5) window.scrollBy(0, avvik);
+    };
+    juster();
+    for (const ms of [50, 150, 300, 500]) setTimeout(juster, ms);
   };
   // Etter at nettleseren har rullet til ankeret i adressen.
   if (document.readyState === "complete") requestAnimationFrame(tilbake);
