@@ -2,7 +2,7 @@
 title: 'Story 8.44: Funnene i den ekte versjonen 11.12'
 type: 'feature'
 created: '2026-12-11'
-updated: '2026-12-12T16:28'
+updated: '2026-12-12T16:40'
 status: 'draft'
 route: 'dispatch'
 baseline_commit: '749c8778'
@@ -1143,6 +1143,52 @@ bygges før 8.44. Ifølge den endrer 8.43 `folg.html`, `hjelp.js` (filteret),
    `prd-endringslogg.md`, `docs/ux-logg.md`, `designregler.md` (§4 mot §3),
    `docs/ordlista.md`, `docs/skjermene.md`, `epics.md`, `sprint-status.yaml`:
    hver sin linje, lagt til nederst.
+
+## Lagt oppå main etter 8.42 og 8.43
+
+Skrevet 12.12 kl. 16:40 (`date`). Main med 8.39, 8.42 og 8.43 (`e04ff903`)
+er flettet inn i grenen i `dd86504e`. Linjenumrene under gjelder `dd86504e`,
+lest i denne økta. Det som har endret seg siden spesifikasjonen ble skrevet
+mot `749c8778`:
+
+1. **Linjene har flyttet seg.** Bunnteksten: `UNDER_ARBEID` og
+   `UNDER_ARBEID_TEKST` i `app.py` 599–600, `under_arbeid` i 677,
+   `_ramme.html` 132–136 og `footer.bunnlinje` i `stil.css` 176–177.
+   «Børsdagen kort fortalt»: `_boersdagen()` i `app.py` 2762–2867,
+   `DAGEN_UTEN` i `ki_visning.py` 221, `GRUNNER` i 78–100 og
+   `bygg_dagsvisning()` i 260–277. Notatene: skjemaet på aksjesiden i
+   `aksje.html` 640–656 (knappene 651–654), panelet i `_notatpanel.html`
+   44–49 og 63–68, rutene i `app.py` 2448–2554, `_kvitteringen()` i 2114 og
+   lista over ruter i 459–500. Knappene «Alle» og «Min liste» står i
+   `index.html` 224–225 og 344–345, og `PERIODEANKER` i `app.py` 2887.
+   Linja over kalenderen står i `aksje.html` 539, forklaringen over den i
+   544–553, og regelen for streken i 587. Hjelpen «historikken» står i
+   `hjelpetekster.py` 472–488, `ramme_gul`, `ramme_moerk` og `ramme_uten` i
+   363–378, `soeylene` i 434 og `perioden_boersometeret` i 824. Teksten
+   «Ett kort per aksje. Slett fjerner hele kortet.» står i `omvisning.py`
+   1018, og `SISTE_STEG` er fortsatt 30 (61).
+2. **Ordlista.** 8.42 har byttet «En oransje strek» med «En gul strek» i
+   linja over tabellen på oversikten (`index.html` 319), så «I dag» i T5 er
+   nå «En gul strek og «3 av 3 siste børsdag» …». De nye tekstene følger
+   `docs/ordlista.md`, og vaktene `tests/test_ordlista_8_42.py` og
+   `tests/test_tre_nivaaer_8_43.py` skal være grønne.
+3. **Forklaringen over kalenderen** er rader fra 8.42 (L6 og L7), med raden
+   om «i ettertid» i `aksje.html` 549. AK33 endrer bare teksten i den raden.
+4. **«følg med» står på rådlista** (`tests/test_raadordene_9_12.py`), og
+   unntaket gjelder bare navnet på en knapp. Linja i AK7 nevner knappen i
+   anførselstegn, så unntaket får også navnet i «“…”» (se «Eldre tester som
+   ble endret» under «Det som ble gjort»).
+5. **Demoen.** VKVF har 4,0 MNOK i `DEMOBOERSEN` fra 8.43. Den er en av de
+   30 demoaksjene i AK28.
+6. **Avtrykkene** står i `tests/test_docker.py` 1546
+   (`AVTRYKK_BAK_BILDET`), 2189 (`AVTRYKK_BAK_AKSJESIDEN`) og 2730–2750
+   (`AVTRYKK_BAK_DE_NYE_BILDENE`).
+7. **Delingen.** Storyen bygges med én PR, ikke to (spørsmål 2, se avvikene).
+   Radene og ringene i omvisningen (AK24, AK25, AK38–AK41 og AK43) bygges på
+   grenen `story-8-44-omvisning`, og investorsidene og demotekstene (AK26–AK29)
+   på `story-8-44-demo`, begge fra `dd86504e`. Begge flettes inn i denne
+   grenen før PR-en. Spørsmål 17, 19, 24 og 25 er lave og bygges som
+   foreslått (den stående regelen 08.12 kl. 21:43).
 
 ## Spørsmål til gruppen
 
