@@ -5623,7 +5623,7 @@ Som **bruker som ser på kursgrafen og Børsometeret** vil jeg at hvert merke i 
 
 Som **bruker som blar bakover i signalet** vil jeg at kalenderen forklarer merkene sine, starter der signalet starter og sier hvorfor den ikke går lenger tilbake, at en dag jeg velger vises med en gang, og at alle tekstene i appen bruker de samme ordene, så jeg ikke må lure på om to ord betyr det samme.
 
-**Oppfyller:** del 1 og 2 av beskjeden 10.12 kl. 19:15, steg 2 i beskjeden 09.12 kl. 21:10, U142 og U144, og punkt 9 i PRD-sjekken · **Berører:** FR-101, FR-201, FR-203 og FR-412 · **Begrenses av:** AD-3, AD-7, AD-8, regel 22, ingen migrering, ingen API-kall og ingen modell, og KI-formene og prompten står (AK18)
+**Oppfyller:** del 1 og 2 av beskjeden 10.12 kl. 19:15, steg 2 i beskjeden 09.12 kl. 21:10, U142 og U144, og punkt 9 i PRD-sjekken · **Berører:** FR-101, FR-106, FR-201, FR-202, FR-203, FR-412, FR-607 og FR-706 · **Begrenses av:** AD-3, AD-7, AD-8, regel 22, ingen migrering, ingen API-kall og ingen modell, og KI-formene og prompten står (AK18)
 
 **Kontroll — hva testen ser etter:**
 - Hvert merke i kalenderen står i forklaringen over den, med samme klasse, og setningen om «i ettertid» står ordrett
@@ -5631,7 +5631,12 @@ Som **bruker som blar bakover i signalet** vil jeg at kalenderen forklarer merke
 - En dag valgt i kalenderen i datofeltet sendes med en gang, men ikke en tast, en halv dato eller en dato utenfor `min` og `max`
 - «Bytt hele lista» med aksjene som fjernes og notatkortene, «Følg» med synlig overskrift, og «1 egen aksje»
 - Ordene i «Ikke bruk» i `docs/ordlista.md` står ikke i hjelpetekstene, på sidene, i omvisningen, i malene eller i appens deler av `docs/hjelp.md`
+- Forklaringen over kalenderen står som rader, med «– ikke vurdert» og én rad for hver annen tekst etter «–» som måneden viser, og linja om grensen bakover står én gang på siden
+- Kildelinja har ukedag, kurslinja heter «Kurs (justert)», «Mer om grafen» har én linje øverst og tre grupper med én rad per ting, og «Til ‹måned›» står på linja med pilene
+- Linja over KI-teksten sier hvor regelforklaringen står, delen med T, B og I heter «Om sjekkene», og kortene for sjekkene har brikkene og ordene fra ordlista
 - **Ville feilet hvis:** «‹» sto i første måned med signal, en rad ble borte fra basen, et ord ordlista har valgt bort sto på en side, eller 18 og 32 var skrevet inn i `dine_egne_aksjer`
+
+*Rettet 2026-12-12 (gjennomgangen 11.12, L17):* «Berører» og kontrollpunktene har med svarene 11.12 kl. 11:20 og 20:20, tilleggene kl. 17:29–17:50 og de lave funnene fra gjennomgangen. Før sto «**Berører:** FR-101, FR-201, FR-203 og FR-412», og de tre punktene over «Ville feilet hvis» var ikke med.
 
 **Avhenger av:** 8.39 og svarene 10.12 kl. 20:05. **Én økt:** ja, én PR på én gren; vinduet kan dele den (spørsmål 22).
 
