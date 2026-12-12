@@ -2,7 +2,7 @@
 title: 'Story 8.44: Funnene i den ekte versjonen 11.12'
 type: 'feature'
 created: '2026-12-11'
-updated: 2026-12-12T22:24
+updated: 2026-12-12T22:48
 status: 'draft'
 route: 'dispatch'
 baseline_commit: '749c8778'
@@ -613,6 +613,9 @@ spesifikasjonens, og alle nye tekster står i «Til gruppen før flettingen».
   lenger finnes. Med forslaget er det ett: «dagen grafen viser, er en strek med
   datoen» i `docs/hjelp.md` 178 (kursgrafen, ikke signalet). Min liste med
   «Sammenlign siste børsdag med» har ingen setning som treffer.
+  *Svar 12.12 kl. 22:32 (gruppen, rådet anbefalte det):* vakta får ingen
+  unntak for T11 og T12. De to unntakene som ble lagt inn for dem, tas bort,
+  og de to setningene får nye ord (se T11 og T12).
 - **AK18 Hjelpen, omvisningen og PRD-en følger** (se «Dokumentene»). FR-106,
   FR-105, FR-101 og designregler §3 sier at rammen, ringen og streken gjelder
   dagen siden viser, og at dagraden er en sammenligning.
@@ -1045,6 +1048,14 @@ med linja på 8.42 (`d0674282`) i parentes der den er en annen.
 | T19 | `docs/hjelp.md` 234–236, notatene | «Det første notatet og linjene kan ikke endres, og en linje kan ikke slettes for seg.» | «Det første notatet og linjene kan ikke endres. «Slett linja» tar bort én linje, og «Angre» setter den tilbake.» |
 | T20 | `docs/hjelp.md` 206, «Børsdagen kort fortalt» | «Ellers står «Dagen er uten KI-tekst.»» | «Ellers står «Dagen er uten KI-tekst.», med grunnen når den er kjent, for eksempel «Dagen er uten KI-tekst: teksten sa mer enn grunnlaget, og ble ikke vist.».» |
 | T21 | `docs/hjelp.md` 232, «Lagre og følg med» | som i dag | en setning om linja under knappene |
+
+*Svar 12.12 kl. 22:32 (gruppen, rådet anbefalte det), T11 og T12:* setningene
+med «som for siste børsdag» byttes ut med kortere, og vakta i AK17 får ingen
+unntak for dem.
+- T11: «Med «Vis dagen» ser du en tidligere dag, og rammen, ringen og streken
+  viser signalet den dagen. Ved en periode viser de den siste dagen.»
+- T12: «Med en dag valgt har aksjene som skilte seg ut den dagen, gul strek og
+  halvfet skrift, og styrken står i pillen.»
 
 Kommentarene som sier det samme, rettes med koden: `boersometer.py` 16–19,
 279, 307, 341 og 831; `boersometer.html` 8–11, 112–118, 148–151 og 163–167;
@@ -1680,6 +1691,10 @@ AK33, AK36, AK37, AK44, AK45, AK46 og AK47. AK2 og AK42 kjører i demoen
 versjon. Demodelen har sine egne i `tests/test_funnene_8_44_demo.py`.
 
 ### Avvik fra spesifikasjonen
+
+*Svar 12.12 kl. 22:32 (gruppen, rådet anbefalte alle):* de fire avvikene
+under er godtatt: to i AK47, ett i AK48 og ett i AK33. Beskjeden om demotekstene
+«kl. 18:20» kom aldri fram, og testen fra AK8 godtas slik den er.
 
 - AK47: nivåene står uten «(kan følges)» i hjelpen. Med det ble det 53 ord
   mot grensen på 50 fra 8.43. `dine_egne_aksjer` står som før, og en egen
