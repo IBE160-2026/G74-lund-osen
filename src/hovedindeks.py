@@ -27,7 +27,8 @@ Story 8.17a: soeylene og linja foelger periodevalget i oversikten. For en
 periode er endringen fra den foerste kursen i perioden (perioder.foerste_kursdag
 fra startdagen) til tabellens dag,
 regnet med periodeendring som tabellen, og for «Velg dag» endringen for
-dagen. Gult bransjesymbol er fortsatt 3 av 3 paa siste boersdag.
+dagen. Story 8.44 (AK13, spoersmaal 11): gult bransjesymbol er 3 av 3 den
+dagen tabellen viser, ogsaa med «Velg dag».
 """
 
 from dataclasses import dataclass, replace

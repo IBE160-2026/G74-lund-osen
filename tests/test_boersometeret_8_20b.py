@@ -184,19 +184,24 @@ class TestTabellen:
             assert '<span class="pille tre-av-tre">3 av 3</span>' in rad
         assert '<span class="pille to-av-tre">2 av 3</span>' in tabell
         assert "inset 4px 0 0 var(--oransje)" in _regel("tr.utslag.alle td:first-child")
-        assert "inset 4px 0 0 var(--oransje)" in _regel("tr.gul td:first-child")
+        # Story 8.44 (AK13): tr.gul, streken fra siste børsdag en annen dag, er tatt bort.
+        assert "tr.gul" not in STIL
         assert "background: var(--baand-oevrige)" in _regel("tr.del.oevrige th")
 
     def test_ingen_ring_ved_3_av_3_en_annen_dag(self, klient):
-        """Gjennomgangen (VG4): en annen dag har radene med gul ramme styrken
-        fra den dagen, uten ringen for 3 av 3. Ville feilet hvis «and dagen ==
-        siste» falt bort, så «1 av 3» fikk den oransje ringen."""
+        """Gjennomgangen (VG4): ringen står bare ved signalet den dagen, så
+        «1 av 3» aldri får den oransje ringen. Snudd i story 8.44 (AK12):
+        en annen dag har radene med 3 av 3 den dagen ringen og klassen utslag
+        alle, som siste børsdag. Før 8.44 hadde de class="gul" fra siste
+        børsdag og ingen ring. Navnet på testen står som før."""
         html = _side(klient, "/boersometer?periode=velg&dag=2026-10-01")
         tabell = html.split('<table class="boersometertabell">', 1)[1].split("</table>", 1)[0]
-        rader = re.findall(r'<tr class="gul">(.*?)</tr>', tabell, re.S)
-        assert rader
-        for rad in rader:
-            assert "pille tre-av-tre" not in rad, rad
+        assert 'class="gul"' not in tabell
+        for klasse, rad in re.findall(r'<tr(?: class="([^"]*)")?>\s*(<td class="selskap">.*?)</tr>', tabell, re.S):
+            if "pille tre-av-tre" in rad:
+                assert klasse == "utslag alle" and '<span class="pille tre-av-tre">3 av 3</span>' in rad, rad
+            else:
+                assert klasse != "utslag alle", rad
 
 
 # --- Del F: bransjeoverskriften (U97) ---------------------------------------------------

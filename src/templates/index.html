@@ -50,15 +50,12 @@
               ut av lista, kan ikke merkes, så raden har en tom plass med
               ankeret i stedet for knappen. Er den alt merket, står knappen,
               så stjernen kan tas bort. #}
-          {#- Story 8.17a: for en dag valgt med «Velg dag» kommer gult fra 3
-              av 3 siste børsdag, med streken og en tekst, og 2 av 3 merkes
-              ikke (designregler §3). #}
+          {#- Story 8.44 (AK13): også en dag valgt med «Vis dagen» merkes
+              etter signalet den dagen, med pille, halvfet og strek, som
+              siste børsdag (designregler §3). Før 8.44 kom gult fra 3 av 3
+              siste børsdag (8.17a). #}
           {%- set merket = rad.aksje.symbol in merkede %}
-          {%- if rad.annen_dag %}
-          <tr{% if rad.tre_av_tre_siste %} class="gul"{% endif %}>
-          {%- else %}
           <tr {% if rad.skiller_seg_ut %}class="utslag{% if rad.styrke == antall_sjekker %} alle{% endif %}"{% endif %}>
-          {%- endif %}
             <td class="selskap">{% if rad.aksje.symbol in tatt_ut and not merket %}<span id="rad-{{ rad.aksje.symbol }}" class="stjerneplass"></span>{% else %}<form id="rad-{{ rad.aksje.symbol }}" class="stjerne" method="post" action="/min-liste/merk"><input type="hidden" name="symbol" value="{{ rad.aksje.symbol }}"><input type="hidden" name="til" value="{{ 'fjern' if merket else 'merk' }}"><input type="hidden" name="tilbake" value="{{ tilbake }}"><button type="submit" class="stjerneknapp{% if merket %} merket{% endif %}" aria-pressed="{{ 'true' if merket else 'false' }}"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4l-5.8 3.1 1.1-6.5-4.7-4.6 6.5-.9z"/></svg><span class="skjult">Min liste: {{ rad.aksje.navn }}</span></button></form>{% endif %}<a href="{{ aksjelenke(rad.aksje.symbol) }}">{{ rad.aksje.navn }}</a>
               {#- Story 2.12 (utdraget 08.11 §1): en egen aksje står sammen med
                   de andre, med merket «Egen», og «Utenfor målingen» i grått. #}
@@ -108,8 +105,7 @@
               {% if rad.styrke is not none %}
                 {#- Story 8.0d, PR 3: hvit pille ved 2 av 3 (gruppen 14.10 kl.
                     19:59), og tekst uten pille ved 1 og 0 (utdraget §6). #}
-                {% if rad.annen_dag %}<span class="styrketall">{{ rad.styrke }} av {{ antall_sjekker }}</span>
-                {%- elif rad.styrke == antall_sjekker %}<span class="pille tre-av-tre">{{ rad.styrke }} av {{ antall_sjekker }}</span>
+                {% if rad.styrke == antall_sjekker %}<span class="pille tre-av-tre">{{ rad.styrke }} av {{ antall_sjekker }}</span>
                 {%- elif rad.skiller_seg_ut %}<span class="pille to-av-tre">{{ rad.styrke }} av {{ antall_sjekker }}</span>
                 {%- else %}<span class="styrketall">{{ rad.styrke }} av {{ antall_sjekker }}</span>{% endif %}
                 {{ brikker(rad.sjekker) }}
@@ -121,7 +117,6 @@
               {% else %}
                 – <span class="merke mangler">{{ rad.tekst }}</span>
               {% endif %}
-              {% if rad.annen_dag and rad.tre_av_tre_siste %}<span class="merke gul-siste">{{ antall_sjekker }} av {{ antall_sjekker }} siste børsdag</span>{% endif %}
             </td>
 
             <td class="retning">{{ retningspille(rad.retning) }}</td>

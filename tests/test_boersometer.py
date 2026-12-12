@@ -180,23 +180,15 @@ class TestRammen:
         assert ramme(styrke) == ventet
 
     @pytest.mark.parametrize(
-        ("styrke", "siste", "ventet"),
-        [(3, 3, GUL), (1, 3, GUL), (3, 2, None), (2, 2, None), (None, 3, GUL), (None, 2, None), (0, None, None)],
+        ("styrke", "ventet"),
+        [(3, GUL), (2, MOERK), (1, None), (0, None), (None, None)],
     )
-    def test_en_annen_dag_foelger_gult_siste_boersdag(self, styrke, siste, ventet):
-        """Designregler §3: gult betyr 3 av 3 på siste børsdag og står også en
-        annen dag, også en dag uten vurdering (gruppens svar 23.10 kl. 09:24,
-        a), og 2 av 3 merkes bare for siste børsdag (gjennomgangen, VG1).
-        Ville feilet med rammen fra dagen som vises."""
-        rute = Rute(
-            aksje=_aksje("A", "Energi"),
-            endring=1.0,
-            volumforhold=None,
-            styrke=styrke,
-            tekst=None,
-            siste_styrke=siste,
-            er_siste=False,
-        )
+    def test_rammen_foelger_dagen(self, styrke, ventet):
+        """Designregler §3. Snudd i story 8.44 (AK12, svaret 11.12 kl.
+        18:20): rammen er signalet den dagen ruta viser, også en annen dag
+        enn siste børsdag. Testen het test_en_annen_dag_foelger_gult_siste_boersdag
+        og sjekket gult fra siste børsdag (VG1)."""
+        rute = Rute(aksje=_aksje("A", "Energi"), endring=1.0, volumforhold=None, styrke=styrke, tekst=None)
         assert rute.ramme == ventet
 
 
@@ -471,11 +463,11 @@ class TestSiden:
                     # Tabellen viser volumforholdet med to desimaler, derfor 1 %.
                     assert areal / sum_a == pytest.approx(vekter[sym] / sum_v, rel=1e-2), (navn, sym)
 
-    def test_gult_en_dag_uten_vurdering(self, klient):
-        """18.09 er før vurderingene i demoen starter (STARTDAG 21.09). Gult
-        står ved de fire med 3 av 3 på siste børsdag, uten mørk ramme og uten
-        styrke for dagen (gruppens svar 23.10 kl. 09:24, a). Ville feilet uten
-        gult den dagen, eller med styrke eller mørk ramme.
+    def test_ingen_ramme_en_dag_uten_vurdering(self, klient):
+        """18.09 er før vurderingene i demoen starter (STARTDAG 21.09). Ingen
+        rute har ramme eller styrke den dagen. Snudd i story 8.44 (AK12):
+        testen het test_gult_en_dag_uten_vurdering, og gult sto ved de fire
+        med 3 av 3 på siste børsdag (gruppens svar 23.10 kl. 09:24, a).
 
         Rettet 2026-11-14 (story 2.17, gruppens svar kl. 05:41-05:49): 18.09
         har signalet regnet i ettertid, så testen bruker fredag 06.03, der
@@ -489,8 +481,7 @@ class TestSiden:
         ruter = _ruter(html)
         rammer = {symbol: re.search(r"ramme-(\w+)", klasser) for klasser, symbol in ruter}
         assert len(ruter) == 18
-        assert {s for s, r in rammer.items() if r and r.group(1) == "gul"} == {"BRFE", "KVST", "LKSV", "TRHF"}
-        assert not any(r and r.group(1) == "moerk" for r in rammer.values())
+        assert not any(rammer.values())
         # Rettet 05.11 (gruppens svar 04.11 kl. 20:53 og 20:56, 2): «ikke
         # vurdert» står på linja for styrken, og ikke en gang til som grunn.
         assert (
@@ -503,7 +494,7 @@ class TestSiden:
         uten_kortet = re.sub(
             r'<div id="hjelp-[^"]+" class="hjelpevindu" popover>.*?\n</div>', "", uten_kortet, flags=re.S
         )
-        assert html.count("3 av 3 siste børsdag</span>") == 4 and "2 av 3</span>" not in uten_kortet
+        assert "siste børsdag</span>" not in html and "2 av 3</span>" not in uten_kortet
         tabell = html.split('<table class="boersometertabell">')[1]
         assert "av 3</td>" not in tabell
 
@@ -519,18 +510,17 @@ class TestSiden:
         assert "er før første kurs, så siden viser første børsdag med kurs" in html
         assert "har ingen kurs, så siden viser børsdagen før" not in html
 
-    def test_gult_en_annen_dag_er_3_av_3_paa_siste_boersdag(self, klient):
-        """08.10 har vurderinger. Gult står ved de fire med 3 av 3 på siste
-        børsdag, og ingen ruter har mørk ramme (designregler §3, VG1). Ville
-        feilet med rammen fra 08.10."""
+    def test_rammen_en_annen_dag_er_signalet_den_dagen(self, klient):
+        """08.10 har vurderinger. Gult står ved 3 av 3 og mørkt ved 2 av 3 den
+        dagen (designregler §3). Snudd i story 8.44 (AK12): testen het
+        test_gult_en_annen_dag_er_3_av_3_paa_siste_boersdag, og gult sto ved
+        de fire med 3 av 3 på siste børsdag (VG1). Teksten om rammen testes i
+        test_en_dag_8_44.py (AK16)."""
         html = _side(klient, "/boersometer?dag=2026-10-08")
         rammer = {symbol: re.search(r"ramme-(\w+)", klasser) for klasser, symbol in _ruter(html)}
-        assert {s for s, r in rammer.items() if r and r.group(1) == "gul"} == {"BRFE", "KVST", "LKSV", "TRHF"}
-        assert not any(r and r.group(1) == "moerk" for r in rammer.values())
-        # Story 8.38 (AK26): «3 av 3» er merket fra styrke(), så teksten leses uten taggene.
-        assert "3 av 3 siste børsdag" in html and "Gul ramme betyr 3 av 3 på siste børsdag, 09.10" in re.sub(
-            r"<[^>]+>", "", html
-        )
+        assert {s for s, r in rammer.items() if r and r.group(1) == "gul"} == {"HVLK"}
+        assert {s for s, r in rammer.items() if r and r.group(1) == "moerk"} == {"JGRD", "TRHF", "TROY"}
+        assert "siste børsdag</span>" not in html
 
     def test_lenkene_har_dagen_som_vises(self, klient):
         """Gjennomgangen (BH4, ECH2): ville feilet hvis en rute for 08.10
@@ -827,27 +817,25 @@ class TestSvaretKl0924:
     """a) gult en dag uten vurdering, og b) aksjesiden for en aksje uten
     kurser."""
 
-    @pytest.mark.parametrize(("siste", "ventet"), [(3, GUL), (2, None), (None, None)])
-    def test_uten_kurs_en_annen_dag_har_gult_fra_siste_boersdag(self, siste, ventet):
-        """a) Også en dag aksjen ikke hadde kurs. Ville feilet hvis en rute med
-        «Uten data» mistet gult, eller fikk mørk ramme en annen dag."""
-        rute = bygg_rute(
-            _aksje("A", "Energi"), KURSER[:1], None, date(2026, 10, 9), IDAG, siste_styrke=siste, er_siste=False
-        )
-        assert rute.uten_data and rute.ramme == ventet
+    def test_uten_kurs_en_annen_dag_har_ingen_ramme(self):
+        """a) En dag aksjen ikke hadde kurs. Snudd i story 8.44 (AK12): testen
+        het test_uten_kurs_en_annen_dag_har_gult_fra_siste_boersdag, og ruta
+        hadde gult fra siste børsdag."""
+        rute = bygg_rute(_aksje("A", "Energi"), KURSER[:1], None, date(2026, 10, 9), IDAG)
+        assert rute.uten_data and rute.ramme is None
 
-    @pytest.mark.parametrize("siste", [3, 2, None])
-    def test_siste_boersdag_uten_vurdering_har_ingen_ramme(self, siste):
-        """a) Siste børsdag følger rammen vurderingen for dagen, ikke
-        siste_styrke (gjennomgangen 23.10, BH2, VG4). Ville feilet hvis gult
-        fra siste_styrke sto siste børsdag uten vurdering."""
-        rute = bygg_rute(_aksje("A", "Energi"), KURSER, None, date(2026, 10, 9), IDAG, siste_styrke=siste)
+    def test_uten_vurdering_har_ingen_ramme(self):
+        """a) Rammen følger vurderingen for dagen (gjennomgangen 23.10, BH2,
+        VG4). Story 8.44 (AK12): siste_styrke er tatt bort, så testen er ikke
+        lenger parametrisert med den."""
+        rute = bygg_rute(_aksje("A", "Energi"), KURSER, None, date(2026, 10, 9), IDAG)
         assert rute.ramme is None
 
-    def test_gult_en_dag_uten_vurdering_ogsaa_i_merket(self, klient):
-        """a) 18.09 har ingen vurderinger i demoen. Ville feilet hvis gult
-        forsvant den dagen (mutant N1), eller merket i ruta ikke sa «siste
-        børsdag» (gjennomgangen 23.10, VG5).
+    def test_ingen_gult_og_ingen_merke_en_dag_uten_vurdering(self, klient):
+        """a) 18.09 har ingen vurderinger i demoen. Snudd i story 8.44 (AK12):
+        testen het test_gult_en_dag_uten_vurdering_ogsaa_i_merket, og gult og
+        merket «3 av 3 siste børsdag» sto ved de fire med 3 av 3 siste børsdag
+        (gjennomgangen 23.10, VG5). Nå har ingen rute gult eller merket.
 
         Rettet 2026-11-14 (story 2.17, gruppens svar kl. 05:41-05:49): 18.09
         har signalet regnet i ettertid, så testen bruker fredag 06.03, der
@@ -855,15 +843,8 @@ class TestSvaretKl0924:
         testes i tests/test_ettertid_2_17.py."""
         html = _side(klient, "/boersometer?dag=2026-03-06")
         gule = [symbol for klasser, symbol in _ruter(html) if "ramme-gul" in klasser]
-        assert sorted(gule) == ["BRFE", "KVST", "LKSV", "TRHF"]
-        for symbol in gule:
-            # Story 8.2a, c: symbolene over søylene er også lenker, så ruta
-            # letes etter under søylene.
-            ruter = html.split("</figure>", 1)[-1]
-            rute = re.search(rf'<span class="ticker">{symbol}</span>.*?</a>', ruter, re.S).group(0)
-            # Gjennomgangen av 8.2b (ECH3): med skilletegn for skjermleseren.
-            assert '<span class="merke"><span class="skjult">, </span>3 av 3 siste børsdag</span>' in rute, symbol
-        assert "Gul ramme betyr 3 av 3 på siste børsdag, 09.10" in re.sub(r"<[^>]+>", "", html)
+        assert gule == []
+        assert '<span class="merke">' not in html.split("</figure>", 1)[-1]
 
     def test_aksjesiden_uten_kurser_svarer_200_med_beskjed(self, klient):
         """b) MTFJ har ingen kurser i demobasen her (til 8.35 i demoen selv). Ville feilet med 404 (mutant
@@ -903,7 +884,11 @@ class TestSvaretKl0924:
         """Gjennomgangen 23.10 (ECH1): BRFE mangler kurs og vurdering 09.10,
         sidens siste børsdag, som når hentingen feilet for den, og får 3 av 3
         08.10 i kopien av demobasen. Ville feilet hvis gult kom fra aksjens
-        egen siste kursdag og sto 08.10 eller 18.09."""
+        egen siste kursdag og sto 08.10 eller 18.09.
+
+        Snudd i story 8.44 (AK12): en annen dag er rammen signalet den dagen,
+        så 08.10 har BRFE og HVLK gult, som har 3 av 3 den dagen. Siste
+        børsdag har som før bare de tre med 3 av 3 og kurs 09.10."""
         tilkobling = sqlite3.connect(demo_sti())
         try:
             tilkobling.execute("DELETE FROM kurs WHERE symbol = 'BRFE' AND dato = '2026-10-09'")
@@ -915,11 +900,12 @@ class TestSvaretKl0924:
             tilkobling.commit()
         finally:
             tilkobling.close()
-        for adresse in ("/boersometer", "/boersometer?dag=2026-10-08", "/boersometer?dag=2026-09-18"):
+        ventet = {"/boersometer": {"KVST", "LKSV", "TRHF"}, "/boersometer?dag=2026-10-08": {"BRFE", "HVLK"}}
+        for adresse, gule_ventet in ventet.items():
             html = _side(klient, adresse)
             assert "fredag 09.10" in html or "?dag=" in adresse
             gule = {symbol for klasser, symbol in _ruter(html) if "ramme-gul" in klasser}
-            assert gule == {"KVST", "LKSV", "TRHF"}, adresse
+            assert gule == gule_ventet, adresse
 
     def test_hjelpen_sier_det_samme(self):
         """Gjennomgangen 23.10 (VG3): hjelpen i appen og docs/hjelp.md følger
