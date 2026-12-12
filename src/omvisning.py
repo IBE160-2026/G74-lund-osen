@@ -669,17 +669,21 @@ def _innhold(
             [
                 # Story 8.38 (AK30, del 3 og tillegget kl. 19:42): merket er navnet
                 # knappen har den dagen, lest fra siden.
-                kortene(
+                # Story 8.44 (AK39, beskjeden 12.12 kl. 14:02): tre rader med
+                # knappene til venstre og forklaringen til høyre, i stedet for tre
+                # kort ved siden av hverandre, der den tredje kolonnen ble kuttet.
+                # Ingen tekst er endret.
+                rader(
                     # Svaret på S9: knappene er kopier fra periodevalget på siden.
-                    kort(klon(".periodevalg li:first-child a", omslag=PERIODEVALG), "Siste børsdag"),
-                    kort(
+                    rad(klon(".periodevalg li:first-child a", omslag=PERIODEVALG), "Siste børsdag"),
+                    rad(
                         Markup("{} {}").format(
                             klon(".periodevalg li:nth-child(2) a", omslag=PERIODEVALG),
                             klon(".periodevalg li:nth-child(3) a", omslag=PERIODEVALG),
                         ),
                         "Endringen over en periode",
                     ),
-                    kort(klon(".periodevalg li.datoen", omslag="nav.periodevalg>ul"), "Bla, eller velg en dag"),
+                    rad(klon(".periodevalg li.datoen", omslag="nav.periodevalg>ul"), "Bla, eller velg en dag"),
                 ),
                 avsnitt("Alt på siden følger valget."),
                 graatt(
@@ -1372,7 +1376,8 @@ def _alle_stegene(eksempel: Eksempel | None) -> list[dict]:
             anker=["#boersdagen-kort-fortalt:not(:has(.ki-oppsett))", "#boersdagen-kort-fortalt .ki-oppsett"],
             adresse=ADRESSE_OVERSIKT,
         ),
-        _steg(10, "oversikt", "Hvilken dag vil du se?", anker=[".periodehode"], adresse=ADRESSE_OVERSIKT),
+        # Story 8.44 (AK39): den smale boksen (420 px) på samme sted, nede til høyre.
+        _steg(10, "oversikt", "Hvilken dag vil du se?", anker=[".periodehode"], adresse=ADRESSE_OVERSIKT, boks="smal"),
         _steg(
             11,
             "oversikt",

@@ -133,6 +133,29 @@ def test_ak38_stegene_15_og_16_har_boksen_ved_grafen():
     assert stegene[15]["boks"] == stegene[16]["boks"] == "grafen"
 
 
+# --- AK39: steg 10 som tre rader ------------------------------------------------
+
+
+def test_ak39_steg_10_er_tre_rader():
+    """Ville feilet hvis steg 10 hadde tre kort ved siden av hverandre, som
+    før 8.44, i stedet for tre rader med knappene til venstre (AK39). Ingen
+    tekst er endret."""
+    html = _steget(10)
+    assert "omvisning-kort" not in html
+    assert _forklaringene(html) == ["Siste børsdag", "Endringen over en periode", "Bla, eller velg en dag"]
+    assert "Alt på siden følger valget." in html
+    assert "«I år» er fra 1. januar" in html
+    stegene = {s["nr"]: s for s in omvisning.omvisningen(demo=True)}
+    assert stegene[10]["boks"] == "smal" and stegene[10]["anker"] == [".periodehode"]
+
+
+def test_ak39_de_andre_kortene_er_som_foer():
+    """kortene() brukes fortsatt i stegene 1, 7, 12, 24 og 30 (AK39: bare steg
+    10 endres)."""
+    for nr in (1, 7, 24, 30):
+        assert "omvisning-kortene" in _steget(nr), nr
+
+
 # --- AK43: steg 19 med lenken i kolonnen ---------------------------------------
 
 

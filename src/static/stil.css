@@ -1908,6 +1908,12 @@ header.stripe button.sideknapp[hidden] { display: none; }
    boksen nede til høyre fra 640 px, som i de andre stegene, og siden ruller
    så kurslinja står over den. Under 640 px står den øverst, som før. */
 @media (min-width: 640px) { .omvisning.omvisning-grafen { width: min(420px, calc(100vw - 32px)); } }
+/* Story 8.44 (AK39, beskjeden 12.12 kl. 14:02): i steg 10 står ‹ dato › på én
+   linje i kolonnen til venstre, og «Vis dagen» under. */
+.omvisning-rad .omvisning-klon:has(li.datoen) { max-width: none; }
+.omvisning-rad nav.periodevalg li.datoen { margin-left: 0; }
+.omvisning-rad nav.periodevalg li.datoen form { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: 6px; }
+.omvisning-rad nav.periodevalg li.datoen button[type="submit"] { grid-column: 1 / -1; justify-self: start; }
 @media (max-width: 639.98px) {
   .omvisning { left: 0; right: 0; bottom: 0; width: 100%; max-height: 50vh; border-radius: 16px 16px 0 0; }
   .omvisning.oeverst, .omvisning.omvisning-grafen { top: 0; bottom: auto; width: 100%; border-radius: 0 0 16px 16px; }

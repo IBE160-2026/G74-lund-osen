@@ -569,3 +569,43 @@ def test_ak38_knappene_som_i_steg_14_og_17(versjon, tmp_path, bredde):
         bunn = {nr: round(p[1]) for nr, p in punkt.items()}
         assert max(hoeyre.values()) - min(hoeyre.values()) <= SLINGRE, (navn, hoeyre)
         assert max(bunn.values()) - min(bunn.values()) <= SLINGRE, (navn, bunn)
+
+
+# --- AK39: steg 10 som tre rader -----------------------------------------------
+
+STEG_10 = r"""
+await visPaaNytt(INDEKSEN, ADRESSEN);
+const boks = document.querySelector(".omvisning");
+const innhold = boks.querySelector(".omvisning-innhold");
+const rader = Array.from(boks.querySelectorAll(".omvisning-rad")).filter(synligEl)
+  .map((li) => li.querySelector(".forklaring").textContent.trim());
+const kontroller = Array.from(innhold.querySelectorAll("a, button, input:not([type=hidden]), .pil")).filter(synligEl).map(R);
+const dato = innhold.querySelector("li.datoen");
+const linja = dato ? Array.from(dato.querySelectorAll(".pil, input[type=date]")).filter(synligEl).map(R) : [];
+ferdig({boks: R(boks), innhold: R(innhold), sw: innhold.scrollWidth, cw: innhold.clientWidth,
+        kort: innhold.querySelectorAll(".omvisning-kort").length, rader, kontroller, linja,
+        hoeyde: innerHeight, bredde: document.documentElement.clientWidth});
+"""
+
+
+@pytest.mark.parametrize("bredde", BREDDENE)
+def test_ak39_steg_10_tre_rader_uten_rullefelt(versjon, tmp_path, bredde):
+    """Ville feilet med de tre kortene fra før: den tredje kolonnen var
+    kuttet, knappene sto under hverandre, boksen var 460 px og fikk et
+    vannrett rullefelt (beskjeden kl. 14:02, AK39)."""
+    _, k = versjon
+    hoeyde = HOEYDENE[bredde]
+    r = _ett_steg(k, tmp_path, "/", 10, bredde, hoeyde, STEG_10)
+    boks, innhold = r["boks"], r["innhold"]
+    assert r["kort"] == 0, r
+    assert r["rader"] == ["Siste børsdag", "Endringen over en periode", "Bla, eller velg en dag"], r["rader"]
+    assert r["sw"] <= r["cw"] + 1, ("vannrett rullefelt", r["sw"], r["cw"])
+    for k_ in r["kontroller"]:
+        assert k_[2] >= innhold[2] - SLINGRE and k_[3] <= innhold[3] + SLINGRE, ("kuttet", k_, innhold)
+    assert len(r["linja"]) == 3, r["linja"]
+    assert max(x[0] for x in r["linja"]) - min(x[0] for x in r["linja"]) <= 2, ("‹ dato › på flere linjer", r["linja"])
+    if bredde == 390:
+        assert abs(boks[2]) <= SLINGRE and abs(boks[3] - bredde) <= SLINGRE and abs(boks[1] - hoeyde) <= SLINGRE, boks
+    else:
+        assert boks[3] - boks[2] <= 425, ("boksen er for bred", boks)
+        assert _hoeyre_nede(boks, bredde, hoeyde), ("boksen er flyttet", boks)
