@@ -41,6 +41,7 @@ from dotenv import dotenv_values
 from flask import Flask, abort, g, redirect, render_template, request
 
 import boersdag
+import boerslista
 import ferdige_lister
 import innstillinger
 import lagring_sqlite
@@ -3315,6 +3316,10 @@ def _egne_regnet() -> dict | None:
             "grupper": sorted(grupper.items(), key=lambda par: (rang.get(par[0], len(rang)), par[0])),
             "egne_symboler": frozenset(egne),
             "ferdige": ferdige,
+            # Story 8.46 (gruppens svar 13.12 kl. 21:32): så lenge boersliste
+            # er tom, sier steg 3 at lista over Oslo Børs ikke er hentet ennå.
+            "boerslista_tom": valg.boerslista_er_tom(g.tilkobling),
+            "boerslista_ikke_hentet": boerslista.IKKE_HENTET,
             "mest_omsatte": mest_omsatte,
             "mest_omsatte_navn": ferdige_lister.MEST_OMSATTE,
             "mest_omsatte_noekkel": ferdige_lister.MEST_OMSATTE_NOEKKEL,
@@ -3540,6 +3545,9 @@ def folg_side():
         tom_grunn=_tom_grunn(valgt_omsetning, per_omsetning),
         tomme_grunner=tomme_grunner(),
         ingen_treff=INGEN_TREFF,
+        # Story 8.46: teksten i stedet for «0 aksjer …» så lenge boersliste er tom.
+        boerslista_tom=valg.boerslista_er_tom(g.tilkobling),
+        boerslista_ikke_hentet=boerslista.IKKE_HENTET,
         alt_fulgt=alt_fulgt,
         bransje=bransje,
         mill=1_000_000,
