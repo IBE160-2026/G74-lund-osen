@@ -2,7 +2,7 @@
 title: "Brukertesten"
 status: aktiv
 created: 2026-10-23
-updated: 2026-12-13T22:37
+updated: 2026-12-14T00:28
 ---
 
 # Brukertesten
@@ -336,6 +336,36 @@ Adressen står slik gruppen skrev den. Startskriptet åpner appen på `127.0.0.1
 - Snarvei på skrivebordet.
 - Nettsiden åpnes av seg selv, med «Trykk her for å åpne OSE Signal».
 - Et navn i adressen.
+
+## README-prøvene
+
+*Lagt til 2026-12-14 (gruppens svar kl. 00:30):* README-prøvene samlet på ett sted. Lenken fra «Status» i README-en går hit.
+
+### 07.12
+
+Resultatet står i [`kvalitetssikring.md` §9, «Prøven 07.12»](kvalitetssikring.md#prøven-0712-dobbeltklikket-på-en-ny-windows-bruker), og gjentas ikke her. Kort fortalt:
+
+- Prøven ble tatt på en ny lokal Windows-bruker på Windows 11 Home.
+- Demoen var oppe på under 5 minutter. Vinduet spurte om uv, og svaret var j. Snarveien ble laget, og det trengtes ingen innlogging.
+- Den ekte versjonen virket med en egen konto hos EODHD.
+- Funnene:
+  - Nøkkelen var vanskelig å kopiere og lime inn.
+  - «Hent Gemma» feilet første gang og virket andre gang.
+  - KI-delen lenket til installasjonen selv når Gemma var klar.
+- Forbeholdet står: prøven ble tatt på samme PC, med en ny bruker.
+
+### 13.12
+
+- **Funn 1:** nye brukere av den ekte versjonen fikk ingen aksjer å følge, fordi børslista bare lå hos oss.
+- **Funn 2:** søket, og at aksjer appen alt følger, ikke sto i lista uten forklaring.
+
+Begge rettes i story 8.46, som flettes mandag 14.12.
+
+Funnene fra installasjonen samme dag står under [«Brukertesten av installasjonen 13.12»](#brukertesten-av-installasjonen-1312). Det var for mange valg og spørsmål, J og Enter var uklart, 30 sekunder var for kort, Ollama eller Gemma åpnet et eget vindu, og 127.0.0.1 var ikke forståelig. De rettes i story 8.47 hvis den flettes, og står ellers som «funnet, ikke rettet».
+
+### 14.12
+
+Prøven mandag 14.12 føres her etterpå.
 
 ## Funnene
 
