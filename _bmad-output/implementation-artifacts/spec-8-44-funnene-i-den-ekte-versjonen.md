@@ -2,7 +2,7 @@
 title: 'Story 8.44: Funnene i den ekte versjonen 11.12'
 type: 'feature'
 created: '2026-12-11'
-updated: 2026-12-13T01:00
+updated: 2026-12-13T01:21
 status: 'draft'
 route: 'dispatch'
 baseline_commit: '749c8778'
@@ -1791,6 +1791,13 @@ ustabil i CI. På `d1e9de1c` feilet 2 av 8.
 150, 300 og 500 ms, til brukeren selv ruller eller trykker. Lokalt kl.
 00:24–00:29 besto 171 i `test_funnene_8_44_nettleser.py`,
 `test_hjelpefeltet.py` og `test_omvisningen_8_37c.py`.
+*Rettet 2026-12-13 kl. 01:22:* `3e266eeb` holdt ikke. CI på `b610c761` ga
+2 av 8 feil igjen. Lokalt kl. 01:20 ga testen 2 av 8 feil med en ventetid
+på «load» og så 700 ms (`c3ed9664`). Siden rulles til ankeret igjen etter
+at skriptet har rettet plassen. Det er tatt tilbake i `befdb07f`. **AK35 er
+ustabil**, og det står som åpent funn (middels) til det er rettet eller
+gruppen har svart. En mulig retting er at svaret etter stjernen ikke har
+ankeret når skriptet har lagret plassen. Den er ikke prøvd.
 
 ### AK47 steg 3: de lange innledningene (spørsmål S1–S6)
 
