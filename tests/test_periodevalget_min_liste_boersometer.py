@@ -419,6 +419,14 @@ class TestGjennomgangen:
             funnet, tall = self._endringen(_under(side, symbol)[1])
             assert (funnet, tall[0]) == (klassen, fortegn), (symbol, funnet, tall)
 
+    def test_ingen_tom_klasse_ved_0(self, klient):
+        """Gjennomgangen 14.12 (ECH9): ved 0,00 % har endringen ingen klasse.
+        Ville feilet med class="" på span-en, som etter AKF9."""
+        TestEgenDag._basen_med_en_eldre_dag()
+        _, linja = _under(_side(klient, "/min-liste?vis=alle&periode=1-uke"), "KOG")
+        assert 'class=""' not in linja, linja
+        assert self._endringen(linja) == (None, "0,00 %"), linja
+
     def test_kolonneraden_i_min_liste_er_siste_boersdag(self, klient):
         """Funnet i bildene: øverste linje i Min liste er siste børsdag, så
         kolonneraden sier ikke perioden eller dagen under «Endring». Ville
