@@ -92,6 +92,9 @@ class Linje:
     andre: str = ""
     retninger: tuple[tuple[Retningsvisning, str], ...] = ()
     slutt: str = ""
+    # Story 8.44 (AK2, U160): hele setningen med modellens ord, for
+    # skjermleseren, når leddene vises som «Positiv · 17 dager».
+    setning: str = ""
 
 
 @dataclass(frozen=True)
@@ -234,7 +237,13 @@ def min_liste_oppsett(linje: str | None) -> Linje | None:
     if lest is None:
         return None
     aksjer, antall = lest
-    return Linje(tekst="I Min liste skilte", aksjer=aksjer, andre=andre(antall) if antall else "", slutt=" seg ut.")
+    # Story 8.44 (AK42, beskjeden 12.12 kl. 16:18): linja står over radene og
+    # slutter med kolon, og «denne» når det bare er én aksje uten «annen» eller
+    # «andre». Den regnes når siden vises og lagres ikke.
+    tekst = (
+        "I Min liste skilte denne seg ut:" if len(aksjer) == 1 and not antall else "I Min liste skilte disse seg ut:"
+    )
+    return Linje(tekst=tekst, aksjer=aksjer, andre=andre(antall) if antall else "")
 
 
 # --- Teksten om aksjen («Signalet forklart») ----------------------------------
@@ -287,7 +296,7 @@ def aksjens_oppsett(tekst: str | None) -> Oppsett | None:
             retningene = _retningene(treff[2]) if treff else None
             if retningene is None:
                 return None
-            deler[SISTE_20_OVERSKRIFT].append(Linje(tekst=treff[1], retninger=retningene, slutt="."))
+            deler[SISTE_20_OVERSKRIFT].append(Linje(tekst=treff[1], retninger=retningene, slutt=".", setning=setning))
         elif form.navn == SISTE_MAANED:
             deler[SISTE_20_OVERSKRIFT].append(Linje(tekst=setning))
         elif form.navn in (HOVEDINDEKSEN, SISTE_5):

@@ -216,7 +216,12 @@ const OMVISNING = {
   AKSJEN: "ose-omvisning-aksje", // sessionStorage: adressen til aksjesiden
   HOPP: "ose-omvisning-hopp", // sessionStorage: stegene som hoppes over
   MANGLER: "ose-omvisning-mangler", // sessionStorage: steg som manglet på siden sin
-  VIST: "ose-omvisning-vist", // localStorage: har åpnet seg selv én gang
+  // Story 8.44 (AK44, gruppens svar 12.12 kl. 17:55): hvor mange ganger
+  // omvisningen har åpnet seg selv, eller LUKKET, i localStorage, med én
+  // nøkkel for demoen og én for den ekte versjonen (vistNoekkel). Den gamle
+  // nøkkelen «ose-omvisning-vist» leses ikke, så den regnes som ingen gang.
+  GANGER: 3, // åpner seg selv de tre første gangene oversikten åpnes
+  LUKKET: "lukket", // «Lukk», Esc eller siste steg: åpner seg ikke selv igjen
   BRED: 1056, // fra denne bredden står hjelpen og panelet i kanten
   LUFT: 8, // ringen står så langt utenfor det ringede
 
@@ -342,10 +347,28 @@ const OMVISNING = {
     return Boolean(steg[i]) && steg[i].side === side;
   },
 
-  // Del 1, steg 2: omvisningen åpner seg selv første gang, bare på
-  // oversikten (spørsmål 20), og valget huskes i nettleseren.
+  // Del 1, steg 2: omvisningen åpner seg selv, bare på oversikten (spørsmål
+  // 20), og valget huskes i nettleseren. Story 8.44 (AK44): de tre første
+  // gangene, til den lukkes. vist er tallet på ganger som tekst, LUKKET eller
+  // null; en annen verdi regnes som LUKKET.
   skalAapneSelv(side, vist, iGang) {
-    return side === "oversikt" && vist === null && !iGang;
+    return side === "oversikt" && !iGang && OMVISNING.gangene(vist) < OMVISNING.GANGER;
+  },
+
+  gangene(vist) {
+    if (vist === null || vist === undefined) return 0;
+    return /^[0-9]+$/.test(String(vist)) ? Number(vist) : Infinity;
+  },
+
+  // Verdien som lagres når omvisningen har åpnet seg selv én gang til.
+  etterAapning(vist) {
+    return String(OMVISNING.gangene(vist) + 1);
+  },
+
+  // Nøkkelen i localStorage: hver sin for demoen og den ekte versjonen, som
+  // begge står på 127.0.0.1:8000.
+  vistNoekkel(versjon) {
+    return versjon === "demo" ? "ose-omvisning-demo" : "ose-omvisning-ekte";
   },
 
   // Spørsmål 18: omvisningen starter på oversikten uten valg. Står siden et
@@ -393,6 +416,16 @@ const OMVISNING = {
     const stykkeNed = Math.round(Math.min(hoeyde * 0.2, 160));
     let dy = alle.top - l - stykkeNed;
     if (maaFri(dy)) dy = alle.top - l - 16;
+    // Story 8.44 (CI på #218, steg 18 ved 1366 × 768): de små ringene står i
+    // vinduet. Går den nederste under vinduet et stykke ned, rulles siden
+    // lenger, til den står i vinduet, men aldri lenger enn til det ringede
+    // står øverst. Kommer en liten ring da under boksen, står det ringede
+    // øverst, som når boksen dekker en ring et stykke ned.
+    const smaaBunn = Math.max(...smaa.map((r) => r.bottom));
+    if (smaaBunn + l - dy > hoeyde) {
+      dy = Math.max(dy, Math.min(smaaBunn + l - hoeyde, alle.top - l - 16));
+      if (maaFri(dy)) dy = alle.top - l - 16;
+    }
     return dy;
   },
   // Story 8.39 (spørsmål 20, svaret 11.12 kl. 13:45): står boksen øverst,
@@ -510,6 +543,7 @@ if (typeof module === "object" && module.exports) {
   if (!Array.isArray(steg) || steg.length === 0) return;
   const O = OMVISNING;
   const SIDE = data.dataset.side;
+  const vist = O.vistNoekkel(data.dataset.versjon);
   const rot = document.documentElement;
   let boksen = null;
   let ringene = [];
@@ -672,8 +706,158 @@ if (typeof module === "object" && module.exports) {
     return boksen ? ruten(boksen) : null;
   }
 
-  function tegnRing(r, klasse, fast) {
-    const l = O.LUFT;
+  // Story 8.44 (AK25, funnene 11.12 kl. 19:02 og 19:04, spørsmål 19): ingen
+  // ring krysser eller dekker noe annet på siden. Hindringene nær det ringede
+  // er tekstene og det elementene tegner selv: hele elementet for en knapp,
+  // et felt, et bilde, en SVG eller en bakgrunn, og ellers kantene. Kortet
+  // rundt alt det ringede (et element som tegner noe) er en grense ringen
+  // står innenfor.
+  function gjennomsiktig(c) {
+    return !c || c === "transparent" || /rgba\([^)]*,\s*0\)$/.test(c);
+  }
+  function tegnerSelv(s) {
+    return !gjennomsiktig(s.backgroundColor) || s.backgroundImage !== "none";
+  }
+  function kantene(s) {
+    const k = (b, st) => (st !== "none" ? parseFloat(b) || 0 : 0);
+    return {
+      top: k(s.borderTopWidth, s.borderTopStyle),
+      bottom: k(s.borderBottomWidth, s.borderBottomStyle),
+      left: k(s.borderLeftWidth, s.borderLeftStyle),
+      right: k(s.borderRightWidth, s.borderRightStyle),
+    };
+  }
+  function harKant(k) {
+    return k.top > 0 || k.bottom > 0 || k.left > 0 || k.right > 0;
+  }
+  function vises(el) {
+    return typeof el.checkVisibility === "function"
+      ? el.checkVisibility({ opacityProperty: true, visibilityProperty: true })
+      : el.getClientRects().length > 0;
+  }
+  // Det nærmeste elementet rundt el som tegner noe selv (kortet el står i).
+  function kortetRundt(el) {
+    for (let a = el.parentElement; a && a !== document.body; a = a.parentElement) {
+      const s = getComputedStyle(a);
+      if (tegnerSelv(s) || harKant(kantene(s))) return a;
+    }
+    return document.body;
+  }
+  // Elementene og tekstene på siden med rutene, lest én gang hver gang
+  // ringene tegnes (tegnRingene), ikke for hver ring.
+  let flaten = null;
+  function lesFlaten() {
+    if (flaten) return flaten;
+    const tekster = [];
+    const gaa = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let n = gaa.nextNode(); n; n = gaa.nextNode()) {
+      if (!n.data.trim() || !n.parentElement) continue;
+      const omr = document.createRange();
+      omr.selectNodeContents(n);
+      const ruter = Array.from(omr.getClientRects(), (b) => ({ top: b.top, bottom: b.bottom, left: b.left, right: b.right }));
+      if (ruter.length) tekster.push({ el: n.parentElement, ruter });
+    }
+    flaten = { el: Array.from(document.body.querySelectorAll("*"), (el) => ({ el, r: ruten(el) })), tekster };
+    return flaten;
+  }
+  function hindringene(r, ringet) {
+    const L = O.LUFT + 2;
+    const naer = (o) => o.right > r.left - L && o.left < r.right + L && o.bottom > r.top - L && o.top < r.bottom + L;
+    const unntatt = (el) => ringet.some((x) => x === el || x.contains(el));
+    const ut = { ting: [], rundt: [], kort: ringet.length ? kortetRundt(ringet[0]) : document.body };
+    const f = lesFlaten();
+    for (const { el, r: rr0 } of f.el) {
+      if (unntatt(el) || el.closest(".omvisning, .omvisning-ring, script, style, template")) continue;
+      if (el.localName !== "svg" && el.closest("svg")) continue;
+      const alt = ringet.length > 0 && ringet.every((x) => el.contains(x));
+      // Et element rundt bare noe av det ringede, som thead rundt overskriften
+      // i en kolonne, er hverken kort eller hindring.
+      if (!alt && ringet.some((x) => el.contains(x))) continue;
+      if (!alt && !naer(rr0)) continue;
+      const rr = alt ? rr0 : synlig(el);
+      if (!rr || rr.right - rr.left <= 0 || rr.bottom - rr.top <= 0 || !vises(el)) continue;
+      const s = getComputedStyle(el);
+      const k = kantene(s);
+      const fylt = tegnerSelv(s) || /^(button|input|select|textarea|img|svg|canvas|video)$/.test(el.localName);
+      if (alt) {
+        if ((fylt || harKant(k)) && el !== document.body) {
+          ut.rundt.push({ top: rr.top + k.top, bottom: rr.bottom - k.bottom, left: rr.left + k.left, right: rr.right - k.right });
+        }
+        continue;
+      }
+      if (fylt) ut.ting.push({ r: rr, el, med: /^(button|input|select|textarea|img|svg)$/.test(el.localName) });
+      else {
+        if (k.top > 0) ut.ting.push({ r: { ...rr, bottom: rr.top + k.top }, el });
+        if (k.bottom > 0) ut.ting.push({ r: { ...rr, top: rr.bottom - k.bottom }, el });
+        if (k.left > 0) ut.ting.push({ r: { ...rr, right: rr.left + k.left }, el });
+        if (k.right > 0) ut.ting.push({ r: { ...rr, left: rr.right - k.right }, el });
+      }
+    }
+    for (const { el, ruter } of f.tekster) {
+      if (!ruter.some(naer) || unntatt(el) || el.closest(".omvisning, .omvisning-ring, script, style, title, .skjult")) continue;
+      let kort = null;
+      for (const o of ruter) {
+        if (o.right - o.left <= 1 || o.bottom - o.top <= 1 || !naer(o) || !vises(el)) continue;
+        kort = kort || kortetRundt(el);
+        ut.ting.push({ r: o, el, kort, med: true });
+      }
+    }
+    return ut;
+  }
+  // Luften på hver side: det som er ledig opp til nærmeste hindring, minus
+  // 1 px, høyst O.LUFT (8 px). Kortet rundt det ringede er en grense ringen
+  // står innenfor. Er det under 2 px til en tekst eller en liten ting i det
+  // samme kortet, eller når den inn over det ringede, ringes den med, som en
+  // større helhet («★ = Min liste» under «Selskap» i steg 8). Ellers står
+  // ringen så tett inntil det ringede som det går, ned til 0 px.
+  function luften(r0, ringet) {
+    const L = O.LUFT;
+    let r = { ...r0 };
+    let lu = { top: L, bottom: L, left: L, right: L };
+    const over = (o) =>
+      Math.min(o.bottom, r.bottom) - Math.max(o.top, r.top) > 1 && Math.min(o.right, r.right) - Math.max(o.left, r.left) > 1;
+    for (let runde = 0; runde < 4; runde++) {
+      const h = hindringene(r, ringet);
+      // Boksen er også en hindring: ringen går ikke inn under kanten på den.
+      const b = boksrute();
+      if (b) h.ting.push({ r: b, kort: "boksen" });
+      lu = { top: L, bottom: L, left: L, right: L };
+      const trang = [];
+      const sett = (side, verdi, ting) => {
+        if (verdi < lu[side]) lu[side] = verdi;
+        if (ting && verdi < 2) trang.push(ting);
+      };
+      for (const c of h.rundt) {
+        sett("top", r.top - c.top);
+        sett("bottom", c.bottom - r.bottom);
+        sett("left", r.left - c.left);
+        sett("right", c.right - r.right);
+      }
+      for (const t of h.ting) {
+        const o = t.r;
+        if (over(o)) {
+          trang.push(t);
+          continue;
+        }
+        const vannrett = o.right > r.left - L && o.left < r.right + L;
+        const loddrett = o.bottom > r.top - L && o.top < r.bottom + L;
+        if (vannrett && o.bottom <= r.top + 1) sett("top", r.top - o.bottom - 1, t);
+        else if (vannrett && o.top >= r.bottom - 1) sett("bottom", o.top - r.bottom - 1, t);
+        if (loddrett && o.right <= r.left + 1) sett("left", r.left - o.right - 1, t);
+        else if (loddrett && o.left >= r.right - 1) sett("right", o.left - r.right - 1, t);
+      }
+      // Bare tekster og små ting (en knapp, et felt, et ikon) ringes med, ikke
+      // kanten på en celle eller et kort ved siden av.
+      const isammekort = trang.filter((t) => t.med && (t.kort = t.kort || kortetRundt(t.el)) === h.kort);
+      if (!isammekort.length) break;
+      r = O.samlet([r, ...isammekort.map((t) => t.r)]);
+    }
+    for (const side of Object.keys(lu)) lu[side] = Math.max(0, Math.min(L, lu[side]));
+    return { r, lu };
+  }
+
+  function tegnRing(r0, klasse, fast, ringet) {
+    const { r, lu } = luften(r0, ringet || []);
     const ring = document.createElement("div");
     ring.className = "omvisning-ring " + klasse;
     ring.setAttribute("aria-hidden", "true");
@@ -681,12 +865,12 @@ if (typeof module === "object" && module.exports) {
     // vinduet, som panelet, står også fast. G9: ringen går aldri utenfor
     // kanten av vinduet sidelengs.
     if (fast) ring.style.position = "fixed";
-    const venstre = Math.max(r.left - l, 0);
-    const hoeyre = Math.min(r.right + l, document.documentElement.clientWidth);
-    ring.style.top = r.top + (fast ? 0 : window.scrollY) - l + "px";
+    const venstre = Math.max(r.left - lu.left, 0);
+    const hoeyre = Math.min(r.right + lu.right, document.documentElement.clientWidth);
+    ring.style.top = r.top + (fast ? 0 : window.scrollY) - lu.top + "px";
     ring.style.left = venstre + (fast ? 0 : window.scrollX) + "px";
     ring.style.width = Math.max(hoeyre - venstre, 0) + "px";
-    ring.style.height = r.bottom - r.top + 2 * l + "px";
+    ring.style.height = r.bottom - r.top + lu.top + lu.bottom + "px";
     document.body.appendChild(ring);
     ringene.push(ring);
   }
@@ -696,12 +880,24 @@ if (typeof module === "object" && module.exports) {
   }
 
   // Den store ringen, de små og den gule rammen rundt en kolonne, i vinduet.
+  // Story 8.44 (AK25): elementene bak hver ring står med (storEl, smaaEl,
+  // kolonneEl), så luften rundt ringen kan regnes mot det som står rundt.
   function maalene(s) {
     const store = [];
+    const storEl = [];
     for (const v of s.anker || []) {
       for (const el of elementene(v)) {
-        if (el.tagName === "TH" && s.kolonnerader) store.push(...kolonnen(el, s.kolonnerader).map(synligEllerTabellen));
-        else store.push(synligEllerTabellen(el));
+        // Synes ikke elementet i boksen det ruller i, ringes boksen, og det
+        // er boksen som er det ringede.
+        const ringes = (x) => (!synlig(x) && rulleboksen(x)) || x;
+        if (el.tagName === "TH" && s.kolonnerader) {
+          const celler = kolonnen(el, s.kolonnerader);
+          store.push(...celler.map(synligEllerTabellen));
+          storEl.push(...celler.map(ringes));
+        } else {
+          store.push(synligEllerTabellen(el));
+          storEl.push(ringes(el));
+        }
       }
     }
     const stor = O.samlet(store);
@@ -710,57 +906,176 @@ if (typeof module === "object" && module.exports) {
       // Gjennomgangen av PR 1 (AKF12): steg 5 ringer streken til venstre i
       // raden, ikke hele cellen.
       const strek = v.replace(/^1:/, "").startsWith("strek:");
-      const ruter = elementene(v).map(synlig).filter(Boolean);
-      smaa.push(...ruter.map((r) => (strek ? { ...r, right: r.left + 6 } : r)));
+      for (const el of elementene(v)) {
+        const r = synlig(el);
+        if (r) smaa.push({ r: strek ? { ...r, right: r.left + 6 } : r, el });
+      }
     }
     // Steg 3: bare spørsmålstegnene som står i vinduet.
     if (s.handling === "hjelpen") {
       const b = boksrute();
-      smaa = smaa.filter((r) => r.top >= 0 && r.bottom <= window.innerHeight && !O.dekker(r, b));
+      smaa = smaa.filter(({ r }) => r.top >= 0 && r.bottom <= window.innerHeight && !O.dekker(r, b));
     }
+    const smaaEl = smaa.map((x) => x.el);
+    smaa = smaa.map((x) => x.r);
     // Steg 27: panelet når det er åpnet, ellers bare knappen.
     if (panelet && !panelet.panel.hidden) {
-      return { stor: null, fast: ruten(panelet.panel), smaa, kolonne: null };
+      return { stor: null, fast: ruten(panelet.panel), fastEl: [panelet.panel], smaa, smaaEl, kolonne: null };
     }
     const th = s.kolonne ? document.querySelector(s.kolonne) : null;
-    const kolonne = th ? O.samlet(kolonnen(th, 0).map(synlig)) : null;
-    return { stor, smaa, kolonne };
+    const kolonneEl = th ? kolonnen(th, 0) : [];
+    const kolonne = th ? O.samlet(kolonneEl.map(synlig)) : null;
+    return { stor, storEl, smaa, smaaEl, kolonne, kolonneEl };
   }
 
   function tegnRingene(s) {
     fjernRingene();
+    flaten = null;
     const m = maalene(s);
-    if (m.kolonne) tegnRing(m.kolonne, "kolonne-gul");
-    if (m.stor) tegnRing(m.stor, "stor");
-    if (m.fast) tegnRing(m.fast, "stor", true);
+    if (m.kolonne) tegnRing(m.kolonne, "kolonne-gul", false, m.kolonneEl);
+    if (m.stor) tegnRing(m.stor, "stor", false, m.storEl);
+    if (m.fast) tegnRing(m.fast, "stor", true, m.fastEl);
     // Del 6: får ikke alle de små ringene plass over boksen, ringes færre:
     // en liten ring står aldri under boksen. Svaret 09.12 kl. 11:12 på R3
     // (spørsmål 10): en liten ring som ikke kom i vinduet sammen med ankeret
     // etter rullingen, tegnes heller ikke.
     const b = boksrute();
-    for (const r of m.smaa) {
-      if (!O.dekker(r, b) && r.top >= 0 && r.bottom <= window.innerHeight) tegnRing(r, "liten");
-    }
+    m.smaa.forEach((r, n) => {
+      if (!O.dekker(r, b) && r.top >= 0 && r.bottom <= window.innerHeight) tegnRing(r, "liten", false, [m.smaaEl[n]]);
+    });
   }
 
   function rull(s) {
     const m = maalene(s);
     const b = boksrute();
     const stor = O.samlet([m.stor, m.kolonne].filter(Boolean));
-    let dy = s.boks === "oeverst" ? O.rullingUnder(stor, m.smaa, b) : O.rulling(stor, m.smaa, b, window.innerHeight);
+    let dy = boksenOeverst(s) ? O.rullingUnder(stor, m.smaa, b) : O.rulling(stor, m.smaa, b, window.innerHeight);
     // Story 8.38 (AK46): «over» er det som skal stå synlig over ringen, som
     // overskriften «Mine notater», uten egen ring. Siden rulles da mindre,
     // aldri mer, så ringen ikke flyttes ned under boksen uten grunn.
     for (const r of (s.over || []).flatMap((v) => elementene(v)).map(synlig).filter(Boolean)) {
       if (r.top - dy < OMVISNING.LUFT) dy = Math.min(dy, r.top - OMVISNING.LUFT);
     }
+    // Story 8.44 (AK38 og AK40): kurslinja i steg 15 og 16, og slagordet og
+    // teksten under i steg 20, står i vinduet og fri av boksen. Ringen kan da
+    // gå over toppen av vinduet.
+    const rom = rommet(s);
+    if (rom && rom[0] <= rom[1]) dy = Math.min(Math.max(dy, rom[0]), rom[1]);
     if (dy) window.scrollBy({ top: dy, left: 0, behavior: "instant" });
+  }
+
+  // Story 8.44 (AK38, ønsket 12.12 kl. 18:21): i steg 15 og 16 står boksen
+  // øverst bare under 640 px.
+  function boksenOeverst(s) {
+    return s.boks === "oeverst" || (s.boks === "grafen" && window.matchMedia("(max-width: 639.98px)").matches);
+  }
+  // Story 8.44 (AK38 og AK40): det som skal stå synlig og fri av boksen i
+  // steget, i steg 15 og 16 kurslinja og merkene på den, og i steg 20
+  // slagordet og teksten under.
+  function synligeDeler(s) {
+    return (s.synlig || []).flatMap((v) => elementene(v)).filter((el) => el.getClientRects().length > 0);
+  }
+  // Hvor mye siden kan rulles så alt i synlig står i vinduet, over boksen
+  // der det står over eller under den: [minst, mest], eller null uten noe.
+  function rommet(s) {
+    const deler = synligeDeler(s).map(synlig).filter(Boolean);
+    if (!deler.length) return null;
+    const b = boksrute();
+    const oeverst = b && b.top < window.innerHeight / 2;
+    let minst = -Infinity;
+    let mest = Infinity;
+    for (const r of deler) {
+      const ved = b && r.left < b.right && r.right > b.left;
+      const bunn = ved && !oeverst ? b.top - O.LUFT : window.innerHeight - O.LUFT;
+      const topp = ved && oeverst ? b.bottom + O.LUFT : O.LUFT;
+      minst = Math.max(minst, r.bottom - bunn);
+      mest = Math.min(mest, r.top - topp);
+    }
+    return [minst, mest];
+  }
+
+  // Story 8.44 (AK40, beskjeden 12.12 kl. 14:10–14:12): i steget brytes en
+  // tekst ved siden av boksen før boksen, så ingen linje går inn under den.
+  // Får tegningen og teksten ikke plass samtidig, blir tegningen mindre i
+  // steget, ikke teksten. Alt settes tilbake når steget forlates.
+  let endretStil = [];
+  function settStil(el, egenskap, verdi) {
+    endretStil.push([el, egenskap, el.style.getPropertyValue(egenskap)]);
+    el.style.setProperty(egenskap, verdi);
+  }
+  function settStilTilbake() {
+    for (const [el, egenskap, verdi] of endretStil.reverse()) {
+      if (verdi) el.style.setProperty(egenskap, verdi);
+      else el.style.removeProperty(egenskap);
+    }
+    endretStil = [];
+  }
+  function gjoerPlass(s) {
+    const b = boksrute();
+    if (!synligeDeler(s).length || !b) return;
+    if (b.left > 40) {
+      for (const el of synligeDeler(s)) {
+        if (el.localName === "svg" || getComputedStyle(el).position === "absolute") continue;
+        const r = ruten(el);
+        if (r.right > b.left - 16) settStil(el, "max-width", Math.max(160, b.left - 16 - r.left) + "px");
+      }
+    }
+    const rom = rommet(s);
+    const bilde = document.querySelector(".tegningsfelt img");
+    if (!rom || rom[0] <= rom[1] || !bilde) return;
+    const r = ruten(bilde);
+    const hoeyde = r.bottom - r.top;
+    const faktor = Math.max(0.4, (hoeyde - (rom[0] - rom[1])) / hoeyde);
+    const flate = bilde.closest(".flate");
+    if (flate && getComputedStyle(flate).display !== "contents") settStil(flate, "width", (r.right - r.left) * faktor + "px");
+    settStil(bilde, "width", (r.right - r.left) * faktor + "px");
+    settStil(bilde, "height", "auto");
   }
 
   // Merkene boksen henter fra siden: teksten i et element, en kopi av et
   // element, og rader som bare står når elementet finnes.
   // Gjennomgangen av PR 2 (BL9, ECH6): en velger nettleseren ikke kan
   // (som :has i en eldre nettleser), gir ingen treff i stedet for en feil.
+  // Story 8.44 (AK24, funnene 11.12 kl. 19:00, spørsmål 17): kolonnen med
+  // merkene har én bredde i steget, så alle forklaringene starter på samme x.
+  // AK43 (svaret 12.12 kl. 16:30): ingen forklaring får flere linjer enn med
+  // kolonnen så bred som sitt eget merke, som før. Bredden er derfor den
+  // største av merkebreddene i steget der det holder. Et merke som er bredere
+  // enn kolonnen, står på en linje for seg, og forklaringen under det i
+  // kolonnen til høyre (omvisning-rad-bred).
+  function linjene(el) {
+    const topper = [];
+    const gaa = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    for (let n = gaa.nextNode(); n; n = gaa.nextNode()) {
+      if (!n.data.trim() || n.parentElement.closest(".omvisning-klon")) continue;
+      const omr = document.createRange();
+      omr.selectNodeContents(n);
+      for (const b of omr.getClientRects()) {
+        const midt = (b.top + b.bottom) / 2;
+        if (b.width > 1 && b.height > 1 && !topper.some((y) => Math.abs(y - midt) < 6)) topper.push(midt);
+      }
+    }
+    return topper.length;
+  }
+  function merkekolonne(innhold) {
+    if (!innhold) return;
+    innhold.style.removeProperty("--merkekolonne");
+    for (const li of innhold.querySelectorAll(".omvisning-rad-bred")) li.classList.remove("omvisning-rad-bred");
+    const rader = Array.from(innhold.querySelectorAll(".omvisning-rad")).filter((li) => li.getClientRects().length > 0);
+    if (rader.length < 2) return;
+    const merker = rader.map((li) => li.querySelector(":scope > .merket"));
+    const forklaringer = rader.map((li) => li.querySelector(":scope > .forklaring"));
+    if (merker.some((m) => !m) || forklaringer.some((f) => !f)) return;
+    const egne = merker.map((m) => m.getBoundingClientRect().width);
+    const foer = forklaringer.map(linjene);
+    const kandidater = [...new Set(egne.map(Math.ceil))].sort((a, b) => b - a);
+    for (const b of kandidater) {
+      innhold.style.setProperty("--merkekolonne", b + "px");
+      rader.forEach((li, i) => li.classList.toggle("omvisning-rad-bred", egne[i] > b + 0.5));
+      if (forklaringer.every((f, i) => linjene(f) <= foer[i])) return;
+    }
+  }
+
   function finnEn(velger) {
     try {
       return document.querySelector(velger);
@@ -987,6 +1302,7 @@ if (typeof module === "object" && module.exports) {
     lukkTabellen();
     lukkPanelet();
     fjernRingene();
+    settStilTilbake();
   }
 
   function rydd() {
@@ -1035,6 +1351,11 @@ if (typeof module === "object" && module.exports) {
   function foerTasten(e) {
     if (e.key === "Escape") vinduVedTasten = document.querySelector(".hjelpevindu:popover-open");
   }
+  // Story 8.44 (AK44): «Lukk» og Esc stopper at omvisningen åpner seg selv.
+  function lukket() {
+    skriv("localStorage", vist, O.LUKKET);
+    avslutt();
+  }
   function tast(e) {
     if (!boksen) return;
     const aapent = e.key === "Escape" ? vinduVedTasten : null;
@@ -1044,7 +1365,7 @@ if (typeof module === "object" && module.exports) {
     if (O.skalLukke(e.key, aapent !== null, hjelpen !== null && aapent === hjelpen.felt)) {
       e.preventDefault();
       if (hjelpen !== null && aapent === hjelpen.felt) hjelpen.lukketAvEsc = true;
-      avslutt();
+      lukket();
     }
   }
   // G9: ringene følger med når tabellen rulles sidelengs i boksen sin.
@@ -1060,6 +1381,7 @@ if (typeof module === "object" && module.exports) {
 
   function paaNytt() {
     if (naa < 0 || !boksen) return;
+    merkekolonne(boksen.querySelector(".omvisning-innhold"));
     document.body.style.paddingBottom = boksen.offsetHeight + 32 + "px";
     tegnRingene(steg[naa]);
   }
@@ -1137,6 +1459,7 @@ if (typeof module === "object" && module.exports) {
     // Story 8.42 (spørsmål 27): en smalere boks i steget (omvisning.py, boks).
     boksen.classList.toggle("omvisning-smal", s.boks === "smal");
     boksen.classList.toggle("oeverst", s.boks === "oeverst");
+    boksen.classList.toggle("omvisning-grafen", s.boks === "grafen");
     const teller = document.createElement("p");
     teller.className = "omvisning-teller";
     teller.textContent = O.teller(steg, j, h);
@@ -1155,6 +1478,8 @@ if (typeof module === "object" && module.exports) {
     innhold.append(...tolket.body.childNodes);
     fyllInn(innhold);
     const lov = O.knappene(steg, j, SIDE, her(), sjekk, h);
+    // Story 8.44 (AK44): siste steg er nådd, så den åpner seg ikke selv igjen.
+    if (lov.ferdig) skriv("localStorage", vist, O.LUKKET);
     const knappene = document.createElement("div");
     knappene.className = "omvisning-knapper";
     const tilbake = knapp("Tilbake", "omvisning-tilbake", () => gaaTil(j - 1, -1));
@@ -1164,12 +1489,14 @@ if (typeof module === "object" && module.exports) {
       : knapp("Neste", "omvisning-neste", () => gaaTil(j + 1, 1));
     // Spørsmål 22 (stående regel 08.12 kl. 21:43): «Lukk» i alle steg utenom
     // det siste, på samme plass.
-    const lukk = knapp("Lukk", "omvisning-lukk", avslutt);
+    const lukk = knapp("Lukk", "omvisning-lukk", lukket);
     lukk.hidden = lov.ferdig;
     knappene.append(lukk, tilbake, neste);
     boksen.append(teller, tittel, innhold, knappene);
+    merkekolonne(innhold);
     document.body.style.paddingBottom = boksen.offsetHeight + 32 + "px";
     if (s.handling === "hjelpen") aapneHjelpen();
+    gjoerPlass(s);
     rull(s);
     tegnRingene(s);
     boksen.focus({ preventScroll: true });
@@ -1177,7 +1504,6 @@ if (typeof module === "object" && module.exports) {
 
   function start() {
     if (boksen) avslutt();
-    skriv("localStorage", O.VIST, "ja");
     skriv("sessionStorage", O.AKSJEN, null);
     skriv("sessionStorage", O.HOPP, null);
     skriv("sessionStorage", O.MANGLER, null);
@@ -1207,7 +1533,10 @@ if (typeof module === "object" && module.exports) {
     // En annen side enn den omvisningen gikk til: den lukkes stille.
     if (lagret !== null) skriv("sessionStorage", O.STEGET, null);
     if (boksen) rydd();
-    if (O.skalAapneSelv(SIDE, les("localStorage", O.VIST), false) && her() === O.ADRESSE.oversikt) start();
+    if (O.skalAapneSelv(SIDE, les("localStorage", vist), false) && her() === O.ADRESSE.oversikt) {
+      skriv("localStorage", vist, O.etterAapning(les("localStorage", vist)));
+      start();
+    }
   }
 
   // Skriftene kan flytte siden når de er lastet: ringene tegnes på nytt.
@@ -1505,4 +1834,82 @@ if (typeof module === "object" && module.exports) {
     if (typeof felt.form.requestSubmit === "function") felt.form.requestSubmit();
     else felt.form.submit();
   });
+})();
+
+// Story 8.44 (AK35, beskjeden 11.12 kl. 21:16, spørsmål 24 og 25): et trykk
+// på stjernen, inn i eller ut av Min liste, lar siden stå der den sto. Før
+// skjemaet sendes, husker skriptet hvor raden og raden over sto i vinduet, og
+// etter svaret ruller det så raden, eller raden over når raden er borte, står
+// på samme sted. Er raden øverst, brukes raden under i stedet for raden over. Uten skriptet lander siden som før, ved raden eller ved
+// «Aksjene» (#aksjetoppen). Bare stjernene; «Lagre og følg med» lander som før.
+(function () {
+  if (typeof document === "undefined") return;
+  const NOEKKEL = "ose-stjernen";
+  const raden = (id) => {
+    const el = id && document.getElementById(id);
+    const tr = el && el.closest("tr");
+    return tr && tr.getClientRects().length ? tr : null;
+  };
+  const radene = () => Array.from(document.querySelectorAll('tr [id^="rad-"]')).map((el) => el.closest("tr"));
+  document.addEventListener("submit", (e) => {
+    const skjema = e.target;
+    if (!(skjema instanceof HTMLFormElement) || !skjema.classList.contains("stjerne")) return;
+    const tr = skjema.closest("tr");
+    if (!tr) return;
+    const alle = radene();
+    const i = alle.indexOf(tr);
+    const over = alle[i - 1] || alle[i + 1];
+    const overId = over ? over.querySelector('[id^="rad-"]').id : null;
+    try {
+      sessionStorage.setItem(
+        NOEKKEL,
+        JSON.stringify({
+          id: skjema.id,
+          topp: tr.getBoundingClientRect().top,
+          over: overId,
+          overTopp: over ? over.getBoundingClientRect().top : null,
+          tid: Date.now(),
+        }),
+      );
+    } catch (_feil) {
+      // Uten sessionStorage lander siden som før.
+    }
+  });
+  const tilbake = () => {
+    let lagret = null;
+    try {
+      lagret = JSON.parse(sessionStorage.getItem(NOEKKEL) || "null");
+      sessionStorage.removeItem(NOEKKEL);
+    } catch (_feil) {
+      return;
+    }
+    if (!lagret || Date.now() - lagret.tid > 30000) return;
+    let tr = raden(lagret.id);
+    let topp = lagret.topp;
+    if (!tr && lagret.over) {
+      tr = raden(lagret.over);
+      topp = lagret.overTopp;
+    }
+    if (!tr || topp === null) return;
+    // CI på PR #218: nettleseren kan rulle til ankeret i adressen etter den
+    // første rullingen her. Derfor rettes plassen igjen noen ganger det
+    // første halve sekundet, til brukeren selv ruller eller trykker.
+    let selv = false;
+    const stopp = () => {
+      selv = true;
+    };
+    for (const hendelse of ["wheel", "touchstart", "keydown", "mousedown"]) {
+      window.addEventListener(hendelse, stopp, { once: true, passive: true });
+    }
+    const juster = () => {
+      if (selv || !tr.isConnected) return;
+      const avvik = tr.getBoundingClientRect().top - topp;
+      if (Math.abs(avvik) > 0.5) window.scrollBy(0, avvik);
+    };
+    juster();
+    for (const ms of [50, 150, 300, 500]) setTimeout(juster, ms);
+  };
+  // Etter at nettleseren har rullet til ankeret i adressen.
+  if (document.readyState === "complete") requestAnimationFrame(tilbake);
+  else window.addEventListener("load", () => requestAnimationFrame(tilbake));
 })();

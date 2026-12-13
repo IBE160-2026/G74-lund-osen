@@ -229,6 +229,13 @@ DAGEN_MODELLEN_ER_KLAR_SENERE = (
     "ikke for denne dagen."
 )
 PERIODEN_UTEN = "Perioden er uten KI-tekst. Teksten skrives for én børsdag om gangen."
+# Story 8.44 (AK9, gruppens svar 11.12 kl. 18:12 og kl. 18:40 på spørsmål 10):
+# én setning per grunn når dagen har en rad i KI-loggen, som på aksjesiden.
+# Ingen av dem lover en ny tekst (FR-604: en rad endres ikke).
+DAGEN_MODELLEN_FEILET = "Dagen er uten KI-tekst: modellen ga ingen tekst da hentingen gikk."
+DAGEN_BESTO_IKKE = "Dagen er uten KI-tekst: teksten sa mer enn grunnlaget, og ble ikke vist."
+DAGEN_STEMMER_IKKE = "Dagen er uten KI-tekst: grunnlaget er endret etter at teksten ble laget."
+DAGEN_STOPPET_AV_VAKTEN = "Dagen er uten KI-tekst: teksten ble stoppet, fordi den kunne leses som et råd."
 DAGEN_AV = "KI-teksten er slått av. Tabellen over viser bare det reglene har regnet ut."
 
 
@@ -240,6 +247,10 @@ class Dagsvisning:
     modell: str | None = None
     # Story 8.35: teksten er skrevet for hånd, ikke av en modell.
     for_haand: bool = False
+    # Story 8.44 (AK9): setningen siden viser når raden for dagen ikke vises,
+    # eller None når grunnen ikke er kjent (ingen rad, eller en rad som ikke
+    # gjelder dagen). Da står DAGEN_UTEN som før.
+    grunn: str | None = None
 
     @property
     def vist(self) -> bool:
@@ -265,14 +276,20 @@ def bygg_dagsvisning(rad: KIRad | None, grunnlag: Mapping[str, object] | None) -
     Story 10.10 (spoersmaal 5): en rad med promptversjon dag-1 sammenlignes
     med grunnlaget uten feltene dag-2 la til, saa tekstene fra foer
     flettingen fortsatt vises."""
-    if rad is None or grunnlag is None or not rad.besto or rad.tekst is None:
+    if rad is None or grunnlag is None or rad.emne.slag != "dag":
         return Dagsvisning()
+    # Story 8.44 (AK9): grunnen i samme rekkefølge som på aksjesiden
+    # (bygg_ki_visning), og bare av raden og grunnlaget, som før (AD-10).
+    if rad.modellen_feilet:
+        return Dagsvisning(grunn=DAGEN_MODELLEN_FEILET)
+    if not rad.besto:
+        return Dagsvisning(grunn=DAGEN_BESTO_IKKE)
     grunnlag = for_promptversjon(grunnlag, rad.promptversjon)
-    if rad.emne.slag != "dag" or _vanlig(rad.grunnlag) != _vanlig(grunnlag):
-        return Dagsvisning()
+    if _vanlig(rad.grunnlag) != _vanlig(grunnlag):
+        return Dagsvisning(grunn=DAGEN_STEMMER_IKKE)
     tekst = unicodedata.normalize("NFC", rad.tekst).translate(_USYNLIGE)
     if _VAKT.search(tekst):
-        return Dagsvisning()
+        return Dagsvisning(grunn=DAGEN_STOPPET_AV_VAKTEN)
     # Gjennomgangen (VG5): modellen og tjenesten, som paa aksjesiden (FR-602).
     return Dagsvisning(tekst=rad.tekst, modell=_modellnavnet(rad), for_haand=rad.modell == SKREVET_FOR_HAAND)
 

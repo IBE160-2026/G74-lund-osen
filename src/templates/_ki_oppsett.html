@@ -12,10 +12,15 @@
 <ul class="ki-aksjene">{% for a in linje.aksjer %}<li>{% if sjekket %}<span class="tall">{{ styrke(a.styrke, antall_sjekker, parametre.terskel) }}</span>{% else %}{{ styrke(a.styrke, antall_sjekker, parametre.terskel) }}{% endif %} {{ retningspille(a.retning) }} <span class="ki-navn">{{ a.navn }}</span></li>{% endfor %}{% if linje.andre %}<li class="ki-andre">og {% if sjekket %}{{ linje.andre|prikkede_tall }}{% else %}{{ linje.andre }}{% endif %}</li>{% endif %}</ul>
 {%- endmacro %}
 
+{#- Story 8.44 (AK2, U160, spørsmål 6): leddene i setningen om de siste 20
+    børsdagene står som pillen og «· N dager», «1 dag» i entall, med tallet
+    prikket. Skjermleseren får hele setningen med modellens ord (l.setning),
+    og det synlige er skjult for den, så setningen leses én gang. -#}
 {% macro linja(l) -%}
-<li>{% if l.brikke %}{{ brikker([l.brikke]) }} {{ l.tekst|ki_tekst }}{% elif l.retning %}{{ retningspille(l.retning) }} {{ l.tekst|prikkede_tall }}{% else %}{{ l.tekst|prikkede_tall }}{% endif %}
+<li>{% if l.setning %}<span class="skjult">{{ l.setning }}</span><span aria-hidden="true">{{ l.tekst|prikkede_tall }}</span>{% elif l.brikke %}{{ brikker([l.brikke]) }} {{ l.tekst|ki_tekst }}{% elif l.retning %}{{ retningspille(l.retning) }} {{ l.tekst|prikkede_tall }}{% else %}{{ l.tekst|prikkede_tall }}{% endif %}
 {%- if l.aksjer %}{{ aksjene(l) }}{% endif %}
-{%- if l.retninger %}<ul class="ki-retningene">{% for r, t in l.retninger %}<li>{{ retningspille(r) }} {{ t|prikkede_tall }}</li>{% endfor %}</ul>{% endif %}
+{%- if l.retninger and l.setning %}<ul class="ki-retningene" aria-hidden="true">{% for r, t in l.retninger %}{% set n = t.split()[-1] %}<li>{{ retningspille(r) }} · <span class="tall">{{ n }}</span> {{ 'dag' if n == '1' else 'dager' }}</li>{% endfor %}</ul>
+{%- elif l.retninger %}<ul class="ki-retningene">{% for r, t in l.retninger %}<li>{{ retningspille(r) }} {{ t|prikkede_tall }}</li>{% endfor %}</ul>{% endif %}
 {%- if l.slutt and l.aksjer and l.slutt.strip() != "." %}<span class="ki-slutt">{{ l.slutt.strip() }}</span>{% endif %}</li>
 {%- endmacro %}
 
@@ -33,7 +38,8 @@
 </div></div><!-- /ki-oppsett -->
 {%- endmacro %}
 
-{#- Linja om Min liste (AK35), med samme liste og merker. -#}
+{#- Linja om Min liste (AK35), med samme liste og merker. Story 8.44 (AK42):
+    linja står over radene og slutter med kolon, så ingenting står etter. -#}
 {% macro min_liste(linje) -%}
-<div class="min-liste-linje"><span>{{ linje.tekst }}</span>{{ aksjene(linje, sjekket=false) }}<span class="ki-slutt">{{ linje.slutt.strip() }}</span> <span class="merke-app">Skrevet av appen.</span></div>
+<div class="min-liste-linje"><span>{{ linje.tekst }}</span>{{ aksjene(linje, sjekket=false) }}{% if linje.slutt.strip() %}<span class="ki-slutt">{{ linje.slutt.strip() }}</span>{% endif %} <span class="merke-app">Skrevet av appen.</span></div>
 {%- endmacro %}

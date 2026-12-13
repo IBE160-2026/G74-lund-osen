@@ -584,11 +584,12 @@ class TestDemoen:
 
     def test_hver_lenke_paa_siden_svarer_i_demoen(self, demoklient):
         """Ville feilet hvis siden for en aksje som venter, lenket til noe som
-        gir 404, som investorsiden i demoen, som bare finnes for de 15
-        oppdiktede selskapene i lista."""
+        gir 404. Story 8.44 (AK28): alle de 27 demoaksjene har en
+        investorside, så lenken står også for en aksje som venter, og den
+        svarer."""
         kode, _ = _foelg_i_demoen(demoklient)
         side = _side(demoklient, f"/aksje/{kode}")
-        assert "/investorside/" not in side
+        assert f"/investorside/{kode}" in side
         lenker = {sti.split("#", 1)[0] for sti in re.findall(r'href="(/[^"]*)"', side)}
         assert "/" in lenker
         for sti in sorted(lenker):

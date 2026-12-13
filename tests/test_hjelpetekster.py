@@ -410,7 +410,8 @@ class TestSidene:
         # Story 8.35: teksten om aksjen som med vilje er uten kurser i demoen, er tatt ut.
         # Story 8.38 (AK23): «tatt_inn_uten_kurser» er tatt ut, og ett vindu ved
         # «Oppdatert» har «ingen_kurser» på alle sidene.
-        assert bedt_om == set(hjelpetekster()) - {"foerste_knapp_demo"}
+        # Story 8.44 (AK47): også setningene om DEMIX og om at demoen ikke henter.
+        assert bedt_om == set(hjelpetekster()) - {"foerste_knapp_demo", "hovedindeksnavnet_demo", "neste_henting_demo"}
 
     def test_hvert_spoersmaalstegn_staar_ved_det_det_forklarer(self, klient, base):
         """Story 8.0c, den nye delen 2 (godkjent 13.10 kl. 15:36): «?» ved
@@ -545,7 +546,8 @@ class TestSidene:
                 # Story 8.26 (tillegg 5): den første knappen.
                 "hjelp-perioden": ["perioden_oversikten", "foerste_knapp"],
                 # Story 2.12: «Dine egne aksjer» under tabellen.
-                "hjelp-egne": ["dine_egne_aksjer"],
+                # Story 8.44 (AK47): og en aksje som ikke er målt ennå.
+                "hjelp-egne": ["dine_egne_aksjer", "ikke_maalt_egne"],
                 # Story 10.6: «Børsdagen kort fortalt» under tabellen.
                 "hjelp-boersdagen": ["boersdagen_kort_fortalt"],
             },
@@ -722,7 +724,9 @@ VALGT_BORT = (
 
 # Story 8.38 (spørsmål 3, designregler §4, lagt til 09.12): «alle tre slo ut»
 # er lov bare rett etter merket «3 av 3», der tallet står med sifre.
-ALLE_TRE_ETTER_MERKET = re.compile(r"\b3 av 3 alle tre slo ut\b")
+# Story 8.44 (AK38, gruppens svar 12.12 kl. 14:08): raden «3 av 3: alle tre
+# slo ut» i «Mer om grafen» har kolon etter merket, som i steg 16.
+ALLE_TRE_ETTER_MERKET = re.compile(r"\b3 av 3:? alle tre slo ut\b")
 
 
 def synlig_tekst(html: str) -> str:
@@ -768,6 +772,7 @@ class TestStory80c:
         slo ut» bare i raden rett etter merket «3 av 3». Ville feilet hvis
         unntaket slapp gjennom «alle tre» et annet sted."""
         assert ALLE_TRE_ETTER_MERKET.sub("", "3 av 3 alle tre slo ut") == ""
+        assert ALLE_TRE_ETTER_MERKET.sub("", "3 av 3: alle tre slo ut") == ""
         assert re.search(r"\balle tre\b", ALLE_TRE_ETTER_MERKET.sub("", "Både alle tre slo ut"))
         assert hjelpetekster()["styrke_3"].ren == "3 av 3 alle tre slo ut"
 
@@ -879,6 +884,9 @@ class TestHjelpefeltet:
             # Story 8.38 (AK24-AK26): merkene fra tabellen i hjelpen.
             ".hjelpevindu p.merkerad",
             ".hjelpevindu p.merkerad > .merkefelt:first-child",
+            # Story 8.44 (AK20, spørsmål 15): ruta for rammen har sin egen,
+            # smale bredde, også uten skriptet.
+            ".hjelpevindu p.merkerad > .merkefelt:first-child:has(> .proeve)",
             ".hjelpevindu .retningspille",
             ".hjelpevindu .merkefelt .proeve",
             ".hjelpevindu .merkefelt .proeve.uten-ramme",

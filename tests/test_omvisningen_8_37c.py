@@ -85,7 +85,8 @@ def ekte(ektemal, monkeypatch):
 def dataene(side: str) -> dict:
     m = re.search(
         r'<div id="omvisning" hidden data-side="([^"]*)" data-steg="([^"]*)" data-hopp="([^"]*)" '
-        r'data-aksjen="([^"]*)"></div>',
+        # Story 8.44 (AK44): versjonen står etter aksjen.
+        r'data-aksjen="([^"]*)"(?: data-versjon="[^"]*")?></div>',
         side,
     )
     assert m, "dataene for omvisningen mangler"
@@ -260,9 +261,11 @@ ORDRETT = {
     ],
     15: [
         # Story 8.42 (spørsmål 19, gruppens svar 10.12 kl. 20:05): Trend, Bevegelse og Interesse og «det vanlige».
-        "Trend: snittet de siste 50 børsdagene. Kursen langt over eller under gir utslag",
-        "Bevegelse: lyst bånd, vanlig sving. Kursen utenfor båndet gir utslag",
-        "Interesse: gul strek i volumet. Søyle over streken gir utslag",
+        # Story 8.44 (AK38, gruppens svar 12.12 kl. 14:08 på spørsmål 27): korte
+        # linjer, uten «… gir utslag».
+        "Trend: snittet de siste 50 børsdagene",
+        "Bevegelse: lyst bånd, vanlig sving",
+        "Interesse: gul strek i volumet",
         # Story 8.39 (spørsmål 9, gruppens svar 10.12 kl. 20:00): setningen om
         # prikkene er tatt bort, og det er en rad per merke (steg 4 kl. 19:10).
         "Mørk strek: vanlig volum de 20 børsdagene før",
@@ -270,7 +273,8 @@ ORDRETT = {
     # Story 8.39 (spørsmål 21, svaret 11.12 kl. 14:25): merkene på kurslinja i
     # eget steg, med den grå linja om musa.
     16: [
-        "positiv: en dag som skilte seg ut, 2 eller 3 av 3",
+        # Story 8.44 (AK38, svaret 12.12 kl. 14:08): terskelen som overlinje.
+        "Dager med 2 eller 3 av 3:",
         "3 av 3: alle tre slo ut",
         # Svaret 09.12 kl. 01:35 på G7: «Før musa over grafen».
         "Før musa over grafen for å se tallene hver dag.",
@@ -308,8 +312,9 @@ ORDRETT = {
         # «Lagre og følg med» står bare uten stjerne (AKF9); se TestGjennomgangenAvPR1.
         "ny linje med dato i samme kort",
         # Story 8.38 (R15): i demoen til demoen startes på nytt.
-        "Ett kort per aksje. Slett fjerner hele kortet. Notatene lagres bare på denne maskinen til demoen startes på "
-        "nytt.",
+        # Story 8.44 (T18, AK4): «Slett linja» ved hver linje.
+        "Ett kort per aksje. «Slett linja» tar bort én linje, og «Slett» hele kortet. Notatene lagres bare på denne "
+        "maskinen til demoen startes på nytt.",
     ],
     22: [
         "Øverst står siden du kom fra, for eksempel ‹ Markedsoversikt eller ‹ Børsometer. Trykk der for å gå tilbake."
@@ -984,6 +989,20 @@ class TestSkriptetMedNode:
         lav = "{'top':900,'bottom':1300,'left':1000,'right':1340}"
         assert self._kjoer(f"o.rulling(null, [{lav}], {boks}, 768)") == 900 - 8 - 16
 
+    def test_rullingen_holder_de_smaa_ringene_i_vinduet(self):
+        """Story 8.44 (CI på #218): ville feilet med steg 18 ved 1366 × 768, der
+        den nederste lille ringen («Desember samlet») sto under vinduet når siden
+        ble rullet et stykke ned. Siden rulles lenger, men aldri forbi toppen."""
+        boks = '{"top":500,"bottom":752,"left":946,"right":1350}'
+        stor = "{'top':300,'bottom':920,'left':20,'right':900}"
+        liten = "{'top':900,'bottom':920,'left':180,'right':300}"
+        # Et stykke ned ville gitt 300 - 8 - 154 = 138, og ringen sto på 762–782.
+        assert self._kjoer(f"o.rulling({stor}, [{liten}], {boks}, 768)") == 920 + 8 - 768
+        # Får ringen ikke plass, rulles det til det ringede står øverst.
+        hoey = "{'top':300,'bottom':1400,'left':20,'right':900}"
+        nederst = "{'top':1380,'bottom':1400,'left':180,'right':300}"
+        assert self._kjoer(f"o.rulling({hoey}, [{nederst}], {boks}, 768)") == 300 - 8 - 16
+
 
 class TestGjennomgangenAvPR1:
     """Hullene i testene fra gjennomgangen av PR 1 (#205), de lave."""
@@ -1033,7 +1052,8 @@ class TestGjennomgangenAvPR1:
             else True
         )
         skriptet = SKRIPTET.read_text(encoding="utf-8")
-        assert "ose-omvisning-vist" in skriptet and "fetch(" not in skriptet
+        # Story 8.44 (AK44): én nøkkel for demoen og én for den ekte versjonen.
+        assert "ose-omvisning-demo" in skriptet and "ose-omvisning-ekte" in skriptet and "fetch(" not in skriptet
 
     def test_tittelen_i_steg_14(self):
         """TH18: «Hvorfor [navn] fikk [x av 3]»."""

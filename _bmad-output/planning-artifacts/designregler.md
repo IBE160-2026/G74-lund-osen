@@ -2,7 +2,7 @@
 title: "Designregler"
 status: aktiv
 created: 2026-10-01
-updated: 2026-12-12T11:41
+updated: 2026-12-12T16:42
 ---
 
 # Designregler
@@ -266,6 +266,7 @@ Ord kan endres rett i tavla. I appen samles hjelpetekstene i én fil (8.0b).
 - Oversikten: stripa, så overskriften og innledningen med kortet «Slik leser du tabellen» til høyre for dem, så tabellen, og til slutt bunnlinja. På smal skjerm står kortet under innledningen.
 - Aksjesiden: stripa, så merkene med overskriften og innledningen, nøkkeltallene, de 3 sjekkene, kursgrafen, fotnotene og bunnlinja.
 - Feilsiden: stripa, så meldingen og bunnlinja.
+- *Rettet 2026-12-12 (story 8.44, gruppens svar 11.12 kl. 17:58 og 18:12):* bunnlinja er tatt bort, så sidene slutter med det siste i `<main>`.
 - Delene som hører til senere stories, settes inn på sin plass når de bygges (utdraget §11).
 
 **Det grå feltet.** Hvert sjekkort har et spor på 10 px med runde ender, og feltet der sjekken gir 0. Grensene står over feltet og «gir 0» under. Målingen er en prikk på 20 px i resultatfargen. Skalaen er `aria-hidden`, fordi teksten i kortet sier det samme.

@@ -1067,6 +1067,44 @@ class SqliteNotatlager:
             markoer = self._tilkobling.execute("DELETE FROM notat WHERE id = ? AND symbol = ?", (notat_id, symbol))
         return markoer.rowcount == 1
 
+    # --- Story 8.44: «Slett linja» og «Angre», uten ny migrering ---
+
+    def slett_linje(self, symbol: str, linje_id: int) -> Notatlinje | None:
+        """Sletter linja når den står i kortet for aksjen (beskjeden 11.12
+        kl. 18:10). 0017 har ingen trigger mot DELETE i notatlinje («Et notat
+        og en linje kan slettes, men ikke endres»). Bare notatlinje skrives."""
+        with _Transaksjon(self._tilkobling):
+            rad = self._tilkobling.execute(
+                "SELECT l.id, l.notat, l.dato, l.tekst, l.laget FROM notatlinje l JOIN notat n ON n.id = l.notat"
+                " WHERE l.id = ? AND n.symbol = ?",
+                (linje_id, symbol),
+            ).fetchone()
+            if rad is None:
+                return None
+            self._tilkobling.execute("DELETE FROM notatlinje WHERE id = ?", (linje_id,))
+        id_, notat, dato, tekst, laget = rad
+        return Notatlinje(id_, notat, date.fromisoformat(dato), tekst, datetime.fromisoformat(laget))
+
+    def sett_inn_linje(self, symbol: str, linje: Notatlinje) -> Notatlinje | None:
+        """«Angre» (gruppens svar 11.12 kl. 18:40 på spørsmål 4): linja inn
+        igjen i samme kort, med samme dag, tekst og tidspunkt. Triggerne i
+        0017 krever kortet og en dag fra kortets eller senere. Id-en blir ny."""
+        with _Transaksjon(self._tilkobling):
+            if (
+                self._tilkobling.execute(
+                    "SELECT 1 FROM notat n JOIN aksje a ON a.symbol = n.symbol"
+                    " WHERE n.id = ? AND n.symbol = ? AND a.ut IS NULL",
+                    (linje.notat, symbol),
+                ).fetchone()
+                is None
+            ):
+                return None
+            markoer = self._tilkobling.execute(
+                "INSERT INTO notatlinje (notat, dato, tekst, laget) VALUES (?, ?, ?, ?)",
+                (linje.notat, linje.dato.isoformat(), linje.tekst, linje.laget.isoformat()),
+            )
+        return Notatlinje(markoer.lastrowid, linje.notat, linje.dato, linje.tekst, linje.laget)
+
     # --- Tillegget kl. 14:44: alle notatene, for Min liste ---
 
     def alle_notater(self) -> list[Notat]:

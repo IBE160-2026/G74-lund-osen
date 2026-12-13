@@ -451,11 +451,13 @@ class TestRammen:
                 if "stripe" not in velger and velger.strip() != ".tabellboks thead a.sorter:focus-visible":
                     assert not re.search(r"gul|oransje|currentColor", regel), (navn, velger)
 
-    def test_stripa_og_bunnlinja_paa_alle_sidene(self, sidene):
+    def test_stripa_paa_alle_sidene(self, sidene):
+        # Story 8.44 (spørsmål 7): bunnlinja er tatt bort, så bare stripa og <main> sjekkes.
         for navn, html in sidene.items():
             stripe = _stripa(html)
             assert "OSE Signal" in stripe and 'aria-hidden="true"' in stripe, navn
-            assert html.index("</header>") < html.index("<main>") < html.index('<footer class="bunnlinje">'), navn
+            assert html.index("</header>") < html.index("<main>"), navn
+            assert "<footer" not in html, navn
         # VG1: hele teksten, også på aksjesiden. HENTET er 15.40 UTC
         # mandag 21.09, 17.40 i Norge.
         for navn in ("oversikten", "aksjesiden"):
@@ -651,12 +653,12 @@ class TestOversikten:
         stil = _stil(sidene["oversikten i demoen"])
         assert "inset 4px 0 0 var(--oransje)" in _regel(stil, "tr.utslag.alle td:first-child")
         assert "inset 4px 0 0 var(--lys-oransje)" in _regel(stil, "tr.utslag td:first-child")
-        # Story 8.17a: streken for 3 av 3 siste børsdag ved «Velg dag», også
-        # i sterk oransje.
-        assert "inset 4px 0 0 var(--oransje)" in _regel(stil, "tr.gul td:first-child")
+        # Story 8.17a: streken for 3 av 3 siste børsdag ved «Velg dag» (tr.gul)
+        # er tatt bort i story 8.44 (AK13); en annen dag merkes som siste børsdag.
+        assert "tr.gul" not in stil
         # Story 8.32: og streken i symbolet for «Halvfet og strek» i kortet.
         assert "inset 4px 0 0 var(--oransje)" in _regel(stil, ".symbolfelt .radproeve")
-        assert len(re.findall(r"inset 4px", stil)) == 4
+        assert len(re.findall(r"inset 4px", stil)) == 3
         # Gjennomgangen: radene uten strek skrives «<tr >».
         sett = set()
         for rad in re.findall(

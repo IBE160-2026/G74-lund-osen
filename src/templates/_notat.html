@@ -26,11 +26,28 @@
 {% if verdi is not none %}<span class="{{ 'opp' if verdi|avrundet('endring') > 0 else 'ned' if verdi|avrundet('endring') < 0 else '' }}">{{ verdi|tall('endring') }}</span>{% else %}– {{ grunn }}{% endif %}
 {%- endmacro %}
 
-{% macro linja(par) -%}
+{#- Story 8.44 (AK4, beskjeden 11.12 kl. 18:10): «Slett linja» ved hver
+    linje der kortet har skjemaene, også bak «Vis alle linjene (N)». Den
+    sletter bare linja; en linje kan fortsatt ikke endres. -#}
+{% macro linja(par, symbol=none, vis="", tilbake=none, i_panelet=false) -%}
 <li class="notatlinje">
   <p class="notatdag">{{ par[0].dato|ukedag }} {{ par[0].dato|dato }} {{ notatsignal(par[1]) }}</p>
   <p class="notattekst">{{ par[0].tekst }}</p>
+  {%- if symbol %}
+  <form class="slett-linje" method="post" action="/aksje/{{ symbol }}/notat/linje/slett"><input type="hidden" name="linje" value="{{ par[0].id }}"><input type="hidden" name="vis" value="{{ vis }}">{% if tilbake %}<input type="hidden" name="tilbake" value="{{ tilbake }}">{% endif %}{% if fra_ledd and not i_panelet %}<input type="hidden" name="fra" value="{{ fra_ledd }}">{% endif %}<button type="submit" aria-label="Slett linja fra {{ par[0].dato|ukedag }} {{ par[0].dato|dato }}">Slett linja</button></form>
+  {%- endif %}
 </li>
+{%- endmacro %}
+
+{#- Story 8.44 (AK5, gruppens svar 11.12 kl. 18:40 på spørsmål 4): etter
+    «Slett linja» står kvitteringen i kortet, og «Angre» så lenge linja er i
+    minnet til webserveren. Begge er skjemaer, så de virker uten skript. -#}
+{% macro linjekvitteringen(symbol, vis="", tilbake=none, i_panelet=false) -%}
+{%- set k = linjekvittering -%}
+{%- if k and k.symbol == symbol and k.i_panelet == i_panelet %}
+  <div class="notatkvittering linjekvittering" role="status"><span>{{ k.tekst }}</span>
+    {%- if k.angre %} <form class="angre-linje" method="post" action="/aksje/{{ symbol }}/notat/linje/angre"><input type="hidden" name="angre" value="{{ k.angre }}"><input type="hidden" name="vis" value="{{ vis }}">{% if tilbake %}<input type="hidden" name="tilbake" value="{{ tilbake }}">{% endif %}{% if fra_ledd and not i_panelet %}<input type="hidden" name="fra" value="{{ fra_ledd }}">{% endif %}<button type="submit" class="knapp liten">Angre</button></form>{% endif %}</div>
+{%- endif %}
 {%- endmacro %}
 
 {#- Story 8.24 (gruppens svar 10.11 kl. 22:59): i Min liste står navnet med
@@ -50,14 +67,15 @@
   <details class="alle-linjer">
     <summary>Vis alle linjene ({{ n.linjer|length }})</summary>
     <ol class="notatlinjer">
-      {% for par in n.skjulte %}{{ linja(par) }}{% endfor %}
+      {% for par in n.skjulte %}{{ linja(par, notat.symbol if med_skjema else none, vis, tilbake, i_panelet) }}{% endfor %}
     </ol>
   </details>
   {% endif %}
   <ol class="notatlinjer">
-    {% for par in n.viste %}{{ linja(par) }}{% endfor %}
+    {% for par in n.viste %}{{ linja(par, notat.symbol if med_skjema else none, vis, tilbake, i_panelet) }}{% endfor %}
   </ol>
   {%- endif %}
+  {%- if med_skjema %}{{ linjekvitteringen(notat.symbol, vis, tilbake, i_panelet) }}{% endif %}
   <div class="etterpaa">
     <p class="etterpaa-tittel">Etterpå</p>
     {% if etter.siste is none %}

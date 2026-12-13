@@ -406,6 +406,10 @@
           <li class="grafrad-ekstra" data-rad="terskel">Dagene med signalstyrke {{ parametre.terskel }} eller mer:<span class="skjult"> {{ n }} {{ "dag" if n == 1 else "dager" }} i grafen{% if ne %}, {{ ne }} i ettertid{% endif %}{% if n <= 31 %}: {% for s in graf.signaldager %}{{ s.dato|dato }} ({{ s.retning|lower }}, {{ s.styrke }} av {{ antall_sjekker }}{% if s.ettertid %}, i ettertid{% endif %}){% if not loop.last %}, {% endif %}{% endfor %}{% endif %}</span></li>
           {% for retning in ("Positiv", "Negativ", "Blandet") if retning in retninger_i_grafen %}<li class="grafrad" data-rad="{{ retning|lower }}"><span class="grafmerket">{{ linjemerke(retning|lower) }}</span><span>{{ retning }}</span></li>
           {% endfor %}
+          {#- Story 8.44 (AK38, gruppens svar 12.12 kl. 14:08 på spørsmål 27): den
+              store prikken, som i steg 16 i omvisningen, bare når grafen har en
+              dag med alle tre. #}
+          {% if graf.signaldager|selectattr("alle")|list %}<li class="grafrad" data-rad="alle"><span class="grafmerket">{{ linjemerke("alle") }}</span><span>{{ antall_sjekker }} av {{ antall_sjekker }}: alle tre slo ut</span></li>{% endif %}
           {% if ne %}<li class="grafrad" data-rad="ettertid"><span class="grafmerket">{{ linjemerke("ettertid") }}</span><span>Regnet i ettertid · {{ ne }} av {{ n }} {{ "dag" if n == 1 else "dager" }}</span></li>{% endif %}
           {% endif %}
           {% if signal_fra and signal_fra > graf.siste_dato %}<li class="grafrad-ekstra">Signalet regnes fra {{ signal_fra|dato }}, etter den siste dagen i grafen, så grafen har ingen prikker.</li>
@@ -506,7 +510,9 @@
             <p class="modell">Modell: {{ ki.modell }}</p>
           {% else %}
             {#- Story 3.7 (tillegg 1): en dag uten modell lenker til installasjonen. #}
-            <p class="uten">{{ ki.grunn }}{% if ki.tilstand == "ingen_modell" %} <a href="{{ ki_teksten_url }}">Slik slår du den på</a>{% endif %}</p>
+            {#- Story 8.44 (AK32, gruppens svar 11.12 kl. 20:33): i demoen lenker
+                setningen til samme aksje på siste børsdag. #}
+            <p class="uten">{{ ki.grunn }}{% if ki.tilstand == "ingen_modell" %} <a href="{{ ki_teksten_url }}">Slik slår du den på</a>{% elif ki.tilstand == "ingen_i_demoen" %} <a href="{{ aksjelenke(detalj.aksje.symbol) }}#{{ ki_anker }}">Se KI-teksten for {{ siste_i_serien|ukedag }} {{ siste_i_serien|dato }} ›</a>{% endif %}</p>
           {% endif %}
         </div>
       {% endif %}
@@ -536,7 +542,7 @@
         Systemer i demoen, står at signalet ikke er regnet ennå, og hvorfor,
         som øverst på siden. #}
     {% if alle_sjekkene and not alle_sjekkene.vurdert %}<p class="alle-sjekkene-aaret">Signalet er ikke regnet ennå: {% if detalj.for_kort_serie %}Trenger {{ detalj.noedvendige_dager }} dager for å regne signal, fikk {{ detalj.antall_dager }}.{% else %}{{ detalj.tekst }}.{% endif %}</p>
-    {% elif alle_sjekkene %}{% set n = alle_sjekkene.antall %}<p class="alle-sjekkene-aaret"><span class="pille tre-av-tre">{{ antall_sjekker }} av {{ antall_sjekker }}</span> {% if n == 0 %}aldri{% elif n == 1 %}én gang{% else %}{{ n }} ganger{% endif %} {% if alle_sjekkene.fra %}siden {{ alle_sjekkene.fra|dato }}{% else %}det siste året{% endif %}{% if alle_sjekkene.sist %}, sist {{ alle_sjekkene.sist|dato }}{% endif %}{% if alle_sjekkene.ettertid %}, {{ alle_sjekkene.ettertid }} i ettertid{% endif %}.</p>{% endif %}
+    {% elif alle_sjekkene %}{% set n = alle_sjekkene.antall %}<p class="alle-sjekkene-aaret"><span class="pille tre-av-tre">{{ antall_sjekker }} av {{ antall_sjekker }}</span> {% if n == 0 %}aldri{% elif n == 1 %}én gang{% else %}{{ n }} ganger{% endif %} {% if alle_sjekkene.fra %}siden {{ alle_sjekkene.fra|dato }}{% else %}det siste året{% endif %}{% if alle_sjekkene.sist %}, sist {{ alle_sjekkene.sist|dato }}{% endif %}{% if alle_sjekkene.ettertid %}, {{ alle_sjekkene.ettertid }} av dem i ettertid{% endif %}.</p>{% endif %}
     {#- Story 8.42 (AK1, del 1, steg 2, gruppens svar 10.12 kl. 20:05): en
         kort forklaring av alle merkene i kalenderen, med merket først, laget
         av de samme makroene som dagene. Setningen om «i ettertid» er
@@ -546,7 +552,7 @@
       <li><span class="dagmerker">{{ brikker([("T", "trend", "+1"), ("B", "bevegelse", "0"), ("I", "interesse", "-1")]) }}</span> <span>Trend, Bevegelse og Interesse, og hva hver av dem ga.</span></li>
       <li><span class="dagmerker">{{ styrke(antall_sjekker, antall_sjekker, parametre.terskel) }} {{ styrke(parametre.terskel, antall_sjekker, parametre.terskel) }} {{ styrke(parametre.terskel - 1, antall_sjekker, parametre.terskel) }}</span> <span>Signalstyrke: hvor mange av de {{ antall_sjekker }} sjekkene som slo ut.</span></li>
       <li><span class="dagmerker"><span class="dagproeve alle" aria-hidden="true"></span></span> <span>Gul strek i kanten: {{ antall_sjekker }} av {{ antall_sjekker }} den dagen.</span></li>
-      <li><span class="dagmerker"><span class="dagproeve ettertid" aria-hidden="true"></span> {{ ettertid(true) }}</span> <span>Stiplet ramme og «i ettertid»: signalet for dagen ble regnet ut senere fra kursene, ikke samme kveld. Slike dager har ingen KI-tekst.</span></li>
+      <li><span class="dagmerker"><span class="dagproeve ettertid" aria-hidden="true"></span> {{ ettertid(true) }}</span> <span>Stiplet ramme og «i ettertid»: appen skrev ingen vurdering den kvelden, fordi kursene ikke ble hentet da (før appen begynte å hente, før aksjen kom med i lista, eller en kveld uten henting). Signalet er regnet senere fra kursene, med regelen slik den er nå. Slike dager har ingen KI-tekst.</span></li>
       {#- Gjennomgangen 11.12 (L7, BL14): én rad for hver tekst etter «–» som
           kalenderen viser i måneden, og «– ikke vurdert» alltid
           (historikk.Maaned.tekstene_etter_streken). #}
@@ -652,6 +658,9 @@
             <button type="submit">Lagre notatet</button>
             {% if not har_stjerne %}<button type="submit" name="foelg" value="1">Lagre og følg med</button>{% endif %}
           </div>
+          {#- Story 8.44 (AK7, gruppens ord fra beskjeden 11.12 kl. 18:10): linja
+              står bare der knappen står. #}
+          {% if not har_stjerne %}<p class="notatgrense foelg-linje">“Lagre og følg med” lagrer notatet og legger aksjen i Min liste ★.</p>{% endif %}
         </form>
       {% endif %}
       {% if notatene %}

@@ -149,11 +149,15 @@ class TestFunnene:
     @pytest.mark.parametrize("versjon", ["klient", "ekte"])
     def test_hovedindeksen_sier_hvilken_indeks(self, versjon, request):
         """Svaret kl. 17:06: ville feilet hvis «?» ved Hovedindeksen ikke sa
-        først hvilken indeks det er, med den samme teksten i begge versjonene."""
+        først hvilken indeks det er, med den samme teksten i begge versjonene.
+        Story 8.44 (AK47, gruppens svar 12.12 kl. 19:15): setningen om DEMIX
+        står bare i demoen."""
         side = _side(request.getfixturevalue(versjon), "/")
         vindu = side.split('id="hjelp-hovedindeks"', 1)[1].split('<p class="lukkes">', 1)[0]
         tekster = re.findall(r"<p>(?:<strong>[^<]*</strong> )?([^<]*)</p>", vindu)
-        assert tekster[0] == "OSEBX er hovedindeksen på Oslo Børs. I demoen heter den oppdiktede indeksen DEMIX."
+        assert tekster[0] == "OSEBX er hovedindeksen på Oslo Børs."
+        assert (tekster[1] == "I demoen heter den oppdiktede indeksen DEMIX.") == (versjon == "klient")
+        assert ("DEMIX" in vindu) == (versjon == "klient")
 
     def test_dine_egne_aksjer_som_oversikten(self, klient):
         """Svaret kl. 17:12: ville feilet hvis «Dine egne aksjer» hadde egen
@@ -754,7 +758,8 @@ class TestEtterGjennomgangenAvTillegg6Og8:
         side = _side(klient, "/min-liste")
         nav = side.split('<div class="aksjetopp" id="aksjetoppen">', 1)[1].split("</nav>", 1)[0]
         lenkene = re.findall(r'<a class="visknapp" href="([^"]+)"', nav)
-        assert len(lenkene) == 2 and all(lenke.endswith("#aksjetoppen") for lenke in lenkene)
+        # Story 8.44 (AK19): lenkene lander på perioden.
+        assert len(lenkene) == 2 and all(lenke.endswith("#perioden") for lenke in lenkene)
 
 
 # --- 8) Tillegg 10: lenkene har samme farge før og etter besøk ---------------
@@ -805,6 +810,11 @@ class TestDinEgenListeSomTavla:
             assert re.search(
                 rf'<div class="steg-topp"><span class="stegnummer" aria-hidden="true">{nummer}</span><h3>', kort
             ), nummer
+            # Story 8.44 (AK45): i demoen står linja om nøkkelen over kortene,
+            # så steg 2 har ingen handling der.
+            if versjon == "klient" and nummer == 2:
+                assert '<p class="handling">' not in kort
+                continue
             assert kort.rstrip().endswith("</p>") and '<p class="handling">' in kort, nummer
         assert "kort-steg .handling { margin-top: auto;" in STIL
 
@@ -815,7 +825,8 @@ class TestDinEgenListeSomTavla:
             assert "eodhd.com/register" not in _side(klient, sti), sti
         kortene = _stegene(_side(klient, "/min-liste"))
         assert '<a class="knapp" href="/eodhd-demo">Åpne eodhd.com</a>' in kortene[0]
-        assert '<span class="hake" aria-hidden="true">✓</span> Demoen trenger ingen nøkkel.</span>' in kortene[1]
+        # Story 8.44 (AK45): linja står over kortene i demoen, ikke i kort 2.
+        assert "Demoen trenger ingen nøkkel" not in kortene[1]
 
     def test_den_ekte_versjonen_lenker_til_registreringen(self, ekte):
         """Ville feilet hvis den ekte versjonen ikke åpnet registreringen hos
@@ -1602,6 +1613,8 @@ class TestTilFaglaererEtterSvaret:
         linjene = _til_faglaerer()
         assert not [linje for linje in linjene if "Hovedflyten" in linje], linjene
         assert linjene[0].startswith("**Demoen:** "), linjene[0]
+        # Story 8.44 (AK44): README-en får «De tre første gangene» i sin egen
+        # PR, så her står den som før.
         assert "Første gang åpner omvisningen seg selv" in linjene[0]
         assert "du finner den igjen under «Omvisning» øverst" in linjene[0]
 

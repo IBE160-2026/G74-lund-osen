@@ -62,9 +62,9 @@ BEVEGELSER = (STEG, FALT, UENDRET)
 # Svaret 6.11 kl. 11:15, 1: minst to av dem med en endring den dagen.
 MINST_I_BRANSJEN = 2
 
-# Uten «for første gang», fordi tellingen gjelder dagene paa rad (gruppens
-# svar 25.10 kl. 12:12 a), gjennomgangen kl. 11, BH2, ECH7).
-DAGENE_EN = "Signalet ble slik i dag."
+# Story 8.44 (spørsmål 5): DAGENE_EN («Signalet ble slik i dag.») og
+# DAGENE_EN_ANNEN («… denne dagen.») er tatt bort, fordi rekka på én dag ikke
+# har en setning lenger. Kontrollen stopper dem fortsatt i KI-teksten.
 # Story 10.9, del A: med datoen for den foerste dagen i rekka. Med «minst»
 # staar datoen uten antallet (spoersmaal 2, svaret 07.11 kl. 08:58).
 DAGENE_PAA_RAD = "Signalet har vært slik i {dager} børsdager på rad, siden {fra}."
@@ -72,7 +72,6 @@ DAGENE_MINST = "Signalet har vært slik minst siden {fra}."
 # For en dag som ikke er i dag passer ikke «i dag» eller «har vært»: en dag
 # valgt med «Velg dag», og siste boersdag i helga eller foer kveldshentingen
 # (svarene kl. 12:12 c) og 12:19 d), gjennomgangen kl. 11, BH1, BH5).
-DAGENE_EN_ANNEN = "Signalet ble slik denne dagen."
 DAGENE_PAA_RAD_ANNEN = "Denne dagen hadde signalet vært slik i {dager} børsdager på rad, siden {fra}."
 DAGENE_MINST_ANNEN = "Denne dagen hadde signalet vært slik minst siden {fra}."
 
@@ -117,20 +116,24 @@ def foerste_dag_i_rekka(dag: date, dager: int) -> date:
     return fra
 
 
-def setning_om_dagene(dager: int, minst: bool, annen_dag: bool = False, *, fra: date, i_aar: int) -> str:
+def setning_om_dagene(dager: int, minst: bool, annen_dag: bool = False, *, fra: date, i_aar: int) -> str | None:
     """Setningen i rammen «Signalet forklart». minst er True naar dagene
     foer ikke er lagret, saa antallet er det minste det kan vaere. annen_dag
     er True naar dagen siden viser, ikke er i dag. fra er den foerste dagen i
     rekka (foerste_dag_i_rekka), vist med ukedagen og datoen som ellers paa
     siden, med aaret bare naar det er et annet enn i_aar. Tallet vises etter
-    regel 21 (tallformat.tall)."""
+    regel 21 (tallformat.tall).
+
+    Story 8.44 (U159, gruppens svar 11.12 kl. 18:40 på spørsmål 5): None når
+    rekka er én dag og antallet er kjent. «Signalet ble slik i dag.» og
+    «… denne dagen.» står ikke, fordi «Signalet dag for dag» viser det."""
     if type(dager) is not int or dager < 1:
         raise ValueError("dager maa vaere et heltall fra 1")
     fra_tekst = f"{ukedag(fra)} {dato(fra, i_aar)}"
     if minst:
         return (DAGENE_MINST_ANNEN if annen_dag else DAGENE_MINST).format(fra=fra_tekst)
     if dager == 1:
-        return DAGENE_EN_ANNEN if annen_dag else DAGENE_EN
+        return None
     flere = DAGENE_PAA_RAD_ANNEN if annen_dag else DAGENE_PAA_RAD
     return flere.format(dager=tall(dager, "heltall"), fra=fra_tekst)
 

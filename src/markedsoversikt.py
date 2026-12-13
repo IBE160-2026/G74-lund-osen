@@ -173,12 +173,11 @@ class Rad:
     skiller_seg_ut: bool = False
     sist_hentet: datetime | None = None
     # Story 8.17a: fra er dagen endringen for en periode er regnet fra, naar
-    # serien ikke har startdagen. annen_dag er en dag valgt med «Velg dag»,
-    # og tre_av_tre_siste er 3 av 3 paa siste boersdag, som gir gult ogsaa
-    # da (designregler.md §3).
+    # serien ikke har startdagen. annen_dag er en dag valgt med «Velg dag».
+    # Story 8.44 (AK13): feltet for gult fra siste boersdag er tatt bort;
+    # raden merkes etter signalet den dagen (designregler.md §3).
     fra: date | None = None
     annen_dag: bool = False
-    tre_av_tre_siste: bool = False
     # Story 8.17b: linja under i Min liste, dagen man sammenligner med
     # («Sammenlign med», beslutningen 08.10 kl. 21:48). None uten.
     under: "Rad | None" = None
@@ -281,16 +280,16 @@ def bygg_rad_for_dag(
     dag: date,
     innhold: Vurdering | Grunn | None,
     idag: date,
-    tre_av_tre_siste: bool,
     p: Parametre = STANDARD,
 ) -> Rad:
     """Raden for en dag valgt med «Velg dag» - story 8.17a.
 
     Sluttkursen og endringen er dagens, fra kursserien, og vurderingen er
     raden i vurdering for dagen, eller teksten for hvorfor den mangler.
-    Signalet regnes aldri (AD-7). 2 av 3 merkes ikke for en annen dag enn
-    siste boersdag, saa skiller_seg_ut er usann, og gult kommer fra siste
-    boersdag (designregler.md §3)."""
+    Signalet regnes aldri (AD-7). Story 8.44 (AK13): skiller_seg_ut er
+    styrken den dagen mot terskelen, som paa siste boersdag, saa raden faar
+    pille, halvfet og strek etter signalet den dagen (designregler.md §3).
+    Foer 8.44 ble 2 av 3 ikke merket, og gult kom fra siste boersdag."""
     foer = [rad for rad in serie if rad.dato <= dag]
     paa_dagen = foer[-1] if foer and foer[-1].dato == dag else None
     utfall, tekst = les_tilstand(innhold, dag, idag)
@@ -299,6 +298,7 @@ def bygg_rad_for_dag(
     # eksempel foer serien begynner, er ikke «ikke vurdert», men uten kurs.
     if paa_dagen is None and utfall is not None and utfall.art is Art.IKKE_KJOERT:
         tekst = GRUNNTEKST[Grunn.KURS_IKKE_FRA_DAGEN]
+    styrke = utfall.innhold.styrke if utfall is not None and utfall.art in MED_SIGNAL else None
     return Rad(
         aksje=post.aksje,
         dato=dag,
@@ -309,7 +309,7 @@ def bygg_rad_for_dag(
         sist_hentet=post.hentet,
         annen_dag=True,
         justeringsdag=paa_dagen is not None and len(foer) >= 2 and er_justeringsdag(foer[-2], foer[-1]),
-        tre_av_tre_siste=tre_av_tre_siste,
+        skiller_seg_ut=styrke is not None and styrke >= p.terskel,
     )
 
 

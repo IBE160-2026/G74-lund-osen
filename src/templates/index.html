@@ -50,15 +50,12 @@
               ut av lista, kan ikke merkes, så raden har en tom plass med
               ankeret i stedet for knappen. Er den alt merket, står knappen,
               så stjernen kan tas bort. #}
-          {#- Story 8.17a: for en dag valgt med «Velg dag» kommer gult fra 3
-              av 3 siste børsdag, med streken og en tekst, og 2 av 3 merkes
-              ikke (designregler §3). #}
+          {#- Story 8.44 (AK13): også en dag valgt med «Vis dagen» merkes
+              etter signalet den dagen, med pille, halvfet og strek, som
+              siste børsdag (designregler §3). Før 8.44 kom gult fra 3 av 3
+              siste børsdag (8.17a). #}
           {%- set merket = rad.aksje.symbol in merkede %}
-          {%- if rad.annen_dag %}
-          <tr{% if rad.tre_av_tre_siste %} class="gul"{% endif %}>
-          {%- else %}
           <tr {% if rad.skiller_seg_ut %}class="utslag{% if rad.styrke == antall_sjekker %} alle{% endif %}"{% endif %}>
-          {%- endif %}
             <td class="selskap">{% if rad.aksje.symbol in tatt_ut and not merket %}<span id="rad-{{ rad.aksje.symbol }}" class="stjerneplass"></span>{% else %}<form id="rad-{{ rad.aksje.symbol }}" class="stjerne" method="post" action="/min-liste/merk"><input type="hidden" name="symbol" value="{{ rad.aksje.symbol }}"><input type="hidden" name="til" value="{{ 'fjern' if merket else 'merk' }}"><input type="hidden" name="tilbake" value="{{ tilbake }}"><button type="submit" class="stjerneknapp{% if merket %} merket{% endif %}" aria-pressed="{{ 'true' if merket else 'false' }}"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4l-5.8 3.1 1.1-6.5-4.7-4.6 6.5-.9z"/></svg><span class="skjult">Min liste: {{ rad.aksje.navn }}</span></button></form>{% endif %}<a href="{{ aksjelenke(rad.aksje.symbol) }}">{{ rad.aksje.navn }}</a>
               {#- Story 2.12 (utdraget 08.11 §1): en egen aksje står sammen med
                   de andre, med merket «Egen», og «Utenfor målingen» i grått. #}
@@ -108,8 +105,7 @@
               {% if rad.styrke is not none %}
                 {#- Story 8.0d, PR 3: hvit pille ved 2 av 3 (gruppen 14.10 kl.
                     19:59), og tekst uten pille ved 1 og 0 (utdraget §6). #}
-                {% if rad.annen_dag %}<span class="styrketall">{{ rad.styrke }} av {{ antall_sjekker }}</span>
-                {%- elif rad.styrke == antall_sjekker %}<span class="pille tre-av-tre">{{ rad.styrke }} av {{ antall_sjekker }}</span>
+                {% if rad.styrke == antall_sjekker %}<span class="pille tre-av-tre">{{ rad.styrke }} av {{ antall_sjekker }}</span>
                 {%- elif rad.skiller_seg_ut %}<span class="pille to-av-tre">{{ rad.styrke }} av {{ antall_sjekker }}</span>
                 {%- else %}<span class="styrketall">{{ rad.styrke }} av {{ antall_sjekker }}</span>{% endif %}
                 {{ brikker(rad.sjekker) }}
@@ -121,7 +117,6 @@
               {% else %}
                 – <span class="merke mangler">{{ rad.tekst }}</span>
               {% endif %}
-              {% if rad.annen_dag and rad.tre_av_tre_siste %}<span class="merke gul-siste">{{ antall_sjekker }} av {{ antall_sjekker }} siste børsdag</span>{% endif %}
             </td>
 
             <td class="retning">{{ retningspille(rad.retning) }}</td>
@@ -129,13 +124,16 @@
           {#- Story 8.17b: «Sammenlign med» i Min liste. Linja under er dagen
               man sammenligner med: sluttkursen den dagen, endringen derfra
               til siste børsdag og signalet som er lagret for dagen, uten
-              pille og uten 2 av 3 (designregler §3). #}
+              pille og uten strek. Story 8.44 (AK15, svaret 11.12 kl. 18:20):
+              linja er en sammenligning, ikke en dag i bildet, og endringen
+              står som «‹dag› → ‹siste›: ‹endring›» (spørsmål 16). Pila er
+              skjult for skjermleseren, som leser «til». #}
           {%- if rad.under %}{% set under = rad.under %}
           <tr class="sammenligning">
             <td class="selskap"><span class="skjult">{{ rad.aksje.navn }}, sammenlignet med </span>{{ under.dato|ukedag }} {{ under.dato|dato }}</td>
             <td class="tall">{% if under.sluttkurs is not none %}{{ under.sluttkurs|tall('kurs') }}{% else %}–{% endif %}</td>
             {% set vist_under = under.endring_prosent|round(2) if under.endring_prosent is not none else none %}
-            <td class="tall {% if vist_under is not none %}{{ 'opp' if vist_under > 0 else 'ned' if vist_under < 0 else '' }}{% endif %}">{% if under.endring_prosent is not none %}{{ under.endring_prosent|tall('endring') }}<span class="skjult"> til siste børsdag</span>{% else %}–{% endif %}</td>
+            <td class="tall {% if vist_under is not none %}{{ 'opp' if vist_under > 0 else 'ned' if vist_under < 0 else '' }}{% endif %}">{% if under.endring_prosent is not none %}{{ under.dato|dato }}<span aria-hidden="true"> → </span><span class="skjult"> til </span>{{ rad.dato|dato }}: {{ under.endring_prosent|tall('endring') }}{% else %}–{% endif %}</td>
             <td class="tall styrke">{% if under.styrke is not none %}<span class="styrketall">{{ under.styrke }} av {{ antall_sjekker }}</span> {{ brikker(under.sjekker) }} {{ ettertid(under.ettertid) }}{% else %}– <span class="merke mangler">{{ under.tekst }}</span>{% endif %}</td>
             <td class="retning">{% if under.styrke is not none %}{{ retningspille(under.retning) }}{% endif %}</td>
           </tr>
@@ -204,7 +202,7 @@
       {#- Story 8.42 (AK5, spørsmål 3 og 5): en dag før første dag med signal. #}
       {% if grensen_fra %}{{ grensen_bakover(grensen_fra) }}{% endif %}
       {% if valg.periode == "velg" %}
-        <p class="periodelinje">Øverst i hver rad står siste børsdag, {{ siste_dag|ukedag }} {{ siste_dag|dato }}. Linja under er {{ valg.dag|ukedag }} {{ valg.dag|dato }}: sluttkursen den dagen, endringen derfra til siste børsdag og signalet som er lagret for dagen.</p>
+        <p class="periodelinje">Øverst i hver rad står siste børsdag, {{ siste_dag|ukedag }} {{ siste_dag|dato }}. Linja under er {{ valg.dag|ukedag }} {{ valg.dag|dato }}: sluttkursen den dagen, endringen derfra til siste børsdag og signalet som er lagret for dagen.{% if samme_endring %} Det er den samme endringen som siste børsdag.{% endif %}</p>
       {% elif periodestart %}
         <p class="periodelinje">Øverst i hver rad står siste børsdag, {{ siste_dag|ukedag }} {{ siste_dag|dato }}. Linja under er {{ periodestart|ukedag }} {{ periodestart|dato }}, den første kursen for {{ periodenavn }}: sluttkursen den dagen, endringen derfra til siste børsdag og signalet som er lagret for dagen.</p>
       {% endif %}
@@ -221,8 +219,9 @@
       <h2 class="aksjetittel">Aksjene</h2>
       <nav class="visvalg" aria-label="Vis">
         {#- Story 8.17b: valget beholder perioden og dagen. #}
-        <a class="visknapp" href="{{ sidesti }}?vis=alle{% for ledd in periodeledd %}&amp;{{ ledd }}{% endfor %}{% if sortering %}&amp;sorter={{ sortering.kolonne }}&amp;orden={{ sortering.orden }}{% endif %}#aksjetoppen"{% if alle %} aria-current="true"{% endif %}>Alle <span class="antall">{{ antall_aksjer }}</span></a>
-        <a class="visknapp" href="{{ sidesti }}{% for ledd in periodeledd %}{% if loop.first %}?{% else %}&amp;{% endif %}{{ ledd }}{% endfor %}{% if sortering %}{% if periodeledd %}&amp;{% else %}?{% endif %}sorter={{ sortering.kolonne }}&amp;orden={{ sortering.orden }}{% endif %}#aksjetoppen"{% if not alle %} aria-current="true"{% endif %}>Min liste <span class="antall">{{ antall_merket }}</span></a>
+        {#- Story 8.44 (AK19, spørsmål 13): lenkene lander på perioden, som pilene i datoene, så siden blir stående. #}
+        <a class="visknapp" href="{{ sidesti }}?vis=alle{% for ledd in periodeledd %}&amp;{{ ledd }}{% endfor %}{% if sortering %}&amp;sorter={{ sortering.kolonne }}&amp;orden={{ sortering.orden }}{% endif %}#{{ periodeanker }}"{% if alle %} aria-current="true"{% endif %}>Alle <span class="antall">{{ antall_aksjer }}</span></a>
+        <a class="visknapp" href="{{ sidesti }}{% for ledd in periodeledd %}{% if loop.first %}?{% else %}&amp;{% endif %}{{ ledd }}{% endfor %}{% if sortering %}{% if periodeledd %}&amp;{% else %}?{% endif %}sorter={{ sortering.kolonne }}&amp;orden={{ sortering.orden }}{% endif %}#{{ periodeanker }}"{% if not alle %} aria-current="true"{% endif %}>Min liste <span class="antall">{{ antall_merket }}</span></a>
       </nav>
     </div>
     {% if not vist_tabell %}
@@ -338,11 +337,12 @@
       <h2 class="aksjetittel">Aksjene</h2>
       <nav class="visvalg" aria-label="Vis">
         {#- Gjennomgangen (BH7, ECH7): med sorteringen, som i Min liste. #}
+        {#- Story 8.44 (AK19, spørsmål 13): lenkene lander på perioden, som pilene i datoene. #}
         {#- Story 8.23 (tillegg 2, B7): «Min liste» filtrerer tabellen her, med
             ?vis=min, og beholder perioden og sorteringen. Knappen «Min liste»
             i stripa går til siden. #}
-        <a class="visknapp" href="{{ sidesti }}{% for ledd in periodeledd %}{% if loop.first %}?{% else %}&amp;{% endif %}{{ ledd }}{% endfor %}{% if sortering %}{% if periodeledd %}&amp;{% else %}?{% endif %}sorter={{ sortering.kolonne }}&amp;orden={{ sortering.orden }}{% endif %}#aksjetoppen"{% if not bare_min %} aria-current="true"{% endif %}>Alle <span class="antall">{{ antall_aksjer }}</span></a>
-        <a class="visknapp" href="{{ sidesti }}?vis=min{% for ledd in periodeledd %}&amp;{{ ledd }}{% endfor %}{% if sortering %}&amp;sorter={{ sortering.kolonne }}&amp;orden={{ sortering.orden }}{% endif %}#aksjetoppen"{% if bare_min %} aria-current="true"{% endif %}>Min liste <span class="antall">{{ antall_merket }}</span></a>
+        <a class="visknapp" href="{{ sidesti }}{% for ledd in periodeledd %}{% if loop.first %}?{% else %}&amp;{% endif %}{{ ledd }}{% endfor %}{% if sortering %}{% if periodeledd %}&amp;{% else %}?{% endif %}sorter={{ sortering.kolonne }}&amp;orden={{ sortering.orden }}{% endif %}#{{ periodeanker }}"{% if not bare_min %} aria-current="true"{% endif %}>Alle <span class="antall">{{ antall_aksjer }}</span></a>
+        <a class="visknapp" href="{{ sidesti }}?vis=min{% for ledd in periodeledd %}&amp;{{ ledd }}{% endfor %}{% if sortering %}&amp;sorter={{ sortering.kolonne }}&amp;orden={{ sortering.orden }}{% endif %}#{{ periodeanker }}"{% if bare_min %} aria-current="true"{% endif %}>Min liste <span class="antall">{{ antall_merket }}</span></a>
       </nav>
     </div>
 
@@ -521,14 +521,14 @@
     {#- Story 2.9b: teksten om søylene står bare når søylene vises. #}
     {% if aktiv != "min_liste" %}
     {#- Story 8.2b, a (U26): hovedindeksen og søylene har hvert sitt vindu. #}
-    {{ hjelpevindu("hjelp-hovedindeks", "Hovedindeksen", [("", ["hovedindeksnavnet", "hovedindeksen"])]) }}
+    {{ hjelpevindu("hjelp-hovedindeks", "Hovedindeksen", [("", ["hovedindeksnavnet"] + (["hovedindeksnavnet_demo"] if eksempeltall else []) + ["hovedindeksen"])]) }}
     {% if hovedindeks and hovedindeks.har_soeyler %}{{ hjelpevindu("hjelp-soeylene", "Søylene", [("", ["soeylene"])]) }}{% endif %}
     {% endif %}
     {#- Story 8.17a: periodevalget over søylene og tabellen. #}
     {% if valg and aktiv != "min_liste" %}{{ hjelpevindu("hjelp-perioden", "Periodene", [("", ["perioden_oversikten", "foerste_knapp"] + (["foerste_knapp_demo"] if eksempeltall else []))]) }}{% endif %}
     {#- Story 8.17b: «Sammenlign med» i Min liste. #}
     {% if valg and aktiv == "min_liste" %}{{ hjelpevindu("hjelp-sammenlign", "Sammenlign siste børsdag med", [("", ["sammenlign_med", "foerste_knapp"] + (["foerste_knapp_demo"] if eksempeltall else []))]) }}{% endif %}
-    {% if egne and aktiv != "min_liste" %}{{ hjelpevindu("hjelp-egne", "Dine egne aksjer", [("", ["dine_egne_aksjer"])]) }}{% endif %}
+    {% if egne and aktiv != "min_liste" %}{{ hjelpevindu("hjelp-egne", "Dine egne aksjer", [("", ["dine_egne_aksjer", "ikke_maalt_egne"])]) }}{% endif %}
     {#- Story 8.26 (tillegg 12): steg 2 og 3 i «Din egen liste». #}
     {% if egne and aktiv == "min_liste" %}{{ hjelpevindu("hjelp-noekkel", "Slik bytter du nøkkel", [("", ["bytt_noekkel", "bytt_noekkel_docker"])]) }}{%- set kallene = [egne.kall.faste ~ " kall: de " ~ egne.kall.faste ~ " aksjene", egne.kall.indeks ~ " kall: hovedindeksen"] + ([egne.kall.egne ~ " kall: " ~ ("din egen aksje" if egne.kall.egne == 1 else "dine egne aksjer")] if egne.kall.egne else []) + [egne.kall.margin ~ " kall: margin"] %}{{ hjelpevindu("hjelp-kallene", "Kallene og de ferdige listene", [("", ["kallene_lista", "ferdige_lister_kort"])], linjer=kallene) }}{#- Story 8.26 (tillegg 14): teksten om kallene og gratiskontoen bak «?» ved «Følg flere aksjer», regnet av kvoten, taket og lista som før. #}{{ hjelpevindu("hjelp-flere", "Følg flere aksjer", [], avsnitt=["Appen kan følge opptil " ~ egne.tak ~ " aksjer. Hver aksje bruker " ~ egne.kall.per_aksje ~ " av de " ~ egne.kall.kvote ~ " kallene i døgnet, og hovedindeksen " ~ egne.kall.indeks ~ ". Med " ~ egne.antall ~ " aksjer etter neste henting er " ~ egne.kall.igjen ~ " kall igjen til et nytt forsøk hvis noe feiler, og med " ~ egne.tak ~ " aksjer er " ~ egne.kall.igjen_med_taket ~ " igjen.", "Hver bruker har sin egen gratiskonto hos EODHD, så lista di påvirker ingen andre."]) }}{% endif %}
     {% if boersdagen %}{{ hjelpevindu("hjelp-boersdagen", "Børsdagen kort fortalt", [("", ["boersdagen_kort_fortalt"])], avsnitt=([demo_for_haand] if eksempeltall else [])) }}{% endif %}

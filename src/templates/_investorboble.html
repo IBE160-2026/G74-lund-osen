@@ -6,9 +6,12 @@
     selskapets side i en ny fane (svaret 24.10 kl. 11:48), og pila er pynt
     med en skjult tekst. Uten adresse står ingen boble. Siden henter
     ingenting fra adressen (AD-2).
-    Story 8.35: i demoen har bare de 15 en investorside (investorsider.py).
-    De tre egne har ingen, så boblen står ikke der, i stedet for en lenke
-    til en side som ikke finnes. -#}
+    Story 8.44 (gruppens svar 11.12 kl. 20:41, AK28): i demoen har alle
+    demoaksjene en investorside (investorsider.py), 16 med tegning og de
+    andre uten, så boblen står for alle demoaksjene. Avgjørelsen i 8.35 om at
+    bare de 15 hadde en side, gjelder ikke lenger. Et symbol utenfor
+    demoaksjene får ingen boble, i stedet for en lenke til en side som ikke
+    finnes. -#}
 {% macro investorboble(symbol, navn, demo, adresse) -%}
 {% if demo %}
   {% if har_demoside(symbol) %}<p class="investorboble"><a href="{{ investorlenke(symbol) }}">Investorsiden til {{ navn }}</a></p>{% endif %}

@@ -512,7 +512,9 @@ class TestStripaOgOppdatert:
         assert 'popovertarget="hjelp-hentet"' in linja
         vinduet = _vinduet(side, "hjelp-hentet")
         avsnitt = re.findall(r"<p[^>]*>(.*?)</p>", vinduet.split("</h2>", 1)[1], flags=re.S)
-        assert len(avsnitt) == 3
+        # Story 8.44 (AK47): «Demoen henter ikke.» er et eget avsnitt, bare i demoen.
+        assert len(avsnitt) == (4 if versjon == "klient" else 3)
+        assert ("Demoen henter ikke." in uten_merker(vinduet)) == (versjon == "klient")
         tekst = uten_merker(vinduet)
         assert "Oppdatert: når kursene sist ble hentet, i norsk tid." in tekst
         assert "Neste henting: tidligst kl. 22 en børsdag." in tekst
@@ -638,7 +640,11 @@ class TestHjelpen:
 
         t = ht.hjelpetekster()
         assert "eller ikke målt" not in t["foelg_en_aksje"].tekst
-        assert t["ikke_maalt_folg"].tekst == "En aksje som ikke er målt ennå, merkes «Utenfor målingen» når den følges."
+        # Story 8.44 (AK46 og AK47): «til omsetningen er målt», som linja på
+        # siden, og navnet på nivået, som filteret.
+        assert t["ikke_maalt_folg"].tekst == (
+            "En aksje i «Ikke målt ennå» merkes «Utenfor målingen» når den følges, til omsetningen er målt."
+        )
         malen = (ROT / "src" / "templates" / "folg.html").read_text(encoding="utf-8")
         assert "så den merkes «Utenfor målingen» når den følges, til omsetningen er målt." in malen
         assert '<span class="ikke-maalt">ikke målt ennå</span>' in malen
@@ -705,7 +711,10 @@ class TestGjennomgangenPr4:
         import valg
 
         monkeypatch.setattr(valg, "GRENSE_MNOK", 40.0)
-        assert "Under 40 MNOK om dagen merkes «Utenfor målingen»." in ht.hjelpetekster()["foelg_en_aksje"].tekst
+        # Story 8.44 (AK47): nivåene fra 8.43 i stedet for «Under 32 MNOK om dagen».
+        assert (
+            "«10–40 MNOK» og «Under 10 MNOK» merkes «Utenfor målingen»." in ht.hjelpetekster()["foelg_en_aksje"].tekst
+        )
 
     @pytest.mark.parametrize("versjon", ["klient", "ekte"])
     def test_signalet_viser_hvor(self, request, versjon):

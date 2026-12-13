@@ -1698,33 +1698,15 @@ class TestStory80c:
 
     # Del c: linja nederst og linja over tabellen.
 
-    def test_under_arbeid_staar_nederst_paa_begge_sidene(self, klient, monkeypatch):
-        """Tillegget 11.10, svar 4. Ville feilet hvis linja manglet paa en side."""
-        import app as app_modul
-
-        monkeypatch.setattr(app_modul, "UNDER_ARBEID", True)
+    def test_ingen_linje_nederst_paa_sidene(self, klient, monkeypatch):
+        """Tillegget 11.10, svar 4, og story 3.3k. Story 8.44 (gruppens svar
+        11.12 kl. 17:58 og 18:12): linja «Versjon 1 er ferdig.» nederst er
+        tatt bort med bunnlinja. Ville feilet hvis den sto på en side."""
         monter(monkeypatch, snapshot({"EQNR": serie([100.0] * 61)}))
         for sti in ("/", "/aksje/EQNR"):
             html = klient.get(sti).data.decode("utf-8")
-            # Story 3.3k (tillegg 1): linja sier at versjon 1 er ferdig, som README-en.
-            # Ville feilet hvis den fortsatt sa at appen er under utvikling.
-            assert '<p class="under-arbeid">Versjon 1 er ferdig.</p>' in html, sti
-            assert "under utvikling" not in html and "ikke ferdig" not in html, sti
-            # Story 8.0d, PR 3: aksjesiden har sjekkort, ikke en tabell.
-            # Gjennomgangen 15.10 (BH18): merket finnes, så testen feiler med
-            # en melding og ikke ValueError hvis grafen mangler.
-            siste = "<table" if sti == "/" else "<figure"
-            assert siste in html, sti
-            assert html.index('class="under-arbeid"') > html.index(siste), sti
-
-    def test_under_arbeid_styres_av_en_innstilling(self, klient, monkeypatch):
-        """Ville feilet hvis linja sto fast i malene og ikke kom fra UNDER_ARBEID."""
-        import app as app_modul
-
-        monkeypatch.setattr(app_modul, "UNDER_ARBEID", False)
-        monter(monkeypatch, snapshot({"EQNR": serie([100.0] * 61)}))
-        for sti in ("/", "/aksje/EQNR"):
-            assert '<p class="under-arbeid">' not in klient.get(sti).data.decode("utf-8"), sti
+            assert "Versjon 1 er ferdig." not in html and 'class="under-arbeid"' not in html, sti
+            assert '<footer class="bunnlinje">' not in html, sti
 
     def test_den_ekte_basen_sier_oslo_boers_over_tabellen(self, klient, monkeypatch):
         """4a gjelder bare demoen. Ville feilet hvis «Eksempeltall» sto over

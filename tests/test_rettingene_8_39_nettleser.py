@@ -109,9 +109,10 @@ def test_merkene_i_steg_15_er_tegnet_som_i_grafen(klient, tmp_path):  # noqa: F8
     femten = _steg_15(klient, tmp_path / "15", "/aksje/BRFE")
     seksten = _steg_15(klient, tmp_path / "16", "/aksje/BRFE", 16)
     assert femten["tittel"] == "Linjene i grafen" and seksten["tittel"] == "Merkene på kurslinja", (femten, seksten)
-    # Spørsmål 21: seks merker for linjene og fem for merkene på kurslinja.
+    # Spørsmål 21: seks merker for linjene. Story 8.44 (AK38, gruppens svar
+    # 12.12 kl. 14:08): seks for merkene på kurslinja, med «Regnet i ettertid».
     assert len(femten["merker"]) == 6 and femten["ulike"] == [], femten
-    assert len(seksten["merker"]) == 5 and seksten["ulike"] == [], seksten
+    assert len(seksten["merker"]) == 6 and seksten["ulike"] == [], seksten
 
 
 PLASSEN_I_STEG_15 = r"""
@@ -164,6 +165,23 @@ def _under_boksen(m, boks, bredde: int, hoeyde: int) -> bool:
     return m[0] >= boks[1] - 0.5 and _innenfor(m, bredde, hoeyde)
 
 
+def _fri_for_boksen(m, boks, bredde: int, hoeyde: int) -> bool:
+    """Story 8.44 (AK38): helt utenfor boksen nede til høyre, og helt i vinduet."""
+    utenfor = m[1] <= boks[0] + 0.5 or m[0] >= boks[1] - 0.5 or m[3] <= boks[2] + 0.5 or m[2] >= boks[3] - 0.5
+    return utenfor and _innenfor(m, bredde, hoeyde)
+
+
+def _boksen_og_synes(boks, bredde: int, hoeyde: int):
+    """Story 8.44 (AK38, gruppens ønske 12.12 kl. 18:21): boksen står øverst
+    bare ved 390 px. Ellers står den nede til høyre som i de andre stegene,
+    og det som skal synes, står utenfor den. Gir testen for det som synes."""
+    if bredde < 640:
+        assert boks[0] <= 16.5, ("boksen øverst", boks)
+        return _under_boksen
+    assert boks[1] >= hoeyde - 16.5 and boks[3] >= bredde - 16.5, ("boksen nede til høyre", boks)
+    return _fri_for_boksen
+
+
 STOERRELSENE_21 = [(390, 844), (1280, 800), (1920, 1080)]
 
 
@@ -174,15 +192,17 @@ def test_linjene_i_grafen_synes_under_boksen(klient, tmp_path, bredde, hoeyde): 
     et navn i forklaringen eller volumfeltet, et grått merke eller ringen ikke
     sto helt under boksen og i vinduet. Ved 390 × 844 sto seks av de sju
     navnene under boksen nederst (tabellen under «Spørsmål 13»), og med alle
-    radene i én boks øverst gikk grafen under vinduet (spørsmål 21)."""
+    radene i én boks øverst gikk grafen under vinduet (spørsmål 21).
+    Story 8.44 (AK38, ønsket 12.12 kl. 18:21): ved 1280 og 1920 står boksen
+    nede til høyre, og grafen, navnene og ringen står utenfor den."""
     r = _plassen(klient, tmp_path, LINJENE, bredde, hoeyde)
     boks = r["boks"]
-    assert boks[0] <= 16.5, ("boksen øverst", r)
-    assert _under_boksen(r["grafen"], boks, bredde, hoeyde), ("grafen", r)
+    synes = _boksen_og_synes(boks, bredde, hoeyde)
+    assert synes(r["grafen"], boks, bredde, hoeyde), ("grafen", r)
     assert len([n for n in r["navn"] if n["tekst"] and n["tekst"] not in "TBI"]) >= 8, r
     for n in r["navn"]:
-        assert _under_boksen(n["m"], boks, bredde, hoeyde), ("navn", n, r)
-    assert r["ring"] and r["ring"][0] >= boks[1] - 0.5, ("ringen", r)
+        assert synes(n["m"], boks, bredde, hoeyde), ("navn", n, r)
+    assert r["ring"] and synes(r["ring"], boks, bredde, hoeyde), ("ringen", r)
     assert r["ring"][2] <= r["grafen"][2] and r["ring"][1] >= r["grafen"][1], ("ringen rundt hele grafen", r)
 
 
@@ -191,20 +211,24 @@ def test_merkene_paa_kurslinja_synes_under_boksen(klient, tmp_path, bredde, hoey
     """Spørsmål 21 (svaret 11.12 kl. 14:25): ville feilet hvis boksen i
     steget om merkene ikke sto øverst, eller hvis kurslinja, en prikk for en
     dag, streken for justeringsdagen eller ringen rundt kurslinja ikke sto
-    helt under boksen og i vinduet."""
+    helt under boksen og i vinduet. Story 8.44 (AK38, ønsket 12.12 kl.
+    18:21): ved 1280 og 1920 står boksen nede til høyre, og kurslinja,
+    merkene og ringen står utenfor den."""
     r = _plassen(klient, tmp_path, MERKENE, bredde, hoeyde)
     boks = r["boks"]
-    assert boks[0] <= 16.5, ("boksen øverst", r)
-    assert _under_boksen(r["kurs"], boks, bredde, hoeyde), ("kurslinja", r)
+    synes = _boksen_og_synes(boks, bredde, hoeyde)
+    assert synes(r["kurs"], boks, bredde, hoeyde), ("kurslinja", r)
     assert r["merker"] and any("justeringsdag" in m["klasse"] for m in r["merker"]), r
     for m in r["merker"]:
-        assert _under_boksen(m["m"], boks, bredde, hoeyde), ("merke", m, r)
-    assert r["ring"] and _under_boksen(r["ring"], boks, bredde, hoeyde), ("ringen", r)
+        assert synes(m["m"], boks, bredde, hoeyde), ("merke", m, r)
+    assert r["ring"] and synes(r["ring"], boks, bredde, hoeyde), ("ringen", r)
     # Ringen er rundt kurslinja, ikke rundt hele grafen.
     assert r["ring"][1] - r["ring"][0] < r["grafen"][1] - r["grafen"][0], ("ringen rundt kurslinja", r)
 
 
-@pytest.mark.parametrize(("adresse", "rader"), [("/aksje/BRFE", 5), ("/aksje/KVST", 4)])
+# Story 8.44 (AK38, gruppens svar 12.12 kl. 14:08): seks og fem rader, med
+# «Regnet i ettertid». KVST har fortsatt én rad mindre, uten justeringsdagen.
+@pytest.mark.parametrize(("adresse", "rader"), [("/aksje/BRFE", 6), ("/aksje/KVST", 5)])
 def test_raden_for_justeringsdagen_bare_med_streken(klient, tmp_path, adresse, rader):  # noqa: F811
     """TH17: ville feilet hvis raden for justeringsdagen sto på en aksje uten
     strek i grafen (KVST), eller manglet på BRFE, som har streken. Raden står

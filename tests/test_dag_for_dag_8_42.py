@@ -30,9 +30,12 @@ LINJA = re.compile(
     r"Signalet regnes fra (\S+)\. Kursene før brukes til snittet\. Lengre historikk krever en betalt konto hos "
     r"EODHD og en børskalender for årene før (\d{4})\. Det er ikke med i denne versjonen\."
 )
+# Story 8.44 (AK33, gruppens svar 11.12 kl. 20:46 på spørsmål 23): grunnen
+# til at dagen er regnet i ettertid.
 ETTERTID = (
-    "Stiplet ramme og «i ettertid»: signalet for dagen ble regnet ut senere fra kursene, ikke samme kveld. "
-    "Slike dager har ingen KI-tekst."
+    "Stiplet ramme og «i ettertid»: appen skrev ingen vurdering den kvelden, fordi kursene ikke ble hentet da "
+    "(før appen begynte å hente, før aksjen kom med i lista, eller en kveld uten henting). Signalet er regnet "
+    "senere fra kursene, med regelen slik den er nå. Slike dager har ingen KI-tekst."
 )
 
 

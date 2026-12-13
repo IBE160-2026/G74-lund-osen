@@ -35,6 +35,10 @@ BREDDENE = pytest.mark.parametrize("bredde", (1280, 390))
 # Konstanten er den stjernen sender til. I index.html står id-en som tekst,
 # så testene under feiler hvis de to ikke lenger er like (gjennomgangen, BL4).
 ANKERET = app_modul.AKSJETOPPEN
+# Story 8.44 (AK19, spørsmål 13): «Alle» og «Min liste» ender på #perioden,
+# som pilene i datoene, så siden blir stående. Sorteringen og stjernen
+# lander fortsatt på ANKERET.
+VISANKERET = "perioden"
 # Delen omvisningens steg «Aksjene dine» peker på, i Min liste.
 DELEN = "aksjene-dine"
 # Luften over ankeret, som de andre ankrene har (stil.css).
@@ -143,8 +147,8 @@ class TestAnkrene:
     @pytest.mark.parametrize("adresse", ("/", "/?vis=min", "/?periode=1-uke&sorter=kurs&orden=stigende"))
     def test_alle_og_min_liste_paa_oversikten_gaar_til_overskriften(self, request, hvilken, adresse):
         """AK1. Ville feilet hvis «Alle» eller «Min liste» over tabellen på
-        oversikten gikk til tabellen (#aksjene) og ikke til delen med
-        overskriften «Aksjene» og knappene, hvis den delen sto etter tabellen,
+        oversikten gikk et annet sted enn til #perioden (story 8.44, AK19),
+        hvis delen med overskriften «Aksjene» og knappene sto etter tabellen,
         eller hvis perioden eller sorteringen falt ut av lenkene."""
         klient = request.getfixturevalue(hvilken)
         _merk_tre(klient)
@@ -154,7 +158,7 @@ class TestAnkrene:
         assert set(knappene) == {"Alle", "Min"}
         for navn, href in knappene.items():
             deler = urlsplit(href)
-            assert deler.fragment == ANKERET, (navn, href)
+            assert deler.fragment == VISANKERET, (navn, href)
             assert deler.path == "/"
             assert ("vis=min" in deler.query) == (navn == "Min")
             if "periode" in adresse:
@@ -227,8 +231,8 @@ class TestAnkrene:
     def test_i_min_liste_staar_knappene_rett_over_tabellen(self, request, hvilken, adresse):
         """AK4. Ville feilet hvis «Alle / Min liste» i Min liste sto ved
         overskriften øverst (div.listetopp) og ikke rett over tabellen, etter
-        periodevalget, hvis lenkene gikk et annet sted enn til knappene, eller
-        hvis perioden falt ut av dem."""
+        periodevalget, hvis lenkene gikk et annet sted enn til #perioden
+        (story 8.44, AK19), eller hvis perioden falt ut av dem."""
         klient = request.getfixturevalue(hvilken)
         _merk_tre(klient)
         side = _side(klient, adresse)
@@ -250,7 +254,7 @@ class TestAnkrene:
         assert urlsplit(knappene["Alle"]).path == "/min-liste" and "vis=alle" in knappene["Alle"]
         assert "vis=" not in knappene["Min"]
         for href in knappene.values():
-            assert urlsplit(href).fragment == ANKERET, href
+            assert urlsplit(href).fragment == VISANKERET, href
             assert ("periode=1-uke" in href) == ("periode" in adresse)
         assert 'id="visvalget"' not in side and "#visvalget" not in side
 
@@ -280,7 +284,7 @@ class TestAnkrene:
         assert len(tomt) == 1 and tomt[0]["tekst"].startswith("Ingen aksjer i Min liste ennå.")
         assert _plass(tre, nav[0]) < _plass(tre, tomt[0])
         knappene = _visknappene(side)
-        assert urlsplit(knappene["Alle"]).fragment == ANKERET
+        assert urlsplit(knappene["Alle"]).fragment == VISANKERET
 
     @pytest.mark.parametrize("adresse", ("/min-liste", "/min-liste?vis=alle", "/min-liste?sorter=kurs&orden=stigende"))
     def test_delen_rundt_knappene_er_lukket_riktig_uten_merkede(self, ekte, adresse):  # noqa: F811
@@ -433,21 +437,10 @@ class TestINettleseren:
             assert max(tittel[1], alle[1]) - 0.5 <= tabellen[0] <= senest, (adresse, r)
         assert tabellen[0] < r["hoeyde"] - 100, (adresse, r)
 
-    @BREDDENE
-    @VERSJONENE
-    @pytest.mark.parametrize("siden", ("/", "/?vis=min", "/min-liste", "/min-liste?vis=alle"))
-    def test_knappene_synes_etter_alle_og_min_liste(self, request, tmp_path, hvilken, bredde, siden):
-        """AK2. Ville feilet hvis overskriften «Aksjene», «Alle» eller «Min
-        liste» sto over eller under kanten av vinduet etter et trykk på «Alle»
-        eller «Min liste», på oversikten eller i Min liste, ved 1280 eller
-        390 px, i demoen eller med basen til den ekte versjonen, eller hvis
-        tabellen ikke sto rett under dem."""
-        klient = request.getfixturevalue(hvilken)
-        _merk_tre(klient)
-        knappene = _visknappene(_side(klient, siden))
-        # Knappen som ikke er valgt, er den man trykker på for å bytte.
-        til = knappene["Min"] if siden in ("/", "/min-liste?vis=alle") else knappene["Alle"]
-        self._ved_tabellen(_hopp(klient, tmp_path, bredde, til, VED_TABELLEN), til)
+    # Story 8.44 (AK19, spørsmål 13): testen for at overskriften og knappene
+    # står i vinduet etter «Alle» og «Min liste» (AK2) er tatt bort. Lenkene
+    # ender nå på #perioden, og siden blir stående som etter en pil i datoene,
+    # testet i test_funnene_8_44_nettleser.py::test_alle_og_min_liste_lar_siden_staa.
 
     @BREDDENE
     @VERSJONENE

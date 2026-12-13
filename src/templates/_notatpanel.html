@@ -47,6 +47,8 @@
     <button type="submit">Lagre notatet</button>
     {% if not a.har_stjerne %}<button type="submit" name="foelg" value="1">Lagre og følg med</button>{% endif %}
   </div>
+  {#- Story 8.44 (AK7): linja står bare der knappen står. #}
+  {% if not a.har_stjerne %}<p class="notatgrense foelg-linje">“Lagre og følg med” lagrer notatet og legger aksjen i Min liste ★.</p>{% endif %}
 </form>
 {% endif %}
 {% elif panel_valget %}
@@ -66,6 +68,7 @@
     <button type="submit">Lagre notatet</button>
     <button type="submit" name="foelg" value="1">Lagre og følg med</button>
   </div>
+  <p class="notatgrense foelg-linje">“Lagre og følg med” lagrer notatet og legger aksjen i Min liste ★.</p>
 </form>
 {% elif panel_valget is not none %}
 <p class="uten">Ingen aksje i lista har kurser ennå, så et notat kan ikke skrives.</p>

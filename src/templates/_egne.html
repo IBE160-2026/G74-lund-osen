@@ -65,6 +65,9 @@
       (BH1): titlene i stegkortene er h3, så nivåene går h2, h3, h4. #}
   <h2 id="egen-liste-tittel">Din egen liste: kom i gang</h2>
   <p>Appen kjører på din egen maskin, så det finnes ingen innlogging hos oss. Du trenger bare din egen gratiskonto hos EODHD. Da velger du selv hvilke aksjer du følger.</p>
+  {#- Story 8.44 (AK45, gruppens svar 12.12 kl. 18:03): i demoen står linja
+      over kortene, ikke nederst i kort 2, i samme stil som før. #}
+  {% if eksempeltall %}<p class="demonoekkel"><span class="noekkelstatus virker"><span class="hake" aria-hidden="true">✓</span> Slik kommer du i gang i den ekte versjonen. Demoen trenger ingen nøkkel.</span></p>{% endif %}
   {#- Story 8.22 (utdraget §2): de tre stegene som kort. Steg 2 er en
       forklaring, ikke et felt: webserveren rører aldri nøkkelen (AD-10, svaret
       08.11 kl. 12:39).
@@ -91,11 +94,12 @@
       <p>Nøkkelen står på kontosiden hos EODHD. Startskriptet til den ekte versjonen spør etter den første gang, og den lagres bare på denne maskinen.</p>
       {#- Tillegg 4 til 8.22: statusen regnet av siste henting, uten kall og
           uten å lese .env. Story 8.26: én linje med ✓, i samme stil i demoen. #}
+      {%- if not eksempeltall %}
       <p class="handling">
-      {%- if eksempeltall %}<span class="noekkelstatus virker"><span class="hake" aria-hidden="true">✓</span> Demoen trenger ingen nøkkel.</span>
-      {%- elif egne.henting %}<span class="noekkelstatus virker"><span class="hake" aria-hidden="true">✓</span> Nøkkelen virket ved siste henting {{ egne.henting.dag|dato }}, som brukte minst {{ egne.henting.serier }} av {{ egne.kall.kvote }} kall.</span>
+      {%- if egne.henting %}<span class="noekkelstatus virker"><span class="hake" aria-hidden="true">✓</span> Nøkkelen virket ved siste henting {{ egne.henting.dag|dato }}, som brukte minst {{ egne.henting.serier }} av {{ egne.kall.kvote }} kall.</span>
       {%- else %}<span class="noekkelstatus">Ingen henting har lagret kurser ennå. Startes den ekte versjonen med startskriptet, spør det etter nøkkelen første gang, og hentingen går med en gang. Har den feilet, kan nøkkelen være feil: se «Slik bytter du nøkkel»{% if vis_hjelp is not defined or vis_hjelp %} bak «?»{% endif %}.</span>{% endif -%}
       </p>
+      {%- endif %}
       {#- Gjennomgangen av tillegg 12 (ECH1, BH2): med «Vis hjelp» av står det
           som ellers står bak «?», i kortet. #}
       {% if vis_hjelp is defined and not vis_hjelp %}<p class="uten-hjelp"><strong>Slik bytter du nøkkel:</strong> {{ hjelp.tekst("bytt_noekkel").tekst }} {{ hjelp.tekst("bytt_noekkel_docker").tekst }}</p>{% endif %}

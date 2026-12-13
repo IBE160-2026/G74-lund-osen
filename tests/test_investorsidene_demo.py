@@ -128,10 +128,18 @@ def _hoved(html: str) -> str:
     return html.split("<main>", 1)[1].split("</main>", 1)[0]
 
 
-# --- A og B: siden for hvert av de 15, og ruta ----------------------------
+# Story 8.44 (gruppens svar 11.12 kl. 20:41, AK28): alle demoaksjene har en
+# side. Sidene med tegning er de 15 og Vikvåg Forbruk; testene for
+# tegningen, boblen og skriften gjelder dem. Sidene uten tegning prøves i
+# test_funnene_8_44_demo.py.
+ALLE = list(investorsider.demoaksjene().values())
+MED_TEGNING = [a for a in ALLE if a.symbol in investorsider._bobler()]
 
 
-@pytest.mark.parametrize("aksje", demo.DEMOUNIVERS, ids=lambda a: a.symbol)
+# --- A og B: siden for hvert selskap med tegning, og ruta ------------------
+
+
+@pytest.mark.parametrize("aksje", MED_TEGNING, ids=lambda a: a.symbol)
 def test_hvert_av_de_15_har_sin_side_i_demoen(demoklient, aksje):  # noqa: F811
     """Del A. Ville feilet hvis en av de 15 manglet en side, lenken tilbake
     manglet eller gikk til en annen aksje, navnet sto med små bokstaver i
@@ -142,8 +150,14 @@ def test_hvert_av_de_15_har_sin_side_i_demoen(demoklient, aksje):  # noqa: F811
     assert svar.status_code == 200, aksje.symbol
     html = svar.get_data(as_text=True)
     side = _les(html)
-    assert side.attr["tilbake"]["href"] == f"/aksje/{aksje.symbol}"
-    assert _ren(side.tekst["tilbake"]) == f"Tilbake til {aksje.navn}"
+    # Story 8.44 (AK29): Vikvåg Forbruk har ingen aksjeside i demoen før den
+    # følges, så lenken øverst går til «Følg en aksje».
+    if aksje.symbol in {a.symbol for a in demo.DEMOLISTA}:
+        assert side.attr["tilbake"]["href"] == f"/aksje/{aksje.symbol}"
+        assert _ren(side.tekst["tilbake"]) == f"Tilbake til {aksje.navn}"
+    else:
+        assert side.attr["tilbake"]["href"] == "/folg"
+        assert _ren(side.tekst["tilbake"]) == "Tilbake til Følg en aksje"
     assert _ren(side.h1) == aksje.navn and aksje.navn[0].isupper()
     assert side.attr["img"]["src"] == f"/static/investorsider/{aksje.symbol.lower()}.svg"
     desc = re.search(
@@ -159,7 +173,7 @@ def test_hvert_av_de_15_har_sin_side_i_demoen(demoklient, aksje):  # noqa: F811
 def test_ruta_svarer_404_i_den_ekte_versjonen(klient, ekte_base):  # noqa: F811
     """Del B, spørsmål 1. Ville feilet hvis ruta svarte 200 i den ekte
     versjonen, for et demoselskap eller en ekte aksje."""
-    for symbol in [a.symbol for a in demo.DEMOUNIVERS] + [a.symbol for a in AKSJEUNIVERS]:
+    for symbol in [a.symbol for a in ALLE] + [a.symbol for a in AKSJEUNIVERS]:
         assert klient.get(f"/investorside/{symbol}").status_code == 404, symbol
 
 
@@ -174,8 +188,9 @@ def test_en_ukjent_ticker_gir_ingen_side(demoklient):  # noqa: F811
 
 def test_ingen_kurs_prosent_eller_kjoep_og_salg(demoklient):  # noqa: F811
     """NFR-06. Ville feilet hvis siden for et selskap viste en kurs, en
-    prosent, et signal eller et ord om kjøp eller salg."""
-    for aksje in demo.DEMOUNIVERS:
+    prosent, et signal eller et ord om kjøp eller salg. Story 8.44: alle
+    demoaksjene."""
+    for aksje in ALLE:
         hoved = _hoved(demoklient.get(f"/investorside/{aksje.symbol}").get_data(as_text=True))
         tekst = _ren(re.sub(r"<[^>]+>", " ", hoved)).lower()
         # Slagordet til JGRD er «Laster … 99 % grønt.», godkjent 24.10.
@@ -190,7 +205,8 @@ def test_skriften_er_den_i_lesmeg():
     """Del B. Ville feilet hvis skriften, vekten, kursiv, store bokstaver,
     sperringen eller kapitélene for et selskap var en annen enn i tabellen i
     LESMEG.md, eller hvis et selskap manglet."""
-    tabell = (GODKJENT / "LESMEG.md").read_text(encoding="utf-8").split("## De 15", 1)[1]
+    # Story 8.44: tabellene «Sidene med tegning» og «Sidene uten tegning».
+    tabell = (GODKJENT / "LESMEG.md").read_text(encoding="utf-8").split("## Sidene med tegning", 1)[1]
     fra_lesmeg = {}
     for rad in re.findall(r"^\| ([A-Z]{4}) \| [^|]+ \| [^|]+ \| ([^|]+) \|", tabell, re.M):
         symbol, skrift = rad[0], rad[1].strip()
@@ -206,7 +222,7 @@ def test_skriften_er_den_i_lesmeg():
             kapiteler="kapitéler" in rest,
         )
     assert fra_lesmeg == SKRIFTER
-    assert set(SKRIFTER) == {a.symbol for a in demo.DEMOUNIVERS}
+    assert set(SKRIFTER) == {a.symbol for a in ALLE}
 
 
 # --- C: boblen og halen ------------------------------------------------------
@@ -217,7 +233,7 @@ def test_slagordet_er_vanlig_tekst_og_halen_pynt(demoklient):  # noqa: F811
     SVG eller i alt, var et annet enn i bobler.json, halen ikke var skjult
     for skjermleseren, eller plassen ikke kom fra bobler.json."""
     bobler = investorsider._bobler()
-    for aksje in demo.DEMOUNIVERS:
+    for aksje in MED_TEGNING:
         html = demoklient.get(f"/investorside/{aksje.symbol}").get_data(as_text=True)
         side = _les(html)
         b = bobler[aksje.symbol]
@@ -266,7 +282,7 @@ I_NETTLESER = pytest.mark.skipif(NETTLESER is None and not os.environ.get("CI"),
 
 
 @I_NETTLESER
-@pytest.mark.parametrize("aksje", demo.DEMOUNIVERS, ids=lambda a: a.symbol)
+@pytest.mark.parametrize("aksje", MED_TEGNING, ids=lambda a: a.symbol)
 def test_boblen_ved_1280_px(demoklient, tmp_path, aksje):  # noqa: F811
     """Del C, målt i nettleseren som tests/test_kursgrafen_smal.py. Ville
     feilet hvis boblen dekket overskriften, lenken tilbake, KI-merket eller
@@ -304,7 +320,7 @@ _PLASSEN = [136, 409]
 
 @I_NETTLESER
 @pytest.mark.parametrize("bredde", (390, 320))
-@pytest.mark.parametrize("aksje", demo.DEMOUNIVERS, ids=lambda a: a.symbol)
+@pytest.mark.parametrize("aksje", MED_TEGNING, ids=lambda a: a.symbol)
 def test_smal_skjerm_uten_vannrett_rulling(demoklient, tmp_path, aksje, bredde):  # noqa: F811
     """Del F. Ville feilet hvis en av de 15 sidene rullet vannrett ved 390
     eller 320 px, tegningen ikke var i full bredde, boblen sto over
@@ -411,11 +427,12 @@ def test_hvert_snitt_i_lesmeg_finnes_i_appen():
 def test_kopiene_er_byte_for_byte_de_godkjente():
     """Del G og spørsmål 2. Ville feilet hvis en kopi i src/static/investorsider/
     var endret i forhold til den godkjente fila i docs/bilder/investorsider/,
-    eller en av de 15 manglet. Da viser appen noe gruppen ikke har godkjent."""
+    eller en av de 15 manglet. Da viser appen noe gruppen ikke har godkjent.
+    Story 8.44: og Vikvåg Forbruk, med tegning fra 8.44."""
     godkjente = {p.name: p for p in (GODKJENT / "svg").glob("*.svg")} | {"bobler.json": GODKJENT / "bobler.json"}
     kopier = {p.name: p for p in KOPIENE.iterdir()}
-    assert set(kopier) == set(godkjente) and len(godkjente) == 16
-    assert {f"{a.symbol.lower()}.svg" for a in demo.DEMOUNIVERS} | {"bobler.json"} == set(kopier)
+    assert set(kopier) == set(godkjente) and len(godkjente) == 17
+    assert {f"{a.symbol.lower()}.svg" for a in MED_TEGNING} | {"bobler.json"} == set(kopier)
     for navn, fil in godkjente.items():
         lf = lambda p: p.read_bytes().replace(b"\r\n", b"\n")  # noqa: E731
         assert hashlib.sha256(lf(kopier[navn])).hexdigest() == hashlib.sha256(lf(fil)).hexdigest(), navn

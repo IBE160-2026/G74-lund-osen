@@ -74,12 +74,13 @@ class TestLinjaUnder:
         uke = _side(klient, "/min-liste?vis=alle&periode=1-uke")
         tekst, _ = _under(uke, "EQNR")
         assert tekst.startswith(
-            "Equinor, sammenlignet med fredag 02.10 80,00 +37,50 % til siste børsdag – ikke vurdert"
+            # Snudd i story 8.44 (AK15): «02.10 → 09.10: …», med «til» for skjermleseren.
+            "Equinor, sammenlignet med fredag 02.10 80,00 02.10 → til 09.10: +37,50 % – ikke vurdert"
         ), tekst
         assert "+11,11 %" in _rad(uke, "EQNR")[1]
         mnd = _side(klient, "/min-liste?vis=alle&periode=1-mnd")
         tekst, _ = _under(mnd, "EQNR")
-        assert tekst.startswith("Equinor, sammenlignet med onsdag 09.09 50,00 +120,00 % til siste børsdag"), tekst
+        assert tekst.startswith("Equinor, sammenlignet med onsdag 09.09 50,00 09.09 → til 09.10: +120,00 %"), tekst
 
     def test_en_kortere_serie(self, klient):
         """AKRBP begynner mandag 05.10, etter startdagen for 1 uke, så linja
@@ -87,7 +88,10 @@ class TestLinjaUnder:
         sa startdagen, eller var «–» fordi serien mangler den."""
         _basen()
         tekst, _ = _under(_side(klient, "/min-liste?vis=alle&periode=1-uke"), "AKRBP")
-        assert f"sammenlignet med mandag {MANDAG_05_10:%d.%m} 200,00 +5,00 %" in tekst, tekst
+        # Snudd i story 8.44 (AK15): «05.10 → 09.10: …», med «til» for skjermleseren.
+        assert (
+            f"sammenlignet med mandag {MANDAG_05_10:%d.%m} 200,00 {MANDAG_05_10:%d.%m} → til 09.10: +5,00 %" in tekst
+        ), tekst
 
     def test_signalet_er_det_som_er_lagret_for_dagen(self, klient):
         """AD-7: linja under har vurderingen som er lagret for dagen, aldri
@@ -102,7 +106,7 @@ class TestLinjaUnder:
         dag = _side(klient, "/min-liste?vis=alle&periode=velg&dag=2026-10-07")
         eqnr, eqnr_html = _under(dag, "EQNR")
         assert eqnr.startswith(
-            "Equinor, sammenlignet med onsdag 07.10 105,00 +10,00 % til siste børsdag 2 av 3 T +1 B +1 I 0"
+            "Equinor, sammenlignet med onsdag 07.10 105,00 07.10 → til 09.10: +10,00 % 2 av 3 T +1 B +1 I 0"
         ), eqnr
         dnb, dnb_html = _under(dag, "DNB")
         assert "3 av 3" in dnb
@@ -201,8 +205,9 @@ class TestAdressen:
         assert '<a href="/min-liste?vis=alle&amp;periode=1-mnd#perioden">1 mnd</a>' in html
         assert '<a href="/min-liste?vis=alle&amp;periode=1-uke#perioden" aria-current="true">1 uke</a>' in html
         assert '<input type="hidden" name="vis" value="alle">' in html
-        assert 'href="/min-liste?vis=alle&amp;periode=1-uke&amp;sorter=kurs&amp;orden=synkende#aksjetoppen"' in html
-        assert 'href="/min-liste?periode=1-uke&amp;sorter=kurs&amp;orden=synkende#aksjetoppen"' in html
+        # Story 8.44 (AK19): «Alle» og «Min liste» ender på #perioden.
+        assert 'href="/min-liste?vis=alle&amp;periode=1-uke&amp;sorter=kurs&amp;orden=synkende#perioden"' in html
+        assert 'href="/min-liste?periode=1-uke&amp;sorter=kurs&amp;orden=synkende#perioden"' in html
         assert 'name="tilbake" value="/min-liste?vis=alle&amp;periode=1-uke&amp;sorter=kurs&amp;orden=synkende"' in html
         assert "periode=1-uke&amp;sorter=endring" in html
         dag = _side(klient, "/min-liste?vis=alle&periode=velg&dag=2026-10-07")
@@ -309,7 +314,8 @@ class TestTilgjengelig:
             encoding="utf-8"
         )
         assert '<span class="skjult">Equinor, sammenlignet med </span>onsdag 07.10' in html
-        assert '<span class="skjult"> til siste børsdag</span>' in html
+        # Snudd i story 8.44 (AK15): pila er skjult for skjermleseren, som leser «til».
+        assert '07.10<span aria-hidden="true"> → </span><span class="skjult"> til </span>09.10: ' in html
         assert "Linja under er onsdag 07.10" in _synlig(html)
 
     @pytest.mark.parametrize(
@@ -379,7 +385,8 @@ class TestGjennomgangen:
         dag ble brukt som slutt."""
         TestEgenDag._basen_med_en_eldre_dag()
         tekst, _ = _under(_side(klient, "/min-liste?vis=alle&periode=1-uke"), "KOG")
-        assert "fredag 02.10 50,00 0,00 %" in tekst, tekst
+        # Story 8.44 (AK15): pila går til radens egen dag, 08.10.
+        assert "fredag 02.10 50,00 02.10 → til 08.10: 0,00 %" in tekst, tekst
 
     def test_fargen_i_linja_under(self, klient):
         """VG4: endringen i linja under har fargen etter tallet. Ville

@@ -201,7 +201,9 @@ class TestHjelpen:
         tekst = hjelpetekster()["neste_henting"].tekst
         # Story 8.38 (AK55, tillegget kl. 21:10).
         assert f"tidligst kl. {TIDSGRENSE.hour} en børsdag" in tekst  # kl. 22, uten minutter
-        assert "Kursene hentes bare hvis appen eller kveldsjobben kjører." in tekst and "Demoen henter ikke" in tekst
+        assert "Kursene hentes bare hvis appen eller kveldsjobben kjører." in tekst
+        # Story 8.44 (AK47): «Demoen henter ikke.» er en egen tekst, bare i demoen.
+        assert hjelpetekster()["neste_henting_demo"].tekst == "Demoen henter ikke."
         hjelp = (ROT / "docs" / "hjelp.md").read_text(encoding="utf-8")
         assert "Det sier ikke at en henting kommer" in hjelp and "Demoen henter ikke og viser det ikke." in hjelp
 

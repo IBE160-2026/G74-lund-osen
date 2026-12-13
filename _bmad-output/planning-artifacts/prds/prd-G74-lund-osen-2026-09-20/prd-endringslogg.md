@@ -2,7 +2,7 @@
 title: "Endringslogg for PRD-en"
 status: aktiv
 created: 2026-11-12
-updated: 2026-12-12T13:00
+updated: 2026-12-12T19:21
 ---
 
 # Endringslogg for PRD-en
@@ -1996,3 +1996,15 @@ Linjene fra 8.26 (FR-108) og 3.7 (§4.6, FR-608) kom inn med main 13.11 og står
 *Lagt til 2026-12-12 (story 8.43, spørsmål 13, gruppens svar 11.12 kl. 12:15; videre arbeid):* ingen måling av signalet for aksjer under 32 MNOK før innleveringen. En måling som §7.4 i `malinger.md` for de to nedre nivåene ville vise hvordan sjekkene oppfører seg der, ikke om signalet treffer. Anslaget i `spec-8-43-tre-nivaaer.md` («Hva en måling ville kreve») er 30 kall for 15 aksjer i hvert nivå, og 3–5 timer. Ingen krav er endret.
 
 *Endret 2026-12-12 (FR-415, story 8.43, gjennomgangen 12.12, L5):* ny konsekvens: nivået regnes av det uavrundede tallet, så en aksje som vises som «ca. 10,0 MNOK», kan stå i under 10 MNOK, som merket «Utenfor målingen» (spørsmål 9 i spesifikasjonen for 8.43). Kravet er ellers uendret.
+
+*Endret 2026-12-12 (FR-607, story 8.44, AK9 og AK10, gruppens svar 11.12 kl. 18:12 og 18:40 på spørsmål 10):* når dagen har en rad i KI-loggen, men teksten ikke vises, sier «Børsdagen kort fortalt» hvorfor, med én setning per grunn: modellen ga ingen tekst, teksten sa mer enn grunnlaget, grunnlaget er endret etter at teksten ble laget, eller teksten ble stoppet fordi den kunne leses som et råd. Ingen av setningene lover en ny tekst (FR-604). Uten rad, ved en rad som ikke gjelder dagen og ved en feil ved lesingen står setningene som før. Ny konsekvens: grunnen vises bare der appen kjenner den fra raden.
+
+*Endret 2026-12-12 (FR-208, story 8.44, AK4–AK6, beskjeden 11.12 kl. 18:10 og gruppens svar kl. 18:40 på spørsmål 4):* en linje i notatkortet kan slettes for seg med «Slett linja», på aksjesiden, i Min liste og i panelet. Det første notatet og linjene kan fortsatt ikke endres. Etter «Slett linja» står siden ved kortet med kvitteringen «Linja fra ‹ukedag dato› er slettet.» og «Angre», som setter linja tilbake med samme dag, tekst og tidspunkt. Linja holdes i minnet til webserveren, så etter en omstart står kvitteringen uten «Angre». Webserveren skriver fortsatt bare `notatlinje`, uten en ny migrering. Endrer setningen «en linje kan ikke slettes for seg» i FR-208.
+
+*Endret 2026-12-12 (FR-208, story 8.44, AK7, beskjeden 11.12 kl. 18:10):* rett under knappene for notatet står «“Lagre og følg med” lagrer notatet og legger aksjen i Min liste ★.», på aksjesiden og i panelet, bare der knappen «Lagre og følg med» står, altså når aksjen ikke er i Min liste. Kravet er ellers uendret.
+
+*Endret 2026-12-12 (FR-109, story 8.44, AK44, gruppens svar 12.12 kl. 17:55):* omvisningen starter av seg selv de tre første gangene oversikten åpnes uten valg, ikke bare første gang, til brukeren trykker «Lukk» eller Esc eller kommer til siste steg. Gangene telles hver for seg i demoen og i den ekte versjonen og huskes i nettleseren. Knappen «Omvisning» virker som før. Endrer «Første gang» og konsekvensen «Omvisningen starter av seg selv bare første gang» i FR-109.
+
+*Endret 2026-12-12 (FR-112, story 8.44, AK45, gruppens svar 12.12 kl. 18:03):* i demoen står «✓ Slik kommer du i gang i den ekte versjonen. Demoen trenger ingen nøkkel.» over de tre stegene, og ikke nederst i steg 2. Den ekte versjonen er som før. Endrer setningen «I demoen sier steget at demoen ikke trenger noen nøkkel.» i FR-112.
+
+*Endret 2026-12-12 (FR-203, story 8.44, AK28, gruppens svar 11.12 kl. 20:41, rådet anbefalte det):* ny konsekvens: i demoen har alle demoaksjene en investorside i appen, de 15 og Vikvåg Forbruk med en tegning laget av KI, de andre med en enkel side uten tegning. Avgjørelsen i 8.35 om at bare de 15 har en side, gjelder ikke lenger. Demoaksjene er 27, 16 med tegning og 11 uten (gruppens svar 12.12 kl. 17:40).

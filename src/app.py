@@ -25,11 +25,12 @@ stier. Bare de to rutene roerer basen.
 import hashlib
 import os
 import re
+import secrets
 import sqlite3
 import sys
 import threading
 import unicodedata
-from collections import Counter
+from collections import Counter, OrderedDict
 from collections.abc import Callable
 from dataclasses import dataclass, replace
 from datetime import date, datetime, timedelta, timezone
@@ -170,7 +171,7 @@ from markedsoversikt import (
 )
 from migrering import MigrasjonsFeil
 from minliste import UkjentAksje
-from notater import MAKS_TEGN, HarKort, LikTekst, UgyldigNotat
+from notater import MAKS_TEGN, HarKort, LikTekst, Notatlinje, UgyldigNotat
 from omvisning import SLIK_LESER, Eksempel, brikke, eksempel_fra, grafmerke, hopp, omvisningen
 from oversiktsdata import Oversiktsleser
 from perioder import (
@@ -349,8 +350,9 @@ app.jinja_env.globals["demo_for_haand"] = DEMO_FOR_HAAND
 app.jinja_env.globals["foerste_aar"] = lambda: boersdag.FOERSTE_AAR
 # Story 8.42 (AK1): de fire retningene i forklaringen over kalenderen.
 app.jinja_env.globals["retningene"] = tuple(RETNINGSVISNING.values())
-# Story 8.35: i demoen har bare de 15 en side i investorsider.py, så boblen
-# på aksjesiden står bare for dem (_investorboble.html).
+# Story 8.35: i demoen hadde bare de 15 en side i investorsider.py. Story
+# 8.44 (gruppens svar 11.12 kl. 20:41): alle demoaksjene har en, så boblen på
+# aksjesiden står for alle (_investorboble.html).
 app.jinja_env.globals["har_demoside"] = lambda symbol: demoside(symbol) is not None
 # Story 8.35: merket på en eksempeltekst skrevet for hånd i demoen.
 app.jinja_env.globals["merke_for_haand"] = MERKE_FOR_HAAND
@@ -486,6 +488,9 @@ _RUTER_MED_BASE = {
     "skriv_notat_valgt",
     # Story 8.37b: «Legg til» i notatkortet.
     "legg_til_linje",
+    # Story 8.44 (AK4, AK5): «Slett linja» og «Angre».
+    "slett_linje",
+    "angre_linje",
 }
 
 # Story 8.3: ruta som skriver merkingen. Bare den aapner en demobase for
@@ -504,6 +509,10 @@ _SKRIVERE |= {"skriv_notat_valgt"}
 # tabellen notatlinje fra 0017, og «Lagre og følg med» også stjernen i
 # min_liste, i samme transaksjon som notatet.
 _SKRIVERE |= {"legg_til_linje"}
+# Story 8.44 (AK6, beskjeden 11.12 kl. 18:10 og svaret kl. 18:40 på spørsmål
+# 4): «Slett linja» og «Angre» skriver bare tabellen notatlinje fra 0017, uten
+# en ny migrering.
+_SKRIVERE |= {"slett_linje", "angre_linje"}
 
 
 def _basefeil(feil: BaseException) -> str:
@@ -591,13 +600,8 @@ EKTE_VERSJONEN_URL = "https://github.com/IBE160-2026/G74-lund-osen#den-ekte-vers
 # Appen viser ikke filene i docs/, saa lenken gaar til GitHub, som over.
 KI_TEKSTEN_URL = "https://github.com/IBE160-2026/G74-lund-osen/blob/main/docs/installasjon.md#ki-teksten"
 
-# Story 8.0c (tillegget 11.10, svar 4): linja nederst paa alle sidene. Én
-# innstilling avgjoer den, og docs/innlevering.md §5 sier at den avgjoeres
-# ved innleveringen.
-# Story 3.3k (tillegg 1, gruppens svar 12.11 kl. 16:23 og forslaget i spoersmaal 1):
-# linja sier at versjon 1 er ferdig, som README-en etter 8.26. Navnene staar.
-UNDER_ARBEID = True
-UNDER_ARBEID_TEKST = "Versjon 1 er ferdig."
+# Story 8.44 (gruppens svar 11.12 kl. 17:58 og 18:12): linja nederst paa
+# sidene, som sa «Versjon 1 er ferdig.» fra 3.3k, er tatt bort med bunnlinja.
 
 
 @app.context_processor
@@ -674,7 +678,6 @@ def _eksempeltall():
         "signal_trenger": nodvendige_dager(STANDARD),
         "ekte_versjonen_url": EKTE_VERSJONEN_URL,
         "ki_teksten_url": KI_TEKSTEN_URL,
-        "under_arbeid": UNDER_ARBEID_TEKST if UNDER_ARBEID else None,
     }
 
 
@@ -782,7 +785,9 @@ def _omvisningen():
         har_stjerne=bool(g.get("omvisning_har_stjerne")),
         ki_tjeneste=g.get("omvisning_ki_tjeneste", ""),
     )
-    ut = {"steg": steg, "hopp": None, "aksjen": "", "side": side}
+    # Story 8.44 (AK44): skriptet teller gangene omvisningen åpner seg selv
+    # hver for seg i demoen og den ekte versjonen.
+    ut = {"steg": steg, "hopp": None, "aksjen": "", "side": side, "versjon": "demo" if demo else "ekte"}
     if side == "oversikt" and g.get("omvisning_paa_oversikten"):
         # Gjennomgangen av PR 1 (ECH12): investorsiden regnes av aksjen
         # omvisningen går til, også når den er uten vurdering. (BL11): adressen
@@ -932,6 +937,18 @@ def _basen_feilet_under_lesingen(feil):
     return _basen_kan_ikke_aapnes()
 
 
+def _er_forrige_boersdag(dag: date | None, siste: date | None) -> bool:
+    """Om dag er børsdagen før siste etter kalenderen (story 8.44, AK15,
+    spørsmål 14), også når en aksje mangler kurs den dagen. Usann utenfor
+    kalenderen."""
+    if dag is None or siste is None:
+        return False
+    try:
+        return boersdag.forrige_boersdag(siste) == dag
+    except boersdag.UtenforKalenderen:
+        return False
+
+
 def _hovedindeks(
     kurslager: Kursleser,
     poster: list,
@@ -953,7 +970,8 @@ def _hovedindeks(
     nettkall (AD-10).
 
     Story 2.9b: soeylene faar de samme seriene, og tre_av_tre er symbolene
-    med 3 av 3 paa siste boersdag, fra radene i tabellen.
+    med 3 av 3 den dagen tabellen viser, fra radene i tabellen (story 8.44,
+    AK13: ogsaa med «Vis dagen»).
 
     Story 8.17a: soeylene og linja foelger perioden og dagen i valg, og
     seriene som alt er lest for tabellen, brukes paa nytt. slutt er
@@ -1140,12 +1158,9 @@ def boersometer():
         start = startdag(valg.periode, siste)
         periodestart = foerste_kursdag(serier.values(), start, siste) or start
     rader = bygg_oversikt(poster, i_dag, STANDARD)
-    # Gjennomgangen (VG1): gult foelger 3 av 3 paa siste boersdag, ogsaa naar
-    # siden viser en annen dag (designregler §3).
-    # Gjennomgangen 23.10 (ECH1): bare en rad fra sidens siste boersdag,
-    # saa en aksje der hentingen feilet den dagen, ikke faar gult fra
-    # en eldre dag.
-    siste_styrke = {rad.aksje.symbol: rad.styrke for rad in rader if rad.dato == siste}
+    # Story 8.44 (AK12): rammen foelger dagen siden viser, ogsaa en annen dag
+    # enn siste boersdag (designregler §3). Regelen fra VG1, gult fra siste
+    # boersdag, er tatt bort.
     ruter = [
         bygg_rute(
             post.aksje,
@@ -1155,8 +1170,6 @@ def boersometer():
             i_dag,
             # Gjennomgangen 24.10 (ECH2, BH10): samme Parametre som oversikten.
             p=STANDARD,
-            siste_styrke=siste_styrke.get(post.aksje.symbol),
-            er_siste=dagen == siste,
         )
         for post in poster
     ]
@@ -1387,7 +1400,6 @@ def _tabellsiden(aktiv: str):
                     valg.dag,
                     oversiktsleser.vurdering(post.aksje.symbol, valg.dag),
                     i_dag,
-                    post.aksje.symbol in tre_av_tre,
                 )
                 for post in poster_dagen
                 if post.nyeste is not None
@@ -1399,11 +1411,16 @@ def _tabellsiden(aktiv: str):
     skilte_seg_ut, oevrige = del_i_to(rader if annen_dag else vist)
     # Story 8.26 (gruppens svar 11.11 kl. 22:04, tillegg 17): med «Vis dagen»
     # sier overskriften og linja om 3 av 3 dagen tabellen viser, ikke siste
-    # børsdag. Radene for en annen dag merker ikke 2 av 3 (8.17a), så de som
-    # skilte seg ut den dagen, regnes av styrken mot terskelen.
+    # børsdag. Story 8.44 (AK13): radene for en annen dag merkes etter
+    # signalet den dagen, så de som skilte seg ut, er skiller_seg_ut.
     dagens_rader = vist if annen_dag else rader
     if annen_dag:
-        skilte_seg_ut = [rad for rad in vist if rad.styrke is not None and rad.styrke >= STANDARD.terskel]
+        skilte_seg_ut = [rad for rad in vist if rad.skiller_seg_ut]
+    # Story 8.44 (AK13, spørsmål 11, som foreslått): det gule bransjesymbolet
+    # over søylene følger dagen tabellen viser, også med «Vis dagen».
+    gule_symboler = (
+        frozenset(rad.aksje.symbol for rad in vist if rad.styrke == ANTALL_SJEKKER) if annen_dag else tre_av_tre
+    )
     # Story 8.3: merkingen leses fra sin egen port, bare lesing her.
     minlista = _leser_eller_basefeil(lambda: SqliteMinlistelager(g.tilkobling))
     # Story 8.26 (tillegg 3): også stjernen på en aksje som venter.
@@ -1472,7 +1489,7 @@ def _tabellsiden(aktiv: str):
     hovedindeks, indeks_feilet = (
         (None, False)
         if i_lista
-        else _hovedindeks(leser, poster_dagen, tre_av_tre, valg, serier_dagen, siste_dagen, periodestart)
+        else _hovedindeks(leser, poster_dagen, gule_symboler, valg, serier_dagen, siste_dagen, periodestart)
     )
     # Story 3.4e: datoene som er «ikke vurdert» i det siden viser, én gang.
     ikke_vurdert = [rad.dato for rad in (vist if annen_dag else (*skilte_seg_ut, *oevrige)) if rad.ikke_vurdert]
@@ -1590,6 +1607,10 @@ def _tabellsiden(aktiv: str):
         periodestart=periodestart,
         foerste_valgbare=_foerste_valgbare(serier),
         siste_dag=siste_dagen,
+        # Story 8.44 (AK15, spørsmål 14, som foreslått): dagen i «Sammenlign
+        # siste børsdag med» er børsdagen før siste etter kalenderen, så
+        # endringen i dagraden er den samme som siste børsdag.
+        samme_endring=bool(sammenligner) and valg.periode == VELG and _er_forrige_boersdag(valg.dag, siste_dagen),
         periodeledd=ledd,
         standard_adresse=side_adresse(sti, None, alle, ledd, bare_min),
         # Story 2.12: «Dine egne aksjer» på oversikten og «Din egen liste» i
@@ -1733,8 +1754,8 @@ def aksjedetalj(symbol: str):
             "aksje_uten_kurser.html",
             aksje=venter,
             venter_paa_henting=True,
-            # I demoen har bare de 15 oppdiktede selskapene en investorside,
-            # så boblen står ikke når lenken ville gitt 404.
+            # Story 8.44: i demoen har alle demoaksjene en investorside; en
+            # aksje utenfor dem får ikke boblen, så lenken aldri gir 404.
             uten_boble=bool(g.get("eksempeltall")) and demoside(venter.symbol) is None,
             kursene_kommer=None,
             hentet=None,
@@ -1999,6 +2020,16 @@ PANELKORT = f"{NOTATPANEL}-kort-"
 LAGRET = "lagret"
 MED_STJERNE = "stjerne"
 I_PANELET = "panel"
+# Story 8.44 (AK5, gruppens svar 11.12 kl. 18:40 på spørsmål 4): kvitteringen
+# etter «Slett linja»: slettet=<symbol>,<dag>, med nøkkelen til linja i minnet
+# når «Angre» kan sette den tilbake, og «,panel» når skjemaet sto i panelet.
+# Linja holdes i minnet til webserveren, ikke i basen, så den er borte etter en
+# omstart, og da står kvitteringen uten «Angre». Høyst SLETTEDE_MAKS linjer.
+SLETTET = "slettet"
+SLETTEDE_MAKS = 50
+SLETTEDE_LINJER: "OrderedDict[str, tuple[str, Notatlinje]]" = OrderedDict()
+_SLETTEDE_LAAS = threading.Lock()
+_ANGRE_NOEKKEL = re.compile(r"[0-9a-f]{16}")
 # Svaret på spørsmål 21: kortet viser de tre nyeste linjene, og resten bak
 # «Vis alle linjene (N)».
 LINJER_VIST = 3
@@ -2141,6 +2172,48 @@ def _kvitteringen():
     if MED_STJERNE in merker:
         tekst = f"Notatet er lagret, og {post.aksje.navn} har fått stjerne i Min liste."
     return {"notatkvittering": tekst, "notatkvittering_i_panelet": I_PANELET in merker}
+
+
+@app.context_processor
+def _linjekvitteringen():
+    """Story 8.44 (AK5): kvitteringen i kortet etter «Slett linja», med
+    «Angre» når linja fortsatt er i minnet. Som for notatene (GT6) gir
+    adressen alene ingen kvittering: aksjen må ha et kort, og på aksjesiden
+    må det være aksjen siden viser. Bare lesing."""
+    ingen = {"linjekvittering": None}
+    verdi = request.args.get(SLETTET)
+    if not verdi or request.method != "GET" or g.get("tilkobling") is None:
+        return ingen
+    delene = verdi.split(",")
+    if len(delene) < 2:
+        return ingen
+    symbol, dag, *resten = delene
+    i_panelet = resten[-1:] == [I_PANELET]
+    if i_panelet:
+        resten = resten[:-1]
+    if len(resten) > 1 or (resten and not _ANGRE_NOEKKEL.fullmatch(resten[0])):
+        return ingen
+    if not _DAG.fullmatch(dag) or not _gyldig_dato(dag):
+        return ingen
+    aksjen = g.get("notatpanel_aksje")
+    try:
+        post = SqliteOversiktsleser(g.tilkobling).post(normaliser_symbol(symbol))
+        if post is None or (aksjen is not None and aksjen["symbol"] != post.aksje.symbol):
+            return ingen
+        if SqliteNotatlager(g.tilkobling).kort(post.aksje.symbol) is None:
+            return ingen
+    except (*BASEFEIL, ValueError) as feil:
+        app.logger.warning("Kvitteringen kunne ikke leses: %s", type(feil).__name__)
+        return ingen
+    slettedag = date.fromisoformat(dag)
+    angre = None
+    if resten:
+        with _SLETTEDE_LAAS:
+            lagret = SLETTEDE_LINJER.get(resten[0])
+        if lagret is not None and lagret[0] == post.aksje.symbol and lagret[1].dato == slettedag:
+            angre = resten[0]
+    tekst = f"Linja fra {ukedag(slettedag)} {dato(slettedag, idag().year)} er slettet."
+    return {"linjekvittering": {"symbol": post.aksje.symbol, "tekst": tekst, "angre": angre, "i_panelet": i_panelet}}
 
 
 def _lagre(lager, post, dag: date, tekst: str, foelg: bool) -> tuple[str | None, str | None]:
@@ -2365,14 +2438,19 @@ def _godtatt_visning(visningen: str | None) -> str | None:
     return None
 
 
-def _med_kvittering(adresse: str, lagret: str | None) -> str:
+def _med_kvittering(adresse: str, lagret: str | None, navn: str = LAGRET) -> str:
     if not lagret:
         return adresse
-    return adresse + ("&" if "?" in adresse else "?") + f"{LAGRET}={quote(lagret, safe=',')}"
+    return adresse + ("&" if "?" in adresse else "?") + f"{navn}={quote(lagret, safe=',')}"
 
 
 def _tilbake_til_notatene(
-    symbol: str, visningen: str | None, *, kort: str | None = None, lagret: str | None = None
+    symbol: str,
+    visningen: str | None,
+    *,
+    kort: str | None = None,
+    lagret: str | None = None,
+    slettet: str | None = None,
 ) -> str:
     """Samme side, med samme periode eller dag, ved «Mine notater» (del B).
     En visning siden ikke kjenner, gir standardvisningen. Story 8.37b
@@ -2383,11 +2461,14 @@ def _tilbake_til_notatene(
     tilbake = _panelsiden(request.form.get("tilbake"))
     if tilbake is not None:
         i_panelet = f"{lagret},{I_PANELET}" if lagret else None
-        return _med_kvittering(tilbake, i_panelet) + (f"#{PANELKORT}{kort}" if kort else f"#{NOTATPANEL}")
+        # Story 8.44 (AK5): kvitteringen etter «Slett linja» står i panelet.
+        slettet_i_panelet = f"{slettet},{I_PANELET}" if slettet else None
+        adressen = _med_kvittering(_med_kvittering(tilbake, i_panelet), slettet_i_panelet, SLETTET)
+        return adressen + (f"#{PANELKORT}{kort}" if kort else f"#{NOTATPANEL}")
     anker = f"#{KORTANKER}{kort}" if kort else f"#{NOTATANKER}"
     # Story 8.24: skjemaene i Min liste sender tilbake dit, til «Mine notater».
     if visningen in MIN_LISTE_TILBAKE:
-        return _med_kvittering(MIN_LISTE_TILBAKE[visningen], lagret) + anker
+        return _med_kvittering(_med_kvittering(MIN_LISTE_TILBAKE[visningen], lagret), slettet, SLETTET) + anker
     adresse_ = f"/aksje/{symbol}"
     treff = _VISNINGEN.fullmatch(visningen or "")
     sporsmaal = []
@@ -2398,7 +2479,7 @@ def _tilbake_til_notatene(
     # Story 8.41: skjemaene nederst paa aksjesiden sender med hvor man kom fra.
     kom = _kom_fra(skjema=True)
     adresse_ = med_fra(adresse_ + ("?" + "&".join(sporsmaal) if sporsmaal else ""), kom.adresse if kom.kjent else None)
-    return _med_kvittering(adresse_, lagret) + anker
+    return _med_kvittering(_med_kvittering(adresse_, lagret), slettet, SLETTET) + anker
 
 
 def _etter_slettingen(symbol: str, kortene: list) -> str | None:
@@ -2498,6 +2579,68 @@ def legg_til_linje(symbol: str):
     return redirect(tilbake, code=303)
 
 
+@app.post("/aksje/<symbol>/notat/linje/slett")
+def slett_linje(symbol: str):
+    """Story 8.44 (AK4, beskjeden 11.12 kl. 18:10): «Slett linja» sletter
+    bare den linja i kortet for aksjen. En linje i et annet kort, en ukjent
+    id og en id som ikke er et tall, slettes ikke (400 for en id som ikke er
+    et tall, ellers tilbake til kortet uten sletting, som slett_notat). Linja
+    holdes i minnet, så «Angre» kan sette den tilbake (AK5). Webserveren
+    skriver bare tabellen notatlinje her (AD-3, regel 22)."""
+    post, _kursdager, feilside = _notatsiden(symbol)
+    if feilside is not None:
+        return feilside
+    linje_id = request.form.get("linje", "")
+    if not _NOTAT_ID.fullmatch(linje_id):
+        abort(400)
+    try:
+        linja = SqliteNotatlager(g.tilkobling).slett_linje(post.aksje.symbol, int(linje_id))
+    except BASEFEIL as feil:
+        g.basefeil = _basefeil(feil)
+        return _basen_kan_ikke_aapnes()
+    slettet = None
+    if linja is not None:
+        noekkel = secrets.token_hex(8)
+        with _SLETTEDE_LAAS:
+            SLETTEDE_LINJER[noekkel] = (post.aksje.symbol, linja)
+            while len(SLETTEDE_LINJER) > SLETTEDE_MAKS:
+                SLETTEDE_LINJER.popitem(last=False)
+        slettet = f"{post.aksje.symbol},{linja.dato.isoformat()},{noekkel}"
+    tilbake = _tilbake_til_notatene(post.aksje.symbol, request.form.get("vis"), kort=post.aksje.symbol, slettet=slettet)
+    return redirect(tilbake, code=303)
+
+
+@app.post("/aksje/<symbol>/notat/linje/angre")
+def angre_linje(symbol: str):
+    """Story 8.44 (AK5, gruppens svar 11.12 kl. 18:40 på spørsmål 4):
+    «Angre» setter linja tilbake i kortet, med samme dag, tekst og tidspunkt,
+    så den står på samme plass. Bare én gang: nøkkelen tas ut av minnet. En
+    nøkkel som ikke er kjent, for eksempel etter en omstart, gir tilbake til
+    kortet uten innsetting."""
+    post, _kursdager, feilside = _notatsiden(symbol)
+    if feilside is not None:
+        return feilside
+    noekkel = request.form.get("angre", "")
+    if not _ANGRE_NOEKKEL.fullmatch(noekkel):
+        abort(400)
+    with _SLETTEDE_LAAS:
+        lagret = SLETTEDE_LINJER.get(noekkel)
+        if lagret is not None and lagret[0] == post.aksje.symbol:
+            del SLETTEDE_LINJER[noekkel]
+        else:
+            lagret = None
+    if lagret is not None:
+        try:
+            SqliteNotatlager(g.tilkobling).sett_inn_linje(post.aksje.symbol, lagret[1])
+        except BASEFEIL as feil:
+            with _SLETTEDE_LAAS:
+                SLETTEDE_LINJER[noekkel] = lagret
+            g.basefeil = _basefeil(feil)
+            return _basen_kan_ikke_aapnes()
+    tilbake = _tilbake_til_notatene(post.aksje.symbol, request.form.get("vis"), kort=post.aksje.symbol)
+    return redirect(tilbake, code=303)
+
+
 @app.post("/aksje/<symbol>/notat/slett")
 def slett_notat(symbol: str):
     """Sletter kortet for aksjen, det første notatet med linjene som er lagt
@@ -2575,10 +2718,11 @@ def eodhd_demo():
 
 @app.route("/investorside/<symbol>")
 def demoselskap(symbol: str):
-    """Story 3.4h: siden for et av de 15 oppdiktede selskapene, med logoen,
-    tegningen laget av KI og boblen. Bare i demoen (spørsmål 1): i den ekte
-    versjonen går boblen på aksjesiden til selskapets egen side, og ruta
-    svarer 404. Et symbol utenfor de 15 gir 404."""
+    """Story 3.4h: siden for et oppdiktet selskap, med logoen, tegningen
+    laget av KI og boblen. Bare i demoen (spørsmål 1): i den ekte versjonen
+    går boblen på aksjesiden til selskapets egen side, og ruta svarer 404.
+    Story 8.44 (AK28): alle demoaksjene har en side, de uten tegning en
+    enkel side. Et symbol utenfor demoaksjene gir 404."""
     if g.get("basefeil"):
         return _basen_kan_ikke_aapnes()
     if g.get("demo_mangler") or not g.get("eksempeltall"):
@@ -2586,13 +2730,22 @@ def demoselskap(symbol: str):
     side = demoside(normaliser_symbol(symbol))
     if side is None:
         abort(404)
+    # Story 8.44 (AK29): lenken øverst går til aksjesiden bare når den svarer,
+    # altså når aksjen står i basen eller venter på hentingen etter «Følg».
+    # De andre i DEMOBOERSEN har ingen aksjeside før de følges.
+    oversiktsleser = _leser_eller_basefeil(hent_oversiktsleser)
+    har_aksjeside = (
+        oversiktsleser is not None and oversiktsleser.post(side.symbol) is not None
+    ) or _venter_paa_henting(side.symbol) is not None
     # Spørsmål 9: stripa som på aksjesiden, uten en fylt knapp.
     # Story 8.41 (svaret 08.12 kl. 17:44, spørsmål 6): og med hvor aksjesiden kom fra.
     g.kom_fra = _kom_fra()
     g.fra_aksje = g.kom_fra.adresse if g.kom_fra.kjent else None
     # Story 8.37c: steg 20 i omvisningen står på denne siden, bare i demoen.
     g.omvisning_side = "investorside"
-    return render_template("investorside.html", side=side, aktiv="aksje", omvisning_side="investorside")
+    return render_template(
+        "investorside.html", side=side, har_aksjeside=har_aksjeside, aktiv="aksje", omvisning_side="investorside"
+    )
 
 
 def _vurderingene(post, til: date) -> dict | None:
@@ -2834,7 +2987,8 @@ def _boersdagen(
         return {**bryter, "uten": DAGEN_UTEN}
     visning = bygg_dagsvisning(rad, grunnlag)
     if not visning.vist:
-        return {**bryter, "uten": DAGEN_UTEN}
+        # Story 8.44 (AK9): grunnen når raden er kjent, som på aksjesiden.
+        return {**bryter, "uten": visning.grunn or DAGEN_UTEN}
     # Story 10.10, spoersmaal 10: Min liste er en linje appen skriver under
     # teksten, av lista slik den er naa, saa den aldri blir feil og teksten
     # ikke forsvinner naar lista endres (FR-607). Story 10.13: lista naa er

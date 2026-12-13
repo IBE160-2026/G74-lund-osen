@@ -240,8 +240,10 @@ def test_demoen_sier_at_ki_teksten_bare_er_for_siste_boersdag(klient):
     var slått av …») for en tidligere dag, eller sa det for siste børsdag.
     Den ekte versjonen står i test_ki_visning.py."""
     tidligere = _html(klient, "/aksje/KVST?periode=velg&dag=2026-10-08")
+    # Story 8.44 (AK32): lenken til siste børsdag står etter setningen, så
+    # avsnittet begynner med setningen og slutter ikke der.
     assert (
-        '<p class="uten">Ingen KI-tekst for denne dagen: demoen har KI-tekst bare for siste børsdag.</p>' in tidligere
+        '<p class="uten">Ingen KI-tekst for denne dagen: demoen har KI-tekst bare for siste børsdag. <a ' in tidligere
     )
     assert "KI var slått av" not in tidligere
     assert "demoen har KI-tekst bare" not in _html(klient, "/aksje/BRFE")
@@ -378,11 +380,13 @@ def test_med_ki_av_staar_bare_bryteren(klient):
     setningen om dagene. Story 10.9, del C (gruppens svar 06.11 kl. 22:23):
     rammen «Signalet forklart» står også med KI av, med appens setninger og
     bryteren fast øverst, uten KI-tekst. Navnet på testen står fra 8.2b.
-    Ville feilet hvis KI-teksten sto med KI av, eller rammen manglet."""
+    Ville feilet hvis KI-teksten sto med KI av, eller rammen manglet.
+    Story 8.44 (AK3, spørsmål 5): rekka for BRFE i demoen er én dag, og da
+    står ingen setning om dagene, også med KI av."""
     klient.set_cookie(app_modul.KAPSEL, "av")
     html = _html(klient, "/aksje/BRFE")
     ki = html.split(f'<section class="ki" id="{app_modul.KI_ANKER}"', 1)[1].split("</section>", 1)[0]
-    assert "Signalet forklart</span>" in ki and '<p class="dagene">' in ki and 'class="ki-tekst"' not in ki
+    assert "Signalet forklart</span>" in ki and '<p class="dagene">' not in ki and 'class="ki-tekst"' not in ki
     assert re.search(r'<form class="ki-bryter"[^>]*>', ki)
     assert 'role="switch" aria-checked="false"' in html and '<span class="verdi" aria-hidden="true">Av</span>' in html
 
@@ -474,11 +478,11 @@ def test_oversikten_har_aksjene_med_antallet_og_valget(klient):
     # Story 8.23 (tillegg 2, B7): «Min liste» filtrerer tabellen på
     # oversikten (?vis=min), og begge lenkene går til tabellen.
     assert re.search(
-        r'<a class="visknapp" href="/\?periode=1-uke#aksjetoppen" aria-current="true">Alle <span class="antall">18</span></a>',
+        r'<a class="visknapp" href="/\?periode=1-uke#perioden" aria-current="true">Alle <span class="antall">18</span></a>',
         topp,
     )
     assert re.search(
-        r'<a class="visknapp" href="/\?vis=min&amp;periode=1-uke#aksjetoppen">Min liste <span class="antall">5</span></a>',
+        r'<a class="visknapp" href="/\?vis=min&amp;periode=1-uke#perioden">Min liste <span class="antall">5</span></a>',
         topp,
     )
     assert html.index('<div class="aksjetopp" id="aksjetoppen">') < html.index('class="tabellboks"')
@@ -564,9 +568,9 @@ def test_valget_paa_oversikten_beholder_sorteringen(klient):
         .split('<div class="aksjetopp" id="aksjetoppen">', 1)[1]
         .split("</nav>", 1)[0]
     )
-    assert 'href="/?sorter=kurs&amp;orden=stigende#aksjetoppen" aria-current="true">Alle' in topp
+    assert 'href="/?sorter=kurs&amp;orden=stigende#perioden" aria-current="true">Alle' in topp
     # Story 8.23 (tillegg 2, B7): «Min liste» filtrerer på oversikten.
-    assert 'href="/?vis=min&amp;sorter=kurs&amp;orden=stigende#aksjetoppen">Min liste' in topp
+    assert 'href="/?vis=min&amp;sorter=kurs&amp;orden=stigende#perioden">Min liste' in topp
 
 
 def test_de_nye_radene_brytes_paa_smal_skjerm():
@@ -681,17 +685,19 @@ def test_styrken_staar_i_rutene_som_i_tabellen(klient):
 
 
 def test_en_annen_dag_er_styrken_tekst_og_merket_star(klient):
-    """Svarene kl. 10:01 og 10:04, med designregler §3: ringen står bare for
-    siste børsdag, og gul ramme sier fortsatt 3 av 3 siste børsdag. Ville
-    feilet med ringen en annen dag, eller uten merket."""
+    """Svarene kl. 10:01 og 10:04, med designregler §3. Snudd i story 8.44
+    (AK12, svaret 11.12 kl. 18:20): ringen står også en annen dag, for
+    signalet den dagen, og merket «3 av 3 siste børsdag» er tatt bort. Før
+    8.44 sto ringen bare for siste børsdag, og gul ramme hadde merket.
+    Navnet på testen står som før. Ville feilet uten ringen en annen dag,
+    eller med merket."""
     ruter = _ruter(_html(klient, "/boersometer?periode=velg&dag=2026-10-01"))
-    gule = [r for r in ruter.values() if "ramme-gul" in r]
-    assert gule and all(
-        '<span class="merke"><span class="skjult">, </span>3 av 3 siste børsdag</span>' in r for r in gule
-    )
-    assert "pille" not in "".join(ruter.values())
-    # Gjennomgangen (BH3): styrken for dagen står også, som tekst.
-    assert all(re.search(r'<span class="styrke">\d av 3</span>', r) for r in gule)
+    med_ramme = [r for r in ruter.values() if re.search(r'class="rute [^"]*ramme-', r)]
+    assert med_ramme
+    for r in med_ramme:
+        ventet = "tre-av-tre" if "ramme-gul" in r else "to-av-tre"
+        assert re.search(rf'<span class="styrke pille {ventet}">\d av 3</span>', r), r[:200]
+    assert 'class="merke"' not in "".join(ruter.values())
 
 
 def test_skriften_og_rammen_i_boersometeret():
@@ -884,20 +890,20 @@ def test_klassen_for_styrken_bare_paa_ruter_med_styrke(klient):
 
 
 def test_styrkelinje_en_annen_dag_med_gul_ramme():
-    """Svar 1: en annen dag viser en rute med gul ramme styrken bare når
-    merket «3 av 3 siste børsdag» også får plass, og merket står bare på
-    nivå 3. Ville feilet hvis en gul rute en annen dag fikk styrken på nivå 2,
-    eller hvis siste børsdag og ruter uten gul ramme mistet den."""
+    """Snudd i story 8.44 (AK12): merket «3 av 3 siste børsdag» er tatt bort,
+    så en rute med gul ramme har styrken på nivå 2 der den får plass, som de
+    andre. Før 8.44 sto styrken i en gul rute en annen dag bare med merket
+    (svar 1). Navnet på testen står som før. Ville feilet hvis en gul rute
+    mistet styrken på nivå 2, eller fikk den uten plass."""
     from boersometer import Rute, styrkelinje
     from kursdata import Aksje
 
     aksje = Aksje("KVST", "KVST.OL", "Kvist", "Industri")
-    annen_dag = Rute(aksje, 1.0, 1.0, 1, None, siste_styrke=3, er_siste=False)
-    assert annen_dag.ramme == "gul"
-    assert not styrkelinje(annen_dag, 125, 105)
-    assert styrkelinje(Rute(aksje, 1.0, 1.0, 3, None, siste_styrke=3), 125, 105)
-    assert styrkelinje(Rute(aksje, 1.0, 1.0, 1, None, siste_styrke=2, er_siste=False), 125, 105)
-    assert not styrkelinje(Rute(aksje, 1.0, 1.0, 3, None, siste_styrke=3), 80, 105)
+    gul = Rute(aksje, 1.0, 1.0, 3, None)
+    assert gul.ramme == "gul"
+    assert styrkelinje(gul, 125, 105)
+    assert styrkelinje(Rute(aksje, 1.0, 1.0, 1, None), 125, 105)
+    assert not styrkelinje(gul, 80, 105)
 
 
 def test_styrkelinje_uten_styrke_og_uten_data():
@@ -917,33 +923,30 @@ def test_styrkelinje_uten_styrke_og_uten_data():
     assert styrkelinje(Rute(aksje, 1.0, 1.0, 1, None), 90, 80)
     uten_data = Rute(aksje, None, None, None, "Uten data", uten_data=True)
     assert uten_data.uten_styrke is None and not styrkelinje(uten_data, 200, 200)
-    # Spørsmål til gruppen (gjennomgangen, VG3 og ECH4): en annen dag gjelder
-    # svar 1 også «ikke vurdert» i en gul rute, så linja står der på nivå 3,
-    # med merket.
-    gul = Rute(aksje, 1.0, None, None, "ikke vurdert", siste_styrke=3, er_siste=False)
-    assert not styrkelinje(gul, 110, 80)
+    # Story 8.44 (AK12): en rute uten styrke har ingen ramme, heller ikke en
+    # annen dag, så delen om «ikke vurdert» i en gul rute med merket
+    # (gjennomgangen, VG3 og ECH4) er tatt bort.
 
 
 def test_gul_rute_en_annen_dag_uten_plass_til_merket_viser_ikke_styrken(klient):
-    """Svar 1, i demoen 05.10 (story 8.35, med 18 aksjer; før 21.09): KVST har gul ramme og står på nivå 2 ved
-    1280 px. Før svaret fikk den styrke-bredest, så styrken sto uten merket.
-    Ville feilet hvis en gul rute en annen dag fikk styrke-N der den står på
-    nivå 2, eller hvis styrken og merket ikke sto i ruta for skjermleseren."""
+    """Snudd i story 8.44 (AK12): i demoen 05.10 har en rute med gul ramme
+    styrken i ringen og ikke merket «3 av 3 siste børsdag», og en gul rute på
+    nivå 2 har styrke-N der styrken får plass, som de andre. Før 8.44 fikk
+    en gul rute en annen dag ikke styrke-N på nivå 2 (svar 1). Navnet på
+    testen står som før."""
     ruter = _ruter(_html(klient, "/boersometer?periode=velg&dag=2026-10-05"))
-    paa_nivaa_2 = 0
+    gule = []
     for symbol, rute in ruter.items():
         klasser = re.search(r'<a class="rute ([^"]*)"', rute).group(1).split()
         if "ramme-gul" not in klasser:
             continue
-        assert re.search(r'<span class="styrke">\d av 3</span>', rute), symbol
-        assert "3 av 3 siste børsdag" in rute, symbol
-        for klasse in ("bredest", "bred", "smal", "smalest"):
-            if f"nivaa-{klasse}-2" in klasser:
-                paa_nivaa_2 += 1
-                assert f"styrke-{klasse}" not in klasser, (symbol, klasse)
-    klasser = re.search(r'<a class="rute ([^"]*)"', ruter["KVST"]).group(1).split()
-    assert "ramme-gul" in klasser and "nivaa-bredest-2" in klasser, klasser
-    assert paa_nivaa_2 >= 4, paa_nivaa_2
+        gule.append(symbol)
+        assert '<span class="styrke pille tre-av-tre">3 av 3</span>' in rute, symbol
+        assert "siste børsdag" not in rute and not [k for k in klasser if k.startswith("merke-")], symbol
+    assert sorted(gule) == ["HVDO", "SLVP"], gule
+    # HVDO står på nivå 2 ved den brede flaten, og styrken står der.
+    klasser = re.search(r'<a class="rute ([^"]*)"', ruter["HVDO"]).group(1).split()
+    assert {"nivaa-bred-2", "styrke-bred"} <= set(klasser), klasser
 
 
 def test_vrds_viser_ikke_vurdert_ved_1280_px(klient):
@@ -1076,20 +1079,21 @@ def test_linjer(tekst, bredde, ventet):
 
 
 def test_grunnplass():
-    """Gjennomgangen av svar 2 (ECH1): en gul rute en annen dag uten styrke,
-    med «hentingen feilet», har symbolet, endringen, «ikke vurdert», merket
-    på to linjer og grunnen: 8 + 8 + 6 × 16,8 + 5 = 121,8 px. Ved 126 × 106,
-    den minste ruta på nivå 3, ble grunnen kuttet. Ville feilet hvis grunnen
-    sto der den ikke får plass, eller manglet der den gjør det."""
+    """Gjennomgangen av svar 2 (ECH1): en rute uten styrke, med «hentingen
+    feilet», har symbolet, endringen, «ikke vurdert» og grunnen: 8 + 8 + 4 ×
+    16,8 + 3 = 86,2 px. Snudd i story 8.44 (AK12): merket «3 av 3 siste
+    børsdag», som tok to linjer til i en gul rute en annen dag (121,8 px), er
+    tatt bort. Ville feilet hvis grunnen sto der den ikke får plass, eller
+    manglet der den gjør det."""
     from boersometer import Rute, grunnplass
     from kursdata import Aksje
 
     aksje = Aksje("VRDS", "VRDS.OL", "Varde", "Industri")
-    gul = Rute(aksje, 1.0, None, None, "hentingen feilet", siste_styrke=3, er_siste=False)
-    assert gul.grunn == "hentingen feilet"
-    assert not grunnplass(gul, 126, 106)
-    assert not grunnplass(gul, 300, 121)
-    assert grunnplass(gul, 300, 122)
+    feilet = Rute(aksje, 1.0, None, None, "hentingen feilet")
+    assert feilet.grunn == "hentingen feilet"
+    assert grunnplass(feilet, 126, 106)
+    assert not grunnplass(feilet, 300, 86)
+    assert grunnplass(feilet, 300, 87)
     vanlig = Rute(aksje, 1.0, None, None, "for kort historikk: 24 av 51 dager")
     assert grunnplass(vanlig, 132, 199)
     assert not grunnplass(Rute(aksje, 1.0, None, None, "ikke vurdert"), 300, 300)
@@ -1135,7 +1139,7 @@ def test_annen_grunn_bare_for_en_rute_med_kurs_og_en_annen_grunn():
 
     aksje = Aksje("VRDS", "VRDS.OL", "Varde", "Industri")
     assert Rute(aksje, 1.0, None, None, "for kort historikk: 24 av 51 dager").annen_grunn
-    assert Rute(aksje, 1.0, None, None, "hentingen feilet", siste_styrke=3, er_siste=False).annen_grunn
+    assert Rute(aksje, 1.0, None, None, "hentingen feilet").annen_grunn
     assert not Rute(aksje, 1.0, None, None, "ikke vurdert").annen_grunn
     assert not Rute(aksje, None, None, None, "Uten data", uten_data=True).annen_grunn
     assert not Rute(aksje, 1.0, 1.0, 2, None).annen_grunn

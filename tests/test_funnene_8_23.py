@@ -125,7 +125,8 @@ class TestMinListePaaOversikten:
         assert set(_radene(html)) == set(demo.MERKET_I_DEMOEN)
         assert '<div class="aksjetopp" id="aksjetoppen">' in html and '<section class="hovedindeks"' in html
         topp = html.split('<div class="aksjetopp" id="aksjetoppen">', 1)[1].split("</nav>", 1)[0]
-        assert re.search(r'href="/\?vis=min#aksjetoppen" aria-current="true">Min liste', topp)
+        # Story 8.44 (AK19): «Alle» og «Min liste» lander på perioden.
+        assert re.search(r'href="/\?vis=min#perioden" aria-current="true">Min liste', topp)
 
     def test_beholder_perioden_og_sorteringen(self, klient):
         """Ville feilet hvis sorteringen, perioden eller «Standard rekkefølge»
@@ -246,7 +247,8 @@ class TestBoersometeret:
         vindu = html.split('id="hjelp-tabell-volum"', 1)[1][:3000]
         assert "Lavt er under 1, vanlig fra 1 til og med 1,5, og høyt over 1,5" in vindu
         endring = html.split('id="hjelp-tabell-endring"', 1)[1][:3000]
-        assert "snittet av endringen for aksjene i bransjen som har kurs, og de teller like mye" in endring
+        # Story 8.44 (AK47, S5, gruppens svar 12.12 kl. 19:25): kortere.
+        assert "Snitt er snittet for aksjene i bransjen som har kurs, og de teller like mye" in endring
 
     def test_knappen_ser_ut_som_en_knapp(self):
         """Ville feilet hvis «Se tallene som tabell» sto som vanlig tekst."""
@@ -441,7 +443,8 @@ class TestTreAvTreDetSisteAaret:
         sist = date.fromisoformat(dager[-1]).strftime("%d.%m")
         fra = date.fromisoformat(foerste).strftime("%d.%m")
         assert ettertid
-        assert f"</span> {antall} siden {fra}, sist {sist}, {ettertid} i ettertid." in linje
+        # Story 8.44 (AK37, beskjeden 12.12 kl. 13:08): «N av dem i ettertid».
+        assert f"</span> {antall} siden {fra}, sist {sist}, {ettertid} av dem i ettertid." in linje
 
 
 class TestSjekkortene:

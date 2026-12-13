@@ -8,8 +8,8 @@
 {#- Story 8.6 (FR-106, avgjørelsen 22.10 kl. 23:19): børsometeret som på
     tavla. Én rute per aksje, ordnet etter bransje med symbolet. Fargen er
     endringen slik den vises, størrelsen volumforholdet, og rammen signalet:
-    gul ved 3 av 3 på siste børsdag, også når siden viser en annen dag, og
-    mørk ved 2 av 3 bare for siste børsdag (designregler §3). Teksten i hver
+    gul ved 3 av 3 og mørk ved 2 av 3 den dagen siden viser, og ved en
+    periode den siste dagen (designregler §3, story 8.44, AK12). Teksten i hver
     rute bærer det fargen, størrelsen og rammen sier, og tabellen under har de
     samme tallene. Ingen råd (NFR-06). #}
 {% macro fortegn(verdi) %}{% if verdi is none %}null{% else %}{% set vist = verdi|avrundet('endring') %}{{ 'opp' if vist > 0 else 'ned' if vist < 0 else 'null' }}{% endif %}{% endmacro %}
@@ -110,21 +110,20 @@
           {%- set rute = kartrute.rute %}
           {#- Gruppens svar 23.10 kl. 09:24 (b): hver rute lenker til aksjesiden,
               også for en aksje uten kurser. #}
-          <li style="{{ plass_stil(kartrute.plass) }}"><a class="rute trinn-{{ rute.fargetrinn or 'ingen' }}{% for navn, nivaa in kartrute.nivaa.items() %} nivaa-{{ navn }}-{{ nivaa }}{% endfor %}{% for navn in kartrute.styrke|sort %} styrke-{{ navn }}{% endfor %}{% for navn in kartrute.grunn|sort %} grunn-{{ navn }}{% endfor %}{% for navn in kartrute.merke|sort %} merke-{{ navn }}{% endfor %}{% for navn in kartrute.navn|sort %} navn-{{ navn }}{% endfor %}{% for navn in kartrute.utenfor|sort %} utenfor-{{ navn }}{% endfor %}{% if rute.ramme %} ramme-{{ rute.ramme }}{% endif %}{% if rute.uten_data %} uten-data{% endif %}{% if rute.ettertid %} ettertid{% endif %}" href="{{ aksjeadresse(rute.aksje.symbol) }}" title="{{ rute.aksje.symbol }}: {% if rute.endring is not none %}{{ rute.endring|tall('endring') }}{% elif rute.uten_data %}{{ uten_data_tekst if rute.aldri_kurs else 'ingen kurs den dagen' }}{% else %}–{% endif %}{% if rute.styrke is not none %}, {{ rute.styrke }} av {{ antall_sjekker }}{% if rute.ettertid %}, i ettertid{% endif %}{% elif rute.uten_styrke %}, {{ rute.uten_styrke }}{% endif %}">
+          <li style="{{ plass_stil(kartrute.plass) }}"><a class="rute trinn-{{ rute.fargetrinn or 'ingen' }}{% for navn, nivaa in kartrute.nivaa.items() %} nivaa-{{ navn }}-{{ nivaa }}{% endfor %}{% for navn in kartrute.styrke|sort %} styrke-{{ navn }}{% endfor %}{% for navn in kartrute.grunn|sort %} grunn-{{ navn }}{% endfor %}{% for navn in kartrute.navn|sort %} navn-{{ navn }}{% endfor %}{% for navn in kartrute.utenfor|sort %} utenfor-{{ navn }}{% endfor %}{% if rute.ramme %} ramme-{{ rute.ramme }}{% endif %}{% if rute.uten_data %} uten-data{% endif %}{% if rute.ettertid %} ettertid{% endif %}" href="{{ aksjeadresse(rute.aksje.symbol) }}" title="{{ rute.aksje.symbol }}: {% if rute.endring is not none %}{{ rute.endring|tall('endring') }}{% elif rute.uten_data %}{{ uten_data_tekst if rute.aldri_kurs else 'ingen kurs den dagen' }}{% else %}–{% endif %}{% if rute.styrke is not none %}, {{ rute.styrke }} av {{ antall_sjekker }}{% if rute.ettertid %}, i ettertid{% endif %}{% elif rute.uten_styrke %}, {{ rute.uten_styrke }}{% endif %}">
             <span class="ticker">{{ rute.aksje.symbol }}</span>
             <span class="endring">{% if rute.endring is not none %}{{ rute.endring|tall('endring') }}{% elif rute.uten_data %}{{ uten_kurs_kort if rute.aldri_kurs else 'Ingen kurs' }}{% else %}–{% endif %}</span>
             {#- Gruppens svar 04.11 kl. 10:01 og 10:04: styrken står i alle
                 rutene som i tabellen, der ruta har plass: «3 av 3» og «2 av 3»
-                i ringen fra tabellen for siste børsdag, ellers som tekst. En
-                annen dag sier merket i tillegg at gul ramme er 3 av 3 siste
-                børsdag. Svarene kl. 20:53 og 20:56, 2: en rute med kurs, men
+                i ringen fra tabellen, ellers som tekst. Story 8.44 (AK12):
+                ringen gjelder dagen siden viser, og merket «3 av 3 siste
+                børsdag» er tatt bort. Svarene kl. 20:53 og 20:56, 2: en rute med kurs, men
                 uten styrke, sier «ikke vurdert» der styrken ellers står, og
                 grunnen står under, uten «ikke vurdert» en gang til. #}
-            {% if rute.styrke is not none %}<span class="skjult">, </span><span class="styrke{% if dagen == siste and rute.ramme == 'gul' %} pille tre-av-tre{% elif rute.ramme == 'moerk' %} pille to-av-tre{% endif %}">{{ rute.styrke }} av {{ antall_sjekker }}</span>{% elif rute.uten_styrke %}<span class="skjult">, </span><span class="styrke ikke-vurdert">{{ rute.uten_styrke }}</span>{% endif %}
+            {% if rute.styrke is not none %}<span class="skjult">, </span><span class="styrke{% if rute.ramme == 'gul' %} pille tre-av-tre{% elif rute.ramme == 'moerk' %} pille to-av-tre{% endif %}">{{ rute.styrke }} av {{ antall_sjekker }}</span>{% elif rute.uten_styrke %}<span class="skjult">, </span><span class="styrke ikke-vurdert">{{ rute.uten_styrke }}</span>{% endif %}
             {#- Story 2.17 (gjennomgangen, VG2): en dag med signalet regnet i
                 ettertid har stiplet kant, og «i ettertid» står der grunnen
                 ellers står (Rute.grunn), så kartet regner plassen som før. #}
-            {% if rute.ramme == "gul" and dagen != siste %}<span class="merke"><span class="skjult">, </span>{{ antall_sjekker }} av {{ antall_sjekker }} siste børsdag</span>{% endif %}
             {% if rute.grunn %}<span class="skjult">, </span><span class="tekst">{{ rute.grunn }}</span>{% endif %}
             {#- Gruppens svar 04.11 kl. 22:23, 1: navnet står for øyet i store ruter,
                 nivå 4. Skjermleseren leser det i linja under, og stilen setter det under symbolet, så det står bare én gang. #}
@@ -152,9 +151,9 @@
       <caption>Børsometeret {% if periodestart %}for {{ periodenavn }}, fra {{ periodestart|dato }} til {{ siste|dato }},{% else %}{{ dagen|dato }}{% endif %} som tabell</caption>
       {#- Story 8.20b (U93, spørsmål 14 c): som tabellen på forsiden, med
           kolonneraden i blekk, et bånd per bransje med symbolet, antallet og
-          snittet, streken i --oransje ved 3 av 3 siste børsdag, og styrken i
-          ringen fra forsiden. Story 8.32: siste børsdag også halvfet skrift,
-          og lys strek ved 2 av 3, som på forsiden. #}
+          snittet, streken i --oransje ved 3 av 3, og styrken i ringen fra
+          forsiden. Story 8.32: også halvfet skrift, og lys strek ved 2 av 3,
+          som på forsiden. Story 8.44 (AK12): for dagen siden viser. #}
       <thead>
         <tr><th scope="col">Selskap</th><th scope="col" class="tall">Endring{% if periodestart %}, {{ periodenavn }}{% endif %} {{ hjelpeknapp("hjelp-tabell-endring", "Hjelp: endring") }}</th><th scope="col" class="tall">Volum mot vanlig{% if periodestart %}, {{ siste|dato }}{% endif %} {{ hjelpeknapp("hjelp-tabell-volum", "Hjelp: volum mot vanlig") }}</th><th scope="col" class="tall">Signalstyrke{% if periodestart %}, {{ siste|dato }}{% endif %}</th></tr>
       </thead>
@@ -166,21 +165,18 @@
         <tr class="del oevrige"><th colspan="4" scope="rowgroup"><span class="bransjebaand">{{ bransjesymbol(bransje.navn) }}{{ bransje.navn }} <span class="antall">{{ bransje.antall }}</span>{% if bransje.snitt is not none %} <span class="bak">snitt <span class="snitt {{ fortegn(bransje.snitt) }}">{{ bransje.snitt|tall('endring') }}</span></span>{% endif %}</span></th></tr>
         {%- for rute in bransje.ruter %}
         {#- Story 8.32 (gruppens svar 03.12 kl. 22:40): radene merkes som i
-            tabellen på oversikten. Siste børsdag, også i en periode: utslag
-            fra terskelen (halvfet og lys strek) og utslag alle ved alle
-            sjekkene (halvfet og oransje strek). En annen dag: gul ved alle
-            sjekkene siste børsdag, uten halvfet, som oversikten (8.17a). #}
-        {%- if dagen == siste %}
+            tabellen på oversikten: utslag fra terskelen (halvfet og lys
+            strek) og utslag alle ved alle sjekkene (halvfet og oransje
+            strek). Story 8.44 (AK12): for dagen siden viser, og ved en
+            periode den siste dagen. Den gule streken fra siste børsdag en
+            annen dag (8.17a) er tatt bort. #}
         <tr{% if rute.styrke is not none and rute.styrke >= parametre.terskel %} class="utslag{% if rute.styrke == antall_sjekker %} alle{% endif %}"{% endif %}>
-        {%- else %}
-        <tr{% if rute.ramme == "gul" %} class="gul"{% endif %}>
-        {%- endif %}
           {#- Svaret på S2 (10.12 kl. 00:05): merket står synlig i tabellen, som på
               oversikten, også når ruta ikke har plass til det (FR-412). #}
           <td class="selskap"><a href="{{ aksjeadresse(rute.aksje.symbol) }}">{{ rute.aksje.navn }}</a><span class="skjult">, </span><span class="linje">{{ rute.aksje.symbol }}</span>{% if rute.aksje.symbol in utenfor %} <span class="utenformerke" title="{{ utenfor[rute.aksje.symbol] }}">Utenfor målingen</span>{% endif %}</td>
           <td class="tall">{% if rute.endring is not none %}<span class="{{ fortegn(rute.endring) }}">{{ rute.endring|tall('endring') }}</span>{% if rute.fra %} <span class="fra">fra {{ rute.fra|dato }}</span>{% endif %}{% elif rute.uten_data %}{{ uten_kurs_kort if rute.aldri_kurs else 'Ingen kurs den dagen' }}{% else %}–{% endif %}</td>
           <td class="tall">{% if rute.volumforhold is not none %}{{ rute.volum_vist }} <span class="volumord">({{ rute.volumord }})</span>{% else %}–{% endif %}</td>
-          <td class="styrke tall">{% if rute.styrke is not none %}<span class="{% if rute.ramme == 'gul' and dagen == siste %}pille tre-av-tre{% elif rute.ramme == 'moerk' %}pille to-av-tre{% else %}styrketall{% endif %}">{{ rute.styrke }} av {{ antall_sjekker }}</span> {{ ettertid(rute.ettertid) }}{% elif rute.uten_data %}{{ uten_kurs_kort if rute.aldri_kurs else "–" }}{% else %}{{ rute.tekst or "–" }}{% endif %}</td>
+          <td class="styrke tall">{% if rute.styrke is not none %}<span class="{% if rute.ramme == 'gul' %}pille tre-av-tre{% elif rute.ramme == 'moerk' %}pille to-av-tre{% else %}styrketall{% endif %}">{{ rute.styrke }} av {{ antall_sjekker }}</span> {{ ettertid(rute.ettertid) }}{% elif rute.uten_data %}{{ uten_kurs_kort if rute.aldri_kurs else "–" }}{% else %}{{ rute.tekst or "–" }}{% endif %}</td>
         </tr>
         {%- endfor %}
       </tbody>

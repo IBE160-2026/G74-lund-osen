@@ -326,7 +326,8 @@ class TestVelgDag:
         _basen()
         tekst = _rad(klient.get("/?periode=velg&dag=2026-10-07").data.decode("utf-8"), "EQNR")[1]
         assert "2 av 3" in tekst and "0,00 %" in tekst and "105,00" in tekst
-        assert "3 av 3 siste børsdag" in tekst
+        # Snudd i story 8.44 (AK13): teksten «3 av 3 siste børsdag» er tatt bort.
+        assert "siste børsdag" not in tekst
 
     def test_dagen_er_en_liste_i_fr_102_rekkefoelgen(self, klient):
         """Gjennomgangen (VG3, VG11): 07.10 har DNB 3 av 3 og EQNR 2 av 3,
@@ -394,19 +395,21 @@ class TestVelgDag:
 
 
 class TestGultOgToAvTre:
-    def test_gult_fra_siste_boersdag_ogsaa_en_annen_dag(self, klient):
+    def test_gult_og_2_av_3_fra_dagen_som_vises(self, klient):
         """Designregler §3. 07.10 har DNB 3 av 3 og EQNR 2 av 3, mens siste
-        børsdag har EQNR 3 av 3 og DNB 2 av 3. Ville feilet hvis gult kom
-        fra dagen som vises, eller 2 av 3 ble merket en annen dag."""
+        børsdag har EQNR 3 av 3 og DNB 2 av 3. Snudd i story 8.44 (AK13):
+        raden merkes etter signalet den dagen, som på siste børsdag. Testen
+        het test_gult_fra_siste_boersdag_ogsaa_en_annen_dag, og gult kom fra
+        siste børsdag uten pille, og 2 av 3 ble ikke merket. Ville feilet med
+        merkingen fra siste børsdag."""
         _basen()
         html = klient.get("/?periode=velg&dag=2026-10-07").data.decode("utf-8")
         eqnr_klasse, eqnr = _rad(html, "EQNR")
         dnb_klasse, dnb = _rad(html, "DNB")
-        assert eqnr_klasse == "gul" and "3 av 3 siste børsdag" in eqnr
-        assert dnb_klasse == "" and "siste børsdag" not in dnb and "3 av 3" in dnb
-        for symbol in ("EQNR", "DNB"):
-            celle = _rad_html(html, symbol)
-            assert "tre-av-tre" not in celle and "to-av-tre" not in celle and "skiller seg ut" not in celle
+        assert dnb_klasse == "utslag alle" and "siste børsdag" not in dnb
+        assert eqnr_klasse == "utslag" and "siste børsdag" not in eqnr
+        assert '<span class="pille tre-av-tre">3 av 3</span>' in _rad_html(html, "DNB")
+        assert '<span class="pille to-av-tre">2 av 3</span>' in _rad_html(html, "EQNR")
 
     def test_ved_en_periode_merkes_2_av_3_som_paa_siste_boersdag(self, klient):
         """Ved en periode gjelder signalet siste børsdag, så 2 av 3 merkes.
@@ -458,15 +461,17 @@ class TestSoeyleneOgLinja:
         assert "Indeksen, den stiplede linja: +5,00 %." in dagen
         assert "Endring per aksje 07.10" in dagen
 
-    def test_bransjesymbolet_er_gult_ved_3_av_3_siste_boersdag(self, klient):
-        """Som før (FR-105): EQNR har 3 av 3 siste børsdag og DNB 2 av 3,
-        også med en valgt dag der det er omvendt."""
+    def test_bransjesymbolet_er_gult_ved_3_av_3_den_dagen(self, klient):
+        """FR-105. Snudd i story 8.44 (AK13, spørsmål 11, som foreslått):
+        symbolet følger dagen. 07.10 har DNB 3 av 3 og EQNR 2 av 3. Testen het
+        test_bransjesymbolet_er_gult_ved_3_av_3_siste_boersdag, og symbolet
+        var gult ved EQNR, som har 3 av 3 siste børsdag."""
         _basen(med_indeks=True)
         html = klient.get("/?periode=velg&dag=2026-10-07").data.decode("utf-8")
         etiketter = {
             s: k for k, s in re.findall(r'<a class="etikett( tre-av-tre)?" href="/aksje/([A-Z]+)"', uten_fra(html))
         }
-        assert etiketter["EQNR"] == " tre-av-tre" and etiketter["DNB"] == ""
+        assert etiketter["DNB"] == " tre-av-tre" and etiketter["EQNR"] == ""
 
 
 class TestTabellensDag:

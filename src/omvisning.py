@@ -47,6 +47,10 @@ LAGRE_OG_FOELG = "Lagre og følg med"
 ADRESSE_OVERSIKT = "/"
 ADRESSE_SORTERT = "/?sorter=endring&orden=synkende"
 
+# Story 8.44 (AK38, ønsket 12.12 kl. 18:21): det boksen ikke dekker i steg 15
+# og 16, kurslinja og merkene på den.
+KURSLINJA = ["main figure svg.graf polyline.kurslinje", "main figure svg.graf .signaldag"]
+
 # Stegene bare i demoen, og stegene om notatene (borte med «Notater» av,
 # spørsmål 5).
 BARE_I_DEMOEN = frozenset({20})
@@ -428,7 +432,12 @@ def _steg(nr: int, side: str, tittel: str, **resten) -> dict:
         # vinduet; ellers står den nede, som i de andre stegene.
         # Story 8.42 (spørsmål 27): «smal» gir en smalere boks i steget, så
         # den står til høyre for det ringede på en bred skjerm (stil.css).
+        # Story 8.44 (AK38): «grafen» er boksen øverst under 640 px, og den
+        # smale boksen nede til høyre ellers, med kurslinja over boksen.
         "boks": resten.get("boks", ""),
+        # Story 8.44 (AK38 og AK40): elementer som skal stå synlige og fri av
+        # boksen når steget åpnes, uten egen ring (hjelp.js).
+        "synlig": resten.get("synlig", []),
         "html": "",
     }
 
@@ -660,17 +669,21 @@ def _innhold(
             [
                 # Story 8.38 (AK30, del 3 og tillegget kl. 19:42): merket er navnet
                 # knappen har den dagen, lest fra siden.
-                kortene(
+                # Story 8.44 (AK39, beskjeden 12.12 kl. 14:02): tre rader med
+                # knappene til venstre og forklaringen til høyre, i stedet for tre
+                # kort ved siden av hverandre, der den tredje kolonnen ble kuttet.
+                # Ingen tekst er endret.
+                rader(
                     # Svaret på S9: knappene er kopier fra periodevalget på siden.
-                    kort(klon(".periodevalg li:first-child a", omslag=PERIODEVALG), "Siste børsdag"),
-                    kort(
+                    rad(klon(".periodevalg li:first-child a", omslag=PERIODEVALG), "Siste børsdag"),
+                    rad(
                         Markup("{} {}").format(
                             klon(".periodevalg li:nth-child(2) a", omslag=PERIODEVALG),
                             klon(".periodevalg li:nth-child(3) a", omslag=PERIODEVALG),
                         ),
                         "Endringen over en periode",
                     ),
-                    kort(klon(".periodevalg li.datoen", omslag="nav.periodevalg>ul"), "Bla, eller velg en dag"),
+                    rad(klon(".periodevalg li.datoen", omslag="nav.periodevalg>ul"), "Bla, eller velg en dag"),
                 ),
                 avsnitt("Alt på siden følger valget."),
                 graatt(
@@ -810,24 +823,27 @@ def _innhold(
         # Gjennomgangen 11.12 (ECH5): radene for T, B, I og den mørke streken
         # har krever, som raden for justeringsdagen, så steget ikke forklarer
         # en linje grafen ikke har (kort serie eller median 0).
+        # Story 8.44 (AK38, gruppens svar 12.12 kl. 14:08 på spørsmål 27): korte
+        # linjer, så hver får plass på én linje i den smale boksen. Det som er
+        # tatt ut («… gir utslag»), står i «Mer om grafen».
         vindu = tall(p.ma_vindu, "heltall")
         dager = tall(p.volum_vindu, "heltall")
         return rader(
-            rad(grafmerke("kurs"), "kursen"),
-            rad(grafmerke("indeks"), "hovedindeksen"),
+            rad(grafmerke("kurs"), "Kursen"),
+            rad(grafmerke("indeks"), "Hovedindeksen"),
             rad(
                 Markup("{} {}").format(brikke("T", None), grafmerke("snitt")),
-                f"Trend: snittet de siste {vindu} børsdagene. Kursen langt over eller under gir utslag",
+                f"Trend: snittet de siste {vindu} børsdagene",
                 krever="svg.graf polyline.ma50linje",
             ),
             rad(
                 Markup("{} {}").format(brikke("B", None), grafmerke("baand")),
-                "Bevegelse: lyst bånd, vanlig sving. Kursen utenfor båndet gir utslag",
+                "Bevegelse: lyst bånd, vanlig sving",
                 krever="svg.graf polygon.baand",
             ),
             rad(
                 Markup("{} {}").format(brikke("I", None), grafmerke("grense")),
-                "Interesse: gul strek i volumet. Søyle over streken gir utslag",
+                "Interesse: gul strek i volumet",
                 krever="svg.graf polyline.grensestrek",
             ),
             rad(
@@ -842,21 +858,23 @@ def _innhold(
         # justeringsdagen står bare når grafen har en strek (spørsmål 2), og
         # ordet «utbytte» står ikke (spørsmål 1, FR-407). ECH6: tallene går
         # gjennom tall(), og «3 av 3» står alene når terskelen er 3.
+        # Story 8.44 (AK38, gruppens svar 12.12 kl. 14:08 på spørsmål 27): terskelen
+        # står én gang, som overlinje, og så retningene uten tall, bare dem
+        # grafen har (krever). «Regnet i ettertid» bare når grafen har en slik dag.
         alle = f"{tall(ANTALL_SJEKKER, 'heltall')} av {tall(ANTALL_SJEKKER, 'heltall')}"
         utslag = alle if p.terskel >= ANTALL_SJEKKER else f"{tall(p.terskel, 'heltall')} eller {alle}"
         return Markup("").join(
             [
+                Markup('<p class="omvisning-gruppe">Dager med {}:</p>').format(utslag),
                 rader(
-                    rad(
-                        grafmerke("positiv"),
-                        f"positiv: en dag som skilte seg ut, {utslag}",
-                    ),
-                    rad(grafmerke("negativ"), "negativ"),
-                    rad(grafmerke("blandet"), "blandet"),
+                    rad(grafmerke("positiv"), "Positiv", krever="svg.graf .signaldag.positiv"),
+                    rad(grafmerke("negativ"), "Negativ", krever="svg.graf .signaldag.negativ"),
+                    rad(grafmerke("blandet"), "Blandet", krever="svg.graf .signaldag.blandet"),
                     rad(grafmerke("alle"), f"{alle}: alle tre slo ut"),
+                    rad(grafmerke("ettertid"), "Regnet i ettertid", krever="svg.graf .signaldag.ettertid"),
                     rad(
                         grafmerke("justeringsdag"),
-                        "justeringsdag: kursen er justert den dagen",
+                        "Justeringsdag: kursen er justert",
                         krever="svg.graf line.justeringsdag",
                     ),
                 ),
@@ -953,11 +971,10 @@ def _innhold(
                 avsnitt(
                     "Signalet bygger bare på kurs og volum. Nyheter, rapporter og planer finner du hos selskapet selv."
                 ),
-                # Svaret på S9: lenken er en kopi fra siden, i linja med teksten, så
-                # boksen ikke blir høyere enn plassen under ringen (steg 19).
-                Markup('<p class="omvisning-avsnitt omvisning-lenkelinje">{} {}</p>').format(
-                    lenke, "selskapets egne sider med årsrapporter, kvartalstall og presentasjoner"
-                ),
+                # Svaret på S9: lenken er en kopi fra siden. Story 8.44 (AK43 a,
+                # svaret 12.12 kl. 16:30): den står i kolonnen til venstre, som
+                # merkene i de andre stegene, og ikke i linja med teksten.
+                rader(rad(lenke, "selskapets egne sider med årsrapporter, kvartalstall og presentasjoner")),
                 graatt(graa),
             ]
         )
@@ -1015,7 +1032,11 @@ def _innhold(
                     ),
                 ),
                 # Story 8.38 (R15): demobasen lages på nytt ved hver start.
-                graatt(f"Ett kort per aksje. Slett fjerner hele kortet. {_lagres('Notatene lagres bare', demo)}"),
+                # Story 8.44 (T18, AK4): «Slett linja» ved hver linje.
+                graatt(
+                    "Ett kort per aksje. «Slett linja» tar bort én linje, og «Slett» hele kortet. "
+                    f"{_lagres('Notatene lagres bare', demo)}"
+                ),
             ]
         )
     if nr == 22:
@@ -1356,10 +1377,17 @@ def _alle_stegene(eksempel: Eksempel | None) -> list[dict]:
             "Dagen med ord, av KI",
             # Gjennomgangen av 8.38 (ECH12): med KI-oppsettet ringes bare det, fordi
             # hele delen er høyere enn plassen over boksen; uten oppsett hele delen.
-            anker=["#boersdagen-kort-fortalt:not(:has(.ki-oppsett))", "#boersdagen-kort-fortalt .ki-oppsett"],
+            # Story 8.44 (AK41, beskjeden 12.12 kl. 16:18): ringen tar også med
+            # linja om Min liste med radene og «Skrevet av appen.».
+            anker=[
+                "#boersdagen-kort-fortalt:not(:has(.ki-oppsett))",
+                "#boersdagen-kort-fortalt .ki-oppsett",
+                "#boersdagen-kort-fortalt .min-liste-linje",
+            ],
             adresse=ADRESSE_OVERSIKT,
         ),
-        _steg(10, "oversikt", "Hvilken dag vil du se?", anker=[".periodehode"], adresse=ADRESSE_OVERSIKT),
+        # Story 8.44 (AK39): den smale boksen (420 px) på samme sted, nede til høyre.
+        _steg(10, "oversikt", "Hvilken dag vil du se?", anker=[".periodehode"], adresse=ADRESSE_OVERSIKT, boks="smal"),
         _steg(
             11,
             "oversikt",
@@ -1388,8 +1416,27 @@ def _alle_stegene(eksempel: Eksempel | None) -> list[dict]:
         # så grafen med navnene står under den, også ved 390 px. Spørsmål 21
         # (svaret 11.12 kl. 14:25): steget er delt i to, med ringen rundt hele
         # grafen med volumet og så rundt kurslinja.
-        _steg(15, "aksje", "Linjene i grafen", anker=["main figure svg.graf"], boks="oeverst"),
-        _steg(16, "aksje", "Merkene på kurslinja", anker=["main figure svg.graf polyline.kurslinje"], boks="oeverst"),
+        # Story 8.44 (AK38, gruppens ønske 12.12 kl. 18:21, som erstatter «ved
+        # siden av eller rett under grafen»): fra 640 px står boksen nede til
+        # høyre som i de andre stegene, smal og lav, så «Lukk», «Tilbake» og
+        # «Neste» står på samme sted. Siden ruller så kurslinja og merkene på
+        # den står over boksen (synlig). Under 640 px står boksen øverst, som før.
+        _steg(
+            15,
+            "aksje",
+            "Linjene i grafen",
+            anker=["main figure svg.graf"],
+            boks="grafen",
+            synlig=KURSLINJA,
+        ),
+        _steg(
+            16,
+            "aksje",
+            "Merkene på kurslinja",
+            anker=["main figure svg.graf polyline.kurslinje"],
+            boks="grafen",
+            synlig=KURSLINJA,
+        ),
         # Gjennomgangen av 8.38 (ECH12): ringen tar hele delen, som før; med bare
         # oppsettet gikk den 5 px inn under boksen ved 1920 px, uten å være for høy.
         _steg(17, "aksje", "Signalet forklart, med og uten KI", anker=["#ki-teksten", "#ki-teksten .ki-oppsett"]),
@@ -1412,7 +1459,15 @@ def _alle_stegene(eksempel: Eksempel | None) -> list[dict]:
             ],
         ),
         _steg(19, "aksje", "Vil du vite hva som skjer i selskapet?", anker=["p.investorboble a"]),
-        _steg(20, "investorside", "Slik ser det ut i demoen", anker=["main header.selskap"]),
+        # Story 8.44 (AK40, beskjeden 12.12 kl. 14:10–14:12): slagordet og teksten
+        # under står synlige og fri av boksen, som flyttes ikke.
+        _steg(
+            20,
+            "investorside",
+            "Slik ser det ut i demoen",
+            anker=["main header.selskap"],
+            synlig=["p.boble", "figcaption.ki-merke", "p.oppdiktet"],
+        ),
         _steg(
             21,
             "aksje",
