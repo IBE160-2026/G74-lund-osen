@@ -747,3 +747,69 @@ def test_m3_bare_tellingen_for_versjonen_oeker(request, tmp_path, versjonen, den
     foer = _foer("/", vist=None, ekstra=f"localStorage.setItem('ose-omvisning-{den_andre}', '2');")
     r = _kjoer(html, tmp_path, BREDDE, HOEYDE, skriptet, foer)
     assert r == {"boks": True, versjonen: "1", den_andre: "2"}, r
+
+
+# --- Gjennomgangen 13.12, M4 (TH3): Lukk, Esc og Ferdig skriver «lukket» (AK44) --
+
+
+@pytest.mark.parametrize("handlingen", ["Lukk", "Esc"])
+def test_m4_lukk_og_esc_skriver_lukket(klient, tmp_path, handlingen):  # noqa: F811
+    """Gruppens svar 13.12 kl. 13:02 (M4): ville feilet hvis «Lukk» eller Esc
+    ikke skrev «lukket» i nøkkelen, for eksempel med avslutt() i stedet for
+    lukket() i tast(). Omvisningen har åpnet seg selv én gang før, og åpner
+    seg selv nå."""
+    html = klient.get("/").data.decode("utf-8")
+    gjoer = 'document.querySelector(".omvisning .omvisning-lukk").click();' if handlingen == "Lukk" else ESC
+    skriptet = f"""
+      await vent(80);
+      const aapnet = Boolean(document.querySelector(".omvisning"));
+      const foer = localStorage.getItem("ose-omvisning-demo");
+      {gjoer}
+      await vent(80);
+      ferdig({{aapnet, foer, boks: Boolean(document.querySelector(".omvisning")),
+              etter: localStorage.getItem("ose-omvisning-demo")}});
+    """
+    r = _kjoer(html, tmp_path, BREDDE, HOEYDE, skriptet, _foer("/", vist="1"))
+    assert r == {"aapnet": True, "foer": "2", "boks": False, "etter": "lukket"}, r
+
+
+def test_m4_ferdig_paa_siste_steg_skriver_lukket(klient, tmp_path):  # noqa: F811
+    """M4: ville feilet hvis siste steg eller «Ferdig» ikke skrev «lukket», så
+    omvisningen åpnet seg selv igjen etter at brukeren hadde gått gjennom
+    den."""
+    aksjen = dataene(klient.get("/").data.decode("utf-8"))["aksjen"]
+    stegene = dataene(klient.get("/").data.decode("utf-8"))["steg"]
+    siste = stegene[-1]
+    adresse = siste["adresse"] or _adressen(siste["side"], aksjen)
+    html = klient.get(adresse).data.decode("utf-8")
+    i = len(dataene(html)["steg"]) - 1
+    skriptet = """
+      await vent(80);
+      const knappen = document.querySelector(".omvisning .omvisning-ferdig");
+      const foer = localStorage.getItem("ose-omvisning-demo");
+      if (knappen) knappen.click();
+      await vent(80);
+      ferdig({ferdig: Boolean(knappen), foer, boks: Boolean(document.querySelector(".omvisning")),
+              etter: localStorage.getItem("ose-omvisning-demo")});
+    """
+    r = _kjoer(html, tmp_path, BREDDE, HOEYDE, skriptet, _foer(adresse, steget=i, aksjen=aksjen, vist="1"))
+    assert r == {"ferdig": True, "foer": "lukket", "boks": False, "etter": "lukket"}, r
+
+
+def test_m4_knappen_omvisning_teller_ikke(klient, tmp_path):  # noqa: F811
+    """M4: ville feilet hvis knappen «Omvisning» talte som en gang omvisningen
+    åpnet seg selv, eller tok bort «lukket»."""
+    html = klient.get("/").data.decode("utf-8")
+    skriptet = """
+      await vent(80);
+      const foer = Boolean(document.querySelector(".omvisning"));
+      document.querySelector(".omvisning-start").click();
+      await vent(80);
+      ferdig({foer, boks: Boolean(document.querySelector(".omvisning")),
+              etter: localStorage.getItem("ose-omvisning-demo")});
+    """
+    for vist in ("3", "lukket"):
+        mappe = tmp_path / vist
+        mappe.mkdir()
+        r = _kjoer(html, mappe, BREDDE, HOEYDE, skriptet, _foer("/", vist=vist))
+        assert r == {"foer": False, "boks": True, "etter": vist}, (vist, r)
