@@ -2,7 +2,7 @@
 title: "Product Brief: OSE Signal"
 status: final
 created: 2026-09-20
-updated: 2026-10-06T23:00
+updated: 2026-12-13T14:19
 ---
 
 # Product Brief: OSE Signal
@@ -59,3 +59,16 @@ Ved kildefeil vises siste kjente data med tidsstempel, og «ingen tydelige signa
 Neste steg er personlig oppfølging: egne aksjelister og til slutt brukerens egen portefølje. Med en større EODHD-plan kan brukeren følge flere aksjer.
 
 **Videre lesning:** [PRD-en](prds/prd-G74-lund-osen-2026-09-20/prd.md), [målingene](prds/prd-G74-lund-osen-2026-09-20/malinger.md) og [datakildenes vilkår](../../docs/kilder-og-rettigheter.md).
+
+## Tillegg 13.12.2026
+
+Versjon 8 står uendret over. Siden 06.10 har appen fått mer enn versjon 8 beskriver. Alt står i PRD-en og endringsloggen:
+
+- «Følg en aksje»: egne aksjer, opptil 18 i alt, og ferdige lister å bytte til (egne aksjelister fra visjonen).
+- Nivåer for omsetning på Følg-siden. Grensene i sjekkene er satt for aksjene over 32 MNOK.
+- Notater per aksje, med signalet den dagen og signalet nå.
+- Omvisning i appen, og visning på smal skjerm (mobiltilpasning sto utenfor v1).
+- Kveldshenting som går av seg selv, på Windows.
+- Appen lenker ikke til NewsWeb, bare til selskapets investorside.
+
+Suksesskriteriene står som i versjon 8. Status ved innleveringen: fylles inn etter brukertest 3 og README-prøven.

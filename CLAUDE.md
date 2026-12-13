@@ -85,6 +85,13 @@ et sitat som ikke fantes».
     *Lagt til 2026-10-06 (story 9.6):* gjeldende tag er nå
     `arbeidskrav-product-brief-v8`. Versjon 8 er 785 ord, telt på samme måte, og
     en ny versjon skal fortsatt ikke bli lengre.
+    *Lagt til 2026-12-13 (gruppens svar 11.12 kl. 19:40 og 13.12 kl. 14:30,
+    rådet anbefalte det):* unntak: «Tillegg 13.12.2026» står nederst i
+    `product-brief.md`, etter faglærers tilbakemelding 06.10: «Oppdater
+    product brief i repoet når dere har gjort endringene»
+    (`tilbakemelding-product-brief.md` 114). Versjon 8 over tillegget står
+    urørt, og ordgrensen gjelder versjon 8. Morgensjekken melder at briefen er
+    endret etter `arbeidskrav-product-brief-v8`, og det er ventet.
 18. **Hver instruksjon lagres ordrett, også når den skrives rett inn.** Den
     lagres i `docs/ai-prompts/<ÅÅÅÅ-MM-DD>.md` før den utføres, med klokkeslett.
     Når den er utført, legges en linje under med commitene og utfallet. Linjen
