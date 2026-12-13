@@ -725,3 +725,25 @@ def test_r5_foelg_paa_en_rad_lukker_omvisningen(klient, tmp_path):  # noqa: F811
     """
     r = _kjoer(html, tmp_path, BREDDE, HOEYDE, skriptet, foer)
     assert r == {"boks": False, "gikk": [], "steget": None}, r
+
+
+# --- Gjennomgangen 13.12, M3 (TH2): gangene telles for hver versjon (AK44) -----
+
+
+@pytest.mark.parametrize(("versjonen", "den_andre"), [("ekte", "demo"), ("demo", "ekte")])
+def test_m3_bare_tellingen_for_versjonen_oeker(request, tmp_path, versjonen, den_andre):
+    """Gruppens svar 13.12 kl. 13:02 (M3): ville feilet hvis den ekte
+    versjonen talte med demoens nøkkel, for eksempel med
+    O.vistNoekkel("demo") i hjelp.js, eller endret nøkkelen til den andre
+    versjonen. Den ekte versjonen har aksjer her, så omvisningen åpner seg."""
+    k = request.getfixturevalue("klient" if versjonen == "demo" else "ekte")
+    html = k.get("/").data.decode("utf-8")
+    assert f'data-versjon="{versjonen}"' in html
+    skriptet = """
+      await vent(80);
+      ferdig({boks: Boolean(document.querySelector(".omvisning")),
+              demo: localStorage.getItem("ose-omvisning-demo"), ekte: localStorage.getItem("ose-omvisning-ekte")});
+    """
+    foer = _foer("/", vist=None, ekstra=f"localStorage.setItem('ose-omvisning-{den_andre}', '2');")
+    r = _kjoer(html, tmp_path, BREDDE, HOEYDE, skriptet, foer)
+    assert r == {"boks": True, versjonen: "1", den_andre: "2"}, r
