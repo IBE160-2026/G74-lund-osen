@@ -694,6 +694,22 @@ class TestAK19Ankeret:
         lenkene = re.findall(r'<a class="visknapp" href="([^"]+)"', nav)
         assert len(lenkene) == 2 and all(lenke.endswith("#perioden") for lenke in lenkene), lenkene
 
+    def test_tom_min_liste_lander_ved_aksjetoppen(self, versjon):
+        """Gjennomgangen 13.12 (ECH9): uten aksjer i Min liste står ikke
+        perioden der, så «Min liste» lander ved #aksjetoppen, som står. Ville
+        feilet med #perioden, som ikke finnes på siden. «Alle» lander på
+        perioden som før."""
+        for symbol in ("BRFE", "KVST", "NLYS", "LSTF", "SGNT"):
+            versjon.post("/min-liste/merk", data={"symbol": symbol, "til": "fjern", "tilbake": "/"})
+        tom = side(versjon, "/min-liste")
+        assert 'Min liste <span class="antall">0</span>' in tom
+        assert 'id="perioden"' not in tom and 'id="aksjetoppen"' in tom
+        for adresse in ("/min-liste", "/min-liste?vis=alle"):
+            nav = re.search(r'<nav class="visvalg".*?</nav>', side(versjon, adresse), re.S).group()
+            alle, min_liste = re.findall(r'<a class="visknapp" href="([^"]+)"', nav)
+            assert alle.endswith("#perioden") and min_liste.endswith("#aksjetoppen"), (adresse, alle, min_liste)
+        assert 'id="perioden"' in side(versjon, "/min-liste?vis=alle")
+
     def test_sorteringen_som_foer(self, versjon):
         """Vern (spørsmål 12): sorteringen lander ved «Aksjene» (besto før)."""
         s = side(versjon, "/")
