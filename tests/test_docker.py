@@ -4315,10 +4315,14 @@ class TestReadmeForNybegynnere:
         # og README-prøven står bak knappen «Neste i v1». tests/test_readme_runden_9_32.py
         # regner tallene. Ville feilet hvis «Status» begynte med noe annet.
         # Gruppens svar 04.12 kl. 21:58: linja sier «punkter ferdig» og «ekstra ferdig».
+        # Gruppens svar 12.12 kl. 12:40 (rådet anbefalte det): «Versjon 1 leveres
+        # 15.12.2026», og «README-prøven står igjen» er tatt bort, så prøven tester den
+        # endelige README-en. Var «Versjon 1 er ferdig: …, og README-prøven står igjen.».
         assert re.match(
-            r"\nVersjon 1 er ferdig: \d+ punkter ferdig, \d+ ekstra ferdig, og README-prøven står igjen\.\n\n<details>\n",
+            r"\nVersjon 1 leveres 15\.12\.2026: \d+ punkter ferdig og \d+ ekstra ferdig\.\n\n<details>\n",
             status,
         ), status[:300]
+        assert "README-prøven står igjen" not in status
         assert "under utvikling" not in status
         for innhold in (
             "hentingen",
@@ -4558,8 +4562,10 @@ class TestReadmeForNybegynnere:
         # Story 8.26 (tillegg 23, gruppens svar 12.11 kl. 16:23): setningen
         # sier at versjon 1 er ferdig, og hva «Ekstra» er. Ville feilet hvis
         # beskrivelsen fortsatt sa at appen er under utvikling og ikke ferdig.
+        # Gruppens svar 12.12 kl. 12:40: «Versjon 1 leveres 15.12.2026». Var «Versjon 1 er ferdig».
         assert (
-            "selge. Versjon 1 er ferdig, og «Ekstra» under «Status» er det som er ferdig utover briefen." in beskrivelse
+            "selge. Versjon 1 leveres 15.12.2026, og «Ekstra» under «Status» er det som er ferdig utover briefen."
+            in beskrivelse
         )
         assert "under utvikling" not in beskrivelse and "ikke ferdig" not in beskrivelse
         # Tillegg 23: taket fra «Følg en aksje» står også. Ville feilet hvis

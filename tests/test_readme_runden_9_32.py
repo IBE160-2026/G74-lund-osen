@@ -213,7 +213,9 @@ def test_linja_under_status_har_tallene_fra_listene():
     ferdig, ekstra, neste = (len(lister[navn]) for navn in ("Ferdig", "Ekstra, ferdig", "Neste i v1"))
     assert neste == 1 and "README-en" in lister["Neste i v1"][0]
     # Gruppens svar 04.12 kl. 21:58: «punkter ferdig» og «ekstra ferdig», så linja sier hva tallene er.
-    linja = f"Versjon 1 er ferdig: {ferdig} punkter ferdig, {ekstra} ekstra ferdig, og README-prøven står igjen."
+    # Gruppens svar 12.12 kl. 12:40: «Versjon 1 leveres 15.12.2026», uten «og README-prøven
+    # står igjen». Prøven står fortsatt bak knappen «Neste i v1».
+    linja = f"Versjon 1 leveres 15.12.2026: {ferdig} punkter ferdig og {ekstra} ekstra ferdig."
     assert status.startswith(f"\n{linja}\n\n<details>\n<summary>Ferdig</summary>\n"), status[:200]
 
 

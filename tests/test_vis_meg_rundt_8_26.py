@@ -1681,7 +1681,10 @@ class TestReadmenSierAtV1ErFerdig:
         under utvikling."""
         readme = (ROT / "README.md").read_text(encoding="utf-8")
         assert "under utvikling" not in readme
-        assert readme.count("Versjon 1 er ferdig") == 2
+        # Gruppens svar 12.12 kl. 12:40: «Versjon 1 leveres 15.12.2026» i beskrivelsen og
+        # i linja under «Status». Var «Versjon 1 er ferdig» begge steder.
+        assert readme.count("Versjon 1 leveres 15.12.2026") == 2
+        assert "Versjon 1 er ferdig" not in readme
 
 
 def _tabellraden(navn: str) -> list[str]:
