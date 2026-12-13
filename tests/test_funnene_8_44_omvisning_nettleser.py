@@ -809,3 +809,23 @@ def test_ak33_raden_i_ettertid_paa_en_linje_ved_1366(versjon, tmp_path):
     r = _kjoer(html, tmp_path, 1366, 768, HJELP + RADEN_I_ETTERTID, UTEN_OMVISNING)
     assert r["tekst"], f"ingen rad om «i ettertid» på {aksjen} i {navn}"
     assert r["linjer"] == 1, r
+
+
+# --- Gjennomgangen 14.12: steg 16 uten merker (ECH8) og den tomme lista (TH4) --
+
+UTEN_MERKER = r"""
+document.querySelectorAll("svg.graf .signaldag, svg.graf line.justeringsdag").forEach((e) => e.remove());
+await visPaaNytt(INDEKSEN, ADRESSEN);
+const tittel = document.querySelector(".omvisning h2");
+ferdig({tittel: tittel ? tittel.textContent.trim() : null});
+"""
+
+
+def test_ech8_steg_16_hoppes_over_uten_merker(versjon, tmp_path):
+    """Gjennomgangen 14.12 (ECH8): ville feilet hvis steg 16 ble vist når
+    grafen verken har en dag med signal eller en justeringsdag, så boksen
+    sto nesten tom. Merkene tas bort fra siden før steget vises."""
+    _, k = versjon
+    aksjen = dataene(k.get("/").data.decode("utf-8"))["aksjen"]
+    r = _ett_steg(k, tmp_path, aksjen, 16, 1280, 800, UTEN_MERKER)
+    assert r["tittel"] and r["tittel"] != "Merkene på kurslinja", r

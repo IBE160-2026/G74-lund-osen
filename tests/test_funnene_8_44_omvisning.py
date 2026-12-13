@@ -197,3 +197,15 @@ def test_ak43_steg_19_er_en_rad(demo):
     html = str(omvisning._innhold(19, STANDARD, demo, None, 2026, 15))
     assert "omvisning-lenkelinje" not in html
     assert _forklaringene(html) == ["selskapets egne sider med årsrapporter, kvartalstall og presentasjoner"]
+
+
+def test_ech8_steg_16_krever_et_merke_paa_grafen(klient):  # noqa: F811
+    """Gjennomgangen 14.12 (ECH8, lav, vinduets valg: steget hoppes over):
+    ville feilet hvis steg 16 ikke krevde en dag med signal eller en
+    justeringsdag på grafen, så det sto nesten tomt for en aksje uten slike
+    merker. Nettlesertesten for det samme står i
+    test_funnene_8_44_omvisning_nettleser.py."""
+    oversikten = klient.get("/").data.decode("utf-8")
+    side = klient.get(dataene(oversikten)["aksjen"]).data.decode("utf-8")
+    (steg_16,) = [s for s in dataene(side)["steg"] if s["nr"] == 16]
+    assert steg_16["krever"] == ["svg.graf .signaldag", "svg.graf line.justeringsdag"], steg_16
