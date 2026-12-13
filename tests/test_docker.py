@@ -653,7 +653,22 @@ class TestReadme:
         # henting samme dag trenger bonuskvoten. Var «... gir den forrige
         # børsdag, og samme dag etter kl. 22 trengs bonuskvote ...».
         assert "Før kl. 22 på en børsdag henter den forrige børsdag" in klar[0]
-        assert "bonuskvote hos EODHD" in klar[0]
+        # Gruppens svar 12.12 kl. 12:52, steg 3 (rådet anbefalte det): raden sier begge
+        # oppførslene, som fetch_prices.py: første henting og nye forsøk bruker aldri
+        # bonuskvoten (2.3b, 2.3c), og hentingen etter kl. 22 tar resten fra den hvis den
+        # dekker det, ellers 0 kall (vurder_kvote, _kvelden). Var «… og dagens kurser etter
+        # kl. 22 trenger da bonuskvote hos EODHD».
+        assert "Første henting og nye forsøk på kurser som mangler, bruker aldri bonuskvoten hos EODHD." in klar[0]
+        assert (
+            "Hentingen etter kl. 22 samme dag tar resten fra bonuskvoten hvis den dekker det, og ellers bruker "
+            "den 0 kall." in klar[0]
+        )
+        from fetch_prices import _kvelden, kall_til_nye_forsoek, vurder_kvote
+
+        assert vurder_kvote(igjen=4, bonus=100, antall=16) == 12
+        assert vurder_kvote(igjen=4, bonus=5, antall=16) is None
+        assert kall_til_nye_forsoek(igjen=20, grense=20, antall=16) == 4
+        assert "tas resten fra bonuskvoten hvis den dekker det. Ellers bruker den 0 kall" in _kvelden(16)
         steg8 = _steg("Den ekte versjonen", 8)
         assert "Første gang går det når som helst; før kl. 22 en børsdag gir den forrige børsdag." in steg8
         assert "når basen er tom, kan du også hente på dagtid og i helgen" in _hjelp()

@@ -1715,11 +1715,34 @@ class TestTabellenOmForskjellene:
         # Story 9.19 (gruppens svar 17.11 kl. 18:26): pila for mobil, som nevnte
         # «Børsdagen kort fortalt», er tatt ut, så raden nevner den. Demoen har
         # teksten om dagen (test_ki_dagen.py::TestDemoen).
-        assert demoen == "Ferdige tekster for siste dag, også «Børsdagen kort fortalt», laget én gang med Gemma"
+        # Gruppens svar 12.12 kl. 12:45 (rådet anbefalte det): «laget én gang med Gemma»
+        # stemte ikke for «Børsdagen kort fortalt», som er skrevet for hånd (8.35). Var
+        # «Ferdige tekster for siste dag, også «Børsdagen kort fortalt», laget én gang med Gemma».
+        assert demoen == (
+            "Ferdige tekster for siste dag, også «Børsdagen kort fortalt». De fleste er laget én gang med "
+            "Gemma, og noen er skrevet for hånd i de faste formene og merket slik"
+        )
+        # Gruppens svar 12.12 kl. 12:45: siden sier hvorfor når kontrollen stopper en
+        # tekst. Aksjesiden gjorde det før, og «Børsdagen kort fortalt» fra 8.44 (AK9).
         assert ekte == (
             "På: Gemma på maskinen, som vinduet i Windows tilbyr å hente første gang, eller en egen nøkkel "
-            "til en KI-tjeneste. Uten modell lages ingen tekst, og siden sier hvordan den slås på"
+            "til en KI-tjeneste. Uten modell lages ingen tekst, og siden sier hvordan den slås på. "
+            "Stopper kontrollen en tekst, sier siden hvorfor"
         )
+        import json
+
+        from ki_visning import GRUNNER, MERKE_FOR_HAAND
+        from kilogg import SKREVET_FOR_HAAND
+
+        radene = json.loads((ROT / "src" / "demo_ki_tekster.json").read_text(encoding="utf-8"))["radene"]
+        dagen = json.loads((ROT / "src" / "demo_ki_dagen.json").read_text(encoding="utf-8"))["rad"]
+        for_haand = sum(r["modell"] == SKREVET_FOR_HAAND for r in radene) + (dagen["modell"] == SKREVET_FOR_HAAND)
+        gemma = sum(r["modell"].startswith("gemma") for r in radene) + dagen["modell"].startswith("gemma")
+        assert dagen["modell"] == SKREVET_FOR_HAAND
+        assert gemma > for_haand > 0, (gemma, for_haand)
+        # «Merket slik»: merket på siden for en tekst skrevet for hånd.
+        assert "skrevet for hånd" in MERKE_FOR_HAAND and "ikke laget av KI" in MERKE_FOR_HAAND
+        assert "Ingen KI-tekst for denne dagen: teksten sa mer enn regelen, og ble ikke vist." in GRUNNER.values()
         assert "OSE_KI_TJENESTE=lokal" in (ROT / ".env.example").read_text(encoding="utf-8")
         tilbudet = (ROT / "start" / "ki-modell.ps1").read_text(encoding="utf-8")
         assert "function Ki-HentGemma" in tilbudet and "function Ki-EgenNoekkel" in tilbudet

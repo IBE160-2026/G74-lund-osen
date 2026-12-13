@@ -23,8 +23,13 @@ RADENE = (
     # Story 8.38 (AK16, spørsmål 15): «Demoversjon», ikke «Eksempeltall», som stripa.
     ("Kurser", "f8a5d7fe35b905e0"),
     ("Trenger", "72411dfbec7605c6"),
-    ("KI-tekst", "f8eac204b045866d"),
-    ("Klar", "1e5c8ccfae0c44f8"),
+    # Gruppens svar 12.12 kl. 12:45 (rådet anbefalte det): i demoen er de fleste laget
+    # med Gemma og noen skrevet for hånd, og i den ekte versjonen sier siden hvorfor når
+    # kontrollen stopper en tekst (8.44 for «Børsdagen kort fortalt»). Var f8eac204b045866d.
+    ("KI-tekst", "9ea9ea8cd3fab317"),
+    # Gruppens svar 12.12 kl. 12:52, steg 3: begge oppførslene med bonuskvoten, som
+    # fetch_prices.py gjør. Var 1e5c8ccfae0c44f8.
+    ("Klar", "15fa894cd5322fb8"),
     ("Dagen", "5d1f3e721e655979"),
     # Story 8.38 (AK20): «Venter på hentingen etter kl. 22», som den gule boksen.
     ("Endringer i lista", "84d03bd426dd965f"),
