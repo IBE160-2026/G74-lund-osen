@@ -2370,11 +2370,15 @@ MOBILKNAPPEN = "Bilder av appen på mobil (demoen)"
 # Story 9.19 (gruppens svar 17.11 kl. 18:26): knappen med bildene ved 390 px er tatt
 # bort, og én linje rett etter knappen med bildene lenker til mappa, med gruppens ord
 # «mobil kanskje kommer senere». Bildene står i mappa og i «Mappestruktur».
-MOBILLINJEN = (
-    "Bildene fra smal skjerm, 390 px bred som på en mobil, ligger i "
-    f"[`{MOBILMAPPA}`]({MOBILMAPPA}). I v1 svarer appen bare på denne maskinen (127.0.0.1), "
-    "så mobil kanskje kommer senere."
+# Gruppens svar 12.12 kl. 12:52 (rådet anbefalte det): gruppens to setninger ordrett,
+# og så lenken til mappa, som før. Ingen mobilbilder vises i selve README-en. Var
+# «Bildene fra smal skjerm, 390 px bred som på en mobil, ligger i […]. I v1 svarer
+# appen bare på denne maskinen (127.0.0.1), så mobil kanskje kommer senere.»
+MOBILSETNINGEN = (
+    "Appen passer også på smal skjerm (390 px, som en mobil). I versjon 1 svarer den bare på maskinen "
+    "den kjører på (127.0.0.1), så å åpne den fra mobilen er videre arbeid."
 )
+MOBILLINJEN = f"{MOBILSETNINGEN} Bildene ligger i [`{MOBILMAPPA}`]({MOBILMAPPA})."
 BILDENE_PAA_MOBIL = (
     "docs/appen/mobil/oversikten-390-demo.png",
     "docs/appen/mobil/notatene-brfe-390-demo.png",
@@ -3079,7 +3083,11 @@ class TestBildeneAvAppen:
         README-en utenfor «Mappestruktur», eller uten mappa eller et av bildene."""
         tekst = README.read_text(encoding="utf-8")
         assert tekst.count(MOBILLINJEN) == 1
-        assert "mobil kanskje kommer senere" in MOBILLINJEN
+        # Gruppens svar 12.12 kl. 12:52: gruppens setning, ikke «mobil kanskje kommer senere».
+        assert "så å åpne den fra mobilen er videre arbeid" in MOBILLINJEN
+        assert "mobil kanskje kommer senere" not in tekst
+        # Ingen mobilbilder i selve README-en, bare lenken til mappa.
+        assert not re.search(r"!\[[^\]]*\]\(docs/appen/mobil/", tekst)
         assert MOBILKNAPPEN not in tekst
         foer_mappestrukturen = tekst.split("\n## Mappestruktur\n", 1)[0]
         assert re.findall(r"\]\((docs/appen/mobil/[^)]*)\)", foer_mappestrukturen) == [MOBILMAPPA]

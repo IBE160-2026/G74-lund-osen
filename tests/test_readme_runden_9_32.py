@@ -140,8 +140,11 @@ def test_mobil_staar_bare_i_linja_om_bildene_fra_smal_skjerm():
     gang», eller linja om bildene fra smal skjerm mistet den."""
     readme = _readme()
     assert MOBIL not in readme
-    med_mobil = [linje for linje in readme.splitlines() if re.search(r"\bmobil kanskje kommer senere\b", linje)]
-    assert len(med_mobil) == 1 and med_mobil[0].startswith("Bildene fra smal skjerm"), med_mobil
+    # Gruppens svar 12.12 kl. 12:52 (rådet anbefalte det): linja har gruppens setning om
+    # mobilen, ikke «mobil kanskje kommer senere», og begynner med smal skjerm.
+    assert "mobil kanskje kommer senere" not in readme
+    med_mobil = [linje for linje in readme.splitlines() if re.search(r"\bfra mobilen er videre arbeid\b", linje)]
+    assert len(med_mobil) == 1 and med_mobil[0].startswith("Appen passer også på smal skjerm"), med_mobil
     foerste_gang = [linje for linje in readme.splitlines() if linje.startswith("**Første gang**")]
     assert len(foerste_gang) == 1
     # Resten av avsnittet står ordrett: det slutter med setningen før. Story

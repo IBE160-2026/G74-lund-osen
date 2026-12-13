@@ -35,7 +35,7 @@ Til faglærer:
 
 Flere bilder: [14 bilder av appen i demoen](docs/appen/bilder.md).
 
-Bildene fra smal skjerm, 390 px bred som på en mobil, ligger i [`docs/appen/mobil/`](docs/appen/mobil/). I v1 svarer appen bare på denne maskinen (127.0.0.1), så mobil kanskje kommer senere.
+Appen passer også på smal skjerm (390 px, som en mobil). I versjon 1 svarer den bare på maskinen den kjører på (127.0.0.1), så å åpne den fra mobilen er videre arbeid. Bildene ligger i [`docs/appen/mobil/`](docs/appen/mobil/).
 
 <a name="demoen-og-den-ekte-versjonen"></a>
 

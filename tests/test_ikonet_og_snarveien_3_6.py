@@ -410,7 +410,10 @@ class TestDokumentene:
         # bildene fra smal skjerm, og er tatt ut av avsnittet «Første gang». Svaret 17.11 er
         # erstattet bare for README-en; installasjonen har setningen som før.
         assert "Mobil kommer kanskje senere" not in readme
-        assert readme.count("så mobil kanskje kommer senere.") == 1
+        # Gruppens svar 12.12 kl. 12:52 (rådet anbefalte det): README-en har gruppens nye
+        # setning. Svaret 17.11 er erstattet bare for README-en; installasjonen står.
+        assert readme.count("så å åpne den fra mobilen er videre arbeid.") == 1
+        assert "mobil kanskje kommer senere" not in readme
         assert "Mobil kommer i en senere versjon" not in readme
         inst = (ROT / "docs" / "installasjon.md").read_text(encoding="utf-8")
         assert "snarveien «OSE Signal» på skrivebordet, eller «OSE Signal (demo)» for demoen" in inst
