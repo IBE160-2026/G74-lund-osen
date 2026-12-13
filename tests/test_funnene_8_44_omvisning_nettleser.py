@@ -820,6 +820,15 @@ const tittel = document.querySelector(".omvisning h2");
 ferdig({tittel: tittel ? tittel.textContent.trim() : null});
 """
 
+UTEN_JUSTERINGSDAG = r"""
+document.querySelectorAll("svg.graf line.justeringsdag").forEach((e) => e.remove());
+await visPaaNytt(INDEKSEN, ADRESSEN);
+const boks = document.querySelector(".omvisning");
+const lister = boks ? Array.from(boks.querySelectorAll("ul.omvisning-rader")) : [];
+ferdig({tittel: boks ? boks.querySelector("h2").textContent.trim() : null,
+        tomme: lister.filter((ul) => !ul.querySelector("li")).map((ul) => ul.getClientRects().length)});
+"""
+
 
 def test_ech8_steg_16_hoppes_over_uten_merker(versjon, tmp_path):
     """Gjennomgangen 14.12 (ECH8): ville feilet hvis steg 16 ble vist når
@@ -829,3 +838,15 @@ def test_ech8_steg_16_hoppes_over_uten_merker(versjon, tmp_path):
     aksjen = dataene(k.get("/").data.decode("utf-8"))["aksjen"]
     r = _ett_steg(k, tmp_path, aksjen, 16, 1280, 800, UTEN_MERKER)
     assert r["tittel"] and r["tittel"] != "Merkene på kurslinja", r
+
+
+def test_th4_en_tom_liste_i_steg_16_tar_ikke_plass(versjon, tmp_path):
+    """Gjennomgangen 14.12 (TH4): ville feilet hvis lista der skriptet har
+    tatt bort alle radene (justeringsdagen uten strek), tok plass i boksen,
+    som uten regelen .omvisning-rader:empty fra BL12."""
+    _, k = versjon
+    aksjen = dataene(k.get("/").data.decode("utf-8"))["aksjen"]
+    r = _ett_steg(k, tmp_path, aksjen, 16, 1280, 800, UTEN_JUSTERINGSDAG)
+    if r["tittel"] != "Merkene på kurslinja":
+        pytest.fail(f"steg 16 vises ikke: {r}")
+    assert r["tomme"] and all(n == 0 for n in r["tomme"]), r
