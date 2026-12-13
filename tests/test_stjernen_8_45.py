@@ -144,10 +144,12 @@ const skjema = document.getElementById('rad-%(symbol)s');
 const tr = skjema.closest('tr');
 tr.scrollIntoView({block: 'center'});
 const alle = Array.from(document.querySelectorAll('tr [id^="rad-"]')).map((el) => el.closest('tr'));
-// Raden over, eller raden under når raden er øverst (BRFE i demoen).
+// Raden over, eller raden under når raden er øverst (BRFE i demoen). nabo
+// sier hvilken (gjennomgangen 14.12, TH2).
+const nabo = alle[alle.indexOf(tr) - 1] ? 'over' : 'under';
 const over = alle[alle.indexOf(tr) - 1] || alle[alle.indexOf(tr) + 1];
 sessionStorage.setItem('test-foer', JSON.stringify({topp: tr.getBoundingClientRect().top,
-  over: over.querySelector('[id^="rad-"]').id, overTopp: over.getBoundingClientRect().top}));
+  over: over.querySelector('[id^="rad-"]').id, overTopp: over.getBoundingClientRect().top, nabo}));
 skjema.addEventListener('submit', (e) => e.preventDefault());
 skjema.dispatchEvent(new Event('submit', {bubbles: true, cancelable: true}));
 // AK3: skriptet legger plass=lagret i skjemaet.
@@ -189,16 +191,30 @@ await vent(400);
 r.senere = maal();
 r.plass = sessionStorage.getItem('test-plass');
 r.sti = sessionStorage.getItem('test-sti');
+r.nabo = foer.nabo;
 ferdig(r);
 """
 
-ADRESSENE = [("/", "HVDO"), ("/", "BRFE"), ("/min-liste?vis=alle", "HVDO"), ("/min-liste", "BRFE")]
+ADRESSENE = [
+    ("/", "HVDO"),
+    ("/", "BRFE"),
+    ("/min-liste?vis=alle", "HVDO"),
+    ("/min-liste", "BRFE"),
+    # Gjennomgangen 14.12 (TH2, AKF3): NLYS er merket og står midt i Min
+    # liste, så raden over brukes når raden blir borte. Og oversikten med
+    # «Min liste» (/?vis=min), der raden også blir borte.
+    ("/min-liste", "NLYS"),
+    ("/?vis=min", "BRFE"),
+    ("/?vis=min", "NLYS"),
+]
+# Der raden blir borte når en merket aksje tas ut.
+BARE_MIN_LISTE = ("/min-liste", "/?vis=min")
 
 
 def _trykk(klient, tmp_path, bredde: int, adresse: str, symbol: str, straks: bool) -> dict:  # noqa: F811
     foer = klient.get(adresse).get_data(as_text=True)
-    # BRFE er merket i demoen og tas ut; HVDO er ikke merket og tas inn.
-    til = "fjern" if symbol == "BRFE" else "merk"
+    # BRFE og NLYS er merket i demoen og tas ut; HVDO er ikke merket og tas inn.
+    til = "fjern" if symbol in MERKET_I_DEMOEN else "merk"
     # Skjemaet sendes med plass=lagret, som skriptet legger i det (r["plass"]).
     data = {"symbol": symbol, "til": til, "tilbake": adresse, "plass": "lagret"}
     svar = klient.post("/min-liste/merk", data=data)
@@ -211,10 +227,18 @@ def _trykk(klient, tmp_path, bredde: int, adresse: str, symbol: str, straks: boo
     return _kjoer(foer, tmp_path, bredde, SEND % ledd, neste=(etter, ETTER % ledd))
 
 
-def _sjekk(r: dict, *hva) -> None:
+def _sjekk(r: dict, adresse: str, symbol: str, bredde: int) -> None:
+    hva = (adresse, symbol, bredde)
     assert r["plass"] == "lagret", (*hva, r)
     # Gjennomgangen 14.12 (BL4): plassen er lagret for stien til siden.
     assert r["sti"] == "denne", (*hva, r)
+    # Gjennomgangen 14.12 (TH2): raden blir borte bare når en merket aksje tas
+    # ut uten «Alle», og da måles raden over, eller raden under når raden er
+    # øverst (BRFE).
+    borte = symbol in MERKET_I_DEMOEN and adresse in BARE_MIN_LISTE
+    assert r["raden"] is not borte and r["senere"]["raden"] is not borte, (*hva, r)
+    if borte:
+        assert r["nabo"] == ("under" if symbol == "BRFE" else "over"), (*hva, r)
     for maaling in (r, r["senere"]):
         assert abs(maaling["topp"] - maaling["foer"]) <= 1, (*hva, r)
         assert maaling["i_vinduet"], (*hva, r)
@@ -227,7 +251,10 @@ def test_stjernen_lar_siden_staa(klient, tmp_path, bredde, adresse, symbol):  # 
     (BRFE ut av Min liste uten «Alle»; raden under når den er øverst), står på
     samme sted i vinduet før og etter trykket (±1 px), og raden står i
     vinduet, ved «load» og 400 ms etter. Ville feilet med siden ved raden
-    (#rad-…), ved #aksjetoppen eller øverst."""
+    (#rad-…), ved #aksjetoppen eller øverst. Gjennomgangen 14.12 (TH2,
+    AKF3): også NLYS ut av Min liste, der raden over brukes, og BRFE og NLYS
+    ut av oversikten med «Min liste» (/?vis=min). Ville feilet hvis skriptet
+    brukte raden under når det finnes en rad over."""
     _sjekk(_trykk(klient, tmp_path, bredde, adresse, symbol, straks=False), adresse, symbol, bredde)
 
 
