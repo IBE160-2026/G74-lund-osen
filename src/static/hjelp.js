@@ -219,6 +219,7 @@ const OMVISNING = {
   // Gjennomgangen av 8.44 (ECH6): omvisningen har vært i gang i fanen, så den
   // åpner seg ikke selv igjen der, for eksempel etter Tilbake midt i den.
   I_FANEN: "ose-omvisning-i-fanen", // sessionStorage
+  PROEVE: "ose-omvisning-proeve", // localStorage: prøven på om lagringen virker (ECH7)
   // Story 8.44 (AK44, gruppens svar 12.12 kl. 17:55): hvor mange ganger
   // omvisningen har åpnet seg selv, eller LUKKET, i localStorage, med én
   // nøkkel for demoen og én for den ekte versjonen (vistNoekkel). Den gamle
@@ -572,6 +573,19 @@ if (typeof module === "object" && module.exports) {
       return v === null && navn + noekkel in minnet ? minnet[navn + noekkel] : v;
     } catch {
       return navn + noekkel in minnet ? minnet[navn + noekkel] : null;
+    }
+  }
+  // Gjennomgangen av 8.44 (ECH7): kan ikke nettleseren lagre i localStorage,
+  // åpner omvisningen seg aldri selv, fordi den ikke kan huske gangene eller
+  // «Lukk» til neste gang siden lastes.
+  function kanLagre() {
+    try {
+      const s = lagret("localStorage");
+      s.setItem(O.PROEVE, "1");
+      s.removeItem(O.PROEVE);
+      return true;
+    } catch {
+      return false;
     }
   }
   function skriv(navn, noekkel, verdi) {
@@ -1547,7 +1561,12 @@ if (typeof module === "object" && module.exports) {
     }
     if (boksen) rydd();
     const iFanen = les("sessionStorage", O.I_FANEN) !== null;
-    if (!iFanen && O.skalAapneSelv(SIDE, les("localStorage", vist), false) && her() === O.ADRESSE.oversikt) {
+    if (
+      !iFanen &&
+      O.skalAapneSelv(SIDE, les("localStorage", vist), false) &&
+      her() === O.ADRESSE.oversikt &&
+      kanLagre()
+    ) {
       skriv("localStorage", vist, O.etterAapning(les("localStorage", vist)));
       start();
     }
