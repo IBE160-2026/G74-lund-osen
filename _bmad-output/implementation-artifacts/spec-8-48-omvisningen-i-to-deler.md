@@ -1,0 +1,328 @@
+---
+title: 'Story 8.48: Omvisningen i to deler'
+type: 'feature'
+created: '2026-12-14'
+updated: '2026-12-14T00:26'
+status: 'in-progress'
+route: 'dispatch'
+baseline_commit: '9b587a72'
+context:
+  - '{project-root}/CLAUDE.md'
+  - '{project-root}/docs/ai-prompts/2026-12-13.md'
+  - '{project-root}/docs/ai-prompts/2026-12-14.md'
+  - '{project-root}/docs/brukertest.md'
+  - '{project-root}/_bmad-output/implementation-artifacts/spec-8-37c-omvisningen.md'
+---
+
+Skrevet 14.12 kl. 00:26 (`date`) på grenen `story-8-48-omvisningen-i-to-deler`
+i worktreen `G74-lund-osen-8-48`, laget fra `origin/main` (`9b587a72`). Funnet
+står i `docs/brukertest.md` (`d84a3f42`). Basen, DB-kopiene og `data/` er ikke
+lest, og ingen API-kall er gjort. 8.44 er ikke flettet, så 8.48 bygges fra main
+og legges oppå 8.44 når den er flettet (se «Kollisjoner med 8.44»).
+
+## Storyen
+
+Som **ny bruker** vil jeg ha en kort omvisning som svarer på «hvilke aksjer
+skilte seg ut – og hvorfor?», og så velge selv om jeg vil se resten, uten at
+et trykk på siden tar meg ut av omvisningen.
+
+## Grunnlaget
+
+Alt i tabellen er lest ordrett i denne økta.
+
+| Kilde | Hva den avgjør |
+|---|---|
+| Instruksjonen kl. 23:47 13.12 (`docs/ai-prompts/2026-12-13.md`, «Kl. 23:47: 8.48, omvisningen i to deler»), med stegene 0–4 og sluttmarkøren | Hele oppdraget: rekkefølgen i to deler, valgsteget, knappene, valget under «Omvisning», laget over siden, tekstene, de tre gangene og arbeidsmåten |
+| Statusen kl. 00:14 14.12 (`docs/ai-prompts/2026-12-14.md`, linje 84–93) | 8.48 bygges fra `origin/main` i egen worktree, ikke fra 8.44, og legges oppå main når 8.44 er flettet |
+| Brukertest 3, 13.12 (`docs/brukertest.md`, «Resultatet 13.12») | Funnet, med gruppens ord |
+| Tabellen over stegene i `spec-8-37c-omvisningen.md` (linje 133–163) | Numrene gruppen bruker i instruksjonen (se under) |
+
+## Det som er slått opp
+
+Linjenumrene gjelder `9b587a72`.
+
+- **Stegene** står i `src/omvisning.py`: tekstene i `_innhold()` (436–1298),
+  sidene, titlene og ringene i `_alle_stegene()` (1301–1496), og
+  `omvisningen()` (1510–1546) gir dem i nummerrekkefølge 1–30, uten steg 20 i
+  den ekte versjonen (`BARE_I_DEMOEN`) og uten 21 og 27 med «Notater» av
+  (`OM_NOTATENE`). Hvert steg er en ordbok (`_steg()`, 408–433) som rammen
+  skriver som JSON (`_ramme.html` 106).
+- **Skriptet** er `OMVISNING` i `src/static/hjelp.js` (207–406) og delen som
+  tegner boksen (500–1222). Telleren er `teller()` (290–294): «Steg 3 av 21».
+  Knappene lages i `vis()` (1157–1169): «Lukk» til venstre, «Tilbake» og
+  «Neste» til høyre; i det siste steget er «Lukk» skjult og «Ferdig» står der
+  «Neste» sto. «Omvisning» øverst kaller `start()` (1178–1192) direkte.
+- **Første gang:** `skalAapneSelv()` (347–349) og `oppstart()` (1199–1211):
+  omvisningen åpner seg selv på oversikten uten valg når
+  `localStorage["ose-omvisning-vist"]` er tom, og `start()` skriver «ja».
+- **Ingen lag over siden:** boksen er `position: fixed` med `z-index: 50`, og
+  ringene har `pointer-events: none` (`stil.css` 1751, 1873). Alt på siden kan
+  trykkes, og en lenke tar brukeren til en annen side, der omvisningen lukkes
+  stille (`oppstart()`, 1207–1208). Det er det testpersonen opplevde.
+- **«Trykk» i stegene:** steg 2 (515), 3 (523, 529 og tittelen 1314), 5 (576),
+  6 (592 og tittelen 1331), 8 (624, 633), 11 (697), 18 (912), 22 (1023), 24
+  (1107), 25 (1129) og 26 (1142, 1147). «Etter et trykk på «Følg»» i steg 29
+  (1261) og «med ett trykk» i tittelen til steg 29 beskriver, og ber ikke om
+  noe.
+- **Lenken tilbake** på aksjesiden sier «‹ Min liste» når adressen har
+  `fra=/min-liste?vis=alle` (`app.les_fra()`, 3046–3067, `FRA_SIDENE` 3018–3022,
+  `tilbake_etter_merking()` 2953–2967 og `side_adresse()` 2991–3005).
+- **Panelet «Mine notater»** har knappen `#notatknapp` i stripa på alle sidene
+  (`_ramme.html` 68), så steg 27 kan stå på aksjesiden.
+
+### Gruppens numre mot koden
+
+Instruksjonen sier «stegnumrene er dagens». Titlene gruppen gir, viser at
+numrene er de i tabellen i `spec-8-37c-omvisningen.md`, før 8.39 delte
+«Kursgrafen» i «Linjene i grafen» (15) og «Merkene på kurslinja» (16). Fra
+«Signalet forklart» er koden ett nummer høyere:
+
+| Gruppen | Tittelen i instruksjonen | Koden (`nr`) |
+|---|---|---|
+| 1–14 | Velkommen … Hvorfor [navn] fikk [x av 3] | 1–14, samme nummer |
+| 15 | Kursgrafen | 15 og 16 |
+| 16 | Signalet forklart, med og uten KI | 17 |
+| 17 | Hva skjedde dag for dag | 18 |
+| 18, 19 (bare demoen) | lenken til investorsiden, investorsiden | 19, 20 |
+| 20 | (notatene) | 21 |
+| 21 | Veien tilbake | 22 |
+| 22, 23, 24 | Børsometeret, Bransjene: én rute per aksje, tabellen | 23, 24, 25 |
+| 25 | Min liste | 26 |
+| 26 | Mine notater | 27 |
+| 27, 28 | Følg | 28, 29 |
+| 29 | Innstillinger | 30 |
+
+Med begge stegene om kursgrafen har del 1 **13 steg**, ikke 12. Det står som
+spørsmål 1 under «Til gruppen».
+
+## Løsningen
+
+### Rekkefølgen (steg 2 i instruksjonen)
+
+Én liste i `src/omvisning.py` bestemmer rekkefølgen, og en annen har den
+gamle:
+
+```python
+GAMMEL_REKKEFOELGE = tuple(range(1, SISTE_STEG + 1))
+DEL_1 = (1, 2, 6, 13, 14, 15, 16, 17, 18, 5, 12, 24, 3)
+DEL_2 = (4, 7, 8, 10, 11, 9, 23, 25, 26, 19, 20, 21, 27, 22, 28, 29, 30)
+TO_DELER = (*DEL_1, VALGSTEGET, *DEL_2)
+REKKEFOELGE = TO_DELER  # den gamle: REKKEFOELGE = GAMMEL_REKKEFOELGE
+```
+
+Den gamle settes tilbake ved å endre den siste linja. Stegene beholder
+numrene fra koden, så ingen annen kode eller test som slår opp et steg på
+nummeret, må endres. `VALGSTEGET` er nummer 0.
+
+- **Hvert steg** får `del` (1 eller 2, og 0 i den gamle rekkefølgen), `valg`
+  (sann bare for valgsteget) og `fra`.
+- **Aksjesiden åpnet fra Min liste:** i to deler står steg 19, 21, 27 og 22
+  på aksjesiden med `fra = "/min-liste?vis=alle"`, så adressen blir
+  `/aksje/<symbol>?fra=%2Fmin-liste%3Fvis%3Dalle` og lenken øverst sier
+  «‹ Min liste». Steg 27 («Mine notater: alltid for hånden») flyttes fra Min
+  liste til aksjesiden, med panelet åpnet der som før. Steg 20 er
+  investorsiden for samme aksje. I den gamle rekkefølgen er alt som før.
+- **Telleren** er «Del 1: 1 av 13» og «Del 2: 1 av N», der N teller stegene i
+  del 2 som vises i versjonen: 17 i demoen og 16 i den ekte, færre med
+  «Notater» av eller uten investorside. Valgsteget telles ikke, og har ingen
+  teller. I den gamle rekkefølgen er telleren «Steg 3 av 30» som før.
+- **Valgsteget** står etter steg 3, på oversikten, med tittelen
+  «Omvisning del 1 er ferdig», avsnittet «Vil du utforske appen selv, eller
+  fortsette til del 2, «Slik bruker du resten av appen»? Den forteller om
+  sortering, dagen med ord fra KI, hovedindeksen, notatene, Min liste, hele
+  Børsometeret og innstillingene.» og det grå «Omvisningen finner du igjen
+  under «Omvisning» øverst.», alt ordrett fra instruksjonen. «Fortsett til del
+  2» står på Nestes plass, «Tilbake» på sin vanlige, og «Utforsk selv» på
+  Lukks plass og avslutter.
+- **Knappene** står på samme sted i alle steg: avslutt til venstre («Lukk»,
+  «Utforsk selv» i valgsteget og «Ferdig» i det siste steget), og «Tilbake» og
+  «Neste» til høyre. I det siste steget står «Neste» der, men kan ikke
+  trykkes. Fra 640 px er knappen på Nestes plass like bred i alle steg
+  (12,5em), så «Tilbake» ikke flytter seg når den heter «Fortsett til del 2».
+  Under 640 px har knappene sin egen bredde, som før (spørsmål 5).
+- **«Omvisning» øverst** åpner et lite valg i boksen, på boksens vanlige
+  plass: tittelen «Omvisning», tre knapper under hverandre, «Del 1: Hvilke
+  aksjer skilte seg ut – og hvorfor?», «Del 2: Slik bruker du resten av
+  appen» og «Hele omvisningen», og «Lukk» på sin plass. Del 1 går til
+  valgsteget, og videre til del 2 med «Fortsett til del 2». Del 2 starter på
+  steg 4 på oversikten, og «Tilbake» i det første steget kan ikke trykkes.
+  «Hele omvisningen» går gjennom del 1 og rett videre til del 2, uten
+  valgsteget (spørsmål 4). Valget huskes i `sessionStorage`
+  (`ose-omvisning-delen`). I den gamle rekkefølgen starter knappen
+  omvisningen direkte, som før.
+
+### Ingen veier ut (steg 3 i instruksjonen)
+
+- **Laget over siden:** mens boksen står, ligger et gjennomsiktig lag
+  (`div.omvisning-lag`, `position: fixed; inset: 0; z-index: 45`) over siden
+  og under boksen. Et trykk på siden treffer laget og gjør ingenting; boksen
+  får fokus. Ringene ligger under laget og synes som før. Fokus som går ut av
+  boksen med Tab, settes tilbake i boksen. Unntaket er hjelpen omvisningen
+  selv åpner i steg 3, som står i nettleserens øverste lag. Laget tas bort
+  når omvisningen lukkes. Rulling med hjulet virker.
+- **Omvisningen gjør selv det steget viser:** den åpner hjelpen (steg 3),
+  sorterer (steg 8), åpner tabellen (25) og panelet (27), og går til
+  aksjesiden og de andre sidene med «Neste», som i dag.
+- **Tekstene** (ordrett fra instruksjonen der den gir dem, ellers under «Til
+  gruppen»):
+  - Steg 2: «Trykk på [navn] i tabellen …» blir «Neste steg viser hvor du går
+    inn på aksjesiden for [navn].» Setningen står bare når steget etter er
+    steg 6, så i den gamle rekkefølgen står ingen setning der.
+  - Steg 3, 6 og 11: «trykk på …» blir «Når omvisningen er ferdig, kan du
+    trykke på …».
+  - De andre stegene med «trykk» som oppfordring, og titlene til steg 3 og 6,
+    får nye ord (forslagene under «Til gruppen»).
+  - Steg 23: «Neste steg viser dem på kartet.» står bare når steget etter er
+    steg 24, fordi steg 24 står i del 1. Del 2 står da alene.
+- **Åpner seg selv** på del 1, på oversikten uten valg, de 3 første gangene
+  appen åpnes, og ikke etter at del 1 er gått gjennom: «Utforsk selv»,
+  «Fortsett til del 2», eller «Neste» fra steg 3 til del 2 i «Hele
+  omvisningen». Én gang er én fane: omvisningen åpner seg høyst én gang per
+  fane (`sessionStorage["ose-omvisning-i-fanen"]`, samme navn som i 8.44).
+  Gangene står i `localStorage["ose-omvisning-vist"]` som før: «1», «2» eller
+  «3», og «del1» når del 1 er gått gjennom. «ja» fra før, og alt annet som
+  ikke er et tall, regnes som at den ikke skal åpne seg igjen (som
+  `gangene()` i 8.44), så en bruker som alt har sett den, ikke får den igjen.
+  «Lukk» stopper den ikke (spørsmål 3).
+
+## Akseptkriteriene
+
+- **AK1** Rekkefølgen er `TO_DELER`: 1, 2, 6, 13, 14, 15, 16, 17, 18, 5, 12,
+  24, 3, valgsteget, 4, 7, 8, 10, 11, 9, 23, 25, 26, 19, 20, 21, 27, 22, 28, 29,
+  30 i demoen, og uten 20 i den ekte.
+- **AK2** `REKKEFOELGE = GAMMEL_REKKEFOELGE` gir 1–30 som før, uten valgsteg,
+  uten `del`, med steg 27 på Min liste og telleren «Steg n av N». Linja
+  `REKKEFOELGE = …` står én gang i fila.
+- **AK3** Telleren er «Del 1: n av 13» i del 1 og «Del 2: n av 17» (demoen) og
+  «Del 2: n av 16» (den ekte) i del 2, og valgsteget har ingen teller.
+- **AK4** Valgsteget har tittelen, avsnittet, det grå og de tre knappene
+  ordrett, med «Fortsett til del 2» på Nestes plass, «Tilbake» på sin plass og
+  «Utforsk selv» på Lukks plass.
+- **AK5** «Tilbake» og knappen på Nestes plass står på samme sted i alle steg,
+  også i valgsteget og det siste steget, og avslutt står på en egen plass som
+  ikke overlapper dem.
+- **AK6** «Omvisning» øverst viser de tre valgene ordrett, og hvert valg
+  starter riktig del.
+- **AK7** Mens boksen står, treffer et trykk på siden laget, ikke siden, og
+  et trykk i boksen treffer knappen. Etter «Lukk» er laget borte.
+- **AK8** Steg 19, 21, 27 og 22 står på aksjesiden med `fra`, og lenken øverst
+  heter «‹ Min liste».
+- **AK9** Ingen tekst eller tittel i noe steg har «trykk» som oppfordring:
+  «trykk» står bare som substantiv («et trykk», «ett trykk», «To trykk»), og
+  «trykke» bare etter «kan du».
+- **AK10** Omvisningen åpner seg selv på del 1 de 3 første gangene, høyst én
+  gang per fane, og ikke etter «Utforsk selv», «Fortsett til del 2» eller «ja»
+  fra før.
+- **AK11** README-en, `docs/hjelp.md` og FR-109 i `prd.md` sier det samme som
+  appen, med en datert linje i `prd-endringslogg.md`.
+
+## Testene
+
+Tester som feiler først, i egne commiter før koden:
+
+- `tests/test_omvisningen_i_to_deler_8_48.py` (uten nettleser): rekkefølgen i
+  demoen og den ekte (AK1), den gamle med én linje og `monkeypatch` (AK2),
+  `del`, `valg` og `fra` (AK8), valgsteget ordrett (AK4), ingen «trykk» som
+  oppfordring i alle stegene på alle sidene, demo og ekte (AK9), og med Node:
+  telleren, knappene, hoppene for delen og de tre gangene (AK3, AK10).
+- `tests/test_omvisningen_i_to_deler_8_48_nettleser.py` (Edge eller Chrome
+  uten hode, som 8.37c): knappene på samme sted i hver del av omvisningen og i
+  valgsteget og det siste steget (AK5), valgsteget med knappene (AK4), valget
+  under «Omvisning» (AK6), laget over siden med `elementFromPoint` (AK7),
+  telleren i begge deler (AK3) og de tre gangene (AK10), ved 1366 × 768 og
+  1920 × 1080.
+- Testene fra 8.37c og 8.38 som går gjennom stegene i nummerrekkefølge, får
+  den gamle rekkefølgen med `monkeypatch` (det er testen for den gamle), og
+  testene for knappene i det siste steget, «Første gang» og tekstene som er
+  endret, rettes til det nye.
+
+pytest kjøres ikke før vinduet sier fra (8.44, 8.45 og 8.46 går først).
+
+## Avtrykkene og bildene
+
+`src/omvisning.py`, `src/static/hjelp.js` og `src/static/stil.css` er med i
+avtrykkene i `tests/test_docker.py`. De regnes ut på nytt i samme commit som
+endringen. Bildene av omvisningen tas etter flettingen (instruksjonen, steg 4).
+
+## Kollisjoner med 8.44
+
+8.44 (`origin/story-8-44-funnene-i-den-ekte-versjonen`) er ikke flettet.
+Lest med `git diff origin/main origin/story-8-44-funnene-i-den-ekte-versjonen
+-- src/static/hjelp.js src/omvisning.py` og stilarket.
+
+| Sted | 8.44 | 8.48 | Når 8.48 legges oppå |
+|---|---|---|---|
+| `OMVISNING`-konstantene i `hjelp.js` | `VIST` erstattet av `I_FANEN`, `PROEVE`, `GANGER` og `LUKKET`, og én nøkkel per versjon (`vistNoekkel`) | `GANGER`, `DEL1`, `I_FANEN` og `DELEN`, og `VIST` beholdt | Ta 8.44s nøkler og `vistNoekkel`, og la «del 1 gått gjennom» skrive `LUKKET` |
+| `skalAapneSelv`, `gangene`, `etterAapning` | Nye | De samme navnene og den samme regelen | Ta 8.44s; de er like |
+| `oppstart()` | Åpner seg selv med `I_FANEN` og `kanLagre()` | Åpner seg selv med `I_FANEN`, på del 1 | Ta 8.44s betingelse, og kall `start("1")` |
+| `vis()`, knappene | «Lukk» skriver `LUKKET`, og `Ferdig` skriver `LUKKET` | Avslutt-plassen har «Lukk», «Utforsk selv» eller «Ferdig», og «Neste» står i det siste steget | Bygg knappene som i 8.48, og la `lukket()` fra 8.44 stå bak «Lukk» og «Ferdig» hvis gruppen vil (spørsmål 3) |
+| `gaaTil()` | Skriver `I_FANEN` først | Hopper over stegene utenfor delen, og merker del 1 | Begge |
+| `start()` | Skriver ikke `VIST` | Tar delen, viser valget | 8.48 |
+| `stil.css`, `.omvisning-knapper` | AK43 c: «Lukk» til høyre sammen med de to andre, og `min-width: 84px` på «Neste» | Knappen på Nestes plass er 12,5em fra 640 px, og «Ferdig» står på Lukks plass | Behold 8.44s plassering av «Lukk», og 12,5em på Nestes plass |
+| `_steg()` i `omvisning.py` | Nøkkelen `synlig` | Nøklene `del`, `valg` og `fra` | Begge |
+| `_innhold()` | Steg 10, 15, 16, 19 og 21 | Steg 2, 3, 5, 6, 8, 11, 18, 22, 23, 24, 25, 26 og valgsteget | Ulike steg; ingen konflikt i teksten |
+| `_alle_stegene()` | Steg 9, 10, 15, 16 og 20 | Titlene til steg 3 og 6 | Ulike linjer |
+| `tests/test_omvisningen_8_37c*.py`, `test_omvisningen_8_38_nettleser.py`, `test_vis_meg_rundt_8_26.py` | Rettet for AK38, AK43 og AK44 | Den gamle rekkefølgen med `monkeypatch`, og knappene | Begge; slå sammen for hånd |
+| Avtrykkene i `tests/test_docker.py` | Nye | Nye | Regnes ut på nytt etter sammenslåingen |
+
+**Ulik regel:** i 8.44 stopper «Lukk», Esc og «Ferdig» at omvisningen åpner
+seg selv (AK44, svaret 12.12 kl. 17:55). Instruksjonen for 8.48 sier bare at
+den ikke åpner seg etter at del 1 er gått gjennom. Spørsmål 3.
+
+## Til gruppen
+
+### Nye tekster som ikke står ordrett i instruksjonen
+
+Hver tekst er ordrett slik den står i appen etter 8.48. [navn] og [symbol]
+fylles inn fra eksempelet.
+
+| Steg | Før | Etter |
+|---|---|---|
+| 3, tittel | «Lurer du på noe? Trykk på ?» | «Lurer du på noe? Se etter ?» |
+| 3 | «Trykk på ? ved en overskrift for å få en forklaring. Her er hjelpen for Signalstyrke åpnet til venstre.» | «Når omvisningen er ferdig, kan du trykke på ? ved en overskrift for å få en forklaring. Her er hjelpen for Signalstyrke åpnet til venstre.» (mønsteret fra instruksjonen) |
+| 3 | «Lukk: trykk på ? igjen, eller på [Lukk].» | «Den lukkes med ? igjen, eller med [Lukk].» |
+| 5 | «tom stjerne: ikke i Min liste. Trykk for å legge den til» | «tom stjerne: ikke i Min liste. Et trykk legger den til» |
+| 6, tittel | «Trykk på et selskap» | «Her går du inn på aksjesiden» |
+| 6 | «Trykk på et selskap for å gå rett til aksjesiden. Det virker overalt der et selskap står.» | «Når omvisningen er ferdig, kan du trykke på et selskap for å gå rett til aksjesiden. Det virker overalt der et selskap står.» (mønsteret) |
+| 8 | «Trykk på en overskrift for å sortere. Her er tabellen sortert på Endring.» | «Når omvisningen er ferdig, kan du trykke på en overskrift for å sortere. Her er tabellen sortert på Endring.» |
+| 8, grått | «Trykk to ganger for motsatt vei. «Standard rekkefølge» tar deg tilbake: …» | «To trykk gir motsatt vei. «Standard rekkefølge» tar deg tilbake: de som skilte seg ut, øverst.» |
+| 11 | «trykk på merket over en søyle for å gå rett til aksjen» | «når omvisningen er ferdig, kan du trykke på merket over en søyle for å gå rett til aksjen» (mønsteret, liten forbokstav som de andre radene) |
+| 18 | «… Trykk på en dag for hele siden den dagen.» | «hver børsdag: retningen, de tre merkene og signalstyrken. Et trykk på en dag viser hele siden den dagen.» |
+| 22 | «… Trykk der for å gå tilbake.» | «Øverst står siden du kom fra, for eksempel ‹ Markedsoversikt eller ‹ Børsometer. Når omvisningen er ferdig, kan du trykke der for å gå tilbake.» |
+| 23 | «Slik leser du børsometeret: fargene, rammene og størrelsen. Neste steg viser dem på kartet.» | I to deler: «Slik leser du børsometeret: fargene, rammene og størrelsen.» (står alene i del 2) |
+| 24, grått | «Trykk på en rute, for eksempel [symbol], for å gå rett til aksjesiden.» | «Når omvisningen er ferdig, kan du trykke på en rute, for eksempel [symbol], for å gå rett til aksjesiden.» |
+| 25 | «trykk igjen for å lukke» | «et nytt trykk lukker tabellen» |
+| 26 | «i Min liste: trykk for å ta den ut» | «i Min liste: et trykk tar den ut» |
+| 26 | «ikke i Min liste: trykk for å ta den inn» | «ikke i Min liste: et trykk tar den inn» |
+| Valget under «Omvisning» | – | Tittelen «Omvisning» |
+
+Del 2 har ingen andre steg som forutsetter del 1: steg 9 («Hvordan KI holdes
+i sjakk, ser du på aksjesiden.») og 25 («Tallene bak kartet …», etter steg 23
+om kartet) står alene. Steg 13 og 14 viser til «steg 2», som er steg 2 også i
+del 1.
+
+### Spørsmål
+
+1. **Del 1 har 13 steg, ikke 12 (middels).** «15 Kursgrafen» er to steg i
+   dag (15 «Linjene i grafen» og 16 «Merkene på kurslinja», delt av 8.39).
+   Forslag: begge i del 1, så telleren viser «Del 1: 1 av 13». Alternativet
+   er å flytte steg 16 til del 2 etter steg 19, så del 1 har 12, med én linje
+   (`DEL_1` og `DEL_2`).
+2. **«Fortsett til del 2» og «Neste» like brede (lav).** For at «Tilbake»
+   ikke skal flytte seg, er knappen på Nestes plass 12,5em bred i alle steg fra
+   640 px, også når den heter «Neste». Forslag: som bygget.
+3. **«Lukk» og de tre gangene (middels, bare når 8.44 også er flettet).** 8.44
+   lar «Lukk», Esc og «Ferdig» stoppe at omvisningen åpner seg selv. 8.48 lar
+   bare del 1 gjennomgått stoppe det. Forslag: begge stopper det når 8.44 er
+   flettet, fordi svaret 12.12 kl. 17:55 ikke er trukket tilbake.
+4. **«Hele omvisningen» uten valgsteget (lav).** Forslag: del 1 og del 2 rett
+   etter hverandre, fordi valget alt er gjort.
+5. **Under 640 px (lav).** Knappene har sin egen bredde, fordi tre knapper og
+   en bred «Fortsett til del 2» ikke får plass på 390 px. «Tilbake» kan da
+   flytte seg litt i valgsteget. Forslag: som bygget.
+6. **«notatene» i valgsteget med «Notater» av (lav).** Teksten er ordrett og
+   nevner notatene også når stegene om dem ikke står. Forslag: som den er.
+
+## Det som ble gjort
+
+Føres når storyen er bygget.
