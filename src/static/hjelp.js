@@ -1537,7 +1537,11 @@ if (typeof module === "object" && module.exports) {
     const alle = radene();
     const i = alle.indexOf(tr);
     const over = alle[i - 1] || alle[i + 1];
-    const overId = over ? over.querySelector('[id^="rad-"]').id : null;
+    // Gjennomgangen 14.12 (ECH1): uten en rad over eller under, når den siste
+    // raden i Min liste tas ut, lagres ingen plass. Da sender appen tilbake
+    // med ankeret som før (#rad-… eller #aksjetoppen).
+    if (!over) return;
+    const overId = over.querySelector('[id^="rad-"]').id;
     try {
       sessionStorage.setItem(
         NOEKKEL,
@@ -1545,7 +1549,7 @@ if (typeof module === "object" && module.exports) {
           id: skjema.id,
           topp: tr.getBoundingClientRect().top,
           over: overId,
-          overTopp: over ? over.getBoundingClientRect().top : null,
+          overTopp: over.getBoundingClientRect().top,
           tid: Date.now(),
           // Når siden der stjernen ble trykket, ble åpnet. Neste side ble
           // åpnet senere, målt med samme klokke.
