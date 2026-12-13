@@ -1,0 +1,335 @@
+"""Story 8.48: omvisningen i to deler prøvd i nettleseren.
+
+Som test_omvisningen_8_37c_nettleser.py: siden lages av Flasks testklient mot
+demobasen i tmp_path og åpnes fra fila i Edge eller Chrome uten hode, uten
+server og uten noe fra nettet (AD-8). Omvisningen går mellom sider, så hver
+del av den åpnes for seg med omvisningen på det første steget der, og
+testskriptet trykker på knappen på Nestes plass. Hvor omvisningen går, fanges
+i window.omvisningGaa (hjelp.js). Finnes ingen nettleser, hoppes testene over
+lokalt; i CI feiler de.
+"""
+
+import json
+import os
+
+import pytest
+
+import omvisning
+from test_hjelpefeltet import NETTLESER
+from test_omvisningen_8_37c import dataene, demomal, klient  # noqa: F401
+from test_omvisningen_8_37c_nettleser import _kjoer
+
+pytestmark = pytest.mark.skipif(
+    NETTLESER is None and not os.environ.get("CI"), reason="ingen Edge eller Chrome å prøve omvisningen i"
+)
+
+STOERRELSENE = [(1366, 768), (1920, 1080)]
+BREDDE, HOEYDE = 1366, 768
+DEL_1 = [1, 2, 6, 13, 14, 15, 16, 17, 18, 5, 12, 24, 3]
+DEL_2 = [4, 7, 8, 10, 11, 9, 23, 25, 26, 19, 20, 21, 27, 22, 28, 29, 30]
+VALGSTEGET = 0
+FRA_KODET = "fra=%2Fmin-liste%3Fvis%3Dalle"
+# Stegene der boksen står øverst i vinduet (8.39, spørsmål 20), så knappene
+# står et annet sted enn i de andre stegene.
+OEVERST = {15, 16}
+
+# Delene av omvisningen i demoen, side for side, i rekkefølgen den går.
+SEGMENTENE = [
+    ("oversikt", [1, 2, 6]),
+    ("aksje", [13, 14, 15, 16, 17, 18]),
+    ("oversikt", [5, 12]),
+    ("boersometer", [24]),
+    ("oversikt", [3, VALGSTEGET, 4, 7]),
+    ("sortert", [8]),
+    ("oversikt", [10, 11, 9]),
+    ("boersometer", [23, 25]),
+    ("min_liste", [26]),
+    ("aksje fra Min liste", [19]),
+    ("investorside", [20]),
+    ("aksje fra Min liste", [21, 27, 22]),
+    ("folg", [28, 29]),
+    ("innstillinger", [30]),
+]
+
+
+def _adressen(side: str, aksjen: str) -> str:
+    return {
+        "oversikt": "/",
+        "sortert": omvisning.ADRESSE_SORTERT,
+        "aksje": aksjen,
+        "aksje fra Min liste": f"{aksjen}?{FRA_KODET}",
+        "investorside": f"/investorside/{aksjen.removeprefix('/aksje/')}",
+        "boersometer": "/boersometer",
+        "min_liste": "/min-liste?vis=alle",
+        "folg": "/folg",
+        "innstillinger": "/innstillinger",
+    }[side]
+
+
+def _foer(
+    adresse: str,
+    *,
+    i: int | None = None,
+    aksjen: str = "",
+    vist: str | None = "ja",
+    i_fanen: bool = False,
+) -> str:
+    """Før skriptet: adressen siden har i appen, omvisningen på indeksen i
+    eller ikke i gang, gangene den har åpnet seg selv, om den alt har vært i
+    gang i fanen, og at testen fanger hvor den går."""
+    tilstand = (
+        f"sessionStorage.setItem('ose-omvisning', JSON.stringify({{i: {i}, retning: 1, adresse: {json.dumps(adresse)}}}));"
+        if i is not None
+        else "sessionStorage.removeItem('ose-omvisning');"
+    )
+    vist_ = f"localStorage.setItem('ose-omvisning-vist', {json.dumps(vist)});" if vist else ""
+    fanen = "sessionStorage.setItem('ose-omvisning-i-fanen', '1');" if i_fanen else ""
+    return (
+        "<script>"
+        f"window.omvisningAdressen = {json.dumps(adresse)};"
+        "window.gikk = []; window.omvisningGaa = (a) => window.gikk.push(a);"
+        "try { localStorage.removeItem('ose-omvisning-vist');"
+        "sessionStorage.removeItem('ose-omvisning-i-fanen'); sessionStorage.removeItem('ose-omvisning-delen');"
+        f"{vist_}{tilstand}{fanen}"
+        "sessionStorage.setItem('ose-omvisning-hopp', '[]');"
+        "sessionStorage.removeItem('ose-omvisning-mangler');"
+        f"sessionStorage.setItem('ose-omvisning-aksje', {json.dumps(aksjen)});"
+        "sessionStorage.removeItem('hjelpefelt-side'); } catch (e) {}"
+        "</script>"
+    )
+
+
+def _teller(nr: int) -> str:
+    if nr == VALGSTEGET:
+        return ""
+    if nr in DEL_1:
+        return f"Del 1: {DEL_1.index(nr) + 1} av {len(DEL_1)}"
+    return f"Del 2: {DEL_2.index(nr) + 1} av {len(DEL_2)}"
+
+
+# Testskriptet: for hvert steg måles de tre knappene, og så trykkes knappen på
+# Nestes plass, til siste steg i delen.
+GJENNOM = """
+  const ut = {steg: []};
+  const r = (el) => { const x = el.getBoundingClientRect(); return [x.top, x.bottom, x.left, x.right].map(Math.round); };
+  await vent(80);
+  for (let n = 0; n < ANTALL; n++) {
+    const boks = document.querySelector(".omvisning");
+    if (!boks) { ut.feil = "ingen boks ved steg " + n; break; }
+    const k = (v) => boks.querySelector(".omvisning-knapper " + v);
+    const avslutt = k(".omvisning-lukk"), tilbake = k(".omvisning-tilbake"), neste = k(".omvisning-neste");
+    ut.steg.push({
+      tittel: boks.querySelector("h2").textContent,
+      teller: boks.querySelector(".omvisning-teller").textContent,
+      avslutt: [r(avslutt), avslutt.textContent, avslutt.hidden],
+      tilbake: [r(tilbake), tilbake.textContent, tilbake.hidden],
+      neste: [r(neste), neste.textContent, neste.disabled, neste.hidden],
+    });
+    if (n < ANTALL - 1) { neste.click(); await vent(80); }
+  }
+  ferdig(ut);
+"""
+
+
+def _overlapper(a, b) -> bool:
+    return a[2] < b[3] and a[3] > b[2] and a[0] < b[1] and a[1] > b[0]
+
+
+@pytest.mark.parametrize(("bredde", "hoeyde"), STOERRELSENE)
+def test_knappene_paa_samme_sted_i_begge_delene(klient, tmp_path, bredde, hoeyde):  # noqa: F811
+    """AK3, AK4 og AK5: ville feilet hvis «Tilbake» eller knappen på Nestes
+    plass flyttet seg i ett steg, også i valgsteget («Fortsett til del 2») og
+    det siste steget, hvis avslutt sto oppå en av dem, hvis knappene hadde
+    andre navn enn i instruksjonen, eller telleren talte feil i en del."""
+    aksjen = dataene(klient.get("/").data.decode("utf-8"))["aksjen"]
+    alle = []
+    for n, (side, numrene) in enumerate(SEGMENTENE):
+        adresse = _adressen(side, aksjen)
+        html = klient.get(adresse).data.decode("utf-8")
+        steg = dataene(html)["steg"]
+        i = next(j for j, s in enumerate(steg) if s["nr"] == numrene[0])
+        mappe = tmp_path / f"del-{n}"
+        mappe.mkdir()
+        r = _kjoer(
+            html,
+            mappe,
+            bredde,
+            hoeyde,
+            GJENNOM.replace("ANTALL", str(len(numrene))),
+            _foer(adresse, i=i, aksjen=aksjen),
+        )
+        assert "feil" not in r, (side, numrene, r)
+        titlene = {s["nr"]: s["tittel"] for s in steg}
+        assert [s["tittel"] for s in r["steg"]] == [titlene[nr] for nr in numrene], (side, r)
+        alle += list(zip(numrene, r["steg"], strict=True))
+    assert [nr for nr, _ in alle] == [*DEL_1, VALGSTEGET, *DEL_2]
+    for nr, s in alle:
+        assert s["teller"] == _teller(nr), (nr, s["teller"])
+        navnene = (s["avslutt"][1], s["tilbake"][1], s["neste"][1])
+        if nr == VALGSTEGET:
+            assert navnene == ("Utforsk selv", "Tilbake", "Fortsett til del 2"), (nr, s)
+        elif nr == DEL_2[-1]:
+            assert navnene == ("Ferdig", "Tilbake", "Neste") and s["neste"][2] is True, (nr, s)
+        else:
+            assert navnene == ("Lukk", "Tilbake", "Neste") and s["neste"][2] is False, (nr, s)
+        assert not (s["avslutt"][2] or s["tilbake"][2] or s["neste"][3]), (nr, "en knapp er skjult", s)
+        assert not _overlapper(s["avslutt"][0], s["tilbake"][0]), (nr, s)
+        assert not _overlapper(s["avslutt"][0], s["neste"][0]), (nr, s)
+    nede = [s for nr, s in alle if nr not in OEVERST]
+    assert len({tuple(s["tilbake"][0]) for s in nede}) == 1, {tuple(s["tilbake"][0]) for s in nede}
+    assert len({tuple(s["neste"][0]) for s in nede}) == 1, {tuple(s["neste"][0]) for s in nede}
+    # Avslutt har sin egen plass: venstre kant og høyden er de samme, selv om
+    # navnet er «Lukk», «Utforsk selv» eller «Ferdig».
+    assert len({(s["avslutt"][0][0], s["avslutt"][0][2]) for s in nede}) == 1, [s["avslutt"] for s in nede]
+
+
+@pytest.mark.parametrize(("bredde", "hoeyde"), STOERRELSENE)
+def test_laget_over_siden(klient, tmp_path, bredde, hoeyde):  # noqa: F811
+    """AK7: ville feilet hvis et trykk på en lenke på siden nådde lenken mens
+    omvisningen var åpen, hvis knappene i boksen ikke kunne trykkes, hvis
+    fokus kunne flyttes ut på siden, eller hvis laget sto igjen etter «Lukk»."""
+    html = klient.get("/").data.decode("utf-8")
+    skriptet = """
+      await vent(80);
+      const lenke = document.querySelector("header.stripe a.sideknapp");
+      const x = lenke.getBoundingClientRect();
+      const cx = x.left + x.width / 2, cy = x.top + x.height / 2;
+      const paaSiden = document.elementFromPoint(cx, cy);
+      const n = document.querySelector(".omvisning .omvisning-neste").getBoundingClientRect();
+      const iBoksen = document.elementFromPoint(n.left + n.width / 2, n.top + n.height / 2);
+      lenke.focus();
+      await vent(30);
+      const fokus = Boolean(document.activeElement && document.activeElement.closest(".omvisning"));
+      const lag = document.querySelectorAll(".omvisning-lag").length;
+      document.querySelector(".omvisning .omvisning-lukk").click();
+      await vent(80);
+      const etter = document.elementFromPoint(cx, cy);
+      ferdig({laget: Boolean(paaSiden && paaSiden.closest(".omvisning-lag")),
+              knappen: Boolean(iBoksen && iBoksen.closest(".omvisning-neste")), fokus, lag,
+              etter: Boolean(etter && lenke.contains(etter)), igjen: document.querySelectorAll(".omvisning-lag").length});
+    """
+    r = _kjoer(html, tmp_path, bredde, hoeyde, skriptet, _foer("/", i=0))
+    assert r == {"laget": True, "knappen": True, "fokus": True, "lag": 1, "etter": True, "igjen": 0}, r
+
+
+@pytest.mark.parametrize(
+    ("knappen", "ventet"),
+    [
+        (".omvisning-lukk", {"boks": False, "vist": "del1"}),
+        (
+            ".omvisning-neste",
+            {"boks": True, "tittel": "Det viktigste først", "teller": "Del 2: 1 av 17", "vist": "del1"},
+        ),
+        (".omvisning-tilbake", {"boks": True, "teller": "Del 1: 13 av 13", "vist": "ja"}),
+    ],
+)
+def test_valgsteget(klient, tmp_path, knappen, ventet):  # noqa: F811
+    """AK4 og AK10: ville feilet hvis valgsteget ikke kom etter steg 3, hvis
+    «Utforsk selv» ikke avsluttet, «Fortsett til del 2» ikke gikk til del 2,
+    «Tilbake» ikke gikk til steg 3, eller del 1 ikke ble husket som gått
+    gjennom etter «Utforsk selv» og «Fortsett til del 2»."""
+    html = klient.get("/").data.decode("utf-8")
+    i = next(j for j, s in enumerate(dataene(html)["steg"]) if s["nr"] == 3)
+    skriptet = f"""
+      await vent(80);
+      document.querySelector(".omvisning .omvisning-neste").click();
+      await vent(80);
+      const valg = document.querySelector(".omvisning");
+      const foer = {{tittel: valg.querySelector("h2").textContent, teller: valg.querySelector(".omvisning-teller").textContent}};
+      valg.querySelector(".omvisning-knapper {knappen}").click();
+      await vent(80);
+      const boks = document.querySelector(".omvisning");
+      ferdig({{foer, boks: Boolean(boks), tittel: boks ? boks.querySelector("h2").textContent : null,
+              teller: boks ? boks.querySelector(".omvisning-teller").textContent : null,
+              vist: localStorage.getItem("ose-omvisning-vist")}});
+    """
+    r = _kjoer(html, tmp_path, BREDDE, HOEYDE, skriptet, _foer("/", i=i))
+    assert r["foer"] == {"tittel": "Omvisning del 1 er ferdig", "teller": ""}, r
+    for noekkel, verdi in ventet.items():
+        assert r[noekkel] == verdi, (noekkel, r)
+
+
+VALGENE = [
+    "Del 1: Hvilke aksjer skilte seg ut – og hvorfor?",
+    "Del 2: Slik bruker du resten av appen",
+    "Hele omvisningen",
+]
+
+
+@pytest.mark.parametrize(
+    ("valget", "ventet"),
+    [
+        (0, ("Velkommen til OSE Signal", "Del 1: 1 av 13", "1")),
+        (1, ("Det viktigste først", "Del 2: 1 av 17", "2")),
+        (2, ("Velkommen til OSE Signal", "Del 1: 1 av 13", "hele")),
+    ],
+)
+def test_valget_under_omvisning(klient, tmp_path, valget, ventet):  # noqa: F811
+    """AK6: ville feilet hvis «Omvisning» øverst startet omvisningen uten å
+    spørre, hvis valgene ikke var de tre ordrett, eller et valg startet en
+    annen del."""
+    html = klient.get("/").data.decode("utf-8")
+    skriptet = f"""
+      await vent(80);
+      document.querySelector(".omvisning-start").click();
+      await vent(80);
+      const boks = document.querySelector(".omvisning");
+      const valgene = Array.from(boks.querySelectorAll(".omvisning-valget button")).map((b) => b.textContent);
+      const foer = {{tittel: boks.querySelector("h2").textContent, valgene,
+                    lukk: boks.querySelector(".omvisning-knapper .omvisning-lukk").textContent,
+                    lag: document.querySelectorAll(".omvisning-lag").length}};
+      boks.querySelectorAll(".omvisning-valget button")[{valget}].click();
+      await vent(80);
+      const etter = document.querySelector(".omvisning");
+      ferdig({{foer, tittel: etter.querySelector("h2").textContent,
+              teller: etter.querySelector(".omvisning-teller").textContent,
+              delen: sessionStorage.getItem("ose-omvisning-delen")}});
+    """
+    r = _kjoer(html, tmp_path, BREDDE, HOEYDE, skriptet, _foer("/"))
+    assert r["foer"] == {"tittel": "Omvisning", "valgene": VALGENE, "lukk": "Lukk", "lag": 1}, r
+    assert (r["tittel"], r["teller"], r["delen"]) == ventet, r
+
+
+def test_valget_fra_en_annen_side_gaar_til_oversikten(klient, tmp_path):  # noqa: F811
+    """AK6: del 2 fra Børsometer starter på oversikten."""
+    html = klient.get("/boersometer").data.decode("utf-8")
+    skriptet = """
+      await vent(80);
+      document.querySelector(".omvisning-start").click();
+      await vent(80);
+      document.querySelectorAll(".omvisning .omvisning-valget button")[1].click();
+      await vent(80);
+      ferdig({gikk: window.gikk, delen: sessionStorage.getItem("ose-omvisning-delen"),
+              steget: JSON.parse(sessionStorage.getItem("ose-omvisning"))});
+    """
+    r = _kjoer(html, tmp_path, BREDDE, HOEYDE, skriptet, _foer("/boersometer"))
+    assert r == {"gikk": ["/"], "delen": "2", "steget": {"i": 0, "retning": 1, "adresse": "/"}}, r
+
+
+@pytest.mark.parametrize(
+    ("vist", "i_fanen", "ventet"),
+    [
+        (None, False, (True, "1")),
+        ("1", False, (True, "2")),
+        ("2", False, (True, "3")),
+        ("3", False, (False, "3")),
+        ("del1", False, (False, "del1")),
+        ("ja", False, (False, "ja")),
+        (None, True, (False, None)),
+    ],
+)
+def test_aapner_seg_selv_de_tre_foerste_gangene(klient, tmp_path, vist, i_fanen, ventet):  # noqa: F811
+    """AK10: ville feilet hvis omvisningen åpnet seg selv en fjerde gang,
+    etter at del 1 var gått gjennom, med «ja» fra før, to ganger i samme
+    fane, eller på noe annet enn del 1."""
+    html = klient.get("/").data.decode("utf-8")
+    skriptet = """
+      await vent(80);
+      const boks = document.querySelector(".omvisning");
+      ferdig({boks: Boolean(boks), teller: boks ? boks.querySelector(".omvisning-teller").textContent : null,
+              vist: localStorage.getItem("ose-omvisning-vist")});
+    """
+    r = _kjoer(html, tmp_path, BREDDE, HOEYDE, skriptet, _foer("/", vist=vist, i_fanen=i_fanen))
+    assert (r["boks"], r["vist"]) == ventet, r
+    if r["boks"]:
+        assert r["teller"] == "Del 1: 1 av 13", r
