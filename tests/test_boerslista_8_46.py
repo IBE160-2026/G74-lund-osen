@@ -401,3 +401,99 @@ class TestHentBoerslista:
         with pytest.raises(requests.HTTPError) as feil:
             fp.hent_boerslista(NOEKKEL)
         assert NOEKKEL not in str(feil.value) and "401" in str(feil.value)
+
+
+# --- AK6 og AK8: tekstene på «Følg en aksje» og i steg 3 ---------------------
+
+ALT_FULGT = "Aksjer appen alt følger, står ikke i lista."
+
+
+@pytest.fixture
+def sidene(tmp_path, monkeypatch):
+    """Den ekte versjonen fra en testbase under tmp_path, etter en henting
+    uten lista, så boersliste er tom. sidene.fyll() legger inn aksjer."""
+    from datetime import datetime
+
+    import app as app_modul
+    import ferdige_lister
+    from test_fetch_prices import OEYEBLIKK_22_09, kjoer_23
+
+    raa, base = tmp_path / "data" / "raa", tmp_path / "data" / "db" / "ose.db"
+    kjoer_23(raa, base, OEYEBLIKK_22_09)
+    monkeypatch.setattr(lagring_sqlite, "BASE_STI", base)
+    monkeypatch.delenv(app_modul.I_DEMO, raising=False)
+    monkeypatch.delenv(app_modul.I_DOCKER, raising=False)
+    monkeypatch.setattr(app_modul, "naa", lambda: datetime(2026, 9, 23, 12, 0).astimezone())
+    app_modul.app.config["TESTING"] = True
+    klient = app_modul.app.test_client()
+
+    def fyll(
+        koder=(("VIKF", "Vikvåg Forbruk ASA"), ("BWLPG", "BW LPG Ltd"), ("BAKKA", "Bakkafrost"), ("NYB", "Ny B ASA")),
+    ):
+        for kode, _ in koder:
+            monkeypatch.setitem(ferdige_lister.BRANSJE, kode, "Kraft")
+        tilkobling = aapne_base(base)
+        try:
+            with tilkobling:
+                tilkobling.executemany("INSERT INTO boersliste (kode, navn) VALUES (?, ?)", koder)
+        finally:
+            tilkobling.close()
+
+    def side(adresse="/folg"):
+        svar = klient.get(adresse)
+        assert svar.status_code == 200, adresse
+        return svar.get_data(as_text=True)
+
+    klient.fyll, klient.side = fyll, side
+    return klient
+
+
+def _steg_3(side: str) -> str:
+    delen = side.split('id="din-egen-liste"', 1)[1].split("</ol>", 1)[0]
+    return delen.split('<li class="kort-steg">')[3]
+
+
+class TestSidene:
+    def test_folg_naar_lista_er_tom(self, sidene):
+        """AK6: ville feilet hvis «Følg en aksje» med en tom boersliste sa
+        «0 aksjer på Oslo Børs kan følges.», eller «Ingen aksjer passer med
+        søket og filteret.» sto alene."""
+        side = sidene.side()
+        assert f'<p class="antall-folg boerslista-tom">{IKKE_HENTET} ' in side
+        assert "kan følges." not in side.split('<p class="antall-folg', 1)[1].split("</p>", 1)[0]
+        assert "aksjer på Oslo Børs kan følges." not in side
+        if "Ingen aksjer passer med søket og filteret." in side:
+            assert side.index(IKKE_HENTET) < side.index("Ingen aksjer passer med søket og filteret.")
+
+    def test_folg_naar_lista_har_aksjer(self, sidene):
+        """AK6: ville feilet hvis teksten sto når boersliste har rader."""
+        sidene.fyll()
+        side = sidene.side()
+        assert IKKE_HENTET not in side
+        assert '<span id="antall-alle">4</span> aksjer på Oslo Børs kan følges.' in side
+
+    def test_steg_3_naar_lista_er_tom(self, sidene):
+        """AK6: ville feilet hvis steg 3 med tomme ferdige lister ikke sa at
+        lista ikke er hentet, eller sa det når den har rader."""
+        # Som i test_vis_meg_rundt_8_26.py: én aksje i Min liste først.
+        sidene.post("/min-liste/merk", data={"symbol": "EQNR", "til": "merk", "tilbake": "/"})
+        steg = _steg_3(sidene.side("/min-liste"))
+        assert f'<p class="boerslista-tom">{IKKE_HENTET}</p>' in steg
+        assert steg.index("Start med dagens") < steg.index(IKKE_HENTET) < steg.index('<p class="handling">')
+        sidene.fyll()
+        assert IKKE_HENTET not in _steg_3(sidene.side("/min-liste"))
+
+    @pytest.mark.parametrize("fylt", [False, True])
+    def test_linja_om_aksjene_appen_foelger(self, sidene, fylt):
+        """AK8: ville feilet hvis linja manglet, eller ikke sto mellom
+        antallet og søket, med og uten aksjer i boersliste."""
+        if fylt:
+            sidene.fyll()
+        side = sidene.side()
+        linja = f'<p class="alt-fulgt">{ALT_FULGT}</p>'
+        assert side.count(linja) == 1
+        assert side.index('<p class="antall-folg') < side.index(linja) < side.index('id="filteret"')
+
+    def test_linja_ikke_paa_siden_for_en_aksje(self, sidene):
+        sidene.fyll()
+        assert ALT_FULGT not in sidene.side("/folg?kode=BWLPG")
