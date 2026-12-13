@@ -1870,6 +1870,24 @@ header.stripe button.sideknapp[hidden] { display: none; }
 .omvisning-knapper .omvisning-neste { background: var(--fyll); border-color: var(--fyll); color: var(--hvit); }
 .omvisning-knapper .omvisning-lukk { margin-right: auto; }
 .omvisning-knapper button:disabled { opacity: 0.5; cursor: default; }
+/* Story 8.48 (instruksjonen 13.12 kl. 23:47, steg 2): «Tilbake» og «Neste»
+   står på samme sted i alle steg. Knappen på Nestes plass er like bred om den
+   heter «Neste» eller «Fortsett til del 2», så «Tilbake» ikke flytter seg.
+   Knappen som avslutter, «Lukk», «Utforsk selv» eller «Ferdig», står til
+   venstre, og «Ferdig» er fylt som «Neste». Under 640 px er boksen hele
+   bredden, og knappen er så bred som navnet. */
+@media (min-width: 640px) {
+  .omvisning-knapper .omvisning-neste { width: 12.5em; white-space: nowrap; }
+}
+.omvisning-knapper .omvisning-ferdig { background: var(--fyll); border-color: var(--fyll); color: var(--hvit); }
+/* Valget under «Omvisning»: del 1, del 2 eller hele omvisningen. */
+.omvisning-valget { display: flex; flex-direction: column; align-items: stretch; gap: 8px; margin: 4px 0 4px; }
+.omvisning-valget button { font: inherit; text-align: left; padding: 8px 14px; border: 1px solid var(--strek-2);
+                           border-radius: 12px; background: var(--hvit); color: var(--blekk); cursor: pointer; }
+.omvisning-valget button:hover { border-color: var(--fyll); }
+/* Laget over siden tar imot trykkene mens omvisningen er åpen (steg 3 i
+   instruksjonen). Det er gjennomsiktig, under boksen og over ringene. */
+.omvisning-lag { position: fixed; inset: 0; z-index: 45; background: transparent; }
 .omvisning-ring { position: absolute; z-index: 40; pointer-events: none; box-sizing: border-box; border: 3px solid var(--oransje);
                   border-radius: 10px; }
 .omvisning-ring.liten { border-width: 2.5px; border-radius: 8px; }

@@ -164,7 +164,8 @@ SKRIPTET = """
       venstre: document.documentElement.classList.contains("felt-venstre"),
       valget: sessionStorage.getItem("hjelpefelt-side"),
       knappen: boks.querySelector(".omvisning-neste").textContent,
-      lukk: !boks.querySelector(".omvisning-lukk").hidden,
+      av: boks.querySelector(".omvisning-neste").disabled,
+      lukk: boks.querySelector(".omvisning-lukk").hidden ? null : boks.querySelector(".omvisning-lukk").textContent,
       tabellen: document.querySelector("details.tallene") ? document.querySelector("details.tallene").open : null,
       bredest: document.documentElement.scrollWidth,
       panelet: document.getElementById("notatpanel") ? !document.getElementById("notatpanel").hidden : null,
@@ -295,9 +296,13 @@ def test_ringene_og_knappene(klient, tmp_path, bredde, hoeyde, delen):  # noqa: 
         etter = r["steg"][numrene.index(3) + 1]
         assert etter["hjelp"] is None and etter["venstre"] is False and etter["valget"] is None, etter
     # AKF7c: siste steg har «Ferdig» og ingen «Lukk», de andre «Neste» og «Lukk».
+    # Story 8.48 (instruksjonen 13.12 kl. 23:47, steg 2): «Neste» står på sin
+    # plass også i det siste steget, og kan ikke trykkes, og «Ferdig» står på
+    # plassen til «Lukk».
     for nr, s in zip(numrene, r["steg"], strict=True):
         siste = nr == max(x for _, d in DELENE for x in d)
-        assert (s["knappen"], s["lukk"]) == (("Ferdig", False) if siste else ("Neste", True)), (nr, s)
+        ventet = ("Neste", True, "Ferdig") if siste else ("Neste", False, "Lukk")
+        assert (s["knappen"], s["av"], s["lukk"]) == ventet, (nr, s)
     # TH11: steg 26 har fire små ringer og ingen stor.
     if 26 in numrene:
         fem = r["steg"][numrene.index(26)]
