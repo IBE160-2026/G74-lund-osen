@@ -31,10 +31,11 @@ LINJA = re.compile(
     r"EODHD og en børskalender for årene før (\d{4})\. Det er ikke med i denne versjonen\."
 )
 # Story 8.44 (AK33, gruppens svar 11.12 kl. 20:46 på spørsmål 23): grunnen
-# til at dagen er regnet i ettertid.
+# til at dagen er regnet i ettertid. Tekst F fra svaret 13.12 kl. 12:38, så
+# raden står på én linje ved 1366 px.
 ETTERTID = (
-    "Stiplet ramme og «i ettertid»: kursene ble ikke hentet den kvelden, så appen skrev ingen vurdering da. "
-    "Signalet er regnet senere fra kursene, med regelen slik den er nå. Slike dager har ingen KI-tekst."
+    "Stiplet ramme og «i ettertid»: appen skrev ingen vurdering den kvelden, så signalet er regnet senere "
+    "fra kursene. Ingen KI-tekst."
 )
 
 

@@ -766,10 +766,11 @@ class TestAK32LenkenISiden:
 
 # Gruppens svar 13.12 kl. 11:30 (rådet anbefalte det): den kortere teksten,
 # så steg 18 i omvisningen ikke mister en ring ved 1366 × 768, og de tre
-# grunnene fra parentesen står i docs/hjelp.md.
+# grunnene fra parentesen står i docs/hjelp.md. Svaret 13.12 kl. 12:38: tekst
+# F, og «med regelen slik den er nå» står også i docs/hjelp.md.
 I_ETTERTID = (
-    "Stiplet ramme og «i ettertid»: kursene ble ikke hentet den kvelden, så appen skrev ingen vurdering da. "
-    "Signalet er regnet senere fra kursene, med regelen slik den er nå. Slike dager har ingen KI-tekst."
+    "Stiplet ramme og «i ettertid»: appen skrev ingen vurdering den kvelden, så signalet er regnet senere "
+    "fra kursene. Ingen KI-tekst."
 )
 
 
@@ -788,6 +789,15 @@ class TestAK33IEttertid:
         hjelp = (ROT / "docs" / "hjelp.md").read_text(encoding="utf-8")
         assert grunnene in hjelp
         assert grunnene not in tekst(side(versjon, "/aksje/BRFE"))
+
+    def test_regelen_staar_i_hjelpen(self, versjon):
+        """Svaret 13.12 kl. 12:38. Ville feilet med «med regelen slik den er
+        nå» i raden over kalenderen, som i d3cb6639, eller uten den i
+        docs/hjelp.md."""
+        regelen = "med regelen slik den er nå"
+        hjelp = (ROT / "docs" / "hjelp.md").read_text(encoding="utf-8")
+        assert regelen in hjelp
+        assert regelen not in tekst(side(versjon, "/aksje/BRFE"))
 
     def test_hjelpen_sier_grunnen(self):
         """Ville feilet uten grunnen i hjelpen bak ?, eller over 50 ord, også
