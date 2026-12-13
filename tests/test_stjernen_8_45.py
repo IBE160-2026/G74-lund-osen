@@ -378,3 +378,39 @@ def test_den_siste_raden_tas_ut(klient, tmp_path, bredde, adresse):  # noqa: F81
     assert r["plass"] == "" and r["lagret"] == "nei", (adresse, bredde, r)
     for maaling in (r, r["senere"]):
         assert abs(maaling["y"] - maaling["ventet"]) <= 1, (adresse, bredde, r)
+
+
+# --- Gjennomgangen 14.12 (TH6): andre skjemaer ----------------------------------
+
+# Sender hvert av skjemaene uten å gå videre, og fører om skjemaet fikk
+# plass=lagret og om noen plass ble lagret.
+ANDRE_SKJEMAER = r"""
+const ut = JSON.parse(sessionStorage.getItem('test-skjemaene') || '[]');
+for (const skjema of document.querySelectorAll('%(velger)s')) {
+  skjema.addEventListener('submit', (e) => e.preventDefault());
+  skjema.dispatchEvent(new Event('submit', {bubbles: true, cancelable: true}));
+  ut.push({skjema: '%(velger)s', plass: !!skjema.querySelector('input[name="plass"]'),
+           lagret: sessionStorage.getItem('ose-stjernen') !== null});
+}
+sessionStorage.setItem('test-skjemaene', JSON.stringify(ut));
+%(videre)s
+"""
+
+
+def test_andre_skjemaer_faar_ikke_plassen(klient, tmp_path):  # noqa: F811
+    """Gjennomgangen 14.12 (TH6): «Lagre og følg med» på aksjesiden og i
+    notatpanelet, og «Bytt inn» på «Følg en aksje», får ikke plass=lagret,
+    og ingen plass lagres, så de lander som før (spørsmål 25 i 8.44). Ville
+    feilet hvis skriptet tok med andre skjemaer enn stjernene i en
+    tabellrad. Ingen av disse står i en tabellrad, så testen feiler ikke
+    hvis bare sjekken av klassen «stjerne» tas bort."""
+    aksjen = klient.get("/aksje/HVDO").get_data(as_text=True)
+    folg = klient.get("/folg?kode=NRDE&bytt=HAVR").get_data(as_text=True)
+    assert aksjen.count('name="foelg"') >= 1 and 'class="folgskjema"' in folg
+    foerste = {"velger": 'form:has(button[name="foelg"])', "videre": "location.href = 'neste.html';"}
+    neste = {"velger": "form.folgskjema", "videre": "ferdig({skjemaene: ut});"}
+    r = _kjoer(aksjen, tmp_path, 1280, ANDRE_SKJEMAER % foerste, neste=(folg, ANDRE_SKJEMAER % neste))
+    skjemaene = r["skjemaene"]
+    assert sum(s["skjema"] == "form.folgskjema" for s in skjemaene) == 1, r
+    assert len(skjemaene) == aksjen.count('name="foelg"') + 1, r
+    assert not any(s["plass"] or s["lagret"] for s in skjemaene), r
