@@ -638,6 +638,39 @@ class TestBL4IdenBrukesIgjen:
         assert f'<input type="hidden" name="laget" value="{html.escape(laget)}">' in skjema, skjema
 
 
+class TestECH6AngretBakVisAlle:
+    """Gjennomgangen 14.12 (ECH6, lav, vinduets valg uten ny tekst): etter
+    «Angre» for en linje som står bak «Vis alle linjene (N)», står
+    <details> åpen, så linja som kom tilbake, er synlig."""
+
+    @pytest.mark.parametrize("vis", ["min-liste", ""])
+    def test_details_er_aapen_etter_angre(self, med_notater, vis):
+        """Ville feilet hvis «Vis alle linjene» var lukket etter «Angre», som
+        før, så det ikke så ut som noe skjedde."""
+        _kort, linje = _linja(med_notater)
+        _flere_linjer(4)
+        adresse = med_notater.post("/aksje/BRFE/notat/linje/slett", data={"linje": str(linje), "vis": vis}).headers[
+            "Location"
+        ]
+        angre = re.search(r'<form class="angre-linje".*?</form>', side(med_notater, adresse), re.S).group()
+        felt = dict(re.findall(r'<input type="hidden" name="(\w+)" value="([^"]*)">', angre))
+        etter = med_notater.post("/aksje/BRFE/notat/linje/angre", data=felt).headers["Location"]
+        s = side(med_notater, etter)
+        start = s.index('id="notatkort-BRFE"')
+        kort = s[start : s.index('class="notatknapper"', start)]
+        assert '<details class="alle-linjer" open>' in kort, etter
+        skjulte = kort[kort.index("<details") : kort.index("</details>")]
+        assert "Eksempel: kursen falt mer" in skjulte
+
+    def test_ikke_aapen_uten_angre(self, med_notater):
+        """Et vern: uten «Angre» er «Vis alle linjene» lukket som før, også
+        med angret= for en annen aksje i adressen."""
+        _flere_linjer(4)
+        _kort, linje = _linja(med_notater)
+        for adresse in ("/aksje/BRFE", f"/aksje/BRFE?angret=KVST,{linje}"):
+            assert '<details class="alle-linjer">' in side(med_notater, adresse), adresse
+
+
 class TestH1AksjenErTattUt:
     """Gjennomgangen 13.12, H1 (BL1 og ECH3), gruppens svar kl. 13:02: «Slett
     linja» skjules der «Legg til» er skjult, altså for en aksje som er tatt
