@@ -2,7 +2,7 @@
 title: "PRD — OSE Signal"
 status: aktiv
 created: 2026-09-20
-updated: 2026-12-13T11:46
+updated: 2026-12-13T19:36
 ---
 
 # PRD — OSE Signal
@@ -678,8 +678,10 @@ bruker. Da kan ikke hjelpen si én ting mens koden gjør en annen.
 - **Knappen øverst.** «Omvisning» står i raden øverst på sidene når «Vis
   hjelp» er på og appen har aksjer med kurser. Et trykk starter omvisningen
   med en gang, uten spørsmål.
-- **Første gang.** Første gang oversikten åpnes, starter omvisningen av seg
-  selv. At den har gjort det, huskes i nettleseren.
+- **De tre første gangene.** De tre første gangene oversikten åpnes uten valg,
+  starter omvisningen av seg selv, til brukeren trykker «Lukk» eller Esc eller
+  kommer til siste steg. Gangene telles hver for seg i demoen og i den ekte
+  versjonen og huskes i nettleseren.
 - **«Lær noe nytt».** Ikke i v1, men kan komme senere. Planen er en liten boks i
   oversikten med ett tips per dag, fra en fast liste. KI kan skrive utkast, men
   hvert tips kontrolleres og rettes av en av oss før det tas inn. Tipset er
@@ -694,7 +696,7 @@ leses som et råd (NFR-06).
 - Hvert steg i omvisningen peker på noe som finnes på siden.
 - Ingen hjelpetekst har et ord fra rådlista.
 - Et resultat i hjelpen er tegnet med det samme merket som i tabellen.
-- Omvisningen starter av seg selv bare første gang, og knappen øverst står fortsatt.
+- Omvisningen starter av seg selv bare de tre første gangene, og ikke etter «Lukk», Esc eller siste steg. Knappen øverst står fortsatt, og et trykk på den teller ikke.
 - Et trykk på «Omvisning» starter omvisningen uten spørsmål.
 - Med «Vis hjelp» av står ikke knappen, og omvisningen starter ikke av seg selv.
 - Uten aksjer med kurser står ikke knappen, og omvisningen starter ikke av seg selv.
@@ -727,7 +729,8 @@ Merket lagres i basen, gjelder maskinen og overlever en omstart. Webserveren
 skriver bare merket og henter aldri (NFR-02). Min liste har periodevalget med
 «Sammenlign siste børsdag med». Linja under hver rad er en sammenligning, ikke
 en dag i bildet: tallet står som «‹dag› → ‹siste›: ‹endring›», uten pille og
-strek, og er dagen forrige børsdag, sier linja over tabellen «Det er den samme
+strek, og er dagen radens egen dag, står «–». Er dagen forrige børsdag, og har
+alle radene siste børsdag, sier linja over tabellen «Det er den samme
 endringen som siste børsdag.». Notatene står samlet nederst under «Mine
 notater» når «Vis notater» er på (FR-110). Da står også knappen «Mine notater» i
 raden øverst på alle sidene. På en bred skjerm åpner den notatene i et panel ved
@@ -750,8 +753,9 @@ gratis konto hos EODHD, lim inn nøkkelen i startskriptet, og velg aksjene. Steg
 1 lenker til registreringen hos EODHD i en ny fane, og i demoen til en egen
 side i appen. Steg 2 har ikke noe felt for nøkkelen, fordi webserveren aldri
 rører den. Steget sier om nøkkelen virket ved siste henting, regnet av det som
-er lagret, uten kall og uten å lese nøkkelen. I demoen sier steget at demoen
-ikke trenger noen nøkkel. Steg 3 har de ferdige listene (FR-412) og «+ Følg en
+er lagret, uten kall og uten å lese nøkkelen. I demoen står «✓ Slik kommer du
+i gang i den ekte versjonen. Demoen trenger ingen nøkkel.» over de tre
+stegene. Steg 3 har de ferdige listene (FR-412) og «+ Følg en
 aksje» (FR-415).
 
 Etter stegene står «Følg flere aksjer», med hvor mange av de 18 plassene som er
@@ -764,7 +768,7 @@ valg står som «Venter på henting» (FR-411).
 *Konsekvenser:*
 - Min liste har de tre stegene, og steg 2 har ikke noe felt for nøkkelen.
 - Statusen i steg 2 leser aldri nøkkelen og gjør ingen API-kall.
-- I demoen sier steg 2 at demoen ikke trenger noen nøkkel, og steg 1 går til en side i appen.
+- I demoen står linja om at demoen ikke trenger noen nøkkel, over stegene, og steg 1 går til en side i appen.
 - Tallet for plassene som er brukt, er aksjene i lista, pluss ønskene om å følge og minus ønskene om å fjerne som venter.
 - Hver aksje i lista står under sin bransje med «Bytt ut», eller med at den fjernes ved neste henting.
 
@@ -978,10 +982,16 @@ eller en ny linje. Notatene lagres i basen på maskinen og overlever en
 omstart. Webserveren skriver bare notatet, linja og stjernen, og henter aldri
 (NFR-02).
 
-Et kort kan slettes. Det første notatet og linjene kan ikke endres, og en
-linje kan ikke slettes for seg. Før kortet slettes, spør siden «Slett
-notatet?» og sier hvor mange linjer som slettes med det, og ingenting slettes
-før svaret. Etter «Legg til» og «Slett» står siden ved kortet.
+Et kort kan slettes, og en linje kan slettes for seg med «Slett linja», på
+aksjesiden, i Min liste og i panelet. Det første notatet og linjene kan ikke
+endres. Før kortet slettes, spør siden «Slett notatet?» og sier hvor mange
+linjer som slettes med det, og ingenting slettes før svaret. Etter «Legg til»
+og «Slett» står siden ved kortet. Etter «Slett linja» står siden ved kortet med
+kvitteringen «Linja fra ‹ukedag dato›, «‹starten av linja›», er slettet.» og
+«Angre», som setter linja tilbake med samme dag, tekst og tidspunkt. Linja
+holdes i minnet til webserveren, så etter en omstart står ingen kvittering. En
+aksje som er tatt ut av lista, har ikke «Slett linja», og lykkes ikke «Angre»,
+står «Linja kunne ikke settes tilbake.».
 
 Aksjesiden viser kortet for aksjen. Min liste og panelet viser alle kortene,
 det med den nyeste teksten først, med navnet på aksjen som lenke (FR-111). Et
@@ -1016,6 +1026,8 @@ notatet var riktig eller galt, og gir ingen råd (NFR-06).
 - Endringen i «Etterpå» er endringen på den justerte sluttkursen fra dagen for det første notatet til siste dag med kurs.
 - Signalet ved notatet, ved hver linje og etter «Signalet nå:» er det som er lagret for dagen, og regnes aldri av kursene.
 - «Slett» sletter ingenting før svaret på spørsmålet, og sletter da kortet med alle linjene og ingen andre kort.
+- «Slett linja» sletter bare den linja, og «Angre» setter den tilbake med samme dag, tekst og tidspunkt.
+- En aksje som er tatt ut av lista, har ikke «Slett linja», og en «Angre» som ikke lykkes, sier det.
 - Ingen tekst i kortet sier at noe var riktig eller galt, eller har et ord fra rådlista.
 
 #### FR-209 — Tenkte kjøp og salg ved et notat
@@ -1689,6 +1701,11 @@ Grunnlaget har ingen prosenter. Teksten lages én gang i hentingen, med ett
 kall til modellen per børsdag (NFR-02). Den logges som i FR-604 og FR-605, og den
 er merket med modellen. Kontrollen i FR-603 gjelder. Teksten vises bare når
 grunnlaget stemmer med det siden viser. Den gir ikke råd og spår ikke (NFR-06).
+Har dagen en rad i KI-loggen, men teksten vises ikke, sier delen hvorfor, med
+én setning per grunn: modellen ga ingen tekst, teksten sa mer enn grunnlaget,
+grunnlaget er endret etter at teksten ble laget, eller teksten ble stoppet
+fordi den kunne leses som et råd. Ingen av setningene lover en ny tekst
+(FR-604).
 
 Når hver setning er en av de faste formene, deler appen teksten i «Børsen»,
 «Skilte seg ut» og «Bransjene», med små overskrifter, og aksjene som skilte seg
@@ -1702,6 +1719,7 @@ utenom «1 annen» for «1 andre». Ellers vises teksten som én tekst.
 - Et tall i teksten som ikke står i grunnlaget, stopper den.
 - Med KI av vises den ikke.
 - En setning om bransjen som steg eller falt mest, slutter med «mest av bransjene med minst to aksjer», ellers stopper kontrollen den.
+- Grunnen til at teksten ikke vises, står bare der appen kjenner den fra raden i KI-loggen.
 
 #### FR-608 — Valg av tjeneste
 
