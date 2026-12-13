@@ -6,7 +6,7 @@ fra demoen i en testbase i tmp_path (regel 22).
 import pytest
 
 from test_hjelpefeltet import _kjoer
-from test_omvisningen_8_37c import _klient, demomal, klient  # noqa: F401
+from test_omvisningen_8_37c import _klient, demomal, ekte, ektemal, klient  # noqa: F401
 
 # --- AK1: merkene på linja (U158) ---------------------------------------------
 
@@ -61,16 +61,19 @@ def _rull_til(anker: str) -> str:
 
 @pytest.mark.parametrize("bredde", [390, 1280, 1920])
 @pytest.mark.parametrize("adresse", ["/", "/min-liste"])
-def test_alle_og_min_liste_lar_siden_staa(klient, tmp_path, bredde, adresse):  # noqa: F811
+@pytest.mark.parametrize("hvilken", ["klient", "ekte"])
+def test_alle_og_min_liste_lar_siden_staa(request, tmp_path, bredde, adresse, hvilken):
     """AK19 (spørsmål 13): siden står som etter et trykk på en pil i datoene
     (#perioden). Etter «Alle» og «Min liste» er toppen av div.periodehode på
     samme sted (±1 px), og periodeknappene er i vinduet. Ville feilet med
-    #aksjetoppen, som før."""
-    foer = _kjoer(klient.get(adresse).get_data(as_text=True), tmp_path / "foer", bredde, _rull_til("perioden"))
+    #aksjetoppen, som før. Gjennomgangen 13.12 (TH10): i demoen og i den ekte
+    versjonen."""
+    k = request.getfixturevalue(hvilken)
+    foer = _kjoer(k.get(adresse).get_data(as_text=True), tmp_path / "foer", bredde, _rull_til("perioden"))
     assert foer["topp"] is not None and foer["knapper"], foer
     for lenke in foer["lenker"]:
         sti, _, anker = lenke.replace("&amp;", "&").partition("#")
-        html = klient.get(sti).get_data(as_text=True)
+        html = k.get(sti).get_data(as_text=True)
         etter = _kjoer(html, tmp_path / anker / str(abs(hash(sti))), bredde, _rull_til(anker))
         assert abs(etter["topp"] - foer["topp"]) <= 1, (lenke, foer["topp"], etter["topp"])
         assert etter["knapper"] and etter["felt"] == foer["felt"], (lenke, etter)
