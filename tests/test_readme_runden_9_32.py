@@ -27,12 +27,18 @@ RADENE = (
     # med Gemma og noen skrevet for hånd, og i den ekte versjonen sier siden hvorfor når
     # kontrollen stopper en tekst (8.44 for «Børsdagen kort fortalt»). Var f8eac204b045866d.
     ("KI-tekst", "9ea9ea8cd3fab317"),
+    # Gruppens svar 12.12 kl. 12:45, steg 2: ny rad. Lenken fra aksjesiden i demoen
+    # kommer med 8.44.
+    ("KI-tekst for tidligere dager", "f3340166c3edf585"),
     # Gruppens svar 12.12 kl. 12:52, steg 3: begge oppførslene med bonuskvoten, som
     # fetch_prices.py gjør. Var 1e5c8ccfae0c44f8.
     ("Klar", "15fa894cd5322fb8"),
     ("Dagen", "5d1f3e721e655979"),
     # Story 8.38 (AK20): «Venter på hentingen etter kl. 22», som den gule boksen.
     ("Endringer i lista", "84d03bd426dd965f"),
+    # Gruppens svar 12.12 kl. 12:45, steg 2: to nye rader.
+    ("«Følg en aksje»", "a6fbacde94ef9d03"),
+    ("Nivåene for omsetning", "ce34152933e2f784"),
     ("Notatene", "1855c16897a25d97"),
     # Story 8.37c: raden sier ikke lenger at omvisningen nevner linja.
     ("Neste henting", "b798118ea9239a09"),

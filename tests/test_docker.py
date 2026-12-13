@@ -5884,9 +5884,13 @@ class TestHovedveien:
             "| Kurser",
             "| Trenger",
             "| KI-tekst",
+            # Gruppens svar 12.12 kl. 12:45, steg 2: tre nye rader.
+            "| KI-tekst for tidligere dager",
             "| Klar",
             "| Dagen",
             "| Endringer i lista",
+            "| «Følg en aksje»",
+            "| Nivåene for omsetning",
             "| Notatene",
             # Story 3.3k (tillegg 5): forskjellene etter natten 12.–13.11.
             "| Neste henting",

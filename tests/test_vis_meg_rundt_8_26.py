@@ -1764,6 +1764,42 @@ class TestTabellenOmForskjellene:
         assert demoen == "Tas ikke i bruk, fordi demoen ikke henter"
         assert ekte == "Venter på hentingen etter kl. 22"
 
+    # Gruppens svar 12.12 kl. 12:45, steg 2 (rådet anbefalte det): tre nye rader, sjekket
+    # mot koden.
+
+    def test_ki_tekst_for_tidligere_dager(self):
+        """Ville feilet hvis demoen fikk KI-tekst for andre dager enn den siste,
+        så raden ikke stemte."""
+        _, demoen, ekte = _tabellraden("KI-tekst for tidligere dager")
+        assert demoen == "Bare for siste børsdag, og aksjesiden for en tidligere dag lenker dit"
+        assert ekte == "Teksten hentingen laget den kvelden. Dagene som er regnet i ettertid, har ingen"
+        from ki_visning import GRUNNER, INGEN_I_DEMOEN
+
+        assert GRUNNER[INGEN_I_DEMOEN].endswith("demoen har KI-tekst bare for siste børsdag.")
+
+    def test_foelg_en_aksje(self):
+        """Ville feilet hvis tallet på selskapene på «Demo Børs» eller datoen for
+        lista over Oslo Børs endret seg uten at raden fulgte. Tallet regnes av
+        src/demo.py, som demobasen fyller tabellen boersliste med."""
+        from boerslista import boerslista_dato
+
+        _, demoen, ekte = _tabellraden("«Følg en aksje»")
+        antall = len({kode for kode, _ in demo.DEMOBOERSEN} | {a.symbol for a in demo.DEMOLISTA})
+        assert demoen == f"{antall} oppdiktede selskaper på «Demo Børs»"
+        assert ekte == f"Aksjene på Oslo Børs, etter lista fra {boerslista_dato():%d.%m.%Y}"
+
+    def test_nivaaene_for_omsetning(self):
+        """Ville feilet hvis «Følg en aksje» ikke hadde tre nivåer for
+        omsetning, eller demoen ikke hadde oppdiktede målinger."""
+        from ferdige_lister import omsetningsfilter
+
+        _, demoen, ekte = _tabellraden("Nivåene for omsetning")
+        assert demoen == "Tre nivåer, med oppdiktet omsetning"
+        assert ekte == "Tre nivåer, med omsetningen hentingen har målt"
+        nivaaene = [navn for verdi, navn in omsetningsfilter() if "MNOK" in navn]
+        assert len(nivaaene) == 3, nivaaene
+        assert demo.DEMOMAALT
+
     def test_notatene(self):
         """Ville feilet hvis startskriptene ikke lenger lagde demobasen på
         nytt ved hver start, så raden om notatene ikke stemte."""
