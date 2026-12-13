@@ -2690,7 +2690,12 @@ def angre_linje(symbol: str):
             del SLETTEDE_LINJER[noekkel]
         else:
             lagret = None
+        feilet = ANGRE_FEILET.get(noekkel)
     slettet = None
+    # Gjennomgangen 14.12 (ECH3): et nytt trykk på en «Angre» som feilet
+    # (dobbeltklikk), gir den samme meldingen, ikke en side uten melding.
+    if lagret is None and feilet is not None and feilet[0] == post.aksje.symbol:
+        slettet = f"{post.aksje.symbol},{feilet[1].isoformat()},{noekkel}"
     if lagret is not None:
         try:
             satt_inn = SqliteNotatlager(g.tilkobling).sett_inn_linje(post.aksje.symbol, lagret[1])
