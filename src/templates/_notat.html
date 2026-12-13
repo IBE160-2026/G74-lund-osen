@@ -66,9 +66,10 @@
   <p class="notattekst">{{ notat.tekst }}</p>
   {%- if n.linjer %}
   {#- Svaret på spørsmål 21: de tre nyeste linjene står, og de eldre bak
-      «Vis alle linjene (N)», der de hører hjemme i rekkefølgen. #}
+      «Vis alle linjene (N)», der de hører hjemme i rekkefølgen.
+      Gjennomgangen 14.12 (ECH6): åpen etter «Angre» for en skjult linje. #}
   {% if n.skjulte %}
-  <details class="alle-linjer">
+  <details class="alle-linjer"{% if angret_linje and angret_linje[0] == notat.symbol and n.har_skjult(angret_linje[1]) %} open{% endif %}>
     <summary>Vis alle linjene ({{ n.linjer|length }})</summary>
     <ol class="notatlinjer">
       {% for par in n.skjulte %}{{ linja(par, notat.symbol if med_skjema and n.kan_slette_linjer else none, vis, tilbake, i_panelet) }}{% endfor %}

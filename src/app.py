@@ -2035,6 +2035,10 @@ I_PANELET = "panel"
 # omstart. Gjennomgangen 13.12 (BL9): da står ingen kvittering, fordi den bare
 # står når nøkkelen finnes i minnet. Høyst SLETTEDE_MAKS linjer.
 SLETTET = "slettet"
+# Gjennomgangen 14.12 (ECH6): etter «Angre» står angret=<symbol>,<id> i
+# adressen, så «Vis alle linjene (N)» står åpen når linja er blant de skjulte.
+ANGRET = "angret"
+_ANGRET = re.compile(r"([A-Z0-9.\-]+),(\d+)")
 SLETTEDE_MAKS = 50
 SLETTEDE_LINJER: "OrderedDict[str, tuple[str, Notatlinje]]" = OrderedDict()
 # Gjennomgangen 13.12, H1 (gruppens svar kl. 13:02): nøklene der «Angre» ikke
@@ -2079,7 +2083,7 @@ def _her() -> str:
         del_
         for del_ in sporring.split("&")
         if del_
-        and not del_.startswith((f"{LAGRET}=", f"{SLETTET}="))
+        and not del_.startswith((f"{LAGRET}=", f"{SLETTET}=", f"{ANGRET}="))
         and (fra_er_kjent or unquote_plus(del_.split("=", 1)[0]) != FRA)
     )
     return quote(request.path, safe="/-._~!$&'()*+,;=:@") + (f"?{sporring}" if sporring else "")
@@ -2191,6 +2195,14 @@ def _kvitteringen():
     if MED_STJERNE in merker:
         tekst = f"Notatet er lagret, og {post.aksje.navn} har fått stjerne i Min liste."
     return {"notatkvittering": tekst, "notatkvittering_i_panelet": I_PANELET in merker}
+
+
+@app.context_processor
+def _angret_linje():
+    """Gjennomgangen 14.12 (ECH6): linja «Angre» satte tilbake, som
+    (symbol, id), så malen kan åpne «Vis alle linjene (N)». Bare lesing."""
+    treff = _ANGRET.fullmatch(request.args.get(ANGRET, "")) if request.method == "GET" else None
+    return {"angret_linje": (treff.group(1), int(treff.group(2))) if treff else None}
 
 
 @app.context_processor
@@ -2418,6 +2430,10 @@ class _Notatet:
         """Linjene bak «Vis alle linjene (N)»: alle utenom de tre nyeste."""
         return self.linjer[:-LINJER_VIST] if len(self.linjer) > LINJER_VIST else ()
 
+    def har_skjult(self, linje_id: int) -> bool:
+        """Gjennomgangen 14.12 (ECH6): om linja står bak «Vis alle linjene»."""
+        return any(par[0].id == linje_id for par in self.skjulte)
+
     @property
     def viste(self) -> tuple:
         return self.linjer[-LINJER_VIST:]
@@ -2490,6 +2506,7 @@ def _tilbake_til_notatene(
     kort: str | None = None,
     lagret: str | None = None,
     slettet: str | None = None,
+    angret: str | None = None,
 ) -> str:
     """Samme side, med samme periode eller dag, ved «Mine notater» (del B).
     En visning siden ikke kjenner, gir standardvisningen. Story 8.37b
@@ -2503,11 +2520,13 @@ def _tilbake_til_notatene(
         # Story 8.44 (AK5): kvitteringen etter «Slett linja» står i panelet.
         slettet_i_panelet = f"{slettet},{I_PANELET}" if slettet else None
         adressen = _med_kvittering(_med_kvittering(tilbake, i_panelet), slettet_i_panelet, SLETTET)
+        adressen = _med_kvittering(adressen, angret, ANGRET)
         return adressen + (f"#{PANELKORT}{kort}" if kort else f"#{NOTATPANEL}")
     anker = f"#{KORTANKER}{kort}" if kort else f"#{NOTATANKER}"
     # Story 8.24: skjemaene i Min liste sender tilbake dit, til «Mine notater».
     if visningen in MIN_LISTE_TILBAKE:
-        return _med_kvittering(_med_kvittering(MIN_LISTE_TILBAKE[visningen], lagret), slettet, SLETTET) + anker
+        adressen = _med_kvittering(_med_kvittering(MIN_LISTE_TILBAKE[visningen], lagret), slettet, SLETTET)
+        return _med_kvittering(adressen, angret, ANGRET) + anker
     adresse_ = f"/aksje/{symbol}"
     treff = _VISNINGEN.fullmatch(visningen or "")
     sporsmaal = []
@@ -2518,7 +2537,7 @@ def _tilbake_til_notatene(
     # Story 8.41: skjemaene nederst paa aksjesiden sender med hvor man kom fra.
     kom = _kom_fra(skjema=True)
     adresse_ = med_fra(adresse_ + ("?" + "&".join(sporsmaal) if sporsmaal else ""), kom.adresse if kom.kjent else None)
-    return _med_kvittering(_med_kvittering(adresse_, lagret), slettet, SLETTET) + anker
+    return _med_kvittering(_med_kvittering(_med_kvittering(adresse_, lagret), slettet, SLETTET), angret, ANGRET) + anker
 
 
 def _etter_slettingen(symbol: str, kortene: list) -> str | None:
@@ -2719,7 +2738,12 @@ def angre_linje(symbol: str):
                 while len(ANGRE_FEILET) > SLETTEDE_MAKS:
                     ANGRE_FEILET.popitem(last=False)
             slettet = f"{post.aksje.symbol},{lagret[1].dato.isoformat()},{noekkel}"
-    tilbake = _tilbake_til_notatene(post.aksje.symbol, request.form.get("vis"), kort=post.aksje.symbol, slettet=slettet)
+    # Gjennomgangen 14.12 (ECH6): linja som kom tilbake, så malen kan åpne
+    # «Vis alle linjene (N)» når den står der.
+    angret = f"{post.aksje.symbol},{satt_inn.id}" if lagret is not None and satt_inn is not None else None
+    tilbake = _tilbake_til_notatene(
+        post.aksje.symbol, request.form.get("vis"), kort=post.aksje.symbol, slettet=slettet, angret=angret
+    )
     return redirect(tilbake, code=303)
 
 
