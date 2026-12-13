@@ -163,6 +163,10 @@ SKRIPTET = """
       panelVenstre: document.documentElement.classList.contains("panel-venstre"),
       panelLagret: [localStorage.getItem("ose-notatpanel"), localStorage.getItem("ose-notatpanel-side")],
       maal: maalene(boks),
+      // Story 8.44 (svaret 13.12 kl. 11:30): kurslinja og merkene på den i
+      // kursgrafen som vises, til steg 15 og 16.
+      kurs: Array.from(document.querySelectorAll("main figure svg.graf polyline.kurslinje, main figure svg.graf .signaldag"))
+        .filter((e) => e.getClientRects().length && e.getBoundingClientRect().width > 0).map(r),
       rullet: scrollY,
       fokus: Boolean(document.activeElement && document.activeElement.closest(".omvisning")),
     });
@@ -261,7 +265,19 @@ def test_ringene_og_knappene(klient, tmp_path, bredde, hoeyde, delen):  # noqa: 
             # En stor ring rundt en hel tabell (høyere enn plassen over boksen)
             # kan gå under boksen nederst; en ring rundt noe mindre kan ikke.
             hel = ring[1] - ring[0] > s["boks"][0]
-            assert hel or not _overlapper(ring, s["boks"]), (nr, "ring under boksen", ring, s["boks"])
+            # Story 8.44 (AK38, gruppens svar 13.12 kl. 11:30): i steg 15 og 16
+            # står boksen nede til høyre fra 640 px, og den kan dekke slutten
+            # av volumet, «oktober» og slutten av teksten under grafen, så
+            # ringen rundt grafen kan gå under boksen. Kurslinja kan ikke, se
+            # under.
+            grafen = nr in OEVERST and bredde >= 640
+            assert hel or grafen or not _overlapper(ring, s["boks"]), (nr, "ring under boksen", ring, s["boks"])
+        # Story 8.44 (gruppens svar 13.12 kl. 11:30): i steg 15 og 16 står
+        # kurslinja og merkene på den aldri under boksen, ved noen størrelse.
+        if nr in OEVERST:
+            assert any(s["kurs"]), (nr, "ingen kurslinje")
+            for m in s["kurs"]:
+                assert not _overlapper(m, s["boks"]), (nr, "kurslinja under boksen", m, s["boks"])
         # Svaret 09.12 kl. 01:35 på G2 (TH1, som HE18 i 9.18): etter rullingen
         # står hver liten ring og hver ring rundt noe mindre enn en hel tabell
         # inne i vinduet, og en hel tabell begynner i vinduet.
