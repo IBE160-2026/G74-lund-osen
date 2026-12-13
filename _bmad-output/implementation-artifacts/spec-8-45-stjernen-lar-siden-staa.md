@@ -2,7 +2,7 @@
 title: 'Story 8.45: Stjernen lar siden stå'
 type: 'feature'
 created: '2026-12-13'
-updated: 2026-12-13T16:32
+updated: 2026-12-13T18:51
 status: 'draft'
 route: 'dispatch'
 baseline_commit: '36a72fdf'
@@ -187,6 +187,9 @@ etter 8.44.
   vare på, så grunnen er ikke slått opp. Den er før de 24 kjøringene og
   telles ikke med i dem.
 
+*Godtatt 13.12 kl. 18:52 (gruppens svar, rådet anbefalte det):* de tre avvikene
+over er godtatt.
+
 ## Til gruppen
 
 - **`docs/hjelp.md`, avsnittet om Min liste.** Før: «Siden står etterpå ved
@@ -194,3 +197,6 @@ etter 8.44.
   borte.» Nå: «Siden står etterpå der den sto. Uten JavaScript står den ved
   raden, eller ved tabellen når aksjen ble tatt ut av Min liste og raden er
   borte.» Ingen tekst på sidene er endret.
+  *Godkjent ordrett 13.12 kl. 18:52 (gruppens svar).* 8.45 kan flettes i natt
+  etter vilkårene fra kl. 12:42, med hele testsettet og gjennomgangen med fire
+  roller først.
