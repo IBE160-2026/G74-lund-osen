@@ -1597,3 +1597,26 @@ class TestAK47Steg3Innledningene:
         t = ht.hjelpetekster()
         assert "aldri kurser, prosenter eller volumer" in t["signalet_forklart"].ren
         assert t["kallene_lista"].ren.endswith("så «Følg en aksje» kan vise den.")
+
+
+def test_th9_prd_en_sier_det_appen_gjoer_i_fr_109_og_fr_111():
+    """Gjennomgangen 14.12 (TH9, lav, bygget som foreslått): ville feilet hvis
+    ordene fra M6 og M2 i FR-109 og FR-111 ble tatt ut av prd.md igjen: de tre
+    første gangene, til «Lukk», Esc eller siste steg, hver for seg i demoen
+    og den ekte versjonen, og «–» for radens egen dag."""
+    (prd,) = (ROT / "_bmad-output" / "planning-artifacts").rglob("prd.md")
+    tekst = prd.read_text(encoding="utf-8")
+    fr_109 = " ".join(tekst.split("#### FR-109", 1)[1].split("#### FR-110", 1)[0].split())
+    fr_111 = " ".join(tekst.split("#### FR-111", 1)[1].split("#### FR-112", 1)[0].split())
+    for ordene in (
+        "De tre første gangene oversikten åpnes uten valg, starter omvisningen av seg selv,",
+        "til brukeren trykker «Lukk» eller Esc eller kommer til siste steg.",
+        "Gangene telles hver for seg i demoen og i den ekte versjonen",
+        "Knappen øverst står fortsatt, og et trykk på den teller ikke.",
+    ):
+        assert ordene in fr_109, ordene
+    for ordene in (
+        "og er dagen radens egen dag, står «–».",
+        "Er dagen forrige børsdag, og har alle radene siste børsdag, sier linja over tabellen",
+    ):
+        assert ordene in fr_111, ordene
