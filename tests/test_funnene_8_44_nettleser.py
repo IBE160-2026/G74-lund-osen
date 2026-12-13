@@ -134,12 +134,8 @@ skjema.dispatchEvent(new Event('submit', {bubbles: true, cancelable: true}));
 location.href = 'neste.html#%(anker)s';
 """
 
-# CI på PR #218: skriptet på siden retter plassen etter «load» og noen
-# ganger til det første halve sekundet. På en treg maskin kom «load» etter
-# at testen hadde målt, så testen venter på «load» og så 700 ms.
 ETTER = r"""
-if (document.readyState !== 'complete') await new Promise((ok) => addEventListener('load', ok, {once: true}));
-await vent(700);
+await vent(400);
 const foer = JSON.parse(sessionStorage.getItem('test-foer'));
 const finn = (id) => { const el = document.getElementById(id); const tr = el && el.closest('tr');
                       return tr && tr.getClientRects().length ? tr : null; };
