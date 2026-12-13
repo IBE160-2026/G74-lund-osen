@@ -1743,6 +1743,11 @@ class TestTabellenOmForskjellene:
         # «Merket slik»: merket på siden for en tekst skrevet for hånd.
         assert "skrevet for hånd" in MERKE_FOR_HAAND and "ikke laget av KI" in MERKE_FOR_HAAND
         assert "Ingen KI-tekst for denne dagen: teksten sa mer enn regelen, og ble ikke vist." in GRUNNER.values()
+        # Story 8.44 (AK9): også «Børsdagen kort fortalt» sier hvorfor. Består først når
+        # 8.44 er flettet.
+        import ki_visning
+
+        assert ki_visning.DAGEN_BESTO_IKKE.startswith("Dagen er uten KI-tekst: ")
         assert "OSE_KI_TJENESTE=lokal" in (ROT / ".env.example").read_text(encoding="utf-8")
         tilbudet = (ROT / "start" / "ki-modell.ps1").read_text(encoding="utf-8")
         assert "function Ki-HentGemma" in tilbudet and "function Ki-EgenNoekkel" in tilbudet
@@ -1776,6 +1781,10 @@ class TestTabellenOmForskjellene:
         from ki_visning import GRUNNER, INGEN_I_DEMOEN
 
         assert GRUNNER[INGEN_I_DEMOEN].endswith("demoen har KI-tekst bare for siste børsdag.")
+        # Story 8.44: lenken fra aksjesiden for en tidligere dag i demoen til teksten
+        # for siste børsdag. Består først når 8.44 er flettet.
+        aksje = (ROT / "src" / "templates" / "aksje.html").read_text(encoding="utf-8")
+        assert '{% elif ki.tilstand == "ingen_i_demoen" %} <a href="{{ aksjelenke(detalj.aksje.symbol) }}#' in aksje
 
     def test_foelg_en_aksje(self):
         """Ville feilet hvis tallet på selskapene på «Demo Børs» eller datoen for
