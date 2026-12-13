@@ -10,6 +10,12 @@ skriftene og etter at skriptet har rettet plassen, og igjen 400 ms etter.
 Målingen venter ikke på en fast tid først. requestAnimationFrame to ganger
 holder ikke her: med --virtual-time-budget kom det andre skjermbildet
 sjelden (målt 13.12 kl. 14:05–14:09, se spesifikasjonen 8.45).
+
+Rettet 2026-12-14 (gjennomgangen, BL2 og TH3): testskriptets lytter på
+«load» går før skriptets, fordi hjelp.js lastes med defer. Målingen venter
+derfor én setTimeout, så den kommer etter at skriptet har rettet plassen ved
+«load». test_hjulet_stopper_rettingen prøver at plassen rettes med en gang
+skriptet kjører, og at den ikke rettes etter at brukeren har rullet.
 """
 
 from pathlib import Path
@@ -135,6 +141,45 @@ def test_plassen_som_er_lagret(klient, tmp_path, tilfellet):  # noqa: F811
         assert r["y"] == 0 and r["topp"] > 151, (tilfellet, r)
 
 
+# Gjennomgangen 14.12 (BL2, TH3): plassen fra siden før, som i
+# test_plassen_som_er_lagret. Ved DOMContentLoaded, etter at hjelp.js har
+# kjørt (defer), måles raden, og så «ruller brukeren» 80 px med hjulet.
+# Forankringen av rullingen er slått av, så bare skriptet kan flytte siden.
+HJULET = r"""<style>html { overflow-anchor: none; }</style><script>
+sessionStorage.setItem('ose-stjernen', JSON.stringify({id: 'rad-HVDO', topp: 150, over: 'rad-HVLK',
+  overTopp: 100, tid: Date.now(), aapnet: performance.timeOrigin - 1000, sti: location.pathname}));
+document.addEventListener('DOMContentLoaded', () => {
+  const r = {straks: document.getElementById('rad-HVDO').closest('tr').getBoundingClientRect().top};
+  window.dispatchEvent(new WheelEvent('wheel'));
+  window.scrollBy(0, 80);
+  r.y = scrollY;
+  sessionStorage.setItem('test-hjulet', JSON.stringify(r));
+});
+</script>"""
+
+MAAL_HJULET = r"""
+await new Promise((r) => setTimeout(r, 0));
+const r = JSON.parse(sessionStorage.getItem('test-hjulet'));
+r.ved_load = scrollY;
+await vent(400);
+r.senere = scrollY;
+ferdig(r);
+"""
+
+
+def test_hjulet_stopper_rettingen(klient, tmp_path):  # noqa: F811
+    """Gjennomgangen 14.12 (BL2, TH3), AK4: skriptet retter plassen med en
+    gang det kjører, før DOMContentLoaded, og retter den ikke igjen når
+    skriftene er lastet eller ved «load» etter at brukeren har rullet med
+    hjulet. Ville feilet hvis skriptet ventet til skriftene eller «load» med
+    å rette plassen, eller ikke lyttet på hjulet."""
+    side = klient.get("/").get_data(as_text=True)
+    r = _kjoer(side, tmp_path, 390, MAAL_HJULET, foer=HJULET)
+    assert abs(r["straks"] - 150) <= 1, r
+    assert r["y"] > 0, r
+    assert abs(r["ved_load"] - r["y"]) <= 1 and abs(r["senere"] - r["y"]) <= 1, r
+
+
 # --- AK1, AK5 og AK6: stjernen lar siden stå -----------------------------------
 
 # Den første siden: raden rulles til midten, plassen måles, og skjemaet
@@ -172,9 +217,14 @@ STRAKS = "<script>addEventListener('load', () => {" + SEND + "});</script>"
 
 # Neste side måles i testskriptets lytter på «load», etter at skriftene er
 # lastet. Skriptet for stjernen retter plassen når det kjører, når skriftene
-# er lastet og ved «load», og lytterne dets går før testskriptets. Plassen
-# måles også 400 ms etter, som i 8.44, så et hopp etterpå blir fanget.
+# er lastet og ved «load». Plassen måles også 400 ms etter, som i 8.44, så et
+# hopp etterpå blir fanget.
+# Rettet 2026-12-14 (gjennomgangen, BL2 og TH3): det sto at skriptets lyttere
+# går før testskriptets. Testskriptet står nederst på siden og legger til
+# lytteren sin på «load» før hjelp.js, som lastes med defer, så den går
+# først. Målingen venter derfor én setTimeout, til skriptets lytter har gått.
 ETTER = r"""
+await new Promise((r) => setTimeout(r, 0));
 const foer = JSON.parse(sessionStorage.getItem('test-foer'));
 const finn = (id) => { const el = document.getElementById(id); const tr = el && el.closest('tr');
                       return tr && tr.getClientRects().length ? tr : null; };
