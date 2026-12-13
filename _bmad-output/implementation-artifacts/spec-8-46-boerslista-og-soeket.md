@@ -2,7 +2,7 @@
 title: 'Story 8.46: Lista over Oslo Børs hentes, og søket på «Følg en aksje» viser treff fra starten først'
 type: 'feature'
 created: '2026-12-13'
-updated: '2026-12-13T22:22'
+updated: 2026-12-13T22:45
 status: 'in-review'
 route: 'dispatch'
 baseline_commit: '88ca1c67'
@@ -255,3 +255,5 @@ Tekstene på sidene, ordrett. Ingen andre nye tekster på sidene.
 - Ingen ny tekst for søket: rekkefølgen er endret, ikke tekstene.
 - Spørsmål: en første henting på dagtid kan gi ett bonuskall til på kvelden
   (se «Avvik»). Er det greit, eller skal lista bare hentes av kveldshentingen?
+
+*Svar 13.12 kl. 22:45 (gruppen, rådet anbefalte begge), ført av vinduet:* lista hentes alltid ved installasjonen og ved den første hentingen, også på dagtid, selv om kveldshentingen samme dag da kan bruke ett kall fra bonuskvoten (avvik 3 er besvart slik). Tekstene i `docs/hjelp.md`, hjelpen bak «?», README, `docs/installasjon.md` og `prd.md` (FR-410, FR-412 og FR-415) er godkjent som skrevet. Avviket med `test_s12` står: «Ingen aksjer passer med søket og filteret.» står under den godkjente teksten når lista er tom. Rekkefølgen etter kl. 23:50 er 8.44, så 8.45 og 8.46. 8.46 flettes mandag.
