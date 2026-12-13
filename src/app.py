@@ -2589,7 +2589,12 @@ def slett_linje(symbol: str):
     id og en id som ikke er et tall, slettes ikke (400 for en id som ikke er
     et tall, ellers tilbake til kortet uten sletting, som slett_notat). Linja
     holdes i minnet, så «Angre» kan sette den tilbake (AK5). Webserveren
-    skriver bare tabellen notatlinje her (AD-3, regel 22)."""
+    skriver bare tabellen notatlinje her (AD-3, regel 22).
+
+    Gjennomgangen 13.12 (BL8 og ECH4): et nytt trykk på «Slett linja» for en
+    linje som nettopp ble slettet (to trykk, eller Tilbake i nettleseren),
+    gir den samme kvitteringen med den samme «Angre», så linja ikke blir
+    borte uten at den kan settes tilbake."""
     post, _kursdager, feilside = _notatsiden(symbol)
     if feilside is not None:
         return feilside
@@ -2602,12 +2607,22 @@ def slett_linje(symbol: str):
         g.basefeil = _basefeil(feil)
         return _basen_kan_ikke_aapnes()
     slettet = None
-    if linja is not None:
-        noekkel = secrets.token_hex(8)
-        with _SLETTEDE_LAAS:
+    with _SLETTEDE_LAAS:
+        if linja is not None:
+            noekkel = secrets.token_hex(8)
             SLETTEDE_LINJER[noekkel] = (post.aksje.symbol, linja)
             while len(SLETTEDE_LINJER) > SLETTEDE_MAKS:
                 SLETTEDE_LINJER.popitem(last=False)
+        else:
+            noekkel, linja = next(
+                (
+                    (n, lagret[1])
+                    for n, lagret in SLETTEDE_LINJER.items()
+                    if lagret[0] == post.aksje.symbol and lagret[1].id == int(linje_id)
+                ),
+                (None, None),
+            )
+    if linja is not None:
         slettet = f"{post.aksje.symbol},{linja.dato.isoformat()},{noekkel}"
     tilbake = _tilbake_til_notatene(post.aksje.symbol, request.form.get("vis"), kort=post.aksje.symbol, slettet=slettet)
     return redirect(tilbake, code=303)

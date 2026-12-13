@@ -319,6 +319,21 @@ class TestAK5Angre:
         hjelp = (ROT / "docs" / "hjelp.md").read_text(encoding="utf-8")
         assert "«Angre» virker bare til appen startes på nytt." in hjelp
 
+    def test_to_trykk_gir_samme_kvittering(self, med_notater):
+        """Gjennomgangen 13.12 (BL8 og ECH4): ville feilet hvis et nytt trykk
+        på «Slett linja» for linja som nettopp ble slettet, ga en side uten
+        kvittering og uten «Angre», så linja ikke kunne settes tilbake."""
+        _kort, linje = _linja(med_notater)
+        foer = _linjene(med_notater)
+        forste = med_notater.post("/aksje/BRFE/notat/linje/slett", data={"linje": str(linje)}).headers["Location"]
+        andre = med_notater.post("/aksje/BRFE/notat/linje/slett", data={"linje": str(linje)}).headers["Location"]
+        assert andre == forste
+        s = side(med_notater, andre)
+        angre = re.search(r'<form class="angre-linje".*?</form>', s, re.S).group()
+        felt = dict(re.findall(r'<input type="hidden" name="(\w+)" value="([^"]*)">', angre))
+        med_notater.post("/aksje/BRFE/notat/linje/angre", data=felt)
+        assert _linjene(med_notater) == foer
+
     def test_ingen_kvittering_av_adressen_alene(self, med_notater):
         """Ville feilet hvis en adresse med en dato ga kvittering for en
         aksje uten kort (som GT6)."""
