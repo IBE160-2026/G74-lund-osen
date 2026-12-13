@@ -2,7 +2,7 @@
 title: 'Story 8.44: Funnene i den ekte versjonen 11.12'
 type: 'feature'
 created: '2026-12-11'
-updated: 2026-12-13T01:21
+updated: 2026-12-13T01:27
 status: 'draft'
 route: 'dispatch'
 baseline_commit: '749c8778'
@@ -1798,6 +1798,24 @@ at skriptet har rettet plassen. Det er tatt tilbake i `befdb07f`. **AK35 er
 ustabil**, og det står som åpent funn (middels) til det er rettet eller
 gruppen har svart. En mulig retting er at svaret etter stjernen ikke har
 ankeret når skriptet har lagret plassen. Den er ikke prøvd.
+*Rettet 2026-12-13 kl. 01:29 (vinduet kl. 01:2x ba om å prøve rettingen):*
+- `ad212ffb`: skriptet legger `plass=lagret` i skjemaet, og appen sender
+  da tilbake uten ankeret. De nye testene i `test_funnene_8_44_stjernen.py`
+  feilet først kl. 01:22 (2 feilet, 1 besto).
+- Tre kjøringer av `test_stjernen_lar_siden_staa` kl. 01:24 ga 2, 3 og 1 av
+  8 feil. Siden sto da øverst, så skriptet rettet ikke plassen i de
+  tilfellene, og ankeret var ikke grunnen.
+- Varianten med 700 ms ble ikke kjørt slik den skulle: lappen fra
+  `c3ed9664` passet ikke, så de tre kjøringene der var med 400 ms og ga 1,
+  3 og 1 av 8 feil.
+- `ad212ffb` er tatt tilbake i `87987f84`, og stjernen virker som før.
+- Prøvd uten commit kl. 01:26–01:28: testen venter på «load» før den sender
+  skjemaet, fordi skriptet på den første siden kan ta bort plassen før
+  neste side åpnes. Det ga 1 av 8 feil, med raden ved ankeret. Det holder
+  heller ikke, og det er ikke committet.
+
+AK35 er fortsatt ustabil i testen, også lokalt. Funnet står åpent som
+middels (regel 25). Testen er ikke gjort mildere. Grunnen er ikke funnet.
 
 ### AK47 steg 3: de lange innledningene (spørsmål S1–S6)
 
