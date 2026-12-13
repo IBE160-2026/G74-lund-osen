@@ -2,7 +2,7 @@
 title: 'Story 8.44: Funnene i den ekte versjonen 11.12'
 type: 'feature'
 created: '2026-12-11'
-updated: 2026-12-13T19:45
+updated: 2026-12-13T20:00
 status: 'draft'
 route: 'dispatch'
 baseline_commit: '749c8778'
@@ -2363,3 +2363,5 @@ Gir noe av dette en ny tekst gruppen ikke har sett ordrett, flettes ikke 8.44 i 
 - linje 182: «Styrken står for hver dag som i tabellen på oversikten: 3 av 3 i pillen med gul ring, fra terskelen, 2 av 3, i en hvit pille, og under terskelen, 1 og 0 av 3, som tekst.»
 
 **Avvik (godtatt 13.12 kl. 13:25):** AK17 og AK18 står i én commit (`129d0525` på `story-8-44-en-dag`), ikke to som regel 8 sier. Agenten stoppet før den delte dem, og endringene i de samme testfilene lot seg ikke dele.
+
+*Svar 13.12 kl. 19:59 (gruppen, rådet anbefalte begge), ført av vinduet:* de tre tekstene på `c8204263` er godkjent ordrett: setningen om «i ettertid» i `docs/hjelp.md`, rettingene i `prd.md` (FR-109, FR-111, FR-208, FR-607 og FR-112, `7d4c4544`) og Rettet-linja i `designregler.md` §3 (BL7). Avvikene H1 (serveren nekter også slettingen), AKF4 (luften kan gå ned til 0 px) og M3–M5 er godtatt. For M3–M5 er det et vilkår at mutantsjekkene fanger feilen. Gjør de ikke det, flettes ikke 8.44, og funnet står åpent.
