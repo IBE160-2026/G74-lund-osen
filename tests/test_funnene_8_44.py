@@ -505,6 +505,23 @@ def _adressene(k) -> list[str]:
     return ut
 
 
+# Gjennomgangen 13.12 (TH9): adressene som ikke gir 200, i hver versjon. En
+# ny adresse som gir noe annet enn 200, eller en av disse som endrer svar,
+# må føres her.
+IKKE_200 = {
+    "demo": {"/ferdig-liste": 404, "/finnes-ikke": 404, "/notat": 405},
+    "ekte": {"/ferdig-liste": 404, "/finnes-ikke": 404, "/notat": 405, "/eodhd-demo": 404, "/investorside/": 404},
+}
+
+
+def _ventet(adresse: str) -> int:
+    """Statusen adressen skal gi i versjonen som kjører (TH9)."""
+    for start, status in IKKE_200["demo" if _er_demo() else "ekte"].items():
+        if adresse == start or (start.endswith("/") and adresse.startswith(start)):
+            return status
+    return 200
+
+
 class TestAK8BunntekstenPaaAlleAdressene:
     """Funnet 12.12 kl. 18:01: «Versjon 1 er ferdig.» sto også nederst på
     «eodhd.com i demoen». Testen går gjennom alle adressene, også de nye som
@@ -516,7 +533,7 @@ class TestAK8BunntekstenPaaAlleAdressene:
         assert "/eodhd-demo" in adressene and "/innstillinger" in adressene
         for adresse in adressene:
             svar = versjon.get(adresse)
-            assert svar.status_code in (200, 302, 303, 404, 405), (adresse, svar.status_code)
+            assert svar.status_code == _ventet(adresse), (adresse, svar.status_code)
             assert "Versjon 1 er ferdig" not in svar.get_data(as_text=True), adresse
 
     def test_siden_som_spoer_foer_sletting(self, versjon):
@@ -1089,13 +1106,15 @@ class TestAK47DemoordIDenEkte:
     def test_ingen_side_i_den_ekte_har_demoord(self, ekte_med_osebx):
         """Ville feilet med «DEMIX» ved Hovedindeksen eller «Demoen henter
         ikke.» bak «Oppdatert» i den ekte versjonen. Går gjennom alle
-        adressene i app.url_map, som testen fra AK8, med hjelpevinduene."""
+        adressene i app.url_map, som testen fra AK8, med hjelpevinduene.
+        Gjennomgangen 13.12 (TH9): hver adresse gir statusen i IKKE_200, også
+        sidene med 404 leses, og teksten i span.skjult for skjermleseren er
+        med."""
         funn = []
         for adresse in _adressene(ekte_med_osebx):
             svar = ekte_med_osebx.get(adresse)
-            if svar.status_code != 200:
-                continue
-            for treff in DEMOORD.finditer(synlig(svar.get_data(as_text=True))):
+            assert svar.status_code == _ventet(adresse), (adresse, svar.status_code)
+            for treff in DEMOORD.finditer(tekst(svar.get_data(as_text=True))):
                 funn.append((adresse, treff[0]))
         assert not funn, funn
 
