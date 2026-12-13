@@ -390,10 +390,13 @@ class TestGjennomgangen:
 
     def test_fargen_i_linja_under(self, klient):
         """VG4: endringen i linja under har fargen etter tallet. Ville
-        feilet uten klassen opp."""
+        feilet uten klassen opp. Gjennomgangen av 8.44 (AKF9): bare
+        endringen har fargen, ikke datoene foran, så ville feilet med klassen
+        på hele cellen, som etter AK15."""
         _basen()
         _, linja = _under(_side(klient, "/min-liste?vis=alle&periode=1-uke"), "EQNR")
-        assert '<td class="tall opp">' in linja
+        assert '<td class="tall opp">' not in linja
+        assert re.search(r'\d\d\.\d\d: <span class="opp">[^<]*%</span></td>', linja), linja
 
     def test_kolonneraden_i_min_liste_er_siste_boersdag(self, klient):
         """Funnet i bildene: øverste linje i Min liste er siste børsdag, så
