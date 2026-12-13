@@ -515,7 +515,7 @@ class TestSiden:
         dagen (designregler §3). Snudd i story 8.44 (AK12): testen het
         test_gult_en_annen_dag_er_3_av_3_paa_siste_boersdag, og gult sto ved
         de fire med 3 av 3 på siste børsdag (VG1). Teksten om rammen testes i
-        test_en_dag_8_44.py (AK16)."""
+        TestAK16Tekstene.test_boersometer i test_en_dag_8_44.py."""
         html = _side(klient, "/boersometer?dag=2026-10-08")
         rammer = {symbol: re.search(r"ramme-(\w+)", klasser) for klasser, symbol in _ruter(html)}
         assert {s for s, r in rammer.items() if r and r.group(1) == "gul"} == {"HVLK"}
