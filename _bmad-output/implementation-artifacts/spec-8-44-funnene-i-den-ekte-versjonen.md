@@ -2,7 +2,7 @@
 title: 'Story 8.44: Funnene i den ekte versjonen 11.12'
 type: 'feature'
 created: '2026-12-11'
-updated: 2026-12-13T20:00
+updated: 2026-12-13T22:21
 status: 'draft'
 route: 'dispatch'
 baseline_commit: '749c8778'
@@ -1643,6 +1643,22 @@ Grønt ved commit:
 - `test_docker.py` besto med 165 for hver.
 
 De eldre testene som ble snudd, står i commitene `9db666b6` og `d9a1aa60`.
+
+*Lagt til 2026-12-13 (de røde kjøringene for rettingene etter gjennomgangen, ført av vinduet):* etter at gruppen sa at brukertest 3 var ferdig, ble hver testcommit sjekket ut i en egen midlertidig worktree kl. 22:04–22:11, og bare de nye testene i commiten ble kjørt (`-k` med navnene), under pytest-låsen.
+
+| Funn | Testcommit | Testene | Utfall |
+|---|---|---|---|
+| H2 | `a6507f46` | `test_her_tar_bort_slettet`, `test_to_slettinger_etter_hverandre` (`test_funnene_8_44.py`) | 4 feilet |
+| M2 | `8e632643` | `test_ingen_setning_naar_en_rad_mangler_siste_boersdag`, `test_streken_naar_dagen_er_radens_egen` (`test_en_dag_8_44.py`) | 4 feilet |
+| H1 | `1a64c947` | `test_angre_som_feiler_sier_fra`, `test_ingen_slett_linja_naar_aksjen_er_tatt_ut`, `test_meldingen_ikke_av_adressen_alene`, `test_slett_linja_virker_ikke_naar_aksjen_er_tatt_ut` (`test_funnene_8_44.py`) | 6 feilet, 2 besto. Utskriften tok bare vare på de siste linjene, så hvilke to som besto, er ikke slått opp |
+| M1 | `2ff682b1` | `test_kvitteringen_i_kortet_i_panelet`, `test_ikke_paa_aksjesiden_for_en_annen_aksje` (`test_funnene_8_44.py`) | 2 feilet (`test_kvitteringen_i_kortet_i_panelet`, demo og ekte), 2 besto (`test_ikke_paa_aksjesiden_for_en_annen_aksje`) |
+| BL12/ECH8 | `5196eea7` | `test_bl12_overlinja_og_justeringsdagen` (`test_funnene_8_44_omvisning.py`) | 1 feilet |
+| ECH6 | `56b43a20` | `test_ech6_tilbake_til_oversikten_midt_i_omvisningen` (`test_omvisningen_8_37c_nettleser_svarene.py`) | 1 feilet |
+| ECH7 | `17fadb9d` | `test_ech7_uten_lagring_aapner_den_seg_ikke_selv` (samme fil) | 1 feilet |
+| AK33 | `7b45cc62` | `test_regelen_staar_i_hjelpen` (`test_funnene_8_44.py`) | 2 feilet |
+| Steg 18, ringen | `1338a255` | `test_steg_18_den_lille_ringen_tar_bare_maaned_samlet` (`test_funnene_8_44_omvisning_nettleser.py`) | 6 feilet |
+
+Gjenstår: `d6bdc60f` (AKF9), fordi commiten endrer en test som fantes i `test_periodevalget_min_liste_boersometer.py` og ikke legger til en ny, så den kjøres for seg etter kl. 23:50. De to testene som besto for H1 og M1, sjekkes da også. Mutantsjekkene for M3–M5, målingen av AK33 ved 1366 px og hele testsettet kjøres etter kl. 23:50.
 
 ### Eldre tester som ble endret
 
