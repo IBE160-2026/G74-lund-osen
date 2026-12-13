@@ -123,6 +123,7 @@ from dotenv import load_dotenv
 # Modulen, ikke FOERSTE_AAR alene: aaret leses naar indeksen skrives, slik
 # porten gjoer, saa en test som bytter ut boersdag.FOERSTE_AAR, gjelder ogsaa her.
 import boersdag
+import boerslista
 import lagring_fil
 import lagring_sqlite
 import valg
@@ -928,10 +929,17 @@ def _aapne_for_sjekken(base_sti: Path) -> sqlite3.Connection:
     return tilkobling
 
 
-def les_boerslista(base_sti: Path, fil: Path, skriv: Callable[[str], None] = print) -> None:
+def les_boerslista(base_sti: Path, fil: Path | None, skriv: Callable[[str], None] = print) -> None:
     """Story 2.12: lista over Oslo Børs inn i basen, uten kall. Basen
-    migreres (AD-16). En demobase skrives ikke (FR-411)."""
+    migreres (AD-16). En demobase skrives ikke (FR-411). Story 8.46: fila er
+    den nyeste under data/ (boerslista.listefil), og None når ingen er lagret."""
     nekt_demobase(base_sti, skriv)
+    if fil is None:
+        skriv(
+            "Lista over aksjene på Oslo Børs er ikke lagret ennå. Hentingen henter den med 1 kall "
+            "når den mangler (story 8.46). 0 kall brukt."
+        )
+        sys.exit(1)
     if not Path(fil).is_file():
         skriv(f"Fila {fil} finnes ikke. Den er ikke i repoet (regel 10). 0 kall brukt.")
         sys.exit(1)
@@ -2345,8 +2353,8 @@ def main(argv: list[str] | None = None) -> None:
         "--les-boerslista",
         action="store_true",
         help=(
-            "les lista over aksjene på Oslo Børs fra data/proever/symbolliste-OL-2026-10-22.json inn i "
-            "basen, uten API-kall, så aksjer kan velges på siden (story 2.12)"
+            "les den nyeste lista over aksjene på Oslo Børs (data/boerslista/ eller data/proever/) inn i "
+            "basen, uten API-kall, så aksjer kan velges på siden (story 2.12 og 8.46)"
         ),
     )
     argumenter = parser.parse_args(argv)
@@ -2365,10 +2373,9 @@ def main(argv: list[str] | None = None) -> None:
             parser.error("--regn-ettertid-paa-nytt og --slett-ettertid kan ikke kombineres med andre valg")
         sys.exit(ettertid_kommando(lagring_sqlite.BASE_STI, naa, slett=argumenter.slett_ettertid))
     if argumenter.les_boerslista:
-        # Story 2.12, spørsmål 2: ingen kall, bare fila fra malinger.md §40.
-        import omsetning
-
-        les_boerslista(lagring_sqlite.BASE_STI, omsetning.LISTEFIL)
+        # Story 2.12, spørsmål 2: ingen kall. Story 8.46: den nyeste lista
+        # under data/, også fila fra malinger.md §40.
+        les_boerslista(lagring_sqlite.BASE_STI, boerslista.listefil(boerslista.mappene(lagring_fil.DATA_KATALOG)))
         return
     if argumenter.maal_omsetning:
         # Story 2.13: et eget valg. omsetning.py importerer fra denne fila og
@@ -2381,7 +2388,7 @@ def main(argv: list[str] | None = None) -> None:
             omsetning.maal_omsetning(
                 lagring_fil.RAA_KATALOG,
                 lagring_sqlite.BASE_STI,
-                omsetning.LISTEFIL,
+                boerslista.listefil(boerslista.mappene(lagring_fil.DATA_KATALOG)),
                 hent_api_nokkel,
                 hent=hent_ett_symbol,
                 les_kvote=hent_kvote,

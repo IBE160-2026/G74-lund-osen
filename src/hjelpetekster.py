@@ -305,7 +305,10 @@ def hjelpetekster(p: Parametre = STANDARD) -> dict[str, Hjelpetekst]:
     soeylegrense = _vis(GRENSE_STERK, "grense")
     # Story 8.38 (AK51): her, fordi omsetning.py importerer hentingen.
     # Svaret på S1 (BL1): ikke fra omsetning.py, som importerer hentingen.
-    from boerslista import boerslista_dato
+    from boerslista import IKKE_HENTET, boerslista_dato
+
+    # Story 8.46: None når ingen liste er lagret.
+    boersdato = boerslista_dato()
 
     faktor = _vis(p.volumfaktor, "faktor")
     ma = _vis(p.ma_vindu, "heltall")
@@ -1002,11 +1005,17 @@ def hjelpetekster(p: Parametre = STANDARD) -> dict[str, Hjelpetekst]:
             ((APP, "def innstillinger_side("), (APP, "def lagre_innstilling(")),
         ),
         # Story 8.38 (AK51, tillegg 2, spørsmål 36): datoen er datoen i navnet på
-        # fila lista leses fra (boerslista.LISTEFIL), ikke skrevet inn.
+        # fila lista leses fra, ikke skrevet inn. Story 8.46: fila er den
+        # nyeste (boerslista.listefil), og uten en lagret liste står teksten
+        # som er godkjent for en tom liste (svaret 13.12 kl. 21:32).
         "boerslista": Hjelpetekst(
             "",
-            f"Lista over Oslo Børs er fra {boerslista_dato():%d.%m.%Y}. Nye aksjer kommer med når lista leses på nytt.",
-            (("src/boerslista.py", "LISTEFIL = PROSJEKTROT"), ("src/fetch_prices.py", "omsetning.LISTEFIL")),
+            (
+                f"Lista over Oslo Børs er fra {boersdato:%d.%m.%Y}. Nye aksjer kommer med når lista leses på nytt."
+                if boersdato is not None
+                else IKKE_HENTET
+            ),
+            (("src/boerslista.py", "def listefil("), ("src/fetch_prices.py", "boerslista.listefil(")),
         ),
         # Story 10.6 (utdraget 08.11 §3): hjelpen ved «Børsdagen kort
         # fortalt», med ordene fra utdraget i tre setninger, fordi hver

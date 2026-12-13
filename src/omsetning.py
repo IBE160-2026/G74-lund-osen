@@ -62,8 +62,10 @@ import valg
 from boersdag import OSLO, UtenforKalenderen, innevaerende_boersdag, norsk_dato
 
 # Lista over aksjene paa Oslo Boers fra §40. Svaret paa S1 (10.12 kl. 00:05):
-# fila og datoen staar i boerslista.py, som webserveren kan importere.
-from boerslista import LISTEFIL, boerslista_dato  # noqa: F401
+# fila og datoen staar i boerslista.py, som webserveren kan importere. Story
+# 8.46: fila er den nyeste under data/ (boerslista.listefil), og main i
+# fetch_prices.py gir den inn.
+from boerslista import boerslista_dato  # noqa: F401
 from fetch_prices import (
     BASEFEIL,
     UlesbarKvote,
@@ -541,7 +543,7 @@ def _lagre(
 def maal_omsetning(
     data_katalog: Path,
     base_sti: Path,
-    listefil: Path,
+    listefil: Path | None,
     api_nokkel: Callable[[], str],
     *,
     hent: Callable[[str, str, str, str], object],
@@ -611,6 +613,14 @@ def maal_omsetning(
             f"({', '.join(mangler)}). Klokka er 23:45 i Oslo eller senere, så målingen går med kallene "
             "som er igjen etter nye forsøk."
         )
+    # Story 8.46: uten en lagret liste venter maalingen. Hentingen henter
+    # lista med 1 kall naar tabellen boersliste er tom.
+    if listefil is None:
+        skriv(
+            "Lista over aksjene på Oslo Børs er ikke lagret ennå. Hentingen henter den med 1 kall "
+            "når den mangler, så målingen venter. 0 kall brukt."
+        )
+        return 1
     try:
         lista_over_boersen = les_lista(listefil)
     except (OSError, ValueError) as feil:
