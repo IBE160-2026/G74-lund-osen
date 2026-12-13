@@ -216,6 +216,9 @@ const OMVISNING = {
   AKSJEN: "ose-omvisning-aksje", // sessionStorage: adressen til aksjesiden
   HOPP: "ose-omvisning-hopp", // sessionStorage: stegene som hoppes over
   MANGLER: "ose-omvisning-mangler", // sessionStorage: steg som manglet på siden sin
+  // Gjennomgangen av 8.44 (ECH6): omvisningen har vært i gang i fanen, så den
+  // åpner seg ikke selv igjen der, for eksempel etter Tilbake midt i den.
+  I_FANEN: "ose-omvisning-i-fanen", // sessionStorage
   // Story 8.44 (AK44, gruppens svar 12.12 kl. 17:55): hvor mange ganger
   // omvisningen har åpnet seg selv, eller LUKKET, i localStorage, med én
   // nøkkel for demoen og én for den ekte versjonen (vistNoekkel). Den gamle
@@ -1406,6 +1409,7 @@ if (typeof module === "object" && module.exports) {
   }
 
   function gaaTil(i, retning) {
+    skriv("sessionStorage", O.I_FANEN, "1");
     const h = hopp();
     const j = O.nesteSteg(steg, i, retning, SIDE, her(), sjekk, h);
     if (j < 0) return avslutt();
@@ -1535,10 +1539,15 @@ if (typeof module === "object" && module.exports) {
       gaaTil(videre.i, videre.retning);
       return;
     }
-    // En annen side enn den omvisningen gikk til: den lukkes stille.
-    if (lagret !== null) skriv("sessionStorage", O.STEGET, null);
+    // En annen side enn den omvisningen gikk til: den lukkes stille, og
+    // fanen husker at den var i gang (ECH6).
+    if (lagret !== null) {
+      skriv("sessionStorage", O.STEGET, null);
+      skriv("sessionStorage", O.I_FANEN, "1");
+    }
     if (boksen) rydd();
-    if (O.skalAapneSelv(SIDE, les("localStorage", vist), false) && her() === O.ADRESSE.oversikt) {
+    const iFanen = les("sessionStorage", O.I_FANEN) !== null;
+    if (!iFanen && O.skalAapneSelv(SIDE, les("localStorage", vist), false) && her() === O.ADRESSE.oversikt) {
       skriv("localStorage", vist, O.etterAapning(les("localStorage", vist)));
       start();
     }
