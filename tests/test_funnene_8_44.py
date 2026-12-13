@@ -348,6 +348,65 @@ class TestAK5Angre:
         med_notater.post("/aksje/BRFE/notat/linje/angre", data=felt)
         assert _linjene(med_notater) == foer
 
+    def _angre(self, k, sti: str) -> dict:
+        s = side(k, sti)
+        angre = re.search(r'<form class="angre-linje".*?</form>', s, re.S).group()
+        return dict(re.findall(r'<input type="hidden" name="(\w+)" value="([^"]*)">', angre))
+
+    def test_en_annen_dato_gir_ingen_kvittering(self, med_notater):
+        """Gjennomgangen 13.12 (TH5): nøkkelen gjelder bare dagen linja
+        hadde. Ville feilet hvis adressen med en annen dato ga kvittering."""
+        _kort, linje = _linja(med_notater)
+        adresse = med_notater.post("/aksje/BRFE/notat/linje/slett", data={"linje": str(linje)}).headers["Location"]
+        assert ",2026-10-01," in adresse, adresse
+        s = side(med_notater, adresse.replace(",2026-10-01,", ",2026-10-02,"))
+        assert "er slettet." not in synlig(s) and 'class="angre-linje"' not in s
+
+    def test_en_annen_aksje_faar_ikke_linja(self, med_notater):
+        """TH5: ville feilet hvis nøkkelen for en linje i BRFE ga kvittering
+        hos KVST, eller «Angre» hos KVST satte inn linja eller brukte opp
+        nøkkelen."""
+        _kort, linje = _linja(med_notater)
+        foer = _linjene(med_notater)
+        adresse = med_notater.post("/aksje/BRFE/notat/linje/slett", data={"linje": str(linje)}).headers["Location"]
+        felt = self._angre(med_notater, adresse)
+        noekkel = felt["angre"]
+        s = side(med_notater, f"/aksje/KVST?slettet=KVST,2026-10-01,{noekkel}#notatkort-KVST")
+        assert "er slettet." not in synlig(s)
+        etter = _linjene(med_notater)
+        assert med_notater.post("/aksje/KVST/notat/linje/angre", data=felt).status_code == 303
+        assert _linjene(med_notater) == etter
+        med_notater.post("/aksje/BRFE/notat/linje/angre", data=felt)
+        assert _linjene(med_notater) == foer
+
+    def test_bare_de_siste_i_minnet(self, med_notater):
+        """TH5: høyst SLETTEDE_MAKS linjer i minnet. Etter SLETTEDE_MAKS + 1
+        slettinger virker ikke «Angre» for den første, men for den siste.
+        Ville feilet hvis minnet vokste uten grense, eller den nyeste ble
+        tatt ut i stedet for den eldste."""
+        app_modul.SLETTEDE_LINJER.clear()
+        kort, _linje = _linja(med_notater)
+        sti = lagring_sqlite.demo_sti() if _er_demo() else lagring_sqlite.BASE_STI
+        tilkobling = lagring_sqlite.aapne_base(sti)
+        try:
+            lager = lagring_sqlite.SqliteNotatlager(tilkobling)
+            for i in range(app_modul.SLETTEDE_MAKS):
+                lager.legg_til("BRFE", date(2026, 10, 2), f"Linje {i}.", datetime(2026, 10, 2, 23, 0).astimezone())
+            ider = [r[0] for r in tilkobling.execute("SELECT id FROM notatlinje WHERE notat = ? ORDER BY id", (kort,))]
+        finally:
+            tilkobling.close()
+        assert len(ider) == app_modul.SLETTEDE_MAKS + 1
+        adressene = [
+            med_notater.post("/aksje/BRFE/notat/linje/slett", data={"linje": str(i)}).headers["Location"] for i in ider
+        ]
+        assert len(app_modul.SLETTEDE_LINJER) == app_modul.SLETTEDE_MAKS
+        assert "er slettet." not in synlig(side(med_notater, adressene[0]))
+        forste = adressene[0].split("slettet=", 1)[1].split("#", 1)[0].split(",")[2]
+        med_notater.post("/aksje/BRFE/notat/linje/angre", data={"angre": forste})
+        assert _linjene(med_notater) == []
+        med_notater.post("/aksje/BRFE/notat/linje/angre", data=self._angre(med_notater, adressene[-1]))
+        assert len(_linjene(med_notater)) == 1
+
     def test_ingen_kvittering_av_adressen_alene(self, med_notater):
         """Ville feilet hvis en adresse med en dato ga kvittering for en
         aksje uten kort (som GT6)."""
