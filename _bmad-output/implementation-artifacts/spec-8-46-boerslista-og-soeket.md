@@ -2,8 +2,8 @@
 title: 'Story 8.46: Lista over Oslo Børs hentes, og søket på «Følg en aksje» viser treff fra starten først'
 type: 'feature'
 created: '2026-12-13'
-updated: '2026-12-13T22:05'
-status: 'draft'
+updated: '2026-12-13T22:22'
+status: 'in-review'
 route: 'dispatch'
 baseline_commit: '88ca1c67'
 context:
@@ -116,7 +116,7 @@ Linjenumrene gjelder `88ca1c67`.
   over aksjene på Oslo Børs er ikke hentet ennå. Den hentes ved neste henting
   og bruker 1 kall.» på «Følg en aksje» i stedet for «0 aksjer på Oslo Børs kan
   følges.», og i steg 3 i `_egne.html`. «Ingen aksjer passer med søket og
-  filteret.» står ikke da. I hjelpen bak «?» står den samme teksten i stedet
+  filteret.» står ikke alene da: står den, står teksten over den. I hjelpen bak «?» står den samme teksten i stedet
   for datoen når ingen fil finnes.
 - **AK7 Treff fra starten først.** Med et søk står aksjene der tickeren eller
   navnet begynner med det som er skrevet, først, og treff inne i navnet etter.
@@ -161,6 +161,76 @@ Hver i en egen commit før rettingen.
 - `TestSoeket`: `filtrer` og siden uten skript gir treff fra starten først,
   i sorteringen; `FOLGLISTA` i `hjelp.js` gir samme rekkefølge (med Node).
 
+## Det som ble gjort
+
+Bygget 13.12 kl. 22:05–22:22 (`date`), uten pytest. Kontrollert med
+`uv run ruff check` og `uv run ruff format --check` (alle filer i `src/` og
+`tests/`), `py_compile` for de endrede Python-filene, `node --check` for
+`hjelp.js`, og at `folg.html`, `_egne.html` og `index.html` kan leses av
+Jinja. Avtrykkene i `tests/test_docker.py` er regnet ut på nytt etter hver
+retting som endret en fil de dekker, med skriptet fra 8.45.
+
+- **A (AK5):** `boerslista.LISTEFIL` er byttet med `listefil()`,
+  `mappene()` og `boerslista_dato()`. `IKKE_HENTET` er den godkjente teksten.
+  `--les-boerslista` og `--maal-omsetning` stopper med 0 kall uten en lagret
+  liste.
+- **B (AK1–AK4):** `fetch_prices.hent_boerslista()` (den tredje
+  nettfunksjonen) og `hent_boerslista_om_den_mangler()`, kalt i `finally` i
+  `kjoer()` før signalet i ettertid, bare når `main` gir nettfunksjonen og
+  mappene. `valg.boersaksjene()` og `valg.boerslista_er_tom()` er nye, og
+  `les_boerslista` bruker den første.
+- **C (AK6, AK8):** `folg.html` og `_egne.html` får teksten når
+  `boerslista_er_tom()`, og linja om aksjene appen alt følger.
+- **D (AK7):** `ferdige_lister.begynner_med()` og `soekeorden()`, brukt av
+  `filtrer()` og lista på siden uten skript, og `FOLGLISTA.foran()` i
+  `hjelp.js`, brukt i `oppdater()`.
+- **AK9:** `prd.md` (FR-410, FR-412, FR-415) og to linjer i
+  `prd-endringslogg.md`, `docs/hjelp.md`, `docs/installasjon.md` og README-en
+  («Kom i gang»). `docs/brukertest.md` har «README-prøven 13.12».
+  `epics.md` og `sprint-status.yaml` har 8.46.
+
+## Commitene
+
+| Commit | Hva |
+|---|---|
+| `72f0f8c8` | Denne spesifikasjonen, som utkast |
+| `14b503dd` | Test A: den nyeste fila (AK5), og de eldre testene som byttet `LISTEFIL` |
+| `700a2839` | Retting A |
+| `ec0b8efe` | Test B: hentingen (AK1–AK4) |
+| `7a725a35` | Retting B, med README-en og dokumentene |
+| `8defa213` | Test C: tekstene på sidene (AK6, AK8) |
+| `3a9c90ea` | Retting C |
+| `b223aefe` | Test D: søket (AK7) |
+| `7df2994d` | Retting D |
+| `f5297e20` | PRD-en og endringsloggen |
+| `864be20d` | `docs/brukertest.md`, «README-prøven 13.12» |
+| `4097fc4a` | `epics.md` og `sprint-status.yaml` |
+
+## Avvik
+
+- **Ingen pytest.** Verken den røde eller den grønne kjøringen er tatt, og
+  hele testsettet er ikke kjørt. Testene er bare kontrollert med ruff og
+  `py_compile`, så de kan ha feil som bare en kjøring viser.
+- **«Ingen aksjer passer med søket og filteret.»** er ikke fjernet når lista
+  er tom: avsnittet `ingen-treff` står som før, fordi en eldre test
+  (`test_s12` med den ekte versjonen og en tom `boersliste`) venter det. Den
+  godkjente teksten står over det, så det står ikke alene (AK6).
+- **Et kall til på kvelden, en gang.** Lista hentes bare med kall som er igjen
+  av dagens. Men tar en første henting på dagtid kallet, har kveldshentingen
+  ett kall mindre av dagens, og kan da bruke ett kall til fra bonuskvoten til
+  kursene (NFR-01 gjelder bare kallet for lista).
+- **Utskriftene i terminalen** fra hentingen, `--les-boerslista` og
+  `--maal-omsetning` er nye, men står ikke på sidene, så de er ikke ført
+  under «Til gruppen» som sidetekster. De står i `src/fetch_prices.py`
+  (`hent_boerslista_om_den_mangler`, `les_boerslista`) og `src/omsetning.py`.
+- **Hjelpen bak «?»** viser den godkjente teksten når ingen fil finnes,
+  ikke en ny tekst.
+
+## Det som ikke er gjort
+
+- Den røde kjøringen, hele testsettet og gjennomgangen. Ingen PR, ingen
+  fletting, ingen demo og ingen nye bilder.
+
 ## Den røde kjøringen
 
 Ikke tatt. Pytest er ikke tillatt i natt (låsen for brukertest 3). Når pytest
@@ -182,3 +252,6 @@ Tekstene på sidene, ordrett. Ingen andre nye tekster på sidene.
 - Hjelpen bak «?» på «Følg en aksje» i den ekte versjonen, uten en lagret
   liste: den godkjente teksten over i stedet for «Lista over Oslo Børs er fra
   ….».
+- Ingen ny tekst for søket: rekkefølgen er endret, ikke tekstene.
+- Spørsmål: en første henting på dagtid kan gi ett bonuskall til på kvelden
+  (se «Avvik»). Er det greit, eller skal lista bare hentes av kveldshentingen?
