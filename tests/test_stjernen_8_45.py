@@ -50,19 +50,71 @@ def test_med_ankeret_uten_skriptet(klient):  # noqa: F811
     assert _merk(klient, "HVDO", "fjern", "/", plass="nei").endswith("#rad-HVDO")
 
 
-# --- AK2 og AK4: skriptet -------------------------------------------------------
+# --- AK2 og AK4: skriptet, og plassen som er lagret (TH1) -------------------------
 
 
 def test_skriptet_leser_plassen_med_en_gang_og_venter_ikke():
-    """Ville feilet hvis skriptet for stjernen leste plassen først i et
-    skjermbilde etter «load», brukte en plass lagret etter at siden ble
-    åpnet, eller rettet plassen etter faste ventetider (50–500 ms)."""
+    """Et søk i teksten til skriptet. Ville feilet hvis skriptet for stjernen
+    ventet på skjermbilder (requestAnimationFrame) eller faste tider
+    (setTimeout), ikke rettet plassen når skriftene er lastet og ved «load»,
+    ikke brukte performance.timeOrigin, eller ikke la plass=lagret i
+    skjemaet. Rettet 2026-12-14 (gjennomgangen, BL3): docstringen lovet også
+    at testen ville feilet hvis skriptet brukte en plass lagret etter at
+    siden ble åpnet, men det sjekker ikke et tekstsøk. Det er prøvd i
+    nettleseren i test_plassen_som_er_lagret (TH1)."""
     js = (ROT / "src" / "static" / "hjelp.js").read_text(encoding="utf-8")
     blokk = js[js.index('const NOEKKEL = "ose-stjernen";') :]
     assert "performance.timeOrigin" in blokk
     assert "setTimeout" not in blokk and "requestAnimationFrame" not in blokk
     assert "document.fonts" in blokk and '"load"' in blokk
     assert 'name = "plass"' in blokk and '"lagret"' in blokk
+
+
+# Gjennomgangen 14.12 (TH1): en plass i sessionStorage før skriptet kjører.
+# Står i <head> før hjelp.js, som lastes med defer. HVDO er den niende raden
+# på oversikten og står langt under 150 px i vinduet når siden åpnes ved
+# 390 px. Tidene er i forhold til når siden selv ble åpnet
+# (performance.timeOrigin) og klokka (Date.now()) når plassen lagres.
+PLASSEN = r"""<script>
+sessionStorage.setItem('ose-stjernen', JSON.stringify({id: 'rad-HVDO', topp: 150, over: 'rad-HVLK',
+  overTopp: 100, tid: Date.now() + %(tid)d, aapnet: performance.timeOrigin + %(aapnet)d}));
+</script>"""
+
+# Målt etter skriptets lytter på «load» (setTimeout), og etter skriftene.
+MAAL_PLASSEN = r"""
+await new Promise((r) => setTimeout(r, 0));
+const tr = document.getElementById('rad-HVDO').closest('tr');
+ferdig({topp: tr.getBoundingClientRect().top, y: scrollY, ligger: sessionStorage.getItem('ose-stjernen') !== null});
+"""
+
+# tid og aapnet i ms, om plassen brukes, og om den ligger igjen etterpå.
+TILFELLENE = {
+    # Lagret på siden før, ett sekund før denne siden ble åpnet.
+    "fra siden foer": (0, -1000, True, False),
+    # Lagret etter at siden selv ble åpnet: ment for neste side (AK2).
+    "lagret av siden selv": (0, 0, False, True),
+    "20 s gammel": (-20000, -1000, True, False),
+    # Eldre enn 30 s: slettes og brukes ikke.
+    "31 s gammel": (-31000, -1000, False, False),
+}
+
+
+@pytest.mark.parametrize("tilfellet", list(TILFELLENE))
+def test_plassen_som_er_lagret(klient, tmp_path, tilfellet):  # noqa: F811
+    """Gjennomgangen 14.12 (TH1): skriptet bruker og sletter en plass som er
+    lagret før siden ble åpnet og er yngre enn 30 s, sletter en eldre uten å
+    bruke den, og lar en plass som er lagret etter at siden ble åpnet, ligge
+    til neste side. Ville feilet hvis tidsvakta (aapnet mot
+    performance.timeOrigin), slettingen (removeItem) eller grensen på 30 s
+    ble tatt bort, eller grensen var under 20 s eller over 31 s."""
+    tid, aapnet, brukt, ligger = TILFELLENE[tilfellet]
+    side = klient.get("/").get_data(as_text=True)
+    r = _kjoer(side, tmp_path, 390, MAAL_PLASSEN, foer=PLASSEN % {"tid": tid, "aapnet": aapnet})
+    assert r["ligger"] is ligger, (tilfellet, r)
+    if brukt:
+        assert abs(r["topp"] - 150) <= 1, (tilfellet, r)
+    else:
+        assert r["y"] == 0 and r["topp"] > 151, (tilfellet, r)
 
 
 # --- AK1, AK5 og AK6: stjernen lar siden stå -----------------------------------
