@@ -2,7 +2,7 @@
 title: 'Story 8.44: Funnene i den ekte versjonen 11.12'
 type: 'feature'
 created: '2026-12-11'
-updated: 2026-12-13T13:22
+updated: 2026-12-13T19:45
 status: 'draft'
 route: 'dispatch'
 baseline_commit: '749c8778'
@@ -2158,6 +2158,118 @@ Linjene er på grenen etter fletten av én dag i bildet (`d6c2ecbe`).
 - **AK33, egne:** `historikken`: «fra kursene» er tatt ut av ««i ettertid»
   er regnet senere fra kursene», så hjelpen har høyst 50 ord også med
   ordene i merket «3 av 3», som testen fra 8.26 teller.
+
+### Bygget etter gjennomgangen 13.12 (svarene kl. 12:38, 13:02 og 13:25)
+
+Bygget av en agent på grenen fra `50163395`, kl. 19:24–19:43 etter
+`git log` (de tidligere commitene i lista har ingen klokkeslett her).
+Ingen pytest, nettlesertest eller demo er kjørt, fordi brukertest 3 gikk på
+PC-en (låsen sa «brukertest 3 pågår»). Testene som skal feile først, er
+skrevet i egne commiter før rettingen. Den røde kjøringen tas når pytest er
+tillatt igjen: testcommiten sjekkes ut, bare den testen kjøres, og utfallet
+føres her.
+
+**Commitene:**
+
+- `948fc3bc` fletter `origin/story-8-44-en-dag` (`129d0525`, AK16–AK18).
+  Avtrykkene er regnet ut på nytt.
+- AK33, tekst F (svaret kl. 12:38): `7b45cc62` testene, `a34b32ba` raden og
+  hjelpen, `a35eb7d2` nettlesertesten for én linje ved 1366 px.
+- Steg 18, den lille ringen: `1338a255` testen, `193665c7` rettingen i
+  `luften()` (tekst rundt det ringede slås ikke sammen med det).
+- H1: `1a64c947` testene, `2c9a124d` rettingen. H2: `a6507f46`, `b084a429`.
+  M1: `2ff682b1`, `6606de60`. M2: `8e632643`, `52503fca`.
+- M3 `1eea0942`, M4 `8e01d28f` og M5 `cdcc1ad8` er bare tester for kode som
+  finnes, så de ble ikke røde; de prøves med mutanter (under).
+- M6: `7d4c4544`, `prd.md` og en datert linje i endringsloggen.
+- De lave: BL12 og ECH8 `5196eea7` og `ef77ea80`; AKF9 `d6bdc60f` og
+  `cdf4a3c3`; ECH6 `56b43a20` og `b79e1223`; ECH7 `17fadb9d` og `b95c288f`;
+  BL7 `35a3127c`; TH8 `2b4c8304`; TH11 `ad99ce89`.
+
+**Røde kjøringer som venter (testcommiten, så testen):**
+
+| Funn | Testcommit | Testen |
+|---|---|---|
+| AK33 F | `7b45cc62` | `test_dag_for_dag_8_42.py` (ETTERTID), `test_funnene_8_44.py::TestAK33IEttertid` |
+| Steg 18 | `1338a255` | `test_funnene_8_44_omvisning_nettleser.py::test_steg_18_den_lille_ringen_tar_bare_maaned_samlet` |
+| H1 | `1a64c947` | `test_funnene_8_44.py::TestH1AksjenErTattUt` |
+| H2 | `a6507f46` | `test_funnene_8_44.py::TestH2ToSlettingerIPanelet` |
+| M1 | `2ff682b1` | `test_funnene_8_44.py::TestM1EnAnnenAksjeIPanelet` |
+| M2 | `8e632643` | `test_en_dag_8_44.py::TestM2RadenFraForrigeBoersdag` |
+| BL12, ECH8 | `5196eea7` | `test_funnene_8_44_omvisning.py` (steg 16) |
+| AKF9 | `d6bdc60f` | `test_periodevalget_min_liste_boersometer.py::...::test_fargen_i_linja_under` |
+| ECH6 | `56b43a20` | `test_omvisningen_8_37c_nettleser_svarene.py::test_ech6_tilbake_til_oversikten_midt_i_omvisningen` |
+| ECH7 | `17fadb9d` | `test_omvisningen_8_37c_nettleser_svarene.py::test_ech7_uten_lagring_aapner_den_seg_ikke_selv` |
+
+Mutantene, uten commit: M3 med `O.vistNoekkel("demo")` for begge
+versjonene, M4 med `avslutt()` i stedet for `lukket()` ved Esc, og M5 med
+mutantene fra TH4. AK33 F måles ved 1366 px i `a35eb7d2`; står F ikke på én
+linje, brukes D (svaret kl. 12:38). TH8 (lista `UTEN_STEG`) og TH11 er lest
+fra koden og ikke kjørt.
+
+**Nye tekster, ordrett, med før og etter:**
+
+- `src/templates/aksje.html`, raden for «i ettertid» (tekst F, gruppens
+  ord kl. 12:38). Før: «Stiplet ramme og «i ettertid»: kursene ble ikke
+  hentet den kvelden, så appen skrev ingen vurdering da. Signalet er regnet
+  senere fra kursene, med regelen slik den er nå. Slike dager har ingen
+  KI-tekst.» Etter: «Stiplet ramme og «i ettertid»: appen skrev ingen
+  vurdering den kvelden, så signalet er regnet senere fra kursene. Ingen
+  KI-tekst.» D, hvis F ikke står på én linje: «Stiplet ramme og «i
+  ettertid»: signalet for dagen ble regnet ut senere fra kursene, ikke samme
+  kveld. Slike dager har ingen KI-tekst.»
+- `docs/hjelp.md`, «Hva sa appen om en aksje tidligere?» (svaret kl. 12:38:
+  «Med regelen slik den er nå» står i hjelpen; plasseringen er agentens).
+  Før: «… får signalet regnet i ettertid ved neste henting, av kursene til
+  og med dagen, når aksjen har minst 51 kursdager til og med dagen.» Etter:
+  «… av kursene til og med dagen og med regelen slik den er nå, når aksjen
+  har minst 51 kursdager til og med dagen.»
+- H1 (godkjent kl. 13:02): «Linja kunne ikke settes tilbake.» Ny, ingen
+  tekst før.
+- `prd.md` (M6, **våre ord**, ikke på sidene): FR-109 «De tre første
+  gangene. De tre første gangene oversikten åpnes uten valg, starter
+  omvisningen av seg selv, til brukeren trykker «Lukk» eller Esc eller
+  kommer til siste steg. Gangene telles hver for seg i demoen og i den ekte
+  versjonen og huskes i nettleseren.» (før: «Første gang. Første gang
+  oversikten åpnes, starter omvisningen av seg selv. At den har gjort det,
+  huskes i nettleseren.»). FR-111: «og er dagen radens egen dag, står «–».
+  Er dagen forrige børsdag, og har alle radene siste børsdag, sier linja …»
+  (før: «og er dagen forrige børsdag, sier linja …»). FR-112, FR-208 og
+  FR-607 står i `7d4c4544` og i den daterte linja nederst i
+  endringsloggen.
+- `designregler.md` §3 (BL7, **våre ord**, ikke på sidene): Rettet-linja
+  13.12 om at rammen, ringen og streken følger dagen siden viser (AK12–AK14).
+- BL12, ECH8, AKF9, ECH6, ECH7, TH8 og TH11 har ingen ny tekst.
+
+**Avvik:**
+
+- **AKF4 (lav):** luften rundt en ring kan gå ned til 0 px. `luften()` i
+  `src/static/hjelp.js` (fra `27d7853d`) gir hver side det som er ledig opp
+  til nærmeste hindring, minus 1 px, høyst `O.LUFT` (8 px), så en ring tett
+  inntil noe annet står helt inntil det ringede. Det er valgt for at ingen
+  ring skal krysse noe (AK25), og føres som avvik.
+- **M2:** FR-111 i `prd.md` er rettet med «–» for radens egen dag og
+  setningen bare når alle radene har siste børsdag, i samme commit som M6.
+- **H1:** i tillegg til at knappen er skjult, avviser webserveren «Slett
+  linja» for en aksje som er tatt ut.
+- **M3–M5** har ingen rød kjøring, fordi koden fantes; mutantene står over.
+
+**AKF5 (lav): de fem unntakene i testen for AK25** (`UNNTAK` i
+`tests/test_funnene_8_44_omvisning_nettleser.py`). Testen feiler hvis et
+unntak ikke trengs lenger på siden og bredden det står for.
+
+1. Steg 6, `button.stjerneknapp.merket`, oversikten ved 390 px: ★ står
+   øverst i cellen med navnet, inntil kanten, og ringes med navnet.
+2. Steg 7, `th`, oversikten ved 1280 og 1920 px: overskriften over gruppen
+   går over alle kolonnene, så ringen om to kolonner krysser den.
+3. Steg 26, «3 av 3 ·», Min liste ved 390 px: linja under ★ står nederst i
+   kortet.
+4. Steg 26, «↔ Blandet», Min liste ved 390 px: samme grunn som 3.
+5. Steg 29, `th.valg`, «Følg en aksje» ved 390 px: tabellen går helt ut til
+   kanten av vinduet.
+
+AKF3, BL11 og BL14 står under «Fra gjennomgangen 13.12: tekstene til
+gruppen», og BL6 og TH12 under «Videre arbeid». De er ikke endret.
 
 ## Videre arbeid
 
