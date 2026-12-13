@@ -857,7 +857,14 @@ def test_ech7_uten_lagring_aapner_den_seg_ikke_selv(klient, tmp_path):  # noqa: 
     minnet for siden, og åpnet seg hver gang oversikten ble lastet. Knappen
     «Omvisning» virker fortsatt."""
     html = klient.get("/").data.decode("utf-8")
-    blokkert = "Storage.prototype.setItem = function () { throw new DOMException('blokkert', 'SecurityError'); };"
+    # Gjennomgangen 14.12 (TH6): bare localStorage er blokkert, så testen
+    # viser at det er den omvisningen prøver, ikke sessionStorage.
+    blokkert = (
+        "const _skriv = Storage.prototype.setItem;"
+        "Storage.prototype.setItem = function (k, v) {"
+        " if (this === window.localStorage) throw new DOMException('blokkert', 'SecurityError');"
+        " return _skriv.call(this, k, v); };"
+    )
     skriptet = """
       await vent(80);
       const selv = Boolean(document.querySelector(".omvisning"));
