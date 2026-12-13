@@ -263,7 +263,11 @@ class TestPanelet:
         delen = skriptet[skriptet.index("// Story 8.27 (gruppens svar") :]
         # Story 8.44 (AK35): stjernen bruker sessionStorage i sin egen del
         # nederst, som ikke er en del av panelet.
-        delen = delen.split("// Story 8.44 (AK35", 1)[0]
+        # Rettet 2026-12-14 (gjennomgangen av 8.45, TH5): delen ble kuttet ved
+        # stjernens overskrift, så en ny del mellom panelet og stjernen ble
+        # regnet med i panelet. Nå kuttes den ved den første overskriften
+        # «// Story » helt til venstre etter at koden under 8.27 begynner.
+        delen = delen[: delen.index("\n// Story ", delen.index("\n(function () {"))]
         assert 'matchMedia("(min-width: 1056px)")' in delen
         assert '"ose-notatpanel"' in skriptet and '"ose-notatpanel-side"' in skriptet
         assert "localStorage" in delen and "sessionStorage" not in delen
