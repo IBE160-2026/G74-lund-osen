@@ -733,11 +733,11 @@ class TestAK42LinjaOmMinListe:
         assert ml.tekst == "I Min liste skilte denne seg ut:" and not ml.slutt.strip()
 
     def test_en_og_en_annen_er_disse(self):
-        ml = min_liste_oppsett(
-            "I Min liste skilte A (3 av 3, positiv), B (2 av 3, negativ), C (2 av 3, positiv), D (2 av 3, "
-            "positiv), E (2 av 3, positiv), F (2 av 3, positiv) og 1 annen seg ut."
-        )
-        assert ml is None or ml.tekst == "I Min liste skilte disse seg ut:"
+        """Gjennomgangen 13.12 (TH7): én aksje og «1 annen» er to, så
+        «disse». Ville feilet med «denne», eller uten oppsett (None)."""
+        ml = min_liste_oppsett("I Min liste skilte A (3 av 3, positiv) og 1 annen seg ut.")
+        assert ml is not None
+        assert ml.tekst == "I Min liste skilte disse seg ut:"
 
     def test_siden(self, klient):  # noqa: F811
         """Ville feilet med «seg ut.» etter radene i demoen."""
