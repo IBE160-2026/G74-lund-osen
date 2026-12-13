@@ -2,7 +2,7 @@
 title: 'Story 8.45: Stjernen lar siden stå'
 type: 'feature'
 created: '2026-12-13'
-updated: 2026-12-13T14:01
+updated: 2026-12-13T16:32
 status: 'draft'
 route: 'dispatch'
 baseline_commit: '36a72fdf'
@@ -88,6 +88,10 @@ Ingen av forsøkene flyttet lesingen av plassen bort fra skjermbildet etter
 - **AK6 Stjernetesten venter på skjermbilder.** `test_stjernen_lar_siden_staa`
   fra 8.44 venter på skjermbilder (`requestAnimationFrame` to ganger) i stedet
   for faste tider. Kravet er det samme: ±1 px, og raden står i vinduet.
+  *Bygget annerledes, se «Avvik»:* to skjermbilder kommer ikke pålitelig i
+  nettleseren uten hode. Begge testene måler neste side ved «load», etter
+  skriftene, og igjen 400 ms etter. AK5 sjekker at neste side står riktig,
+  som instruksjonen også åpnet for, i stedet for sessionStorage.
 - **AK7 24 av 24.** Stjernetestene kjøres 3 × 8 ganger, og alle 24 må bestå.
   Består ikke alle, stopper 8.45, det som er prøvd, føres her, og grenen
   står. Testen gjøres aldri mildere.
@@ -111,3 +115,82 @@ legges da oppå main, med hele testsettet og en gjennomgang med fire roller
 - `tests/test_docker.py`: avtrykkene, regnet ut på nytt, uten nye bilder.
 - `docs/hjelp.md`: setningen om stjernen, hvis den ikke stemmer etter
   rettingen.
+
+## Det som er bygget
+
+- `5cd11b62`: skriptet for stjernen fra `c11b55ce` lagt på main, hentet med
+  `git show`, ikke flettet, med unntaket i `test_notatpanel_8_27.py`.
+- `20a220cb`: testene i `tests/test_stjernen_8_45.py`, som feiler mot
+  `5cd11b62`.
+- `877a4354`, rettingen: skriptet leser og sletter plassen med en gang det kjører, legger
+  `plass=lagret` i skjemaet og retter plassen når det kjører, når skriftene er
+  lastet og ved «load». `merk()` i `src/app.py` sender tilbake uten ankeret
+  med `plass=lagret`. Ventetidene på 50–500 ms og `requestAnimationFrame` er
+  borte fra skriptet. Setningen om stjernen i `docs/hjelp.md` er rettet
+  (regel 19, se «Til gruppen»).
+
+## Den røde kjøringen
+
+13.12 kl. 14:11 (`date`), `tests/test_stjernen_8_45.py` mot `5cd11b62`, med
+rettingen lagt til side: 18 feilet og 1 besto (`test_med_ankeret_uten_skriptet`).
+I den nye testen (AK5, skjemaet sendt straks ved «load») sto neste side i
+alle 8 tilfellene feil: 6 ved ankeret (raden øverst, -1 til -5 px fra
+toppen av vinduet, i stedet for 400–417 px) og 2 ved «Aksjene» (212 px i
+stedet for 484–499 px). Stjernetesten feilet i alle 8 fordi skriptet ikke la
+`plass=lagret` i skjemaet. I 3 av dem sto raden også feil, ved ankeret.
+
+## Kjøringene 3 × 8
+
+13.12 kl. 16:10–16:32 (`date`), på `877a4354`: `tests/test_stjernen_8_45.py`
+kjørt 24 ganger etter hverandre, hver med låsen og bare denne fila. Hver
+kjøring har 19 tester, 16 av dem i nettleseren. **Alle 24 besto**, 19 av 19
+hver gang. 23 kjøringer tok 35–47 s. Den andre i første runde tok 292 s og
+besto. Grunnen til at den tok lengre tid, er ikke slått opp.
+
+Før det besto `test_docker.py` (avtrykkene), `test_notatpanel_8_27.py` og
+`test_readme.py` med `-k "avtrykk or paa_nytt or skriptet_og_stilen or
+readme"`: 88 besto. Hele testsettet og `--dokumentene` er ikke kjørt, fordi
+instruksjonen sa bare stjernetestene. Det gjøres når grenen legges oppå main
+etter 8.44.
+
+## Avvik
+
+- **Testen venter ikke på `requestAnimationFrame` to ganger.** Det ble prøvd
+  først. I nettleseren uten hode med `--virtual-time-budget=10000` (som
+  `test_hjelpefeltet.py` bruker) kom det første skjermbildet etter 0–860 ms
+  virtuell tid, og det andre sjelden. Målt 13.12 kl. 14:05–14:09 med 1, 2,
+  3 og 5 skjermbilder etter hverandre: 12 forsøk ga aldri mer enn ett, 12
+  forsøk med en prikk som ble endret i hvert skjermbilde ga høyst to, og med
+  `--run-all-compositor-stages-before-draw` kom ingen av 6 til tre. En test
+  som venter på to
+  skjermbilder, blir da hengende til tiden er ute. Det er trolig også grunnen
+  til at testen i 8.44 var ustabil: skriptet rettet plassen i et skjermbilde
+  etter «load», og det kom når det kom. Testen måler i stedet neste side i
+  testskriptets lytter på «load», etter skriftene. Skriptets lyttere er lagt
+  til før og går først, så plassen er rettet da. Testen måler også 400 ms
+  etter, som i 8.44, så et hopp etterpå blir fanget. Kravet er det samme som
+  i 8.44 (±1 px, og raden står i vinduet), nå på to tidspunkter.
+- **Tiden for plassen sammenlignes som `aapnet < performance.timeOrigin`,
+  ikke `tid >= performance.timeOrigin`.** Med `tid` fra `Date.now()` eller
+  `performance.timeOrigin + performance.now()` ble plassen brukt bare
+  noen ganger i testen (2 av 16 nettlesertester feilet kl. 14:12, med siden øverst). Med virtuell
+  tid går klokka på siden fortere enn `performance.timeOrigin` på neste side,
+  så en plass lagret før neste side ble åpnet, så ut som den var lagret
+  etter. Skriptet lagrer derfor også når siden der stjernen ble trykket, ble
+  åpnet (`aapnet: performance.timeOrigin`), og ser bort fra plassen når den
+  ikke er eldre enn siden selv. Det er samme regel: en plass siden har lagret
+  selv, er ment for neste side og blir liggende. Grensen på 30 s bruker
+  `Date.now()` som før.
+- **Feilen kl. 14:18.** Én kjøring av hele fila tok 165 s, og
+  `test_stjernen_lar_siden_staa[/-BRFE-1280]` feilet, trolig fordi
+  nettleseren ble stående til grensen på 120 s. Utskriften ble ikke tatt
+  vare på, så grunnen er ikke slått opp. Den er før de 24 kjøringene og
+  telles ikke med i dem.
+
+## Til gruppen
+
+- **`docs/hjelp.md`, avsnittet om Min liste.** Før: «Siden står etterpå ved
+  raden, eller ved tabellen når aksjen ble tatt ut av Min liste og raden er
+  borte.» Nå: «Siden står etterpå der den sto. Uten JavaScript står den ved
+  raden, eller ved tabellen når aksjen ble tatt ut av Min liste og raden er
+  borte.» Ingen tekst på sidene er endret.
