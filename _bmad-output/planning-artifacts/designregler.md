@@ -2,7 +2,7 @@
 title: "Designregler"
 status: aktiv
 created: 2026-10-01
-updated: 2026-12-12T16:42
+updated: 2026-12-13T19:40
 ---
 
 # Designregler
@@ -97,6 +97,8 @@ Regler for hvordan alle skjermbildene ser ut. Kravene står i `prd.md` og `epics
 *Lagt til 2026-12-10 (story 8.38, AK1 og AK26, AKF7 i gjennomgangen):* linjene 04.12 over siterer tekster som er endret. Linja i kortet heter nå «Gul strek»: «Aksjen skilte seg ut, med [2 av 3] eller [3 av 3].», med styrkene som merker. «Rammen» i «Slik leser du børsometeret» sier «Tabellen under viser de samme aksjene med gul strek.», og en annen dag «Tabellen under har gul strek ved aksjene med gul ramme.» Regelen for radene er den samme.
 
 *Lagt til 2026-12-10 (story 8.38, AK4, spørsmål 14, AKF7 i gjennomgangen):* overskriftene i Børsometer, «Mål mot børsen» og «Slik leser du børsometeret», har samme stil som «Slik leser du signalet» på oversikten: IBM Plex Sans, 12,5 px, halvfet, store bokstaver og `--dempet`.
+
+*Rettet 2026-12-13 (story 8.44, AK12–AK14, gjennomgangen 13.12, BL7):* regelen fra VG1 i 8.6 er erstattet: rammen, ringen og streken følger dagen siden viser. Med «Vis dagen» har ruta i børsometeret gul ramme ved 3 av 3 den dagen og mørk ramme ved 2 av 3 den dagen, og tabellen under har halvfet skrift og strek etter terskelen for dagen (AK12). Raden på oversikten har pille, halvfet skrift og gul strek etter styrken den dagen, som på siste børsdag (AK13), og det gule bransjesymbolet over søylene følger dagen (svaret 11.12 kl. 18:40 på spørsmål 11). Uten valgt dag og med en periode er det som før (AK14). Linjene over om at gult står for siste børsdag også en annen dag, og at 2 av 3 bare merkes for siste børsdag, gjelder ikke lenger.
 
 ## 4. Ordliste – samme ord på alle sidene (01.10)
 
