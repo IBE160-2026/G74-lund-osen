@@ -5776,8 +5776,11 @@ EKTE_LINJA = (
 # setning i «Den ekte versjonen» har ZIP-steget fra svaret kl. 21:20, steg 2.
 TIL_FAGLAERER_AVSNITTENE = (
     "**Demoen:** dobbeltklikk «Start demoen» ([Enklest: dobbeltklikk](#enklest-dobbeltklikk-uten-docker)). "
-    "Demoen har oppdiktede tall og trenger verken konto eller nøkkel. Første gang åpner omvisningen seg "
-    "selv, og du finner den igjen under «Omvisning» øverst.",
+    # Story 8.44 (AK44, gruppens svar 13.12 kl. 11:30, regel 19): «De tre
+    # første gangene …, til du lukker den», som koden gjør. Før sto «Første
+    # gang åpner omvisningen seg selv, og du finner …».
+    "Demoen har oppdiktede tall og trenger verken konto eller nøkkel. De tre første gangene åpner "
+    "omvisningen seg selv, til du lukker den, og du finner den igjen under «Omvisning» øverst.",
     # Gruppens svar 10.12 kl. 11:40 (T4): «på Windows» i gruppens setning, så den stemmer på Mac.
     "**Den ekte versjonen:** last ned ZIP-fila fra GitHub (Code → Download ZIP), pakk den ut og dobbeltklikk "
     "«Start den ekte versjonen» der ([den ekte versjonen](#den-ekte-versjonen)). Den starter bare i en kopi "

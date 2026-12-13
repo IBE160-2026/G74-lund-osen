@@ -12,7 +12,7 @@ Vi kalte appen OSE Signal fordi den viser signaler for aksjer på Oslo Børs. OS
 
 Til faglærer:
 
-**Demoen:** dobbeltklikk «Start demoen» ([Enklest: dobbeltklikk](#enklest-dobbeltklikk-uten-docker)). Demoen har oppdiktede tall og trenger verken konto eller nøkkel. Første gang åpner omvisningen seg selv, og du finner den igjen under «Omvisning» øverst.
+**Demoen:** dobbeltklikk «Start demoen» ([Enklest: dobbeltklikk](#enklest-dobbeltklikk-uten-docker)). Demoen har oppdiktede tall og trenger verken konto eller nøkkel. De tre første gangene åpner omvisningen seg selv, til du lukker den, og du finner den igjen under «Omvisning» øverst.
 
 **Den ekte versjonen:** last ned ZIP-fila fra GitHub (Code → Download ZIP), pakk den ut og dobbeltklikk «Start den ekte versjonen» der ([den ekte versjonen](#den-ekte-versjonen)). Den starter bare i en kopi fra ZIP-fila, ikke i en klon, og viser ekte kurser. Første gang trenger den en gratis nøkkel fra EODHD. Lag en gratis konto hos EODHD, kopier nøkkelen derfra og lim den inn når vinduet spør. KI-teksten skrives av Gemma, en gratis språkmodell som vinduet på Windows tilbyr å hente til maskinen første gang. Den trenger mye minne, og er prøvd med 15,7 GB. Du kan også bruke en egen nøkkel til en KI-tjeneste. Uten modell virker appen, men uten KI-tekst. Demoen har ferdige KI-tekster og trenger ingen modell.
 
@@ -111,7 +111,7 @@ Versjon 1 er ferdig: 8 punkter ferdig, 8 ekstra ferdig, og README-prøven står 
 - Egne notater på aksjesiden, og alle notatene i et panel fra knappen øverst
 - Ikonet i fanen og snarveien i Windows, også for demoen, med spørsmålet før nettleseren og tilbudet om Gemma første gang
 - Faste bransjer, «Følg en aksje» med hele lista og «Din egen liste: kom i gang» i tre steg
-- «Omvisning», som går gjennom oversikten og de andre sidene, og starter av seg selv første gang
+- «Omvisning», som går gjennom oversikten og de andre sidene, og starter av seg selv de tre første gangene
 - Bak «Oppdatert» øverst: når nye kurser tidligst kan hentes, i den ekte versjonen
 - «De 15 mest omsatte» på hele børsen som ferdig liste, ved siden av bransjelistene
 - «Din egen liste: kom i gang» som tavla, og styrken for én dag likt overalt
