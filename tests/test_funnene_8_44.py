@@ -414,6 +414,60 @@ class TestAK5Angre:
         assert "er slettet." not in synlig(s)
 
 
+def _panelmalen(s: str) -> str:
+    """Malen for panelet «Mine notater» på siden."""
+    start = s.index('<template id="notatpanel-mal">')
+    return s[start : s.index("</template>", start)]
+
+
+class TestH2ToSlettingerIPanelet:
+    """Gjennomgangen 13.12, H2 (ECH1), gruppens svar kl. 13:02: _her() tar
+    bort slettet= som lagret=, så kvitteringen og «Angre» gjelder den siste
+    slettingen."""
+
+    def test_to_slettinger_etter_hverandre(self, med_notater):
+        """Ville feilet hvis skjemaene i panelet sendte med slettet= fra den
+        første slettingen, som før: da sto kvitteringen for den første
+        linja, og «Angre» satte inn den, ikke den siste."""
+        kort, linje = _linja(med_notater)
+        tilkobling = lagring_sqlite.aapne_base(lagring_sqlite.demo_sti() if _er_demo() else lagring_sqlite.BASE_STI)
+        try:
+            lagring_sqlite.SqliteNotatlager(tilkobling).legg_til(
+                "BRFE", date(2026, 10, 5), "Den andre linja.", datetime(2026, 10, 5, 23, 0).astimezone()
+            )
+            (andre_id,) = tilkobling.execute(
+                "SELECT id FROM notatlinje WHERE notat = ? AND id != ?", (kort, linje)
+            ).fetchone()
+        finally:
+            tilkobling.close()
+        foer = _linjene(med_notater)
+        forste = med_notater.post("/aksje/BRFE/notat/linje/slett", data={"linje": str(linje), "tilbake": "/"})
+        mal = _panelmalen(side(med_notater, forste.headers["Location"]))
+        tilbake = html.unescape(re.search(r'name="tilbake" value="([^"]*)"', mal).group(1))
+        assert "slettet=" not in tilbake, tilbake
+        andre = med_notater.post("/aksje/BRFE/notat/linje/slett", data={"linje": str(andre_id), "tilbake": tilbake})
+        adresse = andre.headers["Location"]
+        assert adresse.count("slettet=") == 1, adresse
+        mal = _panelmalen(side(med_notater, adresse))
+        assert "Linja fra mandag 05.10, «Den andre linja.», er slettet." in synlig(mal)
+        assert "Eksempel: kursen falt mer" not in synlig(mal.split('class="notatkvittering linjekvittering"', 1)[1])
+        angre = re.search(r'<form class="angre-linje".*?</form>', mal, re.S).group()
+        felt = dict(re.findall(r'<input type="hidden" name="(\w+)" value="([^"]*)">', angre))
+        felt = {n: html.unescape(v) for n, v in felt.items()}
+        med_notater.post("/aksje/BRFE/notat/linje/angre", data=felt)
+        tekstene = [r[2] for r in _linjene(med_notater)]
+        assert "Den andre linja." in tekstene
+        assert len(tekstene) == len(foer) - 1
+
+    def test_her_tar_bort_slettet(self, med_notater):
+        """Ville feilet hvis slettet= fulgte med i tilbake= i panelet, som
+        lagret= ikke gjør."""
+        s = side(med_notater, "/?slettet=BRFE,2026-10-01,0123456789abcdef,panel&lagret=BRFE")
+        verdiene = re.findall(r'name="tilbake" value="([^"]*)"', _panelmalen(s))
+        assert verdiene
+        assert not [v for v in verdiene if "slettet=" in v or "lagret=" in v], verdiene
+
+
 def _ta_ut(symbol: str, ut: str = "2026-10-12") -> None:
     """Aksjen er tatt ut av lista (aksje.ut), som etter et bytte."""
     tilkobling = lagring_sqlite.aapne_base(lagring_sqlite.demo_sti() if _er_demo() else lagring_sqlite.BASE_STI)
