@@ -171,7 +171,7 @@ from markedsoversikt import (
 )
 from migrering import MigrasjonsFeil
 from minliste import UkjentAksje
-from notater import MAKS_TEGN, HarKort, LikTekst, Notatlinje, UgyldigNotat
+from notater import MAKS_TEGN, HarKort, LikTekst, Notatlinje, UgyldigNotat, starten
 from omvisning import SLIK_LESER, Eksempel, brikke, eksempel_fra, grafmerke, hopp, omvisningen
 from oversiktsdata import Oversiktsleser
 from perioder import (
@@ -296,6 +296,8 @@ app.jinja_env.filters["ukedag"] = ukedag
 # Story 8.37b: grensen for et notat og en linje, for feltet «Legg til» i kortet.
 app.jinja_env.globals["notat_maks"] = MAKS_TEGN
 app.jinja_env.filters["med_og"] = med_og
+# Story 8.44 (BL10): starten av en linje i notatkortet, til «Slett linja».
+app.jinja_env.filters["starten"] = starten
 # Story 8.2b, c (U67): tallene i en KI-tekst som vises, med prikket strek.
 app.jinja_env.filters["prikkede_tall"] = prikkede_tall
 # Story 8.20a (U88): og navnene paa sjekkene med fet skrift.
@@ -2215,7 +2217,8 @@ def _linjekvitteringen():
     if lagret is None or lagret[0] != post.aksje.symbol or lagret[1].dato != slettedag:
         return ingen
     angre = resten[0]
-    tekst = f"Linja fra {ukedag(slettedag)} {dato(slettedag, idag().year)} er slettet."
+    # BL10: starten av teksten, så kvitteringen sier hvilken linje det var.
+    tekst = f"Linja fra {ukedag(slettedag)} {dato(slettedag, idag().year)}, «{starten(lagret[1].tekst)}», er slettet."
     return {"linjekvittering": {"symbol": post.aksje.symbol, "tekst": tekst, "angre": angre, "i_panelet": i_panelet}}
 
 

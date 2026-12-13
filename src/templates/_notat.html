@@ -34,7 +34,7 @@
   <p class="notatdag">{{ par[0].dato|ukedag }} {{ par[0].dato|dato }} {{ notatsignal(par[1]) }}</p>
   <p class="notattekst">{{ par[0].tekst }}</p>
   {%- if symbol %}
-  <form class="slett-linje" method="post" action="/aksje/{{ symbol }}/notat/linje/slett"><input type="hidden" name="linje" value="{{ par[0].id }}"><input type="hidden" name="vis" value="{{ vis }}">{% if tilbake %}<input type="hidden" name="tilbake" value="{{ tilbake }}">{% endif %}{% if fra_ledd and not i_panelet %}<input type="hidden" name="fra" value="{{ fra_ledd }}">{% endif %}<button type="submit" aria-label="Slett linja fra {{ par[0].dato|ukedag }} {{ par[0].dato|dato }}">Slett linja</button></form>
+  <form class="slett-linje" method="post" action="/aksje/{{ symbol }}/notat/linje/slett"><input type="hidden" name="linje" value="{{ par[0].id }}"><input type="hidden" name="vis" value="{{ vis }}">{% if tilbake %}<input type="hidden" name="tilbake" value="{{ tilbake }}">{% endif %}{% if fra_ledd and not i_panelet %}<input type="hidden" name="fra" value="{{ fra_ledd }}">{% endif %}<button type="submit" aria-label="Slett linja fra {{ par[0].dato|ukedag }} {{ par[0].dato|dato }}, «{{ par[0].tekst|starten }}»">Slett linja</button></form>
   {%- endif %}
 </li>
 {%- endmacro %}

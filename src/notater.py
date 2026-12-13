@@ -169,6 +169,14 @@ def sorter_linjer(linjer: Iterable[Notatlinje]) -> tuple[Notatlinje, ...]:
     return tuple(sorted(linjer, key=lambda linje: (linje.laget, linje.id)))
 
 
+def starten(tekst: str, antall: int = 4) -> str:
+    """Story 8.44 (gjennomgangen 13.12, BL10): de første ordene i en linje,
+    med « …» når det er flere, så knappen «Slett linja» og kvitteringen sier
+    hvilken linje det er, ikke bare dagen."""
+    ordene = tekst.split()
+    return " ".join(ordene[:antall]) + (" …" if len(ordene) > antall else "")
+
+
 def sorter_kort(kort: Iterable[Kort]) -> list[Kort]:
     """Kortet med den nyeste teksten først."""
     return sorted(kort, key=lambda k: k.sist, reverse=True)

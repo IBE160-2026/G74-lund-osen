@@ -256,6 +256,20 @@ class TestAK4SlettLinja:
         assert svar.status_code in (303, 400)
         assert _linjene(med_notater) == foer
 
+    def test_knappen_sier_starten_av_linja(self, med_notater):
+        """Gjennomgangen 13.12 (BL10): ville feilet hvis aria-label på «Slett
+        linja» bare sa dagen, som før."""
+        s = side(med_notater, "/aksje/BRFE")
+        assert 'aria-label="Slett linja fra torsdag 01.10, «Eksempel: kursen falt mer …»">Slett linja</button>' in s
+
+    def test_starten(self):
+        """BL10: fire ord, med « …» bare når det er flere."""
+        from notater import starten
+
+        assert starten("En to tre fire fem") == "En to tre fire …"
+        assert starten("En to tre fire") == "En to tre fire"
+        assert starten("  En   to ") == "En to"
+
     def test_ugyldig_id_gir_400(self, med_notater):
         assert med_notater.post("/aksje/BRFE/notat/linje/slett", data={"linje": "x"}).status_code == 400
 
@@ -280,7 +294,7 @@ class TestAK5Angre:
         adresse = svar.headers["Location"]
         assert adresse.endswith("#notatkort-BRFE"), adresse
         s = side(med_notater, adresse)
-        assert "Linja fra torsdag 01.10 er slettet." in synlig(s)
+        assert "Linja fra torsdag 01.10, «Eksempel: kursen falt mer …», er slettet." in synlig(s)
         angre = re.search(r'<form class="angre-linje"[^>]*action="(/aksje/BRFE/notat/linje/angre)".*?</form>', s, re.S)
         assert angre and '<button type="submit" class="knapp liten">Angre</button>' in angre.group()
         felt = dict(re.findall(r'<input type="hidden" name="(\w+)" value="([^"]*)">', angre.group()))
