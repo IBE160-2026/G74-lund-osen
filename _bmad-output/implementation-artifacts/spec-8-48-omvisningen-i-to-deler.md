@@ -2,7 +2,7 @@
 title: 'Story 8.48: Omvisningen i to deler'
 type: 'feature'
 created: '2026-12-14'
-updated: '2026-12-14T00:26'
+updated: '2026-12-14T00:42'
 status: 'in-progress'
 route: 'dispatch'
 baseline_commit: '9b587a72'
@@ -294,7 +294,15 @@ fylles inn fra eksempelet.
 | 25 | «trykk igjen for å lukke» | «et nytt trykk lukker tabellen» |
 | 26 | «i Min liste: trykk for å ta den ut» | «i Min liste: et trykk tar den ut» |
 | 26 | «ikke i Min liste: trykk for å ta den inn» | «ikke i Min liste: et trykk tar den inn» |
-| Valget under «Omvisning» | – | Tittelen «Omvisning» |
+| Valget under «Omvisning» | – | Tittelen «Omvisning», og «Lukk» på plassen til «Lukk» |
+| Det siste steget | «Ferdig» der «Neste» sto, uten «Lukk» | «Ferdig» på plassen til «Lukk», og «Neste» som ikke kan trykkes |
+
+Tekstene i dokumentene er også nye, med de samme ordene som over:
+avsnittet «Hva er «Omvisning»?» i `docs/hjelp.md` og FR-109 i `prd.md`, med
+en datert linje i `prd-endringslogg.md`. I `docs/hjelp.md` er setningen om at
+omvisningen lukkes «også når du trykker «Følg» eller «Bytt inn» på en rad»
+tatt bort, fordi laget over siden tar imot trykket nå. Koden som lukker
+omvisningen da, står (`sammeAdresse`).
 
 Del 2 har ingen andre steg som forutsetter del 1: steg 9 («Hvordan KI holdes
 i sjakk, ser du på aksjesiden.») og 25 («Tallene bak kartet …», etter steg 23
@@ -322,7 +330,46 @@ del 1.
    flytte seg litt i valgsteget. Forslag: som bygget.
 6. **«notatene» i valgsteget med «Notater» av (lav).** Teksten er ordrett og
    nevner notatene også når stegene om dem ikke står. Forslag: som den er.
+7. **README-en (lav).** «Første gang åpner omvisningen seg selv» (linje 15)
+   og «Første gang starter omvisningen av seg selv på oversikten, og
+   «Omvisning» øverst starter den igjen» (linje 79) stemmer fortsatt, men
+   sier ikke at den åpner seg tre ganger, på del 1, og at «Omvisning» gir et
+   valg. Begge setningene er låst av tester (`test_vis_meg_rundt_8_26.py` og
+   avtrykket i `test_readme_runden_9_32.py`). Forslag: som de er; rettes de,
+   rettes testene i samme commit.
+8. **Nettlesertestene bare i demoen (lav).** Rekkefølgen, tellerne og
+   tekstene uten «trykk» er prøvd for demoen og den ekte uten nettleser.
+   Knappene, laget, valgsteget, valget og de tre gangene er prøvd i
+   nettleseren bare i demoen, fordi steg 19 og 20 hoppes over i den ekte når
+   aksjen ikke har en lenke til investorsiden, så delene på sidene er ulike.
+   Skriptet er det samme. Forslag: som bygget.
+9. **De gamle testene kjører den gamle rekkefølgen (lav).** Testene fra 8.37c,
+   8.38 og 8.39 som går gjennom stegene, kjører med
+   `REKKEFOELGE = GAMMEL_REKKEFOELGE` (en `autouse`-fikstur i hver fil). Det
+   er testen for den gamle rekkefølgen (AK2). Den nye prøves i de to nye
+   filene: alle sidene, knappene på samme sted i hele omvisningen og
+   tekstene, men ikke ringene og rullingen steg for steg. Forslag: som bygget.
 
 ## Det som ble gjort
 
-Føres når storyen er bygget.
+Ført 14.12 kl. 00:42 (`date`). pytest er ikke kjørt, etter
+instruksjonen: vinduet sier fra når det er 8.48s tur.
+
+| Commit | Hva |
+|---|---|
+| `d84a3f42` | Funnet i `docs/brukertest.md` |
+| `a8d78554` | Denne spesifikasjonen |
+| `d9914939` | 8.48 i `epics.md` og `sprint-status.yaml` |
+| `9a78a6a1` | Testene uten nettleser, som feiler før koden |
+| `75ed1b8c` | Nettlesertestene, som feiler før koden |
+| `920f0f5b` | `omvisning.py`: rekkefølgen, delene, valgsteget, `fra` og tekstene uten «trykk»; de gamle testene med den gamle rekkefølgen og de nye tekstene; avtrykkene |
+| `ec7ae266` | `hjelp.js` og `stil.css`: telleren per del, valgsteget, knappene, valget under «Omvisning», laget over siden, fokuset og de tre gangene; `docs/hjelp.md`; testen for knappene i det siste steget; avtrykkene |
+| `97d6f5ca` | FR-109 i `prd.md` og linjen i `prd-endringslogg.md` |
+
+Testene som skal kjøres røde på commitene før koden: `9a78a6a1` og
+`75ed1b8c` (de to nye filene, på `75ed1b8c`), og grønne på grenen etterpå,
+med hele pakken.
+
+Gjenstår: pytest (rødt og grønt), gjennomgangen, CI, PR-en, at gruppen
+prøver del 1 mandag, svar på spørsmål 1 og 3 (middels), sammenslåingen med
+8.44 når den er flettet, og bildene etter flettingen.
