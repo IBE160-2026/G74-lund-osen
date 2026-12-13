@@ -19,7 +19,6 @@ import pytest
 import fetch_prices
 import lagring_fil
 import lagring_sqlite
-import omsetning
 from omsetning import BONUSGULV, Maaling, maal_omsetning, skriv_radene
 from test_omsetning import KURS, NYE, ONSDAG, VOLUM, Kvote, _fyll, _lista
 
@@ -219,7 +218,8 @@ class TestUtenValget:
         monkeypatch.setattr(fetch_prices, "hent_kvote", kvote.les)
         monkeypatch.setattr(fetch_prices, "hent_api_nokkel", lambda: "HEMMELIG")
         monkeypatch.setattr(fetch_prices, "naa", lambda: ONSDAG)
-        monkeypatch.setattr(omsetning, "LISTEFIL", _lista(tmp_path, ["NYA", "NYB"]))
+        # Story 8.46: den nyeste lista under data/, i tmp_path i testene.
+        _lista(lagring_fil.DATA_KATALOG / "boerslista", ["NYA", "NYB"], "symbolliste-OL-2026-10-22.json")
         with pytest.raises(SystemExit) as utgang:
             fetch_prices.main(["--maal-omsetning", "--med-bonuskvoten"])
         assert utgang.value.code == 0

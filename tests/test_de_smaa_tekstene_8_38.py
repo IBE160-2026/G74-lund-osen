@@ -596,24 +596,47 @@ class TestHjelpen:
         linjene = re.findall(r'<p class="lukkes">(.*?)</p>', side)
         assert linjene and set(linjene) == {"Lukk: trykk på samme ? igjen, eller på «Lukk» eller Esc."}
 
-    def test_boerslista(self, monkeypatch):
-        """Ville feilet med datoen skrevet inn (AK51, spørsmål 36)."""
-        from pathlib import PurePath
-
+    def test_boerslista(self):
+        """Ville feilet med datoen skrevet inn (AK51, spørsmål 36).
+        Story 8.46: fila er den nyeste under data/ (boerslista.listefil), i
+        tmp_path i testene (tests/conftest.py), ikke en fast sti."""
         import boerslista
+        import lagring_fil
         import omsetning
 
+        data = lagring_fil.DATA_KATALOG
+        (data / "proever").mkdir(parents=True)
+        (data / "proever" / "symbolliste-OL-2026-10-22.json").write_text("[]", encoding="utf-8")
         assert ht.hjelpetekster()["boerslista"].tekst.startswith("Lista over Oslo Børs er fra 22.10.2026.")
-        # Svaret på S1: fila står i boerslista.py, og omsetning.py bruker den samme.
-        assert omsetning.LISTEFIL is boerslista.LISTEFIL
-        monkeypatch.setattr(boerslista, "LISTEFIL", PurePath("data/proever/symbolliste-OL-2027-01-15.json"))
+        # Svaret på S1: fila finnes i boerslista.py, og omsetning.py bruker den samme.
+        assert omsetning.boerslista_dato is boerslista.boerslista_dato
+        (data / "boerslista").mkdir()
+        (data / "boerslista" / "symbolliste-OL-2027-01-15.json").write_text("[]", encoding="utf-8")
         assert "15.01.2027" in ht.hjelpetekster()["boerslista"].tekst
 
     def test_les_boerslista_bruker_samme_fil(self):
         """Ville feilet hvis --les-boerslista leste en annen fil enn den
-        datoen leses av (AK51)."""
-        kilde = (ROT / "src" / "fetch_prices.py").read_text(encoding="utf-8")
-        assert "les_boerslista(lagring_sqlite.BASE_STI, omsetning.LISTEFIL)" in kilde
+        datoen leses av (AK51). Story 8.46: begge er den nyeste."""
+        import json
+        import sqlite3
+
+        import fetch_prices
+        import lagring_fil
+        import lagring_sqlite
+
+        data = lagring_fil.DATA_KATALOG
+        for mappe, dato, kode in (("proever", "2026-10-22", "GML"), ("boerslista", "2027-01-15", "NYA")):
+            (data / mappe).mkdir(parents=True)
+            (data / mappe / f"symbolliste-OL-{dato}.json").write_text(
+                json.dumps([{"Code": kode, "Name": f"{kode} ASA", "Type": "Common Stock"}]), encoding="utf-8"
+            )
+        fetch_prices.main(["--les-boerslista"])
+        assert "15.01.2027" in ht.hjelpetekster()["boerslista"].tekst
+        tilkobling = sqlite3.connect(lagring_sqlite.BASE_STI)
+        try:
+            assert tilkobling.execute("SELECT kode FROM boersliste").fetchall() == [("NYA",)]
+        finally:
+            tilkobling.close()
 
     def test_boerslista_bare_i_den_ekte(self, request):
         """Ville feilet hvis datoen for Oslo Børs sto i demoen, som har
