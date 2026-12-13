@@ -74,10 +74,12 @@ def test_skriptet_leser_plassen_med_en_gang_og_venter_ikke():
 # Står i <head> før hjelp.js, som lastes med defer. HVDO er den niende raden
 # på oversikten og står langt under 150 px i vinduet når siden åpnes ved
 # 390 px. Tidene er i forhold til når siden selv ble åpnet
-# (performance.timeOrigin) og klokka (Date.now()) når plassen lagres.
+# (performance.timeOrigin) og klokka (Date.now()) når plassen lagres. sti er
+# stien plassen ble lagret for (BL4), og ekstra går etter at plassen er lagret.
 PLASSEN = r"""<script>
 sessionStorage.setItem('ose-stjernen', JSON.stringify({id: 'rad-HVDO', topp: 150, over: 'rad-HVLK',
-  overTopp: 100, tid: Date.now() + %(tid)d, aapnet: performance.timeOrigin + %(aapnet)d}));
+  overTopp: 100, tid: Date.now() + %(tid)d, aapnet: performance.timeOrigin + %(aapnet)d, sti: %(sti)s}));
+%(ekstra)s
 </script>"""
 
 # Målt etter skriptets lytter på «load» (setTimeout), og etter skriftene.
@@ -88,6 +90,8 @@ ferdig({topp: tr.getBoundingClientRect().top, y: scrollY, ligger: sessionStorage
 """
 
 # tid og aapnet i ms, om plassen brukes, og om den ligger igjen etterpå.
+# Stien er denne sidens, og ingenting går etter at plassen er lagret, når
+# ikke tilfellet sier noe annet (TILLEGG).
 TILFELLENE = {
     # Lagret på siden før, ett sekund før denne siden ble åpnet.
     "fra siden foer": (0, -1000, True, False),
@@ -96,6 +100,15 @@ TILFELLENE = {
     "20 s gammel": (-20000, -1000, True, False),
     # Eldre enn 30 s: slettes og brukes ikke.
     "31 s gammel": (-31000, -1000, False, False),
+    # Gjennomgangen 14.12 (BL4, ECH3): lagret for en annen side, eller denne
+    # siden er åpnet med et anker. Slettes og brukes ikke.
+    "en annen side": (0, -1000, False, False),
+    "med et anker": (0, -1000, False, False),
+}
+TILLEGG = {
+    "en annen side": {"sti": "'/en-annen-side'"},
+    # Ingen rad har id-en, så nettleseren ruller ikke selv.
+    "med et anker": {"ekstra": "location.hash = 'ingen-slik-rad';"},
 }
 
 
@@ -106,10 +119,15 @@ def test_plassen_som_er_lagret(klient, tmp_path, tilfellet):  # noqa: F811
     bruke den, og lar en plass som er lagret etter at siden ble åpnet, ligge
     til neste side. Ville feilet hvis tidsvakta (aapnet mot
     performance.timeOrigin), slettingen (removeItem) eller grensen på 30 s
-    ble tatt bort, eller grensen var under 20 s eller over 31 s."""
+    ble tatt bort, eller grensen var under 20 s eller over 31 s.
+    Gjennomgangen 14.12 (BL4, ECH3): en plass som er lagret for en annen
+    side, eller når siden er åpnet med et anker, slettes og brukes ikke.
+    Ville feilet med skriptet fra 8.45, som brukte plassen på hvilken som
+    helst side innen 30 s."""
     tid, aapnet, brukt, ligger = TILFELLENE[tilfellet]
+    ledd = {"tid": tid, "aapnet": aapnet, "sti": "location.pathname", "ekstra": ""} | TILLEGG.get(tilfellet, {})
     side = klient.get("/").get_data(as_text=True)
-    r = _kjoer(side, tmp_path, 390, MAAL_PLASSEN, foer=PLASSEN % {"tid": tid, "aapnet": aapnet})
+    r = _kjoer(side, tmp_path, 390, MAAL_PLASSEN, foer=PLASSEN % ledd)
     assert r["ligger"] is ligger, (tilfellet, r)
     if brukt:
         assert abs(r["topp"] - 150) <= 1, (tilfellet, r)
@@ -135,6 +153,14 @@ skjema.dispatchEvent(new Event('submit', {bubbles: true, cancelable: true}));
 // AK3: skriptet legger plass=lagret i skjemaet.
 const plass = skjema.querySelector('input[name="plass"]');
 sessionStorage.setItem('test-plass', plass ? plass.value : '');
+// Gjennomgangen 14.12 (BL4): skriptet lagrer stien plassen er ment for. Appen
+// sender tilbake til samme sti, men i testen er svaret neste.html.
+const lagret = JSON.parse(sessionStorage.getItem('ose-stjernen'));
+if (lagret) {
+  sessionStorage.setItem('test-sti', lagret.sti === location.pathname ? 'denne' : String(lagret.sti));
+  lagret.sti = new URL('neste.html', location.href).pathname;
+  sessionStorage.setItem('ose-stjernen', JSON.stringify(lagret));
+}
 location.href = 'neste.html%(hash)s';
 """
 
@@ -162,6 +188,7 @@ const r = maal();
 await vent(400);
 r.senere = maal();
 r.plass = sessionStorage.getItem('test-plass');
+r.sti = sessionStorage.getItem('test-sti');
 ferdig(r);
 """
 
@@ -186,6 +213,8 @@ def _trykk(klient, tmp_path, bredde: int, adresse: str, symbol: str, straks: boo
 
 def _sjekk(r: dict, *hva) -> None:
     assert r["plass"] == "lagret", (*hva, r)
+    # Gjennomgangen 14.12 (BL4): plassen er lagret for stien til siden.
+    assert r["sti"] == "denne", (*hva, r)
     for maaling in (r, r["senere"]):
         assert abs(maaling["topp"] - maaling["foer"]) <= 1, (*hva, r)
         assert maaling["i_vinduet"], (*hva, r)
