@@ -684,6 +684,9 @@ if (typeof module === "object" && module.exports) {
     return foerste ? funnet.slice(0, 1) : funnet;
   }
   function finnes(s) {
+    // Gjennomgangen 14.12 (ECH8): et steg med krever vises bare når minst
+    // ett av elementene finnes, som steg 16 uten merker på grafen.
+    if (s.krever && s.krever.length && !s.krever.some((v) => elementene(v).length > 0)) return false;
     if (!s.anker || !s.anker.length) return true;
     return s.anker.some((v) => elementene(v).length > 0);
   }

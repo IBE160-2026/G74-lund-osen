@@ -438,6 +438,10 @@ def _steg(nr: int, side: str, tittel: str, **resten) -> dict:
         # Story 8.44 (AK38 og AK40): elementer som skal stå synlige og fri av
         # boksen når steget åpnes, uten egen ring (hjelp.js).
         "synlig": resten.get("synlig", []),
+        # Gjennomgangen 14.12 (ECH8): steget vises bare når minst ett av
+        # elementene finnes på siden; ellers hoppes det over, som et steg
+        # uten anker (hjelp.js, finnes).
+        "krever": resten.get("krever", []),
         "html": "",
     }
 
@@ -1443,6 +1447,7 @@ def _alle_stegene(eksempel: Eksempel | None) -> list[dict]:
             anker=["main figure svg.graf polyline.kurslinje"],
             boks="grafen",
             synlig=KURSLINJA,
+            krever=["svg.graf .signaldag", "svg.graf line.justeringsdag"],
         ),
         # Gjennomgangen av 8.38 (ECH12): ringen tar hele delen, som før; med bare
         # oppsettet gikk den 5 px inn under boksen ved 1920 px, uten å være for høy.
