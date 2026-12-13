@@ -420,6 +420,66 @@ def _panelmalen(s: str) -> str:
     return s[start : s.index("</template>", start)]
 
 
+class TestM5KvitteringenIMinListeOgPanelet:
+    """Gjennomgangen 13.12, M5 (TH4), gruppens svar kl. 13:02: kvitteringen
+    og «Angre» etter «Slett linja» i Min liste og i panelet, ikke bare på
+    aksjesiden."""
+
+    KVITTERINGEN = "Linja fra torsdag 01.10, «Eksempel: kursen falt mer …», er slettet."
+
+    @pytest.mark.parametrize(
+        ("vis", "adressen"), [("min-liste", "/min-liste"), ("min-liste-alle", "/min-liste?vis=alle")]
+    )
+    def test_i_min_liste(self, med_notater, vis, adressen):
+        """Ville feilet hvis svaret fra Min liste kom uten slettet=, for
+        eksempel uten kvitteringen i _tilbake_til_notatene for Min liste,
+        eller «Angre» ikke satte linja tilbake og sendte tilbake dit."""
+        _kort, linje = _linja(med_notater)
+        foer = _linjene(med_notater)
+        adresse = med_notater.post("/aksje/BRFE/notat/linje/slett", data={"linje": str(linje), "vis": vis}).headers[
+            "Location"
+        ]
+        assert adresse.startswith(adressen) and "slettet=BRFE," in adresse, adresse
+        assert adresse.endswith("#notatkort-BRFE"), adresse
+        s = side(med_notater, adresse)
+        start = s.index('id="notatkort-BRFE"')
+        kort = s[start : s.index('class="notatknapper"', start)]
+        assert self.KVITTERINGEN in synlig(kort)
+        assert self.KVITTERINGEN not in synlig(_panelmalen(s))
+        angre = re.search(r'<form class="angre-linje".*?</form>', kort, re.S).group()
+        felt = dict(re.findall(r'<input type="hidden" name="(\w+)" value="([^"]*)">', angre))
+        assert felt.get("vis") == vis, felt
+        svar = med_notater.post("/aksje/BRFE/notat/linje/angre", data=felt)
+        assert svar.headers["Location"].startswith(adressen), svar.headers["Location"]
+        assert _linjene(med_notater) == foer
+
+    def test_i_panelet(self, med_notater):
+        """Ville feilet hvis svaret fra panelet kom uten slettet=…,panel, så
+        kvitteringen ikke sto i kortet i panelet, eller sto i kortet nederst
+        i Min liste i stedet."""
+        _kort, linje = _linja(med_notater)
+        foer = _linjene(med_notater)
+        adresse = med_notater.post(
+            "/aksje/BRFE/notat/linje/slett", data={"linje": str(linje), "tilbake": "/min-liste"}
+        ).headers["Location"]
+        assert adresse.startswith("/min-liste?") and ",panel" in adresse, adresse
+        assert adresse.endswith("#notatpanel-kort-BRFE"), adresse
+        s = side(med_notater, adresse)
+        mal = _panelmalen(s)
+        start = mal.index('data-notatkort="BRFE"')
+        kort = mal[start : mal.index('class="notatknapper"', start)]
+        assert self.KVITTERINGEN in synlig(kort)
+        nederst = s[s.index('id="notatkort-BRFE"') :]
+        assert self.KVITTERINGEN not in synlig(nederst[: nederst.index('class="notatknapper"')])
+        angre = re.search(r'<form class="angre-linje".*?</form>', kort, re.S).group()
+        felt = dict(re.findall(r'<input type="hidden" name="(\w+)" value="([^"]*)">', angre))
+        felt = {n: html.unescape(v) for n, v in felt.items()}
+        svar = med_notater.post("/aksje/BRFE/notat/linje/angre", data=felt)
+        assert svar.headers["Location"].startswith("/min-liste"), svar.headers["Location"]
+        assert svar.headers["Location"].endswith("#notatpanel-kort-BRFE")
+        assert _linjene(med_notater) == foer
+
+
 class TestH2ToSlettingerIPanelet:
     """Gjennomgangen 13.12, H2 (ECH1), gruppens svar kl. 13:02: _her() tar
     bort slettet= som lagret=, så kvitteringen og «Angre» gjelder den siste
