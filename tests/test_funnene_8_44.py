@@ -414,6 +414,73 @@ class TestAK5Angre:
         assert "er slettet." not in synlig(s)
 
 
+def _ta_ut(symbol: str, ut: str = "2026-10-12") -> None:
+    """Aksjen er tatt ut av lista (aksje.ut), som etter et bytte."""
+    tilkobling = lagring_sqlite.aapne_base(lagring_sqlite.demo_sti() if _er_demo() else lagring_sqlite.BASE_STI)
+    try:
+        with tilkobling:
+            tilkobling.execute("UPDATE aksje SET ut = ? WHERE symbol = ?", (ut, symbol))
+    finally:
+        tilkobling.close()
+
+
+class TestH1AksjenErTattUt:
+    """Gjennomgangen 13.12, H1 (BL1 og ECH3), gruppens svar kl. 13:02: «Slett
+    linja» skjules der «Legg til» er skjult, altså for en aksje som er tatt
+    ut, og lykkes ikke «Angre» likevel, står «Linja kunne ikke settes
+    tilbake.»."""
+
+    def test_ingen_slett_linja_naar_aksjen_er_tatt_ut(self, med_notater):
+        """Ville feilet hvis kortet for en aksje som er tatt ut, hadde «Slett
+        linja», som før, mens «Legg til» ikke står der."""
+        _linja(med_notater)
+        _ta_ut("BRFE")
+        s = side(med_notater, "/min-liste")
+        start = s.index('id="notatkort-BRFE"')
+        kort = s[start : s.index('class="notatknapper"', start)]
+        assert 'class="legg-til"' not in kort
+        assert 'class="slett-linje"' not in kort and ">Slett linja</button>" not in kort
+
+    def test_slett_linja_virker_ikke_naar_aksjen_er_tatt_ut(self, med_notater):
+        """Ville feilet hvis en POST fra en gammel side slettet linja for en
+        aksje som er tatt ut, så «Angre» ikke kunne sette den tilbake."""
+        _kort, linje = _linja(med_notater)
+        _ta_ut("BRFE")
+        foer = _linjene(med_notater)
+        svar = med_notater.post("/aksje/BRFE/notat/linje/slett", data={"linje": str(linje), "vis": "min-liste"})
+        assert svar.status_code == 303
+        assert "slettet=" not in svar.headers["Location"]
+        assert _linjene(med_notater) == foer
+
+    def test_angre_som_feiler_sier_fra(self, med_notater):
+        """Ville feilet hvis «Angre» som ikke kan sette linja inn (aksjen er
+        tatt ut etter slettingen), ga en side uten melding, som før
+        (angre_linje så bort fra None fra sett_inn_linje)."""
+        _kort, linje = _linja(med_notater)
+        adresse = med_notater.post(
+            "/aksje/BRFE/notat/linje/slett", data={"linje": str(linje), "vis": "min-liste"}
+        ).headers["Location"]
+        s = side(med_notater, adresse)
+        angre = re.search(r'<form class="angre-linje".*?</form>', s, re.S).group()
+        felt = dict(re.findall(r'<input type="hidden" name="(\w+)" value="([^"]*)">', angre))
+        _ta_ut("BRFE")
+        etter = med_notater.post("/aksje/BRFE/notat/linje/angre", data=felt)
+        assert etter.status_code == 303
+        s = side(med_notater, etter.headers["Location"])
+        start = s.index('id="notatkort-BRFE"')
+        kort = s[start : s.index('class="notatknapper"', start)]
+        assert "Linja kunne ikke settes tilbake." in synlig(kort)
+        assert "er slettet." not in synlig(kort)
+        assert 'class="angre-linje"' not in kort
+
+    def test_meldingen_ikke_av_adressen_alene(self, med_notater):
+        """Ville feilet hvis adressen alene, uten en «Angre» som feilet, ga
+        meldingen (som GT6 og BL9)."""
+        _linja(med_notater)
+        s = side(med_notater, "/min-liste?slettet=BRFE,2026-10-01,0123456789abcdef#notatkort-BRFE")
+        assert "kunne ikke settes tilbake" not in synlig(s)
+
+
 class TestAK6IngenMigrering:
     def test_ingen_ny_migrasjon(self):
         """Ville feilet med en ny fil i src/migrasjoner/ etter 0017."""
