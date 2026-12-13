@@ -48,7 +48,7 @@ def test_ak38_steg_16_har_overlinja_og_de_korte_linjene():
     tall eller liten forbokstav, eller raden for «Regnet i ettertid» manglet
     (svaret 12.12 kl. 14:08)."""
     html = _steget(16)
-    assert '<p class="omvisning-gruppe">Dager med 2 eller 3 av 3:</p>' in html
+    assert '<p class="omvisning-gruppe" data-krever="svg.graf .signaldag">Dager med 2 eller 3 av 3:</p>' in html
     assert _forklaringene(html) == [
         "Positiv",
         "Negativ",
@@ -64,7 +64,7 @@ def test_ak38_steg_16_med_terskel_3():
     """Ville feilet hvis overlinja sa «2 eller 3 av 3» når terskelen er 3
     (ECH6 i 8.39, merknaden ved spørsmål 27)."""
     html = _steget(16, Parametre(terskel=3))
-    assert '<p class="omvisning-gruppe">Dager med 3 av 3:</p>' in html
+    assert '<p class="omvisning-gruppe" data-krever="svg.graf .signaldag">Dager med 3 av 3:</p>' in html
 
 
 def test_ak38_steg_16_bare_retningene_grafen_har():
@@ -77,7 +77,28 @@ def test_ak38_steg_16_bare_retningene_grafen_har():
     assert krever["Blandet"] == "svg.graf .signaldag.blandet"
     assert krever["Regnet i ettertid"] == "svg.graf .signaldag.ettertid"
     assert krever["Justeringsdag: kursen er justert"] == "svg.graf line.justeringsdag"
-    assert krever["3 av 3: alle tre slo ut"] == ""
+    # Gjennomgangen 13.12 (BL12 og ECH8): også den store prikken.
+    assert krever["3 av 3: alle tre slo ut"] == "svg.graf .signaldag.alle"
+
+
+def test_bl12_overlinja_og_justeringsdagen():
+    """Gjennomgangen 13.12 (BL12 og ECH8): ville feilet hvis overlinja «Dager
+    med …» sto uten krever, så den sto også når grafen ikke har en dag med
+    signal, eller justeringsdagen sto i lista under overlinja, som om den var
+    en dag med signal."""
+    html = _steget(16)
+    over, under = html.split("Dager med 2 eller 3 av 3:</p>", 1)
+    assert over.endswith('<p class="omvisning-gruppe" data-krever="svg.graf .signaldag">')
+    lister = re.findall(r'<ul class="omvisning-rader">(.*?)</ul>', under, re.S)
+    assert len(lister) == 2, lister
+    assert _forklaringene(lister[0]) == [
+        "Positiv",
+        "Negativ",
+        "Blandet",
+        "3 av 3: alle tre slo ut",
+        "Regnet i ettertid",
+    ]
+    assert _forklaringene(lister[1]) == ["Justeringsdag: kursen er justert"]
 
 
 def _grafene(side: str) -> str:
