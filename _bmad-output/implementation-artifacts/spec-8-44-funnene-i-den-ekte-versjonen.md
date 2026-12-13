@@ -2,7 +2,7 @@
 title: 'Story 8.44: Funnene i den ekte versjonen 11.12'
 type: 'feature'
 created: '2026-12-11'
-updated: 2026-12-13T22:21
+updated: 2026-12-14T00:18
 status: 'draft'
 route: 'dispatch'
 baseline_commit: '749c8778'
@@ -1023,6 +1023,12 @@ spesifikasjonens, og alle nye tekster står i «Til gruppen før flettingen».
 
 ## Tekstene som endres
 
+*Ført 2026-12-14 (gjennomgangen 14.12, AKF9):* tabellen under er
+forslagene fra 11.12. Det som står i koden, er forslaget, unntatt T7–T9
+(svaret 13.12 kl. 11:30, se «Åpent: T7–T9» under «Til gruppen før
+flettingen»), T11 og T12 (svaret 12.12 kl. 22:32 under tabellen) og
+AK33 (tekst F, svaret 13.12 kl. 12:38). T4 og T6 er tatt bort.
+
 Alle nye tekster er **forslag** og står i «Til gruppen før flettingen» (spørsmålet
 kl. 18:11). Ordene følger ordlista på 8.42: «gul», ikke «oransje», om 3 av 3;
 «Trykk», ikke «Klikk»; «det vanlige», ikke «median». Linjene er `749c8778`,
@@ -1773,6 +1779,14 @@ AK16 ligger ucommittet på `story-8-44-en-dag`. AK17 (vakta) og AK18
 (om-regelen i ordlista) leser de samme tekstene og venter også. Ingen test
 er gjort mildere.
 
+*Lukket, ført 2026-12-14 (gjennomgangen 14.12, AKF9):* etter svaret 13.12
+kl. 11:30 sier T7 og T8 «⟦3 av 3⟧ den dagen: gul ramme» og «⟦2 av 3⟧ den
+dagen: mørk ramme» (1a), og T9 utgår, fordi setningen om rammen er tatt ut
+av `perioden_boersometeret` (2b). Det står i `0747a6eb`, som ble flettet
+inn i `948fc3bc` med AK17 og AK18. Testen for 60 ord er ikke endret. At
+testene for AK16 feilet mot `84bbc7eb`, står i commitmeldingen; en rød
+kjøring for AK17 og AK18 er ikke ført.
+
 ### Åpent: steg 18 ved 1366×768 mister en ring på grunn av AK33 (12.12 kl. 23:57)
 
 Testen er `test_omvisningen_8_37c_nettleser.py::test_ringene_og_knappene[3-1366-768]`.
@@ -2035,6 +2049,9 @@ Ingen av disse er endret, og de venter på svar.
   (**egne**).
 - AK15–AK18 er ikke flettet ennå. Tekstene T1–T3, T5 og T7–T15 står derfor
   ikke her.
+  *Rettet 2026-12-14 (gjennomgangen 14.12, AKF9):* AK15–AK18 er flettet inn
+  i `948fc3bc`. Tekstene står i tabellen «Tekstene som endres», med linja
+  ført der.
 
 ### Tekstene fra omvisningen (AK24, AK25, AK38–AK41, AK43, flettet i `fd5575fe`)
 
@@ -2269,6 +2286,10 @@ fra koden og ikke kjørt.
 - **H1:** i tillegg til at knappen er skjult, avviser webserveren «Slett
   linja» for en aksje som er tatt ut.
 - **M3–M5** har ingen rød kjøring, fordi koden fantes; mutantene står over.
+- **AKF7 (gjennomgangen 14.12):** H1 er tolket smalere enn «der «Legg til»
+  er skjult»: «Slett linja» skjules bare når aksjen er tatt ut
+  (`kan_slette_linjer = post.ut is None`), ikke der «Legg til» er skjult av
+  en annen grunn, som når dagen ikke kan få en linje.
 
 **AKF5 (lav): de fem unntakene i testen for AK25** (`UNNTAK` i
 `tests/test_funnene_8_44_omvisning_nettleser.py`). Testen feiler hvis et
@@ -2286,6 +2307,109 @@ unntak ikke trengs lenger på siden og bredden det står for.
 
 AKF3, BL11 og BL14 står under «Fra gjennomgangen 13.12: tekstene til
 gruppen», og BL6 og TH12 under «Videre arbeid». De er ikke endret.
+
+### Gjennomgangen 14.12 (fire roller, `c11b55ce..6f7dec16`)
+
+Triagen og rapportene er fra vinduet (14.12 kl. 00:15). De lave er bygget
+som foreslått (stående regel 08.12 kl. 21:43) på grenen fra `09f6d6b0`,
+hver med en test som feiler først der det er en ny oppførsel. De åpne er
+ikke bygget (regel 25), og de lave som trenger ny tekst, står som forslag
+under. Ingen ny tekst er lagt på sidene eller i `docs/`.
+
+| ID | Grad | Status |
+|---|---|---|
+| BL1 | høy | åpen, forslag under |
+| BL2 = AKF4 = TH1 (ECH2) | middels | åpen, forslag under |
+| BL3 | middels | åpen, ny tekst, forslag under |
+| BL4 = ECH1 | lav | bygget: `c4867f58` test, `1228e15c` |
+| BL5 | lav | ny tekst, forslag under |
+| BL6 | lav | bygget (400, ingen ny tekst): `39e480b3` test, `293ca5c8` |
+| ECH3 | lav | bygget: `f5725810` test, `c5cf3bc8` |
+| ECH4 | lav | ny tekst, forslag under |
+| ECH5 | lav | bygget: `77e28855` test, `42da8cc4` |
+| ECH6 | lav | bygget (open på `<details>`, ingen ny tekst): `af8cc7fb` test, `9a936bb0` |
+| ECH7 | lav | bygget (nøkkel per versjon): `e0a92047` test, `d8cc1b10` |
+| ECH8 | lav | bygget (steg 16 hoppes over): `cc639539` test, `7f7b5d68` |
+| ECH9 | lav | bygget: `af78f43a` test, `9806962e` |
+| AKF1 | middels | åpen, til gruppen |
+| AKF2 | middels | åpen, til gruppen |
+| AKF3 | middels | åpen, til gruppen |
+| AKF5 | middels | åpen, ny tekst, forslag under |
+| AKF6 | middels (vilkår) | kjørt 13.12 kl. 23:53–23:56 og hele settet (se «Kjøringene») |
+| AKF7 | lav | ført under «Avvik» over |
+| AKF8 | lav | ny tekst, forslag under (som BL3, BL5 og H1) |
+| AKF9 | lav | ført: datert linje ved T7–T9, ved AK15–AK18 og ved T1–T21 |
+| AKF10 | lav | bygget: `b754203a` |
+| AKF11 | lav | bygget: `8ed08761` |
+| AKF12 | lav | bygget: `9392fb17` |
+| TH2 | lav | bygget, bare test: `94a437ef` |
+| TH3 | lav | bygget, bare test: `2b9adbc3` |
+| TH4 | lav | bygget, bare test: `2f0db914` |
+| TH5 | lav | bygget, bare test: `cf03e216` |
+| TH6 | lav | bygget, bare test: `e51d1927` |
+| TH7 | lav | bygget, bare test: `adfdb372` |
+| TH8 | lav–middels, ført som middels | åpen, forslag under |
+| TH9 | lav | bygget, bare test: `5fb70f15` |
+| Annet (BL) | – | `stil.css`, `tr.sammenligning td.opp` og `td.ned` er død CSS etter AKF9; ikke tatt bort |
+
+Testene som bare er tester (TH2–TH7, TH9), består på koden som fantes. De
+prøves med en mutant hver under låsen.
+
+**Forslag til retting for de åpne funnene (ikke bygget):**
+
+- **BL1 (høy):** `samme_endring` i `src/app.py` (linje 1621 på grenen) leser
+  `rad.under` for hver rad i `viste_rader`. Med sortering er `viste_rader`
+  den sorterte lista, som kan ha en `RadUtenData` (en aksje som venter, eller
+  uten kurs) uten `under`, og siden gir 500 når forrige børsdag er valgt i
+  «Sammenlign med». *Forslag:* `getattr(rad, "under", None) is not None` i
+  stedet for `rad.under is not None`, med en test: Min liste sortert, en
+  aksje som venter på henting, og forrige børsdag i «Sammenlign med», som
+  svarer 200 og har linja over tabellen bare når den gjelder.
+- **BL2 = AKF4 = TH1 (middels):** når kortet er slettet etter «Slett linja»,
+  gir «Angre» ingen melding, fordi kvitteringen bare står i kortet.
+  *Forslag:* den godkjente teksten «Linja kunne ikke settes tilbake.» står i
+  en kvittering over «Mine notater» når kortet er borte, med en test.
+  *Alternativ:* H1 gjelder bare en aksje som er tatt ut, og det føres som
+  avvik.
+- **BL3 (middels), ny tekst:** `docs/hjelp.md` 222. Gammel: «Det huskes i
+  nettleseren, ikke i appen; er lagringen i nettleseren slått av, starter den
+  igjen neste gang.» *Forslag:* «Det huskes i nettleseren, ikke i appen. Er
+  lagringen i nettleseren slått av, starter den ikke av seg selv, og har den
+  vært i gang i en fane, starter den ikke av seg selv igjen der.»
+- **AKF1 (middels):** `docs/hjelp.md` 174 har en setning gruppen ikke har
+  godkjent ordrett: «En aksje som skilte seg ut den dagen, eller ved en
+  periode den siste dagen, har gul strek til venstre, lys gul ved 2 av 3 og
+  sterk gul ved 3 av 3.» (og fem kortere setninger, se rapporten). Venter på
+  svar.
+- **AKF2 (middels):** de nye ordene i FR-101, FR-105 og FR-106 i `prd.md` fra
+  `129d0525`, og linjene i endringsloggen om dem. Venter på svar.
+- **AKF3 (middels):** `docs/hjelp.md` 182 «Kursene ble ikke hentet den
+  kvelden fordi det var før appen begynte å hente, før aksjen kom med i
+  lista, eller en kveld uten henting.» og 234 ««Angre» virker bare til appen
+  startes på nytt.» Ordlyden er ikke bekreftet. Venter på svar.
+- **AKF5 (middels), ny tekst:** FR-208 i `prd.md` har ikke linja fra AK7.
+  *Forslag:* «Rett under knappene for et nytt notat står ««Lagre og følg med»
+  lagrer notatet og legger aksjen i Min liste ★.», bare der knappen «Lagre og
+  følg med» står.»
+- **TH8 (middels):** `rolig()` og `_rull_til` går stille videre når tiden er
+  ute, og `rolig()` kan vente kortere enn de faste tidene før. *Forslag:*
+  `rolig()` gir `false` ved tidsavbrudd, og skriptet skriver feilen «ikke
+  rolig» i målingen, så testen feiler; det samme i `_rull_til`.
+
+**Forslag til ny tekst for de lave (ikke bygget, vises kl. 07):**
+
+- **BL5:** `docs/hjelp.md` 178. Gammel: «Velger du forrige børsdag, er det
+  den samme endringen som siste børsdag, og linja over tabellen sier det.»
+  *Forslag:* «Velger du forrige børsdag, og har alle radene siste børsdag,
+  er det den samme endringen som siste børsdag, og linja over tabellen sier
+  det.» (følger M2).
+- **ECH4:** «Angre» etter en omstart, eller fra en gammel side for en aksje
+  som er tatt ut, gir ingen melding. *Forslag:* den godkjente teksten «Linja
+  kunne ikke settes tilbake.» også når nøkkelen ikke er kjent og ikke
+  nettopp er angret.
+- **AKF8:** hjelpen og README-en følger M2, H1, ECH6 og ECH7 med BL3 og BL5
+  over, og for H1 i `docs/hjelp.md` 242, etter «… eller legge til en
+  linje.»: *Forslag:* «Du kan heller ikke slette en linje.»
 
 ## Videre arbeid
 
