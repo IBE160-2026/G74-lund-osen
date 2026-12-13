@@ -31,7 +31,7 @@
 # Rettet 2026-11-09 (gruppens svar 08.11 kl. 22:14): avgjoerelser som staar som en persons, som
 # «Marians beslutning», var gruppens, og svaret ble gitt i oekta for gruppen.
 generated: 09-24-2026 19:26
-last_updated: 13-12-2026 14:01
+last_updated: 13-12-2026 16:32
 project: G74-lund-osen
 project_key: NOKEY
 tracking_system: file-system
@@ -312,7 +312,9 @@ development_status:
   8-43-tre-nivaaer: done
   # Story 8.45 (2026-12-13, gruppens svar kl. 11:30 og 11:40 og oensket kl. 13:55): stjernen lar siden staa (AK35 fra 8.44).
   # 2026-12-13: spesifikasjonen er skrevet, og den bygges paa grenen story-8-45-stjernen fra main. Flettes foerst etter 8.44.
-  8-45-stjernen-lar-siden-staa: in-progress
+  # 2026-12-13: bygget paa grenen (877a4354), og stjernetestene besto 24 av 24. Pushet uten PR; gjennomgangen med fire
+  # roller og hele testsettet kommer naar grenen legges oppaa main etter 8.44.
+  8-45-stjernen-lar-siden-staa: review
   epic-8-retrospective: optional
 
   epic-9: in-progress
