@@ -2,7 +2,7 @@
 title: 'Story 8.44: Funnene i den ekte versjonen 11.12'
 type: 'feature'
 created: '2026-12-11'
-updated: 2026-12-13T12:44
+updated: 2026-12-13T13:00
 status: 'draft'
 route: 'dispatch'
 baseline_commit: '749c8778'
@@ -2235,3 +2235,13 @@ Linjene er på grenen etter fletten av én dag i bildet (`d6c2ecbe`).
 *Lagt til 2026-12-11 (beskjeden kl. 21:16, gruppens svar, rådet anbefalte det):* stjernen. Det er punkt 15, AK35 og spørsmål 24 og 25. Punkt 8 er rettet i punkt 15: stjernen sender til raden, og til `#aksjetoppen` bare når raden blir borte.
 
 *Svar 13.12 kl. 12:38 (gruppen, rådet anbefalte det), ført av vinduet:* målingen kl. 12:04–12:06 viste at raden fra `d3cb6639` brytes over to linjer ved 1366 px (186 tegn), og at ringen rundt «Desember samlet» også går inn under boksen fordi sammenslåingen i AK25 (`27d7853d`) tar med teksten etter den. AK33-raden blir F: «Stiplet ramme og «i ettertid»: appen skrev ingen vurdering den kvelden, så signalet er regnet senere fra kursene. Ingen KI-tekst.» Står F ikke på én linje ved 1366 px i testen, brukes D, teksten fra før AK33. «Med regelen slik den er nå» og de tre grunnene står i `docs/hjelp.md`. Rettingen av ringen bygges med test: den lille ringen tar bare «‹Måned› samlet», som svaret 11.12 kl. 11:20 sier. Ikke bygget ennå (agentene stoppet kl. 12:1x–12:2x).
+
+*Svar 13.12 kl. 13:02 (gruppen, rådet anbefalte alle), ført av vinduet:* alle forslagene fra gjennomgangen på `c11b55ce` er godtatt.
+- **H1 (BL1, ECH3):** «Slett linja» skjules der «Legg til» er skjult. Feiler «Angre» likevel, vises «Linja kunne ikke settes tilbake.» (godkjent tekst).
+- **H2 (ECH1):** `slettet=` tas bort i `_her()` som `lagret=`, med en test for to slettinger.
+- **H3 (TH1, BL2–BL4):** de fem tekstene rettes med AK16–AK18, og vakta fanger dem.
+- **M1–M6:** som foreslått, også AKF1: `prd.md` rettes der den står for FR-208, FR-109, FR-112 og FR-607.
+- **M7 (AKF2):** 8.44 som én PR godtas som avvik.
+- **De lave:** bygges som foreslått, hver med en test som feiler først.
+
+Gir noe av dette en ny tekst gruppen ikke har sett ordrett, flettes ikke 8.44 i natt, og teksten legges fram kl. 07. Ikke bygget ennå.
