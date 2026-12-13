@@ -750,3 +750,29 @@ def test_steg_18_den_lille_ringen_tar_bare_maaned_samlet(versjon, tmp_path, bred
     assert 0 <= ring[0] and ring[1] <= r["hoeyde"], ("ringen utenfor vinduet", ring)
     boks = r["boks"]
     assert not (ring[2] < boks[3] and ring[3] > boks[2] and ring[0] < boks[1] and ring[1] > boks[0]), (ring, boks)
+
+
+# --- AK33: raden om «i ettertid» på én linje ved 1366 px (svaret 13.12 kl. 12:38) --
+
+RADEN_I_ETTERTID = r"""
+await vent(150);
+const li = Array.from(document.querySelectorAll("ul.dagforklaring > li")).find((x) => x.querySelector(".dagproeve.ettertid"));
+const forklaring = li ? li.querySelector(":scope > span:last-child") : null;
+ferdig({linjer: forklaring ? linjer(forklaring) : null, tekst: forklaring ? forklaring.textContent.trim() : null});
+"""
+UTEN_OMVISNING = (
+    "<script>try { localStorage.setItem('ose-omvisning-demo', 'lukket');"
+    " localStorage.setItem('ose-omvisning-ekte', 'lukket'); sessionStorage.removeItem('ose-omvisning'); }"
+    " catch (e) {}</script>"
+)
+
+
+def test_ak33_raden_i_ettertid_paa_en_linje_ved_1366(versjon, tmp_path):
+    """Svaret 13.12 kl. 12:38: tekst F står på én linje ved 1366 px. Feiler
+    testen, brukes D, teksten fra før AK33, etter svaret."""
+    navn, k = versjon
+    aksjen = dataene(k.get("/").data.decode("utf-8"))["aksjen"]
+    html = k.get(aksjen).data.decode("utf-8")
+    r = _kjoer(html, tmp_path, 1366, 768, HJELP + RADEN_I_ETTERTID, UTEN_OMVISNING)
+    assert r["tekst"], f"ingen rad om «i ettertid» på {aksjen} i {navn}"
+    assert r["linjer"] == 1, r
