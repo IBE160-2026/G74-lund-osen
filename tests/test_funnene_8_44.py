@@ -91,6 +91,15 @@ class TestAK2PositivNDager:
             for s in skjult
         ), skjult
 
+    def test_det_synlige_er_skjult_for_skjermleseren(self, klient):  # noqa: F811
+        """Gjennomgangen 13.12 (TH6): setningen leses bare én gang. Ville
+        feilet uten aria-hidden="true" på ul.ki-retningene eller på spennet
+        med teksten etter setningen for skjermleseren (_ki_oppsett.html)."""
+        delen = self._delen(klient)
+        assert '<ul class="ki-retningene" aria-hidden="true">' in delen
+        assert '<ul class="ki-retningene">' not in delen
+        assert re.search(r'<span class="skjult">[^<]+</span><span aria-hidden="true">[^<]', delen), delen
+
 
 # --- A3. Dagene og formene (AK3) ----------------------------------------------
 
