@@ -2209,7 +2209,9 @@ def _linjekvitteringen():
         return ingen
     if not _DAG.fullmatch(dag) or not _gyldig_dato(dag):
         return ingen
-    aksjen = g.get("notatpanel_aksje")
+    # Gjennomgangen 13.12, M1 (ECH2): i panelet står kortene for alle
+    # aksjene, så kontrollen mot aksjen siden viser gjelder bare utenfor det.
+    aksjen = None if i_panelet else g.get("notatpanel_aksje")
     try:
         post = SqliteOversiktsleser(g.tilkobling).post(normaliser_symbol(symbol))
         if post is None or (aksjen is not None and aksjen["symbol"] != post.aksje.symbol):
