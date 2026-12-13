@@ -846,3 +846,24 @@ def test_ech6_tilbake_til_oversikten_midt_i_omvisningen(klient, tmp_path):  # no
     """
     r = _kjoer(html, tmp_path, BREDDE, HOEYDE, skriptet, foer)
     assert r == {"foerst": False, "siden": False, "vist": "1"}, r
+
+
+# --- Gjennomgangen 13.12, ECH7: uten lagring åpner omvisningen seg ikke selv ----
+
+
+def test_ech7_uten_lagring_aapner_den_seg_ikke_selv(klient, tmp_path):  # noqa: F811
+    """Gjennomgangen 13.12 (ECH7, lav): ville feilet hvis omvisningen åpnet
+    seg selv når nettleseren ikke kan lagre, som før: da husket den bare i
+    minnet for siden, og åpnet seg hver gang oversikten ble lastet. Knappen
+    «Omvisning» virker fortsatt."""
+    html = klient.get("/").data.decode("utf-8")
+    blokkert = "Storage.prototype.setItem = function () { throw new DOMException('blokkert', 'SecurityError'); };"
+    skriptet = """
+      await vent(80);
+      const selv = Boolean(document.querySelector(".omvisning"));
+      document.querySelector(".omvisning-start").click();
+      await vent(80);
+      ferdig({selv, knappen: Boolean(document.querySelector(".omvisning"))});
+    """
+    r = _kjoer(html, tmp_path, BREDDE, HOEYDE, skriptet, _foer("/", vist=None, ekstra=blokkert))
+    assert r == {"selv": False, "knappen": True}, r
