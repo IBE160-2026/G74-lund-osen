@@ -8,8 +8,9 @@ ikke endres (spørsmål 7 i spec-8-21-egne-notater-paa-aksjesiden.md).
 
 Story 8.37b (gruppens svar 07.12.2026 kl. 10:49): en aksje har ett kort. Det
 første notatet står som før, og det som skrives om aksjen senere, er linjer
-med hver sin dato (Notatlinje). En linje kan verken endres eller slettes for
-seg; «Slett» tar kortet med linjene.
+med hver sin dato (Notatlinje). En linje kan ikke endres, og «Slett» tar
+kortet med linjene. Rettet 2026-12-13 (gjennomgangen, AKF6): før sto «En
+linje kan verken endres eller slettes for seg», som 8.44 endret.
 
 Story 8.44 (beskjeden 11.12 kl. 18:10, gruppens svar kl. 18:40 på spørsmål 4):
 en linje kan slettes for seg med «Slett linja», og settes inn igjen med samme
