@@ -5662,6 +5662,26 @@ Som **bruker som velger en aksje å følge** vil jeg se aksjene på «Følg en a
 
 ---
 
+### Story 8.46: Lista over Oslo Børs hentes, og søket viser treff fra starten først
+
+*Lagt til 2026-12-13, etter README-prøven 13.12 og gruppens svar kl. 21:32 (rådet anbefalte det).* Spesifikasjonen står i `_bmad-output/implementation-artifacts/spec-8-46-boerslista-og-soeket.md`, skrevet og bygget på grenen `story-8-46-boerslista-og-soeket`, fra main (`88ca1c67`). Funnene står i `docs/brukertest.md`, «README-prøven 13.12».
+
+Som **bruker som har installert den ekte versjonen** vil jeg kunne velge blant aksjene på Oslo Børs uten å kjøre en egen kommando, og finne aksjen jeg søker etter først i lista.
+
+**Oppfyller:** funn 1 og 2 i README-prøven 13.12 · **Berører:** FR-410, FR-412, FR-415, NFR-01 · **Begrenses av:** AD-2, AD-6, AD-8, AD-10, regel 10, 16, 21 og 22, ingen migrering, og ingenting fra lista i repoet
+
+**Kontroll — hva testen ser etter:**
+- Er `boersliste` tom, henter hentingen lista med ett kall, lagrer svaret urørt i `data/boerslista/` og leser det inn; med rader i tabellen ingen kall
+- Bare kall som er igjen av dagens, aldri bonuskvoten, og 0 kall når kvoten ikke kan leses; en feil i kallet endrer ikke hentingen
+- Den nyeste `symbolliste-OL-ÅÅÅÅ-MM-DD.json` finnes uten fast dato, også den gamle i `data/proever/`
+- Så lenge lista er tom, står «Lista over aksjene på Oslo Børs er ikke hentet ennå. Den hentes ved neste henting og bruker 1 kall.» på «Følg en aksje» og i steg 3, og «Aksjer appen alt følger, står ikke i lista.» står under antallet
+- Søket «b» gir aksjene der tickeren eller navnet begynner med b, foran treff inne i navnet, på serveren og i skriptet
+- **Ville feilet hvis:** lista ble hentet med bonuskvoten, en fil ble skrevet over, eller Vikvåg Forbruk kom foran en aksje som begynner med b
+
+**Avhenger av:** 8.44 (flettes først). **Én økt:** ja, én PR, ikke flettet før mandag 14.12.
+
+---
+
 ## Epic 9: Dokumentasjon av prosessen
 
 ### Story 9.0: Fem tester sjekker det de lover
