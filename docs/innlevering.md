@@ -2,7 +2,7 @@
 title: "Leveranseliste — IBE160, gruppe G74"
 status: aktiv
 created: 2026-09-22
-updated: 2026-12-13T11:26
+updated: 2026-12-13T14:18
 ---
 
 # Leveranseliste — IBE160, gruppe G74
@@ -58,6 +58,48 @@ Hver story og status står i [sprintstatusen](../_bmad-output/implementation-art
 - **Etter prøven er koden låst.** På main kommer bare rettinger av det prøven finner, og dokumenter: dagsfila, brukslogga, vurderingsmatrisen, briefen og rapporten. Hver retting får en test og grønn CI.
 - **Mandag 14.12 er buffer:** rettinger fra prøven på dagtid, og main grønn mandag kveld. Ingen fletting mandag natt.
 - **Tirsdag 15.12:** faglærer lager en tag av repoet, og refleksjonsrapporten leveres som .md på WISEflow (beskjeden 09.12, under «Faglærer til alle gruppene»).
+
+### Sjekklisten for README-prøven
+
+*Lagt til 2026-12-13 (gruppens svar kl. 14:30, og svarene 11.12 kl. 19:45 og 19:50):* sjekklisten følger kriteriet «Kjørbar for andre» i briefen ordrett: «README-oppskriften fullføres gratis på en ren maskin, uten gruppens nøkler: demoen uten konto, og den ekte versjonen med egen gratiskonto hos EODHD». Stegene står ikke her, fordi README-en er oppskriften, og «Til faglærer» skrives om i README-PR-en natt til 14.12. Kommandoene med Docker står i §9 i [kvalitetssikringen](kvalitetssikring.md). Ingen nøkkel, kurs eller volum føres her (regel 16).
+
+**Før prøven**
+
+| Felt | Notat |
+|---|---|
+| Dato og klokkeslett | |
+| Commiten på main som prøven bruker | |
+| CI grønn på den commiten, alle fire jobbene (ja eller nei) | |
+| Hvem som tar prøven: i gruppen eller utenfor (ingen navn på personer utenfor gruppen) | |
+| Maskin og operativsystem | |
+| Maskinen har ikke hatt repoet eller en kopi fra ZIP-fila før (ja eller nei). Kriteriet sier «ren maskin», og svaret 11.12 kl. 19:45 sier «ren kopi (ZIP fra GitHub)». Står det nei, føres det som avvik | |
+| ZIP-fila er lastet ned fra GitHub til prøven og pakket ut i en ny mappe (ja eller nei) | |
+| Bare README-en brukes, og andre dokumenter bare når README-en lenker dit. Ingen hjelp fra gruppen underveis (ja eller nei) | |
+
+**Demoen, uten konto**
+
+| Felt | Notat |
+|---|---|
+| Startet med «Start demoen» etter README-en, uten konto og uten nøkkel (ja eller nei) | |
+| Tiden fra dobbeltklikket til appen er åpen i nettleseren | |
+| Stoppet Windows eller Mac fila, og hjalp lenken i README-en (ja eller nei, og hva som sto) | |
+| Omvisningen åpnet seg selv første gang (ja eller nei) | |
+| Steder der README-en var uklar eller feil, ordrett | |
+| Vinduet er lukket, og appen stoppet, før den ekte versjonen startes (ja eller nei) | |
+
+**Den ekte versjonen, med egen gratiskonto hos EODHD**
+
+| Felt | Notat |
+|---|---|
+| En ny gratiskonto hos EODHD, laget av den som tar prøven, og ikke gruppens nøkkel (ja eller nei) | |
+| Hvem som laget kontoen (i gruppen eller utenfor, uten navn), og at nøkkelen ikke deles og ikke står i repoet eller i en commit (ja eller nei) | |
+| Startet med «Start den ekte versjonen» etter README-en, og nøkkelen limt inn da vinduet spurte (ja eller nei) | |
+| Første henting fullført (ja eller nei), og tiden den tok | |
+| Gemma hentet eller ikke, og hva vinduet sa | |
+| Ingenting betalt (ja eller nei) | |
+| Steder der README-en var uklar eller feil, ordrett | |
+
+**Etter prøven.** Resultatet føres i §9 i kvalitetssikringen, i vurderingsmatrisen under «README og kjørbarhet» og i statuslinja i tillegget i briefen. Hver retting av det prøven finner, får en test og grønn CI (planen over).
 
 ---
 
