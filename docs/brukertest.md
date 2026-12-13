@@ -2,7 +2,7 @@
 title: "Brukertesten"
 status: aktiv
 created: 2026-10-23
-updated: 2026-12-11T19:27
+updated: 2026-12-13T14:17
 ---
 
 # Brukertesten
@@ -268,16 +268,20 @@ Spørsmålet for SM-11 har sine egne felt under «Oppgave B, et ekstra spørsmå
 
 ## Brukertest 3
 
-*Lagt til 2026-12-11 (gruppens svar kl. 19:30, rådet anbefalte det, instruksjonen i `docs/ai-prompts/2026-12-11.md`):* testen prøver SM-1 i §7 i PRD-en på nytt, etter at omvisningen er bygget om (8.37c, 8.38 og 8.39). Den tas søndag 13.12, etter at 8.42 er flettet. Den har samme oppgave og samme regler som oppgave A i brukertest 2, men tas i demoen, og ikke i den ekte versjonen som 05.12. Målet er det samme: under 5 minutter, uten hjelp. Delen er et forslag til gruppen før testen, og ingen kode er endret.
+*Lagt til 2026-12-11 (gruppens svar kl. 19:30, rådet anbefalte det, instruksjonen i `docs/ai-prompts/2026-12-11.md`):* testen prøver SM-1 i §7 i PRD-en på nytt, etter at omvisningen er bygget om (8.37c, 8.38 og 8.39). Den tas på main etter at 8.44 er flettet, i demoen, i en nettleser uten lagrede data for appen, og ikke i den ekte versjonen som 05.12. Målet er kriteriet i briefen ordrett: personen forklarer uoppfordret hvorfor en aksje skiller seg ut, under 5 minutter, uten hjelp. Delen er et forslag til gruppen før testen, og ingen kode er endret.
 
-**Reglene.** Én person utenfor gruppen, som ikke har sett appen før. Demoen, startet med «Start demoen» og åpnet på oversikten. Én i gruppen tar tiden med en klokke og skriver ned det personen sier, ordrett. Ingen hjelp underveis. Spør personen om noe, er svaret «Gjør det du ville gjort hvis du satt alene.».
+*Rettet 2026-12-13 (gruppens svar kl. 14:30, rådet anbefalte det, instruksjonen i `docs/ai-prompts/2026-12-13.md`):* arket følger nå kriteriet i briefen ordrett, som svaret 11.12 kl. 19:50 sa. Her sto at testen tas søndag 13.12, etter at 8.42 er flettet, og at personen etter innledningen fikk spørsmålet «Finn en aksje som skiller seg ut, og si hvorfor den skiller seg ut.», med tiden tatt fra spørsmålet. Det gikk mot «forklarer uoppfordret» i kriteriet. Nå stilles ingen oppgave, og klokka går fra innledningen. Gruppen skrev 06.12 under «Til en neste test» at spørsmålet skulle stilles rett ut. Svaret 13.12 kl. 14:30 erstatter det.
 
-**Oppgaven, ordrett.** «Dette er en nettside om aksjer på Oslo Børs. Se deg rundt som du vil, og si høyt hva du ser og tenker. Jeg kan ikke hjelpe deg underveis.» Deretter, med en gang: «Finn en aksje som skiller seg ut, og si hvorfor den skiller seg ut.»
+**Reglene.** Én person utenfor gruppen, som ikke har sett appen før. Demoen fra main etter at 8.44 er flettet, startet med «Start demoen» og åpnet på oversikten, i en nettleser uten lagrede data for appen. Én i gruppen tar tiden med en klokke og skriver ned det personen sier, ordrett. Ingen hjelp underveis, og ingen oppgave. Spør personen om noe, er svaret «Gjør det du ville gjort hvis du satt alene.».
 
-**De to svakhetene fra 06.12, og forslaget til hvordan de håndteres.** Målet på 5 minutter endres ikke.
+**Det personen får høre, ordrett, og ikke noe mer.** «Dette er en nettside om aksjer på Oslo Børs. Se deg rundt som du vil, og si høyt hva du ser og tenker. Jeg kan ikke hjelpe deg underveis.» Klokka går fra innledningen er sagt.
 
-- *Personen fikk ikke spørsmålet stilt rett ut.* Forslag: spørsmålet «Finn en aksje som skiller seg ut, og si hvorfor den skiller seg ut.» stilles rett etter innledningen, og tiden tas fra det er stilt til svaret. Det er det gruppen selv skrev 06.12 under «Til en neste test». Personen kan da spørre om oppgaven, men får bare det faste svaret over.
-- *Kriteriene og oppgaven var laget med KI.* Forslag: gruppen leser oppgaveteksten, feltene og hva som teller som et riktig svar, og godkjenner dem med egne ord før testen. Godkjenningen føres i dagsfila med klokkeslett. Et riktig svar er at personen sier at aksjen skiller seg ut fordi flere av de tre sjekkene (trend, bevegelse og interesse) slo ut samme vei, med egne ord. Gruppen avgjør det etter testen, ut fra det personen sa ordrett.
+**Målet.** Personen forklarer uoppfordret hvorfor en aksje skiller seg ut, under 5 minutter, uten hjelp. Ingen ber personen finne en aksje eller forklare noe.
+
+**De to svakhetene fra 06.12, og hvordan de håndteres.** Målet på 5 minutter endres ikke.
+
+- *Personen fikk ikke spørsmålet stilt rett ut.* Spørsmålet stilles ikke, fordi kriteriet sier «uoppfordret» (svaret 13.12 kl. 14:30). Tiden tas fra innledningen til forklaringen. Personen kan spørre om hva de skal gjøre, men får bare det faste svaret over.
+- *Kriteriene og oppgaven var laget med KI.* Forslag: gruppen leser innledningen, feltene og hva som teller som et riktig svar, og godkjenner dem med egne ord før testen. Godkjenningen føres i dagsfila med klokkeslett. Et riktig svar er at personen sier at aksjen skiller seg ut fordi flere av de tre sjekkene (trend, bevegelse og interesse) slo ut samme vei, med egne ord. Gruppen avgjør det etter testen, ut fra det personen sa ordrett.
 
 ### Før testen (brukertest 3)
 
@@ -285,18 +289,21 @@ Spørsmålet for SM-11 har sine egne felt under «Oppgave B, et ekstra spørsmå
 |---|---|
 | Dato | |
 | Muntlig ja til observasjon og anonyme notater, klokkeslett | |
-| 8.42 er flettet, og demoen er startet fra main etter flettingen | |
-| Gruppen har godkjent oppgaven, feltene og hva som teller som riktig svar (klokkeslett i dagsfila) | |
+| 8.44 er flettet (commit på main), og demoen er startet fra main etter flettingen | |
+| Nettleseren har ingen lagrede data for appen (ja eller nei, og hvordan: nytt privat vindu eller tømt for 127.0.0.1:8000) | |
+| Gruppen har godkjent innledningen, feltene og hva som teller som riktig svar (klokkeslett i dagsfila) | |
 | Demoen åpnet på oversikten, med «Vis KI-tekst» som demoen starter med | |
 
 ### Oppgave A (brukertest 3)
 
 | Felt | Notat |
 |---|---|
-| Klokkeslett da spørsmålet ble stilt | |
+| Klokkeslett da innledningen var sagt | |
+| Ble personen bedt om å finne en aksje eller forklare noe (skal være nei) | |
+| Fikk personen annet enn innledningen og det faste svaret (skal være nei; står det ja, hva ble sagt, ordrett) | |
 | Aksjen personen valgte | |
 | Forklaringen av hvorfor aksjen skiller seg ut, ordrett | |
-| Tiden fra spørsmålet ble stilt til forklaringen | |
+| Tiden fra innledningen til forklaringen | |
 | Under 5 minutter (ja eller nei) | |
 | Hadde personen ikke forklart noe etter 10 minutter, så oppgaven ble avsluttet (ja eller nei) | |
 | Spilte personen av omvisningen, og når | |
