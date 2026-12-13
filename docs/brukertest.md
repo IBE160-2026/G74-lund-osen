@@ -2,7 +2,7 @@
 title: "Brukertesten"
 status: aktiv
 created: 2026-10-23
-updated: 2026-12-13T14:17
+updated: 2026-12-13T22:37
 ---
 
 # Brukertesten
@@ -313,6 +313,29 @@ Spørsmålet for SM-11 har sine egne felt under «Oppgave B, et ekstra spørsmå
 | Funn, med forslag til UX-loggen | |
 
 Resultatet føres etterpå her, i §7 i PRD-en (SM-1, med en datert linje i `prd-endringslogg.md`) og i vurderingsmatrisen, med det tallet testen gir, også om det er over 5 minutter.
+
+## Brukertesten av installasjonen 13.12
+
+*Lagt til 2026-12-13 (gruppens svar kl. 22:38, instruksjonen i `docs/ai-prompts/2026-12-13.md`):* gruppen prøvde installasjonen 13.12. Funnene er funnet, ikke rettet før innleveringen. Installasjonen og adressen leveres som i dag. Story 8.47, som skulle rette dem, bygges ikke.
+
+**Funnene, med gruppens ord:**
+
+- J og Enter var uklart.
+- 30 sekunder var for kort.
+- For mange valg og spørsmål («man stopper opp»).
+- Gemma åpnet seg i et eget vindu.
+- Det var ikke forståelig å trykke på http://127.0.0.1:5000/.
+
+Adressen står slik gruppen skrev den. Startskriptet åpner appen på `127.0.0.1:8000` (`start/start.ps1`), så hvilken adresse testen viste, er ikke slått opp.
+
+**Mulig videre arbeid** (gruppens forslag):
+
+- Ett trykk uten valg.
+- Fremdrift i stedet for fast tid.
+- Gemma og Ollama i bakgrunnen.
+- Snarvei på skrivebordet.
+- Nettsiden åpnes av seg selv, med «Trykk her for å åpne OSE Signal».
+- Et navn i adressen.
 
 ## Funnene
 
