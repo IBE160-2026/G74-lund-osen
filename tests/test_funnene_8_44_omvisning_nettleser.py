@@ -716,3 +716,37 @@ def test_ak41_ringen_i_steg_9_tar_med_min_liste(versjon, tmp_path, bredde, hoeyd
     boks = r["boks"]
     overlapp = ring[2] < boks[3] and ring[3] > boks[2] and ring[0] < boks[1] and ring[1] > boks[0]
     assert not overlapp or ring[1] - ring[0] > boks[0], (ring, boks)
+
+
+# --- Steg 18: den lille ringen tar bare «‹Måned› samlet» (svaret 13.12 kl. 12:38) --
+
+STEG_18 = r"""
+await visPaaNytt(INDEKSEN, ADRESSEN);
+const sterk = document.querySelector("#signalet-dag-for-dag p.maanedssum strong");
+ferdig({sterk: sterk ? R(sterk) : null, smaa: Array.from(document.querySelectorAll(".omvisning-ring.liten")).map(R),
+        boks: R(document.querySelector(".omvisning")), hoeyde: innerHeight});
+"""
+# Luften rundt det ringede er høyst O.LUFT i hjelp.js.
+LUFT = 8
+
+
+@pytest.mark.parametrize(("bredde", "hoeyde"), [(1280, 800), (1366, 768), (1920, 1080)])
+def test_steg_18_den_lille_ringen_tar_bare_maaned_samlet(versjon, tmp_path, bredde, hoeyde):
+    """Ville feilet hvis den lille ringen i steg 18 tok med teksten etter
+    «‹Måned› samlet:», som sammenslåingen i AK25 (27d7853d) gjorde, så den gikk
+    inn under boksen, eller hvis ringen manglet (svaret 13.12 kl. 12:38, som
+    svaret 11.12 kl. 11:20)."""
+    navn, k = versjon
+    aksjen = dataene(k.get("/").data.decode("utf-8"))["aksjen"]
+    r = _ett_steg(k, tmp_path, aksjen, 18, bredde, hoeyde, STEG_18)
+    sterk = r["sterk"]
+    assert sterk, f"ingen «‹Måned› samlet» på {aksjen} i {navn}"
+    midt_y, midt_x = (sterk[0] + sterk[1]) / 2, (sterk[2] + sterk[3]) / 2
+    rundt = [x for x in r["smaa"] if x[0] <= midt_y <= x[1] and x[2] <= midt_x <= x[3]]
+    assert len(rundt) == 1, ("ingen eller flere små ringer rundt «‹Måned› samlet»", sterk, r["smaa"])
+    ring = rundt[0]
+    assert ring[3] <= sterk[3] + LUFT + SLINGRE, ("ringen tar med teksten etter", ring, sterk)
+    assert ring[2] >= sterk[2] - LUFT - SLINGRE, ("ringen tar med noe foran", ring, sterk)
+    assert 0 <= ring[0] and ring[1] <= r["hoeyde"], ("ringen utenfor vinduet", ring)
+    boks = r["boks"]
+    assert not (ring[2] < boks[3] and ring[3] > boks[2] and ring[0] < boks[1] and ring[1] > boks[0]), (ring, boks)
