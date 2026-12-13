@@ -595,13 +595,14 @@ class TestH1AksjenErTattUt:
 
     def test_slett_linja_virker_ikke_naar_aksjen_er_tatt_ut(self, med_notater):
         """Ville feilet hvis en POST fra en gammel side slettet linja for en
-        aksje som er tatt ut, så «Angre» ikke kunne sette den tilbake."""
+        aksje som er tatt ut, så «Angre» ikke kunne sette den tilbake.
+        Gjennomgangen 14.12 (BL6): svaret er 400, ikke en stille vei tilbake
+        til kortet, som for en id som ikke er et tall; ingen ny tekst."""
         _kort, linje = _linja(med_notater)
         _ta_ut("BRFE")
         foer = _linjene(med_notater)
         svar = med_notater.post("/aksje/BRFE/notat/linje/slett", data={"linje": str(linje), "vis": "min-liste"})
-        assert svar.status_code == 303
-        assert "slettet=" not in svar.headers["Location"]
+        assert svar.status_code == 400
         assert _linjene(med_notater) == foer
 
     def test_angre_som_feiler_sier_fra(self, med_notater):
