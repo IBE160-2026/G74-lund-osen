@@ -52,8 +52,10 @@ _KNAPPENAVN = re.compile(
     rf'|<span class="omvisning-knapp">\s*({_NAVNENE})\s*</span>'
     rf'|<input\b(?=[^<>]*\btype="(?:submit|button)")[^<>]*\bvalue="({_NAVNENE})"[^<>]*>'
     # Story 8.44 (AK7, gruppens ord fra beskjeden 11.12 kl. 18:10): navnet på
-    # knappen i “…” i linja under knappene, som sier hva knappen gjør.
-    rf"|“({_NAVNENE})”"
+    # knappen i linja under knappene, som sier hva knappen gjør. Gjennomgangen
+    # 13.12 (BL13): i «…», som ellers i appen, og bare foran «lagrer notatet»,
+    # så «Trykk «Lagre og følg med».» fortsatt stoppes.
+    rf"|«({_NAVNENE})»(?= lagrer notatet)"
 )
 # En streng i «"…"» eller «'…'» i {{ }} i en mal.
 STRENG = re.compile(r"\"([^\"]*)\"|'([^']*)'")
@@ -178,8 +180,10 @@ def test_et_raad_stoppes_og_unntakene_er_smale():
     assert raadene('<span class="omvisning-knapp">Lagre og følg med</span>') == []
     assert raadene('<span class="merket">Lagre og følg med</span>')
     assert raadene("<button>lagre og følg med</button>")
-    # Story 8.44 (AK7): navnet i “…” er unntatt, men ikke ordene uten dem.
-    assert raadene("“Lagre og følg med” lagrer notatet.") == []
+    # Story 8.44 (AK7): navnet i «…» foran «lagrer notatet» er unntatt, men
+    # ikke ordene uten dem, og ikke “…” (BL13).
+    assert raadene("«Lagre og følg med» lagrer notatet.") == []
+    assert raadene("“Lagre og følg med” lagrer notatet.")
     assert raadene("Lagre og følg med lagrer notatet.")
 
 

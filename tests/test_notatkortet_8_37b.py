@@ -40,7 +40,8 @@ SISTE = "2026-10-09"  # siste dag med kurs i demobasen
 HVORFOR = "Ved hver linje står signalet den dagen du skrev, og nederst signalet nå, så du ser hva som har endret seg."
 LAGRES = "Notatet lagres når du trykker en av knappene."
 # Story 8.44 (AK7): linja rett under knappene, der «Lagre og følg med» står.
-KNAPPENE = "Lagre notatet Lagre og følg med “Lagre og følg med” lagrer notatet og legger aksjen i Min liste ★."
+# Gjennomgangen 13.12 (BL13): «» i stedet for “”.
+KNAPPENE = "Lagre notatet Lagre og følg med «Lagre og følg med» lagrer notatet og legger aksjen i Min liste ★."
 
 
 def _ikke_under_data(sti: Path) -> Path:

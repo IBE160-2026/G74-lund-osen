@@ -429,7 +429,8 @@ class TestAK6IngenMigrering:
 
 # --- B7. Linja ved «Lagre og følg med» (AK7) ---------------------------------
 
-LAGRE_OG_FOELG = "“Lagre og følg med” lagrer notatet og legger aksjen i Min liste ★."
+# Gjennomgangen 13.12 (BL13): «» som ellers i appen, ikke “”.
+LAGRE_OG_FOELG = "«Lagre og følg med» lagrer notatet og legger aksjen i Min liste ★."
 
 
 class TestAK7LinjaVedKnappen:
