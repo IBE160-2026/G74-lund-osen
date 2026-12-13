@@ -28,7 +28,9 @@
 
 {#- Story 8.44 (AK4, beskjeden 11.12 kl. 18:10): «Slett linja» ved hver
     linje der kortet har skjemaene, også bak «Vis alle linjene (N)». Den
-    sletter bare linja; en linje kan fortsatt ikke endres. -#}
+    sletter bare linja; en linje kan fortsatt ikke endres. Gjennomgangen
+    13.12, H1: ikke for en aksje som er tatt ut, der «Legg til» heller ikke
+    står. -#}
 {% macro linja(par, symbol=none, vis="", tilbake=none, i_panelet=false) -%}
 <li class="notatlinje">
   <p class="notatdag">{{ par[0].dato|ukedag }} {{ par[0].dato|dato }} {{ notatsignal(par[1]) }}</p>
@@ -68,12 +70,12 @@
   <details class="alle-linjer">
     <summary>Vis alle linjene ({{ n.linjer|length }})</summary>
     <ol class="notatlinjer">
-      {% for par in n.skjulte %}{{ linja(par, notat.symbol if med_skjema else none, vis, tilbake, i_panelet) }}{% endfor %}
+      {% for par in n.skjulte %}{{ linja(par, notat.symbol if med_skjema and n.kan_slette_linjer else none, vis, tilbake, i_panelet) }}{% endfor %}
     </ol>
   </details>
   {% endif %}
   <ol class="notatlinjer">
-    {% for par in n.viste %}{{ linja(par, notat.symbol if med_skjema else none, vis, tilbake, i_panelet) }}{% endfor %}
+    {% for par in n.viste %}{{ linja(par, notat.symbol if med_skjema and n.kan_slette_linjer else none, vis, tilbake, i_panelet) }}{% endfor %}
   </ol>
   {%- endif %}
   {%- if med_skjema %}{{ linjekvitteringen(notat.symbol, vis, tilbake, i_panelet) }}{% endif %}

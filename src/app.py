@@ -2031,6 +2031,11 @@ I_PANELET = "panel"
 SLETTET = "slettet"
 SLETTEDE_MAKS = 50
 SLETTEDE_LINJER: "OrderedDict[str, tuple[str, Notatlinje]]" = OrderedDict()
+# Gjennomgangen 13.12, H1 (gruppens svar kl. 13:02): nøklene der «Angre» ikke
+# kunne sette linja tilbake, med aksjen og dagen, så kvitteringen sier det.
+# Bare i minnet, som SLETTEDE_LINJER, og høyst SLETTEDE_MAKS.
+ANGRE_FEILET: "OrderedDict[str, tuple[str, date]]" = OrderedDict()
+ANGRE_FEILET_TEKST = "Linja kunne ikke settes tilbake."
 _SLETTEDE_LAAS = threading.Lock()
 _ANGRE_NOEKKEL = re.compile(r"[0-9a-f]{16}")
 # Svaret på spørsmål 21: kortet viser de tre nyeste linjene, og resten bak
@@ -2214,6 +2219,17 @@ def _linjekvitteringen():
         return ingen
     with _SLETTEDE_LAAS:
         lagret = SLETTEDE_LINJER.get(resten[0])
+        feilet = ANGRE_FEILET.get(resten[0])
+    if lagret is None and feilet == (post.aksje.symbol, slettedag):
+        # H1: «Angre» kunne ikke sette linja tilbake.
+        return {
+            "linjekvittering": {
+                "symbol": post.aksje.symbol,
+                "tekst": ANGRE_FEILET_TEKST,
+                "angre": None,
+                "i_panelet": i_panelet,
+            }
+        }
     if lagret is None or lagret[0] != post.aksje.symbol or lagret[1].dato != slettedag:
         return ingen
     angre = resten[0]
@@ -2328,6 +2344,7 @@ def _kortet(kort, post, rader, indeks, indeks_feilet: bool, vurderingene, i_dag:
         linjedag=linjedag,
         linjegrunn=linjegrunn,
         send_dag=dag is not None,
+        kan_slette_linjer=post.ut is None,
     )
 
 
@@ -2379,6 +2396,9 @@ class _Notatet:
     linjegrunn: str | None = None
     # Aksjesiden sender dagen den viser; Min liste og panelet gjør ikke det.
     send_dag: bool = False
+    # Gjennomgangen 13.12, H1: «Slett linja» skjules der «Legg til» er skjult
+    # fordi aksjen er tatt ut, så «Angre» ikke lover noe den ikke kan holde.
+    kan_slette_linjer: bool = True
 
     @property
     def skjulte(self) -> tuple:
@@ -2604,6 +2624,13 @@ def slett_linje(symbol: str):
     linje_id = request.form.get("linje", "")
     if not _NOTAT_ID.fullmatch(linje_id):
         abort(400)
+    # Gjennomgangen 13.12, H1: en aksje som er tatt ut, har verken «Legg til»
+    # eller «Slett linja», og en sletting fra en gammel side avvises, fordi
+    # «Angre» ikke kan sette linja tilbake (sett_inn_linje krever a.ut IS NULL).
+    if post.ut is not None:
+        return redirect(
+            _tilbake_til_notatene(post.aksje.symbol, request.form.get("vis"), kort=post.aksje.symbol), code=303
+        )
     try:
         linja = SqliteNotatlager(g.tilkobling).slett_linje(post.aksje.symbol, int(linje_id))
     except BASEFEIL as feil:
@@ -2650,15 +2677,25 @@ def angre_linje(symbol: str):
             del SLETTEDE_LINJER[noekkel]
         else:
             lagret = None
+    slettet = None
     if lagret is not None:
         try:
-            SqliteNotatlager(g.tilkobling).sett_inn_linje(post.aksje.symbol, lagret[1])
+            satt_inn = SqliteNotatlager(g.tilkobling).sett_inn_linje(post.aksje.symbol, lagret[1])
         except BASEFEIL as feil:
             with _SLETTEDE_LAAS:
                 SLETTEDE_LINJER[noekkel] = lagret
             g.basefeil = _basefeil(feil)
             return _basen_kan_ikke_aapnes()
-    tilbake = _tilbake_til_notatene(post.aksje.symbol, request.form.get("vis"), kort=post.aksje.symbol)
+        # Gjennomgangen 13.12, H1: None når kortet er slettet eller aksjen er
+        # tatt ut etter slettingen. Da sier kvitteringen at linja ikke kunne
+        # settes tilbake, i stedet for en side uten melding.
+        if satt_inn is None:
+            with _SLETTEDE_LAAS:
+                ANGRE_FEILET[noekkel] = (post.aksje.symbol, lagret[1].dato)
+                while len(ANGRE_FEILET) > SLETTEDE_MAKS:
+                    ANGRE_FEILET.popitem(last=False)
+            slettet = f"{post.aksje.symbol},{lagret[1].dato.isoformat()},{noekkel}"
+    tilbake = _tilbake_til_notatene(post.aksje.symbol, request.form.get("vis"), kort=post.aksje.symbol, slettet=slettet)
     return redirect(tilbake, code=303)
 
 
