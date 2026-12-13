@@ -218,7 +218,8 @@ const OMVISNING = {
   MANGLER: "ose-omvisning-mangler", // sessionStorage: steg som manglet på siden sin
   // Gjennomgangen av 8.44 (ECH6): omvisningen har vært i gang i fanen, så den
   // åpner seg ikke selv igjen der, for eksempel etter Tilbake midt i den.
-  I_FANEN: "ose-omvisning-i-fanen", // sessionStorage
+  // Gjennomgangen 14.12 (ECH7): én nøkkel for hver versjon (iFanenNoekkel).
+  I_FANEN: "ose-omvisning-i-fanen", // sessionStorage, med -demo eller -ekte
   PROEVE: "ose-omvisning-proeve", // localStorage: prøven på om lagringen virker (ECH7)
   // Story 8.44 (AK44, gruppens svar 12.12 kl. 17:55): hvor mange ganger
   // omvisningen har åpnet seg selv, eller LUKKET, i localStorage, med én
@@ -373,6 +374,11 @@ const OMVISNING = {
   // begge står på 127.0.0.1:8000.
   vistNoekkel(versjon) {
     return versjon === "demo" ? "ose-omvisning-demo" : "ose-omvisning-ekte";
+  },
+  // Gjennomgangen 14.12 (ECH7): at omvisningen har vært i gang i fanen,
+  // huskes for hver versjon, så demoen ikke stopper den ekte versjonen.
+  iFanenNoekkel(versjon) {
+    return OMVISNING.I_FANEN + (versjon === "demo" ? "-demo" : "-ekte");
   },
 
   // Spørsmål 18: omvisningen starter på oversikten uten valg. Står siden et
@@ -548,6 +554,7 @@ if (typeof module === "object" && module.exports) {
   const O = OMVISNING;
   const SIDE = data.dataset.side;
   const vist = O.vistNoekkel(data.dataset.versjon);
+  const iFanenNoekkel = O.iFanenNoekkel(data.dataset.versjon);
   const rot = document.documentElement;
   let boksen = null;
   let ringene = [];
@@ -1423,7 +1430,7 @@ if (typeof module === "object" && module.exports) {
   }
 
   function gaaTil(i, retning) {
-    skriv("sessionStorage", O.I_FANEN, "1");
+    skriv("sessionStorage", iFanenNoekkel, "1");
     const h = hopp();
     const j = O.nesteSteg(steg, i, retning, SIDE, her(), sjekk, h);
     if (j < 0) return avslutt();
@@ -1557,10 +1564,10 @@ if (typeof module === "object" && module.exports) {
     // fanen husker at den var i gang (ECH6).
     if (lagret !== null) {
       skriv("sessionStorage", O.STEGET, null);
-      skriv("sessionStorage", O.I_FANEN, "1");
+      skriv("sessionStorage", iFanenNoekkel, "1");
     }
     if (boksen) rydd();
-    const iFanen = les("sessionStorage", O.I_FANEN) !== null;
+    const iFanen = les("sessionStorage", iFanenNoekkel) !== null;
     if (
       !iFanen &&
       O.skalAapneSelv(SIDE, les("localStorage", vist), false) &&
