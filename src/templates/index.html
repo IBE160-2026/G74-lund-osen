@@ -127,13 +127,14 @@
               pille og uten strek. Story 8.44 (AK15, svaret 11.12 kl. 18:20):
               linja er en sammenligning, ikke en dag i bildet, og endringen
               står som «‹dag› → ‹siste›: ‹endring›» (spørsmål 16). Pila er
-              skjult for skjermleseren, som leser «til». #}
+              skjult for skjermleseren, som leser «til». Gjennomgangen
+              13.12 (AKF9): bare endringen har fargen, ikke datoene. #}
           {%- if rad.under %}{% set under = rad.under %}
           <tr class="sammenligning">
             <td class="selskap"><span class="skjult">{{ rad.aksje.navn }}, sammenlignet med </span>{{ under.dato|ukedag }} {{ under.dato|dato }}</td>
             <td class="tall">{% if under.sluttkurs is not none %}{{ under.sluttkurs|tall('kurs') }}{% else %}–{% endif %}</td>
             {% set vist_under = under.endring_prosent|round(2) if under.endring_prosent is not none else none %}
-            <td class="tall {% if vist_under is not none %}{{ 'opp' if vist_under > 0 else 'ned' if vist_under < 0 else '' }}{% endif %}">{% if under.endring_prosent is not none %}{{ under.dato|dato }}<span aria-hidden="true"> → </span><span class="skjult"> til </span>{{ rad.dato|dato }}: {{ under.endring_prosent|tall('endring') }}{% else %}–{% endif %}</td>
+            <td class="tall">{% if under.endring_prosent is not none %}{{ under.dato|dato }}<span aria-hidden="true"> → </span><span class="skjult"> til </span>{{ rad.dato|dato }}: <span class="{{ 'opp' if vist_under > 0 else 'ned' if vist_under < 0 else '' }}">{{ under.endring_prosent|tall('endring') }}</span>{% else %}–{% endif %}</td>
             <td class="tall styrke">{% if under.styrke is not none %}<span class="styrketall">{{ under.styrke }} av {{ antall_sjekker }}</span> {{ brikker(under.sjekker) }} {{ ettertid(under.ettertid) }}{% else %}– <span class="merke mangler">{{ under.tekst }}</span>{% endif %}</td>
             <td class="retning">{% if under.styrke is not none %}{{ retningspille(under.retning) }}{% endif %}</td>
           </tr>
