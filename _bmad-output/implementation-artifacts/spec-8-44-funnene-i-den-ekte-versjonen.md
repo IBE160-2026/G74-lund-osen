@@ -1666,6 +1666,35 @@ De eldre testene som ble snudd, står i commitene `9db666b6` og `d9a1aa60`.
 
 Gjenstår: `d6bdc60f` (AKF9), fordi commiten endrer en test som fantes i `test_periodevalget_min_liste_boersometer.py` og ikke legger til en ny, så den kjøres for seg etter kl. 23:50. De to testene som besto for H1 og M1, sjekkes da også. Mutantsjekkene for M3–M5, målingen av AK33 ved 1366 px og hele testsettet kjøres etter kl. 23:50.
 
+*Lagt til 2026-12-14 (agenten, under låsen i `%TEMP%\ose-vindu\pytest.lock`):*
+
+- 13.12 kl. 23:53, `d6bdc60f` (AKF9), i worktreen fra vinduet:
+  `test_fargen_i_linja_under` feilet (1 feilet), på
+  `'<td class="tall opp">' not in linja`, altså klassen på hele cellen, som
+  den skulle.
+- 23:53, `1a64c947` (H1) med `-rA`: 6 feilet og 2 besto. De to som besto, er
+  `test_meldingen_ikke_av_adressen_alene[demo]` og `[ekte]`. Det er et vern
+  som skal bestå før rettingen (adressen alene gir ingen melding). Testen
+  som besto for M1, `test_ikke_paa_aksjesiden_for_en_annen_aksje`, er også
+  et vern (GT6 utenfor panelet). Docstringene sier det nå (`09f6d6b0`).
+- 23:54–23:56, mutantene, uten commit, i en midlertidig worktree på
+  `6f7dec16`. Uten mutant besto de seks testene for M3 og M4 og de seks for
+  M5.
+  - M3, `O.vistNoekkel("demo")` for begge versjonene: 1 feilet
+    (`test_m3_bare_tellingen_for_versjonen_oeker[ekte-demo]`).
+  - M4, `avslutt()` i stedet for `lukket()` ved tasten: 1 feilet
+    (`test_m4_lukk_og_esc_skriver_lukket[Esc]`).
+  - M5, Min liste uten `slettet=` (TH4 i gjennomgangen 13.12): 4 feilet
+    (`test_i_min_liste`, demo og ekte, begge adressene).
+  - M5, panelet uten `,panel` (`slettet_i_panelet`): 2 feilet
+    (`test_i_panelet`, demo og ekte).
+  Alle mutantene fanges, så vilkåret i svaret 13.12 kl. 19:59 er oppfylt.
+  Worktreen er tatt bort.
+- 23:56, `6f7dec16`: `test_ak33_raden_i_ettertid_paa_en_linje_ved_1366`
+  besto i demoen og den ekte versjonen, så tekst F står på én linje ved
+  1366 px, og D brukes ikke. `test_steg_18_den_lille_ringen_tar_bare_maaned_samlet`
+  besto i 6 av 6.
+
 ### Eldre tester som ble endret
 
 - `09fcead5`: `test_notatkortet_8_37b.py` (knappene og «Slett linja»),
