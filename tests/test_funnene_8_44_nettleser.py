@@ -56,7 +56,14 @@ ferdig({topp: hode ? hode.getBoundingClientRect().top : null, y: scrollY,
 def _rull_til(anker: str) -> str:
     """Skriptet som ruller til ankeret, som nettleseren gjør med en adresse
     som ender på #anker, og så måler."""
-    return f"document.getElementById('{anker}').scrollIntoView(); await vent(100);" + PERIODEHODET
+    # Gjennomgangen 13.12 (TH11): vent til rullingen står stille i tre bilder
+    # på rad, i stedet for 100 ms.
+    return (
+        f"document.getElementById('{anker}').scrollIntoView();"
+        " for (let y = null, like = 0, n = 0; like < 3 && n < 100; n++) {"
+        " await new Promise((r) => requestAnimationFrame(r));"
+        " like = window.scrollY === y ? like + 1 : 0; y = window.scrollY; }"
+    ) + PERIODEHODET
 
 
 @pytest.mark.parametrize("bredde", [390, 1280, 1920])

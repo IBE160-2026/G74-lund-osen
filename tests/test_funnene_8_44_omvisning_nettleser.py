@@ -76,10 +76,30 @@ const linjer = (el) => {
   }
   return topper.length;
 };
+// Gjennomgangen 13.12 (TH11): vent til boksen står og boksen, ringene og
+// rullingen er de samme tre målinger på rad, i stedet for en fast tid. Høyst
+// to sekunder, så et steg uten boks feiler som før.
+const rolig = async (maks = 2000) => {
+  const bilde = () => JSON.stringify([
+    window.scrollY,
+    ...Array.from(document.querySelectorAll(".omvisning, .omvisning-ring")).map(R),
+  ]);
+  await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  const slutt = performance.now() + maks;
+  let forrige = null;
+  let like = 0;
+  while (performance.now() < slutt) {
+    const naa = document.querySelector(".omvisning") ? bilde() : null;
+    like = naa !== null && naa === forrige ? like + 1 : 0;
+    if (like >= 3) return;
+    forrige = naa;
+    await vent(20);
+  }
+};
 const visPaaNytt = async (i, adresse) => {
   sessionStorage.setItem("ose-omvisning", JSON.stringify({i, retning: 1, adresse}));
   window.dispatchEvent(new PageTransitionEvent("pageshow", {persisted: true}));
-  await vent(150);
+  await rolig();
 };
 """
 
@@ -227,7 +247,7 @@ STEGENE = r"""
 const ut = [];
 for (const i of INDEKSENE) {
   // Det første steget er åpnet fra start (_foer).
-  if (i === INDEKSENE[0]) await vent(300);
+  if (i === INDEKSENE[0]) await rolig();
   else await visPaaNytt(i, ADRESSEN);
   const boks = document.querySelector(".omvisning");
   if (!boks) { ut.push({i, feil: "ingen boks"}); continue; }
@@ -267,6 +287,10 @@ for (const i of INDEKSENE) {
 ferdig({ut});
 """
 
+# Gjennomgangen 13.12 (TH11): nøkkelen er versjonen, siden og bredden, og
+# basen er den samme malen i alle testene her (demomal og ektemal), så et treff
+# er det samme som en ny måling. En test som endrer basen, kan ikke bruke
+# _maal.
 _MAALT: dict = {}
 
 
