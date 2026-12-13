@@ -2640,10 +2640,10 @@ def slett_linje(symbol: str):
     # Gjennomgangen 13.12, H1: en aksje som er tatt ut, har verken «Legg til»
     # eller «Slett linja», og en sletting fra en gammel side avvises, fordi
     # «Angre» ikke kan sette linja tilbake (sett_inn_linje krever a.ut IS NULL).
+    # Gjennomgangen 14.12 (BL6): med 400, som en id som ikke er et tall, og
+    # ikke stille tilbake til kortet.
     if post.ut is not None:
-        return redirect(
-            _tilbake_til_notatene(post.aksje.symbol, request.form.get("vis"), kort=post.aksje.symbol), code=303
-        )
+        abort(400)
     try:
         linja = SqliteNotatlager(g.tilkobling).slett_linje(post.aksje.symbol, int(linje_id))
     except BASEFEIL as feil:
