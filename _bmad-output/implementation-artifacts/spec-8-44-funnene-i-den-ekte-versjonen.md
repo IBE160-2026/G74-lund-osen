@@ -2,7 +2,7 @@
 title: 'Story 8.44: Funnene i den ekte versjonen 11.12'
 type: 'feature'
 created: '2026-12-11'
-updated: 2026-12-13T13:00
+updated: 2026-12-13T13:22
 status: 'draft'
 route: 'dispatch'
 baseline_commit: '749c8778'
@@ -2245,3 +2245,9 @@ Linjene er på grenen etter fletten av én dag i bildet (`d6c2ecbe`).
 - **De lave:** bygges som foreslått, hver med en test som feiler først.
 
 Gir noe av dette en ny tekst gruppen ikke har sett ordrett, flettes ikke 8.44 i natt, og teksten legges fram kl. 07. Ikke bygget ennå.
+
+*Svar 13.12 kl. 13:25 (gruppen, rådet anbefalte det), ført av vinduet:* de to setningene fra AK17 og AK18 i `docs/hjelp.md` er godkjent ordrett:
+- linje 178: «Den første viser 6 måneder fram til siste børsdag. Dagen grafen viser, er en strek med datoen i en svart lapp øverst.»
+- linje 182: «Styrken står for hver dag som i tabellen på oversikten: 3 av 3 i pillen med gul ring, fra terskelen, 2 av 3, i en hvit pille, og under terskelen, 1 og 0 av 3, som tekst.»
+
+**Avvik (godtatt 13.12 kl. 13:25):** AK17 og AK18 står i én commit (`129d0525` på `story-8-44-en-dag`), ikke to som regel 8 sier. Agenten stoppet før den delte dem, og endringene i de samme testfilene lot seg ikke dele.
