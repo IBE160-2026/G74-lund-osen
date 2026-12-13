@@ -5662,6 +5662,25 @@ Som **bruker som velger en aksje å følge** vil jeg se aksjene på «Følg en a
 
 ---
 
+### Story 8.45: Stjernen lar siden stå
+
+*Lagt til 2026-12-13, etter gruppens svar 13.12 kl. 11:30 og 11:40 og ønsket kl. 13:55 (rådet anbefalte det).* AK35 fra 8.44, tatt ut av 8.44 fordi testen ikke ble stabil. Spesifikasjonen står i `_bmad-output/implementation-artifacts/spec-8-45-stjernen-lar-siden-staa.md`, skrevet og bygget på grenen `story-8-45-stjernen`, fra main (`36a72fdf`).
+
+Som **bruker av oversikten og Min liste** vil jeg at siden står der den sto når jeg trykker på stjernen, så jeg ikke mister plassen i tabellen.
+
+**Oppfyller:** AK35 i 8.44 (beskjeden 11.12 kl. 21:16) · **Berører:** FR-101 · **Begrenses av:** AD-3, AD-8, regel 22, ingen migrering og ingen API-kall
+
+**Kontroll — hva testen ser etter:**
+- Raden, eller raden over når raden blir borte, står på samme sted i vinduet før og etter trykket (±1 px), og raden står i vinduet, ved 390 og 1280 px, på oversikten og i Min liste, inn og ut
+- Skriptet leser og sletter plassen med en gang det kjører, og en plass som er lagret etter at siden ble åpnet, brukes ikke
+- Med skriptet kommer svaret uten anker, og uten skriptet med `#rad-…` eller `#aksjetoppen` som før
+- Stjernetestene består 3 × 8 ganger, alle 24
+- **Ville feilet hvis:** skriptet på siden der stjernen ble trykket, tok plassen som var ment for neste side, eller testen ventet på faste tider
+
+**Avhenger av:** 8.44 (flettes først). **Én økt:** ja, én PR.
+
+---
+
 ## Epic 9: Dokumentasjon av prosessen
 
 ### Story 9.0: Fem tester sjekker det de lover
