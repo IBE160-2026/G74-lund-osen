@@ -343,7 +343,9 @@ def test_ak18_docs_hjelp():
         "Velger du forrige børsdag, er det den samme endringen som siste børsdag, og linja over tabellen sier det."
         in hjelp
     )
-    # Gruppens svar 13.12 kl. 11:30: setningen om kursgrafen er delt i to.
+    # Gruppens svar 13.12 kl. 13:25: setningen om kursgrafen er delt i to, og
+    # de to setningene er godkjent ordrett (rettet etter gjennomgangen 14.12,
+    # AKF10; her sto «13.12 kl. 11:30»).
     assert (
         "Den første viser 6 måneder fram til siste børsdag. Dagen grafen viser, er en strek med datoen i en svart "
         "lapp øverst." in hjelp
@@ -358,8 +360,9 @@ N_AV_N = re.compile(r"\b\d av \d siste børsdag", re.IGNORECASE)
 SETNINGSSLUTT = re.compile(r"(?<=[.!?:])\s+")
 
 # Unntakene, med grunnen. Testen feiler også hvis et unntak ikke lenger finnes.
-# Gruppens svar 13.12 kl. 11:30: vakta har ingen unntak, heller ikke for
-# kursgrafen.
+# Gruppens svar 12.12 kl. 22:32: vakta har ingen unntak. Setningen om
+# kursgrafen er delt i to i stedet (svaret 13.12 kl. 13:25). Rettet etter
+# gjennomgangen 14.12 (AKF10); her sto «13.12 kl. 11:30».
 UNNTAKENE: dict[str, str] = {}
 
 VAKTSIDENE = [
