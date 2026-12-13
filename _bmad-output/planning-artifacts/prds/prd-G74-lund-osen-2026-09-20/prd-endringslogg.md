@@ -2,7 +2,7 @@
 title: "Endringslogg for PRD-en"
 status: aktiv
 created: 2026-11-12
-updated: 2026-12-12T13:00
+updated: 2026-12-14T00:41
 ---
 
 # Endringslogg for PRD-en
@@ -1996,3 +1996,5 @@ Linjene fra 8.26 (FR-108) og 3.7 (§4.6, FR-608) kom inn med main 13.11 og står
 *Lagt til 2026-12-12 (story 8.43, spørsmål 13, gruppens svar 11.12 kl. 12:15; videre arbeid):* ingen måling av signalet for aksjer under 32 MNOK før innleveringen. En måling som §7.4 i `malinger.md` for de to nedre nivåene ville vise hvordan sjekkene oppfører seg der, ikke om signalet treffer. Anslaget i `spec-8-43-tre-nivaaer.md` («Hva en måling ville kreve») er 30 kall for 15 aksjer i hvert nivå, og 3–5 timer. Ingen krav er endret.
 
 *Endret 2026-12-12 (FR-415, story 8.43, gjennomgangen 12.12, L5):* ny konsekvens: nivået regnes av det uavrundede tallet, så en aksje som vises som «ca. 10,0 MNOK», kan stå i under 10 MNOK, som merket «Utenfor målingen» (spørsmål 9 i spesifikasjonen for 8.43). Kravet er ellers uendret.
+
+*Endret 2026-12-14 (FR-109, story 8.48, instruksjonen 13.12 kl. 23:47 etter brukertest 3):* omvisningen er i to deler, del 1 «Hvilke aksjer skilte seg ut – og hvorfor?» og del 2 «Slik bruker du resten av appen», med et valgsteg mellom dem og en teller for hver del. «Tilbake» og «Neste» står på samme sted i alle steg, og knappen som avslutter, har sin egen plass. Et lag over siden tar imot trykkene, og ingen tekst ber brukeren trykke. «Omvisning» øverst åpner et valg mellom del 1, del 2 og hele omvisningen, i stedet for å starte uten spørsmål. Omvisningen starter av seg selv de tre første gangene appen åpnes, ikke bare første gang, og ikke etter at del 1 er gått gjennom. To konsekvenser er endret tilsvarende.
