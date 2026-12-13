@@ -325,11 +325,20 @@ def versjon(request):
     return request.param, request.getfixturevalue("klient" if request.param == "demo" else "ekte")
 
 
+# Gjennomgangen 13.12 (TH8): sidene som ikke har steg i en versjon. Alle andre
+# skal ha steg, så en side som mister stegene sine, feiler i stedet for å
+# hoppes over. Investorsiden finnes bare i demoen (ruta svarer 404 i den ekte
+# versjonen, app.demoselskap).
+UTEN_STEG = {("ekte", "investorside")}
+
+
 def _stegene(versjon, tmp_path, side, bredde):
     navn, k = versjon
     ut = _maal(k, tmp_path, navn, side, bredde)
-    if ut is None:
-        pytest.skip(f"{side} har ingen steg i {navn}")
+    if (navn, side) in UTEN_STEG:
+        assert ut is None, f"{side} har steg i {navn}, så UTEN_STEG er feil"
+        pytest.skip(f"{side} har ingen steg i {navn} (UTEN_STEG)")
+    assert ut, f"{side} har ingen steg i {navn}"
     assert all("feil" not in s for s in ut), ut
     return ut
 
@@ -388,14 +397,15 @@ FEM_STEG = {18, 19, 20, 28, 29}
 def test_ak43_knappene_paa_samme_sted_i_alle_steg(versjon, tmp_path, bredde):
     """Ville feilet hvis «Lukk», «Tilbake» eller «Neste» sto et annet sted i
     ett steg enn i de andre, som «Lukk» i den smalere boksen i steg 18 før
-    8.44 (AK43 c). Et steg med boksen øverst (boks="oeverst") er ikke med,
-    som i test_omvisningen_8_37c_nettleser; etter AK38 har ingen steg det."""
+    8.44 (AK43 c). Gjennomgangen 13.12 (TH8): alle stegene er med, også et
+    steg med boksen øverst (etter AK38 har ingen steg det), og en side uten
+    steg feiler, utenom UTEN_STEG."""
     plassene = {"lukk": set(), "tilbake": set(), "neste": set()}
     for side in SIDENE:
-        navn, k = versjon
-        for s in _maal(k, tmp_path, navn, side, bredde) or []:
-            if s["oeverst"]:
-                continue
+        navn, _ = versjon
+        if (navn, side) in UTEN_STEG:
+            continue
+        for s in _stegene(versjon, tmp_path, side, bredde):
             for knapp, r in s["knapper"].items():
                 if r is None:
                     continue
@@ -480,9 +490,8 @@ def test_ak25_ingen_ring_krysser_noe(klient, tmp_path, side, bredde):  # noqa: F
     eller en annen ring over en tekst eller et kort (funnene 11.12 kl. 19:02
     og 19:04, AK25). Stegene er alle med anker, ringer eller kolonne, funnet
     av dataene."""
-    ut = _maal(klient, tmp_path, "demo", side, bredde)
-    if ut is None:
-        pytest.skip(f"{side} har ingen steg")
+    # Gjennomgangen 13.12 (TH8): en side uten steg feiler.
+    ut = _stegene(("demo", klient), tmp_path, side, bredde)
     feil = []
     brukt = set()
     for s in ut:
