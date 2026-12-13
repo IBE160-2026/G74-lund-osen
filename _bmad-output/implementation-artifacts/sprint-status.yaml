@@ -310,6 +310,10 @@ development_status:
   # 2026-12-12: bygget oppaa main etter 8.42 (73181944), og PR-en er aapnet som utkast. Tekstene venter paa gruppen.
   # 2026-12-12: flettet i e04ff903 (#217) etter gruppens svar kl. 16:30, laast til bd11f5c4, med CI groenn.
   8-43-tre-nivaaer: done
+  # Story 8.47 (2026-12-13, gruppens svar kl. 21:55, raadet anbefalte det): installasjonen uten hjelp.
+  # 2026-12-13: spesifikasjonen er skrevet, og storyen bygges i natt paa grenen story-8-47-installasjonen-uten-hjelp,
+  # uten pytest. Den roede kjoeringen tas naar vinduet gir beskjed, og den flettes mandag 14.12 paa dagtid.
+  8-47-installasjonen-uten-hjelp: in-progress
   epic-8-retrospective: optional
 
   epic-9: in-progress
