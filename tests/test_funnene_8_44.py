@@ -576,6 +576,68 @@ def _ta_ut(symbol: str, ut: str = "2026-10-12") -> None:
         tilkobling.close()
 
 
+def _flere_linjer(antall: int, start: int = 2) -> None:
+    """BRFE får flere linjer, én per dag fra 2026-10-<start>, så de eldste
+    står bak «Vis alle linjene (N)»."""
+    tilkobling = lagring_sqlite.aapne_base(lagring_sqlite.demo_sti() if _er_demo() else lagring_sqlite.BASE_STI)
+    try:
+        lager = lagring_sqlite.SqliteNotatlager(tilkobling)
+        for i in range(antall):
+            dag = start + i
+            lager.legg_til("BRFE", date(2026, 10, dag), f"Linje {i}.", datetime(2026, 10, dag, 23, 0).astimezone())
+    finally:
+        tilkobling.close()
+
+
+def _linja_med_laget(linje_id: int) -> tuple[str, str]:
+    """Teksten og laget for linja med id-en, fra basen."""
+    tilkobling = sqlite3.connect(lagring_sqlite.demo_sti() if _er_demo() else lagring_sqlite.BASE_STI)
+    try:
+        return tilkobling.execute("SELECT tekst, laget FROM notatlinje WHERE id = ?", (linje_id,)).fetchone()
+    finally:
+        tilkobling.close()
+
+
+class TestBL4IdenBrukesIgjen:
+    """Gjennomgangen 14.12 (BL4 og ECH1, lav, bygget som foreslått): id-en til
+    en slettet linje kan brukes igjen (0017 har ikke AUTOINCREMENT), så et
+    nytt trykk på «Slett linja» fra en gammel side skal finne linja med samme
+    id og samme laget, og den nyeste når laget mangler."""
+
+    def _slett(self, k, linje: int, laget: str | None) -> str:
+        data = {"linje": str(linje), "vis": "min-liste"}
+        if laget is not None:
+            data["laget"] = laget
+        adresse = k.post("/aksje/BRFE/notat/linje/slett", data=data).headers["Location"]
+        m = re.search(r"slettet=BRFE,[0-9-]+,([0-9a-f]{16})", adresse)
+        assert m, adresse
+        return m.group(1)
+
+    def test_et_nytt_trykk_finner_linja_med_samme_laget(self, med_notater):
+        """Ville feilet hvis det nye trykket fra siden med linja B ga
+        kvitteringen og «Angre» for linja A, som hadde samme id før, fordi
+        reserven tok den eldste med id-en."""
+        _kort, a = _linja(med_notater)
+        _tekst_a, laget_a = _linja_med_laget(a)
+        noekkel_a = self._slett(med_notater, a, laget_a)
+        _flere_linjer(1)
+        _kort, b = _linja(med_notater)
+        assert b == a, "id-en ble ikke brukt igjen, så testen prøver ikke funnet"
+        _tekst_b, laget_b = _linja_med_laget(b)
+        noekkel_b = self._slett(med_notater, b, laget_b)
+        assert noekkel_b != noekkel_a
+        assert self._slett(med_notater, b, laget_b) == noekkel_b
+        assert self._slett(med_notater, a, laget_a) == noekkel_a
+        assert self._slett(med_notater, b, None) == noekkel_b
+
+    def test_skjemaet_har_laget(self, med_notater):
+        """Ville feilet uten laget i skjemaet «Slett linja»."""
+        _kort, a = _linja(med_notater)
+        _tekst, laget = _linja_med_laget(a)
+        skjema = re.search(r'<form class="slett-linje".*?</form>', side(med_notater, "/aksje/BRFE"), re.S).group()
+        assert f'<input type="hidden" name="laget" value="{html.escape(laget)}">' in skjema, skjema
+
+
 class TestH1AksjenErTattUt:
     """Gjennomgangen 13.12, H1 (BL1 og ECH3), gruppens svar kl. 13:02: «Slett
     linja» skjules der «Legg til» er skjult, altså for en aksje som er tatt
