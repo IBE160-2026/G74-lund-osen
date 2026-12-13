@@ -626,6 +626,28 @@ class TestH1AksjenErTattUt:
         assert "er slettet." not in synlig(kort)
         assert 'class="angre-linje"' not in kort
 
+    def _angre_felt(self, k) -> dict:
+        """Feltene i skjemaet «Angre» etter «Slett linja» for linja i BRFE."""
+        _kort, linje = _linja(k)
+        adresse = k.post("/aksje/BRFE/notat/linje/slett", data={"linje": str(linje), "vis": "min-liste"}).headers[
+            "Location"
+        ]
+        angre = re.search(r'<form class="angre-linje".*?</form>', side(k, adresse), re.S).group()
+        return dict(re.findall(r'<input type="hidden" name="(\w+)" value="([^"]*)">', angre))
+
+    def test_to_trykk_paa_angre_som_feiler(self, med_notater):
+        """Gjennomgangen 14.12 (ECH3): ville feilet hvis det andre trykket på
+        «Angre» (dobbeltklikk) ga en side uten melding, som før, fordi
+        nøkkelen var tatt ut av minnet ved det første."""
+        felt = self._angre_felt(med_notater)
+        _ta_ut("BRFE")
+        med_notater.post("/aksje/BRFE/notat/linje/angre", data=felt)
+        andre = med_notater.post("/aksje/BRFE/notat/linje/angre", data=felt)
+        assert andre.status_code == 303 and "slettet=" in andre.headers["Location"], andre.headers["Location"]
+        s = side(med_notater, andre.headers["Location"])
+        start = s.index('id="notatkort-BRFE"')
+        assert "Linja kunne ikke settes tilbake." in synlig(s[start : s.index('class="notatknapper"', start)])
+
     def test_meldingen_ikke_av_adressen_alene(self, med_notater):
         """Ville feilet hvis adressen alene, uten en «Angre» som feilet, ga
         meldingen (som GT6 og BL9). Et vern: består også før rettingen, som
