@@ -813,3 +813,36 @@ def test_m4_knappen_omvisning_teller_ikke(klient, tmp_path):  # noqa: F811
         mappe.mkdir()
         r = _kjoer(html, mappe, BREDDE, HOEYDE, skriptet, _foer("/", vist=vist))
         assert r == {"foer": False, "boks": True, "etter": vist}, (vist, r)
+
+
+# --- Gjennomgangen 13.12, ECH6: Tilbake midt i omvisningen åpner den ikke ------
+
+
+def _steg_paa_aksjesiden(klient) -> tuple[str, int]:  # noqa: F811
+    oversikten = klient.get("/").data.decode("utf-8")
+    aksjen = dataene(oversikten)["aksjen"]
+    i = next(j for j, s in enumerate(dataene(oversikten)["steg"]) if s["side"] == "aksje")
+    return aksjen, i
+
+
+def test_ech6_tilbake_til_oversikten_midt_i_omvisningen(klient, tmp_path):  # noqa: F811
+    """Gjennomgangen 13.12 (ECH6, lav): ville feilet hvis omvisningen, som var
+    i gang på aksjesiden, startet på nytt fra steg 1 og brukte opp en gang
+    når brukeren gikk tilbake til oversikten, som før."""
+    aksjen, i = _steg_paa_aksjesiden(klient)
+    html = klient.get("/").data.decode("utf-8")
+    tilstand = json.dumps({"i": i, "retning": 1, "adresse": aksjen})
+    foer = _foer(
+        "/", vist="1", aksjen=aksjen, ekstra=f"sessionStorage.setItem('ose-omvisning', {json.dumps(tilstand)});"
+    )
+    skriptet = """
+      await vent(80);
+      const foerst = Boolean(document.querySelector(".omvisning"));
+      // Tilbake en gang til, som en side fra hurtigbufferen.
+      window.dispatchEvent(new PageTransitionEvent("pageshow", {persisted: true}));
+      await vent(80);
+      ferdig({foerst, siden: Boolean(document.querySelector(".omvisning")),
+              vist: localStorage.getItem("ose-omvisning-demo")});
+    """
+    r = _kjoer(html, tmp_path, BREDDE, HOEYDE, skriptet, foer)
+    assert r == {"foerst": False, "siden": False, "vist": "1"}, r
