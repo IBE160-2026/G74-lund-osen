@@ -497,3 +497,120 @@ class TestSidene:
     def test_linja_ikke_paa_siden_for_en_aksje(self, sidene):
         sidene.fyll()
         assert ALT_FULGT not in sidene.side("/folg?kode=BWLPG")
+
+
+# --- AK7: treff fra starten først -------------------------------------------
+
+
+def _foelgbare():
+    from ferdige_lister import Foelgbar
+
+    return [
+        Foelgbar("VIKF", "Vikvåg Forbruk ASA", "Kraft", 90e6, date(2026, 9, 22), False),
+        Foelgbar("NOB", "Norsk Bank ASA", "Kraft", 80e6, date(2026, 9, 22), False),
+        Foelgbar("BWLPG", "BW LPG Ltd", "Kraft", 50e6, date(2026, 9, 22), False),
+        Foelgbar("BAKKA", "Bakkafrost", "Kraft", 40e6, date(2026, 9, 22), False),
+        Foelgbar("ANNEN", "Annen ASA", "Kraft", 30e6, date(2026, 9, 22), False),
+    ]
+
+
+class TestSoeket:
+    @pytest.mark.parametrize(
+        "sortering, ventet",
+        [
+            ("omsatt", ["BWLPG", "BAKKA", "VIKF", "NOB"]),
+            ("navn", ["BAKKA", "BWLPG", "NOB", "VIKF"]),
+        ],
+    )
+    def test_filtrer_gir_treff_fra_starten_foerst(self, sortering, ventet):
+        """AK7: ville feilet hvis «b» ga Vikvåg Forbruk foran aksjer der
+        tickeren eller navnet begynner med b, eller hvis rekkefølgen innen
+        hver gruppe ikke var sorteringen."""
+        from ferdige_lister import filtrer, sorter
+
+        rader = sorter(_foelgbare(), sortering)
+        for tekst in ("b", "B", " b "):
+            assert [a.kode for a in filtrer(rader, tekst, [], "")] == ventet, tekst
+
+    def test_uten_soek_er_rekkefoelgen_som_foer(self):
+        from ferdige_lister import filtrer, sorter
+
+        rader = sorter(_foelgbare(), "omsatt")
+        assert filtrer(rader, "", [], "") == rader
+
+    def test_tickeren_eller_navnet_begynner_med_teksten(self):
+        """AK7: ville feilet hvis bare tickeren eller bare navnet ble sjekket.
+        TEL begynner med «te» i tickeren, Telenor i navnet, og Otello har det
+        bare inne i begge."""
+        from ferdige_lister import Foelgbar, filtrer, sorter
+
+        dag = date(2026, 9, 22)
+        rader = sorter(
+            [
+                Foelgbar("OTE", "Otello ASA", "Kraft", None, None, False),
+                Foelgbar("HTE", "Telenor ASA", "Kraft", None, None, False),
+                Foelgbar("TEL", "Hafslund Tele ASA", "Kraft", 1e6, dag, False),
+            ],
+            "navn",
+        )
+        assert [a.kode for a in filtrer(rader, "te", [], "")] == ["TEL", "HTE", "OTE"]
+
+    def test_siden_uten_skript(self, sidene):
+        """AK7: ville feilet hvis siden uten skript viste treffene i
+        sorteringen alene."""
+        sidene.fyll()
+        side = sidene.side("/folg?q=b&sorter=navn")
+        lista = side.split('<tbody id="foelgbare">', 1)[1].split("</tbody>", 1)[0]
+        import re
+
+        synlige = [
+            kode.upper()
+            for kode, resten in re.findall(r'<tr class="foelgbar" data-kode="([^"]+)"([^>]*)>', lista)
+            if " hidden" not in resten
+        ]
+        assert synlige == ["BAKKA", "BWLPG", "NYB", "VIKF"]
+
+    @pytest.mark.skipif(__import__("shutil").which("node") is None, reason="trenger node")
+    def test_skriptet_gir_samme_rekkefoelge(self, sidene):
+        """AK7: ville feilet hvis hjelp.js mens man skriver ga en annen
+        rekkefølge enn serveren."""
+        import html
+        import re
+        import shutil
+        import subprocess
+        from pathlib import Path
+
+        skriptet = Path(__file__).resolve().parents[1] / "src" / "static" / "hjelp.js"
+        sidene.fyll()
+        for sortering in ("omsatt", "navn", "bransje"):
+            side = sidene.side(f"/folg?q=b&sorter={sortering}")
+            lista = side.split('<tbody id="foelgbare">', 1)[1].split("</tbody>", 1)[0]
+            rader = [
+                {k: html.unescape(v) for k, v in re.findall(r'data-([a-z]+)="([^"]*)"', rad)}
+                for rad in re.findall(r'<tr class="foelgbar"([^>]*)>', lista)
+            ]
+            server = [
+                kode
+                for kode, resten in re.findall(r'<tr class="foelgbar" data-kode="([^"]+)"([^>]*)>', lista)
+                if " hidden" not in resten
+            ]
+            uttrykk = (
+                f"{json.dumps(rader)}.filter((r) => o.FOLGLISTA.passer(r, 'b', [], ''))"
+                f".sort((a, b) => o.FOLGLISTA.foran(a, b, 'b') || o.FOLGLISTA.sammenlign(a, b, {json.dumps(sortering)}))"
+                ".map((r) => r.kode)"
+            )
+            kode = f"const o = require({json.dumps(str(skriptet))}); console.log(JSON.stringify({uttrykk}));"
+            svar = subprocess.run([shutil.which("node"), "-e", kode], capture_output=True, text=True, timeout=60)
+            assert svar.returncode == 0, svar.stderr
+            assert json.loads(svar.stdout) == server, sortering
+
+    def test_skriptet_bruker_ordenen_mens_man_skriver(self):
+        """Ville feilet hvis oppdater() i hjelp.js sorterte uten treffene fra
+        starten først."""
+        from pathlib import Path
+
+        kilde = (Path(__file__).resolve().parents[1] / "src" / "static" / "hjelp.js").read_text(encoding="utf-8")
+        assert (
+            "rader.sort((a, b) => FOLGLISTA.foran(a.dataset, b.dataset, felt.value) || "
+            "FOLGLISTA.sammenlign(a.dataset, b.dataset, sortering));"
+        ) in kilde
