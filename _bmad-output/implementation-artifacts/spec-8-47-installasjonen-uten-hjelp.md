@@ -2,7 +2,7 @@
 title: 'Story 8.47: Installasjonen uten hjelp'
 type: 'feature'
 created: '2026-12-13'
-updated: '2026-12-14T00:30'
+updated: '2026-12-14T00:55'
 status: 'in-progress'
 route: 'dispatch'
 baseline_commit: '9edb24a9'
@@ -440,6 +440,9 @@ spørre om tillatelse. Trykk Ja for å fortsette.» (den siste vises ikke, se
 | ‹hva›, for lite plass | – | «Det er ikke nok ledig plass til Ollama og Gemma: de trenger om lag ‹n› GB på ‹disk›, og der er ‹m› GB ledig.» med ett desimal og komma, for eksempel «15,3 GB på C:» |
 | README-en, KI-teksten (svaret kl. 00:28, ordrett fra gruppen) | – | «Gemma hentes automatisk på Windows. På Mac virker appen uten KI-tekst, eller med en egen nøkkel til en KI-tjeneste (se API-nøkler).» |
 | ‹hva›, en uventet feil | «KI-valget stoppet: ‹feilen›» | «KI-installasjonen stoppet: ‹feilen›» |
+| ‹hva›, zip-fila uten ollama.exe (ny under byggingen) | – | «Ollama kunne ikke pakkes ut (ollama.exe var ikke i zip-fila). Sjekk at det er plass på disken.» |
+| ‹grunnen› når Gemma-hentingen slutter uten «success» (ny under byggingen) | – | «Gemma ble ikke hentet (hentingen sluttet før den var ferdig). Sjekk at maskinen er koblet til nettet, og at det er plass på disken.» |
+| `snarvei.ps1`, snarveien feiler (ny under byggingen) | – | «Snarveien kunne ikke lages: ‹feilen› Appen kjører som før.» |
 | ‹hva›, bare testene | – | «Ollama er ikke installert (OSE_START_UTEN_INSTALLASJON=1).» og «Gemma er ikke hentet (OSE_START_UTEN_INSTALLASJON=1).» |
 | `ki-modell.ps1`, valg 2 og 3 | «Hvilken tjeneste? …», «Nøkkelen fra ‹tjeneste› limes inn …», «Valget er lagret i .env …», «Ingen KI-tekst nå. Vinduet spør ikke igjen. …» og de andre linjene i valg 2 og 3 | tatt bort |
 | `snarvei.ps1` | «Nettleseren åpner appen når du har svart.», «Lage snarveien «‹navn›» på skrivebordet? …», «Skal den starte denne kopien (‹mappe›) i stedet? …», «Ingen svar på 30 sekunder …» og linjene etter et nei | ingen spørsmål. «Snarveien «‹navn›» ligger på skrivebordet.» og «Snarveien «‹navn›» starter nå denne kopien.» står som før |
@@ -454,8 +457,8 @@ Tekstene i README-en, `docs/installasjon.md` og `docs/hjelp.md` står under
 ### Spørsmål
 
 Forslagene bygges i natt etter den stående regelen for lave (08.12 kl. 21:43).
-Spørsmål 1, 4, 5 og 6 er på middels, fordi de følger av svarene kl. 00:12 og
-00:13 og avviker fra ordene der, og står åpne til gruppen har svart (regel 25).
+Spørsmål 1, 4, 5, 6 og 10 er på middels, fordi de følger av svarene kl. 00:12
+og 00:13 og avviker fra ordene der, og står åpne til gruppen har svart (regel 25).
 
 1. **Nøkkelen fra EODHD** (middels). Den ekte versjonen trenger brukerens egen
    nøkkel, fordi vilkårene ikke lar oss dele vår (README, «API-nøkler»).
@@ -494,6 +497,14 @@ Spørsmål 1, 4, 5 og 6 er på middels, fordi de følger av svarene kl. 00:12 og
    i minnet i 5 minutter etter siste bruk (FAQ-en). *Forslag:* som bygget.
 9. **Kveldshentingen** (lav, bare fakta). `start/kveldshenting.ps1` bruker
    Ollama i Docker og er ikke endret.
+10. **Linja fra waitress** (middels, funnet under byggingen). Webserveren
+    skriver selv `Serving on http://{}:{}` med adressen den lytter på
+    (`waitress/__init__.py`, `server.print_listen("Serving on http://{}:{}")`),
+    altså `127.0.0.1:8000`, i vinduet når appen starter. Det er ikke vinduets
+    egen tekst, og den er ikke endret. Svaret kl. 00:12 vil ikke vise
+    127.0.0.1. *Forslag:* la linja stå, eller skjule den ved å sende
+    utskriften fra waitress til en loggfil; det siste skjuler også feil fra
+    webserveren. Ikke bygget.
 
 ## Sjekklista for gruppens prøve mandag 14.12
 
@@ -585,4 +596,221 @@ svarene i `docs/brukertest.md` etterpå.
 
 ## Det som ble gjort
 
-Fylles inn etter byggingen.
+Commitene på grenen `story-8-47-installasjonen-uten-hjelp`, fra `9edb24a9`:
+
+- `315fd930`, `c6e822b3`, `a8cf345a`, `dabbbe6c`, `80eacb54`: spesifikasjonen,
+  epics og sprint-status, og Rettet-linja i brukertesten.
+- `6bfa9e85` **Story 8.47: testene som feiler først.** Den nye
+  `tests/test_installasjonen_uten_hjelp_8_47.py`, og de gamle testene for
+  spørsmålene rettet i `test_ikonet_og_snarveien_3_6.py`,
+  `test_snarveien_foer_nettleseren_3_7.py` (testene for spørsmålene er
+  flyttet), `test_dobbeltklikk.py`, `test_docker.py`, `test_readme.py` og
+  `test_vis_meg_rundt_8_26.py`. **Denne commiten trenger en rød kjøring.**
+- `eb1136d1` **Story 8.47: installasjonen uten hjelp.** `start/start.ps1`,
+  `start/start.sh`, `start/snarvei.ps1` og `start/ki-modell.ps1` skrevet om,
+  `start/frist.ps1` slettet, README-en, `docs/installasjon.md` og
+  `docs/hjelp.md` i samme commit (regel 19), og et eget steg for 8.47 i CI
+  på Windows. Denne commiten skal gi den grønne kjøringen.
+
+Avtrykket av pila «Slik virker dobbeltklikket» i `tests/test_docker.py` er
+regnet ut med et skript mot teksten i `eb1136d1`, ikke med pytest, og står
+allerede i testcommiten. Pytest er ikke kjørt (instruksjonen: vinduet sier
+fra). Ingenting er installert, og startskriptene er ikke kjørt for ekte.
+Skriptene i PowerShell er lest av PowerShells parser uten feil, og
+`start.sh` med `bash -n`.
+
+### Dokumentene, ordrett, før og etter
+
+Fra `git diff 6bfa9e85 eb1136d1`. README-en sier ikke hvor mye plass
+Ollama og Gemma tar, fordi tallet skal måles mandag (svaret kl. 00:28);
+`docs/installasjon.md` sier hva grensen bygger på, og at tallene er
+Ollamas egne. Flettes ikke 8.47, står ingenting av dette på main.
+
+#### `README.md`
+
+Før:
+
+> **Den ekte versjonen:** last ned ZIP-fila fra GitHub (Code → Download ZIP), pakk den ut og dobbeltklikk «Start den ekte versjonen» der ([den ekte versjonen](#den-ekte-versjonen)). Den starter bare i en kopi fra ZIP-fila, ikke i en klon, og viser ekte kurser. Første gang trenger den en gratis nøkkel fra EODHD. Lag en gratis konto hos EODHD, kopier nøkkelen derfra og lim den inn når vinduet spør. KI-teksten skrives av Gemma, en gratis språkmodell som vinduet på Windows tilbyr å hente til maskinen første gang. Den trenger mye minne, og er prøvd med 15,7 GB. Du kan også bruke en egen nøkkel til en KI-tjeneste. Uten modell virker appen, men uten KI-tekst. Demoen har ferdige KI-tekster og trenger ingen modell.
+
+Etter:
+
+> **Den ekte versjonen:** last ned ZIP-fila fra GitHub (Code → Download ZIP), pakk den ut og dobbeltklikk «Start den ekte versjonen» der ([den ekte versjonen](#den-ekte-versjonen)). Den starter bare i en kopi fra ZIP-fila, ikke i en klon, og viser ekte kurser. Første gang trenger den en gratis nøkkel fra EODHD. Lag en gratis konto hos EODHD, kopier nøkkelen derfra og lim den inn når vinduet spør. KI-teksten skrives av Gemma, en gratis språkmodell som vinduet på Windows henter til maskinen første gang. Den trenger mye minne, og er prøvd med 15,7 GB. Du kan også bruke en egen nøkkel til en KI-tjeneste. Uten modell virker appen, men uten KI-tekst. Demoen har ferdige KI-tekster og trenger ingen modell.
+
+Før:
+
+> **Snarvei:** på Windows spør vinduet første gang om det skal lage en snarvei på skrivebordet, «OSE Signal (demo)» for demoen og «OSE Signal» for den ekte. Begge kan ligge på samme maskin.
+
+Etter:
+
+> **Snarvei:** på Windows lager vinduet første gang en snarvei på skrivebordet, «OSE Signal (demo)» for demoen og «OSE Signal» for den ekte. Begge kan ligge på samme maskin.
+
+Før:
+
+> | KI-tekst | Ferdige tekster for siste dag, også «Børsdagen kort fortalt», laget én gang med Gemma | På: Gemma på maskinen, som vinduet i Windows tilbyr å hente første gang, eller en egen nøkkel til en KI-tjeneste. Uten modell lages ingen tekst, og siden sier hvordan den slås på |
+
+Etter:
+
+> | KI-tekst | Ferdige tekster for siste dag, også «Børsdagen kort fortalt», laget én gang med Gemma | På: Gemma på maskinen, som vinduet i Windows henter første gang, eller en egen nøkkel til en KI-tjeneste. Uten modell lages ingen tekst, og siden sier hvordan den slås på |
+
+Før:
+
+> 4. **Svar `j`** og trykk Enter hvis vinduet spør om uv. Nettleseren åpner appen når den er klar, første gang etter noen minutter.
+
+Etter:
+
+> 4. **Vent.** Mangler uv, installerer vinduet den selv. Nettleseren åpner appen når den er klar, første gang etter noen minutter.
+
+Før:
+
+> **Første gang** kan Windows og Mac stoppe fila, fordi den er lastet ned fra nettet. Slik går du videre: [Windows](docs/hjelp.md#windows-advarer-mot-fila) og [Mac](docs/hjelp.md#mac-sier-at-fila-ikke-kan-åpnes). På Windows spør vinduet også om det skal lage snarveien «OSE Signal» med ikonet på skrivebordet, eller «OSE Signal (demo)» for demoen, før nettleseren åpner appen. Første gang starter omvisningen av seg selv på oversikten, og «Omvisning» øverst starter den igjen.
+
+Etter:
+
+> **Første gang** kan Windows og Mac stoppe fila, fordi den er lastet ned fra nettet. Slik går du videre: [Windows](docs/hjelp.md#windows-advarer-mot-fila) og [Mac](docs/hjelp.md#mac-sier-at-fila-ikke-kan-åpnes). På Windows lager vinduet også snarveien «OSE Signal» med ikonet på skrivebordet, eller «OSE Signal (demo)» for demoen, før nettleseren åpner appen. Første gang starter omvisningen av seg selv på oversikten, og «Omvisning» øverst starter den igjen.
+
+Før:
+
+> <a name="den-ekte-versjonen"></a>**Ekte kurser:** last ned ZIP-fila fra GitHub (Code → Download ZIP), pakk den ut og dobbeltklikk «Start den ekte versjonen» der, i stedet for «Start demoen». Den spør etter en gratis nøkkel fra EODHD første gang, og starter bare i en kopi fra ZIP-fila, ikke i en klon. Første gang tilbyr den også å hente Gemma, en gratis språkmodell som skriver KI-teksten på maskinen (prøvd med 15,7 GB minne), eller å bruke din egen API-nøkkel. Feiler «Hent Gemma», prøv en gang til. Appen virker også uten KI-tekst. Docker, uv, Linux, hjelp når du står fast og mer for den som vil: [Installasjonen](docs/installasjon.md).
+
+Etter:
+
+> <a name="den-ekte-versjonen"></a>**Ekte kurser:** last ned ZIP-fila fra GitHub (Code → Download ZIP), pakk den ut og dobbeltklikk «Start den ekte versjonen» der, i stedet for «Start demoen». Den spør etter en gratis nøkkel fra EODHD første gang, og starter bare i en kopi fra ZIP-fila, ikke i en klon. Gemma hentes automatisk på Windows. På Mac virker appen uten KI-tekst, eller med en egen nøkkel til en KI-tjeneste (se [API-nøkler](#api-noekler)). Gemma er en gratis språkmodell som skriver KI-teksten på maskinen (prøvd med 15,7 GB minne). Mangler det plass, eller feiler hentingen, starter appen uten KI-tekst, og neste start prøver igjen. Docker, uv, Linux, hjelp når du står fast og mer for den som vil: [Installasjonen](docs/installasjon.md).
+
+
+#### `docs/installasjon.md`
+
+- `updated` satt fra `date`: `2026-12-14T00:52`.
+
+Før:
+
+> - Mangler [uv](https://docs.astral.sh/uv/), spør vinduet om det skal installeres. Skriv `j` og trykk Enter. Det er den offisielle installasjonen fra astral.sh, og den legger uv i brukermappa di.
+
+Etter:
+
+> - Vinduet spør ikke om noe, utenom nøkkelen i den ekte versjonen første gang. Mangler [uv](https://docs.astral.sh/uv/), installerer vinduet den med den offisielle installasjonen fra astral.sh, i brukermappa di.
+
+Før:
+
+> - Den ekte versjonen spør første gang, etter nøkkelen, om KI-teksten: hente Gemma, en gratis språkmodell som kjører på maskinen, bruke din egen API-nøkkel, eller ikke nå. Se [den lokale modellen](#ki-teksten).
+>
+> - På Windows spør vinduet første gang om det skal lage snarveien «OSE Signal» på skrivebordet, eller «OSE Signal (demo)» for demoen, med ikonet under. Spørsmålet kommer før nettleseren åpnes. Skriv `j` og trykk Enter for ja, eller bare Enter for nei. Vinduet venter høyst 30 sekunder; uten svar lages ingen snarvei, og spørsmålet kommer igjen neste gang. Ikonet er de tre søylene fra logoen, med den høyeste i oransje. Et nei huskes, og finnes snarveien, spørres det ikke igjen. Starter snarveien en annen kopi av appen, sier vinduet hvilken mappe den peker på, og spør én gang om den skal starte denne kopien i stedet. Snarveien starter appen som dobbeltklikket. Vil du bli spurt på nytt, sletter du fila i `data` som begynner med `snarvei-nei`.
+>
+> - Nettleseren åpner http://127.0.0.1:8000 når appen svarer og spørsmålet om snarveien er besvart.
+
+Etter:
+
+> - Den ekte versjonen på Windows henter første gang, etter nøkkelen, Ollama og Gemma, en gratis språkmodell som kjører på maskinen, i bakgrunnen og uten vinduer. Se [den lokale modellen](#ki-teksten).
+>
+> - På Windows lager vinduet første gang snarveien «OSE Signal» på skrivebordet, eller «OSE Signal (demo)» for demoen, med ikonet under, før nettleseren åpnes. Ikonet er de tre søylene fra logoen, med den høyeste i oransje. Finnes snarveien, skjer ingenting. Starter snarveien en annen kopi av appen, starter den denne kopien etterpå, og vinduet sier det. Sa du nei til snarveien før, lages den ikke: sletter du fila i `data` som begynner med `snarvei-nei`, lages den neste gang. Snarveien starter appen som dobbeltklikket.
+>
+> - Nettleseren åpner appen når den svarer, på http://ose-signal.localhost:8000 på Windows og http://127.0.0.1:8000 på Mac. Begge adressene virker. Etterpå står lenken «Trykk her for å åpne OSE Signal» i vinduet. I det gamle konsollvinduet i Windows, der ingen tekst kan trykkes på, står adressen i stedet.
+
+Før:
+
+> Den ekte versjonen spør etter nøkkelen fra EODHD første gang, og vinduet viser tre steg. 1. Lag en gratis konto: registreringssiden https://eodhd.com/register åpnes. Har du en konto hos EODHD fra før, logger du inn. 2. Kopier «API token» under «Dashboard», med kopiknappen til høyre. 3. Lim den inn i vinduet med Ctrl+V eller et høyreklikk på Windows, og med Cmd+V på Mac, og trykk Enter. På Windows vises den som stjerner, og på Mac vises den ikke. Den lagres bare i `.env` i mappa. Var den feil, sletter du det som står etter `EODHD_API_KEY=` i `.env`, så spør vinduet på nytt. Så hentes kursene før appen starter. Er alt hentet, brukes ingen kall.
+
+Etter:
+
+> Den ekte versjonen spør etter nøkkelen fra EODHD første gang, med én linje, og registreringssiden https://eodhd.com/register åpnes. Har du ingen konto, lager du en gratis. Har du en konto hos EODHD fra før, logger du inn. Nøkkelen står som «API token» under «Dashboard», med kopiknappen til høyre. Lim den inn i vinduet med Ctrl+V eller et høyreklikk på Windows, og med Cmd+V på Mac, og trykk Enter. På Windows vises den som stjerner, og på Mac vises den ikke. Den lagres bare i `.env` i mappa. Var den feil, sletter du det som står etter `EODHD_API_KEY=` i `.env`, så spør vinduet på nytt. Så hentes kursene før appen starter. Er alt hentet, brukes ingen kall.
+
+Før:
+
+> **Den lokale modellen uten Docker.** Første gang den ekte versjonen startes med dobbeltklikk på Windows, spør vinduet om KI-teksten, etter nøkkelen og før første henting, når Ollama ikke svarer med modellen:
+
+Etter:
+
+> **Den lokale modellen uten Docker.** Første gang den ekte versjonen startes med dobbeltklikk på Windows, henter vinduet Ollama og Gemma, etter nøkkelen og før første henting, når Ollama ikke svarer med modellen. Vinduet spør ikke, og det trengs ikke administratorrettigheter:
+
+Før:
+
+> - **1, hent Gemma:** Ollama installeres med `winget`, eller siden der den lastes ned, åpnes når `winget` mangler, og så hentes modellen, noen GB, med framdriften i vinduet.
+>
+> - **2, egen API-nøkkel:** se under.
+>
+> - **3, ikke nå, eller bare Enter:** huskes i `data\ki-nei-ekte`. Slett fila for å bli spurt igjen. Et annet svar huskes ikke.
+
+Etter:
+
+> - **Plassen** sjekkes først. Ollama og Gemma trenger om lag 15,3 GB når Ollama mangler, og 9,5 GB når den finnes: 9,5 GB for Gemma, som er den største utgaven Ollama oppgir for `gemma4:e4b`, 4 GB for Ollama og 1,8 GB for zip-fila mens den pakkes ut. Tallene er Ollamas egne, ikke målt. Mangler plassen, hentes ingenting.
+>
+> - **Ollama** hentes som zip-fila fra Ollamas utgivelse på GitHub, `ollama-windows-amd64.zip`, og pakkes ut i `%LOCALAPPDATA%\OSE Signal\Ollama`. Installasjonsprogrammet brukes ikke, fordi det åpner Ollama i et eget vindu og legger den i Oppstart. Har du Ollama fra før, brukes den. `ollama serve` startes i bakgrunnen, uten vindu.
+>
+> - **Gemma** hentes av Ollama, med framdriften i vinduet.
+
+Før:
+
+> Vinduet venter høyst 30 sekunder på svaret, og uten svar er det «ikke nå» bare denne gangen. Feiler noe, for eksempel uten nett, sier vinduet hva som skjedde, og appen starter uten KI-tekst. Når modellen er klar, eller din egen nøkkel er lagret, skriver vinduet `data\ki-modell-klar`, og siden sier at språkmodellen er klar til teksten kommer. Hentingen skriver fila når modellen har gitt tekst, også når modellen er hentet for hånd eller på Mac, og sletter den når modellen eller nøkkelen ikke virker. Da viser siden lenken igjen. Sa du nei, eller vil du gjøre det selv, er det to kommandoer i et terminalvindu på Windows: først `winget install --id Ollama.Ollama --exact --source winget`, og så `ollama pull gemma4:e4b`. På Mac installeres Ollama fra https://ollama.com/download, og modellen hentes med den samme `ollama pull`. Ollama starter når du logger inn. Med uv når hentingen den på http://127.0.0.1:11434. Gemma kjører også uten grafikkort, men tregere (`malinger.md` §19).
+
+Etter:
+
+> Står en del stille i 20 minutter, eller feiler noe, for eksempel uten nett, sier vinduet hva som skjedde i én linje, og appen starter uten KI-tekst. Ingenting huskes, så neste start prøver igjen. Et «ikke nå» fra før, i `data\ki-nei-ekte`, gjelder fortsatt: slett fila, så hentes Gemma neste gang. Når modellen er klar, skriver vinduet `data\ki-modell-klar`, og siden sier at språkmodellen er klar til teksten kommer. Hentingen skriver fila når modellen har gitt tekst, også når modellen er hentet for hånd eller på Mac, og sletter den når modellen eller nøkkelen ikke virker. Da viser siden lenken igjen. Ollama fra vinduet kjører til du logger av, også når appen er stoppet, og fjernes ved å slette mappa `%LOCALAPPDATA%\OSE Signal`. Vil du gjøre det selv, er det to kommandoer i et terminalvindu på Windows: først `winget install --id Ollama.Ollama --exact --source winget`, og så `ollama pull gemma4:e4b`. På Mac installeres Ollama fra https://ollama.com/download, og modellen hentes med den samme `ollama pull`. Ollama starter når du logger inn. Med uv når hentingen den på http://127.0.0.1:11434. Gemma kjører også uten grafikkort, men tregere (`malinger.md` §19).
+
+Før:
+
+> **På Mac** spør ikke vinduet om KI-teksten. Der installeres Ollama og hentes modellen for hånd, som over, eller du bruker en egen API-nøkkel, se «Egen nøkkel til Gemini, Anthropic eller OpenAI» under.
+
+Etter:
+
+> **På Mac** henter ikke vinduet Gemma. Der installeres Ollama og hentes modellen for hånd, som over, eller du bruker en egen API-nøkkel, se «Egen nøkkel til Gemini, Anthropic eller OpenAI» under.
+
+Før:
+
+> Startskriptet kan nå spørre: første gang den ekte versjonen startes med dobbeltklikk på Windows, er svar 2 i spørsmålet om KI-teksten egen API-nøkkel. Vinduet spør hvilken tjeneste, og så etter nøkkelen, som vises som stjerner. `OSE_KI_TJENESTE` og nøkkelen til den tjenesten skrives i `.env`, og ingenting annet der endres. En API-nøkkel er ikke det samme som et abonnement på ChatGPT eller Claude. Nøkkelen prøves ikke før første henting, og er den feil, sier hentingen det. Valget endres senere i `.env`: rett `OSE_KI_TJENESTE` og nøkkelen, eller sett `OSE_KI_TJENESTE=lokal` for den lokale modellen. Hentingen hver kveld med Oppgaveplanlegging velger selv: lokal når Ollama i Docker svarer, ellers av.
+
+Etter:
+
+> Startskriptet spør ikke om en egen nøkkel: sett den i `.env` som over. Med en annen tjeneste enn `lokal` i `.env` henter ikke vinduet Gemma. En API-nøkkel er ikke det samme som et abonnement på ChatGPT eller Claude. Nøkkelen prøves ikke før første henting, og er den feil, sier hentingen det. Valget endres senere i `.env`: rett `OSE_KI_TJENESTE` og nøkkelen, eller sett `OSE_KI_TJENESTE=lokal` for den lokale modellen. Hentingen hver kveld med Oppgaveplanlegging velger selv: lokal når Ollama i Docker svarer, ellers av.
+
+
+#### `docs/hjelp.md`
+
+- `updated` satt fra `date`: `2026-12-14T00:52`.
+
+Før:
+
+> ### Vinduet spør om snarveien, og nettleseren åpnes ikke.
+
+Etter:
+
+> ### Nettleseren åpnes ikke.
+
+Før:
+
+> Første gang på Windows spør vinduet om det skal lage snarveien på skrivebordet, og nettleseren åpner appen når du har svart, også etter et nei. Skriv `j` og trykk Enter for ja, eller bare Enter for nei. Svarer du ikke på 30 sekunder, lages ingen snarvei, nettleseren åpnes, og spørsmålet kommer igjen neste gang.
+
+Etter:
+
+> Vinduet åpner appen i nettleseren når den svarer, første gang etter noen minutter. Før det lager det snarveien på skrivebordet i Windows, uten å spørre. Etterpå står «Trykk her for å åpne OSE Signal» i vinduet, og den åpner appen igjen. I det gamle konsollvinduet i Windows står adressen i stedet: skriv ose-signal.localhost:8000 i adressefeltet. 127.0.0.1:8000 virker også, og den adressen bruker Mac.
+
+Før:
+
+> ### Vinduet sier at et annet program svarer på 127.0.0.1:8000.
+
+Etter:
+
+> ### Vinduet sier at et annet program svarer allerede på porten.
+
+Før:
+
+> ### Vinduet spør om KI-teksten første gang.
+
+Etter:
+
+> ### KI-teksten kommer ikke etter første start.
+
+Før:
+
+> Den ekte versjonen spør første gang, etter nøkkelen, hvem som skal skrive KI-teksten: 1 henter Gemma, en gratis språkmodell som kjører på maskinen, og installerer Ollama først; 2 bruker din egen API-nøkkel til Gemini, Anthropic eller OpenAI, og da sendes tallene teksten bygger på, til tjenesten, og det kan koste der; 3 er ikke nå, og vinduet spør ikke igjen. Feiler «Hent Gemma», prøv en gang til. Appen virker også uten KI-tekst. Svarer du ikke på 30 sekunder, spør vinduet igjen neste gang. Mer står under «Den lokale modellen for KI-teksten» i [installasjonen](installasjon.md#ki-teksten).
+
+Etter:
+
+> Den ekte versjonen på Windows henter Ollama og Gemma første gang, etter nøkkelen, uten å spørre, og vinduet viser hvor langt den har kommet. Er det ikke nok ledig plass, står en del stille i 20 minutter, eller feiler noe, sier vinduet hva som skjedde i én linje, og appen starter uten KI-tekst. Neste start prøver igjen. Appen virker også uten KI-tekst. På Mac henter ikke vinduet Gemma: bruk en egen nøkkel til en KI-tjeneste, eller hent modellen for hånd. Mer står under «Den lokale modellen for KI-teksten» i [installasjonen](installasjon.md#ki-teksten).
+
+Før:
+
+> Vinduet har hentet Gemma, funnet modellen i Ollama eller lagret din egen nøkkel, eller hentingen har fått KI-tekst fra modellen, og det står i `data\ki-modell-klar`. KI-teksten lages bare for inneværende børsdag, av en henting etter kl. 22. Gjelder siden en eldre børsdag, står det at teksten lages fra neste henting, ikke for denne dagen. Står `OSE_KI_TJENESTE=av` i `.env`, står lenken «Slik slår du den på» i stedet. Får hentingen ikke laget tekst fordi modellen eller nøkkelen ikke virker, sletter den fila, og lenken kommer tilbake.
+
+Etter:
+
+> Vinduet har hentet Gemma eller funnet modellen i Ollama, eller hentingen har fått KI-tekst fra modellen, og det står i `data\ki-modell-klar`. KI-teksten lages bare for inneværende børsdag, av en henting etter kl. 22. Gjelder siden en eldre børsdag, står det at teksten lages fra neste henting, ikke for denne dagen. Står `OSE_KI_TJENESTE=av` i `.env`, står lenken «Slik slår du den på» i stedet. Får hentingen ikke laget tekst fordi modellen eller nøkkelen ikke virker, sletter den fila, og lenken kommer tilbake.
+
