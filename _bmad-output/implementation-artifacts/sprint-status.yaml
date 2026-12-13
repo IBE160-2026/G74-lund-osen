@@ -313,6 +313,8 @@ development_status:
   # Story 8.47 (2026-12-13, gruppens svar kl. 21:55, raadet anbefalte det): installasjonen uten hjelp.
   # 2026-12-13: spesifikasjonen er skrevet, og storyen bygges i natt paa grenen story-8-47-installasjonen-uten-hjelp,
   # uten pytest. Den roede kjoeringen tas naar vinduet gir beskjed, og den flettes mandag 14.12 paa dagtid.
+  # 2026-12-14: tatt opp igjen etter gruppens svar kl. 00:12 (svarene kl. 22:38 og 22:45 er trukket tilbake), med
+  # tilleggene kl. 00:12, 00:13 og 00:28. Flettes bare hvis gruppen har tatt proeven foer kl. 18 mandag og sagt ja.
   8-47-installasjonen-uten-hjelp: in-progress
   epic-8-retrospective: optional
 
