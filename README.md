@@ -107,14 +107,14 @@ Versjon 1 leveres 15.12.2026: 8 punkter ferdig og 8 ekstra ferdig.
 <details>
 <summary>Ekstra, ferdig</summary>
 
-- Målingen av omsetning for aksjene som ikke var målt
+- Målingen av omsetning for aksjene som ikke var målt, og tre nivåer for omsetning på «Følg en aksje»
 - Egne notater på aksjesiden, og alle notatene i et panel fra knappen øverst
 - Ikonet i fanen og snarveien i Windows, også for demoen, med spørsmålet før nettleseren og tilbudet om Gemma første gang
 - Faste bransjer, «Følg en aksje» med hele lista og «Din egen liste: kom i gang» i tre steg
 - «Omvisning», som går gjennom oversikten og de andre sidene, og starter av seg selv første gang
 - Bak «Oppdatert» øverst: når nye kurser tidligst kan hentes, i den ekte versjonen
 - «De 15 mest omsatte» på hele børsen som ferdig liste, ved siden av bransjelistene
-- «Din egen liste: kom i gang» som tavla, og styrken for én dag likt overalt
+- «Din egen liste: kom i gang» som tavla, styrken for én dag likt overalt, og sidene på smal skjerm
 
 </details>
 
@@ -125,7 +125,7 @@ Versjon 1 leveres 15.12.2026: 8 punkter ferdig og 8 ekstra ferdig.
 
 </details>
 
-Det som står under «Ekstra», er ikke lovet i briefen og kommer bare med hvis det er ferdig og testet før README-prøven, senest én uke før innleveringen.
+Det som står under «Ekstra», er ikke lovet i briefen. Det er ferdig og testet før README-prøven, og etter prøven kommer bare rettinger av det prøven finner. [PRD-en](_bmad-output/planning-artifacts/prds/prd-G74-lund-osen-2026-09-20/prd.md#kjerne-ekstra-og-senere) skiller det briefen lover, fra det som er ekstra.
 
 «Ferdig» betyr flettet til main. Rundt appen er dette også ferdig: brukertesten med én person, README-en med demoen først og installasjonen med bilder i en egen fil, ruff i CI og i testene, den oppdaterte kvalitetssikringen og et ryddigere repo uten kopien av BMAD-skillene. Hentingen fyller hull i kursserien neste gang den henter. Fra 29.10 går hentingen av seg selv hver kveld på en PC i gruppen, og etterpå måler den omsetningen for andre aksjer på Oslo Børs med kallene som er igjen av dagen. Det som bygges etter demoen, skal vises i begge versjonene. Demoen sier selv at en endring i lista ikke tas i bruk der. Børsmeldinger er ikke med i v1, fordi Euronext ikke ga tillatelse til automatisert henting (plan B). Detaljene står i [sprintstatusen](_bmad-output/implementation-artifacts/sprint-status.yaml) og i [planen](_bmad-output/planning-artifacts/epics.md).
 

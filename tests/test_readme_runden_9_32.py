@@ -46,7 +46,10 @@ PUNKTENE = {
         "c7357866a6057491",
     ),
     "Ekstra, ferdig": (
-        "b29c779d729d2a3d",
+        # Gruppens svar 12.12 kl. 12:40 (rådet anbefalte det): lista er oppdatert med det
+        # som er ferdig utover briefen siden. Punktet om målingen har de tre nivåene for
+        # omsetning på «Følg en aksje». Var b29c779d729d2a3d.
+        "37672a89d5f18b78",
         # Story 8.37a: punktet om notatene, uten «med tenkte kjøp og salg», som er tatt bort.
         "baf431fbd402bab2",
         "1bf2d13a3d5aa223",
@@ -55,7 +58,9 @@ PUNKTENE = {
         "1c9dff523b3f0487",
         "2d1cdeaf4ff58c38",
         "bd4cc416254b86f2",
-        "97e97de9cac42df2",
+        # Gruppens svar 12.12 kl. 12:40: med sidene på smal skjerm, som briefen
+        # holder utenfor v1 («mobiltilpasning»). Var 97e97de9cac42df2.
+        "8f7ee23c94066532",
     ),
     "Neste i v1": ("60060e88574a6ed7",),
 }
@@ -227,6 +232,15 @@ def test_avsnittene_under_knappene_staar_synlige_med_lenkene():
     assert "<details>" not in etter
     regelen, resten = etter.split("\n\n")
     assert regelen.startswith("Det som står under «Ekstra», er ikke lovet i briefen")
+    # Gruppens svar 12.12 kl. 12:40: lenken til PRD-en, der §2 skiller det briefen lover,
+    # fra det ekstra. Ville feilet hvis lenken manglet, eller PRD-en ikke lenger sa det.
+    prd = "_bmad-output/planning-artifacts/prds/prd-G74-lund-osen-2026-09-20/prd.md"
+    assert f"[PRD-en]({prd}#kjerne-ekstra-og-senere)" in regelen
+    prd_teksten = (ROT / prd).read_text(encoding="utf-8")
+    assert "\n### Kjerne, ekstra og senere\n" in prd_teksten
+    assert "**Kjerne** er det briefen v8 lover" in prd_teksten
+    assert "**Ekstra** er det som er bygget utover briefen." in prd_teksten
+    assert "senest én uke før innleveringen" not in regelen
     assert resten.startswith("«Ferdig» betyr flettet til main. Rundt appen er dette også ferdig: ")
     for del_ in (
         "Hentingen fyller hull i kursserien neste gang den henter.",

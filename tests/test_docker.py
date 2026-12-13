@@ -3410,9 +3410,16 @@ def _detaljer(tekst: str) -> dict[str, str]:
 # Story 8.25 (gruppens svar 11.11 kl. 16:26): lista «Ekstra, hvis tiden
 # rekker» står borte, så setningen sier «Ekstra» igjen, som før 3.6. Ville
 # feilet hvis setningen fortsatt viste til en liste som ikke står.
+# Gruppens svar 12.12 kl. 12:40 og kl. 12:55 (README linje 128): «senest én uke før
+# innleveringen» sprikte med planen fram til 15.12, der det ekstra ble flettet til
+# 13.12 og koden låses etter README-prøven (svaret 11.12 kl. 19:45). Setningen sier
+# det, og lenker til PRD-en, som skiller kjerne og ekstra (§2). Var «… og kommer bare
+# med hvis det er ferdig og testet før README-prøven, senest én uke før innleveringen.»
 REGELEN_FOR_EKSTRA = (
-    "Det som står under «Ekstra», er ikke lovet i briefen og kommer bare med hvis det er ferdig og testet "
-    "før README-prøven, senest én uke før innleveringen."
+    "Det som står under «Ekstra», er ikke lovet i briefen. Det er ferdig og testet før README-prøven, og "
+    "etter prøven kommer bare rettinger av det prøven finner. [PRD-en]("
+    "_bmad-output/planning-artifacts/prds/prd-G74-lund-osen-2026-09-20/prd.md#kjerne-ekstra-og-senere) "
+    "skiller det briefen lover, fra det som er ekstra."
 )
 
 
@@ -4298,10 +4305,14 @@ class TestReadmeForNybegynnere:
         tekst = README.read_text(encoding="utf-8")
         assert "\n## Status\n" in tekst
         status = tekst.split("\n## Status\n", 1)[1].split("\n## ", 1)[0]
-        assert not re.search(r"\(\s*\d{1,2}[AB]?\.\d", status), status
-        assert not re.search(r"\b\d{1,2}[AB]?\.\d{1,2}[a-z]\b", status), status
-        assert not re.search(r"\b\d{1,2}-\d{1,2}[a-z]?\b", status), status
-        assert not re.search(r"\b[Ss]tor(y|ies|yen)\b|PR #\d", status), status
+        # Gruppens svar 12.12 kl. 12:40: «Status» lenker til PRD-en, og mappa
+        # prd-G74-lund-osen-2026-09-20 er ikke et storynummer. Bare teksten leseren
+        # ser, sjekkes, uten adressene bak lenkene.
+        lesbar = re.sub(r"\]\([^)]*\)", "]", status)
+        assert not re.search(r"\(\s*\d{1,2}[AB]?\.\d", lesbar), lesbar
+        assert not re.search(r"\b\d{1,2}[AB]?\.\d{1,2}[a-z]\b", lesbar), lesbar
+        assert not re.search(r"\b\d{1,2}-\d{1,2}[a-z]?\b", lesbar), lesbar
+        assert not re.search(r"\b[Ss]tor(y|ies|yen)\b|PR #\d", lesbar), lesbar
         assert "```" not in status and "~~~" not in status and "`" not in status
         assert not re.search(r"docker[ -]compose|uv run", status, re.IGNORECASE)
         # Story 3.3g: «Status» begynner med at prosjektet er under utvikling.
