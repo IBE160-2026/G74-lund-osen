@@ -1063,8 +1063,9 @@ class TestFotnotenEtterStartdagen:
 # Story 8.20b (U98): én tekst for en dag og en periode, som skissen.
 # Story 8.42 (O19, gruppens svar 10.12 kl. 20:05): «Trykk», som ordlista.
 FORKLARINGEN = (
+    # Story 8.44 (T1, AK16): rammen viser signalet den dagen du ser på.
     "Hver rute er en aksje, samlet etter bransje. Fargen viser endringen i perioden du velger, og rammen viser "
-    "signalet siste børsdag. Trykk på en rute for å se aksjen. Bildet viser hva som skjedde, ikke hva du bør "
+    "signalet den dagen du ser på. Trykk på en rute for å se aksjen. Bildet viser hva som skjedde, ikke hva du bør "
     "kjøpe eller selge."
 )
 
@@ -1393,11 +1394,11 @@ class TestFargetrinnene:
             r"<span>([^<]+)</span>", re.search(r'<span class="grenser".*?</span></span>', kortet, re.S).group(0)
         )
         assert grenser == ["-2\u00a0%", "-0,5\u00a0%", "+0,5\u00a0%", "+2\u00a0%"]
-        # Gjennomgangen (BH15): gul ramme gjelder siste børsdag, også en annen dag.
         # Story 8.23 (A4): forklaringen sier også hva ringen og den tykke rammen er.
-        assert (
-            "Den tykke rammen rundt ruta er mørk ved 2 av 3 på siste børsdag og gul ved 3 av 3 på siste børsdag, "
-            "også en annen dag." in re.sub(r"<[^>]+>", "", kortet)
+        # Story 8.44 (T2, AK16): rammen gjelder dagen du ser på. Før 8.44 sa
+        # den siste børsdag, også en annen dag (gjennomgangen, BH15).
+        assert "Den tykke rammen rundt ruta er mørk ved 2 av 3 og gul ved 3 av 3 den dagen du ser på." in re.sub(
+            r"<[^>]+>", "", kortet
         )
         # Gjennomgangen (VG5): vinduet for volumet kommer fra Parametre.
         # Story 8.42 (O21, gruppens svar 10.12 kl. 20:05): «det vanlige», som ordlista.

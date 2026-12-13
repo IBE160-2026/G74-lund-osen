@@ -231,3 +231,51 @@ class TestAK15Dagraden:
         s = side(versjon, f"/min-liste?periode=velg&dag={DAGEN}")
         for rad in re.findall(r'<tr class="sammenligning">.*?</tr>', s, re.S):
             assert 'class="pille' not in rad and 'class="utslag' not in rad
+
+
+# --- AK16: tekstene sier dagen ------------------------------------------------
+
+T1 = "Fargen viser endringen i perioden du velger, og rammen viser signalet den dagen du ser på."
+T2 = (
+    "Den tykke rammen rundt ruta er mørk ved 2 av 3 og gul ved 3 av 3 den dagen du ser på. Ringen rundt "
+    "styrken i ruta viser det samme, som i tabellen på oversikten. Tabellen under viser de samme aksjene med "
+    "gul strek."
+)
+T2_PERIODE = T2.replace("den dagen du ser på.", "den siste dagen i perioden.")
+T3 = "Rammene og streken i tabellen viser signalet den dagen."
+T5 = "Gul strek og halvfet skrift viser aksjene som skilte seg ut den dagen."
+
+
+class TestAK16Tekstene:
+    def test_boersometer(self, versjon):
+        """Ville feilet med «… signalet siste børsdag.» og «Gul ramme betyr
+        3 av 3 på siste børsdag, 09.10.», som før (T1–T3)."""
+        siste = tekst(side(versjon, "/boersometer"))
+        assert T1 in siste and T2 in siste and T3 not in siste
+        dagen = tekst(side(versjon, f"/boersometer?dag={DAGEN}"))
+        assert T1 in dagen and T2 in dagen and T3 in dagen
+        assert "Gul ramme betyr" not in dagen
+        assert T2_PERIODE in tekst(side(versjon, "/boersometer?periode=1-uke"))
+
+    def test_oversikten(self, versjon):
+        """Ville feilet med «En gul strek og «3 av 3 siste børsdag» …», som
+        før (T5)."""
+        s = tekst(side(versjon, f"/?periode=velg&dag={DAGEN}"))
+        assert (
+            f"Tabellen viser torsdag 08.10: sluttkursen, endringen den dagen og signalet som er lagret for dagen. {T5}"
+            in s
+        )
+
+    def test_hjelpetekstene(self):
+        """Ville feilet med «siste børsdag» i ramme_gul, ramme_moerk, soeylene
+        og perioden_boersometeret, som før (T7–T10). Etter gruppens svar 13.12
+        kl. 11:30 sier T7 og T8 «den dagen», og setningen om rammen er tatt ut
+        av perioden_boersometeret i stedet for T9."""
+        from hjelpetekster import hjelpetekster
+
+        h = hjelpetekster()
+        assert h["ramme_gul"].tekst.endswith("⟦3 av 3⟧ den dagen: gul ramme")
+        assert h["ramme_moerk"].tekst.endswith("⟦2 av 3⟧ den dagen: mørk ramme")
+        assert "Et gult bransjesymbol er ⟦3 av 3⟧ den dagen." in h["soeylene"].tekst
+        assert h["perioden_boersometeret"].tekst.endswith("Ved en periode er rutene like store.")
+        assert "Rammen" not in h["perioden_boersometeret"].tekst
