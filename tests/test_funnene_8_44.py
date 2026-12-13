@@ -468,6 +468,43 @@ class TestH2ToSlettingerIPanelet:
         assert not [v for v in verdiene if "slettet=" in v or "lagret=" in v], verdiene
 
 
+class TestM1EnAnnenAksjeIPanelet:
+    """Gjennomgangen 13.12, M1 (ECH2), gruppens svar kl. 13:02: sletter man
+    en linje for en annen aksje i panelet, står kvitteringen og «Angre» i
+    kortet for den aksjen i panelet."""
+
+    def test_kvitteringen_i_kortet_i_panelet(self, med_notater):
+        """Ville feilet hvis kontrollen mot aksjen siden viser (GT6) tok bort
+        kvitteringen i panelet, som før: på aksjesiden for KVST ga en
+        sletting i kortet for BRFE verken kvittering eller «Angre»."""
+        _kort, linje = _linja(med_notater)
+        foer = _linjene(med_notater)
+        svar = med_notater.post("/aksje/BRFE/notat/linje/slett", data={"linje": str(linje), "tilbake": "/aksje/KVST"})
+        adresse = svar.headers["Location"]
+        assert adresse.startswith("/aksje/KVST?") and adresse.endswith("#notatpanel-kort-BRFE"), adresse
+        s = side(med_notater, adresse)
+        mal = _panelmalen(s)
+        start = mal.index('data-notatkort="BRFE"')
+        kort = mal[start : mal.index('class="notatknapper"', start)]
+        assert "Linja fra torsdag 01.10, «Eksempel: kursen falt mer …», er slettet." in synlig(kort)
+        angre = re.search(r'<form class="angre-linje".*?</form>', kort, re.S).group()
+        # Kvitteringen står bare i panelet, ikke i delen nederst på siden.
+        assert synlig(s).count("er slettet.") == 1
+        felt = dict(re.findall(r'<input type="hidden" name="(\w+)" value="([^"]*)">', angre))
+        felt = {n: html.unescape(v) for n, v in felt.items()}
+        med_notater.post("/aksje/BRFE/notat/linje/angre", data=felt)
+        assert _linjene(med_notater) == foer
+
+    def test_ikke_paa_aksjesiden_for_en_annen_aksje(self, med_notater):
+        """GT6 gjelder fortsatt utenfor panelet: adressen for kortet til BRFE
+        på aksjesiden for KVST gir ingen kvittering der."""
+        _kort, linje = _linja(med_notater)
+        adresse = med_notater.post("/aksje/BRFE/notat/linje/slett", data={"linje": str(linje)}).headers["Location"]
+        verdien = adresse.split("slettet=", 1)[1].split("#", 1)[0]
+        s = side(med_notater, f"/aksje/KVST?slettet={verdien}")
+        assert "er slettet." not in synlig(s)
+
+
 def _ta_ut(symbol: str, ut: str = "2026-10-12") -> None:
     """Aksjen er tatt ut av lista (aksje.ut), som etter et bytte."""
     tilkobling = lagring_sqlite.aapne_base(lagring_sqlite.demo_sti() if _er_demo() else lagring_sqlite.BASE_STI)
