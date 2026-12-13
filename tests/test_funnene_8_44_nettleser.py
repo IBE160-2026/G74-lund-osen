@@ -131,7 +131,10 @@ sessionStorage.setItem('test-foer', JSON.stringify({topp: tr.getBoundingClientRe
 // Skjemaet sendes ikke herfra: hendelsen går, og neste side er svaret.
 skjema.addEventListener('submit', (e) => e.preventDefault());
 skjema.dispatchEvent(new Event('submit', {bubbles: true, cancelable: true}));
-location.href = 'neste.html#%(anker)s';
+// AK35 (vinduet 13.12 kl. 01:2x): skriptet legger plass=lagret i skjemaet.
+const plass = skjema.querySelector('input[name="plass"]');
+sessionStorage.setItem('test-plass', plass ? plass.value : '');
+location.href = 'neste.html%(hash)s';
 """
 
 ETTER = r"""
@@ -143,6 +146,7 @@ const tr = finn('rad-%(symbol)s');
 const r = tr ? {raden: true, topp: tr.getBoundingClientRect().top, foer: foer.topp}
              : {raden: false, topp: finn(foer.over).getBoundingClientRect().top, foer: foer.overTopp};
 r.i_vinduet = r.topp >= 0 && r.topp < innerHeight;
+r.plass = sessionStorage.getItem('test-plass');
 ferdig(r);
 """
 
@@ -160,11 +164,15 @@ def test_stjernen_lar_siden_staa(klient, tmp_path, bredde, adresse, symbol):  # 
     foer = klient.get(adresse).get_data(as_text=True)
     # BRFE er merket i demoen og tas ut; HVDO er ikke merket og tas inn.
     til = "fjern" if symbol == "BRFE" else "merk"
-    svar = klient.post("/min-liste/merk", data={"symbol": symbol, "til": til, "tilbake": adresse})
+    # Skjemaet sendes med plass=lagret, som skriptet legger i det (r["plass"]),
+    # og svaret har da ikke ankeret (vinduet 13.12 kl. 01:2x).
+    data = {"symbol": symbol, "til": til, "tilbake": adresse, "plass": "lagret"}
+    svar = klient.post("/min-liste/merk", data=data)
     assert svar.status_code == 303
     sti, _, anker = svar.headers["Location"].partition("#")
     etter = klient.get(sti).get_data(as_text=True)
-    ledd = {"symbol": symbol, "anker": anker}
+    ledd = {"symbol": symbol, "hash": f"#{anker}" if anker else ""}
     r = _kjoer(foer, tmp_path, bredde, STJERNEN % ledd, neste=(etter, ETTER % ledd))
+    assert r["plass"] == "lagret", (adresse, symbol, bredde, r)
     assert abs(r["topp"] - r["foer"]) <= 1, (adresse, symbol, bredde, r)
     assert r["i_vinduet"], (adresse, symbol, bredde, r)
