@@ -1,0 +1,161 @@
+"""Story 8.45: stjernen lar siden stå (AK35 fra 8.44).
+
+Svaret etter stjernen med og uten plass=lagret, og nettlesertestene, prøvd i
+Edge eller Chrome uten hode med fremgangsmåten i test_hjelpefeltet.py: ingen
+server og ingenting fra nettet (AD-8). Sidene er fra demoen i en testbase i
+tmp_path (regel 22).
+
+Nettlesertestene måler neste side i testskriptets lytter på «load», etter
+skriftene og etter at skriptet har rettet plassen, og igjen 400 ms etter.
+Målingen venter ikke på en fast tid først. requestAnimationFrame to ganger
+holder ikke her: med --virtual-time-budget kom det andre skjermbildet
+sjelden (målt 13.12 kl. 14:05–14:09, se spesifikasjonen 8.45).
+"""
+
+from pathlib import Path
+
+import pytest
+
+from test_hjelpefeltet import _kjoer
+from test_omvisningen_8_37c import _klient, demomal, klient  # noqa: F401
+
+ROT = Path(__file__).resolve().parent.parent
+
+
+def _merk(klient, symbol: str, til: str, tilbake: str, **ekstra) -> str:  # noqa: F811
+    svar = klient.post("/min-liste/merk", data={"symbol": symbol, "til": til, "tilbake": tilbake, **ekstra})
+    assert svar.status_code == 303
+    return svar.headers["Location"]
+
+
+# --- AK3: svaret uten anker når skriptet har lagret plassen ---------------------
+
+
+def test_uten_ankeret_naar_plassen_er_lagret(klient):  # noqa: F811
+    """Ville feilet hvis svaret hadde ankeret også når skriptet har lagret
+    plassen, både når raden står og når den blir borte."""
+    inn = _merk(klient, "HVDO", "merk", "/", plass="lagret")
+    assert "#" not in inn, inn
+    ut = _merk(klient, "BRFE", "fjern", "/min-liste", plass="lagret")
+    assert "#" not in ut, ut
+
+
+def test_med_ankeret_uten_skriptet(klient):  # noqa: F811
+    """Ville feilet hvis stjernen uten skriptet mistet ankeret: til raden, og
+    til «Aksjene» når raden blir borte, som før."""
+    assert _merk(klient, "HVDO", "merk", "/").endswith("#rad-HVDO")
+    assert _merk(klient, "BRFE", "fjern", "/min-liste").endswith("#aksjetoppen")
+    # En annen verdi enn «lagret» gir ankeret som før.
+    assert _merk(klient, "HVDO", "fjern", "/", plass="nei").endswith("#rad-HVDO")
+
+
+# --- AK2 og AK4: skriptet -------------------------------------------------------
+
+
+def test_skriptet_leser_plassen_med_en_gang_og_venter_ikke():
+    """Ville feilet hvis skriptet for stjernen leste plassen først i et
+    skjermbilde etter «load», brukte en plass lagret etter at siden ble
+    åpnet, eller rettet plassen etter faste ventetider (50–500 ms)."""
+    js = (ROT / "src" / "static" / "hjelp.js").read_text(encoding="utf-8")
+    blokk = js[js.index('const NOEKKEL = "ose-stjernen";') :]
+    assert "performance.timeOrigin" in blokk
+    assert "setTimeout" not in blokk and "requestAnimationFrame" not in blokk
+    assert "document.fonts" in blokk and '"load"' in blokk
+    assert 'name = "plass"' in blokk and '"lagret"' in blokk
+
+
+# --- AK1, AK5 og AK6: stjernen lar siden stå -----------------------------------
+
+# Den første siden: raden rulles til midten, plassen måles, og skjemaet
+# sendes. Skjemaet sendes ikke herfra: hendelsen går, og neste side er svaret.
+SEND = r"""
+const skjema = document.getElementById('rad-%(symbol)s');
+const tr = skjema.closest('tr');
+tr.scrollIntoView({block: 'center'});
+const alle = Array.from(document.querySelectorAll('tr [id^="rad-"]')).map((el) => el.closest('tr'));
+// Raden over, eller raden under når raden er øverst (BRFE i demoen).
+const over = alle[alle.indexOf(tr) - 1] || alle[alle.indexOf(tr) + 1];
+sessionStorage.setItem('test-foer', JSON.stringify({topp: tr.getBoundingClientRect().top,
+  over: over.querySelector('[id^="rad-"]').id, overTopp: over.getBoundingClientRect().top}));
+skjema.addEventListener('submit', (e) => e.preventDefault());
+skjema.dispatchEvent(new Event('submit', {bubbles: true, cancelable: true}));
+// AK3: skriptet legger plass=lagret i skjemaet.
+const plass = skjema.querySelector('input[name="plass"]');
+sessionStorage.setItem('test-plass', plass ? plass.value : '');
+location.href = 'neste.html%(hash)s';
+"""
+
+# AK5: står i <head> før hjelp.js, så skjemaet sendes ved «load» før
+# skriptets egen lytter på «load» har gått, og før skriftene er lastet.
+STRAKS = "<script>addEventListener('load', () => {" + SEND + "});</script>"
+
+# Neste side måles i testskriptets lytter på «load», etter at skriftene er
+# lastet. Skriptet for stjernen retter plassen når det kjører, når skriftene
+# er lastet og ved «load», og lytterne dets går før testskriptets. Plassen
+# måles også 400 ms etter, som i 8.44, så et hopp etterpå blir fanget.
+ETTER = r"""
+const foer = JSON.parse(sessionStorage.getItem('test-foer'));
+const finn = (id) => { const el = document.getElementById(id); const tr = el && el.closest('tr');
+                      return tr && tr.getClientRects().length ? tr : null; };
+const maal = () => {
+  const tr = finn('rad-%(symbol)s');
+  const r = tr ? {raden: true, topp: tr.getBoundingClientRect().top, foer: foer.topp}
+               : {raden: false, topp: finn(foer.over).getBoundingClientRect().top, foer: foer.overTopp};
+  r.i_vinduet = r.topp >= 0 && r.topp < innerHeight;
+  r.y = scrollY;
+  return r;
+};
+const r = maal();
+await vent(400);
+r.senere = maal();
+r.plass = sessionStorage.getItem('test-plass');
+ferdig(r);
+"""
+
+ADRESSENE = [("/", "HVDO"), ("/", "BRFE"), ("/min-liste?vis=alle", "HVDO"), ("/min-liste", "BRFE")]
+
+
+def _trykk(klient, tmp_path, bredde: int, adresse: str, symbol: str, straks: bool) -> dict:  # noqa: F811
+    foer = klient.get(adresse).get_data(as_text=True)
+    # BRFE er merket i demoen og tas ut; HVDO er ikke merket og tas inn.
+    til = "fjern" if symbol == "BRFE" else "merk"
+    # Skjemaet sendes med plass=lagret, som skriptet legger i det (r["plass"]).
+    data = {"symbol": symbol, "til": til, "tilbake": adresse, "plass": "lagret"}
+    svar = klient.post("/min-liste/merk", data=data)
+    assert svar.status_code == 303
+    sti, _, anker = svar.headers["Location"].partition("#")
+    etter = klient.get(sti).get_data(as_text=True)
+    ledd = {"symbol": symbol, "hash": f"#{anker}" if anker else ""}
+    if straks:
+        return _kjoer(foer, tmp_path, bredde, "", foer=STRAKS % ledd, neste=(etter, ETTER % ledd))
+    return _kjoer(foer, tmp_path, bredde, SEND % ledd, neste=(etter, ETTER % ledd))
+
+
+def _sjekk(r: dict, *hva) -> None:
+    assert r["plass"] == "lagret", (*hva, r)
+    for maaling in (r, r["senere"]):
+        assert abs(maaling["topp"] - maaling["foer"]) <= 1, (*hva, r)
+        assert maaling["i_vinduet"], (*hva, r)
+
+
+@pytest.mark.parametrize("bredde", [390, 1280])
+@pytest.mark.parametrize("adresse, symbol", ADRESSENE)
+def test_stjernen_lar_siden_staa(klient, tmp_path, bredde, adresse, symbol):  # noqa: F811
+    """AK1 og AK6 (AK35 i 8.44): raden, eller raden over når raden blir borte
+    (BRFE ut av Min liste uten «Alle»; raden under når den er øverst), står på
+    samme sted i vinduet før og etter trykket (±1 px), og raden står i
+    vinduet, ved «load» og 400 ms etter. Ville feilet med siden ved raden
+    (#rad-…), ved #aksjetoppen eller øverst."""
+    _sjekk(_trykk(klient, tmp_path, bredde, adresse, symbol, straks=False), adresse, symbol, bredde)
+
+
+@pytest.mark.parametrize("bredde", [390, 1280])
+@pytest.mark.parametrize("adresse, symbol", ADRESSENE)
+def test_stjernen_sendt_straks_ved_load(klient, tmp_path, bredde, adresse, symbol):  # noqa: F811
+    """AK5: sendes stjerneskjemaet straks ved «load», før skriptets egen
+    lytter og før skriftene, står neste side likevel riktig. Ville feilet med
+    skriptet fra 8.44, som leste og slettet plassen i et skjermbilde etter
+    «load», så siden der stjernen ble trykket, kunne ta plassen som var ment
+    for neste side, og neste side ble rettet først etter «load» (analysen
+    13.12 kl. 11:42)."""
+    _sjekk(_trykk(klient, tmp_path, bredde, adresse, symbol, straks=True), adresse, symbol, bredde)
