@@ -1554,6 +1554,9 @@ if (typeof module === "object" && module.exports) {
           // Når siden der stjernen ble trykket, ble åpnet. Neste side ble
           // åpnet senere, målt med samme klokke.
           aapnet: performance.timeOrigin,
+          // Gjennomgangen 14.12 (BL4): appen sender tilbake til samme sti,
+          // så plassen brukes bare der.
+          sti: location.pathname,
         }),
       );
       // Med plassen lagret sender appen tilbake uten ankeret, så nettleseren
@@ -1580,6 +1583,9 @@ if (typeof module === "object" && module.exports) {
     lagret = null;
   }
   if (!lagret || Date.now() - lagret.tid > 30000) return;
+  // Gjennomgangen 14.12 (BL4, ECH3): en plass for en annen side, eller en
+  // side som er åpnet med et anker, brukes ikke. Den er slettet over.
+  if (lagret.sti !== location.pathname || location.hash) return;
   let tr = raden(lagret.id);
   let topp = lagret.topp;
   if (!tr && lagret.over) {
