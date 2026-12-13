@@ -83,7 +83,11 @@ class TestInnledningen:
         ved en periode eller en valgt dag."""
         tekster = {re.search(r'<p class="innledning">(.*?)</p>', _side(klient, a), re.S).group(1) for a in ADRESSENE}
         assert len(tekster) == 1
-        assert "Fargen viser endringen i perioden du velger, og rammen viser signalet siste børsdag." in tekster.pop()
+        # Story 8.44 (T1, AK16): «den dagen du ser på», ikke «siste børsdag».
+        assert (
+            "Fargen viser endringen i perioden du velger, og rammen viser signalet den dagen du ser på."
+            in tekster.pop()
+        )
 
 
 # --- Del F: kortet «Mål mot børsen» (spørsmål 14 b) ------------------------------

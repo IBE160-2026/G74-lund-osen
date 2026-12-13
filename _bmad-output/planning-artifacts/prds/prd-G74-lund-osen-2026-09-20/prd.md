@@ -2,7 +2,7 @@
 title: "PRD — OSE Signal"
 status: aktiv
 created: 2026-09-20
-updated: 2026-12-12T22:53
+updated: 2026-12-13T11:46
 ---
 
 # PRD — OSE Signal
@@ -423,7 +423,9 @@ Startdagen for hver periode følger én regel, lik for oversikten og kursgrafen
 (FR-201, `designregler.md` §2). Endringen over en periode regnes av kursserien,
 på den justerte sluttkursen. Signalet for en dag vises bare der vurderingen er
 lagret, fra kvelden eller regnet i ettertid og merket «i ettertid». Det regnes
-aldri på nytt når siden vises (FR-408).
+aldri på nytt når siden vises (FR-408). Med en dag valgt i datofeltet har
+raden pille, halvfet skrift og strek etter signalet den dagen, som på siste
+børsdag, og ved en periode etter den siste dagen.
 
 **Aksjer uten gyldig signal vises likevel.** Signalet krever 51 børsdager
 fordi MA50 bruker 50 av dem. En nynotert aksje, eller en serie med hull, gir
@@ -585,7 +587,7 @@ falt.
 
 - En aksje uten kurs for tabellens dag får ingen søyle, og siden sier hvilke som
   mangler. Mangler indeksen kurs, sier siden det over søylene.
-- Bransjesymbolet er gult når aksjen har 3 av 3 (`designregler.md` §3).
+- Bransjesymbolet er gult når aksjen har 3 av 3 den dagen søylene viser, også med en dag valgt i datofeltet (`designregler.md` §3).
 - Søylene har en tekst for skjermleseren med alle tallene. De har også en lenke
   til samme dag eller periode i børsometeret.
 - Ingen nye kall og ingen ny lagring: endringen er den i FR-101.
@@ -601,7 +603,8 @@ falt.
 Børsometeret er en egen side, i stripa mellom Markedsoversikt og Min liste. Det
 viser lista som er aktiv som et kart, med én rute per aksje, ordnet etter
 bransje. Fargen viser endringen, størrelsen viser volumet mot vanlig, og rammen
-viser signalet. En aksje med 3 av 3 har gul ramme. Ved navnet på bransjen står
+viser signalet den dagen siden viser, og ved en periode den siste dagen. En
+aksje med 3 av 3 har gul ramme. Ved navnet på bransjen står
 snittet av endringen. En bransje med én aksje merkes «1 aksje». Siden har
 periodevalget fra FR-101, forklaringen «Slik leser du børsometeret» og en tabell
 med de samme tallene. Den gjør ingen nye kall, og ingenting nytt lagres.
@@ -620,6 +623,7 @@ grunnene for dagen, uten aksjene som venter, fordi kartet viser lista i dag.
 - Snittet for en bransje er snittet av endringene i FR-101 for aksjene i bransjen.
 - Antallet ruter er antallet aksjer i lista. En aksje uten kurser har «Ingen kurser ennå», og en uten kurs den dagen har «Ingen kurs».
 - Tabellen og rutene viser samme endring.
+- Med «Vis dagen» har en aksje med 3 av 3 den dagen gul ramme, også når den ikke hadde det siste børsdag.
 
 #### FR-107 — Endret signalstyrke siden forrige børsdag
 
@@ -721,7 +725,10 @@ siden hvordan man merker.
 
 Merket lagres i basen, gjelder maskinen og overlever en omstart. Webserveren
 skriver bare merket og henter aldri (NFR-02). Min liste har periodevalget med
-«Sammenlign siste børsdag med». Notatene står samlet nederst under «Mine
+«Sammenlign siste børsdag med». Linja under hver rad er en sammenligning, ikke
+en dag i bildet: tallet står som «‹dag› → ‹siste›: ‹endring›», uten pille og
+strek, og er dagen forrige børsdag, sier linja over tabellen «Det er den samme
+endringen som siste børsdag.». Notatene står samlet nederst under «Mine
 notater» når «Vis notater» er på (FR-110). Da står også knappen «Mine notater» i
 raden øverst på alle sidene. På en bred skjerm åpner den notatene i et panel ved
 siden av siden, og ellers går den til notatene i Min liste. Min liste er et utvalg av lista

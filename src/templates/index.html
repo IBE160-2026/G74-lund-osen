@@ -316,7 +316,7 @@
       {#- Story 8.42 (AK5, spørsmål 3 og 5): en dag før første dag med signal. #}
       {% if grensen_fra %}{{ grensen_bakover(grensen_fra) }}{% endif %}
       {% if valg.periode == "velg" %}
-        <p class="periodelinje">Tabellen viser {{ valg.dag|ukedag }} {{ valg.dag|dato }}: sluttkursen, endringen den dagen og signalet som er lagret for dagen. En gul strek og «{{ antall_sjekker }} av {{ antall_sjekker }} siste børsdag» viser aksjene som fikk {{ antall_sjekker }} av {{ antall_sjekker }} siste børsdag.</p>
+        <p class="periodelinje">Tabellen viser {{ valg.dag|ukedag }} {{ valg.dag|dato }}: sluttkursen, endringen den dagen og signalet som er lagret for dagen. Gul strek og halvfet skrift viser aksjene som skilte seg ut den dagen.</p>
       {% elif periodestart %}
         <p class="periodelinje">Endringen gjelder {{ periodenavn }}, fra {{ periodestart|dato }} til {{ siste_dag|dato }}. Sluttkursen og signalet gjelder siste børsdag.</p>
       {% endif %}

@@ -267,8 +267,11 @@ def test_rammen_sier_at_tabellen_viser_de_samme_aksjene(klient):
 
 
 def test_rammen_en_annen_dag_sier_bare_strek(klient):
-    """En annen dag har radene strek uten halvfet, og setningen sier det."""
+    """Snudd i story 8.44 (T2, AK16): en annen dag merkes radene som siste
+    børsdag, så «Rammen» sier det samme som da. Før 8.44 hadde radene strek
+    uten halvfet, og setningen sa «Tabellen under har gul strek ved aksjene
+    med gul ramme.». Navnet på testen står som før."""
     html = _html(klient, f"/boersometer?periode=velg&dag={ANNEN_DAG}")
     rammen = _tekst([p for p in _punkter(html) if "<strong>Rammen</strong>" in p][0])
-    assert "halvfet skrift og strek" not in rammen
-    assert "Tabellen under har gul strek ved aksjene med gul ramme." in rammen
+    assert "Tabellen under har gul strek ved aksjene med gul ramme." not in rammen
+    assert "Tabellen under viser de samme aksjene med gul strek." in rammen

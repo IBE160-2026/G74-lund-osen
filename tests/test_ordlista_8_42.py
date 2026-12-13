@@ -69,7 +69,15 @@ OM_REGLENE = {
     # om omsetningen i MNOK eller om nivåene, fordi «høy», «lav» og «sikker»
     # står om andre ting i docs/hjelp.md og på sidene («Er du sikker?»).
     "nivåene": r"MNOK|nivå",
+    # Story 8.44 (AK18): «siste børsdag» sjekkes i setninger om rammen, ringen
+    # eller streken, som vakta i test_en_dag_8_44.py, uten unntak (gruppens
+    # svar 13.12 kl. 11:30).
+    "rammen, ringen eller streken": r"\b(?:ramm\w*|ring\w*|strek\w*)\b",
 }
+# Story 8.44 (AK18, gruppens svar 13.12): en setning slutter også der
+# punktumet står rett før en tagg, som «siste børsdag.</p>», så to avsnitt i
+# en mal ikke leses som én setning.
+SETNINGSSLUTT = re.compile(r"(?<=[.!?])(?:\s+|(?=<))")
 # Knappen «I går» (perioder.foerste_knapp) og navnet på den i «…».
 KNAPPEN = re.compile(r"«I går»|>\s*I går\s*<")
 # Spørsmål 26 (gruppens svar 11.12 kl. 11:20): teksten i kortene for sjekkene
@@ -104,13 +112,15 @@ def _moenster(ord_: str) -> re.Pattern:
 
 def om_ordene() -> list[tuple[str, str]]:
     """Gjennomgangen 11.12 (T5): ordene i «Ikke bruk» med «om …» etter seg,
-    med teksten etter «om» fram til neste «, » eller slutten."""
+    med teksten etter «om» fram til neste «, «» eller slutten. Story 8.44:
+    ikke fram til neste komma, fordi «om rammen, ringen eller streken» har
+    komma."""
     ordene = []
     for linje in ORDLISTA.read_text(encoding="utf-8").splitlines():
         celler = [c.strip() for c in linje.strip().strip("|").split("|")]
         if len(celler) != 4 or celler[0] in ("Ordet", "---"):
             continue
-        for treff in re.finditer(r"«([^»]+)»\s+om\s+([^,«]+?)\s*(?=,|$)", celler[3]):
+        for treff in re.finditer(r"«([^»]+)»\s+om\s+([^«]+?)\s*(?=,\s*«|$)", celler[3]):
             ordene.append((treff.group(1), treff.group(2)))
     return ordene
 
@@ -120,7 +130,7 @@ def _om_funn(tekst_: str) -> list[tuple[str, str]]:
     har valgt bort, som «Alle pekte opp, så retningen er …»."""
     tekst_ = KNAPPEN.sub(" ", tekst_)
     funn = []
-    for setning in re.split(r"(?<=[.!?])\s+", re.sub(r"\s+", " ", tekst_)):
+    for setning in SETNINGSSLUTT.split(re.sub(r"\s+", " ", tekst_)):
         for ord_, om in om_ordene():
             if re.search(r"(?<![\w-])" + re.escape(ord_) + r"(?!\w)", setning, re.IGNORECASE) and re.search(
                 OM_REGLENE[om], setning, re.IGNORECASE
@@ -186,6 +196,12 @@ class TestAK13Ordlista:
         assert not _om_funn("Rødt er ned og grønt er opp.")
         assert _om_funn("Den var oransje ved 3 av 3.")
         assert _om_funn("Kursen falt i går.") and not _om_funn("Knappen heter «I går».")
+        # Story 8.44 (AK18): «siste børsdag» om rammen, ringen eller streken.
+        assert _om_funn("Gul ramme betyr 3 av 3 på siste børsdag.")
+        assert not _om_funn("Øverst i hver rad står siste børsdag.")
+        assert _om_funn("Den første viser 6 måneder fram til siste børsdag, og dagen grafen viser, er en strek.")
+        assert not _om_funn("Den første viser 6 måneder fram til siste børsdag. Dagen grafen viser, er en strek.")
+        assert ("siste børsdag", "rammen, ringen eller streken") in om_ordene()
 
     def test_kildelinja_nevner_demo_boers(self):
         """Gjennomgangen 11.12 (L20, BL17): ville feilet hvis raden

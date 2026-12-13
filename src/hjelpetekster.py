@@ -377,13 +377,13 @@ def hjelpetekster(p: Parametre = STANDARD) -> dict[str, Hjelpetekst]:
         # styrken som merker.
         "ramme_gul": Hjelpetekst(
             "",
-            f"⟦ramme-gul⟧ ⟦{ANTALL_SJEKKER} av {ANTALL_SJEKKER}⟧ siste børsdag: gul ramme",
+            f"⟦ramme-gul⟧ ⟦{ANTALL_SJEKKER} av {ANTALL_SJEKKER}⟧ den dagen: gul ramme",
             ((BOERSOMETER, "def ramme("), ("src/templates/boersometer.html", 'class="proeve ramme-gul"')),
         ),
         "ramme_moerk": Hjelpetekst(
             "",
             # Mørk ved ANTALL_SJEKKER - 1, som boersometer.ramme(), ikke ved terskelen.
-            f"⟦ramme-moerk⟧ ⟦{ANTALL_SJEKKER - 1} av {ANTALL_SJEKKER}⟧ siste børsdag: mørk ramme",
+            f"⟦ramme-moerk⟧ ⟦{ANTALL_SJEKKER - 1} av {ANTALL_SJEKKER}⟧ den dagen: mørk ramme",
             ((BOERSOMETER, "def ramme("), ("src/templates/boersometer.html", 'class="proeve ramme-moerk"')),
         ),
         "ramme_uten": Hjelpetekst(
@@ -459,7 +459,8 @@ def hjelpetekster(p: Parametre = STANDARD) -> dict[str, Hjelpetekst]:
             "Den stiplede linja er indeksen: grønn når den steg, rød når den falt, grå ved 0,00 %. "
             # Story 8.2a, c (U20): symbolet over søyla er en lenke.
             # Lenken under søylene til børsometeret forklarer seg selv (tillegg 18).
-            "Et gult bransjesymbol er ⟦3 av 3⟧ siste børsdag.",
+            # Story 8.44 (AK13, spørsmål 11): symbolet følger dagen.
+            "Et gult bransjesymbol er ⟦3 av 3⟧ den dagen.",
             (
                 (PRD, "#### FR-105 — Søylene under hovedindeksen"),
                 (HOVEDINDEKS_MAL, 'class="til-boersometer"'),
@@ -859,9 +860,12 @@ def hjelpetekster(p: Parametre = STANDARD) -> dict[str, Hjelpetekst]:
             # Gjennomgangen (BH16): hvor perioden slutter, og at snittet følger den.
             # Story 8.26 (tillegg 18, ønsket 11.11 kl. 22:09): høyst 50 ord, én ting per setning.
             # Story 8.42 (AK7): en dag valgt i datofeltet vises med en gang.
+            # Story 8.44 (gruppens svar 13.12 kl. 11:30): setningen om rammen er
+            # tatt ut, fordi vinduet «Periodene» ellers fikk over 60 ord. Rammen
+            # forklares i «Slik leser du børsometeret».
             "den første knappen viser siste børsdag, de andre endringen i perioden, i fargen og "
             "snittet, og en dag i feltet vises med en gang. Ved en periode er rutene "
-            "like store. Rammen er signalet siste børsdag.",
+            "like store.",
             (
                 (BOERSOMETER, "def vekt("),
                 (MARKEDSOVERSIKT, "def periodeendring("),
