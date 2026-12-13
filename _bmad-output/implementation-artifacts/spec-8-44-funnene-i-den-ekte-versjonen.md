@@ -2,7 +2,7 @@
 title: 'Story 8.44: Funnene i den ekte versjonen 11.12'
 type: 'feature'
 created: '2026-12-11'
-updated: 2026-12-13T00:29
+updated: 2026-12-13T01:00
 status: 'draft'
 route: 'dispatch'
 baseline_commit: '749c8778'
@@ -1715,6 +1715,32 @@ under er godtatt: to i AK47, ett i AK48 og ett i AK33. Beskjeden om demotekstene
   For 9 aksjer går lenken tilbake til «Følg en aksje».
 
 ## Til gruppen før flettingen
+
+### Åpent: T7–T9 i AK16 gir for mange ord i to hjelpevinduer (13.12 kl. 01:06)
+
+Ordene er telt av delen for én dag i bildet med `\w+`, som i
+`test_boersometeret_8_20b.py::test_hoeyst_60_ord_i_hvert_vindu`, i demoen.
+Grensen er 60 ord per vindu.
+
+1. **«hjelp-boersometer»: 64 ord** (60 før 8.44). T7 og T8 sier «dagen du
+   ser på» (4 ord) der det før sto «siste børsdag» (2 ord). Forslagene:
+   - a) T7 «⟦3 av 3⟧ den dagen: gul ramme» og T8 «⟦2 av 3⟧ den dagen: mørk
+     ramme», som gir 60;
+   - b) T7 «⟦3 av 3⟧: gul ramme» og T8 «⟦2 av 3⟧: mørk ramme», som gir 56;
+   - c) T7 og T8 som i spesifikasjonen, og «Trykk på ruta for å se aksjen.»
+     tas ut, som gir 57.
+2. **«hjelp-perioden» på Børsometer: 69 ord.** T9 er «Rammen er signalet
+   dagen du ser på, og ved en periode den siste dagen.» (14 ord, før 5).
+   Forslagene:
+   - a) T9 «Rammen er signalet den dagen.», som gir 60;
+   - b) setningen om rammen tas ut, fordi T1 og T2 forklarer rammen, som
+     gir 55;
+   - c) T9 som i spesifikasjonen, og «Den første knappen heter etter dagen
+     kursene er fra.» tas ut, som gir 60.
+
+AK16 ligger ucommittet på `story-8-44-en-dag`. AK17 (vakta) og AK18
+(om-regelen i ordlista) leser de samme tekstene og venter også. Ingen test
+er gjort mildere.
 
 ### Åpent: steg 18 ved 1366×768 mister en ring på grunn av AK33 (12.12 kl. 23:57)
 
