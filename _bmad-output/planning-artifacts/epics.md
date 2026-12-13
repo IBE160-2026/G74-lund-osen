@@ -5679,6 +5679,8 @@ Som **bruker av oversikten og Min liste** vil jeg at siden står der den sto nå
 
 **Avhenger av:** 8.44 (flettes først). **Én økt:** ja, én PR.
 
+*Rettet 2026-12-14 (gjennomgangen av 8.45, AKF1):* rekkefølgen mellom 8.44 og 8.45 er fri (gruppens svar 13.12 kl. 14:00 og 18:52): den som er grønn først, flettes først. «Avhenger av: 8.44 (flettes først)» gjaldt før svaret kl. 14:00. «Berører» skulle vært FR-111, Min liste, der stjernen står («Brukeren kommer så tilbake til samme side og samme rad»), ikke FR-101. Testen måler neste side ved «load» uten å vente på en fast tid først, og igjen 400 ms etter (avvik 1 i spesifikasjonen, godtatt 13.12 kl. 18:52), så «ventet på faste tider» gjelder ventetiden før målingen. Gjennomgangen 14.12 la til tester for den siste raden i Min liste, plassen som er lagret, raden over og `/?vis=min`, og funnene ECH1, ECH2, TH1 og TH2 står åpne som middels til gruppen har svart (regel 25).
+
 ---
 
 ## Epic 9: Dokumentasjon av prosessen
