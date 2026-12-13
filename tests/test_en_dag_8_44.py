@@ -233,6 +233,48 @@ class TestAK15Dagraden:
             assert 'class="pille' not in rad and 'class="utslag' not in rad
 
 
+# --- M2: en aksje uten kurs siste børsdag (gjennomgangen 13.12, ECH5) -------------
+
+
+def _uten_kurs_siste_boersdag(symbol: str) -> None:
+    """Aksjen mangler kurs siste børsdag, som når hentingen feilet for den,
+    så raden i Min liste er fra forrige børsdag."""
+    import os
+
+    import app as app_modul
+    import lagring_sqlite
+
+    sti = lagring_sqlite.demo_sti() if os.environ.get(app_modul.I_DEMO) else lagring_sqlite.BASE_STI
+    tilkobling = lagring_sqlite.aapne_base(sti)
+    try:
+        with tilkobling:
+            tilkobling.execute("DELETE FROM kurs WHERE symbol = ? AND dato = '2026-10-09'", (symbol,))
+    finally:
+        tilkobling.close()
+
+
+class TestM2RadenFraForrigeBoersdag:
+    """Gjennomgangen 13.12, M2 (ECH5), gruppens svar kl. 13:02: «–» når dagen
+    er radens egen dag, og setningen «Det er den samme endringen som siste
+    børsdag.» bare når alle radene har siste børsdag."""
+
+    def test_streken_naar_dagen_er_radens_egen(self, versjon):
+        """Ville feilet med «08.10 → 08.10: 0,00 %», som før: endringen ble
+        regnet fra raden til den samme raden."""
+        _uten_kurs_siste_boersdag("BRFE")
+        s = side(versjon, f"/min-liste?periode=velg&dag={DAGEN}")
+        rad = TestAK15Dagraden()._dagrad(s, "Brattfjell Energi")
+        celle = re.findall(r"<td[^>]*>(.*?)</td>", rad, re.S)[2]
+        assert synlig(celle) == "–", synlig(celle)
+
+    def test_ingen_setning_naar_en_rad_mangler_siste_boersdag(self, versjon):
+        """Ville feilet med setningen, som før: den sto selv om raden for
+        BRFE viste endringen 07.10 → 08.10, ikke den samme som siste børsdag."""
+        _uten_kurs_siste_boersdag("BRFE")
+        s = side(versjon, f"/min-liste?periode=velg&dag={DAGEN}")
+        assert SAMME not in s
+
+
 # --- AK16: tekstene sier dagen ------------------------------------------------
 
 T1 = "Fargen viser endringen i perioden du velger, og rammen viser signalet den dagen du ser på."
