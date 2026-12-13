@@ -9,7 +9,8 @@ Spesifikasjonen er spec-2-12-velge-og-bytte-aksjer.md:
 - En egen aksje er en aksje som er tatt inn i lista fra et ønske på siden
   (spørsmål 1), i den ekte versjonen og i demoen.
 - Lista over Oslo Børs er tabellen boersliste, fylt med les_boerslista av
-  fila fra malinger.md §40, uten kall (spørsmål 2).
+  fila fra malinger.md §40, uten kall (spørsmål 2). Story 8.46: hentingen
+  henter lista med ett kall når tabellen er tom, og leser den inn.
 - Taket er TAK aksjer: lista, pluss ønskene om å følge, minus ønskene om å
   fjerne (spørsmål 5, avgjørelsen 21.10 kl. 16:47).
 - Bransjen er den faste i ferdige_lister.BRANSJE, og brukeren velger den ikke
@@ -496,10 +497,11 @@ def ikke_forsoekt(tilkobling: sqlite3.Connection) -> dict[str, date]:
 # --- Hentekommandoen --------------------------------------------------------
 
 
-def les_boerslista(tilkobling: sqlite3.Connection, fil: Path) -> int:
-    """Fyller boersliste med typen «Common Stock» fra fila (malinger.md §40),
-    uten kall (spørsmål 2). Lista byttes helt. Gir antallet."""
-    rader = json.loads(Path(fil).read_text(encoding="utf-8"))
+def boersaksjene(rader: object) -> dict[str, str]:
+    """Story 8.46: aksjene i lista over Oslo Børs (malinger.md §40), kode til
+    navn, med typen «Common Stock». Hentingen sjekker et nytt svar med den før
+    det lagres, og les_boerslista leser fila med den. Reiser ValueError når
+    lista ikke er en liste."""
     if not isinstance(rader, list):
         raise ValueError("lista er ikke en liste")
     aksjer: dict[str, str] = {}
@@ -509,6 +511,26 @@ def les_boerslista(tilkobling: sqlite3.Connection, fil: Path) -> int:
         kode, navn = rad.get("Code"), rad.get("Name")
         if isinstance(kode, str) and isinstance(navn, str) and kode.strip() and navn.strip():
             aksjer.setdefault(kode.strip().upper(), navn.strip())
+    return aksjer
+
+
+def boerslista_er_tom(tilkobling: sqlite3.Connection | None) -> bool:
+    """Story 8.46: om tabellen boersliste er tom, så lista over Oslo Børs
+    ikke er hentet ennå. False når basen ikke kan leses, så ingen side sier
+    at lista mangler uten at det er sikkert. Bare lesing."""
+    if tilkobling is None:
+        return False
+    try:
+        return tilkobling.execute("SELECT 1 FROM boersliste LIMIT 1").fetchone() is None
+    except sqlite3.Error:
+        return False
+
+
+def les_boerslista(tilkobling: sqlite3.Connection, fil: Path) -> int:
+    """Fyller boersliste med typen «Common Stock» fra fila (malinger.md §40),
+    uten kall (spørsmål 2). Lista byttes helt. Gir antallet. Story 8.46:
+    fila leses som bytene den har, slik hentingen lagret svaret."""
+    aksjer = boersaksjene(json.loads(Path(fil).read_bytes()))
     with tilkobling:
         tilkobling.execute("DELETE FROM boersliste")
         tilkobling.executemany("INSERT INTO boersliste (kode, navn) VALUES (?, ?)", sorted(aksjer.items()))

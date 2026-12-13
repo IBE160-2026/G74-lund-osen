@@ -82,7 +82,7 @@ Bildene fra smal skjerm, 390 px bred som på en mobil, ligger i [`docs/appen/mob
 
 <a name="api-noekler"></a>**API-nøkler:** appen kjøres lokalt på maskinen. Ingen nøkkel følger med appen eller repoet.
 - **Demoen** trenger ingen nøkkel.
-- **Den ekte versjonen** trenger `EODHD_API_KEY`, en gratis nøkkel fra [eodhd.com](https://eodhd.com). Den som vil prøve den, lager sin egen gratis konto hos EODHD, fordi vilkårene ikke lar oss dele vår nøkkel eller dataene. Startskriptet spør etter nøkkelen første gang og skriver den i `.env`. Gratisnivået gir 20 kall i døgnet, og hentingen bruker ett kall per aksje og ett for hovedindeksen.
+- **Den ekte versjonen** trenger `EODHD_API_KEY`, en gratis nøkkel fra [eodhd.com](https://eodhd.com). Den som vil prøve den, lager sin egen gratis konto hos EODHD, fordi vilkårene ikke lar oss dele vår nøkkel eller dataene. Startskriptet spør etter nøkkelen første gang og skriver den i `.env`. Gratisnivået gir 20 kall i døgnet, og hentingen bruker ett kall per aksje og ett for hovedindeksen, og første gang ett for lista over aksjene på Oslo Børs.
 - **KI-teksten** trenger ingen nøkkel med Gemma på maskinen. En egen nøkkel trengs bare når en KI-tjeneste velges med `OSE_KI_TJENESTE`: `OSE_KI_GEMINI_NOKKEL` for Gemini, `OSE_KI_ANTHROPIC_NOKKEL` for Anthropic eller `OSE_KI_OPENAI_NOKKEL` for OpenAI, og bare den ene.
 - **Navnene** står i [`.env.example`](.env.example) og i [Teknologi og nøkler](_bmad-output/planning-artifacts/architecture/teknologi-og-noekler.md).
 
