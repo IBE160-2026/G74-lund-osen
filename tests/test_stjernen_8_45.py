@@ -16,6 +16,7 @@ from pathlib import Path
 
 import pytest
 
+from demo import MERKET_I_DEMOEN
 from test_hjelpefeltet import _kjoer
 from test_omvisningen_8_37c import _klient, demomal, klient  # noqa: F401
 
@@ -159,3 +160,63 @@ def test_stjernen_sendt_straks_ved_load(klient, tmp_path, bredde, adresse, symbo
     for neste side, og neste side ble rettet først etter «load» (analysen
     13.12 kl. 11:42)."""
     _sjekk(_trykk(klient, tmp_path, bredde, adresse, symbol, straks=True), adresse, symbol, bredde)
+
+
+# --- Gjennomgangen 14.12 (ECH1, BL1, AKF2): den siste raden tas ut --------------
+
+# Bare én aksje står i Min liste, og den tas ut. Uten en rad over eller under
+# lagrer skriptet ingen plass og legger ikke plass=lagret i skjemaet, så appen
+# sender tilbake til #aksjetoppen, som uten skriptet.
+SEND_DEN_SISTE = r"""
+const skjema = document.getElementById('rad-%(symbol)s');
+skjema.addEventListener('submit', (e) => e.preventDefault());
+skjema.dispatchEvent(new Event('submit', {bubbles: true, cancelable: true}));
+const plass = skjema.querySelector('input[name="plass"]');
+sessionStorage.setItem('test-plass', plass ? plass.value : '');
+sessionStorage.setItem('test-lagret', sessionStorage.getItem('ose-stjernen') === null ? 'nei' : 'ja');
+location.href = 'neste.html%(hash)s';
+"""
+
+# Neste side står ved ankeret: der nettleseren ruller #aksjetoppen til, med
+# scroll-margin og scroll-padding, og ikke lenger ned enn siden rekker. Målt
+# etter skriptets lytter på «load» (setTimeout), og igjen 400 ms etter.
+ETTER_DEN_SISTE = r"""
+await new Promise((r) => setTimeout(r, 0));
+const maal = () => {
+  const el = document.getElementById('aksjetoppen');
+  const marg = (parseFloat(getComputedStyle(el).scrollMarginTop) || 0) +
+               (parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0);
+  const maks = document.documentElement.scrollHeight - innerHeight;
+  return {y: scrollY, ventet: Math.max(0, Math.min(maks, el.getBoundingClientRect().top + scrollY - marg))};
+};
+const r = maal();
+await vent(400);
+r.senere = maal();
+r.plass = sessionStorage.getItem('test-plass');
+r.lagret = sessionStorage.getItem('test-lagret');
+ferdig(r);
+"""
+
+
+@pytest.mark.parametrize("bredde", [390, 1280])
+@pytest.mark.parametrize("adresse", ["/min-liste", "/?vis=min"])
+def test_den_siste_raden_tas_ut(klient, tmp_path, bredde, adresse):  # noqa: F811
+    """Gjennomgangen 14.12 (ECH1, BL1, AKF2): står bare én aksje i Min liste
+    og den tas ut, finnes ingen rad over eller under. Da lagrer skriptet
+    ingen plass og legger ikke plass=lagret i skjemaet, så svaret kommer med
+    #aksjetoppen, og siden står ved tabellen som før 8.45. Ville feilet med
+    rettingen fra 8.45, som la plass=lagret i skjemaet også uten en rad å
+    holde fast i, så svaret kom uten anker og siden sto øverst."""
+    for symbol in MERKET_I_DEMOEN[1:]:
+        _merk(klient, symbol, "fjern", adresse)
+    foer = klient.get(adresse).get_data(as_text=True)
+    assert foer.count('class="stjerne"') == 1 and 'id="rad-BRFE"' in foer
+    sti, _, anker = _merk(klient, "BRFE", "fjern", adresse).partition("#")
+    assert anker == "aksjetoppen"
+    etter = klient.get(sti).get_data(as_text=True)
+    assert 'id="aksjetoppen"' in etter
+    ledd = {"symbol": "BRFE", "hash": "#aksjetoppen"}
+    r = _kjoer(foer, tmp_path, bredde, SEND_DEN_SISTE % ledd, neste=(etter, ETTER_DEN_SISTE))
+    assert r["plass"] == "" and r["lagret"] == "nei", (adresse, bredde, r)
+    for maaling in (r, r["senere"]):
+        assert abs(maaling["y"] - maaling["ventet"]) <= 1, (adresse, bredde, r)
