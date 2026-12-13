@@ -29,6 +29,7 @@
 {#- Story 8.44 (AK4, beskjeden 11.12 kl. 18:10): «Slett linja» ved hver
     linje der kortet har skjemaene, også bak «Vis alle linjene (N)». Den
     sletter bare linja; en linje kan fortsatt ikke endres. Gjennomgangen
+    14.12 (BL4 og ECH1): med laget, fordi id-en kan brukes igjen. Gjennomgangen
     13.12, H1: ikke for en aksje som er tatt ut, der «Legg til» heller ikke
     står. -#}
 {% macro linja(par, symbol=none, vis="", tilbake=none, i_panelet=false) -%}
@@ -36,7 +37,7 @@
   <p class="notatdag">{{ par[0].dato|ukedag }} {{ par[0].dato|dato }} {{ notatsignal(par[1]) }}</p>
   <p class="notattekst">{{ par[0].tekst }}</p>
   {%- if symbol %}
-  <form class="slett-linje" method="post" action="/aksje/{{ symbol }}/notat/linje/slett"><input type="hidden" name="linje" value="{{ par[0].id }}"><input type="hidden" name="vis" value="{{ vis }}">{% if tilbake %}<input type="hidden" name="tilbake" value="{{ tilbake }}">{% endif %}{% if fra_ledd and not i_panelet %}<input type="hidden" name="fra" value="{{ fra_ledd }}">{% endif %}<button type="submit" aria-label="Slett linja fra {{ par[0].dato|ukedag }} {{ par[0].dato|dato }}, «{{ par[0].tekst|starten }}»">Slett linja</button></form>
+  <form class="slett-linje" method="post" action="/aksje/{{ symbol }}/notat/linje/slett"><input type="hidden" name="linje" value="{{ par[0].id }}"><input type="hidden" name="laget" value="{{ par[0].laget.isoformat() }}"><input type="hidden" name="vis" value="{{ vis }}">{% if tilbake %}<input type="hidden" name="tilbake" value="{{ tilbake }}">{% endif %}{% if fra_ledd and not i_panelet %}<input type="hidden" name="fra" value="{{ fra_ledd }}">{% endif %}<button type="submit" aria-label="Slett linja fra {{ par[0].dato|ukedag }} {{ par[0].dato|dato }}, «{{ par[0].tekst|starten }}»">Slett linja</button></form>
   {%- endif %}
 </li>
 {%- endmacro %}

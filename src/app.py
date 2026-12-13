@@ -2657,11 +2657,17 @@ def slett_linje(symbol: str):
             while len(SLETTEDE_LINJER) > SLETTEDE_MAKS:
                 SLETTEDE_LINJER.popitem(last=False)
         else:
+            # Gjennomgangen 14.12 (BL4 og ECH1): id-en kan brukes igjen, så
+            # linja med samme laget som på siden, eller den nyeste med id-en
+            # når skjemaet er uten laget.
+            laget = request.form.get("laget")
             noekkel, linja = next(
                 (
                     (n, lagret[1])
-                    for n, lagret in SLETTEDE_LINJER.items()
-                    if lagret[0] == post.aksje.symbol and lagret[1].id == int(linje_id)
+                    for n, lagret in reversed(SLETTEDE_LINJER.items())
+                    if lagret[0] == post.aksje.symbol
+                    and lagret[1].id == int(linje_id)
+                    and (laget is None or lagret[1].laget.isoformat() == laget)
                 ),
                 (None, None),
             )
