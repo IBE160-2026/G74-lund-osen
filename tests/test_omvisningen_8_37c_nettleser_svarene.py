@@ -867,3 +867,26 @@ def test_ech7_uten_lagring_aapner_den_seg_ikke_selv(klient, tmp_path):  # noqa: 
     """
     r = _kjoer(html, tmp_path, BREDDE, HOEYDE, skriptet, _foer("/", vist=None, ekstra=blokkert))
     assert r == {"selv": False, "knappen": True}, r
+
+
+# --- Gjennomgangen 14.12, ECH7: fanen husker demoen og den ekte versjonen hver for seg --
+
+
+def test_ech7_fanen_husker_hver_versjon_for_seg(ekte, tmp_path):  # noqa: F811
+    """Gjennomgangen 14.12 (ECH7, lav, vinduets valg: nøkkel per versjon):
+    ville feilet hvis omvisningen i den ekte versjonen ikke åpnet seg selv i
+    en fane der demoen alt hadde vist den, fordi flagget fra ECH6 i
+    gjennomgangen 13.12 var felles for begge. Nøklene demoen skriver, før og
+    etter rettingen, står i fanen."""
+    html = ekte.get("/").data.decode("utf-8")
+    demoen = (
+        "sessionStorage.setItem('ose-omvisning-i-fanen', '1');"
+        "sessionStorage.setItem('ose-omvisning-i-fanen-demo', '1');"
+    )
+    skriptet = """
+      await vent(80);
+      ferdig({selv: Boolean(document.querySelector(".omvisning")),
+              ekte: sessionStorage.getItem("ose-omvisning-i-fanen-ekte")});
+    """
+    r = _kjoer(html, tmp_path, BREDDE, HOEYDE, skriptet, _foer("/", vist=None, ekstra=demoen))
+    assert r == {"selv": True, "ekte": "1"}, r
