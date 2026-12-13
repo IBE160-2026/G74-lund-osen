@@ -2,7 +2,7 @@
 title: "Endringslogg for PRD-en"
 status: aktiv
 created: 2026-11-12
-updated: 2026-12-13T19:36
+updated: 2026-12-14T00:16
 ---
 
 # Endringslogg for PRD-en
@@ -2018,3 +2018,5 @@ Linjene fra 8.26 (FR-108) og 3.7 (§4.6, FR-608) kom inn med main 13.11 og står
 *Endret 2026-12-13 (FR-111, story 8.44, AK15, svaret 11.12 kl. 18:20, spørsmål 14 og 16, som foreslått):* linja under hver rad i «Sammenlign siste børsdag med» er en sammenligning: tallet står som «‹dag› → ‹siste›: ‹endring›», og er dagen forrige børsdag etter kalenderen, sier linja over tabellen «Det er den samme endringen som siste børsdag.».
 
 *Endret 2026-12-13 (FR-109, FR-111, FR-112, FR-208 og FR-607, story 8.44, gjennomgangen 13.12, M2, M6 og H1, gruppens svar kl. 13:02):* teksten i `prd.md` er rettet der den står, så den sier det samme som linjene over for FR-109, FR-112, FR-208 og FR-607 (M6). FR-208 sier også at kvitteringen etter «Slett linja» har starten av linja og bare står så lenge linja er i minnet, at en aksje som er tatt ut av lista, ikke har «Slett linja», og at «Linja kunne ikke settes tilbake.» står når «Angre» ikke lykkes (H1). Ny konsekvens i FR-111: dagraden viser «–» når dagen er radens egen dag, og setningen om den samme endringen står bare når alle radene har siste børsdag (M2).
+
+*Endret 2026-12-14 (FR-208, story 8.44, gjennomgangen 13.12, BL10 og BL13, ført etter gjennomgangen 14.12, AKF12):* linjene 12.12 over om FR-208 siterer to tekster slik de var før gjennomgangen 13.12. Kvitteringen etter «Slett linja» har også starten av linja: «Linja fra ‹ukedag dato›, «‹starten av linja›», er slettet.», og knappen har den samme starten i aria-label (BL10), som `prd.md` sier etter M6. Linja under knappene for notatet har «» rundt «Lagre og følg med», ikke “” (BL13). Kravet er ellers uendret.
