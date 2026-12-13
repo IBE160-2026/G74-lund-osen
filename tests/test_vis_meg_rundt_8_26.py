@@ -1713,12 +1713,13 @@ class TestTabellenOmForskjellene:
         # teksten om dagen (test_ki_dagen.py::TestDemoen).
         assert demoen == "Ferdige tekster for siste dag, også «Børsdagen kort fortalt», laget én gang med Gemma"
         assert ekte == (
-            "På: Gemma på maskinen, som vinduet i Windows tilbyr å hente første gang, eller en egen nøkkel "
+            "På: Gemma på maskinen, som vinduet i Windows henter første gang, eller en egen nøkkel "
             "til en KI-tjeneste. Uten modell lages ingen tekst, og siden sier hvordan den slås på"
         )
         assert "OSE_KI_TJENESTE=lokal" in (ROT / ".env.example").read_text(encoding="utf-8")
         tilbudet = (ROT / "start" / "ki-modell.ps1").read_text(encoding="utf-8")
-        assert "function Ki-HentGemma" in tilbudet and "function Ki-EgenNoekkel" in tilbudet
+        # Story 8.47: vinduet henter Gemma uten å spørre, og egen nøkkel settes i .env.
+        assert "function Ki-HentGemma" in tilbudet and "function Ki-EgenNoekkel" not in tilbudet
         assert "Slik slår du den på" in (ROT / "src" / "templates" / "aksje.html").read_text(encoding="utf-8")
         assert "laget én gang med Gemma" in (ROT / "src" / "demo.py").read_text(encoding="utf-8")
         installasjonen = (ROT / "docs" / "installasjon.md").read_text(encoding="utf-8")

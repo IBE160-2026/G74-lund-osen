@@ -188,27 +188,26 @@ def test_noekkelen_og_miljoeet_skrives_aldri_ut(navn):
 @pytest.mark.parametrize("navn", list(SKRIPTENE))
 def test_vinduet_sier_hvor_noekkelen_staar_og_hvordan_den_limes_inn(navn):
     """Forproeven 24.10 (funn 1–3, spesifikasjonen 3.5d). Ville feilet hvis
-    vinduet ikke sa at noekkelen staar som «API token» under «Dashboard» med
-    kopiknappen, ikke sa hvordan den limes inn paa systemet, eller sa at den
-    ikke vises paa Windows, der Read-Host viser stjerner. Det samme staar i
-    README-en og hjelpen."""
+    vinduet ikke sa hvordan noekkelen limes inn paa systemet, eller sa at den
+    ikke vises paa Windows, der Read-Host viser stjerner. README-en og
+    hjelpen sier at den staar som «API token» under «Dashboard» med
+    kopiknappen. Story 8.47 (gruppens svar 14.12 kl. 00:12): vinduet har én
+    linje, ikke de tre nummererte fra 9.34 (spoersmaal 1 i spesifikasjonen
+    for 8.47, test_installasjonen_uten_hjelp_8_47.py)."""
     meldinger = "\n".join(l for l in _kode(SKRIPTENE[navn]) if re.search(r"\b(Write-Host|Read-Host|echo|read -r)\b", l))
-    # Story 9.34 (gruppens svar 09.12 kl. 21:08, steg 2): tre nummererte linjer.
-    assert "1. Lag en gratis konto (siden åpnes nå)." in meldinger
-    assert "Har du en konto hos EODHD fra før, logger du inn." in meldinger
-    assert "2. Kopier «API token» under «Dashboard», med kopiknappen til høyre." in meldinger
-    assert meldinger.index("1. Lag") < meldinger.index("2. Kopier") < meldinger.index("3. Lim den inn her")
-    # Gjennomgangen av 9.34, BL8: spørsmålet gjentar ikke linje 3. Ville
+    assert "Lim inn API-nøkkelen fra EODHD her med" in meldinger
+    assert "Har du ingen ennå, lager du en gratis konto på siden som åpnes nå." in meldinger
+    # Gjennomgangen av 9.34, BL8: spørsmålet gjentar ikke linja. Ville
     # feilet med «Lim inn nøkkelen og trykk Enter» rett under linja.
     assert "Lim inn nøkkelen og trykk Enter" not in meldinger
     assert re.search(r"""(Read-Host '|read -r -s -p ")Nøkkelen""", meldinger)
     if navn == "start.ps1":
-        assert "3. Lim den inn her med høyreklikk eller Ctrl+V, og trykk Enter." in meldinger
+        assert "her med høyreklikk eller Ctrl+V, og trykk Enter." in meldinger
         assert "Den vises som stjerner." in meldinger
         assert "vises ikke" not in meldinger and "Cmd+V" not in meldinger
     else:
-        assert "3. Lim den inn her med Cmd+V, og trykk Enter." in meldinger
-        assert "Den vises ikke mens du limer inn" in meldinger
+        assert "her med Cmd+V, og trykk Enter." in meldinger
+        assert "Den vises ikke, men den kommer med." in meldinger
         assert "Ctrl+V" not in meldinger and "stjerner" not in meldinger
     for tekst in (_delen_i_readme(), _hjelp()):
         assert "«API token» under «Dashboard»" in tekst and "kopiknappen til høyre" in tekst
@@ -221,12 +220,13 @@ def _svaret_i_hjelpen(overskrift: str) -> str:
     return hjelp.split(f"### {overskrift}\n", 1)[1].split("\n### ", 1)[0]
 
 
-def test_hjelpen_sier_at_hent_gemma_kan_proeves_igjen():
+def test_hjelpen_sier_at_neste_start_proever_gemma_igjen():
     """Story 9.34 (gruppens svar 09.12 kl. 21:08 og 22:47, steg 2;
-    gjennomgangen, TH1): setningen står i hjelpen, ikke bare i README-en.
-    Ville feilet hvis den ble slettet fra svaret."""
-    svaret = _svaret_i_hjelpen("Vinduet spør om KI-teksten første gang.")
-    assert "Feiler «Hent Gemma», prøv en gang til." in svaret
+    gjennomgangen, TH1): hjelpen sier hva man gjør når Gemma ikke ble hentet.
+    Story 8.47: vinduet har ingen «Hent Gemma», og neste start prøver igjen
+    av seg selv. Ville feilet hvis setningen ble slettet fra svaret."""
+    svaret = _svaret_i_hjelpen("KI-teksten kommer ikke etter første start.")
+    assert "Neste start prøver igjen." in svaret and "Feiler «Hent Gemma»" not in svaret
 
 
 def test_hjelpen_og_installasjonen_forklarer_merket():
@@ -253,7 +253,8 @@ def test_installasjonen_sier_hvor_vinduet_stopper_og_hva_mac_bruker():
     tekst = installasjonen()
     assert "I en klon stopper vinduet før noe installeres eller hentes" in tekst
     assert "Der stopper vinduet" not in tekst and "Last ned en egen kopi" not in tekst
-    assert "**På Mac** spør ikke vinduet om KI-teksten." in tekst
+    # Story 8.47 (svaret 14.12 kl. 00:28): Mac henter ikke Gemma.
+    assert "**På Mac** henter ikke vinduet Gemma." in tekst
     assert "se «Egen nøkkel til Gemini, Anthropic eller OpenAI» under." in tekst
 
 
@@ -267,9 +268,12 @@ def test_noekkelen_skrives_bare_til_env():
 
 
 @pytest.mark.parametrize("navn", list(SKRIPTENE))
-def test_spoer_foer_uv_installeres(navn):
-    """Ville feilet hvis skriptet installerte uv uten aa spoerre, eller med en
-    annen installasjon enn den offisielle i README-en (svaret kl. 16:16)."""
+def test_uv_installeres_med_den_offisielle_installasjonen(navn):
+    """Ville feilet hvis skriptet installerte uv med en annen installasjon
+    enn den offisielle i README-en (svaret kl. 16:16). Story 8.47 (gruppens
+    svar 13.12 kl. 21:55): uten spoersmaal, og testene stopper foer
+    installasjonen med OSE_START_UTEN_INSTALLASJON=1
+    (test_installasjonen_uten_hjelp_8_47.py)."""
     tekst = "\n".join(_kode(SKRIPTENE[navn]))
     readme = README.read_text(encoding="utf-8")
     installasjon = {
@@ -277,17 +281,8 @@ def test_spoer_foer_uv_installeres(navn):
         "start.sh": "curl -LsSf https://astral.sh/uv/install.sh | sh",
     }[navn]
     assert installasjon in readme
-    assert tekst.index("Installere uv nå?") < tekst.index(installasjon)
-    assert "OSE_START_SVAR_JA" in tekst
-    # Gjennomgangen (VG5): bare j, ja, y og yes er ja, og et nei stopper
-    # foer installasjonen.
-    ja = {
-        "start.ps1": "$svar -notmatch '^\\s*(j|ja|y|yes)\\s*$'",
-        "start.sh": "j|J|ja|Ja|JA|y|Y|yes) ;;",
-    }[navn]
-    assert ja in tekst
-    nei = tekst.index("stopp" if navn == "start.sh" else "Stopp", tekst.index(ja))
-    assert nei < tekst.index(installasjon)
+    assert "Installere uv nå?" not in tekst
+    assert tekst.index("OSE_START_UTEN_INSTALLASJON") < tekst.index(installasjon)
 
 
 @pytest.mark.parametrize("navn", list(SKRIPTENE))
@@ -314,7 +309,7 @@ def test_nettleseren_aapnes_etter_at_siden_svarer(navn):
     siden svarte, eller registreringssiden ble aapnet uten at noekkelen
     manglet."""
     kode = "\n".join(_kode(SKRIPTENE[navn]))
-    klar = kode.index("Appen kjører på")
+    klar = kode.index("Appen kjører.")
     aapne = {"start.ps1": "Start-Process $Adresse", "start.sh": 'aapne "$ADRESSE"'}[navn]
     assert kode.count(aapne) == 1 and kode.index(aapne) > klar
     mangler = {
@@ -361,9 +356,9 @@ def _mappe_med_skriptet(tmp_path, navn, git):
     (tmp_path / "start").mkdir()
     (tmp_path / "start" / navn).write_bytes(SKRIPTENE[navn].read_bytes())
     if navn == "start.ps1":
-        # Story 3.7: den ekte versjonen kaller Tilby-KI i ki-modell.ps1, som
-        # bruker frist.ps1, foer hentingen.
-        for fil in ("ki-modell.ps1", "frist.ps1"):
+        # Story 3.7: den ekte versjonen kaller Tilby-KI i ki-modell.ps1 foer
+        # hentingen. Story 8.47: frist.ps1 er borte.
+        for fil in ("ki-modell.ps1",):
             (tmp_path / "start" / fil).write_bytes((SKRIPTENE[navn].parent / fil).read_bytes())
     if git == "klon":
         # Uten init -b, som krever git 2.28 (BH10, ECH2).
@@ -395,9 +390,10 @@ def _porten_er_ledig() -> bool:
 
 
 def _kjoer(argumenter, miljoe, sjekk_porten=True):
-    """Kjoerer skriptet med «n» paa stdin, saa et spoersmaal om uv faar nei
-    og ingenting installeres. Ingen uv paa PATH og en tom brukermappe, saa
-    heller ikke en mutant kommer til uv sync eller hentingen.
+    """Kjoerer skriptet med OSE_START_UTEN_INSTALLASJON=1, saa uv ikke
+    installeres (story 8.47: vinduet spoer ikke lenger, og «n» paa stdin
+    stopper ingenting). Ingen uv paa PATH og en tom brukermappe, saa heller
+    ikke en mutant kommer til uv sync eller hentingen.
 
     Spesifikasjonen 3.5d: skriptet stopper den andre versjonen av OSE Signal
     paa port 8000. Er porten opptatt paa maskinen, for eksempel av appen fra
@@ -409,6 +405,7 @@ def _kjoer(argumenter, miljoe, sjekk_porten=True):
     # SystemDrive skrev Windows PowerShell cachen sin i mappa den sto i, og
     # det var repoet. Mappene ligger i tmp_path, og skriptet kjoeres derfra.
     hjem = Path(miljoe.get("USERPROFILE") or miljoe["HOME"])
+    miljoe = {**miljoe, "OSE_START_UTEN_INSTALLASJON": "1"}
     if sys.platform == "win32":
         miljoe = {
             **miljoe,
@@ -433,8 +430,9 @@ def _kjoer(argumenter, miljoe, sjekk_porten=True):
 
 def _sjekk(git, mappe, kode, utskrift):
     """Med .git: stoppet av vernet, foer uv. Uten .git (kontrollen,
-    gjennomgangen 24.10, BH5 og BH6): forbi vernet til spoersmaalet om uv,
-    som faar nei, saa PATH og mappa ikke stopper skriptet foer vernet."""
+    gjennomgangen 24.10, BH5 og BH6): forbi vernet til uv, som ikke
+    installeres i testene (8.47), saa PATH og mappa ikke stopper skriptet
+    foer vernet."""
     assert kode == 1, utskrift
     assert not (mappe / ".env").exists()
     if git == "ingen":
@@ -743,13 +741,15 @@ def _stopp_lytteren(lytter):
     lytter.wait(timeout=30)
 
 
-def _sjekk_porten(hvem, lytter, kode, utskrift):
+def _sjekk_porten(hvem, lytter, kode, utskrift, adresse="http://127.0.0.1:8000"):
+    """Story 8.47: på Windows viser vinduet adressen
+    http://ose-signal.localhost:8000, på Mac fortsatt 127.0.0.1."""
     assert kode == 1, utskrift
     if hvem == "oss":
-        # 3.5e (svaret 24.10 kl. 20:00): skriptet sier fra foer uv, som faar
-        # nei, og den andre versjonen kjoerer videre, fordi den foerst stoppes
-        # rett foer webserveren.
-        assert "Den andre versjonen av OSE Signal kjører allerede på http://127.0.0.1:8000" in utskrift, utskrift
+        # 3.5e (svaret 24.10 kl. 20:00): skriptet sier fra foer uv, som ikke
+        # installeres, og den andre versjonen kjoerer videre, fordi den
+        # foerst stoppes rett foer webserveren.
+        assert f"Den andre versjonen av OSE Signal kjører allerede på {adresse}" in utskrift, utskrift
         assert f"(prosess {lytter.pid})" in utskrift, utskrift
         assert "Den stoppes rett før denne starter appen" in utskrift, utskrift
         assert "Appen trenger uv" in utskrift, utskrift
@@ -757,7 +757,7 @@ def _sjekk_porten(hvem, lytter, kode, utskrift):
         assert lytter.poll() is None, "den andre versjonen ble stoppet foer uv"
     else:
         assert lytter.poll() is None, "den fremmede lytteren ble stoppet"
-        assert "et annet program svarer allerede på http://127.0.0.1:8000" in utskrift, utskrift
+        assert f"et annet program svarer allerede på {adresse}" in utskrift, utskrift
         assert "python" in utskrift.lower() and f"(prosess {lytter.pid})" in utskrift, utskrift
         assert "Skriptet stopper aldri andre programmer." in utskrift, utskrift
         assert "docker compose --profile demo down" in utskrift and "Dobbeltklikk så på nytt." in utskrift
@@ -785,7 +785,7 @@ def test_start_ps1_stopper_bare_den_andre_versjonen_paa_porten(tmp_path, hvem):
         argumenter = [str(powershell), "-NoProfile", "-ExecutionPolicy", "Bypass", "-File"]
         argumenter += [str(mappe / "start" / "start.ps1"), "-Versjon", "demo"]
         kode, utskrift = _kjoer(argumenter, miljoe, sjekk_porten=False)
-        _sjekk_porten(hvem, lytter, kode, utskrift)
+        _sjekk_porten(hvem, lytter, kode, utskrift, "http://ose-signal.localhost:8000")
     finally:
         _stopp_lytteren(lytter)
 
@@ -1068,11 +1068,15 @@ def test_ingen_beskjed_viser_bare_til_readme(navn):
     assert len(beskjedene) >= 10, beskjedene
     for beskjed in beskjedene:
         assert "README" not in beskjed, beskjed
+        # Story 8.47: beskjeden for OSE_START_UTEN_INSTALLASJON=1 ser bare testene.
+        if "OSE_START_UTEN_INSTALLASJON=1" in beskjed:
+            continue
         assert "obbeltklikk" in beskjed or "Last ned en egen kopi" in beskjed, beskjed
     tekst = SKRIPTENE[navn].read_text(encoding="utf-8-sig")
     meldinger = [l for l in _kode(SKRIPTENE[navn]) if re.search(r"\b(Write-Host|echo)\b", l)]
     assert not any("README" in l for l in meldinger), [l for l in meldinger if "README" in l]
-    assert "skriv j og trykk Enter når vinduet spør om uv" in tekst
+    # Story 8.47: vinduet spør ikke om uv.
+    assert "skriv j og trykk Enter når vinduet spør om uv" not in tekst
 
 
 @pytest.mark.parametrize("navn", list(SKRIPTENE))
@@ -1207,8 +1211,8 @@ def _kjoer_35e(tmp_path, navn, tilfelle):
         "OSE_FALSK_UV_LOGG": str(logg),
         "OSE_FALSK_UV_PID": str(pidfil),
         "OSE_FALSK_UV_LYTTER": LYTTEREN,
-        # Uten OSE_START_SVAR_JA, saa spoersmaalet om uv faar nei fra _kjoer
-        # hvis den falske uv ikke blir funnet, og ingenting installeres.
+        # Uten OSE_START_SVAR_JA. _kjoer setter OSE_START_UTEN_INSTALLASJON=1,
+        # saa ingenting installeres hvis den falske uv ikke blir funnet.
         "OSE_START_UTEN_NETTLESER": "1",
         **ekstra,
     }
@@ -1245,7 +1249,7 @@ def _kjoer_35e(tmp_path, navn, tilfelle):
             _drep(int(pidfil.read_text(encoding="utf-8")))
 
 
-def _sjekk_35e(tilfelle, kode, utskrift, linjene, levde, fremmed):
+def _sjekk_35e(tilfelle, kode, utskrift, linjene, levde, fremmed, adresse="http://127.0.0.1:8000"):
     assert kode == 1, utskrift
     stoppet = "Den andre versjonen er stoppet, og porten er ledig."
     beskjeden = "Den stoppes rett før denne starter appen"
@@ -1264,7 +1268,7 @@ def _sjekk_35e(tilfelle, kode, utskrift, linjene, levde, fremmed):
         # sync. Det stoppes ikke, og vinduet sier hva man gjoer.
         assert fremmed is not None, utskrift
         assert linjene == ["sync 0", "demo 1"], (linjene, utskrift)
-        assert "et annet program svarer allerede på http://127.0.0.1:8000" in utskrift, utskrift
+        assert f"et annet program svarer allerede på {adresse}" in utskrift, utskrift
         assert f"(prosess {fremmed})" in utskrift and "Dobbeltklikk så på nytt." in utskrift, utskrift
         assert "Starter appen" not in utskrift and stoppet not in utskrift, utskrift
     else:
@@ -1273,7 +1277,7 @@ def _sjekk_35e(tilfelle, kode, utskrift, linjene, levde, fremmed):
         assert linjene == ["sync 1", f"{midten} 1", "server 0"], (linjene, utskrift)
         assert not levde, utskrift
         assert "Den andre versjonen av OSE Signal (prosess " in utskrift and ") stoppes nå" in utskrift, utskrift
-        assert utskrift.count("kjører allerede på http://127.0.0.1:8000") == 1, utskrift
+        assert utskrift.count(f"kjører allerede på {adresse}") == 1, utskrift
         foer = "Lager demobasen." if tilfelle == "demoen" else "Hentingen gikk ut med kode 1"
         assert utskrift.index(foer) < utskrift.index(stoppet) < utskrift.index("Starter appen"), utskrift
 
@@ -1285,7 +1289,7 @@ def test_start_ps1_frigjoer_porten_rett_foer_webserveren(tmp_path, tilfelle):
     andre versjonen foer uv sync, demobasen eller hentingen, slik at den var
     borte naar uv sync feilet, ikke stoppet den rett foer webserveren, eller
     stoppet et program som tok porten underveis."""
-    _sjekk_35e(tilfelle, *_kjoer_35e(tmp_path, "start.ps1", tilfelle))
+    _sjekk_35e(tilfelle, *_kjoer_35e(tmp_path, "start.ps1", tilfelle), "http://ose-signal.localhost:8000")
 
 
 @pytest.mark.skipif(sys.platform == "win32" or _bash() is None or _lsof() is None, reason="krever bash, lsof og ps")

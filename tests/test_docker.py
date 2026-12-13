@@ -5019,7 +5019,8 @@ STEGENE_I_DOBBELTKLIKKET = (
     "1. **Last ned koden**",
     "2. **Pakk ut.**",
     "3. **Åpne `G74-lund-osen-main` og dobbeltklikk «Start demoen».**",
-    "4. **Svar `j`**",
+    # Story 8.47 (gruppens svar 13.12 kl. 21:55): vinduet spør ikke om uv.
+    "4. **Vent.**",
     "5. **Lukk vinduet**",
 )
 STEGENE_FOER_3_3H = (
@@ -5257,7 +5258,8 @@ AVTRYKK_I_KOM_I_GANG = {
     # Story 9.34 (gruppens svar 09.12 kl. 21:08 og 21:20): ZIP-steget og nøkkelen i tre steg.
     # Var 48ad48ed.... Gjennomgangen (BL8): «og vinduet viser tre steg». Var 21429af6....
     # Gruppens svar 10.12 kl. 11:40 (T2): «I en klon stopper vinduet», uten den doble setningen. Var 395031c7....
-    "Slik virker dobbeltklikket": "8e8b0b1d20af0538a5c19ba96ba9e587d4d40610589490e3eb80976b6895366d",
+    # Story 8.47 (regel 19): uv, KI-teksten, snarveien og nøkkelen uten spørsmål, og adressen og lenken. Var 8e8b0b1d....
+    "Slik virker dobbeltklikket": "158875919701298928e31c35fed10421b36fbc6c5ef093166bfa3d9c4904a005",
     "Står du fast?": "830bc5284b7e7c7445ab840daad4b7e8a2a22a5fb8678b9f8dd1979f0f4e7082",
 }
 
@@ -5667,12 +5669,14 @@ NAVNET = (
 EKTE_LINJA = (
     '<a name="den-ekte-versjonen"></a>**Ekte kurser:** last ned ZIP-fila fra GitHub (Code → Download ZIP), '
     "pakk den ut og dobbeltklikk «Start den ekte versjonen» der, i stedet for «Start demoen». Den spør etter en gratis nøkkel fra EODHD første gang, og starter bare i en kopi fra "
-    "ZIP-fila, ikke i en klon. Første gang tilbyr den også å hente Gemma, en gratis språkmodell som skriver "
-    "KI-teksten på maskinen (prøvd med 15,7 GB minne), eller å bruke din egen API-nøkkel. "
-    # Story 9.34 (svaret 09.12 kl. 21:08, steg 2): grunnen til at «Hent Gemma»
-    # feilet første gang 07.12, er ikke funnet.
-    "Feiler «Hent Gemma», prøv en gang til. Appen virker også "
-    "uten KI-tekst. Docker, uv, Linux, hjelp når du står fast og mer for den som vil: "
+    "ZIP-fila, ikke i en klon. "
+    # Story 8.47: gruppens setning fra svaret 14.12 kl. 00:28, ordrett, med
+    # lenken til «API-nøkler». «Feiler «Hent Gemma», prøv en gang til.» fra
+    # 9.34 er borte, fordi neste start prøver igjen av seg selv.
+    "Gemma hentes automatisk på Windows. På Mac virker appen uten KI-tekst, eller med en egen nøkkel til "
+    "en KI-tjeneste (se [API-nøkler](#api-noekler)). Gemma er en gratis språkmodell som skriver KI-teksten "
+    "på maskinen (prøvd med 15,7 GB minne). Mangler det plass, eller feiler hentingen, starter appen uten "
+    "KI-tekst, og neste start prøver igjen. Docker, uv, Linux, hjelp når du står fast og mer for den som vil: "
     "[Installasjonen](docs/installasjon.md)."
 )
 # Story 9.34 (gjennomgangen, TH4): de fire avsnittene under «Til faglærer:»,
@@ -5687,10 +5691,12 @@ TIL_FAGLAERER_AVSNITTENE = (
     "«Start den ekte versjonen» der ([den ekte versjonen](#den-ekte-versjonen)). Den starter bare i en kopi "
     "fra ZIP-fila, ikke i en klon, og viser ekte kurser. Første gang trenger den en gratis nøkkel fra EODHD. "
     "Lag en gratis konto hos EODHD, kopier nøkkelen derfra og lim den inn når vinduet spør. KI-teksten "
-    "skrives av Gemma, en gratis språkmodell som vinduet på Windows tilbyr å hente til maskinen første gang. Den "
+    # Story 8.47: «henter», ikke «tilbyr å hente», fordi vinduet ikke spør.
+    "skrives av Gemma, en gratis språkmodell som vinduet på Windows henter til maskinen første gang. Den "
     "trenger mye minne, og er prøvd med 15,7 GB. Du kan også bruke en egen nøkkel til en KI-tjeneste. Uten "
     "modell virker appen, men uten KI-tekst. Demoen har ferdige KI-tekster og trenger ingen modell.",
-    "**Snarvei:** på Windows spør vinduet første gang om det skal lage en snarvei på skrivebordet, «OSE "
+    # Story 8.47: vinduet lager snarveien uten å spørre.
+    "**Snarvei:** på Windows lager vinduet første gang en snarvei på skrivebordet, «OSE "
     "Signal (demo)» for demoen og «OSE Signal» for den ekte. Begge kan ligge på samme maskin.",
     # Gruppens svar 10.12 kl. 11:40 (spørsmål A): lenken til demoen etter steg 1–4.
     "**Med Docker Desktop:** [steg 1–4](docs/installasjon.md#med-docker-desktop), så [demoen](docs/installasjon.md#demoen).",
@@ -5800,7 +5806,8 @@ class TestHovedveien:
         # står synlig: å starte inne i ZIP-fila og å ta .command på Windows.
         assert "Ikke start fra inne i ZIP-fila." in steg[2]
         assert "På Windows: den uten `.command`." in steg[3]
-        assert "`j`" in steg[4] and "uv" in steg[4] and "Nettleseren åpner appen" in steg[4]
+        # Story 8.47: uten «Svar `j`», fordi vinduet ikke spør om uv.
+        assert "`j`" not in steg[4] and "uv" in steg[4] and "Nettleseren åpner appen" in steg[4]
         assert "**Lukk vinduet**" in steg[5] and "stoppe" in steg[5]
         # Linja om advarselen lenker til svarene for Windows og Mac.
         assert advarselen.startswith("**Første gang**") and "\n" not in advarselen
@@ -5991,13 +5998,15 @@ class TestHovedveien:
         assert "ikke «Start demoen.command»" in punktene[2] and "Pakk ut først" in punktene[1]
         for setning in (
             "Når vinduet er åpent:",
-            "Skriv `j` og trykk Enter. Det er den offisielle installasjonen fra astral.sh",
+            # Story 8.47: uten spørsmål om uv.
+            "installerer vinduet den med den offisielle installasjonen fra astral.sh",
             "Stopp appen ved å lukke vinduet, eller med Ctrl+C.",
             "**Advarselen fra Windows.**",
             "**Godkjenningen på Mac.**",
             "**Den ekte versjonen** starter bare i en kopi fra «Download ZIP»",
-            # Story 9.34 (gruppens svar 09.12 kl. 21:08, steg 2): som vinduet, i tre steg.
-            "Den ekte versjonen spør etter nøkkelen fra EODHD første gang, og vinduet viser tre steg.",
+            # Story 9.34 (gruppens svar 09.12 kl. 21:08, steg 2) og 8.47 (svaret
+            # 14.12 kl. 00:12): som vinduet, med én linje.
+            "Den ekte versjonen spør etter nøkkelen fra EODHD første gang, med én linje,",
             # Story 3.5i: stien fra docs/installasjon.md.
             "Skriptene står i [`start/`](../start/)",
             "Den bruker port 8000, som Docker.",

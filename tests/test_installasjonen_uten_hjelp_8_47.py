@@ -1,0 +1,968 @@
+"""Story 8.47: installasjonen uten hjelp (gruppens svar 13.12 kl. 21:55 og
+14.12 kl. 00:12, 00:13 og 00:28, spesifikasjonen
+spec-8-47-installasjonen-uten-hjelp.md).
+
+Ingen spørsmål fra dobbeltklikket til appen er åpen, utenom nøkkelen fra
+EODHD, og ingen pause utenom etter en feil. uv, snarveien, Ollama og Gemma
+kommer uten valg. Ollama hentes som zip-fila og pakkes ut i brukermappa,
+ollama serve startes uten vindu, og Gemma hentes med framdrift i vanlige ord.
+Ledig plass sjekkes før noe hentes. Nettleseren åpnes på
+http://ose-signal.localhost:8000, og lenken «Trykk her for å åpne OSE Signal»
+står etter den.
+
+Skriptene leses der det holder. KI-installasjonen og snarveien prøves med
+PowerShell på Windows, med en falsk zip-fil og en falsk Ollama på 127.0.0.1 i
+testen, og en falsk ollama i tmp_path. Ingenting installeres, ingen modell
+hentes, og ingen kall går ut (AD-8). Vertsnavnet prøves med Flask og med
+waitress i testen.
+"""
+
+import http.client
+import io
+import json
+import os
+import re
+import threading
+import time
+import zipfile
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+import pytest
+
+import app as app_modul
+from dokumentene import installasjonen
+from test_dobbeltklikk import _kode
+from test_snarveien_foer_nettleseren_3_7 import POWERSHELL, _ps, _rot
+from test_vis_meg_rundt_8_26 import ekte, klient, mal  # noqa: F401 (fixtures)
+
+ROT = Path(__file__).resolve().parent.parent
+START = ROT / "start"
+PS1 = START / "start.ps1"
+SH = START / "start.sh"
+KI = START / "ki-modell.ps1"
+SNARVEI = START / "snarvei.ps1"
+README = ROT / "README.md"
+HJELP = ROT / "docs" / "hjelp.md"
+CI = ROT / ".github" / "workflows" / "tester.yml"
+WINDOWS = pytest.mark.skipif(
+    os.name != "nt" or POWERSHELL is None, reason="KI-installasjonen og snarveien er for Windows"
+)
+
+# Gruppens tekster 14.12 kl. 00:12, ordrett.
+LENKEN = "Trykk her for å åpne OSE Signal"
+TILLATELSEN = "Windows kan spørre om tillatelse. Trykk Ja for å fortsette."
+# Gruppens setning 14.12 kl. 00:28, ordrett.
+MAC_SETNINGEN = (
+    "Gemma hentes automatisk på Windows. På Mac virker appen uten KI-tekst, eller med en egen nøkkel "
+    "til en KI-tjeneste (se API-nøkler)."
+)
+ADRESSEN = "http://ose-signal.localhost:8000"
+# Regel 21: hardt mellomrom foran %.
+HARDT = "\u00a0"
+SENERE = "Appen starter uten KI-tekst. KI-teksten kommer når Gemma er klar, og neste start prøver igjen."
+INNLEDNINGEN = (
+    "KI-teksten på aksjesidene skrives av Gemma, en gratis språkmodell som kjører på denne maskinen. "
+    "Ollama og Gemma installeres nå, i bakgrunnen, og ingenting sendes ut."
+)
+HENTER_OLLAMA = (
+    "Henter Ollama, programmet Gemma kjører i. Det legges i brukermappa di og trenger ikke administratorrettigheter."
+)
+NOEKKELEN_WINDOWS = (
+    "Lim inn API-nøkkelen fra EODHD her med høyreklikk eller Ctrl+V, og trykk Enter. Den vises som stjerner. "
+    "Har du ingen ennå, lager du en gratis konto på siden som åpnes nå."
+)
+NOEKKELEN_MAC = (
+    "Lim inn API-nøkkelen fra EODHD her med Cmd+V, og trykk Enter. Den vises ikke, men den kommer med. "
+    "Har du ingen ennå, lager du en gratis konto på siden som åpnes nå."
+)
+
+
+def _venter_paa_tast(linjer: list[str]) -> list[str]:
+    return [l for l in linjer if re.search(r"\bRead-Host\b|Les-Med-Frist|ReadKey|\[Console\]::ReadLine|\bread\b", l)]
+
+
+def _meldingene(sti: Path) -> list[str]:
+    """Linjene som skriver noe i vinduet."""
+    return [l for l in _kode(sti) if re.search(r"\b(Write-Host|Read-Host|Stopp|Ki-Senere|echo|stopp|printf)\b", l)]
+
+
+class TestIngenSpoersmaal:
+    """AK1: ingen spørsmål som venter på et tastetrykk før appen er åpen."""
+
+    def test_start_ps1_venter_bare_paa_noekkelen_og_etter_en_feil(self):
+        """Ville feilet hvis start.ps1 fortsatt spurte om uv, eller et nytt
+        spørsmål ventet på et tastetrykk."""
+        assert _venter_paa_tast(_kode(PS1)) == [
+            "if (-not $SvarJa) { [void](Read-Host 'Trykk Enter for å lukke vinduet') }",
+            "$sikker = Read-Host 'Nøkkelen' -AsSecureString",
+        ]
+
+    def test_start_sh_venter_bare_paa_noekkelen_og_etter_en_feil(self):
+        """Ville feilet hvis start.sh fortsatt spurte om uv."""
+        assert _venter_paa_tast(_kode(SH)) == [
+            'read -r -p "Trykk Enter for å lukke vinduet. " _',
+            'read -r -s -p "Nøkkelen: " noekkel',
+        ]
+
+    @pytest.mark.parametrize("sti", [KI, SNARVEI])
+    def test_ki_og_snarveien_spoer_ikke(self, sti):
+        """Ville feilet hvis KI-installasjonen hadde menyen med 1, 2 og 3,
+        valg 2 med egen nøkkel, eller snarveien spurte, eller en av dem brukte
+        fristen fra frist.ps1."""
+        kode = _kode(sti)
+        assert _venter_paa_tast(kode) == []
+        tekst = "\n".join(kode)
+        for borte in (
+            "frist.ps1",
+            "Svar-Frist",
+            "Skriv 1, 2 eller 3",
+            "Ki-EgenNoekkel",
+            "OSE_START_SVAR_KI",
+            "OSE_START_SVAR_SNARVEI",
+            "Skriv j",
+            "Lage snarveien",
+            "Skal den starte denne kopien",
+            "når du har svart",
+        ):
+            assert borte not in tekst, borte
+
+    def test_frist_ps1_er_borte(self):
+        """Ville feilet hvis fila med fristen på 30 sekunder fortsatt fantes,
+        eller et skript viste til den."""
+        assert not (START / "frist.ps1").exists()
+        for fil in START.iterdir():
+            assert "frist.ps1" not in fil.read_text(encoding="utf-8-sig"), fil
+
+    def test_startfilene_har_ingen_pause(self):
+        """Ville feilet hvis en startfil i rota ventet med pause eller set /p."""
+        for fil in (f for f in ROT.glob("Start*") if f.is_file()):
+            tekst = fil.read_text(encoding="utf-8").lower()
+            assert "pause" not in tekst and "set /p" not in tekst and "read " not in tekst, fil
+
+
+@pytest.mark.parametrize("sti", [PS1, SH])
+def test_uv_installeres_uten_spoersmaal(sti):
+    """AK2. Ville feilet hvis vinduet spurte før uv ble installert, eller
+    testene ikke kunne stoppe installasjonen før den starter."""
+    tekst = "\n".join(_kode(sti))
+    installasjon = {
+        PS1: 'powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"',
+        SH: "curl -LsSf https://astral.sh/uv/install.sh | sh",
+    }[sti]
+    vakt = {
+        PS1: "if ($env:OSE_START_UTEN_INSTALLASJON -eq '1') {",
+        SH: 'if [ "${OSE_START_UTEN_INSTALLASJON:-}" = "1" ]; then',
+    }[sti]
+    linja = "uv er ikke installert, så den installeres nå med den offisielle installasjonen fra astral.sh, i brukermappa di."
+    assert "Installere uv nå?" not in tekst and "skriv j" not in tekst.lower()
+    assert tekst.index("Appen trenger uv") < tekst.index(vakt) < tekst.index(linja) < tekst.index(installasjon)
+    assert "uv er ikke installert, og OSE_START_UTEN_INSTALLASJON=1 lar ikke vinduet installere den." in tekst
+
+
+class TestNoekkelen:
+    """AK10: én linje om nøkkelen, med høyreklikk eller Ctrl+V (Cmd+V på Mac)."""
+
+    @pytest.mark.parametrize(("sti", "linja"), [(PS1, NOEKKELEN_WINDOWS), (SH, NOEKKELEN_MAC)])
+    def test_en_linje_foer_noekkelen(self, sti, linja):
+        """Ville feilet med de tre nummererte linjene fra 9.34, eller uten
+        linja rett før spørsmålet og registreringssiden."""
+        meldinger = _meldingene(sti)
+        tekst = "\n".join(_kode(sti))
+        assert sum(linja in m for m in meldinger) == 1
+        for borte in ("1. Lag en gratis konto", "2. Kopier «API token»", "3. Lim den inn her", "Første gang trenger"):
+            assert borte not in tekst, borte
+        spoersmaal = "Read-Host 'Nøkkelen' -AsSecureString" if sti == PS1 else 'read -r -s -p "Nøkkelen: " noekkel'
+        assert tekst.index(linja) < tekst.index("https://eodhd.com/register") < tekst.index(spoersmaal)
+
+
+class TestKIKoden:
+    """AK3, AK4, AK7 og AK9 i koden."""
+
+    def test_ingen_winget_og_intet_installasjonsprogram(self):
+        """Ville feilet hvis Ollama ble installert med winget eller
+        OllamaSetup.exe, som åpner Ollama-appen i et eget vindu og legger den i
+        Oppstart, eller hvis noe startet Ollama-appen."""
+        for sti in (PS1, KI, SNARVEI):
+            tekst = "\n".join(_kode(sti)).lower()
+            assert "winget" not in tekst and "ollamasetup" not in tekst and "ollama app" not in tekst, sti
+        tekst = "\n".join(_kode(KI))
+        assert "$KiZipUrl = 'https://github.com/ollama/ollama/releases/latest/download/ollama-windows-{0}.zip'" in tekst
+        assert "Join-Path $env:LOCALAPPDATA 'OSE Signal'" in tekst
+
+    def test_serve_startes_uten_vindu(self):
+        """AK7. Ville feilet hvis ollama serve ble startet gjennom
+        Start-Process, som kan vise et vindu, og ikke med CreateNoWindow uten
+        skallet."""
+        tekst = "\n".join(_kode(KI))
+        assert "Start-Process" not in tekst and "WindowStyle" not in tekst
+        assert "$start.UseShellExecute = $false" in tekst and "$start.CreateNoWindow = $true" in tekst
+        assert tekst.count("Ki-StartUtenVindu $Ollama 'serve'") == 1
+
+    def test_grensen_er_20_minutter_uten_frist_paa_30_sekunder(self):
+        """AK4. Ville feilet hvis Ollama fortsatt fikk 10, 30 eller 120
+        sekunder, eller grensen ikke var 20 minutter."""
+        tekst = "\n".join(_kode(KI))
+        assert "Ki-Vent" not in tekst and "OSE_START_OLLAMA_VENT" not in tekst
+        assert "return 1200" in tekst and "OSE_START_KI_GRENSE" in tekst
+
+    def test_framdriften_har_hardt_mellomrom(self):
+        """AK5, regel 21. Ville feilet med vanlig mellomrom foran %."""
+        tekst = KI.read_text(encoding="utf-8-sig")
+        assert "$Hardt = [char]0x00A0" in tekst
+        assert 'Write-Host "Henter $Navn … $steg$Hardt%"' in tekst
+
+    def test_linja_om_tillatelsen_vises_ikke(self):
+        """Ollamas dokumentasjon: installasjonen trenger ikke
+        administratorrettigheter. Ville feilet hvis linja om Windows'
+        spørsmål om tillatelse sto i et skript, eller noe ba om
+        administratorrettigheter (UAC omgås eller besvares aldri)."""
+        for sti in (PS1, KI, SNARVEI, SH):
+            tekst = sti.read_text(encoding="utf-8-sig")
+            assert TILLATELSEN not in tekst and "RunAs" not in tekst and "-Verb" not in tekst, sti
+
+    def test_bare_den_ekte_versjonen_paa_windows_henter_gemma(self):
+        """AK9 og svaret kl. 00:28. Ville feilet hvis demoen kunne hente Gemma
+        eller starte Ollama, hvis KI-installasjonen kom etter hentingen eller
+        før nøkkelen, eller hvis start.sh hentet Gemma på Mac."""
+        tekst = PS1.read_text(encoding="utf-8-sig")
+        kall = "Tilby-KI (Split-Path -Parent $PSScriptRoot)"
+        assert tekst.count(kall) == 1 and tekst.count("ki-modell.ps1") == 1
+        demo_gren = tekst.index("Write-Host 'Lager demobasen.'")
+        ekte_gren = tekst.index("Remove-Item Env:OSE_DEMO")
+        assert demo_gren < ekte_gren < tekst.index("Write-Host 'Nøkkelen er lagret i .env.'") < tekst.index(kall)
+        assert tekst.index(kall) < tekst.index("uv run python src/fetch_prices.py")
+        for fil in START.iterdir():
+            if fil.name not in ("start.ps1", "ki-modell.ps1"):
+                assert "Tilby-KI" not in fil.read_text(encoding="utf-8-sig"), fil
+        for fil in (f for f in ROT.glob("Start*") if f.is_file()):
+            assert "ki-modell" not in fil.read_text(encoding="utf-8", errors="replace"), fil
+        mac = "\n".join(_kode(SH)).lower()
+        assert "ollama" not in mac and "gemma" not in mac and "ki-modell" not in mac
+        assert KI.read_bytes().startswith(b"\xef\xbb\xbf")
+
+
+class TestAdressen:
+    """AK11: nettleseren åpnes på ose-signal.localhost, og ingen linje viser
+    127.0.0.1 på Windows."""
+
+    def test_windows_aapner_vertsnavnet_og_spoer_127_0_0_1(self):
+        """Ville feilet hvis nettleseren ble åpnet på 127.0.0.1, eller hvis
+        skriptet spurte appen på vertsnavnet, som bare nettleseren kjenner."""
+        tekst = "\n".join(_kode(PS1))
+        assert f"$Adresse = '{ADRESSEN}'" in tekst and "$Lokal = 'http://127.0.0.1:8000'" in tekst
+        assert "if (Svarer $Lokal) { $klar = $true; break }" in tekst and "Svarer $Adresse" not in tekst
+
+    @pytest.mark.parametrize("sti", [PS1, KI, SNARVEI])
+    def test_ingen_linje_viser_127_0_0_1_paa_windows(self, sti):
+        """Ville feilet hvis en linje i vinduet på Windows viste 127.0.0.1,
+        for eksempel «Appen kjører på http://127.0.0.1:8000.»"""
+        for linje in _meldingene(sti):
+            assert "127.0.0.1" not in linje and not re.search(r"\$(Lokal|KiUrl|KiStandardUrl)\b", linje), linje
+
+    @pytest.mark.parametrize("sti", [PS1, SH])
+    def test_appen_starter_og_kjoerer_uten_adressen(self, sti):
+        """Ville feilet hvis linjene om appen fortsatt hadde adressen."""
+        meldinger = "\n".join(_meldingene(sti))
+        assert "Starter appen." in meldinger and "Appen kjører." in meldinger
+        assert "Starter appen på" not in meldinger and "Appen kjører på" not in meldinger
+        assert "appen svarte ikke etter 2 minutter." in meldinger
+
+
+class TestLenken:
+    """AK14: lenken «Trykk her for å åpne OSE Signal» etter nettleseren."""
+
+    def test_start_ps1_gir_adressen_til_lenken_etter_nettleseren(self):
+        """Ville feilet hvis lenken ikke fikk adressen, eller rekkefølgen med
+        appen som svarer, snarveien og nettleseren var en annen."""
+        tekst = PS1.read_text(encoding="utf-8-sig")
+        kall = (
+            "Snarvei-Og-Nettleser $Versjon (Split-Path -Parent $PSScriptRoot) "
+            "{ -not $server.HasExited } { Start-Process $Adresse } $Adresse"
+        )
+        assert tekst.count(kall) == 1
+        assert "Start-Process $Adresse" not in tekst.replace(kall, "")
+        assert tekst.index(". (Join-Path $PSScriptRoot 'snarvei.ps1')") < tekst.index(kall)
+        assert tekst.index("Write-Host 'Appen kjører.'") < tekst.index(kall) < tekst.index("$server.WaitForExit()")
+
+    def test_start_sh_skriver_lenken_med_osc_8_etter_nettleseren(self):
+        """Ville feilet hvis Mac ikke fikk lenken, med adressen bare inne i
+        lenken, eller fikk den før nettleseren."""
+        tekst = "\n".join(_kode(SH))
+        linja = 'printf \'\\033]8;;%s\\033\\\\%s\\033]8;;\\033\\\\\\n\' "$ADRESSE" "Trykk her for å åpne OSE Signal"'
+        assert tekst.count(linja) == 1, linja
+        assert tekst.index('aapne "$ADRESSE"') < tekst.index(linja) < tekst.index('wait "$server"')
+
+    def test_snarvei_ps1_har_lenken_og_linja_for_det_gamle_vinduet(self):
+        """Spørsmål 6. Ville feilet hvis lenken ikke var en OSC 8-lenke, bare
+        i Windows Terminal, eller det gamle vinduet ikke fikk linja."""
+        tekst = SNARVEI.read_text(encoding="utf-8-sig")
+        assert 'Write-Host "$e]8;;$Adresse$e\\Trykk her for å åpne OSE Signal$e]8;;$e\\"' in tekst
+        assert "Åpnet ikke nettleseren seg, skriver du $($Adresse -replace '^https?://', '') i adressefeltet." in tekst
+        assert "if (-not $env:WT_SESSION) { return $false }" in tekst
+
+
+def _snarvei(tmp_path, versjon="ekte", foer="", kjoerer="{ $true }", **miljoe):
+    rot, skrivebord = _rot(tmp_path)
+    skript = (
+        "$ErrorActionPreference = 'Stop'; [Console]::OutputEncoding = [Text.Encoding]::UTF8; $script:n = 0; "
+        f". '{SNARVEI}'; {foer} "
+        f"Snarvei-Og-Nettleser {versjon} '{rot}' {kjoerer} {{ Write-Host 'FALSK NETTLESER ÅPNET' }} '{ADRESSEN}'; "
+        "Write-Host 'videre'"
+    )
+    standard = {
+        "OSE_SKRIVEBORD": str(skrivebord),
+        "OSE_START_SVAR_JA": "",
+        "OSE_START_UTEN_NETTLESER": "",
+        "WT_SESSION": None,
+    }
+    return _ps(skript, {**standard, **miljoe}), rot, skrivebord
+
+
+@WINDOWS
+class TestSnarveienOgLenken:
+    """AK8 og AK14 med PowerShell: snarveien uten spørsmål, så nettleseren,
+    så lenken."""
+
+    @pytest.mark.parametrize(("versjon", "navn"), [("ekte", "OSE Signal"), ("demo", "OSE Signal (demo)")])
+    def test_snarveien_lages_uten_spoersmaal_foer_nettleseren(self, tmp_path, versjon, navn):
+        """Ville feilet hvis vinduet spurte eller ventet, eller snarveien ikke
+        ble laget før nettleseren ble åpnet."""
+        start = time.monotonic()
+        ut, _, skrivebord = _snarvei(tmp_path, versjon)
+        assert time.monotonic() - start < 30
+        tekst = ut.stdout
+        assert ut.returncode == 0, tekst + ut.stderr
+        assert "Lage snarveien" not in tekst and "Skriv j" not in tekst and "når du har svart" not in tekst, tekst
+        assert tekst.index(f"Snarveien «{navn}» ligger på skrivebordet.") < tekst.index("FALSK NETTLESER ÅPNET")
+        assert (skrivebord / f"{navn}.lnk").exists()
+
+    def test_lenken_i_windows_terminal(self, tmp_path):
+        """Ville feilet hvis lenken ikke var en OSC 8-lenke med adressen bare
+        inne i lenken, eller kom før nettleseren."""
+        ut, _, _ = _snarvei(tmp_path, foer="function Kan-Lenke { $true };")
+        lenken = f"\x1b]8;;{ADRESSEN}\x1b\\{LENKEN}\x1b]8;;\x1b\\"
+        tekst = ut.stdout
+        assert tekst.count(lenken) == 1, repr(tekst) + ut.stderr
+        assert tekst.index("FALSK NETTLESER ÅPNET") < tekst.index(lenken) < tekst.index("videre")
+        assert "Åpnet ikke nettleseren seg" not in tekst
+
+    def test_det_gamle_vinduet_faar_linja_med_adressen(self, tmp_path):
+        """Spørsmål 6. Ville feilet hvis det gamle konsollvinduet fikk escape-
+        tegn den ikke kan vise, eller ingen måte å åpne appen på."""
+        ut, _, _ = _snarvei(tmp_path)
+        tekst = ut.stdout
+        linja = "Åpnet ikke nettleseren seg, skriver du ose-signal.localhost:8000 i adressefeltet."
+        assert tekst.index("FALSK NETTLESER ÅPNET") < tekst.index(linja) < tekst.index("videre"), tekst + ut.stderr
+        assert "\x1b" not in tekst and "127.0.0.1" not in tekst
+
+    def test_kan_lenke_er_nei_uten_windows_terminal_og_uten_konsoll(self, tmp_path):
+        """Ville feilet hvis lenken ble skrevet uten Windows Terminal, eller
+        når utskriften går til en fil eller et rør, som i CI."""
+        for wt in (None, "falsk-økt"):
+            ut = _ps(f". '{SNARVEI}'; Write-Host (Kan-Lenke)", {"WT_SESSION": wt})
+            assert ut.stdout.strip() == "False", ut.stdout + ut.stderr
+
+    def test_lenken_ogsaa_uten_nettleser(self, tmp_path):
+        """Ville feilet hvis lenken manglet når nettleseren ikke åpnes (CI)."""
+        ut, _, _ = _snarvei(tmp_path, OSE_START_UTEN_NETTLESER="1")
+        assert "FALSK NETTLESER" not in ut.stdout and "Åpnet ikke nettleseren seg" in ut.stdout
+
+    def test_ingenting_naar_appen_har_stoppet(self, tmp_path):
+        """Ville feilet hvis snarveien, nettleseren eller lenken kom når appen
+        alt hadde stoppet (gjennomgangen av 3.6, ECH2), eller nettleseren og
+        lenken kom når den stoppet mens snarveien ble laget."""
+        ut, _, skrivebord = _snarvei(tmp_path, kjoerer="{ $false }")
+        assert ut.stdout.strip() == "videre" and not list(skrivebord.iterdir()), ut.stdout
+        ut, _, _ = _snarvei(tmp_path / "to", kjoerer="{ $script:n++; $script:n -le 1 }")
+        assert "FALSK NETTLESER" not in ut.stdout and "Åpnet ikke" not in ut.stdout and "videre" in ut.stdout
+
+    def test_en_feil_i_snarveien_aapner_nettleseren_likevel(self, tmp_path):
+        """Ville feilet hvis en feil i snarveien stoppet appen eller
+        nettleseren (gjennomgangen av 3.7, ECH6)."""
+        ut, _, _ = _snarvei(tmp_path, foer="function Lag-Snarvei { throw 'falsk feil' };")
+        tekst = ut.stdout
+        assert ut.returncode == 0, tekst + ut.stderr
+        assert "Snarveien kunne ikke lages: falsk feil Appen kjører som før." in tekst
+        assert tekst.index("Snarveien kunne ikke lages") < tekst.index("FALSK NETTLESER ÅPNET")
+
+    def test_ci_lager_ingen_snarvei(self, tmp_path):
+        """Ville feilet hvis OSE_START_SVAR_JA=1 (CI) laget en snarvei."""
+        _, _, skrivebord = _snarvei(tmp_path, OSE_START_SVAR_JA="1", OSE_START_UTEN_NETTLESER="1")
+        assert not list(skrivebord.iterdir())
+
+
+class TestVertsnavnet:
+    """AK12 og AK13: appen svarer på ose-signal.localhost:8000, og fanen
+    heter «OSE Signal». Ventes grønne også før rettingen."""
+
+    def test_forsiden_i_demoen(self, klient):  # noqa: F811
+        svar = klient.get("/", base_url=ADRESSEN)
+        assert svar.status_code == 200
+        assert "<title>OSE Signal</title>" in svar.get_data(as_text=True)
+
+    def test_forsiden_i_den_ekte(self, ekte):  # noqa: F811
+        svar = ekte.get("/", base_url=ADRESSEN)
+        assert svar.status_code == 200
+        assert "<title>OSE Signal</title>" in svar.get_data(as_text=True)
+
+    def test_bryteren_godtar_origin_med_vertsnavnet(self, klient):  # noqa: F811
+        """Ville feilet hvis bryteren for KI-teksten avviste skjemaet fra
+        siden når den er åpnet på vertsnavnet. En annen side avvises fortsatt."""
+        svar = klient.post("/ki", base_url=ADRESSEN, headers={"Origin": ADRESSEN}, data={"til": "av"})
+        assert svar.status_code in (302, 303), svar.status_code
+        annen = klient.post("/ki", base_url=ADRESSEN, headers={"Origin": "http://annen.localhost:8000"}, data={})
+        assert annen.status_code == 403
+
+    def test_waitress_svarer_med_vertsnavnet(self, klient):  # noqa: F811
+        """Ville feilet hvis waitress avviste vertsnavnet, slik den ekte
+        webserveren i startskriptene ville gjort."""
+        from waitress import create_server
+
+        tjener = create_server(app_modul.app, host="127.0.0.1", port=0, threads=2)
+        traad = threading.Thread(target=tjener.run, daemon=True)
+        traad.start()
+        try:
+            forbindelse = http.client.HTTPConnection("127.0.0.1", tjener.effective_port, timeout=30)
+            forbindelse.request("GET", "/", headers={"Host": "ose-signal.localhost:8000"})
+            svar = forbindelse.getresponse()
+            html = svar.read().decode("utf-8")
+            forbindelse.close()
+            assert svar.status == 200 and "<title>OSE Signal</title>" in html
+        finally:
+            tjener.close()
+            tjener.task_dispatcher.shutdown()
+            traad.join(10)
+
+
+class _Ollama(BaseHTTPRequestHandler):
+    """En falsk Ollama. merke: svarer bare når fila finnes, som den falske
+    ollama serve lager. linjene: det /api/pull gir. pause: etter så mange
+    linjer sover den, som en henting der ingenting kommer. gjenta: etter
+    linjene sendes den siste om igjen, som Ollama gjør når hentingen står
+    stille."""
+
+    modeller: list = []
+    merke: Path | None = None
+    linjene: list = []
+    pause: int | None = None
+    gjenta: bool = False
+    kall: list = []
+
+    def _svarer(self) -> bool:
+        return self.merke is None or self.merke.exists()
+
+    def do_GET(self):  # noqa: N802
+        if not self._svarer():
+            self.send_response(503)
+            self.end_headers()
+            return
+        data = json.dumps({"models": [{"name": m, "model": m} for m in self.modeller]}).encode()
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+
+    def do_POST(self):  # noqa: N802
+        lengde = int(self.headers.get("Content-Length") or 0)
+        kropp = json.loads(self.rfile.read(lengde) or b"{}")
+        type(self).kall.append((self.path, kropp))
+        if not self._svarer() or self.path != "/api/pull":
+            self.send_response(404)
+            self.end_headers()
+            return
+        self.send_response(200)
+        self.send_header("Content-Type", "application/x-ndjson")
+        self.end_headers()
+        try:
+            for i, linje in enumerate(self.linjene):
+                if self.pause is not None and i == self.pause:
+                    time.sleep(4)
+                    return
+                self.wfile.write((json.dumps(linje) + "\n").encode())
+                self.wfile.flush()
+            if self.gjenta:
+                for _ in range(20):
+                    time.sleep(0.2)
+                    self.wfile.write((json.dumps(self.linjene[-1]) + "\n").encode())
+                    self.wfile.flush()
+                return
+        except OSError:
+            return
+        if any(l.get("status") == "success" for l in self.linjene):
+            type(self).modeller = ["gemma4:e4b"]
+
+    def log_message(self, *_):
+        pass
+
+
+def _hentingen(total=1000, steg=100) -> list[dict]:
+    linjer = [{"status": "pulling manifest"}]
+    linjer += [
+        {"status": "pulling abc", "digest": "sha256:abc", "total": total, "completed": c}
+        for c in range(0, total + 1, steg)
+    ]
+    return [*linjer, {"status": "verifying sha256 digest"}, {"status": "success"}]
+
+
+# Den falske ollama: skriver kallet til loggen, og ollama serve lager merket
+# som gjør at den falske Ollama svarer.
+OLLAMA = (
+    "@echo off\r\n"
+    'echo ollama %*>>"%OSE_TEST_LOGG%"\r\n'
+    'if "%1"=="serve" if not "%OSE_TEST_SERVE_MERKE%"=="" type nul > "%OSE_TEST_SERVE_MERKE%"\r\n'
+    "exit /b 0\r\n"
+)
+
+
+def _zip_fila() -> bytes:
+    """En zip-fil med den falske ollama, der ollama.exe ligger i den ekte."""
+    data = io.BytesIO()
+    with zipfile.ZipFile(data, "w") as z:
+        z.writestr("ollama.cmd", OLLAMA)
+        z.writestr("lib/ollama/les-meg.txt", "falsk")
+    return data.getvalue()
+
+
+class _Zip(BaseHTTPRequestHandler):
+    """Den falske zip-fila fra GitHub. status: 404 gir en feil. pause: halve
+    fila, så ingenting. data: det som sendes."""
+
+    data: bytes = b""
+    status: int = 200
+    pause: bool = False
+    kall: list = []
+
+    def do_GET(self):  # noqa: N802
+        type(self).kall.append(self.path)
+        if self.status != 200:
+            self.send_response(self.status)
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
+        self.send_response(200)
+        self.send_header("Content-Type", "application/zip")
+        self.send_header("Content-Length", str(len(self.data)))
+        self.end_headers()
+        try:
+            if self.pause:
+                self.wfile.write(self.data[: len(self.data) // 2])
+                self.wfile.flush()
+                time.sleep(4)
+                return
+            self.wfile.write(self.data)
+        except OSError:
+            return
+
+    def log_message(self, *_):
+        pass
+
+
+def _tjener(klasse):
+    tjener = ThreadingHTTPServer(("127.0.0.1", 0), klasse)
+    tjener.daemon_threads = True
+    threading.Thread(target=tjener.serve_forever, daemon=True).start()
+    return tjener, f"http://127.0.0.1:{tjener.server_address[1]}"
+
+
+@pytest.fixture
+def ollama():
+    klasse = type(
+        "FalskOllama",
+        (_Ollama,),
+        {"modeller": [], "merke": None, "linjene": _hentingen(), "pause": None, "gjenta": False, "kall": []},
+    )
+    tjener, url = _tjener(klasse)
+    yield klasse, url
+    tjener.shutdown()
+    tjener.server_close()
+
+
+@pytest.fixture
+def zipen():
+    klasse = type("FalskZip", (_Zip,), {"data": _zip_fila(), "status": 200, "pause": False, "kall": []})
+    tjener, url = _tjener(klasse)
+    yield klasse, f"{url}/ollama-windows-amd64.zip"
+    tjener.shutdown()
+    tjener.server_close()
+
+
+def _tilby(tmp_path, ollama_url, zip_url, *, ollama_finnes=False, ledig="100000000000", **valg):
+    """Kjører Tilby-KI fra ki-modell.ps1 som start.ps1 gjør, med brukermappa,
+    LOCALAPPDATA og Program Files i tmp_path, så ingen ekte Ollama finnes,
+    startes eller hentes. Gir utskriften, rota og kallene til den falske
+    ollama."""
+    rot = tmp_path / "rot"
+    rot.mkdir(exist_ok=True)
+    bin_ = tmp_path / "bin"
+    bin_.mkdir(exist_ok=True)
+    for mappe in ("lad", "hjem", "pf"):
+        (tmp_path / mappe).mkdir(exist_ok=True)
+    if ollama_finnes:
+        (bin_ / "ollama.cmd").write_text(OLLAMA, encoding="ascii", newline="")
+    system = os.environ.get("SystemRoot", r"C:\Windows")
+    miljoe = {
+        "PATH": f"{bin_};{system}\\System32;{system}\\System32\\WindowsPowerShell\\v1.0",
+        "PATHEXT": ".COM;.EXE;.BAT;.CMD",
+        "OS": "Windows_NT",
+        "LOCALAPPDATA": str(tmp_path / "lad"),
+        "USERPROFILE": str(tmp_path / "hjem"),
+        "ProgramFiles": str(tmp_path / "pf"),
+        "OLLAMA_MODELS": None,
+        "OSE_KI_TJENESTE": valg.get("tjeneste"),
+        "OSE_KI_OLLAMA_URL": None,
+        "OSE_START_OLLAMA_URL": ollama_url,
+        "OSE_START_OLLAMA_ZIP": zip_url,
+        "OSE_START_KI_GRENSE": valg.get("grense", "5"),
+        "OSE_START_LEDIG": ledig,
+        "OSE_START_SVAR_JA": valg.get("ja", ""),
+        "OSE_START_KI": valg.get("ki", ""),
+        "OSE_START_UTEN_INSTALLASJON": valg.get("uten_installasjon", ""),
+        "OSE_START_UTEN_NETTLESER": "1",
+        "OSE_TEST_LOGG": str(tmp_path / "logg.txt"),
+        "OSE_TEST_SERVE_MERKE": valg.get("merke", ""),
+    }
+    skript = (
+        "$ErrorActionPreference = 'Stop'; [Console]::OutputEncoding = [Text.Encoding]::UTF8; "
+        f". '{KI}'; Tilby-KI '{rot}'; Write-Host 'appen starter'"
+    )
+    ut = _ps(skript, miljoe, "")
+    logg = tmp_path / "logg.txt"
+    kall = logg.read_text(encoding="utf-8", errors="replace").splitlines() if logg.exists() else []
+    return ut, rot, [k.strip() for k in kall]
+
+
+def _linjene(ut) -> list[str]:
+    return [l for l in ut.stdout.splitlines() if l.strip()]
+
+
+@WINDOWS
+class TestKIInstallasjonen:
+    """AK3–AK6 og AK17 med en falsk zip-fil, en falsk ollama og en falsk Ollama."""
+
+    def test_ny_maskin_henter_ollama_som_zip_starter_den_og_henter_gemma(self, tmp_path, ollama, zipen):
+        """Ville feilet hvis vinduet spurte, brukte et installasjonsprogram,
+        ikke pakket ut Ollama i brukermappa, ikke startet den, eller ikke
+        hentet Gemma med framdrift i vanlige ord."""
+        klasse, url = ollama
+        zip_klasse, zip_url = zipen
+        klasse.merke = tmp_path / "serve.merke"
+        ut, rot, kall = _tilby(tmp_path, url, zip_url, merke=str(klasse.merke))
+        tekst = ut.stdout
+        assert ut.returncode == 0 and tekst.rstrip().endswith("appen starter"), tekst + ut.stderr
+        assert "Skriv 1, 2 eller 3" not in tekst and "trykk Enter" not in tekst and TILLATELSEN not in tekst
+        rekkefoelgen = [
+            INNLEDNINGEN,
+            HENTER_OLLAMA,
+            f"Henter Ollama … 0{HARDT}%",
+            f"Henter Ollama … 100{HARDT}%",
+            "Pakker ut Ollama …",
+            "Starter Ollama i bakgrunnen …",
+            f"Henter Gemma … 0{HARDT}%",
+            f"Henter Gemma … 50{HARDT}%",
+            f"Henter Gemma … 100{HARDT}%",
+            "Gemma er hentet. Hentingen lager KI-teksten med den, og ingenting sendes ut.",
+        ]
+        plassene = [tekst.index(t) for t in rekkefoelgen]
+        assert plassene == sorted(plassene), tekst
+        for prosent in (0, 50, 100):
+            assert tekst.count(f"Henter Gemma … {prosent}{HARDT}%") == 1, tekst
+        assert f"Henter Gemma … 5{HARDT}%" not in tekst and "Henter Gemma … 50 %" not in tekst
+        assert kall == ["ollama serve"], kall
+        assert zip_klasse.kall == ["/ollama-windows-amd64.zip"]
+        mappa = tmp_path / "lad" / "OSE Signal"
+        assert sorted(p.name for p in mappa.iterdir()) == ["Ollama"]
+        assert (mappa / "Ollama" / "ollama.cmd").exists() and (mappa / "Ollama" / "lib" / "ollama").is_dir()
+        assert [k for k, _ in klasse.kall] == ["/api/pull"] and klasse.kall[0][1]["model"] == "gemma4:e4b"
+        assert sorted(p.name for p in (rot / "data").iterdir()) == ["ki-modell-klar"]
+
+    def test_ollama_som_svarer_henter_bare_gemma(self, tmp_path, ollama, zipen):
+        """Ville feilet hvis Ollama ble hentet eller startet når den svarer,
+        for eksempel i Docker."""
+        klasse, url = ollama
+        zip_klasse, zip_url = zipen
+        ut, _, kall = _tilby(tmp_path, url, zip_url)
+        assert kall == [] and zip_klasse.kall == [] and "Gemma er hentet." in ut.stdout, ut.stdout + ut.stderr
+        assert "Henter Ollama" not in ut.stdout and "Starter Ollama" not in ut.stdout
+
+    def test_ingenting_naar_ollama_har_modellen(self, tmp_path, ollama, zipen):
+        """Ville feilet hvis vinduet skrev, hentet eller startet noe når Gemma
+        er der, eller ikke skrev merket for siden."""
+        klasse, url = ollama
+        zip_klasse, zip_url = zipen
+        klasse.modeller = ["gemma4:e4b"]
+        ut, rot, kall = _tilby(tmp_path, url, zip_url)
+        assert _linjene(ut) == ["appen starter"], ut.stdout + ut.stderr
+        assert kall == [] and klasse.kall == [] and zip_klasse.kall == []
+        assert sorted(p.name for p in (rot / "data").iterdir()) == ["ki-modell-klar"]
+
+    def test_en_stoppet_ollama_med_modellen_startes_uten_noe_annet(self, tmp_path, ollama, zipen):
+        """Ville feilet hvis en Ollama som er installert, men stoppet, ikke
+        ble startet, eller vinduet hentet noe når den har modellen."""
+        klasse, url = ollama
+        zip_klasse, zip_url = zipen
+        klasse.merke = tmp_path / "serve.merke"
+        klasse.modeller = ["gemma4:e4b"]
+        ut, rot, kall = _tilby(tmp_path, url, zip_url, ollama_finnes=True, merke=str(klasse.merke))
+        assert _linjene(ut) == ["Starter Ollama i bakgrunnen …", "appen starter"], ut.stdout + ut.stderr
+        assert kall == ["ollama serve"] and klasse.kall == [] and zip_klasse.kall == []
+        assert (rot / "data" / "ki-modell-klar").exists()
+
+    def test_feiler_gemma_starter_appen_med_en_linje_og_neste_start_proever_igjen(self, tmp_path, ollama, zipen):
+        """AK6. Ville feilet hvis en feil fra Ollama stoppet vinduet, ble husket
+        som nei, eller linja ikke sa at KI-teksten kommer når Gemma er klar."""
+        klasse, url = ollama
+        _, zip_url = zipen
+        klasse.linjene = [{"status": "pulling manifest"}, {"error": "no space left on device"}]
+        ut, rot, _ = _tilby(tmp_path, url, zip_url)
+        assert ut.returncode == 0 and ut.stdout.rstrip().endswith("appen starter"), ut.stdout + ut.stderr
+        linja = (
+            "Gemma ble ikke hentet (no space left on device). Sjekk at maskinen er koblet til nettet, "
+            f"og at det er plass på disken. {SENERE}"
+        )
+        assert linja in ut.stdout, ut.stdout
+        assert not (rot / "data").exists()
+        klasse.linjene = _hentingen()
+        ut, rot, _ = _tilby(tmp_path, url, zip_url)
+        assert "Gemma er hentet." in ut.stdout and (rot / "data" / "ki-modell-klar").exists(), ut.stdout
+
+    def test_en_henting_som_slutter_for_tidlig(self, tmp_path, ollama, zipen):
+        """Ville feilet hvis en henting uten «success» ble regnet som ferdig."""
+        klasse, url = ollama
+        _, zip_url = zipen
+        klasse.linjene = _hentingen()[:-2]
+        ut, rot, _ = _tilby(tmp_path, url, zip_url)
+        assert "Gemma ble ikke hentet (hentingen sluttet før den var ferdig)." in ut.stdout, ut.stdout + ut.stderr
+        assert "Gemma er hentet." not in ut.stdout and not (rot / "data").exists()
+
+    @pytest.mark.parametrize("hvordan", ["ingenting", "samme_linje"])
+    def test_gemma_som_staar_stille_gaar_videre_etter_grensen(self, tmp_path, ollama, zipen, hvordan):
+        """AK4. Ville feilet hvis vinduet ventet uten grense på en henting der
+        ingenting kommer, eller der Ollama sender den samme linja om igjen,
+        eller ikke sa hva som mangler."""
+        klasse, url = ollama
+        _, zip_url = zipen
+        if hvordan == "ingenting":
+            klasse.pause = 2
+        else:
+            klasse.linjene = _hentingen()[:3]
+            klasse.gjenta = True
+        start = time.monotonic()
+        ut, rot, _ = _tilby(tmp_path, url, zip_url, grense="1")
+        assert time.monotonic() - start < 30
+        assert f"Gemma har ikke kommet videre på 1 sekunder. {SENERE}" in ut.stdout, ut.stdout + ut.stderr
+        assert ut.stdout.rstrip().endswith("appen starter") and not (rot / "data").exists()
+
+    def test_ollama_som_ikke_starter_gaar_videre_etter_grensen(self, tmp_path, ollama, zipen):
+        """AK4. Ville feilet hvis vinduet ventet uten grense på Ollama, eller
+        hentet Gemma når Ollama ikke svarte."""
+        klasse, url = ollama
+        _, zip_url = zipen
+        klasse.merke = tmp_path / "kommer-aldri"
+        ut, _, kall = _tilby(tmp_path, url, zip_url, ollama_finnes=True, grense="1")
+        assert kall == ["ollama serve"], kall
+        assert f"Ollama har ikke startet etter 1 sekunder. {SENERE}" in ut.stdout, ut.stdout + ut.stderr
+        assert klasse.kall == [] and ut.stdout.rstrip().endswith("appen starter")
+
+    def test_zip_fila_som_ikke_finnes_gir_linja(self, tmp_path, ollama, zipen):
+        """Ville feilet hvis en feil fra GitHub stoppet vinduet, eller noe ble
+        liggende igjen."""
+        klasse, url = ollama
+        zip_klasse, zip_url = zipen
+        klasse.merke = tmp_path / "serve.merke"
+        zip_klasse.status = 404
+        ut, _, kall = _tilby(tmp_path, url, zip_url)
+        linja = next((l for l in ut.stdout.splitlines() if l.startswith("Ollama ble ikke hentet (")), "")
+        assert "404" in linja, ut.stdout + ut.stderr
+        assert linja.endswith(f"). Sjekk at maskinen er koblet til nettet, og at det er plass på disken. {SENERE}")
+        assert kall == [] and klasse.kall == [] and ut.stdout.rstrip().endswith("appen starter")
+        assert not list((tmp_path / "lad" / "OSE Signal").iterdir())
+
+    def test_zip_fila_som_staar_stille_gaar_videre_etter_grensen(self, tmp_path, ollama, zipen):
+        """AK4. Ville feilet hvis vinduet ventet uten grense på zip-fila, eller
+        en halv zip-fil ble liggende."""
+        klasse, url = ollama
+        zip_klasse, zip_url = zipen
+        klasse.merke = tmp_path / "serve.merke"
+        zip_klasse.data = b"x" * 3_000_000
+        zip_klasse.pause = True
+        start = time.monotonic()
+        ut, _, kall = _tilby(tmp_path, url, zip_url, grense="1")
+        assert time.monotonic() - start < 30
+        assert f"Ollama har ikke kommet videre på 1 sekunder. {SENERE}" in ut.stdout, ut.stdout + ut.stderr
+        assert kall == [] and not list((tmp_path / "lad" / "OSE Signal").iterdir())
+
+    def test_en_zip_fil_som_ikke_kan_pakkes_ut(self, tmp_path, ollama, zipen):
+        """Ville feilet hvis en ødelagt zip-fil stoppet vinduet, eller ble
+        liggende."""
+        klasse, url = ollama
+        zip_klasse, zip_url = zipen
+        klasse.merke = tmp_path / "serve.merke"
+        zip_klasse.data = b"ikke en zip-fil"
+        ut, _, kall = _tilby(tmp_path, url, zip_url)
+        linja = next((l for l in ut.stdout.splitlines() if l.startswith("Ollama kunne ikke pakkes ut (")), "")
+        assert linja.endswith(f"). Sjekk at det er plass på disken. {SENERE}"), ut.stdout + ut.stderr
+        assert kall == [] and not list((tmp_path / "lad" / "OSE Signal").iterdir())
+
+    def test_for_lite_plass_henter_ingenting_og_neste_start_proever_igjen(self, tmp_path, ollama, zipen):
+        """AK17 (svaret kl. 00:28). Ville feilet hvis vinduet hentet noe uten
+        plass, skrev mer enn én linje, stoppet appen eller husket det, eller
+        hvis neste start med nok plass ikke hentet."""
+        klasse, url = ollama
+        zip_klasse, zip_url = zipen
+        klasse.merke = tmp_path / "serve.merke"
+        disk = tmp_path.drive
+        ut, rot, kall = _tilby(tmp_path, url, zip_url, merke=str(klasse.merke), ledig="1000000000")
+        linja = (
+            f"Det er ikke nok ledig plass til Ollama og Gemma: de trenger om lag 15,3 GB på {disk}, "
+            f"og der er 1,0 GB ledig. {SENERE}"
+        )
+        assert _linjene(ut) == [linja, "appen starter"], ut.stdout + ut.stderr
+        assert kall == [] and klasse.kall == [] and zip_klasse.kall == []
+        assert not (rot / "data").exists() and not (tmp_path / "lad" / "OSE Signal").exists()
+        ut, rot, kall = _tilby(tmp_path, url, zip_url, merke=str(klasse.merke))
+        assert "Gemma er hentet." in ut.stdout and kall == ["ollama serve"], ut.stdout + ut.stderr
+        assert (rot / "data" / "ki-modell-klar").exists()
+
+    def test_naar_ollama_finnes_trengs_bare_plass_til_gemma(self, tmp_path, ollama, zipen):
+        """Ville feilet hvis grensen regnet med Ollama når den alt svarer, eller
+        ikke stoppet hentingen av Gemma uten plass."""
+        klasse, url = ollama
+        _, zip_url = zipen
+        ut, _, _ = _tilby(tmp_path, url, zip_url, ledig="5000000000")
+        linja = (
+            f"Det er ikke nok ledig plass til Ollama og Gemma: de trenger om lag 9,5 GB på {tmp_path.drive}, "
+            f"og der er 5,0 GB ledig. {SENERE}"
+        )
+        assert _linjene(ut) == [linja, "appen starter"] and klasse.kall == [], ut.stdout + ut.stderr
+        ut, _, _ = _tilby(tmp_path, url, zip_url, ledig="10000000000")
+        assert "Gemma er hentet." in ut.stdout, ut.stdout + ut.stderr
+
+    def test_uten_installasjon_i_testene(self, tmp_path, ollama, zipen):
+        """Ville feilet hvis OSE_START_UTEN_INSTALLASJON=1 kunne hente Ollama
+        eller Gemma."""
+        klasse, url = ollama
+        zip_klasse, zip_url = zipen
+        klasse.merke = tmp_path / "serve.merke"
+        ut, _, kall = _tilby(tmp_path, url, zip_url, uten_installasjon="1")
+        assert f"Ollama er ikke installert (OSE_START_UTEN_INSTALLASJON=1). {SENERE}" in ut.stdout, ut.stdout
+        assert kall == [] and zip_klasse.kall == [] and klasse.kall == []
+        klasse.merke = None
+        ut, _, _ = _tilby(tmp_path, url, zip_url, uten_installasjon="1")
+        assert f"Gemma er ikke hentet (OSE_START_UTEN_INSTALLASJON=1). {SENERE}" in ut.stdout, ut.stdout
+        assert klasse.kall == []
+
+    def test_ci_henter_ingenting(self, tmp_path, ollama, zipen):
+        """Ville feilet hvis OSE_START_SVAR_JA=1 (CI) hentet noe, og hvis
+        OSE_START_KI=1 ikke slo installasjonen på igjen."""
+        klasse, url = ollama
+        zip_klasse, zip_url = zipen
+        ut, rot, kall = _tilby(tmp_path, url, zip_url, ja="1")
+        assert _linjene(ut) == ["appen starter"] and klasse.kall == [] and not (rot / "data").exists()
+        ut, _, _ = _tilby(tmp_path, url, zip_url, ja="1", ki="1")
+        assert "Gemma er hentet." in ut.stdout, ut.stdout + ut.stderr
+
+    def test_et_ikke_naa_fra_foer_gjelder(self, tmp_path, ollama, zipen):
+        """Spørsmål 2. Ville feilet hvis et svar 3 fra før 8.47 ble overstyrt."""
+        klasse, url = ollama
+        _, zip_url = zipen
+        (tmp_path / "rot" / "data").mkdir(parents=True)
+        (tmp_path / "rot" / "data" / "ki-nei-ekte").write_text("nei", encoding="utf-8")
+        ut, _, kall = _tilby(tmp_path, url, zip_url)
+        assert kall == [] and klasse.kall == [] and _linjene(ut) == ["appen starter"]
+
+    @pytest.mark.parametrize(
+        "linjer",
+        [
+            "OSE_KI_TJENESTE=lokal\r\nOSE_KI_TJENESTE=av\r\n",
+            "OSE_KI_TJENESTE=gemini # egen nøkkel\r\n",
+            "export OSE_KI_TJENESTE=openai\r\n",
+        ],
+    )
+    def test_env_leses_som_hentingen_leser_den(self, tmp_path, ollama, zipen, linjer):
+        """Gjennomgangen av 3.7 (ECH2). Ville feilet hvis vinduet leste den
+        første linja, en kommentar eller export annerledes enn python-dotenv,
+        og hentet Gemma når hentingen har et annet valg."""
+        from dotenv import dotenv_values
+
+        klasse, url = ollama
+        _, zip_url = zipen
+        rot = tmp_path / "rot"
+        rot.mkdir()
+        (rot / ".env").write_bytes(linjer.encode("utf-8"))
+        assert dotenv_values(rot / ".env")["OSE_KI_TJENESTE"] != "lokal"
+        ut, _, _ = _tilby(tmp_path, url, zip_url)
+        assert klasse.kall == [] and _linjene(ut) == ["appen starter"], ut.stdout + ut.stderr
+
+    def test_miljoeet_gaar_foran_env(self, tmp_path, ollama, zipen):
+        """Gjennomgangen av 3.7 (ECH3). Ville feilet hvis vinduet hentet Gemma
+        når miljøet har en annen tjeneste."""
+        klasse, url = ollama
+        _, zip_url = zipen
+        ut, _, _ = _tilby(tmp_path, url, zip_url, tjeneste="gemini")
+        assert klasse.kall == [] and _linjene(ut) == ["appen starter"], ut.stdout + ut.stderr
+
+
+class TestDokumentene:
+    """AK15: README-en, installasjonen og hjelpen sier det samme som vinduet."""
+
+    def test_readme_har_setningen_om_mac_ordrett(self):
+        """Svaret kl. 00:28. Ville feilet hvis setningen manglet eller var
+        endret. Lenken rundt «API-nøkler» teller ikke."""
+        readme = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", README.read_text(encoding="utf-8"))
+        assert readme.count(MAC_SETNINGEN) == 1
+
+    def test_ingen_spoersmaal_eller_frist_i_dokumentene(self):
+        """Ville feilet hvis et dokument fortsatt sa at vinduet spør om uv,
+        snarveien eller KI-teksten, at man svarer j, eller at det venter i 30
+        sekunder."""
+        for navn, tekst in (
+            ("README", README.read_text(encoding="utf-8")),
+            ("installasjonen", installasjonen()),
+            ("hjelpen", HJELP.read_text(encoding="utf-8")),
+        ):
+            for borte in (
+                "**Svar `j`**",
+                "Skriv `j` og trykk Enter",
+                "spør vinduet om det skal installeres",
+                "spør vinduet første gang om det skal lage",
+                "spør vinduet også om det skal lage",
+                "tilbyr å hente",
+                "tilbyr den også å hente",
+                "Feiler «Hent Gemma»",
+                "Vinduet spør om KI-teksten første gang.",
+                "Vinduet venter høyst 30 sekunder",
+                "Svarer du ikke på 30 sekunder",
+                "1, hent Gemma",
+                "vinduet viser tre steg",
+            ):
+                assert borte not in tekst, (navn, borte)
+
+    def test_hjelpen_sier_at_neste_start_proever_igjen(self):
+        """Ville feilet hvis hjelpen ikke sa hva som skjer når Gemma ikke blir
+        hentet, eller at det er lenken etter nettleseren."""
+        hjelp = HJELP.read_text(encoding="utf-8")
+        svaret = hjelp.split("### KI-teksten kommer ikke etter første start.\n", 1)[1].split("\n### ", 1)[0]
+        assert "Neste start prøver igjen." in svaret and "ledig plass" in svaret and "På Mac" in svaret
+        nettleseren = hjelp.split("### Nettleseren åpnes ikke.\n", 1)[1].split("\n### ", 1)[0]
+        assert f"«{LENKEN}»" in nettleseren and "ose-signal.localhost:8000" in nettleseren
+
+    def test_installasjonen_sier_zip_fila_plassen_og_lenken(self):
+        """Ville feilet hvis installasjonen ikke sa hvor Ollama legges, hvor
+        mye plass som trengs, at neste start prøver igjen, eller hvilken
+        adresse nettleseren åpner."""
+        tekst = installasjonen()
+        assert "`%LOCALAPPDATA%\\OSE Signal\\Ollama`" in tekst
+        assert "15,3 GB" in tekst and "9,5 GB" in tekst and "neste start prøver igjen" in tekst
+        assert "http://ose-signal.localhost:8000" in tekst and f"«{LENKEN}»" in tekst
+
+
+def test_ci_kjoerer_testene_for_8_47_paa_windows():
+    """AK16. Ville feilet hvis CI ikke kjørte testene for 8.47 på Windows,
+    eller godtok at de ble hoppet over."""
+    ci = CI.read_text(encoding="utf-8")
+    steget = ci.split("- name: Installasjonen uten hjelp på Windows (8.47)\n", 1)[1].split("\n      - name:", 1)[0]
+    assert "if: runner.os == 'Windows'" in steget
+    assert "uv run pytest -q -p no:cacheprovider -rs tests/test_installasjonen_uten_hjelp_8_47.py" in steget
+    assert 'if grep -q "skipped" "$RUNNER_TEMP/uten-hjelp.log"; then' in steget and "exit 1" in steget
