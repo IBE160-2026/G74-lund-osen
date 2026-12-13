@@ -2,7 +2,7 @@
 title: "Brukertesten"
 status: aktiv
 created: 2026-10-23
-updated: 2026-12-13T22:37
+updated: 2026-12-14T00:17
 ---
 
 # Brukertesten
@@ -315,6 +315,8 @@ Spørsmålet for SM-11 har sine egne felt under «Oppgave B, et ekstra spørsmå
 Resultatet føres etterpå her, i §7 i PRD-en (SM-1, med en datert linje i `prd-endringslogg.md`) og i vurderingsmatrisen, med det tallet testen gir, også om det er over 5 minutter.
 
 ## Brukertesten av installasjonen 13.12
+
+*Rettet 2026-12-14 (gruppens svar kl. 00:12, rådet anbefalte det, instruksjonen i `docs/ai-prompts/2026-12-14.md`):* 8.47 bygges likevel. Beskjedene kl. 22:38 og 22:45 om å droppe den er trukket tilbake. Funnene under rettes hvis gruppen godtar prøven mandag 14.12 før kl. 18 ([spesifikasjonen](../_bmad-output/implementation-artifacts/spec-8-47-installasjonen-uten-hjelp.md), med sjekklista for prøven). Ellers står de som «funnet, ikke rettet», og installasjonen leveres som i dag.
 
 *Lagt til 2026-12-13 (gruppens svar kl. 22:38, instruksjonen i `docs/ai-prompts/2026-12-13.md`):* gruppen prøvde installasjonen 13.12. Funnene er funnet, ikke rettet før innleveringen. Installasjonen og adressen leveres som i dag. Story 8.47, som skulle rette dem, bygges ikke.
 
