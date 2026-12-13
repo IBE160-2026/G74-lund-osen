@@ -346,7 +346,14 @@ def bygg_sammenligning(
     if grunnlag is None and utfall is not None and utfall.art is Art.IKKE_KJOERT:
         tekst = GRUNNTEKST[Grunn.KURS_IKKE_FRA_DAGEN]
     endring = None
-    if grunnlag is not None and paa_slutt is not None and grunnlag.dato <= slutt:
+    # Gjennomgangen av 8.44, M2 (ECH5): ved «Velg dag» står «–» når dagen er
+    # radens egen dag, for eksempel når aksjen mangler kurs siste boersdag,
+    # ikke en endring fra raden til den samme raden.
+    if (
+        grunnlag is not None
+        and paa_slutt is not None
+        and (grunnlag.dato <= slutt if periode else grunnlag.dato < slutt)
+    ):
         endring = endring_i_prosent([grunnlag, paa_slutt])
     return Rad(
         aksje=post.aksje,

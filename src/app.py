@@ -1474,6 +1474,8 @@ def _tabellsiden(aktiv: str):
     # signalet fra 8.11 og 8.23 er tatt bort, fordi det ikke viste noe
     # tabellen ikke alt viser under «Skilte seg ut».
     overskrift_ut = alle_som_skilte_seg_ut if bare_min else skilte_seg_ut
+    # Gjennomgangen 13.12, M2: radene tabellen viser, med dagraden under.
+    viste_rader = sortert if sortert is not None else [*skilte_seg_ut, *oevrige]
     # Story 8.34, gjennomgangen 07.12 (BL1, GT1): telleren i overskriften
     # teller samme mengde som nevneren, aksjene med kurs den nyeste dagen. En
     # aksje som henger en dag etter, har styrken fra sin egen siste dag og
@@ -1611,8 +1613,12 @@ def _tabellsiden(aktiv: str):
         siste_dag=siste_dagen,
         # Story 8.44 (AK15, spørsmål 14, som foreslått): dagen i «Sammenlign
         # siste børsdag med» er børsdagen før siste etter kalenderen, så
-        # endringen i dagraden er den samme som siste børsdag.
-        samme_endring=bool(sammenligner) and valg.periode == VELG and _er_forrige_boersdag(valg.dag, siste_dagen),
+        # endringen i dagraden er den samme som siste børsdag. Gjennomgangen
+        # 13.12, M2 (ECH5): bare når alle radene i tabellen har siste børsdag.
+        samme_endring=bool(sammenligner)
+        and valg.periode == VELG
+        and _er_forrige_boersdag(valg.dag, siste_dagen)
+        and all(rad.dato == siste_dagen for rad in viste_rader if rad.under is not None),
         periodeledd=ledd,
         standard_adresse=side_adresse(sti, None, alle, ledd, bare_min),
         # Story 2.12: «Dine egne aksjer» på oversikten og «Din egen liste» i
