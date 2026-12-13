@@ -626,10 +626,12 @@ class TestAK32LenkenISiden:
 
 # --- AK33, AK36 og AK37: kalenderen -------------------------------------------
 
+# Gruppens svar 13.12 kl. 11:30 (rådet anbefalte det): den kortere teksten,
+# så steg 18 i omvisningen ikke mister en ring ved 1366 × 768, og de tre
+# grunnene fra parentesen står i docs/hjelp.md.
 I_ETTERTID = (
-    "Stiplet ramme og «i ettertid»: appen skrev ingen vurdering den kvelden, fordi kursene ikke ble hentet da "
-    "(før appen begynte å hente, før aksjen kom med i lista, eller en kveld uten henting). Signalet er regnet "
-    "senere fra kursene, med regelen slik den er nå. Slike dager har ingen KI-tekst."
+    "Stiplet ramme og «i ettertid»: kursene ble ikke hentet den kvelden, så appen skrev ingen vurdering da. "
+    "Signalet er regnet senere fra kursene, med regelen slik den er nå. Slike dager har ingen KI-tekst."
 )
 
 
@@ -640,6 +642,14 @@ class TestAK33IEttertid:
         s = side(versjon, "/aksje/BRFE")
         forklaring = re.search(r'<ul class="dagforklaring".*?</ul>', s, re.S).group()
         assert I_ETTERTID in tekst(forklaring)
+
+    def test_de_tre_grunnene_staar_i_hjelpen(self, versjon):
+        """Svaret 13.12 kl. 11:30. Ville feilet med parentesen i raden over
+        kalenderen, som før, eller uten de tre grunnene i docs/hjelp.md."""
+        grunnene = "før appen begynte å hente, før aksjen kom med i lista, eller en kveld uten henting"
+        hjelp = (ROT / "docs" / "hjelp.md").read_text(encoding="utf-8")
+        assert grunnene in hjelp
+        assert grunnene not in tekst(side(versjon, "/aksje/BRFE"))
 
     def test_hjelpen_sier_grunnen(self):
         """Ville feilet uten grunnen i hjelpen bak ?, eller over 50 ord, også

@@ -33,9 +33,8 @@ LINJA = re.compile(
 # Story 8.44 (AK33, gruppens svar 11.12 kl. 20:46 på spørsmål 23): grunnen
 # til at dagen er regnet i ettertid.
 ETTERTID = (
-    "Stiplet ramme og «i ettertid»: appen skrev ingen vurdering den kvelden, fordi kursene ikke ble hentet da "
-    "(før appen begynte å hente, før aksjen kom med i lista, eller en kveld uten henting). Signalet er regnet "
-    "senere fra kursene, med regelen slik den er nå. Slike dager har ingen KI-tekst."
+    "Stiplet ramme og «i ettertid»: kursene ble ikke hentet den kvelden, så appen skrev ingen vurdering da. "
+    "Signalet er regnet senere fra kursene, med regelen slik den er nå. Slike dager har ingen KI-tekst."
 )
 
 
