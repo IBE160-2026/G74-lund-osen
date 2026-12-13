@@ -1882,6 +1882,9 @@ header.stripe button.sideknapp[hidden] { display: none; }
 /* Story 8.38 (spørsmål 40): raden om «ikke målt ennå» ble lengre, så radene under
    gruppene i steg 29 står tettere, og ringene ved 390 px står fortsatt over boksen (ECH4). */
 .omvisning-innhold p.omvisning-gruppe + .omvisning-rader .omvisning-rad { padding: 0; }
+/* Gjennomgangen av 8.44 (BL12): en liste der skriptet har tatt bort alle radene
+   (krever), tar ikke plass, som justeringsdagen i steg 16 uten strek. */
+.omvisning-rader:empty { display: none; }
 /* Story 8.38 (AK47): små ruter med klassene fra børsometeret. */
 .omvisning-ruteskala { display: flex; flex-direction: column; gap: 3px; }
 .omvisning-ruteskala.storrelser { flex-direction: row; align-items: flex-end; gap: 4px; }

@@ -863,15 +863,22 @@ def _innhold(
         # grafen har (krever). «Regnet i ettertid» bare når grafen har en slik dag.
         alle = f"{tall(ANTALL_SJEKKER, 'heltall')} av {tall(ANTALL_SJEKKER, 'heltall')}"
         utslag = alle if p.terskel >= ANTALL_SJEKKER else f"{tall(p.terskel, 'heltall')} eller {alle}"
+        # Gjennomgangen 13.12 (BL12 og ECH8): også raden for den store prikken
+        # har krever, overlinja står bare når grafen har en dag med signal, og
+        # justeringsdagen står i en egen liste, ikke under overlinja.
         return Markup("").join(
             [
-                Markup('<p class="omvisning-gruppe">Dager med {}:</p>').format(utslag),
+                Markup('<p class="omvisning-gruppe" data-krever="svg.graf .signaldag">Dager med {}:</p>').format(
+                    utslag
+                ),
                 rader(
                     rad(grafmerke("positiv"), "Positiv", krever="svg.graf .signaldag.positiv"),
                     rad(grafmerke("negativ"), "Negativ", krever="svg.graf .signaldag.negativ"),
                     rad(grafmerke("blandet"), "Blandet", krever="svg.graf .signaldag.blandet"),
-                    rad(grafmerke("alle"), f"{alle}: alle tre slo ut"),
+                    rad(grafmerke("alle"), f"{alle}: alle tre slo ut", krever="svg.graf .signaldag.alle"),
                     rad(grafmerke("ettertid"), "Regnet i ettertid", krever="svg.graf .signaldag.ettertid"),
+                ),
+                rader(
                     rad(
                         grafmerke("justeringsdag"),
                         "Justeringsdag: kursen er justert",
