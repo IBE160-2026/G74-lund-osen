@@ -2065,11 +2065,16 @@ def _her() -> str:
     # Gjennomgangen av 8.41 (ECH2, AK5): en fra appen ikke kjenner, eller fra
     # to ganger, tas ut, så verdien ikke står i panelets skjemaer. En kjent
     # fra følger med, så panelet sender tilbake dit aksjesiden kom fra.
+    # Gjennomgangen 13.12, H2 (ECH1): kvitteringen etter «Slett linja»
+    # (slettet=…) følger heller ikke med, så kvitteringen og «Angre» etter
+    # neste skjema gjelder den siste slettingen.
     fra_er_kjent = _kom_fra().kjent
     sporring = "&".join(
         del_
         for del_ in sporring.split("&")
-        if del_ and not del_.startswith(f"{LAGRET}=") and (fra_er_kjent or unquote_plus(del_.split("=", 1)[0]) != FRA)
+        if del_
+        and not del_.startswith((f"{LAGRET}=", f"{SLETTET}="))
+        and (fra_er_kjent or unquote_plus(del_.split("=", 1)[0]) != FRA)
     )
     return quote(request.path, safe="/-._~!$&'()*+,;=:@") + (f"?{sporring}" if sporring else "")
 
