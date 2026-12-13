@@ -2,7 +2,7 @@
 title: "Brukertesten"
 status: aktiv
 created: 2026-10-23
-updated: 2026-12-13T14:17
+updated: 2026-12-13T22:21
 ---
 
 # Brukertesten
@@ -313,6 +313,16 @@ Spørsmålet for SM-11 har sine egne felt under «Oppgave B, et ekstra spørsmå
 | Funn, med forslag til UX-loggen | |
 
 Resultatet føres etterpå her, i §7 i PRD-en (SM-1, med en datert linje i `prd-endringslogg.md`) og i vurderingsmatrisen, med det tallet testen gir, også om det er over 5 minutter.
+
+## README-prøven 13.12
+
+*Lagt til 2026-12-13 (gruppens svar kl. 21:32, rådet anbefalte det, instruksjonen i `docs/ai-prompts/2026-12-13.md`):* en person utenfor gruppen installerte den ekte versjonen fra README-en på egen maskin, med egen gratis nøkkel hos EODHD, og prøvde også demoen. Prøven var ikke en del av brukertest 3, og ingen tid ble tatt. Ingenting som kan kjenne personen igjen, er ført, og heller ingen kurser eller volumer (regel 16).
+
+**Funn 1, den ekte versjonen.** «Følg en aksje» viste ingen aksjer, og de ferdige listene i steg 3 («Velg aksjene dine» i «Din egen liste: kom i gang») var tomme. Årsaken ble bekreftet ved lesing samme kveld, uten kode og uten kall: lista over aksjene på Oslo Børs (tabellen `boersliste`) fylles bare av `fetch_prices.py --les-boerslista`, fra en fil som ikke er i repoet (regel 10), og verken startfilene eller kveldshentingen kaller den.
+
+**Funn 2, søket på «Følg en aksje».** I demoen skrev personen «b» og fikk Vikvåg Forbruk først, fordi søket treffer inne i navnet.
+
+**Det som gjøres: story 8.46.** Hentingen henter lista over Oslo Børs med 1 kall når den mangler i basen, bare med kall som er igjen av dagens og aldri fra bonuskvoten, og lagrer svaret i `data/`. Til da står «Lista over aksjene på Oslo Børs er ikke hentet ennå. Den hentes ved neste henting og bruker 1 kall.» på «Følg en aksje» og i steg 3. Søket viser aksjene der tickeren eller navnet begynner med det som er skrevet, først, og «Følg en aksje» sier «Aksjer appen alt følger, står ikke i lista.» Begge tekstene er godkjent ordrett. Spesifikasjonen er [spec-8-46-boerslista-og-soeket.md](../_bmad-output/implementation-artifacts/spec-8-46-boerslista-og-soeket.md). Storyen flettes ikke før mandag 14.12, og 8.44 går foran.
 
 ## Funnene
 
