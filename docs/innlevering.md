@@ -2,7 +2,7 @@
 title: "Leveranseliste — IBE160, gruppe G74"
 status: aktiv
 created: 2026-09-22
-updated: 2026-12-11T19:33
+updated: 2026-12-13T11:26
 ---
 
 # Leveranseliste — IBE160, gruppe G74
@@ -54,6 +54,7 @@ Hver story og status står i [sprintstatusen](../_bmad-output/implementation-art
 
 - **Lørdag 12.12:** sjekklisten for README-prøven lages, bare som dokument.
 - **Søndag 13.12:** det siste flettes først, 8.44, og KI-rettingen hvis vilkåret kl. 12 holder (8.42, 8.43 og 8.44 er da flettet). Så tar gruppen README-prøven om ettermiddagen. Den tas på main slik den står da, fra en ren kopi (ZIP fra GitHub), og bare etter README-en.
+  *Lagt til 2026-12-13 (gruppens instruksjon kl. 11:25):* vilkåret kl. 12 holdt ikke, fordi 8.44 ikke var flettet. KI-rettingen går til videre arbeid og flettes ikke før innleveringen.
 - **Etter prøven er koden låst.** På main kommer bare rettinger av det prøven finner, og dokumenter: dagsfila, brukslogga, vurderingsmatrisen, briefen og rapporten. Hver retting får en test og grønn CI.
 - **Mandag 14.12 er buffer:** rettinger fra prøven på dagtid, og main grønn mandag kveld. Ingen fletting mandag natt.
 - **Tirsdag 15.12:** faglærer lager en tag av repoet, og refleksjonsrapporten leveres som .md på WISEflow (beskjeden 09.12, under «Faglærer til alle gruppene»).
