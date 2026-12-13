@@ -1871,15 +1871,6 @@ if (typeof module === "object" && module.exports) {
           tid: Date.now(),
         }),
       );
-      // Vinduet 13.12 kl. 01:2x: med plassen lagret sender appen tilbake uten
-      // ankeret, så nettleseren ikke ruller dit etter at plassen er rettet.
-      if (!skjema.querySelector('input[name="plass"]')) {
-        const felt = document.createElement("input");
-        felt.type = "hidden";
-        felt.name = "plass";
-        felt.value = "lagret";
-        skjema.append(felt);
-      }
     } catch (_feil) {
       // Uten sessionStorage lander siden som før.
     }
