@@ -1726,6 +1726,9 @@ p.investorboble .skjult { position: absolute; width: 1px; height: 1px; overflow:
 .slett-linje { margin: 0 0 4px; }
 .linjekvittering { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .linjekvittering .angre-linje { margin: 0; }
+/* Gjennomgangen av 8.44 (ECH5): et langt ord fra linja, som en nettadresse,
+   brytes i stedet for å gå ut over kanten ved 390 px. */
+.linjekvittering > span { min-width: 0; overflow-wrap: anywhere; }
 :is(.notater, .notatpanel) :is(.slett-linje, .angre-linje) button {
   font: inherit; font-size: 14px; padding: 2px 12px; border: 1px solid var(--strek-2); border-radius: 999px;
   background: var(--hvit); color: var(--blekk); cursor: pointer; }
