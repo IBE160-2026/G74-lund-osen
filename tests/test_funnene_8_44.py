@@ -557,7 +557,8 @@ class TestM1EnAnnenAksjeIPanelet:
 
     def test_ikke_paa_aksjesiden_for_en_annen_aksje(self, med_notater):
         """GT6 gjelder fortsatt utenfor panelet: adressen for kortet til BRFE
-        på aksjesiden for KVST gir ingen kvittering der."""
+        på aksjesiden for KVST gir ingen kvittering der. Et vern: består også
+        før rettingen, som den røde kjøringen 13.12 kl. 22:04–22:11 viste."""
         _kort, linje = _linja(med_notater)
         adresse = med_notater.post("/aksje/BRFE/notat/linje/slett", data={"linje": str(linje)}).headers["Location"]
         verdien = adresse.split("slettet=", 1)[1].split("#", 1)[0]
@@ -626,7 +627,8 @@ class TestH1AksjenErTattUt:
 
     def test_meldingen_ikke_av_adressen_alene(self, med_notater):
         """Ville feilet hvis adressen alene, uten en «Angre» som feilet, ga
-        meldingen (som GT6 og BL9)."""
+        meldingen (som GT6 og BL9). Et vern: består også før rettingen, som
+        den røde kjøringen 13.12 kl. 23:53 viste."""
         _linja(med_notater)
         s = side(med_notater, "/min-liste?slettet=BRFE,2026-10-01,0123456789abcdef#notatkort-BRFE")
         assert "kunne ikke settes tilbake" not in synlig(s)
