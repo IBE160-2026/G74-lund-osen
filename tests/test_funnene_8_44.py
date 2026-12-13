@@ -688,6 +688,24 @@ class TestH1AksjenErTattUt:
         assert 'class="legg-til"' not in kort
         assert 'class="slett-linje"' not in kort and ">Slett linja</button>" not in kort
 
+    def test_ingen_slett_linja_noe_sted_naar_aksjen_er_tatt_ut(self, med_notater):
+        """Gjennomgangen 14.12 (TH2): ville feilet hvis en linje bak «Vis alle
+        linjene», kortet på aksjesiden eller kortet i panelet hadde «Slett
+        linja» for en aksje som er tatt ut. BRFE får fire linjer til, så de
+        eldste er skjult."""
+        _flere_linjer(4)
+        _ta_ut("BRFE")
+        min_liste = side(med_notater, "/min-liste")
+        start = min_liste.index('id="notatkort-BRFE"')
+        kortet = min_liste[start : min_liste.index('class="notatknapper"', start)]
+        assert "<details" in kortet and "slett-linje" not in kortet
+        panelet = _panelmalen(side(med_notater, "/"))
+        start = panelet.index('data-notatkort="BRFE"')
+        assert "slett-linje" not in panelet[start : panelet.index('class="notatknapper"', start)]
+        s = side(med_notater, "/aksje/BRFE")
+        start = s.index('id="notatkort-BRFE"')
+        assert "slett-linje" not in s[start : s.index('class="notatknapper"', start)]
+
     def test_slett_linja_virker_ikke_naar_aksjen_er_tatt_ut(self, med_notater):
         """Ville feilet hvis en POST fra en gammel side slettet linja for en
         aksje som er tatt ut, så «Angre» ikke kunne sette den tilbake.
