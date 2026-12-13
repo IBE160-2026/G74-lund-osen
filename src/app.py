@@ -3485,7 +3485,9 @@ def folg_side():
         # Story 8.26 (gruppens svar 11.11 kl. 22:04, tillegg 17): alle radene
         # står i siden, så skriptet kan filtrere og sortere med en gang;
         # filtrert og treff sier hvilke som vises uten skriptet.
-        rader = ferdige_lister.sorter(alle, valgt_sortering)
+        # Story 8.46 (AK7): med et søk står treffene fra starten først, så
+        # sorteringen, som filtrer() og FOLGLISTA.foran i hjelp.js.
+        rader = ferdige_lister.soekeorden(ferdige_lister.sorter(alle, valgt_sortering), sok)
         filtrert = {a.kode for a in ferdige_lister.filtrer(alle, "", valgte_bransjer, valgt_omsetning)}
         treff = {a.kode for a in ferdige_lister.filtrer(alle, sok, valgte_bransjer, valgt_omsetning)}
         per_bransje = Counter(a.bransje for a in alle)

@@ -418,6 +418,17 @@ const FOLGLISTA = {
     if (omsetning && rad.omsetning !== omsetning) return false;
     return true;
   },
+  // Story 8.46 (AK7): med et søk står radene der tickeren eller navnet
+  // begynner med teksten, først, som ferdige_lister.soekeorden. Gir -1, 1
+  // eller 0; ved 0 avgjør sorteringen, så rekkefølgen innen hver gruppe er
+  // den samme som før.
+  foran(a, b, tekst) {
+    const t = (tekst || "").trim().toLowerCase();
+    if (!t) return 0;
+    const fa = a.kode.startsWith(t) || a.navn.startsWith(t);
+    const fb = b.kode.startsWith(t) || b.navn.startsWith(t);
+    return fa === fb ? 0 : fa ? -1 : 1;
+  },
   // Sammenligningen for sorteringen: «omsatt» (høyest median først, ikke
   // målt sist), «navn» (A–Å, med Æ, Ø og Å sist) og «bransje» (rangen, så
   // navnet). Likt ordnes etter navnet og så tickeren.
@@ -1254,7 +1265,8 @@ if (typeof module === "object" && module.exports) {
     const bransjer = valgte();
     const omsetning = verdi("omsetning");
     const sortering = verdi("sorter") || "omsatt";
-    rader.sort((a, b) => FOLGLISTA.sammenlign(a.dataset, b.dataset, sortering));
+    // Story 8.46 (AK7): treffene fra starten først, så sorteringen.
+    rader.sort((a, b) => FOLGLISTA.foran(a.dataset, b.dataset, felt.value) || FOLGLISTA.sammenlign(a.dataset, b.dataset, sortering));
     lista.append(...rader);
     let vist = 0;
     let iFilteret = 0;

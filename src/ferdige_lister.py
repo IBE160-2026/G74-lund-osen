@@ -531,7 +531,9 @@ def filtrer(rader: list[Foelgbar], tekst: str, bransjer: Collection[str], omsetn
     samme gjør hjelp.js i nettleseren mens man skriver, med data-kode og
     data-navn (gjennomgangen, BH5, ECH7); dette er veien uten skript.
     Tillegg 3 (svarene 10.11 kl. 22:44): flere bransjer kan velges samtidig,
-    og ingen valgt er alle. Omsetningen gjelder i tillegg til bransjene."""
+    og ingen valgt er alle. Omsetningen gjelder i tillegg til bransjene.
+    Story 8.46 (AK7): treffene står i soekeorden(), med dem som begynner med
+    teksten først."""
     assert not isinstance(bransjer, str), "bransjene er en samling, ikke én tekst"
     tekst = tekst.strip().lower()
     ut = []
@@ -544,7 +546,25 @@ def filtrer(rader: list[Foelgbar], tekst: str, bransjer: Collection[str], omsetn
         if omsetning in NIVAAENE and omsetningsgruppe(a) != omsetning:
             continue
         ut.append(a)
-    return ut
+    return soekeorden(ut, tekst)
+
+
+def begynner_med(a: Foelgbar, tekst: str) -> bool:
+    """Story 8.46 (AK7): tickeren eller navnet begynner med teksten, uten
+    forskjell på store og små bokstaver. FOLGLISTA.foran i hjelp.js gjør det
+    samme med data-kode og data-navn."""
+    tekst = tekst.strip().lower()
+    return bool(tekst) and (a.kode.lower().startswith(tekst) or a.navn.lower().startswith(tekst))
+
+
+def soekeorden(rader: list[Foelgbar], tekst: str) -> list[Foelgbar]:
+    """Story 8.46 (AK7, funn 2 i README-prøven 13.12): med et søk står
+    aksjene der tickeren eller navnet begynner med teksten, først, og treff
+    inne i navnet etter. Innen hver gruppe står de som før, i sorteringen
+    som er valgt (sorted er stabil). Uten søk er rekkefølgen den samme."""
+    if not tekst.strip():
+        return list(rader)
+    return sorted(rader, key=lambda a: not begynner_med(a, tekst))
 
 
 def sorter(rader: list[Foelgbar], sortering: str) -> list[Foelgbar]:
