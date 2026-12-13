@@ -2,7 +2,7 @@
 title: 'Story 8.44: Funnene i den ekte versjonen 11.12'
 type: 'feature'
 created: '2026-12-11'
-updated: 2026-12-13T11:33
+updated: 2026-12-13T12:44
 status: 'draft'
 route: 'dispatch'
 baseline_commit: '749c8778'
@@ -1660,7 +1660,16 @@ De eldre testene som ble snudd, står i commitene `9db666b6` og `d9a1aa60`.
   `test_hjelpetekster.py` (AK47), `test_valg.py` (AK48) og
   `test_funnene_8_23.py` (S5).
 - «følg med» på rådlista (`test_raadordene_9_12.py`): unntaket for knappen
-  gjelder også navnet i «“…”» (AK7).
+  gjelder også navnet i «“…”» (AK7). *Rettet 13.12 (BL13):* unntaket gjelder
+  nå navnet i «…» bare foran «lagrer notatet», så «Trykk «Lagre og følg
+  med».» fortsatt stoppes, og “…” stoppes nå (`e585e617`).
+- 13.12: `test_funnene_8_44.py::TestAK5Angre::test_etter_omstart_…` krever
+  nå ingen kvittering etter en omstart (BL9, `0f387914`). Før: kvittering
+  uten «Angre».
+- 13.12: `test_en_og_en_annen_er_disse` godtar ikke lenger None (TH7,
+  `6f9592fe`).
+- 13.12: `test_readme_runden_9_32.py`, `test_docker.py` og
+  `test_vis_meg_rundt_8_26.py` for README-en (`b6f5c5e2`, regel 19).
 
 ### AK26: demosjekken
 
@@ -1716,6 +1725,9 @@ under er godtatt: to i AK47, ett i AK48 og ett i AK33. Beskjeden om demotekstene
   8.26 teller ordene i merket, og da var det 52.
 - Demodelen: de 11 enkle sidene har ikke slagord, boble eller KI-merke.
   For 9 aksjer går lenken tilbake til «Følg en aksje».
+- `e86775fc` gjorde testen for steg 15 i `test_ringene_og_knappene` mildere
+  før gruppen hadde svart (regel 25). *Rettet:* det er tatt tilbake i
+  `ed413607`, og testen feilet med vilje til svaret 13.12 kl. 11:30.
 
 ## Til gruppen før flettingen
 
@@ -1770,6 +1782,26 @@ ring. Den er ikke gjort mildere. Gruppen kan velge mellom:
 
 Funnet står åpent til gruppen har svart (regel 25).
 
+*Svar 13.12 kl. 11:30 (gruppen, rådet anbefalte det):* valg 1, den kortere
+teksten, og parentesen med de tre grunnene flyttes til `docs/hjelp.md`.
+Gjort i `d3cb6639`. Raden er nå ordrett:
+«Stiplet ramme og «i ettertid»: kursene ble ikke hentet den kvelden, så
+appen skrev ingen vurdering da. Signalet er regnet senere fra kursene, med
+regelen slik den er nå. Slike dager har ingen KI-tekst.» I
+`docs/hjelp.md`, under «Hva sa appen om en aksje tidligere?», står ny
+setning: «Kursene ble ikke hentet den kvelden fordi det var før appen
+begynte å hente, før aksjen kom med i lista, eller en kveld uten henting.»
+(**våre ord**). Testen fra 8.42 og testen for AK33 låser raden ordrett, og
+en ny test sier at grunnene står i hjelpen og ikke på siden.
+
+**Åpent igjen (13.12 kl. 11:47):** steg 18 mister fortsatt ringen ved
+1366×768 med den kortere teksten. `test_ringene_og_knappene[3-1366-768]`
+på `564d0fdb` ga `(18, 'liten ring utenfor vinduet', [774.64, 794.64, 179,
+300.27])`, de samme tallene som med den lange teksten. Det er sendt til
+vinduet med tallene, og omvisningsdelen måler forklaringen i tre tilfeller
+(uten raden, gammel og ny tekst). Testen er ikke gjort mildere, og vei 2
+eller 3 er ikke valgt (regel 25).
+
 ### Åpent: steg 15 ved 1366×768, boksen dekker hjørnet av grafen (13.12 kl. 00:06)
 
 Ønsket 12.12 kl. 18:21 sa at det skal legges fram som spørsmål, ikke rettes,
@@ -1823,6 +1855,15 @@ middels (regel 25). Testen er ikke gjort mildere. Grunnen er ikke funnet.
 *Svar 13.12 kl. 11:30 (gruppen, rådet anbefalte det):* AK35 tas ut av 8.44.
 Stjernen oppfører seg som på main, og funnet er ført under «Videre arbeid»
 med det som er prøvd.
+
+*Svar 13.12 kl. 11:30 (gruppen, rådet anbefalte det):* steg 15 ved
+1366×768 er godtatt. Boksen kan dekke slutten av volumet, «oktober» og
+slutten av teksten under grafen, men aldri kurslinja. `5cdb8f42` (fra
+omvisningsdelen, `b06c8866`) lar ringen rundt grafen gå under boksen i steg
+15 og 16 fra 640 px, og krever at `polyline.kurslinje` og merkene på den
+(`.signaldag`) står utenfor boksen i begge stegene, og at kurslinja finnes.
+Ellers er testen som før. Kjørt kl. 11:47: steg 15 og 16 besto ved
+1366×768 og 1920×1080.
 
 ### AK47 steg 3: de lange innledningene (spørsmål S1–S6)
 
@@ -1906,6 +1947,56 @@ framover (NFR-06), og ordene er ordlistas.
   (52 ord, kortet alt i AK33), `soeylene` (43 ord, fargene og indekslinja) og
   `kallene_lista` (42 ord, hvor kallene går). `dine_egne_aksjer` og
   `foelg_en_aksje` endres i steg 1.
+
+### Fra gjennomgangen 13.12: tekstene til gruppen
+
+Ingen av disse er endret, og de venter på svar.
+
+- **AKF3 (lav), «Trykk på en dag …» i hjelpen til historikken.** I
+  `be6514c1` (AK33, høyst 50 ord) ble setningen i `hjelpetekster.py`
+  kortet. Gammel: «Trykk på en dag med kurs for å se hele siden for den
+  dagen.» Ny: «Trykk på en dag med kurs for å se dagen.» Ingressen over
+  kalenderen i `aksje.html` har fortsatt «… for å se hele siden for dagen.»
+- **BL11 (lav), grunnene uten KI-tekst** (`src/ki_visning.py`). Kommentaren
+  sier «som på aksjesiden», men ordene er ulike:
+  - aksjesiden: «Ingen KI-tekst for denne dagen: teksten sa mer enn
+    regelen, og ble ikke vist.» og «Ingen KI-tekst for denne dagen:
+    vurderingen er skrevet på nytt etter at teksten ble laget.»
+  - «Børsdagen kort fortalt»: «Dagen er uten KI-tekst: teksten sa mer enn
+    grunnlaget, og ble ikke vist.» og «Dagen er uten KI-tekst: grunnlaget
+    er endret etter at teksten ble laget.»
+  Vinduet foreslår ordene fra aksjesiden begge steder.
+- **BL14 (lav), kallene som er igjen.** «Følg en aksje»
+  (`src/templates/folg.html`) sier etter svaret 12.12 kl. 19:12 «… er
+  igjen til nye forsøk og til å måle omsetningen for andre aksjer».
+  Hjelpen «Følg flere aksjer» i Min liste (`src/templates/index.html`)
+  sier fortsatt «… kall igjen til et nytt forsøk hvis noe feiler, og med
+  ‹N› aksjer er ‹M› igjen.» Vinduet foreslår ordlyden fra 19:12 begge
+  steder.
+- **Merknad fra delen for én dag i bildet, ingen endring:** hjelpeteksten
+  `sammenlign_med` i `hjelpetekster.py` sier «⟦3 av 3⟧ gjelder siste
+  børsdag.» Vakta i AK17 fanger den ikke, fordi den hverken nevner rammen
+  eller streken. I Min liste er raden øverst siste børsdag, så setningen
+  er sann der.
+
+### Nye tekster siden 13.12 kl. 01:45
+
+- `aksje.html`, raden for «i ettertid» (svaret kl. 11:30, gruppens): se
+  steg 18 over.
+- `docs/hjelp.md`, «Hva sa appen om en aksje tidligere?» (**våre ord**):
+  «Kursene ble ikke hentet den kvelden fordi det var før appen begynte å
+  hente, før aksjen kom med i lista, eller en kveld uten henting.»
+- `README.md` 15 og 114 (svaret kl. 11:30): se AK44 under.
+- `docs/hjelp.md`, notatkortet (BL9, **våre ord**): ««Angre» virker bare
+  til appen startes på nytt.»
+- Kvitteringen og knappen (BL10, **våre ord**): «Linja fra torsdag 01.10,
+  «Eksempel: kursen falt mer …», er slettet.» og aria-label «Slett linja
+  fra torsdag 01.10, «Eksempel: kursen falt mer …»». Før sto bare dagen.
+- Linja ved knappene (BL13): «Lagre og følg med» i «» i stedet for “”.
+- `docs/hjelp.md` 178 (AK17, delt i to med de samme ordene): «Den første
+  viser 6 måneder fram til siste børsdag. Dagen grafen viser, er en strek
+  med datoen i en svart lapp øverst.» Før var det én setning med «, og
+  dagen grafen viser, …».
 
 ### Tekstene fra demodelen (AK26–AK29, flettet i `73db3acc`)
 
@@ -1993,14 +2084,24 @@ til gruppen) eller **egne** (bare ordene i koden, uten nytt innhold).
 Linjene er på grenen etter fletten av én dag i bildet (`d6c2ecbe`).
 
 - **AK44, gruppens innhold, våre ord (forslag):** De to linjene i README-en
-  er ikke på grenen. De ble tatt ut igjen i `84f19071`, fordi testene for
-  README-en låser teksten, og de går inn i README-PR-en søndag.
+  ble tatt ut igjen i `84f19071`, fordi testene for README-en låser teksten.
+  *Svar 13.12 kl. 11:30 (gruppen, rådet anbefalte det):* de rettes i 8.44,
+  med testene som låser dem (regel 19). Det er gjort i `b6f5c5e2`.
   - `README.md` 15. Gammel: «Første gang åpner omvisningen seg selv, og du
     finner den igjen under «Omvisning» øverst.» Ny: «De tre første gangene
     åpner omvisningen seg selv, til du lukker den, og du finner den igjen
     under «Omvisning» øverst.»
-  - `README.md` 114. Gammel: «… og starter av seg selv første gang». Ny:
-    «… og starter av seg selv de tre første gangene, til du lukker den».
+  - `README.md` 114. Gammel: «- «Omvisning», som går gjennom oversikten og
+    de andre sidene, og starter av seg selv første gang». Ny: «- «Omvisning»,
+    som går gjennom oversikten og de andre sidene, og starter av seg selv de
+    tre første gangene». **Endret fra forslaget:** uten «, til du lukker
+    den», fordi `test_docker.py::TestReadmeDemoenAnbefales` tillater høyst
+    20 ord i et punkt under «Ekstra, ferdig», og med det ble det 22. Testen
+    er ikke gjort mildere.
+  - Testene som fulgte: `TIL_FAGLAERER_AVSNITTENE` i `test_docker.py`,
+    avtrykket av punktet i `PUNKTENE` i `test_readme_runden_9_32.py`
+    (`1c9dff523b3f0487` ble `c2d21b11ab728df9`) og
+    `test_hovedflyten_staar_ute_og_demoen_viser_til_omvisningen` fra 8.26.
   - `docs/hjelp.md` 222. Gammel: «Første gang oversikten åpnes i
     nettleseren, starter omvisningen av seg selv, og at den har gjort det,
     huskes i nettleseren, ikke i appen; …» Ny: «De tre første gangene
@@ -2060,6 +2161,13 @@ Linjene er på grenen etter fletten av én dag i bildet (`d6c2ecbe`).
 
 ## Videre arbeid
 
+- **BL6 (lav):** aksjesiden merker bare 3 av 3 en tidligere dag (funnet
+  fra gjennomgangen 13.12, ikke slått opp her).
+- **TH12 og AKF7:** bildene av sidene tas i bilderunden etter flettingen.
+- **KI-rettingen fra planen** er videre arbeid, fordi 8.44 ikke ble flettet
+  før kl. 12 13.12 (gruppens svar 13.12 kl. 11:30, rådet anbefalte det).
+  Planen var at den skulle gjøres søndag hvis 8.42, 8.43 og 8.44 var
+  flettet innen kl. 12. Det er ført i `docs/innlevering.md` på main.
 - **AK35, stjernen som lar siden stå der den sto** (beskjeden 11.12 kl.
   21:16, middels). Tatt ut av 8.44 etter gruppens svar 13.12 kl. 11:30
   (rådet anbefalte det). Koden i `src/static/hjelp.js`, testen
@@ -2125,3 +2233,5 @@ Linjene er på grenen etter fletten av én dag i bildet (`d6c2ecbe`).
 *Lagt til 2026-12-11 (gruppens svar kl. 20:46):* spørsmål 22 og 23 er besvart. «Signalnett» endres ikke, og forklaringen over kalenderen har den korte setningen om regelen (AK33).
 
 *Lagt til 2026-12-11 (beskjeden kl. 21:16, gruppens svar, rådet anbefalte det):* stjernen. Det er punkt 15, AK35 og spørsmål 24 og 25. Punkt 8 er rettet i punkt 15: stjernen sender til raden, og til `#aksjetoppen` bare når raden blir borte.
+
+*Svar 13.12 kl. 12:38 (gruppen, rådet anbefalte det), ført av vinduet:* målingen kl. 12:04–12:06 viste at raden fra `d3cb6639` brytes over to linjer ved 1366 px (186 tegn), og at ringen rundt «Desember samlet» også går inn under boksen fordi sammenslåingen i AK25 (`27d7853d`) tar med teksten etter den. AK33-raden blir F: «Stiplet ramme og «i ettertid»: appen skrev ingen vurdering den kvelden, så signalet er regnet senere fra kursene. Ingen KI-tekst.» Står F ikke på én linje ved 1366 px i testen, brukes D, teksten fra før AK33. «Med regelen slik den er nå» og de tre grunnene står i `docs/hjelp.md`. Rettingen av ringen bygges med test: den lille ringen tar bare «‹Måned› samlet», som svaret 11.12 kl. 11:20 sier. Ikke bygget ennå (agentene stoppet kl. 12:1x–12:2x).
