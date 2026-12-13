@@ -222,6 +222,9 @@ const OMVISNING = {
   // nøkkelen «ose-omvisning-vist» leses ikke, så den regnes som ingen gang.
   GANGER: 3, // åpner seg selv de tre første gangene oversikten åpnes
   LUKKET: "lukket", // «Lukk», Esc eller siste steg: åpner seg ikke selv igjen
+  // Gjennomgangen 13.12 (ECH6): omvisningen har vært i gang i fanen, så den
+  // åpner seg ikke selv når brukeren går tilbake til oversikten.
+  I_FANEN: "ose-omvisning-i-fanen", // sessionStorage
   BRED: 1056, // fra denne bredden står hjelpen og panelet i kanten
   LUFT: 8, // ringen står så langt utenfor det ringede
 
@@ -1504,6 +1507,7 @@ if (typeof module === "object" && module.exports) {
 
   function start() {
     if (boksen) avslutt();
+    skriv("sessionStorage", O.I_FANEN, "ja");
     skriv("sessionStorage", O.AKSJEN, null);
     skriv("sessionStorage", O.HOPP, null);
     skriv("sessionStorage", O.MANGLER, null);
@@ -1533,7 +1537,9 @@ if (typeof module === "object" && module.exports) {
     // En annen side enn den omvisningen gikk til: den lukkes stille.
     if (lagret !== null) skriv("sessionStorage", O.STEGET, null);
     if (boksen) rydd();
-    if (O.skalAapneSelv(SIDE, les("localStorage", vist), false) && her() === O.ADRESSE.oversikt) {
+    const iFanen = les("sessionStorage", O.I_FANEN) !== null;
+    const aapne = O.skalAapneSelv(SIDE, les("localStorage", vist), iFanen);
+    if (aapne && her() === O.ADRESSE.oversikt) {
       skriv("localStorage", vist, O.etterAapning(les("localStorage", vist)));
       start();
     }

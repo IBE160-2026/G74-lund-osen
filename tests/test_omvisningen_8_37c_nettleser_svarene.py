@@ -137,6 +137,28 @@ def test_th4_aapner_seg_selv_foerste_gang_og_husker_det(klient, tmp_path, adress
         assert r["tittel"] == "Velkommen til OSE Signal", r
 
 
+@pytest.mark.parametrize(
+    ("hva", "vist", "ekstra", "forventet"),
+    [
+        ("i gang i fanen", "1", "sessionStorage.setItem('ose-omvisning-i-fanen', 'ja');", (False, "1", "ja")),
+        ("ikke i gang i fanen", "1", "sessionStorage.removeItem('ose-omvisning-i-fanen');", (True, "2", "ja")),
+    ],
+)
+def test_ech6_aapner_seg_ikke_selv(klient, tmp_path, hva, vist, ekstra, forventet):  # noqa: F811
+    """Gjennomgangen 13.12: ville feilet hvis omvisningen åpnet seg selv
+    igjen på oversikten etter å ha vært i gang i fanen, for eksempel ved
+    Tilbake eller «Oversikt» (ECH6). Når den åpner seg, huskes det i fanen."""
+    html = klient.get("/").data.decode("utf-8")
+    skriptet = """
+      await vent(80);
+      ferdig({boks: Boolean(document.querySelector(".omvisning")),
+              vist: localStorage.getItem("ose-omvisning-demo"),
+              fanen: sessionStorage.getItem("ose-omvisning-i-fanen")});
+    """
+    r = _kjoer(html, tmp_path, BREDDE, HOEYDE, skriptet, _foer("/", vist=vist, ekstra=ekstra))
+    assert (r["boks"], r["vist"], r["fanen"]) == forventet, (hva, r)
+
+
 def test_th3_starten_fra_et_valg_gaar_til_oversikten(klient, tmp_path):  # noqa: F811
     """G12 (TH3, spørsmål 18): ville feilet hvis «Omvisning» på oversikten
     med «Min liste» valgt startet der, ikke på oversikten uten valg."""
