@@ -19,6 +19,16 @@ from test_hjelpefeltet import NETTLESER
 from test_omvisningen_8_37c import _klient, dataene, demomal, ekte, ektemal, klient  # noqa: F401
 from test_omvisningen_8_37c_nettleser import DELENE, SKRIPTET, _kjoer
 
+
+@pytest.fixture(autouse=True)
+def _den_gamle_rekkefoelgen(monkeypatch):
+    """Story 8.48: testene her gjelder den gamle rekkefølgen, 1–30, som
+    settes tilbake med én linje i omvisning.py. Omvisningen i to deler
+    prøves i test_omvisningen_i_to_deler_8_48.py og
+    test_omvisningen_i_to_deler_8_48_nettleser.py."""
+    monkeypatch.setattr(omvisning, "REKKEFOELGE", omvisning.GAMMEL_REKKEFOELGE)
+
+
 pytestmark = pytest.mark.skipif(
     NETTLESER is None and not os.environ.get("CI"), reason="ingen Edge eller Chrome å prøve omvisningen i"
 )

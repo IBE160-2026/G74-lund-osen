@@ -20,6 +20,16 @@ from signalberegning import BLANDET, INGEN, NEGATIV, POSITIV, STANDARD
 from tallformat import tall
 from test_omvisningen_8_37c import _vurdering, demomal, ekte, ektemal, klient, steget, tekst  # noqa: F401
 
+
+@pytest.fixture(autouse=True)
+def _den_gamle_rekkefoelgen(monkeypatch):
+    """Story 8.48: testene her gjelder den gamle rekkefølgen, 1–30, som
+    settes tilbake med én linje i omvisning.py. Omvisningen i to deler
+    prøves i test_omvisningen_i_to_deler_8_48.py og
+    test_omvisningen_i_to_deler_8_48_nettleser.py."""
+    monkeypatch.setattr(omvisning, "REKKEFOELGE", omvisning.GAMMEL_REKKEFOELGE)
+
+
 RETNINGENE = (POSITIV, NEGATIV, BLANDET, INGEN)
 
 
@@ -402,8 +412,8 @@ class TestStegene:
     def test_steg_23_min_liste(self):
         """Ville feilet uten de to radene om stjernene (AK48)."""
         t = tekst(_html(26, "min_liste"))
-        assert "i Min liste: trykk for å ta den ut" in t
-        assert "ikke i Min liste: trykk for å ta den inn" in t
+        assert "i Min liste: et trykk tar den ut" in t
+        assert "ikke i Min liste: et trykk tar den inn" in t
 
     def test_steg_25_omsetningen(self):
         """Ville feilet med «Velg [Alle] for å se resten», som bare stemmer

@@ -28,6 +28,16 @@ from tallformat import ganger
 from test_raadordene_9_12 import raadene
 from vurderingsdata import Vurdering
 
+
+@pytest.fixture(autouse=True)
+def _den_gamle_rekkefoelgen(monkeypatch):
+    """Story 8.48: testene her gjelder den gamle rekkefølgen, 1–30, som
+    settes tilbake med én linje i omvisning.py. Omvisningen i to deler
+    prøves i test_omvisningen_i_to_deler_8_48.py og
+    test_omvisningen_i_to_deler_8_48_nettleser.py."""
+    monkeypatch.setattr(omvisning, "REKKEFOELGE", omvisning.GAMMEL_REKKEFOELGE)
+
+
 ROT = Path(__file__).resolve().parents[1]
 SKRIPTET = ROT / "src" / "static" / "hjelp.js"
 MALENE = ROT / "src" / "templates"
@@ -160,9 +170,10 @@ ORDRETT = {
         "til hovedindeksen og 1 i reserve. Du velger blant aksjene på Oslo Børs. KI kan forklare signalet med ord.",
     ],
     3: [
-        "Trykk på ? ved en overskrift for å få en forklaring.",
-        # Svaret på S9: «Lukk» er en kopi av knappen i hjelpen.
-        "Lukk: trykk på ? igjen, eller på",
+        # Story 8.48: «Når omvisningen er ferdig, kan du trykke på …».
+        "Når omvisningen er ferdig, kan du trykke på ? ved en overskrift for å få en forklaring.",
+        # Svaret på S9: «Lukk» er en kopi av knappen i hjelpen. Story 8.48: uten oppfordring.
+        "Den lukkes med ? igjen, eller med",
         "Kan slås av under Innstillinger.",
     ],
     4: [
@@ -175,14 +186,17 @@ ORDRETT = {
         # Story 8.38 (R5): øverst bare i standard rekkefølge.
         "2 eller 3 av 3 står øverst i standard rekkefølge, med gul strek til venstre",
         "gul stjerne: aksjen er i Min liste",
-        "tom stjerne: ikke i Min liste. Trykk for å legge den til",
+        # Story 8.48: uten oppfordring om å trykke.
+        "tom stjerne: ikke i Min liste. Et trykk legger den til",
         "alle aksjene appen følger",
         "bare dem med gul stjerne. Tallet på knappen er hvor mange",
         "Stjernen endrer ikke hvilke aksjer appen henter. Det velger du under «Dine egne aksjer».",
     ],
     6: [
         "navnene med strek i tabellene",
-        "Trykk på et selskap for å gå rett til aksjesiden. Det virker overalt der et selskap står.",
+        # Story 8.48: mønsteret fra instruksjonen 13.12 kl. 23:47.
+        "Når omvisningen er ferdig, kan du trykke på et selskap for å gå rett til aksjesiden. Det virker overalt der "
+        "et selskap står.",
     ],
     7: [
         # Story 8.42 (spørsmål 11, gruppens svar 10.12 kl. 20:05): retningen med +1 og -1, ikke opp og ned.
@@ -203,13 +217,13 @@ ORDRETT = {
         "din egen vurdering.",
     ],
     8: [
-        "Trykk på en overskrift for å sortere. Her er tabellen sortert på Endring.",
+        "Når omvisningen er ferdig, kan du trykke på en overskrift for å sortere. Her er tabellen sortert på Endring.",
         "A til Å",
         "høyest kurs øverst",
         "størst oppgang øverst",
         "3 av 3 øverst",
         "Positiv øverst",
-        "Trykk to ganger for motsatt vei. «Standard rekkefølge» tar deg tilbake: de som skilte seg ut, øverst.",
+        "To trykk gir motsatt vei. «Standard rekkefølge» tar deg tilbake: de som skilte seg ut, øverst.",
     ],
     9: [
         # Story 8.38 (R7): «Kort om dagen …» står bare med en KI-tekst på siden
@@ -232,7 +246,7 @@ ORDRETT = {
         "lys søyle: under 2 %",
         "hovedindeksen",
         "0 %, ingen endring",
-        "trykk på merket over en søyle for å gå rett til aksjen",
+        "når omvisningen er ferdig, kan du trykke på merket over en søyle for å gå rett til aksjen",
         "Gapet mellom 0-streken og den stiplede linja er hvor mye indeksen endret seg. En søyle som går lenger opp "
         "enn den stiplede linja, gjorde det bedre enn indeksen. Tallet under indeksen sier hvor mange som gjorde det.",
         # Story 8.38 (R8).
@@ -287,7 +301,7 @@ ORDRETT = {
         "I demoen er tekstene laget på forhånd.",
     ],
     18: [
-        "hver børsdag: retningen, de tre merkene og signalstyrken. Trykk på en dag for hele siden den dagen.",
+        "hver børsdag: retningen, de tre merkene og signalstyrken. Et trykk på en dag viser hele siden den dagen.",
         "regnet ut fra kursene etterpå, ikke samme kveld. Signalstyrken er med, KI-teksten ikke.",
         "hvor mange ganger aksjen har hatt 3 av 3",
         "til høyre: hvor mange dager den uka skilte seg ut",
@@ -312,7 +326,8 @@ ORDRETT = {
         "nytt.",
     ],
     22: [
-        "Øverst står siden du kom fra, for eksempel ‹ Markedsoversikt eller ‹ Børsometer. Trykk der for å gå tilbake."
+        "Øverst står siden du kom fra, for eksempel ‹ Markedsoversikt eller ‹ Børsometer. Når omvisningen er ferdig, "
+        "kan du trykke der for å gå tilbake."
     ],
     23: [
         # Svaret 09.12 kl. 01:35 på G16. Story 8.39 (spørsmål 7, gruppens svar
@@ -321,7 +336,8 @@ ORDRETT = {
         "står over den.",
         "under: én rute per aksje, samlet etter bransje",
         "Mål mot børsen: slo aksjene hovedindeksen?",
-        "Slik leser du børsometeret: fargene, rammene og størrelsen. Neste steg viser dem på kartet.",
+        # Story 8.48: steg 24 står i del 1, så steg 23 viser ikke til det.
+        "Slik leser du børsometeret: fargene, rammene og størrelsen.",
     ],
     # Story 8.38 (AK47): små ruter som i børsometeret (spørsmål 33).
     24: [
@@ -340,14 +356,14 @@ ORDRETT = {
         "gul strek: aksjen skilte seg ut",
         # TH9: merket som appen viser når tabellen er åpen (spørsmål 11).
         # Svaret på S9: knappen er en kopi fra siden.
-        "trykk igjen for å lukke",
+        "et nytt trykk lukker tabellen",
     ],
     # Story 8.38 (AK48, R18).
     26: [
         "alle aksjene appen følger",
         "bare aksjene med gul stjerne ★",
-        "i Min liste: trykk for å ta den ut",
-        "ikke i Min liste: trykk for å ta den inn",
+        "i Min liste: et trykk tar den ut",
+        "ikke i Min liste: et trykk tar den inn",
         "Min liste lagres på denne maskinen til demoen startes på nytt.",
     ],
     27: [
@@ -393,10 +409,11 @@ ORDRETT = {
 TITLENE = {
     1: "Velkommen til OSE Signal",
     2: "Hvorfor skiller en aksje seg ut?",
-    3: "Lurer du på noe? Trykk på ?",
+    # Story 8.48: uten oppfordring om å trykke.
+    3: "Lurer du på noe? Se etter ?",
     4: "Det viktigste først",
     5: "Tabellen: alle aksjene",
-    6: "Trykk på et selskap",
+    6: "Her går du inn på aksjesiden",
     7: "Signalstyrke og retning",
     8: "Sorter etter det som betyr noe for deg",
     9: "Dagen med ord, av KI",
