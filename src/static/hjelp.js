@@ -847,8 +847,13 @@ if (typeof module === "object" && module.exports) {
         else if (loddrett && o.left >= r.right - 1) sett("right", o.left - r.right - 1, t);
       }
       // Bare tekster og små ting (en knapp, et felt, et ikon) ringes med, ikke
-      // kanten på en celle eller et kort ved siden av.
-      const isammekort = trang.filter((t) => t.med && (t.kort = t.kort || kortetRundt(t.el)) === h.kort);
+      // kanten på en celle eller et kort ved siden av. Story 8.44 (svaret
+      // 13.12 kl. 12:38): teksten rundt det ringede, som resten av setningen
+      // etter «Desember samlet:» i steg 18, ringes ikke med.
+      const rundtDetRingede = (t) => t.el && ringet.some((x) => t.el !== x && t.el.contains(x));
+      const isammekort = trang.filter(
+        (t) => t.med && !rundtDetRingede(t) && (t.kort = t.kort || kortetRundt(t.el)) === h.kort,
+      );
       if (!isammekort.length) break;
       r = O.samlet([r, ...isammekort.map((t) => t.r)]);
     }
