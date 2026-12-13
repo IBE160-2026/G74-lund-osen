@@ -398,6 +398,27 @@ class TestGjennomgangen:
         assert '<td class="tall opp">' not in linja
         assert re.search(r'\d\d\.\d\d: <span class="opp">[^<]*%</span></td>', linja), linja
 
+    @staticmethod
+    def _endringen(linja: str) -> tuple[str | None, str]:
+        """Klassen på endringen i linja under (None uten klasse), og tallet."""
+        m = re.search(r'\d\d\.\d\d: <span(?: class="([^"]*)")?>([^<]*%)</span></td>', linja)
+        assert m, linja
+        return m.group(1), m.group(2)
+
+    def test_fargen_folger_fortegnet(self, klient):
+        """Gjennomgangen 14.12 (TH7): klassen leses fra html-en og følger
+        fortegnet, opp for EQNR, som stiger, og ned for KOG, som faller i
+        uka. Ville feilet med klassen opp på et tall med minus, eller
+        omvendt."""
+        _basen()
+        dagene = _boersdager_til(TORSDAG_08_10, 70)
+        rader = [Kursrad(dato=d, slutt=200.0 - i, justert_slutt=200.0 - i, volum=1) for i, d in enumerate(dagene)]
+        skriv_serie("KOG", rader, datetime.fromisoformat(HENTET), vurdert=False)
+        side = _side(klient, "/min-liste?vis=alle&periode=1-uke")
+        for symbol, klassen, fortegn in (("EQNR", "opp", "+"), ("KOG", "ned", "-")):
+            funnet, tall = self._endringen(_under(side, symbol)[1])
+            assert (funnet, tall[0]) == (klassen, fortegn), (symbol, funnet, tall)
+
     def test_kolonneraden_i_min_liste_er_siste_boersdag(self, klient):
         """Funnet i bildene: øverste linje i Min liste er siste børsdag, så
         kolonneraden sier ikke perioden eller dagen under «Endring». Ville
