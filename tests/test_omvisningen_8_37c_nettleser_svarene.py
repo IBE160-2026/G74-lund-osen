@@ -890,3 +890,21 @@ def test_ech7_fanen_husker_hver_versjon_for_seg(ekte, tmp_path):  # noqa: F811
     """
     r = _kjoer(html, tmp_path, BREDDE, HOEYDE, skriptet, _foer("/", vist=None, ekstra=demoen))
     assert r == {"selv": True, "ekte": "1"}, r
+
+
+def test_th5_knappen_omvisning_skriver_flagget_i_fanen(klient, tmp_path):  # noqa: F811
+    """Gjennomgangen 14.12 (TH5): ville feilet hvis gaaTil() ikke skrev
+    flagget for fanen når et steg vises, så omvisningen startet med knappen
+    kunne åpne seg selv igjen etter Tilbake. Omvisningen er lukket, så bare
+    knappen åpner den, og oppstarten skriver ikke flagget."""
+    html = klient.get("/").data.decode("utf-8")
+    skriptet = """
+      await vent(80);
+      const foer = sessionStorage.getItem("ose-omvisning-i-fanen-demo");
+      document.querySelector(".omvisning-start").click();
+      await vent(80);
+      ferdig({foer, boks: Boolean(document.querySelector(".omvisning")),
+              etter: sessionStorage.getItem("ose-omvisning-i-fanen-demo")});
+    """
+    r = _kjoer(html, tmp_path, BREDDE, HOEYDE, skriptet, _foer("/", vist="lukket"))
+    assert r == {"foer": None, "boks": True, "etter": "1"}, r
