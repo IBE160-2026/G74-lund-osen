@@ -3191,6 +3191,11 @@ def merk():
     borte = til == FJERN and (
         (deler.path == MIN_LISTE and vis != ALLE) or (deler.path == OVERSIKTEN and vis == BARE_MIN)
     )
+    # Story 8.45 (AK35 fra 8.44): har skriptet lagret plassen (plass=lagret),
+    # sendes siden tilbake uten ankeret, og skriptet setter raden der den sto.
+    # Uten skriptet er ankeret som foer.
+    if request.form.get("plass") == "lagret":
+        return redirect(adresse, code=303)
     # Story 8.36: til overskriften «Aksjene» og knappene rett over tabellen
     # (#aksjetoppen), ikke til selve tabellen, saa «Alle» og «Min liste» synes.
     return redirect(adresse + (f"#{AKSJETOPPEN}" if borte else f"#rad-{symbol}"), code=303)
