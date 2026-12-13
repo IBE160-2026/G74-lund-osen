@@ -671,6 +671,18 @@ class TestECH6AngretBakVisAlle:
             assert '<details class="alle-linjer">' in side(med_notater, adresse), adresse
 
 
+def test_ech5_et_langt_ord_i_kvitteringen_brytes():
+    """Gjennomgangen 14.12 (ECH5, lav, bygget som foreslått): ville feilet
+    hvis teksten i kvitteringen etter «Slett linja» ikke kunne brytes inne i
+    et langt ord, som en nettadresse, så den gikk ut over kanten ved 390 px.
+    Teksten står i et flex-element, som trenger min-width: 0."""
+    css = " ".join((SRC / "static" / "stil.css").read_text(encoding="utf-8").split())
+    m = re.search(r"\.linjekvittering > span \{([^}]*)\}", css)
+    assert m, "ingen regel for teksten i kvitteringen"
+    regel = m.group(1)
+    assert "min-width: 0" in regel and "overflow-wrap: anywhere" in regel, regel
+
+
 class TestH1AksjenErTattUt:
     """Gjennomgangen 13.12, H1 (BL1 og ECH3), gruppens svar kl. 13:02: «Slett
     linja» skjules der «Legg til» er skjult, altså for en aksje som er tatt
