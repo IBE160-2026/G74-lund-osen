@@ -279,3 +279,143 @@ class TestAK16Tekstene:
         assert "Et gult bransjesymbol er ⟦3 av 3⟧ den dagen." in h["soeylene"].tekst
         assert h["perioden_boersometeret"].tekst.endswith("Ved en periode er rutene like store.")
         assert "Rammen" not in h["perioden_boersometeret"].tekst
+
+
+# --- AK18: hjelpen sier dagen ------------------------------------------------
+
+
+def test_ak18_docs_hjelp():
+    """Ville feilet med setningene om merket og «rammen er fortsatt
+    signalet siste børsdag», som før (T11–T13)."""
+    hjelp = (ROT / "docs" / "hjelp.md").read_text(encoding="utf-8")
+    assert "3 av 3 siste børsdag" not in hjelp
+    assert (
+        "Med «Vis dagen» ser du en tidligere dag, og rammen, ringen og streken viser signalet den dagen. Ved en "
+        "periode viser de den siste dagen."
+    ) in hjelp
+    assert (
+        "Med en dag valgt har aksjene som skilte seg ut den dagen, gul strek og halvfet skrift, og styrken "
+        "står i pillen."
+    ) in hjelp
+    assert (
+        "Velger du forrige børsdag, er det den samme endringen som siste børsdag, og linja over tabellen sier det."
+        in hjelp
+    )
+    # Gruppens svar 13.12 kl. 11:30: setningen om kursgrafen er delt i to.
+    assert (
+        "Den første viser 6 måneder fram til siste børsdag. Dagen grafen viser, er en strek med datoen i en svart "
+        "lapp øverst." in hjelp
+    )
+
+
+# --- AK17: vakta mot «siste børsdag» ------------------------------------------
+
+DAGORDET = re.compile(r"\b(ramm\w*|ring\w*|strek\w*)\b", re.IGNORECASE)
+SISTE = re.compile(r"siste børsdag", re.IGNORECASE)
+N_AV_N = re.compile(r"\b\d av \d siste børsdag", re.IGNORECASE)
+SETNINGSSLUTT = re.compile(r"(?<=[.!?:])\s+")
+
+# Unntakene, med grunnen. Testen feiler også hvis et unntak ikke lenger finnes.
+# Gruppens svar 13.12 kl. 11:30: vakta har ingen unntak, heller ikke for
+# kursgrafen.
+UNNTAKENE: dict[str, str] = {}
+
+VAKTSIDENE = [
+    "/",
+    "/min-liste",
+    "/min-liste?vis=alle",
+    "/boersometer",
+    f"/?periode=velg&dag={DAGEN}",
+    f"/min-liste?periode=velg&dag={DAGEN}",
+    f"/boersometer?dag={DAGEN}",
+    "/?periode=1-uke",
+    "/min-liste?periode=1-uke",
+    "/boersometer?periode=1-uke",
+    "/aksje/BRFE",
+]
+
+
+def _setningene(tekst_: str) -> list[str]:
+    ren = " ".join(tekst_.replace("\xa0", " ").split())
+    return [s for s in SETNINGSSLUTT.split(ren) if s]
+
+
+def _treffer(setning: str) -> bool:
+    return bool(N_AV_N.search(setning) or (DAGORDET.search(setning) and SISTE.search(setning)))
+
+
+def _malteksten(t: str) -> str:
+    """Malen uten Jinja-kommentarene, med antall_sjekker som tallet."""
+    t = re.sub(r"\{#.*?#\}", " ", t, flags=re.S)
+    t = re.sub(r"\{\{\s*antall_sjekker\s*\}\}", "3", t)
+    t = re.sub(r"\{%.*?%\}", " ", t, flags=re.S)
+    t = re.sub(r"\{\{.*?\}\}", " X ", t, flags=re.S)
+    return tekst(t)
+
+
+def _alle_tekstene(demo_klient, ekte_klient) -> list[tuple[str, str]]:
+    import dataclasses
+
+    from hjelpetekster import hjelpetekster
+    from omvisning import omvisningen
+
+    ut = []
+    for navn, k in (("demo", demo_klient), ("ekte", ekte_klient)):
+        for a in VAKTSIDENE:
+            ut.append((f"{navn} {a}", tekst(side(k, a))))
+    for noekkel, h in hjelpetekster().items():
+        ut.append((f"hjelpetekster[{noekkel}]", f"{h.tittel} {h.ren}"))
+
+    def strengene(obj):
+        if isinstance(obj, str):
+            yield obj
+        elif dataclasses.is_dataclass(obj):
+            for felt in dataclasses.fields(obj):
+                if felt.name != "kilder":
+                    yield from strengene(getattr(obj, felt.name))
+        elif isinstance(obj, dict):
+            for v in obj.values():
+                yield from strengene(v)
+        elif isinstance(obj, (list, tuple)):
+            for v in obj:
+                yield from strengene(v)
+
+    for s in ("oversikt", "aksje", "investorside", "boersometer", "min_liste", "folg", "innstillinger"):
+        for demo in (True, False):
+            for t in strengene(omvisningen(side=s, demo=demo)):
+                ut.append((f"omvisningen[{s}, demo={demo}]", tekst(t)))
+    for mal in sorted(MALENE.glob("*.html")):
+        ut.append((f"templates/{mal.name}", _malteksten(mal.read_text(encoding="utf-8"))))
+    hjelp = (ROT / "docs" / "hjelp.md").read_text(encoding="utf-8")
+    ut.append(("docs/hjelp.md", hjelp[hjelp.index("\n## Demoen") :]))
+    return ut
+
+
+def test_ak17_ingen_tekst_sier_siste_boersdag_om_rammen(klient, ekte):  # noqa: F811
+    """AK17: ingen setning sier at rammen, ringen eller streken gjelder
+    siste børsdag, og ingen sier «3 av 3 siste børsdag». Ville feilet med
+    T1–T13 fra før byggingen."""
+    funn, brukte = [], set()
+    for hvor, t in _alle_tekstene(klient, ekte):
+        for setning in _setningene(t):
+            if not _treffer(setning):
+                continue
+            unntak = [u for u in UNNTAKENE if u in setning]
+            if unntak:
+                brukte.update(unntak)
+                continue
+            funn.append((hvor, setning[:200]))
+    assert funn == []
+    assert brukte == set(UNNTAKENE), set(UNNTAKENE) - brukte
+
+
+def test_ak17_vakta_virker():
+    """Vakta finner setningene den skal finne, og ikke andre."""
+    assert _treffer("Gul ramme betyr 3 av 3 på siste børsdag, 09.10.")
+    assert _treffer("Ringen rundt styrken viser det samme for siste børsdag.")
+    assert _treffer("3 av 3 siste børsdag")
+    assert not _treffer("Øverst i hver rad står siste børsdag, fredag 09.10.")
+    assert not _treffer("Rammen viser signalet den dagen.")
+    assert _malteksten("{{ antall_sjekker }} av {{ antall_sjekker }} siste børsdag{# rammen siste børsdag #}") == (
+        "3 av 3 siste børsdag"
+    )

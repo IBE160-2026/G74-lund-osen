@@ -914,13 +914,18 @@ class TestSvaretKl0924:
         from hjelpetekster import hjelpetekster
 
         tekster = hjelpetekster(STANDARD)
-        # Story 8.20b: teksten om rammen står i docs/hjelp.md.
-        assert "også når du velger en annen dag" in _avsnittet()
+        # Story 8.20b: teksten om rammen står i docs/hjelp.md. Snudd i story
+        # 8.44 (AK18, T11): rammen følger dagen, ikke siste børsdag, også en
+        # annen dag.
+        assert "også når du velger en annen dag" not in _avsnittet()
+        assert "rammen, ringen og streken viser signalet den dagen" in _avsnittet()
         # Story 8.38 (AK23): vinduet ved «Oppdatert» har «Ingen kurser ennå» kort;
         # raden og lenken står i docs/hjelp.md.
         assert "Ingen kurser ennå:" == tekster["ingen_kurser"].tittel
         hjelp = (Path(__file__).resolve().parents[1] / "docs" / "hjelp.md").read_text(encoding="utf-8")
-        assert "også en dag uten vurdering" in hjelp
+        # Snudd i story 8.44 (AK18, T11): gult fra siste børsdag en dag uten
+        # vurdering er tatt bort.
+        assert "også en dag uten vurdering" not in hjelp
         assert "For en aksje uten kurser sier aksjesiden at det ikke finnes kurser ennå" in hjelp
         assert "har ingen aksjeside" not in hjelp and "uten ramme" not in hjelp
 

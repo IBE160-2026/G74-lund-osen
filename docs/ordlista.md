@@ -47,7 +47,7 @@ gjelder bare i den sammenhengen, og testen sjekker det i setningen det står i
 | det vanlige | medianen eller de vanlige svingningene, i appens tekster; tallene står i `docs/hjelp.md`; «vanlig omsetning» på «Følg en aksje» | | «median», «medianen» |
 | Trykk | å velge en lenke, knapp eller dag | | «Klikk» |
 | Vis dagen | knappen ved datofeltet | | «Velg dag» |
-| siste børsdag | siste dag med kurser i dataene | | «i går» om noe annet enn knappen |
+| siste børsdag | siste dag med kurser i dataene | | «i går» om noe annet enn knappen, «siste børsdag» om rammen, ringen eller streken |
 | hovedindeksen | OSEBX, i demoen DEMIX | stiplet linje | |
 | kildelinja | den grå linja under overskriften, lik på alle sidene: «Oslo Børs · torsdag 10.12 · 18 aksjer», med ukedag; i demoen står «Demo Børs» i stedet for «Oslo Børs»; aksjesiden har bare dagen, og Børsometer «… i 9 bransjer» etter antallet | | |
 | Kurs (justert) | navnet på kurslinja i grafen: kursen EODHD har regnet om bakover, justert for utbytte og splitt, fordi appen ikke kan skille dem | den tykke linja | «Kurs (justert for utbytte)» |
