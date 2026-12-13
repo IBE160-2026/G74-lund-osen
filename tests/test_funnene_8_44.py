@@ -648,6 +648,20 @@ class TestH1AksjenErTattUt:
         start = s.index('id="notatkort-BRFE"')
         assert "Linja kunne ikke settes tilbake." in synlig(s[start : s.index('class="notatknapper"', start)])
 
+    def test_meldingen_bare_for_aksjen_og_dagen(self, med_notater):
+        """Gjennomgangen 14.12 (TH3): ville feilet hvis meldingen sto med
+        nøkkelen fra en «Angre» som feilet, men en annen dag eller en annen
+        aksje med kort (KVST) i adressen, så kontrollen mot ANGRE_FEILET bare
+        så på nøkkelen. Den riktige adressen gir meldingen."""
+        felt = self._angre_felt(med_notater)
+        _ta_ut("BRFE")
+        adresse = med_notater.post("/aksje/BRFE/notat/linje/angre", data=felt).headers["Location"]
+        assert "slettet=BRFE,2026-10-01," in adresse, adresse
+        assert "Linja kunne ikke settes tilbake." in synlig(side(med_notater, adresse))
+        for feil in ("slettet=BRFE,2026-10-02,", "slettet=KVST,2026-10-01,"):
+            s = side(med_notater, adresse.replace("slettet=BRFE,2026-10-01,", feil))
+            assert "kunne ikke settes tilbake" not in synlig(s), feil
+
     def test_meldingen_ikke_av_adressen_alene(self, med_notater):
         """Ville feilet hvis adressen alene, uten en «Angre» som feilet, ga
         meldingen (som GT6 og BL9). Et vern: består også før rettingen, som
