@@ -2,7 +2,7 @@
 title: 'Story 8.44: Funnene i den ekte versjonen 11.12'
 type: 'feature'
 created: '2026-12-11'
-updated: 2026-12-13T01:27
+updated: 2026-12-13T11:33
 status: 'draft'
 route: 'dispatch'
 baseline_commit: '749c8778'
@@ -793,6 +793,9 @@ spesifikasjonens, og alle nye tekster står i «Til gruppen før flettingen».
   *Rader som flytter seg* fordi lista sorteres på nytt, står som før. Testen
   måler også om raden er i vinduet etter trykket, og spesifikasjonen sier fra
   der den ikke er det (spørsmål 24).
+  *Tatt ut 2026-12-13 (gruppens svar kl. 11:30, rådet anbefalte det):* AK35
+  er ikke med i 8.44. Stjernen oppfører seg som på main, og koden og testene
+  for AK35 er fjernet. Funnet står under «Videre arbeid».
 - **AK36 Den gule streken i kalenderen (beskjeden kl. 13:08, steg 1).**
   Kalenderen tegner gul strek i kanten bare ved 3 av 3: klassen `alle` settes
   når `dag.vurdering.styrke == antall_sjekker` (`src/templates/aksje.html`
@@ -1817,6 +1820,10 @@ ankeret når skriptet har lagret plassen. Den er ikke prøvd.
 AK35 er fortsatt ustabil i testen, også lokalt. Funnet står åpent som
 middels (regel 25). Testen er ikke gjort mildere. Grunnen er ikke funnet.
 
+*Svar 13.12 kl. 11:30 (gruppen, rådet anbefalte det):* AK35 tas ut av 8.44.
+Stjernen oppfører seg som på main, og funnet er ført under «Videre arbeid»
+med det som er prøvd.
+
 ### AK47 steg 3: de lange innledningene (spørsmål S1–S6)
 
 Gruppens svar 12.12 kl. 19:15. Ikke bygget: gruppen velger for hvert punkt
@@ -2050,6 +2057,28 @@ Linjene er på grenen etter fletten av én dag i bildet (`d6c2ecbe`).
 - **AK33, egne:** `historikken`: «fra kursene» er tatt ut av ««i ettertid»
   er regnet senere fra kursene», så hjelpen har høyst 50 ord også med
   ordene i merket «3 av 3», som testen fra 8.26 teller.
+
+## Videre arbeid
+
+- **AK35, stjernen som lar siden stå der den sto** (beskjeden 11.12 kl.
+  21:16, middels). Tatt ut av 8.44 etter gruppens svar 13.12 kl. 11:30
+  (rådet anbefalte det). Koden i `src/static/hjelp.js`, testen
+  `test_stjernen_lar_siden_staa` og unntaket i `test_notatpanel_8_27.py` er
+  fjernet, og stjernen er som på main. Det som er prøvd:
+  - `ca5e2cc1`: skriptet husker i sessionStorage hvor raden sto, og ruller
+    tilbake etter svaret. `e69fe99f`: raden under når raden er øverst.
+  - `3e266eeb`: plassen rettes igjen etter 50, 150, 300 og 500 ms. CI ga
+    fortsatt 2 av 8 feil.
+  - `c3ed9664`: testen venter på «load» og så 700 ms. Lokalt 2 av 8 feil.
+    Tatt tilbake i `befdb07f`.
+  - `ad212ffb`: svaret etter stjernen kommer uten ankeret. Tre kjøringer ga
+    2, 3 og 1 av 8 feil, med siden øverst. Ankeret var ikke grunnen. Tatt
+    tilbake i `87987f84`.
+  - Uten commit, 13.12 kl. 01:26–01:28: testen venter på «load» før skjemaet
+    sendes. Det ga 1 av 8 feil, med raden ved ankeret.
+  Grunnen er ikke funnet. I CI og med `ad212ffb` sto raden øverst, som om
+  skriptet ikke hadde rettet plassen. Detaljene står i «Til gruppen før
+  flettingen» under steg 15.
 
 ## Det som ikke er slått opp
 

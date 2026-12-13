@@ -261,9 +261,6 @@ class TestPanelet:
         oppførselen er prøvd i Edge (bildene i PR-en)."""
         skriptet = (ROT / "src" / "static" / "hjelp.js").read_text(encoding="utf-8")
         delen = skriptet[skriptet.index("// Story 8.27 (gruppens svar") :]
-        # Story 8.44 (AK35): stjernen bruker sessionStorage i sin egen del
-        # nederst, som ikke er en del av panelet.
-        delen = delen.split("// Story 8.44 (AK35", 1)[0]
         assert 'matchMedia("(min-width: 1056px)")' in delen
         assert '"ose-notatpanel"' in skriptet and '"ose-notatpanel-side"' in skriptet
         assert "localStorage" in delen and "sessionStorage" not in delen

@@ -5673,9 +5673,11 @@ Som **bruker av den ekte versjonen** vil jeg at det som står på siden, gjelder
 - «Slett linja» ved hver linje i notatkortet sletter bare den linja, og «Angre» setter den tilbake én gang, uten ny migrering
 - «Børsdagen kort fortalt» sier grunnen når teksten ikke vises, og ingen setning lover ny tekst (FR-604)
 - Rammen, ringen og streken følger dagen som vises, og dagraden er en uttalt sammenligning med siste børsdag
-- «Alle» og «Min liste» lander på perioden, og stjernen lar siden stå der den sto
+- «Alle» og «Min liste» lander på perioden
 - I omvisningen starter forklaringene i et steg på samme x, og ingen ring krysser eller dekker andre elementer
 - **Ville feilet hvis:** bunnteksten sto igjen, en linje i et annet kort kunne slettes, «Angre» virket to ganger, eller en tekst sa «siste børsdag» om en annen dag
+
+*Rettet 2026-12-13 (gruppens svar kl. 11:30, rådet anbefalte det):* AK35, stjernen som lar siden stå der den sto, er tatt ut av 8.44 og står som videre arbeid i spesifikasjonen, fordi testen ikke ble stabil i CI. Stjernen er som på main. Før sto ««Alle» og «Min liste» lander på perioden, og stjernen lar siden stå der den sto».
 
 **Avhenger av:** 8.42 (flettet) og 8.43. **Én økt:** ja, én PR.
 
