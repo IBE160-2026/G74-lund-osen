@@ -774,6 +774,12 @@ class TestAK44TreGanger:
         assert _node("o.skalAapneSelv('aksje', null, false)") is False
         assert _node("o.skalAapneSelv('oversikt', null, true)") is False
 
+    def test_ech7_ikke_uten_lagring(self):
+        """Gjennomgangen 13.12 (ECH7): ville feilet hvis den åpnet seg selv
+        når localStorage ikke kan skrives, så gangene ikke kan telles."""
+        assert _node("o.skalAapneSelv('oversikt', null, false, false)") is False
+        assert _node("o.skalAapneSelv('oversikt', null, false, true)") is True
+
     def test_demoen_og_den_ekte_telles_hver_for_seg(self):
         """Ville feilet hvis demoen og den ekte versjonen delte nøkkelen, som
         «ose-omvisning-vist» før (127.0.0.1:8000 for begge)."""

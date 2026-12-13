@@ -137,17 +137,27 @@ def test_th4_aapner_seg_selv_foerste_gang_og_husker_det(klient, tmp_path, adress
         assert r["tittel"] == "Velkommen til OSE Signal", r
 
 
+# Gjennomgangen 13.12 (ECH6 og ECH7): localStorage som ikke kan skrives.
+UTEN_LOCALSTORAGE = (
+    "const skriv0 = Storage.prototype.setItem;"
+    "Storage.prototype.setItem = function (k, v) { if (this === localStorage) throw new Error('av'); return skriv0.call(this, k, v); };"
+)
+
+
 @pytest.mark.parametrize(
     ("hva", "vist", "ekstra", "forventet"),
     [
         ("i gang i fanen", "1", "sessionStorage.setItem('ose-omvisning-i-fanen', 'ja');", (False, "1", "ja")),
         ("ikke i gang i fanen", "1", "sessionStorage.removeItem('ose-omvisning-i-fanen');", (True, "2", "ja")),
+        ("uten localStorage", None, UTEN_LOCALSTORAGE, (False, None, None)),
     ],
 )
-def test_ech6_aapner_seg_ikke_selv(klient, tmp_path, hva, vist, ekstra, forventet):  # noqa: F811
+def test_ech6_ech7_aapner_seg_ikke_selv(klient, tmp_path, hva, vist, ekstra, forventet):  # noqa: F811
     """Gjennomgangen 13.12: ville feilet hvis omvisningen åpnet seg selv
     igjen på oversikten etter å ha vært i gang i fanen, for eksempel ved
-    Tilbake eller «Oversikt» (ECH6). Når den åpner seg, huskes det i fanen."""
+    Tilbake eller «Oversikt» (ECH6), eller hvis den åpnet seg selv hver gang
+    når localStorage ikke kan skrives, så gangene ikke telles (ECH7). Når den
+    åpner seg, huskes det i fanen."""
     html = klient.get("/").data.decode("utf-8")
     skriptet = """
       await vent(80);

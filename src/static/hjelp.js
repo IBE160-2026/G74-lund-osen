@@ -354,8 +354,10 @@ const OMVISNING = {
   // 20), og valget huskes i nettleseren. Story 8.44 (AK44): de tre første
   // gangene, til den lukkes. vist er tallet på ganger som tekst, LUKKET eller
   // null; en annen verdi regnes som LUKKET.
-  skalAapneSelv(side, vist, iGang) {
-    return side === "oversikt" && !iGang && OMVISNING.gangene(vist) < OMVISNING.GANGER;
+  // Gjennomgangen 13.12 (ECH7): kan ikke localStorage skrives (kanLagre),
+  // åpner den seg aldri selv, fordi gangene ellers ikke kunne telles.
+  skalAapneSelv(side, vist, iGang, kanLagre = true) {
+    return side === "oversikt" && !iGang && kanLagre && OMVISNING.gangene(vist) < OMVISNING.GANGER;
   },
 
   gangene(vist) {
@@ -1505,6 +1507,19 @@ if (typeof module === "object" && module.exports) {
     boksen.focus({ preventScroll: true });
   }
 
+  // Gjennomgangen 13.12 (ECH7): om lagringen kan skrives, prøvd med en
+  // nøkkel som tas bort igjen.
+  function kanLagre(navn) {
+    try {
+      const l = lagret(navn);
+      l.setItem("ose-omvisning-proeve", "1");
+      l.removeItem("ose-omvisning-proeve");
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
   function start() {
     if (boksen) avslutt();
     skriv("sessionStorage", O.I_FANEN, "ja");
@@ -1538,7 +1553,7 @@ if (typeof module === "object" && module.exports) {
     if (lagret !== null) skriv("sessionStorage", O.STEGET, null);
     if (boksen) rydd();
     const iFanen = les("sessionStorage", O.I_FANEN) !== null;
-    const aapne = O.skalAapneSelv(SIDE, les("localStorage", vist), iFanen);
+    const aapne = O.skalAapneSelv(SIDE, les("localStorage", vist), iFanen, kanLagre("localStorage"));
     if (aapne && her() === O.ADRESSE.oversikt) {
       skriv("localStorage", vist, O.etterAapning(les("localStorage", vist)));
       start();
