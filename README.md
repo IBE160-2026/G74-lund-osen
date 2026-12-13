@@ -14,9 +14,9 @@ Til faglærer:
 
 **Demoen:** dobbeltklikk «Start demoen» ([Enklest: dobbeltklikk](#enklest-dobbeltklikk-uten-docker)). Demoen har oppdiktede tall og trenger verken konto eller nøkkel. Første gang åpner omvisningen seg selv, og du finner den igjen under «Omvisning» øverst.
 
-**Den ekte versjonen:** last ned ZIP-fila fra GitHub (Code → Download ZIP), pakk den ut og dobbeltklikk «Start den ekte versjonen» der ([den ekte versjonen](#den-ekte-versjonen)). Den starter bare i en kopi fra ZIP-fila, ikke i en klon, og viser ekte kurser. Første gang trenger den en gratis nøkkel fra EODHD. Lag en gratis konto hos EODHD, kopier nøkkelen derfra og lim den inn når vinduet spør. KI-teksten skrives av Gemma, en gratis språkmodell som vinduet på Windows tilbyr å hente til maskinen første gang. Den trenger mye minne, og er prøvd med 15,7 GB. Du kan også bruke en egen nøkkel til en KI-tjeneste. Uten modell virker appen, men uten KI-tekst. Demoen har ferdige KI-tekster og trenger ingen modell.
+**Den ekte versjonen:** last ned ZIP-fila fra GitHub (Code → Download ZIP), pakk den ut og dobbeltklikk «Start den ekte versjonen» der ([den ekte versjonen](#den-ekte-versjonen)). Den starter bare i en kopi fra ZIP-fila, ikke i en klon, og viser ekte kurser. Første gang trenger den en gratis nøkkel fra EODHD. Lag en gratis konto hos EODHD, kopier nøkkelen derfra og lim den inn når vinduet spør. KI-teksten skrives av Gemma, en gratis språkmodell som vinduet på Windows henter til maskinen første gang. Den trenger mye minne, og er prøvd med 15,7 GB. Du kan også bruke en egen nøkkel til en KI-tjeneste. Uten modell virker appen, men uten KI-tekst. Demoen har ferdige KI-tekster og trenger ingen modell.
 
-**Snarvei:** på Windows spør vinduet første gang om det skal lage en snarvei på skrivebordet, «OSE Signal (demo)» for demoen og «OSE Signal» for den ekte. Begge kan ligge på samme maskin.
+**Snarvei:** på Windows lager vinduet første gang en snarvei på skrivebordet, «OSE Signal (demo)» for demoen og «OSE Signal» for den ekte. Begge kan ligge på samme maskin.
 
 **Med Docker Desktop:** [steg 1–4](docs/installasjon.md#med-docker-desktop), så [demoen](docs/installasjon.md#demoen).
 
@@ -45,7 +45,7 @@ Bildene fra smal skjerm, 390 px bred som på en mobil, ligger i [`docs/appen/mob
 |---|---|---|
 | Kurser | Oppdiktede selskaper og kurser («Demoversjon») | Ekte sluttkurser fra Oslo Børs, hentet fra EODHD hver børsdag. Dagens vurdering lagres per aksje |
 | Trenger | Ingen konto og ingen nøkkel | En gratis nøkkel fra EODHD |
-| KI-tekst | Ferdige tekster for siste dag, også «Børsdagen kort fortalt», laget én gang med Gemma | På: Gemma på maskinen, som vinduet i Windows tilbyr å hente første gang, eller en egen nøkkel til en KI-tjeneste. Uten modell lages ingen tekst, og siden sier hvordan den slås på |
+| KI-tekst | Ferdige tekster for siste dag, også «Børsdagen kort fortalt», laget én gang med Gemma | På: Gemma på maskinen, som vinduet i Windows henter første gang, eller en egen nøkkel til en KI-tjeneste. Uten modell lages ingen tekst, og siden sier hvordan den slås på |
 
 <details>
 <summary>Vis alle forskjellene</summary>
@@ -73,12 +73,12 @@ Bildene fra smal skjerm, 390 px bred som på en mobil, ligger i [`docs/appen/mob
 1. **Last ned koden** med [den direkte lenken](https://github.com/IBE160-2026/G74-lund-osen/archive/refs/heads/main.zip).
 2. **Pakk ut.** Windows: høyreklikk fila i Nedlastinger og velg «Pakk ut alle». Mac: dobbeltklikk fila. Ikke start fra inne i ZIP-fila.
 3. **Åpne `G74-lund-osen-main` og dobbeltklikk «Start demoen».** Bruk den innerste mappa, der README ligger. På Windows: den uten `.command`.
-4. **Svar `j`** og trykk Enter hvis vinduet spør om uv. Nettleseren åpner appen når den er klar, første gang etter noen minutter.
+4. **Vent.** Mangler uv, installerer vinduet den selv. Nettleseren åpner appen når den er klar, første gang etter noen minutter.
 5. **Lukk vinduet** for å stoppe appen.
 
-**Første gang** kan Windows og Mac stoppe fila, fordi den er lastet ned fra nettet. Slik går du videre: [Windows](docs/hjelp.md#windows-advarer-mot-fila) og [Mac](docs/hjelp.md#mac-sier-at-fila-ikke-kan-åpnes). På Windows spør vinduet også om det skal lage snarveien «OSE Signal» med ikonet på skrivebordet, eller «OSE Signal (demo)» for demoen, før nettleseren åpner appen. Første gang starter omvisningen av seg selv på oversikten, og «Omvisning» øverst starter den igjen.
+**Første gang** kan Windows og Mac stoppe fila, fordi den er lastet ned fra nettet. Slik går du videre: [Windows](docs/hjelp.md#windows-advarer-mot-fila) og [Mac](docs/hjelp.md#mac-sier-at-fila-ikke-kan-åpnes). På Windows lager vinduet også snarveien «OSE Signal» med ikonet på skrivebordet, eller «OSE Signal (demo)» for demoen, før nettleseren åpner appen. Første gang starter omvisningen av seg selv på oversikten, og «Omvisning» øverst starter den igjen.
 
-<a name="den-ekte-versjonen"></a>**Ekte kurser:** last ned ZIP-fila fra GitHub (Code → Download ZIP), pakk den ut og dobbeltklikk «Start den ekte versjonen» der, i stedet for «Start demoen». Den spør etter en gratis nøkkel fra EODHD første gang, og starter bare i en kopi fra ZIP-fila, ikke i en klon. Første gang tilbyr den også å hente Gemma, en gratis språkmodell som skriver KI-teksten på maskinen (prøvd med 15,7 GB minne), eller å bruke din egen API-nøkkel. Feiler «Hent Gemma», prøv en gang til. Appen virker også uten KI-tekst. Docker, uv, Linux, hjelp når du står fast og mer for den som vil: [Installasjonen](docs/installasjon.md).
+<a name="den-ekte-versjonen"></a>**Ekte kurser:** last ned ZIP-fila fra GitHub (Code → Download ZIP), pakk den ut og dobbeltklikk «Start den ekte versjonen» der, i stedet for «Start demoen». Den spør etter en gratis nøkkel fra EODHD første gang, og starter bare i en kopi fra ZIP-fila, ikke i en klon. Gemma hentes automatisk på Windows. På Mac virker appen uten KI-tekst, eller med en egen nøkkel til en KI-tjeneste (se [API-nøkler](#api-noekler)). Gemma er en gratis språkmodell som skriver KI-teksten på maskinen (prøvd med 15,7 GB minne). Mangler det plass, eller feiler hentingen, starter appen uten KI-tekst, og neste start prøver igjen. Docker, uv, Linux, hjelp når du står fast og mer for den som vil: [Installasjonen](docs/installasjon.md).
 
 <a name="api-noekler"></a>**API-nøkler:** appen kjøres lokalt på maskinen. Ingen nøkkel følger med appen eller repoet.
 - **Demoen** trenger ingen nøkkel.

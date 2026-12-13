@@ -9,8 +9,14 @@
 # (U76) og bruker Flasks egen server. Nøkkelen vises
 # aldri og skrives bare til .env.
 #
-# OSE_START_SVAR_JA=1 svarer ja på spørsmålet om uv og venter ikke på Enter
-# (CI). OSE_START_UTEN_NETTLESER=1 åpner ingen nettleser (CI).
+# Story 8.47 (gruppens svar 13.12 kl. 21:55, 14.12 kl. 00:12 og 00:28):
+# vinduet spør ikke om noe, utenom nøkkelen fra EODHD første gang, og venter
+# bare på Enter etter en feil. Mac henter ikke Gemma (svaret kl. 00:28), og
+# adressen er fortsatt http://127.0.0.1:8000 (spørsmål 7 i spesifikasjonen).
+#
+# OSE_START_SVAR_JA=1 venter ikke på Enter (CI). OSE_START_UTEN_NETTLESER=1
+# åpner ingen nettleser (CI). OSE_START_UTEN_INSTALLASJON=1 installerer
+# ikke uv (testene).
 
 set -u
 
@@ -144,22 +150,17 @@ fi
 # stopper skriptet her. Den andre versjonen stoppes rett før webserveren (3.5e).
 frigjoer_porten sjekk
 
-# uv: på PATH, i .local/bin i brukermappa, eller installert etter et ja.
+# uv: på PATH, i .local/bin i brukermappa, eller installert nå, uten
+# spørsmål (story 8.47).
 if ! command -v uv >/dev/null 2>&1 && [ -x "$HOME/.local/bin/uv" ]; then
     PATH="$HOME/.local/bin:$PATH"
 fi
 if ! command -v uv >/dev/null 2>&1; then
     echo "Appen trenger uv, som installerer Python og pakkene appen bruker."
-    echo "uv er ikke installert. Den offisielle installasjonen fra astral.sh legger den i brukermappa di."
-    if [ "$SVAR_JA" = "1" ]; then
-        svar="j"
-    else
-        read -r -p "Installere uv nå? Skriv j og trykk Enter for ja: " svar
+    if [ "${OSE_START_UTEN_INSTALLASJON:-}" = "1" ]; then
+        stopp "uv er ikke installert, og OSE_START_UTEN_INSTALLASJON=1 lar ikke vinduet installere den."
     fi
-    case "$svar" in
-        j|J|ja|Ja|JA|y|Y|yes) ;;
-        *) stopp "uv er ikke installert, og appen kan ikke starte uten. Dobbeltklikk på nytt, og skriv j og trykk Enter når vinduet spør om uv." ;;
-    esac
+    echo "uv er ikke installert, så den installeres nå med den offisielle installasjonen fra astral.sh, i brukermappa di."
     curl -LsSf https://astral.sh/uv/install.sh | sh || stopp "installasjonen av uv feilet. Sjekk at maskinen er koblet til nettet, og dobbeltklikk på nytt."
     PATH="$HOME/.local/bin:$PATH"
     command -v uv >/dev/null 2>&1 || stopp "uv ble ikke funnet etter installasjonen. Lukk vinduet og dobbeltklikk på nytt."
@@ -182,15 +183,11 @@ else
     unset OSE_DEMO
     [ -f .env ] || cp .env.example .env
     if ! grep -q '^EODHD_API_KEY=[^[:space:]]' .env; then
-        # Story 9.34 (gruppens svar 09.12 kl. 21:08, steg 2): tre nummererte linjer.
-        echo "Første gang trenger den ekte versjonen en nøkkel fra EODHD."
-        # Forprøven 24.10 (funn 1–3): hvor nøkkelen står, og hvordan den limes inn.
-        # BH10 i 2.16 (story 8.20a): også en konto fra før, som README-en (U75).
-        echo "1. Lag en gratis konto (siden åpnes nå). Har du en konto hos EODHD fra før, logger du inn."
-        echo "2. Kopier «API token» under «Dashboard», med kopiknappen til høyre."
-        echo "3. Lim den inn her med Cmd+V, og trykk Enter. Den vises ikke mens du limer inn, men den kommer med."
+        # Story 8.47 (gruppens svar 14.12 kl. 00:12): én linje, som på Windows,
+        # med Cmd+V. Hvor nøkkelen står hos EODHD, står i README-en og hjelpen.
+        echo "Lim inn API-nøkkelen fra EODHD her med Cmd+V, og trykk Enter. Den vises ikke, men den kommer med. Har du ingen ennå, lager du en gratis konto på siden som åpnes nå."
         aapne "https://eodhd.com/register"
-        # Gjennomgangen av 9.34, BL8: linje 3 sier alt, så spørsmålet er bare ordet.
+        # Gjennomgangen av 9.34, BL8: linja sier alt, så spørsmålet er bare ordet.
         read -r -s -p "Nøkkelen: " noekkel
         echo
         noekkel="${noekkel//[[:space:]]/}"
@@ -215,7 +212,7 @@ fi
 # porten nå, stoppes det ikke, og vinduet sier hva man gjør.
 frigjoer_porten stopp
 
-echo "Starter appen på $ADRESSE."
+echo "Starter appen."
 # Forprøven 24.10 (funn 6): 8 tråder, så waitress ikke skriver «Task queue depth».
 PYTHONPATH=src uv run waitress-serve --listen=127.0.0.1:8000 --threads=8 app:app &
 server=$!
@@ -231,12 +228,15 @@ while [ $i -lt 120 ]; do
     sleep 1
     i=$((i + 1))
 done
-[ "$klar" = 1 ] || stopp "appen svarte ikke på 127.0.0.1:8000 etter 2 minutter. Grunnen står i linjene over. Lukk vinduet og dobbeltklikk på nytt."
+[ "$klar" = 1 ] || stopp "appen svarte ikke etter 2 minutter. Grunnen står i linjene over. Lukk vinduet og dobbeltklikk på nytt."
 
 echo
-echo "Appen kjører på $ADRESSE."
+echo "Appen kjører."
 echo "Lukk dette vinduet, eller trykk Ctrl+C, for å stoppe den."
 aapne "$ADRESSE"
+# Story 8.47 (gruppens tekst 14.12 kl. 00:12): lenken uten adressen, som en
+# lenke med tekst (OSC 8), etter nettleseren.
+printf '\033]8;;%s\033\\%s\033]8;;\033\\\n' "$ADRESSE" "Trykk her for å åpne OSE Signal"
 wait "$server"
 kode=$?
 # Gjennomgangen (BH2, VG2): stopper appen av seg selv, står beskjeden.

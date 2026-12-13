@@ -2,7 +2,7 @@
 title: "Hjelp til «Kom i gang»"
 status: aktiv
 created: 2026-10-11
-updated: 2026-12-12T13:00
+updated: 2026-12-14T00:52
 ---
 
 # Hjelp til «Kom i gang»
@@ -15,9 +15,9 @@ Spørsmål og svar til «Kom i gang» i [README-en](../README.md) og til [instal
 
 Etter «Pakk ut alle» på Windows ligger en `G74-lund-osen-main` inne i en annen med samme navn. Åpne den innerste, der README ligger. De fire filene står øverst der: `Start demoen` og `Start den ekte versjonen`, som `.cmd` for Windows og `.command` for Mac. Står du inne i ZIP-fila, se «ZIP-fila ser ut som en vanlig mappe.» under steg 2.
 
-### Vinduet spør om snarveien, og nettleseren åpnes ikke.
+### Nettleseren åpnes ikke.
 
-Første gang på Windows spør vinduet om det skal lage snarveien på skrivebordet, og nettleseren åpner appen når du har svart, også etter et nei. Skriv `j` og trykk Enter for ja, eller bare Enter for nei. Svarer du ikke på 30 sekunder, lages ingen snarvei, nettleseren åpnes, og spørsmålet kommer igjen neste gang.
+Vinduet åpner appen i nettleseren når den svarer, første gang etter noen minutter. Før det lager det snarveien på skrivebordet i Windows, uten å spørre. Etterpå står «Trykk her for å åpne OSE Signal» i vinduet, og den åpner appen igjen. I det gamle konsollvinduet i Windows står adressen i stedet: skriv ose-signal.localhost:8000 i adressefeltet. 127.0.0.1:8000 virker også, og den adressen bruker Mac.
 
 ### Vinduet lukkes med en gang.
 
@@ -43,7 +43,7 @@ Første gang kan macOS stoppe `Start demoen.command` eller `Start den ekte versj
 
 Demoen eller den ekte versjonen kjørte allerede fra denne mappa, på samme port, fra et annet dobbeltklikk eller startet med `uv run waitress-serve`. Skriptet sier fra med en gang, men stopper den først rett før appen starter, så den kjører videre hvis skriptet stopper før det, for eksempel fordi `uv sync` feiler. Feiler hentingen, starter appen likevel med det som er hentet før, og da stoppes den andre versjonen. Så venter skriptet til porten er ledig, og starter den du dobbeltklikket. Det andre vinduet sier da at appen stoppet, og at det kan lukkes fordi den andre versjonen kjører.
 
-### Vinduet sier at et annet program svarer på 127.0.0.1:8000.
+### Vinduet sier at et annet program svarer allerede på porten.
 
 Skriptet stopper aldri andre programmer, heller ikke OSE Signal fra en annen mappe, og vinduet sier hvilket program det er. Det sjekkes før uv, og igjen rett før appen starter, i tilfelle et annet program har tatt porten i mellomtiden. Er det demoen eller appen i Docker, stopper du den med `docker compose --profile demo down` i et terminalvindu i mappa med koden. Den stopper både demoen og den ekte versjonen. Er det et annet program, lukker du det. Dobbeltklikk så på nytt.
 
@@ -297,9 +297,9 @@ Appen viser ikke børsmeldingene. De står på NewsWeb og ofte også på selskap
 
 Ja, med din egen nøkkel til Gemini, Anthropic eller OpenAI. Sett `OSE_KI_TJENESTE=gemini`, `anthropic` eller `openai` i `.env`, og lim inn nøkkelen etter `OSE_KI_GEMINI_NOKKEL=`, `OSE_KI_ANTHROPIC_NOKKEL=` eller `OSE_KI_OPENAI_NOKKEL=`. Da sendes grunnlaget for hver aksje og for teksten om dagen til tjenesten du har valgt, og det kan koste hos dem. Del aldri nøkkelen, og bruk ikke en konto der du har sagt ja til at tjenesten trener på innholdet. Mangler nøkkelen, eller har den tegn som ikke kan sendes, skrives ingen rader, og utskriften sier hvilken variabel det gjelder: legg den inn og hent igjen samme kveld, før midnatt. Feiler tjenesten, for eksempel fordi nøkkelen er feil, blir det ingen KI-tekst for noen av aksjene den dagen, heller ikke om du retter det og henter igjen samme kveld. Gir den et tomt svar eller et avslag for én aksje, gjelder det bare den ene aksjen, og de andre får teksten sin. Hentingen går ikke over til en annen tjeneste. Mer står under «Egen nøkkel til Gemini, Anthropic eller OpenAI» i [installasjonen](installasjon.md).
 
-### Vinduet spør om KI-teksten første gang.
+### KI-teksten kommer ikke etter første start.
 
-Den ekte versjonen spør første gang, etter nøkkelen, hvem som skal skrive KI-teksten: 1 henter Gemma, en gratis språkmodell som kjører på maskinen, og installerer Ollama først; 2 bruker din egen API-nøkkel til Gemini, Anthropic eller OpenAI, og da sendes tallene teksten bygger på, til tjenesten, og det kan koste der; 3 er ikke nå, og vinduet spør ikke igjen. Feiler «Hent Gemma», prøv en gang til. Appen virker også uten KI-tekst. Svarer du ikke på 30 sekunder, spør vinduet igjen neste gang. Mer står under «Den lokale modellen for KI-teksten» i [installasjonen](installasjon.md#ki-teksten).
+Den ekte versjonen på Windows henter Ollama og Gemma første gang, etter nøkkelen, uten å spørre, og vinduet viser hvor langt den har kommet. Er det ikke nok ledig plass, står en del stille i 20 minutter, eller feiler noe, sier vinduet hva som skjedde i én linje, og appen starter uten KI-tekst. Neste start prøver igjen. Appen virker også uten KI-tekst. På Mac henter ikke vinduet Gemma: bruk en egen nøkkel til en KI-tjeneste, eller hent modellen for hånd. Mer står under «Den lokale modellen for KI-teksten» i [installasjonen](installasjon.md#ki-teksten).
 
 ### Det står at KI-teksten lages når maskinen har en modell.
 
@@ -307,7 +307,7 @@ Da finnes ingen KI-tekst for siste børsdag i basen, fordi ingen modell svarte d
 
 ### Det står at språkmodellen er klar.
 
-Vinduet har hentet Gemma, funnet modellen i Ollama eller lagret din egen nøkkel, eller hentingen har fått KI-tekst fra modellen, og det står i `data\ki-modell-klar`. KI-teksten lages bare for inneværende børsdag, av en henting etter kl. 22. Gjelder siden en eldre børsdag, står det at teksten lages fra neste henting, ikke for denne dagen. Står `OSE_KI_TJENESTE=av` i `.env`, står lenken «Slik slår du den på» i stedet. Får hentingen ikke laget tekst fordi modellen eller nøkkelen ikke virker, sletter den fila, og lenken kommer tilbake.
+Vinduet har hentet Gemma eller funnet modellen i Ollama, eller hentingen har fått KI-tekst fra modellen, og det står i `data\ki-modell-klar`. KI-teksten lages bare for inneværende børsdag, av en henting etter kl. 22. Gjelder siden en eldre børsdag, står det at teksten lages fra neste henting, ikke for denne dagen. Står `OSE_KI_TJENESTE=av` i `.env`, står lenken «Slik slår du den på» i stedet. Får hentingen ikke laget tekst fordi modellen eller nøkkelen ikke virker, sletter den fila, og lenken kommer tilbake.
 
 ## Når appen kjører, eller ikke
 

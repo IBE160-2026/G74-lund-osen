@@ -2,7 +2,7 @@
 title: "Installasjonen"
 status: aktiv
 created: 2026-11-08
-updated: 2026-12-09T21:27
+updated: 2026-12-14T00:52
 ---
 
 # Installasjonen
@@ -186,11 +186,11 @@ Docker trengs ikke, og du skriver ingen kommandoer.
 
 Når vinduet er åpent:
 
-- Mangler [uv](https://docs.astral.sh/uv/), spør vinduet om det skal installeres. Skriv `j` og trykk Enter. Det er den offisielle installasjonen fra astral.sh, og den legger uv i brukermappa di.
+- Vinduet spør ikke om noe, utenom nøkkelen i den ekte versjonen første gang. Mangler [uv](https://docs.astral.sh/uv/), installerer vinduet den med den offisielle installasjonen fra astral.sh, i brukermappa di.
 - Første gang tar det noen minutter, fordi uv henter Python og pakkene appen bruker.
-- Den ekte versjonen spør første gang, etter nøkkelen, om KI-teksten: hente Gemma, en gratis språkmodell som kjører på maskinen, bruke din egen API-nøkkel, eller ikke nå. Se [den lokale modellen](#ki-teksten).
-- På Windows spør vinduet første gang om det skal lage snarveien «OSE Signal» på skrivebordet, eller «OSE Signal (demo)» for demoen, med ikonet under. Spørsmålet kommer før nettleseren åpnes. Skriv `j` og trykk Enter for ja, eller bare Enter for nei. Vinduet venter høyst 30 sekunder; uten svar lages ingen snarvei, og spørsmålet kommer igjen neste gang. Ikonet er de tre søylene fra logoen, med den høyeste i oransje. Et nei huskes, og finnes snarveien, spørres det ikke igjen. Starter snarveien en annen kopi av appen, sier vinduet hvilken mappe den peker på, og spør én gang om den skal starte denne kopien i stedet. Snarveien starter appen som dobbeltklikket. Vil du bli spurt på nytt, sletter du fila i `data` som begynner med `snarvei-nei`.
-- Nettleseren åpner http://127.0.0.1:8000 når appen svarer og spørsmålet om snarveien er besvart.
+- Den ekte versjonen på Windows henter første gang, etter nøkkelen, Ollama og Gemma, en gratis språkmodell som kjører på maskinen, i bakgrunnen og uten vinduer. Se [den lokale modellen](#ki-teksten).
+- På Windows lager vinduet første gang snarveien «OSE Signal» på skrivebordet, eller «OSE Signal (demo)» for demoen, med ikonet under, før nettleseren åpnes. Ikonet er de tre søylene fra logoen, med den høyeste i oransje. Finnes snarveien, skjer ingenting. Starter snarveien en annen kopi av appen, starter den denne kopien etterpå, og vinduet sier det. Sa du nei til snarveien før, lages den ikke: sletter du fila i `data` som begynner med `snarvei-nei`, lages den neste gang. Snarveien starter appen som dobbeltklikket.
+- Nettleseren åpner appen når den svarer, på http://ose-signal.localhost:8000 på Windows og http://127.0.0.1:8000 på Mac. Begge adressene virker. Etterpå står lenken «Trykk her for å åpne OSE Signal» i vinduet. I det gamle konsollvinduet i Windows, der ingen tekst kan trykkes på, står adressen i stedet.
 - Appen svarer bare på denne maskinen (127.0.0.1), så den kan ikke åpnes fra en mobil. Mobil kommer kanskje senere.
 - Stopp appen ved å lukke vinduet, eller med Ctrl+C.
 
@@ -200,7 +200,7 @@ Når vinduet er åpent:
 
 **Den ekte versjonen** starter bare i en kopi fra «Download ZIP», ikke i en klon av repoet med `.git`. Last ned ZIP-fila fra GitHub (Code → Download ZIP), pakk den ut og dobbeltklikk «Start den ekte versjonen» der. I en klon stopper vinduet før noe installeres eller hentes, så et dobbeltklikk der aldri henter med nøkkelen som ligger i den. Bruk din egen nøkkel. Demoen starter i begge. Vernet gjelder bare dobbeltklikket: kommandoene under «Uten Docker, med uv» og Docker henter også i en klon.
 
-Den ekte versjonen spør etter nøkkelen fra EODHD første gang, og vinduet viser tre steg. 1. Lag en gratis konto: registreringssiden https://eodhd.com/register åpnes. Har du en konto hos EODHD fra før, logger du inn. 2. Kopier «API token» under «Dashboard», med kopiknappen til høyre. 3. Lim den inn i vinduet med Ctrl+V eller et høyreklikk på Windows, og med Cmd+V på Mac, og trykk Enter. På Windows vises den som stjerner, og på Mac vises den ikke. Den lagres bare i `.env` i mappa. Var den feil, sletter du det som står etter `EODHD_API_KEY=` i `.env`, så spør vinduet på nytt. Så hentes kursene før appen starter. Er alt hentet, brukes ingen kall.
+Den ekte versjonen spør etter nøkkelen fra EODHD første gang, med én linje, og registreringssiden https://eodhd.com/register åpnes. Har du ingen konto, lager du en gratis. Har du en konto hos EODHD fra før, logger du inn. Nøkkelen står som «API token» under «Dashboard», med kopiknappen til høyre. Lim den inn i vinduet med Ctrl+V eller et høyreklikk på Windows, og med Cmd+V på Mac, og trykk Enter. På Windows vises den som stjerner, og på Mac vises den ikke. Den lagres bare i `.env` i mappa. Var den feil, sletter du det som står etter `EODHD_API_KEY=` i `.env`, så spør vinduet på nytt. Så hentes kursene før appen starter. Er alt hentet, brukes ingen kall.
 
 Skriptene står i [`start/`](../start/) og kjører de samme kommandoene som under «Uten Docker, med uv»: `uv sync`, så `uv run python src/demo.py` for demoen eller `uv run python src/fetch_prices.py` for den ekte versjonen. Webserveren startes med `uv run waitress-serve --listen=127.0.0.1:8000 --threads=8 app:app`, bare på 127.0.0.1 og uten debug, med 8 tråder, med `PYTHONPATH=src`, og `OSE_DEMO=1` i demoen. Den bruker port 8000, som Docker. Kjører OSE Signal allerede fra denne mappa, med webserveren fra `.venv` i mappa, sier skriptet fra og stopper den rett før webserveren starter, så den kjører videre hvis skriptet stopper før det, for eksempel fordi `uv sync` feiler. Feiler hentingen, starter appen likevel, og da stoppes den. Porten sjekkes igjen rett før webserveren, og et annet program som har tatt den i mellomtiden, stoppes ikke. Det gjelder også en webserver du har startet selv med kommandoen over. Et annet program på porten, også OSE Signal fra en annen mappe og demoen eller appen i Docker, stoppes aldri. Da sier vinduet hvilket program det er, og du stopper det selv, Docker med `docker compose --profile demo down`.
 
@@ -340,15 +340,15 @@ Slå av KI-teksten: sett `OSE_KI_TJENESTE=av` i `.env`.
 
 Modellen ble prøvd på en maskin med 15,7 GB minne og et grafikkort med 8 GB, der Docker Desktop hadde 8,2 GB (`malinger.md` §19).
 
-**Den lokale modellen uten Docker.** Første gang den ekte versjonen startes med dobbeltklikk på Windows, spør vinduet om KI-teksten, etter nøkkelen og før første henting, når Ollama ikke svarer med modellen:
+**Den lokale modellen uten Docker.** Første gang den ekte versjonen startes med dobbeltklikk på Windows, henter vinduet Ollama og Gemma, etter nøkkelen og før første henting, når Ollama ikke svarer med modellen. Vinduet spør ikke, og det trengs ikke administratorrettigheter:
 
-- **1, hent Gemma:** Ollama installeres med `winget`, eller siden der den lastes ned, åpnes når `winget` mangler, og så hentes modellen, noen GB, med framdriften i vinduet.
-- **2, egen API-nøkkel:** se under.
-- **3, ikke nå, eller bare Enter:** huskes i `data\ki-nei-ekte`. Slett fila for å bli spurt igjen. Et annet svar huskes ikke.
+- **Plassen** sjekkes først. Ollama og Gemma trenger om lag 15,3 GB når Ollama mangler, og 9,5 GB når den finnes: 9,5 GB for Gemma, som er den største utgaven Ollama oppgir for `gemma4:e4b`, 4 GB for Ollama og 1,8 GB for zip-fila mens den pakkes ut. Tallene er Ollamas egne, ikke målt. Mangler plassen, hentes ingenting.
+- **Ollama** hentes som zip-fila fra Ollamas utgivelse på GitHub, `ollama-windows-amd64.zip`, og pakkes ut i `%LOCALAPPDATA%\OSE Signal\Ollama`. Installasjonsprogrammet brukes ikke, fordi det åpner Ollama i et eget vindu og legger den i Oppstart. Har du Ollama fra før, brukes den. `ollama serve` startes i bakgrunnen, uten vindu.
+- **Gemma** hentes av Ollama, med framdriften i vinduet.
 
-Vinduet venter høyst 30 sekunder på svaret, og uten svar er det «ikke nå» bare denne gangen. Feiler noe, for eksempel uten nett, sier vinduet hva som skjedde, og appen starter uten KI-tekst. Når modellen er klar, eller din egen nøkkel er lagret, skriver vinduet `data\ki-modell-klar`, og siden sier at språkmodellen er klar til teksten kommer. Hentingen skriver fila når modellen har gitt tekst, også når modellen er hentet for hånd eller på Mac, og sletter den når modellen eller nøkkelen ikke virker. Da viser siden lenken igjen. Sa du nei, eller vil du gjøre det selv, er det to kommandoer i et terminalvindu på Windows: først `winget install --id Ollama.Ollama --exact --source winget`, og så `ollama pull gemma4:e4b`. På Mac installeres Ollama fra https://ollama.com/download, og modellen hentes med den samme `ollama pull`. Ollama starter når du logger inn. Med uv når hentingen den på http://127.0.0.1:11434. Gemma kjører også uten grafikkort, men tregere (`malinger.md` §19).
+Står en del stille i 20 minutter, eller feiler noe, for eksempel uten nett, sier vinduet hva som skjedde i én linje, og appen starter uten KI-tekst. Ingenting huskes, så neste start prøver igjen. Et «ikke nå» fra før, i `data\ki-nei-ekte`, gjelder fortsatt: slett fila, så hentes Gemma neste gang. Når modellen er klar, skriver vinduet `data\ki-modell-klar`, og siden sier at språkmodellen er klar til teksten kommer. Hentingen skriver fila når modellen har gitt tekst, også når modellen er hentet for hånd eller på Mac, og sletter den når modellen eller nøkkelen ikke virker. Da viser siden lenken igjen. Ollama fra vinduet kjører til du logger av, også når appen er stoppet, og fjernes ved å slette mappa `%LOCALAPPDATA%\OSE Signal`. Vil du gjøre det selv, er det to kommandoer i et terminalvindu på Windows: først `winget install --id Ollama.Ollama --exact --source winget`, og så `ollama pull gemma4:e4b`. På Mac installeres Ollama fra https://ollama.com/download, og modellen hentes med den samme `ollama pull`. Ollama starter når du logger inn. Med uv når hentingen den på http://127.0.0.1:11434. Gemma kjører også uten grafikkort, men tregere (`malinger.md` §19).
 
-**På Mac** spør ikke vinduet om KI-teksten. Der installeres Ollama og hentes modellen for hånd, som over, eller du bruker en egen API-nøkkel, se «Egen nøkkel til Gemini, Anthropic eller OpenAI» under.
+**På Mac** henter ikke vinduet Gemma. Der installeres Ollama og hentes modellen for hånd, som over, eller du bruker en egen API-nøkkel, se «Egen nøkkel til Gemini, Anthropic eller OpenAI» under.
 
 </details>
 
@@ -365,7 +365,7 @@ I stedet for den lokale modellen kan hentingen la en tjeneste du selv har valgt,
 
 Slå den på: sett for eksempel `OSE_KI_TJENESTE=gemini` i `.env`, og lim inn nøkkelen etter `OSE_KI_GEMINI_NOKKEL=`. Så hentes det som vanlig.
 
-Startskriptet kan nå spørre: første gang den ekte versjonen startes med dobbeltklikk på Windows, er svar 2 i spørsmålet om KI-teksten egen API-nøkkel. Vinduet spør hvilken tjeneste, og så etter nøkkelen, som vises som stjerner. `OSE_KI_TJENESTE` og nøkkelen til den tjenesten skrives i `.env`, og ingenting annet der endres. En API-nøkkel er ikke det samme som et abonnement på ChatGPT eller Claude. Nøkkelen prøves ikke før første henting, og er den feil, sier hentingen det. Valget endres senere i `.env`: rett `OSE_KI_TJENESTE` og nøkkelen, eller sett `OSE_KI_TJENESTE=lokal` for den lokale modellen. Hentingen hver kveld med Oppgaveplanlegging velger selv: lokal når Ollama i Docker svarer, ellers av.
+Startskriptet spør ikke om en egen nøkkel: sett den i `.env` som over. Med en annen tjeneste enn `lokal` i `.env` henter ikke vinduet Gemma. En API-nøkkel er ikke det samme som et abonnement på ChatGPT eller Claude. Nøkkelen prøves ikke før første henting, og er den feil, sier hentingen det. Valget endres senere i `.env`: rett `OSE_KI_TJENESTE` og nøkkelen, eller sett `OSE_KI_TJENESTE=lokal` for den lokale modellen. Hentingen hver kveld med Oppgaveplanlegging velger selv: lokal når Ollama i Docker svarer, ellers av.
 
 Det du bør vite før du slår den på:
 

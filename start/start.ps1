@@ -8,8 +8,14 @@
 # (U76) og bruker Flasks egen server. Nøkkelen vises
 # aldri og skrives bare til .env.
 #
-# OSE_START_SVAR_JA=1 svarer ja på spørsmålet om uv og venter ikke på Enter
-# (CI). OSE_START_UTEN_NETTLESER=1 åpner ingen nettleser (CI).
+# Story 8.47 (gruppens svar 13.12 kl. 21:55 og 14.12 kl. 00:12): vinduet
+# spør ikke om noe, utenom nøkkelen fra EODHD første gang, og venter bare på
+# Enter etter en feil. Nettleseren åpnes på http://ose-signal.localhost:8000,
+# og ingen linje viser 127.0.0.1, som webserveren lytter på.
+#
+# OSE_START_SVAR_JA=1 venter ikke på Enter (CI). OSE_START_UTEN_NETTLESER=1
+# åpner ingen nettleser (CI). OSE_START_UTEN_INSTALLASJON=1 installerer
+# verken uv, Ollama eller Gemma (testene).
 
 param(
     [ValidateSet('demo', 'ekte')]
@@ -22,7 +28,10 @@ try { [Console]::OutputEncoding = [System.Text.Encoding]::UTF8 } catch { }
 # utskriften går til en fil, som i CI.
 $env:PYTHONIOENCODING = 'utf-8'
 
-$Adresse = 'http://127.0.0.1:8000'
+# Story 8.47: adressen brukeren ser. Nettlesere sender *.localhost til
+# maskinen selv. Skriptet spør appen på 127.0.0.1, som webserveren lytter på.
+$Adresse = 'http://ose-signal.localhost:8000'
+$Lokal = 'http://127.0.0.1:8000'
 $SvarJa = $env:OSE_START_SVAR_JA -eq '1'
 $server = $null
 # 3.5e: den andre versjonen fra mappa kjører fortsatt mens uv sync går.
@@ -227,22 +236,18 @@ if ($Versjon -eq 'ekte' -and (Test-Path -LiteralPath '.git')) {
 # stopper skriptet her. Den andre versjonen stoppes rett før webserveren (3.5e).
 Frigjoer-Porten $false
 
-# uv: på PATH, i .local\bin i brukermappa, eller installert etter et ja.
+# uv: på PATH, i .local\bin i brukermappa, eller installert nå, uten
+# spørsmål (story 8.47).
 $uvMappe = Join-Path $env:USERPROFILE '.local\bin'
 if (-not (Get-Command uv -ErrorAction SilentlyContinue) -and (Test-Path -LiteralPath (Join-Path $uvMappe 'uv.exe'))) {
     $env:Path = "$uvMappe;$env:Path"
 }
 if (-not (Get-Command uv -ErrorAction SilentlyContinue)) {
     Write-Host 'Appen trenger uv, som installerer Python og pakkene appen bruker.'
-    Write-Host 'uv er ikke installert. Den offisielle installasjonen fra astral.sh legger den i brukermappa di.'
-    if ($SvarJa) {
-        $svar = 'j'
-    } else {
-        $svar = Read-Host 'Installere uv nå? Skriv j og trykk Enter for ja'
+    if ($env:OSE_START_UTEN_INSTALLASJON -eq '1') {
+        Stopp 'uv er ikke installert, og OSE_START_UTEN_INSTALLASJON=1 lar ikke vinduet installere den.'
     }
-    if ($svar -notmatch '^\s*(j|ja|y|yes)\s*$') {
-        Stopp 'uv er ikke installert, og appen kan ikke starte uten. Dobbeltklikk på nytt, og skriv j og trykk Enter når vinduet spør om uv.'
-    }
+    Write-Host 'uv er ikke installert, så den installeres nå med den offisielle installasjonen fra astral.sh, i brukermappa di.'
     powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
     if ($LASTEXITCODE -ne 0) { Stopp "installasjonen av uv feilet (kode $LASTEXITCODE). Sjekk at maskinen er koblet til nettet, og dobbeltklikk på nytt." }
     $env:Path = "$uvMappe;$env:Path"
@@ -272,15 +277,12 @@ if ($Versjon -eq 'demo') {
     $linjer = @(Get-Content -LiteralPath '.env' -Encoding UTF8)
     $harNoekkel = @($linjer | Where-Object { $_ -match '^EODHD_API_KEY=\S' }).Count -gt 0
     if (-not $harNoekkel) {
-        # Story 9.34 (gruppens svar 09.12 kl. 21:08, steg 2): tre nummererte linjer.
-        Write-Host 'Første gang trenger den ekte versjonen en nøkkel fra EODHD.'
-        # Forprøven 24.10 (funn 1–3): hvor nøkkelen står, og hvordan den limes inn.
-        # BH10 i 2.16 (story 8.20a): også en konto fra før, som README-en (U75).
-        Write-Host '1. Lag en gratis konto (siden åpnes nå). Har du en konto hos EODHD fra før, logger du inn.'
-        Write-Host '2. Kopier «API token» under «Dashboard», med kopiknappen til høyre.'
-        Write-Host '3. Lim den inn her med høyreklikk eller Ctrl+V, og trykk Enter. Den vises som stjerner.'
+        # Story 8.47 (gruppens svar 14.12 kl. 00:12): én linje, som sier
+        # høyreklikk eller Ctrl+V. Hvor nøkkelen står hos EODHD, står i
+        # README-en og hjelpen (spørsmål 1 i spesifikasjonen).
+        Write-Host 'Lim inn API-nøkkelen fra EODHD her med høyreklikk eller Ctrl+V, og trykk Enter. Den vises som stjerner. Har du ingen ennå, lager du en gratis konto på siden som åpnes nå.'
         if ($env:OSE_START_UTEN_NETTLESER -ne '1') { Start-Process 'https://eodhd.com/register' }
-        # Gjennomgangen av 9.34, BL8: linje 3 sier alt, så spørsmålet er bare ordet.
+        # Gjennomgangen av 9.34, BL8: linja sier alt, så spørsmålet er bare ordet.
         $sikker = Read-Host 'Nøkkelen' -AsSecureString
         $peker = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($sikker)
         try {
@@ -295,8 +297,8 @@ if ($Versjon -eq 'demo') {
         Remove-Variable noekkel, nye
         Write-Host 'Nøkkelen er lagret i .env.'
     }
-    # Story 3.7 (tillegg 2 og 3): første gang tilbyr vinduet Gemma eller egen
-    # API-nøkkel, etter nøkkelen og før første henting. Bare den ekte versjonen.
+    # Story 8.47: første gang hentes Ollama og Gemma på Windows, uten
+    # spørsmål, etter nøkkelen og før første henting. Bare den ekte versjonen.
     . (Join-Path $PSScriptRoot 'ki-modell.ps1')
     Tilby-KI (Split-Path -Parent $PSScriptRoot)
     Write-Host 'Henter kurser. Er alt hentet, brukes ingen kall.'
@@ -311,7 +313,7 @@ if ($Versjon -eq 'demo') {
 # porten nå, stoppes det ikke, og vinduet sier hva man gjør.
 Frigjoer-Porten $true
 
-Write-Host "Starter appen på $Adresse."
+Write-Host 'Starter appen.'
 $env:PYTHONPATH = 'src'
 # Forprøven 24.10 (funn 6): 8 tråder, så waitress ikke skriver «Task queue depth».
 $server = Start-Process -FilePath 'uv' -ArgumentList 'run', 'waitress-serve', '--listen=127.0.0.1:8000', '--threads=8', 'app:app' -NoNewWindow -PassThru
@@ -320,21 +322,21 @@ $null = $server.Handle
 $klar = $false
 for ($i = 0; $i -lt 120; $i++) {
     if ($server.HasExited) { break }
-    if (Svarer $Adresse) { $klar = $true; break }
+    if (Svarer $Lokal) { $klar = $true; break }
     Start-Sleep -Seconds 1
 }
-if (-not $klar) { Stopp 'appen svarte ikke på 127.0.0.1:8000 etter 2 minutter. Grunnen står i linjene over. Lukk vinduet og dobbeltklikk på nytt.' }
+if (-not $klar) { Stopp 'appen svarte ikke etter 2 minutter. Grunnen står i linjene over. Lukk vinduet og dobbeltklikk på nytt.' }
 
 Write-Host ''
-Write-Host "Appen kjører på $Adresse."
+Write-Host 'Appen kjører.'
 Write-Host 'Lukk dette vinduet, eller trykk Ctrl+C, for å stoppe den.'
 # Story 3.6 (del C): snarveien på skrivebordet i Windows, første gang.
 . (Join-Path $PSScriptRoot 'snarvei.ps1')
-# Story 3.7 (svaret 11.11 kl. 22:07): spørsmålet om snarveien først, så
-# nettleseren, også etter et nei. Har appen alt stoppet, spørres det ikke
-# (gjennomgangen av 3.6, ECH2), og stopper den mens vinduet spør, åpnes
-# ingen nettleser. OSE_START_UTEN_NETTLESER=1 åpner ingen nettleser (CI).
-Snarvei-Og-Nettleser $Versjon (Split-Path -Parent $PSScriptRoot) { -not $server.HasExited } { Start-Process $Adresse }
+# Story 3.7 og 8.47: snarveien først, uten spørsmål, så nettleseren, og så
+# lenken «Trykk her for å åpne OSE Signal». Har appen alt stoppet, skjer
+# ingenting av det (gjennomgangen av 3.6, ECH2). OSE_START_UTEN_NETTLESER=1
+# åpner ingen nettleser (CI).
+Snarvei-Og-Nettleser $Versjon (Split-Path -Parent $PSScriptRoot) { -not $server.HasExited } { Start-Process $Adresse } $Adresse
 $server.WaitForExit()
 # Gjennomgangen (BH2, VG2): stopper appen av seg selv, står beskjeden.
 if ($server.ExitCode -ne 0) { Stopp "appen stoppet med kode $($server.ExitCode). Startet du demoen eller den ekte versjonen i et annet vindu, er det den som kjører nå, og dette vinduet kan lukkes. Ellers står grunnen i linjene over: lukk vinduet og dobbeltklikk på nytt." }
