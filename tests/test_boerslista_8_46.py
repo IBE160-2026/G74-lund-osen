@@ -170,3 +170,234 @@ class TestNyesteFil:
         assert slutt.value.code == 1
         assert kvote.kall == []
         assert "0 kall brukt" in capsys.readouterr().out
+
+
+# --- AK1-AK4: hentingen henter lista når tabellen er tom ---------------------
+
+
+class FalskListe:
+    """exchange-symbol-list/OL uten nett: svaret som bytene EODHD ga, eller
+    en feil. Kallene telles med nøkkelen."""
+
+    def __init__(self, svar: bytes | None = None, feil: Exception | None = None):
+        self.svar = json.dumps(RADENE).encode("utf-8") if svar is None else svar
+        self.feil = feil
+        self.kall: list[str] = []
+
+    def __call__(self, nokkel: str) -> bytes:
+        self.kall.append(nokkel)
+        if self.feil is not None:
+            raise self.feil
+        return self.svar
+
+
+@pytest.fixture
+def hent(tmp_path):
+    """raa/ og db/ under tmp_path/data, som i test_fetch_prices, og mappene
+    for lista under samme data/."""
+    from test_fetch_prices import OEYEBLIKK_22_09, kjoer_23, kjoer_23_kode
+
+    raa, base = tmp_path / "data" / "raa", tmp_path / "data" / "db" / "ose.db"
+    mapper = boerslista.mappene(tmp_path / "data")
+
+    def kjoer(liste=None, kode=False, **kw):
+        kw.setdefault("listemapper", mapper)
+        if liste is not None:
+            kw["hent_liste"] = liste
+        if kode:
+            return kjoer_23_kode(raa, base, OEYEBLIKK_22_09, **kw)
+        return kjoer_23(raa, base, OEYEBLIKK_22_09, **kw)
+
+    kjoer.raa, kjoer.base, kjoer.mapper = raa, base, mapper
+    return kjoer
+
+
+class TestHentingen:
+    def test_tom_tabell_gir_ett_kall_og_lista_lagres_uroert(self, hent):
+        """AK1 og AK3: ville feilet hvis lista ikke ble hentet når tabellen er
+        tom, ble lagret omskrevet, eller ikke ble lest inn."""
+        from test_fetch_prices import KALL, NOEKKEL
+
+        liste = FalskListe()
+        fil, kall, ut = hent(liste)
+        assert fil == hent.raa / "kurser-raa-2026-09-22.json" and len(kall) == KALL
+        assert liste.kall == [NOEKKEL]
+        lagret = hent.mapper[0] / "symbolliste-OL-2026-09-22.json"
+        assert lagret.read_bytes() == liste.svar
+        assert _kodene(hent.base) == ["NYA", "NYB"]
+        assert "Lista over Oslo Børs er hentet med 1 kall" in ut
+        assert NOEKKEL not in ut
+
+    def test_tabellen_har_rader_gir_ingen_kall(self, hent):
+        """AK1: ville feilet hvis lista ble hentet igjen, eller hentingen sa
+        noe om lista, når tabellen har rader."""
+        hent(FalskListe())
+        igjen = FalskListe()
+        _, kall, ut = hent(igjen)
+        assert igjen.kall == [] and kall == []
+        assert "Lista over Oslo Børs" not in ut
+
+    def test_en_lagret_liste_leses_inn_uten_kall(self, hent):
+        """AK1 og AK5: ville feilet hvis en lagret liste ga et kall, også den
+        gamle i data/proever/."""
+        _fil(hent.mapper[1], "2026-09-20")
+        liste = FalskListe()
+        _, _, ut = hent(liste)
+        assert liste.kall == []
+        assert _kodene(hent.base) == ["NYA", "NYB"]
+        assert "symbolliste-OL-2026-09-20.json" in ut and "0 kall brukt" in ut
+        assert not hent.mapper[0].exists()
+
+    def test_aldri_bonuskvoten(self, hent):
+        """AK2: ville feilet hvis lista ble hentet med kall nummer 21, fra
+        bonuskvoten, også når hentingen selv brukte den."""
+        from test_fetch_prices import KALL, kvote
+
+        liste = FalskListe()
+        _, kall, ut = hent(liste, les_kvote=kvote(brukt=20, bonus=463))
+        assert len(kall) == KALL
+        assert liste.kall == []
+        assert _kodene(hent.base) == [] and not hent.mapper[0].exists()
+        assert "bonuskvoten" in ut.split("Lista over Oslo Børs", 1)[1]
+
+    def test_kvoten_kan_ikke_leses(self, hent):
+        """AK2: ville feilet hvis lista ble hentet uten at kvoten var lest.
+        Hentingen henter likevel, som før."""
+        import requests
+
+        from test_fetch_prices import KALL
+
+        def feiler(_noekkel):
+            raise requests.ConnectionError("ConnectionError")
+
+        liste = FalskListe()
+        _, kall, ut = hent(liste, les_kvote=feiler)
+        assert len(kall) == KALL
+        assert liste.kall == [] and _kodene(hent.base) == []
+        assert "0 kall brukt" in ut.split("Lista over Oslo Børs", 1)[1]
+
+    def test_et_kall_som_feiler_endrer_ikke_hentingen(self, hent):
+        """AK4: ville feilet hvis en feil i kallet stoppet hentingen, endret
+        det den gir tilbake, lagret noe eller viste nøkkelen."""
+        import requests
+
+        from test_fetch_prices import KALL, NOEKKEL, antall_rader
+
+        liste = FalskListe(
+            feil=requests.ConnectionError(f"https://eodhd.com/api/exchange-symbol-list/OL?api_token={NOEKKEL}")
+        )
+        fil, kall, ut = hent(liste)
+        assert fil == hent.raa / "kurser-raa-2026-09-22.json" and len(kall) == KALL
+        assert antall_rader(hent.base, "vurdering") == 15
+        assert liste.kall == [NOEKKEL]
+        assert _kodene(hent.base) == [] and not hent.mapper[0].exists()
+        assert NOEKKEL not in ut and "1 kall brukt" in ut
+
+    def test_lista_hentes_ogsaa_naar_hentingen_gir_en_kode(self, hent):
+        """AK4: ville feilet hvis en aksje som feilet, stoppet lista, eller
+        lista endret koden hentingen gir."""
+        from test_fetch_prices import serie_til
+
+        def en_feiler(ticker, *_):
+            if ticker == "EQNR.OL":
+                raise RuntimeError("feil")
+            return serie_til(date(2026, 9, 22))
+
+        liste = FalskListe()
+        kode, _, _ = hent(liste, kode=True, hent=en_feiler)
+        assert kode == 1
+        assert len(liste.kall) == 1 and _kodene(hent.base) == ["NYA", "NYB"]
+
+    @pytest.mark.parametrize(
+        "svar",
+        [
+            b'{"error": "ikke en liste"}',
+            json.dumps([{"Code": "FOND", "Name": "Et fond", "Type": "FUND"}]).encode(),
+            b"<html>",
+        ],
+    )
+    def test_et_svar_uten_aksjer_lagres_ikke(self, hent, svar):
+        """AK3: ville feilet hvis et svar uten en eneste «Common Stock» ble
+        lagret, så neste henting leste det inn i stedet for å hente lista."""
+        liste = FalskListe(svar=svar)
+        _, _, ut = hent(liste)
+        assert len(liste.kall) == 1
+        assert not hent.mapper[0].exists() and _kodene(hent.base) == []
+        assert "ikke lagret" in ut
+
+    def test_en_fil_skrives_aldri_over(self, hent):
+        """AK3 (AD-6): ville feilet hvis en fil med samme navn ble skrevet
+        over, eller et kall ble brukt på et svar som ikke kunne lagres. Fila
+        er tom, så den leses ikke inn."""
+        hent.mapper[0].mkdir(parents=True)
+        fil = hent.mapper[0] / "symbolliste-OL-2026-09-22.json"
+        fil.write_bytes(b"[]")
+        liste = FalskListe()
+        _, _, ut = hent(liste)
+        assert fil.read_bytes() == b"[]" and liste.kall == []
+        assert "0 kall brukt" in ut.split("Lista over Oslo Børs", 1)[1]
+
+    def test_en_lagret_liste_uten_aksjer_hentes_paa_nytt(self, hent):
+        """Ville feilet hvis en lagret liste uten aksjer låste lista, så den
+        aldri ble hentet."""
+        _fil(hent.mapper[1], "2026-09-20", [])
+        liste = FalskListe()
+        hent(liste)
+        assert len(liste.kall) == 1
+        assert (hent.mapper[0] / "symbolliste-OL-2026-09-22.json").read_bytes() == liste.svar
+        assert _kodene(hent.base) == ["NYA", "NYB"]
+
+    def test_uten_nettfunksjonen_skjer_ingenting(self, hent):
+        """Ville feilet hvis kjoer hentet lista uten at den fikk
+        nettfunksjonen, som testene fra før ikke gir."""
+        _, _, ut = hent()
+        assert "Lista over Oslo Børs" not in ut and _kodene(hent.base) == []
+
+    def test_main_gir_nettfunksjonen_og_mappene(self, monkeypatch):
+        """Ville feilet hvis main ikke ga kjoer den ekte nettfunksjonen og
+        mappene under lagring_fil.DATA_KATALOG."""
+        from test_fetch_prices import OEYEBLIKK_22_09
+
+        sett = {}
+        monkeypatch.setattr(fp, "kjoer", lambda *a, **kw: sett.update(kw))
+        monkeypatch.setattr(fp, "naa", lambda: OEYEBLIKK_22_09)
+        fp.main([])
+        assert sett["hent_liste"] is fp.hent_boerslista
+        assert sett["listemapper"] == boerslista.mappene(lagring_fil.DATA_KATALOG)
+
+
+class TestHentBoerslista:
+    """Nettfunksjonen, med requests.get byttet ut (AD-8)."""
+
+    def test_gir_bytene_urort_og_sender_noekkelen_som_parameter(self, monkeypatch):
+        import requests
+
+        from test_fetch_prices import NOEKKEL
+
+        sett = {}
+        innhold = json.dumps(RADENE, ensure_ascii=False).encode("utf-8")
+
+        def get(url, params, timeout):
+            sett.update(url=url, params=params)
+            svar = requests.Response()
+            svar.status_code = 200
+            svar._content = innhold
+            return svar
+
+        monkeypatch.setattr(fp.requests, "get", get)
+        assert fp.hent_boerslista(NOEKKEL) == innhold
+        assert sett["url"] == "https://eodhd.com/api/exchange-symbol-list/OL"
+        assert sett["params"]["api_token"] == NOEKKEL and sett["params"]["fmt"] == "json"
+
+    def test_http_feil_uten_adresse(self, monkeypatch):
+        import requests
+
+        from test_fetch_prices import NOEKKEL, falsk_respons
+
+        def get(url, params, timeout):
+            return falsk_respons(401, "exchange-symbol-list/OL", params["api_token"])
+
+        monkeypatch.setattr(fp.requests, "get", get)
+        with pytest.raises(requests.HTTPError) as feil:
+            fp.hent_boerslista(NOEKKEL)
+        assert NOEKKEL not in str(feil.value) and "401" in str(feil.value)
