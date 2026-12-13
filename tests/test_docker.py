@@ -2983,7 +2983,9 @@ class TestBildeneAvAppen:
         assert under.startswith("*Toppen av oversikten i demoen") and "«Eksempeltall»" in under, under
         # Story 9.32 (gruppens svar 04.12 kl. 18:42–18:48): tre rader står synlige under linja, og knappen kommer etter dem.
         assert etter.startswith(BILDELINJEN + "\n\n" + MOBILLINJEN + "\n\n" + TABELLEN + TABELLHODET), etter[:300]
-        assert _tabelldelene()[0] + "\n\n" + TABELLKNAPPEN in etter
+        # Gruppens svar 12.12 kl. 12:45: én tabell, og «Kom i gang» rett etter den, uten knapp.
+        assert TABELLEN + _tabellen() + '\n\n<a name="kom-i-gang"></a>' in etter
+        assert TABELLKNAPPEN_FOER not in tekst
         assert "<summary>Bilder av appen (demoen)</summary>" not in tekst
         assert f"[{len(BILDENE_I_KNAPPEN)} bilder av appen i demoen" in BILDELINJEN
         # Siden med bildene har «Tilbake til README» øverst og nederst.
@@ -3342,34 +3344,26 @@ TABELLEN = '<a name="demoen-og-den-ekte-versjonen"></a>\n\n**Demoen og den ekte 
 # tabell rett under linja, og de sju andre bak knappen «Vis alle forskjellene», i en
 # tabell med samme hode. Svaret 03.12 kl. 21:57 og 21:59, hele tabellen bak knappen
 # «Vis tabellen med forskjellene», er erstattet for de tre radene og navnet på knappen.
+# Gruppens svar 12.12 kl. 12:45 (rådet anbefalte det): én samlet tabell, uten knappen
+# «Vis alle forskjellene». Svaret 04.12 er erstattet for knappen.
 TABELLHODET = "| | Demoen | Den ekte versjonen |\n|---|---|---|\n"
-TABELLKNAPPEN = "<details>\n<summary>Vis alle forskjellene</summary>\n\n"
-SYNLIGE_RADER = ("Kurser", "Trenger", "KI-tekst")
+TABELLKNAPPEN_FOER = "<summary>Vis alle forskjellene</summary>"
 
 
 def _tabellen() -> str:
     """Tabellen «Demoen og den ekte versjonen» i README-en, foer «Kom i
-    gang», uten ankeret, linja over og knappen. Story 9.32 (gruppens svar
-    04.12 kl. 18:42–18:48): de synlige radene og radene bak knappen som én
-    tabell med ett hode, de synlige først."""
-    synlig, bak = _tabelldelene()
-    return synlig + "\n" + bak[len(TABELLHODET) :]
-
-
-def _tabelldelene() -> tuple[str, str]:
-    """Den synlige tabellen rett under linja, og tabellen bak knappen."""
+    gang», uten ankeret og linja over. Gruppens svar 12.12 kl. 12:45: én
+    tabell med ett hode, rett under linja, og ingen knapp. Var de synlige
+    radene og radene bak knappen, satt sammen (9.32)."""
     tekst = README.read_text(encoding="utf-8")
     assert tekst.count(TABELLEN) == 1, "tabellen mangler eller staar to ganger"
-    resten = tekst.split(TABELLEN, 1)[1]
-    synlig, skille, resten = resten.partition("\n\n" + TABELLKNAPPEN)
-    assert skille, "knappen med resten av tabellen mangler"
-    assert synlig.startswith(TABELLHODET) and "\n\n" not in synlig, "den synlige tabellen mangler rett under linja"
-    # Gjennomgangen etter cc7f587 (ECH1): uten slutten paa knappen ville
+    tabellen, skille, _ = tekst.split(TABELLEN, 1)[1].partition("\n\n")
+    assert skille, "tabellen slutter ikke med en tom linje"
+    assert tabellen.startswith(TABELLHODET), "tabellen mangler hodet rett under linja"
+    # Gjennomgangen etter cc7f587 (ECH1): uten en tom linje etter tabellen ville
     # resten av README-en blitt lest som tabellen.
-    assert "\n\n</details>\n" in resten, "knappen med tabellen er ikke lukket"
-    bak = resten.split("\n\n</details>\n", 1)[0]
-    assert bak.startswith(TABELLHODET), "tabellen bak knappen mangler hodet"
-    return synlig, bak
+    assert all(linje.startswith("| ") for linje in tabellen.splitlines()[2:]), tabellen
+    return tabellen
 
 
 def _seksjon(navn: str) -> str:
@@ -4279,30 +4273,31 @@ class TestReadmeForNybegynnere:
         # avsnitt til, eller uten et av dem.
         # Story 9.32 (gruppens svar 04.12 kl. 18:42–18:48): mellom linja og knappen står den synlige
         # tabellen med tre rader, som ett avsnitt til. Svaret 03.12 er erstattet bare for det.
-        assert avsnitt[-1] == "<details>", avsnitt[-1]
-        assert avsnitt[-2] == _tabelldelene()[0], avsnitt[-2]
-        assert avsnitt[-3] == "**Demoen og den ekte versjonen:**", avsnitt[-3]
-        assert avsnitt[-4] == '<a name="demoen-og-den-ekte-versjonen"></a>', avsnitt[-4]
-        assert avsnitt[-5] == MOBILLINJEN, avsnitt[-5]
-        assert avsnitt[-6] == BILDELINJEN, avsnitt[-6]
-        assert avsnitt[-7].startswith("![Toppen av oversikten i demoen"), avsnitt[-7]
+        # Gruppens svar 12.12 kl. 12:45 (rådet anbefalte det): én samlet tabell uten knapp, så
+        # tabellen er siste avsnitt før «Kom i gang». Svaret 04.12 er erstattet for knappen.
+        assert avsnitt[-1] == _tabellen(), avsnitt[-1]
+        assert avsnitt[-2] == "**Demoen og den ekte versjonen:**", avsnitt[-2]
+        assert avsnitt[-3] == '<a name="demoen-og-den-ekte-versjonen"></a>', avsnitt[-3]
+        assert avsnitt[-4] == MOBILLINJEN, avsnitt[-4]
+        assert avsnitt[-5] == BILDELINJEN, avsnitt[-5]
+        assert avsnitt[-6].startswith("![Toppen av oversikten i demoen"), avsnitt[-6]
         # Story 9.34 (gruppens svar 09.12 kl. 20:50): «Til faglærer:» står alene, så
         # kommer fire avsnitt med fete overskrifter og lista med testene og dokumentene.
-        assert avsnitt[-8].startswith("- Testene: "), avsnitt[-8]
-        assert [a.split(":**", 1)[0] for a in avsnitt[-12:-8]] == [
+        assert avsnitt[-7].startswith("- Testene: "), avsnitt[-7]
+        assert [a.split(":**", 1)[0] for a in avsnitt[-11:-7]] == [
             "**Demoen",
             "**Den ekte versjonen",
             "**Snarvei",
             "**Med Docker Desktop",
-        ], avsnitt[-12:-8]
-        assert avsnitt[-13] == "Til faglærer:", avsnitt[-13]
-        assert SKJERMBILDET not in "\n\n".join(avsnitt[-13:-7])
-        assert avsnitt[-14].startswith("**Innhold:** "), avsnitt[-14]
+        ], avsnitt[-11:-7]
+        assert avsnitt[-12] == "Til faglærer:", avsnitt[-12]
+        assert SKJERMBILDET not in "\n\n".join(avsnitt[-12:-6])
+        assert avsnitt[-13].startswith("**Innhold:** "), avsnitt[-13]
         # Story 9.34 (gruppens egne ord 09.12 kl. 21:56): navnet mellom beskrivelsen og «Innhold».
-        assert avsnitt[-15] == NAVNET, avsnitt[-15]
-        assert avsnitt[-16].startswith("OSE Signal viser"), avsnitt[-16]
-        # Det eneste bak en knapp før «Kom i gang» er tabellen.
-        assert tekst.split(kom_i_gang, 1)[0].count("<details>") == 1
+        assert avsnitt[-14] == NAVNET, avsnitt[-14]
+        assert avsnitt[-15].startswith("OSE Signal viser"), avsnitt[-15]
+        # Gruppens svar 12.12 kl. 12:45: ingen knapp før «Kom i gang». Til da sto tabellen bak en.
+        assert tekst.split(kom_i_gang, 1)[0].count("<details>") == 0
         assert _tabellen().startswith("| | Demoen | Den ekte versjonen |")
         assert "\n## " not in topp
 
@@ -5856,9 +5851,11 @@ class TestHovedveien:
         (gruppens svar 04.12 kl. 18:42–18:48): navnet på testen står, men svaret
         28.10 er erstattet. Tabellen står etter «Til faglærer», med Kurser,
         Trenger og KI-tekst synlige under linja og de sju andre radene bak
-        knappen «Vis alle forskjellene». Ville feilet hvis hele tabellen sto
-        åpent eller bak knappen, eller sto før «Til faglærer» eller etter
-        «Kom i gang»."""
+        knappen «Vis alle forskjellene».
+
+        Gruppens svar 12.12 kl. 12:45: én samlet tabell, uten knappen. Ville
+        feilet hvis knappen sto igjen, eller tabellen sto før «Til faglærer»
+        eller etter «Kom i gang»."""
         tekst = README.read_text(encoding="utf-8")
         tabellen = _tabellen()
         rader = [l.split(" | ", 1)[0] for l in tabellen.splitlines() if l.startswith("| ")]
@@ -5867,8 +5864,8 @@ class TestHovedveien:
         # annen rekkefølge.
         assert rader == [
             "|",
-            # Story 9.32 (gruppens svar 04.12 kl. 18:42–18:48): Kurser, Trenger og KI-tekst står
-            # synlige, så «Klar» står først bak knappen. Rekkefølgen ellers er som før.
+            # Story 9.32 (gruppens svar 04.12 kl. 18:42–18:48): Kurser, Trenger og KI-tekst sto
+            # synlige, så «Klar» sto først bak knappen. Rekkefølgen ellers er som før.
             "| Kurser",
             "| Trenger",
             "| KI-tekst",
@@ -5893,21 +5890,19 @@ class TestHovedveien:
         # Ville feilet hvis tabellen sto åpent, ankeret eller linja sto bak knappen,
         # eller tabellen sto før «Til faglærer» eller etter «Kom i gang».
         # Story 9.32 (gruppens svar 04.12 kl. 18:42–18:48): svaret 03.12 er erstattet for tre rader.
-        # Kurser, Trenger og KI-tekst står synlige rett under linja, og de sju andre bak
-        # knappen «Vis alle forskjellene», med samme hode. Ville feilet hvis en fjerde rad
-        # sto synlig, en av de tre sto bak knappen, eller en rad sto to ganger.
-        synlig_tabell, bak = _tabelldelene()
-        assert TABELLEN + synlig_tabell + "\n\n" + TABELLKNAPPEN + bak + "\n\n</details>\n" in tekst
-        assert [l.split("|")[1].strip() for l in synlig_tabell.splitlines()[2:]] == list(SYNLIGE_RADER)
-        assert len(bak.splitlines()) == 2 + 7
-        assert TABELLEN.strip("\n") in synlig and synlig_tabell in synlig
-        for rad in bak.splitlines()[2:]:
-            assert rad not in synlig and tekst.count(rad) == 1, rad
-        for rad in synlig_tabell.splitlines()[2:]:
+        # Kurser, Trenger og KI-tekst sto synlige rett under linja, og de sju andre bak
+        # knappen «Vis alle forskjellene», med samme hode.
+        # Gruppens svar 12.12 kl. 12:45 (rådet anbefalte det): én samlet tabell, uten knappen.
+        # Svaret 04.12 er erstattet for knappen. Ville feilet hvis knappen sto igjen, en rad sto
+        # bak en knapp eller to ganger, eller tabellen hadde to hoder.
+        assert TABELLEN + tabellen + "\n\n" in tekst
+        assert TABELLKNAPPEN_FOER not in tekst
+        assert TABELLEN.strip("\n") in synlig and tabellen in synlig
+        for rad in tabellen.splitlines()[2:]:
             assert tekst.count(rad) == 1, rad
         i = tekst.index(TABELLEN)
         assert tekst.index("**Innhold:**") < tekst.index("\nTil faglærer:\n") < i < tekst.index("\n## Kom i gang")
-        assert tekst.count("| | Demoen | Den ekte versjonen |") == 2
+        assert tekst.count("| | Demoen | Den ekte versjonen |") == 1
         # Story 3.5i: pilene staar i docs/installasjon.md, og lenken gaar til
         # tabellen i README-en.
         assert not any("| Klar |" in innhold for _, innhold in _pilene(_installasjonen()))

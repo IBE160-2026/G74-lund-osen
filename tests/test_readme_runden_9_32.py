@@ -13,16 +13,17 @@ from pathlib import Path
 ROT = Path(__file__).resolve().parent.parent
 LINJA = "**Demoen og den ekte versjonen:**"
 HODET = "| | Demoen | Den ekte versjonen |\n|---|---|---|\n"
-KNAPPEN = "Vis alle forskjellene"
+# Gruppens svar 12.12 kl. 12:45 (rådet anbefalte det): én samlet tabell, uten
+# knappen «Vis alle forskjellene». Radene som sto synlige, og radene bak knappen,
+# står i samme rekkefølge som før.
+KNAPPEN_FOER = "Vis alle forskjellene"
 
 # Første celle og de 16 første tegnene av sha256 av hele raden på 16b5fb47.
-SYNLIGE = (
+RADENE = (
     # Story 8.38 (AK16, spørsmål 15): «Demoversjon», ikke «Eksempeltall», som stripa.
     ("Kurser", "f8a5d7fe35b905e0"),
     ("Trenger", "72411dfbec7605c6"),
     ("KI-tekst", "f8eac204b045866d"),
-)
-BAK_KNAPPEN = (
     ("Klar", "1e5c8ccfae0c44f8"),
     ("Dagen", "5d1f3e721e655979"),
     # Story 8.38 (AK20): «Venter på hentingen etter kl. 22», som den gule boksen.
@@ -105,30 +106,26 @@ def _til_faglaerer() -> list[str]:
 # --- Tabellen ------------------------------------------------------------------
 
 
-def test_tre_rader_staar_synlige_rett_under_linja():
-    """Ville feilet hvis hele tabellen sto bak knappen, en annen rad sto
-    synlig, eller en av de tre var skrevet om."""
-    synlig = _tabelldelen().split("\n\n<details>\n", 1)[0]
-    assert _rader(synlig + "\n") == list(SYNLIGE)
-
-
-def test_de_sju_andre_staar_bak_knappen_i_samme_rekkefoelge():
-    """Ville feilet hvis knappen het noe annet, en rad manglet bak den, sto
-    i en annen rekkefølge eller var skrevet om."""
-    knappene = _knappene(_tabelldelen())
-    assert [navn for navn, _ in knappene] == [KNAPPEN]
-    assert _rader(knappene[0][1] + "\n") == list(BAK_KNAPPEN)
+def test_tabellen_er_en_tabell_rett_under_linja():
+    """Gruppens svar 12.12 kl. 12:45 (rådet anbefalte det): én samlet tabell
+    rett under linja, uten knappen «Vis alle forskjellene». Ville feilet hvis
+    knappen sto igjen, en rad manglet, sto i en annen rekkefølge eller var
+    skrevet om."""
+    tabelldelen = _tabelldelen()
+    assert "<details>" not in tabelldelen and KNAPPEN_FOER not in _readme()
+    assert _rader(tabelldelen.strip("\n") + "\n") == list(RADENE)
 
 
 def test_ingen_rad_staar_to_ganger_og_ingen_er_borte():
-    """Alle ti radene står én gang i README-en, ordrett som før."""
+    """Alle radene står én gang i README-en, ordrett som før."""
     readme = _readme()
     radene = [linje for linje in readme.splitlines() if linje.startswith("| ") and not linje.startswith("| |")]
     i_tabelldelen = [linje for linje in _tabelldelen().splitlines() if linje in radene]
-    assert sorted(_avtrykk(linje) for linje in i_tabelldelen) == sorted(a for _, a in (*SYNLIGE, *BAK_KNAPPEN))
-    assert len(set(i_tabelldelen)) == len(i_tabelldelen) == 10
-    assert readme.count(HODET) == 2
-    # Ankeret og linja står én gang, rett over den synlige tabellen.
+    assert sorted(_avtrykk(linje) for linje in i_tabelldelen) == sorted(a for _, a in RADENE)
+    assert len(set(i_tabelldelen)) == len(i_tabelldelen) == len(RADENE)
+    # Gruppens svar 12.12 kl. 12:45: ett hode, fordi tabellen er én. Var to.
+    assert readme.count(HODET) == 1
+    # Ankeret og linja står én gang, rett over tabellen.
     assert readme.count(f'<a name="demoen-og-den-ekte-versjonen"></a>\n\n{LINJA}\n\n{HODET}') == 1
 
 

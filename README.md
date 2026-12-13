@@ -46,12 +46,6 @@ Appen passer også på smal skjerm (390 px, som en mobil). I versjon 1 svarer de
 | Kurser | Oppdiktede selskaper og kurser («Demoversjon») | Ekte sluttkurser fra Oslo Børs, hentet fra EODHD hver børsdag. Dagens vurdering lagres per aksje |
 | Trenger | Ingen konto og ingen nøkkel | En gratis nøkkel fra EODHD |
 | KI-tekst | Ferdige tekster for siste dag, også «Børsdagen kort fortalt», laget én gang med Gemma | På: Gemma på maskinen, som vinduet i Windows tilbyr å hente første gang, eller en egen nøkkel til en KI-tjeneste. Uten modell lages ingen tekst, og siden sier hvordan den slås på |
-
-<details>
-<summary>Vis alle forskjellene</summary>
-
-| | Demoen | Den ekte versjonen |
-|---|---|---|
 | Klar | Med en gang | Etter første henting, som kan startes når som helst. Før kl. 22 på en børsdag henter den forrige børsdag, og dagens kurser etter kl. 22 trenger da bonuskvote hos EODHD. Børsdagene før får signalet regnet i ettertid av kursene, merket «i ettertid» og uten KI-tekst |
 | Dagen | Fast: fredag 09.10.2026 | Den siste børsdagen som er hentet |
 | Endringer i lista | Tas ikke i bruk, fordi demoen ikke henter | Venter på hentingen etter kl. 22 |
@@ -59,8 +53,6 @@ Appen passer også på smal skjerm (390 px, som en mobil). I versjon 1 svarer de
 | Neste henting | Står ikke, fordi demoen ikke henter | Bak «Oppdatert» øverst står når nye kurser tidligst kan hentes |
 | Investorsiden | En oppdiktet side i appen, i samme fane | Selskapets egen side, i en ny fane, når appen har adressen |
 | «Åpne eodhd.com» | En side i appen med en tegning laget av KI, fordi demoen ikke trenger nøkkel | Registreringen hos EODHD, i en ny fane |
-
-</details>
 
 <a name="kom-i-gang"></a>
 

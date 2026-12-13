@@ -1693,7 +1693,8 @@ def _tabellraden(navn: str) -> list[str]:
     # Story 9.31 (gruppens svar 03.12 kl. 21:57 og 21:59): tabellen står bak en knapp, etter «Til faglærer».
     # Story 9.32 (gruppens svar 04.12 kl. 18:42–18:48): tre rader står synlige, og resten bak knappen
     # «Vis alle forskjellene», som slutter delen her.
-    tabellen = tekst.split("**Demoen og den ekte versjonen:**", 1)[1].split("\n\n</details>\n", 1)[0]
+    # Gruppens svar 12.12 kl. 12:45: én samlet tabell uten knappen, så delen slutter ved «Kom i gang».
+    tabellen = tekst.split("**Demoen og den ekte versjonen:**", 1)[1].split('\n<a name="kom-i-gang"></a>', 1)[0]
     rader = [r for r in tabellen.splitlines() if r.startswith(f"| {navn} |")]
     assert len(rader) == 1, navn
     return [c.strip() for c in rader[0].strip("|").split("|")]
