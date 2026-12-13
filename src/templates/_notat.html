@@ -40,8 +40,9 @@
 {%- endmacro %}
 
 {#- Story 8.44 (AK5, gruppens svar 11.12 kl. 18:40 på spørsmål 4): etter
-    «Slett linja» står kvitteringen i kortet, og «Angre» så lenge linja er i
-    minnet til webserveren. Begge er skjemaer, så de virker uten skript. -#}
+    «Slett linja» står kvitteringen i kortet, med «Angre», så lenge linja er
+    i minnet til webserveren (BL9). Begge er skjemaer, så de virker uten
+    skript. -#}
 {% macro linjekvitteringen(symbol, vis="", tilbake=none, i_panelet=false) -%}
 {%- set k = linjekvittering -%}
 {%- if k and k.symbol == symbol and k.i_panelet == i_panelet %}

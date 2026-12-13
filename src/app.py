@@ -2024,7 +2024,8 @@ I_PANELET = "panel"
 # etter «Slett linja»: slettet=<symbol>,<dag>, med nøkkelen til linja i minnet
 # når «Angre» kan sette den tilbake, og «,panel» når skjemaet sto i panelet.
 # Linja holdes i minnet til webserveren, ikke i basen, så den er borte etter en
-# omstart, og da står kvitteringen uten «Angre». Høyst SLETTEDE_MAKS linjer.
+# omstart. Gjennomgangen 13.12 (BL9): da står ingen kvittering, fordi den bare
+# står når nøkkelen finnes i minnet. Høyst SLETTEDE_MAKS linjer.
 SLETTET = "slettet"
 SLETTEDE_MAKS = 50
 SLETTEDE_LINJER: "OrderedDict[str, tuple[str, Notatlinje]]" = OrderedDict()
@@ -2177,9 +2178,10 @@ def _kvitteringen():
 @app.context_processor
 def _linjekvitteringen():
     """Story 8.44 (AK5): kvitteringen i kortet etter «Slett linja», med
-    «Angre» når linja fortsatt er i minnet. Som for notatene (GT6) gir
-    adressen alene ingen kvittering: aksjen må ha et kort, og på aksjesiden
-    må det være aksjen siden viser. Bare lesing."""
+    «Angre». Som for notatene (GT6) gir adressen alene ingen kvittering:
+    aksjen må ha et kort, og på aksjesiden må det være aksjen siden viser.
+    Gjennomgangen 13.12 (BL9): kvitteringen står bare når nøkkelen finnes i
+    minnet, for samme aksje og dag. Bare lesing."""
     ingen = {"linjekvittering": None}
     verdi = request.args.get(SLETTET)
     if not verdi or request.method != "GET" or g.get("tilkobling") is None:
@@ -2206,12 +2208,13 @@ def _linjekvitteringen():
         app.logger.warning("Kvitteringen kunne ikke leses: %s", type(feil).__name__)
         return ingen
     slettedag = date.fromisoformat(dag)
-    angre = None
-    if resten:
-        with _SLETTEDE_LAAS:
-            lagret = SLETTEDE_LINJER.get(resten[0])
-        if lagret is not None and lagret[0] == post.aksje.symbol and lagret[1].dato == slettedag:
-            angre = resten[0]
+    if not resten:
+        return ingen
+    with _SLETTEDE_LAAS:
+        lagret = SLETTEDE_LINJER.get(resten[0])
+    if lagret is None or lagret[0] != post.aksje.symbol or lagret[1].dato != slettedag:
+        return ingen
+    angre = resten[0]
     tekst = f"Linja fra {ukedag(slettedag)} {dato(slettedag, idag().year)} er slettet."
     return {"linjekvittering": {"symbol": post.aksje.symbol, "tekst": tekst, "angre": angre, "i_panelet": i_panelet}}
 

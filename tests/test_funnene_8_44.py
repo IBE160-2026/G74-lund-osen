@@ -302,15 +302,22 @@ class TestAK5Angre:
         med_notater.post("/aksje/BRFE/notat/linje/angre", data=felt)
         assert _linjene(med_notater) == foer
 
-    def test_etter_omstart_uten_angre(self, med_notater, monkeypatch):
-        """Ville feilet hvis kvitteringen hadde «Angre» når linja ikke lenger
-        er i minnet (en omstart)."""
+    def test_etter_omstart_ingen_kvittering(self, med_notater, monkeypatch):
+        """Gjennomgangen 13.12 (BL9): kvitteringen står bare når nøkkelen
+        finnes i minnet. Ville feilet hvis kvitteringen, med eller uten
+        «Angre», sto når linja ikke lenger er i minnet (en omstart), som før."""
         _kort, linje = _linja(med_notater)
         adresse = med_notater.post("/aksje/BRFE/notat/linje/slett", data={"linje": str(linje)}).headers["Location"]
         app_modul.SLETTEDE_LINJER.clear()
         s = side(med_notater, adresse)
-        assert "Linja fra torsdag 01.10 er slettet." in synlig(s)
+        assert "er slettet." not in synlig(s)
         assert 'class="angre-linje"' not in s
+
+    def test_hjelpen_sier_til_omstart(self):
+        """BL9: ville feilet hvis hjelpen ikke sa at «Angre» bare virker til
+        appen startes på nytt."""
+        hjelp = (ROT / "docs" / "hjelp.md").read_text(encoding="utf-8")
+        assert "«Angre» virker bare til appen startes på nytt." in hjelp
 
     def test_ingen_kvittering_av_adressen_alene(self, med_notater):
         """Ville feilet hvis en adresse med en dato ga kvittering for en
