@@ -1511,8 +1511,15 @@ if (typeof module === "object" && module.exports) {
 // på stjernen, inn i eller ut av Min liste, lar siden stå der den sto. Før
 // skjemaet sendes, husker skriptet hvor raden og raden over sto i vinduet, og
 // etter svaret ruller det så raden, eller raden over når raden er borte, står
-// på samme sted. Er raden øverst, brukes raden under i stedet for raden over. Uten skriptet lander siden som før, ved raden eller ved
-// «Aksjene» (#aksjetoppen). Bare stjernene; «Lagre og følg med» lander som før.
+// på samme sted. Er raden øverst, brukes raden under i stedet for raden over.
+// Uten skriptet lander siden som før, ved raden eller ved «Aksjene»
+// (#aksjetoppen). Bare stjernene; «Lagre og følg med» lander som før.
+// Story 8.45 (analysen 13.12 kl. 11:42): plassen leses og slettes med en gang
+// skriptet kjører, ikke i et skjermbilde etter «load», så siden der stjernen
+// ble trykket, ikke kan ta plassen som er ment for neste side. Med plassen
+// lagret legger skriptet plass=lagret i skjemaet, og svaret kommer uten
+// ankeret. Plassen rettes når skriptet kjører, når skriftene er lastet og ved
+// «load», uten ventetider.
 (function () {
   if (typeof document === "undefined") return;
   const NOEKKEL = "ose-stjernen";
@@ -1540,47 +1547,56 @@ if (typeof module === "object" && module.exports) {
           over: overId,
           overTopp: over ? over.getBoundingClientRect().top : null,
           tid: Date.now(),
+          // Når siden der stjernen ble trykket, ble åpnet. Neste side ble
+          // åpnet senere, målt med samme klokke.
+          aapnet: performance.timeOrigin,
         }),
       );
+      // Med plassen lagret sender appen tilbake uten ankeret, så nettleseren
+      // ikke ruller dit.
+      if (!skjema.querySelector('input[name="plass"]')) {
+        const felt = document.createElement("input");
+        felt.type = "hidden";
+        felt.name = "plass";
+        felt.value = "lagret";
+        skjema.append(felt);
+      }
     } catch (_feil) {
       // Uten sessionStorage lander siden som før.
     }
   });
-  const tilbake = () => {
-    let lagret = null;
-    try {
-      lagret = JSON.parse(sessionStorage.getItem(NOEKKEL) || "null");
-      sessionStorage.removeItem(NOEKKEL);
-    } catch (_feil) {
-      return;
-    }
-    if (!lagret || Date.now() - lagret.tid > 30000) return;
-    let tr = raden(lagret.id);
-    let topp = lagret.topp;
-    if (!tr && lagret.over) {
-      tr = raden(lagret.over);
-      topp = lagret.overTopp;
-    }
-    if (!tr || topp === null) return;
-    // CI på PR #218: nettleseren kan rulle til ankeret i adressen etter den
-    // første rullingen her. Derfor rettes plassen igjen noen ganger det
-    // første halve sekundet, til brukeren selv ruller eller trykker.
-    let selv = false;
-    const stopp = () => {
-      selv = true;
-    };
-    for (const hendelse of ["wheel", "touchstart", "keydown", "mousedown"]) {
-      window.addEventListener(hendelse, stopp, { once: true, passive: true });
-    }
-    const juster = () => {
-      if (selv || !tr.isConnected) return;
-      const avvik = tr.getBoundingClientRect().top - topp;
-      if (Math.abs(avvik) > 0.5) window.scrollBy(0, avvik);
-    };
-    juster();
-    for (const ms of [50, 150, 300, 500]) setTimeout(juster, ms);
+  let lagret = null;
+  try {
+    lagret = JSON.parse(sessionStorage.getItem(NOEKKEL) || "null");
+    // En plass som er lagret etter at denne siden ble åpnet, er lagret av
+    // siden selv og ment for neste side, så den blir liggende.
+    if (lagret && !(lagret.aapnet < performance.timeOrigin)) lagret = null;
+    else sessionStorage.removeItem(NOEKKEL);
+  } catch (_feil) {
+    lagret = null;
+  }
+  if (!lagret || Date.now() - lagret.tid > 30000) return;
+  let tr = raden(lagret.id);
+  let topp = lagret.topp;
+  if (!tr && lagret.over) {
+    tr = raden(lagret.over);
+    topp = lagret.overTopp;
+  }
+  if (!tr || topp === null) return;
+  let selv = false;
+  const stopp = () => {
+    selv = true;
   };
-  // Etter at nettleseren har rullet til ankeret i adressen.
-  if (document.readyState === "complete") requestAnimationFrame(tilbake);
-  else window.addEventListener("load", () => requestAnimationFrame(tilbake));
+  for (const hendelse of ["wheel", "touchstart", "keydown", "mousedown"]) {
+    window.addEventListener(hendelse, stopp, { once: true, passive: true });
+  }
+  const juster = () => {
+    if (selv || !tr.isConnected) return;
+    const avvik = tr.getBoundingClientRect().top - topp;
+    if (Math.abs(avvik) > 0.5) window.scrollBy(0, avvik);
+  };
+  juster();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(juster);
+  if (document.readyState === "complete") juster();
+  else window.addEventListener("load", juster);
 })();
