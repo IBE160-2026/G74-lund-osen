@@ -2,7 +2,7 @@
 title: 'Story 8.48: Omvisningen i to deler'
 type: 'feature'
 created: '2026-12-14'
-updated: '2026-12-14T01:09'
+updated: '2026-12-14T06:18'
 status: 'in-progress'
 route: 'dispatch'
 baseline_commit: '9b587a72'
@@ -153,13 +153,20 @@ nummeret, må endres. `VALGSTEGET` er nummer 0.
 
 ### Ingen veier ut (steg 3 i instruksjonen)
 
-- **Laget over siden:** mens boksen står, ligger et gjennomsiktig lag
-  (`div.omvisning-lag`, `position: fixed; inset: 0; z-index: 45`) over siden
-  og under boksen. Et trykk på siden treffer laget og gjør ingenting; boksen
-  får fokus. Ringene ligger under laget og synes som før. Fokus som går ut av
-  boksen med Tab, settes tilbake i boksen. Unntaket er hjelpen omvisningen
-  selv åpner i steg 3, som står i nettleserens øverste lag. Laget tas bort
-  når omvisningen lukkes. Rulling med hjulet virker.
+- **Trykk på siden stoppes:** mens boksen står, stopper lyttere på `window`
+  i fangstfasen `pointerdown`, `mousedown`, `click`, `auxclick`, `submit` og
+  Enter eller mellomrom utenfor boksen, før siden ser dem. Et trykk på siden
+  gjør ingenting; boksen får fokus. Ingenting ligger over siden, så den kan
+  rulles, også tabellen sidelengs ved 390 px, og musa når grafen (steg 16).
+  Bare det brukeren gjør, stoppes (`isTrusted`), og omvisningens egne trykk
+  på «?» og panelet går gjennom (`trykkSelv`); `window.omvisningSomBrukeren`
+  lar nettlesertestene prøve det. Fokus som går ut av boksen, settes tilbake
+  på den første knappen etter Tab og på den siste etter Shift+Tab. Unntaket
+  er hjelpen omvisningen selv åpner i steg 3: der virker trykk og fokus, og
+  boksen har `aria-modal="false"`. Lytterne tas bort når omvisningen lukkes.
+  *Rettet 14.12 (gjennomgangen, M2 med valg b, L1 og L4):* var et
+  gjennomsiktig lag over siden (`div.omvisning-lag`, `z-index: 45`), som også
+  tok rulling, dragning sidelengs og musa over grafen.
 - **Omvisningen gjør selv det steget viser:** den åpner hjelpen (steg 3),
   sorterer (steg 8), åpner tabellen (25) og panelet (27), og går til
   aksjesiden og de andre sidene med «Neste», som i dag.
@@ -203,8 +210,12 @@ nummeret, må endres. `VALGSTEGET` er nummer 0.
   ikke overlapper dem.
 - **AK6** «Omvisning» øverst viser de tre valgene ordrett, og hvert valg
   starter riktig del.
-- **AK7** Mens boksen står, treffer et trykk på siden laget, ikke siden, og
-  et trykk i boksen treffer knappen. Etter «Lukk» er laget borte.
+- **AK7** Mens boksen står, når et trykk, pointerdown, mousedown, et skjema
+  som sendes eller Enter på siden ikke siden, heller ikke panelet «Mine
+  notater» i steg 27, og et trykk i boksen og i hjelpen i steg 3 når
+  knappen. Ingenting ligger over siden, så tabellen kan rulles sidelengs ved
+  390 px og musa når grafen i steg 16. Etter «Lukk» når trykkene siden
+  igjen. *Rettet 14.12 (M2):* var «treffer et trykk på siden laget».
 - **AK8** Steg 19, 21, 27 og 22 står på aksjesiden med `fra`, og lenken øverst
   heter «‹ Min liste».
 - **AK9** Ingen tekst eller tittel i noe steg har «trykk» som oppfordring:
@@ -229,7 +240,8 @@ Tester som feiler først, i egne commiter før koden:
 - `tests/test_omvisningen_i_to_deler_8_48_nettleser.py` (Edge eller Chrome
   uten hode, som 8.37c): knappene på samme sted i hver del av omvisningen og i
   valgsteget og det siste steget (AK5), valgsteget med knappene (AK4), valget
-  under «Omvisning» (AK6), laget over siden med `elementFromPoint` (AK7),
+  under «Omvisning» (AK6), trykkene som stoppes, og at ingenting ligger
+  over tabellen og grafen (`elementFromPoint`, AK7),
   telleren i begge deler (AK3) og de tre gangene (AK10), ved 1366 × 768 og
   1920 × 1080.
 - Testene fra 8.37c og 8.38 som går gjennom stegene i nummerrekkefølge, får
