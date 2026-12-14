@@ -434,22 +434,19 @@ class TestStegene:
         t = tekst(html)
         assert ("Alle demoselskapene i lista kan følges" if demo else "Alle aksjene i lista kan følges") in t
         assert "på Oslo Børs" not in t
-        # Svaret på S6: gruppen etter et trykk følger knappen (test_s6_gruppen_etter_et_trykk).
-        for gruppe in ("Til høyre på hver rad", "Ved navnet og omsetningen"):
-            assert f'<p class="omvisning-gruppe">{gruppe}</p>' in html.replace("&#171;", "«").replace("&#187;", "»"), (
-                gruppe
-            )
+        # Gruppens svar 14.12 kl. 19:03–19:06: hvert merke på egen linje med setningen under, og
+        # overskriftene over gruppene er borte (test_steg_29_merkene_under.py).
+        assert "omvisning-gruppe" not in html
         if full:
-            assert "Lista er full taket er 18. Fjern eller bytt ut en først." in t
-        assert "handles lite. Kan følges, men grensene i sjekkene er satt ut fra aksjer som handles mer." in t
-        assert (
-            "måles når appen har kall til overs. Kan følges likevel, og merkes «Utenfor målingen» når den følges." in t
-        )
+            assert "Lista er full Taket er 18. Fjern eller bytt ut en først." in t
+        assert "Utenfor målingen Omsettes under grensen appen bruker for sjekkene. Kan følges likevel." in t
+        assert "ikke målt ennå Måles når appen har kall til overs. Kan følges, og merkes da «Utenfor målingen»." in t
         # Svaret på S6: med full liste står ikke raden «Venter på henting».
         if not full:
-            assert ("demoen henter ikke" in t) == demo
+            assert ("Demoen henter ikke, så den blir stående." in t) == demo
         if not demo and not full:
-            assert "Venter på henting → med fra neste henting" in t
+            knappen = "Bytt inn" if bytte else "Følg"
+            assert f"Venter på henting Vises etter {knappen}. Aksjen kommer med fra neste henting." in t
 
 
 # --- Sidene i begge versjonene ------------------------------------------------
@@ -541,11 +538,16 @@ class TestGjennomgangenPr2:
 
     @pytest.mark.parametrize("demo", [True, False])
     def test_pila_ved_venter_paa_henting(self, demo):
-        """AKF10: ville feilet uten pila mellom «Venter på henting» og teksten,
-        som tillegg 2 viser og statusrekka i steg 12 har."""
+        """AKF10, skrevet om etter gruppens svar 14.12 kl. 19:03–19:06: merket
+        står på sin egen linje med setningen rett under, så pila mellom merket
+        og teksten ved siden av er borte. Ville feilet med pila eller teksten
+        ved siden av merket."""
         html = _html(29, "folg", demo=demo)
+        assert "omvisning-pil" not in html
         assert re.search(
-            r'Venter på henting</span>\s*<span class="omvisning-pil" aria-hidden="true">→</span></span>', html
+            r'<li class="omvisning-rad under"><span class="merket"><span class="omvisning-status">Venter på henting'
+            r'</span></span><span class="forklaring">Vises etter Følg\. ',
+            html,
         ), html
 
 
@@ -607,11 +609,13 @@ class TestSvarenePr2:
         lista er full, der det ikke finnes noen «Følg», og i et bytte, der
         knappen heter «Bytt inn»."""
         html = _html(29, "folg", demo=False, full=full, bytte=bytte).replace("&#171;", "«").replace("&#187;", "»")
+        # Gruppens svar 14.12 kl. 19:03–19:06: hvert merke på egen linje med setningen under: overskriften
+        # «Etter et trykk på …» er borte, og setningen under merket heter etter knappen.
+        assert "Etter et trykk" not in html
         if ventet is None:
-            assert "Etter et trykk" not in html and "Venter på henting" not in html
+            assert "Venter på henting" not in html and "Vises etter" not in html
         else:
-            assert f'<p class="omvisning-gruppe">Etter et trykk på «{ventet}»</p>' in html
-            assert "Venter på henting" in html
+            assert f"Venter på henting Vises etter {ventet}. Aksjen kommer med fra neste henting." in tekst(html)
 
     @pytest.mark.parametrize("demo", [True, False])
     def test_s7_utenfor_maalingen_i_steg_12(self, demo):
@@ -646,4 +650,7 @@ class TestSvaret10_12:
             if s["side"] == side
         )
         assert "mindre sikkert" not in alle
-        assert alle.count("Kan følges, men grensene i sjekkene er satt ut fra aksjer som handles mer.") >= 2
+        # Gruppens svar 14.12 kl. 19:03–19:06: hvert merke på egen linje med setningen under: raden om merket
+        # på «Følg en aksje» har gruppens nye setning; steg 12 har den fra 10.12.
+        assert alle.count("Kan følges, men grensene i sjekkene er satt ut fra aksjer som handles mer.") >= 1
+        assert "Omsettes under grensen appen bruker for sjekkene. Kan følges likevel." in alle

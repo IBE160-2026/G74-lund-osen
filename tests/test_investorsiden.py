@@ -333,7 +333,8 @@ def test_ingen_kode_i_src_kaller_adressene():
     # Story 3.4h: oppslaget også for aksjesiden uten kurser, og ruta og malen
     # for siden i demoen, som ikke bruker adressene.
     assert [b.strip() for b in bruk if not b.strip().startswith("#")] == [
-        "from kursdata import Aksje, Kursleser, investorside",
+        # Gruppens svar 14.12 kl. 19:20: visningsnavn står i samme import.
+        "from kursdata import Aksje, Kursleser, investorside, visningsnavn",
         # Story 8.37c: omvisningen hopper over steg 18 og 19 når eksempelet ikke
         # har en investorside (spørsmål 16). Den bruker ikke adressen.
         "har_investor = bool(symbol) and (demoside(symbol) is not None if demo else bool(investorside(symbol)))",
