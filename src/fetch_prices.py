@@ -1046,6 +1046,8 @@ def hent_boerslista_om_den_mangler(
     if not tom:
         return
     fil = boerslista.listefil(mapper)
+    mappe = mapper[0]
+    ny = mappe / f"{boerslista.PREFIKS}{norsk_dato(klokke()).isoformat()}.json"
     if fil is not None:
         try:
             innhold = fil.read_bytes()
@@ -1055,9 +1057,10 @@ def hent_boerslista_om_den_mangler(
             skriv(f"Lista over Oslo Børs leses inn fra {fil.name}. 0 kall brukt.")
             _les_lista_inn(base_sti, fil, skriv)
             return
-        skriv(f"Lista over Oslo Børs i {fil.name} har ingen aksjer eller kan ikke leses, så den hentes på nytt.")
-    mappe = mapper[0]
-    ny = mappe / f"{boerslista.PREFIKS}{norsk_dato(klokke()).isoformat()}.json"
+        # Gjennomgangen av 8.46, T8 (BL4): finnes dagens fil, hentes lista
+        # ikke, saa utskriften sier bare det (under).
+        if not ny.exists():
+            skriv(f"Lista over Oslo Børs i {fil.name} har ingen aksjer eller kan ikke leses, så den hentes på nytt.")
     if ny.exists():
         skriv(
             f"{ny.name} finnes alt i {mappe.name}/ og skrives ikke over (AD-6). Lista over Oslo Børs hentes ikke. 0 kall brukt."
