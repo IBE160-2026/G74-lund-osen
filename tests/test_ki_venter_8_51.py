@@ -629,3 +629,27 @@ class TestDeLaveISteget:
         assert f"{TIDEN_UTE}." in ut and "kan ikke lages senere" in ut
         assert "Lukk gjerne programmer som bruker mye minne, så språkmodellen får plass." in ut
         assert "før midnatt" not in ut
+
+
+class TestEnUventetFeilFoerLinja:
+    """L5 i gjennomgangen av 8.51: en feil før linja, også i importen fra
+    ki_tekst, gir kode 2 og én linje, ikke et spor."""
+
+    def test_kode_2_og_en_linje(self, tmp_path, monkeypatch):
+        import ki_last
+        from test_ki_tekst import OEYEBLIKK
+
+        def feiler(*_a, **_k):
+            raise RuntimeError("hemmelig")
+
+        monkeypatch.setattr(ki_tekst, "velg_modell", feiler)
+        ut = io.StringIO()
+        falsk = LasteOllama()
+        kode = ki_last.kjoer(
+            tmp_path / ".env", {}, ut, hent=falsk, base_sti=tmp_path / "db" / "ose.db", klokke=lambda: OEYEBLIKK
+        )
+        assert kode == 2
+        assert (
+            ut.getvalue() == "Språkmodellen ble ikke startet: en uventet feil (RuntimeError). Appen starter likevel.\n"
+        )
+        assert falsk.kall == []
