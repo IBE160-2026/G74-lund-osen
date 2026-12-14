@@ -27,6 +27,18 @@ from test_aksjer_som_venter_8_34 import _foelg, _side, base, faste_bransjer, kli
         ("Norske Skog Asa", "Norske Skog"),
         ("Norske Skog asa", "Norske Skog"),
         ("Norske Skog Asa.", "Norske Skog"),
+        # Tillegget kl. 22:23: også « AS» og « As», som i boerslista.
+        ("NorAm Drilling AS", "NorAm Drilling"),
+        ("Norsk Titanium AS", "Norsk Titanium"),
+        ("Norcod As", "Norcod"),
+        ("Nordhealth AS", "Nordhealth"),
+        ("Nordhealth AS.", "Nordhealth"),
+        # « Ltd» og « A/S» står, og et navn som bare er endelsen.
+        ("Noe Ltd", "Noe Ltd"),
+        ("Noe A/S", "Noe A/S"),
+        ("AS", "AS"),
+        ("Kask AS Holding", "Kask AS Holding"),
+        ("Atlas", "Atlas"),
         # Bare på slutten, og bare som eget ord.
         ("ASA", "ASA"),
         ("Asa Bank", "Asa Bank"),
@@ -39,8 +51,8 @@ from test_aksjer_som_venter_8_34 import _foelg, _side, base, faste_bransjer, kli
     ],
 )
 def test_visningsnavnet(lagret, vist):
-    """Ville feilet hvis « ASA», « Asa» eller « asa» sto igjen på slutten,
-    eller noe annet ble tatt bort."""
+    """Ville feilet hvis « ASA», « Asa», « asa», « AS» eller « As» sto igjen
+    på slutten, eller noe annet ble tatt bort."""
     assert visningsnavn(lagret) == vist
 
 
