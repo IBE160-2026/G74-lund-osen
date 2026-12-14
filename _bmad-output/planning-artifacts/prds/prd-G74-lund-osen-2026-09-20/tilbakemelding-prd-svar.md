@@ -2,7 +2,7 @@
 title: "Svar på tilbakemeldingen på PRD-en"
 status: aktiv
 created: 2026-11-17
-updated: 2026-11-18T11:52
+updated: 2026-12-14T13:19
 ---
 
 # Svar på tilbakemeldingen på PRD-en
@@ -34,7 +34,7 @@ stjerne, et ord med stor forbokstav og en dato, som «*Rettet 2026-10-08» eller
 |---|---:|---:|---:|
 | Vurdert 12.11 (taggen `prd-vurdert-2026-11-12`) | 2 264 | 30 660 | 174 |
 | Etter omskrivingen i story 9.11 (`ef802733`, 13.11 kl. 22:47) | 1 870 | 14 773 | 0 |
-| Nå, etter story 9.20 | 2 132 | 18 026 | 0 |
+| Etter story 9.20 (18.11) | 2 132 | 18 026 | 0 |
 
 Tilbakemeldingen sier «ca. 2 260 linjer, 28 700 ord». Linjene stemmer, og
 ordene også, telt som `wc -w` med `LC_ALL=C`: det gir 28 752 ord på taggen.
@@ -44,6 +44,8 @@ Tabellen teller med `re.findall(r"\w+", tekst)`, som gir 30 660, og
 annet 160 frittstående «—» og 77 «å». Spriket er dermed forklart av metoden. PRD-en er lengre nå enn etter
 9.11, fordi den har fått to brukerreiser, fire nye krav med konsekvenser, en
 ordliste med tolv ord og regelen om målingen i FR-603.
+
+*Rettet 2026-12-14 (gruppens svar kl. 13:40):* den siste raden het «Nå, etter story 9.20». Tallene er fra 18.11 og er ikke telt på nytt.
 
 ## Punkt for punkt
 
@@ -65,8 +67,14 @@ ordliste med tolv ord og regelen om målingen i FR-603.
 | §6 Før dere går videre | Gjort for det som måtte avklares: gjeldende tekst og kjerne mot ekstra (4.1, 4.5), og hovedflyten som [UJ-1](prd.md#brukerreisen-uj-1). «Under 5 minutter» i SM-1 står og avgjøres etter brukertest 2, som åpent punkt 28 i [§8](prd.md#8-åpne-punkter). Punkt 13 og 21 i §8 venter fortsatt på faglærer |
 | §7 Refleksjonsspørsmål | Ikke gjort, fordi spørsmålene besvares i refleksjonsrapporten. Spørsmål 2 står også som åpent punkt 27 i [§8](prd.md#8-åpne-punkter) |
 
+*Lagt til 2026-12-14 (gruppens svar kl. 13:35):* raden «§7 Refleksjonsspørsmål»: Gjort 14.12: gruppen besvarte begge spørsmålene i refleksjonsrapporten. Åpent punkt 27 i §8 er lukket.
+
+*Lagt til 2026-12-14 (gruppens svar kl. 13:35):* radene «2 Dette fungerer godt» og «§6 Før dere går videre»: brukertest 3 ble tatt 13.12 i demoen, og forklaringen kom under 5 minutter, «så vidt», så SM-1 er nådd ([`docs/brukertest.md`](../../../../docs/brukertest.md)). Punkt 13 og 21 i §8 ble lukket 10.12 med faglærers beskjed 09.12, og venter ikke lenger på faglærer.
+
 ## Det som ikke er endret
 
 - **ID-ene**, av grunnen i [«ID-ene står»](#id-ene).
 - **FR-606**, relevansskalaen, står i §4.6, selv om den er plan A og «senere».
   Om den skal til vedlegg A, er et spørsmål til gruppen.
+
+*Lagt til 2026-12-14 (gruppens svar kl. 13:37):* gruppen har svart: FR-606 flyttes ikke. Den står i §4.6 som plan A, senere, ikke bygget i v1.
