@@ -1326,7 +1326,8 @@ def _innhold(
                         "Omsettes under grensen appen bruker for sjekkene. Kan følges likevel.",
                     ),
                     rad_under(
-                        merke("ikke målt ennå", "ikke-maalt"), "Måles når appen har kall til overs. Kan følges likevel."
+                        merke("ikke målt ennå", "ikke-maalt"),
+                        "Måles når appen har kall til overs. Kan følges, og merkes da «Utenfor målingen».",
                     ),
                     # Svaret på S6 (ECH8, BL8, 10.12 kl. 00:05): med full liste finnes
                     # ingen «Følg», så raden faller bort.
