@@ -3059,7 +3059,22 @@ class TestBildeneAvAppen:
         # Story 9.31 (gruppens svar 03.12 kl. 21:57 og 21:59): siden med bildene, bilder.md, ligger i mappa.
         # Ville feilet med en annen tekstfil der, eller uten siden.
         assert BILDESIDEN.is_file()
-        filer = [p for p in mappe.rglob("*") if p.name not in SYSTEMFILER and p not in (mobil, BILDESIDEN)]
+        # Bildehistorikken (gruppens svar 14.12 kl. 01:25): siden historikk.md og de
+        # tidligere bildene av demoen i tidligere/ÅÅÅÅ-MM-DD/, bare som WebP. Ville
+        # feilet med en annen fil der, en mappe uten dato eller en mappe til under den.
+        historikken = mappe / "historikk.md"
+        tidligere = mappe / "tidligere"
+        assert historikken.is_file()
+        gamle = [p for p in tidligere.rglob("*") if p.name not in SYSTEMFILER]
+        assert all(re.fullmatch(r"\d{4}-\d{2}-\d{2}", p.name) for p in gamle if p.is_dir()), gamle
+        assert all(p.suffix == ".webp" and p.parent.parent == tidligere for p in gamle if p.is_file()), gamle
+        filer = [
+            p
+            for p in mappe.rglob("*")
+            if p.name not in SYSTEMFILER
+            and p not in (mobil, BILDESIDEN, historikken, tidligere)
+            and tidligere not in p.parents
+        ]
         assert mobil.is_dir()
         assert all(p.is_file() and p.parent in (mappe, mobil) for p in filer), filer
         assert all(p.suffix.lower() in (BILDEFILER | VIDEOFILER) - {".svg"} for p in filer), filer
