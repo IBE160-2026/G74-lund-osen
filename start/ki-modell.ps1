@@ -23,9 +23,11 @@
 
 $KiModell = 'gemma4:e4b'
 $KiStandardUrl = 'http://127.0.0.1:11434'
-# Zip-fila fra docs.ollama.com/windows («Standalone CLI»), fra den siste
-# utgivelsen på GitHub. {0} er amd64 eller arm64.
-$KiZipUrl = 'https://github.com/ollama/ollama/releases/latest/download/ollama-windows-{0}.zip'
+# Zip-fila fra docs.ollama.com/windows («Standalone CLI»), fra utgivelsen
+# v0.40.22 på GitHub. {0} er amd64 eller arm64. Gjennomgangen 14.12,
+# ECH11b: en fast versjon, den som prøves på sjekklista og som plassgrensen
+# under er regnet for. Byttes versjonen, rettes grensen i samme commit.
+$KiZipUrl = 'https://github.com/ollama/ollama/releases/download/v0.40.22/ollama-windows-{0}.zip'
 # Grensen for ledig plass (spesifikasjonen, «Grensen for ledig plass»):
 # 9,5 GB for gemma4:e4b, den største utgaven Ollama oppgir, 4 GB for Ollama
 # («at least 4GB of space for the binary install») og 1,8 GB for zip-fila
