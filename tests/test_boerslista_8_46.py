@@ -872,7 +872,9 @@ class TestSidene:
             sidene.fyll(lagre=False)
         assert boerslista.listefil() is None
         side = sidene.side()
-        hjelpen = side.split('id="hjelp-folg"', 1)[1].split('class="hjelpevindu"', 1)[0]
+        # Hjelpen står etter lista på siden, så alt fra den er etter teksten
+        # over søket.
+        hjelpen = side.split('id="hjelp-folg"', 1)[1]
         if fylt:
             assert IKKE_HENTET not in side
             assert NYE_AKSJER in hjelpen and "Lista over Oslo Børs er fra" not in hjelpen
