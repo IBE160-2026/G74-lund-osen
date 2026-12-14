@@ -108,6 +108,31 @@ class TestNyesteFil:
         (mappe / "symbolliste-OL-2027-02-01.json").mkdir()
         assert boerslista.listefil((mappe,)) == gyldig
 
+    def test_en_nyere_fil_uten_aksjer_skygger_ikke(self, tmp_path):
+        """Gjennomgangen av 8.46, T7 (BL6): ville feilet hvis en nyere fil uten
+        en eneste «Common Stock», en som ikke kan leses, eller en med dato fram
+        i tid uten aksjer, ble valgt foran den nyeste gyldige. Den nyeste
+        etter navnet lages først, så rekkefølgen filene lages i, ikke avgjør."""
+        ny, gammel = tmp_path / "boerslista", tmp_path / "proever"
+        _fil(ny, "2027-01-01", [])
+        (ny / "symbolliste-OL-2026-12-01.json").write_bytes(b"<html>")
+        _fil(ny, "2026-11-15", [{"Code": "FOND", "Name": "Et fond", "Type": "FUND"}])
+        gyldig = _fil(gammel, "2026-11-01")
+        _fil(ny, "2026-10-22")
+        assert boerslista.listefil((ny, gammel)) == gyldig
+
+    def test_datoen_i_hjelpen_er_den_nyeste_gyldige(self):
+        """Gjennomgangen av 8.46, T7: ville feilet hvis hjelpen viste datoen
+        til en nyere fil uten aksjer, eller teksten for en tom liste når en
+        gyldig liste er lagret."""
+        data = lagring_fil.DATA_KATALOG
+        _fil(data / "boerslista", "2027-01-01", [])
+        assert boerslista.boerslista_dato() is None
+        assert ht.hjelpetekster()["boerslista"].tekst == IKKE_HENTET
+        _fil(data / "proever", "2026-10-22")
+        assert boerslista.boerslista_dato() == date(2026, 10, 22)
+        assert "22.10.2026" in ht.hjelpetekster()["boerslista"].tekst
+
     def test_ingen_fil_gir_none(self, tmp_path):
         assert boerslista.listefil((tmp_path / "finnes-ikke", tmp_path / "heller-ikke")) is None
 
