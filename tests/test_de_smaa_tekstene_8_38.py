@@ -645,8 +645,22 @@ class TestHjelpen:
 
     def test_boerslista_bare_i_den_ekte(self, request):
         """Ville feilet hvis datoen for Oslo Børs sto i demoen, som har
-        oppdiktede selskaper (AK51)."""
-        assert "Lista over Oslo Børs er fra" not in _side(request.getfixturevalue("klient"), "/folg")
+        oppdiktede selskaper (AK51). Gjennomgangen av 8.46, T14 (TH7): en
+        lista er lagret først, så datoen ville stått, og teksten for en tom
+        liste står heller ikke i demoen."""
+        import json
+
+        import boerslista
+        import lagring_fil
+
+        mappe = lagring_fil.DATA_KATALOG / "boerslista"
+        mappe.mkdir(parents=True, exist_ok=True)
+        (mappe / "symbolliste-OL-2026-10-22.json").write_text(
+            json.dumps([{"Code": "NYA", "Name": "Ny Aksje ASA", "Type": "Common Stock"}]), encoding="utf-8"
+        )
+        assert boerslista.boerslista_dato() is not None
+        side = _side(request.getfixturevalue("klient"), "/folg")
+        assert "Lista over Oslo Børs er fra" not in side and boerslista.IKKE_HENTET not in side
 
     def test_datoen_regnes_bare_i_den_ekte(self, request, monkeypatch):
         """Gjennomgangen av 8.46, T10 (BL8): ville feilet hvis datoen for lista
