@@ -13,12 +13,14 @@ lagring_fil.DATA_KATALOG, slått opp når funksjonene kalles, så testene, som
 peker den mot tmp_path (tests/conftest.py), aldri leser eller skriver data/.
 """
 
+import json
 import re
 from collections.abc import Iterable
 from datetime import date
 from pathlib import Path, PurePath
 
 import lagring_fil
+import valg
 
 # Story 8.46: teksten så lenge boersliste er tom, godkjent ordrett 13.12 kl.
 # 21:32. Står på «Følg en aksje», i steg 3 og i hjelpen uten en lagret liste.
@@ -37,11 +39,23 @@ def mappene(data: Path | None = None) -> tuple[Path, ...]:
     return (data / "boerslista", data / "proever")
 
 
+def _har_aksjer(fil: Path) -> bool:
+    """Gjennomgangen av 8.46, T7 (BL6): om fila har minst én aksje («Common
+    Stock»), med samme regel som valg.boersaksjene, som leser den inn."""
+    try:
+        return bool(valg.boersaksjene(json.loads(fil.read_bytes())))
+    except (OSError, ValueError, TypeError):
+        return False
+
+
 def listefil(mapper: Iterable[Path] | None = None) -> Path | None:
     """Story 8.46: den nyeste lista, etter datoen i navnet
     (symbolliste-OL-ÅÅÅÅ-MM-DD.json), eller None når ingen finnes. Ved lik
-    dato går den første mappa foran. Et navn uten gyldig dato hoppes over."""
-    beste: tuple[tuple[date, int], Path] | None = None
+    dato går den første mappa foran. Et navn uten gyldig dato hoppes over.
+    Gjennomgangen av 8.46, T7 (BL6): en fil uten en eneste aksje, eller som
+    ikke kan leses, hoppes også over, så den ikke skygger for den nyeste
+    gyldige. Filene leses fra den nyeste, til en har aksjer."""
+    kandidater: list[tuple[tuple[date, int], Path]] = []
     for rang, mappe in enumerate(mappene() if mapper is None else mapper):
         try:
             filer = sorted(Path(mappe).glob(f"{PREFIKS}*.json"))
@@ -55,10 +69,11 @@ def listefil(mapper: Iterable[Path] | None = None) -> Path | None:
                 dato = date(int(treff[1]), int(treff[2]), int(treff[3]))
             except ValueError:
                 continue
-            noekkel = (dato, -rang)
-            if beste is None or noekkel > beste[0]:
-                beste = (noekkel, fil)
-    return beste[1] if beste is not None else None
+            kandidater.append(((dato, -rang), fil))
+    for _, fil in sorted(kandidater, key=lambda k: k[0], reverse=True):
+        if _har_aksjer(fil):
+            return fil
+    return None
 
 
 def boerslista_dato(fil: PurePath | None = None) -> date | None:

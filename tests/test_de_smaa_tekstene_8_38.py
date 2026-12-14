@@ -600,18 +600,23 @@ class TestHjelpen:
         """Ville feilet med datoen skrevet inn (AK51, spørsmål 36).
         Story 8.46: fila er den nyeste under data/ (boerslista.listefil), i
         tmp_path i testene (tests/conftest.py), ikke en fast sti."""
+        import json
+
         import boerslista
         import lagring_fil
         import omsetning
 
+        # Gjennomgangen av 8.46, T7: en fil uten aksjer hoppes over, så
+        # filene har én aksje hver.
+        en_aksje = json.dumps([{"Code": "NYA", "Name": "Ny Aksje ASA", "Type": "Common Stock"}])
         data = lagring_fil.DATA_KATALOG
         (data / "proever").mkdir(parents=True)
-        (data / "proever" / "symbolliste-OL-2026-10-22.json").write_text("[]", encoding="utf-8")
+        (data / "proever" / "symbolliste-OL-2026-10-22.json").write_text(en_aksje, encoding="utf-8")
         assert ht.hjelpetekster()["boerslista"].tekst.startswith("Lista over Oslo Børs er fra 22.10.2026.")
         # Svaret på S1: fila finnes i boerslista.py, og omsetning.py bruker den samme.
         assert omsetning.boerslista_dato is boerslista.boerslista_dato
         (data / "boerslista").mkdir()
-        (data / "boerslista" / "symbolliste-OL-2027-01-15.json").write_text("[]", encoding="utf-8")
+        (data / "boerslista" / "symbolliste-OL-2027-01-15.json").write_text(en_aksje, encoding="utf-8")
         assert "15.01.2027" in ht.hjelpetekster()["boerslista"].tekst
 
     def test_les_boerslista_bruker_samme_fil(self):
