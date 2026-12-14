@@ -2,7 +2,7 @@
 title: "Installasjonen"
 status: aktiv
 created: 2026-11-08
-updated: 2026-12-14T13:44
+updated: 2026-12-14T14:09
 ---
 
 # Installasjonen
@@ -55,7 +55,7 @@ Den ekte versjonen er for å prøve løsningen med kurser fra EODHD. Begge versj
 
 **Slik limer du inn en kommando.** Kopier kommandoen med ikonet til høyre i den grå boksen. Ikonet, som stegene kaller knappen, synes først når musa er over boksen. Du kan også markere den og trykke Ctrl+C eller Cmd+C, eller skrive den inn. Lim den inn i PowerShell-vinduet fra steg 4 (Terminal på Mac) med Ctrl+V eller Cmd+V, og trykk Enter.
 
-**Velg versjon.** Klikk på pila for den versjonen du vil prøve. [Tabellen «Demoen og den ekte versjonen»](../README.md#demoen-og-den-ekte-versjonen) øverst i README-en viser forskjellen.
+**Velg versjon.** Klikk på pila for den versjonen du vil prøve. [Tabellen «Forskjellen på den ekte versjonen og demoen»](../README.md#forskjellen-på-den-ekte-versjonen-og-demoen) i README-en viser forskjellen.
 
 </details>
 

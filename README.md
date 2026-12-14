@@ -29,34 +29,132 @@ Versjon 1 er ferdig. Under «Ekstra» i «Status» finner du det som er utviklet
 
 ## Kom i gang: nedlasting og installasjon
 
-<a name="den-ekte-versjonen"></a>Én ZIP-fil har både den ekte versjonen og demoen. Vi anbefaler at du prøver den ekte versjonen først. Den trenger en gratis konto og en egen API-nøkkel hos EODHD, og viser ekte aksjer og oppdaterte sluttkurser. Appen kommer best til sin rett slik, og det var slik vi selv hadde tenkt å bruke den i hverdagen. Demoen er raskere, trenger ingen konto, og er veien videre hvis noe ikke virker.
+Én ZIP-fil inneholder både den ekte versjonen og demoen.
 
+Vi anbefaler at du prøver den ekte versjonen først. Den viser ekte aksjer og oppdaterte sluttkurser. Du trenger en gratis konto og en egen API-nøkkel hos EODHD. Det er slik vi selv har tenkt å bruke appen i hverdagen.
+
+Demoen kan prøves uten konto eller API-nøkkel. Den bruker oppdiktede selskaper og er et alternativ dersom du ønsker å komme raskt i gang eller opplever problemer med installasjonen. Se [Installasjon av demoen, uten nøkkel](#installasjon-av-demoen-uten-nøkkel) nederst.
+
+<a name="den-ekte-versjonen"></a>
 <a name="enklest-dobbeltklikk-uten-docker"></a>
 
 ### Den ekte versjonen (anbefalt)
 
-1. **Last ned koden** med [den direkte lenken](https://github.com/IBE160-2026/G74-lund-osen/archive/refs/heads/main.zip).
-2. **Pakk ut.** Windows: høyreklikk fila i Nedlastinger og velg «Pakk ut alle». Mac: dobbeltklikk fila. Ikke start fra inne i ZIP-fila. Har du lastet ned før, slett den gamle mappa og ZIP-fila først, så du får siste versjon.
-3. **Åpne** mappa `G74-lund-osen-main`, der README ligger, og **dobbeltklikk «Start den ekte versjonen»**. På Windows: den uten `.command`.
-   **Første gang** kan Windows og Mac stoppe fila fordi den er lastet ned fra nettet. Slik går du videre: [Windows](docs/hjelp.md#windows-advarer-mot-fila) og [Mac](docs/hjelp.md#mac-sier-at-fila-ikke-kan-åpnes).
-[[8.47 flettet: steg 4 og 5 under]]
-4. **Når vinduet ber om nøkkelen** (PowerShell på Windows, Terminal på Mac), åpner nettleseren eodhd.com. Lag en gratis konto på [eodhd.com](https://eodhd.com/register), eller logg inn. Kopier «API token» med kopiknappen på [dashbordet](https://eodhd.com/cp/dashboard). **KOM TILBAKE TIL DETTE VINDUET** og lim inn nøkkelen: høyreklikk eller Ctrl+V, på Mac Cmd+V, og trykk Enter. Nøkkelen vises som stjerner på Windows. Det er det eneste du må gjøre.
-   [[BILDE etter 8.47: vinduet som ber om nøkkelen, med stjerner, i docs/bilder/readme/nokkelen.png]]
-5. **Vent [[MÅLES: målt tid, gruppen anslår 5–7 minutter]] første gang.** Vinduet henter kursene[[8.46 flettet:  og lista over Oslo Børs | 8.46 ikke flettet: (ingenting)]], og på Windows installerer det språkmodellen Gemma (trenger 9,5 GB ledig plass, eller 15,3 GB hvis Ollama ikke er installert fra før; se [KI-delen](#ki-teksten)) og lager snarveien «OSE Signal» på skrivebordet. Du trenger ikke gjøre noe. OSE Signal åpnes av seg selv i nettleseren, og omvisningen starter.
-[[8.47 ikke flettet: i stedet steg 4 og 5 under]]
-4. **Når vinduet ber om nøkkelen** (PowerShell på Windows, Terminal på Mac): lag en gratis konto på [eodhd.com](https://eodhd.com/register), og kopier «API token» fra [dashbordet](https://eodhd.com/cp/dashboard) med kopiknappen til høyre. Lim den inn i vinduet: høyreklikk eller Ctrl+V, på Mac Cmd+V, og trykk Enter. Nøkkelen vises som stjerner på Windows. Spør det om uv først, skriver du `j` og trykker Enter.
-5. **Vent [[MÅLES: målt tid, gruppen anslår 5–7 minutter]] første gang,** og svar på de to spørsmålene i Windows innen 30 sekunder: `1` og Enter henter Gemma, og `j` og Enter lager snarveien «OSE Signal». OSE Signal åpnes av seg selv i nettleseren, og omvisningen starter.
-[[/8.47]]
-6. **Lukk vinduet** for å stoppe appen. Neste gang: dobbeltklikk snarveien «OSE Signal», på Mac «Start den ekte versjonen» igjen.
+**Før du starter**
 
-**Bare se demoen?** Dobbeltklikk «Start demoen» i steg 3, og hopp over steg 4[[8.47 ikke flettet: , utenom spørsmålene om uv og snarveien]]. Demoen trenger ingen konto, ingen nøkkel og ingen Gemma: den har oppdiktede selskaper og ferdige KI-tekster. Snarveien i Windows heter «OSE Signal (demo)», og begge kan ligge på samme maskin.
+- Du trenger internettilgang.
+- Første installasjon tar ca. **[[MÅLES: målt tid, gruppen anslår 5–7]]** minutter.
+- På Windows trenger du 9,5 GB ledig lagringsplass, eller 15,3 GB dersom Ollama ikke allerede er installert.
 
-<a name="ki-teksten"></a>
-[[8.47 flettet: avsnittet under]]
-**KI-teksten** skrives av Gemma, en gratis språkmodell fra Google som kjører på maskinen. Den trenger 9,5 GB ledig, eller 15,3 GB hvis Ollama ikke er installert fra før, på disken og er prøvd med 15,7 GB minne. Er det ikke plass, eller feiler hentingen, virker appen uten KI-tekst, sier hvorfor og prøver igjen neste gang. Første gang språkmodellen starter, tar det [[MÅLES: målt tid for første start av modellen, fra prøven mandag og 8.51]], fordi den lastes inn i minnet. Har maskinen lite ledig minne, går det tregere; lukk da andre programmer. Gemma hentes automatisk på Windows. På Mac virker appen uten KI-tekst, eller med en egen nøkkel til en KI-tjeneste.
-[[8.47 ikke flettet: i stedet avsnittet under]]
-**KI-teksten** skrives av Gemma, en gratis språkmodell fra Google som kjører på maskinen. Den trenger 9,5 GB ledig, eller 15,3 GB hvis Ollama ikke er installert fra før, på disken og er prøvd med 15,7 GB minne. Første gang språkmodellen starter, tar det [[MÅLES: målt tid for første start av modellen, fra prøven mandag og 8.51]], fordi den lastes inn i minnet. Har maskinen lite ledig minne, går det tregere; lukk da andre programmer. Vinduet på Windows tilbyr å hente Gemma første gang. Feiler hentingen, virker appen uten KI-tekst, og vinduet spør igjen neste gang. På Mac virker appen uten KI-tekst, eller med en egen nøkkel til en KI-tjeneste.
+**1. Last ned appen**
+
+[Trykk her for å laste ned OSE Signal](https://github.com/IBE160-2026/G74-lund-osen/archive/refs/heads/main.zip)
+
+**2. Pakk ut ZIP-filen**
+
+- Windows: Høyreklikk på ZIP-filen i Nedlastinger og velg «Pakk ut alle».
+- Mac: Dobbeltklikk på ZIP-filen.
+
+Åpne deretter mappen `G74-lund-osen-main`. Appen må startes fra den utpakkede mappen. Har du lastet ned før, slett den gamle mappen og ZIP-filen først, så du får siste versjon.
+
+**3. Start installasjonen**
+
+Dobbeltklikk på filen for den ekte versjonen:
+
+- Windows: `Start den ekte versjonen.cmd` (Windows viser den ofte uten `.cmd`, som «Start den ekte versjonen»).
+- Mac: `Start den ekte versjonen.command`.
+
+Første gang kommer en sikkerhetsadvarsel. Windows: klikk «Mer informasjon» og så «Kjør likevel». Mac: høyreklikk fila og velg Åpne. Får du en annen advarsel, se [mer hjelp](docs/hjelp.md#windows-advarer-mot-fila).
+
+**4. Hent din gratis API-nøkkel**
+
+[[8.47 flettet: avsnittet og lista under]]
+Når installasjonen ber om en API-nøkkel, åpnes EODHD i nettleseren.
+
+- Opprett en gratis konto, eller logg inn.
+- Åpne [dashbordet](https://eodhd.com/cp/dashboard).
+- Finn «API token» og trykk på kopiknappen.
+- Gå tilbake til installasjonsvinduet (PowerShell på Windows, Terminal på Mac).
+- Lim inn nøkkelen: høyreklikk eller Ctrl+V på Windows, Cmd+V på Mac.
+- Trykk Enter. På Windows vises nøkkelen som stjerner. Dette er normalt.
+[[8.47 ikke flettet: i stedet avsnittet og lista under]]
+Spør installasjonsvinduet om uv, skriv j og trykk Enter. Når installasjonen ber om en API-nøkkel, åpner du [eodhd.com](https://eodhd.com/register) i nettleseren.
+
+- Opprett en gratis konto, eller logg inn.
+- Åpne [dashbordet](https://eodhd.com/cp/dashboard).
+- Finn «API token» og trykk på kopiknappen.
+- Gå tilbake til installasjonsvinduet (PowerShell på Windows, Terminal på Mac).
+- Lim inn nøkkelen: høyreklikk eller Ctrl+V på Windows, Cmd+V på Mac.
+- Trykk Enter. På Windows vises nøkkelen som stjerner. Dette er normalt.
 [[/8.47]]
+
+**5. Vent mens installasjonen fullføres**
+
+[[8.47 flettet: de to avsnittene under]]
+Appen henter aksjekursene[[8.46 flettet:  og lista over Oslo Børs | 8.46 ikke flettet: (ingenting)]]. På Windows installeres også språkmodellen Gemma, og det opprettes en snarvei på skrivebordet. La installasjonsvinduet stå åpent mens dette pågår.
+
+Når installasjonen er ferdig, åpnes OSE Signal automatisk i nettleseren, og omvisningen starter. Åpnes den ikke, står en lenke i installasjonsvinduet: «Trykk her for å åpne OSE Signal».
+[[8.47 ikke flettet: i stedet de to avsnittene under]]
+Appen henter aksjekursene[[8.46 flettet:  og lista over Oslo Børs | 8.46 ikke flettet: (ingenting)]]. På Windows spør installasjonsvinduet to ganger, og du svarer innen 30 sekunder: `1` og Enter henter språkmodellen Gemma, og `j` og Enter lager snarveien «OSE Signal» på skrivebordet. La installasjonsvinduet stå åpent mens dette pågår.
+
+Når installasjonen er ferdig, åpnes OSE Signal automatisk i nettleseren, og omvisningen starter.
+[[/8.47]]
+
+**6. Avslutt og start appen på nytt**
+
+Lukk installasjonsvinduet for å stoppe appen. Neste gang dobbeltklikker du på:
+
+| Versjon | Windows | Mac |
+|---|---|---|
+| Den ekte versjonen | snarveien «OSE Signal» | «Start den ekte versjonen» |
+| Demoen | snarveien «OSE Signal (demo)» | «Start demoen» |
+
+### Installasjon av demoen, uten nøkkel
+
+Samme ZIP-fil og samme steg 1 og 2. I steg 3 dobbeltklikker du på filen for demoen i stedet:
+
+- Windows: `Start demoen.cmd` (Windows viser den ofte uten `.cmd`, som «Start demoen»).
+- Mac: `Start demoen.command`.
+
+Første gang kommer den samme sikkerhetsadvarselen som i steg 3.[[8.47 ikke flettet:  Spør installasjonsvinduet om uv og snarveien, svarer du som i steg 4 og 5.]]
+
+Demoen trenger ingen konto og ingen nøkkel, viser oppdiktede selskaper og kurser, og er veien videre hvis noe ikke virker.
+
+### Forskjellen på den ekte versjonen og demoen
+
+| | Den ekte versjonen | Demoen |
+|---|---|---|
+| Kurser | Ekte sluttkurser fra Oslo Børs, hentet fra EODHD hver børsdag. Dagens vurdering lagres per aksje | Oppdiktede selskaper og kurser («Demoversjon») |
+| Trenger | En gratis nøkkel fra EODHD, og 9,5 GB ledig, eller 15,3 GB hvis Ollama ikke er installert fra før, for KI-teksten på Windows | Ingen konto og ingen nøkkel |
+| Klar | Etter første henting, som skjer når appen startes første gang ([[MÅLES: målt tid, gruppen anslår 5–7 minutter]]). Før kl. 22 på en børsdag hentes forrige børsdag. Børsdagene før får signalet regnet i ettertid, merket «i ettertid» og uten KI-tekst | Med en gang |
+| KI-tekst | [[8.47 flettet: Gemma på maskinen, installert automatisk første gang på Windows | 8.47 ikke flettet: Gemma på maskinen, som vinduet i Windows tilbyr å hente første gang]], eller en egen nøkkel til en KI-tjeneste.[[8.49 flettet:  Uten modell sier siden hvorfor | 8.49 ikke flettet: (ingenting)]] | Ferdige tekster for siste dag, også «Børsdagen kort fortalt», laget én gang med Gemma |
+| Følg en aksje | [[8.46 flettet: Lista over aksjene på Oslo Børs, hentet ved første henting | 8.46 ikke flettet: Lista over aksjene på Oslo Børs, når den er lest inn med `--les-boerslista`]] | De oppdiktede selskapene |
+| Dagen | Den siste børsdagen som er hentet | Fast: fredag 09.10.2026 |
+| Notatene | Notatkort, ett per aksje, lagret i basen på maskinen | Notatkort, bare til demoen startes på nytt |
+| Endringer i lista | Venter på hentingen etter kl. 22 | Tas ikke i bruk, fordi demoen ikke henter |
+| Neste henting | Bak «Oppdatert» øverst står når nye kurser tidligst kan hentes | Står ikke |
+| Investorsiden | Selskapets egen side, i en ny fane, når appen har adressen | En oppdiktet side i appen, i samme fane |
+| «Åpne eodhd.com» | Registreringen hos EODHD, i en ny fane | En side i appen med en tegning laget av KI |
+
+[[BILDER AV DEN EKTE VERSJONEN: «Bilder fra den ekte versjonen uten markedsdata: [Den ekte versjonen](docs/appen/bilder.md#den-ekte-versjonen).» når delen finnes på bildesiden; den finnes ikke 14.12]]
+
+**Flere bilder:** [bildene av appen](docs/appen/bilder.md), også på smal skjerm[[bildehistorikken: «, og [hvordan appen har endret seg](docs/appen/historikk.md), med omvisningen før og nå» når grenen er flettet]].
+
+### KI-teksten
+
+Den ekte versjonen kan bruke Gemma, en gratis språkmodell fra Google som kjører lokalt på maskinen.
+
+**Plassbehov på Windows**
+
+- 9,5 GB ledig diskplass dersom Ollama allerede er installert.
+- 15,3 GB ledig diskplass dersom Ollama også må installeres.
+- Løsningen er testet på en maskin med 15,7 GB arbeidsminne (RAM).
+
+Første gang Gemma starter, kan det ta litt tid fordi modellen lastes inn i minnet. Har maskinen lite ledig minne, kan det hjelpe å lukke andre programmer.
+
+Dersom det ikke er nok diskplass eller nedlastingen mislykkes, kan du fortsatt bruke appen uten KI-tekst. [[8.49 flettet: Appen forklarer hva som har skjedd | 8.49 ikke flettet: Installasjonsvinduet forklarer hva som har skjedd]][[8.47 flettet:  og forsøker på nytt ved neste oppstart | 8.47 ikke flettet: (ingenting)]].
+
+På Mac kan appen brukes uten KI-tekst eller med egen API-nøkkel til en KI-tjeneste.
 
 <a name="api-noekler"></a>
 
@@ -67,26 +165,6 @@ Appen kjøres lokalt. Ingen nøkkel følger med appen eller repoet.
 - **KI-teksten** trenger ingen nøkkel med Gemma. Vil du heller bruke en KI-tjeneste, velger du den med `OSE_KI_TJENESTE` og legger inn én nøkkel: `OSE_KI_GEMINI_NOKKEL` (Gemini), `OSE_KI_ANTHROPIC_NOKKEL` (Anthropic) eller `OSE_KI_OPENAI_NOKKEL` (OpenAI). Prøvd med ekte nøkkel: Gemini 04.10. Anthropic og OpenAI er testet med automatiske tester uten nettkall. Navnene står i [`.env.example`](.env.example) og i [Teknologi og nøkler](_bmad-output/planning-artifacts/architecture/teknologi-og-noekler.md).
 
 **Docker, uv, Linux og hjelp når du står fast:** [Installasjonen](docs/installasjon.md).
-
-### Demoen og den ekte versjonen
-
-| | Demoen | Den ekte versjonen |
-|---|---|---|
-| Kurser | Oppdiktede selskaper og kurser («Demoversjon») | Ekte sluttkurser fra Oslo Børs, hentet fra EODHD hver børsdag. Dagens vurdering lagres per aksje |
-| Trenger | Ingen konto og ingen nøkkel | En gratis nøkkel fra EODHD, og 9,5 GB ledig, eller 15,3 GB hvis Ollama ikke er installert fra før, for KI-teksten på Windows |
-| Klar | Med en gang | Etter første henting, som skjer når appen startes første gang ([[MÅLES: målt tid, gruppen anslår 5–7 minutter]]). Før kl. 22 på en børsdag hentes forrige børsdag. Børsdagene før får signalet regnet i ettertid, merket «i ettertid» og uten KI-tekst |
-| KI-tekst | Ferdige tekster for siste dag, også «Børsdagen kort fortalt», laget én gang med Gemma | [[8.47 flettet: Gemma på maskinen, installert automatisk første gang på Windows | 8.47 ikke flettet: Gemma på maskinen, som vinduet i Windows tilbyr å hente første gang]], eller en egen nøkkel til en KI-tjeneste. Uten modell sier siden hvorfor |
-| Følg en aksje | De oppdiktede selskapene | [[8.46 flettet: Lista over aksjene på Oslo Børs, hentet ved første henting | 8.46 ikke flettet: Lista over aksjene på Oslo Børs, når den er lest inn med `--les-boerslista`]] |
-| Dagen | Fast: fredag 09.10.2026 | Den siste børsdagen som er hentet |
-| Notatene | Notatkort, bare til demoen startes på nytt | Notatkort, ett per aksje, lagret i basen på maskinen |
-| Endringer i lista | Tas ikke i bruk, fordi demoen ikke henter | Venter på hentingen etter kl. 22 |
-| Neste henting | Står ikke | Bak «Oppdatert» øverst står når nye kurser tidligst kan hentes |
-| Investorsiden | En oppdiktet side i appen, i samme fane | Selskapets egen side, i en ny fane, når appen har adressen |
-| «Åpne eodhd.com» | En side i appen med en tegning laget av KI | Registreringen hos EODHD, i en ny fane |
-
-[[BILDER AV DEN EKTE VERSJONEN: «Bilder fra den ekte versjonen uten markedsdata: [Den ekte versjonen](docs/appen/bilder.md#den-ekte-versjonen).» når delen finnes på bildesiden; den finnes ikke 14.12]]
-
-**Flere bilder:** [bildene av appen](docs/appen/bilder.md), også på smal skjerm[[bildehistorikken: «, og [hvordan appen har endret seg](docs/appen/historikk.md), med omvisningen før og nå» når grenen er flettet]].
 
 ---
 
