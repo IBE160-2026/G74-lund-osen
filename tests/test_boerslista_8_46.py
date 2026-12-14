@@ -72,10 +72,12 @@ class TestNyesteFil:
     """AK5: den nyeste fila finnes uten fast dato i navnet."""
 
     def test_den_nyeste_etter_datoen_i_navnet(self, tmp_path):
+        """Gjennomgangen av 8.46, T14 (TH4): den nyeste etter navnet lages
+        først, så en som valgte etter når fila ble skrevet (mtime), feiler."""
         ny, gammel = tmp_path / "boerslista", tmp_path / "proever"
+        nyeste = _fil(ny, "2026-12-14")
         _fil(gammel, "2026-10-22")
         _fil(ny, "2026-11-01")
-        nyeste = _fil(ny, "2026-12-14")
         assert boerslista.listefil((ny, gammel)) == nyeste
 
     def test_den_gamle_i_proever_finnes(self, tmp_path):
@@ -92,9 +94,11 @@ class TestNyesteFil:
         assert boerslista.listefil((ny, gammel)) == nyest
 
     def test_lik_dato_gir_den_foerste_mappa(self, tmp_path):
+        """Gjennomgangen av 8.46, T14 (TH4): fila i boerslista/ lages først,
+        så verken mtime eller rekkefølgen den ble laget i, avgjør."""
         ny, gammel = tmp_path / "boerslista", tmp_path / "proever"
-        _fil(gammel, "2026-12-14")
         foerst = _fil(ny, "2026-12-14")
+        _fil(gammel, "2026-12-14")
         assert boerslista.listefil((ny, gammel)) == foerst
 
     def test_navn_uten_gyldig_dato_hoppes_over(self, tmp_path):
