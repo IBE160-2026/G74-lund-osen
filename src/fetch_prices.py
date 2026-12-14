@@ -966,7 +966,7 @@ def les_boerslista(base_sti: Path, fil: Path | None, skriv: Callable[[str], None
     if fil is None:
         skriv(
             "Lista over aksjene på Oslo Børs er ikke lagret ennå. Hentingen henter den med 1 kall "
-            "når den mangler (story 8.46). 0 kall brukt."
+            "når den mangler. 0 kall brukt."
         )
         sys.exit(1)
     if not Path(fil).is_file():
