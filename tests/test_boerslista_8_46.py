@@ -473,7 +473,11 @@ ALT_FULGT = "Aksjer appen alt følger, står ikke i lista."
 @pytest.fixture
 def sidene(tmp_path, monkeypatch):
     """Den ekte versjonen fra en testbase under tmp_path, etter en henting
-    uten lista, så boersliste er tom. sidene.fyll() legger inn aksjer."""
+    uten lista, så boersliste er tom. sidene.fyll() legger inn aksjer, og
+    lagrer lista de kommer fra under lagring_fil.DATA_KATALOG, som peker mot
+    tmp_path/data (tests/conftest.py), slik hentingen gjør. Gjennomgangen av
+    8.46, T2: hjelpen bak «?» følger fila, så uten den viser hjelpen den
+    godkjente teksten for en tom liste, også når tabellen har rader."""
     from datetime import datetime
 
     import app as app_modul
@@ -500,6 +504,11 @@ def sidene(tmp_path, monkeypatch):
                 tilkobling.executemany("INSERT INTO boersliste (kode, navn) VALUES (?, ?)", koder)
         finally:
             tilkobling.close()
+        _fil(
+            lagring_fil.DATA_KATALOG / "boerslista",
+            "2026-09-22",
+            [{"Code": kode, "Name": navn, "Type": "Common Stock"} for kode, navn in koder],
+        )
 
     def side(adresse="/folg"):
         svar = klient.get(adresse)
