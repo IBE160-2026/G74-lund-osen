@@ -228,6 +228,11 @@ class TestIngenTrykkSomOppfordring:
         k = request.getfixturevalue("klient" if versjon == "demo" else "ekte")
         funnet = []
         for navn, side in _sidene(k).items():
+            # Investorsiden (steg 20) står bare i demoen, og har ingen omvisning
+            # i den ekte versjonen.
+            if versjon == "ekte" and navn == "investorside":
+                assert 'id="omvisning"' not in side
+                continue
             for s in dataene(side)["steg"]:
                 for stykke in (s["tittel"], tekst(s["html"])):
                     funnet += [(navn, s["nr"], f) for f in oppfordringer(stykke)]
