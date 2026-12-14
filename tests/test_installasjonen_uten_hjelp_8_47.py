@@ -1773,6 +1773,45 @@ class TestFramdriftenMedMB:
         assert "MB og prosent" in tekst and "ingen samlet tidsgrense" in tekst
 
 
+# T9 i gjennomgangen 14.12: linja for språkmodellen fra svaret 14.12
+# kl. 02:05 kommer fra src/ki_last.py (story 8.51, flettet i 8fb0d8f6), som
+# start.ps1 kaller etter KI-installasjonen og før hentingen.
+LINJA_8_51 = "Starter språkmodellen Gemma … (første gang kan det ta noen minutter) … ferdig"
+KI_LAST = "uv run python src/ki_last.py"
+
+
+class TestLinjaForSpraakmodellen:
+    def test_ki_last_har_gruppens_linje(self):
+        """Ville feilet hvis linja i ki_last.py ikke var gruppens fra 02:05."""
+        import ki_last
+
+        assert ki_last.LINJA + "ferdig" == LINJA_8_51
+
+    def test_start_ps1_kaller_ki_last_foer_hentingen(self):
+        """Ville feilet hvis start.ps1 ikke lastet språkmodellen etter
+        KI-installasjonen og før hentingen, i den ekte versjonen, eller lot
+        en kode fra ki_last.py stoppe appen."""
+        kode = _kode(PS1)
+        assert kode.count(KI_LAST) == 1
+        i = kode.index(KI_LAST)
+        assert kode[i - 1] == "Ki-Installer $ki"
+        assert kode[i + 1] == STEGENE[PS1][2]
+        assert kode.index("Remove-Item Env:OSE_DEMO -ErrorAction SilentlyContinue") < i
+
+    def test_mac_kaller_ikke_ki_last(self):
+        """Mac henter ikke Gemma (svaret kl. 00:28). Ville feilet hvis Mac
+        uten Ollama fikk «… ikke ferdig» ved hver start."""
+        assert "ki_last" not in SH.read_text(encoding="utf-8")
+
+    def test_dokumentene_har_linja_etter_lukk_da_andre_programmer(self):
+        """Regel 19 og 8.51 (T4 i gjennomgangen av 8.51): setningen tas inn
+        igjen i samme commit som kommandoen kobles inn."""
+        setningen = f"Mens den lastes, står «{LINJA_8_51}» i vinduet."
+        for tekst in (installasjonen(), HJELP.read_text(encoding="utf-8")):
+            assert tekst.count(setningen) == 1
+            assert "lukk da andre programmer. " + setningen in tekst
+
+
 # T1 (gruppens svar 14.12, «velg 1. Egen port»): vinduets ollama serve lytter
 # på en egen port, ikke 11434, som Ollama i Docker for kveldsjobben bruker, og
 # ikke 8000, som appen bruker. Adressen skrives i OSE_KI_OLLAMA_URL i .env, så
