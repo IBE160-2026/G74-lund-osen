@@ -839,8 +839,10 @@ def sidene(tmp_path, monkeypatch):
 
 
 def _steg_3(side: str) -> str:
-    delen = side.split('id="din-egen-liste"', 1)[1].split("</ol>", 1)[0]
-    return delen.split('<li class="kort-steg">')[3]
+    """Det som sto i steg 3, står etter gruppens svar 14.12 kl. 15:10 under
+    «Følg flere aksjer», ved «+ Følg en aksje»."""
+    delen = side.split('id="din-egen-liste"', 1)[1]
+    return delen.split('<div class="flere-handling">', 1)[1].split('<div class="bransjekort">', 1)[0]
 
 
 class TestSidene:
@@ -890,7 +892,7 @@ class TestSidene:
         sidene.post("/min-liste/merk", data={"symbol": "EQNR", "til": "merk", "tilbake": "/"})
         steg = _steg_3(sidene.side("/min-liste"))
         assert f'<p class="boerslista-tom">{IKKE_HENTET}</p>' in steg
-        assert steg.index("Start med dagens") < steg.index(IKKE_HENTET) < steg.index('<p class="handling">')
+        assert steg.index('<div class="flere-knapper">') < steg.index(IKKE_HENTET)
         sidene.fyll()
         assert IKKE_HENTET not in _steg_3(sidene.side("/min-liste"))
 

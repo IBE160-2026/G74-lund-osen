@@ -22,30 +22,27 @@ def _kortene(html: str) -> list[str]:
     return re.findall(r'<li class="kort-steg">(.*?)</li>\s*(?=<li class="kort-steg">|</ol>)', _delen(html), re.S)
 
 
-def test_tre_stegkort_i_rekkefoelgen_fra_utdraget(klient):  # noqa: F811
-    """Ville feilet hvis stegene ikke var tre kort, i rekkefølgen konto,
-    nøkkel og aksjer, med nummeret i kortet."""
-    kortene = _kortene(klient.get("/min-liste").data.decode("utf-8"))
-    # Story 8.29 (gjennomgangen, BH1): titlene er h3.
-    # Story 9.18 (HE10, gruppens svar 17.11 kl. 13:03–13:33): steg 2 sier hvor
-    # nøkkelen limes inn, som teksten i kortet, fordi siden ikke har noe felt.
-    assert [re.search(r"<h3>(.*?)</h3>", k).group(1) for k in kortene] == [
-        "Lag en gratis konto hos EODHD",
-        "Lim inn nøkkelen i startskriptet",
-        "Velg aksjene dine",
-    ]
-    assert "Startskriptet til den ekte versjonen spør etter den første gang" in kortene[1]
-    assert [re.search(r'<span class="stegnummer" aria-hidden="true">(\d)</span>', k).group(1) for k in kortene] == [
-        "1",
-        "2",
-        "3",
-    ]
-    # Story 8.26 (tillegg 12): knappen til registreringen hos EODHD i en ny
-    # fane, i stedet for adressen som tekst (spørsmål 9 er rettet).
-    assert (
-        '<a class="knapp" href="https://eodhd.com/register" target="_blank" rel="noreferrer">Åpne eodhd.com'
-        in kortene[0]
-    )
+# Gruppens svar 14.12 kl. 15:10: den ekte versjonen har ingen stegkort, men
+# statuslinja fra steg 2 øverst, og kallene, «+ Følg en aksje» og de ferdige
+# listene fra steg 3 står under «Følg flere aksjer». Demoen har stegkort 1 og 2.
+
+
+def _status(html: str) -> str:
+    return re.search(r'<div class="statuslinje">(.*?)</div>', _delen(html), re.S).group(1)
+
+
+def _handlingen(html: str) -> str:
+    return _delen(html).split('<div class="flere-handling">', 1)[1].split('<div class="bransjekort">', 1)[0]
+
+
+def test_den_ekte_versjonen_har_ingen_stegkort(klient):  # noqa: F811
+    """Gruppens svar 14.12 kl. 15:10 (før: tre stegkort fra utdraget): ville
+    feilet hvis den ekte versjonen fortsatt hadde stegkortene, eller mistet
+    overskriften og statuslinja."""
+    html = klient.get("/min-liste").data.decode("utf-8")
+    assert _kortene(html) == [] and "stegkort" not in _delen(html)
+    assert '<h2 id="egen-liste-tittel">Din egen liste</h2>' in _delen(html)
+    assert 'class="noekkelstatus' in _status(html)
 
 
 def test_noekkelen_har_ikke_noe_felt(klient):  # noqa: F811
@@ -53,8 +50,8 @@ def test_noekkelen_har_ikke_noe_felt(klient):  # noqa: F811
     hvis siden fikk et felt eller en knapp for nøkkelen, eller steg 2 ikke
     sa hvordan nøkkelen byttes med startskriptet."""
     html = klient.get("/min-liste").data.decode("utf-8")
-    andre = _kortene(html)[1]
-    # Story 8.26 (tillegg 12): bare «?» er en knapp i steg 2.
+    andre = _status(html)
+    # Story 8.26 (tillegg 12): bare «?» er en knapp i statuslinja (steg 2 før 14.12).
     uten_hjelp = re.sub(r'<button type="button" class="hjelpeknapp"[^>]*>\?</button>', "", andre)
     assert "<input" not in andre and "<button" not in uten_hjelp and "Sjekk nøkkelen" not in andre
     assert not re.search(r'<input[^>]*type="(text|password)"', _delen(html))
@@ -65,11 +62,6 @@ def test_noekkelen_har_ikke_noe_felt(klient):  # noqa: F811
         "Neste gang den ekte versjonen startes med startskriptet, spør det etter nøkkelen og lagrer den nye."
         in html.split('id="hjelp-noekkel"', 1)[1]
     )
-    # Story 8.29 (gruppens svar 13.11): setningen sier at startskriptet spør etter nøkkelen.
-    assert (
-        "Nøkkelen står på kontosiden hos EODHD. Startskriptet til den ekte versjonen spør etter den første gang,"
-        " og den lagres bare på denne maskinen." in andre
-    )
 
 
 def test_kallene_og_knappene_i_steg_3(klient):  # noqa: F811
@@ -77,7 +69,7 @@ def test_kallene_og_knappene_i_steg_3(klient):  # noqa: F811
     lista, eller knappen til «Følg en aksje» manglet."""
     # Story 8.41 (gruppens svar 08.12 kl. 17:44): uten leddet fra i lenkene.
     html = uten_fra(klient.get("/min-liste").data.decode("utf-8"))
-    tredje = _kortene(html)[2]
+    tredje = _handlingen(html)
     # Story 8.26 (tillegg 12): kallene, regnet av lista, står bak «?».
     vindu = html.split('id="hjelp-kallene"', 1)[1].split('<p class="lukkes">', 1)[0]
     assert "<li>15 kall: de 15 aksjene</li>" in vindu and "<li>4 kall: margin</li>" in vindu
@@ -88,13 +80,13 @@ def test_kallene_og_knappene_i_steg_3(klient):  # noqa: F811
 
 
 def test_full_liste_i_steg_3(klient):  # noqa: F811
-    """Ville feilet hvis steg 3 viste knappen når lista er full."""
+    """Ville feilet hvis «+ Følg en aksje» sto når lista er full (steg 3 før
+    14.12, nå under «Følg flere aksjer»)."""
     for kode, _ in BOERSEN[:3]:
         klient.post("/folg", data={"kode": kode})
-    tredje = _kortene(klient.get("/min-liste").data.decode("utf-8"))[2]
+    tredje = _handlingen(klient.get("/min-liste").data.decode("utf-8"))
     assert (
-        "Appen følger 18 aksjer, som er taket. Fjern en under «Dine egne aksjer», eller bytt ut en i Min liste, for å følge en annen."
-        in tredje
+        '<p class="flere-setning">Bytt ut en aksje for å følge en annen. Byttet skjer ved neste henting.' in tredje
         and 'href="/folg"' not in tredje
     )
 
@@ -116,11 +108,13 @@ def test_demoen_viser_kortene_og_trenger_ingen_noekkel(tmp_path, monkeypatch):
     monkeypatch.setattr(app_modul, "naa", lambda: datetime(2026, 10, 13, 12, 0).astimezone())
     html = app_modul.app.test_client().get("/min-liste").data.decode("utf-8")
     kortene = _kortene(html)
-    assert len(kortene) == 3
-    # Story 8.26 (tillegg 12): én linje med ✓, de ferdige listene som brikker
-    # i steg 3, og «Åpne eodhd.com» til siden i demoen.
+    # Gruppens svar 14.12 kl. 15:10: stegkort 1 og 2; de ferdige listene står
+    # ved knappen under «Følg flere aksjer», ikke i et stegkort 3.
+    assert len(kortene) == 2
+    # Story 8.26 (tillegg 12): én linje med ✓, de ferdige listene som brikker,
+    # og «Åpne eodhd.com» til siden i demoen.
     assert '<span class="hake" aria-hidden="true">✓</span> Demoen trenger ingen nøkkel.</span>' in kortene[1]
-    assert 'id="ferdige-lister"' in kortene[2] and 'class="knapp ferdigknapp"' in kortene[2]
+    assert 'id="ferdige-lister"' in _handlingen(html) and 'class="knapp ferdigknapp"' in _handlingen(html)
     assert '<a class="knapp" href="/eodhd-demo">Åpne eodhd.com</a>' in kortene[0] and "eodhd.com/register" not in html
 
 
@@ -175,7 +169,7 @@ def test_statusen_er_kallene_hentingen_brukte(stier, monkeypatch):  # noqa: F811
     import valg
 
     k, kall = _klient_med_henting(stier, monkeypatch)
-    andre = _kortene(k.get("/min-liste").data.decode("utf-8"))[1]
+    andre = _status(k.get("/min-liste").data.decode("utf-8"))
     assert kall
     assert (
         f'<span class="hake" aria-hidden="true">✓</span> Nøkkelen virket ved siste henting 22.09, som brukte minst '
@@ -183,7 +177,7 @@ def test_statusen_er_kallene_hentingen_brukte(stier, monkeypatch):  # noqa: F811
     ) in andre
     assert "Ingen henting har lagret kurser ennå" not in andre
     monkeypatch.setattr(valg, "KVOTE", 25)
-    assert f"minst {len(kall)} av 25 kall." in _kortene(k.get("/min-liste").data.decode("utf-8"))[1]
+    assert f"minst {len(kall)} av 25 kall." in _status(k.get("/min-liste").data.decode("utf-8"))
 
 
 def test_to_hentinger_samme_dag_gir_minst(stier, monkeypatch):  # noqa: F811
@@ -194,7 +188,7 @@ def test_to_hentinger_samme_dag_gir_minst(stier, monkeypatch):  # noqa: F811
 
     k, kall = _klient_med_henting(stier, monkeypatch)
     _, kall2, _ = kjoer_23(stier[0], stier[1], OEYEBLIKK_22_09)
-    andre = _kortene(k.get("/min-liste").data.decode("utf-8"))[1]
+    andre = _status(k.get("/min-liste").data.decode("utf-8"))
     tall = int(re.search(r"som brukte minst (\d+) av", andre).group(1))
     assert 0 < tall <= len(kall) + len(kall2)
 
@@ -234,7 +228,7 @@ def test_et_kall_som_feiler_og_proeves_igjen_gir_minst(stier, monkeypatch):  # n
     monkeypatch.setitem(app_modul.app.config, "TESTING", True)
 
     def status() -> str:
-        andre = _kortene(app_modul.app.test_client().get("/min-liste").data.decode("utf-8"))[1]
+        andre = _status(app_modul.app.test_client().get("/min-liste").data.decode("utf-8"))
         return re.search(r'<span class="hake" aria-hidden="true">✓</span> (.*?)</span>', andre).group(1)
 
     # Etter feilen: 15 serier er lagret, men hentingen brukte 16 kall.
@@ -255,7 +249,7 @@ def test_uten_henting_staar_hva_man_gjoer(klient, monkeypatch):  # noqa: F811
     import valg
 
     monkeypatch.setattr(valg, "siste_henting", lambda _t: None)
-    andre = _kortene(klient.get("/min-liste").data.decode("utf-8"))[1]
+    andre = _status(klient.get("/min-liste").data.decode("utf-8"))
     assert "Nøkkelen virket" not in andre
     assert (
         "Ingen henting har lagret kurser ennå. Startes den ekte versjonen med startskriptet, spør det etter "

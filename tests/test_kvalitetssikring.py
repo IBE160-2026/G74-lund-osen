@@ -48,6 +48,12 @@ OMDOEPT: dict[str, str] = {
         "tests/test_fetch_prices.py::TestTidskontrollen::test_boersdag_kl_21_59_59_gir_0_kall_og_nevner_flagget"
     ),
     "tests/test_fetch_prices.py::TestVintertid::test_kl_20_59_i_oslo_i_november_nekter": "tests/test_fetch_prices.py::TestVintertid::test_kl_21_59_i_oslo_i_november_nekter",
+    # «Din egen liste» i begge versjonene (gruppens svar 14.12 kl. 15:10): den
+    # ekte versjonen har ingen stegkort, så testen fra HE10 i 9.18 har fått nytt
+    # navn. Vedlegget fra 17.10 nevner det gamle, som historikk.
+    "tests/test_din_egen_liste_8_22.py::test_tre_stegkort_i_rekkefoelgen_fra_utdraget": (
+        "tests/test_din_egen_liste_8_22.py::test_den_ekte_versjonen_har_ingen_stegkort"
+    ),
 }
 
 # Story 8.26 (gruppens ønske 11.11 kl. 17:48, tillegg 4): testene som ble

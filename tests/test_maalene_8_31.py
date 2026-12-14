@@ -72,11 +72,12 @@ def test_stegkortene(request, tmp_path, hvilken, bredde, i_rad):
     annen luft enn 18 px over og på sidene og 20 px nederst, andre hjørner enn
     14 px, eller ikke sto 14 px fra kortet ved siden av (1280 px, de tre i én
     rad) eller over (390 px, under hverandre), i demoen eller den ekte
-    versjonen (gjennomgangen, ECH7)."""
+    versjonen (gjennomgangen, ECH7). Gruppens svar 14.12 kl. 15:10: demoen har
+    stegkort 1 og 2, den ekte versjonen ingen."""
     side = _side(request.getfixturevalue(hvilken), "/min-liste")
     assert ("Eksempeltall" in side) == (hvilken == "demoen"), "feil versjon"
     kort = _kjoer(side, tmp_path, bredde, MAAL_KORTENE)["kort"]
-    assert len(kort) == 3, kort
+    assert len(kort) == (2 if hvilken == "demoen" else 0), kort
     for k in kort:
         assert k["luft"] == pytest.approx(LUFT, abs=0.01), k
         assert k["hjoerner"] == pytest.approx([HJOERNER] * 4, abs=0.01), k
