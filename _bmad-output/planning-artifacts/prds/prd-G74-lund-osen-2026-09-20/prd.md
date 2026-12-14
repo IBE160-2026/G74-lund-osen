@@ -1271,7 +1271,7 @@ intervall som aksjene. En henting koster da antallet aksjer pluss én (NFR-01).
   en vurdering.
 
 *Konsekvenser:*
-- En henting med 15 aksjer bruker 16 kall.
+- En henting med 15 aksjer bruker 16 kall, og 17 den ene gangen lista over Oslo Børs hentes (FR-412).
 - Et feilet indekskall gir 15 vurderinger og ingen indeksrad.
 - En lørdag i svaret lagres ikke.
 
@@ -1336,6 +1336,12 @@ avvises med en forklaring. En aksje brukeren har valgt selv, merkes «Egen».
   merkes «Utenfor målingen» i grått. Gult betyr 3 av 3 (`designregler.md` §3).
   Grensene i signalet gjelder uendret.
 - Ingen forslag fra KI om hvilke aksjer man bør følge (NFR-06).
+- Lista over aksjene på Oslo Børs hentes av hentingen med 1 kall når den
+  mangler i basen, bare med kall som er igjen av dagens og aldri fra
+  bonuskvoten (NFR-01). Svaret lagres urørt under `data/` og legges aldri i
+  repoet. Til lista er hentet, sier «Følg en aksje» og steg 3 «Lista over
+  aksjene på Oslo Børs er ikke hentet ennå. Den hentes ved neste henting og
+  bruker 1 kall.»
 
 **Ferdige lister:** de 15 i §3, «De 15 mest omsatte» på hele børsen, og én liste
 per bransje med de opptil 18 med høyest målt omsetning. «De 15 mest omsatte» står
@@ -1351,6 +1357,7 @@ som ferdig liste.
 - En aksje med 20 MNOK er merket «Utenfor målingen» overalt der den vises.
 - Ingen ferdig liste har mer enn 18.
 - «De 15 mest omsatte» har bare målte aksjer, de med høyest målt omsetning først.
+- En henting med tom liste over Oslo Børs bruker 1 kall til, og aldri fra bonuskvoten.
 
 #### FR-413 — Måling av omsetning
 
@@ -1410,7 +1417,9 @@ MNOK, 10–32 MNOK og under 10 MNOK, og Ikke målt ennå, og sorteringen «Mest
 omsatt først», «A–Å» eller «Bransje». Nivåene er bare visning og endrer ikke
 sjekkene eller merket «Utenfor målingen» (FR-412). Den sorterer aldri etter kursen eller
 signalet (NFR-06). Hver rad har den målte omsetningen med datoen, eller «ikke
-målt ennå».
+målt ennå». Med et søk står aksjene der tickeren eller navnet begynner med det
+som er skrevet, først, og treff inne i navnet etter. Over søket står «Aksjer
+appen alt følger, står ikke i lista.»
 
 Et klikk på «Følg» viser aksjen med bransjen, omsetningen og hvor mange kall
 neste henting bruker. Bransjen er fast og velges ikke av brukeren, og en aksje
@@ -1428,6 +1437,7 @@ henting, med «Fjern» eller «Angre».
 *Konsekvenser:*
 - En aksje appen følger, eller som venter, står ikke på siden.
 - Lista på siden er aldri ordnet etter kursen eller signalet.
+- Søket «b» gir aksjene som begynner med b, foran dem som har b inne i navnet.
 - En aksje på 10 MNOK står i 10–32 MNOK og er merket «Utenfor målingen».
 - Nivået regnes av det uavrundede tallet, så en aksje som vises som «ca. 10,0 MNOK», kan stå i under 10 MNOK.
 - Etter «Følg aksjen» har aksjen stjernen og står i Min liste før hentingen.

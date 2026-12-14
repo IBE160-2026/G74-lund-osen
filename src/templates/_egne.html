@@ -105,6 +105,9 @@
       {#- Gjennomgangen (BH3, ECH2): tallet regnes av lista, og den ferdige
           lista nevnes bare når det finnes en. #}
       <p>Start med dagens {{ egne.antall_naa }}{% if egne.mest_omsatte %} eller en ferdig liste{% elif egne.ferdige %} eller en ferdig liste for én bransje{% endif %}, og bytt ut dem du vil. Du kan ha opptil {{ egne.tak }}.</p>
+      {#- Story 8.46 (gruppens svar 13.12 kl. 21:32): uten lista over Oslo
+          Børs er de ferdige listene tomme, og teksten sier hvorfor. #}
+      {% if egne.boerslista_tom %}<p class="boerslista-tom">{{ egne.boerslista_ikke_hentet }}</p>{% endif %}
       {#- Story 8.11 og tillegg 3 til 8.22: de ferdige listene som brikker med
           ikonet og antallet, til siden «Er du sikker?» (/ferdig-liste). #}
       {#- Story 8.28 (FR-412): «De 15 mest omsatte» på hele børsen står først,

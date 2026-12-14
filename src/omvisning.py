@@ -28,7 +28,7 @@ from markedsoversikt import RETNINGSVISNING, UKJENT_RETNING, Retningsvisning, gr
 from signalberegning import BLANDET, INGEN, NEGATIV, POSITIV, STANDARD, Parametre, bevegelsesdesimaler
 from tallformat import dato as dato_tekst
 from tallformat import desimaler_mot_grense, ganger, tall, ukedag
-from valg import INDEKSKALL, KALL_PER_AKSJE, KVOTE, TAK
+from valg import KVOTE, TAK
 from vurderingsdata import Vurdering
 
 ANTALL_SJEKKER = 3
@@ -497,33 +497,28 @@ def _innhold(
             ]
         )
     if nr == 1:
-        reserve = KVOTE - TAK * KALL_PER_AKSJE - INDEKSKALL
-        graa = (
-            f"Kursene kommer fra EODHD, en tjeneste for børsdata. Gratisversjonen gir {KVOTE} kall om dagen: "
-            f"{TAK} aksjer, {INDEKSKALL} til hovedindeksen og {reserve} i reserve. Du velger blant aksjene på "
-            "Oslo Børs. KI kan forklare signalet med ord."
-        )
+        # Gruppens svar 14.12 kl. 12:50 (rådet anbefalte det): setningen om
+        # OSE og Signal øverst, spørsmålene under navnet på kortene, og ingen
+        # eksempelrader. Fotnoten er kort og uten tall for kall.
+        graa = "Kursene kommer fra EODHD, en tjeneste for børsdata. Du velger blant aksjene på Oslo Børs. KI kan forklare signalet med ord."
         if demo:
             graa += " Demo med oppdiktede selskaper."
-        tre = styrkepille(ANTALL_SJEKKER, p)
         return Markup("").join(
             [
-                # Story 8.38 (R1): siste børsdag er ikke alltid i dag.
-                avsnitt("Hvilke aksjer på Oslo Børs skilte seg ut siste børsdag – og hvorfor?"),
-                avsnitt("Hver børsdag sjekker appen tre ting:"),
-                kortene(
-                    kort(brikke("T", 1), "Hvilken vei kursen har gått over tid", "Trend"),
-                    kort(brikke("B", 1), "Svingte mer enn den pleier i dag", "Bevegelse"),
-                    kort(brikke("I", 1), "Ble handlet mer enn vanlig", "Interesse"),
+                avsnitt(
+                    "OSE står for Oslo Stock Exchange, mens Signal viser til de tre faktorene vi undersøker for "
+                    "hver aksje."
                 ),
-                rader(
-                    rad(Markup("{} {}").format(brikkene(1, 1, 1), tre), "Alt grønt: opp på alle tre"),
-                    rad(Markup("{} {}").format(brikkene(-1, -1, -1), tre), "Alt rødt: ned på alle tre"),
+                kortene(
+                    kort(brikke("T", 1), "Hvilken retning har aksjen beveget seg over tid?", "Trend"),
+                    kort(brikke("B", 1), "Har aksjekursen endret seg merkbart?", "Bevegelse"),
+                    kort(brikke("I", 1), "Handles det flere aksjer enn vanlig?", "Interesse"),
                 ),
                 avsnitt(
-                    "Jo flere som slår ut, jo mer har endret seg. Signalet sier hva som har skjedd – "
-                    "ikke hva du bør kjøpe eller selge."
+                    "En kursendring alene forteller ikke hele historien. Ved å se de tre faktorene i sammenheng "
+                    "får vi et bedre bilde av utviklingen."
                 ),
+                avsnitt("Signalet sier hva som har skjedd – ikke hva du bør kjøpe eller selge."),
                 graatt(graa),
             ]
         )
@@ -541,6 +536,11 @@ def _innhold(
             )
         return Markup("").join(
             [
+                # Gruppens svar 14.12 kl. 12:50: steget begynner med poengene.
+                avsnitt(
+                    f"Hver faktor som gir utslag, gir ett poeng. Den samlede signalstyrken går fra 0 til "
+                    f"{tall(ANTALL_SJEKKER, 'heltall')}."
+                ),
                 avsnitt(
                     # Story 8.38 (R2): dagen eksempelet er fra, som kan være en annen dag.
                     Markup("Et eksempel fra {}: {} fikk {} {}.").format(
@@ -1451,6 +1451,9 @@ def _alle_stegene(eksempel: Eksempel | None) -> list[dict]:
             f"Hvorfor {navn} fikk {styrke} av {ANTALL_SJEKKER}",
             anker=[".sjekkort-rad", "p.sumrad"],
             ringer=[".sjekkort .skala .prikk"],
+            # U140 (gruppens svar 14.12 kl. 13:25): bredere og lavere boks, så
+            # prikken i det tredje kortet får ringen også ved 1366 × 768.
+            boks="bred",
         ),
         # Story 8.39 (spørsmål 20, svaret 11.12 kl. 13:45): boksen står øverst,
         # så grafen med navnene står under den, også ved 390 px. Spørsmål 21
