@@ -2,7 +2,7 @@
 title: "Hjelp til «Kom i gang»"
 status: aktiv
 created: 2026-10-11
-updated: 2026-12-14T12:51
+updated: 2026-12-14T17:07
 ---
 
 # Hjelp til «Kom i gang»
@@ -303,7 +303,7 @@ Den ekte versjonen spør første gang, etter nøkkelen, hvem som skal skrive KI-
 
 ### Det står at KI-teksten lages når maskinen har en modell.
 
-Da finnes ingen KI-tekst for siste børsdag i basen, fordi ingen modell svarte da kursene ble hentet, eller KI-teksten var av. For en eldre dag står grunnen som før, fordi teksten bare kan lages for inneværende børsdag. Hentingen sa hvorfor i én linje. Lenken «Slik slår du den på» går til [installasjonen](installasjon.md#ki-teksten). Har dagen en rad i KI-loggen, sier linja hvorfor teksten mangler: «KI-teksten kunne ikke lages for denne dagen: språkmodellen svarte ikke.», «… ga ingen tekst.», eller at kontrollen stoppet den. En rad står, så teksten lages ikke på nytt for den dagen, heller ikke ved en ny henting samme kveld, og linja sier at neste børsdag får KI-tekst som vanlig. Den nøyaktige grunnen står i KI-loggen.
+Da finnes ingen KI-tekst for siste børsdag i basen, fordi ingen modell svarte da kursene ble hentet, eller KI-teksten var av. For en eldre dag står grunnen som før, fordi teksten bare kan lages for inneværende børsdag. Hentingen sa hvorfor i én linje. Lenken «Slik slår du den på» går til [installasjonen](installasjon.md#ki-teksten). Har dagen en rad i KI-loggen, sier linja hvorfor teksten mangler: «KI-teksten kunne ikke lages for denne dagen: språkmodellen ga ingen tekst.», også når modellen ikke svarte, at en KI-tjeneste avviste nøkkelen eller at kvoten der er brukt opp, når appen vet det, eller at kontrollen stoppet den. Nøkkelen skrives aldri ut. En rad står, så teksten lages ikke på nytt for den dagen, heller ikke ved en ny henting samme kveld, og linja sier at neste børsdag får KI-tekst som vanlig. Den nøyaktige grunnen står i KI-loggen.
 
 ### Det står at språkmodellen er klar.
 

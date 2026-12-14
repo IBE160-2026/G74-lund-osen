@@ -2,7 +2,7 @@
 title: "PRD — OSE Signal"
 status: aktiv
 created: 2026-09-20
-updated: 2026-12-14T12:40
+updated: 2026-12-14T17:07
 ---
 
 # PRD — OSE Signal
@@ -1510,9 +1510,10 @@ Med KI på sier siden hvorfor en tekst mangler:
 - Har en tidligere dag ingen tekster i loggen, sier den at KI var av, eller at
   modellen ikke svarte da hentingen gikk.
 - Har dagen en rad uten tekst, sier den at KI-teksten ikke kunne lages for
-  denne dagen, fordi språkmodellen ikke svarte (tidsavbrudd, ingen forbindelse,
-  en feilkode fra tjenesten, modellen ikke hentet, eller ikke kalt etter en
-  slik feil samme kjøring), eller fordi den ikke ga noen tekst.
+  denne dagen, fordi språkmodellen ikke ga noen tekst. Det gjelder også når
+  modellen ikke svarte. Viser grunnen i raden at en KI-tjeneste avviste
+  nøkkelen eller at kvoten der er brukt opp, sier den det. Nøkkelen skrives
+  aldri ut.
 - Har andre aksjer tekster for dagen, sier den at teksten for denne ikke ble
   laget.
 - Ellers sier den om kontrollen stoppet teksten, om vakten stoppet den, eller
@@ -1538,9 +1539,12 @@ Med KI på sier siden hvorfor en tekst mangler:
   inneværende børsdag.
 - Hentingen skriver merket når modellen har gitt tekst, og sletter det når
   modellen eller nøkkelen ikke virker.
-- En rad om at modellen ikke svarte, gir «KI-teksten kunne ikke lages for denne
-  dagen: språkmodellen svarte ikke. Neste børsdag får KI-tekst som vanlig.», og
-  et tomt svar eller et avslag gir «… språkmodellen ga ingen tekst …».
+- En rad uten tekst gir «KI-teksten kunne ikke lages for denne dagen:
+  språkmodellen ga ingen tekst. Neste børsdag får KI-tekst som vanlig.», også
+  når modellen ikke svarte. En KI-tjeneste som svarte 401 eller 403, gir
+  «KI-teksten kunne ikke lages for denne dagen: KI-tjenesten avviste nøkkelen.
+  Sjekk nøkkelen i .env.», og 429 gir «KI-teksten kunne ikke lages for denne
+  dagen: kvoten hos KI-tjenesten er brukt opp.»
 - Ingen tekst lover at teksten for en dag med en rad prøves igjen.
 
 #### FR-602 — Visningen når KI-laget er av

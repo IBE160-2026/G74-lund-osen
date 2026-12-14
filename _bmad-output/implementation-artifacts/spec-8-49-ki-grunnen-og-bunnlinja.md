@@ -2,7 +2,7 @@
 title: 'Story 8.49: KI-grunnen på sidene og bunnlinja'
 type: 'feature'
 created: '2026-12-14'
-updated: '2026-12-14T02:07'
+updated: 2026-12-14T17:08
 status: 'in-progress'
 route: 'dispatch'
 baseline_commit: '21f09d8f'
@@ -325,3 +325,17 @@ arbeidet stopper etter steg 1. pytest er ikke kjørt.
   «ikke kalt» med tre symboler gir B.
 - **Steg 2 (bunnlinja) er ikke startet.** Det som gjenstår, står under
   «Akseptkriteriene» (AK7, AK8), «Eldre tester som må endres» og «Dokumentene».
+
+*14.12 kl. 17:08 (`date`), vinduet, under installasjonstesten av 8.47 (ingen pytest).*
+
+- **Main er flettet inn** (`4d17a46d`). Konfliktene i dokumentene er løst ved å beholde begge sidene. I `tests/test_docker.py` er mains versjon tatt, og avtrykkene regnes ut på nytt når pytest kan kjøres.
+- **Gruppens svar kl. 02:25, steg 1:**
+  - A og B er én tekst, B: «KI-teksten kunne ikke lages for denne dagen: språkmodellen ga ingen tekst. Neste børsdag får KI-tekst som vanlig.»
+  - `MODELLEN_SVARTE_IKKE`, `svarte_ikke()` og `UTEN_SVARTE_IKKE` er tatt bort.
+  - `tjenestens_grunn()` gir `NOEKKELEN_AVVIST` for 401 og 403 og `KVOTEN_BRUKT_OPP` for 429 fra en KI-tjeneste («<tjeneste> svarte HTTP <kode>» fra `ki_sky.kall`). Alt annet er `MODELLEN_FEILET`, også en kode fra Ollama, som har verken nøkkel eller kvote.
+  - Tekstene er ordrett fra svaret: «KI-teksten kunne ikke lages for denne dagen: KI-tjenesten avviste nøkkelen. Sjekk nøkkelen i .env.» og «KI-teksten kunne ikke lages for denne dagen: kvoten hos KI-tjenesten er brukt opp.» Nøkkelen skrives aldri ut, og en test sjekker det.
+  - Kontrollen og vakten står som foreslått.
+  - Tabellen og «Til gruppen» over viser utkastet før svaret. A-radene i tabellen gir nå B.
+- **Gruppens svar kl. 10:50:** endringene i FR-601, FR-603 og FR-607 er godtatt. FR-601 i `prd.md` følger svaret kl. 02:25, med en datert linje i `prd-endringslogg.md`. `docs/hjelp.md` 306 og Rettet-linja i `docs/skjermene.md` er rettet.
+- **Testene:** `tests/test_ki_grunnen_8_49.py` og `tests/test_tomt_svar_10_15.py` følger svaret, og de er ikke kjørt. Hver test skal kjøres rød mot koden før denne commiten, så grønn, når gruppen sier at testen er ferdig.
+- **Steg 2 (bunnlinja)** gjenstår.

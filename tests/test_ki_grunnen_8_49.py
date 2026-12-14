@@ -34,11 +34,16 @@ from lagring_sqlite import _KI_SKRIV, aapne_base, demo_sti
 from test_ki_dagen import FREDAG, TEKSTEN, forsiden_med
 from test_ki_visning import GRUNNLAG, VURDERING, kirad, skriv_kirad
 
-# De nye tekstene, ordrett fra spesifikasjonen. A er gruppens ordlyd 14.12
-# kl. 02:05 (steg 2), og de andre er i samme form.
+# De nye tekstene, ordrett fra spesifikasjonen. Gruppens svar 14.12 kl. 02:25,
+# steg 1: «svarte ikke» og «ga ingen tekst» er én tekst (INGEN_TEKST), og en
+# avvist noekkel og en brukt opp kvote hos en KI-tjeneste har egne tekster.
+# Kontrollen og vakten staar som foreslaatt kl. 02:05.
 NESTE = "Neste børsdag får KI-tekst som vanlig."
-SVARTE_IKKE = f"KI-teksten kunne ikke lages for denne dagen: språkmodellen svarte ikke. {NESTE}"
 INGEN_TEKST = f"KI-teksten kunne ikke lages for denne dagen: språkmodellen ga ingen tekst. {NESTE}"
+NOEKKELEN = "KI-teksten kunne ikke lages for denne dagen: KI-tjenesten avviste nøkkelen. Sjekk nøkkelen i .env."
+KVOTEN = "KI-teksten kunne ikke lages for denne dagen: kvoten hos KI-tjenesten er brukt opp."
+# Ordlyden kl. 01:50 og 02:05 som svaret kl. 02:25 slo sammen med INGEN_TEKST.
+SVARTE_IKKE = f"KI-teksten kunne ikke lages for denne dagen: språkmodellen svarte ikke. {NESTE}"
 KONTROLLEN = f"KI-teksten for denne dagen ble stoppet av kontrollen og vises ikke. {NESTE}"
 VAKTEN = f"KI-teksten for denne dagen vises ikke: den kunne leses som et råd. {NESTE}"
 STEMMER_IKKE = (
@@ -89,7 +94,6 @@ SVARTE_IKKE_GRUNNER = {
     "ollama HTTP 500": lambda: _grunnen(_ollama((500, {}))),
     "tjenesten tidsavbrudd": lambda: _grunnen(_sky(GeminiModell, requests.Timeout())),
     "tjenesten svarer ikke": lambda: _grunnen(_sky(GeminiModell, requests.ConnectionError())),
-    "tjenesten HTTP 401": lambda: _grunnen(_sky(AnthropicModell, (401, {}))),
     "tjenesten feil fra requests": lambda: _grunnen(_sky(GeminiModell, requests.exceptions.InvalidHeader())),
     "ikke kalt etter én aksje": lambda: (
         ki_tekst._rad_uten_kall(
@@ -133,9 +137,24 @@ _DAGSGRUNNLAG = {
     "skilte_seg_ut_blandet": 0,
 }
 
-ALLE = [(navn, lag, SVARTE_IKKE) for navn, lag in SVARTE_IKKE_GRUNNER.items()] + [
-    (navn, lag, INGEN_TEKST) for navn, lag in INGEN_TEKST_GRUNNER.items()
-]
+# Svaret kl. 02:25: bare naar appen vet grunnen. Ollama har ingen noekkel og
+# ingen kvote, saa en kode fra Ollama er INGEN_TEKST.
+TJENESTEN_GRUNNER = {
+    "tjenesten HTTP 401": (lambda: _grunnen(_sky(AnthropicModell, (401, {}))), NOEKKELEN),
+    "tjenesten HTTP 403": (lambda: _grunnen(_sky(GeminiModell, (403, {}))), NOEKKELEN),
+    "tjenesten HTTP 429": (lambda: _grunnen(_sky(AnthropicModell, (429, {}))), KVOTEN),
+    "tjenesten HTTP 500": (lambda: _grunnen(_sky(GeminiModell, (500, {}))), INGEN_TEKST),
+    "ollama HTTP 401": (lambda: _grunnen(_ollama((401, {}))), INGEN_TEKST),
+    "ollama HTTP 429": (lambda: _grunnen(_ollama((429, {}))), INGEN_TEKST),
+}
+
+# Gruppens svar kl. 02:25: grunnene der modellen ikke svarte, gir den samme
+# teksten som et svar uten tekst.
+ALLE = (
+    [(navn, lag, INGEN_TEKST) for navn, lag in SVARTE_IKKE_GRUNNER.items()]
+    + [(navn, lag, INGEN_TEKST) for navn, lag in INGEN_TEKST_GRUNNER.items()]
+    + [(navn, lag, tekst) for navn, (lag, tekst) in TJENESTEN_GRUNNER.items()]
+)
 IDER = [navn for navn, _, _ in ALLE]
 
 
@@ -155,13 +174,16 @@ class TestGrunnene:
 
     @pytest.mark.parametrize("navn, lag, tekst", ALLE, ids=IDER)
     def test_hver_grunn_gir_sin_tekst_paa_aksjesiden(self, navn, lag, tekst):
-        """Ville feilet hvis en grunn der modellen ikke svarte, ga «ga ingen
-        tekst», eller et tomt svar eller et avslag ga «svarte ikke» (10.15)."""
+        """Ville feilet hvis en grunn ga «svarte ikke» i stedet for den ene
+        teksten fra svaret kl. 02:25, eller en avvist noekkel eller en brukt
+        opp kvote hos en KI-tjeneste ikke fikk sin tekst, eller en kode fra
+        Ollama fikk dem."""
         grunn = lag()
         assert grunn.startswith("modellen feilet"), grunn
         ki = ki_visning.bygg_ki_visning(kirad(tekst=None, besto=False, grunn=grunn), VURDERING, andre_har_rader=True)
         assert ki.grunn == tekst, (navn, grunn)
-        assert ki_visning.svarte_ikke(grunn) == (tekst == SVARTE_IKKE), (navn, grunn)
+        assert ki.grunn != SVARTE_IKKE
+        assert ki_visning.GRUNNER[ki_visning.tjenestens_grunn(grunn)] == tekst, (navn, grunn)
 
     @pytest.mark.parametrize("navn, lag, tekst", ALLE, ids=IDER)
     def test_hver_grunn_gir_sin_tekst_for_dagen(self, navn, lag, tekst):
@@ -203,10 +225,13 @@ class TestGrunnene:
     def test_ingen_tekst_lover_samme_dag(self):
         """Ville feilet hvis en tekst lovet at teksten prøves igjen for samme
         dag: en rad i KI-loggen står (FR-604, 0005_ki_logg.sql)."""
-        for tekst in (SVARTE_IKKE, INGEN_TEKST, KONTROLLEN, *ki_visning.GRUNNER.values()):
+        for tekst in (INGEN_TEKST, NOEKKELEN, KVOTEN, KONTROLLEN, *ki_visning.GRUNNER.values()):
             assert LOEFTET not in tekst, tekst
-        assert ki_visning.GRUNNER[ki_visning.MODELLEN_SVARTE_IKKE] == SVARTE_IKKE
+        assert SVARTE_IKKE not in ki_visning.GRUNNER.values()
+        assert not hasattr(ki_visning, "MODELLEN_SVARTE_IKKE")
         assert ki_visning.GRUNNER[ki_visning.MODELLEN_FEILET] == INGEN_TEKST
+        assert ki_visning.GRUNNER[ki_visning.NOEKKELEN_AVVIST] == NOEKKELEN
+        assert ki_visning.GRUNNER[ki_visning.KVOTEN_BRUKT_OPP] == KVOTEN
         assert ki_visning.GRUNNER[ki_visning.BESTO_IKKE] == KONTROLLEN
         # Gruppens svar kl. 02:05: de andre grunnene for en dag med rad, i samme form.
         assert ki_visning.GRUNNER[ki_visning.STOPPET_AV_VAKTEN] == VAKTEN
@@ -214,8 +239,15 @@ class TestGrunnene:
 
     def test_tekstene_har_ingen_tall(self):
         """Regel 16 og 21: ville feilet med et tall i en av de nye tekstene."""
-        for tekst in (SVARTE_IKKE, INGEN_TEKST, KONTROLLEN, VAKTEN, STEMMER_IKKE, STEMMER_IKKE_DAGEN):
+        for tekst in (INGEN_TEKST, NOEKKELEN, KVOTEN, KONTROLLEN, VAKTEN, STEMMER_IKKE, STEMMER_IKKE_DAGEN):
             assert not any(tegn.isdigit() for tegn in tekst), tekst
+
+    def test_ingen_noekkel_skrives_ut(self):
+        """Svaret kl. 02:25: ville feilet hvis teksten for en avvist noekkel
+        viste noekkelen, eller grunnen fra raden (med HTTP-koden)."""
+        grunn = _grunnen(_sky(AnthropicModell, (401, {})))
+        ki = ki_visning.bygg_ki_visning(kirad(tekst=None, besto=False, grunn=grunn), VURDERING, andre_har_rader=True)
+        assert "abc123" not in ki.grunn and "401" not in ki.grunn and "HTTP" not in ki.grunn
 
     def test_visningen_importerer_ikke_modellen(self):
         """AD-10 og AK6: ville feilet hvis siden leste grunnen ved å importere
@@ -363,7 +395,7 @@ class TestDenEkteVersjonen:
         forsiden_med(None)
         del_ = _boersdagen(_side(klient, "/"))
         assert ki_visning.DAGEN_UTEN_MODELL in del_ and "Slik slår du den på" in del_
-        assert SVARTE_IKKE not in del_ and INGEN_TEKST not in del_
+        assert SVARTE_IKKE not in del_ and INGEN_TEKST not in del_ and NOEKKELEN not in del_
 
 
 # --- Demoen ------------------------------------------------------------------

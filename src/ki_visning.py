@@ -52,9 +52,12 @@ INGEN_FOR_AKSJEN = "ingen_for_aksjen"
 # siden ikke hvorfor, og sier ingen grunn (gjennomgangen av PR 2, BH3, ECH, VG3).
 UKJENT = "ukjent"
 MODELLEN_FEILET = "modellen_feilet"
-# Story 8.49 (gruppens svar 14.12 kl. 01:50, steg 1): grunnen i raden viser at
-# modellen ikke svarte (svarte_ikke). Ellers er det MODELLEN_FEILET.
-MODELLEN_SVARTE_IKKE = "modellen_svarte_ikke"
+# Story 8.49 (gruppens svar 14.12 kl. 02:25, steg 1): «svarte ikke» og «ga ingen
+# tekst» er én tekst (MODELLEN_FEILET). En KI-tjeneste som avviste noekkelen
+# eller sa at kvoten er brukt opp, har egne tekster, bare naar grunnen i raden
+# viser det (tjenestens_grunn).
+NOEKKELEN_AVVIST = "noekkelen_avvist"
+KVOTEN_BRUKT_OPP = "kvoten_brukt_opp"
 BESTO_IKKE = "besto_ikke"
 STEMMER_IKKE = "stemmer_ikke"
 STOPPET_AV_VAKTEN = "stoppet_av_vakten"
@@ -82,12 +85,13 @@ MODELL_KLAR_FIL = "ki-modell-klar"
 # dag som har en rad i KI-loggen, faar aldri en ny tekst, fordi raden staar
 # (FR-604, AD-7, triggerne i 0005_ki_logg.sql), heller ikke ved en ny henting
 # samme kveld. Tekstene sier derfor «for denne dagen», og at neste boersdag
-# faar KI-tekst. UTEN_SVARTE_IKKE er gruppens ordlyd kl. 02:05; de andre er i
-# samme form. Ingen tall og ikke grunnen fra raden (regel 16 og 21): den
-# staar i loggen.
+# faar KI-tekst. UTEN_INGEN_TEKST, UTEN_NOEKKELEN og UTEN_KVOTEN er gruppens
+# ordlyd kl. 02:25; de andre er i samme form (kl. 02:05). Ingen tall, ingen
+# noekkel og ikke grunnen fra raden (regel 16 og 21): den staar i loggen.
 NESTE_BOERSDAG = "Neste børsdag får KI-tekst som vanlig."
-UTEN_SVARTE_IKKE = f"KI-teksten kunne ikke lages for denne dagen: språkmodellen svarte ikke. {NESTE_BOERSDAG}"
 UTEN_INGEN_TEKST = f"KI-teksten kunne ikke lages for denne dagen: språkmodellen ga ingen tekst. {NESTE_BOERSDAG}"
+UTEN_NOEKKELEN = "KI-teksten kunne ikke lages for denne dagen: KI-tjenesten avviste nøkkelen. Sjekk nøkkelen i .env."
+UTEN_KVOTEN = "KI-teksten kunne ikke lages for denne dagen: kvoten hos KI-tjenesten er brukt opp."
 UTEN_KONTROLLEN = f"KI-teksten for denne dagen ble stoppet av kontrollen og vises ikke. {NESTE_BOERSDAG}"
 UTEN_VAKTEN = f"KI-teksten for denne dagen vises ikke: den kunne leses som et råd. {NESTE_BOERSDAG}"
 UTEN_STEMMER_IKKE = (
@@ -99,31 +103,22 @@ DAGEN_STEMMER_IKKE = (
     f"KI-teksten for denne dagen vises ikke: det modellen fikk, er ikke det samme som siden viser nå. {NESTE_BOERSDAG}"
 )
 
-# Story 8.49: grunnene i en rad uten tekst som viser at modellen ikke svarte.
-# De skrives av ki_lokal.py og ki_sky.py («tidsavbrudd etter …», «… svarer
-# ikke», «… svarte HTTP …», «modellen er ikke hentet …», navnet paa en feil
-# fra requests), og av ki_tekst.py og ki_dagen.py naar modellen ikke ble kalt
-# etter en slik feil for én aksje («ikke kalt, fordi den feilet for DNB i samme
-# kjøring»). Etter GRENSE_PAA_RAD tomme svar staar flere symboler med «og», og
-# da svarte modellen. Siden leser bare teksten i raden og importerer ikke
-# adapterne (AD-10); tests/test_ki_grunnen_8_49.py lager hver grunn med dem.
-_SVARTE_IKKE = re.compile(
-    r"modellen feilet: (?:"
-    r"tidsavbrudd etter "
-    r"|.+ svarer ikke"
-    r"|.+ svarte HTTP \d+$"
-    r"|modellen er ikke hentet"
-    r"|[A-Z][A-Za-z]*$"
-    r"|ikke kalt, fordi den feilet for \S+ i samme kjøring$"
-    r")"
-)
+# Story 8.49 (gruppens svar 14.12 kl. 02:25, steg 1): ki_sky.kall skriver
+# «<tjeneste> svarte HTTP <kode>», og raden faar «modellen feilet: » foran. 401
+# og 403 er en avvist noekkel, 429 en brukt opp kvote. Ollama har ingen noekkel
+# og ingen kvote, saa en kode fra Ollama er MODELLEN_FEILET. Siden leser bare
+# teksten i raden og importerer ikke adapterne (AD-10);
+# tests/test_ki_grunnen_8_49.py lager grunnene med ki_sky.kall.
+_TJENESTEN_SVARTE = re.compile(r"modellen feilet: (?!Ollama )\S+ svarte HTTP (\d+)$")
+_KODENE = {"401": NOEKKELEN_AVVIST, "403": NOEKKELEN_AVVIST, "429": KVOTEN_BRUKT_OPP}
 
 
-def svarte_ikke(grunn: str | None) -> bool:
-    """Om grunnen i en rad uten tekst viser at modellen ikke svarte. En grunn
-    siden ikke kjenner, gir False, og da sier siden det minste: at modellen
-    ikke ga noen tekst (svaret 30.11 kl. 20:34-20:40 i 10.15)."""
-    return isinstance(grunn, str) and _SVARTE_IKKE.match(grunn) is not None
+def tjenestens_grunn(grunn: str | None) -> str:
+    """Tilstanden for en rad uten tekst: NOEKKELEN_AVVIST eller
+    KVOTEN_BRUKT_OPP naar grunnen viser det, ellers MODELLEN_FEILET, som sier
+    det minste (svaret 30.11 kl. 20:34-20:40 i 10.15)."""
+    m = _TJENESTEN_SVARTE.match(grunn) if isinstance(grunn, str) else None
+    return _KODENE.get(m.group(1), MODELLEN_FEILET) if m else MODELLEN_FEILET
 
 
 GRUNNER = {
@@ -135,9 +130,11 @@ GRUNNER = {
     # Story 10.15 (G11 i kodegjennomgangen av v1, gruppens svar 30.11
     # kl. 20:34-20:40): foer «modellen svarte ikke». En rad uten tekst kan
     # ogsaa vaere et tomt svar eller et avslag, og da svarte modellen.
-    # Story 8.49: siden skiller dem igjen, etter grunnen i raden (svarte_ikke).
+    # Story 8.49 (svaret 14.12 kl. 02:25): én tekst for begge, og egne tekster
+    # for en avvist noekkel og en brukt opp kvote (tjenestens_grunn).
     MODELLEN_FEILET: UTEN_INGEN_TEKST,
-    MODELLEN_SVARTE_IKKE: UTEN_SVARTE_IKKE,
+    NOEKKELEN_AVVIST: UTEN_NOEKKELEN,
+    KVOTEN_BRUKT_OPP: UTEN_KVOTEN,
     BESTO_IKKE: UTEN_KONTROLLEN,
     STEMMER_IKKE: UTEN_STEMMER_IKKE,
     STOPPET_AV_VAKTEN: UTEN_VAKTEN,
@@ -192,7 +189,7 @@ def bygg_ki_visning(rad: KIRad | None, vurdering: object, *, andre_har_rader: bo
     if rad is None:
         return KIVisning(INGEN_FOR_AKSJEN if andre_har_rader else INGEN_RAD)
     if rad.modellen_feilet:
-        return KIVisning(MODELLEN_SVARTE_IKKE if svarte_ikke(rad.grunn) else MODELLEN_FEILET)
+        return KIVisning(tjenestens_grunn(rad.grunn))
     if not rad.besto:
         return KIVisning(BESTO_IKKE)
     if not isinstance(vurdering, Vurdering):
@@ -329,7 +326,7 @@ def bygg_dagsvisning(rad: KIRad | None, grunnlag: Mapping[str, object] | None) -
     if rad is None or grunnlag is None:
         return Dagsvisning()
     if rad.modellen_feilet:
-        return Dagsvisning(uten=UTEN_SVARTE_IKKE if svarte_ikke(rad.grunn) else UTEN_INGEN_TEKST)
+        return Dagsvisning(uten=GRUNNER[tjenestens_grunn(rad.grunn)])
     if not rad.besto:
         return Dagsvisning(uten=UTEN_KONTROLLEN)
     grunnlag = for_promptversjon(grunnlag, rad.promptversjon)

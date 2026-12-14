@@ -612,13 +612,10 @@ class TestVisningen:
 # svarte, men uten tekst, saa setningen sier at den ikke ga noen tekst.
 # Story 8.49 (gruppens svar 14.12 kl. 01:50, steg 1, og kl. 02:05, steg 2):
 # setningen sier at teksten ikke ble laget for denne dagen, og at neste
-# børsdag får tekst. Den gjelder fortsatt et tomt svar og et avslag; en grunn
-# der modellen ikke svarte, har sin egen setning (SETNINGEN_SVARTE_IKKE).
+# børsdag får tekst. Gruppens svar kl. 02:25: den gjelder ogsaa en grunn der
+# modellen ikke svarte; «svarte ikke» er slaatt sammen med den.
 SETNINGEN = (
     "KI-teksten kunne ikke lages for denne dagen: språkmodellen ga ingen tekst. Neste børsdag får KI-tekst som vanlig."
-)
-SETNINGEN_SVARTE_IKKE = (
-    "KI-teksten kunne ikke lages for denne dagen: språkmodellen svarte ikke. Neste børsdag får KI-tekst som vanlig."
 )
 
 
@@ -681,14 +678,14 @@ class TestSetningenPaaSiden:
         ],
         ids=["ikke kalt", "tidsavbrudd"],
     )
-    def test_aksjesiden_sier_at_modellen_ikke_svarte(self, klient, aksje, grunn):
-        """Story 8.49 (gruppens svar 14.12 kl. 01:50, steg 1): ville feilet
-        hvis aksjesiden sa «ga ingen tekst» når grunnen viser at modellen ikke
-        svarte, eller viste grunnen fra raden."""
+    def test_aksjesiden_sier_det_samme_naar_modellen_ikke_svarte(self, klient, aksje, grunn):
+        """Story 8.49 (gruppens svar 14.12 kl. 02:25, steg 1): ville feilet
+        hvis aksjesiden sa noe annet enn den ene setningen når modellen ikke
+        svarte, for eksempel «svarte ikke», eller viste grunnen fra raden."""
         skriv_kirad(kirad(aksje, tekst=None, besto=False, grunn=grunn))
         html = side(klient)
-        assert SETNINGEN_SVARTE_IKKE in html
-        assert SETNINGEN not in html
+        assert SETNINGEN in html
+        assert "språkmodellen svarte ikke" not in html
         assert grunn not in html
 
 
