@@ -557,7 +557,10 @@ class TestDemoen:
 # --- Steg 2: bunnlinja (gruppens svar 14.12 kl. 01:50, steg 2) ---------------
 
 LINJA = "Versjon 1 er ferdig"
-SIDENE = ("/", "/min-liste", "/folg", "/innstillinger", "/finnes-ikke-8-49")
+SIDENE = ("/", "/min-liste", "/folg", "/innstillinger")
+# 404-sidene i appen er Flasks egen side uten rammen (abort(404)), så de har
+# ingen footer; der sjekkes bare at linja ikke står.
+UKJENT = "/finnes-ikke-8-49"
 
 
 def _bunnen(klient, adresse: str) -> str:
@@ -577,6 +580,8 @@ class TestBunnlinja:
             html = _bunnen(klient, adresse)
             assert LINJA not in html and "under-arbeid" not in html, adresse
             assert '<footer class="bunnlinje">' in html, adresse
+        html = _bunnen(klient, UKJENT)
+        assert LINJA not in html and "under-arbeid" not in html
 
     def test_borte_i_demoen(self, demoklient, demoraden):
         """AK7 i demoen."""
@@ -584,6 +589,8 @@ class TestBunnlinja:
             html = _bunnen(demoklient, adresse)
             assert LINJA not in html and "under-arbeid" not in html, adresse
             assert '<footer class="bunnlinje">' in html, adresse
+        html = _bunnen(demoklient, UKJENT)
+        assert LINJA not in html and "under-arbeid" not in html
 
     def test_innstillingen_og_regelen_er_tatt_bort(self):
         """AK7: ville feilet hvis UNDER_ARBEID eller UNDER_ARBEID_TEKST sto
