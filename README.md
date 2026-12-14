@@ -29,7 +29,7 @@ Versjon 1 er ferdig. Under «Ekstra» i «Status» finner du det som er utviklet
 
 ## Kom i gang: nedlasting og installasjon
 
-<a name="den-ekte-versjonen"></a>Én ZIP-fil har både den ekte versjonen og demoen. Vi anbefaler at du prøver **den ekte versjonen** først: den viser ekte kurser fra Oslo Børs. Demoen er raskere og trenger ingen konto.
+<a name="den-ekte-versjonen"></a>Én ZIP-fil har både den ekte versjonen og demoen. Vi anbefaler at du prøver den ekte versjonen først. Den trenger en gratis konto og en egen API-nøkkel hos EODHD, og viser ekte aksjer og oppdaterte sluttkurser. Appen kommer best til sin rett slik, og det var slik vi selv hadde tenkt å bruke den i hverdagen. Demoen er raskere, trenger ingen konto, og er veien videre hvis noe ikke virker.
 
 <a name="enklest-dobbeltklikk-uten-docker"></a>
 
