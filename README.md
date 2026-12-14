@@ -117,7 +117,7 @@ Første gang kommer den samme sikkerhetsadvarselen som for den ekte versjonen: W
 | Kurser | Ekte sluttkurser fra Oslo Børs, hentet fra EODHD hver børsdag. Dagens vurdering lagres per aksje | Oppdiktede selskaper og kurser («Demoversjon») |
 | Trenger | En gratis nøkkel fra EODHD, og 9,5 GB ledig, eller 15,3 GB hvis Ollama ikke er installert fra før, for KI-teksten på Windows | Ingen konto og ingen nøkkel |
 | Klar | Etter første henting, som skjer når appen startes første gang (ca. 8 minutter). Før kl. 22 på en børsdag hentes forrige børsdag. Børsdagene før får signalet regnet i ettertid, merket «i ettertid» og uten KI-tekst | Med en gang |
-| KI-tekst | Gemma på maskinen, installert automatisk første gang på Windows, eller en egen nøkkel til en KI-tjeneste. | Ferdige tekster for siste dag, også «Børsdagen kort fortalt», laget én gang med Gemma |
+| KI-tekst | Gemma på maskinen, installert automatisk første gang på Windows, eller en egen nøkkel til en KI-tjeneste. Uten modell sier siden hvorfor | Ferdige tekster for siste dag, også «Børsdagen kort fortalt», laget én gang med Gemma |
 | Følg en aksje | Lista over aksjene på Oslo Børs, hentet ved første henting | De oppdiktede selskapene |
 | Dagen | Den siste børsdagen som er hentet | Fast: fredag 09.10.2026 |
 | Notatene | Notatkort, ett per aksje, lagret i basen på maskinen | Notatkort, bare til demoen startes på nytt |
@@ -142,7 +142,7 @@ Den ekte versjonen kan bruke Gemma, en gratis språkmodell fra Google som kjøre
 
 Første gang Gemma starter, kan det ta litt tid fordi modellen lastes inn i minnet. Har maskinen lite ledig minne, kan det hjelpe å lukke andre programmer.
 
-Dersom det ikke er nok diskplass eller nedlastingen mislykkes, kan du fortsatt bruke appen uten KI-tekst. Installasjonsvinduet forklarer hva som har skjedd og forsøker på nytt ved neste oppstart.
+Dersom det ikke er nok diskplass eller nedlastingen mislykkes, kan du fortsatt bruke appen uten KI-tekst. Appen forklarer hva som har skjedd og forsøker på nytt ved neste oppstart.
 
 På Mac kan appen brukes uten KI-tekst eller med egen API-nøkkel til en KI-tjeneste.
 

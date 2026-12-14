@@ -373,7 +373,8 @@ class TestAksjesiden:
         demo.lag_demobase(demo_sti(), skriv=lambda _: None)
         side = klient.get(f"/aksje/{rad.emne.symbol}").data.decode("utf-8")
         assert escape(rad.tekst) not in side and '<p class="ki-tekst">' not in side
-        assert "teksten sa mer enn regelen" in side
+        # Story 8.49 (gruppens svar 14.12 kl. 01:50 og 02:05): kontrollen sier det.
+        assert "KI-teksten for denne dagen ble stoppet av kontrollen" in side
 
     def test_modellens_tekst_escapes(self, klient, radene, monkeypatch):
         """Gjennomgangen, BH12: modellens tekst kommer fra en fil i repoet og

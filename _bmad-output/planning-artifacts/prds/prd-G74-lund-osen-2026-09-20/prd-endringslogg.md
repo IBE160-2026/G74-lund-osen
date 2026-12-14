@@ -2,7 +2,7 @@
 title: "Endringslogg for PRD-en"
 status: aktiv
 created: 2026-11-12
-updated: 2026-12-14T14:13
+updated: 2026-12-14T21:18
 ---
 
 # Endringslogg for PRD-en
@@ -2006,6 +2006,10 @@ Linjene fra 8.26 (FR-108) og 3.7 (§4.6, FR-608) kom inn med main 13.11 og står
 *Endret 2026-12-14 (FR-109, story 8.48, gjennomgangen 14.12, M2):* mens omvisningen er åpen, når et trykk på siden ikke siden, men siden kan rulles. Det var et lag over siden som tok imot trykkene, og det tok også rulling og musa. Kravet om at man ikke kan trykke på siden bak, er uendret.
 
 *Endret 2026-12-14 (FR-109, story 8.48, gruppens svar 14.12 kl. 10:50, spørsmål 10):* gangene omvisningen starter av seg selv, telles hver for seg i demoen og i den ekte versjonen, som i 8.44. Det som ble husket før 8.48, leses ikke, så en som har sett omvisningen før, kan få del 1 opptil tre ganger. Kravet er ellers uendret.
+
+*Endret 2026-12-14 (FR-601, FR-603 og FR-607, story 8.49, gruppens svar 14.12 kl. 01:50, steg 1, og kl. 02:05, steg 2, rådet anbefalte det):* når KI-teksten mangler og dagen har en rad i KI-loggen, sier siden grunnen og hva som skjer, på aksjesiden og i «Børsdagen kort fortalt»: språkmodellen svarte ikke, ga ingen tekst, kontrollen eller vakten stoppet teksten, eller den stemmer ikke med det siden viser. En rad står (FR-604), så tekstene sier «for denne dagen» og «Neste børsdag får KI-tekst som vanlig.», ikke at teksten prøves igjen. Før sa FR-601 «Svarte ikke modellen da hentingen gikk, sier den det.» og «Ellers sier den om teksten ikke besto kontrollen, eller ikke stemmer med vurderingen.», og FR-603 «Siden sier da at dagen er uten KI-tekst (FR-601).»
+
+*Endret 2026-12-14 (FR-601, story 8.49, gruppens svar 14.12 kl. 02:25, steg 1, rådet anbefalte det):* «språkmodellen svarte ikke» og «språkmodellen ga ingen tekst» er én tekst, «… språkmodellen ga ingen tekst. Neste børsdag får KI-tekst som vanlig.» En KI-tjeneste som avviste nøkkelen (401 eller 403) eller sa at kvoten er brukt opp (429), får egne tekster, bare når grunnen i raden viser det, og nøkkelen skrives aldri ut. Før skilte FR-601 «språkmodellen ikke svarte (tidsavbrudd, ingen forbindelse, en feilkode fra tjenesten, modellen ikke hentet, eller ikke kalt etter en slik feil samme kjøring)» fra «den ikke ga noen tekst». Endringene i FR-601, FR-603 og FR-607 ble godtatt i gruppens svar kl. 10:50.
 
 *Status 2026-12-14 (SM-1, brukertest 3, gruppens svar 14.12 kl. 13:05):* SM-1 er nådd 13.12, med forbeholdet «så vidt»: én person utenfor gruppen forklarte hvorfor en aksje skiller seg ut, under 5 minutter, uten hjelp, i demoen. Den nøyaktige tiden er ikke notert. Kilden er `docs/brukertest.md`, «Resultatet 13.12 (brukertest 3)». Brukertest 1 (10.11) og 2 (05.12) nådde ikke målet (§8, punkt 28).
 
