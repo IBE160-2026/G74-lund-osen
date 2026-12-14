@@ -14,7 +14,21 @@ Ingen funksjon her gjoer API-kall. Kvoten brukes bare av fetch_prices.py.
 """
 
 import math
+import re
 from dataclasses import dataclass, field
+
+# Gruppens funn 14.12 kl. 19:20 (rådet anbefalte det): aksjer brukeren følger
+# selv, har navnet fra børslista, som «Atea ASA», mens de 15 står uten. « ASA»
+# og « ASA.» på slutten tas bort der navnet vises. Navnet som lagres, endres
+# ikke: visningsnavn brukes der navnet leses for visning, ikke der det skrives.
+_ASA_PAA_SLUTTEN = re.compile(r"\s+ASA\.?\s*$")
+
+
+def visningsnavn(navn: str) -> str:
+    """Navnet slik det vises, uten « ASA» eller « ASA.» på slutten."""
+    return _ASA_PAA_SLUTTEN.sub("", navn) if navn else navn
+
+
 from datetime import date, datetime, timezone
 from typing import Protocol, runtime_checkable
 
