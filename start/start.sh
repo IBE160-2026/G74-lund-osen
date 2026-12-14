@@ -178,6 +178,17 @@ aapne() {
     fi
 }
 
+# Gruppens svar 14.12 kl. 18:35 (installasjonstesten, rådet anbefalte det):
+# eodhd.com åpnes etter 15 sekunder, så boksen kan leses først. Uten
+# nettleser (testene og CI) ventes det ikke.
+PAUSE_FOER_EODHD=15
+aapne_etter_pause() {
+    if [ "$UTEN_NETTLESER" != "1" ]; then
+        sleep "$PAUSE_FOER_EODHD"
+        aapne "$1"
+    fi
+}
+
 # Til mappa skriptet ligger i, uansett hvor det ble startet fra.
 cd "$(dirname "$0")/.." || stopp "fant ikke mappa til appen. Pakk ut ZIP-fila på nytt, og dobbeltklikk på nytt."
 
@@ -261,13 +272,13 @@ else
         strek="========================================================================"
         echo
         echo "$strek"
-        echo "Nettleseren åpner nå eodhd.com."
         echo "1. Lag en gratis konto, eller logg inn."
         echo "2. Kopier «API token» med kopiknappen på https://eodhd.com/cp/dashboard."
         # Gruppens svar 14.12 kl. 02:05 (spørsmål 11): Cmd+V limer inn i Terminal.
         echo "3. KOM TILBAKE TIL DETTE VINDUET og lim inn nøkkelen: høyreklikk eller Cmd+V, og trykk Enter."
+        echo "Nettleseren åpner eodhd.com om 15 sekunder."
         echo "$strek"
-        aapne "https://eodhd.com/cp/dashboard"
+        aapne_etter_pause "https://eodhd.com/cp/dashboard"
         # T2 i gjennomgangen 14.12 (gruppens svar 14.12): avviser EODHD
         # nøkkelen med 401 eller 403, spør vinduet igjen uten å lagre. Kan den
         # ikke sjekkes, lagres den som før, og vinduet sier det kort.

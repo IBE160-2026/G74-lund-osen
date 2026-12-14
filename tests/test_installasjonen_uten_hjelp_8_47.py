@@ -77,10 +77,14 @@ HENTER_OLLAMA = (
 # Tillegget 14.12 kl. 01:44 (rådet anbefalte det), ordrett: boksen før
 # nettleseren åpner EODHD, spørsmålet rett under, og takke-setningen. Den
 # erstatter linjene om nøkkelen fra svarene kl. 00:12 og 01:08.
+# Gruppens svar 14.12 kl. 18:35 (installasjonstesten, rådet anbefalte det):
+# forklaringen om nøkkelen står først, så linja om at nettleseren åpner
+# eodhd.com om 15 sekunder, og nettleseren åpnes etter pausen.
+PAUSELINJA = "Nettleseren åpner eodhd.com om 15 sekunder."
 _BOKSEN = (
-    "Nettleseren åpner nå eodhd.com. 1. Lag en gratis konto, eller logg inn. 2. Kopier «API token» med "
+    "1. Lag en gratis konto, eller logg inn. 2. Kopier «API token» med "
     "kopiknappen på https://eodhd.com/cp/dashboard. 3. KOM TILBAKE TIL DETTE VINDUET og lim inn nøkkelen: "
-    "høyreklikk eller {}, og trykk Enter."
+    "høyreklikk eller {}, og trykk Enter. " + PAUSELINJA
 )
 # Svaret 14.12 kl. 02:05 (spørsmål 11): Cmd+V på Mac.
 BOKSEN = {PS1: _BOKSEN.format("Ctrl+V"), SH: _BOKSEN.format("Cmd+V")}
@@ -105,10 +109,14 @@ SPOERSMAALET = {
     PS1: ["$sikker = Read-Host 'Lim inn nøkkelen her og trykk Enter' -AsSecureString"],
     SH: ["printf '%s' \"Lim inn nøkkelen her og trykk Enter: \"", "les_noekkel"],
 }
+# Svaret kl. 18:35: pausen på 15 sekunder før nettleseren åpner eodhd.com,
+# bare når nettleseren faktisk åpnes, så testene og CI ikke venter.
 AAPNE = {
-    PS1: "if ($env:OSE_START_UTEN_NETTLESER -ne '1') { Start-Process 'https://eodhd.com/cp/dashboard' }",
-    SH: 'aapne "https://eodhd.com/cp/dashboard"',
+    PS1: "if ($env:OSE_START_UTEN_NETTLESER -ne '1') { Start-Sleep -Seconds $PauseFoerEodhd; "
+    "Start-Process 'https://eodhd.com/cp/dashboard' }",
+    SH: 'aapne_etter_pause "https://eodhd.com/cp/dashboard"',
 }
+PAUSEN = {PS1: "$PauseFoerEodhd = 15", SH: "PAUSE_FOER_EODHD=15"}
 
 
 # T2 (gruppens svar 14.12, «Sjekk med /api/user»): nøkkelen sjekkes med
@@ -237,7 +245,9 @@ class TestNoekkelen:
         boksen ikke sto mellom to streker, på Windows eller Mac."""
         tekster, kode, _ = self._boksen(sti)
         assert " ".join(tekster) == BOKSEN[sti]
-        assert len(tekster) == 4 and tekster[1].startswith("1. ") and tekster[3].startswith("3. ")
+        assert len(tekster) == 4 and tekster[0].startswith("1. ") and tekster[2].startswith("3. ")
+        # Svaret kl. 18:35: linja om pausen står sist, etter forklaringen.
+        assert tekster[3] == PAUSELINJA
         strek = {PS1: "$strek = '=' * 72", SH: 'strek="' + "=" * 72 + '"'}[sti]
         assert kode.count(strek) == 1
 
@@ -252,6 +262,20 @@ class TestNoekkelen:
         ventet = [AAPNE[sti], LOEKKA[sti], *SPOERSMAALET[sti]]
         assert kode[b + 1 : b + 1 + len(ventet)] == ventet
         assert "eodhd.com/register" not in "\n".join(kode)
+
+    @pytest.mark.parametrize("sti", [PS1, SH])
+    def test_pausen_er_15_sekunder_og_bare_med_nettleseren(self, sti):
+        """Svaret kl. 18:35 (funnet i installasjonstesten 14.12): ville feilet
+        hvis nettleseren åpnet eodhd.com med en gang, pausen ikke var 15
+        sekunder, eller skriptet ventet også uten nettleser (testene og CI)."""
+        kode = _kode(sti)
+        tekst = "\n".join(kode)
+        assert kode.count(PAUSEN[sti]) == 1
+        assert "Nettleseren åpner nå eodhd.com." not in tekst
+        if sti == SH:
+            funksjonen = tekst[tekst.index("aapne_etter_pause() {") :].split("\n}\n", 1)[0]
+            assert '[ "$UTEN_NETTLESER" != "1" ]' in funksjonen
+            assert funksjonen.index('sleep "$PAUSE_FOER_EODHD"') < funksjonen.index('aapne "$1"')
 
     @pytest.mark.parametrize("sti", [PS1, SH])
     def test_de_gamle_linjene_er_borte(self, sti):
@@ -760,7 +784,7 @@ class TestKIKoden:
         assert "Tilby-KI" not in tekst
         demo_gren = tekst.index("Kjoer-Steg 'Lager demodataene'")
         ekte_gren = tekst.index("Remove-Item Env:OSE_DEMO")
-        boksen = tekst.index("Write-Host 'Nettleseren åpner nå eodhd.com.'")
+        boksen = tekst.index("Write-Host '1. Lag en gratis konto, eller logg inn.'")
         assert demo_gren < ekte_gren < tekst.index("ki-modell.ps1") < tekst.index(forbered) < boksen
         assert boksen < tekst.index(TAKK_LINJA[PS1]) < tekst.index(kall)
         assert tekst.index(kall) < tekst.index("uv run python src/fetch_prices.py")

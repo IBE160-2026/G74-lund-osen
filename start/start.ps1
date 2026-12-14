@@ -370,15 +370,19 @@ if ($Versjon -eq 'demo') {
         # Den erstatter linjene fra svarene kl. 00:12 og 01:08. EODHD sender fra
         # dashbordet til innlogging når man ikke er logget inn (sjekket 14.12), så
         # dashbordet åpnes direkte.
+        # Gruppens svar 14.12 kl. 18:35 (installasjonstesten, rådet anbefalte det):
+        # forklaringen står først, så linja om pausen, og nettleseren åpnes
+        # etter 15 sekunder, så vinduet kan leses før eodhd.com kommer foran.
+        $PauseFoerEodhd = 15
         $strek = '=' * 72
         Write-Host ''
         Write-Host $strek -ForegroundColor Yellow
-        Write-Host 'Nettleseren åpner nå eodhd.com.' -ForegroundColor Yellow
         Write-Host '1. Lag en gratis konto, eller logg inn.' -ForegroundColor Yellow
         Write-Host '2. Kopier «API token» med kopiknappen på https://eodhd.com/cp/dashboard.' -ForegroundColor Yellow
         Write-Host '3. KOM TILBAKE TIL DETTE VINDUET og lim inn nøkkelen: høyreklikk eller Ctrl+V, og trykk Enter.' -ForegroundColor Yellow
+        Write-Host 'Nettleseren åpner eodhd.com om 15 sekunder.' -ForegroundColor Yellow
         Write-Host $strek -ForegroundColor Yellow
-        if ($env:OSE_START_UTEN_NETTLESER -ne '1') { Start-Process 'https://eodhd.com/cp/dashboard' }
+        if ($env:OSE_START_UTEN_NETTLESER -ne '1') { Start-Sleep -Seconds $PauseFoerEodhd; Start-Process 'https://eodhd.com/cp/dashboard' }
         # T2 i gjennomgangen 14.12 (gruppens svar 14.12): avviser EODHD
         # nøkkelen med 401 eller 403, spør vinduet igjen uten å lagre. Kan den
         # ikke sjekkes, lagres den som før, og vinduet sier det kort, så ingen
