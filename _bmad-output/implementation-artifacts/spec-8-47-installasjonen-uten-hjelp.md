@@ -2,7 +2,7 @@
 title: 'Story 8.47: Installasjonen uten hjelp'
 type: 'feature'
 created: '2026-12-13'
-updated: '2026-12-14T06:45'
+updated: '2026-12-14T06:50'
 status: 'in-progress'
 route: 'dispatch'
 baseline_commit: '9edb24a9'
@@ -434,10 +434,10 @@ spørre om tillatelse. Trykk Ja for å fortsette.» (den siste vises ikke, se
 | `start.ps1` og `start.sh`, uv | «uv er ikke installert. Den offisielle installasjonen fra astral.sh legger den i brukermappa di.» og spørsmålet «Installere uv nå? Skriv j og trykk Enter for ja» | «uv er ikke installert, så den installeres nå med den offisielle installasjonen fra astral.sh, i brukermappa di.» |
 | samme, et nei | «uv er ikke installert, og appen kan ikke starte uten. Dobbeltklikk på nytt, og skriv j og trykk Enter når vinduet spør om uv.» | tatt bort |
 | samme, bare testene | – | «uv er ikke installert, og OSE_START_UTEN_INSTALLASJON=1 lar ikke vinduet installere den.» |
-| `start.ps1`, nøkkelen | «Første gang trenger den ekte versjonen en nøkkel fra EODHD.» og tre linjer: «1. Lag en gratis konto (siden åpnes nå). Har du en konto hos EODHD fra før, logger du inn.», «2. Kopier «API token» under «Dashboard», med kopiknappen til høyre.», «3. Lim den inn her med høyreklikk eller Ctrl+V, og trykk Enter. Den vises som stjerner.» | «Lim inn API-nøkkelen fra EODHD her med høyreklikk eller Ctrl+V, og trykk Enter. Den vises som stjerner. Har du ingen ennå, lager du en gratis konto på siden som åpnes nå.» |
-| `start.ps1` og `start.sh`, nøkkelen, linja etter (svaret kl. 01:08, ordrett fra gruppen) | – | «Du finner nøkkelen under «API token» når du er logget inn på eodhd.com.» |
-| `start.sh`, nøkkelen | som over, med «3. Lim den inn her med Cmd+V, og trykk Enter. Den vises ikke mens du limer inn, men den kommer med.» | «Lim inn API-nøkkelen fra EODHD her med Cmd+V, og trykk Enter. Den vises ikke, men den kommer med. Har du ingen ennå, lager du en gratis konto på siden som åpnes nå.» |
-| `start.ps1` og `start.sh`, appen starter | «Starter appen på http://127.0.0.1:8000.» | «Starter appen.» |
+| `start.ps1`, nøkkelen | «Første gang trenger den ekte versjonen en nøkkel fra EODHD.» og tre linjer: «1. Lag en gratis konto (siden åpnes nå). Har du en konto hos EODHD fra før, logger du inn.», «2. Kopier «API token» under «Dashboard», med kopiknappen til høyre.», «3. Lim den inn her med høyreklikk eller Ctrl+V, og trykk Enter. Den vises som stjerner.» | «Lim inn API-nøkkelen fra EODHD her med høyreklikk eller Ctrl+V, og trykk Enter. Den vises som stjerner. Har du ingen ennå, lager du en gratis konto på siden som åpnes nå.» *Erstattet av boksen fra tillegget kl. 01:44, se under.* |
+| `start.ps1` og `start.sh`, nøkkelen, linja etter (svaret kl. 01:08, ordrett fra gruppen) | – | «Du finner nøkkelen under «API token» når du er logget inn på eodhd.com.» *Erstattet av boksen fra tillegget kl. 01:44, se under.* |
+| `start.sh`, nøkkelen | som over, med «3. Lim den inn her med Cmd+V, og trykk Enter. Den vises ikke mens du limer inn, men den kommer med.» | «Lim inn API-nøkkelen fra EODHD her med Cmd+V, og trykk Enter. Den vises ikke, men den kommer med. Har du ingen ennå, lager du en gratis konto på siden som åpnes nå.» *Erstattet av boksen fra tillegget kl. 01:44 og svaret kl. 02:05 (Cmd+V), se under.* |
+| `start.ps1` og `start.sh`, appen starter | «Starter appen på http://127.0.0.1:8000.» | «Starter appen.» *Erstattet av «Åpner OSE Signal …» fra svaret kl. 01:47, se under.* |
 | samme, appen svarer | «Appen kjører på http://127.0.0.1:8000.» | «Appen kjører.» |
 | samme, appen svarer ikke | «appen svarte ikke på 127.0.0.1:8000 etter 2 minutter. …» | «appen svarte ikke etter 2 minutter. …» (resten som før) |
 | `start.ps1`, porten | «… på http://127.0.0.1:8000 …» i de tre linjene om porten | etter svaret kl. 01:08 uten adressen: «et annet program svarer allerede på porten, og det er ikke OSE Signal fra denne mappa. …» (resten som før), «Den andre versjonen av OSE Signal kjører allerede (prosess ‹n›). Den stoppes rett før denne starter appen, så den kjører videre hvis skriptet stopper før det.» og «porten ble ikke ledig etter 30 sekunder. Lukk vinduet der den andre versjonen kjører, og dobbeltklikk på nytt.» |
@@ -678,6 +678,9 @@ eodhd.com.»), fordi boksen sier det samme og mer. Bygget på Windows og Mac:
    **ANSLAG**, ikke brukt i koden. Valget er det første i instruksjonen.
 6. **Fremdriften** etterpå er som før: «Henter Ollama … ‹n› %», «Henter Gemma
    … ‹n› %», «Henter kurser. …», «Starter appen.» og «Appen kjører.».
+   *Erstattet av svaret kl. 01:47: «Henter kurser. …» og «Starter appen.» er
+   nå «Henter kursene, regner signalet og lager KI-tekst … ferdig» og «Åpner
+   OSE Signal …», se under.*
 7. **README-en** (lenken til dashbordet i steg 1 og bildet av vinduet i
    steg 5) gjøres i README-storyen, ikke i 8.47. På grenen er steg 1 i «Kom i
    gang» «**Last ned koden** med den direkte lenken» og steg 5 «**Lukk
@@ -1021,6 +1024,11 @@ Fra `git diff 6bfa9e85 eb1136d1`. README-en sier ikke hvor mye plass
 Ollama og Gemma tar, fordi tallet skal måles mandag (svaret kl. 00:28);
 `docs/installasjon.md` sier hva grensen bygger på, og at tallene er
 Ollamas egne. Flettes ikke 8.47, står ingenting av dette på main.
+*Etter-tekstene her er fra `eb1136d1`. Svarene kl. 01:08, 01:22, 01:44,
+01:47 og 02:05 har endret `docs/installasjon.md` og `docs/hjelp.md` siden.
+Endringene er nevnt under hvert svar i «Det som ble gjort» over, og
+teksten slik den er nå, står i filene på grenen (gjennomgangen 14.12,
+AKF8).*
 
 #### `README.md`
 
