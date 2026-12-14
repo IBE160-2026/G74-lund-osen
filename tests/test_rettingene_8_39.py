@@ -447,7 +447,9 @@ class TestLaveSteg15:
             "svg.graf .signaldag.positiv",
             "svg.graf .signaldag.negativ",
             "svg.graf .signaldag.blandet",
-            None,
+            # Gjennomgangen 13.12 (BL12, lav, bygget som foreslått): raden
+            # «3 av 3: alle tre slo ut» har også krever.
+            "svg.graf .signaldag.alle",
             "svg.graf .signaldag.ettertid",
             "svg.graf line.justeringsdag",
         ]
