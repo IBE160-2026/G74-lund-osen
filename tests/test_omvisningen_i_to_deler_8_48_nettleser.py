@@ -189,9 +189,13 @@ def test_knappene_paa_samme_sted_i_begge_delene(klient, tmp_path, bredde, hoeyde
     nede = [s for nr, s in alle if nr not in OEVERST]
     assert len({tuple(s["tilbake"][0]) for s in nede}) == 1, {tuple(s["tilbake"][0]) for s in nede}
     assert len({tuple(s["neste"][0]) for s in nede}) == 1, {tuple(s["neste"][0]) for s in nede}
-    # Avslutt har sin egen plass: venstre kant og høyden er de samme, selv om
-    # navnet er «Lukk», «Utforsk selv» eller «Ferdig».
-    assert len({(s["avslutt"][0][0], s["avslutt"][0][2]) for s in nede}) == 1, [s["avslutt"] for s in nede]
+    # Avslutt har sin egen plass: høyre kant og høyden er de samme, selv om
+    # navnet er «Lukk», «Utforsk selv» eller «Ferdig». Gruppens svar 14.12
+    # kl. 10:50 (spørsmål 11): til høyre, rett foran «Tilbake», som AK43 c i
+    # 8.44 (svaret 12.12 kl. 16:30). Ville feilet med knappen til venstre.
+    assert len({(s["avslutt"][0][0], s["avslutt"][0][3]) for s in nede}) == 1, [s["avslutt"] for s in nede]
+    for s in nede:
+        assert 0 < s["tilbake"][0][2] - s["avslutt"][0][3] <= 12, ("avslutt står ikke rett foran «Tilbake»", s)
 
 
 # Gjennomgangen av 8.48 (M2, valg b): ikke et lag over siden, men lyttere i

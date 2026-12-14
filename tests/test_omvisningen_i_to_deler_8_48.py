@@ -359,3 +359,27 @@ class TestSkriptetMedNode:
         uten = '{"nr":13,"side":"aksje","adresse":"","fra":""}'
         assert self._kjoer(f"o.adresse({uten}, '/aksje/BRFE')") == "/aksje/BRFE"
         assert self._kjoer(f"o.adresse({s}, null)") is None
+
+
+# --- Gruppens svar 14.12 kl. 10:50 ----------------------------------------------
+
+
+class TestAvsluttTilHoeyre:
+    """Spørsmål 11 (M5): knappen som avslutter, står til høyre, som AK43 c i
+    8.44 (svaret 12.12 kl. 16:30). Plassen i nettleseren prøves i
+    test_knappene_paa_samme_sted_i_begge_delene."""
+
+    def test_hjelpen_sier_til_hoeyre(self):
+        """Ville feilet med «til venstre» i docs/hjelp.md."""
+        hjelpen = (ROT / "docs" / "hjelp.md").read_text(encoding="utf-8")
+        assert (
+            "Knappen som avslutter, har sin egen plass til høyre, rett foran «Tilbake»: «Lukk», «Utforsk selv» "
+            "etter del 1 og «Ferdig» i det siste steget, der «Neste» ikke kan trykkes." in hjelpen
+        )
+        assert "egen plass til venstre" not in hjelpen
+
+    def test_stilarket_skyver_ikke_avslutt_til_venstre(self):
+        """Ville feilet med margin-right: auto på .omvisning-lukk, som la
+        knappen til venstre i boksen."""
+        stil = (ROT / "src" / "static" / "stil.css").read_text(encoding="utf-8")
+        assert not re.search(r"\.omvisning-lukk\s*\{[^}]*margin-right:\s*auto", stil)
