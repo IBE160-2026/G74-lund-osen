@@ -17,7 +17,7 @@ Etter «Pakk ut alle» på Windows ligger en `G74-lund-osen-main` inne i en anne
 
 ### Nettleseren åpnes ikke.
 
-Vinduet åpner appen i nettleseren når den svarer, første gang etter noen minutter. Før det lager det snarveien på skrivebordet i Windows, uten å spørre. Etterpå står «Trykk her for å åpne OSE Signal» i vinduet, og den åpner appen igjen. I det gamle konsollvinduet i Windows, der teksten ikke kan trykkes på, står i stedet «OSE Signal åpnes i nettleseren. Åpnet den seg ikke, skriv ose-signal.localhost:8000 i adresselinja.» 127.0.0.1:8000 virker også, og den adressen bruker Mac.
+Vinduet åpner appen i nettleseren når den svarer, første gang etter noen minutter. Før det lager det snarveien på skrivebordet i Windows, uten å spørre. Etterpå står «Trykk her for å åpne OSE Signal» i vinduet, og den åpner appen igjen. I det gamle konsollvinduet i Windows, der teksten ikke kan trykkes på, står i stedet «OSE Signal åpnes i nettleseren. Åpnet den seg ikke, skriv ose-signal.localhost:8000 i adresselinja.» 127.0.0.1:8000 virker også, og den adressen bruker Mac. Der står «Appen kjører på http://127.0.0.1:8000.» i vinduet.
 
 ### Vinduet lukkes med en gang.
 

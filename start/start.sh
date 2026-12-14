@@ -319,7 +319,10 @@ done
 [ "$klar" = 1 ] || stopp "appen svarte ikke etter 2 minutter. Lukk vinduet og dobbeltklikk på nytt. Loggfila: $LOGG_WEB"
 
 echo
-echo "Appen kjører."
+# T7 i gjennomgangen 14.12 (gruppens svar 14.12, «Linja tilbake på Mac»):
+# adressen står som før 8.47, fordi Terminal kanskje ikke kan trykke på
+# lenken under, og http://127.0.0.1:8000 virker alltid på Mac.
+echo "Appen kjører på $ADRESSE."
 echo "Lukk dette vinduet, eller trykk Ctrl+C, for å stoppe den."
 aapne "$ADRESSE"
 # Story 8.47 (gruppens tekst 14.12 kl. 00:12): lenken uten adressen, som en
