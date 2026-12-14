@@ -539,6 +539,31 @@ class TestMappaFoerKallet:
         assert "0 kall brukt" in ut and "1 kall" not in ut
 
 
+class TestBasenEnVersjonBak:
+    @pytest.mark.parametrize("med_fil", [False, True])
+    def test_lista_venter_til_basen_er_migrert(self, tmp_path, med_fil):
+        """Gjennomgangen av 8.46, T12 (ECH3): ville feilet hvis lista ble
+        hentet eller lest inn, så basen ble migrert fra finally i kjoer, når
+        basen ikke står på siste versjon, for eksempel når tidskontrollen sa
+        nei før hentingen rørte basen. Som signalet i ettertid (bare_migrert)
+        venter lista til hentingen eller webserveren har migrert basen. Med en
+        lagret liste ville den blitt lest inn uten kall, ellers hentet."""
+        from test_fetch_prices import NOEKKEL, OEYEBLIKK_22_09, SISTE, base_paa_versjon, nok_kvote, sha
+
+        base = tmp_path / "data" / "db" / "ose.db"
+        base_paa_versjon(tmp_path, base, SISTE - 1)
+        foer = sha(base)
+        mapper = boerslista.mappene(tmp_path / "data")
+        if med_fil:
+            _fil(mapper[1], "2026-09-20")
+        liste, linjer = FalskListe(), []
+        fp.hent_boerslista_om_den_mangler(
+            base, mapper, NOEKKEL, liste, nok_kvote, lambda: OEYEBLIKK_22_09, linjer.append
+        )
+        assert liste.kall == [] and linjer == []
+        assert sha(base) == foer and not mapper[0].exists()
+
+
 class TestHentBoerslista:
     """Nettfunksjonen, med requests.get byttet ut (AD-8)."""
 
