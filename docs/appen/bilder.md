@@ -2,7 +2,7 @@
 title: "Bilder av appen (demoen)"
 status: aktiv
 created: 2026-12-04
-updated: 2026-12-14T15:04
+updated: 2026-12-14T15:17
 ---
 
 # Bilder av appen (demoen)
@@ -61,7 +61,7 @@ Bildene sto i README-en til 04.12.2026, i en knapp med samme navn. De er flyttet
 
 *Lagt til 2026-12-14 (gruppens svar kl. 15:00):* Bildene fra den ekte versjonen viser ingen kurser eller andre tall, fordi vilkårene hos EODHD ikke lar oss dele dataene.
 
-[[BILDER AV DEN EKTE VERSJONEN: «Følg en aksje», Innstillinger, Min liste, «Din egen liste», notatpanelet, hjelpen og installasjonsvinduet, uten tall fra EODHD, når gruppen har tatt dem eller sagt at den ekte versjonen kan startes for det. Vinduet sjekker hvert bilde før det legges inn.]]
+[[BILDER AV DEN EKTE VERSJONEN: Innstillinger, «Din egen liste», «Følg en aksje», Min liste, notatpanelet og hjelpen bak «?», tatt av vinduet i bilderunden før 21:30 (gruppens svar kl. 15:20), uten tall fra EODHD. Rekker det ikke: «Bildene fra den ekte versjonen kommer senere.»]]
 
 ## Smal skjerm, 390 px
 
