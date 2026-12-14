@@ -957,13 +957,18 @@ class TestReadme:
                 # Story 9.35 (instruksjonen kl. 01:21): bildene ved 390 px står i delen «Smal
                 # skjerm, 390 px» på bildesiden, med stien fra docs/appen/.
                 *(sti.removeprefix("docs/appen/") for sti in BILDENE_PAA_MOBIL),
+                # Bilderunden 14.12: delen «Den ekte versjonen», med stien fra docs/appen/.
+                *(sti.removeprefix("docs/appen/") for sti in BILDENE_AV_DEN_EKTE),
                 TOPPBILDET,
             ]
         )
         for alt, sti in andre:
             assert alt.strip(), sti
-            # Story 9.35: stiene i delen «Smal skjerm, 390 px» er fra docs/appen/.
-            assert (ROT / sti).is_file() or (sti.startswith("mobil/") and (BILDESIDEN.parent / sti).is_file()), sti
+            # Story 9.35: stiene i delen «Smal skjerm, 390 px» er fra docs/appen/, og
+            # bilderunden 14.12: stiene i delen «Den ekte versjonen» også.
+            assert (ROT / sti).is_file() or (
+                sti.startswith(("mobil/", "ekte/")) and (BILDESIDEN.parent / sti).is_file()
+            ), sti
         # Story 3.5i: de tre skjermbildene staar med stegene i
         # docs/installasjon.md, med stien fra docs/, og ingen andre bilder.
         installasjonen = _installasjonen()
@@ -1013,7 +1018,15 @@ class TestReadme:
         # Story 3.3k (spørsmål 6): alle bildene, i rekkefølgen fra README-en, og bildene
         # ved 390 px under docs/appen/mobil/. Ville feilet hvis et bilde manglet, som
         # folg-en-aksje-demo.png før, eller sto med den gamle stien.
-        rekkefoelgen = [TOPPEN_AV_OVERSIKTEN, *BILDENE_I_KNAPPEN, MOBILMAPPA, *BILDENE_PAA_MOBIL]
+        # Bilderunden 14.12: og mappa med bildene av den ekte versjonen til slutt.
+        rekkefoelgen = [
+            TOPPEN_AV_OVERSIKTEN,
+            *BILDENE_I_KNAPPEN,
+            MOBILMAPPA,
+            *BILDENE_PAA_MOBIL,
+            EKTEMAPPA,
+            *BILDENE_AV_DEN_EKTE,
+        ]
         lenker = re.findall(r"\[`[^`]+`\]\(([^)]+)\)", punkt)
         # Story 9.31 (gruppens svar 03.12 kl. 21:57 og 21:59): og lenken til bildesiden, som har rekkefølgen.
         assert lenker == ["docs/appen/", "docs/appen/bilder.md", *rekkefoelgen], lenker
@@ -2476,6 +2489,20 @@ BILDENE_I_KNAPPEN = (
 # Story 3.3k: bildene ved 390 px i docs/appen/mobil/, i en egen knapp etter den første, i
 # samme rekkefølge, med setningen om mobil først (spørsmål 2 og 3).
 MOBILMAPPA = "docs/appen/mobil/"
+# Bilderunden 14.12 (gruppens svar kl. 15:00 og 19:59): bildene av den ekte versjonen,
+# uten tall fra EODHD (regel 16), tatt av gruppen, i rekkefølgen på bildesiden.
+EKTEMAPPA = "docs/appen/ekte/"
+BILDENE_AV_DEN_EKTE = tuple(
+    EKTEMAPPA + navn
+    for navn in (
+        "innstillinger.png",
+        "din-egen-liste-topp.png",
+        "folg-en-aksje.png",
+        "mine-notater-topp.png",
+        "notatpanelet.png",
+        "hjelp.png",
+    )
+)
 MOBILKNAPPEN = "Bilder av appen på mobil (demoen)"
 # Story 9.19 (gruppens svar 17.11 kl. 18:26): knappen med bildene ved 390 px er tatt
 # bort, og én linje rett etter knappen med bildene lenker til mappa, med gruppens ord
@@ -3191,9 +3218,15 @@ class TestBildeneAvAppen:
         # Story 9.31 (gruppens svar 03.12 kl. 21:57 og 21:59): siden med bildene, bilder.md, ligger i mappa.
         # Ville feilet med en annen tekstfil der, eller uten siden.
         assert BILDESIDEN.is_file()
-        filer = [p for p in mappe.rglob("*") if p.name not in SYSTEMFILER and p not in (mobil, BILDESIDEN)]
-        assert mobil.is_dir()
-        assert all(p.is_file() and p.parent in (mappe, mobil) for p in filer), filer
+        # Bilderunden 14.12 (gruppens svar kl. 15:00 og 19:59): og undermappa ekte/ med
+        # bildene av den ekte versjonen, uten tall fra EODHD.
+        ekte = ROT / EKTEMAPPA
+        filer = [p for p in mappe.rglob("*") if p.name not in SYSTEMFILER and p not in (mobil, ekte, BILDESIDEN)]
+        assert mobil.is_dir() and ekte.is_dir()
+        assert all(p.is_file() and p.parent in (mappe, mobil, ekte) for p in filer), filer
+        i_ekte = sorted(p.relative_to(ROT).as_posix() for p in filer if p.parent == ekte)
+        assert i_ekte == sorted(BILDENE_AV_DEN_EKTE), i_ekte
+        filer = [p for p in filer if p.parent != ekte]
         assert all(p.suffix.lower() in (BILDEFILER | VIDEOFILER) - {".svg"} for p in filer), filer
         bildene = sorted(p.relative_to(ROT).as_posix() for p in filer if p.suffix.lower() in BILDEFILER)
         # Story 9.35 (gruppens svar 14.12 kl. 12:55, `b487e8b1`): og toppen av aksjesiden.
@@ -4659,7 +4692,8 @@ class TestReadmeForNybegynnere:
         # Story 9.21 (gruppens svar 17.11 kl. 22:18): 54, med de to nye bildene.
         # Story 9.26: 56, med docs/skjermene/ og docs/skjermene.md.
         # Story 9.31 (gruppens svar 03.12 kl. 21:57 og 21:59): 57, med bildesiden docs/appen/bilder.md.
-        assert len(re.findall(r"\]\(", del_)) == len(lenker) == 57, lenker
+        # Bilderunden 14.12: 64, med docs/appen/ekte/ og de seks bildene av den ekte versjonen.
+        assert len(re.findall(r"\]\(", del_)) == len(lenker) == 64, lenker
         sporet = _git_sporet()
         for tekst, maal in lenker:
             # Maalet er stien i teksten, relativ og uten «..» (BH4, ECH3).
@@ -4670,6 +4704,9 @@ class TestReadmeForNybegynnere:
             filnavn[AKSJESIDEBILDET.rsplit("/", 1)[1]] = AKSJESIDEBILDET
             # Gruppens svar 05.11 kl. 12:14 og 12:20: de nye bildene etter docs/appen/.
             for bildet in DE_NYE_BILDENE:
+                filnavn[bildet.rsplit("/", 1)[1]] = bildet
+            # Bilderunden 14.12: bildene av den ekte versjonen etter docs/appen/ekte/.
+            for bildet in BILDENE_AV_DEN_EKTE:
                 filnavn[bildet.rsplit("/", 1)[1]] = bildet
             # Story 3.4: filene etter docs/bilder/investorsider/.
             for navn in ("LESMEG.md", "bobler.json"):
@@ -5179,7 +5216,8 @@ AVTRYKK_I_PILENE = {
     # Story 9.35 (mockupen 02:00 og samlet1 01:23): punktene i «Mappestruktur» etter malen, med
     # plassholderne for 8.48 og bildehistorikken i punktet for docs/appen/. Settes på nytt når de
     # fylles. Var 20112b40....
-    "Mappestruktur": "38a963d5c6726325c5fd610eed94345c28b9ee1595ba34f7b4781bc6d5c460b7",
+    # Bilderunden 14.12: punktet for docs/appen/ nevner den ekte versjonen og docs/appen/ekte/. Var 38a963d5....
+    "Mappestruktur": "e92ea76c4ce8b4d6ede227fb368a93cef0d074dfb0b125f4c33c972ffcd8f1ce",
 }
 
 # Story 3.5g (gruppens svar 26.10 kl. 23:00): sha256 av innholdet i de nye

@@ -61,7 +61,31 @@ Bildene sto i README-en til 04.12.2026, i en knapp med samme navn. De er flyttet
 
 *Lagt til 2026-12-14 (gruppens svar kl. 15:00):* Bildene fra den ekte versjonen viser ingen kurser eller andre tall, fordi vilkårene hos EODHD ikke lar oss dele dataene.
 
-[[BILDER AV DEN EKTE VERSJONEN: Innstillinger, «Din egen liste», «Følg en aksje», Min liste, notatpanelet og hjelpen bak «?», tatt av vinduet i bilderunden før 21:30 (gruppens svar kl. 15:20), uten tall fra EODHD. Rekker det ikke: «Bildene fra den ekte versjonen kommer senere.»]]
+*Lagt til 2026-12-14 (gruppens svar kl. 19:59, bildene tatt av gruppen):* bildene ligger i `ekte/` og viser navn og koder på selskapene, men ingen tall fra EODHD (regel 16). Antallene på knappene er aksjer vi har talt selv.
+
+![Innstillinger i den ekte versjonen – bryterne «Vis hjelp», «Vis KI-tekst» og «Vis notater», alle på](ekte/innstillinger.png)
+
+Innstillinger: hjelpen, KI-teksten og notatene slås av og på her, og valget huskes på maskinen.
+
+![Toppen av «Din egen liste» – nøkkelstatusen, «Følg flere aksjer» med «+ Følg en aksje» og de ferdige listene per bransje](ekte/din-egen-liste-topp.png)
+
+«Din egen liste»: nøkkelstatusen øverst, hvor mange plasser som er ledige, og de ferdige listene.
+
+![«Følg en aksje» – søket, bransjene, «Målt omsetning» med tre nivåer og sorteringen](ekte/folg-en-aksje.png)
+
+«Følg en aksje»: søk på ticker eller navn, og velg bransje, omsetning og sortering.
+
+![Toppen av «Mine notater» – teksten om kortene, linjene og signalet nå](ekte/mine-notater-topp.png)
+
+«Mine notater»: ett kort per aksje, med det du skrev sist øverst.
+
+![Notatpanelet – aksjen valgt, feltet for notatet og knappene «Lagre notatet» og «Lagre og følg med»](ekte/notatpanelet.png)
+
+Notatpanelet ved siden av sidene, med «Flytt til venstre» og «Lukk».
+
+![Hjelpen bak «?» ved «Oppdatert» – når kursene sist ble hentet, neste henting og «Ingen kurser ennå»](ekte/hjelp.png)
+
+Hjelpen bak «?»: faste forklaringer, skrevet av oss uten KI.
 
 ## Smal skjerm, 390 px
 
