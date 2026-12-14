@@ -294,14 +294,22 @@ def _grense_mnok() -> str:
     return valg.hel_mnok(valg.GRENSE_MNOK)
 
 
-def hjelpetekster(p: Parametre = STANDARD, *, med_boerslista: bool = True) -> dict[str, Hjelpetekst]:
+def hjelpetekster(
+    p: Parametre = STANDARD, *, med_boerslista: bool = True, boerslista_tom: bool = True
+) -> dict[str, Hjelpetekst]:
     """Alle hjelpetekstene, med tallene fra p. Teksten om maalingen bruker
     MAALTE_GRENSER, fordi den sier hva som ble maalt.
 
     Gjennomgangen av 8.46, T10 (BL8): uten med_boerslista, som app._hjelp
     gir i demoen, regnes ikke datoen for lista over Oslo Boers (glob i
     data/), og teksten «boerslista» er ikke med. Den staar bare i den ekte
-    versjonen (folg.html), og ber en side i demoen om den, feiler siden."""
+    versjonen (folg.html), og ber en side i demoen om den, feiler siden.
+
+    Gjennomgangen av 8.46, T5 (gruppens svar 14.12 kl. 10:50): uten en lagret
+    liste står teksten om at lista ikke er hentet, bare når boerslista_tom,
+    som app._hjelp gir fra tabellen boersliste, slik sidene gjør. Har
+    tabellen rader uten en lagret fil, står bare setningen om nye aksjer,
+    uten dato."""
     sone = _vis(p.noytralsone * 100, "grense")
     # Gruppens svar 04.11 kl. 09:58. Her, fordi boersometer.py importerer
     # denne modulen.
@@ -310,7 +318,7 @@ def hjelpetekster(p: Parametre = STANDARD, *, med_boerslista: bool = True) -> di
     soeylegrense = _vis(GRENSE_STERK, "grense")
     # Story 8.38 (AK51): her, fordi omsetning.py importerer hentingen.
     # Svaret på S1 (BL1): ikke fra omsetning.py, som importerer hentingen.
-    from boerslista import IKKE_HENTET, boerslista_dato
+    from boerslista import IKKE_HENTET, NYE_AKSJER, boerslista_dato
 
     # Story 8.46: None når ingen liste er lagret.
     boersdato = boerslista_dato() if med_boerslista else None
@@ -1016,9 +1024,9 @@ def hjelpetekster(p: Parametre = STANDARD, *, med_boerslista: bool = True) -> di
         "boerslista": Hjelpetekst(
             "",
             (
-                f"Lista over Oslo Børs er fra {boersdato:%d.%m.%Y}. Nye aksjer kommer med når lista leses på nytt."
+                f"Lista over Oslo Børs er fra {boersdato:%d.%m.%Y}. {NYE_AKSJER}"
                 if boersdato is not None
-                else IKKE_HENTET
+                else (IKKE_HENTET if boerslista_tom else NYE_AKSJER)
             ),
             (("src/boerslista.py", "def listefil("), ("src/fetch_prices.py", "boerslista.listefil(")),
         ),

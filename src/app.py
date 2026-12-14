@@ -818,7 +818,15 @@ def _hjelp():
     return {
         # Gjennomgangen av 8.46, T10 (BL8): datoen for lista over Oslo Børs
         # regnes bare i den ekte versjonen, der den står bak «?» (folg.html).
-        "hjelp": Hjelp(hjelpetekster(STANDARD, med_boerslista=not g.get("eksempeltall", False))),
+        # Gjennomgangen av 8.46, T5: teksten om at lista ikke er hentet, bare
+        # når tabellen boersliste også er tom, som på sidene.
+        "hjelp": Hjelp(
+            hjelpetekster(
+                STANDARD,
+                med_boerslista=not g.get("eksempeltall", False),
+                boerslista_tom=not g.get("eksempeltall", False) and valg.boerslista_er_tom(g.get("tilkobling")),
+            )
+        ),
         # Story 8.37c: navnet på boksen på oversikten, likt i malen og i
         # omvisningen (gruppens svar 08.12 kl. 16:55).
         "slik_leser": SLIK_LESER,

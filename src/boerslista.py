@@ -28,6 +28,11 @@ import valg
 # 21:32. Står på «Følg en aksje», i steg 3 og i hjelpen uten en lagret liste.
 IKKE_HENTET = "Lista over aksjene på Oslo Børs er ikke hentet ennå. Den hentes ved neste henting og bruker 1 kall."
 
+# Story 8.38 (AK51): den andre setningen i hjelpen bak «?» med datoen.
+# Gjennomgangen av 8.46, T5 (gruppens svar 14.12 kl. 10:50): alene når
+# tabellen boersliste har rader, men ingen liste er lagret.
+NYE_AKSJER = "Nye aksjer kommer med når lista leses på nytt."
+
 # Story 8.46: navnet på fila, med datoen i Oslo da lista ble hentet.
 PREFIKS = "symbolliste-OL-"
 _NAVNET = re.compile(r"symbolliste-OL-(\d{4})-(\d{2})-(\d{2})\.json")
