@@ -2,7 +2,7 @@
 title: 'Story 8.47: Installasjonen uten hjelp'
 type: 'feature'
 created: '2026-12-13'
-updated: '2026-12-14T02:09'
+updated: '2026-12-14T06:45'
 status: 'in-progress'
 route: 'dispatch'
 baseline_commit: '9edb24a9'
@@ -709,6 +709,32 @@ Rådet anbefalte alle. Ordrett i dagsfila 14.12.
   navngitt unntak for akkurat denne linja, og er ellers like streng.
 - **Linja om «API token»** står på både Windows og Mac, som bygget.
 
+### Gjennomgangen 14.12 (head `2f8f7735`)
+
+Fire roller etter hverandre, bare lesing: BL (diffen), ECH (kanttilfeller),
+TH (testene) og AKF (kravene og sjekklista). Funnene står med nummeret fra
+triagen (T1–T11) og kilden.
+
+**Nye punkter på sjekklista**, ordrett (T1, T2, T6, T11, SJ5–SJ7):
+
+- «F8. Logg av prøvebrukeren (ikke Bytt bruker) før kl. 22, og sjekk i
+  Oppgavebehandling at ingen ollama.exe kjører.» (T1, høy)
+- «L7. Lim inn en feil nøkkel med vilje, og skriv ned hva vinduet og appen
+  viser.» (T2, høy). Boksen kommer bare når `.env` ikke har en nøkkel
+  (`start.ps1` 321, `start.sh` 235), så L7 tas i en ny mappe: pakk ut
+  ZIP-fila på nytt.
+- F2 er delt i to, og F3 står før dem (T6, middels): «F2a. Vanlig klikk på
+  lenken. Åpnet den OSE Signal: ja eller nei.» og «F2b. Ctrl+klikk på
+  lenken. Åpnet den OSE Signal: ja eller nei.»
+- E11 har fått det ventede svaret (T11, middels): «(Ventet: nei til 8.51 er
+  flettet.)»
+- Rekkefølgen er E2, E2a, E2b, E3, E3a, E3b (SJ5, lav).
+- «L2b. Søk (Ctrl+F i Notisblokk) etter de første tegnene i nøkkelen i
+  data\start.log. Ikke funnet: ja eller nei.» (SJ6, lav)
+- «E5b. Farten på nettet (for eksempel fra fast.com): ___ Mbit/s.» og
+  «L5b. Mac: kunne «Trykk her for å åpne OSE Signal» trykkes på i Terminal:
+  ja eller nei.» (SJ7, lav)
+
 ## Sjekklista for gruppens prøve mandag 14.12
 
 Sjekklista står her og ikke i `docs/innlevering.md`, fordi prøven tas med
@@ -740,12 +766,12 @@ svarene i `docs/brukertest.md` etterpå.
 - E1. Dobbeltklikk «Start den ekte versjonen» i samme mappe.
 - E2. Vinduet spør bare etter API-nøkkelen, og ikke etter noe annet før appen
   er åpen: ja eller nei.
-- E3. Lim inn nøkkelen med høyreklikk eller Ctrl+V. Virket det: ja eller nei.
 - E2a. Boksen med de tre stegene står i vinduet før nettleseren åpner EODHD,
   og under den «Lim inn nøkkelen her og trykk Enter:»: ja eller nei.
 - E2b. Nettleseren åpnet eodhd.com og sendte til innlogging. Etter
   innloggingen, eller etter en ny konto, kom du til dashbordet med «API
   token» og kopiknappen: ja eller nei. Hvis nei, hvilken side kom du til?
+- E3. Lim inn nøkkelen med høyreklikk eller Ctrl+V. Virket det: ja eller nei.
 - E3a. Nøkkelen viste seg som stjerner da den ble limt inn: ja eller nei.
 - E3b. Rett etter nøkkelen sto «Takk! Nøkkelen er lagret. …» med «[målt
   tid]» (ventet til tallet er fylt inn): ja eller nei.
@@ -755,6 +781,7 @@ svarene i `docs/brukertest.md` etterpå.
   nettleseren: ___ minutter.** Tallet fylles inn i `$FoersteGangTid` og
   `FOERSTE_GANG_TID` (tillegget kl. 01:44). Mac måles for seg hvis den prøves:
   ___ minutter.
+- E5b. Farten på nettet (for eksempel fra fast.com): ___ Mbit/s.
 - E6. **Åpnet Ollama eller Gemma et eget vindu: ja eller nei.** Åpnet noe annet
   enn vinduet til OSE Signal og nettleseren seg, skriv ned tittelen.
 - E7. Står `ollama app` i Oppgavebehandling: ja eller nei. (Ventet: nei.)
@@ -763,7 +790,8 @@ svarene i `docs/brukertest.md` etterpå.
 - E9. Snarveien «OSE Signal» ligger på skrivebordet, med ikonet: ja eller nei.
 - E10. Nettleseren åpnet OSE Signal av seg selv, på ose-signal.localhost:8000,
   og fanen heter «OSE Signal»: ja eller nei.
-- E11. Har en aksje KI-tekst etter første henting: ja eller nei.
+- E11. Har en aksje KI-tekst etter første henting: ja eller nei. (Ventet: nei
+  til 8.51 er flettet.)
 - E12. **Plass Ollama og Gemma tar etter installasjonen: ___ GB.** Mål det med
   Egenskaper (høyreklikk) på mappene `%LOCALAPPDATA%\OSE Signal\Ollama` og
   `%USERPROFILE%\.ollama\models`, og skriv tallene hver for seg og summen.
@@ -777,16 +805,21 @@ svarene i `docs/brukertest.md` etterpå.
   ja eller nei. Skriv ned en linje som var teknisk.
 - L2. `data\start.log` i mappa finnes og har det tekniske fra hentingen: ja
   eller nei.
+- L2b. Søk (Ctrl+F i Notisblokk) etter de første tegnene i nøkkelen i
+  data\start.log. Ikke funnet: ja eller nei.
 - L4. Når 8.51 er flettet og bygget inn: «Starter språkmodellen Gemma …
   (første gang kan det ta noen minutter) … ferdig» sto før hentingen, og
   vinduet sto aldri stille i minutter uten forklaring: ja eller nei.
 - L5. Mac: steg 3 i boksen sa «høyreklikk eller Cmd+V», og Cmd+V limte inn
   nøkkelen med stjerner: ja eller nei.
+- L5b. Mac: kunne «Trykk her for å åpne OSE Signal» trykkes på i Terminal: ja
+  eller nei.
 - L6. Takke-setningen nevnte Gemma bare når Gemma ble hentet etterpå
   (Windows uten Gemma, for eksempel med `OSE_KI_TJENESTE` satt til en annen
   tjeneste, og Mac: uten Gemma): ja eller nei.
 - L3. Snarveien ble laget uten spørsmål, og vinduet ventet ikke 30 sekunder
   på noe: ja eller nei.
+- L7. Lim inn en feil nøkkel med vilje, og skriv ned hva vinduet og appen viser.
 
 **Lenken og etterpå**
 
@@ -795,9 +828,10 @@ svarene i `docs/brukertest.md` etterpå.
   (Ventet: nei i Windows Terminal. I det gamle konsollvinduet står i stedet
   «OSE Signal åpnes i nettleseren. Åpnet den seg ikke, skriv ose-signal.localhost:8000 i adresselinja.», og ingen annen linje
   med adressen.)
-- F2. Trykk på lenken, og med Ctrl og klikk. Åpnet den OSE Signal: ja eller nei.
 - F3. Var vinduet Windows Terminal (faner øverst) eller det gamle
   konsollvinduet?
+- F2a. Vanlig klikk på lenken. Åpnet den OSE Signal: ja eller nei.
+- F2b. Ctrl+klikk på lenken. Åpnet den OSE Signal: ja eller nei.
 - F4. Lukk vinduet, logg av og på igjen. Åpnet Ollama et vindu, eller står den
   i oppgavelinja: ja eller nei.
 - F5. Dobbeltklikk snarveien «OSE Signal». Appen åpnes uten spørsmål og uten å
@@ -808,6 +842,8 @@ svarene i `docs/brukertest.md` etterpå.
   igjen: ja eller nei.
 - F7. Tell handlingene fra nedlastingen til appen er åpen, for demoen og den
   ekte versjonen, og før tallene i `docs/brukertest.md`.
+- F8. Logg av prøvebrukeren (ikke Bytt bruker) før kl. 22, og sjekk i
+  Oppgavebehandling at ingen ollama.exe kjører.
 
 ## Det som ikke er slått opp
 
