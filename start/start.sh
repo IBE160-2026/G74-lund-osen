@@ -9,12 +9,23 @@
 # (U76) og bruker Flasks egen server. Nøkkelen vises
 # aldri og skrives bare til .env.
 #
-# OSE_START_SVAR_JA=1 svarer ja på spørsmålet om uv og venter ikke på Enter
-# (CI). OSE_START_UTEN_NETTLESER=1 åpner ingen nettleser (CI).
+# Story 8.47 (gruppens svar 13.12 kl. 21:55, 14.12 kl. 00:12 og 00:28):
+# vinduet spør ikke om noe, utenom nøkkelen fra EODHD første gang, og venter
+# bare på Enter etter en feil. Mac henter ikke Gemma (svaret kl. 00:28), og
+# adressen er fortsatt http://127.0.0.1:8000 (spørsmål 7 i spesifikasjonen).
+#
+# OSE_START_SVAR_JA=1 venter ikke på Enter (CI). OSE_START_UTEN_NETTLESER=1
+# åpner ingen nettleser (CI). OSE_START_UTEN_INSTALLASJON=1 installerer
+# ikke uv (testene).
 
 set -u
 
 ADRESSE="http://127.0.0.1:8000"
+# Story 8.47 (tillegget 14.12 kl. 01:44): tiden første gang, fra nøkkelen er
+# limt inn til appen er åpen i nettleseren. Gruppens svar 14.12 kl. 18:35:
+# ca. 8 minutter (7 målt i installasjonstesten på Windows med Gemma, pluss ca.
+# 1 minutt for hentingen av kursene). Ikke målt på Mac.
+FOERSTE_GANG_TID='ca. 8 minutter'
 VERSJON="${1:-demo}"
 SVAR_JA="${OSE_START_SVAR_JA:-}"
 UTEN_NETTLESER="${OSE_START_UTEN_NETTLESER:-}"
@@ -115,14 +126,95 @@ frigjoer_porten() {
     echo "Den andre versjonen er stoppet, og porten er ledig."
 }
 
+# Story 8.47 (tillegget 14.12 kl. 01:44): nøkkelen vises som stjerner, som på
+# Windows. Ett tegn om gangen, uten ekko. Tilbaketasten sletter, og
+# kontrolltegn, som Ctrl+V i Terminal, tas ikke med. Nøkkelen skrives
+# aldri ut, bare en stjerne per tegn.
+les_noekkel() {
+    noekkel=""
+    while IFS= read -r -s -n1 tegn; do
+        [ -z "$tegn" ] && break
+        case "$tegn" in
+            $'\177'|$'\b')
+                [ -z "$noekkel" ] && continue
+                noekkel="${noekkel%?}"
+                printf '\b \b'
+                continue
+                ;;
+            $'\033')
+                # Gjennomgangen 14.12, BL11: resten av en escape-sekvens,
+                # som «[200~» og «[201~» fra «bracketed paste», tas ikke med.
+                while IFS= read -r -s -n1 tegn; do
+                    case "$tegn" in ''|[A-Za-z~]) break ;; esac
+                done
+                [ -z "$tegn" ] && break
+                continue
+                ;;
+            [[:cntrl:]])
+                continue
+                ;;
+        esac
+        noekkel+=$tegn
+        printf '*'
+    done
+    echo
+}
+
+# Story 8.47, T2 (gruppens svar 14.12, «Sjekk med /api/user»): nøkkelen
+# sjekkes med /api/user, som er gratis, gjennom hent_kvote i fetch_prices.py
+# (AD-2), før den lagres. Nøkkelen går til kommandoen i miljøet, aldri på
+# kommandolinja, og utskriften går til loggfila. Gir 0 (godtatt), 5 (avvist
+# med 401 eller 403) eller en annen kode (kunne ikke sjekkes).
+sjekk_noekkel() {
+    mkdir -p "${LOGG%/*}"
+    {
+        echo "=== $(date '+%Y-%m-%d %H:%M:%S') Sjekker nøkkelen hos EODHD ==="
+        EODHD_API_KEY="$1" uv run python src/sjekk_noekkel.py
+    } >>"$LOGG" 2>&1
+}
+
 aapne() {
     if [ "$UTEN_NETTLESER" != "1" ]; then
         open "$1" 2>/dev/null || xdg-open "$1" 2>/dev/null || true
     fi
 }
 
+# Gruppens svar 14.12 kl. 18:35 (installasjonstesten, rådet anbefalte det):
+# eodhd.com åpnes etter 15 sekunder, så boksen kan leses først. Uten
+# nettleser (testene og CI) ventes det ikke.
+PAUSE_FOER_EODHD=15
+aapne_etter_pause() {
+    if [ "$UTEN_NETTLESER" != "1" ]; then
+        sleep "$PAUSE_FOER_EODHD"
+        aapne "$1"
+    fi
+}
+
 # Til mappa skriptet ligger i, uansett hvor det ble startet fra.
 cd "$(dirname "$0")/.." || stopp "fant ikke mappa til appen. Pakk ut ZIP-fila på nytt, og dobbeltklikk på nytt."
+
+# Story 8.47 (gruppens svar 14.12 kl. 01:47): vinduet viser korte linjer med
+# vanlige ord. Det tekniske fra uv sync, demoen og hentingen går til
+# loggfila, og webserveren skriver til sin egen. Feiler noe, sier vinduet
+# det med én linje og stien til loggfila.
+LOGG="$PWD/data/start.log"
+LOGG_WEB="$PWD/data/webserver.log"
+
+# Kjører kommandoen med utskriften i loggfila, og viser bare «‹tekst› …
+# ferdig» eller «… feilet». Gir koden kommandoen gikk ut med.
+kjoer_steg() {
+    tekst=$1
+    shift
+    printf '%s … ' "$tekst"
+    mkdir -p "${LOGG%/*}"
+    {
+        echo "=== $(date '+%Y-%m-%d %H:%M:%S') $tekst: $* ==="
+        "$@"
+    } >>"$LOGG" 2>&1
+    steg_kode=$?
+    if [ "$steg_kode" = 0 ]; then echo "ferdig"; else echo "feilet"; fi
+    return "$steg_kode"
+}
 
 if [ "$VERSJON" = "demo" ]; then
     echo "OSE Signal: demoen, med oppdiktede selskaper og kurser."
@@ -144,80 +236,85 @@ fi
 # stopper skriptet her. Den andre versjonen stoppes rett før webserveren (3.5e).
 frigjoer_porten sjekk
 
-# uv: på PATH, i .local/bin i brukermappa, eller installert etter et ja.
+# uv: på PATH, i .local/bin i brukermappa, eller installert nå, uten
+# spørsmål (story 8.47).
 if ! command -v uv >/dev/null 2>&1 && [ -x "$HOME/.local/bin/uv" ]; then
     PATH="$HOME/.local/bin:$PATH"
 fi
 if ! command -v uv >/dev/null 2>&1; then
     echo "Appen trenger uv, som installerer Python og pakkene appen bruker."
-    echo "uv er ikke installert. Den offisielle installasjonen fra astral.sh legger den i brukermappa di."
-    if [ "$SVAR_JA" = "1" ]; then
-        svar="j"
-    else
-        read -r -p "Installere uv nå? Skriv j og trykk Enter for ja: " svar
+    if [ "${OSE_START_UTEN_INSTALLASJON:-}" = "1" ]; then
+        stopp "uv er ikke installert, og OSE_START_UTEN_INSTALLASJON=1 lar ikke vinduet installere den."
     fi
-    case "$svar" in
-        j|J|ja|Ja|JA|y|Y|yes) ;;
-        *) stopp "uv er ikke installert, og appen kan ikke starte uten. Dobbeltklikk på nytt, og skriv j og trykk Enter når vinduet spør om uv." ;;
-    esac
+    echo "uv er ikke installert, så den installeres nå med den offisielle installasjonen fra astral.sh, i brukermappa di."
     curl -LsSf https://astral.sh/uv/install.sh | sh || stopp "installasjonen av uv feilet. Sjekk at maskinen er koblet til nettet, og dobbeltklikk på nytt."
     PATH="$HOME/.local/bin:$PATH"
     command -v uv >/dev/null 2>&1 || stopp "uv ble ikke funnet etter installasjonen. Lukk vinduet og dobbeltklikk på nytt."
 fi
 
-echo "Installerer pakkene (uv sync). Første gang tar det noen minutter."
-uv sync
+kjoer_steg "Installerer appen" uv sync
 if [ $? != 0 ]; then
     # Gjennomgangen av 3.5e (BH, ECH): den andre versjonen kan holde filer i
     # .venv åpne, og da er nettet feil grunn.
-    [ -z "$ANDRE_VERSJON" ] || stopp "uv sync feilet. Den andre versjonen av OSE Signal kjører fra denne mappa og kan holde filene i .venv åpne. Lukk vinduet der den kjører, og dobbeltklikk på nytt."
-    stopp "uv sync feilet. Sjekk at maskinen er koblet til nettet, og dobbeltklikk på nytt."
+    [ -z "$ANDRE_VERSJON" ] || stopp "Installasjonen av appen feilet, fordi den andre versjonen av OSE Signal kjører fra denne mappa. Lukk vinduet der den kjører, og dobbeltklikk på nytt. Loggfila: $LOGG"
+    stopp "Installasjonen av appen feilet. Sjekk at maskinen er koblet til nettet, og dobbeltklikk på nytt. Loggfila: $LOGG"
 fi
 
 if [ "$VERSJON" = "demo" ]; then
-    echo "Lager demobasen."
-    uv run python src/demo.py || stopp "demobasen kunne ikke lages. Grunnen står i linjene over. Lukk andre vinduer der demoen kjører, og dobbeltklikk på nytt."
+    kjoer_steg "Lager demodataene" uv run python src/demo.py || stopp "Demodataene kunne ikke lages. Lukk andre vinduer der demoen kjører, og dobbeltklikk på nytt. Loggfila: $LOGG"
     export OSE_DEMO=1
 else
     unset OSE_DEMO
     [ -f .env ] || cp .env.example .env
     if ! grep -q '^EODHD_API_KEY=[^[:space:]]' .env; then
-        # Story 9.34 (gruppens svar 09.12 kl. 21:08, steg 2): tre nummererte linjer.
-        echo "Første gang trenger den ekte versjonen en nøkkel fra EODHD."
-        # Forprøven 24.10 (funn 1–3): hvor nøkkelen står, og hvordan den limes inn.
-        # BH10 i 2.16 (story 8.20a): også en konto fra før, som README-en (U75).
-        echo "1. Lag en gratis konto (siden åpnes nå). Har du en konto hos EODHD fra før, logger du inn."
-        echo "2. Kopier «API token» under «Dashboard», med kopiknappen til høyre."
-        echo "3. Lim den inn her med Cmd+V, og trykk Enter. Den vises ikke mens du limer inn, men den kommer med."
-        aapne "https://eodhd.com/register"
-        # Gjennomgangen av 9.34, BL8: linje 3 sier alt, så spørsmålet er bare ordet.
-        read -r -s -p "Nøkkelen: " noekkel
+        # Story 8.47, tillegget 14.12 kl. 01:44 (rådet anbefalte det): boksen med de
+        # tre stegene ordrett, som på Windows, før nettleseren åpner EODHD, og
+        # spørsmålet rett under. Dashbordet åpnes direkte (sjekket 14.12).
+        strek="========================================================================"
         echo
-        noekkel="${noekkel//[[:space:]]/}"
-        [ -n "$noekkel" ] || stopp "ingen nøkkel ble limt inn. Dobbeltklikk på nytt, og lim inn nøkkelen når vinduet spør."
+        echo "$strek"
+        echo "1. Lag en gratis konto, eller logg inn."
+        echo "2. Kopier «API token» med kopiknappen på https://eodhd.com/cp/dashboard."
+        # Gruppens svar 14.12 kl. 02:05 (spørsmål 11): Cmd+V limer inn i Terminal.
+        echo "3. KOM TILBAKE TIL DETTE VINDUET og lim inn nøkkelen: høyreklikk eller Cmd+V, og trykk Enter."
+        echo "Nettleseren åpner eodhd.com om 15 sekunder."
+        echo "$strek"
+        aapne_etter_pause "https://eodhd.com/cp/dashboard"
+        # T2 i gjennomgangen 14.12 (gruppens svar 14.12): avviser EODHD
+        # nøkkelen med 401 eller 403, spør vinduet igjen uten å lagre. Kan den
+        # ikke sjekkes, lagres den som før, og vinduet sier det kort.
+        while :; do
+            printf '%s' "Lim inn nøkkelen her og trykk Enter: "
+            les_noekkel
+            noekkel="${noekkel//[[:space:]]/}"
+            [ -n "$noekkel" ] || stopp "ingen nøkkel ble limt inn. Dobbeltklikk på nytt, og lim inn nøkkelen når vinduet spør."
+            sjekk_noekkel "$noekkel"
+            sjekk=$?
+            [ "$sjekk" = 5 ] || break
+            echo "EODHD godtok ikke nøkkelen. Lim den inn på nytt."
+        done
+        [ "$sjekk" = 0 ] || echo "Nøkkelen kunne ikke sjekkes hos EODHD nå, så den lagres uten sjekk."
         # Bare eieren kan lese .env.ny, som blir .env (gjennomgangen, BH6).
         (umask 077 && grep -v '^EODHD_API_KEY=' .env > .env.ny)
         printf 'EODHD_API_KEY=%s\n' "$noekkel" >> .env.ny
         mv .env.ny .env
         unset noekkel
-        echo "Nøkkelen er lagret i .env."
+        # Tillegget kl. 01:44: takke-setningen, uten Gemma på Mac (svaret kl. 00:28).
+        echo "Takk! Nøkkelen er lagret. Nå installeres resten av appen. Første gang tar det $FOERSTE_GANG_TID. Du trenger ikke gjøre noe. OSE Signal åpnes av seg selv i nettleseren når den er klar."
     fi
-    echo "Henter kurser. Er alt hentet, brukes ingen kall."
-    uv run python src/fetch_prices.py
+    kjoer_steg "Henter kursene, regner signalet og lager KI-tekst" uv run python src/fetch_prices.py
     kode=$?
-    if [ "$kode" != 0 ]; then
-        echo "Hentingen gikk ut med kode $kode. Grunnen står i linjene over. Appen starter likevel, med det som er hentet før."
-        echo "Er nøkkelen feil, sletter du det som står etter EODHD_API_KEY= i .env, så spør vinduet etter den på nytt neste gang."
-    fi
+    [ "$kode" = 0 ] || echo "Kursene ble ikke hentet. Appen åpnes likevel, med det som er hentet før. Loggfila: $LOGG"
 fi
 
 # 3.5e: den andre versjonen stoppes først nå. Svarer et annet program på
 # porten nå, stoppes det ikke, og vinduet sier hva man gjør.
 frigjoer_porten stopp
 
-echo "Starter appen på $ADRESSE."
+echo "Åpner OSE Signal …"
+mkdir -p "${LOGG_WEB%/*}"
 # Forprøven 24.10 (funn 6): 8 tråder, så waitress ikke skriver «Task queue depth».
-PYTHONPATH=src uv run waitress-serve --listen=127.0.0.1:8000 --threads=8 app:app &
+PYTHONPATH=src uv run waitress-serve --listen=127.0.0.1:8000 --threads=8 app:app 2>"$LOGG_WEB" &
 server=$!
 trap 'kill "$server" 2>/dev/null' EXIT
 # Gjennomgangen (BH5, ECH8): Ctrl+C og et lukket vindu stopper også skriptet.
@@ -231,13 +328,19 @@ while [ $i -lt 120 ]; do
     sleep 1
     i=$((i + 1))
 done
-[ "$klar" = 1 ] || stopp "appen svarte ikke på 127.0.0.1:8000 etter 2 minutter. Grunnen står i linjene over. Lukk vinduet og dobbeltklikk på nytt."
+[ "$klar" = 1 ] || stopp "appen svarte ikke etter 2 minutter. Lukk vinduet og dobbeltklikk på nytt. Loggfila: $LOGG_WEB"
 
 echo
+# T7 i gjennomgangen 14.12 (gruppens svar 14.12, «Linja tilbake på Mac»):
+# adressen står som før 8.47, fordi Terminal kanskje ikke kan trykke på
+# lenken under, og http://127.0.0.1:8000 virker alltid på Mac.
 echo "Appen kjører på $ADRESSE."
 echo "Lukk dette vinduet, eller trykk Ctrl+C, for å stoppe den."
 aapne "$ADRESSE"
+# Story 8.47 (gruppens tekst 14.12 kl. 00:12): lenken uten adressen, som en
+# lenke med tekst (OSC 8), etter nettleseren.
+printf '\033]8;;%s\033\\%s\033]8;;\033\\\n' "$ADRESSE" "Trykk her for å åpne OSE Signal"
 wait "$server"
 kode=$?
 # Gjennomgangen (BH2, VG2): stopper appen av seg selv, står beskjeden.
-[ "$kode" = 0 ] || stopp "appen stoppet med kode $kode. Startet du demoen eller den ekte versjonen i et annet vindu, er det den som kjører nå, og dette vinduet kan lukkes. Ellers står grunnen i linjene over: lukk vinduet og dobbeltklikk på nytt."
+[ "$kode" = 0 ] || stopp "appen stoppet med kode $kode. Startet du demoen eller den ekte versjonen i et annet vindu, er det den som kjører nå, og dette vinduet kan lukkes. Ellers står grunnen i loggfila $LOGG_WEB: lukk vinduet og dobbeltklikk på nytt."

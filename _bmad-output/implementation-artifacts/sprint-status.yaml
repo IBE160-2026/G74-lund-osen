@@ -310,6 +310,12 @@ development_status:
   # 2026-12-12: bygget oppaa main etter 8.42 (73181944), og PR-en er aapnet som utkast. Tekstene venter paa gruppen.
   # 2026-12-12: flettet i e04ff903 (#217) etter gruppens svar kl. 16:30, laast til bd11f5c4, med CI groenn.
   8-43-tre-nivaaer: done
+  # Story 8.47 (2026-12-13, gruppens svar kl. 21:55, raadet anbefalte det): installasjonen uten hjelp.
+  # 2026-12-13: spesifikasjonen er skrevet, og storyen bygges i natt paa grenen story-8-47-installasjonen-uten-hjelp,
+  # uten pytest. Den roede kjoeringen tas naar vinduet gir beskjed, og den flettes mandag 14.12 paa dagtid.
+  # 2026-12-14: tatt opp igjen etter gruppens svar kl. 00:12 (svarene kl. 22:38 og 22:45 er trukket tilbake), med
+  # tilleggene kl. 00:12, 00:13 og 00:28. Flettes bare hvis gruppen har tatt proeven foer kl. 18 mandag og sagt ja.
+  8-47-installasjonen-uten-hjelp: in-progress
   # Story 8.46 (2026-12-13, README-proeven og gruppens svar kl. 21:32): lista over Oslo Boers hentes naar den mangler,
   # og soeket paa «Foelg en aksje» viser treff fra starten foerst.
   # 2026-12-13: bygget paa grenen story-8-46-boerslista-og-soeket fra main (88ca1c67), pushet uten PR. Ingen pytest i natt
