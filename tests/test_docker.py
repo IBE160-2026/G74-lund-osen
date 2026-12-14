@@ -5275,7 +5275,9 @@ AVTRYKK_I_KOM_I_GANG = {
     # Story 9.34 (gruppens svar 09.12 kl. 21:08 og 21:20): ZIP-steget og nøkkelen i tre steg.
     # Var 48ad48ed.... Gjennomgangen (BL8): «og vinduet viser tre steg». Var 21429af6....
     # Gruppens svar 10.12 kl. 11:40 (T2): «I en klon stopper vinduet», uten den doble setningen. Var 395031c7....
-    "Slik virker dobbeltklikket": "8e8b0b1d20af0538a5c19ba96ba9e587d4d40610589490e3eb80976b6895366d",
+    # Story 8.46 (AK9, regel 19, godkjent 13.12 kl. 22:45): «og første gang lista over aksjene på
+    # Oslo Børs», fra 7a725a35, der avtrykket ikke ble satt på nytt (funnet 14.12). Var 8e8b0b1d....
+    "Slik virker dobbeltklikket": "f49a59cbab44705ee70634548c7e757f6225b77201301d1be5ae18a996322bb7",
     "Står du fast?": "830bc5284b7e7c7445ab840daad4b7e8a2a22a5fb8678b9f8dd1979f0f4e7082",
 }
 
