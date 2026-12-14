@@ -1868,8 +1868,23 @@ header.stripe button.sideknapp[hidden] { display: none; }
                             background: var(--hvit); color: var(--blekk); cursor: pointer; }
 .omvisning-knapper button[hidden] { display: none; }
 .omvisning-knapper .omvisning-neste { background: var(--fyll); border-color: var(--fyll); color: var(--hvit); }
-.omvisning-knapper .omvisning-lukk { margin-right: auto; }
 .omvisning-knapper button:disabled { opacity: 0.5; cursor: default; }
+/* Story 8.48 (instruksjonen 13.12 kl. 23:47, steg 2): «Tilbake» og «Neste»
+   står på samme sted i alle steg. Knappen på Nestes plass er like bred om den
+   heter «Neste» eller «Fortsett til del 2», så «Tilbake» ikke flytter seg.
+   Knappen som avslutter, «Lukk», «Utforsk selv» eller «Ferdig», står til
+   høyre, rett foran «Tilbake», som AK43 c i 8.44 (gruppens svar 14.12 kl.
+   10:50, spørsmål 11), og «Ferdig» er fylt som «Neste». Under 640 px er boksen hele
+   bredden, og knappen er så bred som navnet. */
+@media (min-width: 640px) {
+  .omvisning-knapper .omvisning-neste { width: 12.5em; white-space: nowrap; }
+}
+.omvisning-knapper .omvisning-ferdig { background: var(--fyll); border-color: var(--fyll); color: var(--hvit); }
+/* Valget under «Omvisning»: del 1, del 2 eller hele omvisningen. */
+.omvisning-valget { display: flex; flex-direction: column; align-items: stretch; gap: 8px; margin: 4px 0 4px; }
+.omvisning-valget button { font: inherit; text-align: left; padding: 8px 14px; border: 1px solid var(--strek-2);
+                           border-radius: 12px; background: var(--hvit); color: var(--blekk); cursor: pointer; }
+.omvisning-valget button:hover { border-color: var(--fyll); }
 .omvisning-ring { position: absolute; z-index: 40; pointer-events: none; box-sizing: border-box; border: 3px solid var(--oransje);
                   border-radius: 10px; }
 .omvisning-ring.liten { border-width: 2.5px; border-radius: 8px; }
@@ -1880,9 +1895,14 @@ header.stripe button.sideknapp[hidden] { display: none; }
    (svaret kl. 14:25): boksen er bredere, så radene for T, B og I står på én
    linje og grafen med volumet får plass under boksen ved 1280 × 800. */
 .omvisning.oeverst { top: 16px; bottom: auto; width: min(600px, calc(100vw - 32px)); }
+/* U140 (gruppens svar 14.12 kl. 13:25): i steget om de tre sjekkene er boksen
+   bredere og dermed lavere, så prikken i det tredje kortet står over den og får
+   ringen også ved 1366 × 768. På smal skjerm gjelder regelen under. */
+.omvisning.bred { width: min(640px, calc(100vw - 32px)); }
 @media (max-width: 639.98px) {
   .omvisning { left: 0; right: 0; bottom: 0; width: 100%; max-height: 50vh; border-radius: 16px 16px 0 0; }
   .omvisning.oeverst { top: 0; bottom: auto; width: 100%; border-radius: 0 0 16px 16px; }
+  .omvisning.bred { width: 100%; }
   .omvisning-kortene { grid-template-columns: 1fr; }
 }
 /* Story 8.27 (gruppens svar 11.11 kl. 21:09–21:20): «Mine notater» i et

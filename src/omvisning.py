@@ -28,7 +28,7 @@ from markedsoversikt import RETNINGSVISNING, UKJENT_RETNING, Retningsvisning, gr
 from signalberegning import BLANDET, INGEN, NEGATIV, POSITIV, STANDARD, Parametre, bevegelsesdesimaler
 from tallformat import dato as dato_tekst
 from tallformat import desimaler_mot_grense, ganger, tall, ukedag
-from valg import INDEKSKALL, KALL_PER_AKSJE, KVOTE, TAK
+from valg import KVOTE, TAK
 from vurderingsdata import Vurdering
 
 ANTALL_SJEKKER = 3
@@ -59,6 +59,27 @@ TRENGER_INVESTORSIDE = frozenset({19, 20})
 # PR 1 hadde steg 1–21. PR 2 la til 22–29. Story 8.39 (spørsmål 21) delte steg
 # 15 i to, så stegene etter fikk ett nummer til, og det siste er 30.
 SISTE_STEG = 30
+
+# Story 8.48 (instruksjonen 13.12 kl. 23:47, steg 2): omvisningen i to deler,
+# med valgsteget mellom dem. Stegene beholder numrene sine. Gruppens numre er
+# fra tabellen i 8.37c, så «15 Kursgrafen» er steg 15 og 16 her
+# (spec-8-48-omvisningen-i-to-deler.md, «Gruppens numre mot koden»).
+VALGSTEGET = 0
+GAMMEL_REKKEFOELGE = tuple(range(1, SISTE_STEG + 1))
+DEL_1 = (1, 2, 6, 13, 14, 15, 16, 17, 18, 5, 12, 24, 3)
+DEL_2 = (4, 7, 8, 10, 11, 9, 23, 25, 26, 19, 20, 21, 27, 22, 28, 29, 30)
+TO_DELER = (*DEL_1, VALGSTEGET, *DEL_2)
+# Rekkefølgen omvisningen går i. Den gamle settes tilbake med denne ene
+# linja: REKKEFOELGE = GAMMEL_REKKEFOELGE
+REKKEFOELGE = TO_DELER
+
+# Del 2 går til aksjesiden fra Min liste, så lenken øverst sier «‹ Min liste»
+# (app.les_fra). Steg 27 står der også, med panelet.
+FRA_MIN_LISTE = "/min-liste?vis=alle"
+PAA_AKSJESIDEN_FRA_MIN_LISTE = frozenset({19, 21, 27, 22})
+
+# Valgsteget, ordrett fra instruksjonen.
+VALGTITTEL = "Omvisning del 1 er ferdig"
 
 
 @dataclass(frozen=True)
@@ -429,6 +450,11 @@ def _steg(nr: int, side: str, tittel: str, **resten) -> dict:
         # Story 8.42 (spørsmål 27): «smal» gir en smalere boks i steget, så
         # den står til høyre for det ringede på en bred skjerm (stil.css).
         "boks": resten.get("boks", ""),
+        # Story 8.48: delen (1 eller 2, og 0 i den gamle rekkefølgen), om
+        # steget er valgsteget, og fra for aksjesiden åpnet fra Min liste.
+        "del": 0,
+        "valg": False,
+        "fra": "",
         "html": "",
     }
 
@@ -444,8 +470,11 @@ def _innhold(
     full: bool = False,
     bytte: bool = False,
     ki_tjeneste: str = "",
+    neste: int | None = None,
 ) -> Markup:
-    """Teksten i steg nr, ordrett fra delene, med verdiene fra appen."""
+    """Teksten i steg nr, ordrett fra delene, med verdiene fra appen. neste
+    er nummeret på steget etter i rekkefølgen (story 8.48), så en tekst som
+    viser til neste steg, bare står når det stemmer."""
     terskel_til = [tall(n, "heltall") for n in range(p.terskel, ANTALL_SJEKKER + 1)]
     to_eller_tre = " eller ".join(terskel_til) + f" av {ANTALL_SJEKKER}"
     grense_sterk = tall(GRENSE_STERK, "grense")
@@ -454,34 +483,42 @@ def _innhold(
     r = eksempel.retning if eksempel else UKJENT_RETNING
     navn = eksempel.navn if eksempel else ""
 
-    if nr == 1:
-        reserve = KVOTE - TAK * KALL_PER_AKSJE - INDEKSKALL
-        graa = (
-            f"Kursene kommer fra EODHD, en tjeneste for børsdata. Gratisversjonen gir {KVOTE} kall om dagen: "
-            f"{TAK} aksjer, {INDEKSKALL} til hovedindeksen og {reserve} i reserve. Du velger blant aksjene på "
-            "Oslo Børs. KI kan forklare signalet med ord."
-        )
-        if demo:
-            graa += " Demo med oppdiktede selskaper."
-        tre = styrkepille(ANTALL_SJEKKER, p)
+    if nr == VALGSTEGET:
+        # Story 8.48: valgsteget, ordrett fra instruksjonen. Knappene lager
+        # skriptet («Utforsk selv», «Tilbake» og «Fortsett til del 2»).
         return Markup("").join(
             [
-                # Story 8.38 (R1): siste børsdag er ikke alltid i dag.
-                avsnitt("Hvilke aksjer på Oslo Børs skilte seg ut siste børsdag – og hvorfor?"),
-                avsnitt("Hver børsdag sjekker appen tre ting:"),
-                kortene(
-                    kort(brikke("T", 1), "Hvilken vei kursen har gått over tid", "Trend"),
-                    kort(brikke("B", 1), "Svingte mer enn den pleier i dag", "Bevegelse"),
-                    kort(brikke("I", 1), "Ble handlet mer enn vanlig", "Interesse"),
+                avsnitt(
+                    "Vil du utforske appen selv, eller fortsette til del 2, «Slik bruker du resten av appen»? Den "
+                    "forteller om sortering, dagen med ord fra KI, hovedindeksen, notatene, Min liste, hele "
+                    "Børsometeret og innstillingene."
                 ),
-                rader(
-                    rad(Markup("{} {}").format(brikkene(1, 1, 1), tre), "Alt grønt: opp på alle tre"),
-                    rad(Markup("{} {}").format(brikkene(-1, -1, -1), tre), "Alt rødt: ned på alle tre"),
+                graatt("Omvisningen finner du igjen under «Omvisning» øverst."),
+            ]
+        )
+    if nr == 1:
+        # Gruppens svar 14.12 kl. 12:50 (rådet anbefalte det): setningen om
+        # OSE og Signal øverst, spørsmålene under navnet på kortene, og ingen
+        # eksempelrader. Fotnoten er kort og uten tall for kall.
+        graa = "Kursene kommer fra EODHD, en tjeneste for børsdata. Du velger blant aksjene på Oslo Børs. KI kan forklare signalet med ord."
+        if demo:
+            graa += " Demo med oppdiktede selskaper."
+        return Markup("").join(
+            [
+                avsnitt(
+                    "OSE står for Oslo Stock Exchange, mens Signal viser til de tre faktorene vi undersøker for "
+                    "hver aksje."
+                ),
+                kortene(
+                    kort(brikke("T", 1), "Hvilken retning har aksjen beveget seg over tid?", "Trend"),
+                    kort(brikke("B", 1), "Har aksjekursen endret seg merkbart?", "Bevegelse"),
+                    kort(brikke("I", 1), "Handles det flere aksjer enn vanlig?", "Interesse"),
                 ),
                 avsnitt(
-                    "Jo flere som slår ut, jo mer har endret seg. Signalet sier hva som har skjedd – "
-                    "ikke hva du bør kjøpe eller selge."
+                    "En kursendring alene forteller ikke hele historien. Ved å se de tre faktorene i sammenheng "
+                    "får vi et bedre bilde av utviklingen."
                 ),
+                avsnitt("Signalet sier hva som har skjedd – ikke hva du bør kjøpe eller selge."),
                 graatt(graa),
             ]
         )
@@ -499,6 +536,11 @@ def _innhold(
             )
         return Markup("").join(
             [
+                # Gruppens svar 14.12 kl. 12:50: steget begynner med poengene.
+                avsnitt(
+                    f"Hver faktor som gir utslag, gir ett poeng. Den samlede signalstyrken går fra 0 til "
+                    f"{tall(ANTALL_SJEKKER, 'heltall')}."
+                ),
                 avsnitt(
                     # Story 8.38 (R2): dagen eksempelet er fra, som kan være en annen dag.
                     Markup("Et eksempel fra {}: {} fikk {} {}.").format(
@@ -512,21 +554,26 @@ def _innhold(
                     "Slik forklarer du hvilken som helst aksje: se hvor mange av de tre som slo ut, og hvilken "
                     "vei de peker."
                 ),
-                graatt(f"Trykk på {navn} i tabellen, så ser du de samme tre sjekkene med tallene bak."),
+                # Story 8.48 (steg 3 i instruksjonen): ingen oppfordring om å
+                # trykke. Setningen står bare når steg 6 er neste.
+                *([graatt(f"Neste steg viser hvor du går inn på aksjesiden for {navn}.")] if neste == 6 else []),
             ]
         )
     if nr == 3:
         return Markup("").join(
             [
+                # Story 8.48 (steg 3 i instruksjonen): «Når omvisningen er
+                # ferdig, kan du trykke på …», og lukkingen uten oppfordring.
                 avsnitt(
                     Markup(
-                        'Trykk på <span class="hjelpeknapp omvisning-sp">?</span> ved en overskrift for å få en '
+                        "Når omvisningen er ferdig, kan du trykke på "
+                        '<span class="hjelpeknapp omvisning-sp">?</span> ved en overskrift for å få en '
                         "forklaring. Her er hjelpen for Signalstyrke "
                         'åpnet<span class="bare-bred"> til venstre</span>.'
                     )
                 ),
                 avsnitt(
-                    Markup("Lukk: trykk på {} igjen, eller på {}.").format(
+                    Markup("Den lukkes med {} igjen, eller med {}.").format(
                         Markup('<span class="hjelpeknapp omvisning-sp">?</span>'),
                         klon(
                             ".hjelpevindu button.lukk",
@@ -573,7 +620,8 @@ def _innhold(
                     ),
                     rad(
                         klon("#aksjene button.stjerneknapp:not(.merket)"),
-                        "tom stjerne: ikke i Min liste. Trykk for å legge den til",
+                        # Story 8.48: uten oppfordring om å trykke.
+                        "tom stjerne: ikke i Min liste. Et trykk legger den til",
                     ),
                     rad(klon("nav.visvalg a.visknapp:nth-of-type(1)"), "alle aksjene appen følger"),
                     rad(
@@ -589,7 +637,11 @@ def _innhold(
             [
                 # Story 8.38 (AK27): rutene vises ikke på oversikten, så raden om dem er tatt ut.
                 rader(rad(merke("Navn", "omvisning-navn"), "navnene med strek i tabellene")),
-                avsnitt("Trykk på et selskap for å gå rett til aksjesiden. Det virker overalt der et selskap står."),
+                # Story 8.48 (steg 3 i instruksjonen): mønsteret «Når omvisningen er ferdig, …».
+                avsnitt(
+                    "Når omvisningen er ferdig, kan du trykke på et selskap for å gå rett til aksjesiden. Det virker "
+                    "overalt der et selskap står."
+                ),
             ]
         )
     if nr == 7:
@@ -621,7 +673,11 @@ def _innhold(
     if nr == 8:
         return Markup("").join(
             [
-                avsnitt("Trykk på en overskrift for å sortere. Her er tabellen sortert på Endring."),
+                # Story 8.48: uten oppfordring om å trykke.
+                avsnitt(
+                    "Når omvisningen er ferdig, kan du trykke på en overskrift for å sortere. Her er tabellen "
+                    "sortert på Endring."
+                ),
                 rader(
                     rad(merke("Selskap", "omvisning-kolonnenavn"), "A til Å"),
                     rad(merke("Sluttkurs", "omvisning-kolonnenavn"), "høyest kurs øverst"),
@@ -630,8 +686,7 @@ def _innhold(
                     rad(merke("Retning", "omvisning-kolonnenavn"), "Positiv øverst"),
                 ),
                 graatt(
-                    "Trykk to ganger for motsatt vei. «Standard rekkefølge» tar deg tilbake: de som skilte seg ut, "
-                    "øverst."
+                    "To trykk gir motsatt vei. «Standard rekkefølge» tar deg tilbake: de som skilte seg ut, øverst."
                 ),
             ]
         )
@@ -694,7 +749,8 @@ def _innhold(
                     rad(Markup('<span class="omvisning-nullstrek"></span>'), f"{tall(0, 'grense')}, ingen endring"),
                     rad(
                         merke(eksempel.symbol if eksempel else "", "etikett omvisning-etikett"),
-                        "trykk på merket over en søyle for å gå rett til aksjen",
+                        # Story 8.48 (steg 3 i instruksjonen): mønsteret, med liten forbokstav som radene.
+                        "når omvisningen er ferdig, kan du trykke på merket over en søyle for å gå rett til aksjen",
                         krever=f'.etiketter a.etikett[aria-label$="({eksempel.symbol if eksempel else ""})"]',
                     ),
                 ),
@@ -909,7 +965,9 @@ def _innhold(
                 rader(
                     rad(
                         klon("#signalet-dag-for-dag li.dag:not(.tom):not(.utenfor):not(.ettertid):has(.retningspille)"),
-                        "hver børsdag: retningen, de tre merkene og signalstyrken. Trykk på en dag for hele siden den dagen.",
+                        # Story 8.48: uten oppfordring om å trykke.
+                        "hver børsdag: retningen, de tre merkene og signalstyrken. Et trykk på en dag viser hele siden "
+                        "den dagen.",
                         krever="#signalet-dag-for-dag li.dag:not(.tom):not(.utenfor):not(.ettertid):has(.retningspille)",
                     ),
                     rad(
@@ -1019,9 +1077,11 @@ def _innhold(
             ]
         )
     if nr == 22:
+        # Story 8.48: uten oppfordring om å trykke. Gjennomgangen av 8.48
+        # (L6): i del 2 står steget på aksjesiden åpnet fra Min liste.
         return avsnitt(
-            "Øverst står siden du kom fra, for eksempel ‹ Markedsoversikt eller ‹ Børsometer. Trykk der for å gå "
-            "tilbake."
+            "Øverst står siden du kom fra, for eksempel ‹ Min liste, ‹ Markedsoversikt eller ‹ Børsometer. Når "
+            "omvisningen er ferdig, kan du trykke der for å gå tilbake."
         )
     if nr == 23:
         return Markup("").join(
@@ -1048,7 +1108,10 @@ def _innhold(
                     ),
                     rad(
                         Markup('<span class="omvisning-ramme moerk"></span><span class="omvisning-ramme gul"></span>'),
-                        "Slik leser du børsometeret: fargene, rammene og størrelsen. Neste steg viser dem på kartet.",
+                        # Story 8.48: i to deler står steg 24 i del 1, så steg 23
+                        # viser bare til kartet når steg 24 er neste.
+                        "Slik leser du børsometeret: fargene, rammene og størrelsen."
+                        + (" Neste steg viser dem på kartet." if neste == 24 else ""),
                     ),
                 ),
             ]
@@ -1104,8 +1167,8 @@ def _innhold(
                 graatt("For en periode er alle like store."),
                 graatt(
                     Markup(
-                        'Trykk på en rute, for eksempel <span class="omvisning-symbol" data-symbol></span>, for å '
-                        "gå rett til aksjesiden."
+                        "Når omvisningen er ferdig, kan du trykke på en rute, for eksempel "
+                        '<span class="omvisning-symbol" data-symbol></span>, for å gå rett til aksjesiden.'
                     )
                 ),
             ]
@@ -1126,7 +1189,10 @@ def _innhold(
                     ),
                     rad(Markup('<span class="omvisning-strek"></span>'), "gul strek: aksjen skilte seg ut"),
                     # Spørsmål 11: merket som appen viser når tabellen er åpen.
-                    rad(klon("details.tallene > summary", omslag="details.tallene[open]"), "trykk igjen for å lukke"),
+                    rad(
+                        klon("details.tallene > summary", omslag="details.tallene[open]"),
+                        "et nytt trykk lukker tabellen",
+                    ),
                 ),
             ]
         )
@@ -1139,12 +1205,12 @@ def _innhold(
                     rad(klon("nav.visvalg a.visknapp:nth-of-type(2)"), "bare aksjene med gul stjerne ★"),
                     rad(
                         klon("#aksjene button.stjerneknapp.merket"),
-                        "i Min liste: trykk for å ta den ut",
+                        "i Min liste: et trykk tar den ut",
                         krever="#aksjene button.stjerneknapp.merket",
                     ),
                     rad(
                         klon("#aksjene button.stjerneknapp:not(.merket)"),
-                        "ikke i Min liste: trykk for å ta den inn",
+                        "ikke i Min liste: et trykk tar den inn",
                         krever="#aksjene button.stjerneknapp:not(.merket)",
                     ),
                 ),
@@ -1311,7 +1377,8 @@ def _alle_stegene(eksempel: Eksempel | None) -> list[dict]:
         _steg(
             3,
             "oversikt",
-            "Lurer du på noe? Trykk på ?",
+            # Story 8.48: uten oppfordring om å trykke.
+            "Lurer du på noe? Se etter ?",
             ringer=["button.hjelpeknapp"],
             handling="hjelpen",
             adresse=ADRESSE_OVERSIKT,
@@ -1328,7 +1395,8 @@ def _alle_stegene(eksempel: Eksempel | None) -> list[dict]:
         _steg(
             6,
             "oversikt",
-            "Trykk på et selskap",
+            # Story 8.48: uten oppfordring om å trykke.
+            "Her går du inn på aksjesiden",
             anker=[f'{raden} td.selskap a[href^="/aksje/"]'],
             adresse=ADRESSE_OVERSIKT,
         ),
@@ -1383,6 +1451,9 @@ def _alle_stegene(eksempel: Eksempel | None) -> list[dict]:
             f"Hvorfor {navn} fikk {styrke} av {ANTALL_SJEKKER}",
             anker=[".sjekkort-rad", "p.sumrad"],
             ringer=[".sjekkort .skala .prikk"],
+            # U140 (gruppens svar 14.12 kl. 13:25): bredere og lavere boks, så
+            # prikken i det tredje kortet får ringen også ved 1366 × 768.
+            boks="bred",
         ),
         # Story 8.39 (spørsmål 20, svaret 11.12 kl. 13:45): boksen står øverst,
         # så grafen med navnene står under den, også ved 390 px. Spørsmål 21
@@ -1521,8 +1592,9 @@ def omvisningen(
     bytte: bool = False,
     ki_tjeneste: str = "",
 ) -> list[dict]:
-    """Stegene i omvisningen for versjonen: 30 i demoen og 29 i den ekte
-    (steg 20 bare i demoen), uten stegene om notatene med «Notater» av.
+    """Stegene i omvisningen for versjonen i REKKEFOELGE: 30 i demoen og 29
+    i den ekte (steg 20 bare i demoen), uten stegene om notatene med
+    «Notater» av, og i to deler med valgsteget mellom delene (story 8.48).
     Stegene på side får teksten (html); de andre bare det skriptet trenger
     for å gå videre. full er sann når appen følger TAK aksjer, så steg 29
     har raden «Lista er full» med teksten siden viser (valg.FULL); bytte er
@@ -1533,14 +1605,31 @@ def omvisningen(
     # Steg 12: «Appen starter med 15 aksjer», lista appen starter med i versjonen.
     if aksjer_fra_start is None:
         aksjer_fra_start = len(DEMOUNIVERS) if demo else len(AKSJEUNIVERS)
+    # Story 8.48: stegene i REKKEFOELGE, med delen, valgsteget og aksjesiden
+    # åpnet fra Min liste når rekkefølgen er i to deler.
+    alle = {s["nr"]: s for s in _alle_stegene(eksempel)}
+    alle[VALGSTEGET] = _steg(VALGSTEGET, "oversikt", VALGTITTEL, adresse=ADRESSE_OVERSIKT)
+    to_deler = VALGSTEGET in REKKEFOELGE
+    numrene = [
+        nr
+        for nr in REKKEFOELGE
+        if nr in alle
+        and nr <= SISTE_STEG
+        and not (nr in BARE_I_DEMOEN and not demo)
+        and not (nr in OM_NOTATENE and not notater)
+    ]
     ut = []
-    for steg in _alle_stegene(eksempel):
-        nr = steg["nr"]
-        if nr > SISTE_STEG or (nr in BARE_I_DEMOEN and not demo) or (nr in OM_NOTATENE and not notater):
-            continue
+    for n, nr in enumerate(numrene):
+        steg = alle[nr]
+        if to_deler:
+            steg["del"] = 2 if nr in DEL_2 else 1
+            steg["valg"] = nr == VALGSTEGET
+            if nr in PAA_AKSJESIDEN_FRA_MIN_LISTE:
+                steg.update(side="aksje", adresse="", fra=FRA_MIN_LISTE)
         if steg["side"] == side:
+            neste = numrene[n + 1] if n + 1 < len(numrene) else None
             steg["html"] = str(
-                _innhold(nr, p, demo, eksempel, i_aar, aksjer_fra_start, har_stjerne, full, bytte, ki_tjeneste)
+                _innhold(nr, p, demo, eksempel, i_aar, aksjer_fra_start, har_stjerne, full, bytte, ki_tjeneste, neste)
             )
         ut.append(steg)
     return ut

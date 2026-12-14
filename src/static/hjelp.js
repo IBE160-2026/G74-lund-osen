@@ -201,8 +201,8 @@
 // høyre, og knappene står på samme sted i alle steg. Ringene tegnes over
 // siden, og siden rulles så det ringede ikke ligger under boksen (del 6).
 // Hvor omvisningen er, står i sessionStorage, så den følger med fra side til
-// side. At den har åpnet seg selv første gang, står i localStorage, så det
-// trengs ingen migrasjon. Avgjørelsene står her som rene funksjoner, så
+// side. Hvor mange ganger den har åpnet seg selv, og om del 1 er gått
+// gjennom (story 8.48), står i localStorage, så det trengs ingen migrasjon. Avgjørelsene står her som rene funksjoner, så
 // testene kan kjøre dem med Node.
 const OMVISNING = {
   ADRESSE: {
@@ -216,7 +216,19 @@ const OMVISNING = {
   AKSJEN: "ose-omvisning-aksje", // sessionStorage: adressen til aksjesiden
   HOPP: "ose-omvisning-hopp", // sessionStorage: stegene som hoppes over
   MANGLER: "ose-omvisning-mangler", // sessionStorage: steg som manglet på siden sin
-  VIST: "ose-omvisning-vist", // localStorage: har åpnet seg selv én gang
+  // Story 8.48 (instruksjonen 13.12 kl. 23:47, steg 3): den åpner seg selv på
+  // del 1 de tre første gangene appen åpnes, og ikke etter at del 1 er gått
+  // gjennom («Utforsk selv» eller «Fortsett til del 2»). «Lukk» midt i del 1
+  // stopper bare den gangen (gruppens svar 14.12 kl. 01:08). Gangene, eller
+  // DEL1, står i localStorage med én nøkkel for demoen og én for den ekte
+  // versjonen (vistNoekkel), som i 8.44 (gruppens svar 14.12 kl. 10:50,
+  // spørsmål 10). Den gamle nøkkelen «ose-omvisning-vist» leses ikke, så den
+  // regnes som ingen gang.
+  GANGER: 3,
+  DEL1: "del1",
+  // Gjennomgangen 14.12 (ECH7 i 8.44): én nøkkel for hver versjon (iFanenNoekkel).
+  I_FANEN: "ose-omvisning-i-fanen", // sessionStorage, med -demo eller -ekte
+  DELEN: "ose-omvisning-delen", // sessionStorage: "1", "2" eller "hele"
   BRED: 1056, // fra denne bredden står hjelpen og panelet i kanten
   LUFT: 8, // ringen står så langt utenfor det ringede
 
@@ -227,9 +239,15 @@ const OMVISNING = {
 
   // Adressen et steg står på: stegets egen, aksjesiden fra oversikten, eller
   // investorsiden for den samme aksjen (steg 20). null når den ikke er kjent.
+  // Story 8.48: et steg med fra står på aksjesiden åpnet fra den siden, så
+  // lenken øverst sier hvor man kom fra («‹ Min liste»).
   adresse(s, aksjen) {
     if (s.adresse) return s.adresse;
-    if (s.side === "aksje") return aksjen || null;
+    if (s.side === "aksje") {
+      if (!aksjen) return null;
+      if (!s.fra) return aksjen;
+      return aksjen + (aksjen.includes("?") ? "&" : "?") + "fra=" + encodeURIComponent(s.fra);
+    }
     if (s.side === "investorside") {
       const symbol = (aksjen || "").replace(/^\/aksje\//, "").split(/[?#]/)[0];
       return symbol ? "/investorside/" + encodeURIComponent(symbol) : null;
@@ -287,10 +305,24 @@ const OMVISNING = {
   // «Steg 3 av 21»: nummeret blant stegene som vises (spørsmål 3), så
   // telleren er antallet steg i versjonen når alt finnes. hopp er stegene
   // eksempelet hopper over og stegene som manglet på siden sin (G3).
+  // Story 8.48: i to deler telles hver del for seg, «Del 1: 3 av 13», og
+  // valgsteget har ingen teller.
   teller(steg, j, hopp) {
-    const vises = steg.filter((s) => !OMVISNING.hoppes(s, hopp));
-    const nr = vises.indexOf(steg[j]) + 1;
-    return `Steg ${nr} av ${vises.length}`;
+    const s = steg[j];
+    if (s && s.valg) return "";
+    const delen = s && s.del ? s.del : 0;
+    const vises = steg.filter((x) => !OMVISNING.hoppes(x, hopp) && !x.valg && (x.del || 0) === delen);
+    const nr = vises.indexOf(s) + 1;
+    return delen ? `Del ${delen}: ${nr} av ${vises.length}` : `Steg ${nr} av ${vises.length}`;
+  },
+
+  // Story 8.48: stegene valget under «Omvisning» hopper over. Del 2 hopper
+  // over del 1 og valgsteget, og hele omvisningen over valgsteget. Del 1
+  // hopper ikke over noe: del 2 nås med «Fortsett til del 2».
+  hoppForDelen(steg, delen) {
+    if (delen === "2") return steg.filter((s) => s.del === 1).map((s) => s.nr);
+    if (delen === "hele") return steg.filter((s) => s.valg).map((s) => s.nr);
+    return [];
   },
 
   // Tilstanden som lagres når omvisningen går til en side.
@@ -342,10 +374,29 @@ const OMVISNING = {
     return Boolean(steg[i]) && steg[i].side === side;
   },
 
-  // Del 1, steg 2: omvisningen åpner seg selv første gang, bare på
-  // oversikten (spørsmål 20), og valget huskes i nettleseren.
+  // Del 1, steg 2: omvisningen åpner seg selv bare på oversikten
+  // (spørsmål 20), og det huskes i nettleseren. Story 8.48: de tre første
+  // gangene, og ikke etter at del 1 er gått gjennom.
+  gangene(vist) {
+    if (vist === null || vist === undefined) return 0;
+    return /^[0-9]+$/.test(vist) ? Number(vist) : Infinity;
+  },
+  etterAapning(vist) {
+    return String(OMVISNING.gangene(vist) + 1);
+  },
   skalAapneSelv(side, vist, iGang) {
-    return side === "oversikt" && vist === null && !iGang;
+    return side === "oversikt" && !iGang && OMVISNING.gangene(vist) < OMVISNING.GANGER;
+  },
+
+  // Nøkkelen i localStorage: hver sin for demoen og den ekte versjonen, som
+  // begge står på 127.0.0.1:8000.
+  vistNoekkel(versjon) {
+    return versjon === "demo" ? "ose-omvisning-demo" : "ose-omvisning-ekte";
+  },
+  // Gjennomgangen 14.12 (ECH7): at omvisningen har vært i gang i fanen,
+  // huskes for hver versjon, så demoen ikke stopper den ekte versjonen.
+  iFanenNoekkel(versjon) {
+    return OMVISNING.I_FANEN + (versjon === "demo" ? "-demo" : "-ekte");
   },
 
   // Spørsmål 18: omvisningen starter på oversikten uten valg. Står siden et
@@ -417,6 +468,17 @@ const FOLGLISTA = {
     if (bransjer.length && !bransjer.includes(rad.bransje)) return false;
     if (omsetning && rad.omsetning !== omsetning) return false;
     return true;
+  },
+  // Story 8.46 (AK7): med et søk står radene der tickeren eller navnet
+  // begynner med teksten, først, som ferdige_lister.soekeorden. Gir -1, 1
+  // eller 0; ved 0 avgjør sorteringen, så rekkefølgen innen hver gruppe er
+  // den samme som før.
+  foran(a, b, tekst) {
+    const t = (tekst || "").trim().toLowerCase();
+    if (!t) return 0;
+    const fa = a.kode.startsWith(t) || a.navn.startsWith(t);
+    const fb = b.kode.startsWith(t) || b.navn.startsWith(t);
+    return fa === fb ? 0 : fa ? -1 : 1;
   },
   // Sammenligningen for sorteringen: «omsatt» (høyest median først, ikke
   // målt sist), «navn» (A–Å, med Æ, Ø og Å sist) og «bransje» (rangen, så
@@ -510,6 +572,8 @@ if (typeof module === "object" && module.exports) {
   if (!Array.isArray(steg) || steg.length === 0) return;
   const O = OMVISNING;
   const SIDE = data.dataset.side;
+  const vist = O.vistNoekkel(data.dataset.versjon);
+  const iFanenNoekkel = O.iFanenNoekkel(data.dataset.versjon);
   const rot = document.documentElement;
   let boksen = null;
   let ringene = [];
@@ -877,7 +941,7 @@ if (typeof module === "object" && module.exports) {
       },
       { once: true }
     );
-    if (!felt.matches(":popover-open")) knapp.click();
+    if (!felt.matches(":popover-open")) trykkSelv(knapp);
   }
   // Gjennomgangen av PR 1 (AKF8): «Flytt til høyre» når feltet står til venstre.
   function flyttTekst() {
@@ -954,7 +1018,7 @@ if (typeof module === "object" && module.exports) {
     const flytt = panel.querySelector("button.panelflytt");
     if (flytt) flytt.textContent = NOTATPANEL.flyttTekst(true);
     if (panelet.varAapent) return;
-    knappen.click();
+    trykkSelv(knappen);
     // G13: panelskriptet lagrer «åpent» når knappen trykkes. Det gamle valget
     // skrives tilbake med en gang, så en ny lasting, en lenke eller Tilbake i
     // steg 27 ikke lar panelet stå åpent etterpå.
@@ -972,7 +1036,7 @@ if (typeof module === "object" && module.exports) {
     const sidenNaa = les("localStorage", NOTATPANEL.SIDEN);
     if (!panel.hidden && !varAapent && aapentNaa === aapent) {
       const lukk = panel.querySelector("button.panellukk");
-      if (lukk) lukk.click();
+      if (lukk) trykkSelv(lukk);
     }
     if (aapentNaa === aapent) skriv("localStorage", NOTATPANEL.AAPENT, aapent);
     const egenSide = sidenNaa !== siden;
@@ -1004,6 +1068,9 @@ if (typeof module === "object" && module.exports) {
     window.removeEventListener("resize", paaNytt);
     document.removeEventListener("click", etterKlikk, true);
     document.removeEventListener("toggle", etterKlikk, true);
+    document.removeEventListener("focusin", fang);
+    window.removeEventListener("keydown", retningen, true);
+    for (const type of STOPPES) window.removeEventListener(type, stoppUtenfor, true);
   }
   // Gjennomgangen av PR 2 (ECH10): etter et klikk eller når tabellen åpnes
   // eller lukkes, tegnes ringene på nytt når siden har endret seg.
@@ -1078,8 +1145,19 @@ if (typeof module === "object" && module.exports) {
     return finnes(s);
   }
 
+  // Story 8.48: stegene delen som er valgt under «Omvisning», hopper over.
+  function forDelen() {
+    return O.hoppForDelen(steg, les("sessionStorage", O.DELEN));
+  }
+  // Del 1 er gått gjennom: «Utforsk selv» eller «Fortsett til del 2»
+  // (gruppens svar 14.12 kl. 01:08). «Lukk» og Esc stopper bare denne gangen,
+  // og hele omvisningen, som ikke har valgsteget, stopper ikke selvåpningen.
+  function del1Ferdig() {
+    skriv("localStorage", vist, O.DEL1);
+  }
+
   function gaaTil(i, retning) {
-    const h = hopp();
+    const h = [...hopp(), ...forDelen()];
     const j = O.nesteSteg(steg, i, retning, SIDE, her(), sjekk, h);
     if (j < 0) return avslutt();
     const s = steg[j];
@@ -1094,15 +1172,80 @@ if (typeof module === "object" && module.exports) {
     vis(j);
   }
 
+  // Story 8.48 (instruksjonen, steg 3): mens omvisningen er åpen, kan man
+  // ikke trykke på siden bak, bare på knappene i boksen, så bare omvisningen
+  // gjør det stegene viser. Gjennomgangen av 8.48 (M2, valg b): ikke et lag
+  // over siden, men lyttere i fangstfasen, før siden ser hendelsen, som
+  // stopper trykk utenfor boksen og hjelpen omvisningen selv har åpnet
+  // (steg 3). Siden kan da rulles, også tabellen sidelengs på smal skjerm,
+  // og musa når grafen. Et trykk på siden gir boksen fokus. Som med laget
+  // stoppes bare det brukeren gjør (isTrusted), og omvisningens egne trykk
+  // (trykkSelv) går gjennom. Nettleseren uten hode i testene kan ikke lage
+  // ekte trykk, så window.omvisningSomBrukeren lar testene prøve det.
+  const STOPPES = ["pointerdown", "mousedown", "click", "auxclick", "submit", "keydown"];
+  let selv = false;
+  function trykkSelv(el) {
+    selv = true;
+    try {
+      el.click();
+    } finally {
+      selv = false;
+    }
+  }
+  function iOmvisningen(el) {
+    if (!(el instanceof Node)) return false;
+    return boksen.contains(el) || (hjelpen !== null && hjelpen.felt.contains(el));
+  }
+  // Musa på rullefeltet til en boks som ruller, skal kunne dra i det.
+  function paaRullefeltet(e) {
+    const el = e.target;
+    if (!(el instanceof Element) || el.clientWidth === 0) return false;
+    const ruller = el.scrollWidth > el.clientWidth || el.scrollHeight > el.clientHeight;
+    return ruller && (e.offsetX >= el.clientWidth || e.offsetY >= el.clientHeight);
+  }
+  function stoppUtenfor(e) {
+    if (!boksen || selv || (!e.isTrusted && !window.omvisningSomBrukeren)) return;
+    if (iOmvisningen(e.target)) return;
+    if (e.type === "keydown") {
+      // Bare tastene som trykker eller sender. Tab, Esc og piltastene virker,
+      // og mellomrom på selve siden ruller den.
+      if (e.key !== "Enter" && e.key !== " ") return;
+      if (e.target === document.body || e.target === document.documentElement) return;
+    }
+    if (e.type === "mousedown" && paaRullefeltet(e)) return;
+    e.stopImmediatePropagation();
+    // pointerdown hindres ikke, så fingeren fortsatt kan rulle.
+    if (e.type !== "pointerdown") e.preventDefault();
+    if (e.type === "click") boksen.focus({ preventScroll: true });
+  }
+  // Gjennomgangen av 8.48 (L1): fokus som går ut av boksen, kommer tilbake
+  // på den første knappen etter Tab og på den siste etter Shift+Tab, så
+  // knappene kan nås begge veier.
+  let bakover = false;
+  function retningen(e) {
+    if (e.key === "Tab") bakover = e.shiftKey;
+  }
+  function fang(e) {
+    if (!boksen || boksen.contains(e.target)) return;
+    if (hjelpen && hjelpen.felt.contains(e.target)) return;
+    const knappene = [...boksen.querySelectorAll("button")].filter((b) => !b.disabled && !b.hidden);
+    const maal = knappene.length ? knappene[bakover ? knappene.length - 1 : 0] : boksen;
+    bakover = false;
+    maal.focus({ preventScroll: true });
+  }
+
   function lagBoksen() {
     fokusFoer = document.activeElement;
     boksen = document.createElement("div");
     boksen.className = "omvisning";
     boksen.setAttribute("role", "dialog");
-    boksen.setAttribute("aria-modal", "false");
+    boksen.setAttribute("aria-modal", "true");
     boksen.setAttribute("aria-labelledby", "omvisning-tittel");
     boksen.tabIndex = -1;
     document.body.appendChild(boksen);
+    document.addEventListener("focusin", fang);
+    window.addEventListener("keydown", retningen, true);
+    for (const type of STOPPES) window.addEventListener(type, stoppUtenfor, true);
     document.body.classList.add("omvisning-aapen");
     document.addEventListener("keydown", tast);
     window.addEventListener("keydown", foerTasten, true);
@@ -1129,14 +1272,18 @@ if (typeof module === "object" && module.exports) {
     const s = steg[j];
     forlatSteget();
     merkMangler();
-    const h = [...hopp(), ...manglet()];
+    const h = [...hopp(), ...manglet(), ...forDelen()];
     naa = j;
     skriv("sessionStorage", O.STEGET, O.tilstand(j, 1, her(), s.nr));
     if (!boksen) lagBoksen();
     boksen.replaceChildren();
+    // Gjennomgangen av 8.48 (L4): i steg 3 åpner omvisningen hjelpen utenfor
+    // boksen, så boksen er ikke modal for skjermleseren der.
+    boksen.setAttribute("aria-modal", s.handling === "hjelpen" ? "false" : "true");
     // Story 8.42 (spørsmål 27): en smalere boks i steget (omvisning.py, boks).
     boksen.classList.toggle("omvisning-smal", s.boks === "smal");
     boksen.classList.toggle("oeverst", s.boks === "oeverst");
+    boksen.classList.toggle("bred", s.boks === "bred");
     const teller = document.createElement("p");
     teller.className = "omvisning-teller";
     teller.textContent = O.teller(steg, j, h);
@@ -1159,13 +1306,25 @@ if (typeof module === "object" && module.exports) {
     knappene.className = "omvisning-knapper";
     const tilbake = knapp("Tilbake", "omvisning-tilbake", () => gaaTil(j - 1, -1));
     tilbake.disabled = !lov.tilbake;
-    const neste = lov.ferdig
-      ? knapp("Ferdig", "omvisning-neste omvisning-ferdig", avslutt)
+    // Story 8.48 (instruksjonen, steg 2): «Tilbake» og «Neste» står på samme
+    // sted i alle steg, også i valgsteget og det siste. Knappen som avslutter,
+    // har sin egen plass: «Lukk», «Utforsk selv» i valgsteget og «Ferdig» i
+    // det siste steget. I valgsteget står «Fortsett til del 2» der «Neste» står.
+    const neste = s.valg
+      ? knapp("Fortsett til del 2", "omvisning-neste omvisning-fortsett", () => {
+          del1Ferdig();
+          gaaTil(j + 1, 1);
+        })
       : knapp("Neste", "omvisning-neste", () => gaaTil(j + 1, 1));
-    // Spørsmål 22 (stående regel 08.12 kl. 21:43): «Lukk» i alle steg utenom
-    // det siste, på samme plass.
-    const lukk = knapp("Lukk", "omvisning-lukk", avslutt);
-    lukk.hidden = lov.ferdig;
+    neste.disabled = lov.ferdig && !s.valg;
+    let lukk;
+    if (s.valg) {
+      lukk = knapp("Utforsk selv", "omvisning-lukk omvisning-utforsk", () => {
+        del1Ferdig();
+        avslutt();
+      });
+    } else if (lov.ferdig) lukk = knapp("Ferdig", "omvisning-lukk omvisning-ferdig", avslutt);
+    else lukk = knapp("Lukk", "omvisning-lukk", avslutt);
     knappene.append(lukk, tilbake, neste);
     boksen.append(teller, tittel, innhold, knappene);
     document.body.style.paddingBottom = boksen.offsetHeight + 32 + "px";
@@ -1175,9 +1334,16 @@ if (typeof module === "object" && module.exports) {
     boksen.focus({ preventScroll: true });
   }
 
-  function start() {
+  // Story 8.48: omvisningen i to deler. Uten deler (den gamle rekkefølgen)
+  // er alt som før 8.48.
+  const toDeler = steg.some((s) => s.del > 0);
+
+  // delen: "1", "2" eller "hele" (story 8.48), eller ingen uten deler.
+  function start(delen) {
     if (boksen) avslutt();
-    skriv("localStorage", O.VIST, "ja");
+    if (!toDeler) skriv("localStorage", vist, "ja");
+    skriv("sessionStorage", iFanenNoekkel, "1");
+    skriv("sessionStorage", O.DELEN, toDeler && typeof delen === "string" ? delen : null);
     skriv("sessionStorage", O.AKSJEN, null);
     skriv("sessionStorage", O.HOPP, null);
     skriv("sessionStorage", O.MANGLER, null);
@@ -1191,9 +1357,36 @@ if (typeof module === "object" && module.exports) {
     gaaTil(0, 1);
   }
 
+  // Story 8.48 (instruksjonen, steg 2): «Omvisning» øverst åpner et lite
+  // valg mellom del 1, del 2 og hele omvisningen, i boksen der omvisningen
+  // står.
+  const VALGENE = [
+    ["Del 1: Hvilke aksjer skilte seg ut – og hvorfor?", "1"],
+    ["Del 2: Slik bruker du resten av appen", "2"],
+    ["Hele omvisningen", "hele"],
+  ];
+  function visValget() {
+    if (!toDeler) return start();
+    if (boksen) avslutt();
+    lagBoksen();
+    boksen.classList.remove("omvisning-smal", "oeverst", "bred");
+    const tittel = document.createElement("h2");
+    tittel.id = "omvisning-tittel";
+    tittel.textContent = "Omvisning";
+    const valget = document.createElement("div");
+    valget.className = "omvisning-valget";
+    for (const [tekst, delen] of VALGENE) valget.append(knapp(tekst, "omvisning-del", () => start(delen)));
+    const knappene = document.createElement("div");
+    knappene.className = "omvisning-knapper";
+    knappene.append(knapp("Lukk", "omvisning-lukk", avslutt));
+    boksen.append(tittel, valget, knappene);
+    document.body.style.paddingBottom = boksen.offsetHeight + 32 + "px";
+    boksen.focus({ preventScroll: true });
+  }
+
   for (const b of document.querySelectorAll("button.omvisning-start[hidden]")) {
     b.hidden = false;
-    b.addEventListener("click", start);
+    b.addEventListener("click", () => visValget());
   }
 
   function oppstart() {
@@ -1207,7 +1400,14 @@ if (typeof module === "object" && module.exports) {
     // En annen side enn den omvisningen gikk til: den lukkes stille.
     if (lagret !== null) skriv("sessionStorage", O.STEGET, null);
     if (boksen) rydd();
-    if (O.skalAapneSelv(SIDE, les("localStorage", O.VIST), false) && her() === O.ADRESSE.oversikt) start();
+    // Story 8.48: én gang hver gang appen åpnes, altså én gang i fanen, og
+    // på del 1. Gangene telles i localStorage.
+    const gangene = les("localStorage", vist);
+    const iFanen = les("sessionStorage", iFanenNoekkel) !== null;
+    if (O.skalAapneSelv(SIDE, gangene, iFanen) && her() === O.ADRESSE.oversikt) {
+      if (toDeler) skriv("localStorage", vist, O.etterAapning(gangene));
+      start("1");
+    }
   }
 
   // Skriftene kan flytte siden når de er lastet: ringene tegnes på nytt.
@@ -1254,7 +1454,8 @@ if (typeof module === "object" && module.exports) {
     const bransjer = valgte();
     const omsetning = verdi("omsetning");
     const sortering = verdi("sorter") || "omsatt";
-    rader.sort((a, b) => FOLGLISTA.sammenlign(a.dataset, b.dataset, sortering));
+    // Story 8.46 (AK7): treffene fra starten først, så sorteringen.
+    rader.sort((a, b) => FOLGLISTA.foran(a.dataset, b.dataset, felt.value) || FOLGLISTA.sammenlign(a.dataset, b.dataset, sortering));
     lista.append(...rader);
     let vist = 0;
     let iFilteret = 0;

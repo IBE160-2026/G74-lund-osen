@@ -110,14 +110,15 @@ class HentEtterManus:
 
 class OllamaEtterManus(FalskOllama):
     """Falsk Ollama: utfallet for kallet til /api/generate med det nummeret
-    (status og svar, eller en feil), ellers en tekst."""
+    (status og svar, eller en feil), ellers en tekst. Story 8.51: lastingen
+    foer foerste tekst, uten prompt, telles ikke, fordi den ikke er en tekst."""
 
     def __init__(self, utfall):
         super().__init__(tekst=GOD_TEKST)
         self.utfall, self.generate = dict(utfall), 0
 
     def __call__(self, metode, url, json, tidsfrist):
-        if url.endswith("/api/generate"):
+        if url.endswith("/api/generate") and "prompt" in (json or {}):
             nr = self.generate
             self.generate += 1
             if nr in self.utfall:

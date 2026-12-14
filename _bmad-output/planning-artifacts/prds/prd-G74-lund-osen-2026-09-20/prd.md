@@ -2,7 +2,7 @@
 title: "PRD — OSE Signal"
 status: aktiv
 created: 2026-09-20
-updated: 2026-12-14T02:04
+updated: 2026-12-14T12:40
 ---
 
 # PRD — OSE Signal
@@ -665,17 +665,25 @@ bruker. Da kan ikke hjelpen si én ting mens koden gjør en annen.
   av samme kode, med bindestrek som minus. Signalstyrke, retningen, hver sjekk
   og børsometeret har én rad per merke med en kort forklaring.
 - **Omvisningen.** Omvisningen går gjennom oversikten, en aksjeside,
-  børsometeret, Min liste, «Følg en aksje» og Innstillinger, ett steg om gangen, i en boks som står fast nede til høyre, med «Lukk»,
-  «Tilbake» og «Neste» på samme sted i alle stegene og «Ferdig» på det siste.
+  børsometeret, Min liste, «Følg en aksje» og Innstillinger, ett steg om gangen, i en boks som står fast nede til høyre, med
+  «Tilbake» og «Neste» på samme sted i alle stegene. Knappen som avslutter, har
+  sin egen plass: «Lukk», «Utforsk selv» etter del 1 og «Ferdig» på det siste.
+  Den har to deler: del 1, «Hvilke aksjer skilte seg ut – og hvorfor?», og del
+  2, «Slik bruker du resten av appen», med et steg mellom dem der brukeren
+  velger å utforske selv eller fortsette. Telleren teller hver del for seg.
+  Mens omvisningen er åpen, når et trykk på siden ikke siden, men siden kan
+  rulles, og ingen tekst i den ber brukeren trykke på noe på siden.
   Hvert steg ringer inn det det forklarer. Navn, tall og merker hentes fra
   aksjen og dagen på skjermen, og de faste tallene fra parametrene. Knapper,
   merker, stjerner og brytere i boksen tegnes som i appen, og en fast tekst
   ved et tall fra appen stemmer for hvert utfall.
 - **Knappen øverst.** «Omvisning» står i raden øverst på sidene når «Vis
-  hjelp» er på og appen har aksjer med kurser. Et trykk starter omvisningen
-  med en gang, uten spørsmål.
-- **Første gang.** Første gang oversikten åpnes, starter omvisningen av seg
-  selv. At den har gjort det, huskes i nettleseren.
+  hjelp» er på og appen har aksjer med kurser. Et trykk åpner et valg mellom
+  del 1, del 2 og hele omvisningen.
+- **De første gangene.** De tre første gangene appen åpnes, starter del 1 av
+  omvisningen av seg selv på oversikten, men ikke etter at del 1 er gått
+  gjennom. Det huskes i nettleseren. Gangene telles hver for seg i demoen og
+  i den ekte versjonen.
 - **«Lær noe nytt».** Ikke i v1, men kan komme senere. Planen er en liten boks i
   oversikten med ett tips per dag, fra en fast liste. KI kan skrive utkast, men
   hvert tips kontrolleres og rettes av en av oss før det tas inn. Tipset er
@@ -690,8 +698,8 @@ leses som et råd (NFR-06).
 - Hvert steg i omvisningen peker på noe som finnes på siden.
 - Ingen hjelpetekst har et ord fra rådlista.
 - Et resultat i hjelpen er tegnet med det samme merket som i tabellen.
-- Omvisningen starter av seg selv bare første gang, og knappen øverst står fortsatt.
-- Et trykk på «Omvisning» starter omvisningen uten spørsmål.
+- Omvisningen starter av seg selv høyst tre ganger, og ikke etter at del 1 er gått gjennom, og knappen øverst står fortsatt.
+- Et trykk på «Omvisning» åpner valget mellom del 1, del 2 og hele omvisningen.
 - Med «Vis hjelp» av står ikke knappen, og omvisningen starter ikke av seg selv.
 - Uten aksjer med kurser står ikke knappen, og omvisningen starter ikke av seg selv.
 
@@ -1263,7 +1271,7 @@ intervall som aksjene. En henting koster da antallet aksjer pluss én (NFR-01).
   en vurdering.
 
 *Konsekvenser:*
-- En henting med 15 aksjer bruker 16 kall.
+- En henting med 15 aksjer bruker 16 kall, og 17 den ene gangen lista over Oslo Børs hentes (FR-412).
 - Et feilet indekskall gir 15 vurderinger og ingen indeksrad.
 - En lørdag i svaret lagres ikke.
 
@@ -1326,6 +1334,12 @@ avvises med en forklaring. En aksje brukeren har valgt selv, merkes «Egen».
   merkes «Utenfor målingen» i grått. Gult betyr 3 av 3 (`designregler.md` §3).
   Grensene i signalet gjelder uendret.
 - Ingen forslag fra KI om hvilke aksjer man bør følge (NFR-06).
+- Lista over aksjene på Oslo Børs hentes av hentingen med 1 kall når den
+  mangler i basen, bare med kall som er igjen av dagens og aldri fra
+  bonuskvoten (NFR-01). Svaret lagres urørt under `data/` og legges aldri i
+  repoet. Til lista er hentet, sier «Følg en aksje» og steg 3 «Lista over
+  aksjene på Oslo Børs er ikke hentet ennå. Den hentes ved neste henting og
+  bruker 1 kall.»
 
 **Ferdige lister:** de 15 i §3, «De 15 mest omsatte» på hele børsen, og én liste
 per bransje med de opptil 18 med høyest målt omsetning. «De 15 mest omsatte» står
@@ -1341,6 +1355,7 @@ som ferdig liste.
 - En aksje med 20 MNOK er merket «Utenfor målingen» overalt der den vises.
 - Ingen ferdig liste har mer enn 18.
 - «De 15 mest omsatte» har bare målte aksjer, de med høyest målt omsetning først.
+- En henting med tom liste over Oslo Børs bruker 1 kall til, og aldri fra bonuskvoten.
 
 #### FR-413 — Måling av omsetning
 
@@ -1400,7 +1415,9 @@ MNOK, 10–32 MNOK og under 10 MNOK, og Ikke målt ennå, og sorteringen «Mest
 omsatt først», «A–Å» eller «Bransje». Nivåene er bare visning og endrer ikke
 sjekkene eller merket «Utenfor målingen» (FR-412). Den sorterer aldri etter kursen eller
 signalet (NFR-06). Hver rad har den målte omsetningen med datoen, eller «ikke
-målt ennå».
+målt ennå». Med et søk står aksjene der tickeren eller navnet begynner med det
+som er skrevet, først, og treff inne i navnet etter. Over søket står «Aksjer
+appen alt følger, står ikke i lista.»
 
 Et klikk på «Følg» viser aksjen med bransjen, omsetningen og hvor mange kall
 neste henting bruker. Bransjen er fast og velges ikke av brukeren, og en aksje
@@ -1418,6 +1435,7 @@ henting, med «Fjern» eller «Angre».
 *Konsekvenser:*
 - En aksje appen følger, eller som venter, står ikke på siden.
 - Lista på siden er aldri ordnet etter kursen eller signalet.
+- Søket «b» gir aksjene som begynner med b, foran dem som har b inne i navnet.
 - En aksje på 10 MNOK står i 10–32 MNOK og er merket «Utenfor målingen».
 - Nivået regnes av det uavrundede tallet, så en aksje som vises som «ca. 10,0 MNOK», kan stå i under 10 MNOK.
 - Etter «Følg aksjen» har aksjen stjernen og står i Min liste før hentingen.

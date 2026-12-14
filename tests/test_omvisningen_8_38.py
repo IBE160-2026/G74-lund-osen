@@ -20,6 +20,16 @@ from signalberegning import BLANDET, INGEN, NEGATIV, POSITIV, STANDARD
 from tallformat import tall
 from test_omvisningen_8_37c import _vurdering, demomal, ekte, ektemal, klient, steget, tekst  # noqa: F401
 
+
+@pytest.fixture(autouse=True)
+def _den_gamle_rekkefoelgen(monkeypatch):
+    """Story 8.48: testene her gjelder den gamle rekkefølgen, 1–30, som
+    settes tilbake med én linje i omvisning.py. Omvisningen i to deler
+    prøves i test_omvisningen_i_to_deler_8_48.py og
+    test_omvisningen_i_to_deler_8_48_nettleser.py."""
+    monkeypatch.setattr(omvisning, "REKKEFOELGE", omvisning.GAMMEL_REKKEFOELGE)
+
+
 RETNINGENE = (POSITIV, NEGATIV, BLANDET, INGEN)
 
 
@@ -296,7 +306,9 @@ class TestRegel2:
         «lagres på denne maskinen» i demoen."""
         eks = _eks(dag=date(2026, 10, 7))
         t1 = tekst(_html(1, "oversikt", demo=demo))
-        assert "skilte seg ut siste børsdag – og hvorfor?" in t1 and "i dag – og hvorfor" not in t1
+        # Gruppens svar 14.12 kl. 12:50: steg 1 begynner med setningen om OSE og
+        # Signal, og spørsmålet fra R1 er tatt bort. «i dag» står fortsatt ikke der.
+        assert t1.startswith("OSE står for Oslo Stock Exchange") and "i dag – og hvorfor" not in t1
         assert "Et eksempel fra onsdag 07.10" in tekst(_html(2, "oversikt", eksempel=eks, demo=demo, i_aar=2026))
         h4 = _html(4, "oversikt", demo=demo)
         assert 'data-krever="h1.overskrift mark"' in h4 and 'data-krever=".tallforklaring"' in h4
@@ -402,8 +414,8 @@ class TestStegene:
     def test_steg_23_min_liste(self):
         """Ville feilet uten de to radene om stjernene (AK48)."""
         t = tekst(_html(26, "min_liste"))
-        assert "i Min liste: trykk for å ta den ut" in t
-        assert "ikke i Min liste: trykk for å ta den inn" in t
+        assert "i Min liste: et trykk tar den ut" in t
+        assert "ikke i Min liste: et trykk tar den inn" in t
 
     def test_steg_25_omsetningen(self):
         """Ville feilet med «Velg [Alle] for å se resten», som bare stemmer

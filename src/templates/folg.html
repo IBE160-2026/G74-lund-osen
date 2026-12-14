@@ -102,7 +102,13 @@
         <td class="valg">{% if egne and egne.full and not gammel %}<span class="lista-full">Lista er full</span>{% else %}<a class="knapp hoved" href="{{ folglenke(a.kode, gammel.symbol if gammel else none) }}" aria-label="{{ 'Bytt inn' if gammel else 'Følg' }} {{ a.navn }}">{{ 'Bytt inn' if gammel else 'Følg' }}</a>{% endif %}</td>
       </tr>
     {%- endmacro %}
-    <p class="antall-folg"><span id="antall-alle">{{ alle|length }}</span> aksjer på {{ 'Demo Børs' if eksempeltall else 'Oslo Børs' }} kan følges. {{ hjelpeknapp("hjelp-folg", "Hjelp: følg en aksje") }}</p>
+    {#- Story 8.46 (gruppens svar 13.12 kl. 21:32): så lenge boersliste er
+        tom, står teksten om at lista ikke er hentet, i stedet for «0 aksjer
+        på Oslo Børs kan følges.». Linja om aksjene appen alt følger står
+        under antallet og over søket. Begge tekstene er godkjent ordrett. #}
+    {% if boerslista_tom %}<p class="antall-folg boerslista-tom">{{ boerslista_ikke_hentet }} {{ hjelpeknapp("hjelp-folg", "Hjelp: følg en aksje") }}</p>
+    {% else %}<p class="antall-folg"><span id="antall-alle">{{ alle|length }}</span> aksjer på {{ 'Demo Børs' if eksempeltall else 'Oslo Børs' }} kan følges. {{ hjelpeknapp("hjelp-folg", "Hjelp: følg en aksje") }}</p>
+    {% endif %}<p class="alt-fulgt">Aksjer appen alt følger, står ikke i lista.</p>
     {#- Story 8.26 (gruppens ønske 11.11 kl. 19:36, tillegg 6): filteret
         holder plassen etter et klikk på en brikke, en omsetning eller en
         sortering, og etter «Vis» og «Alle». #}

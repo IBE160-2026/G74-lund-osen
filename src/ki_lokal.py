@@ -13,8 +13,19 @@ raden. Feiler en av de tre, blir feltet None, og teksten staar.
 
 Alt som gaar galt med selve teksten, gir ModellFeilet (ki_modell.py), med en
 kort grunn uten adressen, saa ingenting fra .env havner i loggen.
+
+Story 8.51 (kravet 14.12 kl. 01:52): foerste tekst etter en omstart laster
+modellen, og med lite ledig minne tok det mer enn tidsfristen for en tekst.
+last() laster den derfor foer foerste tekst, med /api/generate uten prompt,
+slik Ollamas dokumentasjon (docs/api.md, «Load a model») sier, og med en egen
+grense, LASTEGRENSE. Kallet gaar i en egen traad, saa den som kaller, kan
+si at den venter. Feiler lastingen eller gaar tiden ut, gir last() grunnen,
+og hentingen skriver ingen rader for dagen (ki_tekst.py). Kommandoen
+ki_last.py bruker last_inn() foer hentingen i startvinduet.
 """
 
+import threading
+import time
 from collections.abc import Callable
 
 import requests
@@ -26,7 +37,32 @@ MODELL = "gemma4:e4b"
 SEED = 42
 TEMPERATUR = 0.0
 # Den foerste teksten laster modellen og tok 79,9 s med grafikkort i §19.
+# Story 8.51: modellen er lastet foer foerste tekst (last), saa fristen
+# gjelder bare teksten. Uten grafikkort var medianen 7,7 s i §19.
 TIDSFRIST = 180
+# Story 8.51: oevre grense for aa laste modellen. Den verste maalte lastingen
+# var 62 s (14.12, med 2,3 GB ledig minne), og 10 minutter er mer enn sju
+# ganger det. Begrunnelsen staar i spec-8-51-ki-venter-paa-modellen.md.
+LASTEGRENSE = 600
+# Hvor ofte last() sier at den venter fortsatt.
+FREMDRIFT = 60
+# Hvor lenge Ollama holder modellen inne etter lastingen, til foerste tekst.
+# Hver tekst etterpaa har Ollamas standard paa 5 minutter, som foer. L2 i
+# gjennomgangen: 5 minutter ogsaa her, saa en lasting som gikk ut paa tid,
+# men som Ollama fullfoerte, ikke holder minnet i 30 minutter.
+LIGG_INNE = "5m"
+# L12: lastet modellen for mindre enn saa mange sekunder siden i samme
+# kjoering, lastes den ikke igjen (nytt forsoek i 2.3b), under LIGG_INNE.
+NYLIG_LASTET = 4 * 60
+# Grunnene fra last() begynner med dette, saa hentingen kan gi rett raad.
+LASTINGEN = "språkmodellen "
+# Grunnen naar tiden gikk ut i lastingen, foran grensen.
+TIDEN_UTE = "språkmodellen ble ikke klar innen "
+# T3 i gjennomgangen: gikk tiden ut i ki_last.py, skriver den denne fila i
+# data/ med klokkeslettet, og hentingen i samme start hopper over lastingen
+# naar fila er yngre enn FERSK sekunder. Fila brukes én gang.
+LASTING_FEILET_FIL = "ki-lasting-feilet"
+FERSK = 30 * 60
 
 Http = Callable[[str, str, dict | None, float], tuple[int, object]]
 
@@ -39,6 +75,20 @@ def http(metode: str, url: str, json: dict | None, tidsfrist: float) -> tuple[in
     except ValueError:
         innhold = None
     return svar.status_code, innhold
+
+
+def varighet(sekunder: float) -> str:
+    """Grensen med vanlige ord: minutter fra ett minutt, ellers sekunder."""
+    if sekunder >= 60:
+        minutter = round(sekunder / 60)
+        return "1 minutt" if minutter == 1 else f"{minutter} minutter"
+    return f"{round(sekunder)} s"
+
+
+def ventelinje(sekunder: float, grense: float) -> str:
+    """Linja last() skriver hver gang FREMDRIFT er gaatt (L7). Minuttene er
+    tiden vi har ventet, ikke tall fra kildene (regel 16)."""
+    return f"Venter fortsatt på språkmodellen, {round(sekunder / 60)} min så langt. Grensen er {varighet(grense)}."
 
 
 def _med_tag(navn) -> str | None:
@@ -60,6 +110,8 @@ class OllamaModell:
         seed: int = SEED,
         temperatur: float = TEMPERATUR,
         tidsfrist: float = TIDSFRIST,
+        lastegrense: float = LASTEGRENSE,
+        fremdrift: float = FREMDRIFT,
     ):
         self.url = url.rstrip("/")
         self.modell = modell
@@ -67,6 +119,10 @@ class OllamaModell:
         self._seed = seed
         self._temperatur = temperatur
         self._tidsfrist = tidsfrist
+        self._lastegrense = lastegrense
+        self._fremdrift = fremdrift
+        # L12: naar last_inn sist lastet modellen, med time.monotonic.
+        self._lastet_ved: float | None = None
 
     def _kall(self, metode: str, sti: str, json: dict | None = None, tidsfrist: float = 10):
         return self._hent(metode, self.url + sti, json, tidsfrist)
@@ -123,6 +179,71 @@ class OllamaModell:
         if _med_tag(self.modell) not in navn:
             return f"modellen {self.modell} er ikke hentet (ollama pull {self.modell})"
         return None
+
+    def last_inn(self, venter: Callable[[float], None] | None = None) -> str | None:
+        """Story 8.51: laster modellen i minnet, med /api/generate uten
+        prompt og keep_alive, og venter hoeyst LASTEGRENSE. Gir grunnen naar
+        den ikke ble klar, uten adressen og uten Ollamas feiltekst, ellers
+        None. venter kalles med sekundene saa langt hver gang FREMDRIFT er
+        gaatt. En feil som ikke kommer fra requests, reises igjen her, som
+        nettsperren i testene."""
+        kropp = {"model": self.modell, "keep_alive": LIGG_INNE}
+        utfall: dict[str, object] = {}
+
+        def kall() -> None:
+            try:
+                utfall["svar"] = self._kall("POST", "/api/generate", kropp, self._lastegrense)
+            except BaseException as feil:  # gis videre til traaden som venter
+                utfall["feil"] = feil
+
+        traad = threading.Thread(target=kall, name="last-modellen", daemon=True)
+        start = time.monotonic()
+        traad.start()
+        while True:
+            igjen = self._lastegrense - (time.monotonic() - start)
+            if igjen <= 0:
+                break
+            traad.join(min(self._fremdrift, igjen))
+            if not traad.is_alive():
+                break
+            ventet = time.monotonic() - start
+            if venter is not None and ventet < self._lastegrense:
+                venter(ventet)
+        if traad.is_alive():
+            return f"{TIDEN_UTE}{varighet(self._lastegrense)}"
+        feil = utfall.get("feil")
+        if isinstance(feil, requests.Timeout):
+            return f"{TIDEN_UTE}{varighet(self._lastegrense)}"
+        if isinstance(feil, requests.ConnectionError):
+            # L8: sjekken fikk svar, saa Ollama sluttet aa svare under lastingen.
+            return "språkmodellen kunne ikke startes: Ollama sluttet å svare"
+        if isinstance(feil, requests.RequestException):
+            return f"språkmodellen kunne ikke startes ({type(feil).__name__})"
+        if isinstance(feil, BaseException):
+            raise feil
+        status, svar = utfall["svar"]
+        if status == 404:
+            return f"modellen {self.modell} er ikke hentet (ollama pull {self.modell})"
+        if status != 200:
+            return f"språkmodellen kunne ikke startes: Ollama svarte HTTP {status}"
+        if not isinstance(svar, dict) or svar.get("done") is not True:
+            # L1: Ollamas svar paa en lasting har "done": true.
+            return "språkmodellen kunne ikke startes (uventet svar)"
+        self._lastet_ved = time.monotonic()
+        return None
+
+    def last(self, skriv: Callable[[str], None] = print) -> str | None:
+        """Story 8.51: lastingen foer foerste tekst i hentingen, med
+        fremdriften i utskriften. Kalles av ki_tekst._ikke_klar etter
+        sjekk(), og bare for lokal. L12: er modellen lastet i samme kjoering
+        for mindre enn NYLIG_LASTET siden, gjoeres ingenting."""
+        if self._lastet_ved is not None and time.monotonic() - self._lastet_ved < NYLIG_LASTET:
+            return None
+        skriv(f"Starter språkmodellen ({self.modell}). Første gang etter en omstart kan det ta noen minutter.")
+        grunn = self.last_inn(lambda sekunder: skriv(ventelinje(sekunder, self._lastegrense)))
+        if grunn is None:
+            skriv("Språkmodellen er klar.")
+        return grunn
 
     def _les(self, sti: str):
         try:
