@@ -785,6 +785,18 @@ class TestVertsnavnet:
         annen = klient.post("/ki", base_url=ADRESSEN, headers={"Origin": "http://annen.localhost:8000"}, data={})
         assert annen.status_code == 403
 
+    @pytest.mark.parametrize("rute", ["/min-liste/merk", "/aksje/EQNR.OL/notat", "/innstillinger"])
+    def test_stjernen_notatene_og_innstillingene_godtar_origin_med_vertsnavnet(self, klient, rute):  # noqa: F811
+        """TH7 i gjennomgangen 14.12 (lav). Stjernen, notatene og
+        innstillingene har samme sjekk av Origin som bryteren. Ville feilet
+        hvis en av dem avviste skjemaet fra siden når den er åpnet på
+        vertsnavnet, eller godtok en annen side. Skjemaet er tomt, så ingenting
+        skrives."""
+        egen = klient.post(rute, base_url=ADRESSEN, headers={"Origin": ADRESSEN}, data={})
+        assert egen.status_code != 403, egen.status_code
+        annen = klient.post(rute, base_url=ADRESSEN, headers={"Origin": "http://annen.localhost:8000"}, data={})
+        assert annen.status_code == 403
+
     def test_waitress_svarer_med_vertsnavnet(self, klient):  # noqa: F811
         """Ville feilet hvis waitress avviste vertsnavnet, slik den ekte
         webserveren i startskriptene ville gjort."""
