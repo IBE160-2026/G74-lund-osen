@@ -73,6 +73,7 @@ def _foer(
     aksjen: str = "",
     vist: str | None = "ja",
     i_fanen: bool = False,
+    delen: str | None = None,
 ) -> str:
     """Før skriptet: adressen siden har i appen, omvisningen på indeksen i
     eller ikke i gang, gangene den har åpnet seg selv, om den alt har vært i
@@ -84,6 +85,8 @@ def _foer(
     )
     vist_ = f"localStorage.setItem('ose-omvisning-vist', {json.dumps(vist)});" if vist else ""
     fanen = "sessionStorage.setItem('ose-omvisning-i-fanen', '1');" if i_fanen else ""
+    if delen:
+        fanen += f"sessionStorage.setItem('ose-omvisning-delen', {json.dumps(delen)});"
     return (
         "<script>"
         f"window.omvisningAdressen = {json.dumps(adresse)};"
@@ -333,3 +336,49 @@ def test_aapner_seg_selv_de_tre_foerste_gangene(klient, tmp_path, vist, i_fanen,
     assert (r["boks"], r["vist"]) == ventet, r
     if r["boks"]:
         assert r["teller"] == "Del 1: 1 av 13", r
+
+
+ESC = 'document.activeElement.dispatchEvent(new KeyboardEvent("keydown", {key: "Escape", bubbles: true}));'
+
+
+@pytest.mark.parametrize("handling", ["Lukk", "Esc"])
+@pytest.mark.parametrize(("vist", "etter"), [(None, "1"), ("2", "3")])
+def test_lukk_i_del_1_stopper_bare_denne_gangen(klient, tmp_path, handling, vist, etter):  # noqa: F811
+    """Gruppens svar 14.12 kl. 01:08 (steg 1): «Lukk» midt i del 1 stopper
+    bare denne gangen. Omvisningen åpner seg igjen neste gang, høyst 3 ganger
+    i alt, og slutter først etter «Utforsk selv» eller «Fortsett til del 2».
+    Ville feilet hvis «Lukk» eller Esc i del 1 skrev at del 1 var gått
+    gjennom, eller gangen ikke ble talt."""
+    html = klient.get("/").data.decode("utf-8")
+    gjoer = 'document.querySelector(".omvisning .omvisning-lukk").click();' if handling == "Lukk" else ESC
+    skriptet = f"""
+      await vent(80);
+      const foer = Boolean(document.querySelector(".omvisning"));
+      document.querySelector(".omvisning .omvisning-neste").click();
+      await vent(80);
+      {gjoer}
+      await vent(80);
+      ferdig({{foer, boks: Boolean(document.querySelector(".omvisning")),
+              vist: localStorage.getItem("ose-omvisning-vist")}});
+    """
+    r = _kjoer(html, tmp_path, BREDDE, HOEYDE, skriptet, _foer("/", vist=vist))
+    assert r == {"foer": True, "boks": False, "vist": etter}, r
+
+
+def test_hele_omvisningen_stopper_ikke_selvaapningen(klient, tmp_path):  # noqa: F811
+    """Gruppens svar 14.12 kl. 01:08: selvåpningen slutter først etter
+    «Utforsk selv» eller «Fortsett til del 2». «Hele omvisningen» har ikke
+    valgsteget (spørsmål 4), så «Neste» fra steg 3 til del 2 skriver ikke at
+    del 1 er gått gjennom."""
+    html = klient.get("/").data.decode("utf-8")
+    i = next(j for j, s in enumerate(dataene(html)["steg"]) if s["nr"] == 3)
+    skriptet = """
+      await vent(80);
+      document.querySelector(".omvisning .omvisning-neste").click();
+      await vent(80);
+      const boks = document.querySelector(".omvisning");
+      ferdig({tittel: boks.querySelector("h2").textContent, teller: boks.querySelector(".omvisning-teller").textContent,
+              vist: localStorage.getItem("ose-omvisning-vist")});
+    """
+    r = _kjoer(html, tmp_path, BREDDE, HOEYDE, skriptet, _foer("/", i=i, vist="1", i_fanen=True, delen="hele"))
+    assert r == {"tittel": "Det viktigste først", "teller": "Del 2: 1 av 17", "vist": "1"}, r
