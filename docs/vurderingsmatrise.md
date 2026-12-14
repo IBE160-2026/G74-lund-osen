@@ -2,7 +2,7 @@
 title: "Vurderingsmatrise for del 1"
 status: aktiv
 created: 2026-10-16
-updated: 2026-12-14T12:10
+updated: 2026-12-14T13:06
 ---
 
 # Vurderingsmatrise for del 1
@@ -21,6 +21,10 @@ Status per kriterium for del 1 av mappen i IBE160 høsten 2026: hva vi leverer, 
 **Kilden for kriteriene:** «Sensorveiledning – Del 1» for IBE160 høsten 2026, som gruppen har fått. Den ligger ikke i repoet og er ikke lest i økta som laget matrisen, så ingenting her siteres fra den. Kriteriene og vektene står i instruksjonen 16.10 kl. 00:17 ([`ai-prompts/2026-10-16.md`](ai-prompts/2026-10-16.md)), og de samme sju med de samme vektene står i [tilbakemeldingen på briefen](../_bmad-output/planning-artifacts/tilbakemelding-product-brief.md), del 2.
 
 «Hva vi leverer» bygger på [briefen v8](../_bmad-output/planning-artifacts/product-brief.md) (taggen `arbeidskrav-product-brief-v8`) og [PRD-en](../_bmad-output/planning-artifacts/prds/prd-G74-lund-osen-2026-09-20/prd.md).
+
+## Status 14.12.2026
+
+*Lagt til 2026-12-14 (SM-1, gruppens svar kl. 13:05):* SM-1 (Brukerutfall) er nådd 13.12 i brukertest 3, med forbeholdet «så vidt»: under 5 minutter, uten hjelp, i demoen, med én person utenfor gruppen. Den nøyaktige tiden er ikke notert ([`brukertest.md`](brukertest.md), «Resultatet 13.12 (brukertest 3)»). Brukertest 1 og 2 nådde ikke målet.
 
 ## Status 14.11.2026
 
