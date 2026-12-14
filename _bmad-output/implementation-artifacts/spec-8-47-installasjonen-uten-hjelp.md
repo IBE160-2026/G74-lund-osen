@@ -2,7 +2,7 @@
 title: 'Story 8.47: Installasjonen uten hjelp'
 type: 'feature'
 created: '2026-12-13'
-updated: '2026-12-14T01:58'
+updated: '2026-12-14T02:04'
 status: 'in-progress'
 route: 'dispatch'
 baseline_commit: '9edb24a9'
@@ -550,6 +550,45 @@ Rådet anbefalte alle. Ordrett i dagsfila 14.12.
 
 Da står ingen åpne på middels eller høyt fra spørsmålene.
 
+### Gruppens svar 14.12 kl. 02:05: spørsmål 11, 12 og 13
+
+Rådet anbefalte alle. Ordrett i dagsfila 14.12. Svaret lukker spørsmål 11,
+12 og 13 (regel 25):
+
+- **13: én linje for hentingen står**, som bygget. Hentingen og kveldsjobben
+  endres ikke for å dele opp linjene. **En egen linje før den** for
+  språkmodellen, ordrett: «Starter språkmodellen Gemma … (første gang kan det
+  ta noen minutter) … ferdig». Den kommer fra kommandoen story 8.51 lager
+  (grenen `story-8-51-ki-venter-paa-modellen`, som flettes først), mens
+  modellen lastes, så vinduet aldri står stille i minutter uten forklaring.
+  **Ikke bygget ennå:** kallet bygges når 8.51 er flettet og grenen er
+  rebaset (vinduet sier fra). Punkt L4 på sjekklista.
+- **11: Mac får «høyreklikk eller Cmd+V»** i steg 3 i boksen. Windows
+  beholder «høyreklikk eller Ctrl+V». Steg 3 på Mac, ordrett: «3. KOM
+  TILBAKE TIL DETTE VINDUET og lim inn nøkkelen: høyreklikk eller Cmd+V, og
+  trykk Enter.» Installasjonen og hjelpen sier «med et høyreklikk eller
+  Cmd+V på Mac».
+- **12: takke-setningen nevner Gemma bare når Gemma faktisk installeres.**
+  Windows uten Gemma og Mac får setningen uten Gemma. Bygget slik:
+  `Ki-Forbered` i `ki-modell.ps1` avgjør, uten å skrive noe og uten å
+  hente noe, om Gemma hentes. Den kjøres før boksen, rett etter at `.env`
+  finnes. `Ki-HenterGemma` gir svaret, og takke-setningen rett etter at
+  nøkkelen er lagret, velger setningen med eller uten Gemma etter det.
+  `Ki-Installer` skriver beskjeden og henter etterpå, der `Tilby-KI` sto
+  før, og `Tilby-KI` er `Ki-Forbered` og så `Ki-Installer`. Gemma hentes
+  ikke når `.env` har en annen tjeneste enn `lokal`, `data\ki-nei-ekte`
+  finnes, modellen er der, plassen mangler, eller
+  `OSE_START_UTEN_INSTALLASJON=1`.
+
+**Spørsmål fra svaret kl. 02:05:**
+
+16. **«Starter Ollama i bakgrunnen …» før boksen** (lav). Er Ollama
+    installert, men stoppet, må den startes for å se om den har modellen.
+    Siden `Ki-Forbered` nå kjøres før boksen, står den linja da før boksen,
+    ikke etter takke-setningen. Det skjer bare den første gangen nøkkelen
+    legges inn, på en maskin der Ollama er installert fra før og ikke
+    kjører. *Forslag:* som bygget.
+
 ### Gruppens svar 14.12 kl. 01:47: korte linjer i vinduet, det tekniske i loggfila
 
 Rådet anbefalte det. Ordrett i dagsfila 14.12. Steg 1 i samme svar (KI-teksten
@@ -591,7 +630,8 @@ tidsfristen der er ikke endret. Bygget på Windows og Mac:
 
 **Spørsmål fra svaret kl. 01:47** (regel 25):
 
-13. **Én linje for hentingen** (middels). Svaret har «Henter kursene …
+13. **Lukket med svaret kl. 02:05: én linje står, og en egen linje for
+    språkmodellen kommer fra 8.51.** **Én linje for hentingen** (middels). Svaret har «Henter kursene …
     ferdig», «Regner signalet … ferdig» og «Lager KI-tekst … ferdig» som
     eksempler. Alle tre skjer i `src/fetch_prices.py`, i én kjøring, og
     vinduet kan ikke se når én del er ferdig uten at hentingen skriver egne
@@ -646,12 +686,14 @@ eodhd.com.»), fordi boksen sier det samme og mer. Bygget på Windows og Mac:
 **Spørsmål fra tillegget** (middels, regel 25: står åpent til gruppen har
 svart):
 
-11. **Ctrl+V på Mac** (middels). Boksen står ordrett på Mac også, med
+11. **Lukket med svaret kl. 02:05: «høyreklikk eller Cmd+V» på Mac, bygget.**
+    **Ctrl+V på Mac** (middels). Boksen står ordrett på Mac også, med
     «høyreklikk eller Ctrl+V». I Terminal på Mac limer Cmd+V inn, ikke
     Ctrl+V; høyreklikk gir menyen med «Lim inn». Ctrl+V gir et kontrolltegn,
     som vinduet hopper over, så nøkkelen blir ikke feil. *Forslag:* «høyreklikk
     eller Cmd+V» i boksen på Mac. Ikke bygget, fordi boksen skulle stå ordrett.
-12. **Gemma i takke-setningen** (lav). På Windows står «Nå installeres
+12. **Lukket med svaret kl. 02:05: Gemma bare når den faktisk installeres,
+    bygget.** **Gemma i takke-setningen** (lav). På Windows står «Nå installeres
     språkmodellen Gemma» også når `.env` har en annen tjeneste enn `lokal`,
     eller `data\ki-nei-ekte` finnes; da hentes ikke Gemma. *Forslag:* som
     bygget, fordi det gjelder bare den som har endret `.env` før første start.
@@ -735,6 +777,14 @@ svarene i `docs/brukertest.md` etterpå.
   ja eller nei. Skriv ned en linje som var teknisk.
 - L2. `data\start.log` i mappa finnes og har det tekniske fra hentingen: ja
   eller nei.
+- L4. Når 8.51 er flettet og bygget inn: «Starter språkmodellen Gemma …
+  (første gang kan det ta noen minutter) … ferdig» sto før hentingen, og
+  vinduet sto aldri stille i minutter uten forklaring: ja eller nei.
+- L5. Mac: steg 3 i boksen sa «høyreklikk eller Cmd+V», og Cmd+V limte inn
+  nøkkelen med stjerner: ja eller nei.
+- L6. Takke-setningen nevnte Gemma bare når Gemma ble hentet etterpå
+  (Windows uten Gemma, for eksempel med `OSE_KI_TJENESTE` satt til en annen
+  tjeneste, og Mac: uten Gemma): ja eller nei.
 - L3. Snarveien ble laget uten spørsmål, og vinduet ventet ikke 30 sekunder
   på noe: ja eller nei.
 
