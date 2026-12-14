@@ -4,18 +4,18 @@
 
 Gruppe G74 (Ai Ai Ai) i IBE160 Programmering med KI, Høgskolen i Molde, høsten 2026.
 
-OSE Signal viser 15 aksjer på Oslo Børs som omsettes mye, samlet i én oversikt, og med «Følg en aksje» kan lista ha opptil 18. Tre enkle sjekker – trend, bevegelse og interesse (handelsvolum) – gir hver aksje en signalstyrke fra 0 til 3, så en vanlig sparer kan se hva som har endret seg, og hvorfor. Beregningene gjøres med vanlig programkode, og KI kan forklare signalet med ord. Appen gir ikke råd om å kjøpe eller selge. Versjon 1 er ferdig, og «Ekstra» under «Status» er det som er ferdig utover briefen.
+OSE Signal viser 15 aksjer på Oslo Børs som omsettes mye, samlet i én oversikt, og med «Følg en aksje» kan lista ha opptil 18. Tre enkle sjekker – trend, bevegelse og interesse (handelsvolum) – gir hver aksje en signalstyrke fra 0 til 3, så en vanlig sparer kan se hva som har endret seg, og hvorfor. Beregningene gjøres med vanlig programkode, og KI kan forklare signalet med ord. Appen gir ikke råd om å kjøpe eller selge. Versjon 1 er ferdig. Under «Status» står «Ekstra», det som er ferdig utover briefen, og «Senere», det som ikke er med i v1.
 
 Vi kalte appen OSE Signal fordi den viser signaler for aksjer på Oslo Børs. OSE står for Oslo Stock Exchange. Ordet «Signal» viser til de tre tingene vi sjekker for hver aksje: trend, bevegelse og interesse. Jo flere av sjekkene som gir utslag, desto sterkere blir signalet.
 
 [[8.48: bildet under byttes til toppen av aksjesiden for eksempelaksjen i demoen (navnet, 3 av 3, retningen, merkene og «Hvorfor signalet ble 3»), tatt etter at 8.48 er flettet, med teksten «Hva signalet sier: [navn] (oppdiktet) fikk 3 av 3 fredag. De tre sjekkene viser hvorfor.»]]
 
-![Toppen av oversikten i demoen, med overskriften, ingressen og kortet som forklarer signalet, med oppdiktede selskaper og kurser, ikke data fra Oslo Børs](docs/appen/oversikten-topp-demo.png)
-*Toppen av oversikten i demoen, med oppdiktede selskaper og kurser.*
+![Toppen av oversikten i demoen, med overskriften, ingressen og kortet som forklarer signalet, med oppdiktede selskaper og kurser («Eksempeltall»), ikke data fra Oslo Børs](docs/appen/oversikten-topp-demo.png)
+*Toppen av oversikten i demoen, med oppdiktede selskaper og kurser («Eksempeltall»).*
 
 Flere bilder: [[[8.48: antallet telles etter de nye bildene]] 19 bilder av appen i demoen](docs/appen/bilder.md).[[bildehistorikken: « Bildene slik appen så ut før: [historikken](docs/appen/historikk.md).» når grenen bildehistorikken er flettet]]
 
-**Innhold:** [Kom i gang](#kom-i-gang) · [Status](#status) · [Tester](#tester) · [Dokumentene](#dokumentene) · [Mappestruktur](#mappestruktur) · [Medlemmer](#medlemmer)
+**Innhold:** [Kom i gang](#kom-i-gang-nedlasting-og-installasjon) · [Status](#status) · [Tester](#tester) · [Dokumentene](#dokumentene) · [Mappestruktur](#mappestruktur) · [Medlemmer](#medlemmer)
 
 <a name="demoen-og-den-ekte-versjonen"></a>
 
@@ -117,7 +117,7 @@ Versjon 1 er ferdig: 8 punkter ferdig og 8 ekstra ferdig.
 
 - **Mac:** Gemma og snarveien på skrivebordet er laget for Windows. På Mac virker appen uten KI-tekst, eller med en egen nøkkel til en KI-tjeneste.
 - **Mobil:** appen svarer bare på maskinen den kjører på. Bildene ved 390 px viser at sidene passer på en smal skjerm.
-- **Børsmeldinger:** Euronext hadde ikke gitt tillatelse til automatisert henting innen fristen 28.09, så plan B gjelder ([e-posten til Euronext](docs/epost-til-euronext.md)).
+- **Børsmeldinger:** Euronext hadde ikke gitt tillatelse til automatisert henting innen fristen 28.09, så plan B gjelder. Se [e-posten til Euronext](docs/epost-til-euronext.md).
 - **Lengre historikk:** gratiskontoen hos EODHD gir ett år bakover. Lengre krever en betalt konto og en børskalender for årene før 2026.
 - **Funnene som ikke ble bygget:** [[8.48 flettet: U140 | 8.48 ikke flettet: U137, U138 og U140]] fra brukertest 2[[8.47 ikke flettet: , og funnene fra installasjonen 13.12]] ([UX-loggen](docs/ux-logg.md) og [brukertestene](docs/brukertest.md)).
 

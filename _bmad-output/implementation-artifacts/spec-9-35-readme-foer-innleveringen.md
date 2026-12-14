@@ -2,7 +2,7 @@
 title: 'Story 9.35: README-en før innleveringen'
 type: 'chore'
 created: '2026-12-14'
-updated: '2026-12-14T01:47'
+updated: '2026-12-14T01:56'
 status: 'in-progress'
 route: 'dispatch'
 baseline_commit: 'f92ad139'
@@ -33,12 +33,13 @@ Instruksjonene, ordrett i scratchpad-mappa til vinduet og i dagsfila `docs/ai-pr
 | `instruks-0121-mobil.txt` | 01:21 | Linja om 390 px ut, bildene i egen del på bildesiden |
 | `instruks-0123-samlet1.txt` | 01:23 | Steg 1: Tester, Dokumentene og Mappestruktur, «Senere, ikke i v1», bildene og API-nøkler. Går foran meldingene 01:08–01:25 hver for seg |
 | `instruks-0144.txt` | 01:44 | Siste punkt i steg 2: lenken til dashbordet i steg 1, og et bilde av vårt eget vindu i steg 5 |
+| `instruks-0153-readme.txt` | 01:53 | Innledningen: «Innhold» peker på ankrene til overskriftene, setningen om «Ekstra» og «Senere» ordrett, og toppbildet etter avsnittet om navnet, før «Innhold» |
 
 Spriket som er funnet i dagsfila, og som gruppen har svart på, følges: CI kjører hele settet bare på Linux, Gemini med ekte nøkkel er ført 04.10 (`malinger.md` §19), Børsmeldinger står med gruppens godkjente ordlyd, Mac får ikke Gemma, og `docs/innlevering.md` er allerede lenket.
 
 ## Det som er gjort
 
-- **README.md:** «Til faglærer» er tatt ut. Det den pekte på, står i «Dokumentene», og det som bare sto der (taggen `prd-ferdig-2026-11-03`, «Kort fortalt» og setningen om KI-assistenten i designen), er flyttet dit. Linja om 390 px er borte, og «Flere bilder» lenker til bildesiden. Tabellen er én tabell med 11 rader. «Kom i gang» har gruppens innledning og sju steg, «Bare se demoen?», «Første gang», avsnittet om KI-teksten og «API-nøkler» som egen overskrift. «Status» har ny første linje, ingen «Neste i v1», en ny knapp «Senere, ikke i v1» og linja om README-prøvene. «Tester» er kort, og resten står i kvalitetssikringen. «Dokumentene» og «Mappestruktur» er rettet i samme commit (regel 19).
+- **README.md:** Innledningen har gruppens setning fra 01:53 om «Ekstra» og «Senere», og «Kom i gang» i «Innhold» peker på ankeret til overskriften `kom-i-gang-nedlasting-og-installasjon`; ankeret `kom-i-gang` står for lenkene fra de andre dokumentene. Bildet øverst står til 8.48 er flettet, med alt-teksten som før. «Til faglærer» er tatt ut. Det den pekte på, står i «Dokumentene», og det som bare sto der (taggen `prd-ferdig-2026-11-03`, «Kort fortalt» og setningen om KI-assistenten i designen), er flyttet dit. Linja om 390 px er borte, og «Flere bilder» lenker til bildesiden. Tabellen er én tabell med 11 rader. «Kom i gang» har gruppens innledning og sju steg, «Bare se demoen?», «Første gang», avsnittet om KI-teksten og «API-nøkler» som egen overskrift. «Status» har ny første linje, ingen «Neste i v1», en ny knapp «Senere, ikke i v1» og linja om README-prøvene. «Tester» er kort, og resten står i kvalitetssikringen. «Dokumentene» og «Mappestruktur» er rettet i samme commit (regel 19).
 - **docs/kvalitetssikring.md:** ny del «Kjør testene selv» (ankeret `kjoer-testene`) i §2, med det som sto under «Tester», rettet: installasjonen av uv, kommandoene, antallet og tiden fra CI, de fire jobbene, regelen fra 07.12 kl. 22:21, testene som hoppes over og hvor de kjøres, og oppsettet.
 - **docs/hjelp.md:** svaret om «uv ikke funnet» lenker til den nye delen.
 - **docs/appen/bilder.md:** ny del «Smal skjerm, 390 px» med de fem bildene fra `docs/appen/mobil/`, med alt-tekst og tekst under.
@@ -94,7 +95,7 @@ Hvis 8.47 flettes, må denne grenen legges oppå den: 8.47 endrer også README-e
 | Regelen for lokale tester | Gruppens svar 07.12 kl. 22:21 i `docs/ai-prompts/2026-12-07.md` |
 | Brukertest 3, testen av installasjonen 13.12 og README-prøvene | Overskriftene i `docs/brukertest.md` |
 | 53 bilder i «Skjermene» | `docs/skjermene.md` |
-| Demostripa uten «Eksempeltall» | Story 8.38 |
+| Lenkene i «Innhold» | Overskriftene i README-en; testen `test_hver_lenke_i_innhold_finner_sitt_anker` (01:53) |
 
 ## Spriket (til gruppen)
 
@@ -128,7 +129,7 @@ Diffen mot `origin/main` er gått gjennom linje for linje. Det som ikke står i 
 | «og «Omvisning» øverst starter den igjen» | `docs/hjelp.md`, «Hva er «Omvisning»?». README-en sier bare at omvisningen starter |
 | «før nettleseren åpner appen» om snarveien | Står i Ekstra punkt 3 uten 8.47; med 8.47 spør vinduet ikke |
 | Linja om 390 px, med «127.0.0.1» | Bildesiden, «Smal skjerm, 390 px», og «Senere, ikke i v1» |
-| «Eksempeltall» i alt-teksten øverst | Demostripa sier det ikke lenger (8.38) |
+| «Versjon 1 er ferdig, og «Ekstra» under «Status» er det som er ferdig utover briefen.» | Gruppens setning 01:53, ordrett |
 | Klar: «som kan startes når som helst» | Instruksjonen 00:15 (punkt 16) |
 | Notatene: «Lagres i basen på maskinen» | «Notatkort, lagret i basen på maskinen» (00:15) |
 | «Neste i v1» og «README-prøven står igjen» | Instruksjonen 00:24 |
@@ -146,7 +147,7 @@ Ingen krav er tatt ut uten at en instruksjon sier det, eller at det står et ann
 
 ## Testene som er endret
 
-Rettet bare der gruppens nye tekst krever det, og ikke mildere ellers (regel 25). Testene er ikke kjørt i økta («IKKE kjør pytest»); vinduet kjører dem med låsen. Lista over hver test som er endret, står i commiten med testene og i rapporten til vinduet.
+Rettet bare der gruppens nye tekst krever det, og ikke mildere ellers (regel 25). Testene er ikke kjørt i økta («IKKE kjør pytest»); vinduet kjører dem med låsen. Linjene med et tall som skal måles, eller en variant for 8.46, 8.47 eller 8.48, er låst med en regex der tallet eller valget mellom de to variantene er den eneste friheten. Plassholderne passer ikke med noen av dem, så testene feiler til plassholderne er fylt, med vilje. Lista over hver test som er endret, står i commiten med testene og i rapporten til vinduet.
 
 ## Tekster som ikke er ordrett fra gruppen
 
