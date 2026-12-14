@@ -2,7 +2,7 @@
 title: 'Story 8.47: Installasjonen uten hjelp'
 type: 'feature'
 created: '2026-12-13'
-updated: '2026-12-14T01:51'
+updated: '2026-12-14T01:58'
 status: 'in-progress'
 route: 'dispatch'
 baseline_commit: '9edb24a9'
@@ -850,6 +850,52 @@ gamle konsollvinduet i Windows, der teksten ikke kan trykkes på, står i
 stedet «OSE Signal åpnes i nettleseren. Åpnet den seg ikke, skriv
 ose-signal.localhost:8000 i adresselinja.» 127.0.0.1:8000 virker også, og den
 adressen bruker Mac.»
+
+Etter gruppens tillegg 14.12 kl. 01:44:
+
+- `a18b4fc9`: tillegget i spesifikasjonen, spørsmål 11 og 12, og punktene
+  E2a–E5 på sjekklista.
+- `cf15644d`: funnet i `docs/brukertest.md`, med gruppens ord.
+- `830e23c6` **Testene for tillegget kl. 01:44, som feiler først.** Boksen
+  ordrett mellom to streker på Windows og Mac, dashbordet åpnes etter
+  boksen, spørsmålet rett under, stjernene på Mac (tilbaketasten og
+  kontrolltegnene i bash), og takk-setningen med `[målt tid]`. **Denne
+  commiten trenger en rød kjøring**, sammen med `6bfa9e85`, `123c437f` og
+  `f15f8ac3`.
+- `fa380de0` **Rettingen.** Boksen og dashbordet i `start.ps1` og
+  `start.sh`, `les_noekkel` med stjerner i `start.sh`, takk-setningen, og
+  `docs/installasjon.md` og `docs/hjelp.md` (regel 19). Boksen erstatter
+  linjene om nøkkelen fra 00:12 og 01:08. Dashbordet er sjekket uten
+  API-kall: https://eodhd.com/cp/dashboard svarer 302 til /login.
+
+Etter gruppens svar 14.12 kl. 01:47 (steg 2; steg 1 undersøkes av vinduet):
+
+- `a140aeb4`: svaret i spesifikasjonen, spørsmål 13–15, og punktene L1–L3
+  på sjekklista.
+- `edb85e3a` **Testene for svaret kl. 01:47, som feiler først.** Uv sync,
+  demoen og hentingen går gjennom loggfila; en falsk henting som skriver
+  kall, AD-7 og filnavn, gir bare «… ferdig» eller «… feilet» i vinduet og
+  utskriften i `data/start.log`, i PowerShell og bash; en feil gir én linje
+  med stien til loggfila; waitress skriver til `data/webserver.log`;
+  dokumentene sier hvor loggfila ligger; 35e-testene og CI-sjekken av æ, ø
+  og å følger de nye linjene. **Denne commiten trenger en rød kjøring**,
+  sammen med `6bfa9e85`, `123c437f`, `f15f8ac3` og `830e23c6`.
+- `e1c431a0` **Rettingen.** `Kjoer-Steg` i `start.ps1` og `kjoer_steg` i
+  `start.sh`, de nye linjene og feilene, waitress til sin loggfil,
+  `docs/installasjon.md` og `docs/hjelp.md` (regel 19), og CI leser
+  `data/start.log` for æ, ø og å fra demoen. `src/ki_lokal.py` og
+  tidsfristen er ikke rørt.
+
+Dokumentene etter svaret kl. 01:47, ordrett: `docs/installasjon.md` har et
+nytt punkt og `docs/hjelp.md` et nytt spørsmål, «Vinduet sier at noe feilet,
+og viser en loggfil.», begge med «Vinduet viser bare korte linjer, som
+«Installerer appen … ferdig» og «Åpner OSE Signal …». Det tekniske står i
+loggfila `data\start.log` i mappa (`data/start.log` på Mac), og det
+webserveren skriver, i `data\webserver.log`. Feiler noe, sier vinduet det
+med én linje og hvor loggfila ligger.» Avtrykket av pila «Slik virker
+dobbeltklikket» er regnet ut på nytt med et skript. `Kjoer-Steg` er prøvd
+med en falsk uv som lar et barn kjøre videre: steget var ferdig etter
+0,2 sekunder, og loggfila hadde utskriften.
 
 Ikke endret (lav, bare fakta): hentingen skriver «OSE_KI_OLLAMA_URL er ikke en
 adresse som http://127.0.0.1:11434. …» (`src/ki_tekst.py` 165) bare når
