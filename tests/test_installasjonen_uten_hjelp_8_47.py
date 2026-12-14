@@ -905,15 +905,23 @@ def _zip_fila() -> bytes:
 
 class _Zip(BaseHTTPRequestHandler):
     """Den falske zip-fila fra GitHub. status: 404 gir en feil. pause: halve
-    fila, så ingenting. data: det som sendes."""
+    fila, så ingenting. data: det som sendes. omdiriger: svarer 302 til
+    /objects/… først, som GitHub gjør (TH4 i gjennomgangen 14.12)."""
 
     data: bytes = b""
     status: int = 200
     pause: bool = False
+    omdiriger: bool = False
     kall: list = []
 
     def do_GET(self):  # noqa: N802
         type(self).kall.append(self.path)
+        if self.omdiriger and not self.path.startswith("/objects/"):
+            self.send_response(302)
+            self.send_header("Location", f"/objects{self.path}")
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
         if self.status != 200:
             self.send_response(self.status)
             self.send_header("Content-Length", "0")
@@ -959,7 +967,9 @@ def ollama():
 
 @pytest.fixture
 def zipen():
-    klasse = type("FalskZip", (_Zip,), {"data": _zip_fila(), "status": 200, "pause": False, "kall": []})
+    klasse = type(
+        "FalskZip", (_Zip,), {"data": _zip_fila(), "status": 200, "pause": False, "omdiriger": False, "kall": []}
+    )
     tjener, url = _tjener(klasse)
     yield klasse, f"{url}/ollama-windows-amd64.zip"
     tjener.shutdown()
@@ -1247,6 +1257,19 @@ class TestKIInstallasjonen:
         assert "Ollama har ikke startet" not in ut.stdout, ut.stdout
         assert tiden < 20, tiden
         assert klasse.kall == [] and ut.stdout.rstrip().endswith("appen starter")
+
+    def test_zip_fila_bak_en_omdirigering(self, tmp_path, ollama, zipen):
+        """TH4 i gjennomgangen 14.12 (lav). GitHub svarer 302 til
+        objects.githubusercontent.com. Ville feilet hvis Ki-Last ikke fulgte
+        omdirigeringen (AllowAutoRedirect = $false)."""
+        klasse, url = ollama
+        zip_klasse, zip_url = zipen
+        klasse.merke = tmp_path / "serve.merke"
+        zip_klasse.omdiriger = True
+        ut, _, kall = _tilby(tmp_path, url, zip_url, merke=str(klasse.merke))
+        assert zip_klasse.kall == ["/ollama-windows-amd64.zip", "/objects/ollama-windows-amd64.zip"], zip_klasse.kall
+        assert kall == ["ollama serve"] and "Gemma er hentet." in ut.stdout, ut.stdout + ut.stderr
+        assert (tmp_path / "lad" / "OSE Signal" / "Ollama" / "ollama.cmd").exists()
 
     def test_zip_fila_som_ikke_finnes_gir_linja(self, tmp_path, ollama, zipen):
         """Ville feilet hvis en feil fra GitHub stoppet vinduet, eller noe ble
