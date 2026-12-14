@@ -157,16 +157,16 @@ class TestSiden:
         svar = klient.get("/aksje/NYA")
         assert svar.status_code == 200
         side = svar.data.decode("utf-8")
-        assert '<h1 class="overskrift">Ny Aksje ASA</h1>' in side
-        assert "<title>Ny Aksje ASA — OSE Signal</title>" in side
+        assert '<h1 class="overskrift">Ny Aksje</h1>' in side
+        assert "<title>Ny Aksje — OSE Signal</title>" in side
         merkene = side.split('<div class="merkene">', 1)[1].split("</div>", 1)[0]
         assert '<span class="merke">NYA</span>' in merkene and "Kraft</span>" in merkene
         assert '<p class="meta">Oslo Børs</p>' in side
         avsnittet = side.split('<p class="ingen-kurser">', 1)[1].split("</p>", 1)[0]
         tekst = " ".join(re.sub(r"<[^>]+>", "", avsnittet).split())
         assert tekst == (
-            "Venter på henting: Ny Aksje ASA er ikke hentet ennå. Kursene kommer ved neste henting, "
-            "tidligst i kveld etter kl. 22. Siden har derfor ingen kursgraf og ingen sjekker for Ny Aksje ASA."
+            "Venter på henting: Ny Aksje er ikke hentet ennå. Kursene kommer ved neste henting, "
+            "tidligst i kveld etter kl. 22. Siden har derfor ingen kursgraf og ingen sjekker for Ny Aksje."
         )
 
     def test_tiden_er_den_statusen_viser(self, klient, monkeypatch):
@@ -273,7 +273,7 @@ class TestLenken:
         liste (gruppens funn 05.12 kl. 13:56)."""
         _foelg(klient)
         rad = _raden(_side(klient, sti), "NYA")
-        assert '<a href="/aksje/NYA">Ny Aksje ASA</a>' in rad, sti
+        assert '<a href="/aksje/NYA">Ny Aksje</a>' in rad, sti
         # Raden sier fortsatt at aksjen venter, og har merket «Egen».
         assert '<span class="merke mangler">venter på henting</span>' in rad, sti
         assert '<span class="egenmerke">Egen</span>' in rad, sti
@@ -283,7 +283,7 @@ class TestLenken:
         brukeren havner rett etter «Følg» og rådet så navnet uten lenke."""
         _foelg(klient)
         egne = _egne(_side(klient))
-        assert '<td class="selskap"><a href="/aksje/NYA">Ny Aksje ASA</a> <span class="egenmerke">Egen</span>' in egne
+        assert '<td class="selskap"><a href="/aksje/NYA">Ny Aksje</a> <span class="egenmerke">Egen</span>' in egne
         assert "Venter på henting i kveld etter kl. 22." in egne
 
     def test_en_egen_aksje_i_lista_har_ogsaa_lenke_i_dine_egne_aksjer(self, klient, base):
@@ -305,7 +305,7 @@ class TestLenken:
         venter, hadde navnet uten lenke."""
         _foelg(klient)
         side = _side(klient, "/folg?kode=NYA")
-        assert 'Appen følger alt <a href="/aksje/NYA">Ny Aksje ASA</a>, eller den venter på hentingen.' in side
+        assert 'Appen følger alt <a href="/aksje/NYA">Ny Aksje</a>, eller den venter på hentingen.' in side
 
     @pytest.mark.parametrize("sti", ["/", "/min-liste", "/min-liste?vis=alle", "/folg?kode=NYA"])
     def test_hver_lenke_til_en_aksjeside_svarer_200(self, klient, sti):
@@ -764,7 +764,7 @@ class TestKantene:
         _foelg(klient)
         side = _side(klient, "/aksje/NYA")
         panelet = side.split('id="notatpanel-mal"', 1)[1].split("</template>", 1)[0]
-        assert "Ny Aksje ASA har ingen kurser ennå, så et notat kan ikke skrives for den" in panelet
+        assert "Ny Aksje har ingen kurser ennå, så et notat kan ikke skrives for den" in panelet
         assert 'action="/aksje/NYA/notat"' not in panelet and '<select id="notatpanel-aksje"' not in panelet
 
     def test_et_oenske_om_aa_fjerne_gir_ingen_side(self, klient, base):
