@@ -5660,6 +5660,26 @@ Som **bruker som velger en aksje å følge** vil jeg se aksjene på «Følg en a
 
 **Avhenger av:** 8.42 (flettet). **Én økt:** ja, én PR (spørsmål 15).
 
+### Story 8.48: Omvisningen i to deler
+
+*Lagt til 2026-12-14, etter instruksjonen 13.12 kl. 23:47 og funnet fra brukertest 3 13.12 (gruppens svar kl. 23:18–23:47, rådet var enig i alle).* Spesifikasjonen står i `_bmad-output/implementation-artifacts/spec-8-48-omvisningen-i-to-deler.md`, skrevet på grenen `story-8-48-omvisningen-i-to-deler` fra `origin/main`. Funnet står i `docs/brukertest.md`.
+
+Som **ny bruker** vil jeg ha en kort omvisning som svarer på «hvilke aksjer skilte seg ut – og hvorfor?», og så velge selv om jeg vil se resten, uten at et trykk på siden tar meg ut av omvisningen.
+
+**Oppfyller:** steg 1–3 i instruksjonen 13.12 kl. 23:47 · **Berører:** FR-109 · **Begrenses av:** AD-8, regel 21 og 22, ingen migrering og ingen API-kall
+
+**Kontroll — hva testen ser etter:**
+- Rekkefølgen er én liste i koden, og den gamle settes tilbake med én linje; begge har en test
+- Del 1 og del 2 har hver sin teller, «Del 1: 1 av N» og «Del 2: 1 av N», regnet per versjon
+- Valgsteget «Omvisning del 1 er ferdig» har teksten og knappene ordrett, og «Tilbake» og knappen på Nestes plass står på samme sted i alle steg
+- «Omvisning» øverst gir valget mellom del 1, del 2 og hele omvisningen
+- Mens omvisningen er åpen, treffer et trykk på siden et lag over den, ikke siden
+- Ingen tekst i omvisningen ber brukeren trykke på noe
+- Den åpner seg selv på del 1 de tre første gangene, og ikke etter at del 1 er gått gjennom
+- **Ville feilet hvis:** et trykk på siden kunne ta brukeren ut av omvisningen, eller «Tilbake» flyttet seg i valgsteget
+
+**Avhenger av:** 8.44 (legges oppå når den er flettet). **Én økt:** ja, én PR.
+
 ---
 
 ### Story 8.51: KI venter på modellen

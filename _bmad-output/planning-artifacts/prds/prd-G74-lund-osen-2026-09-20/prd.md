@@ -2,7 +2,7 @@
 title: "PRD — OSE Signal"
 status: aktiv
 created: 2026-09-20
-updated: 2026-12-12T13:00
+updated: 2026-12-14T11:03
 ---
 
 # PRD — OSE Signal
@@ -665,17 +665,25 @@ bruker. Da kan ikke hjelpen si én ting mens koden gjør en annen.
   av samme kode, med bindestrek som minus. Signalstyrke, retningen, hver sjekk
   og børsometeret har én rad per merke med en kort forklaring.
 - **Omvisningen.** Omvisningen går gjennom oversikten, en aksjeside,
-  børsometeret, Min liste, «Følg en aksje» og Innstillinger, ett steg om gangen, i en boks som står fast nede til høyre, med «Lukk»,
-  «Tilbake» og «Neste» på samme sted i alle stegene og «Ferdig» på det siste.
+  børsometeret, Min liste, «Følg en aksje» og Innstillinger, ett steg om gangen, i en boks som står fast nede til høyre, med
+  «Tilbake» og «Neste» på samme sted i alle stegene. Knappen som avslutter, har
+  sin egen plass: «Lukk», «Utforsk selv» etter del 1 og «Ferdig» på det siste.
+  Den har to deler: del 1, «Hvilke aksjer skilte seg ut – og hvorfor?», og del
+  2, «Slik bruker du resten av appen», med et steg mellom dem der brukeren
+  velger å utforske selv eller fortsette. Telleren teller hver del for seg.
+  Mens omvisningen er åpen, når et trykk på siden ikke siden, men siden kan
+  rulles, og ingen tekst i den ber brukeren trykke på noe på siden.
   Hvert steg ringer inn det det forklarer. Navn, tall og merker hentes fra
   aksjen og dagen på skjermen, og de faste tallene fra parametrene. Knapper,
   merker, stjerner og brytere i boksen tegnes som i appen, og en fast tekst
   ved et tall fra appen stemmer for hvert utfall.
 - **Knappen øverst.** «Omvisning» står i raden øverst på sidene når «Vis
-  hjelp» er på og appen har aksjer med kurser. Et trykk starter omvisningen
-  med en gang, uten spørsmål.
-- **Første gang.** Første gang oversikten åpnes, starter omvisningen av seg
-  selv. At den har gjort det, huskes i nettleseren.
+  hjelp» er på og appen har aksjer med kurser. Et trykk åpner et valg mellom
+  del 1, del 2 og hele omvisningen.
+- **De første gangene.** De tre første gangene appen åpnes, starter del 1 av
+  omvisningen av seg selv på oversikten, men ikke etter at del 1 er gått
+  gjennom. Det huskes i nettleseren. Gangene telles hver for seg i demoen og
+  i den ekte versjonen.
 - **«Lær noe nytt».** Ikke i v1, men kan komme senere. Planen er en liten boks i
   oversikten med ett tips per dag, fra en fast liste. KI kan skrive utkast, men
   hvert tips kontrolleres og rettes av en av oss før det tas inn. Tipset er
@@ -690,8 +698,8 @@ leses som et råd (NFR-06).
 - Hvert steg i omvisningen peker på noe som finnes på siden.
 - Ingen hjelpetekst har et ord fra rådlista.
 - Et resultat i hjelpen er tegnet med det samme merket som i tabellen.
-- Omvisningen starter av seg selv bare første gang, og knappen øverst står fortsatt.
-- Et trykk på «Omvisning» starter omvisningen uten spørsmål.
+- Omvisningen starter av seg selv høyst tre ganger, og ikke etter at del 1 er gått gjennom, og knappen øverst står fortsatt.
+- Et trykk på «Omvisning» åpner valget mellom del 1, del 2 og hele omvisningen.
 - Med «Vis hjelp» av står ikke knappen, og omvisningen starter ikke av seg selv.
 - Uten aksjer med kurser står ikke knappen, og omvisningen starter ikke av seg selv.
 

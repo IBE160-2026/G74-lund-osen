@@ -310,6 +310,10 @@ development_status:
   # 2026-12-12: bygget oppaa main etter 8.42 (73181944), og PR-en er aapnet som utkast. Tekstene venter paa gruppen.
   # 2026-12-12: flettet i e04ff903 (#217) etter gruppens svar kl. 16:30, laast til bd11f5c4, med CI groenn.
   8-43-tre-nivaaer: done
+  # Story 8.48 (2026-12-14, instruksjonen 13.12 kl. 23:47): omvisningen i to deler, etter brukertest 3.
+  # 2026-12-14: spesifikasjonen er skrevet, og storyen bygges paa grenen story-8-48-omvisningen-i-to-deler
+  # fra origin/main. Flettes ikke foer gruppen har proevd del 1 i demoen mandag og sagt ja.
+  8-48-omvisningen-i-to-deler: in-progress
   # Story 8.51 (2026-12-14, kravet kl. 01:52): KI-steget laster modellen og venter paa den foer foerste tekst.
   # 2026-12-14: spesifikasjonen er skrevet paa grenen story-8-51-ki-venter-paa-modellen, og storyen bygges i natt.
   8-51-ki-venter-paa-modellen: in-progress
