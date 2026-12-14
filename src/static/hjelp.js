@@ -807,11 +807,17 @@ if (typeof module === "object" && module.exports) {
     }
   }
 
+  // Funnet i testen av main 14.12 (svaret kl. 18:35, AK38 fra 8.44): steg
+  // med boks «grafen» har boksen øverst bare under 640 px (stil.css).
+  function boksenOeverst(s) {
+    return s.boks === "oeverst" || (s.boks === "grafen" && window.matchMedia("(max-width: 639.98px)").matches);
+  }
+
   function rull(s) {
     const m = maalene(s);
     const b = boksrute();
     const stor = O.samlet([m.stor, m.kolonne].filter(Boolean));
-    let dy = s.boks === "oeverst" ? O.rullingUnder(stor, m.smaa, b) : O.rulling(stor, m.smaa, b, window.innerHeight);
+    let dy = boksenOeverst(s) ? O.rullingUnder(stor, m.smaa, b) : O.rulling(stor, m.smaa, b, window.innerHeight);
     // Story 8.38 (AK46): «over» er det som skal stå synlig over ringen, som
     // overskriften «Mine notater», uten egen ring. Siden rulles da mindre,
     // aldri mer, så ringen ikke flyttes ned under boksen uten grunn.
@@ -1284,6 +1290,7 @@ if (typeof module === "object" && module.exports) {
     boksen.classList.toggle("omvisning-smal", s.boks === "smal");
     boksen.classList.toggle("oeverst", s.boks === "oeverst");
     boksen.classList.toggle("bred", s.boks === "bred");
+    boksen.classList.toggle("omvisning-grafen", s.boks === "grafen");
     const teller = document.createElement("p");
     teller.className = "omvisning-teller";
     teller.textContent = O.teller(steg, j, h);
@@ -1369,7 +1376,7 @@ if (typeof module === "object" && module.exports) {
     if (!toDeler) return start();
     if (boksen) avslutt();
     lagBoksen();
-    boksen.classList.remove("omvisning-smal", "oeverst", "bred");
+    boksen.classList.remove("omvisning-smal", "oeverst", "bred", "omvisning-grafen");
     const tittel = document.createElement("h2");
     tittel.id = "omvisning-tittel";
     tittel.textContent = "Omvisning";

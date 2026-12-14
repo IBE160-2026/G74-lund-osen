@@ -60,8 +60,11 @@ MED_SMAA_RINGER = {3, 5, 8, 11, 14, 18, 24, 26, 27, 29}
 # den også ved 768 px høyde. Ingen steg mister en ring.
 FAAR_IKKE_PLASS: dict[int, dict[int, int]] = {}
 # Story 8.39 (spørsmål 20, svaret 11.12 kl. 13:45): stegene der boksen står
-# øverst, så kursgrafen med navnene står under den.
-OEVERST = {15, 16}
+# øverst, så kursgrafen med navnene står under den. Funnet i testen av main
+# 14.12 (svaret kl. 18:35, AK38 fra 8.44): bare under 640 px. Fra 640 px står
+# boksen nede til høyre også i steg 15 og 16, så knappene ikke flytter seg.
+OEVERST: set[int] = set()
+OEVERST_UNDER_640 = {15, 16}
 
 
 def _kjoer(html: str, mappe: Path, bredde: int, hoeyde: int, skript: str, foer: str) -> dict:
@@ -373,7 +376,7 @@ def test_boksen_ved_390_px(klient, tmp_path, delen):  # noqa: F811
         # Gjennomgangen av PR 2 (TH12): i full bredde, nederst; i steg 15
         # øverst, og i steg 16 (spørsmål 20 og 21 i 8.39).
         assert abs(venstre) <= 0.5 and abs(hoeyre - 390) <= 0.5, s
-        kanten = abs(topp) if nr in OEVERST else abs(bunn - s["hoeyde"])
+        kanten = abs(topp) if nr in OEVERST_UNDER_640 else abs(bunn - s["hoeyde"])
         assert kanten <= 0.5 and bunn - topp <= s["hoeyde"] / 2 + 1, s
         assert s["neste"][0] >= 0 and s["neste"][1] >= 0, s
 
