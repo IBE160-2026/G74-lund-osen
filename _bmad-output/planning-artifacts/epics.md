@@ -5668,7 +5668,7 @@ Som **bruker som velger en aksje å følge** vil jeg se aksjene på «Følg en a
 
 Som **bruker med Gemma på maskinen** vil jeg at hentingen venter til språkmodellen er startet før den ber om den første teksten, og sier at den venter, så en treg start ikke gir «modellen feilet» for alle aksjene den dagen.
 
-**Oppfyller:** steg 2 i kravet 14.12 kl. 01:52 · **Berører:** FR-604, FR-608, NFR-04 · **Begrenses av:** AD-2, AD-7, AD-8, regel 6, 16 og 22, ingen migrasjon, ingen API-kall, skytjenestene og startskriptene røres ikke
+**Oppfyller:** delvis steg 2 i kravet 14.12 kl. 01:52; «ved neste start» holder bare for inneværende børsdag (AD-7), og valget står under «Til gruppen» i spesifikasjonen · **Berører:** FR-604, FR-608, NFR-04 · **Begrenses av:** AD-2, AD-7, AD-8, regel 6, 16 og 22, ingen migrasjon, ingen API-kall, skytjenestene og startskriptene røres ikke
 
 **Kontroll — hva testen ser etter:**
 - Før første tekst lastes modellen med `POST /api/generate` uten prompt, med `keep_alive` og en egen grense på 10 minutter, og utskriften sier at den venter

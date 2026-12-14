@@ -2,7 +2,7 @@
 title: 'Story 8.51: KI venter på modellen'
 type: 'bugfix'
 created: '2026-12-14'
-updated: '2026-12-14T04:19'
+updated: '2026-12-14T04:40'
 status: 'draft'
 route: 'dispatch'
 baseline_commit: '9fda0501'
@@ -342,6 +342,22 @@ valg:
   lokale modellen» i installasjonen, og et spørsmål i `docs/hjelp.md`, som
   «Står du fast?» lenker til. Setningen om vinduet blir
 sann når 8.47 kaller kommandoen fra startskriptene.
+
+**Kravet holder bare delvis (middels, T5 i gjennomgangen, står åpen til
+gruppen svarer, regel 25):** kravet 14.12 kl. 01:52 sier at KI-steget «kjøres
+for den siste børsdagen så snart modellen er klar, ved installasjonen og ved
+neste start, uten ny henting av kurser». Det holder bare så lenge børsdagen er
+inneværende: til midnatt, og i helgen til mandag (se «Når det ikke holder»).
+Det holder ikke ved første henting på dagtid, der forrige børsdag bare kan få
+rader i den første hentingen, og ikke ved en start neste hverdag. «Oppfyller»
+i `epics.md` står derfor som delvis. Ingenting er bygget for det. To valg:
+
+- **(a)** Godta AD-7 som det står: en dag som ikke er inneværende, får ikke
+  KI-tekst senere, og utskriften sier det, som nå.
+- **(b)** La første henting vente på `src/ki_last.py`: 8.47 kaller kommandoen
+  før hentingen også ved første henting, så modellen er lastet når KI-steget
+  kommer. Det endrer ikke AD-7, men gjør at første henting sjelden feiler på
+  lastingen.
 
 Spørsmål (lave, bygges med forslaget etter den stående regelen 08.12 kl.
 21:43): grensen 10 minutter, `keep_alive` 30 minutter, ventelinja hvert minutt
