@@ -2,7 +2,7 @@
 title: "Installasjonen"
 status: aktiv
 created: 2026-11-08
-updated: 2026-12-14T04:19
+updated: 2026-12-14T04:40
 ---
 
 # Installasjonen
@@ -336,7 +336,7 @@ docker compose --profile ki down
 
 Hentingen sjekker først at Ollama svarer og har modellen. Så laster den modellen i minnet og venter i høyst 10 minutter, med en linje hvert minutt. Gjør Ollama ikke det, eller blir modellen ikke klar, lages ingen KI-tekst, og utskriften sier hvorfor. Start Ollama, eller lukk programmer som bruker mye minne, og kjør samme kommando igjen samme kveld, før midnatt: da lages tekstene. Den ekte versjonen gjør det også når den startes på nytt. Har basen dagens kurs for alle aksjene, gir det 0 kall til EODHD. Mangler noen aksjer dagens kurs, gjør samme kommando et nytt forsøk for dem, og det bruker kall. Svarer Ollama, men modellen feiler for en aksje, får aksjen en rad om det. Et tomt svar gjelder bare den ene aksjen: tekstene for de andre aksjene og for dagen lages som vanlig. Et tidsavbrudd, eller at Ollama ikke svarer lenger, gjelder tjenesten: da kalles modellen ikke for resten av aksjene den kvelden, og de får en rad om at modellen ikke ble kalt. Det samme skjer etter tre slike på rad, altså tre svar uten tekst etter hverandre. Radene står, så en aksje med en slik rad får ikke tekst den dagen (FR-604).
 
-Første gang språkmodellen starter, tar det noen minutter, fordi den lastes inn i minnet. Har maskinen lite ledig minne, går det tregere; lukk da andre programmer. Mens den lastes, står «Starter språkmodellen Gemma … (første gang kan det ta noen minutter) … ferdig» i vinduet.
+Første gang språkmodellen starter, tar det noen minutter, fordi den lastes inn i minnet. Har maskinen lite ledig minne, går det tregere; lukk da andre programmer.
 
 Slå av KI-teksten: sett `OSE_KI_TJENESTE=av` i `.env`.
 
