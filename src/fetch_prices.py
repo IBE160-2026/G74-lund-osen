@@ -84,7 +84,7 @@ ny kjoering samme kveld eller i helgen indeksen alene med ett kall
 Story 8.46 (gruppens svar 13.12 kl. 21:32): til slutt i hver henting, foer
 signalet i ettertid, hentes lista over aksjene paa Oslo Boers med ett kall
 naar tabellen boersliste er tom, med kall som er igjen av dagens og aldri
-bonuskvoten. Svaret lagres uroert i data/boerslista/ og leses inn. En lagret
+bonuskvoten. Svaret lagres uroert i data/db/boerslista/ og leses inn. En lagret
 liste leses inn uten kall. Feiler noe der, gaar resten som foer.
 
 Story 2.13: --maal-omsetning maaler omsetningen for de neste aksjene i lista
@@ -2624,7 +2624,7 @@ def main(argv: list[str] | None = None) -> None:
         "--les-boerslista",
         action="store_true",
         help=(
-            "les den nyeste lista over aksjene på Oslo Børs (data/boerslista/ eller data/proever/) inn i "
+            "les den nyeste lista over aksjene på Oslo Børs (data/db/boerslista/ eller data/proever/) inn i "
             "basen, uten API-kall, så aksjer kan velges på siden (story 2.12 og 8.46)"
         ),
     )

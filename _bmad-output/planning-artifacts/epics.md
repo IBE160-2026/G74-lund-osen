@@ -5710,7 +5710,7 @@ Som **bruker som har installert den ekte versjonen** vil jeg kunne velge blant a
 **Oppfyller:** funn 1 og 2 i README-prøven 13.12 · **Berører:** FR-410, FR-412, FR-415, NFR-01 · **Begrenses av:** AD-2, AD-6, AD-8, AD-10, regel 10, 16, 21 og 22, ingen migrering, og ingenting fra lista i repoet
 
 **Kontroll — hva testen ser etter:**
-- Er `boersliste` tom, henter hentingen lista med ett kall, lagrer svaret urørt i `data/boerslista/` og leser det inn; med rader i tabellen ingen kall
+- Er `boersliste` tom, henter hentingen lista med ett kall, lagrer svaret urørt i `data/db/boerslista/` og leser det inn; med rader i tabellen ingen kall
 - Bare kall som er igjen av dagens, aldri bonuskvoten, og 0 kall når kvoten ikke kan leses; en feil i kallet endrer ikke hentingen
 - Den nyeste `symbolliste-OL-ÅÅÅÅ-MM-DD.json` finnes uten fast dato, også den gamle i `data/proever/`
 - Så lenge lista er tom, står «Lista over aksjene på Oslo Børs er ikke hentet ennå. Den hentes ved neste henting og bruker 1 kall.» på «Følg en aksje» og i steg 3, og «Aksjer appen alt følger, står ikke i lista.» står under antallet

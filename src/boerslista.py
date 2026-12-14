@@ -7,8 +7,10 @@ fetch_prices.py finner fila herfra.
 
 Story 8.46 (gruppens svar 13.12 kl. 21:32, funn 1, valg A): hentingen henter
 lista med ett kall når tabellen boersliste er tom, og lagrer svaret urørt i
-data/boerslista/. Fila har ingen fast dato i navnet lenger: listefil() finner
-den nyeste, også den fra §40 i data/proever/. Mappene ligger under
+data/db/boerslista/. Fila har ingen fast dato i navnet lenger: listefil()
+finner den nyeste, også den fra §40 i data/proever/. Gjennomgangen av 8.46,
+T1, gruppens svar 14.12 kl. 10:50, valg (b): mappa er under data/db/, som er
+volumet ose-db i Docker, fordi hent der bare kan skrive i volumene. Mappene ligger under
 lagring_fil.DATA_KATALOG, slått opp når funksjonene kalles, så testene, som
 peker den mot tmp_path (tests/conftest.py), aldri leser eller skriver data/.
 """
@@ -34,9 +36,15 @@ _NAVNET = re.compile(r"symbolliste-OL-(\d{4})-(\d{2})-(\d{2})\.json")
 def mappene(data: Path | None = None) -> tuple[Path, ...]:
     """Story 8.46: mappene lista kan ligge i, under data/. Den første er der
     hentingen lagrer en ny liste. data/proever/ er der fila fra §40 ligger
-    på gruppens maskin, og den blir der den er."""
+    på gruppens maskin, og den blir der den er.
+
+    Gjennomgangen av 8.46, T1, valg (b) (svaret 14.12 kl. 10:50): den første
+    er data/db/boerslista/, ved siden av basen, fordi data/db/ er volumet
+    ose-db i Docker, der rotfilsystemet ellers er skrivebeskyttet
+    (compose.yaml). data/boerslista/ leses ikke: den fantes bare på grenen
+    for 8.46 før valget, og ingen henting har lagret noe der."""
     data = lagring_fil.DATA_KATALOG if data is None else Path(data)
-    return (data / "boerslista", data / "proever")
+    return (data / "db" / "boerslista", data / "proever")
 
 
 def _har_aksjer(fil: Path) -> bool:
