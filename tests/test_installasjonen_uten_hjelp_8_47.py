@@ -709,7 +709,8 @@ class TestKIKoden:
         """AK5, regel 21. Ville feilet med vanlig mellomrom foran %."""
         tekst = KI.read_text(encoding="utf-8-sig")
         assert "$Hardt = [char]0x00A0" in tekst
-        assert 'Write-Host "Henter $Navn … $steg$Hardt%"' in tekst
+        # T5 (gruppens svar 14.12): prosent og MB i samme linje.
+        assert 'Write-Host "Henter $Navn … $Prosent$Hardt% ($(Ki-MB $Hentet) av $(Ki-MB $Totalt) MB)"' in tekst
 
     def test_linja_om_tillatelsen_vises_ikke(self):
         """Ollamas dokumentasjon: installasjonen trenger ikke
@@ -1665,6 +1666,111 @@ class TestKIInstallasjonen:
         _, zip_url = zipen
         ut, _, _ = _tilby(tmp_path, url, zip_url, tjeneste="gemini")
         assert klasse.kall == [] and _linjene(ut) == ["appen starter"], ut.stdout + ut.stderr
+
+
+# T5 (gruppens svar 14.12): ingen samlet tidsgrense, fordi tregt nett ikke er
+# en feil. Vinduet viser kort framdrift med MB og prosent for Ollama og Gemma,
+# og detaljene går til loggfila. Hardt mellomrom som tusenskille og foran %
+# (regel 21).
+GB2 = 2_000_000_000
+
+
+def _zip_paa_to_mb() -> bytes:
+    """Zip-fila med den falske ollama og 2 MB som ikke pakkes sammen."""
+    data = io.BytesIO()
+    with zipfile.ZipFile(data, "w") as z:
+        z.writestr("ollama.cmd", OLLAMA)
+        z.writestr("lib/ollama/stor.bin", os.urandom(2_000_000), compress_type=zipfile.ZIP_STORED)
+    return data.getvalue()
+
+
+class TestFramdriftenMedMB:
+    @WINDOWS
+    @pytest.mark.parametrize(("byte", "ventet"), [(0, "0"), (999_999, "0"), (1_770_695_005, "1 770"), (9.5e9, "9 500")])
+    def test_ki_mb(self, byte, ventet):
+        """Ville feilet hvis MB ble rundet opp, så 100 % viste mer enn
+        totalen, eller tusenskillet ikke var et hardt mellomrom."""
+        ut = _ps(f". '{KI}'; Write-Host (Ki-MB {byte})", {}, "")
+        assert ut.stdout.strip("\r\n") == ventet.replace(" ", HARDT), repr(ut.stdout) + ut.stderr
+
+    @WINDOWS
+    def test_ollama_og_gemma_viser_mb_og_prosent(self, tmp_path, ollama, zipen):
+        """Ville feilet hvis framdriften for zip-fila eller for Gemma bare
+        viste prosent, eller MB ikke fulgte prosenten."""
+        klasse, url = ollama
+        zip_klasse, zip_url = zipen
+        zip_klasse.data = _zip_paa_to_mb()
+        mb = f"{len(zip_klasse.data) // 1_000_000}"
+        klasse.merke = tmp_path / "serve.merke"
+        klasse.linjene = _hentingen(total=GB2, steg=GB2 // 10)
+        ut, _, _ = _tilby(tmp_path, url, zip_url, merke=str(klasse.merke))
+        tekst = ut.stdout
+        assert f"Henter Ollama … 0{HARDT}% (0 av {mb} MB)" in tekst, tekst + ut.stderr
+        assert f"Henter Ollama … 100{HARDT}% ({mb} av {mb} MB)" in tekst, tekst
+        for prosent, hentet in ((0, "0"), (50, f"1{HARDT}000"), (100, f"2{HARDT}000")):
+            assert tekst.count(f"Henter Gemma … {prosent}{HARDT}% ({hentet} av 2{HARDT}000 MB)") == 1, tekst
+
+    @WINDOWS
+    def test_en_linje_etter_30_sekunder_uten_et_nytt_steg(self):
+        """Tregt nett: hvert femte prosent kan ta minutter. Ville feilet hvis
+        vinduet sto stille uten linje i mer enn 30 sekunder mens MB øker,
+        skrev en linje uten at noe var hentet, eller gikk bakover."""
+        skript = (
+            f". '{KI}'; $s = Ki-NyFramdrift; "
+            "Ki-Framdrift 'Gemma' 0 9.5e9 $s; "
+            "Ki-Framdrift 'Gemma' 1e8 9.5e9 $s; "
+            "$s.Tid = (Get-Date).AddSeconds(-31); Ki-Framdrift 'Gemma' 2e8 9.5e9 $s; "
+            "$s.Tid = (Get-Date).AddSeconds(-31); Ki-Framdrift 'Gemma' 2e8 9.5e9 $s; "
+            "Ki-Framdrift 'Gemma' 4.8e8 9.5e9 $s; "
+            "Ki-Framdrift 'Gemma' 3e8 9.5e9 $s"
+        )
+        ut = _ps(skript, {}, "")
+        assert _linjene(ut) == [
+            f"Henter Gemma … 0{HARDT}% (0 av 9{HARDT}500 MB)",
+            f"Henter Gemma … 2{HARDT}% (200 av 9{HARDT}500 MB)",
+            f"Henter Gemma … 5{HARDT}% (480 av 9{HARDT}500 MB)",
+        ], ut.stdout + ut.stderr
+
+    @WINDOWS
+    def test_detaljene_gaar_til_loggfila(self, tmp_path, ollama, zipen):
+        """Svaret kl. 01:47 og T5. Ville feilet hvis adressen til zip-fila,
+        stegene fra Ollama eller grunnen til en feil ikke sto i loggfila, eller
+        sto i vinduet."""
+        klasse, url = ollama
+        _, zip_url = zipen
+        klasse.merke = tmp_path / "serve.merke"
+        logg = tmp_path / "start.log"
+        kommando = f"$script:KiLogg = '{logg}'; Tilby-KI '‹rot›'"
+        ut, _, _ = _tilby(tmp_path, url, zip_url, merke=str(klasse.merke), kommando=kommando)
+        innhold = logg.read_text(encoding="utf-8")
+        for detalj in (zip_url, "pulling manifest", "pulling abc", "success"):
+            assert detalj in innhold, innhold
+            assert detalj not in ut.stdout, ut.stdout
+        klasse.linjene = [{"status": "pulling manifest"}, {"error": "no space left on device"}]
+        klasse.modeller = []
+        (tmp_path / "to").mkdir()
+        ut, _, _ = _tilby(tmp_path / "to", url, zip_url, kommando=kommando.replace(str(logg), str(tmp_path / "to.log")))
+        assert "no space left on device" in (tmp_path / "to.log").read_text(encoding="utf-8"), ut.stdout + ut.stderr
+
+    def test_start_ps1_gir_loggfila_til_ki(self):
+        """Ville feilet hvis KI-installasjonen ikke fikk loggfila før
+        Ki-Forbered."""
+        kode = _kode(PS1)
+        linja = "$script:KiLogg = $Logg"
+        assert kode.count(linja) == 1
+        assert kode.index(linja) < kode.index("$ki = Ki-Forbered (Split-Path -Parent $PSScriptRoot)")
+
+    def test_ingen_samlet_tidsgrense(self):
+        """Svaret: tregt nett er ikke en feil. Ville feilet hvis grensen ble
+        en samlet tid i stedet for 20 minutter uten framgang."""
+        tekst = "\n".join(_kode(KI))
+        assert "return 1200" in tekst and "Samlet" not in tekst and "TotalGrense" not in tekst
+
+    def test_installasjonen_sier_mb_og_prosent(self):
+        """Regel 19. Ville feilet hvis installasjonen ikke sa at vinduet viser
+        MB og prosent, og at detaljene står i loggfila."""
+        tekst = installasjonen()
+        assert "MB og prosent" in tekst and "ingen samlet tidsgrense" in tekst
 
 
 # T1 (gruppens svar 14.12, «velg 1. Egen port»): vinduets ollama serve lytter
