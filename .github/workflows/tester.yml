@@ -534,7 +534,9 @@ jobs:
       - name: Installasjonen uten hjelp på Windows (8.47)
         if: runner.os == 'Windows'
         shell: bash
-        timeout-minutes: 15
+        # 9.33: høyst 10 minutter per steg. Testene i fila tok 4 minutter
+        # lokalt 14.12, sammen med testene av dobbeltklikket.
+        timeout-minutes: 10
         run: |
           export PATH="$HOME/.local/bin:$PATH"
           uv run pytest -q -p no:cacheprovider -rs tests/test_installasjonen_uten_hjelp_8_47.py | tee "$RUNNER_TEMP/uten-hjelp.log"
