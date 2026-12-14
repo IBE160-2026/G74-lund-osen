@@ -2,7 +2,7 @@
 title: "Installasjonen"
 status: aktiv
 created: 2026-11-08
-updated: 2026-12-14T01:13
+updated: 2026-12-14T01:19
 ---
 
 # Installasjonen
@@ -190,7 +190,7 @@ Når vinduet er åpent:
 - Første gang tar det noen minutter, fordi uv henter Python og pakkene appen bruker.
 - Den ekte versjonen på Windows henter første gang, etter nøkkelen, Ollama og Gemma, en gratis språkmodell som kjører på maskinen, i bakgrunnen og uten vinduer. Se [den lokale modellen](#ki-teksten).
 - På Windows lager vinduet første gang snarveien «OSE Signal» på skrivebordet, eller «OSE Signal (demo)» for demoen, med ikonet under, før nettleseren åpnes. Ikonet er de tre søylene fra logoen, med den høyeste i oransje. Finnes snarveien, skjer ingenting. Starter snarveien en annen kopi av appen, starter den denne kopien etterpå, og vinduet sier det. Sa du nei til snarveien før, lages den ikke: sletter du fila i `data` som begynner med `snarvei-nei`, lages den neste gang. Snarveien starter appen som dobbeltklikket.
-- Nettleseren åpner appen når den svarer, på http://ose-signal.localhost:8000 på Windows og http://127.0.0.1:8000 på Mac. Begge adressene virker. Etterpå står lenken «Trykk her for å åpne OSE Signal» i vinduet, og vinduet viser ingen adresse. I det gamle konsollvinduet i Windows kan ingen tekst trykkes på: skriv da ose-signal.localhost:8000 i adressefeltet.
+- Nettleseren åpner appen når den svarer, på http://ose-signal.localhost:8000 på Windows og http://127.0.0.1:8000 på Mac. Begge adressene virker. Etterpå står lenken «Trykk her for å åpne OSE Signal» i vinduet, og vinduet viser ingen adresse. I det gamle konsollvinduet i Windows, der ingen tekst kan trykkes på, står i stedet «OSE Signal åpnes i nettleseren. Åpnet den seg ikke, skriv ose-signal.localhost:8000 i adresselinja.»
 - Appen svarer bare på denne maskinen (127.0.0.1), så den kan ikke åpnes fra en mobil. Mobil kommer kanskje senere.
 - Stopp appen ved å lukke vinduet, eller med Ctrl+C.
 

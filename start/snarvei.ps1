@@ -91,13 +91,13 @@ function Kan-Lenke {
 
 function Skriv-Lenke([string]$Adresse) {
     # Gruppens tekst 14.12 kl. 00:12: «Trykk her for å åpne OSE Signal», uten
-    # adressen. Svaret kl. 01:08: det gamle konsollvinduet, der ingen tekst kan
-    # trykkes på, viser bare teksten. Adressen står i hjelpen.
+    # adressen. Svaret kl. 01:22: det gamle konsollvinduet, der ingen tekst kan
+    # trykkes på, får gruppens linje i stedet, den eneste med adressen.
     if (Kan-Lenke) {
         $e = [char]27
         Write-Host "$e]8;;$Adresse$e\Trykk her for å åpne OSE Signal$e]8;;$e\"
     } else {
-        Write-Host 'Trykk her for å åpne OSE Signal'
+        Write-Host 'OSE Signal åpnes i nettleseren. Åpnet den seg ikke, skriv ose-signal.localhost:8000 i adresselinja.'
     }
 }
 
