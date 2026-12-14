@@ -81,6 +81,8 @@ Gruppens svar 10.12 kl. 11:40 (T3 i gjennomgangen av 9.34): hentingen eier
 merket data/ki-modell-klar som siden leser (app.modellen_er_klar). Det
 slettes naar teksten ikke kan lages paa grunn av modellen eller noekkelen,
 og skrives naar modellen har gitt tekst i rader som er skrevet (merk_klar).
+Story 8.51 (T1 i gjennomgangen): feiler bare lastingen av modellen, staar
+merket, fordi modellen er hentet og steget proeves igjen.
 Vinduet skriver det fortsatt ved start, og hentingen retter det etterpaa.
 """
 
@@ -459,8 +461,11 @@ def lag_ki_tekster(
             raise IkkeInnevaerendeBoersdag(dato.isoformat())
         # Sjekken en gang, ogsaa ved foerste henting.
         grunn = _ikke_klar(modell, skriv) if mangler or dagens_grunnlag is not None else None
-        if grunn:
+        if grunn and not grunn.startswith(LASTINGEN):
             # T3: modellen eller noekkelen er ikke klar, saa merket slettes.
+            # Story 8.51 (T1 i gjennomgangen): feilet bare lastingen, er
+            # modellen der, og merket staar, saa siden sier at teksten kommer
+            # ved neste henting, ikke at maskinen mangler en modell.
             merk_klar(merke, False, dato, skriv)
         if grunn and foerste_henting:
             # Gjennomgangen av 2.3c, ECH1: etter foerste henting er dagen
