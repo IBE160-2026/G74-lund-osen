@@ -2,7 +2,7 @@
 title: 'Story 8.44: Funnene i den ekte versjonen 11.12'
 type: 'feature'
 created: '2026-12-11'
-updated: 2026-12-14T00:18
+updated: 2026-12-14T01:31
 status: 'draft'
 route: 'dispatch'
 baseline_commit: '749c8778'
@@ -1694,6 +1694,44 @@ Gjenstår: `d6bdc60f` (AKF9), fordi commiten endrer en test som fantes i `test_p
   besto i demoen og den ekte versjonen, så tekst F står på én linje ved
   1366 px, og D brukes ikke. `test_steg_18_den_lille_ringen_tar_bare_maaned_samlet`
   besto i 6 av 6.
+- 13.12 kl. 23:57, hele settet på `09f6d6b0` (`uv run pytest -q -p no:cacheprovider`):
+  stoppet av systemet ved om lag 40 % (3752 av 9252 tester), fordi maskinen
+  hadde lite minne. Låsen sto igjen og ble tatt bort 14.12 kl. 01:00. Til
+  da feilet 201: 188 av 319 i `test_funnene_8_44_omvisning_nettleser.py`,
+  12 av 18 i `test_funnene_8_44_nettleser.py` og 1 i
+  `test_de_smaa_tekstene_8_38.py`.
+  - De 200 i nettleseren kom fra rettingen for TH11 (`ad99ce89`): med
+    `--virtual-time-budget` og `--dump-dom` kom `requestAnimationFrame` ikke
+    alltid, så skriptet ble stående uten svar. Prøvd 01:16–01:19: testen
+    `test_alle_og_min_liste_lar_siden_staa[klient-/-1280]` besto på
+    `2b4c8304` (før TH11) og feilet på `09f6d6b0`. Rettet i `1b63910c`
+    (vent med setTimeout); 01:20–01:22 besto 27 og 1 ble hoppet over
+    (investorsiden i den ekte versjonen, `UTEN_STEG`).
+  - **Åpent, til gruppen:** `test_de_smaa_tekstene_8_38.py::TestSvarenePr5::test_s3_hjelpen_sier_ikke_halvfet`
+    feiler. T12 i `docs/hjelp.md` 178, godkjent i svaret 12.12 kl. 22:32 og
+    flettet inn med `129d0525`, er «Med en dag valgt har aksjene som skilte
+    seg ut den dagen, gul strek og halvfet skrift, og styrken står i
+    pillen.» Testen fra S3 (svaret 10.12 kl. 00:05) sier at hjelpen ikke
+    skal si «halvfet», fordi alle selskapsnavnene er halvfete. Testen er
+    ikke endret (regel 25). *Forslag:* T12 uten «og halvfet skrift»: «Med en
+    dag valgt har aksjene som skilte seg ut den dagen, gul strek, og
+    styrken står i pillen.» *Alternativ:* gruppen opphever S3 for denne
+    setningen, og testen får et unntak for den.
+- 14.12 kl. 01:22–01:26, de røde kjøringene for de lave fra gjennomgangen
+  14.12, hver testcommit i en midlertidig worktree, bare de nye testene:
+  ECH9 `af78f43a` 1 feilet; BL6 `39e480b3` 2 feilet; ECH3 `f5725810` 2
+  feilet; BL4 `c4867f58` 4 feilet; ECH6 `af8cc7fb` 4 feilet og 2 besto (vernet
+  `test_ikke_aapen_uten_angre`); ECH5 `77e28855` 1 feilet; ECH7 `e0a92047`
+  1 feilet; ECH8 `cc639539` 3 feilet. Alle feilet som de skulle.
+- 01:28–01:30, mutantene for testene som bare er tester, uten commit, i en
+  midlertidig worktree på `1b63910c`. Uten mutant besto de. TH2 («Slett
+  linja» bak «Vis alle linjene» uten `kan_slette_linjer`): 2 feilet. TH3
+  (ANGRE_FEILET uten aksjen og dagen): 2 feilet. TH4 (uten
+  `.omvisning-rader:empty`): 2 feilet. TH5 (gaaTil uten flagget): 1 feilet.
+  TH6 (kanLagre prøver sessionStorage): 1 feilet. TH7 (klassen opp ved
+  minus): 1 feilet. Alle mutantene fanges. TH9 leser bare `prd.md` og har
+  ingen mutant.
+- 01:30, hele settet på nytt på `1b63910c`, under låsen, uten `-n`.
 
 ### Eldre tester som ble endret
 
