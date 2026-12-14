@@ -1774,8 +1774,8 @@ header.stripe button.sideknapp[hidden] { display: none; }
 .omvisning-rad .merket { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; }
 /* Omvisningen del 2, steg 15 (gruppens svar 14.12 kl. 19:03–19:06): merket på
    sin egen linje og setningen rett under, ingen tekst ved siden av merket. */
-.omvisning-rad.under { display: block; padding: 4px 0; }
-.omvisning-rad.under .forklaring { display: block; margin-top: 3px; }
+.omvisning-rad.under { display: block; padding: 2px 0; }
+.omvisning-rad.under .forklaring { display: block; margin-top: 1px; }
 .omvisning-kortene { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .omvisning-kort { display: flex; flex-direction: column; gap: 4px; padding: 8px; border: 1px solid var(--strek); border-radius: 10px;
                   font-size: 13px; background: var(--hvit); }
