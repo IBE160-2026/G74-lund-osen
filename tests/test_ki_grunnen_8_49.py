@@ -398,6 +398,45 @@ class TestDenEkteVersjonen:
         assert SVARTE_IKKE not in del_ and INGEN_TEKST not in del_ and NOEKKELEN not in del_
 
 
+class TestDagenUtenModell:
+    """Funnet fra testen av main 14.12 (gruppens notater kl. 18:05,
+    `docs/brukertest.md`): «Børsdagen kort fortalt» var tom hos en ny bruker
+    uten Gemma. Med eller uten en rad i KI-loggen skal delen si hvorfor
+    teksten mangler, ikke bare «Dagen er uten KI-tekst.» (DAGEN_UTEN)."""
+
+    def test_uten_rad_sier_grunnen_og_har_lenken(self, klient):
+        """Ville feilet hvis en dag uten rad og uten modell bare sa «Dagen er
+        uten KI-tekst.», eller manglet lenken «Slik slår du den på»."""
+        forsiden_med(None)
+        del_ = _boersdagen(_side(klient, "/"))
+        assert f'<p class="uten">{ki_visning.DAGEN_UTEN}</p>' not in del_
+        assert ki_visning.DAGEN_UTEN_MODELL in del_ and "Slik slår du den på" in del_
+
+    def test_modellen_er_ikke_hentet_sier_grunnen(self, klient):
+        """Ville feilet hvis en dagsrad med grunnen fra Ollama når Gemma ikke
+        er hentet (HTTP 404, «modellen er ikke hentet») ga «Dagen er uten
+        KI-tekst.» i stedet for teksten fra svaret kl. 02:25."""
+        grunnlag = forsiden_med(None)
+        grunn = _grunnen(_ollama((404, {})))
+        assert "modellen er ikke hentet" in grunn
+        skriv_kirad(
+            KIRad(
+                emne=Emne.dagen(FREDAG),
+                grunnlag=grunnlag,
+                regelen="r",
+                tekst=None,
+                besto=False,
+                grunn=grunn,
+                promptversjon=DAGSPROMPTVERSJON,
+                tjeneste="lokal",
+                modell="gemma4:e4b",
+            )
+        )
+        del_ = _boersdagen(_side(klient, "/"))
+        assert f'<p class="uten">{INGEN_TEKST}</p>' in del_
+        assert f'<p class="uten">{ki_visning.DAGEN_UTEN}</p>' not in del_ and grunn not in del_
+
+
 # --- Demoen ------------------------------------------------------------------
 
 
