@@ -2,7 +2,7 @@
 title: 'Story 8.51: KI venter på modellen'
 type: 'bugfix'
 created: '2026-12-14'
-updated: '2026-12-14T04:42'
+updated: '2026-12-14T05:12'
 status: 'draft'
 route: 'dispatch'
 baseline_commit: '9fda0501'
@@ -311,6 +311,11 @@ teller kall med en prompt, fordi lastingen ikke er en tekst. `FalskOllama` i
   den ekte versjonen, med et unntak fra grensen som for `DEMO_FOR_HAAND` i
   8.35.
 - `_bmad-output/planning-artifacts/epics.md` og `sprint-status.yaml` får 8.51.
+- `src/demo_ki.py` endres ikke (L11 i gjennomgangen): `_MedTid` sender `last`
+  videre til modellen, så tidene i `tider` tar ikke lenger med lastingen, og
+  den første teksten er ikke lenger den med innlastingen, som i §19. Det står
+  her og ikke i docstringen, fordi `demo_ki.py` er med i avtrykkene bak
+  bildene (`tests/test_docker.py`), og en endring der krever nye avtrykk.
 
 ## Til gruppen
 

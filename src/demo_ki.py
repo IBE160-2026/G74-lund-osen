@@ -223,11 +223,7 @@ def skriv_radene(tilkobling: sqlite3.Connection, radene: list[KIRad], klokke: Ca
 
 
 class _MedTid:
-    """Modellen, med tiden for hver tekst. Alt annet gaar rett gjennom.
-
-    Story 8.51 (L11 i gjennomgangen): ogsaa last, som laster modellen foer
-    foerste tekst, saa tidene tar ikke lenger med lastingen. Den foerste
-    teksten er derfor ikke lenger den med innlastingen, som i §19."""
+    """Modellen, med tiden for hver tekst. Alt annet gaar rett gjennom."""
 
     def __init__(self, modell):
         self._modell = modell
