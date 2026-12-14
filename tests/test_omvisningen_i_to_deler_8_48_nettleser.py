@@ -600,3 +600,25 @@ def test_hjelpen_i_steg_3_kan_brukes(klient, tmp_path):  # noqa: F811
     )
     r = _kjoer(html, tmp_path, BREDDE, HOEYDE, skriptet, _foer("/", i=i))
     assert r == {"tittel": "Lurer du på noe? Se etter ?", "aapen": True, "fokus": True, "trykk": [True, True]}, r
+
+
+def test_boksen_er_ikke_modal_for_skjermleseren_i_steg_3(klient, tmp_path):  # noqa: F811
+    """Gjennomgangen av 8.48 (L4): med aria-modal="true" kan en skjermleser
+    behandle alt utenfor boksen som borte, også hjelpen omvisningen åpner i
+    steg 3. Ville feilet hvis boksen var modal i steg 3, ikke modal i
+    valgsteget etter, eller fortsatt modal i steg 3 etter «Tilbake» dit."""
+    html, i = _steg_3(klient)
+    skriptet = """
+      await vent(120);
+      const modal = () => document.querySelector(".omvisning").getAttribute("aria-modal");
+      const ut = {tre: modal()};
+      document.querySelector(".omvisning .omvisning-neste").click();
+      await vent(80);
+      ut.valget = modal();
+      document.querySelector(".omvisning .omvisning-tilbake").click();
+      await vent(120);
+      ut.tilbake = modal();
+      ferdig(ut);
+    """
+    r = _kjoer(html, tmp_path, BREDDE, HOEYDE, skriptet, _foer("/", i=i))
+    assert r == {"tre": "false", "valget": "true", "tilbake": "false"}, r
