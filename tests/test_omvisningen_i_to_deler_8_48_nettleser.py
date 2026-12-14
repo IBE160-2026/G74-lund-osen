@@ -186,33 +186,156 @@ def test_knappene_paa_samme_sted_i_begge_delene(klient, tmp_path, bredde, hoeyde
     assert len({(s["avslutt"][0][0], s["avslutt"][0][2]) for s in nede}) == 1, [s["avslutt"] for s in nede]
 
 
+# Gjennomgangen av 8.48 (M2, valg b): ikke et lag over siden, men lyttere i
+# fangstfasen som stopper trykk utenfor boksen og hjelpen, så siden kan
+# rulles og musa kan føres over grafen. Nettleseren uten hode kan ikke lage
+# ekte trykk, så testskriptet setter window.omvisningSomBrukeren, og
+# hjelp.js behandler hendelsene herfra som om brukeren gjorde dem. proev()
+# sier om lytteren på siden ble nådd, og om hendelsen ble hindret.
+STOPPES = """
+  window.omvisningSomBrukeren = true;
+  const proev = (el, hendelse) => {
+    let naadde = false;
+    const lytt = (e) => { naadde = true; e.preventDefault(); };
+    el.addEventListener(hendelse.type, lytt);
+    el.dispatchEvent(hendelse);
+    el.removeEventListener(hendelse.type, lytt);
+    return [naadde, hendelse.defaultPrevented];
+  };
+  const mus = (type) => new MouseEvent(type, {bubbles: true, cancelable: true, button: type === "auxclick" ? 1 : 0});
+"""
+
+
 @pytest.mark.parametrize(("bredde", "hoeyde"), STOERRELSENE)
-def test_laget_over_siden(klient, tmp_path, bredde, hoeyde):  # noqa: F811
-    """AK7: ville feilet hvis et trykk på en lenke på siden nådde lenken mens
-    omvisningen var åpen, hvis knappene i boksen ikke kunne trykkes, hvis
-    fokus kunne flyttes ut på siden, eller hvis laget sto igjen etter «Lukk»."""
+def test_trykk_paa_siden_stoppes(klient, tmp_path, bredde, hoeyde):  # noqa: F811
+    """AK7 etter M2 (b): ville feilet hvis et trykk, et trykk med midtre
+    knapp, pointerdown eller mousedown på en lenke, et skjema som sendes,
+    eller Enter i et felt på siden nådde siden mens omvisningen var åpen,
+    hvis noe lå over siden (laget), hvis knappene i boksen ikke kunne
+    trykkes, hvis fokus kunne flyttes ut på siden, eller hvis trykkene
+    fortsatt ble stoppet etter «Lukk»."""
     html = klient.get("/").data.decode("utf-8")
-    skriptet = """
-      await vent(80);
+    skriptet = (
+        "await vent(80);"
+        + STOPPES
+        + """
       const lenke = document.querySelector("header.stripe a.sideknapp");
+      const ut = {
+        klikk: proev(lenke, mus("click")),
+        midtre: proev(lenke, mus("auxclick")),
+        peker: proev(lenke, new PointerEvent("pointerdown", {bubbles: true, cancelable: true}))[0],
+        ned: proev(lenke, mus("mousedown")),
+        sendt: proev(document.querySelector("form.stjerne"), new Event("submit", {bubbles: true, cancelable: true})),
+        enter: proev(document.getElementById("velg-dag"),
+                     new KeyboardEvent("keydown", {key: "Enter", bubbles: true, cancelable: true})),
+        lag: document.querySelectorAll(".omvisning-lag").length,
+      };
       const x = lenke.getBoundingClientRect();
-      const cx = x.left + x.width / 2, cy = x.top + x.height / 2;
-      const paaSiden = document.elementFromPoint(cx, cy);
+      const paaSiden = document.elementFromPoint(x.left + x.width / 2, x.top + x.height / 2);
+      ut.siden = Boolean(paaSiden && lenke.contains(paaSiden));
       const n = document.querySelector(".omvisning .omvisning-neste").getBoundingClientRect();
       const iBoksen = document.elementFromPoint(n.left + n.width / 2, n.top + n.height / 2);
+      ut.knappen = Boolean(iBoksen && iBoksen.closest(".omvisning-neste"));
+      const tittel = document.querySelector(".omvisning h2").textContent;
+      document.querySelector(".omvisning .omvisning-neste").dispatchEvent(mus("click"));
+      await vent(80);
+      ut.neste = document.querySelector(".omvisning h2").textContent !== tittel;
       lenke.focus();
       await vent(30);
-      const fokus = Boolean(document.activeElement && document.activeElement.closest(".omvisning"));
-      const lag = document.querySelectorAll(".omvisning-lag").length;
-      document.querySelector(".omvisning .omvisning-lukk").click();
+      ut.fokus = Boolean(document.activeElement && document.activeElement.closest(".omvisning"));
+      document.querySelector(".omvisning .omvisning-lukk").dispatchEvent(mus("click"));
       await vent(80);
-      const etter = document.elementFromPoint(cx, cy);
-      ferdig({laget: Boolean(paaSiden && paaSiden.closest(".omvisning-lag")),
-              knappen: Boolean(iBoksen && iBoksen.closest(".omvisning-neste")), fokus, lag,
-              etter: Boolean(etter && lenke.contains(etter)), igjen: document.querySelectorAll(".omvisning-lag").length});
+      ut.boks = Boolean(document.querySelector(".omvisning"));
+      ut.etter = proev(lenke, mus("click"));
+      ferdig(ut);
     """
+    )
     r = _kjoer(html, tmp_path, bredde, hoeyde, skriptet, _foer("/", i=0))
-    assert r == {"laget": True, "knappen": True, "fokus": True, "lag": 1, "etter": True, "igjen": 0}, r
+    assert r == {
+        "klikk": [False, True],
+        "midtre": [False, True],
+        "peker": False,
+        "ned": [False, True],
+        "sendt": [False, True],
+        "enter": [False, True],
+        "lag": 0,
+        "siden": True,
+        "knappen": True,
+        "neste": True,
+        "fokus": True,
+        "boks": False,
+        "etter": [True, True],
+    }, r
+
+
+def test_trykk_i_notatpanelet_stoppes(klient, tmp_path):  # noqa: F811
+    """L7: panelet «Mine notater» som omvisningen åpner i steg 27, kan ikke
+    brukes mens omvisningen står. Ville feilet hvis «Lukk» i panelet nådde
+    panelet og lukket det, eller «Flytt» i panelet flyttet det."""
+    aksjen = dataene(klient.get("/").data.decode("utf-8"))["aksjen"]
+    adresse = f"{aksjen}?{FRA_KODET}"
+    html = klient.get(adresse).data.decode("utf-8")
+    i = next(j for j, s in enumerate(dataene(html)["steg"]) if s["nr"] == 27)
+    skriptet = (
+        "await vent(80);"
+        + STOPPES
+        + """
+      const panel = document.getElementById("notatpanel");
+      const foer = Boolean(panel && !panel.hidden);
+      ferdig({foer, tittel: document.querySelector(".omvisning h2").textContent,
+              lukk: proev(panel.querySelector("button.panellukk"), mus("click")),
+              flytt: proev(panel.querySelector("button.panelflytt"), mus("click")),
+              aapent: !panel.hidden});
+    """
+    )
+    r = _kjoer(html, tmp_path, BREDDE, HOEYDE, skriptet, _foer(adresse, i=i, aksjen=aksjen))
+    assert r == {
+        "foer": True,
+        "tittel": "Mine notater: alltid for hånden",
+        "lukk": [False, True],
+        "flytt": [False, True],
+        "aapent": True,
+    }, r
+
+
+# Det som må nås med musa og fingeren mens omvisningen står: punktet midt i
+# den delen av elementet som synes over boksen, og om elementFromPoint der
+# gir elementet selv, ikke noe som ligger over det.
+SYNES = """
+  await vent(80);
+  const el = document.querySelector(VELGER);
+  const b = document.querySelector(".omvisning").getBoundingClientRect();
+  const r = el.getBoundingClientRect();
+  const topp = Math.max(r.top, 0, BOKSEN_OEVERST ? b.bottom : 0) + 4;
+  const bunn = Math.min(r.bottom, innerHeight, BOKSEN_OEVERST ? innerHeight : b.top) - 4;
+  const treff = bunn > topp ? document.elementFromPoint(r.left + r.width / 2, (topp + bunn) / 2) : null;
+  ferdig({tittel: document.querySelector(".omvisning h2").textContent, plass: bunn > topp,
+          naas: Boolean(treff && treff.closest(VELGER)), ruller: el.scrollWidth > el.clientWidth});
+"""
+
+
+def test_tabellen_kan_rulles_sidelengs_ved_390_px(klient, tmp_path):  # noqa: F811
+    """M2: ved 390 px ruller tabellen på oversikten sidelengs i boksen sin,
+    og i steg 7 må brukeren kunne dra den, så den ringede kolonnen kommer
+    fram og ringene følger med (G9). Ville feilet med et lag over siden, som
+    tok imot fingeren og hjulet."""
+    html = klient.get("/").data.decode("utf-8")
+    i = next(j for j, s in enumerate(dataene(html)["steg"]) if s["nr"] == 7)
+    skriptet = SYNES.replace("VELGER", json.dumps("#aksjene")).replace("BOKSEN_OEVERST", "false")
+    r = _kjoer(html, tmp_path, 390, 844, skriptet, _foer("/", i=i))
+    assert r == {"tittel": "Signalstyrke og retning", "plass": True, "naas": True, "ruller": True}, r
+
+
+@pytest.mark.parametrize(("bredde", "hoeyde"), STOERRELSENE)
+def test_musa_naar_grafen_i_steg_16(klient, tmp_path, bredde, hoeyde):  # noqa: F811
+    """M1 og M2: steg 16 sier «Før musa over grafen for å se tallene hver
+    dag.» Ville feilet med et lag over grafen, som tok imot musa."""
+    aksjen = dataene(klient.get("/").data.decode("utf-8"))["aksjen"]
+    html = klient.get(aksjen).data.decode("utf-8")
+    i = next(j for j, s in enumerate(dataene(html)["steg"]) if s["nr"] == 16)
+    skriptet = SYNES.replace("VELGER", json.dumps("svg.graf")).replace("BOKSEN_OEVERST", "true")
+    r = _kjoer(html, tmp_path, bredde, hoeyde, skriptet, _foer(aksjen, i=i, aksjen=aksjen))
+    assert (r["tittel"], r["plass"], r["naas"]) == ("Merkene på kurslinja", True, True), r
 
 
 @pytest.mark.parametrize(
@@ -270,26 +393,28 @@ VALGENE = [
 def test_valget_under_omvisning(klient, tmp_path, valget, ventet):  # noqa: F811
     """AK6: ville feilet hvis «Omvisning» øverst startet omvisningen uten å
     spørre, hvis valgene ikke var de tre ordrett, eller et valg startet en
-    annen del."""
+    annen del. Gjennomgangen av 8.48 (M2): ville også feilet hvis et trykk
+    på siden nådde siden mens valget sto."""
     html = klient.get("/").data.decode("utf-8")
     skriptet = f"""
       await vent(80);
       document.querySelector(".omvisning-start").click();
       await vent(80);
+      STOPPES_HER
       const boks = document.querySelector(".omvisning");
       const valgene = Array.from(boks.querySelectorAll(".omvisning-valget button")).map((b) => b.textContent);
       const foer = {{tittel: boks.querySelector("h2").textContent, valgene,
                     lukk: boks.querySelector(".omvisning-knapper .omvisning-lukk").textContent,
-                    lag: document.querySelectorAll(".omvisning-lag").length}};
+                    stoppet: proev(document.querySelector("header.stripe a.sideknapp"), mus("click"))}};
       boks.querySelectorAll(".omvisning-valget button")[{valget}].click();
       await vent(80);
       const etter = document.querySelector(".omvisning");
       ferdig({{foer, tittel: etter.querySelector("h2").textContent,
               teller: etter.querySelector(".omvisning-teller").textContent,
               delen: sessionStorage.getItem("ose-omvisning-delen")}});
-    """
+    """.replace("STOPPES_HER", STOPPES)
     r = _kjoer(html, tmp_path, BREDDE, HOEYDE, skriptet, _foer("/"))
-    assert r["foer"] == {"tittel": "Omvisning", "valgene": VALGENE, "lukk": "Lukk", "lag": 1}, r
+    assert r["foer"] == {"tittel": "Omvisning", "valgene": VALGENE, "lukk": "Lukk", "stoppet": [False, True]}, r
     assert (r["tittel"], r["teller"], r["delen"]) == ventet, r
 
 
