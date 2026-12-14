@@ -1271,6 +1271,22 @@ class TestKIInstallasjonen:
         assert kall == ["ollama serve"] and "Gemma er hentet." in ut.stdout, ut.stdout + ut.stderr
         assert (tmp_path / "lad" / "OSE Signal" / "Ollama" / "ollama.cmd").exists()
 
+    @pytest.mark.parametrize(
+        ("arkitektur", "w6432", "ventet"),
+        [("AMD64", "", "amd64"), ("ARM64", "", "arm64"), ("x86", "ARM64", "arm64"), ("x86", "AMD64", "amd64")],
+    )
+    def test_zip_fila_for_arkitekturen(self, arkitektur, w6432, ventet):
+        """TH4 i gjennomgangen 14.12 (lav), andre del. Ville feilet hvis en
+        maskin med ARM fikk zip-fila for amd64, også når PowerShell kjører som
+        32-biters prosess (PROCESSOR_ARCHITEW6432), eller omvendt. Valget er
+        delt ut i Ki-ZipUrl, fordi OSE_START_OLLAMA_ZIP hopper over det i de
+        andre testene."""
+        ut = _ps(f". '{KI}'; Write-Host (Ki-ZipUrl '{arkitektur}' '{w6432}')", {"OSE_START_OLLAMA_ZIP": None}, "")
+        adressen = f"https://github.com/ollama/ollama/releases/download/v0.40.22/ollama-windows-{ventet}.zip"
+        assert ut.stdout.strip() == adressen, ut.stdout + ut.stderr
+        testene = _ps(f". '{KI}'; Write-Host (Ki-ZipUrl '{arkitektur}' '{w6432}')", {"OSE_START_OLLAMA_ZIP": "x"}, "")
+        assert testene.stdout.strip() == "x", testene.stdout + testene.stderr
+
     def test_zip_fila_som_ikke_finnes_gir_linja(self, tmp_path, ollama, zipen):
         """Ville feilet hvis en feil fra GitHub stoppet vinduet, eller noe ble
         liggende igjen."""
