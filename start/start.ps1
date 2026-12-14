@@ -240,8 +240,8 @@ function Les-Delt([string]$Fil) {
 
 # Kjører kommandoen med utskriften i loggfila, og viser bare «‹tekst› …
 # ferdig» eller «… feilet». Gir koden kommandoen gikk ut med.
-function Kjoer-Steg([string]$Tekst, [string]$Kommando, [switch]$Stille) {
-    if (-not $Stille) { Write-Host "$Tekst … " -NoNewline }
+function Kjoer-Steg([string]$Tekst, [string]$Kommando) {
+    Write-Host "$Tekst … " -NoNewline
     Ny-Datamappe
     $deler = $Kommando -split ' '
     $ut = [IO.Path]::GetTempFileName()
@@ -258,24 +258,46 @@ function Kjoer-Steg([string]$Tekst, [string]$Kommando, [switch]$Stille) {
     } finally {
         Remove-Item -LiteralPath $ut, $feil -ErrorAction SilentlyContinue
     }
-    if (-not $Stille) { if ($kode -eq 0) { Write-Host 'ferdig' } else { Write-Host 'feilet' } }
+    if ($kode -eq 0) { Write-Host 'ferdig' } else { Write-Host 'feilet' }
     return $kode
 }
 
 # Story 8.47, T2 (gruppens svar 14.12, «Sjekk med /api/user»): nøkkelen
 # sjekkes med /api/user, som er gratis, gjennom hent_kvote i fetch_prices.py
-# (AD-2), før den lagres. Nøkkelen går til kommandoen i miljøet, aldri på
-# kommandolinja, og bare for den ene kjøringen. Utskriften går til loggfila,
-# og vinduet viser ingenting. Gir 0 (godtatt), 5 (avvist med 401 eller 403)
-# eller en annen kode (kunne ikke sjekkes, for eksempel uten nett).
+# (AD-2), før den lagres. Nøkkelen gis bare til miljøet for den ene
+# kommandoen, aldri på kommandolinja, og miljøet i vinduet leses og endres
+# ikke (M2). Utskriften går til loggfila, og vinduet viser ingenting. Gir 0
+# (godtatt), 5 (avvist med 401 eller 403) eller en annen kode (kunne ikke
+# sjekkes, for eksempel uten nett eller uten uv).
 function Sjekk-Noekkel([string]$Noekkel) {
-    $foer = $env:EODHD_API_KEY
-    $env:EODHD_API_KEY = $Noekkel
+    Ny-Datamappe
+    $kommando = 'uv run python src/sjekk_noekkel.py'
     try {
-        return (Kjoer-Steg 'Sjekker nøkkelen hos EODHD' 'uv run python src/sjekk_noekkel.py' -Stille)
-    } finally {
-        if ($null -eq $foer) { Remove-Item Env:EODHD_API_KEY -ErrorAction SilentlyContinue } else { $env:EODHD_API_KEY = $foer }
+        $start = New-Object Diagnostics.ProcessStartInfo
+        $start.FileName = (Get-Command 'uv' -CommandType Application -ErrorAction Stop | Select-Object -First 1).Source
+        $start.Arguments = 'run python src/sjekk_noekkel.py'
+        $start.WorkingDirectory = (Get-Location).Path
+        $start.UseShellExecute = $false
+        $start.CreateNoWindow = $true
+        $start.RedirectStandardOutput = $true
+        $start.RedirectStandardError = $true
+        $start.StandardOutputEncoding = New-Object Text.UTF8Encoding($false)
+        $start.StandardErrorEncoding = New-Object Text.UTF8Encoding($false)
+        $start.EnvironmentVariables['PYTHONIOENCODING'] = 'utf-8'
+        $start.EnvironmentVariables['EODHD_API_KEY'] = $Noekkel
+        $prosess = [Diagnostics.Process]::Start($start)
+        $feil = $prosess.StandardError.ReadToEndAsync()
+        $ut = $prosess.StandardOutput.ReadToEnd()
+        $prosess.WaitForExit()
+        $kode = $prosess.ExitCode
+        $tekst = $ut + $feil.Result
+    } catch {
+        $kode = 6
+        $tekst = "$($_.Exception.GetType().Name)`r`n"
     }
+    $hode = "=== $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss') Sjekker nøkkelen hos EODHD: $kommando (kode $kode) ==="
+    [IO.File]::AppendAllText($script:Logg, $hode + "`r`n" + $tekst + "`r`n", (New-Object Text.UTF8Encoding($false)))
+    return $kode
 }
 
 if ($Versjon -eq 'demo') {

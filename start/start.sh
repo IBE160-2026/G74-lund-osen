@@ -167,7 +167,7 @@ les_noekkel() {
 sjekk_noekkel() {
     mkdir -p "${LOGG%/*}"
     {
-        echo "=== $(date '+%Y-%m-%d %H:%M:%S') Sjekker nøkkelen hos EODHD: uv run python src/sjekk_noekkel.py ==="
+        echo "=== $(date '+%Y-%m-%d %H:%M:%S') Sjekker nøkkelen hos EODHD ==="
         EODHD_API_KEY="$1" uv run python src/sjekk_noekkel.py
     } >>"$LOGG" 2>&1
 }
