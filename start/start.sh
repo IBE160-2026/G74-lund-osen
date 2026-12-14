@@ -159,6 +159,19 @@ les_noekkel() {
     echo
 }
 
+# Story 8.47, T2 (gruppens svar 14.12, «Sjekk med /api/user»): nøkkelen
+# sjekkes med /api/user, som er gratis, gjennom hent_kvote i fetch_prices.py
+# (AD-2), før den lagres. Nøkkelen går til kommandoen i miljøet, aldri på
+# kommandolinja, og utskriften går til loggfila. Gir 0 (godtatt), 5 (avvist
+# med 401 eller 403) eller en annen kode (kunne ikke sjekkes).
+sjekk_noekkel() {
+    mkdir -p "${LOGG%/*}"
+    {
+        echo "=== $(date '+%Y-%m-%d %H:%M:%S') Sjekker nøkkelen hos EODHD: uv run python src/fetch_prices.py --sjekk-noekkel ==="
+        EODHD_API_KEY="$1" uv run python src/fetch_prices.py --sjekk-noekkel
+    } >>"$LOGG" 2>&1
+}
+
 aapne() {
     if [ "$UTEN_NETTLESER" != "1" ]; then
         open "$1" 2>/dev/null || xdg-open "$1" 2>/dev/null || true
@@ -255,10 +268,20 @@ else
         echo "3. KOM TILBAKE TIL DETTE VINDUET og lim inn nøkkelen: høyreklikk eller Cmd+V, og trykk Enter."
         echo "$strek"
         aapne "https://eodhd.com/cp/dashboard"
-        printf '%s' "Lim inn nøkkelen her og trykk Enter: "
-        les_noekkel
-        noekkel="${noekkel//[[:space:]]/}"
-        [ -n "$noekkel" ] || stopp "ingen nøkkel ble limt inn. Dobbeltklikk på nytt, og lim inn nøkkelen når vinduet spør."
+        # T2 i gjennomgangen 14.12 (gruppens svar 14.12): avviser EODHD
+        # nøkkelen med 401 eller 403, spør vinduet igjen uten å lagre. Kan den
+        # ikke sjekkes, lagres den som før, og vinduet sier det kort.
+        while :; do
+            printf '%s' "Lim inn nøkkelen her og trykk Enter: "
+            les_noekkel
+            noekkel="${noekkel//[[:space:]]/}"
+            [ -n "$noekkel" ] || stopp "ingen nøkkel ble limt inn. Dobbeltklikk på nytt, og lim inn nøkkelen når vinduet spør."
+            sjekk_noekkel "$noekkel"
+            sjekk=$?
+            [ "$sjekk" = 5 ] || break
+            echo "EODHD godtok ikke nøkkelen. Lim den inn på nytt."
+        done
+        [ "$sjekk" = 0 ] || echo "Nøkkelen kunne ikke sjekkes hos EODHD nå, så den lagres uten sjekk."
         # Bare eieren kan lese .env.ny, som blir .env (gjennomgangen, BH6).
         (umask 077 && grep -v '^EODHD_API_KEY=' .env > .env.ny)
         printf 'EODHD_API_KEY=%s\n' "$noekkel" >> .env.ny

@@ -2,7 +2,7 @@
 title: "Hjelp til «Kom i gang»"
 status: aktiv
 created: 2026-10-11
-updated: 2026-12-14T14:58
+updated: 2026-12-14T14:59
 ---
 
 # Hjelp til «Kom i gang»
@@ -53,11 +53,11 @@ Vinduet viser bare korte linjer, som «Installerer appen … ferdig» og «Åpne
 
 ### Hvor finner jeg nøkkelen, og hvordan limer jeg den inn?
 
-`Start den ekte versjonen` viser en boks med tre steg første gang, og nettleseren åpner https://eodhd.com/cp/dashboard, som sender til innlogging hos EODHD. Har du ingen konto, lager du en gratis der. Har du en konto hos EODHD fra før, logger du inn. Når du har laget kontoen eller logget inn, står nøkkelen som «API token» under «Dashboard», med kopiknappen til høyre. Kom tilbake til vinduet, lim den inn med Ctrl+V eller et høyreklikk på Windows, og med et høyreklikk eller Cmd+V på Mac, og trykk Enter. På Windows vises den som stjerner, og på Mac også.
+`Start den ekte versjonen` viser en boks med tre steg første gang, og nettleseren åpner https://eodhd.com/cp/dashboard, som sender til innlogging hos EODHD. Har du ingen konto, lager du en gratis der. Har du en konto hos EODHD fra før, logger du inn. Når du har laget kontoen eller logget inn, står nøkkelen som «API token» under «Dashboard», med kopiknappen til høyre. Kom tilbake til vinduet, lim den inn med Ctrl+V eller et høyreklikk på Windows, og med et høyreklikk eller Cmd+V på Mac, og trykk Enter. På Windows vises den som stjerner, og på Mac også. Før den lagres, sjekker vinduet nøkkelen hos EODHD med `/api/user`, som ikke bruker av kvoten. Avviser EODHD den, står «EODHD godtok ikke nøkkelen. Lim den inn på nytt.», og vinduet spør igjen uten å lagre. Kan den ikke sjekkes, for eksempel uten nett, lagres den likevel, og vinduet sier det med én linje.
 
 ### Nøkkelen var feil.
 
-Vinduet spør bare etter nøkkelen når den mangler i `.env`. Åpne `.env` i mappa, slett det som står etter `EODHD_API_KEY=`, og lagre. Neste dobbeltklikk på «Start den ekte versjonen» spør da på nytt.
+En nøkkel EODHD avviser, lagres ikke, og vinduet spør igjen. Ble den lagret uten sjekk, eller er den feil senere: vinduet spør bare etter nøkkelen når den mangler i `.env`. Åpne `.env` i mappa, slett det som står etter `EODHD_API_KEY=`, og lagre. Neste dobbeltklikk på «Start den ekte versjonen» spør da på nytt.
 
 ## Steg 1: Docker Desktop
 

@@ -240,8 +240,8 @@ function Les-Delt([string]$Fil) {
 
 # Kjører kommandoen med utskriften i loggfila, og viser bare «‹tekst› …
 # ferdig» eller «… feilet». Gir koden kommandoen gikk ut med.
-function Kjoer-Steg([string]$Tekst, [string]$Kommando) {
-    Write-Host "$Tekst … " -NoNewline
+function Kjoer-Steg([string]$Tekst, [string]$Kommando, [switch]$Stille) {
+    if (-not $Stille) { Write-Host "$Tekst … " -NoNewline }
     Ny-Datamappe
     $deler = $Kommando -split ' '
     $ut = [IO.Path]::GetTempFileName()
@@ -258,8 +258,24 @@ function Kjoer-Steg([string]$Tekst, [string]$Kommando) {
     } finally {
         Remove-Item -LiteralPath $ut, $feil -ErrorAction SilentlyContinue
     }
-    if ($kode -eq 0) { Write-Host 'ferdig' } else { Write-Host 'feilet' }
+    if (-not $Stille) { if ($kode -eq 0) { Write-Host 'ferdig' } else { Write-Host 'feilet' } }
     return $kode
+}
+
+# Story 8.47, T2 (gruppens svar 14.12, «Sjekk med /api/user»): nøkkelen
+# sjekkes med /api/user, som er gratis, gjennom hent_kvote i fetch_prices.py
+# (AD-2), før den lagres. Nøkkelen går til kommandoen i miljøet, aldri på
+# kommandolinja, og bare for den ene kjøringen. Utskriften går til loggfila,
+# og vinduet viser ingenting. Gir 0 (godtatt), 5 (avvist med 401 eller 403)
+# eller en annen kode (kunne ikke sjekkes, for eksempel uten nett).
+function Sjekk-Noekkel([string]$Noekkel) {
+    $foer = $env:EODHD_API_KEY
+    $env:EODHD_API_KEY = $Noekkel
+    try {
+        return (Kjoer-Steg 'Sjekker nøkkelen hos EODHD' 'uv run python src/fetch_prices.py --sjekk-noekkel' -Stille)
+    } finally {
+        if ($null -eq $foer) { Remove-Item Env:EODHD_API_KEY -ErrorAction SilentlyContinue } else { $env:EODHD_API_KEY = $foer }
+    }
 }
 
 if ($Versjon -eq 'demo') {
@@ -339,16 +355,26 @@ if ($Versjon -eq 'demo') {
         Write-Host '3. KOM TILBAKE TIL DETTE VINDUET og lim inn nøkkelen: høyreklikk eller Ctrl+V, og trykk Enter.' -ForegroundColor Yellow
         Write-Host $strek -ForegroundColor Yellow
         if ($env:OSE_START_UTEN_NETTLESER -ne '1') { Start-Process 'https://eodhd.com/cp/dashboard' }
-        # Read-Host legger til «: », og -AsSecureString viser stjerner.
-        $sikker = Read-Host 'Lim inn nøkkelen her og trykk Enter' -AsSecureString
-        $peker = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($sikker)
-        try {
-            # Uten mellomrom og linjeskift, som i start.sh (gjennomgangen, BH7).
-            $noekkel = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($peker) -replace '\s', ''
-        } finally {
-            [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($peker)
+        # T2 i gjennomgangen 14.12 (gruppens svar 14.12): avviser EODHD
+        # nøkkelen med 401 eller 403, spør vinduet igjen uten å lagre. Kan den
+        # ikke sjekkes, lagres den som før, og vinduet sier det kort, så ingen
+        # låses ute uten nett.
+        while ($true) {
+            # Read-Host legger til «: », og -AsSecureString viser stjerner.
+            $sikker = Read-Host 'Lim inn nøkkelen her og trykk Enter' -AsSecureString
+            $peker = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($sikker)
+            try {
+                # Uten mellomrom og linjeskift, som i start.sh (gjennomgangen, BH7).
+                $noekkel = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($peker) -replace '\s', ''
+            } finally {
+                [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($peker)
+            }
+            if (-not $noekkel) { Stopp 'ingen nøkkel ble limt inn. Dobbeltklikk på nytt, og lim inn nøkkelen når vinduet spør.' }
+            $sjekk = Sjekk-Noekkel $noekkel
+            if ($sjekk -ne 5) { break }
+            Write-Host 'EODHD godtok ikke nøkkelen. Lim den inn på nytt.'
         }
-        if (-not $noekkel) { Stopp 'ingen nøkkel ble limt inn. Dobbeltklikk på nytt, og lim inn nøkkelen når vinduet spør.' }
+        if ($sjekk -ne 0) { Write-Host 'Nøkkelen kunne ikke sjekkes hos EODHD nå, så den lagres uten sjekk.' }
         # T1 i gjennomgangen 14.12: Ki-Forbered kan ha skrevet adressen til
         # Ollama i .env etter at linjene over ble lest.
         $linjer = @(Get-Content -LiteralPath '.env' -Encoding UTF8)
