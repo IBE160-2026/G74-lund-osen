@@ -270,6 +270,25 @@ class TestNoekkelen:
         )
         assert ut.stdout == b"***\b \b**\nRIKTIG\n", ut.stdout + ut.stderr
 
+    @pytest.mark.skipif(_bash() is None, reason="krever bash")
+    def test_bracketed_paste_tas_ikke_med_i_bash(self):
+        """BL11 i gjennomgangen 14.12 (lav). Ville feilet hvis «[200~» og
+        «[201~», som en terminal med «bracketed paste» legger rundt det som
+        limes inn, kom med i nøkkelen eller fikk stjerner. Nøkkelen er falsk,
+        og skrives ikke ut."""
+        tekst = SH.read_text(encoding="utf-8")
+        start = tekst.index("les_noekkel() {")
+        funksjonen = tekst[start : tekst.index("\n}\n", start) + 3]
+        skript = funksjonen + 'les_noekkel\n[ "$noekkel" = abcd ] && echo RIKTIG\n'
+        ut = subprocess.run(
+            [_bash(), "-c", skript],
+            input=b"\x1b[200~ab\x7fbcd\x1b[201~\n",
+            capture_output=True,
+            timeout=30,
+            check=False,
+        )
+        assert ut.stdout == b"**\b \b***\nRIKTIG\n", ut.stdout + ut.stderr
+
     @pytest.mark.parametrize("sti", [PS1, SH])
     def test_takk_setningen_rett_etter_at_noekkelen_er_lagret(self, sti):
         """Ville feilet hvis takke-setningen manglet, ikke sto rett etter at
