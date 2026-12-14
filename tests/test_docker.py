@@ -270,11 +270,13 @@ class TestCompose:
         readme = readme_og_installasjonen()
         hjelp = _hjelp()
         # Adressen til Ollama (STANDARD_URL i ki_lokal.py) er en annen tjeneste (BH6).
-        ollama = str(urlsplit(STANDARD_URL).port)
-        assert ollama != "8000"
+        # Story 8.47, T1 (gruppens svar 14.12): Ollama fra vinduet på Windows
+        # har sin egen port, 11435, og installasjonen sier den.
+        ollama = {str(urlsplit(STANDARD_URL).port), "11435"}
+        assert "8000" not in ollama
 
         def adressene(tekst: str) -> list[str]:
-            return [p for p in re.findall(r"http://(?:127\.0\.0\.1|localhost):(\d+)", tekst) if p != ollama]
+            return [p for p in re.findall(r"http://(?:127\.0\.0\.1|localhost):(\d+)", tekst) if p not in ollama]
 
         porter = {
             "EXPOSE": re.findall(r"^EXPOSE (\d+)$", dockerfile, re.MULTILINE),
