@@ -488,7 +488,9 @@ class TestNoekkelen:
         )
         skriv_kirad(rad)
         html = side(klient)
-        assert "Ingen KI-tekst for denne dagen" in html
+        # Story 8.49 (gruppens svar 14.12 kl. 01:50): teksten når modellen
+        # feilet uten en kode som sier hvorfor (ki_visning.UTEN_INGEN_TEKST).
+        assert "KI-teksten kunne ikke lages for denne dagen: språkmodellen ga ingen tekst." in html
         assert noekkel not in html
 
     def test_utskriften_naar_tjenesten_velges(self, tjeneste):
