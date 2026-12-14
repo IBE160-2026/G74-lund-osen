@@ -2,7 +2,7 @@
 title: 'Story 8.48: Omvisningen i to deler'
 type: 'feature'
 created: '2026-12-14'
-updated: '2026-12-14T06:18'
+updated: '2026-12-14T06:20'
 status: 'in-progress'
 route: 'dispatch'
 baseline_commit: '9b587a72'
@@ -271,18 +271,29 @@ Lest med `git diff origin/main origin/story-8-44-funnene-i-den-ekte-versjonen
 | `OMVISNING`-konstantene i `hjelp.js` | `VIST` erstattet av `I_FANEN`, `PROEVE`, `GANGER` og `LUKKET`, og én nøkkel per versjon (`vistNoekkel`) | `GANGER`, `DEL1`, `I_FANEN` og `DELEN`, og `VIST` beholdt | Ta 8.44s nøkler og `vistNoekkel`, og la bare «del 1 gått gjennom» stoppe selvåpningen. Svaret 14.12 kl. 01:08: 8.44s `LUKKET` fra «Lukk», Esc og «Ferdig» stopper den ikke |
 | `skalAapneSelv`, `gangene`, `etterAapning` | Nye | De samme navnene og den samme regelen | Ta 8.44s; de er like |
 | `oppstart()` | Åpner seg selv med `I_FANEN` og `kanLagre()` | Åpner seg selv med `I_FANEN`, på del 1 | Ta 8.44s betingelse, og kall `start("1")` |
-| `vis()`, knappene | «Lukk» skriver `LUKKET`, og `Ferdig` skriver `LUKKET` | Avslutt-plassen har «Lukk», «Utforsk selv» eller «Ferdig», og «Neste» står i det siste steget | Bygg knappene som i 8.48. Svaret 14.12 kl. 01:08 (spørsmål 3): «Lukk», Esc og «Ferdig» stopper ikke selvåpningen, så 8.44s `lukket()` står ikke bak dem |
+| `vis()`, knappene | «Lukk» og Esc skriver `LUKKET` (`lukket()`, 8.44 linje 1387–1401), og `vis()` skriver `LUKKET` når det siste steget vises (linje 1515), ikke på «Ferdig». «Ferdig» står på Nestes plass, og «Lukk» er skjult i det siste steget. *Rettet 14.12 (gjennomgangen, M5):* sa at «Ferdig» skriver `LUKKET` | Avslutt-plassen har «Lukk», «Utforsk selv» eller «Ferdig», og «Neste» står i det siste steget | Bygg knappene som i 8.48. Svaret 14.12 kl. 01:08 (spørsmål 3): «Lukk», Esc og «Ferdig» stopper ikke selvåpningen, så 8.44s `lukket()` står ikke bak dem |
 | `gaaTil()` | Skriver `I_FANEN` først | Hopper over stegene utenfor delen | Begge |
 | `start()` | Skriver ikke `VIST` | Tar delen, viser valget | 8.48 |
-| `stil.css`, `.omvisning-knapper` | AK43 c: «Lukk» til høyre sammen med de to andre, og `min-width: 84px` på «Neste» | Knappen på Nestes plass er 12,5em fra 640 px, og «Ferdig» står på Lukks plass | Behold 8.44s plassering av «Lukk», og 12,5em på Nestes plass |
+| `stil.css`, `.omvisning-knapper` | AK43 c: «Lukk» til høyre sammen med de to andre, og `min-width: 84px` på «Neste» | Knappen på Nestes plass er 12,5em fra 640 px, og «Ferdig» står på Lukks plass | Avslutt-knappen til venstre eller høyre er spørsmål 11. 12,5em på Nestes plass. *Rettet 14.12 (M5):* sa «Behold 8.44s plassering», mens `docs/hjelp.md` på 8.48 sier «til venstre» |
 | `_steg()` i `omvisning.py` | Nøkkelen `synlig` | Nøklene `del`, `valg` og `fra` | Begge |
 | `_innhold()` | Steg 10, 15, 16, 19 og 21 | Steg 2, 3, 5, 6, 8, 11, 18, 22, 23, 24, 25, 26 og valgsteget | Ulike steg; ingen konflikt i teksten |
 | `_alle_stegene()` | Steg 9, 10, 15, 16 og 20 | Titlene til steg 3 og 6 | Ulike linjer |
 | `tests/test_omvisningen_8_37c*.py`, `test_omvisningen_8_38_nettleser.py`, `test_vis_meg_rundt_8_26.py` | Rettet for AK38, AK43 og AK44 | Den gamle rekkefølgen med `monkeypatch`, og knappene | Begge; slå sammen for hånd |
+| `vis()` på 8.44, linje 1515: `if (lov.ferdig) skriv("localStorage", vist, O.LUKKET)` | Det siste steget stopper selvåpningen | Bare «Utforsk selv» og «Fortsett til del 2» stopper den (svaret 14.12 kl. 01:08) | Ta bort linja og `lukket()`; «Lukk» og Esc i `tast()` kaller `avslutt()` som i 8.48 |
+| `tests/test_omvisningen_8_37c_nettleser_svarene.py` på 8.44: `test_m4_lukk_og_esc_skriver_lukket` (linje 756) og `test_m4_ferdig_paa_siste_steg_skriver_lukket` (776) | Krever `lukket` etter «Lukk», Esc og det siste steget (svaret 13.12 kl. 13:02, M4) | Svaret 14.12 kl. 01:08: «Lukk» stopper bare denne gangen | Snu testene: etter «Lukk» og Esc står gangen («2» når den åpnet seg med «1» fra før), og det siste steget og «Ferdig» skriver ingenting. `test_lukk_i_del_1_stopper_bare_denne_gangen` i 8.48 prøver det samme med 8.44s nøkler |
+| `test_m4_knappen_omvisning_teller_ikke` (8.44, linje 799) | «Omvisning» gir boksen, og gangene står («3» og `lukket`) | «Omvisning» gir valget i boksen | Står: boksen står med valget, og gangene er urørt |
+| `test_th5_knappen_omvisning_skriver_flagget_i_fanen` (8.44, `test_omvisningen_8_37c_nettleser_svarene.py`) | «Omvisning» skriver `ose-omvisning-i-fanen-demo` med en gang, fordi `gaaTil()` skriver det | «Omvisning» viser valget, og `gaaTil()` kalles først når et valg er trykket | Forslag: testen trykker «Del 1» i valget før den leser flagget. Alternativet er at `visValget()` skriver flagget |
+| `prd.md`, FR-109 (8.44 linje 681–684 og 699) | «til brukeren trykker «Lukk» eller Esc eller kommer til siste steg», «Gangene telles hver for seg i demoen og i den ekte versjonen», og «ikke etter «Lukk», Esc eller siste steg» | FR-109 fra `97d6f5ca` og `c8e1e231`: tre ganger, ikke etter at del 1 er gått gjennom | Ta 8.48s FR-109, med setningen om at gangene telles hver for seg fra 8.44, og én datert linje i `prd-endringslogg.md` |
+| `docs/hjelp.md`, «Hva er «Omvisning»?» (8.44 linje 222) | «til du lukker den eller går til siste steg», «Demoen og den ekte versjonen teller hver for seg.», «Lukk», «Tilbake» og «Neste» på samme sted, og Esc i et «?» du har åpnet selv | 8.48s avsnitt, med L3 | Ta 8.48s avsnitt, med «Demoen og den ekte versjonen teller hver for seg.» fra 8.44, og plassen til avslutt-knappen etter spørsmål 11 |
+| `tests/test_funnene_8_44_omvisning_nettleser.py::test_ak43_knappene_paa_samme_sted_i_alle_steg` (8.44, linje 424) | Krever at `.omvisning-lukk` har samme venstre og høyre kant, målt fra høyre, i alle steg | Avslutt-plassen har «Lukk», «Utforsk selv» og «Ferdig», som er ulikt brede | Mål «Tilbake» og «Neste» som før, og for avslutt bare kanten mot de to andre (høyre kant med 8.44s plassering, venstre kant med 8.48s) |
+| Nøklene i nettlesertestene for 8.48 (`_foer`) | Leser `ose-omvisning-demo`/`-ekte` og `ose-omvisning-i-fanen-demo`/`-ekte`, ikke `ose-omvisning-vist` | `_foer` setter `ose-omvisning-vist` og `ose-omvisning-i-fanen` | Testene for 8.48 bruker 8.44s nøkler for demoen. Hva «ja» i den gamle nøkkelen betyr, er spørsmål 10 |
+| `OEVERST = {15, 16}` i `test_omvisningen_i_to_deler_8_48_nettleser.py` (L9) | AK38: boksen står nede også i steg 15 og 16 (`boks="grafen"`) | Steg 15 og 16 er unntatt fra «samme sted», fordi boksen står øverst | Tøm `OEVERST`, så 15 og 16 måles som de andre, og `test_musa_naar_grafen_i_steg_16` regner med boksen nede |
+| Lytterne som stopper trykk (M2) | Ingen lag og ingen lyttere; testene for G4 og ECH7 trykker på «?» og panelet med `click()` fra skriptet | `stoppUtenfor()` stopper bare det brukeren gjør (`isTrusted`) | Ingen konflikt i koden; testene på 8.44 som trykker med `click()`, går gjennom som før |
 | Avtrykkene i `tests/test_docker.py` | Nye | Nye | Regnes ut på nytt etter sammenslåingen |
 
-**Ulik regel:** i 8.44 stopper «Lukk», Esc og «Ferdig» at omvisningen åpner
-seg selv (AK44, svaret 12.12 kl. 17:55). Instruksjonen for 8.48 sier bare at
+**Ulik regel:** i 8.44 stopper «Lukk», Esc og det siste steget at omvisningen
+åpner seg selv (AK44, svaret 12.12 kl. 17:55, og svaret 13.12 kl. 13:02 for
+M4). Instruksjonen for 8.48 sier bare at
 den ikke åpner seg etter at del 1 er gått gjennom. Spørsmål 3.
 
 ## Til gruppen
