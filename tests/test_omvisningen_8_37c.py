@@ -1067,7 +1067,12 @@ class TestGjennomgangenAvPR1:
         side = klient.get("/").data.decode("utf-8")
         steg2 = tekst(steget(side, 2)["html"])
         # Story 8.38 (R2): dagen eksempelet er fra, som er siste børsdag i demoen.
-        assert steg2.startswith("Et eksempel fra fredag 09.10:")
+        # Gruppens svar 14.12 kl. 12:50: steget begynner med poengene, og
+        # eksempelet står rett etter.
+        assert steg2.startswith(
+            "Hver faktor som gir utslag, gir ett poeng. Den samlede signalstyrken går fra 0 til 3. "
+            "Et eksempel fra fredag 09.10:"
+        )
 
     def test_strekene_i_steg_5_og_merket_i_steg_11(self):
         """AKF12 og ECH11: steg 5 ringer streken, og raden om streken og
