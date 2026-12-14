@@ -27,6 +27,10 @@ T2 i gjennomgangen av 8.51: kommandoen laster bare når KI-steget i hentingen
 vil kjøre for inneværende børsdag (vil_kjoere), og ikke når brukeren har sagt
 nei i startvinduet (data/ki-nei-ekte). Ellers gir den 0 uten utskrift. Basen
 leses bare, som i dagen_ferdig.py, uten migrering.
+
+T3: går tiden ut, skriver kommandoen data/ki-lasting-feilet med klokkeslettet,
+og hentingen i samme start hopper over lastingen, uten rader og uten å slette
+merket data/ki-modell-klar, så vinduet ikke venter 10 minutter til.
 """
 
 import os
@@ -56,6 +60,17 @@ MANGLER_FOER_KI = ("basen", "kurs ", "vurdering ", "KI-tekst ")
 
 def _etter(grunn: str) -> str:
     return f"Grunnen: {grunn}. Appen starter likevel, og KI-teksten prøves igjen ved neste henting.\n"
+
+
+def _merk_tiden_ute(base: Path, oeyeblikk: datetime) -> None:
+    """T3: hentingen i samme start hopper over lastingen (ki_tekst.py). Kan
+    fila ikke skrives, venter hentingen paa modellen som foer."""
+    try:
+        fil = base.parent.parent / ki_lokal.LASTING_FEILET_FIL
+        fil.parent.mkdir(parents=True, exist_ok=True)
+        fil.write_text(oeyeblikk.isoformat() + "\n", encoding="utf-8")
+    except OSError:
+        pass
 
 
 def vil_kjoere(base_sti: Path, oeyeblikk: datetime) -> bool:
@@ -114,6 +129,8 @@ def kjoer(
         modell = OllamaModell(url=url, hent=hent)
         grunn = modell.sjekk() or modell.last_inn()
         kode = IKKE_KLAR if grunn else KLAR
+        if grunn and grunn.startswith(ki_lokal.TIDEN_UTE):
+            _merk_tiden_ute(base, klokke())
     except AssertionError:
         # Nettsperren i testene (NettverkISTest) skal synes, ikke svelges.
         raise

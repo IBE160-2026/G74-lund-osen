@@ -51,6 +51,13 @@ FREMDRIFT = 60
 LIGG_INNE = "30m"
 # Grunnene fra last() begynner med dette, saa hentingen kan gi rett raad.
 LASTINGEN = "språkmodellen "
+# Grunnen naar tiden gikk ut i lastingen, foran grensen.
+TIDEN_UTE = "språkmodellen ble ikke klar innen "
+# T3 i gjennomgangen: gikk tiden ut i ki_last.py, skriver den denne fila i
+# data/ med klokkeslettet, og hentingen i samme start hopper over lastingen
+# naar fila er yngre enn FERSK sekunder. Fila brukes én gang.
+LASTING_FEILET_FIL = "ki-lasting-feilet"
+FERSK = 30 * 60
 
 Http = Callable[[str, str, dict | None, float], tuple[int, object]]
 
@@ -65,7 +72,7 @@ def http(metode: str, url: str, json: dict | None, tidsfrist: float) -> tuple[in
     return svar.status_code, innhold
 
 
-def _tid(sekunder: float) -> str:
+def varighet(sekunder: float) -> str:
     """Grensen med vanlige ord: minutter fra ett minutt, ellers sekunder."""
     if sekunder >= 60:
         minutter = round(sekunder / 60)
@@ -190,10 +197,10 @@ class OllamaModell:
             if venter is not None and ventet < self._lastegrense:
                 venter(ventet)
         if traad.is_alive():
-            return f"språkmodellen ble ikke klar innen {_tid(self._lastegrense)}"
+            return f"{TIDEN_UTE}{varighet(self._lastegrense)}"
         feil = utfall.get("feil")
         if isinstance(feil, requests.Timeout):
-            return f"språkmodellen ble ikke klar innen {_tid(self._lastegrense)}"
+            return f"{TIDEN_UTE}{varighet(self._lastegrense)}"
         if isinstance(feil, requests.ConnectionError):
             return "Ollama svarer ikke (kjører den?)"
         if isinstance(feil, requests.RequestException):
@@ -212,7 +219,7 @@ class OllamaModell:
         fremdriften i utskriften. Kalles av ki_tekst._ikke_klar etter
         sjekk(), og bare for lokal."""
         skriv(f"Starter språkmodellen ({self.modell}). Første gang etter en omstart kan det ta noen minutter.")
-        grense = _tid(self._lastegrense)
+        grense = varighet(self._lastegrense)
 
         def venter(sekunder: float) -> None:
             skriv(f"Venter fortsatt på språkmodellen, {round(sekunder / 60)} min så langt. Grensen er {grense}.")

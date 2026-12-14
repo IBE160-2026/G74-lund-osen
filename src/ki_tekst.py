@@ -107,7 +107,7 @@ from ki_anthropic import AnthropicModell
 from ki_dagen import dagsrad_uten_kall, lag_dagsrad
 from ki_gemini import GeminiModell
 from ki_grunnlag import ki_grunnlag, lag_dagsbilde
-from ki_lokal import LASTINGEN, STANDARD_URL, OllamaModell
+from ki_lokal import FERSK, LASTEGRENSE, LASTING_FEILET_FIL, LASTINGEN, STANDARD_URL, TIDEN_UTE, OllamaModell, varighet
 from ki_modell import SVARET, TJENESTEN, Modell, lag_ki_rad_med_slag
 from ki_openai import OpenAIModell
 from ki_visning import MODELL_KLAR_FIL
@@ -327,7 +327,27 @@ def _rad_uten_kall(
     )
 
 
-def _ikke_klar(modell: Modell, skriv: Callable[[str], None] = print) -> str | None:
+def _tiden_gikk_ut_ved_start(merke: Path | None, modell: Modell, klokke: Callable[[], datetime]) -> bool:
+    """T3 i gjennomgangen av 8.51: gikk tiden ut i ki_last.py i samme start,
+    staar data/ki-lasting-feilet med klokkeslettet. Fila brukes én gang og
+    slettes, og den gjelder bare naar den er yngre enn FERSK. Bare for en
+    modell med last (lokal), og bare med merket, saa demoen og testene uten
+    merke er som foer."""
+    if merke is None or not callable(getattr(modell, "last", None)):
+        return False
+    fil = Path(merke).parent / LASTING_FEILET_FIL
+    try:
+        if not fil.is_file():
+            return False
+        skrevet = datetime.fromisoformat(fil.read_text(encoding="utf-8").strip())
+        fil.unlink(missing_ok=True)
+        alder = (klokke() - skrevet).total_seconds()
+    except (OSError, ValueError, TypeError):
+        return False
+    return 0 <= alder <= FERSK
+
+
+def _ikke_klar(modell: Modell, skriv: Callable[[str], None] = print, tiden_gikk_ut: bool = False) -> str | None:
     """Grunnen til at tjenesten ikke kan brukes i kveld, eller None. Ollama
     sjekker at den svarer og har modellen, og tjenestene i 10.7 at noekkelen
     finnes og kan sendes (10.7b). En modell uten sjekk regnes som klar, som de
@@ -341,6 +361,9 @@ def _ikke_klar(modell: Modell, skriv: Callable[[str], None] = print) -> str | No
     if isinstance(grunn, str) and grunn.strip():
         return grunn
     last = getattr(modell, "last", None)
+    if tiden_gikk_ut and callable(last):
+        # T3: vinduet ventet alt paa modellen i denne starten.
+        return f"{TIDEN_UTE}{varighet(LASTEGRENSE)} da appen startet"
     grunn = last(skriv) if callable(last) else None
     return grunn if isinstance(grunn, str) and grunn.strip() else None
 
@@ -460,7 +483,11 @@ def lag_ki_tekster(
         if (mangler or dagens_grunnlag is not None) and skrivbar() != dato:
             raise IkkeInnevaerendeBoersdag(dato.isoformat())
         # Sjekken en gang, ogsaa ved foerste henting.
-        grunn = _ikke_klar(modell, skriv) if mangler or dagens_grunnlag is not None else None
+        grunn = (
+            _ikke_klar(modell, skriv, _tiden_gikk_ut_ved_start(merke, modell, klokke))
+            if mangler or dagens_grunnlag is not None
+            else None
+        )
         if grunn and not grunn.startswith(LASTINGEN):
             # T3: modellen eller noekkelen er ikke klar, saa merket slettes.
             # Story 8.51 (T1 i gjennomgangen): feilet bare lastingen, er
