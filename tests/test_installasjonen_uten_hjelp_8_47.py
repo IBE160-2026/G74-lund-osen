@@ -271,10 +271,164 @@ class TestNoekkelen:
         assert kode.count(linja) == 1 and kode.count(TIDEN[sti]) == 1
         lagret = {PS1: "Remove-Variable noekkel, nye", SH: "unset noekkel"}[sti]
         assert kode[kode.index(lagret) + 1] == linja
-        assert kode.index(linja) < kode.index("uv run python src/fetch_prices.py")
+        assert kode.index(linja) < kode.index(STEGENE[sti][2])
         assert ("Gemma" in TAKK[sti]) is (sti == PS1)
         variabel = {PS1: "$FoersteGangTid", SH: "$FOERSTE_GANG_TID"}[sti]
         assert sum(variabel in l for l in kode if l != TIDEN[sti]) == 1
+
+
+# Gruppens svar 14.12 kl. 01:47, ordrett der det er gruppens ord: korte
+# linjer med vanlige ord i vinduet, og det tekniske i loggfila.
+HENTER = "Henter kursene, regner signalet og lager KI-tekst"
+KURSENE = "Kursene ble ikke hentet. Appen åpnes likevel, med det som er hentet før. Loggfila: "
+# Det tekniske hentingen skriver: kall, kvoter, AD-7, story-numre, børsdager og filnavn.
+TEKNISK = "16 kall brukt av 20 i dag (AD-7), story 2.3, 250 boersdager, fila data/kurser.csv"
+STEGENE = {
+    PS1: [
+        "$kode = Kjoer-Steg 'Installerer appen' 'uv sync'",
+        "$kode = Kjoer-Steg 'Lager demodataene' 'uv run python src/demo.py'",
+        f"$kode = Kjoer-Steg '{HENTER}' 'uv run python src/fetch_prices.py'",
+    ],
+    SH: [
+        'kjoer_steg "Installerer appen" uv sync',
+        'kjoer_steg "Lager demodataene" uv run python src/demo.py || stopp "Demodataene kunne ikke lages. Lukk '
+        'andre vinduer der demoen kjører, og dobbeltklikk på nytt. Loggfila: $LOGG"',
+        f'kjoer_steg "{HENTER}" uv run python src/fetch_prices.py',
+    ],
+}
+
+
+class TestKorteLinjer:
+    """Svaret 14.12 kl. 01:47: vinduet viser korte linjer med vanlige ord, og
+    det tekniske fra uv sync, demoen, hentingen og webserveren går til
+    loggfila. Feiler noe, sier vinduet det med én linje og stien til
+    loggfila."""
+
+    @pytest.mark.parametrize("sti", [PS1, SH])
+    def test_stegene_gaar_gjennom_loggfila(self, sti):
+        """Ville feilet hvis uv sync, demoen eller hentingen skrev rett i
+        vinduet i stedet for til loggfila."""
+        kode = _kode(sti)
+        for steg in STEGENE[sti]:
+            assert kode.count(steg) == 1, steg
+        for linje in kode:
+            assert not re.fullmatch(r"uv (sync|run python src/(demo|fetch_prices)\.py)( \|\|.*)?", linje), linje
+        loggen = {
+            PS1: "$Logg = Join-Path (Get-Location).ProviderPath 'data\\start.log'",
+            SH: 'LOGG="$PWD/data/start.log"',
+        }
+        assert kode.count(loggen[sti]) == 1
+
+    @pytest.mark.parametrize("sti", [PS1, SH])
+    def test_de_tekniske_linjene_er_borte_fra_vinduet(self, sti):
+        """Ville feilet hvis vinduet fortsatt sa «uv sync», antall kall,
+        «Grunnen står i linjene over» eller filnavn som .env, eller «Starter
+        appen.» i stedet for «Åpner OSE Signal …»."""
+        meldinger = "\n".join(_meldingene(sti))
+        for borte in (
+            "Installerer pakkene (uv sync)",
+            "uv sync gikk ut",
+            "uv sync feilet",
+            "Henter kurser. Er alt hentet, brukes ingen kall.",
+            "Hentingen gikk ut med kode",
+            "Grunnen står i linjene over",
+            "EODHD_API_KEY= i .env",
+            "Lager demobasen.",
+            "demobasen kunne ikke lages",
+            "Starter appen.",
+            ".venv",
+        ):
+            assert borte not in meldinger, borte
+        assert "Åpner OSE Signal …" in meldinger
+
+    @pytest.mark.parametrize("sti", [PS1, SH])
+    def test_en_feil_gir_en_linje_med_loggfila(self, sti):
+        """Ville feilet hvis en feil i installasjonen, demoen, hentingen eller
+        webserveren ikke sa hvor loggfila ligger."""
+        meldinger = _meldingene(sti)
+        logg, web = {PS1: ("$Logg", "$LoggWeb"), SH: ("$LOGG", "$LOGG_WEB")}[sti]
+        for start, fil in (
+            ("Installasjonen av appen feilet. Sjekk at maskinen er koblet til nettet", logg),
+            ("Installasjonen av appen feilet, fordi den andre versjonen av OSE Signal kjører fra denne mappa.", logg),
+            ("Demodataene kunne ikke lages.", logg),
+            (KURSENE, logg),
+            ("appen svarte ikke etter 2 minutter. Lukk vinduet og dobbeltklikk på nytt. Loggfila: ", web),
+        ):
+            treff = [m for m in meldinger if start in m]
+            assert len(treff) == 1, (start, treff)
+            assert f"Loggfila: {fil}" in treff[0], treff[0]
+        stoppet = [m for m in meldinger if "appen stoppet med kode" in m]
+        assert len(stoppet) == 1 and "Ellers står grunnen i loggfila" in stoppet[0] and web in stoppet[0]
+        hentingen = {
+            PS1: f'if ($kode -ne 0) {{ Write-Host "{KURSENE}$Logg" }}',
+            SH: f'[ "$kode" = 0 ] || echo "{KURSENE}$LOGG"',
+        }
+        assert hentingen[sti] in _kode(sti)
+
+    @pytest.mark.parametrize("sti", [PS1, SH])
+    def test_webserveren_skriver_til_sin_loggfil(self, sti):
+        """Ville feilet hvis waitress skrev i vinduet."""
+        kode = "\n".join(_kode(sti))
+        linja = {
+            PS1: "'--listen=127.0.0.1:8000', '--threads=8', 'app:app' -NoNewWindow -PassThru -RedirectStandardError $LoggWeb",
+            SH: 'PYTHONPATH=src uv run waitress-serve --listen=127.0.0.1:8000 --threads=8 app:app 2>"$LOGG_WEB" &',
+        }[sti]
+        assert kode.count(linja) == 1
+
+    @WINDOWS
+    @pytest.mark.parametrize("ut_kode", [0, 3])
+    def test_steget_paa_windows_viser_en_kort_linje(self, tmp_path, ut_kode):
+        """Ville feilet hvis utskriften fra hentingen, med antall kall og AD-7,
+        kom i vinduet i stedet for i loggfila, eller vinduet ikke sa «ferdig»
+        og «feilet», eller koden ble borte."""
+        from test_dobbeltklikk import _funksjonen_i_start_ps1
+
+        falsk = tmp_path / "falsk"
+        falsk.mkdir()
+        (falsk / "uv.cmd").write_text(
+            f"@echo {TEKNISK}\r\n@echo feil fra python 1>&2\r\n@exit /b {ut_kode}\r\n", encoding="utf-8"
+        )
+        logg = tmp_path / "data" / "start.log"
+        funksjonene = "\n".join(_funksjonen_i_start_ps1(n) for n in ("Ny-Datamappe", "Les-Delt", "Kjoer-Steg"))
+        skript = (
+            "[Console]::OutputEncoding = [Text.Encoding]::UTF8\n$ErrorActionPreference = 'Stop'\n"
+            f"$Logg = '{logg}'\n{funksjonene}\n"
+            f"$k = Kjoer-Steg '{HENTER}' 'uv run python src/fetch_prices.py'\nWrite-Host \"KODE $k\""
+        )
+        ut = _ps(skript, {"PATH": f"{falsk}{os.pathsep}{os.environ['PATH']}"})
+        ventet = "ferdig" if ut_kode == 0 else "feilet"
+        assert ut.stdout.splitlines() == [f"{HENTER} … {ventet}", f"KODE {ut_kode}"], ut.stdout + ut.stderr
+        innhold = logg.read_text(encoding="utf-8")
+        assert TEKNISK in innhold and "feil fra python" in innhold
+        assert f"{HENTER}: uv run python src/fetch_prices.py (kode {ut_kode}) ===" in innhold
+
+    @pytest.mark.skipif(_bash() is None, reason="krever bash")
+    @pytest.mark.parametrize("ut_kode", [0, 3])
+    def test_steget_i_bash_viser_en_kort_linje(self, tmp_path, ut_kode):
+        """Som over, for vinduet på Mac."""
+        tekst = SH.read_text(encoding="utf-8")
+        start = tekst.index("kjoer_steg() {")
+        funksjonen = tekst[start : tekst.index("\n}\n", start) + 3]
+        logg = tmp_path / "data" / "start.log"
+        skript = (
+            f'LOGG="{logg.as_posix()}"\n'
+            f'uv() {{ echo "{TEKNISK}"; echo "feil fra python" >&2; return {ut_kode}; }}\n'
+            f'{funksjonen}kjoer_steg "{HENTER}" uv run python src/fetch_prices.py\necho "KODE $?"\n'
+        )
+        ut = subprocess.run([_bash(), "-c", skript], capture_output=True, timeout=30, check=False)
+        ventet = "ferdig" if ut_kode == 0 else "feilet"
+        assert ut.stdout.decode("utf-8").splitlines() == [f"{HENTER} … {ventet}", f"KODE {ut_kode}"], ut
+        innhold = logg.read_text(encoding="utf-8")
+        assert TEKNISK in innhold and "feil fra python" in innhold
+        assert f"{HENTER}: uv run python src/fetch_prices.py ===" in innhold
+
+    def test_dokumentene_sier_hvor_loggfila_ligger(self):
+        """Regel 19. Ville feilet hvis installasjonen eller hjelpen ikke sa
+        at vinduet viser korte linjer, og hvor loggfila ligger."""
+        linja = "Vinduet viser bare korte linjer, som «Installerer appen … ferdig» og «Åpner OSE Signal …». Det tekniske står i loggfila `data\\start.log` i mappa (`data/start.log` på Mac), og det webserveren skriver, i `data\\webserver.log`. Feiler noe, sier vinduet det med én linje og hvor loggfila ligger."
+        assert linja in installasjonen()
+        hjelp = (ROT / "docs" / "hjelp.md").read_text(encoding="utf-8")
+        assert f"### Vinduet sier at noe feilet, og viser en loggfil.\n\n{linja}" in hjelp
 
 
 class TestKIKoden:
@@ -329,7 +483,7 @@ class TestKIKoden:
         tekst = PS1.read_text(encoding="utf-8-sig")
         kall = "Tilby-KI (Split-Path -Parent $PSScriptRoot)"
         assert tekst.count(kall) == 1 and tekst.count("ki-modell.ps1") == 1
-        demo_gren = tekst.index("Write-Host 'Lager demobasen.'")
+        demo_gren = tekst.index("Kjoer-Steg 'Lager demodataene'")
         ekte_gren = tekst.index("Remove-Item Env:OSE_DEMO")
         assert demo_gren < ekte_gren < tekst.index(f'Write-Host "{TAKK[PS1]}"') < tekst.index(kall)
         assert tekst.index(kall) < tekst.index("uv run python src/fetch_prices.py")
@@ -421,7 +575,8 @@ class TestAdressen:
     def test_appen_starter_og_kjoerer_uten_adressen(self, sti):
         """Ville feilet hvis linjene om appen fortsatt hadde adressen."""
         meldinger = "\n".join(_meldingene(sti))
-        assert "Starter appen." in meldinger and "Appen kjører." in meldinger
+        # Svaret 14.12 kl. 01:47: «Åpner OSE Signal …» i stedet for «Starter appen.».
+        assert "Åpner OSE Signal …" in meldinger and "Appen kjører." in meldinger
         assert "Starter appen på" not in meldinger and "Appen kjører på" not in meldinger
         assert "appen svarte ikke etter 2 minutter." in meldinger
 

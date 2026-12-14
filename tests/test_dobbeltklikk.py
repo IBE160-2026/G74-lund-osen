@@ -588,6 +588,10 @@ def test_ci_krever_ae_oe_og_aa_i_utskriften_fra_start_demoen():
         assert jobb.count(tekst) == 2, tekst
     assert "Get-Content -Raw -Encoding utf8 $logg" in jobb
     assert 'grep -qF "$t" "$RUNNER_TEMP/start-demoen.log"' in jobb
+    # Story 8.47 (svaret 14.12 kl. 01:47): utskriften fra demo.py står i
+    # loggfila, ikke i vinduet, så CI leser den også.
+    assert "[string](Get-Content -Raw -Encoding utf8 'data\\start.log' -ErrorAction SilentlyContinue)" in jobb
+    assert 'cat data/start.log >> "$RUNNER_TEMP/start-demoen.log"' in jobb
     demo = (ROT / "src" / "demo.py").read_text(encoding="utf-8")
     assert "ikke data fra Oslo Børs" in demo and "aksjer på siste dag" in demo
 
@@ -1265,12 +1269,13 @@ def _sjekk_35e(tilfelle, kode, utskrift, linjene, levde, fremmed, adresse="http:
     beskjeden = "Den stoppes rett før denne starter appen"
     if tilfelle != "fremmed_underveis":
         # Gjennomgangen av 3.5e (BH, ECH): beskjeden kommer foer uv sync.
-        assert utskrift.index(beskjeden) < utskrift.index("Installerer pakkene"), utskrift
+        # Story 8.47 (svaret 14.12 kl. 01:47): korte linjer i vinduet.
+        assert utskrift.index(beskjeden) < utskrift.index("Installerer appen …"), utskrift
     if tilfelle == "uv_sync_feiler":
         # Den andre versjonen kjoerte mens uv sync feilet, og kjoerer videre.
         # Vinduet sier at den kan holde .venv, ikke bare at nettet er grunnen.
         assert linjene == ["sync 1"], (linjene, utskrift)
-        assert "kan holde filene i .venv åpne. Lukk vinduet der den kjører" in utskrift, utskrift
+        assert "fordi den andre versjonen av OSE Signal kjører fra denne mappa. Lukk vinduet der den kjører" in utskrift
         assert "Sjekk at maskinen er koblet til nettet" not in utskrift, utskrift
         assert levde and stoppet not in utskrift, utskrift
     elif tilfelle == "fremmed_underveis":
@@ -1280,7 +1285,7 @@ def _sjekk_35e(tilfelle, kode, utskrift, linjene, levde, fremmed, adresse="http:
         assert linjene == ["sync 0", "demo 1"], (linjene, utskrift)
         assert f"et annet program svarer allerede på {adresse or 'porten'}" in utskrift, utskrift
         assert f"(prosess {fremmed})" in utskrift and "Dobbeltklikk så på nytt." in utskrift, utskrift
-        assert "Starter appen" not in utskrift and stoppet not in utskrift, utskrift
+        assert "Åpner OSE Signal" not in utskrift and stoppet not in utskrift, utskrift
     else:
         # Opptatt ved demobasen eller hentingen, ledig naar webserveren starter.
         midten = "demo" if tilfelle == "demoen" else "henting"
@@ -1289,8 +1294,8 @@ def _sjekk_35e(tilfelle, kode, utskrift, linjene, levde, fremmed, adresse="http:
         assert "Den andre versjonen av OSE Signal (prosess " in utskrift and ") stoppes nå" in utskrift, utskrift
         allerede = f"kjører allerede på {adresse}" if adresse else "kjører allerede (prosess "
         assert utskrift.count(allerede) == 1, utskrift
-        foer = "Lager demobasen." if tilfelle == "demoen" else "Hentingen gikk ut med kode 1"
-        assert utskrift.index(foer) < utskrift.index(stoppet) < utskrift.index("Starter appen"), utskrift
+        foer = "Lager demodataene …" if tilfelle == "demoen" else "Kursene ble ikke hentet."
+        assert utskrift.index(foer) < utskrift.index(stoppet) < utskrift.index("Åpner OSE Signal"), utskrift
 
 
 @pytest.mark.skipif(sys.platform != "win32", reason="krever Windows PowerShell")
