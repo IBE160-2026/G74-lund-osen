@@ -6470,7 +6470,9 @@ TESTENE_SOM_LESER_DELENE = {
     "test_dobbeltklikk.py": (
         "test_readme_og_hjelpen_har_advarselen_og_godkjenningen",
         "test_skriptene_bruker_kommandoene_i_readme",
-        "test_spoer_foer_uv_installeres",
+        # Story 8.47: het test_spoer_foer_uv_installeres til vinduet sluttet å
+        # spørre (gruppens svar 13.12 kl. 21:55), i 6bfa9e85.
+        "test_uv_installeres_med_den_offisielle_installasjonen",
         "test_start_ps1_stopper_den_ekte_versjonen_i_en_mappe_med_git",
         "test_vinduet_sier_hvor_noekkelen_staar_og_hvordan_den_limes_inn",
         "test_webserveren_har_8_traader_i_skriptene_readme_og_dockerfile",

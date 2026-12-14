@@ -48,6 +48,20 @@ OMDOEPT: dict[str, str] = {
         "tests/test_fetch_prices.py::TestTidskontrollen::test_boersdag_kl_21_59_59_gir_0_kall_og_nevner_flagget"
     ),
     "tests/test_fetch_prices.py::TestVintertid::test_kl_20_59_i_oslo_i_november_nekter": "tests/test_fetch_prices.py::TestVintertid::test_kl_21_59_i_oslo_i_november_nekter",
+    # Story 8.47 (gruppens svar 13.12 kl. 21:55, 6bfa9e85): snarveien lages
+    # uten spørsmål, så testene for ja og nei i 3.6 fikk nye navn.
+    "tests/test_ikonet_og_snarveien_3_6.py::TestSnarveien::test_ja_lager_snarveien_med_ikonet": (
+        "tests/test_ikonet_og_snarveien_3_6.py::TestSnarveien::test_snarveien_lages_med_ikonet_uten_spoersmaal"
+    ),
+    "tests/test_ikonet_og_snarveien_3_6.py::TestSnarveien::test_en_snarvei_til_en_annen_kopi_ja_flytter_den_hit": (
+        "tests/test_ikonet_og_snarveien_3_6.py::TestSnarveien::test_en_snarvei_til_en_annen_kopi_starter_denne_kopien"
+    ),
+    "tests/test_ikonet_og_snarveien_3_6.py::TestSnarveien::test_en_snarvei_til_en_annen_kopi_nei_huskes_i_denne_kopien": (
+        "tests/test_ikonet_og_snarveien_3_6.py::TestSnarveien::test_et_nei_til_aa_flytte_fra_foer_gjelder"
+    ),
+    "tests/test_ikonet_og_snarveien_3_6.py::TestSnarveien::test_et_nei_til_aa_flytte_stopper_ikke_tilbudet_naar_den_blir_doed": (
+        "tests/test_ikonet_og_snarveien_3_6.py::TestSnarveien::test_et_nei_til_aa_flytte_stopper_ikke_snarveien_naar_den_blir_doed"
+    ),
 }
 
 # Story 8.26 (gruppens ønske 11.11 kl. 17:48, tillegg 4): testene som ble
