@@ -2,7 +2,7 @@
 title: 'Story 8.46: Lista over Oslo Børs hentes, og søket på «Følg en aksje» viser treff fra starten først'
 type: 'feature'
 created: '2026-12-13'
-updated: 2026-12-14T05:47
+updated: 2026-12-14T12:59
 status: 'in-review'
 route: 'dispatch'
 baseline_commit: '88ca1c67'
@@ -97,27 +97,32 @@ Linjenumrene gjelder `88ca1c67`.
   `hent_bare_indeksen`: bare kall som er igjen av dagens i GMT, aldri
   bonuskvoten (NFR-01). Med 0 igjen, eller en kvote som ikke kan leses, blir
   det 0 kall. En nøkkel EODHD avviser, gir 0 kall.
-- **AK3 Svaret lagres urørt i `data/boerslista/`.** Fila heter
+- **AK3 Svaret lagres urørt i `data/db/boerslista/`.** Fila heter
   `symbolliste-OL-<ÅÅÅÅ-MM-DD>.json` med datoen i Oslo, og innholdet er
   bytene i svaret. Den skrives med `x`, så en fil skrives aldri over (AD-6).
   Så leses den inn med `valg.les_boerslista`. Et svar uten en eneste «Common
   Stock» lagres ikke. Grunnen til mappa: `data/` spores ikke (regel 10), en
   egen mappe holder lista unna `data/raa/`, som leses som øyeblikksbilder, og
-  den gamle fila i `data/proever/` blir der den er.
+  den gamle fila i `data/proever/` blir der den er. *Endret 14.12 (T1, valg
+  (b), gruppens svar kl. 10:50):* mappa er under `data/db/`, som er volumet
+  `ose-db` i Docker, ikke `data/boerslista/` (se «Gruppens svar 14.12 kl.
+  10:50»).
 - **AK4 Feiler kallet, går resten som før.** Kallet, lagringen og innlesingen
   kan ikke stoppe hentingen eller endre utgangskoden. Signalet i ettertid
   regnes som før.
 - **AK5 Den nyeste fila finnes uten fast dato.** `boerslista.listefil()` gir
-  den nyeste `symbolliste-OL-ÅÅÅÅ-MM-DD.json` i `data/boerslista/` og
-  `data/proever/`, etter datoen i navnet. Ved lik dato går `data/boerslista/`
-  foran. `boerslista_dato()` gir datoen for den, eller `None` uten fil.
+  den nyeste `symbolliste-OL-ÅÅÅÅ-MM-DD.json` i `data/db/boerslista/` og
+  `data/proever/`, etter datoen i navnet. Ved lik dato går
+  `data/db/boerslista/` foran. `boerslista_dato()` gir datoen for den, eller `None` uten fil.
   `--les-boerslista`, `--maal-omsetning` og datoen i hjelpen bruker den.
 - **AK6 Teksten når lista er tom.** Så lenge `boersliste` er tom, står «Lista
   over aksjene på Oslo Børs er ikke hentet ennå. Den hentes ved neste henting
   og bruker 1 kall.» på «Følg en aksje» i stedet for «0 aksjer på Oslo Børs kan
   følges.», og i steg 3 i `_egne.html`. «Ingen aksjer passer med søket og
   filteret.» står ikke alene da: står den, står teksten over den. I hjelpen bak «?» står den samme teksten i stedet
-  for datoen når ingen fil finnes.
+  for datoen når ingen fil finnes. *Endret 14.12 (T5, gruppens svar kl.
+  10:50):* bare når tabellen også er tom; har den rader uten en lagret fil,
+  står bare «Nye aksjer kommer med når lista leses på nytt.».
 - **AK7 Treff fra starten først.** Med et søk står aksjene der tickeren eller
   navnet begynner med det som er skrevet, først, og treff inne i navnet etter.
   Innen hver gruppe står de i sorteringen som er valgt. Det samme i
@@ -142,7 +147,7 @@ Testene har falske nettfunksjoner og testbaser i `tmp_path`.
 Hver i en egen commit før rettingen.
 
 - `tests/test_boerslista_8_46.py`, `TestNyesteFil`: `listefil()` velger etter
-  datoen i navnet, også i `data/proever/`, med `data/boerslista/` foran ved
+  datoen i navnet, også i `data/proever/`, med `data/db/boerslista/` foran ved
   lik dato, hopper over navn uten gyldig dato, og gir `None` uten fil. Datoen
   i hjelpen følger fila, og uten fil står den godkjente teksten.
   `--les-boerslista` leser den nyeste fila. De eldre testene i
@@ -157,7 +162,11 @@ Hver i en egen commit før rettingen.
   den ekte nettfunksjonen og mappene under `data/` som `lagring_fil` peker på.
 - `TestSidene`: teksten på «Følg en aksje» og i steg 3 med en tom
   `boersliste`, uten «0 aksjer …» og uten «Ingen aksjer passer …»; ikke med
-  rader i tabellen; linja om aksjene appen følger.
+  rader i tabellen; linja om aksjene appen følger. Fra T5: hjelpen bak «?»
+  med rader i tabellen og ingen lagret liste.
+- `TestDocker` (T1, valg (b)): hentingen i et oppsett som etterligner `hent`
+  i `compose.yaml`, der bare `data/db/` og `data/raa/` kan skrives, lagrer
+  lista og bruker 1 kall; mappa er i volumet `ose-db`.
 - `TestSoeket`: `filtrer` og siden uten skript gir treff fra starten først,
   i sorteringen; `FOLGLISTA` i `hjelp.js` gir samme rekkefølge (med Node).
 
@@ -239,6 +248,18 @@ Rettingene etter gjennomgangen 14.12 (se «Gjennomgangen 14.12»):
 | `7e12e8fe` | T14 (TH6): grunnen i testene uten en lagret liste |
 | `8650090c` | T14 (TH7): `test_boerslista_bare_i_den_ekte` med en lagret liste |
 
+Etter gruppens svar 14.12 kl. 10:50 (se «Gruppens svar 14.12 kl. 10:50»):
+
+| Commit | Hva |
+|---|---|
+| `081f3a12` | Main med 8.51 og 8.48 flettet inn, med konfliktene og avtrykkene |
+| `bf7f6a3f` | `docs/skjermene.md` (181 storyer) og `docs/vurderingsmatrise.md` (139 uten bilde) |
+| `add9d24f` | Test T1 (b): `TestDocker`, og stien `data/db/boerslista/` i testene |
+| `506b50c6` | Retting T1 (b) |
+| `2f2fe58e` | Test T5: hjelpen følger tabellen |
+| `0139f16b` | Retting T5, med avtrykkene |
+| `37227e3d` | Test T5: hjelpen leses fra vinduet og ut siden (feil i testen, se under) |
+
 ## Avvik
 
 - **Ingen pytest.** Verken den røde eller den grønne kjøringen er tatt, og
@@ -263,6 +284,16 @@ Rettingene etter gjennomgangen 14.12 (se «Gjennomgangen 14.12»):
 
 - Den røde kjøringen, hele testsettet og gjennomgangen. Ingen PR, ingen
   fletting, ingen demo og ingen nye bilder.
+- *Etter svaret 14.12 kl. 10:50:* de røde kjøringene og gjennomgangen er
+  tatt, og hele testsettet kjøres i CI på PR-en. Bildene av «Følg en aksje»
+  (T16) tas senere.
+
+## Videre arbeid
+
+- **En nedre grense for lista (T9).** Et svar fra EODHD med minst én «Common
+  Stock» lagres og leses inn, uansett hvor mange aksjer det har. Antallet
+  står i linja om hentingen. En grense, for eksempel ut fra de 297 aksjene i
+  §40 i `malinger.md`, er ikke bygget, etter gruppens svar 14.12 kl. 10:50.
 
 ## Den røde kjøringen
 
@@ -283,6 +314,24 @@ andre i `TestSidene` (tabellen i `TH.md`). `test_siden_uten_skript` og
 på `e4aa68d5` og røde med `src/` fra `3a9c90ea`, før retting D. T14 og de to
 avtrykkene (`16b76a11`, `8e970526`) trenger bare den grønne kjøringen. Kjøringene tas i worktreen, aldri i
 hovedmappa, der `data/proever/symbolliste-OL-2026-10-22.json` finnes.
+
+*Tatt 14.12:* de tretten røde kjøringene for testcommitene over er tatt av
+vinduet 07:06–08:00, og alle feilet (tabellen i `docs/ai-prompts/2026-12-14.md`,
+«Kl. 08:00: de røde kjøringene for 8.48, 8.47 og 8.46»).
+
+Etter svaret kl. 10:50, hver kjørt i en midlertidig worktree med koden fra
+forelderen, med låsen for pytest:
+
+- `add9d24f` (T1 b), kl. 12:49–12:52: `tests/test_boerslista_8_46.py`,
+  `test_de_smaa_tekstene_8_38.py`, `test_maal_alle_2_13b.py` og
+  `test_omsetning.py` ga 13 feilet og 233 bestått. `TestDocker` feilet fordi
+  hentingen brukte 0 kall (`assert [] == [NOEKKEL]`); de andre fordi lista lå
+  i `data/db/boerslista/`, der koden ennå ikke leste.
+- `2f2fe58e` (T5): `test_hjelpen_uten_fil_med_rader_i_tabellen` feilet med
+  `TypeError` (ingen `boerslista_tom`), og tilfellet med rader i tabellen
+  feilet fordi siden hadde den godkjente teksten for en tom liste. Tilfellet
+  med tom tabell feilet av testen selv: delingen ga bare et mellomrom. Rettet
+  i `37227e3d`; det tilfellet er en vakt og skal være grønt før og etter.
 
 ## Gjennomgangen 14.12
 
@@ -360,7 +409,7 @@ Tekstene på sidene, ordrett. Ingen andre nye tekster på sidene.
 
 ### Til gruppen etter gjennomgangen 14.12
 
-Ført 14.12 kl. 05:48 (`date`). Ingenting her er besvart ennå.
+Ført 14.12 kl. 05:48 (`date`). Ingenting her er besvart ennå. *Besvart 14.12 kl. 10:50, se «Gruppens svar 14.12 kl. 10:50» under.*
 
 1. **T1, Docker (høy, åpent til gruppen har svart, regel 25).** Følger av
    svaret 22:45 («lista hentes alltid ved installasjonen»). I Docker har
@@ -419,3 +468,66 @@ Ført 14.12 kl. 05:48 (`date`). Ingenting her er besvart ennå.
    (`docs/appen/folg-en-aksje-demo.png` og
    `docs/appen/mobil/folg-en-aksje-390-demo.png`) viser ikke linja «Aksjer
    appen alt følger, står ikke i lista.». De tas senere.
+
+## Gruppens svar 14.12 kl. 10:50
+
+Rådet anbefalte alle. Ordrett fra dagsfila (`docs/ai-prompts/2026-12-14.md`),
+steg 2 punkt 2: «8.46: T1 valg (b), lista lagres under data/db/; ellers
+forslagene dine.» Og steg 3: «Alle andre åpne spørsmål i 8.44, 8.45, 8.46,
+8.47 og 8.48 avgjøres etter forslagene dine.» Ført 14.12 i worktreen, uten
+kall, uten basen og uten `data/`.
+
+1. **T1 (høy), valg (b).** Lista lagres i `data/db/boerslista/`
+   (`boerslista.mappene`), ved siden av basen. `data/db/` er volumet
+   `ose-db`, som både `hent` og `app` har i `compose.yaml`, så hentingen i
+   Docker kan lagre lista, og webserveren i Docker finner den for datoen i
+   hjelpen. Teksten «Den hentes ved neste henting og bruker 1 kall.» er da
+   sann også i Docker.
+   - **`compose.yaml` er ikke endret:** volumet finnes fra før i begge
+     tjenestene, og `Dockerfile` lager `data/db` med eieren `ose` (linje
+     42–43), så hentingen kan lage mappa i volumet.
+   - **Stien er flyttet** i `src/boerslista.py`, hjelpeteksten til
+     `--les-boerslista` og docstringen i `src/fetch_prices.py`,
+     `docs/hjelp.md`, `docs/installasjon.md`, `epics.md` og testene. Utskriftene
+     sier mappa med navnet (`{mappe.name}/`), så de sier fortsatt
+     «boerslista/» og er uendret. Linja «Lista over Oslo Børs kan ikke lagres
+     i ‹mappe›/ (‹feiltype›), så den hentes ikke. 0 kall brukt.» står for en
+     mappe som ikke kan skrives av en annen grunn.
+   - **Gamle filer i `data/boerslista/` leses ikke.** Mappa kom med denne
+     grenen og har aldri vært på main, og grenen har aldri hentet mot `data/`
+     (regel 22; testene bruker `tmp_path`). Sjekket 14.12 kl. 12:40 med
+     `test -d`, uten å lese eller skrive noe: ingen `data/boerslista/` i
+     hovedmappa eller i worktreene `G74-lund-osen-8-35`, `G74-lund-osen-8-36`
+     og `G74-lund-osen-jobb`, og worktreen for 8.46 har ingen `data/`. Fila
+     fra §40 i `data/proever/` leses fortsatt.
+   - **Testen som feilet først:** `TestDocker` i
+     `tests/test_boerslista_8_46.py` etterligner `hent`: `mkdir` og `open`
+     for skriving utenfor `data/db/` og `data/raa/` gir `OSError` (EROFS).
+     Lista lagres der og bruker 1 kall. De andre testene som lagrer en liste
+     der `mappene()` finner den, bruker `data/db/boerslista/`.
+2. **T5 (lav), etter forslaget.** Hjelpen bak «?» viser «Lista over aksjene
+   på Oslo Børs er ikke hentet ennå. Den hentes ved neste henting og bruker 1
+   kall.» bare når tabellen `boersliste` også er tom, som sidene
+   (`app._hjelp` gir `hjelpetekster(..., boerslista_tom=...)` fra
+   `valg.boerslista_er_tom`). Med rader i tabellen og ingen lagret liste står
+   bare den andre setningen fra 8.38, uten dato, ordrett: «Nye aksjer kommer
+   med når lista leses på nytt.» (`boerslista.NYE_AKSJER`). Det er ingen ny
+   setning, men den står alene. Ny tekst i `docs/hjelp.md`, ordrett: «… når
+   ingen er lagret og lista på siden også er tom. Står aksjene på siden uten
+   en lagret liste, sier hjelpen bare «Nye aksjer kommer med når lista leses
+   på nytt.» Lista leses ikke på nytt av seg selv, …» (var «… når ingen er
+   lagret; den leses ikke på nytt av seg selv, …»).
+3. **T9 (lav): ingen nedre grense nå.** Avgjort. Står under «Videre arbeid».
+4. **T15 (lav) og avvik 4.** De 18 utskriftene og hjelpeteksten til
+   `--les-boerslista` er godkjent slik de står ordrett under «Til gruppen
+   etter gjennomgangen 14.12». Hjelpeteksten har fått den nye stien etter
+   T1, ellers ordrett: «les den nyeste lista over aksjene på Oslo Børs
+   (data/db/boerslista/ eller data/proever/) inn i basen, uten API-kall, så
+   aksjer kan velges på siden (story 2.12 og 8.46)».
+5. **T13 (lav).** Setningen i `docs/installasjon.md` er godkjent: «Følger
+   appen 18 aksjer, bruker en henting 19, og 1 er igjen, unntatt første gang,
+   da lista tar det.»
+6. **T16 (lav).** Bildene av «Følg en aksje» tas senere.
+
+Ingen funn på middels eller høyt står åpent etter svaret: T1 er bygget med
+valg (b), T2 og T3 ble rettet 14.12 kl. 05:34–05:46.
