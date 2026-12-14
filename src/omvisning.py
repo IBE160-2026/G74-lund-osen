@@ -184,6 +184,15 @@ def rad(merket: Markup | str, forklaring: str, krever: str = "", bare_bred: bool
     )
 
 
+def rad_under(merket: Markup | str, setningen: str) -> Markup:
+    """Omvisningen del 2, steg 15 (gruppens svar 14.12 kl. 19:03–19:06):
+    merket på sin egen linje og én kort setning rett under, ingen tekst ved
+    siden av merket (stil.css, .omvisning-rad.under)."""
+    return Markup(
+        '<li class="omvisning-rad under"><span class="merket">{}</span><span class="forklaring">{}</span></li>'
+    ).format(merket, setningen)
+
+
 def rader(*innhold: Markup) -> Markup:
     return Markup('<ul class="omvisning-rader">{}</ul>').format(Markup("").join(innhold))
 
@@ -1278,24 +1287,32 @@ def _innhold(
         )
         return Markup("").join(deler)
     if nr == 29:
-        # Story 8.38 (AK50, tillegg 2, spørsmål 34): første linje og tre
-        # grupper. «mest omsatt først» bare når den sorteringen er valgt (R20).
-        venter = "demoen henter ikke, så den blir stående" if demo else "med fra neste henting"
+        # Omvisningen del 2, steg 15 (gruppens svar 14.12 kl. 19:03–19:06,
+        # rådet anbefalte det): hvert merke på sin egen linje med én kort
+        # setning rett under, og ingen overskrifter over gruppene. «handles
+        # lite» er byttet ut: merket «Utenfor målingen» gis under GRENSE_MNOK om
+        # dagen, grensen sjekkene er satt ut fra, eller uten måling
+        # (valg.utenfor_maalingen). Tallet står i brikken i steg 28 (AK49), ikke
+        # her. Erstatter de tre gruppene fra 8.38 (AK50, tillegg 2, spørsmål 34).
+        knappen = "Bytt inn" if bytte else "Følg"
+        hentingen = "Demoen henter ikke, så den blir stående." if demo else "Aksjen kommer med fra neste henting."
         foerste = (
-            "Alle demoselskapene i lista kan følges, også de som handles lite."
+            "Alle demoselskapene i lista kan følges, også de utenfor målingen."
             if demo
-            else "Alle aksjene i lista kan følges, også de som handles lite."
+            else "Alle aksjene i lista kan følges, også de utenfor målingen."
         )
         if full:
-            hoeyre = rad(merke("Lista er full", "lista-full"), f"taket er {TAK}. Fjern eller bytt ut en først.")
-        elif bytte:
-            # Gjennomgangen av rettingene (TH8): i et bytte heter knappen på radene «Bytt inn».
-            hoeyre = rad(
-                klon("#foelgbare td.valg a.knapp", omslag="span.folgtabell"),
-                "legger aksjen til i stedet for den du bytter ut",
+            knapperaden = rad_under(
+                merke("Lista er full", "lista-full"), f"Taket er {TAK}. Fjern eller bytt ut en først."
             )
         else:
-            hoeyre = rad(klon("#foelgbare td.valg a.knapp", omslag="span.folgtabell"), "legger aksjen til")
+            # Gjennomgangen av rettingene (TH8): i et bytte heter knappen på radene «Bytt inn».
+            knapperaden = rad_under(
+                klon("#foelgbare td.valg a.knapp", omslag="span.folgtabell"),
+                "Legger aksjen til i lista di i stedet for den du bytter ut."
+                if bytte
+                else "Legger aksjen til i lista di.",
+            )
         return Markup("").join(
             [
                 # Tett oppsett, så boksen ved 768 px høyde ikke dekker ringen rundt
@@ -1305,43 +1322,27 @@ def _innhold(
                         foerste, '.sorteringen input[value="omsatt"]:checked'
                     )
                 ),
-                Markup('<p class="omvisning-gruppe">Til høyre på hver rad</p>'),
-                rader(hoeyre),
-                Markup('<p class="omvisning-gruppe">Ved navnet og omsetningen</p>'),
                 rader(
-                    # Gruppens svar 10.12 kl. 11:40 på spørsmål 46 (BL11) og kl. 15:36, som steg 12.
-                    rad(
+                    knapperaden,
+                    rad_under(
                         utenformerke(),
-                        "handles lite. Kan følges, men grensene i sjekkene er satt ut fra aksjer som handles mer.",
+                        "Omsettes under grensen appen bruker for sjekkene. Kan følges likevel.",
                     ),
-                    rad(
-                        merke("ikke målt ennå", "ikke-maalt"),
-                        # Story 8.38 (spørsmål 40, og S6/BL8 i gjennomgangen): merket kommer når aksjen følges.
-                        "måles når appen har kall til overs. Kan følges likevel, og merkes «Utenfor målingen» når den følges.",
+                    rad_under(
+                        merke("ikke målt ennå", "ikke-maalt"), "Måles når appen har kall til overs. Kan følges likevel."
                     ),
-                ),
-                # Svaret på S6 (ECH8, BL8, 10.12 kl. 00:05): med full liste finnes
-                # ingen «Følg», så gruppen faller bort, og i et bytte heter knappen
-                # «Bytt inn».
-                *(
-                    []
-                    if full
-                    else [
-                        Markup('<p class="omvisning-gruppe">Etter et trykk på «{}»</p>').format(
-                            "Bytt inn" if bytte else "Følg"
-                        ),
-                        # Gjennomgangen av 8.38 (AKF10): pila fra tillegg 2, som i
-                        # statusrekka i steg 12.
-                        rader(
-                            rad(
-                                Markup("{} {}").format(
-                                    merke("Venter på henting", "omvisning-status"),
-                                    Markup('<span class="omvisning-pil" aria-hidden="true">→</span>'),
-                                ),
-                                venter,
+                    # Svaret på S6 (ECH8, BL8, 10.12 kl. 00:05): med full liste finnes
+                    # ingen «Følg», så raden faller bort.
+                    *(
+                        []
+                        if full
+                        else [
+                            rad_under(
+                                merke("Venter på henting", "omvisning-status"),
+                                f"Vises etter {knappen}. {hentingen}",
                             )
-                        ),
-                    ]
+                        ]
+                    ),
                 ),
             ]
         )

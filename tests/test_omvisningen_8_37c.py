@@ -384,19 +384,16 @@ ORDRETT = {
         "Høyst 18 i alt, fordi gratisversjonen av kursdataene gir 20 kall om dagen. I demoen kan du velge blant noen "
         "få oppdiktede selskaper.",
     ],
-    # Story 8.38 (AK50, tillegg 2, spørsmål 34): første linje og tre grupper.
+    # Story 8.38 (AK50, tillegg 2, spørsmål 34): første linje. Gruppens svar 14.12 kl. 19:03–19:06: hvert merke på egen linje med setningen under,
+    # og ingen overskrifter over gruppene.
     29: [
-        "Alle demoselskapene i lista kan følges, også de som handles lite.",
+        "Alle demoselskapene i lista kan følges, også de utenfor målingen.",
         "Lista viser dem med mest omsatt først.",
-        "Til høyre på hver rad",
         # Demolista er full (svaret 09.12 kl. 01:35 på G15).
-        "Lista er full taket er 18. Fjern eller bytt ut en først.",
-        "Ved navnet og omsetningen",
-        # Gruppens svar 10.12 kl. 11:40 på spørsmål 46 (BL11) og kl. 15:36.
-        "Utenfor målingen handles lite. Kan følges, men grensene i sjekkene er satt ut fra aksjer som handles mer.",
-        "ikke målt ennå måles når appen har kall til overs. Kan følges likevel, og merkes «Utenfor målingen» når den følges.",
-        # Svaret på S6: demoen har full liste, så gruppen «Etter et trykk …» og raden
-        # «Venter på henting» står ikke.
+        "Lista er full Taket er 18. Fjern eller bytt ut en først.",
+        "Utenfor målingen Omsettes under grensen appen bruker for sjekkene. Kan følges likevel.",
+        "ikke målt ennå Måles når appen har kall til overs. Kan følges likevel.",
+        # Svaret på S6: demoen har full liste, så raden «Venter på henting» står ikke.
     ],
     30: [
         "Vis hjelp: viser ? og knappen Omvisning",
@@ -1108,7 +1105,7 @@ class TestPR2:
         # Story 8.38 (AK50, tillegg 2): «Lista er full – taket er 18. Fjern eller
         # bytt ut en først.» i stedet for valg.FULL.
         side = klient.get("/folg").data.decode("utf-8")
-        full = "Lista er full taket er 18. Fjern eller bytt ut en først."
+        full = "Lista er full Taket er 18. Fjern eller bytt ut en først."
         assert valg.FULL not in tekst(steget(side, 28)["html"])
         assert full in tekst(steget(side, 29)["html"])
         assert "Lista er full" not in tekst(omvisning._innhold(29, STANDARD, True, None, 2026, 15, full=False))
@@ -1117,10 +1114,9 @@ class TestPR2:
         steg27 = tekst(omvisning._innhold(28, STANDARD, False, None, 2026, 15))
         assert steg27.endswith("Du kan velge blant nesten alle aksjene på Oslo Børs.")
         steg28 = tekst(omvisning._innhold(29, STANDARD, False, None, 2026, 15))
-        # Story 8.38 (AK50, spørsmål 34).
-        assert "Alle aksjene i lista kan følges, også de som handles lite." in steg28
-        # Gjennomgangen av 8.38 (AKF10): med pila.
-        assert "Venter på henting → med fra neste henting" in steg28
+        # Story 8.38 (AK50, spørsmål 34). Gruppens svar 14.12 kl. 19:03–19:06: hvert merke på egen linje med setningen under.
+        assert "Alle aksjene i lista kan følges, også de utenfor målingen." in steg28
+        assert "Venter på henting Vises etter Følg. Aksjen kommer med fra neste henting." in steg28
 
     def test_32_mnok_fra_grensen(self):
         """Story 8.38 (AK49): 32 står i brikken, som er en kopi fra siden, så

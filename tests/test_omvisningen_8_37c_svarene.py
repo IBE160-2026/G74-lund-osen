@@ -201,9 +201,9 @@ class TestPR2:
         html_ = steget(klient.get("/folg").data.decode("utf-8"), 29)["html"]
         # Story 8.38 (AK50, tillegg 2): teksten ved «Lista er full».
         assert '<span class="lista-full">Lista er full</span>' in html_
-        assert "taket er 18. Fjern eller bytt ut en først." in tekst(html_)
+        assert "Taket er 18. Fjern eller bytt ut en først." in tekst(html_)
         _ = valg
-        assert "legger aksjen til" not in html_
+        assert "Legger aksjen til" not in html_
 
     def test_g20_th6_ikke_full_gjennom_appen(self, klient):  # noqa: F811
         """G20 (TH6): ville feilet hvis steg 27 og 28 hadde teksten om full
@@ -215,7 +215,7 @@ class TestPR2:
         side = klient.get("/folg").data.decode("utf-8")
         assert valg.FULL not in tekst(steget(side, 28)["html"])
         tjueaatte = steget(side, 29)["html"]
-        assert valg.FULL not in tekst(tjueaatte) and "legger aksjen til" in tjueaatte
+        assert valg.FULL not in tekst(tjueaatte) and "Legger aksjen til i lista di." in tekst(tjueaatte)
 
     def test_g16_over_hver_bransje(self):
         """Ville feilet hvis steg 22 ikke sa at snittet står over hver bransje.
@@ -264,9 +264,10 @@ class TestGjennomgangenAvRettingene:
         assert ">Bytt inn</a>" in side
         html_ = steget(side, 29)["html"]
         # Svaret på S6 og S9 (10.12 kl. 00:05): knappen er en kopi fra raden, og
-        # gruppen under heter etter den.
+        # setningen under «Venter på henting» heter etter den (Gruppens svar 14.12 kl. 19:03–19:06: hvert merke på egen linje med setningen under).
         assert 'data-klon="#foelgbare td.valg a.knapp"' in html_
-        assert "Etter et trykk på «Bytt inn»" in html_.replace("&#171;", "«").replace("&#187;", "»")
+        t = tekst(html_)
+        assert "Vises etter Bytt inn." in t and "Legger aksjen til i lista di i stedet for den du bytter ut." in t
         assert ">Følg</span>" not in html_
         vanlig = steget(klient.get("/folg").data.decode("utf-8"), 29)["html"]
         assert "Bytt inn" not in vanlig
