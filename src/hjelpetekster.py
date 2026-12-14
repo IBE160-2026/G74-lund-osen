@@ -294,9 +294,14 @@ def _grense_mnok() -> str:
     return valg.hel_mnok(valg.GRENSE_MNOK)
 
 
-def hjelpetekster(p: Parametre = STANDARD) -> dict[str, Hjelpetekst]:
+def hjelpetekster(p: Parametre = STANDARD, *, med_boerslista: bool = True) -> dict[str, Hjelpetekst]:
     """Alle hjelpetekstene, med tallene fra p. Teksten om maalingen bruker
-    MAALTE_GRENSER, fordi den sier hva som ble maalt."""
+    MAALTE_GRENSER, fordi den sier hva som ble maalt.
+
+    Gjennomgangen av 8.46, T10 (BL8): uten med_boerslista, som app._hjelp
+    gir i demoen, regnes ikke datoen for lista over Oslo Boers (glob i
+    data/), og teksten «boerslista» er ikke med. Den staar bare i den ekte
+    versjonen (folg.html), og ber en side i demoen om den, feiler siden."""
     sone = _vis(p.noytralsone * 100, "grense")
     # Gruppens svar 04.11 kl. 09:58. Her, fordi boersometer.py importerer
     # denne modulen.
@@ -308,7 +313,7 @@ def hjelpetekster(p: Parametre = STANDARD) -> dict[str, Hjelpetekst]:
     from boerslista import IKKE_HENTET, boerslista_dato
 
     # Story 8.46: None når ingen liste er lagret.
-    boersdato = boerslista_dato()
+    boersdato = boerslista_dato() if med_boerslista else None
 
     faktor = _vis(p.volumfaktor, "faktor")
     ma = _vis(p.ma_vindu, "heltall")
@@ -1049,6 +1054,8 @@ def hjelpetekster(p: Parametre = STANDARD) -> dict[str, Hjelpetekst]:
             ),
         ),
     }
+    if not med_boerslista:
+        del tekster["boerslista"]
     # Story 8.38: styrkene i merkene får ringen fra terskelen i p.
     return {n: replace(t, terskel=p.terskel) for n, t in tekster.items()}
 

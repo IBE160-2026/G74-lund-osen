@@ -814,7 +814,9 @@ def _hjelp():
     """Hjelpetekstene og parametrene paa hver side, laget av samme objekt.
     antall_sjekker er «3» i «N av 3» (story 8.0c), fra samme sted som hjelpen."""
     return {
-        "hjelp": Hjelp(hjelpetekster(STANDARD)),
+        # Gjennomgangen av 8.46, T10 (BL8): datoen for lista over Oslo Børs
+        # regnes bare i den ekte versjonen, der den står bak «?» (folg.html).
+        "hjelp": Hjelp(hjelpetekster(STANDARD, med_boerslista=not g.get("eksempeltall", False))),
         # Story 8.37c: navnet på boksen på oversikten, likt i malen og i
         # omvisningen (gruppens svar 08.12 kl. 16:55).
         "slik_leser": SLIK_LESER,
