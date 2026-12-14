@@ -15,7 +15,7 @@ from test_omvisningen_8_38 import _html
 
 BORTE = ("Til høyre på hver rad", "Ved navnet og omsetningen", "Etter et trykk på")
 UTENFOR = "Omsettes under grensen appen bruker for sjekkene. Kan følges likevel."
-IKKE_MAALT = "Måles når appen har kall til overs. Kan følges likevel."
+IKKE_MAALT = "Måles når appen har kall til overs. Kan følges, og merkes da «Utenfor målingen»."
 FOLG = "Legger aksjen til i lista di."
 BYTT = "Legger aksjen til i lista di i stedet for den du bytter ut."
 VENTER = {

@@ -392,7 +392,7 @@ ORDRETT = {
         # Demolista er full (svaret 09.12 kl. 01:35 på G15).
         "Lista er full Taket er 18. Fjern eller bytt ut en først.",
         "Utenfor målingen Omsettes under grensen appen bruker for sjekkene. Kan følges likevel.",
-        "ikke målt ennå Måles når appen har kall til overs. Kan følges likevel.",
+        "ikke målt ennå Måles når appen har kall til overs. Kan følges, og merkes da «Utenfor målingen».",
         # Svaret på S6: demoen har full liste, så raden «Venter på henting» står ikke.
     ],
     30: [

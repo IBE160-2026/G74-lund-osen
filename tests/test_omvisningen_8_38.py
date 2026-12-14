@@ -440,7 +440,7 @@ class TestStegene:
         if full:
             assert "Lista er full Taket er 18. Fjern eller bytt ut en først." in t
         assert "Utenfor målingen Omsettes under grensen appen bruker for sjekkene. Kan følges likevel." in t
-        assert "ikke målt ennå Måles når appen har kall til overs. Kan følges likevel." in t
+        assert "ikke målt ennå Måles når appen har kall til overs. Kan følges, og merkes da «Utenfor målingen»." in t
         # Svaret på S6: med full liste står ikke raden «Venter på henting».
         if not full:
             assert ("Demoen henter ikke, så den blir stående." in t) == demo

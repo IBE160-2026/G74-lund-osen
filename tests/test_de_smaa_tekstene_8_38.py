@@ -706,7 +706,9 @@ class TestHjelpen:
         assert "så den merkes «Utenfor målingen» når den følges, til omsetningen er målt." in malen
         assert '<span class="ikke-maalt">ikke målt ennå</span>' in malen
         steg = next(s["html"] for s in omvisning.omvisningen(side="folg") if s["nr"] == 29)
-        assert "merkes «Utenfor målingen» når den følges." in steg.replace("&#171;", "«").replace("&#187;", "»")
+        # Gruppens svar 14.12 kl. 19:59: steg 29 sier det samme som de tre andre
+        # stedene med én setning under merket, og testen sjekker den ordrett.
+        assert "Kan følges, og merkes da «Utenfor målingen»." in steg.replace("&#171;", "«").replace("&#187;", "»")
         side = _side(request.getfixturevalue("klient"), "/folg")
         assert t["ikke_maalt_folg"].tekst in side.replace("&#171;", "«").replace("&#187;", "»")
 
