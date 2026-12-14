@@ -727,6 +727,9 @@ def _foelgbare():
         Foelgbar("BWLPG", "BW LPG Ltd", "Kraft", 50e6, date(2026, 9, 22), False),
         Foelgbar("BAKKA", "Bakkafrost", "Kraft", 40e6, date(2026, 9, 22), False),
         Foelgbar("ANNEN", "Annen ASA", "Kraft", 30e6, date(2026, 9, 22), False),
+        # Gjennomgangen av 8.46, T14 (TH3): før B i A–Å, med «b» inne i navnet,
+        # så «navn» skiller treffene fra starten først fra A–Å alene.
+        Foelgbar("ALBA", "Alba Hav ASA", "Kraft", 20e6, date(2026, 9, 22), False),
     ]
 
 
@@ -734,8 +737,8 @@ class TestSoeket:
     @pytest.mark.parametrize(
         "sortering, ventet",
         [
-            ("omsatt", ["BWLPG", "BAKKA", "VIKF", "NOB"]),
-            ("navn", ["BAKKA", "BWLPG", "NOB", "VIKF"]),
+            ("omsatt", ["BWLPG", "BAKKA", "VIKF", "NOB", "ALBA"]),
+            ("navn", ["BAKKA", "BWLPG", "ALBA", "NOB", "VIKF"]),
         ],
     )
     def test_filtrer_gir_treff_fra_starten_foerst(self, sortering, ventet):
