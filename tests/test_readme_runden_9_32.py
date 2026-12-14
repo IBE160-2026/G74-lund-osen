@@ -123,8 +123,9 @@ EKSTRA = (
     {"f11eb1c5e02de87f"},
     # 8.47: installasjonen uten valg.
     {"baadaf4eb1cc943b"},
-    # 8.46: hele lista fra Oslo Børs.
-    {"283e28220dfc9fe2"},
+    # 8.46: hele lista fra Oslo Børs. Beskjeden 14.12 kl. 21:00: «Din egen liste» med
+    # nøkkelstatusen og ferdige lister, ikke «kom i gang» i tre steg.
+    {"0e8bc992f9503d76"},
     # 8.48: omvisningen i to deler.
     {"65039fde51080385"},
     # 8.41: tilbake-lenken.
@@ -135,8 +136,9 @@ EKSTRA = (
 # Story 9.35: Mac er «ikke prøvd på en ekte Mac» (svaret 14.12 kl. 15:20, `29675689`), var
 # 49a5c6439f1f335f. «Funnene som ikke ble bygget» er tatt ut, fordi U140 er rettet i #224
 # (svaret kl. 14:50, `f4bb8168`), så lista har fire punkter.
+# Beskjeden 14.12 kl. 21:00: «På Mac skal appen virke», var e1c25559fbf31246.
 SENERE = (
-    "e1c25559fbf31246",
+    "d6162ee2547ddee1",
     "7bb5af94ba0d39d1",
     "c2be8911144654e5",
     "daf8d6fdba98ad60",

@@ -870,10 +870,12 @@ class TestReadme:
         for grunn in ("time.tzset", "Unix-sokler", "`::1`", "uten git"):
             assert grunn in kjoer, grunn
         assert "hoppes over" in kjoer and "Windows" in kjoer
-        # Antallet i README-en er det samme som i kvalitetssikringen, med kjøringen det er tatt fra.
-        antall = re.findall(r"\balle (\d+) testene\b", tester)
-        assert len(antall) == 1, tester
-        assert f"{antall[0]} i alt" in kjoer and "I CI-kjøringen 49184110208 på main 14.12" in kjoer
+        # Gruppens svar 14.12 kl. 21:01: README-en sier «over 8600», så tallet stemmer etter
+        # hver fletting. Kjøringen i kvalitetssikringen må ha flere enn 8600 i alt.
+        assert len(re.findall(r"\bCI kjører over 8600 tester\b", tester)) == 1, tester
+        assert not re.search(r"\balle \d+ testene\b", tester), tester
+        i_alt = re.findall(r"I CI-kjøringen 49184110208 på main 14\.12.*?(\d+) i alt", kjoer, re.S)
+        assert i_alt and int(i_alt[0]) > 8600, i_alt
 
     def test_forklaringen_i_tester_staar_bak_en_knapp(self):
         """Story 3.3d, punkt d: kommandoene, «Alle testene skal bestå»,
@@ -4787,7 +4789,9 @@ EKSTRA_FERDIG = (
     # Story 8.22 (svaret 11.11 kl. 13:49): del B er flettet.
     # Story 8.29 (svarene 13.11 kl. 10:32-11:02 og ønsket kl. 20:35): «Din egen liste: kom i gang».
     # Story 9.35 (mockupen 02:00): i samme punkt som de faste bransjene.
-    ("faste bransjer", "«følg en aksje»", "«din egen liste: kom i gang»"),
+    # Gruppens beskjed 14.12 kl. 21:00: «Din egen liste» har nøkkelstatusen og ferdige lister,
+    # ikke lenger «kom i gang» i tre steg (_egne.html etter #226).
+    ("faste bransjer", "«følg en aksje»", "«din egen liste» med nøkkelstatusen og ferdige lister"),
     # Story 8.25 (svaret 11.11 kl. 13:49): omvisningen er flettet.
     # Story 8.37c: «Omvisning» erstatter de to knappene.
     # Story 9.35 (mockupen 02:00): de to delene med navn.

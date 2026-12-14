@@ -178,7 +178,7 @@ Versjon 1 er ferdig: 8 punkter ferdig og 8 ekstra ferdig. README-prøvene ble ta
 - Målingen av omsetning for aksjene som ikke var målt
 - Notatkort på aksjesiden, ett per aksje, og alle notatene i et panel fra knappen øverst
 - Installasjonen uten valg: Gemma, snarveien og nettsiden av seg selv, og ikonet i fanen
-- Faste bransjer, «Følg en aksje» med hele lista fra Oslo Børs og «Din egen liste: kom i gang» i tre steg
+- Faste bransjer, «Følg en aksje» med hele lista fra Oslo Børs, og «Din egen liste» med nøkkelstatusen og ferdige lister
 - «Omvisning» i to deler: «Hvilke aksjer skilte seg ut – og hvorfor?» og «Slik bruker du resten av appen», som starter av seg selv de tre første gangene
 - Tilbake-lenken som viser siden du kom fra
 - Bak «Oppdatert» øverst: når nye kurser tidligst kan hentes, i den ekte versjonen
@@ -186,7 +186,7 @@ Versjon 1 er ferdig: 8 punkter ferdig og 8 ekstra ferdig. README-prøvene ble ta
 
 ### Senere, ikke i v1
 
-- **Mac:** ikke prøvd på en ekte Mac. Gemma og snarveien på skrivebordet er laget for Windows. På Mac virker appen uten KI-tekst, eller med en egen nøkkel til en KI-tjeneste.
+- **Mac:** ikke prøvd på en ekte Mac. Gemma og snarveien på skrivebordet er laget for Windows. På Mac skal appen virke uten KI-tekst, eller med en egen nøkkel til en KI-tjeneste.
 - **Mobil:** appen svarer bare på maskinen den kjører på. Bildene ved 390 px viser at sidene passer på en smal skjerm.
 - **Børsmeldinger:** Euronext hadde ikke gitt tillatelse til automatisert henting innen fristen 28.09, så plan B gjelder.
 - **Lengre historikk:** gratiskontoen hos EODHD gir ett år bakover. Lengre krever en betalt konto og en børskalender for årene før 2026.
@@ -197,7 +197,7 @@ Versjon 1 er ferdig: 8 punkter ferdig og 8 ekstra ferdig. README-prøvene ble ta
 
 ## Tester
 
-Hver story som endrer koden, leveres med tester. Det er vårt svar på hvordan KI-generert kode kvalitetssikres. CI kjører alle 8609 testene på Linux og testene for dobbeltklikket på Windows og macOS ved hver push, uten nettkall og uten ekte data. Vil du kjøre dem selv, står du i mappa med README og kjører:
+Hver story som endrer koden, leveres med tester. Det er vårt svar på hvordan KI-generert kode kvalitetssikres. CI kjører over 8600 tester på Linux og testene for dobbeltklikket på Windows og macOS ved hver push, uten nettkall og uten ekte data. Vil du kjøre dem selv, står du i mappa med README og kjører:
 
 ```
 uv sync
