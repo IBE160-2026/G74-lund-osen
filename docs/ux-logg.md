@@ -850,6 +850,7 @@ Talt: løst 7, delvis 3, står 34, må ses på siden 1, i alt 45.
 | U172 | 14.12 kl. 19:20, gruppens test av den ekte versjonen | Oversikten, Min liste, «Din egen liste», «Følg en aksje», aksjesiden, notatene og KI-teksten | Aksjer brukeren følger selv (merket «Egen»), vises med «ASA» i navnet, for eksempel «Solstad Maritime ASA» og «Atea ASA», mens de 15 står uten. | Funnet kl. 19:20 (`docs/ai-prompts/2026-12-14.md`) | « ASA» og « ASA.» på slutten tas bort der navnet vises; navnet som lagres, endres ikke (gruppens svar, rådet anbefalte det). | Én funksjon for visningsnavnet, brukt der navnene leses | Egen liten PR, før 22:10 hvis det er plass, ellers etter 23:58 |
 | U173 | 14.12, gruppens test av den ekte versjonen | «Dine egne aksjer» | Den svarte overskriftsraden («Selskap / Status») er for høy, med et tomt felt under teksten. | Gruppens svar kl. 19:23 (`docs/ai-prompts/2026-12-14.md`) | Raden like lav som overskriftsradene i de andre tabellene (gruppens svar). | Stilen for kolonneraden i den tabellen | Samme PR som U172 |
 | U174 | 14.12, installasjonstesten av 8.47 | Oversikten og Børsometeret uten kurser i basen | Sidene viser «Ingen kurser i basen ennå. Hent dem med `uv run python src/fetch_prices.py`.» Teksten forklarer hva man gjør, men nevner ikke at kvoten hos EODHD kan være brukt opp. Gruppen så det da testkontoen hadde brukt opp kvoten. | Gruppens svar 14.12 kl. 20:38 (`docs/ai-prompts/2026-12-14.md`) | Ingen før innleveringen: teksten står som den er (gruppens svar, rådet anbefalte det). | `index.html` og `boersometer.html` | Står, endres ikke før innleveringen |
+| U175 | 14.12, installasjonstesten av 8.47 | Startvinduet, «Henter Gemma …» første gang | Framdriften viser «100 % (5 493 av 5 493 MB)» og så «98 % (6 484 av 6 583 MB)», så totalen ser ut til å endre seg. Totalen er summen av lagene Ollama har meldt så langt i `/api/pull` (`Ki-HentGemma` i `start/ki-modell.ps1`), så den vokser når et nytt lag kommer etter det store. | Beskjeden lagret 14.12 kl. 21:42 (`docs/ai-prompts/2026-12-14.md`) | Ingen før innleveringen: føres, rettes ikke (gruppens svar). | `start/ki-modell.ps1` | Står, rettes ikke før innleveringen |
 
 *Lagt til 2026-12-09 (story 8.37c, gjennomgangen av rettingene, AKF5):* U155 er G17 fra gjennomgangen av PR 2 i 8.37c, ikke et funn fra nettlesertesten, og raden står her fordi U154 står her. Setningen om avvikling og fusjon hører til steg 27 i omvisningen, som raden nå sier.
 
@@ -880,6 +881,8 @@ Talt: løst 7, delvis 3, står 34, må ses på siden 1, i alt 45.
 *Rettet 2026-12-14:* funnene fra gruppens tester 14.12 kl. 19:03–19:23 ble først ført som U161–U164, men de numrene har funnene fra brukertest 3 (13.12) på README-grenen. De har fått de ledige numrene U170–U173.
 
 *Lagt til 2026-12-14 (gruppens svar kl. 20:38, rådet anbefalte det):* U174 er fra installasjonstesten av 8.47, da kursene ikke ble hentet fordi testkontoen hadde brukt opp kvoten. Teksten endres ikke før innleveringen.
+
+*Lagt til 2026-12-14 (beskjeden lagret kl. 21:42):* U175 er et lavt funn fra installasjonstesten av 8.47. Totalen i framdriften for Gemma ser ut til å endre seg, fordi den regnes av lagene som er meldt så langt. Den rettes ikke før innleveringen.
 
 ## Funnene fra brukertest 3 og installasjonen, 13.12
 
