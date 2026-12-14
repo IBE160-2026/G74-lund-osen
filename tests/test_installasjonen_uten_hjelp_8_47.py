@@ -845,10 +845,12 @@ def _hentingen(total=1000, steg=100) -> list[dict]:
 # som gjør at den falske Ollama svarer. Med OSE_TEST_SERVE_VENT venter
 # ollama serve så mange sekunder før den avslutter, som en Ollama som kjører
 # uten å svare. Uten avslutter den med en gang, som en Ollama som krasjer
-# eller ikke får porten (T3 i gjennomgangen 14.12).
+# eller ikke får porten (T3 i gjennomgangen 14.12). Med OSE_TEST_SERVE_MAPPE
+# skriver ollama serve arbeidsmappa si dit, før merket (T4).
 OLLAMA = (
     "@echo off\r\n"
     'echo ollama %*>>"%OSE_TEST_LOGG%"\r\n'
+    'if "%1"=="serve" if not "%OSE_TEST_SERVE_MAPPE%"=="" cd > "%OSE_TEST_SERVE_MAPPE%"\r\n'
     'if "%1"=="serve" if not "%OSE_TEST_SERVE_MERKE%"=="" type nul > "%OSE_TEST_SERVE_MERKE%"\r\n'
     'if "%1"=="serve" if not "%OSE_TEST_SERVE_VENT%"=="" '
     'powershell -NoProfile -NonInteractive -Command "Start-Sleep -Seconds %OSE_TEST_SERVE_VENT%"\r\n'
@@ -963,6 +965,7 @@ def _tilby(tmp_path, ollama_url, zip_url, *, ollama_finnes=False, ledig="1000000
         "OSE_TEST_LOGG": str(tmp_path / "logg.txt"),
         "OSE_TEST_SERVE_MERKE": valg.get("merke", ""),
         "OSE_TEST_SERVE_VENT": valg.get("vent", ""),
+        "OSE_TEST_SERVE_MAPPE": valg.get("mappe", ""),
     }
     skript = (
         "$ErrorActionPreference = 'Stop'; [Console]::OutputEncoding = [Text.Encoding]::UTF8; "
@@ -1095,6 +1098,27 @@ class TestKIInstallasjonen:
         assert _linjene(ut) == ["Starter Ollama i bakgrunnen …", "appen starter"], ut.stdout + ut.stderr
         assert kall == ["ollama serve"] and klasse.kall == [] and zip_klasse.kall == []
         assert (rot / "data" / "ki-modell-klar").exists()
+
+    @pytest.mark.parametrize("hvor", ["fra_foer", "fra_zip"])
+    def test_serve_har_ki_mappa_som_arbeidsmappe(self, tmp_path, ollama, zipen, hvor):
+        """T4 i gjennomgangen 14.12. Ville feilet hvis ollama serve arvet
+        mappa vinduet står i, så app-mappa ikke kan slettes eller flyttes før
+        brukeren logger av, eller hvis Ki-mappa ikke ble laget når Ollama er
+        fra før."""
+        klasse, url = ollama
+        _, zip_url = zipen
+        klasse.merke = tmp_path / "serve.merke"
+        if hvor == "fra_foer":
+            klasse.modeller = ["gemma4:e4b"]
+        mappa = tmp_path / "serve.mappe"
+        ut, _, kall = _tilby(
+            tmp_path, url, zip_url, ollama_finnes=hvor == "fra_foer", merke=str(klasse.merke), mappe=str(mappa)
+        )
+        assert kall == ["ollama serve"], kall + [ut.stdout, ut.stderr]
+        arbeidsmappa = mappa.read_text(encoding="utf-8", errors="replace").strip()
+        ki_mappa = tmp_path / "lad" / "OSE Signal"
+        assert os.path.normcase(arbeidsmappa.rstrip("\\")) == os.path.normcase(str(ki_mappa)), arbeidsmappa
+        assert ki_mappa.is_dir()
 
     def test_feiler_gemma_starter_appen_med_en_linje_og_neste_start_proever_igjen(self, tmp_path, ollama, zipen):
         """AK6. Ville feilet hvis en feil fra Ollama stoppet vinduet, ble husket
