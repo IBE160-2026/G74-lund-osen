@@ -114,7 +114,7 @@ Versjon 1 er ferdig: 8 punkter ferdig og 8 ekstra ferdig. README-prøvene ble ta
 - Notatkort på aksjesiden, ett per aksje, og alle notatene i et panel fra knappen øverst
 - [[8.47 flettet: Installasjonen uten valg: Gemma, snarveien og nettsiden av seg selv, og ikonet i fanen | 8.47 ikke flettet: Ikonet i fanen og snarveien i Windows, også for demoen, med spørsmålet før nettleseren og tilbudet om Gemma første gang]]
 - [[8.46 flettet: Faste bransjer, «Følg en aksje» med hele lista fra Oslo Børs og «Din egen liste: kom i gang» i tre steg | 8.46 ikke flettet: Faste bransjer, «Følg en aksje» med hele lista og «Din egen liste: kom i gang» i tre steg]]
-- [[8.48 flettet: «Omvisning» i to deler: «Hvilke aksjer skilte seg ut – og hvorfor?» og «Slik bruker du resten av appen», som starter av seg selv de tre første gangene | 8.48 ikke flettet: «Omvisning», som går gjennom oversikten og de andre sidene, og starter av seg selv første gang]]
+- «Omvisning» i to deler: «Hvilke aksjer skilte seg ut – og hvorfor?» og «Slik bruker du resten av appen», som starter av seg selv de tre første gangene
 - Tilbake-lenken som viser siden du kom fra
 - Bak «Oppdatert» øverst: når nye kurser tidligst kan hentes, i den ekte versjonen
 - «De 15 mest omsatte» på hele børsen som ferdig liste, ved siden av bransjelistene
@@ -125,7 +125,7 @@ Versjon 1 er ferdig: 8 punkter ferdig og 8 ekstra ferdig. README-prøvene ble ta
 - **Mobil:** appen svarer bare på maskinen den kjører på. Bildene ved 390 px viser at sidene passer på en smal skjerm.
 - **Børsmeldinger:** Euronext hadde ikke gitt tillatelse til automatisert henting innen fristen 28.09, så plan B gjelder.
 - **Lengre historikk:** gratiskontoen hos EODHD gir ett år bakover. Lengre krever en betalt konto og en børskalender for årene før 2026.
-- **Funnene som ikke ble bygget:** [[8.48 flettet: U140 | 8.48 ikke flettet: U137, U138 og U140]] fra brukertest 2 ([UX-loggen](docs/ux-logg.md)).
+- **Funnene som ikke ble bygget:** U140 fra brukertest 2 ([UX-loggen](docs/ux-logg.md)).
 
 «Ferdig» betyr flettet til main. Rundt appen er dette også ferdig: brukertestene og README-prøvene, README-en med installasjonen samlet, ruff i CI og i testene, den oppdaterte kvalitetssikringen og et ryddigere repo. Fra 29.10 går hentingen av seg selv hver kveld på en PC i gruppen. Detaljene står i [sprintstatusen](_bmad-output/implementation-artifacts/sprint-status.yaml) og i [planen](_bmad-output/planning-artifacts/epics.md).
 
