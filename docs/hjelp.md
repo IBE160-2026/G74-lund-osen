@@ -2,7 +2,7 @@
 title: "Hjelp til «Kom i gang»"
 status: aktiv
 created: 2026-10-11
-updated: 2026-12-14T14:59
+updated: 2026-12-14T15:01
 ---
 
 # Hjelp til «Kom i gang»
@@ -315,7 +315,7 @@ Vinduet har hentet Gemma eller funnet modellen i Ollama, eller hentingen har få
 
 ### Språkmodellen bruker lang tid på å starte.
 
-Første gang språkmodellen starter, tar det noen minutter, fordi den lastes inn i minnet. Har maskinen lite ledig minne, går det tregere; lukk da andre programmer. Hentingen venter i høyst 10 minutter. Blir modellen ikke klar, lages ingen KI-tekst den gangen, og ingen rad skrives, så hentingen prøver igjen neste gang den kjøres samme børsdag, også når den ekte versjonen startes på nytt før midnatt, uten kall til EODHD.
+Første gang språkmodellen starter, tar det noen minutter, fordi den lastes inn i minnet. Har maskinen lite ledig minne, går det tregere; lukk da andre programmer. Mens den lastes, står «Starter språkmodellen Gemma … (første gang kan det ta noen minutter) … ferdig» i vinduet. Hentingen venter i høyst 10 minutter. Blir modellen ikke klar, lages ingen KI-tekst den gangen, og ingen rad skrives, så hentingen prøver igjen neste gang den kjøres samme børsdag, også når den ekte versjonen startes på nytt før midnatt, uten kall til EODHD.
 
 ## Når appen kjører, eller ikke
 

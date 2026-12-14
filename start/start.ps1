@@ -390,6 +390,12 @@ if ($Versjon -eq 'demo') {
     # Story 8.47: første gang hentes Ollama og Gemma på Windows, uten
     # spørsmål, etter nøkkelen og før første henting. Bare den ekte versjonen.
     Ki-Installer $ki
+    # T9 i gjennomgangen 14.12 og story 8.51 (gruppens svar 14.12 kl. 02:05):
+    # ki_last.py laster Gemma før hentingen og skriver «Starter språkmodellen
+    # Gemma … (første gang kan det ta noen minutter) … ferdig», så vinduet
+    # aldri står stille i minutter uten forklaring. Med en annen tjeneste
+    # eller et «ikke nå» skriver den ingenting. Koden stopper ikke appen.
+    uv run python src/ki_last.py
     $kode = Kjoer-Steg 'Henter kursene, regner signalet og lager KI-tekst' 'uv run python src/fetch_prices.py'
     if ($kode -ne 0) { Write-Host "Kursene ble ikke hentet. Appen åpnes likevel, med det som er hentet før. Loggfila: $Logg" }
 }
