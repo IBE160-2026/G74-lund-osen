@@ -2,7 +2,7 @@
 title: 'Story 9.35: README-en før innleveringen'
 type: 'chore'
 created: '2026-12-14'
-updated: '2026-12-14T19:49'
+updated: 2026-12-14T20:02
 status: 'in-progress'
 route: 'dispatch'
 baseline_commit: 'f92ad139'
@@ -250,3 +250,5 @@ Rettet bare der gruppens nye tekst krever det, og ikke mildere ellers (regel 25)
 4. Uten 8.47 (sprik 6): gruppens ord «uten løftet om at appen prøver igjen». Mitt forslag: «Feiler hentingen, starter appen uten KI-tekst, og vinduet spør igjen neste gang.»
 5. U142 (sprik 3): gruppens ord «U140 og U142 står». Mitt forslag: «[[8.48 flettet: U140 | 8.48 ikke flettet: U137, U138 og U140]] fra brukertest 2».
 6. Punkt 8, 9, 12, 14 og 15 over trenger et svar før fletting.
+
+**Gruppens svar 14.12 kl. 19:59** (rådet anbefalte det): ja til alle ti punktene slik forslaget står i README-en, og ja til pausen på 15 sekunder i `docs/installasjon.md` med samme ordlyd som i vinduet. Markørene er løst etter betingelsene i dem: 8.49 og bildehistorikken er ikke flettet før README-en, og bildene for 8.48 står som filene er nå. Testene under «Åpne punkter fra testene» er kjørt på nytt etter det.

@@ -5155,7 +5155,7 @@ AVTRYKK_I_PILENE = {
     # uten pil, med de to linjene «Plan og krav» og «Arbeidsprosess og kvalitet». Avtrykket er av
     # delen under overskriften, uten streken under, og har plassholderne for 8.48,
     # bildehistorikken og refleksjonsrapporten. Settes på nytt når de fylles. Var bd0c8136....
-    "Dokumentene": "f64d10a743503f97d154cfeda1aa5a28e31c780ae62bd7cf61628ba011cbbcd8",
+    "Dokumentene": "9575b94412dd03cbea1e03b2190266f76a52f4f2c823bf966e8bb469539843f1",
     # Instruksjonen 08.11 kl. 13:00 (regel 19): skissene fra 06.11 ble
     # bygget 07.11 i 8.20a, 8.20b og 3.4h. Var 19ecc179....
     # Gruppens ønske 09.11 kl. 22:01 (regel 19): investorsiden ved 390 px i
@@ -5177,7 +5177,7 @@ AVTRYKK_I_PILENE = {
     # Story 9.35 (mockupen 02:00 og samlet1 01:23): punktene i «Mappestruktur» etter malen, med
     # plassholderne for 8.48 og bildehistorikken i punktet for docs/appen/. Settes på nytt når de
     # fylles. Var 20112b40....
-    "Mappestruktur": "44dfc347c9af59dc4705ff30ddcc66d9bdd75a1d95456db7199a9926a7f91f94",
+    "Mappestruktur": "38a963d5c6726325c5fd610eed94345c28b9ee1595ba34f7b4781bc6d5c460b7",
 }
 
 # Story 3.5g (gruppens svar 26.10 kl. 23:00): sha256 av innholdet i de nye
@@ -5239,7 +5239,7 @@ AVTRYKK_I_KOM_I_GANG = {
     # Story 8.47, T7 (gruppens svar 14.12): linja med adressen er tilbake på Mac. Var d1447875....
     # Fletting av main med 8.47 (#225, 8d95a9ae) inn i README-grenen (9.35): pila har både 8.47 og
     # sjekk_noekkel.py og ki_last.py fra 9.35 (`cc9306ce`). Var 0e314ee7... og 8e368460....
-    "Slik virker dobbeltklikket": "042a072b554212ea976a76ebb6b42792292a84384837b4db7d5dcf12c942a241",
+    "Slik virker dobbeltklikket": "4a815c466130ac31a91a37fbdb09d64146ba43eed69f4a12d84993a616ca7550",
     "Står du fast?": "830bc5284b7e7c7445ab840daad4b7e8a2a22a5fb8678b9f8dd1979f0f4e7082",
 }
 
