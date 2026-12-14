@@ -306,7 +306,9 @@ class TestRegel2:
         «lagres på denne maskinen» i demoen."""
         eks = _eks(dag=date(2026, 10, 7))
         t1 = tekst(_html(1, "oversikt", demo=demo))
-        assert "skilte seg ut siste børsdag – og hvorfor?" in t1 and "i dag – og hvorfor" not in t1
+        # Gruppens svar 14.12 kl. 12:50: steg 1 begynner med setningen om OSE og
+        # Signal, og spørsmålet fra R1 er tatt bort. «i dag» står fortsatt ikke der.
+        assert t1.startswith("OSE står for Oslo Stock Exchange") and "i dag – og hvorfor" not in t1
         assert "Et eksempel fra onsdag 07.10" in tekst(_html(2, "oversikt", eksempel=eks, demo=demo, i_aar=2026))
         h4 = _html(4, "oversikt", demo=demo)
         assert 'data-krever="h1.overskrift mark"' in h4 and 'data-krever=".tallforklaring"' in h4

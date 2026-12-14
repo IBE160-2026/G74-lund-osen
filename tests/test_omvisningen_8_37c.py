@@ -157,18 +157,17 @@ class TestAntallet:
 # etter svaret kl. 22:20 der rådordene stoppet dem.
 ORDRETT = {
     1: [
-        # Story 8.38 (R1): siste børsdag, ikke «i dag».
-        "Hvilke aksjer på Oslo Børs skilte seg ut siste børsdag – og hvorfor?",
-        "Hver børsdag sjekker appen tre ting:",
-        "Hvilken vei kursen har gått over tid",
-        "Svingte mer enn den pleier i dag",
-        "Ble handlet mer enn vanlig",
-        "Alt grønt: opp på alle tre",
-        "Alt rødt: ned på alle tre",
-        "Jo flere som slår ut, jo mer har endret seg. Signalet sier hva som har skjedd – ikke hva du bør kjøpe "
-        "eller selge.",
-        "Kursene kommer fra EODHD, en tjeneste for børsdata. Gratisversjonen gir 20 kall om dagen: 18 aksjer, 1 "
-        "til hovedindeksen og 1 i reserve. Du velger blant aksjene på Oslo Børs. KI kan forklare signalet med ord.",
+        # Gruppens svar 14.12 kl. 12:50 (rådet anbefalte det): ny tekst i steg 1,
+        # prøvd i rekkefølge i test_omvisningen_steg_1_og_2.py.
+        "OSE står for Oslo Stock Exchange, mens Signal viser til de tre faktorene vi undersøker for hver aksje.",
+        "Hvilken retning har aksjen beveget seg over tid?",
+        "Har aksjekursen endret seg merkbart?",
+        "Handles det flere aksjer enn vanlig?",
+        "En kursendring alene forteller ikke hele historien. Ved å se de tre faktorene i sammenheng får vi et "
+        "bedre bilde av utviklingen.",
+        "Signalet sier hva som har skjedd – ikke hva du bør kjøpe eller selge.",
+        "Kursene kommer fra EODHD, en tjeneste for børsdata. Du velger blant aksjene på Oslo Børs. KI kan "
+        "forklare signalet med ord.",
     ],
     3: [
         # Story 8.48: «Når omvisningen er ferdig, kan du trykke på …».
@@ -552,8 +551,6 @@ class TestTallene:
         monkeypatch.setattr(omvisning, "KVOTE", 25)
         monkeypatch.setattr(omvisning, "GRENSE_STERK", 3.0)
         p = Parametre(ma_vindu=40, noytralsone=0.03, volumfaktor=1.8, terskel=2)
-        steg1 = tekst(omvisning._innhold(1, p, False, None, 2026, 15))
-        assert "Gratisversjonen gir 25 kall om dagen: 17 aksjer, 1 til hovedindeksen og 7 i reserve." in steg1
         assert "opptil 17 i alt" in tekst(omvisning._innhold(12, p, False, None, 2026, 14))
         # Story 8.38 (AK40): steg 12 sier taket, ikke hvor mange appen starter med.
         assert "Taket er 17." in tekst(omvisning._innhold(12, p, False, None, 2026, 14))
@@ -571,12 +568,7 @@ class TestTallene:
     def test_flere_konstanter(self, monkeypatch):
         """Gjennomgangen av PR 1 (TH12, BL12): INDEKSKALL, KALL_PER_AKSJE,
         vinduet i steg 2 og terskelen i steg 4 er regnet, ikke skrevet inn."""
-        monkeypatch.setattr(omvisning, "INDEKSKALL", 2)
-        steg1 = tekst(omvisning._innhold(1, STANDARD, False, None, 2026, 15))
-        assert "18 aksjer, 2 til hovedindeksen og 0 i reserve." in steg1
-        monkeypatch.setattr(omvisning, "INDEKSKALL", 1)
-        monkeypatch.setattr(omvisning, "KALL_PER_AKSJE", 0)
-        assert "og 19 i reserve." in tekst(omvisning._innhold(1, STANDARD, False, None, 2026, 15))
+        # Gruppens svar 14.12 kl. 12:50: steg 1 har ikke lenger tall for kall.
         p = Parametre(ma_vindu=40, terskel=3)
         v = _vurdering(3, NEGATIV, avvik=-0.046, endring=-0.055, avvik_std=0.019, forhold=2.97)
         e = omvisning.Eksempel("X", "X", datetime(2026, 10, 9).date(), v, _r(NEGATIV))
@@ -1075,7 +1067,12 @@ class TestGjennomgangenAvPR1:
         side = klient.get("/").data.decode("utf-8")
         steg2 = tekst(steget(side, 2)["html"])
         # Story 8.38 (R2): dagen eksempelet er fra, som er siste børsdag i demoen.
-        assert steg2.startswith("Et eksempel fra fredag 09.10:")
+        # Gruppens svar 14.12 kl. 12:50: steget begynner med poengene, og
+        # eksempelet står rett etter.
+        assert steg2.startswith(
+            "Hver faktor som gir utslag, gir ett poeng. Den samlede signalstyrken går fra 0 til 3. "
+            "Et eksempel fra fredag 09.10:"
+        )
 
     def test_strekene_i_steg_5_og_merket_i_steg_11(self):
         """AKF12 og ECH11: steg 5 ringer streken, og raden om streken og
