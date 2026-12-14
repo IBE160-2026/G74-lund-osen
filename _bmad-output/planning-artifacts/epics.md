@@ -5660,6 +5660,23 @@ Som **bruker som velger en aksje å følge** vil jeg se aksjene på «Følg en a
 
 **Avhenger av:** 8.42 (flettet). **Én økt:** ja, én PR (spørsmål 15).
 
+### Story 8.49: KI-grunnen på sidene og bunnlinja
+
+*Lagt til 2026-12-14, etter gruppens svar 14.12 kl. 01:50, steg 1 og 2 (rådet anbefalte begge).* Spesifikasjonen står i `_bmad-output/implementation-artifacts/spec-8-49-ki-grunnen-og-bunnlinja.md`, skrevet på grenen `story-8-49-ki-grunnen-og-bunnlinja` fra main (`21f09d8f`).
+
+Som **bruker som leser KI-teksten** vil jeg at siden sier hvorfor KI-teksten mangler og hva som skjer med den, med grunnen appen faktisk vet, og som **sensor** vil jeg ikke se en statuslinje nederst på hver side som bare gjentar README-en.
+
+**Oppfyller:** steg 1 og 2 i svaret 14.12 kl. 01:50 · **Berører:** FR-601, FR-603 og FR-607 · **Begrenses av:** AD-7, AD-8, AD-10, FR-604, regel 16, 21 og 22, ingen migrering, ingen API-kall, og ingen endring i `ki_lokal.py`, sjekken i `ki_tekst.py` eller resten av hentingen (8.51)
+
+**Kontroll — hva testen ser etter:**
+- En rad der modellen ikke svarte (tidsavbrudd, svarer ikke, HTTP-kode, ikke hentet, en feil fra `requests`, ikke kalt etter en slik feil), gir «KI-teksten kunne ikke lages: språkmodellen svarte ikke.» med at teksten ikke lages på nytt for dagen, på aksjesiden og i «Børsdagen kort fortalt», i demoen og den ekte versjonen
+- En rad uten tekst av andre grunner gir «språkmodellen ga ingen tekst», og en tekst kontrollen stoppet, sier at kontrollen stoppet den
+- Ingen modell, modellen klar, i ettertid og en dag uten rad står som før
+- «Versjon 1 er ferdig.» står ikke nederst på noen side, og README-en er uendret
+- **Ville feilet hvis:** siden lovet at teksten prøves igjen for samme dag, viste grunnen fra raden, sa «svarte ikke» for et tomt svar, eller fortsatt hadde linja nederst
+
+**Avhenger av:** ingenting som ikke er flettet. **Én økt:** ja, én PR.
+
 ---
 
 ## Epic 9: Dokumentasjon av prosessen
