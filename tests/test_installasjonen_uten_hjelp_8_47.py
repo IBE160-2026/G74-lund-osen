@@ -90,14 +90,15 @@ _BOKSEN = (
 BOKSEN = {PS1: _BOKSEN.format("Ctrl+V"), SH: _BOKSEN.format("Cmd+V")}
 DASHBORDET = "https://eodhd.com/cp/dashboard"
 TAKK_SLUTT = "Du trenger ikke gjøre noe. OSE Signal åpnes av seg selv i nettleseren når den er klar."
-# Tiden første gang er ikke målt: plassholderen står i én konstant per skript
-# til gruppens prøve mandag. På Mac uten Gemma (svaret kl. 00:28).
+# Tiden første gang står i én konstant per skript. Svaret 14.12 kl. 18:35:
+# «ca. 8 minutter» (7 målt, pluss ca. 1 minutt for kursene). På Mac uten
+# Gemma (svaret kl. 00:28).
 TAKK = {
     PS1: "Takk! Nøkkelen er lagret. Nå installeres språkmodellen Gemma og resten av appen. "
     f"Første gang tar det $FoersteGangTid. {TAKK_SLUTT}",
     SH: f"Takk! Nøkkelen er lagret. Nå installeres resten av appen. Første gang tar det $FOERSTE_GANG_TID. {TAKK_SLUTT}",
 }
-TIDEN = {PS1: "$FoersteGangTid = '[målt tid]'", SH: "FOERSTE_GANG_TID='[målt tid]'"}
+TIDEN = {PS1: "$FoersteGangTid = 'ca. 8 minutter'", SH: "FOERSTE_GANG_TID='ca. 8 minutter'"}
 # Svaret 14.12 kl. 02:05 (spørsmål 12): Gemma bare når Gemma faktisk
 # installeres. Windows uten Gemma får setningen fra Mac.
 TAKK_UTEN_GEMMA = TAKK[SH].replace("$FOERSTE_GANG_TID", "$FoersteGangTid")

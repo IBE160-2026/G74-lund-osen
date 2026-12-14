@@ -22,9 +22,10 @@ set -u
 
 ADRESSE="http://127.0.0.1:8000"
 # Story 8.47 (tillegget 14.12 kl. 01:44): tiden første gang, fra nøkkelen er
-# limt inn til appen er åpen i nettleseren. Ikke målt ennå: fylles inn etter
-# gruppens prøve mandag 14.12. Gruppen anslår 5–7 minutter.
-FOERSTE_GANG_TID='[målt tid]'
+# limt inn til appen er åpen i nettleseren. Gruppens svar 14.12 kl. 18:35:
+# ca. 8 minutter (7 målt i installasjonstesten på Windows med Gemma, pluss ca.
+# 1 minutt for hentingen av kursene). Ikke målt på Mac.
+FOERSTE_GANG_TID='ca. 8 minutter'
 VERSJON="${1:-demo}"
 SVAR_JA="${OSE_START_SVAR_JA:-}"
 UTEN_NETTLESER="${OSE_START_UTEN_NETTLESER:-}"
