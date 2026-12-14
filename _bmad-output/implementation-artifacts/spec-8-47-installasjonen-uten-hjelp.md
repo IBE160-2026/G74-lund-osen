@@ -2,7 +2,7 @@
 title: 'Story 8.47: Installasjonen uten hjelp'
 type: 'feature'
 created: '2026-12-13'
-updated: '2026-12-14T01:20'
+updated: '2026-12-14T01:45'
 status: 'in-progress'
 route: 'dispatch'
 baseline_commit: '9edb24a9'
@@ -287,7 +287,9 @@ Alt som venter på et tastetrykk fra dobbeltklikket til appen er åpen:
 
 ### Windows, den ekte versjonen
 
-6. **Nøkkelen fra EODHD** spørres etter første gang med én linje, som sier at
+6. **Nøkkelen fra EODHD** (endret med tillegget kl. 01:44, se «Gruppens tillegg
+   14.12 kl. 01:44» under «Til gruppen»; teksten her er det som ble bygget før):
+   spørres etter første gang med én linje, som sier at
    den limes inn med høyreklikk eller Ctrl+V, og så linja fra svaret kl. 01:08:
    «Du finner nøkkelen under «API token» når du er logget inn på eodhd.com.»
    Det er det eneste brukeren gjør i vinduet. Registreringssiden åpnes som før.
@@ -371,9 +373,10 @@ Alt som venter på et tastetrykk fra dobbeltklikket til appen er åpen:
 - **AK8.** Snarveiene «OSE Signal» og «OSE Signal (demo)» lages uten spørsmål,
   med ikonet, før nettleseren åpnes (test).
 - **AK9.** Demoen henter ikke Gemma og starter ikke Ollama (test).
-- **AK10.** Nøkkelen spørres etter med én linje som sier høyreklikk eller
-  Ctrl+V (Cmd+V på Mac), og linja «Du finner nøkkelen under «API token» når du
-  er logget inn på eodhd.com.», og nøkkelen skrives aldri ut (test).
+- **AK10.** (Tillegget kl. 01:44.) Før nettleseren åpner EODHD står boksen med
+  de tre stegene ordrett, på Windows og Mac, så «Lim inn nøkkelen her og trykk
+  Enter:», og nøkkelen vises som stjerner. Rett etter at nøkkelen er lagret,
+  står takke-setningen med tiden første gang. Nøkkelen skrives aldri ut (test).
 - **AK11.** Nettleseren åpnes på `http://ose-signal.localhost:8000` på Windows,
   og ingen linje vinduet skriver, viser `127.0.0.1`, `localhost` eller porten,
   heller ikke linjene om porten eller webserverens «Serving on …» (test).
@@ -547,6 +550,56 @@ Rådet anbefalte alle. Ordrett i dagsfila 14.12.
 
 Da står ingen åpne på middels eller høyt fra spørsmålene.
 
+### Gruppens tillegg 14.12 kl. 01:44: nøkkelen og ventetiden
+
+Rådet anbefalte det. Ordrett i dagsfila 14.12. Funnet fra gruppens prøve er
+ført med gruppens ord i `docs/brukertest.md`. Tillegget erstatter linjene om
+nøkkelen fra svarene kl. 00:12 og 01:08 («Lim inn API-nøkkelen fra EODHD her
+med …» og «Du finner nøkkelen under «API token» når du er logget inn på
+eodhd.com.»), fordi boksen sier det samme og mer. Bygget på Windows og Mac:
+
+1. **Boksen**, ordrett, mellom to streker, et steg per linje: «Nettleseren åpner nå eodhd.com. 1. Lag en gratis konto, eller logg inn. 2. Kopier «API token» med kopiknappen på https://eodhd.com/cp/dashboard. 3. KOM TILBAKE TIL DETTE VINDUET og lim inn nøkkelen: høyreklikk eller Ctrl+V, og trykk Enter.»
+2. **Rett under:** «Lim inn nøkkelen her og trykk Enter:». På Windows er det
+   spørsmålet til `Read-Host … -AsSecureString`, som viser stjerner. På Mac
+   leser vinduet ett tegn om gangen og skriver en stjerne for hvert, med
+   tilbaketasten, og kontrolltegn (som Ctrl+V i Terminal) tas ikke med.
+   Før viste Mac ingenting mens nøkkelen ble limt inn.
+3. **Nettleseren åpner https://eodhd.com/cp/dashboard**, ikke lenger
+   `https://eodhd.com/register`. Sjekket 14.12 uten nøkkel og uten API-kall:
+   `curl -sI https://eodhd.com/cp/dashboard` gir `HTTP/1.1 302 Found` og
+   `Location: https://eodhd.com/login`, og innloggingssiden har lenken
+   `https://eodhd.com/register?ref=%2F` for en ny konto. EODHD sender altså
+   til innlogging derfra, og tillegget sier da at dashbordet åpnes direkte.
+   Om EODHD sender videre til dashbordet etter innloggingen, er ikke slått
+   opp, fordi det krever en konto (punkt E2b på sjekklista).
+4. **Takke-setningen** rett etter at nøkkelen er lagret, i stedet for
+   «Nøkkelen er lagret i .env.». Windows: «Takk! Nøkkelen er lagret. Nå installeres språkmodellen Gemma og resten av appen. Første gang tar det ‹FoersteGangTid›. Du trenger ikke gjøre noe. OSE Signal åpnes av seg selv i nettleseren når den er klar.» Mac, uten Gemma
+   (svaret kl. 00:28): «Takk! Nøkkelen er lagret. Nå installeres resten av appen. Første gang tar det ‹FOERSTE_GANG_TID›. Du trenger ikke gjøre noe. OSE Signal åpnes av seg selv i nettleseren når den er klar.»
+5. **Tiden første gang er ikke målt.** Den står i én konstant i hvert skript,
+   `$FoersteGangTid` i `start.ps1` og `FOERSTE_GANG_TID` i `start.sh`, med
+   plassholderen `[målt tid]`, som vinduet viser til tallet er målt ved
+   prøven mandag (punkt E5) og fylt inn. Gruppen anslår 5–7 minutter;
+   **ANSLAG**, ikke brukt i koden. Valget er det første i instruksjonen.
+6. **Fremdriften** etterpå er som før: «Henter Ollama … ‹n› %», «Henter Gemma
+   … ‹n› %», «Henter kurser. …», «Starter appen.» og «Appen kjører.».
+7. **README-en** (lenken til dashbordet i steg 1 og bildet av vinduet i
+   steg 5) gjøres i README-storyen, ikke i 8.47. På grenen er steg 1 i «Kom i
+   gang» «**Last ned koden** med den direkte lenken» og steg 5 «**Lukk
+   vinduet** for å stoppe appen.»; ingen av dem er endret her.
+
+**Spørsmål fra tillegget** (middels, regel 25: står åpent til gruppen har
+svart):
+
+11. **Ctrl+V på Mac** (middels). Boksen står ordrett på Mac også, med
+    «høyreklikk eller Ctrl+V». I Terminal på Mac limer Cmd+V inn, ikke
+    Ctrl+V; høyreklikk gir menyen med «Lim inn». Ctrl+V gir et kontrolltegn,
+    som vinduet hopper over, så nøkkelen blir ikke feil. *Forslag:* «høyreklikk
+    eller Cmd+V» i boksen på Mac. Ikke bygget, fordi boksen skulle stå ordrett.
+12. **Gemma i takke-setningen** (lav). På Windows står «Nå installeres
+    språkmodellen Gemma» også når `.env` har en annen tjeneste enn `lokal`,
+    eller `data\ki-nei-ekte` finnes; da hentes ikke Gemma. *Forslag:* som
+    bygget, fordi det gjelder bare den som har endret `.env` før første start.
+
 ### Gruppens svar 14.12 kl. 01:22
 
 Rådet anbefalte alle. Ordrett i dagsfila 14.12.
@@ -590,12 +643,20 @@ svarene i `docs/brukertest.md` etterpå.
 - E2. Vinduet spør bare etter API-nøkkelen, og ikke etter noe annet før appen
   er åpen: ja eller nei.
 - E3. Lim inn nøkkelen med høyreklikk eller Ctrl+V. Virket det: ja eller nei.
-- E3b. Vinduet sier «Du finner nøkkelen under «API token» når du er logget
-  inn på eodhd.com.» Står nøkkelen under «API token» på siden hos EODHD: ja
-  eller nei.
+- E2a. Boksen med de tre stegene står i vinduet før nettleseren åpner EODHD,
+  og under den «Lim inn nøkkelen her og trykk Enter:»: ja eller nei.
+- E2b. Nettleseren åpnet eodhd.com og sendte til innlogging. Etter
+  innloggingen, eller etter en ny konto, kom du til dashbordet med «API
+  token» og kopiknappen: ja eller nei. Hvis nei, hvilken side kom du til?
+- E3a. Nøkkelen viste seg som stjerner da den ble limt inn: ja eller nei.
+- E3b. Rett etter nøkkelen sto «Takk! Nøkkelen er lagret. …» med «[målt
+  tid]» (ventet til tallet er fylt inn): ja eller nei.
 - E4. **Kom Windows-spørsmålet om tillatelse: ja eller nei.**
 - E5. Vinduet viser «Henter Ollama … ‹n› %» og så «Henter Gemma … ‹n› %», med
-  tall som øker. Hvor lang tid tok det til appen var åpen?
+  tall som øker. **Tid fra nøkkelen er limt inn til appen er åpen i
+  nettleseren: ___ minutter.** Tallet fylles inn i `$FoersteGangTid` og
+  `FOERSTE_GANG_TID` (tillegget kl. 01:44). Mac måles for seg hvis den prøves:
+  ___ minutter.
 - E6. **Åpnet Ollama eller Gemma et eget vindu: ja eller nei.** Åpnet noe annet
   enn vinduet til OSE Signal og nettleseren seg, skriv ned tittelen.
 - E7. Står `ollama app` i Oppgavebehandling: ja eller nei. (Ventet: nei.)
