@@ -609,7 +609,16 @@ class TestVisningen:
 
 # Spoersmaal 5 i spesifikasjonen, gruppens svar 30.11 kl. 20:34-20:40: modellen
 # svarte, men uten tekst, saa setningen sier at den ikke ga noen tekst.
-SETNINGEN = "Ingen KI-tekst for denne dagen: modellen ga ingen tekst da hentingen gikk."
+# Story 8.49 (gruppens svar 14.12 kl. 01:50, steg 1, og kl. 02:05, steg 2):
+# setningen sier at teksten ikke ble laget for denne dagen, og at neste
+# børsdag får tekst. Den gjelder fortsatt et tomt svar og et avslag; en grunn
+# der modellen ikke svarte, har sin egen setning (SETNINGEN_SVARTE_IKKE).
+SETNINGEN = (
+    "KI-teksten kunne ikke lages for denne dagen: språkmodellen ga ingen tekst. Neste børsdag får KI-tekst som vanlig."
+)
+SETNINGEN_SVARTE_IKKE = (
+    "KI-teksten kunne ikke lages for denne dagen: språkmodellen svarte ikke. Neste børsdag får KI-tekst som vanlig."
+)
 
 
 @pytest.fixture
@@ -649,10 +658,10 @@ class TestSetningenPaaSiden:
         [
             TOM,
             "modellen feilet: Anthropic avslo",
-            "modellen feilet: ikke kalt, fordi den feilet for DNB i samme kjøring",
-            "modellen feilet: tidsavbrudd etter 180 s",
+            # Story 8.49: ikke kalt etter tre tomme svar på rad.
+            "modellen feilet: ikke kalt, fordi den feilet for DNB, MOWI og NHY i samme kjøring",
         ],
-        ids=["tomt svar", "avslag", "ikke kalt", "tidsavbrudd"],
+        ids=["tomt svar", "avslag", "ikke kalt etter tre tomme"],
     )
     def test_aksjesiden_sier_at_modellen_ikke_ga_noen_tekst(self, klient, aksje, grunn):
         """Ville feilet hvis aksjesiden sa «modellen svarte ikke» for en rad
@@ -661,6 +670,24 @@ class TestSetningenPaaSiden:
         html = side(klient)
         assert SETNINGEN in html
         assert "modellen svarte ikke" not in html
+        assert grunn not in html
+
+    @pytest.mark.parametrize(
+        "grunn",
+        [
+            "modellen feilet: ikke kalt, fordi den feilet for DNB i samme kjøring",
+            "modellen feilet: tidsavbrudd etter 180 s",
+        ],
+        ids=["ikke kalt", "tidsavbrudd"],
+    )
+    def test_aksjesiden_sier_at_modellen_ikke_svarte(self, klient, aksje, grunn):
+        """Story 8.49 (gruppens svar 14.12 kl. 01:50, steg 1): ville feilet
+        hvis aksjesiden sa «ga ingen tekst» når grunnen viser at modellen ikke
+        svarte, eller viste grunnen fra raden."""
+        skriv_kirad(kirad(aksje, tekst=None, besto=False, grunn=grunn))
+        html = side(klient)
+        assert SETNINGEN_SVARTE_IKKE in html
+        assert SETNINGEN not in html
         assert grunn not in html
 
 

@@ -544,12 +544,14 @@ class TestForsiden:
         grunnlag = forsiden_med(None)
         forsiden_med(TEKSTEN, grunnlag={**grunnlag, "skilte_seg_ut": 2, "skilte_seg_ut_positiv": 2})
         side = html(klient)
-        assert TEKSTEN not in side and DAGEN_UTEN in side
+        # Story 8.49 (gruppens svar 14.12 kl. 01:50 og 02:05): siden sier grunnen.
+        assert TEKSTEN not in side and "det modellen fikk, er ikke det samme som siden viser nå" in side
 
     def test_en_tekst_som_ikke_besto_vises_ikke(self, klient):
         forsiden_med(TEKSTEN, besto=False)
         side = html(klient)
-        assert TEKSTEN not in side and DAGEN_UTEN in side
+        # Story 8.49: siden sier at kontrollen stoppet teksten.
+        assert TEKSTEN not in side and "KI-teksten for denne dagen ble stoppet av kontrollen" in side
         # Story 3.7 (tillegg 1, spørsmål 8): en tekst kontrollen stoppet, har en
         # rad, og er ikke en dag uten modell. Ville feilet hvis siden blandet dem.
         assert DAGEN_UTEN_MODELL not in side and "Slik slår du den på" not in side
