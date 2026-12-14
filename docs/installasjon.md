@@ -2,7 +2,7 @@
 title: "Installasjonen"
 status: aktiv
 created: 2026-11-08
-updated: 2026-12-14T14:59
+updated: 2026-12-14T15:01
 ---
 
 # Installasjonen
@@ -347,7 +347,7 @@ Modellen ble prøvd på en maskin med 15,7 GB minne og et grafikkort med 8 GB, d
 
 - **Plassen** sjekkes først. Ollama og Gemma trenger om lag 15,3 GB når Ollama mangler, og 9,5 GB når den finnes: 9,5 GB for Gemma, som er den største utgaven Ollama oppgir for `gemma4:e4b`, 4 GB for Ollama og 1,8 GB for zip-fila mens den pakkes ut. Tallene er Ollamas egne, ikke målt. Mangler plassen, hentes ingenting.
 - **Ollama** hentes som zip-fila fra Ollamas utgivelse på GitHub, `ollama-windows-amd64.zip`, og pakkes ut i `%LOCALAPPDATA%\OSE Signal\Ollama`. Installasjonsprogrammet brukes ikke, fordi det åpner Ollama i et eget vindu og legger den i Oppstart. Har du Ollama fra før, brukes programmet. `ollama serve` startes i bakgrunnen, uten vindu, på sin egen port, 11435, og vinduet skriver `OSE_KI_OLLAMA_URL=http://127.0.0.1:11435` i `.env`, så hentingen finner den. Ollama i Docker for kveldsjobben og en Ollama du har startet selv, bruker 11434, så de kolliderer ikke, og en Ollama på 11434, også hos en annen Windows-bruker, får ikke vinduet til å hoppe over installasjonen. Står det en adresse i `.env` fra før, brukes den.
-- **Gemma** hentes av Ollama, med framdriften i vinduet.
+- **Gemma** hentes av Ollama. For Ollama og Gemma viser vinduet framdriften i MB og prosent, for eksempel «Henter Gemma … 45 % (4 275 av 9 500 MB)», for hvert femte prosent og ellers hvert halve minutt mens noe kommer. Detaljene, som adressen til zip-fila og stegene fra Ollama, står i loggfila `data\start.log`. Det er ingen samlet tidsgrense, fordi tregt nett ikke er en feil.
 
 Står en del stille i 20 minutter, eller feiler noe, for eksempel uten nett, sier vinduet hva som skjedde i én linje, og appen starter uten KI-tekst. Ingenting huskes, så neste start prøver igjen. Et «ikke nå» fra før, i `data\ki-nei-ekte`, gjelder fortsatt: slett fila, så hentes Gemma neste gang. Når modellen er klar, skriver vinduet `data\ki-modell-klar`, og siden sier at språkmodellen er klar til teksten kommer. Hentingen skriver fila når modellen har gitt tekst, også når modellen er hentet for hånd eller på Mac, og sletter den når modellen eller nøkkelen ikke virker. Da viser siden lenken igjen. Ollama fra vinduet kjører til du logger av, også når appen er stoppet, og fjernes ved å slette mappa `%LOCALAPPDATA%\OSE Signal`. Vil du gjøre det selv, er det to kommandoer i et terminalvindu på Windows: først `winget install --id Ollama.Ollama --exact --source winget`, og så `ollama pull gemma4:e4b`. På Mac installeres Ollama fra https://ollama.com/download, og modellen hentes med den samme `ollama pull`. Ollama starter når du logger inn. Med uv når hentingen den på http://127.0.0.1:11434. Gemma kjører også uten grafikkort, men tregere (`malinger.md` §19).
 

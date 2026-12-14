@@ -339,6 +339,8 @@ if ($Versjon -eq 'demo') {
     # avgjøres det om Gemma hentes, så takke-setningen bare nevner Gemma da.
     # Ingenting hentes her; det gjør Ki-Installer etter nøkkelen.
     . (Join-Path $PSScriptRoot 'ki-modell.ps1')
+    # T5 i gjennomgangen 14.12: detaljene fra KI-installasjonen går til loggfila.
+    $script:KiLogg = $Logg
     $ki = Ki-Forbered (Split-Path -Parent $PSScriptRoot)
     if (-not $harNoekkel) {
         # Story 8.47, tillegget 14.12 kl. 01:44 (rådet anbefalte det): boksen med de

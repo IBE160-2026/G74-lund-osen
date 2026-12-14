@@ -121,8 +121,21 @@ function Ki-MerkKlar([string]$Rot) {
     } catch { }
 }
 
+function Ki-Logg([string]$Tekst) {
+    # T5 i gjennomgangen 14.12 (og svaret kl. 01:47): detaljene går til
+    # loggfila, som start.ps1 gir i $script:KiLogg. Uten den skrives ingenting.
+    # En feil her stopper ingenting.
+    if (-not $script:KiLogg) { return }
+    try {
+        $mappe = Split-Path -Parent $script:KiLogg
+        if ($mappe -and -not (Test-Path -LiteralPath $mappe)) { New-Item -ItemType Directory -Force -Path $mappe -ErrorAction Stop | Out-Null }
+        [IO.File]::AppendAllText($script:KiLogg, "$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss') KI: $Tekst`r`n", (New-Object Text.UTF8Encoding($false)))
+    } catch { }
+}
+
 function Ki-Senere([string]$Hva) {
     # Den ene linja når noe mangler. Ingenting huskes, så neste start prøver igjen.
+    Ki-Logg $Hva
     Write-Host "$Hva Appen starter uten KI-tekst. KI-teksten kommer når Gemma er klar, og neste start prøver igjen."
 }
 
@@ -267,13 +280,38 @@ function Ki-ErStille($Feil) {
     return $false
 }
 
-function Ki-Framdrift([string]$Navn, [double]$Prosent, [ref]$Sist) {
-    # «Henter Gemma … 45 %» for hvert femte prosent, aldri bakover.
-    $steg = [int]([math]::Floor([math]::Min(100, [math]::Max(0, $Prosent)) / 5) * 5)
-    if ($steg -gt $Sist.Value) {
-        Write-Host "Henter $Navn … $steg$Hardt%"
-        $Sist.Value = $steg
+function Ki-MB([double]$Byte) {
+    # Hele MB, rundet ned, så 100 % aldri viser mer enn totalen, med hardt
+    # mellomrom som tusenskille (regel 21).
+    $mb = [long][math]::Floor([math]::Max(0.0, $Byte) / 1e6)
+    return $mb.ToString('#,0', [Globalization.CultureInfo]::InvariantCulture).Replace(',', $Hardt)
+}
+
+function Ki-NyFramdrift {
+    return @{ Steg = -5; Tid = [datetime]::MinValue; MB = -1 }
+}
+
+function Ki-Framdrift([string]$Navn, [double]$Hentet, [double]$Totalt, $Sist) {
+    # T5 i gjennomgangen 14.12 (gruppens svar 14.12): «Henter Gemma … 45 %
+    # (4 275 av 9 500 MB)» for hvert femte prosent, aldri bakover. Tregt nett
+    # er ikke en feil, så det er ingen samlet tidsgrense, men har det gått
+    # 30 sekunder uten et nytt steg, og flere MB er hentet, kommer en linje
+    # med prosenten slik den er, så brukeren ser at noe skjer.
+    if ($Totalt -le 0) { return }
+    $naa = [int][math]::Floor([math]::Min(100.0, [math]::Max(0.0, 100.0 * $Hentet / $Totalt)))
+    $steg = [int]([math]::Floor($naa / 5) * 5)
+    $mb = [long][math]::Floor([math]::Max(0.0, $Hentet) / 1e6)
+    $Prosent = $null
+    if ($steg -gt $Sist.Steg) {
+        $Prosent = $steg
+        $Sist.Steg = $steg
+    } elseif ($mb -gt $Sist.MB -and ((Get-Date) - $Sist.Tid).TotalSeconds -ge 30) {
+        $Prosent = $naa
     }
+    if ($null -eq $Prosent) { return }
+    Write-Host "Henter $Navn … $Prosent$Hardt% ($(Ki-MB $Hentet) av $(Ki-MB $Totalt) MB)"
+    $Sist.Tid = Get-Date
+    $Sist.MB = $mb
 }
 
 function Ki-Tls {
@@ -285,6 +323,7 @@ function Ki-Last([string]$Url, [string]$Til, [int]$Grense) {
     # Laster ned $Url til $Til med framdriften. Kommer ingenting på $Grense
     # sekunder, kastes TimeoutException.
     Ki-Tls
+    Ki-Logg "Henter $Url"
     $klokke = [Diagnostics.Stopwatch]::StartNew()
     $foresp = [Net.HttpWebRequest]::Create($Url)
     $foresp.Timeout = $Grense * 1000
@@ -302,12 +341,13 @@ function Ki-Last([string]$Url, [string]$Til, [int]$Grense) {
     $ut = $null
     try {
         $total = $svar.ContentLength
+        Ki-Logg "Svar $([int]$svar.StatusCode) fra $($svar.ResponseUri), $total byte"
         $inn = $svar.GetResponseStream()
         $ut = [IO.File]::Create($Til)
         $buffer = New-Object byte[] 1048576
         $hentet = 0.0
-        $sist = -5
-        if ($total -gt 0) { Ki-Framdrift 'Ollama' 0 ([ref]$sist) }
+        $sist = Ki-NyFramdrift
+        Ki-Framdrift 'Ollama' 0 $total $sist
         while ($true) {
             $klokke.Restart()
             try {
@@ -319,8 +359,9 @@ function Ki-Last([string]$Url, [string]$Til, [int]$Grense) {
             if ($n -le 0) { break }
             $ut.Write($buffer, 0, $n)
             $hentet += $n
-            if ($total -gt 0) { Ki-Framdrift 'Ollama' (100.0 * $hentet / $total) ([ref]$sist) }
+            Ki-Framdrift 'Ollama' $hentet $total $sist
         }
+        Ki-Logg "Hentet $hentet byte"
         if ($total -gt 0 -and $hentet -lt $total) { throw (New-Object IO.IOException 'nedlastingen stoppet før den var ferdig') }
     } finally {
         if ($ut) { $ut.Close() }
@@ -382,7 +423,10 @@ function Ki-HentGemma([string]$Rot, [int]$Grense) {
     # gir én JSON-linje om gangen med digest, total og completed, og til
     # slutt status success, eller error. Står den stille i $Grense sekunder,
     # stoppes hentingen. Gir om Gemma er hentet.
-    $sist = -5
+    $sist = Ki-NyFramdrift
+    $alle = 0.0
+    $status = ''
+    Ki-Logg "Henter $KiModell med $($script:KiUrl)/api/pull"
     $klokke = [Diagnostics.Stopwatch]::StartNew()
     $svar = $null
     $ferdig = $false
@@ -417,7 +461,12 @@ function Ki-HentGemma([string]$Rot, [int]$Grense) {
             if ($null -eq $linje) { break }
             if (-not $linje.Trim()) { continue }
             $d = $linje | ConvertFrom-Json
-            if ($d.error) { $feil = "$($d.error)".Trim().TrimEnd('.'); break }
+            if ($d.error) { $feil = "$($d.error)".Trim().TrimEnd('.'); Ki-Logg "Ollama: feil: $feil"; break }
+            # T5: hvert nytt steg fra Ollama går til loggfila, ikke til vinduet.
+            if ("$($d.status)" -ne $status) {
+                $status = "$($d.status)"
+                Ki-Logg "Ollama: $status$(if ($d.total) { " ($($d.total) byte)" })"
+            }
             if ($d.digest -and $d.total) {
                 $totalt[$d.digest] = [double]$d.total
                 $hentet[$d.digest] = [double]$d.completed
@@ -436,7 +485,7 @@ function Ki-HentGemma([string]$Rot, [int]$Grense) {
             }
             $alle = 0.0
             foreach ($v in $totalt.Values) { $alle += $v }
-            if ($alle -gt 0) { Ki-Framdrift 'Gemma' (100.0 * $sum / $alle) ([ref]$sist) }
+            Ki-Framdrift 'Gemma' $sum $alle $sist
             if ($d.status -eq 'success') { $ferdig = $true; break }
         }
     } catch {
@@ -450,7 +499,7 @@ function Ki-HentGemma([string]$Rot, [int]$Grense) {
         Ki-Senere "Gemma ble ikke hentet ($feil). Sjekk at maskinen er koblet til nettet, og at det er plass på disken."
         return $false
     }
-    Ki-Framdrift 'Gemma' 100 ([ref]$sist)
+    Ki-Framdrift 'Gemma' $alle $alle $sist
     Write-Host 'Gemma er hentet. Hentingen lager KI-teksten med den, og ingenting sendes ut.'
     Ki-MerkKlar $Rot
     return $true
