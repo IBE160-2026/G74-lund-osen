@@ -329,7 +329,7 @@ Nettleseren viser da `ERR_CONNECTION_REFUSED`. Andre nettlesere sier det med and
 
 ### «The term 'uv' is not recognized» eller «command not found: uv».
 
-Blir `uv` ikke funnet etter installasjonen, lukker du vinduet, åpner et nytt og går til mappa, som i steg 4 med Docker. Er uv ikke installert, står installasjonen for Windows og Mac under «Tester» i [README-en](../README.md#tester).
+Blir `uv` ikke funnet etter installasjonen, lukker du vinduet, åpner et nytt og går til mappa, som i steg 4 med Docker. Er uv ikke installert, står installasjonen for Windows og Mac i [kvalitetssikringen](kvalitetssikring.md#kjoer-testene), som «Tester» i [README-en](../README.md#tester) lenker til.
 
 ### «docker» er ikke gjenkjent, eller «command not found: docker».
 

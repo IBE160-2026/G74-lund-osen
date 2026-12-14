@@ -2,7 +2,7 @@
 title: "Teknologi og nøkler"
 status: aktiv
 created: 2026-11-17
-updated: 2026-11-24T15:57
+updated: 2026-12-14T14:13
 ---
 
 # Teknologi og nøkler
@@ -171,6 +171,8 @@ Ingen del av v1 krever betaling (NFR-01).
 ---
 
 ## 7. Demoen uten nøkler
+
+*Endret 2026-12-14:* faglærer kan lage egen nøkkel, så den ekte versjonen anbefales først, og demoen er ekstra og reserve. (gruppens svar 14.12 kl. 13:50 og 13:55)
 
 Demoen er hovedveien for faglærer og sensor (FR-411). Den bruker `data/db/demo.db` med 15 oppdiktede selskaper, en fast dag (fredag 09.10.2026) og ferdige KI-tekster. Den henter aldri og spør aldri om KI. Tre måter å starte den på:
 

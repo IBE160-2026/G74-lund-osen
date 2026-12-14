@@ -105,7 +105,9 @@ def test_tallene_i_readme_og_matrisen_stemmer():
     med_bilde = sum(1 for d in _storyene().values() if BILDE.search(d))
     uten = len(_storyene()) - med_bilde
     readme = [linje for linje in README.read_text(encoding="utf-8").splitlines() if "(docs/skjermene.md)" in linje]
-    assert any(f": {bilder} bilder av demoen" in linje for linje in readme), readme
+    # Story 9.35 (gruppens mal 14.12 kl. 02:00, `ec26817d`): «[skjermene](…) (N bilder)» i
+    # «Dokumentene». Plassholderen for 8.48 foran tallet godtas ikke.
+    assert any(f"[skjermene](docs/skjermene.md) ({bilder} bilder)" in linje for linje in readme), readme
     matrisen = [linje for linje in MATRISEN.read_text(encoding="utf-8").splitlines() if "(skjermene.md)" in linje]
     assert len(matrisen) == 1
     assert f"Den har {bilder} bilder" in matrisen[0] and f"de {med_bilde} storyene" in matrisen[0]

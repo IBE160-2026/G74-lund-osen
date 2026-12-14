@@ -2,12 +2,12 @@
 title: "Installasjonen"
 status: aktiv
 created: 2026-11-08
-updated: 2026-12-14T15:33
+updated: 2026-12-14T20:01
 ---
 
 # Installasjonen
 
-Vi anbefaler demoen for faglærer og sensor, fordi den ikke trenger nøkkel og viser hovedfunksjonene med faste eksempeldata, også KI-teksten.
+Vi anbefaler at du prøver den ekte versjonen først, med en egen gratis nøkkel fra EODHD. Demoen trenger ingen nøkkel og viser hovedfunksjonene med faste eksempeldata, også KI-teksten. Den er et ekstra valg, og veien videre hvis noe ikke virker.
 
 **Linux:** bruk [Docker](#med-docker-desktop) eller [uv](#uten-docker-med-uv), under.
 
@@ -18,7 +18,7 @@ Den ekte versjonen er for å prøve løsningen med kurser fra EODHD. Begge versj
 
 **Velg vei etter hva du har:**
 
-- [Enklest: dobbeltklikk](../README.md#enklest-dobbeltklikk-uten-docker) (anbefalt): last ned, pakk ut og dobbeltklikk. Du skriver ingen kommandoer.
+- [Den ekte versjonen](../README.md#enklest-dobbeltklikk-uten-docker) (anbefalt): last ned, pakk ut og dobbeltklikk. Du skriver ingen kommandoer.
 - [Med Docker Desktop](#med-docker-desktop): har du Docker Desktop, eller vil du kjøre appen i Docker.
 - [Uten Docker, med uv](#uten-docker-med-uv): kommandoene i et terminalvindu.
 
@@ -27,7 +27,7 @@ Den ekte versjonen er for å prøve løsningen med kurser fra EODHD. Begge versj
 <details>
 <summary>Du trenger</summary>
 
-**Du trenger** en Windows-maskin eller en Mac, lov til å installere programmer, nett og noen GB ledig plass, men verken git eller Docker, og demoen trenger ingen konto. Første gang tar det en stund. Dobbeltklikket og «Uten Docker, med uv» trenger bare [uv](https://docs.astral.sh/uv/), som henter Python 3.13 eller nyere hvis maskinen ikke har den. Dobbeltklikket spør før det installerer uv. Med Docker trenger du Docker Desktop, og på Linux Docker Engine med Compose i stedet. Vi prøvde 10.10 med Docker Desktop 4.91.0 (motor 29.8.0, Compose v5.5.1) på Windows, og imaget bruker Python 3.13.15. Mac er ikke prøvd ennå med Docker Desktop. Dobbeltklikket kjøres i CI på macOS. Står du fast, se [«Står du fast?»](#står-du-fast) lenger ned.
+**Du trenger** en Windows-maskin eller en Mac, lov til å installere programmer, nett og noen GB ledig plass, men verken git eller Docker, og demoen trenger ingen konto. Første gang tar det en stund. Dobbeltklikket og «Uten Docker, med uv» trenger bare [uv](https://docs.astral.sh/uv/), som henter Python 3.13 eller nyere hvis maskinen ikke har den. Dobbeltklikket installerer uv uten å spørre. Med Docker trenger du Docker Desktop, og på Linux Docker Engine med Compose i stedet. Vi prøvde 10.10 med Docker Desktop 4.91.0 (motor 29.8.0, Compose v5.5.1) på Windows, og imaget bruker Python 3.13.15. Appen er ikke prøvd på en ekte Mac, verken med Docker Desktop eller med dobbeltklikket. Dobbeltklikket kjøres i CI på macOS. Står du fast, se [«Står du fast?»](#står-du-fast) lenger ned.
 
 </details>
 
@@ -55,12 +55,12 @@ Den ekte versjonen er for å prøve løsningen med kurser fra EODHD. Begge versj
 
 **Slik limer du inn en kommando.** Kopier kommandoen med ikonet til høyre i den grå boksen. Ikonet, som stegene kaller knappen, synes først når musa er over boksen. Du kan også markere den og trykke Ctrl+C eller Cmd+C, eller skrive den inn. Lim den inn i PowerShell-vinduet fra steg 4 (Terminal på Mac) med Ctrl+V eller Cmd+V, og trykk Enter.
 
-**Velg versjon.** Klikk på pila for den versjonen du vil prøve. [Tabellen «Demoen og den ekte versjonen»](../README.md#demoen-og-den-ekte-versjonen) øverst i README-en viser forskjellen.
+**Velg versjon.** Klikk på pila for den versjonen du vil prøve. [Tabellen «Forskjellen på den ekte versjonen og demoen»](../README.md#forskjellen-på-den-ekte-versjonen-og-demoen) i README-en viser forskjellen.
 
 </details>
 
 <details>
-<summary><a name="demoen"></a>Demoen: anbefalt for faglærer og sensor, uten nøkkel</summary>
+<summary><a name="demoen"></a>Demoen: uten nøkkel</summary>
 
 5. **Start demoen.** Kopier kommandoen med knappen til høyre i boksen, lim den inn i PowerShell-vinduet fra steg 4 (Ctrl+V eller Cmd+V) og trykk Enter. Første gang tar det noen minutter. Demoen er klar når det står `Serving on http://0.0.0.0:8000`. Den linja betyr bare at demoen kjører. Den adressen skal du ikke åpne.
 
@@ -82,7 +82,7 @@ Vil du også prøve den ekte versjonen, går du videre til steg 5 i [den ekte ve
 <details>
 <summary><a name="den-ekte-versjonen"></a>Den ekte versjonen: kurser fra EODHD, med egen nøkkel</summary>
 
-Appen er gratis. Gratiskontoen hos EODHD gir 20 kall i døgnet og kurser ett år tilbake, og en henting bruker 16: ett per aksje og ett for hovedindeksen. Et betalt abonnement gir fra 100 000 kall i døgnet ([prisene hos EODHD](https://eodhd.com/pricing), lest 22.10.2026), men appen bruker ikke flere enn 16 per henting, og de 4 som er igjen, går til nye forsøk samme kveld. Første gang bruker hentingen 1 kall til, for lista over aksjene på Oslo Børs. Følger appen 18 aksjer, bruker en henting 19, og 1 er igjen, unntatt første gang, da lista tar det. Gratiskontoen holder.
+Appen er gratis. Gratiskontoen hos EODHD gir 20 kall i døgnet og kurser ett år tilbake, og en henting bruker 16: ett per aksje og ett for hovedindeksen. Et betalt abonnement gir fra 100 000 kall i døgnet ([prisene hos EODHD](https://eodhd.com/pricing), lest 22.10.2026), men appen bruker ikke flere kall av den grunn. Med 15 aksjer brukes 16 av 20 kall, og 4 er til overs. Første gang bruker hentingen 1 kall til, for lista over aksjene på Oslo Børs. Følger appen 18 aksjer, brukes 19, og 1 er til overs, unntatt første gang, da lista tar det. Kallene som er til overs, går til nye forsøk samme kveld og til å måle omsetningen for andre aksjer ([hentingen hver kveld](#hentingen-hver-kveld)). Gratiskontoen holder.
 
 5. **Hent en nøkkel.** Lag en gratis bruker hos [EODHD](https://eodhd.com/register), og kopier API-nøkkelen din. Har du en konto hos EODHD fra før, logger du inn og kopierer «API token» under «Dashboard». Det er klart når du har nøkkelen.
 6. **Legg inn nøkkelen, bare første gang.** Kopier kommandoene med knappen til høyre i boksen, lim dem inn i PowerShell-vinduet fra steg 4 én om gangen (Ctrl+V eller Cmd+V) og trykk Enter. Den første lager fila [`.env`](#mer-for-den-som-vil), og den neste åpner den (Windows eller Mac). Lim inn nøkkelen etter `EODHD_API_KEY=`, lagre og lukk. Det er klart når nøkkelen står etter `EODHD_API_KEY=`.
@@ -201,9 +201,9 @@ Når vinduet er åpent:
 
 **Den ekte versjonen** starter bare i en kopi fra «Download ZIP», ikke i en klon av repoet med `.git`. Last ned ZIP-fila fra GitHub (Code → Download ZIP), pakk den ut og dobbeltklikk «Start den ekte versjonen» der. I en klon stopper vinduet før noe installeres eller hentes, så et dobbeltklikk der aldri henter med nøkkelen som ligger i den. Bruk din egen nøkkel. Demoen starter i begge. Vernet gjelder bare dobbeltklikket: kommandoene under «Uten Docker, med uv» og Docker henter også i en klon.
 
-Den ekte versjonen spør etter nøkkelen fra EODHD første gang. Vinduet viser en boks med tre steg, og nettleseren åpner https://eodhd.com/cp/dashboard, som sender til innlogging hos EODHD. Har du ingen konto, lager du en gratis der. Har du en konto hos EODHD fra før, logger du inn. Nøkkelen står som «API token» under «Dashboard», med kopiknappen til høyre. Kom tilbake til vinduet, lim den inn med Ctrl+V eller et høyreklikk på Windows, og med et høyreklikk eller Cmd+V på Mac, og trykk Enter. På Windows vises den som stjerner, og på Mac også. Før den lagres, sjekker vinduet nøkkelen hos EODHD med `/api/user`, som ikke bruker av kvoten. Avviser EODHD den, står «EODHD godtok ikke nøkkelen. Lim den inn på nytt.», og vinduet spør igjen uten å lagre. Kan den ikke sjekkes, for eksempel uten nett, lagres den likevel, og vinduet sier det med én linje. Så sier vinduet hvor lang tid første gang tar. Den lagres bare i `.env` i mappa. Var den feil, sletter du det som står etter `EODHD_API_KEY=` i `.env`, så spør vinduet på nytt. Så hentes kursene, og første gang lista over aksjene på Oslo Børs, før appen starter. Er alt hentet, brukes ingen kall.
+Den ekte versjonen spør etter nøkkelen fra EODHD første gang. Vinduet viser en boks med tre steg og «Nettleseren åpner eodhd.com om 15 sekunder.» Etter 15 sekunder åpner nettleseren https://eodhd.com/cp/dashboard, som sender til innlogging hos EODHD. Har du ingen konto, lager du en gratis der. Har du en konto hos EODHD fra før, logger du inn. Nøkkelen står som «API token» under «Dashboard», med kopiknappen til høyre. Kom tilbake til vinduet, lim den inn med Ctrl+V eller et høyreklikk på Windows, og med et høyreklikk eller Cmd+V på Mac, og trykk Enter. På Windows vises den som stjerner, og på Mac også. Før den lagres, sjekker vinduet nøkkelen hos EODHD med `/api/user`, som ikke bruker av kvoten. Avviser EODHD den, står «EODHD godtok ikke nøkkelen. Lim den inn på nytt.», og vinduet spør igjen uten å lagre. Kan den ikke sjekkes, for eksempel uten nett, lagres den likevel, og vinduet sier det med én linje. Så sier vinduet hvor lang tid første gang tar. Den lagres bare i `.env` i mappa. Var den feil, sletter du det som står etter `EODHD_API_KEY=` i `.env`, så spør vinduet på nytt. Så hentes kursene, og første gang lista over aksjene på Oslo Børs, før appen starter. Er alt hentet, brukes ingen kall.
 
-Skriptene står i [`start/`](../start/) og kjører de samme kommandoene som under «Uten Docker, med uv»: `uv sync`, så `uv run python src/demo.py` for demoen eller `uv run python src/fetch_prices.py` for den ekte versjonen. Webserveren startes med `uv run waitress-serve --listen=127.0.0.1:8000 --threads=8 app:app`, bare på 127.0.0.1 og uten debug, med 8 tråder, med `PYTHONPATH=src`, og `OSE_DEMO=1` i demoen. Den bruker port 8000, som Docker. Kjører OSE Signal allerede fra denne mappa, med webserveren fra `.venv` i mappa, sier skriptet fra og stopper den rett før webserveren starter, så den kjører videre hvis skriptet stopper før det, for eksempel fordi `uv sync` feiler. Feiler hentingen, starter appen likevel, og da stoppes den. Porten sjekkes igjen rett før webserveren, og et annet program som har tatt den i mellomtiden, stoppes ikke. Det gjelder også en webserver du har startet selv med kommandoen over. Et annet program på porten, også OSE Signal fra en annen mappe og demoen eller appen i Docker, stoppes aldri. Da sier vinduet hvilket program det er, og du stopper det selv, Docker med `docker compose --profile demo down`.
+Skriptene står i [`start/`](../start/) og kjører de samme kommandoene som under «Uten Docker, med uv»: `uv sync`, så `uv run python src/demo.py` for demoen eller `uv run python src/fetch_prices.py` for den ekte versjonen. Når nøkkelen er limt inn, kjører begge skriptene `uv run python src/sjekk_noekkel.py` før nøkkelen lagres, og nøkkelen står bare i miljøet til den ene prosessen. I den ekte versjonen kjører `start.ps1` også `uv run python src/ki_last.py` etter KI-installasjonen og før `uv run python src/fetch_prices.py`. Webserveren startes med `uv run waitress-serve --listen=127.0.0.1:8000 --threads=8 app:app`, bare på 127.0.0.1 og uten debug, med 8 tråder, med `PYTHONPATH=src`, og `OSE_DEMO=1` i demoen. Den bruker port 8000, som Docker. Kjører OSE Signal allerede fra denne mappa, med webserveren fra `.venv` i mappa, sier skriptet fra og stopper den rett før webserveren starter, så den kjører videre hvis skriptet stopper før det, for eksempel fordi `uv sync` feiler. Feiler hentingen, starter appen likevel, og da stoppes den. Porten sjekkes igjen rett før webserveren, og et annet program som har tatt den i mellomtiden, stoppes ikke. Det gjelder også en webserver du har startet selv med kommandoen over. Et annet program på porten, også OSE Signal fra en annen mappe og demoen eller appen i Docker, stoppes aldri. Da sier vinduet hvilket program det er, og du stopper det selv, Docker med `docker compose --profile demo down`.
 
 </details>
 
@@ -307,7 +307,7 @@ Volumene står når du bytter, også basen med vurderingene.
 <details>
 <summary>Den lokale modellen for KI-teksten (valgfri)</summary>
 
-Den lokale modellen er valgfri og trengs verken for demoen eller for å vurdere appen, fordi demoen har ferdig KI-tekst og bare trenger Docker. Hentingen kan lage en KI-tekst for hver aksje, med en modell som kjører på maskinen: Gemma i Ollama, i Docker, med grafikkortet. Med adressen som står som standard, sendes ingenting ut. KI-teksten står på i `.env.example` (`lokal`). Svarer ikke Ollama, lages ingen KI-tekst, hentingen sier hvorfor i én linje, og kursene hentes som før. Sidene sier da for siste børsdag at teksten lages når kursene hentes, på en maskin med en språkmodell, med en lenke hit.
+Den lokale modellen er valgfri. Appen virker uten KI-tekst, og demoen trenger den ikke, fordi den har ferdige KI-tekster. Hentingen kan lage en KI-tekst for hver aksje, med en modell som kjører på maskinen: Gemma i Ollama, i Docker, med grafikkortet. Med adressen som står som standard, sendes ingenting ut. KI-teksten står på i `.env.example` (`lokal`). Svarer ikke Ollama, lages ingen KI-tekst, hentingen sier hvorfor i én linje, og kursene hentes som før. Sidene sier da for siste børsdag at teksten lages når kursene hentes, på en maskin med en språkmodell, med en lenke hit.
 
 Det trengs et grafikkort fra NVIDIA med driver, og at Docker Desktop kan bruke det. Uten det starter ikke Ollama i Docker. Uten Docker kjører Gemma også uten grafikkort, se under.
 

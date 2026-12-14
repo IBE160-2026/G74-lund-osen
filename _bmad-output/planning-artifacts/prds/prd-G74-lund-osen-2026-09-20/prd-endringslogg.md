@@ -2,7 +2,7 @@
 title: "Endringslogg for PRD-en"
 status: aktiv
 created: 2026-11-12
-updated: 2026-12-14T12:40
+updated: 2026-12-14T14:13
 ---
 
 # Endringslogg for PRD-en
@@ -2006,3 +2006,13 @@ Linjene fra 8.26 (FR-108) og 3.7 (§4.6, FR-608) kom inn med main 13.11 og står
 *Endret 2026-12-14 (FR-109, story 8.48, gjennomgangen 14.12, M2):* mens omvisningen er åpen, når et trykk på siden ikke siden, men siden kan rulles. Det var et lag over siden som tok imot trykkene, og det tok også rulling og musa. Kravet om at man ikke kan trykke på siden bak, er uendret.
 
 *Endret 2026-12-14 (FR-109, story 8.48, gruppens svar 14.12 kl. 10:50, spørsmål 10):* gangene omvisningen starter av seg selv, telles hver for seg i demoen og i den ekte versjonen, som i 8.44. Det som ble husket før 8.48, leses ikke, så en som har sett omvisningen før, kan få del 1 opptil tre ganger. Kravet er ellers uendret.
+
+*Status 2026-12-14 (SM-1, brukertest 3, gruppens svar 14.12 kl. 13:05):* SM-1 er nådd 13.12, med forbeholdet «så vidt»: én person utenfor gruppen forklarte hvorfor en aksje skiller seg ut, under 5 minutter, uten hjelp, i demoen. Den nøyaktige tiden er ikke notert. Kilden er `docs/brukertest.md`, «Resultatet 13.12 (brukertest 3)». Brukertest 1 (10.11) og 2 (05.12) nådde ikke målet (§8, punkt 28).
+
+*Lukket 2026-12-14 (§8, punkt 27, gruppens svar 14.12 kl. 13:35):* gruppen besvarte begge refleksjonsspørsmålene fra tilbakemeldingen 12.11, også spørsmål 2 om en misvisende KI-tekst med riktige tall. Punktet er lukket.
+
+*Status 2026-12-14 (§8, punkt 28, gruppens svar 14.12 kl. 13:35):* terskelen ble avgjort 06.12 og punktet lukket 10.12. Brukertest 3 ble tatt 13.12 i demoen: forklaringen kom under 5 minutter, «så vidt», så SM-1 er nådd (`docs/brukertest.md`).
+
+*Avgjort 2026-12-14 (FR-606, gruppens svar 14.12 kl. 13:37):* relevansskalaen flyttes ikke til vedlegg A. Den står i §4.6 som plan A, senere, og er ikke bygget i v1.
+
+*Endret 2026-12-14:* faglærer kan lage egen nøkkel, så den ekte versjonen anbefales først, og demoen er ekstra og reserve. (FR-411, gruppens svar 14.12 kl. 13:50 og 13:55; teksten under FR-411 i `prd.md` er endret der den står.)

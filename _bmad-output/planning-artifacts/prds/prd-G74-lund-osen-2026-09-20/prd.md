@@ -2,7 +2,7 @@
 title: "PRD — OSE Signal"
 status: aktiv
 created: 2026-09-20
-updated: 2026-12-14T12:40
+updated: 2026-12-14T14:13
 ---
 
 # PRD — OSE Signal
@@ -1277,9 +1277,11 @@ intervall som aksjene. En henting koster da antallet aksjer pluss én (NFR-01).
 
 #### FR-411 — Demoversjonen har oppdiktede tall i en egen base
 
-Appen kan vises fram uten EODHD-nøkkel og uten data fra EODHD. Demoen er
-hovedveien for faglærer og sensor, fordi sensuren ikke skal avhenge av at noen
-oppretter konto hos en ekstern tjeneste (`docs/innlevering.md`). En egen
+Appen kan vises fram uten EODHD-nøkkel og uten data fra EODHD. Den ekte
+versjonen anbefales først, fordi faglærer kan lage egen gratis nøkkel. Demoen
+er et ekstra valg og veien videre hvis noe ikke virker, så sensuren ikke
+avhenger av at noen oppretter konto hos en ekstern tjeneste
+(`docs/innlevering.md`). En egen
 kommando lager demobasen.
 
 - Kommandoen gjør null API-kall, leser ingen nøkkel og virker uten nett.
@@ -1678,6 +1680,8 @@ ikke i v1. Del 2 av relevanseksperimentet kjøres ikke, fordi nyhetene ikke kan
 brukes i en app som kan bli tilgjengelig for andre. Hvordan skalaen ville blitt
 brukt på meldinger, står i FR-606A i vedlegg A.
 
+Plan A, senere, ikke bygget i v1; står her, ikke i vedlegg A (gruppens svar 14.12).
+
 *Konsekvenser:*
 - Ingen side i v1 viser en relevansverdi.
 
@@ -2061,8 +2065,8 @@ lukkede, står ordrett i endringsloggen.
 | 13 | **Datoer for demonstrasjon og prosjektinnlevering.** Prosjektinnleveringen er tirsdag 15. desember 2026 (faglærer, muntlig). Klokkeslettet og datoen for demonstrasjonen er ikke oppgitt ennå (`docs/innlevering.md`). SM-1, SM-5, SM-6, SM-8 og SM-9 er bundet til dem. Faglærers beskjed 09.12 (`docs/innlevering.md`): det lages en tag av hvert repo 15.12, og gruppen trenger ikke gjøre noe; refleksjonsrapporten leveres som markdown (.md) på WISEflow 15.12. Beskjeden nevner ingen demonstrasjon og oppgir ikke noe klokkeslett | Gruppen | Lukket 10.12 med faglærers beskjed 09.12 |
 | 21 | **Hva er emnesidens tredje del?** Emnesiden sier «tre deler», men lister to (`docs/innlevering.md`, «Eksamen»). Faglærers beskjed 09.12 lister under «Karakterprosenter» «Kodebase: 70% av karakteren», «Refleksjonsrapport: 30% av karakteren» og «Gruppeinnlevering», uten prosent | Gruppen | Lukket 10.12 med faglærers beskjed 09.12 |
 | 22 | **Kodegjennomgang.** Én samlet kodegjennomgang av v1-koden med BMAD. Gjennomgangene per PR står i `docs/kvalitetssikring.md` §5 | Gruppen | Lukket: gjennomgangen ble gjort 24.11, i [`kodegjennomgang-v1.md`](../../../implementation-artifacts/kodegjennomgang-v1.md) |
-| 27 | **En misvisende KI-tekst med riktige tall** (FR-603). Kontrollen fanger feil tall, retning og styrke, ord fra rådlista og gjetningslista, og ord om målingen som strider mot fortegnet, og for teksten om én aksje hver setning utenfor formene, men ikke en misvisende tekst der hver setning er en form med riktige tall. Hvordan det kunne oppdages og skrives som en testbar konsekvens, er refleksjonsspørsmål 2 i tilbakemeldingen 12.11 | Gruppen | Til refleksjonsrapporten |
-| 28 | **Terskelen «under 5 minutter» i SM-1.** Brukertesten 10.11 brukte over 5 minutter, så SM-1 er ikke nådd (`docs/brukertest.md`). Om terskelen står, eller appen endres, avgjøres etter brukertest 2. Brukertest 2 ble tatt 05.12: forklaringen kom etter 8 minutter, så SM-1 er ikke nådd (`docs/brukertest.md`). Gruppen avgjorde 06.12 kl. 22:36 at terskelen står på 5 minutter (`docs/ai-prompts/2026-12-06.md`). | Gruppen | Lukket 10.12 |
+| 27 | **En misvisende KI-tekst med riktige tall** (FR-603). Kontrollen fanger feil tall, retning og styrke, ord fra rådlista og gjetningslista, og ord om målingen som strider mot fortegnet, og for teksten om én aksje hver setning utenfor formene, men ikke en misvisende tekst der hver setning er en form med riktige tall. Hvordan det kunne oppdages og skrives som en testbar konsekvens, er refleksjonsspørsmål 2 i tilbakemeldingen 12.11. Gruppen besvarte begge refleksjonsspørsmålene 14.12 | Gruppen | Lukket 14.12 |
+| 28 | **Terskelen «under 5 minutter» i SM-1.** Brukertesten 10.11 brukte over 5 minutter, så SM-1 er ikke nådd (`docs/brukertest.md`). Om terskelen står, eller appen endres, avgjøres etter brukertest 2. Brukertest 2 ble tatt 05.12: forklaringen kom etter 8 minutter, så SM-1 er ikke nådd (`docs/brukertest.md`). Gruppen avgjorde 06.12 kl. 22:36 at terskelen står på 5 minutter (`docs/ai-prompts/2026-12-06.md`). Brukertest 3 ble tatt 13.12 i demoen: forklaringen kom under 5 minutter, «så vidt», så SM-1 er nådd (`docs/brukertest.md`). | Gruppen | Lukket 10.12; SM-1 nådd 13.12 |
 
 ### Utenfor v1
 

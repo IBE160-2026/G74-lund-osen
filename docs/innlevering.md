@@ -2,7 +2,7 @@
 title: "Leveranseliste — IBE160, gruppe G74"
 status: aktiv
 created: 2026-09-22
-updated: 2026-12-13T14:18
+updated: 2026-12-14T14:13
 ---
 
 # Leveranseliste — IBE160, gruppe G74
@@ -501,6 +501,8 @@ fortsetter hver børsdag. Ført i `prd.md` under FR-411, i `epics.md` og i spine
 Docker (3.5a) er den anbefalte hovedveien i «Kom i gang», Docker den andre og uv
 i terminalen den tredje. Dockerfilen og `compose.yaml` leveres som før.
 Bygges i 3.5f.
+
+*Endret 2026-12-14:* faglærer kan lage egen nøkkel, så den ekte versjonen anbefales først, og demoen er ekstra og reserve. (gruppens svar 14.12 kl. 13:50 og 13:55)
 
 ### Faglærer i Canvas, 2026-11-19
 
