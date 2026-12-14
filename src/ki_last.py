@@ -149,6 +149,14 @@ def kjoer(
         if linja_skrevet:
             skriv("ikke ferdig\n" + _etter("kommandoen ble avbrutt"))
         return UVENTET
+    except AssertionError:
+        raise
+    except Exception as feil:  # L5: ogsaa foer linja, uten spor (NFR-04).
+        if linja_skrevet:
+            skriv("ikke ferdig\n" + _etter(f"en uventet feil ({type(feil).__name__})"))
+        else:
+            skriv(f"Språkmodellen ble ikke startet: en uventet feil ({type(feil).__name__}). Appen starter likevel.\n")
+        return UVENTET
     if kode == KLAR:
         skriv("ferdig\n")
     else:
