@@ -200,7 +200,9 @@ nummeret, må endres. `VALGSTEGET` er nummer 0.
   30 i demoen, og uten 20 i den ekte.
 - **AK2** `REKKEFOELGE = GAMMEL_REKKEFOELGE` gir 1–30 som før, uten valgsteg,
   uten `del`, med steg 27 på Min liste og telleren «Steg n av N». Linja
-  `REKKEFOELGE = …` står én gang i fila.
+  `REKKEFOELGE = …` står én gang i fila. Linja setter bare rekkefølgen
+  tilbake: tekstene, titlene, knappene og trykkene som stoppes, er de nye fra
+  8.48, og steg 2 har ingen grå setning om neste steg (gjennomgangen, L5).
 - **AK3** Telleren er «Del 1: n av 13» i del 1 og «Del 2: n av 17» (demoen) og
   «Del 2: n av 16» (den ekte) i del 2, og valgsteget har ingen teller.
 - **AK4** Valgsteget har tittelen, avsnittet, det grå og de tre knappene
