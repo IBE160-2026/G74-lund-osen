@@ -5839,7 +5839,8 @@ class TestHovedveien:
         assert "`Start den ekte versjonen.cmd`" in steg[3] and "`Start den ekte versjonen.command`" in steg[3]
         assert "«Mer informasjon» og så «Kjør likevel»" in steg[3]
         assert "[dashbordet](https://eodhd.com/cp/dashboard)" in steg[4] and "«API token»" in steg[4]
-        assert "«Trykk her for å åpne OSE Signal»" in steg[5]
+        # Gruppens svar 14.12 kl. 23:26: lenken, eller adressen (start/snarvei.ps1 linje 98–100).
+        assert "en lenke i installasjonsvinduet, eller adressen ose-signal.localhost:8000" in steg[5]
         assert "Lukk installasjonsvinduet for å stoppe appen." in steg[6]
         # Det som er flyttet, står ikke igjen noe sted i README-en.
         for flyttet in (

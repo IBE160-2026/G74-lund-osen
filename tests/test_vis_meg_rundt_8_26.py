@@ -1626,7 +1626,10 @@ class TestTilFaglaererEtterSvaret:
         assert not [linje for linje in linjene if "Hovedflyten" in linje], linjene
         assert (
             "Når installasjonen er ferdig, åpnes OSE Signal automatisk i nettleseren, og omvisningen starter. "
-            "Åpnes den ikke, står en lenke i installasjonsvinduet: «Trykk her for å åpne OSE Signal»."
+            # Gruppens svar 14.12 kl. 23:26: lenken, eller adressen når terminalen ikke viser lenker
+            # (start/snarvei.ps1 linje 98–100).
+            "Åpnes den ikke, står en lenke i installasjonsvinduet, eller adressen ose-signal.localhost:8000 "
+            "som du skriver i nettleseren."
         ) in linjene
         assert (
             "**4.** OSE Signal åpnes i nettleseren, og omvisningen starter. Lukk vinduet for å stoppe demoen."

@@ -82,7 +82,7 @@ Når installasjonen ber om en API-nøkkel, skriver vinduet først de tre stegene
 
 Appen henter aksjekursene og lista over Oslo Børs. På Windows installeres også språkmodellen Gemma, og det opprettes en snarvei på skrivebordet. La installasjonsvinduet stå åpent mens dette pågår.
 
-Når installasjonen er ferdig, åpnes OSE Signal automatisk i nettleseren, og omvisningen starter. Åpnes den ikke, står en lenke i installasjonsvinduet: «Trykk her for å åpne OSE Signal».
+Når installasjonen er ferdig, åpnes OSE Signal automatisk i nettleseren, og omvisningen starter. Åpnes den ikke, står en lenke i installasjonsvinduet, eller adressen ose-signal.localhost:8000 som du skriver i nettleseren.
 
 **6. Avslutt og start appen på nytt**
 
