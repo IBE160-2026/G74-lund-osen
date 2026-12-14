@@ -219,7 +219,8 @@ const OMVISNING = {
   VIST: "ose-omvisning-vist", // localStorage: gangene den har åpnet seg selv, eller DEL1
   // Story 8.48 (instruksjonen 13.12 kl. 23:47, steg 3): den åpner seg selv på
   // del 1 de tre første gangene appen åpnes, og ikke etter at del 1 er gått
-  // gjennom («Utforsk selv» eller «Fortsett til del 2»). «ja» er fra før
+  // gjennom («Utforsk selv» eller «Fortsett til del 2»). «Lukk» midt i del 1
+  // stopper bare den gangen (gruppens svar 14.12 kl. 01:08). «ja» er fra før
   // 8.48, da den åpnet seg selv én gang, og står for at den har gjort det.
   GANGER: 3,
   DEL1: "del1",
@@ -1121,8 +1122,9 @@ if (typeof module === "object" && module.exports) {
   function forDelen() {
     return O.hoppForDelen(steg, les("sessionStorage", O.DELEN));
   }
-  // Del 1 er gått gjennom: «Utforsk selv», «Fortsett til del 2», eller
-  // «Neste» fra del 1 til del 2 i hele omvisningen.
+  // Del 1 er gått gjennom: «Utforsk selv» eller «Fortsett til del 2»
+  // (gruppens svar 14.12 kl. 01:08). «Lukk» og Esc stopper bare denne gangen,
+  // og hele omvisningen, som ikke har valgsteget, stopper ikke selvåpningen.
   function del1Ferdig() {
     skriv("localStorage", O.VIST, O.DEL1);
   }
@@ -1132,8 +1134,6 @@ if (typeof module === "object" && module.exports) {
     const j = O.nesteSteg(steg, i, retning, SIDE, her(), sjekk, h);
     if (j < 0) return avslutt();
     const s = steg[j];
-    const fra = steg[naa];
-    if (retning === 1 && fra && fra.del === 1 && s.del === 2) del1Ferdig();
     if (!O.her(s, SIDE, her())) {
       const adresse = O.adresse(s, aksjen());
       if (!adresse) return gaaTil(j + retning, retning);
