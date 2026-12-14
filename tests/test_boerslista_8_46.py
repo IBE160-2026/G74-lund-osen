@@ -493,8 +493,17 @@ def sidene(tmp_path, monkeypatch):
     app_modul.app.config["TESTING"] = True
     klient = app_modul.app.test_client()
 
+    # Gjennomgangen av 8.46, T3 (TH2): Alba Hav ASA kommer før B i A–Å og har
+    # «b» inne i navnet og tickeren, så treffene fra starten først gir en
+    # annen rekkefølge enn A–Å, «omsatt» og «bransje» alene.
     def fyll(
-        koder=(("VIKF", "Vikvåg Forbruk ASA"), ("BWLPG", "BW LPG Ltd"), ("BAKKA", "Bakkafrost"), ("NYB", "Ny B ASA")),
+        koder=(
+            ("VIKF", "Vikvåg Forbruk ASA"),
+            ("BWLPG", "BW LPG Ltd"),
+            ("BAKKA", "Bakkafrost"),
+            ("NYB", "Ny B ASA"),
+            ("ALBA", "Alba Hav ASA"),
+        ),
     ):
         for kode, _ in koder:
             monkeypatch.setitem(ferdige_lister.BRANSJE, kode, "Kraft")
@@ -541,7 +550,7 @@ class TestSidene:
         sidene.fyll()
         side = sidene.side()
         assert IKKE_HENTET not in side
-        assert '<span id="antall-alle">4</span> aksjer på Oslo Børs kan følges.' in side
+        assert '<span id="antall-alle">5</span> aksjer på Oslo Børs kan følges.' in side
 
     def test_steg_3_naar_lista_er_tom(self, sidene):
         """AK6: ville feilet hvis steg 3 med tomme ferdige lister ikke sa at
@@ -628,7 +637,8 @@ class TestSoeket:
 
     def test_siden_uten_skript(self, sidene):
         """AK7: ville feilet hvis siden uten skript viste treffene i
-        sorteringen alene."""
+        sorteringen alene. Gjennomgangen av 8.46, T3: i A–Å alene kommer
+        ALBA først."""
         sidene.fyll()
         side = sidene.side("/folg?q=b&sorter=navn")
         lista = side.split('<tbody id="foelgbare">', 1)[1].split("</tbody>", 1)[0]
@@ -639,12 +649,14 @@ class TestSoeket:
             for kode, resten in re.findall(r'<tr class="foelgbar" data-kode="([^"]+)"([^>]*)>', lista)
             if " hidden" not in resten
         ]
-        assert synlige == ["BAKKA", "BWLPG", "NYB", "VIKF"]
+        assert synlige == ["BAKKA", "BWLPG", "ALBA", "NYB", "VIKF"]
 
     @pytest.mark.skipif(__import__("shutil").which("node") is None, reason="trenger node")
     def test_skriptet_gir_samme_rekkefoelge(self, sidene):
         """AK7: ville feilet hvis hjelp.js mens man skriver ga en annen
-        rekkefølge enn serveren."""
+        rekkefølge enn serveren, eller FOLGLISTA.foran ikke satte treffene
+        fra starten først. Gjennomgangen av 8.46, T3: serveren gir BAKKA og
+        BWLPG først i alle tre sorteringene, og ALBA først uten foran."""
         import html
         import re
         import shutil
@@ -673,6 +685,7 @@ class TestSoeket:
             kode = f"const o = require({json.dumps(str(skriptet))}); console.log(JSON.stringify({uttrykk}));"
             svar = subprocess.run([shutil.which("node"), "-e", kode], capture_output=True, text=True, timeout=60)
             assert svar.returncode == 0, svar.stderr
+            assert server[:2] == ["BAKKA", "BWLPG"] and len(server) == 5, (sortering, server)
             assert json.loads(svar.stdout) == server, sortering
 
     def test_skriptet_bruker_ordenen_mens_man_skriver(self):
