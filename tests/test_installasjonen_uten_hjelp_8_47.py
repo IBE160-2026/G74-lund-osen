@@ -52,6 +52,9 @@ WINDOWS = pytest.mark.skipif(
 
 # Gruppens tekster 14.12 kl. 00:12, ordrett.
 LENKEN = "Trykk her for å åpne OSE Signal"
+# Gruppens svar 14.12 kl. 01:22, ordrett: det gamle konsollvinduet, der lenken
+# ikke kan trykkes på. Den eneste linja i vinduet med adressen.
+GAMLE_VINDUET = "OSE Signal åpnes i nettleseren. Åpnet den seg ikke, skriv ose-signal.localhost:8000 i adresselinja."
 TILLATELSEN = "Windows kan spørre om tillatelse. Trykk Ja for å fortsette."
 # Gruppens setning 14.12 kl. 00:28, ordrett.
 MAC_SETNINGEN = (
@@ -276,12 +279,19 @@ class TestAdressen:
         Windows viste 127.0.0.1, localhost eller porten, for eksempel «Appen
         kjører på http://127.0.0.1:8000.» eller «Den andre versjonen av OSE
         Signal kjører allerede på http://ose-signal.localhost:8000». Bare
-        lenken har adressen, inne i OSC 8, der den ikke vises."""
+        lenken har adressen, inne i OSC 8, der den ikke vises. Svaret
+        kl. 01:22 gir ett navngitt unntak: linja GAMLE_VINDUET i snarvei.ps1,
+        for det gamle konsollvinduet. Testen er ellers like streng."""
+        unntak = 0
         for linje in _meldingene(sti):
+            if sti == SNARVEI and linje == f"Write-Host '{GAMLE_VINDUET}'":
+                unntak += 1
+                continue
             synlig = linje.replace("$e]8;;$Adresse$e\\", "")
             assert "127.0.0.1" not in synlig and "localhost" not in synlig, linje
             assert not re.search(r"(?<![\d.])8000\b|11434", synlig), linje
             assert not re.search(r"\$(Adresse|Lokal|KiUrl|KiStandardUrl|Url)\b", synlig), linje
+        assert unntak == (1 if sti == SNARVEI else 0)
 
     def test_webserveren_faar_bare_vise_advarsler_og_feil(self):
         """Svaret 14.12 kl. 01:08 (spørsmål 10). Ville feilet hvis start.ps1
@@ -359,13 +369,14 @@ class TestLenken:
         assert tekst.count(linja) == 1, linja
         assert tekst.index('aapne "$ADRESSE"') < tekst.index(linja) < tekst.index('wait "$server"')
 
-    def test_snarvei_ps1_har_lenken_og_teksten_for_det_gamle_vinduet(self):
-        """Spørsmål 6 og svaret 14.12 kl. 01:08. Ville feilet hvis lenken ikke
-        var en OSC 8-lenke, bare i Windows Terminal, eller det gamle vinduet
-        fikk noe annet enn teksten, som adressen."""
+    def test_snarvei_ps1_har_lenken_og_linja_for_det_gamle_vinduet(self):
+        """Spørsmål 6 og svarene 14.12 kl. 01:08 og 01:22. Ville feilet hvis
+        lenken ikke var en OSC 8-lenke, bare i Windows Terminal, eller det
+        gamle vinduet fikk noe annet enn gruppens linje."""
         tekst = SNARVEI.read_text(encoding="utf-8-sig")
         assert 'Write-Host "$e]8;;$Adresse$e\\Trykk her for å åpne OSE Signal$e]8;;$e\\"' in tekst
-        assert "Write-Host 'Trykk her for å åpne OSE Signal'" in tekst
+        assert f"Write-Host '{GAMLE_VINDUET}'" in tekst
+        assert sum(LENKEN in l for l in _kode(SNARVEI)) == 1
         assert "Åpnet ikke nettleseren seg" not in tekst and "adressefeltet" not in tekst
         assert "if (-not $env:WT_SESSION) { return $false }" in tekst
 
@@ -414,16 +425,19 @@ class TestSnarveienOgLenken:
         assert tekst.count(lenken) == 1, repr(tekst) + ut.stderr
         assert tekst.index("FALSK NETTLESER ÅPNET") < tekst.index(lenken) < tekst.index("videre")
         assert tekst.count(LENKEN) == 1
+        # Svaret 14.12 kl. 01:22: det nye vinduet viser bare den klikkbare lenken.
+        assert GAMLE_VINDUET not in tekst and "adresselinja" not in tekst
 
-    def test_det_gamle_vinduet_faar_bare_teksten(self, tmp_path):
-        """Spørsmål 6 og svaret 14.12 kl. 01:08. Ville feilet hvis det gamle
-        konsollvinduet fikk escape-tegn den ikke kan vise, eller adressen
-        eller porten."""
+    def test_det_gamle_vinduet_faar_gruppens_linje(self, tmp_path):
+        """Spørsmål 6 og svarene 14.12 kl. 01:08 og 01:22. Ville feilet hvis
+        det gamle konsollvinduet fikk escape-tegn den ikke kan vise, en
+        lenketekst som ikke kan trykkes på, eller adressen i en annen linje
+        enn gruppens."""
         ut, _, _ = _snarvei(tmp_path)
         linjene = [l.strip() for l in ut.stdout.splitlines() if l.strip()]
-        assert linjene[-3:] == ["FALSK NETTLESER ÅPNET", LENKEN, "videre"], ut.stdout + ut.stderr
-        assert "\x1b" not in ut.stdout and "localhost" not in ut.stdout and "8000" not in ut.stdout
-        assert "127.0.0.1" not in ut.stdout
+        assert linjene[-3:] == ["FALSK NETTLESER ÅPNET", GAMLE_VINDUET, "videre"], ut.stdout + ut.stderr
+        assert "\x1b" not in ut.stdout and LENKEN not in ut.stdout and "127.0.0.1" not in ut.stdout
+        assert [l for l in linjene if "localhost" in l or "8000" in l] == [GAMLE_VINDUET]
 
     def test_kan_lenke_er_nei_uten_windows_terminal_og_uten_konsoll(self, tmp_path):
         """Ville feilet hvis lenken ble skrevet uten Windows Terminal, eller
@@ -435,7 +449,7 @@ class TestSnarveienOgLenken:
     def test_lenken_ogsaa_uten_nettleser(self, tmp_path):
         """Ville feilet hvis lenken manglet når nettleseren ikke åpnes (CI)."""
         ut, _, _ = _snarvei(tmp_path, OSE_START_UTEN_NETTLESER="1")
-        assert "FALSK NETTLESER" not in ut.stdout and LENKEN in ut.stdout
+        assert "FALSK NETTLESER" not in ut.stdout and GAMLE_VINDUET in ut.stdout
 
     def test_ingenting_naar_appen_har_stoppet(self, tmp_path):
         """Ville feilet hvis snarveien, nettleseren eller lenken kom når appen
@@ -445,6 +459,7 @@ class TestSnarveienOgLenken:
         assert ut.stdout.strip() == "videre" and not list(skrivebord.iterdir()), ut.stdout
         ut, _, _ = _snarvei(tmp_path / "to", kjoerer="{ $script:n++; $script:n -le 1 }")
         assert "FALSK NETTLESER" not in ut.stdout and LENKEN not in ut.stdout and "videre" in ut.stdout
+        assert GAMLE_VINDUET not in ut.stdout
 
     def test_en_feil_i_snarveien_aapner_nettleseren_likevel(self, tmp_path):
         """Ville feilet hvis en feil i snarveien stoppet appen eller
@@ -1016,6 +1031,8 @@ class TestDokumentene:
         assert "Neste start prøver igjen." in svaret and "ledig plass" in svaret and "På Mac" in svaret
         nettleseren = hjelp.split("### Nettleseren åpnes ikke.\n", 1)[1].split("\n### ", 1)[0]
         assert f"«{LENKEN}»" in nettleseren and "ose-signal.localhost:8000" in nettleseren
+        # Svaret 14.12 kl. 01:22: linja i det gamle konsollvinduet, ordrett.
+        assert f"«{GAMLE_VINDUET}»" in nettleseren
 
     def test_installasjonen_sier_zip_fila_plassen_og_lenken(self):
         """Ville feilet hvis installasjonen ikke sa hvor Ollama legges, hvor
@@ -1025,6 +1042,7 @@ class TestDokumentene:
         assert "`%LOCALAPPDATA%\\OSE Signal\\Ollama`" in tekst
         assert "15,3 GB" in tekst and "9,5 GB" in tekst and "neste start prøver igjen" in tekst
         assert "http://ose-signal.localhost:8000" in tekst and f"«{LENKEN}»" in tekst
+        assert f"«{GAMLE_VINDUET}»" in tekst
 
 
 def test_ci_kjoerer_testene_for_8_47_paa_windows():
