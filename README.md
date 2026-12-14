@@ -45,6 +45,7 @@ Demoen kan prøves uten konto eller API-nøkkel. Den bruker oppdiktede selskaper
 - Du trenger internettilgang.
 - Første installasjon tar ca. **[[MÅLES: målt tid, gruppen anslår 5–7]]** minutter.
 - På Windows trenger du 9,5 GB ledig lagringsplass, eller 15,3 GB dersom Ollama ikke allerede er installert.
+- Mac: vi har ikke hatt en Mac å prøve på. Startfilene er testet automatisk på macOS i CI, men ikke av oss på en ekte Mac. Virker de ikke, se [installasjonen](docs/installasjon.md) for Docker eller uv.
 
 **1. Last ned appen**
 
@@ -196,7 +197,7 @@ Versjon 1 er ferdig: 8 punkter ferdig og 8 ekstra ferdig. README-prøvene ble ta
 
 ### Senere, ikke i v1
 
-- **Mac:** Gemma og snarveien på skrivebordet er laget for Windows. På Mac virker appen uten KI-tekst, eller med en egen nøkkel til en KI-tjeneste.
+- **Mac:** ikke prøvd på en ekte Mac. Gemma og snarveien på skrivebordet er laget for Windows. På Mac virker appen uten KI-tekst, eller med en egen nøkkel til en KI-tjeneste.
 - **Mobil:** appen svarer bare på maskinen den kjører på. Bildene ved 390 px viser at sidene passer på en smal skjerm.
 - **Børsmeldinger:** Euronext hadde ikke gitt tillatelse til automatisert henting innen fristen 28.09, så plan B gjelder.
 - **Lengre historikk:** gratiskontoen hos EODHD gir ett år bakover. Lengre krever en betalt konto og en børskalender for årene før 2026.
