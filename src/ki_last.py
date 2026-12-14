@@ -22,15 +22,23 @@ kveldsjobben er trygg uten denne kommandoen.
 Bare OSE_KI_* leses, fra miljøet og .env (ki_tekst.ki_innstillinger). Ingen
 nøkkel til EODHD leses, og ingen kall går dit. Adressen og Ollamas feiltekst
 skrives aldri ut.
+
+T2 i gjennomgangen av 8.51: kommandoen laster bare når KI-steget i hentingen
+vil kjøre for inneværende børsdag (vil_kjoere), og ikke når brukeren har sagt
+nei i startvinduet (data/ki-nei-ekte). Ellers gir den 0 uten utskrift. Basen
+leses bare, som i dagen_ferdig.py, uten migrering.
 """
 
 import os
 import sys
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
+from datetime import datetime
 from pathlib import Path
 from typing import TextIO
 
 import ki_lokal
+import lagring_sqlite
+from boersdag import OSLO, TIDSGRENSE, er_boersdag, norsk_dato
 from ki_lokal import STANDARD_URL, Http, OllamaModell
 from ki_tekst import LOKAL, ki_innstillinger
 
@@ -40,14 +48,46 @@ LINJA = "Starter språkmodellen Gemma … (første gang kan det ta noen minutter
 KLAR = 0
 IKKE_KLAR = 1
 UVENTET = 2
+# Story 3.7 (tillegg 3): svaret «3 Ikke nå» i startvinduet, i data/ (ki-modell.ps1).
+NEI_FIL = "ki-nei-ekte"
+# Det som gjør at KI-steget kjører i hentingen (dagen_ferdig.mangler_for_dagen).
+MANGLER_FOER_KI = ("basen", "kurs ", "vurdering ", "KI-tekst ")
 
 
 def _etter(grunn: str) -> str:
     return f"Grunnen: {grunn}. Appen starter likevel, og KI-teksten prøves igjen ved neste henting.\n"
 
 
-def kjoer(env_fil: Path, miljoe: Mapping[str, str], ut: TextIO, hent: Http = ki_lokal.http) -> int:
-    """Laster modellen når tjenesten er lokal. Gir utgangskoden."""
+def vil_kjoere(base_sti: Path, oeyeblikk: datetime) -> bool:
+    """T2: om KI-steget i hentingen vil kjøre nå. En børsdag før kl. 22
+    kjører det bare ved første henting i en tom base (tidskontrollen i
+    fetch_prices.kjoer, story 2.3c). Ellers kjører det når inneværende
+    børsdag mangler kurs, vurdering eller KI-tekst for en aksje, som
+    dagen_ferdig.py avgjør det for kveldsjobben. Kan basen ikke leses, lastes
+    modellen, fordi hentingen da prøver likevel."""
+    from dagen_ferdig import mangler_for_dagen
+    from fetch_prices import base_er_tom
+
+    try:
+        if er_boersdag(norsk_dato(oeyeblikk)) and oeyeblikk.astimezone(OSLO).time() < TIDSGRENSE:
+            return base_er_tom(base_sti)
+        _, mangler = mangler_for_dagen(base_sti, oeyeblikk)
+    except Exception:  # NFR-04: hentingen proever selv, saa modellen lastes.
+        return True
+    return any(m.startswith(MANGLER_FOER_KI) for m in mangler)
+
+
+def kjoer(
+    env_fil: Path,
+    miljoe: Mapping[str, str],
+    ut: TextIO,
+    hent: Http = ki_lokal.http,
+    base_sti: Path | None = None,
+    klokke: Callable[[], datetime] | None = None,
+) -> int:
+    """Laster modellen når tjenesten er lokal og KI-steget vil kjøre. Gir
+    utgangskoden. Uten base_sti gjelder basen hentingen bruker, og uten
+    klokke klokka (fetch_prices.naa)."""
 
     def skriv(tekst: str) -> None:
         ut.write(tekst)
@@ -60,6 +100,13 @@ def kjoer(env_fil: Path, miljoe: Mapping[str, str], ut: TextIO, hent: Http = ki_
         return UVENTET
     verdi = innstillinger.get("OSE_KI_TJENESTE")
     if (LOKAL if verdi is None else verdi.strip().lower()) != LOKAL:
+        return KLAR
+    base = Path(base_sti if base_sti is not None else lagring_sqlite.BASE_STI)
+    if (base.parent.parent / NEI_FIL).exists():
+        return KLAR
+    if klokke is None:
+        from fetch_prices import naa as klokke
+    if not vil_kjoere(base, klokke()):
         return KLAR
     url = (innstillinger.get("OSE_KI_OLLAMA_URL") or STANDARD_URL).strip()
     skriv(LINJA)
