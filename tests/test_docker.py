@@ -5195,7 +5195,9 @@ AVTRYKK_I_PILENE = {
     # Story 8.46 (AK9, regel 19, godkjent 13.12 kl. 22:45): kallet for lista over
     # Oslo Børs i «Den ekte versjonen», fra 7a725a35, der avtrykket ikke ble satt
     # på nytt (funnet 14.12 da T13 ble rettet). Var b28b0866....
-    "Den ekte versjonen": "4c44ab69aa4c7c5b9be0b3b3ed0afca5e240188ba1ab0990d9a13657a921b875",
+    # Gjennomgangen av 8.46, T13 (ECH4): «unntatt første gang, da lista tar det».
+    # Var 4c44ab69....
+    "Den ekte versjonen": "5070de9c179d3f94a82720cbf1116688d977fcd0f60a40bd579414eab094c32e",
     # Instruksjonen 08.11 kl. 13:00 (regel 19): utdraget fra designtavla 08.11
     # i «Dokumentene». Var d80b9ef9..., og cda0d0fd... med «kort fortalt»,
     # som test_de_gamle_ordene_staar_ikke_igjen ikke tillater.
