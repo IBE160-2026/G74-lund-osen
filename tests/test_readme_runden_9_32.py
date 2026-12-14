@@ -51,8 +51,9 @@ PUNKTENE = {
         "baf431fbd402bab2",
         "1bf2d13a3d5aa223",
         "9969e08027064c1a",
-        # Story 8.37c: punktet om omvisningen.
-        "1c9dff523b3f0487",
+        # Story 8.37c: punktet om omvisningen. Gjennomgangen av 8.48 (L10, regel 19):
+        # «de tre første gangene», ikke «første gang». Var 1c9dff523b3f0487.
+        "c2d21b11ab728df9",
         "2d1cdeaf4ff58c38",
         "bd4cc416254b86f2",
         "97e97de9cac42df2",

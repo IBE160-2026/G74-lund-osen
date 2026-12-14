@@ -3,7 +3,7 @@ title: "EXPERIENCE.md — OSE Signal"
 name: OSE Signal
 status: final
 created: 2026-11-22
-updated: 2026-12-12T02:54
+updated: 2026-12-14T06:18
 sources:
   - _bmad-output/planning-artifacts/prds/prd-G74-lund-osen-2026-09-20/prd.md
   - src/app.py
@@ -192,6 +192,8 @@ Oppførselen. Utseendet står i `DESIGN.md`.
 | Merkene «Egen» og «Utenfor målingen» | «Dine egne aksjer», Min liste, aksjesiden, børsometeret, «Følg en aksje», «Er du sikker?» | «Egen» står ved navnet på en aksje brukeren har valgt selv (`_egne.html:29,150`). «Utenfor målingen» står ved en aksje som omsettes for under grensen signalet er målt på, eller som ikke er målt. På aksjesiden står omsetningen ved siden av (`aksje.html:41-42`, `boersometer.html:120`, `ferdig_liste.html:20`, `folg.html:46,51`) | FR-412, FR-413 (`prd.md:1236,1248`); `tests/test_funnene_8_23.py::test_navnet_og_symbolet_skilles`, `tests/test_utenfor_maalingen_8_11c.py::test_merket_og_den_ferdige_lista_er_enige` |
 
 *Rettet 2026-12-10 (story 8.42, gruppens svar 10.12 kl. 20:05, spørsmål 8):* i periodevelgeren vises en dag valgt i kalenderen i datofeltet med en gang (`hjelp.js`, nederst). «Vis dagen» står for tastaturet og uten skript.
+
+*Rettet 2026-12-14 (story 8.48, gjennomgangen 14.12, L10):* raden «Omvisning» over beskriver omvisningen før 8.48. Nå er den i to deler, med telleren «Del 1: n av 13» og «Del 2: n av N» og et valgsteg mellom dem. «Tilbake» og «Neste» står på samme sted i alle steg, og knappen som avslutter, «Lukk», «Utforsk selv» i valgsteget eller «Ferdig» i det siste steget, har sin egen plass. «Omvisning» i stripa åpner et valg mellom del 1, del 2 og hele omvisningen. Del 1 starter av seg selv de tre første gangene appen åpnes, høyst én gang i fanen, og ikke etter «Utforsk selv» eller «Fortsett til del 2». Mens boksen står, når et trykk på siden ikke siden, men siden kan rulles (`hjelp.js`, `omvisning.py`). Tester: `tests/test_omvisningen_i_to_deler_8_48.py`, `tests/test_omvisningen_i_to_deler_8_48_nettleser.py`.
 
 ## Tilstandsmønstre (State Patterns)
 
