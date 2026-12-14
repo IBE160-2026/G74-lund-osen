@@ -291,3 +291,47 @@ class TestKommandoen:
             "Grunnen: en uventet feil (ValueError). Appen starter likevel, og KI-teksten prøves igjen ved "
             "neste henting.\n"
         )
+
+
+class TestMerket:
+    """T1 i gjennomgangen av 8.51 (høy): feiler lastingen, står merket
+    data/ki-modell-klar, så siden sier at språkmodellen er klar og teksten
+    kommer ved neste henting, og ikke at maskinen mangler en modell. Svarer
+    ikke Ollama, eller mangler modellen, slettes merket som før."""
+
+    def _steget(self, stier, hent):
+        from test_ki_tekst import OEYEBLIKK, TIRSDAG
+
+        raa, base = stier
+        kjoer(raa, base, None)
+        merke = ki_tekst.modellmerket(base)
+        merke.parent.mkdir(parents=True, exist_ok=True)
+        merke.write_text("klar\n", encoding="utf-8")
+        linjer = []
+        ki_tekst.lag_ki_tekster(
+            base, TIRSDAG, lambda: OEYEBLIKK, OllamaModell(hent=hent), linjer.append, med_dagen=True, merke=merke
+        )
+        return merke, linjer
+
+    @pytest.mark.parametrize(
+        "lasting", [requests.Timeout("for sent"), (500, None), requests.exceptions.ChunkedEncodingError("brutt")]
+    )
+    def test_merket_staar_naar_lastingen_feiler(self, stier, lasting):
+        """Ville feilet hvis merket ble slettet etter en lasting som feilet."""
+        merke, linjer = self._steget(stier, LasteOllama(lasting))
+        assert merke.is_file()
+        assert all(r is None for r in radene(stier[1]).values())
+        assert any(l.startswith("Ingen KI-tekst for børsdagen 2026-09-22 ennå: språkmodellen ") for l in linjer)
+
+    def test_merket_slettes_naar_ollama_ikke_svarer(self, stier):
+        """Ville feilet hvis merket også sto når Ollama ikke svarer."""
+
+        def nede(*_a):
+            raise requests.ConnectionError("nede")
+
+        merke, _ = self._steget(stier, nede)
+        assert not merke.exists()
+
+    def test_merket_slettes_naar_modellen_ikke_er_hentet(self, stier):
+        merke, _ = self._steget(stier, LasteOllama(tags=False))
+        assert not merke.exists()
