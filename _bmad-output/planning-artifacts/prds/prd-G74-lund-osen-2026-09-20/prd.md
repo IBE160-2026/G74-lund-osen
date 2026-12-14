@@ -2,7 +2,7 @@
 title: "PRD — OSE Signal"
 status: aktiv
 created: 2026-09-20
-updated: 2026-12-14T20:58
+updated: 2026-12-14T22:09
 ---
 
 # PRD — OSE Signal
@@ -2068,7 +2068,7 @@ lukkede, står ordrett i endringsloggen.
 | 27 | **En misvisende KI-tekst med riktige tall** (FR-603). Kontrollen fanger feil tall, retning og styrke, ord fra rådlista og gjetningslista, og ord om målingen som strider mot fortegnet, og for teksten om én aksje hver setning utenfor formene, men ikke en misvisende tekst der hver setning er en form med riktige tall. Hvordan det kunne oppdages og skrives som en testbar konsekvens, er refleksjonsspørsmål 2 i tilbakemeldingen 12.11. Gruppen besvarte begge refleksjonsspørsmålene 14.12 | Gruppen | Lukket 14.12 |
 | 28 | **Terskelen «under 5 minutter» i SM-1.** Brukertesten 10.11 brukte over 5 minutter, så SM-1 er ikke nådd (`docs/brukertest.md`). Om terskelen står, eller appen endres, avgjøres etter brukertest 2. Brukertest 2 ble tatt 05.12: forklaringen kom etter 8 minutter, så SM-1 er ikke nådd (`docs/brukertest.md`). Gruppen avgjorde 06.12 kl. 22:36 at terskelen står på 5 minutter (`docs/ai-prompts/2026-12-06.md`). Brukertest 3 ble tatt 13.12 i demoen: forklaringen kom under 5 minutter, «så vidt», så SM-1 er nådd (`docs/brukertest.md`). | Gruppen | Lukket 10.12; SM-1 nådd 13.12 |
 
-*Lagt til 2026-12-14 (gruppens svar kl. 20:51):* punkt 27: gruppens svar på refleksjonsspørsmål 2 står ordrett i [tilbakemelding-prd-svar.md](tilbakemelding-prd-svar.md), under raden «§7 Refleksjonsspørsmål». FR-603 er ikke endret, og testen for «Blandet» i svaret er et forslag, ikke en story.
+Punkt 27: gruppens svar på refleksjonsspørsmål 2 står ordrett i [tilbakemelding-prd-svar.md](tilbakemelding-prd-svar.md), under raden «§7 Refleksjonsspørsmål». FR-603 er ikke endret, og testen for «Blandet» i svaret er et forslag, ikke en story.
 
 ### Utenfor v1
 
