@@ -2,7 +2,7 @@
 title: "PRD — OSE Signal"
 status: aktiv
 created: 2026-09-20
-updated: 2026-12-14T00:41
+updated: 2026-12-14T06:20
 ---
 
 # PRD — OSE Signal
@@ -671,8 +671,8 @@ bruker. Da kan ikke hjelpen si én ting mens koden gjør en annen.
   Den har to deler: del 1, «Hvilke aksjer skilte seg ut – og hvorfor?», og del
   2, «Slik bruker du resten av appen», med et steg mellom dem der brukeren
   velger å utforske selv eller fortsette. Telleren teller hver del for seg.
-  Mens omvisningen er åpen, tar et lag over siden imot trykkene, og ingen tekst
-  i den ber brukeren trykke på noe på siden.
+  Mens omvisningen er åpen, når et trykk på siden ikke siden, men siden kan
+  rulles, og ingen tekst i den ber brukeren trykke på noe på siden.
   Hvert steg ringer inn det det forklarer. Navn, tall og merker hentes fra
   aksjen og dagen på skjermen, og de faste tallene fra parametrene. Knapper,
   merker, stjerner og brytere i boksen tegnes som i appen, og en fast tekst

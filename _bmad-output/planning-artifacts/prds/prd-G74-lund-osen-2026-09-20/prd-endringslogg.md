@@ -2,7 +2,7 @@
 title: "Endringslogg for PRD-en"
 status: aktiv
 created: 2026-11-12
-updated: 2026-12-14T00:41
+updated: 2026-12-14T06:20
 ---
 
 # Endringslogg for PRD-en
@@ -1998,3 +1998,5 @@ Linjene fra 8.26 (FR-108) og 3.7 (§4.6, FR-608) kom inn med main 13.11 og står
 *Endret 2026-12-12 (FR-415, story 8.43, gjennomgangen 12.12, L5):* ny konsekvens: nivået regnes av det uavrundede tallet, så en aksje som vises som «ca. 10,0 MNOK», kan stå i under 10 MNOK, som merket «Utenfor målingen» (spørsmål 9 i spesifikasjonen for 8.43). Kravet er ellers uendret.
 
 *Endret 2026-12-14 (FR-109, story 8.48, instruksjonen 13.12 kl. 23:47 etter brukertest 3):* omvisningen er i to deler, del 1 «Hvilke aksjer skilte seg ut – og hvorfor?» og del 2 «Slik bruker du resten av appen», med et valgsteg mellom dem og en teller for hver del. «Tilbake» og «Neste» står på samme sted i alle steg, og knappen som avslutter, har sin egen plass. Et lag over siden tar imot trykkene, og ingen tekst ber brukeren trykke. «Omvisning» øverst åpner et valg mellom del 1, del 2 og hele omvisningen, i stedet for å starte uten spørsmål. Omvisningen starter av seg selv de tre første gangene appen åpnes, ikke bare første gang, og ikke etter at del 1 er gått gjennom. To konsekvenser er endret tilsvarende.
+
+*Endret 2026-12-14 (FR-109, story 8.48, gjennomgangen 14.12, M2):* mens omvisningen er åpen, når et trykk på siden ikke siden, men siden kan rulles. Det var et lag over siden som tok imot trykkene, og det tok også rulling og musa. Kravet om at man ikke kan trykke på siden bak, er uendret.
