@@ -2,7 +2,7 @@
 title: "UX-loggen"
 status: aktiv
 created: 2026-10-20
-updated: 2026-12-12T13:05
+updated: 2026-12-14T13:07
 ---
 
 # UX-loggen
@@ -861,3 +861,21 @@ Talt: løst 7, delvis 3, står 34, må ses på siden 1, i alt 45.
 *Lagt til 2026-12-11 (gruppens svar kl. 17:50, steg 2):* U158–U160 er fra «Signalet forklart» i den ekte versjonen, med KI-teksten på, og samles til en liten story søndag 13.12, ikke 8.42. Punkt 1 (linja «Laget av KI. Regelforklaringen over …») bygges i 8.42. Andre funn gruppen melder fra nå, føres her til den samme storyen.
 
 *Lagt til 2026-12-11 (gruppens svar kl. 18:12, steg 2; videre arbeid):* kontrollen stoppet teksten om dagen 20.11, 24.11 og 10.12, fordi modellen skrev «… mest av bransjene med minst to aksjer» uten `bransje_mest_opp` i grunnlaget. Prompten tilbyr formen også når grunnlaget mangler feltet. Kontrollen virket som FR-603 sier. Prompten, formene og kontrollen endres ikke før innleveringen. Grunnen vises under «Børsdagen kort fortalt» i 8.44.
+
+*Status 2026-12-14 (gruppens svar kl. 13:12, rådet anbefalte det), for U133–U160, slått opp i git log på main og i spesifikasjonene:* U133 rettet gjennom U134 og U137, og SM-1 er nådd 13.12 «så vidt» (brukertest 3); U134 rettet i 8.38 (#208–#212); U135 rettet i 8.37c (#205 og #206), omvisningen starter av seg selv; U136 rettet i 8.37c (#205 og #206), én knapp, «Omvisning»; U137 og U138 løst i 8.48 (#221); U139 rettet i 8.37c (#205 og #206), steg 3 peker på spørsmålstegnene; U140 funnet, ikke rettet; U141 rettet i 8.38 (#208–#212) og videreført i 8.43 (#217); U142 rettet i 8.42 (#215); U143 rettet i 8.34 (#198), «appen følger N av 18»; U144 rettet i 8.42 (#215); U145 rettet i 8.37a (#202); U146 rettet i 8.37b (#203); U147 rettet i 8.38 (#208–#212), med datoen på egen linje, men overskriften over kursgrafen står fortsatt som «venter på gruppen» (spørsmål 27, AKF13); U148, U149 og U150 ingen endring; U151 skjemaet rettet 05.12; U152 ingen endring (kjent begrensning); U153 tatt i 8.37b (#203); U154 funnet, ikke rettet; U155 og U156 senere (ikke i v1); U157 rettet i 8.39 (#214); U158, U159 og U160 tatt i 8.44 (PR #218, ikke flettet per 14.12), så de er ikke rettet på main.
+
+## Funnene fra brukertest 3 og installasjonen, 13.12
+
+*Lagt til 2026-12-14 (gruppens svar kl. 13:12, rådet anbefalte det):* hvert funn som eget punkt, med kilden det kommer fra. U161–U164 er fra brukertest 3, med gruppens ord (instruksjonen kl. 23:47 i `docs/ai-prompts/2026-12-13.md`), og U165–U169 er fra gruppens prøve av installasjonen 13.12, med gruppens ord (svaret kl. 22:38 samme dag).
+
+| # | Sett | Side | Funnet | Kilde | Forslag (ikke besluttet) | Hvor lite som må endres | Tas i |
+|---|---|---|---|---|---|---|---|
+| U161 | 13.12, brukertest 3 | Oversikten og omvisningen | Personen forklarte under 5 minutter, «men det holdt så vidt» (SM-1). | [`brukertest.md`](brukertest.md), «Resultatet 13.12 (brukertest 3)» | Omvisningen i to deler, med del 1 om hvorfor aksjene skilte seg ut. | Omvisningen | 8.48 (#221) |
+| U162 | 13.12, brukertest 3 | Omvisningen | Personen kom ikke gjennom omvisningen, men forsto poenget. | [`brukertest.md`](brukertest.md), «Resultatet 13.12 (brukertest 3)» | Omvisningen i to deler, så den første delen er kortere. | Omvisningen | 8.48 (#221) |
+| U163 | 13.12, brukertest 3 | Omvisningen | Personen foreslo en kortere versjon med valg om å avslutte eller fortsette. | [`brukertest.md`](brukertest.md), «Resultatet 13.12 (brukertest 3)» | Et valgsteg etter del 1: «Utforsk selv» eller «Fortsett til del 2». | Omvisningen | 8.48 (#221) |
+| U164 | 13.12, brukertest 3 | Omvisningen, steg 2, 6 og 11 | I steg 2, 6 og 11 sto det «trykk på …», og personen trykket og havnet utenfor omvisningen. | [`brukertest.md`](brukertest.md), «Resultatet 13.12 (brukertest 3)» | Ingen «trykk på» som oppfordring mens omvisningen er åpen. | Tekstene i stegene | 8.48 (#221) |
+| U165 | 13.12, installasjonen | Startskriptet | J og Enter var uklart. | [`brukertest.md`](brukertest.md), «Brukertesten av installasjonen 13.12» | Ett trykk uten valg (gruppens forslag). | Startskriptet | 8.47, som flettes bare hvis gruppens test før kl. 18 består; ellers funnet, ikke rettet |
+| U166 | 13.12, installasjonen | Startskriptet | 30 sekunder var for kort. | [`brukertest.md`](brukertest.md), «Brukertesten av installasjonen 13.12» | Fremdrift i stedet for fast tid (gruppens forslag). | Startskriptet | 8.47, som flettes bare hvis gruppens test før kl. 18 består; ellers funnet, ikke rettet |
+| U167 | 13.12, installasjonen | Startskriptet | For mange valg og spørsmål («man stopper opp»). | [`brukertest.md`](brukertest.md), «Brukertesten av installasjonen 13.12» | Ett trykk uten valg (gruppens forslag). | Startskriptet | 8.47, som flettes bare hvis gruppens test før kl. 18 består; ellers funnet, ikke rettet |
+| U168 | 13.12, installasjonen | Startskriptet, Gemma | Gemma åpnet seg i et eget vindu. | [`brukertest.md`](brukertest.md), «Brukertesten av installasjonen 13.12» | Gemma og Ollama i bakgrunnen (gruppens forslag). | Startskriptet | 8.47, som flettes bare hvis gruppens test før kl. 18 består; ellers funnet, ikke rettet |
+| U169 | 13.12, installasjonen | Startskriptet, adressen | Det var ikke forståelig å trykke på adressen (gruppen skrev http://127.0.0.1:5000/; startskriptet åpner `127.0.0.1:8000`). | [`brukertest.md`](brukertest.md), «Brukertesten av installasjonen 13.12» | Nettsiden åpnes av seg selv, og et navn i adressen (gruppens forslag). | Startskriptet | 8.47, som flettes bare hvis gruppens test før kl. 18 består; ellers funnet, ikke rettet |
