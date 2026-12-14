@@ -22,8 +22,9 @@ from test_ferdige_lister_8_11b import base  # noqa: F401 (fixturen)
 from test_fetch_prices import OEYEBLIKK_22_09, kjoer_23
 from test_valg import BOERSEN, faste_bransjer, lager, med_boersen  # noqa: F401 (story 8.22: de faste bransjene)
 
+# Gruppens funn 14.12 kl. 21:33 (#232): «Dine egne aksjer» viser navnet uten « ASA».
 MERKET = re.compile(
-    r'<a href="/aksje/NYA">Ny Aksje ASA</a> <span class="egenmerke">Egen</span>( <span class="utenformerke")?'
+    r'<a href="/aksje/NYA">Ny Aksje</a> <span class="egenmerke">Egen</span>( <span class="utenformerke")?'
 )
 
 
