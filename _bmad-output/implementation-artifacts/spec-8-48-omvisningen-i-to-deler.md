@@ -2,7 +2,7 @@
 title: 'Story 8.48: Omvisningen i to deler'
 type: 'feature'
 created: '2026-12-14'
-updated: '2026-12-14T06:20'
+updated: '2026-12-14T06:23'
 status: 'in-progress'
 route: 'dispatch'
 baseline_commit: '9b587a72'
@@ -315,7 +315,7 @@ fylles inn fra eksempelet.
 | 8, grått | «Trykk to ganger for motsatt vei. «Standard rekkefølge» tar deg tilbake: …» | «To trykk gir motsatt vei. «Standard rekkefølge» tar deg tilbake: de som skilte seg ut, øverst.» |
 | 11 | «trykk på merket over en søyle for å gå rett til aksjen» | «når omvisningen er ferdig, kan du trykke på merket over en søyle for å gå rett til aksjen» (mønsteret, liten forbokstav som de andre radene) |
 | 18 | «… Trykk på en dag for hele siden den dagen.» | «hver børsdag: retningen, de tre merkene og signalstyrken. Et trykk på en dag viser hele siden den dagen.» |
-| 22 | «… Trykk der for å gå tilbake.» | «Øverst står siden du kom fra, for eksempel ‹ Markedsoversikt eller ‹ Børsometer. Når omvisningen er ferdig, kan du trykke der for å gå tilbake.» |
+| 22 | «… Trykk der for å gå tilbake.» | «Øverst står siden du kom fra, for eksempel ‹ Min liste, ‹ Markedsoversikt eller ‹ Børsometer. Når omvisningen er ferdig, kan du trykke der for å gå tilbake.» (*Rettet 14.12, L6:* «‹ Min liste,» er lagt til) |
 | 23 | «Slik leser du børsometeret: fargene, rammene og størrelsen. Neste steg viser dem på kartet.» | I to deler: «Slik leser du børsometeret: fargene, rammene og størrelsen.» (står alene i del 2) |
 | 24, grått | «Trykk på en rute, for eksempel [symbol], for å gå rett til aksjesiden.» | «Når omvisningen er ferdig, kan du trykke på en rute, for eksempel [symbol], for å gå rett til aksjesiden.» |
 | 25 | «trykk igjen for å lukke» | «et nytt trykk lukker tabellen» |
@@ -335,6 +335,70 @@ Del 2 har ingen andre steg som forutsetter del 1: steg 9 («Hvordan KI holdes
 i sjakk, ser du på aksjesiden.») og 25 («Tallene bak kartet …», etter steg 23
 om kartet) står alene. Steg 13 og 14 viser til «steg 2», som er steg 2 også i
 del 1.
+
+### Etter gjennomgangen 14.12
+
+Rettet etter gjennomgangen 14.12 (fire roller, TRIAGE.md), med de lave som
+foreslått (stående regel 08.12 kl. 21:43). Spørsmål 10 og 11 under er
+middels og står åpne til gruppen har svart (regel 25).
+
+**M2 og M1.** Laget over siden er byttet med lyttere i fangstfasen (valg b).
+Instruksjonen sier «Mens omvisningen er åpen, kan man ikke trykke på siden
+bak, bare på knappene i boksen (et lag over siden).» Trykkene stoppes som
+før, men ingenting ligger over siden, så siden og tabellen kan rulles og
+musa når grafen. Teksten i steg 16, «Før musa over grafen for å se tallene
+hver dag.», kan da stå (M1). Var «et lag» ment bokstavelig, er valg (a) det
+andre: laget står, og `rull()` ruller tabellen sidelengs til det ringede, og
+steg 16 får «Når omvisningen er ferdig, kan du føre musa over grafen for å se
+tallene hver dag.». Lenker og knapper på siden viser fortsatt hånden når
+musa står over dem, selv om et trykk ikke gjør noe.
+
+**Nye tekster, ordrett:**
+
+- Steg 22 (L6): «Øverst står siden du kom fra, for eksempel ‹ Min liste,
+  ‹ Markedsoversikt eller ‹ Børsometer. Når omvisningen er ferdig, kan du
+  trykke der for å gå tilbake.»
+- `docs/hjelp.md` (L3): «Mens boksen er åpen, virker bare knappene i boksen og
+  i hjelpen den åpner: et trykk på siden gjør ingenting, og omvisningen viser
+  selv det stegene forklarer.» og «Esc lukker også.» Var «… virker bare
+  knappene i den: …» og «Esc lukker også, men har du åpnet et «?» selv,
+  lukker Esc bare det.»
+- README-en, «Ekstra, ferdig» (L10): ««Omvisning», som går gjennom oversikten
+  og de andre sidene, og starter av seg selv de tre første gangene». Var «…
+  og starter av seg selv første gang».
+- FR-109 (M2): «Mens omvisningen er åpen, når et trykk på siden ikke siden,
+  men siden kan rulles, og ingen tekst i den ber brukeren trykke på noe på
+  siden.» Linja i `prd-endringslogg.md`: «*Endret 2026-12-14 (FR-109, story
+  8.48, gjennomgangen 14.12, M2):* mens omvisningen er åpen, når et trykk på
+  siden ikke siden, men siden kan rulles. Det var et lag over siden som tok
+  imot trykkene, og det tok også rulling og musa. Kravet om at man ikke kan
+  trykke på siden bak, er uendret.»
+- `EXPERIENCE.md` (L10): en Rettet-linje under tabellen med «Omvisning», om
+  de to delene, tellerne, knappene, valget, de tre gangene og trykkene som
+  stoppes.
+
+**De nye setningene i `docs/hjelp.md` fra 8.48, ordrett (L11).** Avsnittet
+«Hva er «Omvisning»?» har disse setningene som ikke sto der på `9b587a72`:
+
+- «De tre første gangene appen åpnes, starter del 1 av omvisningen av seg selv på oversikten, men ikke etter at du har gått gjennom del 1 og valgt «Utforsk selv» eller «Fortsett til del 2».»
+- «Lukker du den før, starter den igjen neste gang, til den har startet tre ganger i alt.»
+- «Hvor mange ganger den har startet, og om del 1 er gått gjennom, huskes i nettleseren, ikke i appen; er lagringen i nettleseren slått av, starter den igjen neste gang.»
+- ««Omvisning» øverst åpner et lite valg: «Del 1: Hvilke aksjer skilte seg ut – og hvorfor?», «Del 2: Slik bruker du resten av appen» og «Hele omvisningen».»
+- «Boksen vokser oppover, og «Tilbake» og «Neste» står på samme sted i alle stegene.»
+- «Knappen som avslutter, har sin egen plass til venstre: «Lukk», «Utforsk selv» etter del 1 og «Ferdig» i det siste steget, der «Neste» ikke kan trykkes.»
+- «Mens boksen er åpen, virker bare knappene i boksen og i hjelpen den åpner: et trykk på siden gjør ingenting, og omvisningen viser selv det stegene forklarer.»
+- «Esc lukker også.»
+- «Omvisningen har 30 steg i demoen og 29 i den ekte versjonen, i to deler.»
+- «Del 1, «Hvilke aksjer skilte seg ut – og hvorfor?», har 13 steg.»
+- «Først oversikten: hva appen sjekker, et eksempel med den øverste aksjen i tabellen og tallene bak de tre sjekkene, og navnene, der du går inn på aksjesiden.»
+- «Så aksjesiden for den samme aksjen: toppen, tallene bak hver sjekk, kursgrafen, «Signalet forklart» og «Signalet dag for dag».»
+- «Så tilbake til oversikten: tabellen med stjernene og «Dine egne aksjer», kartet i børsometeret, der ruta til den samme aksjen er ringet inn, og til slutt spørsmålstegnene, der hjelpen for Signalstyrke åpnes, til venstre fra 1056 px og ellers under «?», og lukkes igjen når du går videre, uten at valget ditt for hvor hjelpen står, endres; har du «Mine notater» åpent, står panelet til venstre under hjelpen i det steget.»
+- «Etter del 1 spør omvisningen om du vil utforske appen selv eller fortsette til del 2, «Slik bruker du resten av appen», som har 17 steg i demoen og 16 i den ekte versjonen.»
+- «Først oversikten: overskriften, signalstyrken og retningen, sorteringen, der tabellen er sortert på Endring til du går videre, knappene for dagen og perioden, hovedindeksen og «Børsdagen kort fortalt».»
+- «Så børsometeret: overskriften og de to kortene, og tabellen under, som åpnes hvis du har lukket den, og lukkes igjen etterpå.»
+- «Så Min liste med stjernene og «Alle» og «Min liste», og aksjesiden åpnet derfra, med «‹ Min liste» øverst: lenken til investorsiden, notatene, panelet «Mine notater», som åpnes til venstre fra 1056 px og lukkes igjen når du går videre, uten at valgene dine for panelet endres; har du panelet åpent fra før, står det til venstre i steget og åpent etterpå, og smalere ringes bare knappen, og lenken tilbake øverst.»
+- «Telleren teller hver del for seg, for eksempel «Del 1: 3 av 13», og bare stegene som vises.»
+- «Går du tilbake i nettleseren, eller til en annen adresse selv, lukkes omvisningen.»
 
 ### Spørsmål
 
@@ -394,6 +458,53 @@ tatt bort i `docs/hjelp.md`, kan stå bort. Ingen står åpne på middels.
    filene: alle sidene, knappene på samme sted i hele omvisningen og
    tekstene, men ikke ringene og rullingen steg for steg. Forslag: som bygget.
 
+### Spørsmål etter gjennomgangen 14.12
+
+10. **«ja» fra før med 8.44s nøkler (middels, M4).** På 8.44 (`983a2c16`) er
+    gangene lagret i `ose-omvisning-demo` og `ose-omvisning-ekte`, og flagget
+    for fanen i `ose-omvisning-i-fanen-demo` og `-ekte`. Den gamle nøkkelen
+    `ose-omvisning-vist` leses ikke og regnes som ingen gang. AK10 sier at
+    omvisningen ikke åpner seg selv etter «ja» fra før, og nettlesertestene
+    for 8.48 setter de gamle nøklene. Med 8.44s nøkler får en bruker som så
+    omvisningen før, del 1 opptil tre ganger. To veier: (a) 8.44s regel: den
+    gamle nøkkelen leses ikke, AK10 rettes til det, og testene for 8.48
+    bruker `ose-omvisning-demo` og `ose-omvisning-i-fanen-demo`; (b) den gamle
+    nøkkelen leses én gang: står det «ja» der, skrives `del1` i nøkkelen for
+    versjonen, så den ikke åpner seg selv. Den gamle nøkkelen er felles for
+    demoen og den ekte versjonen, så (b) stopper begge. Forslag: (a), fordi
+    del 1 er nytt innhold og «Utforsk selv» stopper den. Ikke bygget.
+11. **Avslutt-knappen til venstre eller høyre (middels, M5).** 8.44 har «Lukk»
+    til høyre sammen med «Tilbake» og «Neste» (AK43 c, svaret 12.12 kl.
+    16:30). 8.48 har knappen som avslutter, til venstre, og `docs/hjelp.md`
+    sier «har sin egen plass til venstre». Instruksjonen kl. 23:47 sier bare
+    «avslutt (Lukk / Utforsk selv / Ferdig) står alltid på en egen plass».
+    Begge gir en egen plass: til høyre står kanten mot «Tilbake» fast, til
+    venstre den ytre kanten. Forslag: høyre, fordi svaret 12.12 kl. 16:30 ikke
+    er trukket tilbake; da rettes stilarket og setningen i `docs/hjelp.md`.
+    Velger gruppen venstre, rettes AK43-testen på 8.44 til det.
+12. **Esc i valgsteget (lav, L12).** Esc i valgsteget lukker som «Lukk», og
+    del 1 regnes ikke som gått gjennom, mens «Utforsk selv» på samme plass
+    skriver `del1`. Forslag: som bygget, låst med en test etter svaret.
+13. **«Ferdig» etter «Hele omvisningen» eller «Del 2» (lav, L13).** Det
+    stopper ikke selvåpningen, ordrett etter svaret 14.12 kl. 01:08. Forslag:
+    som bygget; spørsmålet er om «Ferdig» etter hele omvisningen skal telle
+    som at del 1 er gått gjennom.
+14. **Hjelpen i steg 3 sier «Lukk: trykk på samme ? igjen …» (lav, L14).**
+    «?» kan ikke trykkes mens omvisningen står. Forslag: som den er, fordi
+    hjelpeteksten gjelder utenfor omvisningen og «Lukk» i hjelpen virker.
+15. **«Legg til aksjer …» (steg 12) og «Bla, eller velg en dag» (steg 10) (lav,
+    L15).** Begge ber om noe på siden. Forslag: som de er, fordi de beskriver
+    hva knappen gjør; alternativet er mønsteret «Når omvisningen er ferdig,
+    kan du …».
+16. **Aksjesiden «fra Min liste» med en aksje som ikke er i Min liste (lav,
+    L16).** Del 2 viser eksempelaksjen med «‹ Min liste» også når den ikke er
+    i lista. Forslag: som bygget.
+17. **Uten lagring i nettleseren (lav, L17).** Omvisningen åpner seg selv ved
+    hver lasting av oversikten, som før 8.48. Forslag: løses av 8.44s
+    `kanLagre()` ved sammenslåingen.
+18. **Demoen og den ekte deler nøkkelen (lav, L18).** Forslag: løses av 8.44s
+    nøkler ved sammenslåingen (spørsmål 10).
+
 ## Det som ble gjort
 
 Ført 14.12 kl. 00:42 (`date`). pytest er ikke kjørt, etter
@@ -412,11 +523,34 @@ instruksjonen: vinduet sier fra når det er 8.48s tur.
 | `35d81d2f` | Denne delen og spørsmål 7–9 |
 | `f1e6e01e` | Testene for «Lukk» og Esc i del 1 og hele omvisningen etter svaret kl. 01:08 (den siste feiler før koden) |
 | `b00255d1` | Selvåpningen slutter bare etter «Utforsk selv» eller «Fortsett til del 2»; `docs/hjelp.md`; avtrykkene |
+| `ffd59872` | M2: testene for trykk som stoppes uten lag, tabellen ved 390 px, grafen i steg 16, panelet i steg 27 (L7) og valget (feiler før koden) |
+| `71d3fa15` | M2: lyttere i fangstfasen i stedet for laget; avtrykkene |
+| `65669249` | M3: testen for høyst én selvåpning i fanen (vakt) |
+| `ef1340ee` | L1: testen for fokus etter Tab og Shift+Tab (feiler før koden) |
+| `35c22d0b` | L1: fokus til den første eller siste knappen; avtrykkene |
+| `68ba9557` | L8: testen for fokus og trykk i hjelpen i steg 3 (vakt) |
+| `8e0ccd9f` | L4: testen for `aria-modal` i steg 3 (feiler før koden) |
+| `32d2c70f` | L4: `aria-modal="false"` i steg 3; avtrykkene |
+| `b0767bc2` | L6: teksten i steg 22 i 8.37c-testen (feiler før koden) |
+| `fd615640` | L6: «‹ Min liste» i steg 22; avtrykkene |
+| `435728b5` | L3: `docs/hjelp.md` |
+| `586d9ecd` | L10: README-en med avtrykket i `test_readme_runden_9_32.py`, og `EXPERIENCE.md` |
+| `14e81a0b`, `512b75ab`, `a76d4ec6` | M2, L2 og L5 i denne spesifikasjonen |
+| `c8e1e231` | FR-109 og `prd-endringslogg.md` etter M2 |
+| `477e12c4` | M5: kollisjonstabellen |
+| `e500da1a` | M2: testen for grafen tar grafen som synes |
 
 Testene som skal kjøres røde på commitene før koden: `9a78a6a1` og
 `75ed1b8c` (de to nye filene, på `75ed1b8c`), og `f1e6e01e` for
 `test_hele_omvisningen_stopper_ikke_selvaapningen`, og grønne på grenen etterpå,
 med hele pakken.
+
+Etter gjennomgangen, ført 14.12 kl. 06:23 (`date`): røde på `ffd59872` (de nye
+testene for M2 i nettlesertestene, med fila fra `e500da1a`), `ef1340ee`
+(`test_fokus_tilbake_til_knappen_etter_retningen`), `8e0ccd9f`
+(`test_boksen_er_ikke_modal_for_skjermleseren_i_steg_3`) og `b0767bc2`
+(tekstene i `test_omvisningen_8_37c.py`). `65669249` og `68ba9557` er vakter,
+grønne også på forelderen.
 
 Gjenstår: pytest (rødt og grønt), gjennomgangen, CI, PR-en, at gruppen
 prøver del 1 mandag, sammenslåingen med
