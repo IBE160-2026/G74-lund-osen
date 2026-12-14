@@ -573,3 +573,30 @@ def test_fokus_tilbake_til_knappen_etter_retningen(klient, tmp_path, shift, vent
     """
     r = _kjoer(html, tmp_path, BREDDE, HOEYDE, skriptet, _foer("/", i=0))
     assert r == {"fokus": ventet}, r
+
+
+def _steg_3(klient) -> tuple[str, int]:  # noqa: F811
+    html = klient.get("/").data.decode("utf-8")
+    return html, next(j for j, s in enumerate(dataene(html)["steg"]) if s["nr"] == 3)
+
+
+def test_hjelpen_i_steg_3_kan_brukes(klient, tmp_path):  # noqa: F811
+    """Gjennomgangen av 8.48 (L8): hjelpen omvisningen selv åpner i steg 3,
+    er unntaket fra fokusfella og fra trykkene som stoppes. Ville feilet hvis
+    fokus ble revet ut av hjelpen, eller et trykk på «Lukk» i hjelpen ble
+    stoppet."""
+    html, i = _steg_3(klient)
+    skriptet = (
+        "await vent(120);"
+        + STOPPES
+        + """
+      const felt = document.getElementById("hjelp-signalstyrke");
+      const lukk = felt.querySelector("button.lukk");
+      lukk.focus();
+      await vent(30);
+      ferdig({tittel: document.querySelector(".omvisning h2").textContent, aapen: felt.matches(":popover-open"),
+              fokus: felt.contains(document.activeElement), trykk: proev(lukk, mus("click"))});
+    """
+    )
+    r = _kjoer(html, tmp_path, BREDDE, HOEYDE, skriptet, _foer("/", i=i))
+    assert r == {"tittel": "Lurer du på noe? Se etter ?", "aapen": True, "fokus": True, "trykk": [True, True]}, r
