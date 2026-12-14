@@ -787,20 +787,29 @@ class TestLenkene:
 
 
 def _stegene(side: str) -> list[str]:
-    delen = side.split('id="din-egen-liste"', 1)[1].split("</ol>", 1)[0]
+    delen = side.split('id="din-egen-liste"', 1)[1].split('<div class="flere-topp">', 1)[0].split("</ol>", 1)[0]
     return re.findall(r'<li class="kort-steg">(.*?)</li>\s*(?=<li class="kort-steg">|$)', delen, re.S)
+
+
+def _ved_knappen(side: str) -> str:
+    """Gruppens svar 14.12 kl. 15:10: det som sto i steg 3 (kallene bak «?»,
+    de ferdige listene og «+ Følg en aksje»), står under «Følg flere aksjer»."""
+    delen = side.split('id="din-egen-liste"', 1)[1]
+    return delen.split('<div class="flere-handling">', 1)[1].split('<div class="bransjekort">', 1)[0]
 
 
 class TestDinEgenListeSomTavla:
     @pytest.mark.parametrize("versjon", ["klient", "ekte"])
     def test_tre_kort_med_tittelen_ved_tallet_og_en_handling(self, versjon, request):
         """Svaret kl. 20:28: ville feilet hvis et kort ikke hadde tallet og
-        tittelen i samme topp, eller ikke hadde handlingen nederst."""
+        tittelen i samme topp, eller ikke hadde handlingen nederst. Gruppens
+        svar 14.12 kl. 15:10: demoen har stegkort 1 og 2, den ekte versjonen
+        ingen."""
         k = request.getfixturevalue(versjon)
         if versjon == "ekte":
             k.post("/min-liste/merk", data={"symbol": "EQNR", "til": "merk", "tilbake": "/"})
         kortene = _stegene(_side(k, "/min-liste"))
-        assert len(kortene) == 3
+        assert len(kortene) == (2 if versjon == "klient" else 0)
         for nummer, kort in enumerate(kortene, 1):
             assert re.search(
                 rf'<div class="steg-topp"><span class="stegnummer" aria-hidden="true">{nummer}</span><h3>', kort
@@ -818,18 +827,12 @@ class TestDinEgenListeSomTavla:
         assert '<span class="hake" aria-hidden="true">✓</span> Demoen trenger ingen nøkkel.</span>' in kortene[1]
 
     def test_den_ekte_versjonen_lenker_til_registreringen(self, ekte):
-        """Ville feilet hvis den ekte versjonen ikke åpnet registreringen hos
-        EODHD i en ny fane, startskriptet åpnet noe annet enn dashbordet
-        (8.47), eller hadde siden fra demoen."""
+        """Ville feilet hvis startskriptene åpnet noe annet enn dashbordet hos
+        EODHD (8.47), eller den ekte versjonen hadde siden fra demoen. Gruppens
+        svar 14.12 kl. 15:10: den ekte versjonen har ikke stegkort 1, så lenken
+        på siden er borte; den som bruker den ekte versjonen, har alt en nøkkel."""
         ekte.post("/min-liste/merk", data={"symbol": "EQNR", "til": "merk", "tilbake": "/"})
-        kortene = _stegene(_side(ekte, "/min-liste"))
-        assert (
-            f'<a class="knapp" href="{app_modul.EODHD_REGISTRERING}" target="_blank" rel="noreferrer">Åpne eodhd.com'
-            '<span class="pil" aria-hidden="true"> ↗</span><span class="skjult"> (åpnes i en ny fane)</span></a>'
-        ) in kortene[0]
-        # Story 8.47 (gruppens tillegg 14.12 kl. 01:44, punkt 3): vinduet åpner
-        # dashbordet, som sender til innloggingen med lenken til
-        # registreringen, og siden lenker fortsatt rett til registreringen.
+        assert _stegene(_side(ekte, "/min-liste")) == []
         for skript in ("start/start.ps1", "start/start.sh"):
             tekst = (ROT / skript).read_text(encoding="utf-8")
             assert "https://eodhd.com/cp/dashboard" in tekst and app_modul.EODHD_REGISTRERING not in tekst, skript
@@ -840,14 +843,15 @@ class TestDinEgenListeSomTavla:
         «Slik bytter du nøkkel» sto i kortene i stedet for bak «?»."""
         side = _side(klient, "/min-liste")
         kortene = _stegene(side)
+        ved = _ved_knappen(side)
         assert 'popovertarget="hjelp-noekkel"' in kortene[1] and "Slik bytter du nøkkel" not in kortene[1]
-        assert 'popovertarget="hjelp-kallene"' in kortene[2] and "kall: margin" not in kortene[2]
+        assert 'popovertarget="hjelp-kallene"' in ved and "kall: margin" not in ved
         vindu = side.split('id="hjelp-kallene"', 1)[1].split('<p class="lukkes">', 1)[0]
         assert (
             re.search(r"<li>\d+ kall: margin</li>", vindu)
             and "mest omsatte aksjene på børsen eller i bransjen" in vindu
         )  # 8.28
-        assert 'id="ferdige-lister"' in kortene[2] and 'class="knapp ferdigknapp"' in kortene[2]
+        assert 'id="ferdige-lister"' in ved and 'class="knapp ferdigknapp"' in ved
 
     def test_siden_i_demoen(self, klient):
         """Ville feilet hvis siden i demoen manglet lenken tilbake, tegningen,
@@ -879,16 +883,18 @@ class TestEtterGjennomgangenAvTillegg12:
         kortene = _stegene(side)
         assert "popovertarget" not in "".join(kortene)
         assert "Slik bytter du nøkkel:</strong> Slett det som står etter EODHD_API_KEY=" in kortene[1]
-        assert re.search(r"<li>\d+ kall: margin</li>", kortene[2])
+        # Gruppens svar 14.12 kl. 15:10: kallene står under «Følg flere aksjer».
+        assert re.search(r"<li>\d+ kall: margin</li>", side.split('id="folg-flere"', 1)[1])
         assert "bak «?»" not in side.split('id="din-egen-liste"', 1)[1]
 
     def test_dagens_tall_er_lista(self, klient):
-        """BH3, ECH2: ville feilet hvis steg 3 sa «dagens 15» fast, i stedet
-        for antallet appen følger."""
+        """BH3, ECH2: ville feilet hvis delen sa «dagens 15» fast. Gruppens svar
+        14.12 kl. 15:10: setningen fra steg 3 er erstattet av «Følg en aksje
+        til, bytt ut en, eller start fra en ferdig liste.», og antallet appen
+        følger, står i linja over plassene (8.34: lista nå)."""
         mal = (ROT / "src" / "templates" / "_egne.html").read_text(encoding="utf-8")
-        # Story 8.28: setningen nevner «De 15 mest omsatte» først, og bransjene ellers.
-        # Story 8.34: lista nå, ikke lista etter neste henting.
-        assert "Start med dagens {{ egne.antall_naa }}{% if egne.mest_omsatte %}" in mal
+        assert "Start med dagens" not in mal and "dagens 15" not in mal
+        assert "Følg en aksje til, bytt ut en, eller start fra en ferdig liste." in mal
 
 
 # Tillegg 17 (gruppens svar 11.11 kl. 22:04): brikkene i «Følg en aksje»,
@@ -1308,14 +1314,15 @@ class TestUtenRamme:
 
 class TestFerdigeListerBareISteg3:
     def test_bare_i_steg_3_med_ankeret(self, klient):
-        """Ville feilet hvis «Start fra en ferdig liste» sto under «Følg flere
-        aksjer», eller ankeret #ferdige-lister ikke var i steg 3."""
+        """Gruppens svar 14.12 kl. 15:10 (før: bare i steg 3, tillegg 13): ville
+        feilet hvis de ferdige listene og ankeret #ferdige-lister ikke sto ett
+        sted, ved «+ Følg en aksje» under «Følg flere aksjer», eller sto i et
+        bransjekort."""
         side = _side(klient, "/min-liste")
         assert side.count('id="ferdige-lister"') == 1
-        steg3 = side.split("Velg aksjene dine</h3>", 1)[1].split("</li>\n  </ol>", 1)[0]
-        assert 'id="ferdige-lister"' in steg3
-        flere = side.split('id="folg-flere"', 1)[1]
-        assert "ferdig-liste?bransje=" not in flere.split("</section>", 1)[0]
+        assert 'id="ferdige-lister"' in _ved_knappen(side)
+        bransjekortene = side.split('<div class="bransjekort">', 1)[1]
+        assert "ferdig-liste?bransje=" not in bransjekortene.split("</section>", 1)[0]
         assert "<h4>Start fra en ferdig liste</h4>" not in side
 
     def test_avbryt_gaar_til_ankeret(self, klient):
@@ -1373,7 +1380,11 @@ class TestFoelgFlereAksjer:
         strek = flere.split('<span class="plassstrek" aria-hidden="true">', 1)[1].split("</span></span>", 1)[0]
         assert strek.count('class="brukt"') == int(m.group(1))
         assert strek.count('class="ledig"') == int(m.group(2))
-        assert "Følg en aksje til, eller bytt ut en. Endringen skjer ved neste henting." in flere
+        # Gruppens svar 14.12 kl. 15:10: setningen nevner de ferdige listene.
+        assert (
+            "Følg en aksje til, bytt ut en, eller start fra en ferdig liste. Endringen skjer ved neste henting."
+            in flere
+        )
         assert '<a class="knapp hoved" href="/folg">+ Følg en aksje</a>' in flere
 
     def test_toppen_naar_lista_er_full(self, klient):
@@ -1475,9 +1486,10 @@ class TestGjennomgangenAvTilleggene:
 
     def test_ferdige_lister_ikke_i_noe_kort(self, klient):
         """VG12: ville feilet hvis en ferdig liste sto i et av kortene under
-        «Følg flere aksjer», ikke bare det første."""
+        «Følg flere aksjer», ikke bare det første. Gruppens svar 14.12 kl.
+        15:10: de ferdige listene står ved knappen, over bransjekortene."""
         side = _side(klient, "/min-liste")
-        assert "ferdig-liste?bransje=" not in _flere(side)
+        assert "ferdig-liste?bransje=" not in _flere(side).split('<div class="bransjekort">', 1)[1]
 
     def test_min_liste_med_vis_dagen_som_foer(self, klient):
         """VG12 (spørsmål 13): ville feilet hvis overskriften i Min liste med

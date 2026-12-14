@@ -62,6 +62,12 @@ OMDOEPT: dict[str, str] = {
     "tests/test_ikonet_og_snarveien_3_6.py::TestSnarveien::test_et_nei_til_aa_flytte_stopper_ikke_tilbudet_naar_den_blir_doed": (
         "tests/test_ikonet_og_snarveien_3_6.py::TestSnarveien::test_et_nei_til_aa_flytte_stopper_ikke_snarveien_naar_den_blir_doed"
     ),
+    # «Din egen liste» i begge versjonene (gruppens svar 14.12 kl. 15:10): den
+    # ekte versjonen har ingen stegkort, så testen fra HE10 i 9.18 har fått nytt
+    # navn. Vedlegget fra 17.10 nevner det gamle, som historikk.
+    "tests/test_din_egen_liste_8_22.py::test_tre_stegkort_i_rekkefoelgen_fra_utdraget": (
+        "tests/test_din_egen_liste_8_22.py::test_den_ekte_versjonen_har_ingen_stegkort"
+    ),
 }
 
 # Story 8.26 (gruppens ønske 11.11 kl. 17:48, tillegg 4): testene som ble

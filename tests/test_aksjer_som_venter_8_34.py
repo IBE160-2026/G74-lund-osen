@@ -548,10 +548,14 @@ class TestAppenFoelger:
         assert vanlig_min_liste in flere and not NAA_OG_ETTER.search(flere)
 
     def test_steg_3_sier_lista_naa(self, klient):
-        """Ville feilet hvis «Start med dagens N» i steg 3 sa lista etter
-        neste henting, så «dagens 14» sto over 15 kort."""
+        """Før 14.12: ville feilet hvis «Start med dagens N» i steg 3 sa lista
+        etter neste henting. Gruppens svar 14.12 kl. 15:10 tok bort steg 3 og
+        setningen; ville nå feilet hvis «dagens 14» eller «dagens 15» sto igjen
+        under «Følg flere aksjer», der streken viser lista etter neste henting."""
         assert klient.post("/fjern", data={"symbol": "DNB"}).status_code == 303
-        assert "Start med dagens 15" in _side(klient, "/min-liste")
+        side = _side(klient, "/min-liste")
+        assert "Start med dagens" not in side
+        assert "Følg en aksje til, bytt ut en, eller start fra en ferdig liste." in side
 
     def test_streken_med_plassene_foelger_lista_etter_neste_henting(self, klient):
         """Ville feilet hvis streken med én rute per plass sluttet å vise
@@ -641,7 +645,10 @@ class TestDemoen:
         assert '<p class="antall-egne">3 egne aksjer · appen følger 18 av 18</p>' in side
         flere = _side(demoklient, "/min-liste")
         assert '<p class="antall-egne">Appen følger 18 av 18, som er taket.</p>' in flere
-        assert "Start med dagens 18" in flere
+        # Gruppens svar 14.12 kl. 15:10: «Start med dagens 18» i steg 3 er borte;
+        # en full liste har setningen om å bytte.
+        assert "Start med dagens" not in flere
+        assert "Bytt ut en aksje for å følge en annen. Byttet skjer ved neste henting." in flere
 
     def test_tallene_i_demoen_etter_foelg(self, demoklient):
         """Ville feilet hvis demoen talte aksjen som venter, i overskriften.

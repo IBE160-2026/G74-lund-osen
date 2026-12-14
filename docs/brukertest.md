@@ -2,7 +2,7 @@
 title: "Brukertesten"
 status: aktiv
 created: 2026-10-23
-updated: 2026-12-14T14:55
+updated: 2026-12-14T18:36
 ---
 
 # Brukertesten
@@ -386,6 +386,34 @@ Funnene fra installasjonen samme dag står under [«Brukertesten av installasjon
 ### 14.12
 
 Prøven mandag 14.12 føres her etterpå.
+
+#### Testen av main 14.12
+
+*Lagt til 2026-12-14 (gruppens notater kl. 18:02–18:04, instruksjonen i `docs/ai-prompts/2026-12-14.md`):* testen ble tatt på en ny Windows-bruker med ZIP-fila fra **main**, ikke fra grenen for 8.47, fordi lenken ikke kunne limes inn hos den nye brukeren. Gruppen tar testen av 8.47 på nytt (svaret kl. 18:05). Funnene med gruppens ord:
+
+- «måtte si J til uv»
+- «Gemma ble ikke installert automatisk når man startet appen»
+- «EODHD-vinduet åpnet først, så forstod ikke hva man måtte gjøre … vi skulle jo ha en hjelpetekst her før vinduet kom opp»
+- «børsen for alle aksjene ble hentet»: lista over Oslo Børs fra 8.46 virket.
+- Ved ny start kom spørsmålet om språkmodellen. Valg 1 ble tatt, og Gemma ble installert.
+- I «Følg en aksje» ga søket ingen treff når noen bokstaver var skrevet, men med «Vis alle» kom aksjen fram (8.46). Årsaken er lagt fram for gruppen, og ingenting er rettet før gruppen har svart.
+
+Testen var av main, ikke av 8.47. De tre første funnene er det 8.47 retter.
+
+*Lagt til 2026-12-14 (gruppens notater kl. 18:05):* to funn til fra samme test.
+
+- **Omvisningen:** i to steg står boksen høyere opp enn i de andre, så knappene flytter seg og musa må flyttes. Akseptkriteriet fra 12.12 er at knappene står på samme sted i alle steg. Det rettes etter testen, før 8.49 flettes.
+- **«Børsdagen kort fortalt» var tom.** Det var ventet, fordi Gemma ikke ble installert der. Funnet er at siden uten modell ikke sier hvorfor teksten mangler. Det er det 8.49 retter, og testene for 8.49 har det med.
+
+#### Installasjonstesten av 8.47 14.12
+
+*Lagt til 2026-12-14 (gruppens svar kl. 18:35, rådet anbefalte det):* testen ble tatt på en ny Windows-bruker, med mappa `…-story-8-47-installasjonen-uten-hjelp`, altså grenen for 8.47.
+
+- Det kom ikke noe spørsmål om uv, ikke noe «1» for Gemma og ikke noe eget vindu for Gemma.
+- Nøkkelen ble godtatt, snarveien ble laget, og appen åpnet seg av seg selv.
+- Tiden: ca. 1 + 4 minutter for installasjonen og 2 minutter til appen åpnet seg, 7 minutter i alt.
+- Kursene ble ikke hentet, fordi testkontoen hos EODHD hadde brukt sine 20 kall i testen av main samme ettermiddag. Gruppens konto var ikke brukt.
+- Funn, med gruppens ord: «vinduet åpnet seg til eodhd, jeg gikk tilbake og der stod det hva jeg skulle gjøre, men kanskje 15 sek pause før vinduet åpner seg hadde vært lurt.» Det rettes i 8.47 før flettingen: forklaringen om nøkkelen står først, og nettleseren åpnes etter 15 sekunder.
 
 ## Funnene
 
