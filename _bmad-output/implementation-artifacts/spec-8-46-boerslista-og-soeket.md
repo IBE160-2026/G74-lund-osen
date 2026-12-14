@@ -2,7 +2,7 @@
 title: 'Story 8.46: Lista over Oslo Børs hentes, og søket på «Følg en aksje» viser treff fra starten først'
 type: 'feature'
 created: '2026-12-13'
-updated: 2026-12-14T13:11
+updated: 2026-12-14T13:50
 status: 'in-review'
 route: 'dispatch'
 baseline_commit: '88ca1c67'
@@ -262,6 +262,10 @@ Etter gruppens svar 14.12 kl. 10:50 (se «Gruppens svar 14.12 kl. 10:50»):
 | `821b7874` | Denne spesifikasjonen: svaret og de røde kjøringene |
 | `f74633bf` | Test T3: `data-kode` står med små bokstaver (feil i testen, funnet i den grønne kjøringen) |
 | `c5fcb811` | `src/boerslista.py` i `FILENE_BAK_AKSJESIDEN`, og avtrykkene |
+| `e74b7983` | Denne spesifikasjonen: den grønne kjøringen |
+| `1aa2fe3e` | Main flettet inn igjen (konflikt i `last_updated` i sprint-status) |
+| `89c606e7` | Main med #222 flettet inn, og avtrykkene regnet ut på nytt |
+| `e939561b` | `test_soeket_uten_skript` (8.22) venter treffene fra starten først også i radene som er skjult (AK7), funnet i CI på PR #223 |
 
 ## Avvik
 
