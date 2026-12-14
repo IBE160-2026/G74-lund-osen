@@ -2881,6 +2881,10 @@ def _boersdagen(
     except (RuntimeError, sqlite3.Error, ValueError):
         merkede, vurderinger_naa = set(), {}
     min_liste = min_liste_linje(lista_naa, vurderinger_naa, merkede)
+    # U171 (gruppens svar 14.12 kl. 19:03–19:06 og 22:26): er Min liste de
+    # samme aksjene som lista, gjentar linja «Blant dem var», så den står ikke.
+    if lista_naa and {a.symbol for a in lista_naa} <= set(merkede):
+        min_liste = None
     return {
         **bryter,
         "tekst": visning.tekst,
