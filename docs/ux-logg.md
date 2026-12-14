@@ -2,7 +2,7 @@
 title: "UX-loggen"
 status: aktiv
 created: 2026-10-20
-updated: 2026-12-14T19:43
+updated: 2026-12-14T20:58
 ---
 
 # UX-loggen
@@ -849,6 +849,7 @@ Talt: løst 7, delvis 3, står 34, må ses på siden 1, i alt 45.
 | U171 | 14.12, gruppens test av main | Oversikten, «Børsdagen kort fortalt» | Når Min liste er de samme 15 aksjene, står lista dobbelt («Blant dem var» og «I Min liste skilte … seg ut»), og den siste setningen brytes («og 6 andre» / «seg ut.»). | Gruppens svar 14.12 kl. 19:03–19:06, steg 3 (b) (`docs/ai-prompts/2026-12-14.md`) | Delen om Min liste vises bare når Min liste er ulik de 15 (gruppens svar). | Teksten om dagen på oversikten | Etter 23:58 14.12 |
 | U172 | 14.12 kl. 19:20, gruppens test av den ekte versjonen | Oversikten, Min liste, «Din egen liste», «Følg en aksje», aksjesiden, notatene og KI-teksten | Aksjer brukeren følger selv (merket «Egen»), vises med «ASA» i navnet, for eksempel «Solstad Maritime ASA» og «Atea ASA», mens de 15 står uten. | Funnet kl. 19:20 (`docs/ai-prompts/2026-12-14.md`) | « ASA» og « ASA.» på slutten tas bort der navnet vises; navnet som lagres, endres ikke (gruppens svar, rådet anbefalte det). | Én funksjon for visningsnavnet, brukt der navnene leses | Egen liten PR, før 22:10 hvis det er plass, ellers etter 23:58 |
 | U173 | 14.12, gruppens test av den ekte versjonen | «Dine egne aksjer» | Den svarte overskriftsraden («Selskap / Status») er for høy, med et tomt felt under teksten. | Gruppens svar kl. 19:23 (`docs/ai-prompts/2026-12-14.md`) | Raden like lav som overskriftsradene i de andre tabellene (gruppens svar). | Stilen for kolonneraden i den tabellen | Samme PR som U172 |
+| U174 | 14.12, installasjonstesten av 8.47 | Oversikten og Børsometeret uten kurser i basen | Sidene viser «Ingen kurser i basen ennå. Hent dem med `uv run python src/fetch_prices.py`.» Teksten forklarer hva man gjør, men nevner ikke at kvoten hos EODHD kan være brukt opp. Gruppen så det da testkontoen hadde brukt opp kvoten. | Gruppens svar 14.12 kl. 20:38 (`docs/ai-prompts/2026-12-14.md`) | Ingen før innleveringen: teksten står som den er (gruppens svar, rådet anbefalte det). | `index.html` og `boersometer.html` | Står, endres ikke før innleveringen |
 
 *Lagt til 2026-12-09 (story 8.37c, gjennomgangen av rettingene, AKF5):* U155 er G17 fra gjennomgangen av PR 2 i 8.37c, ikke et funn fra nettlesertesten, og raden står her fordi U154 står her. Setningen om avvikling og fusjon hører til steg 27 i omvisningen, som raden nå sier.
 
@@ -877,6 +878,8 @@ Talt: løst 7, delvis 3, står 34, må ses på siden 1, i alt 45.
 *Lagt til 2026-12-14 (funnet kl. 19:20 og gruppens svar kl. 19:23):* U172 og U173 er fra gruppens test av den ekte versjonen, og rettes i samme lille PR.
 
 *Rettet 2026-12-14:* funnene fra gruppens tester 14.12 kl. 19:03–19:23 ble først ført som U161–U164, men de numrene har funnene fra brukertest 3 (13.12) på README-grenen. De har fått de ledige numrene U170–U173.
+
+*Lagt til 2026-12-14 (gruppens svar kl. 20:38, rådet anbefalte det):* U174 er fra installasjonstesten av 8.47, da kursene ikke ble hentet fordi testkontoen hadde brukt opp kvoten. Teksten endres ikke før innleveringen.
 
 ## Funnene fra brukertest 3 og installasjonen, 13.12
 
