@@ -2,7 +2,7 @@
 title: 'Story 8.47: Installasjonen uten hjelp'
 type: 'feature'
 created: '2026-12-13'
-updated: '2026-12-14T01:45'
+updated: '2026-12-14T01:51'
 status: 'in-progress'
 route: 'dispatch'
 baseline_commit: '9edb24a9'
@@ -550,6 +550,62 @@ Rådet anbefalte alle. Ordrett i dagsfila 14.12.
 
 Da står ingen åpne på middels eller høyt fra spørsmålene.
 
+### Gruppens svar 14.12 kl. 01:47: korte linjer i vinduet, det tekniske i loggfila
+
+Rådet anbefalte det. Ordrett i dagsfila 14.12. Steg 1 i samme svar (KI-teksten
+feilet ved prøven) undersøkes av vinduet, ikke her: `src/ki_lokal.py` og
+tidsfristen der er ikke endret. Bygget på Windows og Mac:
+
+1. **Loggfila** er `data\start.log` i mappa med appen (`data/start.log` på
+   Mac). `uv sync`, `src/demo.py` og `src/fetch_prices.py` skriver alt dit, med
+   en linje med tidspunktet foran hver kjøring: antall kall, kvoter, AD-7,
+   story-numre, antall børsdager og filnavn. Webserveren skriver det den
+   skriver på stderr (waitress), til `data\webserver.log`, som skrives på
+   nytt ved hver start. `data/` committes aldri (regel 10).
+2. **Vinduet viser korte linjer**, ordrett:
+   - «Installerer appen … ferdig» (`uv sync`)
+   - «Lager demodataene … ferdig» (demoen)
+   - «Henter kursene, regner signalet og lager KI-tekst … ferdig» (den ekte
+     versjonen; spørsmål 13)
+   - «Åpner OSE Signal …», i stedet for «Starter appen.»
+   Feiler et steg, står «feilet» i stedet for «ferdig».
+3. **Feiler noe**, sier vinduet det med én linje og hvor loggfila ligger,
+   ordrett, med ‹sti› for hele stien:
+   - «Installasjonen av appen feilet. Sjekk at maskinen er koblet til nettet,
+     og dobbeltklikk på nytt. Loggfila: ‹sti›»
+   - «Installasjonen av appen feilet, fordi den andre versjonen av OSE Signal
+     kjører fra denne mappa. Lukk vinduet der den kjører, og dobbeltklikk på
+     nytt. Loggfila: ‹sti›»
+   - «Demodataene kunne ikke lages. Lukk andre vinduer der demoen kjører, og
+     dobbeltklikk på nytt. Loggfila: ‹sti›»
+   - «Kursene ble ikke hentet. Appen åpnes likevel, med det som er hentet før.
+     Loggfila: ‹sti›» (appen åpnes, som før)
+   - «appen svarte ikke etter 2 minutter. Lukk vinduet og dobbeltklikk på
+     nytt. Loggfila: ‹sti til webserver.log›»
+   - «appen stoppet med kode ‹n›. … Ellers står grunnen i loggfila ‹sti til
+     webserver.log›: lukk vinduet og dobbeltklikk på nytt.»
+   Stopp-linjene har som før «Noe gikk galt: » foran og linja om hjelpen
+   under.
+4. **Snarveien uten spørsmål og ingen ventetid på 30 sekunder** var bygget
+   før (AK1 og AK8, `frist.ps1` er borte). Sjekket på nytt i koden 14.12.
+
+**Spørsmål fra svaret kl. 01:47** (regel 25):
+
+13. **Én linje for hentingen** (middels). Svaret har «Henter kursene …
+    ferdig», «Regner signalet … ferdig» og «Lager KI-tekst … ferdig» som
+    eksempler. Alle tre skjer i `src/fetch_prices.py`, i én kjøring, og
+    vinduet kan ikke se når én del er ferdig uten at hentingen skriver egne
+    merker for det. *Forslag:* én linje, «Henter kursene, regner signalet og
+    lager KI-tekst … ferdig», som bygget. Tre linjer krever en endring i
+    hentingen, som også kveldsjobben bruker.
+14. **Installasjonen av uv** (lav). Linjene om uv («Appen trenger uv …» og
+    «uv er ikke installert, så den installeres nå …») og utskriften fra
+    installasjonen står som før, fordi README-en viser den samme kommandoen,
+    og den bare kjører når uv mangler. *Forslag:* som bygget.
+15. **KI-linjene** (lav). «Henter Ollama … 45 %», «Henter Gemma … 45 %» og
+    linjene om plass og feil i `ki-modell.ps1` står i vinduet, fordi de
+    allerede er korte og med vanlige ord. *Forslag:* som bygget.
+
 ### Gruppens tillegg 14.12 kl. 01:44: nøkkelen og ventetiden
 
 Rådet anbefalte det. Ordrett i dagsfila 14.12. Funnet fra gruppens prøve er
@@ -670,6 +726,17 @@ svarene i `docs/brukertest.md` etterpå.
   Egenskaper (høyreklikk) på mappene `%LOCALAPPDATA%\OSE Signal\Ollama` og
   `%USERPROFILE%\.ollama\models`, og skriv tallene hver for seg og summen.
   Ledig plass på disken før og etter: ___ GB og ___ GB.
+
+**Korte linjer og loggfila (svaret kl. 01:47)**
+
+- L1. Vinduet viste bare korte linjer, som «Installerer appen … ferdig» og
+  «Henter kursene, regner signalet og lager KI-tekst … ferdig», uten antall
+  kall, kvoter, AD-7, story-numre, antall børsdager, waitress eller filnavn:
+  ja eller nei. Skriv ned en linje som var teknisk.
+- L2. `data\start.log` i mappa finnes og har det tekniske fra hentingen: ja
+  eller nei.
+- L3. Snarveien ble laget uten spørsmål, og vinduet ventet ikke 30 sekunder
+  på noe: ja eller nei.
 
 **Lenken og etterpå**
 
