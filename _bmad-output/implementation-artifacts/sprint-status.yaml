@@ -333,6 +333,9 @@ development_status:
   # 2026-12-14: spesifikasjonen er skrevet paa grenen story-8-51-ki-venter-paa-modellen, og storyen bygges i natt.
   # 2026-12-14: flettet i 68854902 (#220) etter gruppens svar kl. 10:50, laast til 085a4836, med CI groenn.
   8-51-ki-venter-paa-modellen: done
+  # Story 8.49 (2026-12-14, gruppens svar kl. 01:50, steg 1-2): KI-grunnen paa sidene og bunnlinja.
+  # 2026-12-14: spesifikasjonen er skrevet, og storyen bygges paa grenen story-8-49-ki-grunnen-og-bunnlinja.
+  8-49-ki-grunnen-og-bunnlinja: in-progress
   epic-8-retrospective: optional
 
   epic-9: in-progress

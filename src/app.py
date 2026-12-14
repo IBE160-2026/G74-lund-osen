@@ -607,13 +607,9 @@ EKTE_VERSJONEN_URL = "https://github.com/IBE160-2026/G74-lund-osen#den-ekte-vers
 # Appen viser ikke filene i docs/, saa lenken gaar til GitHub, som over.
 KI_TEKSTEN_URL = "https://github.com/IBE160-2026/G74-lund-osen/blob/main/docs/installasjon.md#ki-teksten"
 
-# Story 8.0c (tillegget 11.10, svar 4): linja nederst paa alle sidene. Én
-# innstilling avgjoer den, og docs/innlevering.md §5 sier at den avgjoeres
-# ved innleveringen.
-# Story 3.3k (tillegg 1, gruppens svar 12.11 kl. 16:23 og forslaget i spoersmaal 1):
-# linja sier at versjon 1 er ferdig, som README-en etter 8.26. Navnene staar.
-UNDER_ARBEID = True
-UNDER_ARBEID_TEKST = "Versjon 1 er ferdig."
+# Story 8.49 (gruppens svar 14.12 kl. 01:50, steg 2): linja nederst paa alle
+# sidene, «Versjon 1 er ferdig.» (8.0c og 3.3k), er tatt bort, med UNDER_ARBEID
+# og UNDER_ARBEID_TEKST. README-en beholder setningen i innledningen.
 
 
 @app.context_processor
@@ -690,7 +686,6 @@ def _eksempeltall():
         "signal_trenger": nodvendige_dager(STANDARD),
         "ekte_versjonen_url": EKTE_VERSJONEN_URL,
         "ki_teksten_url": KI_TEKSTEN_URL,
-        "under_arbeid": UNDER_ARBEID_TEKST if UNDER_ARBEID else None,
     }
 
 
@@ -2871,7 +2866,8 @@ def _boersdagen(
         return {**bryter, "uten": DAGEN_UTEN}
     visning = bygg_dagsvisning(rad, grunnlag)
     if not visning.vist:
-        return {**bryter, "uten": DAGEN_UTEN}
+        # Story 8.49 (gruppens svar 14.12 kl. 01:50 og 02:05): grunnen, når raden sier den.
+        return {**bryter, "uten": visning.uten or DAGEN_UTEN}
     # Story 10.10, spoersmaal 10: Min liste er en linje appen skriver under
     # teksten, av lista slik den er naa, saa den aldri blir feil og teksten
     # ikke forsvinner naar lista endres (FR-607). Story 10.13: lista naa er
