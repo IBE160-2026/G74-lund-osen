@@ -95,7 +95,8 @@ def ekte(ektemal, monkeypatch):
 def dataene(side: str) -> dict:
     m = re.search(
         r'<div id="omvisning" hidden data-side="([^"]*)" data-steg="([^"]*)" data-hopp="([^"]*)" '
-        r'data-aksjen="([^"]*)"></div>',
+        # Story 8.44 (AK44): versjonen står etter aksjen.
+        r'data-aksjen="([^"]*)"(?: data-versjon="[^"]*")?></div>',
         side,
     )
     assert m, "dataene for omvisningen mangler"

@@ -216,15 +216,18 @@ const OMVISNING = {
   AKSJEN: "ose-omvisning-aksje", // sessionStorage: adressen til aksjesiden
   HOPP: "ose-omvisning-hopp", // sessionStorage: stegene som hoppes over
   MANGLER: "ose-omvisning-mangler", // sessionStorage: steg som manglet på siden sin
-  VIST: "ose-omvisning-vist", // localStorage: gangene den har åpnet seg selv, eller DEL1
   // Story 8.48 (instruksjonen 13.12 kl. 23:47, steg 3): den åpner seg selv på
   // del 1 de tre første gangene appen åpnes, og ikke etter at del 1 er gått
   // gjennom («Utforsk selv» eller «Fortsett til del 2»). «Lukk» midt i del 1
-  // stopper bare den gangen (gruppens svar 14.12 kl. 01:08). «ja» er fra før
-  // 8.48, da den åpnet seg selv én gang, og står for at den har gjort det.
+  // stopper bare den gangen (gruppens svar 14.12 kl. 01:08). Gangene, eller
+  // DEL1, står i localStorage med én nøkkel for demoen og én for den ekte
+  // versjonen (vistNoekkel), som i 8.44 (gruppens svar 14.12 kl. 10:50,
+  // spørsmål 10). Den gamle nøkkelen «ose-omvisning-vist» leses ikke, så den
+  // regnes som ingen gang.
   GANGER: 3,
   DEL1: "del1",
-  I_FANEN: "ose-omvisning-i-fanen", // sessionStorage: har vært i gang i fanen
+  // Gjennomgangen 14.12 (ECH7 i 8.44): én nøkkel for hver versjon (iFanenNoekkel).
+  I_FANEN: "ose-omvisning-i-fanen", // sessionStorage, med -demo eller -ekte
   DELEN: "ose-omvisning-delen", // sessionStorage: "1", "2" eller "hele"
   BRED: 1056, // fra denne bredden står hjelpen og panelet i kanten
   LUFT: 8, // ringen står så langt utenfor det ringede
@@ -383,6 +386,17 @@ const OMVISNING = {
   },
   skalAapneSelv(side, vist, iGang) {
     return side === "oversikt" && !iGang && OMVISNING.gangene(vist) < OMVISNING.GANGER;
+  },
+
+  // Nøkkelen i localStorage: hver sin for demoen og den ekte versjonen, som
+  // begge står på 127.0.0.1:8000.
+  vistNoekkel(versjon) {
+    return versjon === "demo" ? "ose-omvisning-demo" : "ose-omvisning-ekte";
+  },
+  // Gjennomgangen 14.12 (ECH7): at omvisningen har vært i gang i fanen,
+  // huskes for hver versjon, så demoen ikke stopper den ekte versjonen.
+  iFanenNoekkel(versjon) {
+    return OMVISNING.I_FANEN + (versjon === "demo" ? "-demo" : "-ekte");
   },
 
   // Spørsmål 18: omvisningen starter på oversikten uten valg. Står siden et
@@ -547,6 +561,8 @@ if (typeof module === "object" && module.exports) {
   if (!Array.isArray(steg) || steg.length === 0) return;
   const O = OMVISNING;
   const SIDE = data.dataset.side;
+  const vist = O.vistNoekkel(data.dataset.versjon);
+  const iFanenNoekkel = O.iFanenNoekkel(data.dataset.versjon);
   const rot = document.documentElement;
   let boksen = null;
   let ringene = [];
@@ -1126,7 +1142,7 @@ if (typeof module === "object" && module.exports) {
   // (gruppens svar 14.12 kl. 01:08). «Lukk» og Esc stopper bare denne gangen,
   // og hele omvisningen, som ikke har valgsteget, stopper ikke selvåpningen.
   function del1Ferdig() {
-    skriv("localStorage", O.VIST, O.DEL1);
+    skriv("localStorage", vist, O.DEL1);
   }
 
   function gaaTil(i, retning) {
@@ -1313,8 +1329,8 @@ if (typeof module === "object" && module.exports) {
   // delen: "1", "2" eller "hele" (story 8.48), eller ingen uten deler.
   function start(delen) {
     if (boksen) avslutt();
-    if (!toDeler) skriv("localStorage", O.VIST, "ja");
-    skriv("sessionStorage", O.I_FANEN, "1");
+    if (!toDeler) skriv("localStorage", vist, "ja");
+    skriv("sessionStorage", iFanenNoekkel, "1");
     skriv("sessionStorage", O.DELEN, toDeler && typeof delen === "string" ? delen : null);
     skriv("sessionStorage", O.AKSJEN, null);
     skriv("sessionStorage", O.HOPP, null);
@@ -1374,10 +1390,10 @@ if (typeof module === "object" && module.exports) {
     if (boksen) rydd();
     // Story 8.48: én gang hver gang appen åpnes, altså én gang i fanen, og
     // på del 1. Gangene telles i localStorage.
-    const vist = les("localStorage", O.VIST);
-    const iFanen = les("sessionStorage", O.I_FANEN) !== null;
-    if (O.skalAapneSelv(SIDE, vist, iFanen) && her() === O.ADRESSE.oversikt) {
-      if (toDeler) skriv("localStorage", O.VIST, O.etterAapning(vist));
+    const gangene = les("localStorage", vist);
+    const iFanen = les("sessionStorage", iFanenNoekkel) !== null;
+    if (O.skalAapneSelv(SIDE, gangene, iFanen) && her() === O.ADRESSE.oversikt) {
+      if (toDeler) skriv("localStorage", vist, O.etterAapning(gangene));
       start("1");
     }
   }

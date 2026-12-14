@@ -392,7 +392,8 @@ class TestNoeklenePerVersjon:
     ikke. Ville feilet med den gamle nøkkelen, eller én nøkkel for begge."""
 
     def test_skriptet_leser_ikke_den_gamle_noekkelen(self):
-        assert "ose-omvisning-vist" not in SKRIPTET.read_text(encoding="utf-8")
+        skriptet = SKRIPTET.read_text(encoding="utf-8")
+        assert '"ose-omvisning-vist"' not in skriptet and "'ose-omvisning-vist'" not in skriptet
 
     @pytest.mark.skipif(NODE is None, reason="Node finnes ikke")
     def test_en_noekkel_for_hver_versjon(self):
