@@ -1077,10 +1077,11 @@ def _innhold(
             ]
         )
     if nr == 22:
-        # Story 8.48: uten oppfordring om å trykke.
+        # Story 8.48: uten oppfordring om å trykke. Gjennomgangen av 8.48
+        # (L6): i del 2 står steget på aksjesiden åpnet fra Min liste.
         return avsnitt(
-            "Øverst står siden du kom fra, for eksempel ‹ Markedsoversikt eller ‹ Børsometer. Når omvisningen er "
-            "ferdig, kan du trykke der for å gå tilbake."
+            "Øverst står siden du kom fra, for eksempel ‹ Min liste, ‹ Markedsoversikt eller ‹ Børsometer. Når "
+            "omvisningen er ferdig, kan du trykke der for å gå tilbake."
         )
     if nr == 23:
         return Markup("").join(
