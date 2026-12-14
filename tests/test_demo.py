@@ -549,7 +549,8 @@ class TestSidene:
         # Story 3.3i (U51): lenken til den ekte versjonen etter merket.
         assert f'<p class="eksempeltall">{app_modul.EKSEMPELTALL_MERKE} Ekte kurser' in stripe
         assert app_modul.EKSEMPELTALL_MERKE in html
-        assert app_modul.UNDER_ARBEID_TEKST in html
+        # Story 8.49 (svaret 14.12 kl. 01:50, steg 2): linja nederst er tatt bort.
+        assert "Versjon 1 er ferdig" not in html
 
     def test_en_demobase_som_ose_db_migreres_ikke(self, klient, mal, monkeypatch):
         """BH6: uten bryteren, med en demobase der den ekte skal ligge, viser
@@ -630,7 +631,8 @@ class TestStory80cIDemoen:
         # Story 8.38 (AK36): og oppsettet, som er modellens ord.
         detalj = re.sub(r'<div class="ki-oppsett">.*?<!-- /ki-oppsett -->', "", detalj, flags=re.DOTALL)
         for html in (oversikt, detalj):
-            assert app_modul.UNDER_ARBEID_TEKST in html
+            # Story 8.49: linja nederst er tatt bort.
+            assert "Versjon 1 er ferdig" not in html
             assert app_modul.EKSEMPELTALL_MERKE in html
             assert "popovertarget=" in html
             for ord_ in VALGT_BORT:

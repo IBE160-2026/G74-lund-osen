@@ -2853,10 +2853,8 @@ def _avtrykk_bak_bildet(filene: tuple[str, ...] = MALENE_BAK_BILDET) -> str:
     for fil in sorted(set(filer)):
         sum_.update(fil.encode("utf-8") + b"\0" + (ROT / fil).read_bytes().replace(b"\r\n", b"\n") + b"\0")
     sum_.update(b"EKSEMPELTALL_MERKE\0" + app_modul.EKSEMPELTALL_MERKE.encode("utf-8"))
-    # Story 3.3k (tillegg 1): linja nederst står på alle sidene, også oversikten, som ikke
-    # har app.py i lista. Uten den endret oversikten ved 390 px seg mens avtrykket sto.
-    linja = app_modul.UNDER_ARBEID_TEKST if app_modul.UNDER_ARBEID else ""
-    sum_.update(b"UNDER_ARBEID_TEKST\0" + linja.encode("utf-8"))
+    # Story 3.3k (tillegg 1) tok med linja nederst. Story 8.49 (svaret 14.12 kl.
+    # 01:50, steg 2) tok den bort fra sidene, og den er ute av avtrykket.
     return sum_.hexdigest()
 
 
