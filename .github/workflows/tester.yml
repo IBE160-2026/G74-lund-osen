@@ -403,7 +403,9 @@ jobs:
           if (-not $ok) { Write-Error 'Start demoen svarte ikke med Eksempeltall'; exit 1 }
           # Forprøven 24.10 (funn 4): æ, ø og å fra demo.py og fra skriptet, gjennom
           # Windows PowerShell 5.1 og til fila.
-          $ut = [string](Get-Content -Raw -Encoding utf8 $logg) + [string](Get-Content -Raw -Encoding utf8 "$logg.err" -ErrorAction SilentlyContinue)
+          # Story 8.47 (svaret 14.12 kl. 01:47): utskriften fra demo.py står i
+          # loggfila data\start.log, ikke i vinduet.
+          $ut = [string](Get-Content -Raw -Encoding utf8 $logg) + [string](Get-Content -Raw -Encoding utf8 "$logg.err" -ErrorAction SilentlyContinue) + [string](Get-Content -Raw -Encoding utf8 'data\start.log' -ErrorAction SilentlyContinue)
           foreach ($t in 'ikke data fra Oslo Børs', 'aksjer på siste dag', 'Vinduet må være åpent') {
             if (-not $ut.Contains($t)) { Write-Error "Utskriften fra Start demoen mangler «$t»"; exit 1 }
           }
@@ -448,6 +450,11 @@ jobs:
           pkill -f "waitress-serve --listen=127.0.0.1:8000" || true
           echo "De siste linjene fra «Start demoen»:"
           tail -n 80 "$RUNNER_TEMP/start-demoen.log"
+          # Story 8.47 (svaret 14.12 kl. 01:47): utskriften fra demo.py står i
+          # loggfila data/start.log, ikke i vinduet.
+          echo "Loggfila data/start.log:"
+          tail -n 40 data/start.log || true
+          cat data/start.log >> "$RUNNER_TEMP/start-demoen.log" 2>/dev/null || true
           [ "$ok" = 1 ] || { echo "Start demoen svarte ikke med Eksempeltall"; exit 1; }
           # Forprøven 24.10 (funn 4): æ, ø og å fra demo.py og fra skriptet.
           for t in 'ikke data fra Oslo Børs' 'aksjer på siste dag' 'Vinduet må være åpent'; do

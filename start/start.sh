@@ -159,6 +159,29 @@ aapne() {
 # Til mappa skriptet ligger i, uansett hvor det ble startet fra.
 cd "$(dirname "$0")/.." || stopp "fant ikke mappa til appen. Pakk ut ZIP-fila på nytt, og dobbeltklikk på nytt."
 
+# Story 8.47 (gruppens svar 14.12 kl. 01:47): vinduet viser korte linjer med
+# vanlige ord. Det tekniske fra uv sync, demoen og hentingen går til
+# loggfila, og webserveren skriver til sin egen. Feiler noe, sier vinduet
+# det med én linje og stien til loggfila.
+LOGG="$PWD/data/start.log"
+LOGG_WEB="$PWD/data/webserver.log"
+
+# Kjører kommandoen med utskriften i loggfila, og viser bare «‹tekst› …
+# ferdig» eller «… feilet». Gir koden kommandoen gikk ut med.
+kjoer_steg() {
+    tekst=$1
+    shift
+    printf '%s … ' "$tekst"
+    mkdir -p "${LOGG%/*}"
+    {
+        echo "=== $(date '+%Y-%m-%d %H:%M:%S') $tekst: $* ==="
+        "$@"
+    } >>"$LOGG" 2>&1
+    steg_kode=$?
+    if [ "$steg_kode" = 0 ]; then echo "ferdig"; else echo "feilet"; fi
+    return "$steg_kode"
+}
+
 if [ "$VERSJON" = "demo" ]; then
     echo "OSE Signal: demoen, med oppdiktede selskaper og kurser."
 else
@@ -195,18 +218,16 @@ if ! command -v uv >/dev/null 2>&1; then
     command -v uv >/dev/null 2>&1 || stopp "uv ble ikke funnet etter installasjonen. Lukk vinduet og dobbeltklikk på nytt."
 fi
 
-echo "Installerer pakkene (uv sync). Første gang tar det noen minutter."
-uv sync
+kjoer_steg "Installerer appen" uv sync
 if [ $? != 0 ]; then
     # Gjennomgangen av 3.5e (BH, ECH): den andre versjonen kan holde filer i
     # .venv åpne, og da er nettet feil grunn.
-    [ -z "$ANDRE_VERSJON" ] || stopp "uv sync feilet. Den andre versjonen av OSE Signal kjører fra denne mappa og kan holde filene i .venv åpne. Lukk vinduet der den kjører, og dobbeltklikk på nytt."
-    stopp "uv sync feilet. Sjekk at maskinen er koblet til nettet, og dobbeltklikk på nytt."
+    [ -z "$ANDRE_VERSJON" ] || stopp "Installasjonen av appen feilet, fordi den andre versjonen av OSE Signal kjører fra denne mappa. Lukk vinduet der den kjører, og dobbeltklikk på nytt. Loggfila: $LOGG"
+    stopp "Installasjonen av appen feilet. Sjekk at maskinen er koblet til nettet, og dobbeltklikk på nytt. Loggfila: $LOGG"
 fi
 
 if [ "$VERSJON" = "demo" ]; then
-    echo "Lager demobasen."
-    uv run python src/demo.py || stopp "demobasen kunne ikke lages. Grunnen står i linjene over. Lukk andre vinduer der demoen kjører, og dobbeltklikk på nytt."
+    kjoer_steg "Lager demodataene" uv run python src/demo.py || stopp "Demodataene kunne ikke lages. Lukk andre vinduer der demoen kjører, og dobbeltklikk på nytt. Loggfila: $LOGG"
     export OSE_DEMO=1
 else
     unset OSE_DEMO
@@ -236,22 +257,19 @@ else
         # Tillegget kl. 01:44: takke-setningen, uten Gemma på Mac (svaret kl. 00:28).
         echo "Takk! Nøkkelen er lagret. Nå installeres resten av appen. Første gang tar det $FOERSTE_GANG_TID. Du trenger ikke gjøre noe. OSE Signal åpnes av seg selv i nettleseren når den er klar."
     fi
-    echo "Henter kurser. Er alt hentet, brukes ingen kall."
-    uv run python src/fetch_prices.py
+    kjoer_steg "Henter kursene, regner signalet og lager KI-tekst" uv run python src/fetch_prices.py
     kode=$?
-    if [ "$kode" != 0 ]; then
-        echo "Hentingen gikk ut med kode $kode. Grunnen står i linjene over. Appen starter likevel, med det som er hentet før."
-        echo "Er nøkkelen feil, sletter du det som står etter EODHD_API_KEY= i .env, så spør vinduet etter den på nytt neste gang."
-    fi
+    [ "$kode" = 0 ] || echo "Kursene ble ikke hentet. Appen åpnes likevel, med det som er hentet før. Loggfila: $LOGG"
 fi
 
 # 3.5e: den andre versjonen stoppes først nå. Svarer et annet program på
 # porten nå, stoppes det ikke, og vinduet sier hva man gjør.
 frigjoer_porten stopp
 
-echo "Starter appen."
+echo "Åpner OSE Signal …"
+mkdir -p "${LOGG_WEB%/*}"
 # Forprøven 24.10 (funn 6): 8 tråder, så waitress ikke skriver «Task queue depth».
-PYTHONPATH=src uv run waitress-serve --listen=127.0.0.1:8000 --threads=8 app:app &
+PYTHONPATH=src uv run waitress-serve --listen=127.0.0.1:8000 --threads=8 app:app 2>"$LOGG_WEB" &
 server=$!
 trap 'kill "$server" 2>/dev/null' EXIT
 # Gjennomgangen (BH5, ECH8): Ctrl+C og et lukket vindu stopper også skriptet.
@@ -265,7 +283,7 @@ while [ $i -lt 120 ]; do
     sleep 1
     i=$((i + 1))
 done
-[ "$klar" = 1 ] || stopp "appen svarte ikke etter 2 minutter. Grunnen står i linjene over. Lukk vinduet og dobbeltklikk på nytt."
+[ "$klar" = 1 ] || stopp "appen svarte ikke etter 2 minutter. Lukk vinduet og dobbeltklikk på nytt. Loggfila: $LOGG_WEB"
 
 echo
 echo "Appen kjører."
@@ -277,4 +295,4 @@ printf '\033]8;;%s\033\\%s\033]8;;\033\\\n' "$ADRESSE" "Trykk her for å åpne O
 wait "$server"
 kode=$?
 # Gjennomgangen (BH2, VG2): stopper appen av seg selv, står beskjeden.
-[ "$kode" = 0 ] || stopp "appen stoppet med kode $kode. Startet du demoen eller den ekte versjonen i et annet vindu, er det den som kjører nå, og dette vinduet kan lukkes. Ellers står grunnen i linjene over: lukk vinduet og dobbeltklikk på nytt."
+[ "$kode" = 0 ] || stopp "appen stoppet med kode $kode. Startet du demoen eller den ekte versjonen i et annet vindu, er det den som kjører nå, og dette vinduet kan lukkes. Ellers står grunnen i loggfila $LOGG_WEB: lukk vinduet og dobbeltklikk på nytt."

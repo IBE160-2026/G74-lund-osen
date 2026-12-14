@@ -220,6 +220,48 @@ function Svarer([string]$Url) {
 # Til mappa skriptet ligger i, uansett hvor det ble startet fra.
 Set-Location -LiteralPath (Split-Path -Parent $PSScriptRoot)
 
+# Story 8.47 (gruppens svar 14.12 kl. 01:47): vinduet viser korte linjer med
+# vanlige ord. Det tekniske fra uv sync, demoen og hentingen (antall kall,
+# kvoter, AD-7, filnavn) går til loggfila, og webserveren skriver til sin
+# egen. Feiler noe, sier vinduet det med én linje og stien til loggfila.
+$Logg = Join-Path (Get-Location).ProviderPath 'data\start.log'
+$LoggWeb = Join-Path (Get-Location).ProviderPath 'data\webserver.log'
+
+function Ny-Datamappe {
+    $mappe = Split-Path -Parent $script:Logg
+    if (-not (Test-Path -LiteralPath $mappe)) { $null = New-Item -ItemType Directory -Path $mappe }
+}
+
+function Les-Delt([string]$Fil) {
+    # Et program som startet et annet og lot det stå, kan holde fila åpen.
+    $strom = [IO.File]::Open($Fil, 'Open', 'Read', 'ReadWrite')
+    try { (New-Object IO.StreamReader($strom, [Text.Encoding]::UTF8)).ReadToEnd() } finally { $strom.Dispose() }
+}
+
+# Kjører kommandoen med utskriften i loggfila, og viser bare «‹tekst› …
+# ferdig» eller «… feilet». Gir koden kommandoen gikk ut med.
+function Kjoer-Steg([string]$Tekst, [string]$Kommando) {
+    Write-Host "$Tekst … " -NoNewline
+    Ny-Datamappe
+    $deler = $Kommando -split ' '
+    $ut = [IO.Path]::GetTempFileName()
+    $feil = [IO.Path]::GetTempFileName()
+    try {
+        $prosess = Start-Process -FilePath $deler[0] -ArgumentList $deler[1..($deler.Count - 1)] -NoNewWindow -PassThru -RedirectStandardOutput $ut -RedirectStandardError $feil
+        # Uten Handle gir Windows PowerShell 5.1 ingen ExitCode etterpå.
+        $null = $prosess.Handle
+        $prosess.WaitForExit()
+        $kode = $prosess.ExitCode
+        $hode = "=== $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss') $($Tekst): $Kommando (kode $kode) ==="
+        $innhold = $hode + "`r`n" + (Les-Delt $ut) + (Les-Delt $feil) + "`r`n"
+        [IO.File]::AppendAllText($script:Logg, $innhold, (New-Object Text.UTF8Encoding($false)))
+    } finally {
+        Remove-Item -LiteralPath $ut, $feil -ErrorAction SilentlyContinue
+    }
+    if ($kode -eq 0) { Write-Host 'ferdig' } else { Write-Host 'feilet' }
+    return $kode
+}
+
 if ($Versjon -eq 'demo') {
     Write-Host 'OSE Signal: demoen, med oppdiktede selskaper og kurser.'
 } else {
@@ -260,20 +302,17 @@ if (-not (Get-Command uv -ErrorAction SilentlyContinue)) {
     }
 }
 
-Write-Host 'Installerer pakkene (uv sync). Første gang tar det noen minutter.'
-uv sync
-if ($LASTEXITCODE -ne 0) {
-    $kode = $LASTEXITCODE
+$kode = Kjoer-Steg 'Installerer appen' 'uv sync'
+if ($kode -ne 0) {
     # Gjennomgangen av 3.5e (BH, ECH): på Windows kan uv sync feile fordi
     # den andre versjonen holder filer i .venv åpne, og da er nettet feil grunn.
-    if ($AndreVersjon) { Stopp "uv sync gikk ut med kode $kode. Den andre versjonen av OSE Signal kjører fra denne mappa og kan holde filene i .venv åpne. Lukk vinduet der den kjører, og dobbeltklikk på nytt." }
-    Stopp "uv sync gikk ut med kode $kode. Sjekk at maskinen er koblet til nettet, og dobbeltklikk på nytt."
+    if ($AndreVersjon) { Stopp "Installasjonen av appen feilet, fordi den andre versjonen av OSE Signal kjører fra denne mappa. Lukk vinduet der den kjører, og dobbeltklikk på nytt. Loggfila: $Logg" }
+    Stopp "Installasjonen av appen feilet. Sjekk at maskinen er koblet til nettet, og dobbeltklikk på nytt. Loggfila: $Logg"
 }
 
 if ($Versjon -eq 'demo') {
-    Write-Host 'Lager demobasen.'
-    uv run python src/demo.py
-    if ($LASTEXITCODE -ne 0) { Stopp "demobasen kunne ikke lages (kode $LASTEXITCODE). Grunnen står i linjene over. Lukk andre vinduer der demoen kjører, og dobbeltklikk på nytt." }
+    $kode = Kjoer-Steg 'Lager demodataene' 'uv run python src/demo.py'
+    if ($kode -ne 0) { Stopp "Demodataene kunne ikke lages. Lukk andre vinduer der demoen kjører, og dobbeltklikk på nytt. Loggfila: $Logg" }
     $env:OSE_DEMO = '1'
 } else {
     Remove-Item Env:OSE_DEMO -ErrorAction SilentlyContinue
@@ -315,26 +354,23 @@ if ($Versjon -eq 'demo') {
     # spørsmål, etter nøkkelen og før første henting. Bare den ekte versjonen.
     . (Join-Path $PSScriptRoot 'ki-modell.ps1')
     Tilby-KI (Split-Path -Parent $PSScriptRoot)
-    Write-Host 'Henter kurser. Er alt hentet, brukes ingen kall.'
-    uv run python src/fetch_prices.py
-    if ($LASTEXITCODE -ne 0) {
-        Write-Host "Hentingen gikk ut med kode $LASTEXITCODE. Grunnen står i linjene over. Appen starter likevel, med det som er hentet før."
-        Write-Host 'Er nøkkelen feil, sletter du det som står etter EODHD_API_KEY= i .env, så spør vinduet etter den på nytt neste gang.'
-    }
+    $kode = Kjoer-Steg 'Henter kursene, regner signalet og lager KI-tekst' 'uv run python src/fetch_prices.py'
+    if ($kode -ne 0) { Write-Host "Kursene ble ikke hentet. Appen åpnes likevel, med det som er hentet før. Loggfila: $Logg" }
 }
 
 # 3.5e: den andre versjonen stoppes først nå. Svarer et annet program på
 # porten nå, stoppes det ikke, og vinduet sier hva man gjør.
 Frigjoer-Porten $true
 
-Write-Host 'Starter appen.'
+Write-Host 'Åpner OSE Signal …'
+Ny-Datamappe
 $env:PYTHONPATH = 'src'
 # Story 8.47 (gruppens svar 14.12 kl. 01:08): webserveren skriver ikke
 # «Serving on http://127.0.0.1:8000» i vinduet, bare advarsler og feil
 # (src/app.py). Docker og start.sh setter den ikke.
 $env:OSE_WAITRESS_BARE_FEIL = '1'
 # Forprøven 24.10 (funn 6): 8 tråder, så waitress ikke skriver «Task queue depth».
-$server = Start-Process -FilePath 'uv' -ArgumentList 'run', 'waitress-serve', '--listen=127.0.0.1:8000', '--threads=8', 'app:app' -NoNewWindow -PassThru
+$server = Start-Process -FilePath 'uv' -ArgumentList 'run', 'waitress-serve', '--listen=127.0.0.1:8000', '--threads=8', 'app:app' -NoNewWindow -PassThru -RedirectStandardError $LoggWeb
 # Uten Handle gir Windows PowerShell 5.1 ingen ExitCode etterpå.
 $null = $server.Handle
 $klar = $false
@@ -343,7 +379,7 @@ for ($i = 0; $i -lt 120; $i++) {
     if (Svarer $Lokal) { $klar = $true; break }
     Start-Sleep -Seconds 1
 }
-if (-not $klar) { Stopp 'appen svarte ikke etter 2 minutter. Grunnen står i linjene over. Lukk vinduet og dobbeltklikk på nytt.' }
+if (-not $klar) { Stopp "appen svarte ikke etter 2 minutter. Lukk vinduet og dobbeltklikk på nytt. Loggfila: $LoggWeb" }
 
 Write-Host ''
 Write-Host 'Appen kjører.'
@@ -357,4 +393,4 @@ Write-Host 'Lukk dette vinduet, eller trykk Ctrl+C, for å stoppe den.'
 Snarvei-Og-Nettleser $Versjon (Split-Path -Parent $PSScriptRoot) { -not $server.HasExited } { Start-Process $Adresse } $Adresse
 $server.WaitForExit()
 # Gjennomgangen (BH2, VG2): stopper appen av seg selv, står beskjeden.
-if ($server.ExitCode -ne 0) { Stopp "appen stoppet med kode $($server.ExitCode). Startet du demoen eller den ekte versjonen i et annet vindu, er det den som kjører nå, og dette vinduet kan lukkes. Ellers står grunnen i linjene over: lukk vinduet og dobbeltklikk på nytt." }
+if ($server.ExitCode -ne 0) { Stopp "appen stoppet med kode $($server.ExitCode). Startet du demoen eller den ekte versjonen i et annet vindu, er det den som kjører nå, og dette vinduet kan lukkes. Ellers står grunnen i loggfila $($LoggWeb): lukk vinduet og dobbeltklikk på nytt." }

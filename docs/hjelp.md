@@ -47,6 +47,10 @@ Demoen eller den ekte versjonen kjørte allerede fra denne mappa, på samme port
 
 Skriptet stopper aldri andre programmer, heller ikke OSE Signal fra en annen mappe, og vinduet sier hvilket program det er. Det sjekkes før uv, og igjen rett før appen starter, i tilfelle et annet program har tatt porten i mellomtiden. Er det demoen eller appen i Docker, stopper du den med `docker compose --profile demo down` i et terminalvindu i mappa med koden. Den stopper både demoen og den ekte versjonen. Er det et annet program, lukker du det. Dobbeltklikk så på nytt.
 
+### Vinduet sier at noe feilet, og viser en loggfil.
+
+Vinduet viser bare korte linjer, som «Installerer appen … ferdig» og «Åpner OSE Signal …». Det tekniske står i loggfila `data\start.log` i mappa (`data/start.log` på Mac), og det webserveren skriver, i `data\webserver.log`. Feiler noe, sier vinduet det med én linje og hvor loggfila ligger. Åpne loggfila i Notisblokk (Windows) eller TextEdit (Mac): grunnen står nederst. Står «Kursene ble ikke hentet», åpnes appen likevel, med det som er hentet før. Var nøkkelen feil, se under.
+
 ### Hvor finner jeg nøkkelen, og hvordan limer jeg den inn?
 
 `Start den ekte versjonen` viser en boks med tre steg første gang, og nettleseren åpner https://eodhd.com/cp/dashboard, som sender til innlogging hos EODHD. Har du ingen konto, lager du en gratis der. Har du en konto hos EODHD fra før, logger du inn. Når du har laget kontoen eller logget inn, står nøkkelen som «API token» under «Dashboard», med kopiknappen til høyre. Kom tilbake til vinduet, lim den inn med Ctrl+V eller et høyreklikk på Windows, og med Cmd+V på Mac, og trykk Enter. På Windows vises den som stjerner, og på Mac også.
