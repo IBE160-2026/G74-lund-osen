@@ -2,7 +2,7 @@
 title: "Brukertesten"
 status: aktiv
 created: 2026-10-23
-updated: 2026-12-14T00:17
+updated: 2026-12-14T01:45
 ---
 
 # Brukertesten
@@ -327,6 +327,8 @@ Resultatet føres etterpå her, i §7 i PRD-en (SM-1, med en datert linje i `prd
 - For mange valg og spørsmål («man stopper opp»).
 - Gemma åpnet seg i et eget vindu.
 - Det var ikke forståelig å trykke på http://127.0.0.1:5000/.
+
+*Lagt til 2026-12-14 (gruppens svar kl. 01:44, rådet anbefalte det, instruksjonen i `docs/ai-prompts/2026-12-14.md`):* funnet fra gruppens prøve, med gruppens ord: det var vanskelig å forstå at nøkkelen skulle limes inn i vinduet, og at man høyreklikker for å lime inn; når nettsiden åpnet seg, kom ingen mer forklaring. Story 8.47 retter det med en boks med tre steg i vinduet før nettleseren åpner EODHD, hvis den flettes.
 
 Adressen står slik gruppen skrev den. Startskriptet åpner appen på `127.0.0.1:8000` (`start/start.ps1`), så hvilken adresse testen viste, er ikke slått opp.
 
