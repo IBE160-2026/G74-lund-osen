@@ -21,6 +21,9 @@ from lagring_sqlite import aapne_base
 
 # Den godkjente teksten, ordrett fra svaret 13.12 kl. 21:32.
 IKKE_HENTET = "Lista over aksjene på Oslo Børs er ikke hentet ennå. Den hentes ved neste henting og bruker 1 kall."
+# Gjennomgangen av 8.46, T5: den andre setningen i hjelpen med datoen (8.38),
+# alene når tabellen har rader uten en lagret liste.
+NYE_AKSJER = "Nye aksjer kommer med når lista leses på nytt."
 
 RADENE = [
     {
@@ -166,6 +169,18 @@ class TestNyesteFil:
         assert ht.hjelpetekster()["boerslista"].tekst == (
             "Lista over Oslo Børs er fra 14.12.2026. Nye aksjer kommer med når lista leses på nytt."
         )
+
+    def test_hjelpen_uten_fil_med_rader_i_tabellen(self):
+        """Gjennomgangen av 8.46, T5: ville feilet hvis hjelpetekster med
+        boerslista_tom=False ga teksten for en tom liste, eller en dato, uten
+        en lagret liste. Med en lagret liste står datoen uansett."""
+        assert ht.hjelpetekster(boerslista_tom=False)["boerslista"].tekst == NYE_AKSJER
+        assert ht.hjelpetekster(boerslista_tom=True)["boerslista"].tekst == IKKE_HENTET
+        _fil(lagring_fil.DATA_KATALOG / "db" / "boerslista", "2026-12-14")
+        for tom in (False, True):
+            assert ht.hjelpetekster(boerslista_tom=tom)["boerslista"].tekst == (
+                f"Lista over Oslo Børs er fra 14.12.2026. {NYE_AKSJER}"
+            )
 
     def test_les_boerslista_leser_den_nyeste(self, capsys):
         """Ville feilet hvis --les-boerslista leste en fast fil, og ikke den
@@ -766,8 +781,10 @@ def sidene(tmp_path, monkeypatch):
     uten lista, så boersliste er tom. sidene.fyll() legger inn aksjer, og
     lagrer lista de kommer fra under lagring_fil.DATA_KATALOG, som peker mot
     tmp_path/data (tests/conftest.py), slik hentingen gjør. Gjennomgangen av
-    8.46, T2: hjelpen bak «?» følger fila, så uten den viser hjelpen den
-    godkjente teksten for en tom liste, også når tabellen har rader."""
+    8.46, T2: hjelpen bak «?» følger fila. T5 (gruppens svar 14.12 kl.
+    10:50): uten fila viser hjelpen den godkjente teksten for en tom liste
+    bare når tabellen også er tom, så sidene.fyll(lagre=False) gir en tabell
+    med rader uten en lagret liste."""
     from datetime import datetime
 
     import app as app_modul
@@ -794,6 +811,7 @@ def sidene(tmp_path, monkeypatch):
             ("NYB", "Ny B ASA"),
             ("ALBA", "Alba Hav ASA"),
         ),
+        lagre=True,
     ):
         for kode, _ in koder:
             monkeypatch.setitem(ferdige_lister.BRANSJE, kode, "Kraft")
@@ -803,6 +821,8 @@ def sidene(tmp_path, monkeypatch):
                 tilkobling.executemany("INSERT INTO boersliste (kode, navn) VALUES (?, ?)", koder)
         finally:
             tilkobling.close()
+        if not lagre:
+            return
         _fil(
             lagring_fil.DATA_KATALOG / "db" / "boerslista",
             "2026-09-22",
@@ -841,6 +861,25 @@ class TestSidene:
         side = sidene.side()
         assert IKKE_HENTET not in side
         assert '<span id="antall-alle">5</span> aksjer på Oslo Børs kan følges.' in side
+
+    @pytest.mark.parametrize("fylt", [False, True])
+    def test_hjelpen_foelger_tabellen_uten_en_lagret_liste(self, sidene, fylt):
+        """Gjennomgangen av 8.46, T5 (gruppens svar 14.12 kl. 10:50): ville
+        feilet hvis hjelpen bak «?» sa at lista ikke er hentet, mens tabellen
+        har rader og siden viser aksjene, fordi ingen liste er lagret. Med en
+        tom tabell står teksten både på siden og i hjelpen."""
+        if fylt:
+            sidene.fyll(lagre=False)
+        assert boerslista.listefil() is None
+        side = sidene.side()
+        hjelpen = side.split('id="hjelp-folg"', 1)[1].split('class="hjelpevindu"', 1)[0]
+        if fylt:
+            assert IKKE_HENTET not in side
+            assert NYE_AKSJER in hjelpen and "Lista over Oslo Børs er fra" not in hjelpen
+            assert '<span id="antall-alle">5</span> aksjer på Oslo Børs kan følges.' in side
+        else:
+            assert IKKE_HENTET in hjelpen and NYE_AKSJER not in hjelpen
+            assert f'<p class="antall-folg boerslista-tom">{IKKE_HENTET} ' in side
 
     def test_steg_3_naar_lista_er_tom(self, sidene):
         """AK6: ville feilet hvis steg 3 med tomme ferdige lister ikke sa at
