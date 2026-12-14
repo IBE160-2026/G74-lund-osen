@@ -226,8 +226,8 @@ class TestSteget:
         assert (
             f"Ingen KI-tekst for børsdagen 2026-09-22 ennå: {grunn}. Ingen rader er skrevet i KI-loggen, "
             "og 15 aksjer venter på teksten. Lukk gjerne programmer som bruker mye minne, så språkmodellen "
-            "får plass. Steget prøves igjen neste gang hentingen kjøres før midnatt, også når appen startes "
-            "på nytt. Det gir 0 kall til EODHD. Teksten om dagen venter også."
+            "får plass. Steget prøves igjen neste gang hentingen kjøres før midnatt, også når den ekte "
+            "versjonen startes på nytt. Det gir 0 kall til EODHD. Teksten om dagen venter også."
         ) in ut
 
     def test_neste_kjoering_lager_radene_uten_kall(self, stier):
@@ -292,6 +292,8 @@ class TestKommandoen:
         assert falsk.lastinger == [({"model": MODELL, "keep_alive": "5m"}, 600)]
         assert falsk.tekster == 0
         assert all(k[1].startswith(STANDARD_URL) for k in falsk.kall)
+        # L13: sjekken først, så lastingen.
+        assert [k[1].rsplit("/", 1)[1] for k in falsk.kall] == ["tags", "generate"]
 
     @pytest.mark.parametrize("tjeneste", ["av", "gemini", "anthropic", "openai"])
     def test_gjoer_ingenting_uten_lokal(self, env_fil, tjeneste):
@@ -527,3 +529,103 @@ class TestTidenGikkUtVedStart:
         falsk, _, _, fil = self._steget(stier, 40)
         assert len(falsk.lastinger) == 1 and falsk.tekster == 16
         assert not fil.exists()
+
+
+class TestDeLaveIKommandoen:
+    """L4, L5 og L15 i gjennomgangen av 8.51."""
+
+    def kommandoen(self, tmp_path, miljoe, hent, ut=None):
+        import ki_last
+        from test_ki_tekst import OEYEBLIKK
+
+        ut = ut or io.StringIO()
+        base = tmp_path / "db" / "ose.db"
+        kode = ki_last.kjoer(tmp_path / ".env", miljoe, ut, hent=hent, base_sti=base, klokke=lambda: OEYEBLIKK)
+        return kode, ut.getvalue()
+
+    def test_linja_kommer_foer_ventingen(self, tmp_path):
+        """L15: linja står i vinduet mens modellen lastes."""
+        ut = io.StringIO()
+        sett = []
+
+        class Ser(LasteOllama):
+            def __call__(self, metode, url, json, tidsfrist):
+                sett.append(ut.getvalue())
+                return super().__call__(metode, url, json, tidsfrist)
+
+        assert self.kommandoen(tmp_path, {}, Ser(), ut)[0] == 0
+        assert sett and all(s == LINJA for s in sett)
+
+    def test_innstillinger_som_ikke_kan_leses_gir_kode_2(self, tmp_path):
+        """L15: en .env som ikke kan leses."""
+        (tmp_path / ".env").write_bytes(b"OSE_KI_TJENESTE=lokal" + bytes([10, 255, 254, 10]))
+        falsk = LasteOllama()
+        kode, ut = self.kommandoen(tmp_path, {}, falsk)
+        assert (
+            kode == 2
+            and ut.startswith("KI-innstillingene kunne ikke leses (")
+            and ut.endswith("). Appen starter likevel." + chr(10))
+        )
+        assert falsk.kall == []
+
+    def test_en_adresse_som_ikke_er_en_adresse(self, tmp_path):
+        """L4: samme tolking som hentingen (velg_modell). Hentingen sier fra
+        om adressen, så kommandoen gjør ingenting."""
+        falsk = LasteOllama()
+        assert self.kommandoen(tmp_path, {"OSE_KI_OLLAMA_URL": "ikke-en-adresse"}, falsk) == (0, "")
+        assert falsk.kall == []
+
+    def test_ctrl_c_gir_kode_2_uten_spor(self, tmp_path):
+        """L5: et avbrudd stopper ikke appen."""
+
+        def avbrudd(*_a):
+            raise KeyboardInterrupt
+
+        kode, ut = self.kommandoen(tmp_path, {}, avbrudd)
+        assert kode == 2
+        assert ut == (
+            LINJA + "ikke ferdig" + chr(10) + "Grunnen: kommandoen ble avbrutt. Appen starter likevel, og "
+            "KI-teksten prøves igjen ved neste henting." + chr(10)
+        )
+
+
+class TestDeLaveISteget:
+    """L9 og L14 i gjennomgangen av 8.51."""
+
+    def test_etter_midnatt_lover_den_ikke_midnatt(self, stier):
+        """L9: går tiden ut i lastingen etter midnatt, kan dagen ikke få
+        rader lenger. Ville feilet hvis linja lovet «før midnatt»."""
+        from test_ki_tekst import OEYEBLIKK, ONSDAG_KL_22, TIRSDAG
+
+        raa, base = stier
+        kjoer(raa, base, None)
+        naa = [OEYEBLIKK]
+
+        class Treg:
+            tjeneste, modell = "lokal", MODELL
+
+            def sjekk(self):
+                return None
+
+            def last(self, skriv):
+                naa[0] = ONSDAG_KL_22
+                return TIDEN_UTE
+
+        linjer = []
+        ki_tekst.lag_ki_tekster(base, TIRSDAG, lambda: naa[0], Treg(), linjer.append, med_dagen=True)
+        assert linjer and linjer[-1].startswith("KI-teksten stoppet: det er blitt en ny børsdag")
+        assert not any("før midnatt" in l for l in linjer)
+        assert all(r is None for r in radene(base).values())
+
+    def test_foerste_henting_med_en_lasting_som_feiler(self, stier):
+        """L14: som test_ki_tjenesten_ikke_klar_ved_foerste_henting i
+        test_fetch_prices.py, men med lastingen."""
+        from test_fetch_prices import DAGTID_22_09, kjoer_23, som_api_et
+
+        raa, base = stier
+        falsk = LasteOllama(requests.Timeout("for sent"))
+        _, _, ut = kjoer_23(raa, base, DAGTID_22_09, som_api_et([]), modell=OllamaModell(hent=falsk))
+        assert falsk.tekster == 0 and len(falsk.lastinger) == 1
+        assert f"{TIDEN_UTE}." in ut and "kan ikke lages senere" in ut
+        assert "Lukk gjerne programmer som bruker mye minne, så språkmodellen får plass." in ut
+        assert "før midnatt" not in ut
