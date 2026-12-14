@@ -2,7 +2,7 @@
 title: "Vurderingsmatrise for del 1"
 status: aktiv
 created: 2026-10-16
-updated: 2026-12-14T13:06
+updated: 2026-12-14T17:58
 ---
 
 # Vurderingsmatrise for del 1
@@ -25,6 +25,24 @@ Status per kriterium for del 1 av mappen i IBE160 høsten 2026: hva vi leverer, 
 ## Status 14.12.2026
 
 *Lagt til 2026-12-14 (SM-1, gruppens svar kl. 13:05):* SM-1 (Brukerutfall) er nådd 13.12 i brukertest 3, med forbeholdet «så vidt»: under 5 minutter, uten hjelp, i demoen, med én person utenfor gruppen. Den nøyaktige tiden er ikke notert ([`brukertest.md`](brukertest.md), «Resultatet 13.12 (brukertest 3)»). Brukertest 1 og 2 nådde ikke målet.
+
+*Lagt til 2026-12-14 kl. 17:58 (suksessmålene, beskjeden kl. 14:09 og 14:25, steg 2 b):* status for SM-1–SM-11 i §7 i [PRD-en](../_bmad-output/planning-artifacts/prds/prd-G74-lund-osen-2026-09-20/prd.md), lest på main (`f927382b`). «Avventer» er et mål som måles ved en prøve som ikke er ferdig. Endringsloggen er [`prd-endringslogg.md`](../_bmad-output/planning-artifacts/prds/prd-G74-lund-osen-2026-09-20/prd-endringslogg.md).
+
+| Mål | Målet | Status på main 14.12 | Beviset |
+|---|---|---|---|
+| SM-1 Brukerutfall | En person utenfor gruppen gjennomfører hovedflyten og forklarer uoppfordret hvorfor en aksje skiller seg ut, under 5 minutter, uten hjelp | nådd 13.12, «så vidt» | [`brukertest.md`](brukertest.md), «Resultatet 13.12 (brukertest 3)», i demoen. Brukertest 1 og 2 nådde ikke målet |
+| SM-2 Adopsjon | Gruppen bruker appen på egne aksjer og logger feil, minst 4 av 5 børsdager | ikke nådd over hele perioden | [`brukslogg.md`](brukslogg.md): 04.11 og 05.–11.12 er ført, 05.11–04.12 ikke. Uka 07.–11.12 har alle fem børsdagene. Endringsloggen, status 10.12 |
+| SM-3 Drift | Én kommando gjør hele hentingen, også migrasjonene, uten stopp ved manglende data | nådd i testene | `tests/test_fetch_prices.py` (sporingen). Ingen egen status for driften er ført i endringsloggen |
+| SM-4 Dager uten signal | Signalstyrke 0 forekommer og vises riktig | nådd | `tests/test_signalberegning.py`. Styrke 0 for 12,7 % av aksjedagene (`prd.md`, FR-703, og `malinger.md` §7.4) |
+| SM-5 Fortsatt bruk | Minst tre dager i uka de to siste ukene før innleveringen, ført i brukslogga | ikke nådd slik målet er skrevet. Gruppen har ikke ført en avgjørelse | Brukslogga: uka 30.11–06.12 har to dager (05. og 06.12), og uka 07.–13.12 har fem. Endringsloggen 10.12 sier at statusen avgjøres 14.12 |
+| SM-6 Grensesnitt og stabilitet | Hovedflyten uten feil eller manuelle inngrep i en demonstrasjon | avventer demonstrasjonen | Datoen for demonstrasjonen er ikke oppgitt (§8, punkt 13) |
+| SM-7 Riktige beregninger | Håndlagde kursserier gir forhåndsberegnet styrke og retning, og en kontroll for hånd stemmer | nådd | `tests/test_signalberegning.py` i CI. `malinger.md` §6: kontrollregningene for EQNR 05.10 og GJF 02.10 sier begge «Alt stemmer.» |
+| SM-8 KI-forklaringen | Hver KI-tekst som vises, har bestått kontrollen, er logget, og én ukes drift er logget | delvis | `tests/test_ki_modell.py`, `tests/test_ki_teksten_forklarer.py` og `tests/test_kilogg.py`. Uka 29.10–04.11 er logget med promptversjon 3, og 0 ble stoppet, som motmålet kaller et varsel. Promptversjonen i dag er nyere (endringsloggen, status 12.11) |
+| SM-9 Kjørbar for andre | README-oppskriften fullføres gratis på en ren maskin, uten gruppens nøkler | avventer dagens prøve | Prøven 07.12 var på samme PC med en ny Windows-bruker, ikke en ren maskin, og SM-9 er ikke nådd slik målet er skrevet (endringsloggen 10.12, `kvalitetssikring.md` §9). Installasjonstesten av 8.47 på en ny Windows-bruker pågår 14.12 |
+| SM-10 Notatene etterpå | En person utenfor gruppen finner et notat i Min liste og sier hva aksjen og hovedindeksen har gjort siden | nådd 05.12 | [`brukertest.md`](brukertest.md), oppgave G i brukertest 2: notatet funnet uten hjelp, og spørsmålet om aksjen og hovedindeksen ført som ja |
+| SM-11 KI-teksten av og på | En person utenfor gruppen slår på KI-teksten og sier om signalet og sjekkene er de samme | nådd 05.12 | [`brukertest.md`](brukertest.md), oppgave B i brukertest 2: svaret er ja. `tests/test_ki_visning.py::TestSiden::test_sjekkortene_er_like_med_ki_av_og_paa` |
+
+**Kjerne-FR-ene.** Hver kjerne-FR i tabellen «Kjerne, ekstra og senere» i §2 i PRD-en står som bygget («ja»): FR-101–FR-105, FR-109, FR-111, FR-201–FR-204, FR-401, FR-402, FR-406, FR-408–FR-411, FR-601–FR-605, FR-608 og FR-701–FR-706. Hver har minst én testfil i [`prd-sporing.md`](../_bmad-output/planning-artifacts/prds/prd-G74-lund-osen-2026-09-20/prd-sporing.md), og `tests/test_prd_sporing_9_20.py` feiler hvis en testfil der ikke finnes. FR-101, FR-109, FR-203, FR-408 og FR-608 har en del som står som senere.
 
 ## Status 14.11.2026
 
