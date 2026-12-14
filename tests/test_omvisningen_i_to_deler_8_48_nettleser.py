@@ -74,10 +74,13 @@ def _foer(
     vist: str | None = "ja",
     i_fanen: bool = False,
     delen: str | None = None,
+    bare_foerste_lasting: bool = False,
 ) -> str:
     """Før skriptet: adressen siden har i appen, omvisningen på indeksen i
     eller ikke i gang, gangene den har åpnet seg selv, om den alt har vært i
-    gang i fanen, og at testen fanger hvor den går."""
+    gang i fanen, og at testen fanger hvor den går. Med bare_foerste_lasting
+    settes lagringen bare første gang siden lastes i fanen, så en ny lasting
+    ser det omvisningen skrev (gjennomgangen av 8.48, M3)."""
     tilstand = (
         f"sessionStorage.setItem('ose-omvisning', JSON.stringify({{i: {i}, retning: 1, adresse: {json.dumps(adresse)}}}));"
         if i is not None
@@ -87,17 +90,22 @@ def _foer(
     fanen = "sessionStorage.setItem('ose-omvisning-i-fanen', '1');" if i_fanen else ""
     if delen:
         fanen += f"sessionStorage.setItem('ose-omvisning-delen', {json.dumps(delen)});"
+    foerst, slutt = "", ""
+    if bare_foerste_lasting:
+        foerst = "if (!sessionStorage.getItem('proeve-lastet')) { sessionStorage.setItem('proeve-lastet', '1');"
+        slutt = "}"
     return (
         "<script>"
         f"window.omvisningAdressen = {json.dumps(adresse)};"
         "window.gikk = []; window.omvisningGaa = (a) => window.gikk.push(a);"
-        "try { localStorage.removeItem('ose-omvisning-vist');"
+        f"try {{ {foerst}localStorage.removeItem('ose-omvisning-vist');"
         "sessionStorage.removeItem('ose-omvisning-i-fanen'); sessionStorage.removeItem('ose-omvisning-delen');"
         f"{vist_}{tilstand}{fanen}"
         "sessionStorage.setItem('ose-omvisning-hopp', '[]');"
         "sessionStorage.removeItem('ose-omvisning-mangler');"
         f"sessionStorage.setItem('ose-omvisning-aksje', {json.dumps(aksjen)});"
-        "sessionStorage.removeItem('hjelpefelt-side'); } catch (e) {}"
+        "sessionStorage.removeItem('hjelpefelt-side');"
+        f"{slutt} }} catch (e) {{}}"
         "</script>"
     )
 
@@ -507,3 +515,41 @@ def test_hele_omvisningen_stopper_ikke_selvaapningen(klient, tmp_path):  # noqa:
     """
     r = _kjoer(html, tmp_path, BREDDE, HOEYDE, skriptet, _foer("/", i=i, vist="1", i_fanen=True, delen="hele"))
     assert r == {"tittel": "Det viktigste først", "teller": "Del 2: 1 av 17", "vist": "1"}, r
+
+
+@pytest.mark.parametrize("igjen", ["pageshow", "lasting"])
+def test_aapner_seg_selv_hoeyst_en_gang_i_fanen(klient, tmp_path, igjen):  # noqa: F811
+    """Gjennomgangen av 8.48 (M3): AK10 sier høyst én gang per fane. Ville
+    feilet hvis omvisningen, som åpnet seg selv og ble lukket, åpnet seg selv
+    igjen i samme fane når oversikten ble vist på nytt fra hurtigbufferen
+    (pageshow) eller lastet på nytt, for eksempel uten
+    skriv(…I_FANEN…) i start(). Da ville de tre gangene brukes opp i én økt."""
+    html = klient.get("/").data.decode("utf-8")
+    igjen_js = (
+        'window.dispatchEvent(new PageTransitionEvent("pageshow", {persisted: true})); await vent(120);'
+        if igjen == "pageshow"
+        else "location.reload(); return;"
+    )
+    skriptet = f"""
+      await vent(80);
+      if (!sessionStorage.getItem("proeve-foerste")) {{
+        const boks = document.querySelector(".omvisning");
+        sessionStorage.setItem("proeve-foerste", JSON.stringify({{
+          boks: Boolean(boks), teller: boks ? boks.querySelector(".omvisning-teller").textContent : null,
+          vist: localStorage.getItem("ose-omvisning-vist")}}));
+        if (boks) boks.querySelector(".omvisning-lukk").click();
+        await vent(80);
+        {igjen_js}
+      }}
+      ferdig({{foerste: JSON.parse(sessionStorage.getItem("proeve-foerste")),
+              boks: Boolean(document.querySelector(".omvisning")),
+              vist: localStorage.getItem("ose-omvisning-vist"),
+              fanen: sessionStorage.getItem("ose-omvisning-i-fanen")}});
+    """
+    r = _kjoer(html, tmp_path, BREDDE, HOEYDE, skriptet, _foer("/", vist=None, bare_foerste_lasting=True))
+    assert r == {
+        "foerste": {"boks": True, "teller": "Del 1: 1 av 13", "vist": "1"},
+        "boks": False,
+        "vist": "1",
+        "fanen": "1",
+    }, r
