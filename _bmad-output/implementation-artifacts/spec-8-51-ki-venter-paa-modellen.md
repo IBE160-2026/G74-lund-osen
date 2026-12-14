@@ -2,7 +2,7 @@
 title: 'Story 8.51: KI venter på modellen'
 type: 'bugfix'
 created: '2026-12-14'
-updated: '2026-12-14T02:12'
+updated: '2026-12-14T04:19'
 status: 'draft'
 route: 'dispatch'
 baseline_commit: '9fda0501'
@@ -231,8 +231,14 @@ teller kall med en prompt, fordi lastingen ikke er en tekst.
 
 - `src/ki_lokal.py` og `src/ki_tekst.py`: docstringene om sjekken.
 - `docs/installasjon.md` (levende, regel 19): avsnittet om sjekken under «Den
-  lokale modellen», og en ny pil under «Står du fast?», «Språkmodellen bruker
-  lang tid på å starte.» (gruppens tillegg kl. 02:07).
+  lokale modellen», og forklaringen fra tillegget kl. 02:07 som eget avsnitt
+  rett under det. *Rettet 14.12 kl. 04:19:* forklaringen sto først som et
+  sjette spørsmål under «Står du fast?», men det bryter grensen på høyst 5
+  spørsmål der (gruppens avgjørelse 16.10 og 22.10 kl. 17:42,
+  `test_staar_du_fast_har_hoeyst_5_spoersmaal` og fire tester til i
+  `tests/test_docker.py`, funnet av vinduet kl. 03:54–04:08). Det er tatt ut
+  igjen, så «Står du fast?» er som på main, og ingen test og intet avtrykk er
+  endret. Motstriden står under «Til gruppen».
 - `docs/hjelp.md` (levende): et nytt spørsmål med samme navn, før «Når appen
   kjører, eller ikke».
 - README endres ikke i 8.51: setningen under «Kom i gang» hører til
@@ -316,8 +322,25 @@ står «noen minutter», som i vinduslinja:
 Første gang språkmodellen starter, tar det noen minutter, fordi den lastes inn i minnet. Har maskinen lite ledig minne, går det tregere; lukk da andre programmer. Mens den lastes, står «Starter språkmodellen Gemma … (første gang kan det ta noen minutter) … ferdig» i vinduet.
 ```
 
-Etter den står det at hentingen venter i høyst 10 minutter, og at den prøver
-igjen uten kall til EODHD når modellen ikke ble klar. Setningen om vinduet blir
+I hjelpen står det etter den at hentingen venter i høyst 10 minutter, og at
+den prøver igjen uten kall til EODHD når modellen ikke ble klar. I
+installasjonen står forklaringen som eget avsnitt under «Den lokale
+modellen», etter avsnittet om sjekken, som allerede sier det.
+
+**Motstriden (middels, står åpen til gruppen svarer, regel 25):** tillegget
+kl. 02:07 sier at forklaringen skal stå «under «Står du fast?»» i
+`docs/installasjon.md`, men der er grensen høyst 5 spørsmål (avgjørelsen 16.10
+og 22.10 kl. 17:42), og det er 5 fra før. Testene gjøres ikke mildere. Tre
+valg:
+
+- **(a)** Slå sammen to av de fem spørsmålene, så det blir plass til
+  forklaringen som spørsmål nr. 5. Det endrer «Står du fast?», så avtrykket
+  `AVTRYKK_I_KOM_I_GANG` og testene for spørsmålene må rettes.
+- **(b)** Høyst 6 spørsmål. Det endrer avgjørelsen fra 16.10 og 22.10, og
+  testen for grensen og avtrykket.
+- **(c)** Bare utenfor «Står du fast?», som bygget nå: eget avsnitt under «Den
+  lokale modellen» i installasjonen, og et spørsmål i `docs/hjelp.md`, som
+  «Står du fast?» lenker til. Setningen om vinduet blir
 sann når 8.47 kaller kommandoen fra startskriptene.
 
 Spørsmål (lave, bygges med forslaget etter den stående regelen 08.12 kl.
