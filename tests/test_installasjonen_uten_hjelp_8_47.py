@@ -842,11 +842,16 @@ def _hentingen(total=1000, steg=100) -> list[dict]:
 
 
 # Den falske ollama: skriver kallet til loggen, og ollama serve lager merket
-# som gjør at den falske Ollama svarer.
+# som gjør at den falske Ollama svarer. Med OSE_TEST_SERVE_VENT venter
+# ollama serve så mange sekunder før den avslutter, som en Ollama som kjører
+# uten å svare. Uten avslutter den med en gang, som en Ollama som krasjer
+# eller ikke får porten (T3 i gjennomgangen 14.12).
 OLLAMA = (
     "@echo off\r\n"
     'echo ollama %*>>"%OSE_TEST_LOGG%"\r\n'
     'if "%1"=="serve" if not "%OSE_TEST_SERVE_MERKE%"=="" type nul > "%OSE_TEST_SERVE_MERKE%"\r\n'
+    'if "%1"=="serve" if not "%OSE_TEST_SERVE_VENT%"=="" '
+    'powershell -NoProfile -NonInteractive -Command "Start-Sleep -Seconds %OSE_TEST_SERVE_VENT%"\r\n'
     "exit /b 0\r\n"
 )
 
@@ -957,6 +962,7 @@ def _tilby(tmp_path, ollama_url, zip_url, *, ollama_finnes=False, ledig="1000000
         "OSE_START_UTEN_NETTLESER": "1",
         "OSE_TEST_LOGG": str(tmp_path / "logg.txt"),
         "OSE_TEST_SERVE_MERKE": valg.get("merke", ""),
+        "OSE_TEST_SERVE_VENT": valg.get("vent", ""),
     }
     skript = (
         "$ErrorActionPreference = 'Stop'; [Console]::OutputEncoding = [Text.Encoding]::UTF8; "
@@ -1137,13 +1143,33 @@ class TestKIInstallasjonen:
 
     def test_ollama_som_ikke_starter_gaar_videre_etter_grensen(self, tmp_path, ollama, zipen):
         """AK4. Ville feilet hvis vinduet ventet uten grense på Ollama, eller
-        hentet Gemma når Ollama ikke svarte."""
+        hentet Gemma når Ollama ikke svarte. ollama serve kjører her uten å
+        svare (T3 i gjennomgangen 14.12)."""
         klasse, url = ollama
         _, zip_url = zipen
         klasse.merke = tmp_path / "kommer-aldri"
-        ut, _, kall = _tilby(tmp_path, url, zip_url, ollama_finnes=True, grense="1")
+        ut, _, kall = _tilby(tmp_path, url, zip_url, ollama_finnes=True, grense="1", vent="5")
         assert kall == ["ollama serve"], kall
         assert f"Ollama har ikke startet etter 1 sekunder. {SENERE}" in ut.stdout, ut.stdout + ut.stderr
+        assert klasse.kall == [] and ut.stdout.rstrip().endswith("appen starter")
+
+    @pytest.mark.parametrize("hvor", ["ki_forbered", "ki_installer"])
+    def test_ollama_som_stopper_med_en_gang_gaar_videre_med_en_gang(self, tmp_path, ollama, zipen, hvor):
+        """T3 i gjennomgangen 14.12. Ville feilet hvis vinduet ventet hele
+        grensen på en ollama serve som alt har avsluttet (porten er tatt, eller
+        den krasjer), i Ki-Forbered før boksen med nøkkelen (Ollama fra før)
+        eller i Ki-Installer (zip-fila), eller ikke sa det på én linje. Med
+        koden før rettingen venter vinduet hele grensen på 45 sekunder."""
+        klasse, url = ollama
+        _, zip_url = zipen
+        klasse.merke = tmp_path / "kommer-aldri"
+        start = time.monotonic()
+        ut, _, kall = _tilby(tmp_path, url, zip_url, ollama_finnes=hvor == "ki_forbered", grense="45")
+        tiden = time.monotonic() - start
+        assert kall == ["ollama serve"], kall
+        assert f"Ollama stoppet med en gang den ble startet. {SENERE}" in ut.stdout, ut.stdout + ut.stderr
+        assert "Ollama har ikke startet" not in ut.stdout, ut.stdout
+        assert tiden < 20, tiden
         assert klasse.kall == [] and ut.stdout.rstrip().endswith("appen starter")
 
     def test_zip_fila_som_ikke_finnes_gir_linja(self, tmp_path, ollama, zipen):
