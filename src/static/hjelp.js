@@ -914,7 +914,7 @@ if (typeof module === "object" && module.exports) {
       },
       { once: true }
     );
-    if (!felt.matches(":popover-open")) knapp.click();
+    if (!felt.matches(":popover-open")) trykkSelv(knapp);
   }
   // Gjennomgangen av PR 1 (AKF8): «Flytt til høyre» når feltet står til venstre.
   function flyttTekst() {
@@ -991,7 +991,7 @@ if (typeof module === "object" && module.exports) {
     const flytt = panel.querySelector("button.panelflytt");
     if (flytt) flytt.textContent = NOTATPANEL.flyttTekst(true);
     if (panelet.varAapent) return;
-    knappen.click();
+    trykkSelv(knappen);
     // G13: panelskriptet lagrer «åpent» når knappen trykkes. Det gamle valget
     // skrives tilbake med en gang, så en ny lasting, en lenke eller Tilbake i
     // steg 27 ikke lar panelet stå åpent etterpå.
@@ -1009,7 +1009,7 @@ if (typeof module === "object" && module.exports) {
     const sidenNaa = les("localStorage", NOTATPANEL.SIDEN);
     if (!panel.hidden && !varAapent && aapentNaa === aapent) {
       const lukk = panel.querySelector("button.panellukk");
-      if (lukk) lukk.click();
+      if (lukk) trykkSelv(lukk);
     }
     if (aapentNaa === aapent) skriv("localStorage", NOTATPANEL.AAPENT, aapent);
     const egenSide = sidenNaa !== siden;
@@ -1042,8 +1042,7 @@ if (typeof module === "object" && module.exports) {
     document.removeEventListener("click", etterKlikk, true);
     document.removeEventListener("toggle", etterKlikk, true);
     document.removeEventListener("focusin", fang);
-    if (laget) laget.remove();
-    laget = null;
+    for (const type of STOPPES) window.removeEventListener(type, stoppUtenfor, true);
   }
   // Gjennomgangen av PR 2 (ECH10): etter et klikk eller når tabellen åpnes
   // eller lukkes, tegnes ringene på nytt når siden har endret seg.
@@ -1145,11 +1144,52 @@ if (typeof module === "object" && module.exports) {
     vis(j);
   }
 
-  // Story 8.48 (instruksjonen, steg 3): et lag over siden tar imot
-  // trykkene mens omvisningen er åpen, så bare omvisningen gjør det stegene
-  // viser. Et trykk på laget gir boksen fokus. Fokuset holdes i boksen, men
-  // ikke i hjelpen omvisningen selv har åpnet (steg 3).
-  let laget = null;
+  // Story 8.48 (instruksjonen, steg 3): mens omvisningen er åpen, kan man
+  // ikke trykke på siden bak, bare på knappene i boksen, så bare omvisningen
+  // gjør det stegene viser. Gjennomgangen av 8.48 (M2, valg b): ikke et lag
+  // over siden, men lyttere i fangstfasen, før siden ser hendelsen, som
+  // stopper trykk utenfor boksen og hjelpen omvisningen selv har åpnet
+  // (steg 3). Siden kan da rulles, også tabellen sidelengs på smal skjerm,
+  // og musa når grafen. Et trykk på siden gir boksen fokus. Som med laget
+  // stoppes bare det brukeren gjør (isTrusted), og omvisningens egne trykk
+  // (trykkSelv) går gjennom. Nettleseren uten hode i testene kan ikke lage
+  // ekte trykk, så window.omvisningSomBrukeren lar testene prøve det.
+  const STOPPES = ["pointerdown", "mousedown", "click", "auxclick", "submit", "keydown"];
+  let selv = false;
+  function trykkSelv(el) {
+    selv = true;
+    try {
+      el.click();
+    } finally {
+      selv = false;
+    }
+  }
+  function iOmvisningen(el) {
+    if (!(el instanceof Node)) return false;
+    return boksen.contains(el) || (hjelpen !== null && hjelpen.felt.contains(el));
+  }
+  // Musa på rullefeltet til en boks som ruller, skal kunne dra i det.
+  function paaRullefeltet(e) {
+    const el = e.target;
+    if (!(el instanceof Element) || el.clientWidth === 0) return false;
+    const ruller = el.scrollWidth > el.clientWidth || el.scrollHeight > el.clientHeight;
+    return ruller && (e.offsetX >= el.clientWidth || e.offsetY >= el.clientHeight);
+  }
+  function stoppUtenfor(e) {
+    if (!boksen || selv || (!e.isTrusted && !window.omvisningSomBrukeren)) return;
+    if (iOmvisningen(e.target)) return;
+    if (e.type === "keydown") {
+      // Bare tastene som trykker eller sender. Tab, Esc og piltastene virker,
+      // og mellomrom på selve siden ruller den.
+      if (e.key !== "Enter" && e.key !== " ") return;
+      if (e.target === document.body || e.target === document.documentElement) return;
+    }
+    if (e.type === "mousedown" && paaRullefeltet(e)) return;
+    e.stopImmediatePropagation();
+    // pointerdown hindres ikke, så fingeren fortsatt kan rulle.
+    if (e.type !== "pointerdown") e.preventDefault();
+    if (e.type === "click") boksen.focus({ preventScroll: true });
+  }
   function fang(e) {
     if (!boksen || boksen.contains(e.target)) return;
     if (hjelpen && hjelpen.felt.contains(e.target)) return;
@@ -1158,13 +1198,6 @@ if (typeof module === "object" && module.exports) {
 
   function lagBoksen() {
     fokusFoer = document.activeElement;
-    laget = document.createElement("div");
-    laget.className = "omvisning-lag";
-    laget.setAttribute("aria-hidden", "true");
-    laget.addEventListener("click", () => {
-      if (boksen) boksen.focus({ preventScroll: true });
-    });
-    document.body.appendChild(laget);
     boksen = document.createElement("div");
     boksen.className = "omvisning";
     boksen.setAttribute("role", "dialog");
@@ -1173,6 +1206,7 @@ if (typeof module === "object" && module.exports) {
     boksen.tabIndex = -1;
     document.body.appendChild(boksen);
     document.addEventListener("focusin", fang);
+    for (const type of STOPPES) window.addEventListener(type, stoppUtenfor, true);
     document.body.classList.add("omvisning-aapen");
     document.addEventListener("keydown", tast);
     window.addEventListener("keydown", foerTasten, true);
