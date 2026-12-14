@@ -1111,7 +1111,12 @@ def hent_boerslista_om_den_mangler(
     finally:
         if not lagret:
             _rydd_etter_lista(ny, mappe if laget_mappa else None)
-    skriv(f"Lista over Oslo Børs er hentet med 1 kall og lagret i {mappe.name}/{ny.name}.")
+    # Gjennomgangen av 8.46, T9 (BL7): antallet i svaret staar i linja, saa et
+    # avkortet svar synes i loggen ogsaa naar innlesingen feiler.
+    skriv(
+        f"Lista over Oslo Børs er hentet med 1 kall og lagret i {mappe.name}/{ny.name}, "
+        f"med {len(_aksjene_i(innhold))} aksjer."
+    )
     _les_lista_inn(base_sti, ny, skriv)
 
 
