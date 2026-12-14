@@ -139,10 +139,11 @@
       og hjelpen om kallene og de ferdige listene står her, som i stegkort 3
       før. #}
   <div class="flere-handling">
-    {% if egne.full %}<p class="flere-setning">Bytt ut en aksje for å følge en annen. Byttet skjer ved neste henting.</p>
+    {% if egne.full %}<p class="flere-setning">Bytt ut en aksje for å følge en annen. Byttet skjer ved neste henting. {{ hjelpeknapp("hjelp-kallene", "Hjelp: kallene og de ferdige listene") }}</p>
     {% else %}<p class="flere-setning">Følg en aksje til, bytt ut en, eller start fra en ferdig liste. Endringen skjer ved neste henting.</p>{% endif %}
     <div class="flere-knapper">
-      {% if not egne.full %}<a class="knapp hoved" href="{{ folglenke() }}">+ Følg en aksje</a>{% endif %}
+      {% if not egne.full %}<a class="knapp hoved" href="{{ folglenke() }}">+ Følg en aksje</a>
+      {{ hjelpeknapp("hjelp-kallene", "Hjelp: kallene og de ferdige listene") }}{% endif %}
       {% if egne.ferdige or egne.mest_omsatte %}
       <ul class="ferdige-knapper" id="ferdige-lister" aria-label="Start fra en ferdig liste">
       {% if egne.mest_omsatte %}
@@ -153,7 +154,6 @@
       {% endfor %}
       </ul>
       {% endif %}
-      {{ hjelpeknapp("hjelp-kallene", "Hjelp: kallene og de ferdige listene") }}
     </div>
     {% if egne.boerslista_tom %}<p class="boerslista-tom">{{ egne.boerslista_ikke_hentet }}</p>{% endif %}
   </div>

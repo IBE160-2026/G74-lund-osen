@@ -86,7 +86,7 @@ def test_full_liste_i_steg_3(klient):  # noqa: F811
         klient.post("/folg", data={"kode": kode})
     tredje = _handlingen(klient.get("/min-liste").data.decode("utf-8"))
     assert (
-        '<p class="flere-setning">Bytt ut en aksje for å følge en annen. Byttet skjer ved neste henting.</p>' in tredje
+        '<p class="flere-setning">Bytt ut en aksje for å følge en annen. Byttet skjer ved neste henting.' in tredje
         and 'href="/folg"' not in tredje
     )
 

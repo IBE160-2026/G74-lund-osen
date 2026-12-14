@@ -77,7 +77,7 @@ class TestBeggeVersjonene:
         """Ville feilet med den gamle setningen uten de ferdige listene."""
         delen = _delen(_versjonen(request, hvilken))
         setningen = FULL if _full(delen) else SETNINGEN
-        assert f'<p class="flere-setning">{setningen}</p>' in _handlingen(delen)
+        assert f'<p class="flere-setning">{setningen}' in _handlingen(delen)
         assert "Følg en aksje til, eller bytt ut en." not in delen
 
     @VERSJONENE
