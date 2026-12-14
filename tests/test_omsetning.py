@@ -93,8 +93,9 @@ def _fyll(boersdag: date, uten: tuple[str, ...] = (), med_indeksen: bool = True)
         tilkobling.close()
 
 
-def _lista(tmp_path: Path, koder: list[str]) -> Path:
-    sti = tmp_path / "symbolliste.json"
+def _lista(tmp_path: Path, koder: list[str], navn: str = "symbolliste.json") -> Path:
+    tmp_path.mkdir(parents=True, exist_ok=True)
+    sti = tmp_path / navn
     rader = [{"Code": kode, "Type": "Common Stock", "Name": kode} for kode in koder]
     rader.insert(1, {"Code": "ETFEN", "Type": "ETF", "Name": "ETFEN"})
     sti.write_text(json.dumps(rader), encoding="utf-8")
@@ -549,7 +550,9 @@ class TestValget:
         monkeypatch.setattr(fetch_prices, "hent_kvote", kvote.les)
         monkeypatch.setattr(fetch_prices, "hent_api_nokkel", lambda: "HEMMELIG")
         monkeypatch.setattr(fetch_prices, "naa", lambda: ONSDAG)
-        monkeypatch.setattr(omsetning, "LISTEFIL", _lista(tmp_path, NYE))
+        # Story 8.46: main finner den nyeste lista under data/ (boerslista.listefil),
+        # som testene peker mot tmp_path (tests/conftest.py).
+        _lista(lagring_fil.DATA_KATALOG / "db" / "boerslista", NYE, "symbolliste-OL-2026-10-22.json")
         with pytest.raises(SystemExit) as utgang:
             fetch_prices.main(["--maal-omsetning"])
         assert utgang.value.code == 0

@@ -42,6 +42,7 @@ from dotenv import dotenv_values
 from flask import Flask, abort, g, redirect, render_template, request
 
 import boersdag
+import boerslista
 import ferdige_lister
 import innstillinger
 import lagring_sqlite
@@ -797,7 +798,9 @@ def _omvisningen():
         har_stjerne=bool(g.get("omvisning_har_stjerne")),
         ki_tjeneste=g.get("omvisning_ki_tjeneste", ""),
     )
-    ut = {"steg": steg, "hopp": None, "aksjen": "", "side": side}
+    # Story 8.44 (AK44): skriptet teller gangene omvisningen åpner seg selv
+    # hver for seg i demoen og den ekte versjonen.
+    ut = {"steg": steg, "hopp": None, "aksjen": "", "side": side, "versjon": "demo" if demo else "ekte"}
     if side == "oversikt" and g.get("omvisning_paa_oversikten"):
         # Gjennomgangen av PR 1 (ECH12): investorsiden regnes av aksjen
         # omvisningen går til, også når den er uten vurdering. (BL11): adressen
@@ -828,7 +831,17 @@ def _hjelp():
     """Hjelpetekstene og parametrene paa hver side, laget av samme objekt.
     antall_sjekker er «3» i «N av 3» (story 8.0c), fra samme sted som hjelpen."""
     return {
-        "hjelp": Hjelp(hjelpetekster(STANDARD)),
+        # Gjennomgangen av 8.46, T10 (BL8): datoen for lista over Oslo Børs
+        # regnes bare i den ekte versjonen, der den står bak «?» (folg.html).
+        # Gjennomgangen av 8.46, T5: teksten om at lista ikke er hentet, bare
+        # når tabellen boersliste også er tom, som på sidene.
+        "hjelp": Hjelp(
+            hjelpetekster(
+                STANDARD,
+                med_boerslista=not g.get("eksempeltall", False),
+                boerslista_tom=not g.get("eksempeltall", False) and valg.boerslista_er_tom(g.get("tilkobling")),
+            )
+        ),
         # Story 8.37c: navnet på boksen på oversikten, likt i malen og i
         # omvisningen (gruppens svar 08.12 kl. 16:55).
         "slik_leser": SLIK_LESER,
@@ -3330,6 +3343,10 @@ def _egne_regnet() -> dict | None:
             "grupper": sorted(grupper.items(), key=lambda par: (rang.get(par[0], len(rang)), par[0])),
             "egne_symboler": frozenset(egne),
             "ferdige": ferdige,
+            # Story 8.46 (gruppens svar 13.12 kl. 21:32): så lenge boersliste
+            # er tom, sier steg 3 at lista over Oslo Børs ikke er hentet ennå.
+            "boerslista_tom": valg.boerslista_er_tom(g.tilkobling),
+            "boerslista_ikke_hentet": boerslista.IKKE_HENTET,
             "mest_omsatte": mest_omsatte,
             "mest_omsatte_navn": ferdige_lister.MEST_OMSATTE,
             "mest_omsatte_noekkel": ferdige_lister.MEST_OMSATTE_NOEKKEL,
@@ -3495,7 +3512,9 @@ def folg_side():
         # Story 8.26 (gruppens svar 11.11 kl. 22:04, tillegg 17): alle radene
         # står i siden, så skriptet kan filtrere og sortere med en gang;
         # filtrert og treff sier hvilke som vises uten skriptet.
-        rader = ferdige_lister.sorter(alle, valgt_sortering)
+        # Story 8.46 (AK7): med et søk står treffene fra starten først, så
+        # sorteringen, som filtrer() og FOLGLISTA.foran i hjelp.js.
+        rader = ferdige_lister.soekeorden(ferdige_lister.sorter(alle, valgt_sortering), sok)
         filtrert = {a.kode for a in ferdige_lister.filtrer(alle, "", valgte_bransjer, valgt_omsetning)}
         treff = {a.kode for a in ferdige_lister.filtrer(alle, sok, valgte_bransjer, valgt_omsetning)}
         per_bransje = Counter(a.bransje for a in alle)
@@ -3555,6 +3574,9 @@ def folg_side():
         tom_grunn=_tom_grunn(valgt_omsetning, per_omsetning),
         tomme_grunner=tomme_grunner(),
         ingen_treff=INGEN_TREFF,
+        # Story 8.46: teksten i stedet for «0 aksjer …» så lenge boersliste er tom.
+        boerslista_tom=valg.boerslista_er_tom(g.tilkobling),
+        boerslista_ikke_hentet=boerslista.IKKE_HENTET,
         alt_fulgt=alt_fulgt,
         bransje=bransje,
         mill=1_000_000,

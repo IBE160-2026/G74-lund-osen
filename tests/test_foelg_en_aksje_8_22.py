@@ -130,7 +130,9 @@ class TestFilteret:
         """Spørsmål 8: ville feilet hvis knappen «Vis» ikke filtrerte på
         serveren, så siden uten skript viste alle."""
         html = _side(klient, "/folg?q=ny+b")
-        assert _rader(html) == ["NYB"] and _rader(html, synlige=False) == ["NYA", "NYB", "NYC", "NYD"]
+        # Story 8.46 (AK7): treffene fra starten står først, også i radene som
+        # er skjult, så NYB står foran de andre.
+        assert _rader(html) == ["NYB"] and _rader(html, synlige=False) == ["NYB", "NYA", "NYC", "NYD"]
         # Story 8.26 (tillegg 17): antallet i filteret står i et eget felt for skriptet.
         assert '<span id="antall-vist">1</span> av <span id="antall-filtrert">4</span> vises.' in html
         assert 'id="ingen-treff" hidden' in html

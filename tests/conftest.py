@@ -297,9 +297,10 @@ def stiene_i_tmp_path(monkeypatch, tmp_path):
     ikke her, saa tmp_path er tom naar testen starter, og en test kan se at
     koden lager dem.
 
-    DATA_KATALOG pekes i tillegg mot tmp_path/data. Ingen kode skal bruke
-    den til aa lese eller skrive, men gjoer en feil det likevel, havner det
-    i tmp_path og ikke i data/.
+    DATA_KATALOG pekes i tillegg mot tmp_path/data. Story 8.46: lista over
+    Oslo Boers finnes og lagres under den (boerslista.mappene), saa den ogsaa
+    er i tmp_path. Ellers skal ingen kode bruke den til aa lese eller skrive,
+    men gjoer en feil det likevel, havner det i tmp_path og ikke i data/.
     """
     import lagring_fil
     import lagring_sqlite

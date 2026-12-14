@@ -5686,6 +5686,67 @@ Som **bruker uten teknisk kompetanse** vil jeg laste ned OSE Signal, dobbeltklik
 
 ---
 
+### Story 8.48: Omvisningen i to deler
+
+*Lagt til 2026-12-14, etter instruksjonen 13.12 kl. 23:47 og funnet fra brukertest 3 13.12 (gruppens svar kl. 23:18–23:47, rådet var enig i alle).* Spesifikasjonen står i `_bmad-output/implementation-artifacts/spec-8-48-omvisningen-i-to-deler.md`, skrevet på grenen `story-8-48-omvisningen-i-to-deler` fra `origin/main`. Funnet står i `docs/brukertest.md`.
+
+Som **ny bruker** vil jeg ha en kort omvisning som svarer på «hvilke aksjer skilte seg ut – og hvorfor?», og så velge selv om jeg vil se resten, uten at et trykk på siden tar meg ut av omvisningen.
+
+**Oppfyller:** steg 1–3 i instruksjonen 13.12 kl. 23:47 · **Berører:** FR-109 · **Begrenses av:** AD-8, regel 21 og 22, ingen migrering og ingen API-kall
+
+**Kontroll — hva testen ser etter:**
+- Rekkefølgen er én liste i koden, og den gamle settes tilbake med én linje; begge har en test
+- Del 1 og del 2 har hver sin teller, «Del 1: 1 av N» og «Del 2: 1 av N», regnet per versjon
+- Valgsteget «Omvisning del 1 er ferdig» har teksten og knappene ordrett, og «Tilbake» og knappen på Nestes plass står på samme sted i alle steg
+- «Omvisning» øverst gir valget mellom del 1, del 2 og hele omvisningen
+- Mens omvisningen er åpen, treffer et trykk på siden et lag over den, ikke siden
+- Ingen tekst i omvisningen ber brukeren trykke på noe
+- Den åpner seg selv på del 1 de tre første gangene, og ikke etter at del 1 er gått gjennom
+- **Ville feilet hvis:** et trykk på siden kunne ta brukeren ut av omvisningen, eller «Tilbake» flyttet seg i valgsteget
+
+**Avhenger av:** 8.44 (legges oppå når den er flettet). **Én økt:** ja, én PR.
+
+---
+
+### Story 8.51: KI venter på modellen
+
+*Lagt til 2026-12-14, etter gruppens krav 14.12 kl. 01:52 (KI-teksten først) og funnene i `docs/ai-prompts/2026-12-14.md` under «Kl. 01:52».* Spesifikasjonen står i `_bmad-output/implementation-artifacts/spec-8-51-ki-venter-paa-modellen.md`, skrevet på grenen `story-8-51-ki-venter-paa-modellen` fra `9fda0501`. Flettes før 8.47.
+
+Som **bruker med Gemma på maskinen** vil jeg at hentingen venter til språkmodellen er startet før den ber om den første teksten, og sier at den venter, så en treg start ikke gir «modellen feilet» for alle aksjene den dagen.
+
+**Oppfyller:** delvis steg 2 i kravet 14.12 kl. 01:52; «ved neste start» holder bare for inneværende børsdag (AD-7), og valget står under «Til gruppen» i spesifikasjonen · **Berører:** FR-604, FR-608, NFR-04 · **Begrenses av:** AD-2, AD-7, AD-8, regel 6, 16 og 22, ingen migrasjon, ingen API-kall, skytjenestene og startskriptene røres ikke
+
+**Kontroll — hva testen ser etter:**
+- Før første tekst lastes modellen med `POST /api/generate` uten prompt, med `keep_alive` og en egen grense på 10 minutter, og utskriften sier at den venter
+- Svarer modellen ikke innen grensen, eller feiler lastingen, skrives ingen rader for dagen, og utskriften sier hvorfor og at steget prøves igjen
+- Neste kjøring for samme børsdag lager radene med 0 kall til EODHD
+- Tidsfristen per tekst står på 180 s
+- **Ville feilet hvis:** første tekst ble bedt om før modellen var lastet, en lasting som gikk ut på tid ga rader om at modellen feilet, eller neste kjøring brukte kall
+
+**Avhenger av:** ingen. **Én økt:** ja.
+
+---
+
+### Story 8.46: Lista over Oslo Børs hentes, og søket viser treff fra starten først
+
+*Lagt til 2026-12-13, etter README-prøven 13.12 og gruppens svar kl. 21:32 (rådet anbefalte det).* Spesifikasjonen står i `_bmad-output/implementation-artifacts/spec-8-46-boerslista-og-soeket.md`, skrevet og bygget på grenen `story-8-46-boerslista-og-soeket`, fra main (`88ca1c67`). Funnene står i `docs/brukertest.md`, «README-prøven 13.12».
+
+Som **bruker som har installert den ekte versjonen** vil jeg kunne velge blant aksjene på Oslo Børs uten å kjøre en egen kommando, og finne aksjen jeg søker etter først i lista.
+
+**Oppfyller:** funn 1 og 2 i README-prøven 13.12 · **Berører:** FR-410, FR-412, FR-415, NFR-01 · **Begrenses av:** AD-2, AD-6, AD-8, AD-10, regel 10, 16, 21 og 22, ingen migrering, og ingenting fra lista i repoet
+
+**Kontroll — hva testen ser etter:**
+- Er `boersliste` tom, henter hentingen lista med ett kall, lagrer svaret urørt i `data/db/boerslista/` og leser det inn; med rader i tabellen ingen kall
+- Bare kall som er igjen av dagens, aldri bonuskvoten, og 0 kall når kvoten ikke kan leses; en feil i kallet endrer ikke hentingen
+- Den nyeste `symbolliste-OL-ÅÅÅÅ-MM-DD.json` finnes uten fast dato, også den gamle i `data/proever/`
+- Så lenge lista er tom, står «Lista over aksjene på Oslo Børs er ikke hentet ennå. Den hentes ved neste henting og bruker 1 kall.» på «Følg en aksje» og i steg 3, og «Aksjer appen alt følger, står ikke i lista.» står under antallet
+- Søket «b» gir aksjene der tickeren eller navnet begynner med b, foran treff inne i navnet, på serveren og i skriptet
+- **Ville feilet hvis:** lista ble hentet med bonuskvoten, en fil ble skrevet over, eller Vikvåg Forbruk kom foran en aksje som begynner med b
+
+**Avhenger av:** 8.44 (flettes først). **Én økt:** ja, én PR, ikke flettet før mandag 14.12.
+
+---
+
 ## Epic 9: Dokumentasjon av prosessen
 
 ### Story 9.0: Fem tester sjekker det de lover

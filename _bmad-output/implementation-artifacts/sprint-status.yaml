@@ -31,7 +31,7 @@
 # Rettet 2026-11-09 (gruppens svar 08.11 kl. 22:14): avgjoerelser som staar som en persons, som
 # «Marians beslutning», var gruppens, og svaret ble gitt i oekta for gruppen.
 generated: 09-24-2026 19:26
-last_updated: 12-12-2026 16:27
+last_updated: 14-12-2026 13:29
 project: G74-lund-osen
 project_key: NOKEY
 tracking_system: file-system
@@ -316,6 +316,22 @@ development_status:
   # 2026-12-14: tatt opp igjen etter gruppens svar kl. 00:12 (svarene kl. 22:38 og 22:45 er trukket tilbake), med
   # tilleggene kl. 00:12, 00:13 og 00:28. Flettes bare hvis gruppen har tatt proeven foer kl. 18 mandag og sagt ja.
   8-47-installasjonen-uten-hjelp: in-progress
+  # Story 8.46 (2026-12-13, README-proeven og gruppens svar kl. 21:32): lista over Oslo Boers hentes naar den mangler,
+  # og soeket paa «Foelg en aksje» viser treff fra starten foerst.
+  # 2026-12-13: bygget paa grenen story-8-46-boerslista-og-soeket fra main (88ca1c67), pushet uten PR. Ingen pytest i natt
+  # (brukertest 3); den roede kjoeringen, hele testsettet og gjennomgangen kommer foer flettingen, tidligst mandag, etter 8.44.
+  # 2026-12-14: gjennomgangen er rettet, gruppen svarte kl. 10:50 (T1 valg b: lista under data/db/), main med 8.51 og
+  # 8.48 er flettet inn, og PR-en er aapnet. Flettes naar CI er groenn og ingen funn paa middels eller hoeyt staar aapne.
+  8-46-boerslista-og-soeket: review
+  # Story 8.48 (2026-12-14, instruksjonen 13.12 kl. 23:47): omvisningen i to deler, etter brukertest 3.
+  # 2026-12-14: spesifikasjonen er skrevet, og storyen bygges paa grenen story-8-48-omvisningen-i-to-deler
+  # fra origin/main.
+  # 2026-12-14: flettet i 5bbccd5e (#221) etter gruppens svar kl. 10:50, laast til 90d48d08, med CI groenn.
+  8-48-omvisningen-i-to-deler: done
+  # Story 8.51 (2026-12-14, kravet kl. 01:52): KI-steget laster modellen og venter paa den foer foerste tekst.
+  # 2026-12-14: spesifikasjonen er skrevet paa grenen story-8-51-ki-venter-paa-modellen, og storyen bygges i natt.
+  # 2026-12-14: flettet i 68854902 (#220) etter gruppens svar kl. 10:50, laast til 085a4836, med CI groenn.
+  8-51-ki-venter-paa-modellen: done
   epic-8-retrospective: optional
 
   epic-9: in-progress

@@ -28,6 +28,16 @@ from tallformat import ganger
 from test_raadordene_9_12 import raadene
 from vurderingsdata import Vurdering
 
+
+@pytest.fixture(autouse=True)
+def _den_gamle_rekkefoelgen(monkeypatch):
+    """Story 8.48: testene her gjelder den gamle rekkefølgen, 1–30, som
+    settes tilbake med én linje i omvisning.py. Omvisningen i to deler
+    prøves i test_omvisningen_i_to_deler_8_48.py og
+    test_omvisningen_i_to_deler_8_48_nettleser.py."""
+    monkeypatch.setattr(omvisning, "REKKEFOELGE", omvisning.GAMMEL_REKKEFOELGE)
+
+
 ROT = Path(__file__).resolve().parents[1]
 SKRIPTET = ROT / "src" / "static" / "hjelp.js"
 MALENE = ROT / "src" / "templates"
@@ -85,7 +95,8 @@ def ekte(ektemal, monkeypatch):
 def dataene(side: str) -> dict:
     m = re.search(
         r'<div id="omvisning" hidden data-side="([^"]*)" data-steg="([^"]*)" data-hopp="([^"]*)" '
-        r'data-aksjen="([^"]*)"></div>',
+        # Story 8.44 (AK44): versjonen står etter aksjen.
+        r'data-aksjen="([^"]*)"(?: data-versjon="[^"]*")?></div>',
         side,
     )
     assert m, "dataene for omvisningen mangler"
@@ -146,23 +157,23 @@ class TestAntallet:
 # etter svaret kl. 22:20 der rådordene stoppet dem.
 ORDRETT = {
     1: [
-        # Story 8.38 (R1): siste børsdag, ikke «i dag».
-        "Hvilke aksjer på Oslo Børs skilte seg ut siste børsdag – og hvorfor?",
-        "Hver børsdag sjekker appen tre ting:",
-        "Hvilken vei kursen har gått over tid",
-        "Svingte mer enn den pleier i dag",
-        "Ble handlet mer enn vanlig",
-        "Alt grønt: opp på alle tre",
-        "Alt rødt: ned på alle tre",
-        "Jo flere som slår ut, jo mer har endret seg. Signalet sier hva som har skjedd – ikke hva du bør kjøpe "
-        "eller selge.",
-        "Kursene kommer fra EODHD, en tjeneste for børsdata. Gratisversjonen gir 20 kall om dagen: 18 aksjer, 1 "
-        "til hovedindeksen og 1 i reserve. Du velger blant aksjene på Oslo Børs. KI kan forklare signalet med ord.",
+        # Gruppens svar 14.12 kl. 12:50 (rådet anbefalte det): ny tekst i steg 1,
+        # prøvd i rekkefølge i test_omvisningen_steg_1_og_2.py.
+        "OSE står for Oslo Stock Exchange, mens Signal viser til de tre faktorene vi undersøker for hver aksje.",
+        "Hvilken retning har aksjen beveget seg over tid?",
+        "Har aksjekursen endret seg merkbart?",
+        "Handles det flere aksjer enn vanlig?",
+        "En kursendring alene forteller ikke hele historien. Ved å se de tre faktorene i sammenheng får vi et "
+        "bedre bilde av utviklingen.",
+        "Signalet sier hva som har skjedd – ikke hva du bør kjøpe eller selge.",
+        "Kursene kommer fra EODHD, en tjeneste for børsdata. Du velger blant aksjene på Oslo Børs. KI kan "
+        "forklare signalet med ord.",
     ],
     3: [
-        "Trykk på ? ved en overskrift for å få en forklaring.",
-        # Svaret på S9: «Lukk» er en kopi av knappen i hjelpen.
-        "Lukk: trykk på ? igjen, eller på",
+        # Story 8.48: «Når omvisningen er ferdig, kan du trykke på …».
+        "Når omvisningen er ferdig, kan du trykke på ? ved en overskrift for å få en forklaring.",
+        # Svaret på S9: «Lukk» er en kopi av knappen i hjelpen. Story 8.48: uten oppfordring.
+        "Den lukkes med ? igjen, eller med",
         "Kan slås av under Innstillinger.",
     ],
     4: [
@@ -175,14 +186,17 @@ ORDRETT = {
         # Story 8.38 (R5): øverst bare i standard rekkefølge.
         "2 eller 3 av 3 står øverst i standard rekkefølge, med gul strek til venstre",
         "gul stjerne: aksjen er i Min liste",
-        "tom stjerne: ikke i Min liste. Trykk for å legge den til",
+        # Story 8.48: uten oppfordring om å trykke.
+        "tom stjerne: ikke i Min liste. Et trykk legger den til",
         "alle aksjene appen følger",
         "bare dem med gul stjerne. Tallet på knappen er hvor mange",
         "Stjernen endrer ikke hvilke aksjer appen henter. Det velger du under «Dine egne aksjer».",
     ],
     6: [
         "navnene med strek i tabellene",
-        "Trykk på et selskap for å gå rett til aksjesiden. Det virker overalt der et selskap står.",
+        # Story 8.48: mønsteret fra instruksjonen 13.12 kl. 23:47.
+        "Når omvisningen er ferdig, kan du trykke på et selskap for å gå rett til aksjesiden. Det virker overalt der "
+        "et selskap står.",
     ],
     7: [
         # Story 8.42 (spørsmål 11, gruppens svar 10.12 kl. 20:05): retningen med +1 og -1, ikke opp og ned.
@@ -203,13 +217,13 @@ ORDRETT = {
         "din egen vurdering.",
     ],
     8: [
-        "Trykk på en overskrift for å sortere. Her er tabellen sortert på Endring.",
+        "Når omvisningen er ferdig, kan du trykke på en overskrift for å sortere. Her er tabellen sortert på Endring.",
         "A til Å",
         "høyest kurs øverst",
         "størst oppgang øverst",
         "3 av 3 øverst",
         "Positiv øverst",
-        "Trykk to ganger for motsatt vei. «Standard rekkefølge» tar deg tilbake: de som skilte seg ut, øverst.",
+        "To trykk gir motsatt vei. «Standard rekkefølge» tar deg tilbake: de som skilte seg ut, øverst.",
     ],
     9: [
         # Story 8.38 (R7): «Kort om dagen …» står bare med en KI-tekst på siden
@@ -232,7 +246,7 @@ ORDRETT = {
         "lys søyle: under 2 %",
         "hovedindeksen",
         "0 %, ingen endring",
-        "trykk på merket over en søyle for å gå rett til aksjen",
+        "når omvisningen er ferdig, kan du trykke på merket over en søyle for å gå rett til aksjen",
         "Gapet mellom 0-streken og den stiplede linja er hvor mye indeksen endret seg. En søyle som går lenger opp "
         "enn den stiplede linja, gjorde det bedre enn indeksen. Tallet under indeksen sier hvor mange som gjorde det.",
         # Story 8.38 (R8).
@@ -287,7 +301,7 @@ ORDRETT = {
         "I demoen er tekstene laget på forhånd.",
     ],
     18: [
-        "hver børsdag: retningen, de tre merkene og signalstyrken. Trykk på en dag for hele siden den dagen.",
+        "hver børsdag: retningen, de tre merkene og signalstyrken. Et trykk på en dag viser hele siden den dagen.",
         "regnet ut fra kursene etterpå, ikke samme kveld. Signalstyrken er med, KI-teksten ikke.",
         "hvor mange ganger aksjen har hatt 3 av 3",
         "til høyre: hvor mange dager den uka skilte seg ut",
@@ -312,7 +326,10 @@ ORDRETT = {
         "nytt.",
     ],
     22: [
-        "Øverst står siden du kom fra, for eksempel ‹ Markedsoversikt eller ‹ Børsometer. Trykk der for å gå tilbake."
+        # Gjennomgangen av 8.48 (L6): i del 2 står steget på aksjesiden åpnet
+        # fra Min liste, så lenken øverst er «‹ Min liste».
+        "Øverst står siden du kom fra, for eksempel ‹ Min liste, ‹ Markedsoversikt eller ‹ Børsometer. Når "
+        "omvisningen er ferdig, kan du trykke der for å gå tilbake."
     ],
     23: [
         # Svaret 09.12 kl. 01:35 på G16. Story 8.39 (spørsmål 7, gruppens svar
@@ -321,7 +338,8 @@ ORDRETT = {
         "står over den.",
         "under: én rute per aksje, samlet etter bransje",
         "Mål mot børsen: slo aksjene hovedindeksen?",
-        "Slik leser du børsometeret: fargene, rammene og størrelsen. Neste steg viser dem på kartet.",
+        # Story 8.48: steg 24 står i del 1, så steg 23 viser ikke til det.
+        "Slik leser du børsometeret: fargene, rammene og størrelsen.",
     ],
     # Story 8.38 (AK47): små ruter som i børsometeret (spørsmål 33).
     24: [
@@ -340,14 +358,14 @@ ORDRETT = {
         "gul strek: aksjen skilte seg ut",
         # TH9: merket som appen viser når tabellen er åpen (spørsmål 11).
         # Svaret på S9: knappen er en kopi fra siden.
-        "trykk igjen for å lukke",
+        "et nytt trykk lukker tabellen",
     ],
     # Story 8.38 (AK48, R18).
     26: [
         "alle aksjene appen følger",
         "bare aksjene med gul stjerne ★",
-        "i Min liste: trykk for å ta den ut",
-        "ikke i Min liste: trykk for å ta den inn",
+        "i Min liste: et trykk tar den ut",
+        "ikke i Min liste: et trykk tar den inn",
         "Min liste lagres på denne maskinen til demoen startes på nytt.",
     ],
     27: [
@@ -393,10 +411,11 @@ ORDRETT = {
 TITLENE = {
     1: "Velkommen til OSE Signal",
     2: "Hvorfor skiller en aksje seg ut?",
-    3: "Lurer du på noe? Trykk på ?",
+    # Story 8.48: uten oppfordring om å trykke.
+    3: "Lurer du på noe? Se etter ?",
     4: "Det viktigste først",
     5: "Tabellen: alle aksjene",
-    6: "Trykk på et selskap",
+    6: "Her går du inn på aksjesiden",
     7: "Signalstyrke og retning",
     8: "Sorter etter det som betyr noe for deg",
     9: "Dagen med ord, av KI",
@@ -532,8 +551,6 @@ class TestTallene:
         monkeypatch.setattr(omvisning, "KVOTE", 25)
         monkeypatch.setattr(omvisning, "GRENSE_STERK", 3.0)
         p = Parametre(ma_vindu=40, noytralsone=0.03, volumfaktor=1.8, terskel=2)
-        steg1 = tekst(omvisning._innhold(1, p, False, None, 2026, 15))
-        assert "Gratisversjonen gir 25 kall om dagen: 17 aksjer, 1 til hovedindeksen og 7 i reserve." in steg1
         assert "opptil 17 i alt" in tekst(omvisning._innhold(12, p, False, None, 2026, 14))
         # Story 8.38 (AK40): steg 12 sier taket, ikke hvor mange appen starter med.
         assert "Taket er 17." in tekst(omvisning._innhold(12, p, False, None, 2026, 14))
@@ -551,12 +568,7 @@ class TestTallene:
     def test_flere_konstanter(self, monkeypatch):
         """Gjennomgangen av PR 1 (TH12, BL12): INDEKSKALL, KALL_PER_AKSJE,
         vinduet i steg 2 og terskelen i steg 4 er regnet, ikke skrevet inn."""
-        monkeypatch.setattr(omvisning, "INDEKSKALL", 2)
-        steg1 = tekst(omvisning._innhold(1, STANDARD, False, None, 2026, 15))
-        assert "18 aksjer, 2 til hovedindeksen og 0 i reserve." in steg1
-        monkeypatch.setattr(omvisning, "INDEKSKALL", 1)
-        monkeypatch.setattr(omvisning, "KALL_PER_AKSJE", 0)
-        assert "og 19 i reserve." in tekst(omvisning._innhold(1, STANDARD, False, None, 2026, 15))
+        # Gruppens svar 14.12 kl. 12:50: steg 1 har ikke lenger tall for kall.
         p = Parametre(ma_vindu=40, terskel=3)
         v = _vurdering(3, NEGATIV, avvik=-0.046, endring=-0.055, avvik_std=0.019, forhold=2.97)
         e = omvisning.Eksempel("X", "X", datetime(2026, 10, 9).date(), v, _r(NEGATIV))
@@ -1033,7 +1045,8 @@ class TestGjennomgangenAvPR1:
             else True
         )
         skriptet = SKRIPTET.read_text(encoding="utf-8")
-        assert "ose-omvisning-vist" in skriptet and "fetch(" not in skriptet
+        # Story 8.44 (AK44): én nøkkel for demoen og én for den ekte versjonen.
+        assert "ose-omvisning-demo" in skriptet and "ose-omvisning-ekte" in skriptet and "fetch(" not in skriptet
 
     def test_tittelen_i_steg_14(self):
         """TH18: «Hvorfor [navn] fikk [x av 3]»."""
@@ -1054,7 +1067,12 @@ class TestGjennomgangenAvPR1:
         side = klient.get("/").data.decode("utf-8")
         steg2 = tekst(steget(side, 2)["html"])
         # Story 8.38 (R2): dagen eksempelet er fra, som er siste børsdag i demoen.
-        assert steg2.startswith("Et eksempel fra fredag 09.10:")
+        # Gruppens svar 14.12 kl. 12:50: steget begynner med poengene, og
+        # eksempelet står rett etter.
+        assert steg2.startswith(
+            "Hver faktor som gir utslag, gir ett poeng. Den samlede signalstyrken går fra 0 til 3. "
+            "Et eksempel fra fredag 09.10:"
+        )
 
     def test_strekene_i_steg_5_og_merket_i_steg_11(self):
         """AKF12 og ECH11: steg 5 ringer streken, og raden om streken og
