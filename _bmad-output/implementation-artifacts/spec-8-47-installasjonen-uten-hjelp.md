@@ -2,7 +2,7 @@
 title: 'Story 8.47: Installasjonen uten hjelp'
 type: 'feature'
 created: '2026-12-13'
-updated: 2026-12-14T15:03
+updated: 2026-12-14T15:54
 status: 'in-progress'
 route: 'dispatch'
 baseline_commit: '9edb24a9'
@@ -918,7 +918,13 @@ under «Det som ble gjort».
   hentingen sier det i loggfila, og hjelpen sier hvordan den slettes. Kallet
   er gratis (regel 15), og testene bruker en falsk EODHD (TH1) og en falsk
   uv, uten nett (AD-8). Sjekken går gjennom Python og ikke rett fra
-  skriptene, fordi AD-2 sier én hentefunksjon per kilde.
+  skriptene, fordi AD-2 sier én hentefunksjon per kilde. *Etter CI 14.12:*
+  skriptene kaller `uv run python src/sjekk_noekkel.py`, som bare kaller
+  `fetch_prices.main(["--sjekk-noekkel"])`, fordi testene av rekkefølgen
+  finner hentingen på kommandoen `uv run python src/fetch_prices.py`, som
+  skal stå én gang (`08392d3f`). `Sjekk-Noekkel` starter den med
+  `ProcessStartInfo` og gir nøkkelen bare til miljøet for den prosessen, så
+  vinduet aldri leser eller endrer `$env:EODHD_API_KEY` (M2, `7bdd8f79`).
 - **T7, lukket (middels):** `start.sh` viser «Appen kjører på
   http://127.0.0.1:8000.» igjen, før nettleseren og lenken, som før 8.47.
   Lenken står fortsatt under. Windows viser ingen adresse.
@@ -1272,6 +1278,54 @@ Kjøringene (T10) står under, per commit.
 
 Pytest er ikke kjørt (vinduet har låsen). `ki-modell.ps1` er lest av
 PowerShells parser uten feil, og `start.sh` med `bash -n`.
+
+*Lagt til 14.12 (T10):* kjøringene etter svarene, med pytest-låsen, i en
+kopi av commiten (`git archive`) for de røde og i grenen for den grønne:
+
+- **Rød, `a280d199`** (testene for T1, T2, T7 og T5), kl. 15:27–15:30,
+  `test_installasjonen_uten_hjelp_8_47.py` og `test_dobbeltklikk.py`:
+  35 feilet, 8 feil i oppsettet, 183 bestått, 8 hoppet over. Fra testene
+  som feiler først: T1 7 (`TestEgenPort`), T2 9 og de 8 i oppsettet
+  (`TestNoekkelenSjekkes`, `SJEKK_TIDSFRIST` fantes ikke) og 2
+  (`TestNoekkelen`, løkka), T5 10 (`TestFramdriftenMedMB` og
+  `TestKIKoden`), T7 2 (`TestAdressen` og
+  `test_nettleseren_aapnes_etter_at_siden_svarer[start.sh]`). De 5 andre
+  feilet alt før svarene (under).
+- **Rød, `ee2898f8`** (testene for T9), kl. 15:12–15:13,
+  `TestLinjaForSpraakmodellen`: 2 feilet (kallet i `start.ps1` og
+  setningen i dokumentene), 2 bestått (linja i `ki_last.py` og at Mac ikke
+  kaller den, som skal holde fra før).
+- **Grønn, `b1630c70`**, kl. 15:35–15:53, 22 filer: storyens tester,
+  `test_dobbeltklikk`, `test_docker`, `test_fetch_prices`,
+  `test_ki_venter_8_51`, `test_ki_lokal`, `test_kveldshenting`, 3.6, 3.7,
+  `test_hjelpetekster`, `test_readme`, `test_ruff`, `test_konsumentene`,
+  8.20a, 8.26, `test_kvalitetssikring`, 9.33, 9.32, 9.26 og hurtigtesten:
+  1275 bestått, 23 hoppet over, 0 feilet. Ingen test i fila for 8.47 ble
+  hoppet over.
+
+**CI 14.12, første gang på grenen.** Grenen hadde ikke kjørt CI før PR
+#225. 22 tester feilet i `pytest` og to i dobbeltklikk på Windows. Rettet,
+én sak per commit, uten at en test er tatt bort:
+
+- Fra svarene i dag: `08392d3f` (`sjekk_noekkel.py`), `7bdd8f79` (M2),
+  `d025edb8` (3.5e venter `ki_last.py`), `019ec54e` (VG10 i 3.7 venter
+  11435) og `d7b0a104` (porttesten i `test_docker` kjenner 11435).
+- Fra arbeidet i natt, som ikke var kjørt: `07a99626` (kommandoene i
+  `Kjoer-Steg` og `kjoer_steg`, og binder-testen), `db5efd2d` (testene som
+  fikk nye navn i 6bfa9e85, i `test_docker` og vedlegget fra 17.10),
+  `e9ad211f` (lesingen fra BL11), `52bb3f8a` (unntaket i morgensjekken),
+  `5c9c33a7` («slett fila» i `installasjon.md`), `df3d01af` (boksen i 2.16
+  og 8.26), `d59a02b4` (10 minutter for steget i CI), `7e2062a9`
+  (avtrykkene av to linjer i README, 9.32) og `b1630c70` (8.47 på
+  skjermene).
+
+**Åpent (lav, stående regel 08.12 kl. 21:43):** pila «Slik virker
+dobbeltklikket» i `installasjon.md` viser ikke `uv run python
+src/sjekk_noekkel.py` og `uv run python src/ki_last.py`. Testen har dem i
+en egen liste, `UTEN_PILA`, og setningen kommer på README-grenen, som tar
+lista ut (gruppens valg 14.12). **Åpent (lav):** steget på macOS i CI fikk
+ingen maskin 14.12 («not acquired by Runner … capacity constraints») og
+kjøres på nytt.
 
 Kallet til kommandoen fra 8.51 («Starter språkmodellen Gemma …») er ikke
 bygget; det venter på at 8.51 er flettet og grenen rebaset.
