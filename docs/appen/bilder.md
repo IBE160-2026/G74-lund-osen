@@ -2,14 +2,14 @@
 title: "Bilder av appen (demoen)"
 status: aktiv
 created: 2026-12-04
-updated: 2026-12-14T15:17
+updated: 2026-12-14T23:46
 ---
 
 # Bilder av appen (demoen)
 
 [Tilbake til README](../../README.md)
 
-Bildene sto i README-en til 04.12.2026, i en knapp med samme navn. De er flyttet hit uendret, med bildetekstene, i rekkefølgen fra knapperaden øverst i appen. Bildet av toppen av oversikten står i README-en.
+Bildene sto i README-en til 04.12.2026, i en knapp med samme navn. De er flyttet hit uendret, med bildetekstene, i rekkefølgen fra knapperaden øverst i appen. Bildet av toppen av oversikten står i README-en. *Lagt til 2026-12-14 (gruppens svar kl. 23:44):* de fleste bildene er fra demoen, med oppdiktede selskaper. Bildene av den ekte versjonen står i delen «Den ekte versjonen» lenger ned, uten tall fra markedet.
 *Lagt til 2026-12-08 (story 8.37a, gruppens svar 07.12 kl. 22:29):* bildene av notatene, `notatene-brfe-demo.png`, `slett-notatet-demo.png`, `notatene-min-liste-demo.png` og `notatpanelet-demo.png`, viser notatene slik de var før story 8.37a, da et notat kunne ha et tenkt kjøp og salg. Tenkt kjøp og salg er tatt bort, og bildene tas på nytt samlet etter story 8.37c.
 *Lagt til 2026-12-08 (story 8.37b):* de samme fire bildene, og mobilbildet `mobil/notatene-brfe-390-demo.png`, viser heller ikke notatkortet fra story 8.37b: ett kort per aksje, med «Legg til», signalet ved hver linje og «Signalet nå:». De tas på nytt samlet etter story 8.37c.
 *Lagt til 2026-12-09 (story 8.37c, spørsmål 25, stående regel 08.12 kl. 21:43):* bildet `vis-meg-rundt-demo.png` viser den gamle omvisningen fra 8.26, som er tatt bort. Knappen heter nå «Omvisning». Bildet tas på nytt når gruppen har godkjent den nye omvisningen.
@@ -61,7 +61,31 @@ Bildene sto i README-en til 04.12.2026, i en knapp med samme navn. De er flyttet
 
 *Lagt til 2026-12-14 (gruppens svar kl. 15:00):* Bildene fra den ekte versjonen viser ingen kurser eller andre tall, fordi vilkårene hos EODHD ikke lar oss dele dataene.
 
-[[BILDER AV DEN EKTE VERSJONEN: Innstillinger, «Din egen liste», «Følg en aksje», Min liste, notatpanelet og hjelpen bak «?», tatt av vinduet i bilderunden før 21:30 (gruppens svar kl. 15:20), uten tall fra EODHD. Rekker det ikke: «Bildene fra den ekte versjonen kommer senere.»]]
+*Lagt til 2026-12-14 (gruppens svar kl. 19:59, bildene tatt av gruppen):* bildene ligger i `ekte/` og viser navn og koder på selskapene, men ingen tall fra EODHD (regel 16). Antallene på knappene er aksjer vi har talt selv.
+
+![Innstillinger i den ekte versjonen – bryterne «Vis hjelp», «Vis KI-tekst» og «Vis notater», alle på](ekte/innstillinger.png)
+
+Innstillinger: hjelpen, KI-teksten og notatene slås av og på her, og valget huskes på maskinen.
+
+![Toppen av «Din egen liste» – nøkkelstatusen, «Følg flere aksjer» med «+ Følg en aksje» og de ferdige listene per bransje](ekte/din-egen-liste-topp.png)
+
+«Din egen liste»: nøkkelstatusen øverst, hvor mange plasser som er ledige, og de ferdige listene.
+
+![«Følg en aksje» – søket, bransjene, «Målt omsetning» med tre nivåer og sorteringen](ekte/folg-en-aksje.png)
+
+«Følg en aksje»: søk på ticker eller navn, og velg bransje, omsetning og sortering.
+
+![Toppen av «Mine notater» – teksten om kortene, linjene og signalet nå](ekte/mine-notater-topp.png)
+
+«Mine notater»: ett kort per aksje, med det du skrev sist øverst.
+
+![Notatpanelet – aksjen valgt, feltet for notatet og knappene «Lagre notatet» og «Lagre og følg med»](ekte/notater.png)
+
+Notatpanelet ved siden av sidene, med «Flytt til venstre» og «Lukk».
+
+![Hjelpen bak «?» ved «Oppdatert» – når kursene sist ble hentet, neste henting og «Ingen kurser ennå»](ekte/hjelp.png)
+
+Hjelpen bak «?»: faste forklaringer, skrevet av oss uten KI.
 
 ## Smal skjerm, 390 px
 
