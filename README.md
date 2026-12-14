@@ -33,7 +33,7 @@ Versjon 1 er ferdig. Under «Ekstra» i «Status» finner du det som er utviklet
 
 Vi anbefaler at du prøver den ekte versjonen først. Den viser ekte aksjer og oppdaterte sluttkurser. Du trenger en gratis konto og en egen API-nøkkel hos EODHD. Det er slik vi selv har tenkt å bruke appen i hverdagen.
 
-Demoen kan prøves uten konto eller API-nøkkel. Den bruker oppdiktede selskaper og er et alternativ dersom du ønsker å komme raskt i gang eller opplever problemer med installasjonen. Se [Installasjon av demoen, uten nøkkel](#installasjon-av-demoen-uten-nøkkel) nederst.
+Demoen kan prøves uten konto eller API-nøkkel. Den bruker oppdiktede selskaper og er et alternativ dersom du ønsker å komme raskt i gang eller opplever problemer med installasjonen. Installasjonen av demoen står nederst.
 
 <a name="den-ekte-versjonen"></a>
 <a name="enklest-dobbeltklikk-uten-docker"></a>
@@ -82,7 +82,7 @@ Når installasjonen ber om en API-nøkkel, skriver vinduet først de tre stegene
 
 Appen henter aksjekursene og lista over Oslo Børs. På Windows installeres også språkmodellen Gemma, og det opprettes en snarvei på skrivebordet. La installasjonsvinduet stå åpent mens dette pågår.
 
-Når installasjonen er ferdig, åpnes OSE Signal automatisk i nettleseren, og omvisningen starter. Åpnes den ikke, står en lenke i installasjonsvinduet: «Trykk her for å åpne OSE Signal».
+Når installasjonen er ferdig, åpnes OSE Signal automatisk i nettleseren, og omvisningen starter. Åpnes den ikke, står en lenke i installasjonsvinduet, eller adressen ose-signal.localhost:8000 som du skriver i nettleseren.
 
 **6. Avslutt og start appen på nytt**
 
@@ -92,6 +92,8 @@ Lukk installasjonsvinduet for å stoppe appen. Neste gang dobbeltklikker du på:
 |---|---|---|
 | Den ekte versjonen | snarveien «OSE Signal» | «Start den ekte versjonen» |
 | Demoen | snarveien «OSE Signal (demo)» | «Start demoen» |
+
+Demoen og den ekte versjonen kan ikke kjøre samtidig. Lukk den ene før du åpner den andre.
 
 ### Installasjon av demoen, uten nøkkel
 
@@ -110,6 +112,8 @@ Første gang kommer den samme sikkerhetsadvarselen som for den ekte versjonen: W
 
 **4.** OSE Signal åpnes i nettleseren, og omvisningen starter. Lukk vinduet for å stoppe demoen.
 
+Demoen og den ekte versjonen kan ikke kjøre samtidig. Lukk den ene før du åpner den andre.
+
 ### Forskjellen på den ekte versjonen og demoen
 
 | | Den ekte versjonen | Demoen |
@@ -126,9 +130,7 @@ Første gang kommer den samme sikkerhetsadvarselen som for den ekte versjonen: W
 | Investorsiden | Selskapets egen side, i en ny fane, når appen har adressen | En oppdiktet side i appen, i samme fane |
 | «Åpne eodhd.com» | Registreringen hos EODHD, i en ny fane | En side i appen med en tegning laget av KI |
 
-Bilder fra den ekte versjonen uten markedsdata: [Den ekte versjonen](docs/appen/bilder.md#den-ekte-versjonen).
-
-**Flere bilder:** [bildene av appen](docs/appen/bilder.md), også på smal skjerm.
+**Bilder av appen:** [demoen](docs/appen/bilder.md), med oppdiktede selskaper og også på smal skjerm, og [den ekte versjonen](docs/appen/bilder.md#den-ekte-versjonen), uten tall fra markedet.
 
 ### KI-teksten
 
@@ -151,7 +153,7 @@ På Mac kan appen brukes uten KI-tekst eller med egen API-nøkkel til en KI-tjen
 ### API-nøkler
 
 Appen kjøres lokalt. Ingen nøkkel følger med appen eller repoet.
-- **Den ekte versjonen** trenger `EODHD_API_KEY`, en gratis nøkkel fra [eodhd.com](https://eodhd.com). Vilkårene lar oss ikke dele vår nøkkel eller dataene, så du lager din egen konto. Vinduet skriver nøkkelen i `.env`. Gratisnivået gir 20 kall i døgnet: 15 aksjer fra start, ett kall hver (med «Følg en aksje» opptil 18), og 1 for hovedindeksen: med 15 aksjer brukes 16 av 20 kall, 4 til overs; med 18 er 1 til overs. Første gang går ett kall til lista over aksjene på Oslo Børs. Kall som er igjen om kvelden, brukes til å måle omsetningen for andre aksjer.
+- **Den ekte versjonen** trenger `EODHD_API_KEY`, en gratis nøkkel fra eodhd.com. Vilkårene lar oss ikke dele vår nøkkel eller dataene, så du lager din egen konto. Vinduet skriver nøkkelen i `.env`. Gratisnivået gir 20 kall i døgnet, og appen bruker 16 av dem med 15 aksjer. Hvordan kallene brukes: [installasjonen](docs/installasjon.md).
 - **KI-teksten** trenger ingen nøkkel med Gemma. Vil du heller bruke en KI-tjeneste, velger du den med `OSE_KI_TJENESTE` og legger inn én nøkkel: `OSE_KI_GEMINI_NOKKEL` (Gemini), `OSE_KI_ANTHROPIC_NOKKEL` (Anthropic) eller `OSE_KI_OPENAI_NOKKEL` (OpenAI). Navnene står i [`.env.example`](.env.example) og i [Teknologi og nøkler](_bmad-output/planning-artifacts/architecture/teknologi-og-noekler.md).
 
 **Docker, uv, Linux og hjelp når du står fast:** [Installasjonen](docs/installasjon.md).
@@ -230,7 +232,7 @@ README er oppdatert 14.12. Eldre dokumenter kan ha tekst som er utdatert; rettel
 - [`docs/bilder/readme/`](docs/bilder/readme/) — de tre skjermbildene i [`docs/installasjon.md`](docs/installasjon.md): [`engine-running.png`](docs/bilder/readme/engine-running.png), [`github-download-zip.png`](docs/bilder/readme/github-download-zip.png) og [`powershell-mappa.png`](docs/bilder/readme/powershell-mappa.png)
 - [`docs/bilder/investorsider/`](docs/bilder/investorsider/) — de 15 tegningene laget av KI til investorsidene i demoen, godkjent 24.10: SVG-ene, forhåndsvisningene, [`LESMEG.md`](docs/bilder/investorsider/LESMEG.md) og [`bobler.json`](docs/bilder/investorsider/bobler.json)
 - [`docs/skisser/2026-11-06/`](docs/skisser/2026-11-06/) — skissene av aksjesiden og børsometeret laget av KI i chatten 06.11, etter gruppens gjennomgang, med oppdiktede selskaper og tall: fem PNG-er og [`docs/skisser/2026-11-06/LESMEG.md`](docs/skisser/2026-11-06/LESMEG.md) med svarene de bygger på. Bygget 07.11 i 8.20a, 8.20b og 3.4h
-- [`docs/appen/`](docs/appen/) — bilder av appen, bare av demoen, i rekkefølgen på bildesiden, [`docs/appen/bilder.md`](docs/appen/bilder.md): [`oversikten-topp-demo.png`](docs/appen/oversikten-topp-demo.png), [`oversikten-demo.png`](docs/appen/oversikten-demo.png), [`aksjesiden-brfe-demo.png`](docs/appen/aksjesiden-brfe-demo.png), [`signalet-dag-for-dag-demo.png`](docs/appen/signalet-dag-for-dag-demo.png), [`notatene-brfe-demo.png`](docs/appen/notatene-brfe-demo.png), [`slett-notatet-demo.png`](docs/appen/slett-notatet-demo.png), [`investorsiden-brfe-demo.png`](docs/appen/investorsiden-brfe-demo.png), [`boersometeret-demo.png`](docs/appen/boersometeret-demo.png), [`min-liste-demo.png`](docs/appen/min-liste-demo.png), [`din-egen-liste-demo.png`](docs/appen/din-egen-liste-demo.png), [`folg-en-aksje-demo.png`](docs/appen/folg-en-aksje-demo.png), [`notatene-min-liste-demo.png`](docs/appen/notatene-min-liste-demo.png), [`notatpanelet-demo.png`](docs/appen/notatpanelet-demo.png), [`innstillinger-demo.png`](docs/appen/innstillinger-demo.png) og [`vis-meg-rundt-demo.png`](docs/appen/vis-meg-rundt-demo.png). Bildene ved 390 px ligger i [`docs/appen/mobil/`](docs/appen/mobil/): [`oversikten-390-demo.png`](docs/appen/mobil/oversikten-390-demo.png), [`notatene-brfe-390-demo.png`](docs/appen/mobil/notatene-brfe-390-demo.png), [`investorsiden-brfe-390-demo.png`](docs/appen/mobil/investorsiden-brfe-390-demo.png), [`boersometeret-390-demo.png`](docs/appen/mobil/boersometeret-390-demo.png) og [`folg-en-aksje-390-demo.png`](docs/appen/mobil/folg-en-aksje-390-demo.png)
+- [`docs/appen/`](docs/appen/) — bilder av appen, av demoen og av den ekte versjonen uten tall fra EODHD, i rekkefølgen på bildesiden, [`docs/appen/bilder.md`](docs/appen/bilder.md): [`oversikten-topp-demo.png`](docs/appen/oversikten-topp-demo.png), [`oversikten-demo.png`](docs/appen/oversikten-demo.png), [`aksjesiden-brfe-demo.png`](docs/appen/aksjesiden-brfe-demo.png), [`signalet-dag-for-dag-demo.png`](docs/appen/signalet-dag-for-dag-demo.png), [`notatene-brfe-demo.png`](docs/appen/notatene-brfe-demo.png), [`slett-notatet-demo.png`](docs/appen/slett-notatet-demo.png), [`investorsiden-brfe-demo.png`](docs/appen/investorsiden-brfe-demo.png), [`boersometeret-demo.png`](docs/appen/boersometeret-demo.png), [`min-liste-demo.png`](docs/appen/min-liste-demo.png), [`din-egen-liste-demo.png`](docs/appen/din-egen-liste-demo.png), [`folg-en-aksje-demo.png`](docs/appen/folg-en-aksje-demo.png), [`notatene-min-liste-demo.png`](docs/appen/notatene-min-liste-demo.png), [`notatpanelet-demo.png`](docs/appen/notatpanelet-demo.png), [`innstillinger-demo.png`](docs/appen/innstillinger-demo.png) og [`vis-meg-rundt-demo.png`](docs/appen/vis-meg-rundt-demo.png). Bildene ved 390 px ligger i [`docs/appen/mobil/`](docs/appen/mobil/): [`oversikten-390-demo.png`](docs/appen/mobil/oversikten-390-demo.png), [`notatene-brfe-390-demo.png`](docs/appen/mobil/notatene-brfe-390-demo.png), [`investorsiden-brfe-390-demo.png`](docs/appen/mobil/investorsiden-brfe-390-demo.png), [`boersometeret-390-demo.png`](docs/appen/mobil/boersometeret-390-demo.png) og [`folg-en-aksje-390-demo.png`](docs/appen/mobil/folg-en-aksje-390-demo.png). Bildene av den ekte versjonen ligger i [`docs/appen/ekte/`](docs/appen/ekte/): [`innstillinger.png`](docs/appen/ekte/innstillinger.png), [`din-egen-liste-topp.png`](docs/appen/ekte/din-egen-liste-topp.png), [`folg-en-aksje.png`](docs/appen/ekte/folg-en-aksje.png), [`mine-notater-topp.png`](docs/appen/ekte/mine-notater-topp.png), [`notater.png`](docs/appen/ekte/notater.png) og [`hjelp.png`](docs/appen/ekte/hjelp.png)
 - [`docs/skjermene/`](docs/skjermene/) — bildene til [`docs/skjermene.md`](docs/skjermene.md), av demoen, ett eller to per story med egen skjerm, 1280 px brede
 - [`_bmad-output/`](_bmad-output/) — Product Brief, plan, krav og sprintstatus
 - [`.github/`](.github/) — testkjøringen og morgensjekken

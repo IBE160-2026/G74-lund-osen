@@ -2881,6 +2881,10 @@ def _boersdagen(
     except (RuntimeError, sqlite3.Error, ValueError):
         merkede, vurderinger_naa = set(), {}
     min_liste = min_liste_linje(lista_naa, vurderinger_naa, merkede)
+    # U171 (gruppens svar 14.12 kl. 19:03–19:06 og 22:26): er Min liste de
+    # samme aksjene som lista, gjentar linja «Blant dem var», så den står ikke.
+    if lista_naa and {a.symbol for a in lista_naa} <= set(merkede):
+        min_liste = None
     return {
         **bryter,
         "tekst": visning.tekst,
@@ -3275,7 +3279,9 @@ def _egne_regnet() -> dict | None:
     if lager is None:
         return None
     try:
-        lista = lager.i_lista()
+        # Gruppen så «ASA» i «Dine egne aksjer» og i kortene i «Din egen liste»
+        # 14.12 kl. 21:33: navnene uten « ASA», som ellers i appen.
+        lista = [replace(a, navn=visningsnavn(a.navn)) for a in lager.i_lista()]
         ventende = lager.ventende()
         egne = lager.egne()
         fjernes = {o.symbol: o.id for o in ventende if o.handling == valg.FJERN}

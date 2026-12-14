@@ -1626,12 +1626,23 @@ class TestTilFaglaererEtterSvaret:
         assert not [linje for linje in linjene if "Hovedflyten" in linje], linjene
         assert (
             "Når installasjonen er ferdig, åpnes OSE Signal automatisk i nettleseren, og omvisningen starter. "
-            "Åpnes den ikke, står en lenke i installasjonsvinduet: «Trykk her for å åpne OSE Signal»."
+            # Gruppens svar 14.12 kl. 23:26: lenken, eller adressen når terminalen ikke viser lenker
+            # (start/snarvei.ps1 linje 98–100).
+            "Åpnes den ikke, står en lenke i installasjonsvinduet, eller adressen ose-signal.localhost:8000 "
+            "som du skriver i nettleseren."
         ) in linjene
         assert (
             "**4.** OSE Signal åpnes i nettleseren, og omvisningen starter. Lukk vinduet for å stoppe demoen."
             in linjene
         )
+        # Gruppens svar 14.12 kl. 23:48 (bare det siste svaret gjelder): setningen rett under
+        # tabellen i steg 6 og rett etter steg 4 for demoen, ordrett, og ingen andre steder.
+        samtidig = "Demoen og den ekte versjonen kan ikke kjøre samtidig. Lukk den ene før du åpner den andre."
+        plassene = [i for i, linje in enumerate(linjene) if linje == samtidig]
+        assert len(plassene) == 2, plassene
+        assert linjene[plassene[0] - 1] == "| Demoen | snarveien «OSE Signal (demo)» | «Start demoen» |"
+        assert linjene[plassene[1] - 1].startswith("**4.** OSE Signal åpnes i nettleseren")
+        assert "Starter du den ene, stopper vinduet den andre." not in "\n".join(linjene)
         hjelpen = (ROT / "docs" / "hjelp.md").read_text(encoding="utf-8")
         assert "### Hva er «Omvisning»?" in hjelpen
 
@@ -1858,6 +1869,7 @@ class TestTabellenOmForskjellene:
         # og demoen under egen overskrift etter de seks stegene for den ekte versjonen, i stedet
         # for «Bare se demoen?».
         linjene = _kom_i_gang()
+        ekte_foer = linjene.index("### Den ekte versjonen (anbefalt)")
         assert linjene[:3] == [
             "Én ZIP-fil inneholder både den ekte versjonen og demoen.",
             "Vi anbefaler at du prøver den ekte versjonen først. Den viser ekte aksjer og oppdaterte "
@@ -1865,8 +1877,11 @@ class TestTabellenOmForskjellene:
             "har tenkt å bruke appen i hverdagen.",
             "Demoen kan prøves uten konto eller API-nøkkel. Den bruker oppdiktede selskaper og er et "
             "alternativ dersom du ønsker å komme raskt i gang eller opplever problemer med installasjonen. "
-            "Se [Installasjon av demoen, uten nøkkel](#installasjon-av-demoen-uten-nøkkel) nederst.",
+            # Gruppens svar 14.12 kl. 23:43: uten lenke, så faglærer installerer den ekte versjonen
+            # først. Ankeret for demo-delen står.
+            "Installasjonen av demoen står nederst.",
         ], linjene[:3]
+        assert not [linje for linje in linjene[:ekte_foer] if "](#installasjon-av-demoen-uten-nøkkel)" in linje]
         assert not [linje for linje in linjene if linje.startswith("**Bare se demoen?**")]
         ekte = linjene.index("### Den ekte versjonen (anbefalt)")
         demoen = linjene.index("### Installasjon av demoen, uten nøkkel")

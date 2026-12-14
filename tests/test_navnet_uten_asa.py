@@ -23,18 +23,36 @@ from test_aksjer_som_venter_8_34 import _foelg, _side, base, faste_bransjer, kli
         ("Solstad Maritime ASA", "Solstad Maritime"),
         ("Solstad Maritime ASA.", "Solstad Maritime"),
         ("Ny Aksje ASA ", "Ny Aksje"),
+        # Gruppens funn 14.12 kl. 22:23: «Norske Skog Asa» i den ekte versjonen.
+        ("Norske Skog Asa", "Norske Skog"),
+        ("Norske Skog asa", "Norske Skog"),
+        ("Norske Skog Asa.", "Norske Skog"),
+        # Tillegget kl. 22:23: også « AS» og « As», som i boerslista.
+        ("NorAm Drilling AS", "NorAm Drilling"),
+        ("Norsk Titanium AS", "Norsk Titanium"),
+        ("Norcod As", "Norcod"),
+        ("Nordhealth AS", "Nordhealth"),
+        ("Nordhealth AS.", "Nordhealth"),
+        # « Ltd» og « A/S» står, og et navn som bare er endelsen.
+        ("Noe Ltd", "Noe Ltd"),
+        ("Noe A/S", "Noe A/S"),
+        ("AS", "AS"),
+        ("Kask AS Holding", "Kask AS Holding"),
+        ("Atlas", "Atlas"),
         # Bare på slutten, og bare som eget ord.
         ("ASA", "ASA"),
         ("Asa Bank", "Asa Bank"),
         ("Kasa ASA Holding", "Kasa ASA Holding"),
+        ("Nasa", "Nasa"),
+        ("Visa asa holding", "Visa asa holding"),
         ("Hovedkasa", "Hovedkasa"),
         ("Equinor", "Equinor"),
         ("", ""),
     ],
 )
 def test_visningsnavnet(lagret, vist):
-    """Ville feilet hvis « ASA» sto igjen på slutten, eller noe annet ble
-    tatt bort."""
+    """Ville feilet hvis « ASA», « Asa», « asa», « AS» eller « As» sto igjen
+    på slutten, eller noe annet ble tatt bort."""
     assert visningsnavn(lagret) == vist
 
 
@@ -83,4 +101,27 @@ def test_lista_appen_leser_har_navnet_uten_asa(klient, base):  # noqa: F811
     assert navnene["NYA"] == "Ny Aksje"
     side = _side(klient, "/")
     assert "Ny Aksje ASA" not in side and "Ny Aksje" in side
+    assert _lagret(base, "SELECT navn FROM aksje WHERE symbol = 'NYA'") == [("Ny Aksje ASA",)]
+
+
+def test_egne_aksjer_og_din_egen_liste_har_navnet_uten_asa(klient, base):  # noqa: F811
+    """Gruppen så 14.12 kl. 21:33 «Solstad Maritime ASA» og «Atea ASA» i
+    «Dine egne aksjer» og i kortene i «Din egen liste» i den ekte versjonen.
+    Ville feilet hvis _egne_regnet() brukte navnet fra aksje uten
+    visningsnavn for en egen aksje som er hentet, eller hvis navnet i aksje
+    ble endret."""
+    _foelg(klient, "NYA")
+    t = aapne_base(base)
+    try:
+        with t:
+            t.execute(
+                "INSERT INTO aksje (symbol, ticker, navn, sektor) VALUES ('NYA', 'NYA.OL', 'Ny Aksje ASA', 'Kraft')"
+            )
+            t.execute("UPDATE oenske SET tatt_i_bruk = '2026-09-23T12:00' WHERE symbol = 'NYA'")
+    finally:
+        t.close()
+    for sti in ("/", "/min-liste"):
+        side = _side(klient, sti)
+        assert "Ny Aksje ASA" not in side, sti
+        assert "Ny Aksje" in side, sti
     assert _lagret(base, "SELECT navn FROM aksje WHERE symbol = 'NYA'") == [("Ny Aksje ASA",)]

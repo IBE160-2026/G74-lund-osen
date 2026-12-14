@@ -520,14 +520,12 @@ TOPPBILDET = "docs/appen/aksjesiden-topp-brfe-demo.png"
 # Story 9.35 (instruksjonen kl. 01:21 og samlet1 01:23): linja med lenken til bildesiden, i
 # «Kom i gang». Lenken til historikken står når grenen med bildehistorikken er flettet; plassholderen
 # [[bildehistorikken: …]] godtas ikke.
-FLERE_BILDER = (
-    "**Flere bilder:** [bildene av appen](docs/appen/bilder.md), også på smal skjerm.",
-    "**Flere bilder:** [bildene av appen](docs/appen/bilder.md), også på smal skjerm, og [hvordan appen har "
-    "endret seg](docs/appen/historikk.md), med omvisningen før og nå.",
-)
-# Story 9.35 (samlet 1 av 3, `58843c32`): lenken til bildene av den ekte versjonen.
-DEN_EKTE_BILDELINJEN = (
-    "Bilder fra den ekte versjonen uten markedsdata: [Den ekte versjonen](docs/appen/bilder.md#den-ekte-versjonen)."
+# Gruppens svar 14.12 kl. 23:44: «Flere bilder» og linja om den ekte versjonen (samlet 1 av 3,
+# `58843c32`) er byttet med én linje, ordrett, med lenken til bildesiden og til delen «Den ekte
+# versjonen» der.
+BILDER_AV_APPEN = (
+    "**Bilder av appen:** [demoen](docs/appen/bilder.md), med oppdiktede selskaper og også på smal skjerm, "
+    "og [den ekte versjonen](docs/appen/bilder.md#den-ekte-versjonen), uten tall fra markedet."
 )
 KVALITETSSIKRINGEN = ROT / "docs" / "kvalitetssikring.md"
 
@@ -957,13 +955,18 @@ class TestReadme:
                 # Story 9.35 (instruksjonen kl. 01:21): bildene ved 390 px står i delen «Smal
                 # skjerm, 390 px» på bildesiden, med stien fra docs/appen/.
                 *(sti.removeprefix("docs/appen/") for sti in BILDENE_PAA_MOBIL),
+                # Bilderunden 14.12: delen «Den ekte versjonen», med stien fra docs/appen/.
+                *(sti.removeprefix("docs/appen/") for sti in BILDENE_AV_DEN_EKTE),
                 TOPPBILDET,
             ]
         )
         for alt, sti in andre:
             assert alt.strip(), sti
-            # Story 9.35: stiene i delen «Smal skjerm, 390 px» er fra docs/appen/.
-            assert (ROT / sti).is_file() or (sti.startswith("mobil/") and (BILDESIDEN.parent / sti).is_file()), sti
+            # Story 9.35: stiene i delen «Smal skjerm, 390 px» er fra docs/appen/, og
+            # bilderunden 14.12: stiene i delen «Den ekte versjonen» også.
+            assert (ROT / sti).is_file() or (
+                sti.startswith(("mobil/", "ekte/")) and (BILDESIDEN.parent / sti).is_file()
+            ), sti
         # Story 3.5i: de tre skjermbildene staar med stegene i
         # docs/installasjon.md, med stien fra docs/, og ingen andre bilder.
         installasjonen = _installasjonen()
@@ -1013,7 +1016,15 @@ class TestReadme:
         # Story 3.3k (spørsmål 6): alle bildene, i rekkefølgen fra README-en, og bildene
         # ved 390 px under docs/appen/mobil/. Ville feilet hvis et bilde manglet, som
         # folg-en-aksje-demo.png før, eller sto med den gamle stien.
-        rekkefoelgen = [TOPPEN_AV_OVERSIKTEN, *BILDENE_I_KNAPPEN, MOBILMAPPA, *BILDENE_PAA_MOBIL]
+        # Bilderunden 14.12: og mappa med bildene av den ekte versjonen til slutt.
+        rekkefoelgen = [
+            TOPPEN_AV_OVERSIKTEN,
+            *BILDENE_I_KNAPPEN,
+            MOBILMAPPA,
+            *BILDENE_PAA_MOBIL,
+            EKTEMAPPA,
+            *BILDENE_AV_DEN_EKTE,
+        ]
         lenker = re.findall(r"\[`[^`]+`\]\(([^)]+)\)", punkt)
         # Story 9.31 (gruppens svar 03.12 kl. 21:57 og 21:59): og lenken til bildesiden, som har rekkefølgen.
         assert lenker == ["docs/appen/", "docs/appen/bilder.md", *rekkefoelgen], lenker
@@ -1629,7 +1640,7 @@ HOEYDE_PAA_BILDET = 1939
 # Fletting av main med #222 inn i 8.46 (omvisning.py fra #222, boerslista.py, hjelpetekster.py og app.py fra 8.46): regnet ut på nytt 14.12, uten nye bilder. Var 559a2514....
 # Fletting av main med #224 (U140, stil.css og hjelp.js) inn i 8.46: regnet ut på nytt 14.12, uten nye bilder. Var 80d23b22...
 # «Din egen liste» i begge versjonene (gruppens svar 14.12 kl. 15:10, _egne.html og stil.css): regnet ut på nytt 14.12, uten nye bilder; bildene tas i bilderunden (svaret kl. 15:05). Var 0e9afa71...
-AVTRYKK_BAK_BILDET = "6467c1b1dd240bfa2ae1bbe884a70692952abdcc2dad608bdc49f7371f2efd77"
+AVTRYKK_BAK_BILDET = "d891bb71ef0f8e6f8aff1c5e9d56c3e2dd289435acd7c646fa2edca880419802"
 SLIK_TAS_BILDET = (
     "Oversikten er endret, så skjermbildet viser noe annet enn demoen. Ta "
     f"{SKJERMBILDET} på nytt etter «Bildet» i spesifikasjonen 3.3b: demobasen i en "
@@ -2296,7 +2307,7 @@ HOEYDE_PAA_AKSJESIDEN = 2258
 # Fletting av main med #224 (U140, stil.css og hjelp.js) inn i 8.46: regnet ut på nytt 14.12, uten nye bilder. Var 663423d3...
 # «Din egen liste» i begge versjonene (gruppens svar 14.12 kl. 15:10, _egne.html og stil.css): regnet ut på nytt 14.12, uten nye bilder; bildene tas i bilderunden (svaret kl. 15:05). Var 67432378...
 # Fletting av main med 8.46 (e051fc10) inn i 8.47 (app.py fra 8.46 og 8.47): regnet ut på nytt 14.12, uten nye bilder. Var 67432378....
-AVTRYKK_BAK_AKSJESIDEN = "326ff90630b68452d323318745c46b76f58de37feec0904076279bf334456e95"
+AVTRYKK_BAK_AKSJESIDEN = "1aa0d54e46d0c66fd612360a4bafa51d0300a45ac46830f3a1f4b428758a229d"
 SLIK_TAS_AKSJESIDEN = (
     "Aksjesiden er endret, så bildet av den viser noe annet enn demoen. Ta "
     f"{AKSJESIDEBILDET} på nytt med fremgangsmåten i spesifikasjonen 3.3b, mot /aksje/BRFE: "
@@ -2476,6 +2487,20 @@ BILDENE_I_KNAPPEN = (
 # Story 3.3k: bildene ved 390 px i docs/appen/mobil/, i en egen knapp etter den første, i
 # samme rekkefølge, med setningen om mobil først (spørsmål 2 og 3).
 MOBILMAPPA = "docs/appen/mobil/"
+# Bilderunden 14.12 (gruppens svar kl. 15:00 og 19:59): bildene av den ekte versjonen,
+# uten tall fra EODHD (regel 16), tatt av gruppen, i rekkefølgen på bildesiden.
+EKTEMAPPA = "docs/appen/ekte/"
+BILDENE_AV_DEN_EKTE = tuple(
+    EKTEMAPPA + navn
+    for navn in (
+        "innstillinger.png",
+        "din-egen-liste-topp.png",
+        "folg-en-aksje.png",
+        "mine-notater-topp.png",
+        "notater.png",
+        "hjelp.png",
+    )
+)
 MOBILKNAPPEN = "Bilder av appen på mobil (demoen)"
 # Story 9.19 (gruppens svar 17.11 kl. 18:26): knappen med bildene ved 390 px er tatt
 # bort, og én linje rett etter knappen med bildene lenker til mappa, med gruppens ord
@@ -2860,26 +2885,26 @@ BILDENE_PAA_MOBIL = (
 # «Din egen liste» i begge versjonene (gruppens svar 14.12 kl. 15:10, _egne.html og stil.css): regnet ut på nytt 14.12, uten nye bilder; bildene tas i bilderunden (svaret kl. 15:05). Var cc3e64ee..., 0e9afa71..., 1baba528..., 064cb78d..., 74a04b9a..., 67432378..., 83984beb..., 0f0ddfd3...
 # Fletting av main med 8.46 (e051fc10) inn i 8.47 (app.py fra 8.46 og 8.47): regnet ut på nytt 14.12, uten nye bilder. Var 74a04b9a..., 1baba528..., 064cb78d..., 1baba528..., 74a04b9a..., cc3e64ee..., 67432378..., 064cb78d..., cc3e64ee..., 67432378..., 064cb78d..., 83984beb..., 064cb78d..., 064cb78d..., 67432378... og 0f0ddfd3....
 AVTRYKK_BAK_DE_NYE_BILDENE = {
-    "docs/appen/folg-en-aksje-demo.png": "f71a74823cf5cc19b7c6218c26e786a7f44d88c9f5f8f2419c1dbdd452a83735",
-    TOPPEN_AV_OVERSIKTEN: "6467c1b1dd240bfa2ae1bbe884a70692952abdcc2dad608bdc49f7371f2efd77",
-    "docs/appen/boersometeret-demo.png": "5f98c36094756276aee13977f5bfa7575c044c84a3a143ba7866f872fe0977d8",
-    "docs/appen/min-liste-demo.png": "483f2f1d30895fa0fe7a17c9a9f1275210cc84ecbbe01243ce41b22208a7bd07",
-    "docs/appen/mobil/oversikten-390-demo.png": "6467c1b1dd240bfa2ae1bbe884a70692952abdcc2dad608bdc49f7371f2efd77",
-    "docs/appen/mobil/boersometeret-390-demo.png": "5f98c36094756276aee13977f5bfa7575c044c84a3a143ba7866f872fe0977d8",
-    "docs/appen/din-egen-liste-demo.png": "483f2f1d30895fa0fe7a17c9a9f1275210cc84ecbbe01243ce41b22208a7bd07",
-    "docs/appen/investorsiden-brfe-demo.png": "1b569fb5d8dc2bc04feeff69a6057b9a20ba37aa366c4c46cd50e50bd12a043f",
-    "docs/appen/mobil/investorsiden-brfe-390-demo.png": "1b569fb5d8dc2bc04feeff69a6057b9a20ba37aa366c4c46cd50e50bd12a043f",
-    "docs/appen/mobil/folg-en-aksje-390-demo.png": "f71a74823cf5cc19b7c6218c26e786a7f44d88c9f5f8f2419c1dbdd452a83735",
-    "docs/appen/mobil/notatene-brfe-390-demo.png": "326ff90630b68452d323318745c46b76f58de37feec0904076279bf334456e95",
-    "docs/appen/notatene-brfe-demo.png": "326ff90630b68452d323318745c46b76f58de37feec0904076279bf334456e95",
-    "docs/appen/notatene-min-liste-demo.png": "483f2f1d30895fa0fe7a17c9a9f1275210cc84ecbbe01243ce41b22208a7bd07",
-    "docs/appen/innstillinger-demo.png": "710c0163b7432835f1ed261b1df62699e52ca42835de80fa57efb0487cca589e",
+    "docs/appen/folg-en-aksje-demo.png": "f29e086010c1fa159b1080120a1e76abecf6de0da572cb68500317641a860856",
+    TOPPEN_AV_OVERSIKTEN: "d891bb71ef0f8e6f8aff1c5e9d56c3e2dd289435acd7c646fa2edca880419802",
+    "docs/appen/boersometeret-demo.png": "28bbc790e89b5357adbd039b5cea64ab7d0189c06030fe10486217ac70952ea6",
+    "docs/appen/min-liste-demo.png": "9b8f0a6a5e78418b907bff551735aaa3c799ae2d23a569aaf7d774384addce44",
+    "docs/appen/mobil/oversikten-390-demo.png": "d891bb71ef0f8e6f8aff1c5e9d56c3e2dd289435acd7c646fa2edca880419802",
+    "docs/appen/mobil/boersometeret-390-demo.png": "28bbc790e89b5357adbd039b5cea64ab7d0189c06030fe10486217ac70952ea6",
+    "docs/appen/din-egen-liste-demo.png": "9b8f0a6a5e78418b907bff551735aaa3c799ae2d23a569aaf7d774384addce44",
+    "docs/appen/investorsiden-brfe-demo.png": "dc1b0cccf884f03df0536bef4c5ccc3b9175f060546876a460aa0025d2780e6d",
+    "docs/appen/mobil/investorsiden-brfe-390-demo.png": "dc1b0cccf884f03df0536bef4c5ccc3b9175f060546876a460aa0025d2780e6d",
+    "docs/appen/mobil/folg-en-aksje-390-demo.png": "f29e086010c1fa159b1080120a1e76abecf6de0da572cb68500317641a860856",
+    "docs/appen/mobil/notatene-brfe-390-demo.png": "1aa0d54e46d0c66fd612360a4bafa51d0300a45ac46830f3a1f4b428758a229d",
+    "docs/appen/notatene-brfe-demo.png": "1aa0d54e46d0c66fd612360a4bafa51d0300a45ac46830f3a1f4b428758a229d",
+    "docs/appen/notatene-min-liste-demo.png": "9b8f0a6a5e78418b907bff551735aaa3c799ae2d23a569aaf7d774384addce44",
+    "docs/appen/innstillinger-demo.png": "881e729503e455cfddb4e64a569e242393f18a1c15cc39445473d0d1476e043b",
     # Story 3.3k: de to nye bildene.
-    "docs/appen/notatpanelet-demo.png": "483f2f1d30895fa0fe7a17c9a9f1275210cc84ecbbe01243ce41b22208a7bd07",
-    "docs/appen/vis-meg-rundt-demo.png": "483f2f1d30895fa0fe7a17c9a9f1275210cc84ecbbe01243ce41b22208a7bd07",
+    "docs/appen/notatpanelet-demo.png": "9b8f0a6a5e78418b907bff551735aaa3c799ae2d23a569aaf7d774384addce44",
+    "docs/appen/vis-meg-rundt-demo.png": "9b8f0a6a5e78418b907bff551735aaa3c799ae2d23a569aaf7d774384addce44",
     # Story 9.21 (gruppens svar 17.11 kl. 22:18): de to nye bildene.
-    "docs/appen/signalet-dag-for-dag-demo.png": "326ff90630b68452d323318745c46b76f58de37feec0904076279bf334456e95",
-    "docs/appen/slett-notatet-demo.png": "301d94d54e5af0facd12e897dd334cb5dc249d6ab3cc42e35b70938bc08ca70a",
+    "docs/appen/signalet-dag-for-dag-demo.png": "1aa0d54e46d0c66fd612360a4bafa51d0300a45ac46830f3a1f4b428758a229d",
+    "docs/appen/slett-notatet-demo.png": "63572af5500a550cdda3672e0869ba7bb71e0b21fb9a85e40f3c8009038abb8a",
 }
 SLIK_TAS_DE_NYE_BILDENE = (
     "Siden bak {bildet} er endret, så bildet viser noe annet enn demoen. Ta det på nytt som "
@@ -3001,7 +3026,7 @@ class TestSkjermbildet:
         assert SKJERMBILDET in _knappen_med_bildene()
         assert SKJERMBILDET not in tekst.split("\n## Mappestruktur\n", 1)[0]
         assert "Til faglærer:" not in tekst
-        assert tekst.index("**Innhold:**") < tekst.index(f"\n{KOM_I_GANG}\n") < tekst.index("**Flere bilder:** ")
+        assert tekst.index("**Innhold:**") < tekst.index(f"\n{KOM_I_GANG}\n") < tekst.index(BILDER_AV_APPEN)
 
 
 class TestAksjesidebildet:
@@ -3110,9 +3135,10 @@ class TestBildeneAvAppen:
         ), under
         assert etter.startswith("**Innhold:** "), etter[:80]
         assert "<summary>Bilder av appen (demoen)</summary>" not in tekst
-        flere = [l for l in tekst.splitlines() if l.startswith("**Flere bilder:** ")]
-        assert len(flere) == 1 and flere[0] in FLERE_BILDER, flere
-        assert tekst.index("**Innhold:**") < tekst.index(flere[0])
+        assert not [l for l in tekst.splitlines() if l.startswith("**Flere bilder:** ")]
+        foer_mappene = tekst.split("\n## Mappestruktur\n", 1)[0]
+        assert [l for l in foer_mappene.splitlines() if "](docs/appen/bilder.md" in l] == [BILDER_AV_APPEN]
+        assert tekst.index("**Innhold:**") < tekst.index(BILDER_AV_APPEN)
         # Siden med bildene har «Tilbake til README» øverst og nederst.
         siden = BILDESIDEN.read_text(encoding="utf-8")
         assert (
@@ -3169,10 +3195,8 @@ class TestBildeneAvAppen:
         tekst = README.read_text(encoding="utf-8")
         tekst = tekst.replace(f"]({TOPPBILDET})", "", 1)
         assert MOBILLINJEN not in tekst
-        flere = [l for l in tekst.splitlines() if l.startswith("**Flere bilder:** ")]
-        assert len(flere) == 1 and flere[0] in FLERE_BILDER, flere
-        assert tekst.count(DEN_EKTE_BILDELINJEN) == 1
-        uten_knappen = tekst.replace(flere[0], "").replace(DEN_EKTE_BILDELINJEN, "")
+        assert tekst.count(BILDER_AV_APPEN) == 1
+        uten_knappen = tekst.replace(BILDER_AV_APPEN, "")
         assert "docs/appen/" in uten_knappen.split("\n## Mappestruktur\n", 1)[1]
         assert "](docs/appen/" not in uten_knappen.split("\n## Mappestruktur\n", 1)[0]
         # Story 3.5i: heller ikke i docs/installasjon.md.
@@ -3191,9 +3215,15 @@ class TestBildeneAvAppen:
         # Story 9.31 (gruppens svar 03.12 kl. 21:57 og 21:59): siden med bildene, bilder.md, ligger i mappa.
         # Ville feilet med en annen tekstfil der, eller uten siden.
         assert BILDESIDEN.is_file()
-        filer = [p for p in mappe.rglob("*") if p.name not in SYSTEMFILER and p not in (mobil, BILDESIDEN)]
-        assert mobil.is_dir()
-        assert all(p.is_file() and p.parent in (mappe, mobil) for p in filer), filer
+        # Bilderunden 14.12 (gruppens svar kl. 15:00 og 19:59): og undermappa ekte/ med
+        # bildene av den ekte versjonen, uten tall fra EODHD.
+        ekte = ROT / EKTEMAPPA
+        filer = [p for p in mappe.rglob("*") if p.name not in SYSTEMFILER and p not in (mobil, ekte, BILDESIDEN)]
+        assert mobil.is_dir() and ekte.is_dir()
+        assert all(p.is_file() and p.parent in (mappe, mobil, ekte) for p in filer), filer
+        i_ekte = sorted(p.relative_to(ROT).as_posix() for p in filer if p.parent == ekte)
+        assert i_ekte == sorted(BILDENE_AV_DEN_EKTE), i_ekte
+        filer = [p for p in filer if p.parent != ekte]
         assert all(p.suffix.lower() in (BILDEFILER | VIDEOFILER) - {".svg"} for p in filer), filer
         bildene = sorted(p.relative_to(ROT).as_posix() for p in filer if p.suffix.lower() in BILDEFILER)
         # Story 9.35 (gruppens svar 14.12 kl. 12:55, `b487e8b1`): og toppen av aksjesiden.
@@ -4659,7 +4689,8 @@ class TestReadmeForNybegynnere:
         # Story 9.21 (gruppens svar 17.11 kl. 22:18): 54, med de to nye bildene.
         # Story 9.26: 56, med docs/skjermene/ og docs/skjermene.md.
         # Story 9.31 (gruppens svar 03.12 kl. 21:57 og 21:59): 57, med bildesiden docs/appen/bilder.md.
-        assert len(re.findall(r"\]\(", del_)) == len(lenker) == 57, lenker
+        # Bilderunden 14.12: 64, med docs/appen/ekte/ og de seks bildene av den ekte versjonen.
+        assert len(re.findall(r"\]\(", del_)) == len(lenker) == 64, lenker
         sporet = _git_sporet()
         for tekst, maal in lenker:
             # Maalet er stien i teksten, relativ og uten «..» (BH4, ECH3).
@@ -4670,6 +4701,9 @@ class TestReadmeForNybegynnere:
             filnavn[AKSJESIDEBILDET.rsplit("/", 1)[1]] = AKSJESIDEBILDET
             # Gruppens svar 05.11 kl. 12:14 og 12:20: de nye bildene etter docs/appen/.
             for bildet in DE_NYE_BILDENE:
+                filnavn[bildet.rsplit("/", 1)[1]] = bildet
+            # Bilderunden 14.12: bildene av den ekte versjonen etter docs/appen/ekte/.
+            for bildet in BILDENE_AV_DEN_EKTE:
                 filnavn[bildet.rsplit("/", 1)[1]] = bildet
             # Story 3.4: filene etter docs/bilder/investorsider/.
             for navn in ("LESMEG.md", "bobler.json"):
@@ -5179,7 +5213,8 @@ AVTRYKK_I_PILENE = {
     # Story 9.35 (mockupen 02:00 og samlet1 01:23): punktene i «Mappestruktur» etter malen, med
     # plassholderne for 8.48 og bildehistorikken i punktet for docs/appen/. Settes på nytt når de
     # fylles. Var 20112b40....
-    "Mappestruktur": "38a963d5c6726325c5fd610eed94345c28b9ee1595ba34f7b4781bc6d5c460b7",
+    # Bilderunden 14.12: punktet for docs/appen/ nevner den ekte versjonen og docs/appen/ekte/. Var 38a963d5....
+    "Mappestruktur": "78420ac31fdf84f6812c819b398155a9b5c9a56e876863c73a75b90bd973ecc0",
 }
 
 # Story 3.5g (gruppens svar 26.10 kl. 23:00): sha256 av innholdet i de nye
@@ -5801,7 +5836,8 @@ class TestHovedveien:
         assert "`Start den ekte versjonen.cmd`" in steg[3] and "`Start den ekte versjonen.command`" in steg[3]
         assert "«Mer informasjon» og så «Kjør likevel»" in steg[3]
         assert "[dashbordet](https://eodhd.com/cp/dashboard)" in steg[4] and "«API token»" in steg[4]
-        assert "«Trykk her for å åpne OSE Signal»" in steg[5]
+        # Gruppens svar 14.12 kl. 23:26: lenken, eller adressen (start/snarvei.ps1 linje 98–100).
+        assert "en lenke i installasjonsvinduet, eller adressen ose-signal.localhost:8000" in steg[5]
         assert "Lukk installasjonsvinduet for å stoppe appen." in steg[6]
         # Det som er flyttet, står ikke igjen noe sted i README-en.
         for flyttet in (
