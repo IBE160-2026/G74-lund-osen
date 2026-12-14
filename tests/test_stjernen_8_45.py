@@ -171,8 +171,13 @@ def test_hjulet_stopper_rettingen(klient, tmp_path):  # noqa: F811
     """Gjennomgangen 14.12 (BL2, TH3), AK4: skriptet retter plassen med en
     gang det kjører, før DOMContentLoaded, og retter den ikke igjen når
     skriftene er lastet eller ved «load» etter at brukeren har rullet med
-    hjulet. Ville feilet hvis skriptet ventet til skriftene eller «load» med
-    å rette plassen, eller ikke lyttet på hjulet."""
+    hjulet. Ville feilet hvis skriptet ikke lyttet på hjulet (prøvd med en
+    mutant 14.12 kl. 01:12).
+    Rettet 2026-12-14: det sto også at testen ville feilet hvis skriptet
+    ventet til skriftene med å rette plassen. Uten juster() med en gang
+    besto den (mutanten kl. 01:12), trolig fordi document.fonts.ready alt
+    var løst, så rettingen etter skriftene gikk før DOMContentLoaded. Testen
+    skiller altså ikke de to."""
     side = klient.get("/").get_data(as_text=True)
     r = _kjoer(side, tmp_path, 390, MAAL_HJULET, foer=HJULET)
     assert abs(r["straks"] - 150) <= 1, r
@@ -398,19 +403,22 @@ sessionStorage.setItem('test-skjemaene', JSON.stringify(ut));
 
 
 def test_andre_skjemaer_faar_ikke_plassen(klient, tmp_path):  # noqa: F811
-    """Gjennomgangen 14.12 (TH6): «Lagre og følg med» på aksjesiden og i
-    notatpanelet, og «Bytt inn» på «Følg en aksje», får ikke plass=lagret,
-    og ingen plass lagres, så de lander som før (spørsmål 25 i 8.44). Ville
-    feilet hvis skriptet tok med andre skjemaer enn stjernene i en
-    tabellrad. Ingen av disse står i en tabellrad, så testen feiler ikke
-    hvis bare sjekken av klassen «stjerne» tas bort."""
+    """Gjennomgangen 14.12 (TH6): «Lagre og følg med» på aksjesiden og
+    «Bytt inn» på «Følg en aksje» får ikke plass=lagret, og ingen plass
+    lagres, så de lander som før (spørsmål 25 i 8.44). Ville feilet hvis
+    skriptet tok med andre skjemaer enn stjernene i en tabellrad. Ingen av
+    disse står i en tabellrad, så testen feiler ikke hvis bare sjekken av
+    klassen «stjerne» tas bort.
+    Rettet 2026-12-14: testen talte også «Lagre og følg med» i notatpanelet,
+    men det står i en <template> og er ikke på siden før skriptet viser
+    panelet, så det sendes ikke her."""
     aksjen = klient.get("/aksje/HVDO").get_data(as_text=True)
     folg = klient.get("/folg?kode=NRDE&bytt=HAVR").get_data(as_text=True)
-    assert aksjen.count('name="foelg"') >= 1 and 'class="folgskjema"' in folg
+    assert 'name="foelg"' in aksjen and 'class="folgskjema"' in folg
     foerste = {"velger": 'form:has(button[name="foelg"])', "videre": "location.href = 'neste.html';"}
     neste = {"velger": "form.folgskjema", "videre": "ferdig({skjemaene: ut});"}
     r = _kjoer(aksjen, tmp_path, 1280, ANDRE_SKJEMAER % foerste, neste=(folg, ANDRE_SKJEMAER % neste))
     skjemaene = r["skjemaene"]
     assert sum(s["skjema"] == "form.folgskjema" for s in skjemaene) == 1, r
-    assert len(skjemaene) == aksjen.count('name="foelg"') + 1, r
+    assert sum(s["skjema"] != "form.folgskjema" for s in skjemaene) >= 1, r
     assert not any(s["plass"] or s["lagret"] for s in skjemaene), r
