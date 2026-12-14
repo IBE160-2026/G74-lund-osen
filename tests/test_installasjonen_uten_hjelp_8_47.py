@@ -76,11 +76,13 @@ HENTER_OLLAMA = (
 # Tillegget 14.12 kl. 01:44 (rådet anbefalte det), ordrett: boksen før
 # nettleseren åpner EODHD, spørsmålet rett under, og takke-setningen. Den
 # erstatter linjene om nøkkelen fra svarene kl. 00:12 og 01:08.
-BOKSEN = (
+_BOKSEN = (
     "Nettleseren åpner nå eodhd.com. 1. Lag en gratis konto, eller logg inn. 2. Kopier «API token» med "
     "kopiknappen på https://eodhd.com/cp/dashboard. 3. KOM TILBAKE TIL DETTE VINDUET og lim inn nøkkelen: "
-    "høyreklikk eller Ctrl+V, og trykk Enter."
+    "høyreklikk eller {}, og trykk Enter."
 )
+# Svaret 14.12 kl. 02:05 (spørsmål 11): Cmd+V på Mac.
+BOKSEN = {PS1: _BOKSEN.format("Ctrl+V"), SH: _BOKSEN.format("Cmd+V")}
 DASHBORDET = "https://eodhd.com/cp/dashboard"
 TAKK_SLUTT = "Du trenger ikke gjøre noe. OSE Signal åpnes av seg selv i nettleseren når den er klar."
 # Tiden første gang er ikke målt: plassholderen står i én konstant per skript
@@ -91,6 +93,13 @@ TAKK = {
     SH: f"Takk! Nøkkelen er lagret. Nå installeres resten av appen. Første gang tar det $FOERSTE_GANG_TID. {TAKK_SLUTT}",
 }
 TIDEN = {PS1: "$FoersteGangTid = '[målt tid]'", SH: "FOERSTE_GANG_TID='[målt tid]'"}
+# Svaret 14.12 kl. 02:05 (spørsmål 12): Gemma bare når Gemma faktisk
+# installeres. Windows uten Gemma får setningen fra Mac.
+TAKK_UTEN_GEMMA = TAKK[SH].replace("$FOERSTE_GANG_TID", "$FoersteGangTid")
+TAKK_LINJA = {
+    PS1: f'if (Ki-HenterGemma $ki) {{ Write-Host "{TAKK[PS1]}" }} else {{ Write-Host "{TAKK_UTEN_GEMMA}" }}',
+    SH: f'echo "{TAKK[SH]}"',
+}
 SPOERSMAALET = {
     PS1: ["$sikker = Read-Host 'Lim inn nøkkelen her og trykk Enter' -AsSecureString"],
     SH: ["printf '%s' \"Lim inn nøkkelen her og trykk Enter: \"", "les_noekkel"],
@@ -206,7 +215,7 @@ class TestNoekkelen:
         """Ville feilet hvis ett ord i boksen var endret, et steg manglet, eller
         boksen ikke sto mellom to streker, på Windows eller Mac."""
         tekster, kode, _ = self._boksen(sti)
-        assert " ".join(tekster) == BOKSEN
+        assert " ".join(tekster) == BOKSEN[sti]
         assert len(tekster) == 4 and tekster[1].startswith("1. ") and tekster[3].startswith("3. ")
         strek = {PS1: "$strek = '=' * 72", SH: 'strek="' + "=" * 72 + '"'}[sti]
         assert kode.count(strek) == 1
@@ -267,12 +276,12 @@ class TestNoekkelen:
         nøkkelen er lagret og før hentingen, nevnte Gemma på Mac, eller tiden
         ikke kom fra én konstant med plassholderen til tallet er målt."""
         kode = _kode(sti)
-        linja = {PS1: f'Write-Host "{TAKK[PS1]}"', SH: f'echo "{TAKK[SH]}"'}[sti]
+        linja = TAKK_LINJA[sti]
         assert kode.count(linja) == 1 and kode.count(TIDEN[sti]) == 1
         lagret = {PS1: "Remove-Variable noekkel, nye", SH: "unset noekkel"}[sti]
         assert kode[kode.index(lagret) + 1] == linja
         assert kode.index(linja) < kode.index(STEGENE[sti][2])
-        assert ("Gemma" in TAKK[sti]) is (sti == PS1)
+        assert ("Gemma" in TAKK[sti]) is (sti == PS1) and "Gemma" not in TAKK_UTEN_GEMMA
         variabel = {PS1: "$FoersteGangTid", SH: "$FOERSTE_GANG_TID"}[sti]
         assert sum(variabel in l for l in kode if l != TIDEN[sti]) == 1
 
@@ -481,11 +490,17 @@ class TestKIKoden:
         eller starte Ollama, hvis KI-installasjonen kom etter hentingen eller
         før nøkkelen, eller hvis start.sh hentet Gemma på Mac."""
         tekst = PS1.read_text(encoding="utf-8-sig")
-        kall = "Tilby-KI (Split-Path -Parent $PSScriptRoot)"
-        assert tekst.count(kall) == 1 and tekst.count("ki-modell.ps1") == 1
+        # Svaret 14.12 kl. 02:05: Ki-Forbered før boksen, Ki-Installer der
+        # Tilby-KI sto.
+        kall = "Ki-Installer $ki"
+        forbered = "$ki = Ki-Forbered (Split-Path -Parent $PSScriptRoot)"
+        assert tekst.count(kall) == 1 and tekst.count(forbered) == 1 and tekst.count("ki-modell.ps1") == 1
+        assert "Tilby-KI" not in tekst
         demo_gren = tekst.index("Kjoer-Steg 'Lager demodataene'")
         ekte_gren = tekst.index("Remove-Item Env:OSE_DEMO")
-        assert demo_gren < ekte_gren < tekst.index(f'Write-Host "{TAKK[PS1]}"') < tekst.index(kall)
+        boksen = tekst.index("Write-Host 'Nettleseren åpner nå eodhd.com.'")
+        assert demo_gren < ekte_gren < tekst.index("ki-modell.ps1") < tekst.index(forbered) < boksen
+        assert boksen < tekst.index(TAKK_LINJA[PS1]) < tekst.index(kall)
         assert tekst.index(kall) < tekst.index("uv run python src/fetch_prices.py")
         for fil in START.iterdir():
             if fil.name not in ("start.ps1", "ki-modell.ps1"):
@@ -908,7 +923,7 @@ def zipen():
     tjener.server_close()
 
 
-def _tilby(tmp_path, ollama_url, zip_url, *, ollama_finnes=False, ledig="100000000000", **valg):
+def _tilby(tmp_path, ollama_url, zip_url, *, ollama_finnes=False, ledig="100000000000", kommando=None, **valg):
     """Kjører Tilby-KI fra ki-modell.ps1 som start.ps1 gjør, med brukermappa,
     LOCALAPPDATA og Program Files i tmp_path, så ingen ekte Ollama finnes,
     startes eller hentes. Gir utskriften, rota og kallene til den falske
@@ -945,7 +960,7 @@ def _tilby(tmp_path, ollama_url, zip_url, *, ollama_finnes=False, ledig="1000000
     }
     skript = (
         "$ErrorActionPreference = 'Stop'; [Console]::OutputEncoding = [Text.Encoding]::UTF8; "
-        f". '{KI}'; Tilby-KI '{rot}'; Write-Host 'appen starter'"
+        f". '{KI}'; {(kommando or "Tilby-KI '‹rot›'").replace('‹rot›', str(rot))}; Write-Host 'appen starter'"
     )
     ut = _ps(skript, miljoe, "")
     logg = tmp_path / "logg.txt"
@@ -955,6 +970,52 @@ def _tilby(tmp_path, ollama_url, zip_url, *, ollama_finnes=False, ledig="1000000
 
 def _linjene(ut) -> list[str]:
     return [l for l in ut.stdout.splitlines() if l.strip()]
+
+
+# Gruppens svar 14.12 kl. 02:05 (spørsmål 12): Ki-Forbered avgjør, uten å
+# skrive eller hente noe, om Gemma hentes, så takke-setningen bare nevner
+# Gemma da.
+FORBERED = "$ki = Ki-Forbered '‹rot›'; Write-Host \"HENTER $(Ki-HenterGemma $ki)\""
+
+
+@WINDOWS
+class TestGemmaITakken:
+    @pytest.mark.parametrize(
+        "tilfelle",
+        [
+            "ny_maskin",
+            "ollama_uten_modellen",
+            "modellen_er_der",
+            "annen_tjeneste",
+            "nei_fra_foer",
+            "plassen_mangler",
+            "uten_installasjon",
+        ],
+    )
+    def test_ki_forbered_sier_om_gemma_hentes(self, tmp_path, ollama, tilfelle):
+        """Ville feilet hvis takke-setningen nevnte Gemma når Gemma ikke
+        hentes: en annen tjeneste i .env, svar 3 fra før, modellen er der,
+        plassen mangler, eller OSE_START_UTEN_INSTALLASJON=1. Og hvis
+        Ki-Forbered skrev, hentet eller startet noe."""
+        klasse, url = ollama
+        valg = {}
+        if tilfelle == "ny_maskin":
+            url = "http://127.0.0.1:9"
+        elif tilfelle == "modellen_er_der":
+            klasse.modeller = ["gemma4:e4b"]
+        elif tilfelle == "annen_tjeneste":
+            valg["tjeneste"] = "gemini"
+        elif tilfelle == "nei_fra_foer":
+            (tmp_path / "rot" / "data").mkdir(parents=True)
+            (tmp_path / "rot" / "data" / "ki-nei-ekte").write_text("", encoding="utf-8")
+        elif tilfelle == "plassen_mangler":
+            valg["ledig"] = "1000"
+        elif tilfelle == "uten_installasjon":
+            valg["uten_installasjon"] = "1"
+        henter = tilfelle in ("ny_maskin", "ollama_uten_modellen")
+        ut, _, kall = _tilby(tmp_path, url, "http://127.0.0.1:9/ingen.zip", kommando=FORBERED, **valg)
+        assert _linjene(ut) == [f"HENTER {henter}", "appen starter"], ut.stdout + ut.stderr
+        assert kall == [] and klasse.kall == []
 
 
 @WINDOWS

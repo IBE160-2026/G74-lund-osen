@@ -196,18 +196,23 @@ def test_vinduet_sier_hvor_noekkelen_staar_og_hvordan_den_limes_inn(navn):
     kopiknappen. Story 8.47 (gruppens svar 14.12 kl. 00:12): vinduet har én
     linje, ikke de tre nummererte fra 9.34 (spoersmaal 1 i spesifikasjonen
     for 8.47, test_installasjonen_uten_hjelp_8_47.py)."""
-    meldinger = "\n".join(l for l in _kode(SKRIPTENE[navn]) if re.search(r"\b(Write-Host|Read-Host|echo|read -r)\b", l))
+    # Tillegget kl. 01:44: spørsmålet på Mac skrives med printf.
+    meldinger = "\n".join(
+        l for l in _kode(SKRIPTENE[navn]) if re.search(r"\b(Write-Host|Read-Host|echo|printf|read -r)\b", l)
+    )
     # Story 8.47 (tillegget 14.12 kl. 01:44): boksen med de tre stegene, på
     # Windows og Mac (ordrett i test_installasjonen_uten_hjelp_8_47.py).
     assert "2. Kopier «API token» med kopiknappen på https://eodhd.com/cp/dashboard." in meldinger
-    assert "høyreklikk eller Ctrl+V, og trykk Enter." in meldinger
+    # Svaret 14.12 kl. 02:05 (spørsmål 11): Cmd+V på Mac.
+    lim = {"start.ps1": "Ctrl+V", "start.sh": "Cmd+V"}[navn]
+    assert f"høyreklikk eller {lim}, og trykk Enter." in meldinger
     # Gjennomgangen av 9.34, BL8: spørsmålet gjentar ikke boksen. Ville
     # feilet med «Lim inn nøkkelen og trykk Enter» rett under.
     assert "Lim inn nøkkelen og trykk Enter" not in meldinger
     assert "Lim inn nøkkelen her og trykk Enter" in meldinger
     for tekst in (_delen_i_readme(), _hjelp()):
         assert "«API token» under «Dashboard»" in tekst and "kopiknappen til høyre" in tekst
-        assert "Ctrl+V eller et høyreklikk på Windows, og med Cmd+V på Mac" in tekst
+        assert "Ctrl+V eller et høyreklikk på Windows, og med et høyreklikk eller Cmd+V på Mac" in tekst
         assert "På Windows vises den som stjerner, og på Mac også." in tekst
 
 
