@@ -648,6 +648,27 @@ class TestHjelpen:
         oppdiktede selskaper (AK51)."""
         assert "Lista over Oslo Børs er fra" not in _side(request.getfixturevalue("klient"), "/folg")
 
+    def test_datoen_regnes_bare_i_den_ekte(self, request, monkeypatch):
+        """Gjennomgangen av 8.46, T10 (BL8): ville feilet hvis datoen for lista
+        over Oslo Børs ble regnet (glob i data/) på hver side i demoen, der den
+        ikke vises, eller ikke i den ekte versjonen, der den står bak «?»."""
+        import boerslista
+
+        kall = []
+        den_ekte_listefil = boerslista.listefil
+
+        def tell(*args, **kwargs):
+            kall.append(1)
+            return den_ekte_listefil(*args, **kwargs)
+
+        monkeypatch.setattr(boerslista, "listefil", tell)
+        demo = request.getfixturevalue("klient")
+        for adresse in ("/", "/folg"):
+            _side(demo, adresse)
+        assert kall == []
+        _side(request.getfixturevalue("ekte"), "/folg")
+        assert kall
+
     def test_kallene(self, monkeypatch):
         """Ville feilet med «margin» (AK53, spørsmål 39)."""
         tekst = ht.hjelpetekster()["kallene_lista"].tekst
