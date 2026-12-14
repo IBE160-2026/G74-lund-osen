@@ -2,7 +2,7 @@
 title: 'Story 8.51: KI venter på modellen'
 type: 'bugfix'
 created: '2026-12-14'
-updated: '2026-12-14T05:12'
+updated: 2026-12-14T10:48
 status: 'draft'
 route: 'dispatch'
 baseline_commit: '9fda0501'
@@ -318,6 +318,8 @@ teller kall med en prompt, fordi lastingen ikke er en tekst. `FalskOllama` i
   bildene (`tests/test_docker.py`), og en endring der krever nye avtrykk.
 
 ## Til gruppen
+
+*Gruppens svar 14.12 kl. 10:50 (rådet anbefalte alle), ført av vinduet:* tekstene er godkjent, T5 er godtatt (AD-7 står), og T7 er valg (c): forklaringen om minnet står under «Den lokale modellen» i `docs/installasjon.md`, ikke som et sjette spørsmål under «Står du fast?». 8.51 flettes når CI er grønn.
 
 Alle nye utskriftstekster, ordrett. `<dato>` er børsdagen som ISO-dato, `<n>`
 og `<m>` er antall aksjer, og `<status>` og `<typen>` er fra feilen.
