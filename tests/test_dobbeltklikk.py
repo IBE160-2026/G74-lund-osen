@@ -1153,6 +1153,8 @@ FALSK_UV = (
     "    steg = 'demo'\n"
     "elif 'src/fetch_prices.py' in argumentene:\n"
     "    steg = 'henting'\n"
+    "elif 'src/ki_last.py' in argumentene:\n"
+    "    steg = 'ki_last'\n"
     "elif 'waitress-serve' in argumentene:\n"
     "    steg = 'server'\n"
     "else:\n"
@@ -1268,7 +1270,7 @@ def _uten_adressen(adresse, utskrift):
         assert not re.search(r"(?<![\d.])8000\b", utskrift.replace("(prosess ", "(")), utskrift
 
 
-def _sjekk_35e(tilfelle, kode, utskrift, linjene, levde, fremmed, adresse="http://127.0.0.1:8000"):
+def _sjekk_35e(tilfelle, kode, utskrift, linjene, levde, fremmed, adresse="http://127.0.0.1:8000", ki_last=False):
     assert kode == 1, utskrift
     _uten_adressen(adresse, utskrift)
     stoppet = "Den andre versjonen er stoppet, og porten er ledig."
@@ -1295,7 +1297,10 @@ def _sjekk_35e(tilfelle, kode, utskrift, linjene, levde, fremmed, adresse="http:
     else:
         # Opptatt ved demobasen eller hentingen, ledig naar webserveren starter.
         midten = "demo" if tilfelle == "demoen" else "henting"
-        assert linjene == ["sync 1", f"{midten} 1", "server 0"], (linjene, utskrift)
+        # Story 8.47, T9 (14.12): den ekte versjonen på Windows laster
+        # språkmodellen med ki_last.py rett før hentingen.
+        foer = ["ki_last 1"] if ki_last and midten == "henting" else []
+        assert linjene == ["sync 1", *foer, f"{midten} 1", "server 0"], (linjene, utskrift)
         assert not levde, utskrift
         assert "Den andre versjonen av OSE Signal (prosess " in utskrift and ") stoppes nå" in utskrift, utskrift
         allerede = f"kjører allerede på {adresse}" if adresse else "kjører allerede (prosess "
@@ -1311,7 +1316,7 @@ def test_start_ps1_frigjoer_porten_rett_foer_webserveren(tmp_path, tilfelle):
     andre versjonen foer uv sync, demobasen eller hentingen, slik at den var
     borte naar uv sync feilet, ikke stoppet den rett foer webserveren, eller
     stoppet et program som tok porten underveis."""
-    _sjekk_35e(tilfelle, *_kjoer_35e(tmp_path, "start.ps1", tilfelle), None)
+    _sjekk_35e(tilfelle, *_kjoer_35e(tmp_path, "start.ps1", tilfelle), None, ki_last=True)
 
 
 @pytest.mark.skipif(sys.platform == "win32" or _bash() is None or _lsof() is None, reason="krever bash, lsof og ps")
