@@ -179,6 +179,16 @@ class TestNyesteFil:
         assert "0 kall brukt" in capsys.readouterr().out
         assert not lagring_sqlite.BASE_STI.exists()
 
+    def test_utskriften_nevner_ingen_story(self, capsys):
+        """Gjennomgangen av 8.46, T11 (BL9): ville feilet med «(story 8.46)» i
+        utskriften fra --les-boerslista, som brukeren ser. Ingen annen
+        utskrift nevner en story."""
+        with pytest.raises(SystemExit):
+            fp.main(["--les-boerslista"])
+        ut = capsys.readouterr().out
+        assert "Lista over aksjene på Oslo Børs er ikke lagret ennå." in ut
+        assert "story" not in ut.lower()
+
     def test_maalingen_uten_lista_venter(self, capsys, monkeypatch):
         """Ville feilet hvis --maal-omsetning uten en lagret liste krasjet
         eller brukte et kall, i stedet for å vente med kode 1."""
