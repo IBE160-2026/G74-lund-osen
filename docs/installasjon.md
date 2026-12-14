@@ -2,12 +2,12 @@
 title: "Installasjonen"
 status: aktiv
 created: 2026-11-08
-updated: 2026-12-14T14:09
+updated: 2026-12-14T14:12
 ---
 
 # Installasjonen
 
-Vi anbefaler demoen for faglærer og sensor, fordi den ikke trenger nøkkel og viser hovedfunksjonene med faste eksempeldata, også KI-teksten.
+Vi anbefaler at du prøver den ekte versjonen først, med en egen gratis nøkkel fra EODHD. Demoen trenger ingen nøkkel og viser hovedfunksjonene med faste eksempeldata, også KI-teksten. Den er et ekstra valg, og veien videre hvis noe ikke virker.
 
 **Linux:** bruk [Docker](#med-docker-desktop) eller [uv](#uten-docker-med-uv), under.
 
@@ -27,7 +27,7 @@ Den ekte versjonen er for å prøve løsningen med kurser fra EODHD. Begge versj
 <details>
 <summary>Du trenger</summary>
 
-**Du trenger** en Windows-maskin eller en Mac, lov til å installere programmer, nett og noen GB ledig plass, men verken git eller Docker, og demoen trenger ingen konto. Første gang tar det en stund. Dobbeltklikket og «Uten Docker, med uv» trenger bare [uv](https://docs.astral.sh/uv/), som henter Python 3.13 eller nyere hvis maskinen ikke har den. Dobbeltklikket spør før det installerer uv. Med Docker trenger du Docker Desktop, og på Linux Docker Engine med Compose i stedet. Vi prøvde 10.10 med Docker Desktop 4.91.0 (motor 29.8.0, Compose v5.5.1) på Windows, og imaget bruker Python 3.13.15. Mac er ikke prøvd ennå med Docker Desktop. Dobbeltklikket kjøres i CI på macOS. Står du fast, se [«Står du fast?»](#står-du-fast) lenger ned.
+**Du trenger** en Windows-maskin eller en Mac, lov til å installere programmer, nett og noen GB ledig plass, men verken git eller Docker, og demoen trenger ingen konto. Første gang tar det en stund. Dobbeltklikket og «Uten Docker, med uv» trenger bare [uv](https://docs.astral.sh/uv/), som henter Python 3.13 eller nyere hvis maskinen ikke har den.[[8.47 flettet:  Dobbeltklikket installerer uv uten å spørre. | 8.47 ikke flettet:  Dobbeltklikket spør før det installerer uv.]] Med Docker trenger du Docker Desktop, og på Linux Docker Engine med Compose i stedet. Vi prøvde 10.10 med Docker Desktop 4.91.0 (motor 29.8.0, Compose v5.5.1) på Windows, og imaget bruker Python 3.13.15. Mac er ikke prøvd ennå med Docker Desktop. Dobbeltklikket kjøres i CI på macOS. Står du fast, se [«Står du fast?»](#står-du-fast) lenger ned.
 
 </details>
 
@@ -60,7 +60,7 @@ Den ekte versjonen er for å prøve løsningen med kurser fra EODHD. Begge versj
 </details>
 
 <details>
-<summary><a name="demoen"></a>Demoen: anbefalt for faglærer og sensor, uten nøkkel</summary>
+<summary><a name="demoen"></a>Demoen: uten nøkkel</summary>
 
 5. **Start demoen.** Kopier kommandoen med knappen til høyre i boksen, lim den inn i PowerShell-vinduet fra steg 4 (Ctrl+V eller Cmd+V) og trykk Enter. Første gang tar det noen minutter. Demoen er klar når det står `Serving on http://0.0.0.0:8000`. Den linja betyr bare at demoen kjører. Den adressen skal du ikke åpne.
 
@@ -82,7 +82,7 @@ Vil du også prøve den ekte versjonen, går du videre til steg 5 i [den ekte ve
 <details>
 <summary><a name="den-ekte-versjonen"></a>Den ekte versjonen: kurser fra EODHD, med egen nøkkel</summary>
 
-Appen er gratis. Gratiskontoen hos EODHD gir 20 kall i døgnet og kurser ett år tilbake, og en henting bruker 16: ett per aksje og ett for hovedindeksen. Et betalt abonnement gir fra 100 000 kall i døgnet ([prisene hos EODHD](https://eodhd.com/pricing), lest 22.10.2026), men appen bruker ikke flere enn 16 per henting, og de 4 som er igjen, går til nye forsøk samme kveld. Følger appen 18 aksjer, bruker en henting 19, og 1 er igjen. Gratiskontoen holder.
+Appen er gratis. Gratiskontoen hos EODHD gir 20 kall i døgnet og kurser ett år tilbake, og en henting bruker 16: ett per aksje og ett for hovedindeksen. Et betalt abonnement gir fra 100 000 kall i døgnet ([prisene hos EODHD](https://eodhd.com/pricing), lest 22.10.2026), men appen bruker ikke flere kall av den grunn. Med 15 aksjer brukes 16 av 20 kall, og 4 er til overs. Følger appen 18 aksjer, brukes 19, og 1 er til overs. Kallene som er til overs, går til nye forsøk samme kveld og til å måle omsetningen for andre aksjer ([hentingen hver kveld](#hentingen-hver-kveld)). Gratiskontoen holder.
 
 5. **Hent en nøkkel.** Lag en gratis bruker hos [EODHD](https://eodhd.com/register), og kopier API-nøkkelen din. Har du en konto hos EODHD fra før, logger du inn og kopierer «API token» under «Dashboard». Det er klart når du har nøkkelen.
 6. **Legg inn nøkkelen, bare første gang.** Kopier kommandoene med knappen til høyre i boksen, lim dem inn i PowerShell-vinduet fra steg 4 én om gangen (Ctrl+V eller Cmd+V) og trykk Enter. Den første lager fila [`.env`](#mer-for-den-som-vil), og den neste åpner den (Windows eller Mac). Lim inn nøkkelen etter `EODHD_API_KEY=`, lagre og lukk. Det er klart når nøkkelen står etter `EODHD_API_KEY=`.
@@ -306,7 +306,7 @@ Volumene står når du bytter, også basen med vurderingene.
 <details>
 <summary>Den lokale modellen for KI-teksten (valgfri)</summary>
 
-Den lokale modellen er valgfri og trengs verken for demoen eller for å vurdere appen, fordi demoen har ferdig KI-tekst og bare trenger Docker. Hentingen kan lage en KI-tekst for hver aksje, med en modell som kjører på maskinen: Gemma i Ollama, i Docker, med grafikkortet. Med adressen som står som standard, sendes ingenting ut. KI-teksten står på i `.env.example` (`lokal`). Svarer ikke Ollama, lages ingen KI-tekst, hentingen sier hvorfor i én linje, og kursene hentes som før. Sidene sier da for siste børsdag at teksten lages når kursene hentes, på en maskin med en språkmodell, med en lenke hit.
+Den lokale modellen er valgfri. Appen virker uten KI-tekst, og demoen trenger den ikke, fordi den har ferdige KI-tekster. Hentingen kan lage en KI-tekst for hver aksje, med en modell som kjører på maskinen: Gemma i Ollama, i Docker, med grafikkortet. Med adressen som står som standard, sendes ingenting ut. KI-teksten står på i `.env.example` (`lokal`). Svarer ikke Ollama, lages ingen KI-tekst, hentingen sier hvorfor i én linje, og kursene hentes som før. Sidene sier da for siste børsdag at teksten lages når kursene hentes, på en maskin med en språkmodell, med en lenke hit.
 
 Det trengs et grafikkort fra NVIDIA med driver, og at Docker Desktop kan bruke det. Uten det starter ikke Ollama i Docker. Uten Docker kjører Gemma også uten grafikkort, se under.
 
