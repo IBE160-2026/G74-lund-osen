@@ -142,6 +142,10 @@
     {% if egne.full %}<p class="flere-setning">Bytt ut en aksje for å følge en annen. Byttet skjer ved neste henting. {{ hjelpeknapp("hjelp-kallene", "Hjelp: kallene og de ferdige listene") }}</p>
     {% else %}<p class="flere-setning">Følg en aksje til, bytt ut en, eller start fra en ferdig liste. Endringen skjer ved neste henting.</p>{% endif %}
     <div class="flere-knapper">
+      {#- CI 14.12 (test_demoen_med_18_8_35, AK5): er lista full, står den godkjente
+        teksten (valg.FULL, svaret 09.12 kl. 11:12 på R6) der knappen ellers
+        står, som i stegkort 3 før. Min liste har ingen annen plass for den. #}
+      {% if egne.full %}<span class="full">{{ full_tekst }}</span>{% endif %}
       {% if not egne.full %}<a class="knapp hoved" href="{{ folglenke() }}">+ Følg en aksje</a>
       {{ hjelpeknapp("hjelp-kallene", "Hjelp: kallene og de ferdige listene") }}{% endif %}
       {% if egne.ferdige or egne.mest_omsatte %}
