@@ -259,6 +259,9 @@ function Ki-Last([string]$Url, [string]$Til, [int]$Grense) {
     $foresp.Timeout = $Grense * 1000
     $foresp.ReadWriteTimeout = $Grense * 1000
     $foresp.UserAgent = 'OSE-Signal'
+    # Gjennomgangen 14.12, ECH11a: en proxy som krever pålogging, får
+    # Windows-påloggingen, ellers svarer den 407.
+    if ($foresp.Proxy) { $foresp.Proxy.Credentials = [Net.CredentialCache]::DefaultNetworkCredentials }
     try {
         $svar = $foresp.GetResponse()
     } catch {
