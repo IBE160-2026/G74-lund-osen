@@ -92,11 +92,11 @@ Spør installasjonsvinduet om uv, skriv j og trykk Enter. Når installasjonen be
 **5. Vent mens installasjonen fullføres**
 
 [[8.47 flettet: de to avsnittene under]]
-Appen henter aksjekursene[[8.46 flettet:  og lista over Oslo Børs | 8.46 ikke flettet: (ingenting)]]. På Windows installeres også språkmodellen Gemma, og det opprettes en snarvei på skrivebordet. La installasjonsvinduet stå åpent mens dette pågår.
+Appen henter aksjekursene og lista over Oslo Børs. På Windows installeres også språkmodellen Gemma, og det opprettes en snarvei på skrivebordet. La installasjonsvinduet stå åpent mens dette pågår.
 
 Når installasjonen er ferdig, åpnes OSE Signal automatisk i nettleseren, og omvisningen starter. Åpnes den ikke, står en lenke i installasjonsvinduet: «Trykk her for å åpne OSE Signal».
 [[8.47 ikke flettet: i stedet de to avsnittene under]]
-Appen henter aksjekursene[[8.46 flettet:  og lista over Oslo Børs | 8.46 ikke flettet: (ingenting)]]. På Windows spør installasjonsvinduet to ganger, og du svarer innen 30 sekunder: `1` og Enter henter språkmodellen Gemma, og `j` og Enter lager snarveien «OSE Signal» på skrivebordet. La installasjonsvinduet stå åpent mens dette pågår.
+Appen henter aksjekursene og lista over Oslo Børs. På Windows spør installasjonsvinduet to ganger, og du svarer innen 30 sekunder: `1` og Enter henter språkmodellen Gemma, og `j` og Enter lager snarveien «OSE Signal» på skrivebordet. La installasjonsvinduet stå åpent mens dette pågår.
 
 Når installasjonen er ferdig, åpnes OSE Signal automatisk i nettleseren, og omvisningen starter.
 [[/8.47]]
@@ -135,7 +135,7 @@ Første gang kommer den samme sikkerhetsadvarselen som for den ekte versjonen: W
 | Trenger | En gratis nøkkel fra EODHD, og 9,5 GB ledig, eller 15,3 GB hvis Ollama ikke er installert fra før, for KI-teksten på Windows | Ingen konto og ingen nøkkel |
 | Klar | Etter første henting, som skjer når appen startes første gang ([[MÅLES: målt tid, gruppen anslår 5–7 minutter]]). Før kl. 22 på en børsdag hentes forrige børsdag. Børsdagene før får signalet regnet i ettertid, merket «i ettertid» og uten KI-tekst | Med en gang |
 | KI-tekst | [[8.47 flettet: Gemma på maskinen, installert automatisk første gang på Windows | 8.47 ikke flettet: Gemma på maskinen, som vinduet i Windows tilbyr å hente første gang]], eller en egen nøkkel til en KI-tjeneste.[[8.49 flettet:  Uten modell sier siden hvorfor | 8.49 ikke flettet: (ingenting)]] | Ferdige tekster for siste dag, også «Børsdagen kort fortalt», laget én gang med Gemma |
-| Følg en aksje | [[8.46 flettet: Lista over aksjene på Oslo Børs, hentet ved første henting | 8.46 ikke flettet: Lista over aksjene på Oslo Børs, når den er lest inn med `--les-boerslista`]] | De oppdiktede selskapene |
+| Følg en aksje | Lista over aksjene på Oslo Børs, hentet ved første henting | De oppdiktede selskapene |
 | Dagen | Den siste børsdagen som er hentet | Fast: fredag 09.10.2026 |
 | Notatene | Notatkort, ett per aksje, lagret i basen på maskinen | Notatkort, bare til demoen startes på nytt |
 | Endringer i lista | Venter på hentingen etter kl. 22 | Tas ikke i bruk, fordi demoen ikke henter |
@@ -168,7 +168,7 @@ På Mac kan appen brukes uten KI-tekst eller med egen API-nøkkel til en KI-tjen
 ### API-nøkler
 
 Appen kjøres lokalt. Ingen nøkkel følger med appen eller repoet.
-- **Den ekte versjonen** trenger `EODHD_API_KEY`, en gratis nøkkel fra [eodhd.com](https://eodhd.com). Vilkårene lar oss ikke dele vår nøkkel eller dataene, så du lager din egen konto. Vinduet skriver nøkkelen i `.env`. Gratisnivået gir 20 kall i døgnet: 15 aksjer fra start, ett kall hver (med «Følg en aksje» opptil 18), og 1 for hovedindeksen: med 15 aksjer brukes 16 av 20 kall, 4 til overs; med 18 er 1 til overs.[[8.46 flettet:  Første gang går ett kall til lista over aksjene på Oslo Børs. | 8.46 ikke flettet: (ingenting)]] Kall som er igjen om kvelden, brukes til å måle omsetningen for andre aksjer.
+- **Den ekte versjonen** trenger `EODHD_API_KEY`, en gratis nøkkel fra [eodhd.com](https://eodhd.com). Vilkårene lar oss ikke dele vår nøkkel eller dataene, så du lager din egen konto. Vinduet skriver nøkkelen i `.env`. Gratisnivået gir 20 kall i døgnet: 15 aksjer fra start, ett kall hver (med «Følg en aksje» opptil 18), og 1 for hovedindeksen: med 15 aksjer brukes 16 av 20 kall, 4 til overs; med 18 er 1 til overs. Første gang går ett kall til lista over aksjene på Oslo Børs. Kall som er igjen om kvelden, brukes til å måle omsetningen for andre aksjer.
 - **KI-teksten** trenger ingen nøkkel med Gemma. Vil du heller bruke en KI-tjeneste, velger du den med `OSE_KI_TJENESTE` og legger inn én nøkkel: `OSE_KI_GEMINI_NOKKEL` (Gemini), `OSE_KI_ANTHROPIC_NOKKEL` (Anthropic) eller `OSE_KI_OPENAI_NOKKEL` (OpenAI). Navnene står i [`.env.example`](.env.example) og i [Teknologi og nøkler](_bmad-output/planning-artifacts/architecture/teknologi-og-noekler.md).
 
 **Docker, uv, Linux og hjelp når du står fast:** [Installasjonen](docs/installasjon.md).
@@ -177,7 +177,7 @@ Appen kjøres lokalt. Ingen nøkkel følger med appen eller repoet.
 
 ## Status
 
-Versjon 1 er ferdig: 8 punkter ferdig og 8 ekstra ferdig. README-prøvene ble tatt 07.12, 13.12 og 14.12, og brukertestene står i [docs/brukertest.md](docs/brukertest.md).
+Versjon 1 er ferdig: 8 punkter ferdig og 8 ekstra ferdig. README-prøvene ble tatt [[8.47-prøven tatt: 07.12, 13.12 og 14.12 | ikke tatt: 07.12 og 13.12]], og brukertestene står i [docs/brukertest.md](docs/brukertest.md).
 
 ### Ferdig
 
@@ -195,7 +195,7 @@ Versjon 1 er ferdig: 8 punkter ferdig og 8 ekstra ferdig. README-prøvene ble ta
 - Målingen av omsetning for aksjene som ikke var målt
 - Notatkort på aksjesiden, ett per aksje, og alle notatene i et panel fra knappen øverst
 - [[8.47 flettet: Installasjonen uten valg: Gemma, snarveien og nettsiden av seg selv, og ikonet i fanen | 8.47 ikke flettet: Ikonet i fanen og snarveien i Windows, også for demoen, med spørsmålet før nettleseren og tilbudet om Gemma første gang]]
-- [[8.46 flettet: Faste bransjer, «Følg en aksje» med hele lista fra Oslo Børs og «Din egen liste: kom i gang» i tre steg | 8.46 ikke flettet: Faste bransjer, «Følg en aksje» med hele lista og «Din egen liste: kom i gang» i tre steg]]
+- Faste bransjer, «Følg en aksje» med hele lista fra Oslo Børs og «Din egen liste: kom i gang» i tre steg
 - «Omvisning» i to deler: «Hvilke aksjer skilte seg ut – og hvorfor?» og «Slik bruker du resten av appen», som starter av seg selv de tre første gangene
 - Tilbake-lenken som viser siden du kom fra
 - Bak «Oppdatert» øverst: når nye kurser tidligst kan hentes, i den ekte versjonen
@@ -207,7 +207,6 @@ Versjon 1 er ferdig: 8 punkter ferdig og 8 ekstra ferdig. README-prøvene ble ta
 - **Mobil:** appen svarer bare på maskinen den kjører på. Bildene ved 390 px viser at sidene passer på en smal skjerm.
 - **Børsmeldinger:** Euronext hadde ikke gitt tillatelse til automatisert henting innen fristen 28.09, så plan B gjelder.
 - **Lengre historikk:** gratiskontoen hos EODHD gir ett år bakover. Lengre krever en betalt konto og en børskalender for årene før 2026.
-- **Funnene som ikke ble bygget:** U140 fra brukertest 2 ([UX-loggen](docs/ux-logg.md)).
 
 «Ferdig» betyr flettet til main. Rundt appen er dette også ferdig: brukertestene og README-prøvene, README-en med installasjonen samlet, ruff i CI og i testene, den oppdaterte kvalitetssikringen og et ryddigere repo. Fra 29.10 går hentingen av seg selv hver kveld på en PC i gruppen. Detaljene står i [sprintstatusen](_bmad-output/implementation-artifacts/sprint-status.yaml) og i [planen](_bmad-output/planning-artifacts/epics.md).
 
