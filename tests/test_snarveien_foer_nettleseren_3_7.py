@@ -157,7 +157,11 @@ class TestKodenOgDokumentene:
         from ki_lokal import MODELL, STANDARD_URL
 
         tekst = (START / "ki-modell.ps1").read_text(encoding="utf-8-sig")
-        assert f"$KiModell = '{MODELL}'" in tekst and f"$KiStandardUrl = '{STANDARD_URL}'" in tekst
+        # Story 8.47, T1 (gruppens svar 14.12, «velg 1. Egen port»): vinduet
+        # starter sin egen Ollama på 11435 og skriver adressen i .env, så
+        # hentingen spør den samme. Maskinen er den samme, porten ikke.
+        egen = STANDARD_URL.rsplit(":", 1)[0] + ":11435"
+        assert f"$KiModell = '{MODELL}'" in tekst and f"$KiStandardUrl = '{egen}'" in tekst
         assert f"$Modell = '{MODELL}'" in (START / "kveldshenting.ps1").read_text(encoding="utf-8-sig")
 
     def test_stedene_vinduet_og_siden_viser_til_finnes(self):
