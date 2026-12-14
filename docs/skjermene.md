@@ -2,12 +2,12 @@
 title: "Skjermene i OSE Signal"
 status: aktiv
 created: 2026-11-22
-updated: 2026-12-14T11:48
+updated: 2026-12-14T12:42
 ---
 
 # Skjermene i OSE Signal
 
-Siden har 10 epics, 180 storyer og 53 bilder. 42 av storyene har ett eller to bilder. De andre har én linje: hvorfor storyen ikke har skjerm, eller hvilket bilde som viser det den ga. Alle bildene er fra demoen, med oppdiktede selskaper og kurser («Eksempeltall»), ikke data fra Oslo Børs. De er 1280 px brede og tatt 22.11 av koden på main etter story 9.25 (`c0192467`), av hele siden eller av delen storyen ga. Et utsnitt av en del har 16 px over og under, så kanten av delene ved siden av kan synes.
+Siden har 10 epics, 181 storyer og 53 bilder. 42 av storyene har ett eller to bilder. De andre har én linje: hvorfor storyen ikke har skjerm, eller hvilket bilde som viser det den ga. Alle bildene er fra demoen, med oppdiktede selskaper og kurser («Eksempeltall»), ikke data fra Oslo Børs. De er 1280 px brede og tatt 22.11 av koden på main etter story 9.25 (`c0192467`), av hele siden eller av delen storyen ga. Et utsnitt av en del har 16 px over og under, så kanten av delene ved siden av kan synes.
 
 Bildene viser appen slik den er nå, så et bilde kan også vise det senere storyer la til, for eksempel knappene øverst, «i ettertid» og den rikere KI-teksten. Teksten under sier hva storyen ga, og nevner det senere der det kan forveksles.
 
@@ -726,6 +726,10 @@ Ingen ny skjerm ennå: omvisningen i to deler, med valgsteget mellom dem, en tel
 ### 8.51 KI venter på modellen
 
 Ingen skjerm: hentingen laster språkmodellen før første KI-tekst og sier i utskriften at den venter, og kommandoen `src/ki_last.py` gir linja i startvinduet når 8.47 kobler den inn. Sidene er som før. [Spesifikasjonen](../_bmad-output/implementation-artifacts/spec-8-51-ki-venter-paa-modellen.md)
+
+### 8.46 Lista over Oslo Børs hentes, og søket viser treff fra starten først
+
+Ingen ny skjerm ennå: teksten «Lista over aksjene på Oslo Børs er ikke hentet ennå. Den hentes ved neste henting og bruker 1 kall.» når lista er tom, linja «Aksjer appen alt følger, står ikke i lista.» og treffene fra starten først i søket er bygget, og bildene av «Følg en aksje» tas senere (T16). [Spesifikasjonen](../_bmad-output/implementation-artifacts/spec-8-46-boerslista-og-soeket.md)
 
 ## Epic 9: Dokumentasjon av prosessen
 
