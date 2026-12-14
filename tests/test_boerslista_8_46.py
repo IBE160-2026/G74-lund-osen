@@ -176,11 +176,14 @@ class TestNyesteFil:
 
     def test_les_boerslista_uten_fil(self, capsys):
         """Ville feilet hvis --les-boerslista uten en lagret liste gjorde
-        noe annet enn å stoppe med kode 1 og 0 kall."""
+        noe annet enn å stoppe med kode 1 og 0 kall. Gjennomgangen av 8.46,
+        T14 (TH6): teksten for en liste som ikke er lagret, ikke bare
+        «0 kall brukt», som også står når fila ikke finnes."""
         with pytest.raises(SystemExit) as slutt:
             fp.main(["--les-boerslista"])
         assert slutt.value.code == 1
-        assert "0 kall brukt" in capsys.readouterr().out
+        ut = capsys.readouterr().out
+        assert "Lista over aksjene på Oslo Børs er ikke lagret ennå." in ut and "0 kall brukt" in ut
         assert not lagring_sqlite.BASE_STI.exists()
 
     def test_utskriften_nevner_ingen_story(self, capsys):
@@ -208,7 +211,10 @@ class TestNyesteFil:
             fp.main(["--maal-omsetning"])
         assert slutt.value.code == 1
         assert kvote.kall == []
-        assert "0 kall brukt" in capsys.readouterr().out
+        # Gjennomgangen av 8.46, T14 (TH6): grunnen, ikke bare «0 kall brukt»,
+        # som står i alle meldingene der målingen venter.
+        ut = capsys.readouterr().out
+        assert "Lista over aksjene på Oslo Børs er ikke lagret ennå." in ut and "så målingen venter" in ut
 
     def test_maalingen_bruker_tabellen_uten_fil(self, capsys, monkeypatch):
         """Gjennomgangen av 8.46, T6 (ECH2): ville feilet hvis målingen ventet
