@@ -2,7 +2,7 @@
 title: 'Story 8.47: Installasjonen uten hjelp'
 type: 'feature'
 created: '2026-12-13'
-updated: '2026-12-14T02:04'
+updated: '2026-12-14T02:09'
 status: 'in-progress'
 route: 'dispatch'
 baseline_commit: '9edb24a9'
@@ -946,6 +946,27 @@ med én linje og hvor loggfila ligger.» Avtrykket av pila «Slik virker
 dobbeltklikket» er regnet ut på nytt med et skript. `Kjoer-Steg` er prøvd
 med en falsk uv som lar et barn kjøre videre: steget var ferdig etter
 0,2 sekunder, og loggfila hadde utskriften.
+
+Etter gruppens svar 14.12 kl. 02:05 (spørsmål 11 og 12; linja for
+språkmodellen venter på 8.51):
+
+- `b88f93ac`: svaret i spesifikasjonen, spørsmål 16 (lav) og punktene
+  L4–L6.
+- `1930e2d7` **Testene for svaret kl. 02:05, som feiler først.** Steg 3 i
+  boksen på Mac, takke-setningen med eller uten Gemma, `Ki-Forbered` før
+  boksen og `Ki-Installer` etter takken, og `Ki-Forbered` i sju tilfeller
+  med en falsk Ollama. Testen for hvordan nøkkelen limes inn
+  (`test_dobbeltklikk.py`) leser nå også `printf`: den krevde spørsmålet på
+  Mac, som skrives med `printf`, og feilet derfor også på `fa380de0`.
+  **Denne commiten trenger en rød kjøring**, sammen med `6bfa9e85`,
+  `123c437f`, `f15f8ac3`, `830e23c6` og `edb85e3a`.
+- `c4ff4445` **Rettingen.** `start.sh`, `ki-modell.ps1` (Tilby-KI delt i
+  `Ki-Forbered`, `Ki-HenterGemma` og `Ki-Installer`), `start.ps1`, og
+  `docs/installasjon.md` og `docs/hjelp.md` (regel 19), før: «og med Cmd+V
+  på Mac», etter: «og med et høyreklikk eller Cmd+V på Mac».
+
+Kallet til kommandoen fra 8.51 («Starter språkmodellen Gemma …») er ikke
+bygget; det venter på at 8.51 er flettet og grenen rebaset.
 
 Ikke endret (lav, bare fakta): hentingen skriver «OSE_KI_OLLAMA_URL er ikke en
 adresse som http://127.0.0.1:11434. …» (`src/ki_tekst.py` 165) bare når
