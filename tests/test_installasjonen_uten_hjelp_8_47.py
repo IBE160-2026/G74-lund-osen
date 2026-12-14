@@ -154,6 +154,9 @@ class TestIngenSpoersmaal:
             'read -r -p "Trykk Enter for å lukke vinduet. " _',
             # Tillegget kl. 01:44: ett tegn om gangen, med stjerner.
             "while IFS= read -r -s -n1 tegn; do",
+            # BL11 (ec20eef4): resten av en escape-sekvens, som «[200~» fra
+            # «bracketed paste», leses inne i les_noekkel og tas ikke med.
+            "while IFS= read -r -s -n1 tegn; do",
         ]
 
     @pytest.mark.parametrize("sti", [KI, SNARVEI])
