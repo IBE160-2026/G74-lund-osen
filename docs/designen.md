@@ -2,7 +2,7 @@
 title: "Historien om designen"
 status: aktiv
 created: 2026-12-03
-updated: 2026-12-04T02:07
+updated: 2026-12-14T01:47
 ---
 
 # Historien om designen
@@ -32,3 +32,4 @@ Designarbeidet sluttet ikke 13.10. Det fortsatte med skissene 06.11, som rådet 
 - Demoen gått gjennom mot de ti heuristikkene 17.11.2026, med funn og forslag før brukertest 2: [den heuristiske evalueringen](heuristisk-evaluering.md).
 - Appen slik den er bygget, story for story, med bilder fra demoen: [skjermene](skjermene.md).
 - Bilder av tavla fra oktober ligger ikke i repoet.
+- *Lagt til 2026-12-14 (gruppens svar kl. 01:25):* bildene av appen fra 16.10.2026 til nå, dato for dato, med hva som ble endret og hvorfor: [historikken til bildene](appen/historikk.md).

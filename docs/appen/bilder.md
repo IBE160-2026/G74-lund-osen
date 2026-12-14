@@ -2,7 +2,7 @@
 title: "Bilder av appen (demoen)"
 status: aktiv
 created: 2026-12-04
-updated: 2026-12-09T00:19
+updated: 2026-12-14T01:47
 ---
 
 # Bilder av appen (demoen)
@@ -14,6 +14,7 @@ Bildene sto i README-en til 04.12.2026, i en knapp med samme navn. De er flyttet
 *Lagt til 2026-12-08 (story 8.37b):* de samme fire bildene, og mobilbildet `mobil/notatene-brfe-390-demo.png`, viser heller ikke notatkortet fra story 8.37b: ett kort per aksje, med «Legg til», signalet ved hver linje og «Signalet nå:». De tas på nytt samlet etter story 8.37c.
 *Lagt til 2026-12-09 (story 8.37c, spørsmål 25, stående regel 08.12 kl. 21:43):* bildet `vis-meg-rundt-demo.png` viser den gamle omvisningen fra 8.26, som er tatt bort. Knappen heter nå «Omvisning». Bildet tas på nytt når gruppen har godkjent den nye omvisningen.
 *Lagt til 2026-12-08 (story 8.41, gruppens svar kl. 16:55 og 17:44):* bildene av aksjesiden viser lenken øverst som «Markedsoversikt» uten vinkel, slik den var før story 8.41. Lenken heter nå «‹ Markedsoversikt», «‹ Børsometer» eller «‹ Min liste», etter siden man kom fra. Bildene tas på nytt samlet etter story 8.37c.
+*Lagt til 2026-12-14 (gruppens svar kl. 01:25):* bildene slik de var før, dato for dato fra 16.10.2026, med hva som ble endret og hvorfor, står på [historikken til bildene](historikk.md).
 
 ![Oversikten i demoen, med oppdiktede selskaper og kurser («Eksempeltall»), ikke data fra Oslo Børs](oversikten-demo.png)
 *Oversikten i demoen, med oppdiktede selskaper og kurser («Eksempeltall»).*
