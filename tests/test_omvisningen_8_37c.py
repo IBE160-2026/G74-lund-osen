@@ -326,8 +326,10 @@ ORDRETT = {
         "nytt.",
     ],
     22: [
-        "Øverst står siden du kom fra, for eksempel ‹ Markedsoversikt eller ‹ Børsometer. Når omvisningen er ferdig, "
-        "kan du trykke der for å gå tilbake."
+        # Gjennomgangen av 8.48 (L6): i del 2 står steget på aksjesiden åpnet
+        # fra Min liste, så lenken øverst er «‹ Min liste».
+        "Øverst står siden du kom fra, for eksempel ‹ Min liste, ‹ Markedsoversikt eller ‹ Børsometer. Når "
+        "omvisningen er ferdig, kan du trykke der for å gå tilbake."
     ],
     23: [
         # Svaret 09.12 kl. 01:35 på G16. Story 8.39 (spørsmål 7, gruppens svar
