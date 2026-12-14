@@ -112,14 +112,20 @@ Lukk installasjonsvinduet for å stoppe appen. Neste gang dobbeltklikker du på:
 
 ### Installasjon av demoen, uten nøkkel
 
-Samme ZIP-fil og samme steg 1 og 2. I steg 3 dobbeltklikker du på filen for demoen i stedet:
+Demoen trenger ingen konto, ingen nøkkel og ingen Gemma. Den viser oppdiktede selskaper og kurser, og er veien videre hvis noe ikke virker med den ekte versjonen.
+
+**1.** [Last ned appen](https://github.com/IBE160-2026/G74-lund-osen/archive/refs/heads/main.zip) (samme ZIP-fil som over).
+
+**2.** Pakk ut ZIP-filen og åpne mappen `G74-lund-osen-main`.
+
+**3.** Dobbeltklikk på filen for demoen:
 
 - Windows: `Start demoen.cmd` (Windows viser den ofte uten `.cmd`, som «Start demoen»).
 - Mac: `Start demoen.command`.
 
-Første gang kommer den samme sikkerhetsadvarselen som i steg 3.[[8.47 ikke flettet:  Spør installasjonsvinduet om uv og snarveien, svarer du som i steg 4 og 5.]]
+Første gang kommer den samme sikkerhetsadvarselen som for den ekte versjonen: Windows: klikk «Mer informasjon» og så «Kjør likevel». Mac: høyreklikk fila og velg Åpne; fra macOS 15 klikker du «Åpne likevel» under Systeminnstillinger > Personvern og sikkerhet.[[8.47 ikke flettet:  Spør vinduet om uv, skriv j og trykk Enter.]]
 
-Demoen trenger ingen konto og ingen nøkkel, viser oppdiktede selskaper og kurser, og er veien videre hvis noe ikke virker.
+**4.** OSE Signal åpnes i nettleseren, og omvisningen starter.[[8.47 ikke flettet:  Før det spør vinduet på Windows om snarveien «OSE Signal (demo)»: skriv j og trykk Enter innen 30 sekunder.]] Lukk vinduet for å stoppe demoen.
 
 ### Forskjellen på den ekte versjonen og demoen
 
