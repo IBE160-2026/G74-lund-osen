@@ -25,6 +25,9 @@ class FalskOllama:
 
     def __call__(self, metode, url, json, tidsfrist):
         self.kall.append((metode, url, json, tidsfrist))
+        if url.endswith("/api/generate") and isinstance(json, dict) and "prompt" not in json:
+            # Story 8.51: lastingen foer foerste tekst svarer som Ollama, med done.
+            return 200, {"model": json.get("model"), "response": "", "done": True}
         if url.endswith("/api/generate"):
             if self.feil is not None:
                 raise self.feil

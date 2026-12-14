@@ -5662,6 +5662,25 @@ Som **bruker som velger en aksje å følge** vil jeg se aksjene på «Følg en a
 
 ---
 
+### Story 8.51: KI venter på modellen
+
+*Lagt til 2026-12-14, etter gruppens krav 14.12 kl. 01:52 (KI-teksten først) og funnene i `docs/ai-prompts/2026-12-14.md` under «Kl. 01:52».* Spesifikasjonen står i `_bmad-output/implementation-artifacts/spec-8-51-ki-venter-paa-modellen.md`, skrevet på grenen `story-8-51-ki-venter-paa-modellen` fra `9fda0501`. Flettes før 8.47.
+
+Som **bruker med Gemma på maskinen** vil jeg at hentingen venter til språkmodellen er startet før den ber om den første teksten, og sier at den venter, så en treg start ikke gir «modellen feilet» for alle aksjene den dagen.
+
+**Oppfyller:** delvis steg 2 i kravet 14.12 kl. 01:52; «ved neste start» holder bare for inneværende børsdag (AD-7), og valget står under «Til gruppen» i spesifikasjonen · **Berører:** FR-604, FR-608, NFR-04 · **Begrenses av:** AD-2, AD-7, AD-8, regel 6, 16 og 22, ingen migrasjon, ingen API-kall, skytjenestene og startskriptene røres ikke
+
+**Kontroll — hva testen ser etter:**
+- Før første tekst lastes modellen med `POST /api/generate` uten prompt, med `keep_alive` og en egen grense på 10 minutter, og utskriften sier at den venter
+- Svarer modellen ikke innen grensen, eller feiler lastingen, skrives ingen rader for dagen, og utskriften sier hvorfor og at steget prøves igjen
+- Neste kjøring for samme børsdag lager radene med 0 kall til EODHD
+- Tidsfristen per tekst står på 180 s
+- **Ville feilet hvis:** første tekst ble bedt om før modellen var lastet, en lasting som gikk ut på tid ga rader om at modellen feilet, eller neste kjøring brukte kall
+
+**Avhenger av:** ingen. **Én økt:** ja.
+
+---
+
 ## Epic 9: Dokumentasjon av prosessen
 
 ### Story 9.0: Fem tester sjekker det de lover
