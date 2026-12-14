@@ -31,7 +31,7 @@
 # Rettet 2026-11-09 (gruppens svar 08.11 kl. 22:14): avgjoerelser som staar som en persons, som
 # «Marians beslutning», var gruppens, og svaret ble gitt i oekta for gruppen.
 generated: 09-24-2026 19:26
-last_updated: 14-12-2026 12:40
+last_updated: 14-12-2026 13:29
 project: G74-lund-osen
 project_key: NOKEY
 tracking_system: file-system
@@ -319,11 +319,13 @@ development_status:
   8-46-boerslista-og-soeket: review
   # Story 8.48 (2026-12-14, instruksjonen 13.12 kl. 23:47): omvisningen i to deler, etter brukertest 3.
   # 2026-12-14: spesifikasjonen er skrevet, og storyen bygges paa grenen story-8-48-omvisningen-i-to-deler
-  # fra origin/main. Flettes ikke foer gruppen har proevd del 1 i demoen mandag og sagt ja.
-  8-48-omvisningen-i-to-deler: in-progress
+  # fra origin/main.
+  # 2026-12-14: flettet i 5bbccd5e (#221) etter gruppens svar kl. 10:50, laast til 90d48d08, med CI groenn.
+  8-48-omvisningen-i-to-deler: done
   # Story 8.51 (2026-12-14, kravet kl. 01:52): KI-steget laster modellen og venter paa den foer foerste tekst.
   # 2026-12-14: spesifikasjonen er skrevet paa grenen story-8-51-ki-venter-paa-modellen, og storyen bygges i natt.
-  8-51-ki-venter-paa-modellen: in-progress
+  # 2026-12-14: flettet i 68854902 (#220) etter gruppens svar kl. 10:50, laast til 085a4836, med CI groenn.
+  8-51-ki-venter-paa-modellen: done
   epic-8-retrospective: optional
 
   epic-9: in-progress

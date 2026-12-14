@@ -2,8 +2,8 @@
 title: 'Story 8.51: KI venter på modellen'
 type: 'bugfix'
 created: '2026-12-14'
-updated: '2026-12-14T10:48'
-status: 'draft'
+updated: '2026-12-14T11:04'
+status: 'done'
 route: 'dispatch'
 baseline_commit: '9fda0501'
 context:
@@ -463,3 +463,5 @@ i hentingen, og kodene 1 og 2 i kommandoen.
   nevner bare dem. Lastingen sender nå `5m` (L2).
 - Kjøringen mot en kopi av en kopi av basen gjøres av vinduet etter
   byggingen, med skriptet i `.claude/jobs/…/tmp/ki-kopi/kjoer.py`.
+
+*Ferdig 2026-12-14:* flettet i `68854902` (#220) etter gruppens svar kl. 10:50, låst til head-en `085a4836`, med CI grønn i alle fire jobbene (run 49258212925). Tekstene er godkjent, T5 er godtatt (AD-7 står), og T7 er valg (c). Ingen ny migrering. Radene i `docs/kvalitetssikring.md` er ført.
