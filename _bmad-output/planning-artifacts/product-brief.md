@@ -2,7 +2,7 @@
 title: "Product Brief: OSE Signal"
 status: final
 created: 2026-09-20
-updated: 2026-12-14T13:08
+updated: 2026-12-14T14:13
 ---
 
 # Product Brief: OSE Signal
@@ -72,3 +72,5 @@ Versjon 8 står uendret over. Siden 06.10 har appen fått mer enn versjon 8 besk
 - Appen lenker ikke til NewsWeb, bare til selskapets investorside.
 
 Suksesskriteriene står som i versjon 8. Status ved innleveringen: fylles inn etter brukertest 3 og README-prøven.
+
+*Endret 2026-12-14:* faglærer kan lage egen nøkkel, så den ekte versjonen anbefales først, og demoen er ekstra og reserve.

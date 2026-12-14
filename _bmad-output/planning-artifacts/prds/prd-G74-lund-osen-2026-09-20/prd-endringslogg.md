@@ -2,7 +2,7 @@
 title: "Endringslogg for PRD-en"
 status: aktiv
 created: 2026-11-12
-updated: 2026-12-14T13:19
+updated: 2026-12-14T14:13
 ---
 
 # Endringslogg for PRD-en
@@ -2010,3 +2010,5 @@ Linjene fra 8.26 (FR-108) og 3.7 (§4.6, FR-608) kom inn med main 13.11 og står
 *Status 2026-12-14 (§8, punkt 28, gruppens svar 14.12 kl. 13:35):* terskelen ble avgjort 06.12 og punktet lukket 10.12. Brukertest 3 ble tatt 13.12 i demoen: forklaringen kom under 5 minutter, «så vidt», så SM-1 er nådd (`docs/brukertest.md`).
 
 *Avgjort 2026-12-14 (FR-606, gruppens svar 14.12 kl. 13:37):* relevansskalaen flyttes ikke til vedlegg A. Den står i §4.6 som plan A, senere, og er ikke bygget i v1.
+
+*Endret 2026-12-14:* faglærer kan lage egen nøkkel, så den ekte versjonen anbefales først, og demoen er ekstra og reserve. (FR-411, gruppens svar 14.12 kl. 13:50 og 13:55; teksten under FR-411 i `prd.md` er endret der den står.)

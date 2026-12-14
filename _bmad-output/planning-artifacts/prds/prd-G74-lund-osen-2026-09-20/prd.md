@@ -2,7 +2,7 @@
 title: "PRD — OSE Signal"
 status: aktiv
 created: 2026-09-20
-updated: 2026-12-14T13:19
+updated: 2026-12-14T14:13
 ---
 
 # PRD — OSE Signal
@@ -1277,9 +1277,11 @@ intervall som aksjene. En henting koster da antallet aksjer pluss én (NFR-01).
 
 #### FR-411 — Demoversjonen har oppdiktede tall i en egen base
 
-Appen kan vises fram uten EODHD-nøkkel og uten data fra EODHD. Demoen er
-hovedveien for faglærer og sensor, fordi sensuren ikke skal avhenge av at noen
-oppretter konto hos en ekstern tjeneste (`docs/innlevering.md`). En egen
+Appen kan vises fram uten EODHD-nøkkel og uten data fra EODHD. Den ekte
+versjonen anbefales først, fordi faglærer kan lage egen gratis nøkkel. Demoen
+er et ekstra valg og veien videre hvis noe ikke virker, så sensuren ikke
+avhenger av at noen oppretter konto hos en ekstern tjeneste
+(`docs/innlevering.md`). En egen
 kommando lager demobasen.
 
 - Kommandoen gjør null API-kall, leser ingen nøkkel og virker uten nett.
