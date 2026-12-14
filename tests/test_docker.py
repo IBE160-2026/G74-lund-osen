@@ -2499,7 +2499,7 @@ BILDENE_AV_DEN_EKTE = tuple(
         "din-egen-liste-topp.png",
         "folg-en-aksje.png",
         "mine-notater-topp.png",
-        "notatpanelet.png",
+        "notater.png",
         "hjelp.png",
     )
 )
@@ -5217,7 +5217,7 @@ AVTRYKK_I_PILENE = {
     # plassholderne for 8.48 og bildehistorikken i punktet for docs/appen/. Settes på nytt når de
     # fylles. Var 20112b40....
     # Bilderunden 14.12: punktet for docs/appen/ nevner den ekte versjonen og docs/appen/ekte/. Var 38a963d5....
-    "Mappestruktur": "e92ea76c4ce8b4d6ede227fb368a93cef0d074dfb0b125f4c33c972ffcd8f1ce",
+    "Mappestruktur": "78420ac31fdf84f6812c819b398155a9b5c9a56e876863c73a75b90bd973ecc0",
 }
 
 # Story 3.5g (gruppens svar 26.10 kl. 23:00): sha256 av innholdet i de nye

@@ -79,7 +79,7 @@ Innstillinger: hjelpen, KI-teksten og notatene slås av og på her, og valget hu
 
 «Mine notater»: ett kort per aksje, med det du skrev sist øverst.
 
-![Notatpanelet – aksjen valgt, feltet for notatet og knappene «Lagre notatet» og «Lagre og følg med»](ekte/notatpanelet.png)
+![Notatpanelet – aksjen valgt, feltet for notatet og knappene «Lagre notatet» og «Lagre og følg med»](ekte/notater.png)
 
 Notatpanelet ved siden av sidene, med «Flytt til venstre» og «Lukk».
 
