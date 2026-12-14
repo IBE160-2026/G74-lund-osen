@@ -22,15 +22,23 @@ from dataclasses import dataclass, field
 # og « ASA.» på slutten tas bort der navnet vises. Navnet som lagres, endres
 # ikke: visningsnavn brukes der navnet leses for visning, ikke der det skrives.
 def visningsnavn(navn: str) -> str:
-    """Navnet slik det vises, uten « ASA» eller « ASA.» på slutten. Uten re,
-    fordi modulen bare importerer det AD-2 tillater (test_investorsiden)."""
+    """Navnet slik det vises, uten en av ENDELSENE på slutten, også med
+    punktum. Uten re, fordi modulen bare importerer det AD-2 tillater
+    (test_investorsiden)."""
     if not navn:
         return navn
     kort = navn.rstrip()
     uten_punktum = kort[:-1] if kort.endswith(".") else kort
-    if uten_punktum.endswith("ASA") and len(uten_punktum) > 3 and uten_punktum[-4].isspace():
-        return uten_punktum[:-3].rstrip()
+    for endelse in ENDELSENE:
+        n = len(endelse)
+        if uten_punktum.endswith(endelse) and len(uten_punktum) > n and uten_punktum[-n - 1].isspace():
+            return uten_punktum[:-n].rstrip()
     return navn
+
+
+# Gruppens funn 14.12 kl. 22:23 og tillegget: boerslista har også « Asa»,
+# « AS» og « As». « Ltd» og « A/S» står.
+ENDELSENE = ("ASA", "Asa", "asa", "AS", "As")
 
 
 from datetime import date, datetime, timezone
