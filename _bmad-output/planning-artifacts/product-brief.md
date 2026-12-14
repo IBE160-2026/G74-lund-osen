@@ -2,7 +2,7 @@
 title: "Product Brief: OSE Signal"
 status: final
 created: 2026-09-20
-updated: 2026-12-13T14:19
+updated: 2026-12-14T13:08
 ---
 
 # Product Brief: OSE Signal
@@ -65,7 +65,7 @@ Neste steg er personlig oppfølging: egne aksjelister og til slutt brukerens ege
 Versjon 8 står uendret over. Siden 06.10 har appen fått mer enn versjon 8 beskriver. Alt står i PRD-en og endringsloggen:
 
 - «Følg en aksje»: egne aksjer, opptil 18 i alt, og ferdige lister å bytte til (egne aksjelister fra visjonen).
-- Nivåer for omsetning på Følg-siden. Grensene i sjekkene er satt for aksjene over 32 MNOK.
+- Nivåer for omsetning på Følg-siden. Grensene i sjekkene er satt for aksjene over 32 MNOK, der signalet er målt; de 15 aksjene appen starter med, er valgt med kravet over 25 MNOK.
 - Notater per aksje, med signalet den dagen og signalet nå.
 - Omvisning i appen, og visning på smal skjerm (mobiltilpasning sto utenfor v1).
 - Kveldshenting som går av seg selv, på Windows.
