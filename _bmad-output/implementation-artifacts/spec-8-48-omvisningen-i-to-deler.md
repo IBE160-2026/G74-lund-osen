@@ -182,9 +182,10 @@ nummeret, må endres. `VALGSTEGET` er nummer 0.
   - Steg 23: «Neste steg viser dem på kartet.» står bare når steget etter er
     steg 24, fordi steg 24 står i del 1. Del 2 står da alene.
 - **Åpner seg selv** på del 1, på oversikten uten valg, de 3 første gangene
-  appen åpnes, og ikke etter at del 1 er gått gjennom: «Utforsk selv»,
-  «Fortsett til del 2», eller «Neste» fra steg 3 til del 2 i «Hele
-  omvisningen». Én gang er én fane: omvisningen åpner seg høyst én gang per
+  appen åpnes, og ikke etter at del 1 er gått gjennom: «Utforsk selv» eller
+  «Fortsett til del 2». «Neste» fra steg 3 til del 2 i «Hele omvisningen»
+  stopper den ikke (svaret 14.12 kl. 01:08, spørsmål 3). *Rettet 14.12
+  (gjennomgangen, L2):* sa at også den «Neste» stoppet den. Én gang er én fane: omvisningen åpner seg høyst én gang per
   fane (`sessionStorage["ose-omvisning-i-fanen"]`, samme navn som i 8.44).
   Gangene står i `localStorage["ose-omvisning-vist"]` som før: «1», «2» eller
   «3», og «del1» når del 1 er gått gjennom. «ja» fra før, og alt annet som
