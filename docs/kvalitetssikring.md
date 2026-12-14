@@ -2,7 +2,7 @@
 title: "Kvalitetssikring"
 status: aktiv
 created: 2026-10-03
-updated: 2026-12-14T12:50
+updated: 2026-12-14T13:09
 ---
 
 # Kvalitetssikring
@@ -24,6 +24,8 @@ Forkortelser i kildene: `S/` er `_bmad-output/implementation-artifacts/`, og
 *Oppdatert 2026-10-17:* tallene i §1 og §2, radene i §3 og §5 og linjene i §6 er talt og slått opp på nytt mot `3699a16`. §11–§13 er nye. Det som står uten en datert linje, gjelder fortsatt `3803b4d`. `tests/test_kvalitetssikring.py` passer på radene i §3 og §5 og testnavnene (§8).
 
 ## 1. Kort fortalt
+
+*Status 2026-12-14 (gruppens svar kl. 13:15):* den siste kjøringen av hele settet i CI på main, kjøring 49280067315 (nummer 2795) på `24e17fa9`, ga 8623 bestått og 111 hoppet over, 8734 i alt, i jobben `pytest` på Linux. Selve testene tok 805 sekunder, 13 minutter og 25 sekunder. Tallene under er historikk. README-en sier 8609, som er tallet fra kjøringen 49184110208 på `1c8ed6da` (8498 bestått og 111 hoppet over) under «Kjør testene selv».
 
 - 1074 tester i 22 testfiler. Lokalt på Windows består 1058, og 16 hoppes over.
   I CI på Linux består alle 1074 (kjøring 37072797767 på `74fc69b`, den siste
@@ -1405,6 +1407,10 @@ interesse, står i `malinger.md` §6, ved siden av EQNR 05.10 og GJF 02.10.
 *Rettet 2026-11-16 (story 9.14):* brukertesten ble tatt 10.11 med én person og den ekte versjonen. Personen brukte over 5 minutter, så kriteriet «Brukerutfall» er målt og ikke nådd (`docs/brukertest.md`, SM-1 i §7 i PRD-en). Raden over sier «Ingen ennå». Brukertest 2 måler det på nytt.
 
 *Lagt til 2026-11-13 (tillegg 24, story 10.4):* raden «KI-forklaringen»: én ukes drift er logget. KI-loggen har 19 kvelder, alle børsdagene fra 19.10 til 12.11, telt fra `ki_logg` med `mode=ro` og samme sha256 før og etter. 294 tekster om aksjene ble laget, 288 besto kontrollen i FR-603 og 6 ble stoppet (3 kvelden 11.11 med versjon 5 og 3 kvelden 12.11 med versjon 6), med versjon 2 av instruksjonen 19.10–23.10, versjon 3 26.10–06.11, versjon 5 09.11–11.11 og versjon 6 12.11. De 4 tekstene om dagen (09.11–12.11, `dag-1` og `dag-2`) besto. Tallene for hver kveld står under del B i `docs/brukertest.md`.
+
+*Lagt til 2026-12-14 (gruppens svar kl. 13:15):* raden «Brukerutfall»: brukertest 2 ble tatt 05.12, og forklaringen kom etter 8 minutter, så kriteriet var ikke nådd. Brukertest 3 ble tatt 13.12 i demoen, og personen forklarte under 5 minutter, «men det holdt så vidt», så kriteriet er nådd. Kilden er `docs/brukertest.md` («Brukertest 2» og «Resultatet 13.12 (brukertest 3)») og SM-1 i §7 i PRD-en, med statusen i `prd-endringslogg.md` 14.12.
+
+*Lagt til 2026-12-14 (gruppens svar kl. 13:15):* raden «KI-forklaringen»: story 8.51 (PR #220, `68854902`) laster modellen før tekstene lages og venter til den er klar. Kjøringen mot en kopi av en kopi av basen 14.12 ga 18 bestått, 0 stoppet og 0 feilet. Kveldens kjøring kl. 22 er den første prøven i drift.
 
 ## 11. Feil vi fant og rettet
 
