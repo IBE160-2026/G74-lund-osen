@@ -1448,9 +1448,12 @@ def kjoer(
     tabellen boersliste er tom (hent_boerslista_om_den_mangler), med
     hent_liste og mappene i listemapper, som main gir. Uten dem skjer det
     ikke, saa en test som ikke gir dem, aldri gaar mot nettet (AD-8). Ingen
-    feil der endrer returverdien eller utgangskoden (AK4).
+    feil der endrer returverdien eller utgangskoden (AK4). Gjennomgangen av
+    8.46, T4 (BL5): stoppes hentingen med Ctrl+C (KeyboardInterrupt), hentes
+    ikke lista, saa ingen kvote leses og ingen kall gjoeres etterpaa.
     """
     nekt_demobase(base_sti, skriv)
+    avbrutt = False
     try:
         return _henting(
             data_katalog,
@@ -1465,9 +1468,12 @@ def kjoer(
             lista=lista,
             modell=modell,
         )
+    except KeyboardInterrupt:
+        avbrutt = True
+        raise
     finally:
         if oeyeblikk.tzinfo is not None:
-            if hent_liste is not None and listemapper is not None:
+            if hent_liste is not None and listemapper is not None and not avbrutt:
                 try:
                     hent_boerslista_om_den_mangler(
                         base_sti,
