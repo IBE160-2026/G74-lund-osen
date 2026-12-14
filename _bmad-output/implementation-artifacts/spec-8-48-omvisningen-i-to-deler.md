@@ -2,8 +2,8 @@
 title: 'Story 8.48: Omvisningen i to deler'
 type: 'feature'
 created: '2026-12-14'
-updated: '2026-12-14T11:04'
-status: 'in-progress'
+updated: '2026-12-14T12:50'
+status: 'done'
 route: 'dispatch'
 baseline_commit: '9b587a72'
 context:
@@ -639,3 +639,5 @@ grønne også på forelderen.
 Gjenstår: pytest (rødt og grønt), gjennomgangen, CI, PR-en, at gruppen
 prøver del 1 mandag, sammenslåingen med
 8.44 når den er flettet, og bildene etter flettingen.
+
+*Ferdig 2026-12-14:* flettet i `5bbccd5e` (#221) etter gruppens svar kl. 10:50, låst til head-en `90d48d08`, med CI grønn i alle fire jobbene (run 49272752667). Ingen ny migrering. Radene i `docs/kvalitetssikring.md` er ført.
