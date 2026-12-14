@@ -2,7 +2,7 @@
 title: 'Story 8.51: KI venter på modellen'
 type: 'bugfix'
 created: '2026-12-14'
-updated: 2026-12-14T10:48
+updated: '2026-12-14T10:48'
 status: 'draft'
 route: 'dispatch'
 baseline_commit: '9fda0501'
