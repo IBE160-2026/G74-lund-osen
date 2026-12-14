@@ -575,7 +575,8 @@ class TestAdressen:
                 continue
             synlig = linje.replace("$e]8;;$Adresse$e\\", "")
             assert "127.0.0.1" not in synlig and "localhost" not in synlig, linje
-            assert not re.search(r"(?<![\d.])8000\b|11434", synlig), linje
+            # T1 (gruppens svar 14.12): heller ikke den egne porten til Ollama.
+            assert not re.search(r"(?<![\d.])8000\b|11434|11435", synlig), linje
             assert not re.search(r"\$(Adresse|Lokal|KiUrl|KiStandardUrl|Url)\b", synlig), linje
         assert unntak == (1 if sti == SNARVEI else 0)
 
@@ -894,11 +895,14 @@ def _hentingen(total=1000, steg=100) -> list[dict]:
 # ollama serve så mange sekunder før den avslutter, som en Ollama som kjører
 # uten å svare. Uten avslutter den med en gang, som en Ollama som krasjer
 # eller ikke får porten (T3 i gjennomgangen 14.12). Med OSE_TEST_SERVE_MAPPE
-# skriver ollama serve arbeidsmappa si dit, før merket (T4).
+# skriver ollama serve arbeidsmappa si dit, før merket (T4). Med
+# OSE_TEST_SERVE_VERT skriver den OLLAMA_HOST dit, adressen og porten den
+# ville lyttet på (T1, gruppens svar 14.12).
 OLLAMA = (
     "@echo off\r\n"
     'echo ollama %*>>"%OSE_TEST_LOGG%"\r\n'
     'if "%1"=="serve" if not "%OSE_TEST_SERVE_MAPPE%"=="" cd > "%OSE_TEST_SERVE_MAPPE%"\r\n'
+    'if "%1"=="serve" if not "%OSE_TEST_SERVE_VERT%"=="" echo %OLLAMA_HOST%> "%OSE_TEST_SERVE_VERT%"\r\n'
     'if "%1"=="serve" if not "%OSE_TEST_SERVE_MERKE%"=="" type nul > "%OSE_TEST_SERVE_MERKE%"\r\n'
     'if "%1"=="serve" if not "%OSE_TEST_SERVE_VENT%"=="" '
     'powershell -NoProfile -NonInteractive -Command "Start-Sleep -Seconds %OSE_TEST_SERVE_VENT%"\r\n'
@@ -1024,6 +1028,9 @@ def _tilby(tmp_path, ollama_url, zip_url, *, ollama_finnes=False, ledig="1000000
         "OSE_TEST_SERVE_MERKE": valg.get("merke", ""),
         "OSE_TEST_SERVE_VENT": valg.get("vent", ""),
         "OSE_TEST_SERVE_MAPPE": valg.get("mappe", ""),
+        "OSE_TEST_SERVE_VERT": valg.get("vert", ""),
+        # T1: en OLLAMA_HOST i brukerens miljø velger ikke porten.
+        "OLLAMA_HOST": valg.get("ollama_host"),
     }
     skript = (
         "$ErrorActionPreference = 'Stop'; [Console]::OutputEncoding = [Text.Encoding]::UTF8; "
@@ -1449,6 +1456,164 @@ class TestKIInstallasjonen:
         _, zip_url = zipen
         ut, _, _ = _tilby(tmp_path, url, zip_url, tjeneste="gemini")
         assert klasse.kall == [] and _linjene(ut) == ["appen starter"], ut.stdout + ut.stderr
+
+
+# T1 (gruppens svar 14.12, «velg 1. Egen port»): vinduets ollama serve lytter
+# på en egen port, ikke 11434, som Ollama i Docker for kveldsjobben bruker, og
+# ikke 8000, som appen bruker. Adressen skrives i OSE_KI_OLLAMA_URL i .env, så
+# hentingen finner den. Testene bruker aldri porten selv: prøvebrukerens
+# Ollama kan lytte der mens testene går.
+EGEN_PORT = 11435
+EGEN_URL = f"http://127.0.0.1:{EGEN_PORT}"
+
+
+def _verten(sti: Path) -> str:
+    return sti.read_text(encoding="utf-8", errors="replace").strip()
+
+
+class TestEgenPort:
+    def test_porten_er_ledig_for_appen_og_kveldsjobben(self):
+        """Ville feilet hvis vinduets standard fortsatt var 11434, eller
+        porten var appens, eller lå der Windows deler ut midlertidige porter
+        (49152 og over), eller hvis kveldsjobben og hentingen ikke lenger
+        brukte 11434 for Ollama i Docker."""
+        import ki_lokal
+
+        tekst = "\n".join(_kode(KI))
+        assert f"$KiStandardUrl = '{EGEN_URL}'" in tekst and "11434" not in tekst
+        assert EGEN_PORT not in (8000, 11434) and EGEN_PORT < 49152
+        assert ki_lokal.STANDARD_URL == "http://127.0.0.1:11434"
+        kveld = (START / "kveldshenting.ps1").read_text(encoding="utf-8-sig")
+        assert "$OllamaUrl = 'http://127.0.0.1:11434'" in kveld and "11435" not in kveld
+
+    def test_start_ps1_leser_env_paa_nytt_foer_noekkelen_lagres(self):
+        """Ville feilet hvis nøkkelen ble skrevet med linjene fra før
+        Ki-Forbered, så adressen Ki-Forbered skrev i .env, ble borte."""
+        kode = _kode(PS1)
+        les = "$linjer = @(Get-Content -LiteralPath '.env' -Encoding UTF8)"
+        forbered = kode.index("$ki = Ki-Forbered (Split-Path -Parent $PSScriptRoot)")
+        nye = kode.index(
+            "$nye = @($linjer | Where-Object { $_ -notmatch '^EODHD_API_KEY=' }) + \"EODHD_API_KEY=$noekkel\""
+        )
+        plassene = [i for i, l in enumerate(kode) if l == les]
+        assert len(plassene) == 2 and plassene[0] < forbered < plassene[1] < nye, plassene
+
+    @WINDOWS
+    def test_standarden_er_den_egne_porten(self):
+        """Ville feilet hvis vinduet brukte 11434 når verken miljøet eller
+        .env har en adresse, så en Ollama hos en annen Windows-bruker eller i
+        Docker fikk vinduet til å hoppe over installasjonen."""
+        ut = _ps(
+            f". '{KI}'; Write-Host (Ki-OllamaUrl @())", {"OSE_START_OLLAMA_URL": None, "OSE_KI_OLLAMA_URL": None}, ""
+        )
+        assert ut.stdout.strip() == EGEN_URL, ut.stdout + ut.stderr
+
+    @WINDOWS
+    def test_miljoeet_og_env_gaar_foran(self):
+        """Ville feilet hvis en adresse brukeren har satt i .env eller i
+        miljøet, ble overstyrt av den egne porten."""
+        linjer = "@('OSE_KI_OLLAMA_URL=http://127.0.0.1:11434')"
+        ut = _ps(
+            f". '{KI}'; Write-Host (Ki-OllamaUrl {linjer})",
+            {"OSE_START_OLLAMA_URL": None, "OSE_KI_OLLAMA_URL": None},
+            "",
+        )
+        assert ut.stdout.strip() == "http://127.0.0.1:11434", ut.stdout + ut.stderr
+        ut = _ps(
+            f". '{KI}'; Write-Host (Ki-OllamaUrl {linjer})",
+            {"OSE_START_OLLAMA_URL": None, "OSE_KI_OLLAMA_URL": "http://127.0.0.1:1234"},
+            "",
+        )
+        assert ut.stdout.strip() == "http://127.0.0.1:1234", ut.stdout + ut.stderr
+
+    @WINDOWS
+    def test_serve_lytter_paa_porten_i_adressen_som_skrives_i_env(self, tmp_path, ollama, zipen):
+        """Porten og adressen henger sammen. Ville feilet hvis ollama serve
+        fra zip-fila lyttet på en annen port enn adressen vinduet spør, fikk
+        OLLAMA_HOST fra brukerens miljø, eller adressen ikke ble skrevet i
+        .env, så hentingen spurte 11434."""
+        from dotenv import dotenv_values
+
+        klasse, url = ollama
+        _, zip_url = zipen
+        klasse.merke = tmp_path / "serve.merke"
+        vert = tmp_path / "serve.vert"
+        ut, rot, kall = _tilby(
+            tmp_path, url, zip_url, merke=str(klasse.merke), vert=str(vert), ollama_host="0.0.0.0:11434"
+        )
+        assert kall == ["ollama serve"] and "Gemma er hentet." in ut.stdout, ut.stdout + ut.stderr
+        assert _verten(vert) == f"127.0.0.1:{url.rsplit(':', 1)[1]}"
+        assert dotenv_values(rot / ".env")["OSE_KI_OLLAMA_URL"] == url
+
+    @WINDOWS
+    def test_ollama_fra_foer_startes_paa_porten_fra_env(self, tmp_path, ollama, zipen):
+        """Neste start, etter at prøvebrukeren har logget av: adressen står i
+        .env. Ville feilet hvis ollama serve ble startet på en annen port enn
+        den i .env, eller .env ble endret."""
+        klasse, url = ollama
+        zip_klasse, zip_url = zipen
+        klasse.merke = tmp_path / "serve.merke"
+        klasse.modeller = ["gemma4:e4b"]
+        vert = tmp_path / "serve.vert"
+        rot = tmp_path / "rot"
+        rot.mkdir()
+        foer = f"OSE_KI_TJENESTE=lokal\r\nOSE_KI_OLLAMA_URL={url}\r\n".encode()
+        (rot / ".env").write_bytes(foer)
+        ut, _, kall = _tilby(tmp_path, None, zip_url, ollama_finnes=True, merke=str(klasse.merke), vert=str(vert))
+        assert _linjene(ut) == ["Starter Ollama i bakgrunnen …", "appen starter"], ut.stdout + ut.stderr
+        assert kall == ["ollama serve"] and zip_klasse.kall == []
+        assert _verten(vert) == f"127.0.0.1:{url.rsplit(':', 1)[1]}"
+        assert (rot / ".env").read_bytes() == foer
+
+    @WINDOWS
+    def test_env_beholder_linjene_og_faar_adressen_en_gang(self, tmp_path, ollama, zipen):
+        """Ville feilet hvis de andre linjene i .env ble borte, kommentaren
+        om adressen ble endret, eller en tom OSE_KI_OLLAMA_URL= ble stående
+        foran den nye."""
+        from dotenv import dotenv_values
+
+        klasse, url = ollama
+        _, zip_url = zipen
+        klasse.modeller = ["gemma4:e4b"]
+        rot = tmp_path / "rot"
+        rot.mkdir()
+        (rot / ".env").write_bytes(
+            b"EODHD_API_KEY=\r\nOSE_KI_TJENESTE=lokal\r\n# OSE_KI_OLLAMA_URL=http://127.0.0.1:11434\r\nOSE_KI_OLLAMA_URL=\r\n"
+        )
+        ut, _, _ = _tilby(tmp_path, url, zip_url)
+        assert _linjene(ut) == ["appen starter"], ut.stdout + ut.stderr
+        assert (rot / ".env").read_text(encoding="utf-8").splitlines() == [
+            "EODHD_API_KEY=",
+            "OSE_KI_TJENESTE=lokal",
+            "# OSE_KI_OLLAMA_URL=http://127.0.0.1:11434",
+            f"OSE_KI_OLLAMA_URL={url}",
+        ]
+        assert dotenv_values(rot / ".env")["OSE_KI_OLLAMA_URL"] == url
+        assert not (rot / ".env").read_bytes().startswith(b"\xef\xbb\xbf")
+
+    @WINDOWS
+    @pytest.mark.parametrize("hvorfor", ["ci", "annen_tjeneste", "nei_fra_foer"])
+    def test_env_roeres_ikke_naar_gemma_ikke_er_aktuelt(self, tmp_path, ollama, zipen, hvorfor):
+        """Ville feilet hvis vinduet skrev adressen i .env i CI, med en annen
+        tjeneste, eller etter et «ikke nå» fra før."""
+        _, url = ollama
+        _, zip_url = zipen
+        rot = tmp_path / "rot"
+        (rot / "data").mkdir(parents=True)
+        if hvorfor == "nei_fra_foer":
+            (rot / "data" / "ki-nei-ekte").write_text("nei", encoding="utf-8")
+        (rot / ".env").write_bytes(b"OSE_KI_TJENESTE=lokal\r\n")
+        valg = {"ci": {"ja": "1"}, "annen_tjeneste": {"tjeneste": "gemini"}, "nei_fra_foer": {}}[hvorfor]
+        ut, _, _ = _tilby(tmp_path, url, zip_url, **valg)
+        assert _linjene(ut) == ["appen starter"], ut.stdout + ut.stderr
+        assert (rot / ".env").read_bytes() == b"OSE_KI_TJENESTE=lokal\r\n"
+
+    def test_installasjonen_sier_den_egne_porten(self):
+        """Regel 19. Ville feilet hvis installasjonen ikke sa at Ollama fra
+        vinduet lytter på sin egen port, og at adressen står i .env."""
+        tekst = installasjonen()
+        assert f"`OSE_KI_OLLAMA_URL={EGEN_URL}`" in tekst
+        assert "kveldsjobben" in tekst.split(f"`OSE_KI_OLLAMA_URL={EGEN_URL}`", 1)[1][:400]
 
 
 class TestDokumentene:
