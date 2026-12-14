@@ -2,7 +2,7 @@
 title: "PRD — OSE Signal"
 status: aktiv
 created: 2026-09-20
-updated: 2026-12-12T13:00
+updated: 2026-12-14T22:20
 ---
 
 # PRD — OSE Signal
@@ -665,17 +665,25 @@ bruker. Da kan ikke hjelpen si én ting mens koden gjør en annen.
   av samme kode, med bindestrek som minus. Signalstyrke, retningen, hver sjekk
   og børsometeret har én rad per merke med en kort forklaring.
 - **Omvisningen.** Omvisningen går gjennom oversikten, en aksjeside,
-  børsometeret, Min liste, «Følg en aksje» og Innstillinger, ett steg om gangen, i en boks som står fast nede til høyre, med «Lukk»,
-  «Tilbake» og «Neste» på samme sted i alle stegene og «Ferdig» på det siste.
+  børsometeret, Min liste, «Følg en aksje» og Innstillinger, ett steg om gangen, i en boks som står fast nede til høyre, med
+  «Tilbake» og «Neste» på samme sted i alle stegene. Knappen som avslutter, har
+  sin egen plass: «Lukk», «Utforsk selv» etter del 1 og «Ferdig» på det siste.
+  Den har to deler: del 1, «Hvilke aksjer skilte seg ut – og hvorfor?», og del
+  2, «Slik bruker du resten av appen», med et steg mellom dem der brukeren
+  velger å utforske selv eller fortsette. Telleren teller hver del for seg.
+  Mens omvisningen er åpen, når et trykk på siden ikke siden, men siden kan
+  rulles, og ingen tekst i den ber brukeren trykke på noe på siden.
   Hvert steg ringer inn det det forklarer. Navn, tall og merker hentes fra
   aksjen og dagen på skjermen, og de faste tallene fra parametrene. Knapper,
   merker, stjerner og brytere i boksen tegnes som i appen, og en fast tekst
   ved et tall fra appen stemmer for hvert utfall.
 - **Knappen øverst.** «Omvisning» står i raden øverst på sidene når «Vis
-  hjelp» er på og appen har aksjer med kurser. Et trykk starter omvisningen
-  med en gang, uten spørsmål.
-- **Første gang.** Første gang oversikten åpnes, starter omvisningen av seg
-  selv. At den har gjort det, huskes i nettleseren.
+  hjelp» er på og appen har aksjer med kurser. Et trykk åpner et valg mellom
+  del 1, del 2 og hele omvisningen.
+- **De første gangene.** De tre første gangene appen åpnes, starter del 1 av
+  omvisningen av seg selv på oversikten, men ikke etter at del 1 er gått
+  gjennom. Det huskes i nettleseren. Gangene telles hver for seg i demoen og
+  i den ekte versjonen.
 - **«Lær noe nytt».** Ikke i v1, men kan komme senere. Planen er en liten boks i
   oversikten med ett tips per dag, fra en fast liste. KI kan skrive utkast, men
   hvert tips kontrolleres og rettes av en av oss før det tas inn. Tipset er
@@ -690,8 +698,8 @@ leses som et råd (NFR-06).
 - Hvert steg i omvisningen peker på noe som finnes på siden.
 - Ingen hjelpetekst har et ord fra rådlista.
 - Et resultat i hjelpen er tegnet med det samme merket som i tabellen.
-- Omvisningen starter av seg selv bare første gang, og knappen øverst står fortsatt.
-- Et trykk på «Omvisning» starter omvisningen uten spørsmål.
+- Omvisningen starter av seg selv høyst tre ganger, og ikke etter at del 1 er gått gjennom, og knappen øverst står fortsatt.
+- Et trykk på «Omvisning» åpner valget mellom del 1, del 2 og hele omvisningen.
 - Med «Vis hjelp» av står ikke knappen, og omvisningen starter ikke av seg selv.
 - Uten aksjer med kurser står ikke knappen, og omvisningen starter ikke av seg selv.
 
@@ -1263,15 +1271,17 @@ intervall som aksjene. En henting koster da antallet aksjer pluss én (NFR-01).
   en vurdering.
 
 *Konsekvenser:*
-- En henting med 15 aksjer bruker 16 kall.
+- En henting med 15 aksjer bruker 16 kall, og 17 den ene gangen lista over Oslo Børs hentes (FR-412).
 - Et feilet indekskall gir 15 vurderinger og ingen indeksrad.
 - En lørdag i svaret lagres ikke.
 
 #### FR-411 — Demoversjonen har oppdiktede tall i en egen base
 
-Appen kan vises fram uten EODHD-nøkkel og uten data fra EODHD. Demoen er
-hovedveien for faglærer og sensor, fordi sensuren ikke skal avhenge av at noen
-oppretter konto hos en ekstern tjeneste (`docs/innlevering.md`). En egen
+Appen kan vises fram uten EODHD-nøkkel og uten data fra EODHD. Den ekte
+versjonen anbefales først, fordi faglærer kan lage egen gratis nøkkel. Demoen
+er et ekstra valg og veien videre hvis noe ikke virker, så sensuren ikke
+avhenger av at noen oppretter konto hos en ekstern tjeneste
+(`docs/innlevering.md`). En egen
 kommando lager demobasen.
 
 - Kommandoen gjør null API-kall, leser ingen nøkkel og virker uten nett.
@@ -1326,6 +1336,12 @@ avvises med en forklaring. En aksje brukeren har valgt selv, merkes «Egen».
   merkes «Utenfor målingen» i grått. Gult betyr 3 av 3 (`designregler.md` §3).
   Grensene i signalet gjelder uendret.
 - Ingen forslag fra KI om hvilke aksjer man bør følge (NFR-06).
+- Lista over aksjene på Oslo Børs hentes av hentingen med 1 kall når den
+  mangler i basen, bare med kall som er igjen av dagens og aldri fra
+  bonuskvoten (NFR-01). Svaret lagres urørt under `data/` og legges aldri i
+  repoet. Til lista er hentet, sier «Følg en aksje» og steg 3 «Lista over
+  aksjene på Oslo Børs er ikke hentet ennå. Den hentes ved neste henting og
+  bruker 1 kall.»
 
 **Ferdige lister:** de 15 i §3, «De 15 mest omsatte» på hele børsen, og én liste
 per bransje med de opptil 18 med høyest målt omsetning. «De 15 mest omsatte» står
@@ -1341,6 +1357,7 @@ som ferdig liste.
 - En aksje med 20 MNOK er merket «Utenfor målingen» overalt der den vises.
 - Ingen ferdig liste har mer enn 18.
 - «De 15 mest omsatte» har bare målte aksjer, de med høyest målt omsetning først.
+- En henting med tom liste over Oslo Børs bruker 1 kall til, og aldri fra bonuskvoten.
 
 #### FR-413 — Måling av omsetning
 
@@ -1400,7 +1417,9 @@ MNOK, 10–32 MNOK og under 10 MNOK, og Ikke målt ennå, og sorteringen «Mest
 omsatt først», «A–Å» eller «Bransje». Nivåene er bare visning og endrer ikke
 sjekkene eller merket «Utenfor målingen» (FR-412). Den sorterer aldri etter kursen eller
 signalet (NFR-06). Hver rad har den målte omsetningen med datoen, eller «ikke
-målt ennå».
+målt ennå». Med et søk står aksjene der tickeren eller navnet begynner med det
+som er skrevet, først, og treff inne i navnet etter. Over søket står «Aksjer
+appen alt følger, står ikke i lista.»
 
 Et klikk på «Følg» viser aksjen med bransjen, omsetningen og hvor mange kall
 neste henting bruker. Bransjen er fast og velges ikke av brukeren, og en aksje
@@ -1418,6 +1437,7 @@ henting, med «Fjern» eller «Angre».
 *Konsekvenser:*
 - En aksje appen følger, eller som venter, står ikke på siden.
 - Lista på siden er aldri ordnet etter kursen eller signalet.
+- Søket «b» gir aksjene som begynner med b, foran dem som har b inne i navnet.
 - En aksje på 10 MNOK står i 10–32 MNOK og er merket «Utenfor målingen».
 - Nivået regnes av det uavrundede tallet, så en aksje som vises som «ca. 10,0 MNOK», kan stå i under 10 MNOK.
 - Etter «Følg aksjen» har aksjen stjernen og står i Min liste før hentingen.
@@ -1491,11 +1511,20 @@ Med KI på sier siden hvorfor en tekst mangler:
   dagen (AD-7).
 - Har en tidligere dag ingen tekster i loggen, sier den at KI var av, eller at
   modellen ikke svarte da hentingen gikk.
-- Svarte ikke modellen da hentingen gikk, sier den det.
+- Har dagen en rad uten tekst, sier den at KI-teksten ikke kunne lages for
+  denne dagen, fordi språkmodellen ikke ga noen tekst. Det gjelder også når
+  modellen ikke svarte. Viser grunnen i raden at en KI-tjeneste avviste
+  nøkkelen eller at kvoten der er brukt opp, sier den det. Nøkkelen skrives
+  aldri ut.
 - Har andre aksjer tekster for dagen, sier den at teksten for denne ikke ble
   laget.
-- Ellers sier den om teksten ikke besto kontrollen, eller ikke stemmer med
-  vurderingen.
+- Ellers sier den om kontrollen stoppet teksten, om vakten stoppet den, eller
+  om den ikke stemmer med vurderingen.
+- En dag med en rad får aldri en ny tekst (FR-604), så siden sier «for denne
+  dagen», og at neste børsdag får KI-tekst som vanlig. «Børsdagen kort fortalt»
+  sier de samme grunnene, og at det modellen fikk, ikke er det samme som siden
+  viser, når grunnlaget ikke stemmer (FR-607). Grunnen fra raden og tall står
+  ikke på siden.
 
 *Konsekvenser:*
 - Med KI av står bryteren «Vis KI-tekst» og linja om hva signalet bygger på
@@ -1512,6 +1541,13 @@ Med KI på sier siden hvorfor en tekst mangler:
   inneværende børsdag.
 - Hentingen skriver merket når modellen har gitt tekst, og sletter det når
   modellen eller nøkkelen ikke virker.
+- En rad uten tekst gir «KI-teksten kunne ikke lages for denne dagen:
+  språkmodellen ga ingen tekst. Neste børsdag får KI-tekst som vanlig.», også
+  når modellen ikke svarte. En KI-tjeneste som svarte 401 eller 403, gir
+  «KI-teksten kunne ikke lages for denne dagen: KI-tjenesten avviste nøkkelen.
+  Sjekk nøkkelen i .env.», og 429 gir «KI-teksten kunne ikke lages for denne
+  dagen: kvoten hos KI-tjenesten er brukt opp.»
+- Ingen tekst lover at teksten for en dag med en rad prøves igjen.
 
 #### FR-602 — Visningen når KI-laget er av
 
@@ -1585,7 +1621,7 @@ fra modellen:
    prompten, eksempeltekstene og kontrollen bruker.
 
 En tekst som ikke består, vises ikke, men logges med grunnen (FR-604). Siden
-sier da at dagen er uten KI-tekst (FR-601).
+sier da at kontrollen stoppet teksten for denne dagen (FR-601).
 
 **Det kontrollen ikke fanger.** For teksten om én aksje kan ingen setning
 utenfor formene bestå, så et råd, en spådom eller et oppdiktet tall i en egen
@@ -1660,6 +1696,8 @@ ikke i v1. Del 2 av relevanseksperimentet kjøres ikke, fordi nyhetene ikke kan
 brukes i en app som kan bli tilgjengelig for andre. Hvordan skalaen ville blitt
 brukt på meldinger, står i FR-606A i vedlegg A.
 
+Plan A, senere, ikke bygget i v1; står her, ikke i vedlegg A (gruppens svar 14.12).
+
 *Konsekvenser:*
 - Ingen side i v1 viser en relevansverdi.
 
@@ -1679,7 +1717,7 @@ Under tabellen i oversikten står noen setninger om hele børsdagen,
 Grunnlaget har ingen prosenter. Teksten lages én gang i hentingen, med ett
 kall til modellen per børsdag (NFR-02). Den logges som i FR-604 og FR-605, og den
 er merket med modellen. Kontrollen i FR-603 gjelder. Teksten vises bare når
-grunnlaget stemmer med det siden viser. Den gir ikke råd og spår ikke (NFR-06).
+grunnlaget stemmer med det siden viser, og ellers sier siden grunnen (FR-601). Den gir ikke råd og spår ikke (NFR-06).
 
 Når hver setning er en av de faste formene, deler appen teksten i «Børsen»,
 «Skilte seg ut» og «Bransjene», med små overskrifter, og aksjene som skilte seg
@@ -2043,8 +2081,10 @@ lukkede, står ordrett i endringsloggen.
 | 13 | **Datoer for demonstrasjon og prosjektinnlevering.** Prosjektinnleveringen er tirsdag 15. desember 2026 (faglærer, muntlig). Klokkeslettet og datoen for demonstrasjonen er ikke oppgitt ennå (`docs/innlevering.md`). SM-1, SM-5, SM-6, SM-8 og SM-9 er bundet til dem. Faglærers beskjed 09.12 (`docs/innlevering.md`): det lages en tag av hvert repo 15.12, og gruppen trenger ikke gjøre noe; refleksjonsrapporten leveres som markdown (.md) på WISEflow 15.12. Beskjeden nevner ingen demonstrasjon og oppgir ikke noe klokkeslett | Gruppen | Lukket 10.12 med faglærers beskjed 09.12 |
 | 21 | **Hva er emnesidens tredje del?** Emnesiden sier «tre deler», men lister to (`docs/innlevering.md`, «Eksamen»). Faglærers beskjed 09.12 lister under «Karakterprosenter» «Kodebase: 70% av karakteren», «Refleksjonsrapport: 30% av karakteren» og «Gruppeinnlevering», uten prosent | Gruppen | Lukket 10.12 med faglærers beskjed 09.12 |
 | 22 | **Kodegjennomgang.** Én samlet kodegjennomgang av v1-koden med BMAD. Gjennomgangene per PR står i `docs/kvalitetssikring.md` §5 | Gruppen | Lukket: gjennomgangen ble gjort 24.11, i [`kodegjennomgang-v1.md`](../../../implementation-artifacts/kodegjennomgang-v1.md) |
-| 27 | **En misvisende KI-tekst med riktige tall** (FR-603). Kontrollen fanger feil tall, retning og styrke, ord fra rådlista og gjetningslista, og ord om målingen som strider mot fortegnet, og for teksten om én aksje hver setning utenfor formene, men ikke en misvisende tekst der hver setning er en form med riktige tall. Hvordan det kunne oppdages og skrives som en testbar konsekvens, er refleksjonsspørsmål 2 i tilbakemeldingen 12.11 | Gruppen | Til refleksjonsrapporten |
-| 28 | **Terskelen «under 5 minutter» i SM-1.** Brukertesten 10.11 brukte over 5 minutter, så SM-1 er ikke nådd (`docs/brukertest.md`). Om terskelen står, eller appen endres, avgjøres etter brukertest 2. Brukertest 2 ble tatt 05.12: forklaringen kom etter 8 minutter, så SM-1 er ikke nådd (`docs/brukertest.md`). Gruppen avgjorde 06.12 kl. 22:36 at terskelen står på 5 minutter (`docs/ai-prompts/2026-12-06.md`). | Gruppen | Lukket 10.12 |
+| 27 | **En misvisende KI-tekst med riktige tall** (FR-603). Kontrollen fanger feil tall, retning og styrke, ord fra rådlista og gjetningslista, og ord om målingen som strider mot fortegnet, og for teksten om én aksje hver setning utenfor formene, men ikke en misvisende tekst der hver setning er en form med riktige tall. Hvordan det kunne oppdages og skrives som en testbar konsekvens, er refleksjonsspørsmål 2 i tilbakemeldingen 12.11. Gruppen besvarte begge refleksjonsspørsmålene 14.12 | Gruppen | Lukket 14.12 |
+| 28 | **Terskelen «under 5 minutter» i SM-1.** Brukertesten 10.11 brukte over 5 minutter, så SM-1 er ikke nådd (`docs/brukertest.md`). Om terskelen står, eller appen endres, avgjøres etter brukertest 2. Brukertest 2 ble tatt 05.12: forklaringen kom etter 8 minutter, så SM-1 er ikke nådd (`docs/brukertest.md`). Gruppen avgjorde 06.12 kl. 22:36 at terskelen står på 5 minutter (`docs/ai-prompts/2026-12-06.md`). Brukertest 3 ble tatt 13.12 i demoen: forklaringen kom under 5 minutter, «så vidt», så SM-1 er nådd (`docs/brukertest.md`). | Gruppen | Lukket 10.12; SM-1 nådd 13.12 |
+
+Punkt 27: gruppens svar på refleksjonsspørsmål 2 står ordrett i [tilbakemelding-prd-svar.md](tilbakemelding-prd-svar.md), under raden «§7 Refleksjonsspørsmål». FR-603 er ikke endret, og testen for «Blandet» i svaret er et forslag, ikke en story.
 
 ### Utenfor v1
 

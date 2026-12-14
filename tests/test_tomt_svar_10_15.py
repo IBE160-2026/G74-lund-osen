@@ -110,14 +110,15 @@ class HentEtterManus:
 
 class OllamaEtterManus(FalskOllama):
     """Falsk Ollama: utfallet for kallet til /api/generate med det nummeret
-    (status og svar, eller en feil), ellers en tekst."""
+    (status og svar, eller en feil), ellers en tekst. Story 8.51: lastingen
+    foer foerste tekst, uten prompt, telles ikke, fordi den ikke er en tekst."""
 
     def __init__(self, utfall):
         super().__init__(tekst=GOD_TEKST)
         self.utfall, self.generate = dict(utfall), 0
 
     def __call__(self, metode, url, json, tidsfrist):
-        if url.endswith("/api/generate"):
+        if url.endswith("/api/generate") and "prompt" in (json or {}):
             nr = self.generate
             self.generate += 1
             if nr in self.utfall:
@@ -609,7 +610,13 @@ class TestVisningen:
 
 # Spoersmaal 5 i spesifikasjonen, gruppens svar 30.11 kl. 20:34-20:40: modellen
 # svarte, men uten tekst, saa setningen sier at den ikke ga noen tekst.
-SETNINGEN = "Ingen KI-tekst for denne dagen: modellen ga ingen tekst da hentingen gikk."
+# Story 8.49 (gruppens svar 14.12 kl. 01:50, steg 1, og kl. 02:05, steg 2):
+# setningen sier at teksten ikke ble laget for denne dagen, og at neste
+# børsdag får tekst. Gruppens svar kl. 02:25: den gjelder ogsaa en grunn der
+# modellen ikke svarte; «svarte ikke» er slaatt sammen med den.
+SETNINGEN = (
+    "KI-teksten kunne ikke lages for denne dagen: språkmodellen ga ingen tekst. Neste børsdag får KI-tekst som vanlig."
+)
 
 
 @pytest.fixture
@@ -649,10 +656,10 @@ class TestSetningenPaaSiden:
         [
             TOM,
             "modellen feilet: Anthropic avslo",
-            "modellen feilet: ikke kalt, fordi den feilet for DNB i samme kjøring",
-            "modellen feilet: tidsavbrudd etter 180 s",
+            # Story 8.49: ikke kalt etter tre tomme svar på rad.
+            "modellen feilet: ikke kalt, fordi den feilet for DNB, MOWI og NHY i samme kjøring",
         ],
-        ids=["tomt svar", "avslag", "ikke kalt", "tidsavbrudd"],
+        ids=["tomt svar", "avslag", "ikke kalt etter tre tomme"],
     )
     def test_aksjesiden_sier_at_modellen_ikke_ga_noen_tekst(self, klient, aksje, grunn):
         """Ville feilet hvis aksjesiden sa «modellen svarte ikke» for en rad
@@ -661,6 +668,24 @@ class TestSetningenPaaSiden:
         html = side(klient)
         assert SETNINGEN in html
         assert "modellen svarte ikke" not in html
+        assert grunn not in html
+
+    @pytest.mark.parametrize(
+        "grunn",
+        [
+            "modellen feilet: ikke kalt, fordi den feilet for DNB i samme kjøring",
+            "modellen feilet: tidsavbrudd etter 180 s",
+        ],
+        ids=["ikke kalt", "tidsavbrudd"],
+    )
+    def test_aksjesiden_sier_det_samme_naar_modellen_ikke_svarte(self, klient, aksje, grunn):
+        """Story 8.49 (gruppens svar 14.12 kl. 02:25, steg 1): ville feilet
+        hvis aksjesiden sa noe annet enn den ene setningen når modellen ikke
+        svarte, for eksempel «svarte ikke», eller viste grunnen fra raden."""
+        skriv_kirad(kirad(aksje, tekst=None, besto=False, grunn=grunn))
+        html = side(klient)
+        assert SETNINGEN in html
+        assert "språkmodellen svarte ikke" not in html
         assert grunn not in html
 
 

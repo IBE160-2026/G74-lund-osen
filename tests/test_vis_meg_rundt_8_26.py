@@ -787,20 +787,29 @@ class TestLenkene:
 
 
 def _stegene(side: str) -> list[str]:
-    delen = side.split('id="din-egen-liste"', 1)[1].split("</ol>", 1)[0]
+    delen = side.split('id="din-egen-liste"', 1)[1].split('<div class="flere-topp">', 1)[0].split("</ol>", 1)[0]
     return re.findall(r'<li class="kort-steg">(.*?)</li>\s*(?=<li class="kort-steg">|$)', delen, re.S)
+
+
+def _ved_knappen(side: str) -> str:
+    """Gruppens svar 14.12 kl. 15:10: det som sto i steg 3 (kallene bak «?»,
+    de ferdige listene og «+ Følg en aksje»), står under «Følg flere aksjer»."""
+    delen = side.split('id="din-egen-liste"', 1)[1]
+    return delen.split('<div class="flere-handling">', 1)[1].split('<div class="bransjekort">', 1)[0]
 
 
 class TestDinEgenListeSomTavla:
     @pytest.mark.parametrize("versjon", ["klient", "ekte"])
     def test_tre_kort_med_tittelen_ved_tallet_og_en_handling(self, versjon, request):
         """Svaret kl. 20:28: ville feilet hvis et kort ikke hadde tallet og
-        tittelen i samme topp, eller ikke hadde handlingen nederst."""
+        tittelen i samme topp, eller ikke hadde handlingen nederst. Gruppens
+        svar 14.12 kl. 15:10: demoen har stegkort 1 og 2, den ekte versjonen
+        ingen."""
         k = request.getfixturevalue(versjon)
         if versjon == "ekte":
             k.post("/min-liste/merk", data={"symbol": "EQNR", "til": "merk", "tilbake": "/"})
         kortene = _stegene(_side(k, "/min-liste"))
-        assert len(kortene) == 3
+        assert len(kortene) == (2 if versjon == "klient" else 0)
         for nummer, kort in enumerate(kortene, 1):
             assert re.search(
                 rf'<div class="steg-topp"><span class="stegnummer" aria-hidden="true">{nummer}</span><h3>', kort
@@ -818,17 +827,15 @@ class TestDinEgenListeSomTavla:
         assert '<span class="hake" aria-hidden="true">✓</span> Demoen trenger ingen nøkkel.</span>' in kortene[1]
 
     def test_den_ekte_versjonen_lenker_til_registreringen(self, ekte):
-        """Ville feilet hvis den ekte versjonen ikke åpnet registreringen hos
-        EODHD i en ny fane, med samme adresse som startskriptet, eller hadde
-        siden fra demoen."""
+        """Ville feilet hvis startskriptene åpnet noe annet enn dashbordet hos
+        EODHD (8.47), eller den ekte versjonen hadde siden fra demoen. Gruppens
+        svar 14.12 kl. 15:10: den ekte versjonen har ikke stegkort 1, så lenken
+        på siden er borte; den som bruker den ekte versjonen, har alt en nøkkel."""
         ekte.post("/min-liste/merk", data={"symbol": "EQNR", "til": "merk", "tilbake": "/"})
-        kortene = _stegene(_side(ekte, "/min-liste"))
-        assert (
-            f'<a class="knapp" href="{app_modul.EODHD_REGISTRERING}" target="_blank" rel="noreferrer">Åpne eodhd.com'
-            '<span class="pil" aria-hidden="true"> ↗</span><span class="skjult"> (åpnes i en ny fane)</span></a>'
-        ) in kortene[0]
+        assert _stegene(_side(ekte, "/min-liste")) == []
         for skript in ("start/start.ps1", "start/start.sh"):
-            assert app_modul.EODHD_REGISTRERING in (ROT / skript).read_text(encoding="utf-8"), skript
+            tekst = (ROT / skript).read_text(encoding="utf-8")
+            assert "https://eodhd.com/cp/dashboard" in tekst and app_modul.EODHD_REGISTRERING not in tekst, skript
         assert ekte.get("/eodhd-demo").status_code == 404
 
     def test_kallene_og_noekkelen_bak_spoersmaalstegnet(self, klient):
@@ -836,14 +843,15 @@ class TestDinEgenListeSomTavla:
         «Slik bytter du nøkkel» sto i kortene i stedet for bak «?»."""
         side = _side(klient, "/min-liste")
         kortene = _stegene(side)
+        ved = _ved_knappen(side)
         assert 'popovertarget="hjelp-noekkel"' in kortene[1] and "Slik bytter du nøkkel" not in kortene[1]
-        assert 'popovertarget="hjelp-kallene"' in kortene[2] and "kall: margin" not in kortene[2]
+        assert 'popovertarget="hjelp-kallene"' in ved and "kall: margin" not in ved
         vindu = side.split('id="hjelp-kallene"', 1)[1].split('<p class="lukkes">', 1)[0]
         assert (
             re.search(r"<li>\d+ kall: margin</li>", vindu)
             and "mest omsatte aksjene på børsen eller i bransjen" in vindu
         )  # 8.28
-        assert 'id="ferdige-lister"' in kortene[2] and 'class="knapp ferdigknapp"' in kortene[2]
+        assert 'id="ferdige-lister"' in ved and 'class="knapp ferdigknapp"' in ved
 
     def test_siden_i_demoen(self, klient):
         """Ville feilet hvis siden i demoen manglet lenken tilbake, tegningen,
@@ -875,16 +883,18 @@ class TestEtterGjennomgangenAvTillegg12:
         kortene = _stegene(side)
         assert "popovertarget" not in "".join(kortene)
         assert "Slik bytter du nøkkel:</strong> Slett det som står etter EODHD_API_KEY=" in kortene[1]
-        assert re.search(r"<li>\d+ kall: margin</li>", kortene[2])
+        # Gruppens svar 14.12 kl. 15:10: kallene står under «Følg flere aksjer».
+        assert re.search(r"<li>\d+ kall: margin</li>", side.split('id="folg-flere"', 1)[1])
         assert "bak «?»" not in side.split('id="din-egen-liste"', 1)[1]
 
     def test_dagens_tall_er_lista(self, klient):
-        """BH3, ECH2: ville feilet hvis steg 3 sa «dagens 15» fast, i stedet
-        for antallet appen følger."""
+        """BH3, ECH2: ville feilet hvis delen sa «dagens 15» fast. Gruppens svar
+        14.12 kl. 15:10: setningen fra steg 3 er erstattet av «Følg en aksje
+        til, bytt ut en, eller start fra en ferdig liste.», og antallet appen
+        følger, står i linja over plassene (8.34: lista nå)."""
         mal = (ROT / "src" / "templates" / "_egne.html").read_text(encoding="utf-8")
-        # Story 8.28: setningen nevner «De 15 mest omsatte» først, og bransjene ellers.
-        # Story 8.34: lista nå, ikke lista etter neste henting.
-        assert "Start med dagens {{ egne.antall_naa }}{% if egne.mest_omsatte %}" in mal
+        assert "Start med dagens" not in mal and "dagens 15" not in mal
+        assert "Følg en aksje til, bytt ut en, eller start fra en ferdig liste." in mal
 
 
 # Tillegg 17 (gruppens svar 11.11 kl. 22:04): brikkene i «Følg en aksje»,
@@ -1304,14 +1314,15 @@ class TestUtenRamme:
 
 class TestFerdigeListerBareISteg3:
     def test_bare_i_steg_3_med_ankeret(self, klient):
-        """Ville feilet hvis «Start fra en ferdig liste» sto under «Følg flere
-        aksjer», eller ankeret #ferdige-lister ikke var i steg 3."""
+        """Gruppens svar 14.12 kl. 15:10 (før: bare i steg 3, tillegg 13): ville
+        feilet hvis de ferdige listene og ankeret #ferdige-lister ikke sto ett
+        sted, ved «+ Følg en aksje» under «Følg flere aksjer», eller sto i et
+        bransjekort."""
         side = _side(klient, "/min-liste")
         assert side.count('id="ferdige-lister"') == 1
-        steg3 = side.split("Velg aksjene dine</h3>", 1)[1].split("</li>\n  </ol>", 1)[0]
-        assert 'id="ferdige-lister"' in steg3
-        flere = side.split('id="folg-flere"', 1)[1]
-        assert "ferdig-liste?bransje=" not in flere.split("</section>", 1)[0]
+        assert 'id="ferdige-lister"' in _ved_knappen(side)
+        bransjekortene = side.split('<div class="bransjekort">', 1)[1]
+        assert "ferdig-liste?bransje=" not in bransjekortene.split("</section>", 1)[0]
         assert "<h4>Start fra en ferdig liste</h4>" not in side
 
     def test_avbryt_gaar_til_ankeret(self, klient):
@@ -1369,7 +1380,11 @@ class TestFoelgFlereAksjer:
         strek = flere.split('<span class="plassstrek" aria-hidden="true">', 1)[1].split("</span></span>", 1)[0]
         assert strek.count('class="brukt"') == int(m.group(1))
         assert strek.count('class="ledig"') == int(m.group(2))
-        assert "Følg en aksje til, eller bytt ut en. Endringen skjer ved neste henting." in flere
+        # Gruppens svar 14.12 kl. 15:10: setningen nevner de ferdige listene.
+        assert (
+            "Følg en aksje til, bytt ut en, eller start fra en ferdig liste. Endringen skjer ved neste henting."
+            in flere
+        )
         assert '<a class="knapp hoved" href="/folg">+ Følg en aksje</a>' in flere
 
     def test_toppen_naar_lista_er_full(self, klient):
@@ -1471,9 +1486,10 @@ class TestGjennomgangenAvTilleggene:
 
     def test_ferdige_lister_ikke_i_noe_kort(self, klient):
         """VG12: ville feilet hvis en ferdig liste sto i et av kortene under
-        «Følg flere aksjer», ikke bare det første."""
+        «Følg flere aksjer», ikke bare det første. Gruppens svar 14.12 kl.
+        15:10: de ferdige listene står ved knappen, over bransjekortene."""
         side = _side(klient, "/min-liste")
-        assert "ferdig-liste?bransje=" not in _flere(side)
+        assert "ferdig-liste?bransje=" not in _flere(side).split('<div class="bransjekort">', 1)[1]
 
     def test_min_liste_med_vis_dagen_som_foer(self, klient):
         """VG12 (spørsmål 13): ville feilet hvis overskriften i Min liste med
@@ -1580,12 +1596,15 @@ class TestUtenKurserEtterSvaret:
         assert "slutter appen å følge en aksje du har valgt selv" in hjelpen
 
 
-def _til_faglaerer() -> list[str]:
-    """Linjene under «Til faglærer:» i README-en, til bildet av toppen. Story
-    9.34: fire avsnitt med tomme linjer mellom, og så lista."""
+def _kom_i_gang() -> list[str]:
+    """Linjene i «Kom i gang» i README-en, uten de tomme. Story 9.35 (gruppens
+    svar 14.12 kl. 00:21 og samlet1 kl. 01:23): «Til faglærer» er tatt ut, og
+    «Kom i gang» er inngangen for faglærer. Het _til_faglaerer og leste
+    linjene under «Til faglærer:» til 9.35."""
     tekst = (ROT / "README.md").read_text(encoding="utf-8")
-    blokka = tekst.split("Til faglærer:\n", 1)[1].split("\n\n![", 1)[0].strip("\n")
-    return [linje for linje in blokka.splitlines() if linje]
+    assert "Til faglærer:" not in tekst
+    delen = tekst.split("\n## Kom i gang: nedlasting og installasjon\n", 1)[1].split("\n## ", 1)[0]
+    return [linje for linje in delen.splitlines() if linje]
 
 
 class TestTilFaglaererEtterSvaret:
@@ -1599,11 +1618,22 @@ class TestTilFaglaererEtterSvaret:
         står ute, fordi omvisningen viser det samme første gang (svaret kl.
         21:08). Ville feilet hvis underpunktet sto igjen, eller avsnittet
         «Demoen» ikke sa at omvisningen åpner seg selv og hvor den finnes."""
-        linjene = _til_faglaerer()
+        # Story 9.35 (gruppens svar 14.12 kl. 00:21): omvisningen starter i steg 6, og
+        # at «Omvisning» øverst starter den igjen, står i hjelpen. Svarene 14.12 kl.
+        # 14:05–15:10 (`bcc2f20f`) og 14:40 (`2b20ac28`): stegene er skrevet om, og
+        # omvisningen starter i steg 5 for den ekte versjonen og i steg 4 for demoen, ordrett.
+        linjene = _kom_i_gang()
         assert not [linje for linje in linjene if "Hovedflyten" in linje], linjene
-        assert linjene[0].startswith("**Demoen:** "), linjene[0]
-        assert "Første gang åpner omvisningen seg selv" in linjene[0]
-        assert "du finner den igjen under «Omvisning» øverst" in linjene[0]
+        assert (
+            "Når installasjonen er ferdig, åpnes OSE Signal automatisk i nettleseren, og omvisningen starter. "
+            "Åpnes den ikke, står en lenke i installasjonsvinduet: «Trykk her for å åpne OSE Signal»."
+        ) in linjene
+        assert (
+            "**4.** OSE Signal åpnes i nettleseren, og omvisningen starter. Lukk vinduet for å stoppe demoen."
+            in linjene
+        )
+        hjelpen = (ROT / "docs" / "hjelp.md").read_text(encoding="utf-8")
+        assert "### Hva er «Omvisning»?" in hjelpen
 
     def test_ordene_finnes_i_appen(self):
         """Ville feilet hvis en overskrift eller knapp linja nevner, het noe
@@ -1632,8 +1662,20 @@ class TestTilFaglaererEtterSvaret:
         under «Prosessen og KI-bruken», og målet og prøven 10.11 står i
         docs/brukertest.md. Ville feilet uten lenken, eller hvis målet ikke
         sto i PRD-en og tiden ikke i brukertesten."""
-        prosessen = [linje for linje in _til_faglaerer() if linje.startswith("- Prosessen og KI-bruken: ")]
-        assert len(prosessen) == 1 and "[brukertestene](docs/brukertest.md)" in prosessen[0], prosessen
+        # Story 9.35: lenken står i «Dokumentene» og i avsnittet under «Status». Svaret
+        # 14.12 kl. 13:30 (`dae0d75b`): brukertestene står med datoene i «Arbeidsprosess og
+        # kvalitet», ikke som eget punkt, og «Status» lenker til docs/brukertest.md, ordrett.
+        readme = (ROT / "README.md").read_text(encoding="utf-8")
+        assert "Til faglærer:" not in readme
+        dokumentene = readme.split("\n## Dokumentene\n", 1)[1].split("\n## ", 1)[0]
+        brukertesten = (
+            "[brukertestene](docs/brukertest.md) (10.11, 05.12 og 13.12), [testen av installasjonen]"
+            "(docs/brukertest.md#brukertesten-av-installasjonen-1312) og [README-prøvene]"
+            "(docs/brukertest.md#readme-prøvene)"
+        )
+        assert dokumentene.count(brukertesten) == 1, dokumentene
+        status = readme.split("\n## Status\n", 1)[1].split("\n## ", 1)[0]
+        assert "og brukertestene står i [docs/brukertest.md](docs/brukertest.md)." in status
         assert (ROT / "docs" / "brukertest.md").exists()
         # Målet står i PRD-en, og at testen tok over 5 minutter i brukertesten.
         prd = (
@@ -1666,11 +1708,12 @@ class TestReadmenSierAtV1ErFerdig:
         # 12.11 kl. 16:23 er erstattet bare for hvor det står. Ville feilet hvis raden manglet
         # eller sa noe annet.
         assert "tas endringer i lista i bruk" not in status
+        # Story 9.35 (`bcc2f20f`): den ekte versjonen i første kolonne.
         assert _tabellraden("Endringer i lista") == [
             "Endringer i lista",
-            "Tas ikke i bruk, fordi demoen ikke henter",
             # Story 8.38 (AK20): som den gule boksen.
             "Venter på hentingen etter kl. 22",
+            "Tas ikke i bruk, fordi demoen ikke henter",
         ]
         index = (ROT / "src" / "templates" / "index.html").read_text(encoding="utf-8")
         # Story 8.38 (AK20): «(Demoen henter ikke.)» til slutt i den gule boksen.
@@ -1685,12 +1728,19 @@ class TestReadmenSierAtV1ErFerdig:
 
 
 def _tabellraden(navn: str) -> list[str]:
-    """Cellene i raden navn i tabellen «Demoen og den ekte versjonen»."""
+    """Cellene i raden navn i tabellen «Demoen og den ekte versjonen». Story 9.35
+    (svarene 14.12 kl. 14:05–15:10, `bcc2f20f`): tabellen heter «Forskjellen på den
+    ekte versjonen og demoen», og cellene er navnet, den ekte versjonen og demoen."""
     tekst = (ROT / "README.md").read_text(encoding="utf-8")
     # Story 9.31 (gruppens svar 03.12 kl. 21:57 og 21:59): tabellen står bak en knapp, etter «Til faglærer».
     # Story 9.32 (gruppens svar 04.12 kl. 18:42–18:48): tre rader står synlige, og resten bak knappen
     # «Vis alle forskjellene», som slutter delen her.
-    tabellen = tekst.split("**Demoen og den ekte versjonen:**", 1)[1].split("\n\n</details>\n", 1)[0]
+    # Story 9.35 (gruppens svar 14.12 kl. 00:15): én tabell uten knappen, rett før «Kom i gang».
+    overskriften = "\n### Forskjellen på den ekte versjonen og demoen\n\n"
+    assert tekst.count(overskriften) == 1
+    tabellen = tekst.split(overskriften, 1)[1].split("\n\n", 1)[0]
+    assert tabellen.startswith("| | Den ekte versjonen | Demoen |\n|---|---|---|\n"), tabellen[:80]
+    assert "<details>" not in tabellen
     rader = [r for r in tabellen.splitlines() if r.startswith(f"| {navn} |")]
     assert len(rader) == 1, navn
     return [c.strip() for c in rader[0].strip("|").split("|")]
@@ -1707,18 +1757,23 @@ class TestTabellenOmForskjellene:
         .env.example ikke lenger hadde KI på (lokal), startskriptet ikke tilbød
         Gemma og egen nøkkel, eller aksjesiden ikke hadde lenken uten modell.
         Rettet i story 3.7 (tillegg 1 og 5): .env.example har lokal, ikke av."""
-        _, demoen, ekte = _tabellraden("KI-tekst")
+        _, ekte, demoen = _tabellraden("KI-tekst")
         # Story 9.19 (gruppens svar 17.11 kl. 18:26): pila for mobil, som nevnte
         # «Børsdagen kort fortalt», er tatt ut, så raden nevner den. Demoen har
         # teksten om dagen (test_ki_dagen.py::TestDemoen).
         assert demoen == "Ferdige tekster for siste dag, også «Børsdagen kort fortalt», laget én gang med Gemma"
-        assert ekte == (
-            "På: Gemma på maskinen, som vinduet i Windows tilbyr å hente første gang, eller en egen nøkkel "
-            "til en KI-tjeneste. Uten modell lages ingen tekst, og siden sier hvordan den slås på"
-        )
+        # Story 9.35 (00:15): «henter» hvis 8.47 er flettet, ellers som før. Svarene 14.12
+        # kl. 14:05–15:10 (`bcc2f20f`) og 18:35: gruppens tekst, med 8.47 avgjort som flettet.
+        # 8.49 er ikke avgjort: med 8.49 sier raden at siden sier hvorfor uten modell.
+        assert ekte in tuple(
+            "Gemma på maskinen, installert automatisk første gang på Windows, eller en egen nøkkel "
+            f"til en KI-tjeneste.{uten_modell}"
+            for uten_modell in (" Uten modell sier siden hvorfor", "")
+        ), ekte
         assert "OSE_KI_TJENESTE=lokal" in (ROT / ".env.example").read_text(encoding="utf-8")
         tilbudet = (ROT / "start" / "ki-modell.ps1").read_text(encoding="utf-8")
-        assert "function Ki-HentGemma" in tilbudet and "function Ki-EgenNoekkel" in tilbudet
+        # Story 8.47: vinduet henter Gemma uten å spørre, og egen nøkkel settes i .env.
+        assert "function Ki-HentGemma" in tilbudet and "function Ki-EgenNoekkel" not in tilbudet
         assert "Slik slår du den på" in (ROT / "src" / "templates" / "aksje.html").read_text(encoding="utf-8")
         assert "laget én gang med Gemma" in (ROT / "src" / "demo.py").read_text(encoding="utf-8")
         installasjonen = (ROT / "docs" / "installasjon.md").read_text(encoding="utf-8")
@@ -1726,23 +1781,26 @@ class TestTabellenOmForskjellene:
 
     def test_dagen(self):
         """Ville feilet hvis demoens siste dag ikke var fredag 09.10.2026."""
-        _, demoen, ekte = _tabellraden("Dagen")
+        _, ekte, demoen = _tabellraden("Dagen")
         assert demoen == "Fast: fredag 09.10.2026"
         assert demo.SLUTTDATO == datetime(2026, 10, 9).date() and demo.SLUTTDATO.weekday() == 4
         assert ekte == "Den siste børsdagen som er hentet"
 
     def test_endringer_i_lista(self):
         """Ville feilet hvis raden sa at demoen tar endringer i bruk."""
-        _, demoen, ekte = _tabellraden("Endringer i lista")
+        _, ekte, demoen = _tabellraden("Endringer i lista")
         assert demoen == "Tas ikke i bruk, fordi demoen ikke henter"
         assert ekte == "Venter på hentingen etter kl. 22"
 
     def test_notatene(self):
         """Ville feilet hvis startskriptene ikke lenger lagde demobasen på
         nytt ved hver start, så raden om notatene ikke stemte."""
-        _, demoen, ekte = _tabellraden("Notatene")
-        assert demoen == "Bare til demoen startes på nytt, fordi demobasen lages på nytt ved hver start"
-        assert ekte == "Lagres i basen på maskinen"
+        _, ekte, demoen = _tabellraden("Notatene")
+        # Story 9.35 (00:15): notatkortene fra 8.37b. Mockupen 02:00 (`ec26817d`): «Notatkort» i
+        # begge, og «ett per aksje» i den ekte versjonen. Grunnen, at demobasen lages på nytt ved
+        # hver start, prøves fortsatt mot startskriptene under.
+        assert demoen == "Notatkort, bare til demoen startes på nytt"
+        assert ekte == "Notatkort, ett per aksje, lagret i basen på maskinen"
         assert "uv run python src/demo.py" in (ROT / "start" / "start.ps1").read_text(encoding="utf-8")
         assert "uv run python src/demo.py ||" in (ROT / "start" / "start.sh").read_text(encoding="utf-8")
         assert 'entrypoint: ["python", "src/demo.py"]' in (ROT / "compose.yaml").read_text(encoding="utf-8")
@@ -1754,9 +1812,10 @@ class TestTabellenOmForskjellene:
         """Ville feilet hvis demoen viste linja om neste henting i stripa, den ekte
         versjonen ikke gjorde det, eller omvisningen i demoen ikke sa at den ekte
         versjonen viser den (8.19)."""
-        _, demoen, ekte = _tabellraden("Neste henting")
+        _, ekte, demoen = _tabellraden("Neste henting")
         # Story 8.37c: omvisningen har ikke lenger steget om linja.
-        assert demoen == "Står ikke, fordi demoen ikke henter"
+        # Story 9.35 (mockupen 02:00, `ec26817d`): «Står ikke», uten grunnen.
+        assert demoen == "Står ikke"
         assert ekte == "Bak «Oppdatert» øverst står når nye kurser tidligst kan hentes"
         ramme = (ROT / "src" / "templates" / "_ramme.html").read_text(encoding="utf-8")
         assert "{%- if not eksempeltall and kursdag_felles %}{% set neste = kursdag_felles|neste_henting %}" in ramme
@@ -1764,7 +1823,7 @@ class TestTabellenOmForskjellene:
     def test_investorsiden(self):
         """Ville feilet hvis boblen i demoen ikke gikk til siden i appen i samme fane,
         eller boblen i den ekte versjonen ikke åpnet selskapets side i en ny fane."""
-        _, demoen, ekte = _tabellraden("Investorsiden")
+        _, ekte, demoen = _tabellraden("Investorsiden")
         assert demoen == "En oppdiktet side i appen, i samme fane"
         # Gjennomgangen (ECH3): uten adresse står ingen boble.
         assert ekte == "Selskapets egen side, i en ny fane, når appen har adressen"
@@ -1779,8 +1838,9 @@ class TestTabellenOmForskjellene:
     def test_aapne_eodhd(self):
         """Ville feilet hvis «Åpne eodhd.com» i demoen ikke gikk til siden i appen, eller
         den ekte versjonen ikke åpnet registreringen hos EODHD i en ny fane."""
-        _, demoen, ekte = _tabellraden("«Åpne eodhd.com»")
-        assert demoen == "En side i appen med en tegning laget av KI, fordi demoen ikke trenger nøkkel"
+        _, ekte, demoen = _tabellraden("«Åpne eodhd.com»")
+        # Story 9.35 (mockupen 02:00, `ec26817d`): uten «fordi demoen ikke trenger nøkkel».
+        assert demoen == "En side i appen med en tegning laget av KI"
         assert ekte == "Registreringen hos EODHD, i en ny fane"
         egne = (ROT / "src" / "templates" / "_egne.html").read_text(encoding="utf-8")
         assert '{%- if eksempeltall %}<a class="knapp" href="/eodhd-demo">Åpne eodhd.com</a>' in egne
@@ -1792,6 +1852,22 @@ class TestTabellenOmForskjellene:
     def test_anbefalingen_som_foer(self):
         """Ville feilet hvis «Til faglærer» ikke lenger hadde demoen først og
         den ekte etterpå. Story 9.34: som to avsnitt."""
-        linjene = _til_faglaerer()
-        assert linjene[0].startswith("**Demoen:** ") and "oppdiktede tall" in linjene[0], linjene[0]
-        assert linjene[1].startswith("**Den ekte versjonen:** "), linjene[1]
+        # Story 9.35 (gruppens svar 14.12 kl. 00:21): rekkefølgen er snudd. Innledningen
+        # anbefaler den ekte versjonen først, og demoen står i «Bare se demoen?» etter stegene.
+        # Svarene 14.12 kl. 14:05 (`0530ff51`) og 14:40 (`2b20ac28`): gruppens innledning, ordrett,
+        # og demoen under egen overskrift etter de seks stegene for den ekte versjonen, i stedet
+        # for «Bare se demoen?».
+        linjene = _kom_i_gang()
+        assert linjene[:3] == [
+            "Én ZIP-fil inneholder både den ekte versjonen og demoen.",
+            "Vi anbefaler at du prøver den ekte versjonen først. Den viser ekte aksjer og oppdaterte "
+            "sluttkurser. Du trenger en gratis konto og en egen API-nøkkel hos EODHD. Det er slik vi selv "
+            "har tenkt å bruke appen i hverdagen.",
+            "Demoen kan prøves uten konto eller API-nøkkel. Den bruker oppdiktede selskaper og er et "
+            "alternativ dersom du ønsker å komme raskt i gang eller opplever problemer med installasjonen. "
+            "Se [Installasjon av demoen, uten nøkkel](#installasjon-av-demoen-uten-nøkkel) nederst.",
+        ], linjene[:3]
+        assert not [linje for linje in linjene if linje.startswith("**Bare se demoen?**")]
+        ekte = linjene.index("### Den ekte versjonen (anbefalt)")
+        demoen = linjene.index("### Installasjon av demoen, uten nøkkel")
+        assert ekte < linjene.index("**6. Avslutt og start appen på nytt**") < demoen

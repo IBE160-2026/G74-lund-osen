@@ -288,9 +288,9 @@ class TestSidene:
         når kursene kommer."""
         klient = _klient(monkeypatch, tatt_inn, kl(9, 22, 23))
         side = _synlig(klient.get("/aksje/NYA").data.decode("utf-8"))
-        assert "Ny Aksje ASA er tatt inn i lista, men kursene er ikke hentet ennå." in side
+        assert "Ny Aksje er tatt inn i lista, men kursene er ikke hentet ennå." in side
         assert "De kommer ved hentingen i morgen etter kl. 22." in side
-        assert "ingen kursgraf og ingen sjekker for Ny Aksje ASA" in side
+        assert "ingen kursgraf og ingen sjekker for Ny Aksje" in side
 
     def test_raden_i_tabellen_er_som_foer(self, tatt_inn, monkeypatch):
         """Raden nederst i tabellen sier «ingen kurser ennå» i begge

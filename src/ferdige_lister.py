@@ -23,6 +23,7 @@ from collections.abc import Collection
 from dataclasses import dataclass
 from datetime import date, datetime
 
+from kursdata import visningsnavn
 from omsetningsregning import regn_ut, vindu
 from valg import BRANSJENE, OSLO, TAK, egne_i_lista, siste_maaling, utenfor_maalingen
 
@@ -481,7 +482,8 @@ def foelgbare(
     if tilkobling is None:
         return []
     try:
-        boersen = tilkobling.execute("SELECT kode, navn FROM boersliste").fetchall()
+        # Funnet 14.12 kl. 19:20: navnet uten « ASA» der det vises (kursdata.visningsnavn).
+        boersen = [(k, visningsnavn(n)) for k, n in tilkobling.execute("SELECT kode, navn FROM boersliste")]
         sektorer = dict(tilkobling.execute("SELECT symbol, sektor FROM aksje").fetchall())
         maalt = {
             s: (m, t)
@@ -531,7 +533,9 @@ def filtrer(rader: list[Foelgbar], tekst: str, bransjer: Collection[str], omsetn
     samme gjør hjelp.js i nettleseren mens man skriver, med data-kode og
     data-navn (gjennomgangen, BH5, ECH7); dette er veien uten skript.
     Tillegg 3 (svarene 10.11 kl. 22:44): flere bransjer kan velges samtidig,
-    og ingen valgt er alle. Omsetningen gjelder i tillegg til bransjene."""
+    og ingen valgt er alle. Omsetningen gjelder i tillegg til bransjene.
+    Story 8.46 (AK7): treffene står i soekeorden(), med dem som begynner med
+    teksten først."""
     assert not isinstance(bransjer, str), "bransjene er en samling, ikke én tekst"
     tekst = tekst.strip().lower()
     ut = []
@@ -544,7 +548,25 @@ def filtrer(rader: list[Foelgbar], tekst: str, bransjer: Collection[str], omsetn
         if omsetning in NIVAAENE and omsetningsgruppe(a) != omsetning:
             continue
         ut.append(a)
-    return ut
+    return soekeorden(ut, tekst)
+
+
+def begynner_med(a: Foelgbar, tekst: str) -> bool:
+    """Story 8.46 (AK7): tickeren eller navnet begynner med teksten, uten
+    forskjell på store og små bokstaver. FOLGLISTA.foran i hjelp.js gjør det
+    samme med data-kode og data-navn."""
+    tekst = tekst.strip().lower()
+    return bool(tekst) and (a.kode.lower().startswith(tekst) or a.navn.lower().startswith(tekst))
+
+
+def soekeorden(rader: list[Foelgbar], tekst: str) -> list[Foelgbar]:
+    """Story 8.46 (AK7, funn 2 i README-prøven 13.12): med et søk står
+    aksjene der tickeren eller navnet begynner med teksten, først, og treff
+    inne i navnet etter. Innen hver gruppe står de som før, i sorteringen
+    som er valgt (sorted er stabil). Uten søk er rekkefølgen den samme."""
+    if not tekst.strip():
+        return list(rader)
+    return sorted(rader, key=lambda a: not begynner_med(a, tekst))
 
 
 def sorter(rader: list[Foelgbar], sortering: str) -> list[Foelgbar]:
@@ -603,11 +625,15 @@ def _aksjene_i_lista(tilkobling: sqlite3.Connection) -> tuple[set[str], list[tup
         # Ingen kurser, eller en dato som ikke kan leses (BH5): ingen lister herfra.
         return set(), []
     dag = til.isoformat()
-    lista = tilkobling.execute(
-        "SELECT a.symbol, b.navn, a.sektor, (a.inn IS NULL OR a.inn <= ?) AND (a.ut IS NULL OR a.ut > ?) "
-        "FROM aksje a JOIN boersliste b ON b.kode = a.symbol",
-        (dag, dag),
-    ).fetchall()
+    # Funnet 14.12 kl. 19:20: navnet uten « ASA» der det vises.
+    lista = [
+        (s, visningsnavn(n), sektor, i)
+        for s, n, sektor, i in tilkobling.execute(
+            "SELECT a.symbol, b.navn, a.sektor, (a.inn IS NULL OR a.inn <= ?) AND (a.ut IS NULL OR a.ut > ?) "
+            "FROM aksje a JOIN boersliste b ON b.kode = a.symbol",
+            (dag, dag),
+        )
+    ]
     # Gjennomgangen av 8.11b (BH4, ECH4): kursene i vinduet for alle aksjene
     # i én spoerring, ikke én per aksje. CROSS JOIN holder rekkefoelgen, saa
     # kurs leses med primaernoekkelen (symbol, dato) for hver aksje og ikke
@@ -669,11 +695,15 @@ def _radene(tilkobling: sqlite3.Connection) -> list[tuple[str, str, float, str |
     """[(symbol, navn, median, bransje)] for alle målte aksjer, med høyest
     median først, som lister() og mest_omsatte() bygger på. Story 8.28:
     flyttet hit fra lister() uten endring. Reiser sqlite3.Error."""
-    maalte = tilkobling.execute(
-        "SELECT o.symbol, b.navn, o.median_omsetning FROM omsetning o JOIN boersliste b ON b.kode = o.symbol "
-        "WHERE o.maalt = (SELECT max(maalt) FROM omsetning WHERE symbol = o.symbol) "
-        "AND o.median_omsetning IS NOT NULL"
-    ).fetchall()
+    # Funnet 14.12 kl. 19:20: navnet uten « ASA» der det vises.
+    maalte = [
+        (s, visningsnavn(n), m)
+        for s, n, m in tilkobling.execute(
+            "SELECT o.symbol, b.navn, o.median_omsetning FROM omsetning o JOIN boersliste b ON b.kode = o.symbol "
+            "WHERE o.maalt = (SELECT max(maalt) FROM omsetning WHERE symbol = o.symbol) "
+            "AND o.median_omsetning IS NOT NULL"
+        )
+    ]
     regnet, i_lista = _aksjene_i_lista(tilkobling)
     sektorer = dict(tilkobling.execute("SELECT symbol, sektor FROM aksje").fetchall())
     # Story 8.11b: for en aksje appen har kurser for, gjelder medianen regnet

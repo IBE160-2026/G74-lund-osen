@@ -23,6 +23,7 @@ stier. Bare de to rutene roerer basen.
 """
 
 import hashlib
+import logging
 import os
 import re
 import sqlite3
@@ -41,6 +42,7 @@ from dotenv import dotenv_values
 from flask import Flask, abort, g, redirect, render_template, request
 
 import boersdag
+import boerslista
 import ferdige_lister
 import innstillinger
 import lagring_sqlite
@@ -122,7 +124,7 @@ from ki_visning import (
     prikkede_tall,
 )
 from kilogg import Emne, UgyldigKIRad
-from kursdata import Aksje, Kursleser, investorside
+from kursdata import Aksje, Kursleser, investorside, visningsnavn
 from lagring_sqlite import (
     DEMOMERKE,
     SqliteIndekslager,
@@ -276,6 +278,20 @@ def demokommando() -> str:
 # Feil som betyr at basen ikke kan aapnes eller migreres, som BASEFEIL i
 # hentingen. Siden svarer da 503 med grunnen i stedet for en traceback.
 BASEFEIL = (sqlite3.Error, OSError, MigrasjonsFeil, RuntimeError)
+
+
+def waitress_bare_feil() -> None:
+    """Story 8.47 (gruppens svar 14.12 kl. 01:08): vinduet på Windows viser
+    ikke adressen webserveren lytter på. waitress-serve setter loggeren
+    «waitress» til INFO før den importerer app:app, og skriver så «Serving on
+    http://127.0.0.1:8000». Med OSE_WAITRESS_BARE_FEIL=1, som start.ps1
+    setter, viser den bare advarsler og feil. Docker og start.sh setter den
+    ikke, og der står linja som før."""
+    if os.environ.get("OSE_WAITRESS_BARE_FEIL") == "1":
+        logging.getLogger("waitress").setLevel(logging.WARNING)
+
+
+waitress_bare_feil()
 
 app = Flask(__name__)
 # Story 2.7a: all stilen paa sidene, lenket fra _ramme.html.
@@ -591,13 +607,9 @@ EKTE_VERSJONEN_URL = "https://github.com/IBE160-2026/G74-lund-osen#den-ekte-vers
 # Appen viser ikke filene i docs/, saa lenken gaar til GitHub, som over.
 KI_TEKSTEN_URL = "https://github.com/IBE160-2026/G74-lund-osen/blob/main/docs/installasjon.md#ki-teksten"
 
-# Story 8.0c (tillegget 11.10, svar 4): linja nederst paa alle sidene. Én
-# innstilling avgjoer den, og docs/innlevering.md §5 sier at den avgjoeres
-# ved innleveringen.
-# Story 3.3k (tillegg 1, gruppens svar 12.11 kl. 16:23 og forslaget i spoersmaal 1):
-# linja sier at versjon 1 er ferdig, som README-en etter 8.26. Navnene staar.
-UNDER_ARBEID = True
-UNDER_ARBEID_TEKST = "Versjon 1 er ferdig."
+# Story 8.49 (gruppens svar 14.12 kl. 01:50, steg 2): linja nederst paa alle
+# sidene, «Versjon 1 er ferdig.» (8.0c og 3.3k), er tatt bort, med UNDER_ARBEID
+# og UNDER_ARBEID_TEKST. README-en beholder setningen i innledningen.
 
 
 @app.context_processor
@@ -674,7 +686,6 @@ def _eksempeltall():
         "signal_trenger": nodvendige_dager(STANDARD),
         "ekte_versjonen_url": EKTE_VERSJONEN_URL,
         "ki_teksten_url": KI_TEKSTEN_URL,
-        "under_arbeid": UNDER_ARBEID_TEKST if UNDER_ARBEID else None,
     }
 
 
@@ -782,7 +793,9 @@ def _omvisningen():
         har_stjerne=bool(g.get("omvisning_har_stjerne")),
         ki_tjeneste=g.get("omvisning_ki_tjeneste", ""),
     )
-    ut = {"steg": steg, "hopp": None, "aksjen": "", "side": side}
+    # Story 8.44 (AK44): skriptet teller gangene omvisningen åpner seg selv
+    # hver for seg i demoen og den ekte versjonen.
+    ut = {"steg": steg, "hopp": None, "aksjen": "", "side": side, "versjon": "demo" if demo else "ekte"}
     if side == "oversikt" and g.get("omvisning_paa_oversikten"):
         # Gjennomgangen av PR 1 (ECH12): investorsiden regnes av aksjen
         # omvisningen går til, også når den er uten vurdering. (BL11): adressen
@@ -813,7 +826,17 @@ def _hjelp():
     """Hjelpetekstene og parametrene paa hver side, laget av samme objekt.
     antall_sjekker er «3» i «N av 3» (story 8.0c), fra samme sted som hjelpen."""
     return {
-        "hjelp": Hjelp(hjelpetekster(STANDARD)),
+        # Gjennomgangen av 8.46, T10 (BL8): datoen for lista over Oslo Børs
+        # regnes bare i den ekte versjonen, der den står bak «?» (folg.html).
+        # Gjennomgangen av 8.46, T5: teksten om at lista ikke er hentet, bare
+        # når tabellen boersliste også er tom, som på sidene.
+        "hjelp": Hjelp(
+            hjelpetekster(
+                STANDARD,
+                med_boerslista=not g.get("eksempeltall", False),
+                boerslista_tom=not g.get("eksempeltall", False) and valg.boerslista_er_tom(g.get("tilkobling")),
+            )
+        ),
         # Story 8.37c: navnet på boksen på oversikten, likt i malen og i
         # omvisningen (gruppens svar 08.12 kl. 16:55).
         "slik_leser": SLIK_LESER,
@@ -1199,7 +1222,9 @@ def boersometer():
     # ikke med da, fordi de venter i dag og ikke den dagen.
     valglager = _valglager()
     venter = rader_som_venter(
-        [(o.symbol, o.navn, o.sektor) for o in valglager.ventende() if o.handling == ONSKE_FOLG] if valglager else [],
+        [(o.symbol, visningsnavn(o.navn), o.sektor) for o in valglager.ventende() if o.handling == ONSKE_FOLG]
+        if valglager
+        else [],
         {post.aksje.symbol for post in poster},
     )
     maalte = maalte_aksjer(
@@ -1415,7 +1440,9 @@ def _tabellsiden(aktiv: str):
     # demoen står de der alltid, fordi demoen ikke henter.
     valglager = _valglager()
     venter = rader_som_venter(
-        [(o.symbol, o.navn, o.sektor) for o in valglager.ventende() if o.handling == ONSKE_FOLG] if valglager else [],
+        [(o.symbol, visningsnavn(o.navn), o.sektor) for o in valglager.ventende() if o.handling == ONSKE_FOLG]
+        if valglager
+        else [],
         {post.aksje.symbol for post in poster},
     )
     # Gjennomgangen (ECH7): ikke med «Velg dag», som er en dag appen ikke
@@ -1687,7 +1714,12 @@ def _venter_paa_henting(symbol: str) -> Aksje | None:
     try:
         for o in lager.ventende():
             if o.handling == valg.FOLG and o.symbol == symbol:
-                return Aksje(o.symbol, o.symbol, o.navn or o.symbol, ferdige_lister.fast_bransje(o.symbol) or o.sektor)
+                return Aksje(
+                    o.symbol,
+                    o.symbol,
+                    visningsnavn(o.navn) or o.symbol,
+                    ferdige_lister.fast_bransje(o.symbol) or o.sektor,
+                )
     except (*BASEFEIL, ValueError) as feil:
         app.logger.warning("Ønskene kunne ikke leses: %s: %s", type(feil).__name__, feil)
     return None
@@ -2834,7 +2866,8 @@ def _boersdagen(
         return {**bryter, "uten": DAGEN_UTEN}
     visning = bygg_dagsvisning(rad, grunnlag)
     if not visning.vist:
-        return {**bryter, "uten": DAGEN_UTEN}
+        # Story 8.49 (gruppens svar 14.12 kl. 01:50 og 02:05): grunnen, når raden sier den.
+        return {**bryter, "uten": visning.uten or DAGEN_UTEN}
     # Story 10.10, spoersmaal 10: Min liste er en linje appen skriver under
     # teksten, av lista slik den er naa, saa den aldri blir feil og teksten
     # ikke forsvinner naar lista endres (FR-607). Story 10.13: lista naa er
@@ -3284,7 +3317,7 @@ def _egne_regnet() -> dict | None:
                 rader.append(
                     {
                         "symbol": o.symbol,
-                        "navn": o.navn,
+                        "navn": visningsnavn(o.navn),
                         "sektor": ferdige_lister.fast_bransje(o.symbol) or o.sektor,
                         "status": "venter",
                         "oenske": o.id,
@@ -3320,6 +3353,10 @@ def _egne_regnet() -> dict | None:
             "grupper": sorted(grupper.items(), key=lambda par: (rang.get(par[0], len(rang)), par[0])),
             "egne_symboler": frozenset(egne),
             "ferdige": ferdige,
+            # Story 8.46 (gruppens svar 13.12 kl. 21:32): så lenge boersliste
+            # er tom, sier steg 3 at lista over Oslo Børs ikke er hentet ennå.
+            "boerslista_tom": valg.boerslista_er_tom(g.tilkobling),
+            "boerslista_ikke_hentet": boerslista.IKKE_HENTET,
             "mest_omsatte": mest_omsatte,
             "mest_omsatte_navn": ferdige_lister.MEST_OMSATTE,
             "mest_omsatte_noekkel": ferdige_lister.MEST_OMSATTE_NOEKKEL,
@@ -3440,6 +3477,10 @@ def folg_side():
     i_lista = {a.symbol: a for a in egne["lista"]} if egne else {}
     gammel = i_lista.get(bytt) if bytt else None
     valgt = lager.boersaksje(kode) if kode else None
+    # Gruppens svar 14.12 kl. 19:20: navnet vises uten « ASA» på slutten, også
+    # i spørsmålet «Følge …?» og teksten om byttet. Basen har navnet som før.
+    if valgt is not None:
+        valgt = replace(valgt, navn=visningsnavn(valgt.navn))
     # Story 8.35 (gruppens svar 07.12 kl. 20:55 og 21:00): når lista er full,
     # viser siden søket og lista med teksten om full liste øverst, også for en
     # adresse med en aksje og etter et forsøk som ble avvist. Et bytte tar
@@ -3485,7 +3526,9 @@ def folg_side():
         # Story 8.26 (gruppens svar 11.11 kl. 22:04, tillegg 17): alle radene
         # står i siden, så skriptet kan filtrere og sortere med en gang;
         # filtrert og treff sier hvilke som vises uten skriptet.
-        rader = ferdige_lister.sorter(alle, valgt_sortering)
+        # Story 8.46 (AK7): med et søk står treffene fra starten først, så
+        # sorteringen, som filtrer() og FOLGLISTA.foran i hjelp.js.
+        rader = ferdige_lister.soekeorden(ferdige_lister.sorter(alle, valgt_sortering), sok)
         filtrert = {a.kode for a in ferdige_lister.filtrer(alle, "", valgte_bransjer, valgt_omsetning)}
         treff = {a.kode for a in ferdige_lister.filtrer(alle, sok, valgte_bransjer, valgt_omsetning)}
         per_bransje = Counter(a.bransje for a in alle)
@@ -3545,6 +3588,9 @@ def folg_side():
         tom_grunn=_tom_grunn(valgt_omsetning, per_omsetning),
         tomme_grunner=tomme_grunner(),
         ingen_treff=INGEN_TREFF,
+        # Story 8.46: teksten i stedet for «0 aksjer …» så lenge boersliste er tom.
+        boerslista_tom=valg.boerslista_er_tom(g.tilkobling),
+        boerslista_ikke_hentet=boerslista.IKKE_HENTET,
         alt_fulgt=alt_fulgt,
         bransje=bransje,
         mill=1_000_000,

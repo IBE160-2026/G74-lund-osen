@@ -81,6 +81,12 @@ boersdagen for alle aksjene, men hovedindeksen mangler dagen, henter en
 ny kjoering samme kveld eller i helgen indeksen alene med ett kall
 (hent_bare_indeksen), med kall som er igjen av dagens og aldri bonuskvoten.
 
+Story 8.46 (gruppens svar 13.12 kl. 21:32): til slutt i hver henting, foer
+signalet i ettertid, hentes lista over aksjene paa Oslo Boers med ett kall
+naar tabellen boersliste er tom, med kall som er igjen av dagens og aldri
+bonuskvoten. Svaret lagres uroert i data/db/boerslista/ og leses inn. En lagret
+liste leses inn uten kall. Feiler noe der, gaar resten som foer.
+
 Story 2.13: --maal-omsetning maaler omsetningen for de neste aksjene i lista
 over Oslo Boers med kallene som er igjen av dagens, og aldri bonuskvoten.
 Logikken staar i omsetning.py, og nettfunksjonene her gis inn til den.
@@ -123,6 +129,7 @@ from dotenv import load_dotenv
 # Modulen, ikke FOERSTE_AAR alene: aaret leses naar indeksen skrives, slik
 # porten gjoer, saa en test som bytter ut boersdag.FOERSTE_AAR, gjelder ogsaa her.
 import boersdag
+import boerslista
 import lagring_fil
 import lagring_sqlite
 import valg
@@ -289,18 +296,19 @@ def hent_ett_symbol(ticker: str, api_nokkel: str, fra: str, til: str) -> list[di
     return svar.json()
 
 
-def hent_kvote(api_nokkel: str) -> object:
+def hent_kvote(api_nokkel: str, tidsfrist: float = 30) -> object:
     """/api/user - story 2.3. Den andre nettfunksjonen mot EODHD (AD-2).
 
     Kallet er gratis og trekker ikke fra kvoten (regel 15). Feilene vaskes
     som i hent_ett_symbol (story 2.0), fordi noekkelen staar i adressen.
-    Svaret gis tilbake uten tolkning; tolk_kvote leser det.
+    Svaret gis tilbake uten tolkning; tolk_kvote leser det. Sjekken av
+    noekkelen foer den lagres (story 8.47, T2) har en kortere tidsfrist.
     """
     try:
         svar = requests.get(
             KVOTE_URL,
             params={"api_token": api_nokkel, "fmt": "json"},
-            timeout=30,
+            timeout=tidsfrist,
         )
         svar.raise_for_status()
     except requests.HTTPError as feil:
@@ -310,6 +318,63 @@ def hent_kvote(api_nokkel: str) -> object:
     except requests.RequestException as feil:
         raise type(feil)(type(feil).__name__) from None
     return svar.json()
+
+
+# Story 8.46 (gruppens svar 13.12 kl. 21:32, funn 1, valg A): lista over
+# aksjene paa Oslo Boers, med ett kall (malinger.md §40: 1 kall, 304 rader).
+LISTE_URL = "https://eodhd.com/api/exchange-symbol-list/OL"
+
+
+def hent_boerslista(api_nokkel: str) -> bytes:
+    """exchange-symbol-list/OL - story 8.46. Den tredje nettfunksjonen mot
+    EODHD (AD-2), og ett kall av kvoten. Feilene vaskes som i
+    hent_ett_symbol (story 2.0), fordi noekkelen staar i adressen. Svaret
+    gis tilbake som bytene i svaret, urørt, saa det lagres slik det kom
+    (AD-6), som lista i §40."""
+    try:
+        svar = requests.get(LISTE_URL, params={"api_token": api_nokkel, "fmt": "json"}, timeout=60)
+        svar.raise_for_status()
+    except requests.HTTPError as feil:
+        r = feil.response
+        tekst = f"HTTP {r.status_code} {r.reason or ''}".strip() if r is not None else "HTTPError"
+        raise requests.HTTPError(tekst) from None
+    except requests.RequestException as feil:
+        raise type(feil)(type(feil).__name__) from None
+    return svar.content
+
+
+# Story 8.47, T2 (gruppens svar 14.12, «Sjekk med /api/user»): vinduet
+# sjekker noekkelen foer den lagres, med --sjekk-noekkel og noekkelen i
+# EODHD_API_KEY i miljoeet, aldri paa kommandolinja. 401 og 403 avviser den.
+# Alt annet (uten nett, tidsavbrudd, 429, 5xx, et svar som ikke kan leses)
+# laaser ikke brukeren ute: noekkelen lagres som foer. 10 sekunder, saa
+# vinduet ikke staar stille i et halvt minutt uten nett.
+SJEKK_TIDSFRIST = 10
+KODE_NOEKKEL_AVVIST = 5
+KODE_NOEKKEL_USJEKKET = 6
+
+
+def sjekk_noekkel(api_nokkel: str, les_kvote: Callable[[str], object], skriv: Callable[[str], None] = print) -> int:
+    """0 naar EODHD godtar noekkelen, KODE_NOEKKEL_AVVIST ved 401 eller 403,
+    ellers KODE_NOEKKEL_USJEKKET. Utskriften gaar til loggfila og nevner
+    aldri noekkelen eller svaret, bare koden eller typen feil."""
+    if not api_nokkel:
+        skriv("Ingen nøkkel å sjekke: EODHD_API_KEY mangler i miljøet.")
+        return KODE_NOEKKEL_USJEKKET
+    try:
+        les_kvote(api_nokkel)
+    except requests.HTTPError as feil:
+        # hent_kvote vasker teksten til «HTTP <kode> <grunn>» (story 2.0).
+        if str(feil).startswith(("HTTP 401", "HTTP 403")):
+            skriv(f"EODHD avviste nøkkelen ved /api/user ({feil}).")
+            return KODE_NOEKKEL_AVVIST
+        skriv(f"Nøkkelen kunne ikke sjekkes ved /api/user ({feil}). Den lagres uten sjekk.")
+        return KODE_NOEKKEL_USJEKKET
+    except (requests.RequestException, ValueError) as feil:
+        skriv(f"Nøkkelen kunne ikke sjekkes ved /api/user ({type(feil).__name__}). Den lagres uten sjekk.")
+        return KODE_NOEKKEL_USJEKKET
+    skriv("EODHD godtok nøkkelen ved /api/user.")
+    return 0
 
 
 class UlesbarKvote(ValueError):
@@ -928,10 +993,17 @@ def _aapne_for_sjekken(base_sti: Path) -> sqlite3.Connection:
     return tilkobling
 
 
-def les_boerslista(base_sti: Path, fil: Path, skriv: Callable[[str], None] = print) -> None:
+def les_boerslista(base_sti: Path, fil: Path | None, skriv: Callable[[str], None] = print) -> None:
     """Story 2.12: lista over Oslo Børs inn i basen, uten kall. Basen
-    migreres (AD-16). En demobase skrives ikke (FR-411)."""
+    migreres (AD-16). En demobase skrives ikke (FR-411). Story 8.46: fila er
+    den nyeste under data/ (boerslista.listefil), og None når ingen er lagret."""
     nekt_demobase(base_sti, skriv)
+    if fil is None:
+        skriv(
+            "Lista over aksjene på Oslo Børs er ikke lagret ennå. Hentingen henter den med 1 kall "
+            "når den mangler. 0 kall brukt."
+        )
+        sys.exit(1)
     if not Path(fil).is_file():
         skriv(f"Fila {fil} finnes ikke. Den er ikke i repoet (regel 10). 0 kall brukt.")
         sys.exit(1)
@@ -942,6 +1014,221 @@ def les_boerslista(base_sti: Path, fil: Path, skriv: Callable[[str], None] = pri
     finally:
         tilkobling.close()
     skriv(f"Lista over Oslo Børs har {antall} aksjer i basen nå. 0 kall brukt.")
+
+
+def _aksjene_i(innhold: bytes) -> dict[str, str]:
+    """Story 8.46: aksjene («Common Stock») i en liste, eller ingen naar den
+    ikke kan leses. Samme regel som valg.les_boerslista."""
+    try:
+        return valg.boersaksjene(json.loads(innhold))
+    except (ValueError, TypeError):
+        return {}
+
+
+def _les_lista_inn(base_sti: Path, fil: Path, skriv: Callable[[str], None]) -> None:
+    """Story 8.46: en lagret liste inn i basen med valg.les_boerslista. Basen
+    migreres (AD-16). En feil stopper ikke hentingen."""
+    try:
+        tilkobling = aapne_base(base_sti)
+        try:
+            antall = valg.les_boerslista(tilkobling, fil)
+        finally:
+            tilkobling.close()
+    except (*BASEFEIL, ValueError) as feil:
+        skriv(
+            f"Lista over Oslo Børs i {fil.name} kunne ikke leses inn i basen ({type(feil).__name__}). "
+            "Neste henting leser den inn uten kall."
+        )
+        return
+    skriv(f"Lista over Oslo Børs har {antall} aksjer i basen nå.")
+
+
+def hent_boerslista_om_den_mangler(
+    base_sti: Path,
+    mapper: tuple[Path, ...],
+    api_nokkel: str | Callable[[], str],
+    hent_liste: Callable[[str], bytes],
+    les_kvote: Callable[[str], object],
+    klokke: Callable[[], datetime],
+    skriv: Callable[[str], None] = print,
+) -> None:
+    """Story 8.46 (gruppens svar 13.12 kl. 21:32, funn 1, valg A): lista over
+    aksjene paa Oslo Boers inn i basen naar tabellen boersliste er tom.
+
+    kjoer kaller den til slutt i hver henting, ogsaa naar hentingen stopper
+    med en kode. Webserveren henter aldri (AD-10). Har tabellen rader, eller
+    finnes ikke basen, skjer ingenting og ingenting skrives ut. Finnes en
+    lagret liste med aksjer (boerslista.listefil), leses den inn uten kall.
+    Ellers ett kall med hent_liste, med kvotereglene fra hent_bare_indeksen:
+    bare kall som er igjen av dagens i GMT, aldri bonuskvoten (NFR-01), og
+    kan kvoten ikke leses, blir det 0 kall. Svaret lagres urørt i den foerste
+    mappa, som symbolliste-OL-<dato i Oslo>.json, med modus x, saa en fil
+    aldri skrives over (AD-6), og leses inn. Et svar uten en eneste «Common
+    Stock» lagres ikke. Ingen feil her stopper hentingen eller endrer koden
+    den gir (AK4). Gjennomgangen av 8.46, T1: mappa lages og fila aapnes foer
+    /api/user og kallet, saa en mappe som ikke kan skrives, gir 0 kall.
+    """
+    if not base_sti.exists():
+        return
+    try:
+        tilkobling = _aapne_for_sjekken(base_sti)
+    except BASEFEIL:
+        return
+    try:
+        tom = valg.boerslista_er_tom(tilkobling)
+        # Gjennomgangen av 8.46, T12 (ECH3): som signalet i ettertid
+        # (bare_migrert, gjennomgangen BH1) migrerer lista aldri basen fra
+        # finally i kjoer. Staar basen ikke paa siste versjon, for eksempel
+        # naar tidskontrollen sa nei foer hentingen roerte basen, venter
+        # lista til hentingen eller webserveren har migrert den.
+        migrert = versjon(tilkobling) == siste_versjon(lagring_sqlite.MIGRASJONSKATALOG)
+    except BASEFEIL:
+        return
+    finally:
+        tilkobling.close()
+    if not tom or not migrert:
+        return
+    fil = boerslista.listefil(mapper)
+    mappe = mapper[0]
+    ny = mappe / f"{boerslista.PREFIKS}{norsk_dato(klokke()).isoformat()}.json"
+    if fil is not None:
+        try:
+            innhold = fil.read_bytes()
+        except OSError:
+            innhold = b""
+        if _aksjene_i(innhold):
+            skriv(f"Lista over Oslo Børs leses inn fra {fil.name}. 0 kall brukt.")
+            _les_lista_inn(base_sti, fil, skriv)
+            return
+        # Gjennomgangen av 8.46, T8 (BL4): finnes dagens fil, hentes lista
+        # ikke, saa utskriften sier bare det (under).
+        if not ny.exists():
+            skriv(f"Lista over Oslo Børs i {fil.name} har ingen aksjer eller kan ikke leses, så den hentes på nytt.")
+    if ny.exists():
+        skriv(
+            f"{ny.name} finnes alt i {mappe.name}/ og skrives ikke over (AD-6). Lista over Oslo Børs hentes ikke. 0 kall brukt."
+        )
+        return
+    if callable(api_nokkel):
+        try:
+            api_nokkel = api_nokkel()
+        except SystemExit:
+            skriv("Lista over Oslo Børs hentes ikke uten nøkkel. Legg EODHD_API_KEY i .env. 0 kall brukt.")
+            return
+    # Gjennomgangen av 8.46, T1 (ECH1, BL1, ECH5): mappa lages og fila aapnes
+    # med x foer /api/user og kallet. En mappe som ikke kan skrives (i Docker
+    # er rotfilsystemet skrivebeskyttet), gir da 0 kall, og to hentinger
+    # samtidig gir ett: den andre faar FileExistsError foer kallet. Blir
+    # ingenting lagret, slettes fila, og mappa hvis den ble laget her.
+    laget_mappa = not mappe.exists()
+    try:
+        mappe.mkdir(parents=True, exist_ok=True)
+        ut = open(ny, "xb")
+    except OSError as feil:
+        if isinstance(feil, FileExistsError) and ny.exists():
+            # En annen henting har aapnet fila etter sjekken over (ECH5).
+            skriv(
+                f"{ny.name} finnes alt i {mappe.name}/ og skrives ikke over (AD-6). Lista over Oslo Børs hentes ikke. 0 kall brukt."
+            )
+        else:
+            skriv(
+                f"Lista over Oslo Børs kan ikke lagres i {mappe.name}/ ({type(feil).__name__}), så den hentes "
+                "ikke. 0 kall brukt."
+            )
+            _rydd_etter_lista(None, mappe if laget_mappa else None)
+        return
+    lagret = False
+    try:
+        with ut:
+            innhold = _hent_lista_med_kvoten(api_nokkel, hent_liste, les_kvote, klokke, skriv)
+            if innhold is None:
+                return
+            ut.write(innhold)
+        lagret = True
+    except OSError as feil:
+        skriv(
+            f"Lista over Oslo Børs kunne ikke lagres i {mappe.name}/ ({type(feil).__name__}). "
+            "1 kall brukt, og ingenting er lagret."
+        )
+        return
+    finally:
+        if not lagret:
+            _rydd_etter_lista(ny, mappe if laget_mappa else None)
+    # Gjennomgangen av 8.46, T9 (BL7): antallet i svaret staar i linja, saa et
+    # avkortet svar synes i loggen ogsaa naar innlesingen feiler.
+    skriv(
+        f"Lista over Oslo Børs er hentet med 1 kall og lagret i {mappe.name}/{ny.name}, "
+        f"med {len(_aksjene_i(innhold))} aksjer."
+    )
+    _les_lista_inn(base_sti, ny, skriv)
+
+
+def _rydd_etter_lista(fil: Path | None, mappe: Path | None) -> None:
+    """Gjennomgangen av 8.46, T1: fila som ble aapnet foer kallet, og mappa
+    hvis hentingen laget den, slettes naar ingenting ble lagret, saa neste
+    henting proever igjen. En mappe med andre filer blir staaende. En feil
+    her stopper ikke hentingen."""
+    for sti, slett in ((fil, Path.unlink), (mappe, Path.rmdir)):
+        if sti is None:
+            continue
+        try:
+            slett(sti)
+        except OSError:
+            pass
+
+
+def _hent_lista_med_kvoten(
+    api_nokkel: str,
+    hent_liste: Callable[[str], bytes],
+    les_kvote: Callable[[str], object],
+    klokke: Callable[[], datetime],
+    skriv: Callable[[str], None],
+) -> bytes | None:
+    """Story 8.46: kvoten fra /api/user, og ett kall bare naar det er kall
+    igjen av dagens i GMT, aldri bonuskvoten (NFR-01). Gir bytene i et svar
+    med minst én «Common Stock», ellers None. Gjennomgangen av 8.46, T1:
+    skilt ut fra hent_boerslista_om_den_mangler, som aapner fila foer."""
+    try:
+        brukt, grense, _ = les_kvotetall(les_kvote(api_nokkel), klokke().astimezone(timezone.utc).date())
+    except requests.HTTPError as feil:
+        if str(feil).startswith(("HTTP 401", "HTTP 403")):
+            skriv(f"EODHD avviste nøkkelen ved /api/user ({feil}). Lista over Oslo Børs hentes ikke. 0 kall brukt.")
+        else:
+            skriv(
+                f"Kvoten kunne ikke leses fra /api/user ({feil}). Lista over Oslo Børs hentes bare med "
+                "kall som er igjen av dagens, aldri bonuskvoten, så det blir ingen kall. 0 kall brukt."
+            )
+        return None
+    except (requests.RequestException, ValueError) as feil:
+        skriv(
+            f"Kvoten kunne ikke leses fra /api/user ({type(feil).__name__}). Lista over Oslo Børs hentes bare "
+            "med kall som er igjen av dagens, aldri bonuskvoten, så det blir ingen kall. 0 kall brukt."
+        )
+        return None
+    igjen = max(grense - brukt, 0)
+    if igjen < 1:
+        skriv(
+            "Kvoten: 0 kall igjen av dagens. Lista over Oslo Børs hentes aldri med bonuskvoten (NFR-01). 0 kall brukt."
+        )
+        return None
+    skriv(f"Kvoten: {igjen} kall igjen av dagens. Bonuskvoten brukes ikke. Henter lista over Oslo Børs med ett kall.")
+    try:
+        innhold = hent_liste(api_nokkel)
+    except Exception as feil:  # noqa: BLE001 - alt som feiler har kostet kallet
+        skriv(
+            f"Lista over Oslo Børs kunne ikke hentes ({_uten_noekkel(str(feil), api_nokkel)}). "
+            "1 kall brukt, og ingenting er lagret. Neste henting prøver igjen."
+        )
+        return None
+    if isinstance(innhold, str):
+        innhold = innhold.encode("utf-8")
+    if not _aksjene_i(innhold):
+        skriv(
+            "Svaret fra EODHD har ingen aksjer med typen «Common Stock», så lista over Oslo Børs er ikke "
+            "lagret. 1 kall brukt. Neste henting prøver igjen."
+        )
+        return None
+    return innhold
 
 
 def ta_i_bruk_oenskene(base_sti: Path, dato: date) -> list[str]:
@@ -1198,6 +1485,8 @@ def kjoer(
     les_kvote: Callable[[str], object],
     lista: tuple[Aksje, ...] | None = None,
     modell: Modell | None = None,
+    hent_liste: Callable[[str], bytes] | None = None,
+    listemapper: tuple[Path, ...] | None = None,
 ) -> Path | None:
     """En henting (_henting), og til slutt signalet i ettertid - story 2.17.
 
@@ -1205,8 +1494,17 @@ def kjoer(
     stopper med en kode, og aldri for en demobase (nekt_demobase stopper
     foer). Det endrer verken returverdien eller utgangskoden. Et oeyeblikk
     uten sone gir ValueError fra _henting, og da regnes ingenting.
+
+    Story 8.46: foer signalet i ettertid hentes lista over Oslo Boers naar
+    tabellen boersliste er tom (hent_boerslista_om_den_mangler), med
+    hent_liste og mappene i listemapper, som main gir. Uten dem skjer det
+    ikke, saa en test som ikke gir dem, aldri gaar mot nettet (AD-8). Ingen
+    feil der endrer returverdien eller utgangskoden (AK4). Gjennomgangen av
+    8.46, T4 (BL5): stoppes hentingen med Ctrl+C (KeyboardInterrupt), hentes
+    ikke lista, saa ingen kvote leses og ingen kall gjoeres etterpaa.
     """
     nekt_demobase(base_sti, skriv)
+    avbrutt = False
     try:
         return _henting(
             data_katalog,
@@ -1221,8 +1519,24 @@ def kjoer(
             lista=lista,
             modell=modell,
         )
+    except KeyboardInterrupt:
+        avbrutt = True
+        raise
     finally:
         if oeyeblikk.tzinfo is not None:
+            if hent_liste is not None and listemapper is not None and not avbrutt:
+                try:
+                    hent_boerslista_om_den_mangler(
+                        base_sti,
+                        listemapper,
+                        api_nokkel,
+                        hent_liste,
+                        les_kvote,
+                        klokke if klokke is not None else (lambda: oeyeblikk),
+                        skriv,
+                    )
+                except Exception as feil:  # noqa: BLE001 - lista stopper aldri hentingen (AK4)
+                    skriv(f"Lista over Oslo Børs: feil ({type(feil).__name__}). Hentingen går som før.")
             regn_signalet_i_ettertid(
                 base_sti, klokke if klokke is not None else (lambda: oeyeblikk), skriv, bare_migrert=True
             )
@@ -2345,11 +2659,38 @@ def main(argv: list[str] | None = None) -> None:
         "--les-boerslista",
         action="store_true",
         help=(
-            "les lista over aksjene på Oslo Børs fra data/proever/symbolliste-OL-2026-10-22.json inn i "
-            "basen, uten API-kall, så aksjer kan velges på siden (story 2.12)"
+            "les den nyeste lista over aksjene på Oslo Børs (data/db/boerslista/ eller data/proever/) inn i "
+            "basen, uten API-kall, så aksjer kan velges på siden (story 2.12 og 8.46)"
+        ),
+    )
+    parser.add_argument(
+        "--sjekk-noekkel",
+        action="store_true",
+        help=(
+            "sjekk nøkkelen i EODHD_API_KEY i miljøet med /api/user, som er gratis, uten henting. "
+            f"Kode 0: godtatt, {KODE_NOEKKEL_AVVIST}: avvist, {KODE_NOEKKEL_USJEKKET}: kunne ikke sjekkes (story 8.47)"
         ),
     )
     argumenter = parser.parse_args(argv)
+    if argumenter.sjekk_noekkel:
+        andre = (
+            argumenter.les_inn is not None,
+            argumenter.uten_tidskontroll,
+            argumenter.maal_omsetning,
+            argumenter.med_bonuskvoten,
+            argumenter.regn_ettertid_paa_nytt,
+            argumenter.slett_ettertid,
+            argumenter.les_boerslista,
+        )
+        if any(andre):
+            parser.error("--sjekk-noekkel kan ikke kombineres med andre valg")
+        # Bare miljoeet, ikke .env: vinduet gir noekkelen som ikke er lagret.
+        sys.exit(
+            sjekk_noekkel(
+                os.environ.get("EODHD_API_KEY", "").strip(),
+                lambda nokkel: hent_kvote(nokkel, tidsfrist=SJEKK_TIDSFRIST),
+            )
+        )
     if argumenter.med_bonuskvoten and not argumenter.maal_omsetning:
         parser.error("--med-bonuskvoten gjelder bare sammen med --maal-omsetning")
     if argumenter.regn_ettertid_paa_nytt or argumenter.slett_ettertid:
@@ -2365,10 +2706,9 @@ def main(argv: list[str] | None = None) -> None:
             parser.error("--regn-ettertid-paa-nytt og --slett-ettertid kan ikke kombineres med andre valg")
         sys.exit(ettertid_kommando(lagring_sqlite.BASE_STI, naa, slett=argumenter.slett_ettertid))
     if argumenter.les_boerslista:
-        # Story 2.12, spørsmål 2: ingen kall, bare fila fra malinger.md §40.
-        import omsetning
-
-        les_boerslista(lagring_sqlite.BASE_STI, omsetning.LISTEFIL)
+        # Story 2.12, spørsmål 2: ingen kall. Story 8.46: den nyeste lista
+        # under data/, også fila fra malinger.md §40.
+        les_boerslista(lagring_sqlite.BASE_STI, boerslista.listefil(boerslista.mappene(lagring_fil.DATA_KATALOG)))
         return
     if argumenter.maal_omsetning:
         # Story 2.13: et eget valg. omsetning.py importerer fra denne fila og
@@ -2381,7 +2721,7 @@ def main(argv: list[str] | None = None) -> None:
             omsetning.maal_omsetning(
                 lagring_fil.RAA_KATALOG,
                 lagring_sqlite.BASE_STI,
-                omsetning.LISTEFIL,
+                boerslista.listefil(boerslista.mappene(lagring_fil.DATA_KATALOG)),
                 hent_api_nokkel,
                 hent=hent_ett_symbol,
                 les_kvote=hent_kvote,
@@ -2403,6 +2743,9 @@ def main(argv: list[str] | None = None) -> None:
         uten_tidskontroll=argumenter.uten_tidskontroll,
         les_kvote=hent_kvote,
         modell=modell,
+        # Story 8.46: lista over Oslo Boers naar tabellen boersliste er tom.
+        hent_liste=hent_boerslista,
+        listemapper=boerslista.mappene(lagring_fil.DATA_KATALOG),
     )
 
 

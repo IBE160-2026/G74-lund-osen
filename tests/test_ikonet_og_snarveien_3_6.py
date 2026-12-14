@@ -155,10 +155,13 @@ def _ps(skript: str, miljoe: dict[str, str]) -> subprocess.CompletedProcess:
 
 @pytest.mark.skipif(os.name != "nt" or POWERSHELL is None, reason="snarveien lages bare i Windows")
 class TestSnarveien:
-    """Del 2: snarveien på skrivebordet i Windows, første gang."""
+    """Del 2: snarveien på skrivebordet i Windows, første gang. Story 8.47
+    (gruppens svar 13.12 kl. 21:55 og 14.12 kl. 00:12): uten spørsmål. Et nei
+    fra før 8.47 gjelder fortsatt, og en snarvei til en annen kopi starter
+    denne kopien etterpå (spørsmål 3 i spesifikasjonen for 8.47)."""
 
     @staticmethod
-    def _tilby(tmp_path, versjon, svar=None, ja=None):
+    def _tilby(tmp_path, versjon, ja=None):
         rot = tmp_path / "rot"
         (rot / "src" / "static").mkdir(parents=True, exist_ok=True)
         (rot / "src" / "static" / "ikon.ico").write_bytes(b"")
@@ -166,14 +169,10 @@ class TestSnarveien:
             (rot / fil).write_text("@echo off\n", encoding="utf-8")
         skrivebord = tmp_path / "skrivebord"
         skrivebord.mkdir(exist_ok=True)
-        miljoe = {
-            "OSE_SKRIVEBORD": str(skrivebord),
-            "OSE_START_SVAR_SNARVEI": svar or "",
-            "OSE_START_SVAR_JA": ja or "",
-        }
+        miljoe = {"OSE_SKRIVEBORD": str(skrivebord), "OSE_START_SVAR_JA": ja or ""}
         skript = (
             "[Console]::OutputEncoding = [Text.Encoding]::UTF8; "
-            f". '{ROT / 'start' / 'snarvei.ps1'}'; Tilby-Snarvei {versjon} '{rot}'"
+            f". '{ROT / 'start' / 'snarvei.ps1'}'; Lag-Snarvei {versjon} '{rot}'"
         )
         return _ps(skript, miljoe), rot, skrivebord
 
@@ -186,56 +185,56 @@ class TestSnarveien:
         ).stdout.splitlines()
         return ut[0], ut[1], ut[2]
 
+    @staticmethod
+    def _nei(rot: Path, fil: str) -> None:
+        (rot / "data").mkdir(parents=True, exist_ok=True)
+        (rot / "data" / fil).write_text("Svaret var nei. Slett fila for å bli spurt igjen.\n", encoding="utf-8")
+
     @pytest.mark.parametrize(
         ("versjon", "navn", "fil"),
         [("ekte", "OSE Signal", "Start den ekte versjonen.cmd"), ("demo", "OSE Signal (demo)", "Start demoen.cmd")],
     )
-    def test_ja_lager_snarveien_med_ikonet(self, tmp_path, versjon, navn, fil):
+    def test_snarveien_lages_med_ikonet_uten_spoersmaal(self, tmp_path, versjon, navn, fil):
         """Ville feilet hvis snarveien ikke ble laget, startet en annen fil
-        enn dobbeltklikket, manglet ikonet, eller demoen fikk samme navn."""
-        svar, rot, skrivebord = self._tilby(tmp_path, versjon, "j")
+        enn dobbeltklikket, manglet ikonet, demoen fikk samme navn, eller
+        vinduet spurte."""
+        svar, rot, skrivebord = self._tilby(tmp_path, versjon)
         lnk = skrivebord / f"{navn}.lnk"
         assert lnk.exists(), svar.stdout + svar.stderr
-        # Gjennomgangen av spørsmål 8 (VG1): spørsmålet står i vinduet.
-        assert f"Lage snarveien «{navn}» på skrivebordet? Skriv j" in svar.stdout
+        assert svar.stdout.strip() == f"Snarveien «{navn}» ligger på skrivebordet."
         maal, ikonet, mappe = self._maalet(lnk)
         assert Path(maal) == rot / fil
         # Ikonet er fila i src\static, og den finnes (gjennomgangen, VG5).
         fil_, nr = ikonet.rsplit(",", 1)
         assert Path(fil_) == rot / "src" / "static" / "ikon.ico" and Path(fil_).exists() and nr == "0"
         assert Path(mappe) == rot
+        assert not (rot / "data").exists()
 
-    def test_nei_huskes_og_spoersmaalet_kommer_ikke_igjen(self, tmp_path):
-        """Ville feilet hvis et nei ikke ble husket, så vinduet spurte hver gang."""
-        svar, rot, skrivebord = self._tilby(tmp_path, "ekte", "n")
-        assert not list(skrivebord.iterdir())
-        assert (rot / "data" / "snarvei-nei-ekte").exists()
-        assert "spør ikke igjen" in svar.stdout
-        # Nå svares ja, men nei er husket, så det spørres ikke og lages ingen snarvei.
-        svar, _, skrivebord = self._tilby(tmp_path, "ekte", "j")
+    def test_et_nei_fra_foer_gjelder(self, tmp_path):
+        """Ville feilet hvis et nei fra før 8.47 ble overstyrt."""
+        self._nei(tmp_path / "rot", "snarvei-nei-ekte")
+        svar, _, skrivebord = self._tilby(tmp_path, "ekte")
         assert not list(skrivebord.iterdir()) and svar.stdout.strip() == ""
 
-    def test_finnes_snarveien_spoerres_det_ikke(self, tmp_path):
-        """Ville feilet hvis vinduet spurte igjen når snarveien finnes."""
-        self._tilby(tmp_path, "ekte", "j")
-        svar, rot, _ = self._tilby(tmp_path, "ekte", "n")
-        assert svar.stdout.strip() == "" and not (rot / "data" / "snarvei-nei-ekte").exists()
+    def test_finnes_snarveien_skjer_ingenting(self, tmp_path):
+        """Ville feilet hvis vinduet laget snarveien eller skrev noe igjen når
+        den finnes."""
+        self._tilby(tmp_path, "ekte")
+        svar, rot, _ = self._tilby(tmp_path, "ekte")
+        assert svar.stdout.strip() == "" and not (rot / "data").exists()
 
-    def test_en_doed_snarvei_tilbys_paa_nytt(self, tmp_path):
-        """Ville feilet hvis en snarvei til en slettet mappe stoppet spørsmålet
-        for alltid (gjennomgangen, BH2)."""
-        self._tilby(tmp_path, "ekte", "j")
+    def test_en_doed_snarvei_lages_paa_nytt(self, tmp_path):
+        """Ville feilet hvis en snarvei til en slettet mappe ble stående
+        (gjennomgangen, BH2), eller ble regnet som en annen kopi."""
+        self._tilby(tmp_path, "ekte")
         lnk = tmp_path / "skrivebord" / "OSE Signal.lnk"
         _ps(
             f"$s = (New-Object -ComObject WScript.Shell).CreateShortcut('{lnk}'); $s.TargetPath = '{tmp_path / 'borte' / 'x.cmd'}'; $s.Save()",
             {},
         )
-        svar, _, _ = self._tilby(tmp_path, "ekte", "j")
+        svar, _, _ = self._tilby(tmp_path, "ekte")
         assert Path(self._maalet(lnk)[0]) == tmp_path / "rot" / "Start den ekte versjonen.cmd"
-        # Gjennomgangen av spørsmål 8 (VG2): en død snarvei er ikke en annen
-        # kopi, så den tilbys som før, uten å si hvilken mappe.
-        assert "Lage snarveien «OSE Signal»" in svar.stdout and "starter kopien i" not in svar.stdout
-        assert "ligger på skrivebordet" in svar.stdout
+        assert svar.stdout.strip() == "Snarveien «OSE Signal» ligger på skrivebordet."
 
     @staticmethod
     def _pek(lnk: Path, maal: Path, argumenter: str = "") -> None:
@@ -264,131 +263,85 @@ class TestSnarveien:
         ("versjon", "navn", "fil"),
         [("ekte", "OSE Signal", "Start den ekte versjonen.cmd"), ("demo", "OSE Signal (demo)", "Start demoen.cmd")],
     )
-    def test_en_snarvei_til_en_annen_kopi_ja_flytter_den_hit(self, tmp_path, versjon, navn, fil):
-        """Spørsmål 8 (gruppens svar 11.11 kl. 13:47). Ville feilet hvis en
-        snarvei til en annen kopi som finnes, ble stående uten spørsmål,
-        hvis vinduet ikke sa hvilken mappe den peker på, eller hvis ja ikke
-        rettet den hit med ikonet og mappa til denne kopien. Gjennomgangen:
-        eller hvis spørsmålet ikke sa denne kopien (VG1), eller argumenter
-        fra den gamle snarveien ble stående (ECH3)."""
+    def test_en_snarvei_til_en_annen_kopi_starter_denne_kopien(self, tmp_path, versjon, navn, fil):
+        """Spørsmål 3 i 8.47 (før: spørsmål 8, svaret 11.11 kl. 13:47). Ville
+        feilet hvis en snarvei til en annen kopi som finnes, ble stående,
+        hvis vinduet spurte, eller hvis snarveien ikke fikk ikonet og mappa
+        til denne kopien, eller argumenter fra den gamle ble stående (ECH3)."""
         annen = self._annen_kopi(tmp_path)
         lnk = tmp_path / "skrivebord" / f"{navn}.lnk"
         self._pek(lnk, annen / fil, "--gammel")
         assert self._argumentene(lnk) == "[--gammel]"
-        svar, rot, _ = self._tilby(tmp_path, versjon, "j")
-        assert f"starter kopien i {annen}." in svar.stdout, svar.stdout + svar.stderr
-        assert f"Skal den starte denne kopien ({rot}) i stedet? Skriv j" in svar.stdout
+        svar, rot, _ = self._tilby(tmp_path, versjon)
+        assert svar.stdout.strip() == f"Snarveien «{navn}» starter nå denne kopien.", svar.stdout + svar.stderr
         assert self._argumentene(lnk) == "[]"
-        assert "starter nå denne kopien" in svar.stdout
         maal, ikonet, mappe = self._maalet(lnk)
         assert Path(maal) == rot / fil and Path(mappe) == rot
         assert Path(ikonet.rsplit(",", 1)[0]) == rot / "src" / "static" / "ikon.ico"
         assert not (rot / "data").exists() and not (annen / "data").exists()
 
-    @pytest.mark.parametrize(
-        ("versjon", "navn", "fil"),
-        [("ekte", "OSE Signal", "Start den ekte versjonen.cmd"), ("demo", "OSE Signal (demo)", "Start demoen.cmd")],
-    )
-    def test_en_snarvei_til_en_annen_kopi_nei_huskes_i_denne_kopien(self, tmp_path, versjon, navn, fil):
-        """Spørsmål 8. Ville feilet hvis nei flyttet snarveien, ble husket i
-        den andre kopien eller ikke ble husket, så vinduet spurte hver gang."""
+    def test_et_nei_til_aa_flytte_fra_foer_gjelder(self, tmp_path):
+        """Ville feilet hvis et nei fra før 8.47 til å la snarveien starte
+        denne kopien ble overstyrt, eller gjaldt den andre kopien."""
         annen = self._annen_kopi(tmp_path)
-        lnk = tmp_path / "skrivebord" / f"{navn}.lnk"
-        self._pek(lnk, annen / fil)
-        svar, rot, _ = self._tilby(tmp_path, versjon, "n")
-        assert (
-            f"starter kopien i {annen}." in svar.stdout
-            and "Snarveien er som før. Vinduet spør ikke igjen." in svar.stdout
-        )
-        assert Path(self._maalet(lnk)[0]) == annen / fil
-        # Gjennomgangen (ECH1): neiet har sin egen fil, så det ikke stopper
-        # tilbudet om en snarvei som senere blir død.
-        assert (rot / "data" / f"snarvei-nei-flytt-{versjon}").exists() and not (annen / "data").exists()
-        assert not (rot / "data" / f"snarvei-nei-{versjon}").exists()
-        # Neste gang svares ja, men neiet er husket, så det spørres ikke.
-        svar, _, _ = self._tilby(tmp_path, versjon, "j")
-        assert svar.stdout.strip() == "" and Path(self._maalet(lnk)[0]) == annen / fil
+        lnk = tmp_path / "skrivebord" / "OSE Signal.lnk"
+        self._pek(lnk, annen / "Start den ekte versjonen.cmd")
+        self._nei(tmp_path / "rot", "snarvei-nei-flytt-ekte")
+        svar, _, _ = self._tilby(tmp_path, "ekte")
+        assert svar.stdout.strip() == "" and Path(self._maalet(lnk)[0]) == annen / "Start den ekte versjonen.cmd"
 
-    def test_en_snarvei_hit_med_andre_store_bokstaver_gir_ikke_spoersmaalet(self, tmp_path):
-        """Spørsmål 8. Ville feilet hvis en snarvei til denne kopien, skrevet
-        med andre store og små bokstaver, ble regnet som en annen kopi."""
+    def test_en_snarvei_hit_med_andre_store_bokstaver_er_denne(self, tmp_path):
+        """Ville feilet hvis en snarvei til denne kopien, skrevet med andre
+        store og små bokstaver, ble regnet som en annen kopi."""
         rot = tmp_path / "rot"
         self._pek(tmp_path / "skrivebord" / "OSE Signal.lnk", Path(str(rot / "Start den ekte versjonen.cmd").upper()))
         # Gjennomgangen (BH5): snarveien har faktisk lagret stien med store bokstaver.
         assert self._maalet(tmp_path / "skrivebord" / "OSE Signal.lnk")[0].isupper()
-        svar, rot, _ = self._tilby(tmp_path, "ekte", "n")
+        svar, rot, _ = self._tilby(tmp_path, "ekte")
         assert svar.stdout.strip() == "" and not (rot / "data").exists()
 
-    def test_et_nei_til_aa_flytte_stopper_ikke_tilbudet_naar_den_blir_doed(self, tmp_path):
-        """Gjennomgangen av spørsmål 8 (ECH1, middels). Ville feilet hvis et
-        nei til å la snarveien starte denne kopien ble husket i samme fil som
-        et nei til å lage den, så en snarvei som ble død da den andre kopien
-        ble slettet, aldri ble tilbudt på nytt."""
+    def test_et_nei_til_aa_flytte_stopper_ikke_snarveien_naar_den_blir_doed(self, tmp_path):
+        """Gjennomgangen av spørsmål 8 i 3.6 (ECH1). Ville feilet hvis et nei
+        til å flytte snarveien stoppet en ny snarvei når den andre kopien er
+        slettet."""
         annen = self._annen_kopi(tmp_path)
         lnk = tmp_path / "skrivebord" / "OSE Signal.lnk"
         self._pek(lnk, annen / "Start den ekte versjonen.cmd")
-        self._tilby(tmp_path, "ekte", "n")
+        self._nei(tmp_path / "rot", "snarvei-nei-flytt-ekte")
         shutil.rmtree(annen)
-        svar, rot, _ = self._tilby(tmp_path, "ekte", "j")
-        assert "Lage snarveien «OSE Signal»" in svar.stdout, svar.stdout + svar.stderr
+        svar, rot, _ = self._tilby(tmp_path, "ekte")
+        assert svar.stdout.strip() == "Snarveien «OSE Signal» ligger på skrivebordet.", svar.stdout + svar.stderr
         assert Path(self._maalet(lnk)[0]) == rot / "Start den ekte versjonen.cmd"
 
     def test_en_snarvei_til_noe_annet_blir_staaende(self, tmp_path):
-        """Gjennomgangen av spørsmål 8 (ECH3). Ville feilet hvis en snarvei
-        med samme navn til noe annet enn startfila, her en annen fil i den
-        andre mappa, ble regnet som en annen kopi og kunne overskrives."""
+        """Gjennomgangen av spørsmål 8 i 3.6 (ECH3). Ville feilet hvis en
+        snarvei med samme navn til noe annet enn startfila ble overskrevet."""
         annen = self._annen_kopi(tmp_path)
         noe = annen / "noe annet.cmd"
         noe.write_text("@echo off\n", encoding="utf-8")
         lnk = tmp_path / "skrivebord" / "OSE Signal.lnk"
         self._pek(lnk, noe)
-        svar, rot, _ = self._tilby(tmp_path, "ekte", "j")
+        svar, rot, _ = self._tilby(tmp_path, "ekte")
         assert svar.stdout.strip() == "" and Path(self._maalet(lnk)[0]) == noe and not (rot / "data").exists()
 
-    @pytest.mark.parametrize("svar", [" ", "nei", "x"])
-    def test_alt_annet_enn_ja_er_nei(self, tmp_path, svar):
-        """Ville feilet hvis et tomt svar (bare Enter) eller et annet svar
-        enn ja laget snarveien (gjennomgangen, VG4)."""
-        _, rot, skrivebord = self._tilby(tmp_path, "ekte", svar)
-        assert not list(skrivebord.iterdir()) and (rot / "data" / "snarvei-nei-ekte").exists()
-
-    def test_et_nei_som_ikke_kan_huskes_stopper_ikke_appen(self, tmp_path):
-        """Ville feilet hvis et nei som ikke kunne skrives, ga en feil som
-        trap i start.ps1 gjør om til Stopp, som stopper serveren
-        (gjennomgangen, ECH1 og VG6). data er her en fil, ikke en mappe."""
-        rot = tmp_path / "rot"
-        rot.mkdir()
-        (rot / "data").write_text("", encoding="utf-8")
-        skrivebord = tmp_path / "skrivebord"
-        skrivebord.mkdir()
-        skript = (
-            "$ErrorActionPreference = 'Stop'; [Console]::OutputEncoding = [Text.Encoding]::UTF8; "
-            f". '{ROT / 'start' / 'snarvei.ps1'}'; Tilby-Snarvei ekte '{rot}'; Write-Output 'videre'"
-        )
-        svar = _ps(skript, {"OSE_SKRIVEBORD": str(skrivebord), "OSE_START_SVAR_SNARVEI": "n", "OSE_START_SVAR_JA": ""})
-        assert svar.returncode == 0 and "videre" in svar.stdout, svar.stdout + svar.stderr
-        assert "kunne ikke huskes" in svar.stdout
-
     def test_ci_gir_ingen_snarvei(self, tmp_path):
-        """Ville feilet hvis CI (OSE_START_SVAR_JA=1) laget en snarvei eller ventet på et svar."""
-        svar, rot, skrivebord = self._tilby(tmp_path, "ekte", None, "1")
+        """Ville feilet hvis CI (OSE_START_SVAR_JA=1) laget en snarvei."""
+        svar, rot, skrivebord = self._tilby(tmp_path, "ekte", "1")
         assert svar.returncode == 0 and not list(skrivebord.iterdir()) and not (rot / "data").exists()
 
 
 class TestStartskriptet:
-    def test_startskriptet_tilbyr_snarveien_naar_appen_svarer(self):
-        """Ville feilet hvis start.ps1 ikke tilbød snarveien, eller gjorde det
+    def test_startskriptet_lager_snarveien_naar_appen_svarer(self):
+        """Ville feilet hvis start.ps1 ikke laget snarveien, eller gjorde det
         før appen svarte."""
         tekst = (ROT / "start" / "start.ps1").read_text(encoding="utf-8-sig")
         assert ". (Join-Path $PSScriptRoot 'snarvei.ps1')" in tekst
         # Gjennomgangen (VG2, VG3, ECH2): med rota som argument, før ventingen
-        # på serveren, og bare mens den kjører. Rettet 2026-11-12 (story 3.7,
-        # svaret 11.11 kl. 22:07): her sto «etter at nettleseren er åpnet».
-        # Nå spør vinduet først, og nettleseren åpnes etter svaret
-        # (test_snarveien_foer_nettleseren_3_7.py).
+        # på serveren, og bare mens den kjører. Story 8.47: med adressen til
+        # lenken etter nettleseren (test_installasjonen_uten_hjelp_8_47.py).
         kall = (
             "Snarvei-Og-Nettleser $Versjon (Split-Path -Parent $PSScriptRoot) "
-            "{ -not $server.HasExited } { Start-Process $Adresse }"
+            "{ -not $server.HasExited } { Start-Process $Adresse } $Adresse"
         )
         assert tekst.count(kall) == 1
         assert tekst.index(kall) < tekst.index("$server.WaitForExit()")
@@ -402,7 +355,15 @@ class TestDokumentene:
         """Ville feilet hvis README-en eller installasjonen ikke nevnte
         snarveien, ikonet eller at mobil kommer senere."""
         readme = (ROT / "README.md").read_text(encoding="utf-8")
-        assert "snarveien «OSE Signal» med ikonet på skrivebordet, eller «OSE Signal (demo)» for demoen" in readme
+        # Story 9.35 (gruppens svar 14.12 kl. 00:21): snarveien står i stegene og i
+        # «Bare se demoen?», og ikonet i «Ekstra, ferdig». Var «snarveien «OSE Signal»
+        # med ikonet på skrivebordet, eller «OSE Signal (demo)» for demoen».
+        # Svarene kl. 14:05–15:10 (`bcc2f20f`) og malen 02:00 (`ec26817d`): de to snarveiene
+        # står i tabellen i steg 6, og ikonet i punktet om installasjonen uten valg. Setningen
+        # om at begge kan ligge på samme maskin, sto i «Bare se demoen?», som er tatt ut.
+        assert "| Den ekte versjonen | snarveien «OSE Signal» | «Start den ekte versjonen» |" in readme
+        assert "| Demoen | snarveien «OSE Signal (demo)» | «Start demoen» |" in readme
+        assert "- Installasjonen uten valg: Gemma, snarveien og nettsiden av seg selv, og ikonet i fanen\n" in readme
         assert "Der står også snarveien på skrivebordet i Windows" in readme
         # Story 9.19 (gruppens svar 17.11 kl. 18:26): «mobil kanskje kommer senere»,
         # likt i README-en og installasjonen. Ville feilet med de gamle ordene igjen.
@@ -410,7 +371,13 @@ class TestDokumentene:
         # bildene fra smal skjerm, og er tatt ut av avsnittet «Første gang». Svaret 17.11 er
         # erstattet bare for README-en; installasjonen har setningen som før.
         assert "Mobil kommer kanskje senere" not in readme
-        assert readme.count("så mobil kanskje kommer senere.") == 1
+        # Story 9.35 (gruppens svar 14.12 kl. 01:21 og samlet1 kl. 01:23): linja om 390 px
+        # er tatt ut, og mobil står under «Senere, ikke i v1». Svaret 04.12 er erstattet
+        # for README-en; installasjonen har setningen som før.
+        assert "så mobil kanskje kommer senere." not in readme
+        # Malen 02:00 (`ec26817d`): «Senere, ikke i v1» er en overskrift, ikke en knapp.
+        senere = readme.split("\n### Senere, ikke i v1\n", 1)[1].split("\n## ", 1)[0]
+        assert "- **Mobil:** appen svarer bare på maskinen den kjører på." in senere
         assert "Mobil kommer i en senere versjon" not in readme
         inst = (ROT / "docs" / "installasjon.md").read_text(encoding="utf-8")
         assert "snarveien «OSE Signal» på skrivebordet, eller «OSE Signal (demo)» for demoen" in inst
@@ -418,7 +385,7 @@ class TestDokumentene:
         assert "Mobil kommer i en senere versjon" not in inst
         # Spørsmål 8 (gruppens svar 11.11 kl. 13:47): én setning om en
         # snarvei til en annen kopi. Ville feilet hvis den manglet.
+        # Story 8.47 (spørsmål 3): uten spørsmål starter snarveien denne kopien.
         assert (
-            "Starter snarveien en annen kopi av appen, sier vinduet hvilken mappe den peker på, og spør én gang "
-            "om den skal starte denne kopien i stedet." in inst
+            "Starter snarveien en annen kopi av appen, starter den denne kopien etterpå, og vinduet sier det." in inst
         )

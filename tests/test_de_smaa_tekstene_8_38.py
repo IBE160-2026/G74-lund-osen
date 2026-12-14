@@ -596,29 +596,92 @@ class TestHjelpen:
         linjene = re.findall(r'<p class="lukkes">(.*?)</p>', side)
         assert linjene and set(linjene) == {"Lukk: trykk på samme ? igjen, eller på «Lukk» eller Esc."}
 
-    def test_boerslista(self, monkeypatch):
-        """Ville feilet med datoen skrevet inn (AK51, spørsmål 36)."""
-        from pathlib import PurePath
+    def test_boerslista(self):
+        """Ville feilet med datoen skrevet inn (AK51, spørsmål 36).
+        Story 8.46: fila er den nyeste under data/ (boerslista.listefil), i
+        tmp_path i testene (tests/conftest.py), ikke en fast sti."""
+        import json
 
         import boerslista
+        import lagring_fil
         import omsetning
 
+        # Gjennomgangen av 8.46, T7: en fil uten aksjer hoppes over, så
+        # filene har én aksje hver.
+        en_aksje = json.dumps([{"Code": "NYA", "Name": "Ny Aksje ASA", "Type": "Common Stock"}])
+        data = lagring_fil.DATA_KATALOG
+        (data / "proever").mkdir(parents=True)
+        (data / "proever" / "symbolliste-OL-2026-10-22.json").write_text(en_aksje, encoding="utf-8")
         assert ht.hjelpetekster()["boerslista"].tekst.startswith("Lista over Oslo Børs er fra 22.10.2026.")
-        # Svaret på S1: fila står i boerslista.py, og omsetning.py bruker den samme.
-        assert omsetning.LISTEFIL is boerslista.LISTEFIL
-        monkeypatch.setattr(boerslista, "LISTEFIL", PurePath("data/proever/symbolliste-OL-2027-01-15.json"))
+        # Svaret på S1: fila finnes i boerslista.py, og omsetning.py bruker den samme.
+        assert omsetning.boerslista_dato is boerslista.boerslista_dato
+        (data / "db" / "boerslista").mkdir(parents=True, exist_ok=True)
+        (data / "db" / "boerslista" / "symbolliste-OL-2027-01-15.json").write_text(en_aksje, encoding="utf-8")
         assert "15.01.2027" in ht.hjelpetekster()["boerslista"].tekst
 
     def test_les_boerslista_bruker_samme_fil(self):
         """Ville feilet hvis --les-boerslista leste en annen fil enn den
-        datoen leses av (AK51)."""
-        kilde = (ROT / "src" / "fetch_prices.py").read_text(encoding="utf-8")
-        assert "les_boerslista(lagring_sqlite.BASE_STI, omsetning.LISTEFIL)" in kilde
+        datoen leses av (AK51). Story 8.46: begge er den nyeste."""
+        import json
+        import sqlite3
+
+        import fetch_prices
+        import lagring_fil
+        import lagring_sqlite
+
+        data = lagring_fil.DATA_KATALOG
+        for mappe, dato, kode in (("proever", "2026-10-22", "GML"), ("db/boerslista", "2027-01-15", "NYA")):
+            (data / mappe).mkdir(parents=True, exist_ok=True)
+            (data / mappe / f"symbolliste-OL-{dato}.json").write_text(
+                json.dumps([{"Code": kode, "Name": f"{kode} ASA", "Type": "Common Stock"}]), encoding="utf-8"
+            )
+        fetch_prices.main(["--les-boerslista"])
+        assert "15.01.2027" in ht.hjelpetekster()["boerslista"].tekst
+        tilkobling = sqlite3.connect(lagring_sqlite.BASE_STI)
+        try:
+            assert tilkobling.execute("SELECT kode FROM boersliste").fetchall() == [("NYA",)]
+        finally:
+            tilkobling.close()
 
     def test_boerslista_bare_i_den_ekte(self, request):
         """Ville feilet hvis datoen for Oslo Børs sto i demoen, som har
-        oppdiktede selskaper (AK51)."""
-        assert "Lista over Oslo Børs er fra" not in _side(request.getfixturevalue("klient"), "/folg")
+        oppdiktede selskaper (AK51). Gjennomgangen av 8.46, T14 (TH7): en
+        lista er lagret først, så datoen ville stått, og teksten for en tom
+        liste står heller ikke i demoen."""
+        import json
+
+        import boerslista
+        import lagring_fil
+
+        mappe = lagring_fil.DATA_KATALOG / "db" / "boerslista"
+        mappe.mkdir(parents=True, exist_ok=True)
+        (mappe / "symbolliste-OL-2026-10-22.json").write_text(
+            json.dumps([{"Code": "NYA", "Name": "Ny Aksje ASA", "Type": "Common Stock"}]), encoding="utf-8"
+        )
+        assert boerslista.boerslista_dato() is not None
+        side = _side(request.getfixturevalue("klient"), "/folg")
+        assert "Lista over Oslo Børs er fra" not in side and boerslista.IKKE_HENTET not in side
+
+    def test_datoen_regnes_bare_i_den_ekte(self, request, monkeypatch):
+        """Gjennomgangen av 8.46, T10 (BL8): ville feilet hvis datoen for lista
+        over Oslo Børs ble regnet (glob i data/) på hver side i demoen, der den
+        ikke vises, eller ikke i den ekte versjonen, der den står bak «?»."""
+        import boerslista
+
+        kall = []
+        den_ekte_listefil = boerslista.listefil
+
+        def tell(*args, **kwargs):
+            kall.append(1)
+            return den_ekte_listefil(*args, **kwargs)
+
+        monkeypatch.setattr(boerslista, "listefil", tell)
+        demo = request.getfixturevalue("klient")
+        for adresse in ("/", "/folg"):
+            _side(demo, adresse)
+        assert kall == []
+        _side(request.getfixturevalue("ekte"), "/folg")
+        assert kall
 
     def test_kallene(self, monkeypatch):
         """Ville feilet med «margin» (AK53, spørsmål 39)."""
@@ -643,7 +706,9 @@ class TestHjelpen:
         assert "så den merkes «Utenfor målingen» når den følges, til omsetningen er målt." in malen
         assert '<span class="ikke-maalt">ikke målt ennå</span>' in malen
         steg = next(s["html"] for s in omvisning.omvisningen(side="folg") if s["nr"] == 29)
-        assert "merkes «Utenfor målingen» når den følges." in steg.replace("&#171;", "«").replace("&#187;", "»")
+        # Gruppens svar 14.12 kl. 19:59: steg 29 sier det samme som de tre andre
+        # stedene med én setning under merket, og testen sjekker den ordrett.
+        assert "Kan følges, og merkes da «Utenfor målingen»." in steg.replace("&#171;", "«").replace("&#187;", "»")
         side = _side(request.getfixturevalue("klient"), "/folg")
         assert t["ikke_maalt_folg"].tekst in side.replace("&#171;", "«").replace("&#187;", "»")
 

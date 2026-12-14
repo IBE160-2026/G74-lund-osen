@@ -63,6 +63,12 @@
   {#- Story 8.29 (gruppens svar 13.11 kl. 10:32-10:54, tavla «Min liste»
       13.10): én overskrift for delen, med id-en delen viser til. Gjennomgangen
       (BH1): titlene i stegkortene er h3, så nivåene går h2, h3, h4. #}
+  {#- Gruppens svar 14.12 kl. 15:10: den ekte versjonen har overskriften
+      «Din egen liste» uten innledningen og stegkortene, og statuslinja fra
+      steg 2 øverst. Demoen har overskriften, innledningen og stegkort 1 og 2
+      som før. Stegkort 3 «Velg aksjene dine» er tatt bort i begge, og de
+      ferdige listene står ved «+ Følg en aksje» under «Følg flere aksjer». #}
+  {% if eksempeltall %}
   <h2 id="egen-liste-tittel">Din egen liste: kom i gang</h2>
   <p>Appen kjører på din egen maskin, så det finnes ingen innlogging hos oss. Du trenger bare din egen gratiskonto hos EODHD. Da velger du selv hvilke aksjer du følger.</p>
   {#- Story 8.22 (utdraget §2): de tre stegene som kort. Steg 2 er en
@@ -91,46 +97,22 @@
       <p>Nøkkelen står på kontosiden hos EODHD. Startskriptet til den ekte versjonen spør etter den første gang, og den lagres bare på denne maskinen.</p>
       {#- Tillegg 4 til 8.22: statusen regnet av siste henting, uten kall og
           uten å lese .env. Story 8.26: én linje med ✓, i samme stil i demoen. #}
-      <p class="handling">
-      {%- if eksempeltall %}<span class="noekkelstatus virker"><span class="hake" aria-hidden="true">✓</span> Demoen trenger ingen nøkkel.</span>
-      {%- elif egne.henting %}<span class="noekkelstatus virker"><span class="hake" aria-hidden="true">✓</span> Nøkkelen virket ved siste henting {{ egne.henting.dag|dato }}, som brukte minst {{ egne.henting.serier }} av {{ egne.kall.kvote }} kall.</span>
-      {%- else %}<span class="noekkelstatus">Ingen henting har lagret kurser ennå. Startes den ekte versjonen med startskriptet, spør det etter nøkkelen første gang, og hentingen går med en gang. Har den feilet, kan nøkkelen være feil: se «Slik bytter du nøkkel»{% if vis_hjelp is not defined or vis_hjelp %} bak «?»{% endif %}.</span>{% endif -%}
-      </p>
+      <p class="handling"><span class="noekkelstatus virker"><span class="hake" aria-hidden="true">✓</span> Demoen trenger ingen nøkkel.</span></p>
       {#- Gjennomgangen av tillegg 12 (ECH1, BH2): med «Vis hjelp» av står det
           som ellers står bak «?», i kortet. #}
       {% if vis_hjelp is defined and not vis_hjelp %}<p class="uten-hjelp"><strong>Slik bytter du nøkkel:</strong> {{ hjelp.tekst("bytt_noekkel").tekst }} {{ hjelp.tekst("bytt_noekkel_docker").tekst }}</p>{% endif %}
     </li>
-    <li class="kort-steg">
-      <div class="steg-topp"><span class="stegnummer" aria-hidden="true">3</span><h3>Velg aksjene dine</h3> {{ hjelpeknapp("hjelp-kallene", "Hjelp: kallene og de ferdige listene") }}</div>
-      {#- Gjennomgangen (BH3, ECH2): tallet regnes av lista, og den ferdige
-          lista nevnes bare når det finnes en. #}
-      <p>Start med dagens {{ egne.antall_naa }}{% if egne.mest_omsatte %} eller en ferdig liste{% elif egne.ferdige %} eller en ferdig liste for én bransje{% endif %}, og bytt ut dem du vil. Du kan ha opptil {{ egne.tak }}.</p>
-      {#- Story 8.11 og tillegg 3 til 8.22: de ferdige listene som brikker med
-          ikonet og antallet, til siden «Er du sikker?» (/ferdig-liste). #}
-      {#- Story 8.28 (FR-412): «De 15 mest omsatte» på hele børsen står først,
-          med antallet, og går til den samme siden «Er du sikker?». #}
-      {% if egne.ferdige or egne.mest_omsatte %}
-      <ul class="ferdige-knapper" id="ferdige-lister" aria-label="Start fra en ferdig liste">
-      {% if egne.mest_omsatte %}
-        <li><a class="knapp ferdigknapp" href="/ferdig-liste?liste={{ egne.mest_omsatte_noekkel }}">{{ egne.mest_omsatte_navn }} <span class="antall">{{ egne.mest_omsatte|length }}</span><span class="skjult"> {{ "aksje" if egne.mest_omsatte|length == 1 else "aksjer" }}</span></a></li>
-      {% endif %}
-      {% for bransje, aksjene in egne.ferdige.items() %}
-        <li><a class="knapp ferdigknapp" href="/ferdig-liste?bransje={{ bransje|urlencode }}">{{ bransjesymbol(bransje) }}{{ bransje }} <span class="antall">{{ aksjene|length }}</span><span class="skjult"> {{ "aksje" if aksjene|length == 1 else "aksjer" }}</span></a></li>
-      {% endfor %}
-      </ul>
-      {% endif %}
-      {% if vis_hjelp is defined and not vis_hjelp %}<p class="uten-hjelp">{{ hjelp.tekst("kallene_lista").tittel }} {{ hjelp.tekst("kallene_lista").tekst }}</p>
-      <ul class="kallene">
-        <li>{{ egne.kall.faste }} kall: de {{ egne.kall.faste }} aksjene</li>
-        <li>{{ egne.kall.indeks }} kall: hovedindeksen</li>
-        {% if egne.kall.egne %}<li>{{ egne.kall.egne }} kall: {{ "din egen aksje" if egne.kall.egne == 1 else "dine egne aksjer" }}</li>{% endif %}
-        <li>{{ egne.kall.margin }} kall: margin</li>
-      </ul>{% endif %}
-      <p class="handling">
-        {% if egne.full %}<span class="full">{{ full_tekst }}</span>{% else %}<a class="knapp hoved" href="{{ folglenke() }}">+ Følg en aksje</a>{% endif %}
-      </p>
-    </li>
   </ol>
+  {% else %}
+  <h2 id="egen-liste-tittel">Din egen liste</h2>
+  {#- Statuslinja fra steg 2, regnet av siste henting, uten kall og uten å
+      lese .env (tillegg 4 til 8.22). #}
+  <div class="statuslinje">
+    {%- if egne.henting %}<span class="noekkelstatus virker"><span class="hake" aria-hidden="true">✓</span> Nøkkelen virket ved siste henting {{ egne.henting.dag|dato }}, som brukte minst {{ egne.henting.serier }} av {{ egne.kall.kvote }} kall.</span>
+    {%- else %}<span class="noekkelstatus">Ingen henting har lagret kurser ennå. Startes den ekte versjonen med startskriptet, spør det etter nøkkelen første gang, og hentingen går med en gang. Har den feilet, kan nøkkelen være feil: se «Slik bytter du nøkkel»{% if vis_hjelp is not defined or vis_hjelp %} bak «?»{% endif %}.</span>{% endif %} {{ hjelpeknapp("hjelp-noekkel", "Hjelp: slik bytter du nøkkel") }}
+  </div>
+  {% if vis_hjelp is defined and not vis_hjelp %}<p class="uten-hjelp"><strong>Slik bytter du nøkkel:</strong> {{ hjelp.tekst("bytt_noekkel").tekst }} {{ hjelp.tekst("bytt_noekkel_docker").tekst }}</p>{% endif %}
+  {% endif %}
   {#- Story 8.26 (gruppens svar 11.11 kl. 20:39 og tillegg 15, kl. 20:44):
       «Følg flere aksjer» som rådet tegnet. Tallene og rutene regnes av lista
       og taket; teksten om kallene og gratiskontoen står bak «?» (index.html,
@@ -151,11 +133,41 @@
   </div>
   {#- Gjennomgangen (ECH3): med «Vis hjelp» av står teksten om kallene her. #}
   {% if vis_hjelp is defined and not vis_hjelp %}<p class="uten-hjelp">Appen kan følge opptil {{ egne.tak }} aksjer. Hver aksje bruker {{ egne.kall.per_aksje }} av de {{ egne.kall.kvote }} kallene i døgnet, og hovedindeksen {{ egne.kall.indeks }}. Hver bruker har sin egen gratiskonto hos EODHD, så lista di påvirker ingen andre.</p>{% endif %}
-  {% if egne.full %}
-  <p class="flere-setning">Bytt ut en aksje for å følge en annen. Byttet skjer ved neste henting.</p>
-  {% else %}
-  <div class="flere-handling"><p class="flere-setning">Følg en aksje til, eller bytt ut en. Endringen skjer ved neste henting.</p> <a class="knapp hoved" href="{{ folglenke() }}">+ Følg en aksje</a></div>
-  {% endif %}
+  {#- Gruppens svar 14.12 kl. 15:10: én «+ Følg en aksje», med de ferdige
+      listene rett ved siden av. Er lista full, står setningen for full liste
+      og ingen knapp. Teksten når lista over Oslo Børs ikke er hentet (8.46)
+      og hjelpen om kallene og de ferdige listene står her, som i stegkort 3
+      før. #}
+  <div class="flere-handling">
+    {% if egne.full %}<p class="flere-setning">Bytt ut en aksje for å følge en annen. Byttet skjer ved neste henting. {{ hjelpeknapp("hjelp-kallene", "Hjelp: kallene og de ferdige listene") }}</p>
+    {% else %}<p class="flere-setning">Følg en aksje til, bytt ut en, eller start fra en ferdig liste. Endringen skjer ved neste henting.</p>{% endif %}
+    <div class="flere-knapper">
+      {#- CI 14.12 (test_demoen_med_18_8_35, AK5): er lista full, står den godkjente
+        teksten (valg.FULL, svaret 09.12 kl. 11:12 på R6) der knappen ellers
+        står, som i stegkort 3 før. Min liste har ingen annen plass for den. #}
+      {% if egne.full %}<span class="full">{{ full_tekst }}</span>{% endif %}
+      {% if not egne.full %}<a class="knapp hoved" href="{{ folglenke() }}">+ Følg en aksje</a>
+      {{ hjelpeknapp("hjelp-kallene", "Hjelp: kallene og de ferdige listene") }}{% endif %}
+      {% if egne.ferdige or egne.mest_omsatte %}
+      <ul class="ferdige-knapper" id="ferdige-lister" aria-label="Start fra en ferdig liste">
+      {% if egne.mest_omsatte %}
+        <li><a class="knapp ferdigknapp" href="/ferdig-liste?liste={{ egne.mest_omsatte_noekkel }}">{{ egne.mest_omsatte_navn }} <span class="antall">{{ egne.mest_omsatte|length }}</span><span class="skjult"> {{ "aksje" if egne.mest_omsatte|length == 1 else "aksjer" }}</span></a></li>
+      {% endif %}
+      {% for bransje, aksjene in egne.ferdige.items() %}
+        <li><a class="knapp ferdigknapp" href="/ferdig-liste?bransje={{ bransje|urlencode }}">{{ bransjesymbol(bransje) }}{{ bransje }} <span class="antall">{{ aksjene|length }}</span><span class="skjult"> {{ "aksje" if aksjene|length == 1 else "aksjer" }}</span></a></li>
+      {% endfor %}
+      </ul>
+      {% endif %}
+    </div>
+    {% if egne.boerslista_tom %}<p class="boerslista-tom">{{ egne.boerslista_ikke_hentet }}</p>{% endif %}
+  </div>
+  {% if vis_hjelp is defined and not vis_hjelp %}<p class="uten-hjelp">{{ hjelp.tekst("kallene_lista").tittel }} {{ hjelp.tekst("kallene_lista").tekst }}</p>
+  <ul class="kallene">
+    <li>{{ egne.kall.faste }} kall: de {{ egne.kall.faste }} aksjene</li>
+    <li>{{ egne.kall.indeks }} kall: hovedindeksen</li>
+    {% if egne.kall.egne %}<li>{{ egne.kall.egne }} kall: {{ "din egen aksje" if egne.kall.egne == 1 else "dine egne aksjer" }}</li>{% endif %}
+    <li>{{ egne.kall.margin }} kall: margin</li>
+  </ul>{% endif %}
   <div class="bransjekort">
     {% for bransje, aksjene in egne.grupper %}
     <section class="bransjekortet" aria-labelledby="flere-{{ loop.index }}">

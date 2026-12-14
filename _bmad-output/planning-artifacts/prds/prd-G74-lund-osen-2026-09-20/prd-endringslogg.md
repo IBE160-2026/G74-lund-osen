@@ -2,7 +2,7 @@
 title: "Endringslogg for PRD-en"
 status: aktiv
 created: 2026-11-12
-updated: 2026-12-12T13:00
+updated: 2026-12-14T22:20
 ---
 
 # Endringslogg for PRD-en
@@ -1996,3 +1996,29 @@ Linjene fra 8.26 (FR-108) og 3.7 (§4.6, FR-608) kom inn med main 13.11 og står
 *Lagt til 2026-12-12 (story 8.43, spørsmål 13, gruppens svar 11.12 kl. 12:15; videre arbeid):* ingen måling av signalet for aksjer under 32 MNOK før innleveringen. En måling som §7.4 i `malinger.md` for de to nedre nivåene ville vise hvordan sjekkene oppfører seg der, ikke om signalet treffer. Anslaget i `spec-8-43-tre-nivaaer.md` («Hva en måling ville kreve») er 30 kall for 15 aksjer i hvert nivå, og 3–5 timer. Ingen krav er endret.
 
 *Endret 2026-12-12 (FR-415, story 8.43, gjennomgangen 12.12, L5):* ny konsekvens: nivået regnes av det uavrundede tallet, så en aksje som vises som «ca. 10,0 MNOK», kan stå i under 10 MNOK, som merket «Utenfor målingen» (spørsmål 9 i spesifikasjonen for 8.43). Kravet er ellers uendret.
+
+*Endret 2026-12-13 (FR-412 og FR-410, story 8.46, funn 1 i README-prøven 13.12, gruppens svar kl. 21:32, rådet anbefalte det):* hentingen henter lista over aksjene på Oslo Børs med 1 kall når den mangler i basen, bare med kall som er igjen av dagens og aldri fra bonuskvoten, og lagrer svaret urørt under `data/`. Til da sier «Følg en aksje» og steg 3 at lista ikke er hentet ennå. Før ble lista bare lest inn med `--les-boerslista` fra en fil som ikke er i repoet, så en ny installasjon hadde ingen aksjer å følge. Ny konsekvens i FR-412, og konsekvensen i FR-410 sier 17 kall den ene gangen lista hentes.
+
+*Endret 2026-12-13 (FR-415, story 8.46, funn 2 i README-prøven 13.12, samme svar):* med et søk står aksjene der tickeren eller navnet begynner med det som er skrevet, først, og treff inne i navnet etter. Linja «Aksjer appen alt følger, står ikke i lista.» står over søket. Ny konsekvens.
+
+*Endret 2026-12-14 (FR-109, story 8.48, instruksjonen 13.12 kl. 23:47 etter brukertest 3):* omvisningen er i to deler, del 1 «Hvilke aksjer skilte seg ut – og hvorfor?» og del 2 «Slik bruker du resten av appen», med et valgsteg mellom dem og en teller for hver del. «Tilbake» og «Neste» står på samme sted i alle steg, og knappen som avslutter, har sin egen plass. Et lag over siden tar imot trykkene, og ingen tekst ber brukeren trykke. «Omvisning» øverst åpner et valg mellom del 1, del 2 og hele omvisningen, i stedet for å starte uten spørsmål. Omvisningen starter av seg selv de tre første gangene appen åpnes, ikke bare første gang, og ikke etter at del 1 er gått gjennom. To konsekvenser er endret tilsvarende.
+
+*Endret 2026-12-14 (FR-109, story 8.48, gjennomgangen 14.12, M2):* mens omvisningen er åpen, når et trykk på siden ikke siden, men siden kan rulles. Det var et lag over siden som tok imot trykkene, og det tok også rulling og musa. Kravet om at man ikke kan trykke på siden bak, er uendret.
+
+*Endret 2026-12-14 (FR-109, story 8.48, gruppens svar 14.12 kl. 10:50, spørsmål 10):* gangene omvisningen starter av seg selv, telles hver for seg i demoen og i den ekte versjonen, som i 8.44. Det som ble husket før 8.48, leses ikke, så en som har sett omvisningen før, kan få del 1 opptil tre ganger. Kravet er ellers uendret.
+
+*Endret 2026-12-14 (FR-601, FR-603 og FR-607, story 8.49, gruppens svar 14.12 kl. 01:50, steg 1, og kl. 02:05, steg 2, rådet anbefalte det):* når KI-teksten mangler og dagen har en rad i KI-loggen, sier siden grunnen og hva som skjer, på aksjesiden og i «Børsdagen kort fortalt»: språkmodellen svarte ikke, ga ingen tekst, kontrollen eller vakten stoppet teksten, eller den stemmer ikke med det siden viser. En rad står (FR-604), så tekstene sier «for denne dagen» og «Neste børsdag får KI-tekst som vanlig.», ikke at teksten prøves igjen. Før sa FR-601 «Svarte ikke modellen da hentingen gikk, sier den det.» og «Ellers sier den om teksten ikke besto kontrollen, eller ikke stemmer med vurderingen.», og FR-603 «Siden sier da at dagen er uten KI-tekst (FR-601).»
+
+*Endret 2026-12-14 (FR-601, story 8.49, gruppens svar 14.12 kl. 02:25, steg 1, rådet anbefalte det):* «språkmodellen svarte ikke» og «språkmodellen ga ingen tekst» er én tekst, «… språkmodellen ga ingen tekst. Neste børsdag får KI-tekst som vanlig.» En KI-tjeneste som avviste nøkkelen (401 eller 403) eller sa at kvoten er brukt opp (429), får egne tekster, bare når grunnen i raden viser det, og nøkkelen skrives aldri ut. Før skilte FR-601 «språkmodellen ikke svarte (tidsavbrudd, ingen forbindelse, en feilkode fra tjenesten, modellen ikke hentet, eller ikke kalt etter en slik feil samme kjøring)» fra «den ikke ga noen tekst». Endringene i FR-601, FR-603 og FR-607 ble godtatt i gruppens svar kl. 10:50.
+
+*Status 2026-12-14 (SM-1, brukertest 3, gruppens svar 14.12 kl. 13:05):* SM-1 er nådd 13.12, med forbeholdet «så vidt»: én person utenfor gruppen forklarte hvorfor en aksje skiller seg ut, under 5 minutter, uten hjelp, i demoen. Den nøyaktige tiden er ikke notert. Kilden er `docs/brukertest.md`, «Resultatet 13.12 (brukertest 3)». Brukertest 1 (10.11) og 2 (05.12) nådde ikke målet (§8, punkt 28).
+
+*Lukket 2026-12-14 (§8, punkt 27, gruppens svar 14.12 kl. 13:35):* gruppen besvarte begge refleksjonsspørsmålene fra tilbakemeldingen 12.11, også spørsmål 2 om en misvisende KI-tekst med riktige tall. Punktet er lukket.
+
+*Status 2026-12-14 (§8, punkt 28, gruppens svar 14.12 kl. 13:35):* terskelen ble avgjort 06.12 og punktet lukket 10.12. Brukertest 3 ble tatt 13.12 i demoen: forklaringen kom under 5 minutter, «så vidt», så SM-1 er nådd (`docs/brukertest.md`).
+
+*Avgjort 2026-12-14 (FR-606, gruppens svar 14.12 kl. 13:37):* relevansskalaen flyttes ikke til vedlegg A. Den står i §4.6 som plan A, senere, og er ikke bygget i v1.
+
+*Endret 2026-12-14:* faglærer kan lage egen nøkkel, så den ekte versjonen anbefales først, og demoen er ekstra og reserve. (FR-411, gruppens svar 14.12 kl. 13:50 og 13:55; teksten under FR-411 i `prd.md` er endret der den står.)
+
+*Endret 2026-12-14 (§8, punkt 27, gruppens svar 14.12 kl. 20:51):* under tabellen «Må følges opp» i `prd.md` lenker en linje til gruppens svar på refleksjonsspørsmål 2, ordrett i `tilbakemelding-prd-svar.md`. FR-603 er ikke endret.

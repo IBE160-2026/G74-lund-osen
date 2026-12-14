@@ -30,7 +30,7 @@ from pathlib import Path
 from boersdag import forrige_boersdag, innevaerende_boersdag, norsk_dato
 from indeksdata import HOVEDINDEKS, Indeks, kontroller_indeksskriving
 from kilogg import AKSJE, Emne, IkkeInnevaerendeBoersdag, KIRad
-from kursdata import AKSJEUNIVERS, Aksje, Kursrad, kontroller_skriving
+from kursdata import AKSJEUNIVERS, Aksje, Kursrad, kontroller_skriving, visningsnavn
 from lagring_fil import DATA_KATALOG
 from migrering import MigrasjonsFeil, migrer, siste_versjon, versjon
 from minliste import UkjentAksje, kontroller_symbol
@@ -746,7 +746,8 @@ def _post(rad) -> Oversiktspost:
     *felt, grunn, regnet, ut = rad[13:]
     har_rad = grunn is not None or felt[0] is not None
     return Oversiktspost(
-        aksje=Aksje(symbol, ticker, navn, sektor),
+        # Funnet 14.12 kl. 19:20: navnet uten « ASA» der det vises.
+        aksje=Aksje(symbol, ticker, visningsnavn(navn), sektor),
         nyeste=nyeste,
         forrige=forrige,
         hentet=datetime.fromisoformat(hentet) if hentet is not None else None,
@@ -762,9 +763,11 @@ def les_lista(tilkobling: sqlite3.Connection, dato: date, *, godta_en_versjon_ba
     eller etter dato. Rekkefoelgen er rowid, som i oversikten. Bare lesing."""
     _krev_siste_versjon(tilkobling, godta_en_versjon_bak=godta_en_versjon_bak)
     dag = dato.isoformat()
+    # Funnet 14.12 kl. 19:20: navnet uten « ASA», også i grunnlaget KI-teksten
+    # får. Navnet i aksje endres ikke.
     return tuple(
-        Aksje(*rad)
-        for rad in tilkobling.execute(
+        Aksje(symbol, ticker, visningsnavn(navn), sektor)
+        for symbol, ticker, navn, sektor in tilkobling.execute(
             "SELECT symbol, ticker, navn, sektor FROM aksje "
             "WHERE (inn IS NULL OR inn <= ?) AND (ut IS NULL OR ut > ?) ORDER BY rowid",
             (dag, dag),

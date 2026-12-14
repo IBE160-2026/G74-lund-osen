@@ -3,7 +3,7 @@ title: "EXPERIENCE.md — OSE Signal"
 name: OSE Signal
 status: final
 created: 2026-11-22
-updated: 2026-12-12T02:54
+updated: 2026-12-14T17:09
 sources:
   - _bmad-output/planning-artifacts/prds/prd-G74-lund-osen-2026-09-20/prd.md
   - src/app.py
@@ -66,6 +66,8 @@ Panelet «Mine notater» er ingen egen side. Det er et `<aside>` i rammen, fylt 
 - **Siden man står på** er fylt og har `aria-current="page"`. Fra aksjesiden har «Markedsoversikt» `aria-current="true"` (`_ramme.html:55`). Spørsmålene før «Fjern» og «Slett», og feilsiden, har ingen fylt knapp (`bekreft_fjern.html`, `bekreft_slett_notat.html`, `basefeil.html`). «Følg en aksje» fyller «Markedsoversikt», og «Min liste» når siden bytter ut en aksje (`src/app.py:2706`). «Er du sikker?» før en ferdig liste og demosiden for EODHD fyller «Min liste» (`src/app.py:2791`, `src/app.py:2060`), og investorsiden har det samme som aksjesiden (`src/app.py:2077`). Tester: `tests/test_min_liste.py::test_den_fylte_knappen_paa_hver_side`, `tests/test_funnene_8_2b.py::test_aksjesiden_hoerer_til_markedsoversikt_i_stripa`. *Rettet 2026-12-08 (story 8.41; gruppens svar 08.12 kl. 16:55 og 17:44):* på aksjesiden og investorsiden i demoen har knappen for siden man kom fra, «Markedsoversikt», «Børsometer» eller «Min liste», `aria-current="true"`, og «Markedsoversikt» når man åpnet aksjen direkte. «Følg en aksje» fyller «Min liste» også når man kom fra Min liste. Test: `tests/test_tilbake_lenken_8_41.py`.
 - **Ingen brødsmuler.** Veien tilbake er enkeltlenker: «Markedsoversikt» på aksjesiden (`aksje.html:18`), «Tilbake til siste børsdag» (`aksje.html:22-24`), «Til {måned}» i historikken (`aksje.html:452-456`), «Tilbake til {navn}» på investorsiden (`investorside.html:19`), og «Tilbake» eller «Avbryt» på bekreftelsene (`bekreft_fjern.html:19`, `bekreft_slett_notat.html:22`, `ferdig_liste.html:28`, `folg.html:36,63,135`). Test: `tests/test_historikken.py::test_lenken_vises_naar_en_annen_maaned_er_valgt`. *Rettet 2026-12-08 (story 8.41):* lenken øverst på aksjesiden heter «‹ Markedsoversikt», «‹ Børsometer» eller «‹ Min liste» etter siden man kom fra, og går dit med perioden og sorteringen man hadde. Åpnet man aksjen direkte, er den «‹ Markedsoversikt» til `/`. Lenkene nederst på «Følg en aksje» heter «‹ Markedsoversikt» eller «‹ Min liste», ikke «Tilbake».
 - **Bunnlinja** sier «Versjon 1 er ferdig.» (`src/app.py:476`).
+  *Rettet 2026-12-14 (story 8.49, gruppens svar 14.12 kl. 01:50, steg 2):*
+  linja er tatt bort, og `<footer class="bunnlinje">` står tom.
 - **Lenker ut av appen** åpnes i en ny fane, med den skjulte teksten «(åpnes i en ny fane)» (`_ramme.html:90`, `_investorboble.html:13`). Test: `tests/test_vis_meg_rundt_8_26.py::test_alle_lenker_ut_av_appen_i_ny_fane`.
 - **Alle lenkene virker.** Test: `tests/test_utseende.py::test_hver_lenke_gaar_til_en_side_som_finnes`.
 
@@ -192,6 +194,8 @@ Oppførselen. Utseendet står i `DESIGN.md`.
 | Merkene «Egen» og «Utenfor målingen» | «Dine egne aksjer», Min liste, aksjesiden, børsometeret, «Følg en aksje», «Er du sikker?» | «Egen» står ved navnet på en aksje brukeren har valgt selv (`_egne.html:29,150`). «Utenfor målingen» står ved en aksje som omsettes for under grensen signalet er målt på, eller som ikke er målt. På aksjesiden står omsetningen ved siden av (`aksje.html:41-42`, `boersometer.html:120`, `ferdig_liste.html:20`, `folg.html:46,51`) | FR-412, FR-413 (`prd.md:1236,1248`); `tests/test_funnene_8_23.py::test_navnet_og_symbolet_skilles`, `tests/test_utenfor_maalingen_8_11c.py::test_merket_og_den_ferdige_lista_er_enige` |
 
 *Rettet 2026-12-10 (story 8.42, gruppens svar 10.12 kl. 20:05, spørsmål 8):* i periodevelgeren vises en dag valgt i kalenderen i datofeltet med en gang (`hjelp.js`, nederst). «Vis dagen» står for tastaturet og uten skript.
+
+*Rettet 2026-12-14 (story 8.48, gjennomgangen 14.12, L10):* raden «Omvisning» over beskriver omvisningen før 8.48. Nå er den i to deler, med telleren «Del 1: n av 13» og «Del 2: n av N» og et valgsteg mellom dem. «Tilbake» og «Neste» står på samme sted i alle steg, og knappen som avslutter, «Lukk», «Utforsk selv» i valgsteget eller «Ferdig» i det siste steget, har sin egen plass. «Omvisning» i stripa åpner et valg mellom del 1, del 2 og hele omvisningen. Del 1 starter av seg selv de tre første gangene appen åpnes, høyst én gang i fanen, og ikke etter «Utforsk selv» eller «Fortsett til del 2». Mens boksen står, når et trykk på siden ikke siden, men siden kan rulles (`hjelp.js`, `omvisning.py`). Tester: `tests/test_omvisningen_i_to_deler_8_48.py`, `tests/test_omvisningen_i_to_deler_8_48_nettleser.py`.
 
 ## Tilstandsmønstre (State Patterns)
 

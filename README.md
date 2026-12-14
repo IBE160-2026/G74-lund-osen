@@ -4,252 +4,221 @@
 
 Gruppe G74 (Ai Ai Ai) i IBE160 Programmering med KI, Høgskolen i Molde, høsten 2026.
 
-OSE Signal viser 15 aksjer på Oslo Børs som omsettes mye, samlet i én oversikt, og med «Følg en aksje» kan lista ha opptil 18. Tre enkle sjekker – trend, bevegelse og interesse (handelsvolum) – gir hver aksje en signalstyrke fra 0 til 3, så en vanlig sparer kan se hva som har endret seg, og hvorfor. Beregningene gjøres med vanlig programkode, og KI kan forklare signalet med ord. Appen gir ikke råd om å kjøpe eller selge. Versjon 1 er ferdig, og «Ekstra» under «Status» er det som er ferdig utover briefen.
+OSE Signal er utviklet for vanlige sparere som ønsker å bruke fem minutter om morgenen på å få en rask oversikt over hvilke aksjer på Oslo Børs det kan være interessant å følge med på.
 
-Vi kalte appen OSE Signal fordi den viser signaler for aksjer på Oslo Børs. OSE står for Oslo Stock Exchange. Ordet «Signal» viser til de tre tingene vi sjekker for hver aksje: trend, bevegelse og interesse. Jo flere av sjekkene som gir utslag, desto sterkere blir signalet.
+OSE står for Oslo Stock Exchange, mens Signal viser til de tre faktorene vi undersøker for hver aksje.
 
-**Innhold:** [Kom i gang](#kom-i-gang) · [Status](#status) · [Tester](#tester) · [Dokumentene](#dokumentene) · [Mappestruktur](#mappestruktur) · [Medlemmer](#medlemmer)
+- Trend – Hvilken retning har aksjen beveget seg over tid?
+- Bevegelse – Har aksjekursen endret seg merkbart?
+- Interesse – Handles det flere aksjer enn vanlig?
 
-Til faglærer:
+En kursendring alene forteller ikke hele historien. Ved å se de tre faktorene i sammenheng får vi et bedre bilde av utviklingen. Hver faktor som gir utslag, gir ett poeng. Den samlede signalstyrken går fra 0 til 3.
 
-**Demoen:** dobbeltklikk «Start demoen» ([Enklest: dobbeltklikk](#enklest-dobbeltklikk-uten-docker)). Demoen har oppdiktede tall og trenger verken konto eller nøkkel. Første gang åpner omvisningen seg selv, og du finner den igjen under «Omvisning» øverst.
+Appen viser 15 aksjer på Oslo Børs som omsettes mye, fra minst åtte bransjer. Med «Følg en aksje» kan listen utvides til 18 aksjer. Beregningene gjøres med vanlig programkode, mens KI kan forklare signalet med ord. Appen gir ingen kjøps- eller salgsråd.
 
-**Den ekte versjonen:** last ned ZIP-fila fra GitHub (Code → Download ZIP), pakk den ut og dobbeltklikk «Start den ekte versjonen» der ([den ekte versjonen](#den-ekte-versjonen)). Den starter bare i en kopi fra ZIP-fila, ikke i en klon, og viser ekte kurser. Første gang trenger den en gratis nøkkel fra EODHD. Lag en gratis konto hos EODHD, kopier nøkkelen derfra og lim den inn når vinduet spør. KI-teksten skrives av Gemma, en gratis språkmodell som vinduet på Windows tilbyr å hente til maskinen første gang. Den trenger mye minne, og er prøvd med 15,7 GB. Du kan også bruke en egen nøkkel til en KI-tjeneste. Uten modell virker appen, men uten KI-tekst. Demoen har ferdige KI-tekster og trenger ingen modell.
+Versjon 1 er ferdig. Under «Ekstra» i «Status» finner du det som er utviklet utover briefen.
 
-**Snarvei:** på Windows spør vinduet første gang om det skal lage en snarvei på skrivebordet, «OSE Signal (demo)» for demoen og «OSE Signal» for den ekte. Begge kan ligge på samme maskin.
+![Toppen av aksjesiden i demoen – navnet, 3 av 3, ↓ Negativ, T -1 B -1 I -1 og «Hvorfor signalet ble 3» med de tre sjekkene, med oppdiktede selskaper og kurser, ikke data fra Oslo Børs](docs/appen/aksjesiden-topp-brfe-demo.png)
+*Hva signalet sier: Brattfjell Energi (oppdiktet) fikk 3 av 3 fredag. De tre sjekkene viser hvorfor.*
 
-**Med Docker Desktop:** [steg 1–4](docs/installasjon.md#med-docker-desktop), så [demoen](docs/installasjon.md#demoen).
+**Innhold:** [Kom i gang](#kom-i-gang-nedlasting-og-installasjon) · [Status](#status) · [Tester](#tester) · [Dokumentene](#dokumentene) · [Mappestruktur](#mappestruktur) · [Medlemmer](#medlemmer)
 
-- Testene: de automatiske, med to kommandoer etter at uv er installert: [Tester](#tester)
-- Dokumentene:
-  - [Product Brief](_bmad-output/planning-artifacts/product-brief.md), arbeidskravet: versjon 8 etter [tilbakemeldingen 06.10](_bmad-output/planning-artifacts/tilbakemelding-product-brief.md), låst i taggen `arbeidskrav-product-brief-v8`
-  - Plan og krav: [PRD](_bmad-output/planning-artifacts/prds/prd-G74-lund-osen-2026-09-20/prd.md) (skrevet om 12.11 etter tilbakemeldingen fra faglærer; versjonen ved fristen står i taggen `prd-ferdig-2026-11-03`), med [«Kort fortalt»](_bmad-output/planning-artifacts/prds/prd-G74-lund-osen-2026-09-20/prd.md#kort-fortalt) først
-  - [Arkitektur](_bmad-output/planning-artifacts/architecture/architecture-G74-lund-osen-2026-09-22/ARCHITECTURE-SPINE.md) og [epics og stories](_bmad-output/planning-artifacts/epics.md)
-  - [Leveranselista](docs/innlevering.md): kravene i emnet og hvor de står
-  - [Vurderingsmatrisen for del 1](docs/vurderingsmatrise.md): status per kriterium
-- Prosessen og KI-bruken: [kvalitetssikringen](docs/kvalitetssikring.md), [refleksjonsloggen](docs/reflection-log.md), [brukertestene](docs/brukertest.md) og [de lagrede KI-promptene](docs/ai-prompts/)
-  - Designen: KI-assistenten i Claude-appen tegnet designforslaget etter gruppens bestilling og skissene, og gruppen valgte og endret: [historien om designen](docs/designen.md)
-
-![Toppen av oversikten i demoen, med overskriften, ingressen og kortet som forklarer signalet, med oppdiktede selskaper og kurser («Eksempeltall»), ikke data fra Oslo Børs](docs/appen/oversikten-topp-demo.png)
-*Toppen av oversikten i demoen, med oppdiktede selskaper og kurser («Eksempeltall»).*
-
-Flere bilder: [14 bilder av appen i demoen](docs/appen/bilder.md).
-
-Bildene fra smal skjerm, 390 px bred som på en mobil, ligger i [`docs/appen/mobil/`](docs/appen/mobil/). I v1 svarer appen bare på denne maskinen (127.0.0.1), så mobil kanskje kommer senere.
-
-<a name="demoen-og-den-ekte-versjonen"></a>
-
-**Demoen og den ekte versjonen:**
-
-| | Demoen | Den ekte versjonen |
-|---|---|---|
-| Kurser | Oppdiktede selskaper og kurser («Demoversjon») | Ekte sluttkurser fra Oslo Børs, hentet fra EODHD hver børsdag. Dagens vurdering lagres per aksje |
-| Trenger | Ingen konto og ingen nøkkel | En gratis nøkkel fra EODHD |
-| KI-tekst | Ferdige tekster for siste dag, også «Børsdagen kort fortalt», laget én gang med Gemma | På: Gemma på maskinen, som vinduet i Windows tilbyr å hente første gang, eller en egen nøkkel til en KI-tjeneste. Uten modell lages ingen tekst, og siden sier hvordan den slås på |
-
-<details>
-<summary>Vis alle forskjellene</summary>
-
-| | Demoen | Den ekte versjonen |
-|---|---|---|
-| Klar | Med en gang | Etter første henting, som kan startes når som helst. Før kl. 22 på en børsdag henter den forrige børsdag, og dagens kurser etter kl. 22 trenger da bonuskvote hos EODHD. Børsdagene før får signalet regnet i ettertid av kursene, merket «i ettertid» og uten KI-tekst |
-| Dagen | Fast: fredag 09.10.2026 | Den siste børsdagen som er hentet |
-| Endringer i lista | Tas ikke i bruk, fordi demoen ikke henter | Venter på hentingen etter kl. 22 |
-| Notatene | Bare til demoen startes på nytt, fordi demobasen lages på nytt ved hver start | Lagres i basen på maskinen |
-| Neste henting | Står ikke, fordi demoen ikke henter | Bak «Oppdatert» øverst står når nye kurser tidligst kan hentes |
-| Investorsiden | En oppdiktet side i appen, i samme fane | Selskapets egen side, i en ny fane, når appen har adressen |
-| «Åpne eodhd.com» | En side i appen med en tegning laget av KI, fordi demoen ikke trenger nøkkel | Registreringen hos EODHD, i en ny fane |
-
-</details>
+---
 
 <a name="kom-i-gang"></a>
 
 ## Kom i gang: nedlasting og installasjon
 
+Én ZIP-fil inneholder både den ekte versjonen og demoen.
+
+Vi anbefaler at du prøver den ekte versjonen først. Den viser ekte aksjer og oppdaterte sluttkurser. Du trenger en gratis konto og en egen API-nøkkel hos EODHD. Det er slik vi selv har tenkt å bruke appen i hverdagen.
+
+Demoen kan prøves uten konto eller API-nøkkel. Den bruker oppdiktede selskaper og er et alternativ dersom du ønsker å komme raskt i gang eller opplever problemer med installasjonen. Se [Installasjon av demoen, uten nøkkel](#installasjon-av-demoen-uten-nøkkel) nederst.
+
+<a name="den-ekte-versjonen"></a>
 <a name="enklest-dobbeltklikk-uten-docker"></a>
 
-### Enklest: dobbeltklikk (anbefalt)
+### Den ekte versjonen (anbefalt)
 
-1. **Last ned koden** med [den direkte lenken](https://github.com/IBE160-2026/G74-lund-osen/archive/refs/heads/main.zip).
-2. **Pakk ut.** Windows: høyreklikk fila i Nedlastinger og velg «Pakk ut alle». Mac: dobbeltklikk fila. Ikke start fra inne i ZIP-fila.
-3. **Åpne `G74-lund-osen-main` og dobbeltklikk «Start demoen».** Bruk den innerste mappa, der README ligger. På Windows: den uten `.command`.
-4. **Svar `j`** og trykk Enter hvis vinduet spør om uv. Nettleseren åpner appen når den er klar, første gang etter noen minutter.
-5. **Lukk vinduet** for å stoppe appen.
+**Før du starter**
 
-**Første gang** kan Windows og Mac stoppe fila, fordi den er lastet ned fra nettet. Slik går du videre: [Windows](docs/hjelp.md#windows-advarer-mot-fila) og [Mac](docs/hjelp.md#mac-sier-at-fila-ikke-kan-åpnes). På Windows spør vinduet også om det skal lage snarveien «OSE Signal» med ikonet på skrivebordet, eller «OSE Signal (demo)» for demoen, før nettleseren åpner appen. Første gang starter omvisningen av seg selv på oversikten, og «Omvisning» øverst starter den igjen.
+- Du trenger internettilgang.
+- Første installasjon tar **ca. 8 minutter**.
+- På Windows trenger du 9,5 GB ledig lagringsplass, eller 15,3 GB dersom Ollama ikke allerede er installert.
+- Mac: vi har ikke hatt en Mac å prøve på. Startfilene er testet automatisk på macOS i CI, men ikke av oss på en ekte Mac. Virker de ikke, se [installasjonen](docs/installasjon.md) for Docker eller uv.
 
-<a name="den-ekte-versjonen"></a>**Ekte kurser:** last ned ZIP-fila fra GitHub (Code → Download ZIP), pakk den ut og dobbeltklikk «Start den ekte versjonen» der, i stedet for «Start demoen». Den spør etter en gratis nøkkel fra EODHD første gang, og starter bare i en kopi fra ZIP-fila, ikke i en klon. Første gang tilbyr den også å hente Gemma, en gratis språkmodell som skriver KI-teksten på maskinen (prøvd med 15,7 GB minne), eller å bruke din egen API-nøkkel. Feiler «Hent Gemma», prøv en gang til. Appen virker også uten KI-tekst. Docker, uv, Linux, hjelp når du står fast og mer for den som vil: [Installasjonen](docs/installasjon.md).
+**1. Last ned appen**
 
-<a name="api-noekler"></a>**API-nøkler:** appen kjøres lokalt på maskinen. Ingen nøkkel følger med appen eller repoet.
-- **Demoen** trenger ingen nøkkel.
-- **Den ekte versjonen** trenger `EODHD_API_KEY`, en gratis nøkkel fra [eodhd.com](https://eodhd.com). Den som vil prøve den, lager sin egen gratis konto hos EODHD, fordi vilkårene ikke lar oss dele vår nøkkel eller dataene. Startskriptet spør etter nøkkelen første gang og skriver den i `.env`. Gratisnivået gir 20 kall i døgnet, og hentingen bruker ett kall per aksje og ett for hovedindeksen.
-- **KI-teksten** trenger ingen nøkkel med Gemma på maskinen. En egen nøkkel trengs bare når en KI-tjeneste velges med `OSE_KI_TJENESTE`: `OSE_KI_GEMINI_NOKKEL` for Gemini, `OSE_KI_ANTHROPIC_NOKKEL` for Anthropic eller `OSE_KI_OPENAI_NOKKEL` for OpenAI, og bare den ene.
-- **Navnene** står i [`.env.example`](.env.example) og i [Teknologi og nøkler](_bmad-output/planning-artifacts/architecture/teknologi-og-noekler.md).
+[Trykk her for å laste ned OSE Signal](https://github.com/IBE160-2026/G74-lund-osen/archive/refs/heads/main.zip)
+
+**2. Pakk ut ZIP-filen**
+
+- Windows: Høyreklikk på ZIP-filen i Nedlastinger og velg «Pakk ut alle».
+- Mac: Dobbeltklikk på ZIP-filen.
+
+Åpne deretter mappen `G74-lund-osen-main`. Appen må startes fra den utpakkede mappen. Har du lastet ned før, slett den gamle mappen og ZIP-filen først, så du får siste versjon.
+
+**3. Start installasjonen**
+
+Dobbeltklikk på filen for den ekte versjonen:
+
+- Windows: `Start den ekte versjonen.cmd` (Windows viser den ofte uten `.cmd`, som «Start den ekte versjonen»).
+- Mac: `Start den ekte versjonen.command`.
+
+Første gang kommer en sikkerhetsadvarsel. Windows: klikk «Mer informasjon» og så «Kjør likevel». Mac: høyreklikk fila og velg Åpne; fra macOS 15 klikker du «Åpne likevel» under Systeminnstillinger > Personvern og sikkerhet. Mer hjelp: [Windows](docs/hjelp.md#windows-advarer-mot-fila) og [Mac](docs/hjelp.md#mac-sier-at-fila-ikke-kan-åpnes).
+
+**4. Hent din gratis API-nøkkel**
+
+Når installasjonen ber om en API-nøkkel, skriver vinduet først de tre stegene og «Nettleseren åpner eodhd.com om 15 sekunder.» Etter 15 sekunder åpnes EODHD i nettleseren.
+
+- Opprett en gratis konto, eller logg inn.
+- Åpne [dashbordet](https://eodhd.com/cp/dashboard).
+- Finn «API token» og trykk på kopiknappen.
+- Gå tilbake til installasjonsvinduet (PowerShell på Windows, Terminal på Mac).
+- Lim inn nøkkelen: høyreklikk eller Ctrl+V på Windows, Cmd+V på Mac.
+- Trykk Enter. På Windows vises nøkkelen som stjerner. Dette er normalt.
+
+**5. Vent mens installasjonen fullføres**
+
+Appen henter aksjekursene og lista over Oslo Børs. På Windows installeres også språkmodellen Gemma, og det opprettes en snarvei på skrivebordet. La installasjonsvinduet stå åpent mens dette pågår.
+
+Når installasjonen er ferdig, åpnes OSE Signal automatisk i nettleseren, og omvisningen starter. Åpnes den ikke, står en lenke i installasjonsvinduet: «Trykk her for å åpne OSE Signal».
+
+**6. Avslutt og start appen på nytt**
+
+Lukk installasjonsvinduet for å stoppe appen. Neste gang dobbeltklikker du på:
+
+| Versjon | Windows | Mac |
+|---|---|---|
+| Den ekte versjonen | snarveien «OSE Signal» | «Start den ekte versjonen» |
+| Demoen | snarveien «OSE Signal (demo)» | «Start demoen» |
+
+### Installasjon av demoen, uten nøkkel
+
+Demoen trenger ingen konto, ingen nøkkel og ingen Gemma. Den viser oppdiktede selskaper og kurser, og er veien videre hvis noe ikke virker med den ekte versjonen.
+
+**1.** [Last ned appen](https://github.com/IBE160-2026/G74-lund-osen/archive/refs/heads/main.zip) (samme ZIP-fil som over).
+
+**2.** Pakk ut ZIP-filen og åpne mappen `G74-lund-osen-main`.
+
+**3.** Dobbeltklikk på filen for demoen:
+
+- Windows: `Start demoen.cmd` (Windows viser den ofte uten `.cmd`, som «Start demoen»).
+- Mac: `Start demoen.command`.
+
+Første gang kommer den samme sikkerhetsadvarselen som for den ekte versjonen: Windows: klikk «Mer informasjon» og så «Kjør likevel». Mac: høyreklikk fila og velg Åpne; fra macOS 15 klikker du «Åpne likevel» under Systeminnstillinger > Personvern og sikkerhet.
+
+**4.** OSE Signal åpnes i nettleseren, og omvisningen starter. Lukk vinduet for å stoppe demoen.
+
+### Forskjellen på den ekte versjonen og demoen
+
+| | Den ekte versjonen | Demoen |
+|---|---|---|
+| Kurser | Ekte sluttkurser fra Oslo Børs, hentet fra EODHD hver børsdag. Dagens vurdering lagres per aksje | Oppdiktede selskaper og kurser («Demoversjon») |
+| Trenger | En gratis nøkkel fra EODHD, og 9,5 GB ledig, eller 15,3 GB hvis Ollama ikke er installert fra før, for KI-teksten på Windows | Ingen konto og ingen nøkkel |
+| Klar | Etter første henting, som skjer når appen startes første gang (ca. 8 minutter). Før kl. 22 på en børsdag hentes forrige børsdag. Børsdagene før får signalet regnet i ettertid, merket «i ettertid» og uten KI-tekst | Med en gang |
+| KI-tekst | Gemma på maskinen, installert automatisk første gang på Windows, eller en egen nøkkel til en KI-tjeneste. Uten modell sier siden hvorfor | Ferdige tekster for siste dag, også «Børsdagen kort fortalt», laget én gang med Gemma |
+| Følg en aksje | Lista over aksjene på Oslo Børs, hentet ved første henting | De oppdiktede selskapene |
+| Dagen | Den siste børsdagen som er hentet | Fast: fredag 09.10.2026 |
+| Notatene | Notatkort, ett per aksje, lagret i basen på maskinen | Notatkort, bare til demoen startes på nytt |
+| Endringer i lista | Venter på hentingen etter kl. 22 | Tas ikke i bruk, fordi demoen ikke henter |
+| Neste henting | Bak «Oppdatert» øverst står når nye kurser tidligst kan hentes | Står ikke |
+| Investorsiden | Selskapets egen side, i en ny fane, når appen har adressen | En oppdiktet side i appen, i samme fane |
+| «Åpne eodhd.com» | Registreringen hos EODHD, i en ny fane | En side i appen med en tegning laget av KI |
+
+Bilder fra den ekte versjonen uten markedsdata: [Den ekte versjonen](docs/appen/bilder.md#den-ekte-versjonen).
+
+**Flere bilder:** [bildene av appen](docs/appen/bilder.md), også på smal skjerm.
+
+### KI-teksten
+
+Den ekte versjonen kan bruke Gemma, en gratis språkmodell fra Google som kjører lokalt på maskinen.
+
+**Plassbehov på Windows**
+
+- 9,5 GB ledig diskplass dersom Ollama allerede er installert.
+- 15,3 GB ledig diskplass dersom Ollama også må installeres.
+- Løsningen er testet på en maskin med 15,7 GB arbeidsminne (RAM).
+
+Første gang Gemma starter, kan det ta litt tid fordi modellen lastes inn i minnet. Har maskinen lite ledig minne, kan det hjelpe å lukke andre programmer.
+
+Dersom det ikke er nok diskplass eller nedlastingen mislykkes, kan du fortsatt bruke appen uten KI-tekst. Appen forklarer hva som har skjedd og forsøker på nytt ved neste oppstart.
+
+På Mac kan appen brukes uten KI-tekst eller med egen API-nøkkel til en KI-tjeneste.
+
+<a name="api-noekler"></a>
+
+### API-nøkler
+
+Appen kjøres lokalt. Ingen nøkkel følger med appen eller repoet.
+- **Den ekte versjonen** trenger `EODHD_API_KEY`, en gratis nøkkel fra [eodhd.com](https://eodhd.com). Vilkårene lar oss ikke dele vår nøkkel eller dataene, så du lager din egen konto. Vinduet skriver nøkkelen i `.env`. Gratisnivået gir 20 kall i døgnet: 15 aksjer fra start, ett kall hver (med «Følg en aksje» opptil 18), og 1 for hovedindeksen: med 15 aksjer brukes 16 av 20 kall, 4 til overs; med 18 er 1 til overs. Første gang går ett kall til lista over aksjene på Oslo Børs. Kall som er igjen om kvelden, brukes til å måle omsetningen for andre aksjer.
+- **KI-teksten** trenger ingen nøkkel med Gemma. Vil du heller bruke en KI-tjeneste, velger du den med `OSE_KI_TJENESTE` og legger inn én nøkkel: `OSE_KI_GEMINI_NOKKEL` (Gemini), `OSE_KI_ANTHROPIC_NOKKEL` (Anthropic) eller `OSE_KI_OPENAI_NOKKEL` (OpenAI). Navnene står i [`.env.example`](.env.example) og i [Teknologi og nøkler](_bmad-output/planning-artifacts/architecture/teknologi-og-noekler.md).
+
+**Docker, uv, Linux og hjelp når du står fast:** [Installasjonen](docs/installasjon.md).
+
+---
 
 ## Status
 
-Versjon 1 er ferdig: 8 punkter ferdig, 8 ekstra ferdig, og README-prøven står igjen.
+Versjon 1 er ferdig: 8 punkter ferdig og 8 ekstra ferdig. README-prøvene ble tatt 07.12, 13.12 og 14.12, den siste uten hentingen av kursene, og brukertestene står i [docs/brukertest.md](docs/brukertest.md).
 
-<details>
-<summary>Ferdig</summary>
+### Ferdig
 
 - De tre sjekkene, trend, bevegelse og interesse, styrken for hver aksje hver børsdag, også fra 2027, og regelforklaringen på aksjesiden
 - Hentingen: kursene og hovedindeksen fra kl. 22, første gang på dagtid, med børsdagskontroll og forsøk med kallene som er igjen
 - Oversikten og utseendet fra designforslaget og skissene 06.11, med tydeligere merking, hjelp bak «?» og sortering ved klikk i kolonneraden
-- Periodevalget, hovedindeksen over tabellen på forsiden med søylene og som stiplet linje i kursgrafen, og KI-teksten om dagen
-- Periodene i kursgrafen med «Vis dagen», sjekkene, justeringsdagene, signaldagene, datoene og månedsmerkene, lenken til investorsiden og signalet dag for dag
-- Min liste, med stjernen foran hvert selskap, ferdige lister, egne aksjer og «Innstillinger», og børsometeret som et kart, med knappene
-- KI-teksten forklarer sjekkene og mønstrene, fra en lokal modell eller egen nøkkel, med bryter, bare tekster som besto kontrollen
+- Periodevalget, hovedindeksen over tabellen med søylene og som stiplet linje i kursgrafen, og KI-teksten om dagen
+- Kursgrafen med T, B og I forklart, justeringsdagene, signaldagene og datoene, lenken til investorsiden og signalet dag for dag med merkene forklart
+- Min liste med stjernen foran hvert selskap, ferdige lister, egne aksjer og «Innstillinger», og børsometeret som et kart
+- KI-teksten forklarer sjekkene og mønstrene med de samme merkene som tabellen, fra en lokal modell eller egen nøkkel, med bryter, bare tekster som besto kontrollen
 - Docker for begge versjonene, og demoen med alle 10 fargekombinasjonene av de tre sjekkene, KI-tekst fra Gemma og investorsider
 
-</details>
-
-<details>
-<summary>Ekstra, ferdig</summary>
+### Ekstra, ferdig
 
 - Målingen av omsetning for aksjene som ikke var målt
-- Egne notater på aksjesiden, og alle notatene i et panel fra knappen øverst
-- Ikonet i fanen og snarveien i Windows, også for demoen, med spørsmålet før nettleseren og tilbudet om Gemma første gang
-- Faste bransjer, «Følg en aksje» med hele lista og «Din egen liste: kom i gang» i tre steg
-- «Omvisning», som går gjennom oversikten og de andre sidene, og starter av seg selv første gang
+- Notatkort på aksjesiden, ett per aksje, og alle notatene i et panel fra knappen øverst
+- Installasjonen uten valg: Gemma, snarveien og nettsiden av seg selv, og ikonet i fanen
+- Faste bransjer, «Følg en aksje» med hele lista fra Oslo Børs, og «Din egen liste» med nøkkelstatusen og ferdige lister
+- «Omvisning» i to deler: «Hvilke aksjer skilte seg ut – og hvorfor?» og «Slik bruker du resten av appen», som starter av seg selv de tre første gangene
+- Tilbake-lenken som viser siden du kom fra
 - Bak «Oppdatert» øverst: når nye kurser tidligst kan hentes, i den ekte versjonen
 - «De 15 mest omsatte» på hele børsen som ferdig liste, ved siden av bransjelistene
-- «Din egen liste: kom i gang» som tavla, og styrken for én dag likt overalt
 
-</details>
+### Senere, ikke i v1
 
-<details>
-<summary>Neste i v1</summary>
+- **Mac:** ikke prøvd på en ekte Mac. Gemma og snarveien på skrivebordet er laget for Windows. På Mac skal appen virke uten KI-tekst, eller med en egen nøkkel til en KI-tjeneste.
+- **Mobil:** appen svarer bare på maskinen den kjører på. Bildene ved 390 px viser at sidene passer på en smal skjerm.
+- **Børsmeldinger:** Euronext hadde ikke gitt tillatelse til automatisert henting innen fristen 28.09, så plan B gjelder.
+- **Lengre historikk:** gratiskontoen hos EODHD gir ett år bakover. Lengre krever en betalt konto og en børskalender for årene før 2026.
 
-- Prøven av README-en på en ren maskin, når alt i v1 er bygget
+«Ferdig» betyr flettet til main. Rundt appen er dette også ferdig: brukertestene og README-prøvene, README-en med installasjonen samlet, ruff i CI og i testene, den oppdaterte kvalitetssikringen og et ryddigere repo. Fra 29.10 går hentingen av seg selv hver kveld på en PC i gruppen. Detaljene står i [sprintstatusen](_bmad-output/implementation-artifacts/sprint-status.yaml) og i [planen](_bmad-output/planning-artifacts/epics.md).
 
-</details>
-
-Det som står under «Ekstra», er ikke lovet i briefen og kommer bare med hvis det er ferdig og testet før README-prøven, senest én uke før innleveringen.
-
-«Ferdig» betyr flettet til main. Rundt appen er dette også ferdig: brukertesten med én person, README-en med demoen først og installasjonen med bilder i en egen fil, ruff i CI og i testene, den oppdaterte kvalitetssikringen og et ryddigere repo uten kopien av BMAD-skillene. Hentingen fyller hull i kursserien neste gang den henter. Fra 29.10 går hentingen av seg selv hver kveld på en PC i gruppen, og etterpå måler den omsetningen for andre aksjer på Oslo Børs med kallene som er igjen av dagen. Det som bygges etter demoen, skal vises i begge versjonene. Demoen sier selv at en endring i lista ikke tas i bruk der. Børsmeldinger er ikke med i v1, fordi Euronext ikke ga tillatelse til automatisert henting (plan B). Detaljene står i [sprintstatusen](_bmad-output/implementation-artifacts/sprint-status.yaml) og i [planen](_bmad-output/planning-artifacts/epics.md).
+---
 
 ## Tester
 
-Testene kjøres med [uv](https://docs.astral.sh/uv/), uten Docker. Har du ikke uv, står installasjonen bak pila under.
-
-<details>
-<summary>Har du ikke uv? Slik installerer du den</summary>
-
-**På en ren maskin uten Docker** trenger du bare [uv](https://docs.astral.sh/uv/). Appen krever Python 3.13 eller nyere (`requires-python` i `pyproject.toml`), og uv henter den hvis maskinen ikke har den. Installer uv først, etter [fremgangsmåten hos uv](https://docs.astral.sh/uv/getting-started/installation/).
-
-Windows (PowerShell):
-
-```
-powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
-```
-
-Mac (Terminal):
-
-```
-curl -LsSf https://astral.sh/uv/install.sh | sh
-```
-
-Blir `uv` ikke funnet etterpå («The term 'uv' is not recognized» eller «command not found: uv»), lukker du vinduet, åpner et nytt og går til mappa, som i [steg 4 med Docker](docs/installasjon.md#med-docker-desktop) i installasjonen.
-
-</details>
-
-Stå i mappa der README og `pyproject.toml` ligger, og kjør:
+Hver story som endrer koden, leveres med tester. Det er vårt svar på hvordan KI-generert kode kvalitetssikres. CI kjører over 8600 tester på Linux og testene for dobbeltklikket på Windows og macOS ved hver push, uten nettkall og uten ekte data. Vil du kjøre dem selv, står du i mappa med README og kjører:
 
 ```
 uv sync
-```
-
-```
 uv run pytest
 ```
 
-Første `uv sync` laster ned Python og pakkene. Hele testsettet tok mellom 10 og 14 minutter på maskinen vår 08.11.
+Det tar 13 minutter i CI (kjøringen 14.12). Hvordan du installerer uv, hvilke tester som hoppes over, og hvordan testene er satt opp: [Kvalitetssikringen](docs/kvalitetssikring.md#kjoer-testene).
 
-Er bare dokumentene endret, kjører `uv run pytest --dokumentene` testene som leser README-en, `docs/` eller `_bmad-output/`. Hvilke det er, finnes i koden, og en test i hele settet feiler hvis en test som leser dem, ikke er med.
-
-Alle testene skal bestå. Noen hoppes over fordi de gjelder en annen type maskin, men alle kjøres minst ett sted.
-
-<details>
-<summary>Hvilke tester hoppes over, og hvorfor?</summary>
-
-Grunnen står i utskriften når du legger til `-rs`.
-
-**På Windows**, som PC-en vår: testene som bytter tidssone, fordi `time.tzset` ikke finnes der, testen for Unix-sokler, som Python på Windows ikke har, og testene for `start.sh`, skriptet bak dobbeltklikket på Mac, som krever bash, `lsof` og `ps`. De kjøres i CI ved hver push.
-
-**På Linux og Mac:** testene for dobbeltklikket og kveldshentingen på Windows, som krever Windows PowerShell. De kjøres på PC-en vår før hver commit som endrer koden eller testene, og porten og kveldshentingen også i CI på Windows ved hver push.
-
-**På alle maskiner, når noe mangler:**
-
-- Uten Edge eller Chrome hoppes testene som åpner sidene i en nettleser, over. I CI feiler de i stedet.
-- Uten IPv6 (`::1`) hoppes testen for den over.
-- I en mappe fra ZIP-fila, uten git, hoppes testene som sjekker hva som er sporet i git, over.
-- Er port 8000 i bruk, hoppes testene som starter appen på den porten, over.
-
-De kjøres på PC-en vår før hver commit som endrer koden eller testene, og i CI ved hver push.
-
-</details>
-
-<details>
-<summary>Slik er testene satt opp: ingen nettkall, ingen ekte data og CI ved hver push</summary>
-
-- Ingen nettkall: `tests/conftest.py` sperrer nettverket i hver test.
-- `data/` røres ikke: testene bruker en midlertidig mappe.
-- CI kjører på hver push og pull request mot `main`, uten hemmeligheter og uten API-nøkkel.
-- ruff kjøres før en commit: `uv run ruff check --fix`, som også sorterer importene, og så `uv run ruff format`. Reglene står i `pyproject.toml`: pyflakes, importene og bugbear, som finner feil og rot, ikke smak. CI kjører `ruff check` og `ruff format --check` før testene, og `tests/test_ruff.py` gjør det samme, så `uv run pytest` feiler hvis noe er glemt.
-
-</details>
-
-Hver story som endrer koden, leveres med tester. Det er vårt svar på hvordan KI-generert kode kvalitetssikres, og alt står i [`docs/kvalitetssikring.md`](docs/kvalitetssikring.md).
+---
 
 ## Dokumentene
 
-<details>
-<summary>Dokumentlista: plan og krav, arbeidsprosess og kvalitet</summary>
+README er oppdatert 14.12. Eldre dokumenter kan ha tekst som er utdatert; rettelsene står som daterte linjer, og README gjelder hvis noe spriker.
 
 `docs/` viser hvordan vi kom fram til noe og hvilken rolle KI spilte, og `_bmad-output/` viser hva vi kom fram til.
 
-**Plan og krav**
+**Plan og krav:** [Product Brief](_bmad-output/planning-artifacts/product-brief.md) (versjon 8, etter [tilbakemeldingen fra faglærer](_bmad-output/planning-artifacts/tilbakemelding-product-brief.md)) · [PRD](_bmad-output/planning-artifacts/prds/prd-G74-lund-osen-2026-09-20/) med [endringsloggen](_bmad-output/planning-artifacts/prds/prd-G74-lund-osen-2026-09-20/prd-endringslogg.md), [tilbakemeldingen fra faglærer](_bmad-output/planning-artifacts/prds/prd-G74-lund-osen-2026-09-20/tilbakemelding-prd.md) og [sporingen](_bmad-output/planning-artifacts/prds/prd-G74-lund-osen-2026-09-20/prd-sporing.md) · [svaret på tilbakemeldingen på PRD-en](_bmad-output/planning-artifacts/prds/prd-G74-lund-osen-2026-09-20/tilbakemelding-prd-svar.md) · [relevanseksperimentet](_bmad-output/planning-artifacts/prds/prd-G74-lund-osen-2026-09-20/relevanseksperiment.md) · [arkitektur](_bmad-output/planning-artifacts/architecture/architecture-G74-lund-osen-2026-09-22/ARCHITECTURE-SPINE.md) · [teknologioversikten fra faglærer](_bmad-output/planning-artifacts/architecture/technology.md), som beskriver et annet prosjekt · [teknologi og nøkler](_bmad-output/planning-artifacts/architecture/teknologi-og-noekler.md) · [epics og stories](_bmad-output/planning-artifacts/epics.md) · [historien om designen](docs/designen.md) · [designregler](_bmad-output/planning-artifacts/designregler.md) · [ordlista](docs/ordlista.md) · utdragene fra designtavla ([13.10](_bmad-output/planning-artifacts/designutdrag-2026-10-13.md) og [08.11](_bmad-output/planning-artifacts/designutdrag-2026-11-08.md)) · [UX-spesifikasjonen](_bmad-output/planning-artifacts/ux-designs/ux-G74-lund-osen-2026-11-22/) · [skjermene](docs/skjermene.md) (53 bilder) · [kontrollsjekken av bransjene](_bmad-output/planning-artifacts/bransjesjekk-2026-11-10.md) · endringsforslagene ([28.09](_bmad-output/planning-artifacts/sprint-change-proposal-2026-09-28.md), [08.10](_bmad-output/planning-artifacts/sprint-change-proposal-2026-10-08.md), [13.10](_bmad-output/planning-artifacts/sprint-change-proposal-2026-10-13.md) og [19.10](_bmad-output/planning-artifacts/sprint-change-proposal-2026-10-19.md)) · [kilder og bruksvilkår](docs/kilder-og-rettigheter.md) · [leveranselista](docs/innlevering.md) · [installasjonen](docs/installasjon.md) · [hjelp til «Kom i gang»](docs/hjelp.md)
 
-- [Product Brief](_bmad-output/planning-artifacts/product-brief.md): versjon 8, laget etter [tilbakemeldingen fra faglærer 06.10](_bmad-output/planning-artifacts/tilbakemelding-product-brief.md) på versjon 7 (taggen `arbeidskrav-product-brief-v7`), og låst i taggen `arbeidskrav-product-brief-v8` (commit `52023c9`)
-- [PRD](_bmad-output/planning-artifacts/prds/prd-G74-lund-osen-2026-09-20/), med begrunnelser og målinger: skrevet om 12.11 etter [tilbakemeldingen fra faglærer](_bmad-output/planning-artifacts/prds/prd-G74-lund-osen-2026-09-20/tilbakemelding-prd.md) på versjonen i taggen `prd-vurdert-2026-11-12`, med historikken i [endringsloggen](_bmad-output/planning-artifacts/prds/prd-G74-lund-osen-2026-09-20/prd-endringslogg.md)
-- [Svaret på tilbakemeldingen på PRD-en](_bmad-output/planning-artifacts/prds/prd-G74-lund-osen-2026-09-20/tilbakemelding-prd-svar.md): punkt for punkt hva som er gjort, med tallene for linjer og ord, og [sporingen](_bmad-output/planning-artifacts/prds/prd-G74-lund-osen-2026-09-20/prd-sporing.md) av hvert krav til storyene og testene
-- [Relevanseksperimentet](_bmad-output/planning-artifacts/prds/prd-G74-lund-osen-2026-09-20/relevanseksperiment.md)
-- [Arkitektur](_bmad-output/planning-artifacts/architecture/architecture-G74-lund-osen-2026-09-22/ARCHITECTURE-SPINE.md)
-- [Teknologioversikt fra faglærer](_bmad-output/planning-artifacts/architecture/technology.md): en referanse faglærer la inn 12.11, som beskriver et annet prosjekt, Website V2 hos Pytagoras Forlag, ikke OSE Signal
-- [Teknologi og nøkler](_bmad-output/planning-artifacts/architecture/teknologi-og-noekler.md): OSE Signal i samme form, med tjenestene, teknologien, navnene på nøklene og miljøvariablene (aldri verdiene) og en sjekkliste for å sette opp appen igjen
-- [Epics og stories](_bmad-output/planning-artifacts/epics.md)
-- [Historien om designen](docs/designen.md): hva KI foreslo, og hva gruppen valgte, endret eller avviste, i rekkefølge og med lenker
-- [Designregler](_bmad-output/planning-artifacts/designregler.md)
-- [Ordlista](docs/ordlista.md): ordene appen, hjelpen og omvisningen bruker, hva de betyr, merket i appen og ordene som ikke brukes (story 8.42)
-- [Utdrag fra designtavla 13.10](_bmad-output/planning-artifacts/designutdrag-2026-10-13.md): grunnlaget for planen til story 8.0d
-- [Utdrag fra designtavla 08.11](_bmad-output/planning-artifacts/designutdrag-2026-11-08.md): egne aksjer, KI-teksten om dagen og Innstillinger, til story 2.12, 8.10, 8.10b og 10.6
-- [UX-spesifikasjonen](_bmad-output/planning-artifacts/ux-designs/ux-G74-lund-osen-2026-11-22/): [DESIGN.md](_bmad-output/planning-artifacts/ux-designs/ux-G74-lund-osen-2026-11-22/DESIGN.md), hvordan appen ser ut, og [EXPERIENCE.md](_bmad-output/planning-artifacts/ux-designs/ux-G74-lund-osen-2026-11-22/EXPERIENCE.md), hvordan den virker, laget 22.11 med bmad-ux fra det som er bygget, med åpne spørsmål til gruppen (story 9.24)
-- [Skjermene](docs/skjermene.md): 53 bilder av demoen ordnet etter epic og story, med det kontrollen sjekket under hvert bilde
-- [Kontrollsjekken av bransjene 10.11](_bmad-output/planning-artifacts/bransjesjekk-2026-11-10.md): den faste bransjen for hver aksje på Oslo Børs, til story 8.22
-- [Endringsforslag 28.09](_bmad-output/planning-artifacts/sprint-change-proposal-2026-09-28.md), godkjent samme dag
-- [Endringsforslag 08.10](_bmad-output/planning-artifacts/sprint-change-proposal-2026-10-08.md): femten idéer inn i v1, godkjent samme dag
-- [Endringsforslag 13.10](_bmad-output/planning-artifacts/sprint-change-proposal-2026-10-13.md): den samlede endringen fra samlelista, godkjent samme dag
-- [Endringsforslag 19.10](_bmad-output/planning-artifacts/sprint-change-proposal-2026-10-19.md): endelig v1 er det briefen v8 lover, og resten er ekstra, godkjent samme dag
-- [Kilder og bruksvilkår](docs/kilder-og-rettigheter.md), med e-postene til [EODHD](docs/epost-til-eodhd.md) og [Euronext](docs/epost-til-euronext.md)
-- [Leveranseliste](docs/innlevering.md)
-- [Installasjonen](docs/installasjon.md): Docker, uv, Linux, «Står du fast?» og «Mer for den som vil», flyttet fra «Kom i gang»
-- [Hjelp til «Kom i gang»](docs/hjelp.md): spørsmål og svar, sortert etter steg
+**Arbeidsprosess og kvalitet:** [sprintstatus og story-spesifikasjoner](_bmad-output/implementation-artifacts/) · [kvalitetssikring](docs/kvalitetssikring.md) · [vurderingsmatrise for del 1](docs/vurderingsmatrise.md) · [UX-loggen og funnene fra brukertestene](docs/ux-logg.md) · [brukertestene](docs/brukertest.md) (10.11, 05.12 og 13.12), [testen av installasjonen](docs/brukertest.md#brukertesten-av-installasjonen-1312) og [README-prøvene](docs/brukertest.md#readme-prøvene) · [den heuristiske evalueringen](docs/heuristisk-evaluering.md) · [brukslogga](docs/brukslogg.md) · kontrollrapportene ([22.09](docs/kontroll-2026-09-22.md) med [rettingsplanen](docs/kontroll-2026-09-22-plan.md), og [26.09](docs/kontroll-2026-09-26.md)) · [reglene for KI-øktene og hvorfor de kom](docs/regler-og-hvorfor.md) · [refleksjonsloggen](docs/reflection-log.md) og [lagrede KI-prompts](docs/ai-prompts/)
 
-**Arbeidsprosess og kvalitet**
-
-- [Sprintstatus og story-spesifikasjoner](_bmad-output/implementation-artifacts/)
-- [Kvalitetssikring](docs/kvalitetssikring.md)
-- [Vurderingsmatrise for del 1](docs/vurderingsmatrise.md)
-- [UX-loggen](docs/ux-logg.md): hva vi har sett og gjort for brukeropplevelsen fra starten, og funnene som står åpne før brukertesten
-- [Brukertesten](docs/brukertest.md): skjemaet for story 8.1 og 10.4, tatt 10.11; brukertest 2 tatt 05.12
-- [Den heuristiske evalueringen](docs/heuristisk-evaluering.md): demoen gått gjennom mot de ti heuristikkene 17.11, med funn og forslag før brukertest 2
-- [Brukslogga](docs/brukslogg.md): dagene gruppen bruker appen fra 4.11, for «Adopsjon» og «Fortsatt bruk» i §7 i PRD-en
-- [Kontrollrapport 22.09](docs/kontroll-2026-09-22.md), med [rettingsplanen](docs/kontroll-2026-09-22-plan.md)
-- [Kontrollrapport 26.09](docs/kontroll-2026-09-26.md)
-- [Refleksjonslogg](docs/reflection-log.md) og [lagrede KI-prompts](docs/ai-prompts/)
-
-</details>
+---
 
 ## Mappestruktur
 
@@ -261,13 +230,13 @@ Hver story som endrer koden, leveres med tester. Det er vårt svar på hvordan K
 - [`docs/bilder/readme/`](docs/bilder/readme/) — de tre skjermbildene i [`docs/installasjon.md`](docs/installasjon.md): [`engine-running.png`](docs/bilder/readme/engine-running.png), [`github-download-zip.png`](docs/bilder/readme/github-download-zip.png) og [`powershell-mappa.png`](docs/bilder/readme/powershell-mappa.png)
 - [`docs/bilder/investorsider/`](docs/bilder/investorsider/) — de 15 tegningene laget av KI til investorsidene i demoen, godkjent 24.10: SVG-ene, forhåndsvisningene, [`LESMEG.md`](docs/bilder/investorsider/LESMEG.md) og [`bobler.json`](docs/bilder/investorsider/bobler.json)
 - [`docs/skisser/2026-11-06/`](docs/skisser/2026-11-06/) — skissene av aksjesiden og børsometeret laget av KI i chatten 06.11, etter gruppens gjennomgang, med oppdiktede selskaper og tall: fem PNG-er og [`docs/skisser/2026-11-06/LESMEG.md`](docs/skisser/2026-11-06/LESMEG.md) med svarene de bygger på. Bygget 07.11 i 8.20a, 8.20b og 3.4h
-- [`docs/appen/`](docs/appen/) — bilder og senere video av appen, bare av demoen, i rekkefølgen på bildesiden, [`docs/appen/bilder.md`](docs/appen/bilder.md): [`oversikten-topp-demo.png`](docs/appen/oversikten-topp-demo.png), [`oversikten-demo.png`](docs/appen/oversikten-demo.png), [`aksjesiden-brfe-demo.png`](docs/appen/aksjesiden-brfe-demo.png), [`signalet-dag-for-dag-demo.png`](docs/appen/signalet-dag-for-dag-demo.png), [`notatene-brfe-demo.png`](docs/appen/notatene-brfe-demo.png), [`slett-notatet-demo.png`](docs/appen/slett-notatet-demo.png), [`investorsiden-brfe-demo.png`](docs/appen/investorsiden-brfe-demo.png), [`boersometeret-demo.png`](docs/appen/boersometeret-demo.png), [`min-liste-demo.png`](docs/appen/min-liste-demo.png), [`din-egen-liste-demo.png`](docs/appen/din-egen-liste-demo.png), [`folg-en-aksje-demo.png`](docs/appen/folg-en-aksje-demo.png), [`notatene-min-liste-demo.png`](docs/appen/notatene-min-liste-demo.png), [`notatpanelet-demo.png`](docs/appen/notatpanelet-demo.png), [`innstillinger-demo.png`](docs/appen/innstillinger-demo.png) og [`vis-meg-rundt-demo.png`](docs/appen/vis-meg-rundt-demo.png). Bildene ved 390 px ligger i [`docs/appen/mobil/`](docs/appen/mobil/): [`oversikten-390-demo.png`](docs/appen/mobil/oversikten-390-demo.png), [`notatene-brfe-390-demo.png`](docs/appen/mobil/notatene-brfe-390-demo.png), [`investorsiden-brfe-390-demo.png`](docs/appen/mobil/investorsiden-brfe-390-demo.png), [`boersometeret-390-demo.png`](docs/appen/mobil/boersometeret-390-demo.png) og [`folg-en-aksje-390-demo.png`](docs/appen/mobil/folg-en-aksje-390-demo.png)
+- [`docs/appen/`](docs/appen/) — bilder av appen, bare av demoen, i rekkefølgen på bildesiden, [`docs/appen/bilder.md`](docs/appen/bilder.md): [`oversikten-topp-demo.png`](docs/appen/oversikten-topp-demo.png), [`oversikten-demo.png`](docs/appen/oversikten-demo.png), [`aksjesiden-brfe-demo.png`](docs/appen/aksjesiden-brfe-demo.png), [`signalet-dag-for-dag-demo.png`](docs/appen/signalet-dag-for-dag-demo.png), [`notatene-brfe-demo.png`](docs/appen/notatene-brfe-demo.png), [`slett-notatet-demo.png`](docs/appen/slett-notatet-demo.png), [`investorsiden-brfe-demo.png`](docs/appen/investorsiden-brfe-demo.png), [`boersometeret-demo.png`](docs/appen/boersometeret-demo.png), [`min-liste-demo.png`](docs/appen/min-liste-demo.png), [`din-egen-liste-demo.png`](docs/appen/din-egen-liste-demo.png), [`folg-en-aksje-demo.png`](docs/appen/folg-en-aksje-demo.png), [`notatene-min-liste-demo.png`](docs/appen/notatene-min-liste-demo.png), [`notatpanelet-demo.png`](docs/appen/notatpanelet-demo.png), [`innstillinger-demo.png`](docs/appen/innstillinger-demo.png) og [`vis-meg-rundt-demo.png`](docs/appen/vis-meg-rundt-demo.png). Bildene ved 390 px ligger i [`docs/appen/mobil/`](docs/appen/mobil/): [`oversikten-390-demo.png`](docs/appen/mobil/oversikten-390-demo.png), [`notatene-brfe-390-demo.png`](docs/appen/mobil/notatene-brfe-390-demo.png), [`investorsiden-brfe-390-demo.png`](docs/appen/mobil/investorsiden-brfe-390-demo.png), [`boersometeret-390-demo.png`](docs/appen/mobil/boersometeret-390-demo.png) og [`folg-en-aksje-390-demo.png`](docs/appen/mobil/folg-en-aksje-390-demo.png)
 - [`docs/skjermene/`](docs/skjermene/) — bildene til [`docs/skjermene.md`](docs/skjermene.md), av demoen, ett eller to per story med egen skjerm, 1280 px brede
 - [`_bmad-output/`](_bmad-output/) — Product Brief, plan, krav og sprintstatus
 - [`.github/`](.github/) — testkjøringen og morgensjekken
 - [`.logs/`](.logs/) — loggene fra øktene med Claude Code, én mappe per bruker, og issues.md i hver mappe med det som gjenstår
 - [`Dockerfile`](Dockerfile), [`compose.yaml`](compose.yaml) og [`.dockerignore`](.dockerignore) — imaget og tjenestene: webserveren, hentingen og demoen
-- [`start/`](start/) og [`.gitattributes`](.gitattributes) — start med dobbeltklikk, uten Docker: skriptene bak de fire filene Start demoen og Start den ekte versjonen i rota, for Windows og Mac, og linjeskiftene de trenger. Der står også snarveien på skrivebordet i Windows, som spør før nettleseren åpnes, spørsmålet om KI-modellen første gang den ekte versjonen startes, jobben som henter hver kveld i Oppgaveplanlegging på Windows, og skriptene som legger den inn og tar den bort
+- [`start/`](start/) og [`.gitattributes`](.gitattributes) — installasjonen som leveres, start med dobbeltklikk uten Docker: skriptene bak de fire filene Start demoen og Start den ekte versjonen i rota, for Windows og Mac, og linjeskiftene de trenger. Der står også snarveien på skrivebordet i Windows og hentingen av Ollama og Gemma første gang den ekte versjonen startes i Windows, uten spørsmål, jobben som henter hver kveld i Oppgaveplanlegging på Windows, og skriptene som legger den inn og tar den bort
 - [`_bmad/`](_bmad/) og [`.claude/skills/`](.claude/skills/) — BMAD-rammeverket, ikke skrevet av oss, og skillen sesjonslogg, som kommer fra faglærer
 - [`README.md`](README.md) — denne fila: hva appen er, hvordan den startes, status og testene
 - [`CLAUDE.md`](CLAUDE.md) — reglene for KI-øktene i repoet, som Claude Code leser når en økt starter
@@ -278,6 +247,8 @@ Hver story som endrer koden, leveres med tester. Det er vårt svar på hvordan K
 Ikke i repoet: API-nøkkelen (`.env`), rådata, basen og demobasen (`data/`), lokale testskript (`local-tests/`) og den private arbeidsmappa (`_privat/`).
 
 </details>
+
+---
 
 ## Medlemmer
 

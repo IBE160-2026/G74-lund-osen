@@ -2,7 +2,7 @@
 title: "Kvalitetssikring"
 status: aktiv
 created: 2026-10-03
-updated: 2026-12-12T16:27
+updated: 2026-12-14T21:15
 ---
 
 # Kvalitetssikring
@@ -24,6 +24,8 @@ Forkortelser i kildene: `S/` er `_bmad-output/implementation-artifacts/`, og
 *Oppdatert 2026-10-17:* tallene i §1 og §2, radene i §3 og §5 og linjene i §6 er talt og slått opp på nytt mot `3699a16`. §11–§13 er nye. Det som står uten en datert linje, gjelder fortsatt `3803b4d`. `tests/test_kvalitetssikring.py` passer på radene i §3 og §5 og testnavnene (§8).
 
 ## 1. Kort fortalt
+
+*Status 2026-12-14 (gruppens svar kl. 13:15):* den siste kjøringen av hele settet i CI på main, kjøring 49280067315 (nummer 2795) på `24e17fa9`, ga 8623 bestått og 111 hoppet over, 8734 i alt, i jobben `pytest` på Linux. Selve testene tok 805 sekunder, 13 minutter og 25 sekunder. Tallene under er historikk. README-en sier 8609, som er tallet fra kjøringen 49184110208 på `1c8ed6da` (8498 bestått og 111 hoppet over) under «Kjør testene selv».
 
 - 1074 tester i 22 testfiler. Lokalt på Windows består 1058, og 16 hoppes over.
   I CI på Linux består alle 1074 (kjøring 37072797767 på `74fc69b`, den siste
@@ -202,6 +204,61 @@ for eksempel PR #18 og kjøring 36987808151 i `D/2026-10-02.md`.
 
 `morgensjekk.yml` er ingen testkjøring. Den lager morgenrapporten i saken
 «Morgensjekk».
+
+<a name="kjoer-testene"></a>
+
+### Kjør testene selv
+
+*Lagt til 2026-12-14 (story 9.35, gruppens svar 14.12 kl. 01:08–01:23):* flyttet hit fra «Tester» i README-en, som nå bare har det korte. Tiden og antallet er tatt fra CI 14.12, og det om hvor testene kjøres, er rettet etter `.github/workflows/tester.yml` og det som gjøres nå.
+
+Testene kjøres med [uv](https://docs.astral.sh/uv/), uten Docker. Appen krever Python 3.13 eller nyere (`requires-python` i `pyproject.toml`), og uv henter den hvis maskinen ikke har den. Installer uv først, etter [fremgangsmåten hos uv](https://docs.astral.sh/uv/getting-started/installation/).
+
+Windows (PowerShell):
+
+```
+powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+```
+
+Mac (Terminal):
+
+```
+curl -LsSf https://astral.sh/uv/install.sh | sh
+```
+
+Blir `uv` ikke funnet etterpå («The term 'uv' is not recognized» eller «command not found: uv»), se [«Står du fast?»](installasjon.md#står-du-fast) i installasjonen: lukk vinduet, åpne et nytt og gå til mappa.
+
+Stå i mappa der README og `pyproject.toml` ligger, og kjør `uv sync` og så `uv run pytest`. Første `uv sync` laster ned Python og pakkene.
+
+**Antallet og tiden.** I CI-kjøringen 49184110208 på main 14.12, for `1c8ed6da`, besto 8498 tester i jobben `pytest` på Linux, og 111 ble hoppet over, 8609 i alt. Selve testene tok 805 sekunder, 13 minutter og 25 sekunder, og hele jobben 13 minutter og 47 sekunder. Tiden som sto i README-en, mellom 10 og 14 minutter på maskinen vår 08.11, gjelder ikke lenger.
+
+Er bare dokumentene endret, kjører `uv run pytest --dokumentene` testene som leser README-en, `docs/` eller `_bmad-output/`. Hvilke det er, finnes i koden, og en test i hele settet feiler hvis en test som leser dem, ikke er med.
+
+Alle testene skal bestå. Noen hoppes over fordi de gjelder en annen type maskin. Grunnen står i utskriften når du legger til `-rs`.
+
+**Hvor testene kjøres.** CI har fire jobber, ved hver push til `main` og hver pull request mot `main`:
+
+- `pytest` kjører hele settet på Linux (`ubuntu-latest`), etter `ruff check` og `ruff format --check`.
+- `dobbeltklikk` kjører på Windows og macOS: «Start demoen» og «Start den ekte versjonen» i klonen, og `tests/test_dobbeltklikk.py -k "porten or sjekken"`. På Windows kjører den også `tests/test_kveldshenting.py`, `tests/test_ikonet_og_snarveien_3_6.py -k "Snarveien"` og `tests/test_snarveien_foer_nettleseren_3_7.py`.
+- `docker` bygger imaget og prøver det på Linux.
+
+Lokalt kjører PC-en vår storyens egne tester og hurtigtesten under arbeidet og rett før fletting, og CI tar hele settet og dokumenttestene. En story flettes bare når CI er grønn i alle fire jobbene (gruppens svar 07.12 kl. 22:21, i `docs/ai-prompts/2026-12-07.md`). Før 07.12 ble hele settet også kjørt på PC-en før hver commit som endret koden eller testene.
+
+**Testene som hoppes over, og hvor de kjøres:**
+
+- **På Windows**, som PC-en vår: testene som bytter tidssone, fordi `time.tzset` ikke finnes der, testen for Unix-sokler, som Python på Windows ikke har, og testene for `start.sh`, skriptet bak dobbeltklikket på Mac, som krever bash, `lsof` og `ps`. De kjøres i jobben `pytest` på Linux, og testene for porten i `start.sh` også i jobben `dobbeltklikk` på macOS.
+- **På Linux og Mac:** testene for dobbeltklikket og kveldshentingen på Windows, som krever Windows PowerShell. Testene for porten, kveldshentingen og snarveien kjøres i jobben `dobbeltklikk` på Windows. Tre står bare på en Windows-maskin, ikke i CI: `tests/test_dobbeltklikk.py::test_start_ps1_stopper_den_ekte_versjonen_i_en_mappe_med_git`, `tests/test_dobbeltklikk.py::test_start_ps1_kjenner_lytteren_i_netstat_uansett_tilstand` og `tests/test_dobbeltklikk.py::test_start_ps1_finner_lytteren_naar_tilstanden_er_feil`. Den første har et eget steg i CI som gjør det samme: «Start den ekte versjonen i klonen på Windows».
+- **På alle maskiner, når noe mangler:**
+  - Uten Edge eller Chrome hoppes testene som åpner sidene i en nettleser, over. I CI feiler de i stedet.
+  - Uten IPv6 (`::1`) hoppes testen for den over.
+  - I en mappe fra ZIP-fila, uten git, hoppes testene som sjekker hva som er sporet i git, over.
+  - Er port 8000 i bruk, hoppes testene som starter appen på den porten, over.
+
+**Oppsettet:**
+
+- Ingen nettkall: `tests/conftest.py` sperrer nettverket i hver test.
+- `data/` røres ikke: testene bruker en midlertidig mappe.
+- CI kjører på hver push og pull request mot `main`, uten hemmeligheter og uten API-nøkkel.
+- ruff kjøres før en commit: `uv run ruff check --fix`, som også sorterer importene, og så `uv run ruff format`. Reglene står i `pyproject.toml`: pyflakes, importene og bugbear, som finner feil og rot, ikke smak. CI kjører `ruff check` og `ruff format --check` før testene, og `tests/test_ruff.py` gjør det samme, så `uv run pytest` feiler hvis noe er glemt.
 
 ### Hoppes over lokalt
 
@@ -487,6 +544,10 @@ sist i dokumentet.
 | 8.39 Kursgrafen, graftittelen og Børsometeret: gruppens svar 10.12 kl. 19:10, 20:00, 21:30 og 22:35, og 11.12 kl. 11:30, 12:15, 13:45 og 14:25 (spørsmål 1–21, T1–T7); bildene i `docs/appen/` er ikke tatt på nytt; hele settet i CI (run 48807202651) | `1203048` (#214) | 4 (koden før byggingen; koden før rettingene etter gjennomgangen 11.12; steg 15 før boksen øverst; steg 15 før delingen i 15 og 16) | ingen overlevde | `S/spec-8-39-kursgrafen.md` |
 | 8.42 Dag for dag, U144 og ordlista: gruppens svar 10.12 kl. 20:05, 11.12 kl. 11:20, 17:29–17:50 og 20:20, og 12.12 kl. 00:45 og 11:15 (spørsmål 1–42, tilleggene A–F, T1–T5); bildene i `docs/appen/` er ikke tatt på nytt (T3: én runde søndag); hele settet i CI (run 48962301899) | `7318194` (#215) | 5 (koden før byggingen; koden før svaret 11.12 kl. 11:20; koden før tilleggene; koden før svarene kl. 20:20; koden før rettingene etter gjennomgangen 11.12) | ingen overlevde | `S/spec-8-42-dag-for-dag-og-ordlista.md` |
 | 8.43 Tre nivåer for omsetning på «Følg en aksje»: gruppens svar 11.12 kl. 12:15 og 12:18 (spørsmål 1–16) og 12.12 kl. 12:55 (TH1, BL11) og 16:30; bildene i `docs/appen/` er ikke tatt på nytt (bilderunden søndag); hele settet i CI (run 48981978927) | `e04ff90` (#217) | 2 (koden før byggingen; koden før rettingene etter gjennomgangen 12.12) | ingen overlevde | `S/spec-8-43-tre-nivaaer.md` |
+| 8.51 KI venter på modellen: gruppens svar 14.12 kl. 01:52, 02:05, 02:07 og 10:50 (tekstene godkjent, T5 godtatt, T7 valg (c)); kjøringen mot en kopi av en kopi av basen 04:31 (18 besto, 0 stoppet, 0 feilet); bildene i `docs/appen/` er ikke tatt på nytt; hele settet lokalt (7752 av 8665 på `80e9f9c6` før lite minne stoppet det, resten på `8ae0f5fc`) og i CI (run 49258212925) | `6885490` (#220) | 7 (koden før hver av de sju testcommitene: `c946a3b0`, `86cfc440`, `54f4479f`, `9994b099`, `504f50a4`, `03fabfd0`, `7de3d19b`) | ingen overlevde | `S/spec-8-51-ki-venter-paa-modellen.md` |
+| 8.48 Omvisningen i to deler: instruksjonen 13.12 kl. 23:47, gruppens svar 14.12 kl. 01:08 og 10:50 («Lukk» til høyre, «ja» fra før etter regelen fra 8.44, FR-109 beholdt, resten etter forslagene); bildene i `docs/appen/` er ikke tatt på nytt; storyens egne tester lokalt før main ble slått inn, hele settet i CI (run 49272752667) | `5bbccd5` (#221) | 9 (koden før hver av testcommitene `9a78a6a1`, `75ed1b8c`, `f1e6e01e`, `ef1340ee`, `8e0ccd9f`, `b0767bc2` og `ffd59872`; koden før svaret kl. 10:50 på spørsmål 11 og 10) | ingen overlevde | `S/spec-8-48-omvisningen-i-to-deler.md` |
+| 8.46 Lista over Oslo Børs hentes, og søket viser treff fra starten først: gruppens svar 13.12 kl. 21:32 og 22:45 og 14.12 kl. 10:50 (T1 valg (b), lista under `data/db/boerslista/`, resten etter forslagene); bildene av «Følg en aksje» er ikke tatt på nytt (T16); storyens egne tester og de berørte testfilene lokalt, hele settet i CI (run 49295874286) | `e051fc1` (#223) | 15 (koden før de tretten testcommitene etter gjennomgangen, tatt 07:06–08:00, og koden før `add9d24f` (T1 b) og `2f2fe58e` (T5)) | ingen overlevde | `S/spec-8-46-boerslista-og-soeket.md` |
+| 8.47 Installasjonen uten hjelp: gruppens svar 14.12 kl. 00:12, 00:13, 00:28, 01:08, 01:22, 01:47 og 02:05, tillegget kl. 01:44, svarene på T1, T2, T7 og T5 (dagsfila kl. 14:33) og ja kl. 18:35 etter installasjonstesten på en ny Windows-bruker (pausen på 15 sekunder og «ca. 8 minutter»); bildene i `docs/appen/` er ikke tatt på nytt; storyens egne tester og de berørte testfilene lokalt (22 filer på `b1630c70`), hele settet i CI (run 49352605978) | `8d95a9a` (#225) | 15 (koden før de tolv testcommitene i tabellen kl. 08:00 i `docs/ai-prompts/2026-12-14.md`, koden før testene for T1, T2, T7 og T5, kjørt samlet på `a280d199`, og koden før `ee2898f8` (T9) og `8498c2d8` (pausen)) | ingen overlevde | `S/spec-8-47-installasjonen-uten-hjelp.md` |
 | 10.15 Et tomt svar eller et avslag stopper bare KI-teksten for den ene aksjen: G11 i kodegjennomgangen av v1, svarene 24.11 kl. 21:47 og 30.11 kl. 20:34–20:40; hele settet i CI (run 46504618802) | `37a725a` (#187) | 1 (1, koden før rettingen) | ingen overlevde | `S/spec-10-15-tomt-svar-gjelder-bare-den-ene-aksjen.md` |
 | 2.24 Et delvis svar erstatter ikke et helt år med kurser: G6 i kodegjennomgangen av v1, svaret 30.11 kl. 20:34–20:40; hele settet i CI (run 46502443082) | `67d4e79` (#185) | 1 (1, koden før rettingen) | ingen overlevde | `S/spec-2-24-delvis-svar-erstatter-ikke-aaret.md` |
 | 10.13 «Børsdagen kort fortalt» på en valgt dag bruker lista den dagen, og stjernen på en aksje som er tatt ut: G3 og G4 i kodegjennomgangen av v1, svaret 30.11 kl. 20:34–20:40; hele settet i CI (run 46499064373) | `7e1e2c5` (#183) | 1 (1, koden før rettingen) | ingen overlevde | `S/spec-10-13-boersdagen-kort-fortalt-paa-en-valgt-dag.md` |
@@ -847,6 +908,10 @@ funn. Antall rader i loggen:
 | 8.39, gjennomgangen 11.12 (Blind leser, grensetilfeller, testhull og akseptanse som fire lesere på Opus, bare med lesing, på `5a595247`; 56 funn, talt per funn; 3 høye og 4 middels etter at like funn ble slått sammen (T1–T7), lagt fram og rettet etter gruppens svar kl. 12:15, med T1 etter svarene på spørsmål 20 kl. 13:45 og 21 kl. 14:25; BL2 og BL3 står etter svaret 10.12 kl. 22:35, og BL5, BL6, BL7, BL10 og AKF6 står som merknader etter svaret kl. 13:45, talt som avvist; de andre lave rettet etter den stående regelen) | 56 | 49 | 7 | 0 |
 | 8.42, gjennomgangen 11.12 (Blind leser, grensetilfeller, testhull og akseptanse som fire lesere på Opus, bare med lesing, på `42ccdcc1`; 48 funn, talt per funn; ingen høye og 5 middels etter at like funn ble slått sammen (T1–T5), lagt fram og bygget etter gruppens svar 12.12 kl. 00:45; T3 er bildene i én runde søndag, talt som utsatt; de lave rettet etter den stående regelen) | 48 | 34 | 12 | 2 |
 | 8.43, gjennomgangen 12.12 (Blind leser, grensetilfeller, testhull og akseptanse som fire lesere på Opus, bare med lesing, på `01263ca3`; 30 funn, talt per funn; ingen høye og 1 middels (TH1), lagt fram og bygget etter gruppens svar kl. 12:55 sammen med BL11; BL1, BL4 og BL6 avvist etter oppslag, AKF7 avvist fordi CI var grønn før flettingen, og ECH4 tilfelle 2 står etter svaret på spørsmål 7; de lave rettet etter den stående regelen som L1–L12) | 30 | 26 | 4 | 0 |
+| 8.51, gjennomgangen 14.12 (Blind leser, grensetilfeller, testhull og akseptanse på Opus, bare med lesing; talt etter triagen: 1 høy (T1), 6 middels og 17 lave; T1–T4 og T6 og de lave L1–L17 rettet, T5 og T7 står etter gruppens svar kl. 10:50, talt som avvist) | 24 | 22 | 2 | 0 |
+| 8.48, gjennomgangen 14.12 (Blind leser, grensetilfeller, testhull og akseptanse på Opus etter hverandre i én agent, bare med lesing, på `e11c5af1`; talt etter triagen: ingen høye, 5 middels (M1–M5) og 18 lave; M1–M3 og M5 rettet, M4 bygget etter gruppens svar kl. 10:50, L1–L11 rettet, L12, L13 og L18 bygget eller løst etter forslagene, L14–L16 står som de er, talt som avvist, og L17 venter på 8.44, talt som utsatt) | 23 | 19 | 3 | 1 |
+| 8.46, gjennomgangen 14.12 (Blind leser, grensetilfeller, testhull og akseptanse etter hverandre, bare med lesing; talt etter triagen: 2 høye (T1, T2), 1 middels (T3) og 13 lave; T1 bygget med valg (b) etter gruppens svar kl. 10:50, T2–T8 og T10–T14 rettet, T9 og T15 står etter svaret, talt som avvist, og T16, bildene, tas senere, talt som utsatt) | 16 | 13 | 2 | 1 |
+| 8.47, gjennomgangen 14.12 (BL, ECH, TH og AKF etter hverandre, bare med lesing, på `2f8f7735`; talt per nummer i spesifikasjonen, med ECH12/AKF4 og BL7/AKF6 som ett funn hver og merknadene BL8–BL10, BL13 og ECH13 ikke talt: 2 høye (T1, T2), 9 middels (T3–T11) og 21 lave; T1, T2, T5, T7 og T9 bygget etter gruppens svar, T3 og T4 rettet, T6 og T11 på sjekklista, T10 med kjøringene og T8 med «ca. 8 minutter» i `ac71974d` (bare tiden er slått opp), SJ5–SJ7 på sjekklista og ECH11a, ECH11b, BL11, TH3, TH4, TH5, TH7 og AKF8 rettet; BL6, AKF5 og ECH8–ECH10 tas senere, talt som utsatt; dokumentdelen av T4, ECH12/AKF4, BL7/AKF6, BL12 og andre del av TH5 er ikke bygget, talt som avvist) | 32 | 22 | 5 | 5 |
 | 10.15, gjennomgangen 30.11 (Blind Hunter, Edge Case Hunter, Acceptance Auditor og Verification Gap i én leser, bare med lesing; VG1 middels og fire lave rettet etter svarene, AA1 og AA2 middels står etter gruppens svar, som story 10.17 og grensen på tre, og tre lave står med grunn, talt som avvist) | 10 | 5 | 5 | 0 |
 | 2.24, gjennomgangene 30.11 (Blind Hunter, Edge Case Hunter, Acceptance Auditor og Verification Gap i én leser, bare med lesing, og en ny leser av tillegget etter svaret; BH1, ECH1 og AA1 middels og to lave rettet, BH2 middels står etter gruppens svar, og tolv lave står med grunn, talt som avvist) | 18 | 5 | 13 | 0 |
 | 10.13, gjennomgangen 30.11 (Blind Hunter, Edge Case Hunter, Acceptance Auditor og Verification Gap i én leser, bare med lesing; ECH1 middels står etter gruppens svar 30.11 til periodene får egen tabell, og seks lave står med grunn, alle talt som avvist) | 7 | 0 | 7 | 0 |
@@ -1315,6 +1380,8 @@ hentingen kan gi kurser, se «Når kan jeg hente?» i
 
 **Det som følger** (gruppen 07.12 kl. 22:03): tre rettinger tas i en liten story etter 8.38: vinduet ved første start av den ekte versjonen sier de tre stegene for nøkkelen rett ut, og README-en sier det samme; når en språkmodell er installert, men teksten ikke er laget ennå, sier siden at modellen er klar og at teksten kommer ved neste henting, uten lenke; og koden for «Hent Gemma» leses for å finne hva som kan få første forsøk til å feile for en ny bruker uten administratorrettigheter. **Ny prøve mandag 14.12**, når alt er flettet: demoen og den ekte versjonen, på en ny Windows-bruker igjen, med egen gratis konto hos EODHD. Resultatet føres her.
 
+*Lagt til 2026-12-14 kl. 18:53 (gruppens svar kl. 18:35, rådet anbefalte det):* prøven 14.12 var installasjonstesten av 8.47, og den føres som tatt, med forbeholdet om kursene. Kursene ble ikke hentet, fordi testkontoen hos EODHD hadde brukt kallene sine i testen av main samme ettermiddag. Resultatet står i [`brukertest.md`](brukertest.md#installasjonstesten-av-847-1412), under «README-prøvene», som samler prøvene.
+
 ## 10. Suksesskriteriene og testene
 
 *Lagt til 2026-10-13, etter faglærers tilbakemelding 06.10
@@ -1346,6 +1413,10 @@ interesse, står i `malinger.md` §6, ved siden av EQNR 05.10 og GJF 02.10.
 *Rettet 2026-11-16 (story 9.14):* brukertesten ble tatt 10.11 med én person og den ekte versjonen. Personen brukte over 5 minutter, så kriteriet «Brukerutfall» er målt og ikke nådd (`docs/brukertest.md`, SM-1 i §7 i PRD-en). Raden over sier «Ingen ennå». Brukertest 2 måler det på nytt.
 
 *Lagt til 2026-11-13 (tillegg 24, story 10.4):* raden «KI-forklaringen»: én ukes drift er logget. KI-loggen har 19 kvelder, alle børsdagene fra 19.10 til 12.11, telt fra `ki_logg` med `mode=ro` og samme sha256 før og etter. 294 tekster om aksjene ble laget, 288 besto kontrollen i FR-603 og 6 ble stoppet (3 kvelden 11.11 med versjon 5 og 3 kvelden 12.11 med versjon 6), med versjon 2 av instruksjonen 19.10–23.10, versjon 3 26.10–06.11, versjon 5 09.11–11.11 og versjon 6 12.11. De 4 tekstene om dagen (09.11–12.11, `dag-1` og `dag-2`) besto. Tallene for hver kveld står under del B i `docs/brukertest.md`.
+
+*Lagt til 2026-12-14 (gruppens svar kl. 13:15):* raden «Brukerutfall»: brukertest 2 ble tatt 05.12, og forklaringen kom etter 8 minutter, så kriteriet var ikke nådd. Brukertest 3 ble tatt 13.12 i demoen, og personen forklarte under 5 minutter, «men det holdt så vidt», så kriteriet er nådd. Kilden er `docs/brukertest.md` («Brukertest 2» og «Resultatet 13.12 (brukertest 3)») og SM-1 i §7 i PRD-en, med statusen i `prd-endringslogg.md` 14.12.
+
+*Lagt til 2026-12-14 (gruppens svar kl. 13:15):* raden «KI-forklaringen»: story 8.51 (PR #220, `68854902`) laster modellen før tekstene lages og venter til den er klar. Kjøringen mot en kopi av en kopi av basen 14.12 ga 18 bestått, 0 stoppet og 0 feilet. Kveldens kjøring kl. 22 er den første prøven i drift.
 
 ## 11. Feil vi fant og rettet
 
@@ -1790,6 +1861,10 @@ det. Linjene er hentet fra spesifikasjonene og commitmeldingene 03.10.
 | 8.39, rettingen | 4: koden før byggingen; koden før rettingene etter gjennomgangen 11.12; steg 15 før boksen øverst; steg 15 før delingen | fanget av `tests/test_kursgrafen_8_39.py`, `tests/test_kursgrafen_8_39_nettleser.py`, `tests/test_boersometeret_8_39.py` og `tests/test_rettingene_8_39_nettleser.py` (80 av 94 feilet før byggingen; 31 av 55 før rettingene; testen for boksen øverst ved alle tre størrelsene; 6 av 6 før delingen) | `S/spec-8-39-kursgrafen.md` |
 | 8.42, rettingen | 5: koden før byggingen; koden før svaret 11.12 kl. 11:20; koden før tilleggene; koden før svarene kl. 20:20; koden før rettingene etter gjennomgangen 11.12 | fanget av `tests/test_dag_for_dag_8_42.py`, `tests/test_ordlista_8_42.py`, `tests/test_mer_om_grafen_8_42.py` og testene for tilleggene og rettingene (8 av 10 før svarene kl. 20:20; etter gjennomgangen feilet T1 8, T2 5, T4 3 og T5 4, og mutantene i L10–L13 ble fanget av 4, 8, 4 og 2) | `S/spec-8-42-dag-for-dag-og-ordlista.md` |
 | 8.43, rettingen | 2: koden før byggingen; koden før rettingene etter gjennomgangen 12.12 | fanget av `tests/test_tre_nivaaer_8_43.py` (25 av 33 feilet før byggingen; etter gjennomgangen feilet testene for L1, L2, L3, L5, L7 og BL11 først, og TH1 og L8 ble prøvd mot en tenkt feil som ble satt tilbake) | `S/spec-8-43-tre-nivaaer.md` |
+| 8.51, rettingen | 7: koden før hver av testcommitene `c946a3b0`, `86cfc440`, `54f4479f`, `9994b099`, `504f50a4`, `03fabfd0` og `7de3d19b` | fanget av `tests/test_ki_venter_8_51.py`, `tests/test_ki_lokal.py` og `tests/test_tomt_svar_10_15.py` (27 feilet før byggingen; etter gjennomgangen feilet 3, 17, 5, 10, 3 og 1) | `S/spec-8-51-ki-venter-paa-modellen.md` |
+| 8.48, rettingen | 9: koden før testcommitene `9a78a6a1`, `75ed1b8c`, `f1e6e01e`, `ef1340ee`, `8e0ccd9f`, `b0767bc2` og `ffd59872`; koden før spørsmål 11 (`4a2c382b`) og 10 (`e5c0f6bd`) | fanget av `tests/test_omvisningen_i_to_deler_8_48.py`, `tests/test_omvisningen_i_to_deler_8_48_nettleser.py` og `tests/test_omvisningen_8_37c.py` (24, 15, 3, 4, 3, 1 og 14 feilet før rettingen; 4 før spørsmål 11 og 20 før spørsmål 10) | `S/spec-8-48-omvisningen-i-to-deler.md` |
+| 8.46, rettingen | 15: koden før de tretten testcommitene etter gjennomgangen (`aa4253e5`, `4b2c7d06`, `e4dc5075`, `5ee4e0aa`, `3f992951`, `8c1119e8`, `f1555257`, `63c47fd4`, `30797fec`, `da0feef4` og `e4aa68d5`, tabellen kl. 08:00 i `docs/ai-prompts/2026-12-14.md`), og koden før `add9d24f` og `2f2fe58e` | fanget av `tests/test_boerslista_8_46.py` (alle tretten feilet; 13 feilet før T1 b, og T5 feilet med `TypeError`) | `S/spec-8-46-boerslista-og-soeket.md` |
+| 8.47, rettingen | 15: koden før de tolv testcommitene i tabellen kl. 08:00 i `docs/ai-prompts/2026-12-14.md` (`c8421dce`, `9dbb8b4e`, `859f43c7`, `b35d0a53`, `666941c1`, `9715af57`, `6bfa9e85`, `123c437f`, `f15f8ac3`, `830e23c6`, `edb85e3a` og `1930e2d7`); koden før testene for T1, T2, T7 og T5 (`245fab5a`, `3b2bc232`, `0b58eaaa` og `a280d199`, kjørt samlet på `a280d199`); og koden før `ee2898f8` (T9) og `8498c2d8` (pausen på 15 sekunder) | fanget av `tests/test_installasjonen_uten_hjelp_8_47.py` og de andre testfilene i testcommitene (2, 2, 1, 1, 1, 5, 80, 20, 11, 27, 29 og 21 feilet; 35 feilet og 8 feil i oppsettet på `a280d199`, med `tests/test_dobbeltklikk.py`, og 5 av de 35 feilet alt før svarene; 2 feilet på `ee2898f8` og 6 før `8498c2d8`; testen i `ac71974d` er endret i samme commit som rettingen, og ingen rød kjøring er ført for den) | `S/spec-8-47-installasjonen-uten-hjelp.md` |
 | 10.15, rettingen | 3: koden før rettingen, på `85c00475`, der et tomt svar stoppet resten; «tegn som ikke kan lagres» som slaget tjenesten; og setningen på siden før rettingen | fanget av `tests/test_tomt_svar_10_15.py` (38 av 111 feilet før rettingen, 3 feilet med mutanten, og 5 av 6 før setningen ble rettet) | `S/spec-10-15-tomt-svar-gjelder-bare-den-ene-aksjen.md` |
 | 2.24, rettingen | 2: koden før rettingen, på `8ff27c2d`, der et delvis svar erstattet året, og koden før tillegget, på `ad649cdd`, der 50 mot 100 i basen ble skrevet | fanget av `tests/test_delvis_svar_2_24.py` (11 av 29 feilet før rettingen, og 6 av de nye før tillegget) | `S/spec-2-24-delvis-svar-erstatter-ikke-aaret.md` |
 | 10.13, rettingen | 1: koden før rettingen, på `fe7d525a`, der teksten om dagen for en valgt dag ble regnet av lista i dag, og stjernen på en aksje som er tatt ut, ga 400 | fanget av `tests/test_valgt_dag_10_13.py` (6 av 12 feilet; de seks som besto, er vakter) | `S/spec-10-13-boersdagen-kort-fortalt-paa-en-valgt-dag.md` |

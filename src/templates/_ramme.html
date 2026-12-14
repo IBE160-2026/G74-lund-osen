@@ -103,7 +103,7 @@
         omvisning_side der siden har et annet merke i stripa enn sitt eget.
         Også hvilke steg eksempelet hopper over, og adressen
         til aksjesiden, bare på oversikten (app._omvisningen). #}
-    {% if omvisning %}<div id="omvisning" hidden data-side="{{ omvisning.side or omvisning_side|default(aktiv, true)|default('', true) }}" data-steg="{{ omvisning.steg|tojson|forceescape }}" data-hopp="{{ omvisning.hopp|tojson|forceescape }}" data-aksjen="{{ omvisning.aksjen }}"></div>{% endif %}
+    {% if omvisning %}<div id="omvisning" hidden data-side="{{ omvisning.side or omvisning_side|default(aktiv, true)|default('', true) }}" data-steg="{{ omvisning.steg|tojson|forceescape }}" data-hopp="{{ omvisning.hopp|tojson|forceescape }}" data-aksjen="{{ omvisning.aksjen }}" data-versjon="{{ omvisning.versjon }}"></div>{% endif %}
   </header>
 
   <main>
@@ -129,10 +129,8 @@
   </aside>
   {% endif %}
 
-  <footer class="bunnlinje">
-    {% if under_arbeid %}
-    <p class="under-arbeid">{{ under_arbeid }}</p>
-    {% endif %}
-  </footer>
+  {#- Story 8.49 (svaret 14.12 kl. 01:50, steg 2): linja «Versjon 1 er ferdig.»
+      er tatt bort. footer-en står tom og gir luften under siden som før. #}
+  <footer class="bunnlinje"></footer>
 </body>
 </html>

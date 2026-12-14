@@ -31,16 +31,15 @@ def _raden(fr: str) -> list[str]:
 
 
 def _med_docker() -> str:
-    # Story 9.34 (gruppens svar 09.12 kl. 20:50): underpunktet «Med Docker» er
-    # blitt avsnittet «Med Docker Desktop», som bare lenker til steg 1–4.
-    blokka = _les(ROT / "README.md").split("Til faglærer:\n", 1)[1].split("\n\n![", 1)[0].strip("\n")
-    avsnittene = blokka.split("\n\n")
-    linjene = [a for a in avsnittene if a.startswith("**Med Docker Desktop:**")]
-    assert len(linjene) == 1, avsnittene
-    # Avsnittet står sist av de fire, før punktet om testene.
-    i = avsnittene.index(linjene[0])
-    assert avsnittene[i - 1].startswith("**Snarvei:**") and avsnittene[i + 1].startswith("- Testene"), avsnittene
-    return linjene[0]
+    # Story 9.35 (gruppens svar 14.12 kl. 00:21 og samlet1 kl. 01:23): «Til faglærer»
+    # er tatt ut, og Docker står bak linja til installasjonen rett under «API-nøkler».
+    linja = "**Docker, uv, Linux og hjelp når du står fast:** [Installasjonen](docs/installasjon.md)."
+    readme = _les(ROT / "README.md")
+    assert readme.count(linja) == 1, "linja til installasjonen mangler"
+    kom_i_gang = readme.split("\n## Kom i gang: nedlasting og installasjon\n", 1)[1].split("\n## ", 1)[0]
+    # Gruppens mal 14.12 kl. 02:00 (`ec26817d`): en strek under «Kom i gang», før «Status».
+    assert kom_i_gang.rstrip("\n").removesuffix("\n\n---").endswith(linja), kom_i_gang[-200:]
+    return linja
 
 
 def test_fr_108_sier_at_filteret_er_tatt_bort():
@@ -89,10 +88,10 @@ def test_med_docker_har_kommandoene_fra_installasjonen():
     ikke sto som en hel linje i en boks i docs/installasjon.md. Story 9.34:
     kommandoene står bare i installasjonen."""
     linja = _med_docker()
-    # Gruppens svar 10.12 kl. 11:40 (spørsmål A): så demoen.
-    assert linja == (
-        "**Med Docker Desktop:** [steg 1–4](docs/installasjon.md#med-docker-desktop), så [demoen](docs/installasjon.md#demoen)."
-    ), linja
+    # Story 9.35: lenken går til installasjonen, der «Med Docker Desktop» og demoen står.
+    assert "](docs/installasjon.md)" in linja and "Docker" in linja, linja
+    installasjonen = _les(ROT / "docs/installasjon.md")
+    assert '<a name="med-docker-desktop"></a>' in installasjonen or "### Med Docker Desktop" in installasjonen
     boksene = re.findall(r"(?ms)^```\n(.*?)\n```$", _les(ROT / "docs/installasjon.md"))
     for kommando in ("docker compose up --build demo", "docker compose --profile demo down"):
         assert kommando in boksene, kommando
@@ -104,7 +103,14 @@ def test_med_docker_sier_det_installasjonen_sier_om_noekkelen_og_grafikkortet():
     trenger en gratis nøkkel fra EODHD; grafikkortet står i installasjonen."""
     _med_docker()
     readme = _les(ROT / "README.md")
-    assert "Første gang trenger den en gratis nøkkel fra EODHD." in readme
+    # Story 9.35: avsnittet «Den ekte versjonen» er tatt ut med «Til faglærer»; nøkkelen
+    # står i raden «Trenger» i tabellen og i steg 1 i «Kom i gang». Svarene kl. 14:05–15:10
+    # (`bcc2f20f`): den ekte versjonen i første kolonne, og nøkkelen i steg 4.
+    assert (
+        "| Trenger | En gratis nøkkel fra EODHD, og 9,5 GB ledig, eller 15,3 GB hvis Ollama ikke er installert "
+        "fra før, for KI-teksten på Windows | Ingen konto og ingen nøkkel |"
+    ) in readme
+    assert "**4. Hent din gratis API-nøkkel**" in readme
     installasjonen = _les(ROT / "docs/installasjon.md")
     assert "Lag en gratis bruker hos [EODHD]" in installasjonen
     assert "grafikkort fra NVIDIA" in installasjonen and "Uten det starter ikke Ollama i Docker" in installasjonen

@@ -2,7 +2,7 @@
 title: "Leveranseliste — IBE160, gruppe G74"
 status: aktiv
 created: 2026-09-22
-updated: 2026-12-13T14:18
+updated: 2026-12-14T21:18
 ---
 
 # Leveranseliste — IBE160, gruppe G74
@@ -330,6 +330,11 @@ at vi kan følge progresjonen deres.» (hjelpelæreren, svaret 05.10, under
 linja sier nå «Versjon 1 er ferdig.», som README-en etter 8.26, i demoen og
 den ekte versjonen. `UNDER_ARBEID` står på `True`, og navnene er de samme.
 
+*Lagt til 2026-12-14 (story 8.49, gruppens svar 14.12 kl. 01:50, steg 2):*
+linja nederst på sidene er tatt bort, med `UNDER_ARBEID` og
+`UNDER_ARBEID_TEKST`. README-en beholder «Versjon 1 er ferdig: …» i
+innledningen.
+
 ---
 
 ## 6. Teknologistack — anbefaling, ikke krav
@@ -501,6 +506,8 @@ fortsetter hver børsdag. Ført i `prd.md` under FR-411, i `epics.md` og i spine
 Docker (3.5a) er den anbefalte hovedveien i «Kom i gang», Docker den andre og uv
 i terminalen den tredje. Dockerfilen og `compose.yaml` leveres som før.
 Bygges i 3.5f.
+
+*Endret 2026-12-14:* faglærer kan lage egen nøkkel, så den ekte versjonen anbefales først, og demoen er ekstra og reserve. (gruppens svar 14.12 kl. 13:50 og 13:55)
 
 ### Faglærer i Canvas, 2026-11-19
 

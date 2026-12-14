@@ -549,7 +549,8 @@ class TestSidene:
         # Story 3.3i (U51): lenken til den ekte versjonen etter merket.
         assert f'<p class="eksempeltall">{app_modul.EKSEMPELTALL_MERKE} Ekte kurser' in stripe
         assert app_modul.EKSEMPELTALL_MERKE in html
-        assert app_modul.UNDER_ARBEID_TEKST in html
+        # Story 8.49 (svaret 14.12 kl. 01:50, steg 2): linja nederst er tatt bort.
+        assert "Versjon 1 er ferdig" not in html
 
     def test_en_demobase_som_ose_db_migreres_ikke(self, klient, mal, monkeypatch):
         """BH6: uten bryteren, med en demobase der den ekte skal ligge, viser
@@ -630,7 +631,8 @@ class TestStory80cIDemoen:
         # Story 8.38 (AK36): og oppsettet, som er modellens ord.
         detalj = re.sub(r'<div class="ki-oppsett">.*?<!-- /ki-oppsett -->', "", detalj, flags=re.DOTALL)
         for html in (oversikt, detalj):
-            assert app_modul.UNDER_ARBEID_TEKST in html
+            # Story 8.49: linja nederst er tatt bort.
+            assert "Versjon 1 er ferdig" not in html
             assert app_modul.EKSEMPELTALL_MERKE in html
             assert "popovertarget=" in html
             for ord_ in VALGT_BORT:
@@ -991,7 +993,14 @@ class TestLenkenTilDenEkteVersjonen:
         repo, anker = app_modul.EKTE_VERSJONEN_URL.split("#", 1)
         assert f"]({repo})" in installasjonen() and f"]({repo}/actions/workflows/tester.yml)" in readme
         assert readme.count(f'<a name="{anker}"></a>') == 1
-        assert f'<a name="{anker}"></a>**Ekte kurser:**' in readme
+        # Story 9.35 (gruppens svar 14.12 kl. 00:21): linja «Ekte kurser» er erstattet av
+        # innledningen til «Kom i gang», som anbefaler den ekte versjonen, og ankeret står der.
+        # Svarene kl. 14:05–15:10 (`bcc2f20f`) og 14:35 (`31809510`): ankeret står rett over
+        # overskriften «Den ekte versjonen (anbefalt)», med ankeret til dobbeltklikket.
+        assert (
+            f'\n<a name="{anker}"></a>\n<a name="enklest-dobbeltklikk-uten-docker"></a>\n\n'
+            "### Den ekte versjonen (anbefalt)\n"
+        ) in readme
 
     def test_ingen_lenke_i_den_ekte_versjonen(self, klient):
         """Ville feilet hvis lenken sto også i den ekte versjonen (M1)."""

@@ -42,7 +42,9 @@ def _side(k, adresse: str) -> str:
 
 
 def _delen(side: str) -> str:
-    return side.split('<section class="egne" id="din-egen-liste"', 1)[1].split("</ol>", 1)[0]
+    """Fra delen til «Følg flere aksjer»: overskriften, og i demoen stegkortene
+    (gruppens svar 14.12 kl. 15:10: den ekte versjonen har ingen stegkort)."""
+    return side.split('<section class="egne" id="din-egen-liste"', 1)[1].split('<div class="flere-topp">', 1)[0]
 
 
 def _versjonen(request, hvilken: str):
@@ -57,24 +59,29 @@ class TestOverskriften:
     @VERSJONENE
     def test_en_h2_med_id_en_delen_viser_til(self, request, hvilken):
         """Ville feilet hvis delen hadde mer enn én h2, overskriften ikke var
-        «Din egen liste: kom i gang» med id-en i aria-labelledby, eller
-        overskriften «Din egen liste» og setningen under sto igjen."""
+        «Din egen liste: kom i gang» i demoen og «Din egen liste» i den ekte
+        versjonen (gruppens svar 14.12 kl. 15:10), med id-en i
+        aria-labelledby, eller innledningen sto i den ekte versjonen."""
         _, side = _versjonen(request, hvilken)
         delen = _delen(side)
+        tittel = "Din egen liste: kom i gang" if hvilken == "klient" else "Din egen liste"
         assert 'aria-labelledby="egen-liste-tittel"' in side
-        assert re.findall(r"<h2[^>]*>(.*?)</h2>", delen) == ["Din egen liste: kom i gang"]
-        assert '<h2 id="egen-liste-tittel">Din egen liste: kom i gang</h2>' in delen
-        assert not re.search(r">\s*Din egen liste\s*<", side)
+        assert re.findall(r"<h2[^>]*>(.*?)</h2>", delen) == [tittel]
+        assert f'<h2 id="egen-liste-tittel">{tittel}</h2>' in delen
+        assert len(re.findall(r">\s*Din egen liste(: kom i gang)?\s*<", side)) == 1
         assert "<h3>Din egen liste: kom i gang</h3>" not in side
         assert "Vil du følge helt andre aksjer" not in side
-        assert "Appen kjører på din egen maskin, så det finnes ingen innlogging hos oss." in delen
+        innledningen = "Appen kjører på din egen maskin, så det finnes ingen innlogging hos oss."
+        assert (innledningen in delen) == (hvilken == "klient")
 
     @VERSJONENE
     def test_overskriftene_gaar_h2_h3_h4(self, request, hvilken):
         """Gjennomgangen (BH1). Ville feilet hvis titlene i stegkortene hoppet
-        fra h2 til h4."""
+        fra h2 til h4. Demoen har stegkort 1 og 2, den ekte versjonen ingen
+        (gruppens svar 14.12 kl. 15:10)."""
         _, side = _versjonen(request, hvilken)
-        assert re.findall(r'<span class="stegnummer" aria-hidden="true">\d</span><(h\d)>', _delen(side)) == ["h3"] * 3
+        titlene = re.findall(r'<span class="stegnummer" aria-hidden="true">\d</span><(h\d)>', _delen(side))
+        assert titlene == (["h3"] * 2 if hvilken == "klient" else [])
 
     def test_overskriften_i_stilen(self):
         """Ville feilet hvis overskriften ikke var 32 px med vekt 500 (Newsreader
@@ -86,11 +93,12 @@ class TestOverskriften:
 class TestKortene:
     @VERSJONENE
     def test_setningen_i_steg_2_og_ingen_felt(self, request, hvilken):
-        """Ville feilet hvis steg 2 ikke sa at startskriptet spør etter
-        nøkkelen, sa den gamle setningen, eller fikk et felt (AD-10)."""
+        """Ville feilet hvis steg 2 i demoen ikke sa at startskriptet spør etter
+        nøkkelen, sa den gamle setningen, eller delen fikk et felt (AD-10). Den
+        ekte versjonen har ikke steg 2 (gruppens svar 14.12 kl. 15:10)."""
         _, side = _versjonen(request, hvilken)
         delen = _delen(side)
-        assert SETNINGEN in delen
+        assert (SETNINGEN in delen) == (hvilken == "klient")
         assert "EODHD. Den lagres bare på denne maskinen." not in delen
         assert "<input" not in delen and "<form" not in delen
 
@@ -154,7 +162,7 @@ const kolonne = s.querySelector('.bransjekort');
 const under = kolonne ? Math.round(r(kolonne).bottom - Math.max(...kort.map((k) => k[2]))) : null;
 const delen = [Math.round(r(s).left), Math.round(r(s).right)];
 let fokus = null;
-const knapp = s.querySelector('.ferdigknapp') || s.querySelector('.handling .knapp');
+const knapp = s.querySelector('.ferdigknapp') || s.querySelector('.flere-handling .knapp') || s.querySelector('.handling .knapp');
 if (knapp) { knapp.focus(); const f = getComputedStyle(knapp); fokus = [knapp.matches(':focus-visible'), f.outlineStyle, f.outlineWidth]; }
 ferdig({h2: s.querySelectorAll('h2').length, h2stil: [h2s.fontSize, h2s.fontWeight, h2s.fontFamily.split(',')[0]],
         bakgrunn: cs.backgroundColor, kant: cs.borderTopWidth,

@@ -30,6 +30,16 @@ import omvisning
 from test_hjelpefeltet import NETTLESER, STATIC, _side
 from test_omvisningen_8_37c import dataene, demomal, klient  # noqa: F401
 
+
+@pytest.fixture(autouse=True)
+def _den_gamle_rekkefoelgen(monkeypatch):
+    """Story 8.48: testene her gjelder den gamle rekkefølgen, 1–30, som
+    settes tilbake med én linje i omvisning.py. Omvisningen i to deler
+    prøves i test_omvisningen_i_to_deler_8_48.py og
+    test_omvisningen_i_to_deler_8_48_nettleser.py."""
+    monkeypatch.setattr(omvisning, "REKKEFOELGE", omvisning.GAMMEL_REKKEFOELGE)
+
+
 pytestmark = pytest.mark.skipif(
     NETTLESER is None and not os.environ.get("CI"), reason="ingen Edge eller Chrome å prøve omvisningen i"
 )
@@ -45,7 +55,10 @@ MED_SMAA_RINGER = {3, 5, 8, 11, 14, 18, 24, 26, 27, 29}
 # Story 8.42 (spørsmål 27, gruppens svar 11.12 kl. 11:20): «… samlet» og
 # ringen synes i steg 18 (steg 17 før 8.39 delte steg 15 i to) ved alle
 # størrelsene, også 1920 × 1080, så steg 18 mister ingen ring.
-FAAR_IKKE_PLASS = {768: {14: 1}}
+# U140 (gruppens svar 14.12 kl. 13:25, «Rettet, og flytt boksen»): boksen i
+# steg 14 er bredere og lavere, så prikken i det tredje kortet får plass over
+# den også ved 768 px høyde. Ingen steg mister en ring.
+FAAR_IKKE_PLASS: dict[int, dict[int, int]] = {}
 # Story 8.39 (spørsmål 20, svaret 11.12 kl. 13:45): stegene der boksen står
 # øverst, så kursgrafen med navnene står under den.
 OEVERST = {15, 16}
@@ -154,7 +167,8 @@ SKRIPTET = """
       venstre: document.documentElement.classList.contains("felt-venstre"),
       valget: sessionStorage.getItem("hjelpefelt-side"),
       knappen: boks.querySelector(".omvisning-neste").textContent,
-      lukk: !boks.querySelector(".omvisning-lukk").hidden,
+      av: boks.querySelector(".omvisning-neste").disabled,
+      lukk: boks.querySelector(".omvisning-lukk").hidden ? null : boks.querySelector(".omvisning-lukk").textContent,
       tabellen: document.querySelector("details.tallene") ? document.querySelector("details.tallene").open : null,
       bredest: document.documentElement.scrollWidth,
       panelet: document.getElementById("notatpanel") ? !document.getElementById("notatpanel").hidden : null,
@@ -176,7 +190,8 @@ def _foer(adresse: str, i: int, aksjen: str) -> str:
     return (
         "<script>"
         f"window.omvisningAdressen = {json.dumps(adresse)};"
-        "try { localStorage.setItem('ose-omvisning-vist', 'ja');"
+        # Story 8.44 (AK44): én nøkkel for hver versjon.
+        "try { localStorage.setItem('ose-omvisning-demo', 'lukket'); localStorage.setItem('ose-omvisning-ekte', 'lukket');"
         f"sessionStorage.setItem('ose-omvisning', JSON.stringify({{i: {i}, retning: 1, adresse: {json.dumps(adresse)}}}));"
         "sessionStorage.setItem('ose-omvisning-hopp', '[]');"
         f"sessionStorage.setItem('ose-omvisning-aksje', {json.dumps(aksjen)});"
@@ -285,9 +300,13 @@ def test_ringene_og_knappene(klient, tmp_path, bredde, hoeyde, delen):  # noqa: 
         etter = r["steg"][numrene.index(3) + 1]
         assert etter["hjelp"] is None and etter["venstre"] is False and etter["valget"] is None, etter
     # AKF7c: siste steg har «Ferdig» og ingen «Lukk», de andre «Neste» og «Lukk».
+    # Story 8.48 (instruksjonen 13.12 kl. 23:47, steg 2): «Neste» står på sin
+    # plass også i det siste steget, og kan ikke trykkes, og «Ferdig» står på
+    # plassen til «Lukk».
     for nr, s in zip(numrene, r["steg"], strict=True):
         siste = nr == max(x for _, d in DELENE for x in d)
-        assert (s["knappen"], s["lukk"]) == (("Ferdig", False) if siste else ("Neste", True)), (nr, s)
+        ventet = ("Neste", True, "Ferdig") if siste else ("Neste", False, "Lukk")
+        assert (s["knappen"], s["av"], s["lukk"]) == ventet, (nr, s)
     # TH11: steg 26 har fire små ringer og ingen stor.
     if 26 in numrene:
         fem = r["steg"][numrene.index(26)]

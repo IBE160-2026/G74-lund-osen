@@ -2,7 +2,7 @@
 title: "Svar på tilbakemeldingen på PRD-en"
 status: aktiv
 created: 2026-11-17
-updated: 2026-11-18T11:52
+updated: 2026-12-14T20:58
 ---
 
 # Svar på tilbakemeldingen på PRD-en
@@ -34,7 +34,7 @@ stjerne, et ord med stor forbokstav og en dato, som «*Rettet 2026-10-08» eller
 |---|---:|---:|---:|
 | Vurdert 12.11 (taggen `prd-vurdert-2026-11-12`) | 2 264 | 30 660 | 174 |
 | Etter omskrivingen i story 9.11 (`ef802733`, 13.11 kl. 22:47) | 1 870 | 14 773 | 0 |
-| Nå, etter story 9.20 | 2 132 | 18 026 | 0 |
+| Etter story 9.20 (18.11) | 2 132 | 18 026 | 0 |
 
 Tilbakemeldingen sier «ca. 2 260 linjer, 28 700 ord». Linjene stemmer, og
 ordene også, telt som `wc -w` med `LC_ALL=C`: det gir 28 752 ord på taggen.
@@ -44,6 +44,8 @@ Tabellen teller med `re.findall(r"\w+", tekst)`, som gir 30 660, og
 annet 160 frittstående «—» og 77 «å». Spriket er dermed forklart av metoden. PRD-en er lengre nå enn etter
 9.11, fordi den har fått to brukerreiser, fire nye krav med konsekvenser, en
 ordliste med tolv ord og regelen om målingen i FR-603.
+
+*Rettet 2026-12-14 (gruppens svar kl. 13:40):* den siste raden het «Nå, etter story 9.20». Tallene er fra 18.11 og er ikke telt på nytt.
 
 ## Punkt for punkt
 
@@ -65,8 +67,26 @@ ordliste med tolv ord og regelen om målingen i FR-603.
 | §6 Før dere går videre | Gjort for det som måtte avklares: gjeldende tekst og kjerne mot ekstra (4.1, 4.5), og hovedflyten som [UJ-1](prd.md#brukerreisen-uj-1). «Under 5 minutter» i SM-1 står og avgjøres etter brukertest 2, som åpent punkt 28 i [§8](prd.md#8-åpne-punkter). Punkt 13 og 21 i §8 venter fortsatt på faglærer |
 | §7 Refleksjonsspørsmål | Ikke gjort, fordi spørsmålene besvares i refleksjonsrapporten. Spørsmål 2 står også som åpent punkt 27 i [§8](prd.md#8-åpne-punkter) |
 
+*Lagt til 2026-12-14 (gruppens svar kl. 13:35):* raden «§7 Refleksjonsspørsmål»: Gjort 14.12: gruppen besvarte begge spørsmålene i refleksjonsrapporten. Åpent punkt 27 i §8 er lukket.
+
+*Rettet 2026-12-14 (kl. 20:51):* linja kl. 13:35 sa at begge spørsmålene var besvart. Spørsmål 2 var da bare delvis besvart i rapporten; det fulle svaret kom kl. 20:49 og står under.
+
+*Lagt til 2026-12-14 (gruppens svar kl. 20:51):* gruppens svar, ordrett:
+
+Spørsmål 1 (datert linje i stedet for å skrive om kravet):
+
+«Etter tilbakemeldingen fra faglæreren skrev vi om kravdokumentet 12.11. Deretter førte vi endringene med dato i en egen endringslogg. Det gjorde det enkelt å gå tilbake og se hva vi hadde endret og hvorfor. Ulempen merket vi da vi gikk gjennom kravene 10.12. De fleste avvikene skyldtes at kravteksten var utdatert. Både sorteringen av «Retning» (FR-102) og beskrivelsen av «Eksempeltall» (FR-411) sto fortsatt med gammel tekst i kravdokumentet. Vi måtte derfor lese både kravdokumentet og endringsloggen for å finne ut hva som faktisk gjaldt. Skulle vi gjort det igjen, ville vi beholdt endringsloggen, men oppdatert kravene samtidig. Da hadde vi fortsatt hatt historikken tilgjengelig og spart tid på å kontrollere krav som allerede var oppfylt i appen.»
+
+Spørsmål 2 (KI-tekst med riktige tall, men misvisende mening):
+
+«Vi ser at dette bare delvis kan testes automatisk. Dersom en aksje har fått retningen «Blandet», kan vi for eksempel lage en test som stopper en KI-tekst som beskriver signalet som entydig positivt eller negativt. Det er vanskeligere å kontrollere hvordan en tekst blir oppfattet av den som leser den. Derfor ville vi bedt en testperson forklare med egne ord hva KI-teksten fortalte, og sammenlignet svaret med det signalet faktisk viste.»
+
+*Lagt til 2026-12-14 (gruppens svar kl. 13:35):* radene «2 Dette fungerer godt» og «§6 Før dere går videre»: brukertest 3 ble tatt 13.12 i demoen, og forklaringen kom under 5 minutter, «så vidt», så SM-1 er nådd ([`docs/brukertest.md`](../../../../docs/brukertest.md)). Punkt 13 og 21 i §8 ble lukket 10.12 med faglærers beskjed 09.12, og venter ikke lenger på faglærer.
+
 ## Det som ikke er endret
 
 - **ID-ene**, av grunnen i [«ID-ene står»](#id-ene).
 - **FR-606**, relevansskalaen, står i §4.6, selv om den er plan A og «senere».
   Om den skal til vedlegg A, er et spørsmål til gruppen.
+
+*Lagt til 2026-12-14 (gruppens svar kl. 13:37):* gruppen har svart: FR-606 flyttes ikke. Den står i §4.6 som plan A, senere, ikke bygget i v1.

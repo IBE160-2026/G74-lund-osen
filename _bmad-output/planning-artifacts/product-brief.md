@@ -2,7 +2,7 @@
 title: "Product Brief: OSE Signal"
 status: final
 created: 2026-09-20
-updated: 2026-12-13T14:19
+updated: 2026-12-14T20:58
 ---
 
 # Product Brief: OSE Signal
@@ -65,10 +65,17 @@ Neste steg er personlig oppfølging: egne aksjelister og til slutt brukerens ege
 Versjon 8 står uendret over. Siden 06.10 har appen fått mer enn versjon 8 beskriver. Alt står i PRD-en og endringsloggen:
 
 - «Følg en aksje»: egne aksjer, opptil 18 i alt, og ferdige lister å bytte til (egne aksjelister fra visjonen).
-- Nivåer for omsetning på Følg-siden. Grensene i sjekkene er satt for aksjene over 32 MNOK.
+- Nivåer for omsetning på Følg-siden. Grensene i sjekkene er satt for aksjene over 32 MNOK, der signalet er målt; de 15 aksjene appen starter med, er valgt med kravet over 25 MNOK.
 - Notater per aksje, med signalet den dagen og signalet nå.
 - Omvisning i appen, og visning på smal skjerm (mobiltilpasning sto utenfor v1).
 - Kveldshenting som går av seg selv, på Windows.
 - Appen lenker ikke til NewsWeb, bare til selskapets investorside.
 
-Suksesskriteriene står som i versjon 8. Status ved innleveringen: fylles inn etter brukertest 3 og README-prøven.
+Suksesskriteriene står som i versjon 8. Status ved innleveringen, fra §10 i `docs/kvalitetssikring.md`, `docs/brukertest.md` og dagsfilene:
+
+- **Brukerutfall:** nådd 13.12 i brukertest 3, i demoen: én person utenfor gruppen, under 5 minutter og uten hjelp, men «det holdt så vidt», og tiden er ikke notert. Brukertest 1 (10.11) og 2 (05.12) nådde det ikke.
+- **Riktige beregninger:** de håndlagde kursseriene i `tests/test_signalberegning.py` kjøres ved hver push i CI. Tre ekte aksjer og dager (EQNR 05.10, GJF 02.10 og TEL 08.10) er regnet for hånd og stemmer med appen. Kursene er kontrollert mot Oslo Børs bare for hovedindeksen, én dag.
+- **KI-forklaringen:** testene viser at kontrollen stopper feil, og én ukes drift er logget: 19 kvelder fra 19.10 til 12.11, der 288 av 294 tekster besto og 6 ble stoppet. Etter 8.51 er modellen prøvd mot en kopi av basen, og kjøringen 14.12 kl. 22 er den første i drift.
+- **Kjørbar for andre:** README-prøvene ble tatt 07.12 og 14.12 på samme PC med en ny Windows-bruker, og 13.12 av en person utenfor gruppen på egen maskin med egen nøkkel. 07.12 virket demoen og den ekte versjonen. 13.12 manglet lista over aksjene, som er rettet i 8.46. 14.12 ble kursene ikke hentet, fordi testkontoen hadde brukt opp kvoten. En prøve på en helt ren maskin er ikke tatt, og ingen prøve er tatt på Mac.
+
+*Endret 2026-12-14:* faglærer kan lage egen nøkkel, så den ekte versjonen anbefales først, og demoen er ekstra og reserve.
