@@ -1112,6 +1112,22 @@ class TestKIInstallasjonen:
         assert kall == [] and zip_klasse.kall == [] and "Gemma er hentet." in ut.stdout, ut.stdout + ut.stderr
         assert "Henter Ollama" not in ut.stdout and "Starter Ollama" not in ut.stdout
 
+    def test_framdriften_kommer_for_hvert_femte_prosent(self, tmp_path, ollama, zipen):
+        """TH3 i gjennomgangen 14.12 (lav). Ville feilet hvis framdriften kom
+        for hvert tiende eller hvert annet prosent, hoppet over et steg, kom to
+        ganger eller gikk bakover. Hentingen går i steg på 3 %, så hvert steg
+        på 5 % nås."""
+        klasse, url = ollama
+        _, zip_url = zipen
+        biter = [
+            {"status": "pulling abc", "digest": "sha256:abc", "total": 1000, "completed": c}
+            for c in [*range(0, 1000, 30), 1000]
+        ]
+        klasse.linjene = [{"status": "pulling manifest"}, *biter, {"status": "success"}]
+        ut, _, _ = _tilby(tmp_path, url, zip_url)
+        prosentene = [int(p) for p in re.findall(rf"Henter Gemma … (\d+){HARDT}%", ut.stdout)]
+        assert prosentene == list(range(0, 101, 5)), ut.stdout + ut.stderr
+
     def test_ingenting_naar_ollama_har_modellen(self, tmp_path, ollama, zipen):
         """Ville feilet hvis vinduet skrev, hentet eller startet noe når Gemma
         er der, eller ikke skrev merket for siden."""
