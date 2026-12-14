@@ -451,7 +451,13 @@ class TestKIKoden:
             tekst = "\n".join(_kode(sti)).lower()
             assert "winget" not in tekst and "ollamasetup" not in tekst and "ollama app" not in tekst, sti
         tekst = "\n".join(_kode(KI))
-        assert "$KiZipUrl = 'https://github.com/ollama/ollama/releases/latest/download/ollama-windows-{0}.zip'" in tekst
+        # ECH11b i gjennomgangen 14.12 (lav): en fast versjon, den som
+        # plassgrensen er regnet for (spesifikasjonen, «Kildekoden»), ikke den
+        # siste, som ikke er prøvd.
+        assert (
+            "$KiZipUrl = 'https://github.com/ollama/ollama/releases/download/v0.40.22/ollama-windows-{0}.zip'" in tekst
+        )
+        assert "releases/latest" not in tekst
         assert "Join-Path $env:LOCALAPPDATA 'OSE Signal'" in tekst
 
     def test_proxyen_faar_paaloggingen_fra_windows(self):
