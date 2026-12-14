@@ -2,7 +2,7 @@
 title: "Brukertesten"
 status: aktiv
 created: 2026-10-23
-updated: 2026-12-14T12:40
+updated: 2026-12-14T18:05
 ---
 
 # Brukertesten
@@ -382,6 +382,19 @@ Funnene fra installasjonen samme dag står under [«Brukertesten av installasjon
 ### 14.12
 
 Prøven mandag 14.12 føres her etterpå.
+
+#### Testen av main 14.12
+
+*Lagt til 2026-12-14 (gruppens notater kl. 18:02–18:04, instruksjonen i `docs/ai-prompts/2026-12-14.md`):* testen ble tatt på en ny Windows-bruker med ZIP-fila fra **main**, ikke fra grenen for 8.47, fordi lenken ikke kunne limes inn hos den nye brukeren. Gruppen tar testen av 8.47 på nytt (svaret kl. 18:05). Funnene med gruppens ord:
+
+- «måtte si J til uv»
+- «Gemma ble ikke installert automatisk når man startet appen»
+- «EODHD-vinduet åpnet først, så forstod ikke hva man måtte gjøre … vi skulle jo ha en hjelpetekst her før vinduet kom opp»
+- «børsen for alle aksjene ble hentet»: lista over Oslo Børs fra 8.46 virket.
+- Ved ny start kom spørsmålet om språkmodellen. Valg 1 ble tatt, og Gemma ble installert.
+- I «Følg en aksje» ga søket ingen treff når noen bokstaver var skrevet, men med «Vis alle» kom aksjen fram (8.46). Årsaken er lagt fram for gruppen, og ingenting er rettet før gruppen har svart.
+
+Testen var av main, ikke av 8.47. De tre første funnene er det 8.47 retter.
 
 ## Funnene
 
