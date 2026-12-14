@@ -36,6 +36,16 @@ KOMMANDOENE = [
     "uv run python src/fetch_prices.py",
     "uv run waitress-serve --listen=127.0.0.1:8000 --threads=8 app:app",
 ]
+# Story 8.47 (14.12): kommandoene skriptene også kjører, men som pila
+# «Slik virker dobbeltklikket» i docs/installasjon.md ikke viser ennå.
+# sjekk_noekkel.py sjekker nøkkelen før den lagres (T2), og ki_last.py
+# laster språkmodellen før hentingen på Windows (T9 og 8.51). Åpent punkt
+# (lav, stående regel 08.12 kl. 21:43): setningen kommer i installasjon.md
+# på README-grenen, og lista tas ut når den er flettet (gruppens valg 14.12).
+UTEN_PILA = {
+    "start.ps1": ["uv run python src/ki_last.py", "uv run python src/sjekk_noekkel.py"],
+    "start.sh": ["uv run python src/sjekk_noekkel.py"],
+}
 
 
 def _kode(sti) -> list[str]:
@@ -71,10 +81,18 @@ def _kommandoene_i(navn: str) -> list[str]:
     startes webserveren med Start-Process, med argumentene i en liste."""
     kode = "\n".join(_kode(SKRIPTENE[navn]))
     funnet = re.findall(
-        r"^(?:PYTHONPATH=src )?(uv (?:sync|run python \S+|run waitress-serve [^&\n]+?))\s*(?:\|\||&|$)", kode, re.M
+        r"^(?:PYTHONPATH=src |EODHD_API_KEY=\"\$1\" )?(uv (?:sync|run python \S+|run waitress-serve [^&\n]+?))(?:\s+2>\"\$LOGG_WEB\")?\s*(?:\|\||&|$)",
+        kode,
+        re.M,
     )
     for liste in re.findall(r"-FilePath 'uv' -ArgumentList ([^\n]+?) -NoNewWindow", kode):
         funnet.append("uv " + " ".join(re.findall(r"'([^']+)'", liste)))
+    # Story 8.47 (svaret 14.12 kl. 01:47): stegene kjøres med Kjoer-Steg og
+    # kjoer_steg, med utskriften i loggfila, og nøkkelen sjekkes i en egen
+    # prosess i start.ps1 ($kommando i Sjekk-Noekkel).
+    funnet += re.findall(r"Kjoer-Steg '[^']*' '(uv [^']+)'", kode)
+    funnet += re.findall(r"^kjoer_steg \"[^\"]*\" (uv [^|&\n]+?)\s*(?:\|\||&|$)", kode, re.M)
+    funnet += re.findall(r"^\$kommando = '(uv [^']+)'$", kode, re.M)
     return [k.strip() for k in funnet]
 
 
@@ -93,7 +111,7 @@ def test_skriptene_bruker_kommandoene_i_readme(navn):
     manglet en av dem, eller README-en viste en annen."""
     del_ = _delen_i_readme()
     kommandoene = _kommandoene_i(navn)
-    assert sorted(set(kommandoene)) == sorted(KOMMANDOENE), kommandoene
+    assert sorted(set(kommandoene)) == sorted(KOMMANDOENE + UTEN_PILA[navn]), kommandoene
     for kommando in KOMMANDOENE:
         assert f"`{kommando}`" in del_, kommando
 
@@ -120,7 +138,10 @@ def test_webserveren_binder_bare_127_0_0_1(navn):
     kode = "\n".join(_kode(SKRIPTENE[navn]))
     # Spesifikasjonen 3.5d: bare linja som starter serveren, ikke sjekken av
     # kommandolinja paa porten.
-    start = [l for l in kode.splitlines() if "uv run waitress-serve" in l or "-ArgumentList" in l]
+    # Story 8.47: Kjoer-Steg har også -ArgumentList, uten waitress-serve.
+    start = [
+        l for l in kode.splitlines() if "waitress-serve" in l and ("uv run waitress-serve" in l or "-ArgumentList" in l)
+    ]
     adressene = re.findall(r"--listen=([^\s'\"]+)", "\n".join(start))
     assert adressene == ["127.0.0.1:8000"], adressene
     assert len(start) == 1 and "0.0.0.0" not in kode and "--host" not in kode and "--port" not in kode
