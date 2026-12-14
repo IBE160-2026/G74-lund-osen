@@ -7,8 +7,19 @@ uten server og uten noe fra nettet (AD-8). Omvisningen startes på steget.
 
 import pytest
 
+import omvisning
 from test_omvisningen_8_37c import dataene, demomal, klient  # noqa: F401
 from test_omvisningen_8_37c_nettleser import STOERRELSENE, _foer, _kjoer, pytestmark  # noqa: F401
+
+
+@pytest.fixture(autouse=True)
+def _den_gamle_rekkefoelgen(monkeypatch):
+    """Story 8.48: testene her gjelder den gamle rekkefølgen, 1–30, som
+    settes tilbake med én linje i omvisning.py. Omvisningen i to deler
+    prøves i test_omvisningen_i_to_deler_8_48.py og
+    test_omvisningen_i_to_deler_8_48_nettleser.py."""
+    monkeypatch.setattr(omvisning, "REKKEFOELGE", omvisning.GAMMEL_REKKEFOELGE)
+
 
 SKRIPTET = """
   window.dispatchEvent(new PageTransitionEvent("pageshow", {persisted: true}));

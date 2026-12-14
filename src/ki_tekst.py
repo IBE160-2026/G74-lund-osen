@@ -9,10 +9,14 @@ kalles ikke (FR-604, svar 2 kl. 15:53). En aksje med en grunn i stedet for
 vurdering faar ingen KI-tekst: det er ingenting aa forklare.
 
 Foer foerste kall sjekkes det at tjenesten svarer og har modellen (svar c
-kl. 23:32). Gjoer den ikke det, skrives ingen rader for dagen, og utskriften
-sier hvorfor og at samme kommando kan kjoeres igjen samme kveld, med 0 kall
-til EODHD. Formaalet med FR-604, at en tekst ikke kan lages paa nytt til man
-faar en man liker, holder, fordi ingen tekst ble laget. Svarer den, skrives
+kl. 23:32). Story 8.51: for lokal lastes modellen ogsaa, med en egen grense
+og fremdrift i utskriften (OllamaModell.last). Gjoer den ikke det, eller
+blir modellen ikke klar, skrives ingen rader for dagen, og utskriften sier
+hvorfor og at samme kommando kan kjoeres igjen samme kveld, med 0 kall
+til EODHD. Et tidsavbrudd i lastingen gir altsaa ingen rader, mens et
+tidsavbrudd i en tekst etterpaa gir rader om at modellen feilet. Formaalet
+med FR-604, at en tekst ikke kan lages paa nytt til man faar en man liker,
+holder, fordi ingen tekst ble laget. Svarer den, skrives
 radene som foer: feiler modellen for én aksje, faar den en rad om det (svar
 2), og modellen kalles ikke for resten den kvelden. De faar en rad om at den
 feilet, uten aa vente paa en tidsfrist til for hver (gjennomgangen av PR F,
@@ -77,6 +81,8 @@ Gruppens svar 10.12 kl. 11:40 (T3 i gjennomgangen av 9.34): hentingen eier
 merket data/ki-modell-klar som siden leser (app.modellen_er_klar). Det
 slettes naar teksten ikke kan lages paa grunn av modellen eller noekkelen,
 og skrives naar modellen har gitt tekst i rader som er skrevet (merk_klar).
+Story 8.51 (T1 i gjennomgangen): feiler bare lastingen av modellen, staar
+merket, fordi modellen er hentet og steget proeves igjen.
 Vinduet skriver det fortsatt ved start, og hentingen retter det etterpaa.
 """
 
@@ -101,7 +107,7 @@ from ki_anthropic import AnthropicModell
 from ki_dagen import dagsrad_uten_kall, lag_dagsrad
 from ki_gemini import GeminiModell
 from ki_grunnlag import ki_grunnlag, lag_dagsbilde
-from ki_lokal import STANDARD_URL, OllamaModell
+from ki_lokal import FERSK, LASTEGRENSE, LASTING_FEILET_FIL, LASTINGEN, STANDARD_URL, TIDEN_UTE, OllamaModell, varighet
 from ki_modell import SVARET, TJENESTEN, Modell, lag_ki_rad_med_slag
 from ki_openai import OpenAIModell
 from ki_visning import MODELL_KLAR_FIL
@@ -321,13 +327,44 @@ def _rad_uten_kall(
     )
 
 
-def _ikke_klar(modell: Modell) -> str | None:
+def _tiden_gikk_ut_ved_start(merke: Path | None, modell: Modell, klokke: Callable[[], datetime]) -> bool:
+    """T3 i gjennomgangen av 8.51: gikk tiden ut i ki_last.py i samme start,
+    staar data/ki-lasting-feilet med klokkeslettet. Fila brukes én gang og
+    slettes, og den gjelder bare naar den er yngre enn FERSK. Bare for en
+    modell med last (lokal), og bare med merket, saa demoen og testene uten
+    merke er som foer."""
+    if merke is None or not callable(getattr(modell, "last", None)):
+        return False
+    fil = Path(merke).parent / LASTING_FEILET_FIL
+    try:
+        if not fil.is_file():
+            return False
+        skrevet = datetime.fromisoformat(fil.read_text(encoding="utf-8").strip())
+        fil.unlink(missing_ok=True)
+        alder = (klokke() - skrevet).total_seconds()
+    except (OSError, ValueError, TypeError):
+        return False
+    return 0 <= alder <= FERSK
+
+
+def _ikke_klar(modell: Modell, skriv: Callable[[str], None] = print, tiden_gikk_ut: bool = False) -> str | None:
     """Grunnen til at tjenesten ikke kan brukes i kveld, eller None. Ollama
     sjekker at den svarer og har modellen, og tjenestene i 10.7 at noekkelen
     finnes og kan sendes (10.7b). En modell uten sjekk regnes som klar, som de
-    falske i testene. En sjekk som ikke gir en tekst, regnes ogsaa som klar."""
+    falske i testene. En sjekk som ikke gir en tekst, regnes ogsaa som klar.
+
+    Story 8.51: sa sjekken ja, og har modellen last (bare OllamaModell),
+    lastes modellen, med fremdriften i skriv. Grunnen fra lastingen gjelder
+    som grunnen fra sjekken."""
     sjekk = getattr(modell, "sjekk", None)
     grunn = sjekk() if callable(sjekk) else None
+    if isinstance(grunn, str) and grunn.strip():
+        return grunn
+    last = getattr(modell, "last", None)
+    if tiden_gikk_ut and callable(last):
+        # T3: vinduet ventet alt paa modellen i denne starten.
+        return f"{TIDEN_UTE}{varighet(LASTEGRENSE)} da appen startet"
+    grunn = last(skriv) if callable(last) else None
     return grunn if isinstance(grunn, str) and grunn.strip() else None
 
 
@@ -340,6 +377,9 @@ def _hva_naa(grunn: str) -> str:
             "Legg nøkkelen inn eller rett den i .env, eller i miljøet, som går foran, "
             "se «Egen nøkkel til Gemini, Anthropic eller OpenAI» i docs/installasjon.md"
         )
+    if grunn.startswith(LASTINGEN):
+        # Story 8.51: modellen ble ikke klar, oftest fordi minnet er fullt.
+        return "Lukk gjerne programmer som bruker mye minne, så språkmodellen får plass"
     if "ikke hentet" in grunn:
         return "Hent modellen, se «Den lokale modellen» i docs/installasjon.md"
     # Story 3.7 (tillegg 1): paa en ny PC er Ollama kanskje ikke installert.
@@ -443,10 +483,22 @@ def lag_ki_tekster(
         if (mangler or dagens_grunnlag is not None) and skrivbar() != dato:
             raise IkkeInnevaerendeBoersdag(dato.isoformat())
         # Sjekken en gang, ogsaa ved foerste henting.
-        grunn = _ikke_klar(modell) if mangler or dagens_grunnlag is not None else None
-        if grunn:
+        grunn = (
+            _ikke_klar(modell, skriv, _tiden_gikk_ut_ved_start(merke, modell, klokke))
+            if mangler or dagens_grunnlag is not None
+            else None
+        )
+        if grunn and not grunn.startswith(LASTINGEN):
             # T3: modellen eller noekkelen er ikke klar, saa merket slettes.
+            # Story 8.51 (T1 i gjennomgangen): feilet bare lastingen, er
+            # modellen der, og merket staar, saa siden sier at teksten kommer
+            # ved neste henting, ikke at maskinen mangler en modell.
             merk_klar(merke, False, dato, skriv)
+        if grunn and not foerste_henting and skrivbar() != dato:
+            # L9 i gjennomgangen av 8.51: gikk tiden ut i lastingen etter
+            # midnatt, kan dagen ikke faa rader lenger, saa linja lover ikke
+            # «foer midnatt».
+            raise IkkeInnevaerendeBoersdag(dato.isoformat())
         if grunn and foerste_henting:
             # Gjennomgangen av 2.3c, ECH1: etter foerste henting er dagen
             # ikke inneveerende boersdag, saa teksten kan ikke lages senere.
@@ -464,7 +516,14 @@ def lag_ki_tekster(
                 f"skrevet i KI-loggen, og {len(mangler)} aksjer venter på teksten"
                 + (f" ({sto} har den fra før)" if sto else "")
                 + ". "
-                f"{_hva_naa(grunn)}, og kjør samme kommando igjen før midnatt"
+                + (
+                    # Story 8.51: steget kjoeres igjen av hentingen ved neste start.
+                    f"{_hva_naa(grunn)}. Steget prøves igjen neste gang hentingen kjøres før midnatt, "
+                    # L6: bare den ekte versjonen henter ved start.
+                    "også når den ekte versjonen startes på nytt"
+                    if grunn.startswith(LASTINGEN)
+                    else f"{_hva_naa(grunn)}, og kjør samme kommando igjen før midnatt"
+                )
                 + (". Det gir 0 kall til EODHD." if basen_har_kursene else ".")
                 # Story 10.6: til slutt, saa resten av linja er som foer.
                 + (

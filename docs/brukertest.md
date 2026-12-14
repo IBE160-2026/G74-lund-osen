@@ -2,7 +2,7 @@
 title: "Brukertesten"
 status: aktiv
 created: 2026-10-23
-updated: 2026-12-13T22:21
+updated: 2026-12-14T12:40
 ---
 
 # Brukertesten
@@ -314,7 +314,62 @@ Spørsmålet for SM-11 har sine egne felt under «Oppgave B, et ekstra spørsmå
 
 Resultatet føres etterpå her, i §7 i PRD-en (SM-1, med en datert linje i `prd-endringslogg.md`) og i vurderingsmatrisen, med det tallet testen gir, også om det er over 5 minutter.
 
-## README-prøven 13.12
+### Resultatet 13.12 (brukertest 3)
+
+*Lagt til 2026-12-14 (gruppens svar 13.12 kl. 23:18–23:47, instruksjonen kl. 23:47 i `docs/ai-prompts/2026-12-13.md`):* gruppen tok testen 13.12 («testen er ferdig» kl. 22:03 i samme fil). Funnet, med gruppens ord: testpersonen klarte oppgaven på under 5 minutter, «men det holdt så vidt», kom ikke gjennom omvisningen, men forsto poenget, og foreslo en kortere versjon med valg om å avslutte eller fortsette. I steg 2, 6 og 11 sto det «trykk på …», og testpersonen trykket og havnet utenfor omvisningen.
+
+Stegnumrene er gruppens. Rettingen er story 8.48, omvisningen i to deler (`_bmad-output/implementation-artifacts/spec-8-48-omvisningen-i-to-deler.md`). Feltene i arket over er ikke fylt ut her, fordi bare funnet over er gitt.
+
+## Brukertesten av installasjonen 13.12
+
+*Lagt til 2026-12-13 (gruppens svar kl. 22:38, instruksjonen i `docs/ai-prompts/2026-12-13.md`):* gruppen prøvde installasjonen 13.12. Funnene er funnet, ikke rettet før innleveringen. Installasjonen og adressen leveres som i dag. Story 8.47, som skulle rette dem, bygges ikke.
+
+**Funnene, med gruppens ord:**
+
+- J og Enter var uklart.
+- 30 sekunder var for kort.
+- For mange valg og spørsmål («man stopper opp»).
+- Gemma åpnet seg i et eget vindu.
+- Det var ikke forståelig å trykke på http://127.0.0.1:5000/.
+
+Adressen står slik gruppen skrev den. Startskriptet åpner appen på `127.0.0.1:8000` (`start/start.ps1`), så hvilken adresse testen viste, er ikke slått opp.
+
+**Mulig videre arbeid** (gruppens forslag):
+
+- Ett trykk uten valg.
+- Fremdrift i stedet for fast tid.
+- Gemma og Ollama i bakgrunnen.
+- Snarvei på skrivebordet.
+- Nettsiden åpnes av seg selv, med «Trykk her for å åpne OSE Signal».
+- Et navn i adressen.
+
+## README-prøvene
+
+*Lagt til 2026-12-14 (gruppens svar kl. 00:30):* README-prøvene samlet på ett sted. Lenken fra «Status» i README-en går hit.
+
+### 07.12
+
+Resultatet står i [`kvalitetssikring.md` §9, «Prøven 07.12»](kvalitetssikring.md#prøven-0712-dobbeltklikket-på-en-ny-windows-bruker), og gjentas ikke her. Kort fortalt:
+
+- Prøven ble tatt på en ny lokal Windows-bruker på Windows 11 Home.
+- Demoen var oppe på under 5 minutter. Vinduet spurte om uv, og svaret var j. Snarveien ble laget, og det trengtes ingen innlogging.
+- Den ekte versjonen virket med en egen konto hos EODHD.
+- Funnene:
+  - Nøkkelen var vanskelig å kopiere og lime inn.
+  - «Hent Gemma» feilet første gang og virket andre gang.
+  - KI-delen lenket til installasjonen selv når Gemma var klar.
+- Forbeholdet står: prøven ble tatt på samme PC, med en ny bruker.
+
+### 13.12
+
+- **Funn 1:** nye brukere av den ekte versjonen fikk ingen aksjer å følge, fordi børslista bare lå hos oss.
+- **Funn 2:** søket, og at aksjer appen alt følger, ikke sto i lista uten forklaring.
+
+Begge rettes i story 8.46, som flettes mandag 14.12.
+
+Funnene fra installasjonen samme dag står under [«Brukertesten av installasjonen 13.12»](#brukertesten-av-installasjonen-1312). Det var for mange valg og spørsmål, J og Enter var uklart, 30 sekunder var for kort, Ollama eller Gemma åpnet et eget vindu, og 127.0.0.1 var ikke forståelig. De rettes i story 8.47 hvis den flettes, og står ellers som «funnet, ikke rettet».
+
+#### README-prøven 13.12, funnene og story 8.46
 
 *Lagt til 2026-12-13 (gruppens svar kl. 21:32, rådet anbefalte det, instruksjonen i `docs/ai-prompts/2026-12-13.md`):* en person utenfor gruppen installerte den ekte versjonen fra README-en på egen maskin, med egen gratis nøkkel hos EODHD, og prøvde også demoen. Prøven var ikke en del av brukertest 3, og ingen tid ble tatt. Ingenting som kan kjenne personen igjen, er ført, og heller ingen kurser eller volumer (regel 16).
 
@@ -323,6 +378,10 @@ Resultatet føres etterpå her, i §7 i PRD-en (SM-1, med en datert linje i `prd
 **Funn 2, søket på «Følg en aksje».** I demoen skrev personen «b» og fikk Vikvåg Forbruk først, fordi søket treffer inne i navnet.
 
 **Det som gjøres: story 8.46.** Hentingen henter lista over Oslo Børs med 1 kall når den mangler i basen, bare med kall som er igjen av dagens og aldri fra bonuskvoten, og lagrer svaret i `data/`. Til da står «Lista over aksjene på Oslo Børs er ikke hentet ennå. Den hentes ved neste henting og bruker 1 kall.» på «Følg en aksje» og i steg 3. Søket viser aksjene der tickeren eller navnet begynner med det som er skrevet, først, og «Følg en aksje» sier «Aksjer appen alt følger, står ikke i lista.» Begge tekstene er godkjent ordrett. Spesifikasjonen er [spec-8-46-boerslista-og-soeket.md](../_bmad-output/implementation-artifacts/spec-8-46-boerslista-og-soeket.md). Storyen flettes ikke før mandag 14.12, og 8.44 går foran.
+
+### 14.12
+
+Prøven mandag 14.12 føres her etterpå.
 
 ## Funnene
 
@@ -350,5 +409,6 @@ Føres etter testen, med dato, og også i [UX-loggen](ux-logg.md). Et funn om at
 | 05.12.2026 | Tenkt kjøp og tenkt salg ble ikke forstått og ikke sett som nyttig, og det var ikke tydelig at notatet måtte lagres med «Lagre notat». | Notatene bygges om fra søndag 06.12 (U145 og U146) | – |
 | 05.12.2026 | Teksten over «Signalet dag for dag» var forvirrende, med «6 mnd» og dato. «I ettertid» ble ikke lest som et råd. | Velges av gruppen før 14.12 (U147) | – |
 | 05.12.2026 | Han fant notatene i Min liste uten hjelp, sa retningen på de tre aksjene, og skilte stjernen fra Følg etter å ha spurt. Grafikken er fin. | – | Ingen endring |
+| 13.12.2026 | Testpersonen klarte oppgaven på under 5 minutter, «men det holdt så vidt», kom ikke gjennom omvisningen, men forsto poenget, og foreslo en kortere versjon med valg om å avslutte eller fortsette. I steg 2, 6 og 11 sto det «trykk på …», og testpersonen trykket og havnet utenfor omvisningen. | Omvisningen i to deler, uten veier ut (8.48) | – |
 
 *Lagt til 2026-12-05 (gruppens notater fra brukertest 2):* radene datert 05.12.2026. Hvert funn står som eget punkt med forslag i [UX-loggen](ux-logg.md), «Funnene fra brukertest 2, 05.12». Ingenting er rettet ennå.

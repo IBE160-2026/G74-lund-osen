@@ -2,7 +2,7 @@
 title: "Endringslogg for PRD-en"
 status: aktiv
 created: 2026-11-12
-updated: 2026-12-13T22:21
+updated: 2026-12-14T12:40
 ---
 
 # Endringslogg for PRD-en
@@ -2000,3 +2000,9 @@ Linjene fra 8.26 (FR-108) og 3.7 (§4.6, FR-608) kom inn med main 13.11 og står
 *Endret 2026-12-13 (FR-412 og FR-410, story 8.46, funn 1 i README-prøven 13.12, gruppens svar kl. 21:32, rådet anbefalte det):* hentingen henter lista over aksjene på Oslo Børs med 1 kall når den mangler i basen, bare med kall som er igjen av dagens og aldri fra bonuskvoten, og lagrer svaret urørt under `data/`. Til da sier «Følg en aksje» og steg 3 at lista ikke er hentet ennå. Før ble lista bare lest inn med `--les-boerslista` fra en fil som ikke er i repoet, så en ny installasjon hadde ingen aksjer å følge. Ny konsekvens i FR-412, og konsekvensen i FR-410 sier 17 kall den ene gangen lista hentes.
 
 *Endret 2026-12-13 (FR-415, story 8.46, funn 2 i README-prøven 13.12, samme svar):* med et søk står aksjene der tickeren eller navnet begynner med det som er skrevet, først, og treff inne i navnet etter. Linja «Aksjer appen alt følger, står ikke i lista.» står over søket. Ny konsekvens.
+
+*Endret 2026-12-14 (FR-109, story 8.48, instruksjonen 13.12 kl. 23:47 etter brukertest 3):* omvisningen er i to deler, del 1 «Hvilke aksjer skilte seg ut – og hvorfor?» og del 2 «Slik bruker du resten av appen», med et valgsteg mellom dem og en teller for hver del. «Tilbake» og «Neste» står på samme sted i alle steg, og knappen som avslutter, har sin egen plass. Et lag over siden tar imot trykkene, og ingen tekst ber brukeren trykke. «Omvisning» øverst åpner et valg mellom del 1, del 2 og hele omvisningen, i stedet for å starte uten spørsmål. Omvisningen starter av seg selv de tre første gangene appen åpnes, ikke bare første gang, og ikke etter at del 1 er gått gjennom. To konsekvenser er endret tilsvarende.
+
+*Endret 2026-12-14 (FR-109, story 8.48, gjennomgangen 14.12, M2):* mens omvisningen er åpen, når et trykk på siden ikke siden, men siden kan rulles. Det var et lag over siden som tok imot trykkene, og det tok også rulling og musa. Kravet om at man ikke kan trykke på siden bak, er uendret.
+
+*Endret 2026-12-14 (FR-109, story 8.48, gruppens svar 14.12 kl. 10:50, spørsmål 10):* gangene omvisningen starter av seg selv, telles hver for seg i demoen og i den ekte versjonen, som i 8.44. Det som ble husket før 8.48, leses ikke, så en som har sett omvisningen før, kan få del 1 opptil tre ganger. Kravet er ellers uendret.

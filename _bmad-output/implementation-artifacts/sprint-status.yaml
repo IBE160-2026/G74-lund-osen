@@ -31,7 +31,7 @@
 # Rettet 2026-11-09 (gruppens svar 08.11 kl. 22:14): avgjoerelser som staar som en persons, som
 # «Marians beslutning», var gruppens, og svaret ble gitt i oekta for gruppen.
 generated: 09-24-2026 19:26
-last_updated: 13-12-2026 22:21
+last_updated: 14-12-2026 12:40
 project: G74-lund-osen
 project_key: NOKEY
 tracking_system: file-system
@@ -314,7 +314,16 @@ development_status:
   # og soeket paa «Foelg en aksje» viser treff fra starten foerst.
   # 2026-12-13: bygget paa grenen story-8-46-boerslista-og-soeket fra main (88ca1c67), pushet uten PR. Ingen pytest i natt
   # (brukertest 3); den roede kjoeringen, hele testsettet og gjennomgangen kommer foer flettingen, tidligst mandag, etter 8.44.
+  # 2026-12-14: gjennomgangen er rettet, gruppen svarte kl. 10:50 (T1 valg b: lista under data/db/), main med 8.51 og
+  # 8.48 er flettet inn, og PR-en er aapnet. Flettes naar CI er groenn og ingen funn paa middels eller hoeyt staar aapne.
   8-46-boerslista-og-soeket: review
+  # Story 8.48 (2026-12-14, instruksjonen 13.12 kl. 23:47): omvisningen i to deler, etter brukertest 3.
+  # 2026-12-14: spesifikasjonen er skrevet, og storyen bygges paa grenen story-8-48-omvisningen-i-to-deler
+  # fra origin/main. Flettes ikke foer gruppen har proevd del 1 i demoen mandag og sagt ja.
+  8-48-omvisningen-i-to-deler: in-progress
+  # Story 8.51 (2026-12-14, kravet kl. 01:52): KI-steget laster modellen og venter paa den foer foerste tekst.
+  # 2026-12-14: spesifikasjonen er skrevet paa grenen story-8-51-ki-venter-paa-modellen, og storyen bygges i natt.
+  8-51-ki-venter-paa-modellen: in-progress
   epic-8-retrospective: optional
 
   epic-9: in-progress
