@@ -512,6 +512,27 @@ def test_lukk_i_del_1_stopper_bare_denne_gangen(klient, tmp_path, handling, vist
     assert r == {"foer": True, "boks": False, "vist": etter}, r
 
 
+def test_esc_i_valgsteget_stopper_bare_denne_gangen(klient, tmp_path):  # noqa: F811
+    """Spørsmål 12 (L12), gruppens svar 14.12 kl. 10:50 etter forslaget: Esc i
+    valgsteget lukker som «Lukk», og del 1 regnes ikke som gått gjennom, mens
+    «Utforsk selv» på samme plass skriver del1 (test_valgsteget). Ville
+    feilet hvis Esc i valgsteget skrev del1, eller ikke lukket."""
+    html = klient.get("/").data.decode("utf-8")
+    i = next(j for j, s in enumerate(dataene(html)["steg"]) if s["nr"] == 3)
+    skriptet = f"""
+      await vent(80);
+      document.querySelector(".omvisning .omvisning-neste").click();
+      await vent(80);
+      const tittel = document.querySelector(".omvisning h2").textContent;
+      {ESC}
+      await vent(80);
+      ferdig({{tittel, boks: Boolean(document.querySelector(".omvisning")),
+              vist: localStorage.getItem("ose-omvisning-demo")}});
+    """
+    r = _kjoer(html, tmp_path, BREDDE, HOEYDE, skriptet, _foer("/", i=i, vist="1", i_fanen=True))
+    assert r == {"tittel": "Omvisning del 1 er ferdig", "boks": False, "vist": "1"}, r
+
+
 def test_hele_omvisningen_stopper_ikke_selvaapningen(klient, tmp_path):  # noqa: F811
     """Gruppens svar 14.12 kl. 01:08: selvåpningen slutter først etter
     «Utforsk selv» eller «Fortsett til del 2». «Hele omvisningen» har ikke
