@@ -543,6 +543,77 @@ class TestMappaFoerKallet:
         assert "0 kall brukt" in ut and "1 kall" not in ut
 
 
+class TestKvotenForLista:
+    """Gjennomgangen av 8.46, T14 (TH5): AK2 med en testbase og mapper under
+    tmp_path, og hent_boerslista_om_den_mangler kalt direkte."""
+
+    def _hent(self, tmp_path, les_kvote, klokke):
+        from test_fetch_prices import NOEKKEL
+
+        base = tmp_path / "data" / "db" / "ose.db"
+        base.parent.mkdir(parents=True)
+        aapne_base(base).close()
+        mapper = boerslista.mappene(tmp_path / "data")
+        liste, linjer = FalskListe(), []
+        fp.hent_boerslista_om_den_mangler(base, mapper, NOEKKEL, liste, les_kvote, lambda: klokke, linjer.append)
+        return liste, mapper, "\n".join(linjer)
+
+    def test_dagen_er_dagen_i_gmt(self, tmp_path):
+        """Ville feilet hvis kvoten ble lest med datoen i Oslo (regel 15,
+        presisert 04.10): kl. 01:30 i Oslo 23.09 om sommeren er det 22.09 i
+        GMT, og de 20 kallene fra 22.09 teller fortsatt."""
+        from datetime import datetime, timezone
+
+        from test_fetch_prices import kvote
+
+        klokka = datetime(2026, 9, 22, 23, 30, tzinfo=timezone.utc)
+        liste, mapper, ut = self._hent(tmp_path, kvote(brukt=20, dato="2026-09-22", bonus=463), klokka)
+        assert liste.kall == [] and not mapper[0].exists()
+        assert "0 kall igjen av dagens" in ut
+
+    @pytest.mark.parametrize("kode", [401, 403])
+    def test_en_noekkel_eodhd_avviser_gir_0_kall(self, tmp_path, kode):
+        """AK2: ville feilet hvis lista ble hentet når /api/user avviste
+        nøkkelen."""
+        import requests
+
+        from test_fetch_prices import OEYEBLIKK_22_09
+
+        def avviser(_noekkel):
+            raise requests.HTTPError(f"HTTP {kode} (/api/user)")
+
+        liste, mapper, ut = self._hent(tmp_path, avviser, OEYEBLIKK_22_09)
+        assert liste.kall == [] and not mapper[0].exists()
+        assert "EODHD avviste nøkkelen" in ut and "0 kall brukt" in ut
+
+    @pytest.mark.parametrize("svar", [[], {"apiRequests": "20", "dailyRateLimit": 20, "extraLimit": 0}])
+    def test_en_kvote_som_ikke_kan_leses_gir_0_kall(self, tmp_path, svar):
+        """AK2: ville feilet hvis lista ble hentet når svaret fra /api/user
+        ikke kunne leses (UlesbarKvote)."""
+        from test_fetch_prices import OEYEBLIKK_22_09
+
+        liste, mapper, ut = self._hent(tmp_path, lambda _noekkel: svar, OEYEBLIKK_22_09)
+        assert liste.kall == [] and not mapper[0].exists()
+        assert "UlesbarKvote" in ut and "0 kall brukt" in ut
+
+    def test_en_base_uten_tabellen_er_ikke_tom(self):
+        """Ville feilet hvis boerslista_er_tom ga True når tabellen ikke kan
+        leses, så sidene sa at lista mangler, og hentingen brukte et kall,
+        uten at det var sikkert."""
+        import sqlite3
+
+        import valg
+
+        tilkobling = sqlite3.connect(":memory:")
+        try:
+            assert valg.boerslista_er_tom(tilkobling) is False
+            tilkobling.execute("CREATE TABLE boersliste (kode TEXT, navn TEXT)")
+            assert valg.boerslista_er_tom(tilkobling) is True
+        finally:
+            tilkobling.close()
+        assert valg.boerslista_er_tom(None) is False
+
+
 class TestBasenEnVersjonBak:
     @pytest.mark.parametrize("med_fil", [False, True])
     def test_lista_venter_til_basen_er_migrert(self, tmp_path, med_fil):
