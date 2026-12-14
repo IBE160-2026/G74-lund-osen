@@ -5192,7 +5192,10 @@ AVTRYKK_I_PILENE = {
     "Demoen": "ae72717351723f755caa09ace988599d2ae7f0450f8cf3afdc7b0aa98765996e",
     # Story 9.14 (regel 19): kallene med 18 aksjer i «Den ekte versjonen» i
     # docs/installasjon.md. Var c087d5b9....
-    "Den ekte versjonen": "b28b08668c430cfff8854fdab79bce28f60a6fee6fe0afb8922b503009eff39b",
+    # Story 8.46 (AK9, regel 19, godkjent 13.12 kl. 22:45): kallet for lista over
+    # Oslo Børs i «Den ekte versjonen», fra 7a725a35, der avtrykket ikke ble satt
+    # på nytt (funnet 14.12 da T13 ble rettet). Var b28b0866....
+    "Den ekte versjonen": "4c44ab69aa4c7c5b9be0b3b3ed0afca5e240188ba1ab0990d9a13657a921b875",
     # Instruksjonen 08.11 kl. 13:00 (regel 19): utdraget fra designtavla 08.11
     # i «Dokumentene». Var d80b9ef9..., og cda0d0fd... med «kort fortalt»,
     # som test_de_gamle_ordene_staar_ikke_igjen ikke tillater.
