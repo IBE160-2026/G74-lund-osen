@@ -2,12 +2,12 @@
 title: "Skjermene i OSE Signal"
 status: aktiv
 created: 2026-11-22
-updated: 2026-12-14T17:07
+updated: 2026-12-14T19:29
 ---
 
 # Skjermene i OSE Signal
 
-Siden har 10 epics, 181 storyer og 53 bilder. 42 av storyene har ett eller to bilder. De andre har én linje: hvorfor storyen ikke har skjerm, eller hvilket bilde som viser det den ga. Alle bildene er fra demoen, med oppdiktede selskaper og kurser («Eksempeltall»), ikke data fra Oslo Børs. De er 1280 px brede og tatt 22.11 av koden på main etter story 9.25 (`c0192467`), av hele siden eller av delen storyen ga. Et utsnitt av en del har 16 px over og under, så kanten av delene ved siden av kan synes.
+Siden har 10 epics, 182 storyer og 53 bilder. 42 av storyene har ett eller to bilder. De andre har én linje: hvorfor storyen ikke har skjerm, eller hvilket bilde som viser det den ga. Alle bildene er fra demoen, med oppdiktede selskaper og kurser («Eksempeltall»), ikke data fra Oslo Børs. De er 1280 px brede og tatt 22.11 av koden på main etter story 9.25 (`c0192467`), av hele siden eller av delen storyen ga. Et utsnitt av en del har 16 px over og under, så kanten av delene ved siden av kan synes.
 
 Bildene viser appen slik den er nå, så et bilde kan også vise det senere storyer la til, for eksempel knappene øverst, «i ettertid» og den rikere KI-teksten. Teksten under sier hva storyen ga, og nevner det senere der det kan forveksles.
 
@@ -379,8 +379,6 @@ Ingen skjerm: hentingen sender merket «Utenfor målingen» til modellen for en 
 
 Ingen skjerm: et tomt svar eller et avslag for én aksje stopper ikke KI-teksten for de andre, og siden sier «modellen ga ingen tekst da hentingen gikk». Demoen har ingen slik rad. [Spesifikasjonen](../_bmad-output/implementation-artifacts/spec-10-15-tomt-svar-gjelder-bare-den-ene-aksjen.md)
 
-*Rettet 2026-12-14 (story 8.49):* siden sier nå «KI-teksten kunne ikke lages for denne dagen: språkmodellen ga ingen tekst. Neste børsdag får KI-tekst som vanlig.», også når modellen ikke svarte (gruppens svar kl. 02:25). En KI-tjeneste som avviste nøkkelen eller sa at kvoten er brukt opp, gir egne tekster. [Spesifikasjonen](../_bmad-output/implementation-artifacts/spec-8-49-ki-grunnen-og-bunnlinja.md)
-
 ### 10.16 Teksten om én aksje består bare når hver setning er en av formene prompten gir
 
 KI-teksten på aksjesiden har bare setningene appen gir modellen, og fra promptversjon 7 også en setning om retningen på signalet. Bildet av aksjesiden i demoen er tatt på nytt med de nye demotekstene. [Spesifikasjonen](../_bmad-output/implementation-artifacts/spec-10-16-teksten-bestaar-bare-med-formene.md)
@@ -732,6 +730,10 @@ Ingen skjerm: hentingen laster språkmodellen før første KI-tekst og sier i ut
 ### 8.46 Lista over Oslo Børs hentes, og søket viser treff fra starten først
 
 Ingen ny skjerm ennå: teksten «Lista over aksjene på Oslo Børs er ikke hentet ennå. Den hentes ved neste henting og bruker 1 kall.» når lista er tom, linja «Aksjer appen alt følger, står ikke i lista.» og treffene fra starten først i søket er bygget, og bildene av «Følg en aksje» tas senere (T16). [Spesifikasjonen](../_bmad-output/implementation-artifacts/spec-8-46-boerslista-og-soeket.md)
+
+### 8.49 KI-grunnen på sidene og bunnlinja
+
+Ingen ny skjerm ennå: aksjesiden sier nå «KI-teksten kunne ikke lages for denne dagen: språkmodellen ga ingen tekst. Neste børsdag får KI-tekst som vanlig.», også når modellen ikke svarte (teksten fra 10.15 er byttet ut, gruppens svar kl. 02:25), og en KI-tjeneste som avviste nøkkelen eller sa at kvoten er brukt opp, gir egne tekster. Setningen i «Børsdagen kort fortalt» uten modell og bunnlinja uten «Versjon 1 er ferdig.» er også bygget, og bildene tas i bilderunden. [Spesifikasjonen](../_bmad-output/implementation-artifacts/spec-8-49-ki-grunnen-og-bunnlinja.md)
 
 ## Epic 9: Dokumentasjon av prosessen
 
