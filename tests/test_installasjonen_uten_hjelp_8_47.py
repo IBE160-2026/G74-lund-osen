@@ -2026,9 +2026,19 @@ class TestDokumentene:
 
     def test_readme_har_setningen_om_mac_ordrett(self):
         """Svaret kl. 00:28. Ville feilet hvis setningen manglet eller var
-        endret. Lenken rundt «API-nøkler» teller ikke."""
+        endret. Lenken rundt «API-nøkler» teller ikke.
+
+        Story 9.35 (gruppens tekst 14.12 kl. 14:05–15:10, del 2, `bcc2f20f`):
+        linja «Ekte kurser:» med setningen fra 00:28 er erstattet av «Kom i
+        gang» med gruppens tekst, og Mac står i siste setning under «KI-teksten»,
+        ordrett. Ville feilet hvis den setningen manglet, var endret eller sto
+        to ganger, eller setningen fra 00:28 sto igjen."""
         readme = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", README.read_text(encoding="utf-8"))
-        assert readme.count(MAC_SETNINGEN) == 1
+        assert readme.count(MAC_SETNINGEN) == 0
+        mac = "På Mac kan appen brukes uten KI-tekst eller med egen API-nøkkel til en KI-tjeneste."
+        assert readme.count(mac) == 1
+        ki = readme.split("\n### KI-teksten\n", 1)[1].split("\n### ", 1)[0]
+        assert ki.rstrip("\n").removesuffix('\n\n<a name="api-noekler"></a>').endswith("\n\n" + mac), ki[-200:]
 
     def test_ingen_spoersmaal_eller_frist_i_dokumentene(self):
         """Ville feilet hvis et dokument fortsatt sa at vinduet spør om uv,

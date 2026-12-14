@@ -2,7 +2,7 @@
 title: 'Story 9.35: README-en før innleveringen'
 type: 'chore'
 created: '2026-12-14'
-updated: '2026-12-14T19:40'
+updated: '2026-12-14T19:49'
 status: 'in-progress'
 route: 'dispatch'
 baseline_commit: 'f92ad139'
@@ -222,6 +222,9 @@ Rettet bare der gruppens nye tekst krever det, og ikke mildere ellers (regel 25)
 | `test_ikonet_og_snarveien_3_6.py::TestDokumentene::test_readme_og_installasjonen` | skrevet om | Snarveiene i tabellen i steg 6 og ikonet i «Ekstra» ordrett; «Senere, ikke i v1» er en overskrift. Setningen om at begge snarveiene kan ligge på samme maskin, sto i «Bare se demoen?» (`bcc2f20f`) |
 | `test_designen_9_30.py::test_readme_viser_til_designen_under_til_faglaerer` | skrevet om, delvis pensjonert | Lenken i «Plan og krav» (malen 02:00). Setningen om KI-assistenten er ikke i malen; ny rad i regel 13-tabellen |
 | `test_uklare_krav_9_29.py`: `_med_docker`, `test_med_docker_sier_det_installasjonen_sier_om_noekkelen_og_grafikkortet` | skrevet om | Streken under «Kom i gang» (malen 02:00); «Trenger» med ekte versjon først, hele raden ordrett, og nøkkelen i steg 4 (`bcc2f20f`, 8.47 avgjort 18:35) |
+| `test_installasjonen_uten_hjelp_8_47.py::TestDokumentene::test_readme_har_setningen_om_mac_ordrett` (fra main, 8.47) | skrevet om | Setningen fra 00:28 sto i linja «Ekte kurser:», som er erstattet av gruppens «Kom i gang» (14:05–15:10, del 2, `bcc2f20f`). Gruppens setning om Mac under «KI-teksten» sjekkes ordrett, én gang og sist i delen, og setningen fra 00:28 skal ikke stå |
+| `test_dobbeltklikk.py::test_uv_installeres_med_den_offisielle_installasjonen` (fletting med 8.47) | slått sammen | 8.47 sitt innhold (uten spørsmål, `OSE_START_UTEN_INSTALLASJON` før installasjonen) og stedet fra 9.35 (installasjonen av uv står i «Kjør testene selv», 01:08–01:23) |
+| `test_docker.py`: `AVTRYKK_I_KOM_I_GANG["Slik virker dobbeltklikket"]` (fletting med 8.47) | avtrykket satt på nytt | Pila har både teksten fra 8.47 og `sjekk_noekkel.py` og `ki_last.py` fra 9.35 (`cc9306ce`); de andre avtrykkene i pilene er uendret |
 
 **Åpne punkter fra testene.** Testene under feiler til plassholderne er fylt: `test_docker.py` (`test_mappestrukturen_nevner_bildene`, `test_mappestrukturen_lenker_til_stier_i_repoet`, `test_bildene_av_appen_staar_bare_i_knappen`, `test_knappen_staar_rett_under_beskrivelsen_og_er_lukket`, `test_hver_bildelenke_peker_paa_en_fil_som_finnes`, `test_lenkene_virker`, `test_til_faglaerer_er_fire_punkter_med_alle_lenkene` og `test_tabellen_staar_uten_pil_foer_til_faglaerer`), `test_readme.py` (to), `test_readme_runden_9_32.py::test_de_sju_andre_staar_bak_knappen_i_samme_rekkefoelge`, `test_vis_meg_rundt_8_26.py::TestTabellenOmForskjellene::test_ki_teksten` og `test_skjermene_9_26.py::test_tallene_i_readme_og_matrisen_stemmer`. Bildet av toppen av oversikten, `docs/appen/oversikten-topp-demo.png`, vises ikke lenger noe sted etter at toppbildet ble byttet (12:55); fila står i mappa og i «Mappestruktur». Gruppen avgjør om den skal på bildesiden eller tas bort.
 
