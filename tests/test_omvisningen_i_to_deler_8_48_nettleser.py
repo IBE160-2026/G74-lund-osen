@@ -553,3 +553,23 @@ def test_aapner_seg_selv_hoeyst_en_gang_i_fanen(klient, tmp_path, igjen):  # noq
         "vist": "1",
         "fanen": "1",
     }, r
+
+
+@pytest.mark.parametrize(("shift", "ventet"), [(False, "Lukk"), (True, "Neste")])
+def test_fokus_tilbake_til_knappen_etter_retningen(klient, tmp_path, shift, ventet):  # noqa: F811
+    """Gjennomgangen av 8.48 (L1): fokus som går ut av boksen, settes tilbake
+    på den første knappen etter Tab og på den siste etter Shift+Tab. Ville
+    feilet med fokus på selve boksen, der Shift+Tab gikk i ring og knappene
+    ikke kunne nås bakfra. I steg 1 kan «Tilbake» ikke trykkes."""
+    html = klient.get("/").data.decode("utf-8")
+    skriptet = f"""
+      await vent(80);
+      const tab = new KeyboardEvent("keydown", {{key: "Tab", shiftKey: {"true" if shift else "false"}, bubbles: true}});
+      document.activeElement.dispatchEvent(tab);
+      document.querySelector("header.stripe a.sideknapp").focus();
+      await vent(30);
+      const a = document.activeElement;
+      ferdig({{fokus: a && a.tagName === "BUTTON" && a.closest(".omvisning") ? a.textContent : (a && a.className)}});
+    """
+    r = _kjoer(html, tmp_path, BREDDE, HOEYDE, skriptet, _foer("/", i=0))
+    assert r == {"fokus": ventet}, r
