@@ -2,7 +2,7 @@
 title: 'Story 8.46: Lista over Oslo Børs hentes, og søket på «Følg en aksje» viser treff fra starten først'
 type: 'feature'
 created: '2026-12-13'
-updated: 2026-12-14T12:59
+updated: 2026-12-14T13:11
 status: 'in-review'
 route: 'dispatch'
 baseline_commit: '88ca1c67'
@@ -259,6 +259,9 @@ Etter gruppens svar 14.12 kl. 10:50 (se «Gruppens svar 14.12 kl. 10:50»):
 | `2f2fe58e` | Test T5: hjelpen følger tabellen |
 | `0139f16b` | Retting T5, med avtrykkene |
 | `37227e3d` | Test T5: hjelpen leses fra vinduet og ut siden (feil i testen, se under) |
+| `821b7874` | Denne spesifikasjonen: svaret og de røde kjøringene |
+| `f74633bf` | Test T3: `data-kode` står med små bokstaver (feil i testen, funnet i den grønne kjøringen) |
+| `c5fcb811` | `src/boerslista.py` i `FILENE_BAK_AKSJESIDEN`, og avtrykkene |
 
 ## Avvik
 
@@ -332,6 +335,18 @@ forelderen, med låsen for pytest:
   feilet fordi siden hadde den godkjente teksten for en tom liste. Tilfellet
   med tom tabell feilet av testen selv: delingen ga bare et mellomrom. Rettet
   i `37227e3d`; det tilfellet er en vakt og skal være grønt før og etter.
+
+Den grønne kjøringen lokalt, 14.12 kl. 13:04–13:08, med låsen: storyens
+tester, de berørte testfilene (`test_de_smaa_tekstene_8_38.py`,
+`test_docker.py`, `test_maal_alle_2_13b.py`, `test_omsetning.py`),
+`test_skjermene_9_26.py`, `test_dokumenttestene.py`, hurtigtesten
+(`test_morgensjekken_9_22.py`, `test_morgensjekken_9_23.py`),
+`test_ruff.py` og `test_readme.py` ga 2 feilet og 468 bestått.
+`test_skriptet_gir_samme_rekkefoelge` ventet tickerne med store bokstaver,
+men `data-kode` står med små i `folg.html` (rettet i `f74633bf`; testen var
+ikke kjørt før). `test_avtrykket_dekker_modulene_appen_og_demoen_importerer`
+manglet `src/boerslista.py`, som `app.py` importerer (rettet i
+`c5fcb811`). Hele testsettet kjøres i CI på PR-en.
 
 ## Gjennomgangen 14.12
 
