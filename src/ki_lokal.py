@@ -47,8 +47,13 @@ LASTEGRENSE = 600
 # Hvor ofte last() sier at den venter fortsatt.
 FREMDRIFT = 60
 # Hvor lenge Ollama holder modellen inne etter lastingen, til foerste tekst.
-# Hver tekst etterpaa har Ollamas standard paa 5 minutter, som foer.
-LIGG_INNE = "30m"
+# Hver tekst etterpaa har Ollamas standard paa 5 minutter, som foer. L2 i
+# gjennomgangen: 5 minutter ogsaa her, saa en lasting som gikk ut paa tid,
+# men som Ollama fullfoerte, ikke holder minnet i 30 minutter.
+LIGG_INNE = "5m"
+# L12: lastet modellen for mindre enn saa mange sekunder siden i samme
+# kjoering, lastes den ikke igjen (nytt forsoek i 2.3b), under LIGG_INNE.
+NYLIG_LASTET = 4 * 60
 # Grunnene fra last() begynner med dette, saa hentingen kan gi rett raad.
 LASTINGEN = "språkmodellen "
 # Grunnen naar tiden gikk ut i lastingen, foran grensen.
@@ -78,6 +83,12 @@ def varighet(sekunder: float) -> str:
         minutter = round(sekunder / 60)
         return "1 minutt" if minutter == 1 else f"{minutter} minutter"
     return f"{round(sekunder)} s"
+
+
+def ventelinje(sekunder: float, grense: float) -> str:
+    """Linja last() skriver hver gang FREMDRIFT er gaatt (L7). Minuttene er
+    tiden vi har ventet, ikke tall fra kildene (regel 16)."""
+    return f"Venter fortsatt på språkmodellen, {round(sekunder / 60)} min så langt. Grensen er {varighet(grense)}."
 
 
 def _med_tag(navn) -> str | None:
@@ -110,6 +121,8 @@ class OllamaModell:
         self._tidsfrist = tidsfrist
         self._lastegrense = lastegrense
         self._fremdrift = fremdrift
+        # L12: naar last_inn sist lastet modellen, med time.monotonic.
+        self._lastet_ved: float | None = None
 
     def _kall(self, metode: str, sti: str, json: dict | None = None, tidsfrist: float = 10):
         return self._hent(metode, self.url + sti, json, tidsfrist)
@@ -202,29 +215,32 @@ class OllamaModell:
         if isinstance(feil, requests.Timeout):
             return f"{TIDEN_UTE}{varighet(self._lastegrense)}"
         if isinstance(feil, requests.ConnectionError):
-            return "Ollama svarer ikke (kjører den?)"
+            # L8: sjekken fikk svar, saa Ollama sluttet aa svare under lastingen.
+            return "språkmodellen kunne ikke startes: Ollama sluttet å svare"
         if isinstance(feil, requests.RequestException):
             return f"språkmodellen kunne ikke startes ({type(feil).__name__})"
         if isinstance(feil, BaseException):
             raise feil
-        status, _ = utfall["svar"]
+        status, svar = utfall["svar"]
         if status == 404:
             return f"modellen {self.modell} er ikke hentet (ollama pull {self.modell})"
         if status != 200:
             return f"språkmodellen kunne ikke startes: Ollama svarte HTTP {status}"
+        if not isinstance(svar, dict) or svar.get("done") is not True:
+            # L1: Ollamas svar paa en lasting har "done": true.
+            return "språkmodellen kunne ikke startes (uventet svar)"
+        self._lastet_ved = time.monotonic()
         return None
 
     def last(self, skriv: Callable[[str], None] = print) -> str | None:
         """Story 8.51: lastingen foer foerste tekst i hentingen, med
         fremdriften i utskriften. Kalles av ki_tekst._ikke_klar etter
-        sjekk(), og bare for lokal."""
+        sjekk(), og bare for lokal. L12: er modellen lastet i samme kjoering
+        for mindre enn NYLIG_LASTET siden, gjoeres ingenting."""
+        if self._lastet_ved is not None and time.monotonic() - self._lastet_ved < NYLIG_LASTET:
+            return None
         skriv(f"Starter språkmodellen ({self.modell}). Første gang etter en omstart kan det ta noen minutter.")
-        grense = varighet(self._lastegrense)
-
-        def venter(sekunder: float) -> None:
-            skriv(f"Venter fortsatt på språkmodellen, {round(sekunder / 60)} min så langt. Grensen er {grense}.")
-
-        grunn = self.last_inn(venter)
+        grunn = self.last_inn(lambda sekunder: skriv(ventelinje(sekunder, self._lastegrense)))
         if grunn is None:
             skriv("Språkmodellen er klar.")
         return grunn
