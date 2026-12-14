@@ -2,7 +2,7 @@
 title: "Bilder av appen (demoen)"
 status: aktiv
 created: 2026-12-04
-updated: 2026-12-09T00:19
+updated: 2026-12-14T01:45
 ---
 
 # Bilder av appen (demoen)
@@ -57,5 +57,23 @@ Bildene sto i README-en til 04.12.2026, i en knapp med samme navn. De er flyttet
 ![Første steg i «Vis meg rundt» på oversikten i demoen, «Dagen og perioden», med datoen merket og boksen med «Neste» og «Lukk», med oppdiktede selskaper og kurser («Eksempeltall»), ikke data fra Oslo Børs](vis-meg-rundt-demo.png)
 *«Vis meg rundt» på oversikten i demoen, steg 1 av 7, «Dagen og perioden», med datoen merket og boksen nede til høyre, med oppdiktede tall («Eksempeltall»).*
 
+## Smal skjerm, 390 px
+
+*Lagt til 2026-12-14 (story 9.35, gruppens svar kl. 01:21):* bildene ved 390 px, som på en mobil, sto før i README-en som en lenke til mappa [`mobil/`](mobil/). Appen svarer bare på maskinen den kjører på, så den kan ikke åpnes fra en mobil i v1. Bildene viser at sidene passer på en smal skjerm.
+
+![Oversikten i demoen ved 390 px, med oppdiktede selskaper og kurser, ikke data fra Oslo Børs](mobil/oversikten-390-demo.png)
+*Oversikten i demoen ved 390 px.*
+
+![«Mine notater» på aksjesiden for Brattfjell Energi (BRFE) i demoen ved 390 px, med oppdiktede selskaper, ikke data fra Oslo Børs](mobil/notatene-brfe-390-demo.png)
+*Notatene på aksjesiden for BRFE i demoen ved 390 px.*
+
+![Investorsiden for Brattfjell Energi (BRFE) i demoen ved 390 px, med oppdiktede selskaper, ikke data fra Oslo Børs](mobil/investorsiden-brfe-390-demo.png)
+*Investorsiden for BRFE i demoen ved 390 px.*
+
+![Børsometeret i demoen ved 390 px, med oppdiktede selskaper og kurser, ikke data fra Oslo Børs](mobil/boersometeret-390-demo.png)
+*Børsometeret i demoen ved 390 px.*
+
+![«Følg en aksje» i demoen ved 390 px, med oppdiktede selskaper, ikke data fra Oslo Børs](mobil/folg-en-aksje-390-demo.png)
+*«Følg en aksje» i demoen ved 390 px.*
 
 [Tilbake til README](../../README.md)

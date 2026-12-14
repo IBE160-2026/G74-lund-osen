@@ -2,7 +2,7 @@
 title: "Kvalitetssikring"
 status: aktiv
 created: 2026-10-03
-updated: 2026-12-12T16:27
+updated: 2026-12-14T01:45
 ---
 
 # Kvalitetssikring
@@ -202,6 +202,61 @@ for eksempel PR #18 og kjøring 36987808151 i `D/2026-10-02.md`.
 
 `morgensjekk.yml` er ingen testkjøring. Den lager morgenrapporten i saken
 «Morgensjekk».
+
+<a name="kjoer-testene"></a>
+
+### Kjør testene selv
+
+*Lagt til 2026-12-14 (story 9.35, gruppens svar 14.12 kl. 01:08–01:23):* flyttet hit fra «Tester» i README-en, som nå bare har det korte. Tiden og antallet er tatt fra CI 14.12, og det om hvor testene kjøres, er rettet etter `.github/workflows/tester.yml` og det som gjøres nå.
+
+Testene kjøres med [uv](https://docs.astral.sh/uv/), uten Docker. Appen krever Python 3.13 eller nyere (`requires-python` i `pyproject.toml`), og uv henter den hvis maskinen ikke har den. Installer uv først, etter [fremgangsmåten hos uv](https://docs.astral.sh/uv/getting-started/installation/).
+
+Windows (PowerShell):
+
+```
+powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+```
+
+Mac (Terminal):
+
+```
+curl -LsSf https://astral.sh/uv/install.sh | sh
+```
+
+Blir `uv` ikke funnet etterpå («The term 'uv' is not recognized» eller «command not found: uv»), se [«Står du fast?»](installasjon.md#står-du-fast) i installasjonen: lukk vinduet, åpne et nytt og gå til mappa.
+
+Stå i mappa der README og `pyproject.toml` ligger, og kjør `uv sync` og så `uv run pytest`. Første `uv sync` laster ned Python og pakkene.
+
+**Antallet og tiden.** I CI-kjøringen 49184110208 på main 14.12, for `1c8ed6da`, besto 8498 tester i jobben `pytest` på Linux, og 111 ble hoppet over, 8609 i alt. Selve testene tok 805 sekunder, 13 minutter og 25 sekunder, og hele jobben 13 minutter og 47 sekunder. Tiden som sto i README-en, mellom 10 og 14 minutter på maskinen vår 08.11, gjelder ikke lenger.
+
+Er bare dokumentene endret, kjører `uv run pytest --dokumentene` testene som leser README-en, `docs/` eller `_bmad-output/`. Hvilke det er, finnes i koden, og en test i hele settet feiler hvis en test som leser dem, ikke er med.
+
+Alle testene skal bestå. Noen hoppes over fordi de gjelder en annen type maskin. Grunnen står i utskriften når du legger til `-rs`.
+
+**Hvor testene kjøres.** CI har fire jobber, ved hver push til `main` og hver pull request mot `main`:
+
+- `pytest` kjører hele settet på Linux (`ubuntu-latest`), etter `ruff check` og `ruff format --check`.
+- `dobbeltklikk` kjører på Windows og macOS: «Start demoen» og «Start den ekte versjonen» i klonen, og `tests/test_dobbeltklikk.py -k "porten or sjekken"`. På Windows kjører den også `tests/test_kveldshenting.py`, `tests/test_ikonet_og_snarveien_3_6.py -k "Snarveien"` og `tests/test_snarveien_foer_nettleseren_3_7.py`.
+- `docker` bygger imaget og prøver det på Linux.
+
+Lokalt kjører PC-en vår storyens egne tester og hurtigtesten under arbeidet og rett før fletting, og CI tar hele settet og dokumenttestene. En story flettes bare når CI er grønn i alle fire jobbene (gruppens svar 07.12 kl. 22:21, i `docs/ai-prompts/2026-12-07.md`). Før 07.12 ble hele settet også kjørt på PC-en før hver commit som endret koden eller testene.
+
+**Testene som hoppes over, og hvor de kjøres:**
+
+- **På Windows**, som PC-en vår: testene som bytter tidssone, fordi `time.tzset` ikke finnes der, testen for Unix-sokler, som Python på Windows ikke har, og testene for `start.sh`, skriptet bak dobbeltklikket på Mac, som krever bash, `lsof` og `ps`. De kjøres i jobben `pytest` på Linux, og testene for porten i `start.sh` også i jobben `dobbeltklikk` på macOS.
+- **På Linux og Mac:** testene for dobbeltklikket og kveldshentingen på Windows, som krever Windows PowerShell. Testene for porten, kveldshentingen og snarveien kjøres i jobben `dobbeltklikk` på Windows. Tre står bare på en Windows-maskin, ikke i CI: `tests/test_dobbeltklikk.py::test_start_ps1_stopper_den_ekte_versjonen_i_en_mappe_med_git`, `tests/test_dobbeltklikk.py::test_start_ps1_kjenner_lytteren_i_netstat_uansett_tilstand` og `tests/test_dobbeltklikk.py::test_start_ps1_finner_lytteren_naar_tilstanden_er_feil`. Den første har et eget steg i CI som gjør det samme: «Start den ekte versjonen i klonen på Windows».
+- **På alle maskiner, når noe mangler:**
+  - Uten Edge eller Chrome hoppes testene som åpner sidene i en nettleser, over. I CI feiler de i stedet.
+  - Uten IPv6 (`::1`) hoppes testen for den over.
+  - I en mappe fra ZIP-fila, uten git, hoppes testene som sjekker hva som er sporet i git, over.
+  - Er port 8000 i bruk, hoppes testene som starter appen på den porten, over.
+
+**Oppsettet:**
+
+- Ingen nettkall: `tests/conftest.py` sperrer nettverket i hver test.
+- `data/` røres ikke: testene bruker en midlertidig mappe.
+- CI kjører på hver push og pull request mot `main`, uten hemmeligheter og uten API-nøkkel.
+- ruff kjøres før en commit: `uv run ruff check --fix`, som også sorterer importene, og så `uv run ruff format`. Reglene står i `pyproject.toml`: pyflakes, importene og bugbear, som finner feil og rot, ikke smak. CI kjører `ruff check` og `ruff format --check` før testene, og `tests/test_ruff.py` gjør det samme, så `uv run pytest` feiler hvis noe er glemt.
 
 ### Hoppes over lokalt
 
