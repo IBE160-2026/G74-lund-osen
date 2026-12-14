@@ -366,6 +366,68 @@ class TestHentingen:
         assert sett["listemapper"] == boerslista.mappene(lagring_fil.DATA_KATALOG)
 
 
+class TestMappaFoerKallet:
+    """Gjennomgangen av 8.46, T1 (ECH1, BL1, ECH5): mappa lages og fila åpnes
+    med x før /api/user og kallet, så en mappe som ikke kan skrives, og to
+    hentinger samtidig, gir 0 kall. Testbasen og mappene er under tmp_path."""
+
+    def _base(self, tmp_path):
+        base = tmp_path / "data" / "db" / "ose.db"
+        base.parent.mkdir(parents=True)
+        aapne_base(base).close()
+        return base
+
+    def _hent(self, base, mapper, api_nokkel, liste, kvoter):
+        from test_fetch_prices import OEYEBLIKK_22_09, nok_kvote
+
+        linjer = []
+
+        def les(noekkel):
+            kvoter.append(noekkel)
+            return nok_kvote(noekkel)
+
+        fp.hent_boerslista_om_den_mangler(base, mapper, api_nokkel, liste, les, lambda: OEYEBLIKK_22_09, linjer.append)
+        return "\n".join(linjer)
+
+    def test_en_mappe_som_ikke_kan_skrives_gir_0_kall(self, tmp_path):
+        """Ville feilet hvis kallet ble gjort før mappa ble laget: i Docker er
+        data/boerslista/ på et skrivebeskyttet filsystem, og hver henting
+        brukte 1 kall uten å lagre noe. Her er mappa en fil, så mkdir feiler
+        på alle systemer."""
+        from test_fetch_prices import NOEKKEL
+
+        base = self._base(tmp_path)
+        mapper = boerslista.mappene(tmp_path / "data")
+        mapper[0].write_bytes(b"")
+        liste, kvoter = FalskListe(), []
+        ut = self._hent(base, mapper, NOEKKEL, liste, kvoter)
+        assert liste.kall == [] and kvoter == []
+        assert "0 kall brukt" in ut and "1 kall" not in ut
+        assert mapper[0].read_bytes() == b"" and _kodene(base) == []
+
+    def test_to_hentinger_samtidig_gir_ett_kall(self, tmp_path):
+        """Ville feilet hvis fila ble åpnet etter kallet, eller med w i stedet
+        for x: en annen henting som åpnet den samme fila i mellomtiden, ga to
+        kall. Her lager «den andre» fila mens nøkkelen leses, etter at denne
+        har sett at fila ikke finnes, og fila skal stå urørt."""
+        from test_fetch_prices import NOEKKEL
+
+        base = self._base(tmp_path)
+        mapper = boerslista.mappene(tmp_path / "data")
+        ny = mapper[0] / "symbolliste-OL-2026-09-22.json"
+
+        def noekkel():
+            mapper[0].mkdir(parents=True, exist_ok=True)
+            ny.write_bytes(b"den andre")
+            return NOEKKEL
+
+        liste, kvoter = FalskListe(), []
+        ut = self._hent(base, mapper, noekkel, liste, kvoter)
+        assert liste.kall == [] and kvoter == []
+        assert ny.read_bytes() == b"den andre"
+        assert "0 kall brukt" in ut and "1 kall" not in ut
+
+
 class TestHentBoerslista:
     """Nettfunksjonen, med requests.get byttet ut (AD-8)."""
 
