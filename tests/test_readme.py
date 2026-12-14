@@ -76,6 +76,9 @@ def test_hver_lenke_i_readme_og_installasjonen_gaar_til_en_fil_og_et_anker_som_f
                 sjekket += 1
     # Lenker til ankre i begge retninger, så testen ikke går tom (27 da den
     # ble skrevet).
-    assert "](docs/installasjon.md#med-docker-desktop)" in README.read_text(encoding="utf-8")
+    # Story 9.35 (samlet1 14.12 kl. 01:23): «Med Docker Desktop» med lenken til
+    # #med-docker-desktop er tatt ut sammen med «Til faglærer»; «Tester» lenker
+    # til ankeret i kvalitetssikringen.
+    assert "](docs/kvalitetssikring.md#kjoer-testene)" in README.read_text(encoding="utf-8")
     assert "](../README.md#tester)" in installasjonen()
     assert sjekket >= 20, sjekket

@@ -1580,12 +1580,15 @@ class TestUtenKurserEtterSvaret:
         assert "slutter appen å følge en aksje du har valgt selv" in hjelpen
 
 
-def _til_faglaerer() -> list[str]:
-    """Linjene under «Til faglærer:» i README-en, til bildet av toppen. Story
-    9.34: fire avsnitt med tomme linjer mellom, og så lista."""
+def _kom_i_gang() -> list[str]:
+    """Linjene i «Kom i gang» i README-en, uten de tomme. Story 9.35 (gruppens
+    svar 14.12 kl. 00:21 og samlet1 kl. 01:23): «Til faglærer» er tatt ut, og
+    «Kom i gang» er inngangen for faglærer. Het _til_faglaerer og leste
+    linjene under «Til faglærer:» til 9.35."""
     tekst = (ROT / "README.md").read_text(encoding="utf-8")
-    blokka = tekst.split("Til faglærer:\n", 1)[1].split("\n\n![", 1)[0].strip("\n")
-    return [linje for linje in blokka.splitlines() if linje]
+    assert "Til faglærer:" not in tekst
+    delen = tekst.split("\n## Kom i gang: nedlasting og installasjon\n", 1)[1].split("\n## ", 1)[0]
+    return [linje for linje in delen.splitlines() if linje]
 
 
 class TestTilFaglaererEtterSvaret:
@@ -1599,11 +1602,14 @@ class TestTilFaglaererEtterSvaret:
         står ute, fordi omvisningen viser det samme første gang (svaret kl.
         21:08). Ville feilet hvis underpunktet sto igjen, eller avsnittet
         «Demoen» ikke sa at omvisningen åpner seg selv og hvor den finnes."""
-        linjene = _til_faglaerer()
+        # Story 9.35 (gruppens svar 14.12 kl. 00:21): omvisningen starter i steg 6, og
+        # at «Omvisning» øverst starter den igjen, står i hjelpen.
+        linjene = _kom_i_gang()
         assert not [linje for linje in linjene if "Hovedflyten" in linje], linjene
-        assert linjene[0].startswith("**Demoen:** "), linjene[0]
-        assert "Første gang åpner omvisningen seg selv" in linjene[0]
-        assert "du finner den igjen under «Omvisning» øverst" in linjene[0]
+        steg6 = [linje for linje in linjene if linje.startswith("6. ")]
+        assert steg6 and all("Nettleseren åpner appen av seg selv, og omvisningen starter." in s for s in steg6)
+        hjelpen = (ROT / "docs" / "hjelp.md").read_text(encoding="utf-8")
+        assert "### Hva er «Omvisning»?" in hjelpen
 
     def test_ordene_finnes_i_appen(self):
         """Ville feilet hvis en overskrift eller knapp linja nevner, het noe
@@ -1632,8 +1638,13 @@ class TestTilFaglaererEtterSvaret:
         under «Prosessen og KI-bruken», og målet og prøven 10.11 står i
         docs/brukertest.md. Ville feilet uten lenken, eller hvis målet ikke
         sto i PRD-en og tiden ikke i brukertesten."""
-        prosessen = [linje for linje in _til_faglaerer() if linje.startswith("- Prosessen og KI-bruken: ")]
-        assert len(prosessen) == 1 and "[brukertestene](docs/brukertest.md)" in prosessen[0], prosessen
+        # Story 9.35: lenken står i «Dokumentene» og i avsnittet under «Status».
+        readme = (ROT / "README.md").read_text(encoding="utf-8")
+        assert "Til faglærer:" not in readme
+        dokumentene = readme.split("\n## Dokumentene\n", 1)[1].split("\n## ", 1)[0]
+        brukertesten = [linje for linje in dokumentene.splitlines() if linje.startswith("- [Brukertesten](")]
+        assert len(brukertesten) == 1 and "](docs/brukertest.md)" in brukertesten[0], brukertesten
+        assert "[brukertestene og README-prøvene](docs/brukertest.md)" in readme
         assert (ROT / "docs" / "brukertest.md").exists()
         # Målet står i PRD-en, og at testen tok over 5 minutter i brukertesten.
         prd = (
@@ -1690,7 +1701,9 @@ def _tabellraden(navn: str) -> list[str]:
     # Story 9.31 (gruppens svar 03.12 kl. 21:57 og 21:59): tabellen står bak en knapp, etter «Til faglærer».
     # Story 9.32 (gruppens svar 04.12 kl. 18:42–18:48): tre rader står synlige, og resten bak knappen
     # «Vis alle forskjellene», som slutter delen her.
-    tabellen = tekst.split("**Demoen og den ekte versjonen:**", 1)[1].split("\n\n</details>\n", 1)[0]
+    # Story 9.35 (gruppens svar 14.12 kl. 00:15): én tabell uten knappen, rett før «Kom i gang».
+    tabellen = tekst.split("**Demoen og den ekte versjonen:**", 1)[1].split('\n<a name="kom-i-gang"></a>', 1)[0]
+    assert "<details>" not in tabellen
     rader = [r for r in tabellen.splitlines() if r.startswith(f"| {navn} |")]
     assert len(rader) == 1, navn
     return [c.strip() for c in rader[0].strip("|").split("|")]
@@ -1712,10 +1725,12 @@ class TestTabellenOmForskjellene:
         # «Børsdagen kort fortalt», er tatt ut, så raden nevner den. Demoen har
         # teksten om dagen (test_ki_dagen.py::TestDemoen).
         assert demoen == "Ferdige tekster for siste dag, også «Børsdagen kort fortalt», laget én gang med Gemma"
-        assert ekte == (
-            "På: Gemma på maskinen, som vinduet i Windows tilbyr å hente første gang, eller en egen nøkkel "
+        # Story 9.35 (00:15): «henter» hvis 8.47 er flettet, ellers som før.
+        assert ekte in tuple(
+            f"På: Gemma på maskinen, som vinduet i Windows {verb} første gang, eller en egen nøkkel "
             "til en KI-tjeneste. Uten modell lages ingen tekst, og siden sier hvordan den slås på"
-        )
+            for verb in ("henter", "tilbyr å hente")
+        ), ekte
         assert "OSE_KI_TJENESTE=lokal" in (ROT / ".env.example").read_text(encoding="utf-8")
         tilbudet = (ROT / "start" / "ki-modell.ps1").read_text(encoding="utf-8")
         assert "function Ki-HentGemma" in tilbudet and "function Ki-EgenNoekkel" in tilbudet
@@ -1742,7 +1757,8 @@ class TestTabellenOmForskjellene:
         nytt ved hver start, så raden om notatene ikke stemte."""
         _, demoen, ekte = _tabellraden("Notatene")
         assert demoen == "Bare til demoen startes på nytt, fordi demobasen lages på nytt ved hver start"
-        assert ekte == "Lagres i basen på maskinen"
+        # Story 9.35 (00:15): notatkortene fra 8.37b.
+        assert ekte == "Notatkort, lagret i basen på maskinen"
         assert "uv run python src/demo.py" in (ROT / "start" / "start.ps1").read_text(encoding="utf-8")
         assert "uv run python src/demo.py ||" in (ROT / "start" / "start.sh").read_text(encoding="utf-8")
         assert 'entrypoint: ["python", "src/demo.py"]' in (ROT / "compose.yaml").read_text(encoding="utf-8")
@@ -1792,6 +1808,10 @@ class TestTabellenOmForskjellene:
     def test_anbefalingen_som_foer(self):
         """Ville feilet hvis «Til faglærer» ikke lenger hadde demoen først og
         den ekte etterpå. Story 9.34: som to avsnitt."""
-        linjene = _til_faglaerer()
-        assert linjene[0].startswith("**Demoen:** ") and "oppdiktede tall" in linjene[0], linjene[0]
-        assert linjene[1].startswith("**Den ekte versjonen:** "), linjene[1]
+        # Story 9.35 (gruppens svar 14.12 kl. 00:21): rekkefølgen er snudd. Innledningen
+        # anbefaler den ekte versjonen først, og demoen står i «Bare se demoen?» etter stegene.
+        linjene = _kom_i_gang()
+        assert "Vi anbefaler at du prøver **den ekte versjonen** først" in linjene[0], linjene[0]
+        demoen = [linje for linje in linjene if linje.startswith("**Bare se demoen?** ")]
+        assert len(demoen) == 1 and "oppdiktede selskaper" in demoen[0], demoen
+        assert linjene.index(demoen[0]) > max(i for i, linje in enumerate(linjene) if linje.startswith("7. "))

@@ -57,17 +57,22 @@ def test_designen_har_frontmatter_og_sier_hvor_tavla_ligger():
 
 def test_readme_viser_til_designen_under_til_faglaerer():
     """Ville feilet hvis underpunktet «Designen» manglet under «Prosessen og
-    KI-bruken» i «Til faglærer», eller «Dokumentene» ikke lenket til fila."""
+    KI-bruken» i «Til faglærer», eller «Dokumentene» ikke lenket til fila.
+
+    Story 9.35 (gruppens svar 14.12 kl. 00:21 og samlet1 kl. 01:23): «Til faglærer»
+    er tatt ut, og setningen om KI-assistenten står i linja om designen i
+    «Dokumentene». Ville feilet hvis setningen manglet der, eller linja ikke
+    lenket til fila."""
     readme = _les(ROT / "README.md")
-    # Story 9.34: «Til faglærer» har fire avsnitt før lista, så blokka går til bildet.
-    lista = readme.split("Til faglærer:\n", 1)[1].split("\n![", 1)[0].splitlines()
-    i = [n for n, linje in enumerate(lista) if linje.startswith("  - Designen: ")]
-    assert len(i) == 1, lista
-    assert "](docs/designen.md)" in lista[i[0]]
-    forrige = [linje for linje in lista[: i[0]] if linje.startswith("- ")]
-    assert forrige[-1].startswith("- Prosessen og KI-bruken"), forrige[-1]
+    assert "Til faglærer:" not in readme
     dokumentene = readme.split("\n## Dokumentene\n", 1)[1].split("\n## ", 1)[0]
-    assert "](docs/designen.md)" in dokumentene
+    linjene = [linje for linje in dokumentene.splitlines() if "](docs/designen.md)" in linje]
+    assert len(linjene) == 1, linjene
+    assert linjene[0].startswith("- [Historien om designen](docs/designen.md): "), linjene[0]
+    assert (
+        "KI-assistenten i Claude-appen tegnet designforslaget etter gruppens bestilling og skissene, "
+        "og gruppen valgte og endret"
+    ) in linjene[0]
 
 
 def test_raadet_er_forklart_der_ordet_brukes_om_designen():

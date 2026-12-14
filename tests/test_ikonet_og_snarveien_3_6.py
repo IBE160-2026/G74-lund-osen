@@ -402,7 +402,12 @@ class TestDokumentene:
         """Ville feilet hvis README-en eller installasjonen ikke nevnte
         snarveien, ikonet eller at mobil kommer senere."""
         readme = (ROT / "README.md").read_text(encoding="utf-8")
-        assert "snarveien «OSE Signal» med ikonet på skrivebordet, eller «OSE Signal (demo)» for demoen" in readme
+        # Story 9.35 (gruppens svar 14.12 kl. 00:21): snarveien står i stegene og i
+        # «Bare se demoen?», og ikonet i «Ekstra, ferdig». Var «snarveien «OSE Signal»
+        # med ikonet på skrivebordet, eller «OSE Signal (demo)» for demoen».
+        assert "snarveien «OSE Signal»" in readme
+        assert "Snarveien i Windows heter «OSE Signal (demo)», og begge kan ligge på samme maskin." in readme
+        assert "Ikonet i fanen og snarveien i Windows" in readme
         assert "Der står også snarveien på skrivebordet i Windows" in readme
         # Story 9.19 (gruppens svar 17.11 kl. 18:26): «mobil kanskje kommer senere»,
         # likt i README-en og installasjonen. Ville feilet med de gamle ordene igjen.
@@ -410,7 +415,12 @@ class TestDokumentene:
         # bildene fra smal skjerm, og er tatt ut av avsnittet «Første gang». Svaret 17.11 er
         # erstattet bare for README-en; installasjonen har setningen som før.
         assert "Mobil kommer kanskje senere" not in readme
-        assert readme.count("så mobil kanskje kommer senere.") == 1
+        # Story 9.35 (gruppens svar 14.12 kl. 01:21 og samlet1 kl. 01:23): linja om 390 px
+        # er tatt ut, og mobil står under «Senere, ikke i v1». Svaret 04.12 er erstattet
+        # for README-en; installasjonen har setningen som før.
+        assert "så mobil kanskje kommer senere." not in readme
+        senere = readme.split("<summary>Senere, ikke i v1</summary>", 1)[1].split("</details>", 1)[0]
+        assert "- **Mobil:** appen svarer bare på maskinen den kjører på." in senere
         assert "Mobil kommer i en senere versjon" not in readme
         inst = (ROT / "docs" / "installasjon.md").read_text(encoding="utf-8")
         assert "snarveien «OSE Signal» på skrivebordet, eller «OSE Signal (demo)» for demoen" in inst

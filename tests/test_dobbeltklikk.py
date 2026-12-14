@@ -276,7 +276,12 @@ def test_spoer_foer_uv_installeres(navn):
         "start.ps1": 'powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"',
         "start.sh": "curl -LsSf https://astral.sh/uv/install.sh | sh",
     }[navn]
-    assert installasjon in readme
+    # Story 9.35 (samlet1 14.12 kl. 01:23): installasjonen av uv er flyttet fra
+    # «Tester» i README-en til «Kjør testene selv» i kvalitetssikringen, som
+    # README-en lenker til.
+    kvalitetssikringen = (ROT / "docs" / "kvalitetssikring.md").read_text(encoding="utf-8")
+    assert installasjon in kvalitetssikringen and installasjon not in readme
+    assert "](docs/kvalitetssikring.md#kjoer-testene)" in readme
     assert tekst.index("Installere uv nå?") < tekst.index(installasjon)
     assert "OSE_START_SVAR_JA" in tekst
     # Gjennomgangen (VG5): bare j, ja, y og yes er ja, og et nei stopper
@@ -681,7 +686,10 @@ def test_readme_og_hjelpen_har_advarselen_og_godkjenningen():
     # pil eller en boks, og pila til Docker staar i docs/installasjon.md.
     foer_pilene = kom_i_gang.split("\n<details>\n", 1)[0]
     assert foer_pilene == kom_i_gang and "```" not in kom_i_gang
-    assert "dobbeltklikk «Start demoen».**" in foer_pilene
+    # Story 9.35 (gruppens svar 14.12 kl. 00:21): den ekte versjonen står i steg 4, og
+    # demoen i «Bare se demoen?» rett under stegene.
+    assert "**dobbeltklikk «Start den ekte versjonen»**" in foer_pilene
+    assert "**Bare se demoen?** Dobbeltklikk «Start demoen» i steg 4" in foer_pilene
     # Gjennomgangen av 3.5g (BH8, ECH8, VG1): Docker-pila finnes og står etter.
     docker = '<summary><a name="med-docker-desktop"></a>'
     assert docker not in tekst and docker in installasjonen()
