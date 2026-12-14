@@ -2,7 +2,7 @@
 title: 'Story 8.48: Omvisningen i to deler'
 type: 'feature'
 created: '2026-12-14'
-updated: '2026-12-14T00:42'
+updated: '2026-12-14T01:09'
 status: 'in-progress'
 route: 'dispatch'
 baseline_commit: '9b587a72'
@@ -212,7 +212,8 @@ nummeret, må endres. `VALGSTEGET` er nummer 0.
   «trykke» bare etter «kan du».
 - **AK10** Omvisningen åpner seg selv på del 1 de 3 første gangene, høyst én
   gang per fane, og ikke etter «Utforsk selv», «Fortsett til del 2» eller «ja»
-  fra før.
+  fra før. «Lukk» og Esc midt i del 1 stopper bare den gangen, og hele
+  omvisningen stopper ikke selvåpningen (svaret 14.12 kl. 01:08).
 - **AK11** README-en, `docs/hjelp.md` og FR-109 i `prd.md` sier det samme som
   appen, med en datert linje i `prd-endringslogg.md`.
 
@@ -252,11 +253,11 @@ Lest med `git diff origin/main origin/story-8-44-funnene-i-den-ekte-versjonen
 
 | Sted | 8.44 | 8.48 | Når 8.48 legges oppå |
 |---|---|---|---|
-| `OMVISNING`-konstantene i `hjelp.js` | `VIST` erstattet av `I_FANEN`, `PROEVE`, `GANGER` og `LUKKET`, og én nøkkel per versjon (`vistNoekkel`) | `GANGER`, `DEL1`, `I_FANEN` og `DELEN`, og `VIST` beholdt | Ta 8.44s nøkler og `vistNoekkel`, og la «del 1 gått gjennom» skrive `LUKKET` |
+| `OMVISNING`-konstantene i `hjelp.js` | `VIST` erstattet av `I_FANEN`, `PROEVE`, `GANGER` og `LUKKET`, og én nøkkel per versjon (`vistNoekkel`) | `GANGER`, `DEL1`, `I_FANEN` og `DELEN`, og `VIST` beholdt | Ta 8.44s nøkler og `vistNoekkel`, og la bare «del 1 gått gjennom» stoppe selvåpningen. Svaret 14.12 kl. 01:08: 8.44s `LUKKET` fra «Lukk», Esc og «Ferdig» stopper den ikke |
 | `skalAapneSelv`, `gangene`, `etterAapning` | Nye | De samme navnene og den samme regelen | Ta 8.44s; de er like |
 | `oppstart()` | Åpner seg selv med `I_FANEN` og `kanLagre()` | Åpner seg selv med `I_FANEN`, på del 1 | Ta 8.44s betingelse, og kall `start("1")` |
-| `vis()`, knappene | «Lukk» skriver `LUKKET`, og `Ferdig` skriver `LUKKET` | Avslutt-plassen har «Lukk», «Utforsk selv» eller «Ferdig», og «Neste» står i det siste steget | Bygg knappene som i 8.48, og la `lukket()` fra 8.44 stå bak «Lukk» og «Ferdig» hvis gruppen vil (spørsmål 3) |
-| `gaaTil()` | Skriver `I_FANEN` først | Hopper over stegene utenfor delen, og merker del 1 | Begge |
+| `vis()`, knappene | «Lukk» skriver `LUKKET`, og `Ferdig` skriver `LUKKET` | Avslutt-plassen har «Lukk», «Utforsk selv» eller «Ferdig», og «Neste» står i det siste steget | Bygg knappene som i 8.48. Svaret 14.12 kl. 01:08 (spørsmål 3): «Lukk», Esc og «Ferdig» stopper ikke selvåpningen, så 8.44s `lukket()` står ikke bak dem |
+| `gaaTil()` | Skriver `I_FANEN` først | Hopper over stegene utenfor delen | Begge |
 | `start()` | Skriver ikke `VIST` | Tar delen, viser valget | 8.48 |
 | `stil.css`, `.omvisning-knapper` | AK43 c: «Lukk» til høyre sammen med de to andre, og `min-width: 84px` på «Neste» | Knappen på Nestes plass er 12,5em fra 640 px, og «Ferdig» står på Lukks plass | Behold 8.44s plassering av «Lukk», og 12,5em på Nestes plass |
 | `_steg()` i `omvisning.py` | Nøkkelen `synlig` | Nøklene `del`, `valg` og `fra` | Begge |
@@ -311,11 +312,19 @@ del 1.
 
 ### Spørsmål
 
+Svarene 14.12 kl. 01:08: spørsmål 1 og 3 er svart under hvert. De lave
+(2 og 4–9) er som foreslått (stående regel 08.12 kl. 21:43). Setningen som er
+tatt bort i `docs/hjelp.md`, kan stå bort. Ingen står åpne på middels.
+
 1. **Del 1 har 13 steg, ikke 12 (middels).** «15 Kursgrafen» er to steg i
    dag (15 «Linjene i grafen» og 16 «Merkene på kurslinja», delt av 8.39).
    Forslag: begge i del 1, så telleren viser «Del 1: 1 av 13». Alternativet
    er å flytte steg 16 til del 2 etter steg 19, så del 1 har 12, med én linje
    (`DEL_1` og `DEL_2`).
+
+   *Svar 14.12 kl. 01:08 (gruppen, rådet anbefalte det):* «Del 1 får 13 steg,
+   fordi kursgrafen er to steg i appen; telleren viser «Del 1: 1 av 13».»
+   Som bygget.
 2. **«Fortsett til del 2» og «Neste» like brede (lav).** For at «Tilbake»
    ikke skal flytte seg, er knappen på Nestes plass 12,5em bred i alle steg fra
    640 px, også når den heter «Neste». Forslag: som bygget.
@@ -323,6 +332,15 @@ del 1.
    lar «Lukk», Esc og «Ferdig» stoppe at omvisningen åpner seg selv. 8.48 lar
    bare del 1 gjennomgått stoppe det. Forslag: begge stopper det når 8.44 er
    flettet, fordi svaret 12.12 kl. 17:55 ikke er trukket tilbake.
+
+   *Svar 14.12 kl. 01:08 (gruppen, rådet anbefalte det):* «Lukk» midt i del 1
+   stopper bare denne gangen: omvisningen åpner seg igjen neste gang, høyst 3
+   ganger i alt, og slutter først etter «Utforsk selv» eller «Fortsett til
+   del 2». Det gjelder også etter at 8.44 er flettet. Bygget i `b00255d1`:
+   «Neste» fra del 1 til del 2 i hele omvisningen skriver heller ikke lenger
+   at del 1 er gått gjennom, og `docs/hjelp.md` sier at den starter igjen til
+   den har startet tre ganger. Ny tekst der: «Lukker du den før, starter den
+   igjen neste gang, til den har startet tre ganger i alt.»
 4. **«Hele omvisningen» uten valgsteget (lav).** Forslag: del 1 og del 2 rett
    etter hverandre, fordi valget alt er gjort.
 5. **Under 640 px (lav).** Knappene har sin egen bredde, fordi tre knapper og
@@ -365,11 +383,15 @@ instruksjonen: vinduet sier fra når det er 8.48s tur.
 | `920f0f5b` | `omvisning.py`: rekkefølgen, delene, valgsteget, `fra` og tekstene uten «trykk»; de gamle testene med den gamle rekkefølgen og de nye tekstene; avtrykkene |
 | `ec7ae266` | `hjelp.js` og `stil.css`: telleren per del, valgsteget, knappene, valget under «Omvisning», laget over siden, fokuset og de tre gangene; `docs/hjelp.md`; testen for knappene i det siste steget; avtrykkene |
 | `97d6f5ca` | FR-109 i `prd.md` og linjen i `prd-endringslogg.md` |
+| `35d81d2f` | Denne delen og spørsmål 7–9 |
+| `f1e6e01e` | Testene for «Lukk» og Esc i del 1 og hele omvisningen etter svaret kl. 01:08 (den siste feiler før koden) |
+| `b00255d1` | Selvåpningen slutter bare etter «Utforsk selv» eller «Fortsett til del 2»; `docs/hjelp.md`; avtrykkene |
 
 Testene som skal kjøres røde på commitene før koden: `9a78a6a1` og
-`75ed1b8c` (de to nye filene, på `75ed1b8c`), og grønne på grenen etterpå,
+`75ed1b8c` (de to nye filene, på `75ed1b8c`), og `f1e6e01e` for
+`test_hele_omvisningen_stopper_ikke_selvaapningen`, og grønne på grenen etterpå,
 med hele pakken.
 
 Gjenstår: pytest (rødt og grønt), gjennomgangen, CI, PR-en, at gruppen
-prøver del 1 mandag, svar på spørsmål 1 og 3 (middels), sammenslåingen med
+prøver del 1 mandag, sammenslåingen med
 8.44 når den er flettet, og bildene etter flettingen.
