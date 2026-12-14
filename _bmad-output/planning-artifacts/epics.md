@@ -5660,6 +5660,32 @@ Som **bruker som velger en aksje å følge** vil jeg se aksjene på «Følg en a
 
 **Avhenger av:** 8.42 (flettet). **Én økt:** ja, én PR (spørsmål 15).
 
+### Story 8.47: Installasjonen uten hjelp
+
+*Lagt til 2026-12-13, etter gruppens brukertest av installasjonen 13.12 og gruppens svar kl. 21:55 (rådet anbefalte det).* Spesifikasjonen står i `_bmad-output/implementation-artifacts/spec-8-47-installasjonen-uten-hjelp.md`, skrevet på grenen `story-8-47-installasjonen-uten-hjelp`. Bygges natt til 14.12 etter 8.46, og flettes mandag 14.12 på dagtid.
+
+*Rettet 2026-12-14 (gruppens svar kl. 00:12, ønsket kl. 00:13 og svaret kl. 00:28, rådet anbefalte dem):* 8.47 bygges likevel etter svarene kl. 22:38 og 22:45, og flettes bare hvis gruppen har tatt prøven på sjekklista i spesifikasjonen før kl. 18 mandag 14.12 og sagt ja. Tilleggene: begge snarveiene uten spørsmål, demoen henter ikke Gemma, nøkkelen med én linje, adressen `http://ose-signal.localhost:8000` (port 8000 etter gruppens svar 14.12 kl. 01:08), lenken uten adressen, fanen «OSE Signal», Ollama uten vinduer (zip-fila fra Ollama i stedet for installasjonsprogrammet), ledig plass sjekkes før hentingen, og ingen Gemma for Mac. Kontrollpunktene under er rettet etter dem.
+
+Som **bruker uten teknisk kompetanse** vil jeg laste ned OSE Signal, dobbeltklikke én gang og få appen åpnet i nettleseren, med KI-teksten på og en snarvei på skrivebordet, uten å svare på spørsmål underveis, så jeg kan installere og starte appen uten hjelp.
+
+**Oppfyller:** steg 1–3 i instruksjonen 13.12 kl. 21:55 · **Berører:** startskriptene for Windows og macOS, README-en, `docs/installasjon.md` og `docs/hjelp.md` · **Begrenses av:** AD-8, regel 16, 21 og 22, ingen migrering, ingen API-kall, og nøkkelen skrives aldri ut
+
+**Kontroll — hva testen ser etter:**
+- Ingen `Read-Host`, `read -r` eller `Les-Med-Frist` i startskriptene utenom nøkkelen fra EODHD og pausen etter en feil
+- uv installeres uten spørsmål, og testene kan stoppe all installasjon med `OSE_START_UTEN_INSTALLASJON=1`
+- Ingen meny for KI-teksten: Ollama hentes som zip-fila uten administratorrettigheter, og Gemma hentes; demoen henter ingen av dem
+- For lite ledig plass gir ingen henting, én linje, og appen starter; neste start prøver igjen
+- Framdrift som «Henter Gemma … 45 %», ingen frist på 30 sekunder, og 20 minutter uten framgang før vinduet sier hva som mangler og går videre
+- Feiler Gemma, starter appen med én linje om at KI-teksten kommer når Gemma er klar, og neste start prøver igjen
+- `ollama serve` startes uten vindu, og ingenting starter Ollama-appen
+- Snarveiene «OSE Signal» og «OSE Signal (demo)» lages uten spørsmål, nettleseren åpner `http://ose-signal.localhost:8000`, og vinduet har lenken «Trykk her for å åpne OSE Signal» uten `127.0.0.1`
+- Appen godtar vertsnavnet `ose-signal.localhost`, og fanen heter «OSE Signal»
+- **Ville feilet hvis:** et spørsmål ventet på et tastetrykk før appen var åpen, eller en test kunne laste ned uv, Ollama eller Gemma
+
+**Avhenger av:** ingen; 8.44 og 8.46 går foran. **Én økt:** ja, én PR.
+
+---
+
 ### Story 8.48: Omvisningen i to deler
 
 *Lagt til 2026-12-14, etter instruksjonen 13.12 kl. 23:47 og funnet fra brukertest 3 13.12 (gruppens svar kl. 23:18–23:47, rådet var enig i alle).* Spesifikasjonen står i `_bmad-output/implementation-artifacts/spec-8-48-omvisningen-i-to-deler.md`, skrevet på grenen `story-8-48-omvisningen-i-to-deler` fra `origin/main`. Funnet står i `docs/brukertest.md`.

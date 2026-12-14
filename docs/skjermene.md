@@ -2,12 +2,12 @@
 title: "Skjermene i OSE Signal"
 status: aktiv
 created: 2026-11-22
-updated: 2026-12-14T19:29
+updated: 2026-12-14T21:17
 ---
 
 # Skjermene i OSE Signal
 
-Siden har 10 epics, 182 storyer og 53 bilder. 42 av storyene har ett eller to bilder. De andre har én linje: hvorfor storyen ikke har skjerm, eller hvilket bilde som viser det den ga. Alle bildene er fra demoen, med oppdiktede selskaper og kurser («Eksempeltall»), ikke data fra Oslo Børs. De er 1280 px brede og tatt 22.11 av koden på main etter story 9.25 (`c0192467`), av hele siden eller av delen storyen ga. Et utsnitt av en del har 16 px over og under, så kanten av delene ved siden av kan synes.
+Siden har 10 epics, 183 storyer og 53 bilder. 42 av storyene har ett eller to bilder. De andre har én linje: hvorfor storyen ikke har skjerm, eller hvilket bilde som viser det den ga. Alle bildene er fra demoen, med oppdiktede selskaper og kurser («Eksempeltall»), ikke data fra Oslo Børs. De er 1280 px brede og tatt 22.11 av koden på main etter story 9.25 (`c0192467`), av hele siden eller av delen storyen ga. Et utsnitt av en del har 16 px over og under, så kanten av delene ved siden av kan synes.
 
 Bildene viser appen slik den er nå, så et bilde kan også vise det senere storyer la til, for eksempel knappene øverst, «i ettertid» og den rikere KI-teksten. Teksten under sier hva storyen ga, og nevner det senere der det kan forveksles.
 
@@ -718,6 +718,10 @@ Ingen ny skjerm ennå: forklaringen over «Signalet dag for dag», pilene som st
 ### 8.43 Tre nivåer for omsetning på «Følg en aksje»
 
 Ingen ny skjerm ennå: filteret under «Målt omsetning» med «Over 32 MNOK», «10–32 MNOK (kan følges)», «Under 10 MNOK (kan følges)» og «Ikke målt ennå», setningen om nivåene under det og Forbruk med en ferdig liste i demoen er bygget, og bildene tas samlet søndag: «Følg en aksje» og Min liste. [Spesifikasjonen](../_bmad-output/implementation-artifacts/spec-8-43-tre-nivaaer.md)
+
+### 8.47 Installasjonen uten hjelp
+
+Ingen skjerm i appen: vinduet installerer uten spørsmål, sjekker nøkkelen hos EODHD før den lagres, henter Ollama og Gemma på Windows med framdriften i MB og prosent, og åpner appen med lenken «Trykk her for å åpne OSE Signal». Sidene er som før. [Spesifikasjonen](../_bmad-output/implementation-artifacts/spec-8-47-installasjonen-uten-hjelp.md)
 
 ### 8.48 Omvisningen i to deler
 

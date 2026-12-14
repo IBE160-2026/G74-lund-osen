@@ -23,6 +23,7 @@ stier. Bare de to rutene roerer basen.
 """
 
 import hashlib
+import logging
 import os
 import re
 import sqlite3
@@ -123,7 +124,7 @@ from ki_visning import (
     prikkede_tall,
 )
 from kilogg import Emne, UgyldigKIRad
-from kursdata import Aksje, Kursleser, investorside
+from kursdata import Aksje, Kursleser, investorside, visningsnavn
 from lagring_sqlite import (
     DEMOMERKE,
     SqliteIndekslager,
@@ -277,6 +278,20 @@ def demokommando() -> str:
 # Feil som betyr at basen ikke kan aapnes eller migreres, som BASEFEIL i
 # hentingen. Siden svarer da 503 med grunnen i stedet for en traceback.
 BASEFEIL = (sqlite3.Error, OSError, MigrasjonsFeil, RuntimeError)
+
+
+def waitress_bare_feil() -> None:
+    """Story 8.47 (gruppens svar 14.12 kl. 01:08): vinduet på Windows viser
+    ikke adressen webserveren lytter på. waitress-serve setter loggeren
+    «waitress» til INFO før den importerer app:app, og skriver så «Serving on
+    http://127.0.0.1:8000». Med OSE_WAITRESS_BARE_FEIL=1, som start.ps1
+    setter, viser den bare advarsler og feil. Docker og start.sh setter den
+    ikke, og der står linja som før."""
+    if os.environ.get("OSE_WAITRESS_BARE_FEIL") == "1":
+        logging.getLogger("waitress").setLevel(logging.WARNING)
+
+
+waitress_bare_feil()
 
 app = Flask(__name__)
 # Story 2.7a: all stilen paa sidene, lenket fra _ramme.html.
@@ -1207,7 +1222,9 @@ def boersometer():
     # ikke med da, fordi de venter i dag og ikke den dagen.
     valglager = _valglager()
     venter = rader_som_venter(
-        [(o.symbol, o.navn, o.sektor) for o in valglager.ventende() if o.handling == ONSKE_FOLG] if valglager else [],
+        [(o.symbol, visningsnavn(o.navn), o.sektor) for o in valglager.ventende() if o.handling == ONSKE_FOLG]
+        if valglager
+        else [],
         {post.aksje.symbol for post in poster},
     )
     maalte = maalte_aksjer(
@@ -1423,7 +1440,9 @@ def _tabellsiden(aktiv: str):
     # demoen står de der alltid, fordi demoen ikke henter.
     valglager = _valglager()
     venter = rader_som_venter(
-        [(o.symbol, o.navn, o.sektor) for o in valglager.ventende() if o.handling == ONSKE_FOLG] if valglager else [],
+        [(o.symbol, visningsnavn(o.navn), o.sektor) for o in valglager.ventende() if o.handling == ONSKE_FOLG]
+        if valglager
+        else [],
         {post.aksje.symbol for post in poster},
     )
     # Gjennomgangen (ECH7): ikke med «Velg dag», som er en dag appen ikke
@@ -1695,7 +1714,12 @@ def _venter_paa_henting(symbol: str) -> Aksje | None:
     try:
         for o in lager.ventende():
             if o.handling == valg.FOLG and o.symbol == symbol:
-                return Aksje(o.symbol, o.symbol, o.navn or o.symbol, ferdige_lister.fast_bransje(o.symbol) or o.sektor)
+                return Aksje(
+                    o.symbol,
+                    o.symbol,
+                    visningsnavn(o.navn) or o.symbol,
+                    ferdige_lister.fast_bransje(o.symbol) or o.sektor,
+                )
     except (*BASEFEIL, ValueError) as feil:
         app.logger.warning("Ønskene kunne ikke leses: %s: %s", type(feil).__name__, feil)
     return None
@@ -3288,7 +3312,7 @@ def _egne_regnet() -> dict | None:
                 rader.append(
                     {
                         "symbol": o.symbol,
-                        "navn": o.navn,
+                        "navn": visningsnavn(o.navn),
                         "sektor": ferdige_lister.fast_bransje(o.symbol) or o.sektor,
                         "status": "venter",
                         "oenske": o.id,
@@ -3448,6 +3472,10 @@ def folg_side():
     i_lista = {a.symbol: a for a in egne["lista"]} if egne else {}
     gammel = i_lista.get(bytt) if bytt else None
     valgt = lager.boersaksje(kode) if kode else None
+    # Gruppens svar 14.12 kl. 19:20: navnet vises uten « ASA» på slutten, også
+    # i spørsmålet «Følge …?» og teksten om byttet. Basen har navnet som før.
+    if valgt is not None:
+        valgt = replace(valgt, navn=visningsnavn(valgt.navn))
     # Story 8.35 (gruppens svar 07.12 kl. 20:55 og 21:00): når lista er full,
     # viser siden søket og lista med teksten om full liste øverst, også for en
     # adresse med en aksje og etter et forsøk som ble avvist. Et bytte tar

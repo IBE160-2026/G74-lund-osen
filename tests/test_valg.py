@@ -236,10 +236,10 @@ class TestSidene:
         """Ville feilet hvis et valg i nettsiden startet et kall (AD-10): siden
         skriver bare ønsket, og det står som «Venter på henting»."""
         side = klient.get("/folg?q=ny").data.decode("utf-8")
-        assert "Ny Aksje ASA" in side
+        assert "Ny Aksje" in side and "Ny Aksje ASA" not in side
         bekreft = klient.get("/folg?kode=NYA").data.decode("utf-8")
         assert (
-            "Følge Ny Aksje ASA?" in bekreft
+            "Følge Ny Aksje?" in bekreft
             # Story 8.38 (AK54, spørsmål 40): merket kommer når aksjen følges.
             and "Omsetningen er ikke målt ennå, så den merkes «Utenfor målingen» når den følges, til omsetningen er målt."
             in bekreft
@@ -452,7 +452,7 @@ class TestEtterGjennomgangen:
     def test_bytte_fra_min_liste(self, klient):
         """VG11: ville feilet hvis byttet sa et annet antall enn lista har."""
         side = klient.get("/folg?kode=NYA&bytt=DNB").data.decode("utf-8")
-        assert "Bytt ut DNB Bank" in side and "Etter byttet er Ny Aksje ASA en av de 15" in side
+        assert "Bytt ut DNB Bank" in side and "Etter byttet er Ny Aksje en av de 15" in side
         assert klient.post("/folg", data={"kode": "NYA", "sektor": "Kraft", "bytt": "DNB"}).status_code == 303
         assert "Fjernes ved hentingen i kveld etter kl. 22." in klient.get("/min-liste").data.decode("utf-8")
 
@@ -492,7 +492,7 @@ def test_en_egen_aksje_staar_i_tabellen_med_merket(stier, monkeypatch):
     monkeypatch.setattr(app_modul, "naa", lambda: datetime(2026, 9, 23, 12, 0).astimezone())
     app_modul.app.config["TESTING"] = True
     side = app_modul.app.test_client().get("/").data.decode("utf-8")
-    assert '<a href="/aksje/NYA">Ny Aksje ASA</a> <span class="egenmerke">Egen</span>' in side
+    assert '<a href="/aksje/NYA">Ny Aksje</a> <span class="egenmerke">Egen</span>' in side
     # Story 8.42 (spørsmål 15, gruppens svar 10.12 kl. 20:05): «1 egen aksje» og «3 egne aksjer».
     assert "Hentet. Står i tabellen over." in side and "1 egen aksje · appen følger 16 av 18" in side
     # Story 8.11c (spørsmål 9 i 8.11b): etter hentingen regnes medianen av

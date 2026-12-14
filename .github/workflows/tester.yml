@@ -403,7 +403,9 @@ jobs:
           if (-not $ok) { Write-Error 'Start demoen svarte ikke med Eksempeltall'; exit 1 }
           # Forprøven 24.10 (funn 4): æ, ø og å fra demo.py og fra skriptet, gjennom
           # Windows PowerShell 5.1 og til fila.
-          $ut = [string](Get-Content -Raw -Encoding utf8 $logg) + [string](Get-Content -Raw -Encoding utf8 "$logg.err" -ErrorAction SilentlyContinue)
+          # Story 8.47 (svaret 14.12 kl. 01:47): utskriften fra demo.py står i
+          # loggfila data\start.log, ikke i vinduet.
+          $ut = [string](Get-Content -Raw -Encoding utf8 $logg) + [string](Get-Content -Raw -Encoding utf8 "$logg.err" -ErrorAction SilentlyContinue) + [string](Get-Content -Raw -Encoding utf8 'data\start.log' -ErrorAction SilentlyContinue)
           foreach ($t in 'ikke data fra Oslo Børs', 'aksjer på siste dag', 'Vinduet må være åpent') {
             if (-not $ut.Contains($t)) { Write-Error "Utskriften fra Start demoen mangler «$t»"; exit 1 }
           }
@@ -448,6 +450,11 @@ jobs:
           pkill -f "waitress-serve --listen=127.0.0.1:8000" || true
           echo "De siste linjene fra «Start demoen»:"
           tail -n 80 "$RUNNER_TEMP/start-demoen.log"
+          # Story 8.47 (svaret 14.12 kl. 01:47): utskriften fra demo.py står i
+          # loggfila data/start.log, ikke i vinduet.
+          echo "Loggfila data/start.log:"
+          tail -n 40 data/start.log || true
+          cat data/start.log >> "$RUNNER_TEMP/start-demoen.log" 2>/dev/null || true
           [ "$ok" = 1 ] || { echo "Start demoen svarte ikke med Eksempeltall"; exit 1; }
           # Forprøven 24.10 (funn 4): æ, ø og å fra demo.py og fra skriptet.
           for t in 'ikke data fra Oslo Børs' 'aksjer på siste dag' 'Vinduet må være åpent'; do
@@ -509,10 +516,8 @@ jobs:
           uv run pytest -q -p no:cacheprovider -rs tests/test_ikonet_og_snarveien_3_6.py -k "Snarveien" | tee "$RUNNER_TEMP/snarvei.log"
           if grep -q "skipped" "$RUNNER_TEMP/snarvei.log"; then echo "En test for snarveien ble hoppet over"; exit 1; fi
 
-      # Story 3.7: rekkefølgen med snarveien og nettleseren, fristen og
-      # spørsmålet om KI-teksten, med falske winget og ollama og en falsk
-      # Ollama på 127.0.0.1 i testen. Ingenting lastes ned. Steget feiler
-      # hvis noen test hoppes over.
+      # Story 3.7: det som står igjen etter 8.47, med KI-teksten på i
+      # .env.example. Steget feiler hvis noen test hoppes over.
       - name: Snarveien og KI-spørsmålet på Windows (3.7)
         if: runner.os == 'Windows'
         shell: bash
@@ -521,3 +526,18 @@ jobs:
           export PATH="$HOME/.local/bin:$PATH"
           uv run pytest -q -p no:cacheprovider -rs tests/test_snarveien_foer_nettleseren_3_7.py | tee "$RUNNER_TEMP/snarvei37.log"
           if grep -q "skipped" "$RUNNER_TEMP/snarvei37.log"; then echo "En test i 3.7 ble hoppet over"; exit 1; fi
+
+      # Story 8.47: snarveien, lenken og KI-installasjonen uten spørsmål, med
+      # en falsk zip-fil, en falsk ollama og en falsk Ollama på 127.0.0.1 i
+      # testen. Ingenting lastes ned eller installeres. Steget feiler hvis
+      # noen test hoppes over.
+      - name: Installasjonen uten hjelp på Windows (8.47)
+        if: runner.os == 'Windows'
+        shell: bash
+        # 9.33: høyst 10 minutter per steg. Testene i fila tok 4 minutter
+        # lokalt 14.12, sammen med testene av dobbeltklikket.
+        timeout-minutes: 10
+        run: |
+          export PATH="$HOME/.local/bin:$PATH"
+          uv run pytest -q -p no:cacheprovider -rs tests/test_installasjonen_uten_hjelp_8_47.py | tee "$RUNNER_TEMP/uten-hjelp.log"
+          if grep -q "skipped" "$RUNNER_TEMP/uten-hjelp.log"; then echo "En test i 8.47 ble hoppet over"; exit 1; fi
