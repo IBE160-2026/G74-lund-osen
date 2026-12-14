@@ -1451,6 +1451,9 @@ def _alle_stegene(eksempel: Eksempel | None) -> list[dict]:
             f"Hvorfor {navn} fikk {styrke} av {ANTALL_SJEKKER}",
             anker=[".sjekkort-rad", "p.sumrad"],
             ringer=[".sjekkort .skala .prikk"],
+            # U140 (gruppens svar 14.12 kl. 13:25): bredere og lavere boks, så
+            # prikken i det tredje kortet får ringen også ved 1366 × 768.
+            boks="bred",
         ),
         # Story 8.39 (spørsmål 20, svaret 11.12 kl. 13:45): boksen står øverst,
         # så grafen med navnene står under den, også ved 390 px. Spørsmål 21

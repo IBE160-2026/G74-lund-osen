@@ -55,7 +55,10 @@ MED_SMAA_RINGER = {3, 5, 8, 11, 14, 18, 24, 26, 27, 29}
 # Story 8.42 (spørsmål 27, gruppens svar 11.12 kl. 11:20): «… samlet» og
 # ringen synes i steg 18 (steg 17 før 8.39 delte steg 15 i to) ved alle
 # størrelsene, også 1920 × 1080, så steg 18 mister ingen ring.
-FAAR_IKKE_PLASS = {768: {14: 1}}
+# U140 (gruppens svar 14.12 kl. 13:25, «Rettet, og flytt boksen»): boksen i
+# steg 14 er bredere og lavere, så prikken i det tredje kortet får plass over
+# den også ved 768 px høyde. Ingen steg mister en ring.
+FAAR_IKKE_PLASS: dict[int, dict[int, int]] = {}
 # Story 8.39 (spørsmål 20, svaret 11.12 kl. 13:45): stegene der boksen står
 # øverst, så kursgrafen med navnene står under den.
 OEVERST = {15, 16}

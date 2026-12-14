@@ -1283,6 +1283,7 @@ if (typeof module === "object" && module.exports) {
     // Story 8.42 (spørsmål 27): en smalere boks i steget (omvisning.py, boks).
     boksen.classList.toggle("omvisning-smal", s.boks === "smal");
     boksen.classList.toggle("oeverst", s.boks === "oeverst");
+    boksen.classList.toggle("bred", s.boks === "bred");
     const teller = document.createElement("p");
     teller.className = "omvisning-teller";
     teller.textContent = O.teller(steg, j, h);
@@ -1368,7 +1369,7 @@ if (typeof module === "object" && module.exports) {
     if (!toDeler) return start();
     if (boksen) avslutt();
     lagBoksen();
-    boksen.classList.remove("omvisning-smal", "oeverst");
+    boksen.classList.remove("omvisning-smal", "oeverst", "bred");
     const tittel = document.createElement("h2");
     tittel.id = "omvisning-tittel";
     tittel.textContent = "Omvisning";
