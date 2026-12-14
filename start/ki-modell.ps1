@@ -147,20 +147,29 @@ function Ki-StartUtenVindu([string]$Fil, [string]$Argumenter) {
     $start = New-Object System.Diagnostics.ProcessStartInfo($Fil, $Argumenter)
     $start.UseShellExecute = $false
     $start.CreateNoWindow = $true
-    [void][System.Diagnostics.Process]::Start($start)
+    return [System.Diagnostics.Process]::Start($start)
 }
 
 function Ki-StartOllama([string]$Ollama, [int]$Grense) {
     # Starter ollama serve uten vindu og venter til den svarer, høyst $Grense
-    # sekunder. Gir om den svarer.
+    # sekunder. Gir $null når den svarer, ellers linja om hva som mangler.
+    # Gjennomgangen 14.12, T3: avslutter ollama serve før den svarer (porten
+    # er tatt, eller den krasjer), går vinduet videre med en gang i stedet
+    # for å vente hele grensen.
     Write-Host 'Starter Ollama i bakgrunnen …'
-    Ki-StartUtenVindu $Ollama 'serve'
+    $prosess = Ki-StartUtenVindu $Ollama 'serve'
     $klokke = [Diagnostics.Stopwatch]::StartNew()
     while ($klokke.Elapsed.TotalSeconds -lt $Grense) {
-        if ($null -ne (Ki-OllamaSvarer)) { return $true }
+        if ($null -ne (Ki-OllamaSvarer)) { return $null }
+        if ($prosess -and $prosess.HasExited) {
+            # En annen Ollama kan ha porten og svare nå.
+            if ($null -ne (Ki-OllamaSvarer)) { return $null }
+            return 'Ollama stoppet med en gang den ble startet.'
+        }
         Start-Sleep -Seconds 1
     }
-    return ($null -ne (Ki-OllamaSvarer))
+    if ($null -ne (Ki-OllamaSvarer)) { return $null }
+    return "Ollama har ikke startet etter $(Ki-Grensetekst $Grense)."
 }
 
 function Ki-Disk([string]$Sti) {
@@ -426,7 +435,8 @@ function Ki-Forbered([string]$Rot) {
         # Er Ollama der, men stoppet, startes den først. Har den modellen,
         # er det alt.
         if (-not $svarer -and $ollama) {
-            if (-not (Ki-StartOllama $ollama $grense)) { return @{ Henter = $false; Senere = "Ollama har ikke startet etter $(Ki-Grensetekst $grense)." } }
+            $stoppet = Ki-StartOllama $ollama $grense
+            if ($stoppet) { return @{ Henter = $false; Senere = $stoppet } }
             $svarer = $true
             if (Ki-HarModellen) { Ki-MerkKlar $Rot; return $ingen }
         }
@@ -455,7 +465,8 @@ function Ki-Installer($Ki) {
             if (Ki-UtenInstallasjon) { Ki-Senere 'Ollama er ikke installert (OSE_START_UTEN_INSTALLASJON=1).'; return }
             $ollama = Ki-HentOllama $Ki.Grense
             if (-not $ollama) { return }
-            if (-not (Ki-StartOllama $ollama $Ki.Grense)) { Ki-Senere "Ollama har ikke startet etter $(Ki-Grensetekst $Ki.Grense)."; return }
+            $stoppet = Ki-StartOllama $ollama $Ki.Grense
+            if ($stoppet) { Ki-Senere $stoppet; return }
         }
         if (Ki-UtenInstallasjon) { Ki-Senere 'Gemma er ikke hentet (OSE_START_UTEN_INSTALLASJON=1).'; return }
         [void](Ki-HentGemma $Ki.Rot $Ki.Grense)
