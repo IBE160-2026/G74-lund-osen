@@ -2,7 +2,7 @@
 title: 'Story 8.47: Installasjonen uten hjelp'
 type: 'feature'
 created: '2026-12-13'
-updated: '2026-12-14T00:55'
+updated: '2026-12-14T01:11'
 status: 'in-progress'
 route: 'dispatch'
 baseline_commit: '9edb24a9'
@@ -248,7 +248,7 @@ Alt som venter på et tastetrykk fra dobbeltklikket til appen er åpen:
 ### Adressen og vertsnavnet
 
 - Appen lytter på `127.0.0.1:8000` (`start.ps1` 6, 25, 60 og 317, `start.sh`
-  17 og 220). Den lytter ikke på port 5000.
+  17 og 220).
 - **Vertsnavnet:** Flask 3.1.3 (`uv.lock`) sjekker vertsnavnet bare når
   `TRUSTED_HOSTS` eller `SERVER_NAME` er satt, og `src/` setter ingen av dem.
   waitress sjekker ikke vertsnavnet. De tre stedene som sjekker `Origin`
@@ -270,20 +270,28 @@ Alt som venter på et tastetrykk fra dobbeltklikket til appen er åpen:
    (`data\snarvei-nei-<versjon>` og `-nei-flytt-<versjon>`) gjelder fortsatt.
    `frist.ps1` er borte, fordi ingenting spør lenger.
 3. **Adressen.** Nettleseren åpnes på `http://ose-signal.localhost:8000`, port
-   8000 som appen bruker (spriket mot 5000 under «Til gruppen»). Webserveren
-   lytter som før bare på `127.0.0.1:8000`, og vinduet sjekker at appen svarer
-   på `127.0.0.1`. Ingen linje i vinduet viser `127.0.0.1`.
+   8000 som appen bruker (svaret 14.12 kl. 01:08). Webserveren lytter som før
+   bare på `127.0.0.1:8000`, og vinduet sjekker at appen svarer på
+   `127.0.0.1`. Ingen linje i vinduet viser `127.0.0.1` eller porten (svaret
+   kl. 01:08): linjene om porten sier «porten» uten adressen, og webserverens
+   egen linje «Serving on http://127.0.0.1:8000» vises ikke. `start.ps1`
+   setter `OSE_WAITRESS_BARE_FEIL=1` for webserveren, og `src/app.py` setter
+   da loggeren til waitress til advarsler og feil, så feil fra webserveren
+   vises fortsatt. Docker og Mac setter den ikke, og der står linja som før.
 4. **Lenken.** Etter nettleseren står lenken «Trykk her for å åpne OSE Signal»
    uten adressen. Den kan trykkes på i Windows Terminal, som en lenke med tekst
    (OSC 8). I det gamle konsollvinduet kan ingen tekst trykkes på, og der står
-   en linje med adressen i stedet (spørsmål 6).
+   den samme teksten uten lenke og uten adressen (svaret kl. 01:08 på
+   spørsmål 6). Adressen står i hjelpen.
 5. **Pausen ved en feil** («Trykk Enter for å lukke vinduet») står (spørsmål 4).
 
 ### Windows, den ekte versjonen
 
 6. **Nøkkelen fra EODHD** spørres etter første gang med én linje, som sier at
-   den limes inn med høyreklikk eller Ctrl+V. Det er det eneste brukeren gjør
-   i vinduet. Registreringssiden åpnes som før.
+   den limes inn med høyreklikk eller Ctrl+V, og så linja fra svaret kl. 01:08:
+   «Du finner nøkkelen under «API token» når du er logget inn på eodhd.com.»
+   Det er det eneste brukeren gjør i vinduet. Registreringssiden åpnes som før.
+   Ordet «API token» er sjekket mot EODHDs egen side, under «Til gruppen».
 7. **Ollama og Gemma uten valg** (`Tilby-KI` i `ki-modell.ps1`): ingen meny,
    ingen frist på 30 sekunder, og ingen vinduer fra Ollama.
    - Har Ollama modellen, skjer ingenting.
@@ -364,15 +372,18 @@ Alt som venter på et tastetrykk fra dobbeltklikket til appen er åpen:
   med ikonet, før nettleseren åpnes (test).
 - **AK9.** Demoen henter ikke Gemma og starter ikke Ollama (test).
 - **AK10.** Nøkkelen spørres etter med én linje som sier høyreklikk eller
-  Ctrl+V (Cmd+V på Mac), og nøkkelen skrives aldri ut (test).
+  Ctrl+V (Cmd+V på Mac), og linja «Du finner nøkkelen under «API token» når du
+  er logget inn på eodhd.com.», og nøkkelen skrives aldri ut (test).
 - **AK11.** Nettleseren åpnes på `http://ose-signal.localhost:8000` på Windows,
-  og ingen linje vinduet skriver, viser `127.0.0.1` (test).
+  og ingen linje vinduet skriver, viser `127.0.0.1`, `localhost` eller porten,
+  heller ikke linjene om porten eller webserverens «Serving on …» (test).
 - **AK12.** Appen svarer 200 på forsiden med vertsnavnet
   `ose-signal.localhost:8000`, med Flask og med waitress, og bryteren for
   KI-teksten godtar `Origin` med vertsnavnet (test).
 - **AK13.** Fanen heter «OSE Signal» på forsiden i begge versjonene (test).
 - **AK14.** Etter nettleseren står lenken «Trykk her for å åpne OSE Signal»,
-  med adressen bare inne i lenken (OSC 8) i Windows Terminal og på Mac (test).
+  med adressen bare inne i lenken (OSC 8) i Windows Terminal og på Mac, og som
+  vanlig tekst uten adressen i det gamle konsollvinduet (test).
 - **AK15.** README-en, `docs/installasjon.md` og `docs/hjelp.md` sier det samme
   som vinduet, med færre steg (test av ordene).
 - **AK17.** Er det mindre ledig plass enn grensen, hentes verken Ollama eller
@@ -393,16 +404,20 @@ allerede virker.
 
 ## Til gruppen
 
-### Spriket om porten (regel 12)
+### Porten (svaret 14.12 kl. 01:08)
 
-Tillegget kl. 00:12 skriver `http://ose-signal.localhost:5000` og «127.0.0.1:5000
-virker fortsatt». Funnet i `docs/brukertest.md` skriver også
-`http://127.0.0.1:5000/`. Appen kjører på `127.0.0.1:8000` (`start/start.ps1`
-linje 6, 25, 60 og 317), og port 5000 brukes ikke i startskriptene. 8.47 er
-bygget med porten appen bruker: `http://ose-signal.localhost:8000`, og
-`127.0.0.1:8000` virker fortsatt. **Åpent:** skal porten byttes til 5000? Det
-er ikke gjort, fordi Docker, README-en og testene bruker 8000
-(`test_porten_er_den_samme_overalt_og_ikke_5000` i `tests/test_docker.py`).
+Porten er 8000, som appen, Docker, README-en og testene bruker, og adressen
+er `http://ose-signal.localhost:8000`. `127.0.0.1:8000` virker fortsatt.
+Spriket som sto her, er lukket med svaret.
+
+### «API token» hos EODHD (svaret kl. 01:08)
+
+Sjekket 14.12 mot EODHDs offentlige side «Quick Start»,
+https://eodhd.com/financial-apis/quick-start-with-our-financial-data-apis,
+uten API-kall. Siden sier: «Open your dashboard — your API token is shown
+there, and it also arrives in the welcome email.» Ordet er «API token», som
+i linja fra gruppen. Siden ble lest med WebFetch, som gjengir siden gjennom en
+liten modell, så sitatet bør sjekkes i nettleseren ved prøven (punkt E3b).
 
 ### Tekstene, ordrett, før og etter
 
@@ -416,13 +431,15 @@ spørre om tillatelse. Trykk Ja for å fortsette.» (den siste vises ikke, se
 | samme, et nei | «uv er ikke installert, og appen kan ikke starte uten. Dobbeltklikk på nytt, og skriv j og trykk Enter når vinduet spør om uv.» | tatt bort |
 | samme, bare testene | – | «uv er ikke installert, og OSE_START_UTEN_INSTALLASJON=1 lar ikke vinduet installere den.» |
 | `start.ps1`, nøkkelen | «Første gang trenger den ekte versjonen en nøkkel fra EODHD.» og tre linjer: «1. Lag en gratis konto (siden åpnes nå). Har du en konto hos EODHD fra før, logger du inn.», «2. Kopier «API token» under «Dashboard», med kopiknappen til høyre.», «3. Lim den inn her med høyreklikk eller Ctrl+V, og trykk Enter. Den vises som stjerner.» | «Lim inn API-nøkkelen fra EODHD her med høyreklikk eller Ctrl+V, og trykk Enter. Den vises som stjerner. Har du ingen ennå, lager du en gratis konto på siden som åpnes nå.» |
+| `start.ps1` og `start.sh`, nøkkelen, linja etter (svaret kl. 01:08, ordrett fra gruppen) | – | «Du finner nøkkelen under «API token» når du er logget inn på eodhd.com.» |
 | `start.sh`, nøkkelen | som over, med «3. Lim den inn her med Cmd+V, og trykk Enter. Den vises ikke mens du limer inn, men den kommer med.» | «Lim inn API-nøkkelen fra EODHD her med Cmd+V, og trykk Enter. Den vises ikke, men den kommer med. Har du ingen ennå, lager du en gratis konto på siden som åpnes nå.» |
 | `start.ps1` og `start.sh`, appen starter | «Starter appen på http://127.0.0.1:8000.» | «Starter appen.» |
 | samme, appen svarer | «Appen kjører på http://127.0.0.1:8000.» | «Appen kjører.» |
 | samme, appen svarer ikke | «appen svarte ikke på 127.0.0.1:8000 etter 2 minutter. …» | «appen svarte ikke etter 2 minutter. …» (resten som før) |
-| `start.ps1`, porten | «… på http://127.0.0.1:8000 …» i de tre linjene om porten | samme linjer med «http://ose-signal.localhost:8000» |
+| `start.ps1`, porten | «… på http://127.0.0.1:8000 …» i de tre linjene om porten | etter svaret kl. 01:08 uten adressen: «et annet program svarer allerede på porten, og det er ikke OSE Signal fra denne mappa. …» (resten som før), «Den andre versjonen av OSE Signal kjører allerede (prosess ‹n›). Den stoppes rett før denne starter appen, så den kjører videre hvis skriptet stopper før det.» og «porten ble ikke ledig etter 30 sekunder. Lukk vinduet der den andre versjonen kjører, og dobbeltklikk på nytt.» |
+| `start.ps1`, webserveren | «INFO:waitress:Serving on http://127.0.0.1:8000» fra waitress | vises ikke (svaret kl. 01:08) |
 | `snarvei.ps1`, lenken i Windows Terminal | – | «Trykk her for å åpne OSE Signal» som lenke |
-| `snarvei.ps1`, lenken i det gamle konsollvinduet | – | «Åpnet ikke nettleseren seg, skriver du ose-signal.localhost:8000 i adressefeltet.» |
+| `snarvei.ps1`, lenken i det gamle konsollvinduet | – | «Trykk her for å åpne OSE Signal» som vanlig tekst (svaret kl. 01:08; først bygget som «Åpnet ikke nettleseren seg, skriver du ose-signal.localhost:8000 i adressefeltet.») |
 | `start.sh`, lenken | – | «Trykk her for å åpne OSE Signal» som lenke |
 | `ki-modell.ps1`, innledningen | Menyen med «KI-teksten på aksjesidene skrives av en språkmodell. Appen virker også uten.», valg 1–3 og «Skriv 1, 2 eller 3 og trykk Enter (bare Enter er 3)» | «KI-teksten på aksjesidene skrives av Gemma, en gratis språkmodell som kjører på denne maskinen. Ollama og Gemma installeres nå, i bakgrunnen, og ingenting sendes ut.» |
 | `ki-modell.ps1`, Ollama | «Installerer Ollama med winget (Ollama.Ollama).» | «Henter Ollama, programmet Gemma kjører i. Det legges i brukermappa di og trenger ikke administratorrettigheter.», så «Henter Ollama … 0 %», «Henter Ollama … 5 %» og så videre, og «Pakker ut Ollama …» |
@@ -458,7 +475,8 @@ Tekstene i README-en, `docs/installasjon.md` og `docs/hjelp.md` står under
 
 Forslagene bygges i natt etter den stående regelen for lave (08.12 kl. 21:43).
 Spørsmål 1, 4, 5, 6 og 10 er på middels, fordi de følger av svarene kl. 00:12
-og 00:13 og avviker fra ordene der, og står åpne til gruppen har svart (regel 25).
+og 00:13 og avviker fra ordene der. **Alle er besvart 14.12 kl. 01:08**, se
+«Gruppens svar 14.12 kl. 01:08» under. Spørsmålene står som de ble stilt.
 
 1. **Nøkkelen fra EODHD** (middels). Den ekte versjonen trenger brukerens egen
    nøkkel, fordi vilkårene ikke lar oss dele vår (README, «API-nøkler»).
@@ -506,6 +524,28 @@ og 00:13 og avviker fra ordene der, og står åpne til gruppen har svart (regel 
     utskriften fra waitress til en loggfil; det siste skjuler også feil fra
     webserveren. Ikke bygget.
 
+### Gruppens svar 14.12 kl. 01:08
+
+Rådet anbefalte alle. Ordrett i dagsfila 14.12.
+
+- **Spørsmål 5:** Ollama som zip-fil i brukerens egen mappe er godkjent,
+  fordi det unngår administrator, eget vindu og oppstart med Windows.
+- **Porten:** 8000, adressen er `http://ose-signal.localhost:8000`.
+- **Spørsmål 6 og 10:** adressen skjules i vinduet. Det gamle
+  konsollvinduet viser bare «Trykk her for å åpne OSE Signal», og
+  webserverens «Serving on …» vises ikke. Test for at ingen linje i vinduet
+  viser 127.0.0.1 eller porten. Bygget med tester først; linjene om porten
+  er også uten adressen nå.
+- **Spørsmål 1:** vinduet sier også «Du finner nøkkelen under «API token»
+  når du er logget inn på eodhd.com.» Ordet er sjekket mot EODHDs side
+  (over). Linja står i begge vinduene, Windows og Mac, som linja om
+  nøkkelen.
+- **Spørsmål 7:** Mac endres ikke nå og åpner 127.0.0.1:8000 som før.
+- **Spørsmål 4:** pausen bare etter en feil står som bygget.
+- **Lave (2, 3, 8 og 9):** som foreslått.
+
+Da står ingen åpne på middels eller høyt fra spørsmålene.
+
 ## Sjekklista for gruppens prøve mandag 14.12
 
 Sjekklista står her og ikke i `docs/innlevering.md`, fordi prøven tas med
@@ -535,9 +575,12 @@ svarene i `docs/brukertest.md` etterpå.
 **Den ekte versjonen**
 
 - E1. Dobbeltklikk «Start den ekte versjonen» i samme mappe.
-- E2. Vinduet spør bare etter API-nøkkelen, med én linje, og ikke etter noe
-  annet før appen er åpen: ja eller nei.
+- E2. Vinduet spør bare etter API-nøkkelen, og ikke etter noe annet før appen
+  er åpen: ja eller nei.
 - E3. Lim inn nøkkelen med høyreklikk eller Ctrl+V. Virket det: ja eller nei.
+- E3b. Vinduet sier «Du finner nøkkelen under «API token» når du er logget
+  inn på eodhd.com.» Står nøkkelen under «API token» på siden hos EODHD: ja
+  eller nei.
 - E4. **Kom Windows-spørsmålet om tillatelse: ja eller nei.**
 - E5. Vinduet viser «Henter Ollama … ‹n› %» og så «Henter Gemma … ‹n› %», med
   tall som øker. Hvor lang tid tok det til appen var åpen?
@@ -558,7 +601,8 @@ svarene i `docs/brukertest.md` etterpå.
 **Lenken og etterpå**
 
 - F1. Linja «Trykk her for å åpne OSE Signal» står i vinduet: ja eller nei.
-  Står adressen i vinduet: ja eller nei.
+  Står 127.0.0.1, localhost eller 8000 noe sted i vinduet: ja eller nei.
+  (Ventet: nei.)
 - F2. Trykk på lenken, og med Ctrl og klikk. Åpnet den OSE Signal: ja eller nei.
 - F3. Var vinduet Windows Terminal (faner øverst) eller det gamle
   konsollvinduet?
