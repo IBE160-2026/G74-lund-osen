@@ -2,7 +2,7 @@
 title: "PRD — OSE Signal"
 status: aktiv
 created: 2026-09-20
-updated: 2026-12-14T06:20
+updated: 2026-12-14T11:03
 ---
 
 # PRD — OSE Signal
@@ -682,7 +682,8 @@ bruker. Da kan ikke hjelpen si én ting mens koden gjør en annen.
   del 1, del 2 og hele omvisningen.
 - **De første gangene.** De tre første gangene appen åpnes, starter del 1 av
   omvisningen av seg selv på oversikten, men ikke etter at del 1 er gått
-  gjennom. Det huskes i nettleseren.
+  gjennom. Det huskes i nettleseren. Gangene telles hver for seg i demoen og
+  i den ekte versjonen.
 - **«Lær noe nytt».** Ikke i v1, men kan komme senere. Planen er en liten boks i
   oversikten med ett tips per dag, fra en fast liste. KI kan skrive utkast, men
   hvert tips kontrolleres og rettes av en av oss før det tas inn. Tipset er
