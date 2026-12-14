@@ -38,6 +38,14 @@ def _delen(side: str) -> str:
     return side[start : side.index("</section>\n", side.index('<div class="bransjekort">', start))]
 
 
+FULL = "Bytt ut en aksje for å følge en annen. Byttet skjer ved neste henting."
+
+
+def _full(delen: str) -> bool:
+    """Demoen følger 18 av 18, som er taket; den ekte versjonen i fiksturen 15 av 18."""
+    return "som er taket" in delen
+
+
 def _handlingen(delen: str) -> str:
     """Fra setningen under «Følg flere aksjer» til bransjekortene."""
     return delen.split('id="folg-flere"', 1)[1].split('<div class="bransjekort">', 1)[0]
@@ -46,10 +54,15 @@ def _handlingen(delen: str) -> str:
 class TestBeggeVersjonene:
     @VERSJONENE
     def test_en_knapp_for_aa_foelge_en_aksje(self, request, hvilken):
-        """Ville feilet med to «+ Følg en aksje» i delen, som med stegkort 3."""
+        """Ville feilet med to «+ Følg en aksje» i delen, som med stegkort 3.
+        Er lista full (demoen), står ingen knapp, bare setningen om å bytte."""
         delen = _delen(_versjonen(request, hvilken))
-        assert delen.count("+ Følg en aksje</a>") == 1
-        assert "+ Følg en aksje</a>" in _handlingen(delen)
+        if _full(delen):
+            assert "+ Følg en aksje</a>" not in delen
+        else:
+            assert delen.count("+ Følg en aksje</a>") == 1
+            assert "+ Følg en aksje</a>" in _handlingen(delen)
+        assert (hvilken == "klient") == _full(delen), "fiksturene har endret seg"
 
     @VERSJONENE
     def test_ingen_stegkort_3(self, request, hvilken):
@@ -63,7 +76,8 @@ class TestBeggeVersjonene:
     def test_setningen_over_knappen(self, request, hvilken):
         """Ville feilet med den gamle setningen uten de ferdige listene."""
         delen = _delen(_versjonen(request, hvilken))
-        assert f'<p class="flere-setning">{SETNINGEN}</p>' in _handlingen(delen)
+        setningen = FULL if _full(delen) else SETNINGEN
+        assert f'<p class="flere-setning">{setningen}</p>' in _handlingen(delen)
         assert "Følg en aksje til, eller bytt ut en." not in delen
 
     @VERSJONENE
@@ -74,7 +88,8 @@ class TestBeggeVersjonene:
         delen = _delen(side)
         handling = _handlingen(delen)
         knappene = handling.split('<div class="flere-knapper">', 1)[1]
-        assert knappene.lstrip().startswith('<a class="knapp hoved"')
+        if not _full(delen):
+            assert knappene.lstrip().startswith('<a class="knapp hoved"')
         if hvilken == "klient":
             assert 'id="ferdige-lister"' in knappene
         assert delen.count('id="ferdige-lister"') <= 1
