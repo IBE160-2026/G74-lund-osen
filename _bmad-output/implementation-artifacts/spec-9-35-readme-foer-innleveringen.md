@@ -2,7 +2,7 @@
 title: 'Story 9.35: README-en før innleveringen'
 type: 'chore'
 created: '2026-12-14'
-updated: '2026-12-14T18:54'
+updated: '2026-12-14T19:40'
 status: 'in-progress'
 route: 'dispatch'
 baseline_commit: 'f92ad139'
@@ -148,12 +148,82 @@ Diffen mot `origin/main` er gått gjennom linje for linje. Det som ikke står i 
 | Under «Tester»: installasjonen av uv, «Første `uv sync` laster ned Python og pakkene», `--dokumentene`, «Alle testene skal bestå», testene som hoppes over, oppsettet | `docs/kvalitetssikring.md`, «Kjør testene selv» |
 | «mellom 10 og 14 minutter på maskinen vår 08.11» | Erstattet av tiden i CI 14.12 (00:24) |
 | «PC-en vår før hver commit» | Gjelder ikke etter 07.12 kl. 22:21; står som historikk i kvalitetssikringen |
+| Lenken til «Kort fortalt» i PRD-en og lenken rett til `prd.md` | Ikke i gruppens mal 02:00 (`ec26817d`), som går foran; «Dokumentene» lenker til mappa med PRD-en |
+| Lenkene til `docs/epost-til-eodhd.md` og `docs/epost-til-euronext.md` | Ikke i malen 02:00. `docs/kilder-og-rettigheter.md`, som «Dokumentene» lenker til, lenker til e-posten til EODHD og nevner den til Euronext med stien. Åpent: ingen lenke går til e-posten til Euronext lenger (regel 19) |
+| Setningen om KI-assistenten ved «Designen» («KI-assistenten i Claude-appen tegnet designforslaget …») | Ikke i malen 02:00, og ikke i `docs/designen.md`. Åpent: gruppen avgjør om den skal stå et sted |
+| «Snarveien i Windows heter «OSE Signal (demo)», og begge kan ligge på samme maskin.» | Sto i «Bare se demoen?», som er tatt ut med gruppens tekst 14:05–15:10 (`bcc2f20f`); snarveiene står i tabellen i steg 6 |
+| Bildet av toppen av oversikten øverst | Byttet med toppen av aksjesiden (12:55, `b487e8b1`). Fila vises ikke lenger noe sted. Åpent |
 
 Ingen krav er tatt ut uten at en instruksjon sier det, eller at det står et annet sted.
 
 ## Testene som er endret
 
-Rettet bare der gruppens nye tekst krever det, og ikke mildere ellers (regel 25). Testene er ikke kjørt i økta («IKKE kjør pytest»); vinduet kjører dem med låsen. Linjene med et tall som skal måles, eller en variant for 8.46, 8.47 eller 8.48, er låst med en regex der tallet eller valget mellom de to variantene er den eneste friheten. Plassholderne passer ikke med noen av dem, så testene feiler til plassholderne er fylt, med vilje. Lista over hver test som er endret, står i commiten med testene og i rapporten til vinduet.
+Rettet bare der gruppens nye tekst krever det, og ikke mildere ellers (regel 25). Testene som var låst med en regex for plassholderne for 8.46, 8.47 og de målte tallene, sjekker nå den avgjorte teksten ordrett (svaret 14.12 kl. 18:35). Plassholderne som står igjen, for 8.48, 8.49, bildehistorikken og refleksjonsrapporten, er ikke avgjort, og testene som leser dem, feiler til de er fylt, med vilje. Instruksjonene står i dagsfila 14.12; commitene er de på grenen.
+
+| Test | Gjort | Grunn |
+|---|---|---|
+| `test_docker.py`: hjelperne `_tabellen`, `_statuslister`, `_knappen_med_bildene` og konstantene `TABELLHODET`, `PILENE_I_KOM_I_GANG`, `EKSTRA_FERDIG`; nye `OVERSKRIFTENE_I_KOM_I_GANG`, `TABELLOVERSKRIFTEN`, `ANBEFALINGEN_I_INSTALLASJONEN`, `SETNINGEN_OM_EKSTRA`, `TOPPBILDET`, `FLERE_BILDER`, `DEN_EKTE_BILDELINJEN`, `_kjoer_testene`, `LENKENE_ETTER_TIL_FAGLAERER`, `LENKENE_BORTE_ETTER_MALEN`; `_tabelldelene` tatt bort | skrevet om | Én tabell under ny overskrift, ekte versjon først (14:05–15:10, `bcc2f20f`); listene i «Status» under `###` (00:24, malen 02:00, `ec26817d`); pila «Demoen: uten nøkkel» (13:50 og 13:55, `f092764c`); delene på bildesiden (samlet 1 av 3, `58843c32`, og 01:21); «Ekstra, ferdig» etter malen |
+| `TestReadme::test_du_trenger_versjonene` | skrevet om | Mac ordrett (15:20, `29675689`) |
+| `TestReadme::test_demoen_paa_dagtid_og_helgen_i_steg_8` | skrevet om | Raden «Klar» ordrett: uten «når som helst» (regel 13, «Klar»), uten bonuskvoten (malen 02:00) og med ca. 8 minutter (18:35) |
+| `TestReadme::test_demoen_foerst_og_zip_foer_kommandoene` | skrevet om | Anbefalingen ordrett (13:50 og 13:55, `f092764c`), fem overskrifter (`bcc2f20f`) |
+| `TestReadme::test_testene_uten_docker` | flyttet til «Kjør testene selv» | Regel 13, «Under «Tester»: installasjonen av uv …» (01:08–01:23) |
+| `TestReadme::test_forklaringen_i_tester_staar_bak_en_knapp` | flyttet til «Kjør testene selv» | Regel 13, «Under «Tester»» og «PC-en vår før hver commit» |
+| `TestReadme::test_bildene_er_de_tre_fra_gjennomgangen_og_ci_merket` | skrevet om | Toppbildet (12:55, `b487e8b1`); bildene ved 390 px på bildesiden (01:21) |
+| `TestBildeneAvAppen::test_knappen_staar_rett_under_beskrivelsen_og_er_lukket` | skrevet om | Innledningen (12:37, 12:50, `8476154b`; 12:58, `eabf7369`), toppbildet (12:55) og «Innhold» (01:53); regel 13, «Til faglærer» |
+| `TestBildeneAvAppen::test_bildene_av_appen_staar_bare_i_knappen` | skrevet om | Toppbildet, linja om 390 px ute (regel 13), lenken til «Den ekte versjonen» på bildesiden (`58843c32`) |
+| `TestBildeneAvAppen::test_mobillinja_lenker_til_mappa_med_bildene_ved_390_px` | flyttet til bildesiden | Regel 13, «Linja om 390 px» (01:21) |
+| `TestBildeneAvAppen::test_hver_bildelenke_peker_paa_en_fil_som_finnes` | skrevet om | Lenker med anker til bildesiden (`58843c32`); ankeret sjekkes |
+| `TestBildeneAvAppen::test_mappa_har_bare_bilder_og_video_av_appen` | skrevet om | Toppbildet er en ny fil i mappa (`b487e8b1`) |
+| `TestSkjermbildet::test_bildet_staar_i_knappen_og_ikke_under_til_faglaerer` | skrevet om | Regel 13, «Til faglærer» (00:21, samlet1 01:23) |
+| `TestReadmeForNybegynnere::test_til_faglaerer_begynner_med_demoen_den_ekte_versjonen_og_testene` | pensjonert | Regel 13, «Til faglærer» |
+| `TestReadmeForNybegynnere::test_til_faglaerer_er_fire_punkter_med_alle_lenkene` | skrevet om | Regel 13, «Til faglærer» og «Med Docker Desktop»; hver lenke fra lista står fortsatt, eller står i `LENKENE_ETTER_TIL_FAGLAERER` med grunnen. Ankeret i en lenke til en annen fil sjekkes fortsatt (tatt ut ved en feil i første omskriving, satt tilbake) |
+| `TestReadmeForNybegynnere::test_til_faglaerer_lenker_til_briefen_med_gjeldende_tag` | skrevet om | «Dokumentene» har «versjon 8», ikke taggen (malen 02:00); nummeret følger gjeldende tag i CLAUDE.md |
+| `TestReadmeForNybegynnere::test_tabellen_nevner_begge_og_hvilken_som_er_anbefalt` | skrevet om | Anbefalingen er snudd (13:50 og 13:55), hodet med ekte versjon først (`bcc2f20f`) |
+| `TestReadmeForNybegynnere::test_installasjonen_av_uv_staar_foer_uv_sync` | flyttet til «Kjør testene selv» | Regel 13, «Under «Tester»» og «mellom 10 og 14 minutter» |
+| `TestReadmeForNybegynnere::test_til_faglaerer_og_kom_i_gang_foer_status` | skrevet om | Rekkefølgen etter innledningen, toppbildet og «Innhold»; regel 13, «Til faglærer» |
+| `TestReadmeForNybegynnere::test_beskrivelsen_foelger_koden_og_gir_ikke_raad` | skrevet om | Innledningen (12:37, 12:50 og 12:58); de samme tallene fra koden |
+| `TestReadmeForNybegynnere::test_innhold_lenker_til_hovedoverskriftene` | skrevet om | «Kom i gang» peker på ankeret til hele overskriften (01:53) |
+| `TestReadmeForNybegynnere::test_status_uten_storynumre_og_uten_kommando` | skrevet om | Regel 13, «Neste i v1», «Det som står under «Ekstra» …» og «Børsmeldinger» (00:24, malen 02:00). Grensen på 20 ord per punkt er erstattet av punktene ordrett i `test_readme_runden_9_32.py` |
+| `TestReadmeDemoenAnbefales::test_kom_i_gang_anbefaler_demoen_for_faglaerer_og_sensor` | skrevet om, nytt navn `test_kom_i_gang_anbefaler_den_ekte_versjonen`, i `OMDOEPT` | Anbefalingen er snudd (13:50 og 13:55, `f092764c`; 14:05, `0530ff51`; 14:35, `31809510`); begge avsnittene ordrett. Lenken `](#den-ekte-versjonen)` sjekkes nå bare i installasjonen; i README-en sto den under «Til faglærer» (regel 13, «Til faglærer»), og ankeret står for appen |
+| `TestReadmeDemoenAnbefales::test_ingen_anbefalt_ved_den_ekte_versjonen` | pensjonert, sjekkene flyttet til testen over | Overskriften heter «Den ekte versjonen (anbefalt)» (14:35, `31809510`) |
+| `TestReadmeDemoenAnbefales::test_delen_om_den_lokale_modellen_sier_at_den_er_valgfri` | skrevet om | Første setning ordrett (`f092764c`) |
+| `TestReadmeDemoenAnbefales::test_interesse_handelsvolum_oeverst` | skrevet om | Punktet «Interesse – …» ordrett (12:37 og 12:50) |
+| `TestReadmeDemoenAnbefales::test_ingen_av_de_ekstra_staar_under_neste_i_v1` | skrevet om | Regel 13, «Neste i v1» og «Det som står under «Ekstra» …»; sakene i `EKSTRA_FERDIG` etter malen 02:00 |
+| `TestReadmeBakPiler::test_demoen_den_ekte_versjonen_dokumentlista_og_mappestrukturen_bak_hver_sin_pil` | skrevet om | «Dokumentene» uten pil (malen 02:00); lenken i «Velg versjon» (`bcc2f20f`) |
+| `TestReadmeBakPiler::test_innholdet_i_pilene_er_det_samme_som_foer` | avtrykkene satt på nytt | Den ekte versjonen (`f092764c`), «Dokumentene» uten pil og «Mappestruktur» (malen 02:00). Avtrykkene har plassholderne for 8.48, bildehistorikken og refleksjonsrapporten, og settes på nytt når de fylles |
+| `TestReadmeBakPiler::test_det_som_er_flyttet_bak_pilene_er_det_samme_som_foer` | avtrykkene satt på nytt | «Velg vei» (`31809510`), «Du trenger» (`29675689`), «Med Docker Desktop» (`bcc2f20f`), «Slik virker dobbeltklikket» (`cc9306ce`, `f135ae3f`) |
+| `TestReadmeBakPiler::test_pila_til_demoen_sier_at_den_er_anbefalt_for_faglaerer_og_sensor` | skrevet om, nytt navn `test_pila_til_demoen_sier_at_den_er_uten_noekkel`, i `OMDOEPT` | Pila heter «Demoen: uten nøkkel» (`f092764c`) |
+| `TestReadmeBakPiler::test_under_tester_staar_kommandoene_og_lenken_synlig` | flyttet til «Kjør testene selv» | Regel 13, «Under «Tester»» |
+| `TestReadmeBakPiler::test_hvert_steg_hver_kommando_og_hver_lenke_fra_foer_finnes` | skrevet om | Stegene for den ekte versjonen i fet skrift (`bcc2f20f`); kommandoene for uv i kvalitetssikringen; lenkene som står færre ganger, i `LENKENE_BORTE_ETTER_MALEN` med grunnen og der de står nå |
+| `test_de_fire_avsnittene_til_faglaereren_staar_ordrett` | pensjonert | Regel 13, «Til faglærer» |
+| `TestReadmeEtterDemoen::test_tallene_20_og_16_stemmer_med_koden` | skrevet om | Avsnittet om kallene i pila «Den ekte versjonen» i installasjonen har tallene som README-en (13:50 og 13:55, steg 1, `f092764c`): «Med 15 aksjer brukes 16 av 20 kall, og 4 er til overs», og setningen med 18 aksjer. Setningene ordrett, og tallene regnes fortsatt av koden (`fetch_prices.py`, `valg.TAK`, `AKSJEUNIVERS`) |
+| `TestHovedveien::test_dobbeltklikket_staar_foerst_og_ikke_bak_en_pil` | skrevet om | Fem overskrifter, ankrene og titlene på de seks stegene ordrett (`bcc2f20f`, `31809510`); anbefalingen i installasjonen ordrett (`f092764c`) |
+| `TestHovedveien::test_tabellen_staar_uten_pil_foer_til_faglaerer` | skrevet om | 11 rader i fast rekkefølge (00:15), én tabell uten knapp (`bcc2f20f`) |
+| `TestHovedveien::test_pila_og_tabellen_har_hvert_sitt_navn` | skrevet om | Tabellen heter som overskriften (`bcc2f20f`) |
+| `TestHovedveien::test_linja_om_linux_lenker_til_docker_og_uv` | skrevet om | Anbefalingen over ordrett (`f092764c`) |
+| `TestHovedveien::test_zip_lenken_gaar_til_main_i_dette_repoet` | skrevet om | Lenken står også i steg 1 for demoen (`bcc2f20f`) |
+| `TestHovedveien::test_tabellen_og_du_trenger_sier_ikke_at_docker_trengs` | skrevet om | Raden «Trenger» ordrett, med plassen fra 8.47 (18:35) |
+| `TestHovedveien::test_til_faglaerer_viser_foerst_til_dobbeltklikket_og_saa_til_docker` | skrevet om | Regel 13, «Til faglærer»; rekkefølgen i «Kom i gang» |
+| `TestKortFortalt::test_readme_lenker_til_kort_fortalt_under_til_faglaerer` | pensjonert | Lenken til «Kort fortalt» er ikke i malen 02:00 (`ec26817d`); ny rad i regel 13-tabellen |
+| `TestInstallasjonen::test_dokumentene_og_mappestrukturen_lenker_til_installasjonen` | skrevet om | Lenken står i linja «Plan og krav» (malen 02:00) |
+| `TestInstallasjonen::test_testene_leser_delene_i_installasjonen_og_ingen_er_borte` | skrevet om | Gulvet for `test_docker.py` 156 → 155 (tre pensjonert, én slått sammen, tre nye navn er de samme testene); `_kjoer_testene` er en leser; nye navn i lista; steg 1 heter «**1. Last ned appen**» |
+| `test_kvalitetssikring.py`: `OMDOEPT` | to nye linjer | De to nye navnene over; vedlegget fra 17.10 nevner de gamle |
+| `test_readme_runden_9_32.py`: `test_tre_rader_staar_synlige_rett_under_linja`, `test_ingen_rad_staar_to_ganger_og_ingen_er_borte` | skrevet om | Radene ordrett i stedet for avtrykk og regex, med ekte versjon først (`bcc2f20f`), plassen fra 8.47 (`870b8036`), tiden (18:35) og 8.46; KI-tekst har de to variantene for 8.49 |
+| `test_readme_runden_9_32.py`: `test_avsnittene_under_knappene_staar_synlige_med_lenkene` | skrevet om | Advarselen står i steg 3 for hver versjon, ordrett (`bcc2f20f`); feilen med indeksen 2 rettet |
+| `test_readme_runden_9_32.py`: `test_status_har_tre_knapper_med_de_samme_punktene`, `test_linja_under_status_har_tallene_fra_listene` | skrevet om | «Ekstra» bare med varianten for flettet (8.46, 8.48, 8.47 avgjort 18:35); Mac (`29675689`); «Funnene som ikke ble bygget» ute (14:50, `f4bb8168`); linja med prøven 14.12 (18:35) |
+| `test_readme_runden_9_32.py`: `test_mobil_staar_bare_i_linja_om_bildene_fra_smal_skjerm` | skrevet om | Rekkefølgen på overskriftene i «Kom i gang» (`bcc2f20f`) |
+| `test_vis_meg_rundt_8_26.py`: `_tabellraden`, `TestTabellenOmForskjellene` (`test_notatene`, `test_neste_henting`, `test_aapne_eodhd`, `test_ki_teksten`, `test_endringer_i_lista`, `test_dagen`, `test_investorsiden`, `test_anbefalingen_som_foer`) | skrevet om | Kolonnene byttet og radene etter gruppens tekst (`bcc2f20f`, malen 02:00); anbefalingen (14:05, `0530ff51`; 14:40, `2b20ac28`) |
+| `test_vis_meg_rundt_8_26.py`: `TestTilFaglaererEtterSvaret::test_hovedflyten_staar_ute_og_demoen_viser_til_omvisningen`, `test_brukertesten_med_lenke` | skrevet om | Steg 5 og demoens steg 4 ordrett (`bcc2f20f`, `2b20ac28`); lenkene i «Dokumentene» (`dae0d75b`, 13:30) |
+| `test_vis_meg_rundt_8_26.py::TestReadmenSierAtV1ErFerdig::test_status_om_endringer_i_lista_i_demoen` | skrevet om | Raden «Endringer i lista» med ekte versjon først (`bcc2f20f`) |
+| `test_dobbeltklikk.py::test_readme_og_hjelpen_har_advarselen_og_godkjenningen` | skrevet om | Steg 3 for begge versjonene ordrett; «Bare se demoen?» ute (`bcc2f20f`) |
+| `test_demo.py::TestLenkenTilDenEkteVersjonen::test_lenken_gaar_til_ankeret_i_readme` | skrevet om | Ankeret står over «Den ekte versjonen (anbefalt)» (`bcc2f20f`, `31809510`) |
+| `test_boersometer.py::TestKartet::test_hjelpen_sier_det` | skrevet om | Punktet i «Ferdig» ordrett, uten «med knappene» (malen 02:00) |
+| `test_skjermene_9_26.py::test_tallene_i_readme_og_matrisen_stemmer` | skrevet om | «(N bilder)» i «Dokumentene» (malen 02:00) |
+| `test_ikonet_og_snarveien_3_6.py::TestDokumentene::test_readme_og_installasjonen` | skrevet om | Snarveiene i tabellen i steg 6 og ikonet i «Ekstra» ordrett; «Senere, ikke i v1» er en overskrift. Setningen om at begge snarveiene kan ligge på samme maskin, sto i «Bare se demoen?» (`bcc2f20f`) |
+| `test_designen_9_30.py::test_readme_viser_til_designen_under_til_faglaerer` | skrevet om, delvis pensjonert | Lenken i «Plan og krav» (malen 02:00). Setningen om KI-assistenten er ikke i malen; ny rad i regel 13-tabellen |
+| `test_uklare_krav_9_29.py`: `_med_docker`, `test_med_docker_sier_det_installasjonen_sier_om_noekkelen_og_grafikkortet` | skrevet om | Streken under «Kom i gang» (malen 02:00); «Trenger» med ekte versjon først, hele raden ordrett, og nøkkelen i steg 4 (`bcc2f20f`, 8.47 avgjort 18:35) |
+
+**Åpne punkter fra testene.** Testene under feiler til plassholderne er fylt: `test_docker.py` (`test_mappestrukturen_nevner_bildene`, `test_mappestrukturen_lenker_til_stier_i_repoet`, `test_bildene_av_appen_staar_bare_i_knappen`, `test_knappen_staar_rett_under_beskrivelsen_og_er_lukket`, `test_hver_bildelenke_peker_paa_en_fil_som_finnes`, `test_lenkene_virker`, `test_til_faglaerer_er_fire_punkter_med_alle_lenkene` og `test_tabellen_staar_uten_pil_foer_til_faglaerer`), `test_readme.py` (to), `test_readme_runden_9_32.py::test_de_sju_andre_staar_bak_knappen_i_samme_rekkefoelge`, `test_vis_meg_rundt_8_26.py::TestTabellenOmForskjellene::test_ki_teksten` og `test_skjermene_9_26.py::test_tallene_i_readme_og_matrisen_stemmer`. Bildet av toppen av oversikten, `docs/appen/oversikten-topp-demo.png`, vises ikke lenger noe sted etter at toppbildet ble byttet (12:55); fila står i mappa og i «Mappestruktur». Gruppen avgjør om den skal på bildesiden eller tas bort.
 
 ## Tekster som ikke er ordrett fra gruppen
 

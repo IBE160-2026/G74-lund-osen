@@ -37,7 +37,8 @@ def _med_docker() -> str:
     readme = _les(ROT / "README.md")
     assert readme.count(linja) == 1, "linja til installasjonen mangler"
     kom_i_gang = readme.split("\n## Kom i gang: nedlasting og installasjon\n", 1)[1].split("\n## ", 1)[0]
-    assert kom_i_gang.rstrip("\n").endswith(linja), kom_i_gang[-200:]
+    # Gruppens mal 14.12 kl. 02:00 (`ec26817d`): en strek under «Kom i gang», før «Status».
+    assert kom_i_gang.rstrip("\n").removesuffix("\n\n---").endswith(linja), kom_i_gang[-200:]
     return linja
 
 
@@ -103,9 +104,13 @@ def test_med_docker_sier_det_installasjonen_sier_om_noekkelen_og_grafikkortet():
     _med_docker()
     readme = _les(ROT / "README.md")
     # Story 9.35: avsnittet «Den ekte versjonen» er tatt ut med «Til faglærer»; nøkkelen
-    # står i raden «Trenger» i tabellen og i steg 1 i «Kom i gang».
-    assert "| Trenger | Ingen konto og ingen nøkkel | En gratis nøkkel fra EODHD" in readme
-    assert "1. **Lag en gratis konto hos EODHD**" in readme
+    # står i raden «Trenger» i tabellen og i steg 1 i «Kom i gang». Svarene kl. 14:05–15:10
+    # (`bcc2f20f`): den ekte versjonen i første kolonne, og nøkkelen i steg 4.
+    assert (
+        "| Trenger | En gratis nøkkel fra EODHD, og 9,5 GB ledig, eller 15,3 GB hvis Ollama ikke er installert "
+        "fra før, for KI-teksten på Windows | Ingen konto og ingen nøkkel |"
+    ) in readme
+    assert "**4. Hent din gratis API-nøkkel**" in readme
     installasjonen = _les(ROT / "docs/installasjon.md")
     assert "Lag en gratis bruker hos [EODHD]" in installasjonen
     assert "grafikkort fra NVIDIA" in installasjonen and "Uten det starter ikke Ollama i Docker" in installasjonen

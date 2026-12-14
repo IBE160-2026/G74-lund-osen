@@ -62,17 +62,21 @@ def test_readme_viser_til_designen_under_til_faglaerer():
     Story 9.35 (gruppens svar 14.12 kl. 00:21 og samlet1 kl. 01:23): «Til faglærer»
     er tatt ut, og setningen om KI-assistenten står i linja om designen i
     «Dokumentene». Ville feilet hvis setningen manglet der, eller linja ikke
-    lenket til fila."""
+    lenket til fila.
+
+    Gruppens mal 14.12 kl. 02:00 (`ec26817d`) går foran: «Dokumentene» har lenken i
+    linja «Plan og krav», uten setningen. Ville feilet hvis lenken manglet, sto to
+    ganger eller sto i en annen linje."""
     readme = _les(ROT / "README.md")
     assert "Til faglærer:" not in readme
     dokumentene = readme.split("\n## Dokumentene\n", 1)[1].split("\n## ", 1)[0]
     linjene = [linje for linje in dokumentene.splitlines() if "](docs/designen.md)" in linje]
     assert len(linjene) == 1, linjene
-    assert linjene[0].startswith("- [Historien om designen](docs/designen.md): "), linjene[0]
-    assert (
-        "KI-assistenten i Claude-appen tegnet designforslaget etter gruppens bestilling og skissene, "
-        "og gruppen valgte og endret"
-    ) in linjene[0]
+    # Gruppens mal 14.12 kl. 02:00 (`ec26817d`), som går foran tilleggene: lenken står i linja
+    # «Plan og krav», uten setningen om KI-assistenten (åpent punkt i spesifikasjonen 9.35,
+    # «Testene som er endret»).
+    assert linjene[0].startswith("**Plan og krav:** "), linjene[0]
+    assert linjene[0].count(" · [historien om designen](docs/designen.md) · ") == 1, linjene[0]
 
 
 def test_raadet_er_forklart_der_ordet_brukes_om_designen():

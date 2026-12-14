@@ -54,6 +54,15 @@ OMDOEPT: dict[str, str] = {
     "tests/test_din_egen_liste_8_22.py::test_tre_stegkort_i_rekkefoelgen_fra_utdraget": (
         "tests/test_din_egen_liste_8_22.py::test_den_ekte_versjonen_har_ingen_stegkort"
     ),
+    # Story 9.35 (gruppens svar 14.12 kl. 13:50 og 13:55): anbefalingen gjelder den ekte
+    # versjonen, ikke demoen, så de to testene for anbefalingen har fått nye navn. Vedlegget
+    # fra 17.10 nevner de gamle, som historikk.
+    "tests/test_docker.py::TestReadmeDemoenAnbefales::test_kom_i_gang_anbefaler_demoen_for_faglaerer_og_sensor": (
+        "tests/test_docker.py::TestReadmeDemoenAnbefales::test_kom_i_gang_anbefaler_den_ekte_versjonen"
+    ),
+    "tests/test_docker.py::TestReadmeBakPiler::test_pila_til_demoen_sier_at_den_er_anbefalt_for_faglaerer_og_sensor": (
+        "tests/test_docker.py::TestReadmeBakPiler::test_pila_til_demoen_sier_at_den_er_uten_noekkel"
+    ),
 }
 
 # Story 8.26 (gruppens ønske 11.11 kl. 17:48, tillegg 4): testene som ble
