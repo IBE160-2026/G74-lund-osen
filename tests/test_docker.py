@@ -3247,7 +3247,9 @@ def _proevetabellen(proeve: str | None = None) -> str:
 VELG_VEI = "**Velg versjon.**"
 # Story 3.5f: dobbeltklikket er en egen del foerst i «Kom i gang», og pila
 # til uv har et anker, saa «Velg vei etter hva du har» kan lenke rett inn.
-DOBBELTKLIKKET = "Enklest: dobbeltklikk (anbefalt)"
+# Gruppens svar 14.12 kl. 14:35: overskriften het «Enklest: dobbeltklikk (anbefalt)» til da.
+# Ankeret over den står, så lenkene til det virker som før.
+DOBBELTKLIKKET = "Den ekte versjonen (anbefalt)"
 # Story 3.5g: overskriften het «Enklest: dobbeltklikk, uten Docker» til 3.5g.
 # Ankeret staar paa linja over, saa lenkene til det virker som foer.
 DOBBELTKLIKK_ANKER = "enklest-dobbeltklikk-uten-docker"
@@ -3277,7 +3279,8 @@ TIL_FAGLAERER_LENKENE = (
     "docs/designen.md",
 )
 # Lenketeksten i «Til faglærer» og «Velg vei».
-DOBBELTKLIKK_LENKE = "Enklest: dobbeltklikk"
+# Gruppens svar 14.12 kl. 14:35: lenketeksten følger den nye overskriften.
+DOBBELTKLIKK_LENKE = "Den ekte versjonen"
 UV_PIL = '<a name="uten-docker-med-uv"></a>Uten Docker, med uv'
 ZIP_LENKEN = "https://github.com/IBE160-2026/G74-lund-osen/archive/refs/heads/main.zip"
 PILENE = {"Demoen": "demoen", "Den ekte versjonen": "den-ekte-versjonen"}
@@ -5668,8 +5671,8 @@ def _velg_vei() -> list[tuple[str, str, str]]:
 
 
 def _dobbeltklikket() -> str:
-    """Delen «Enklest: dobbeltklikk (anbefalt)» i «Kom i gang», til den
-    første pila. Het «Enklest: dobbeltklikk, uten Docker» til 3.5g."""
+    """Delen «Den ekte versjonen (anbefalt)» i «Kom i gang», til den
+    første pila. Het «Enklest: dobbeltklikk, uten Docker» til 3.5g, og «Enklest: dobbeltklikk (anbefalt)» til 14.12."""
     return _seksjon(DOBBELTKLIKKET)
 
 

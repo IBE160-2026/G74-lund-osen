@@ -56,7 +56,7 @@ def _delen_i_readme() -> str:
     07.11 kl. 23:26): stegene staar i README-en til «Status», og pila i
     docs/installasjon.md."""
     tekst = README.read_text(encoding="utf-8")
-    start = tekst.index("\n### Enklest: dobbeltklikk (anbefalt)\n")
+    start = tekst.index("\n### Den ekte versjonen (anbefalt)\n")
     stegene = tekst[start : tekst.index("\n## ", start)]
     assert "\n<details>\n" not in stegene, "en pil står igjen i «Kom i gang»"
     resten = installasjonen()

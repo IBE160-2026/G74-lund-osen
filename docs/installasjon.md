@@ -2,7 +2,7 @@
 title: "Installasjonen"
 status: aktiv
 created: 2026-11-08
-updated: 2026-12-14T04:40
+updated: 2026-12-14T13:44
 ---
 
 # Installasjonen
@@ -18,7 +18,7 @@ Den ekte versjonen er for å prøve løsningen med kurser fra EODHD. Begge versj
 
 **Velg vei etter hva du har:**
 
-- [Enklest: dobbeltklikk](../README.md#enklest-dobbeltklikk-uten-docker) (anbefalt): last ned, pakk ut og dobbeltklikk. Du skriver ingen kommandoer.
+- [Den ekte versjonen](../README.md#enklest-dobbeltklikk-uten-docker) (anbefalt): last ned, pakk ut og dobbeltklikk. Du skriver ingen kommandoer.
 - [Med Docker Desktop](#med-docker-desktop): har du Docker Desktop, eller vil du kjøre appen i Docker.
 - [Uten Docker, med uv](#uten-docker-med-uv): kommandoene i et terminalvindu.
 
