@@ -14,8 +14,9 @@ og fremdrift i utskriften (OllamaModell.last). Gjoer den ikke det, eller
 blir modellen ikke klar, skrives ingen rader for dagen, og utskriften sier
 hvorfor og at samme kommando kan kjoeres igjen samme kveld, med 0 kall
 til EODHD. Et tidsavbrudd i lastingen gir altsaa ingen rader, mens et
-tidsavbrudd i en tekst etterpaa gir rader om at modellen feilet. Formaalet med FR-604, at en tekst ikke kan lages paa nytt til man
-faar en man liker, holder, fordi ingen tekst ble laget. Svarer den, skrives
+tidsavbrudd i en tekst etterpaa gir rader om at modellen feilet. Formaalet
+med FR-604, at en tekst ikke kan lages paa nytt til man faar en man liker,
+holder, fordi ingen tekst ble laget. Svarer den, skrives
 radene som foer: feiler modellen for én aksje, faar den en rad om det (svar
 2), og modellen kalles ikke for resten den kvelden. De faar en rad om at den
 feilet, uten aa vente paa en tidsfrist til for hver (gjennomgangen av PR F,
