@@ -2,7 +2,7 @@
 title: 'Story 8.47: Installasjonen uten hjelp'
 type: 'feature'
 created: '2026-12-13'
-updated: '2026-12-14T06:50'
+updated: '2026-12-14T06:52'
 status: 'in-progress'
 route: 'dispatch'
 baseline_commit: '9edb24a9'
@@ -456,6 +456,7 @@ spørre om tillatelse. Trykk Ja for å fortsette.» (den siste vises ikke, se
 | ‹hva›, hentingen av Ollama henger | – | «Ollama har ikke kommet videre på 20 minutter.» |
 | ‹hva›, utpakkingen feilet | – | «Ollama kunne ikke pakkes ut (‹grunnen›). Sjekk at det er plass på disken.» |
 | ‹hva›, Ollama starter ikke | «Ollama svarte ikke etter ‹n› sekunder.» | «Ollama har ikke startet etter 20 minutter.» |
+| ‹hva›, `ollama serve` avslutter før den svarer (gjennomgangen 14.12, T3) | «Ollama har ikke startet etter 20 minutter.», etter 20 minutter | «Ollama stoppet med en gang den ble startet.», med en gang |
 | ‹hva›, Gemma henger | – | «Gemma har ikke kommet videre på 20 minutter.» |
 | ‹hva›, Gemma feilet | «Gemma ble ikke hentet (kode ‹n›). Sjekk at maskinen er koblet til nettet.» | «Gemma ble ikke hentet (‹grunnen fra Ollama›). Sjekk at maskinen er koblet til nettet, og at det er plass på disken.» |
 | ‹hva›, for lite plass | – | «Det er ikke nok ledig plass til Ollama og Gemma: de trenger om lag ‹n› GB på ‹disk›, og der er ‹m› GB ledig.» med ett desimal og komma, for eksempel «15,3 GB på C:» |
@@ -738,6 +739,113 @@ triagen (T1–T11) og kilden.
   «L5b. Mac: kunne «Trykk her for å åpne OSE Signal» trykkes på i Terminal:
   ja eller nei.» (SJ7, lav)
 
+**Bygget etter gjennomgangen**, med tester først (commitene står under «Det
+som ble gjort»):
+
+- **T3 (middels):** avslutter `ollama serve` før den svarer (porten er tatt,
+  eller den krasjer), går vinduet videre med en gang i stedet for å vente
+  20 minutter, også i `Ki-Forbered` før boksen med nøkkelen. Svarer en annen
+  Ollama på porten, brukes den. Ny linje i vinduet, ordrett, med halen som
+  de andre KI-linjene: «Ollama stoppet med en gang den ble startet. Appen
+  starter uten KI-tekst. KI-teksten kommer når Gemma er klar, og neste start
+  prøver igjen.»
+- **T4 (middels):** `ollama serve` har `%LOCALAPPDATA%\OSE Signal` som
+  arbeidsmappe, så app-mappa kan slettes eller flyttes mens Ollama kjører.
+  Ingen ny tekst i vinduet.
+- **Lave etter den stående regelen 08.12 kl. 21:43**, uten nye tekster:
+  ECH11a (proxyen får påloggingen fra Windows), ECH11b (Ollama v0.40.22 i
+  stedet for den siste utgivelsen, den som plassgrensen er regnet for),
+  BL11 (`[200~` og `[201~` tas ikke med i nøkkelen på Mac), TH3, TH4, TH5
+  og TH7 (testene) og AKF8 (de utdaterte tekstene i spesifikasjonen er
+  merket).
+
+**Står åpent til gruppen har svart** (regel 25 for middels og høye):
+
+- **T1 (høy):** `ollama serve` fra prøven holder `127.0.0.1:11434` til
+  prøvebrukeren logger av, og da kan Ollama i Docker for kveldsjobben ikke
+  starte, og dagen får ingen KI-tekst (AD-7). Følger av svaret på spørsmål 8.
+  *Forslag:* vinduet starter sin `ollama serve` på en egen port
+  (`OLLAMA_HOST=127.0.0.1:‹annen›`) og skriver den i `OSE_KI_OLLAMA_URL`,
+  eller `kveldshenting.ps1` sier fra i loggen når 11434 er tatt av noe annet
+  enn Docker. I dag: F8.
+- **T2 (høy):** en feil nøkkel gir takken, Ollama og Gemma i flere minutter
+  og en tom app. Hentingen vet at nøkkelen ble avvist, men det står bare i
+  `data\start.log`, og boksen kommer ikke igjen. Tillegget kl. 01:44 sier at
+  takken kommer når nøkkelen er «godtatt»; koden takker når den er lagret.
+  Følger av svarene kl. 01:44 og 01:47. *Forslag:* sjekk nøkkelen med
+  `/api/user` (gratis, regel 15) før takken. Ved 401 eller 403 sier vinduet
+  «EODHD godtok ikke nøkkelen. Lim den inn på nytt.» og spør igjen uten å
+  lagre. Testen først, med en falsk EODHD (TH1). I dag: L7.
+- **T5 (middels):** tregt nett har ingen grense. Kommer det noe innen
+  20 minutter, venter vinduet videre, og appen åpnes først når opptil
+  9,5 GB + 1,8 GB er hentet. Svaret kl. 00:12 nevner «tregt nett». *Forslag:*
+  gruppen velger mellom en samlet grense per del ut fra anslått tid igjen
+  etter de første 2 minuttene, eller Gemma i en skjult prosess etter at appen
+  er åpen. Bør avgjøres før en fletting. I dag: E5b.
+- **T7 (middels):** på Mac er «Appen kjører på http://127.0.0.1:8000.» borte,
+  og bare OSC 8-lenken har adressen. Terminal.app viser den trolig ikke som en
+  lenke (ikke slått opp). Svaret kl. 01:08 sa «Mac endres ikke nå og åpner
+  127.0.0.1:8000 som før». *Forslag:* sett tilbake linja med adressen på Mac,
+  eller bruk OSC 8 bare når `TERM_PROGRAM` ikke er `Apple_Terminal`. Mac
+  prøves ikke i dag (L5b hvis den prøves).
+- **T8 (middels):** det som fylles inn etter prøven: `[målt tid]` (01:44),
+  plassen fra E12 i README-en (00:28) og grensen i `Ki-Plass` og
+  `docs/installasjon.md`. Ingenting hindrer en fletting med plassholderen.
+  *Forslag:* én commit etter prøven og før flettingen, med `TIDEN` i testen
+  endret først og en test som feiler når `[målt tid]` står i et skript.
+- **T9 (middels):** linja for språkmodellen fra 02:05 («Starter
+  språkmodellen Gemma … ferdig») venter på 8.51. *Forslag:* gruppen avgjør om
+  8.47 kan flettes uten den hvis 8.51 ikke er flettet, og det føres her.
+- **T10 (middels):** den røde kjøringen for testcommitene og den grønne for
+  hele settet tas av vinduet når låsen er ledig. Utfallet føres per commit.
+
+**Lave som ikke er bygget**, fordi de endrer tekster i vinduet eller
+dokumentene, eller er større:
+
+- **T4, dokumentet:** `docs/installasjon.md` sier at Ollama fjernes «ved å
+  slette mappa `%LOCALAPPDATA%\OSE Signal`», men mappa kan ikke slettes mens
+  `ollama.exe` i den kjører. *Forslag*, ordrett: «… og fjernes ved å slette
+  mappa `%LOCALAPPDATA%\OSE Signal` etter at du har logget av og på igjen.»
+- **ECH12/AKF4:** ‹grunnen› i KI-linjene er ofte en engelsk tekst fra .NET
+  eller Ollama. *Forslag:* grunnen skrives i `data\start.log`, og linja i
+  vinduet slutter med « Loggfila: ‹sti›», som feillinjene fra 01:47, for
+  eksempel «Ollama ble ikke hentet. Sjekk at maskinen er koblet til nettet,
+  og at det er plass på disken. Appen starter uten KI-tekst. KI-teksten
+  kommer når Gemma er klar, og neste start prøver igjen. Loggfila: ‹sti›»
+- **BL7/AKF6:** innledningen sier «i bakgrunnen», men appen åpnes først når
+  Gemma er hentet. *Forslag*, ordrett: «KI-teksten på aksjesidene skrives av
+  Gemma, en gratis språkmodell som kjører på denne maskinen. Ollama og Gemma
+  installeres nå, uten vinduer, og ingenting sendes ut.»
+- **BL12:** når Ollama svarer og bare Gemma hentes, nevner innledningen og
+  plasslinja Ollama. *Forslag*, ordrett: «KI-teksten på aksjesidene skrives
+  av Gemma, en gratis språkmodell som kjører på denne maskinen. Gemma
+  installeres nå, i bakgrunnen, og ingenting sendes ut.» og «Det er ikke nok
+  ledig plass til Gemma: den trenger om lag ‹n› GB på ‹disk›, og der er ‹m›
+  GB ledig.»
+- **BL6:** loggfila vokser for hver start, og utskriften fra et steg kommer i
+  den først når steget er ferdig. *Forslag:* etter prøven, behold de siste
+  kjøringene i stedet for å starte fila på nytt, fordi feillinjene ber
+  brukeren dobbeltklikke på nytt, og da ville loggen fra feilen forsvinne.
+  Ikke bygget før prøven, fordi `Kjoer-Steg` og `kjoer_steg` endres på begge
+  systemene.
+- **AKF5 (spørsmål):** README-delen av tillegget kl. 01:44 (lenken til
+  dashbordet og bildet av vinduet) ligger i README-storyen. `b4b924a7` på
+  `readme-foer-innleveringen` har lenken til https://eodhd.com/cp/dashboard,
+  ikke bildet. *Forslag:* bildet tas i README-storyen etter prøven.
+- **ECH8** (en halv henting og plassgrensen), **ECH9** (Ollama fra før er for
+  gammel til Gemma 4, *forslag*: «Ollama på maskinen er for gammel til Gemma.
+  Oppdater Ollama.») og **ECH10** (to vinduer under den første hentingen,
+  *forslag*: en låsefil og «Ollama hentes alt i et annet vindu»): etter
+  fletting eller i en egen story.
+- **TH5, andre del:** modellene på en annen disk enn Ki-mappa
+  (`OLLAMA_MODELS=D:\…`) er ikke prøvd.
+- Bare merknader, ingen endring: BL9 (utskriften fra uv, spørsmål 14), BL10
+  (høyreklikk på Mac åpner en meny), BL13 (slått opp: «Vinduet må være åpent mens
+  appen kjører.» skrives av `start.ps1` 270 og `start.sh` 199, ikke av
+  `demo.py`, så vinduet viser den fortsatt) og ECH13 (det som er lagret for `127.0.0.1:8000`, gjelder ikke for
+  `ose-signal.localhost:8000`). BL8 er lukket: `fetch_prices.py` vasker
+  `api_token` ut av feilene.
+
 ## Sjekklista for gruppens prøve mandag 14.12
 
 Sjekklista står her og ikke i `docs/innlevering.md`, fordi prøven tas med
@@ -1003,6 +1111,40 @@ språkmodellen venter på 8.51):
   `Ki-Forbered`, `Ki-HenterGemma` og `Ki-Installer`), `start.ps1`, og
   `docs/installasjon.md` og `docs/hjelp.md` (regel 19), før: «og med Cmd+V
   på Mac», etter: «og med et høyreklikk eller Cmd+V på Mac».
+
+Etter gjennomgangen 14.12 (head `2f8f7735`, «Gjennomgangen 14.12» under
+«Til gruppen»):
+
+- `c8421dce` **Testene for T3, som feiler først.** En `ollama serve` som
+  avslutter med en gang, gir linja innen 20 sekunder med en grense på
+  45 sekunder, i `Ki-Forbered` og i `Ki-Installer`. Den falske
+  `ollama serve` kan vente (`OSE_TEST_SERVE_VENT`), så testen for grensen
+  prøver en Ollama som kjører uten å svare. **Trenger en rød kjøring.**
+- `824293c0` **Rettingen for T3.** `Ki-StartUtenVindu` gir prosessen
+  tilbake, og `Ki-StartOllama` gir linja om hva som mangler, eller `$null`.
+- `9dbb8b4e` **Testene for T4, som feiler først.** Arbeidsmappa til
+  `ollama serve`, for en Ollama fra før og fra zip-fila. **Trenger en rød
+  kjøring.**
+- `67a1a169` **Rettingen for T4.** `WorkingDirectory` er Ki-mappa, som lages
+  når den mangler.
+- `c440a636`: sjekklista (F8, L7, F2a og F2b, E11, rekkefølgen E2–E3b, L2b,
+  E5b og L5b).
+- `859f43c7` og `5b8e1597`: ECH11a, testen (**trenger en rød kjøring**) og
+  rettingen.
+- `b35d0a53` og `6521c0be`: ECH11b, testen (**trenger en rød kjøring**) og
+  rettingen.
+- `666941c1` og `ec20eef4`: BL11, testen i bash (**trenger en rød
+  kjøring**) og rettingen. `les_noekkel` er prøvd alene i Git Bash med en
+  falsk nøkkel.
+- `f1530c08` (TH3), `36bc82e7` (TH4, omdirigeringen), `997aae34` (TH5) og
+  `5ad575b9` (TH7): bare tester av det som virker, så de ventes grønne også
+  på forelderen.
+- `9715af57` og `55aabc60`: TH4, valget av arm64 eller amd64 i `Ki-ZipUrl`,
+  testen (**trenger en rød kjøring**) og rettingen.
+- `c04dc1d6`: AKF8, de utdaterte tekstene i spesifikasjonen er merket.
+
+Pytest er ikke kjørt (vinduet har låsen). `ki-modell.ps1` er lest av
+PowerShells parser uten feil, og `start.sh` med `bash -n`.
 
 Kallet til kommandoen fra 8.51 («Starter språkmodellen Gemma …») er ikke
 bygget; det venter på at 8.51 er flettet og grenen rebaset.
