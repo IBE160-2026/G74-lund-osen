@@ -494,6 +494,11 @@ def lag_ki_tekster(
             # modellen der, og merket staar, saa siden sier at teksten kommer
             # ved neste henting, ikke at maskinen mangler en modell.
             merk_klar(merke, False, dato, skriv)
+        if grunn and not foerste_henting and skrivbar() != dato:
+            # L9 i gjennomgangen av 8.51: gikk tiden ut i lastingen etter
+            # midnatt, kan dagen ikke faa rader lenger, saa linja lover ikke
+            # «foer midnatt».
+            raise IkkeInnevaerendeBoersdag(dato.isoformat())
         if grunn and foerste_henting:
             # Gjennomgangen av 2.3c, ECH1: etter foerste henting er dagen
             # ikke inneveerende boersdag, saa teksten kan ikke lages senere.
@@ -514,7 +519,8 @@ def lag_ki_tekster(
                 + (
                     # Story 8.51: steget kjoeres igjen av hentingen ved neste start.
                     f"{_hva_naa(grunn)}. Steget prøves igjen neste gang hentingen kjøres før midnatt, "
-                    "også når appen startes på nytt"
+                    # L6: bare den ekte versjonen henter ved start.
+                    "også når den ekte versjonen startes på nytt"
                     if grunn.startswith(LASTINGEN)
                     else f"{_hva_naa(grunn)}, og kjør samme kommando igjen før midnatt"
                 )
