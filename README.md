@@ -93,6 +93,8 @@ Lukk installasjonsvinduet for å stoppe appen. Neste gang dobbeltklikker du på:
 | Den ekte versjonen | snarveien «OSE Signal» | «Start den ekte versjonen» |
 | Demoen | snarveien «OSE Signal (demo)» | «Start demoen» |
 
+Demoen og den ekte versjonen kan ikke kjøre samtidig. Lukk den ene før du åpner den andre.
+
 ### Installasjon av demoen, uten nøkkel
 
 Demoen trenger ingen konto, ingen nøkkel og ingen Gemma. Den viser oppdiktede selskaper og kurser, og er veien videre hvis noe ikke virker med den ekte versjonen.
@@ -109,6 +111,8 @@ Demoen trenger ingen konto, ingen nøkkel og ingen Gemma. Den viser oppdiktede s
 Første gang kommer den samme sikkerhetsadvarselen som for den ekte versjonen: Windows: klikk «Mer informasjon» og så «Kjør likevel». Mac: høyreklikk fila og velg Åpne; fra macOS 15 klikker du «Åpne likevel» under Systeminnstillinger > Personvern og sikkerhet.
 
 **4.** OSE Signal åpnes i nettleseren, og omvisningen starter. Lukk vinduet for å stoppe demoen.
+
+Demoen og den ekte versjonen kan ikke kjøre samtidig. Lukk den ene før du åpner den andre.
 
 ### Forskjellen på den ekte versjonen og demoen
 

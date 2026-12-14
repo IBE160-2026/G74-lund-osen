@@ -1635,6 +1635,14 @@ class TestTilFaglaererEtterSvaret:
             "**4.** OSE Signal åpnes i nettleseren, og omvisningen starter. Lukk vinduet for å stoppe demoen."
             in linjene
         )
+        # Gruppens svar 14.12 kl. 23:48 (bare det siste svaret gjelder): setningen rett under
+        # tabellen i steg 6 og rett etter steg 4 for demoen, ordrett, og ingen andre steder.
+        samtidig = "Demoen og den ekte versjonen kan ikke kjøre samtidig. Lukk den ene før du åpner den andre."
+        plassene = [i for i, linje in enumerate(linjene) if linje == samtidig]
+        assert len(plassene) == 2, plassene
+        assert linjene[plassene[0] - 1] == "| Demoen | snarveien «OSE Signal (demo)» | «Start demoen» |"
+        assert linjene[plassene[1] - 1].startswith("**4.** OSE Signal åpnes i nettleseren")
+        assert "Starter du den ene, stopper vinduet den andre." not in "\n".join(linjene)
         hjelpen = (ROT / "docs" / "hjelp.md").read_text(encoding="utf-8")
         assert "### Hva er «Omvisning»?" in hjelpen
 
