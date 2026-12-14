@@ -75,19 +75,24 @@ def _foer(
     i_fanen: bool = False,
     delen: str | None = None,
     bare_foerste_lasting: bool = False,
+    gammel: str | None = None,
 ) -> str:
     """Før skriptet: adressen siden har i appen, omvisningen på indeksen i
     eller ikke i gang, gangene den har åpnet seg selv, om den alt har vært i
     gang i fanen, og at testen fanger hvor den går. Med bare_foerste_lasting
     settes lagringen bare første gang siden lastes i fanen, så en ny lasting
-    ser det omvisningen skrev (gjennomgangen av 8.48, M3)."""
+    ser det omvisningen skrev (gjennomgangen av 8.48, M3). Gruppens svar
+    14.12 kl. 10:50 (spørsmål 10): nøklene er 8.44s for demoen, og gammel er
+    verdien i den gamle nøkkelen ose-omvisning-vist, som ikke leses."""
     tilstand = (
         f"sessionStorage.setItem('ose-omvisning', JSON.stringify({{i: {i}, retning: 1, adresse: {json.dumps(adresse)}}}));"
         if i is not None
         else "sessionStorage.removeItem('ose-omvisning');"
     )
-    vist_ = f"localStorage.setItem('ose-omvisning-vist', {json.dumps(vist)});" if vist else ""
-    fanen = "sessionStorage.setItem('ose-omvisning-i-fanen', '1');" if i_fanen else ""
+    vist_ = f"localStorage.setItem('ose-omvisning-demo', {json.dumps(vist)});" if vist else ""
+    if gammel:
+        vist_ += f"localStorage.setItem('ose-omvisning-vist', {json.dumps(gammel)});"
+    fanen = "sessionStorage.setItem('ose-omvisning-i-fanen-demo', '1');" if i_fanen else ""
     if delen:
         fanen += f"sessionStorage.setItem('ose-omvisning-delen', {json.dumps(delen)});"
     foerst, slutt = "", ""
@@ -98,8 +103,8 @@ def _foer(
         "<script>"
         f"window.omvisningAdressen = {json.dumps(adresse)};"
         "window.gikk = []; window.omvisningGaa = (a) => window.gikk.push(a);"
-        f"try {{ {foerst}localStorage.removeItem('ose-omvisning-vist');"
-        "sessionStorage.removeItem('ose-omvisning-i-fanen'); sessionStorage.removeItem('ose-omvisning-delen');"
+        f"try {{ {foerst}localStorage.removeItem('ose-omvisning-demo'); localStorage.removeItem('ose-omvisning-vist');"
+        "sessionStorage.removeItem('ose-omvisning-i-fanen-demo'); sessionStorage.removeItem('ose-omvisning-delen');"
         f"{vist_}{tilstand}{fanen}"
         "sessionStorage.setItem('ose-omvisning-hopp', '[]');"
         "sessionStorage.removeItem('ose-omvisning-mangler');"
@@ -380,7 +385,7 @@ def test_valgsteget(klient, tmp_path, knappen, ventet):  # noqa: F811
       const boks = document.querySelector(".omvisning");
       ferdig({{foer, boks: Boolean(boks), tittel: boks ? boks.querySelector("h2").textContent : null,
               teller: boks ? boks.querySelector(".omvisning-teller").textContent : null,
-              vist: localStorage.getItem("ose-omvisning-vist")}});
+              vist: localStorage.getItem("ose-omvisning-demo")}});
     """
     r = _kjoer(html, tmp_path, BREDDE, HOEYDE, skriptet, _foer("/", i=i))
     assert r["foer"] == {"tittel": "Omvisning del 1 er ferdig", "teller": ""}, r
@@ -448,29 +453,33 @@ def test_valget_fra_en_annen_side_gaar_til_oversikten(klient, tmp_path):  # noqa
 
 
 @pytest.mark.parametrize(
-    ("vist", "i_fanen", "ventet"),
+    ("vist", "i_fanen", "ventet", "gammel"),
     [
-        (None, False, (True, "1")),
-        ("1", False, (True, "2")),
-        ("2", False, (True, "3")),
-        ("3", False, (False, "3")),
-        ("del1", False, (False, "del1")),
-        ("ja", False, (False, "ja")),
-        (None, True, (False, None)),
+        (None, False, (True, "1"), None),
+        ("1", False, (True, "2"), None),
+        ("2", False, (True, "3"), None),
+        ("3", False, (False, "3"), None),
+        ("del1", False, (False, "del1"), None),
+        ("ja", False, (False, "ja"), None),
+        (None, True, (False, None), None),
+        # Gruppens svar 14.12 kl. 10:50 (spørsmål 10): «ja» i den gamle nøkkelen
+        # leses ikke, så en som har sett omvisningen før, får del 1 opptil tre ganger.
+        (None, False, (True, "1"), "ja"),
     ],
 )
-def test_aapner_seg_selv_de_tre_foerste_gangene(klient, tmp_path, vist, i_fanen, ventet):  # noqa: F811
+def test_aapner_seg_selv_de_tre_foerste_gangene(klient, tmp_path, vist, i_fanen, ventet, gammel):  # noqa: F811
     """AK10: ville feilet hvis omvisningen åpnet seg selv en fjerde gang,
-    etter at del 1 var gått gjennom, med «ja» fra før, to ganger i samme
-    fane, eller på noe annet enn del 1."""
+    etter at del 1 var gått gjennom, to ganger i samme fane, eller på noe
+    annet enn del 1. Gruppens svar 14.12 kl. 10:50 (spørsmål 10): ville
+    feilet hvis «ja» i den gamle nøkkelen ose-omvisning-vist stoppet den."""
     html = klient.get("/").data.decode("utf-8")
     skriptet = """
       await vent(80);
       const boks = document.querySelector(".omvisning");
       ferdig({boks: Boolean(boks), teller: boks ? boks.querySelector(".omvisning-teller").textContent : null,
-              vist: localStorage.getItem("ose-omvisning-vist")});
+              vist: localStorage.getItem("ose-omvisning-demo")});
     """
-    r = _kjoer(html, tmp_path, BREDDE, HOEYDE, skriptet, _foer("/", vist=vist, i_fanen=i_fanen))
+    r = _kjoer(html, tmp_path, BREDDE, HOEYDE, skriptet, _foer("/", vist=vist, i_fanen=i_fanen, gammel=gammel))
     assert (r["boks"], r["vist"]) == ventet, r
     if r["boks"]:
         assert r["teller"] == "Del 1: 1 av 13", r
@@ -497,7 +506,7 @@ def test_lukk_i_del_1_stopper_bare_denne_gangen(klient, tmp_path, handling, vist
       {gjoer}
       await vent(80);
       ferdig({{foer, boks: Boolean(document.querySelector(".omvisning")),
-              vist: localStorage.getItem("ose-omvisning-vist")}});
+              vist: localStorage.getItem("ose-omvisning-demo")}});
     """
     r = _kjoer(html, tmp_path, BREDDE, HOEYDE, skriptet, _foer("/", vist=vist))
     assert r == {"foer": True, "boks": False, "vist": etter}, r
@@ -516,7 +525,7 @@ def test_hele_omvisningen_stopper_ikke_selvaapningen(klient, tmp_path):  # noqa:
       await vent(80);
       const boks = document.querySelector(".omvisning");
       ferdig({tittel: boks.querySelector("h2").textContent, teller: boks.querySelector(".omvisning-teller").textContent,
-              vist: localStorage.getItem("ose-omvisning-vist")});
+              vist: localStorage.getItem("ose-omvisning-demo")});
     """
     r = _kjoer(html, tmp_path, BREDDE, HOEYDE, skriptet, _foer("/", i=i, vist="1", i_fanen=True, delen="hele"))
     assert r == {"tittel": "Det viktigste først", "teller": "Del 2: 1 av 17", "vist": "1"}, r
@@ -541,15 +550,15 @@ def test_aapner_seg_selv_hoeyst_en_gang_i_fanen(klient, tmp_path, igjen):  # noq
         const boks = document.querySelector(".omvisning");
         sessionStorage.setItem("proeve-foerste", JSON.stringify({{
           boks: Boolean(boks), teller: boks ? boks.querySelector(".omvisning-teller").textContent : null,
-          vist: localStorage.getItem("ose-omvisning-vist")}}));
+          vist: localStorage.getItem("ose-omvisning-demo")}}));
         if (boks) boks.querySelector(".omvisning-lukk").click();
         await vent(80);
         {igjen_js}
       }}
       ferdig({{foerste: JSON.parse(sessionStorage.getItem("proeve-foerste")),
               boks: Boolean(document.querySelector(".omvisning")),
-              vist: localStorage.getItem("ose-omvisning-vist"),
-              fanen: sessionStorage.getItem("ose-omvisning-i-fanen")}});
+              vist: localStorage.getItem("ose-omvisning-demo"),
+              fanen: sessionStorage.getItem("ose-omvisning-i-fanen-demo")}});
     """
     r = _kjoer(html, tmp_path, BREDDE, HOEYDE, skriptet, _foer("/", vist=None, bare_foerste_lasting=True))
     assert r == {

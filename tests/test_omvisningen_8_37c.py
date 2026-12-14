@@ -1052,7 +1052,8 @@ class TestGjennomgangenAvPR1:
             else True
         )
         skriptet = SKRIPTET.read_text(encoding="utf-8")
-        assert "ose-omvisning-vist" in skriptet and "fetch(" not in skriptet
+        # Story 8.44 (AK44): én nøkkel for demoen og én for den ekte versjonen.
+        assert "ose-omvisning-demo" in skriptet and "ose-omvisning-ekte" in skriptet and "fetch(" not in skriptet
 
     def test_tittelen_i_steg_14(self):
         """TH18: «Hvorfor [navn] fikk [x av 3]»."""

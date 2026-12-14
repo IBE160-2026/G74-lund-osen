@@ -383,3 +383,34 @@ class TestAvsluttTilHoeyre:
         knappen til venstre i boksen."""
         stil = (ROT / "src" / "static" / "stil.css").read_text(encoding="utf-8")
         assert not re.search(r"\.omvisning-lukk\s*\{[^}]*margin-right:\s*auto", stil)
+
+
+class TestNoeklenePerVersjon:
+    """Spørsmål 10 (M4), gruppens svar 14.12 kl. 10:50: «ja» fra før følger
+    regelen fra 8.44. Gangene står i én nøkkel for demoen og én for den ekte
+    versjonen, med 8.44s navn, og den gamle nøkkelen ose-omvisning-vist leses
+    ikke. Ville feilet med den gamle nøkkelen, eller én nøkkel for begge."""
+
+    def test_skriptet_leser_ikke_den_gamle_noekkelen(self):
+        assert "ose-omvisning-vist" not in SKRIPTET.read_text(encoding="utf-8")
+
+    @pytest.mark.skipif(NODE is None, reason="Node finnes ikke")
+    def test_en_noekkel_for_hver_versjon(self):
+        kode = (
+            f"const o = require({json.dumps(str(SKRIPTET))}); console.log(JSON.stringify("
+            "[o.vistNoekkel('demo'), o.vistNoekkel('ekte'), o.iFanenNoekkel('demo'), o.iFanenNoekkel('ekte')]));"
+        )
+        svar = subprocess.run([NODE, "-e", kode], capture_output=True, text=True, timeout=60)
+        assert svar.returncode == 0, svar.stderr
+        assert json.loads(svar.stdout) == [
+            "ose-omvisning-demo",
+            "ose-omvisning-ekte",
+            "ose-omvisning-i-fanen-demo",
+            "ose-omvisning-i-fanen-ekte",
+        ]
+
+    def test_demoen_sier_demo(self, klient):  # noqa: F811
+        assert 'data-versjon="demo"' in klient.get("/").data.decode("utf-8")
+
+    def test_den_ekte_sier_ekte(self, ekte):  # noqa: F811
+        assert 'data-versjon="ekte"' in ekte.get("/").data.decode("utf-8")

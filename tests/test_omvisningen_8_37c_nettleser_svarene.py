@@ -66,12 +66,18 @@ def _foer(
         if steget is not None
         else "sessionStorage.removeItem('ose-omvisning');"
     )
-    vist_ = f"localStorage.setItem('ose-omvisning-vist', {json.dumps(vist)});" if vist else ""
+    # Story 8.44 (AK44): én nøkkel for hver versjon; vist settes på begge.
+    vist_ = (
+        f"localStorage.setItem('ose-omvisning-demo', {json.dumps(vist)});"
+        f"localStorage.setItem('ose-omvisning-ekte', {json.dumps(vist)});"
+        if vist
+        else ""
+    )
     return (
         "<script>"
         f"window.omvisningAdressen = {json.dumps(adresse)};"
         "window.gikk = []; window.omvisningGaa = (a) => window.gikk.push(a);"
-        "try { localStorage.removeItem('ose-omvisning-vist');"
+        "try { localStorage.removeItem('ose-omvisning-demo'); localStorage.removeItem('ose-omvisning-ekte');"
         f"{vist_}{tilstand}"
         f"sessionStorage.setItem('ose-omvisning-hopp', {json.dumps(json.dumps(hopp or []))});"
         "sessionStorage.removeItem('ose-omvisning-mangler');"
@@ -104,7 +110,7 @@ def test_g1_tom_oversikt_aapner_seg_ikke_selv(monkeypatch, tmp_path):
     html = _klient(monkeypatch).get("/").data.decode("utf-8")
     skriptet = """
       await vent(80);
-      ferdig({boks: Boolean(document.querySelector(".omvisning")), vist: localStorage.getItem("ose-omvisning-vist"),
+      ferdig({boks: Boolean(document.querySelector(".omvisning")), vist: localStorage.getItem("ose-omvisning-ekte"),
               knapp: Boolean(document.querySelector(".omvisning-start:not([hidden])"))});
     """
     r = _kjoer(html, tmp_path, BREDDE, HOEYDE, skriptet, _foer("/", vist=None))
@@ -124,7 +130,7 @@ def test_th4_aapner_seg_selv_foerste_gang_og_husker_det(klient, tmp_path, adress
       await vent(80);
       const boks = document.querySelector(".omvisning");
       ferdig({boks: Boolean(boks), tittel: boks ? boks.querySelector("h2").textContent : null,
-              vist: localStorage.getItem("ose-omvisning-vist")});
+              vist: localStorage.getItem("ose-omvisning-demo")});
     """
     r = _kjoer(html, tmp_path, BREDDE, HOEYDE, skriptet, _foer(adresse, vist=vist))
     assert (r["boks"], r["vist"]) == forventet, r

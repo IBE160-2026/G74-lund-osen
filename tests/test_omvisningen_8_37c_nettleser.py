@@ -187,7 +187,8 @@ def _foer(adresse: str, i: int, aksjen: str) -> str:
     return (
         "<script>"
         f"window.omvisningAdressen = {json.dumps(adresse)};"
-        "try { localStorage.setItem('ose-omvisning-vist', 'ja');"
+        # Story 8.44 (AK44): én nøkkel for hver versjon.
+        "try { localStorage.setItem('ose-omvisning-demo', 'lukket'); localStorage.setItem('ose-omvisning-ekte', 'lukket');"
         f"sessionStorage.setItem('ose-omvisning', JSON.stringify({{i: {i}, retning: 1, adresse: {json.dumps(adresse)}}}));"
         "sessionStorage.setItem('ose-omvisning-hopp', '[]');"
         f"sessionStorage.setItem('ose-omvisning-aksje', {json.dumps(aksjen)});"
