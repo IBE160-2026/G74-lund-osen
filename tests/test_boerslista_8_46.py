@@ -365,6 +365,18 @@ class TestHentingen:
         assert fil.read_bytes() == b"[]" and liste.kall == []
         assert "0 kall brukt" in ut.split("Lista over Oslo Børs", 1)[1]
 
+    def test_dagens_fil_uten_aksjer_gir_en_melding(self, hent):
+        """Gjennomgangen av 8.46, T8 (BL4): ville feilet hvis utskriften først
+        sa at lista hentes på nytt, og rett etter at den ikke hentes, fordi
+        dagens fil finnes og ikke skrives over."""
+        hent.mapper[0].mkdir(parents=True)
+        (hent.mapper[0] / "symbolliste-OL-2026-09-22.json").write_bytes(b"[]")
+        liste = FalskListe()
+        _, _, ut = hent(liste)
+        assert liste.kall == []
+        assert "hentes på nytt" not in ut
+        assert ut.count("Lista over Oslo Børs") == 1 and "skrives ikke over (AD-6)" in ut
+
     def test_en_lagret_liste_uten_aksjer_hentes_paa_nytt(self, hent):
         """Ville feilet hvis en lagret liste uten aksjer låste lista, så den
         aldri ble hentet."""
