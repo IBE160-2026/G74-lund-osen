@@ -126,9 +126,7 @@ Første gang kommer den samme sikkerhetsadvarselen som for den ekte versjonen: W
 | Investorsiden | Selskapets egen side, i en ny fane, når appen har adressen | En oppdiktet side i appen, i samme fane |
 | «Åpne eodhd.com» | Registreringen hos EODHD, i en ny fane | En side i appen med en tegning laget av KI |
 
-Bilder fra den ekte versjonen uten markedsdata: [Den ekte versjonen](docs/appen/bilder.md#den-ekte-versjonen).
-
-**Flere bilder:** [bildene av appen](docs/appen/bilder.md), også på smal skjerm.
+**Bilder av appen:** [demoen](docs/appen/bilder.md), med oppdiktede selskaper og også på smal skjerm, og [den ekte versjonen](docs/appen/bilder.md#den-ekte-versjonen), uten tall fra markedet.
 
 ### KI-teksten
 

@@ -520,14 +520,12 @@ TOPPBILDET = "docs/appen/aksjesiden-topp-brfe-demo.png"
 # Story 9.35 (instruksjonen kl. 01:21 og samlet1 01:23): linja med lenken til bildesiden, i
 # «Kom i gang». Lenken til historikken står når grenen med bildehistorikken er flettet; plassholderen
 # [[bildehistorikken: …]] godtas ikke.
-FLERE_BILDER = (
-    "**Flere bilder:** [bildene av appen](docs/appen/bilder.md), også på smal skjerm.",
-    "**Flere bilder:** [bildene av appen](docs/appen/bilder.md), også på smal skjerm, og [hvordan appen har "
-    "endret seg](docs/appen/historikk.md), med omvisningen før og nå.",
-)
-# Story 9.35 (samlet 1 av 3, `58843c32`): lenken til bildene av den ekte versjonen.
-DEN_EKTE_BILDELINJEN = (
-    "Bilder fra den ekte versjonen uten markedsdata: [Den ekte versjonen](docs/appen/bilder.md#den-ekte-versjonen)."
+# Gruppens svar 14.12 kl. 23:44: «Flere bilder» og linja om den ekte versjonen (samlet 1 av 3,
+# `58843c32`) er byttet med én linje, ordrett, med lenken til bildesiden og til delen «Den ekte
+# versjonen» der.
+BILDER_AV_APPEN = (
+    "**Bilder av appen:** [demoen](docs/appen/bilder.md), med oppdiktede selskaper og også på smal skjerm, "
+    "og [den ekte versjonen](docs/appen/bilder.md#den-ekte-versjonen), uten tall fra markedet."
 )
 KVALITETSSIKRINGEN = ROT / "docs" / "kvalitetssikring.md"
 
@@ -3028,7 +3026,7 @@ class TestSkjermbildet:
         assert SKJERMBILDET in _knappen_med_bildene()
         assert SKJERMBILDET not in tekst.split("\n## Mappestruktur\n", 1)[0]
         assert "Til faglærer:" not in tekst
-        assert tekst.index("**Innhold:**") < tekst.index(f"\n{KOM_I_GANG}\n") < tekst.index("**Flere bilder:** ")
+        assert tekst.index("**Innhold:**") < tekst.index(f"\n{KOM_I_GANG}\n") < tekst.index(BILDER_AV_APPEN)
 
 
 class TestAksjesidebildet:
@@ -3137,9 +3135,10 @@ class TestBildeneAvAppen:
         ), under
         assert etter.startswith("**Innhold:** "), etter[:80]
         assert "<summary>Bilder av appen (demoen)</summary>" not in tekst
-        flere = [l for l in tekst.splitlines() if l.startswith("**Flere bilder:** ")]
-        assert len(flere) == 1 and flere[0] in FLERE_BILDER, flere
-        assert tekst.index("**Innhold:**") < tekst.index(flere[0])
+        assert not [l for l in tekst.splitlines() if l.startswith("**Flere bilder:** ")]
+        foer_mappene = tekst.split("\n## Mappestruktur\n", 1)[0]
+        assert [l for l in foer_mappene.splitlines() if "](docs/appen/bilder.md" in l] == [BILDER_AV_APPEN]
+        assert tekst.index("**Innhold:**") < tekst.index(BILDER_AV_APPEN)
         # Siden med bildene har «Tilbake til README» øverst og nederst.
         siden = BILDESIDEN.read_text(encoding="utf-8")
         assert (
@@ -3196,10 +3195,8 @@ class TestBildeneAvAppen:
         tekst = README.read_text(encoding="utf-8")
         tekst = tekst.replace(f"]({TOPPBILDET})", "", 1)
         assert MOBILLINJEN not in tekst
-        flere = [l for l in tekst.splitlines() if l.startswith("**Flere bilder:** ")]
-        assert len(flere) == 1 and flere[0] in FLERE_BILDER, flere
-        assert tekst.count(DEN_EKTE_BILDELINJEN) == 1
-        uten_knappen = tekst.replace(flere[0], "").replace(DEN_EKTE_BILDELINJEN, "")
+        assert tekst.count(BILDER_AV_APPEN) == 1
+        uten_knappen = tekst.replace(BILDER_AV_APPEN, "")
         assert "docs/appen/" in uten_knappen.split("\n## Mappestruktur\n", 1)[1]
         assert "](docs/appen/" not in uten_knappen.split("\n## Mappestruktur\n", 1)[0]
         # Story 3.5i: heller ikke i docs/installasjon.md.

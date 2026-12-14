@@ -248,8 +248,13 @@ def test_mobil_staar_bare_i_linja_om_bildene_fra_smal_skjerm():
     readme = _readme()
     assert MOBIL not in readme and "mobil kanskje kommer senere" not in readme
     assert not [linje for linje in readme.splitlines() if linje.startswith("Bildene fra smal skjerm")]
-    flere = [linje for linje in readme.splitlines() if linje.startswith("**Flere bilder:** ")]
-    assert len(flere) == 1 and "[bildene av appen](docs/appen/bilder.md), også på smal skjerm" in flere[0], flere
+    # Gruppens svar 14.12 kl. 23:44: «Flere bilder» er byttet med «Bilder av appen», som sier
+    # «også på smal skjerm» om demoen.
+    flere = [linje for linje in readme.splitlines() if linje.startswith("**Bilder av appen:** ")]
+    assert (
+        len(flere) == 1
+        and "[demoen](docs/appen/bilder.md), med oppdiktede selskaper og også på smal skjerm" in flere[0]
+    ), flere
     bildesiden = (ROT / "docs" / "appen" / "bilder.md").read_text(encoding="utf-8")
     delen = bildesiden.split("\n## Smal skjerm, 390 px\n", 1)[1]
     for fil in (
