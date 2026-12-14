@@ -2,7 +2,7 @@
 title: 'Story 8.46: Lista over Oslo Børs hentes, og søket på «Følg en aksje» viser treff fra starten først'
 type: 'feature'
 created: '2026-12-13'
-updated: 2026-12-13T22:45
+updated: 2026-12-14T05:47
 status: 'in-review'
 route: 'dispatch'
 baseline_commit: '88ca1c67'
@@ -206,6 +206,39 @@ retting som endret en fil de dekker, med skriptet fra 8.45.
 | `864be20d` | `docs/brukertest.md`, «README-prøven 13.12» |
 | `4097fc4a` | `epics.md` og `sprint-status.yaml` |
 
+Rettingene etter gjennomgangen 14.12 (se «Gjennomgangen 14.12»):
+
+| Commit | Hva |
+|---|---|
+| `aa4253e5` | Test T1: en mappe som ikke kan skrives, og to hentinger samtidig |
+| `03f4995e` | Retting T1: mappa og fila før `/api/user` og kallet |
+| `da0feef4` | T2: `sidene.fyll()` lagrer også lista under `data/boerslista/` i `tmp_path` |
+| `e4aa68d5` | T3: Alba Hav ASA i testene av søket uten skript og i `hjelp.js` |
+| `4b2c7d06` | Test T4: Ctrl+C |
+| `1928c4b7` | Retting T4 |
+| `e4dc5075` | Test T6: målingen uten fil når tabellen har rader |
+| `0fe229ae` | Retting T6 |
+| `5ee4e0aa` | Test T8: én melding når dagens fil er uten aksjer |
+| `6fb4775a` | Retting T8 |
+| `3f992951` | Test T7: en nyere fil uten aksjer |
+| `10d2e0c9` | Retting T7, med `test_boerslista` i `test_de_smaa_tekstene_8_38.py` |
+| `8c1119e8` | Test T9: antallet i linja om hentingen |
+| `d074e75c` | Retting T9 |
+| `f1555257` | Test T10: datoen bare i den ekte versjonen |
+| `56a0c422` | Retting T10, med avtrykkene i `tests/test_docker.py` |
+| `63c47fd4` | Test T11: ingen «(story 8.46)» i utskriften |
+| `84d03e0a` | Retting T11 |
+| `30797fec` | Test T12: en base en versjon bak |
+| `9938d22b` | Retting T12 |
+| `16b76a11` | `AVTRYKK_I_PILENE["Den ekte versjonen"]` etter `7a725a35` |
+| `8e970526` | `AVTRYKK_I_KOM_I_GANG["Slik virker dobbeltklikket"]` etter `7a725a35` |
+| `d55c7948` | T13: `docs/installasjon.md`, og avtrykket av pila |
+| `fdd24bff` | T14 (TH3): ALBA i testen av `filtrer` |
+| `0f2a962c` | T14 (TH4): den nyeste etter navnet lages først |
+| `f532ac95` | T14 (TH5): GMT, 401 og 403, `UlesbarKvote`, en base uten tabellen |
+| `7e12e8fe` | T14 (TH6): grunnen i testene uten en lagret liste |
+| `8650090c` | T14 (TH7): `test_boerslista_bare_i_den_ekte` med en lagret liste |
+
 ## Avvik
 
 - **Ingen pytest.** Verken den røde eller den grønne kjøringen er tatt, og
@@ -237,6 +270,73 @@ Ikke tatt. Pytest er ikke tillatt i natt (låsen for brukertest 3). Når pytest
 er tillatt: hver testcommit kjøres mot commiten før rettingen, og utfallet
 føres her.
 
+Etter gjennomgangen 14.12, også uten pytest (låsen for 8.51). Testcommitene
+som skal feile på koden de ble skrevet mot, og bare der: `aa4253e5` (T1),
+`4b2c7d06` (T4), `e4dc5075` (T6), `5ee4e0aa` (T8), `3f992951` (T7),
+`8c1119e8` (T9), `f1555257` (T10), `63c47fd4` (T11) og `30797fec` (T12),
+hver kjørt på seg selv, der koden ennå ikke er rettet. T2 og T3 retter
+testene for koden som alt er bygget. `test_folg_naar_lista_har_aksjer`
+(`da0feef4`) er en vakt: grønn med koden på `da0feef4`, og også med `src/`
+fra `7a725a35`, før retting C, der teksten ikke fantes; de røde for C er de
+andre i `TestSidene` (tabellen i `TH.md`). `test_siden_uten_skript` og
+`test_skriptet_gir_samme_rekkefoelge` (`e4aa68d5`) skal være grønne med koden
+på `e4aa68d5` og røde med `src/` fra `3a9c90ea`, før retting D. T14 og de to
+avtrykkene (`16b76a11`, `8e970526`) trenger bare den grønne kjøringen. Kjøringene tas i worktreen, aldri i
+hovedmappa, der `data/proever/symbolliste-OL-2026-10-22.json` finnes.
+
+## Gjennomgangen 14.12
+
+Gjennomgangen (BL, ECH, TH og AKF etter hverandre, `TRIAGE.md`) ga T1 og T2
+på høy, T3 på middels og T4–T16 på lav. Rettet 14.12 kl. 05:34–05:46 (`git
+log`) i worktreen, uten pytest, uten kall, uten basen og `data/`, med
+`uv run ruff check --fix` og `uv run ruff format` før hver commit i `src/`
+og `tests/`.
+
+- **T1 (høy), kodedelen:** `hent_boerslista_om_den_mangler` lager mappa og
+  åpner fila med `x` før `/api/user` og kallet. En mappe som ikke kan
+  skrives, gir 0 kall og én linje, og to hentinger samtidig gir ett kall: den
+  andre får `FileExistsError` før kallet. Blir ingenting lagret, slettes fila,
+  og mappa hvis hentingen laget den. Kvoten og kallet er skilt ut i
+  `_hent_lista_med_kvoten`, med de samme tekstene. Docker-delen står åpen
+  under «Til gruppen».
+- **T2 (høy):** `sidene.fyll()` lagrer også lista den fyller tabellen fra,
+  under `lagring_fil.DATA_KATALOG` (`tmp_path/data`), så
+  `test_folg_naar_lista_har_aksjer` tester det den skal, like strengt.
+- **T3 (middels):** Alba Hav ASA (ALBA) i `sidene.fyll()`: før B i A–Å og
+  med «b» inne i navnet, så A–Å, «omsatt» og «bransje» alene gir ALBA
+  først, og treffene fra starten først gir BAKKA og BWLPG først.
+- **T4:** `kjoer` henter ikke lista etter `KeyboardInterrupt`.
+- **T6:** `--maal-omsetning` uten en lagret liste bruker kodene i tabellen
+  `boersliste` (skrivebeskyttet, uten migrering) og venter bare når den
+  også er tom.
+- **T7:** `listefil()` hopper over filer uten en eneste «Common Stock» eller
+  som ikke kan leses, og gir den nyeste gyldige.
+- **T8:** linja om at lista hentes på nytt, skrives bare når dagens fil ikke
+  finnes.
+- **T9:** antallet aksjer står i linja om hentingen. En nedre grense er ikke
+  bygget (spørsmål under «Til gruppen»).
+- **T10:** `app._hjelp` regner datoen for lista bare i den ekte versjonen
+  (`hjelpetekster(..., med_boerslista=False)` i demoen). Avtrykkene i
+  `tests/test_docker.py` er regnet ut på nytt, fordi `hjelpetekster.py` og
+  `app.py` er med i alle: `AVTRYKK_BAK_BILDET`, `AVTRYKK_BAK_AKSJESIDEN` og
+  alle i `AVTRYKK_BAK_DE_NYE_BILDENE`, uten nye bilder. Ingen annen retting
+  endret en fil bak bildene.
+- **T11:** «(story 8.46)» er tatt ut av utskriften.
+- **T12:** lista venter til basen står på siste versjon, som signalet i
+  ettertid (`bare_migrert`), og skriver da ingenting.
+- **T13:** `docs/installasjon.md`: «… og 1 er igjen, unntatt første gang, da
+  lista tar det.»
+- **T14:** TH3–TH7 som i `TH.md`. Mappa som ikke kan skrives, `x` og Ctrl+C
+  er prøvd i testene for T1 og T4.
+- **Ikke gjort:** T16 (bildene av «Følg en aksje» tas senere), T5 og T15 (til
+  gruppen).
+- **Funnet under rettingen, ikke i gjennomgangen:** `7a725a35` endret to piler
+  i `docs/installasjon.md` uten å sette avtrykkene på nytt, så
+  `test_innholdet_i_pilene_er_det_samme_som_foer` og
+  `test_det_som_er_flyttet_bak_pilene_er_det_samme_som_foer` ville feilet i
+  den grønne kjøringen. Satt på nytt i `16b76a11` og `8e970526`, med teksten
+  som er godkjent 22:45.
+
 ## Til gruppen
 
 Tekstene på sidene, ordrett. Ingen andre nye tekster på sidene.
@@ -257,3 +357,65 @@ Tekstene på sidene, ordrett. Ingen andre nye tekster på sidene.
   (se «Avvik»). Er det greit, eller skal lista bare hentes av kveldshentingen?
 
 *Svar 13.12 kl. 22:45 (gruppen, rådet anbefalte begge), ført av vinduet:* lista hentes alltid ved installasjonen og ved den første hentingen, også på dagtid, selv om kveldshentingen samme dag da kan bruke ett kall fra bonuskvoten (avvik 3 er besvart slik). Tekstene i `docs/hjelp.md`, hjelpen bak «?», README, `docs/installasjon.md` og `prd.md` (FR-410, FR-412 og FR-415) er godkjent som skrevet. Avviket med `test_s12` står: «Ingen aksjer passer med søket og filteret.» står under den godkjente teksten når lista er tom. Rekkefølgen etter kl. 23:50 er 8.44, så 8.45 og 8.46. 8.46 flettes mandag.
+
+### Til gruppen etter gjennomgangen 14.12
+
+Ført 14.12 kl. 05:48 (`date`). Ingenting her er besvart ennå.
+
+1. **T1, Docker (høy, åpent til gruppen har svart, regel 25).** Følger av
+   svaret 22:45 («lista hentes alltid ved installasjonen»). I Docker har
+   `hent` skrivebeskyttet rotfilsystem og bare volumene `ose-db` og `ose-raa`
+   (`compose.yaml`), så `data/boerslista/` kan ikke lages. Etter rettingen
+   bruker hentingen der 0 kall og skriver «Lista over Oslo Børs kan ikke
+   lagres i boerslista/ (OSError), så den hentes ikke. 0 kall brukt.», men
+   lista kommer aldri, og «Følg en aksje» sier «Den hentes ved neste henting
+   og bruker 1 kall.», som ikke stemmer der. `compose.yaml` er ikke endret.
+   Valgene:
+   - (a) et eget volum for `/app/data/boerslista` i `hent` i `compose.yaml`;
+   - (b) lista under `data/db/`, som alt er et volum (`boerslista.mappene`,
+     dokumentene og testene endres);
+   - (c) en egen tekst i Docker på siden og i hjelpen, og lista hentes ikke der.
+2. **T5 (lav).** Hjelpen bak «?» følger fila (`boerslista.listefil`), og
+   sidene følger tabellen `boersliste`. Med rader i tabellen og ingen fil sier
+   hjelpen «… er ikke hentet ennå. …», mens lista viser aksjene. Skal hjelpen
+   vise den teksten bare når tabellen også er tom? Da trengs en tekst for en
+   liste i basen uten en lagret fil, uten dato.
+3. **T15 (lav) og avvik 4.** Utskriftene i terminalen, ordrett (‹…› er det
+   som settes inn). Fra 8.46, med to endret av rettingene:
+   - «Lista over aksjene på Oslo Børs er ikke lagret ennå. Hentingen henter den med 1 kall når den mangler. 0 kall brukt.» (`--les-boerslista`; «(story 8.46)» er tatt ut, T11)
+   - «Lista over Oslo Børs i ‹fil› kunne ikke leses inn i basen (‹feiltype›). Neste henting leser den inn uten kall.»
+   - «Lista over Oslo Børs har ‹antall› aksjer i basen nå.»
+   - «Lista over Oslo Børs leses inn fra ‹fil›. 0 kall brukt.»
+   - «Lista over Oslo Børs i ‹fil› har ingen aksjer eller kan ikke leses, så den hentes på nytt.»
+   - «‹fil› finnes alt i ‹mappe›/ og skrives ikke over (AD-6). Lista over Oslo Børs hentes ikke. 0 kall brukt.»
+   - «Lista over Oslo Børs hentes ikke uten nøkkel. Legg EODHD_API_KEY i .env. 0 kall brukt.»
+   - «Lista over Oslo Børs kunne ikke lagres i ‹mappe›/ (‹feiltype›). 1 kall brukt, og ingenting er lagret.»
+   - «Lista over Oslo Børs er hentet med 1 kall og lagret i ‹mappe›/‹fil›, med ‹antall› aksjer.» (T9; var «… lagret i ‹mappe›/‹fil›.»)
+   - «EODHD avviste nøkkelen ved /api/user (‹HTTP-feil›). Lista over Oslo Børs hentes ikke. 0 kall brukt.»
+   - «Kvoten kunne ikke leses fra /api/user (‹HTTP-feil›). Lista over Oslo Børs hentes bare med kall som er igjen av dagens, aldri bonuskvoten, så det blir ingen kall. 0 kall brukt.»
+   - «Kvoten kunne ikke leses fra /api/user (‹feiltype›). Lista over Oslo Børs hentes bare med kall som er igjen av dagens, aldri bonuskvoten, så det blir ingen kall. 0 kall brukt.»
+   - «Kvoten: 0 kall igjen av dagens. Lista over Oslo Børs hentes aldri med bonuskvoten (NFR-01). 0 kall brukt.»
+   - «Kvoten: ‹antall› kall igjen av dagens. Bonuskvoten brukes ikke. Henter lista over Oslo Børs med ett kall.»
+   - «Lista over Oslo Børs kunne ikke hentes (‹feilen, uten nøkkelen›). 1 kall brukt, og ingenting er lagret. Neste henting prøver igjen.»
+   - «Svaret fra EODHD har ingen aksjer med typen «Common Stock», så lista over Oslo Børs er ikke lagret. 1 kall brukt. Neste henting prøver igjen.»
+   - «Lista over Oslo Børs: feil (‹feiltype›). Hentingen går som før.»
+   - «Lista over aksjene på Oslo Børs er ikke lagret ennå. Hentingen henter den med 1 kall når den mangler, så målingen venter. 0 kall brukt.» (`--maal-omsetning`; etter T6 bare når tabellen også er tom)
+
+   Ny fra T1: «Lista over Oslo Børs kan ikke lagres i ‹mappe›/ (‹feiltype›), så den hentes ikke. 0 kall brukt.»
+
+   Hjelpeteksten til `--les-boerslista` (`--help`): «les den nyeste lista over aksjene på Oslo Børs (data/boerslista/ eller data/proever/) inn i basen, uten API-kall, så aksjer kan velges på siden (story 2.12 og 8.46)»
+
+   Avvik 4 sier at utskriftene ikke er sidetekster og derfor ikke ble ført
+   her. Svaret 22:45 tok avvik 3 og `test_s12`, ikke avvik 4. Er
+   utskriftene godkjent som de står?
+4. **T13 (lav), ny tekst i `docs/installasjon.md`:** «Følger appen 18 aksjer,
+   bruker en henting 19, og 1 er igjen, unntatt første gang, da lista tar
+   det.» (var «… og 1 er igjen.»).
+5. **T9 (lav), valgfritt.** Antallet står nå i linja om hentingen. Skal et
+   svar med færre enn et visst antall aksjer heller ikke lagres? §40 ga 297
+   «Common Stock» av 304 rader 22.10 (`malinger.md`). Ingen grense er bygget,
+   fordi tallet er gruppens valg.
+6. **T16 (lav), åpent:** bildene av «Følg en aksje» i demoen
+   (`docs/appen/folg-en-aksje-demo.png` og
+   `docs/appen/mobil/folg-en-aksje-390-demo.png`) viser ikke linja «Aksjer
+   appen alt følger, står ikke i lista.». De tas senere.
