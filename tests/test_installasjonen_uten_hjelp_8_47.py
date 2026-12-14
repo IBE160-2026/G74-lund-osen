@@ -24,6 +24,7 @@ import logging
 import os
 import re
 import subprocess
+import sys
 import threading
 import time
 import zipfile
@@ -475,7 +476,7 @@ class TestNoekkelenSjekkes:
         ut = _ps(skript, {"PATH": f"{falsk}{os.pathsep}{os.environ['PATH']}"})
         assert ut.stdout.splitlines() == [f"KODE {kode} ETTER fra-foer"], ut.stdout + ut.stderr
         innhold = logg.read_text(encoding="utf-8")
-        assert "sjekk run python src/fetch_prices.py --sjekk-noekkel" in innhold and "falsk-" not in innhold
+        assert "sjekk run python src/sjekk_noekkel.py" in innhold and "falsk-" not in innhold
 
     @pytest.mark.skipif(_bash() is None, reason="krever bash")
     @pytest.mark.parametrize(("noekkel", "kode"), [("falsk-riktig", 0), ("falsk-feil", 5), ("falsk-nede", 6)])
@@ -494,7 +495,29 @@ class TestNoekkelenSjekkes:
         ut = subprocess.run([_bash(), "-c", skript], capture_output=True, timeout=30, check=False)
         assert ut.stdout.decode("utf-8").splitlines() == [f"KODE {kode} ETTER tom"], ut
         innhold = logg.read_text(encoding="utf-8")
-        assert "sjekk run python src/fetch_prices.py --sjekk-noekkel" in innhold and "falsk-" not in innhold
+        assert "sjekk run python src/sjekk_noekkel.py" in innhold and "falsk-" not in innhold
+
+    def test_sjekk_noekkel_py_er_bare_en_inngang_til_fetch_prices(self, eodhd, monkeypatch, capsys):
+        """CI 14.12 (dobbeltklikk på Windows): skriptene kaller sjekken som
+        en egen fil, så kommandoen for hentingen står én gang. Ville feilet
+        hvis sjekk_noekkel.py hadde sin egen henting (AD-2), ikke ga koden
+        fra --sjekk-noekkel, eller tok noe fra kommandolinja."""
+        import runpy
+
+        tekst = (ROT / "src" / "sjekk_noekkel.py").read_text(encoding="utf-8")
+        assert "requests" not in tekst and 'fetch_prices.main(["--sjekk-noekkel"])' in tekst
+        for skript in (PS1, SH):
+            kode = "\n".join(_kode(skript))
+            assert kode.count("uv run python src/sjekk_noekkel.py") == 1
+            assert "--sjekk-noekkel" not in kode
+        monkeypatch.setattr(sys, "argv", ["sjekk_noekkel.py", "--les-boerslista"])
+        monkeypatch.setenv("EODHD_API_KEY", "falsk-feil")
+        with pytest.raises(SystemExit) as utgang:
+            runpy.run_path(str(ROT / "src" / "sjekk_noekkel.py"), run_name="__main__")
+        _, klasse = eodhd
+        assert utgang.value.code == 5
+        assert klasse.kall == [("/api/user", {"api_token": ["falsk-feil"], "fmt": ["json"]})]
+        assert "falsk-" not in capsys.readouterr().out
 
     def test_dokumentene_sier_at_noekkelen_sjekkes(self):
         """Regel 19. Ville feilet hvis installasjonen eller hjelpen ikke sa at

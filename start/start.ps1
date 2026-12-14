@@ -272,7 +272,7 @@ function Sjekk-Noekkel([string]$Noekkel) {
     $foer = $env:EODHD_API_KEY
     $env:EODHD_API_KEY = $Noekkel
     try {
-        return (Kjoer-Steg 'Sjekker nøkkelen hos EODHD' 'uv run python src/fetch_prices.py --sjekk-noekkel' -Stille)
+        return (Kjoer-Steg 'Sjekker nøkkelen hos EODHD' 'uv run python src/sjekk_noekkel.py' -Stille)
     } finally {
         if ($null -eq $foer) { Remove-Item Env:EODHD_API_KEY -ErrorAction SilentlyContinue } else { $env:EODHD_API_KEY = $foer }
     }
