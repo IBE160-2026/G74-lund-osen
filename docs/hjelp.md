@@ -309,6 +309,10 @@ Da finnes ingen KI-tekst for siste børsdag i basen, fordi ingen modell svarte d
 
 Vinduet har hentet Gemma, funnet modellen i Ollama eller lagret din egen nøkkel, eller hentingen har fått KI-tekst fra modellen, og det står i `data\ki-modell-klar`. KI-teksten lages bare for inneværende børsdag, av en henting etter kl. 22. Gjelder siden en eldre børsdag, står det at teksten lages fra neste henting, ikke for denne dagen. Står `OSE_KI_TJENESTE=av` i `.env`, står lenken «Slik slår du den på» i stedet. Får hentingen ikke laget tekst fordi modellen eller nøkkelen ikke virker, sletter den fila, og lenken kommer tilbake.
 
+### Språkmodellen bruker lang tid på å starte.
+
+Første gang språkmodellen starter, tar det noen minutter, fordi den lastes inn i minnet. Har maskinen lite ledig minne, går det tregere; lukk da andre programmer. Hentingen venter i høyst 10 minutter. Blir modellen ikke klar, lages ingen KI-tekst den gangen, og ingen rad skrives, så hentingen prøver igjen neste gang den kjøres samme børsdag, også når den ekte versjonen startes på nytt før midnatt, uten kall til EODHD.
+
 ## Når appen kjører, eller ikke
 
 ### Siden åpnes ikke.
