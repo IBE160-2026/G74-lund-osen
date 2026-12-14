@@ -11,6 +11,7 @@ EODHD (AD-8, regel 6).
 
 import io
 import threading
+from datetime import datetime, timezone
 
 import pytest
 import requests
@@ -215,11 +216,17 @@ class TestKommandoen:
     def env_fil(self, tmp_path):
         return tmp_path / ".env"
 
-    def kjoer_kommandoen(self, env_fil, miljoe, hent):
+    def kjoer_kommandoen(self, env_fil, miljoe, hent, oeyeblikk=None):
+        """T2: basen er alltid en i tmp_path (aldri data/db/ose.db, regel
+        22), og klokka er tirsdag kl. 22 i Oslo, når KI-steget kjører for en
+        base uten rader."""
         import ki_last
+        from test_ki_tekst import OEYEBLIKK
 
         ut = io.StringIO()
-        kode = ki_last.kjoer(env_fil, miljoe, ut, hent=hent)
+        tid = oeyeblikk or OEYEBLIKK
+        base = env_fil.parent / "db" / "ose.db"
+        kode = ki_last.kjoer(env_fil, miljoe, ut, hent=hent, base_sti=base, klokke=lambda: tid)
         return kode, ut.getvalue()
 
     @pytest.mark.parametrize("miljoe", [{}, {"OSE_KI_TJENESTE": "lokal"}, {"OSE_KI_TJENESTE": " Lokal "}])
@@ -335,3 +342,67 @@ class TestMerket:
     def test_merket_slettes_naar_modellen_ikke_er_hentet(self, stier):
         merke, _ = self._steget(stier, LasteOllama(tags=False))
         assert not merke.exists()
+
+
+class TestKommandoenBareNaarStegetKjoerer:
+    """T2 i gjennomgangen av 8.51: kommandoen laster bare når KI-steget i
+    hentingen vil kjøre for inneværende børsdag, med samme avgjørelse som
+    hentingen (tidskontrollen) og kveldsjobben (dagen_ferdig.py), og ikke når
+    brukeren har sagt nei (data/ki-nei-ekte). Ellers kode 0 uten utskrift."""
+
+    ONSDAG_KL_10 = datetime(2026, 9, 23, 8, 0, tzinfo=timezone.utc)
+
+    def kommandoen(self, stier, oeyeblikk, hent):
+        import ki_last
+
+        _, base = stier
+        ut = io.StringIO()
+        kode = ki_last.kjoer(base.parent.parent / ".env", {}, ut, hent=hent, base_sti=base, klokke=lambda: oeyeblikk)
+        return kode, ut.getvalue()
+
+    def test_ikke_paa_dagtid_naar_basen_ikke_er_tom(self, stier):
+        """En børsdag før kl. 22 stopper hentingen før KI-steget. Ville
+        feilet hvis Gemma ble lastet likevel."""
+        from test_ki_tekst import FalskModell
+
+        raa, base = stier
+        kjoer(raa, base, FalskModell())
+        falsk = LasteOllama()
+        assert self.kommandoen(stier, self.ONSDAG_KL_10, falsk) == (0, "")
+        assert falsk.kall == []
+
+    def test_paa_dagtid_med_tom_base(self, stier):
+        """Første henting på dagtid lager KI-teksten for forrige børsdag."""
+        falsk = LasteOllama()
+        assert self.kommandoen(stier, self.ONSDAG_KL_10, falsk) == (0, LINJA + "ferdig\n")
+        assert len(falsk.lastinger) == 1
+
+    def test_ikke_naar_radene_finnes(self, stier):
+        """Etter kl. 22 med alle KI-radene for dagen er det ingenting å lage."""
+        from test_ki_tekst import OEYEBLIKK, FalskModell
+
+        raa, base = stier
+        kjoer(raa, base, FalskModell())
+        falsk = LasteOllama()
+        assert self.kommandoen(stier, OEYEBLIKK, falsk) == (0, "")
+        assert falsk.kall == []
+
+    def test_naar_radene_mangler(self, stier):
+        from test_ki_tekst import OEYEBLIKK
+
+        raa, base = stier
+        kjoer(raa, base, None)
+        falsk = LasteOllama()
+        assert self.kommandoen(stier, OEYEBLIKK, falsk) == (0, LINJA + "ferdig\n")
+        assert len(falsk.lastinger) == 1
+
+    def test_ikke_naar_brukeren_sa_nei(self, stier):
+        """data/ki-nei-ekte (svaret «3 Ikke nå» i startvinduet)."""
+        from test_ki_tekst import OEYEBLIKK
+
+        _, base = stier
+        base.parent.parent.mkdir(parents=True, exist_ok=True)
+        (base.parent.parent / "ki-nei-ekte").write_text("nei\n", encoding="utf-8")
+        falsk = LasteOllama()
+        assert self.kommandoen(stier, OEYEBLIKK, falsk) == (0, "")
+        assert falsk.kall == []
