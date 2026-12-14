@@ -140,6 +140,15 @@ les_noekkel() {
                 printf '\b \b'
                 continue
                 ;;
+            $'\033')
+                # Gjennomgangen 14.12, BL11: resten av en escape-sekvens,
+                # som «[200~» og «[201~» fra «bracketed paste», tas ikke med.
+                while IFS= read -r -s -n1 tegn; do
+                    case "$tegn" in ''|[A-Za-z~]) break ;; esac
+                done
+                [ -z "$tegn" ] && break
+                continue
+                ;;
             [[:cntrl:]])
                 continue
                 ;;
