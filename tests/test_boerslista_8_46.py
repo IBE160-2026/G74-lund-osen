@@ -171,6 +171,34 @@ class TestNyesteFil:
         assert kvote.kall == []
         assert "0 kall brukt" in capsys.readouterr().out
 
+    def test_maalingen_bruker_tabellen_uten_fil(self, capsys, monkeypatch):
+        """Gjennomgangen av 8.46, T6 (ECH2): ville feilet hvis målingen ventet
+        når tabellen boersliste har rader, men ingen fil er lagret (fila er
+        slettet, eller basen er kopiert uten data/boerslista/). Hentingen
+        henter ikke lista da, fordi tabellen ikke er tom, så målingen ville
+        ventet for alltid."""
+        from test_omsetning import ONSDAG, Kvote, _fyll
+
+        _fyll(date(2026, 10, 28))
+        tilkobling = aapne_base(lagring_sqlite.BASE_STI)
+        try:
+            with tilkobling:
+                tilkobling.executemany(
+                    "INSERT INTO boersliste (kode, navn) VALUES (?, ?)", [("NYA", "Ny Aksje ASA"), ("NYB", "Ny B ASA")]
+                )
+        finally:
+            tilkobling.close()
+        kvote = Kvote(brukt=18)
+        monkeypatch.setattr(fp, "hent_ett_symbol", kvote.hent)
+        monkeypatch.setattr(fp, "hent_kvote", kvote.les)
+        monkeypatch.setattr(fp, "hent_api_nokkel", lambda: "HEMMELIG")
+        monkeypatch.setattr(fp, "naa", lambda: ONSDAG)
+        assert boerslista.listefil() is None
+        with pytest.raises(SystemExit) as slutt:
+            fp.main(["--maal-omsetning"])
+        assert slutt.value.code == 0, capsys.readouterr().out
+        assert kvote.kall == ["NYA.OL", "NYB.OL"]
+
 
 # --- AK1-AK4: hentingen henter lista når tabellen er tom ---------------------
 
