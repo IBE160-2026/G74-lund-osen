@@ -3279,7 +3279,9 @@ def _egne_regnet() -> dict | None:
     if lager is None:
         return None
     try:
-        lista = lager.i_lista()
+        # Gruppen så «ASA» i «Dine egne aksjer» og i kortene i «Din egen liste»
+        # 14.12 kl. 21:33: navnene uten « ASA», som ellers i appen.
+        lista = [replace(a, navn=visningsnavn(a.navn)) for a in lager.i_lista()]
         ventende = lager.ventende()
         egne = lager.egne()
         fjernes = {o.symbol: o.id for o in ventende if o.handling == valg.FJERN}
