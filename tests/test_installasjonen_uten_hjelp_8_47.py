@@ -1287,6 +1287,19 @@ class TestKIInstallasjonen:
         testene = _ps(f". '{KI}'; Write-Host (Ki-ZipUrl '{arkitektur}' '{w6432}')", {"OSE_START_OLLAMA_ZIP": "x"}, "")
         assert testene.stdout.strip() == "x", testene.stdout + testene.stderr
 
+    def test_ledig_plass_paa_en_ekte_disk(self, tmp_path):
+        """TH5 i gjennomgangen 14.12 (lav). OSE_START_LEDIG erstatter
+        DriveInfo i de andre testene. Ville feilet hvis Ki-Ledig ga
+        størrelsen på disken (TotalSize) i stedet for den ledige plassen, eller
+        ikke et tall. Modellene på en annen disk enn Ki-mappa er ikke prøvd."""
+        disk = tmp_path.drive
+        skript = (
+            f". '{KI}'; $l = Ki-Ledig '{disk}'; $t = (New-Object IO.DriveInfo '{disk}\\').TotalSize; "
+            "Write-Host ($l -is [double]) ($l -gt 0) ($l -lt $t)"
+        )
+        ut = _ps(skript, {"OSE_START_LEDIG": None}, "")
+        assert ut.stdout.split() == ["True", "True", "True"], ut.stdout + ut.stderr
+
     def test_zip_fila_som_ikke_finnes_gir_linja(self, tmp_path, ollama, zipen):
         """Ville feilet hvis en feil fra GitHub stoppet vinduet, eller noe ble
         liggende igjen."""
