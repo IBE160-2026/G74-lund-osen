@@ -1554,6 +1554,13 @@ p.investorboble .skjult { position: absolute; width: 1px; height: 1px; overflow:
 :where(.side-oversikt) .flere-setning { margin: 0 0 16px; color: var(--dempet); }
 :where(.side-oversikt) .flere-handling { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin: 0 0 16px; }
 :where(.side-oversikt) .flere-handling .flere-setning { margin: 0; }
+/* Gruppens svar 14.12 kl. 15:10: «+ Følg en aksje» med de ferdige listene rett
+   ved siden av, og statuslinja for nøkkelen øverst i den ekte versjonen. */
+:where(.side-oversikt) .flere-knapper { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+:where(.side-oversikt) .flere-knapper .ferdige-knapper { margin: 0; }
+:where(.side-oversikt) .flere-handling .boerslista-tom { flex-basis: 100%; margin: 0; }
+:where(.side-oversikt) #din-egen-liste .statuslinje { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0 18px; font-size: 16px; line-height: 1.5; }
+:where(.side-oversikt) #din-egen-liste .statuslinje .hake { color: var(--opp); font-weight: 700; }
 /* Tillegg 1 til 8.29 (svarene 13.11 kl. 10:59-11:02): kortene stables i
    kolonner, så hvert kort starter rett under det over, uten hullene radene
    ga. Tre kolonner på minst 260 px, to eller én når det ikke er plass, og
