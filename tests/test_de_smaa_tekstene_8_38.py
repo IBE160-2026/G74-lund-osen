@@ -615,8 +615,8 @@ class TestHjelpen:
         assert ht.hjelpetekster()["boerslista"].tekst.startswith("Lista over Oslo Børs er fra 22.10.2026.")
         # Svaret på S1: fila finnes i boerslista.py, og omsetning.py bruker den samme.
         assert omsetning.boerslista_dato is boerslista.boerslista_dato
-        (data / "boerslista").mkdir()
-        (data / "boerslista" / "symbolliste-OL-2027-01-15.json").write_text(en_aksje, encoding="utf-8")
+        (data / "db" / "boerslista").mkdir(parents=True, exist_ok=True)
+        (data / "db" / "boerslista" / "symbolliste-OL-2027-01-15.json").write_text(en_aksje, encoding="utf-8")
         assert "15.01.2027" in ht.hjelpetekster()["boerslista"].tekst
 
     def test_les_boerslista_bruker_samme_fil(self):
@@ -630,8 +630,8 @@ class TestHjelpen:
         import lagring_sqlite
 
         data = lagring_fil.DATA_KATALOG
-        for mappe, dato, kode in (("proever", "2026-10-22", "GML"), ("boerslista", "2027-01-15", "NYA")):
-            (data / mappe).mkdir(parents=True)
+        for mappe, dato, kode in (("proever", "2026-10-22", "GML"), ("db/boerslista", "2027-01-15", "NYA")):
+            (data / mappe).mkdir(parents=True, exist_ok=True)
             (data / mappe / f"symbolliste-OL-{dato}.json").write_text(
                 json.dumps([{"Code": kode, "Name": f"{kode} ASA", "Type": "Common Stock"}]), encoding="utf-8"
             )
@@ -653,7 +653,7 @@ class TestHjelpen:
         import boerslista
         import lagring_fil
 
-        mappe = lagring_fil.DATA_KATALOG / "boerslista"
+        mappe = lagring_fil.DATA_KATALOG / "db" / "boerslista"
         mappe.mkdir(parents=True, exist_ok=True)
         (mappe / "symbolliste-OL-2026-10-22.json").write_text(
             json.dumps([{"Code": "NYA", "Name": "Ny Aksje ASA", "Type": "Common Stock"}]), encoding="utf-8"

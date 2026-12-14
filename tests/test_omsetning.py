@@ -552,7 +552,7 @@ class TestValget:
         monkeypatch.setattr(fetch_prices, "naa", lambda: ONSDAG)
         # Story 8.46: main finner den nyeste lista under data/ (boerslista.listefil),
         # som testene peker mot tmp_path (tests/conftest.py).
-        _lista(lagring_fil.DATA_KATALOG / "boerslista", NYE, "symbolliste-OL-2026-10-22.json")
+        _lista(lagring_fil.DATA_KATALOG / "db" / "boerslista", NYE, "symbolliste-OL-2026-10-22.json")
         with pytest.raises(SystemExit) as utgang:
             fetch_prices.main(["--maal-omsetning"])
         assert utgang.value.code == 0

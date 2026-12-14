@@ -130,7 +130,7 @@ class TestNyesteFil:
         til en nyere fil uten aksjer, eller teksten for en tom liste når en
         gyldig liste er lagret."""
         data = lagring_fil.DATA_KATALOG
-        _fil(data / "boerslista", "2027-01-01", [])
+        _fil(data / "db" / "boerslista", "2027-01-01", [])
         assert boerslista.boerslista_dato() is None
         assert ht.hjelpetekster()["boerslista"].tekst == IKKE_HENTET
         _fil(data / "proever", "2026-10-22")
@@ -143,15 +143,18 @@ class TestNyesteFil:
     def test_mappene_er_under_data(self, tmp_path):
         """Ville feilet hvis mappene ikke fulgte lagring_fil.DATA_KATALOG,
         som testene peker mot tmp_path, så en test kunne lese data/."""
-        assert boerslista.mappene(tmp_path) == (tmp_path / "boerslista", tmp_path / "proever")
-        assert boerslista.mappene() == (lagring_fil.DATA_KATALOG / "boerslista", lagring_fil.DATA_KATALOG / "proever")
+        assert boerslista.mappene(tmp_path) == (tmp_path / "db" / "boerslista", tmp_path / "proever")
+        assert boerslista.mappene() == (
+            lagring_fil.DATA_KATALOG / "db" / "boerslista",
+            lagring_fil.DATA_KATALOG / "proever",
+        )
 
     def test_datoen_foelger_den_nyeste_fila(self):
         data = lagring_fil.DATA_KATALOG
         assert boerslista.boerslista_dato() is None
         _fil(data / "proever", "2026-10-22")
         assert boerslista.boerslista_dato() == date(2026, 10, 22)
-        _fil(data / "boerslista", "2026-12-14")
+        _fil(data / "db" / "boerslista", "2026-12-14")
         assert boerslista.boerslista_dato() == date(2026, 12, 14)
 
     def test_hjelpen_med_og_uten_lista(self):
@@ -159,7 +162,7 @@ class TestNyesteFil:
         eller ikke fulgte den nyeste."""
         assert ht.hjelpetekster()["boerslista"].tekst == IKKE_HENTET
         assert boerslista.IKKE_HENTET == IKKE_HENTET
-        _fil(lagring_fil.DATA_KATALOG / "boerslista", "2026-12-14")
+        _fil(lagring_fil.DATA_KATALOG / "db" / "boerslista", "2026-12-14")
         assert ht.hjelpetekster()["boerslista"].tekst == (
             "Lista over Oslo Børs er fra 14.12.2026. Nye aksjer kommer med når lista leses på nytt."
         )
@@ -169,7 +172,7 @@ class TestNyesteFil:
         nyeste."""
         data = lagring_fil.DATA_KATALOG
         _fil(data / "proever", "2026-10-22", [{"Code": "GML", "Name": "Gammel ASA", "Type": "Common Stock"}])
-        _fil(data / "boerslista", "2026-12-14")
+        _fil(data / "db" / "boerslista", "2026-12-14")
         fp.main(["--les-boerslista"])
         assert _kodene(lagring_sqlite.BASE_STI) == ["NYA", "NYB"]
         assert "0 kall brukt" in capsys.readouterr().out
@@ -219,7 +222,7 @@ class TestNyesteFil:
     def test_maalingen_bruker_tabellen_uten_fil(self, capsys, monkeypatch):
         """Gjennomgangen av 8.46, T6 (ECH2): ville feilet hvis målingen ventet
         når tabellen boersliste har rader, men ingen fil er lagret (fila er
-        slettet, eller basen er kopiert uten data/boerslista/). Hentingen
+        slettet, eller basen er kopiert uten data/db/boerslista/). Hentingen
         henter ikke lista da, fordi tabellen ikke er tom, så målingen ville
         ventet for alltid."""
         from test_omsetning import ONSDAG, Kvote, _fyll
@@ -511,10 +514,10 @@ class TestMappaFoerKallet:
         return "\n".join(linjer)
 
     def test_en_mappe_som_ikke_kan_skrives_gir_0_kall(self, tmp_path):
-        """Ville feilet hvis kallet ble gjort før mappa ble laget: i Docker er
-        data/boerslista/ på et skrivebeskyttet filsystem, og hver henting
-        brukte 1 kall uten å lagre noe. Her er mappa en fil, så mkdir feiler
-        på alle systemer."""
+        """Ville feilet hvis kallet ble gjort før mappa ble laget: en mappe
+        som ikke kan skrives, ga 1 kall i hver henting uten å lagre noe (før
+        valg (b) 14.12 var det data/boerslista/ i Docker, TestDocker). Her er
+        mappa en fil, så mkdir feiler på alle systemer."""
         from test_fetch_prices import NOEKKEL
 
         base = self._base(tmp_path)
@@ -547,6 +550,76 @@ class TestMappaFoerKallet:
         assert liste.kall == [] and kvoter == []
         assert ny.read_bytes() == b"den andre"
         assert "0 kall brukt" in ut and "1 kall" not in ut
+
+
+class TestDocker:
+    """Gjennomgangen av 8.46, T1 (høy), gruppens svar 14.12 kl. 10:50, valg
+    (b): lista lagres under data/db/, som er volumet ose-db i Docker. I
+    compose.yaml har hent skrivebeskyttet rotfilsystem, og bare volumene
+    /app/data/db og /app/data/raa kan skrives. Testen etterligner det under
+    tmp_path: mkdir og open for skriving utenfor data/db/ og data/raa/ gir
+    OSError (EROFS), som i containeren. Lesing er tillatt overalt."""
+
+    @pytest.fixture
+    def som_i_docker(self, hent, monkeypatch):
+        import builtins
+        import errno
+        import pathlib
+
+        skrivbare = (hent.base.parent.resolve(), hent.raa.resolve())
+
+        def skrivbar(sti) -> bool:
+            sti = pathlib.Path(sti).resolve()
+            return any(sti == mappe or mappe in sti.parents for mappe in skrivbare)
+
+        def nekt(sti):
+            raise OSError(errno.EROFS, "Read-only file system", str(sti))
+
+        ekte_mkdir, ekte_open = pathlib.Path.mkdir, builtins.open
+
+        def mkdir(self, *args, **kwargs):
+            if not skrivbar(self):
+                nekt(self)
+            return ekte_mkdir(self, *args, **kwargs)
+
+        def aapne(fil, modus="r", *args, **kwargs):
+            if isinstance(fil, (str, pathlib.PurePath)) and any(t in modus for t in "wxa+") and not skrivbar(fil):
+                nekt(fil)
+            return ekte_open(fil, modus, *args, **kwargs)
+
+        # Mappene finnes før hentingen, som volumene i containeren.
+        hent.raa.mkdir(parents=True, exist_ok=True)
+        hent.base.parent.mkdir(parents=True, exist_ok=True)
+        monkeypatch.setattr(pathlib.Path, "mkdir", mkdir)
+        monkeypatch.setattr(builtins, "open", aapne)
+        return skrivbar
+
+    def test_lista_lagres_og_bruker_1_kall(self, hent, som_i_docker):
+        """Ville feilet med lista under data/boerslista/, utenfor volumene:
+        da kunne mappa ikke lages, hentingen brukte 0 kall, og «Den hentes ved
+        neste henting og bruker 1 kall.» ble aldri sant i Docker."""
+        from test_fetch_prices import NOEKKEL
+
+        # Vakten: utenfor volumene kan ingenting lages.
+        with pytest.raises(OSError):
+            (hent.base.parent.parent / "boerslista").mkdir()
+        liste = FalskListe()
+        _, _, ut = hent(liste)
+        assert liste.kall == [NOEKKEL]
+        lagret = hent.mapper[0] / "symbolliste-OL-2026-09-22.json"
+        assert som_i_docker(lagret)
+        assert lagret.read_bytes() == liste.svar
+        assert _kodene(hent.base) == ["NYA", "NYB"]
+        assert "Lista over Oslo Børs er hentet med 1 kall" in ut and "0 kall brukt" not in ut
+
+    def test_mappa_er_i_volumet_med_basen(self, tmp_path):
+        """Ville feilet hvis lista ble lagret utenfor data/db/, som er
+        volumet ose-db i hent i compose.yaml, der basen også ligger."""
+        from test_docker import _tjenester
+
+        data = tmp_path / "data"
+        assert boerslista.mappene(data)[0] == data / "db" / "boerslista"
+        assert "- ose-db:/app/data/db" in [linje.strip() for linje in _tjenester()["hent"]["volumes"]]
 
 
 class TestKvotenForLista:
@@ -731,7 +804,7 @@ def sidene(tmp_path, monkeypatch):
         finally:
             tilkobling.close()
         _fil(
-            lagring_fil.DATA_KATALOG / "boerslista",
+            lagring_fil.DATA_KATALOG / "db" / "boerslista",
             "2026-09-22",
             [{"Code": kode, "Name": navn, "Type": "Common Stock"} for kode, navn in koder],
         )
