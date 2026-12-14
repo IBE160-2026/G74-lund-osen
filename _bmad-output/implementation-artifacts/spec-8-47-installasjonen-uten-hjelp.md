@@ -2,7 +2,7 @@
 title: 'Story 8.47: Installasjonen uten hjelp'
 type: 'feature'
 created: '2026-12-13'
-updated: '2026-12-14T14:39'
+updated: 2026-12-14T15:03
 status: 'in-progress'
 route: 'dispatch'
 baseline_commit: '9edb24a9'
@@ -873,6 +873,91 @@ Ordrett fra oppdraget til byggeagenten 14.12 (vinduet fører det i dagsfila).
   linja for Gemma fra 02:05 mot 8.51, og T9 lukkes med grunn.
 - T10: de røde og grønne kjøringene føres per commit.
 
+### Bygget etter svarene 14.12 på T1, T2, T7 og T5
+
+Testene først, i egne commiter, så rettingene. Commitene og kjøringene står
+under «Det som ble gjort».
+
+- **T1, lukket (høy):** `ollama serve` fra vinduet får
+  `OLLAMA_HOST=127.0.0.1:11435`, og når verken miljøet eller `.env` har en
+  adresse, skriver vinduet `OSE_KI_OLLAMA_URL=http://127.0.0.1:11435` i
+  `.env` (`Ki-SkrivUrl`), så hentingen og `ki_last.py` spør den samme porten.
+  `Ki-OllamaSvarer` spør bare adressen vinduet bruker, så en Ollama på 11434,
+  i Docker for kveldsjobben eller hos en annen Windows-bruker, får ikke
+  vinduet til å hoppe over installasjonen. Har miljøet eller `.env` en
+  adresse fra før, brukes den, og `.env` røres ikke. `start.ps1` leser
+  `.env` på nytt før nøkkelen lagres, ellers ville nøkkelen skrevet over
+  adressen. **Porten:** 11435 er verken 8000 (appen) eller 11434 (Ollama i
+  Docker og en Ollama brukeren har startet selv), ligger ved siden av
+  Ollamas egen, så den kjennes igjen i loggen, og ligger under 49152, der
+  Windows deler ut midlertidige porter og Hyper-V og Docker reserverer
+  porter (`netsh interface ipv4 show excludedportrange protocol=tcp` viste
+  reserverte porter fra 50000 til 64821 på maskinen 14.12, og
+  `netsh int ipv4 show dynamicport tcp` start 49152 og 16384 porter).
+  Ollamas FAQ (`docs/faq.mdx` på GitHub, lest 14.12 kl. 14:39): «Ollama
+  binds 127.0.0.1 port 11434 by default. Change the bind address with the
+  `OLLAMA_HOST` environment variable.» `start/kveldshenting.ps1` 51 og
+  `src/ki_lokal.py` 24 står på 11434 og er ikke endret, fordi kveldsjobben og
+  en Ollama startet for hånd bruker den; en test holder det. *Igjen (lav):*
+  to Windows-brukere som begge har installert med vinduet, deler 11435, fordi
+  en port gjelder hele maskinen. Den andre brukerens vindu bruker da den
+  førstes Ollama, slik 11434 ble delt før. Gruppens prøve treffer ikke det,
+  fordi ingen annen bruker på maskinen har Ollama fra vinduet.
+- **T2, lukket (høy):** `fetch_prices.py --sjekk-noekkel` sjekker nøkkelen i
+  `EODHD_API_KEY` i miljøet med `hent_kvote`, den eneste funksjonen som
+  kaller `/api/user` (AD-2), med en tidsfrist på 10 sekunder i stedet for 30.
+  Kode 0 er godtatt, 5 er avvist (401 eller 403), og 6 er «kunne ikke
+  sjekkes». `Sjekk-Noekkel` i `start.ps1` og `sjekk_noekkel` i `start.sh` gir
+  nøkkelen i miljøet for den ene kjøringen, aldri på kommandolinja, og
+  utskriften går til loggfila uten nøkkelen. Ved kode 5 står gruppens linje,
+  og vinduet spør igjen uten å lagre. **Valget uten nett og ved
+  tidsavbrudd:** alle andre koder enn 5, også 429, 5xx, et svar som ikke kan
+  leses og en feil i selve kommandoen, lagrer nøkkelen som før, med én linje:
+  «Nøkkelen kunne ikke sjekkes hos EODHD nå, så den lagres uten sjekk.» Ingen
+  låses ute, og en feil nøkkel som slipper gjennom, gir det samme som før:
+  hentingen sier det i loggfila, og hjelpen sier hvordan den slettes. Kallet
+  er gratis (regel 15), og testene bruker en falsk EODHD (TH1) og en falsk
+  uv, uten nett (AD-8). Sjekken går gjennom Python og ikke rett fra
+  skriptene, fordi AD-2 sier én hentefunksjon per kilde.
+- **T7, lukket (middels):** `start.sh` viser «Appen kjører på
+  http://127.0.0.1:8000.» igjen, før nettleseren og lenken, som før 8.47.
+  Lenken står fortsatt under. Windows viser ingen adresse.
+- **T5, lukket (middels):** ingen samlet tidsgrense, fordi tregt nett ikke er
+  en feil, og grensen på 20 minutter uten framgang står. **Det vinduet viste
+  før:** «Henter Ollama … ‹n› %» og «Henter Gemma … ‹n› %» for hvert femte
+  prosent, uten MB (`Ki-Framdrift` i `ki-modell.ps1`), for både zip-fila og
+  `/api/pull` (vinduet bruker API-et, ikke `ollama pull`). Nå: «Henter Gemma
+  … 45 % (4 275 av 9 500 MB)», med hardt mellomrom foran % og som
+  tusenskille (regel 21), hvert femte prosent, og en linje til når det har
+  gått 30 sekunder uten et nytt steg og flere MB er hentet, så vinduet ikke
+  står stille i minutter på tregt nett (5 % av 9,5 GB er 475 MB). MB rundes
+  ned, så 100 % aldri viser mer enn totalen. Detaljene (adressen til
+  zip-fila, svaret og antall byte, stegene fra Ollama og grunnen til en feil)
+  går til `data\start.log` (`Ki-Logg`). Feiler hentingen, åpnes appen uten
+  KI-tekst, som før. **Begrunnelsen:** en samlet grense ville stoppet en
+  installasjon som går, bare fordi nettet er tregt, og brukeren ville fått
+  appen uten KI-tekst og en ny henting på opptil 11 GB neste gang. Grensen
+  uten framgang fanger det som faktisk har stoppet. README-en skrives om på
+  en egen gren, og setningen om at første installasjon tar [målt tid] hører
+  hjemme der.
+- **T9, lukket (middels):** 8.51 er flettet (`8fb0d8f6`), og `src/ki_last.py`
+  har gruppens linje fra 02:05 (`LINJA`). `start.ps1` kaller
+  `uv run python src/ki_last.py` etter `Ki-Installer` og før hentingen, bare
+  i den ekte versjonen, og koden stopper ikke appen (spesifikasjonen for
+  8.51: «Ingen kode skal stoppe appen»). `ki_last.py` leser
+  `OSE_KI_OLLAMA_URL` fra `.env`, så den spør porten fra T1. Mac kaller den
+  ikke, fordi Mac ikke henter Gemma, og uten Ollama ville den skrevet «…
+  ikke ferdig» ved hver start. Setningen 8.51 tok ut, «Mens den lastes,
+  står «Starter språkmodellen Gemma … (første gang kan det ta noen
+  minutter) … ferdig» i vinduet.», står igjen i installasjonen og hjelpen.
+  L4 på sjekklista kan nå prøves. *Lav:* kallet går rett til vinduet, ikke
+  gjennom loggfila, fordi linja er gruppens og skal stå der. Skriver uv
+  eller Python noe til stderr, vises det også.
+- **T8, åpen (middels) til gruppens prøve:** `[målt tid]` står i
+  `$FoersteGangTid` og `FOERSTE_GANG_TID` til E5 er målt. Ingenting hindrer
+  prøven med plassholderen.
+- **T10:** de røde og grønne kjøringene står under «Det som ble gjort».
+
 ## Sjekklista for gruppens prøve mandag 14.12
 
 Sjekklista står her og ikke i `docs/innlevering.md`, fordi prøven tas med
@@ -1169,6 +1254,21 @@ Etter gjennomgangen 14.12 (head `2f8f7735`, «Gjennomgangen 14.12» under
 - `9715af57` og `55aabc60`: TH4, valget av arm64 eller amd64 i `Ki-ZipUrl`,
   testen (**trenger en rød kjøring**) og rettingen.
 - `c04dc1d6`: AKF8, de utdaterte tekstene i spesifikasjonen er merket.
+
+Etter gruppens svar 14.12 på T1, T2, T7 og T5 (head før: `5c863743`):
+
+- `03df45fb`: svarene i spesifikasjonen.
+- `245fab5a` (T1), `3b2bc232` (T2), `0b58eaaa` (T7) og `a280d199` (T5):
+  testene, som feiler først.
+- `e031e4dc`: fletting av main med 8.46 (`e051fc10`). Konfliktene i
+  `sprint-status.yaml`, `epics.md`, `docs/brukertest.md`, `docs/hjelp.md` og
+  `docs/installasjon.md` er løst med begge sider, og avtrykkene i
+  `tests/test_docker.py` er regnet ut på nytt med `_avtrykk_bak_bildet`.
+- `0dbef224` (T1), `b8568083` (T2), `fc630adf` (T7) og `469469b7` (T5):
+  rettingene, med `docs/installasjon.md` og `docs/hjelp.md` (regel 19).
+- `ee2898f8` (testene, som feiler først) og `37dbb445` (rettingen): T9.
+
+Kjøringene (T10) står under, per commit.
 
 Pytest er ikke kjørt (vinduet har låsen). `ki-modell.ps1` er lest av
 PowerShells parser uten feil, og `start.sh` med `bash -n`.
