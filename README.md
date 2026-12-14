@@ -35,23 +35,21 @@ Versjon 1 er ferdig. Under «Ekstra» i «Status» finner du det som er utviklet
 
 ### Enklest: dobbeltklikk (anbefalt)
 
-1. **Lag en gratis konto hos EODHD** på [eodhd.com](https://eodhd.com/register). Nøkkelen står under «API token» på [dashbordet](https://eodhd.com/cp/dashboard), med kopiknappen til høyre. Den trengs bare for den ekte versjonen.
-2. **Last ned koden** med [den direkte lenken](https://github.com/IBE160-2026/G74-lund-osen/archive/refs/heads/main.zip) (eller Code → Download ZIP på [GitHub](https://github.com/IBE160-2026/G74-lund-osen)).
-3. **Pakk ut.** Windows: høyreklikk fila i Nedlastinger og velg «Pakk ut alle». Mac: dobbeltklikk fila. Ikke start fra inne i ZIP-fila.
-4. **Åpne** mappa `G74-lund-osen-main`, der README ligger, og **dobbeltklikk «Start den ekte versjonen»**. På Windows: den uten `.command`.
-[[8.47 flettet: steg 5 og 6 under]]
-5. **Lim inn API-nøkkelen** når vinduet spør (PowerShell på Windows, Terminal på Mac): høyreklikk eller Ctrl+V, på Mac Cmd+V, og trykk Enter. Nøkkelen vises som stjerner på Windows. Det er det eneste du må gjøre.
+1. **Last ned koden** med [den direkte lenken](https://github.com/IBE160-2026/G74-lund-osen/archive/refs/heads/main.zip) (eller Code → Download ZIP på [GitHub](https://github.com/IBE160-2026/G74-lund-osen)).
+2. **Pakk ut.** Windows: høyreklikk fila i Nedlastinger og velg «Pakk ut alle». Mac: dobbeltklikk fila. Ikke start fra inne i ZIP-fila.
+3. **Åpne** mappa `G74-lund-osen-main`, der README ligger, og **dobbeltklikk «Start den ekte versjonen»**. På Windows: den uten `.command`.
+   **Første gang** kan Windows og Mac stoppe fila fordi den er lastet ned fra nettet. Slik går du videre: [Windows](docs/hjelp.md#windows-advarer-mot-fila) og [Mac](docs/hjelp.md#mac-sier-at-fila-ikke-kan-åpnes).
+[[8.47 flettet: steg 4 og 5 under]]
+4. **Når vinduet ber om nøkkelen** (PowerShell på Windows, Terminal på Mac), åpner nettleseren eodhd.com. Lag en gratis konto på [eodhd.com](https://eodhd.com/register), eller logg inn. Kopier «API token» med kopiknappen på [dashbordet](https://eodhd.com/cp/dashboard). **KOM TILBAKE TIL DETTE VINDUET** og lim inn nøkkelen: høyreklikk eller Ctrl+V, på Mac Cmd+V, og trykk Enter. Nøkkelen vises som stjerner på Windows. Det er det eneste du må gjøre.
    [[BILDE etter 8.47: vinduet som ber om nøkkelen, med stjerner, i docs/bilder/readme/nokkelen.png]]
-6. **Vent [[MÅLES: målt tid, gruppen anslår 5–7 minutter]] første gang.** Vinduet henter kursene[[8.46 flettet:  og lista over Oslo Børs | 8.46 ikke flettet: (ingenting)]], og på Windows installerer det språkmodellen Gemma og lager snarveien «OSE Signal» på skrivebordet. Du trenger ikke gjøre noe. OSE Signal åpnes av seg selv i nettleseren, og omvisningen starter.
-[[8.47 ikke flettet: i stedet steg 5 og 6 under]]
-5. **Lim inn API-nøkkelen** når vinduet spør (PowerShell på Windows, Terminal på Mac): høyreklikk eller Ctrl+V, på Mac Cmd+V, og trykk Enter. Nøkkelen vises som stjerner på Windows. Spør det om uv først, skriver du `j` og trykker Enter.
-6. **Vent [[MÅLES: målt tid, gruppen anslår 5–7 minutter]] første gang,** og svar på de to spørsmålene i Windows innen 30 sekunder: `1` og Enter henter Gemma, og `j` og Enter lager snarveien «OSE Signal». OSE Signal åpnes av seg selv i nettleseren, og omvisningen starter.
+5. **Vent [[MÅLES: målt tid, gruppen anslår 5–7 minutter]] første gang.** Vinduet henter kursene[[8.46 flettet:  og lista over Oslo Børs | 8.46 ikke flettet: (ingenting)]], og på Windows installerer det språkmodellen Gemma og lager snarveien «OSE Signal» på skrivebordet. Du trenger ikke gjøre noe. OSE Signal åpnes av seg selv i nettleseren, og omvisningen starter.
+[[8.47 ikke flettet: i stedet steg 4 og 5 under]]
+4. **Når vinduet ber om nøkkelen** (PowerShell på Windows, Terminal på Mac): lag en gratis konto på [eodhd.com](https://eodhd.com/register), og kopier «API token» fra [dashbordet](https://eodhd.com/cp/dashboard) med kopiknappen til høyre. Lim den inn i vinduet: høyreklikk eller Ctrl+V, på Mac Cmd+V, og trykk Enter. Nøkkelen vises som stjerner på Windows. Spør det om uv først, skriver du `j` og trykker Enter.
+5. **Vent [[MÅLES: målt tid, gruppen anslår 5–7 minutter]] første gang,** og svar på de to spørsmålene i Windows innen 30 sekunder: `1` og Enter henter Gemma, og `j` og Enter lager snarveien «OSE Signal». OSE Signal åpnes av seg selv i nettleseren, og omvisningen starter.
 [[/8.47]]
-7. **Lukk vinduet** for å stoppe appen. Neste gang: dobbeltklikk snarveien «OSE Signal», på Mac «Start den ekte versjonen» igjen.
+6. **Lukk vinduet** for å stoppe appen. Neste gang: dobbeltklikk snarveien «OSE Signal», på Mac «Start den ekte versjonen» igjen.
 
-**Bare se demoen?** Dobbeltklikk «Start demoen» i steg 4, og hopp over steg 1 og 5[[8.47 ikke flettet: , utenom spørsmålene om uv og snarveien]]. Demoen trenger ingen konto, ingen nøkkel og ingen Gemma: den har oppdiktede selskaper og ferdige KI-tekster. Snarveien i Windows heter «OSE Signal (demo)», og begge kan ligge på samme maskin.
-
-**Første gang** kan Windows og Mac stoppe fila fordi den er lastet ned fra nettet. Slik går du videre: [Windows](docs/hjelp.md#windows-advarer-mot-fila) og [Mac](docs/hjelp.md#mac-sier-at-fila-ikke-kan-åpnes).
+**Bare se demoen?** Dobbeltklikk «Start demoen» i steg 3, og hopp over steg 4[[8.47 ikke flettet: , utenom spørsmålene om uv og snarveien]]. Demoen trenger ingen konto, ingen nøkkel og ingen Gemma: den har oppdiktede selskaper og ferdige KI-tekster. Snarveien i Windows heter «OSE Signal (demo)», og begge kan ligge på samme maskin.
 
 [[8.47 flettet: avsnittet under]]
 **KI-teksten** skrives av Gemma, en gratis språkmodell fra Google som kjører på maskinen. Den trenger 9,5 GB ledig, eller 15,3 GB hvis Ollama ikke er installert fra før, på disken og er prøvd med 15,7 GB minne. Er det ikke plass, eller feiler hentingen, virker appen uten KI-tekst, sier hvorfor og prøver igjen neste gang. Første gang språkmodellen starter, tar det [[MÅLES: målt tid for første start av modellen, fra prøven mandag og 8.51]], fordi den lastes inn i minnet. Har maskinen lite ledig minne, går det tregere; lukk da andre programmer. Gemma hentes automatisk på Windows. På Mac virker appen uten KI-tekst, eller med en egen nøkkel til en KI-tjeneste.
