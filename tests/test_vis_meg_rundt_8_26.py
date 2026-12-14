@@ -819,16 +819,20 @@ class TestDinEgenListeSomTavla:
 
     def test_den_ekte_versjonen_lenker_til_registreringen(self, ekte):
         """Ville feilet hvis den ekte versjonen ikke åpnet registreringen hos
-        EODHD i en ny fane, med samme adresse som startskriptet, eller hadde
-        siden fra demoen."""
+        EODHD i en ny fane, startskriptet åpnet noe annet enn dashbordet
+        (8.47), eller hadde siden fra demoen."""
         ekte.post("/min-liste/merk", data={"symbol": "EQNR", "til": "merk", "tilbake": "/"})
         kortene = _stegene(_side(ekte, "/min-liste"))
         assert (
             f'<a class="knapp" href="{app_modul.EODHD_REGISTRERING}" target="_blank" rel="noreferrer">Åpne eodhd.com'
             '<span class="pil" aria-hidden="true"> ↗</span><span class="skjult"> (åpnes i en ny fane)</span></a>'
         ) in kortene[0]
+        # Story 8.47 (gruppens tillegg 14.12 kl. 01:44, punkt 3): vinduet åpner
+        # dashbordet, som sender til innloggingen med lenken til
+        # registreringen, og siden lenker fortsatt rett til registreringen.
         for skript in ("start/start.ps1", "start/start.sh"):
-            assert app_modul.EODHD_REGISTRERING in (ROT / skript).read_text(encoding="utf-8"), skript
+            tekst = (ROT / skript).read_text(encoding="utf-8")
+            assert "https://eodhd.com/cp/dashboard" in tekst and app_modul.EODHD_REGISTRERING not in tekst, skript
         assert ekte.get("/eodhd-demo").status_code == 404
 
     def test_kallene_og_noekkelen_bak_spoersmaalstegnet(self, klient):
