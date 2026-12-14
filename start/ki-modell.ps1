@@ -147,6 +147,15 @@ function Ki-StartUtenVindu([string]$Fil, [string]$Argumenter) {
     $start = New-Object System.Diagnostics.ProcessStartInfo($Fil, $Argumenter)
     $start.UseShellExecute = $false
     $start.CreateNoWindow = $true
+    # Gjennomgangen 14.12, T4: arbeidsmappa er Ki-mappa, ikke mappa vinduet
+    # står i, så app-mappa kan slettes eller flyttes mens Ollama kjører.
+    if ($env:LOCALAPPDATA) {
+        try {
+            $mappe = Ki-Mappe
+            New-Item -ItemType Directory -Force -Path $mappe -ErrorAction Stop | Out-Null
+            $start.WorkingDirectory = $mappe
+        } catch { }
+    }
     return [System.Diagnostics.Process]::Start($start)
 }
 
