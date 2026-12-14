@@ -2,7 +2,7 @@
 title: "Brukertesten"
 status: aktiv
 created: 2026-10-23
-updated: 2026-12-14T13:20
+updated: 2026-12-14T14:09
 ---
 
 # Brukertesten
@@ -416,3 +416,5 @@ Føres etter testen, med dato, og også i [UX-loggen](ux-logg.md). Et funn om at
 *Status 2026-12-14 (gruppens svar kl. 13:05), for funnene fra 05.12 med «Velges av gruppen før 14.12» og de andre fra U133 til U147, slått opp i [UX-loggen](ux-logg.md) og på main:* U133 rettet gjennom U134 og U137, og SM-1 er nådd 13.12 «så vidt»; U134 rettet i 8.38 (#208–#212); U135 rettet i 8.37c (#205 og #206), omvisningen starter av seg selv; U136 rettet i 8.37c (#205 og #206), én knapp, «Omvisning»; U137 og U138 løst i 8.48 (#221); U139 rettet i 8.37c (#205 og #206), steg 3 peker på spørsmålstegnene; U140 funnet, ikke rettet; U141 rettet i 8.38 (#208–#212) og videreført i 8.43 (#217); U142 rettet i 8.42 (#215); U143 rettet i 8.34 (#198), «appen følger N av 18»; U144 rettet i 8.42 (#215); U145 rettet i 8.37a (#202); U146 rettet i 8.37b (#203); U147 rettet i 8.38 (#208–#212), med datoen på egen linje, men UX-loggen har fortsatt overskriften over kursgrafen som «venter på gruppen» (spørsmål 27, AKF13). Raden for brukertest 3, 13.12, står alt i tabellen (ført av 8.48).
 
 *Status 2026-12-14 (gruppens svar kl. 13:25 og valgene etter dem, rådet anbefalte det):* U147 er godkjent som den står og rettet i 8.38 og 8.39 (#208–#212 og #214): overskriften over kursgrafen er «Kursutvikling, ‹perioden› fram til ‹ukedag› ‹dato›», uten kodeendring. U140: steget «Hvorfor … fikk … av 3» på aksjesiden ringer alt inn alle tre kortene og summen (8.37c, #205 og #206); boksen flyttes så den ikke dekker Interesse-kortet, i en egen liten PR, og statusen føres når den er flettet.
+
+*Status 2026-12-14 (U140, gruppens svar kl. 13:25):* U140 er rettet i #224 (`9a4b1e2b`). Steget «Hvorfor … fikk … av 3» på aksjesiden har en bredere og lavere boks, så alle tre prikkene, i Trend, Bevegelse og Interesse, får ringen også ved 1366 × 768. Ringen rundt kortene og summen var der fra 8.37c (#205 og #206).
