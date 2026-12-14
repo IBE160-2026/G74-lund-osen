@@ -2,7 +2,7 @@
 title: 'Story 8.44: Funnene i den ekte versjonen 11.12'
 type: 'feature'
 created: '2026-12-11'
-updated: 2026-12-14T01:31
+updated: 2026-12-14T04:17
 status: 'draft'
 route: 'dispatch'
 baseline_commit: '749c8778'
@@ -1732,6 +1732,38 @@ Gjenstår: `d6bdc60f` (AKF9), fordi commiten endrer en test som fantes i `test_p
   minus): 1 feilet. Alle mutantene fanges. TH9 leser bare `prd.md` og har
   ingen mutant.
 - 01:30, hele settet på nytt på `1b63910c`, under låsen, uten `-n`.
+  Ferdig kl. 03:54 (2 t 24 min): 4 feilet, 9184 besto, 91 ble hoppet
+  over. Kjøringen ble ikke stoppet, bare ventesløyfa til agenten.
+  - `test_de_smaa_tekstene_8_38.py::TestSvarenePr5::test_s3_hjelpen_sier_ikke_halvfet`:
+    S3 mot T12, åpent som over.
+  - `test_rettingene_8_39.py::TestLaveSteg15::test_ech5_krever_paa_t_b_i_og_den_moerke_streken`:
+    testen fra 8.39 ventet ingen krever på raden «3 av 3: alle tre slo
+    ut», og BL12 fra gjennomgangen 13.12 (`ef77ea80`) ga raden
+    `svg.graf .signaldag.alle`. Testen følger BL12 i `fdf91c57`; ingen
+    sjekk er tatt bort.
+  - `test_periodevalget_min_liste_boersometer.py::TestAdressen::test_perioden_i_adressen_i_min_liste`:
+    testbasen har ingen aksjer i Min liste, og etter ECH9 fra
+    gjennomgangen 13.12 (`da132b6e`) lander «Min liste» da ved
+    `#aksjetoppen`. Testen venter `#aksjetoppen` i `2706946c`, med
+    perioden og sorteringen i lenken som før.
+  - `test_omvisningen_8_37c_nettleser.py::test_ringene_og_knappene[3-1366-768]`:
+    steg 18, `(18, 'ring som ikke får plass', [310.33, 326.33, 1082.98,
+    1186.98])`. Åpent, se «Åpent: steg 18 ved 1366×768» under «Til
+    gruppen før flettingen». Testen er ikke endret (regel 25).
+- 04:08–04:14, arbeidsmappa på `75e20682` med de to endrede testene, under
+  låsen: de to testene og resten av klassene deres besto (6 besto), og
+  `test_ringene_og_knappene[3-1366-768]` feilet med de samme tallene.
+- 04:15–04:16, bare `test_ringene_og_knappene[3-1366-768]`, i en
+  midlertidig worktree, under låsen:
+  - `c11b55ce`: stopper før, i steg 15 (`'ring under boksen'`).
+  - `948fc3bc`: steg 18, `'liten ring utenfor vinduet'`, [774.64, 794.64,
+    179, 300.27].
+  - `a34b32ba`: steg 18, `'liten ring under boksen'`, [721.52, 757.52, 171,
+    987.92], boksen [288, 752, 930, 1350].
+  - `193665c7` og `6f7dec16`: steg 18, `'ring som ikke får plass'`, de
+    samme tallene som på `1b63910c`.
+  Feilen i steg 18 kommer altså ikke fra de lave som er bygget 14.12. Den
+  har stått siden 13.12, og tallene endret seg med `193665c7`.
 
 ### Eldre tester som ble endret
 
@@ -1898,6 +1930,14 @@ på `564d0fdb` ga `(18, 'liten ring utenfor vinduet', [774.64, 794.64, 179,
 vinduet med tallene, og omvisningsdelen måler forklaringen i tre tilfeller
 (uten raden, gammel og ny tekst). Testen er ikke gjort mildere, og vei 2
 eller 3 er ikke valgt (regel 25).
+
+*Lagt til 2026-12-14 (agenten):* steg 18 feiler fortsatt ved 1366×768 i
+hele settet 14.12, nå med `(18, 'ring som ikke får plass', [310.33,
+326.33, 1082.98, 1186.98])`: etter `193665c7` står den lille ringen rundt
+«‹Måned› samlet» i vinduet, men under boksen (boksen er [288, 752, 930,
+1350]), så den tegnes ikke. Tallene for hver commit står under
+«Kjøringene». Vei 2 eller 3 er fortsatt ikke valgt, og testen er ikke
+endret (regel 25).
 
 ### Åpent: steg 15 ved 1366×768, boksen dekker hjørnet av grafen (13.12 kl. 00:06)
 
