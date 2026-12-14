@@ -2,7 +2,7 @@
 title: 'Story 8.47: Installasjonen uten hjelp'
 type: 'feature'
 created: '2026-12-13'
-updated: '2026-12-14T01:18'
+updated: '2026-12-14T01:20'
 status: 'in-progress'
 route: 'dispatch'
 baseline_commit: '9edb24a9'
@@ -702,6 +702,26 @@ Dokumentene etter svaret kl. 01:08, ordrett:
   stedet: skriv ose-signal.localhost:8000 i adressefeltet.» Etter: «I det gamle
   konsollvinduet i Windows kan teksten ikke trykkes på: skriv da
   ose-signal.localhost:8000 i adressefeltet.»
+
+Etter gruppens svar 14.12 kl. 01:22:
+
+- `0dc11da9`: svaret i spesifikasjonen.
+- `f15f8ac3` **Testene for svaret kl. 01:22, som feiler først.** Det gamle
+  konsollvinduet får gruppens linje, Windows Terminal bare lenken, og
+  testen for adressen og porten har ett navngitt unntak (`GAMLE_VINDUET`).
+  **Denne commiten trenger en rød kjøring**, sammen med `6bfa9e85` og
+  `123c437f`.
+- `cb9fceaf` **Rettingen.** Linja i `snarvei.ps1`, og `docs/installasjon.md`
+  og `docs/hjelp.md` (regel 19). Denne commiten skal gi den grønne kjøringen.
+
+Dokumentene etter svaret kl. 01:22, ordrett: `docs/installasjon.md` sier nå
+«I det gamle konsollvinduet i Windows, der ingen tekst kan trykkes på, står i
+stedet «OSE Signal åpnes i nettleseren. Åpnet den seg ikke, skriv
+ose-signal.localhost:8000 i adresselinja.»», og `docs/hjelp.md` sier «I det
+gamle konsollvinduet i Windows, der teksten ikke kan trykkes på, står i
+stedet «OSE Signal åpnes i nettleseren. Åpnet den seg ikke, skriv
+ose-signal.localhost:8000 i adresselinja.» 127.0.0.1:8000 virker også, og den
+adressen bruker Mac.»
 
 Ikke endret (lav, bare fakta): hentingen skriver «OSE_KI_OLLAMA_URL er ikke en
 adresse som http://127.0.0.1:11434. …» (`src/ki_tekst.py` 165) bare når
