@@ -454,6 +454,17 @@ class TestKIKoden:
         assert "$KiZipUrl = 'https://github.com/ollama/ollama/releases/latest/download/ollama-windows-{0}.zip'" in tekst
         assert "Join-Path $env:LOCALAPPDATA 'OSE Signal'" in tekst
 
+    def test_proxyen_faar_paaloggingen_fra_windows(self):
+        """ECH11a i gjennomgangen 14.12 (lav). Ville feilet hvis Ki-Last ikke
+        sendte Windows-påloggingen til en proxy som krever den, som gir 407,
+        eller satte den på en proxy som ikke finnes."""
+        tekst = "\n".join(_kode(KI))
+        last = tekst[tekst.index("function Ki-Last(") : tekst.index("function Ki-HentOllama(")]
+        linja = "if ($foresp.Proxy) { $foresp.Proxy.Credentials = [Net.CredentialCache]::DefaultNetworkCredentials }"
+        assert last.count(linja) == 1
+        assert last.index("$foresp = [Net.HttpWebRequest]::Create($Url)") < last.index(linja)
+        assert last.index(linja) < last.index("$svar = $foresp.GetResponse()")
+
     def test_serve_startes_uten_vindu(self):
         """AK7. Ville feilet hvis ollama serve ble startet gjennom
         Start-Process, som kan vise et vindu, og ikke med CreateNoWindow uten
