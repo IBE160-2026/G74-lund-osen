@@ -1250,6 +1250,9 @@ if (typeof module === "object" && module.exports) {
     skriv("sessionStorage", O.STEGET, O.tilstand(j, 1, her(), s.nr));
     if (!boksen) lagBoksen();
     boksen.replaceChildren();
+    // Gjennomgangen av 8.48 (L4): i steg 3 åpner omvisningen hjelpen utenfor
+    // boksen, så boksen er ikke modal for skjermleseren der.
+    boksen.setAttribute("aria-modal", s.handling === "hjelpen" ? "false" : "true");
     // Story 8.42 (spørsmål 27): en smalere boks i steget (omvisning.py, boks).
     boksen.classList.toggle("omvisning-smal", s.boks === "smal");
     boksen.classList.toggle("oeverst", s.boks === "oeverst");
