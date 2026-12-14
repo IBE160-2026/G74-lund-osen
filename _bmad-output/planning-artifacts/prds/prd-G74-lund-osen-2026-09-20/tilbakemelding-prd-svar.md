@@ -2,7 +2,7 @@
 title: "Svar på tilbakemeldingen på PRD-en"
 status: aktiv
 created: 2026-11-17
-updated: 2026-12-14T13:19
+updated: 2026-12-14T20:58
 ---
 
 # Svar på tilbakemeldingen på PRD-en
@@ -68,6 +68,18 @@ ordliste med tolv ord og regelen om målingen i FR-603.
 | §7 Refleksjonsspørsmål | Ikke gjort, fordi spørsmålene besvares i refleksjonsrapporten. Spørsmål 2 står også som åpent punkt 27 i [§8](prd.md#8-åpne-punkter) |
 
 *Lagt til 2026-12-14 (gruppens svar kl. 13:35):* raden «§7 Refleksjonsspørsmål»: Gjort 14.12: gruppen besvarte begge spørsmålene i refleksjonsrapporten. Åpent punkt 27 i §8 er lukket.
+
+*Rettet 2026-12-14 (kl. 20:51):* linja kl. 13:35 sa at begge spørsmålene var besvart. Spørsmål 2 var da bare delvis besvart i rapporten; det fulle svaret kom kl. 20:49 og står under.
+
+*Lagt til 2026-12-14 (gruppens svar kl. 20:51):* gruppens svar, ordrett:
+
+Spørsmål 1 (datert linje i stedet for å skrive om kravet):
+
+«Etter tilbakemeldingen fra faglæreren skrev vi om kravdokumentet 12.11. Deretter førte vi endringene med dato i en egen endringslogg. Det gjorde det enkelt å gå tilbake og se hva vi hadde endret og hvorfor. Ulempen merket vi da vi gikk gjennom kravene 10.12. De fleste avvikene skyldtes at kravteksten var utdatert. Både sorteringen av «Retning» (FR-102) og beskrivelsen av «Eksempeltall» (FR-411) sto fortsatt med gammel tekst i kravdokumentet. Vi måtte derfor lese både kravdokumentet og endringsloggen for å finne ut hva som faktisk gjaldt. Skulle vi gjort det igjen, ville vi beholdt endringsloggen, men oppdatert kravene samtidig. Da hadde vi fortsatt hatt historikken tilgjengelig og spart tid på å kontrollere krav som allerede var oppfylt i appen.»
+
+Spørsmål 2 (KI-tekst med riktige tall, men misvisende mening):
+
+«Vi ser at dette bare delvis kan testes automatisk. Dersom en aksje har fått retningen «Blandet», kan vi for eksempel lage en test som stopper en KI-tekst som beskriver signalet som entydig positivt eller negativt. Det er vanskeligere å kontrollere hvordan en tekst blir oppfattet av den som leser den. Derfor ville vi bedt en testperson forklare med egne ord hva KI-teksten fortalte, og sammenlignet svaret med det signalet faktisk viste.»
 
 *Lagt til 2026-12-14 (gruppens svar kl. 13:35):* radene «2 Dette fungerer godt» og «§6 Før dere går videre»: brukertest 3 ble tatt 13.12 i demoen, og forklaringen kom under 5 minutter, «så vidt», så SM-1 er nådd ([`docs/brukertest.md`](../../../../docs/brukertest.md)). Punkt 13 og 21 i §8 ble lukket 10.12 med faglærers beskjed 09.12, og venter ikke lenger på faglærer.
 

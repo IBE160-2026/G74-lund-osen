@@ -2,8 +2,8 @@
 title: 'Story 8.47: Installasjonen uten hjelp'
 type: 'feature'
 created: '2026-12-13'
-updated: 2026-12-14T15:54
-status: 'in-progress'
+updated: 2026-12-14T21:14
+status: 'done'
 route: 'dispatch'
 baseline_commit: '9edb24a9'
 context:
@@ -1541,3 +1541,4 @@ Etter:
 
 > Vinduet har hentet Gemma eller funnet modellen i Ollama, eller hentingen har fått KI-tekst fra modellen, og det står i `data\ki-modell-klar`. KI-teksten lages bare for inneværende børsdag, av en henting etter kl. 22. Gjelder siden en eldre børsdag, står det at teksten lages fra neste henting, ikke for denne dagen. Står `OSE_KI_TJENESTE=av` i `.env`, står lenken «Slik slår du den på» i stedet. Får hentingen ikke laget tekst fordi modellen eller nøkkelen ikke virker, sletter den fila, og lenken kommer tilbake.
 
+*Ferdig 2026-12-14:* flettet i `8d95a9ae` (#225) kl. 19:35, etter gruppens ja kl. 18:35 til installasjonstesten, låst til head-en `ac71974d`, med CI grønn i alle fire jobbene (run 49352605978). Etter svaret kl. 18:35 kom to rettelser før flettingen: nettleseren åpner eodhd.com 15 sekunder etter forklaringen om nøkkelen (`8498c2d8`, testene feilet først, 6 failed), og tiden første gang er «ca. 8 minutter» i stedet for `[målt tid]` (`ac71974d`), delen av T8 om tiden. Plassen og grensen i `Ki-Plass`, resten av T8, er ikke slått opp ved føringen. Main (`2962ad4c`) ble slått inn i `bf3a2fe1`, og avtrykkene i `tests/test_docker.py` er regnet ut på nytt i `0367b762`. Ingen ny migrering. Radene i `docs/kvalitetssikring.md` er ført.
