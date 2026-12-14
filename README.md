@@ -18,9 +18,7 @@ Appen viser 15 aksjer på Oslo Børs som omsettes mye, fra minst åtte bransjer.
 
 Versjon 1 er ferdig. Under «Ekstra» i «Status» finner du det som er utviklet utover briefen.
 
-[[8.48: bildet tas på nytt av demoen etter at 8.48 er flettet, samme utsnitt og samme tekst]]
-
-![Toppen av aksjesiden i demoen – navnet, 3 av 3, ↓ Negativ, T -1 B -1 I -1 og «Hvorfor signalet ble 3» med de tre sjekkene, med oppdiktede selskaper og kurser, ikke data fra Oslo Børs](docs/appen/aksjesiden-brfe-demo.png)
+![Toppen av aksjesiden i demoen – navnet, 3 av 3, ↓ Negativ, T -1 B -1 I -1 og «Hvorfor signalet ble 3» med de tre sjekkene, med oppdiktede selskaper og kurser, ikke data fra Oslo Børs](docs/appen/aksjesiden-topp-brfe-demo.png)
 *Hva signalet sier: Brattfjell Energi (oppdiktet) fikk 3 av 3 fredag. De tre sjekkene viser hvorfor.*
 
 **Innhold:** [Kom i gang](#kom-i-gang-nedlasting-og-installasjon) · [Status](#status) · [Tester](#tester) · [Dokumentene](#dokumentene) · [Mappestruktur](#mappestruktur) · [Medlemmer](#medlemmer)
