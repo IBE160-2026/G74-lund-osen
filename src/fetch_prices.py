@@ -1041,9 +1041,17 @@ def hent_boerslista_om_den_mangler(
         return
     try:
         tom = valg.boerslista_er_tom(tilkobling)
+        # Gjennomgangen av 8.46, T12 (ECH3): som signalet i ettertid
+        # (bare_migrert, gjennomgangen BH1) migrerer lista aldri basen fra
+        # finally i kjoer. Staar basen ikke paa siste versjon, for eksempel
+        # naar tidskontrollen sa nei foer hentingen roerte basen, venter
+        # lista til hentingen eller webserveren har migrert den.
+        migrert = versjon(tilkobling) == siste_versjon(lagring_sqlite.MIGRASJONSKATALOG)
+    except BASEFEIL:
+        return
     finally:
         tilkobling.close()
-    if not tom:
+    if not tom or not migrert:
         return
     fil = boerslista.listefil(mapper)
     mappe = mapper[0]
