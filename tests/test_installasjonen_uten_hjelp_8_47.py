@@ -110,6 +110,23 @@ AAPNE = {
 }
 
 
+# T2 (gruppens svar 14.12, «Sjekk med /api/user»): nøkkelen sjekkes med
+# /api/user før den lagres. Ved 401 eller 403 står gruppens linje, ordrett, og
+# vinduet spør igjen uten å lagre. Kan den ikke sjekkes (uten nett, tidsavbrudd
+# eller en annen feil), lagres den som før, og vinduet sier det kort.
+AVVIST = "EODHD godtok ikke nøkkelen. Lim den inn på nytt."
+USJEKKET = "Nøkkelen kunne ikke sjekkes hos EODHD nå, så den lagres uten sjekk."
+LOEKKA = {PS1: "while ($true) {", SH: "while :; do"}
+SJEKKEN = {
+    PS1: ["$sjekk = Sjekk-Noekkel $noekkel", "if ($sjekk -ne 5) { break }", f"Write-Host '{AVVIST}'"],
+    SH: ['sjekk_noekkel "$noekkel"', "sjekk=$?", '[ "$sjekk" = 5 ] || break', f'echo "{AVVIST}"'],
+}
+ETTER_LOEKKA = {
+    PS1: ["}", f"if ($sjekk -ne 0) {{ Write-Host '{USJEKKET}' }}"],
+    SH: ["done", f'[ "$sjekk" = 0 ] || echo "{USJEKKET}"'],
+}
+
+
 def _venter_paa_tast(linjer: list[str]) -> list[str]:
     return [l for l in linjer if re.search(r"\bRead-Host\b|Les-Med-Frist|ReadKey|\[Console\]::ReadLine|\bread\b", l)]
 
@@ -226,7 +243,10 @@ class TestNoekkelen:
         registreringssiden i stedet for dashbordet (EODHD sender derfra til
         innlogging, sjekket 14.12), eller spørsmålet ikke sto rett under."""
         _, kode, b = self._boksen(sti)
-        assert kode[b + 1 : b + 2 + len(SPOERSMAALET[sti])] == [AAPNE[sti], *SPOERSMAALET[sti]]
+        # T2 (gruppens svar 14.12): spørsmålet står først i løkka, som spør
+        # igjen når EODHD avviser nøkkelen.
+        ventet = [AAPNE[sti], LOEKKA[sti], *SPOERSMAALET[sti]]
+        assert kode[b + 1 : b + 1 + len(ventet)] == ventet
         assert "eodhd.com/register" not in "\n".join(kode)
 
     @pytest.mark.parametrize("sti", [PS1, SH])
@@ -303,6 +323,185 @@ class TestNoekkelen:
         assert ("Gemma" in TAKK[sti]) is (sti == PS1) and "Gemma" not in TAKK_UTEN_GEMMA
         variabel = {PS1: "$FoersteGangTid", SH: "$FOERSTE_GANG_TID"}[sti]
         assert sum(variabel in l for l in kode if l != TIDEN[sti]) == 1
+
+
+class _Eodhd(BaseHTTPRequestHandler):
+    """En falsk EODHD (TH1 i gjennomgangen 14.12). Nøkkelen velger svaret:
+    «treg» svarer først etter 3 sekunder."""
+
+    kall: list = []
+    STATUS = {"falsk-riktig": 200, "falsk-feil": 401, "falsk-sperret": 403, "falsk-nede": 500, "falsk-kvote": 429}
+
+    def do_GET(self):  # noqa: N802
+        from urllib.parse import parse_qs, urlsplit
+
+        deler = urlsplit(self.path)
+        sporring = parse_qs(deler.query)
+        type(self).kall.append((deler.path, sporring))
+        noekkel = sporring.get("api_token", [""])[0]
+        if noekkel == "falsk-treg":
+            time.sleep(3)
+        status = self.STATUS.get(noekkel, 200)
+        data = json.dumps({"apiRequests": 1, "dailyRateLimit": 20, "extraLimit": 0}).encode()
+        try:
+            self.send_response(status)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+        except OSError:
+            return
+
+    def log_message(self, *_):
+        pass
+
+
+@pytest.fixture
+def eodhd(monkeypatch):
+    """Den falske EODHD, med KVOTE_URL i fetch_prices pekt dit."""
+    import fetch_prices as fp
+
+    klasse = type("FalskEodhd", (_Eodhd,), {"kall": []})
+    tjener, url = _tjener(klasse)
+    monkeypatch.setattr(fp, "KVOTE_URL", f"{url}/api/user")
+    monkeypatch.setattr(fp, "SJEKK_TIDSFRIST", 1)
+    yield fp, klasse
+    tjener.shutdown()
+    tjener.server_close()
+
+
+class TestNoekkelenSjekkes:
+    """T2 (gruppens svar 14.12): nøkkelen sjekkes med /api/user før takken.
+    Sjekken går gjennom hent_kvote i fetch_prices.py, den eneste funksjonen
+    som kaller /api/user (AD-2), og nøkkelen går til den i miljøet, aldri på
+    kommandolinja."""
+
+    @pytest.mark.parametrize(
+        ("noekkel", "kode"),
+        [
+            ("falsk-riktig", 0),
+            ("falsk-feil", 5),
+            ("falsk-sperret", 5),
+            ("falsk-nede", 6),
+            ("falsk-kvote", 6),
+            ("falsk-treg", 6),
+        ],
+    )
+    def test_svaret_fra_eodhd_gir_koden(self, eodhd, monkeypatch, capsys, noekkel, kode):
+        """Ville feilet hvis en nøkkel EODHD avviser med 401 eller 403, ble
+        godtatt, eller hvis en annen feil eller et tidsavbrudd avviste
+        nøkkelen og låste brukeren ute, eller hvis sjekken ventet 30 sekunder
+        i stedet for tidsfristen. Nøkkelen står aldri i utskriften."""
+        fp, klasse = eodhd
+        monkeypatch.setenv("EODHD_API_KEY", noekkel)
+        with pytest.raises(SystemExit) as slutt:
+            fp.main(["--sjekk-noekkel"])
+        assert slutt.value.code == kode
+        assert [sti for sti, _ in klasse.kall] == ["/api/user"]
+        assert klasse.kall[0][1] == {"api_token": [noekkel], "fmt": ["json"]}
+        ut = capsys.readouterr()
+        assert "falsk-" not in ut.out + ut.err and ut.out.strip(), ut
+
+    def test_uten_nett_lagres_noekkelen(self, eodhd, monkeypatch, capsys):
+        """Ville feilet hvis vinduet avviste nøkkelen når EODHD ikke kan
+        nås, eller skrev adressen med nøkkelen fra feilen."""
+        fp, _ = eodhd
+
+        def get(url, params, timeout):
+            raise fp.requests.ConnectionError(f"{url}?api_token={params['api_token']}")
+
+        monkeypatch.setattr(fp.requests, "get", get)
+        monkeypatch.setenv("EODHD_API_KEY", "falsk-uten-nett")
+        with pytest.raises(SystemExit) as slutt:
+            fp.main(["--sjekk-noekkel"])
+        assert slutt.value.code == 6
+        ut = capsys.readouterr()
+        assert "falsk-" not in ut.out + ut.err and "ConnectionError" in ut.out
+
+    def test_uten_noekkel_ingen_kall(self, eodhd, monkeypatch):
+        """Ville feilet hvis sjekken kalte EODHD uten en nøkkel i miljøet,
+        eller leste nøkkelen fra .env."""
+        fp, klasse = eodhd
+        monkeypatch.delenv("EODHD_API_KEY", raising=False)
+        with pytest.raises(SystemExit) as slutt:
+            fp.main(["--sjekk-noekkel"])
+        assert slutt.value.code == 6 and klasse.kall == []
+
+    @pytest.mark.parametrize("sti", [PS1, SH])
+    def test_loekka_sjekker_foer_noekkelen_lagres(self, sti):
+        """Ville feilet hvis nøkkelen ble lagret før sjekken, eller etter et
+        nei fra EODHD, hvis vinduet ikke spurte igjen med gruppens linje, eller
+        hvis den ikke lagret og sa fra kort når sjekken ikke kunne gjøres."""
+        kode = _kode(sti)
+        loekka = kode.index(LOEKKA[sti])
+        sporsmaal = kode.index(SPOERSMAALET[sti][0])
+        sjekken = kode.index(SJEKKEN[sti][0])
+        assert loekka < sporsmaal < sjekken
+        assert kode[sjekken : sjekken + len(SJEKKEN[sti])] == SJEKKEN[sti]
+        etter = sjekken + len(SJEKKEN[sti])
+        assert kode[etter : etter + len(ETTER_LOEKKA[sti])] == ETTER_LOEKKA[sti]
+        lagres = {
+            PS1: '[IO.File]::WriteAllText((Join-Path (Get-Location) \'.env\'), (($nye -join "`r`n") + "`r`n"), (New-Object System.Text.UTF8Encoding($false)))',
+            SH: "mv .env.ny .env",
+        }[sti]
+        assert kode.count(lagres) == 1 and kode.index(lagres) > etter
+        assert sum(AVVIST in l for l in kode) == 1 and sum(USJEKKET in l for l in kode) == 1
+
+    @WINDOWS
+    @pytest.mark.parametrize(("noekkel", "kode"), [("falsk-riktig", 0), ("falsk-feil", 5), ("falsk-nede", 6)])
+    def test_sjekk_noekkel_i_powershell(self, tmp_path, noekkel, kode):
+        """Ville feilet hvis Sjekk-Noekkel skrev noe i vinduet, ga nøkkelen
+        på kommandolinja eller i loggfila, ikke ga koden fra sjekken, eller
+        lot EODHD_API_KEY stå igjen i miljøet etterpå."""
+        from test_dobbeltklikk import _funksjonen_i_start_ps1
+
+        falsk = tmp_path / "falsk"
+        falsk.mkdir()
+        (falsk / "uv.cmd").write_text(
+            "@echo sjekk %*\r\n"
+            '@if "%EODHD_API_KEY%"=="falsk-riktig" exit /b 0\r\n'
+            '@if "%EODHD_API_KEY%"=="falsk-feil" exit /b 5\r\n'
+            "@exit /b 6\r\n",
+            encoding="utf-8",
+        )
+        logg = tmp_path / "data" / "start.log"
+        navn = ("Ny-Datamappe", "Les-Delt", "Kjoer-Steg", "Sjekk-Noekkel")
+        funksjonene = "\n".join(_funksjonen_i_start_ps1(n) for n in navn)
+        skript = (
+            "[Console]::OutputEncoding = [Text.Encoding]::UTF8\n$ErrorActionPreference = 'Stop'\n"
+            f"$Logg = '{logg}'\n{funksjonene}\n$env:EODHD_API_KEY = 'fra-foer'\n"
+            f"$k = Sjekk-Noekkel '{noekkel}'\nWrite-Host \"KODE $k ETTER $env:EODHD_API_KEY\""
+        )
+        ut = _ps(skript, {"PATH": f"{falsk}{os.pathsep}{os.environ['PATH']}"})
+        assert ut.stdout.splitlines() == [f"KODE {kode} ETTER fra-foer"], ut.stdout + ut.stderr
+        innhold = logg.read_text(encoding="utf-8")
+        assert "sjekk run python src/fetch_prices.py --sjekk-noekkel" in innhold and "falsk-" not in innhold
+
+    @pytest.mark.skipif(_bash() is None, reason="krever bash")
+    @pytest.mark.parametrize(("noekkel", "kode"), [("falsk-riktig", 0), ("falsk-feil", 5), ("falsk-nede", 6)])
+    def test_sjekk_noekkel_i_bash(self, tmp_path, noekkel, kode):
+        """Som over, for vinduet på Mac."""
+        tekst = SH.read_text(encoding="utf-8")
+        start = tekst.index("sjekk_noekkel() {")
+        funksjonen = tekst[start : tekst.index("\n}\n", start) + 3]
+        logg = tmp_path / "data" / "start.log"
+        skript = (
+            f'LOGG="{logg.as_posix()}"\n'
+            'uv() { echo "sjekk $*"; case "${EODHD_API_KEY:-}" in falsk-riktig) return 0 ;; '
+            "falsk-feil) return 5 ;; *) return 6 ;; esac; }\n"
+            f'{funksjonen}sjekk_noekkel "{noekkel}"\necho "KODE $? ETTER ${{EODHD_API_KEY:-tom}}"\n'
+        )
+        ut = subprocess.run([_bash(), "-c", skript], capture_output=True, timeout=30, check=False)
+        assert ut.stdout.decode("utf-8").splitlines() == [f"KODE {kode} ETTER tom"], ut
+        innhold = logg.read_text(encoding="utf-8")
+        assert "sjekk run python src/fetch_prices.py --sjekk-noekkel" in innhold and "falsk-" not in innhold
+
+    def test_dokumentene_sier_at_noekkelen_sjekkes(self):
+        """Regel 19. Ville feilet hvis installasjonen eller hjelpen ikke sa at
+        nøkkelen sjekkes med /api/user før den lagres, og hva vinduet sier
+        når EODHD avviser den."""
+        for tekst in (installasjonen(), HJELP.read_text(encoding="utf-8")):
+            assert f"«{AVVIST}»" in tekst and "`/api/user`" in tekst
 
 
 # Gruppens svar 14.12 kl. 01:47, ordrett der det er gruppens ord: korte
