@@ -70,7 +70,7 @@ class TestLastingen:
         falsk, linjer = LasteOllama(), []
         assert OllamaModell(hent=falsk).last(linjer.append) is None
         assert falsk.kall == [
-            ("POST", f"{STANDARD_URL}/api/generate", {"model": MODELL, "keep_alive": "30m"}, 600),
+            ("POST", f"{STANDARD_URL}/api/generate", {"model": MODELL, "keep_alive": "5m"}, 600),
         ]
         assert linjer == [START, KLAR]
 
@@ -86,7 +86,11 @@ class TestLastingen:
             (requests.Timeout("for sent"), TIDEN_UTE),
             ((500, {"error": "hemmelig feiltekst"}), "språkmodellen kunne ikke startes: Ollama svarte HTTP 500"),
             ((404, {"error": "hemmelig feiltekst"}), f"modellen {MODELL} er ikke hentet (ollama pull {MODELL})"),
-            (requests.ConnectionError("borte"), "Ollama svarer ikke (kjører den?)"),
+            # L8: Ollama svarte på sjekken og døde under lastingen.
+            (requests.ConnectionError("borte"), "språkmodellen kunne ikke startes: Ollama sluttet å svare"),
+            # L1: 200 uten "done": true er ikke en lastet modell.
+            ((200, {"response": ""}), "språkmodellen kunne ikke startes (uventet svar)"),
+            ((200, None), "språkmodellen kunne ikke startes (uventet svar)"),
             (
                 requests.exceptions.ChunkedEncodingError("brutt"),
                 "språkmodellen kunne ikke startes (ChunkedEncodingError)",
@@ -112,14 +116,63 @@ class TestLastingen:
 
         linjer = []
         try:
-            grunn = OllamaModell(hent=henger, lastegrense=0.3, fremdrift=0.05).last(linjer.append)
+            # L16: 1 s, så testen ikke avhenger av tidene på maskinen.
+            grunn = OllamaModell(hent=henger, lastegrense=1.0, fremdrift=0.2).last(linjer.append)
         finally:
             slipp.set()
         assert grunn.startswith("språkmodellen ble ikke klar innen")
         assert linjer[0] == START
         venter = [l for l in linjer if l.startswith("Venter fortsatt på språkmodellen, ")]
-        assert venter and all(l.endswith(" min så langt. Grensen er 0 s.") for l in venter)
+        assert venter and all(l.endswith(" min så langt. Grensen er 1 s.") for l in venter)
         assert KLAR not in linjer
+
+    def test_den_oevre_grensen(self):
+        """T6 i gjennomgangen: lastingen svarer «klar» først etter 5 s, men
+        grensen er 1 s. Ville feilet med en mutant uten grense, som ventet på
+        svaret og sa at modellen var klar."""
+        import time
+
+        slipp = threading.Event()
+
+        def sen(metode, url, json, frist):
+            slipp.wait(5)
+            return 200, LASTET
+
+        start = time.monotonic()
+        try:
+            grunn = OllamaModell(hent=sen, lastegrense=1.0, fremdrift=0.2).last(lambda _: None)
+        finally:
+            brukt = time.monotonic() - start
+            slipp.set()
+        assert grunn == "språkmodellen ble ikke klar innen 1 s"
+        assert brukt < 2.5
+
+    def test_varigheten_og_ventelinja(self):
+        """L7: grensen og ventelinja med vanlige ord."""
+        assert ki_lokal.varighet(600) == "10 minutter"
+        assert ki_lokal.varighet(60) == "1 minutt"
+        assert ki_lokal.varighet(30) == "30 s"
+        assert (
+            ki_lokal.ventelinje(60, 600) == "Venter fortsatt på språkmodellen, 1 min så langt. Grensen er 10 minutter."
+        )
+        assert (
+            ki_lokal.ventelinje(120, 600) == "Venter fortsatt på språkmodellen, 2 min så langt. Grensen er 10 minutter."
+        )
+
+    def test_lastes_en_gang_per_kjoering(self):
+        """L12: ved nytt forsøk (2.3b) kalles KI-steget to ganger i samme
+        kjøring. Ville feilet hvis modellen ble lastet, og linjene skrevet,
+        to ganger."""
+        falsk, linjer = LasteOllama(), []
+        modell = OllamaModell(hent=falsk)
+        assert modell.last(linjer.append) is None and modell.last(linjer.append) is None
+        assert len(falsk.lastinger) == 1 and linjer == [START, KLAR]
+
+    def test_alle_grunnene_fra_lastingen_har_prefikset(self):
+        """L3: rådet og merket velges etter LASTINGEN. Ville feilet hvis en
+        grunn fra lastingen mistet prefikset."""
+        for lasting in (requests.Timeout("x"), (500, None), (200, None), requests.ConnectionError("x")):
+            assert OllamaModell(hent=LasteOllama(lasting)).last(lambda _: None).startswith(ki_lokal.LASTINGEN)
 
     def test_nettsperren_svelges_ikke(self):
         """En AssertionError i tråden (nettsperren i testene) reises igjen."""
@@ -236,7 +289,7 @@ class TestKommandoen:
         falsk = LasteOllama()
         kode, ut = self.kjoer_kommandoen(env_fil, miljoe, falsk)
         assert (kode, ut) == (0, LINJA + "ferdig\n")
-        assert falsk.lastinger == [({"model": MODELL, "keep_alive": "30m"}, 600)]
+        assert falsk.lastinger == [({"model": MODELL, "keep_alive": "5m"}, 600)]
         assert falsk.tekster == 0
         assert all(k[1].startswith(STANDARD_URL) for k in falsk.kall)
 
