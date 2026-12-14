@@ -299,6 +299,15 @@ function Ki-Last([string]$Url, [string]$Til, [int]$Grense) {
     }
 }
 
+function Ki-ZipUrl([string]$Arkitektur = $env:PROCESSOR_ARCHITECTURE, [string]$W6432 = $env:PROCESSOR_ARCHITEW6432) {
+    # Zip-fila for maskinen: arm64 på ARM, også når PowerShell kjører som
+    # 32-biters prosess (PROCESSOR_ARCHITEW6432), ellers amd64. Testene
+    # setter adressen med OSE_START_OLLAMA_ZIP (gjennomgangen 14.12, TH4).
+    if ($env:OSE_START_OLLAMA_ZIP) { return $env:OSE_START_OLLAMA_ZIP }
+    $arm = ($Arkitektur -eq 'ARM64') -or ($W6432 -eq 'ARM64')
+    return ($KiZipUrl -f $(if ($arm) { 'arm64' } else { 'amd64' }))
+}
+
 function Ki-HentOllama([int]$Grense) {
     # Zip-fila pakkes ut i en egen mappe, som så får navnet Ollama, og
     # zip-fila slettes. Gir stien til ollama, eller $null etter linja.
@@ -306,11 +315,7 @@ function Ki-HentOllama([int]$Grense) {
     $zip = Join-Path $mappe 'ollama-windows.zip'
     $ny = Join-Path $mappe 'Ollama.ny'
     $maal = Join-Path $mappe 'Ollama'
-    $url = $env:OSE_START_OLLAMA_ZIP
-    if (-not $url) {
-        $arm = ($env:PROCESSOR_ARCHITECTURE -eq 'ARM64') -or ($env:PROCESSOR_ARCHITEW6432 -eq 'ARM64')
-        $url = $KiZipUrl -f $(if ($arm) { 'arm64' } else { 'amd64' })
-    }
+    $url = Ki-ZipUrl
     Write-Host 'Henter Ollama, programmet Gemma kjører i. Det legges i brukermappa di og trenger ikke administratorrettigheter.'
     try {
         New-Item -ItemType Directory -Force -Path $mappe -ErrorAction Stop | Out-Null
