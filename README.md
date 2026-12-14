@@ -149,7 +149,7 @@ På Mac kan appen brukes uten KI-tekst eller med egen API-nøkkel til en KI-tjen
 ### API-nøkler
 
 Appen kjøres lokalt. Ingen nøkkel følger med appen eller repoet.
-- **Den ekte versjonen** trenger `EODHD_API_KEY`, en gratis nøkkel fra [eodhd.com](https://eodhd.com). Vilkårene lar oss ikke dele vår nøkkel eller dataene, så du lager din egen konto. Vinduet skriver nøkkelen i `.env`. Gratisnivået gir 20 kall i døgnet: 15 aksjer fra start, ett kall hver (med «Følg en aksje» opptil 18), og 1 for hovedindeksen: med 15 aksjer brukes 16 av 20 kall, 4 til overs; med 18 er 1 til overs. Første gang går ett kall til lista over aksjene på Oslo Børs. Kall som er igjen om kvelden, brukes til å måle omsetningen for andre aksjer.
+- **Den ekte versjonen** trenger `EODHD_API_KEY`, en gratis nøkkel fra eodhd.com. Vilkårene lar oss ikke dele vår nøkkel eller dataene, så du lager din egen konto. Vinduet skriver nøkkelen i `.env`. Gratisnivået gir 20 kall i døgnet, og appen bruker 16 av dem med 15 aksjer. Hvordan kallene brukes: [installasjonen](docs/installasjon.md).
 - **KI-teksten** trenger ingen nøkkel med Gemma. Vil du heller bruke en KI-tjeneste, velger du den med `OSE_KI_TJENESTE` og legger inn én nøkkel: `OSE_KI_GEMINI_NOKKEL` (Gemini), `OSE_KI_ANTHROPIC_NOKKEL` (Anthropic) eller `OSE_KI_OPENAI_NOKKEL` (OpenAI). Navnene står i [`.env.example`](.env.example) og i [Teknologi og nøkler](_bmad-output/planning-artifacts/architecture/teknologi-og-noekler.md).
 
 **Docker, uv, Linux og hjelp når du står fast:** [Installasjonen](docs/installasjon.md).
