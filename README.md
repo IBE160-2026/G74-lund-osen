@@ -43,7 +43,7 @@ Demoen kan prøves uten konto eller API-nøkkel. Den bruker oppdiktede selskaper
 **Før du starter**
 
 - Du trenger internettilgang.
-- Første installasjon tar ca. **[[MÅLES: målt tid, gruppen anslår 5–7]]** minutter.
+- Første installasjon tar **ca. 8 minutter**.
 - På Windows trenger du 9,5 GB ledig lagringsplass, eller 15,3 GB dersom Ollama ikke allerede er installert.
 - Mac: vi har ikke hatt en Mac å prøve på. Startfilene er testet automatisk på macOS i CI, men ikke av oss på en ekte Mac. Virker de ikke, se [installasjonen](docs/installasjon.md) for Docker eller uv.
 
@@ -69,8 +69,7 @@ Første gang kommer en sikkerhetsadvarsel. Windows: klikk «Mer informasjon» og
 
 **4. Hent din gratis API-nøkkel**
 
-[[8.47 flettet: avsnittet og lista under]]
-Når installasjonen ber om en API-nøkkel, åpnes EODHD i nettleseren.
+Når installasjonen ber om en API-nøkkel, skriver vinduet først de tre stegene og «Nettleseren åpner eodhd.com om 15 sekunder.» Etter 15 sekunder åpnes EODHD i nettleseren.
 
 - Opprett en gratis konto, eller logg inn.
 - Åpne [dashbordet](https://eodhd.com/cp/dashboard).
@@ -78,28 +77,12 @@ Når installasjonen ber om en API-nøkkel, åpnes EODHD i nettleseren.
 - Gå tilbake til installasjonsvinduet (PowerShell på Windows, Terminal på Mac).
 - Lim inn nøkkelen: høyreklikk eller Ctrl+V på Windows, Cmd+V på Mac.
 - Trykk Enter. På Windows vises nøkkelen som stjerner. Dette er normalt.
-[[8.47 ikke flettet: i stedet avsnittet og lista under]]
-Spør installasjonsvinduet om uv, skriv j og trykk Enter. Når installasjonen ber om en API-nøkkel, åpner du [eodhd.com](https://eodhd.com/register) i nettleseren.
-
-- Opprett en gratis konto, eller logg inn.
-- Åpne [dashbordet](https://eodhd.com/cp/dashboard).
-- Finn «API token» og trykk på kopiknappen.
-- Gå tilbake til installasjonsvinduet (PowerShell på Windows, Terminal på Mac).
-- Lim inn nøkkelen: høyreklikk eller Ctrl+V på Windows, Cmd+V på Mac.
-- Trykk Enter. På Windows vises nøkkelen som stjerner. Dette er normalt.
-[[/8.47]]
 
 **5. Vent mens installasjonen fullføres**
 
-[[8.47 flettet: de to avsnittene under]]
 Appen henter aksjekursene og lista over Oslo Børs. På Windows installeres også språkmodellen Gemma, og det opprettes en snarvei på skrivebordet. La installasjonsvinduet stå åpent mens dette pågår.
 
 Når installasjonen er ferdig, åpnes OSE Signal automatisk i nettleseren, og omvisningen starter. Åpnes den ikke, står en lenke i installasjonsvinduet: «Trykk her for å åpne OSE Signal».
-[[8.47 ikke flettet: i stedet de to avsnittene under]]
-Appen henter aksjekursene og lista over Oslo Børs. På Windows spør installasjonsvinduet to ganger, og du svarer innen 30 sekunder: `1` og Enter henter språkmodellen Gemma, og `j` og Enter lager snarveien «OSE Signal» på skrivebordet. La installasjonsvinduet stå åpent mens dette pågår.
-
-Når installasjonen er ferdig, åpnes OSE Signal automatisk i nettleseren, og omvisningen starter.
-[[/8.47]]
 
 **6. Avslutt og start appen på nytt**
 
@@ -123,9 +106,9 @@ Demoen trenger ingen konto, ingen nøkkel og ingen Gemma. Den viser oppdiktede s
 - Windows: `Start demoen.cmd` (Windows viser den ofte uten `.cmd`, som «Start demoen»).
 - Mac: `Start demoen.command`.
 
-Første gang kommer den samme sikkerhetsadvarselen som for den ekte versjonen: Windows: klikk «Mer informasjon» og så «Kjør likevel». Mac: høyreklikk fila og velg Åpne; fra macOS 15 klikker du «Åpne likevel» under Systeminnstillinger > Personvern og sikkerhet.[[8.47 ikke flettet:  Spør vinduet om uv, skriv j og trykk Enter.]]
+Første gang kommer den samme sikkerhetsadvarselen som for den ekte versjonen: Windows: klikk «Mer informasjon» og så «Kjør likevel». Mac: høyreklikk fila og velg Åpne; fra macOS 15 klikker du «Åpne likevel» under Systeminnstillinger > Personvern og sikkerhet.
 
-**4.** OSE Signal åpnes i nettleseren, og omvisningen starter.[[8.47 ikke flettet:  Før det spør vinduet på Windows om snarveien «OSE Signal (demo)»: skriv j og trykk Enter innen 30 sekunder.]] Lukk vinduet for å stoppe demoen.
+**4.** OSE Signal åpnes i nettleseren, og omvisningen starter. Lukk vinduet for å stoppe demoen.
 
 ### Forskjellen på den ekte versjonen og demoen
 
@@ -133,8 +116,8 @@ Første gang kommer den samme sikkerhetsadvarselen som for den ekte versjonen: W
 |---|---|---|
 | Kurser | Ekte sluttkurser fra Oslo Børs, hentet fra EODHD hver børsdag. Dagens vurdering lagres per aksje | Oppdiktede selskaper og kurser («Demoversjon») |
 | Trenger | En gratis nøkkel fra EODHD, og 9,5 GB ledig, eller 15,3 GB hvis Ollama ikke er installert fra før, for KI-teksten på Windows | Ingen konto og ingen nøkkel |
-| Klar | Etter første henting, som skjer når appen startes første gang ([[MÅLES: målt tid, gruppen anslår 5–7 minutter]]). Før kl. 22 på en børsdag hentes forrige børsdag. Børsdagene før får signalet regnet i ettertid, merket «i ettertid» og uten KI-tekst | Med en gang |
-| KI-tekst | [[8.47 flettet: Gemma på maskinen, installert automatisk første gang på Windows | 8.47 ikke flettet: Gemma på maskinen, som vinduet i Windows tilbyr å hente første gang]], eller en egen nøkkel til en KI-tjeneste.[[8.49 flettet:  Uten modell sier siden hvorfor | 8.49 ikke flettet: (ingenting)]] | Ferdige tekster for siste dag, også «Børsdagen kort fortalt», laget én gang med Gemma |
+| Klar | Etter første henting, som skjer når appen startes første gang (ca. 8 minutter). Før kl. 22 på en børsdag hentes forrige børsdag. Børsdagene før får signalet regnet i ettertid, merket «i ettertid» og uten KI-tekst | Med en gang |
+| KI-tekst | Gemma på maskinen, installert automatisk første gang på Windows, eller en egen nøkkel til en KI-tjeneste.[[8.49 flettet:  Uten modell sier siden hvorfor | 8.49 ikke flettet: (ingenting)]] | Ferdige tekster for siste dag, også «Børsdagen kort fortalt», laget én gang med Gemma |
 | Følg en aksje | Lista over aksjene på Oslo Børs, hentet ved første henting | De oppdiktede selskapene |
 | Dagen | Den siste børsdagen som er hentet | Fast: fredag 09.10.2026 |
 | Notatene | Notatkort, ett per aksje, lagret i basen på maskinen | Notatkort, bare til demoen startes på nytt |
@@ -159,7 +142,7 @@ Den ekte versjonen kan bruke Gemma, en gratis språkmodell fra Google som kjøre
 
 Første gang Gemma starter, kan det ta litt tid fordi modellen lastes inn i minnet. Har maskinen lite ledig minne, kan det hjelpe å lukke andre programmer.
 
-Dersom det ikke er nok diskplass eller nedlastingen mislykkes, kan du fortsatt bruke appen uten KI-tekst. [[8.49 flettet: Appen forklarer hva som har skjedd | 8.49 ikke flettet: Installasjonsvinduet forklarer hva som har skjedd]][[8.47 flettet:  og forsøker på nytt ved neste oppstart | 8.47 ikke flettet: (ingenting)]].
+Dersom det ikke er nok diskplass eller nedlastingen mislykkes, kan du fortsatt bruke appen uten KI-tekst. [[8.49 flettet: Appen forklarer hva som har skjedd | 8.49 ikke flettet: Installasjonsvinduet forklarer hva som har skjedd]] og forsøker på nytt ved neste oppstart.
 
 På Mac kan appen brukes uten KI-tekst eller med egen API-nøkkel til en KI-tjeneste.
 
@@ -177,7 +160,7 @@ Appen kjøres lokalt. Ingen nøkkel følger med appen eller repoet.
 
 ## Status
 
-Versjon 1 er ferdig: 8 punkter ferdig og 8 ekstra ferdig. README-prøvene ble tatt [[8.47-prøven tatt: 07.12, 13.12 og 14.12 | ikke tatt: 07.12 og 13.12]], og brukertestene står i [docs/brukertest.md](docs/brukertest.md).
+Versjon 1 er ferdig: 8 punkter ferdig og 8 ekstra ferdig. README-prøvene ble tatt 07.12, 13.12 og 14.12, den siste uten hentingen av kursene, og brukertestene står i [docs/brukertest.md](docs/brukertest.md).
 
 ### Ferdig
 
@@ -194,7 +177,7 @@ Versjon 1 er ferdig: 8 punkter ferdig og 8 ekstra ferdig. README-prøvene ble ta
 
 - Målingen av omsetning for aksjene som ikke var målt
 - Notatkort på aksjesiden, ett per aksje, og alle notatene i et panel fra knappen øverst
-- [[8.47 flettet: Installasjonen uten valg: Gemma, snarveien og nettsiden av seg selv, og ikonet i fanen | 8.47 ikke flettet: Ikonet i fanen og snarveien i Windows, også for demoen, med spørsmålet før nettleseren og tilbudet om Gemma første gang]]
+- Installasjonen uten valg: Gemma, snarveien og nettsiden av seg selv, og ikonet i fanen
 - Faste bransjer, «Følg en aksje» med hele lista fra Oslo Børs og «Din egen liste: kom i gang» i tre steg
 - «Omvisning» i to deler: «Hvilke aksjer skilte seg ut – og hvorfor?» og «Slik bruker du resten av appen», som starter av seg selv de tre første gangene
 - Tilbake-lenken som viser siden du kom fra
@@ -253,7 +236,7 @@ README er oppdatert 14.12. Eldre dokumenter kan ha tekst som er utdatert; rettel
 - [`.github/`](.github/) — testkjøringen og morgensjekken
 - [`.logs/`](.logs/) — loggene fra øktene med Claude Code, én mappe per bruker, og issues.md i hver mappe med det som gjenstår
 - [`Dockerfile`](Dockerfile), [`compose.yaml`](compose.yaml) og [`.dockerignore`](.dockerignore) — imaget og tjenestene: webserveren, hentingen og demoen
-- [`start/`](start/) og [`.gitattributes`](.gitattributes) — installasjonen som leveres, start med dobbeltklikk uten Docker: skriptene bak de fire filene Start demoen og Start den ekte versjonen i rota, for Windows og Mac, og linjeskiftene de trenger. [[8.47 flettet: Der står også snarveien på skrivebordet i Windows og hentingen av Ollama og Gemma første gang den ekte versjonen startes i Windows, uten spørsmål | 8.47 ikke flettet: Der står også snarveien på skrivebordet i Windows, som spør før nettleseren åpnes, spørsmålet om KI-modellen første gang den ekte versjonen startes]], jobben som henter hver kveld i Oppgaveplanlegging på Windows, og skriptene som legger den inn og tar den bort
+- [`start/`](start/) og [`.gitattributes`](.gitattributes) — installasjonen som leveres, start med dobbeltklikk uten Docker: skriptene bak de fire filene Start demoen og Start den ekte versjonen i rota, for Windows og Mac, og linjeskiftene de trenger. Der står også snarveien på skrivebordet i Windows og hentingen av Ollama og Gemma første gang den ekte versjonen startes i Windows, uten spørsmål, jobben som henter hver kveld i Oppgaveplanlegging på Windows, og skriptene som legger den inn og tar den bort
 - [`_bmad/`](_bmad/) og [`.claude/skills/`](.claude/skills/) — BMAD-rammeverket, ikke skrevet av oss, og skillen sesjonslogg, som kommer fra faglærer
 - [`README.md`](README.md) — denne fila: hva appen er, hvordan den startes, status og testene
 - [`CLAUDE.md`](CLAUDE.md) — reglene for KI-øktene i repoet, som Claude Code leser når en økt starter

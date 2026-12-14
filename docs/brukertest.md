@@ -2,7 +2,7 @@
 title: "Brukertesten"
 status: aktiv
 created: 2026-10-23
-updated: 2026-12-14T18:36
+updated: 2026-12-14T18:53
 ---
 
 # Brukertesten
@@ -392,6 +392,8 @@ Funnene fra installasjonen samme dag står under [«Brukertesten av installasjon
 ### 14.12
 
 Prøven mandag 14.12 føres her etterpå.
+
+*Lagt til 2026-12-14 kl. 18:53 (gruppens svar kl. 18:35, rådet anbefalte det):* README-prøven 14.12 var installasjonstesten av 8.47, og den føres som tatt, med forbeholdet om kursene. Kursene ble ikke hentet, fordi testkontoen hos EODHD hadde brukt kallene sine i testen av main samme ettermiddag. Resultatet står under [«Installasjonstesten av 8.47 14.12»](#installasjonstesten-av-847-1412).
 
 #### Testen av main 14.12
 

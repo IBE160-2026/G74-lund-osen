@@ -2,7 +2,7 @@
 title: 'Story 9.35: README-en før innleveringen'
 type: 'chore'
 created: '2026-12-14'
-updated: '2026-12-14T01:56'
+updated: '2026-12-14T18:54'
 status: 'in-progress'
 route: 'dispatch'
 baseline_commit: 'f92ad139'
@@ -67,6 +67,12 @@ Alle står i README-en med doble hakeparenteser. Ingen av dem skal stå igjen n�
 | `[[REFLEKSJONSRAPPORTEN: …]]` | «Dokumentene» | Lenken til refleksjonsrapporten | Når den er levert; den finnes ikke i repoet 14.12 |
 
 Hvis 8.47 flettes, må denne grenen legges oppå den: 8.47 endrer også README-en, `docs/installasjon.md`, `docs/hjelp.md`, `tests/test_readme.py` og `tests/test_vis_meg_rundt_8_26.py`.
+
+## 8.47 avgjort som flettet (gruppens svar 14.12 kl. 18:35 og 18:45)
+
+Story 8.47 (PR #225) flettes 14.12, og markørene er avgjort etter instruksjonen kl. 18:35, steg 3: varianten «8.47 flettet» står, og varianten «8.47 ikke flettet» er tatt ut, i `README.md` og `docs/installasjon.md`. `[målt tid]` er «ca. 8 minutter» (7 målt i installasjonstesten av 8.47, pluss ca. 1 minutt for hentingen av kursene), i «Før du starter» og i raden «Klar». Steg 4 sier at vinduet først skriver de tre stegene og «Nettleseren åpner eodhd.com om 15 sekunder.», og at EODHD åpnes etter 15 sekunder, som `start/start.ps1` og `start/start.sh` på grenen for 8.47 (`ac71974d`). README-prøven 14.12 og SM-9 er ført som tatt, med forbeholdet om kursene, i «Status», `docs/brukertest.md` («README-prøvene», 14.12), `docs/kvalitetssikring.md` §9 og `docs/vurderingsmatrise.md`. Bildet av nøkkelvinduet er ikke laget; gruppen sender det hvis de har det. Markørene for 8.48, 8.49 og bildehistorikken står.
+
+Det som er tatt ut, er bare variantene for «8.47 ikke flettet» (regel 13): uv-spørsmålet, de to spørsmålene med 30 sekunder i steg 5, snarvei-spørsmålet i demoen, tilbudet om Gemma i tabellen og i «Ekstra», spørsmålet før nettleseren i «Mappestruktur», og «Dobbeltklikket spør før det installerer uv» i `docs/installasjon.md`. Ingen av dem gjelder etter 8.47.
 
 ## Hva hver setning er sjekket mot (regel 3)
 

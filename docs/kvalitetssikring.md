@@ -2,7 +2,7 @@
 title: "Kvalitetssikring"
 status: aktiv
 created: 2026-10-03
-updated: 2026-12-14T15:12
+updated: 2026-12-14T18:53
 ---
 
 # Kvalitetssikring
@@ -1377,6 +1377,8 @@ hentingen kan gi kurser, se «Når kan jeg hente?» i
 - **Koden som ble prøvd:** den nedlastede koden var main før 8.35–8.40, så appen var forrige versjon. Commiten er ikke notert.
 
 **Det som følger** (gruppen 07.12 kl. 22:03): tre rettinger tas i en liten story etter 8.38: vinduet ved første start av den ekte versjonen sier de tre stegene for nøkkelen rett ut, og README-en sier det samme; når en språkmodell er installert, men teksten ikke er laget ennå, sier siden at modellen er klar og at teksten kommer ved neste henting, uten lenke; og koden for «Hent Gemma» leses for å finne hva som kan få første forsøk til å feile for en ny bruker uten administratorrettigheter. **Ny prøve mandag 14.12**, når alt er flettet: demoen og den ekte versjonen, på en ny Windows-bruker igjen, med egen gratis konto hos EODHD. Resultatet føres her.
+
+*Lagt til 2026-12-14 kl. 18:53 (gruppens svar kl. 18:35, rådet anbefalte det):* prøven 14.12 var installasjonstesten av 8.47, og den føres som tatt, med forbeholdet om kursene. Kursene ble ikke hentet, fordi testkontoen hos EODHD hadde brukt kallene sine i testen av main samme ettermiddag. Resultatet står i [`brukertest.md`](brukertest.md#installasjonstesten-av-847-1412), under «README-prøvene», som samler prøvene.
 
 ## 10. Suksesskriteriene og testene
 

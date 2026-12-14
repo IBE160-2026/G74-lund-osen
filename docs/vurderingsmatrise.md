@@ -2,7 +2,7 @@
 title: "Vurderingsmatrise for del 1"
 status: aktiv
 created: 2026-10-16
-updated: 2026-12-14T17:58
+updated: 2026-12-14T18:53
 ---
 
 # Vurderingsmatrise for del 1
@@ -28,6 +28,8 @@ Status per kriterium for del 1 av mappen i IBE160 høsten 2026: hva vi leverer, 
 
 *Lagt til 2026-12-14 kl. 17:58 (suksessmålene, beskjeden kl. 14:09 og 14:25, steg 2 b):* status for SM-1–SM-11 i §7 i [PRD-en](../_bmad-output/planning-artifacts/prds/prd-G74-lund-osen-2026-09-20/prd.md), lest på main (`f927382b`). «Avventer» er et mål som måles ved en prøve som ikke er ferdig. Endringsloggen er [`prd-endringslogg.md`](../_bmad-output/planning-artifacts/prds/prd-G74-lund-osen-2026-09-20/prd-endringslogg.md).
 
+*Rettet 2026-12-14 kl. 18:53 (gruppens svar kl. 18:35, rådet anbefalte det):* raden SM-9 sa «avventer dagens prøve», og beviset sluttet med «Installasjonstesten av 8.47 på en ny Windows-bruker pågår 14.12». Testen er tatt, og SM-9 føres som tatt, med forbeholdet om kursene.
+
 | Mål | Målet | Status på main 14.12 | Beviset |
 |---|---|---|---|
 | SM-1 Brukerutfall | En person utenfor gruppen gjennomfører hovedflyten og forklarer uoppfordret hvorfor en aksje skiller seg ut, under 5 minutter, uten hjelp | nådd 13.12, «så vidt» | [`brukertest.md`](brukertest.md), «Resultatet 13.12 (brukertest 3)», i demoen. Brukertest 1 og 2 nådde ikke målet |
@@ -38,7 +40,7 @@ Status per kriterium for del 1 av mappen i IBE160 høsten 2026: hva vi leverer, 
 | SM-6 Grensesnitt og stabilitet | Hovedflyten uten feil eller manuelle inngrep i en demonstrasjon | avventer demonstrasjonen | Datoen for demonstrasjonen er ikke oppgitt (§8, punkt 13) |
 | SM-7 Riktige beregninger | Håndlagde kursserier gir forhåndsberegnet styrke og retning, og en kontroll for hånd stemmer | nådd | `tests/test_signalberegning.py` i CI. `malinger.md` §6: kontrollregningene for EQNR 05.10 og GJF 02.10 sier begge «Alt stemmer.» |
 | SM-8 KI-forklaringen | Hver KI-tekst som vises, har bestått kontrollen, er logget, og én ukes drift er logget | delvis | `tests/test_ki_modell.py`, `tests/test_ki_teksten_forklarer.py` og `tests/test_kilogg.py`. Uka 29.10–04.11 er logget med promptversjon 3, og 0 ble stoppet, som motmålet kaller et varsel. Promptversjonen i dag er nyere (endringsloggen, status 12.11) |
-| SM-9 Kjørbar for andre | README-oppskriften fullføres gratis på en ren maskin, uten gruppens nøkler | avventer dagens prøve | Prøven 07.12 var på samme PC med en ny Windows-bruker, ikke en ren maskin, og SM-9 er ikke nådd slik målet er skrevet (endringsloggen 10.12, `kvalitetssikring.md` §9). Installasjonstesten av 8.47 på en ny Windows-bruker pågår 14.12 |
+| SM-9 Kjørbar for andre | README-oppskriften fullføres gratis på en ren maskin, uten gruppens nøkler | tatt 14.12, med forbeholdet om kursene | Prøven 07.12 var på samme PC med en ny Windows-bruker, ikke en ren maskin, og SM-9 er ikke nådd slik målet er skrevet (endringsloggen 10.12, `kvalitetssikring.md` §9). Installasjonstesten av 8.47 14.12, på en ny Windows-bruker med grenen for 8.47 ([`brukertest.md`](brukertest.md), «Installasjonstesten av 8.47 14.12»): ingen spørsmål om uv eller Gemma, nøkkelen ble godtatt, snarveien laget, og appen åpnet seg av seg selv, 7 minutter i alt. Kursene ble ikke hentet, fordi testkontoen hos EODHD hadde brukt kallene sine i testen av main samme ettermiddag. |
 | SM-10 Notatene etterpå | En person utenfor gruppen finner et notat i Min liste og sier hva aksjen og hovedindeksen har gjort siden | nådd 05.12 | [`brukertest.md`](brukertest.md), oppgave G i brukertest 2: notatet funnet uten hjelp, og spørsmålet om aksjen og hovedindeksen ført som ja |
 | SM-11 KI-teksten av og på | En person utenfor gruppen slår på KI-teksten og sier om signalet og sjekkene er de samme | nådd 05.12 | [`brukertest.md`](brukertest.md), oppgave B i brukertest 2: svaret er ja. `tests/test_ki_visning.py::TestSiden::test_sjekkortene_er_like_med_ki_av_og_paa` |
 
