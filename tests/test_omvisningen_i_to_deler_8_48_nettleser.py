@@ -311,7 +311,8 @@ def test_trykk_i_notatpanelet_stoppes(klient, tmp_path):  # noqa: F811
 # gir elementet selv, ikke noe som ligger over det.
 SYNES = """
   await vent(80);
-  const el = document.querySelector(VELGER);
+  // Aksjesiden har to grafer, og bare den ene synes ved hver bredde.
+  const el = Array.from(document.querySelectorAll(VELGER)).find((e) => e.getBoundingClientRect().width > 0);
   const b = document.querySelector(".omvisning").getBoundingClientRect();
   const r = el.getBoundingClientRect();
   const topp = Math.max(r.top, 0, BOKSEN_OEVERST ? b.bottom : 0) + 4;
