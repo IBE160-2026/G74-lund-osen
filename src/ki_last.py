@@ -43,8 +43,7 @@ from typing import TextIO
 import ki_lokal
 import lagring_sqlite
 from boersdag import OSLO, TIDSGRENSE, er_boersdag, norsk_dato
-from ki_lokal import STANDARD_URL, Http, OllamaModell
-from ki_tekst import LOKAL, ki_innstillinger
+from ki_lokal import Http, OllamaModell
 
 PROSJEKTROT = Path(__file__).resolve().parent.parent
 # Gruppens svar 14.12 kl. 02:05, ordrett. «ferdig» eller «ikke ferdig» kommer etter.
@@ -104,38 +103,52 @@ def kjoer(
     utgangskoden. Uten base_sti gjelder basen hentingen bruker, og uten
     klokke klokka (fetch_prices.naa)."""
 
+    linja_skrevet = False
+
     def skriv(tekst: str) -> None:
         ut.write(tekst)
         ut.flush()
 
     try:
-        innstillinger = ki_innstillinger(env_fil, miljoe)
-    except Exception as feil:  # NFR-04: stopper aldri appen.
-        skriv(f"KI-innstillingene kunne ikke leses ({type(feil).__name__}). Appen starter likevel.\n")
+        # L5 i gjennomgangen: importene inne i try, saa en feil i dem ogsaa
+        # gir en kode og ingen spor.
+        from ki_tekst import ki_innstillinger, velg_modell
+
+        try:
+            innstillinger = ki_innstillinger(env_fil, miljoe)
+        except Exception as feil:  # NFR-04: stopper aldri appen.
+            skriv(f"KI-innstillingene kunne ikke leses ({type(feil).__name__}). Appen starter likevel.\n")
+            return UVENTET
+        # L4: samme tolking som hentingen. En adresse som ikke kan brukes,
+        # eller en annen tjeneste, gir ingen modell her, og hentingen sier fra.
+        valgt = velg_modell(innstillinger, lambda _: None)
+        if not isinstance(valgt, OllamaModell):
+            return KLAR
+        base = Path(base_sti if base_sti is not None else lagring_sqlite.BASE_STI)
+        if (base.parent.parent / NEI_FIL).exists():
+            return KLAR
+        if klokke is None:
+            from fetch_prices import naa as klokke
+        if not vil_kjoere(base, klokke()):
+            return KLAR
+        skriv(LINJA)
+        linja_skrevet = True
+        try:
+            modell = OllamaModell(url=valgt.url, hent=hent)
+            grunn = modell.sjekk() or modell.last_inn()
+            kode = IKKE_KLAR if grunn else KLAR
+            if grunn and grunn.startswith(ki_lokal.TIDEN_UTE):
+                _merk_tiden_ute(base, klokke())
+        except AssertionError:
+            # Nettsperren i testene (NettverkISTest) skal synes, ikke svelges.
+            raise
+        except Exception as feil:  # NFR-04: stopper aldri appen.
+            grunn, kode = f"en uventet feil ({type(feil).__name__})", UVENTET
+    except KeyboardInterrupt:
+        # L5: Ctrl+C i vinduet stopper bare kommandoen, ikke appen.
+        if linja_skrevet:
+            skriv("ikke ferdig\n" + _etter("kommandoen ble avbrutt"))
         return UVENTET
-    verdi = innstillinger.get("OSE_KI_TJENESTE")
-    if (LOKAL if verdi is None else verdi.strip().lower()) != LOKAL:
-        return KLAR
-    base = Path(base_sti if base_sti is not None else lagring_sqlite.BASE_STI)
-    if (base.parent.parent / NEI_FIL).exists():
-        return KLAR
-    if klokke is None:
-        from fetch_prices import naa as klokke
-    if not vil_kjoere(base, klokke()):
-        return KLAR
-    url = (innstillinger.get("OSE_KI_OLLAMA_URL") or STANDARD_URL).strip()
-    skriv(LINJA)
-    try:
-        modell = OllamaModell(url=url, hent=hent)
-        grunn = modell.sjekk() or modell.last_inn()
-        kode = IKKE_KLAR if grunn else KLAR
-        if grunn and grunn.startswith(ki_lokal.TIDEN_UTE):
-            _merk_tiden_ute(base, klokke())
-    except AssertionError:
-        # Nettsperren i testene (NettverkISTest) skal synes, ikke svelges.
-        raise
-    except Exception as feil:  # NFR-04: stopper aldri appen.
-        grunn, kode = f"en uventet feil ({type(feil).__name__})", UVENTET
     if kode == KLAR:
         skriv("ferdig\n")
     else:
