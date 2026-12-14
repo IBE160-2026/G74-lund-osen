@@ -65,7 +65,7 @@ Dobbeltklikk på filen for den ekte versjonen:
 - Windows: `Start den ekte versjonen.cmd` (Windows viser den ofte uten `.cmd`, som «Start den ekte versjonen»).
 - Mac: `Start den ekte versjonen.command`.
 
-Første gang kommer en sikkerhetsadvarsel. Windows: klikk «Mer informasjon» og så «Kjør likevel». Mac: høyreklikk fila og velg Åpne. Får du en annen advarsel, se [mer hjelp](docs/hjelp.md#windows-advarer-mot-fila).
+Første gang kommer en sikkerhetsadvarsel. Windows: klikk «Mer informasjon» og så «Kjør likevel». Mac: høyreklikk fila og velg Åpne; fra macOS 15 klikker du «Åpne likevel» under Systeminnstillinger > Personvern og sikkerhet. Mer hjelp: [Windows](docs/hjelp.md#windows-advarer-mot-fila) og [Mac](docs/hjelp.md#mac-sier-at-fila-ikke-kan-åpnes).
 
 **4. Hent din gratis API-nøkkel**
 
