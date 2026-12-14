@@ -66,7 +66,7 @@ def _delen_i_readme() -> str:
     07.11 kl. 23:26): stegene staar i README-en til «Status», og pila i
     docs/installasjon.md."""
     tekst = README.read_text(encoding="utf-8")
-    start = tekst.index("\n### Enklest: dobbeltklikk (anbefalt)\n")
+    start = tekst.index("\n### Den ekte versjonen (anbefalt)\n")
     stegene = tekst[start : tekst.index("\n## ", start)]
     assert "\n<details>\n" not in stegene, "en pil står igjen i «Kom i gang»"
     resten = installasjonen()
@@ -302,7 +302,12 @@ def test_uv_installeres_med_den_offisielle_installasjonen(navn):
         "start.ps1": 'powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"',
         "start.sh": "curl -LsSf https://astral.sh/uv/install.sh | sh",
     }[navn]
-    assert installasjon in readme
+    # Story 9.35 (samlet1 14.12 kl. 01:23): installasjonen av uv er flyttet fra
+    # «Tester» i README-en til «Kjør testene selv» i kvalitetssikringen, som
+    # README-en lenker til. Fletting med 8.47: uten spoersmaal.
+    kvalitetssikringen = (ROT / "docs" / "kvalitetssikring.md").read_text(encoding="utf-8")
+    assert installasjon in kvalitetssikringen and installasjon not in readme
+    assert "](docs/kvalitetssikring.md#kjoer-testene)" in readme
     assert "Installere uv nå?" not in tekst
     assert tekst.index("OSE_START_UTEN_INSTALLASJON") < tekst.index(installasjon)
 
@@ -706,7 +711,16 @@ def test_readme_og_hjelpen_har_advarselen_og_godkjenningen():
     # pil eller en boks, og pila til Docker staar i docs/installasjon.md.
     foer_pilene = kom_i_gang.split("\n<details>\n", 1)[0]
     assert foer_pilene == kom_i_gang and "```" not in kom_i_gang
-    assert "dobbeltklikk «Start demoen».**" in foer_pilene
+    # Story 9.35 (gruppens svar 14.12 kl. 00:21): den ekte versjonen står i steg 4, og
+    # demoen i «Bare se demoen?» rett under stegene. Svarene kl. 14:05–15:10 (`bcc2f20f`):
+    # den ekte versjonen i steg 3 under «Den ekte versjonen (anbefalt)», og demoen i steg 3
+    # under «Installasjon av demoen, uten nøkkel». «Bare se demoen?» er tatt ut.
+    assert (
+        "**3. Start installasjonen**\n\nDobbeltklikk på filen for den ekte versjonen:\n\n"
+        "- Windows: `Start den ekte versjonen.cmd`"
+    ) in foer_pilene
+    assert "**3.** Dobbeltklikk på filen for demoen:\n\n- Windows: `Start demoen.cmd`" in foer_pilene
+    assert "**Bare se demoen?**" not in foer_pilene
     # Gjennomgangen av 3.5g (BH8, ECH8, VG1): Docker-pila finnes og står etter.
     docker = '<summary><a name="med-docker-desktop"></a>'
     assert docker not in tekst and docker in installasjonen()

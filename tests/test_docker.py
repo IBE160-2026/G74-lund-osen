@@ -497,6 +497,49 @@ def _hjelp() -> str:
 # «nedlasting og installasjon», og ankeret kom-i-gang staar paa linja over.
 KOM_I_GANG = "## Kom i gang: nedlasting og installasjon"
 
+# Story 9.35 (gruppens svar 14.12 kl. 14:05–15:10, `bcc2f20f`): «Kom i gang» har fem
+# overskrifter, og tabellen står under den tredje, med den ekte versjonen i første kolonne.
+OVERSKRIFTENE_I_KOM_I_GANG = (
+    "Den ekte versjonen (anbefalt)",
+    "Installasjon av demoen, uten nøkkel",
+    "Forskjellen på den ekte versjonen og demoen",
+    "KI-teksten",
+    "API-nøkler",
+)
+TABELLOVERSKRIFTEN = "### Forskjellen på den ekte versjonen og demoen"
+# Story 9.35 (gruppens svar 14.12 kl. 13:50 og 13:55, `f092764c`): første avsnitt i installasjonen.
+ANBEFALINGEN_I_INSTALLASJONEN = (
+    "Vi anbefaler at du prøver den ekte versjonen først, med en egen gratis nøkkel fra EODHD. Demoen "
+    "trenger ingen nøkkel og viser hovedfunksjonene med faste eksempeldata, også KI-teksten. Den er et "
+    "ekstra valg, og veien videre hvis noe ikke virker."
+)
+# Story 9.35 (gruppens svar 14.12 kl. 12:58, `eabf7369`): siste avsnitt i innledningen.
+SETNINGEN_OM_EKSTRA = "Versjon 1 er ferdig. Under «Ekstra» i «Status» finner du det som er utviklet utover briefen."
+# Story 9.35 (gruppens svar 14.12 kl. 12:55, `b487e8b1`): bildet øverst i README-en.
+TOPPBILDET = "docs/appen/aksjesiden-topp-brfe-demo.png"
+# Story 9.35 (instruksjonen kl. 01:21 og samlet1 01:23): linja med lenken til bildesiden, i
+# «Kom i gang». Lenken til historikken står når grenen med bildehistorikken er flettet; plassholderen
+# [[bildehistorikken: …]] godtas ikke.
+FLERE_BILDER = (
+    "**Flere bilder:** [bildene av appen](docs/appen/bilder.md), også på smal skjerm.",
+    "**Flere bilder:** [bildene av appen](docs/appen/bilder.md), også på smal skjerm, og [hvordan appen har "
+    "endret seg](docs/appen/historikk.md), med omvisningen før og nå.",
+)
+# Story 9.35 (samlet 1 av 3, `58843c32`): lenken til bildene av den ekte versjonen.
+DEN_EKTE_BILDELINJEN = (
+    "Bilder fra den ekte versjonen uten markedsdata: [Den ekte versjonen](docs/appen/bilder.md#den-ekte-versjonen)."
+)
+KVALITETSSIKRINGEN = ROT / "docs" / "kvalitetssikring.md"
+
+
+def _kjoer_testene() -> str:
+    """Delen «Kjør testene selv» i docs/kvalitetssikring.md, fra ankeret kjoer-testene til
+    «Hoppes over lokalt». Story 9.35 (gruppens svar 14.12 kl. 01:08–01:23): det som sto under
+    «Tester» i README-en, utenom de to kommandoene, står her."""
+    tekst = KVALITETSSIKRINGEN.read_text(encoding="utf-8")
+    assert tekst.count('<a name="kjoer-testene"></a>\n\n### Kjør testene selv\n') == 1
+    return tekst.split('<a name="kjoer-testene"></a>', 1)[1].split("\n### Hoppes over lokalt\n", 1)[0]
+
 
 def _kom_i_gang() -> str:
     tekst = README.read_text(encoding="utf-8")
@@ -618,7 +661,9 @@ class TestReadme:
         """3.3b, punkt e: Docker Desktop slik den er prøvd (spesifikasjonen
         for 3.4, 10.10), Python i imaget fra Dockerfile, at Mac ikke er
         prøvd (svar 3 11.10), og Python for veien uten Docker fra
-        pyproject.toml."""
+        pyproject.toml. Story 9.35 (gruppens svar 14.12 kl. 15:20, `29675689`):
+        Mac er ikke prøvd, verken med Docker Desktop eller med dobbeltklikket,
+        ordrett."""
         trenger = [a for a in _installasjonen().split("\n\n") if a.startswith("**Du trenger**")]
         assert len(trenger) == 1
         trenger = trenger[0]
@@ -626,7 +671,7 @@ class TestReadme:
         bilde = re.search(r"python:(\d+\.\d+\.\d+)-slim", (README.parent / "Dockerfile").read_text(encoding="utf-8"))
         assert bilde, "fant ikke python-imaget i Dockerfile"
         assert f"imaget bruker Python {bilde.group(1)}" in trenger
-        assert "Mac er ikke prøvd ennå" in trenger
+        assert "Appen er ikke prøvd på en ekte Mac, verken med Docker Desktop eller med dobbeltklikket." in trenger
         # uv henter Python, så de to avsnittene sier det samme (BH1, ECH).
         assert f"bare [uv](https://docs.astral.sh/uv/), som henter Python {_python_krav()} eller nyere" in trenger
         assert "«Uten Docker, med uv»" in trenger
@@ -641,21 +686,21 @@ class TestReadme:
         går når som helst, og før kl. 22 en børsdag gir den forrige børsdag,
         så demoen er ikke lenger eneste vei på dagtid. Ville feilet hvis
         README-en sa at første henting på dagtid gir dagens kurs, eller at
-        man må vente til kvelden."""
-        # Story 3.5g: tabellen staar i pila «Demoen og den ekte versjonen».
-        # Gruppens svar 28.10 kl. 11:19 og 11:23 (e): tabellen staar oeverst,
-        # og avsnittet i pila.
-        topp = _seksjon(VELG_VEI_PIL) + _tabellen()
+        man må vente til kvelden.
+
+        Story 9.35: raden «Klar» er gruppens tekst, ordrett. Instruksjonen 14.12
+        kl. 00:15 tok ut «som kan startes når som helst» (punkt 16 i
+        spesifikasjonen), mockupen 02:00 (`ec26817d`) tok ut bonuskvoten, og
+        tiden er målt (svaret kl. 18:35)."""
+        topp = _seksjon(VELG_VEI_PIL)
         assert "Første gang før kl. 22 henter den forrige børsdag, så du ser kursene og signalet med en gang." in topp
         assert "er demoen veien for å se appen med en gang" not in topp
-        klar = [l for l in topp.splitlines() if l.startswith("| Klar |")]
-        assert len(klar) == 1 and "når som helst" in klar[0] and "etter kl. 22" in klar[0]
-        # Instruksjonen 08.11 kl. 13:00: raden skrevet enklere, etter
-        # fetch_prices.py (2.3c): første henting bruker 16 kall, saa kveldens
-        # henting samme dag trenger bonuskvoten. Var «... gir den forrige
-        # børsdag, og samme dag etter kl. 22 trengs bonuskvote ...».
-        assert "Før kl. 22 på en børsdag henter den forrige børsdag" in klar[0]
-        assert "bonuskvote hos EODHD" in klar[0]
+        klar = [l for l in _tabellen().splitlines() if l.startswith("| Klar |")]
+        assert klar == [
+            "| Klar | Etter første henting, som skjer når appen startes første gang (ca. 8 minutter). Før kl. 22 "
+            "på en børsdag hentes forrige børsdag. Børsdagene før får signalet regnet i ettertid, merket «i "
+            "ettertid» og uten KI-tekst | Med en gang |"
+        ], klar
         steg8 = _steg("Den ekte versjonen", 8)
         assert "Første gang går det når som helst; før kl. 22 en børsdag gir den forrige børsdag." in steg8
         assert "når basen er tom, kan du også hente på dagtid og i helgen" in _hjelp()
@@ -668,23 +713,19 @@ class TestReadme:
         foer den foerste kommandoen, ikke med git clone (svar 1 11.10). Het
         test_ekte_versjonen_foerst_og_zip_foer_kommandoene fra 11.10 til 3.3c.
         Ville feilet hvis den ekte versjonen kom foer demoen igjen. Story 3.5i:
-        stegene staar i docs/installasjon.md, og README-en har dobbeltklikket."""
+        stegene staar i docs/installasjon.md, og README-en har dobbeltklikket.
+
+        Story 9.35 (gruppens svar 14.12 kl. 13:50 og 13:55, `f092764c`, og
+        14:05–15:10, `bcc2f20f`): anbefalingen gjelder den ekte versjonen, og
+        «Kom i gang» har fem overskrifter. Demoen står fortsatt først i stegene
+        for Docker og uv, og Docker-stegene er de samme."""
         del_ = _installasjonen()
         kommandoer = _kommandoene()
         assert kommandoer[0] == "docker compose up --build demo"
         assert del_.index("«Download ZIP»") < del_.index("docker compose up --build demo")
         overskrifter = re.findall(r"^### (.+)$", del_, re.MULTILINE)
-        # Story 3.3h: demoen og den ekte versjonen står bak hver sin pil
-        # mellom de felles stegene og «Står du fast?», demoen først. Story
-        # 3.5f: dobbeltklikket står foran, og de felles stegene heter «Med
-        # Docker Desktop».
-        # Story 3.5g (gruppens svar 26.10 kl. 23:00): Docker og «Står du
-        # fast?» staar bak hver sin pil, i den rekkefoelgen, og overskriftene
-        # er dobbeltklikket og «Mer for den som vil».
-        # Story 3.5i: dobbeltklikket i README-en, og «Mer for den som vil» i
-        # docs/installasjon.md.
         assert overskrifter == ["Mer for den som vil"], overskrifter
-        assert re.findall(r"^### (.+)$", _kom_i_gang(), re.MULTILINE) == [DOBBELTKLIKKET]
+        assert re.findall(r"^### (.+)$", _kom_i_gang(), re.MULTILINE) == list(OVERSKRIFTENE_I_KOM_I_GANG)
         docker = '<summary><a name="med-docker-desktop"></a>Med Docker Desktop</summary>'
         staar = '<summary><a name="står-du-fast"></a>Står du fast?</summary>'
         assert (
@@ -694,7 +735,8 @@ class TestReadme:
             < del_.index(staar)
         )
         topp = del_.split(docker, 1)[0]
-        assert "Vi anbefaler demoen for faglærer og sensor" in topp
+        assert ANBEFALINGEN_I_INSTALLASJONEN in topp
+        assert "Vi anbefaler demoen" not in topp
         assert "Demoen står først i stegene for Docker og uv, fordi den er raskest." in topp
         assert "git clone" not in del_.split(staar, 1)[0]
         demo = _seksjon("Demoen")
@@ -806,60 +848,69 @@ class TestReadme:
     def test_testene_uten_docker(self):
         """3.3b, punkt c: hvordan testene kjøres på en ren maskin uten Docker,
         med Python-versjonen fra pyproject.toml, og hva man skal se. Ikke et
-        fast testtall, som blir usant ved neste story."""
+        fast testtall, som blir usant ved neste story.
+
+        Story 9.35 (gruppens svar 14.12 kl. 01:08–01:23, regel 13-tabellen i
+        spesifikasjonen): installasjonen av uv, Python-versjonen og testene som
+        hoppes over er flyttet til «Kjør testene selv» i kvalitetssikringen, og
+        «Tester» i README-en har bare de to kommandoene. Antallet står etter
+        gruppens ord (instruksjonen 00:24), tatt fra en navngitt CI-kjøring, og
+        er det samme i README-en og i kvalitetssikringen."""
         tester = README.read_text(encoding="utf-8").split("\n## Tester\n", 1)[1].split("\n## ", 1)[0]
-        assert f"Python {_python_krav()} eller nyere" in tester and "`requires-python`" in tester
+        kjoer = _kjoer_testene()
+        assert f"Python {_python_krav()} eller nyere" in kjoer and "`requires-python`" in kjoer
         # Én rekkefølge: uv sync, så uv run pytest, og ingen annen blokk
         # foran (gjennomgangen, BH2). Story 3.3e (svaret 18.10 kl. 20:39):
         # installasjonen av uv for Windows og Mac kommer foerst.
-        blokker = [b.strip() for _, b in _blokkene(tester)]
-        assert blokker == [UV_WINDOWS, UV_MAC, "uv sync", "uv run pytest"], blokker
-        assert "uten Docker" in tester and "Alle testene skal bestå" in tester
+        assert [b.strip() for _, b in _blokkene(tester)] == ["uv sync\nuv run pytest"]
+        assert [b.strip() for _, b in _blokkene(kjoer)] == [UV_WINDOWS, UV_MAC]
+        assert kjoer.index(UV_MAC) < kjoer.index("kjør `uv sync` og så `uv run pytest`")
+        assert "uten Docker" in kjoer and "Alle testene skal bestå" in kjoer
         # Grunnene for det som hoppes over, slik testene sier dem (VG4).
         for grunn in ("time.tzset", "Unix-sokler", "`::1`", "uten git"):
-            assert grunn in tester, grunn
-        assert "hoppes over" in tester and "Windows" in tester
-        # Ikke et fast testtall (gjennomgangen, BH3, VG3).
-        assert not re.search(r"\b\d+\s+(tester|testene|hoppes|hoppet|består|bestått|passed|skipped)\b", tester)
-        assert not re.search(r"\b(alle|de)\s+\d+\b", tester, re.IGNORECASE)
+            assert grunn in kjoer, grunn
+        assert "hoppes over" in kjoer and "Windows" in kjoer
+        # Gruppens svar 14.12 kl. 21:01: README-en sier «over 8600», så tallet stemmer etter
+        # hver fletting. Kjøringen i kvalitetssikringen må ha flere enn 8600 i alt.
+        assert len(re.findall(r"\bCI kjører over 8600 tester\b", tester)) == 1, tester
+        assert not re.search(r"\balle \d+ testene\b", tester), tester
+        i_alt = re.findall(r"I CI-kjøringen 49184110208 på main 14\.12.*?(\d+) i alt", kjoer, re.S)
+        assert i_alt and int(i_alt[0]) > 8600, i_alt
 
     def test_forklaringen_i_tester_staar_bak_en_knapp(self):
         """Story 3.3d, punkt d: kommandoene, «Alle testene skal bestå»,
         punktene og setningen om kvalitetssikringen står synlig, og
         forklaringen om testene som hoppes over, står bak knappen «Hvorfor
         hoppes noen over?», som de andre knappene. Ville feilet hvis
-        forklaringen sto utenfor knappen."""
+        forklaringen sto utenfor knappen.
+
+        Story 9.35 (gruppens svar 14.12 kl. 01:08–01:23, regel 13-tabellen i
+        spesifikasjonen): forklaringen og oppsettet er flyttet til «Kjør testene
+        selv» i kvalitetssikringen, under hver sin linje i fet skrift, og README-en
+        har ingen knapp i «Tester». «men alle kjøres minst ett sted» er tatt ut
+        (sprik 2), og at hele settet ble kjørt på PC-en før hver commit, står
+        som historikk fra før 07.12 (gruppens svar 07.12 kl. 22:21)."""
         tester = README.read_text(encoding="utf-8").split("\n## Tester\n", 1)[1].split("\n## ", 1)[0]
-        knapper = _detaljer(tester)
-        # Story 3.3h: installasjonen av uv staar bak sin egen pil, foerst.
-        # Instruksjonen 08.11 kl. 13:00: tre piler med tydelige overskrifter,
-        # og punktene om oppsettet bak den tredje.
-        assert list(knapper) == [UV_PILA, HOPPES_PILA, OPPSETT_PILA], list(knapper)
-        forklaring = knapper[HOPPES_PILA]
-        synlig = re.sub(r"<details>.*?</details>", "", tester, flags=re.DOTALL)
-        for grunn in ("time.tzset", "Unix-sokler", "`::1`", "uten git", "`-rs`"):
-            assert grunn in forklaring and grunn not in synlig, grunn
-        # Lista etter maskin, og hvor testene kjoeres likevel: PC-en vaar
-        # foer hver commit, eller CI ved hver push.
+        assert "<details>" not in tester
+        kjoer = _kjoer_testene()
+        hoppes = kjoer.split("**Testene som hoppes over, og hvor de kjøres:**", 1)[1].split("**Oppsettet:**", 1)[0]
+        for grunn in ("time.tzset", "Unix-sokler", "`::1`", "uten git"):
+            assert grunn in hoppes, grunn
         for maskin in ("**På Windows**", "**På Linux og Mac:**", "**På alle maskiner, når noe mangler:**"):
-            assert maskin in forklaring, maskin
-        assert "Windows PowerShell" in forklaring and "Edge eller Chrome" in forklaring
-        assert "PC-en vår før hver commit" in forklaring and "i CI ved hver push" in forklaring
-        assert [b.strip() for _, b in _blokkene(synlig)] == ["uv sync", "uv run pytest"]
-        assert "- Ingen nettkall:" in knapper[OPPSETT_PILA] and "- Ingen nettkall:" not in synlig
-        assert "](docs/kvalitetssikring.md)" in synlig
-        # Gjennomgangen, BH10 og ECH7: indeksene i samme tekst, og knappen
-        # rett etter «Alle testene skal bestå», foer oppsettet.
-        hvorfor = tester.index(f"<details>\n<summary>{HOPPES_PILA}</summary>")
-        assert tester.index("uv run pytest") < tester.index("Alle testene skal bestå.") < hvorfor
-        assert hvorfor < tester.index(f"<summary>{OPPSETT_PILA}</summary>")
-        assert tester.rindex("</details>") < tester.index("Hver story som endrer koden")
+            assert maskin in hoppes, maskin
+        assert "Windows PowerShell" in hoppes and "Edge eller Chrome" in hoppes
+        assert "Før 07.12 ble hele settet også kjørt på PC-en før hver commit" in kjoer
+        assert "CI har fire jobber, ved hver push til `main`" in kjoer
+        assert "- Ingen nettkall:" in kjoer.split("**Oppsettet:**", 1)[1]
+        assert "](docs/kvalitetssikring.md#kjoer-testene)" in tester
+        assert [b.strip() for _, b in _blokkene(tester)] == ["uv sync\nuv run pytest"]
         synlig_setning = (
-            "Alle testene skal bestå. Noen hoppes over fordi de gjelder en annen type maskin, men alle kjøres "
-            "minst ett sted.\n\n<details>"
+            "Alle testene skal bestå. Noen hoppes over fordi de gjelder en annen type maskin. Grunnen står i "
+            "utskriften når du legger til `-rs`."
         )
-        assert synlig_setning in tester
-        assert not _blokkene(forklaring), forklaring
+        assert synlig_setning in kjoer
+        assert kjoer.index(synlig_setning) < kjoer.index("**Testene som hoppes over") < kjoer.index("**Oppsettet:**")
+        assert not _blokkene(hoppes), hoppes
 
     def test_bildene_er_de_tre_fra_gjennomgangen_og_ci_merket(self):
         """Story 3.3: skjermbilder med ekte data publiserer dataene. Regelen
@@ -877,7 +928,12 @@ class TestReadme:
 
         Story 3.3f (gruppens svar 18.10 kl. 23:03): bildene av appen, av
         oversikten og aksjesiden i demoen, ligger i docs/appen/ og står i
-        knappen «Bilder av appen (demoen)», ikke under «Til faglærer»."""
+        knappen «Bilder av appen (demoen)», ikke under «Til faglærer».
+
+        Story 9.35: bildet øverst i README-en er toppen av aksjesiden
+        (TOPPBILDET, gruppens svar 14.12 kl. 12:55, `b487e8b1`), ikke toppen av
+        oversikten, og bildesiden viser bildene ved 390 px i delen «Smal skjerm,
+        390 px» (instruksjonen kl. 01:21)."""
         tekst = README.read_text(encoding="utf-8")
         # Story 9.31 (gruppens svar 03.12 kl. 21:57 og 21:59): bildene av appen staar paa
         # docs/appen/bilder.md, saa den leses sammen med README-en.
@@ -894,12 +950,20 @@ class TestReadme:
                 # Story 9.19 (gruppens svar 17.11 kl. 18:26): bildene ved 390 px vises
                 # ikke lenger i README-en. De ligger i docs/appen/mobil/, som linja
                 # lenker til (test_mobillinja_lenker_til_mappa_med_bildene_ved_390_px).
-                *(sti for sti in DE_NYE_BILDENE if sti not in BILDENE_PAA_MOBIL),
+                # Story 9.35 (gruppens svar 14.12 kl. 12:55, `b487e8b1`): toppen av aksjesiden
+                # erstatter toppen av oversikten øverst, og toppen av oversikten vises ikke
+                # lenger (åpent punkt i spesifikasjonen, «Testene som er endret»).
+                *(sti for sti in DE_NYE_BILDENE if sti not in BILDENE_PAA_MOBIL and sti != TOPPEN_AV_OVERSIKTEN),
+                # Story 9.35 (instruksjonen kl. 01:21): bildene ved 390 px står i delen «Smal
+                # skjerm, 390 px» på bildesiden, med stien fra docs/appen/.
+                *(sti.removeprefix("docs/appen/") for sti in BILDENE_PAA_MOBIL),
+                TOPPBILDET,
             ]
         )
         for alt, sti in andre:
             assert alt.strip(), sti
-            assert (ROT / sti).is_file(), sti
+            # Story 9.35: stiene i delen «Smal skjerm, 390 px» er fra docs/appen/.
+            assert (ROT / sti).is_file() or (sti.startswith("mobil/") and (BILDESIDEN.parent / sti).is_file()), sti
         # Story 3.5i: de tre skjermbildene staar med stegene i
         # docs/installasjon.md, med stien fra docs/, og ingen andre bilder.
         installasjonen = _installasjonen()
@@ -2930,11 +2994,14 @@ class TestSkjermbildet:
 
         Story 9.31 (gruppens svar 03.12 kl. 21:57 og 21:59): bildet står på bildesiden,
         ikke i README-en, og linja med lenken dit står etter «Til faglærer».
-        Ville feilet med bildet igjen i README-en, eller uten linja."""
+        Ville feilet med bildet igjen i README-en, eller uten linja. Story 9.35:
+        «Til faglærer» er tatt ut (00:21 og samlet1 01:23), og «Flere bilder»
+        står etter «Innhold», i «Kom i gang»."""
         tekst = README.read_text(encoding="utf-8")
         assert SKJERMBILDET in _knappen_med_bildene()
         assert SKJERMBILDET not in tekst.split("\n## Mappestruktur\n", 1)[0]
-        assert tekst.index("**Innhold:**") < tekst.index("Til faglærer:") < tekst.index(BILDELINJEN)
+        assert "Til faglærer:" not in tekst
+        assert tekst.index("**Innhold:**") < tekst.index(f"\n{KOM_I_GANG}\n") < tekst.index("**Flere bilder:** ")
 
 
 class TestAksjesidebildet:
@@ -2996,10 +3063,14 @@ def _knappen_med_bildene() -> str:
     """Bildene som sto i knappen «Bilder av appen (demoen)». Story 9.31 (gruppens svar 03.12 kl. 21:57 og 21:59):
     de staar paa docs/appen/bilder.md, mellom innledningen og «Tilbake til
     README» nederst. Navnet paa hjelperen er det gamle, saa testene under
-    leser det samme som foer."""
+    leser det samme som foer. Story 9.35: siden har to deler til foer «Tilbake
+    til README», «Den ekte versjonen» (samlet 1 av 3, `58843c32`) og «Smal skjerm,
+    390 px» (instruksjonen kl. 01:21), saa bildene fra knappen er delen foer dem."""
     foer, midten, etter = _bildesiden().split(TILBAKE_TIL_README)
     assert foer.rstrip("\n").endswith("\n# Bilder av appen (demoen)"), foer[-80:]
     assert etter.strip() == "", etter
+    midten, skille, resten = midten.partition("\n## Den ekte versjonen\n")
+    assert skille and "\n## Smal skjerm, 390 px\n" in resten, "delene etter bildene mangler"
     innledningen, bildene = midten.strip("\n").split("\n\n", 1)
     assert not innledningen.startswith("!["), innledningen
     return "\n" + bildene + "\n\n"
@@ -3019,35 +3090,29 @@ class TestBildeneAvAppen:
         eller var åpen som standard (<details open>). Gruppens svar 05.11 kl.
         12:14 og 12:20: toppen av oversikten står synlig mellom beskrivelsen
         og knappen. Ville også feilet uten det bildet, med et annet bilde der,
-        eller uten alt-teksten og teksten under."""
+        eller uten alt-teksten og teksten under.
+
+        Story 9.35: innledningen er gruppens nye tekst (14.12 kl. 12:37 og
+        12:50, `8476154b`), og den slutter med setningen om «Ekstra» (12:58,
+        `eabf7369`). Rett under står toppen av aksjesiden (12:55, `b487e8b1`)
+        med teksten under, og så «Innhold» (01:53). «Til faglærer» er tatt ut
+        (00:21 og samlet1 01:23), og «Flere bilder» står i «Kom i gang»."""
         tekst = README.read_text(encoding="utf-8")
-        beskrivelse = next(a for a in tekst.split("\n\n") if a.startswith("OSE Signal viser"))
-        etter = tekst.split(beskrivelse + "\n\n", 1)[1]
-        # Story 9.34 (gruppens egne ord 09.12 kl. 21:56): avsnittet om navnet står
-        # rett under beskrivelsen, før «Innhold».
-        assert etter.startswith(NAVNET + "\n\n"), etter[:120]
-        etter = etter.split("\n\n", 1)[1]
-        # Story 9.31 (gruppens svar 03.12 kl. 21:57 og 21:59): «Innhold» og «Til faglærer» står rett
-        # under beskrivelsen. Så kommer toppen av oversikten, linja med lenken til
-        # bildesiden, linja om bildene ved 390 px, og tabellen bak en knapp. Ville feilet
-        # hvis «Til faglærer» sto lenger ned, bildet av toppen manglet, linja manglet
-        # eller hadde feil antall, eller knappen med bildene sto igjen i README-en.
-        assert etter.startswith("**Innhold:** "), etter[:80]
-        etter = etter.split("\n\n", 1)[1]
-        assert etter.startswith("Til faglærer:\n"), etter[:80]
-        # Story 9.34 (gruppens svar 09.12 kl. 20:50): «Til faglærer» har fire avsnitt og
-        # lista, så delen går til bildet av toppen.
-        etter = "![" + etter.split("\n\n![", 1)[1]
-        toppen, etter = etter.split("\n\n", 1)
+        assert "Til faglærer:" not in tekst
+        innledningen, etter = tekst.split("\n\n![", 1)
+        assert innledningen.endswith("\n\n" + SETNINGEN_OM_EKSTRA), innledningen[-200:]
+        toppen, etter = ("![" + etter).split("\n\n", 1)
         alt, sti, under = re.fullmatch(r"!\[([^\]]*)\]\(([^)]+)\)\n(.*)", toppen).groups()
-        assert sti == TOPPEN_AV_OVERSIKTEN and (ROT / sti).is_file(), sti
-        assert "i demoen" in alt and "«Eksempeltall»" in alt and "ikke data fra Oslo Børs" in alt, alt
-        assert under.startswith("*Toppen av oversikten i demoen") and "«Eksempeltall»" in under, under
-        # Story 9.32 (gruppens svar 04.12 kl. 18:42–18:48): tre rader står synlige under linja, og knappen kommer etter dem.
-        assert etter.startswith(BILDELINJEN + "\n\n" + MOBILLINJEN + "\n\n" + TABELLEN + TABELLHODET), etter[:300]
-        assert _tabelldelene()[0] + "\n\n" + TABELLKNAPPEN in etter
+        assert sti == TOPPBILDET and (ROT / sti).is_file(), sti
+        assert "i demoen" in alt and "oppdiktede selskaper og kurser" in alt and "ikke data fra Oslo Børs" in alt, alt
+        assert under == (
+            "*Hva signalet sier: Brattfjell Energi (oppdiktet) fikk 3 av 3 fredag. De tre sjekkene viser hvorfor.*"
+        ), under
+        assert etter.startswith("**Innhold:** "), etter[:80]
         assert "<summary>Bilder av appen (demoen)</summary>" not in tekst
-        assert f"[{len(BILDENE_I_KNAPPEN)} bilder av appen i demoen" in BILDELINJEN
+        flere = [l for l in tekst.splitlines() if l.startswith("**Flere bilder:** ")]
+        assert len(flere) == 1 and flere[0] in FLERE_BILDER, flere
+        assert tekst.index("**Innhold:**") < tekst.index(flere[0])
         # Siden med bildene har «Tilbake til README» øverst og nederst.
         siden = BILDESIDEN.read_text(encoding="utf-8")
         assert (
@@ -3095,18 +3160,19 @@ class TestBildeneAvAppen:
 
     def test_bildene_av_appen_staar_bare_i_knappen(self):
         """Ville feilet med et bilde fra docs/appen/ et annet sted i
-        README-en, for eksempel under «Til faglærer» som før."""
+        README-en, for eksempel under «Til faglærer» som før.
+
+        Story 9.35: bildet øverst er toppen av aksjesiden (12:55, `b487e8b1`),
+        linja om 390 px er tatt ut (01:21), og README-en lenker til bildesiden fra
+        «Flere bilder» og til delen «Den ekte versjonen» der (samlet 1 av 3,
+        `58843c32`). Ville feilet med et bilde til, eller en lenke til et bilde."""
         tekst = README.read_text(encoding="utf-8")
-        # Gruppens svar 05.11 kl. 12:14: toppen av oversikten står over knappen.
-        tekst = tekst.replace(f"]({TOPPEN_AV_OVERSIKTEN})", "", 1)
-        # Story 3.3k: og knappen med bildene ved 390 px.
-        # Story 9.19 (gruppens svar 17.11 kl. 18:26): knappen er borte, og linja lenker
-        # bare til mappa, ikke til et bilde.
-        assert tekst.count(MOBILLINJEN) == 1
-        # Story 9.31 (gruppens svar 03.12 kl. 21:57 og 21:59): bildene står på docs/appen/bilder.md, og
-        # README-en har bare linja med lenken dit. Ville feilet med et bilde igjen.
-        assert tekst.count(BILDELINJEN) == 1
-        uten_knappen = tekst.replace(BILDELINJEN, "").replace(MOBILLINJEN, "")
+        tekst = tekst.replace(f"]({TOPPBILDET})", "", 1)
+        assert MOBILLINJEN not in tekst
+        flere = [l for l in tekst.splitlines() if l.startswith("**Flere bilder:** ")]
+        assert len(flere) == 1 and flere[0] in FLERE_BILDER, flere
+        assert tekst.count(DEN_EKTE_BILDELINJEN) == 1
+        uten_knappen = tekst.replace(flere[0], "").replace(DEN_EKTE_BILDELINJEN, "")
         assert "docs/appen/" in uten_knappen.split("\n## Mappestruktur\n", 1)[1]
         assert "](docs/appen/" not in uten_knappen.split("\n## Mappestruktur\n", 1)[0]
         # Story 3.5i: heller ikke i docs/installasjon.md.
@@ -3130,7 +3196,8 @@ class TestBildeneAvAppen:
         assert all(p.is_file() and p.parent in (mappe, mobil) for p in filer), filer
         assert all(p.suffix.lower() in (BILDEFILER | VIDEOFILER) - {".svg"} for p in filer), filer
         bildene = sorted(p.relative_to(ROT).as_posix() for p in filer if p.suffix.lower() in BILDEFILER)
-        assert bildene == sorted([SKJERMBILDET, AKSJESIDEBILDET, *DE_NYE_BILDENE]), bildene
+        # Story 9.35 (gruppens svar 14.12 kl. 12:55, `b487e8b1`): og toppen av aksjesiden.
+        assert bildene == sorted([SKJERMBILDET, AKSJESIDEBILDET, *DE_NYE_BILDENE, TOPPBILDET]), bildene
         paa_mobil = sorted(p.relative_to(ROT).as_posix() for p in filer if p.parent == mobil)
         assert paa_mobil == sorted(BILDENE_PAA_MOBIL), paa_mobil
         assert all(DE_NYE_BILDENE[sti][1] == 390 for sti in BILDENE_PAA_MOBIL)
@@ -3141,14 +3208,20 @@ class TestBildeneAvAppen:
         en egen knapp. Story 9.19 (gruppens svar 17.11 kl. 18:26): knappen er tatt bort,
         og én linje lenker til mappa og sier at mobil kanskje kommer senere. Mappa står,
         med de samme bildene, og hvert av dem har sitt bilde ved 1280 px i knappen.
-        Ville feilet uten linja, med knappen eller et bilde ved 390 px igjen i
-        README-en utenfor «Mappestruktur», eller uten mappa eller et av bildene."""
+
+        Story 9.35 (gruppens svar 14.12 kl. 01:21): linja er tatt ut, og bildene står i
+        delen «Smal skjerm, 390 px» på bildesiden, i samme rekkefølge, som «Flere bilder»
+        lenker til («også på smal skjerm»). Mobil står under «Senere, ikke i v1». Ville
+        feilet med linja eller knappen igjen, en lenke til docs/appen/mobil/ i README-en
+        utenfor «Mappestruktur», eller uten mappa, delen eller et av bildene."""
         tekst = README.read_text(encoding="utf-8")
-        assert tekst.count(MOBILLINJEN) == 1
-        assert "mobil kanskje kommer senere" in MOBILLINJEN
-        assert MOBILKNAPPEN not in tekst
+        assert MOBILLINJEN not in tekst and MOBILKNAPPEN not in tekst
         foer_mappestrukturen = tekst.split("\n## Mappestruktur\n", 1)[0]
-        assert re.findall(r"\]\((docs/appen/mobil/[^)]*)\)", foer_mappestrukturen) == [MOBILMAPPA]
+        assert re.findall(r"\]\((docs/appen/mobil/[^)]*)\)", foer_mappestrukturen) == []
+        delen = BILDESIDEN.read_text(encoding="utf-8").split("\n## Smal skjerm, 390 px\n", 1)[1]
+        assert re.findall(r"\]\((mobil/[^)]+)\)", delen) == [
+            sti.removeprefix("docs/appen/") for sti in BILDENE_PAA_MOBIL
+        ], delen
         assert (ROT / MOBILMAPPA).is_dir()
         for sti in BILDENE_PAA_MOBIL:
             assert sti.startswith(MOBILMAPPA) and (ROT / sti).is_file(), sti
@@ -3163,12 +3236,17 @@ class TestBildeneAvAppen:
         """Story 3.3k: hver lenke til docs/appen/ i README-en, i knappene og i
         «Mappestruktur», peker på en fil eller mappe som finnes, og hvert bilde i mappene
         står i README-en. Ville feilet med en lenke til den gamle plassen for bildene ved
-        390 px, eller et bilde i mappa som ingen lenke viser."""
+        390 px, eller et bilde i mappa som ingen lenke viser. Story 9.35 (samlet 1 av 3,
+        `58843c32`): en lenke kan ha et anker, som delen «Den ekte versjonen» på
+        bildesiden, og ankeret finnes i fila."""
         tekst = README.read_text(encoding="utf-8")
         lenker = re.findall(r"\]\((docs/appen/[^)]*)\)", tekst)
         assert lenker, "ingen lenker til docs/appen/"
-        for sti in lenker:
-            assert (ROT / sti).exists(), sti
+        for lenke in lenker:
+            sti, _, anker = lenke.partition("#")
+            assert (ROT / sti).exists(), lenke
+            if anker:
+                assert anker in _ankrene((ROT / sti).read_text(encoding="utf-8")), lenke
         for sti in DE_NYE_BILDENE:
             assert f"]({sti})" in tekst, sti
         for ny in BILDENE_PAA_MOBIL:
@@ -3286,7 +3364,9 @@ def _proevetabellen(proeve: str | None = None) -> str:
 VELG_VEI = "**Velg versjon.**"
 # Story 3.5f: dobbeltklikket er en egen del foerst i «Kom i gang», og pila
 # til uv har et anker, saa «Velg vei etter hva du har» kan lenke rett inn.
-DOBBELTKLIKKET = "Enklest: dobbeltklikk (anbefalt)"
+# Gruppens svar 14.12 kl. 14:35: overskriften het «Enklest: dobbeltklikk (anbefalt)» til da.
+# Ankeret over den står, så lenkene til det virker som før.
+DOBBELTKLIKKET = "Den ekte versjonen (anbefalt)"
 # Story 3.5g: overskriften het «Enklest: dobbeltklikk, uten Docker» til 3.5g.
 # Ankeret staar paa linja over, saa lenkene til det virker som foer.
 DOBBELTKLIKK_ANKER = "enklest-dobbeltklikk-uten-docker"
@@ -3315,8 +3395,29 @@ TIL_FAGLAERER_LENKENE = (
     # Story 9.30 (gruppens ønske 03.12): underpunktet «Designen».
     "docs/designen.md",
 )
+# Story 9.35: lenkene fra «Til faglærer» som ikke står i README-en lenger, og det som står i
+# stedet: en annen lenke, et anker («anker:»), eller None når lenken er tatt ut uten erstatning.
+LENKENE_ETTER_TIL_FAGLAERER = {
+    # «Med Docker Desktop»: «Docker, uv, Linux og hjelp når du står fast: [Installasjonen]»
+    # (regel 13-tabellen i spesifikasjonen, rad 3).
+    "docs/installasjon.md#med-docker-desktop": "docs/installasjon.md",
+    # Ankrene står rett over «Den ekte versjonen (anbefalt)» (svarene 14.12 kl. 14:05–15:10 og
+    # 14:35), og «Innhold» lenker til «Kom i gang» (01:53).
+    "#enklest-dobbeltklikk-uten-docker": "anker:enklest-dobbeltklikk-uten-docker",
+    "#den-ekte-versjonen": "anker:den-ekte-versjonen",
+    # Demoen har sin egen overskrift i «Kom i gang» (svarene 14.12 kl. 14:05–15:10, `bcc2f20f`).
+    "docs/installasjon.md#demoen": "anker:installasjon-av-demoen-uten-nøkkel",
+    # «Dokumentene» lenker til mappa med PRD-en (mockupen 02:00, `ec26817d`).
+    "_bmad-output/planning-artifacts/prds/prd-G74-lund-osen-2026-09-20/prd.md": (
+        "_bmad-output/planning-artifacts/prds/prd-G74-lund-osen-2026-09-20/"
+    ),
+    # Ikke i gruppens mal 02:00 (`ec26817d`), som går foran tilleggene («målet i én fil»).
+    # «Kort fortalt» står i PRD-en, og README-en lenker til mappa.
+    "_bmad-output/planning-artifacts/prds/prd-G74-lund-osen-2026-09-20/prd.md#kort-fortalt": None,
+}
 # Lenketeksten i «Til faglærer» og «Velg vei».
-DOBBELTKLIKK_LENKE = "Enklest: dobbeltklikk"
+# Gruppens svar 14.12 kl. 14:35: lenketeksten følger den nye overskriften.
+DOBBELTKLIKK_LENKE = "Den ekte versjonen"
 UV_PIL = '<a name="uten-docker-med-uv"></a>Uten Docker, med uv'
 ZIP_LENKEN = "https://github.com/IBE160-2026/G74-lund-osen/archive/refs/heads/main.zip"
 PILENE = {"Demoen": "demoen", "Den ekte versjonen": "den-ekte-versjonen"}
@@ -3381,7 +3482,10 @@ PILENE_I_KOM_I_GANG = (
     VELG_VEI_PIL,
     "Du trenger",
     "Med Docker Desktop",
-    "Demoen: anbefalt for faglærer og sensor, uten nøkkel",
+    # Story 9.35 (gruppens svar 14.12 kl. 13:50 og 13:55, `f092764c`): anbefalingen gjelder den
+    # ekte versjonen, så pila til demoen heter «Demoen: uten nøkkel». Var «Demoen: anbefalt for
+    # faglærer og sensor, uten nøkkel».
+    "Demoen: uten nøkkel",
     "Den ekte versjonen: kurser fra EODHD, med egen nøkkel",
     "Uten Docker, med uv",
     "Slik virker dobbeltklikket",
@@ -3400,34 +3504,25 @@ TABELLEN = '<a name="demoen-og-den-ekte-versjonen"></a>\n\n**Demoen og den ekte 
 # tabell rett under linja, og de sju andre bak knappen «Vis alle forskjellene», i en
 # tabell med samme hode. Svaret 03.12 kl. 21:57 og 21:59, hele tabellen bak knappen
 # «Vis tabellen med forskjellene», er erstattet for de tre radene og navnet på knappen.
-TABELLHODET = "| | Demoen | Den ekte versjonen |\n|---|---|---|\n"
+# Story 9.35 (svarene 14.12 kl. 14:05–15:10, `bcc2f20f`): den ekte versjonen i første kolonne.
+TABELLHODET = "| | Den ekte versjonen | Demoen |\n|---|---|---|\n"
 TABELLKNAPPEN = "<details>\n<summary>Vis alle forskjellene</summary>\n\n"
 SYNLIGE_RADER = ("Kurser", "Trenger", "KI-tekst")
 
 
 def _tabellen() -> str:
-    """Tabellen «Demoen og den ekte versjonen» i README-en, foer «Kom i
-    gang», uten ankeret, linja over og knappen. Story 9.32 (gruppens svar
-    04.12 kl. 18:42–18:48): de synlige radene og radene bak knappen som én
-    tabell med ett hode, de synlige først."""
-    synlig, bak = _tabelldelene()
-    return synlig + "\n" + bak[len(TABELLHODET) :]
-
-
-def _tabelldelene() -> tuple[str, str]:
-    """Den synlige tabellen rett under linja, og tabellen bak knappen."""
+    """Tabellen med forskjellene mellom de to versjonene i README-en, med
+    hodet. Story 9.35 (svarene 14.12 kl. 14:05–15:10, `bcc2f20f`): én tabell
+    under overskriften «Forskjellen på den ekte versjonen og demoen» i «Kom i
+    gang», med den ekte versjonen i første kolonne, uten knappen og uten linja
+    «Demoen og den ekte versjonen:» over. Het før de synlige radene og radene
+    bak knappen «Vis alle forskjellene» (story 9.32)."""
     tekst = README.read_text(encoding="utf-8")
-    assert tekst.count(TABELLEN) == 1, "tabellen mangler eller staar to ganger"
-    resten = tekst.split(TABELLEN, 1)[1]
-    synlig, skille, resten = resten.partition("\n\n" + TABELLKNAPPEN)
-    assert skille, "knappen med resten av tabellen mangler"
-    assert synlig.startswith(TABELLHODET) and "\n\n" not in synlig, "den synlige tabellen mangler rett under linja"
-    # Gjennomgangen etter cc7f587 (ECH1): uten slutten paa knappen ville
-    # resten av README-en blitt lest som tabellen.
-    assert "\n\n</details>\n" in resten, "knappen med tabellen er ikke lukket"
-    bak = resten.split("\n\n</details>\n", 1)[0]
-    assert bak.startswith(TABELLHODET), "tabellen bak knappen mangler hodet"
-    return synlig, bak
+    skille = f"\n{TABELLOVERSKRIFTEN}\n\n"
+    assert tekst.count(skille) == 1, "tabellen mangler eller staar to ganger"
+    tabellen = tekst.split(skille, 1)[1].split("\n\n", 1)[0] + "\n"
+    assert tabellen.startswith(TABELLHODET), tabellen[:80]
+    return tabellen
 
 
 def _seksjon(navn: str) -> str:
@@ -3483,17 +3578,14 @@ REGELEN_FOR_EKSTRA = (
 
 
 def _statuslister(status: str) -> dict[str, list[str]]:
-    """Listene i «Status» som {navn: punkter}, story 3.3d. En liste er en
-    linje i fet skrift alene, en tom linje, og så linjer som begynner med
-    «- », til neste tomme linje. Et punkt over flere linjer, eller noe annet
-    enn punkter mellom overskriften og den tomme linja, faar testen til aa
+    """Listene i «Status» som {navn: punkter}, story 3.3d. Story 9.35 (instruksjonen
+    14.12 kl. 00:24 og mockupen 02:00, `ec26817d`): hver liste står under sin egen
+    overskrift «### navn», ikke bak en knapp, med en tom linje og så linjer som
+    begynner med «- », til neste tomme linje. Et punkt over flere linjer, eller noe
+    annet enn punkter mellom overskriften og den tomme linja, faar testen til aa
     feile."""
-    # Story 9.32 (gruppens svar 04.12 kl. 18:42–18:48): hver liste står bak sin egen knapp, med
-    # navnet i <summary> i stedet for i fet skrift, og med de samme punktene.
     lister = {}
-    for navn, kropp in re.findall(
-        r"^<details>\n<summary>([^<\n]+)</summary>\n\n((?:.+\n)+)\n</details>$", status, re.MULTILINE
-    ):
+    for navn, kropp in re.findall(r"^### ([^\n]+)\n\n((?:.+\n)+)", status + "\n", re.MULTILINE):
         linjer = kropp.rstrip("\n").split("\n")
         assert all(l.startswith("- ") for l in linjer), (navn, linjer)
         lister[navn] = [l[2:] for l in linjer]
@@ -3695,19 +3787,20 @@ class TestReadmeForNybegynnere:
         """Kl. 22:21: to versjoner med forskjellen forklart. Story 3.3g
         (svaret 19.10 kl. 14:46): vi anbefaler demoen, ikke den ekte, og
         tabellen merker ingen av dem. Ville feilet hvis tabellen manglet en
-        versjon, eller anbefalte den ekte."""
-        # Story 3.5g: tabellen staar i pila «Demoen og den ekte versjonen», og
-        # anbefalingen er den foerste setningen i «Kom i gang».
-        # Story 3.5i (svaret 08.11 kl. 11:24): setningen staar foerst i
-        # docs/installasjon.md.
+        versjon, eller anbefalte den ekte.
+
+        Story 9.35 (gruppens svar 14.12 kl. 13:50 og 13:55, `f092764c`, og
+        14:05–15:10, `bcc2f20f`): anbefalingen er snudd. Den ekte versjonen
+        anbefales først i installasjonen og i README-en, og står i første kolonne
+        i tabellen. Tabellen merker fortsatt ingen av dem. Ville feilet hvis
+        tabellen manglet en versjon, merket en av dem, eller installasjonen
+        anbefalte demoen igjen."""
         topp = _installasjonen().split('<summary><a name="med-docker-desktop"></a>', 1)[0]
-        # Svarene 28.10 kl. 11:19 og 11:23 (e): tabellen staar oeverst.
         hode = [l for l in _tabellen().splitlines() if l.startswith("|")][0]
-        assert "Den ekte versjonen" in hode and "| Demoen |" in hode
-        # Story 3.3c: demoen i første kolonne, som i stegene.
-        assert hode == "| | Demoen | Den ekte versjonen |", hode
-        assert "Vi anbefaler demoen for faglærer og sensor" in topp
-        assert "Vi anbefaler den ekte versjonen" not in topp
+        assert hode == "| | Den ekte versjonen | Demoen |", hode
+        assert "anbefal" not in _tabellen().lower()
+        assert ANBEFALINGEN_I_INSTALLASJONEN in topp
+        assert "Vi anbefaler demoen" not in topp
 
     def test_stegene_er_nummerert_og_har_hoeyst_65_ord(self):
         """Felles 1-4, så 5-9 i den ekte versjonen og 5-7 i demoen, hvert
@@ -4064,31 +4157,35 @@ class TestReadmeForNybegynnere:
         én for Mac (Terminal), og hva man gjoer naar uv ikke blir funnet.
         «Uten Docker, med uv» viser dit og har ingen egen kopi, og
         docs/hjelp.md har samme svar. Ville feilet hvis en av boksene manglet,
-        sto etter uv sync, eller sto ogsaa i «Uten Docker, med uv»."""
+        sto etter uv sync, eller sto ogsaa i «Uten Docker, med uv».
+
+        Story 9.35 (gruppens svar 14.12 kl. 01:08–01:23, regel 13-tabellen i
+        spesifikasjonen): installasjonen av uv er flyttet til «Kjør testene
+        selv» i kvalitetssikringen, som «Tester» lenker til. Svaret når uv ikke
+        blir funnet, viser til «Står du fast?» i installasjonen, og tiden fra
+        08.11 er erstattet av tiden i CI (00:24)."""
         tester = README.read_text(encoding="utf-8").split("\n## Tester\n", 1)[1].split("\n## ", 1)[0]
-        assert "](https://docs.astral.sh/uv/getting-started/installation/)" in tester
-        assert f"Windows (PowerShell):\n\n```\n{UV_WINDOWS}\n```" in tester
-        assert f"Mac (Terminal):\n\n```\n{UV_MAC}\n```" in tester
-        assert tester.index(UV_WINDOWS) < tester.index(UV_MAC) < tester.index("```\nuv sync\n```")
-        # Instruksjonen 08.11 kl. 13:00: «steg 4 med Docker» lenker til
-        # installasjonen.
-        funnet = "lukker du vinduet, åpner et nytt og går til mappa, som i "
-        assert "som i [steg 4 med Docker](docs/installasjon.md#med-docker-desktop)" in tester
-        assert "«The term 'uv' is not recognized» eller «command not found: uv»" in tester and funnet in tester
-        assert "Første `uv sync` laster ned Python og pakkene" in tester
-        # Gjennomgangen (BH1, VG2, ECH5): tidene som staar i dagsfila 18.10,
-        # 219-424 s, i hele minutter. 424 s er kjoeringen for 3.3e. Fra 21.10
-        # tidene i Utført-linjene 20.10, 307,84-579,47 s.
-        # Instruksjonen 08.11 kl. 13:00: tida for hele settet 08.11, fra
-        # kjoeringene 08.11: 9:51 til 13:18 min. Var «mellom 5 og 10 minutter ... 20.10».
-        assert "Hele testsettet tok mellom 10 og 14 minutter på maskinen vår 08.11." in tester
+        assert "](docs/kvalitetssikring.md#kjoer-testene)" in tester
+        kjoer = _kjoer_testene()
+        assert "](https://docs.astral.sh/uv/getting-started/installation/)" in kjoer
+        assert f"Windows (PowerShell):\n\n```\n{UV_WINDOWS}\n```" in kjoer
+        assert f"Mac (Terminal):\n\n```\n{UV_MAC}\n```" in kjoer
+        assert kjoer.index(UV_WINDOWS) < kjoer.index(UV_MAC) < kjoer.index("`uv sync`")
+        assert "«The term 'uv' is not recognized» eller «command not found: uv»" in kjoer
+        assert (
+            "se [«Står du fast?»](installasjon.md#står-du-fast) i installasjonen: lukk vinduet, åpne et nytt og gå til mappa."
+            in kjoer
+        )
+        assert "Første `uv sync` laster ned Python og pakkene" in kjoer
+        assert "mellom 10 og 14 minutter på maskinen vår 08.11, gjelder ikke lenger." in kjoer
         uv = _seksjon("Uten Docker, med uv")
-        # Story 3.5i: «Tester» staar i README-en.
         assert "[«Tester»](../README.md#tester)" in uv
         assert UV_WINDOWS not in uv and UV_MAC not in uv and "install.ps1" not in uv and "install.sh" not in uv
+        funnet = "lukker du vinduet, åpner et nytt og går til mappa, som i "
         sporsmaal = "«The term 'uv' is not recognized» eller «command not found: uv»."
         svar = _hjelp().split(f"### {sporsmaal}\n\n", 1)[1].split("\n\n", 1)[0]
         assert funnet in svar and "](../README.md#tester)" in svar
+        assert "[kvalitetssikringen](kvalitetssikring.md#kjoer-testene)" in svar
 
     def test_variablene_i_tabellen_er_de_i_env_example(self):
         """Story 3.3e, punkt c: tabellen under «Variablene i .env» har de
@@ -4300,67 +4397,45 @@ class TestReadmeForNybegynnere:
         så «Status». Ville feilet hvis «Status» kom foerst igjen, eller noe
         kom mellom beskrivelsen og «Til faglærer», utenom bildene, «Innhold»
         og tabellen «Demoen og den ekte versjonen» (svarene 28.10 kl. 11:19
-        og 11:23, e)."""
+        og 11:23, e).
+
+        Story 9.35: «Til faglærer» er tatt ut (00:21 og samlet1 01:23), og
+        tabellen står i «Kom i gang» (svarene 14.12 kl. 14:05–15:10,
+        `bcc2f20f`). Over «Kom i gang» står innledningen (12:37, 12:50 og
+        12:58), bildet av toppen av aksjesiden med teksten under (12:55) og
+        «Innhold» (01:53), og ingen knapp. Ville feilet hvis «Status» kom før
+        «Kom i gang», eller noe annet sto mellom innledningen og «Kom i gang»."""
         tekst = README.read_text(encoding="utf-8")
-        # Story 3.5f: ankeret kom-i-gang staar paa linja over overskriften.
         kom_i_gang = f'\n<a name="kom-i-gang"></a>\n\n{KOM_I_GANG}\n'
-        for del_ in ("Til faglærer:", kom_i_gang, "\n## Status\n", "\n## Tester\n"):
+        for del_ in (kom_i_gang, "\n## Status\n", "\n## Tester\n"):
             assert del_ in tekst, del_
-        assert (
-            tekst.index("Til faglærer:")
-            < tekst.index(kom_i_gang)
-            < tekst.index("\n## Status\n")
-            < tekst.index("\n## Tester\n")
-        )
+        assert "Til faglærer:" not in tekst
+        assert tekst.index(kom_i_gang) < tekst.index("\n## Status\n") < tekst.index("\n## Tester\n")
         topp = tekst.split(kom_i_gang, 1)[0]
-        # Story 3.3f: knappen med bildene telles som ett avsnitt.
-        topp = re.sub(r"<details>.*?</details>", "<details>", topp, flags=re.DOTALL)
+        assert "<details>" not in topp and "\n## " not in topp
         avsnitt = [a.strip() for a in topp.split("\n\n") if a.strip()]
-        # Gruppen 16.10 kl. 21:38, story 3.3e, 3.3f, 3.3k og 9.19, og gruppens svar
-        # 28.10 kl. 11:19 og 11:23 (e) ga rekkefølgen som sto til 04.12: beskrivelsen,
-        # toppen av oversikten, knappen med bildene, linja om 390 px, «Innhold»,
-        # tabellen og «Til faglærer» sist. Toppen av oversikten sto synlig rett under
-        # beskrivelsen etter gruppens svar 05.11 kl. 12:14 og 12:20; den står nå rett
-        # etter «Til faglærer», etter gruppens svar 04.12 kl. 18:21 (a): svaret 05.11
-        # er erstattet bare for plasseringen av bildet.
-        # Story 9.31 (gruppens svar 03.12 kl. 21:57 og 21:59): «Til faglærer» står rett under
-        # beskrivelsen og «Innhold». Etter den står toppen av oversikten, linja med
-        # lenken til bildesiden, linja om 390 px, og tabellen bak en knapp, som er
-        # siste avsnitt før «Kom i gang». Ville feilet med en annen rekkefølge, et
-        # avsnitt til, eller uten et av dem.
-        # Story 9.32 (gruppens svar 04.12 kl. 18:42–18:48): mellom linja og knappen står den synlige
-        # tabellen med tre rader, som ett avsnitt til. Svaret 03.12 er erstattet bare for det.
-        assert avsnitt[-1] == "<details>", avsnitt[-1]
-        assert avsnitt[-2] == _tabelldelene()[0], avsnitt[-2]
-        assert avsnitt[-3] == "**Demoen og den ekte versjonen:**", avsnitt[-3]
-        assert avsnitt[-4] == '<a name="demoen-og-den-ekte-versjonen"></a>', avsnitt[-4]
-        assert avsnitt[-5] == MOBILLINJEN, avsnitt[-5]
-        assert avsnitt[-6] == BILDELINJEN, avsnitt[-6]
-        assert avsnitt[-7].startswith("![Toppen av oversikten i demoen"), avsnitt[-7]
-        # Story 9.34 (gruppens svar 09.12 kl. 20:50): «Til faglærer:» står alene, så
-        # kommer fire avsnitt med fete overskrifter og lista med testene og dokumentene.
-        assert avsnitt[-8].startswith("- Testene: "), avsnitt[-8]
-        assert [a.split(":**", 1)[0] for a in avsnitt[-12:-8]] == [
-            "**Demoen",
-            "**Den ekte versjonen",
-            "**Snarvei",
-            "**Med Docker Desktop",
-        ], avsnitt[-12:-8]
-        assert avsnitt[-13] == "Til faglærer:", avsnitt[-13]
-        assert SKJERMBILDET not in "\n\n".join(avsnitt[-13:-7])
-        assert avsnitt[-14].startswith("**Innhold:** "), avsnitt[-14]
-        # Story 9.34 (gruppens egne ord 09.12 kl. 21:56): navnet mellom beskrivelsen og «Innhold».
-        assert avsnitt[-15] == NAVNET, avsnitt[-15]
-        assert avsnitt[-16].startswith("OSE Signal viser"), avsnitt[-16]
-        # Det eneste bak en knapp før «Kom i gang» er tabellen.
-        assert tekst.split(kom_i_gang, 1)[0].count("<details>") == 1
-        assert _tabellen().startswith("| | Demoen | Den ekte versjonen |")
-        assert "\n## " not in topp
+        assert avsnitt[-1] == "---", avsnitt[-1]
+        assert avsnitt[-2].startswith("**Innhold:** "), avsnitt[-2]
+        assert avsnitt[-3].startswith("![Toppen av aksjesiden i demoen") and f"]({TOPPBILDET})\n*" in avsnitt[-3]
+        assert avsnitt[-4] == SETNINGEN_OM_EKSTRA, avsnitt[-4]
+        assert avsnitt[-5].startswith("Appen viser "), avsnitt[-5]
+        assert avsnitt[-9].startswith("OSE Signal er utviklet for vanlige sparere"), avsnitt[-9]
+        assert avsnitt[-10].startswith("Gruppe G74 (Ai Ai Ai)"), avsnitt[-10]
+        assert SKJERMBILDET not in topp
 
     def test_status_uten_storynumre_og_uten_kommando(self):
         """Kl. 23:41: «Status» i vanlige ord, uten storynumre og uten
         kommandoen, som sto uten stegene foer den. Datoer som «13.–16.10» er
-        lov, storynumre i alle formene vi har brukt er ikke det."""
+        lov, storynumre i alle formene vi har brukt er ikke det.
+
+        Story 9.35 (instruksjonen 14.12 kl. 00:24 og mockupen 02:00, `ec26817d`):
+        listene står under overskriftene «Ferdig», «Ekstra, ferdig» og «Senere,
+        ikke i v1», ikke bak knapper. «Neste i v1», «README-prøven står igjen» og
+        setningen om regelen for «Ekstra» er tatt ut, og Børsmeldinger står under
+        «Senere, ikke i v1» (regel 13-tabellen i spesifikasjonen). Punktene i
+        «Ferdig» er skrevet om etter mockupen og er låst ordrett i
+        tests/test_readme_runden_9_32.py, så sakene under er ordene som står der.
+        Linja øverst er låst ordrett i samme fil, med prøven 14.12 (svaret kl. 18:35)."""
         tekst = README.read_text(encoding="utf-8")
         assert "\n## Status\n" in tekst
         status = tekst.split("\n## Status\n", 1)[1].split("\n## ", 1)[0]
@@ -4370,22 +4445,8 @@ class TestReadmeForNybegynnere:
         assert not re.search(r"\b[Ss]tor(y|ies|yen)\b|PR #\d", status), status
         assert "```" not in status and "~~~" not in status and "`" not in status
         assert not re.search(r"docker[ -]compose|uv run", status, re.IGNORECASE)
-        # Story 3.3g: «Status» begynner med at prosjektet er under utvikling.
-        # Story 8.26 (tillegg 23, gruppens svar 12.11 kl. 16:23): «Status»
-        # begynner med at versjon 1 er ferdig, sier hva «Ekstra, ferdig» er,
-        # og at README-prøven står under «Neste i v1» til den er tatt. Ville
-        # feilet hvis README-en fortsatt sa at prosjektet er under utvikling.
-        # Story 9.32 (gruppens svar 04.12 kl. 18:42–18:48): setningen fra svaret 12.11 kl. 16:23 er
-        # erstattet av én linje med tallene fra listene. At «Ekstra» er det som er ferdig
-        # utover briefen, står i beskrivelsen øverst (test_beskrivelsen_foelger_koden_og_gir_ikke_raad),
-        # og README-prøven står bak knappen «Neste i v1». tests/test_readme_runden_9_32.py
-        # regner tallene. Ville feilet hvis «Status» begynte med noe annet.
-        # Gruppens svar 04.12 kl. 21:58: linja sier «punkter ferdig» og «ekstra ferdig».
-        assert re.match(
-            r"\nVersjon 1 er ferdig: \d+ punkter ferdig, \d+ ekstra ferdig, og README-prøven står igjen\.\n\n<details>\n",
-            status,
-        ), status[:300]
-        assert "under utvikling" not in status
+        assert re.match(r"\nVersjon 1 er ferdig: \d+ punkter ferdig og \d+ ekstra ferdig\. README-prøvene ", status)
+        assert "under utvikling" not in status and "<details>" not in status
         for innhold in (
             "hentingen",
             "Docker",
@@ -4401,49 +4462,16 @@ class TestReadmeForNybegynnere:
             "bare tekster som besto kontrollen",
             "](_bmad-output/implementation-artifacts/sprint-status.yaml)",
         ):
-            # Story 3.3d: punktene i listene begynner med stor bokstav.
             assert innhold.lower() in status.lower(), innhold
-        # Story 3.3d (beslutningen 16.10 kl. 21:53-21:58): to lister, «Ferdig»
-        # og «Neste», med ett punkt per linje og hoeyst 8 punkter hver. Het
-        # «Flettet til main:» og «Neste:» i ett avsnitt til 3.3d.
-        # Gjennomgangen av flettingen 12.10 (VG): hver sak staar i riktig liste.
-        # Ville feilet hvis noe som ikke er flettet, sto under «Ferdig», slik
-        # grenen 8-0b sa om 2.3b.
         assert "Flettet til main" not in status.split("«Ferdig» betyr flettet til main.", 1)[0]
         lister = _statuslister(status)
-        # Story 3.3g (svaret 19.10 kl. 14:48): «Neste» er delt i det briefen
-        # lover og det ekstra.
-        # Story 3.6 (gruppens svar 11.11 kl. 13:49): den fjerde lista, «Ekstra,
-        # ferdig», står rett etter «Ferdig». Ville feilet hvis den manglet,
-        # sto et annet sted eller het noe annet.
-        # Story 8.22: «Ekstra, hvis tiden rekker» står bare når den har noe.
-        assert list(lister) in (
-            ["Ferdig", "Ekstra, ferdig", "Neste i v1", "Ekstra, hvis tiden rekker"],
-            ["Ferdig", "Ekstra, ferdig", "Neste i v1"],
-        ), list(lister)
-        assert bool(EKSTRA) == ("Ekstra, hvis tiden rekker" in lister), list(lister)
+        assert list(lister) == ["Ferdig", "Ekstra, ferdig", "Senere, ikke i v1"], list(lister)
         for navn, punkter in lister.items():
             assert 1 <= len(punkter) <= 8, (navn, len(punkter))
-        # Story 3.3h (gruppens svar 20.10 kl. 10:14-10:19): «Ferdig» er en
-        # kort liste over det appen kan, og hvert punkt er kort. Høyst 20
-        # ord fra 20.10, da signalet kom først i lista og demoen fikk tilbake
-        # «av de tre sjekkene» (rådets funn), innenfor 8 punkter. Var 16.
-        for punkt in lister["Ferdig"]:
-            assert len(re.findall(r"\w+", punkt)) <= 20, punkt
-        # Gjennomgangen, ECH2: listene staar samlet, uten tomme linjer inni,
-        # saa et punkt etter en tom linje ikke slipper unna grensen. Etter
-        # listene kommer setningen om regelen kl. 14:48 (3.3g).
-        # Story 9.32 (gruppens svar 04.12 kl. 18:42–18:48): listene står bak hver sin knapp, rett etter hverandre.
-        samlet = "\n\n".join(
-            f"<details>\n<summary>{navn}</summary>\n\n" + "\n".join(f"- {p}" for p in punkter) + "\n\n</details>"
-            for navn, punkter in lister.items()
-        )
-        assert samlet + "\n\n" + REGELEN_FOR_EKSTRA + "\n\n«Ferdig» betyr flettet til main." in status
+        # Story 9.35: grensen på 20 ord per punkt gjelder ikke punktene fra mockupen 02:00
+        # (`ec26817d`), som er gruppens tekst og låst ordrett i tests/test_readme_runden_9_32.py.
+        assert len(lister["Ferdig"]) == 8, lister["Ferdig"]
         ferdig = "\n".join(lister["Ferdig"]).lower()
-        neste_punkter = lister["Neste i v1"] + lister.get("Ekstra, hvis tiden rekker", [])
-        neste = "\n".join(neste_punkter).lower()
-        # Story 3.3h: det appen kan, med det samme som er flettet som før,
-        # kortere sagt.
         for sak in (
             "hentingen",
             "kallene som er igjen",
@@ -4451,134 +4479,53 @@ class TestReadmeForNybegynnere:
             "demoen",
             "hjelp bak «?»",
             "tydeligere merking",
-            "datoene og månedsmerkene",
-            # Story 10.5: lenken til investorsiden er flettet.
+            "datoene",
             "lenken til investorsiden",
-            # Story 2.7b: historikken på aksjesiden.
             "signalet dag for dag",
             "oversikten og utseendet fra designforslaget",
             "sortering ved klikk i kolonneraden",
-            # Story 10.9 (instruksjonen 08.11 kl. 13:00): KI-teksten
-            # forklarer sjekkene og mønstrene. Var «ki-teksten fra en lokal
-            # modell på aksjesiden».
-            "ki-teksten forklarer sjekkene og mønstrene, fra en lokal modell",
-            # Story 2.16: børskalenderen for alle år.
+            "ki-teksten forklarer sjekkene og mønstrene",
+            "fra en lokal modell eller egen nøkkel",
             "hver børsdag, også fra 2027",
-            # Story 8.20: aksjesiden og børsometeret som skissene 06.11.
             "utseendet fra designforslaget og skissene 06.11",
-            # Gjennomgangen av 3.3h (BH1, ECH3, VG3): at bare tekster som
-            # besto kontrollen vises, og kontrollen av børsdagen, står.
             "bare tekster som besto kontrollen",
             "med bryter",
             "med børsdagskontroll",
             "kursene og hovedindeksen",
-            "over tabellen på forsiden",
-            # 2.9b og 2.9c (instruksjonen 18.10 kl. 17:04).
+            "hovedindeksen over tabellen",
             "søylene",
             "stiplet linje i kursgrafen",
-            # Gjennomgangen, VG1: resten av det som er flettet.
-            # Story 2.3c: første gang går hentingen også på dagtid, så punktet
-            # sier «fra kl. 22», og «på børsdager» er tatt ut for å holde
-            # punktet på høyst 20 ord. Var «fra kl. 22 på børsdager».
             "fra kl. 22",
-            # Story 3.4b: KI-teksten i demoen er flettet.
-            # Rådets funn 20.10: demoen viser kombinasjonene av de tre sjekkene.
-            # Story 3.4h: investorsidene i demoen. Var «... og ki-tekst laget
-            # med gemma».
-            # Story 10.10: eksempeltekstene en stund, og så Gemma igjen etter svaret 11.11 kl. 16:05.
             "alle 10 fargekombinasjonene av de tre sjekkene, ki-tekst fra gemma og investorsider",
-            # Story 8.16: periodene i kursgrafen er flettet.
-            # Story 8.20a (del J): «Vis dagen» ved datoen.
-            "periodene i kursgrafen med «vis dagen»",
-            # Story 8.3: Min liste er flettet.
-            "min liste, med stjernen foran hvert selskap",
-            # Story 8.6: børsometeret er flettet.
+            "periodevalget",
+            "min liste med stjernen foran hvert selskap",
             "og børsometeret",
-            # Story 10.7: egne nøkler er flettet.
-            # Var «eller med egen nøkkel» til 10.9 kom inn i punktet.
-            "eller egen nøkkel",
-            # Story 2.3c: første henting på dagtid er flettet.
             "første gang på dagtid",
-            # Nattflettingen 09.11: 8.8, 10.6, 2.12, 8.10, 8.10b, 8.11 og 8.11b.
-            # «Periodevalget på alle sidene» er kortet til «Periodevalget», og
-            # «Innstillinger» med «Vis hjelp» står uten valgene, så hvert punkt
-            # har høyst 20 ord.
             "signaldagene",
+            "justeringsdagene",
             "og ki-teksten om dagen",
             "ferdige lister, egne aksjer og «innstillinger»",
-            # Flettingen av de fem storyene 10.11: sjekk 2 og 3 i kursgrafen og
-            # justeringsdagene. «På aksjesiden:» er tatt ut, så punktet har
-            # høyst 20 ord. «Vis meg rundt» står i setningen under listene.
-            "periodene i kursgrafen med «vis dagen», sjekkene, justeringsdagene",
         ):
             assert sak in ferdig, sak
-        # Story 3.3h: det rundt appen står i én setning under listene, ikke
-        # i «Ferdig».
         rundt = (
-            # Story 3.5i: installasjonen med bildene staar i en egen fil.
-            # Story 3.6 (svaret 11.11 kl. 13:49): og brukertesten, først.
-            "Rundt appen er dette også ferdig: brukertesten med én person, README-en med demoen først og installasjonen med bilder i en egen "
-            "fil, ruff i CI og "
-            "i testene, den oppdaterte kvalitetssikringen og et ryddigere repo uten kopien av BMAD-skillene."
+            "Rundt appen er dette også ferdig: brukertestene og README-prøvene, README-en med installasjonen "
+            "samlet, ruff i CI og i testene, den oppdaterte kvalitetssikringen og et ryddigere repo."
         )
         assert rundt in status
         for sak in ("readme-en", "ruff", "kvalitetssikringen", "bmad"):
             assert sak not in ferdig, sak
         assert "resten av KI-laget" not in status and "Selve teksten lages ikke ennå" not in status
-        # «Neste» foelger rekkefoelgen under «Prioritering» i epics.md etter
-        # svarene 18.10 kl. 00:39 og 11:20, med KI-tekstene i demoen og Min
-        # liste foerst. Ett punkt per sak, i den rekkefoelgen.
-        # Story 3.4b: KI-tekstene i demoen er flyttet til «Ferdig».
-        # Story 3.3g: historikken og signaldagene er delt, NewsWeb er tatt ut
-        # av lenkene, og fra signaldagene staar resten under «Ekstra».
-        # Story 8.3: Min liste er flyttet til «Ferdig».
-        # Story 10.5: lenken til investorsiden er flyttet til «Ferdig».
-        # Story 2.7b: historikken er flyttet til «Ferdig».
-        # Story 10.7: egne nøkler er flyttet til «Ferdig», og README-rettingen
-        # er neste (svarene 21.10 kl. 22:51 og 22.10 kl. 00:09).
-        # Story 3.3i: README-rettingen er flettet, og første henting på
-        # dagtid (2.3c, avgjørelsen 21.10 kl. 23:33) er neste.
-        # Story 2.3c: første henting på dagtid er flyttet til «Ferdig», og
-        # prøven på en ren maskin er neste (avgjørelsen 21.10 kl. 18:33).
-        saker = (
-            # Gruppens svar 05.11 kl. 12:20: brukertesten står under «Neste i v1».
-            # Story 3.6 (svaret 11.11 kl. 13:49): brukertesten er flyttet til
-            # setningen om det som er ferdig rundt appen.
-            "prøven av readme-en på en ren maskin",
-            # Story 8.16: periodene i kursgrafen er flyttet til «Ferdig».
-            # Story 8.17a: periodevalget i oversikten er flyttet til «Ferdig»,
-            # og Min liste og børsometeret (8.17b) står igjen.
-            # Story 8.17b: Min liste og børsometeret er flyttet til «Ferdig», og
-            # KI-teksten om dagen står igjen.
-            # Nattflettingen 09.11: signaldagene, «Vis KI-tekst», KI-teksten om
-            # dagen og å velge og bytte aksjer er flyttet til «Ferdig», og
-            # «Ekstra» har storyene i de åpne PR-ene fra ekstravinduet.
-            # Flettingen av de fem storyene 10.11: de sju fra ekstravinduet er
-            # flettet, og «Ekstra» har storyene i de åpne PR-ene, som 09.11.
-            # Story 3.6 (svaret 11.11 kl. 13:49): målingen av omsetningen og
-            # notatene er flyttet til «Ekstra, ferdig».
-            # Story 8.22: del B er flyttet til «Ekstra, ferdig».
-        )
-        assert len(neste_punkter) == len(saker), neste_punkter
-        for punkt, sak in zip(neste_punkter, saker):
-            assert sak in punkt.lower(), (sak, punkt)
-            assert sak not in ferdig, sak
-        for sak in ("utseendet fra designforslaget", "hovedindeksen", "sortering ved klikk i kolonneraden", "søylene"):
-            assert sak not in neste, sak
-        # Setningene om begge versjonene, boersmeldingene og detaljene staar
-        # under listene.
-        # Story 8.22: setningene står etter regelen for det ekstra, som står
-        # også når lista «Ekstra, hvis tiden rekker» er tom.
-        etter = status.split(REGELEN_FOR_EKSTRA, 1)[1]
+        assert "Neste i v1" not in status and "README-prøven står igjen" not in status
+        assert REGELEN_FOR_EKSTRA not in status
+        etter = status.split("\n### Senere, ikke i v1\n", 1)[1]
         for setning in (
-            # Gjennomgangen, ECH1: hva «Ferdig» betyr, fordi sprintstatusen kan
-            # si review for noe som er flettet.
             "«Ferdig» betyr flettet til main.",
-            "Det som bygges etter demoen, skal vises i begge versjonene.",
-            "Børsmeldinger er ikke med i v1, fordi Euronext ikke ga tillatelse til automatisert henting (plan B).",
+            "Fra 29.10 går hentingen av seg selv hver kveld på en PC i gruppen.",
             "Detaljene står i [sprintstatusen](",
         ):
             assert setning in etter, setning
+        senere = "\n".join(lister["Senere, ikke i v1"])
+        assert "**Børsmeldinger:** Euronext hadde ikke gitt tillatelse til automatisert henting" in senere
 
     def test_lenken_til_staar_du_fast_sier_lenger_ned(self):
         """Kl. 23:46: «se «Står du fast?» lenger ned». Story 3.5i: i
@@ -4589,50 +4536,30 @@ class TestReadmeForNybegynnere:
         """Beskrivelsen som ble godkjent 11.10 kl. 23:50. Antallet aksjer er
         lengden av AKSJEUNIVERS, og antallet sjekker og navnene deres er de i
         signalberegning.py, saa README-en maa foelge naar lista endres (2.11
-        og 2.12). Den sier at appen ikke gir raad (NFR-06)."""
+        og 2.12). Den sier at appen ikke gir raad (NFR-06).
+
+        Story 9.35: innledningen er gruppens nye tekst (14.12 kl. 12:37 og
+        12:50, `8476154b`, og 12:58, `eabf7369`). Sjekkene står som en liste med
+        ett punkt per sjekk, i rekkefølgen fra signalberegning.py, og de samme
+        tallene og setningene står i den nye ordlyden. Ville feilet hvis antallet
+        aksjer, sjekkene, styrken eller taket ikke fulgte koden, eller setningen
+        om råd manglet."""
         import kursdata
+        import valg
 
         tekst = README.read_text(encoding="utf-8")
-        # Story 3.3d: «Innhold» står mellom beskrivelsen og «Til faglærer».
-        beskrivelse = [a for a in tekst.split("Til faglærer:", 1)[0].split("\n\n") if a.startswith("OSE Signal viser")]
-        assert len(beskrivelse) == 1
-        beskrivelse = beskrivelse[0]
-        assert beskrivelse.startswith("OSE Signal viser")
-        assert f"viser {len(kursdata.AKSJEUNIVERS)} aksjer på Oslo Børs" in beskrivelse
-        # Antallet sjekker telles fra navnene i koden, ikke fra returtypen til
-        # sjekker_fra, som kan skrives tuple[Sjekk, ...] uten at noe endres
-        # (gjennomgangen 12.10).
+        innledningen = tekst.split("\n\n![", 1)[0]
         navn = re.findall(r'navn="(\w+)"', (ROT / "src" / "signalberegning.py").read_text(encoding="utf-8"))
         navn = list(dict.fromkeys(navn))
         antall = len(navn)
-        tall = {2: "To", 3: "Tre", 4: "Fire"}
-        assert antall in tall, navn
-        assert f"{tall[antall]} enkle sjekker" in beskrivelse
-        # Styrken er summen av sjekkene uten fortegn (FR-703), saa den hoeyeste er antallet.
-        assert f"signalstyrke fra 0 til {antall}" in beskrivelse
-        # Story 3.3g: «interesse (handelsvolum)». Forklaringen er lov bare
-        # rett etter det siste navnet (gjennomgangen, BH8).
-        siste = navn[antall - 1].lower()
-        assert "– " + ", ".join(n.lower() for n in navn[: antall - 1]) + f" og {siste} –" in beskrivelse.replace(
-            f" og {siste} (handelsvolum) –", f" og {siste} –"
-        )
-        assert beskrivelse.count("(handelsvolum)") <= 1
-        assert "Appen gir ikke råd om å kjøpe eller selge." in beskrivelse
-        # 12.10 kl. 11:12: at appen er under utvikling, staar ogsaa oeverst,
-        # ikke bare i «Status» etter hele «Kom i gang».
-        # Rett etter setningen om raad, som instruksjonen kl. 11:15 sier (VG 12.10).
-        # Story 8.26 (tillegg 23, gruppens svar 12.11 kl. 16:23): setningen
-        # sier at versjon 1 er ferdig, og hva «Ekstra» er. Ville feilet hvis
-        # beskrivelsen fortsatt sa at appen er under utvikling og ikke ferdig.
-        assert (
-            "selge. Versjon 1 er ferdig, og «Ekstra» under «Status» er det som er ferdig utover briefen." in beskrivelse
-        )
-        assert "under utvikling" not in beskrivelse and "ikke ferdig" not in beskrivelse
-        # Tillegg 23: taket fra «Følg en aksje» står også. Ville feilet hvis
-        # TAK i valg.py endret seg uten at beskrivelsen fulgte.
-        import valg
-
-        assert f"med «Følg en aksje» kan lista ha opptil {valg.TAK}." in beskrivelse
+        punktene = [l for l in innledningen.splitlines() if l.startswith("- ")]
+        assert [p.split(" – ", 1)[0] for p in punktene] == [f"- {n}" for n in navn], punktene
+        assert f"Den samlede signalstyrken går fra 0 til {antall}." in innledningen
+        assert f"Appen viser {len(kursdata.AKSJEUNIVERS)} aksjer på Oslo Børs som omsettes mye" in innledningen
+        assert f"Med «Følg en aksje» kan listen utvides til {valg.TAK} aksjer." in innledningen
+        assert "Appen gir ingen kjøps- eller salgsråd." in innledningen
+        assert innledningen.endswith("\n\n" + SETNINGEN_OM_EKSTRA)
+        assert "under utvikling" not in innledningen and "ikke ferdig" not in innledningen
 
     def test_hvorfor_bare_15_aksjer(self):
         """12.10 kl. 10:22: spoersmaalet staar i docs/hjelp.md under
@@ -4669,22 +4596,23 @@ class TestReadmeForNybegynnere:
         """Story 3.3d, punkt f (beslutningen 16.10 kl. 21:53-21:58): én linje
         «Innhold» rett under beskrivelsen, med lenker til hovedoverskriftene
         fra «Kom i gang» til «Medlemmer», i den rekkefølgen. Ville feilet med
-        en lenke til en overskrift som ikke finnes, eller en som mangler."""
+        en lenke til en overskrift som ikke finnes, eller en som mangler.
+
+        Story 9.35 (gruppens svar 14.12 kl. 01:53): «Kom i gang» peker på ankeret
+        til hele overskriften, kom-i-gang-nedlasting-og-installasjon, og ankeret
+        kom-i-gang står for lenkene fra de andre dokumentene."""
         tekst = README.read_text(encoding="utf-8")
         innhold = [l for l in tekst.splitlines() if l.startswith("**Innhold:** ")]
         assert len(innhold) == 1
         lenker = re.findall(r"\[([^\]]+)\]\(#([^)]+)\)", innhold[0])
         hoved = re.findall(r"^## (.+)$", _uten_bokser(tekst), re.MULTILINE)
-        # Story 3.5f: «Kom i gang: nedlasting og installasjon» staar som «Kom
-        # i gang» i «Innhold», og ankeret kom-i-gang er beholdt paa linja over.
         hoved = hoved[hoved.index(KOM_I_GANG[3:]) : hoved.index("Medlemmer") + 1]
-        assert hoved[0] == KOM_I_GANG[3:] and lenker[0] == ("Kom i gang", "kom-i-gang"), lenker
+        assert hoved[0] == KOM_I_GANG[3:] and lenker[0] == ("Kom i gang", _anker(KOM_I_GANG[3:])), lenker
+        alle = _alle_ankrene(tekst)
+        assert alle.count(_anker(KOM_I_GANG[3:])) == 1
         hoved[0] = "Kom i gang"
         assert [t for t, _ in lenker] == hoved, lenker
-        # Gjennomgangen, ECH5: hvert anker finnes én gang, ellers gir GitHub
-        # den neste «-1», og lenken gaar til den foerste.
-        alle = _alle_ankrene(tekst)
-        for tittel, anker in lenker:
+        for tittel, anker in lenker[1:]:
             assert anker == _anker(tittel) and alle.count(anker) == 1, anker
         assert f'<a name="kom-i-gang"></a>\n\n{KOM_I_GANG}\n' in tekst
         assert innhold[0] == "**Innhold:** " + " · ".join(f"[{t}](#{a})" for t, a in lenker)
@@ -4766,87 +4694,36 @@ class TestReadmeForNybegynnere:
         ikke = [l for l in del_.splitlines() if l.startswith("Ikke i repoet:")]
         assert len(ikke) == 1 and "](" not in ikke[0]
 
-    def test_til_faglaerer_begynner_med_demoen_den_ekte_versjonen_og_testene(self):
-        """Story 3.3d, punkt e (beslutningen 16.10 kl. 21:16, med svarene kl.
-        21:25 og 21:57, og svaret 18.10 kl. 15:37): først under «Til
-        faglærer» kommer lenkene til demoen, den ekte versjonen og «Tester»,
-        hver med en kort forklaring foran. Story 3.5h (gruppens svar 29.10
-        kl. 19:36, a): de står i de to første av fire punkter, «Prøv appen»
-        og «Testene». Ville feilet med en lenke til en overskrift som ikke
-        finnes, eller med lenkene i en annen rekkefølge.
-
-        Story 9.34 (gruppens svar 09.12 kl. 20:50, teksten godkjent kl. 00:22):
-        «Prøv appen» er blitt fire avsnitt, «Demoen», «Den ekte versjonen»,
-        «Snarvei» og «Med Docker Desktop». Lenkene til demoen, den ekte
-        versjonen, Docker og «Tester» kommer fortsatt i den rekkefølgen.
-        Lenken til «Demoen» i installasjonen, hovedflyten og brukertesten som
-        underpunkter er tatt ut; brukertestene lenkes under «Prosessen og
-        KI-bruken»."""
-        tekst = README.read_text(encoding="utf-8")
-        blokka = tekst.split("Til faglærer:\n", 1)[1].split("\n\n![", 1)[0].strip("\n")
-        forventet = [
-            # Story 3.5f: foerst dobbeltklikket. Story 3.5g: lenketeksten
-            # uten «(anbefalt)», og ankeret fra foer.
-            ("**Demoen:** dobbeltklikk «Start demoen»", DOBBELTKLIKK_LENKE, f"#{DOBBELTKLIKK_ANKER}"),
-            # Story 3.3i (U52): den ekte versjonen etter demoen.
-            (
-                # Story 9.34 (svaret 09.12 kl. 21:20, steg 2): ZIP-steget først.
-                "**Den ekte versjonen:** last ned ZIP-fila fra GitHub (Code → Download ZIP), pakk den ut og "
-                "dobbeltklikk «Start den ekte versjonen» der",
-                "den ekte versjonen",
-                f"#{_anker('Den ekte versjonen')}",
-            ),
-            # Story 3.5i: Docker staar i docs/installasjon.md.
-            ("**Med Docker Desktop:**", "steg 1–4", "docs/installasjon.md#med-docker-desktop"),
-            # Gruppens svar 10.12 kl. 11:40 (spørsmål A): så demoen.
-            (", så ", "demoen", "docs/installasjon.md#demoen"),
-            # Story 3.3e (gjennomgangen, VG7): uv installeres foerst.
-            ("med to kommandoer etter at uv er installert", "Tester", f"#{_anker('Tester')}"),
-        ]
-        avsnittene = [a for a in blokka.split("\n\n") if a.startswith("**")]
-        lista = [linje for linje in blokka.splitlines() if linje.startswith("- ")]
-        assert lista[0].startswith("- Testene: "), lista[0]
-        to_foerste = "\n".join([*avsnittene, lista[0]])
-        funnet = re.findall(r"\[([^\]]+)\]\(([^)]+)\)", to_foerste)
-        assert funnet == [(t, a) for _, t, a in forventet], funnet
-        forrige = 0
-        for forklaring, lenketekst, maal in forventet:
-            i = to_foerste.index(f"[{lenketekst}]({maal})")
-            assert forklaring in to_foerste[forrige:i], (forklaring, lenketekst)
-            forrige = i
-            # Hvert anker finnes én gang i fila det staar i (ECH5).
-            fil, _, anker_ = maal.partition("#")
-            assert _alle_ankrene((ROT / fil).read_text(encoding="utf-8") if fil else tekst).count(anker_) == 1, maal
-        assert _anker("Med Docker Desktop") == "med-docker-desktop"
-        assert f'<a name="{DOBBELTKLIKK_ANKER}"></a>\n\n### {DOBBELTKLIKKET}\n' in tekst
-
     def test_til_faglaerer_er_fire_punkter_med_alle_lenkene(self):
         """Story 3.5h (gruppens svar 29.10 kl. 19:36, a): fire korte punkter,
         prøv appen, testene, dokumentene og prosessen, med alle lenkene fra
         før. Ville feilet hvis en lenke fra «Til faglærer» forsvant, det ble
         flere enn fire punkter, eller en lenke til et anker eller en fil
-        brøt."""
+        brøt.
+
+        Story 9.35 (00:21 og samlet1 01:23): «Til faglærer» er tatt ut, og det den
+        pekte på, står i «Kom i gang», «Innhold» og «Dokumentene». Hver lenke fra
+        før står fortsatt i README-en, utenom de i LENKENE_ETTER_TIL_FAGLAERER, som
+        er erstattet av en annen lenke eller et anker etter en instruksjon. Ville
+        feilet hvis en lenke forsvant uten å stå der, eller en lenke brøt."""
         tekst = README.read_text(encoding="utf-8")
-        lista = tekst.split("Til faglærer:\n", 1)[1].split("\n\n![", 1)[0].splitlines()
-        # Gruppens svar 05.11 kl. 12:20: «Dokumentene» er delt i korte punkter
-        # under, så de fire er punktene på øverste nivå.
-        # Story 9.34 (gruppens svar 09.12 kl. 20:50): «Prøv appen» er blitt de fire
-        # avsnittene «Demoen», «Den ekte versjonen», «Snarvei» og «Med Docker Desktop».
-        assert [linje.split(":**", 1)[0] for linje in lista if linje.startswith("**")] == [
-            "**Demoen",
-            "**Den ekte versjonen",
-            "**Snarvei",
-            "**Med Docker Desktop",
-        ], lista
-        assert [linje.split(":", 1)[0] for linje in lista if linje.startswith("- ")] == [
-            "- Testene",
-            "- Dokumentene",
-            "- Prosessen og KI-bruken",
-        ], lista
-        lenkene = re.findall(r"\]\(([^)]+)\)", "\n".join(lista))
-        assert sorted(lenkene) == sorted(TIL_FAGLAERER_LENKENE), lenkene
+        assert "Til faglærer:" not in tekst
+        lenkene = re.findall(r"\]\(([^)\s]+)\)", tekst)
+        for lenke in TIL_FAGLAERER_LENKENE:
+            if lenke in LENKENE_ETTER_TIL_FAGLAERER:
+                erstattet = LENKENE_ETTER_TIL_FAGLAERER[lenke]
+                if erstattet is None:
+                    continue
+                if erstattet.startswith("anker:"):
+                    assert _alle_ankrene(tekst).count(erstattet.removeprefix("anker:")) == 1, lenke
+                else:
+                    assert erstattet in lenkene, (lenke, erstattet)
+                continue
+            assert lenke in lenkene, lenke
         alle = _alle_ankrene(tekst)
         for lenke in lenkene:
+            if lenke.startswith(("http://", "https://", "mailto:")):
+                continue
             sti, _, anker_ = lenke.partition("#")
             if not sti:
                 assert alle.count(anker_) == 1, lenke
@@ -4858,18 +4735,21 @@ class TestReadmeForNybegynnere:
     def test_til_faglaerer_lenker_til_briefen_med_gjeldende_tag(self):
         """12.10 kl. 12:12: briefen var gjemt langt nede. Lista under
         «Til faglærer:» lenker til den, og taggen er den CLAUDE.md sier er
-        gjeldende (regel 17). Ville feilet med en eldre tag i lista."""
+        gjeldende (regel 17). Ville feilet med en eldre tag i lista.
+
+        Story 9.35: «Til faglærer» er tatt ut (00:21 og samlet1 01:23), og
+        «Dokumentene» lenker til briefen med versjonen, ikke taggen (mockupen
+        02:00, `ec26817d`). Versjonen er nummeret i den gjeldende taggen. Ville
+        feilet med en eldre versjon, eller uten lenken."""
         tekst = README.read_text(encoding="utf-8")
         claude = (ROT / "CLAUDE.md").read_text(encoding="utf-8")
-        # Regel 17 kan bryte linja mellom «er nå» og taggen.
         gjeldende = re.findall(r"[Gg]jeldende tag er(?:\s+nå)?\s+`([^`]+)`", claude)[-1]
-        lista = tekst.split("Til faglærer:\n", 1)[1].split("\n\n![", 1)[0]
-        # Story 9.34: lista står etter de fire avsnittene.
-        lista = lista.rsplit("\n\n", 1)[1]
-        assert all(l.startswith(("- ", "  - ")) for l in lista.splitlines()), lista
-        brief = [l for l in lista.splitlines() if "](_bmad-output/planning-artifacts/product-brief.md)" in l]
-        assert len(brief) == 1, lista
-        assert re.findall(r"arbeidskrav-product-brief-v\d+", brief[0]) == [gjeldende], brief[0]
+        nummer = re.fullmatch(r"arbeidskrav-product-brief-v(\d+)", gjeldende).group(1)
+        dokumentene = _seksjonen(tekst, "Dokumentene")
+        brief = [l for l in dokumentene.splitlines() if "](_bmad-output/planning-artifacts/product-brief.md)" in l]
+        assert len(brief) == 1, dokumentene
+        assert f"[Product Brief](_bmad-output/planning-artifacts/product-brief.md) (versjon {nummer}, " in brief[0]
+        assert re.findall(r"versjon (\d+)", brief[0]) == [nummer], brief[0]
 
 
 # Story 3.3g: det under «Ekstra», ordene i hvert punkt, i den rekkefoelgen
@@ -4899,19 +4779,27 @@ EKSTRA = (
 EKSTRA_FERDIG = (
     ("målingen av omsetning",),
     # Story 8.37a: uten kjøpene og salgene ved et notat, som er tatt bort.
-    ("egne notater", "panel"),
-    ("ikonet", "snarveien"),
+    # Story 9.35 (mockupen 14.12 kl. 02:00, `ec26817d`): «Notatkort» i stedet for «egne notater».
+    ("notatkort", "panel"),
+    # Story 9.35 (mockupen 02:00 og 8.47, avgjort som flettet 14.12 kl. 18:35): ikonet står i
+    # punktet om installasjonen uten valg. Snarveien står også under «Senere, ikke i v1» (Mac).
+    ("installasjonen uten valg", "ikonet i fanen"),
     # Story 8.22 (svaret 11.11 kl. 13:49): del B er flettet.
-    ("faste bransjer", "«følg en aksje»"),
+    # Story 8.29 (svarene 13.11 kl. 10:32-11:02 og ønsket kl. 20:35): «Din egen liste: kom i gang».
+    # Story 9.35 (mockupen 02:00): i samme punkt som de faste bransjene.
+    # Gruppens beskjed 14.12 kl. 21:00: «Din egen liste» har nøkkelstatusen og ferdige lister,
+    # ikke lenger «kom i gang» i tre steg (_egne.html etter #226).
+    ("faste bransjer", "«følg en aksje»", "«din egen liste» med nøkkelstatusen og ferdige lister"),
     # Story 8.25 (svaret 11.11 kl. 13:49): omvisningen er flettet.
     # Story 8.37c: «Omvisning» erstatter de to knappene.
-    ("«omvisning»", "går gjennom oversikten"),
+    # Story 9.35 (mockupen 02:00): de to delene med navn.
+    ("«omvisning»", "i to deler"),
+    # Story 9.35 (mockupen 02:00): tilbake-lenken.
+    ("tilbake-lenken",),
     # Story 8.19 (tillegg 5 til 10.11, svaret 12.11 kl. 20:04): linja bak «Oppdatert» er flettet.
     ("«oppdatert»", "nye kurser tidligst"),
     # Story 8.28 (tillegg 2 til 9.11, svarene 12.11 kl. 20:04 og 20:06): lista er flettet.
     ("«de 15 mest omsatte»", "ferdig liste"),
-    # Story 8.29 (svarene 13.11 kl. 10:32-11:02 og ønsket kl. 20:35): delen og styrken er flettet.
-    ("«din egen liste: kom i gang» som tavla", "styrken for én dag"),
 )
 
 
@@ -4927,65 +4815,53 @@ class TestReadmeDemoenAnbefales:
     tilbakemeldingen 06.10 sier, den lokale modellen er valgfri, og «Neste i
     v1» har bare det briefen lover."""
 
-    def test_kom_i_gang_anbefaler_demoen_for_faglaerer_og_sensor(self):
+    def test_kom_i_gang_anbefaler_den_ekte_versjonen(self):
         """Ville feilet hvis «Vi anbefaler den ekte versjonen» kom tilbake,
         også med en annen ordlyd («Likevel anbefaler vi …», «… anbefales»,
         «Anbefalt» i tabellen), eller hvis «Kom i gang» ikke begynte med
-        anbefalingen av demoen (gjennomgangen, ECH1 og ECH2)."""
-        tekst = README.read_text(encoding="utf-8")
-        installasjonen = _installasjonen()
-        # Story 3.5i (gruppens svar 08.11 kl. 11:24, spoersmaal 1): «Kom i gang»
-        # begynner med overskriften til dobbeltklikket og ankeret, og
-        # anbefalingen staar foerst i docs/installasjon.md.
-        assert _kom_i_gang().lstrip("\n").startswith(f'<a name="{DOBBELTKLIKK_ANKER}"></a>\n\n### {DOBBELTKLIKKET}\n')
-        foerste = installasjonen.lstrip("\n").split("\n\n", 1)[0]
-        anbefalingen = (
-            "Vi anbefaler demoen for faglærer og sensor, fordi den ikke trenger nøkkel og viser "
-            "hovedfunksjonene med faste eksempeldata, også KI-teksten."
-        )
-        # Story 3.5g (gruppens svar 26.10 kl. 23:00): «Kom i gang» begynner med
-        # én setning, anbefalingen, og resten av avsnittet staar først i pila
-        # «Demoen og den ekte versjonen».
-        assert foerste == anbefalingen, foerste
-        assert _seksjon(VELG_VEI_PIL).startswith("Den ekte versjonen er for å prøve løsningen med kurser fra EODHD.")
-        # «anbefal» står bare i den ene setningen, i hele README-en og i
-        # hjelpen. Fra 3.3h også i pila til demoen, og hjelpen har ingen
-        # daterte linjer lenger (gjennomgangen av 3.3h, BH12). Story 3.5f:
-        # og ved dobbeltklikket i «Velg vei etter hva du har», som veien.
-        # Story 3.5g: og i overskriften til dobbeltklikket.
-        # Story 3.5i: overskriften i README-en, og resten i docs/installasjon.md.
-        assert re.findall(r"anbefal\w*", tekst, re.IGNORECASE) == ["anbefalt"], re.findall(r"\w*anbefal\w*", tekst)
-        assert re.findall(r"anbefal\w*", installasjonen, re.IGNORECASE) == [
-            "anbefaler",
-            "anbefalt",
-            "anbefalt",
-        ], re.findall(r"\w*anbefal\w*", installasjonen)
-        assert f"[{DOBBELTKLIKK_LENKE}](../README.md#{DOBBELTKLIKK_ANKER}) (anbefalt):" in installasjonen
-        assert '<a name="demoen"></a>Demoen: anbefalt for faglærer og sensor' in installasjonen
-        assert re.search(r"anbefal", _uten_daterte_linjer(_hjelp()), re.IGNORECASE) is None
+        anbefalingen av demoen (gjennomgangen, ECH1 og ECH2).
 
-    def test_ingen_anbefalt_ved_den_ekte_versjonen(self):
-        """Ville feilet hvis «(anbefalt)» sto igjen ved den ekte versjonen, i
-        overskriften eller tabellen, eller hvis en lenke gikk til det gamle
-        ankeret."""
+        Story 9.35 (gruppens svar 14.12 kl. 13:50 og 13:55, `f092764c` og
+        `42295757`, 14:05, `0530ff51`, og 14:35, `31809510`): anbefalingen er
+        snudd, så testen het test_kom_i_gang_anbefaler_demoen_for_faglaerer_og_sensor
+        til da. «Kom i gang» og installasjonen anbefaler den ekte versjonen,
+        ordrett, og «(anbefalt)» står bare ved den ekte versjonen, én gang i
+        hver fil. Pila til demoen heter «Demoen: uten nøkkel». Sjekkene fra
+        test_ingen_anbefalt_ved_den_ekte_versjonen, som er pensjonert, står her:
+        ankrene og at ingen lenker går til det gamle ankeret. Ville feilet hvis
+        demoen ble anbefalt igjen, et ord med «anbefal» kom til eller falt ut,
+        eller et anker forsvant."""
         tekst = README.read_text(encoding="utf-8")
         installasjonen = _installasjonen()
-        # Story 3.5f: «(anbefalt)» står bare ved dobbeltklikket, som er veien,
-        # ikke versjonen. Story 3.5g: i overskriften og i «Velg vei». Story
-        # 3.5i: overskriften i README-en og «Velg vei» i docs/installasjon.md.
-        assert tekst.count("(anbefalt)") == 1 and installasjonen.count("(anbefalt)") == 1
-        assert f"\n### {DOBBELTKLIKKET}\n" in tekst
+        assert (
+            _kom_i_gang()
+            .lstrip("\n")
+            .startswith(
+                "Én ZIP-fil inneholder både den ekte versjonen og demoen.\n\n"
+                "Vi anbefaler at du prøver den ekte versjonen først. "
+            )
+        ), _kom_i_gang()[:200]
+        foerste = installasjonen.lstrip("\n").split("\n\n", 1)[0]
+        assert foerste == ANBEFALINGEN_I_INSTALLASJONEN, foerste
+        assert _seksjon(VELG_VEI_PIL).startswith("Den ekte versjonen er for å prøve løsningen med kurser fra EODHD.")
+        assert re.findall(r"anbefal\w*", tekst, re.IGNORECASE) == ["anbefaler", "anbefalt"], re.findall(
+            r"\w*anbefal\w*", tekst
+        )
+        assert re.findall(r"anbefal\w*", installasjonen, re.IGNORECASE) == ["anbefaler", "anbefalt"], re.findall(
+            r"\w*anbefal\w*", installasjonen
+        )
+        assert tekst.count("(anbefalt)") == 1 and f"\n### {DOBBELTKLIKKET}\n" in tekst
+        assert DOBBELTKLIKKET == "Den ekte versjonen (anbefalt)"
+        assert installasjonen.count("(anbefalt)") == 1
         assert f"[{DOBBELTKLIKK_LENKE}](../README.md#{DOBBELTKLIKK_ANKER}) (anbefalt):" in installasjonen
-        # Story 3.3h: pila til den ekte versjonen, med ankeret. Story 3.5i: i
-        # docs/installasjon.md, og README-en har ankeret paa linja om den
-        # ekte versjonen. Én gang i hver fil.
+        assert '<summary><a name="demoen"></a>Demoen: uten nøkkel</summary>' in installasjonen
         assert '<summary><a name="den-ekte-versjonen"></a>Den ekte versjonen: ' in installasjonen
-        assert "](#den-ekte-versjonen)" in tekst and "](#den-ekte-versjonen)" in installasjonen
+        assert re.search(r"anbefal", _uten_daterte_linjer(_hjelp()), re.IGNORECASE) is None
         assert _alle_ankrene(tekst).count("den-ekte-versjonen") == 1
         assert _alle_ankrene(installasjonen).count("den-ekte-versjonen") == 1
-        # Gjennomgangen (BH1, ECH4): ingen lenke til det gamle ankeret, heller
-        # ikke fra dokumentene, utenom dagsfilene, som lagrer instruksjonene
-        # ordrett.
+        # Lenken til ankeret står i installasjonen. I README-en sto den under «Til faglærer», som
+        # er tatt ut (00:21 og samlet1 01:23); ankeret står for EKTE_VERSJONEN_URL i appen.
+        assert "](#den-ekte-versjonen)" in installasjonen and "](#den-ekte-versjonen)" not in tekst
         for sti in [README, *ROT.glob("docs/**/*.md"), *ROT.glob("_bmad-output/**/*.md")]:
             if "ai-prompts" in sti.parts:
                 continue
@@ -4993,29 +4869,32 @@ class TestReadmeDemoenAnbefales:
 
     def test_delen_om_den_lokale_modellen_sier_at_den_er_valgfri(self):
         """Ville feilet hvis «valgfri» ble tatt bort fra overskriften eller
-        første setning, eller hvis innholdet under falt ut."""
+        første setning, eller hvis innholdet under falt ut. Story 9.35 (gruppens
+        svar 14.12 kl. 13:50 og 13:55, `f092764c`): første setning er kortere og
+        nevner ikke lenger vurderingen av appen, ordrett."""
         knappene = _detaljer(_seksjon("Mer for den som vil"))
         modell = [s for s in knappene if s.startswith("Den lokale modellen")]
         assert modell == ["Den lokale modellen for KI-teksten (valgfri)"], list(knappene)
         tekst = knappene[modell[0]]
         assert tekst.startswith(
-            "Den lokale modellen er valgfri og trengs verken for demoen eller for å vurdere appen, "
-            "fordi demoen har ferdig KI-tekst og bare trenger Docker. "
+            "Den lokale modellen er valgfri. Appen virker uten KI-tekst, og demoen trenger den ikke, fordi den "
+            "har ferdige KI-tekster. "
         ), tekst[:200]
-        # Innholdet står.
         assert "docker compose exec ollama ollama pull gemma4:e4b" in tekst
         assert "Slå av KI-teksten: sett `OSE_KI_TJENESTE=av` i `.env`." in tekst
 
     def test_interesse_handelsvolum_oeverst(self):
         """Ville feilet hvis beskrivelsen øverst sa «interesse» uten
         forklaringen, eller hvis forklaringen sto et annet sted enn i
-        beskrivelsen (gjennomgangen, BH7 og VG3)."""
+        beskrivelsen (gjennomgangen, BH7 og VG3). Story 9.35 (gruppens
+        innledning 14.12 kl. 12:37 og 12:50, `8476154b`): forklaringen er
+        punktet «Interesse – Handles det flere aksjer enn vanlig?», ordrett, i
+        innledningen, ikke «(handelsvolum)»."""
         tekst = README.read_text(encoding="utf-8")
-        beskrivelse = [a for a in tekst.split("Til faglærer:", 1)[0].split("\n\n") if a.startswith("OSE Signal viser")]
-        assert len(beskrivelse) == 1
-        assert "trend, bevegelse og interesse (handelsvolum)" in beskrivelse[0]
-        assert tekst.count("(handelsvolum)") == 1
-        # Story 3.5i: heller ikke i docs/installasjon.md.
+        innledningen = tekst.split("\n\n![", 1)[0]
+        assert "\n- Interesse – Handles det flere aksjer enn vanlig?\n" in innledningen
+        assert tekst.count("Handles det flere aksjer enn vanlig?") == 1
+        assert "(handelsvolum)" not in tekst
         assert "(handelsvolum)" not in _installasjonen()
 
     def test_ingen_av_de_ekstra_staar_under_neste_i_v1(self):
@@ -5027,52 +4906,32 @@ class TestReadmeDemoenAnbefales:
         til investorsiden er flyttet til «Ferdig», og to står igjen. Story
         2.7b: historikken er flyttet til «Ferdig», og én står igjen. Story
         10.7: egen nøkkel er flyttet til «Ferdig», og README-rettingen står
-        igjen (svarene 21.10 kl. 22:51 og 22.10 kl. 00:09)."""
+        igjen (svarene 21.10 kl. 22:51 og 22.10 kl. 00:09).
+
+        Story 9.35 (instruksjonen 14.12 kl. 00:24 og mockupen 02:00, `ec26817d`):
+        «Neste i v1», «Ekstra, hvis tiden rekker» og setningen om regelen for
+        «Ekstra» er tatt ut, og «Senere, ikke i v1» står sist. Ville feilet hvis
+        en av dem kom tilbake, et ekstra punkt sto i «Ferdig» eller «Senere», et
+        punkt i «Ekstra, ferdig» manglet sakene i EKSTRA_FERDIG, eller NewsWeb
+        kom tilbake."""
         tekst = README.read_text(encoding="utf-8")
         status = tekst.split("\n## Status\n", 1)[1].split("\n## ", 1)[0]
         lister = _statuslister(status)
-        v1 = [p.lower() for p in lister["Neste i v1"]]
-        ekstra = [p.lower() for p in lister.get("Ekstra, hvis tiden rekker", [])]
+        assert list(lister) == ["Ferdig", "Ekstra, ferdig", "Senere, ikke i v1"], list(lister)
+        assert "Neste i v1" not in status and "Ekstra, hvis tiden rekker" not in status
         assert sum("min liste" in p.lower() for p in lister["Ferdig"]) == 1, lister["Ferdig"]
-        for saker in EKSTRA:
-            for sak in saker:
-                assert not any(sak in p for p in v1), (sak, v1)
-        assert len(ekstra) == len(EKSTRA), ekstra
-        for punkt, saker in zip(ekstra, EKSTRA, strict=True):
-            for sak in saker:
-                assert sak in punkt, (sak, punkt)
-        # Gjennomgangen (BH2, VG1): lenken går til selskapets investorside,
-        # som i briefen v8 og story 10.5 etter 06.10.
-        # Gruppens svar 05.11 kl. 12:20: brukertesten (8.1) står under «Neste i
-        # v1», uten storynummeret, som resten av «Status».
-        # Story 3.6 (gruppens svar 11.11 kl. 13:49): brukertesten er gjort og
-        # står i setningen om det som er ferdig rundt appen, fordi «Ferdig»
-        # lister det appen kan. Ville feilet hvis den sto igjen i «Neste i v1»
-        # eller i en av listene, eller manglet i setningen.
-        assert sum("prøven av readme-en på en ren maskin" in p for p in v1) == 1, v1
         assert not any("brukertest" in p.lower() for punkter in lister.values() for p in punkter), lister
-        assert "Rundt appen er dette også ferdig: brukertesten med én person, " in status
-        assert not any("egen nøkkel" in p for p in v1), v1
-        assert not any("min liste" in p or "investorside" in p or "historikk" in p for p in v1), v1
+        assert "Rundt appen er dette også ferdig: brukertestene og README-prøvene, " in status
         assert sum("lenken til investorsiden" in p.lower() for p in lister["Ferdig"]) == 1, lister["Ferdig"]
-        assert len(v1) == 1, v1
-        # Story 3.6 (svaret kl. 13:49): «Ekstra, ferdig» har det ekstra som er
-        # flettet, i den rekkefølgen, og ingen av dem står i en annen liste.
-        # Ville feilet hvis lista manglet, hadde et punkt for mye eller for
-        # lite, eller et av dem sto igjen under «Ekstra, hvis tiden rekker»,
-        # «Neste i v1» eller «Ferdig».
         ekstra_ferdig = [p.lower() for p in lister["Ekstra, ferdig"]]
         assert len(ekstra_ferdig) == len(EKSTRA_FERDIG), ekstra_ferdig
-        andre = [
-            p.lower() for navn in ("Ferdig", "Neste i v1", "Ekstra, hvis tiden rekker") for p in lister.get(navn, [])
-        ]
+        andre = [p.lower() for navn in ("Ferdig", "Senere, ikke i v1") for p in lister[navn]]
         for punkt, saker in zip(ekstra_ferdig, EKSTRA_FERDIG, strict=True):
             for sak in saker:
                 assert sak in punkt, (sak, punkt)
                 assert not any(sak in p for p in andre), (sak, andre)
-            assert len(re.findall(r"\w+", punkt)) <= 20, punkt
-        assert "newsweb" not in "\n".join(v1 + ekstra)
-        assert REGELEN_FOR_EKSTRA in status
+        assert "newsweb" not in status.lower()
+        assert REGELEN_FOR_EKSTRA not in status
 
 
 # Story 3.3h (gruppens svar 20.10 kl. 10:14-10:19): det README-en hadde foer
@@ -5129,6 +4988,32 @@ KOMMANDOENE_FOER_3_3H = {
     'powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"': 1,
     "curl -LsSf https://astral.sh/uv/install.sh | sh": 1,
     "uv run pytest": 1,
+}
+# Story 9.35: lenkene fra LENKENE_FOER_3_3H som står færre ganger i README-en enn før, og hvor
+# mange ganger færre. «Til faglærer» er tatt ut (instruksjonene 14.12 kl. 00:21 og samlet1 01:23),
+# så lenkene som sto både der og i «Dokumentene», står én gang. Resten står med grunnen.
+LENKENE_BORTE_ETTER_MALEN = {
+    # «Til faglærer», og «Tester» lenker til ankeret kjoer-testene (01:08–01:23).
+    "docs/kvalitetssikring.md": 2,
+    # «Innhold» lenker til ankeret til hele overskriften (01:53); ankeret kom-i-gang står.
+    "#kom-i-gang": 1,
+    "#tester": 1,
+    "_bmad-output/planning-artifacts/product-brief.md": 1,
+    "_bmad-output/planning-artifacts/tilbakemelding-product-brief.md": 1,
+    # Gruppens mal 02:00 (`ec26817d`): «Dokumentene» lenker til mappa med PRD-en.
+    "_bmad-output/planning-artifacts/prds/prd-G74-lund-osen-2026-09-20/prd.md": 1,
+    "_bmad-output/planning-artifacts/architecture/architecture-G74-lund-osen-2026-09-22/ARCHITECTURE-SPINE.md": 1,
+    "_bmad-output/planning-artifacts/epics.md": 1,
+    "docs/innlevering.md": 1,
+    "docs/reflection-log.md": 1,
+    "docs/ai-prompts/": 1,
+    "docs/vurderingsmatrise.md": 1,
+    # Installasjonen av uv står i «Kjør testene selv» i kvalitetssikringen (01:08–01:23).
+    "https://docs.astral.sh/uv/getting-started/installation/": 1,
+    # Ikke i gruppens mal 02:00 (`ec26817d`). docs/kilder-og-rettigheter.md, som «Dokumentene»
+    # lenker til, lenker til e-posten til EODHD og nevner den til Euronext med stien.
+    "docs/epost-til-eodhd.md": 1,
+    "docs/epost-til-euronext.md": 1,
 }
 LENKENE_FOER_3_3H = {
     "https://github.com/IBE160-2026/G74-lund-osen/actions/workflows/tester.yml/badge.svg": 1,
@@ -5249,7 +5134,9 @@ AVTRYKK_I_PILENE = {
     # på nytt (funnet 14.12 da T13 ble rettet). Var b28b0866....
     # Gjennomgangen av 8.46, T13 (ECH4): «unntatt første gang, da lista tar det».
     # Var 4c44ab69....
-    "Den ekte versjonen": "5070de9c179d3f94a82720cbf1116688d977fcd0f60a40bd579414eab094c32e",
+    # Story 9.35 (gruppens svar 14.12 kl. 13:50 og 13:55, `f092764c`): avsnittet om kallene og prisene
+    # er skrevet som i README-en. Var 5070de9c....
+    "Den ekte versjonen": "40d4fc4381ba1628fe4f2f05c7248a0687ce9612ccbe2708f2fdaacfc5cb8470",
     # Instruksjonen 08.11 kl. 13:00 (regel 19): utdraget fra designtavla 08.11
     # i «Dokumentene». Var d80b9ef9..., og cda0d0fd... med «kort fortalt»,
     # som test_de_gamle_ordene_staar_ikke_igjen ikke tillater.
@@ -5266,7 +5153,11 @@ AVTRYKK_I_PILENE = {
     # Story 9.26 (regel 19): lenken til siden med skjermene. Var ee9a0fc8....
     # Story 9.30 (regel 19): lenken til historien om designen. Var c0e15cc0....
     # Gjennomgangen av 9.34 (AKF8): brukertest 2 er tatt 05.12. Var 74b22f5e....
-    "Dokumentene": "bd0c8136f43aaeae90a80a409a1ab80cbdaf1eb24d02532f7aadc562516189ba",
+    # Story 9.35 (mockupen 14.12 kl. 02:00, `ec26817d`, og samlet1 01:23): «Dokumentene» står synlig,
+    # uten pil, med de to linjene «Plan og krav» og «Arbeidsprosess og kvalitet». Avtrykket er av
+    # delen under overskriften, uten streken under, og har plassholderne for 8.48,
+    # bildehistorikken og refleksjonsrapporten. Settes på nytt når de fylles. Var bd0c8136....
+    "Dokumentene": "9575b94412dd03cbea1e03b2190266f76a52f4f2c823bf966e8bb469539843f1",
     # Instruksjonen 08.11 kl. 13:00 (regel 19): skissene fra 06.11 ble
     # bygget 07.11 i 8.20a, 8.20b og 3.4h. Var 19ecc179....
     # Gruppens ønske 09.11 kl. 22:01 (regel 19): investorsiden ved 390 px i
@@ -5285,7 +5176,10 @@ AVTRYKK_I_PILENE = {
     # docs/appen/, i rekkefølgen fra README-en. Var 6c588c03....
     # Story 9.26 (regel 19): docs/skjermene/ med bildene til siden med skjermene. Var 2d8615fb....
     # Story 9.31 (regel 19): lenken til bildesiden i punktet for docs/appen/. Var 9032907b....
-    "Mappestruktur": "20112b4025fc526b5a931cfc136ccde6838557e8aeac3da60f29196756badbd3",
+    # Story 9.35 (mockupen 02:00 og samlet1 01:23): punktene i «Mappestruktur» etter malen, med
+    # plassholderne for 8.48 og bildehistorikken i punktet for docs/appen/. Settes på nytt når de
+    # fylles. Var 20112b40....
+    "Mappestruktur": "38a963d5c6726325c5fd610eed94345c28b9ee1595ba34f7b4781bc6d5c460b7",
 }
 
 # Story 3.5g (gruppens svar 26.10 kl. 23:00): sha256 av innholdet i de nye
@@ -5313,9 +5207,14 @@ AVTRYKK_I_PILENE = {
 # én gang under byggingen. Var aa699409..., bed9f253..., 2efeb526...,
 # d878f1a0... og c75b3ea0.... «Du trenger» er uendret.
 AVTRYKK_I_KOM_I_GANG = {
-    VELG_VEI_PIL: "a21fbc0cefc67d840a1aa4cbdcc11f11141800225381d1b809dc09ea9c5315a4",
-    "Du trenger": "edb9feeacf0f246bf416ab859f08e196d6ec92a0a44e8da9e371325c9680917b",
-    "Med Docker Desktop": "440935debadb3cea3dc714c75663de5b576648547ec3295953836948b83d1cbd",
+    # Story 9.35 (gruppens svar 14.12 kl. 14:35, `31809510`): lenketeksten «Den ekte versjonen».
+    # Var a21fbc0c....
+    VELG_VEI_PIL: "ec005ad0623725e1f4f233752f5220294abcadea59b0de7b760ad4379acdcf51",
+    # Story 9.35 (gruppens svar 14.12 kl. 15:20, `29675689`): Mac er ikke prøvd. Var edb9feea....
+    "Du trenger": "91951d9cac636e4b5bfc5806cabed2ffc1e8958e731e0f7e0d1122da1ce2a9a8",
+    # Story 9.35 (svarene 14.12 kl. 14:05–15:10, `bcc2f20f`): «Velg versjon» lenker til tabellen
+    # under den nye overskriften. Var 440935de....
+    "Med Docker Desktop": "7bc7de2abce95d58824729f5d39fc1c62a8c97b50bdd0141000f55daea656e60",
     "Uten Docker, med uv": "a1d3d1cf96d7b4b5a0e9f1428ed3876b508939fe326ab67bfeabaa9b63dbc3f0",
     # Story 3.6 (del C): snarveien og at mobil kommer senere. Var 6cd3d9de....
     # Story 3.6 (svaret 11.11 kl. 13:47, spørsmål 8): setningen om en snarvei
@@ -5340,7 +5239,9 @@ AVTRYKK_I_KOM_I_GANG = {
     # Fletting av main med 8.46 (e051fc10) inn i 8.47 (8.46 og 8.47 endret begge pila): regnet ut på nytt 14.12, uten nye bilder. Var 309ca7d3... og f49a59cb....
     # Story 8.47, T2 (gruppens svar 14.12): nøkkelen sjekkes med /api/user før den lagres. Var 5211722e....
     # Story 8.47, T7 (gruppens svar 14.12): linja med adressen er tilbake på Mac. Var d1447875....
-    "Slik virker dobbeltklikket": "0e314ee718d1c062225bc05d697b3c86e3658927fcb100db63631a4f1ee90168",
+    # Fletting av main med 8.47 (#225, 8d95a9ae) inn i README-grenen (9.35): pila har både 8.47 og
+    # sjekk_noekkel.py og ki_last.py fra 9.35 (`cc9306ce`). Var 0e314ee7... og 8e368460....
+    "Slik virker dobbeltklikket": "4a815c466130ac31a91a37fbdb09d64146ba43eed69f4a12d84993a616ca7550",
     "Står du fast?": "830bc5284b7e7c7445ab840daad4b7e8a2a22a5fb8678b9f8dd1979f0f4e7082",
 }
 
@@ -5398,7 +5299,14 @@ class TestReadmeBakPiler:
     def test_demoen_den_ekte_versjonen_dokumentlista_og_mappestrukturen_bak_hver_sin_pil(self):
         """Ville feilet hvis demoen, den ekte versjonen, dokumentlista eller
         mappestrukturen sto åpent, eller hvis overskriften til dokumentlista
-        eller mappestrukturen sto inne i pila."""
+        eller mappestrukturen sto inne i pila.
+
+        Story 9.35 (gruppens mal 14.12 kl. 02:00, `ec26817d`): «Dokumentene» står
+        synlig, uten pil, med linjene «Plan og krav:» og «Arbeidsprosess og
+        kvalitet:». Mappestrukturen står fortsatt bak pila. «Velg versjon» lenker
+        til tabellen under den nye overskriften (svarene 14:05–15:10, `bcc2f20f`).
+        Ville feilet hvis «Dokumentene» fikk en pil igjen, en av linjene manglet,
+        eller mappestrukturen sto åpent."""
         tekst = README.read_text(encoding="utf-8")
         synlig = _utenfor_pilene(tekst)
         # Story 3.5i: pilene staar i docs/installasjon.md, og ingenting av dem
@@ -5410,25 +5318,23 @@ class TestReadmeBakPiler:
             assert innhold and innhold not in synlig and innhold not in synlig_i_installasjonen, navn
         for steg in ("**Start demoen.**", "**Hent en nøkkel.**"):
             assert steg in installasjonen and steg not in synlig and steg not in synlig_i_installasjonen, steg
-        for overskrift, summary in (
-            ("Dokumentene", "Dokumentlista: plan og krav, arbeidsprosess og kvalitet"),
-            ("Mappestruktur", "Mappene og filene i repoet"),
-        ):
-            assert f"\n## {overskrift}\n" in synlig, overskrift
-            seksjon = _seksjonen(tekst, overskrift).strip("\n")
-            treff = PIL.fullmatch(seksjon)
-            assert treff, overskrift
-            assert treff.group(1) == summary, treff.group(1)
-        assert "**Plan og krav**" not in synlig and "[`src/`](src/)" not in synlig
+        dokumentene = _seksjonen(tekst, "Dokumentene")
+        assert "\n## Dokumentene\n" in synlig and dokumentene in synlig
+        assert "<details>" not in dokumentene and "<summary>" not in dokumentene
+        assert "\n**Plan og krav:** [Product Brief](" in dokumentene
+        assert "\n**Arbeidsprosess og kvalitet:** [sprintstatus og story-spesifikasjoner](" in dokumentene
+        assert "\n## Mappestruktur\n" in synlig
+        seksjon = _seksjonen(tekst, "Mappestruktur").strip("\n").removesuffix("\n\n---")
+        treff = PIL.fullmatch(seksjon)
+        assert treff and treff.group(1) == "Mappene og filene i repoet", seksjon[:80]
+        assert "[`src/`](src/)" not in synlig
         # «Velg vei» står rett etter de felles stegene og sier hvor forskjellen står.
-        # Story 3.5g: i pila til Docker, ikke synlig.
-        # Gjennomgangen av 3.5g (BH2, ECH6, VG4): tabellen står i en annen pil.
-        # Svarene 28.10 kl. 11:19 og 11:23 (e): tabellen står øverst.
-        # Story 3.5i (gruppens svar 08.11 kl. 11:24, spoersmaal 2): «øverst i
-        # README-en», og lenken til tabellen der.
+        # Story 3.5g: i pila til Docker, ikke synlig. Story 3.5i (gruppens svar 08.11 kl.
+        # 11:24, spoersmaal 2): lenken til tabellen i README-en.
         velg = (
-            f"{VELG_VEI} Klikk på pila for den versjonen du vil prøve. [Tabellen «Demoen og den ekte "
-            "versjonen»](../README.md#demoen-og-den-ekte-versjonen) øverst i README-en viser forskjellen."
+            f"{VELG_VEI} Klikk på pila for den versjonen du vil prøve. [Tabellen «Forskjellen på den ekte "
+            "versjonen og demoen»](../README.md#forskjellen-på-den-ekte-versjonen-og-demoen) i README-en viser "
+            "forskjellen."
         )
         assert velg in dict(_pilene(installasjonen))["Med Docker Desktop"] and velg not in synlig_i_installasjonen
 
@@ -5448,8 +5354,11 @@ class TestReadmeBakPiler:
         innhold = {
             "Demoen": _pil("Demoen").rsplit("\n\n", 1)[0],
             "Den ekte versjonen": _pil("Den ekte versjonen") + "\n\n" + ADVARSELEN_MOT_DOWN_V,
-            "Dokumentene": PIL.fullmatch(_seksjonen(tekst, "Dokumentene").strip("\n")).group(2),
-            "Mappestruktur": PIL.fullmatch(_seksjonen(tekst, "Mappestruktur").strip("\n")).group(2),
+            # Story 9.35: «Dokumentene» uten pil, og en strek under begge delene (mockupen 02:00).
+            "Dokumentene": _seksjonen(tekst, "Dokumentene").strip("\n").removesuffix("\n\n---"),
+            "Mappestruktur": PIL.fullmatch(
+                _seksjonen(tekst, "Mappestruktur").strip("\n").removesuffix("\n\n---")
+            ).group(2),
         }
         avtrykk = {navn: hashlib.sha256(del_.encode("utf-8")).hexdigest() for navn, del_ in innhold.items()}
         assert avtrykk == AVTRYKK_I_PILENE, avtrykk
@@ -5507,10 +5416,16 @@ class TestReadmeBakPiler:
         mal = (ROT / "src" / "templates" / "aksje.html").read_text(encoding="utf-8")
         assert "Signalstyrke" in mal and "Regelforklaringen" in mal
 
-    def test_pila_til_demoen_sier_at_den_er_anbefalt_for_faglaerer_og_sensor(self):
+    def test_pila_til_demoen_sier_at_den_er_uten_noekkel(self):
         """Svaret 19.10 kl. 14:46. Ville feilet hvis «anbefalt» falt ut av pila
         til demoen, eller kom i pila til den ekte versjonen. Story 3.5i: i
-        docs/installasjon.md."""
+        docs/installasjon.md.
+
+        Story 9.35 (gruppens svar 14.12 kl. 13:50 og 13:55, `f092764c`): anbefalingen
+        er snudd, så testen het test_pila_til_demoen_sier_at_den_er_anbefalt_for_faglaerer_og_sensor
+        til da. Pila til demoen heter «Demoen: uten nøkkel», og ingen av pilene
+        sier «anbefal». Ville feilet hvis en av pilene fikk et annet navn eller
+        anker, eller «anbefal» kom tilbake i en av dem."""
         tekst = _installasjonen()
         # Story 3.5g: «Står du fast?» har piler inni, så summary leses linje
         # for linje.
@@ -5518,30 +5433,48 @@ class TestReadmeBakPiler:
             re.sub(ANKER_I_PIL, "", s): (re.search(ANKER_I_PIL, s) or [None, None])[1]
             for s in re.findall(r"^<summary>(.+)</summary>$", tekst, re.MULTILINE)
         }
-        assert pilene.get("Demoen: anbefalt for faglærer og sensor, uten nøkkel") == "demoen", pilene
+        assert pilene.get("Demoen: uten nøkkel") == "demoen", pilene
         assert pilene.get("Den ekte versjonen: kurser fra EODHD, med egen nøkkel") == "den-ekte-versjonen", pilene
+        assert not any("anbefal" in s.lower() for s in pilene), pilene
         assert "anbefal" not in _pil("Den ekte versjonen").lower()
+        assert "anbefal" not in _pil("Demoen").lower()
 
     def test_under_tester_staar_kommandoene_og_lenken_synlig(self):
         """Ville feilet hvis uv sync, uv run pytest eller lenken til
         kvalitetssikringen sto bak en pil, eller installasjonen av uv sto
-        åpent."""
+        åpent.
+
+        Story 9.35 (gruppens svar 14.12 kl. 01:08–01:23, regel 13-tabellen i
+        spesifikasjonen): «Tester» har ingen pil. Kommandoene og lenken til «Kjør
+        testene selv» står synlig, og installasjonen av uv og punktene om oppsettet
+        står bare i kvalitetssikringen. Ville feilet hvis noe av det sto i
+        README-en igjen, eller manglet i kvalitetssikringen."""
         tester = _seksjonen(README.read_text(encoding="utf-8"), "Tester")
         synlig = _utenfor_pilene(tester)
-        assert [b.strip() for _, b in _blokkene(synlig)] == ["uv sync", "uv run pytest"]
-        assert "[`docs/kvalitetssikring.md`](docs/kvalitetssikring.md)" in synlig
-        # Instruksjonen 08.11 kl. 13:00: punktene staar bak pila OPPSETT_PILA.
-        oppsett = _detaljer(tester)[OPPSETT_PILA]
+        assert synlig == tester and "<details>" not in tester
+        assert [b.strip() for _, b in _blokkene(synlig)] == ["uv sync\nuv run pytest"]
+        assert "[Kvalitetssikringen](docs/kvalitetssikring.md#kjoer-testene)" in synlig
+        assert tester.index("```\nuv sync\nuv run pytest\n```") < tester.index(
+            "](docs/kvalitetssikring.md#kjoer-testene)"
+        )
+        kjoer = _kjoer_testene()
+        oppsett = kjoer.split("**Oppsettet:**", 1)[1]
         for punkt in ("- Ingen nettkall:", "- `data/` røres ikke:", "- CI kjører", "- ruff kjøres før en commit:"):
-            assert punkt in oppsett and punkt not in synlig, punkt
-        uv = _detaljer(tester)[UV_PILA]
-        for innhold in (UV_WINDOWS, UV_MAC, "«The term 'uv' is not recognized»", "**På en ren maskin uten Docker**"):
-            assert innhold in uv and innhold not in synlig, innhold
-        assert tester.index("bak pila under") < tester.index(UV_PILA) < tester.index("```\nuv sync\n```")
+            assert punkt in oppsett and punkt not in tester, punkt
+        for innhold in (UV_WINDOWS, UV_MAC, "«The term 'uv' is not recognized»"):
+            assert innhold in kjoer and innhold not in tester, innhold
+        assert UV_PILA not in tester and OPPSETT_PILA not in tester and HOPPES_PILA not in tester
 
     def test_hvert_steg_hver_kommando_og_hver_lenke_fra_foer_finnes(self):
         """Ville feilet hvis et steg, en kommando eller en lenke fra
-        README-en foer pilene falt ut, i pilene eller utenfor dem."""
+        README-en foer pilene falt ut, i pilene eller utenfor dem.
+
+        Story 9.35: stegene for den ekte versjonen er gruppens nye tekst, med
+        titlene i fet skrift (test_dobbeltklikket_staar_foerst_og_ikke_bak_en_pil),
+        så de nummererte stegene er Docker-stegene i installasjonen. Kommandoene
+        for uv og testene står i «Kjør testene selv» i kvalitetssikringen
+        (01:08–01:23). Lenkene som er borte fra README-en, står i
+        LENKENE_BORTE_ETTER_MALEN med grunnen, og der de står nå."""
         from collections import Counter
 
         # Story 3.5i: README-en og docs/installasjon.md etter hverandre, i den
@@ -5549,14 +5482,16 @@ class TestReadmeBakPiler:
         # slik de sto i README-en.
         readme = README.read_text(encoding="utf-8")
         installasjonen = _installasjonen()
+        kjoer = _kjoer_testene()
         tekst = readme + "\n" + installasjonen
         steg = []
         for linje in re.findall(r"^\d+\. .*$", tekst, re.MULTILINE):
             tittel = re.match(r"^(\d+\. \*\*[^*]+\*\*)", linje)
             steg.append(tittel.group(1) if tittel else linje)
-        # Story 3.5g: de fem stegene i dobbeltklikket står først.
-        assert steg == [*STEGENE_I_DOBBELTKLIKKET, *STEGENE_FOER_3_3H], steg
-        kommandoer = Counter(b.strip() for spraak, b in _blokkene(tekst) if not spraak)
+        assert steg == list(STEGENE_FOER_3_3H), steg
+        kommandoer = Counter(
+            l.strip() for spraak, b in _blokkene(tekst + "\n" + kjoer) if not spraak for l in b.strip().splitlines()
+        )
         assert not Counter(KOMMANDOENE_FOER_3_3H) - kommandoer, Counter(KOMMANDOENE_FOER_3_3H) - kommandoer
         # En lenke fra README-en til et anker i installasjonen gaar dit ankeret
         # i README-en sto.
@@ -5569,7 +5504,18 @@ class TestReadmeBakPiler:
         # er tatt ut av «Til faglærer»; avsnittet står fortsatt i installasjonen.
         borte = Counter({"#demoen": 1})
         assert "demoen" in _ankrene(installasjonen)
-        assert not Counter(LENKENE_FOER_3_3H) - lenker - borte, Counter(LENKENE_FOER_3_3H) - lenker - borte
+        borte += Counter(LENKENE_BORTE_ETTER_MALEN)
+        assert Counter(LENKENE_FOER_3_3H) - lenker == borte, Counter(LENKENE_FOER_3_3H) - lenker
+        # Det som er borte, står der LENKENE_BORTE_ETTER_MALEN sier.
+        assert "](https://docs.astral.sh/uv/getting-started/installation/)" in kjoer
+        kilder = (ROT / "docs" / "kilder-og-rettigheter.md").read_text(encoding="utf-8")
+        assert "](docs/kilder-og-rettigheter.md)" in readme
+        # E-posten til EODHD er lenket, og den til Euronext er nevnt med stien (åpent punkt i
+        # spesifikasjonen: ingen lenke til den i README-en eller i dokumentene lenger).
+        assert "](epost-til-eodhd.md)" in kilder and "`docs/epost-til-euronext.md`" in kilder
+        assert "](_bmad-output/planning-artifacts/prds/prd-G74-lund-osen-2026-09-20/)" in readme
+        assert "](#kom-i-gang-nedlasting-og-installasjon)" in readme and '<a name="kom-i-gang"></a>' in readme
+        assert "](docs/kvalitetssikring.md#kjoer-testene)" in readme
         # Ankrene lenkene går til, finnes én gang i fila de står i.
         for maal in LENKENE_FOER_3_3H:
             if maal.startswith("#"):
@@ -5655,8 +5601,14 @@ class TestReadmeEtterDemoen:
         dem i pila til den ekte versjonen. 16 er kallene en henting gjør mot
         en falsk EODHD, og 20 er tallet øverst i fetch_prices.py, som med 16
         gir de kallene til nye forsøk som docs/hjelp.md sier. Ville feilet
-        hvis README-en sa 15 kall per henting, eller et annet tall enn koden."""
+        hvis README-en sa 15 kall per henting, eller et annet tall enn koden.
+
+        Story 9.35 (gruppens svar 14.12 kl. 13:50 og 13:55, steg 1, `f092764c`):
+        tallene står som i README-en, «16 av 20 kall med 15 aksjer og 4 til
+        overs, 1 til overs med 18». Setningene er de nye, ordrett, og tallene
+        regnes fortsatt av koden."""
         import fetch_prices as fp
+        import valg
         from kursdata import AKSJEUNIVERS
         from test_ki_tekst import kjoer
 
@@ -5664,14 +5616,20 @@ class TestReadmeEtterDemoen:
         treff = re.search(r"gir (\d+) kall i døgnet og kurser ett år tilbake, og en henting bruker (\d+):", pila)
         assert treff, pila[:300]
         i_doegnet, per_henting = int(treff.group(1)), int(treff.group(2))
-        assert f"appen bruker ikke flere enn {per_henting} per henting" in pila
+        assert "men appen bruker ikke flere kall av den grunn." in pila
         _, kall, _ = kjoer(tmp_path / "raa", tmp_path / "db" / "ose.db", None)
         assert per_henting == len(kall) == len(AKSJEUNIVERS) + 1
         assert i_doegnet == int(re.search(r"Gratisnivaaet gir (\d+) kall i doegnet", fp.__doc__).group(1))
         hjelp = re.sub(r"\s+", " ", _hjelp())
         til_overs, aksjer = map(int, re.search(r"altså (\d+) med de (\d+)", hjelp).groups())
         assert aksjer == len(AKSJEUNIVERS)
-        assert f"og de {til_overs} som er igjen, går til nye forsøk samme kveld" in pila
+        assert f"Med {aksjer} aksjer brukes {per_henting} av {i_doegnet} kall, og {til_overs} er til overs." in pila
+        med_taket = valg.TAK + 1
+        assert (
+            f"Følger appen {valg.TAK} aksjer, brukes {med_taket}, og {i_doegnet - med_taket} er til overs, "
+            "unntatt første gang, da lista tar det."
+        ) in pila
+        assert "Kallene som er til overs, går til nye forsøk samme kveld og til å måle omsetningen" in pila
         assert fp.kall_til_nye_forsoek(i_doegnet, i_doegnet, per_henting) == til_overs
 
 
@@ -5724,8 +5682,8 @@ def _velg_vei() -> list[tuple[str, str, str]]:
 
 
 def _dobbeltklikket() -> str:
-    """Delen «Enklest: dobbeltklikk (anbefalt)» i «Kom i gang», til den
-    første pila. Het «Enklest: dobbeltklikk, uten Docker» til 3.5g."""
+    """Delen «Den ekte versjonen (anbefalt)» i «Kom i gang», til den
+    første pila. Het «Enklest: dobbeltklikk, uten Docker» til 3.5g, og «Enklest: dobbeltklikk (anbefalt)» til 14.12."""
     return _seksjon(DOBBELTKLIKKET)
 
 
@@ -5784,15 +5742,6 @@ TIL_FAGLAERER_AVSNITTENE = (
 )
 
 
-def test_de_fire_avsnittene_til_faglaereren_staar_ordrett():
-    """Story 9.34 (gjennomgangen, TH4): blokka under «Til faglærer:» begynner
-    med de fire avsnittene, ordrett og i rekkefølge. Ville feilet hvis en
-    setning i gruppens tekst ble endret eller slettet."""
-    tekst = README.read_text(encoding="utf-8")
-    blokka = tekst.split("Til faglærer:\n", 1)[1].split("\n\n![", 1)[0].strip("\n")
-    assert blokka.split("\n\n")[:4] == list(TIL_FAGLAERER_AVSNITTENE)
-
-
 class TestHovedveien:
     """Story 3.5f (gruppens svar 25.10 kl. 11:32 og innspillet kl. 11:26):
     dobbeltklikket er den anbefalte hovedveien og en egen del foerst i «Kom i
@@ -5808,34 +5757,52 @@ class TestHovedveien:
 
         Story 3.5i, kontrollpunkt a) og c) (gruppens svar 07.11 kl. 23:26 og
         08.11 kl. 11:24): «Kom i gang» i README-en har bare overskriften med
-        ankeret, de fem stegene, linja om første gang og linja om den ekte
-        versjonen, med ankeret den-ekte-versjonen og lenken til
-        docs/installasjon.md. Der står anbefalingen først, så linja om Linux
-        og pilene. Ville feilet hvis stegene ikke sto først, et steg manglet,
-        sto i en annen rekkefølge eller hadde mer enn 25 ord, en pil, en
-        boks, Docker-stegene, uv-kommandoene, linja om Linux, «Står du fast?»
-        eller «Mer for den som vil» sto igjen i README-en, ankeret sto på en
-        annen linje eller manglet, en pil manglet eller sto i en annen
-        rekkefølge i installasjonen, eller dobbeltklikket sto igjen under «Mer
-        for den som vil»."""
+        ankeret, stegene og linjene under. I docs/installasjon.md står
+        anbefalingen først, så linja om Linux og pilene.
+
+        Story 9.35 (gruppens tekst 14.12 kl. 14:05–15:10, `bcc2f20f`, og 14:35,
+        `31809510`): «Kom i gang» har de fem overskriftene i
+        OVERSKRIFTENE_I_KOM_I_GANG, ingen pil og ingen boks. Den ekte versjonen
+        står først, med ankrene den-ekte-versjonen og enklest-dobbeltklikk-uten-docker
+        rett over overskriften, «Før du starter» og seks steg med titlene ordrett.
+        «API-nøkler» er en overskrift med ankeret api-noekler, som
+        docs/innlevering.md lenker til. Linja «Ekte kurser:» (EKTE_LINJA) og
+        lenkene til hjelpen fra linja om advarselen er erstattet av gruppens tekst.
+        Ville feilet hvis en overskrift, et anker eller et steg manglet eller sto i
+        en annen rekkefølge, noe av det som er flyttet sto igjen i README-en, eller
+        installasjonen ikke begynte med anbefalingen og linja om Linux."""
         import app
 
         del_ = _kom_i_gang()
         readme = README.read_text(encoding="utf-8")
         installasjonen = _installasjonen()
-        # a): ingen pil, ingen boks og ingen overskrift utenom dobbeltklikket.
+        # a): ingen pil, ingen boks, og overskriftene fra gruppens tekst.
         assert "<details>" not in del_ and "<summary>" not in del_ and not _blokkene(del_), del_
-        assert re.findall(r"^#{1,6} (.+)$", del_, re.MULTILINE) == [DOBBELTKLIKKET]
-        avsnitt = [a for a in del_.strip("\n").split("\n\n") if a.strip()]
-        # Lagt til 2026-11-19 (gruppens svar kl. 14:24, etter faglærer i
-        # Canvas 19.11): et sjette avsnitt, «API-nøkler», med ankeret
-        # api-noekler, som docs/innlevering.md lenker til.
-        assert len(avsnitt) == 6, avsnitt
-        anker, overskrift, stegene, advarselen, ekte, noeklene = avsnitt
-        assert noeklene.startswith('<a name="api-noekler"></a>**API-nøkler:** '), noeklene
-        for navn in ("EODHD_API_KEY", "OSE_KI_TJENESTE", ".env.example"):
-            assert navn in noeklene, navn
-        assert anker == f'<a name="{DOBBELTKLIKK_ANKER}"></a>' and overskrift == f"### {DOBBELTKLIKKET}"
+        assert re.findall(r"^#{1,6} (.+)$", del_, re.MULTILINE) == list(OVERSKRIFTENE_I_KOM_I_GANG)
+        assert (
+            f'\n<a name="den-ekte-versjonen"></a>\n<a name="{DOBBELTKLIKK_ANKER}"></a>\n\n### {DOBBELTKLIKKET}\n'
+            in del_
+        )
+        assert '\n<a name="api-noekler"></a>\n\n### API-nøkler\n' in del_
+        ekte = del_.split(f"\n### {DOBBELTKLIKKET}\n", 1)[1].split("\n### ", 1)[0]
+        assert ekte.lstrip("\n").startswith("**Før du starter**\n\n- Du trenger internettilgang.\n"), ekte[:120]
+        stegene = re.findall(r"^\*\*(\d+\. [^*]+)\*\*$", ekte, re.MULTILINE)
+        assert stegene == [
+            "1. Last ned appen",
+            "2. Pakk ut ZIP-filen",
+            "3. Start installasjonen",
+            "4. Hent din gratis API-nøkkel",
+            "5. Vent mens installasjonen fullføres",
+            "6. Avslutt og start appen på nytt",
+        ], stegene
+        steg = dict(zip(range(1, 7), re.split(r"^\*\*\d+\. [^*]+\*\*$", ekte, flags=re.MULTILINE)[1:], strict=True))
+        assert f"[Trykk her for å laste ned OSE Signal]({ZIP_LENKEN})" in steg[1]
+        assert "«Pakk ut alle»" in steg[2] and "`G74-lund-osen-main`" in steg[2]
+        assert "`Start den ekte versjonen.cmd`" in steg[3] and "`Start den ekte versjonen.command`" in steg[3]
+        assert "«Mer informasjon» og så «Kjør likevel»" in steg[3]
+        assert "[dashbordet](https://eodhd.com/cp/dashboard)" in steg[4] and "«API token»" in steg[4]
+        assert "«Trykk her for å åpne OSE Signal»" in steg[5]
+        assert "Lukk installasjonsvinduet for å stoppe appen." in steg[6]
         # Det som er flyttet, står ikke igjen noe sted i README-en.
         for flyttet in (
             *(f"<summary>{p}</summary>" for p in ("Du trenger", "Står du fast?", "Slik virker dobbeltklikket")),
@@ -5846,64 +5813,26 @@ class TestHovedveien:
             "uv run python",
             "cp .env.example .env",
             "Vi anbefaler demoen",
+            EKTE_LINJA,
+            "**Ekte kurser:**",
         ):
             assert flyttet not in readme, flyttet
-        # Story 9.29 (gruppens svar 02.12 kl. 01:19, vei a): «docker compose»
-        # er tatt ut av lista over, fordi de to kommandoene for demoen står i
-        # underpunktet «Med Docker» under «Prøv appen» i «Til faglærer».
-        # Svaret 08.11 kl. 11:24 erstattes bare for dem: «docker compose» står
-        # ikke på noen annen linje i README-en, og ikke under «Kom i gang».
-        # Story 9.34 (gruppens svar 09.12 kl. 20:50): «Med Docker Desktop» lenker bare til
-        # steg 1–4, så «docker compose» står ikke lenger i README-en, men i installasjonen.
+        # Story 9.34 (gruppens svar 09.12 kl. 20:50): «docker compose» står ikke i README-en,
+        # men i installasjonen.
         med_docker = [linje for linje in readme.splitlines() if "docker compose" in linje]
         assert med_docker == [], med_docker
-        assert "docker compose up --build demo" in _installasjonen()
-        assert "docker compose --profile demo down" in _installasjonen()
-        assert "docker compose" not in del_
-        # c): linja om den ekte versjonen, slik den står i spesifikasjonen,
-        # med ankeret EKTE_VERSJONEN_URL går til, én gang i README-en.
-        assert ekte == EKTE_LINJA, ekte
+        assert "docker compose up --build demo" in installasjonen
+        assert "docker compose --profile demo down" in installasjonen
+        # c): ankeret EKTE_VERSJONEN_URL går til, én gang i README-en.
         assert app.EKTE_VERSJONEN_URL.endswith("/G74-lund-osen#den-ekte-versjonen")
         assert _alle_ankrene(readme).count("den-ekte-versjonen") == 1
+        assert _alle_ankrene(readme).count("api-noekler") == 1
         # Installasjonen: anbefalingen og linja om Linux synlig, så pilene.
         overskrifter = re.findall(r"^### (.+)$", _utenfor_pilene(installasjonen), re.MULTILINE)
         assert overskrifter == ["Mer for den som vil"], overskrifter
         foer = installasjonen.split("\n<details>\n", 1)[0].strip("\n")
         foer_avsnitt = [a for a in foer.split("\n\n") if a.strip()]
-        assert len(foer_avsnitt) == 2, foer_avsnitt
-        anbefalingen, linux = foer_avsnitt
-        assert anbefalingen.startswith("Vi anbefaler demoen for faglærer og sensor") and "\n" not in anbefalingen
-        assert len(re.findall(r"[.!?](?:\s|$)", anbefalingen)) == 1, anbefalingen
-        linjene = stegene.splitlines()
-        assert [int(re.match(r"(\d+)\. ", l).group(1)) for l in linjene] == [1, 2, 3, 4, 5], linjene
-        for linje, tittel in zip(linjene, STEGENE_I_DOBBELTKLIKKET, strict=True):
-            assert linje.startswith(tittel), (linje, tittel)
-            assert _ord(linje.split(". ", 1)[1]) <= 25, linje
-        steg = dict(zip(range(1, 6), linjene))
-        assert f"[den direkte lenken]({ZIP_LENKEN})" in steg[1]
-        assert "«Pakk ut alle»" in steg[2] and "Mac: dobbeltklikk fila" in steg[2]
-        assert "`G74-lund-osen-main`" in steg[3] and "«Start demoen»" in steg[3] and "innerste" in steg[3]
-        # Gjennomgangen av 3.5g (BH14, ECH2, ECH3, VG3): de vanligste feilene
-        # står synlig: å starte inne i ZIP-fila og å ta .command på Windows.
-        assert "Ikke start fra inne i ZIP-fila." in steg[2]
-        assert "På Windows: den uten `.command`." in steg[3]
-        # Story 8.47: uten «Svar `j`», fordi vinduet ikke spør om uv.
-        assert "`j`" not in steg[4] and "uv" in steg[4] and "Nettleseren åpner appen" in steg[4]
-        assert "**Lukk vinduet**" in steg[5] and "stoppe" in steg[5]
-        # Linja om advarselen lenker til svarene for Windows og Mac.
-        assert advarselen.startswith("**Første gang**") and "\n" not in advarselen
-        hjelp = _ankrene(_hjelp())
-        lenkene = re.findall(r"\[([^\]]+)\]\(docs/hjelp\.md#([^)]+)\)", advarselen)
-        assert lenkene == [("Windows", "windows-advarer-mot-fila"), ("Mac", "mac-sier-at-fila-ikke-kan-åpnes")]
-        for _, maal in lenkene:
-            assert maal in hjelp, maal
-        # Story 3.5i: med ankeret foran (c).
-        assert ekte.startswith('<a name="den-ekte-versjonen"></a>**Ekte kurser:**')
-        assert "«Start den ekte versjonen»" in ekte and "\n" not in ekte
-        assert "nøkkel fra EODHD" in ekte
-        # Gjennomgangen av 3.5g (BH5, ECH4): vernet mot .git står synlig.
-        assert "bare i en kopi fra ZIP-fila, ikke i en klon" in ekte
-        assert linux == LINUX_LINJA
+        assert foer_avsnitt == [ANBEFALINGEN_I_INSTALLASJONEN, LINUX_LINJA], foer_avsnitt
         assert [s for s, _ in _pilene(installasjonen)][: len(PILENE_I_KOM_I_GANG)] == list(PILENE_I_KOM_I_GANG)
         assert not any("dobbeltklikk" in s.lower() for s in _detaljer(_seksjon("Mer for den som vil")))
 
@@ -5911,93 +5840,84 @@ class TestHovedveien:
         """Gruppens svar 28.10 kl. 11:19 og 11:23 (e): veiene står hver for
         seg, som i 3.5g, men tabellen «Demoen og den ekte versjonen» står
         uten pil under «Innhold», før «Til faglærer», så de to versjonene og
-        hva som er laget, synes med en gang. Svaret kl. 11:23 gjelder, ikke
-        «etter stegene» kl. 11:19. Ville feilet hvis tabellen sto to ganger,
-        manglet en rad, eller hvis lenken fra pila til Docker ikke gikk til den.
+        hva som er laget, synes med en gang. Ville feilet hvis tabellen sto to
+        ganger, manglet en rad, eller hvis lenken fra pila til Docker ikke gikk
+        til den.
 
-        Story 9.31 (gruppens svar 03.12 kl. 21:57 og 21:59) og story 9.32
-        (gruppens svar 04.12 kl. 18:42–18:48): navnet på testen står, men svaret
-        28.10 er erstattet. Tabellen står etter «Til faglærer», med Kurser,
-        Trenger og KI-tekst synlige under linja og de sju andre radene bak
-        knappen «Vis alle forskjellene». Ville feilet hvis hele tabellen sto
-        åpent eller bak knappen, eller sto før «Til faglærer» eller etter
-        «Kom i gang»."""
+        Story 9.31 og 9.32 la tabellen bak en knapp etter «Til faglærer», med tre
+        rader synlige.
+
+        Story 9.35 (instruksjonen 14.12 kl. 00:15, «én tabell, 11 rader i fast
+        rekkefølge», og svarene 14:05–15:10, `bcc2f20f`): navnet på testen står,
+        men svarene 28.10, 03.12 og 04.12 er erstattet. Tabellen er én tabell uten
+        knapp, under overskriften «Forskjellen på den ekte versjonen og demoen» i
+        «Kom i gang», med den ekte versjonen i første kolonne og de elleve radene
+        i rekkefølgen under. «Til faglærer» er tatt ut. Ville feilet hvis tabellen
+        sto bak en knapp, sto to ganger, manglet en rad eller hadde en rad i en
+        annen rekkefølge, eller lenken fra installasjonen ikke gikk til den."""
         tekst = README.read_text(encoding="utf-8")
         tabellen = _tabellen()
         rader = [l.split(" | ", 1)[0] for l in tabellen.splitlines() if l.startswith("| ")]
-        # Story 8.26 (tillegg 23, ønsket 12.11 kl. 16:24): fire rader til for
-        # forskjellene. Ville feilet hvis en av dem manglet eller sto i en
-        # annen rekkefølge.
         assert rader == [
             "|",
-            # Story 9.32 (gruppens svar 04.12 kl. 18:42–18:48): Kurser, Trenger og KI-tekst står
-            # synlige, så «Klar» står først bak knappen. Rekkefølgen ellers er som før.
             "| Kurser",
             "| Trenger",
-            "| KI-tekst",
             "| Klar",
+            "| KI-tekst",
+            "| Følg en aksje",
             "| Dagen",
-            "| Endringer i lista",
             "| Notatene",
-            # Story 3.3k (tillegg 5): forskjellene etter natten 12.–13.11.
+            "| Endringer i lista",
             "| Neste henting",
             "| Investorsiden",
             "| «Åpne eodhd.com»",
         ], rader
-        assert tabellen.splitlines()[0] == "| | Demoen | Den ekte versjonen |"
+        assert tabellen.splitlines()[0] == "| | Den ekte versjonen | Demoen |"
         # Gjennomgangen etter cc7f587 (ECH2): uten skillelinja, eller med feil
         # antall kolonner, viser GitHub ikke tabellen som tabell.
         assert tabellen.splitlines()[1] == "|---|---|---|"
         assert all(l.count("|") == 4 for l in tabellen.splitlines()), tabellen
         synlig = _utenfor_pilene(tekst)
-        # Story 9.31 (gruppens svar 03.12 kl. 21:57 og 21:59): svaret 28.10 kl. 11:23 om at tabellen
-        # står uten pil før «Til faglærer», er erstattet. Tabellen står bak en knapp
-        # etter «Til faglærer», med ankeret og linja over synlig, og med samme innhold.
-        # Ville feilet hvis tabellen sto åpent, ankeret eller linja sto bak knappen,
-        # eller tabellen sto før «Til faglærer» eller etter «Kom i gang».
-        # Story 9.32 (gruppens svar 04.12 kl. 18:42–18:48): svaret 03.12 er erstattet for tre rader.
-        # Kurser, Trenger og KI-tekst står synlige rett under linja, og de sju andre bak
-        # knappen «Vis alle forskjellene», med samme hode. Ville feilet hvis en fjerde rad
-        # sto synlig, en av de tre sto bak knappen, eller en rad sto to ganger.
-        synlig_tabell, bak = _tabelldelene()
-        assert TABELLEN + synlig_tabell + "\n\n" + TABELLKNAPPEN + bak + "\n\n</details>\n" in tekst
-        assert [l.split("|")[1].strip() for l in synlig_tabell.splitlines()[2:]] == list(SYNLIGE_RADER)
-        assert len(bak.splitlines()) == 2 + 7
-        assert TABELLEN.strip("\n") in synlig and synlig_tabell in synlig
-        for rad in bak.splitlines()[2:]:
-            assert rad not in synlig and tekst.count(rad) == 1, rad
-        for rad in synlig_tabell.splitlines()[2:]:
+        assert tabellen in synlig and f"{TABELLOVERSKRIFTEN}\n\n{tabellen}" in tekst
+        for rad in tabellen.splitlines()[2:]:
             assert tekst.count(rad) == 1, rad
-        i = tekst.index(TABELLEN)
-        assert tekst.index("**Innhold:**") < tekst.index("\nTil faglærer:\n") < i < tekst.index("\n## Kom i gang")
-        assert tekst.count("| | Demoen | Den ekte versjonen |") == 2
+        assert TABELLKNAPPEN not in tekst and "**Demoen og den ekte versjonen:**" not in tekst
+        assert "Til faglærer:" not in tekst
+        i = tekst.index(TABELLOVERSKRIFTEN)
+        assert tekst.index("**Innhold:**") < tekst.index(f"\n{KOM_I_GANG}\n") < i < tekst.index("\n## Status\n")
+        assert tekst.count("| | Den ekte versjonen | Demoen |") == 1
         # Story 3.5i: pilene staar i docs/installasjon.md, og lenken gaar til
         # tabellen i README-en.
         assert not any("| Klar |" in innhold for _, innhold in _pilene(_installasjonen()))
         assert "| Klar |" not in _installasjonen()
-        lenke = "](../README.md#demoen-og-den-ekte-versjonen)"
-        assert lenke in dict(_pilene(_installasjonen()))["Med Docker Desktop"]
-        assert tekst.count('<a name="demoen-og-den-ekte-versjonen"></a>') == 1
+        anker = _anker(TABELLOVERSKRIFTEN[4:])
+        assert f"](../README.md#{anker})" in dict(_pilene(_installasjonen()))["Med Docker Desktop"]
+        assert _alle_ankrene(tekst).count(anker) == 1
+        assert "demoen-og-den-ekte-versjonen" not in _alle_ankrene(tekst)
 
     def test_pila_og_tabellen_har_hvert_sitt_navn(self):
         """Story 3.5h (gruppens svar 29.10 kl. 19:36, b, BH7): pila under
         stegene heter «Velg vei: dobbeltklikk, Docker eller uv», og tabellen
         øverst beholder «Demoen og den ekte versjonen». Ville feilet hvis pila
         og tabellen fikk samme navn, pila het noe annet, eller lenken til
-        tabellen brøt."""
+        tabellen brøt.
+
+        Story 9.35 (svarene 14.12 kl. 14:05–15:10, `bcc2f20f`): tabellen heter
+        «Forskjellen på den ekte versjonen og demoen», som overskriften over den."""
         tekst = README.read_text(encoding="utf-8")
         # Story 3.5i: pilene staar i docs/installasjon.md.
         installasjonen = _installasjonen()
         navnene = [navn for navn, _ in _pilene(installasjonen)]
+        tabellnavnet = TABELLOVERSKRIFTEN[4:]
         assert navnene[0] == VELG_VEI_PIL == "Velg vei: dobbeltklikk, Docker eller uv", navnene
-        assert "Demoen og den ekte versjonen" not in navnene
-        assert tekst.count("<summary>Demoen og den ekte versjonen</summary>") == 0
-        assert tekst.count("**Demoen og den ekte versjonen:**") == 1
-        assert _alle_ankrene(tekst).count("demoen-og-den-ekte-versjonen") == 1
-        # Pila begynner rett etter de fem stegene og de tre linjene under
-        # (gjennomgangen av 3.5h, BH13). Story 3.5i: rett etter linja om
-        # Linux i docs/installasjon.md.
-        assert "<summary>Demoen og den ekte versjonen</summary>" not in installasjonen
+        assert tabellnavnet not in navnene and "Demoen og den ekte versjonen" not in navnene
+        assert tekst.count(f"<summary>{tabellnavnet}</summary>") == 0
+        assert tekst.count(f"\n{TABELLOVERSKRIFTEN}\n") == 1
+        assert _alle_ankrene(tekst).count(_anker(tabellnavnet)) == 1
+        assert f"[Tabellen «{tabellnavnet}»](../README.md#{_anker(tabellnavnet)})" in installasjonen
+        # Pila begynner rett etter linja om Linux i docs/installasjon.md (gjennomgangen av
+        # 3.5h, BH13, og 3.5i).
+        assert f"<summary>{tabellnavnet}</summary>" not in installasjonen
         mellom = installasjonen.split(LINUX_LINJA, 1)[1].split(f"<summary>{VELG_VEI_PIL}</summary>", 1)[0]
         assert mellom.split() == ["<details>"], mellom
 
@@ -6043,14 +5963,15 @@ class TestHovedveien:
         versjonen, sto bak en pil, eller lenket til et anker som ikke finnes.
 
         Story 3.5i: linja står i docs/installasjon.md, rett etter anbefalingen
-        og før pilene, og ikke i README-en."""
+        og før pilene, og ikke i README-en. Story 9.35 (gruppens svar 14.12 kl.
+        13:50 og 13:55, `f092764c`): anbefalingen over er den nye, ordrett."""
         del_ = _installasjonen()
         foer = del_.split("\n<details>\n", 1)[0]
         assert foer.count(LINUX_LINJA) == 1 and del_.count(LINUX_LINJA) == 1
         assert LINUX_LINJA not in README.read_text(encoding="utf-8")
         assert not any(LINUX_LINJA in innhold for _, innhold in _pilene(del_))
         avsnitt = [a.strip() for a in foer.split("\n\n") if a.strip()]
-        assert avsnitt[-2].startswith("Vi anbefaler demoen") and avsnitt[-1] == LINUX_LINJA
+        assert avsnitt[-2] == ANBEFALINGEN_I_INSTALLASJONEN and avsnitt[-1] == LINUX_LINJA
         assert re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", LINUX_LINJA) == "**Linux:** bruk Docker eller uv, under."
         lenkene = re.findall(r"\]\(#([^)]+)\)", LINUX_LINJA)
         assert lenkene == ["med-docker-desktop", "uten-docker-med-uv"]
@@ -6191,17 +6112,22 @@ class TestHovedveien:
         et annet repo enn GitHub-siden README-en lenker til, eller ikke sto
         både i dobbeltklikket og i steg 2. Mappa GitHub pakker ut, heter
         repoet og grenen, G74-lund-osen-main, som stegene sier. Story 3.5i:
-        README-en og docs/installasjon.md, i den rekkefølgen."""
+        README-en og docs/installasjon.md, i den rekkefølgen.
+
+        Story 9.35 (svarene 14.12 kl. 14:05–15:10, `bcc2f20f`): lenken står også
+        i steg 1 for demoen («samme ZIP-fil som over»), så fire ganger i alt."""
         tekst = readme_og_installasjonen()
         repoet = "https://github.com/IBE160-2026/G74-lund-osen"
         assert f"[GitHub-siden]({repoet})" in tekst
         assert f"{repoet}/actions/workflows/tester.yml" in tekst
         zip_lenker = re.findall(r"\]\((https://[^)]*\.zip)\)", tekst)
         # Story 3.5g: i steg 1 i dobbeltklikket, i pila «Slik virker
-        # dobbeltklikket» og i steg 2 i Docker.
-        assert zip_lenker == [ZIP_LENKEN, ZIP_LENKEN, ZIP_LENKEN], zip_lenker
+        # dobbeltklikket» og i steg 2 i Docker. Story 9.35: og i steg 1 for demoen.
+        assert zip_lenker == [ZIP_LENKEN] * 4, zip_lenker
         assert ZIP_LENKEN == f"{repoet}/archive/refs/heads/main.zip"
         assert f"]({ZIP_LENKEN})" in _dobbeltklikket() and f"]({ZIP_LENKEN})" in _steg("Med Docker Desktop", 2)
+        demoen = _kom_i_gang().split(f"\n### {OVERSKRIFTENE_I_KOM_I_GANG[1]}\n", 1)[1].split("\n### ", 1)[0]
+        assert f"**1.** [Last ned appen]({ZIP_LENKEN}) (samme ZIP-fil som over)." in demoen
         assert f"]({ZIP_LENKEN})" in _seksjon("Slik virker dobbeltklikket")
         mappa = f"{repoet.rsplit('/', 1)[1]}-{ZIP_LENKEN.rsplit('/', 1)[1].removesuffix('.zip')}"
         assert mappa == "G74-lund-osen-main"
@@ -6210,12 +6136,20 @@ class TestHovedveien:
     def test_tabellen_og_du_trenger_sier_ikke_at_docker_trengs(self):
         """Ville feilet hvis raden «Trenger» eller «Du trenger» sa at Docker
         trengs, eller hvis «Du trenger» ikke sa at Docker trengs bare for
-        Docker-veien."""
+        Docker-veien.
+
+        Story 9.35 (instruksjonen 14.12 kl. 00:15, svarene 14:05–15:10, `bcc2f20f`,
+        og 8.47 avgjort som flettet kl. 18:35): raden «Trenger» er gruppens tekst
+        med plassen 8.47 krever, ordrett, med den ekte versjonen først."""
         # Story 3.5g: tabellen og «Du trenger» står i hver sin pil. Svarene
         # 28.10 kl. 11:19 og 11:23 (e): tabellen står øverst, uten pil.
         topp = _tabellen()
         trenger = [l for l in topp.splitlines() if l.startswith("| Trenger |")]
-        assert trenger == ["| Trenger | Ingen konto og ingen nøkkel | En gratis nøkkel fra EODHD |"], trenger
+        assert trenger == [
+            "| Trenger | En gratis nøkkel fra EODHD, og 9,5 GB ledig, eller 15,3 GB hvis Ollama ikke er "
+            "installert fra før, for KI-teksten på Windows | Ingen konto og ingen nøkkel |"
+        ], trenger
+        assert "docker" not in trenger[0].lower()
         du_trenger = [a for a in _seksjon("Du trenger").split("\n\n") if a.startswith("**Du trenger**")][0]
         # Gjennomgangen (BH3, ECH4): den ekte versjonen trenger en konto hos
         # EODHD, saa bare demoen er uten konto.
@@ -6224,12 +6158,23 @@ class TestHovedveien:
 
     def test_til_faglaerer_viser_foerst_til_dobbeltklikket_og_saa_til_docker(self):
         """Ville feilet hvis «Til faglærer» viste til Docker foer
-        dobbeltklikket."""
-        lista = README.read_text(encoding="utf-8").split("Til faglærer:\n", 1)[1].split("\n\n![", 1)[0]
-        # Story 3.5i: Docker og demoen i docs/installasjon.md.
-        # Story 9.34: avsnittene «Demoen», «Den ekte versjonen» og så «Med Docker Desktop».
-        docker, ekte = "](docs/installasjon.md#med-docker-desktop)", "](#den-ekte-versjonen)"
-        assert lista.index("](#enklest-dobbeltklikk-uten-docker)") < lista.index(ekte) < lista.index(docker)
+        dobbeltklikket.
+
+        Story 9.35 (00:21 og samlet1 01:23): «Til faglærer» er tatt ut, og «Kom i
+        gang» viser veien i samme rekkefølge: den ekte versjonen med
+        dobbeltklikket først (svarene 14:05–15:10 og 14:35), så demoen med
+        dobbeltklikket, og lenken til installasjonen med Docker og uv etter begge.
+        Ville feilet hvis Docker eller installasjonen kom før en av dem."""
+        del_ = _kom_i_gang()
+        assert "Til faglærer:" not in README.read_text(encoding="utf-8")
+        docker = "**Docker, uv, Linux og hjelp når du står fast:** [Installasjonen](docs/installasjon.md)."
+        assert del_.count(docker) == 1
+        assert (
+            del_.index(f'<a name="{DOBBELTKLIKK_ANKER}"></a>')
+            < del_.index(f"\n### {DOBBELTKLIKKET}\n")
+            < del_.index(f"\n### {OVERSKRIFTENE_I_KOM_I_GANG[1]}\n")
+            < del_.index(docker)
+        )
 
     def test_mappestrukturen_forklarer_alt_i_rota(self):
         """Ville feilet hvis en fil eller mappe i rota som git sporer, ikke
@@ -6333,13 +6278,6 @@ class TestKortFortalt:
         assert "](../../../../README.md#status)" in del_
         assert "status" in _ankrene(README.read_text(encoding="utf-8"))
 
-    def test_readme_lenker_til_kort_fortalt_under_til_faglaerer(self):
-        """Regel 19. Ville feilet hvis lenken falt ut da «Til faglærer» ble
-        kortet ned."""
-        lista = README.read_text(encoding="utf-8").split("Til faglærer:\n", 1)[1].split("\n\n![", 1)[0]
-        assert sum("prd.md#kort-fortalt)" in linje for linje in lista.splitlines()) == 1
-        assert "kort-fortalt" in _ankrene(PRD.read_text(encoding="utf-8"))
-
 
 # Story 3.5i, kontrollpunkt e): delene som er flyttet til docs/installasjon.md,
 # slik meldingene og kommentarene nevner dem. Begge stavemaatene, fordi
@@ -6365,7 +6303,11 @@ FLYTTET = (
 # over en som ble borte. Gjennomgangen (BH6, ECH1, ECH5): navnene sjekkes i
 # TESTENE_SOM_LESER_DELENE under, ikke bare antallet.
 TESTENE_ETTER_3_5I = {
-    "test_docker.py": 156,
+    # Story 9.35: tre er pensjonert fordi det de sjekket, er tatt ut av README-en etter en
+    # instruksjon («Til faglærer», 00:21 og samlet1 01:23, og lenken til «Kort fortalt», malen
+    # 02:00), og én er slått sammen med en annen (anbefalingen, 13:50 og 13:55). Tabellen
+    # «Testene som er endret» i spesifikasjonen 9.35 har hver av dem. Var 156.
+    "test_docker.py": 155,
     "test_dobbeltklikk.py": 38,
     "test_readme.py": 3,
     "test_ki_tekst.py": 43,
@@ -6382,9 +6324,11 @@ TESTENE_ETTER_3_5I = {
 # Gjennomgangen av 3.5i (BH6, ECH1, ECH5): testene som leser delene som er
 # flyttet, med en av leserne under, ved byggingen. Ville en av dem blitt
 # slettet, fått nytt navn eller sluttet å lese delene, feiler testen for f).
+# Story 9.35 (gruppens svar 14.12 kl. 01:08–01:23): det som sto under «Tester», står i «Kjør
+# testene selv» i kvalitetssikringen, så _kjoer_testene er en av leserne.
 LESERNE = re.compile(
     r"\b(_?installasjonen|readme_og_installasjonen|_seksjon|_pil|_pilene|_steg|_faq|_kommandoene|"
-    r"_delen_i_readme|_readme_avsnittet|_velg_vei|_dobbeltklikket|INSTALLASJONEN)\b"
+    r"_delen_i_readme|_readme_avsnittet|_velg_vei|_dobbeltklikket|INSTALLASJONEN|_kjoer_testene)\b"
 )
 TESTENE_SOM_LESER_DELENE = {
     "test_docker.py": (
@@ -6414,14 +6358,15 @@ TESTENE_SOM_LESER_DELENE = {
         "test_hvert_steg_hver_kommando_og_hver_lenke_fra_foer_finnes",
         "test_hvert_steg_under_staar_du_fast_sier_hvilken_vei",
         "test_hvert_tema_staar_i_readme_eller_hjelp",
-        "test_ingen_anbefalt_ved_den_ekte_versjonen",
         "test_ingen_bokser_testene_ikke_ser",
         "test_ingen_kommentar_paa_kommandolinjene",
         "test_innholdet_i_pilene_er_det_samme_som_foer",
         "test_installasjonen_av_uv_staar_foer_uv_sync",
         "test_interesse_handelsvolum_oeverst",
         "test_knappen_staar_rett_under_beskrivelsen_og_er_lukket",
-        "test_kom_i_gang_anbefaler_demoen_for_faglaerer_og_sensor",
+        # Story 9.35: nytt navn, og sjekkene fra test_ingen_anbefalt_ved_den_ekte_versjonen,
+        # som er pensjonert (gruppens svar 14.12 kl. 13:50 og 13:55).
+        "test_kom_i_gang_anbefaler_den_ekte_versjonen",
         "test_kommandoene_er_de_samme_som_i_koden_og_compose",
         "test_kopieringen_forklares_en_gang_og_hvert_steg_sier_hvor",
         "test_lenken_til_staar_du_fast_sier_lenger_ned",
@@ -6435,7 +6380,8 @@ TESTENE_SOM_LESER_DELENE = {
         "test_merket_i_demoen_er_det_samme_som_i_malene",
         "test_overskriftene_fra_foer_finnes",
         "test_pila_og_tabellen_har_hvert_sitt_navn",
-        "test_pila_til_demoen_sier_at_den_er_anbefalt_for_faglaerer_og_sensor",
+        # Story 9.35: nytt navn (gruppens svar 14.12 kl. 13:50 og 13:55).
+        "test_pila_til_demoen_sier_at_den_er_uten_noekkel",
         "test_porten_er_den_samme_overalt_og_ikke_5000",
         "test_raadet_om_tidspunkt_uten_flagget",
         "test_readme_lover_0_kall_bare_naar_basen_har_kursene",
@@ -6587,7 +6533,9 @@ class TestInstallasjonen:
         from test_dobbeltklikk import _delen_i_readme
         from test_ki_tjenestene import _readme_avsnittet
 
-        assert "**Advarselen fra Windows.**" in _delen_i_readme() and "1. **Last ned koden**" in _delen_i_readme()
+        # Story 9.35 (svarene 14.12 kl. 14:05–15:10, `bcc2f20f`): stegene for den ekte versjonen
+        # har titlene i fet skrift, som «**1. Last ned appen**».
+        assert "**Advarselen fra Windows.**" in _delen_i_readme() and "**1. Last ned appen**" in _delen_i_readme()
         assert "`OSE_KI_GEMINI_NOKKEL`" in _readme_avsnittet()
 
     def test_dokumentene_og_mappestrukturen_lenker_til_installasjonen(self):
@@ -6597,7 +6545,9 @@ class TestInstallasjonen:
         aktiv, fordi den er levende (gruppens svar 08.11 kl. 11:24)."""
         readme = README.read_text(encoding="utf-8")
         dokumentene = _seksjonen(readme, "Dokumentene")
-        assert "- [Installasjonen](docs/installasjon.md): " in dokumentene
+        # Story 9.35 (gruppens mal 14.12 kl. 02:00, `ec26817d`): i linja «Plan og krav».
+        plan = [l for l in dokumentene.splitlines() if l.startswith("**Plan og krav:** ")]
+        assert len(plan) == 1 and " · [installasjonen](docs/installasjon.md) · " in plan[0], dokumentene
         mappestruktur = _seksjonen(readme, "Mappestruktur")
         docs = next(l for l in mappestruktur.splitlines() if l.startswith("- [`docs/`](docs/)"))
         assert "[`docs/installasjon.md`](docs/installasjon.md)" in docs

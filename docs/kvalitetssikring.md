@@ -2,7 +2,7 @@
 title: "Kvalitetssikring"
 status: aktiv
 created: 2026-10-03
-updated: 2026-12-14T15:12
+updated: 2026-12-14T18:53
 ---
 
 # Kvalitetssikring
@@ -24,6 +24,8 @@ Forkortelser i kildene: `S/` er `_bmad-output/implementation-artifacts/`, og
 *Oppdatert 2026-10-17:* tallene i §1 og §2, radene i §3 og §5 og linjene i §6 er talt og slått opp på nytt mot `3699a16`. §11–§13 er nye. Det som står uten en datert linje, gjelder fortsatt `3803b4d`. `tests/test_kvalitetssikring.py` passer på radene i §3 og §5 og testnavnene (§8).
 
 ## 1. Kort fortalt
+
+*Status 2026-12-14 (gruppens svar kl. 13:15):* den siste kjøringen av hele settet i CI på main, kjøring 49280067315 (nummer 2795) på `24e17fa9`, ga 8623 bestått og 111 hoppet over, 8734 i alt, i jobben `pytest` på Linux. Selve testene tok 805 sekunder, 13 minutter og 25 sekunder. Tallene under er historikk. README-en sier 8609, som er tallet fra kjøringen 49184110208 på `1c8ed6da` (8498 bestått og 111 hoppet over) under «Kjør testene selv».
 
 - 1074 tester i 22 testfiler. Lokalt på Windows består 1058, og 16 hoppes over.
   I CI på Linux består alle 1074 (kjøring 37072797767 på `74fc69b`, den siste
@@ -202,6 +204,61 @@ for eksempel PR #18 og kjøring 36987808151 i `D/2026-10-02.md`.
 
 `morgensjekk.yml` er ingen testkjøring. Den lager morgenrapporten i saken
 «Morgensjekk».
+
+<a name="kjoer-testene"></a>
+
+### Kjør testene selv
+
+*Lagt til 2026-12-14 (story 9.35, gruppens svar 14.12 kl. 01:08–01:23):* flyttet hit fra «Tester» i README-en, som nå bare har det korte. Tiden og antallet er tatt fra CI 14.12, og det om hvor testene kjøres, er rettet etter `.github/workflows/tester.yml` og det som gjøres nå.
+
+Testene kjøres med [uv](https://docs.astral.sh/uv/), uten Docker. Appen krever Python 3.13 eller nyere (`requires-python` i `pyproject.toml`), og uv henter den hvis maskinen ikke har den. Installer uv først, etter [fremgangsmåten hos uv](https://docs.astral.sh/uv/getting-started/installation/).
+
+Windows (PowerShell):
+
+```
+powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+```
+
+Mac (Terminal):
+
+```
+curl -LsSf https://astral.sh/uv/install.sh | sh
+```
+
+Blir `uv` ikke funnet etterpå («The term 'uv' is not recognized» eller «command not found: uv»), se [«Står du fast?»](installasjon.md#står-du-fast) i installasjonen: lukk vinduet, åpne et nytt og gå til mappa.
+
+Stå i mappa der README og `pyproject.toml` ligger, og kjør `uv sync` og så `uv run pytest`. Første `uv sync` laster ned Python og pakkene.
+
+**Antallet og tiden.** I CI-kjøringen 49184110208 på main 14.12, for `1c8ed6da`, besto 8498 tester i jobben `pytest` på Linux, og 111 ble hoppet over, 8609 i alt. Selve testene tok 805 sekunder, 13 minutter og 25 sekunder, og hele jobben 13 minutter og 47 sekunder. Tiden som sto i README-en, mellom 10 og 14 minutter på maskinen vår 08.11, gjelder ikke lenger.
+
+Er bare dokumentene endret, kjører `uv run pytest --dokumentene` testene som leser README-en, `docs/` eller `_bmad-output/`. Hvilke det er, finnes i koden, og en test i hele settet feiler hvis en test som leser dem, ikke er med.
+
+Alle testene skal bestå. Noen hoppes over fordi de gjelder en annen type maskin. Grunnen står i utskriften når du legger til `-rs`.
+
+**Hvor testene kjøres.** CI har fire jobber, ved hver push til `main` og hver pull request mot `main`:
+
+- `pytest` kjører hele settet på Linux (`ubuntu-latest`), etter `ruff check` og `ruff format --check`.
+- `dobbeltklikk` kjører på Windows og macOS: «Start demoen» og «Start den ekte versjonen» i klonen, og `tests/test_dobbeltklikk.py -k "porten or sjekken"`. På Windows kjører den også `tests/test_kveldshenting.py`, `tests/test_ikonet_og_snarveien_3_6.py -k "Snarveien"` og `tests/test_snarveien_foer_nettleseren_3_7.py`.
+- `docker` bygger imaget og prøver det på Linux.
+
+Lokalt kjører PC-en vår storyens egne tester og hurtigtesten under arbeidet og rett før fletting, og CI tar hele settet og dokumenttestene. En story flettes bare når CI er grønn i alle fire jobbene (gruppens svar 07.12 kl. 22:21, i `docs/ai-prompts/2026-12-07.md`). Før 07.12 ble hele settet også kjørt på PC-en før hver commit som endret koden eller testene.
+
+**Testene som hoppes over, og hvor de kjøres:**
+
+- **På Windows**, som PC-en vår: testene som bytter tidssone, fordi `time.tzset` ikke finnes der, testen for Unix-sokler, som Python på Windows ikke har, og testene for `start.sh`, skriptet bak dobbeltklikket på Mac, som krever bash, `lsof` og `ps`. De kjøres i jobben `pytest` på Linux, og testene for porten i `start.sh` også i jobben `dobbeltklikk` på macOS.
+- **På Linux og Mac:** testene for dobbeltklikket og kveldshentingen på Windows, som krever Windows PowerShell. Testene for porten, kveldshentingen og snarveien kjøres i jobben `dobbeltklikk` på Windows. Tre står bare på en Windows-maskin, ikke i CI: `tests/test_dobbeltklikk.py::test_start_ps1_stopper_den_ekte_versjonen_i_en_mappe_med_git`, `tests/test_dobbeltklikk.py::test_start_ps1_kjenner_lytteren_i_netstat_uansett_tilstand` og `tests/test_dobbeltklikk.py::test_start_ps1_finner_lytteren_naar_tilstanden_er_feil`. Den første har et eget steg i CI som gjør det samme: «Start den ekte versjonen i klonen på Windows».
+- **På alle maskiner, når noe mangler:**
+  - Uten Edge eller Chrome hoppes testene som åpner sidene i en nettleser, over. I CI feiler de i stedet.
+  - Uten IPv6 (`::1`) hoppes testen for den over.
+  - I en mappe fra ZIP-fila, uten git, hoppes testene som sjekker hva som er sporet i git, over.
+  - Er port 8000 i bruk, hoppes testene som starter appen på den porten, over.
+
+**Oppsettet:**
+
+- Ingen nettkall: `tests/conftest.py` sperrer nettverket i hver test.
+- `data/` røres ikke: testene bruker en midlertidig mappe.
+- CI kjører på hver push og pull request mot `main`, uten hemmeligheter og uten API-nøkkel.
+- ruff kjøres før en commit: `uv run ruff check --fix`, som også sorterer importene, og så `uv run ruff format`. Reglene står i `pyproject.toml`: pyflakes, importene og bugbear, som finner feil og rot, ikke smak. CI kjører `ruff check` og `ruff format --check` før testene, og `tests/test_ruff.py` gjør det samme, så `uv run pytest` feiler hvis noe er glemt.
 
 ### Hoppes over lokalt
 
@@ -1321,6 +1378,8 @@ hentingen kan gi kurser, se «Når kan jeg hente?» i
 
 **Det som følger** (gruppen 07.12 kl. 22:03): tre rettinger tas i en liten story etter 8.38: vinduet ved første start av den ekte versjonen sier de tre stegene for nøkkelen rett ut, og README-en sier det samme; når en språkmodell er installert, men teksten ikke er laget ennå, sier siden at modellen er klar og at teksten kommer ved neste henting, uten lenke; og koden for «Hent Gemma» leses for å finne hva som kan få første forsøk til å feile for en ny bruker uten administratorrettigheter. **Ny prøve mandag 14.12**, når alt er flettet: demoen og den ekte versjonen, på en ny Windows-bruker igjen, med egen gratis konto hos EODHD. Resultatet føres her.
 
+*Lagt til 2026-12-14 kl. 18:53 (gruppens svar kl. 18:35, rådet anbefalte det):* prøven 14.12 var installasjonstesten av 8.47, og den føres som tatt, med forbeholdet om kursene. Kursene ble ikke hentet, fordi testkontoen hos EODHD hadde brukt kallene sine i testen av main samme ettermiddag. Resultatet står i [`brukertest.md`](brukertest.md#installasjonstesten-av-847-1412), under «README-prøvene», som samler prøvene.
+
 ## 10. Suksesskriteriene og testene
 
 *Lagt til 2026-10-13, etter faglærers tilbakemelding 06.10
@@ -1352,6 +1411,10 @@ interesse, står i `malinger.md` §6, ved siden av EQNR 05.10 og GJF 02.10.
 *Rettet 2026-11-16 (story 9.14):* brukertesten ble tatt 10.11 med én person og den ekte versjonen. Personen brukte over 5 minutter, så kriteriet «Brukerutfall» er målt og ikke nådd (`docs/brukertest.md`, SM-1 i §7 i PRD-en). Raden over sier «Ingen ennå». Brukertest 2 måler det på nytt.
 
 *Lagt til 2026-11-13 (tillegg 24, story 10.4):* raden «KI-forklaringen»: én ukes drift er logget. KI-loggen har 19 kvelder, alle børsdagene fra 19.10 til 12.11, telt fra `ki_logg` med `mode=ro` og samme sha256 før og etter. 294 tekster om aksjene ble laget, 288 besto kontrollen i FR-603 og 6 ble stoppet (3 kvelden 11.11 med versjon 5 og 3 kvelden 12.11 med versjon 6), med versjon 2 av instruksjonen 19.10–23.10, versjon 3 26.10–06.11, versjon 5 09.11–11.11 og versjon 6 12.11. De 4 tekstene om dagen (09.11–12.11, `dag-1` og `dag-2`) besto. Tallene for hver kveld står under del B i `docs/brukertest.md`.
+
+*Lagt til 2026-12-14 (gruppens svar kl. 13:15):* raden «Brukerutfall»: brukertest 2 ble tatt 05.12, og forklaringen kom etter 8 minutter, så kriteriet var ikke nådd. Brukertest 3 ble tatt 13.12 i demoen, og personen forklarte under 5 minutter, «men det holdt så vidt», så kriteriet er nådd. Kilden er `docs/brukertest.md` («Brukertest 2» og «Resultatet 13.12 (brukertest 3)») og SM-1 i §7 i PRD-en, med statusen i `prd-endringslogg.md` 14.12.
+
+*Lagt til 2026-12-14 (gruppens svar kl. 13:15):* raden «KI-forklaringen»: story 8.51 (PR #220, `68854902`) laster modellen før tekstene lages og venter til den er klar. Kjøringen mot en kopi av en kopi av basen 14.12 ga 18 bestått, 0 stoppet og 0 feilet. Kveldens kjøring kl. 22 er den første prøven i drift.
 
 ## 11. Feil vi fant og rettet
 

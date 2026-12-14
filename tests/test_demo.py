@@ -993,7 +993,14 @@ class TestLenkenTilDenEkteVersjonen:
         repo, anker = app_modul.EKTE_VERSJONEN_URL.split("#", 1)
         assert f"]({repo})" in installasjonen() and f"]({repo}/actions/workflows/tester.yml)" in readme
         assert readme.count(f'<a name="{anker}"></a>') == 1
-        assert f'<a name="{anker}"></a>**Ekte kurser:**' in readme
+        # Story 9.35 (gruppens svar 14.12 kl. 00:21): linja «Ekte kurser» er erstattet av
+        # innledningen til «Kom i gang», som anbefaler den ekte versjonen, og ankeret står der.
+        # Svarene kl. 14:05–15:10 (`bcc2f20f`) og 14:35 (`31809510`): ankeret står rett over
+        # overskriften «Den ekte versjonen (anbefalt)», med ankeret til dobbeltklikket.
+        assert (
+            f'\n<a name="{anker}"></a>\n<a name="enklest-dobbeltklikk-uten-docker"></a>\n\n'
+            "### Den ekte versjonen (anbefalt)\n"
+        ) in readme
 
     def test_ingen_lenke_i_den_ekte_versjonen(self, klient):
         """Ville feilet hvis lenken sto også i den ekte versjonen (M1)."""

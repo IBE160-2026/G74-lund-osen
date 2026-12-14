@@ -3908,6 +3908,96 @@ Det vi lærte (forslag, som vi skriver om med egne ord i refleksjonsrapporten): 
 - Funn som ble endringer i appen: gul strek i stedet for «halvfet» i forklaringene, kolonneoverskriftene på samme høyde, og T, B og I tydeligere i kursgrafen (8.38 og 8.39).
 - Omvisningen bygges etter notatene (8.37c), og bildene tas når gruppen har godkjent den.
 
+## 08.12.2026 – Fire storyer flettet, og nye arbeidsregler mot 15.12
+
+*Ført av vinduet (Claude Code), ikke gruppens refleksjon.* Faktaene er hentet fra `docs/ai-prompts/2026-12-08.md` og git-loggen. Reglene og hvorfor de finnes: [regler-og-hvorfor.md](regler-og-hvorfor.md).
+
+- 8.35 ble flettet kl. 11:29 ([`570bfe7a`](https://github.com/IBE160-2026/G74-lund-osen/commit/570bfe7a), #201). Demoen starter med 18 aksjer, alle med kurser.
+- macOS-jobben i CI hadde feilet på hver kjøring av grenen for 8.35. Demoen startet, men steget sendte `curl` rett inn i `grep -q`, og forsiden var blitt større enn røret holder på Mac. Steget henter nå forsiden til en fil, med en test som feilet før rettingen.
+- 8.37a ble flettet kl. 12:11 ([`3a1da493`](https://github.com/IBE160-2026/G74-lund-osen/commit/3a1da493), #202). Tenkt kjøp og tenkt salg er tatt bort fra sidene. Tabellen står i basen, men ingen kode leser den.
+- README-prøven 07.12 er ført i `docs/kvalitetssikring.md` §9 ([`90a3ffe2`](https://github.com/IBE160-2026/G74-lund-osen/commit/90a3ffe2)). Prøven ble tatt på samme PC med en ny Windows-bruker, og det står som forbehold.
+- 8.37b ble flettet kl. 16:04 ([`38c69e69`](https://github.com/IBE160-2026/G74-lund-osen/commit/38c69e69), #203). Notatene er ett kort per aksje, med linjer under. Migreringen `0017` ble først prøvekjørt mot en midlertidig kopi av gruppens kopi av basen, med samme sha256 før og etter.
+- Omstarten av den ekte versjonen ble flyttet til onsdag 09.12, fordi kveldsjobben kjører koden main hadde ved midnatt, og eldre kode ikke åpner en base som er migrert av nyere.
+- 8.41 ble flettet kl. 20:48 ([`11bdff84`](https://github.com/IBE160-2026/G74-lund-osen/commit/11bdff84), #204). Lenken øverst på aksjesiden sier hvor man kom fra og går tilbake dit. Grensen for pytest-jobben i CI ble 25 minutter, fordi jobben ble avbrutt ved den gamle grensen på 15.
+- Kl. 21:43 avgjorde gruppen nye arbeidsregler for å bli ferdig før 15.12. Det ble færre storyer, lave funn bygges som foreslått uten å vente på gruppen, og byggeagenten kan arbeide om natta, men det flettes ikke om natta.
+
+## 09.12.2026 – Den nye omvisningen flettet, og omstarten
+
+*Ført av vinduet (Claude Code), ikke gruppens refleksjon.* Faktaene er hentet fra `docs/ai-prompts/2026-12-09.md` og git-loggen. Reglene og hvorfor de finnes: [regler-og-hvorfor.md](regler-og-hvorfor.md).
+
+- Byggeagenten bygde 8.37c om natta i to PR-er. Gjennomgangen med fire roller fant 67 funn i PR 1, to av dem høye, og 52 i PR 2, ingen høye.
+- Gruppen svarte på G1–G20 kl. 01:35. Gjennomgangen av rettingene ga fem middels funn og ett lavt (R1–R6), som ble lagt fram for gruppen og bygget etter svaret kl. 11:12.
+- 8.37c ble flettet: #205 (steg 1–21) kl. 17:00 ([`382d8b30`](https://github.com/IBE160-2026/G74-lund-osen/commit/382d8b30)) og #206 (steg 22–29) kl. 19:07 ([`737d151f`](https://github.com/IBE160-2026/G74-lund-osen/commit/737d151f)). Omvisningen har 29 steg i demoen og 28 i den ekte versjonen.
+- macOS-jobben i CI ble avbrutt fem ganger i kø uten steg før den ble grønn på sjette forsøk. Det er ført i spesifikasjonen for 9.33 ([`0a964cac`](https://github.com/IBE160-2026/G74-lund-osen/commit/0a964cac)).
+- Gruppen tok en kopi av basen før omstarten. Den ekte versjonen ble startet på nytt, og webserveren migrerte basen til versjon 17. Omvisningen virket der.
+- Dobbeltklikket stoppet i hovedmappa, fordi den er en klon, så gruppen startet webserveren direkte.
+- Spesifikasjonen for 8.38 kom i tre deler og to tillegg kl. 19:36–20:31, med gruppens egen gjennomgang av omvisningen kl. 19:50–20:30.
+- Kl. 23:33 var alle fem PR-ene for 8.38 bygget, med grønn CI på hver. Ingen var flettet.
+
+## 10.12.2026 – 8.38 i fem PR-er, README-storyen og PRD-sjekken
+
+*Ført av vinduet (Claude Code), ikke gruppens refleksjon.* Faktaene er hentet fra `docs/ai-prompts/2026-12-10.md` og git-loggen. Reglene og hvorfor de finnes: [regler-og-hvorfor.md](regler-og-hvorfor.md).
+
+- Gruppen svarte på S1–S16 i 8.38 kl. 00:05. Svarene var bygget kl. 02:37, med en test for hver S.
+- 9.34 ble flettet kl. 13:52 ([`06d191a4`](https://github.com/IBE160-2026/G74-lund-osen/commit/06d191a4), #207). README-en er rettet etter prøven 07.12.
+- PRD-sjekken, runde 1, ble flettet ([`18e9a7f2`](https://github.com/IBE160-2026/G74-lund-osen/commit/18e9a7f2), #213), med brukslogga og statusen for SM-2, SM-5 og SM-9.
+- Etter 9.34 og PRD-sjekken hadde fire av PR-ene for 8.38 konflikter med main, og CI startet ikke på tre av dem. Gruppen sa ja til forslaget om konfliktene kl. 15:32.
+- 8.38 ble flettet i fem PR-er kl. 16:54–19:01 (#208–#212, den siste [`d5fe8001`](https://github.com/IBE160-2026/G74-lund-osen/commit/d5fe8001)): merkene i hjelpen, omvisningen, KI-oppsettet, tekstene og utseendet med «?».
+- Gruppen valgte en ny liten story, 8.43, med tre nivåer for omsetning på «Følg en aksje». Rådet hadde anbefalt å føre den som videre arbeid.
+- Spesifikasjonene for 8.39 og 8.42 ble skrevet. 8.39 hadde ett høyt spørsmål: appen kan ikke skille utbytte fra splitt med dataene den har. Gruppen avgjorde at U for utbytte venter til etter innleveringen.
+- 8.42 ble bygget om kvelden og natta oppå 8.39, som utkast i #215. 75 av 88 nye tester feilet mot koden fra før.
+
+## 11.12.2026 – 8.39 flettet, regel 26 og funnene i den ekte versjonen
+
+*Ført av vinduet (Claude Code), ikke gruppens refleksjon.* Faktaene er hentet fra `docs/ai-prompts/2026-12-11.md` og git-loggen. Reglene og hvorfor de finnes: [regler-og-hvorfor.md](regler-og-hvorfor.md).
+
+- Spesifikasjonen for 8.43 ble skrevet, med 13 akseptkriterier og 16 spørsmål. Gruppen svarte på de fire middels kl. 12:15.
+- Rettingene i 8.39 ble bygget med testene først: 31 av 55 nye tester feilet før rettingen. Steg 15 i omvisningen ble delt i to etter gruppens svar kl. 14:25.
+- 8.39 ble flettet kl. 16:23 ([`12030488`](https://github.com/IBE160-2026/G74-lund-osen/commit/12030488), #214): kursgrafen, graftittelen og Børsometeret.
+- Hovedmappa ble hentet inn med `git merge --ff-only` kl. 17:15. Gruppen avgjorde samme ettermiddag at bare vinduet henter main inn i hovedmappa. Det ble regel 26, flettet kl. 21:41 ([`96199ec4`](https://github.com/IBE160-2026/G74-lund-osen/commit/96199ec4), #216).
+- Gruppen gikk gjennom den ekte versjonen kl. 17:45–18:06, og funnene ble story 8.44. Spesifikasjonen fikk 23 akseptkriterier, 21 nye tekster og 16 spørsmål, og tilleggene fra kvelden ble ført i den.
+- KI-rettingen fikk et vilkår: den skulle bygges søndag 13.12 bare hvis 8.42, 8.43 og 8.44 var flettet innen kl. 12.
+- Testarket for brukertest 3 ble lagt i `docs/brukertest.md` ([`5ea6527f`](https://github.com/IBE160-2026/G74-lund-osen/commit/5ea6527f)), og planen fram til 15.12 i `docs/innlevering.md` ([`a15df317`](https://github.com/IBE160-2026/G74-lund-osen/commit/a15df317)).
+
+## 12.12.2026 – 8.42 og 8.43 flettet, og prøven med felles mal
+
+*Ført av vinduet (Claude Code), ikke gruppens refleksjon.* Faktaene er hentet fra `docs/ai-prompts/2026-12-12.md` og git-loggen. Reglene og hvorfor de finnes: [regler-og-hvorfor.md](regler-og-hvorfor.md).
+
+- Om natta leste fire roller 8.42 og fant fem middels funn og 20 lave. Gruppen svarte på de middels kl. 00:45, og rettingene ble bygget med en test som feilet først.
+- 8.42 ble flettet kl. 11:30 ([`73181944`](https://github.com/IBE160-2026/G74-lund-osen/commit/73181944), #215): signalet dag for dag, U144 og ordlista.
+- 8.43 ble flettet kl. 16:26 ([`e04ff903`](https://github.com/IBE160-2026/G74-lund-osen/commit/e04ff903), #217): tre nivåer for omsetning på «Følg en aksje». Den første CI-kjøringen hadde 3 feil av 8498 tester, som byggeagenten rettet.
+- En prøve med felles mal for omvisningen og «?»-boksene ble laget på en egen gren, med 176 bilder før og etter. Siden ble smalere for å gi plass til boksen, og periodevalget brøt over to linjer.
+- Gruppen sa nei til felles mal kl. 16:30. Prøvegrenen ble slettet, og noen få endringer i utseendet ble lagt til 8.44.
+- Hovedmappa ble hentet inn to ganger, kl. 12:30 og kl. 17:46, uten ny migrasjon.
+- 8.44 fikk mange tillegg fra gruppen gjennom dagen, og en byggeagent begynte å bygge den oppå main.
+- En oversikt over 08.–12.12 ble lagt øverst i dagsfila. Tolv storyer og saker var flettet, og gjennomgangene hadde 437 funn: 384 rettet, 45 avvist og 8 utsatt.
+
+## 13.12.2026 – Brukertest 3, README-prøven og tillegget i briefen
+
+*Ført av vinduet (Claude Code), ikke gruppens refleksjon.* Faktaene er hentet fra `docs/ai-prompts/2026-12-13.md` og git-loggen. Reglene og hvorfor de finnes: [regler-og-hvorfor.md](regler-og-hvorfor.md).
+
+- CI på PR #218 (8.44) hadde to røde tester om morgenen. 8.44 var ikke flettet kl. 12, så KI-rettingen gikk til videre arbeid ([`2ebbc805`](https://github.com/IBE160-2026/G74-lund-osen/commit/2ebbc805)).
+- Byggeagenten for 8.44 og agenten for README-PR-en stoppet kl. 11:59, og vinduet arbeidet videre selv.
+- Arket for brukertest 3 følger kriteriet i briefen ordrett ([`cbebc86e`](https://github.com/IBE160-2026/G74-lund-osen/commit/cbebc86e)), og sjekklisten for README-prøven står i `docs/innlevering.md` ([`a02f8f82`](https://github.com/IBE160-2026/G74-lund-osen/commit/a02f8f82)).
+- 8.45 (stjernen) ble bygget på en egen gren. 18 av 19 nye tester feilet først, og etter rettingen besto stjernetestene alle 24 gangene de ble kjørt. Den ble ikke flettet.
+- Tillegget 13.12 i briefen og unntaket i regel 17 ble flettet kl. 18:51 ([`ed6a7e42`](https://github.com/IBE160-2026/G74-lund-osen/commit/ed6a7e42), #219). Versjon 8 står urørt, og ingen ny tag ble laget.
+- Gruppen tok brukertest 3 om kvelden, og pytest-låsen sto fra kl. 19:17 til kl. 22:03. Funnet ble story 8.48, omvisningen i to deler.
+- I README-prøven installerte en person utenfor gruppen den ekte versjonen fra README-en. Lista over aksjer å følge var tom, fordi børslista bare lå hos oss. Søket traff inne i navnene, og aksjer som alt ble fulgt, manglet i lista uten forklaring. Begge funnene ble story 8.46.
+- Funnene fra gruppens test av installasjonen er ført som funnet, ikke rettet før innleveringen ([`68f35223`](https://github.com/IBE160-2026/G74-lund-osen/commit/68f35223)). Byggeagenten for 8.47, som skulle rette dem, ble stoppet etter gruppens svar kl. 22:38.
+
+## 14.12.2026 – Fem flettinger, regel 16 og installasjonstesten av 8.47
+
+*Ført av vinduet (Claude Code), ikke gruppens refleksjon.* Faktaene er hentet fra `docs/ai-prompts/2026-12-14.md` og git-loggen. Reglene og hvorfor de finnes: [regler-og-hvorfor.md](regler-og-hvorfor.md).
+
+- Kl. 00:12 trakk gruppen tilbake beskjeden om å droppe 8.47, og 8.47 ble bygget videre.
+- 8.44 og 8.45 ble ikke flettet om natta. Gjennomgangen av 8.44 hadde ett høyt og åtte middels funn åpne. Det høye var at en side kunne svare med feil 500 ved en bestemt sortering.
+- 8.51 ble flettet kl. 11:03 ([`68854902`](https://github.com/IBE160-2026/G74-lund-osen/commit/68854902), #220): KI venter på modellen. 8.48 ble flettet kl. 12:33 ([`5bbccd5e`](https://github.com/IBE160-2026/G74-lund-osen/commit/5bbccd5e), #221): omvisningen i to deler.
+- Kl. 13:20 avgjorde gruppen at alt skulle flettes samme dag, i en fast rekkefølge.
+- Ny tekst i steg 1 og 2 i omvisningen ble flettet kl. 13:44 ([`546fdfbb`](https://github.com/IBE160-2026/G74-lund-osen/commit/546fdfbb), #222), og U140 kl. 14:09 ([`9a4b1e2b`](https://github.com/IBE160-2026/G74-lund-osen/commit/9a4b1e2b), #224). 8.46, børslista og søket, ble flettet kl. 14:41 ([`e051fc10`](https://github.com/IBE160-2026/G74-lund-osen/commit/e051fc10), #223).
+- Kl. 15:00 endret gruppen regel 16: navn og koder på børsnoterte selskaper kan vises, men tall fra EODHD vises aldri ([`8f5868fd`](https://github.com/IBE160-2026/G74-lund-osen/commit/8f5868fd)).
+- README-en for innleveringen ble skrevet om på en egen gren etter gruppens svar gjennom dagen, og var ikke flettet kl. 17:30. Hovedmappa ble hentet inn fire ganger, kl. 11:08, 12:50, 14:36 og 15:13.
+- Installasjonstesten av 8.47 på en ny Windows-bruker startet kl. 17:04. Gruppen ba om at ingen pytest kjøres på maskinen til testen er ferdig, fordi Gemma trenger minnet.
+
 # Joakims oppføringer
 
 ## 25.09.2026 – Samarbeidet så langt

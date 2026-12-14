@@ -2050,4 +2050,9 @@ class TestKartet:
         assert "tabellen under har det faktiske tallet" in avsnitt
         assert "Ruta er større når" not in avsnitt
         readme = (Path(__file__).resolve().parents[1] / "README.md").read_text(encoding="utf-8")
-        assert "og børsometeret som et kart, med knappene" in readme
+        # Story 9.35 (gruppens mal 14.12 kl. 02:00, `ec26817d`): punktet i «Ferdig» ordrett,
+        # uten «med knappene».
+        assert (
+            "\n- Min liste med stjernen foran hvert selskap, ferdige lister, egne aksjer og «Innstillinger», "
+            "og børsometeret som et kart\n"
+        ) in readme

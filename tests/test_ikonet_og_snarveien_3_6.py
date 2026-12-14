@@ -355,7 +355,15 @@ class TestDokumentene:
         """Ville feilet hvis README-en eller installasjonen ikke nevnte
         snarveien, ikonet eller at mobil kommer senere."""
         readme = (ROT / "README.md").read_text(encoding="utf-8")
-        assert "snarveien «OSE Signal» med ikonet på skrivebordet, eller «OSE Signal (demo)» for demoen" in readme
+        # Story 9.35 (gruppens svar 14.12 kl. 00:21): snarveien står i stegene og i
+        # «Bare se demoen?», og ikonet i «Ekstra, ferdig». Var «snarveien «OSE Signal»
+        # med ikonet på skrivebordet, eller «OSE Signal (demo)» for demoen».
+        # Svarene kl. 14:05–15:10 (`bcc2f20f`) og malen 02:00 (`ec26817d`): de to snarveiene
+        # står i tabellen i steg 6, og ikonet i punktet om installasjonen uten valg. Setningen
+        # om at begge kan ligge på samme maskin, sto i «Bare se demoen?», som er tatt ut.
+        assert "| Den ekte versjonen | snarveien «OSE Signal» | «Start den ekte versjonen» |" in readme
+        assert "| Demoen | snarveien «OSE Signal (demo)» | «Start demoen» |" in readme
+        assert "- Installasjonen uten valg: Gemma, snarveien og nettsiden av seg selv, og ikonet i fanen\n" in readme
         assert "Der står også snarveien på skrivebordet i Windows" in readme
         # Story 9.19 (gruppens svar 17.11 kl. 18:26): «mobil kanskje kommer senere»,
         # likt i README-en og installasjonen. Ville feilet med de gamle ordene igjen.
@@ -363,7 +371,13 @@ class TestDokumentene:
         # bildene fra smal skjerm, og er tatt ut av avsnittet «Første gang». Svaret 17.11 er
         # erstattet bare for README-en; installasjonen har setningen som før.
         assert "Mobil kommer kanskje senere" not in readme
-        assert readme.count("så mobil kanskje kommer senere.") == 1
+        # Story 9.35 (gruppens svar 14.12 kl. 01:21 og samlet1 kl. 01:23): linja om 390 px
+        # er tatt ut, og mobil står under «Senere, ikke i v1». Svaret 04.12 er erstattet
+        # for README-en; installasjonen har setningen som før.
+        assert "så mobil kanskje kommer senere." not in readme
+        # Malen 02:00 (`ec26817d`): «Senere, ikke i v1» er en overskrift, ikke en knapp.
+        senere = readme.split("\n### Senere, ikke i v1\n", 1)[1].split("\n## ", 1)[0]
+        assert "- **Mobil:** appen svarer bare på maskinen den kjører på." in senere
         assert "Mobil kommer i en senere versjon" not in readme
         inst = (ROT / "docs" / "installasjon.md").read_text(encoding="utf-8")
         assert "snarveien «OSE Signal» på skrivebordet, eller «OSE Signal (demo)» for demoen" in inst
