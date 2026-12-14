@@ -68,6 +68,10 @@ et sitat som ikke fantes».
     kildene (kurs, volum eller meldingsinnhold for en bestemt dag) skrives ikke
     i sporede filer. Tall vi har regnet ut selv, kan stå. Regel 10 dekker bare
     filer, og MOWI-tallene kom inn 23.09 etter at denne fila fantes.
+    *Endret 2026-12-14 (gruppens svar kl. 15:00):* navn og koder på
+    børsnoterte selskaper er offentlige og kan vises i bilder og i repoet.
+    Kurser, volum, endring, signal, omsetning i tall og andre tall fra EODHD
+    vises aldri, heller ikke uskarpe.
 17. **Product Brief er låst.** Briefen er arbeidskravet: den skal være på 1–2
     sider, med innleveringsfrist søndag 27.09.2026. `product-brief.md` er låst.
     Gjeldende tag er `arbeidskrav-product-brief-v7`; de eldre taggene står
