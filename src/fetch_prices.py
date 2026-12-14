@@ -1030,7 +1030,8 @@ def hent_boerslista_om_den_mangler(
     mappa, som symbolliste-OL-<dato i Oslo>.json, med modus x, saa en fil
     aldri skrives over (AD-6), og leses inn. Et svar uten en eneste «Common
     Stock» lagres ikke. Ingen feil her stopper hentingen eller endrer koden
-    den gir (AK4).
+    den gir (AK4). Gjennomgangen av 8.46, T1: mappa lages og fila aapnes foer
+    /api/user og kallet, saa en mappe som ikke kan skrives, gir 0 kall.
     """
     if not base_sti.exists():
         return
@@ -1068,6 +1069,74 @@ def hent_boerslista_om_den_mangler(
         except SystemExit:
             skriv("Lista over Oslo Børs hentes ikke uten nøkkel. Legg EODHD_API_KEY i .env. 0 kall brukt.")
             return
+    # Gjennomgangen av 8.46, T1 (ECH1, BL1, ECH5): mappa lages og fila aapnes
+    # med x foer /api/user og kallet. En mappe som ikke kan skrives (i Docker
+    # er rotfilsystemet skrivebeskyttet), gir da 0 kall, og to hentinger
+    # samtidig gir ett: den andre faar FileExistsError foer kallet. Blir
+    # ingenting lagret, slettes fila, og mappa hvis den ble laget her.
+    laget_mappa = not mappe.exists()
+    try:
+        mappe.mkdir(parents=True, exist_ok=True)
+        ut = open(ny, "xb")
+    except OSError as feil:
+        if isinstance(feil, FileExistsError) and ny.exists():
+            # En annen henting har aapnet fila etter sjekken over (ECH5).
+            skriv(
+                f"{ny.name} finnes alt i {mappe.name}/ og skrives ikke over (AD-6). Lista over Oslo Børs hentes ikke. 0 kall brukt."
+            )
+        else:
+            skriv(
+                f"Lista over Oslo Børs kan ikke lagres i {mappe.name}/ ({type(feil).__name__}), så den hentes "
+                "ikke. 0 kall brukt."
+            )
+            _rydd_etter_lista(None, mappe if laget_mappa else None)
+        return
+    lagret = False
+    try:
+        with ut:
+            innhold = _hent_lista_med_kvoten(api_nokkel, hent_liste, les_kvote, klokke, skriv)
+            if innhold is None:
+                return
+            ut.write(innhold)
+        lagret = True
+    except OSError as feil:
+        skriv(
+            f"Lista over Oslo Børs kunne ikke lagres i {mappe.name}/ ({type(feil).__name__}). "
+            "1 kall brukt, og ingenting er lagret."
+        )
+        return
+    finally:
+        if not lagret:
+            _rydd_etter_lista(ny, mappe if laget_mappa else None)
+    skriv(f"Lista over Oslo Børs er hentet med 1 kall og lagret i {mappe.name}/{ny.name}.")
+    _les_lista_inn(base_sti, ny, skriv)
+
+
+def _rydd_etter_lista(fil: Path | None, mappe: Path | None) -> None:
+    """Gjennomgangen av 8.46, T1: fila som ble aapnet foer kallet, og mappa
+    hvis hentingen laget den, slettes naar ingenting ble lagret, saa neste
+    henting proever igjen. En mappe med andre filer blir staaende. En feil
+    her stopper ikke hentingen."""
+    for sti, slett in ((fil, Path.unlink), (mappe, Path.rmdir)):
+        if sti is None:
+            continue
+        try:
+            slett(sti)
+        except OSError:
+            pass
+
+
+def _hent_lista_med_kvoten(
+    api_nokkel: str,
+    hent_liste: Callable[[str], bytes],
+    les_kvote: Callable[[str], object],
+    klokke: Callable[[], datetime],
+    skriv: Callable[[str], None],
+) -> bytes | None:
+    """Story 8.46: kvoten fra /api/user, og ett kall bare naar det er kall
+    igjen av dagens i GMT, aldri bonuskvoten (NFR-01). Gir bytene i et svar
+    med minst én «Common Stock», ellers None. Gjennomgangen av 8.46, T1:
+    skilt ut fra hent_boerslista_om_den_mangler, som aapner fila foer."""
     try:
         brukt, grense, _ = les_kvotetall(les_kvote(api_nokkel), klokke().astimezone(timezone.utc).date())
     except requests.HTTPError as feil:
@@ -1078,19 +1147,19 @@ def hent_boerslista_om_den_mangler(
                 f"Kvoten kunne ikke leses fra /api/user ({feil}). Lista over Oslo Børs hentes bare med "
                 "kall som er igjen av dagens, aldri bonuskvoten, så det blir ingen kall. 0 kall brukt."
             )
-        return
+        return None
     except (requests.RequestException, ValueError) as feil:
         skriv(
             f"Kvoten kunne ikke leses fra /api/user ({type(feil).__name__}). Lista over Oslo Børs hentes bare "
             "med kall som er igjen av dagens, aldri bonuskvoten, så det blir ingen kall. 0 kall brukt."
         )
-        return
+        return None
     igjen = max(grense - brukt, 0)
     if igjen < 1:
         skriv(
             "Kvoten: 0 kall igjen av dagens. Lista over Oslo Børs hentes aldri med bonuskvoten (NFR-01). 0 kall brukt."
         )
-        return
+        return None
     skriv(f"Kvoten: {igjen} kall igjen av dagens. Bonuskvoten brukes ikke. Henter lista over Oslo Børs med ett kall.")
     try:
         innhold = hent_liste(api_nokkel)
@@ -1099,7 +1168,7 @@ def hent_boerslista_om_den_mangler(
             f"Lista over Oslo Børs kunne ikke hentes ({_uten_noekkel(str(feil), api_nokkel)}). "
             "1 kall brukt, og ingenting er lagret. Neste henting prøver igjen."
         )
-        return
+        return None
     if isinstance(innhold, str):
         innhold = innhold.encode("utf-8")
     if not _aksjene_i(innhold):
@@ -1107,19 +1176,8 @@ def hent_boerslista_om_den_mangler(
             "Svaret fra EODHD har ingen aksjer med typen «Common Stock», så lista over Oslo Børs er ikke "
             "lagret. 1 kall brukt. Neste henting prøver igjen."
         )
-        return
-    try:
-        mappe.mkdir(parents=True, exist_ok=True)
-        with open(ny, "xb") as ut:
-            ut.write(innhold)
-    except OSError as feil:
-        skriv(
-            f"Lista over Oslo Børs kunne ikke lagres i {mappe.name}/ ({type(feil).__name__}). "
-            "1 kall brukt, og ingenting er lagret."
-        )
-        return
-    skriv(f"Lista over Oslo Børs er hentet med 1 kall og lagret i {mappe.name}/{ny.name}.")
-    _les_lista_inn(base_sti, ny, skriv)
+        return None
+    return innhold
 
 
 def ta_i_bruk_oenskene(base_sti: Path, dato: date) -> list[str]:
