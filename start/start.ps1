@@ -319,6 +319,11 @@ if ($Versjon -eq 'demo') {
     if (-not (Test-Path -LiteralPath '.env')) { Copy-Item -LiteralPath '.env.example' -Destination '.env' }
     $linjer = @(Get-Content -LiteralPath '.env' -Encoding UTF8)
     $harNoekkel = @($linjer | Where-Object { $_ -match '^EODHD_API_KEY=\S' }).Count -gt 0
+    # Story 8.47 (gruppens svar 14.12 kl. 02:05, spørsmål 12): før boksen
+    # avgjøres det om Gemma hentes, så takke-setningen bare nevner Gemma da.
+    # Ingenting hentes her; det gjør Ki-Installer etter nøkkelen.
+    . (Join-Path $PSScriptRoot 'ki-modell.ps1')
+    $ki = Ki-Forbered (Split-Path -Parent $PSScriptRoot)
     if (-not $harNoekkel) {
         # Story 8.47, tillegget 14.12 kl. 01:44 (rådet anbefalte det): boksen med de
         # tre stegene ordrett før nettleseren åpner EODHD, og spørsmålet rett under.
@@ -348,12 +353,12 @@ if ($Versjon -eq 'demo') {
         [IO.File]::WriteAllText((Join-Path (Get-Location) '.env'), (($nye -join "`r`n") + "`r`n"), (New-Object System.Text.UTF8Encoding($false)))
         Remove-Variable noekkel, nye
         # Tillegget kl. 01:44: takke-setningen rett etter at nøkkelen er lagret.
-        Write-Host "Takk! Nøkkelen er lagret. Nå installeres språkmodellen Gemma og resten av appen. Første gang tar det $FoersteGangTid. Du trenger ikke gjøre noe. OSE Signal åpnes av seg selv i nettleseren når den er klar."
+        # Svaret kl. 02:05: Gemma bare når Gemma faktisk installeres.
+        if (Ki-HenterGemma $ki) { Write-Host "Takk! Nøkkelen er lagret. Nå installeres språkmodellen Gemma og resten av appen. Første gang tar det $FoersteGangTid. Du trenger ikke gjøre noe. OSE Signal åpnes av seg selv i nettleseren når den er klar." } else { Write-Host "Takk! Nøkkelen er lagret. Nå installeres resten av appen. Første gang tar det $FoersteGangTid. Du trenger ikke gjøre noe. OSE Signal åpnes av seg selv i nettleseren når den er klar." }
     }
     # Story 8.47: første gang hentes Ollama og Gemma på Windows, uten
     # spørsmål, etter nøkkelen og før første henting. Bare den ekte versjonen.
-    . (Join-Path $PSScriptRoot 'ki-modell.ps1')
-    Tilby-KI (Split-Path -Parent $PSScriptRoot)
+    Ki-Installer $ki
     $kode = Kjoer-Steg 'Henter kursene, regner signalet og lager KI-tekst' 'uv run python src/fetch_prices.py'
     if ($kode -ne 0) { Write-Host "Kursene ble ikke hentet. Appen åpnes likevel, med det som er hentet før. Loggfila: $Logg" }
 }

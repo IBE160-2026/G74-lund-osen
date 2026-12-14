@@ -53,7 +53,7 @@ Vinduet viser bare korte linjer, som «Installerer appen … ferdig» og «Åpne
 
 ### Hvor finner jeg nøkkelen, og hvordan limer jeg den inn?
 
-`Start den ekte versjonen` viser en boks med tre steg første gang, og nettleseren åpner https://eodhd.com/cp/dashboard, som sender til innlogging hos EODHD. Har du ingen konto, lager du en gratis der. Har du en konto hos EODHD fra før, logger du inn. Når du har laget kontoen eller logget inn, står nøkkelen som «API token» under «Dashboard», med kopiknappen til høyre. Kom tilbake til vinduet, lim den inn med Ctrl+V eller et høyreklikk på Windows, og med Cmd+V på Mac, og trykk Enter. På Windows vises den som stjerner, og på Mac også.
+`Start den ekte versjonen` viser en boks med tre steg første gang, og nettleseren åpner https://eodhd.com/cp/dashboard, som sender til innlogging hos EODHD. Har du ingen konto, lager du en gratis der. Har du en konto hos EODHD fra før, logger du inn. Når du har laget kontoen eller logget inn, står nøkkelen som «API token» under «Dashboard», med kopiknappen til høyre. Kom tilbake til vinduet, lim den inn med Ctrl+V eller et høyreklikk på Windows, og med et høyreklikk eller Cmd+V på Mac, og trykk Enter. På Windows vises den som stjerner, og på Mac også.
 
 ### Nøkkelen var feil.
 

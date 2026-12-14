@@ -399,46 +399,72 @@ function Ki-HentGemma([string]$Rot, [int]$Grense) {
     return $true
 }
 
-function Tilby-KI([string]$Rot) {
-    if ($env:OS -ne 'Windows_NT') { return }
-    if ($env:OSE_START_SVAR_JA -eq '1' -and $env:OSE_START_KI -ne '1') { return }
+# Story 8.47 (gruppens svar 14.12 kl. 02:05, spørsmål 12): Ki-Forbered
+# avgjør først om Gemma hentes, uten å skrive noe (utenom «Starter Ollama i
+# bakgrunnen …» når en stoppet Ollama må startes for å se om den har
+# modellen) og uten å hente noe. Takke-setningen i start.ps1 nevner Gemma bare
+# når Ki-HenterGemma sier ja. Ki-Installer skriver beskjeden og henter.
+function Ki-Forbered([string]$Rot) {
+    $ingen = @{ Henter = $false; Senere = $null }
+    if ($env:OS -ne 'Windows_NT') { return $ingen }
+    if ($env:OSE_START_SVAR_JA -eq '1' -and $env:OSE_START_KI -ne '1') { return $ingen }
     try {
         # Spørsmål 2 i spesifikasjonen: et svar 3 fra før 8.47 gjelder.
-        if (Test-Path -LiteralPath (Join-Path $Rot 'data\ki-nei-ekte')) { return }
+        if (Test-Path -LiteralPath (Join-Path $Rot 'data\ki-nei-ekte')) { return $ingen }
         $env_ = Join-Path $Rot '.env'
         $linjer = @()
         if (Test-Path -LiteralPath $env_) { $linjer = @(Get-Content -LiteralPath $env_ -Encoding UTF8) }
         # Miljøet går foran .env, som i hentingen (ki_innstillinger, ECH3).
         # Med en egen nøkkel til en KI-tjeneste i .env hentes ikke Gemma.
         $tjeneste = if ($null -ne $env:OSE_KI_TJENESTE) { $env:OSE_KI_TJENESTE } else { Ki-Verdi $linjer 'OSE_KI_TJENESTE' }
-        if ($null -ne $tjeneste -and $tjeneste.Trim().ToLower() -ne 'lokal') { return }
+        if ($null -ne $tjeneste -and $tjeneste.Trim().ToLower() -ne 'lokal') { return $ingen }
         $script:KiUrl = Ki-OllamaUrl $linjer
         $grense = Ki-Grense
-        if (Ki-HarModellen) { Ki-MerkKlar $Rot; return }
+        if (Ki-HarModellen) { Ki-MerkKlar $Rot; return $ingen }
         $svarer = $null -ne (Ki-OllamaSvarer)
         $ollama = Ki-FinnOllama
         # Er Ollama der, men stoppet, startes den først. Har den modellen,
         # er det alt.
         if (-not $svarer -and $ollama) {
-            if (-not (Ki-StartOllama $ollama $grense)) { Ki-Senere "Ollama har ikke startet etter $(Ki-Grensetekst $grense)."; return }
+            if (-not (Ki-StartOllama $ollama $grense)) { return @{ Henter = $false; Senere = "Ollama har ikke startet etter $(Ki-Grensetekst $grense)." } }
             $svarer = $true
-            if (Ki-HarModellen) { Ki-MerkKlar $Rot; return }
+            if (Ki-HarModellen) { Ki-MerkKlar $Rot; return $ingen }
         }
         # Svaret kl. 00:28: mangler plassen, hentes ingenting.
         $plass = Ki-Plass (-not $svarer)
-        if ($plass) { Ki-Senere $plass; return }
+        if ($plass) { return @{ Henter = $false; Senere = $plass } }
+        return @{ Henter = $true; Senere = $null; Svarer = $svarer; Grense = $grense; Rot = $Rot }
+    } catch {
+        # Feiler noe her, starter appen som før (NFR-04).
+        return @{ Henter = $false; Senere = "KI-installasjonen stoppet: $(Ki-Grunnen $_)." }
+    }
+}
+
+function Ki-HenterGemma($Ki) {
+    # Om Gemma faktisk installeres nå.
+    return [bool]($Ki.Henter -and -not (Ki-UtenInstallasjon))
+}
+
+function Ki-Installer($Ki) {
+    if ($Ki.Senere) { Ki-Senere $Ki.Senere; return }
+    if (-not $Ki.Henter) { return }
+    try {
         Write-Host ''
         Write-Host 'KI-teksten på aksjesidene skrives av Gemma, en gratis språkmodell som kjører på denne maskinen. Ollama og Gemma installeres nå, i bakgrunnen, og ingenting sendes ut.'
-        if (-not $svarer) {
+        if (-not $Ki.Svarer) {
             if (Ki-UtenInstallasjon) { Ki-Senere 'Ollama er ikke installert (OSE_START_UTEN_INSTALLASJON=1).'; return }
-            $ollama = Ki-HentOllama $grense
+            $ollama = Ki-HentOllama $Ki.Grense
             if (-not $ollama) { return }
-            if (-not (Ki-StartOllama $ollama $grense)) { Ki-Senere "Ollama har ikke startet etter $(Ki-Grensetekst $grense)."; return }
+            if (-not (Ki-StartOllama $ollama $Ki.Grense)) { Ki-Senere "Ollama har ikke startet etter $(Ki-Grensetekst $Ki.Grense)."; return }
         }
         if (Ki-UtenInstallasjon) { Ki-Senere 'Gemma er ikke hentet (OSE_START_UTEN_INSTALLASJON=1).'; return }
-        [void](Ki-HentGemma $Rot $grense)
+        [void](Ki-HentGemma $Ki.Rot $Ki.Grense)
     } catch {
         # Feiler noe her, starter appen som før (NFR-04).
         Ki-Senere "KI-installasjonen stoppet: $(Ki-Grunnen $_)."
     }
+}
+
+function Tilby-KI([string]$Rot) {
+    Ki-Installer (Ki-Forbered $Rot)
 }

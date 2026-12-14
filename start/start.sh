@@ -242,7 +242,8 @@ else
         echo "Nettleseren åpner nå eodhd.com."
         echo "1. Lag en gratis konto, eller logg inn."
         echo "2. Kopier «API token» med kopiknappen på https://eodhd.com/cp/dashboard."
-        echo "3. KOM TILBAKE TIL DETTE VINDUET og lim inn nøkkelen: høyreklikk eller Ctrl+V, og trykk Enter."
+        # Gruppens svar 14.12 kl. 02:05 (spørsmål 11): Cmd+V limer inn i Terminal.
+        echo "3. KOM TILBAKE TIL DETTE VINDUET og lim inn nøkkelen: høyreklikk eller Cmd+V, og trykk Enter."
         echo "$strek"
         aapne "https://eodhd.com/cp/dashboard"
         printf '%s' "Lim inn nøkkelen her og trykk Enter: "
