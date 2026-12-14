@@ -281,6 +281,26 @@ class TestHentingen:
         assert "Lista over Oslo Børs er hentet med 1 kall" in ut
         assert NOEKKEL not in ut
 
+    def test_antallet_staar_i_linja_om_hentingen(self, hent, monkeypatch):
+        """Gjennomgangen av 8.46, T9 (BL7, ECH6): ville feilet hvis antallet
+        aksjer i svaret ikke sto i linja om hentingen, så et avkortet svar
+        ikke syntes i loggen når innlesingen feiler. Her feiler innlesingen."""
+        import sqlite3
+
+        import valg
+
+        def feiler(*_):
+            raise sqlite3.OperationalError("i testen")
+
+        monkeypatch.setattr(valg, "les_boerslista", feiler)
+        liste = FalskListe()
+        _, _, ut = hent(liste)
+        assert len(liste.kall) == 1 and _kodene(hent.base) == []
+        assert (
+            "Lista over Oslo Børs er hentet med 1 kall og lagret i boerslista/symbolliste-OL-2026-09-22.json, "
+            "med 2 aksjer." in ut
+        )
+
     def test_tabellen_har_rader_gir_ingen_kall(self, hent):
         """AK1: ville feilet hvis lista ble hentet igjen, eller hentingen sa
         noe om lista, når tabellen har rader."""
