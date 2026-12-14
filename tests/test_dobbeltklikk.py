@@ -153,7 +153,9 @@ def test_aldri_debug_eller_down_v(navn):
 def test_noekkelen_leses_uten_aa_vises():
     """Ville feilet hvis noekkelen ble lest med ekko paa skjermen."""
     assert any("Read-Host" in l and "-AsSecureString" in l for l in _kode(PS1))
-    assert any(re.match(r"read -r -s ", l) and "noekkel" in l for l in _kode(SH))
+    # Story 8.47 (tillegget 14.12 kl. 01:44): ett tegn om gangen, uten ekko,
+    # med en stjerne per tegn (test_installasjonen_uten_hjelp_8_47.py).
+    assert "while IFS= read -r -s -n1 tegn; do" in _kode(SH)
 
 
 @pytest.mark.parametrize("navn", list(SKRIPTENE))
@@ -182,7 +184,7 @@ def test_noekkelen_og_miljoeet_skrives_aldri_ut(navn):
         assert "set -x" not in linje and "Set-PSDebug" not in linje, linje
         # Variabelen leses aldri i skriptet, bare av fetch_prices.py fra .env.
         assert not re.search(r"\$(env:)?\{?EODHD_API_KEY", linje, re.I), linje
-    assert "https://eodhd.com/register" in tekst
+    assert "https://eodhd.com/cp/dashboard" in tekst
 
 
 @pytest.mark.parametrize("navn", list(SKRIPTENE))
@@ -195,24 +197,18 @@ def test_vinduet_sier_hvor_noekkelen_staar_og_hvordan_den_limes_inn(navn):
     linje, ikke de tre nummererte fra 9.34 (spoersmaal 1 i spesifikasjonen
     for 8.47, test_installasjonen_uten_hjelp_8_47.py)."""
     meldinger = "\n".join(l for l in _kode(SKRIPTENE[navn]) if re.search(r"\b(Write-Host|Read-Host|echo|read -r)\b", l))
-    assert "Lim inn API-nøkkelen fra EODHD her med" in meldinger
-    assert "Har du ingen ennå, lager du en gratis konto på siden som åpnes nå." in meldinger
-    # Gjennomgangen av 9.34, BL8: spørsmålet gjentar ikke linja. Ville
-    # feilet med «Lim inn nøkkelen og trykk Enter» rett under linja.
+    # Story 8.47 (tillegget 14.12 kl. 01:44): boksen med de tre stegene, på
+    # Windows og Mac (ordrett i test_installasjonen_uten_hjelp_8_47.py).
+    assert "2. Kopier «API token» med kopiknappen på https://eodhd.com/cp/dashboard." in meldinger
+    assert "høyreklikk eller Ctrl+V, og trykk Enter." in meldinger
+    # Gjennomgangen av 9.34, BL8: spørsmålet gjentar ikke boksen. Ville
+    # feilet med «Lim inn nøkkelen og trykk Enter» rett under.
     assert "Lim inn nøkkelen og trykk Enter" not in meldinger
-    assert re.search(r"""(Read-Host '|read -r -s -p ")Nøkkelen""", meldinger)
-    if navn == "start.ps1":
-        assert "her med høyreklikk eller Ctrl+V, og trykk Enter." in meldinger
-        assert "Den vises som stjerner." in meldinger
-        assert "vises ikke" not in meldinger and "Cmd+V" not in meldinger
-    else:
-        assert "her med Cmd+V, og trykk Enter." in meldinger
-        assert "Den vises ikke, men den kommer med." in meldinger
-        assert "Ctrl+V" not in meldinger and "stjerner" not in meldinger
+    assert "Lim inn nøkkelen her og trykk Enter" in meldinger
     for tekst in (_delen_i_readme(), _hjelp()):
         assert "«API token» under «Dashboard»" in tekst and "kopiknappen til høyre" in tekst
         assert "Ctrl+V eller et høyreklikk på Windows, og med Cmd+V på Mac" in tekst
-        assert "På Windows vises den som stjerner" in tekst
+        assert "På Windows vises den som stjerner, og på Mac også." in tekst
 
 
 def _svaret_i_hjelpen(overskrift: str) -> str:
@@ -316,8 +312,8 @@ def test_nettleseren_aapnes_etter_at_siden_svarer(navn):
         "start.ps1": "if (-not $harNoekkel) {",
         "start.sh": "if ! grep -q '^EODHD_API_KEY=[^[:space:]]' .env; then",
     }[navn]
-    lagret = kode.index("Nøkkelen er lagret i .env.")
-    assert kode.index(mangler) < kode.index("https://eodhd.com/register") < lagret
+    lagret = kode.index("Takk! Nøkkelen er lagret.")
+    assert kode.index(mangler) < kode.index("https://eodhd.com/cp/dashboard") < lagret
 
 
 VERNET = {

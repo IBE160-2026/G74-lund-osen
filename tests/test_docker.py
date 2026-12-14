@@ -5261,7 +5261,8 @@ AVTRYKK_I_KOM_I_GANG = {
     # Story 8.47 (regel 19): uv, KI-teksten, snarveien og nøkkelen uten spørsmål, og adressen og lenken. Var 8e8b0b1d....
     # Story 8.47, svaret 14.12 kl. 01:08: nøkkelen og lenken i det gamle konsollvinduet. Var 15887591....
     # Story 8.47, svaret 14.12 kl. 01:22: gruppens linje i det gamle konsollvinduet. Var 584c02c2....
-    "Slik virker dobbeltklikket": "8fc02062697188e2352e9a76be87521a2352698af7560b48b735d9676eda44b4",
+    # Story 8.47, tillegget 14.12 kl. 01:44: boksen, dashbordet og stjernene på Mac. Var 8fc02062....
+    "Slik virker dobbeltklikket": "65386783c07c211d8b4c078d1bb3490ffdcf0430b7f02d38e3c566977db7bc1a",
     "Står du fast?": "830bc5284b7e7c7445ab840daad4b7e8a2a22a5fb8678b9f8dd1979f0f4e7082",
 }
 
@@ -6006,9 +6007,9 @@ class TestHovedveien:
             "**Advarselen fra Windows.**",
             "**Godkjenningen på Mac.**",
             "**Den ekte versjonen** starter bare i en kopi fra «Download ZIP»",
-            # Story 9.34 (gruppens svar 09.12 kl. 21:08, steg 2) og 8.47 (svarene
-            # 14.12 kl. 00:12 og 01:08): som vinduet, uten de tre stegene.
-            "Den ekte versjonen spør etter nøkkelen fra EODHD første gang, og registreringssiden",
+            # Story 9.34 (gruppens svar 09.12 kl. 21:08, steg 2) og 8.47 (tillegget
+            # 14.12 kl. 01:44): som vinduet, med boksen og dashbordet.
+            "Den ekte versjonen spør etter nøkkelen fra EODHD første gang. Vinduet viser en boks med tre steg",
             # Story 3.5i: stien fra docs/installasjon.md.
             "Skriptene står i [`start/`](../start/)",
             "Den bruker port 8000, som Docker.",

@@ -23,6 +23,7 @@ import json
 import logging
 import os
 import re
+import subprocess
 import threading
 import time
 import zipfile
@@ -33,7 +34,7 @@ import pytest
 
 import app as app_modul
 from dokumentene import installasjonen
-from test_dobbeltklikk import _kode
+from test_dobbeltklikk import _bash, _kode
 from test_snarveien_foer_nettleseren_3_7 import POWERSHELL, _ps, _rot
 from test_vis_meg_rundt_8_26 import ekte, klient, mal  # noqa: F401 (fixtures)
 
@@ -72,17 +73,32 @@ INNLEDNINGEN = (
 HENTER_OLLAMA = (
     "Henter Ollama, programmet Gemma kjører i. Det legges i brukermappa di og trenger ikke administratorrettigheter."
 )
-NOEKKELEN_WINDOWS = (
-    "Lim inn API-nøkkelen fra EODHD her med høyreklikk eller Ctrl+V, og trykk Enter. Den vises som stjerner. "
-    "Har du ingen ennå, lager du en gratis konto på siden som åpnes nå."
+# Tillegget 14.12 kl. 01:44 (rådet anbefalte det), ordrett: boksen før
+# nettleseren åpner EODHD, spørsmålet rett under, og takke-setningen. Den
+# erstatter linjene om nøkkelen fra svarene kl. 00:12 og 01:08.
+BOKSEN = (
+    "Nettleseren åpner nå eodhd.com. 1. Lag en gratis konto, eller logg inn. 2. Kopier «API token» med "
+    "kopiknappen på https://eodhd.com/cp/dashboard. 3. KOM TILBAKE TIL DETTE VINDUET og lim inn nøkkelen: "
+    "høyreklikk eller Ctrl+V, og trykk Enter."
 )
-NOEKKELEN_MAC = (
-    "Lim inn API-nøkkelen fra EODHD her med Cmd+V, og trykk Enter. Den vises ikke, men den kommer med. "
-    "Har du ingen ennå, lager du en gratis konto på siden som åpnes nå."
-)
-# Gruppens svar 14.12 kl. 01:08, ordrett. «API token» er sjekket mot EODHDs
-# side «Quick Start» (spesifikasjonen, «Til gruppen»).
-NOEKKELEN_FINNER = "Du finner nøkkelen under «API token» når du er logget inn på eodhd.com."
+DASHBORDET = "https://eodhd.com/cp/dashboard"
+TAKK_SLUTT = "Du trenger ikke gjøre noe. OSE Signal åpnes av seg selv i nettleseren når den er klar."
+# Tiden første gang er ikke målt: plassholderen står i én konstant per skript
+# til gruppens prøve mandag. På Mac uten Gemma (svaret kl. 00:28).
+TAKK = {
+    PS1: "Takk! Nøkkelen er lagret. Nå installeres språkmodellen Gemma og resten av appen. "
+    f"Første gang tar det $FoersteGangTid. {TAKK_SLUTT}",
+    SH: f"Takk! Nøkkelen er lagret. Nå installeres resten av appen. Første gang tar det $FOERSTE_GANG_TID. {TAKK_SLUTT}",
+}
+TIDEN = {PS1: "$FoersteGangTid = '[målt tid]'", SH: "FOERSTE_GANG_TID='[målt tid]'"}
+SPOERSMAALET = {
+    PS1: ["$sikker = Read-Host 'Lim inn nøkkelen her og trykk Enter' -AsSecureString"],
+    SH: ["printf '%s' \"Lim inn nøkkelen her og trykk Enter: \"", "les_noekkel"],
+}
+AAPNE = {
+    PS1: "if ($env:OSE_START_UTEN_NETTLESER -ne '1') { Start-Process 'https://eodhd.com/cp/dashboard' }",
+    SH: 'aapne "https://eodhd.com/cp/dashboard"',
+}
 
 
 def _venter_paa_tast(linjer: list[str]) -> list[str]:
@@ -102,14 +118,15 @@ class TestIngenSpoersmaal:
         spørsmål ventet på et tastetrykk."""
         assert _venter_paa_tast(_kode(PS1)) == [
             "if (-not $SvarJa) { [void](Read-Host 'Trykk Enter for å lukke vinduet') }",
-            "$sikker = Read-Host 'Nøkkelen' -AsSecureString",
+            "$sikker = Read-Host 'Lim inn nøkkelen her og trykk Enter' -AsSecureString",
         ]
 
     def test_start_sh_venter_bare_paa_noekkelen_og_etter_en_feil(self):
         """Ville feilet hvis start.sh fortsatt spurte om uv."""
         assert _venter_paa_tast(_kode(SH)) == [
             'read -r -p "Trykk Enter for å lukke vinduet. " _',
-            'read -r -s -p "Nøkkelen: " noekkel',
+            # Tillegget kl. 01:44: ett tegn om gangen, med stjerner.
+            "while IFS= read -r -s -n1 tegn; do",
         ]
 
     @pytest.mark.parametrize("sti", [KI, SNARVEI])
@@ -168,32 +185,96 @@ def test_uv_installeres_uten_spoersmaal(sti):
 
 
 class TestNoekkelen:
-    """AK10: én linje om nøkkelen, med høyreklikk eller Ctrl+V (Cmd+V på Mac),
-    og linja om «API token» fra svaret 14.12 kl. 01:08."""
+    """AK10 etter tillegget 14.12 kl. 01:44: boksen med de tre stegene ordrett
+    før nettleseren åpner EODHD, «Lim inn nøkkelen her og trykk Enter:» rett
+    under, nøkkelen som stjerner, og takke-setningen rett etter."""
 
-    @pytest.mark.parametrize(("sti", "linja"), [(PS1, NOEKKELEN_WINDOWS), (SH, NOEKKELEN_MAC)])
-    def test_en_linje_foer_noekkelen(self, sti, linja):
-        """Ville feilet med de tre nummererte linjene fra 9.34, eller uten
-        linja rett før spørsmålet og registreringssiden."""
-        meldinger = _meldingene(sti)
-        tekst = "\n".join(_kode(sti))
-        assert sum(linja in m for m in meldinger) == 1
-        for borte in ("1. Lag en gratis konto", "2. Kopier «API token»", "3. Lim den inn her", "Første gang trenger"):
-            assert borte not in tekst, borte
-        spoersmaal = "Read-Host 'Nøkkelen' -AsSecureString" if sti == PS1 else 'read -r -s -p "Nøkkelen: " noekkel'
-        assert tekst.index(linja) < tekst.index("https://eodhd.com/register") < tekst.index(spoersmaal)
+    @staticmethod
+    def _boksen(sti) -> tuple[list[str], list[str], int]:
+        kode = _kode(sti)
+        strek = [i for i, l in enumerate(kode) if l in ("Write-Host $strek -ForegroundColor Yellow", 'echo "$strek"')]
+        assert len(strek) == 2, strek
+        a, b = strek
+        tekster = [
+            re.fullmatch(r"""(?:Write-Host '(.*)' -ForegroundColor Yellow|echo "(.*)")""", l) for l in kode[a + 1 : b]
+        ]
+        assert all(tekster), kode[a + 1 : b]
+        return [m.group(1) or m.group(2) for m in tekster], kode, b
 
     @pytest.mark.parametrize("sti", [PS1, SH])
-    def test_linja_om_api_token(self, sti):
-        """Svaret 14.12 kl. 01:08. Ville feilet hvis vinduet ikke sa hvor
-        nøkkelen står, med gruppens ord, rett etter linja om nøkkelen og før
-        spørsmålet."""
-        meldinger = _meldingene(sti)
+    def test_boksen_staar_ordrett_mellom_to_streker(self, sti):
+        """Ville feilet hvis ett ord i boksen var endret, et steg manglet, eller
+        boksen ikke sto mellom to streker, på Windows eller Mac."""
+        tekster, kode, _ = self._boksen(sti)
+        assert " ".join(tekster) == BOKSEN
+        assert len(tekster) == 4 and tekster[1].startswith("1. ") and tekster[3].startswith("3. ")
+        strek = {PS1: "$strek = '=' * 72", SH: 'strek="' + "=" * 72 + '"'}[sti]
+        assert kode.count(strek) == 1
+
+    @pytest.mark.parametrize("sti", [PS1, SH])
+    def test_dashbordet_aapnes_etter_boksen_og_spoersmaalet_staar_rett_under(self, sti):
+        """Ville feilet hvis nettleseren åpnet EODHD før boksen, åpnet
+        registreringssiden i stedet for dashbordet (EODHD sender derfra til
+        innlogging, sjekket 14.12), eller spørsmålet ikke sto rett under."""
+        _, kode, b = self._boksen(sti)
+        assert kode[b + 1 : b + 2 + len(SPOERSMAALET[sti])] == [AAPNE[sti], *SPOERSMAALET[sti]]
+        assert "eodhd.com/register" not in "\n".join(kode)
+
+    @pytest.mark.parametrize("sti", [PS1, SH])
+    def test_de_gamle_linjene_er_borte(self, sti):
+        """Ville feilet hvis linjene om nøkkelen fra svarene kl. 00:12 og 01:08,
+        eller «Nøkkelen er lagret i .env.», sto igjen ved siden av boksen."""
         tekst = "\n".join(_kode(sti))
-        assert sum(NOEKKELEN_FINNER in m for m in meldinger) == 1
-        linja = NOEKKELEN_WINDOWS if sti == PS1 else NOEKKELEN_MAC
-        spoersmaal = "Read-Host 'Nøkkelen' -AsSecureString" if sti == PS1 else 'read -r -s -p "Nøkkelen: " noekkel'
-        assert tekst.index(linja) < tekst.index(NOEKKELEN_FINNER) < tekst.index(spoersmaal)
+        for borte in (
+            "Lim inn API-nøkkelen fra EODHD her",
+            "Du finner nøkkelen under «API token»",
+            "Har du ingen ennå",
+            "Nøkkelen er lagret i .env.",
+            "Read-Host 'Nøkkelen'",
+            '"Nøkkelen: "',
+        ):
+            assert borte not in tekst, borte
+
+    def test_windows_viser_stjerner(self):
+        """Ville feilet hvis nøkkelen ble lest med ekko på Windows."""
+        assert SPOERSMAALET[PS1][0].endswith("-AsSecureString")
+
+    def test_mac_leser_noekkelen_med_stjerner(self):
+        """Ville feilet hvis start.sh leste nøkkelen med ekko, eller uten en
+        stjerne for hvert tegn."""
+        kode = _kode(SH)
+        funksjonen = kode[kode.index("les_noekkel() {") : kode.index("}", kode.index("les_noekkel() {")) + 1]
+        assert "while IFS= read -r -s -n1 tegn; do" in funksjonen and "printf '*'" in funksjonen
+
+    @pytest.mark.skipif(_bash() is None, reason="krever bash")
+    def test_stjernene_tilbaketasten_og_kontrolltegnene_i_bash(self):
+        """Ville feilet hvis vinduet på Mac viste nøkkelen, ikke ga én stjerne
+        per tegn, ikke slettet med tilbaketasten, eller tok med kontrolltegnet
+        fra Ctrl+V. Nøkkelen er falsk, og skrives ikke ut: bash sier bare om den
+        ble riktig."""
+        tekst = SH.read_text(encoding="utf-8")
+        start = tekst.index("les_noekkel() {")
+        funksjonen = tekst[start : tekst.index("\n}\n", start) + 3]
+        skript = funksjonen + 'les_noekkel\n[ "$noekkel" = abde ] && echo RIKTIG\n'
+        ut = subprocess.run(
+            [_bash(), "-c", skript], input=b"abc\x7fd\x16e\n", capture_output=True, timeout=30, check=False
+        )
+        assert ut.stdout == b"***\b \b**\nRIKTIG\n", ut.stdout + ut.stderr
+
+    @pytest.mark.parametrize("sti", [PS1, SH])
+    def test_takk_setningen_rett_etter_at_noekkelen_er_lagret(self, sti):
+        """Ville feilet hvis takke-setningen manglet, ikke sto rett etter at
+        nøkkelen er lagret og før hentingen, nevnte Gemma på Mac, eller tiden
+        ikke kom fra én konstant med plassholderen til tallet er målt."""
+        kode = _kode(sti)
+        linja = {PS1: f'Write-Host "{TAKK[PS1]}"', SH: f'echo "{TAKK[SH]}"'}[sti]
+        assert kode.count(linja) == 1 and kode.count(TIDEN[sti]) == 1
+        lagret = {PS1: "Remove-Variable noekkel, nye", SH: "unset noekkel"}[sti]
+        assert kode[kode.index(lagret) + 1] == linja
+        assert kode.index(linja) < kode.index("uv run python src/fetch_prices.py")
+        assert ("Gemma" in TAKK[sti]) is (sti == PS1)
+        variabel = {PS1: "$FoersteGangTid", SH: "$FOERSTE_GANG_TID"}[sti]
+        assert sum(variabel in l for l in kode if l != TIDEN[sti]) == 1
 
 
 class TestKIKoden:
@@ -250,7 +331,7 @@ class TestKIKoden:
         assert tekst.count(kall) == 1 and tekst.count("ki-modell.ps1") == 1
         demo_gren = tekst.index("Write-Host 'Lager demobasen.'")
         ekte_gren = tekst.index("Remove-Item Env:OSE_DEMO")
-        assert demo_gren < ekte_gren < tekst.index("Write-Host 'Nøkkelen er lagret i .env.'") < tekst.index(kall)
+        assert demo_gren < ekte_gren < tekst.index(f'Write-Host "{TAKK[PS1]}"') < tekst.index(kall)
         assert tekst.index(kall) < tekst.index("uv run python src/fetch_prices.py")
         for fil in START.iterdir():
             if fil.name not in ("start.ps1", "ki-modell.ps1"):
