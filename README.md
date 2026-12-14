@@ -143,7 +143,7 @@ Første gang kommer den samme sikkerhetsadvarselen som for den ekte versjonen: W
 | Investorsiden | Selskapets egen side, i en ny fane, når appen har adressen | En oppdiktet side i appen, i samme fane |
 | «Åpne eodhd.com» | Registreringen hos EODHD, i en ny fane | En side i appen med en tegning laget av KI |
 
-[[BILDER AV DEN EKTE VERSJONEN: «Bilder fra den ekte versjonen uten markedsdata: [Den ekte versjonen](docs/appen/bilder.md#den-ekte-versjonen).» når delen finnes på bildesiden; den finnes ikke 14.12]]
+Bilder fra den ekte versjonen uten markedsdata: [Den ekte versjonen](docs/appen/bilder.md#den-ekte-versjonen).
 
 **Flere bilder:** [bildene av appen](docs/appen/bilder.md), også på smal skjerm[[bildehistorikken: «, og [hvordan appen har endret seg](docs/appen/historikk.md), med omvisningen før og nå» når grenen er flettet]].
 

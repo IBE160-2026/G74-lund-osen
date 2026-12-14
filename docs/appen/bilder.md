@@ -2,7 +2,7 @@
 title: "Bilder av appen (demoen)"
 status: aktiv
 created: 2026-12-04
-updated: 2026-12-14T01:45
+updated: 2026-12-14T15:04
 ---
 
 # Bilder av appen (demoen)
@@ -56,6 +56,12 @@ Bildene sto i README-en til 04.12.2026, i en knapp med samme navn. De er flyttet
 
 ![Første steg i «Vis meg rundt» på oversikten i demoen, «Dagen og perioden», med datoen merket og boksen med «Neste» og «Lukk», med oppdiktede selskaper og kurser («Eksempeltall»), ikke data fra Oslo Børs](vis-meg-rundt-demo.png)
 *«Vis meg rundt» på oversikten i demoen, steg 1 av 7, «Dagen og perioden», med datoen merket og boksen nede til høyre, med oppdiktede tall («Eksempeltall»).*
+
+## Den ekte versjonen
+
+*Lagt til 2026-12-14 (gruppens svar kl. 15:00):* Bildene fra den ekte versjonen viser ingen kurser eller andre tall, fordi vilkårene hos EODHD ikke lar oss dele dataene.
+
+[[BILDER AV DEN EKTE VERSJONEN: «Følg en aksje», Innstillinger, Min liste, «Din egen liste», notatpanelet, hjelpen og installasjonsvinduet, uten tall fra EODHD, når gruppen har tatt dem eller sagt at den ekte versjonen kan startes for det. Vinduet sjekker hvert bilde før det legges inn.]]
 
 ## Smal skjerm, 390 px
 
