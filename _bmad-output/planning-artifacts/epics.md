@@ -5662,6 +5662,26 @@ Som **bruker som velger en aksje å følge** vil jeg se aksjene på «Følg en a
 
 ---
 
+### Story 8.50: Legg alle i Min liste
+
+*Lagt til 2026-12-14, etter gruppens svar 14.12 kl. 01:53, steg 1 (rådet anbefalte det).* Spesifikasjonen står i `_bmad-output/implementation-artifacts/spec-8-50-legg-alle-i-min-liste.md`, skrevet og bygget på grenen `story-8-50-legg-alle-i-min-liste`, fra main (`9fda0501`). En egen story, ikke 8.48, fordi det gir minst risiko.
+
+Som **bruker med en tom Min liste** vil jeg kunne legge alle aksjene appen følger, i Min liste med ett trykk, så jeg slipper å trykke på hver stjerne når jeg vil følge med på alle.
+
+**Oppfyller:** steg 1 i svaret 14.12 kl. 01:53 · **Berører:** FR-111 · **Begrenses av:** AD-3, AD-8, AD-10, regel 21 og 22, ingen migrering og ingen API-kall
+
+**Kontroll — hva testen ser etter:**
+- Med Min liste tom står «Ingen aksjer i Min liste ennå. Trykk på stjernen ☆ foran et selskap for å legge det til, eller:» og knappen «Legg alle N i Min liste» i Min liste og på oversikten med «Min liste», i demoen og den ekte versjonen
+- N er antallet aksjer appen følger (`Valglager.i_lista()`), vist med `tall(…, 'heltall')`
+- Et trykk uten skript (POST) setter stjerne på alle N i `min_liste`, og ingenting annet i basen endres
+- Med minst én aksje i Min liste står verken teksten eller knappen, og et nytt trykk, som et dobbeltklikk, skriver ingenting
+- Origin fra en annen side gir 403, som stjernen
+- **Ville feilet hvis:** N var skrevet inn i malen, knappen sto med en aksje i Min liste, eller et dobbeltklikk satte stjernen tilbake på en aksje som var tatt ut
+
+**Avhenger av:** ingen. Flettes mandag med de andre. **Én økt:** ja, én PR.
+
+---
+
 ## Epic 9: Dokumentasjon av prosessen
 
 ### Story 9.0: Fem tester sjekker det de lover

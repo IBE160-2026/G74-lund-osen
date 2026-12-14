@@ -31,7 +31,7 @@
 # Rettet 2026-11-09 (gruppens svar 08.11 kl. 22:14): avgjoerelser som staar som en persons, som
 # «Marians beslutning», var gruppens, og svaret ble gitt i oekta for gruppen.
 generated: 09-24-2026 19:26
-last_updated: 12-12-2026 16:27
+last_updated: 14-12-2026 02:03
 project: G74-lund-osen
 project_key: NOKEY
 tracking_system: file-system
@@ -310,6 +310,11 @@ development_status:
   # 2026-12-12: bygget oppaa main etter 8.42 (73181944), og PR-en er aapnet som utkast. Tekstene venter paa gruppen.
   # 2026-12-12: flettet i e04ff903 (#217) etter gruppens svar kl. 16:30, laast til bd11f5c4, med CI groenn.
   8-43-tre-nivaaer: done
+  # Story 8.50 (2026-12-14, gruppens svar kl. 01:53, steg 1, raadet anbefalte det): «Legg alle N i Min liste» naar Min liste er tom.
+  # 2026-12-14: spesifikasjonen er skrevet (spec-8-50-legg-alle-i-min-liste.md), og den bygges paa grenen
+  # story-8-50-legg-alle-i-min-liste fra main (9fda0501). Spoersmaal 1-5 er lave og bygges med forslaget
+  # (staaende regel 08.12 kl. 21:43). Flettes mandag med de andre.
+  8-50-legg-alle-i-min-liste: in-progress
   epic-8-retrospective: optional
 
   epic-9: in-progress
