@@ -827,14 +827,15 @@ class TestDinEgenListeSomTavla:
         assert '<span class="hake" aria-hidden="true">✓</span> Demoen trenger ingen nøkkel.</span>' in kortene[1]
 
     def test_den_ekte_versjonen_lenker_til_registreringen(self, ekte):
-        """Ville feilet hvis startskriptene ikke hadde registreringen hos EODHD,
-        eller den ekte versjonen hadde siden fra demoen. Gruppens svar 14.12
-        kl. 15:10: den ekte versjonen har ikke stegkort 1, så lenken på siden er
-        borte; den som bruker den ekte versjonen, har alt en nøkkel."""
+        """Ville feilet hvis startskriptene åpnet noe annet enn dashbordet hos
+        EODHD (8.47), eller den ekte versjonen hadde siden fra demoen. Gruppens
+        svar 14.12 kl. 15:10: den ekte versjonen har ikke stegkort 1, så lenken
+        på siden er borte; den som bruker den ekte versjonen, har alt en nøkkel."""
         ekte.post("/min-liste/merk", data={"symbol": "EQNR", "til": "merk", "tilbake": "/"})
         assert _stegene(_side(ekte, "/min-liste")) == []
         for skript in ("start/start.ps1", "start/start.sh"):
-            assert app_modul.EODHD_REGISTRERING in (ROT / skript).read_text(encoding="utf-8"), skript
+            tekst = (ROT / skript).read_text(encoding="utf-8")
+            assert "https://eodhd.com/cp/dashboard" in tekst and app_modul.EODHD_REGISTRERING not in tekst, skript
         assert ekte.get("/eodhd-demo").status_code == 404
 
     def test_kallene_og_noekkelen_bak_spoersmaalstegnet(self, klient):
@@ -1771,7 +1772,8 @@ class TestTabellenOmForskjellene:
         ), ekte
         assert "OSE_KI_TJENESTE=lokal" in (ROT / ".env.example").read_text(encoding="utf-8")
         tilbudet = (ROT / "start" / "ki-modell.ps1").read_text(encoding="utf-8")
-        assert "function Ki-HentGemma" in tilbudet and "function Ki-EgenNoekkel" in tilbudet
+        # Story 8.47: vinduet henter Gemma uten å spørre, og egen nøkkel settes i .env.
+        assert "function Ki-HentGemma" in tilbudet and "function Ki-EgenNoekkel" not in tilbudet
         assert "Slik slår du den på" in (ROT / "src" / "templates" / "aksje.html").read_text(encoding="utf-8")
         assert "laget én gang med Gemma" in (ROT / "src" / "demo.py").read_text(encoding="utf-8")
         installasjonen = (ROT / "docs" / "installasjon.md").read_text(encoding="utf-8")

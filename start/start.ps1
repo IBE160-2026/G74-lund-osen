@@ -8,8 +8,14 @@
 # (U76) og bruker Flasks egen server. Nøkkelen vises
 # aldri og skrives bare til .env.
 #
-# OSE_START_SVAR_JA=1 svarer ja på spørsmålet om uv og venter ikke på Enter
-# (CI). OSE_START_UTEN_NETTLESER=1 åpner ingen nettleser (CI).
+# Story 8.47 (gruppens svar 13.12 kl. 21:55 og 14.12 kl. 00:12): vinduet
+# spør ikke om noe, utenom nøkkelen fra EODHD første gang, og venter bare på
+# Enter etter en feil. Nettleseren åpnes på http://ose-signal.localhost:8000,
+# og ingen linje viser 127.0.0.1, som webserveren lytter på.
+#
+# OSE_START_SVAR_JA=1 venter ikke på Enter (CI). OSE_START_UTEN_NETTLESER=1
+# åpner ingen nettleser (CI). OSE_START_UTEN_INSTALLASJON=1 installerer
+# verken uv, Ollama eller Gemma (testene).
 
 param(
     [ValidateSet('demo', 'ekte')]
@@ -22,7 +28,15 @@ try { [Console]::OutputEncoding = [System.Text.Encoding]::UTF8 } catch { }
 # utskriften går til en fil, som i CI.
 $env:PYTHONIOENCODING = 'utf-8'
 
-$Adresse = 'http://127.0.0.1:8000'
+# Story 8.47: adressen brukeren ser. Nettlesere sender *.localhost til
+# maskinen selv. Skriptet spør appen på 127.0.0.1, som webserveren lytter på.
+$Adresse = 'http://ose-signal.localhost:8000'
+$Lokal = 'http://127.0.0.1:8000'
+# Story 8.47 (tillegget 14.12 kl. 01:44): tiden første gang, fra nøkkelen er
+# limt inn til appen er åpen i nettleseren. Gruppens svar 14.12 kl. 18:35:
+# ca. 8 minutter (7 målt i installasjonstesten på Windows med Gemma, pluss ca.
+# 1 minutt for hentingen av kursene). Ikke målt på Mac.
+$FoersteGangTid = 'ca. 8 minutter'
 $SvarJa = $env:OSE_START_SVAR_JA -eq '1'
 $server = $null
 # 3.5e: den andre versjonen fra mappa kjører fortsatt mens uv sync går.
@@ -174,11 +188,11 @@ function Frigjoer-Porten([bool]$Stopp) {
         } else {
             $hvem = 'et program skriptet ikke fant navnet på'
         }
-        Stopp "et annet program svarer allerede på $Adresse, og det er ikke OSE Signal fra denne mappa. Programmet er $hvem. Skriptet stopper aldri andre programmer. Er det demoen eller appen i Docker, stopper du den med docker compose --profile demo down i et terminalvindu i mappa med koden. Ellers lukker du programmet. Dobbeltklikk så på nytt."
+        Stopp "et annet program svarer allerede på porten, og det er ikke OSE Signal fra denne mappa. Programmet er $hvem. Skriptet stopper aldri andre programmer. Er det demoen eller appen i Docker, stopper du den med docker compose --profile demo down i et terminalvindu i mappa med koden. Ellers lukker du programmet. Dobbeltklikk så på nytt."
     }
     if (-not $Stopp) {
         $ider = ($lyttere | ForEach-Object { $_.Id }) -join ', '
-        Write-Host "Den andre versjonen av OSE Signal kjører allerede på $Adresse (prosess $ider). Den stoppes rett før denne starter appen, så den kjører videre hvis skriptet stopper før det."
+        Write-Host "Den andre versjonen av OSE Signal kjører allerede (prosess $ider). Den stoppes rett før denne starter appen, så den kjører videre hvis skriptet stopper før det."
         $script:AndreVersjon = $true
         return
     }
@@ -190,7 +204,7 @@ function Frigjoer-Porten([bool]$Stopp) {
     }
     for ($i = 0; $i -lt 30 -and (Opptatt); $i++) { Start-Sleep -Seconds 1 }
     if (Opptatt) {
-        Stopp "porten $Adresse ble ikke ledig etter 30 sekunder. Lukk vinduet der den andre versjonen kjører, og dobbeltklikk på nytt."
+        Stopp "porten ble ikke ledig etter 30 sekunder. Lukk vinduet der den andre versjonen kjører, og dobbeltklikk på nytt."
     }
     Write-Host 'Den andre versjonen er stoppet, og porten er ledig.'
 }
@@ -206,6 +220,86 @@ function Svarer([string]$Url) {
 
 # Til mappa skriptet ligger i, uansett hvor det ble startet fra.
 Set-Location -LiteralPath (Split-Path -Parent $PSScriptRoot)
+
+# Story 8.47 (gruppens svar 14.12 kl. 01:47): vinduet viser korte linjer med
+# vanlige ord. Det tekniske fra uv sync, demoen og hentingen (antall kall,
+# kvoter, AD-7, filnavn) går til loggfila, og webserveren skriver til sin
+# egen. Feiler noe, sier vinduet det med én linje og stien til loggfila.
+$Logg = Join-Path (Get-Location).ProviderPath 'data\start.log'
+$LoggWeb = Join-Path (Get-Location).ProviderPath 'data\webserver.log'
+
+function Ny-Datamappe {
+    $mappe = Split-Path -Parent $script:Logg
+    if (-not (Test-Path -LiteralPath $mappe)) { $null = New-Item -ItemType Directory -Path $mappe }
+}
+
+function Les-Delt([string]$Fil) {
+    # Et program som startet et annet og lot det stå, kan holde fila åpen.
+    $strom = [IO.File]::Open($Fil, 'Open', 'Read', 'ReadWrite')
+    try { (New-Object IO.StreamReader($strom, [Text.Encoding]::UTF8)).ReadToEnd() } finally { $strom.Dispose() }
+}
+
+# Kjører kommandoen med utskriften i loggfila, og viser bare «‹tekst› …
+# ferdig» eller «… feilet». Gir koden kommandoen gikk ut med.
+function Kjoer-Steg([string]$Tekst, [string]$Kommando) {
+    Write-Host "$Tekst … " -NoNewline
+    Ny-Datamappe
+    $deler = $Kommando -split ' '
+    $ut = [IO.Path]::GetTempFileName()
+    $feil = [IO.Path]::GetTempFileName()
+    try {
+        $prosess = Start-Process -FilePath $deler[0] -ArgumentList $deler[1..($deler.Count - 1)] -NoNewWindow -PassThru -RedirectStandardOutput $ut -RedirectStandardError $feil
+        # Uten Handle gir Windows PowerShell 5.1 ingen ExitCode etterpå.
+        $null = $prosess.Handle
+        $prosess.WaitForExit()
+        $kode = $prosess.ExitCode
+        $hode = "=== $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss') $($Tekst): $Kommando (kode $kode) ==="
+        $innhold = $hode + "`r`n" + (Les-Delt $ut) + (Les-Delt $feil) + "`r`n"
+        [IO.File]::AppendAllText($script:Logg, $innhold, (New-Object Text.UTF8Encoding($false)))
+    } finally {
+        Remove-Item -LiteralPath $ut, $feil -ErrorAction SilentlyContinue
+    }
+    if ($kode -eq 0) { Write-Host 'ferdig' } else { Write-Host 'feilet' }
+    return $kode
+}
+
+# Story 8.47, T2 (gruppens svar 14.12, «Sjekk med /api/user»): nøkkelen
+# sjekkes med /api/user, som er gratis, gjennom hent_kvote i fetch_prices.py
+# (AD-2), før den lagres. Nøkkelen gis bare til miljøet for den ene
+# kommandoen, aldri på kommandolinja, og miljøet i vinduet leses og endres
+# ikke (M2). Utskriften går til loggfila, og vinduet viser ingenting. Gir 0
+# (godtatt), 5 (avvist med 401 eller 403) eller en annen kode (kunne ikke
+# sjekkes, for eksempel uten nett eller uten uv).
+function Sjekk-Noekkel([string]$Noekkel) {
+    Ny-Datamappe
+    $kommando = 'uv run python src/sjekk_noekkel.py'
+    try {
+        $start = New-Object Diagnostics.ProcessStartInfo
+        $start.FileName = (Get-Command 'uv' -CommandType Application -ErrorAction Stop | Select-Object -First 1).Source
+        $start.Arguments = 'run python src/sjekk_noekkel.py'
+        $start.WorkingDirectory = (Get-Location).Path
+        $start.UseShellExecute = $false
+        $start.CreateNoWindow = $true
+        $start.RedirectStandardOutput = $true
+        $start.RedirectStandardError = $true
+        $start.StandardOutputEncoding = New-Object Text.UTF8Encoding($false)
+        $start.StandardErrorEncoding = New-Object Text.UTF8Encoding($false)
+        $start.EnvironmentVariables['PYTHONIOENCODING'] = 'utf-8'
+        $start.EnvironmentVariables['EODHD_API_KEY'] = $Noekkel
+        $prosess = [Diagnostics.Process]::Start($start)
+        $feil = $prosess.StandardError.ReadToEndAsync()
+        $ut = $prosess.StandardOutput.ReadToEnd()
+        $prosess.WaitForExit()
+        $kode = $prosess.ExitCode
+        $tekst = $ut + $feil.Result
+    } catch {
+        $kode = 6
+        $tekst = "$($_.Exception.GetType().Name)`r`n"
+    }
+    $hode = "=== $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss') Sjekker nøkkelen hos EODHD: $kommando (kode $kode) ==="
+    [IO.File]::AppendAllText($script:Logg, $hode + "`r`n" + $tekst + "`r`n", (New-Object Text.UTF8Encoding($false)))
+    return $kode
+}
 
 if ($Versjon -eq 'demo') {
     Write-Host 'OSE Signal: demoen, med oppdiktede selskaper og kurser.'
@@ -227,22 +321,18 @@ if ($Versjon -eq 'ekte' -and (Test-Path -LiteralPath '.git')) {
 # stopper skriptet her. Den andre versjonen stoppes rett før webserveren (3.5e).
 Frigjoer-Porten $false
 
-# uv: på PATH, i .local\bin i brukermappa, eller installert etter et ja.
+# uv: på PATH, i .local\bin i brukermappa, eller installert nå, uten
+# spørsmål (story 8.47).
 $uvMappe = Join-Path $env:USERPROFILE '.local\bin'
 if (-not (Get-Command uv -ErrorAction SilentlyContinue) -and (Test-Path -LiteralPath (Join-Path $uvMappe 'uv.exe'))) {
     $env:Path = "$uvMappe;$env:Path"
 }
 if (-not (Get-Command uv -ErrorAction SilentlyContinue)) {
     Write-Host 'Appen trenger uv, som installerer Python og pakkene appen bruker.'
-    Write-Host 'uv er ikke installert. Den offisielle installasjonen fra astral.sh legger den i brukermappa di.'
-    if ($SvarJa) {
-        $svar = 'j'
-    } else {
-        $svar = Read-Host 'Installere uv nå? Skriv j og trykk Enter for ja'
+    if ($env:OSE_START_UTEN_INSTALLASJON -eq '1') {
+        Stopp 'uv er ikke installert, og OSE_START_UTEN_INSTALLASJON=1 lar ikke vinduet installere den.'
     }
-    if ($svar -notmatch '^\s*(j|ja|y|yes)\s*$') {
-        Stopp 'uv er ikke installert, og appen kan ikke starte uten. Dobbeltklikk på nytt, og skriv j og trykk Enter når vinduet spør om uv.'
-    }
+    Write-Host 'uv er ikke installert, så den installeres nå med den offisielle installasjonen fra astral.sh, i brukermappa di.'
     powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
     if ($LASTEXITCODE -ne 0) { Stopp "installasjonen av uv feilet (kode $LASTEXITCODE). Sjekk at maskinen er koblet til nettet, og dobbeltklikk på nytt." }
     $env:Path = "$uvMappe;$env:Path"
@@ -251,90 +341,125 @@ if (-not (Get-Command uv -ErrorAction SilentlyContinue)) {
     }
 }
 
-Write-Host 'Installerer pakkene (uv sync). Første gang tar det noen minutter.'
-uv sync
-if ($LASTEXITCODE -ne 0) {
-    $kode = $LASTEXITCODE
+$kode = Kjoer-Steg 'Installerer appen' 'uv sync'
+if ($kode -ne 0) {
     # Gjennomgangen av 3.5e (BH, ECH): på Windows kan uv sync feile fordi
     # den andre versjonen holder filer i .venv åpne, og da er nettet feil grunn.
-    if ($AndreVersjon) { Stopp "uv sync gikk ut med kode $kode. Den andre versjonen av OSE Signal kjører fra denne mappa og kan holde filene i .venv åpne. Lukk vinduet der den kjører, og dobbeltklikk på nytt." }
-    Stopp "uv sync gikk ut med kode $kode. Sjekk at maskinen er koblet til nettet, og dobbeltklikk på nytt."
+    if ($AndreVersjon) { Stopp "Installasjonen av appen feilet, fordi den andre versjonen av OSE Signal kjører fra denne mappa. Lukk vinduet der den kjører, og dobbeltklikk på nytt. Loggfila: $Logg" }
+    Stopp "Installasjonen av appen feilet. Sjekk at maskinen er koblet til nettet, og dobbeltklikk på nytt. Loggfila: $Logg"
 }
 
 if ($Versjon -eq 'demo') {
-    Write-Host 'Lager demobasen.'
-    uv run python src/demo.py
-    if ($LASTEXITCODE -ne 0) { Stopp "demobasen kunne ikke lages (kode $LASTEXITCODE). Grunnen står i linjene over. Lukk andre vinduer der demoen kjører, og dobbeltklikk på nytt." }
+    $kode = Kjoer-Steg 'Lager demodataene' 'uv run python src/demo.py'
+    if ($kode -ne 0) { Stopp "Demodataene kunne ikke lages. Lukk andre vinduer der demoen kjører, og dobbeltklikk på nytt. Loggfila: $Logg" }
     $env:OSE_DEMO = '1'
 } else {
     Remove-Item Env:OSE_DEMO -ErrorAction SilentlyContinue
     if (-not (Test-Path -LiteralPath '.env')) { Copy-Item -LiteralPath '.env.example' -Destination '.env' }
     $linjer = @(Get-Content -LiteralPath '.env' -Encoding UTF8)
     $harNoekkel = @($linjer | Where-Object { $_ -match '^EODHD_API_KEY=\S' }).Count -gt 0
+    # Story 8.47 (gruppens svar 14.12 kl. 02:05, spørsmål 12): før boksen
+    # avgjøres det om Gemma hentes, så takke-setningen bare nevner Gemma da.
+    # Ingenting hentes her; det gjør Ki-Installer etter nøkkelen.
+    . (Join-Path $PSScriptRoot 'ki-modell.ps1')
+    # T5 i gjennomgangen 14.12: detaljene fra KI-installasjonen går til loggfila.
+    $script:KiLogg = $Logg
+    $ki = Ki-Forbered (Split-Path -Parent $PSScriptRoot)
     if (-not $harNoekkel) {
-        # Story 9.34 (gruppens svar 09.12 kl. 21:08, steg 2): tre nummererte linjer.
-        Write-Host 'Første gang trenger den ekte versjonen en nøkkel fra EODHD.'
-        # Forprøven 24.10 (funn 1–3): hvor nøkkelen står, og hvordan den limes inn.
-        # BH10 i 2.16 (story 8.20a): også en konto fra før, som README-en (U75).
-        Write-Host '1. Lag en gratis konto (siden åpnes nå). Har du en konto hos EODHD fra før, logger du inn.'
-        Write-Host '2. Kopier «API token» under «Dashboard», med kopiknappen til høyre.'
-        Write-Host '3. Lim den inn her med høyreklikk eller Ctrl+V, og trykk Enter. Den vises som stjerner.'
-        if ($env:OSE_START_UTEN_NETTLESER -ne '1') { Start-Process 'https://eodhd.com/register' }
-        # Gjennomgangen av 9.34, BL8: linje 3 sier alt, så spørsmålet er bare ordet.
-        $sikker = Read-Host 'Nøkkelen' -AsSecureString
-        $peker = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($sikker)
-        try {
-            # Uten mellomrom og linjeskift, som i start.sh (gjennomgangen, BH7).
-            $noekkel = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($peker) -replace '\s', ''
-        } finally {
-            [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($peker)
+        # Story 8.47, tillegget 14.12 kl. 01:44 (rådet anbefalte det): boksen med de
+        # tre stegene ordrett før nettleseren åpner EODHD, og spørsmålet rett under.
+        # Den erstatter linjene fra svarene kl. 00:12 og 01:08. EODHD sender fra
+        # dashbordet til innlogging når man ikke er logget inn (sjekket 14.12), så
+        # dashbordet åpnes direkte.
+        # Gruppens svar 14.12 kl. 18:35 (installasjonstesten, rådet anbefalte det):
+        # forklaringen står først, så linja om pausen, og nettleseren åpnes
+        # etter 15 sekunder, så vinduet kan leses før eodhd.com kommer foran.
+        $PauseFoerEodhd = 15
+        $strek = '=' * 72
+        Write-Host ''
+        Write-Host $strek -ForegroundColor Yellow
+        Write-Host '1. Lag en gratis konto, eller logg inn.' -ForegroundColor Yellow
+        Write-Host '2. Kopier «API token» med kopiknappen på https://eodhd.com/cp/dashboard.' -ForegroundColor Yellow
+        Write-Host '3. KOM TILBAKE TIL DETTE VINDUET og lim inn nøkkelen: høyreklikk eller Ctrl+V, og trykk Enter.' -ForegroundColor Yellow
+        Write-Host 'Nettleseren åpner eodhd.com om 15 sekunder.' -ForegroundColor Yellow
+        Write-Host $strek -ForegroundColor Yellow
+        if ($env:OSE_START_UTEN_NETTLESER -ne '1') { Start-Sleep -Seconds $PauseFoerEodhd; Start-Process 'https://eodhd.com/cp/dashboard' }
+        # T2 i gjennomgangen 14.12 (gruppens svar 14.12): avviser EODHD
+        # nøkkelen med 401 eller 403, spør vinduet igjen uten å lagre. Kan den
+        # ikke sjekkes, lagres den som før, og vinduet sier det kort, så ingen
+        # låses ute uten nett.
+        while ($true) {
+            # Read-Host legger til «: », og -AsSecureString viser stjerner.
+            $sikker = Read-Host 'Lim inn nøkkelen her og trykk Enter' -AsSecureString
+            $peker = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($sikker)
+            try {
+                # Uten mellomrom og linjeskift, som i start.sh (gjennomgangen, BH7).
+                $noekkel = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($peker) -replace '\s', ''
+            } finally {
+                [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($peker)
+            }
+            if (-not $noekkel) { Stopp 'ingen nøkkel ble limt inn. Dobbeltklikk på nytt, og lim inn nøkkelen når vinduet spør.' }
+            $sjekk = Sjekk-Noekkel $noekkel
+            if ($sjekk -ne 5) { break }
+            Write-Host 'EODHD godtok ikke nøkkelen. Lim den inn på nytt.'
         }
-        if (-not $noekkel) { Stopp 'ingen nøkkel ble limt inn. Dobbeltklikk på nytt, og lim inn nøkkelen når vinduet spør.' }
+        if ($sjekk -ne 0) { Write-Host 'Nøkkelen kunne ikke sjekkes hos EODHD nå, så den lagres uten sjekk.' }
+        # T1 i gjennomgangen 14.12: Ki-Forbered kan ha skrevet adressen til
+        # Ollama i .env etter at linjene over ble lest.
+        $linjer = @(Get-Content -LiteralPath '.env' -Encoding UTF8)
         $nye = @($linjer | Where-Object { $_ -notmatch '^EODHD_API_KEY=' }) + "EODHD_API_KEY=$noekkel"
         [IO.File]::WriteAllText((Join-Path (Get-Location) '.env'), (($nye -join "`r`n") + "`r`n"), (New-Object System.Text.UTF8Encoding($false)))
         Remove-Variable noekkel, nye
-        Write-Host 'Nøkkelen er lagret i .env.'
+        # Tillegget kl. 01:44: takke-setningen rett etter at nøkkelen er lagret.
+        # Svaret kl. 02:05: Gemma bare når Gemma faktisk installeres.
+        if (Ki-HenterGemma $ki) { Write-Host "Takk! Nøkkelen er lagret. Nå installeres språkmodellen Gemma og resten av appen. Første gang tar det $FoersteGangTid. Du trenger ikke gjøre noe. OSE Signal åpnes av seg selv i nettleseren når den er klar." } else { Write-Host "Takk! Nøkkelen er lagret. Nå installeres resten av appen. Første gang tar det $FoersteGangTid. Du trenger ikke gjøre noe. OSE Signal åpnes av seg selv i nettleseren når den er klar." }
     }
-    # Story 3.7 (tillegg 2 og 3): første gang tilbyr vinduet Gemma eller egen
-    # API-nøkkel, etter nøkkelen og før første henting. Bare den ekte versjonen.
-    . (Join-Path $PSScriptRoot 'ki-modell.ps1')
-    Tilby-KI (Split-Path -Parent $PSScriptRoot)
-    Write-Host 'Henter kurser. Er alt hentet, brukes ingen kall.'
-    uv run python src/fetch_prices.py
-    if ($LASTEXITCODE -ne 0) {
-        Write-Host "Hentingen gikk ut med kode $LASTEXITCODE. Grunnen står i linjene over. Appen starter likevel, med det som er hentet før."
-        Write-Host 'Er nøkkelen feil, sletter du det som står etter EODHD_API_KEY= i .env, så spør vinduet etter den på nytt neste gang.'
-    }
+    # Story 8.47: første gang hentes Ollama og Gemma på Windows, uten
+    # spørsmål, etter nøkkelen og før første henting. Bare den ekte versjonen.
+    Ki-Installer $ki
+    # T9 i gjennomgangen 14.12 og story 8.51 (gruppens svar 14.12 kl. 02:05):
+    # ki_last.py laster Gemma før hentingen og skriver «Starter språkmodellen
+    # Gemma … (første gang kan det ta noen minutter) … ferdig», så vinduet
+    # aldri står stille i minutter uten forklaring. Med en annen tjeneste
+    # eller et «ikke nå» skriver den ingenting. Koden stopper ikke appen.
+    uv run python src/ki_last.py
+    $kode = Kjoer-Steg 'Henter kursene, regner signalet og lager KI-tekst' 'uv run python src/fetch_prices.py'
+    if ($kode -ne 0) { Write-Host "Kursene ble ikke hentet. Appen åpnes likevel, med det som er hentet før. Loggfila: $Logg" }
 }
 
 # 3.5e: den andre versjonen stoppes først nå. Svarer et annet program på
 # porten nå, stoppes det ikke, og vinduet sier hva man gjør.
 Frigjoer-Porten $true
 
-Write-Host "Starter appen på $Adresse."
+Write-Host 'Åpner OSE Signal …'
+Ny-Datamappe
 $env:PYTHONPATH = 'src'
+# Story 8.47 (gruppens svar 14.12 kl. 01:08): webserveren skriver ikke
+# «Serving on http://127.0.0.1:8000» i vinduet, bare advarsler og feil
+# (src/app.py). Docker og start.sh setter den ikke.
+$env:OSE_WAITRESS_BARE_FEIL = '1'
 # Forprøven 24.10 (funn 6): 8 tråder, så waitress ikke skriver «Task queue depth».
-$server = Start-Process -FilePath 'uv' -ArgumentList 'run', 'waitress-serve', '--listen=127.0.0.1:8000', '--threads=8', 'app:app' -NoNewWindow -PassThru
+$server = Start-Process -FilePath 'uv' -ArgumentList 'run', 'waitress-serve', '--listen=127.0.0.1:8000', '--threads=8', 'app:app' -NoNewWindow -PassThru -RedirectStandardError $LoggWeb
 # Uten Handle gir Windows PowerShell 5.1 ingen ExitCode etterpå.
 $null = $server.Handle
 $klar = $false
 for ($i = 0; $i -lt 120; $i++) {
     if ($server.HasExited) { break }
-    if (Svarer $Adresse) { $klar = $true; break }
+    if (Svarer $Lokal) { $klar = $true; break }
     Start-Sleep -Seconds 1
 }
-if (-not $klar) { Stopp 'appen svarte ikke på 127.0.0.1:8000 etter 2 minutter. Grunnen står i linjene over. Lukk vinduet og dobbeltklikk på nytt.' }
+if (-not $klar) { Stopp "appen svarte ikke etter 2 minutter. Lukk vinduet og dobbeltklikk på nytt. Loggfila: $LoggWeb" }
 
 Write-Host ''
-Write-Host "Appen kjører på $Adresse."
+Write-Host 'Appen kjører.'
 Write-Host 'Lukk dette vinduet, eller trykk Ctrl+C, for å stoppe den.'
 # Story 3.6 (del C): snarveien på skrivebordet i Windows, første gang.
 . (Join-Path $PSScriptRoot 'snarvei.ps1')
-# Story 3.7 (svaret 11.11 kl. 22:07): spørsmålet om snarveien først, så
-# nettleseren, også etter et nei. Har appen alt stoppet, spørres det ikke
-# (gjennomgangen av 3.6, ECH2), og stopper den mens vinduet spør, åpnes
-# ingen nettleser. OSE_START_UTEN_NETTLESER=1 åpner ingen nettleser (CI).
-Snarvei-Og-Nettleser $Versjon (Split-Path -Parent $PSScriptRoot) { -not $server.HasExited } { Start-Process $Adresse }
+# Story 3.7 og 8.47: snarveien først, uten spørsmål, så nettleseren, og så
+# lenken «Trykk her for å åpne OSE Signal». Har appen alt stoppet, skjer
+# ingenting av det (gjennomgangen av 3.6, ECH2). OSE_START_UTEN_NETTLESER=1
+# åpner ingen nettleser (CI).
+Snarvei-Og-Nettleser $Versjon (Split-Path -Parent $PSScriptRoot) { -not $server.HasExited } { Start-Process $Adresse } $Adresse
 $server.WaitForExit()
 # Gjennomgangen (BH2, VG2): stopper appen av seg selv, står beskjeden.
-if ($server.ExitCode -ne 0) { Stopp "appen stoppet med kode $($server.ExitCode). Startet du demoen eller den ekte versjonen i et annet vindu, er det den som kjører nå, og dette vinduet kan lukkes. Ellers står grunnen i linjene over: lukk vinduet og dobbeltklikk på nytt." }
+if ($server.ExitCode -ne 0) { Stopp "appen stoppet med kode $($server.ExitCode). Startet du demoen eller den ekte versjonen i et annet vindu, er det den som kjører nå, og dette vinduet kan lukkes. Ellers står grunnen i loggfila $($LoggWeb): lukk vinduet og dobbeltklikk på nytt." }

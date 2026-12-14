@@ -439,7 +439,10 @@ KJENTE_PLASSHOLDERE = {
         "oppdiktet noekkel til Anthropic i testen av KI-tjenestene",
     ("tests/test_ki_tjenestene.py", "sk-proj-" "oppdiktet0123456789abcdefghijklmn"):
         "oppdiktet noekkel til OpenAI i testen av KI-tjenestene",
-    ("tests/test_snarveien_foer_nettleseren_3_7.py", "falsk-eodhd"): "story 3.7: .env i testen av snarveien",
+    # Story 8.47: testen av snarveien i 3.7 med .env er tatt bort med spoersmaalene
+    # (6bfa9e85), og testen av Sjekk-Noekkel har en oppdiktet verdi i miljoeet.
+    ("tests/test_installasjonen_uten_hjelp_8_47.py", "fra-foer"):
+        "story 8.47: oppdiktet verdi i miljoeet i testen av at Sjekk-Noekkel ikke roerer det",
 }
 
 

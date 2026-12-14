@@ -296,18 +296,19 @@ def hent_ett_symbol(ticker: str, api_nokkel: str, fra: str, til: str) -> list[di
     return svar.json()
 
 
-def hent_kvote(api_nokkel: str) -> object:
+def hent_kvote(api_nokkel: str, tidsfrist: float = 30) -> object:
     """/api/user - story 2.3. Den andre nettfunksjonen mot EODHD (AD-2).
 
     Kallet er gratis og trekker ikke fra kvoten (regel 15). Feilene vaskes
     som i hent_ett_symbol (story 2.0), fordi noekkelen staar i adressen.
-    Svaret gis tilbake uten tolkning; tolk_kvote leser det.
+    Svaret gis tilbake uten tolkning; tolk_kvote leser det. Sjekken av
+    noekkelen foer den lagres (story 8.47, T2) har en kortere tidsfrist.
     """
     try:
         svar = requests.get(
             KVOTE_URL,
             params={"api_token": api_nokkel, "fmt": "json"},
-            timeout=30,
+            timeout=tidsfrist,
         )
         svar.raise_for_status()
     except requests.HTTPError as feil:
@@ -340,6 +341,40 @@ def hent_boerslista(api_nokkel: str) -> bytes:
     except requests.RequestException as feil:
         raise type(feil)(type(feil).__name__) from None
     return svar.content
+
+
+# Story 8.47, T2 (gruppens svar 14.12, «Sjekk med /api/user»): vinduet
+# sjekker noekkelen foer den lagres, med --sjekk-noekkel og noekkelen i
+# EODHD_API_KEY i miljoeet, aldri paa kommandolinja. 401 og 403 avviser den.
+# Alt annet (uten nett, tidsavbrudd, 429, 5xx, et svar som ikke kan leses)
+# laaser ikke brukeren ute: noekkelen lagres som foer. 10 sekunder, saa
+# vinduet ikke staar stille i et halvt minutt uten nett.
+SJEKK_TIDSFRIST = 10
+KODE_NOEKKEL_AVVIST = 5
+KODE_NOEKKEL_USJEKKET = 6
+
+
+def sjekk_noekkel(api_nokkel: str, les_kvote: Callable[[str], object], skriv: Callable[[str], None] = print) -> int:
+    """0 naar EODHD godtar noekkelen, KODE_NOEKKEL_AVVIST ved 401 eller 403,
+    ellers KODE_NOEKKEL_USJEKKET. Utskriften gaar til loggfila og nevner
+    aldri noekkelen eller svaret, bare koden eller typen feil."""
+    if not api_nokkel:
+        skriv("Ingen nøkkel å sjekke: EODHD_API_KEY mangler i miljøet.")
+        return KODE_NOEKKEL_USJEKKET
+    try:
+        les_kvote(api_nokkel)
+    except requests.HTTPError as feil:
+        # hent_kvote vasker teksten til «HTTP <kode> <grunn>» (story 2.0).
+        if str(feil).startswith(("HTTP 401", "HTTP 403")):
+            skriv(f"EODHD avviste nøkkelen ved /api/user ({feil}).")
+            return KODE_NOEKKEL_AVVIST
+        skriv(f"Nøkkelen kunne ikke sjekkes ved /api/user ({feil}). Den lagres uten sjekk.")
+        return KODE_NOEKKEL_USJEKKET
+    except (requests.RequestException, ValueError) as feil:
+        skriv(f"Nøkkelen kunne ikke sjekkes ved /api/user ({type(feil).__name__}). Den lagres uten sjekk.")
+        return KODE_NOEKKEL_USJEKKET
+    skriv("EODHD godtok nøkkelen ved /api/user.")
+    return 0
 
 
 class UlesbarKvote(ValueError):
@@ -2628,7 +2663,34 @@ def main(argv: list[str] | None = None) -> None:
             "basen, uten API-kall, så aksjer kan velges på siden (story 2.12 og 8.46)"
         ),
     )
+    parser.add_argument(
+        "--sjekk-noekkel",
+        action="store_true",
+        help=(
+            "sjekk nøkkelen i EODHD_API_KEY i miljøet med /api/user, som er gratis, uten henting. "
+            f"Kode 0: godtatt, {KODE_NOEKKEL_AVVIST}: avvist, {KODE_NOEKKEL_USJEKKET}: kunne ikke sjekkes (story 8.47)"
+        ),
+    )
     argumenter = parser.parse_args(argv)
+    if argumenter.sjekk_noekkel:
+        andre = (
+            argumenter.les_inn is not None,
+            argumenter.uten_tidskontroll,
+            argumenter.maal_omsetning,
+            argumenter.med_bonuskvoten,
+            argumenter.regn_ettertid_paa_nytt,
+            argumenter.slett_ettertid,
+            argumenter.les_boerslista,
+        )
+        if any(andre):
+            parser.error("--sjekk-noekkel kan ikke kombineres med andre valg")
+        # Bare miljoeet, ikke .env: vinduet gir noekkelen som ikke er lagret.
+        sys.exit(
+            sjekk_noekkel(
+                os.environ.get("EODHD_API_KEY", "").strip(),
+                lambda nokkel: hent_kvote(nokkel, tidsfrist=SJEKK_TIDSFRIST),
+            )
+        )
     if argumenter.med_bonuskvoten and not argumenter.maal_omsetning:
         parser.error("--med-bonuskvoten gjelder bare sammen med --maal-omsetning")
     if argumenter.regn_ettertid_paa_nytt or argumenter.slett_ettertid:
