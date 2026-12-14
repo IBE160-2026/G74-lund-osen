@@ -20,6 +20,7 @@ waitress i testen.
 import http.client
 import io
 import json
+import logging
 import os
 import re
 import threading
@@ -76,6 +77,9 @@ NOEKKELEN_MAC = (
     "Lim inn API-nøkkelen fra EODHD her med Cmd+V, og trykk Enter. Den vises ikke, men den kommer med. "
     "Har du ingen ennå, lager du en gratis konto på siden som åpnes nå."
 )
+# Gruppens svar 14.12 kl. 01:08, ordrett. «API token» er sjekket mot EODHDs
+# side «Quick Start» (spesifikasjonen, «Til gruppen»).
+NOEKKELEN_FINNER = "Du finner nøkkelen under «API token» når du er logget inn på eodhd.com."
 
 
 def _venter_paa_tast(linjer: list[str]) -> list[str]:
@@ -161,7 +165,8 @@ def test_uv_installeres_uten_spoersmaal(sti):
 
 
 class TestNoekkelen:
-    """AK10: én linje om nøkkelen, med høyreklikk eller Ctrl+V (Cmd+V på Mac)."""
+    """AK10: én linje om nøkkelen, med høyreklikk eller Ctrl+V (Cmd+V på Mac),
+    og linja om «API token» fra svaret 14.12 kl. 01:08."""
 
     @pytest.mark.parametrize(("sti", "linja"), [(PS1, NOEKKELEN_WINDOWS), (SH, NOEKKELEN_MAC)])
     def test_en_linje_foer_noekkelen(self, sti, linja):
@@ -174,6 +179,18 @@ class TestNoekkelen:
             assert borte not in tekst, borte
         spoersmaal = "Read-Host 'Nøkkelen' -AsSecureString" if sti == PS1 else 'read -r -s -p "Nøkkelen: " noekkel'
         assert tekst.index(linja) < tekst.index("https://eodhd.com/register") < tekst.index(spoersmaal)
+
+    @pytest.mark.parametrize("sti", [PS1, SH])
+    def test_linja_om_api_token(self, sti):
+        """Svaret 14.12 kl. 01:08. Ville feilet hvis vinduet ikke sa hvor
+        nøkkelen står, med gruppens ord, rett etter linja om nøkkelen og før
+        spørsmålet."""
+        meldinger = _meldingene(sti)
+        tekst = "\n".join(_kode(sti))
+        assert sum(NOEKKELEN_FINNER in m for m in meldinger) == 1
+        linja = NOEKKELEN_WINDOWS if sti == PS1 else NOEKKELEN_MAC
+        spoersmaal = "Read-Host 'Nøkkelen' -AsSecureString" if sti == PS1 else 'read -r -s -p "Nøkkelen: " noekkel'
+        assert tekst.index(linja) < tekst.index(NOEKKELEN_FINNER) < tekst.index(spoersmaal)
 
 
 class TestKIKoden:
@@ -254,11 +271,60 @@ class TestAdressen:
         assert "if (Svarer $Lokal) { $klar = $true; break }" in tekst and "Svarer $Adresse" not in tekst
 
     @pytest.mark.parametrize("sti", [PS1, KI, SNARVEI])
-    def test_ingen_linje_viser_127_0_0_1_paa_windows(self, sti):
-        """Ville feilet hvis en linje i vinduet på Windows viste 127.0.0.1,
-        for eksempel «Appen kjører på http://127.0.0.1:8000.»"""
+    def test_ingen_linje_viser_adressen_eller_porten_paa_windows(self, sti):
+        """Svaret 14.12 kl. 01:08. Ville feilet hvis en linje i vinduet på
+        Windows viste 127.0.0.1, localhost eller porten, for eksempel «Appen
+        kjører på http://127.0.0.1:8000.» eller «Den andre versjonen av OSE
+        Signal kjører allerede på http://ose-signal.localhost:8000». Bare
+        lenken har adressen, inne i OSC 8, der den ikke vises."""
         for linje in _meldingene(sti):
-            assert "127.0.0.1" not in linje and not re.search(r"\$(Lokal|KiUrl|KiStandardUrl)\b", linje), linje
+            synlig = linje.replace("$e]8;;$Adresse$e\\", "")
+            assert "127.0.0.1" not in synlig and "localhost" not in synlig, linje
+            assert not re.search(r"(?<![\d.])8000\b|11434", synlig), linje
+            assert not re.search(r"\$(Adresse|Lokal|KiUrl|KiStandardUrl|Url)\b", synlig), linje
+
+    def test_webserveren_faar_bare_vise_advarsler_og_feil(self):
+        """Svaret 14.12 kl. 01:08 (spørsmål 10). Ville feilet hvis start.ps1
+        ikke ba webserveren holde «Serving on http://127.0.0.1:8000» for seg
+        selv før den startes."""
+        tekst = "\n".join(_kode(PS1))
+        linja = "$env:OSE_WAITRESS_BARE_FEIL = '1'"
+        assert tekst.count(linja) == 1
+        assert tekst.index(linja) < tekst.index("'run', 'waitress-serve'")
+        # Mac endres ikke (svaret kl. 01:08), og der står linja som før.
+        assert "OSE_WAITRESS_BARE_FEIL" not in "\n".join(_kode(SH))
+
+    def test_serving_on_vises_ikke_med_variabelen(self, monkeypatch, caplog):
+        """Svaret 14.12 kl. 01:08. waitress-serve setter loggeren «waitress»
+        til INFO før den importerer app:app, og skriver så «Serving on …».
+        Ville feilet hvis app.py ikke satte loggeren til advarsler og feil
+        med OSE_WAITRESS_BARE_FEIL=1, eller gjorde det uten (Docker skriver
+        linja, og README-en og hjelpen viser den)."""
+        from waitress.server import create_server
+
+        logger = logging.getLogger("waitress")
+        foer = logger.level
+        tjener = create_server(app_modul.app, host="127.0.0.1", port=0)
+        try:
+            caplog.set_level(logging.NOTSET)
+            for verdi, ventet in ((None, True), ("1", False)):
+                logger.setLevel(logging.INFO)
+                if verdi is None:
+                    monkeypatch.delenv("OSE_WAITRESS_BARE_FEIL", raising=False)
+                else:
+                    monkeypatch.setenv("OSE_WAITRESS_BARE_FEIL", verdi)
+                app_modul.waitress_bare_feil()
+                caplog.clear()
+                tjener.print_listen("Serving on http://{}:{}")
+                vist = [r.getMessage() for r in caplog.records if "Serving on" in r.getMessage()]
+                assert bool(vist) is ventet, (verdi, vist)
+            # Feil fra webserveren vises fortsatt.
+            caplog.clear()
+            tjener.log_info("falsk feil", "error")
+            assert [r.getMessage() for r in caplog.records] == ["falsk feil"]
+        finally:
+            tjener.close()
+            logger.setLevel(foer)
 
     @pytest.mark.parametrize("sti", [PS1, SH])
     def test_appen_starter_og_kjoerer_uten_adressen(self, sti):
@@ -293,12 +359,14 @@ class TestLenken:
         assert tekst.count(linja) == 1, linja
         assert tekst.index('aapne "$ADRESSE"') < tekst.index(linja) < tekst.index('wait "$server"')
 
-    def test_snarvei_ps1_har_lenken_og_linja_for_det_gamle_vinduet(self):
-        """Spørsmål 6. Ville feilet hvis lenken ikke var en OSC 8-lenke, bare
-        i Windows Terminal, eller det gamle vinduet ikke fikk linja."""
+    def test_snarvei_ps1_har_lenken_og_teksten_for_det_gamle_vinduet(self):
+        """Spørsmål 6 og svaret 14.12 kl. 01:08. Ville feilet hvis lenken ikke
+        var en OSC 8-lenke, bare i Windows Terminal, eller det gamle vinduet
+        fikk noe annet enn teksten, som adressen."""
         tekst = SNARVEI.read_text(encoding="utf-8-sig")
         assert 'Write-Host "$e]8;;$Adresse$e\\Trykk her for å åpne OSE Signal$e]8;;$e\\"' in tekst
-        assert "Åpnet ikke nettleseren seg, skriver du $($Adresse -replace '^https?://', '') i adressefeltet." in tekst
+        assert "Write-Host 'Trykk her for å åpne OSE Signal'" in tekst
+        assert "Åpnet ikke nettleseren seg" not in tekst and "adressefeltet" not in tekst
         assert "if (-not $env:WT_SESSION) { return $false }" in tekst
 
 
@@ -345,16 +413,17 @@ class TestSnarveienOgLenken:
         tekst = ut.stdout
         assert tekst.count(lenken) == 1, repr(tekst) + ut.stderr
         assert tekst.index("FALSK NETTLESER ÅPNET") < tekst.index(lenken) < tekst.index("videre")
-        assert "Åpnet ikke nettleseren seg" not in tekst
+        assert tekst.count(LENKEN) == 1
 
-    def test_det_gamle_vinduet_faar_linja_med_adressen(self, tmp_path):
-        """Spørsmål 6. Ville feilet hvis det gamle konsollvinduet fikk escape-
-        tegn den ikke kan vise, eller ingen måte å åpne appen på."""
+    def test_det_gamle_vinduet_faar_bare_teksten(self, tmp_path):
+        """Spørsmål 6 og svaret 14.12 kl. 01:08. Ville feilet hvis det gamle
+        konsollvinduet fikk escape-tegn den ikke kan vise, eller adressen
+        eller porten."""
         ut, _, _ = _snarvei(tmp_path)
-        tekst = ut.stdout
-        linja = "Åpnet ikke nettleseren seg, skriver du ose-signal.localhost:8000 i adressefeltet."
-        assert tekst.index("FALSK NETTLESER ÅPNET") < tekst.index(linja) < tekst.index("videre"), tekst + ut.stderr
-        assert "\x1b" not in tekst and "127.0.0.1" not in tekst
+        linjene = [l.strip() for l in ut.stdout.splitlines() if l.strip()]
+        assert linjene[-3:] == ["FALSK NETTLESER ÅPNET", LENKEN, "videre"], ut.stdout + ut.stderr
+        assert "\x1b" not in ut.stdout and "localhost" not in ut.stdout and "8000" not in ut.stdout
+        assert "127.0.0.1" not in ut.stdout
 
     def test_kan_lenke_er_nei_uten_windows_terminal_og_uten_konsoll(self, tmp_path):
         """Ville feilet hvis lenken ble skrevet uten Windows Terminal, eller
@@ -366,7 +435,7 @@ class TestSnarveienOgLenken:
     def test_lenken_ogsaa_uten_nettleser(self, tmp_path):
         """Ville feilet hvis lenken manglet når nettleseren ikke åpnes (CI)."""
         ut, _, _ = _snarvei(tmp_path, OSE_START_UTEN_NETTLESER="1")
-        assert "FALSK NETTLESER" not in ut.stdout and "Åpnet ikke nettleseren seg" in ut.stdout
+        assert "FALSK NETTLESER" not in ut.stdout and LENKEN in ut.stdout
 
     def test_ingenting_naar_appen_har_stoppet(self, tmp_path):
         """Ville feilet hvis snarveien, nettleseren eller lenken kom når appen
@@ -375,7 +444,7 @@ class TestSnarveienOgLenken:
         ut, _, skrivebord = _snarvei(tmp_path, kjoerer="{ $false }")
         assert ut.stdout.strip() == "videre" and not list(skrivebord.iterdir()), ut.stdout
         ut, _, _ = _snarvei(tmp_path / "to", kjoerer="{ $script:n++; $script:n -le 1 }")
-        assert "FALSK NETTLESER" not in ut.stdout and "Åpnet ikke" not in ut.stdout and "videre" in ut.stdout
+        assert "FALSK NETTLESER" not in ut.stdout and LENKEN not in ut.stdout and "videre" in ut.stdout
 
     def test_en_feil_i_snarveien_aapner_nettleseren_likevel(self, tmp_path):
         """Ville feilet hvis en feil i snarveien stoppet appen eller

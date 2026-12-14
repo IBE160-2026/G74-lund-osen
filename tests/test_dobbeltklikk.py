@@ -742,14 +742,19 @@ def _stopp_lytteren(lytter):
 
 
 def _sjekk_porten(hvem, lytter, kode, utskrift, adresse="http://127.0.0.1:8000"):
-    """Story 8.47: på Windows viser vinduet adressen
-    http://ose-signal.localhost:8000, på Mac fortsatt 127.0.0.1."""
+    """Story 8.47 (gruppens svar 14.12 kl. 01:08): på Windows, adresse=None,
+    viser vinduet verken adressen eller porten. Mac viser fortsatt
+    http://127.0.0.1:8000."""
     assert kode == 1, utskrift
+    _uten_adressen(adresse, utskrift)
     if hvem == "oss":
         # 3.5e (svaret 24.10 kl. 20:00): skriptet sier fra foer uv, som ikke
         # installeres, og den andre versjonen kjoerer videre, fordi den
         # foerst stoppes rett foer webserveren.
-        assert f"Den andre versjonen av OSE Signal kjører allerede på {adresse}" in utskrift, utskrift
+        if adresse:
+            assert f"Den andre versjonen av OSE Signal kjører allerede på {adresse}" in utskrift, utskrift
+        else:
+            assert f"Den andre versjonen av OSE Signal kjører allerede (prosess {lytter.pid})." in utskrift
         assert f"(prosess {lytter.pid})" in utskrift, utskrift
         assert "Den stoppes rett før denne starter appen" in utskrift, utskrift
         assert "Appen trenger uv" in utskrift, utskrift
@@ -757,7 +762,7 @@ def _sjekk_porten(hvem, lytter, kode, utskrift, adresse="http://127.0.0.1:8000")
         assert lytter.poll() is None, "den andre versjonen ble stoppet foer uv"
     else:
         assert lytter.poll() is None, "den fremmede lytteren ble stoppet"
-        assert f"et annet program svarer allerede på {adresse}" in utskrift, utskrift
+        assert f"et annet program svarer allerede på {adresse or 'porten'}" in utskrift, utskrift
         assert "python" in utskrift.lower() and f"(prosess {lytter.pid})" in utskrift, utskrift
         assert "Skriptet stopper aldri andre programmer." in utskrift, utskrift
         assert "docker compose --profile demo down" in utskrift and "Dobbeltklikk så på nytt." in utskrift
@@ -785,7 +790,7 @@ def test_start_ps1_stopper_bare_den_andre_versjonen_paa_porten(tmp_path, hvem):
         argumenter = [str(powershell), "-NoProfile", "-ExecutionPolicy", "Bypass", "-File"]
         argumenter += [str(mappe / "start" / "start.ps1"), "-Versjon", "demo"]
         kode, utskrift = _kjoer(argumenter, miljoe, sjekk_porten=False)
-        _sjekk_porten(hvem, lytter, kode, utskrift, "http://ose-signal.localhost:8000")
+        _sjekk_porten(hvem, lytter, kode, utskrift, None)
     finally:
         _stopp_lytteren(lytter)
 
@@ -1249,8 +1254,17 @@ def _kjoer_35e(tmp_path, navn, tilfelle):
             _drep(int(pidfil.read_text(encoding="utf-8")))
 
 
+def _uten_adressen(adresse, utskrift):
+    """Story 8.47 (gruppens svar 14.12 kl. 01:08): på Windows, adresse=None,
+    viser ingen linje i vinduet 127.0.0.1, localhost eller porten."""
+    if adresse is None:
+        assert "127.0.0.1" not in utskrift and "localhost" not in utskrift, utskrift
+        assert not re.search(r"(?<![\d.])8000\b", utskrift.replace("(prosess ", "(")), utskrift
+
+
 def _sjekk_35e(tilfelle, kode, utskrift, linjene, levde, fremmed, adresse="http://127.0.0.1:8000"):
     assert kode == 1, utskrift
+    _uten_adressen(adresse, utskrift)
     stoppet = "Den andre versjonen er stoppet, og porten er ledig."
     beskjeden = "Den stoppes rett før denne starter appen"
     if tilfelle != "fremmed_underveis":
@@ -1268,7 +1282,7 @@ def _sjekk_35e(tilfelle, kode, utskrift, linjene, levde, fremmed, adresse="http:
         # sync. Det stoppes ikke, og vinduet sier hva man gjoer.
         assert fremmed is not None, utskrift
         assert linjene == ["sync 0", "demo 1"], (linjene, utskrift)
-        assert f"et annet program svarer allerede på {adresse}" in utskrift, utskrift
+        assert f"et annet program svarer allerede på {adresse or 'porten'}" in utskrift, utskrift
         assert f"(prosess {fremmed})" in utskrift and "Dobbeltklikk så på nytt." in utskrift, utskrift
         assert "Starter appen" not in utskrift and stoppet not in utskrift, utskrift
     else:
@@ -1277,7 +1291,8 @@ def _sjekk_35e(tilfelle, kode, utskrift, linjene, levde, fremmed, adresse="http:
         assert linjene == ["sync 1", f"{midten} 1", "server 0"], (linjene, utskrift)
         assert not levde, utskrift
         assert "Den andre versjonen av OSE Signal (prosess " in utskrift and ") stoppes nå" in utskrift, utskrift
-        assert utskrift.count(f"kjører allerede på {adresse}") == 1, utskrift
+        allerede = f"kjører allerede på {adresse}" if adresse else "kjører allerede (prosess "
+        assert utskrift.count(allerede) == 1, utskrift
         foer = "Lager demobasen." if tilfelle == "demoen" else "Hentingen gikk ut med kode 1"
         assert utskrift.index(foer) < utskrift.index(stoppet) < utskrift.index("Starter appen"), utskrift
 
@@ -1289,7 +1304,7 @@ def test_start_ps1_frigjoer_porten_rett_foer_webserveren(tmp_path, tilfelle):
     andre versjonen foer uv sync, demobasen eller hentingen, slik at den var
     borte naar uv sync feilet, ikke stoppet den rett foer webserveren, eller
     stoppet et program som tok porten underveis."""
-    _sjekk_35e(tilfelle, *_kjoer_35e(tmp_path, "start.ps1", tilfelle), "http://ose-signal.localhost:8000")
+    _sjekk_35e(tilfelle, *_kjoer_35e(tmp_path, "start.ps1", tilfelle), None)
 
 
 @pytest.mark.skipif(sys.platform == "win32" or _bash() is None or _lsof() is None, reason="krever bash, lsof og ps")
