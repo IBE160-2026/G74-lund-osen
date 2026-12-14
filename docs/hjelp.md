@@ -2,7 +2,7 @@
 title: "Hjelp til «Kom i gang»"
 status: aktiv
 created: 2026-10-11
-updated: 2026-12-14T01:19
+updated: 2026-12-14T01:46
 ---
 
 # Hjelp til «Kom i gang»
@@ -49,7 +49,7 @@ Skriptet stopper aldri andre programmer, heller ikke OSE Signal fra en annen map
 
 ### Hvor finner jeg nøkkelen, og hvordan limer jeg den inn?
 
-`Start den ekte versjonen` åpner registreringssiden hos EODHD første gang. Har du en konto hos EODHD fra før, logger du inn. Når du har laget kontoen eller logget inn, står nøkkelen som «API token» under «Dashboard», med kopiknappen til høyre. Lim den inn i vinduet med Ctrl+V eller et høyreklikk på Windows, og med Cmd+V på Mac, og trykk Enter. På Windows vises den som stjerner. På Mac vises ingenting mens du limer inn, men nøkkelen kommer med.
+`Start den ekte versjonen` viser en boks med tre steg første gang, og nettleseren åpner https://eodhd.com/cp/dashboard, som sender til innlogging hos EODHD. Har du ingen konto, lager du en gratis der. Har du en konto hos EODHD fra før, logger du inn. Når du har laget kontoen eller logget inn, står nøkkelen som «API token» under «Dashboard», med kopiknappen til høyre. Kom tilbake til vinduet, lim den inn med Ctrl+V eller et høyreklikk på Windows, og med Cmd+V på Mac, og trykk Enter. På Windows vises den som stjerner, og på Mac også.
 
 ### Nøkkelen var feil.
 

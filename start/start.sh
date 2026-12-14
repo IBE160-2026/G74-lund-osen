@@ -21,6 +21,10 @@
 set -u
 
 ADRESSE="http://127.0.0.1:8000"
+# Story 8.47 (tillegget 14.12 kl. 01:44): tiden første gang, fra nøkkelen er
+# limt inn til appen er åpen i nettleseren. Ikke målt ennå: fylles inn etter
+# gruppens prøve mandag 14.12. Gruppen anslår 5–7 minutter.
+FOERSTE_GANG_TID='[målt tid]'
 VERSJON="${1:-demo}"
 SVAR_JA="${OSE_START_SVAR_JA:-}"
 UTEN_NETTLESER="${OSE_START_UTEN_NETTLESER:-}"
@@ -121,6 +125,31 @@ frigjoer_porten() {
     echo "Den andre versjonen er stoppet, og porten er ledig."
 }
 
+# Story 8.47 (tillegget 14.12 kl. 01:44): nøkkelen vises som stjerner, som på
+# Windows. Ett tegn om gangen, uten ekko. Tilbaketasten sletter, og
+# kontrolltegn, som Ctrl+V i Terminal, tas ikke med. Nøkkelen skrives
+# aldri ut, bare en stjerne per tegn.
+les_noekkel() {
+    noekkel=""
+    while IFS= read -r -s -n1 tegn; do
+        [ -z "$tegn" ] && break
+        case "$tegn" in
+            $'\177'|$'\b')
+                [ -z "$noekkel" ] && continue
+                noekkel="${noekkel%?}"
+                printf '\b \b'
+                continue
+                ;;
+            [[:cntrl:]])
+                continue
+                ;;
+        esac
+        noekkel+=$tegn
+        printf '*'
+    done
+    echo
+}
+
 aapne() {
     if [ "$UTEN_NETTLESER" != "1" ]; then
         open "$1" 2>/dev/null || xdg-open "$1" 2>/dev/null || true
@@ -183,15 +212,20 @@ else
     unset OSE_DEMO
     [ -f .env ] || cp .env.example .env
     if ! grep -q '^EODHD_API_KEY=[^[:space:]]' .env; then
-        # Story 8.47 (gruppens svar 14.12 kl. 00:12): én linje, som på Windows,
-        # med Cmd+V. Hvor nøkkelen står hos EODHD, står i README-en og hjelpen.
-        echo "Lim inn API-nøkkelen fra EODHD her med Cmd+V, og trykk Enter. Den vises ikke, men den kommer med. Har du ingen ennå, lager du en gratis konto på siden som åpnes nå."
-        # Svaret 14.12 kl. 01:08, ordrett.
-        echo "Du finner nøkkelen under «API token» når du er logget inn på eodhd.com."
-        aapne "https://eodhd.com/register"
-        # Gjennomgangen av 9.34, BL8: linja sier alt, så spørsmålet er bare ordet.
-        read -r -s -p "Nøkkelen: " noekkel
+        # Story 8.47, tillegget 14.12 kl. 01:44 (rådet anbefalte det): boksen med de
+        # tre stegene ordrett, som på Windows, før nettleseren åpner EODHD, og
+        # spørsmålet rett under. Dashbordet åpnes direkte (sjekket 14.12).
+        strek="========================================================================"
         echo
+        echo "$strek"
+        echo "Nettleseren åpner nå eodhd.com."
+        echo "1. Lag en gratis konto, eller logg inn."
+        echo "2. Kopier «API token» med kopiknappen på https://eodhd.com/cp/dashboard."
+        echo "3. KOM TILBAKE TIL DETTE VINDUET og lim inn nøkkelen: høyreklikk eller Ctrl+V, og trykk Enter."
+        echo "$strek"
+        aapne "https://eodhd.com/cp/dashboard"
+        printf '%s' "Lim inn nøkkelen her og trykk Enter: "
+        les_noekkel
         noekkel="${noekkel//[[:space:]]/}"
         [ -n "$noekkel" ] || stopp "ingen nøkkel ble limt inn. Dobbeltklikk på nytt, og lim inn nøkkelen når vinduet spør."
         # Bare eieren kan lese .env.ny, som blir .env (gjennomgangen, BH6).
@@ -199,7 +233,8 @@ else
         printf 'EODHD_API_KEY=%s\n' "$noekkel" >> .env.ny
         mv .env.ny .env
         unset noekkel
-        echo "Nøkkelen er lagret i .env."
+        # Tillegget kl. 01:44: takke-setningen, uten Gemma på Mac (svaret kl. 00:28).
+        echo "Takk! Nøkkelen er lagret. Nå installeres resten av appen. Første gang tar det $FOERSTE_GANG_TID. Du trenger ikke gjøre noe. OSE Signal åpnes av seg selv i nettleseren når den er klar."
     fi
     echo "Henter kurser. Er alt hentet, brukes ingen kall."
     uv run python src/fetch_prices.py

@@ -32,6 +32,10 @@ $env:PYTHONIOENCODING = 'utf-8'
 # maskinen selv. Skriptet spør appen på 127.0.0.1, som webserveren lytter på.
 $Adresse = 'http://ose-signal.localhost:8000'
 $Lokal = 'http://127.0.0.1:8000'
+# Story 8.47 (tillegget 14.12 kl. 01:44): tiden første gang, fra nøkkelen er
+# limt inn til appen er åpen i nettleseren. Ikke målt ennå: fylles inn etter
+# gruppens prøve mandag 14.12. Gruppen anslår 5–7 minutter.
+$FoersteGangTid = '[målt tid]'
 $SvarJa = $env:OSE_START_SVAR_JA -eq '1'
 $server = $null
 # 3.5e: den andre versjonen fra mappa kjører fortsatt mens uv sync går.
@@ -277,15 +281,22 @@ if ($Versjon -eq 'demo') {
     $linjer = @(Get-Content -LiteralPath '.env' -Encoding UTF8)
     $harNoekkel = @($linjer | Where-Object { $_ -match '^EODHD_API_KEY=\S' }).Count -gt 0
     if (-not $harNoekkel) {
-        # Story 8.47 (gruppens svar 14.12 kl. 00:12): én linje, som sier
-        # høyreklikk eller Ctrl+V. Hvor nøkkelen står hos EODHD, står i
-        # README-en og hjelpen (spørsmål 1 i spesifikasjonen).
-        Write-Host 'Lim inn API-nøkkelen fra EODHD her med høyreklikk eller Ctrl+V, og trykk Enter. Den vises som stjerner. Har du ingen ennå, lager du en gratis konto på siden som åpnes nå.'
-        # Svaret 14.12 kl. 01:08, ordrett.
-        Write-Host 'Du finner nøkkelen under «API token» når du er logget inn på eodhd.com.'
-        if ($env:OSE_START_UTEN_NETTLESER -ne '1') { Start-Process 'https://eodhd.com/register' }
-        # Gjennomgangen av 9.34, BL8: linja sier alt, så spørsmålet er bare ordet.
-        $sikker = Read-Host 'Nøkkelen' -AsSecureString
+        # Story 8.47, tillegget 14.12 kl. 01:44 (rådet anbefalte det): boksen med de
+        # tre stegene ordrett før nettleseren åpner EODHD, og spørsmålet rett under.
+        # Den erstatter linjene fra svarene kl. 00:12 og 01:08. EODHD sender fra
+        # dashbordet til innlogging når man ikke er logget inn (sjekket 14.12), så
+        # dashbordet åpnes direkte.
+        $strek = '=' * 72
+        Write-Host ''
+        Write-Host $strek -ForegroundColor Yellow
+        Write-Host 'Nettleseren åpner nå eodhd.com.' -ForegroundColor Yellow
+        Write-Host '1. Lag en gratis konto, eller logg inn.' -ForegroundColor Yellow
+        Write-Host '2. Kopier «API token» med kopiknappen på https://eodhd.com/cp/dashboard.' -ForegroundColor Yellow
+        Write-Host '3. KOM TILBAKE TIL DETTE VINDUET og lim inn nøkkelen: høyreklikk eller Ctrl+V, og trykk Enter.' -ForegroundColor Yellow
+        Write-Host $strek -ForegroundColor Yellow
+        if ($env:OSE_START_UTEN_NETTLESER -ne '1') { Start-Process 'https://eodhd.com/cp/dashboard' }
+        # Read-Host legger til «: », og -AsSecureString viser stjerner.
+        $sikker = Read-Host 'Lim inn nøkkelen her og trykk Enter' -AsSecureString
         $peker = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($sikker)
         try {
             # Uten mellomrom og linjeskift, som i start.sh (gjennomgangen, BH7).
@@ -297,7 +308,8 @@ if ($Versjon -eq 'demo') {
         $nye = @($linjer | Where-Object { $_ -notmatch '^EODHD_API_KEY=' }) + "EODHD_API_KEY=$noekkel"
         [IO.File]::WriteAllText((Join-Path (Get-Location) '.env'), (($nye -join "`r`n") + "`r`n"), (New-Object System.Text.UTF8Encoding($false)))
         Remove-Variable noekkel, nye
-        Write-Host 'Nøkkelen er lagret i .env.'
+        # Tillegget kl. 01:44: takke-setningen rett etter at nøkkelen er lagret.
+        Write-Host "Takk! Nøkkelen er lagret. Nå installeres språkmodellen Gemma og resten av appen. Første gang tar det $FoersteGangTid. Du trenger ikke gjøre noe. OSE Signal åpnes av seg selv i nettleseren når den er klar."
     }
     # Story 8.47: første gang hentes Ollama og Gemma på Windows, uten
     # spørsmål, etter nøkkelen og før første henting. Bare den ekte versjonen.
