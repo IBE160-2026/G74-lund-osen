@@ -2,7 +2,7 @@
 title: "Skjermene i OSE Signal"
 status: aktiv
 created: 2026-11-22
-updated: 2026-12-12T13:28
+updated: 2026-12-14T02:04
 ---
 
 # Skjermene i OSE Signal
@@ -378,6 +378,8 @@ Ingen skjerm: hentingen sender merket «Utenfor målingen» til modellen for en 
 ### 10.15 Et tomt svar eller et avslag stopper bare KI-teksten for den ene aksjen
 
 Ingen skjerm: et tomt svar eller et avslag for én aksje stopper ikke KI-teksten for de andre, og siden sier «modellen ga ingen tekst da hentingen gikk». Demoen har ingen slik rad. [Spesifikasjonen](../_bmad-output/implementation-artifacts/spec-10-15-tomt-svar-gjelder-bare-den-ene-aksjen.md)
+
+*Rettet 2026-12-14 (story 8.49):* siden sier nå «KI-teksten kunne ikke lages for denne dagen: språkmodellen ga ingen tekst. Neste børsdag får KI-tekst som vanlig.», og «… språkmodellen svarte ikke …» når grunnen viser at modellen ikke svarte. [Spesifikasjonen](../_bmad-output/implementation-artifacts/spec-8-49-ki-grunnen-og-bunnlinja.md)
 
 ### 10.16 Teksten om én aksje består bare når hver setning er en av formene prompten gir
 

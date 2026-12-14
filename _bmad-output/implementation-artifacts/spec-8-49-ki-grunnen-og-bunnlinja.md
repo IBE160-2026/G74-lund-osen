@@ -2,7 +2,7 @@
 title: 'Story 8.49: KI-grunnen på sidene og bunnlinja'
 type: 'feature'
 created: '2026-12-14'
-updated: '2026-12-14T01:57'
+updated: '2026-12-14T02:07'
 status: 'in-progress'
 route: 'dispatch'
 baseline_commit: '21f09d8f'
@@ -136,8 +136,8 @@ tabellen.
 | «ga ingen ferdig tekst», «kunne ikke leses», «ikke et Modellsvar», «ugyldige verdier» | rad | `modellen_feilet` | som over | som over | B |
 | «modellen feilet» uten mer, eller en grunn appen ikke kjenner | rad | `modellen_feilet` | som over | som over | B |
 | Kontrollen stoppet teksten (FR-603) | rad, `besto=False` med tekst | `besto_ikke` | «Ingen KI-tekst for denne dagen: teksten sa mer enn regelen, og ble ikke vist.» | «Dagen er uten KI-tekst.» | K begge steder |
-| Vakten på siden (NFR-06) | rad besto, ord fra den korte lista | `stoppet_av_vakten` | «Ingen KI-tekst for denne dagen: teksten ble stoppet, fordi den kunne leses som et råd.» | «Dagen er uten KI-tekst.» | uendret på aksjesiden; forsiden får aksjesidens tekst |
-| Grunnlaget stemmer ikke med det siden viser | rad besto | `stemmer_ikke` / dagen | «… vurderingen er skrevet på nytt etter at teksten ble laget.» | «Dagen er uten KI-tekst.» | uendret på aksjesiden; forsiden: D |
+| Vakten på siden (NFR-06) | rad besto, ord fra den korte lista | `stoppet_av_vakten` | «Ingen KI-tekst for denne dagen: teksten ble stoppet, fordi den kunne leses som et råd.» | «Dagen er uten KI-tekst.» | V begge steder |
+| Grunnlaget stemmer ikke med det siden viser | rad besto | `stemmer_ikke` / dagen | «… vurderingen er skrevet på nytt etter at teksten ble laget.» | «Dagen er uten KI-tekst.» | S på aksjesiden, D på forsiden |
 | Ingen rad, siste dag, ekte versjon, ingen modell | ingen rad, ikke `ki-modell-klar` | `ingen_modell` | «… Den lages når kursene hentes, på en maskin med en språkmodell.» + «Slik slår du den på» | samme med «Dagen er uten KI-tekst.» + lenken | uendret («som i dag») |
 | Ingen rad, modellen klar | `ki-modell-klar` | `modellen_er_klar`, `…_senere` | «… teksten kommer ved neste henting.» / «… lages fra neste henting etter kl. 22, ikke for denne dagen.» | det samme | uendret |
 | Ingen rad, eldre dag eller KI av | ingen rad | `ingen_rad` | «… KI var slått av, eller modellen svarte ikke da hentingen gikk.» | «Dagen er uten KI-tekst.» | uendret: appen vet ikke hvilken |
@@ -147,12 +147,19 @@ tabellen.
 | KI av med bryteren, en periode | kapselen, valget | – | ingen melding | `DAGEN_AV`, `PERIODEN_UTEN` | uendret |
 | Loggen kunne ikke leses | unntak | `ukjent` | «Ingen KI-tekst for denne dagen.» | «Dagen er uten KI-tekst.» | uendret: appen vet ikke |
 
-**De nye tekstene** (ordrett også under «Til gruppen»):
+**De nye tekstene** (ordrett også under «Til gruppen»). *Rettet 14.12 etter
+gruppens svar kl. 02:05, steg 2:* A er gruppens ordlyd, og de andre er i samme
+form, også vakten og en vurdering skrevet på nytt på aksjesiden, som før var
+«uendret» i tabellen. Utkastet kl. 01:57 hadde «Den lages ikke på nytt for
+denne dagen. Språkmodellen prøves igjen når kursene for neste børsdag hentes.»
+i stedet for «for denne dagen» og den siste setningen.
 
-- **A:** «KI-teksten kunne ikke lages: språkmodellen svarte ikke. Den lages ikke på nytt for denne dagen. Språkmodellen prøves igjen når kursene for neste børsdag hentes.»
-- **B:** «KI-teksten kunne ikke lages: språkmodellen ga ingen tekst. Den lages ikke på nytt for denne dagen. Språkmodellen prøves igjen når kursene for neste børsdag hentes.»
-- **K:** «KI-teksten ble stoppet av kontrollen og vises ikke. Den lages ikke på nytt for denne dagen.»
-- **D** (bare forsiden): «Dagen er uten KI-tekst: det modellen fikk, er ikke det samme som siden viser nå.»
+- **A:** «KI-teksten kunne ikke lages for denne dagen: språkmodellen svarte ikke. Neste børsdag får KI-tekst som vanlig.»
+- **B:** «KI-teksten kunne ikke lages for denne dagen: språkmodellen ga ingen tekst. Neste børsdag får KI-tekst som vanlig.»
+- **K:** «KI-teksten for denne dagen ble stoppet av kontrollen og vises ikke. Neste børsdag får KI-tekst som vanlig.»
+- **V** (vakten, begge stedene): «KI-teksten for denne dagen vises ikke: den kunne leses som et råd. Neste børsdag får KI-tekst som vanlig.»
+- **S** (aksjesiden, vurderingen skrevet på nytt): «KI-teksten for denne dagen vises ikke: vurderingen er skrevet på nytt etter at teksten ble laget. Neste børsdag får KI-tekst som vanlig.»
+- **D** (forsiden, grunnlaget stemmer ikke): «KI-teksten for denne dagen vises ikke: det modellen fikk, er ikke det samme som siden viser nå. Neste børsdag får KI-tekst som vanlig.»
 
 Ingen tekst har tall, kurser eller grunnen fra raden (regel 16 og 21). Grunnen i
 raden står fortsatt bare i loggen.
@@ -263,22 +270,32 @@ side startes): bildene som viser bunnen av siden, viser linja til bilderunden.
 ## Til gruppen
 
 1. **«Den prøves igjen ved neste henting» stemmer ikke** for en dag som har
-   fått en rad om at modellen feilet (se «Om … er sant»). Gruppens ordlyd:
+   fått en rad om at modellen feilet (se «Om … er sant»). Ordlyden kl. 01:50:
    «KI-teksten kunne ikke lages: språkmodellen svarte ikke. Den prøves igjen ved
-   neste henting.» Forslaget, bygget: «KI-teksten kunne ikke lages: språkmodellen
-   svarte ikke. Den lages ikke på nytt for denne dagen. Språkmodellen prøves
-   igjen når kursene for neste børsdag hentes.»
-2. **Nye tekster** som ikke står ordrett i beskjeden, bygget som foreslått
-   (stående regel 08.12 kl. 21:43):
-   - B: «KI-teksten kunne ikke lages: språkmodellen ga ingen tekst. Den lages
-     ikke på nytt for denne dagen. Språkmodellen prøves igjen når kursene for
-     neste børsdag hentes.»
-   - K: «KI-teksten ble stoppet av kontrollen og vises ikke. Den lages ikke på
-     nytt for denne dagen.»
-   - D: «Dagen er uten KI-tekst: det modellen fikk, er ikke det samme som siden
-     viser nå.»
-   - Vakten på forsiden: aksjesidens tekst, «Ingen KI-tekst for denne dagen:
-     teksten ble stoppet, fordi den kunne leses som et råd.»
+   neste henting.» *Svart kl. 02:05, steg 2:* gruppens ordlyd er bygget ordrett:
+   «KI-teksten kunne ikke lages for denne dagen: språkmodellen svarte ikke.
+   Neste børsdag får KI-tekst som vanlig.»
+2. **Ordlydene for de andre grunnene**, i samme form (svaret kl. 02:05),
+   bygget som foreslått (stående regel 08.12 kl. 21:43), til morgenmeldingen:
+   - Språkmodellen ga ingen tekst (tomt svar, avslag, kortet av, ugyldig svar):
+     «KI-teksten kunne ikke lages for denne dagen: språkmodellen ga ingen
+     tekst. Neste børsdag får KI-tekst som vanlig.»
+   - Kontrollen stoppet teksten: «KI-teksten for denne dagen ble stoppet av
+     kontrollen og vises ikke. Neste børsdag får KI-tekst som vanlig.»
+   - Vakten stoppet teksten (aksjesiden og forsiden): «KI-teksten for denne
+     dagen vises ikke: den kunne leses som et råd. Neste børsdag får KI-tekst
+     som vanlig.»
+   - Vurderingen er skrevet på nytt (aksjesiden): «KI-teksten for denne dagen
+     vises ikke: vurderingen er skrevet på nytt etter at teksten ble laget.
+     Neste børsdag får KI-tekst som vanlig.»
+   - Grunnlaget stemmer ikke med siden (forsiden): «KI-teksten for denne dagen
+     vises ikke: det modellen fikk, er ikke det samme som siden viser nå. Neste
+     børsdag får KI-tekst som vanlig.»
+   - Uendret: ingen modell (med «Slik slår du den på»), modellen klar, ingen
+     rad, ingen rad for aksjen, demoen før siste dag, i ettertid, KI av og en
+     periode.
+   «Som vanlig» forutsetter at modellen svarer og KI ikke er slått av neste
+   børsdag; siden vet ikke det på forhånd.
 3. **A og B er to tekster, ikke én.** Svaret 30.11 kl. 20:34–20:40 (10.15) tok
    bort «modellen svarte ikke» fordi en rad uten tekst også kan være et tomt
    svar eller et avslag. Derfor sier siden A bare når grunnen viser at modellen
@@ -289,3 +306,22 @@ side startes): bildene som viser bunnen av siden, viser linja til bilderunden.
    gruppen en egen tekst for nøkkelen, er det en ny grunn.
 5. **Lav:** bildene som viser bunnen av siden, viser «Versjon 1 er ferdig.» til
    bilderunden.
+
+## Det som ble gjort
+
+*14.12 kl. 02:07 (`date`).* Gruppens svar kl. 02:08: én agent om gangen, så
+arbeidet stopper etter steg 1. pytest er ikke kjørt.
+
+- **Steg 1 er bygget:** `ki_visning.py` (tilstanden `modellen_svarte_ikke`,
+  `svarte_ikke()`, tekstene over, `Dagsvisning.uten`), `app.py` (forsiden viser
+  `uten`), PRD-en (FR-601, FR-603, FR-607) med linja i endringsloggen,
+  `docs/hjelp.md` og en Rettet-linje i `docs/skjermene.md`.
+  `AVTRYKK_BAK_AKSJESIDEN` og 16 av 18 i `AVTRYKK_BAK_DE_NYE_BILDENE` er regnet
+  ut på nytt, uten nye bilder. `ki_lokal.py`, `ki_tekst.py`, `ki_modell.py`,
+  `ki_dagen.py`, adapterne og `src/migrasjoner/` er ikke endret.
+- **Klassifiseringen er prøvd** med et skript i scratchpad (ikke pytest): de
+  ni grunnene fra adapterne der modellen ikke svarte, og «ikke kalt» med ett
+  symbol, gir A; de seks andre fra adapterne, «tom tekst», «modellen feilet» og
+  «ikke kalt» med tre symboler gir B.
+- **Steg 2 (bunnlinja) er ikke startet.** Det som gjenstår, står under
+  «Akseptkriteriene» (AK7, AK8), «Eldre tester som må endres» og «Dokumentene».
