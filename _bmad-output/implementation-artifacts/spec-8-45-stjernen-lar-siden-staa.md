@@ -2,7 +2,7 @@
 title: 'Story 8.45: Stjernen lar siden stå'
 type: 'feature'
 created: '2026-12-13'
-updated: 2026-12-13T18:51
+updated: 2026-12-14T01:20
 status: 'draft'
 route: 'dispatch'
 baseline_commit: '36a72fdf'
@@ -105,6 +105,14 @@ ingenting fra nettet i testene. Grenen flettes ikke før 8.44 er flettet. Den
 legges da oppå main, med hele testsettet og en gjennomgang med fire roller
 (ønsket kl. 13:55, steg 3).
 
+*Rettet 2026-12-14 (gjennomgangen, AKF1):* rekkefølgen mellom 8.44 og 8.45 er
+fri. Gruppens svar 13.12 kl. 14:00: «Rekkefølgen mellom 8.44 og 8.45 er fri:
+den som er grønn først, flettes først etter vilkårene for nattflett, og den
+andre legges oppå.» Svaret kl. 18:52 sier det samme: «etter 8.44 eller før,
+den som er grønn først». «Grenen flettes ikke før 8.44 er flettet» over, og
+«flettes først etter 8.44» under «Bakgrunn», gjaldt før svaret kl. 14:00.
+Grenen er lagt oppå main som `story-8-45-stjernen-paa-main`.
+
 ## Filene
 
 - `src/static/hjelp.js`: skriptet for stjernen, fra `c11b55ce`, nederst.
@@ -115,6 +123,8 @@ legges da oppå main, med hele testsettet og en gjennomgang med fire roller
 - `tests/test_docker.py`: avtrykkene, regnet ut på nytt, uten nye bilder.
 - `docs/hjelp.md`: setningen om stjernen, hvis den ikke stemmer etter
   rettingen.
+- *Lagt til 2026-12-14 (gjennomgangen):* `tests/test_hjelpefeltet.py`:
+  tiden og stderr i `_kjoer` (TH4).
 
 ## Det som er bygget
 
@@ -128,6 +138,14 @@ legges da oppå main, med hele testsettet og en gjennomgang med fire roller
   med `plass=lagret`. Ventetidene på 50–500 ms og `requestAnimationFrame` er
   borte fra skriptet. Setningen om stjernen i `docs/hjelp.md` er rettet
   (regel 19, se «Til gruppen»).
+
+*Rettet 2026-12-14 (gjennomgangen, BL5):* hashene over er fra grenen
+`story-8-45-stjernen`. Oppå main, på grenen `story-8-45-stjernen-paa-main`,
+er de `53d3b2b7` (var `5cd11b62`), `45cfbc3f` (var `20a220cb`) og `ebb5bac7`
+(var `877a4354`). `git diff` mellom de gamle og de nye viser ingen forskjell
+i `src/static/hjelp.js`, `src/app.py`, `tests/test_stjernen_8_45.py`,
+`tests/test_notatpanel_8_27.py` og `docs/hjelp.md`. Kjøringene under ble
+gjort på de gamle hashene.
 
 ## Den røde kjøringen
 
@@ -153,6 +171,10 @@ readme"`: 88 besto. Hele testsettet og `--dokumentene` er ikke kjørt, fordi
 instruksjonen sa bare stjernetestene. Det gjøres når grenen legges oppå main
 etter 8.44.
 
+*Rettet 2026-12-14 (gjennomgangen, AKF1):* «etter 8.44» gjaldt før svaret
+13.12 kl. 14:00, se «Begrensninger». Hele testsettet kjøres før grenen
+flettes, uansett rekkefølge.
+
 ## Avvik
 
 - **Testen venter ikke på `requestAnimationFrame` to ganger.** Det ble prøvd
@@ -170,6 +192,11 @@ etter 8.44.
   til før og går først, så plassen er rettet da. Testen måler også 400 ms
   etter, som i 8.44, så et hopp etterpå blir fanget. Kravet er det samme som
   i 8.44 (±1 px, og raden står i vinduet), nå på to tidspunkter.
+  *Rettet 2026-12-14 (gjennomgangen, BL2 og TH3):* «Skriptets lyttere er lagt
+  til før og går først» stemmer ikke. Testskriptet står nederst på siden og
+  legger til lytteren sin på «load» mens siden leses, før `hjelp.js`, som
+  lastes med `defer`, så testens lytter går først. Målingen venter nå én
+  `setTimeout`, så den kommer etter skriptets lytter. Kravet er det samme.
 - **Tiden for plassen sammenlignes som `aapnet < performance.timeOrigin`,
   ikke `tid >= performance.timeOrigin`.** Med `tid` fra `Date.now()` eller
   `performance.timeOrigin + performance.now()` ble plassen brukt bare
@@ -190,6 +217,129 @@ etter 8.44.
 *Godtatt 13.12 kl. 18:52 (gruppens svar, rådet anbefalte det):* de tre avvikene
 over er godtatt.
 
+## Gjennomgangen med fire roller (14.12)
+
+*Lagt til 2026-12-14.* Gjennomgangen av `origin/main..d0a1ef7b` med fire
+roller (BL, ECH, TH og AKF), og triagen 14.12 kl. 00:35, avgjorde hva som
+bygges. Grenen `story-8-45-stjernen-paa-main` står oppå main. Den flettes ikke
+før gruppen har svart på funnene som står åpne (regel 25).
+
+### Funnene som står åpne, som middels
+
+- **ECH1 (= BL1 og AKF2, lav):** når den siste raden i Min liste tas ut, på
+  `/min-liste` eller `/?vis=min`, la skriptet `plass=lagret` i skjemaet uten
+  en rad å holde fast i, så svaret kom uten anker og siden sto øverst. Det er
+  en tilbakegang mot main. Rettingen er bygget (under), og funnet står åpent
+  som middels til gruppen har svart.
+- **ECH2:** tastaturet og skjermleseren mister plassen. Ikke bygget, se
+  forslaget under «Til gruppen».
+- **TH1:** tidsvakta, slettingen og grensen på 30 s var bare sjekket med et
+  søk i teksten. Testene er bygget, uten endring i koden. Funnet står åpent.
+- **TH2 (= AKF3, lav):** at raden over brukes når raden blir borte, og
+  `/?vis=min`, var aldri prøvd. Testene er bygget, uten endring i koden.
+  Funnet står åpent.
+
+### Det som er bygget
+
+- `db2e1b68`: testen for den siste raden (ECH1), som feiler mot `d0a1ef7b`.
+- `f96f1de8`: uten en rad over eller under lagrer skriptet ingen plass og
+  legger ikke `plass=lagret` i skjemaet, så appen sender tilbake med
+  `#aksjetoppen` som før 8.45 (ECH1).
+- `a4f0e9fd`: testene for plassen som er lagret. En plass fra siden før blir
+  brukt og slettet, også når den er 20 s gammel. En som er 31 s gammel, blir
+  slettet og ikke brukt. En som er lagret av siden selv, blir liggende.
+  Plassen legges i sessionStorage fra et skript i `<head>`, som i
+  STRAKS-testen (TH1). Docstringen til tekstsøket lovet mer enn søket
+  sjekker, og er rettet (BL3).
+- `26d8cb48`: testene for en plass som er lagret for en annen sti, og for en
+  side som er åpnet med et anker. Stjernetestene sjekker at skriptet lagrer
+  stien (BL4, ECH3). Testene feiler mot `f96f1de8`.
+- `8d8da348`: skriptet lagrer stien (`location.pathname`). En plass for en
+  annen sti, eller på en side med et anker, slettes og brukes ikke (BL4,
+  ECH3).
+- `4d94d4da`: stjernetestene og STRAKS-testene tar NLYS ut av Min liste, der
+  raden over brukes, og BRFE og NLYS ut av `/?vis=min`. SEND fører hvilken
+  nabo testen måler (TH2, AKF3).
+- `5d5ad249`: målingen venter én `setTimeout`, til skriptets lytter på «load»
+  har gått. En ny test med hjulet prøver AK4 (BL2, TH3).
+- `afbeabef`: testen for at andre skjemaer ikke får plassen (TH6).
+- `e3945fb7`: `_kjoer` skriver tiden, returkoden og stderr når nettleseren
+  feiler eller ikke svarer, og advarer når den bruker over 60 s (TH4).
+- `a35ea010`: testen for notatpanelet kutter skriptet ved den første
+  overskriften «// Story » etter koden under 8.27, ikke ved stjernen (TH5).
+- `655b317f`: Rettet-linjer i epics og sprint-status (AKF1).
+- `85844b2b`: TH6 talte med «Lagre og følg med» i notatpanelet, som står i en
+  `<template>`. Docstringen til testen med hjulet lovet mer enn testen
+  sjekker (se mutantene).
+
+Avtrykkene i `tests/test_docker.py` er regnet ut på nytt i `f96f1de8` og
+`8d8da348`, uten nye bilder. Ingen tekst er endret på sidene, i
+`docs/hjelp.md`, i README-en eller i PRD-en.
+
+### De røde kjøringene
+
+14.12 (`date`), med låsen. Testfila og skriptet ble hentet fra commiten med
+`git show`, og etterpå satt tilbake til head:
+
+- Kl. 01:03, `db2e1b68` (ECH1): 4 av 4 feilet. Skriptet la `plass=lagret` i
+  skjemaet. Neste side kunne rulles til ankeret (390–564 px ned).
+  Kl. 01:04, med skriptet fra `f96f1de8`: 4 besto.
+- Kl. 01:04, `a4f0e9fd` (TH1, ingen endring i koden): 4 besto.
+- Kl. 01:04–01:07, `26d8cb48` (BL4): 18 feilet og 11 besto. Tilfellene «en
+  annen side» og «med et anker» feilet fordi plassen ble brukt. 15
+  stjernetester feilet fordi skriptet ikke lagret stien.
+  `test_stjernen_lar_siden_staa[/-BRFE-1280]` feilet fordi nettleseren ikke
+  svarte innen 120 s. På stderr, som `_kjoer` nå tar med (TH4), sto: «Failed
+  to claim pipe name plugin_browser_pipe_Default_; another process may already
+  own it: Ingen tilgang. (0x5)». Det er samme test som feilet 13.12 kl.
+  14:18. En annen agent kjørte hele testsettet for 8.44 før kl. 01:03. Om en
+  nettleser fra den kjøringen fortsatt var i gang, er ikke slått opp.
+
+### De grønne kjøringene
+
+14.12 (`date`), med låsen:
+
+- Kl. 01:07–01:16, på `655b317f`: `tests/test_stjernen_8_45.py` tre ganger.
+  42 besto og 1 feilet hver gang, alltid
+  `test_andre_skjemaer_faar_ikke_plassen`. Den feilet på tellingen, ikke på
+  plassen: ingen av skjemaene fikk `plass=lagret`. Rettet i `85844b2b`.
+- Kl. 01:09: `test_notatpanel_8_27.py`, `test_readme.py` og
+  `test_hjelpefeltet.py`: 141 besto. Kl. 01:10: `test_docker.py -k "avtrykk
+  or paa_nytt"`: 6 besto.
+- Kl. 01:17–01:19, med rettingen i `85844b2b`: TH6 og testen med hjulet
+  besto. Deretter besto hele `tests/test_stjernen_8_45.py`, 43 av 43. Ingen
+  nettleser brukte over 60 s.
+
+Hele testsettet og `--dokumentene` er ikke kjørt. Instruksjonen sa at bare
+de berørte testene skulle kjøres. Kjøringen 3 × 8 fra AK7 er ikke gjentatt
+med de nye testene.
+
+### Mutantene
+
+Mutantene ble prøvd 14.12 kl. 01:10–01:13 og kl. 01:17. Hver mutant er én
+endring i `src/static/hjelp.js`. Den ble kjørt mot testene på head og så
+tatt bort med `git checkout`:
+
+| Mutant | Testene | Utfallet |
+|---|---|---|
+| Tidsvakta borte (`if (false) lagret = null;`) | plassen som er lagret | 1 feilet: lagret av siden selv |
+| Slettingen borte | plassen som er lagret | 5 av 6 feilet |
+| Grensen 60 s | plassen som er lagret | 1 feilet: 31 s gammel |
+| Grensen 15 s | plassen som er lagret | 1 feilet: 20 s gammel |
+| Raden under før raden over | NLYS | 8 av 8 feilet |
+| `juster()` med en gang borte | hjulet | **besto** |
+| Lytteren på hjulet og de andre stopp-hendelsene borte | hjulet | feilet: siden ble flyttet 80 px tilbake |
+| Sjekken av stien borte | plassen som er lagret | 1 feilet: en annen side |
+| Sjekken av klassen «stjerne» borte | andre skjemaer | **besto** (kl. 01:17) |
+
+Testen med hjulet skiller ikke mellom rettingen som skjer med en gang, og
+rettingen etter skriftene. Trolig var `document.fonts.ready` allerede løst,
+så rettingen etter skriftene skjedde før DOMContentLoaded. Docstringen er
+rettet. At plassen rettes med en gang, er derfor bare sjekket med tekstsøket
+og indirekte med STRAKS-testen. Ingen av de andre skjemaene står i en
+tabellrad, så sjekken av klassen er ikke prøvd for seg. Det står i
+docstringen.
+
 ## Til gruppen
 
 - **`docs/hjelp.md`, avsnittet om Min liste.** Før: «Siden står etterpå ved
@@ -200,3 +350,22 @@ over er godtatt.
   *Godkjent ordrett 13.12 kl. 18:52 (gruppens svar).* 8.45 kan flettes i natt
   etter vilkårene fra kl. 12:42, med hele testsettet og gjennomgangen med fire
   roller først.
+- *Lagt til 2026-12-14 (gjennomgangen, ECH2, middels, ikke bygget):*
+  **Tastaturfokus.** ECH fant at tastaturet og skjermleseren mister plassen:
+  svaret kommer uten anker, og skriptet flytter ikke fokus, så neste Tab
+  begynner øverst på siden. Det er ikke prøvd i nettleseren i denne økta.
+  Forslaget fra ECH: skriptet
+  husker om stjerneknappen hadde fokus fra tastaturet (`:focus-visible`) da
+  skjemaet ble sendt. På neste side får samme knapp fokus med
+  `focus({preventScroll: true})`. Når raden er borte, får knappen i raden over
+  fokus, eller `#aksjetoppen`. Det er ikke bygget. Gruppen avgjør om det
+  skal bygges i 8.45, senere, eller ikke i det hele tatt. Funnet står åpent som
+  middels.
+- *Lagt til 2026-12-14 (etter ECH1):* **Setningen i `docs/hjelp.md`.** «Siden
+  står etterpå der den sto» stemmer ikke helt når den siste raden i Min liste
+  tas ut. Da står siden ved tabellen (`#aksjetoppen`), også med JavaScript.
+  Teksten er ikke endret, fordi instruksjonen var at det ikke skulle komme
+  ny tekst. Gruppen avgjør om setningen skal få et tillegg.
+- *Lagt til 2026-12-14:* **Et mulig blink ved 390 px** (ECH, «defer, ikke
+  sett»). Triagen sa at det skulle sjekkes med øynene etter rettingen. Det
+  er ikke gjort i denne økta.
