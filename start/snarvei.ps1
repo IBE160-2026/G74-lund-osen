@@ -91,12 +91,13 @@ function Kan-Lenke {
 
 function Skriv-Lenke([string]$Adresse) {
     # Gruppens tekst 14.12 kl. 00:12: «Trykk her for å åpne OSE Signal», uten
-    # adressen. Der ingen tekst kan trykkes på, står adressen uten http://.
+    # adressen. Svaret kl. 01:08: det gamle konsollvinduet, der ingen tekst kan
+    # trykkes på, viser bare teksten. Adressen står i hjelpen.
     if (Kan-Lenke) {
         $e = [char]27
         Write-Host "$e]8;;$Adresse$e\Trykk her for å åpne OSE Signal$e]8;;$e\"
     } else {
-        Write-Host "Åpnet ikke nettleseren seg, skriver du $($Adresse -replace '^https?://', '') i adressefeltet."
+        Write-Host 'Trykk her for å åpne OSE Signal'
     }
 }
 

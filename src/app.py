@@ -23,6 +23,7 @@ stier. Bare de to rutene roerer basen.
 """
 
 import hashlib
+import logging
 import os
 import re
 import sqlite3
@@ -276,6 +277,20 @@ def demokommando() -> str:
 # Feil som betyr at basen ikke kan aapnes eller migreres, som BASEFEIL i
 # hentingen. Siden svarer da 503 med grunnen i stedet for en traceback.
 BASEFEIL = (sqlite3.Error, OSError, MigrasjonsFeil, RuntimeError)
+
+
+def waitress_bare_feil() -> None:
+    """Story 8.47 (gruppens svar 14.12 kl. 01:08): vinduet på Windows viser
+    ikke adressen webserveren lytter på. waitress-serve setter loggeren
+    «waitress» til INFO før den importerer app:app, og skriver så «Serving on
+    http://127.0.0.1:8000». Med OSE_WAITRESS_BARE_FEIL=1, som start.ps1
+    setter, viser den bare advarsler og feil. Docker og start.sh setter den
+    ikke, og der står linja som før."""
+    if os.environ.get("OSE_WAITRESS_BARE_FEIL") == "1":
+        logging.getLogger("waitress").setLevel(logging.WARNING)
+
+
+waitress_bare_feil()
 
 app = Flask(__name__)
 # Story 2.7a: all stilen paa sidene, lenket fra _ramme.html.

@@ -183,11 +183,11 @@ function Frigjoer-Porten([bool]$Stopp) {
         } else {
             $hvem = 'et program skriptet ikke fant navnet på'
         }
-        Stopp "et annet program svarer allerede på $Adresse, og det er ikke OSE Signal fra denne mappa. Programmet er $hvem. Skriptet stopper aldri andre programmer. Er det demoen eller appen i Docker, stopper du den med docker compose --profile demo down i et terminalvindu i mappa med koden. Ellers lukker du programmet. Dobbeltklikk så på nytt."
+        Stopp "et annet program svarer allerede på porten, og det er ikke OSE Signal fra denne mappa. Programmet er $hvem. Skriptet stopper aldri andre programmer. Er det demoen eller appen i Docker, stopper du den med docker compose --profile demo down i et terminalvindu i mappa med koden. Ellers lukker du programmet. Dobbeltklikk så på nytt."
     }
     if (-not $Stopp) {
         $ider = ($lyttere | ForEach-Object { $_.Id }) -join ', '
-        Write-Host "Den andre versjonen av OSE Signal kjører allerede på $Adresse (prosess $ider). Den stoppes rett før denne starter appen, så den kjører videre hvis skriptet stopper før det."
+        Write-Host "Den andre versjonen av OSE Signal kjører allerede (prosess $ider). Den stoppes rett før denne starter appen, så den kjører videre hvis skriptet stopper før det."
         $script:AndreVersjon = $true
         return
     }
@@ -199,7 +199,7 @@ function Frigjoer-Porten([bool]$Stopp) {
     }
     for ($i = 0; $i -lt 30 -and (Opptatt); $i++) { Start-Sleep -Seconds 1 }
     if (Opptatt) {
-        Stopp "porten $Adresse ble ikke ledig etter 30 sekunder. Lukk vinduet der den andre versjonen kjører, og dobbeltklikk på nytt."
+        Stopp "porten ble ikke ledig etter 30 sekunder. Lukk vinduet der den andre versjonen kjører, og dobbeltklikk på nytt."
     }
     Write-Host 'Den andre versjonen er stoppet, og porten er ledig.'
 }
@@ -281,6 +281,8 @@ if ($Versjon -eq 'demo') {
         # høyreklikk eller Ctrl+V. Hvor nøkkelen står hos EODHD, står i
         # README-en og hjelpen (spørsmål 1 i spesifikasjonen).
         Write-Host 'Lim inn API-nøkkelen fra EODHD her med høyreklikk eller Ctrl+V, og trykk Enter. Den vises som stjerner. Har du ingen ennå, lager du en gratis konto på siden som åpnes nå.'
+        # Svaret 14.12 kl. 01:08, ordrett.
+        Write-Host 'Du finner nøkkelen under «API token» når du er logget inn på eodhd.com.'
         if ($env:OSE_START_UTEN_NETTLESER -ne '1') { Start-Process 'https://eodhd.com/register' }
         # Gjennomgangen av 9.34, BL8: linja sier alt, så spørsmålet er bare ordet.
         $sikker = Read-Host 'Nøkkelen' -AsSecureString
@@ -315,6 +317,10 @@ Frigjoer-Porten $true
 
 Write-Host 'Starter appen.'
 $env:PYTHONPATH = 'src'
+# Story 8.47 (gruppens svar 14.12 kl. 01:08): webserveren skriver ikke
+# «Serving on http://127.0.0.1:8000» i vinduet, bare advarsler og feil
+# (src/app.py). Docker og start.sh setter den ikke.
+$env:OSE_WAITRESS_BARE_FEIL = '1'
 # Forprøven 24.10 (funn 6): 8 tråder, så waitress ikke skriver «Task queue depth».
 $server = Start-Process -FilePath 'uv' -ArgumentList 'run', 'waitress-serve', '--listen=127.0.0.1:8000', '--threads=8', 'app:app' -NoNewWindow -PassThru
 # Uten Handle gir Windows PowerShell 5.1 ingen ExitCode etterpå.

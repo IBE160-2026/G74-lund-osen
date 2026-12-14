@@ -2,7 +2,7 @@
 title: "Hjelp til «Kom i gang»"
 status: aktiv
 created: 2026-10-11
-updated: 2026-12-14T00:52
+updated: 2026-12-14T01:13
 ---
 
 # Hjelp til «Kom i gang»
@@ -17,7 +17,7 @@ Etter «Pakk ut alle» på Windows ligger en `G74-lund-osen-main` inne i en anne
 
 ### Nettleseren åpnes ikke.
 
-Vinduet åpner appen i nettleseren når den svarer, første gang etter noen minutter. Før det lager det snarveien på skrivebordet i Windows, uten å spørre. Etterpå står «Trykk her for å åpne OSE Signal» i vinduet, og den åpner appen igjen. I det gamle konsollvinduet i Windows står adressen i stedet: skriv ose-signal.localhost:8000 i adressefeltet. 127.0.0.1:8000 virker også, og den adressen bruker Mac.
+Vinduet åpner appen i nettleseren når den svarer, første gang etter noen minutter. Før det lager det snarveien på skrivebordet i Windows, uten å spørre. Etterpå står «Trykk her for å åpne OSE Signal» i vinduet, og den åpner appen igjen. I det gamle konsollvinduet i Windows kan teksten ikke trykkes på: skriv da ose-signal.localhost:8000 i adressefeltet. 127.0.0.1:8000 virker også, og den adressen bruker Mac.
 
 ### Vinduet lukkes med en gang.
 

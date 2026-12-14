@@ -2,7 +2,7 @@
 title: "Installasjonen"
 status: aktiv
 created: 2026-11-08
-updated: 2026-12-14T00:52
+updated: 2026-12-14T01:13
 ---
 
 # Installasjonen
@@ -190,7 +190,7 @@ Når vinduet er åpent:
 - Første gang tar det noen minutter, fordi uv henter Python og pakkene appen bruker.
 - Den ekte versjonen på Windows henter første gang, etter nøkkelen, Ollama og Gemma, en gratis språkmodell som kjører på maskinen, i bakgrunnen og uten vinduer. Se [den lokale modellen](#ki-teksten).
 - På Windows lager vinduet første gang snarveien «OSE Signal» på skrivebordet, eller «OSE Signal (demo)» for demoen, med ikonet under, før nettleseren åpnes. Ikonet er de tre søylene fra logoen, med den høyeste i oransje. Finnes snarveien, skjer ingenting. Starter snarveien en annen kopi av appen, starter den denne kopien etterpå, og vinduet sier det. Sa du nei til snarveien før, lages den ikke: sletter du fila i `data` som begynner med `snarvei-nei`, lages den neste gang. Snarveien starter appen som dobbeltklikket.
-- Nettleseren åpner appen når den svarer, på http://ose-signal.localhost:8000 på Windows og http://127.0.0.1:8000 på Mac. Begge adressene virker. Etterpå står lenken «Trykk her for å åpne OSE Signal» i vinduet. I det gamle konsollvinduet i Windows, der ingen tekst kan trykkes på, står adressen i stedet.
+- Nettleseren åpner appen når den svarer, på http://ose-signal.localhost:8000 på Windows og http://127.0.0.1:8000 på Mac. Begge adressene virker. Etterpå står lenken «Trykk her for å åpne OSE Signal» i vinduet, og vinduet viser ingen adresse. I det gamle konsollvinduet i Windows kan ingen tekst trykkes på: skriv da ose-signal.localhost:8000 i adressefeltet.
 - Appen svarer bare på denne maskinen (127.0.0.1), så den kan ikke åpnes fra en mobil. Mobil kommer kanskje senere.
 - Stopp appen ved å lukke vinduet, eller med Ctrl+C.
 
@@ -200,7 +200,7 @@ Når vinduet er åpent:
 
 **Den ekte versjonen** starter bare i en kopi fra «Download ZIP», ikke i en klon av repoet med `.git`. Last ned ZIP-fila fra GitHub (Code → Download ZIP), pakk den ut og dobbeltklikk «Start den ekte versjonen» der. I en klon stopper vinduet før noe installeres eller hentes, så et dobbeltklikk der aldri henter med nøkkelen som ligger i den. Bruk din egen nøkkel. Demoen starter i begge. Vernet gjelder bare dobbeltklikket: kommandoene under «Uten Docker, med uv» og Docker henter også i en klon.
 
-Den ekte versjonen spør etter nøkkelen fra EODHD første gang, med én linje, og registreringssiden https://eodhd.com/register åpnes. Har du ingen konto, lager du en gratis. Har du en konto hos EODHD fra før, logger du inn. Nøkkelen står som «API token» under «Dashboard», med kopiknappen til høyre. Lim den inn i vinduet med Ctrl+V eller et høyreklikk på Windows, og med Cmd+V på Mac, og trykk Enter. På Windows vises den som stjerner, og på Mac vises den ikke. Den lagres bare i `.env` i mappa. Var den feil, sletter du det som står etter `EODHD_API_KEY=` i `.env`, så spør vinduet på nytt. Så hentes kursene før appen starter. Er alt hentet, brukes ingen kall.
+Den ekte versjonen spør etter nøkkelen fra EODHD første gang, og registreringssiden https://eodhd.com/register åpnes. Har du ingen konto, lager du en gratis. Har du en konto hos EODHD fra før, logger du inn. Nøkkelen står som «API token» under «Dashboard», med kopiknappen til høyre. Lim den inn i vinduet med Ctrl+V eller et høyreklikk på Windows, og med Cmd+V på Mac, og trykk Enter. På Windows vises den som stjerner, og på Mac vises den ikke. Den lagres bare i `.env` i mappa. Var den feil, sletter du det som står etter `EODHD_API_KEY=` i `.env`, så spør vinduet på nytt. Så hentes kursene før appen starter. Er alt hentet, brukes ingen kall.
 
 Skriptene står i [`start/`](../start/) og kjører de samme kommandoene som under «Uten Docker, med uv»: `uv sync`, så `uv run python src/demo.py` for demoen eller `uv run python src/fetch_prices.py` for den ekte versjonen. Webserveren startes med `uv run waitress-serve --listen=127.0.0.1:8000 --threads=8 app:app`, bare på 127.0.0.1 og uten debug, med 8 tråder, med `PYTHONPATH=src`, og `OSE_DEMO=1` i demoen. Den bruker port 8000, som Docker. Kjører OSE Signal allerede fra denne mappa, med webserveren fra `.venv` i mappa, sier skriptet fra og stopper den rett før webserveren starter, så den kjører videre hvis skriptet stopper før det, for eksempel fordi `uv sync` feiler. Feiler hentingen, starter appen likevel, og da stoppes den. Porten sjekkes igjen rett før webserveren, og et annet program som har tatt den i mellomtiden, stoppes ikke. Det gjelder også en webserver du har startet selv med kommandoen over. Et annet program på porten, også OSE Signal fra en annen mappe og demoen eller appen i Docker, stoppes aldri. Da sier vinduet hvilket program det er, og du stopper det selv, Docker med `docker compose --profile demo down`.
 

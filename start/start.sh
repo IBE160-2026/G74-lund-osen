@@ -186,6 +186,8 @@ else
         # Story 8.47 (gruppens svar 14.12 kl. 00:12): én linje, som på Windows,
         # med Cmd+V. Hvor nøkkelen står hos EODHD, står i README-en og hjelpen.
         echo "Lim inn API-nøkkelen fra EODHD her med Cmd+V, og trykk Enter. Den vises ikke, men den kommer med. Har du ingen ennå, lager du en gratis konto på siden som åpnes nå."
+        # Svaret 14.12 kl. 01:08, ordrett.
+        echo "Du finner nøkkelen under «API token» når du er logget inn på eodhd.com."
         aapne "https://eodhd.com/register"
         # Gjennomgangen av 9.34, BL8: linja sier alt, så spørsmålet er bare ordet.
         read -r -s -p "Nøkkelen: " noekkel
