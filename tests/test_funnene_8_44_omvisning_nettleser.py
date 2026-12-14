@@ -84,7 +84,10 @@ const rolig = async (maks = 2000) => {
     window.scrollY,
     ...Array.from(document.querySelectorAll(".omvisning, .omvisning-ring")).map(R),
   ]);
-  await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  // Bare setTimeout (vent): med --virtual-time-budget og --dump-dom kommer
+  // requestAnimationFrame ikke alltid, og skriptet ble stående (kjøringen
+  // 14.12 kl. 01:16–01:19).
+  await vent(20);
   const slutt = performance.now() + maks;
   let forrige = null;
   let like = 0;

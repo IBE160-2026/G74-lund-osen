@@ -56,12 +56,14 @@ ferdig({topp: hode ? hode.getBoundingClientRect().top : null, y: scrollY,
 def _rull_til(anker: str) -> str:
     """Skriptet som ruller til ankeret, som nettleseren gjør med en adresse
     som ender på #anker, og så måler."""
-    # Gjennomgangen 13.12 (TH11): vent til rullingen står stille i tre bilder
-    # på rad, i stedet for 100 ms.
+    # Gjennomgangen 13.12 (TH11): vent til rullingen står stille tre målinger
+    # på rad, 20 ms mellom, høyst 2 s, i stedet for 100 ms. Med setTimeout
+    # (vent), ikke requestAnimationFrame, som ikke alltid kommer med
+    # --virtual-time-budget (kjøringen 14.12 kl. 01:16).
     return (
         f"document.getElementById('{anker}').scrollIntoView();"
         " for (let y = null, like = 0, n = 0; like < 3 && n < 100; n++) {"
-        " await new Promise((r) => requestAnimationFrame(r));"
+        " await vent(20);"
         " like = window.scrollY === y ? like + 1 : 0; y = window.scrollY; }"
     ) + PERIODEHODET
 
