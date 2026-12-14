@@ -29,10 +29,9 @@ DEL_1 = [1, 2, 6, 13, 14, 15, 16, 17, 18, 5, 12, 24, 3]
 DEL_2 = [4, 7, 8, 10, 11, 9, 23, 25, 26, 19, 20, 21, 27, 22, 28, 29, 30]
 VALGSTEGET = 0
 FRA_KODET = "fra=%2Fmin-liste%3Fvis%3Dalle"
-# Stegene der boksen står øverst i vinduet. Funnet i testen av main 14.12
-# (svaret kl. 18:35, AK38 fra 8.44): fra 640 px står boksen nede til høyre
-# også i steg 15 og 16, så knappene står på samme sted i alle steg.
-OEVERST: set[int] = set()
+# Stegene der boksen står øverst i vinduet (8.39, spørsmål 20), så knappene
+# står et annet sted enn i de andre stegene.
+OEVERST = {15, 16}
 
 # Delene av omvisningen i demoen, side for side, i rekkefølgen den går.
 SEGMENTENE = [
@@ -352,8 +351,7 @@ def test_musa_naar_grafen_i_steg_16(klient, tmp_path, bredde, hoeyde):  # noqa: 
     aksjen = dataene(klient.get("/").data.decode("utf-8"))["aksjen"]
     html = klient.get(aksjen).data.decode("utf-8")
     i = next(j for j, s in enumerate(dataene(html)["steg"]) if s["nr"] == 16)
-    # Svaret 14.12 kl. 18:35: boksen står nede til høyre, og grafen synes over den.
-    skriptet = SYNES.replace("VELGER", json.dumps("svg.graf")).replace("BOKSEN_OEVERST", "false")
+    skriptet = SYNES.replace("VELGER", json.dumps("svg.graf")).replace("BOKSEN_OEVERST", "true")
     r = _kjoer(html, tmp_path, bredde, hoeyde, skriptet, _foer(aksjen, i=i, aksjen=aksjen))
     assert (r["tittel"], r["plass"], r["naas"]) == ("Merkene på kurslinja", True, True), r
 

@@ -458,9 +458,6 @@ def _steg(nr: int, side: str, tittel: str, **resten) -> dict:
         # vinduet; ellers står den nede, som i de andre stegene.
         # Story 8.42 (spørsmål 27): «smal» gir en smalere boks i steget, så
         # den står til høyre for det ringede på en bred skjerm (stil.css).
-        # Funnet i testen av main 14.12 (svaret kl. 18:35, AK38 fra 8.44):
-        # «grafen» er den smale boksen nede til høyre fra 640 px, og boksen
-        # øverst under 640 px.
         "boks": resten.get("boks", ""),
         # Story 8.48: delen (1 eller 2, og 0 i den gamle rekkefølgen), om
         # steget er valgsteget, og fra for aksjesiden åpnet fra Min liste.
@@ -1463,11 +1460,8 @@ def _alle_stegene(eksempel: Eksempel | None) -> list[dict]:
         # så grafen med navnene står under den, også ved 390 px. Spørsmål 21
         # (svaret 11.12 kl. 14:25): steget er delt i to, med ringen rundt hele
         # grafen med volumet og så rundt kurslinja.
-        # Funnet i testen av main 14.12 (svaret kl. 18:35, AK38 fra 8.44): fra
-        # 640 px står boksen nede til høyre som i de andre stegene, smal, så
-        # «Lukk», «Tilbake» og «Neste» står på samme sted. Under 640 px øverst.
-        _steg(15, "aksje", "Linjene i grafen", anker=["main figure svg.graf"], boks="grafen"),
-        _steg(16, "aksje", "Merkene på kurslinja", anker=["main figure svg.graf polyline.kurslinje"], boks="grafen"),
+        _steg(15, "aksje", "Linjene i grafen", anker=["main figure svg.graf"], boks="oeverst"),
+        _steg(16, "aksje", "Merkene på kurslinja", anker=["main figure svg.graf polyline.kurslinje"], boks="oeverst"),
         # Gjennomgangen av 8.38 (ECH12): ringen tar hele delen, som før; med bare
         # oppsettet gikk den 5 px inn under boksen ved 1920 px, uten å være for høy.
         _steg(17, "aksje", "Signalet forklart, med og uten KI", anker=["#ki-teksten", "#ki-teksten .ki-oppsett"]),

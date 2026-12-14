@@ -1906,17 +1906,13 @@ header.stripe button.sideknapp[hidden] { display: none; }
    (svaret kl. 14:25): boksen er bredere, så radene for T, B og I står på én
    linje og grafen med volumet får plass under boksen ved 1280 × 800. */
 .omvisning.oeverst { top: 16px; bottom: auto; width: min(600px, calc(100vw - 32px)); }
-/* Funnet i testen av main 14.12 (svaret kl. 18:35, AK38 fra 8.44): i steg 15
-   og 16 står boksen nede til høyre som ellers, smal (420 px), så knappene står
-   på samme sted i alle steg. Under 640 px øverst, som før (regelen under). */
-@media (min-width: 640px) { .omvisning.omvisning-grafen { width: min(420px, calc(100vw - 32px)); } }
 /* U140 (gruppens svar 14.12 kl. 13:25): i steget om de tre sjekkene er boksen
    bredere og dermed lavere, så prikken i det tredje kortet står over den og får
    ringen også ved 1366 × 768. På smal skjerm gjelder regelen under. */
 .omvisning.bred { width: min(640px, calc(100vw - 32px)); }
 @media (max-width: 639.98px) {
   .omvisning { left: 0; right: 0; bottom: 0; width: 100%; max-height: 50vh; border-radius: 16px 16px 0 0; }
-  .omvisning.oeverst, .omvisning.omvisning-grafen { top: 0; bottom: auto; width: 100%; border-radius: 0 0 16px 16px; }
+  .omvisning.oeverst { top: 0; bottom: auto; width: 100%; border-radius: 0 0 16px 16px; }
   .omvisning.bred { width: 100%; }
   .omvisning-kortene { grid-template-columns: 1fr; }
 }
