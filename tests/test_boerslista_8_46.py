@@ -347,6 +347,22 @@ class TestHentingen:
         assert (hent.mapper[0] / "symbolliste-OL-2026-09-22.json").read_bytes() == liste.svar
         assert _kodene(hent.base) == ["NYA", "NYB"]
 
+    def test_ctrl_c_gir_ingen_kall_for_lista(self, hent):
+        """Gjennomgangen av 8.46, T4 (BL5, ECH7): ville feilet hvis lista ble
+        hentet etter at brukeren stoppet hentingen med Ctrl+C. Basen finnes
+        og tabellen er tom, så uten avbruddet ville lista blitt hentet."""
+        hent.base.parent.mkdir(parents=True)
+        aapne_base(hent.base).close()
+
+        def avbryt(*_):
+            raise KeyboardInterrupt
+
+        liste = FalskListe()
+        with pytest.raises(KeyboardInterrupt):
+            hent(liste, hent=avbryt)
+        assert liste.kall == []
+        assert _kodene(hent.base) == [] and not hent.mapper[0].exists()
+
     def test_uten_nettfunksjonen_skjer_ingenting(self, hent):
         """Ville feilet hvis kjoer hentet lista uten at den fikk
         nettfunksjonen, som testene fra før ikke gir."""
