@@ -513,3 +513,53 @@ class TestDemoen:
         _skriv_i_demoen(_endret(dagsraden, besto=False, grunn="2: tallet"))
         del_ = _boersdagen(_side(demoklient, "/"))
         assert f'<p class="uten">{KONTROLLEN}</p>' in del_ and 'class="ki-tekst"' not in del_
+
+
+# --- Steg 2: bunnlinja (gruppens svar 14.12 kl. 01:50, steg 2) ---------------
+
+LINJA = "Versjon 1 er ferdig"
+SIDENE = ("/", "/min-liste", "/folg", "/innstillinger", "/finnes-ikke-8-49")
+
+
+def _bunnen(klient, adresse: str) -> str:
+    svar = klient.get(adresse)
+    assert svar.status_code in (200, 404), adresse
+    return svar.data.decode("utf-8")
+
+
+class TestBunnlinja:
+    """AK7 og AK8."""
+
+    def test_borte_i_den_ekte_versjonen(self, klient, aksje):
+        """AK7: ville feilet hvis «Versjon 1 er ferdig.» eller under-arbeid sto
+        på en side i den ekte versjonen, også aksjesiden og feilsiden, eller
+        footer-en som gir luften under siden, var borte."""
+        for adresse in (*SIDENE, "/aksje/EQNR"):
+            html = _bunnen(klient, adresse)
+            assert LINJA not in html and "under-arbeid" not in html, adresse
+            assert '<footer class="bunnlinje">' in html, adresse
+
+    def test_borte_i_demoen(self, demoklient, demoraden):
+        """AK7 i demoen."""
+        for adresse in (*SIDENE, f"/aksje/{demoraden.emne.symbol}"):
+            html = _bunnen(demoklient, adresse)
+            assert LINJA not in html and "under-arbeid" not in html, adresse
+            assert '<footer class="bunnlinje">' in html, adresse
+
+    def test_innstillingen_og_regelen_er_tatt_bort(self):
+        """AK7: ville feilet hvis UNDER_ARBEID eller UNDER_ARBEID_TEKST sto
+        igjen i app.py, avsnittet i _ramme.html eller regelen i stil.css."""
+        from pathlib import Path
+
+        rot = Path(__file__).resolve().parent.parent
+        assert not hasattr(app_modul, "UNDER_ARBEID") and not hasattr(app_modul, "UNDER_ARBEID_TEKST")
+        assert "under_arbeid" not in (rot / "src" / "templates" / "_ramme.html").read_text(encoding="utf-8")
+        assert "footer.bunnlinje p" not in (rot / "src" / "static" / "stil.css").read_text(encoding="utf-8")
+
+    def test_readme_beholder_setningen(self):
+        """AK8: ville feilet hvis README-en mistet «Versjon 1 er ferdig: …» i
+        innledningen; det er bare bunnen av sidene i appen som endres."""
+        from pathlib import Path
+
+        readme = (Path(__file__).resolve().parent.parent / "README.md").read_text(encoding="utf-8")
+        assert "Versjon 1 er ferdig:" in readme
