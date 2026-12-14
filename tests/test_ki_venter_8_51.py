@@ -406,3 +406,71 @@ class TestKommandoenBareNaarStegetKjoerer:
         falsk = LasteOllama()
         assert self.kommandoen(stier, OEYEBLIKK, falsk) == (0, "")
         assert falsk.kall == []
+
+
+class TestTidenGikkUtVedStart:
+    """T3 i gjennomgangen av 8.51: går tiden ut i kommandoen, skriver den
+    data/ki-lasting-feilet med klokkeslettet, og hentingen i samme start
+    hopper over lastingen, uten rader og uten å slette merket. Fila brukes
+    én gang, og bare når den er fersk (ki_lokal.FERSK)."""
+
+    def _kommandoen(self, stier, hent):
+        import ki_last
+        from test_ki_tekst import OEYEBLIKK
+
+        _, base = stier
+        ut = io.StringIO()
+        kode = ki_last.kjoer(base.parent.parent / ".env", {}, ut, hent=hent, base_sti=base, klokke=lambda: OEYEBLIKK)
+        return kode, base.parent.parent / ki_lokal.LASTING_FEILET_FIL
+
+    def test_kommandoen_skriver_fila_naar_tiden_gaar_ut(self, stier):
+        from test_ki_tekst import OEYEBLIKK
+
+        kode, fil = self._kommandoen(stier, LasteOllama(requests.Timeout("for sent")))
+        assert kode == 1 and fil.read_text(encoding="utf-8").strip() == OEYEBLIKK.isoformat()
+
+    @pytest.mark.parametrize("lasting", [(200, LASTET), (500, None)])
+    def test_ingen_fil_ellers(self, stier, lasting):
+        """Ville feilet hvis en annen feil enn tidsavbrudd, eller en lasting
+        som lyktes, fikk hentingen til å hoppe over lastingen."""
+        _, fil = self._kommandoen(stier, LasteOllama(lasting))
+        assert not fil.exists()
+
+    def _steget(self, stier, skrevet_minutter_foer):
+        from datetime import timedelta
+
+        from test_ki_tekst import OEYEBLIKK, TIRSDAG
+
+        raa, base = stier
+        kjoer(raa, base, None)
+        data = base.parent.parent
+        merke = ki_tekst.modellmerket(base)
+        merke.write_text("klar\n", encoding="utf-8")
+        fil = data / ki_lokal.LASTING_FEILET_FIL
+        fil.write_text((OEYEBLIKK - timedelta(minutes=skrevet_minutter_foer)).isoformat() + "\n", encoding="utf-8")
+        falsk, linjer = LasteOllama(), []
+        ki_tekst.lag_ki_tekster(
+            base, TIRSDAG, lambda: OEYEBLIKK, OllamaModell(hent=falsk), linjer.append, med_dagen=True, merke=merke
+        )
+        return falsk, linjer, merke, fil
+
+    def test_hentingen_hopper_over_lastingen(self, stier):
+        """Ville feilet hvis hentingen ventet 10 minutter til, skrev rader
+        eller slettet merket."""
+        falsk, linjer, merke, fil = self._steget(stier, 5)
+        assert falsk.lastinger == [] and falsk.tekster == 0
+        assert all(r is None for r in radene(stier[1]).values()) and dagens_rad(stier[1]) is None
+        assert merke.is_file() and not fil.exists()
+        assert any(
+            l.startswith(
+                "Ingen KI-tekst for børsdagen 2026-09-22 ennå: språkmodellen ble ikke klar innen 10 minutter da "
+                "appen startet. "
+            )
+            for l in linjer
+        )
+
+    def test_en_gammel_fil_gjelder_ikke(self, stier):
+        """En fil fra en tidligere start hindrer ikke lastingen."""
+        falsk, _, _, fil = self._steget(stier, 40)
+        assert len(falsk.lastinger) == 1 and falsk.tekster == 16
+        assert not fil.exists()
