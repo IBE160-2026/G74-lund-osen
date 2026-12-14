@@ -310,7 +310,8 @@ def test_nettleseren_aapnes_etter_at_siden_svarer(navn):
     siden svarte, eller registreringssiden ble aapnet uten at noekkelen
     manglet."""
     kode = "\n".join(_kode(SKRIPTENE[navn]))
-    klar = kode.index("Appen kjører.")
+    # T7 i 8.47 (gruppens svar 14.12): linja med adressen er tilbake på Mac.
+    klar = kode.index({"start.ps1": "Appen kjører.", "start.sh": "Appen kjører på $ADRESSE."}[navn])
     aapne = {"start.ps1": "Start-Process $Adresse", "start.sh": 'aapne "$ADRESSE"'}[navn]
     assert kode.count(aapne) == 1 and kode.index(aapne) > klar
     mangler = {

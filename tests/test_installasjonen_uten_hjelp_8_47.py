@@ -827,9 +827,19 @@ class TestAdressen:
         """Ville feilet hvis linjene om appen fortsatt hadde adressen."""
         meldinger = "\n".join(_meldingene(sti))
         # Svaret 14.12 kl. 01:47: «Åpner OSE Signal …» i stedet for «Starter appen.».
-        assert "Åpner OSE Signal …" in meldinger and "Appen kjører." in meldinger
-        assert "Starter appen på" not in meldinger and "Appen kjører på" not in meldinger
+        assert "Åpner OSE Signal …" in meldinger
+        assert "Starter appen på" not in meldinger
         assert "appen svarte ikke etter 2 minutter." in meldinger
+        # T7 (gruppens svar 14.12, «Linja tilbake på Mac»): Mac viser adressen
+        # som før 8.47, fordi Terminal kanskje ikke kan trykke på lenken, og
+        # http://127.0.0.1:8000 virker alltid der. Windows viser den ikke.
+        if sti == PS1:
+            assert "Appen kjører." in meldinger and "Appen kjører på" not in meldinger
+        else:
+            kode = _kode(SH)
+            assert kode.count('echo "Appen kjører på $ADRESSE."') == 1 and 'echo "Appen kjører."' not in kode
+            assert kode.index('echo "Appen kjører på $ADRESSE."') < kode.index('aapne "$ADRESSE"')
+            assert 'ADRESSE="http://127.0.0.1:8000"' in kode
 
 
 class TestLenken:
