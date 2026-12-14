@@ -36,7 +36,7 @@ Versjon 1 er ferdig. Under «Ekstra» i «Status» finner du det som er utviklet
 ### Enklest: dobbeltklikk (anbefalt)
 
 1. **Last ned koden** med [den direkte lenken](https://github.com/IBE160-2026/G74-lund-osen/archive/refs/heads/main.zip).
-2. **Pakk ut.** Windows: høyreklikk fila i Nedlastinger og velg «Pakk ut alle». Mac: dobbeltklikk fila. Ikke start fra inne i ZIP-fila.
+2. **Pakk ut.** Windows: høyreklikk fila i Nedlastinger og velg «Pakk ut alle». Mac: dobbeltklikk fila. Ikke start fra inne i ZIP-fila. Har du lastet ned før, slett den gamle mappa og ZIP-fila først, så du får siste versjon.
 3. **Åpne** mappa `G74-lund-osen-main`, der README ligger, og **dobbeltklikk «Start den ekte versjonen»**. På Windows: den uten `.command`.
    **Første gang** kan Windows og Mac stoppe fila fordi den er lastet ned fra nettet. Slik går du videre: [Windows](docs/hjelp.md#windows-advarer-mot-fila) og [Mac](docs/hjelp.md#mac-sier-at-fila-ikke-kan-åpnes).
 [[8.47 flettet: steg 4 og 5 under]]
