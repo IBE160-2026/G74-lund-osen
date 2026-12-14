@@ -1,0 +1,293 @@
+"""Story 8.51: KI venter på modellen (kravet 14.12 kl. 01:52, gruppens svar
+kl. 02:05).
+
+Før første tekst laster hentingen Gemma med en egen øvre grense, og
+kommandoen src/ki_last.py gjør det samme før hentingen i startvinduet.
+Svarer modellen ikke innen grensen, skrives ingen rader for dagen, og neste
+kjøring lager dem uten kall til EODHD. Alt går mot en falsk Ollama gjennom
+den injiserbare hent i OllamaModell (AD-2). Ingen test kaller Ollama eller
+EODHD (AD-8, regel 6).
+"""
+
+import io
+import threading
+
+import pytest
+import requests
+
+import ki_anthropic
+import ki_gemini
+import ki_lokal
+import ki_openai
+import ki_tekst
+from ki_lokal import MODELL, STANDARD_URL, OllamaModell
+from test_ki_dagen import dagens_rad
+from test_ki_lokal import FalskOllama
+from test_ki_tekst import GOD_TEKST, kjoer, radene
+
+START = "Starter språkmodellen (gemma4:e4b). Første gang etter en omstart kan det ta noen minutter."
+KLAR = "Språkmodellen er klar."
+LASTET = {"model": MODELL, "created_at": "2026-12-14T01:00:00Z", "response": "", "done": True}
+# Kommandoen (gruppens svar kl. 02:05): linja ordrett, i to deler.
+LINJA = "Starter språkmodellen Gemma … (første gang kan det ta noen minutter) … "
+TIDEN_UTE = "språkmodellen ble ikke klar innen 10 minutter"
+
+
+class LasteOllama(FalskOllama):
+    """FalskOllama der lastingen, /api/generate uten prompt, har sitt eget
+    utfall: (status, svar) eller en feil som reises."""
+
+    def __init__(self, lasting=(200, LASTET), **kw):
+        super().__init__(tekst=GOD_TEKST, **kw)
+        self.lasting = lasting
+        self.lastinger: list[tuple[dict, float]] = []
+        self.tekster = 0
+
+    def __call__(self, metode, url, json, tidsfrist):
+        if url.endswith("/api/generate") and isinstance(json, dict) and "prompt" not in json:
+            self.kall.append((metode, url, json, tidsfrist))
+            self.lastinger.append((json, tidsfrist))
+            if isinstance(self.lasting, BaseException):
+                raise self.lasting
+            return self.lasting
+        if url.endswith("/api/generate"):
+            self.tekster += 1
+        return super().__call__(metode, url, json, tidsfrist)
+
+
+@pytest.fixture
+def stier(tmp_path):
+    return tmp_path / "raa", tmp_path / "db" / "ose.db"
+
+
+class TestLastingen:
+    """Punkt 1 i rettingen: lastingen i OllamaModell."""
+
+    def test_generate_uten_prompt_med_keep_alive_og_egen_grense(self):
+        """Ollamas dokumentasjon: en tom prompt laster modellen. Ville feilet
+        uten lastingen, med fristen for en tekst, eller med en prompt."""
+        falsk, linjer = LasteOllama(), []
+        assert OllamaModell(hent=falsk).last(linjer.append) is None
+        assert falsk.kall == [
+            ("POST", f"{STANDARD_URL}/api/generate", {"model": MODELL, "keep_alive": "30m"}, 600),
+        ]
+        assert linjer == [START, KLAR]
+
+    def test_grensene(self):
+        """Grensen for lastingen er 10 minutter, og fristen for hver tekst
+        står på 180 s (punkt 3)."""
+        assert ki_lokal.LASTEGRENSE == 600
+        assert ki_lokal.TIDSFRIST == 180
+
+    @pytest.mark.parametrize(
+        ("lasting", "grunn"),
+        [
+            (requests.Timeout("for sent"), TIDEN_UTE),
+            ((500, {"error": "hemmelig feiltekst"}), "språkmodellen kunne ikke startes: Ollama svarte HTTP 500"),
+            ((404, {"error": "hemmelig feiltekst"}), f"modellen {MODELL} er ikke hentet (ollama pull {MODELL})"),
+            (requests.ConnectionError("borte"), "Ollama svarer ikke (kjører den?)"),
+            (
+                requests.exceptions.ChunkedEncodingError("brutt"),
+                "språkmodellen kunne ikke startes (ChunkedEncodingError)",
+            ),
+        ],
+    )
+    def test_feil_gir_grunnen(self, lasting, grunn):
+        """Ville feilet hvis en feil i lastingen kastet, sa at modellen var
+        klar, eller skrev Ollamas feiltekst eller adressen."""
+        linjer = []
+        assert OllamaModell(hent=LasteOllama(lasting)).last(linjer.append) == grunn
+        assert linjer == [START]
+        assert not any("hemmelig" in l or "11434" in l for l in [*linjer, grunn])
+
+    def test_ventelinja_og_grensen_naar_den_henger(self):
+        """Lastingen går i en egen tråd, så utskriften sier at den venter.
+        Ville feilet hvis den ventet uten en linje, eller forbi grensen."""
+        slipp = threading.Event()
+
+        def henger(metode, url, json, frist):
+            slipp.wait(5)
+            raise requests.Timeout("for sent")
+
+        linjer = []
+        try:
+            grunn = OllamaModell(hent=henger, lastegrense=0.3, fremdrift=0.05).last(linjer.append)
+        finally:
+            slipp.set()
+        assert grunn.startswith("språkmodellen ble ikke klar innen")
+        assert linjer[0] == START
+        venter = [l for l in linjer if l.startswith("Venter fortsatt på språkmodellen, ")]
+        assert venter and all(l.endswith(" min så langt. Grensen er 0 s.") for l in venter)
+        assert KLAR not in linjer
+
+    def test_nettsperren_svelges_ikke(self):
+        """En AssertionError i tråden (nettsperren i testene) reises igjen."""
+
+        def sperret(*_a):
+            raise AssertionError("nettverk i test")
+
+        with pytest.raises(AssertionError):
+            OllamaModell(hent=sperret).last(lambda _: None)
+
+    def test_skytjenestene_har_ingen_lasting(self):
+        """Gjelder bare lokal (punkt 2): skytjenestene røres ikke."""
+        for klasse in (ki_gemini.GeminiModell, ki_anthropic.AnthropicModell, ki_openai.OpenAIModell):
+            assert not hasattr(klasse, "last"), klasse
+
+
+class TestSteget:
+    """Punkt 1, 2 og 4: lastingen i KI-steget i hentingen."""
+
+    def test_lasting_innen_grensen_gir_radene(self, stier):
+        """Ville feilet hvis første tekst ble bedt om før modellen var
+        lastet, eller lastingen ikke var med."""
+        raa, base = stier
+        falsk = LasteOllama()
+        kode, _, ut = kjoer(raa, base, OllamaModell(hent=falsk))
+        assert kode == 0
+        assert all(r is not None for r in radene(base).values()) and dagens_rad(base) is not None
+        assert len(falsk.lastinger) == 1 and falsk.tekster == 16
+        generate = [k for k in falsk.kall if k[1].endswith("/api/generate")]
+        assert "prompt" not in generate[0][2] and all("prompt" in k[2] for k in generate[1:])
+        assert ut.index(START) < ut.index(KLAR) < ut.index("KI-tekst for børsdagen 2026-09-22")
+
+    @pytest.mark.parametrize(
+        ("lasting", "grunn"),
+        [
+            (requests.Timeout("for sent"), TIDEN_UTE),
+            ((500, None), "språkmodellen kunne ikke startes: Ollama svarte HTTP 500"),
+        ],
+    )
+    def test_lasting_som_feiler_gir_ingen_rader(self, stier, lasting, grunn):
+        """Som når Ollama ikke svarer i dag: ingen rader for aksjene eller
+        dagen, ingen tekst bedt om, og utskriften sier hvorfor og at steget
+        prøves igjen. Ville feilet hvis alle fikk en rad om at modellen
+        feilet, som 14.12 kl. 01:42."""
+        raa, base = stier
+        falsk = LasteOllama(lasting)
+        kode, _, ut = kjoer(raa, base, OllamaModell(hent=falsk))
+        assert kode == 0
+        assert all(r is None for r in radene(base).values()) and dagens_rad(base) is None
+        assert falsk.tekster == 0
+        assert (
+            f"Ingen KI-tekst for børsdagen 2026-09-22 ennå: {grunn}. Ingen rader er skrevet i KI-loggen, "
+            "og 15 aksjer venter på teksten. Lukk gjerne programmer som bruker mye minne, så språkmodellen "
+            "får plass. Steget prøves igjen neste gang hentingen kjøres før midnatt, også når appen startes "
+            "på nytt. Det gir 0 kall til EODHD. Teksten om dagen venter også."
+        ) in ut
+
+    def test_neste_kjoering_lager_radene_uten_kall(self, stier):
+        """Punkt 4: kursene finnes, så neste kjøring for samme børsdag lager
+        radene med 0 kall til EODHD. Ville feilet hvis den hentet kursene på
+        nytt, eller lot radene mangle."""
+        raa, base = stier
+        kjoer(raa, base, OllamaModell(hent=LasteOllama(requests.Timeout("for sent"))))
+        assert all(r is None for r in radene(base).values())
+        kode, kall, ut = kjoer(raa, base, OllamaModell(hent=LasteOllama()))
+        assert kode == 0 and kall == []
+        assert "Ingenting å hente (FR-402). 0 kall brukt." in ut
+        assert all(r is not None for r in radene(base).values()) and dagens_rad(base) is not None
+
+    def test_raadet_for_lastingen(self):
+        """Rådet etter en lasting som feilet, også ved første henting."""
+        assert ki_tekst._hva_naa(TIDEN_UTE) == "Lukk gjerne programmer som bruker mye minne, så språkmodellen får plass"
+
+    def test_en_modell_uten_lasting_skriver_ingenting(self):
+        """Skytjenestene og de falske modellene har ingen last, og sjekken
+        er som før for dem."""
+
+        class Sky:
+            tjeneste, modell = "gemini", "gemini-x"
+
+            def sjekk(self):
+                return None
+
+        linjer = []
+        assert ki_tekst._ikke_klar(Sky(), linjer.append) is None
+        assert linjer == []
+
+
+class TestKommandoen:
+    """Gruppens svar kl. 02:05: src/ki_last.py laster modellen før hentingen
+    i startvinduet, med linja ordrett."""
+
+    @pytest.fixture
+    def env_fil(self, tmp_path):
+        return tmp_path / ".env"
+
+    def kjoer_kommandoen(self, env_fil, miljoe, hent):
+        import ki_last
+
+        ut = io.StringIO()
+        kode = ki_last.kjoer(env_fil, miljoe, ut, hent=hent)
+        return kode, ut.getvalue()
+
+    @pytest.mark.parametrize("miljoe", [{}, {"OSE_KI_TJENESTE": "lokal"}, {"OSE_KI_TJENESTE": " Lokal "}])
+    def test_laster_og_skriver_linja(self, env_fil, miljoe):
+        """Ville feilet uten linja ordrett, med en annen grense, eller uten
+        lastingen. Uten variabelen gjelder lokal (FR-608)."""
+        falsk = LasteOllama()
+        kode, ut = self.kjoer_kommandoen(env_fil, miljoe, falsk)
+        assert (kode, ut) == (0, LINJA + "ferdig\n")
+        assert falsk.lastinger == [({"model": MODELL, "keep_alive": "30m"}, 600)]
+        assert falsk.tekster == 0
+        assert all(k[1].startswith(STANDARD_URL) for k in falsk.kall)
+
+    @pytest.mark.parametrize("tjeneste", ["av", "gemini", "anthropic", "openai"])
+    def test_gjoer_ingenting_uten_lokal(self, env_fil, tjeneste):
+        """Ville feilet hvis kommandoen skrev noe, ga en annen kode enn 0,
+        eller kalte noe når tjenesten ikke er lokal."""
+        falsk = LasteOllama()
+        assert self.kjoer_kommandoen(env_fil, {"OSE_KI_TJENESTE": tjeneste}, falsk) == (0, "")
+        assert falsk.kall == []
+
+    def test_leser_tjenesten_fra_env(self, env_fil):
+        env_fil.write_text("OSE_KI_TJENESTE=av\n", encoding="utf-8")
+        falsk = LasteOllama()
+        assert self.kjoer_kommandoen(env_fil, {}, falsk) == (0, "")
+        assert falsk.kall == []
+
+    @pytest.mark.parametrize(
+        ("lasting", "grunn"),
+        [
+            (requests.Timeout("for sent"), TIDEN_UTE),
+            ((500, None), "språkmodellen kunne ikke startes: Ollama svarte HTTP 500"),
+        ],
+    )
+    def test_feil_gir_en_kort_linje_og_kode_1(self, env_fil, lasting, grunn):
+        """Ville feilet hvis en lasting som feilet, ga kode 0, kastet, eller
+        sto uten grunnen."""
+        kode, ut = self.kjoer_kommandoen(env_fil, {"OSE_KI_TJENESTE": "lokal"}, LasteOllama(lasting))
+        assert kode == 1
+        assert ut == (
+            LINJA + "ikke ferdig\n"
+            f"Grunnen: {grunn}. Appen starter likevel, og KI-teksten prøves igjen ved neste henting.\n"
+        )
+
+    def test_ollama_som_ikke_svarer(self, env_fil):
+        """Sjekken før lastingen: svarer ikke Ollama, gis grunnen, kode 1."""
+
+        def nede(*_a):
+            raise requests.ConnectionError("nede")
+
+        kode, ut = self.kjoer_kommandoen(env_fil, {}, nede)
+        assert kode == 1
+        assert ut.endswith(
+            "Grunnen: Ollama svarer ikke (kjører den?). Appen starter likevel, og KI-teksten "
+            "prøves igjen ved neste henting.\n"
+        )
+
+    def test_uventet_feil_stopper_ikke(self, env_fil):
+        """Kommandoen stopper aldri appen: en uventet feil gir kode 2 og én
+        kort linje, uten sporet."""
+
+        def feil(*_a):
+            raise ValueError("noe rart")
+
+        kode, ut = self.kjoer_kommandoen(env_fil, {}, feil)
+        assert kode == 2
+        assert ut == (
+            LINJA + "ikke ferdig\n"
+            "Grunnen: en uventet feil (ValueError). Appen starter likevel, og KI-teksten prøves igjen ved "
+            "neste henting.\n"
+        )
