@@ -4,9 +4,19 @@
 
 Gruppe G74 (Ai Ai Ai) i IBE160 Programmering med KI, Høgskolen i Molde, høsten 2026.
 
-OSE Signal viser 15 aksjer på Oslo Børs som omsettes mye, samlet i én oversikt, og med «Følg en aksje» kan lista ha opptil 18. Tre enkle sjekker – trend, bevegelse og interesse (handelsvolum) – gir hver aksje en signalstyrke fra 0 til 3, så en vanlig sparer kan se hva som har endret seg, og hvorfor. Beregningene gjøres med vanlig programkode, og KI kan forklare signalet med ord. Appen gir ikke råd om å kjøpe eller selge. Versjon 1 er ferdig. Under «Status» står «Ekstra», det som er ferdig utover briefen, og «Senere», det som ikke er med i v1.
+OSE Signal er utviklet for vanlige sparere som ønsker å bruke fem minutter om morgenen på å få en rask oversikt over hvilke aksjer på Oslo Børs det kan være interessant å følge med på.
 
-Vi kalte appen OSE Signal fordi den viser signaler for aksjer på Oslo Børs. OSE står for Oslo Stock Exchange. Ordet «Signal» viser til de tre tingene vi sjekker for hver aksje: trend, bevegelse og interesse. Jo flere av sjekkene som gir utslag, desto sterkere blir signalet.
+OSE står for Oslo Stock Exchange, mens Signal viser til de tre faktorene vi undersøker for hver aksje.
+
+- Trend – Hvilken retning har aksjen beveget seg over tid?
+- Bevegelse – Har aksjekursen endret seg merkbart?
+- Interesse – Handles det flere aksjer enn vanlig?
+
+En kursendring alene forteller ikke hele historien. Ved å se de tre faktorene i sammenheng får vi et bedre bilde av utviklingen. Hver faktor som gir utslag, gir ett poeng. Den samlede signalstyrken går fra 0 til 3.
+
+Appen viser 15 aksjer på Oslo Børs som omsettes mye, fra minst åtte bransjer. Med «Følg en aksje» kan listen utvides til 18 aksjer. Beregningene gjøres med vanlig programkode, mens KI kan forklare signalet med ord. Appen gir ingen kjøps- eller salgsråd.
+
+Versjon 1 er ferdig. Under [«Ekstra»](#ekstra-ferdig) i [«Status»](#status) finner du det som er utviklet utover briefen.
 
 [[8.48: bildet tas på nytt av demoen etter at 8.48 er flettet, samme utsnitt og samme tekst]]
 
