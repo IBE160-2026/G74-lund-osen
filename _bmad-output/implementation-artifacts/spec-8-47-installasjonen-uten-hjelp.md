@@ -2,7 +2,7 @@
 title: 'Story 8.47: Installasjonen uten hjelp'
 type: 'feature'
 created: '2026-12-13'
-updated: '2026-12-14T01:14'
+updated: '2026-12-14T01:18'
 status: 'in-progress'
 route: 'dispatch'
 baseline_commit: '9edb24a9'
@@ -281,8 +281,8 @@ Alt som venter på et tastetrykk fra dobbeltklikket til appen er åpen:
 4. **Lenken.** Etter nettleseren står lenken «Trykk her for å åpne OSE Signal»
    uten adressen. Den kan trykkes på i Windows Terminal, som en lenke med tekst
    (OSC 8). I det gamle konsollvinduet kan ingen tekst trykkes på, og der står
-   den samme teksten uten lenke og uten adressen (svaret kl. 01:08 på
-   spørsmål 6). Adressen står i hjelpen.
+   «OSE Signal åpnes i nettleseren. Åpnet den seg ikke, skriv ose-signal.localhost:8000 i adresselinja.»
+   (svaret kl. 01:22). Det er den eneste linja i vinduet med adressen.
 5. **Pausen ved en feil** («Trykk Enter for å lukke vinduet») står (spørsmål 4).
 
 ### Windows, den ekte versjonen
@@ -382,8 +382,9 @@ Alt som venter på et tastetrykk fra dobbeltklikket til appen er åpen:
   KI-teksten godtar `Origin` med vertsnavnet (test).
 - **AK13.** Fanen heter «OSE Signal» på forsiden i begge versjonene (test).
 - **AK14.** Etter nettleseren står lenken «Trykk her for å åpne OSE Signal»,
-  med adressen bare inne i lenken (OSC 8) i Windows Terminal og på Mac, og som
-  vanlig tekst uten adressen i det gamle konsollvinduet (test).
+  med adressen bare inne i lenken (OSC 8) i Windows Terminal og på Mac. I det
+  gamle konsollvinduet står «OSE Signal åpnes i nettleseren. Åpnet den seg ikke, skriv ose-signal.localhost:8000 i adresselinja.» i stedet
+  (svaret kl. 01:22), og det er det eneste unntaket fra AK11 (test).
 - **AK15.** README-en, `docs/installasjon.md` og `docs/hjelp.md` sier det samme
   som vinduet, med færre steg (test av ordene).
 - **AK17.** Er det mindre ledig plass enn grensen, hentes verken Ollama eller
@@ -439,7 +440,7 @@ spørre om tillatelse. Trykk Ja for å fortsette.» (den siste vises ikke, se
 | `start.ps1`, porten | «… på http://127.0.0.1:8000 …» i de tre linjene om porten | etter svaret kl. 01:08 uten adressen: «et annet program svarer allerede på porten, og det er ikke OSE Signal fra denne mappa. …» (resten som før), «Den andre versjonen av OSE Signal kjører allerede (prosess ‹n›). Den stoppes rett før denne starter appen, så den kjører videre hvis skriptet stopper før det.» og «porten ble ikke ledig etter 30 sekunder. Lukk vinduet der den andre versjonen kjører, og dobbeltklikk på nytt.» |
 | `start.ps1`, webserveren | «INFO:waitress:Serving on http://127.0.0.1:8000» fra waitress | vises ikke (svaret kl. 01:08) |
 | `snarvei.ps1`, lenken i Windows Terminal | – | «Trykk her for å åpne OSE Signal» som lenke |
-| `snarvei.ps1`, lenken i det gamle konsollvinduet | – | «Trykk her for å åpne OSE Signal» som vanlig tekst (svaret kl. 01:08; først bygget som «Åpnet ikke nettleseren seg, skriver du ose-signal.localhost:8000 i adressefeltet.») |
+| `snarvei.ps1`, lenken i det gamle konsollvinduet | – | «OSE Signal åpnes i nettleseren. Åpnet den seg ikke, skriv ose-signal.localhost:8000 i adresselinja.» (svaret kl. 01:22, ordrett fra gruppen; før det «Trykk her for å åpne OSE Signal» som vanlig tekst etter svaret kl. 01:08, og først «Åpnet ikke nettleseren seg, skriver du ose-signal.localhost:8000 i adressefeltet.») |
 | `start.sh`, lenken | – | «Trykk her for å åpne OSE Signal» som lenke |
 | `ki-modell.ps1`, innledningen | Menyen med «KI-teksten på aksjesidene skrives av en språkmodell. Appen virker også uten.», valg 1–3 og «Skriv 1, 2 eller 3 og trykk Enter (bare Enter er 3)» | «KI-teksten på aksjesidene skrives av Gemma, en gratis språkmodell som kjører på denne maskinen. Ollama og Gemma installeres nå, i bakgrunnen, og ingenting sendes ut.» |
 | `ki-modell.ps1`, Ollama | «Installerer Ollama med winget (Ollama.Ollama).» | «Henter Ollama, programmet Gemma kjører i. Det legges i brukermappa di og trenger ikke administratorrettigheter.», så «Henter Ollama … 0 %», «Henter Ollama … 5 %» og så videre, og «Pakker ut Ollama …» |
@@ -546,6 +547,17 @@ Rådet anbefalte alle. Ordrett i dagsfila 14.12.
 
 Da står ingen åpne på middels eller høyt fra spørsmålene.
 
+### Gruppens svar 14.12 kl. 01:22
+
+Rådet anbefalte alle. Ordrett i dagsfila 14.12.
+
+- **Det gamle konsollvinduet** på Windows, der lenken ikke kan trykkes på,
+  viser i stedet «OSE Signal åpnes i nettleseren. Åpnet den seg ikke, skriv ose-signal.localhost:8000 i adresselinja.» Det nye
+  vinduet (Windows Terminal) viser fortsatt bare den klikkbare lenken. Test
+  for begge. Testen for at ingen linje viser adressen eller porten, har ett
+  navngitt unntak for akkurat denne linja, og er ellers like streng.
+- **Linja om «API token»** står på både Windows og Mac, som bygget.
+
 ## Sjekklista for gruppens prøve mandag 14.12
 
 Sjekklista står her og ikke i `docs/innlevering.md`, fordi prøven tas med
@@ -602,7 +614,9 @@ svarene i `docs/brukertest.md` etterpå.
 
 - F1. Linja «Trykk her for å åpne OSE Signal» står i vinduet: ja eller nei.
   Står 127.0.0.1, localhost eller 8000 noe sted i vinduet: ja eller nei.
-  (Ventet: nei.)
+  (Ventet: nei i Windows Terminal. I det gamle konsollvinduet står i stedet
+  «OSE Signal åpnes i nettleseren. Åpnet den seg ikke, skriv ose-signal.localhost:8000 i adresselinja.», og ingen annen linje
+  med adressen.)
 - F2. Trykk på lenken, og med Ctrl og klikk. Åpnet den OSE Signal: ja eller nei.
 - F3. Var vinduet Windows Terminal (faner øverst) eller det gamle
   konsollvinduet?
