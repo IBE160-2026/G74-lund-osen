@@ -33,7 +33,7 @@ Versjon 1 er ferdig. Under «Ekstra» i «Status» finner du det som er utviklet
 
 Vi anbefaler at du prøver den ekte versjonen først. Den viser ekte aksjer og oppdaterte sluttkurser. Du trenger en gratis konto og en egen API-nøkkel hos EODHD. Det er slik vi selv har tenkt å bruke appen i hverdagen.
 
-Demoen kan prøves uten konto eller API-nøkkel. Den bruker oppdiktede selskaper og er et alternativ dersom du ønsker å komme raskt i gang eller opplever problemer med installasjonen. Se [Installasjon av demoen, uten nøkkel](#installasjon-av-demoen-uten-nøkkel) nederst.
+Demoen kan prøves uten konto eller API-nøkkel. Den bruker oppdiktede selskaper og er et alternativ dersom du ønsker å komme raskt i gang eller opplever problemer med installasjonen. Installasjonen av demoen står nederst.
 
 <a name="den-ekte-versjonen"></a>
 <a name="enklest-dobbeltklikk-uten-docker"></a>

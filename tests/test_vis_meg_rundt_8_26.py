@@ -1861,6 +1861,7 @@ class TestTabellenOmForskjellene:
         # og demoen under egen overskrift etter de seks stegene for den ekte versjonen, i stedet
         # for «Bare se demoen?».
         linjene = _kom_i_gang()
+        ekte_foer = linjene.index("### Den ekte versjonen (anbefalt)")
         assert linjene[:3] == [
             "Én ZIP-fil inneholder både den ekte versjonen og demoen.",
             "Vi anbefaler at du prøver den ekte versjonen først. Den viser ekte aksjer og oppdaterte "
@@ -1868,8 +1869,11 @@ class TestTabellenOmForskjellene:
             "har tenkt å bruke appen i hverdagen.",
             "Demoen kan prøves uten konto eller API-nøkkel. Den bruker oppdiktede selskaper og er et "
             "alternativ dersom du ønsker å komme raskt i gang eller opplever problemer med installasjonen. "
-            "Se [Installasjon av demoen, uten nøkkel](#installasjon-av-demoen-uten-nøkkel) nederst.",
+            # Gruppens svar 14.12 kl. 23:43: uten lenke, så faglærer installerer den ekte versjonen
+            # først. Ankeret for demo-delen står.
+            "Installasjonen av demoen står nederst.",
         ], linjene[:3]
+        assert not [linje for linje in linjene[:ekte_foer] if "](#installasjon-av-demoen-uten-nøkkel)" in linje]
         assert not [linje for linje in linjene if linje.startswith("**Bare se demoen?**")]
         ekte = linjene.index("### Den ekte versjonen (anbefalt)")
         demoen = linjene.index("### Installasjon av demoen, uten nøkkel")
