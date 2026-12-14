@@ -2,7 +2,7 @@
 title: 'Story 8.47: Installasjonen uten hjelp'
 type: 'feature'
 created: '2026-12-13'
-updated: '2026-12-14T06:52'
+updated: '2026-12-14T14:39'
 status: 'in-progress'
 route: 'dispatch'
 baseline_commit: '9edb24a9'
@@ -845,6 +845,33 @@ dokumentene, eller er større:
   `demo.py`, så vinduet viser den fortsatt) og ECH13 (det som er lagret for `127.0.0.1:8000`, gjelder ikke for
   `ose-signal.localhost:8000`). BL8 er lukket: `fetch_prices.py` vasker
   `api_token` ut av feilene.
+
+### Gruppens svar 14.12 på T1, T2, T7 og T5
+
+Ordrett fra oppdraget til byggeagenten 14.12 (vinduet fører det i dagsfila).
+
+- T1: «T1 – velg 1. Egen port. Den er bedre enn det jeg foreslo, altså å
+  stoppe Ollama når vinduet lukkes. Med egen port kolliderer ikke
+  testbrukerens Ollama med kveldsjobben. I tillegg treffer ikke testen Ollama
+  hos deg ved et uhell, så den tester en ekte førstegangsinstallasjon.»
+- T2: «Sjekk med /api/user (Recommended)». Forslaget i spesifikasjonen
+  gjelder: vinduet sjekker nøkkelen med EODHDs `/api/user` (gratis) før
+  takken. Ved 401 eller 403 sier vinduet «EODHD godtok ikke nøkkelen. Lim den
+  inn på nytt.» og spør igjen uten å lagre. Testen først, med en falsk EODHD
+  (TH1). Uten nett eller ved tidsavbrudd (ikke 401/403) låses ikke brukeren
+  ute: da lagres nøkkelen som i dag, og vinduet sier fra kort.
+- T7: «Velg 1. Linja tilbake på Mac. Det er den enkleste løsningen og den
+  samme som før, og http://127.0.0.1:8000 virker alltid på Mac. Siden ingen av
+  dere har en Mac å teste på, er det enkleste valget det tryggeste.»
+- T5: «Som i dag: ingen samlet tidsgrense, fordi tregt nett ikke er en feil.
+  Vinduet viser kort fremdrift (MB og prosent) for Ollama og Gemma, så
+  brukeren ser at noe skjer, og detaljene går til loggfila. Feiler
+  nedlastingen, åpnes appen uten KI-tekst. Begrunnelsen føres i
+  spesifikasjonen, og README sier at første installasjon tar [målt tid].»
+- T8: `[målt tid]` fylles inn etter gruppens test. Plassholderen står til da.
+- T9: 8.51 er flettet på main (`8fb0d8f6`). Når main er slått inn, sjekkes
+  linja for Gemma fra 02:05 mot 8.51, og T9 lukkes med grunn.
+- T10: de røde og grønne kjøringene føres per commit.
 
 ## Sjekklista for gruppens prøve mandag 14.12
 
