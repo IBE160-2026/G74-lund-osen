@@ -23,18 +23,24 @@ from test_aksjer_som_venter_8_34 import _foelg, _side, base, faste_bransjer, kli
         ("Solstad Maritime ASA", "Solstad Maritime"),
         ("Solstad Maritime ASA.", "Solstad Maritime"),
         ("Ny Aksje ASA ", "Ny Aksje"),
+        # Gruppens funn 14.12 kl. 22:23: «Norske Skog Asa» i den ekte versjonen.
+        ("Norske Skog Asa", "Norske Skog"),
+        ("Norske Skog asa", "Norske Skog"),
+        ("Norske Skog Asa.", "Norske Skog"),
         # Bare på slutten, og bare som eget ord.
         ("ASA", "ASA"),
         ("Asa Bank", "Asa Bank"),
         ("Kasa ASA Holding", "Kasa ASA Holding"),
+        ("Nasa", "Nasa"),
+        ("Visa asa holding", "Visa asa holding"),
         ("Hovedkasa", "Hovedkasa"),
         ("Equinor", "Equinor"),
         ("", ""),
     ],
 )
 def test_visningsnavnet(lagret, vist):
-    """Ville feilet hvis « ASA» sto igjen på slutten, eller noe annet ble
-    tatt bort."""
+    """Ville feilet hvis « ASA», « Asa» eller « asa» sto igjen på slutten,
+    eller noe annet ble tatt bort."""
     assert visningsnavn(lagret) == vist
 
 
