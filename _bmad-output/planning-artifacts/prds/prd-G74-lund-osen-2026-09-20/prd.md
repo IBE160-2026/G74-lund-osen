@@ -2,7 +2,7 @@
 title: "PRD — OSE Signal"
 status: aktiv
 created: 2026-09-20
-updated: 2026-12-14T22:09
+updated: 2026-12-14T22:20
 ---
 
 # PRD — OSE Signal
@@ -1511,11 +1511,20 @@ Med KI på sier siden hvorfor en tekst mangler:
   dagen (AD-7).
 - Har en tidligere dag ingen tekster i loggen, sier den at KI var av, eller at
   modellen ikke svarte da hentingen gikk.
-- Svarte ikke modellen da hentingen gikk, sier den det.
+- Har dagen en rad uten tekst, sier den at KI-teksten ikke kunne lages for
+  denne dagen, fordi språkmodellen ikke ga noen tekst. Det gjelder også når
+  modellen ikke svarte. Viser grunnen i raden at en KI-tjeneste avviste
+  nøkkelen eller at kvoten der er brukt opp, sier den det. Nøkkelen skrives
+  aldri ut.
 - Har andre aksjer tekster for dagen, sier den at teksten for denne ikke ble
   laget.
-- Ellers sier den om teksten ikke besto kontrollen, eller ikke stemmer med
-  vurderingen.
+- Ellers sier den om kontrollen stoppet teksten, om vakten stoppet den, eller
+  om den ikke stemmer med vurderingen.
+- En dag med en rad får aldri en ny tekst (FR-604), så siden sier «for denne
+  dagen», og at neste børsdag får KI-tekst som vanlig. «Børsdagen kort fortalt»
+  sier de samme grunnene, og at det modellen fikk, ikke er det samme som siden
+  viser, når grunnlaget ikke stemmer (FR-607). Grunnen fra raden og tall står
+  ikke på siden.
 
 *Konsekvenser:*
 - Med KI av står bryteren «Vis KI-tekst» og linja om hva signalet bygger på
@@ -1532,6 +1541,13 @@ Med KI på sier siden hvorfor en tekst mangler:
   inneværende børsdag.
 - Hentingen skriver merket når modellen har gitt tekst, og sletter det når
   modellen eller nøkkelen ikke virker.
+- En rad uten tekst gir «KI-teksten kunne ikke lages for denne dagen:
+  språkmodellen ga ingen tekst. Neste børsdag får KI-tekst som vanlig.», også
+  når modellen ikke svarte. En KI-tjeneste som svarte 401 eller 403, gir
+  «KI-teksten kunne ikke lages for denne dagen: KI-tjenesten avviste nøkkelen.
+  Sjekk nøkkelen i .env.», og 429 gir «KI-teksten kunne ikke lages for denne
+  dagen: kvoten hos KI-tjenesten er brukt opp.»
+- Ingen tekst lover at teksten for en dag med en rad prøves igjen.
 
 #### FR-602 — Visningen når KI-laget er av
 
@@ -1605,7 +1621,7 @@ fra modellen:
    prompten, eksempeltekstene og kontrollen bruker.
 
 En tekst som ikke består, vises ikke, men logges med grunnen (FR-604). Siden
-sier da at dagen er uten KI-tekst (FR-601).
+sier da at kontrollen stoppet teksten for denne dagen (FR-601).
 
 **Det kontrollen ikke fanger.** For teksten om én aksje kan ingen setning
 utenfor formene bestå, så et råd, en spådom eller et oppdiktet tall i en egen
@@ -1701,7 +1717,7 @@ Under tabellen i oversikten står noen setninger om hele børsdagen,
 Grunnlaget har ingen prosenter. Teksten lages én gang i hentingen, med ett
 kall til modellen per børsdag (NFR-02). Den logges som i FR-604 og FR-605, og den
 er merket med modellen. Kontrollen i FR-603 gjelder. Teksten vises bare når
-grunnlaget stemmer med det siden viser. Den gir ikke råd og spår ikke (NFR-06).
+grunnlaget stemmer med det siden viser, og ellers sier siden grunnen (FR-601). Den gir ikke råd og spår ikke (NFR-06).
 
 Når hver setning er en av de faste formene, deler appen teksten i «Børsen»,
 «Skilte seg ut» og «Bransjene», med små overskrifter, og aksjene som skilte seg

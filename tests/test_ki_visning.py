@@ -259,8 +259,13 @@ class TestSiden:
         "endret, ord_",
         [
             # Story 10.15 (gruppens svar 30.11 kl. 20:34-20:40): foer «modellen svarte ikke».
-            (dict(tekst=None, besto=False, grunn="modellen feilet"), "modellen ga ingen tekst da hentingen gikk"),
-            (dict(besto=False, grunn="1: retningen"), "teksten sa mer enn regelen"),
+            # Story 8.49 (gruppens svar 14.12 kl. 01:50 og 02:05): for denne dagen, og
+            # kontrollen sier det. Testene for hver grunn står i test_ki_grunnen_8_49.py.
+            (
+                dict(tekst=None, besto=False, grunn="modellen feilet"),
+                "KI-teksten kunne ikke lages for denne dagen: språkmodellen ga ingen tekst.",
+            ),
+            (dict(besto=False, grunn="1: retningen"), "KI-teksten for denne dagen ble stoppet av kontrollen"),
         ],
     )
     def test_grunnen_naar_teksten_ikke_vises(self, klient, aksje, endret, ord_):
