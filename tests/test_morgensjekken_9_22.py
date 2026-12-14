@@ -341,7 +341,8 @@ class TestLekkasjesjekken:
             "tests/test_din_egen_liste_8_22.py",
             "tests/test_ki_tekst.py",
             "tests/test_ki_tjenestene.py",
-            "tests/test_snarveien_foer_nettleseren_3_7.py",
+            # Story 8.47: i stedet for 3.7, der testen med .env er tatt bort.
+            "tests/test_installasjonen_uten_hjelp_8_47.py",
         }
         for fil, grunn in filene.items():
             assert (ROT / fil).is_file() and len(grunn) > 20, fil
