@@ -2,7 +2,7 @@
 title: 'Story 8.51: KI venter på modellen'
 type: 'bugfix'
 created: '2026-12-14'
-updated: '2026-12-14T02:02'
+updated: '2026-12-14T02:12'
 status: 'draft'
 route: 'dispatch'
 baseline_commit: '9fda0501'
@@ -144,15 +144,48 @@ ser at den andre gir 15 rader og teksten om dagen med 0 kall til EODHD.
 - **Radene fra 11.12 hos `readmetest` står.** Den dagen får ikke KI-tekst uten
   en migrasjon, og det er ikke en del av 8.51.
 
+## Kommandoen `src/ki_last.py`
+
+*Lagt til 14.12, etter gruppens svar kl. 02:05 (steg 1):* fremdriften i
+startvinduet blir en egen linje før linja for hentingen, «Starter
+språkmodellen Gemma … (første gang kan det ta noen minutter) … ferdig»,
+og hentingen og kveldsjobben endres ikke for å dele opp linjene (8.47 sender
+utskriften fra `fetch_prices.py` til `data/start.log`). Derfor har 8.51 en
+egen kommando. Sjekken i KI-steget laster fortsatt selv, så kveldsjobben er
+trygg uten kommandoen.
+
+**Grensesnittet for 8.47:**
+
+- **Kommandoen:** `uv run python src/ki_last.py`, fra mappa til appen, uten
+  argumenter. Den leser bare `OSE_KI_*` fra miljøet og `.env`
+  (`ki_tekst.ki_innstillinger`), ingen nøkkel til EODHD, og gjør ingen kall
+  dit.
+- **Bare lokal:** med `OSE_KI_TJENESTE` satt til noe annet enn `lokal`
+  (`av`, `gemini`, `anthropic`, `openai`) gjør den ingenting, skriver
+  ingenting og gir kode 0. Uten variabelen gjelder `lokal`, som i hentingen
+  (FR-608).
+- **Utskriften:** først `Starter språkmodellen Gemma … (første gang kan det ta
+  noen minutter) … ` uten linjeskift, så sjekken (`/api/tags`, 10 s) og
+  lastingen (`ki_lokal.LASTEGRENSE`, 600 s), så `ferdig` og linjeskift. Feiler
+  den, slutter linja med `ikke ferdig`, og én linje til sier grunnen (se «Til
+  gruppen»). Ingen ventelinjer: linja selv sier hva som skjer.
+- **Utgangskodene:** 0 når modellen er klar, eller tjenesten ikke er lokal; 1
+  når Ollama ikke svarer, modellen ikke er hentet eller ikke ble klar; 2 ved
+  en uventet feil eller når innstillingene ikke kan leses. Ingen kode skal
+  stoppe appen: skriptet går videre til hentingen og appen uansett.
+- **Forslag til 8.47:** kall kommandoen etter `Tilby-KI` og før `Henter
+  kurser.` i `start.ps1` (og tilsvarende i `start.sh`), og bare i den ekte
+  versjonen. Bruker man `$LASTEXITCODE`, er det bare til loggen.
+- **Tegnene:** linja har «…» og norske bokstaver. Sendes utskriften til en fil
+  i stedet for konsollen, avgjør 8.47 kodingen.
+
 ## Startskriptene
 
 Ingenting trengs i startskriptene for at 1–2 virker: `Tilby-KI` starter Ollama
 før hentingen, og hentingen venter selv på modellen. For 8.47, som eier
 skriptene, beskrives bare:
 
-- Linja `Henter kurser. Er alt hentet, brukes ingen kall.` (start.ps1 302)
-  kommer før «Starter språkmodellen …». Ventetiden er nå synlig i linjene fra
-  hentingen, så den trenger ingen endring.
+- Kommandoen over, med grensesnittet.
 - Kveldsjobbens grense på 1 time og verste tilfelle på 58 minutter (over).
 
 ## Akseptkriteriene
@@ -186,6 +219,9 @@ I `tests/test_ki_venter_8_51.py`, med en falsk Ollama gjennom den injiserbare
   lastingen kommer før første tekst; lasting over grensen eller med HTTP 500
   gir ingen rader og riktig utskrift; neste kjøring lager radene med 0 kall
   til EODHD; skytjenestene sender ingen lasting.
+- `TestKommandoen`: linja ordrett og kode 0, ingenting uten lokal (også fra
+  `.env`), kode 1 med grunnen ved tidsavbrudd, HTTP 500 og når Ollama ikke
+  svarer, og kode 2 ved en uventet feil, uten sporet.
 
 Eldre tester som teller kallene til `/api/generate` (`OllamaEtterManus` i
 `test_tomt_svar_10_15.py`), regner ikke med lastingen. De rettes så de bare
@@ -195,9 +231,24 @@ teller kall med en prompt, fordi lastingen ikke er en tekst.
 
 - `src/ki_lokal.py` og `src/ki_tekst.py`: docstringene om sjekken.
 - `docs/installasjon.md` (levende, regel 19): avsnittet om sjekken under «Den
-  lokale modellen», som sier at hentingen først sjekker at Ollama svarer.
-- `docs/hjelp.md` og README nevner ikke sjekken eller tidsfristen, og endres
-  ikke.
+  lokale modellen», og en ny pil under «Står du fast?», «Språkmodellen bruker
+  lang tid på å starte.» (gruppens tillegg kl. 02:07).
+- `docs/hjelp.md` (levende): et nytt spørsmål med samme navn, før «Når appen
+  kjører, eller ikke».
+- README endres ikke i 8.51: setningen under «Kom i gang» hører til
+  README-storyen (tillegget kl. 02:07, steg 1), med tiden fra
+  installasjonsprøven.
+- **«?» ved KI-teksten** (tillegget kl. 02:07) bygges i 8.49, ikke i 8.51
+  (vinduet godtok forslaget fra byggingen). Teksten bak «?» ved «Signalet forklart»
+  kommer fra `src/hjelpetekster.py` («signalet_forklart»), og vinduet bygges i
+  `src/templates/aksje.html` 693. Både `hjelpetekster.py`, `aksje.html` og
+  `app.py` er med i avtrykkene for bildene (`MALENE_BAK_BILDET` og
+  `FILENE_BAK_AKSJESIDEN` i `tests/test_docker.py`), så en endring krever
+  nye avtrykk og bilder. Vinduet har også en grense på 60 ord
+  (`test_aksjesiden_8_20a.py`, `test_ki_teksten_forklarer.py`). Forslaget for
+  8.49: de to første setningene fra «Til gruppen» som eget avsnitt, bare i
+  den ekte versjonen, med et unntak fra grensen som for `DEMO_FOR_HAAND` i
+  8.35.
 - `_bmad-output/planning-artifacts/epics.md` og `sprint-status.yaml` får 8.51.
 
 ## Til gruppen
@@ -234,9 +285,44 @@ Ved første henting på dagtid er slutten av linja som før, med det nye rådet:
 … kan ikke lages senere, fordi den ikke er inneværende børsdag (AD-7). Kveldens henting lager tekstene for dagens børsdag. Lukk gjerne programmer som bruker mye minne, så språkmodellen får plass.
 ```
 
+Fremdriftslinja i vinduet fra `src/ki_last.py` (gruppens svar kl. 02:05,
+ordrett), når modellen er klar:
+
+```text
+Starter språkmodellen Gemma … (første gang kan det ta noen minutter) … ferdig
+```
+
+Når den ikke ble klar (to linjer; `<grunn>` er en av grunnene over, eller
+«Ollama svarer ikke (kjører den?)», eller «modellen gemma4:e4b er ikke hentet
+(ollama pull gemma4:e4b)»):
+
+```text
+Starter språkmodellen Gemma … (første gang kan det ta noen minutter) … ikke ferdig
+Grunnen: <grunn>. Appen starter likevel, og KI-teksten prøves igjen ved neste henting.
+```
+
+Ved en uventet feil er grunnen «en uventet feil (<typen>)». Kan innstillingene
+ikke leses, kommer bare én linje, uten fremdriftslinja:
+
+```text
+KI-innstillingene kunne ikke leses (<typen>). Appen starter likevel.
+```
+
+Forklaringen i `docs/installasjon.md` under «Står du fast?» og i
+`docs/hjelp.md` (tillegget kl. 02:07), ordrett. Tiden er ikke målt, så det
+står «noen minutter», som i vinduslinja:
+
+```text
+Første gang språkmodellen starter, tar det noen minutter, fordi den lastes inn i minnet. Har maskinen lite ledig minne, går det tregere; lukk da andre programmer. Mens den lastes, står «Starter språkmodellen Gemma … (første gang kan det ta noen minutter) … ferdig» i vinduet.
+```
+
+Etter den står det at hentingen venter i høyst 10 minutter, og at den prøver
+igjen uten kall til EODHD når modellen ikke ble klar. Setningen om vinduet blir
+sann når 8.47 kaller kommandoen fra startskriptene.
+
 Spørsmål (lave, bygges med forslaget etter den stående regelen 08.12 kl.
-21:43): grensen 10 minutter, `keep_alive` 30 minutter og ventelinja hvert
-minutt.
+21:43): grensen 10 minutter, `keep_alive` 30 minutter, ventelinja hvert minutt
+i hentingen, og kodene 1 og 2 i kommandoen.
 
 ## Det som ikke er slått opp
 
