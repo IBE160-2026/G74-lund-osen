@@ -1042,6 +1042,7 @@ if (typeof module === "object" && module.exports) {
     document.removeEventListener("click", etterKlikk, true);
     document.removeEventListener("toggle", etterKlikk, true);
     document.removeEventListener("focusin", fang);
+    window.removeEventListener("keydown", retningen, true);
     for (const type of STOPPES) window.removeEventListener(type, stoppUtenfor, true);
   }
   // Gjennomgangen av PR 2 (ECH10): etter et klikk eller når tabellen åpnes
@@ -1190,10 +1191,20 @@ if (typeof module === "object" && module.exports) {
     if (e.type !== "pointerdown") e.preventDefault();
     if (e.type === "click") boksen.focus({ preventScroll: true });
   }
+  // Gjennomgangen av 8.48 (L1): fokus som går ut av boksen, kommer tilbake
+  // på den første knappen etter Tab og på den siste etter Shift+Tab, så
+  // knappene kan nås begge veier.
+  let bakover = false;
+  function retningen(e) {
+    if (e.key === "Tab") bakover = e.shiftKey;
+  }
   function fang(e) {
     if (!boksen || boksen.contains(e.target)) return;
     if (hjelpen && hjelpen.felt.contains(e.target)) return;
-    boksen.focus({ preventScroll: true });
+    const knappene = [...boksen.querySelectorAll("button")].filter((b) => !b.disabled && !b.hidden);
+    const maal = knappene.length ? knappene[bakover ? knappene.length - 1 : 0] : boksen;
+    bakover = false;
+    maal.focus({ preventScroll: true });
   }
 
   function lagBoksen() {
@@ -1206,6 +1217,7 @@ if (typeof module === "object" && module.exports) {
     boksen.tabIndex = -1;
     document.body.appendChild(boksen);
     document.addEventListener("focusin", fang);
+    window.addEventListener("keydown", retningen, true);
     for (const type of STOPPES) window.addEventListener(type, stoppUtenfor, true);
     document.body.classList.add("omvisning-aapen");
     document.addEventListener("keydown", tast);
