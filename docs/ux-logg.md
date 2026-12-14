@@ -2,7 +2,7 @@
 title: "UX-loggen"
 status: aktiv
 created: 2026-10-20
-updated: 2026-12-12T13:05
+updated: 2026-12-14T19:19
 ---
 
 # UX-loggen
@@ -845,6 +845,8 @@ Talt: løst 7, delvis 3, står 34, må ses på siden 1, i alt 45.
 | U158 | 11.12 kl. 17:45, gruppens bruk av den ekte versjonen, KI-tekst på | Aksjesiden, «Signalet forklart» | Merkene T +1, B -1 og I -1 står på egen linje over setningen, mens Blandet står til venstre på samme linje. | Gruppens svar 11.12 kl. 17:50, punkt 2 (`docs/ai-prompts/2026-12-11.md`) | Merkene står til venstre på samme linje som setningen, som Blandet. | Malen for «Signalet forklart» og `stil.css` | Liten story søndag 13.12 |
 | U159 | 11.12 kl. 17:45, gruppens bruk av den ekte versjonen, KI-tekst på | Aksjesiden, «Signalet forklart» | «Signalet ble slik denne dagen.» sier lite, og «Aksjen gikk samme vei som hovedindeksen.» gjentas av setningen etter. | Gruppens svar 11.12 kl. 17:50, punkt 3 (`docs/ai-prompts/2026-12-11.md`) | Er setningene KI-formene, føres de bare opp, fordi formene ikke endres før innleveringen. | Sjekkes i storyen: KI-formene eller regelteksten | Liten story søndag 13.12; bare føring hvis det er KI-formene |
 | U160 | 11.12 kl. 17:45, gruppens bruk av den ekte versjonen, KI-tekst på | Aksjesiden, «Signalet forklart» | «Positiv» fulgt av «positivt 17» gjentar ordet. | Gruppens svar 11.12 kl. 17:50, punkt 4 (`docs/ai-prompts/2026-12-11.md`) | «Positiv · 17 dager» (gruppens forslag) | Teksten om dagene i «Signalet forklart» | Liten story søndag 13.12 |
+| U161 | 14.12, gruppens test av main | Omvisningen del 1, steg 8 | Boksen overlapper litt det steget viser. | Gruppens svar 14.12 kl. 19:03–19:06, steg 3 (a) (`docs/ai-prompts/2026-12-14.md`) | Ingen: gruppen godtar det, fordi man kan rulle. | Ingen | Godtatt, rettes ikke |
+| U162 | 14.12, gruppens test av main | Oversikten, «Børsdagen kort fortalt» | Når Min liste er de samme 15 aksjene, står lista dobbelt («Blant dem var» og «I Min liste skilte … seg ut»), og den siste setningen brytes («og 6 andre» / «seg ut.»). | Gruppens svar 14.12 kl. 19:03–19:06, steg 3 (b) (`docs/ai-prompts/2026-12-14.md`) | Delen om Min liste vises bare når Min liste er ulik de 15 (gruppens svar). | Teksten om dagen på oversikten | Etter 23:58 14.12 |
 
 *Lagt til 2026-12-09 (story 8.37c, gjennomgangen av rettingene, AKF5):* U155 er G17 fra gjennomgangen av PR 2 i 8.37c, ikke et funn fra nettlesertesten, og raden står her fordi U154 står her. Setningen om avvikling og fusjon hører til steg 27 i omvisningen, som raden nå sier.
 
@@ -861,3 +863,5 @@ Talt: løst 7, delvis 3, står 34, må ses på siden 1, i alt 45.
 *Lagt til 2026-12-11 (gruppens svar kl. 17:50, steg 2):* U158–U160 er fra «Signalet forklart» i den ekte versjonen, med KI-teksten på, og samles til en liten story søndag 13.12, ikke 8.42. Punkt 1 (linja «Laget av KI. Regelforklaringen over …») bygges i 8.42. Andre funn gruppen melder fra nå, føres her til den samme storyen.
 
 *Lagt til 2026-12-11 (gruppens svar kl. 18:12, steg 2; videre arbeid):* kontrollen stoppet teksten om dagen 20.11, 24.11 og 10.12, fordi modellen skrev «… mest av bransjene med minst to aksjer» uten `bransje_mest_opp` i grunnlaget. Prompten tilbyr formen også når grunnlaget mangler feltet. Kontrollen virket som FR-603 sier. Prompten, formene og kontrollen endres ikke før innleveringen. Grunnen vises under «Børsdagen kort fortalt» i 8.44.
+
+*Lagt til 2026-12-14 (gruppens svar kl. 19:03–19:06, steg 3):* U161 og U162 er fra gruppens test av main 14.12. U161 er godtatt fordi man kan rulle. U162 rettes etter kl. 23:58, når fletting igjen er tillatt.
