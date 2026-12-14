@@ -2,7 +2,7 @@
 title: 'Story 8.48: Omvisningen i to deler'
 type: 'feature'
 created: '2026-12-14'
-updated: '2026-12-14T06:23'
+updated: '2026-12-14T11:04'
 status: 'in-progress'
 route: 'dispatch'
 baseline_commit: '9b587a72'
@@ -134,9 +134,10 @@ nummeret, må endres. `VALGSTEGET` er nummer 0.
   under «Omvisning» øverst.», alt ordrett fra instruksjonen. «Fortsett til del
   2» står på Nestes plass, «Tilbake» på sin vanlige, og «Utforsk selv» på
   Lukks plass og avslutter.
-- **Knappene** står på samme sted i alle steg: avslutt til venstre («Lukk»,
-  «Utforsk selv» i valgsteget og «Ferdig» i det siste steget), og «Tilbake» og
-  «Neste» til høyre. I det siste steget står «Neste» der, men kan ikke
+- **Knappene** står på samme sted i alle steg: avslutt til høyre, rett foran
+  «Tilbake» («Lukk», «Utforsk selv» i valgsteget og «Ferdig» i det siste
+  steget), og «Tilbake» og «Neste» til høyre for den. *Rettet 14.12 (gruppens
+  svar kl. 10:50, spørsmål 11):* sa «avslutt til venstre». I det siste steget står «Neste» der, men kan ikke
   trykkes. Fra 640 px er knappen på Nestes plass like bred i alle steg
   (12,5em), så «Tilbake» ikke flytter seg når den heter «Fortsett til del 2».
   Under 640 px har knappene sin egen bredde, som før (spørsmål 5).
@@ -192,6 +193,13 @@ nummeret, må endres. `VALGSTEGET` er nummer 0.
   ikke er et tall, regnes som at den ikke skal åpne seg igjen (som
   `gangene()` i 8.44), så en bruker som alt har sett den, ikke får den igjen.
   «Lukk» stopper den ikke (spørsmål 3).
+  *Rettet 14.12 (gruppens svar kl. 10:50, spørsmål 10):* gangene og «del1»
+  står i `localStorage["ose-omvisning-demo"]` og `["ose-omvisning-ekte"]`
+  (`vistNoekkel`), og flagget for fanen i `sessionStorage["ose-omvisning-i-fanen-demo"]`
+  og `["ose-omvisning-i-fanen-ekte"]` (`iFanenNoekkel`), med navnene fra 8.44.
+  Den gamle nøkkelen `ose-omvisning-vist` leses ikke, så en som har sett
+  omvisningen før, får del 1 opptil tre ganger. «ja» i den nye nøkkelen er
+  ikke et tall og stopper den fortsatt.
 
 ## Akseptkriteriene
 
@@ -210,7 +218,9 @@ nummeret, må endres. `VALGSTEGET` er nummer 0.
   «Utforsk selv» på Lukks plass.
 - **AK5** «Tilbake» og knappen på Nestes plass står på samme sted i alle steg,
   også i valgsteget og det siste steget, og avslutt står på en egen plass som
-  ikke overlapper dem.
+  ikke overlapper dem: til høyre, rett foran «Tilbake», med høyre kant på
+  samme sted i alle steg. *Rettet 14.12 (gruppens svar kl. 10:50, spørsmål
+  11):* plassen til høyre er lagt til.
 - **AK6** «Omvisning» øverst viser de tre valgene ordrett, og hvert valg
   starter riktig del.
 - **AK7** Mens boksen står, når et trykk, pointerdown, mousedown, et skjema
@@ -225,9 +235,12 @@ nummeret, må endres. `VALGSTEGET` er nummer 0.
   «trykk» står bare som substantiv («et trykk», «ett trykk», «To trykk»), og
   «trykke» bare etter «kan du».
 - **AK10** Omvisningen åpner seg selv på del 1 de 3 første gangene, høyst én
-  gang per fane, og ikke etter «Utforsk selv», «Fortsett til del 2» eller «ja»
-  fra før. «Lukk» og Esc midt i del 1 stopper bare den gangen, og hele
-  omvisningen stopper ikke selvåpningen (svaret 14.12 kl. 01:08).
+  gang per fane, og ikke etter «Utforsk selv» eller «Fortsett til del 2».
+  Gangene telles hver for seg i demoen og i den ekte versjonen, og «ja» i den
+  gamle nøkkelen `ose-omvisning-vist` leses ikke. «Lukk» og Esc midt i del 1
+  stopper bare den gangen, og hele omvisningen stopper ikke selvåpningen
+  (svaret 14.12 kl. 01:08). *Rettet 14.12 (gruppens svar kl. 10:50, spørsmål
+  10):* sa «og ikke etter … «ja» fra før».
 - **AK11** README-en, `docs/hjelp.md` og FR-109 i `prd.md` sier det samme som
   appen, med en datert linje i `prd-endringslogg.md`.
 
@@ -290,6 +303,13 @@ Lest med `git diff origin/main origin/story-8-44-funnene-i-den-ekte-versjonen
 | `OEVERST = {15, 16}` i `test_omvisningen_i_to_deler_8_48_nettleser.py` (L9) | AK38: boksen står nede også i steg 15 og 16 (`boks="grafen"`) | Steg 15 og 16 er unntatt fra «samme sted», fordi boksen står øverst | Tøm `OEVERST`, så 15 og 16 måles som de andre, og `test_musa_naar_grafen_i_steg_16` regner med boksen nede |
 | Lytterne som stopper trykk (M2) | Ingen lag og ingen lyttere; testene for G4 og ECH7 trykker på «?» og panelet med `click()` fra skriptet | `stoppUtenfor()` stopper bare det brukeren gjør (`isTrusted`) | Ingen konflikt i koden; testene på 8.44 som trykker med `click()`, går gjennom som før |
 | Avtrykkene i `tests/test_docker.py` | Nye | Nye | Regnes ut på nytt etter sammenslåingen |
+
+*Rettet 14.12 (gruppens svar kl. 10:50):* nøklene og `vistNoekkel`,
+`iFanenNoekkel`, `data-versjon` i rammen, `"versjon"` i `_omvisningen()`
+og `dataene()` i `test_omvisningen_8_37c.py` er bygget i 8.48 med teksten
+fra 8.44, så de radene slås sammen uten konflikt i innholdet. Avslutt står
+til høyre som i 8.44 (spørsmål 11). Resten av radene gjøres ved
+sammenslåingen, etter forslagene i tabellen.
 
 **Ulik regel:** i 8.44 stopper «Lukk», Esc og det siste steget at omvisningen
 åpner seg selv (AK44, svaret 12.12 kl. 17:55, og svaret 13.12 kl. 13:02 for
@@ -385,7 +405,7 @@ musa står over dem, selv om et trykk ikke gjør noe.
 - «Hvor mange ganger den har startet, og om del 1 er gått gjennom, huskes i nettleseren, ikke i appen; er lagringen i nettleseren slått av, starter den igjen neste gang.»
 - ««Omvisning» øverst åpner et lite valg: «Del 1: Hvilke aksjer skilte seg ut – og hvorfor?», «Del 2: Slik bruker du resten av appen» og «Hele omvisningen».»
 - «Boksen vokser oppover, og «Tilbake» og «Neste» står på samme sted i alle stegene.»
-- «Knappen som avslutter, har sin egen plass til venstre: «Lukk», «Utforsk selv» etter del 1 og «Ferdig» i det siste steget, der «Neste» ikke kan trykkes.»
+- «Knappen som avslutter, har sin egen plass til venstre: «Lukk», «Utforsk selv» etter del 1 og «Ferdig» i det siste steget, der «Neste» ikke kan trykkes.» *Rettet 14.12 (svaret kl. 10:50, spørsmål 11):* står nå med «til høyre, rett foran «Tilbake»» (se «Gruppens svar 14.12 kl. 10:50»).
 - «Mens boksen er åpen, virker bare knappene i boksen og i hjelpen den åpner: et trykk på siden gjør ingenting, og omvisningen viser selv det stegene forklarer.»
 - «Esc lukker også.»
 - «Omvisningen har 30 steg i demoen og 29 i den ekte versjonen, i to deler.»
@@ -460,6 +480,8 @@ tatt bort i `docs/hjelp.md`, kan stå bort. Ingen står åpne på middels.
 
 ### Spørsmål etter gjennomgangen 14.12
 
+Svarene 14.12 kl. 10:50 står under «Gruppens svar 14.12 kl. 10:50».
+
 10. **«ja» fra før med 8.44s nøkler (middels, M4).** På 8.44 (`983a2c16`) er
     gangene lagret i `ose-omvisning-demo` og `ose-omvisning-ekte`, og flagget
     for fanen i `ose-omvisning-i-fanen-demo` og `-ekte`. Den gamle nøkkelen
@@ -505,6 +527,60 @@ tatt bort i `docs/hjelp.md`, kan stå bort. Ingen står åpne på middels.
 18. **Demoen og den ekte deler nøkkelen (lav, L18).** Forslag: løses av 8.44s
     nøkler ved sammenslåingen (spørsmål 10).
 
+### Gruppens svar 14.12 kl. 10:50
+
+Rådet anbefalte alle. Ført 11:04 (`date`).
+
+- **Spørsmål 11 (M5):** «Lukk» står til høyre, som AK43 c i 8.44 (svaret
+  12.12 kl. 16:30). Bygget: `margin-right: auto` er tatt bort fra
+  `.omvisning-lukk`, så knappen som avslutter, står rett foran «Tilbake»,
+  med høyre kant på samme sted i alle steg. Ny tekst i `docs/hjelp.md`:
+  «Knappen som avslutter, har sin egen plass til høyre, rett foran
+  «Tilbake»: «Lukk», «Utforsk selv» etter del 1 og «Ferdig» i det siste
+  steget, der «Neste» ikke kan trykkes.»
+- **Spørsmål 10 (M4):** «ja» fra før følger regelen fra 8.44 (valg a): den
+  gamle nøkkelen `ose-omvisning-vist` leses ikke, og en som har sett
+  omvisningen før, får del 1 opptil tre ganger. AK10 er rettet. Valget:
+  nøklene per versjon er bygget nå, med navnene, funksjonene
+  (`vistNoekkel`, `iFanenNoekkel`) og kommentarene fra 8.44, og
+  `data-versjon` i rammen og `"versjon"` i `_omvisningen()` med samme
+  linje som på 8.44. Grunnen: når 8.44 legges oppå, er de samme linjene
+  like på begge grenene, og bare `LUKKET`, `PROEVE` og `kanLagre()` er
+  igjen å ta stilling til. Testene for 8.48 og 8.37c bruker 8.44s nøkler,
+  med samme tekst som på 8.44 i `_foer` og `dataene()`. Nye tekster: i
+  `docs/hjelp.md` «Demoen og den ekte versjonen teller hver for seg.» (fra
+  8.44), i FR-109 «Gangene telles hver for seg i demoen og i den ekte
+  versjonen.» (fra 8.44), og i `prd-endringslogg.md`: «*Endret 2026-12-14
+  (FR-109, story 8.48, gruppens svar 14.12 kl. 10:50, spørsmål 10):* gangene
+  omvisningen starter av seg selv, telles hver for seg i demoen og i den
+  ekte versjonen, som i 8.44. Det som ble husket før 8.48, leses ikke, så en
+  som har sett omvisningen før, kan få del 1 opptil tre ganger. Kravet er
+  ellers uendret.»
+- **FR-109** (`c8e1e231`) beholdes.
+- **Spørsmål 12 (L12):** som bygget: Esc i valgsteget lukker som «Lukk», og
+  del 1 regnes ikke som gått gjennom. Låst med
+  `test_esc_i_valgsteget_stopper_bare_denne_gangen`.
+- **Spørsmål 13 (L13):** som bygget: «Ferdig» etter «Hele omvisningen» eller
+  «Del 2» stopper ikke selvåpningen.
+- **Spørsmål 14 (L14):** hjelpeteksten i steg 3 står som den er.
+- **Spørsmål 15 (L15):** steg 10 og 12 står som de er.
+- **Spørsmål 16 (L16):** som bygget.
+- **Spørsmål 17 (L17):** løses av 8.44s `kanLagre()` ved sammenslåingen;
+  ikke bygget i 8.48.
+- **Spørsmål 18 (L18):** løst nå, med nøklene for hver versjon (spørsmål 10).
+- **M5-radene i «Kollisjoner med 8.44»:** etter forslagene, ved
+  sammenslåingen: `test_th5_…` trykker «Del 1» i valget før den leser
+  flagget; `test_ak43_…` måler «Tilbake», «Neste» og høyre kant av avslutt;
+  `OEVERST` tømmes; linja i `vis()` på 8.44 som skriver `LUKKET`, og
+  `lukket()` tas bort; `test_m4_…` snus.
+
+Ingen spørsmål står åpne på middels eller over.
+
+Underveis: `test_ingen_tekst_ber_om_et_trykk[ekte]` feilet fordi
+investorsiden svarer 404 i den ekte versjonen og har ingen omvisning. Testen
+hopper over den siden i den ekte versjonen og sjekker at den er uten
+omvisning.
+
 ## Det som ble gjort
 
 Ført 14.12 kl. 00:42 (`date`). pytest er ikke kjørt, etter
@@ -539,6 +615,14 @@ instruksjonen: vinduet sier fra når det er 8.48s tur.
 | `c8e1e231` | FR-109 og `prd-endringslogg.md` etter M2 |
 | `477e12c4` | M5: kollisjonstabellen |
 | `e500da1a` | M2: testen for grafen tar grafen som synes |
+| `a54c1e9f` | `origin/main` flettet inn (konflikten i `docs/brukertest.md` var bare `updated`) |
+| `4a2c382b` | Spørsmål 11: testene for avslutt til høyre (feiler før koden) |
+| `040176ae` | Spørsmål 11: avslutt til høyre i `stil.css` og `docs/hjelp.md`; avtrykkene |
+| `e5c0f6bd` | Spørsmål 10: testene for nøklene fra 8.44 (feiler før koden) |
+| `1f283f3d` | Spørsmål 10: én nøkkel for hver versjon i `hjelp.js`, `data-versjon` i rammen; avtrykkene |
+| `28553306` | Testen for «trykk» hopper over investorsiden i den ekte versjonen |
+| `aad30ef2` | Spørsmål 12: testen for Esc i valgsteget (vakt) |
+| `b5d3853b` | Spørsmål 10: FR-109, `prd-endringslogg.md` og `docs/hjelp.md` |
 
 Testene som skal kjøres røde på commitene før koden: `9a78a6a1` og
 `75ed1b8c` (de to nye filene, på `75ed1b8c`), og `f1e6e01e` for
