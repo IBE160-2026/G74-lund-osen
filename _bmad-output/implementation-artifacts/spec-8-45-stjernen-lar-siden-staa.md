@@ -2,7 +2,7 @@
 title: 'Story 8.45: Stjernen lar siden stå'
 type: 'feature'
 created: '2026-12-13'
-updated: 2026-12-14T01:20
+updated: 2026-12-14T23:02
 status: 'draft'
 route: 'dispatch'
 baseline_commit: '36a72fdf'
@@ -238,6 +238,8 @@ før gruppen har svart på funnene som står åpne (regel 25).
 - **TH2 (= AKF3, lav):** at raden over brukes når raden blir borte, og
   `/?vis=min`, var aldri prøvd. Testene er bygget, uten endring i koden.
   Funnet står åpent.
+
+*Besvart 2026-12-14 (gruppens svar kl. 10:50, steg 3, ført kl. 23:03):* «Alle andre åpne spørsmål i 8.44, 8.45, 8.46, 8.47 og 8.48 avgjøres etter forslagene dine.» Forslagene var: ECH1 rettes (bygget), TH1 og TH2 får testene (bygget), og ECH2, tastaturfokuset, bygges ikke og står som forslag under «Til gruppen», som videre arbeid. Setningen i `docs/hjelp.md` står som godkjent 13.12 kl. 18:52. Ingen funn på middels eller høyt står åpne (regel 25). Gruppens svar kl. 22:26 sier at 8.45 flettes bare med main flettet inn og CI grønn i alle fire jobbene.
 
 ### Det som er bygget
 
