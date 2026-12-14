@@ -69,6 +69,7 @@ from boerslista import boerslista_dato  # noqa: F401
 from fetch_prices import (
     BASEFEIL,
     UlesbarKvote,
+    _aapne_for_sjekken,
     _uten_noekkel,
     indeksen_mangler,
     les_kvotetall,
@@ -315,6 +316,25 @@ def les_lista(sti: Path) -> list[str]:
             if rad["Code"] and rad["Code"] not in koder:
                 koder.append(rad["Code"])
     return koder
+
+
+def koder_i_boerslista(base_sti: Path) -> list[str]:
+    """Gjennomgangen av 8.46, T6 (ECH2): kodene i tabellen boersliste, i
+    rekkefoelgen de ble lest inn, naar ingen lista er lagret som fil.
+    Skrivebeskyttet og uten migrering (_aapne_for_sjekken). Ingen koder naar
+    basen eller tabellen mangler, eller ikke kan leses."""
+    if not Path(base_sti).is_file():
+        return []
+    try:
+        tilkobling = _aapne_for_sjekken(base_sti)
+    except BASEFEIL:
+        return []
+    try:
+        return [rad[0] for rad in tilkobling.execute("SELECT kode FROM boersliste ORDER BY rowid")]
+    except BASEFEIL:
+        return []
+    finally:
+        tilkobling.close()
 
 
 def sist_maalt_i_basen(base_sti: Path) -> dict[str, datetime]:
@@ -614,21 +634,26 @@ def maal_omsetning(
             "som er igjen etter nye forsøk."
         )
     # Story 8.46: uten en lagret liste venter maalingen. Hentingen henter
-    # lista med 1 kall naar tabellen boersliste er tom.
+    # lista med 1 kall naar tabellen boersliste er tom. Gjennomgangen av
+    # 8.46, T6 (ECH2): har tabellen rader, henter ikke hentingen lista, saa
+    # da brukes kodene i tabellen.
     if listefil is None:
-        skriv(
-            "Lista over aksjene på Oslo Børs er ikke lagret ennå. Hentingen henter den med 1 kall "
-            "når den mangler, så målingen venter. 0 kall brukt."
-        )
-        return 1
-    try:
-        lista_over_boersen = les_lista(listefil)
-    except (OSError, ValueError) as feil:
-        skriv(
-            f"Lista over aksjene på Oslo Børs, {Path(listefil).name}, kan ikke leses "
-            f"({type(feil).__name__}). 0 kall brukt."
-        )
-        return 1
+        lista_over_boersen = koder_i_boerslista(base_sti)
+        if not lista_over_boersen:
+            skriv(
+                "Lista over aksjene på Oslo Børs er ikke lagret ennå. Hentingen henter den med 1 kall "
+                "når den mangler, så målingen venter. 0 kall brukt."
+            )
+            return 1
+    else:
+        try:
+            lista_over_boersen = les_lista(listefil)
+        except (OSError, ValueError) as feil:
+            skriv(
+                f"Lista over aksjene på Oslo Børs, {Path(listefil).name}, kan ikke leses "
+                f"({type(feil).__name__}). 0 kall brukt."
+            )
+            return 1
     try:
         i_basen = sist_maalt_i_basen(base_sti)
         plan = rekkefoelge(lista_over_boersen, i_basen, lista)
