@@ -2,7 +2,7 @@
 title: 'Story 8.47: Installasjonen uten hjelp'
 type: 'feature'
 created: '2026-12-13'
-updated: '2026-12-14T01:11'
+updated: '2026-12-14T01:14'
 status: 'in-progress'
 route: 'dispatch'
 baseline_commit: '9edb24a9'
@@ -655,6 +655,43 @@ Commitene på grenen `story-8-47-installasjonen-uten-hjelp`, fra `9edb24a9`:
   `start/frist.ps1` slettet, README-en, `docs/installasjon.md` og
   `docs/hjelp.md` i samme commit (regel 19), og et eget steg for 8.47 i CI
   på Windows. Denne commiten skal gi den grønne kjøringen.
+- `9d21a218`: «Det som ble gjort» i spesifikasjonen.
+
+Etter gruppens svar 14.12 kl. 01:08:
+
+- `5b61afba`: svarene i spesifikasjonen, porten 8000 uten 5000, og linja i
+  epics.
+- `123c437f` **Testene for svaret kl. 01:08, som feiler først.** Ingen linje i
+  vinduet på Windows viser 127.0.0.1, localhost eller porten, også i
+  kjøringene av start.ps1 med porten opptatt (`test_dobbeltklikk.py`); «Serving
+  on …» vises ikke med `OSE_WAITRESS_BARE_FEIL=1`; det gamle konsollvinduet
+  får bare lenketeksten; linja om «API token». **Denne commiten trenger en
+  rød kjøring**, sammen med `6bfa9e85`.
+- `a3786a8a` **Rettingen.** Linjene om porten uten adressen, teksten i det
+  gamle konsollvinduet, `OSE_WAITRESS_BARE_FEIL` i `start.ps1` og
+  `waitress_bare_feil()` i `src/app.py`, linja om «API token» i begge
+  vinduene, og `docs/installasjon.md` og `docs/hjelp.md` (regel 19). Denne
+  commiten skal gi den grønne kjøringen.
+
+Dokumentene etter svaret kl. 01:08, ordrett:
+
+- `docs/installasjon.md`, før: «Etterpå står lenken «Trykk her for å åpne OSE
+  Signal» i vinduet. I det gamle konsollvinduet i Windows, der ingen tekst kan
+  trykkes på, står adressen i stedet.» Etter: «Etterpå står lenken «Trykk her
+  for å åpne OSE Signal» i vinduet, og vinduet viser ingen adresse. I det
+  gamle konsollvinduet i Windows kan ingen tekst trykkes på: skriv da
+  ose-signal.localhost:8000 i adressefeltet.»
+- `docs/installasjon.md`, før: «Den ekte versjonen spør etter nøkkelen fra
+  EODHD første gang, med én linje, og registreringssiden …» Etter: «Den ekte
+  versjonen spør etter nøkkelen fra EODHD første gang, og registreringssiden …»
+- `docs/hjelp.md`, før: «I det gamle konsollvinduet i Windows står adressen i
+  stedet: skriv ose-signal.localhost:8000 i adressefeltet.» Etter: «I det gamle
+  konsollvinduet i Windows kan teksten ikke trykkes på: skriv da
+  ose-signal.localhost:8000 i adressefeltet.»
+
+Ikke endret (lav, bare fakta): hentingen skriver «OSE_KI_OLLAMA_URL er ikke en
+adresse som http://127.0.0.1:11434. …» (`src/ki_tekst.py` 165) bare når
+adressen i `.env` er feil, og det er Ollamas adresse, ikke appens.
 
 Avtrykket av pila «Slik virker dobbeltklikket» i `tests/test_docker.py` er
 regnet ut med et skript mot teksten i `eb1136d1`, ikke med pytest, og står
