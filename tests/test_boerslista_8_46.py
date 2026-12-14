@@ -1019,7 +1019,8 @@ class TestSoeket:
             kode = f"const o = require({json.dumps(str(skriptet))}); console.log(JSON.stringify({uttrykk}));"
             svar = subprocess.run([shutil.which("node"), "-e", kode], capture_output=True, text=True, timeout=60)
             assert svar.returncode == 0, svar.stderr
-            assert server[:2] == ["BAKKA", "BWLPG"] and len(server) == 5, (sortering, server)
+            # data-kode står med små bokstaver i folg.html (a.kode|lower).
+            assert server[:2] == ["bakka", "bwlpg"] and len(server) == 5, (sortering, server)
             assert json.loads(svar.stdout) == server, sortering
 
     def test_skriptet_bruker_ordenen_mens_man_skriver(self):
