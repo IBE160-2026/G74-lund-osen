@@ -15,6 +15,16 @@
 # uten KI-tekst, og ingenting huskes, så neste start prøver igjen. Et «ikke
 # nå» fra før 8.47 (data\ki-nei-ekte) gjelder fortsatt.
 #
+# T1 i gjennomgangen 14.12 (gruppens svar 14.12, «velg 1. Egen port»):
+# ollama serve fra vinduet lytter på 127.0.0.1:11435, ikke på 11434, som
+# Ollama i Docker for kveldsjobben bruker, og ikke på 8000, som appen bruker.
+# 11435 ligger under 49152, der Windows deler ut midlertidige porter og
+# Hyper-V og Docker reserverer porter (netsh viser 50000–64821 på maskinen
+# 14.12). Adressen skrives i OSE_KI_OLLAMA_URL i .env, så hentingen og
+# ki_last.py finner den, og en Ollama hos en annen Windows-bruker på 11434
+# får ikke vinduet til å hoppe over installasjonen. Har miljøet eller .env
+# en adresse fra før, brukes den, og .env røres ikke.
+#
 # Testene og CI: OSE_START_SVAR_JA=1 (CI) henter ingenting, med mindre
 # OSE_START_KI=1. OSE_START_UTEN_INSTALLASJON=1 henter verken Ollama eller
 # Gemma. OSE_START_OLLAMA_URL er adressen til Ollama, OSE_START_OLLAMA_ZIP
@@ -22,7 +32,7 @@
 # OSE_START_LEDIG ledig plass i byte.
 
 $KiModell = 'gemma4:e4b'
-$KiStandardUrl = 'http://127.0.0.1:11434'
+$KiStandardUrl = 'http://127.0.0.1:11435'
 # Zip-fila fra docs.ollama.com/windows («Standalone CLI»), fra utgivelsen
 # v0.40.22 på GitHub. {0} er amd64 eller arm64. Gjennomgangen 14.12,
 # ECH11b: en fast versjon, den som prøves på sjekklista og som plassgrensen
@@ -59,6 +69,22 @@ function Ki-OllamaUrl([string[]]$Linjer) {
     $v = Ki-Verdi $Linjer 'OSE_KI_OLLAMA_URL'
     if ($v) { return $v.TrimEnd('/') }
     return $KiStandardUrl
+}
+
+function Ki-Vert([string]$Url) {
+    # OLLAMA_HOST for ollama serve: adressen og porten vinduet spør (T1).
+    $u = [Uri]$Url
+    return "$($u.Host):$($u.Port)"
+}
+
+function Ki-SkrivUrl([string]$Fil, [string]$Url) {
+    # T1: adressen i .env, så hentingen spør den samme porten. De andre
+    # linjene står, en tom OSE_KI_OLLAMA_URL= tas bort, og fila skrives
+    # som UTF-8 uten BOM med CRLF, som start.ps1 skriver nøkkelen.
+    $linjer = @()
+    if (Test-Path -LiteralPath $Fil) { $linjer = @(Get-Content -LiteralPath $Fil -Encoding UTF8) }
+    $nye = @($linjer | Where-Object { $_ -notmatch '^\s*(export\s+)?OSE_KI_OLLAMA_URL\s*=' }) + "OSE_KI_OLLAMA_URL=$Url"
+    [IO.File]::WriteAllText($Fil, (($nye -join "`r`n") + "`r`n"), (New-Object Text.UTF8Encoding($false)))
 }
 
 function Ki-OllamaSvarer {
@@ -149,6 +175,9 @@ function Ki-StartUtenVindu([string]$Fil, [string]$Argumenter) {
     $start = New-Object System.Diagnostics.ProcessStartInfo($Fil, $Argumenter)
     $start.UseShellExecute = $false
     $start.CreateNoWindow = $true
+    # T1: ollama serve lytter på adressen vinduet spør, også når brukeren
+    # har en annen OLLAMA_HOST i miljøet.
+    if ($script:KiUrl) { $start.EnvironmentVariables['OLLAMA_HOST'] = Ki-Vert $script:KiUrl }
     # Gjennomgangen 14.12, T4: arbeidsmappa er Ki-mappa, ikke mappa vinduet
     # står i, så app-mappa kan slettes eller flyttes mens Ollama kjører.
     if ($env:LOCALAPPDATA) {
@@ -428,7 +457,7 @@ function Ki-HentGemma([string]$Rot, [int]$Grense) {
 }
 
 # Story 8.47 (gruppens svar 14.12 kl. 02:05, spørsmål 12): Ki-Forbered
-# avgjør først om Gemma hentes, uten å skrive noe (utenom «Starter Ollama i
+# avgjør først om Gemma hentes, uten å skrive noe i vinduet (utenom «Starter Ollama i
 # bakgrunnen …» når en stoppet Ollama må startes for å se om den har
 # modellen) og uten å hente noe. Takke-setningen i start.ps1 nevner Gemma bare
 # når Ki-HenterGemma sier ja. Ki-Installer skriver beskjeden og henter.
@@ -447,6 +476,8 @@ function Ki-Forbered([string]$Rot) {
         $tjeneste = if ($null -ne $env:OSE_KI_TJENESTE) { $env:OSE_KI_TJENESTE } else { Ki-Verdi $linjer 'OSE_KI_TJENESTE' }
         if ($null -ne $tjeneste -and $tjeneste.Trim().ToLower() -ne 'lokal') { return $ingen }
         $script:KiUrl = Ki-OllamaUrl $linjer
+        # T1: uten en adresse i miljøet eller .env skrives den egne porten i .env.
+        if (-not $env:OSE_KI_OLLAMA_URL -and -not (Ki-Verdi $linjer 'OSE_KI_OLLAMA_URL')) { Ki-SkrivUrl $env_ $script:KiUrl }
         $grense = Ki-Grense
         if (Ki-HarModellen) { Ki-MerkKlar $Rot; return $ingen }
         $svarer = $null -ne (Ki-OllamaSvarer)

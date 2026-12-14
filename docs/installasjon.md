@@ -2,7 +2,7 @@
 title: "Installasjonen"
 status: aktiv
 created: 2026-11-08
-updated: 2026-12-14T14:55
+updated: 2026-12-14T14:58
 ---
 
 # Installasjonen
@@ -293,7 +293,7 @@ Volumene står når du bytter, også basen med vurderingene.
 |---|---|---|---|
 | `EODHD_API_KEY` | Nøkkelen til EODHD, som hentingen bruker til sluttkursene | Ingen | Til hentingen i den ekte versjonen. Webserveren og demoen trenger den ikke |
 | `OSE_KI_TJENESTE` | Om hentingen lager KI-tekst, og med hva: `av`, `lokal` (Gemma i Ollama), eller `gemini`, `anthropic` eller `openai` med egen nøkkel | `lokal` etter steg 6, fordi `.env.example` har `OSE_KI_TJENESTE=lokal`. Står variabelen ikke i `.env`, gjelder `lokal` også da, og en tom verdi gir ingen KI-tekst. Svarer ikke Ollama, lages ingen KI-tekst, og hentingen sier hvorfor | Når du vil velge en annen tjeneste, eller slå KI-teksten av |
-| `OSE_KI_OLLAMA_URL` | Adressen til Ollama | `http://127.0.0.1:11434`, og `http://ollama:11434` i Docker | Bare med uv, når Ollama ikke svarer på standardadressen |
+| `OSE_KI_OLLAMA_URL` | Adressen til Ollama | `http://127.0.0.1:11434`, og `http://ollama:11434` i Docker. Vinduet på Windows skriver `http://127.0.0.1:11435` for sin egen Ollama | Bare med uv, når Ollama ikke svarer på standardadressen |
 | `OSE_KI_GEMINI_NOKKEL` | Din egen nøkkel til Gemini | Ingen | Bare med `OSE_KI_TJENESTE=gemini` |
 | `OSE_KI_ANTHROPIC_NOKKEL` | Din egen nøkkel til Anthropic API | Ingen | Bare med `OSE_KI_TJENESTE=anthropic` |
 | `OSE_KI_OPENAI_NOKKEL` | Din egen nøkkel til OpenAI API | Ingen | Bare med `OSE_KI_TJENESTE=openai` |
@@ -346,7 +346,7 @@ Modellen ble prøvd på en maskin med 15,7 GB minne og et grafikkort med 8 GB, d
 **Den lokale modellen uten Docker.** Første gang den ekte versjonen startes med dobbeltklikk på Windows, henter vinduet Ollama og Gemma, etter nøkkelen og før første henting, når Ollama ikke svarer med modellen. Vinduet spør ikke, og det trengs ikke administratorrettigheter:
 
 - **Plassen** sjekkes først. Ollama og Gemma trenger om lag 15,3 GB når Ollama mangler, og 9,5 GB når den finnes: 9,5 GB for Gemma, som er den største utgaven Ollama oppgir for `gemma4:e4b`, 4 GB for Ollama og 1,8 GB for zip-fila mens den pakkes ut. Tallene er Ollamas egne, ikke målt. Mangler plassen, hentes ingenting.
-- **Ollama** hentes som zip-fila fra Ollamas utgivelse på GitHub, `ollama-windows-amd64.zip`, og pakkes ut i `%LOCALAPPDATA%\OSE Signal\Ollama`. Installasjonsprogrammet brukes ikke, fordi det åpner Ollama i et eget vindu og legger den i Oppstart. Har du Ollama fra før, brukes den. `ollama serve` startes i bakgrunnen, uten vindu.
+- **Ollama** hentes som zip-fila fra Ollamas utgivelse på GitHub, `ollama-windows-amd64.zip`, og pakkes ut i `%LOCALAPPDATA%\OSE Signal\Ollama`. Installasjonsprogrammet brukes ikke, fordi det åpner Ollama i et eget vindu og legger den i Oppstart. Har du Ollama fra før, brukes programmet. `ollama serve` startes i bakgrunnen, uten vindu, på sin egen port, 11435, og vinduet skriver `OSE_KI_OLLAMA_URL=http://127.0.0.1:11435` i `.env`, så hentingen finner den. Ollama i Docker for kveldsjobben og en Ollama du har startet selv, bruker 11434, så de kolliderer ikke, og en Ollama på 11434, også hos en annen Windows-bruker, får ikke vinduet til å hoppe over installasjonen. Står det en adresse i `.env` fra før, brukes den.
 - **Gemma** hentes av Ollama, med framdriften i vinduet.
 
 Står en del stille i 20 minutter, eller feiler noe, for eksempel uten nett, sier vinduet hva som skjedde i én linje, og appen starter uten KI-tekst. Ingenting huskes, så neste start prøver igjen. Et «ikke nå» fra før, i `data\ki-nei-ekte`, gjelder fortsatt: slett fila, så hentes Gemma neste gang. Når modellen er klar, skriver vinduet `data\ki-modell-klar`, og siden sier at språkmodellen er klar til teksten kommer. Hentingen skriver fila når modellen har gitt tekst, også når modellen er hentet for hånd eller på Mac, og sletter den når modellen eller nøkkelen ikke virker. Da viser siden lenken igjen. Ollama fra vinduet kjører til du logger av, også når appen er stoppet, og fjernes ved å slette mappa `%LOCALAPPDATA%\OSE Signal`. Vil du gjøre det selv, er det to kommandoer i et terminalvindu på Windows: først `winget install --id Ollama.Ollama --exact --source winget`, og så `ollama pull gemma4:e4b`. På Mac installeres Ollama fra https://ollama.com/download, og modellen hentes med den samme `ollama pull`. Ollama starter når du logger inn. Med uv når hentingen den på http://127.0.0.1:11434. Gemma kjører også uten grafikkort, men tregere (`malinger.md` §19).

@@ -2,7 +2,7 @@
 title: "Hjelp til «Kom i gang»"
 status: aktiv
 created: 2026-10-11
-updated: 2026-12-14T14:55
+updated: 2026-12-14T14:58
 ---
 
 # Hjelp til «Kom i gang»
@@ -303,7 +303,7 @@ Ja, med din egen nøkkel til Gemini, Anthropic eller OpenAI. Sett `OSE_KI_TJENES
 
 ### KI-teksten kommer ikke etter første start.
 
-Den ekte versjonen på Windows henter Ollama og Gemma første gang, etter nøkkelen, uten å spørre, og vinduet viser hvor langt den har kommet. Er det ikke nok ledig plass, står en del stille i 20 minutter, eller feiler noe, sier vinduet hva som skjedde i én linje, og appen starter uten KI-tekst. Neste start prøver igjen. Appen virker også uten KI-tekst. På Mac henter ikke vinduet Gemma: bruk en egen nøkkel til en KI-tjeneste, eller hent modellen for hånd. Mer står under «Den lokale modellen for KI-teksten» i [installasjonen](installasjon.md#ki-teksten).
+Den ekte versjonen på Windows henter Ollama og Gemma første gang, etter nøkkelen, uten å spørre, og vinduet viser hvor langt den har kommet. Ollama fra vinduet bruker sin egen port, så den kolliderer ikke med en annen Ollama på maskinen. Er det ikke nok ledig plass, står en del stille i 20 minutter, eller feiler noe, sier vinduet hva som skjedde i én linje, og appen starter uten KI-tekst. Neste start prøver igjen. Appen virker også uten KI-tekst. På Mac henter ikke vinduet Gemma: bruk en egen nøkkel til en KI-tjeneste, eller hent modellen for hånd. Mer står under «Den lokale modellen for KI-teksten» i [installasjonen](installasjon.md#ki-teksten).
 
 ### Det står at KI-teksten lages når maskinen har en modell.
 

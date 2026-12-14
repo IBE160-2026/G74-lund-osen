@@ -349,6 +349,9 @@ if ($Versjon -eq 'demo') {
             [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($peker)
         }
         if (-not $noekkel) { Stopp 'ingen nøkkel ble limt inn. Dobbeltklikk på nytt, og lim inn nøkkelen når vinduet spør.' }
+        # T1 i gjennomgangen 14.12: Ki-Forbered kan ha skrevet adressen til
+        # Ollama i .env etter at linjene over ble lest.
+        $linjer = @(Get-Content -LiteralPath '.env' -Encoding UTF8)
         $nye = @($linjer | Where-Object { $_ -notmatch '^EODHD_API_KEY=' }) + "EODHD_API_KEY=$noekkel"
         [IO.File]::WriteAllText((Join-Path (Get-Location) '.env'), (($nye -join "`r`n") + "`r`n"), (New-Object System.Text.UTF8Encoding($false)))
         Remove-Variable noekkel, nye
