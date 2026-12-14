@@ -16,7 +16,7 @@ En kursendring alene forteller ikke hele historien. Ved å se de tre faktorene i
 
 Appen viser 15 aksjer på Oslo Børs som omsettes mye, fra minst åtte bransjer. Med «Følg en aksje» kan listen utvides til 18 aksjer. Beregningene gjøres med vanlig programkode, mens KI kan forklare signalet med ord. Appen gir ingen kjøps- eller salgsråd.
 
-Versjon 1 er ferdig. Under [«Ekstra»](#ekstra-ferdig) i [«Status»](#status) finner du det som er utviklet utover briefen.
+Versjon 1 er ferdig. Under «Ekstra» i «Status» finner du det som er utviklet utover briefen.
 
 [[8.48: bildet tas på nytt av demoen etter at 8.48 er flettet, samme utsnitt og samme tekst]]
 
