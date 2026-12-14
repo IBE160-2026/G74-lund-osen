@@ -69,7 +69,7 @@ class TestDeFemten:
         lister = _lister(base)
         assert [(a.symbol, a.median) for a in lister["Energi"]] == [("EQNR", _median(EQNR_RADER))]
         assert [(a.symbol, a.median) for a in lister["Finans"]] == [("DNB", _median(DNB_RADER))]
-        assert lister["Energi"][0].navn == "Equinor ASA"
+        assert lister["Energi"][0].navn == "Equinor"  # uten « ASA» (gruppens svar 14.12 kl. 19:20)
 
     def test_vinduet_er_tre_maaneder_til_siste_kursdag(self, base):
         """Del B: ville feilet hvis en kurs mer enn tre måneder før den siste

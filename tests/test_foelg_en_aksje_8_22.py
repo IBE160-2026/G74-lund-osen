@@ -62,15 +62,15 @@ class TestLista:
         «ikke målt ennå»."""
         maal(stier[1], [("NYA", 50e6), ("NYB", 10e6)])
         html = _side(klient)
-        rad_c = html.split('data-kode="nyc" data-navn="ny c asa"', 1)[1].split("</tr>", 1)[0]
+        rad_c = html.split('data-kode="nyc" data-navn="ny c"', 1)[1].split("</tr>", 1)[0]
         assert "ikke målt ennå" in rad_c and '<a class="knapp hoved" href="/folg?kode=NYC"' in rad_c
         assert ">Følg</a>" in rad_c
-        rad_a = html.split('data-kode="nya" data-navn="ny aksje asa"', 1)[1].split("</tr>", 1)[0]
+        rad_a = html.split('data-kode="nya" data-navn="ny aksje"', 1)[1].split("</tr>", 1)[0]
         assert (
             'ca. 50,0 MNOK<span class="skjult">, </span><span class="fra">målt 22.10</span>' in rad_a
             and "Utenfor målingen" not in rad_a
         )
-        rad_b = html.split('data-kode="nyb" data-navn="ny b asa"', 1)[1].split("</tr>", 1)[0]
+        rad_b = html.split('data-kode="nyb" data-navn="ny b"', 1)[1].split("</tr>", 1)[0]
         assert "Utenfor målingen" in rad_b and "</svg>Helse</span>" in rad_b
 
     def test_radene_som_tabellen_paa_oversikten(self, klient, stier):  # noqa: F811
@@ -88,12 +88,12 @@ class TestLista:
         assert re.findall(r"<th[^>]*>", hode) == ["<th>", '<th class="tall">', '<th class="valg">']
         assert ">Selskap</th>" in hode and ">Omsetning<span" in hode
         # Story 8.26 (tillegg 17): raden har flere data- for skriptet etter navnet.
-        rad = boksen.split('data-kode="nya" data-navn="ny aksje asa"', 1)[1].split(">", 1)[1].split("</tr>", 1)[0]
+        rad = boksen.split('data-kode="nya" data-navn="ny aksje"', 1)[1].split(">", 1)[1].split("</tr>", 1)[0]
         celler = re.findall(r'<td class="([^"]+)">', rad)
         assert celler == ["selskap", "tall omsetning", "valg"]
         selskap = rad.split('<td class="selskap">', 1)[1].split("</td>", 1)[0]
         assert re.fullmatch(
-            r'Ny Aksje ASA<span class="skjult">, </span><span class="linje">NYA · <svg class="bransjesymbol".*</svg>Kraft</span>',
+            r'Ny Aksje<span class="skjult">, </span><span class="linje">NYA · <svg class="bransjesymbol".*</svg>Kraft</span>',
             selskap,
             re.S,
         )
@@ -106,7 +106,7 @@ class TestLista:
         filterskjemaet (gjennomgangen, VG10)."""
         maal(stier[1], [("NYA", 50e6)])
         html = _side(klient, "/folg?bytt=DNB&bransje=Kraft")
-        assert '<a class="knapp hoved" href="/folg?kode=NYA&amp;bytt=DNB" aria-label="Bytt inn Ny Aksje ASA">' in html
+        assert '<a class="knapp hoved" href="/folg?kode=NYA&amp;bytt=DNB" aria-label="Bytt inn Ny Aksje">' in html
         skjema = html.split('<form class="folgfilter"', 1)[1].split("</form>", 1)[0]
         assert '<input type="hidden" name="bytt" value="DNB">' in skjema
         # Gjennomgangen (VG11): byttet med flere bransjer og sorteringen.
