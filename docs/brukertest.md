@@ -2,7 +2,7 @@
 title: "Brukertesten"
 status: aktiv
 created: 2026-10-23
-updated: 2026-12-14T18:05
+updated: 2026-12-14T18:10
 ---
 
 # Brukertesten
@@ -395,6 +395,11 @@ Prøven mandag 14.12 føres her etterpå.
 - I «Følg en aksje» ga søket ingen treff når noen bokstaver var skrevet, men med «Vis alle» kom aksjen fram (8.46). Årsaken er lagt fram for gruppen, og ingenting er rettet før gruppen har svart.
 
 Testen var av main, ikke av 8.47. De tre første funnene er det 8.47 retter.
+
+*Lagt til 2026-12-14 (gruppens notater kl. 18:05):* to funn til fra samme test.
+
+- **Omvisningen:** i to steg står boksen høyere opp enn i de andre, så knappene flytter seg og musa må flyttes. Akseptkriteriet fra 12.12 er at knappene står på samme sted i alle steg. Det rettes etter testen, før 8.49 flettes.
+- **«Børsdagen kort fortalt» var tom.** Det var ventet, fordi Gemma ikke ble installert der. Funnet er at siden uten modell ikke sier hvorfor teksten mangler. Det er det 8.49 retter, og testene for 8.49 har det med.
 
 ## Funnene
 
