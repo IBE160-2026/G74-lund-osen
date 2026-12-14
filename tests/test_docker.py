@@ -270,11 +270,13 @@ class TestCompose:
         readme = readme_og_installasjonen()
         hjelp = _hjelp()
         # Adressen til Ollama (STANDARD_URL i ki_lokal.py) er en annen tjeneste (BH6).
-        ollama = str(urlsplit(STANDARD_URL).port)
-        assert ollama != "8000"
+        # Story 8.47, T1 (gruppens svar 14.12): Ollama fra vinduet på Windows
+        # har sin egen port, 11435, og installasjonen sier den.
+        ollama = {str(urlsplit(STANDARD_URL).port), "11435"}
+        assert "8000" not in ollama
 
         def adressene(tekst: str) -> list[str]:
-            return [p for p in re.findall(r"http://(?:127\.0\.0\.1|localhost):(\d+)", tekst) if p != ollama]
+            return [p for p in re.findall(r"http://(?:127\.0\.0\.1|localhost):(\d+)", tekst) if p not in ollama]
 
         porter = {
             "EXPOSE": re.findall(r"^EXPOSE (\d+)$", dockerfile, re.MULTILINE),
@@ -1563,7 +1565,7 @@ HOEYDE_PAA_BILDET = 1939
 # Fletting av main med #222 inn i 8.46 (omvisning.py fra #222, boerslista.py, hjelpetekster.py og app.py fra 8.46): regnet ut på nytt 14.12, uten nye bilder. Var 559a2514....
 # Fletting av main med #224 (U140, stil.css og hjelp.js) inn i 8.46: regnet ut på nytt 14.12, uten nye bilder. Var 80d23b22...
 # «Din egen liste» i begge versjonene (gruppens svar 14.12 kl. 15:10, _egne.html og stil.css): regnet ut på nytt 14.12, uten nye bilder; bildene tas i bilderunden (svaret kl. 15:05). Var 0e9afa71...
-AVTRYKK_BAK_BILDET = "0411769b0f29944d29401353b52017de06781efcabbac0d11f0dcec8a04f2c5c"
+AVTRYKK_BAK_BILDET = "b4a27c1e8a81e4d64257bc9fee2164032288911c4fbabf98597f909b2c52ba2d"
 SLIK_TAS_BILDET = (
     "Oversikten er endret, så skjermbildet viser noe annet enn demoen. Ta "
     f"{SKJERMBILDET} på nytt etter «Bildet» i spesifikasjonen 3.3b: demobasen i en "
@@ -2229,7 +2231,8 @@ HOEYDE_PAA_AKSJESIDEN = 2258
 # Fletting av main med #222 inn i 8.46 (omvisning.py fra #222, boerslista.py, hjelpetekster.py og app.py fra 8.46): regnet ut på nytt 14.12, uten nye bilder. Var 247ed036....
 # Fletting av main med #224 (U140, stil.css og hjelp.js) inn i 8.46: regnet ut på nytt 14.12, uten nye bilder. Var 663423d3...
 # «Din egen liste» i begge versjonene (gruppens svar 14.12 kl. 15:10, _egne.html og stil.css): regnet ut på nytt 14.12, uten nye bilder; bildene tas i bilderunden (svaret kl. 15:05). Var 67432378...
-AVTRYKK_BAK_AKSJESIDEN = "51f98b314f19175d02e8fe0d5ebef18cbccaa1a79e197cbe5feb28ad93aeb53a"
+# Fletting av main med 8.46 (e051fc10) inn i 8.47 (app.py fra 8.46 og 8.47): regnet ut på nytt 14.12, uten nye bilder. Var 67432378....
+AVTRYKK_BAK_AKSJESIDEN = "f0101c989d6fff9e28bf005b59893055493f8c316961d6580bfd4f914fc30e58"
 SLIK_TAS_AKSJESIDEN = (
     "Aksjesiden er endret, så bildet av den viser noe annet enn demoen. Ta "
     f"{AKSJESIDEBILDET} på nytt med fremgangsmåten i spesifikasjonen 3.3b, mot /aksje/BRFE: "
@@ -2791,27 +2794,28 @@ BILDENE_PAA_MOBIL = (
 # Fletting av main med #222 inn i 8.46 (omvisning.py fra #222, boerslista.py, hjelpetekster.py og app.py fra 8.46): regnet ut på nytt 14.12, uten nye bilder. Var 559a2514..., 1bec4934..., c0281001..., 933a5452..., b19deb97..., 247ed036..., f7e325ed... og 597816a1....
 # Fletting av main med #224 (U140, stil.css og hjelp.js) inn i 8.46: regnet ut på nytt 14.12, uten nye bilder. Var 39c1659f..., 80d23b22..., 93915e28..., 920bca20..., 139a6333..., 663423d3..., 273e80ff..., 74105ce5...
 # «Din egen liste» i begge versjonene (gruppens svar 14.12 kl. 15:10, _egne.html og stil.css): regnet ut på nytt 14.12, uten nye bilder; bildene tas i bilderunden (svaret kl. 15:05). Var cc3e64ee..., 0e9afa71..., 1baba528..., 064cb78d..., 74a04b9a..., 67432378..., 83984beb..., 0f0ddfd3...
+# Fletting av main med 8.46 (e051fc10) inn i 8.47 (app.py fra 8.46 og 8.47): regnet ut på nytt 14.12, uten nye bilder. Var 74a04b9a..., 1baba528..., 064cb78d..., 1baba528..., 74a04b9a..., cc3e64ee..., 67432378..., 064cb78d..., cc3e64ee..., 67432378..., 064cb78d..., 83984beb..., 064cb78d..., 064cb78d..., 67432378... og 0f0ddfd3....
 AVTRYKK_BAK_DE_NYE_BILDENE = {
-    "docs/appen/folg-en-aksje-demo.png": "64c2fe433319bda2f4581e70748b22a942113469a83291b414117c8c28902f3d",
-    TOPPEN_AV_OVERSIKTEN: "0411769b0f29944d29401353b52017de06781efcabbac0d11f0dcec8a04f2c5c",
-    "docs/appen/boersometeret-demo.png": "910a4ed3c580638dc3e25f45d506729bca628a7fc12261c204a524125487c8d8",
-    "docs/appen/min-liste-demo.png": "b272692003176c1163ba73988b80b28b66291614cc3f754e81b50bd36fc3ce68",
-    "docs/appen/mobil/oversikten-390-demo.png": "0411769b0f29944d29401353b52017de06781efcabbac0d11f0dcec8a04f2c5c",
-    "docs/appen/mobil/boersometeret-390-demo.png": "910a4ed3c580638dc3e25f45d506729bca628a7fc12261c204a524125487c8d8",
-    "docs/appen/din-egen-liste-demo.png": "b272692003176c1163ba73988b80b28b66291614cc3f754e81b50bd36fc3ce68",
-    "docs/appen/investorsiden-brfe-demo.png": "9aeb8afc322f3106a784fa6b2dc034948d4765b304d1382cf043f11f3bb9e8a6",
-    "docs/appen/mobil/investorsiden-brfe-390-demo.png": "9aeb8afc322f3106a784fa6b2dc034948d4765b304d1382cf043f11f3bb9e8a6",
-    "docs/appen/mobil/folg-en-aksje-390-demo.png": "64c2fe433319bda2f4581e70748b22a942113469a83291b414117c8c28902f3d",
-    "docs/appen/mobil/notatene-brfe-390-demo.png": "51f98b314f19175d02e8fe0d5ebef18cbccaa1a79e197cbe5feb28ad93aeb53a",
-    "docs/appen/notatene-brfe-demo.png": "51f98b314f19175d02e8fe0d5ebef18cbccaa1a79e197cbe5feb28ad93aeb53a",
-    "docs/appen/notatene-min-liste-demo.png": "b272692003176c1163ba73988b80b28b66291614cc3f754e81b50bd36fc3ce68",
-    "docs/appen/innstillinger-demo.png": "16a464698e003929af678e0e102ea01214c29f1ce6455255dc489cf89466eaef",
+    "docs/appen/folg-en-aksje-demo.png": "2639c7f9713cff693cba3b0a15d77859a28bbee1889f98e43f29b9175769ca2b",
+    TOPPEN_AV_OVERSIKTEN: "b4a27c1e8a81e4d64257bc9fee2164032288911c4fbabf98597f909b2c52ba2d",
+    "docs/appen/boersometeret-demo.png": "6917454df35bfa10b269e7783d152956533fb4eed355f36f35c92674d3cc6c3b",
+    "docs/appen/min-liste-demo.png": "51d1d8c1df28074c3a9ca9f6fad0ae95da6b5de82a3ac15589a2f9310d23ef36",
+    "docs/appen/mobil/oversikten-390-demo.png": "b4a27c1e8a81e4d64257bc9fee2164032288911c4fbabf98597f909b2c52ba2d",
+    "docs/appen/mobil/boersometeret-390-demo.png": "6917454df35bfa10b269e7783d152956533fb4eed355f36f35c92674d3cc6c3b",
+    "docs/appen/din-egen-liste-demo.png": "51d1d8c1df28074c3a9ca9f6fad0ae95da6b5de82a3ac15589a2f9310d23ef36",
+    "docs/appen/investorsiden-brfe-demo.png": "a4af8b884839b71d8086132e419fad8a4fdddcac6b0d2c6be3511ac4c52803a5",
+    "docs/appen/mobil/investorsiden-brfe-390-demo.png": "a4af8b884839b71d8086132e419fad8a4fdddcac6b0d2c6be3511ac4c52803a5",
+    "docs/appen/mobil/folg-en-aksje-390-demo.png": "2639c7f9713cff693cba3b0a15d77859a28bbee1889f98e43f29b9175769ca2b",
+    "docs/appen/mobil/notatene-brfe-390-demo.png": "f0101c989d6fff9e28bf005b59893055493f8c316961d6580bfd4f914fc30e58",
+    "docs/appen/notatene-brfe-demo.png": "f0101c989d6fff9e28bf005b59893055493f8c316961d6580bfd4f914fc30e58",
+    "docs/appen/notatene-min-liste-demo.png": "51d1d8c1df28074c3a9ca9f6fad0ae95da6b5de82a3ac15589a2f9310d23ef36",
+    "docs/appen/innstillinger-demo.png": "adfb4f33344ca5e918e35905dc077633dea0c38c4e7b963b2b41e437206f9755",
     # Story 3.3k: de to nye bildene.
-    "docs/appen/notatpanelet-demo.png": "b272692003176c1163ba73988b80b28b66291614cc3f754e81b50bd36fc3ce68",
-    "docs/appen/vis-meg-rundt-demo.png": "b272692003176c1163ba73988b80b28b66291614cc3f754e81b50bd36fc3ce68",
+    "docs/appen/notatpanelet-demo.png": "51d1d8c1df28074c3a9ca9f6fad0ae95da6b5de82a3ac15589a2f9310d23ef36",
+    "docs/appen/vis-meg-rundt-demo.png": "51d1d8c1df28074c3a9ca9f6fad0ae95da6b5de82a3ac15589a2f9310d23ef36",
     # Story 9.21 (gruppens svar 17.11 kl. 22:18): de to nye bildene.
-    "docs/appen/signalet-dag-for-dag-demo.png": "51f98b314f19175d02e8fe0d5ebef18cbccaa1a79e197cbe5feb28ad93aeb53a",
-    "docs/appen/slett-notatet-demo.png": "d5e095a04e4fc24dc67d122fc6bcc69ed12ee49038bf0ad26d9567db4c64dfb3",
+    "docs/appen/signalet-dag-for-dag-demo.png": "f0101c989d6fff9e28bf005b59893055493f8c316961d6580bfd4f914fc30e58",
+    "docs/appen/slett-notatet-demo.png": "3b4c9e801fa1bf7ade33e503b2f8f035f2e91fcfc5fe3ac5a13e8d64f5a41e65",
 }
 SLIK_TAS_DE_NYE_BILDENE = (
     "Siden bak {bildet} er endret, så bildet viser noe annet enn demoen. Ta det på nytt som "
@@ -5083,7 +5087,8 @@ STEGENE_I_DOBBELTKLIKKET = (
     "1. **Last ned koden**",
     "2. **Pakk ut.**",
     "3. **Åpne `G74-lund-osen-main` og dobbeltklikk «Start demoen».**",
-    "4. **Svar `j`**",
+    # Story 8.47 (gruppens svar 13.12 kl. 21:55): vinduet spør ikke om uv.
+    "4. **Vent.**",
     "5. **Lukk vinduet**",
 )
 STEGENE_FOER_3_3H = (
@@ -5328,7 +5333,16 @@ AVTRYKK_I_KOM_I_GANG = {
     # Gruppens svar 10.12 kl. 11:40 (T2): «I en klon stopper vinduet», uten den doble setningen. Var 395031c7....
     # Story 8.46 (AK9, regel 19, godkjent 13.12 kl. 22:45): «og første gang lista over aksjene på
     # Oslo Børs», fra 7a725a35, der avtrykket ikke ble satt på nytt (funnet 14.12). Var 8e8b0b1d....
-    "Slik virker dobbeltklikket": "f49a59cbab44705ee70634548c7e757f6225b77201301d1be5ae18a996322bb7",
+    # Story 8.47 (regel 19): uv, KI-teksten, snarveien og nøkkelen uten spørsmål, og adressen og lenken. Var 8e8b0b1d....
+    # Story 8.47, svaret 14.12 kl. 01:08: nøkkelen og lenken i det gamle konsollvinduet. Var 15887591....
+    # Story 8.47, svaret 14.12 kl. 01:22: gruppens linje i det gamle konsollvinduet. Var 584c02c2....
+    # Story 8.47, tillegget 14.12 kl. 01:44: boksen, dashbordet og stjernene på Mac. Var 8fc02062....
+    # Story 8.47, svaret 14.12 kl. 01:47: korte linjer og loggfila. Var 65386783....
+    # Story 8.47, svaret 14.12 kl. 02:05: et høyreklikk eller Cmd+V på Mac. Var 13fa688d....
+    # Fletting av main med 8.46 (e051fc10) inn i 8.47 (8.46 og 8.47 endret begge pila): regnet ut på nytt 14.12, uten nye bilder. Var 309ca7d3... og f49a59cb....
+    # Story 8.47, T2 (gruppens svar 14.12): nøkkelen sjekkes med /api/user før den lagres. Var 5211722e....
+    # Story 8.47, T7 (gruppens svar 14.12): linja med adressen er tilbake på Mac. Var d1447875....
+    "Slik virker dobbeltklikket": "0e314ee718d1c062225bc05d697b3c86e3658927fcb100db63631a4f1ee90168",
     "Står du fast?": "830bc5284b7e7c7445ab840daad4b7e8a2a22a5fb8678b9f8dd1979f0f4e7082",
 }
 
@@ -5738,12 +5752,14 @@ NAVNET = (
 EKTE_LINJA = (
     '<a name="den-ekte-versjonen"></a>**Ekte kurser:** last ned ZIP-fila fra GitHub (Code → Download ZIP), '
     "pakk den ut og dobbeltklikk «Start den ekte versjonen» der, i stedet for «Start demoen». Den spør etter en gratis nøkkel fra EODHD første gang, og starter bare i en kopi fra "
-    "ZIP-fila, ikke i en klon. Første gang tilbyr den også å hente Gemma, en gratis språkmodell som skriver "
-    "KI-teksten på maskinen (prøvd med 15,7 GB minne), eller å bruke din egen API-nøkkel. "
-    # Story 9.34 (svaret 09.12 kl. 21:08, steg 2): grunnen til at «Hent Gemma»
-    # feilet første gang 07.12, er ikke funnet.
-    "Feiler «Hent Gemma», prøv en gang til. Appen virker også "
-    "uten KI-tekst. Docker, uv, Linux, hjelp når du står fast og mer for den som vil: "
+    "ZIP-fila, ikke i en klon. "
+    # Story 8.47: gruppens setning fra svaret 14.12 kl. 00:28, ordrett, med
+    # lenken til «API-nøkler». «Feiler «Hent Gemma», prøv en gang til.» fra
+    # 9.34 er borte, fordi neste start prøver igjen av seg selv.
+    "Gemma hentes automatisk på Windows. På Mac virker appen uten KI-tekst, eller med en egen nøkkel til "
+    "en KI-tjeneste (se [API-nøkler](#api-noekler)). Gemma er en gratis språkmodell som skriver KI-teksten "
+    "på maskinen (prøvd med 15,7 GB minne). Mangler det plass, eller feiler hentingen, starter appen uten "
+    "KI-tekst, og neste start prøver igjen. Docker, uv, Linux, hjelp når du står fast og mer for den som vil: "
     "[Installasjonen](docs/installasjon.md)."
 )
 # Story 9.34 (gjennomgangen, TH4): de fire avsnittene under «Til faglærer:»,
@@ -5758,10 +5774,12 @@ TIL_FAGLAERER_AVSNITTENE = (
     "«Start den ekte versjonen» der ([den ekte versjonen](#den-ekte-versjonen)). Den starter bare i en kopi "
     "fra ZIP-fila, ikke i en klon, og viser ekte kurser. Første gang trenger den en gratis nøkkel fra EODHD. "
     "Lag en gratis konto hos EODHD, kopier nøkkelen derfra og lim den inn når vinduet spør. KI-teksten "
-    "skrives av Gemma, en gratis språkmodell som vinduet på Windows tilbyr å hente til maskinen første gang. Den "
+    # Story 8.47: «henter», ikke «tilbyr å hente», fordi vinduet ikke spør.
+    "skrives av Gemma, en gratis språkmodell som vinduet på Windows henter til maskinen første gang. Den "
     "trenger mye minne, og er prøvd med 15,7 GB. Du kan også bruke en egen nøkkel til en KI-tjeneste. Uten "
     "modell virker appen, men uten KI-tekst. Demoen har ferdige KI-tekster og trenger ingen modell.",
-    "**Snarvei:** på Windows spør vinduet første gang om det skal lage en snarvei på skrivebordet, «OSE "
+    # Story 8.47: vinduet lager snarveien uten å spørre.
+    "**Snarvei:** på Windows lager vinduet første gang en snarvei på skrivebordet, «OSE "
     "Signal (demo)» for demoen og «OSE Signal» for den ekte. Begge kan ligge på samme maskin.",
     # Gruppens svar 10.12 kl. 11:40 (spørsmål A): lenken til demoen etter steg 1–4.
     "**Med Docker Desktop:** [steg 1–4](docs/installasjon.md#med-docker-desktop), så [demoen](docs/installasjon.md#demoen).",
@@ -5871,7 +5889,8 @@ class TestHovedveien:
         # står synlig: å starte inne i ZIP-fila og å ta .command på Windows.
         assert "Ikke start fra inne i ZIP-fila." in steg[2]
         assert "På Windows: den uten `.command`." in steg[3]
-        assert "`j`" in steg[4] and "uv" in steg[4] and "Nettleseren åpner appen" in steg[4]
+        # Story 8.47: uten «Svar `j`», fordi vinduet ikke spør om uv.
+        assert "`j`" not in steg[4] and "uv" in steg[4] and "Nettleseren åpner appen" in steg[4]
         assert "**Lukk vinduet**" in steg[5] and "stoppe" in steg[5]
         # Linja om advarselen lenker til svarene for Windows og Mac.
         assert advarselen.startswith("**Første gang**") and "\n" not in advarselen
@@ -6062,13 +6081,15 @@ class TestHovedveien:
         assert "ikke «Start demoen.command»" in punktene[2] and "Pakk ut først" in punktene[1]
         for setning in (
             "Når vinduet er åpent:",
-            "Skriv `j` og trykk Enter. Det er den offisielle installasjonen fra astral.sh",
+            # Story 8.47: uten spørsmål om uv.
+            "installerer vinduet den med den offisielle installasjonen fra astral.sh",
             "Stopp appen ved å lukke vinduet, eller med Ctrl+C.",
             "**Advarselen fra Windows.**",
             "**Godkjenningen på Mac.**",
             "**Den ekte versjonen** starter bare i en kopi fra «Download ZIP»",
-            # Story 9.34 (gruppens svar 09.12 kl. 21:08, steg 2): som vinduet, i tre steg.
-            "Den ekte versjonen spør etter nøkkelen fra EODHD første gang, og vinduet viser tre steg.",
+            # Story 9.34 (gruppens svar 09.12 kl. 21:08, steg 2) og 8.47 (tillegget
+            # 14.12 kl. 01:44): som vinduet, med boksen og dashbordet.
+            "Den ekte versjonen spør etter nøkkelen fra EODHD første gang. Vinduet viser en boks med tre steg",
             # Story 3.5i: stien fra docs/installasjon.md.
             "Skriptene står i [`start/`](../start/)",
             "Den bruker port 8000, som Docker.",
@@ -6454,7 +6475,9 @@ TESTENE_SOM_LESER_DELENE = {
     "test_dobbeltklikk.py": (
         "test_readme_og_hjelpen_har_advarselen_og_godkjenningen",
         "test_skriptene_bruker_kommandoene_i_readme",
-        "test_spoer_foer_uv_installeres",
+        # Story 8.47: het test_spoer_foer_uv_installeres til vinduet sluttet å
+        # spørre (gruppens svar 13.12 kl. 21:55), i 6bfa9e85.
+        "test_uv_installeres_med_den_offisielle_installasjonen",
         "test_start_ps1_stopper_den_ekte_versjonen_i_en_mappe_med_git",
         "test_vinduet_sier_hvor_noekkelen_staar_og_hvordan_den_limes_inn",
         "test_webserveren_har_8_traader_i_skriptene_readme_og_dockerfile",

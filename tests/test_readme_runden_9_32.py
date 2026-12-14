@@ -20,7 +20,9 @@ SYNLIGE = (
     # Story 8.38 (AK16, spørsmål 15): «Demoversjon», ikke «Eksempeltall», som stripa.
     ("Kurser", "f8a5d7fe35b905e0"),
     ("Trenger", "72411dfbec7605c6"),
-    ("KI-tekst", "f8eac204b045866d"),
+    # Story 8.47 (eb1136d1): «som vinduet i Windows henter første gang», ikke
+    # «tilbyr å hente», fordi vinduet ikke spør. Regnet ut på nytt 14.12. Var f8eac204....
+    ("KI-tekst", "5e1f3671208410ca"),
 )
 BAK_KNAPPEN = (
     ("Klar", "1e5c8ccfae0c44f8"),
@@ -145,7 +147,10 @@ def test_mobil_staar_bare_i_linja_om_bildene_fra_smal_skjerm():
     assert foerste_gang[0].endswith(
         "Første gang starter omvisningen av seg selv på oversikten, og «Omvisning» øverst starter den igjen."
     )
-    assert _avtrykk(foerste_gang[0]) == "d99f480b42e9da48"
+    # Story 8.47 (eb1136d1): «lager vinduet også snarveien», ikke «spør
+    # vinduet også om det skal lage», fordi vinduet ikke spør. Regnet ut på
+    # nytt 14.12. Var d99f480b....
+    assert _avtrykk(foerste_gang[0]) == "828e059aa75d32b2"
 
 
 # --- «Med Docker» og «Designen» -----------------------------------------------

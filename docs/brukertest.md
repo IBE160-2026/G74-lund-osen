@@ -322,6 +322,8 @@ Stegnumrene er gruppens. Rettingen er story 8.48, omvisningen i to deler (`_bmad
 
 ## Brukertesten av installasjonen 13.12
 
+*Rettet 2026-12-14 (gruppens svar kl. 00:12, rådet anbefalte det, instruksjonen i `docs/ai-prompts/2026-12-14.md`):* 8.47 bygges likevel. Beskjedene kl. 22:38 og 22:45 om å droppe den er trukket tilbake. Funnene under rettes hvis gruppen godtar prøven mandag 14.12 før kl. 18 ([spesifikasjonen](../_bmad-output/implementation-artifacts/spec-8-47-installasjonen-uten-hjelp.md), med sjekklista for prøven). Ellers står de som «funnet, ikke rettet», og installasjonen leveres som i dag.
+
 *Lagt til 2026-12-13 (gruppens svar kl. 22:38, instruksjonen i `docs/ai-prompts/2026-12-13.md`):* gruppen prøvde installasjonen 13.12. Funnene er funnet, ikke rettet før innleveringen. Installasjonen og adressen leveres som i dag. Story 8.47, som skulle rette dem, bygges ikke.
 
 **Funnene, med gruppens ord:**
@@ -331,6 +333,8 @@ Stegnumrene er gruppens. Rettingen er story 8.48, omvisningen i to deler (`_bmad
 - For mange valg og spørsmål («man stopper opp»).
 - Gemma åpnet seg i et eget vindu.
 - Det var ikke forståelig å trykke på http://127.0.0.1:5000/.
+
+*Lagt til 2026-12-14 (gruppens svar kl. 01:44, rådet anbefalte det, instruksjonen i `docs/ai-prompts/2026-12-14.md`):* funnet fra gruppens prøve, med gruppens ord: det var vanskelig å forstå at nøkkelen skulle limes inn i vinduet, og at man høyreklikker for å lime inn; når nettsiden åpnet seg, kom ingen mer forklaring. Story 8.47 retter det med en boks med tre steg i vinduet før nettleseren åpner EODHD, hvis den flettes.
 
 Adressen står slik gruppen skrev den. Startskriptet åpner appen på `127.0.0.1:8000` (`start/start.ps1`), så hvilken adresse testen viste, er ikke slått opp.
 

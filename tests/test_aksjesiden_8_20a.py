@@ -484,7 +484,10 @@ def test_dobbeltklikket_nevner_en_konto_fra_foer(skript):
     """BH10 i spesifikasjonen for 2.16: ville feilet hvis vinduet bare ba om
     en gratis konto, som før, og ikke sa hva man gjør med en konto fra før."""
     tekst = (ROT / "start" / skript).read_text(encoding="utf-8")
-    assert "Har du en konto hos EODHD fra før, logger du inn." in tekst
+    # Story 8.47 (gruppens tillegg 14.12 kl. 01:44): boksen sier det ordrett
+    # i første steg, «eller logg inn», i stedet for en egen setning.
+    assert "1. Lag en gratis konto, eller logg inn." in tekst
+    assert "Har du en konto hos EODHD fra før, logger du inn." not in tekst
 
 
 # --- Del J: de gamle ordene ------------------------------------------------------
