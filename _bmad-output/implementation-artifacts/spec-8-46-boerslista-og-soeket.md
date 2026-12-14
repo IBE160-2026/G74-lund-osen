@@ -2,8 +2,8 @@
 title: 'Story 8.46: Lista over Oslo Børs hentes, og søket på «Følg en aksje» viser treff fra starten først'
 type: 'feature'
 created: '2026-12-13'
-updated: 2026-12-14T13:50
-status: 'in-review'
+updated: 2026-12-14T15:12
+status: 'done'
 route: 'dispatch'
 baseline_commit: '88ca1c67'
 context:
@@ -550,3 +550,5 @@ kall, uten basen og uten `data/`.
 
 Ingen funn på middels eller høyt står åpent etter svaret: T1 er bygget med
 valg (b), T2 og T3 ble rettet 14.12 kl. 05:34–05:46.
+
+*Ferdig 2026-12-14:* flettet i `e051fc10` (#223) etter gruppens svar kl. 10:50 og 15:30, låst til head-en `534280ad`, med CI grønn i alle fire jobbene (run 49295874286). Main med #224 (U140) ble slått inn i `534280ad`, og avtrykkene i `tests/test_docker.py` er regnet ut på nytt der. Ingen ny migrering. Radene i `docs/kvalitetssikring.md` er ført.
