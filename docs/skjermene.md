@@ -7,7 +7,7 @@ updated: 2026-12-14T21:17
 
 # Skjermene i OSE Signal
 
-Siden har 10 epics, 183 storyer og 53 bilder. 42 av storyene har ett eller to bilder. De andre har én linje: hvorfor storyen ikke har skjerm, eller hvilket bilde som viser det den ga. Alle bildene er fra demoen, med oppdiktede selskaper og kurser («Eksempeltall»), ikke data fra Oslo Børs. De er 1280 px brede og tatt 22.11 av koden på main etter story 9.25 (`c0192467`), av hele siden eller av delen storyen ga. Et utsnitt av en del har 16 px over og under, så kanten av delene ved siden av kan synes.
+Siden har 10 epics, 184 storyer og 53 bilder. 42 av storyene har ett eller to bilder. De andre har én linje: hvorfor storyen ikke har skjerm, eller hvilket bilde som viser det den ga. Alle bildene er fra demoen, med oppdiktede selskaper og kurser («Eksempeltall»), ikke data fra Oslo Børs. De er 1280 px brede og tatt 22.11 av koden på main etter story 9.25 (`c0192467`), av hele siden eller av delen storyen ga. Et utsnitt av en del har 16 px over og under, så kanten av delene ved siden av kan synes.
 
 Bildene viser appen slik den er nå, så et bilde kan også vise det senere storyer la til, for eksempel knappene øverst, «i ettertid» og den rikere KI-teksten. Teksten under sier hva storyen ga, og nevner det senere der det kan forveksles.
 
@@ -738,6 +738,10 @@ Ingen ny skjerm ennå: teksten «Lista over aksjene på Oslo Børs er ikke hente
 ### 8.49 KI-grunnen på sidene og bunnlinja
 
 Ingen ny skjerm ennå: aksjesiden sier nå «KI-teksten kunne ikke lages for denne dagen: språkmodellen ga ingen tekst. Neste børsdag får KI-tekst som vanlig.», også når modellen ikke svarte (teksten fra 10.15 er byttet ut, gruppens svar kl. 02:25), og en KI-tjeneste som avviste nøkkelen eller sa at kvoten er brukt opp, gir egne tekster. Setningen i «Børsdagen kort fortalt» uten modell og bunnlinja uten «Versjon 1 er ferdig.» er også bygget, og bildene tas i bilderunden. [Spesifikasjonen](../_bmad-output/implementation-artifacts/spec-8-49-ki-grunnen-og-bunnlinja.md)
+
+### 8.45 Stjernen lar siden stå
+
+Ingen ny skjerm: når stjernen trykkes på oversikten eller i Min liste, står siden der den sto, med raden på samme sted i vinduet. Sidene ser ut som før. [Spesifikasjonen](../_bmad-output/implementation-artifacts/spec-8-45-stjernen-lar-siden-staa.md)
 
 ## Epic 9: Dokumentasjon av prosessen
 

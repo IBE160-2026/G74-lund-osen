@@ -1707,3 +1707,107 @@ if (typeof module === "object" && module.exports) {
     else felt.form.submit();
   });
 })();
+
+// Story 8.44 (AK35, beskjeden 11.12 kl. 21:16, spørsmål 24 og 25): et trykk
+// på stjernen, inn i eller ut av Min liste, lar siden stå der den sto. Før
+// skjemaet sendes, husker skriptet hvor raden og raden over sto i vinduet, og
+// etter svaret ruller det så raden, eller raden over når raden er borte, står
+// på samme sted. Er raden øverst, brukes raden under i stedet for raden over.
+// Uten skriptet lander siden som før, ved raden eller ved «Aksjene»
+// (#aksjetoppen). Bare stjernene; «Lagre og følg med» lander som før.
+// Story 8.45 (analysen 13.12 kl. 11:42): plassen leses og slettes med en gang
+// skriptet kjører, ikke i et skjermbilde etter «load», så siden der stjernen
+// ble trykket, ikke kan ta plassen som er ment for neste side. Med plassen
+// lagret legger skriptet plass=lagret i skjemaet, og svaret kommer uten
+// ankeret. Plassen rettes når skriptet kjører, når skriftene er lastet og ved
+// «load», uten ventetider.
+(function () {
+  if (typeof document === "undefined") return;
+  const NOEKKEL = "ose-stjernen";
+  const raden = (id) => {
+    const el = id && document.getElementById(id);
+    const tr = el && el.closest("tr");
+    return tr && tr.getClientRects().length ? tr : null;
+  };
+  const radene = () => Array.from(document.querySelectorAll('tr [id^="rad-"]')).map((el) => el.closest("tr"));
+  document.addEventListener("submit", (e) => {
+    const skjema = e.target;
+    if (!(skjema instanceof HTMLFormElement) || !skjema.classList.contains("stjerne")) return;
+    const tr = skjema.closest("tr");
+    if (!tr) return;
+    const alle = radene();
+    const i = alle.indexOf(tr);
+    const over = alle[i - 1] || alle[i + 1];
+    // Gjennomgangen 14.12 (ECH1): uten en rad over eller under, når den siste
+    // raden i Min liste tas ut, lagres ingen plass. Da sender appen tilbake
+    // med ankeret som før (#rad-… eller #aksjetoppen).
+    if (!over) return;
+    const overId = over.querySelector('[id^="rad-"]').id;
+    try {
+      sessionStorage.setItem(
+        NOEKKEL,
+        JSON.stringify({
+          id: skjema.id,
+          topp: tr.getBoundingClientRect().top,
+          over: overId,
+          overTopp: over.getBoundingClientRect().top,
+          tid: Date.now(),
+          // Når siden der stjernen ble trykket, ble åpnet. Neste side ble
+          // åpnet senere, målt med samme klokke.
+          aapnet: performance.timeOrigin,
+          // Gjennomgangen 14.12 (BL4): appen sender tilbake til samme sti,
+          // så plassen brukes bare der.
+          sti: location.pathname,
+        }),
+      );
+      // Med plassen lagret sender appen tilbake uten ankeret, så nettleseren
+      // ikke ruller dit.
+      if (!skjema.querySelector('input[name="plass"]')) {
+        const felt = document.createElement("input");
+        felt.type = "hidden";
+        felt.name = "plass";
+        felt.value = "lagret";
+        skjema.append(felt);
+      }
+    } catch (_feil) {
+      // Uten sessionStorage lander siden som før.
+    }
+  });
+  let lagret = null;
+  try {
+    lagret = JSON.parse(sessionStorage.getItem(NOEKKEL) || "null");
+    // En plass som er lagret etter at denne siden ble åpnet, er lagret av
+    // siden selv og ment for neste side, så den blir liggende.
+    if (lagret && !(lagret.aapnet < performance.timeOrigin)) lagret = null;
+    else sessionStorage.removeItem(NOEKKEL);
+  } catch (_feil) {
+    lagret = null;
+  }
+  if (!lagret || Date.now() - lagret.tid > 30000) return;
+  // Gjennomgangen 14.12 (BL4, ECH3): en plass for en annen side, eller en
+  // side som er åpnet med et anker, brukes ikke. Den er slettet over.
+  if (lagret.sti !== location.pathname || location.hash) return;
+  let tr = raden(lagret.id);
+  let topp = lagret.topp;
+  if (!tr && lagret.over) {
+    tr = raden(lagret.over);
+    topp = lagret.overTopp;
+  }
+  if (!tr || topp === null) return;
+  let selv = false;
+  const stopp = () => {
+    selv = true;
+  };
+  for (const hendelse of ["wheel", "touchstart", "keydown", "mousedown"]) {
+    window.addEventListener(hendelse, stopp, { once: true, passive: true });
+  }
+  const juster = () => {
+    if (selv || !tr.isConnected) return;
+    const avvik = tr.getBoundingClientRect().top - topp;
+    if (Math.abs(avvik) > 0.5) window.scrollBy(0, avvik);
+  };
+  juster();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(juster);
+  if (document.readyState === "complete") juster();
+  else window.addEventListener("load", juster);
+})();

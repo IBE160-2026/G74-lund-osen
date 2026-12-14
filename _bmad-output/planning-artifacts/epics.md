@@ -5766,6 +5766,27 @@ Som **bruker som leser KI-teksten** vil jeg at siden sier hvorfor KI-teksten man
 
 ---
 
+### Story 8.45: Stjernen lar siden stå
+
+*Lagt til 2026-12-13, etter gruppens svar 13.12 kl. 11:30 og 11:40 og ønsket kl. 13:55 (rådet anbefalte det).* AK35 fra 8.44, tatt ut av 8.44 fordi testen ikke ble stabil. Spesifikasjonen står i `_bmad-output/implementation-artifacts/spec-8-45-stjernen-lar-siden-staa.md`, skrevet og bygget på grenen `story-8-45-stjernen`, fra main (`36a72fdf`).
+
+Som **bruker av oversikten og Min liste** vil jeg at siden står der den sto når jeg trykker på stjernen, så jeg ikke mister plassen i tabellen.
+
+**Oppfyller:** AK35 i 8.44 (beskjeden 11.12 kl. 21:16) · **Berører:** FR-101 · **Begrenses av:** AD-3, AD-8, regel 22, ingen migrering og ingen API-kall
+
+**Kontroll — hva testen ser etter:**
+- Raden, eller raden over når raden blir borte, står på samme sted i vinduet før og etter trykket (±1 px), og raden står i vinduet, ved 390 og 1280 px, på oversikten og i Min liste, inn og ut
+- Skriptet leser og sletter plassen med en gang det kjører, og en plass som er lagret etter at siden ble åpnet, brukes ikke
+- Med skriptet kommer svaret uten anker, og uten skriptet med `#rad-…` eller `#aksjetoppen` som før
+- Stjernetestene består 3 × 8 ganger, alle 24
+- **Ville feilet hvis:** skriptet på siden der stjernen ble trykket, tok plassen som var ment for neste side, eller testen ventet på faste tider
+
+**Avhenger av:** 8.44 (flettes først). **Én økt:** ja, én PR.
+
+*Rettet 2026-12-14 (gjennomgangen av 8.45, AKF1):* rekkefølgen mellom 8.44 og 8.45 er fri (gruppens svar 13.12 kl. 14:00 og 18:52): den som er grønn først, flettes først. «Avhenger av: 8.44 (flettes først)» gjaldt før svaret kl. 14:00. «Berører» skulle vært FR-111, Min liste, der stjernen står («Brukeren kommer så tilbake til samme side og samme rad»), ikke FR-101. Testen måler neste side ved «load» uten å vente på en fast tid først, og igjen 400 ms etter (avvik 1 i spesifikasjonen, godtatt 13.12 kl. 18:52), så «ventet på faste tider» gjelder ventetiden før målingen. Gjennomgangen 14.12 la til tester for den siste raden i Min liste, plassen som er lagret, raden over og `/?vis=min`, og funnene ECH1, ECH2, TH1 og TH2 står åpne som middels til gruppen har svart (regel 25).
+
+---
+
 ## Epic 9: Dokumentasjon av prosessen
 
 ### Story 9.0: Fem tester sjekker det de lover

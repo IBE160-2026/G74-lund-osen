@@ -16,6 +16,8 @@ import re
 import shutil
 import subprocess
 import sys
+import time
+import warnings
 from pathlib import Path
 
 import pytest
@@ -157,9 +159,21 @@ def _kjoer(html: str, mappe: Path, bredde: int, skript: str, foer: str = "", nes
     ]
     if sys.platform.startswith("linux"):
         kommando.insert(1, "--no-sandbox")
-    ut = subprocess.run(kommando, capture_output=True, text=True, encoding="utf-8", timeout=120)
+    # Gjennomgangen av 8.45 14.12 (TH4): én kjøring av stjernetestene tok 292 s
+    # og én feilet 13.12 kl. 14:18, uten at grunnen ble funnet. Tiden og det
+    # nettleseren skrev på stderr står nå i feilmeldingen, og en nettleser som
+    # bruker over 60 s, gir en advarsel i oppsummeringen fra pytest.
+    start = time.monotonic()
+    try:
+        ut = subprocess.run(kommando, capture_output=True, text=True, encoding="utf-8", timeout=120)
+    except subprocess.TimeoutExpired as feil:
+        feilut = feil.stderr.decode("utf-8", "replace") if isinstance(feil.stderr, bytes) else feil.stderr or ""
+        raise AssertionError(f"nettleseren svarte ikke på 120 s ({fil.name}): {feilut[-2000:]}") from feil
+    sekunder = time.monotonic() - start
+    if sekunder > 60:
+        warnings.warn(f"nettleseren brukte {sekunder:.0f} s på {fil.name}: {ut.stderr[-500:]}", stacklevel=2)
     treff = re.search(r'<pre id="resultat">(.*?)</pre>', ut.stdout, re.DOTALL)
-    assert treff, ut.stderr[-2000:]
+    assert treff, f"{sekunder:.0f} s, returkode {ut.returncode}, {fil.name}: {ut.stderr[-2000:]}"
     svar = json.loads(html_modul.unescape(treff.group(1)))
     assert svar.pop("bredde") == bredde, "siden ble ikke så bred som testen gjelder"
     assert svar.pop("skrift") is True, "skriftene fra appen ble ikke lastet"
