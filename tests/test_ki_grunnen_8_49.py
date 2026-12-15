@@ -10,6 +10,7 @@ byggingen.
 """
 
 import inspect
+import re
 import shutil
 import sqlite3
 from datetime import date, datetime, timezone
@@ -603,9 +604,12 @@ class TestBunnlinja:
         assert "footer.bunnlinje p" not in (rot / "src" / "static" / "stil.css").read_text(encoding="utf-8")
 
     def test_readme_beholder_setningen(self):
-        """AK8: ville feilet hvis README-en mistet «Versjon 1 er ferdig: …» i
-        innledningen; det er bare bunnen av sidene i appen som endres."""
+        """AK8: ville feilet hvis README-en mistet linja om hvor mange punkter
+        som er ferdige, under «Status»; det er bare bunnen av sidene i appen som
+        endres. Gruppens svar 15.12 kl. 10:19: linja sier ikke lenger «Versjon 1
+        er ferdig», og setningen står ikke noe sted i README-en."""
         from pathlib import Path
 
         readme = (Path(__file__).resolve().parent.parent / "README.md").read_text(encoding="utf-8")
-        assert "Versjon 1 er ferdig:" in readme
+        assert re.search(r"\d+ punkter er ferdige, i tillegg til \d+ ekstra\.", readme)
+        assert "Versjon 1 er ferdig" not in readme

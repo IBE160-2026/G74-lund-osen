@@ -16,7 +16,7 @@ En kursendring alene forteller ikke hele historien. Ved å se de tre faktorene i
 
 Appen viser 15 aksjer på Oslo Børs som omsettes mye, fra minst åtte bransjer. Med «Følg en aksje» kan listen utvides til 18 aksjer. Beregningene gjøres med vanlig programkode, mens KI kan forklare signalet med ord. Appen gir ingen kjøps- eller salgsråd.
 
-Versjon 1 er ferdig. Under «Ekstra» i «Status» finner du det som er utviklet utover briefen.
+Under «Ekstra» i «Status» finner du det som er utviklet utover briefen.
 
 ![Toppen av aksjesiden i demoen – navnet, 3 av 3, ↓ Negativ, T -1 B -1 I -1 og «Hvorfor signalet ble 3» med de tre sjekkene, med oppdiktede selskaper og kurser, ikke data fra Oslo Børs](docs/appen/aksjesiden-topp-brfe-demo.png)
 *Hva signalet sier: Brattfjell Energi (oppdiktet) fikk 3 av 3 fredag. De tre sjekkene viser hvorfor.*
@@ -118,7 +118,7 @@ Demoen og den ekte versjonen kan ikke kjøre samtidig. Lukk den ene før du åpn
 
 | | Den ekte versjonen | Demoen |
 |---|---|---|
-| Kurser | Ekte sluttkurser fra Oslo Børs, hentet fra EODHD hver børsdag. Dagens vurdering lagres per aksje | Oppdiktede selskaper og kurser («Demoversjon») |
+| Kurser | Ekte sluttkurser fra Oslo Børs, hentet fra EODHD når appen startes etter kl. 22 på en børsdag. Dagens vurdering lagres per aksje | Oppdiktede selskaper og kurser («Demoversjon») |
 | Trenger | En gratis nøkkel fra EODHD, og 9,5 GB ledig, eller 15,3 GB hvis Ollama ikke er installert fra før, for KI-teksten på Windows | Ingen konto og ingen nøkkel |
 | Klar | Etter første henting, som skjer når appen startes første gang (ca. 8 minutter). Før kl. 22 på en børsdag hentes forrige børsdag. Børsdagene før får signalet regnet i ettertid, merket «i ettertid» og uten KI-tekst | Med en gang |
 | KI-tekst | Gemma på maskinen, installert automatisk første gang på Windows, eller en egen nøkkel til en KI-tjeneste. Uten modell sier siden hvorfor | Ferdige tekster for siste dag, også «Børsdagen kort fortalt», laget én gang med Gemma |
@@ -162,7 +162,7 @@ Appen kjøres lokalt. Ingen nøkkel følger med appen eller repoet.
 
 ## Status
 
-Versjon 1 er ferdig: 8 punkter ferdig og 8 ekstra ferdig. README-prøvene ble tatt 07.12, 13.12 og 14.12, den siste uten hentingen av kursene, og brukertestene står i [docs/brukertest.md](docs/brukertest.md).
+8 punkter er ferdige, i tillegg til 8 ekstra. README-prøvene ble tatt 07.12, 13.12 og 14.12, den siste uten hentingen av kursene, og brukertestene står i [docs/brukertest.md](docs/brukertest.md).
 
 ### Ferdig
 
@@ -212,7 +212,7 @@ Det tar 13 minutter i CI (kjøringen 14.12). Hvordan du installerer uv, hvilke t
 
 ## Dokumentene
 
-README er oppdatert 14.12. Eldre dokumenter kan ha tekst som er utdatert; rettelsene står som daterte linjer, og README gjelder hvis noe spriker.
+README er oppdatert 15.12. Eldre dokumenter kan ha tekst som er utdatert; rettelsene står som daterte linjer, og README gjelder hvis noe spriker.
 
 `docs/` viser hvordan vi kom fram til noe og hvilken rolle KI spilte, og `_bmad-output/` viser hva vi kom fram til.
 

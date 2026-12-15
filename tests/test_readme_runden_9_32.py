@@ -42,7 +42,7 @@ KNAPPEN = "Vis alle forskjellene"
 RADENE = (
     (
         "Kurser",
-        "| Kurser | Ekte sluttkurser fra Oslo Børs, hentet fra EODHD hver børsdag. Dagens vurdering lagres per "
+        "| Kurser | Ekte sluttkurser fra Oslo Børs, hentet fra EODHD når appen startes etter kl. 22 på en børsdag. Dagens vurdering lagres per "
         "aksje | Oppdiktede selskaper og kurser («Demoversjon») |",
     ),
     (
@@ -343,11 +343,12 @@ def test_linja_under_status_har_tallene_fra_listene():
     ut uten at tallet i linja fulgte, eller linja ikke sto først under «Status».
     Story 9.35 (00:24 og mockupen): uten «README-prøven står igjen», og med
     README-prøvene og brukertestene i samme avsnitt. Svaret 14.12 kl. 18:35:
-    prøven 14.12 er tatt, med forbeholdet om kursene."""
+    prøven 14.12 er tatt, med forbeholdet om kursene. Gruppens svar 15.12 kl.
+    10:19: uten «Versjon 1 er ferdig»."""
     status = _status()
     ferdig, ekstra = (len(_lista(n)) for n in ("Ferdig", "Ekstra, ferdig"))
     linja = (
-        f"Versjon 1 er ferdig: {ferdig} punkter ferdig og {ekstra} ekstra ferdig. README-prøvene ble tatt "
+        f"{ferdig} punkter er ferdige, i tillegg til {ekstra} ekstra. README-prøvene ble tatt "
         "07.12, 13.12 og 14.12, den siste uten hentingen av kursene, og brukertestene står i "
         "[docs/brukertest.md](docs/brukertest.md)."
     )
