@@ -31,7 +31,7 @@
 # Rettet 2026-11-09 (gruppens svar 08.11 kl. 22:14): avgjoerelser som staar som en persons, som
 # «Marians beslutning», var gruppens, og svaret ble gitt i oekta for gruppen.
 generated: 09-24-2026 19:26
-last_updated: 14-12-2026 21:12
+last_updated: 15-12-2026 00:42
 project: G74-lund-osen
 project_key: NOKEY
 tracking_system: file-system
@@ -342,7 +342,23 @@ development_status:
   8-51-ki-venter-paa-modellen: done
   # Story 8.49 (2026-12-14, gruppens svar kl. 01:50, steg 1-2): KI-grunnen paa sidene og bunnlinja.
   # 2026-12-14: spesifikasjonen er skrevet, og storyen bygges paa grenen story-8-49-ki-grunnen-og-bunnlinja.
-  8-49-ki-grunnen-og-bunnlinja: in-progress
+  # 2026-12-14: flettet i 20fd2aef (#227) kl. 22:20, laast til 58347264, med CI groenn i alle fire jobbene.
+  # 2026-12-15 (gruppens svar kl. 00:46): gjennomgangen og mutasjonsproeven for 8.49 er ikke foert med tall, og tallene
+  # anslaas ikke. Linja staar i spesifikasjonen og i docs/kvalitetssikring.md.
+  8-49-ki-grunnen-og-bunnlinja: done
+  # 2026-12-14: «ASA» i «Dine egne aksjer» og «Din egen liste» (#232, flettet i 196b3b08 kl. 23:23) og U171, linja om
+  # Min liste i «Boersdagen kort fortalt» (#233, flettet i f8afb758 15.12 kl. 00:03), er smaa PR-er uten egen story.
+  # README foer innleveringen og bildene av den ekte versjonen er #236, flettet i e9546126 15.12 kl. 00:22.
+  # Story 8.44 (funnene i den ekte versjonen, PR #218): videre arbeid, flettes ikke foer innleveringen. Funnene fra
+  # gjennomgangen staar aapne til gruppen svarer, ett hoeyt (BL1) og flere paa middels (regel 25).
+  8-44-funnene-i-den-ekte-versjonen: backlog
+  # Story 8.45 (stjernen lar siden staa, PR #234): videre arbeid, flettes ikke foer innleveringen. Ingen funn paa
+  # middels eller hoeyt staar aapne, men stjernetesten falt paa tid i CI to ganger paa rad 15.12 (49415750204 og
+  # 49418699279, «nettleseren svarte ikke paa 120 s»), og kriteriet krever at stjernetestene bestaar 24 av 24.
+  8-45-stjernen-lar-siden-staa: backlog
+  # Story 8.50 (legg alle i Min liste, grenen story-8-50-legg-alle-i-min-liste, uten PR): videre arbeid, flettes ikke
+  # foer innleveringen (gruppens svar 14.12 kl. 22:26).
+  8-50-legg-alle-i-min-liste: backlog
   epic-8-retrospective: optional
 
   epic-9: in-progress

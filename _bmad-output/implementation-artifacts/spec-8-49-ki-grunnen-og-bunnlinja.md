@@ -2,7 +2,7 @@
 title: 'Story 8.49: KI-grunnen på sidene og bunnlinja'
 type: 'feature'
 created: '2026-12-14'
-updated: 2026-12-14T17:08
+updated: 2026-12-15T00:47
 status: 'in-progress'
 route: 'dispatch'
 baseline_commit: '21f09d8f'
@@ -339,3 +339,5 @@ arbeidet stopper etter steg 1. pytest er ikke kjørt.
 - **Gruppens svar kl. 10:50:** endringene i FR-601, FR-603 og FR-607 er godtatt. FR-601 i `prd.md` følger svaret kl. 02:25, med en datert linje i `prd-endringslogg.md`. `docs/hjelp.md` 306 og Rettet-linja i `docs/skjermene.md` er rettet.
 - **Testene:** `tests/test_ki_grunnen_8_49.py` og `tests/test_tomt_svar_10_15.py` følger svaret, og de er ikke kjørt. Hver test skal kjøres rød mot koden før denne commiten, så grønn, når gruppen sier at testen er ferdig.
 - **Steg 2 (bunnlinja)** gjenstår.
+
+*Lagt til 2026-12-15 (gruppens svar kl. 00:46, rådet anbefalte det):* Gjennomgangen og mutasjonsprøven for 8.49 er ikke ført med tall; storyen er flettet etter grønn CI og gruppens godkjenning. Flettet i `20fd2aef` (#227) 14.12 kl. 22:20, med CI grønn i alle fire jobbene.

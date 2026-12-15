@@ -2,7 +2,7 @@
 title: "UX-loggen"
 status: aktiv
 created: 2026-10-20
-updated: 2026-12-14T20:58
+updated: 2026-12-15T00:10
 ---
 
 # UX-loggen
@@ -851,6 +851,8 @@ Talt: løst 7, delvis 3, står 34, må ses på siden 1, i alt 45.
 | U173 | 14.12, gruppens test av den ekte versjonen | «Dine egne aksjer» | Den svarte overskriftsraden («Selskap / Status») er for høy, med et tomt felt under teksten. | Gruppens svar kl. 19:23 (`docs/ai-prompts/2026-12-14.md`) | Raden like lav som overskriftsradene i de andre tabellene (gruppens svar). | Stilen for kolonneraden i den tabellen | Samme PR som U172 |
 | U174 | 14.12, installasjonstesten av 8.47 | Oversikten og Børsometeret uten kurser i basen | Sidene viser «Ingen kurser i basen ennå. Hent dem med `uv run python src/fetch_prices.py`.» Teksten forklarer hva man gjør, men nevner ikke at kvoten hos EODHD kan være brukt opp. Gruppen så det da testkontoen hadde brukt opp kvoten. | Gruppens svar 14.12 kl. 20:38 (`docs/ai-prompts/2026-12-14.md`) | Ingen før innleveringen: teksten står som den er (gruppens svar, rådet anbefalte det). | `index.html` og `boersometer.html` | Står, endres ikke før innleveringen |
 | U175 | 14.12, installasjonstesten av 8.47 | Startvinduet, «Henter Gemma …» første gang | Framdriften viser «100 % (5 493 av 5 493 MB)» og så «98 % (6 484 av 6 583 MB)», så totalen ser ut til å endre seg. Totalen er summen av lagene Ollama har meldt så langt i `/api/pull` (`Ki-HentGemma` i `start/ki-modell.ps1`), så den vokser når et nytt lag kommer etter det store. | Beskjeden lagret 14.12 kl. 21:42 (`docs/ai-prompts/2026-12-14.md`) | Ingen før innleveringen: føres, rettes ikke (gruppens svar). | `start/ki-modell.ps1` | Står, rettes ikke før innleveringen |
+| U176 | 14.12, gruppens test av main på en ny Windows-bruker | «Følg en aksje», søkefeltet | Å skrive i «Søk på ticker eller navn» viste ingen treff. Koden er lest uten feil: radene har `data-kode` og `data-navn` med små bokstaver, og `FOLGLISTA.passer` og `FOLGLISTA.foran` i `hjelp.js` leser dem. Gruppen prøvde i den ekte versjonen kl. 22:23, og «nor» ga 28 av 280 mens de skrev, med treffene fra starten først. | Beskjeden lagret 14.12 kl. 22:23 (`docs/ai-prompts/2026-12-14.md`) | Ingen: testbrukeren manglet data fordi kvoten var brukt. Det var ikke en feil i appen (gruppens svar). | `src/static/hjelp.js` og `folg.html` | Lukket, ingen feil |
+| U177 | 14.12 kl. 23:30, gruppens test av den ekte versjonen | Oversikten, «Børsdagen kort fortalt» | Kortet viste «KI-teksten for denne dagen vises ikke: det modellen fikk, er ikke det samme som siden viser nå.» Teksten for 14.12 ble laget av kveldsjobben på `cd6687e3`, med navnene på aksjene som skilte seg ut slik de sto i basen, med « ASA». Siden på `196b3b08` regner grunnlaget med navnene uten « ASA» (#229), så sammenligningen i `src/ki_visning.py` slo ut. Sperren virket som den skulle. Aksjesidene og demoen er ikke rammet. | Beskjeden lagret 14.12 kl. 23:33 og gruppens svar 15.12 kl. 00:09 (`docs/ai-prompts/2026-12-14.md` og `2026-12-15.md`) | Ingen: en ny installasjon lager teksten og siden med samme kode, og den ekte versjonen hos gruppen får tekst igjen når kveldsjobben kjører koden fra main med #229 (gruppens svar). | `src/ki_visning.py` og `src/dagsgrunnlag.py` | Ingen endring |
 
 *Lagt til 2026-12-09 (story 8.37c, gjennomgangen av rettingene, AKF5):* U155 er G17 fra gjennomgangen av PR 2 i 8.37c, ikke et funn fra nettlesertesten, og raden står her fordi U154 står her. Setningen om avvikling og fusjon hører til steg 27 i omvisningen, som raden nå sier.
 
@@ -883,6 +885,10 @@ Talt: løst 7, delvis 3, står 34, må ses på siden 1, i alt 45.
 *Lagt til 2026-12-14 (gruppens svar kl. 20:38, rådet anbefalte det):* U174 er fra installasjonstesten av 8.47, da kursene ikke ble hentet fordi testkontoen hadde brukt opp kvoten. Teksten endres ikke før innleveringen.
 
 *Lagt til 2026-12-14 (beskjeden lagret kl. 21:42):* U175 er et lavt funn fra installasjonstesten av 8.47. Totalen i framdriften for Gemma ser ut til å endre seg, fordi den regnes av lagene som er meldt så langt. Den rettes ikke før innleveringen.
+
+*Lagt til 2026-12-14 (beskjeden lagret kl. 22:23):* U176 er lukket uten endring. Søket virket i den ekte versjonen, og testbrukeren manglet data fordi kvoten var brukt.
+
+*Lagt til 2026-12-15 (gruppens svar kl. 00:09, rådet anbefalte det):* U177 er et lavt funn. Sammenligningen endres ikke, og KI-teksten for 14.12 lages ikke på nytt.
 
 ## Funnene fra brukertest 3 og installasjonen, 13.12
 

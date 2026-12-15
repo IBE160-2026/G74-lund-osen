@@ -2,7 +2,7 @@
 title: "Kvalitetssikring"
 status: aktiv
 created: 2026-10-03
-updated: 2026-12-14T21:15
+updated: 2026-12-15T00:47
 ---
 
 # Kvalitetssikring
@@ -1415,6 +1415,8 @@ interesse, står i `malinger.md` §6, ved siden av EQNR 05.10 og GJF 02.10.
 *Lagt til 2026-11-13 (tillegg 24, story 10.4):* raden «KI-forklaringen»: én ukes drift er logget. KI-loggen har 19 kvelder, alle børsdagene fra 19.10 til 12.11, telt fra `ki_logg` med `mode=ro` og samme sha256 før og etter. 294 tekster om aksjene ble laget, 288 besto kontrollen i FR-603 og 6 ble stoppet (3 kvelden 11.11 med versjon 5 og 3 kvelden 12.11 med versjon 6), med versjon 2 av instruksjonen 19.10–23.10, versjon 3 26.10–06.11, versjon 5 09.11–11.11 og versjon 6 12.11. De 4 tekstene om dagen (09.11–12.11, `dag-1` og `dag-2`) besto. Tallene for hver kveld står under del B i `docs/brukertest.md`.
 
 *Lagt til 2026-12-14 (gruppens svar kl. 13:15):* raden «Brukerutfall»: brukertest 2 ble tatt 05.12, og forklaringen kom etter 8 minutter, så kriteriet var ikke nådd. Brukertest 3 ble tatt 13.12 i demoen, og personen forklarte under 5 minutter, «men det holdt så vidt», så kriteriet er nådd. Kilden er `docs/brukertest.md` («Brukertest 2» og «Resultatet 13.12 (brukertest 3)») og SM-1 i §7 i PRD-en, med statusen i `prd-endringslogg.md` 14.12.
+
+*Lagt til 2026-12-15 (gruppens svar kl. 00:46, rådet anbefalte det):* Gjennomgangen og mutasjonsprøven for 8.49 er ikke ført med tall; storyen er flettet etter grønn CI og gruppens godkjenning. Flettet i `20fd2aef` (#227) 14.12 kl. 22:20, med CI grønn i alle fire jobbene.
 
 *Lagt til 2026-12-14 (gruppens svar kl. 13:15):* raden «KI-forklaringen»: story 8.51 (PR #220, `68854902`) laster modellen før tekstene lages og venter til den er klar. Kjøringen mot en kopi av en kopi av basen 14.12 ga 18 bestått, 0 stoppet og 0 feilet. Kveldens kjøring kl. 22 er den første prøven i drift.
 
