@@ -31,7 +31,7 @@
 # Rettet 2026-11-09 (gruppens svar 08.11 kl. 22:14): avgjoerelser som staar som en persons, som
 # «Marians beslutning», var gruppens, og svaret ble gitt i oekta for gruppen.
 generated: 09-24-2026 19:26
-last_updated: 15-12-2026 00:42
+last_updated: 15-12-2026 02:53
 project: G74-lund-osen
 project_key: NOKEY
 tracking_system: file-system
@@ -140,6 +140,7 @@ development_status:
   # Sjekket 2026-12-10 (morgensjekken 09.12, gruppens svar 10.12 kl. 11:40, steg 3): står i review. Prøven 07.12 er ført i §9,
   # men var på samme PC med en ny bruker, ikke på en ren maskin (§9 sier det selv). Prøven 14.12 er også på en ny
   # Windows-bruker, så gruppen avgjør etter den om den teller som ren maskin. 8-37c står allerede som done (09.12 kl. 19:43).
+  # 2026-12-15 (gruppens svar kl. 02:56): Gruppen 15.12: prøven 14.12 var på samme PC med en ny Windows-bruker og teller ikke som ren maskin; 3.4 står som review til prøven er tatt.
   3-4-demoversjonen: review
   3-4b-ki-tekstene-i-demoen: done
   3-4h-investorsidene-i-demoen: done
