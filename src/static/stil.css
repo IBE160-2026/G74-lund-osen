@@ -928,14 +928,22 @@ a.tilbake:focus-visible { outline: 3px solid var(--blekk); outline-offset: 2px; 
 /* Story 8.52 (gruppens svar 15.12 kl. 08:52 og 08:55): pilene og måneden har
    fast bredde, så knappene ikke flytter seg når man blar, uansett lengden på
    månedsnavnet. Bredden rommer det lengste, «‹ september 2026» (159 px) og
-   «September 2026» (149 px) med 16 px skrift, målt i Edge. */
-:where(.side-aksje) .maanedspiler .maaned { width: 10em; box-sizing: border-box; font-weight: 700; padding: 0 12px;
-                                            text-align: center; white-space: nowrap; }
-:where(.side-aksje) .maanedspiler a.pil { display: inline-flex; align-items: center; justify-content: center; width: 10.5em;
+   «September 2026» (149 px) med 16 px skrift, målt i Edge. Gjennomgangen:
+   min-width, så knappen vokser og ikke renner over naboen med mer
+   tekstavstand (BL1); pilene står ytterst i knappen, så symbolene står
+   stille (AKF1); og måneden holder plassen når «‹» mangler (ECH1), 44 px
+   høy som pilene, så den står i samme høyde også alene på linja. */
+:where(.side-aksje) .maanedspiler .maaned { display: inline-flex; align-items: center; justify-content: center; min-width: 10em;
+                                            min-height: 44px; box-sizing: border-box; font-weight: 700; padding: 0 12px;
+                                            white-space: nowrap; }
+:where(.side-aksje) .maanedspiler a.pil { display: inline-flex; align-items: center; justify-content: center; min-width: 10.5em;
                          min-height: 44px; padding: 0 14px; white-space: nowrap;
                          box-sizing: border-box; border: 0; border-radius: 999px;
                          color: var(--blekk); font-weight: 600; text-decoration: none; }
 :where(.side-aksje) .maanedspiler a.pil:hover { background: var(--bakgrunn); }
+:where(.side-aksje) .maanedspiler a.pil:first-child { justify-content: flex-start; }
+:where(.side-aksje) .maanedspiler .maaned ~ a.pil { justify-content: flex-end; }
+:where(.side-aksje) .maanedspiler .maaned:first-child { margin-left: 10.5em; }
 /* Story 9.18 (HE14, gruppens svar 17.11 kl. 13:03–13:33): lenken tilbake til
    måneden for dagen står ved månedsvelgeren, 44 px høy som pilene. */
 /* Story 8.42, tillegg F (gruppens svar 11.12 kl. 17:48): uten margin under,
