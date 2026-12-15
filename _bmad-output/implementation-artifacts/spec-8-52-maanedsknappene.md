@@ -2,7 +2,7 @@
 title: 'Story 8.52: knappene i månedsvalget står stille'
 type: 'bugfix'
 created: '2026-12-15'
-updated: '2026-12-15T09:38'
+updated: '2026-12-15T10:09'
 status: 'done'
 route: 'dispatch'
 baseline_commit: '50b12018'
@@ -84,3 +84,24 @@ funn, gir 5 middels og 3 lave. Tabellen følger gradene på funnene (regel 12).
 Etter rettingene feilet testen først én gang til: i januar ved 390 px sto måneden
 12 px høyere enn i de andre månedene, fordi linja ikke hadde noen pil. Det er rettet
 med `min-height: 44px` på måneden.
+
+## Rettingen for 320 px, lest mot de fire rollene
+
+CI 49499370037 på `3c8e4680` feilet i `test_investorsidene_demo.py::test_boblen_paa_aksjesiden_ved_smal_skjerm[320]`
+og `test_kom_i_gang_8_29.py::test_knappen_44_px_ogsaa_naar_teksten_brytes[320-True-ekte]`:
+siden rullet sidelengs ved 320 px. Årsaken var ECH1-rettingen. På en aksje med bare én
+måned mangler «‹», og margen og måneden (10,5em + 10em = 328 px) er bredere enn de 288 px
+siden har. `a4ec4edf` gir margen bare fra 380 px (`@media (min-width: 380px)`). Ved 380 px
+er det 348 px plass, og månedsvalget trenger 330 px med kanten. Rettingen kom etter
+gjennomgangen og er lest i vinduet 15.12 kl. 10:09, etter gruppens svar kl. 10:09:
+
+- **BL:** riktig for 16 px skrift. Grensen står i px og margen i em, så med større
+  skrift enn 16 px kan margen rulle ved 380–420 px. Lav, står.
+- **ECH:** under 380 px holder måneden ikke plassen når «‹» mangler. I de første
+  månedene står måneden og «›» da annerledes enn i de andre, så ECH1 gjelder bare fra
+  380 px. Månedsnavnets lengde flytter fortsatt ingenting ved noen bredde, fordi
+  bredden er fast. Lav, ført som videre arbeid i `issues.md`.
+- **TH:** testen for 8.52 måler 390 og 1280 px, og 320 px dekkes av de to testene som
+  feilet. Ingen ny test trengs.
+- **AKF:** kravet, at knappene ikke flytter seg med lengden på månedsnavnet, holder ved
+  alle bredder. At «‹» mangler i første måned, er ikke en lengde på et navn.
