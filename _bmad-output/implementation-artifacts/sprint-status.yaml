@@ -31,7 +31,7 @@
 # Rettet 2026-11-09 (gruppens svar 08.11 kl. 22:14): avgjoerelser som staar som en persons, som
 # «Marians beslutning», var gruppens, og svaret ble gitt i oekta for gruppen.
 generated: 09-24-2026 19:26
-last_updated: 15-12-2026 02:53
+last_updated: 15-12-2026 09:02
 project: G74-lund-osen
 project_key: NOKEY
 tracking_system: file-system
@@ -343,6 +343,9 @@ development_status:
   # 2026-12-14: spesifikasjonen er skrevet paa grenen story-8-51-ki-venter-paa-modellen, og storyen bygges i natt.
   # 2026-12-14: flettet i 68854902 (#220) etter gruppens svar kl. 10:50, laast til 085a4836, med CI groenn.
   8-51-ki-venter-paa-modellen: done
+  # Story 8.52 (2026-12-15, gruppens svar kl. 08:52 og 08:55): knappene i maanedsvalget under
+  # «Signalet dag for dag» har fast bredde, saa de ikke flytter seg naar man blar. Bare stil.css.
+  8-52-maanedsknappene: review
   # Story 8.49 (2026-12-14, gruppens svar kl. 01:50, steg 1-2): KI-grunnen paa sidene og bunnlinja.
   # 2026-12-14: spesifikasjonen er skrevet, og storyen bygges paa grenen story-8-49-ki-grunnen-og-bunnlinja.
   # 2026-12-14: flettet i 20fd2aef (#227) kl. 22:20, laast til 58347264, med CI groenn i alle fire jobbene.
