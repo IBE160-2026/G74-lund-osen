@@ -943,7 +943,9 @@ a.tilbake:focus-visible { outline: 3px solid var(--blekk); outline-offset: 2px; 
 :where(.side-aksje) .maanedspiler a.pil:hover { background: var(--bakgrunn); }
 :where(.side-aksje) .maanedspiler a.pil:first-child { justify-content: flex-start; }
 :where(.side-aksje) .maanedspiler .maaned ~ a.pil { justify-content: flex-end; }
-:where(.side-aksje) .maanedspiler .maaned:first-child { margin-left: 10.5em; }
+/* Bare der det er plass: under 380 px ville margen og måneden (328 px) gitt
+   vannrett rulling (test_investorsidene_demo og test_kom_i_gang_8_29 ved 320 px). */
+@media (min-width: 380px) { :where(.side-aksje) .maanedspiler .maaned:first-child { margin-left: 10.5em; } }
 /* Story 9.18 (HE14, gruppens svar 17.11 kl. 13:03–13:33): lenken tilbake til
    måneden for dagen står ved månedsvelgeren, 44 px høy som pilene. */
 /* Story 8.42, tillegg F (gruppens svar 11.12 kl. 17:48): uten margin under,
