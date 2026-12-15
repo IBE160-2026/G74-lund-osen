@@ -514,7 +514,8 @@ ANBEFALINGEN_I_INSTALLASJONEN = (
     "ekstra valg, og veien videre hvis noe ikke virker."
 )
 # Story 9.35 (gruppens svar 14.12 kl. 12:58, `eabf7369`): siste avsnitt i innledningen.
-SETNINGEN_OM_EKSTRA = "Versjon 1 er ferdig. Under «Ekstra» i «Status» finner du det som er utviklet utover briefen."
+# Gruppens svar 15.12 kl. 10:19 (steg 1 a): uten «Versjon 1 er ferdig.» først.
+SETNINGEN_OM_EKSTRA = "Under «Ekstra» i «Status» finner du det som er utviklet utover briefen."
 # Story 9.35 (gruppens svar 14.12 kl. 12:55, `b487e8b1`): bildet øverst i README-en.
 TOPPBILDET = "docs/appen/aksjesiden-topp-brfe-demo.png"
 # Story 9.35 (instruksjonen kl. 01:21 og samlet1 01:23): linja med lenken til bildesiden, i
@@ -4481,7 +4482,8 @@ class TestReadmeForNybegynnere:
         assert not re.search(r"\b[Ss]tor(y|ies|yen)\b|PR #\d", status), status
         assert "```" not in status and "~~~" not in status and "`" not in status
         assert not re.search(r"docker[ -]compose|uv run", status, re.IGNORECASE)
-        assert re.match(r"\nVersjon 1 er ferdig: \d+ punkter ferdig og \d+ ekstra ferdig\. README-prøvene ", status)
+        # Gruppens svar 15.12 kl. 10:19 (steg 1 b): ny ordlyd uten «Versjon 1 er ferdig».
+        assert re.match(r"\n\d+ punkter er ferdige, i tillegg til \d+ ekstra\. README-prøvene ", status)
         assert "under utvikling" not in status and "<details>" not in status
         for innhold in (
             "hentingen",
@@ -5198,7 +5200,8 @@ AVTRYKK_I_PILENE = {
     # uten pil, med de to linjene «Plan og krav» og «Arbeidsprosess og kvalitet». Avtrykket er av
     # delen under overskriften, uten streken under, og har plassholderne for 8.48,
     # bildehistorikken og refleksjonsrapporten. Settes på nytt når de fylles. Var bd0c8136....
-    "Dokumentene": "9575b94412dd03cbea1e03b2190266f76a52f4f2c823bf966e8bb469539843f1",
+    # Gruppens svar 15.12 kl. 10:19 (steg 1 d): «README er oppdatert 15.12.» Var 9575b944....
+    "Dokumentene": "dc7970c7003ef2f348dff09cea84ca002d3a5ff4e2be4456ad4d078be089d664",
     # Instruksjonen 08.11 kl. 13:00 (regel 19): skissene fra 06.11 ble
     # bygget 07.11 i 8.20a, 8.20b og 3.4h. Var 19ecc179....
     # Gruppens ønske 09.11 kl. 22:01 (regel 19): investorsiden ved 390 px i
