@@ -2495,6 +2495,9 @@ BILDENE_AV_DEN_EKTE = tuple(
     for navn in (
         "innstillinger.png",
         "din-egen-liste-topp.png",
+        # Gruppens bilder kl. 23:29 på 196b3b08, etter #232 (rettelsen 15.12 kl. 00:27).
+        "din-egen-liste.png",
+        "dine-egne-aksjer.png",
         "folg-en-aksje.png",
         "mine-notater-topp.png",
         "notater.png",
@@ -4690,7 +4693,8 @@ class TestReadmeForNybegynnere:
         # Story 9.26: 56, med docs/skjermene/ og docs/skjermene.md.
         # Story 9.31 (gruppens svar 03.12 kl. 21:57 og 21:59): 57, med bildesiden docs/appen/bilder.md.
         # Bilderunden 14.12: 64, med docs/appen/ekte/ og de seks bildene av den ekte versjonen.
-        assert len(re.findall(r"\]\(", del_)) == len(lenker) == 64, lenker
+        # Rettelsen 15.12 kl. 00:27: 66, med din-egen-liste.png og dine-egne-aksjer.png.
+        assert len(re.findall(r"\]\(", del_)) == len(lenker) == 66, lenker
         sporet = _git_sporet()
         for tekst, maal in lenker:
             # Maalet er stien i teksten, relativ og uten «..» (BH4, ECH3).
@@ -5214,7 +5218,8 @@ AVTRYKK_I_PILENE = {
     # plassholderne for 8.48 og bildehistorikken i punktet for docs/appen/. Settes på nytt når de
     # fylles. Var 20112b40....
     # Bilderunden 14.12: punktet for docs/appen/ nevner den ekte versjonen og docs/appen/ekte/. Var 38a963d5....
-    "Mappestruktur": "78420ac31fdf84f6812c819b398155a9b5c9a56e876863c73a75b90bd973ecc0",
+    # Rettelsen 15.12 kl. 00:27: og din-egen-liste.png og dine-egne-aksjer.png. Var 78420ac3....
+    "Mappestruktur": "3b240ae839d1f6ea5205954c9370d40e97d041f69e31e56ba509767a6d11cc0a",
 }
 
 # Story 3.5g (gruppens svar 26.10 kl. 23:00): sha256 av innholdet i de nye

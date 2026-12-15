@@ -71,6 +71,14 @@ Innstillinger: hjelpen, KI-teksten og notatene slås av og på her, og valget hu
 
 «Din egen liste»: nøkkelstatusen øverst, hvor mange plasser som er ledige, og de ferdige listene.
 
+![Hele «Din egen liste» – kortene per bransje med aksjene appen følger, de egne merket «Egen», og «Bytt ut» ved hver](ekte/din-egen-liste.png)
+
+«Din egen liste» med kortene: aksjene appen følger, per bransje, med navnene uten « ASA».
+
+![«Dine egne aksjer» – tabellen med de tre egne aksjene, «Utenfor målingen» og «Fjern» ved hver](ekte/dine-egne-aksjer.png)
+
+«Dine egne aksjer»: aksjene du følger selv, med status og «Fjern».
+
 ![«Følg en aksje» – søket, bransjene, «Målt omsetning» med tre nivåer og sorteringen](ekte/folg-en-aksje.png)
 
 «Følg en aksje»: søk på ticker eller navn, og velg bransje, omsetning og sortering.
