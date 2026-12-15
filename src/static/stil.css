@@ -925,8 +925,14 @@ a.tilbake:focus-visible { outline: 3px solid var(--blekk); outline-offset: 2px; 
    pilene på hver side, 44 px høye. */
 :where(.side-aksje) .maanedspiler { display: inline-flex; align-items: center; flex-wrap: wrap; max-width: 100%; box-sizing: border-box;
                                     margin: 0 0 12px; border: 1px solid var(--strek-2); border-radius: 999px; background: var(--kort); }
-:where(.side-aksje) .maanedspiler .maaned { font-weight: 700; padding: 0 12px; }
-:where(.side-aksje) .maanedspiler a.pil { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px;
+/* Story 8.52 (gruppens svar 15.12 kl. 08:52 og 08:55): pilene og måneden har
+   fast bredde, så knappene ikke flytter seg når man blar, uansett lengden på
+   månedsnavnet. Bredden rommer det lengste, «‹ september 2026» (159 px) og
+   «September 2026» (149 px) med 16 px skrift, målt i Edge. */
+:where(.side-aksje) .maanedspiler .maaned { width: 10em; box-sizing: border-box; font-weight: 700; padding: 0 12px;
+                                            text-align: center; white-space: nowrap; }
+:where(.side-aksje) .maanedspiler a.pil { display: inline-flex; align-items: center; justify-content: center; width: 10.5em;
+                         min-height: 44px; padding: 0 14px; white-space: nowrap;
                          box-sizing: border-box; border: 0; border-radius: 999px;
                          color: var(--blekk); font-weight: 600; text-decoration: none; }
 :where(.side-aksje) .maanedspiler a.pil:hover { background: var(--bakgrunn); }
