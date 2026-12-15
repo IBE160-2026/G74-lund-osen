@@ -160,7 +160,9 @@ development_status:
   3-7-snarveien-spoer-foer-nettleseren: done
   epic-3-retrospective: optional
 
-  epic-4: in-progress
+  # 2026-12-15 (gruppens svar kl. 02:53 og 02:56): alle storyene under (4.0-4.3) staar som done, saa epic-4 er done.
+  # Statusen var in-progress fra 16.10 (26c64d78) og var ikke oppdatert siden.
+  epic-4: done
   4-0-nettsperren-dekker-hele-testkjøringen: done
   4-1-velg-modelltjeneste-og-dokumentér-betingelse-4: done
   4-2-kilogg-porten-med-minneimplementasjon: done
