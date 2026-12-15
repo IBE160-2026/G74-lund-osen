@@ -2,8 +2,8 @@
 title: 'Story 8.52: knappene i månedsvalget står stille'
 type: 'bugfix'
 created: '2026-12-15'
-updated: '2026-12-15T09:02'
-status: 'in-review'
+updated: '2026-12-15T09:38'
+status: 'done'
 route: 'dispatch'
 baseline_commit: '50b12018'
 context:
@@ -62,3 +62,25 @@ i tmp_path (regel 22). Testen feilet på koden før rettingen i alle fire
 kombinasjonene (demo og ekte, 390 og 1280 px), fordi bredden på «‹ forrige»
 varierte. Toppen måles fra månedsvalget, fordi høyden over det varierer med
 innholdet i måneden.
+
+## Gjennomgangen 15.12
+
+Én agent på Opus tok de fire rollene etter hverandre, bare med lesing, på
+`83f22686`: blind leser (BL), grensetilfeller (ECH), testhull (TH) og akseptkriteriene
+(AKF). Agenten oppsummerte med «4 middels og 4 lave», men gradene den satte på hvert
+funn, gir 5 middels og 3 lave. Tabellen følger gradene på funnene (regel 12).
+
+| Id | Grad | Funnet | Utfall |
+|---|---|---|---|
+| BL1 | middels | `width` med `nowrap` lar teksten renne over naboen med mer tekstavstand (WCAG 1.4.12) eller reserveskrift | rettet: `min-width`, og testen med mer tekstavstand |
+| BL2 | lav | svarene kl. 08:52 og 08:55 sto ikke i dagsfila på grenen | rettet: ført i #241, flettet kl. 09:12 |
+| ECH1 | middels | i første måned mangler «‹», så måneden og «›» hoppet 10,5em til venstre | rettet: måneden holder plassen (`margin-left: 10.5em` når den står først), og 44 px høy, så den står i samme høyde alene på linja ved 390 px |
+| ECH2 | lav | ved 390 px står «›» alene under «‹» | står: oppsettet er likt i alle månedene, og en ny rekkefølge på smal skjerm er en designendring utenfor storyen. Talt som avvist |
+| TH1 | middels | testen hoppet over første og siste måned, og det bredeste navnet («‹ september 2026» i oktober) ble aldri målt | rettet: januar, mars og oktober er med, og delene finnes etter rolle |
+| TH2 | middels | testen målte boksene, ikke pilsymbolene brukeren ser | rettet: symbolene måles med `Range` |
+| TH3 | lav | at tekst ikke kuttes, ble bare prøvd med vanlig tekstavstand | rettet: `test_ingen_knapp_dekker_naboen_med_mer_tekstavstand` |
+| AKF1 | middels | knappene har ingen kant, så «‹» og «›» flyttet seg med halve forskjellen i bredde | rettet: «‹» står ytterst til venstre og «›» ytterst til høyre i knappen |
+
+Etter rettingene feilet testen først én gang til: i januar ved 390 px sto måneden
+12 px høyere enn i de andre månedene, fordi linja ikke hadde noen pil. Det er rettet
+med `min-height: 44px` på måneden.
