@@ -536,4 +536,8 @@
 - [ ] 2026-12-13 [8-44-soendag-til-agentene-stoppet](871-2026-12-13-13-11-28-8-44-soendag-til-agentene-stoppet.md) — 8.44 flettes når vilkårene i svaret 13.12 kl. 12:42 holder, med AK16–AK18, F/D, ringen i steg 18, H1, H2, M1–M7 og de lave
 - [ ] 2026-12-13 [8-44-soendag-til-agentene-stoppet](871-2026-12-13-13-11-28-8-44-soendag-til-agentene-stoppet.md) — To setninger i docs/hjelp.md (linje 178 og 182) fra AK17 og AK18 må godkjennes ordrett
 - [ ] 2026-12-13 [8-44-soendag-til-agentene-stoppet](871-2026-12-13-13-11-28-8-44-soendag-til-agentene-stoppet.md) — README-PR-en: radene slås opp, «Til faglærer» etter 12:50, PR som utkast, leses mandag før flettingen
-- [ ] 2026-12-13 [8-44-soendag-til-agentene-stoppet](871-2026-12-13-13-11-28-8-44-soendag-til-agentene-stoppet.md) — 8.45 (stjernen) med frist mandag 14.12 kl. 12
+- [x] 2026-12-13 [8-44-soendag-til-agentene-stoppet](871-2026-12-13-13-11-28-8-44-soendag-til-agentene-stoppet.md) — 8.45 (stjernen) med frist mandag 14.12 kl. 12 (løst 2026-12-15: ikke flettet, ført som videre arbeid i sprintstatusen)
+- [ ] 2026-12-15 [natt-til-15-12-flettingene](870-2026-12-15-01-58-24-natt-til-15-12-flettingene.md) — 8.49: spesifikasjonen står som in-progress, og radene i §3 og §5 i docs/kvalitetssikring.md mangler; tallene fra gjennomgangen og mutasjonsprøven er ikke ført
+- [ ] 2026-12-15 [natt-til-15-12-flettingene](870-2026-12-15-01-58-24-natt-til-15-12-flettingene.md) — 8.45 (#234): stjernetesten må bli stabil i CI (24 av 24) før flettingen
+- [ ] 2026-12-15 [natt-til-15-12-flettingene](870-2026-12-15-01-58-24-natt-til-15-12-flettingene.md) — U177: KI-teksten om dagen vises igjen i den ekte versjonen først når kveldsjobben kjører kode med #229 (14.12 kjørte cd6687e3)
+- [ ] 2026-12-15 [natt-til-15-12-flettingene](870-2026-12-15-01-58-24-natt-til-15-12-flettingene.md) — docs/installasjon.md sier ikke at «Følg en aksje» gir opptil 18 aksjer (linja ble tatt ut av «API-nøkler» i README-en)
