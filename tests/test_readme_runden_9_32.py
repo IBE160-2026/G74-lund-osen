@@ -137,11 +137,15 @@ EKSTRA = (
 # 49a5c6439f1f335f. «Funnene som ikke ble bygget» er tatt ut, fordi U140 er rettet i #224
 # (svaret kl. 14:50, `f4bb8168`), så lista har fire punkter.
 # Beskjeden 14.12 kl. 21:00: «På Mac skal appen virke», var e1c25559fbf31246.
+# Gruppens svar 16.12 kl. 23:38: «Kurser om morgenen» og «Omsetningen i «Følg en aksje»»
+# står sist, ordrett, så lista har seks punkter.
 SENERE = (
     "d6162ee2547ddee1",
     "7bb5af94ba0d39d1",
     "c2be8911144654e5",
     "daf8d6fdba98ad60",
+    "336910ee318cc07c",
+    "a16f4bdb069325aa",
 )
 # Gruppens godkjente ordlyd i dagsfila 14.12, ordrett.
 BOERSMELDINGER = "Euronext hadde ikke gitt tillatelse til automatisert henting innen fristen 28.09, så plan B gjelder."

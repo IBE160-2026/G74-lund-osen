@@ -148,6 +148,8 @@ Dersom det ikke er nok diskplass eller nedlastingen mislykkes, kan du fortsatt b
 
 På Mac kan appen brukes uten KI-tekst eller med egen API-nøkkel til en KI-tjeneste.
 
+**Bytte til en KI-tjeneste etter installasjonen:** installasjonen velger Gemma. Vil du heller bruke Claude, Gemini eller ChatGPT, åpner du `.env` i mappa med appen, setter `OSE_KI_TJENESTE=anthropic`, `gemini` eller `openai`, og limer inn nøkkelen din på linjen for den tjenesten. Det gjelder fra neste gang appen henter etter kl. 22 på en børsdag. Kveldsjobben i Oppgaveplanlegging bruker fortsatt Gemma. Se [hjelpen](docs/hjelp.md#kan-ki-teksten-lages-uten-grafikkort) for hva som sendes til tjenesten.
+
 <a name="api-noekler"></a>
 
 ### API-nøkler
@@ -192,6 +194,8 @@ Appen kjøres lokalt. Ingen nøkkel følger med appen eller repoet.
 - **Mobil:** appen svarer bare på maskinen den kjører på. Bildene ved 390 px viser at sidene passer på en smal skjerm.
 - **Børsmeldinger:** Euronext hadde ikke gitt tillatelse til automatisert henting innen fristen 28.09, så plan B gjelder.
 - **Lengre historikk:** gratiskontoen hos EODHD gir ett år bakover. Lengre krever en betalt konto og en børskalender for årene før 2026.
+- **Kurser om morgenen:** appen henter nye kurser bare etter kl. 22 på en børsdag. Er PC-en av om kvelden, mangler gårsdagen til neste kveld. Neste steg er å hente forrige børsdag når appen åpnes, hvis den mangler.
+- **Omsetningen i «Følg en aksje»:** i en ny installasjon måles omsetningen bare av den valgfrie kveldsjobben, så aksjene appen ikke følger, står som «ikke målt ennå». Neste steg er å måle med kallene som er til overs når appen henter etter kl. 22.
 
 «Ferdig» betyr flettet til main. Rundt appen er dette også ferdig: brukertestene og README-prøvene, README-en med installasjonen samlet, ruff i CI og i testene, den oppdaterte kvalitetssikringen og et ryddigere repo. Fra 29.10 går hentingen av seg selv hver kveld på en PC i gruppen. Detaljene står i [sprintstatusen](_bmad-output/implementation-artifacts/sprint-status.yaml) og i [planen](_bmad-output/planning-artifacts/epics.md).
 

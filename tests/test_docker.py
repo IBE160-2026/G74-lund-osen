@@ -4832,7 +4832,9 @@ EKSTRA_FERDIG = (
     # Story 9.35 (mockupen 02:00): i samme punkt som de faste bransjene.
     # Gruppens beskjed 14.12 kl. 21:00: «Din egen liste» har nøkkelstatusen og ferdige lister,
     # ikke lenger «kom i gang» i tre steg (_egne.html etter #226).
-    ("faste bransjer", "«følg en aksje»", "«din egen liste» med nøkkelstatusen og ferdige lister"),
+    # Gruppens svar 16.12 kl. 23:38: punktet om omsetningen i «Følg en aksje» står under
+    # «Senere, ikke i v1», så saken er «Følg en aksje» med hele lista, som punktet i «Ekstra».
+    ("faste bransjer", "«følg en aksje» med hele lista", "«din egen liste» med nøkkelstatusen og ferdige lister"),
     # Story 8.25 (svaret 11.11 kl. 13:49): omvisningen er flettet.
     # Story 8.37c: «Omvisning» erstatter de to knappene.
     # Story 9.35 (mockupen 02:00): de to delene med navn.
