@@ -2032,13 +2032,20 @@ class TestDokumentene:
         linja «Ekte kurser:» med setningen fra 00:28 er erstattet av «Kom i
         gang» med gruppens tekst, og Mac står i siste setning under «KI-teksten»,
         ordrett. Ville feilet hvis den setningen manglet, var endret eller sto
-        to ganger, eller setningen fra 00:28 sto igjen."""
+        to ganger, eller setningen fra 00:28 sto igjen.
+
+        Gruppens svar 16.12 kl. 23:38: avsnittet om å bytte til en KI-tjeneste
+        står sist under «KI-teksten», rett etter Mac-setningen. Ville feilet
+        hvis avsnittet ikke sto sist, eller Mac-setningen ikke sto rett før."""
         readme = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", README.read_text(encoding="utf-8"))
         assert readme.count(MAC_SETNINGEN) == 0
         mac = "På Mac kan appen brukes uten KI-tekst eller med egen API-nøkkel til en KI-tjeneste."
         assert readme.count(mac) == 1
+        bytte = "**Bytte til en KI-tjeneste etter installasjonen:** installasjonen velger Gemma."
         ki = readme.split("\n### KI-teksten\n", 1)[1].split("\n### ", 1)[0]
-        assert ki.rstrip("\n").removesuffix('\n\n<a name="api-noekler"></a>').endswith("\n\n" + mac), ki[-200:]
+        foer, siste = ki.rstrip("\n").removesuffix('\n\n<a name="api-noekler"></a>').rsplit("\n\n", 1)
+        assert siste.startswith(bytte), ki[-400:]
+        assert foer.endswith("\n\n" + mac), ki[-400:]
 
     def test_ingen_spoersmaal_eller_frist_i_dokumentene(self):
         """Ville feilet hvis et dokument fortsatt sa at vinduet spør om uv,
