@@ -552,3 +552,5 @@
   - Neste steg: hente siste fullførte børsdag og måle omsetningen med kallene som er til overs, når appen åpnes (se README, Senere, ikke i v1).
 - [ ] 2026-12-16 videre arbeid, lavt, design (gruppens svar 16.12 kl. 23:53) — Statusen om henting i kveld: statusen sier at appen venter på henting i kveld etter kl. 22, men appen henter bare når den startes (`start/start.ps1`), og ikke når dagens kall er brukt opp.
   - Neste steg: hente siste fullførte børsdag og måle omsetningen med kallene som er til overs, når appen åpnes (se README, Senere, ikke i v1).
+- [ ] 2026-12-17 videre arbeid, middels, funksjon (gruppens svar 17.12 kl. 21:28) — Appen henter ikke når den står åpen over kl. 22: appen henter kurser bare når den startes (`start/start.ps1`). Står den åpen fra før kl. 22, henter den ikke, og å oppdatere siden i nettleseren henter heller ikke. Brukeren må lukke appen og starte den på nytt etter kl. 22.
+  - Neste steg: appen henter én gang av seg selv når den står åpen over kl. 22 på en børsdag, innenfor kvoten (se README, Senere, ikke i v1).
