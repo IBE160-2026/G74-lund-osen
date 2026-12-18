@@ -31,3 +31,20 @@ Gruppens svar 18.12 kl. 22:45 og 22:47, med nattillegget: story 4.4 i Epic 4. Se
 - ECH1: en reservetekst som ikke ble lagret, lages ikke senere.
 - TH5 og TH7: første henting og hele veien fra hentingen til siden er ikke testet.
 - PR #252 flettes av gruppen. Hovedmappa hentes inn dagen etter flettingen, før kl. 23:45 (regel 26 og svaret om kveldsjobben).
+
+## 2026-12-19 kl. 00:13 — Marian Osen
+
+### Oppgave
+Fortsettelse av natta: CI på PR #252 feilet i pytest-jobben.
+
+### Plan
+- Les feilene i CI og rett dem på grenen, uten å flette.
+
+### Resultat
+- CI fant 20 tester i filer som ikke var kjørt lokalt. 17 låste ordlyden i versjon 7 og dag-3, avtrykkene eller kallet til `bygg_dagsvisning` (`a2e650ef`). 2 låste antallet storyer på skjermsiden (`44db6eaa`).
+- 1 viste at rettingen av ECH3 ga 404 i stedet for 503 med kommandoen. Den er tatt ut, og ECH3 står som «ingen endring», med en test i `test_notater.py` (`b4841a96`).
+- Avtrykkene bak bildene er regnet ut på nytt (`5eaa5925`). Spec-en og dagsfila er oppdatert (`6647e904`, `b28a6812`).
+- Filene er kjørt lokalt, og alle besto: 635 tester i filene CI flagget, og 155 i `test_docker.py`.
+
+### Åpne punkter
+- Som over. PR #252 står åpen til gruppen fletter.
