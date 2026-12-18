@@ -670,6 +670,21 @@ class TestEtterGjennomgangen:
         assert "uv run python src/demo.py" in svar.data.decode("utf-8")
         assert klient.post(f"/aksje/{AKSJE}/notat", data={"dag": "2026-10-09", "tekst": "x"}).status_code == 503
 
+    def test_demobase_fra_foer_0018_vises_ikke(self, klient, demobase):
+        """Gjennomgangen av 4.4 (ECH3): ville feilet hvis en demobase fra før
+        0018_reservetekst.sql ga en side uten KI-delen, og ikke 503 med
+        kommandoen som lager demoen på nytt, som i testen over. Slått opp
+        18.12: det gjorde den alt, så gammel_demobase er ikke endret."""
+        c = sqlite3.connect(demobase)
+        c.execute("DROP TABLE reservetekst")
+        c.execute("DELETE FROM skjema_versjon WHERE versjon = 18")
+        c.commit()
+        c.close()
+        for sti in ("/", f"/aksje/{AKSJE}"):
+            svar = klient.get(sti)
+            assert svar.status_code == 503, sti
+            assert "uv run python src/demo.py" in svar.data.decode("utf-8"), sti
+
     def test_notatene_som_ikke_kan_leses(self, klient, demobase, monkeypatch):
         """VG5: ville feilet hvis en feil i notatene tok ned hele siden."""
 

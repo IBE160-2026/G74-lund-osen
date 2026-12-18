@@ -436,20 +436,3 @@ def test_demobasen_har_ingen_reservetekst(tmp_path):
         assert not demo.gammel_demobase(tilkobling)
     finally:
         tilkobling.close()
-
-
-def test_en_demobase_fra_foer_0018_er_gammel(tmp_path):
-    """Gjennomgangen (ECH3): ville feilet hvis en demobase på en eldre
-    migrasjon ikke ble sett som gammel, så siden ber om å lage den på nytt."""
-    import demo
-
-    sti = tmp_path / "demo.db"
-    demo.lag_demobase(sti, skriv=lambda _: None)
-    tilkobling = sqlite3.connect(sti)
-    try:
-        with tilkobling:
-            tilkobling.execute("DROP TABLE reservetekst")
-            tilkobling.execute("DELETE FROM skjema_versjon WHERE versjon = 18")
-        assert demo.gammel_demobase(tilkobling)
-    finally:
-        tilkobling.close()
