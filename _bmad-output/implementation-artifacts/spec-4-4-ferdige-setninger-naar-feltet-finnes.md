@@ -2,7 +2,7 @@
 title: 'Story 4.4: ferdige setninger når feltet finnes, og en reservetekst når kontrollen stopper KI-teksten'
 type: 'feature'
 created: '2026-12-18'
-updated: '2026-12-18T23:51'
+updated: '2026-12-19T00:13'
 status: 'review'
 route: 'dispatch'
 baseline_commit: 'df7842b3'
@@ -292,7 +292,7 @@ Commitene på grenen, i rekkefølge:
 To valg kom til under byggingen:
 - Utskriften sier for eksempel «(2 fikk en reservetekst som besto)» (BL1 under), ikke
   «(2 fikk reservetekst)», som spec-en foreslo.
-- `demo.gammel_demobase` sier at en demobase på en eldre migrasjon er gammel (ECH3).
+- `demo.gammel_demobase` er ikke endret (ECH3 under).
 
 Testene som er kjørt lokalt, med én pytest om gangen:
 - filene nærmest endringen, 1 584 tester
@@ -323,7 +323,7 @@ Begge er rettet. PR-en står åpen til gruppen har lest dem.
 | BL4 | lav | konstanten `DEMOAVTRYKK` sto midt mellom importene | rettet |
 | ECH1 | lav | en reservetekst som ikke ble lagret i samme kjøring, lages aldri senere | står: siden sier da «stoppet av kontrollen», som før. Ført som videre arbeid |
 | ECH2 | lav | `_skriv_reserve` svelget `AssertionError` fra nettsperren | rettet |
-| ECH3 | lav | en demobase fra før 0018 viste ingen KI-del, og siden ba ikke om ny base | rettet: `gammel_demobase` ser på versjonen, med test |
+| ECH3 | lav | en demobase fra før 0018 viste ingen KI-del, og siden ba ikke om ny base | ingen endring: slått opp 19.12, en slik base gir alt 503 med kommandoen på begge sidene. Rettingen ga 404 på aksjesiden, mot VG3, og er tatt ut i `b4841a96`. En test i `test_notater.py` låser svaret |
 | TH1 | høy | versjon 17 sto fast i testene | rettet: 18, med en Rettet-linje ved hver, og `test_eksdato_2_14.py` tar bort 0018 i basen på 15 |
 | TH2 | høy | porttesten godtok bare `skriv`, `les` og `les_alle` | rettet: også `skriv_reserve` og `les_reserve`, fortsatt uten slett og endre |
 | TH3 | lav | en reservetekst som ikke besto, var ikke testet gjennom hentingen | rettet: `test_reserve_som_ikke_besto_lagres_med_grunnen` |
@@ -332,4 +332,6 @@ Begge er rettet. PR-en står åpen til gruppen har lest dem.
 | TH6 | lav | dagen ved «modellen feilet», `tekst IS NOT NULL` og den unike indeksen for dagen var ikke testet | rettet |
 | TH7 | lav | ingen test fra hentingen til siden, og ingen for en tom `reservetekst` i demoen | demoen rettet med `test_demobasen_har_ingen_reservetekst`. Hele veien står som videre arbeid, fordi hver del er testet for seg |
 
-Talt: 10 rettet, 2 delvis rettet (TH5, TH7) og 2 som står (BL3, ECH1).
+Talt: 9 rettet, 2 delvis rettet (TH5, TH7), 1 uten endring (ECH3) og 2 som står (BL3, ECH1).
+
+CI på PR #252 fant 20 tester i filer som ikke var kjørt lokalt: de låste ordlyden i versjon 7 og dag-3, avtrykket av `ki_prompt.py` og `ki_dagen.py`, kallet til `bygg_dagsvisning`, antallet storyer i `docs/skjermene.md`, og 503 for en gammel demobase (ECH3 over). Rettet i `a2e650ef`, `b4841a96`, `44db6eaa` og `5eaa5925`.
