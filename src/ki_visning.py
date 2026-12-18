@@ -30,7 +30,7 @@ from dataclasses import dataclass
 from markupsafe import Markup, escape
 
 from dagsgrunnlag import for_promptversjon
-from kilogg import SKREVET_FOR_HAAND, KIRad
+from kilogg import SKREVET_FOR_HAAND, KIRad, Reservetekst
 from vurderingsdata import Vurdering
 
 KAPSEL = "ose_ki"
@@ -154,6 +154,12 @@ GRUNNER = {
 # ingen linje med modellen.
 MERKE_FOR_HAAND = "Eksempeltekst skrevet for hånd i de faste setningsformene, ikke laget av KI."
 
+# Story 4.4 (gruppens svar 18.12 kl. 22:47, b): merket rett under
+# reserveteksten, som hentingen laget etter faste regler da kontrollen
+# stoppet KI-teksten. Samme moenster som MERKE_FOR_HAAND: ingen «Laget av KI»
+# og ingen linje med modellen.
+MERKE_RESERVE = "Teksten er laget av appen etter faste regler, fordi KI-teksten for denne dagen ikke besto kontrollen."
+
 
 @dataclass(frozen=True)
 class KIVisning:
@@ -162,6 +168,8 @@ class KIVisning:
     modell: str | None = None
     # Story 8.35: teksten er skrevet for hånd, ikke av en modell.
     for_haand: bool = False
+    # Story 4.4: teksten er reserveteksten, laget av appen etter faste regler.
+    reserve: bool = False
 
     @property
     def vist(self) -> bool:
@@ -182,15 +190,31 @@ def stemmer(grunnlag: Mapping[str, object], vurdering: Vurdering) -> bool:
     )
 
 
-def bygg_ki_visning(rad: KIRad | None, vurdering: object, *, andre_har_rader: bool) -> KIVisning:
+def _reserven(rad: KIRad, reserve: Reservetekst | None) -> str | None:
+    """Story 4.4: reserveteksten naar den besto og gjelder samme emne som en
+    KI-tekst kontrollen stoppet, ellers None."""
+    if rad.besto or rad.modellen_feilet or not isinstance(reserve, Reservetekst):
+        return None
+    return reserve.tekst if reserve.besto and reserve.emne == rad.emne else None
+
+
+def bygg_ki_visning(
+    rad: KIRad | None, vurdering: object, *, andre_har_rader: bool, reserve: Reservetekst | None = None
+) -> KIVisning:
     """Det siden viser under regelforklaringen. andre_har_rader sier om andre
     aksjer har rader i KI-loggen for dagen (svar kl. 23:57). Hver kaller maa
-    si det (gjennomgangen av PR 2, BH6)."""
+    si det (gjennomgangen av PR 2, BH6).
+
+    Story 4.4: stoppet kontrollen KI-teksten, vises reserveteksten naar den
+    besto, med de samme vilkaarene som en KI-tekst: grunnlaget stemmer med
+    vurderingen, og vakta stopper den ikke. Ellers sier siden at kontrollen
+    stoppet teksten, som foer."""
     if rad is None:
         return KIVisning(INGEN_FOR_AKSJEN if andre_har_rader else INGEN_RAD)
     if rad.modellen_feilet:
         return KIVisning(tjenestens_grunn(rad.grunn))
-    if not rad.besto:
+    reservetekst = _reserven(rad, reserve)
+    if not rad.besto and reservetekst is None:
         return KIVisning(BESTO_IKKE)
     if not isinstance(vurdering, Vurdering):
         # Ingen vurdering aa forklare. Siden viser da ingen KI-del, men skulle
@@ -198,9 +222,12 @@ def bygg_ki_visning(rad: KIRad | None, vurdering: object, *, andre_har_rader: bo
         return KIVisning(UKJENT)
     if not stemmer(rad.grunnlag, vurdering):
         return KIVisning(STEMMER_IKKE)
-    tekst = unicodedata.normalize("NFC", rad.tekst).translate(_USYNLIGE)
+    vist = reservetekst if reservetekst is not None else rad.tekst
+    tekst = unicodedata.normalize("NFC", vist).translate(_USYNLIGE)
     if _VAKT.search(tekst):
-        return KIVisning(STOPPET_AV_VAKTEN)
+        return KIVisning(BESTO_IKKE if reservetekst is not None else STOPPET_AV_VAKTEN)
+    if reservetekst is not None:
+        return KIVisning(VIST, tekst=reservetekst, reserve=True)
     return KIVisning(VIST, tekst=rad.tekst, modell=_modellnavnet(rad), for_haand=rad.modell == SKREVET_FOR_HAAND)
 
 
@@ -290,6 +317,8 @@ class Dagsvisning:
     modell: str | None = None
     # Story 8.35: teksten er skrevet for hånd, ikke av en modell.
     for_haand: bool = False
+    # Story 4.4: teksten er reserveteksten, laget av appen etter faste regler.
+    reserve: bool = False
     # Story 8.49: grunnen naar dagen har en rad og teksten ikke vises. None
     # naar siden ikke vet den, og da staar DAGEN_UTEN.
     uten: str | None = None
@@ -310,7 +339,9 @@ def _vanlig(verdi):
     return verdi
 
 
-def bygg_dagsvisning(rad: KIRad | None, grunnlag: Mapping[str, object] | None) -> Dagsvisning:
+def bygg_dagsvisning(
+    rad: KIRad | None, grunnlag: Mapping[str, object] | None, reserve: Reservetekst | None = None
+) -> Dagsvisning:
     """Teksten om dagen vises bare naar den besto kontrollen, grunnlaget i
     raden er det samme som grunnlaget regnet av det siden viser (FR-607), og
     vakta ikke stopper den (NFR-06). Ellers er dagen uten KI-tekst.
@@ -322,19 +353,26 @@ def bygg_dagsvisning(rad: KIRad | None, grunnlag: Mapping[str, object] | None) -
     Story 8.49 (gruppens svar 14.12 kl. 01:50 og 02:05): naar raden finnes,
     sier uten grunnen, som paa aksjesiden: modellen svarte ikke eller ga ingen
     tekst, kontrollen eller vakta stoppet teksten, eller grunnlaget stemmer
-    ikke med det siden viser."""
+    ikke med det siden viser.
+
+    Story 4.4: stoppet kontrollen teksten, vises reserveteksten naar den
+    besto, med de samme vilkaarene som en KI-tekst."""
     if rad is None or grunnlag is None:
         return Dagsvisning()
     if rad.modellen_feilet:
         return Dagsvisning(uten=GRUNNER[tjenestens_grunn(rad.grunn)])
-    if not rad.besto:
+    reservetekst = _reserven(rad, reserve)
+    if not rad.besto and reservetekst is None:
         return Dagsvisning(uten=UTEN_KONTROLLEN)
     grunnlag = for_promptversjon(grunnlag, rad.promptversjon)
     if rad.emne.slag != "dag" or _vanlig(rad.grunnlag) != _vanlig(grunnlag):
         return Dagsvisning(uten=DAGEN_STEMMER_IKKE)
-    tekst = unicodedata.normalize("NFC", rad.tekst).translate(_USYNLIGE)
+    vist = reservetekst if reservetekst is not None else rad.tekst
+    tekst = unicodedata.normalize("NFC", vist).translate(_USYNLIGE)
     if _VAKT.search(tekst):
-        return Dagsvisning(uten=UTEN_VAKTEN)
+        return Dagsvisning(uten=UTEN_KONTROLLEN if reservetekst is not None else UTEN_VAKTEN)
+    if reservetekst is not None:
+        return Dagsvisning(tekst=reservetekst, reserve=True)
     # Gjennomgangen (VG5): modellen og tjenesten, som paa aksjesiden (FR-602).
     return Dagsvisning(tekst=rad.tekst, modell=_modellnavnet(rad), for_haand=rad.modell == SKREVET_FOR_HAAND)
 

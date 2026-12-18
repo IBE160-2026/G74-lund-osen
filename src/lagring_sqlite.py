@@ -29,7 +29,7 @@ from pathlib import Path
 
 from boersdag import forrige_boersdag, innevaerende_boersdag, norsk_dato
 from indeksdata import HOVEDINDEKS, Indeks, kontroller_indeksskriving
-from kilogg import AKSJE, Emne, IkkeInnevaerendeBoersdag, KIRad
+from kilogg import AKSJE, DAG, Emne, IkkeInnevaerendeBoersdag, KIRad, Reservetekst
 from kursdata import AKSJEUNIVERS, Aksje, Kursrad, kontroller_skriving, visningsnavn
 from lagring_fil import DATA_KATALOG
 from migrering import MigrasjonsFeil, migrer, siste_versjon, versjon
@@ -810,6 +810,22 @@ _KI_LES = "SELECT " + ", ".join(_KI_KOLONNER) + " FROM ki_logg "
 
 _KI_EMNE = "WHERE slag = ? AND dato = ? AND ifnull(symbol, '') = ? AND ifnull(melding_id, '') = ?"
 
+# Story 4.4: reserveteksten, i tabellen fra 0018. ON CONFLICT DO NOTHING som
+# for ki_logg, saa en CHECK som feiler, ikke svelges.
+_RESERVE_KOLONNER = ("slag", "dato", "symbol", "tekst", "besto", "grunn", "promptversjon")
+_RESERVE_SKRIV = (
+    "INSERT INTO reservetekst ("
+    + ", ".join(_RESERVE_KOLONNER)
+    + ") VALUES ("
+    + ", ".join("?" for _ in _RESERVE_KOLONNER)
+    + ") ON CONFLICT DO NOTHING"
+)
+_RESERVE_LES = (
+    "SELECT "
+    + ", ".join(_RESERVE_KOLONNER)
+    + " FROM reservetekst WHERE slag = ? AND dato = ? AND ifnull(symbol, '') = ?"
+)
+
 
 class SqliteKILogg:
     """KILogg i SQLite - story 4.3, FR-604, AD-4, AD-7, AD-16.
@@ -832,24 +848,43 @@ class SqliteKILogg:
         # Story 2.3c: foerste henting paa dagtid i en tom base (_foerste_dag_godtas).
         self._foerste_dag = foerste_dag
 
-    def skriv(self, rad: KIRad) -> bool:
-        if not isinstance(rad, KIRad):
-            raise TypeError(f"rad maa vaere KIRad, fikk {rad!r}")
+    def _innevaerende(self, emne: Emne, tabell: str) -> None:
         naa = self._klokke()
         if not isinstance(naa, datetime) or naa.tzinfo is None:
             raise TypeError(f"klokka maa gi et tidspunkt med sone, ga {naa!r}")
         dagens = innevaerende_boersdag(norsk_dato(naa))
-        if rad.emne.dato != dagens and not _foerste_dag_godtas(
-            self._tilkobling, "ki_logg", rad.emne.dato, dagens, self._foerste_dag
+        if emne.dato != dagens and not _foerste_dag_godtas(
+            self._tilkobling, tabell, emne.dato, dagens, self._foerste_dag
         ):
             raise IkkeInnevaerendeBoersdag(
-                f"{rad.emne.dato.isoformat()} er ikke inneveerende boersdag "
+                f"{emne.dato.isoformat()} er ikke inneveerende boersdag "
                 f"({dagens.isoformat()}). En eldre rad kan ikke skrives (AD-7)."
             )
         if self._tilkobling.in_transaction:
             raise RuntimeError(
                 "Tilkoblingen har en aapen transaksjon. Adapteren styrer transaksjonen selv - avslutt kallerens foerst."
             )
+
+    def _skriv(self, sql: str, verdier: tuple) -> bool:
+        try:
+            self._tilkobling.execute("BEGIN")
+            skrevet = self._tilkobling.execute(sql, verdier).rowcount
+            self._tilkobling.execute("COMMIT")
+        except BaseException:
+            # En ROLLBACK som feiler, skal ikke skjule den opprinnelige feilen
+            # (gjennomgangen av 4.3).
+            if self._tilkobling.in_transaction:
+                try:
+                    self._tilkobling.execute("ROLLBACK")
+                except sqlite3.Error:
+                    pass
+            raise
+        return skrevet > 0
+
+    def skriv(self, rad: KIRad) -> bool:
+        if not isinstance(rad, KIRad):
+            raise TypeError(f"rad maa vaere KIRad, fikk {rad!r}")
+        self._innevaerende(rad.emne, "ki_logg")
         verdier = (
             rad.emne.slag,
             rad.emne.dato.isoformat(),
@@ -869,20 +904,7 @@ class SqliteKILogg:
             rad.maskinvare,
             rad.ollama_versjon,
         )
-        try:
-            self._tilkobling.execute("BEGIN")
-            skrevet = self._tilkobling.execute(_KI_SKRIV, verdier).rowcount
-            self._tilkobling.execute("COMMIT")
-        except BaseException:
-            # En ROLLBACK som feiler, skal ikke skjule den opprinnelige feilen
-            # (gjennomgangen av 4.3).
-            if self._tilkobling.in_transaction:
-                try:
-                    self._tilkobling.execute("ROLLBACK")
-                except sqlite3.Error:
-                    pass
-            raise
-        return skrevet > 0
+        return self._skriv(_KI_SKRIV, verdier)
 
     def les(self, emne: Emne) -> KIRad | None:
         if not isinstance(emne, Emne):
@@ -895,6 +917,34 @@ class SqliteKILogg:
 
     def les_alle(self) -> list[KIRad]:
         return [_kirad(rad) for rad in self._tilkobling.execute(_KI_LES + "ORDER BY dato, nr")]
+
+    def skriv_reserve(self, reserve: Reservetekst) -> bool:
+        """Story 4.4: triggeren i 0018 avviser en reservetekst uten en
+        KI-tekst kontrollen stoppet for samme emne (sqlite3.IntegrityError)."""
+        if not isinstance(reserve, Reservetekst):
+            raise TypeError(f"reserve maa vaere Reservetekst, fikk {reserve!r}")
+        self._innevaerende(reserve.emne, "reservetekst")
+        verdier = (
+            reserve.emne.slag,
+            reserve.emne.dato.isoformat(),
+            reserve.emne.symbol,
+            reserve.tekst,
+            int(reserve.besto),
+            reserve.grunn,
+            reserve.promptversjon,
+        )
+        return self._skriv(_RESERVE_SKRIV, verdier)
+
+    def les_reserve(self, emne: Emne) -> Reservetekst | None:
+        if not isinstance(emne, Emne):
+            raise TypeError(f"emne maa vaere Emne, fikk {emne!r}")
+        if emne.slag not in (AKSJE, DAG):
+            return None
+        rad = self._tilkobling.execute(_RESERVE_LES, (emne.slag, emne.dato.isoformat(), emne.symbol or "")).fetchone()
+        if rad is None:
+            return None
+        _, _, _, tekst, besto, grunn, promptversjon = rad
+        return Reservetekst(emne=emne, tekst=tekst, besto=bool(besto), grunn=grunn, promptversjon=promptversjon)
 
 
 class SqliteMinlistelager:

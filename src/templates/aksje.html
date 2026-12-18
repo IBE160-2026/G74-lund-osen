@@ -500,6 +500,13 @@
             <p class="merke-ki for-haand">{{ merke_for_haand }} Regelforklaringen er kortene under «Hvorfor signalet ble …» øverst på siden.</p>
             {#- Story 8.38 (AK36): oppsettet når hver setning er en fast form. #}
             {% set oppsett = ki.tekst|aksjens_oppsett %}{% if oppsett %}{{ ki_oppsett(oppsett) }}{% else %}<p class="ki-tekst">{{ ki.tekst|ki_tekst }}</p>{% endif %}
+          {#- Story 4.4 (gruppens svar 18.12 kl. 22:47, b): reserveteksten
+              hentingen laget etter faste regler da kontrollen stoppet
+              KI-teksten. Merket står rett under, og aldri «Laget av KI» eller
+              linja med modellen. #}
+          {% elif ki.vist and ki.reserve %}
+            {% set oppsett = ki.tekst|aksjens_oppsett %}{% if oppsett %}{{ ki_oppsett(oppsett) }}{% else %}<p class="ki-tekst">{{ ki.tekst|ki_tekst }}</p>{% endif %}
+            <p class="merke-ki reserve">{{ merke_reserve }}</p>
           {% elif ki.vist %}
             <p class="merke-ki">Laget av KI. Regelforklaringen er kortene under «Hvorfor signalet ble …» øverst på siden.</p>
             {% set oppsett = ki.tekst|aksjens_oppsett %}{% if oppsett %}{{ ki_oppsett(oppsett) }}{% else %}<p class="ki-tekst">{{ ki.tekst|ki_tekst }}</p>{% endif %}
