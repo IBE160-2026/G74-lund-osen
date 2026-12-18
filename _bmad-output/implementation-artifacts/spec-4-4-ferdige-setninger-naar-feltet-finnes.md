@@ -1,0 +1,280 @@
+---
+title: 'Story 4.4: ferdige setninger når feltet finnes, og en reservetekst når kontrollen stopper KI-teksten'
+type: 'feature'
+created: '2026-12-18'
+updated: '2026-12-18T22:53'
+status: 'in-progress'
+route: 'dispatch'
+baseline_commit: 'df7842b3'
+context:
+  - '{project-root}/CLAUDE.md'
+  - '{project-root}/docs/ai-prompts/2026-12-18.md'
+  - '{project-root}/src/ki_prompt.py'
+  - '{project-root}/src/ki_formene.py'
+  - '{project-root}/src/ki_dagen.py'
+  - '{project-root}/src/ki_eksempel.py'
+  - '{project-root}/src/ki_visning.py'
+---
+
+Skrevet 18.12 kl. 22:53 (`date`) på grenen `story-4-4-ferdige-setninger` i worktreen
+`G74-lund-osen-4-4`, som står på `df7842b3` (`origin/main`). Storyen kommer fra
+gruppens svar 18.12 kl. 22:45 og tillegget kl. 22:47 i `docs/ai-prompts/2026-12-18.md`,
+med nattillegget: gruppen er ikke til stede, spec-en godkjennes i økta hvis den følger
+målet i steg 2, og PR-en står åpen til gruppen fletter. Basen, kopiene og `data/` er ikke
+lest, ingen API-kall er gjort, og ingen modell er kjørt.
+
+Gruppen la storyen i Epic 4. Tekststoriene har til nå stått i Epic 10. Nummeret følger
+beskjeden: 4.4, etter 4.3.
+
+## Storyen
+
+Som **bruker som leser KI-teksten** vil jeg få en tekst som stemmer med tallene på siden,
+også i en ny installasjon, i stedet for «stoppet av kontrollen». Og som **gruppen** vil vi
+at modellen bare får setninger den kan gjengi ordrett, så kontrollen ikke stopper tekster
+fordi prompten viste en form for et felt som mangler, eller med feil bøyning.
+
+## Funnene, slått opp i koden (steg 1)
+
+Linjenumrene gjelder `df7842b3`.
+
+- **a) Skift.** `src/ki_prompt.py` 277 bygger formen i reglene med
+  `SKIFT.format(minst="", skift="‹siste_måned_skift›", ganger=GANGER)`, altså alltid
+  «ganger». Linje 295 sier i tillegg «Er tallet 1, skriver du «1 gang»», men formen
+  modellen skal gjengi ordrett, viser «ganger». `setning_om_skift` i
+  `src/ki_formene.py` 127–136 gir «1 gang» (linje 135), og regel 5 (`_stemmer`, samme
+  fil) sammenligner setningen med den, så «1 ganger» stoppes. **Stemmer.**
+- **b) Antallet mot vanlig.** `REGLER_DAGEN` i `src/ki_dagen.py` 99 viser formen
+  «Det var flere enn vanlig: snittet de siste 20 børsdagene er ‹skilte_seg_ut_vanlig›.»
+  i hver prompt. Reglene er faste, og bare `{bransjeformen}` byttes ut (`reglene`,
+  143–146). Feltet er borte når færre enn 10 av de 20 børsdagene før har vurderinger fra
+  kvelden (`MINST_VANLIG` i `src/dagsgrunnlag.py`, og `kveldsradene` i
+  `src/vurderingsdata.py`), så en ny installasjon mangler det de første ukene. Regel 1 i
+  `kontroller_dagen` stopper setningen når feltet mangler. **Stemmer.**
+- **c) Bransjen mest opp.** Formene «I snitt steg ‹bransje_mest_opp› mest …» og
+  «I snitt falt ‹bransje_mest_ned› mest …» står fast i `REGLER_DAGEN` 101, også når
+  feltene mangler. **Stemmer for koden.**
+- **Ikke slått opp:** tallene fra KI-loggene (201 tekster uten skift 1 i hovedbasen, 3
+  dagstekster med `bransje_mest_opp`, og rådets 13 021 aksjegrunnlag og 10 485
+  dagsgrunnlag). Basen og kopiene skulle ikke røres. De står her som rådets og gruppens.
+
+Appen gir alt tre setninger ferdig under opplysningene, bare når de finnes:
+ordlyden om hovedindeksen (`ORDLYDEN`, `src/ki_prompt.py`), setningen om de siste 20
+børsdagene (`SETNINGEN_20`) og navnene om dagen (`SETNINGEN_NAVN`, `src/ki_dagen.py`).
+Storyen gjør det samme for resten av setningene med tall.
+
+## Del A: ferdige setninger under opplysningene
+
+### Teksten om én aksje, promptversjon 8
+
+- `lag_prompt` legger to linjer til etter setningen om de siste 20, bare når setningen
+  finnes:
+  - «Setningen om de siste 5 børsdagene: ‹setning_om_samme_vei›»
+  - «Setningen om den siste måneden: ‹setning_om_skift›», med «minst» og «1 gang» fra
+    `ki_formene.py`.
+- Reglene viser ikke lenger formene med ‹ › for de to. Linja «Til slutt …» sier at
+  teksten for mønstrene bare bruker de tre setningene under opplysningene, ordrett, når
+  de står der. Linjene om «minst» og «1 gang» går ut, fordi appen skriver dem.
+- Linja i forbudene om tall som er 0 går ut av samme grunn. Linja om tallene sier at de
+  eneste tallene er de i setningene. `_INNLEDNING` sier ikke lenger «setter inn tallene».
+- Opplysningene modellen får, er de samme.
+
+### Teksten om dagen, promptversjon dag-4
+
+- `ki_dagen.py` får fire funksjoner som gir setningen eller `None` når feltet mangler:
+  `setning_om_uka`, `setning_om_vanlig`, `setning_om_mest_opp` og
+  `setning_om_mest_ned`. Ordlyden er den samme som i dag-3 og i `tekst_om_dagen` i
+  `ki_eksempel.py`, som bruker de nye funksjonene, så formene står på ett sted.
+- `lag_dagsprompt` legger dem under opplysningene i rekkefølgen reglene gir dem, med
+  navnene der de står i dag:
+  - «Setningen om hovedindeksen de siste fem børsdagene: …»
+  - «Setningen om antallet mot vanlig: …»
+  - «Formen for navnene denne dagen er «…»» (uendret)
+  - «Setningen om bransjen som steg mest: …»
+  - «Setningen om bransjen som falt mest: …»
+- `REGLER_DAGEN` viser ikke formene for de fire feltene. Hvert punkt i lista sier at
+  teksten bruker setningen under opplysningene, ordrett og som én setning, når den står
+  der. Formen med antallet i én bransje (`BRANSJEFORMEN`) og formene for hovedindeksen,
+  «bedre enn indeksen» og de som skilte seg ut står som i dag. De er utenfor
+  oppdraget.
+
+### Kontrollen blir ikke løsere
+
+`ki_kontroll.py`, `ki_formene.py` (`_stemmer`) og `kontroller_dagen` endres ikke.
+«1 ganger» stoppes av regel 5, og en setning om antallet mot vanlig uten feltet stoppes
+av regel 1, som i dag. Testene i del C viser begge.
+
+### Versjonene, eksemplene, demoen og avtrykkene
+
+- `PROMPTVERSJON = "8"` og `DAGSPROMPTVERSJON = "dag-4"`, fordi ose.db har tekster
+  med 7 og dag-3. Versjonsteksten øverst i hver fil får et avsnitt om endringen.
+- **Avtrykkene:** `AVTRYKK["8"]` i `tests/test_ki_modell.py` og `AVTRYKK["dag-4"]` i
+  `tests/test_ki_dagen.py`. De gamle står.
+- **Eksemplene:** `ki_eksempel.py` skriver de samme setningene som før. For dagen tar
+  den dem fra de nye funksjonene. `EksempelModell` virker med begge versjonene.
+- **Demoen:** tekstene i `src/demo_ki_tekster.json` og `src/demo_ki_dagen.json` er laget
+  med versjon 7 og dag-3, og de står. Ingen modell kjøres i natt, og demoen skal se ut som
+  før. Testene som leser demoradene, sammenligner med avtrykket for 7 og dag-3, ikke med
+  avtrykket for prompten nå. Kontrollen er den samme, så tekstene består fortsatt.
+  `les_radene(prompt=…)` og `les_dagsraden(prompt=…)` endres ikke. `bygg_dagsvisning`
+  godtar dag-4 som dag-3, fordi `for_promptversjon` bare skiller ut dag-1.
+
+## Del B: reserveteksten
+
+### Begrunnelse
+
+Gruppen mener at reserveteksten er riktigere og lettere å kontrollere enn ingen tekst.
+Den bygger på de samme tallene og kan testes uten modell.
+
+### Hva som skjer
+
+1. Hentingen (`lag_ki_tekster` i `src/ki_tekst.py`) skriver KI-raden som i dag. Står
+   raden med `besto = 0` og en tekst, altså når kontrollen stoppet teksten og modellen
+   ikke feilet, lager hentingen reserveteksten med det samme:
+   - for én aksje `tekst_om_aksjen(grunnlag, ordlyd_om_hovedindeksen(grunnlag))`
+   - for dagen `tekst_om_dagen(grunnlag)`
+
+   Begge er fra `ki_eksempel.py`.
+2. Reserveteksten kjøres gjennom den samme kontrollen: `kontroller` for én aksje og
+   `kontroller_dagen` for dagen. Resultatet lagres i alle tilfeller, med `besto` og
+   grunnen.
+3. Siden viser reserveteksten bare når den besto, og når de samme vilkårene som for en
+   KI-tekst holder: grunnlaget stemmer med vurderingen eller med dagen, og vakta (NFR-06)
+   stopper den ikke. Ellers vises «stoppet av kontrollen» som i dag (`UTEN_KONTROLLEN`).
+4. Modellen feilet, eller den ble ikke kalt: da lages ingen reservetekst, som i dag.
+
+Webserveren lager aldri reserveteksten (AD-10). Den leser bare raden, og importerer
+verken `ki_eksempel`, `ki_prompt` eller `ki_dagen`
+(`test_webserveren_importerer_ingen_modell`).
+
+### Lagringen: migrasjon 0018
+
+KI-loggen har én rad per emne, og den kan verken endres eller slettes (0005, AD-7).
+Reserveteksten får derfor sin egen tabell, `reservetekst`, i
+`src/migrasjoner/0018_reservetekst.sql`:
+
+- **Kolonnene:** `nr`, `slag` (`aksje` eller `dag`), `dato`, `symbol` (bare for
+  `aksje`), `tekst`, `besto`, `grunn` og `promptversjon` (formene den er skrevet i,
+  `8` eller `dag-4`).
+- **CHECK-ene:** som i 0005 for slag og symbol, og `besto = 1` uten grunn eller
+  `besto = 0` med grunn.
+- **Én rad per emne:** den unike indeksen og en trigger med `RAISE(IGNORE)`, som i
+  0005.
+- **Triggerne:** en trigger avviser raden uten en rad i `ki_logg` for samme emne med
+  `besto = 0` og en tekst. To triggere avviser UPDATE og DELETE (AD-7).
+
+Porten `KILogg` (`src/kilogg.py`) får typen `Reservetekst` og to metoder:
+`skriv_reserve` og `les_reserve`. `MinneKILogg` og `SqliteKILogg` gjør det samme, med
+de samme testene. `skriv_reserve` godtar bare inneværende børsdag, som `skriv`.
+
+### Slik viser KI-loggen at reserveteksten ble brukt
+
+- **Basen:** den stoppede KI-teksten står i `ki_logg` med grunnen, som i dag. Ved siden
+  av står en rad i `reservetekst` med samme emne, teksten, `besto` og grunnen.
+  `les_reserve(emne)` gir den. Har emnet en rad der med `besto = 1`, var det
+  reserveteksten siden viste.
+- **Utskriften fra hentingen:** linja om KI-teksten sier hvor mange av de stoppede
+  som fikk en reservetekst som besto, for eksempel «… 2 ble stoppet av kontrollen (2
+  fikk reservetekst) …». For dagen står «ble stoppet av kontrollen, og reserveteksten
+  besto». Feilet reserveteksten i kontrollen, sier linja det.
+
+### Merket
+
+Mønsteret fra demoen (story 8.35) er:
+- `kilogg.SKREVET_FOR_HAAND`
+- `KIVisning.for_haand` og `Dagsvisning.for_haand`
+- `MERKE_FOR_HAAND` i `ki_visning.py`
+- den globale `merke_for_haand` i `app.py`
+- en egen gren i malen, uten «Laget av KI» og uten linja «Modell:»
+
+Reserveteksten bruker det samme mønsteret:
+- **`ki_visning.py`:** `MERKE_RESERVE = "Teksten er laget av appen etter faste regler,
+  fordi KI-teksten for denne dagen ikke besto kontrollen."`, og feltet `reserve: bool`
+  i begge visningene.
+- **`app.py`:** den globale `merke_reserve`.
+- **Malene:** i `aksje.html` og `index.html` står merket i en egen
+  `<p class="merke-ki reserve">` rett under teksten. Det står aldri «Laget av KI» og
+  aldri «Modell:» ved en reservetekst.
+
+### KI av og demoen
+
+- **«Vis KI-tekst Av»:** malene viser hele KI-delen bare med KI på (`ki_vises`), så
+  reserveteksten skjules med resten.
+- **Demoen:** demobasen får radene fra json-filene og aldri en reservetekst
+  (`skriv_radene` i `demo_ki.py`). Tabellen er tom, og demoen ser ut som før.
+
+## Akseptkriteriene
+
+- **AK1 Skift.** Med `siste_måned_skift` 1 har prompten «Setningen om den siste måneden:
+  Den siste måneden skiftet retningen 1 gang.», med «minst» når grunnlaget har merket.
+  Ingen prompt viser «‹siste_måned_skift›» eller en form med «ganger» for 1.
+- **AK2 Felt som mangler.** For skift, de siste 5, antallet mot vanlig, hovedindeksen
+  siste uke og bransjen mest opp og ned står setningen i prompten bare når feltet finnes,
+  ferdig og med tallet. Uten feltet står verken setningen eller en form for den.
+- **AK3 Kontrollen.** Kontrollen er uendret. «1 ganger» og et snitt som ikke står i
+  grunnlaget, stoppes fortsatt.
+- **AK4 Reserveteksten lages av hentingen.** Når kontrollen stopper KI-teksten for en
+  aksje eller for dagen, lagrer hentingen reserveteksten med resultatet av den samme
+  kontrollen. Den stoppede teksten står i `ki_logg` med grunnen.
+- **AK5 Siden.** Når reserveteksten besto, viser siden den i stedet for «stoppet av
+  kontrollen», med merket rett under og uten «Laget av KI» og «Modell:». Besto den
+  ikke, eller finnes den ikke, vises «stoppet av kontrollen» som i dag.
+- **AK6 KI av.** Med «Vis KI-tekst Av» vises verken KI-teksten eller reserveteksten.
+- **AK7 Demoen.** Demoen ser ut som før, og demotekstene fra versjon 7 og dag-3 står.
+- **AK8 Lagringen.** 0018 lager tabellen. En rad uten en stoppet KI-rad for samme emne
+  avvises, og en rad kan verken endres eller slettes.
+
+## Testene (først, på main skal de feile)
+
+1. **For hver form en test som feiler på main** (`tests/test_ferdige_setninger_4_4.py`):
+   - skift 1 gir «1 gang» ferdig i prompten. På main viser prompten formen med
+     «‹siste_måned_skift› ganger».
+   - uten `siste_måned_skift` og uten `siste_5_samme_vei` står ingen form for dem. Med
+     feltene står setningen ferdig.
+   - for dagen, uten `skilte_seg_ut_vanlig`, `hovedindeksen_uka`, `bransje_mest_opp` og
+     `bransje_mest_ned`, står ingen form for dem. Med feltene står setningen ferdig.
+2. **Egenskapstesten.** Den lager 2 000 aksjegrunnlag og 2 000 dagsgrunnlag fra en
+   `random.Random` med fast frø, uten nye avhengigheter. Grunnlagene har felt som
+   mangler, skift 0, 1 og flere, med og uten «minst», og med og uten merket og ordlyden.
+   For hvert grunnlag:
+   - en tekst laget av setningene i prompten består kontrollen: formene for sjekkene og
+     retningen etter grunnlaget, og hver ferdig linje under opplysningene ordrett
+   - reserveteksten (`tekst_om_aksjen` med ordlyden og `tekst_om_dagen`) består
+     kontrollen
+   - «1 gang» byttet til «1 ganger» stoppes
+   - en setning om antallet mot vanlig lagt til uten feltet stoppes
+3. **Siden** (`tests/test_reservetekst_4_4.py`), med en falsk modell som skriver en tekst
+   kontrollen stopper, med `lag_ki_tekster` mot en testbase:
+   - aksjesiden og «Børsdagen kort fortalt» viser reserveteksten, ikke «stoppet av
+     kontrollen». På main feiler testen.
+   - merket står rett under reserveteksten, og «Laget av KI» og «Modell:» står ikke der
+   - med KI av står verken teksten eller merket
+   - en reservetekst som ikke besto, gir «stoppet av kontrollen»
+   - modellen feilet: ingen reservetekst
+4. **Lagringen:** 0018 og porten. Raden avvises uten en stoppet KI-rad, og UPDATE og
+   DELETE avvises. Testene kjøres for både `MinneKILogg` og `SqliteKILogg`.
+
+Ingen nettkall og ingen modell i testene (AD-8). Testbasene er midlertidige (regel 22).
+
+## Dokumentene
+
+- **`docs/hjelp.md`:** spørsmålet om «Det står at KI-teksten lages …» og svaret om
+  kontrollen sier at siden viser en tekst appen har laget etter faste regler, merket.
+- **`prd-endringslogg.md`:** en datert linje under «Endringer etter 12.11» om
+  reserveteksten (FR-603, FR-607) og promptversjon 8 og dag-4.
+- **`epics.md` og `sprint-status.yaml`:** Story 4.4 under Epic 4, og Epic 4 tilbake til
+  in-progress.
+- **README:** endres ikke. Storyen står der når den er flettet og gruppen ber om det.
+
+## Valg som ble tatt i økta (nattillegget)
+
+1. Reserveteksten lagres i en egen tabell, fordi `ki_logg` ikke kan endres (AD-7). Det
+   er den første nye migrasjonen siden 0017. Hovedmappa henter den inn en annen dag
+   (regel 26).
+2. Reserveteksten lagres også når den ikke besto, med grunnen, så KI-loggen viser
+   forsøket.
+3. Demotekstene står med versjon 7 og dag-3, og testene binder dem til de avtrykkene.
+4. Merket har samme ordlyd for én aksje og for dagen, som eksempelet i beskjeden.
+
+## Det som ble gjort
+
+(Fylles ut når koden og gjennomgangen er ferdige.)
