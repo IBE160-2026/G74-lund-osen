@@ -29,7 +29,7 @@ from pathlib import Path
 
 from boersdag import forrige_boersdag, innevaerende_boersdag, norsk_dato
 from indeksdata import HOVEDINDEKS, Indeks, kontroller_indeksskriving
-from kilogg import AKSJE, DAG, Emne, IkkeInnevaerendeBoersdag, KIRad, Reservetekst
+from kilogg import AKSJE, DAG, Emne, IkkeInnevaerendeBoersdag, KIRad, Reservetekst, UgyldigKIRad
 from kursdata import AKSJEUNIVERS, Aksje, Kursrad, kontroller_skriving, visningsnavn
 from lagring_fil import DATA_KATALOG
 from migrering import MigrasjonsFeil, migrer, siste_versjon, versjon
@@ -933,7 +933,12 @@ class SqliteKILogg:
             reserve.grunn,
             reserve.promptversjon,
         )
-        return self._skriv(_RESERVE_SKRIV, verdier)
+        try:
+            return self._skriv(_RESERVE_SKRIV, verdier)
+        except sqlite3.IntegrityError as feil:
+            # Gjennomgangen av 4.4 (BL2): samme feil som MinneKILogg, saa porten
+            # har én kontrakt. Triggeren i 0018 har sagt hvorfor.
+            raise UgyldigKIRad(f"reserveteksten kunne ikke skrives: {feil}") from feil
 
     def les_reserve(self, emne: Emne) -> Reservetekst | None:
         if not isinstance(emne, Emne):

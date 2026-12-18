@@ -436,11 +436,24 @@ def _skriv_reserve(logg: SqliteKILogg, rad: KIRad, skriv: Callable[[str], None])
         if reserve is None or not logg.skriv_reserve(reserve):
             return None
         return reserve.besto
-    except IkkeInnevaerendeBoersdag:
+    except (IkkeInnevaerendeBoersdag, AssertionError):
+        # Gjennomgangen av 4.4 (ECH2): nettsperren i testene skal synes, som i lag_ki_tekster.
         raise
     except Exception as feil:  # NFR-04
         skriv(f"Reserveteksten for {rad.emne.symbol or 'dagen'} kunne ikke lagres: {type(feil).__name__}.")
         return None
+
+
+def _om_reservene(besto: int, besto_ikke: int) -> str:
+    """Story 4.4, gjennomgangen (BL1): « (2 fikk en reservetekst som besto,
+    og for 1 besto heller ikke reserveteksten)», med bare delene som ikke er
+    0, og ingenting naar ingen reservetekst ble lagret."""
+    deler = []
+    if besto:
+        deler.append(f"{besto} fikk en reservetekst som besto")
+    if besto_ikke:
+        deler.append(f"for {besto_ikke} besto heller ikke reserveteksten")
+    return f" ({', og '.join(deler)})" if deler else ""
 
 
 def lag_ki_tekster(
@@ -651,10 +664,9 @@ def lag_ki_tekster(
     skriv(
         f"KI-tekst for børsdagen {dato.isoformat()} ({modell.tjeneste}, {modell.modell}): "
         f"{besto} besto kontrollen, {stoppet} ble stoppet av kontrollen"
-        # Story 4.4: bare naar en reservetekst ble lagret.
-        + (f" ({reserve_besto} fikk reservetekst" if reserve_besto + reserve_besto_ikke else "")
-        + (f", og den besto ikke for {reserve_besto_ikke}" if reserve_besto_ikke else "")
-        + (")" if reserve_besto + reserve_besto_ikke else "")
+        # Story 4.4: bare naar en reservetekst ble lagret. Gjennomgangen (BL1):
+        # bare delene som ikke er 0.
+        + _om_reservene(reserve_besto, reserve_besto_ikke)
         + f", og modellen feilet for {feilet}."
         # Story 10.15 (G11 i kodegjennomgangen av v1): bare naar det har skjedd.
         + (

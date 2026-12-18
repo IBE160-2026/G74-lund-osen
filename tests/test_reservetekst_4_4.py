@@ -19,7 +19,7 @@ from ki_dagen import DAGSPROMPTVERSJON
 from ki_eksempel import tekst_om_aksjen, tekst_om_dagen
 from ki_prompt import PROMPTVERSJON
 from ki_visning import KAPSEL
-from kilogg import Emne, KIRad
+from kilogg import Emne, KIRad, UgyldigKIRad
 from kilogg_minne import MinneKILogg
 from lagring_sqlite import SqliteKILogg, aapne_base
 from test_ki_dagen import FREDAG, TEKSTEN, forsiden_med
@@ -93,7 +93,8 @@ class TestHentingen:
             assert res.promptversjon == DAGSPROMPTVERSJON
         finally:
             tilkobling.close()
-        assert "15 ble stoppet av kontrollen (15 fikk reservetekst)" in ut
+        # Gjennomgangen (BL1): «en reservetekst som besto».
+        assert "15 ble stoppet av kontrollen (15 fikk en reservetekst som besto), og modellen feilet for 0." in ut
         assert "Teksten om dagen: ble stoppet av kontrollen, og reserveteksten besto." in ut
 
     def test_ingen_reservetekst_naar_teksten_besto_eller_modellen_feilet(self, stier):
@@ -107,8 +108,48 @@ class TestHentingen:
         try:
             logg = SqliteKILogg(tilkobling, lambda: None)
             assert all(logg.les_reserve(Emne.aksje(s, TIRSDAG)) is None for s in radene(base))
+            # Gjennomgangen (TH6): heller ikke for dagen.
+            assert logg.les(Emne.dagen(TIRSDAG)) is not None
+            assert logg.les_reserve(Emne.dagen(TIRSDAG)) is None
         finally:
             tilkobling.close()
+
+    def test_reserve_som_ikke_besto_lagres_med_grunnen(self, stier, monkeypatch):
+        """Gjennomgangen (TH3, BL1): ville feilet hvis en reservetekst som
+        ikke besto, ikke ble lagret med grunnen, eller hvis linja sa «0 fikk»."""
+        import ki_tekst
+
+        monkeypatch.setattr(ki_tekst, "tekst_om_aksjen", lambda *_: STOPPET)
+        monkeypatch.setattr(ki_tekst, "tekst_om_dagen", lambda *_: STOPPET)
+        raa, base = stier
+        _, _, ut = kjoer(raa, base, FalskModell(tekst=STOPPET))
+        tilkobling = aapne_base(base)
+        try:
+            logg = SqliteKILogg(tilkobling, lambda: None)
+            for emne in [Emne.aksje(s, TIRSDAG) for s in radene(base)] + [Emne.dagen(TIRSDAG)]:
+                res = logg.les_reserve(emne)
+                assert res is not None and not res.besto and res.grunn and res.tekst == STOPPET, emne
+        finally:
+            tilkobling.close()
+        assert "15 ble stoppet av kontrollen (for 15 besto heller ikke reserveteksten), og modellen" in ut
+        assert "Teksten om dagen: ble stoppet av kontrollen, og reserveteksten besto heller ikke." in ut
+        assert "0 fikk" not in ut
+
+    def test_en_feil_i_reserveteksten_stopper_ikke_hentingen(self, stier, monkeypatch):
+        """Gjennomgangen (TH5), NFR-04: ville feilet hvis en feil da
+        reserveteksten ble skrevet, stoppet resten av KI-tekstene."""
+        import sqlite3 as sq
+
+        def feiler(self, reserve):
+            raise sq.OperationalError("disk I/O error")
+
+        monkeypatch.setattr(SqliteKILogg, "skriv_reserve", feiler)
+        raa, base = stier
+        kode, _, ut = kjoer(raa, base, FalskModell(tekst=STOPPET))
+        assert kode == 0
+        assert all(r is not None and not r.besto for r in radene(base).values())
+        assert ut.count("kunne ikke lagres: OperationalError") == 16
+        assert "15 ble stoppet av kontrollen, og modellen feilet for 0." in ut
 
     def test_besto_teksten_ingen_reserve(self, stier):
         raa, base = stier
@@ -161,11 +202,37 @@ class TestLagringen:
         """Ville feilet hvis en reservetekst kunne stå uten en KI-rad
         kontrollen stoppet."""
         emne = Emne.aksje("EQNR", FREDAG)
-        with pytest.raises((ValueError, sqlite3.Error)):
+        # Gjennomgangen (BL2): samme feil fra begge adapterne.
+        with pytest.raises(UgyldigKIRad):
             logg.skriv_reserve(reserve(emne, tekst_om_aksjen(GRUNNLAG)))
         assert logg.skriv(kirad(FREDAG))
-        with pytest.raises((ValueError, sqlite3.Error)):
+        with pytest.raises(UgyldigKIRad):
             logg.skriv_reserve(reserve(emne, tekst_om_aksjen(GRUNNLAG)))
+
+    def test_ikke_etter_en_rad_der_modellen_feilet(self, logg):
+        """Gjennomgangen (TH6): tekst IS NOT NULL i triggeren."""
+        rad = kirad(FREDAG, tekst=None, besto=False, grunn="modellen feilet")
+        assert logg.skriv(rad)
+        with pytest.raises(UgyldigKIRad):
+            logg.skriv_reserve(reserve(rad.emne, tekst_om_aksjen(GRUNNLAG)))
+
+    def test_en_rad_for_dagen(self, logg):
+        """Gjennomgangen (TH6): den unike indeksen med symbol NULL for dagen."""
+        rad = KIRad(
+            emne=Emne.dagen(FREDAG),
+            grunnlag={"aksjer": 2},
+            regelen="r",
+            tekst=TEKSTEN,
+            besto=False,
+            grunn="2: tallet",
+            promptversjon=DAGSPROMPTVERSJON,
+            tjeneste="lokal",
+            modell="gemma4:e4b",
+        )
+        assert logg.skriv(rad)
+        assert logg.skriv_reserve(reserve(rad.emne, "Ingen aksjer skilte seg ut.", versjon=DAGSPROMPTVERSJON))
+        assert not logg.skriv_reserve(reserve(rad.emne, "Hovedindeksen steg fredag.", versjon=DAGSPROMPTVERSJON))
+        assert logg.les_reserve(rad.emne).tekst == "Ingen aksjer skilte seg ut."
 
     def test_endres_og_slettes_ikke(self, tmp_path):
         tilkobling = aapne_base(tmp_path / "ose.db")
@@ -238,7 +305,61 @@ class TestVisningen:
         rad = kirad(besto=False, grunn="5: formen")
         res = reserve(rad.emne, "Dette er et kjøpssignal.")
         ki = ki_visning.bygg_ki_visning(rad, VURDERING, andre_har_rader=True, reserve=res)
-        assert not ki.vist
+        # Gjennomgangen (TH4): siden sier at kontrollen stoppet teksten.
+        assert not ki.vist and ki.tilstand == ki_visning.BESTO_IKKE
+
+    def test_grunnlaget_stemmer_ikke(self):
+        """Gjennomgangen (TH4): som for en KI-tekst."""
+        rad = kirad(besto=False, grunn="5: formen", grunnlag={**GRUNNLAG, "trend": 0, "styrke": 1})
+        res = reserve(rad.emne, tekst_om_aksjen(GRUNNLAG))
+        ki = ki_visning.bygg_ki_visning(rad, VURDERING, andre_har_rader=True, reserve=res)
+        assert not ki.vist and ki.tilstand == ki_visning.STEMMER_IKKE
+
+    @pytest.mark.parametrize(
+        "tekst, besto, endret, uten",
+        [
+            ("Ingen aksjer skilte seg ut.", False, False, ki_visning.UTEN_KONTROLLEN),
+            ("Kjøp energi.", True, False, ki_visning.UTEN_KONTROLLEN),
+            (None, True, True, ki_visning.DAGEN_STEMMER_IKKE),
+        ],
+        ids=["besto ikke", "vakta", "grunnlaget stemmer ikke"],
+    )
+    def test_dagen_uten_reserve(self, tekst, besto, endret, uten):
+        """Gjennomgangen (TH4): for dagen viser siden grunnen, ikke reserveteksten."""
+        grunnlag = {
+            "aksjer": 2,
+            "ukedag": "fredag",
+            "skilte_seg_ut": 0,
+            "skilte_seg_ut_positiv": 0,
+            "skilte_seg_ut_negativ": 0,
+            "skilte_seg_ut_blandet": 0,
+        }
+        rad = KIRad(
+            emne=Emne.dagen(FREDAG),
+            grunnlag=grunnlag,
+            regelen="r",
+            tekst=TEKSTEN,
+            besto=False,
+            grunn="2: tallet",
+            promptversjon=DAGSPROMPTVERSJON,
+            tjeneste="lokal",
+            modell="gemma4:e4b",
+        )
+        res = reserve(
+            rad.emne,
+            tekst or tekst_om_dagen(grunnlag),
+            besto=besto,
+            grunn=None if besto else "1: x",
+            versjon=DAGSPROMPTVERSJON,
+        )
+        naa = {**grunnlag, "aksjer": 3} if endret else grunnlag
+        visning = ki_visning.bygg_dagsvisning(rad, naa, res)
+        assert not visning.vist and not visning.reserve and visning.uten == uten
+        # Og med en reservetekst som besto, vises den.
+        if not endret:
+            god = reserve(rad.emne, tekst_om_dagen(grunnlag), versjon=DAGSPROMPTVERSJON)
+            vist = ki_visning.bygg_dagsvisning(rad, grunnlag, god)
+            assert vist.vist and vist.reserve and vist.modell is None
 
 
 class TestAksjesiden:
@@ -301,3 +422,34 @@ def aksje_dag():
     skriv_serie("EQNR", rader, datetime.fromisoformat(HENTET), vurdert=False)
     skriv_vurdering("EQNR", rader[-1].dato, VURDERING)
     return rader[-1].dato
+
+
+def test_demobasen_har_ingen_reservetekst(tmp_path):
+    """Gjennomgangen (TH7), AK7: demoen ser ut som før, uten reservetekst."""
+    import demo
+
+    sti = tmp_path / "demo.db"
+    demo.lag_demobase(sti, skriv=lambda _: None)
+    tilkobling = sqlite3.connect(sti)
+    try:
+        assert tilkobling.execute("SELECT count(*) FROM reservetekst").fetchone()[0] == 0
+        assert not demo.gammel_demobase(tilkobling)
+    finally:
+        tilkobling.close()
+
+
+def test_en_demobase_fra_foer_0018_er_gammel(tmp_path):
+    """Gjennomgangen (ECH3): ville feilet hvis en demobase på en eldre
+    migrasjon ikke ble sett som gammel, så siden ber om å lage den på nytt."""
+    import demo
+
+    sti = tmp_path / "demo.db"
+    demo.lag_demobase(sti, skriv=lambda _: None)
+    tilkobling = sqlite3.connect(sti)
+    try:
+        with tilkobling:
+            tilkobling.execute("DROP TABLE reservetekst")
+            tilkobling.execute("DELETE FROM skjema_versjon WHERE versjon = 18")
+        assert demo.gammel_demobase(tilkobling)
+    finally:
+        tilkobling.close()

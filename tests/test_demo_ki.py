@@ -28,14 +28,15 @@ from ki_modell import Modellsvar
 from ki_prompt import PROMPTVERSJON
 from ki_tekst import regeltekst
 from ki_visning import ki_tekst
-from test_ki_modell import AVTRYKK
-
-# Story 4.4: demotekstene er laget med versjon 7 (spec-4-4-ferdige-setninger-naar-feltet-finnes.md).
-DEMOAVTRYKK = AVTRYKK["7"]
 from kilogg import AKSJE, LOKAL, MASKINVARE
 from lagring_sqlite import SqliteIndekslager, SqliteKILogg, SqliteKurslager, SqliteVurderingslager, demo_sti
 from moenstrene import lag_moenstrene
+from test_ki_modell import AVTRYKK
 from vurderingsdata import Vurdering
+
+# Story 4.4: demotekstene er laget med versjon 7 (spec-4-4-ferdige-setninger-naar-feltet-finnes.md).
+# Gjennomgangen (BL4): under importene.
+DEMOAVTRYKK = AVTRYKK["7"]
 
 SRC = Path(demo_ki.__file__).resolve().parent
 
