@@ -48,3 +48,22 @@ Fortsettelse av natta: CI på PR #252 feilet i pytest-jobben.
 
 ### Åpne punkter
 - Som over. PR #252 står åpen til gruppen fletter.
+
+## 2026-12-19 kl. 00:38 — Marian Osen
+
+### Oppgave
+Gruppens svar 19.12 kl. 00:30: to oppgaver for natten etter at CI for PR #252 var ferdig. A: fire punkter i `issues.md` i PR #252. B: et utkast til spec for «Siste børsdag når appen åpnes» på en egen gren uten PR.
+
+### Plan
+- Lagre instruksjonen, slå opp påstandene i punkt a), føre punktene og kjøre testene som leser loggene.
+- Les koden spec-en bygger på, og skriv utkastet med åpne spørsmål til gruppen.
+
+### Resultat
+- CI for PR #252 var grønn i alle fire jobbene.
+- Dagsfila 19.12 er laget (`ed8bdf61`), og de fire punktene står i `issues.md` (`ead2e0df`). Testene som leser loggene, besto: 139 og 155.
+- Utkastet står på grenen `spec-2-28-siste-boersdag-utkast` (`a5fa29fb`), uten PR, med fem åpne spørsmål.
+- Ingen API-kall, ingen kode i utkastet. Ingenting er flettet, og hovedmappa er ikke hentet inn.
+
+### Åpne punkter
+- De fem spørsmålene i utkastet til 2.28 venter på gruppen.
+- Versjonen 0.35.1 av Ollama i hovedmappa er ikke slått opp.
