@@ -28,6 +28,8 @@ import valg
 from ki_dagen import kontroller_dagen
 from ki_kontroll import kontroller
 from lagring_sqlite import demo_sti
+from test_ki_dagen import AVTRYKK as DAGSAVTRYKK
+from test_ki_modell import AVTRYKK as AKSJEAVTRYKK
 
 ROT = Path(__file__).resolve().parent.parent
 HJELPEN = (ROT / "docs" / "hjelp.md").read_text(encoding="utf-8")
@@ -380,7 +382,8 @@ class TestEksempeltekstene:
     def test_fila_har_en_rad_for_hver_av_de_17_med_vurdering(self):
         """AK7. Ville feilet hvis Matfjord Merkevarer eller en av de tre egne
         sto uten eksempeltekst. Varde Systemer har ingen vurdering."""
-        radene = demo_ki.les_radene(prompt=demo_ki.promptavtrykk())
+        # Rettet 2026-12-18 (story 4.4): demotekstene er laget med versjon 7.
+        radene = demo_ki.les_radene(prompt=AKSJEAVTRYKK["7"])
         symbolene = [r.emne.symbol for r in radene]
         assert len(symbolene) == 17
         assert set(symbolene) == {a.symbol for a in _lista()} - {demo.NYLIG_NOTERT}
@@ -391,7 +394,7 @@ class TestEksempeltekstene:
         """AK8 (gruppens svar 07.12 kl. 01:25). Ville feilet hvis en tekst
         skrevet for hånd sto med modellens navn og feltene om kjøringen, eller
         ikke besto den strenge kontrollen fra 10.16."""
-        rad = next(r for r in demo_ki.les_radene(prompt=demo_ki.promptavtrykk()) if r.emne.symbol == symbol)
+        rad = next(r for r in demo_ki.les_radene(prompt=AKSJEAVTRYKK["7"]) if r.emne.symbol == symbol)
         assert rad.modell == MODELLNAVNET and rad.tjeneste == "lokal"
         assert rad.modell_id is rad.seed is rad.temperatur is rad.maskinvare is rad.ollama_versjon is None
         assert rad.besto and rad.grunn is None
@@ -401,7 +404,8 @@ class TestEksempeltekstene:
     def test_teksten_om_dagen_er_skrevet_for_haand_og_bestaar_kontrollen(self):
         """AK8. Ville feilet hvis teksten om dagen fortsatt var den for 15
         aksjer, eller sto med modellens navn."""
-        rad = demo_ki.les_dagsraden(prompt=demo_ki.dagens_promptavtrykk())
+        # Rettet 2026-12-18 (story 4.4): demoteksten for dagen er laget med dag-3.
+        rad = demo_ki.les_dagsraden(prompt=DAGSAVTRYKK["dag-3"])
         assert rad.modell == MODELLNAVNET and rad.tjeneste == "lokal"
         assert rad.modell_id is rad.seed is rad.temperatur is rad.maskinvare is rad.ollama_versjon is None
         assert rad.grunnlag["aksjer"] == rad.grunnlag["med_kurs"] == 18

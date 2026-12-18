@@ -27,6 +27,7 @@ from ki_visning import KAPSEL
 from kursdata import Kursrad
 from lagring_sqlite import demo_sti
 from moenstrene import Moenstrene, boersdagene, lag_moenstrene, retningene, samme_vei, skiftene
+from test_ki_modell import AVTRYKK
 from vurderingsdata import Grunn, Vurdering
 
 
@@ -511,7 +512,8 @@ def test_demotekstene_har_versjon_5_og_moenstrene():
     starter 21.09. Ville feilet hvis en demotekst med versjon 4 sto igjen.
     Story 10.10: demotekstene har versjon 6, som eksempeltekster. Navnet
     staar, fordi dokumentene viser til testen (test_kvalitetssikring.py)."""
-    radene = demo_ki.les_radene(prompt=demo_ki.promptavtrykk())
+    # Rettet 2026-12-18 (story 4.4): demotekstene er laget med versjon 7, og leses med avtrykket for 7.
+    radene = demo_ki.les_radene(prompt=AVTRYKK["7"])
     # Story 10.16 (gruppens svar 01.12 kl. 10:07): demotekstene har versjon 7.
     assert radene and all(rad.promptversjon == "7" for rad in radene)
     assert all(10 <= rad.grunnlag["siste_20_vurdert"] < 20 for rad in radene)

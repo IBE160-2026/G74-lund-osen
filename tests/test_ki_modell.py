@@ -13,6 +13,8 @@ from pathlib import Path
 
 import pytest
 
+import ki_formene
+import ki_prompt
 from ki_kontroll import AARSAKER, GJETNING, RAAD, kontroller
 from ki_modell import Modell, ModellFeilet, Modellsvar, lag_ki_rad
 from ki_prompt import (
@@ -120,6 +122,11 @@ AVTRYKK = {
     # rekkefoelgen, to forbud tilbake og «1 gang». Versjonen staar som 7, fordi
     # den ikke er flettet og ingen tekst i ose.db har versjon 7. Var ac461360....
     "7": "ed2105fe8559ef618d495d524e902291e6771c2331a6798cecc4f435a4e0abe4",
+    # Story 4.4, gruppens svar 18.12 kl. 22:45: setningene om de siste 5
+    # boersdagene og den siste maaneden ferdige under opplysningene, og
+    # avtrykket dekker ogsaa formene og funksjonene som lager dem. Teksten til
+    # versjon 7 staar i src/ki_prompt.py paa df7842b3. Demotekstene er laget med 7.
+    "8": "2aa22751728bd0eee379a3f7563f052b481d9e8ebd6915ec1152b9b1e0b31b1a",
 }
 
 
@@ -140,6 +147,17 @@ def _promptteksten() -> str:
         # Story 10.10: setningen om de siste 20 boersdagene.
         + SETNINGEN_20
         + inspect.getsource(setning_om_retningene)
+        # Story 4.4 (versjon 8): de to andre setningene appen gir ferdige, med
+        # formene og funksjonene i ki_formene.py, som i demo_ki.promptavtrykk.
+        + ki_prompt.SETNINGEN_5
+        + ki_prompt.SETNINGEN_MAANED
+        + ki_formene.SAMME_VEI_AV_FEM
+        + ki_formene.SKIFT
+        + ki_formene.MINST
+        + ki_formene.GANGER
+        + ki_formene.EN_GANG
+        + inspect.getsource(ki_formene.setning_om_samme_vei)
+        + inspect.getsource(ki_formene.setning_om_skift)
     )
 
 

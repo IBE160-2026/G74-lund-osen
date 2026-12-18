@@ -30,7 +30,9 @@ from ki_prompt import PROMPTVERSJON, REGLER, lag_prompt
 from ki_visning import bygg_dagsvisning
 from kilogg import Emne, KIRad
 from kursdata import Aksje, Kursrad
+from test_ki_dagen import AVTRYKK as DAGSAVTRYKK
 from test_ki_dagen import FREDAG, TORSDAG
+from test_ki_modell import AVTRYKK as AKSJEAVTRYKK
 from vurderingsdata import Vurdering
 
 ROT = Path(__file__).resolve().parents[1]
@@ -227,9 +229,12 @@ class TestPromptenForDagen:
         """Ville feilet hvis prompten manglet formene for navnene og
         bransjene, eller versjonen ikke var ny (FR-605)."""
         # Story 10.11: dag-3, med «mest av bransjene med minst to aksjer».
-        assert DAGSPROMPTVERSJON == "dag-3"
+        # Rettet 2026-12-18 (story 4.4): dag-4, og setningen om bransjen som
+        # steg mest gis ferdig under opplysningene, ikke som en form i reglene.
+        assert DAGSPROMPTVERSJON == "dag-4"
         assert "«Blant dem var ‹navn› (‹styrke› av 3, ‹retning›)" in REGLER_DAGEN
-        assert f"«I snitt steg ‹bransje_mest_opp› mest {AV_BRANSJENE}.»" in REGLER_DAGEN
+        assert "Setningen om bransjen som steg mest:" in REGLER_DAGEN
+        assert "‹bransje_mest_opp›" not in REGLER_DAGEN
         assert f"«I snitt falt ‹bransje_mest_ned› mest {AV_BRANSJENE}.»" in REGLER_DAGEN
         assert "«bør», «verdt å følge» eller «følg med»" in REGLER_DAGEN
 
@@ -420,8 +425,11 @@ class TestVersjon6:
         """Ville feilet hvis prompten manglet regelen om 0, de korte formene,
         eller ordene om råd (NFR-06)."""
         # Story 10.16 (gruppens svar 01.12 kl. 10:07): versjonen er 7, og linjene staar.
-        assert PROMPTVERSJON == "7"
-        assert "- Tall som er 0, tar du ikke med" in REGLER
+        # Rettet 2026-12-18 (story 4.4): versjon 8. Linja om tall som er 0 er
+        # tatt ut, fordi appen bare gir setningene for moenstrene uten 0.
+        assert PROMPTVERSJON == "8"
+        assert "- Tall som er 0, tar du ikke med" not in REGLER
+        assert "skiftet retningen" not in lag_prompt({**self.GRUNNLAG, "siste_måned_skift": 0})
         assert "«Bevegelsen ga ikke utslag fordi dagens endring ikke var stor.»" in REGLER
         assert "«bør», «verdt å følge» eller «følg med»" in REGLER
 
@@ -491,11 +499,12 @@ class TestDemoen:
         from ki_lokal import MODELL
         from kilogg import SKREVET_FOR_HAAND
 
-        radene = demo_ki.les_radene(prompt=demo_ki.promptavtrykk())
+        # Rettet 2026-12-18 (story 4.4): demotekstene er laget med 7 og dag-3.
+        radene = demo_ki.les_radene(prompt=AKSJEAVTRYKK["7"])
         assert radene and all(r.modell in (MODELL, SKREVET_FOR_HAAND) and r.besto for r in radene)
         assert sum(r.modell == MODELL for r in radene) == 13 and sum(r.modell == SKREVET_FOR_HAAND for r in radene) == 4
         assert all(" 0 " not in r.tekst and " 0." not in r.tekst and " 0," not in r.tekst for r in radene)
-        dagen = demo_ki.les_dagsraden(prompt=demo_ki.dagens_promptavtrykk())
+        dagen = demo_ki.les_dagsraden(prompt=DAGSAVTRYKK["dag-3"])
         assert dagen.promptversjon == "dag-3" and dagen.modell == SKREVET_FOR_HAAND and dagen.besto
         assert "Blant dem var " in dagen.tekst and "I snitt steg " in dagen.tekst
 

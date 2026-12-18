@@ -42,9 +42,11 @@ class TestFormene:
     def test_versjonen_er_dag_3(self):
         """FR-605: ville feilet hvis de nye formene fikk samme versjon som
         tekstene kveldshentingen alt kan ha skrevet med dag-2."""
-        assert DAGSPROMPTVERSJON == "dag-3"
+        # Rettet 2026-12-18 (story 4.4): dag-4, med de samme formene for «mest»
+        # som setninger appen gir ferdige. dag-3 og dag-2 har sine avtrykk.
+        assert DAGSPROMPTVERSJON == "dag-4"
         # Gjennomgangen (BH4, VG5): avtrykket av prompten slik den er, ikke bare konstantene.
-        assert promptens_avtrykk() == AVTRYKK["dag-3"] != AVTRYKK["dag-2"]
+        assert promptens_avtrykk() == AVTRYKK["dag-4"] != AVTRYKK["dag-3"] != AVTRYKK["dag-2"]
 
     def test_de_nye_formene_bestaar(self):
         """Ville feilet hvis kontrollen stoppet formene prompten gir, alene,
@@ -150,7 +152,8 @@ class TestTekstene:
     def test_demoteksten_har_de_nye_formene(self):
         """Ville feilet hvis demoteksten om dagen var laget med en gammel
         prompt, eller sa «mest» uten «av bransjene med minst to aksjer»."""
-        dagen = demo_ki.les_dagsraden(prompt=demo_ki.dagens_promptavtrykk())
+        # Rettet 2026-12-18 (story 4.4): demoteksten er laget med dag-3 og staar.
+        dagen = demo_ki.les_dagsraden(prompt=AVTRYKK["dag-3"])
         assert dagen.promptversjon == "dag-3" and dagen.besto
         assert f"finans mest {AV_BRANSJENE}" in dagen.tekst.lower()
         assert kontroller_dagen(dagen.tekst, dagen.grunnlag).besto

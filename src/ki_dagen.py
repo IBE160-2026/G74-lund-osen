@@ -45,6 +45,15 @@ demoproeven): formene med «mest» sier «av bransjene med minst to aksjer»
 MINST_I_BRANSJEN aksjer med en endring, og leseren ellers ser en bransje med
 én aksje som falt mer paa Boersometeret. Kontrollen godtar bare de nye
 formene for «mest». Grunnlaget og tallene er de samme som i dag-2.
+
+Story 4.4, promptversjon dag-4 (gruppens svar 18.12 kl. 22:45): setningene om
+hovedindeksen de siste fem boersdagene, antallet mot vanlig og bransjen som
+steg og falt mest gis ferdige under opplysningene, bare naar feltet finnes,
+som navnene. Reglene viste formene med ‹ › ogsaa naar feltet manglet, og
+modellen skrev et snitt som ikke sto i grunnlaget. Formene staar i
+setning_om_uka, setning_om_vanlig, setning_om_mest_opp og
+setning_om_mest_ned, som eksempelskriveren ogsaa bruker. Kontrollen og
+grunnlaget er de samme som i dag-3.
 """
 
 import json
@@ -67,7 +76,7 @@ from ki_kontroll import (
 from ki_modell import Modell, ModellFeilet, Modellsvar, _grunn
 from kilogg import DAG, Emne, KIRad, UgyldigKIRad
 
-DAGSPROMPTVERSJON = "dag-3"
+DAGSPROMPTVERSJON = "dag-4"
 
 # Story 10.11: det formene med «mest» slutter med, regnet av grensen for
 # bransjene, saa formen foelger MINST_I_BRANSJEN (spoersmaal 1).
@@ -91,14 +100,14 @@ Opplysningene under er regnet ut av appen for én børsdag og for aksjene i list
 - hovedindeksen_uka: om hovedindeksen steg, falt eller var uendret de siste fem børsdagene. Feltet kan mangle.
 
 Regler for teksten:
-- Skriv tre til ni korte setninger, med disse formene og i denne rekkefølgen. Sett inn tallene og ordene for feltene i ‹ ›:
+- Skriv tre til ni korte setninger, med disse formene og i denne rekkefølgen. Sett inn tallene og ordene for feltene i ‹ ›. Setningene som står ferdige under opplysningene, skriver du ordrett og som én setning, bare når de står der:
   - «Hovedindeksen steg ‹ukedag›.», «Hovedindeksen falt ‹ukedag›.» eller «Hovedindeksen var uendret ‹ukedag›.», etter feltet hovedindeksen.
-  - «De siste fem børsdagene steg hovedindeksen.», «De siste fem børsdagene falt hovedindeksen.» eller «De siste fem børsdagene var hovedindeksen uendret.», etter feltet hovedindeksen_uka.
+  - Setningen etter «Setningen om hovedindeksen de siste fem børsdagene:».
   - «‹bedre_enn_indeksen› av ‹med_kurs› aksjer gjorde det bedre enn indeksen.»
   - «‹skilte_seg_ut› skilte seg ut: ‹skilte_seg_ut_positiv› med positiv retning, ‹skilte_seg_ut_negativ› negativ og ‹skilte_seg_ut_blandet› blandet.» Ta bare med retningene som har minst én aksje. Er skilte_seg_ut 0, skriver du «Ingen aksjer skilte seg ut.»
-  - «Det var flere enn vanlig: snittet de siste 20 børsdagene er ‹skilte_seg_ut_vanlig›.», med «flere enn», «færre enn» eller «like mange som» etter feltet skilte_seg_ut_mot_vanlig.
+  - Setningen etter «Setningen om antallet mot vanlig:».
   - Om navnene skriver du formen for navnene denne dagen, som står under opplysningene, ordrett og som én setning, når den står der. Den har formen «Blant dem var ‹navn› (‹styrke› av 3, ‹retning›), ‹navn› (‹styrke› av 3, ‹retning›) og ‹skilte_seg_ut_andre› andre.»
-  - «I snitt steg ‹bransje_mest_opp› mest {av_bransjene}.» og «I snitt falt ‹bransje_mest_ned› mest {av_bransjene}.», med navnet på bransjen med små bokstaver.
+  - Setningen etter «Setningen om bransjen som steg mest:», og så setningen etter «Setningen om bransjen som falt mest:».
 {bransjeformen}- Mangler et felt, skriver du ikke setningen for det.
 - Skriv tallene som i opplysningene. Ikke nevn andre tall, prosenter, kurser eller beløp.
 - Ikke si noe om hovedindeksen, bransjene, retningene eller hvor mange som steg eller falt utenom formene.
@@ -111,6 +120,48 @@ Regler for teksten:
 # Gjennomgangen av 10.11 (BH2, ECH1, VG2): prompten faar AV_BRANSJENE herfra,
 # saa prompten, kontrollen og eksempelskriveren sier det samme om grensen.
 REGLER_DAGEN = REGLER_DAGEN.replace("{av_bransjene}", AV_BRANSJENE)
+
+
+# Story 4.4 (dag-4): de fire setningene appen gir ferdig under opplysningene,
+# bare naar feltet finnes, i rekkefoelgen reglene gir dem. Ordlyden er den
+# samme som formene i dag-3, saa kontrollen leser dem som foer.
+SETNINGEN_UKA = "\nSetningen om hovedindeksen de siste fem børsdagene: {setning}\n"
+SETNINGEN_VANLIG = "\nSetningen om antallet mot vanlig: {setning}\n"
+SETNINGEN_MEST_OPP = "\nSetningen om bransjen som steg mest: {setning}\n"
+SETNINGEN_MEST_NED = "\nSetningen om bransjen som falt mest: {setning}\n"
+_MOT_ORD = {"flere": "flere enn", "færre": "færre enn", "like mange": "like mange som"}
+
+
+def setning_om_uka(grunnlag: Mapping[str, object]) -> str | None:
+    """Hovedindeksen de siste fem boersdagene, eller None uten feltet."""
+    uka = grunnlag.get(UKA)
+    if uka == "uendret":
+        return "De siste fem børsdagene var hovedindeksen uendret."
+    if uka in ("steg", "falt"):
+        return f"De siste fem børsdagene {uka} hovedindeksen."
+    return None
+
+
+def setning_om_vanlig(grunnlag: Mapping[str, object]) -> str | None:
+    """Antallet som skilte seg ut mot snittet de siste 20 boersdagene, eller
+    None uten feltene."""
+    if VANLIG not in grunnlag or grunnlag.get(MOT_VANLIG) not in _MOT_ORD:
+        return None
+    return f"Det var {_MOT_ORD[grunnlag[MOT_VANLIG]]} vanlig: snittet de siste 20 børsdagene er {grunnlag[VANLIG]}."
+
+
+def setning_om_mest_opp(grunnlag: Mapping[str, object]) -> str | None:
+    """Bransjen som i snitt steg mest, med små bokstaver, eller None."""
+    if MEST_OPP not in grunnlag:
+        return None
+    return f"I snitt steg {str(grunnlag[MEST_OPP]).lower()} mest {AV_BRANSJENE}."
+
+
+def setning_om_mest_ned(grunnlag: Mapping[str, object]) -> str | None:
+    """Bransjen som i snitt falt mest, med små bokstaver, eller None."""
+    if MEST_NED not in grunnlag:
+        return None
+    return f"I snitt falt {str(grunnlag[MEST_NED]).lower()} mest {AV_BRANSJENE}."
 
 
 # Story 10.10: Gemma satte punktum foer «og 2 andre» (11.11), saa appen gir
@@ -147,17 +198,24 @@ def reglene(grunnlag: Mapping[str, object]) -> str:
 
 
 def lag_dagsprompt(grunnlag: Mapping[str, object]) -> str:
-    """Reglene, grunnlaget som JSON og setningen med navnene. Ingenting annet
-    kommer med."""
+    """Reglene, grunnlaget som JSON og de ferdige setningene som finnes, i
+    rekkefoelgen reglene gir dem. Ingenting annet kommer med."""
     prompt = (
         reglene(grunnlag)
         + "\nOpplysningene:\n"
         + json.dumps(_vanlig(grunnlag), ensure_ascii=False, sort_keys=True)
         + "\n"
     )
-    setning = setning_om_navnene(grunnlag)
-    if setning:
-        prompt += SETNINGEN_NAVN.format(setning=setning)
+    for linje, lag in (
+        (SETNINGEN_UKA, setning_om_uka),
+        (SETNINGEN_VANLIG, setning_om_vanlig),
+        (SETNINGEN_NAVN, setning_om_navnene),
+        (SETNINGEN_MEST_OPP, setning_om_mest_opp),
+        (SETNINGEN_MEST_NED, setning_om_mest_ned),
+    ):
+        setning = lag(grunnlag)
+        if setning:
+            prompt += linje.format(setning=setning)
     return prompt
 
 

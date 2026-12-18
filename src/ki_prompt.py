@@ -188,24 +188,32 @@ forbud som falt ut med linjene de sto i, staar igjen som rene forbud: «Ikke
 bruk «skyldes» eller «indikerer»» (beslutningen 16.10 kl. 22:33) og at
 teksten ikke sier at en sjekk ga et annet utslag enn opplysningene. GT4: ett
 skift skrives «1 gang».
+
+Versjon 8 (story 4.4, gruppens svar 18.12 kl. 22:45): setningene om de siste
+5 boersdagene og den siste maaneden gis ferdig under opplysningene, som
+setningen om de siste 20, og bare naar feltet finnes (setning_om_samme_vei og
+setning_om_skift i ki_formene.py). Reglene viste formene med ‹ › ogsaa naar
+feltet manglet, og formen for skift med «ganger» ogsaa for 1, saa kontrollen
+stoppet «1 ganger». Linjene om «minst», «1 gang» og tall som er 0 er tatt ut,
+fordi appen skriver dem. Opplysningene og kontrollen er de samme. Versjonen
+er 8, fordi ose.db har tekster med versjon 7. Demotekstene er laget med
+versjon 7 og staar (spec-4-4-ferdige-setninger-naar-feltet-finnes.md).
 """
 
 import json
 from collections.abc import Mapping
 
 from ki_formene import (
-    EN_GANG,
-    GANGER,
     MED_RETNING,
     MERKET,
     MOTSATT_VEI,
     SAMME_VEI,
-    SAMME_VEI_AV_FEM,
     SJEKKENE,
-    SKIFT,
     UTEN_RETNING,
     ordlyd_om_hovedindeksen,
     setning_om_retningene,
+    setning_om_samme_vei,
+    setning_om_skift,
 )
 
 __all__ = [
@@ -215,6 +223,8 @@ __all__ = [
     "REGLER",
     "SAMME_VEI",
     "SETNINGEN_20",
+    "SETNINGEN_5",
+    "SETNINGEN_MAANED",
     "UTENFOR",
     "lag_prompt",
     "ordlyd_om_hovedindeksen",
@@ -222,10 +232,10 @@ __all__ = [
     "setning_om_retningene",
 ]
 
-PROMPTVERSJON = "7"
+PROMPTVERSJON = "8"
 
 _INNLEDNING = """Du skriver en kort tekst på norsk om et regelbasert signal for én aksje på Oslo Børs.
-Teksten kan bare ha setningene som står under «Regler for teksten», ordrett. Du velger setningene etter opplysningene og setter inn tallene. Du skriver ingen andre setninger.
+Teksten kan bare ha setningene som står under «Regler for teksten», ordrett. Du velger setningene etter opplysningene. Du skriver ingen andre setninger.
 
 Signalet bygger på tre sjekker. Hver gir et positivt utslag, et negativt utslag eller ikke noe utslag:
 - trend: om kursen ligger over eller under snittet for de siste 50 børsdagene.
@@ -250,8 +260,9 @@ Regler for teksten:
 # tallene er bare de i formene, styrken nevnes ikke, og forbudene mot
 # «skyldes» og «indikerer» (beslutningen 16.10 kl. 22:33) og mot et annet
 # utslag enn opplysningene staar som rene forbud.
-_FORBUDENE = """- Tall som er 0, tar du ikke med: er siste_5_samme_vei eller siste_måned_skift 0, eller står feltet ikke i opplysningene, skriver du ikke den setningen.
-- De eneste tallene i teksten er de som står i setningene over, og tallene du setter inn for feltene i ‹ ›. Ikke nevn styrken, kurser, prosenter eller andre tall, og skriv ikke utslagene som tall.
+# Versjon 8 (story 4.4): linja om tall som er 0 er tatt ut, fordi appen bare
+# gir setningene for moenstrene naar tallet ikke er 0.
+_FORBUDENE = """- De eneste tallene i teksten er de som står i setningene over og under opplysningene. Ikke nevn styrken, kurser, prosenter eller andre tall, og skriv ikke utslagene som tall.
 - Ikke si at en sjekk ga utslag når den ikke ga det, eller at den ga et annet utslag enn det som står i opplysningene.
 - Ikke bruk «skyldes» eller «indikerer».
 - Mønstrene sier bare hva som har skjedd. Ikke si hva de betyr for kursen videre, ikke sammenlign tallene med hverandre, og ikke finn mønstre selv. Ikke bruk ordene «mønster», «tendens», «pleier», «gjentar seg» eller «oftere».
@@ -264,8 +275,9 @@ _FORBUDENE = """- Tall som er 0, tar du ikke med: er siste_5_samme_vei eller sis
 
 
 def regler() -> str:
-    """Reglene til modellen (versjon 7), bygget av formene i ki_formene.py:
-    teksten kan bare ha setningene i lista, og hver av dem staar ordrett."""
+    """Reglene til modellen (versjon 8), bygget av formene i ki_formene.py:
+    teksten kan bare ha setningene i lista, og hver av dem staar ordrett.
+    Setningene med tall for moenstrene staar ferdige under opplysningene."""
     sjekkene = "".join(
         f"  - {navn} 1: «{former[1]}» -1: «{former[-1]}» 0: «{former[0]}»\n" for navn, former in SJEKKENE.items()
     )
@@ -273,8 +285,6 @@ def regler() -> str:
         f"{retning.capitalize()}: «{MED_RETNING.format(retning=retning)}»"
         for retning in ("positiv", "negativ", "blandet")
     )
-    samme_vei = SAMME_VEI_AV_FEM.format(samme_vei="‹siste_5_samme_vei›", kunne_telles="‹siste_5_kunne_telles›")
-    skift = SKIFT.format(minst="", skift="‹siste_måned_skift›", ganger=GANGER)
     return (
         _INNLEDNING
         + "- Teksten kan bare ha setningene i denne lista, ordrett, i denne rekkefølgen, og hver setning høyst én gang. "
@@ -288,13 +298,11 @@ def regler() -> str:
         "- Om hovedindeksen kan teksten bare bruke setningen etter «Ordlyden om hovedindeksen:» under opplysningene, "
         "ordrett og som en egen setning, eller ikke si noe om hovedindeksen. Står det ingen ordlyd, skal teksten ikke "
         "si noe om hovedindeksen.\n"
-        "- Til slutt én kort setning for hvert mønster som står i opplysningene, med tallene derfra. For de siste 20 "
-        "børsdagene bruker du setningen etter «Setningen om de siste 20 børsdagene:» under opplysningene, ordrett, når "
-        "den står der. For de to andre bruker du disse formene og setter inn tallene for feltene i ‹ ›: "
-        f"«{samme_vei}» og «{skift}» Formen for de siste 5 børsdagene er den eneste andre setningen som nevner "
-        f"hovedindeksen. Med siste_måned_merke skriver du «minst» foran tallet. Er tallet 1, skriver du «1 {EN_GANG}». "
-        "Skriv aldri navnet på et felt eller tegnene ‹ › i teksten. Står ingen mønstre i opplysningene, skriver du "
-        "ingen setning om dem.\n" + _FORBUDENE
+        "- Til slutt mønstrene. Om dem kan teksten bare bruke setningene etter «Setningen om de siste 20 børsdagene:», "
+        "«Setningen om de siste 5 børsdagene:» og «Setningen om den siste måneden:» under opplysningene, ordrett, hver "
+        "som en egen setning og i den rekkefølgen, når de står der. Setningen om de siste 5 børsdagene er den eneste "
+        "andre setningen som nevner hovedindeksen. Skriv aldri navnet på et felt i teksten. Står ingen av de tre "
+        "setningene under opplysningene, skriver du ingen setning om mønstrene.\n" + _FORBUDENE
     )
 
 
@@ -314,10 +322,16 @@ ORDLYDEN = "\nOrdlyden om hovedindeksen: {ordlyd}\n"
 # ki_formene.py), og kontrollen leser den som foer.
 SETNINGEN_20 = "\nSetningen om de siste 20 børsdagene: {setning}\n"
 
+# Story 4.4 (versjon 8): de to andre moenstrene gis ferdige paa samme maate,
+# bare naar feltet finnes og tallet ikke er 0, med «minst» og «1 gang» fra
+# ki_formene.py. Kontrollen sammenligner med de samme funksjonene.
+SETNINGEN_5 = "\nSetningen om de siste 5 børsdagene: {setning}\n"
+SETNINGEN_MAANED = "\nSetningen om den siste måneden: {setning}\n"
+
 
 def lag_prompt(grunnlag: Mapping[str, object]) -> str:
     """Reglene, grunnlaget som JSON, og under det setningen om grensene,
-    ordlyden om hovedindeksen og setningen om de siste 20 boersdagene naar de
+    ordlyden om hovedindeksen og setningene om de tre moenstrene naar de
     finnes, i rekkefoelgen reglene gir dem. Ingenting annet kommer med."""
     prompt = REGLER
     prompt += "\nOpplysningene:\n" + json.dumps(dict(grunnlag), ensure_ascii=False, sort_keys=True) + "\n"
@@ -330,4 +344,10 @@ def lag_prompt(grunnlag: Mapping[str, object]) -> str:
     setning = setning_om_retningene(grunnlag)
     if setning:
         prompt += SETNINGEN_20.format(setning=setning)
+    for linje, setning in (
+        (SETNINGEN_5, setning_om_samme_vei(grunnlag)),
+        (SETNINGEN_MAANED, setning_om_skift(grunnlag)),
+    ):
+        if setning:
+            prompt += linje.format(setning=setning)
     return prompt
