@@ -2,8 +2,8 @@
 title: 'Story 4.4: ferdige setninger når feltet finnes, og en reservetekst når kontrollen stopper KI-teksten'
 type: 'feature'
 created: '2026-12-18'
-updated: '2026-12-18T22:53'
-status: 'in-progress'
+updated: '2026-12-18T23:51'
+status: 'review'
 route: 'dispatch'
 baseline_commit: 'df7842b3'
 context:
@@ -277,4 +277,59 @@ Ingen nettkall og ingen modell i testene (AD-8). Testbasene er midlertidige (reg
 
 ## Det som ble gjort
 
-(Fylles ut når koden og gjennomgangen er ferdige.)
+Commitene på grenen, i rekkefølge:
+- `011d8217`: testene først, `tests/test_ferdige_setninger_4_4.py` og
+  `tests/test_reservetekst_4_4.py`. Alle 32 feilet på `df7842b3`, unntatt de to i
+  `TestKontrollenErIkkeLoesere`, som skal bestå også der (AK3).
+- `ca34b8dd`: del A, promptversjon 8 og dag-4. Avtrykkene for 8 og dag-4 dekker også
+  de nye linjene og funksjonene som lager setningene, i testene og i `demo_ki.py`.
+- `54cddacb`: del B, med 0018, porten, adapterne, hentingen, visningen, malene og
+  stilen.
+- `b4a6a301`: hjelpen, endringsloggen, `epics.md` og sprintstatusen.
+- `976ac8ec`, `aeb2a480` og `37125acd`: rettingene etter gjennomgangen, og avtrykkene
+  bak bildene regnet ut på nytt, uten nye bilder.
+
+To valg kom til under byggingen:
+- Utskriften sier for eksempel «(2 fikk en reservetekst som besto)» (BL1 under), ikke
+  «(2 fikk reservetekst)», som spec-en foreslo.
+- `demo.gammel_demobase` sier at en demobase på en eldre migrasjon er gammel (ECH3).
+
+Testene som er kjørt lokalt, med én pytest om gangen:
+- filene nærmest endringen, 1 584 tester
+- filene med versjonsnummeret, dokumenttestene, README-testene og `test_ruff.py`,
+  789 tester, med én retting etterpå
+- `tests/test_notatkortet_8_37b.py`, 114 tester
+- `tests/test_docker.py`, 155 tester
+
+Alle besto. Hele pakken ble stoppet ved 15 %, fordi den gikk for sakte og testet koden
+fra før rettingene. CI kjører hele pakken.
+
+## Gjennomgangen 18.12
+
+Én agent på Opus tok de fire rollene etter hverandre, bare med lesing, på `b4a6a301`:
+blind leser (BL), grensetilfeller (ECH), testhull (TH) og akseptkriteriene (AKF). Den
+fant 14 funn: 2 høye og 12 lave, talt fra tabellen. AKF fant ingen egne funn. Den sa
+at AK1–AK8 er oppfylt, med forbeholdene i ECH1, ECH3, TH3, TH4 og TH7.
+
+Gruppen var ikke til stede. Funnene er avgjort i økta etter nattillegget. TH1 og TH2
+er høye, men de var tester som feilet, ikke funn som følger av et svar (regel 25).
+Begge er rettet. PR-en står åpen til gruppen har lest dem.
+
+| Id | Grad | Funnet | Utfall |
+|---|---|---|---|
+| BL1 | lav | utskriften sa «0 fikk reservetekst» når ingen reservetekst besto | rettet: `_om_reservene` i `src/ki_tekst.py` gir bare delene som ikke er 0, med test |
+| BL2 | lav | `MinneKILogg` reiste `UgyldigKIRad`, `SqliteKILogg` `sqlite3.IntegrityError` | rettet: SQLite-adapteren reiser `UgyldigKIRad`, og testen krever den for begge |
+| BL3 | lav | greina for reserveteksten på aksjesiden har ikke setningen om regelforklaringen | står: spec-en sier merket alene. Ført som videre arbeid, så gruppen kan avgjøre |
+| BL4 | lav | konstanten `DEMOAVTRYKK` sto midt mellom importene | rettet |
+| ECH1 | lav | en reservetekst som ikke ble lagret i samme kjøring, lages aldri senere | står: siden sier da «stoppet av kontrollen», som før. Ført som videre arbeid |
+| ECH2 | lav | `_skriv_reserve` svelget `AssertionError` fra nettsperren | rettet |
+| ECH3 | lav | en demobase fra før 0018 viste ingen KI-del, og siden ba ikke om ny base | rettet: `gammel_demobase` ser på versjonen, med test |
+| TH1 | høy | versjon 17 sto fast i testene | rettet: 18, med en Rettet-linje ved hver, og `test_eksdato_2_14.py` tar bort 0018 i basen på 15 |
+| TH2 | høy | porttesten godtok bare `skriv`, `les` og `les_alle` | rettet: også `skriv_reserve` og `les_reserve`, fortsatt uten slett og endre |
+| TH3 | lav | en reservetekst som ikke besto, var ikke testet gjennom hentingen | rettet: `test_reserve_som_ikke_besto_lagres_med_grunnen` |
+| TH4 | lav | dagen med en reservetekst som ikke besto, vakta og grunnlaget som ikke stemmer, var ikke testet | rettet: tre tilfeller for dagen, `STEMMER_IKKE` for aksjen, og tilstanden i vakttesten |
+| TH5 | lav | NFR-04 og første henting var ikke testet for reserveteksten | NFR-04 rettet med `test_en_feil_i_reserveteksten_stopper_ikke_hentingen`. Første henting står som videre arbeid |
+| TH6 | lav | dagen ved «modellen feilet», `tekst IS NOT NULL` og den unike indeksen for dagen var ikke testet | rettet |
+| TH7 | lav | ingen test fra hentingen til siden, og ingen for en tom `reservetekst` i demoen | demoen rettet med `test_demobasen_har_ingen_reservetekst`. Hele veien står som videre arbeid, fordi hver del er testet for seg |
+
+Talt: 10 rettet, 2 delvis rettet (TH5, TH7) og 2 som står (BL3, ECH1).
