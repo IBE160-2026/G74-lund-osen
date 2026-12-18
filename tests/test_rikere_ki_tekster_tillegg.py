@@ -234,8 +234,19 @@ class TestKontrollen:
     def test_prompten_og_regelen(self):
         """Ville feilet hvis prompten manglet formene, eller regelen i loggen
         (FR-604) manglet de nye feltene."""
-        assert "«Det var flere enn vanlig: snittet de siste 20 børsdagene er ‹skilte_seg_ut_vanlig›.»" in REGLER_DAGEN
-        assert "«De siste fem børsdagene steg hovedindeksen.»" in REGLER_DAGEN
+        # Rettet 2026-12-18 (story 4.4, dag-4): de to setningene gis ferdige under
+        # opplysningene, og reglene viser til dem.
+        from ki_dagen import lag_dagsprompt
+
+        assert "Setningen etter «Setningen om antallet mot vanlig:»." in REGLER_DAGEN
+        assert "Setningen etter «Setningen om hovedindeksen de siste fem børsdagene:»." in REGLER_DAGEN
+        prompt = lag_dagsprompt(self.GRUNNLAG)
+        assert (
+            "Setningen om antallet mot vanlig: Det var flere enn vanlig: snittet de siste 20 børsdagene er 2." in prompt
+        )
+        assert (
+            "Setningen om hovedindeksen de siste fem børsdagene: De siste fem børsdagene falt hovedindeksen." in prompt
+        )
         regelen = dagsregel(self.GRUNNLAG)
         assert "Mot vanlig: flere, snittet 2." in regelen and "Hovedindeksen siste fem børsdager: falt." in regelen
 
@@ -311,12 +322,14 @@ class TestSvaret1930:
         regler = lag_dagsprompt(self.UTEN_MEST)
         merker = [
             "«Hovedindeksen steg ‹ukedag›.»",
-            "«De siste fem børsdagene steg hovedindeksen.»",
+            # Rettet 2026-12-18 (story 4.4, dag-4): de ferdige setningene står
+            # under opplysningene, og reglene viser til dem i samme rekkefølge.
+            "«Setningen om hovedindeksen de siste fem børsdagene:»",
             "«‹bedre_enn_indeksen› av ‹med_kurs›",
             "«‹skilte_seg_ut› skilte seg ut:",
-            "«Det var flere enn vanlig:",
+            "«Setningen om antallet mot vanlig:»",
             "«Blant dem var ‹navn›",
-            "«I snitt steg ‹bransje_mest_opp› mest av bransjene med minst to aksjer.»",
+            "«Setningen om bransjen som steg mest:»",
             "«I ‹bransje› steg ‹steg›",
         ]
         plasser = [regler.index(m) for m in merker]

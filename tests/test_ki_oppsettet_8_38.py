@@ -232,15 +232,18 @@ class TestAksjen:
 # --- AK37: prompten, formene og kontrollen er uendret ---------------------------
 
 # sha256 av filene på 796daf9e, med linjeskift som \n.
+# Rettet 2026-12-18 (story 4.4): ki_prompt.py, ki_dagen.py og REGLER_DAGEN er endret
+# for versjon 8 og dag-4, og regnet ut på nytt. ki_formene.py, ki_kontroll.py og
+# kontroller_dagen er uendret, så kontrollen er den samme (AK3 i 4.4).
 UENDRET = {
-    "ki_prompt.py": "c9c26d9a8302c1565961cb3e0d160b7a0a3fa4a7f7d50e1d0d1109f677840ab8",
+    "ki_prompt.py": "a82818e76124507b8d912978d6ae72a4d75f6f00678df5f04267620c27743ec5",
     "ki_formene.py": "c1ada50d23c158b67ed0374855a37efe9bb09f3ae217ece1af3bc2c80e4e3a66",
     "ki_kontroll.py": "a7dab03de6d3a1db6d9ada9c78d9b507e2b698c6e6bfe0b48179ef262e6c330e",
     # Svaret på S15 (TH5, 10.12 kl. 00:05): hele fila, med formene på modulnivå,
     # BRANSJEFORMEN og setning_om_navnene, som kontrollen og prompten bruker.
-    "ki_dagen.py": "c99d15b27fd6f63446066e77ef5bbdb34dd2b265f6b8f8e4a3abb95f68d10bec",
+    "ki_dagen.py": "b76d4dc9037960efaa3890f9b31b6cbea39d660e423eb50c6184095179ba8ecd",
 }
-REGLER_DAGEN = "0445819e2a4428c68fe14d593fc13fdb4e4b202712760c4b0d1de290dba7414a"
+REGLER_DAGEN = "71ace9188d4f375798b1819c018b13634032def6c157df7614764cb6d4fe6ca6"
 KONTROLLER_DAGEN = "3b54f076118abbd4b3833f7eb39441d3b2c98830c4e7e2a4898c2372ce0340b3"
 
 
@@ -479,8 +482,11 @@ class TestSvaret10_12:
         tekst = DAGEN.replace("og 5 andre.", "og 1 andre.").replace("Brattfjell Energi", "Wilh. Wilhelmsen")
         assert "og 1 andre." in tekst and dagens_oppsett(tekst) is None
         bygg = app_modul.bygg_dagsvisning
+        # Rettet 2026-12-18 (story 4.4): bygg_dagsvisning tar også reserveteksten.
         monkeypatch.setattr(
-            app_modul, "bygg_dagsvisning", lambda rad, g: dataclasses.replace(bygg(rad, g), tekst=tekst)
+            app_modul,
+            "bygg_dagsvisning",
+            lambda rad, g, reserve=None: dataclasses.replace(bygg(rad, g, reserve), tekst=tekst),
         )
         boksen = _boksen(_side(request.getfixturevalue("klient"), "/"))
         assert '<p class="ki-tekst">' in boksen and '<div class="ki-oppsett">' not in boksen

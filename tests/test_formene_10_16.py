@@ -874,12 +874,15 @@ class TestFormenePaaEttSted:
         for former in SJEKKENE.values():
             for form in former.values():
                 assert f"«{form}»" in ki_prompt.REGLER, form
-        samme_vei = ki_formene.SAMME_VEI_AV_FEM.format(
-            samme_vei="‹siste_5_samme_vei›", kunne_telles="‹siste_5_kunne_telles›"
-        )
-        assert f"«{samme_vei}»" in ki_prompt.REGLER
-        skift = ki_formene.SKIFT.format(minst="", skift="‹siste_måned_skift›", ganger=ki_formene.GANGER)
-        assert f"«{skift}»" in ki_prompt.REGLER
+        # Rettet 2026-12-18 (story 4.4, versjon 8): de to formene med felter gis
+        # ferdige under opplysningene, av funksjonene i ki_formene.py, og står
+        # ikke lenger med ‹ › i reglene.
+        assert "‹siste_5_samme_vei›" not in ki_prompt.REGLER and "‹siste_måned_skift›" not in ki_prompt.REGLER
+        prompt = ki_prompt.lag_prompt(GRUNNLAG)
+        assert f"Setningen om de siste 5 børsdagene: {ki_formene.setning_om_samme_vei(GRUNNLAG)}" in prompt
+        assert f"Setningen om den siste måneden: {ki_formene.setning_om_skift(GRUNNLAG)}" in prompt
+        assert ki_prompt.setning_om_samme_vei is ki_formene.setning_om_samme_vei
+        assert ki_prompt.setning_om_skift is ki_formene.setning_om_skift
         # Promptversjon 7 (svaret 01.12): prompten gir setningen om retningen ordrett.
         assert f"«{ki_formene.UTEN_RETNING}»" in ki_prompt.REGLER
         for retning in ki_formene.RETNINGENE:
@@ -942,4 +945,6 @@ class TestFormenePaaEttSted:
         ble gått gjennom på nytt. Den var 6 da storyen ble bygget, og er 7
         etter gruppens svar 01.12 på spørsmål 7 og 8
         (test_promptversjon_7_10_16.py)."""
-        assert ki_prompt.PROMPTVERSJON == "7"
+        # Rettet 2026-12-18 (story 4.4): versjon 8, og formene er gått gjennom i
+        # test_ferdige_setninger_4_4.py.
+        assert ki_prompt.PROMPTVERSJON == "8"

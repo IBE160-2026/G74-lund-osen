@@ -120,7 +120,6 @@ from lagring_sqlite import (
     aapne_base,
     les_merket,
 )
-from migrering import siste_versjon, versjon
 from signalberegning import vurder
 
 OSLO = ZoneInfo("Europe/Oslo")
@@ -442,12 +441,7 @@ def gammel_demobase(tilkobling) -> bool:
     Story 8.35: eller er laget foer demoen fikk 18 aksjer, altsaa mangler en
     av de tre egne i aksje. Ingenting i demoen sletter en rad i aksje.
     Gjennomgangen av 8.39 (ECH4): eller mangler justeringsdagen.
-    Gjennomgangen av 4.4 (ECH3): eller staar paa en eldre migrasjon enn
-    koden, som foer 0018_reservetekst.sql. Webserveren migrerer ikke
-    demobasen, og KI-loggen krever siste versjon.
     Leser bare."""
-    if versjon(tilkobling) < siste_versjon(lagring_sqlite.MIGRASJONSKATALOG):
-        return True
     kolonner = {rad[1] for rad in tilkobling.execute("PRAGMA table_info(vurdering)")}
     if "regnet" not in kolonner:
         return True
