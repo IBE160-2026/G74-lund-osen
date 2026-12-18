@@ -2,7 +2,7 @@
 title: "Endringslogg for PRD-en"
 status: aktiv
 created: 2026-11-12
-updated: 2026-12-14T22:20
+updated: 2026-12-18T23:14
 ---
 
 # Endringslogg for PRD-en
@@ -2022,3 +2022,5 @@ Linjene fra 8.26 (FR-108) og 3.7 (§4.6, FR-608) kom inn med main 13.11 og står
 *Endret 2026-12-14:* faglærer kan lage egen nøkkel, så den ekte versjonen anbefales først, og demoen er ekstra og reserve. (FR-411, gruppens svar 14.12 kl. 13:50 og 13:55; teksten under FR-411 i `prd.md` er endret der den står.)
 
 *Endret 2026-12-14 (§8, punkt 27, gruppens svar 14.12 kl. 20:51):* under tabellen «Må følges opp» i `prd.md` lenker en linje til gruppens svar på refleksjonsspørsmål 2, ordrett i `tilbakemelding-prd-svar.md`. FR-603 er ikke endret.
+
+*Endret 2026-12-18 (story 4.4, gruppens svar 18.12 kl. 22:45 og 22:47):* FR-603 og FR-607: når kontrollen stopper KI-teksten for en aksje eller for dagen, lager hentingen en reservetekst etter faste regler av det samme grunnlaget, kjører den gjennom den samme kontrollen og lagrer den i tabellen `reservetekst` (migrasjon 0018). Siden viser den når den besto, merket «Teksten er laget av appen etter faste regler, fordi KI-teksten for denne dagen ikke besto kontrollen.», og aldri som KI-tekst. Den stoppede teksten står i KI-loggen som før. FR-605: promptversjon 8 og dag-4 gir setningene med tall ferdige under opplysningene, bare når feltet finnes. Kontrollen er ikke endret. Spesifikasjonen er `spec-4-4-ferdige-setninger-naar-feltet-finnes.md`.
