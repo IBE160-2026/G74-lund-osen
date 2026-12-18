@@ -181,7 +181,8 @@ class TestMigrasjonen:
         eller lageret ikke kunne skrive og lese etterpå."""
         # Rettet 2026-11-24 (story 2.14): versjon 16 med 0016_eksdato.sql.
         # Rettet 2026-12-08 (story 8.37b): versjon 17 med 0017_notatlinje.sql.
-        assert siste_versjon(MIGRASJONSKATALOG) == 17
+        # Rettet 2026-12-18 (story 4.4): versjon 18 med 0018_reservetekst.sql.
+        assert siste_versjon(MIGRASJONSKATALOG) == 18
         katalog = tmp_path / "migrasjoner"
         katalog.mkdir()
         for fil in sorted(MIGRASJONSKATALOG.glob("*.sql")):
@@ -210,7 +211,8 @@ class TestMigrasjonen:
         try:
             # Rettet 2026-11-24 (story 2.14): versjon 16 med 0016_eksdato.sql.
             # Rettet 2026-12-08 (story 8.37b): versjon 17 med 0017_notatlinje.sql.
-            assert migrer(t, MIGRASJONSKATALOG) == 17
+            # Rettet 2026-12-18 (story 4.4): versjon 18 med 0018_reservetekst.sql.
+            assert migrer(t, MIGRASJONSKATALOG) == 18
             assert t.execute("SELECT * FROM kurs ORDER BY symbol, dato").fetchall() == [
                 (*r, None, None) for r in kurs_foer
             ]
@@ -404,7 +406,8 @@ class TestHentingen:
         try:
             # Rettet 2026-11-24 (story 2.14): versjon 16 med 0016_eksdato.sql.
             # Rettet 2026-12-08 (story 8.37b): versjon 17 med 0017_notatlinje.sql.
-            assert t.execute("SELECT max(versjon) FROM skjema_versjon").fetchone()[0] == 17
+            # Rettet 2026-12-18 (story 4.4): versjon 18 med 0018_reservetekst.sql.
+            assert t.execute("SELECT max(versjon) FROM skjema_versjon").fetchone()[0] == 18
             n, med_hoey, med_lav = t.execute("SELECT count(*), count(hoey), count(lav) FROM kurs").fetchone()
         finally:
             t.close()

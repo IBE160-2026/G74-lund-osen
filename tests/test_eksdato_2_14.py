@@ -270,6 +270,8 @@ class TestMigreringen:
             with t:
                 t.execute("DROP TABLE eksdato")
                 t.execute("DROP TABLE notatlinje")
+                # Rettet 2026-12-18 (story 4.4): også tabellen fra 0018, med indeksen og triggerne.
+                t.execute("DROP TABLE reservetekst")
                 for slag, navn in FRA_0017:
                     t.execute(f"DROP {slag} {navn}")
                 t.execute(
@@ -299,9 +301,10 @@ class TestMigreringen:
                 for rad in t.execute(
                     "SELECT type, name, sql, tbl_name FROM sqlite_master WHERE tbl_name <> 'eksdato' ORDER BY type, name"
                 )
-                if rad[1] not in av_0017 and rad[3] != "notatlinje"
+                # Rettet 2026-12-18 (story 4.4): uten det 0018 lager.
+                if rad[1] not in av_0017 and rad[3] not in ("notatlinje", "reservetekst")
             ]
-            tabeller = [navn for navn in tabeller if navn != "notatlinje"]
+            tabeller = [navn for navn in tabeller if navn not in ("notatlinje", "reservetekst")]
             return {"skjema": skjema} | {navn: t.execute(f"SELECT * FROM {navn}").fetchall() for navn in tabeller}
         finally:
             t.close()
@@ -335,7 +338,8 @@ class TestMigreringen:
         t = sqlite3.connect(paa_15)
         try:
             # Rettet 2026-12-08 (story 8.37b): versjon 17 med 0017_notatlinje.sql.
-            assert t.execute("SELECT max(versjon) FROM skjema_versjon").fetchone()[0] == 17
+            # Rettet 2026-12-18 (story 4.4): versjon 18 med 0018_reservetekst.sql.
+            assert t.execute("SELECT max(versjon) FROM skjema_versjon").fetchone()[0] == 18
         finally:
             t.close()
         assert _rader(paa_15) == [("NYA", EKS, SJEKKET, KILDE)]

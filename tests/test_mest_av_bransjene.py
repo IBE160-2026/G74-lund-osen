@@ -32,8 +32,14 @@ class TestFormene:
         """Ville feilet hvis formen sa et annet tall enn grensen appen regner
         snittet med, eller prompten ikke hadde formen for begge sidene."""
         assert MINST_I_BRANSJEN == 2 and AV_BRANSJENE == "av bransjene med minst to aksjer"
-        assert f"mest {AV_BRANSJENE}.»" in REGLER_DAGEN
-        assert REGLER_DAGEN.count(f"mest {AV_BRANSJENE}.»") == 2
+        # Rettet 2026-12-18 (story 4.4, dag-4): setningene med «mest» gis ferdige
+        # under opplysningene, med grensen fra AV_BRANSJENE.
+        from ki_dagen import setning_om_mest_ned, setning_om_mest_opp
+
+        assert setning_om_mest_opp({"bransje_mest_opp": "Energi"}) == f"I snitt steg energi mest {AV_BRANSJENE}."
+        assert setning_om_mest_ned({"bransje_mest_ned": "Energi"}) == f"I snitt falt energi mest {AV_BRANSJENE}."
+        assert "Setningen om bransjen som steg mest:" in REGLER_DAGEN
+        assert "Setningen om bransjen som falt mest:" in REGLER_DAGEN
         # Gjennomgangen (VG3): forklaringen av feltene sier det samme.
         assert f"bransje_mest_ned: {AV_BRANSJENE}, bransjen" in REGLER_DAGEN
         assert "{av_bransjene}" not in REGLER_DAGEN

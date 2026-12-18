@@ -299,8 +299,9 @@ class TestPrompten:
         versjonen ikke var 7, eller avtrykket for 7 var det samme som for 6
         (FR-605). At prompten foelger versjonen, sjekker
         test_versjonen_foelger_teksten."""
-        assert PROMPTVERSJON == "7"
-        assert AVTRYKK["7"] != AVTRYKK["6"]
+        # Rettet 2026-12-18 (story 4.4): versjon 8, med eget avtrykk.
+        assert PROMPTVERSJON == "8"
+        assert AVTRYKK["8"] != AVTRYKK["7"] != AVTRYKK["6"]
 
     def test_modellen_skriver_ikke_om_dagen(self):
         """Story 10.2i, gruppens svar 5.11 kl. 19:13 og 23:36 (BH6, BH7):

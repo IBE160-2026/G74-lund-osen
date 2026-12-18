@@ -235,7 +235,7 @@ class TestPromptenForDagen:
         assert "«Blant dem var ‹navn› (‹styrke› av 3, ‹retning›)" in REGLER_DAGEN
         assert "Setningen om bransjen som steg mest:" in REGLER_DAGEN
         assert "‹bransje_mest_opp›" not in REGLER_DAGEN
-        assert f"«I snitt falt ‹bransje_mest_ned› mest {AV_BRANSJENE}.»" in REGLER_DAGEN
+        assert "‹bransje_mest_ned›" not in REGLER_DAGEN and "Setningen om bransjen som falt mest:" in REGLER_DAGEN
         assert "«bør», «verdt å følge» eller «følg med»" in REGLER_DAGEN
 
     def test_navnene_kommer_med_i_prompten(self):
