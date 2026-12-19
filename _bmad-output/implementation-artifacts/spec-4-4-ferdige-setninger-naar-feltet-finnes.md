@@ -2,7 +2,7 @@
 title: 'Story 4.4: ferdige setninger når feltet finnes, og en reservetekst når kontrollen stopper KI-teksten'
 type: 'feature'
 created: '2026-12-18'
-updated: '2026-12-19T00:13'
+updated: '2026-12-19T18:33'
 status: 'review'
 route: 'dispatch'
 baseline_commit: 'df7842b3'
@@ -335,3 +335,48 @@ Begge er rettet. PR-en står åpen til gruppen har lest dem.
 Talt: 9 rettet, 2 delvis rettet (TH5, TH7), 1 uten endring (ECH3) og 2 som står (BL3, ECH1).
 
 CI på PR #252 fant 20 tester i filer som ikke var kjørt lokalt: de låste ordlyden i versjon 7 og dag-3, avtrykket av `ki_prompt.py` og `ki_dagen.py`, kallet til `bygg_dagsvisning`, antallet storyer i `docs/skjermene.md`, og 503 for en gammel demobase (ECH3 over). Rettet i `a2e650ef`, `b4841a96`, `44db6eaa` og `5eaa5925`.
+
+## Funn fra gruppens prøve 19.12
+
+Gruppens svar 19.12 kl. 16:45 og 16:50 (2) i `docs/ai-prompts/2026-12-19.md`. Gruppen
+prøvde grenen med en kopi av basen og modellen lokalt. Aksjetekstene besto alle med
+versjon 8, og reserveteksten for dagen ble vist med merket. Dagteksten med dag-4 ble
+stoppet: modellen kopierte merkelappene («Setningen om hovedindeksen de siste fem
+børsdagene:» og de andre) inn i teksten, og skrev om antallet mot vanlig uten feltet.
+
+**Funnet, slått opp:** `REGLER_DAGEN` i `src/ki_dagen.py` nevnte alle fire merkelappene
+(linje 105, 108 og 110 på `2a0b957a`), og `reglene()` byttet bare ut formen for én
+bransje. Aksjeprompten gjorde det samme: `regler()` i `src/ki_prompt.py` var fast og
+nevnte alle fem merkelappene. Det bryter AK2: prompten skal ikke vise en form for et
+felt som mangler.
+
+**Rettingen:**
+
+- Dagen: `reglene(grunnlag)` tar ut linjene med en merkelapp eller et felt for en setning
+  som ikke står under opplysningene, også navnene og `skilte_seg_ut_andre`. Linja om
+  bransjene med «mest» er delt i to, så hver kan tas ut alene. Formen for navnene med ‹ ›
+  er tatt ut av reglene, fordi den viste `‹skilte_seg_ut_andre›` også uten feltet.
+  Setningen står ferdig under opplysningene, som før.
+- Aksjen: `regler(grunnlag)` nevner bare merkelappene for grensene, ordlyden og mønstrene
+  som står under opplysningene, og beskriver bare mønstrene som finnes. Uten ordlyd sier
+  reglene «Teksten skal ikke si noe om hovedindeksen.». `REGLER` er reglene med alle
+  setningene.
+- Begge: når minst én merkelapp står, sier reglene «Under opplysningene står hver ferdig
+  setning etter en merkelapp som slutter med kolon. Ta bare med setningen etter kolon,
+  aldri merkelappen.»
+- Kontrollen er ikke løsere. Begge kontrollene stoppet alt en tekst med en merkelapp.
+  `kontroller_dagen` gir nå en egen grunn, «merkelappen «…» står i teksten», og tar
+  merkelappen ut før resten leses. Kontrollen for aksjene (`ki_kontroll.py`,
+  `ki_formene.py`) er uendret.
+- Versjonene er fortsatt 8 og dag-4: main og kveldsjobben har 7 og dag-3
+  (`git grep` på `origin/main`), så ingen tekst i ose.db kan ha de nye. Avtrykkene for
+  prompten, filene og bildene er regnet ut på nytt. Bildene er ikke tatt på nytt, fordi
+  demoen viser tekstene som er laget med versjon 7 og dag-3.
+
+**Testene**, først i `16201049`: 28 nye i `tests/test_ferdige_setninger_4_4.py`. 23
+feilet før rettingen. De fem som besto, sier at kontrollen for aksjene alt stopper en
+merkelapp. Grunnlagene lages i testen, med egenskapstester for 2 000 grunnlag hver, og
+ingen base. Testene som kjente igjen dagsprompten på starten av `REGLER_DAGEN`, og de
+som låste ordlyden, er rettet med en Rettet-linje.
+
+Ført 19.12 kl. 18:33 (`date`). Gruppen tar en ny prøve etterpå.
