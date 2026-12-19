@@ -317,6 +317,10 @@ AVTRYKK = {
     "dag-2": "cf1e7f7577f9f3afa07d1b7ca0db65845d9daecf9ef6cbf4ab472a6a33340c7a",
     # Story 10.11: formene med «mest» sier «av bransjene med minst to aksjer».
     "dag-3": "fd1f011d0d433374d1f28c16cbcbf0f225f07ea331d3165af6381ecad166bc7f",
+    # Story 4.4: setningene om uka, antallet mot vanlig og bransjene ferdige
+    # under opplysningene. Teksten til dag-3 staar i src/ki_dagen.py paa
+    # df7842b3. Demoteksten for dagen er laget med dag-3.
+    "dag-4": "0f1d68a7098c539ac34e505d693c618135dcd50285165392c81cc94a16d7fea7",
 }
 
 
@@ -326,6 +330,19 @@ def promptens_avtrykk() -> str:
     tekst += ki_dagen.SETNINGEN_NAVN + inspect.getsource(ki_dagen.setning_om_navnene)
     # Svaret 11.11 kl. 19:30: formen for én bransje og reglene() som velger den.
     tekst += ki_dagen.BRANSJEFORMEN + inspect.getsource(ki_dagen.reglene)
+    # Story 4.4 (dag-4): de fire setningene appen gir ferdige, og funksjonene.
+    tekst += (
+        ki_dagen.SETNINGEN_UKA
+        + ki_dagen.SETNINGEN_VANLIG
+        + ki_dagen.SETNINGEN_MEST_OPP
+        + ki_dagen.SETNINGEN_MEST_NED
+        + repr(ki_dagen._MOT_ORD)
+        + ki_dagen.AV_BRANSJENE
+        + inspect.getsource(ki_dagen.setning_om_uka)
+        + inspect.getsource(ki_dagen.setning_om_vanlig)
+        + inspect.getsource(ki_dagen.setning_om_mest_opp)
+        + inspect.getsource(ki_dagen.setning_om_mest_ned)
+    )
     return hashlib.sha256(tekst.replace("\r\n", "\n").encode("utf-8")).hexdigest()
 
 
@@ -825,8 +842,11 @@ class TestDemoen:
         import demo
         from demo_ki import dagens_promptavtrykk, les_dagsraden
 
-        rad = les_dagsraden(prompt=dagens_promptavtrykk())
-        assert rad.emne.dato == demo.SLUTTDATO and rad.promptversjon == DAGSPROMPTVERSJON
+        # Rettet 2026-12-18 (story 4.4): demoteksten er laget med dag-3 og staar,
+        # saa den leses med avtrykket for dag-3, ikke prompten slik den er naa.
+        rad = les_dagsraden(prompt=AVTRYKK["dag-3"])
+        assert dagens_promptavtrykk() == AVTRYKK[DAGSPROMPTVERSJON]
+        assert rad.emne.dato == demo.SLUTTDATO and rad.promptversjon == "dag-3"
         assert rad.besto and kontroller_dagen(rad.tekst, rad.grunnlag).besto
 
     def test_forsiden_i_demoen_viser_teksten(self, monkeypatch):

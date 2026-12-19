@@ -110,6 +110,7 @@ from ki_visning import (
     INGEN_RAD,
     KAPSEL,
     MERKE_FOR_HAAND,
+    MERKE_RESERVE,
     MODELL_KLAR_FIL,
     MODELLEN_ER_KLAR,
     MODELLEN_ER_KLAR_SENERE,
@@ -370,6 +371,8 @@ app.jinja_env.globals["retningene"] = tuple(RETNINGSVISNING.values())
 app.jinja_env.globals["har_demoside"] = lambda symbol: demoside(symbol) is not None
 # Story 8.35: merket på en eksempeltekst skrevet for hånd i demoen.
 app.jinja_env.globals["merke_for_haand"] = MERKE_FOR_HAAND
+# Story 4.4: merket rett under reserveteksten, laget av appen etter faste regler.
+app.jinja_env.globals["merke_reserve"] = MERKE_RESERVE
 # Story 8.26 (tillegg 3): ønsket om å følge. Eget navn, fordi oversikten har
 # en parameter som heter valg.
 ONSKE_FOLG = valg.FOLG
@@ -2759,6 +2762,9 @@ def _ki_visning(post, detalj, siste: date) -> KIVisning:
         logg = SqliteKILogg(g.tilkobling, naa)
         # Story 8.16b: dagen detaljen viser, ogsaa en valgt dag.
         rad = logg.les(Emne.aksje(post.aksje.symbol, detalj.dato))
+        # Story 4.4: reserveteksten hentingen lagret, bare naar kontrollen
+        # stoppet KI-teksten. Webserveren leser den bare (AD-10).
+        reserve = logg.les_reserve(rad.emne) if rad is not None and not rad.besto and rad.tekst else None
         # Svar kl. 23:57: har andre aksjer rader for dagen? Bare lesing (AD-10),
         # og bare naar denne aksjen ikke har en rad.
         andre_har_rader = rad is None and andre_aksjer_har_ki_rad(g.tilkobling, detalj.dato, post.aksje.symbol)
@@ -2768,10 +2774,12 @@ def _ki_visning(post, detalj, siste: date) -> KIVisning:
         app.logger.warning("KI-loggen kunne ikke leses: %s: %s", type(feil).__name__, feil)
         return KIVisning(UKJENT)
     # Proevd mot vurderingen som vises, ikke den for siste boersdag (8.16b).
-    visning = bygg_ki_visning(rad, detalj.vurdering, andre_har_rader=andre_har_rader)
+    visning = bygg_ki_visning(rad, detalj.vurdering, andre_har_rader=andre_har_rader, reserve=reserve)
     # Story 8.38 (spørsmål 12): omvisningen sier hvor modellen kjører, ut fra
     # tjenesten bak teksten siden viser.
-    g.omvisning_ki_tjeneste = rad.tjeneste if rad is not None and visning.vist and not visning.for_haand else ""
+    g.omvisning_ki_tjeneste = (
+        rad.tjeneste if rad is not None and visning.vist and not (visning.for_haand or visning.reserve) else ""
+    )
     # Story 8.2b, b (U6): i demoen er grunnen at demoen bare har KI-tekst for
     # siste boersdag. Den ekte versjonen har teksten som foer. Gjennomgangen
     # av 8.2b (BH3, ECH3): bare for en dag foer siste dag i serien, saa en
@@ -2832,7 +2840,10 @@ def _boersdagen(
     if dag is None:
         return {**bryter, "uten": DAGEN_UTEN}
     try:
-        rad = SqliteKILogg(g.tilkobling, naa).les(Emne.dagen(dag))
+        logg = SqliteKILogg(g.tilkobling, naa)
+        rad = logg.les(Emne.dagen(dag))
+        # Story 4.4: reserveteksten, bare naar kontrollen stoppet teksten (AD-10).
+        reserve = logg.les_reserve(rad.emne) if rad is not None and not rad.besto and rad.tekst else None
         if rad is None:
             # Story 3.7 (tillegg 1, spoersmaal 8): uten rad i den ekte
             # versjonen sier linja naar teksten lages, med lenken, men bare
@@ -2864,7 +2875,7 @@ def _boersdagen(
     except (RuntimeError, sqlite3.Error, UgyldigKIRad, ValueError) as feil:
         app.logger.warning("Teksten om dagen kunne ikke leses: %s: %s", type(feil).__name__, feil)
         return {**bryter, "uten": DAGEN_UTEN}
-    visning = bygg_dagsvisning(rad, grunnlag)
+    visning = bygg_dagsvisning(rad, grunnlag, reserve)
     if not visning.vist:
         # Story 8.49 (gruppens svar 14.12 kl. 01:50 og 02:05): grunnen, når raden sier den.
         return {**bryter, "uten": visning.uten or DAGEN_UTEN}
@@ -2891,6 +2902,8 @@ def _boersdagen(
         "modell": visning.modell,
         # Story 8.35: en eksempeltekst skrevet for hånd sier det, ikke «Laget av KI».
         "for_haand": visning.for_haand,
+        # Story 4.4: reserveteksten har sitt eget merke, ikke «Laget av KI».
+        "reserve": visning.reserve,
         "min_liste": min_liste,
     }
 

@@ -481,7 +481,8 @@
         <h2><span id="boersdagen-tittel">Børsdagen kort fortalt</span> {{ hjelpeknapp("hjelp-boersdagen", "Hjelp: børsdagen kort fortalt") }}</h2>
         {#- Story 8.35 (gruppens svar 07.12 kl. 08:45): teksten om dagen i
             demoen er skrevet for hånd, og merket sier det. #}
-        {% if boersdagen.tekst %}<span class="merke-ki{% if boersdagen.for_haand %} for-haand{% endif %}">{% if boersdagen.for_haand %}{{ merke_for_haand }}{% else %}Laget av KI{% endif %}</span>{% endif %}
+        {#- Story 4.4: reserveteksten har merket under teksten, ikke her. #}
+        {% if boersdagen.tekst and not boersdagen.reserve %}<span class="merke-ki{% if boersdagen.for_haand %} for-haand{% endif %}">{% if boersdagen.for_haand %}{{ merke_for_haand }}{% else %}Laget av KI{% endif %}</span>{% endif %}
         <form class="dagsbryter" method="post" action="/ki">
           <input type="hidden" name="til" value="{{ boersdagen.til }}">
           <input type="hidden" name="tilbake" value="{{ boersdagen.tilbake }}">
@@ -493,7 +494,8 @@
             Gruppens svar 10.12 kl. 11:40 på spørsmål 45 (ECH6): «og 1 annen»
             også i teksten som faller tilbake. #}
         {% set oppsett = boersdagen.tekst|dagens_oppsett %}{% if oppsett %}{{ ki_oppsett(oppsett) }}{% else %}<p class="ki-tekst">{{ boersdagen.tekst|en_annen|prikkede_tall }}</p>{% endif %}
-        {% if not boersdagen.for_haand %}<p class="modell">Modell: {{ boersdagen.modell }}</p>{% endif %}
+        {#- Story 4.4 (gruppens svar 18.12 kl. 22:47, b): merket rett under reserveteksten, uten linja med modellen. #}
+        {% if boersdagen.reserve %}<p class="merke-ki reserve">{{ merke_reserve }}</p>{% elif not boersdagen.for_haand %}<p class="modell">Modell: {{ boersdagen.modell }}</p>{% endif %}
         {#- Story 10.10, spørsmål 10: linja om Min liste skrives av appen, ikke av KI. #}
         {#- Story 8.38 (AK35): samme liste med merker. #}
         {% if boersdagen.min_liste %}{% set ml = boersdagen.min_liste|min_liste_oppsett %}{% if ml %}{{ min_liste(ml) }}{% else %}<p class="min-liste-linje">{{ boersdagen.min_liste }} <span class="merke-app">Skrevet av appen.</span></p>{% endif %}{% endif %}

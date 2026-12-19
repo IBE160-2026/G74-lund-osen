@@ -31,7 +31,12 @@ from ki_visning import ki_tekst
 from kilogg import AKSJE, LOKAL, MASKINVARE
 from lagring_sqlite import SqliteIndekslager, SqliteKILogg, SqliteKurslager, SqliteVurderingslager, demo_sti
 from moenstrene import lag_moenstrene
+from test_ki_modell import AVTRYKK
 from vurderingsdata import Vurdering
+
+# Story 4.4: demotekstene er laget med versjon 7 (spec-4-4-ferdige-setninger-naar-feltet-finnes.md).
+# Gjennomgangen (BL4): under importene.
+DEMOAVTRYKK = AVTRYKK["7"]
 
 SRC = Path(demo_ki.__file__).resolve().parent
 
@@ -46,7 +51,9 @@ def fast_klokke(monkeypatch):
 def radene():
     # Story 10.2g: med promptens avtrykk, saa en endret prompt gjoer testene
     # roede til tekstene lages paa nytt.
-    return demo_ki.les_radene(prompt=demo_ki.promptavtrykk())
+    # Rettet 2026-12-18 (story 4.4): demotekstene er laget med versjon 7 og dag-3 og staar, saa
+    # testen leser dem med avtrykkene for de versjonene, ikke prompten slik den er naa.
+    return demo_ki.les_radene(prompt=DEMOAVTRYKK)
 
 
 @pytest.fixture(scope="module")
@@ -172,7 +179,8 @@ class TestFila:
         assert {r.modell for r in radene} == {MODELL, SKREVET_FOR_HAAND}
         for rad in radene:
             assert rad.tjeneste == LOKAL and rad.modell in (MODELL, MODELLNAVN, SKREVET_FOR_HAAND), rad.emne.symbol
-            assert rad.promptversjon == PROMPTVERSJON, rad.emne.symbol
+            # Rettet 2026-12-18 (story 4.4): demotekstene har versjon 7.
+            assert rad.promptversjon == "7", rad.emne.symbol
             if rad.modell in (MODELLNAVN, SKREVET_FOR_HAAND):
                 assert rad.modell_id is rad.seed is rad.temperatur is rad.maskinvare is rad.ollama_versjon is None, (
                     rad.emne.symbol
@@ -201,7 +209,8 @@ class TestFila:
         i_fila = json.loads(demo_ki.FIL.read_text(encoding="utf-8-sig"))["radene"]
         assert i_fila
         for verdi in i_fila:
-            assert verdi["promptavtrykk"] == demo_ki.promptavtrykk(), verdi["symbol"]
+            # Rettet 2026-12-18 (story 4.4): avtrykket for versjon 7, som tekstene er laget med.
+            assert verdi["promptavtrykk"] == DEMOAVTRYKK, verdi["symbol"]
             feltene = list(verdi)
             assert feltene[feltene.index("promptversjon") + 1] == "promptavtrykk", verdi["symbol"]
 
@@ -550,7 +559,7 @@ class TestLagTekstene:
 
         assert set(demo_ki.FELTENE) == {f.name for f in fields(KIRad)} - {"emne", "grunnlag"}
         i_fila = json.loads(demo_ki.FIL.read_text(encoding="utf-8"))["radene"]
-        assert [demo_ki.til_json(r, demo_ki.promptavtrykk()) for r in radene] == i_fila
+        assert [demo_ki.til_json(r, DEMOAVTRYKK) for r in radene] == i_fila
 
     def test_en_kjoering_som_ikke_er_hel_skriver_ikke_fila(self, tmp_path):
         """Gjennomgangen, BH4, ECH1 og VG4: svarer ikke modellen, eller feiler

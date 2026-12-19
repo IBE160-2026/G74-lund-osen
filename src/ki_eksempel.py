@@ -16,7 +16,7 @@ den er laget av Gemma (FR-602). Ingen nettkall, ingen fil og ingen klokke.
 import json
 from collections.abc import Mapping
 
-from ki_dagen import AV_BRANSJENE
+from ki_dagen import setning_om_mest_ned, setning_om_mest_opp, setning_om_uka, setning_om_vanlig
 
 # Story 10.16: formene staar i ki_formene.py, saa eksempelteksten og
 # kontrollen (ki_kontroll.py) bruker de samme setningene.
@@ -71,8 +71,9 @@ def tekst_om_aksjen(grunnlag: Mapping[str, object], ordlyd: str | None = None) -
 
 
 def tekst_om_dagen(grunnlag: Mapping[str, object]) -> str:
-    """Formene i promptversjon dag-3 (story 10.11: «mest» med
-    AV_BRANSJENE), i rekkefoelgen fra svaret 11.11 kl. 19:30: hovedindeksen, de siste fem boersdagene, bedre enn indeksen, de som
+    """Formene i promptversjon dag-3 og dag-4 (story 10.11: «mest» med
+    AV_BRANSJENE; story 4.4: setningene om uka, antallet mot vanlig og
+    bransjene fra ki_dagen), i rekkefoelgen fra svaret 11.11 kl. 19:30: hovedindeksen, de siste fem boersdagene, bedre enn indeksen, de som
     skilte seg ut med antallet mot vanlig rett etter, navnene, og til slutt
     bransjene. Bare feltene som finnes, og ingen retning med 0."""
     setninger = []
@@ -82,11 +83,8 @@ def tekst_om_dagen(grunnlag: Mapping[str, object]) -> str:
         setninger.append(f"Hovedindeksen var uendret {ukedag}.")
     elif indeksen in ("steg", "falt"):
         setninger.append(f"Hovedindeksen {indeksen} {ukedag}.")
-    uka = grunnlag.get("hovedindeksen_uka")
-    if uka == "uendret":
-        setninger.append("De siste fem børsdagene var hovedindeksen uendret.")
-    elif uka in ("steg", "falt"):
-        setninger.append(f"De siste fem børsdagene {uka} hovedindeksen.")
+    if uka := setning_om_uka(grunnlag):
+        setninger.append(uka)
     if "bedre_enn_indeksen" in grunnlag:
         setninger.append(
             f"{grunnlag['bedre_enn_indeksen']} av {grunnlag['med_kurs']} aksjer gjorde det bedre enn indeksen."
@@ -105,20 +103,14 @@ def tekst_om_dagen(grunnlag: Mapping[str, object]) -> str:
                 retninger.append(f"{grunnlag[felt]} {'med ' if not retninger else ''}{ord_}")
         retninger[0] += " retning"
         setninger.append(f"{ut} skilte seg ut: {_og(retninger)}.")
-    if "skilte_seg_ut_vanlig" in grunnlag:
-        mot = {"flere": "flere enn", "færre": "færre enn", "like mange": "like mange som"}[
-            grunnlag["skilte_seg_ut_mot_vanlig"]
-        ]
-        setninger.append(f"Det var {mot} vanlig: snittet de siste 20 børsdagene er {grunnlag['skilte_seg_ut_vanlig']}.")
+    if vanlig := setning_om_vanlig(grunnlag):
+        setninger.append(vanlig)
     navnene = [f"{n['navn']} ({n['styrke']} av 3, {n['retning']})" for n in grunnlag.get("skilte_seg_ut_navn") or ()]
     if navnene:
         if grunnlag.get("skilte_seg_ut_andre"):
             navnene.append(f"{grunnlag['skilte_seg_ut_andre']} andre")
         setninger.append(f"Blant dem var {_og(navnene)}.")
-    if "bransje_mest_opp" in grunnlag:
-        setninger.append(f"I snitt steg {str(grunnlag['bransje_mest_opp']).lower()} mest {AV_BRANSJENE}.")
-    if "bransje_mest_ned" in grunnlag:
-        setninger.append(f"I snitt falt {str(grunnlag['bransje_mest_ned']).lower()} mest {AV_BRANSJENE}.")
+    setninger += [s for s in (setning_om_mest_opp(grunnlag), setning_om_mest_ned(grunnlag)) if s]
     return " ".join(setninger)
 
 

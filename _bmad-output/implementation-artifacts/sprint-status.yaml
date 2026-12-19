@@ -31,7 +31,7 @@
 # Rettet 2026-11-09 (gruppens svar 08.11 kl. 22:14): avgjoerelser som staar som en persons, som
 # «Marians beslutning», var gruppens, og svaret ble gitt i oekta for gruppen.
 generated: 09-24-2026 19:26
-last_updated: 15-12-2026 09:38
+last_updated: 18-12-2026 23:14
 project: G74-lund-osen
 project_key: NOKEY
 tracking_system: file-system
@@ -163,11 +163,13 @@ development_status:
 
   # 2026-12-15 (gruppens svar kl. 02:53 og 02:56): alle storyene under (4.0-4.3) staar som done, saa epic-4 er done.
   # Statusen var in-progress fra 16.10 (26c64d78) og var ikke oppdatert siden.
-  epic-4: done
+  # 2026-12-18 (gruppens svar kl. 22:45 og 22:47): story 4.4 er lagt til, saa epic-4 er in-progress igjen.
+  epic-4: in-progress
   4-0-nettsperren-dekker-hele-testkjøringen: done
   4-1-velg-modelltjeneste-og-dokumentér-betingelse-4: done
   4-2-kilogg-porten-med-minneimplementasjon: done
   4-3-sqlite-adapter-for-kilogg: done
+  4-4-ferdige-setninger-naar-feltet-finnes: review
   epic-4-retrospective: optional
 
   # Ute av v1 fra 2026-09-28 (plan B). Staar som plan for en senere versjon.

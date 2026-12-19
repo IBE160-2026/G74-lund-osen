@@ -192,8 +192,10 @@ def _tekstene(sti: Path) -> list[tuple]:
 class TestMigreringen:
     def test_fila_finnes_og_er_nummer_17(self):
         """«Migreringen»: ville feilet hvis migrasjonen manglet eller hadde
-        et annet nummer."""
-        assert [f.name for f in sorted(KATALOG.glob("*.sql"))][-1] == NY
+        et annet nummer.
+        Rettet 2026-12-18 (story 4.4): 0018_reservetekst.sql kommer etter, så
+        fila er nummer 17, ikke den siste."""
+        assert [f.name for f in sorted(KATALOG.glob("*.sql"))][16] == NY
 
     def test_notatene_paa_samme_aksje_slaas_sammen(self, tmp_path, aksjene):
         """Akseptkriterium 28 og svaret på spørsmål 2: ville feilet hvis en
@@ -203,7 +205,8 @@ class TestMigreringen:
         sti = _base_paa_16(tmp_path, aksjene)
         foer = sorted(_tekstene(sti))
         assert len(foer) == len(GAMLE) == 15
-        assert _migrer(sti) == 17
+        # Rettet 2026-12-18 (story 4.4): versjon 18 med 0018_reservetekst.sql.
+        assert _migrer(sti) == 18
         assert sorted(_tekstene(sti)) == foer
         kort = _alt(sti, "notat")
         linjer = _alt(sti, "notatlinje")
@@ -347,7 +350,8 @@ class TestMigreringen:
         sti = _base_paa_16(tmp_path, aksjene)
         _migrer(sti)
         foer = (_alt(sti, "notat"), _alt(sti, "notatlinje"), _alt(sti, "tenkt_kjoep"), _alt(sti, "skjema_versjon"))
-        assert _migrer(sti) == 17
+        # Rettet 2026-12-18 (story 4.4): versjon 18 med 0018_reservetekst.sql.
+        assert _migrer(sti) == 18
         assert (
             _alt(sti, "notat"),
             _alt(sti, "notatlinje"),
@@ -358,7 +362,8 @@ class TestMigreringen:
     def test_en_base_uten_notater(self, tmp_path, aksjene):
         """Ville feilet hvis migreringen krevde at basen hadde notater."""
         sti = _base_paa_16(tmp_path, aksjene, notater=[])
-        assert _migrer(sti) == 17
+        # Rettet 2026-12-18 (story 4.4): versjon 18 med 0018_reservetekst.sql.
+        assert _migrer(sti) == 18
         assert _alt(sti, "notat") == [] and _alt(sti, "notatlinje") == []
 
     def test_en_feil_midt_i_fila_lar_basen_staa(self, tmp_path, aksjene):

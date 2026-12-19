@@ -252,6 +252,38 @@ class KIRad:
         return json.dumps(_tine(self.grunnlag), ensure_ascii=False, sort_keys=True, allow_nan=False)
 
 
+@dataclass(frozen=True)
+class Reservetekst:
+    """Teksten hentingen lager etter faste regler naar kontrollen stopper
+    KI-teksten - story 4.4 (gruppens svar 18.12 kl. 22:47), FR-603, FR-607.
+
+    Den er laget av det samme grunnlaget (ki_eksempel.py) og kjoert gjennom
+    den samme kontrollen. besto og grunn er som i KIRad. promptversjon er
+    formene den er skrevet i. Bare for en aksje eller for dagen.
+    """
+
+    emne: Emne
+    tekst: str
+    besto: bool
+    grunn: str | None
+    promptversjon: str
+
+    def __post_init__(self):
+        if not isinstance(self.emne, Emne):
+            raise UgyldigKIRad(f"emne maa vaere Emne, fikk {self.emne!r}")
+        if self.emne.slag not in (AKSJE, DAG):
+            raise UgyldigKIRad("en reservetekst gjelder en aksje eller dagen")
+        _tekst("tekst", self.tekst)
+        if not isinstance(self.besto, bool):
+            raise UgyldigKIRad(f"besto maa vaere True eller False, fikk {self.besto!r}")
+        _tekst_eller_ingen("grunn", self.grunn)
+        if self.besto and self.grunn is not None:
+            raise UgyldigKIRad("en reservetekst som besto, har ingen grunn")
+        if not self.besto and self.grunn is None:
+            raise UgyldigKIRad("en reservetekst som ikke besto, maa ha en grunn")
+        _tekst("promptversjon", self.promptversjon)
+
+
 @runtime_checkable
 class KILogg(Protocol):
     """Porten for KI-loggen - AD-3, AD-7. Bare skriv og lesemetoder.
@@ -276,3 +308,12 @@ class KILogg(Protocol):
     def les_alle(self) -> list[KIRad]:
         """Alle radene, av alle slag, ordnet etter dato og saa rekkefoelgen
         de ble skrevet i."""
+
+    def skriv_reserve(self, reserve: Reservetekst) -> bool:
+        """Story 4.4: skriv reserveteksten for emnet. Returnerer om den ble
+        skrevet. Som skriv: bare inneveerende boersdag, og en som finnes,
+        staar. Uten en rad for emnet der kontrollen stoppet en tekst
+        (besto False og tekst satt) reises en feil, og ingenting skrives."""
+
+    def les_reserve(self, emne: Emne) -> Reservetekst | None:
+        """Reserveteksten for emnet. None hvis den ikke finnes."""

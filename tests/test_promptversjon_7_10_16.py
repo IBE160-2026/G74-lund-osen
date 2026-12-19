@@ -76,11 +76,11 @@ FOERSTE_REGEL = (
     "Skriv ingen andre setninger, ingen innledning og ingen avslutning."
 )
 # Forbudene som står i reglene, ordrett. De ber ikke om noen setning.
+# Rettet 2026-12-18 (story 4.4, versjon 8): linja om tall som er 0 er tatt ut, og
+# linja om tallene viser til setningene under opplysningene.
 FORBUDENE = (
-    "- Tall som er 0, tar du ikke med: er siste_5_samme_vei eller siste_måned_skift 0, eller står feltet ikke i "
-    "opplysningene, skriver du ikke den setningen.",
-    "- De eneste tallene i teksten er de som står i setningene over, og tallene du setter inn for feltene i ‹ ›. "
-    "Ikke nevn styrken, kurser, prosenter eller andre tall, og skriv ikke utslagene som tall.",
+    "- De eneste tallene i teksten er de som står i setningene over og under opplysningene. Ikke nevn styrken, "
+    "kurser, prosenter eller andre tall, og skriv ikke utslagene som tall.",
     "- Ikke si at en sjekk ga utslag når den ikke ga det, eller at den ga et annet utslag enn det som står i "
     "opplysningene.",
     "- Ikke bruk «skyldes» eller «indikerer».",
@@ -118,29 +118,27 @@ def formene_i_prompten(grunnlag) -> list[str]:
     treff = re.search(r"Positiv: «(.+?)» Negativ: «(.+?)» Blandet: «(.+?)» Ingen: «(.+?)»", prompt)
     assert treff, "retningen"
     setninger.append(treff.group(("Positiv", "Negativ", "Blandet", "Ingen").index(grunnlag["retning"]) + 1))
-    for start in ("Setningen om grensene: ", "Ordlyden om hovedindeksen: ", "Setningen om de siste 20 børsdagene: "):
+    # Rettet 2026-12-18 (story 4.4, versjon 8): setningene om de siste 5
+    # børsdagene og den siste måneden står ferdige under opplysningene, som
+    # de andre, og leses derfra.
+    for start in (
+        "Setningen om grensene: ",
+        "Ordlyden om hovedindeksen: ",
+        "Setningen om de siste 20 børsdagene: ",
+        "Setningen om de siste 5 børsdagene: ",
+        "Setningen om den siste måneden: ",
+    ):
         if (setning := _linja(prompt, start)) is not None:
             setninger.append(setning)
-    maler = re.search(r"«(Aksjen gikk samme vei som hovedindeksen ‹[^»]+)» og «(Den siste måneden[^»]+)»", prompt)
-    assert maler, "formene med felter"
-    if grunnlag.get("siste_5_samme_vei"):
-        setninger.append(re.sub(r"‹(\w+)›", lambda m: str(grunnlag[m.group(1)]), maler.group(1)))
-    if grunnlag.get("siste_måned_skift"):
-        minst = "minst " if grunnlag.get("siste_måned_merke") else ""
-        setning = maler.group(2).replace("‹siste_måned_skift›", f"{minst}{grunnlag['siste_måned_skift']}")
-        # Gjennomgangen (GT4): reglene sier «1 gang» når tallet er 1.
-        if grunnlag["siste_måned_skift"] == 1:
-            assert "Er tallet 1, skriver du «1 gang»." in prompt
-            setning = setning.replace(" 1 ganger.", " 1 gang.")
-        setninger.append(setning)
     return setninger
 
 
 class TestPromptenSierBareFormene:
     def test_versjonen_er_7(self):
         """Ville feilet uten rettingen: prompten er endret, og basen har
-        tekster med versjon 6, så den nye er versjon 7 (FR-605)."""
-        assert ki_prompt.PROMPTVERSJON == "7"
+        tekster med versjon 6, så den nye er versjon 7 (FR-605).
+        Rettet 2026-12-18 (story 4.4): versjon 8."""
+        assert ki_prompt.PROMPTVERSJON == "8"
 
     def test_reglene_sier_at_teksten_bare_kan_ha_formene(self):
         """Ville feilet hvis reglene ikke sa at teksten bare kan ha
@@ -213,8 +211,9 @@ class TestPromptenSierBareFormene:
                 "«Setningen om grensene:»",
                 "«Ordlyden om hovedindeksen:»",
                 "«Setningen om de siste 20 børsdagene:»",
-                "‹siste_5_samme_vei›",
-                "‹siste_måned_skift›",
+                # Rettet 2026-12-18 (story 4.4, versjon 8): ferdige under opplysningene.
+                "«Setningen om de siste 5 børsdagene:»",
+                "«Setningen om den siste måneden:»",
             )
         ]
         assert steder == sorted(steder)
@@ -240,7 +239,8 @@ class TestGjennomgangenAvVersjon7:
         «indikerer» er beslutningen 16.10 kl. 22:33, og styrken har ingen
         form."""
         reglene = _reglene()
-        start = next(i for i, linje in enumerate(reglene) if linje.startswith("- Til slutt én kort setning"))
+        # Rettet 2026-12-18 (story 4.4, versjon 8): «Til slutt mønstrene.»
+        start = next(i for i, linje in enumerate(reglene) if linje.startswith("- Til slutt mønstrene."))
         assert tuple(reglene[start + 1 :]) == FORBUDENE
         for linje in FORBUDENE:
             assert linje in lag_prompt(GRUNNLAG)
@@ -267,10 +267,13 @@ class TestGjennomgangenAvVersjon7:
                 "Setningen om grensene: ",
                 "Ordlyden om hovedindeksen: ",
                 "Setningen om de siste 20 børsdagene: ",
+                # Rettet 2026-12-18 (story 4.4, versjon 8).
+                "Setningen om de siste 5 børsdagene: ",
+                "Setningen om den siste måneden: ",
             )
         ]
         assert steder == sorted(steder)
-        assert sum(linje.startswith("- Til slutt én kort setning for hvert mønster") for linje in _reglene()) == 1
+        assert sum(linje.startswith("- Til slutt mønstrene.") for linje in _reglene()) == 1
 
     @pytest.mark.parametrize(
         ("merke", "riktig", "feil"),
@@ -292,7 +295,10 @@ class TestGjennomgangenAvVersjon7:
         assert ki_formene.setning_om_skift(grunnlag) == riktig
         assert kontroller(riktig, grunnlag).besto
         assert not kontroller(feil, grunnlag).besto
-        assert "Er tallet 1, skriver du «1 gang»." in REGLER
+        # Rettet 2026-12-18 (story 4.4, versjon 8): appen gir setningen ferdig,
+        # med «1 gang», under opplysningene.
+        assert f"Setningen om den siste måneden: {riktig}" in lag_prompt(grunnlag)
+        assert "ganger" not in lag_prompt(grunnlag).split("Setningen om den siste måneden: ", 1)[1]
         to = {**grunnlag, "siste_måned_skift": 2}
         assert ki_formene.setning_om_skift(to) == riktig.replace("1 gang.", "2 ganger.")
         assert not kontroller(riktig.replace("1 gang.", "2 gang."), to).besto

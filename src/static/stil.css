@@ -800,6 +800,8 @@ a.tilbake:focus-visible { outline: 3px solid var(--blekk); outline-offset: 2px; 
                                    gap: 8px 16px; margin: 0 0 10px; }
 :where(.side-aksje) .ki h2 { margin: 0; font-size: 28px; }
 :where(.side-aksje) .ki .merke-ki { color: var(--dempet); font-size: 13.5px; margin: 0 0 10px; }
+/* Story 4.4: merket står under reserveteksten. */
+:where(.side-aksje) .ki .merke-ki.reserve { margin: 10px 0 0; }
 /* Gjennomgangen av 8.38 (BL7, ECH4): .ki-tekst uten p, så KI-oppsettet
    (en div) har samme skrift som teksten. */
 :where(.side-aksje) .ki .ki-tekst { margin: 0; font-size: 17px; line-height: 1.55; color: var(--tekst); }
@@ -1686,6 +1688,8 @@ p.investorboble .skjult { position: absolute; width: 1px; height: 1px; overflow:
 :where(.side-oversikt) .boersdagen .tall { text-decoration: underline dotted currentColor; text-decoration-thickness: 1.5px;
                                            text-underline-offset: 3px; }
 :where(.side-oversikt) .boersdagen p.modell { color: var(--dempet); font-size: 12.5px; margin: 8px 0 0; }
+/* Story 4.4: merket under reserveteksten er en linje som p.modell, ikke en pille. */
+:where(.side-oversikt) .boersdagen p.merke-ki.reserve { padding: 0; border: 0; border-radius: 0; font-size: 12.5px; margin: 8px 0 0; }
 :where(.side-oversikt) .boersdagen .uten { color: var(--dempet); margin: 0; }
 /* Story 10.10, spørsmål 10 (gjennomgangen, ECH3): linja om Min liste skrives av appen, med en strek over
    og merket «Skrevet av appen.» dempet, så den skiller seg fra KI-teksten. */

@@ -317,11 +317,14 @@ def logg_lager(request):
 
 class TestPorten:
     def test_bare_skriv_og_lesemetoder(self):
-        """AD-7: ingen slett og ingen endre, i porten og i minnet."""
+        """AD-7: ingen slett og ingen endre, i porten og i minnet.
+        Rettet 2026-12-18 (story 4.4): også skriv_reserve og les_reserve for
+        reserveteksten, og fortsatt ingen slett og ingen endre."""
+        metodene = {"skriv", "les", "les_alle", "skriv_reserve", "les_reserve"}
         offentlige = {navn for navn in vars(KILogg) if not navn.startswith("_")}
-        assert offentlige == {"skriv", "les", "les_alle"}
+        assert offentlige == metodene
         for klasse in (MinneKILogg, SqliteKILogg):
-            assert {navn for navn in dir(klasse) if not navn.startswith("_")} == {"skriv", "les", "les_alle"}
+            assert {navn for navn in dir(klasse) if not navn.startswith("_")} == metodene
         for navn in ("__setitem__", "__delitem__"):
             for klasse in (KILogg, MinneKILogg, SqliteKILogg):
                 assert not hasattr(klasse, navn)
