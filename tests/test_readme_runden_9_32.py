@@ -57,9 +57,12 @@ RADENE = (
         "ettertid» og uten KI-tekst | Med en gang |",
     ),
     ("KI-tekst", None),
+    # Rettet 2026-12-19 (story 2.29): lista hentes også på nytt én gang i uka.
+    # Var «hentet ved første henting» og ikke mer.
     (
         "Følg en aksje",
-        "| Følg en aksje | Lista over aksjene på Oslo Børs, hentet ved første henting | De oppdiktede selskapene |",
+        "| Følg en aksje | Lista over aksjene på Oslo Børs, hentet ved første henting, og på nytt én gang i uka "
+        "når en henting kjører en dag børsen er stengt | De oppdiktede selskapene |",
     ),
     ("Dagen", "| Dagen | Den siste børsdagen som er hentet | Fast: fredag 09.10.2026 |"),
     (
