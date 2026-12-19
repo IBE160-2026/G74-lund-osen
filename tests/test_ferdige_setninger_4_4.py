@@ -272,6 +272,221 @@ def tekst_fra_dagsprompten(grunnlag: dict) -> str:
     return " ".join(setninger)
 
 
+# --- Merkelappene: funn fra gruppens prøve 19.12 ----------------------------
+#
+# Gruppens svar 19.12 kl. 16:45 og 16:50 (2): reglene nevnte alle merkelappene,
+# også når setningen ikke sto under opplysningene, og modellen kopierte dem
+# inn i teksten og skrev om antallet mot vanlig uten feltet. Testene under
+# feilet på grenen før rettingen (2a0b957a), unntatt dem som sier at
+# kontrollen stopper en merkelapp: det gjorde den alt, og den skal ikke bli
+# løsere.
+
+MERKELAPPENE_DAGEN = (
+    "Setningen om hovedindeksen de siste fem børsdagene",
+    "Setningen om antallet mot vanlig",
+    "Setningen om bransjen som steg mest",
+    "Setningen om bransjen som falt mest",
+)
+MERKELAPPENE_AKSJEN = (
+    "Setningen om grensene",
+    "Ordlyden om hovedindeksen",
+    "Setningen om de siste 20 børsdagene",
+    "Setningen om de siste 5 børsdagene",
+    "Setningen om den siste måneden",
+)
+DAGEN_MED_ALT = {
+    **DAGEN,
+    "skilte_seg_ut_navn": [
+        {"navn": "Brattfjell Energi", "styrke": 3, "retning": "positiv"},
+        {"navn": "Laksevik Sjømat", "styrke": 2, "retning": "negativ"},
+    ],
+    "skilte_seg_ut_andre": 2,
+    "skilte_seg_ut_vanlig": 3,
+    "skilte_seg_ut_mot_vanlig": "flere",
+    "hovedindeksen_uka": "steg",
+    "bransje_mest_opp": "Sjømat",
+    "bransje_mest_ned": "Energi",
+}
+AKSJEN_MED_ALT = {
+    **AKSJE,
+    "merke": "Utenfor målingen",
+    "siste_20_vurdert": 20,
+    "siste_20_positiv": 12,
+    "siste_20_ingen": 8,
+    "siste_5_kunne_telles": 5,
+    "siste_5_samme_vei": 3,
+    "siste_måned_skift": 2,
+}
+KOLON = "Ta bare med setningen etter kolon, aldri merkelappen."
+
+
+def uten(grunnlag: dict, *felter: str) -> dict:
+    return {n: v for n, v in grunnlag.items() if n not in felter}
+
+
+def reglene_i(prompt: str) -> str:
+    """Delen av prompten over opplysningene."""
+    return prompt.partition("\nOpplysningene:\n")[0]
+
+
+class TestMerkelappeneDagen:
+    def test_uten_antallet_mot_vanlig(self):
+        """Ville feilet på grenen: reglene nevnte «Setningen om antallet mot
+        vanlig:» og feltet, også uten feltet."""
+        prompt = lag_dagsprompt(uten(DAGEN_MED_ALT, "skilte_seg_ut_vanlig", "skilte_seg_ut_mot_vanlig"))
+        assert "antallet mot vanlig" not in prompt.lower()
+        assert "skilte_seg_ut_vanlig" not in prompt and "skilte_seg_ut_mot_vanlig" not in prompt
+        assert "20 børsdagene" not in prompt
+
+    def test_uten_hovedindeksen_siste_uke(self):
+        prompt = lag_dagsprompt(uten(DAGEN_MED_ALT, "hovedindeksen_uka"))
+        assert "siste fem børsdagene" not in prompt
+        assert "hovedindeksen_uka" not in prompt
+
+    @pytest.mark.parametrize(
+        "felt, ord_, det_andre",
+        [
+            ("bransje_mest_opp", "bransjen som steg mest", "bransjen som falt mest"),
+            ("bransje_mest_ned", "bransjen som falt mest", "bransjen som steg mest"),
+        ],
+    )
+    def test_uten_bransjen_mest_opp_eller_ned(self, felt, ord_, det_andre):
+        prompt = lag_dagsprompt(uten(DAGEN_MED_ALT, felt))
+        assert ord_ not in prompt and felt not in prompt
+        assert det_andre in reglene_i(prompt) and det_andre in prompt.partition("\nOpplysningene:\n")[2]
+
+    def test_uten_bransjen_mest_opp_og_ned(self):
+        prompt = lag_dagsprompt(uten(DAGEN_MED_ALT, "bransje_mest_opp", "bransje_mest_ned"))
+        for ord_ in ("bransjen som steg mest", "bransjen som falt mest", "bransje_mest_opp", "bransje_mest_ned"):
+            assert ord_ not in prompt, ord_
+
+    def test_uten_navnene(self):
+        prompt = lag_dagsprompt(uten(DAGEN_MED_ALT, "skilte_seg_ut_navn", "skilte_seg_ut_andre"))
+        assert "formen for navnene" not in prompt.lower()
+        assert "Blant dem var" not in prompt
+        assert "skilte_seg_ut_navn" not in prompt and "skilte_seg_ut_andre" not in prompt
+
+    def test_med_alt_staar_alle_merkelappene_og_kolonregelen(self):
+        prompt = lag_dagsprompt(DAGEN_MED_ALT)
+        for lapp in MERKELAPPENE_DAGEN:
+            assert f"«{lapp}:»" in reglene_i(prompt), lapp
+            assert f"\n{lapp}: " in prompt, lapp
+        assert KOLON in reglene_i(prompt)
+
+    def test_uten_noen_merkelapp_ingen_kolonregel(self):
+        prompt = lag_dagsprompt(DAGEN)
+        assert "Setningen om" not in prompt and "merkelapp" not in prompt
+
+    @pytest.mark.parametrize("lapp", MERKELAPPENE_DAGEN)
+    def test_en_tekst_med_merkelappen_stoppes(self, lapp):
+        """Kontrollen blir ikke løsere: teksten som består, stoppes med
+        merkelappen foran setningen, og grunnen sier at det er merkelappen."""
+        linjer = ferdige(lag_dagsprompt(DAGEN_MED_ALT))
+        tekst = tekst_fra_dagsprompten(DAGEN_MED_ALT)
+        assert kontroller_dagen(tekst, DAGEN_MED_ALT).besto, kontroller_dagen(tekst, DAGEN_MED_ALT).grunn
+        med = tekst.replace(linjer[lapp], f"{lapp}: {linjer[lapp]}")
+        svar = kontroller_dagen(med, DAGEN_MED_ALT)
+        assert not svar.besto
+        assert any("merkelappen" in g for g in svar.grunner), svar.grunner
+
+    def test_merkelappen_alene_stoppes(self):
+        """Som i prøven: merkelappene uten setningene etter."""
+        tekst = tekst_om_dagen(DAGEN) + " " + " ".join(f"{lapp}:" for lapp in MERKELAPPENE_DAGEN)
+        svar = kontroller_dagen(tekst, DAGEN)
+        assert not svar.besto
+        assert sum("merkelappen" in g for g in svar.grunner) == len(MERKELAPPENE_DAGEN), svar.grunner
+
+
+class TestMerkelappeneAksjen:
+    @pytest.mark.parametrize(
+        "felter, lapp, ord_",
+        [
+            (("merke",), "Setningen om grensene", ()),
+            (("aksjen",), "Ordlyden om hovedindeksen", ()),
+            (
+                ("siste_20_vurdert", "siste_20_positiv", "siste_20_ingen"),
+                "Setningen om de siste 20 børsdagene",
+                ("siste_20_vurdert",),
+            ),
+            (("siste_5_kunne_telles", "siste_5_samme_vei"), "Setningen om de siste 5 børsdagene", ("siste_5_",)),
+            (("siste_måned_skift",), "Setningen om den siste måneden", ("siste_måned_skift",)),
+        ],
+    )
+    def test_uten_setningen_ingen_merkelapp(self, felter, lapp, ord_):
+        """Ville feilet på grenen: regler() nevnte alle merkelappene."""
+        prompt = lag_prompt(uten(AKSJEN_MED_ALT, *felter))
+        assert lapp not in prompt
+        for o in ord_:
+            assert o not in prompt, o
+
+    def test_med_alt_staar_alle_merkelappene_og_kolonregelen(self):
+        prompt = lag_prompt(AKSJEN_MED_ALT)
+        for lapp in MERKELAPPENE_AKSJEN:
+            assert f"«{lapp}:»" in reglene_i(prompt), lapp
+            assert f"\n{lapp}: " in prompt, lapp
+        assert KOLON in reglene_i(prompt)
+
+    def test_uten_noen_merkelapp_ingen_kolonregel(self):
+        prompt = lag_prompt(uten(AKSJE, "aksjen"))
+        assert "Setningen om" not in prompt and "Ordlyden om" not in prompt and "merkelapp" not in prompt
+
+    def test_null_gir_ingen_merkelapp(self):
+        """Tall som er 0, gir ingen setning, og da heller ingen merkelapp."""
+        prompt = lag_prompt({**AKSJEN_MED_ALT, "siste_5_samme_vei": 0, "siste_måned_skift": 0})
+        assert "Setningen om de siste 5 børsdagene" not in prompt
+        assert "Setningen om den siste måneden" not in prompt
+
+    @pytest.mark.parametrize("lapp", MERKELAPPENE_AKSJEN)
+    def test_en_tekst_med_merkelappen_stoppes(self, lapp):
+        """Kontrollen blir ikke løsere (den stoppet merkelappen alt)."""
+        linjer = ferdige(lag_prompt(AKSJEN_MED_ALT))
+        tekst = tekst_fra_aksjeprompten(AKSJEN_MED_ALT)
+        assert kontroller(tekst, AKSJEN_MED_ALT).besto, kontroller(tekst, AKSJEN_MED_ALT).grunn
+        assert not kontroller(tekst.replace(linjer[lapp], f"{lapp}: {linjer[lapp]}"), AKSJEN_MED_ALT).besto
+
+
+class TestMerkelappeneEgenskapene:
+    def test_dagene(self):
+        """En merkelapp står i reglene bare når setningen står under
+        opplysningene, og et felt som kan mangle, nevnes bare når det finnes."""
+        r = random.Random(46)
+        for _ in range(ANTALL):
+            g = dagsgrunnlag(r)
+            prompt = lag_dagsprompt(g)
+            regler, _, under = prompt.partition("\nOpplysningene:\n")
+            for lapp in MERKELAPPENE_DAGEN:
+                assert (lapp in regler) == (f"\n{lapp}: " in under), (lapp, g)
+            assert ("Formen for navnene" in under) == ("formen for navnene" in regler.lower()), g
+            for felt in (
+                "skilte_seg_ut_navn",
+                "skilte_seg_ut_andre",
+                "skilte_seg_ut_vanlig",
+                "hovedindeksen_uka",
+                "bransje_mest_opp",
+                "bransje_mest_ned",
+            ):
+                if felt not in g:
+                    assert felt not in prompt, (felt, g)
+            assert (KOLON in regler) == any(lapp in under for lapp in MERKELAPPENE_DAGEN), g
+
+    def test_aksjene(self):
+        r = random.Random(47)
+        for _ in range(ANTALL):
+            g = aksjegrunnlag(r)
+            prompt = lag_prompt(g)
+            regler, _, under = prompt.partition("\nOpplysningene:\n")
+            for lapp in MERKELAPPENE_AKSJEN:
+                assert (lapp in regler) == (f"\n{lapp}: " in under), (lapp, g)
+            for felt, finnes in (
+                ("siste_20_vurdert", "siste_20_vurdert" in g),
+                ("siste_5_samme_vei", "siste_5_samme_vei" in g),
+                ("siste_måned_skift", "siste_måned_skift" in g),
+            ):
+                if not finnes:
+                    assert felt not in prompt, (felt, g)
+            assert (KOLON in regler) == any(lapp in under for lapp in MERKELAPPENE_AKSJEN), g
+
+
 class TestEgenskapene:
     def test_aksjene(self):
         """AK1-AK3, og reserveteksten (AK4): for hvert grunnlag består en
