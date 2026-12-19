@@ -67,3 +67,26 @@ Gruppens svar 19.12 kl. 00:30: to oppgaver for natten etter at CI for PR #252 va
 ### Åpne punkter
 - De fem spørsmålene i utkastet til 2.28 venter på gruppen.
 - Versjonen 0.35.1 av Ollama i hovedmappa er ikke slått opp.
+
+## 2026-12-19 kl. 18:46 — Marian Osen
+
+### Oppgave
+Gruppens svar 19.12 kl. 16:45 og 16:50 (2): gruppens prøve av PR #252 viste at dagteksten ble stoppet, fordi modellen kopierte merkelappene fra reglene inn i teksten. Rett dagsprompten og aksjeprompten i PR #252, test først, uten at kontrollen blir løsere. Kl. 16:50: enkle kommandoer. Kl. 18:32: kjør testene, push og følg CI.
+
+### Plan
+- Slå opp funnet i `src/ki_dagen.py` og `src/ki_prompt.py`.
+- Skriv testene først, med grunnlag laget i testen, og se dem feile.
+- La reglene ta ut linjene for setninger som ikke står under opplysningene, og legg til regelen om kolon.
+- Regn ut avtrykkene på nytt, kjør de berørte testfilene i én pytest, før funnet i spec-en og dagsfila, og push.
+
+### Resultat
+- Funnet stemte for begge promptene.
+- 28 nye tester (`16201049`). 23 feilet før rettingen, og 5 sa at kontrollen for aksjene alt stoppet en merkelapp.
+- Rettingen (`31725c14`): `reglene(grunnlag)` og `regler(grunnlag)` nevner bare merkelappene og feltene for setningene som står der, og reglene sier «Ta bare med setningen etter kolon, aldri merkelappen.». `kontroller_dagen` gir en egen grunn for en merkelapp.
+- Versjonene er fortsatt 8 og dag-4. Avtrykkene bak bildene er regnet ut på nytt uten nye bilder (`2a2d6a05`).
+- Spec-en (`d8d52608`) og dagsfila (`ef3390bc`) er oppdatert.
+- Én pytest med 34 filer: 3 123 besto. Ingen API-kall og ingen modell. Ingenting er flettet, og hovedmappa er ikke hentet inn.
+
+### Åpne punkter
+- Gruppen tar en ny prøve av PR #252.
+- Reglene for dagen viser fortsatt to former med ‹ › når feltene mangler (ført i `issues.md`).
