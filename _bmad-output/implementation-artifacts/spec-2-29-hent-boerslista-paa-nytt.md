@@ -125,7 +125,11 @@ heller ikke etter en ny liste.
 selskapene med offshore supply-skip i `BRANSJE` har «Energi»: DOFG (DOF Group), EIOF
 (Eidesvik Offshore), HAVI (Havila Shipping) og SOFF (Solstad Offshore), sjekket av gruppen
 10.11 kl. 14:43 (`bransjesjekk-2026-11-10.md`). `AHTS` legges inn i `BRANSJE` i
-`src/ferdige_lister.py`, i alfabetisk rekkefølge, med en Rettet-linje i kontrollsjekken.
+`src/ferdige_lister.py`, i alfabetisk rekkefølge. Tabellen i kontrollsjekken står urørt, fordi
+`test_bransjene_8_22` og `test_bransjesjekk_8_22` låser den til de 295 fra 10.11, med
+sha256 og antallet per kilde. AHTS føres i stedet under en ny overskrift, «Lagt til etter
+kontrollsjekken», på samme måte som SOMA under «Bekreftet etter kontrollsjekken» 06.12. De to
+testene tar AHTS ut av sjekken fra 10.11 og sjekker den for seg.
 
 ## Akseptkriteriene
 
@@ -162,12 +166,14 @@ kallene, `tmp_path` som data og en testbase, aldri `data/` eller `ose.db`:
 - `README.md`: raden «Følg en aksje» (linje 125) og kommandoen. `docs/hjelp.md`: to setninger.
 - `epics.md`: story 2.29. `sprint-status.yaml`: 2.29.
 - `.logs/marian-osen/issues.md`: å foreslå den nye tickeren automatisk.
-- `bransjesjekk-2026-11-10.md`: en Rettet-linje om AHTS med «Energi».
+- `bransjesjekk-2026-11-10.md`: AHTS med «Energi» under «Lagt til etter kontrollsjekken».
 
 ## Det som ikke endres
 
-Ingen migrasjon. Ingen endring i webserveren (AD-10), i kveldsjobben eller i
-`hent_boerslista_om_den_mangler`, utenom at den ukentlige hentingen kalles etter den.
+Ingen migrasjon. Ingen endring i webserveren (AD-10) eller i kveldsjobben.
+`hent_boerslista_om_den_mangler` virker som før: delen som åpner en ny fil og henter lista,
+skilles ut i en egen funksjon som også kommandoen og den ukentlige hentingen bruker, og
+testene for 8.46 står uendret.
 
 ## Kildene
 
