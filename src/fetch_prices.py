@@ -1002,8 +1002,9 @@ def les_boerslista(
     """Story 2.12: lista over Oslo Børs inn i basen, uten kall. Basen
     migreres (AD-16). En demobase skrives ikke (FR-411). Story 8.46: fila er
     den nyeste under data/ (boerslista.listefil), og None når ingen er lagret.
-    Story 2.29 (S6): etterpaa sier utskriften hvilke aksjer i lista som ikke
-    lenger staar paa den (meld_endringene), med dagen fra klokke (naa)."""
+    Story 2.29 (S6): utskriften sier ogsaa hvilke aksjer i lista som ikke
+    lenger staar paa den (meld_endringene), med dagen fra klokke (naa). Linja
+    med antallet og «0 kall brukt» kommer sist, som foer (story 2.12)."""
     nekt_demobase(base_sti, skriv)
     if fil is None:
         skriv(
@@ -1021,8 +1022,8 @@ def les_boerslista(
         antall = valg.les_boerslista(tilkobling, fil)
     finally:
         tilkobling.close()
-    skriv(f"Lista over Oslo Børs har {antall} aksjer i basen nå. 0 kall brukt.")
     meld_endringene(base_sti, foer, norsk_dato((klokke or naa)()), skriv)
+    skriv(f"Lista over Oslo Børs har {antall} aksjer i basen nå. 0 kall brukt.")
 
 
 def _aksjene_i(innhold: bytes) -> dict[str, str]:
