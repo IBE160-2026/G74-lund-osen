@@ -2,7 +2,7 @@
 title: "Kontrollsjekken av bransjene 10.11"
 status: final
 created: 2026-11-10
-updated: 2026-12-06T19:17
+updated: 2026-12-19T20:18
 ---
 
 # Kontrollsjekken av bransjene 10.11
@@ -32,6 +32,10 @@ Story 8.22. Hver aksje i lista over Oslo Børs har en fast bransje, så den som 
 ## Bekreftet etter kontrollsjekken
 
 *Lagt til 2026-12-06 (story 2.27, gruppens svar 06.12 kl. 19:10):* forslaget for SOMA, merket usikker i tabellen under, er bekreftet av gruppen 06.12 kl. 19:10: SOMA står som Energi. Grunnen: Solstad driver skip for olje- og gassfeltene til havs, og slike selskaper regnes vanligvis som energi. Raden i tabellen og `BRANSJE` er ikke endret.
+
+## Lagt til etter kontrollsjekken
+
+*Lagt til 2026-12-19 (story 2.29, gruppens svar 19.12 kl. 20:00):* AHTS står i `BRANSJE` som Energi. 2020 Bulkers heter AHTS Group fra 10.12.2026, med tickeren AHTS i stedet for 2020, og driver nå med offshore supply og ikke tørrlast. Bransjen er den samme som for de andre selskapene med offshore supply-skip i tabellen: DOFG, EIOF, HAVI og SOFF. Raden for 2020 står som før, fordi den kan være i lista i en base. Tabellen under er kontrollsjekken fra 10.11 og er ikke endret, så AHTS står ikke i den, og tallene over gjelder den.
 
 ## Aksjene
 

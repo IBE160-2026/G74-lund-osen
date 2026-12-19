@@ -46,6 +46,10 @@ BRANSJE: dict[str, str] = {
     "AFISH": "Sjømat",
     "AFK": "Finans",
     "AGLX": "Materialer",
+    # Story 2.29 (gruppens svar 19.12 kl. 20:00): 2020 Bulkers heter AHTS Group
+    # fra 10.12.2026 og driver med offshore supply, som DOFG, EIOF, HAVI og SOFF.
+    # Lagt til etter kontrollsjekken, og «2020» står som før.
+    "AHTS": "Energi",
     "AIX": "Teknologi",
     "AKAST": "Energi",
     "AKBM": "Konsum",
