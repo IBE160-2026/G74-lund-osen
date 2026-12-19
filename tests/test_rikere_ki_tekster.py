@@ -231,8 +231,13 @@ class TestPromptenForDagen:
         # Story 10.11: dag-3, med «mest av bransjene med minst to aksjer».
         # Rettet 2026-12-18 (story 4.4): dag-4, og setningen om bransjen som
         # steg mest gis ferdig under opplysningene, ikke som en form i reglene.
+        # Rettet 2026-12-19 (gruppens prøve, svaret kl. 16:45): formen for
+        # navnene med ‹ › er tatt ut av reglene, fordi den viste
+        # ‹skilte_seg_ut_andre› også uten feltet. Setningen står ferdig under
+        # opplysningene, som før.
         assert DAGSPROMPTVERSJON == "dag-4"
-        assert "«Blant dem var ‹navn› (‹styrke› av 3, ‹retning›)" in REGLER_DAGEN
+        assert "‹navn›" not in REGLER_DAGEN and "‹skilte_seg_ut_andre›" not in REGLER_DAGEN
+        assert "Om navnene skriver du formen for navnene denne dagen" in REGLER_DAGEN
         assert "Setningen om bransjen som steg mest:" in REGLER_DAGEN
         assert "‹bransje_mest_opp›" not in REGLER_DAGEN
         assert "‹bransje_mest_ned›" not in REGLER_DAGEN and "Setningen om bransjen som falt mest:" in REGLER_DAGEN

@@ -240,8 +240,14 @@ class TestGjennomgangenAvVersjon7:
         form."""
         reglene = _reglene()
         # Rettet 2026-12-18 (story 4.4, versjon 8): «Til slutt mønstrene.»
+        # Rettet 2026-12-19 (gruppens prøve, svaret kl. 16:50 (2)): linja om
+        # merkelappene står mellom mønstrene og forbudene.
         start = next(i for i, linje in enumerate(reglene) if linje.startswith("- Til slutt mønstrene."))
-        assert tuple(reglene[start + 1 :]) == FORBUDENE
+        assert reglene[start + 1] == (
+            "- Under opplysningene står hver ferdig setning etter en merkelapp som slutter med kolon. "
+            "Ta bare med setningen etter kolon, aldri merkelappen."
+        )
+        assert tuple(reglene[start + 2 :]) == FORBUDENE
         for linje in FORBUDENE:
             assert linje in lag_prompt(GRUNNLAG)
 

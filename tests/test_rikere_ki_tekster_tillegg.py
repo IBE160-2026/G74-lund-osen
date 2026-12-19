@@ -328,11 +328,22 @@ class TestSvaret1930:
             "«‹bedre_enn_indeksen› av ‹med_kurs›",
             "«‹skilte_seg_ut› skilte seg ut:",
             "«Setningen om antallet mot vanlig:»",
-            "«Blant dem var ‹navn›",
-            "«Setningen om bransjen som steg mest:»",
+            # Rettet 2026-12-19 (gruppens prøve, svaret kl. 16:45): grunnlaget
+            # har verken navn eller «mest», så reglene nevner dem ikke. De står
+            # i rekkefølgen i REGLER_DAGEN, under.
             "«I ‹bransje› steg ‹steg›",
         ]
         plasser = [regler.index(m) for m in merker]
+        assert plasser == sorted(plasser)
+        assert "Om navnene" not in regler and "steg mest" not in regler
+        fulle = [
+            "«Setningen om antallet mot vanlig:»",
+            "- Om navnene skriver du formen for navnene",
+            "«Setningen om bransjen som steg mest:»",
+            "«Setningen om bransjen som falt mest:»",
+            "{bransjeformen}",
+        ]
+        plasser = [REGLER_DAGEN.index(m) for m in fulle]
         assert plasser == sorted(plasser)
 
     def test_eksempelskriveren_foelger_rekkefoelgen(self):

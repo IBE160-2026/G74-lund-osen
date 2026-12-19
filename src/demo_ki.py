@@ -153,6 +153,11 @@ def promptavtrykk() -> str:
         + ki_formene.EN_GANG
         + inspect.getsource(ki_formene.setning_om_samme_vei)
         + inspect.getsource(ki_formene.setning_om_skift)
+        # Gruppens proeve 19.12: regler(grunnlag) nevner bare merkelappene for
+        # setningene som staar under opplysningene.
+        + inspect.getsource(ki_prompt.regler)
+        + inspect.getsource(ki_prompt.merkelapp)
+        + inspect.getsource(ki_prompt._oppramsing)
     )
     return hashlib.sha256(tekst.encode("utf-8")).hexdigest()
 
@@ -326,6 +331,11 @@ def _dagens_ferdige(ki_dagen, inspect) -> str:
                 ki_dagen.setning_om_mest_ned,
             )
         )
+        # Gruppens proeve 19.12: det reglene() tar ut for setninger som mangler.
+        + inspect.getsource(ki_dagen.merkelapp)
+        + "".join(felt for _linje, _lag, felter in ki_dagen._MED_MERKELAPP for felt in felter)
+        + ki_dagen._NAVNEREGELEN
+        + ki_dagen._KOLONREGELEN
     )
 
 

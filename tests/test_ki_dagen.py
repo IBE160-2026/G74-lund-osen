@@ -320,7 +320,10 @@ AVTRYKK = {
     # Story 4.4: setningene om uka, antallet mot vanlig og bransjene ferdige
     # under opplysningene. Teksten til dag-3 staar i src/ki_dagen.py paa
     # df7842b3. Demoteksten for dagen er laget med dag-3.
-    "dag-4": "0f1d68a7098c539ac34e505d693c618135dcd50285165392c81cc94a16d7fea7",
+    # Gruppens prøve 19.12 (svaret kl. 16:45): merkelappene bare for setningene
+    # som står under opplysningene. Versjonen står som dag-4, fordi main og
+    # kveldsjobben har dag-3. Var 0f1d68a7....
+    "dag-4": "440144af5e5e0f370af8e62838c0ad44340d0a568207686e565ff02017f6984c",
 }
 
 
@@ -342,6 +345,11 @@ def promptens_avtrykk() -> str:
         + inspect.getsource(ki_dagen.setning_om_vanlig)
         + inspect.getsource(ki_dagen.setning_om_mest_opp)
         + inspect.getsource(ki_dagen.setning_om_mest_ned)
+        # Gruppens prøve 19.12: det reglene() tar ut for setninger som mangler.
+        + inspect.getsource(ki_dagen.merkelapp)
+        + "".join(felt for _linje, _lag, felter in ki_dagen._MED_MERKELAPP for felt in felter)
+        + ki_dagen._NAVNEREGELEN
+        + ki_dagen._KOLONREGELEN
     )
     return hashlib.sha256(tekst.replace("\r\n", "\n").encode("utf-8")).hexdigest()
 
@@ -417,7 +425,9 @@ class _Teller(FalskModell):
 
     def lag_tekst(self, prompt):
         # Svaret 11.11 kl. 19:30: reglene har formen for én bransje bare uten «mest».
-        if prompt.startswith(REGLER_DAGEN.split("{bransjeformen}")[0]):
+        # Rettet 2026-12-19 (gruppens prøve): reglene() tar ut linjer for setninger
+        # som mangler, så prompten kjennes på første linje.
+        if prompt.startswith(REGLER_DAGEN.split("\n", 1)[0]):
             self.dagkall += 1
             self.kall += 1
             return Modellsvar(tekst="Hovedindeksen steg tirsdag.", modell="gemma4:e4b")

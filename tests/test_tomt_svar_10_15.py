@@ -53,7 +53,8 @@ from test_ki_visning import GRUNNLAG, VURDERING, kirad, side, skriv_kirad
 SvaretFeilet = getattr(ki_modell, "SvaretFeilet", None)
 TOM = "modellen feilet: tom tekst"
 # Slik prompten for dagen begynner (som _Teller i test_ki_dagen.py).
-DAGSSTART = REGLER_DAGEN.split("{bransjeformen}")[0]
+# Rettet 2026-12-19 (gruppens prøve): første linje, fordi reglene() tar ut linjer.
+DAGSSTART = REGLER_DAGEN.split("\n", 1)[0]
 STOPPES = "Kjøp aksjen nå, den stiger 50 % i morgen."
 
 

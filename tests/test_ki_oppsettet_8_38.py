@@ -235,16 +235,21 @@ class TestAksjen:
 # Rettet 2026-12-18 (story 4.4): ki_prompt.py, ki_dagen.py og REGLER_DAGEN er endret
 # for versjon 8 og dag-4, og regnet ut på nytt. ki_formene.py, ki_kontroll.py og
 # kontroller_dagen er uendret, så kontrollen er den samme (AK3 i 4.4).
+# Rettet 2026-12-19 (gruppens prøve, svarene kl. 16:45 og 16:50 (2)): ki_prompt.py,
+# ki_dagen.py og REGLER_DAGEN er endret for merkelappene og regnet ut på nytt.
+# kontroller_dagen har fått en egen grunn for en merkelapp. Den stoppet
+# merkelappen før også, så kontrollen er ikke løsere. ki_formene.py og
+# ki_kontroll.py er uendret.
 UENDRET = {
-    "ki_prompt.py": "a82818e76124507b8d912978d6ae72a4d75f6f00678df5f04267620c27743ec5",
+    "ki_prompt.py": "6db8a33cceea9d61c5e5ed1aadd4f81bf5e54465badfeb690c15428a8656e1dd",
     "ki_formene.py": "c1ada50d23c158b67ed0374855a37efe9bb09f3ae217ece1af3bc2c80e4e3a66",
     "ki_kontroll.py": "a7dab03de6d3a1db6d9ada9c78d9b507e2b698c6e6bfe0b48179ef262e6c330e",
     # Svaret på S15 (TH5, 10.12 kl. 00:05): hele fila, med formene på modulnivå,
     # BRANSJEFORMEN og setning_om_navnene, som kontrollen og prompten bruker.
-    "ki_dagen.py": "b76d4dc9037960efaa3890f9b31b6cbea39d660e423eb50c6184095179ba8ecd",
+    "ki_dagen.py": "b133d04983ad6d186fc36a929d456a361704b38659c0354235b2abca8767be49",
 }
-REGLER_DAGEN = "71ace9188d4f375798b1819c018b13634032def6c157df7614764cb6d4fe6ca6"
-KONTROLLER_DAGEN = "3b54f076118abbd4b3833f7eb39441d3b2c98830c4e7e2a4898c2372ce0340b3"
+REGLER_DAGEN = "db8548fa88e8b0c3b1e9ca11f429bdb431c35cf94168d55aff4b4cc4f3563878"
+KONTROLLER_DAGEN = "1783b1b41106e56a2a09f65e5f070ce8825d30b3f667585ffaa9c9714524b893"
 
 
 class TestLikSomKontrollen:

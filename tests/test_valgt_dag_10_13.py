@@ -70,7 +70,8 @@ class Dagsmodell(FalskModell):
         self.om_dagen = om_dagen
 
     def lag_tekst(self, prompt):
-        if prompt.startswith(REGLER_DAGEN.split("{bransjeformen}")[0]):
+        # Rettet 2026-12-19 (gruppens prøve): første linje, fordi reglene() tar ut linjer.
+        if prompt.startswith(REGLER_DAGEN.split("\n", 1)[0]):
             return Modellsvar(tekst=self.om_dagen, modell="gemma4:e4b")
         return super().lag_tekst(prompt)
 

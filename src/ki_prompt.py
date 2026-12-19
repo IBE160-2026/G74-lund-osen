@@ -198,6 +198,16 @@ stoppet «1 ganger». Linjene om «minst», «1 gang» og tall som er 0 er tatt 
 fordi appen skriver dem. Opplysningene og kontrollen er de samme. Versjonen
 er 8, fordi ose.db har tekster med versjon 7. Demotekstene er laget med
 versjon 7 og staar (spec-4-4-ferdige-setninger-naar-feltet-finnes.md).
+
+Funn fra gruppens proeve 19.12 (gruppens svar kl. 16:45 og 16:50 (2)): som
+reglene for dagen nevnte reglene her alle merkelappene, ogsaa naar setningen
+ikke sto under opplysningene. regler(grunnlag) nevner naa bare merkelappene
+for setningene som staar der, beskriver bare moenstrene som finnes, og sier
+at teksten tar med bare setningen etter kolon, aldri merkelappen. REGLER er
+reglene med alle setningene. Kontrollen er den samme: den stoppet alt en
+setning med merkelappen, fordi setningen ikke er en av formene. Versjonen er
+fortsatt 8: main og kveldsjobben har versjon 7, saa ingen tekst i ose.db kan
+ha versjon 8.
 """
 
 import json
@@ -248,13 +258,14 @@ Opplysningene sier også hvordan dagen var:
 - hovedindeksen: om hovedindeksen på Oslo Børs steg, falt eller var uendret i dag. Feltet er med for ordlyden under, og teksten nevner hovedindeksen bare med den.
 - aksjen: om aksjen selv steg, falt eller var uendret i dag. Feltet er bare med for ordlyden under, og teksten sier ikke selv hvordan aksjen gikk.
 
-Opplysningene kan også ha tre mønstre appen har regnet ut av signalene som er lagret. Et mønster mangler når det er for få dager:
-- siste_20_vurdert, siste_20_positiv, siste_20_negativ, siste_20_blandet og siste_20_ingen: hvor mange av de siste 20 børsdagene signalet ble vurdert, og hvor mange av dem retningen var Positiv, Negativ, Blandet og Ingen.
-- siste_5_kunne_telles og siste_5_samme_vei: hvor mange av de siste 5 børsdagene som kunne telles, og hvor mange av dem aksjen gikk samme vei som hovedindeksen.
-- siste_måned_skift: hvor mange ganger retningen skiftet den siste måneden. Står siste_måned_merke med «minst», mangler noen dager, og antallet er det minste det kan være.
-
-Regler for teksten:
 """
+
+# Gruppens svar 19.12 kl. 16:50 (2): et moenster beskrives bare naar feltet
+# finnes, og avsnittet staar bare naar minst ett gjoer det.
+_MOENSTRENE = "Opplysningene kan også ha tre mønstre appen har regnet ut av signalene som er lagret. Et mønster mangler når det er for få dager:\n"
+_MOENSTER_20 = "- siste_20_vurdert, siste_20_positiv, siste_20_negativ, siste_20_blandet og siste_20_ingen: hvor mange av de siste 20 børsdagene signalet ble vurdert, og hvor mange av dem retningen var Positiv, Negativ, Blandet og Ingen.\n"
+_MOENSTER_5 = "- siste_5_kunne_telles og siste_5_samme_vei: hvor mange av de siste 5 børsdagene som kunne telles, og hvor mange av dem aksjen gikk samme vei som hovedindeksen.\n"
+_MOENSTER_MAANED = "- siste_måned_skift: hvor mange ganger retningen skiftet den siste måneden. Står siste_måned_merke med «minst», mangler noen dager, og antallet er det minste det kan være.\n"
 
 # Forbudene ber ikke om noen setning. Gjennomgangen av versjon 7 (GT1, GT3):
 # tallene er bare de i formene, styrken nevnes ikke, og forbudene mot
@@ -273,40 +284,6 @@ _FORBUDENE = """- De eneste tallene i teksten er de som står i setningene over 
 - Ikke gjett på årsaker, som nyheter, resultater eller kontrakter.
 """
 
-
-def regler() -> str:
-    """Reglene til modellen (versjon 8), bygget av formene i ki_formene.py:
-    teksten kan bare ha setningene i lista, og hver av dem staar ordrett.
-    Setningene med tall for moenstrene staar ferdige under opplysningene."""
-    sjekkene = "".join(
-        f"  - {navn} 1: «{former[1]}» -1: «{former[-1]}» 0: «{former[0]}»\n" for navn, former in SJEKKENE.items()
-    )
-    retningene = " ".join(
-        f"{retning.capitalize()}: «{MED_RETNING.format(retning=retning)}»"
-        for retning in ("positiv", "negativ", "blandet")
-    )
-    return (
-        _INNLEDNING
-        + "- Teksten kan bare ha setningene i denne lista, ordrett, i denne rekkefølgen, og hver setning høyst én gang. "
-        "Skriv ingen andre setninger, ingen innledning og ingen avslutning.\n"
-        "- Først én setning for hver sjekk, i rekkefølgen trend, bevegelse og interesse, med formen for fortegnet i "
-        "opplysningene:\n"
-        + sjekkene
-        + f"- Så én setning om retningen, etter feltet retning i opplysningene: {retningene} Ingen: «{UTEN_RETNING}»\n"
-        "- Står «Setningen om grensene:» under opplysningene, skriver du setningen etter den, ordrett og som en egen "
-        "setning. Står den ikke der, skriver du ingenting om grensene.\n"
-        "- Om hovedindeksen kan teksten bare bruke setningen etter «Ordlyden om hovedindeksen:» under opplysningene, "
-        "ordrett og som en egen setning, eller ikke si noe om hovedindeksen. Står det ingen ordlyd, skal teksten ikke "
-        "si noe om hovedindeksen.\n"
-        "- Til slutt mønstrene. Om dem kan teksten bare bruke setningene etter «Setningen om de siste 20 børsdagene:», "
-        "«Setningen om de siste 5 børsdagene:» og «Setningen om den siste måneden:» under opplysningene, ordrett, hver "
-        "som en egen setning og i den rekkefølgen, når de står der. Setningen om de siste 5 børsdagene er den eneste "
-        "andre setningen som nevner hovedindeksen. Skriv aldri navnet på et felt i teksten. Står ingen av de tre "
-        "setningene under opplysningene, skriver du ingen setning om mønstrene.\n" + _FORBUDENE
-    )
-
-
-REGLER = regler()
 
 # Story 10.16 (gruppens svar 01.12 kl. 10:07, spoersmaal 7): merket gis ordrett,
 # paa en egen linje under opplysningene, som ordlyden om hovedindeksen.
@@ -329,11 +306,109 @@ SETNINGEN_5 = "\nSetningen om de siste 5 børsdagene: {setning}\n"
 SETNINGEN_MAANED = "\nSetningen om den siste måneden: {setning}\n"
 
 
+def merkelapp(linje: str) -> str:
+    """Merkelappen foran en ferdig setning: det som står før kolon."""
+    return linje.strip().split(": ", 1)[0]
+
+
+def _oppramsing(deler: list[str]) -> str:
+    return deler[0] if len(deler) == 1 else ", ".join(deler[:-1]) + " og " + deler[-1]
+
+
+def regler(grunnlag: Mapping[str, object] | None = None) -> str:
+    """Reglene til modellen (versjon 8), bygget av formene i ki_formene.py:
+    teksten kan bare ha setningene i lista, og hver av dem staar ordrett.
+    Setningene med tall for moenstrene staar ferdige under opplysningene.
+
+    Gruppens svar 19.12 kl. 16:50 (2), som for dagen: med et grunnlag nevner
+    reglene bare merkelappene for setningene som staar under opplysningene i
+    denne prompten, beskriver bare moenstrene som finnes, og sier at teksten
+    tar med bare setningen etter kolon. Uten grunnlag: reglene med alle
+    setningene (REGLER)."""
+    alle = grunnlag is None
+    g: Mapping[str, object] = grunnlag or {}
+    sjekkene = "".join(
+        f"  - {navn} 1: «{former[1]}» -1: «{former[-1]}» 0: «{former[0]}»\n" for navn, former in SJEKKENE.items()
+    )
+    retningene = " ".join(
+        f"{retning.capitalize()}: «{MED_RETNING.format(retning=retning)}»"
+        for retning in ("positiv", "negativ", "blandet")
+    )
+    beskrevet = [
+        beskrivelse
+        for beskrivelse, finnes in (
+            (_MOENSTER_20, "siste_20_vurdert" in g),
+            (_MOENSTER_5, "siste_5_kunne_telles" in g or "siste_5_samme_vei" in g),
+            (_MOENSTER_MAANED, "siste_måned_skift" in g),
+        )
+        if alle or finnes
+    ]
+    moenstrene = [
+        merkelapp(linje)
+        for linje, setning in (
+            (SETNINGEN_20, setning_om_retningene(g)),
+            (SETNINGEN_5, setning_om_samme_vei(g)),
+            (SETNINGEN_MAANED, setning_om_skift(g)),
+        )
+        if alle or setning
+    ]
+    grensene = alle or bool(g.get("merke"))
+    ordlyd = alle or ordlyd_om_hovedindeksen(g) is not None
+    tekst = (
+        _INNLEDNING
+        + (_MOENSTRENE + "".join(beskrevet) + "\n" if beskrevet else "")
+        + "Regler for teksten:\n"
+        + "- Teksten kan bare ha setningene i denne lista, ordrett, i denne rekkefølgen, og hver setning høyst én gang. "
+        "Skriv ingen andre setninger, ingen innledning og ingen avslutning.\n"
+        "- Først én setning for hver sjekk, i rekkefølgen trend, bevegelse og interesse, med formen for fortegnet i "
+        "opplysningene:\n"
+        + sjekkene
+        + f"- Så én setning om retningen, etter feltet retning i opplysningene: {retningene} Ingen: «{UTEN_RETNING}»\n"
+    )
+    if grensene:
+        tekst += (
+            f"- Står «{merkelapp(UTENFOR)}:» under opplysningene, skriver du setningen etter den, ordrett og som en "
+            "egen setning.\n"
+        )
+    else:
+        tekst += "- Skriv ingenting om grensene.\n"
+    if ordlyd:
+        tekst += (
+            f"- Om hovedindeksen kan teksten bare bruke setningen etter «{merkelapp(ORDLYDEN)}:» under "
+            "opplysningene, ordrett og som en egen setning, eller ikke si noe om hovedindeksen.\n"
+        )
+    else:
+        tekst += "- Teksten skal ikke si noe om hovedindeksen.\n"
+    if moenstrene:
+        lappene = _oppramsing([f"«{lapp}:»" for lapp in moenstrene])
+        if len(moenstrene) == 1:
+            tekst += f"- Til slutt mønstrene. Om dem kan teksten bare bruke setningen etter {lappene} under "
+            tekst += "opplysningene, ordrett og som en egen setning."
+        else:
+            tekst += f"- Til slutt mønstrene. Om dem kan teksten bare bruke setningene etter {lappene} under "
+            tekst += "opplysningene, ordrett, hver som en egen setning og i den rekkefølgen."
+        if merkelapp(SETNINGEN_5) in moenstrene:
+            tekst += f" {merkelapp(SETNINGEN_5)} er den eneste andre setningen som nevner hovedindeksen."
+        tekst += " Skriv aldri navnet på et felt i teksten.\n"
+    else:
+        tekst += "- Skriv ingen setning om mønstrene. Skriv aldri navnet på et felt i teksten.\n"
+    if grensene or ordlyd or moenstrene:
+        tekst += (
+            "- Under opplysningene står hver ferdig setning etter en merkelapp som slutter med kolon. "
+            "Ta bare med setningen etter kolon, aldri merkelappen.\n"
+        )
+    return tekst + _FORBUDENE
+
+
+REGLER = regler()
+
+
 def lag_prompt(grunnlag: Mapping[str, object]) -> str:
-    """Reglene, grunnlaget som JSON, og under det setningen om grensene,
-    ordlyden om hovedindeksen og setningene om de tre moenstrene naar de
-    finnes, i rekkefoelgen reglene gir dem. Ingenting annet kommer med."""
-    prompt = REGLER
+    """Reglene for dette grunnlaget, grunnlaget som JSON, og under det
+    setningen om grensene, ordlyden om hovedindeksen og setningene om de tre
+    moenstrene naar de finnes, i rekkefoelgen reglene gir dem. Ingenting
+    annet kommer med."""
+    prompt = regler(grunnlag)
     prompt += "\nOpplysningene:\n" + json.dumps(dict(grunnlag), ensure_ascii=False, sort_keys=True) + "\n"
     if grunnlag.get("merke"):
         prompt += UTENFOR
