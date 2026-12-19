@@ -2,8 +2,8 @@
 title: 'Story 2.29: Hent lista over Oslo Børs på nytt'
 type: 'feature'
 created: '2026-12-19'
-updated: '2026-12-19T19:58'
-status: 'draft'
+updated: '2026-12-19T20:01'
+status: 'ready-for-dev'
 route: 'dispatch'
 baseline_commit: 'df7842b3'
 context:
@@ -55,6 +55,9 @@ svaret urørt i `data/db/boerslista/symbolliste-OL-<dato i Oslo>.json` og leser 
 
 - Ingen kall når kvoten er brukt, når kvoten ikke kan leses, eller uten nøkkel. Utskriften
   sier hvorfor, med «0 kall brukt», som i dag.
+- En dag børsen er stengt, krever kommandoen ingen kurser, bare ett kall igjen av dagens.
+  På en børsdag henter den bare når det er minst 20 kall igjen av dagens, så kursene
+  alltid har kallene de trenger. Ellers 0 kall, og utskriften sier hvorfor.
 - Finnes dagens fil alt, hentes ingenting. Den leses inn, med 0 kall.
 - En demobase skrives ikke (`nekt_demobase`).
 - Kommandoen gir kode 0 når lista er lest inn, og 1 ellers.
@@ -65,9 +68,14 @@ Til slutt i hver henting, i `finally` i `kjoer` etter `hent_boerslista_om_den_ma
 en ny funksjon lista på nytt når alt dette er sant:
 
 1. Dagen i Oslo er ikke en børsdag (`not er_boersdag(dag)`): helg eller helligdag.
-2. Kursene er på plass: basen har inneværende børsdag for alle aksjene i lista
-   (`manglende_i_basen` er tom).
-3. Den nyeste lagrede lista er eldre enn 6 dager: `(dag - boerslista_dato(fil)).days > 6`.
+2. Kurshentingen i denne kjøringen er ferdig og ikke avbrutt: `_henting` er ferdig, også
+   når den stoppet med en kode (`SystemExit`). Etter Ctrl+C (`KeyboardInterrupt`) eller en
+   annen feil hentes ikke lista. En aksje som mangler kursen, stopper ikke lista: en
+   ticker som er byttet ut, som 2020, får aldri kurs igjen, og da må lista kunne hentes.
+3. Den nyeste lagrede lista i `data/db/boerslista/` (den første mappa i
+   `boerslista.mappene()`) er eldre enn 6 dager: `(dag - boerslista_dato(fil)).days > 6`.
+   Finnes ingen lagret liste der, for eksempel når lista i basen kom fra `data/proever/`,
+   regnes lista som eldre enn 6 dager.
 4. Det er minst ett kall igjen av dagens (`_hent_lista_med_kvoten`).
 
 Aldri på en børsdag, så kursene alltid får kallene først. Som i dag: ingen feil her endrer
@@ -94,8 +102,8 @@ automatisk er videre arbeid, ført i `.logs/marian-osen/issues.md`.
 | # | Spørsmålet | Avgjort |
 |---|---|---|
 | S1 | Hva er «eldre enn 6 dager»? | Datoen i filnavnet mot dagen i Oslo: mer enn 6 dager, altså fra 7. Lørdag til lørdag gir én ny liste i uka. Feiler lørdagen, prøver søndagen. |
-| S2 | Hva er «kursene er på plass»? | `manglende_i_basen` for inneværende børsdag er tom. Finnes ikke basen, eller er lista i den tom, hentes ikke lista (det gjør `hent_boerslista_om_den_mangler`). |
-| S3 | Kan kommandoen brukes på en børsdag? | Ja, men bare når kursene for dagen er på plass, samme sjekk som S2. Ellers 0 kall, og utskriften sier at kursene får kallene først. |
+| S2 | Når er kurshentingen «ferdig»? | Rettet etter gruppens svar kl. 20:00: når `_henting` er ferdig, også med en kode (`SystemExit`), men ikke etter Ctrl+C eller en annen feil. En aksje som mangler kursen, stopper ikke lista. Er tabellen `boersliste` tom, gjør `hent_boerslista_om_den_mangler` jobben som før, og den ukentlige hentingen venter til neste gang. |
+| S3 | Kan kommandoen brukes på en børsdag? | Rettet etter gruppens svar kl. 20:00: ja, men bare med minst 20 kall igjen av dagens, så kursene alltid har kallene de trenger. Ellers 0 kall, og utskriften sier hvorfor. En dag børsen er stengt, holder ett kall, og kursene kreves ikke. |
 | S4 | Hva om kommandoen kjøres to ganger samme dag? | Dagens fil skrives ikke over (AD-6). Den leses inn, med 0 kall. |
 | S5 | Hvilken liste sammenlignes? | De aktive aksjene i basen på inneværende børsdag. Hovedindeksen er ikke med. |
 | S6 | Sier også `--les-boerslista` hvilke aksjer som mangler? | Ja, med samme funksjon, fordi den også leser inn en liste. |
@@ -112,13 +120,22 @@ heller ikke etter en ny liste.
 
 **Anbefaling: a.** Det er samme selskap, og det er AHTS storyen gjelder.
 
+**Gruppens svar 19.12 kl. 20:00: a**, og `"2020"` blir stående. Bransjen er «Energi», ikke
+«Shipping»: selskapet driver nå med offshore supply og ikke tørrlast, og de fire andre
+selskapene med offshore supply-skip i `BRANSJE` har «Energi»: DOFG (DOF Group), EIOF
+(Eidesvik Offshore), HAVI (Havila Shipping) og SOFF (Solstad Offshore), sjekket av gruppen
+10.11 kl. 14:43 (`bransjesjekk-2026-11-10.md`). `AHTS` legges inn i `BRANSJE` i
+`src/ferdige_lister.py`, i alfabetisk rekkefølge, med en Rettet-linje i kontrollsjekken.
+
 ## Akseptkriteriene
 
 - **AK1:** `--hent-boerslista` bruker ett kall og leser inn den nye lista.
 - **AK2:** Ingen kall når kvoten er brukt. Utskriften sier hvorfor.
-- **AK3:** Hentingen henter lista på nytt en lørdag når lista er eldre enn 6 dager og
-  kursene er på plass. Ikke på en børsdag, ikke når lista er 6 dager eller yngre, og ikke uten
-  kall igjen.
+- **AK3:** Hentingen henter lista på nytt en lørdag når lista er eldre enn 6 dager eller
+  ingen er lagret, også når en aksje i lista mangler kursen. Ikke på en børsdag, ikke når
+  lista er 6 dager eller yngre, ikke uten kall igjen, og ikke etter Ctrl+C.
+- **AK3b:** Kommandoen henter på en børsdag bare med minst 20 kall igjen av dagens.
+- **AK3c:** AHTS står i «Følg en aksje» med bransjen «Energi» når den er på lista.
 - **AK4:** Utskriften nevner en aksje i lista som mangler i den nye lista over Oslo Børs.
 - **AK5:** Ingen feil i den ukentlige hentingen endrer utgangskoden til hentingen.
 - **AK6:** README og `docs/hjelp.md` sier det kort. Videre arbeid står i `issues.md`.
@@ -129,18 +146,23 @@ I `tests/test_hent_boerslista_2_29.py`, med falske `hent_liste` og `les_kvote` s
 kallene, `tmp_path` som data og en testbase, aldri `data/` eller `ose.db`:
 
 - Kommandoen: ett kall, fila lagret og lest inn (AK1). Kvoten brukt: 0 kall, og utskriften
-  sier hvorfor (AK2). Dagens fil finnes: 0 kall, og den leses inn (S4). En børsdag uten
-  kursene: 0 kall (S3).
-- Den ukentlige: en lørdag med en liste fra 8 dager før gir ett kall. En børsdag, en liste
-  fra 6 dager før, 0 kall igjen og kurser som mangler, gir 0 kall (AK3). En feil i kallet
-  endrer ikke koden (AK5).
+  sier hvorfor (AK2). Dagens fil finnes: 0 kall, og den leses inn (S4). En børsdag med
+  færre enn 20 kall igjen: 0 kall. En børsdag med 20: ett kall. En lørdag med ett kall
+  igjen: ett kall (AK3b).
+- Den ukentlige: en lørdag med en liste fra 8 dager før gir ett kall. En lørdag der én aksje
+  i lista mangler fredagens kurs, men lista er eldre enn 6 dager, gir ett kall. Ingen lagret
+  liste i `data/db/boerslista/` gir ett kall en lørdag. En børsdag, en liste fra 6 dager
+  før, 0 kall igjen og Ctrl+C gir 0 kall (AK3). En feil i kallet endrer ikke koden (AK5).
 - Utskriften: en aksje i lista som mangler i den nye lista, nevnes med navnet (AK4).
+- AHTS i en testbase med lista over Oslo Børs står blant aksjene som kan følges, med
+  bransjen «Energi» (AK3c).
 
 ## Dokumentene
 
 - `README.md`: raden «Følg en aksje» (linje 125) og kommandoen. `docs/hjelp.md`: to setninger.
 - `epics.md`: story 2.29. `sprint-status.yaml`: 2.29.
 - `.logs/marian-osen/issues.md`: å foreslå den nye tickeren automatisk.
+- `bransjesjekk-2026-11-10.md`: en Rettet-linje om AHTS med «Energi».
 
 ## Det som ikke endres
 
