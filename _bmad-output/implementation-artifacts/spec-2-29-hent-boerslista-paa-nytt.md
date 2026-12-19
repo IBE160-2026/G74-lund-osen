@@ -2,8 +2,8 @@
 title: 'Story 2.29: Hent lista over Oslo Børs på nytt'
 type: 'feature'
 created: '2026-12-19'
-updated: '2026-12-19T20:01'
-status: 'ready-for-dev'
+updated: '2026-12-19T20:52'
+status: 'review'
 route: 'dispatch'
 baseline_commit: 'df7842b3'
 context:
@@ -163,10 +163,59 @@ kallene, `tmp_path` som data og en testbase, aldri `data/` eller `ose.db`:
 
 ## Dokumentene
 
-- `README.md`: raden «Følg en aksje» (linje 125) og kommandoen. `docs/hjelp.md`: to setninger.
+- `README.md`: raden «Følg en aksje» (linje 125). README-en har ingen liste over kommandoene, så
+  kommandoen står i `docs/hjelp.md` og `docs/installasjon.md` (gjennomgangen, AA5).
+  `docs/hjelp.md`: noen få setninger.
 - `epics.md`: story 2.29. `sprint-status.yaml`: 2.29.
 - `.logs/marian-osen/issues.md`: å foreslå den nye tickeren automatisk.
 - `bransjesjekk-2026-11-10.md`: AHTS med «Energi» under «Lagt til etter kontrollsjekken».
+
+## Kilden til bransjen for AHTS (gruppens svar kl. 20:45, steg 3)
+
+Kontrollsjekken av bransjene 10.11 brukte ikke ICB-klassifiseringen fra Euronext for hvert
+selskap. Forslagene ble laget ut fra navnet og det som er kjent om selskapet, med definisjonene i
+tabellen «Bransjene» i `designregler.md` §4, og gruppen sjekket dem
+(`bransjesjekk-2026-11-10.md`, Fremgangsmåten punkt 2, og sesjonsloggen
+`937-2026-11-11-00-31-57-bransjeforslag-for-hele-boerslista.md`). Etter regelen i svaret
+beholder AHTS derfor «Energi», som DOFG, EIOF, HAVI og SOFF. Euronext klassifiserer AHTS med ICB
+50206030 Marine Transportation, som er «Shipping» i kolonnen «Hos Euronext (ICB)» i §4. Den
+kolonnen sier hvilken ICB-gruppe hver bransje svarer til, men ble ikke slått opp per selskap.
+Videre arbeid i `issues.md`: bransjen til nye aksjer slås i dag opp for hånd.
+
+## Gjennomgangen med fire roller (19.12) og gruppens svar kl. 20:45
+
+Blind Hunter (BH), Edge Case Hunter (ECH), Verification Gap (VG) og Acceptance Auditor (AA) leste
+`df7842b3..92c1922a`. Ingen høye funn.
+
+| Funn | Grad | Avgjort |
+|---|---|---|
+| BH1/ECH1: en avkortet, men gyldig liste byttes inn og står i sju dager | middels | Rettet etter svaret: en ny liste med under halvparten så mange aksjer som tabellen lagres (AD-6), men leses ikke inn, og utskriften sier fra med begge antallene. Gjelder den ukentlige hentingen og `--hent-boerslista`, også dagens fil. `--les-boerslista` leser som før, så en liste som er riktig, kan leses inn for hånd. |
+| VG1: ingen test av at en annen feil i kurshentingen stopper lista | middels | Rettet: testen. |
+| VG2: testen av AK5 nådde ikke vakten i `kjoer` | middels | Rettet: testen bytter ut `hent_boerslista_hver_uke` med en som feiler. |
+| VG3: kodene fra kommandoen var utestet i de fleste feilveiene | middels | Rettet: tester uten nøkkel, med innlesing som feiler, og med en tom dagens fil. |
+| AA1: teksten lovet at nye aksjer og nye tickere kan følges | middels | Rettet: hjelpen og utskriften sier at de må ha en bransje i appen. |
+| ECH4: et kall som feiler, prøves i hver kjøring, opptil fire av helgens kall | lav | Rettet etter svaret: høyst ett forsøk om dagen i Oslo. Merket `siste-ukentlige-forsoek.txt` i `data/db/boerslista/` får dagen før kvoten leses. |
+| ECH5: en lagret fil med dato fram i tid stopper lista | lav | Rettet: den regnes som gammel, og utskriften ber om å sjekke klokka. `listefil` velger den fortsatt foran nyere filer, så til den datoen er passert, prøves lista én gang hver dag børsen er stengt. |
+| BH4: en feil i `meld_endringene` etter innlesingen gir en traceback | lav | Rettet. |
+| BH5: en test fulgte den ekte klokka | lav | Rettet. |
+| BH6/VG6: en påstand i `test_bransjene_8_22` var alltid sann | lav | Rettet: tatt ut, med en Rettet-linje. |
+| VG4, VG5: `minst=1` og S7 var ikke låst | lav | Rettet: testene. |
+| AA2, AA3: README og hjelpen sa ikke at lista bare hentes når en henting kjører, og ikke «ingen lagret» | lav | Rettet. |
+| AA4: kontrollsjekken nevnte selskapsnavn | lav | Rettet: bare tickerne. |
+| AA5: README-en nevner ikke kommandoen | lav | Avgjort i økta: README-en har ingen liste over kommandoer (under «Dokumentene»). |
+| ECH3: docstringen tok feil om en base som ikke er migrert | lav | Rettet: docstringen. |
+
+**Kjent og godtatt (gruppens svar kl. 20:45, steg 2):**
+
+- **BH2/AA6:** `SystemExit` fra kurshentingen regnes alltid som ferdig. Det gjelder også når
+  `_henting` stopper selv: etter 23:50, når kvoten ikke kan leses, eller når bonuskvoten synker.
+  Den ukentlige hentingen kan da bruke ett kall av dagens, og aldri fra bonuskvoten.
+  Å regne `SystemExit` som ferdig trengs for tilfellet med 2020, der én aksje aldri får kurs.
+- **ECH2:** blir en ny liste lagret, men kan ikke leses inn, for eksempel fordi webserveren
+  holder skrivelåsen, står den gamle lista i inntil sju dager. Utskriften «Neste henting leser
+  den inn uten kall» stemmer bare når tabellen er tom. `--les-boerslista` leser den inn for hånd.
+- **BH3:** grensen på 20 kall gjør at kommandoen på en børsdag bare kan brukes før noe kall er
+  brukt. Det er gruppens regel fra svaret kl. 20:00.
 
 ## Det som ikke endres
 

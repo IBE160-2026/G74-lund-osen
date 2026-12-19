@@ -55,11 +55,14 @@ class TestTabellen:
         assert hashlib.sha256(linjer.encode("utf-8")).hexdigest() == SHA256
 
     def test_de_som_er_lagt_til_etter_kontrollsjekken(self):
-        """Story 2.29: ville feilet hvis en aksje var lagt til i BRANSJE etter
-        10.11 uten å stå i ETTER, eller en i ETTER manglet eller hadde en
-        annen bransje."""
+        """Story 2.29: ville feilet hvis en aksje i ETTER manglet i BRANSJE
+        eller hadde en annen bransje. En aksje som er lagt til i BRANSJE uten
+        å stå i ETTER, fanges av test_de_295_med_antallet_og_sha256_fra_instruksjonen.
+
+        Rettet 2026-12-19 (gjennomgangen, BH6/VG6): påstanden om at ETTER og
+        _ekte() ikke har noe felles, er tatt ut. Den var alltid sann, fordi
+        _ekte() tar bort ETTER."""
         assert {k: ferdige_lister.BRANSJE[k] for k in ETTER} == ETTER
-        assert not set(ETTER) & set(_ekte())
 
     def test_multi_og_scoin_er_ute_og_demoen_staar_som_foer(self):
         """Svaret kl. 14:43 (MULTI, fusjon) og kl. 15:22 (SCOIN, under

@@ -28,6 +28,8 @@ from test_fetch_prices import NOEKKEL, kjoer_23, kjoer_23_kode, kvote
 FREDAG = datetime(2026, 10, 2, 20, 0, tzinfo=timezone.utc)
 FREDAG_DAGTID = datetime(2026, 10, 2, 10, 0, tzinfo=timezone.utc)
 LOERDAG = datetime(2026, 10, 3, 11, 0, tzinfo=timezone.utc)
+LOERDAG_KVELD = datetime(2026, 10, 3, 20, 45, tzinfo=timezone.utc)
+SOENDAG = datetime(2026, 10, 4, 11, 0, tzinfo=timezone.utc)
 DAGENS = "symbolliste-OL-2026-10-03.json"
 
 
@@ -64,9 +66,9 @@ def uke(tmp_path):
     raa, base = tmp_path / "data" / "raa", tmp_path / "data" / "db" / "ose.db"
     mapper = boerslista.mappene(tmp_path / "data")
 
-    def fredag(lagret=(0, "2026-09-25"), hent=None):
-        _fil(mapper[lagret[0]], lagret[1], GAMMEL)
-        liste = FalskListe(json.dumps(GAMMEL).encode("utf-8"))
+    def fredag(lagret=(0, "2026-09-25"), hent=None, rader=GAMMEL):
+        _fil(mapper[lagret[0]], lagret[1], rader)
+        liste = FalskListe(json.dumps(rader).encode("utf-8"))
         kw = {"hent_liste": liste, "listemapper": mapper}
         if hent is None:
             _, _, ut = kjoer_23(raa, base, FREDAG, **kw)
@@ -74,12 +76,12 @@ def uke(tmp_path):
             _, _, ut = kjoer_23_kode(raa, base, FREDAG, hent=hent, **kw)
         return liste, ut
 
-    def loerdag(liste, kode=False, **kw):
+    def loerdag(liste, kode=False, naar=LOERDAG, **kw):
         kw.setdefault("listemapper", mapper)
         kw["hent_liste"] = liste
         if kode:
-            return kjoer_23_kode(raa, base, LOERDAG, **kw)
-        return kjoer_23(raa, base, LOERDAG, **kw)
+            return kjoer_23_kode(raa, base, naar, **kw)
+        return kjoer_23(raa, base, naar, **kw)
 
     return SimpleNamespace(fredag=fredag, loerdag=loerdag, mapper=mapper, base=base, raa=raa)
 
@@ -188,6 +190,117 @@ class TestHverUke:
         assert not (uke.mapper[0] / DAGENS).exists()
         assert "Lista over Oslo Børs" not in ut
 
+    def test_en_annen_feil_i_kurshentingen_gir_0_kall(self, uke, monkeypatch):
+        """Gjennomgangen, VG1: ville feilet hvis lista ble hentet når
+        kurshentingen stoppet med en annen feil enn en kode eller Ctrl+C. Uten
+        sjekken av ferdig ville lista blitt hentet, fordi den er 8 dager gammel."""
+        uke.fredag()
+
+        def feiler(*_a, **_kw):
+            raise RuntimeError("i testen")
+
+        monkeypatch.setattr(fp, "_henting", feiler)
+        ny = FalskListe(NY_SVAR)
+        with pytest.raises(RuntimeError):
+            uke.loerdag(ny)
+        assert ny.kall == [] and not (uke.mapper[0] / DAGENS).exists()
+
+    def test_en_feil_i_den_ukentlige_endrer_ikke_hentingen(self, uke, monkeypatch):
+        """Gjennomgangen, VG2 (AK5): ville feilet hvis et unntak fra den
+        ukentlige hentingen slapp ut av kjoer, eller endret det kjoer gir."""
+        uke.fredag()
+
+        def feiler(*_a, **_kw):
+            raise RuntimeError("i testen")
+
+        monkeypatch.setattr(fp, "hent_boerslista_hver_uke", feiler)
+        fil, kall, ut = uke.loerdag(FalskListe(NY_SVAR))
+        assert fil is None and kall == []
+        assert "Lista over Oslo Børs: feil (RuntimeError). Hentingen går som før." in ut
+
+    def test_ett_kall_igjen_er_nok(self, uke):
+        """Gjennomgangen, VG4: ville feilet hvis den ukentlige krevde mer enn
+        ett kall igjen av dagens, som kommandoen på en børsdag."""
+        uke.fredag()
+        ny = FalskListe(NY_SVAR)
+        uke.loerdag(ny, les_kvote=kvote(brukt=19, dato="2026-10-03"))
+        assert ny.kall == [NOEKKEL]
+
+    def test_hoeyst_ett_forsoek_per_dag(self, uke):
+        """Gruppens svar kl. 20:45, ECH4: ville feilet hvis et kall som feiler,
+        ble prøvd igjen i neste kjøring samme dag i Oslo. Neste dag prøves
+        det på nytt."""
+        import requests
+
+        uke.fredag()
+        feiler = FalskListe(feil=requests.ConnectionError("i testen"))
+        uke.loerdag(feiler)
+        assert feiler.kall == [NOEKKEL]
+        igjen = FalskListe(NY_SVAR)
+        _, _, ut = uke.loerdag(igjen, naar=LOERDAG_KVELD)
+        assert igjen.kall == [] and "alt forsøkt" in ut and "0 kall brukt" in ut
+        soendag = FalskListe(NY_SVAR)
+        uke.loerdag(soendag, naar=SOENDAG)
+        assert soendag.kall == [NOEKKEL]
+        assert (uke.mapper[0] / "symbolliste-OL-2026-10-04.json").read_bytes() == NY_SVAR
+
+    def test_en_fil_med_dato_fram_i_tid_stopper_ikke_lista(self, uke):
+        """Gjennomgangen, ECH5: ville feilet hvis en lagret liste med en dato
+        etter dagen i dag ga negativ alder og stoppet lista."""
+        uke.fredag(lagret=(0, "2026-12-01"))
+        ny = FalskListe(NY_SVAR)
+        uke.loerdag(ny)
+        assert ny.kall == [NOEKKEL]
+
+
+# --- Gruppens svar kl. 20:45, steg 1: en liste som er for kort ----------------
+
+
+class TestForKort:
+    EN = json.dumps([_rad("EQNR", "Equinor ASA")]).encode("utf-8")
+
+    def test_ukentlig_et_svar_med_en_aksje_leses_ikke_inn(self, uke):
+        """Ville feilet hvis en ny liste med under halvparten så mange aksjer
+        som tabellen ble lest inn, eller ikke ble lagret (AD-6)."""
+        uke.fredag()
+        foer = _kodene(uke.base)
+        ny = FalskListe(self.EN)
+        _, _, ut = uke.loerdag(ny)
+        assert ny.kall == [NOEKKEL]
+        assert (uke.mapper[0] / DAGENS).read_bytes() == self.EN
+        assert _kodene(uke.base) == foer
+        assert f"bare 1 aksje, under halvparten av de {len(foer)}" in ut and "står ikke lenger" not in ut
+
+    def test_kommandoen_leser_ikke_inn_et_svar_med_en_aksje(self, kommando, capsys):
+        """Ville feilet hvis --hent-boerslista leste inn en liste med under
+        halvparten så mange aksjer som tabellen."""
+        base = lagring_sqlite.BASE_STI
+        base.parent.mkdir(parents=True, exist_ok=True)
+        tilkobling = aapne_base(base)
+        try:
+            import valg
+
+            _fil(_mappa(), "2026-09-01", GAMMEL)
+            valg.les_boerslista(tilkobling, _mappa() / "symbolliste-OL-2026-09-01.json")
+        finally:
+            tilkobling.close()
+        foer = _kodene(base)
+        kode, liste = kommando(svar=self.EN)
+        ut = capsys.readouterr().out
+        assert kode == 1 and liste.kall == [NOEKKEL]
+        assert (_mappa() / DAGENS).read_bytes() == self.EN
+        assert _kodene(base) == foer
+        assert f"under halvparten av de {len(foer)}" in ut
+
+    def test_halvparten_eller_mer_leses_inn(self, uke):
+        """Ville feilet hvis grensen var noe annet enn halvparten: 8 av 16
+        leses inn."""
+        uke.fredag()
+        atte = json.dumps(GAMMEL[:8]).encode("utf-8")
+        ny = FalskListe(atte)
+        uke.loerdag(ny)
+        assert _kodene(uke.base) == sorted(r["Code"] for r in GAMMEL[:8])
+
 
 # --- Utskriften etter en ny liste (AK4) ----------------------------------------
 
@@ -206,11 +319,20 @@ class TestUtskriften:
 
     def test_nye_uten_bransje_nevnes(self, uke):
         """S7: ville feilet hvis en ny aksje uten bransje i appen ikke ble
-        nevnt, eller AHTS, som har en, ble nevnt."""
-        uke.fredag()
-        _, _, ut = uke.loerdag(FalskListe(NY_SVAR))
+        nevnt, eller AHTS, som har en, ble nevnt. Gjennomgangen, VG5: GML er
+        uten bransje i både den gamle og den nye lista, og er ikke ny."""
+        gml = _rad("GML", "Gammel uten bransje ASA")
+        uke.fredag(rader=[*GAMMEL, gml])
+        _, _, ut = uke.loerdag(FalskListe(json.dumps([*NY, gml]).encode("utf-8")))
         linje = next(linje for linje in ut.splitlines() if "uten bransje" in linje)
-        assert "NYA" in linje and "AHTS" not in linje
+        assert "NYA" in linje and "AHTS" not in linje and "GML" not in linje
+        assert "før bransjen er lagt inn i appen" in linje
+
+    def test_foerste_liste_nevner_ingen_nye(self, kommando, capsys):
+        """Gjennomgangen, VG5: ville feilet hvis den første lista i en tom
+        tabell ga linja om nye uten bransje, som da ville nevnt alle."""
+        kommando()
+        assert "uten bransje" not in capsys.readouterr().out
 
     def test_ingen_aksje_mangler_gir_ingen_linje(self, uke):
         """Ville feilet hvis utskriften nevnte en aksje som mangler, når alle
@@ -219,9 +341,11 @@ class TestUtskriften:
         _, _, ut = uke.loerdag(FalskListe(json.dumps(GAMMEL).encode("utf-8")))
         assert "står ikke lenger" not in ut and "uten bransje" not in ut
 
-    def test_les_boerslista_nevner_aksjen_som_mangler(self, capsys):
+    def test_les_boerslista_nevner_aksjen_som_mangler(self, capsys, monkeypatch):
         """S6: ville feilet hvis --les-boerslista leste inn en ny liste uten å
-        si hvilke aksjer i lista som mangler i den."""
+        si hvilke aksjer i lista som mangler i den. Gjennomgangen, BH5: klokka
+        er fast, ikke den ekte."""
+        monkeypatch.setattr(fp, "naa", lambda: LOERDAG)
         base = lagring_sqlite.BASE_STI
         base.parent.mkdir(parents=True, exist_ok=True)
         aapne_base(base).close()
@@ -239,11 +363,11 @@ def kommando(monkeypatch):
     """main med de falske nettfunksjonene. kommando(klokke, kvote) gir
     (kode, liste, utskrift)."""
 
-    def kjoer(klokke=LOERDAG, les_kvote=None, svar=NY_SVAR):
+    def kjoer(klokke=LOERDAG, les_kvote=None, svar=NY_SVAR, noekkel=lambda: NOEKKEL):
         liste = FalskListe(svar)
         monkeypatch.setattr(fp, "hent_boerslista", liste)
         monkeypatch.setattr(fp, "hent_kvote", les_kvote or kvote(brukt=19, dato="2026-10-03"))
-        monkeypatch.setattr(fp, "hent_api_nokkel", lambda: NOEKKEL)
+        monkeypatch.setattr(fp, "hent_api_nokkel", noekkel)
         monkeypatch.setattr(fp, "naa", lambda: klokke)
         with pytest.raises(SystemExit) as slutt:
             fp.main(["--hent-boerslista"])
@@ -308,6 +432,50 @@ class TestKommandoen:
         aapne_base(base).close()
         kommando()
         assert "EQNR (Equinor) står ikke lenger på lista over Oslo Børs." in capsys.readouterr().out
+
+    def test_uten_noekkel_gir_kode_1_og_0_kall(self, kommando, capsys):
+        """Gjennomgangen, VG3: ville feilet hvis kommandoen ga kode 0, eller
+        brukte et kall, uten nøkkel."""
+
+        def mangler():
+            raise SystemExit(1)
+
+        kode, liste = kommando(noekkel=mangler)
+        assert kode == 1 and liste.kall == []
+        assert "uten nøkkel" in capsys.readouterr().out
+
+    def test_innlesingen_feiler_gir_kode_1(self, kommando, monkeypatch):
+        """Gjennomgangen, VG3: ville feilet hvis kommandoen ga kode 0 når
+        lista ble lagret, men ikke kunne leses inn."""
+        import valg
+
+        def feiler(*_):
+            raise ValueError("i testen")
+
+        monkeypatch.setattr(valg, "les_boerslista", feiler)
+        kode, liste = kommando()
+        assert kode == 1 and liste.kall == [NOEKKEL]
+
+    def test_dagens_fil_uten_aksjer_gir_kode_1(self, kommando, capsys):
+        """Gjennomgangen, VG3: ville feilet hvis en tom dagens fil ble skrevet
+        over, brukte et kall eller ga kode 0."""
+        _mappa().mkdir(parents=True)
+        (_mappa() / DAGENS).write_bytes(b"[]")
+        kode, liste = kommando()
+        assert kode == 1 and liste.kall == []
+        assert (_mappa() / DAGENS).read_bytes() == b"[]"
+        assert "0 kall brukt" in capsys.readouterr().out
+
+    def test_en_feil_i_utskriften_stopper_ikke_kommandoen(self, kommando, monkeypatch):
+        """Gjennomgangen, BH4: ville feilet hvis en feil i meld_endringene,
+        etter at lista er lest inn, ga en traceback eller kode 1."""
+
+        def feiler(*_):
+            raise KeyError("i testen")
+
+        monkeypatch.setattr(fp, "lista_fra_basen", feiler)
+        kode, _ = kommando()
+        assert kode == 0
 
     def test_kan_ikke_kombineres(self, capsys):
         """Ville feilet hvis --hent-boerslista ble godtatt sammen med et annet

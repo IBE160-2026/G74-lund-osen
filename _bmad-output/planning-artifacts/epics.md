@@ -2467,6 +2467,7 @@ Som **bruker** vil jeg at lista over aksjene på Oslo Børs holdes oppdatert, s�
 - `--hent-boerslista` bruker ett kall, lagrer svaret urørt i `data/db/boerslista/` og leser det inn. Ingen kall når kvoten er brukt, og på en børsdag bare med minst 20 kall igjen av dagens. Dagens fil skrives ikke over og leses inn uten kall
 - Hentingen henter lista på nytt en lørdag når den nyeste i `data/db/boerslista/` er eldre enn 6 dager eller ingen er lagret der, også når en aksje i lista mangler fredagens kurs. Ikke på en børsdag, ikke med en liste fra 6 dager før, ikke uten kall igjen og ikke etter Ctrl+C. En feil i kallet endrer ikke koden hentingen gir
 - Utskriften etter en ny liste nevner en aksje i lista som ikke lenger står på den, med navnet, og nye aksjer uten bransje. Også `--les-boerslista`
+- Gruppens svar kl. 20:45: en ny liste med under halvparten så mange aksjer som tabellen lagres, men leses ikke inn, og den gamle står. Høyst ett forsøk med den ukentlige hentingen om dagen, også når kallet feiler
 - AHTS står i `BRANSJE` som Energi, som DOFG, EIOF, HAVI og SOFF, og kan følges når den er på lista. 2020 står som før
 - **Ville feilet hvis:** en aksje som mangler kursen, stoppet lista, så en ticker som er byttet ut, låste lista for godt
 

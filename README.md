@@ -122,7 +122,7 @@ Demoen og den ekte versjonen kan ikke kjøre samtidig. Lukk den ene før du åpn
 | Trenger | En gratis nøkkel fra EODHD, og 9,5 GB ledig, eller 15,3 GB hvis Ollama ikke er installert fra før, for KI-teksten på Windows | Ingen konto og ingen nøkkel |
 | Klar | Etter første henting, som skjer når appen startes første gang (ca. 8 minutter). Før kl. 22 på en børsdag hentes forrige børsdag. Børsdagene før får signalet regnet i ettertid, merket «i ettertid» og uten KI-tekst | Med en gang |
 | KI-tekst | Gemma på maskinen, installert automatisk første gang på Windows, eller en egen nøkkel til en KI-tjeneste. Uten modell sier siden hvorfor | Ferdige tekster for siste dag, også «Børsdagen kort fortalt», laget én gang med Gemma |
-| Følg en aksje | Lista over aksjene på Oslo Børs, hentet ved første henting og på nytt hver uke | De oppdiktede selskapene |
+| Følg en aksje | Lista over aksjene på Oslo Børs, hentet ved første henting, og på nytt én gang i uka når en henting kjører en dag børsen er stengt | De oppdiktede selskapene |
 | Dagen | Den siste børsdagen som er hentet | Fast: fredag 09.10.2026 |
 | Notatene | Notatkort, ett per aksje, lagret i basen på maskinen | Notatkort, bare til demoen startes på nytt |
 | Endringer i lista | Venter på hentingen etter kl. 22 | Tas ikke i bruk, fordi demoen ikke henter |
