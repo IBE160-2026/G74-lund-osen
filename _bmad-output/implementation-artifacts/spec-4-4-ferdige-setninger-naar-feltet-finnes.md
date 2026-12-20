@@ -2,7 +2,7 @@
 title: 'Story 4.4: ferdige setninger når feltet finnes, og en reservetekst når kontrollen stopper KI-teksten'
 type: 'feature'
 created: '2026-12-18'
-updated: '2026-12-20T20:42'
+updated: '2026-12-20T20:48'
 status: 'review'
 route: 'dispatch'
 baseline_commit: 'df7842b3'
@@ -433,3 +433,26 @@ kjører kontrollen og skriver ut svaret uten å lagre. Den bygges ikke uten at g
 sier fra (regel 9).
 
 Ført 20.12 kl. 20:42 (`date`). Prøve 3 kjøres før kl. 22:15.
+
+## Gjennomgangen 20.12
+
+Én agent på Opus tok de fire rollene, bare med lesing, på `dc0a1c28..29c6684b`: blind
+leser (BL), grensetilfeller (ECH), testhull (TH) og akseptkriteriene (AKF). Den fant 9
+funn, alle lave, og sa at a), c) og d) er oppfylt og at kontrollen er uendret. AKF fant
+ingen egne funn. Ingen funn er middels eller over, så regel 25 holder ingen åpen. Bare
+BL1 er rettet, fordi det er dokumentasjon. De andre står til etter prøve 3, så koden og
+avtrykkene ikke endres mens gruppen prøver grenen.
+
+| Id | Grad | Funnet | Utfall |
+|---|---|---|---|
+| BL1 | lav | den nye setningen i `docs/hjelp.md` sto foran «Ellers sier linja hvorfor», så «Ellers» viste til hjelpen | rettet: setningen står etter «Dagen er uten KI-tekst.» |
+| BL2 | lav | to nye kommentarer i `src/ki_dagen.py` har æ, ø og å, der fila ellers skriver uten | står til etter prøve 3, fordi avtrykket av fila endres |
+| BL3 | lav | testen for dagen uten noen merkelapp har navn fra dag-4 og er alltid sann | står til etter prøve 3 |
+| ECH1 | lav | formen for navnene står fortsatt under opplysningene, etter en innledning | står: holdt utenfor a). Følges i prøve 3, og kontrollen stopper innledningen |
+| ECH2 | lav | `reglene()` filtrerer etter at setningene er satt inn, så et bransjenavn med en feltstreng ville ødelagt prompten | står: bransjenavnene er bokstaver (`_F_MEST`). Om de kan ha « », er ikke slått opp |
+| TH1 | lav | egenskapstesten sjekker ikke at ingen `{…}` eller tom linje står igjen i reglene | står til etter prøve 3 |
+| TH2 | lav | ingen test sier rett ut at setningen om reserveteksten mangler i demoen | står til etter prøve 3 |
+| TH3 | lav | ingen test binder sitatet i `docs/hjelp.md` til `RESERVE_I_HJELPEN` | står til etter prøve 3 |
+| TH4 | lav | `"ordrett" in reglene` var sann også på dag-4, fordi ordet står i regelen om navnene | står til etter prøve 3 |
+
+Talt: 1 rettet og 8 som står, alle lave.
