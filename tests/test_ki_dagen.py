@@ -317,6 +317,17 @@ AVTRYKK = {
     "dag-2": "cf1e7f7577f9f3afa07d1b7ca0db65845d9daecf9ef6cbf4ab472a6a33340c7a",
     # Story 10.11: formene med «mest» sier «av bransjene med minst to aksjer».
     "dag-3": "fd1f011d0d433374d1f28c16cbcbf0f225f07ea331d3165af6381ecad166bc7f",
+    # Story 4.4: setningene om uka, antallet mot vanlig og bransjene ferdige
+    # under opplysningene. Teksten til dag-3 staar i src/ki_dagen.py paa
+    # df7842b3. Demoteksten for dagen er laget med dag-3.
+    # Gruppens prøve 19.12 (svaret kl. 16:45): merkelappene bare for setningene
+    # som står under opplysningene. Versjonen står som dag-4, fordi main og
+    # kveldsjobben har dag-3. Var 0f1d68a7....
+    "dag-4": "440144af5e5e0f370af8e62838c0ad44340d0a568207686e565ff02017f6984c",
+    # Gruppens svar 20.12 kl. 18:55 (a og c): de ferdige setningene står i
+    # reglene uten merkelapp, etter prøve 2. Teksten til dag-4 står i
+    # src/ki_dagen.py på dc0a1c28.
+    "dag-5": "54c169be895e4c662cc1fbfa2cd0990f1b278b7e7b4a39f2421bf301e4b7fb96",
 }
 
 
@@ -326,6 +337,20 @@ def promptens_avtrykk() -> str:
     tekst += ki_dagen.SETNINGEN_NAVN + inspect.getsource(ki_dagen.setning_om_navnene)
     # Svaret 11.11 kl. 19:30: formen for én bransje og reglene() som velger den.
     tekst += ki_dagen.BRANSJEFORMEN + inspect.getsource(ki_dagen.reglene)
+    # Story 4.4 (dag-4): de fire setningene appen gir ferdige, og funksjonene.
+    # Rettet 2026-12-20 (dag-5, gruppens svar kl. 18:55): plassene i reglene der
+    # setningene står uten merkelapp, i stedet for linjene med merkelappen.
+    tekst += (
+        repr(ki_dagen._MOT_ORD)
+        + ki_dagen.AV_BRANSJENE
+        + inspect.getsource(ki_dagen.setning_om_uka)
+        + inspect.getsource(ki_dagen.setning_om_vanlig)
+        + inspect.getsource(ki_dagen.setning_om_mest_opp)
+        + inspect.getsource(ki_dagen.setning_om_mest_ned)
+        # Gruppens prøve 19.12: det reglene() tar ut for setninger som mangler.
+        + "".join(plass + "".join(felter) for plass, _lag, felter in ki_dagen._MED_SETNING)
+        + ki_dagen._NAVNEREGELEN
+    )
     return hashlib.sha256(tekst.replace("\r\n", "\n").encode("utf-8")).hexdigest()
 
 
@@ -400,7 +425,9 @@ class _Teller(FalskModell):
 
     def lag_tekst(self, prompt):
         # Svaret 11.11 kl. 19:30: reglene har formen for én bransje bare uten «mest».
-        if prompt.startswith(REGLER_DAGEN.split("{bransjeformen}")[0]):
+        # Rettet 2026-12-19 (gruppens prøve): reglene() tar ut linjer for setninger
+        # som mangler, så prompten kjennes på første linje.
+        if prompt.startswith(REGLER_DAGEN.split("\n", 1)[0]):
             self.dagkall += 1
             self.kall += 1
             return Modellsvar(tekst="Hovedindeksen steg tirsdag.", modell="gemma4:e4b")
@@ -825,8 +852,11 @@ class TestDemoen:
         import demo
         from demo_ki import dagens_promptavtrykk, les_dagsraden
 
-        rad = les_dagsraden(prompt=dagens_promptavtrykk())
-        assert rad.emne.dato == demo.SLUTTDATO and rad.promptversjon == DAGSPROMPTVERSJON
+        # Rettet 2026-12-18 (story 4.4): demoteksten er laget med dag-3 og staar,
+        # saa den leses med avtrykket for dag-3, ikke prompten slik den er naa.
+        rad = les_dagsraden(prompt=AVTRYKK["dag-3"])
+        assert dagens_promptavtrykk() == AVTRYKK[DAGSPROMPTVERSJON]
+        assert rad.emne.dato == demo.SLUTTDATO and rad.promptversjon == "dag-3"
         assert rad.besto and kontroller_dagen(rad.tekst, rad.grunnlag).besto
 
     def test_forsiden_i_demoen_viser_teksten(self, monkeypatch):

@@ -104,14 +104,18 @@ from boersdag import forrige_boersdag, innevaerende_boersdag, norsk_dato
 from dagsgrunnlag import dagsgrunnlag, vanlig_fra
 from hovedindeks import valgt_indeks
 from ki_anthropic import AnthropicModell
-from ki_dagen import dagsrad_uten_kall, lag_dagsrad
+from ki_dagen import DAGSPROMPTVERSJON, dagsrad_uten_kall, kontroller_dagen, lag_dagsrad
+from ki_eksempel import tekst_om_aksjen, tekst_om_dagen
+from ki_formene import ordlyd_om_hovedindeksen
 from ki_gemini import GeminiModell
 from ki_grunnlag import ki_grunnlag, lag_dagsbilde
+from ki_kontroll import kontroller
 from ki_lokal import FERSK, LASTEGRENSE, LASTING_FEILET_FIL, LASTINGEN, STANDARD_URL, TIDEN_UTE, OllamaModell, varighet
 from ki_modell import SVARET, TJENESTEN, Modell, lag_ki_rad_med_slag
 from ki_openai import OpenAIModell
+from ki_prompt import PROMPTVERSJON
 from ki_visning import MODELL_KLAR_FIL
-from kilogg import Emne, IkkeInnevaerendeBoersdag, KIRad
+from kilogg import AKSJE, DAG, Emne, IkkeInnevaerendeBoersdag, KIRad, Reservetekst
 from kursdata import AKSJEUNIVERS, Aksje
 from lagring_sqlite import SqliteIndekslager, SqliteKILogg, SqliteKurslager, SqliteVurderingslager, aapne_base
 from moenstrene import lag_moenstrene
@@ -407,6 +411,51 @@ def merk_klar(merke: Path | None, klar: bool, dato: date, skriv: Callable[[str],
         skriv(f"KI-teksten: {merke.name} kunne ikke {'skrives' if klar else 'slettes'} ({type(feil).__name__}).")
 
 
+def lag_reservetekst(rad: KIRad) -> Reservetekst | None:
+    """Story 4.4 (gruppens svar 18.12 kl. 22:47): teksten etter faste regler
+    naar kontrollen stoppet KI-teksten, av det samme grunnlaget som modellen
+    fikk (ki_eksempel.py), og kjoert gjennom den samme kontrollen. None naar
+    teksten besto, eller modellen feilet."""
+    if rad.besto or rad.modellen_feilet or rad.emne.slag not in (AKSJE, DAG):
+        return None
+    if rad.emne.slag == DAG:
+        tekst, versjon = tekst_om_dagen(rad.grunnlag), DAGSPROMPTVERSJON
+        svar = kontroller_dagen(tekst, rad.grunnlag)
+    else:
+        tekst, versjon = tekst_om_aksjen(rad.grunnlag, ordlyd_om_hovedindeksen(rad.grunnlag)), PROMPTVERSJON
+        svar = kontroller(tekst, rad.grunnlag)
+    return Reservetekst(emne=rad.emne, tekst=tekst, besto=svar.besto, grunn=svar.grunn, promptversjon=versjon)
+
+
+def _skriv_reserve(logg: SqliteKILogg, rad: KIRad, skriv: Callable[[str], None]) -> bool | None:
+    """Reserveteksten for raden som ble skrevet. Gir om den besto, eller None
+    naar ingen ble lagret. En feil her stopper verken hentingen eller resten
+    av KI-tekstene (NFR-04)."""
+    try:
+        reserve = lag_reservetekst(rad)
+        if reserve is None or not logg.skriv_reserve(reserve):
+            return None
+        return reserve.besto
+    except (IkkeInnevaerendeBoersdag, AssertionError):
+        # Gjennomgangen av 4.4 (ECH2): nettsperren i testene skal synes, som i lag_ki_tekster.
+        raise
+    except Exception as feil:  # NFR-04
+        skriv(f"Reserveteksten for {rad.emne.symbol or 'dagen'} kunne ikke lagres: {type(feil).__name__}.")
+        return None
+
+
+def _om_reservene(besto: int, besto_ikke: int) -> str:
+    """Story 4.4, gjennomgangen (BL1): « (2 fikk en reservetekst som besto,
+    og for 1 besto heller ikke reserveteksten)», med bare delene som ikke er
+    0, og ingenting naar ingen reservetekst ble lagret."""
+    deler = []
+    if besto:
+        deler.append(f"{besto} fikk en reservetekst som besto")
+    if besto_ikke:
+        deler.append(f"for {besto_ikke} besto heller ikke reserveteksten")
+    return f" ({', og '.join(deler)})" if deler else ""
+
+
 def lag_ki_tekster(
     base_sti: Path,
     dato: date,
@@ -442,6 +491,8 @@ def lag_ki_tekster(
         merk_klar(merke, False, dato, skriv)
         return True
     besto = stoppet = feilet = sto = 0
+    # Story 4.4: de stoppede som fikk en reservetekst som besto, og som ikke besto.
+    reserve_besto = reserve_besto_ikke = 0
     # Story 10.15 (G11 i kodegjennomgangen av v1): feilene som gjaldt bare det
     # ene svaret, og om grensen for slike paa rad ble naadd, til utskriften.
     bare_svaret = 0
@@ -566,6 +617,9 @@ def lag_ki_tekster(
                 feilet += 1
             else:
                 stoppet += 1
+                reserve = _skriv_reserve(logg, rad, skriv)
+                reserve_besto += reserve is True
+                reserve_besto_ikke += reserve is False
         if dagens_grunnlag is not None:
             emne = Emne.dagen(dato)
             if skrivbar() != dato:
@@ -582,6 +636,9 @@ def lag_ki_tekster(
                 om_dagen = "modellen feilet"
             else:
                 om_dagen = "ble stoppet av kontrollen"
+                reserve = _skriv_reserve(logg, rad, skriv)
+                if reserve is not None:
+                    om_dagen += ", og reserveteksten " + ("besto" if reserve else "besto heller ikke")
     except IkkeInnevaerendeBoersdag:
         skriv(
             f"KI-teksten stoppet: det er blitt en ny børsdag siden kjøringen startet, og "
@@ -600,14 +657,17 @@ def lag_ki_tekster(
     # T3: modellen ga tekst, ogsaa en tekst kontrollen stoppet, saa merket
     # skrives. Feilet modellen for alle radene som ble skrevet, slettes det.
     # Ble ingen rader skrevet, staar merket som det var.
-    if besto + stoppet or om_dagen in ("besto kontrollen", "ble stoppet av kontrollen"):
+    if besto + stoppet or (om_dagen or "").startswith(("besto kontrollen", "ble stoppet av kontrollen")):
         merk_klar(merke, True, dato, skriv)
     elif feilet or om_dagen == "modellen feilet":
         merk_klar(merke, False, dato, skriv)
     skriv(
         f"KI-tekst for børsdagen {dato.isoformat()} ({modell.tjeneste}, {modell.modell}): "
-        f"{besto} besto kontrollen, {stoppet} ble stoppet av kontrollen, og modellen feilet "
-        f"for {feilet}."
+        f"{besto} besto kontrollen, {stoppet} ble stoppet av kontrollen"
+        # Story 4.4: bare naar en reservetekst ble lagret. Gjennomgangen (BL1):
+        # bare delene som ikke er 0.
+        + _om_reservene(reserve_besto, reserve_besto_ikke)
+        + f", og modellen feilet for {feilet}."
         # Story 10.15 (G11 i kodegjennomgangen av v1): bare naar det har skjedd.
         + (
             f" For {bare_svaret} av dem gjaldt det bare det ene svaret: et tomt svar, et svar som ble "

@@ -719,7 +719,8 @@ class TestMaalingene0004:
             # Rettet 2026-11-19 (story 2.10): versjon 15 med 0015_hoey_lav.sql.
             # Rettet 2026-11-24 (story 2.14): versjon 16 med 0016_eksdato.sql.
             # Rettet 2026-12-08 (story 8.37b): versjon 17 med 0017_notatlinje.sql.
-            assert migrer(tilkobling, MIGRASJONSKATALOG) == 17
+            # Rettet 2026-12-18 (story 4.4): versjon 18 med 0018_reservetekst.sql.
+            assert migrer(tilkobling, MIGRASJONSKATALOG) == 18
 
             # Rettet 2026-11-14 (story 2.17): kolonnen regnet fra 0014 står
             # sist, og raden fra før er en kveldsrad.
@@ -766,7 +767,8 @@ class TestMaalingene0004:
             # Rettet 2026-11-19 (story 2.10): versjon 15 med 0015_hoey_lav.sql.
             # Rettet 2026-11-24 (story 2.14): versjon 16 med 0016_eksdato.sql.
             # Rettet 2026-12-08 (story 8.37b): versjon 17 med 0017_notatlinje.sql.
-            assert migrer(tilkobling, MIGRASJONSKATALOG) == 17
+            # Rettet 2026-12-18 (story 4.4): versjon 18 med 0018_reservetekst.sql.
+            assert migrer(tilkobling, MIGRASJONSKATALOG) == 18
         finally:
             tilkobling.close()
         ny = sqlite3.connect(tmp_path / "v3.db")

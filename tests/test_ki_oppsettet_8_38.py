@@ -232,16 +232,29 @@ class TestAksjen:
 # --- AK37: prompten, formene og kontrollen er uendret ---------------------------
 
 # sha256 av filene på 796daf9e, med linjeskift som \n.
+# Rettet 2026-12-18 (story 4.4): ki_prompt.py, ki_dagen.py og REGLER_DAGEN er endret
+# for versjon 8 og dag-4, og regnet ut på nytt. ki_formene.py, ki_kontroll.py og
+# kontroller_dagen er uendret, så kontrollen er den samme (AK3 i 4.4).
+# Rettet 2026-12-19 (gruppens prøve, svarene kl. 16:45 og 16:50 (2)): ki_prompt.py,
+# ki_dagen.py og REGLER_DAGEN er endret for merkelappene og regnet ut på nytt.
+# kontroller_dagen har fått en egen grunn for en merkelapp. Den stoppet
+# merkelappen før også, så kontrollen er ikke løsere. ki_formene.py og
+# ki_kontroll.py er uendret.
+# Rettet 2026-12-20 (gruppens svar kl. 18:55, a og c): ki_dagen.py og REGLER_DAGEN
+# er endret for dag-5, der de ferdige setningene står i reglene uten merkelapp,
+# og regnet ut på nytt. kontroller_dagen er uendret (KONTROLLER_DAGEN), og
+# merkelappene den stopper, er de samme (MERKELAPPENE i ki_dagen.py). Var
+# b133d049... og db8548fa....
 UENDRET = {
-    "ki_prompt.py": "c9c26d9a8302c1565961cb3e0d160b7a0a3fa4a7f7d50e1d0d1109f677840ab8",
+    "ki_prompt.py": "6db8a33cceea9d61c5e5ed1aadd4f81bf5e54465badfeb690c15428a8656e1dd",
     "ki_formene.py": "c1ada50d23c158b67ed0374855a37efe9bb09f3ae217ece1af3bc2c80e4e3a66",
     "ki_kontroll.py": "a7dab03de6d3a1db6d9ada9c78d9b507e2b698c6e6bfe0b48179ef262e6c330e",
     # Svaret på S15 (TH5, 10.12 kl. 00:05): hele fila, med formene på modulnivå,
     # BRANSJEFORMEN og setning_om_navnene, som kontrollen og prompten bruker.
-    "ki_dagen.py": "c99d15b27fd6f63446066e77ef5bbdb34dd2b265f6b8f8e4a3abb95f68d10bec",
+    "ki_dagen.py": "4e31d516ad63723c3e09e185662bc70f6f3a437b739b8e8c34a4a928fd86081f",
 }
-REGLER_DAGEN = "0445819e2a4428c68fe14d593fc13fdb4e4b202712760c4b0d1de290dba7414a"
-KONTROLLER_DAGEN = "3b54f076118abbd4b3833f7eb39441d3b2c98830c4e7e2a4898c2372ce0340b3"
+REGLER_DAGEN = "9151449cb5899ba1b90216c6f4c4935e5cdf345d6ba42bb30e22adc557e6cabc"
+KONTROLLER_DAGEN = "1783b1b41106e56a2a09f65e5f070ce8825d30b3f667585ffaa9c9714524b893"
 
 
 class TestLikSomKontrollen:
@@ -479,8 +492,11 @@ class TestSvaret10_12:
         tekst = DAGEN.replace("og 5 andre.", "og 1 andre.").replace("Brattfjell Energi", "Wilh. Wilhelmsen")
         assert "og 1 andre." in tekst and dagens_oppsett(tekst) is None
         bygg = app_modul.bygg_dagsvisning
+        # Rettet 2026-12-18 (story 4.4): bygg_dagsvisning tar også reserveteksten.
         monkeypatch.setattr(
-            app_modul, "bygg_dagsvisning", lambda rad, g: dataclasses.replace(bygg(rad, g), tekst=tekst)
+            app_modul,
+            "bygg_dagsvisning",
+            lambda rad, g, reserve=None: dataclasses.replace(bygg(rad, g, reserve), tekst=tekst),
         )
         boksen = _boksen(_side(request.getfixturevalue("klient"), "/"))
         assert '<p class="ki-tekst">' in boksen and '<div class="ki-oppsett">' not in boksen

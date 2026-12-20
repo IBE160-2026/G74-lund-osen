@@ -644,7 +644,8 @@ def test_basen_staar_paa_versjon_8(tmp_path):
         # Rettet 2026-11-19 (story 2.10): versjon 15 med 0015_hoey_lav.sql.
         # Rettet 2026-11-24 (story 2.14): versjon 16 med 0016_eksdato.sql.
         # Rettet 2026-12-08 (story 8.37b): versjon 17 med 0017_notatlinje.sql.
-        assert versjon(tilkobling) == 17
+        # Rettet 2026-12-18 (story 4.4): versjon 18 med 0018_reservetekst.sql.
+        assert versjon(tilkobling) == 18
     finally:
         tilkobling.close()
 

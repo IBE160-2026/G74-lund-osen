@@ -1099,3 +1099,13 @@ class Hjelp:
 # det 64. Story 8.37c: omvisningen er skrevet på nytt (omvisning.py) og
 # bruker den ikke.
 DEMO_FOR_HAAND = "I demoen er noen av tekstene skrevet for hånd, og merket slik."
+
+# Story 4.4, gruppens svar 20.12 kl. 18:55 (tillegget d): hjelpen bak «?» ved
+# «Børsdagen kort fortalt» og «Signalet forklart» sier hva merket under en
+# reservetekst betyr (ki_visning.MERKE_RESERVE). Den står som eget avsnitt,
+# som DEMO_FOR_HAAND, og bare i den ekte versjonen, fordi demoen aldri har en
+# reservetekst (test_demobasen_har_ingen_reservetekst).
+RESERVE_I_HJELPEN = (
+    "Står det under teksten at den er laget av appen, ble KI-teksten stoppet av kontrollen, "
+    "og appen skrev den etter faste regler."
+)

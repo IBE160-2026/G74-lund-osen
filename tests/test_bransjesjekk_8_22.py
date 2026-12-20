@@ -27,10 +27,19 @@ def _tabellen() -> list[tuple[str, str, str]]:
 
 def test_tabellen_er_lik_bransje():
     """Ville feilet hvis dokumentet og BRANSJE i koden sa noe ulikt om en
-    eneste aksje, eller en aksje manglet i det ene."""
+    eneste aksje, eller en aksje manglet i det ene.
+
+    Rettet 2026-12-19 (story 2.29, gruppens svar kl. 20:00): aksjene som er
+    lagt til etter kontrollsjekken (ETTER i test_bransjene_8_22), står under
+    «Lagt til etter kontrollsjekken» og ikke i tabellen, som er urørt."""
+    from test_bransjene_8_22 import ETTER
+
     rader = _tabellen()
     med = {t: b for t, b, _ in rader if b != "–"}
-    assert med == {k: v for k, v in ferdige_lister.BRANSJE.items() if k not in DEMOEN}
+    assert med == {k: v for k, v in ferdige_lister.BRANSJE.items() if k not in DEMOEN and k not in ETTER}
+    tillegg = SJEKKEN.read_text(encoding="utf-8").split("## Lagt til etter kontrollsjekken", 1)[1]
+    tillegg = tillegg.split("\n## ", 1)[0]
+    assert all(f"{k} står i `BRANSJE` som {v}" in tillegg for k, v in ETTER.items())
     assert len(rader) == 297 and len({t for t, _, _ in rader}) == 297
 
 

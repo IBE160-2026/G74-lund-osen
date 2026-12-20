@@ -2455,6 +2455,26 @@ Som **bruker som følger en egen aksje** vil jeg at aksjen står med samme brans
 
 *Lagt til 2026-12-06:* 2.27 er flettet. PR #197 er squash-flettet i `0df673b9` søndag 06.12 kl. 20:29, låst til head-en `56d07982`, etter instruksjonen kl. 19:10 i `docs/ai-prompts/2026-12-06.md` (gruppens svar kl. 19:10). CI var grønn i alle fire jobbene (run 47688877528), med 7011 bestått og 101 hoppet over i jobben `pytest`. Flettingen er før midnatt, så kveldsjobben mandag 07.12 bruker den (AK-1 i gjennomgangen, middels): de tre egne aksjene får da den faste bransjen i hentingen mandag kveld, og basen leses etterpå med `mode=ro`. Gjennomgangen med fire roller fant ingen feil i koden som skriver til basen. Ingen migrering, og ingenting som alt er lagret, skrives om. Storyen ble bygget av en egen byggeagent etter spesifikasjonen. Rettingen er ikke prøvd mot den ekte basen før mandag kveld.
 
+### Story 2.29: Lista over Oslo Børs hentes på nytt
+
+*Lagt til 2026-12-19, etter gruppens svar 19.12 kl. 19:40 og 20:00 i `docs/ai-prompts/2026-12-19.md`.* Bakgrunnen: 2020 Bulkers heter AHTS Group fra 10.12.2026, med tickeren AHTS i stedet for 2020. Lista over Oslo Børs i appen er fra før byttet, og den ble bare hentet når tabellen `boersliste` var tom (story 8.46), så AHTS kom aldri i «Følg en aksje». Nummeret er 2.29, fordi utkastet på grenen `spec-2-28-siste-boersdag-utkast` foreslo 2.28. Spesifikasjonen er `_bmad-output/implementation-artifacts/spec-2-29-hent-boerslista-paa-nytt.md`.
+
+Som **bruker** vil jeg at lista over aksjene på Oslo Børs holdes oppdatert, så en aksje som har byttet ticker, kan følges med den nye, og en aksje som er borte fra børsen, sies fra om.
+
+**Oppfyller:** gruppens svar 19.12 kl. 19:40 og 20:00, story 8.46 · **Begrenses av:** NFR-01, AD-6, AD-8, AD-10, regel 16 og 22; ingen migrering
+
+**Kontroll — hva testene ser etter:**
+- `--hent-boerslista` bruker ett kall, lagrer svaret urørt i `data/db/boerslista/` og leser det inn. Ingen kall når kvoten er brukt, og på en børsdag bare med minst 20 kall igjen av dagens. Dagens fil skrives ikke over og leses inn uten kall
+- Hentingen henter lista på nytt en lørdag når den nyeste i `data/db/boerslista/` er eldre enn 6 dager eller ingen er lagret der, også når en aksje i lista mangler fredagens kurs. Ikke på en børsdag, ikke med en liste fra 6 dager før, ikke uten kall igjen og ikke etter Ctrl+C. En feil i kallet endrer ikke koden hentingen gir
+- Utskriften etter en ny liste nevner en aksje i lista som ikke lenger står på den, med navnet, og nye aksjer uten bransje. Også `--les-boerslista`
+- Gruppens svar kl. 20:45: en ny liste med under halvparten så mange aksjer som tabellen lagres, men leses ikke inn, og den gamle står. Høyst ett forsøk med den ukentlige hentingen om dagen, også når kallet feiler
+- AHTS står i `BRANSJE` som Energi, som DOFG, EIOF, HAVI og SOFF, og kan følges når den er på lista. 2020 står som før
+- **Ville feilet hvis:** en aksje som mangler kursen, stoppet lista, så en ticker som er byttet ut, låste lista for godt
+
+**Det som ikke gjøres:** appen foreslår ikke den nye tickeren selv. Det er ført som videre arbeid i `.logs/marian-osen/issues.md`. En aksje som har byttet ticker, byttes ut for hånd. Tabellen i kontrollsjekken fra 10.11 er urørt, og AHTS står under «Lagt til etter kontrollsjekken».
+
+**Avhenger av:** 8.46, 8.22. **Én økt:** ja.
+
 ## Epic 3: Løsningen kan kjøres av andre enn oss
 
 ### Story 3.1: Dockerfile med to innganger
@@ -3180,6 +3200,27 @@ Som **gruppe**, vil jeg at KI-loggen overlever en omstart, så eksempelsettet fr
 **Én økt:** ja. **Avhenger av Epic 1.**
 
 *Lagt til 2026-10-15:* flettet i `3a089c8`, PR #46. Hentingen 16.10 kjører migrasjonen 0005 på ose.db.
+
+### Story 4.4: Ferdige setninger når feltet finnes, og en reservetekst
+
+*Lagt til 2026-12-18 (gruppens svar kl. 22:45 og 22:47).* Spesifikasjonen er
+[`spec-4-4-ferdige-setninger-naar-feltet-finnes.md`](../implementation-artifacts/spec-4-4-ferdige-setninger-naar-feltet-finnes.md).
+
+Som **bruker som leser KI-teksten**, vil jeg få en tekst som stemmer med tallene på
+siden, også i en ny installasjon, i stedet for «stoppet av kontrollen».
+
+**Oppfyller:** FR-603 · FR-605 · FR-607 · **Begrenses av:** `AD-7`, `AD-8`, `AD-10`
+
+**Kontroll — hva testen ser etter:**
+- Prompten gir setningene med tall ferdige under opplysningene, bare når feltet finnes,
+  og kontrollen er uendret
+- Når kontrollen stopper KI-teksten, lagrer hentingen en reservetekst som har gått
+  gjennom den samme kontrollen (migrasjon `0018`)
+- Siden viser reserveteksten med eget merke, aldri som KI-tekst, og ikke med KI av
+- **Ville feilet hvis:** prompten viste en form for et felt som mangler, eller siden sa
+  «stoppet av kontrollen» når reserveteksten besto
+
+**Én økt:** ja. **Avhenger av 4.3, 10.16 og 10.11.**
 
 ---
 

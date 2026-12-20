@@ -13,6 +13,8 @@ from pathlib import Path
 
 import pytest
 
+import ki_formene
+import ki_prompt
 from ki_kontroll import AARSAKER, GJETNING, RAAD, kontroller
 from ki_modell import Modell, ModellFeilet, Modellsvar, lag_ki_rad
 from ki_prompt import (
@@ -120,6 +122,14 @@ AVTRYKK = {
     # rekkefoelgen, to forbud tilbake og «1 gang». Versjonen staar som 7, fordi
     # den ikke er flettet og ingen tekst i ose.db har versjon 7. Var ac461360....
     "7": "ed2105fe8559ef618d495d524e902291e6771c2331a6798cecc4f435a4e0abe4",
+    # Story 4.4, gruppens svar 18.12 kl. 22:45: setningene om de siste 5
+    # boersdagene og den siste maaneden ferdige under opplysningene, og
+    # avtrykket dekker ogsaa formene og funksjonene som lager dem. Teksten til
+    # versjon 7 staar i src/ki_prompt.py paa df7842b3. Demotekstene er laget med 7.
+    # Gruppens prøve 19.12 (svaret kl. 16:50 (2)): regler(grunnlag) nevner
+    # bare merkelappene for setningene som står under opplysningene. Versjonen
+    # står som 8, fordi main og kveldsjobben har 7. Var 2aa22751....
+    "8": "1de07b60903de3c13edcf63ac1cf337c1959b336c4e8bf61174bf4db3ab438cb",
 }
 
 
@@ -140,6 +150,21 @@ def _promptteksten() -> str:
         # Story 10.10: setningen om de siste 20 boersdagene.
         + SETNINGEN_20
         + inspect.getsource(setning_om_retningene)
+        # Story 4.4 (versjon 8): de to andre setningene appen gir ferdige, med
+        # formene og funksjonene i ki_formene.py, som i demo_ki.promptavtrykk.
+        + ki_prompt.SETNINGEN_5
+        + ki_prompt.SETNINGEN_MAANED
+        + ki_formene.SAMME_VEI_AV_FEM
+        + ki_formene.SKIFT
+        + ki_formene.MINST
+        + ki_formene.GANGER
+        + ki_formene.EN_GANG
+        + inspect.getsource(ki_formene.setning_om_samme_vei)
+        + inspect.getsource(ki_formene.setning_om_skift)
+        # Gruppens prøve 19.12: regler(grunnlag) og det den bruker.
+        + inspect.getsource(ki_prompt.regler)
+        + inspect.getsource(ki_prompt.merkelapp)
+        + inspect.getsource(ki_prompt._oppramsing)
     )
 
 
@@ -281,8 +306,9 @@ class TestPrompten:
         versjonen ikke var 7, eller avtrykket for 7 var det samme som for 6
         (FR-605). At prompten foelger versjonen, sjekker
         test_versjonen_foelger_teksten."""
-        assert PROMPTVERSJON == "7"
-        assert AVTRYKK["7"] != AVTRYKK["6"]
+        # Rettet 2026-12-18 (story 4.4): versjon 8, med eget avtrykk.
+        assert PROMPTVERSJON == "8"
+        assert AVTRYKK["8"] != AVTRYKK["7"] != AVTRYKK["6"]
 
     def test_modellen_skriver_ikke_om_dagen(self):
         """Story 10.2i, gruppens svar 5.11 kl. 19:13 og 23:36 (BH6, BH7):
@@ -373,17 +399,23 @@ class TestPrompten:
         ordlyden, ordrett, og at bransjen, boersen og antallet aksjer ikke
         nevnes, eller linjene ikke kom med i prompten."""
         reglene = REGLER.split("Regler for teksten:", 1)[1].splitlines()
+        # Rettet 2026-12-19 (gruppens prøve, svaret kl. 16:50 (2)): uten ordlyd
+        # nevner reglene ikke merkelappen, men sier at teksten ikke skal si noe
+        # om hovedindeksen.
         ordrett = (
             "- Om hovedindeksen kan teksten bare bruke setningen etter «Ordlyden om hovedindeksen:» under "
-            "opplysningene, ordrett og som en egen setning, eller ikke si noe om hovedindeksen. Står det ingen "
-            "ordlyd, skal teksten ikke si noe om hovedindeksen."
+            "opplysningene, ordrett og som en egen setning, eller ikke si noe om hovedindeksen."
         )
+        uten = "- Teksten skal ikke si noe om hovedindeksen."
         ikke = (
             "- Ikke si noe om bransjen, børsen eller hvor mange aksjer som steg eller falt. "
             "Appen skriver det selv over teksten."
         )
-        assert reglene.count(ordrett) == 1 and reglene.count(ikke) == 1
-        assert ordrett in lag_prompt(BLANDET) and ikke in lag_prompt(BLANDET)
+        assert reglene.count(ordrett) == 1 and reglene.count(ikke) == 1 and uten not in reglene
+        prompt = lag_prompt(BLANDET)
+        assert (ordrett if ordlyd_om_hovedindeksen(BLANDET) else uten) in prompt.splitlines() and ikke in prompt
+        uten_ordlyd = lag_prompt({k: v for k, v in BLANDET.items() if k != "aksjen"})
+        assert uten in uten_ordlyd.splitlines() and "Ordlyden om" not in uten_ordlyd
 
     def test_reglene_forklarer_hvert_felt_i_grunnlaget(self):
         """Story 10.2e: ville feilet hvis grunnlaget hadde et felt reglene
