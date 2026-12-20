@@ -90,3 +90,32 @@ Gruppens svar 19.12 kl. 16:45 og 16:50 (2): gruppens prøve av PR #252 viste at 
 ### Åpne punkter
 - Gruppen tar en ny prøve av PR #252.
 - Reglene for dagen viser fortsatt to former med ‹ › når feltene mangler (ført i `issues.md`).
+
+## 2026-12-20 kl. 20:48 — Marian Osen
+
+### Oppgave
+Gruppens svar 20.12 kl. 18:55, med tillegget d), og svaret kl. 19:06: prøve 2 av PR #252 viste at modellen fortsatt kopierte merkelappene «Setningen om …:» inn i dagteksten. Svar på om KI-tekstene for én dato kan lages på nytt på en kopi. Rett prompten (a), sett dag-5 (c) og gi hjelpen en setning om reserveteksten (d), test først. b) er droppet. Push før kl. 21:30, før prøve 3, og ta gjennomgangen med fire roller og CI etterpå.
+
+### Plan
+- Steg 1: slå opp `lag_ki_tekster`, `ki_logg`, `reservetekst` og valgene i `fetch_prices.py`, og svar i chatten.
+- Skriv testene først og se dem feile.
+- Sett setningene inn i lista over formene i `REGLER_DAGEN`, uten merkelapp og kolonregel. Sett dag-5 og regn ut avtrykkene.
+- Legg `RESERVE_I_HJELPEN` som eget avsnitt i de to hjelpevinduene, bare i den ekte versjonen, og i `docs/hjelp.md`.
+- Kjør de berørte testfilene, commit, push, og ta gjennomgangen og CI etterpå.
+
+### Resultat
+- Steg 1: det går ikke med koden som den er. `ki_logg` og `reservetekst` godtar ikke en ny rad for en dag som har en, og hentingen skriver bare for dagens børsdag. En kommando som tørrkjører en dato på en kopi med `mode=ro`, mangler. Ført i spec-en.
+- Testene feilet først: 9 feil.
+- `45fb6175` (a og c), `5547d50d` (d) og `29c6684b` (spec). Pushet kl. 20:42, `0c8572b3..29c6684b`, med de tre lokale commitene fra 19.12.
+- Åtte eldre tester som låste ordlyden, avtrykkene eller avsnittene i hjelpevinduene, er rettet med en Rettet-linje. Bildene er ikke tatt på nytt.
+- Gjennomgangen med fire roller: 9 lave funn og ingen middels eller høye. BL1, en setning i `docs/hjelp.md` på feil plass, er rettet. De 8 andre står til etter prøve 3. Tabellen står i spec-en.
+- CI på `29c6684b` (run 50671223009) er grønn på alle fire jobbene.
+- Gruppens svar kl. 21:00: prøve 3 på `29c6684b` besto, med aksjetekstene og dagteksten uten merkelapp og setningen om reserveteksten i begge hjelpevinduene. Ført i spec-en, og et nytt lavt UX-funn står i `issues.md`.
+- Ingen API-kall og ingen modell. Ingenting er flettet, og hovedmappa er ikke hentet inn.
+
+### Åpne punkter
+- Gruppen fletter #253 og #254 og kjører `merge origin/main` i worktreen. Etterpå løses konfliktene i PR #252.
+- Dagteksten fra modellen vises som én tekst og deles ikke (ført i `issues.md`).
+- Åtte lave funn fra gjennomgangen 20.12 (BL2, BL3, ECH1, ECH2, TH1–TH4), etter prøve 3. Tabellen står i spec-en for 4.4.
+- En kommando som tørrkjører KI-tekstene for én dato på en kopi av basen, uten å skrive, hvis gruppen vil ha den.
+- UX: «seg ut.» etter siste navn i «I Min liste skilte … seg ut.» (ført i `issues.md`).
