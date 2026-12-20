@@ -32,11 +32,16 @@ ANTALLET = {
     "Telekom": 2,
 }
 SHA256 = "302e28433bf582ec9abad65ffde06c2dbcd533cd6130713990e2fa3ed0c6dec9"
+# Rettet 2026-12-19 (story 2.29, gruppens svar kl. 20:00): AHTS er lagt til
+# etter kontrollsjekken, under «Lagt til etter kontrollsjekken» i
+# bransjesjekk-2026-11-10.md, og står utenfor tallene fra 10.11.
+ETTER = {"AHTS": "Energi"}
 
 
 def _ekte() -> dict[str, str]:
-    """BRANSJE uten demoen og de oppdiktede tickerne fiksturen legger til."""
-    return {k: v for k, v in ferdige_lister.BRANSJE.items() if k not in DEMOEN and k not in FASTE}
+    """BRANSJE uten demoen, de oppdiktede tickerne fiksturen legger til og
+    aksjene som er lagt til etter kontrollsjekken (ETTER)."""
+    return {k: v for k, v in ferdige_lister.BRANSJE.items() if k not in DEMOEN and k not in FASTE and k not in ETTER}
 
 
 class TestTabellen:
@@ -48,6 +53,16 @@ class TestTabellen:
         assert Counter(ekte.values()) == ANTALLET
         linjer = "".join(sorted(f"{k};{v}\n" for k, v in ekte.items()))
         assert hashlib.sha256(linjer.encode("utf-8")).hexdigest() == SHA256
+
+    def test_de_som_er_lagt_til_etter_kontrollsjekken(self):
+        """Story 2.29: ville feilet hvis en aksje i ETTER manglet i BRANSJE
+        eller hadde en annen bransje. En aksje som er lagt til i BRANSJE uten
+        å stå i ETTER, fanges av test_de_295_med_antallet_og_sha256_fra_instruksjonen.
+
+        Rettet 2026-12-19 (gjennomgangen, BH6/VG6): påstanden om at ETTER og
+        _ekte() ikke har noe felles, er tatt ut. Den var alltid sann, fordi
+        _ekte() tar bort ETTER."""
+        assert {k: ferdige_lister.BRANSJE[k] for k in ETTER} == ETTER
 
     def test_multi_og_scoin_er_ute_og_demoen_staar_som_foer(self):
         """Svaret kl. 14:43 (MULTI, fusjon) og kl. 15:22 (SCOIN, under
