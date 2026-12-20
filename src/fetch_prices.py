@@ -993,10 +993,18 @@ def _aapne_for_sjekken(base_sti: Path) -> sqlite3.Connection:
     return tilkobling
 
 
-def les_boerslista(base_sti: Path, fil: Path | None, skriv: Callable[[str], None] = print) -> None:
+def les_boerslista(
+    base_sti: Path,
+    fil: Path | None,
+    skriv: Callable[[str], None] = print,
+    klokke: Callable[[], datetime] | None = None,
+) -> None:
     """Story 2.12: lista over Oslo Børs inn i basen, uten kall. Basen
     migreres (AD-16). En demobase skrives ikke (FR-411). Story 8.46: fila er
-    den nyeste under data/ (boerslista.listefil), og None når ingen er lagret."""
+    den nyeste under data/ (boerslista.listefil), og None når ingen er lagret.
+    Story 2.29 (S6): utskriften sier ogsaa hvilke aksjer i lista som ikke
+    lenger staar paa den (meld_endringene), med dagen fra klokke (naa). Linja
+    med antallet og «0 kall brukt» kommer sist, som foer (story 2.12)."""
     nekt_demobase(base_sti, skriv)
     if fil is None:
         skriv(
@@ -1008,11 +1016,13 @@ def les_boerslista(base_sti: Path, fil: Path | None, skriv: Callable[[str], None
         skriv(f"Fila {fil} finnes ikke. Den er ikke i repoet (regel 10). 0 kall brukt.")
         sys.exit(1)
     base_sti.parent.mkdir(parents=True, exist_ok=True)
+    foer = _boerskodene(base_sti)
     tilkobling = aapne_base(base_sti)
     try:
         antall = valg.les_boerslista(tilkobling, fil)
     finally:
         tilkobling.close()
+    meld_endringene(base_sti, foer, norsk_dato((klokke or naa)()), skriv)
     skriv(f"Lista over Oslo Børs har {antall} aksjer i basen nå. 0 kall brukt.")
 
 
@@ -1025,9 +1035,10 @@ def _aksjene_i(innhold: bytes) -> dict[str, str]:
         return {}
 
 
-def _les_lista_inn(base_sti: Path, fil: Path, skriv: Callable[[str], None]) -> None:
+def _les_lista_inn(base_sti: Path, fil: Path, skriv: Callable[[str], None]) -> bool:
     """Story 8.46: en lagret liste inn i basen med valg.les_boerslista. Basen
-    migreres (AD-16). En feil stopper ikke hentingen."""
+    migreres (AD-16). En feil stopper ikke hentingen. Story 2.29: gir True
+    naar lista er lest inn."""
     try:
         tilkobling = aapne_base(base_sti)
         try:
@@ -1039,8 +1050,9 @@ def _les_lista_inn(base_sti: Path, fil: Path, skriv: Callable[[str], None]) -> N
             f"Lista over Oslo Børs i {fil.name} kunne ikke leses inn i basen ({type(feil).__name__}). "
             "Neste henting leser den inn uten kall."
         )
-        return
+        return False
     skriv(f"Lista over Oslo Børs har {antall} aksjer i basen nå.")
+    return True
 
 
 def hent_boerslista_om_den_mangler(
@@ -1109,12 +1121,35 @@ def hent_boerslista_om_den_mangler(
             f"{ny.name} finnes alt i {mappe.name}/ og skrives ikke over (AD-6). Lista over Oslo Børs hentes ikke. 0 kall brukt."
         )
         return
+    _hent_til_ny_fil(base_sti, ny, api_nokkel, hent_liste, les_kvote, klokke, skriv)
+
+
+def _hent_til_ny_fil(
+    base_sti: Path,
+    ny: Path,
+    api_nokkel: str | Callable[[], str],
+    hent_liste: Callable[[str], bytes],
+    les_kvote: Callable[[str], object],
+    klokke: Callable[[], datetime],
+    skriv: Callable[[str], None],
+    minst: int = 1,
+    foer: int = 0,
+) -> bool:
+    """Story 8.46: lista hentes med ett kall til fila ny, som ikke finnes,
+    og leses inn. Story 2.29: skilt ut fra hent_boerslista_om_den_mangler,
+    saa kommandoen --hent-boerslista og den ukentlige hentingen bruker den
+    samme. minst er hvor mange kall som maa vaere igjen av dagens
+    (_hent_lista_med_kvoten). foer er antallet aksjer i tabellen foer:
+    har den nye lista under halvparten av dem, lagres den, men leses ikke
+    inn (_for_kort, gruppens svar 19.12 kl. 20:45). Gir True naar lista er
+    lagret og lest inn."""
+    mappe = ny.parent
     if callable(api_nokkel):
         try:
             api_nokkel = api_nokkel()
         except SystemExit:
             skriv("Lista over Oslo Børs hentes ikke uten nøkkel. Legg EODHD_API_KEY i .env. 0 kall brukt.")
-            return
+            return False
     # Gjennomgangen av 8.46, T1 (ECH1, BL1, ECH5): mappa lages og fila aapnes
     # med x foer /api/user og kallet. En mappe som ikke kan skrives (i Docker
     # er rotfilsystemet skrivebeskyttet), gir da 0 kall, og to hentinger
@@ -1136,13 +1171,13 @@ def hent_boerslista_om_den_mangler(
                 "ikke. 0 kall brukt."
             )
             _rydd_etter_lista(None, mappe if laget_mappa else None)
-        return
+        return False
     lagret = False
     try:
         with ut:
-            innhold = _hent_lista_med_kvoten(api_nokkel, hent_liste, les_kvote, klokke, skriv)
+            innhold = _hent_lista_med_kvoten(api_nokkel, hent_liste, les_kvote, klokke, skriv, minst)
             if innhold is None:
-                return
+                return False
             ut.write(innhold)
         lagret = True
     except OSError as feil:
@@ -1150,17 +1185,32 @@ def hent_boerslista_om_den_mangler(
             f"Lista over Oslo Børs kunne ikke lagres i {mappe.name}/ ({type(feil).__name__}). "
             "1 kall brukt, og ingenting er lagret."
         )
-        return
+        return False
     finally:
         if not lagret:
             _rydd_etter_lista(ny, mappe if laget_mappa else None)
     # Gjennomgangen av 8.46, T9 (BL7): antallet i svaret staar i linja, saa et
     # avkortet svar synes i loggen ogsaa naar innlesingen feiler.
+    antall = len(_aksjene_i(innhold))
+    skriv(f"Lista over Oslo Børs er hentet med 1 kall og lagret i {mappe.name}/{ny.name}, med {antall} aksjer.")
+    if _for_kort(antall, foer, skriv):
+        return False
+    return _les_lista_inn(base_sti, ny, skriv)
+
+
+def _for_kort(antall: int, foer: int, skriv: Callable[[str], None]) -> bool:
+    """Story 2.29 (gruppens svar 19.12 kl. 20:45, BH1/ECH1 i gjennomgangen):
+    en ny liste med under halvparten saa mange aksjer som tabellen har, er
+    trolig avkortet og leses ikke inn. Fila er lagret (AD-6), og den gamle
+    lista blir staaende. Utskriften sier fra med begge antallene."""
+    if antall * 2 >= foer:
+        return False
     skriv(
-        f"Lista over Oslo Børs er hentet med 1 kall og lagret i {mappe.name}/{ny.name}, "
-        f"med {len(_aksjene_i(innhold))} aksjer."
+        f"Den nye lista over Oslo Børs har bare {antall} {'aksje' if antall == 1 else 'aksjer'}, under "
+        f"halvparten av de {foer} i basen, så den leses ikke inn, og den gamle lista står. Fila er lagret. "
+        "Er den riktig, leses den inn med --les-boerslista."
     )
-    _les_lista_inn(base_sti, ny, skriv)
+    return True
 
 
 def _rydd_etter_lista(fil: Path | None, mappe: Path | None) -> None:
@@ -1183,11 +1233,16 @@ def _hent_lista_med_kvoten(
     les_kvote: Callable[[str], object],
     klokke: Callable[[], datetime],
     skriv: Callable[[str], None],
+    minst: int = 1,
 ) -> bytes | None:
     """Story 8.46: kvoten fra /api/user, og ett kall bare naar det er kall
     igjen av dagens i GMT, aldri bonuskvoten (NFR-01). Gir bytene i et svar
     med minst én «Common Stock», ellers None. Gjennomgangen av 8.46, T1:
-    skilt ut fra hent_boerslista_om_den_mangler, som aapner fila foer."""
+    skilt ut fra hent_boerslista_om_den_mangler, som aapner fila foer.
+
+    Story 2.29 (gruppens svar 19.12 kl. 20:00): minst er hvor mange kall som
+    maa vaere igjen av dagens. Kommandoen gir KALL_FOER_LISTA_PAA_EN_BOERSDAG
+    paa en boersdag, saa kursene alltid har kallene de trenger."""
     try:
         brukt, grense, _ = les_kvotetall(les_kvote(api_nokkel), klokke().astimezone(timezone.utc).date())
     except requests.HTTPError as feil:
@@ -1211,6 +1266,13 @@ def _hent_lista_med_kvoten(
             "Kvoten: 0 kall igjen av dagens. Lista over Oslo Børs hentes aldri med bonuskvoten (NFR-01). 0 kall brukt."
         )
         return None
+    if igjen < minst:
+        skriv(
+            f"Kvoten: {igjen} kall igjen av dagens. I dag er det børsdag, og da hentes lista over Oslo Børs "
+            f"bare med minst {minst} kall igjen, så kursene har kallene de trenger. Kjør den en dag "
+            "børsen er stengt. 0 kall brukt."
+        )
+        return None
     skriv(f"Kvoten: {igjen} kall igjen av dagens. Bonuskvoten brukes ikke. Henter lista over Oslo Børs med ett kall.")
     try:
         innhold = hent_liste(api_nokkel)
@@ -1229,6 +1291,233 @@ def _hent_lista_med_kvoten(
         )
         return None
     return innhold
+
+
+# Story 2.29 (gruppens svar 19.12 kl. 19:40 og 20:00): lista hentes paa nytt
+# en dag boersen er stengt, naar den nyeste i data/db/boerslista/ er eldre enn
+# LISTA_ER_GAMMEL dager. Kommandoen --hent-boerslista henter paa en boersdag
+# bare med minst KALL_FOER_LISTA_PAA_EN_BOERSDAG kall igjen av dagens.
+LISTA_ER_GAMMEL = 6
+KALL_FOER_LISTA_PAA_EN_BOERSDAG = 20
+# Gruppens svar 19.12 kl. 20:45 (ECH4): dagen for det siste forsøket med den
+# ukentlige hentingen, i den foerste mappa. Navnet passer ikke med
+# symbolliste-OL-*.json, saa boerslista.listefil ser det aldri.
+FORSOEKET = "siste-ukentlige-forsoek.txt"
+
+
+def _boerskodene(base_sti: Path) -> set[str]:
+    """Story 2.29: kodene i tabellen boersliste, uten migrering. Tomt naar
+    basen ikke finnes eller ikke kan leses."""
+    if not base_sti.exists():
+        return set()
+    try:
+        tilkobling = _aapne_for_sjekken(base_sti)
+    except BASEFEIL:
+        return set()
+    try:
+        return {kode for (kode,) in tilkobling.execute("SELECT kode FROM boersliste")}
+    except BASEFEIL:
+        return set()
+    finally:
+        tilkobling.close()
+
+
+def meld_endringene(base_sti: Path, foer: set[str], dag: date, skriv: Callable[[str], None] = print) -> None:
+    """Story 2.29: etter en ny liste over Oslo Boers sier utskriften hvilke
+    aksjer i lista i basen (lista_fra_basen for inneverende boersdag) som
+    ikke lenger staar paa den, med navnet, og at en aksje som har byttet
+    ticker, maa byttes ut for haand. Hadde tabellen rader foer (foer), nevnes
+    ogsaa de nye uten en fast bransje, som ikke kan foelges (S7). Bare
+    lesing. En feil stopper ingenting: gjennomgangen, BH4, en feil her kommer
+    etter at lista er lest inn, og skal ikke gi en traceback eller kode 1."""
+    try:
+        _meld_endringene(base_sti, foer, dag, skriv)
+    except Exception as feil:  # noqa: BLE001 - utskriften stopper aldri noe (BH4)
+        skriv(f"Endringene i lista over Oslo Børs kunne ikke sjekkes ({type(feil).__name__}). Lista er lest inn.")
+
+
+def _meld_endringene(base_sti: Path, foer: set[str], dag: date, skriv: Callable[[str], None]) -> None:
+    import ferdige_lister
+
+    try:
+        lista = lista_fra_basen(base_sti, innevaerende_boersdag(dag))
+        naa = _boerskodene(base_sti)
+    except (UtenforKalenderen, *BASEFEIL):
+        return
+    if not naa:
+        return
+    mangler = [aksje for aksje in lista if aksje.symbol not in naa]
+    for aksje in mangler:
+        skriv(f"{aksje.symbol} ({aksje.navn}) står ikke lenger på lista over Oslo Børs.")
+    if mangler:
+        skriv(
+            "En aksje som har byttet ticker, må byttes ut for hånd: bytt den ut i Min liste, eller fjern den "
+            "under «Dine egne aksjer», og følg den nye tickeren i «Følg en aksje» når den har en bransje i "
+            "appen. Se hjelpen."
+        )
+    if foer:
+        nye = sorted(
+            kode for kode in naa - foer if kode not in ferdige_lister.UTE and ferdige_lister.fast_bransje(kode) is None
+        )
+        if nye:
+            skriv(
+                "Nye på lista over Oslo Børs uten bransje i appen, så de kan ikke følges før bransjen er lagt "
+                f"inn i appen: {', '.join(nye)}."
+            )
+
+
+def hent_boerslista_hver_uke(
+    base_sti: Path,
+    mapper: tuple[Path, ...],
+    api_nokkel: str | Callable[[], str],
+    hent_liste: Callable[[str], bytes],
+    les_kvote: Callable[[str], object],
+    klokke: Callable[[], datetime],
+    skriv: Callable[[str], None] = print,
+) -> None:
+    """Story 2.29, del b: lista over Oslo Boers hentes paa nytt med ett kall
+    en dag boersen er stengt (helg eller helligdag), naar den nyeste lagrede
+    i den foerste mappa (data/db/boerslista/) er eldre enn LISTA_ER_GAMMEL
+    dager, og det er minst ett kall igjen av dagens. Finnes ingen lagret
+    liste der, for eksempel naar lista i basen kom fra data/proever/, regnes
+    den som eldre (gruppens svar 19.12 kl. 20:00, b). Aldri paa en boersdag.
+
+    kjoer kaller den til slutt i hentingen, etter hent_boerslista_om_den_mangler,
+    bare naar kurshentingen er ferdig og ikke avbrutt (svaret kl. 20:00, a).
+    En aksje som mangler kursen, stopper ikke lista. Er tabellen boersliste
+    tom, gjoer hent_boerslista_om_den_mangler jobben, og ingenting skjer her.
+    Staar basen ikke paa siste versjon, venter lista, som i
+    hent_boerslista_om_den_mangler, til hentingen eller webserveren har
+    migrert den (gjennomgangen, ECH3). Fila aapnes med x, saa en fil aldri
+    skrives over (AD-6).
+
+    Gruppens svar 19.12 kl. 20:45: hoeyst ett forsoek per dag i Oslo, ogsaa
+    naar kallet feiler (ECH4). Merket FORSOEKET i den foerste mappa faar
+    dagen foer kvoten leses; kan det ikke skrives, blir det 0 kall. En ny
+    liste med under halvparten saa mange aksjer som tabellen, leses ikke inn
+    (_for_kort). En lagret liste med en dato etter i dag regnes som gammel
+    (ECH5)."""
+    dag = norsk_dato(klokke())
+    try:
+        if er_boersdag(dag):
+            return
+    except UtenforKalenderen:
+        return
+    if not base_sti.exists():
+        return
+    try:
+        tilkobling = _aapne_for_sjekken(base_sti)
+    except BASEFEIL:
+        return
+    try:
+        tom = valg.boerslista_er_tom(tilkobling)
+        migrert = versjon(tilkobling) == siste_versjon(lagring_sqlite.MIGRASJONSKATALOG)
+    except BASEFEIL:
+        return
+    finally:
+        tilkobling.close()
+    if tom or not migrert:
+        return
+    mappe = mapper[0]
+    fil = boerslista.listefil((mappe,))
+    if fil is not None:
+        fra = boerslista.boerslista_dato(fil)
+        alder = (dag - fra).days
+        if 0 <= alder <= LISTA_ER_GAMMEL:
+            return
+        if alder < 0:
+            skriv(
+                f"Lista over Oslo Børs i {mappe.name}/ har datoen {fra.strftime('%d.%m.%Y')}, etter i dag. "
+                "Sjekk klokka på maskinen. Lista hentes på nytt."
+            )
+        else:
+            skriv(
+                f"Lista over Oslo Børs i {mappe.name}/ er fra {fra.strftime('%d.%m.%Y')}, {alder} dager gammel, "
+                "så den hentes på nytt."
+            )
+    else:
+        skriv(f"Ingen liste over Oslo Børs er lagret i {mappe.name}/, så den hentes på nytt.")
+    merke = mappe / FORSOEKET
+    try:
+        forsoekt = merke.read_text(encoding="utf-8").strip() == dag.isoformat()
+    except OSError:
+        forsoekt = False
+    if forsoekt:
+        skriv("Lista over Oslo Børs er alt forsøkt hentet i dag, så den prøves igjen i morgen. 0 kall brukt.")
+        return
+    ny = mappe / f"{boerslista.PREFIKS}{dag.isoformat()}.json"
+    if ny.exists():
+        skriv(
+            f"{ny.name} finnes alt i {mappe.name}/ og skrives ikke over (AD-6). Lista over Oslo Børs hentes ikke. 0 kall brukt."
+        )
+        return
+    try:
+        mappe.mkdir(parents=True, exist_ok=True)
+        merke.write_text(dag.isoformat(), encoding="utf-8")
+    except OSError as feil:
+        skriv(
+            f"Forsøket kan ikke merkes i {mappe.name}/ ({type(feil).__name__}), så lista over Oslo Børs "
+            "hentes ikke. 0 kall brukt."
+        )
+        return
+    foer = _boerskodene(base_sti)
+    if _hent_til_ny_fil(base_sti, ny, api_nokkel, hent_liste, les_kvote, klokke, skriv, foer=len(foer)):
+        meld_endringene(base_sti, foer, dag, skriv)
+
+
+def hent_boerslista_kommando(
+    base_sti: Path,
+    mapper: tuple[Path, ...],
+    api_nokkel: str | Callable[[], str],
+    hent_liste: Callable[[str], bytes],
+    les_kvote: Callable[[str], object],
+    klokke: Callable[[], datetime],
+    skriv: Callable[[str], None] = print,
+) -> int:
+    """Story 2.29, del a: --hent-boerslista. Lista over Oslo Boers hentes med
+    ett kall, lagres urørt i den foerste mappa som
+    symbolliste-OL-<dato i Oslo>.json og leses inn, som i
+    hent_boerslista_om_den_mangler. Bare kall som er igjen av dagens, aldri
+    bonuskvoten. En dag boersen er stengt, holder ett kall, og kursene kreves
+    ikke. Paa en boersdag maa minst KALL_FOER_LISTA_PAA_EN_BOERSDAG kall vaere
+    igjen, saa kursene har kallene de trenger (gruppens svar 19.12 kl. 20:00).
+    Finnes dagens fil, leses den inn uten kall (AD-6). En demobase skrives
+    ikke. Kode 0 naar lista er lest inn, ellers 1. Gruppens svar 19.12 kl.
+    20:45: en ny liste, ogsaa dagens fil, med under halvparten saa mange
+    aksjer som tabellen, leses ikke inn (_for_kort), og kommandoen gir 1."""
+    nekt_demobase(base_sti, skriv)
+    dag = norsk_dato(klokke())
+    try:
+        boersdagen = er_boersdag(dag)
+    except UtenforKalenderen as feil:
+        skriv(f"{feil}. Sjekk klokka på maskinen. 0 kall brukt.")
+        return 1
+    foer = _boerskodene(base_sti)
+    mappe = mapper[0]
+    ny = mappe / f"{boerslista.PREFIKS}{dag.isoformat()}.json"
+    base_sti.parent.mkdir(parents=True, exist_ok=True)
+    if ny.exists():
+        try:
+            innhold = ny.read_bytes()
+        except OSError:
+            innhold = b""
+        if not _aksjene_i(innhold):
+            skriv(
+                f"{ny.name} finnes alt i {mappe.name}/, uten aksjer, og skrives ikke over (AD-6). "
+                "Lista over Oslo Børs hentes ikke. 0 kall brukt."
+            )
+            return 1
+        skriv(f"{ny.name} finnes alt i {mappe.name}/ og skrives ikke over (AD-6). 0 kall brukt.")
+        if _for_kort(len(_aksjene_i(innhold)), len(foer), skriv):
+            return 1
+        lest = _les_lista_inn(base_sti, ny, skriv)
+    else:
+        minst = KALL_FOER_LISTA_PAA_EN_BOERSDAG if boersdagen else 1
+        lest = _hent_til_ny_fil(base_sti, ny, api_nokkel, hent_liste, les_kvote, klokke, skriv, minst, len(foer))
+    if not lest:
+        return 1
+    meld_endringene(base_sti, foer, dag, skriv)
+    return 0
 
 
 def ta_i_bruk_oenskene(base_sti: Path, dato: date) -> list[str]:
@@ -1502,11 +1791,18 @@ def kjoer(
     feil der endrer returverdien eller utgangskoden (AK4). Gjennomgangen av
     8.46, T4 (BL5): stoppes hentingen med Ctrl+C (KeyboardInterrupt), hentes
     ikke lista, saa ingen kvote leses og ingen kall gjoeres etterpaa.
+
+    Story 2.29: etter det hentes lista paa nytt en gang i uka
+    (hent_boerslista_hver_uke), bare naar _henting er ferdig, ogsaa med en
+    kode (SystemExit), og ikke etter Ctrl+C eller en annen feil (gruppens
+    svar 19.12 kl. 20:00, a). Heller ikke den endrer returverdien eller
+    utgangskoden.
     """
     nekt_demobase(base_sti, skriv)
     avbrutt = False
+    ferdig = False
     try:
-        return _henting(
+        resultat = _henting(
             data_katalog,
             base_sti,
             oeyeblikk,
@@ -1519,24 +1815,31 @@ def kjoer(
             lista=lista,
             modell=modell,
         )
+        ferdig = True
+        return resultat
+    except SystemExit:
+        ferdig = True
+        raise
     except KeyboardInterrupt:
         avbrutt = True
         raise
     finally:
         if oeyeblikk.tzinfo is not None:
             if hent_liste is not None and listemapper is not None and not avbrutt:
+                lista_klokke = klokke if klokke is not None else (lambda: oeyeblikk)
                 try:
                     hent_boerslista_om_den_mangler(
-                        base_sti,
-                        listemapper,
-                        api_nokkel,
-                        hent_liste,
-                        les_kvote,
-                        klokke if klokke is not None else (lambda: oeyeblikk),
-                        skriv,
+                        base_sti, listemapper, api_nokkel, hent_liste, les_kvote, lista_klokke, skriv
                     )
                 except Exception as feil:  # noqa: BLE001 - lista stopper aldri hentingen (AK4)
                     skriv(f"Lista over Oslo Børs: feil ({type(feil).__name__}). Hentingen går som før.")
+                if ferdig:
+                    try:
+                        hent_boerslista_hver_uke(
+                            base_sti, listemapper, api_nokkel, hent_liste, les_kvote, lista_klokke, skriv
+                        )
+                    except Exception as feil:  # noqa: BLE001 - lista stopper aldri hentingen (AK5)
+                        skriv(f"Lista over Oslo Børs: feil ({type(feil).__name__}). Hentingen går som før.")
             regn_signalet_i_ettertid(
                 base_sti, klokke if klokke is not None else (lambda: oeyeblikk), skriv, bare_migrert=True
             )
@@ -2664,6 +2967,15 @@ def main(argv: list[str] | None = None) -> None:
         ),
     )
     parser.add_argument(
+        "--hent-boerslista",
+        action="store_true",
+        help=(
+            "hent lista over aksjene på Oslo Børs på nytt med 1 kall, lagre den i data/db/boerslista/ og les "
+            "den inn. Bare kall som er igjen av dagens, aldri bonuskvoten, og på en børsdag bare med minst "
+            f"{KALL_FOER_LISTA_PAA_EN_BOERSDAG} kall igjen (story 2.29)"
+        ),
+    )
+    parser.add_argument(
         "--sjekk-noekkel",
         action="store_true",
         help=(
@@ -2681,6 +2993,7 @@ def main(argv: list[str] | None = None) -> None:
             argumenter.regn_ettertid_paa_nytt,
             argumenter.slett_ettertid,
             argumenter.les_boerslista,
+            argumenter.hent_boerslista,
         )
         if any(andre):
             parser.error("--sjekk-noekkel kan ikke kombineres med andre valg")
@@ -2700,11 +3013,32 @@ def main(argv: list[str] | None = None) -> None:
             argumenter.uten_tidskontroll,
             argumenter.maal_omsetning,
             argumenter.les_boerslista,
+            argumenter.hent_boerslista,
             argumenter.regn_ettertid_paa_nytt and argumenter.slett_ettertid,
         )
         if any(andre):
             parser.error("--regn-ettertid-paa-nytt og --slett-ettertid kan ikke kombineres med andre valg")
         sys.exit(ettertid_kommando(lagring_sqlite.BASE_STI, naa, slett=argumenter.slett_ettertid))
+    if argumenter.hent_boerslista:
+        # Story 2.29, del a: ett kall, uten kurshentingen.
+        andre = (
+            argumenter.les_inn is not None,
+            argumenter.uten_tidskontroll,
+            argumenter.maal_omsetning,
+            argumenter.les_boerslista,
+        )
+        if any(andre):
+            parser.error("--hent-boerslista kan ikke kombineres med andre valg")
+        sys.exit(
+            hent_boerslista_kommando(
+                lagring_sqlite.BASE_STI,
+                boerslista.mappene(lagring_fil.DATA_KATALOG),
+                hent_api_nokkel,
+                hent_boerslista,
+                hent_kvote,
+                naa,
+            )
+        )
     if argumenter.les_boerslista:
         # Story 2.12, spørsmål 2: ingen kall. Story 8.46: den nyeste lista
         # under data/, også fila fra malinger.md §40.
