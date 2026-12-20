@@ -697,7 +697,8 @@
       sjekkene, også med KI av. Story 8.35 (gruppens svar 07.12 kl. 23:17,
       spørsmål 12): i demoen har vinduet setningen om tekstene skrevet for
       hånd, med et unntak fra grensen på 60 ord for dette vinduet i demoen. #}
-  {% if detalj.sjekker %}{{ hjelpevindu("hjelp-ki", "Signalet forklart", [("", ["signalet_forklart"])], avsnitt=([demo_for_haand] if eksempeltall else [])) }}{% endif %}
+  {#- Story 4.4 (gruppens svar 20.12 kl. 18:55, d): i den ekte versjonen setningen om reserveteksten. #}
+  {% if detalj.sjekker %}{{ hjelpevindu("hjelp-ki", "Signalet forklart", [("", ["signalet_forklart"])], avsnitt=([demo_for_haand] if eksempeltall else [reserve_i_hjelpen])) }}{% endif %}
   {% if detalj.sjekker %}
     {% for sjekk in detalj.sjekker %}
       {#- Story 8.38 (AK25): én rad per verdi, med brikken fra tabellen. #}

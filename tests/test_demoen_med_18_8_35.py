@@ -542,6 +542,14 @@ class TestHjelpenOgTekstene:
         # i test_ki_teksten_forklarer.py.
         vinduet = _side(ekte, "/aksje/EQNR").split('<div id="hjelp-ki" class="hjelpevindu" popover>', 1)[1]
         vinduet = vinduet.split("</div>\n", 2)[1].split('<p class="lukkes">')[0]
+        # Rettet 2026-12-20 (story 4.4, gruppens svar kl. 18:55, tillegget d):
+        # setningen om reserveteksten står som eget avsnitt i den ekte versjonen,
+        # som setningen om demoen i demoen, og er et unntak fra grensen. Uten den
+        # holder vinduet fortsatt 60 ord. Var at hele vinduet holdt 60.
+        from hjelpetekster import RESERVE_I_HJELPEN
+
+        assert vinduet.count(RESERVE_I_HJELPEN) == 1
+        vinduet = vinduet.replace(RESERVE_I_HJELPEN, "", 1)
         assert len(re.findall(r"\w+", re.sub(r"<[^>]+>", " ", vinduet))) <= 60, vinduet
 
     @pytest.mark.parametrize("sti", ["/", "/aksje/MTFJ", "/boersometer", "/min-liste"])

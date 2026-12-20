@@ -90,6 +90,7 @@ from historikk import (
 from hjelpetekster import (
     ANTALL_SJEKKER,
     DEMO_FOR_HAAND,
+    RESERVE_I_HJELPEN,
     UTEN_KURSER_HVORFOR,
     Hjelp,
     hjelpetekster,
@@ -361,6 +362,9 @@ app.jinja_env.globals["full_tekst"] = valg.FULL
 # omvisningen. Gruppens svar 07.12 kl. 23:17 (spørsmål 12): også hjelpen bak
 # «?» ved «Signalet forklart» på aksjesiden, men ikke steget om den delen.
 app.jinja_env.globals["demo_for_haand"] = DEMO_FOR_HAAND
+# Story 4.4 (gruppens svar 20.12 kl. 18:55, d): setningen om reserveteksten i
+# de samme to hjelpevinduene, bare i den ekte versjonen.
+app.jinja_env.globals["reserve_i_hjelpen"] = RESERVE_I_HJELPEN
 # Story 8.42 (AK3): året børskalenderen begynner, lest når linja om grensen
 # bakover lages, så linja følger kalenderen.
 app.jinja_env.globals["foerste_aar"] = lambda: boersdag.FOERSTE_AAR

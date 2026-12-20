@@ -410,6 +410,44 @@ class TestBoersdagen:
         assert merket() not in _side(klient, "/")
 
 
+def _vinduet(side: str, id_: str) -> str:
+    """Hjelpevinduet med id_, til det neste hjelpevinduet eller slutten."""
+    start = side.index(f'id="{id_}" class="hjelpevindu"')
+    slutt = side.find('class="hjelpevindu"', start + len(id_) + 30)
+    return side[start : slutt if slutt != -1 else len(side)]
+
+
+class TestHjelpen:
+    """Gruppens svar 20.12 kl. 18:55, tillegget d): hjelpen bak «?» ved
+    «Børsdagen kort fortalt» og «Signalet forklart» sier hva merket under en
+    reservetekst betyr. Ville feilet før tillegget."""
+
+    def test_boersdagen(self, klient):
+        from hjelpetekster import RESERVE_I_HJELPEN
+
+        forsiden_med(TEKSTEN)
+        side = _side(klient, "/")
+        assert side.count(RESERVE_I_HJELPEN) == 1
+        assert RESERVE_I_HJELPEN in _vinduet(side, "hjelp-boersdagen")
+
+    def test_signalet_forklart(self, klient, aksje_dag):
+        from hjelpetekster import RESERVE_I_HJELPEN
+
+        skriv_kirad(kirad(aksje_dag))
+        side = _side(klient, "/aksje/EQNR")
+        assert side.count(RESERVE_I_HJELPEN) == 1
+        assert RESERVE_I_HJELPEN in _vinduet(side, "hjelp-ki")
+
+    def test_ordlyden(self):
+        """Setningen fra tillegget, ordrett."""
+        from hjelpetekster import RESERVE_I_HJELPEN
+
+        assert RESERVE_I_HJELPEN == (
+            "Står det under teksten at den er laget av appen, ble KI-teksten stoppet av kontrollen, "
+            "og appen skrev den etter faste regler."
+        )
+
+
 @pytest.fixture
 def aksje_dag():
     """EQNR med 61 dager og vurderingen for siste dag (31.10), som fixturen
