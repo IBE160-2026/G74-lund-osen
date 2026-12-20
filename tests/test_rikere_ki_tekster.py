@@ -235,12 +235,17 @@ class TestPromptenForDagen:
         # navnene med ‹ › er tatt ut av reglene, fordi den viste
         # ‹skilte_seg_ut_andre› også uten feltet. Setningen står ferdig under
         # opplysningene, som før.
-        assert DAGSPROMPTVERSJON == "dag-4"
+        # Rettet 2026-12-20 (gruppens svar kl. 18:55, c): dag-5. Var dag-4.
+        assert DAGSPROMPTVERSJON == "dag-5"
         assert "‹navn›" not in REGLER_DAGEN and "‹skilte_seg_ut_andre›" not in REGLER_DAGEN
         assert "Om navnene skriver du formen for navnene denne dagen" in REGLER_DAGEN
-        assert "Setningen om bransjen som steg mest:" in REGLER_DAGEN
+        # Rettet 2026-12-20 (dag-5, gruppens svar kl. 18:55, a): ingen merkelapp
+        # i reglene. Setningene om bransjene står ferdige i lista over formene
+        # (test_ferdige_setninger_4_4). Var at «Setningen om bransjen som steg
+        # mest:» og «… falt mest:» sto i REGLER_DAGEN.
+        assert "Setningen om" not in REGLER_DAGEN and "merkelapp" not in REGLER_DAGEN
         assert "‹bransje_mest_opp›" not in REGLER_DAGEN
-        assert "‹bransje_mest_ned›" not in REGLER_DAGEN and "Setningen om bransjen som falt mest:" in REGLER_DAGEN
+        assert "‹bransje_mest_ned›" not in REGLER_DAGEN
         assert "«bør», «verdt å følge» eller «følg med»" in REGLER_DAGEN
 
     def test_navnene_kommer_med_i_prompten(self):

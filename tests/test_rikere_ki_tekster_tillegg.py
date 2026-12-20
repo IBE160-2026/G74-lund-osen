@@ -238,15 +238,15 @@ class TestKontrollen:
         # opplysningene, og reglene viser til dem.
         from ki_dagen import lag_dagsprompt
 
-        assert "Setningen etter «Setningen om antallet mot vanlig:»." in REGLER_DAGEN
-        assert "Setningen etter «Setningen om hovedindeksen de siste fem børsdagene:»." in REGLER_DAGEN
+        # Rettet 2026-12-20 (dag-5, gruppens svar kl. 18:55, a): setningene står
+        # ferdige i lista over formene i reglene, uten merkelapp. Var at reglene
+        # viste til «Setningen om …:», og setningene sto etter merkelappen
+        # under opplysningene.
+        assert "Setningen om" not in REGLER_DAGEN
         prompt = lag_dagsprompt(self.GRUNNLAG)
-        assert (
-            "Setningen om antallet mot vanlig: Det var flere enn vanlig: snittet de siste 20 børsdagene er 2." in prompt
-        )
-        assert (
-            "Setningen om hovedindeksen de siste fem børsdagene: De siste fem børsdagene falt hovedindeksen." in prompt
-        )
+        assert "\n  - «Det var flere enn vanlig: snittet de siste 20 børsdagene er 2.»\n" in prompt
+        assert "\n  - «De siste fem børsdagene falt hovedindeksen.»\n" in prompt
+        assert "Setningen om" not in prompt
         regelen = dagsregel(self.GRUNNLAG)
         assert "Mot vanlig: flere, snittet 2." in regelen and "Hovedindeksen siste fem børsdager: falt." in regelen
 
@@ -324,10 +324,12 @@ class TestSvaret1930:
             "«Hovedindeksen steg ‹ukedag›.»",
             # Rettet 2026-12-18 (story 4.4, dag-4): de ferdige setningene står
             # under opplysningene, og reglene viser til dem i samme rekkefølge.
-            "«Setningen om hovedindeksen de siste fem børsdagene:»",
+            # Rettet 2026-12-20 (dag-5): setningene står ferdige på plassen sin
+            # i reglene, uten merkelapp. Var «Setningen om …:».
+            "«De siste fem børsdagene falt hovedindeksen.»",
             "«‹bedre_enn_indeksen› av ‹med_kurs›",
             "«‹skilte_seg_ut› skilte seg ut:",
-            "«Setningen om antallet mot vanlig:»",
+            "«Det var flere enn vanlig:",
             # Rettet 2026-12-19 (gruppens prøve, svaret kl. 16:45): grunnlaget
             # har verken navn eller «mest», så reglene nevner dem ikke. De står
             # i rekkefølgen i REGLER_DAGEN, under.
@@ -336,11 +338,13 @@ class TestSvaret1930:
         plasser = [regler.index(m) for m in merker]
         assert plasser == sorted(plasser)
         assert "Om navnene" not in regler and "steg mest" not in regler
+        # Rettet 2026-12-20 (dag-5): plassene for de ferdige setningene. Var
+        # merkelappene «Setningen om …:».
         fulle = [
-            "«Setningen om antallet mot vanlig:»",
+            "{vanlig}",
             "- Om navnene skriver du formen for navnene",
-            "«Setningen om bransjen som steg mest:»",
-            "«Setningen om bransjen som falt mest:»",
+            "{mest_opp}",
+            "{mest_ned}",
             "{bransjeformen}",
         ]
         plasser = [REGLER_DAGEN.index(m) for m in fulle]

@@ -324,6 +324,10 @@ AVTRYKK = {
     # som står under opplysningene. Versjonen står som dag-4, fordi main og
     # kveldsjobben har dag-3. Var 0f1d68a7....
     "dag-4": "440144af5e5e0f370af8e62838c0ad44340d0a568207686e565ff02017f6984c",
+    # Gruppens svar 20.12 kl. 18:55 (a og c): de ferdige setningene står i
+    # reglene uten merkelapp, etter prøve 2. Teksten til dag-4 står i
+    # src/ki_dagen.py på dc0a1c28.
+    "dag-5": "54c169be895e4c662cc1fbfa2cd0990f1b278b7e7b4a39f2421bf301e4b7fb96",
 }
 
 
@@ -334,22 +338,18 @@ def promptens_avtrykk() -> str:
     # Svaret 11.11 kl. 19:30: formen for én bransje og reglene() som velger den.
     tekst += ki_dagen.BRANSJEFORMEN + inspect.getsource(ki_dagen.reglene)
     # Story 4.4 (dag-4): de fire setningene appen gir ferdige, og funksjonene.
+    # Rettet 2026-12-20 (dag-5, gruppens svar kl. 18:55): plassene i reglene der
+    # setningene står uten merkelapp, i stedet for linjene med merkelappen.
     tekst += (
-        ki_dagen.SETNINGEN_UKA
-        + ki_dagen.SETNINGEN_VANLIG
-        + ki_dagen.SETNINGEN_MEST_OPP
-        + ki_dagen.SETNINGEN_MEST_NED
-        + repr(ki_dagen._MOT_ORD)
+        repr(ki_dagen._MOT_ORD)
         + ki_dagen.AV_BRANSJENE
         + inspect.getsource(ki_dagen.setning_om_uka)
         + inspect.getsource(ki_dagen.setning_om_vanlig)
         + inspect.getsource(ki_dagen.setning_om_mest_opp)
         + inspect.getsource(ki_dagen.setning_om_mest_ned)
         # Gruppens prøve 19.12: det reglene() tar ut for setninger som mangler.
-        + inspect.getsource(ki_dagen.merkelapp)
-        + "".join(felt for _linje, _lag, felter in ki_dagen._MED_MERKELAPP for felt in felter)
+        + "".join(plass + "".join(felter) for plass, _lag, felter in ki_dagen._MED_SETNING)
         + ki_dagen._NAVNEREGELEN
-        + ki_dagen._KOLONREGELEN
     )
     return hashlib.sha256(tekst.replace("\r\n", "\n").encode("utf-8")).hexdigest()
 

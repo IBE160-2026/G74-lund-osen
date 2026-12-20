@@ -313,14 +313,12 @@ def lag_tekstene(modell, fil: Path = FIL, skriv: Callable[[str], None] = print) 
 
 
 def _dagens_ferdige(ki_dagen, inspect) -> str:
-    """Story 4.4: linjene og funksjonene for setningene appen gir ferdige under
-    opplysningene i dag-4, og ordene de bruker."""
+    """Story 4.4: funksjonene for setningene appen gir ferdige, og ordene de
+    bruker. dag-5 (gruppens svar 20.12 kl. 18:55): plassene i reglene der de
+    står, uten merkelapp, i stedet for linjene med merkelappen under
+    opplysningene."""
     return (
-        ki_dagen.SETNINGEN_UKA
-        + ki_dagen.SETNINGEN_VANLIG
-        + ki_dagen.SETNINGEN_MEST_OPP
-        + ki_dagen.SETNINGEN_MEST_NED
-        + repr(ki_dagen._MOT_ORD)
+        repr(ki_dagen._MOT_ORD)
         + ki_dagen.AV_BRANSJENE
         + "".join(
             inspect.getsource(f)
@@ -332,10 +330,8 @@ def _dagens_ferdige(ki_dagen, inspect) -> str:
             )
         )
         # Gruppens proeve 19.12: det reglene() tar ut for setninger som mangler.
-        + inspect.getsource(ki_dagen.merkelapp)
-        + "".join(felt for _linje, _lag, felter in ki_dagen._MED_MERKELAPP for felt in felter)
+        + "".join(plass + "".join(felter) for plass, _lag, felter in ki_dagen._MED_SETNING)
         + ki_dagen._NAVNEREGELEN
-        + ki_dagen._KOLONREGELEN
     )
 
 

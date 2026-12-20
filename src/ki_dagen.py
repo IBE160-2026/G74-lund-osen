@@ -63,6 +63,13 @@ en setning som ikke staar der, og reglene sier at teksten bare tar med
 setningen etter kolon, aldri merkelappen. Kontrollen stoppet merkelappene
 alt, og gir naa en egen grunn for dem. Versjonen er fortsatt dag-4: main og
 kveldsjobben har dag-3, saa ingen tekst i ose.db kan ha dag-4.
+
+Promptversjon dag-5 (gruppens svar 20.12 kl. 18:55, a og c): i prøve 2 kopierte
+modellen de tre merkelappene «Setningen om …:» foran de ferdige setningene,
+tross regelen. Naa staar hver ferdig setning i lista over formene i reglene,
+som «…» uten merkelapp, og regelen om kolon er tatt ut. Ingen merkelapp staar
+i prompten for dagen. Kontrollen er uendret og stopper en merkelapp som foer
+(b droppes, svaret kl. 19:06). dag-5 skiller prøve 3 fra prøve 2 i loggen.
 """
 
 import json
@@ -85,7 +92,7 @@ from ki_kontroll import (
 from ki_modell import Modell, ModellFeilet, Modellsvar, _grunn
 from kilogg import DAG, Emne, KIRad, UgyldigKIRad
 
-DAGSPROMPTVERSJON = "dag-4"
+DAGSPROMPTVERSJON = "dag-5"
 
 # Story 10.11: det formene med «mest» slutter med, regnet av grensen for
 # bransjene, saa formen foelger MINST_I_BRANSJEN (spoersmaal 1).
@@ -110,17 +117,12 @@ Opplysningene under er regnet ut av appen for én børsdag og for aksjene i list
 - hovedindeksen_uka: om hovedindeksen steg, falt eller var uendret de siste fem børsdagene. Feltet kan mangle.
 
 Regler for teksten:
-- Skriv tre til ni korte setninger, med disse formene og i denne rekkefølgen. Sett inn tallene og ordene for feltene i ‹ ›. Setningene som står ferdige under opplysningene, skriver du ordrett og som én setning, bare når de står der:
+- Skriv tre til ni korte setninger, med disse formene og i denne rekkefølgen. Sett inn tallene og ordene for feltene i ‹ ›. Setningene uten ‹ › er ferdige: dem skriver du ordrett og som én setning, uten anførselstegnene rundt:
   - «Hovedindeksen steg ‹ukedag›.», «Hovedindeksen falt ‹ukedag›.» eller «Hovedindeksen var uendret ‹ukedag›.», etter feltet hovedindeksen.
-  - Setningen etter «Setningen om hovedindeksen de siste fem børsdagene:».
-  - «‹bedre_enn_indeksen› av ‹med_kurs› aksjer gjorde det bedre enn indeksen.»
+{uka}  - «‹bedre_enn_indeksen› av ‹med_kurs› aksjer gjorde det bedre enn indeksen.»
   - «‹skilte_seg_ut› skilte seg ut: ‹skilte_seg_ut_positiv› med positiv retning, ‹skilte_seg_ut_negativ› negativ og ‹skilte_seg_ut_blandet› blandet.» Ta bare med retningene som har minst én aksje. Er skilte_seg_ut 0, skriver du «Ingen aksjer skilte seg ut.»
-  - Setningen etter «Setningen om antallet mot vanlig:».
-  - Om navnene skriver du formen for navnene denne dagen, som står under opplysningene, ordrett og som én setning, uten anførselstegnene rundt.
-  - Setningen etter «Setningen om bransjen som steg mest:».
-  - Setningen etter «Setningen om bransjen som falt mest:».
-{bransjeformen}- Mangler et felt, skriver du ikke setningen for det.
-- Under opplysningene står hver ferdig setning etter en merkelapp som slutter med kolon. Ta bare med setningen etter kolon, aldri merkelappen.
+{vanlig}  - Om navnene skriver du formen for navnene denne dagen, som står under opplysningene, ordrett og som én setning, uten anførselstegnene rundt.
+{mest_opp}{mest_ned}{bransjeformen}- Mangler et felt, skriver du ikke setningen for det.
 - Skriv tallene som i opplysningene. Ikke nevn andre tall, prosenter, kurser eller beløp.
 - Ikke si noe om hovedindeksen, bransjene, retningene eller hvor mange som steg eller falt utenom formene.
 - Ikke skriv «i dag», «i går» eller «i kveld». Bruk ukedagen.
@@ -134,13 +136,20 @@ Regler for teksten:
 REGLER_DAGEN = REGLER_DAGEN.replace("{av_bransjene}", AV_BRANSJENE)
 
 
-# Story 4.4 (dag-4): de fire setningene appen gir ferdig under opplysningene,
-# bare naar feltet finnes, i rekkefoelgen reglene gir dem. Ordlyden er den
-# samme som formene i dag-3, saa kontrollen leser dem som foer.
-SETNINGEN_UKA = "\nSetningen om hovedindeksen de siste fem børsdagene: {setning}\n"
-SETNINGEN_VANLIG = "\nSetningen om antallet mot vanlig: {setning}\n"
-SETNINGEN_MEST_OPP = "\nSetningen om bransjen som steg mest: {setning}\n"
-SETNINGEN_MEST_NED = "\nSetningen om bransjen som falt mest: {setning}\n"
+# Story 4.4 (dag-4): de fire setningene appen gir ferdig, bare naar feltet
+# finnes. Ordlyden er den samme som formene i dag-3, saa kontrollen leser dem
+# som foer. Gruppens svar 20.12 kl. 18:55 (a, dag-5): i dag-4 sto de under
+# opplysningene etter en merkelapp, «Setningen om …:», og i prøve 2 kopierte
+# modellen merkelappene inn i teksten. Naa staar hver setning ferdig i lista
+# over formene i reglene, i rekkefoelgen der, som «…» uten merkelapp
+# (reglene). Merkelappene staar her bare for kontrollen, som stopper en
+# tekst med dem som foer (b droppes, svaret kl. 19:06).
+MERKELAPPENE = (
+    "Setningen om hovedindeksen de siste fem børsdagene",
+    "Setningen om antallet mot vanlig",
+    "Setningen om bransjen som steg mest",
+    "Setningen om bransjen som falt mest",
+)
 _MOT_ORD = {"flere": "flere enn", "færre": "færre enn", "like mange": "like mange som"}
 
 
@@ -203,67 +212,49 @@ BRANSJEFORMEN = (
 )
 
 
-def merkelapp(linje: str) -> str:
-    """Merkelappen foran en ferdig setning: det som står før kolon."""
-    return linje.strip().split(": ", 1)[0]
-
-
-# Gruppens proeve 19.12 (svaret kl. 16:45): reglene nevnte alle merkelappene,
-# ogsaa naar setningen ikke sto under opplysningene, og modellen kopierte dem
-# inn i teksten. Naa staar en merkelapp i reglene bare naar setningen staar
-# under opplysningene, og feltet beskrives bare naar setningen kan staa.
-# Linjene i REGLER_DAGEN som tas ut, kjennes paa teksten her.
-_MED_MERKELAPP = (
-    (SETNINGEN_UKA, setning_om_uka, ("- hovedindeksen_uka:",)),
-    (SETNINGEN_VANLIG, setning_om_vanlig, ("- skilte_seg_ut_vanlig og",)),
-    (SETNINGEN_MEST_OPP, setning_om_mest_opp, ("- bransje_mest_opp:",)),
-    (SETNINGEN_MEST_NED, setning_om_mest_ned, ("- bransje_mest_ned:",)),
+# Gruppens proeve 19.12 (svaret kl. 16:45): feltet beskrives bare naar
+# setningen kan staa. Linjene i REGLER_DAGEN som tas ut, kjennes paa teksten
+# her. dag-5: plassen i lista over formene der den ferdige setningen staar.
+_MED_SETNING = (
+    ("{uka}", setning_om_uka, ("- hovedindeksen_uka:",)),
+    ("{vanlig}", setning_om_vanlig, ("- skilte_seg_ut_vanlig og",)),
+    ("{mest_opp}", setning_om_mest_opp, ("- bransje_mest_opp:",)),
+    ("{mest_ned}", setning_om_mest_ned, ("- bransje_mest_ned:",)),
 )
 _NAVNEREGELEN = "- Om navnene skriver du formen for navnene"
-_KOLONREGELEN = "aldri merkelappen."
 
 
 def reglene(grunnlag: Mapping[str, object]) -> str:
-    """Reglene for dagen, med formen for én bransje bare uten «mest», og
-    med merkelappene og feltene bare for setningene som står under
-    opplysningene i denne prompten."""
+    """Reglene for dagen, med formen for én bransje bare uten «mest», de
+    ferdige setningene i lista over formene, uten merkelapp (dag-5), og
+    feltene bare for setningene som kan stå."""
     uten_mest = MEST_OPP not in grunnlag and MEST_NED not in grunnlag
     regler = REGLER_DAGEN.replace("{bransjeformen}", BRANSJEFORMEN if uten_mest else "")
     borte: list[str] = []
-    med_kolon = False
-    for linje, lag, felter in _MED_MERKELAPP:
-        if lag(grunnlag):
-            med_kolon = True
-        else:
-            borte += [f"«{merkelapp(linje)}:»", *felter]
+    for plass, lag, felter in _MED_SETNING:
+        setning = lag(grunnlag)
+        regler = regler.replace(plass, f"  - «{setning}»\n" if setning else "")
+        if not setning:
+            borte += felter
     if not setning_om_navnene(grunnlag):
         borte += [_NAVNEREGELEN, f"- {NAVNENE}:"]
     if not setning_om_navnene(grunnlag) or not grunnlag.get(ANDRE):
         borte.append(f"- {ANDRE}:")
-    if not med_kolon:
-        borte.append(_KOLONREGELEN)
     return "".join(linje for linje in regler.splitlines(keepends=True) if not any(b in linje for b in borte))
 
 
 def lag_dagsprompt(grunnlag: Mapping[str, object]) -> str:
-    """Reglene, grunnlaget som JSON og de ferdige setningene som finnes, i
-    rekkefoelgen reglene gir dem. Ingenting annet kommer med."""
+    """Reglene, med de ferdige setningene i lista over formene, grunnlaget
+    som JSON og formen for navnene. Ingenting annet kommer med."""
     prompt = (
         reglene(grunnlag)
         + "\nOpplysningene:\n"
         + json.dumps(_vanlig(grunnlag), ensure_ascii=False, sort_keys=True)
         + "\n"
     )
-    for linje, lag in (
-        (SETNINGEN_UKA, setning_om_uka),
-        (SETNINGEN_VANLIG, setning_om_vanlig),
-        (SETNINGEN_NAVN, setning_om_navnene),
-        (SETNINGEN_MEST_OPP, setning_om_mest_opp),
-        (SETNINGEN_MEST_NED, setning_om_mest_ned),
-    ):
-        setning = lag(grunnlag)
-        if setning:
-            prompt += linje.format(setning=setning)
+    navnene = setning_om_navnene(grunnlag)
+    if navnene:
+        prompt += SETNINGEN_NAVN.format(setning=navnene)
     return prompt
 
 
@@ -376,10 +367,7 @@ _F_MERKELAPP = re.compile(
     r"(?<![\w-])(?:"
     + "|".join(
         r"\s+".join(re.escape(ord_) for ord_ in lapp.split())
-        for lapp in [
-            *(merkelapp(linje) for linje, _lag, _felter in _MED_MERKELAPP),
-            SETNINGEN_NAVN.strip().split(" «", 1)[0],
-        ]
+        for lapp in [*MERKELAPPENE, SETNINGEN_NAVN.strip().split(" «", 1)[0]]
     )
     + r")(?![\w-])(?:\s*:)?",
     re.IGNORECASE,

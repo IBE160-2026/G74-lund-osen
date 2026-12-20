@@ -15,7 +15,15 @@ import re
 
 import pytest
 
-from ki_dagen import AV_BRANSJENE, kontroller_dagen, lag_dagsprompt
+from ki_dagen import (
+    AV_BRANSJENE,
+    kontroller_dagen,
+    lag_dagsprompt,
+    setning_om_mest_ned,
+    setning_om_mest_opp,
+    setning_om_uka,
+    setning_om_vanlig,
+)
 from ki_eksempel import tekst_om_aksjen, tekst_om_dagen
 from ki_formene import SJEKKENE, ordlyd_om_hovedindeksen, setning_om_retningen
 from ki_kontroll import kontroller
@@ -44,12 +52,28 @@ DAGEN = {
 
 _LINJE = re.compile(r"^(Setningen om [^:]+|Ordlyden om hovedindeksen): (.+)$")
 _NAVNENE = re.compile(r"^Formen for navnene denne dagen er «(.+)»$")
+# Gruppens svar 20.12 kl. 18:55 (a, dag-5): de ferdige setningene om dagen
+# står i lista over formene i reglene, som «…» uten merkelapp. De får det
+# samme navnet her som merkelappen de hadde i dag-4, så testene leser dem som
+# før. Starten skiller dem.
+_I_REGLENE = re.compile(r"^  - «([^‹»]+)»$")
+_DAGENS = (
+    ("De siste fem børsdagene ", "Setningen om hovedindeksen de siste fem børsdagene"),
+    ("Det var ", "Setningen om antallet mot vanlig"),
+    ("I snitt steg ", "Setningen om bransjen som steg mest"),
+    ("I snitt falt ", "Setningen om bransjen som falt mest"),
+)
 
 
 def ferdige(prompt: str) -> dict[str, str]:
-    """De ferdige setningene under opplysningene, etter navnet foran dem."""
-    _, _, etter = prompt.partition("\nOpplysningene:\n")
+    """De ferdige setningene, etter navnet foran dem: under opplysningene,
+    og for dagen fra dag-5 i reglene."""
+    regler, _, etter = prompt.partition("\nOpplysningene:\n")
     ut = {}
+    for linje in regler.split("\n"):
+        if treff := _I_REGLENE.match(linje):
+            navn = next(n for start, n in _DAGENS if treff.group(1).startswith(start))
+            ut[navn] = treff.group(1)
     for linje in etter.split("\n")[1:]:
         if treff := _LINJE.match(linje):
             ut[treff.group(1)] = treff.group(2)
@@ -346,14 +370,17 @@ class TestMerkelappeneDagen:
     @pytest.mark.parametrize(
         "felt, ord_, det_andre",
         [
-            ("bransje_mest_opp", "bransjen som steg mest", "bransjen som falt mest"),
-            ("bransje_mest_ned", "bransjen som falt mest", "bransjen som steg mest"),
+            ("bransje_mest_opp", "I snitt steg", "  - «I snitt falt "),
+            ("bransje_mest_ned", "I snitt falt", "  - «I snitt steg "),
         ],
     )
     def test_uten_bransjen_mest_opp_eller_ned(self, felt, ord_, det_andre):
+        """Rettet 2026-12-20 (dag-5, gruppens svar kl. 18:55, a): den andre
+        setningen står ferdig i reglene, ikke under opplysningene etter en
+        merkelapp. Var «bransjen som … mest» i begge delene."""
         prompt = lag_dagsprompt(uten(DAGEN_MED_ALT, felt))
         assert ord_ not in prompt and felt not in prompt
-        assert det_andre in reglene_i(prompt) and det_andre in prompt.partition("\nOpplysningene:\n")[2]
+        assert det_andre in reglene_i(prompt)
 
     def test_uten_bransjen_mest_opp_og_ned(self):
         prompt = lag_dagsprompt(uten(DAGEN_MED_ALT, "bransje_mest_opp", "bransje_mest_ned"))
@@ -366,12 +393,19 @@ class TestMerkelappeneDagen:
         assert "Blant dem var" not in prompt
         assert "skilte_seg_ut_navn" not in prompt and "skilte_seg_ut_andre" not in prompt
 
-    def test_med_alt_staar_alle_merkelappene_og_kolonregelen(self):
-        prompt = lag_dagsprompt(DAGEN_MED_ALT)
-        for lapp in MERKELAPPENE_DAGEN:
-            assert f"«{lapp}:»" in reglene_i(prompt), lapp
-            assert f"\n{lapp}: " in prompt, lapp
-        assert KOLON in reglene_i(prompt)
+    def test_med_alt_staar_setningene_i_reglene_uten_merkelapp(self):
+        """Gruppens svar 20.12 kl. 18:55 (a, dag-5): ville feilet på dag-4, der
+        hver ferdig setning sto under opplysningene etter «Setningen om …:», og
+        modellen kopierte merkelappene i prøve 2. Erstatter testen av at alle
+        merkelappene og kolonregelen sto med alt."""
+        g = DAGEN_MED_ALT
+        prompt = lag_dagsprompt(g)
+        assert "Setningen om" not in prompt and "merkelapp" not in prompt and KOLON not in prompt
+        under = prompt.partition("\nOpplysningene:\n")[2]
+        for setning in (setning_om_uka(g), setning_om_vanlig(g), setning_om_mest_opp(g), setning_om_mest_ned(g)):
+            assert f"\n  - «{setning}»\n" in reglene_i(prompt), setning
+            assert setning not in under, setning
+        assert "ordrett" in reglene_i(prompt)
 
     def test_uten_noen_merkelapp_ingen_kolonregel(self):
         prompt = lag_dagsprompt(DAGEN)
@@ -447,15 +481,27 @@ class TestMerkelappeneAksjen:
 
 class TestMerkelappeneEgenskapene:
     def test_dagene(self):
-        """En merkelapp står i reglene bare når setningen står under
-        opplysningene, og et felt som kan mangle, nevnes bare når det finnes."""
+        """En ferdig setning står i reglene bare når feltet finnes, og et felt
+        som kan mangle, nevnes bare når det finnes. Rettet 2026-12-20 (dag-5,
+        gruppens svar kl. 18:55, a): ingen merkelapp og ingen kolonregel i
+        prompten for dagen. Var at merkelappen sto i reglene bare når
+        setningen sto under opplysningene."""
         r = random.Random(46)
         for _ in range(ANTALL):
             g = dagsgrunnlag(r)
             prompt = lag_dagsprompt(g)
             regler, _, under = prompt.partition("\nOpplysningene:\n")
-            for lapp in MERKELAPPENE_DAGEN:
-                assert (lapp in regler) == (f"\n{lapp}: " in under), (lapp, g)
+            assert "Setningen om" not in prompt and KOLON not in prompt, g
+            for lag, felt in (
+                (setning_om_uka, "hovedindeksen_uka"),
+                (setning_om_vanlig, "skilte_seg_ut_vanlig"),
+                (setning_om_mest_opp, "bransje_mest_opp"),
+                (setning_om_mest_ned, "bransje_mest_ned"),
+            ):
+                setning = lag(g)
+                assert (setning is not None) == (felt in g), (felt, g)
+                if setning:
+                    assert f"\n  - «{setning}»\n" in regler, (felt, g)
             assert ("Formen for navnene" in under) == ("formen for navnene" in regler.lower()), g
             for felt in (
                 "skilte_seg_ut_navn",
@@ -467,7 +513,6 @@ class TestMerkelappeneEgenskapene:
             ):
                 if felt not in g:
                     assert felt not in prompt, (felt, g)
-            assert (KOLON in regler) == any(lapp in under for lapp in MERKELAPPENE_DAGEN), g
 
     def test_aksjene(self):
         r = random.Random(47)
