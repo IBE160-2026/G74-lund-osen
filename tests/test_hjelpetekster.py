@@ -505,6 +505,14 @@ class TestSidene:
                 .split("</body>")[0]
             )
             avsnitt = re.findall(r'<p(?: class="merkerad")?>(.*?)</p>', del_, flags=re.DOTALL)
+            # Rettet 2026-12-20 (story 4.4, gruppens svar kl. 18:55, tillegget d):
+            # setningen om reserveteksten er et eget avsnitt utenfor hjelpetekstene,
+            # i de to vinduene for KI-tekstene i den ekte versjonen.
+            from hjelpetekster import RESERVE_I_HJELPEN
+
+            reserve = [p_ for p_ in avsnitt if p_.strip() == str(escape(RESERVE_I_HJELPEN))]
+            assert len(reserve) == (id_ in ("hjelp-boersdagen", "hjelp-ki")), (id_, reserve)
+            avsnitt = [p_ for p_ in avsnitt if p_ not in reserve]
             funnet = []
             for p_ in avsnitt:
                 # Story 8.38: teksten slik den leses, uten taggene rundt merkene.

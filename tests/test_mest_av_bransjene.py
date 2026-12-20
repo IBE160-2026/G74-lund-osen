@@ -32,8 +32,19 @@ class TestFormene:
         """Ville feilet hvis formen sa et annet tall enn grensen appen regner
         snittet med, eller prompten ikke hadde formen for begge sidene."""
         assert MINST_I_BRANSJEN == 2 and AV_BRANSJENE == "av bransjene med minst to aksjer"
-        assert f"mest {AV_BRANSJENE}.»" in REGLER_DAGEN
-        assert REGLER_DAGEN.count(f"mest {AV_BRANSJENE}.»") == 2
+        # Rettet 2026-12-18 (story 4.4, dag-4): setningene med «mest» gis ferdige
+        # under opplysningene, med grensen fra AV_BRANSJENE.
+        from ki_dagen import setning_om_mest_ned, setning_om_mest_opp
+
+        assert setning_om_mest_opp({"bransje_mest_opp": "Energi"}) == f"I snitt steg energi mest {AV_BRANSJENE}."
+        assert setning_om_mest_ned({"bransje_mest_ned": "Energi"}) == f"I snitt falt energi mest {AV_BRANSJENE}."
+        # Rettet 2026-12-20 (dag-5, gruppens svar kl. 18:55, a): setningene står
+        # ferdige i lista over formene, uten merkelapp. Var at «Setningen om
+        # bransjen som steg mest:» og «… falt mest:» sto i REGLER_DAGEN.
+        assert "Setningen om" not in REGLER_DAGEN and "{mest_opp}{mest_ned}" in REGLER_DAGEN
+        med_begge = lag_dagsprompt({**grunnlaget(), "bransje_mest_opp": "Energi", "bransje_mest_ned": "Finans"})
+        assert f"\n  - «I snitt steg energi mest {AV_BRANSJENE}.»\n" in med_begge
+        assert f"\n  - «I snitt falt finans mest {AV_BRANSJENE}.»\n" in med_begge
         # Gjennomgangen (VG3): forklaringen av feltene sier det samme.
         assert f"bransje_mest_ned: {AV_BRANSJENE}, bransjen" in REGLER_DAGEN
         assert "{av_bransjene}" not in REGLER_DAGEN
@@ -42,9 +53,13 @@ class TestFormene:
     def test_versjonen_er_dag_3(self):
         """FR-605: ville feilet hvis de nye formene fikk samme versjon som
         tekstene kveldshentingen alt kan ha skrevet med dag-2."""
-        assert DAGSPROMPTVERSJON == "dag-3"
+        # Rettet 2026-12-18 (story 4.4): dag-4, med de samme formene for «mest»
+        # som setninger appen gir ferdige. dag-3 og dag-2 har sine avtrykk.
+        # Rettet 2026-12-20 (gruppens svar kl. 18:55, c): dag-5, der setningene
+        # står ferdige i reglene uten merkelapp. Var dag-4.
+        assert DAGSPROMPTVERSJON == "dag-5"
         # Gjennomgangen (BH4, VG5): avtrykket av prompten slik den er, ikke bare konstantene.
-        assert promptens_avtrykk() == AVTRYKK["dag-3"] != AVTRYKK["dag-2"]
+        assert promptens_avtrykk() == AVTRYKK["dag-5"] != AVTRYKK["dag-4"] != AVTRYKK["dag-3"] != AVTRYKK["dag-2"]
 
     def test_de_nye_formene_bestaar(self):
         """Ville feilet hvis kontrollen stoppet formene prompten gir, alene,
@@ -150,7 +165,8 @@ class TestTekstene:
     def test_demoteksten_har_de_nye_formene(self):
         """Ville feilet hvis demoteksten om dagen var laget med en gammel
         prompt, eller sa «mest» uten «av bransjene med minst to aksjer»."""
-        dagen = demo_ki.les_dagsraden(prompt=demo_ki.dagens_promptavtrykk())
+        # Rettet 2026-12-18 (story 4.4): demoteksten er laget med dag-3 og staar.
+        dagen = demo_ki.les_dagsraden(prompt=AVTRYKK["dag-3"])
         assert dagen.promptversjon == "dag-3" and dagen.besto
         assert f"finans mest {AV_BRANSJENE}" in dagen.tekst.lower()
         assert kontroller_dagen(dagen.tekst, dagen.grunnlag).besto

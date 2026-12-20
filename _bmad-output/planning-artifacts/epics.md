@@ -3201,6 +3201,27 @@ Som **gruppe**, vil jeg at KI-loggen overlever en omstart, så eksempelsettet fr
 
 *Lagt til 2026-10-15:* flettet i `3a089c8`, PR #46. Hentingen 16.10 kjører migrasjonen 0005 på ose.db.
 
+### Story 4.4: Ferdige setninger når feltet finnes, og en reservetekst
+
+*Lagt til 2026-12-18 (gruppens svar kl. 22:45 og 22:47).* Spesifikasjonen er
+[`spec-4-4-ferdige-setninger-naar-feltet-finnes.md`](../implementation-artifacts/spec-4-4-ferdige-setninger-naar-feltet-finnes.md).
+
+Som **bruker som leser KI-teksten**, vil jeg få en tekst som stemmer med tallene på
+siden, også i en ny installasjon, i stedet for «stoppet av kontrollen».
+
+**Oppfyller:** FR-603 · FR-605 · FR-607 · **Begrenses av:** `AD-7`, `AD-8`, `AD-10`
+
+**Kontroll — hva testen ser etter:**
+- Prompten gir setningene med tall ferdige under opplysningene, bare når feltet finnes,
+  og kontrollen er uendret
+- Når kontrollen stopper KI-teksten, lagrer hentingen en reservetekst som har gått
+  gjennom den samme kontrollen (migrasjon `0018`)
+- Siden viser reserveteksten med eget merke, aldri som KI-tekst, og ikke med KI av
+- **Ville feilet hvis:** prompten viste en form for et felt som mangler, eller siden sa
+  «stoppet av kontrollen» når reserveteksten besto
+
+**Én økt:** ja. **Avhenger av 4.3, 10.16 og 10.11.**
+
 ---
 
 ## Epic 5: KI-laget i drift 🔒

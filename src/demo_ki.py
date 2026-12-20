@@ -127,6 +127,7 @@ def promptavtrykk() -> str:
     ikke oeverst, saa webserveren ikke laster den (AD-10)."""
     import inspect
 
+    import ki_formene
     import ki_prompt
 
     # Story 10.2i: ogsaa ordlyden om hovedindeksen og funksjonen som velger den.
@@ -141,6 +142,22 @@ def promptavtrykk() -> str:
         # Story 10.10: setningen om de siste 20 boersdagene.
         + ki_prompt.SETNINGEN_20
         + inspect.getsource(ki_prompt.setning_om_retningene)
+        # Story 4.4 (versjon 8): de to andre setningene appen gir ferdige, med
+        # formene og funksjonene i ki_formene.py som lager dem.
+        + ki_prompt.SETNINGEN_5
+        + ki_prompt.SETNINGEN_MAANED
+        + ki_formene.SAMME_VEI_AV_FEM
+        + ki_formene.SKIFT
+        + ki_formene.MINST
+        + ki_formene.GANGER
+        + ki_formene.EN_GANG
+        + inspect.getsource(ki_formene.setning_om_samme_vei)
+        + inspect.getsource(ki_formene.setning_om_skift)
+        # Gruppens proeve 19.12: regler(grunnlag) nevner bare merkelappene for
+        # setningene som staar under opplysningene.
+        + inspect.getsource(ki_prompt.regler)
+        + inspect.getsource(ki_prompt.merkelapp)
+        + inspect.getsource(ki_prompt._oppramsing)
     )
     return hashlib.sha256(tekst.encode("utf-8")).hexdigest()
 
@@ -295,6 +312,29 @@ def lag_tekstene(modell, fil: Path = FIL, skriv: Callable[[str], None] = print) 
 # --- Story 10.6: teksten om dagen ------------------------------------------
 
 
+def _dagens_ferdige(ki_dagen, inspect) -> str:
+    """Story 4.4: funksjonene for setningene appen gir ferdige, og ordene de
+    bruker. dag-5 (gruppens svar 20.12 kl. 18:55): plassene i reglene der de
+    står, uten merkelapp, i stedet for linjene med merkelappen under
+    opplysningene."""
+    return (
+        repr(ki_dagen._MOT_ORD)
+        + ki_dagen.AV_BRANSJENE
+        + "".join(
+            inspect.getsource(f)
+            for f in (
+                ki_dagen.setning_om_uka,
+                ki_dagen.setning_om_vanlig,
+                ki_dagen.setning_om_mest_opp,
+                ki_dagen.setning_om_mest_ned,
+            )
+        )
+        # Gruppens proeve 19.12: det reglene() tar ut for setninger som mangler.
+        + "".join(plass + "".join(felter) for plass, _lag, felter in ki_dagen._MED_SETNING)
+        + ki_dagen._NAVNEREGELEN
+    )
+
+
 def dagens_promptavtrykk() -> str:
     """sha256 av prompten for dagen: reglene og koden som setter den sammen,
     det samme som AVTRYKK i tests/test_ki_dagen.py dekker."""
@@ -307,6 +347,8 @@ def dagens_promptavtrykk() -> str:
     tekst += ki_dagen.SETNINGEN_NAVN + inspect.getsource(ki_dagen.setning_om_navnene)
     # Svaret 11.11 kl. 19:30: formen for én bransje og reglene() som velger den.
     tekst += ki_dagen.BRANSJEFORMEN + inspect.getsource(ki_dagen.reglene)
+    # Story 4.4 (dag-4): de fire setningene appen gir ferdige, og funksjonene.
+    tekst += _dagens_ferdige(ki_dagen, inspect)
     return hashlib.sha256(tekst.replace("\r\n", "\n").encode("utf-8")).hexdigest()
 
 
