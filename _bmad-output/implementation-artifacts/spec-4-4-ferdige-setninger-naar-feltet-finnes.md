@@ -2,7 +2,7 @@
 title: 'Story 4.4: ferdige setninger når feltet finnes, og en reservetekst når kontrollen stopper KI-teksten'
 type: 'feature'
 created: '2026-12-18'
-updated: '2026-12-20T20:48'
+updated: '2026-12-20T21:07'
 status: 'review'
 route: 'dispatch'
 baseline_commit: 'df7842b3'
@@ -456,3 +456,15 @@ avtrykkene ikke endres mens gruppen prøver grenen.
 | TH4 | lav | `"ordrett" in reglene` var sann også på dag-4, fordi ordet står i regelen om navnene | står til etter prøve 3 |
 
 Talt: 1 rettet og 8 som står, alle lave.
+
+## Funn fra gruppens prøve 20.12 (prøve 3)
+
+Gruppens svar 20.12 kl. 21:00 i `docs/ai-prompts/2026-12-20.md`. Prøve 3 på `29c6684b`,
+med dag-5 og Ollama 0.40.22, besto: aksjetekstene 18 av 18 med versjon 8, og dagteksten
+1 av 1 med dag-5, uten merkelapp. Hjelpen viser setningen om reserveteksten i begge
+vinduene.
+
+Nytt lavt UX-funn, ført i issues.md: dagteksten fra modellen vises som én tekst, ikke
+delt i «Børsen», «Skilte seg ut» og «Bransjene». Kontrollen godtok teksten. Gruppen tror
+grunnen er at modellen skrev «0 negativ», der regelen bare sier retninger med minst én
+aksje, eller bransjene med stor forbokstav. Grunnen er ikke slått opp i koden.
