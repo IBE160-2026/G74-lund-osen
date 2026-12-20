@@ -2,7 +2,7 @@
 title: 'Story 2.28: Siste børsdag når appen åpnes'
 type: 'feature'
 created: '2026-12-19'
-updated: '2026-12-20T22:55'
+updated: '2026-12-20T23:01'
 status: 'ready-for-dev'
 route: 'dispatch'
 baseline_commit: '515c0be4'
@@ -317,7 +317,11 @@ kall i hele spec-en.
 >   så raden er den samme som kveldsraden ville vært. Det er et unntak fra skjerpingen
 >   over, ikke en ny metode.
 
-### Ett punkt å bekrefte før koden
+### Ett punkt å bekrefte før koden (besvart 20.12 kl. 23:00: b)
+
+*Besvart 2026-12-20 kl. 23:00 (gruppens svar):* b. Hentingen bruker aldri bonuskvoten,
+heller ikke kveldens henting. Det endrer regelen i `fetch_prices.py` 2182–2194 fra
+beslutningen 08.10 kl. 08:06, og AK11 gjelder som skrevet.
 
 Svar 5a sier at bonuskvoten aldri brukes av hentingen. I dag tar kveldens henting resten
 fra bonuskvoten når dagens kall ikke strekker til (`src/fetch_prices.py` 2182–2194,
@@ -333,6 +337,59 @@ base bruker den aldri.
 *Anbefaling:* b, fordi svaret beskriver følgen slik («kveldens henting får da få eller
 ingen kall, og dagens kurser kommer ved neste henting etter at kvoten er nullstilt»).
 Spec-en er skrevet etter b (AK11). Blir svaret a, rettes AK11 og teksten i AK12.
+
+## Gruppens svar 20.12 kl. 23:00: hovedregelen og nattkjøringen
+
+**Hovedregelen:** PC-en står ofte av om natten. Når appen åpnes fra snarveien og den
+siste fullførte børsdagen mangler, hentes den med en gang, med vurdering og KI-tekst
+(1a og 5a). Hentingen bruker aldri bonuskvoten (b).
+
+**I tillegg: en nattkjøring** som henter forrige børsdag med de nye kallene, så appen er
+klar når den åpnes. Slått opp 20.12 på `515c0be4`:
+
+- **Hva AD-7 godtar om natten:** kl. 01:15 en tirsdag er norsk dato tirsdag
+  (`norsk_dato`), og `innevaerende_boersdag(tirsdag)` er tirsdag, fordi den gir «siste
+  børsdag på eller før dag» (`src/boersdag.py` 116–135). Porten godtar da bare tirsdag,
+  ikke mandag. Tidskontrollen henter heller ikke noe på en børsdag før kl. 22. Om natten
+  er altså forrige børsdag det samme tilfellet som om morgenen. Den godtas bare gjennom
+  unntaket i 1a (`forrige_boersdag(tirsdag)` er mandag, 138–147), og nattkjøringen
+  bruker samme vei som hentingen fra snarveien. Natt til lørdag og søndag er
+  inneværende børsdag fredag, og det virker allerede i dag uten unntaket.
+- **Kl. 01:15 holder bare om vinteren:** kvoten nullstilles ved midnatt GMT, kl. 01 om
+  vinteren og kl. 02 om sommeren (regel 15). Kl. 01:15 om sommeren er 23:15 GMT, så
+  kjøringen ville brukt gårsdagens kvote. Oppgaveplanleggingen bruker lokal tid
+  (`start/legg-inn-kveldshentingen.ps1` 50–52). **Forslag: kl. 02:15 hele året.**
+- **Vekke PC-en:** jobben har i dag `StartWhenAvailable = $false` (58), og tapte
+  kjøringer tas ikke igjen (beslutningen 29.09 under FR-401). Den kjører bare når
+  brukeren er logget inn (`LogonType Interactive`, 59). `WakeToRun` i
+  innstillingene vekker PC-en fra dvale når strømplanen tillater vekketimere. En PC som
+  er slått av eller startet på nytt uten innlogging, vekkes ikke. Da tar hentingen fra
+  snarveien over om morgenen. Om KI-modellen og Docker er oppe om natten, må slås opp
+  når storyen bygges.
+- **Kvoten med nattkjøringen:** har kveldens henting gått, finner nattkjøringen
+  forrige børsdag og bruker 0 kall. Har den ikke gått, bruker nattkjøringen opptil 19
+  av det nye døgnets kall, og kvelden samme døgn får 1 kall eller ingen. Da hentes
+  dagen alltid om natten, til en helg bryter kjeden: natt til lørdag hentes fredag, ingen
+  henting trengs søndag eller natt til mandag, og mandag kveld har hele kvoten igjen.
+
+**Kjøringen kl. 22:15: beholde eller fjerne?**
+
+| | Beholde kl. 22:15 (og 4a) | Fjerne kl. 22:15 |
+|---|---|---|
+| Fordeler | Den som ser på appen om kvelden, får dagens signal samme kveld. Nattkjøringen bruker 0 kall når kvelden har gått. Ingen endring i 2.3d, testene eller hjelpen for kveldsjobben | Én jobb i stedet for to. Hvert døgns kvote går alltid til forrige børsdag, så det er forutsigbart. Målingen av omsetning får resten hver natt |
+| Ulemper | To jobber. Mister PC-en kvelden, går den over i nattmodus til helgen, og kvelden får da ikke kall | Dagens signal kommer aldri før natten. 4a (vinduet over kl. 22) gir lite mening. 2.3d, hjelpen og testene for kveldsjobben må endres |
+
+*Anbefaling:* beholde kl. 22:15 og legge nattkjøringen til kl. 02:15 som et forsøk til.
+Den koster ingenting når kvelden har gått, og den dekker natten når PC-en er i dvale.
+
+**Til akseptkriteriene og testene:**
+- **AK13 (svaret kl. 23:00):** nattkjøringen kl. 02:15 henter forrige børsdag med
+  vurdering og KI-tekst gjennom unntaket i 1a når den mangler, og bruker 0 kall når den
+  finnes. Den bruker aldri bonuskvoten.
+- **Testene:** med klokka stilt til 02:15 norsk tid en tirsdag om vinteren og om
+  sommeren: kvoten er det nye døgnets i GMT, mandag hentes, og tirsdag kommer ikke med.
+  Natt til lørdag gir fredag uten unntaket. Oppsettet av jobben har `WakeToRun` og
+  02:15 i lokal tid, testet som testene for `legg-inn-kveldshentingen.ps1`.
 
 ## Spørsmålene fra utkastet (besvart 20.12 kl. 21:29, svarene over)
 
