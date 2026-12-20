@@ -2,7 +2,7 @@
 title: 'Story 4.4: ferdige setninger når feltet finnes, og en reservetekst når kontrollen stopper KI-teksten'
 type: 'feature'
 created: '2026-12-18'
-updated: '2026-12-19T18:33'
+updated: '2026-12-20T20:42'
 status: 'review'
 route: 'dispatch'
 baseline_commit: 'df7842b3'
@@ -380,3 +380,56 @@ ingen base. Testene som kjente igjen dagsprompten på starten av `REGLER_DAGEN`,
 som låste ordlyden, er rettet med en Rettet-linje.
 
 Ført 19.12 kl. 18:33 (`date`). Gruppen tar en ny prøve etterpå.
+
+## Funn fra gruppens prøve 20.12 (prøve 2)
+
+Gruppens svar 20.12 kl. 18:55, med tillegget d), og svaret kl. 19:06, i
+`docs/ai-prompts/2026-12-20.md`. Prøve 2: aksjetekstene besto alle med versjon 8.
+Dagteksten med dag-4 ble stoppet, fordi modellen kopierte de tre merkelappene
+«Setningen om …:» foran de ferdige setningene, tross kolonregelen. Resten av teksten
+var riktig, og reserveteksten ble vist.
+
+**Rettingen:**
+
+- a) De ferdige setningene står ikke lenger etter en merkelapp under opplysningene. De
+  står i lista over formene i `REGLER_DAGEN`, på plassen sin i rekkefølgen, som
+  `  - «…»` uten ‹ ›. Reglene sier at setningene uten ‹ › skrives ordrett og som én
+  setning, uten anførselstegnene. Ingen «Setningen om» og ingen kolonregel står i
+  prompten. Mangler et felt, står verken setningen eller forklaringen av feltet, som
+  før. Formen for navnene står fortsatt under opplysningene (`SETNINGEN_NAVN`), med
+  regelen «Om navnene …» i reglene. Den var ikke med i a).
+- b) Tas ikke med (gruppens svar kl. 19:06, valg 4). `ki_logg` krever `grunn` NULL
+  når teksten besto (CHECK i `0005` og `KIRad`), og har ingen kolonne for en merknad.
+- c) `DAGSPROMPTVERSJON` er dag-5, så loggen skiller prøve 2 fra prøve 3. Avtrykket står
+  i `AVTRYKK` i `tests/test_ki_dagen.py`. Demoens dagtekst står med dag-3 og lages
+  ikke på nytt.
+- d) Vinduet bak «?» ved «Børsdagen kort fortalt» og «Signalet forklart» har i den ekte
+  versjonen et eget avsnitt, `RESERVE_I_HJELPEN`: «Står det under teksten at den er
+  laget av appen, ble KI-teksten stoppet av kontrollen, og appen skrev den etter faste
+  regler.» Det står utenfor grensen på ordene i hjelpetekstene, som setningen om
+  demoen, og ikke i demoen, som aldri har en reservetekst. `docs/hjelp.md` sier det
+  samme.
+- Kontrollen er uendret: `kontroller_dagen` har samme avtrykk, og den stopper de samme
+  merkelappene (`MERKELAPPENE` i `src/ki_dagen.py`).
+- Avtrykkene for `ki_dagen.py`, `REGLER_DAGEN` og bildene er regnet ut på nytt. Bildene
+  er ikke tatt på nytt.
+
+**Testene**, først: `tests/test_ferdige_setninger_4_4.py` leser setningene i reglene, og
+`TestHjelpen` i `tests/test_reservetekst_4_4.py` er ny. 9 feilet før koden. Testene som
+låste merkelappene i reglene (`test_mest_av_bransjene.py`,
+`test_rikere_ki_tekster.py`, `test_rikere_ki_tekster_tillegg.py`), grensen på ordene i
+vinduet i den ekte versjonen (`test_demoen_med_18_8_35.py`) og avsnittene i
+hjelpevinduene (`test_hjelpetekster.py`), er rettet med en Rettet-linje.
+
+**Steg 1: å lage KI-tekstene for én dato på nytt.** Det går ikke med koden som den er,
+heller ikke på en kopi. `lag_ki_tekster` hopper over et emne som har en rad i `ki_logg`,
+og triggerne i `0005` stopper UPDATE og DELETE. `reservetekst` (`0018`) har én rad per
+emne og ignorerer en ny. Tekstene skrives bare for børsdagen klokka sier, og
+`fetch_prices.py` har ikke noe valg for bare KI eller for en dato. Det som går, er en
+kopi av basen tatt før KI-steget samme børsdag, i en egen mappe, og hentingen kjørt der
+før midnatt uten kall. Det er ikke prøvd. Det som mangler, er en kommando som leser en
+kopi med `mode=ro`, lager grunnlaget og prompten for en valgt dato, spør modellen,
+kjører kontrollen og skriver ut svaret uten å lagre. Den bygges ikke uten at gruppen
+sier fra (regel 9).
+
+Ført 20.12 kl. 20:42 (`date`). Prøve 3 kjøres før kl. 22:15.
