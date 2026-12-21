@@ -234,7 +234,7 @@ _PLASSHOLDERE = re.compile(r"^((?:\{\w+\})*)(.*)$", re.S)
 def reglene(grunnlag: Mapping[str, object]) -> str:
     """Reglene for dagen, med formen for én bransje bare uten «mest», de
     ferdige setningene i lista over formene, uten merkelapp (dag-5), og
-    feltene bare for setningene som kan stå.
+    feltene bare for setningene som kan staa.
 
     Story 8.54 (ECH2): linjene tas ut foer setningene settes inn, saa en
     setning med teksten til et felt som mangler (et bransjenavn), aldri tar

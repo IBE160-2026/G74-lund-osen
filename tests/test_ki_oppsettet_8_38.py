@@ -266,7 +266,8 @@ UENDRET = {
     # Svaret på S15 (TH5, 10.12 kl. 00:05): hele fila, med formene på modulnivå,
     # BRANSJEFORMEN og setning_om_navnene, som kontrollen og prompten bruker.
     # Story 8.54 (BL2, ECH2 og b1, gruppens svar 20.12 kl. 21:57). Var 4e31d516….
-    "ki_dagen.py": "14146acff73885870571558f92d810b2eeaabbc434047182ae6baf302a88cb7d",
+    # Story 8.54 (BL3 i gjennomgangen av 8.54, gruppens svar 21.12 kl. 17:51). Var 14146acf….
+    "ki_dagen.py": "61151abfa540686bc8a9b07710c864af8e077c9579d885006e7cdb363a729525",
 }
 REGLER_DAGEN = "9151449cb5899ba1b90216c6f4c4935e5cdf345d6ba42bb30e22adc557e6cabc"
 # Story 8.54 (b1, «0 ‹retning›» stoppes, gruppens svar 20.12 kl. 21:57). Var 1783b1b4….

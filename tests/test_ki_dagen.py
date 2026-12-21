@@ -331,7 +331,10 @@ AVTRYKK = {
     # ut linjene før setningene settes inn. Koden er endret, prompten er den
     # samme (PROMPTENE i test_smaa_rettinger_8_54.py), så versjonen står som
     # dag-5. Var 54c169be....
-    "dag-5": "2a5b55137b154e5bf4107075c2277a4843657df75561cc667a85e0f2e697d23e",
+    # Rettet 2026-12-21 (story 8.54, BL3 i gjennomgangen av 8.54, gruppens svar
+    # kl. 17:51): «kan staa» i docstringen til reglene(). Prompten er den samme,
+    # så versjonen står. Var 2a5b5513....
+    "dag-5": "e1cd27e5690c0cb654a702f524cde054c10f102ebeeba9eb12598cfc995cac40",
 }
 
 

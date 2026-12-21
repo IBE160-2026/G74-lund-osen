@@ -276,8 +276,8 @@ def _retningene(oppramsing: str) -> tuple[tuple[Retningsvisning, str], ...] | No
 
 def aksjens_oppsett(tekst: str | None) -> Oppsett | None:
     """Teksten om aksjen i «Om sjekkene», «Retningen», «De siste 20
-    børsdagene» og «Hovedindeksen» (AK36, spørsmål 9). Merket står over
-    delene. None når en setning ikke er en av formene (ki_formene.les_setning)."""
+    børsdagene», «Den siste måneden» (story 8.54, f) og «Hovedindeksen»
+    (AK36, spørsmål 9). Merket står over delene. None når en setning ikke er en av formene (ki_formene.les_setning)."""
     if not tekst:
         return None
     merket = ""

@@ -3658,10 +3658,30 @@ def folg():
     return redirect(_folg_tilbake(kom, bool(bytt))[1], code=303)
 
 
-# Story 8.54 (h): ordene i «Er du sikker?», og klassen på linja i malen.
+# Story 8.54 (h): ordene i «Er du sikker?». Gjennomgangen (BL1, gruppens svar
+# 21.12 kl. 17:51): klassen på linja står her, ved ordet, og malen får begge
+# med linja, så ordene og klassene ikke er skrevet inn to steder.
 BLIR_STAAENDE = "blir stående"
 KOMMER_INN = "kommer inn"
 FJERNES = "fjernes"
+KLASSENE = {BLIR_STAAENDE: "blir-staaende", KOMMER_INN: "kommer-inn", FJERNES: "fjernes"}
+
+
+@dataclass(frozen=True)
+class Ferdiglinje:
+    """Én linje i lista på «Er du sikker?»: aksjen og ordet, med klassen og
+    om aksjen fjernes regnet av ordet (story 8.54, h, BL1)."""
+
+    aksje: object
+    endring: str
+
+    @property
+    def klasse(self) -> str:
+        return KLASSENE[self.endring]
+
+    @property
+    def fjernes(self) -> bool:
+        return self.endring == FJERNES
 
 
 def endringene_i_lista(endringene: list[str]) -> str:
@@ -3707,12 +3727,12 @@ def ferdig_liste_side():
     # der, og så de som fjernes, i rekkefølgen de har i lista nå.
     i_lista = {a.symbol for a in egne["lista"]}
     etter = {a.symbol for a in aksjene}
-    linjene = [(a, BLIR_STAAENDE if a.symbol in i_lista else KOMMER_INN) for a in aksjene]
-    linjene += [(a, FJERNES) for a in egne["lista"] if a.symbol not in etter]
+    linjene = [Ferdiglinje(a, BLIR_STAAENDE if a.symbol in i_lista else KOMMER_INN) for a in aksjene]
+    linjene += [Ferdiglinje(a, FJERNES) for a in egne["lista"] if a.symbol not in etter]
     return render_template(
         "ferdig_liste.html",
         linjene=linjene,
-        endringene=endringene_i_lista([e for _, e in linjene]),
+        endringene=endringene_i_lista([l.endring for l in linjene]),
         med_kort=med_kort,
         aktiv="min_liste",
         sidesti="/ferdig-liste",

@@ -206,6 +206,27 @@ class TestNullRetning:
         assert not svar.besto
         assert any("uten aksjer" in g for g in svar.grunner), svar.grunner
 
+    @pytest.mark.parametrize("retning", ["positiv", "negativ"])
+    def test_null_i_de_andre_retningene(self, retning):
+        """Gjennomgangen (TH3): AK2 sier «0 negativ». Grunnlaget har 0 i
+        retningen, så bare regelen om «uten aksjer» kan stoppe teksten."""
+        andre = "negativ" if retning == "positiv" else "positiv"
+        g = {
+            **DAGEN,
+            "skilte_seg_ut": 3,
+            f"skilte_seg_ut_{retning}": 0,
+            f"skilte_seg_ut_{andre}": 2,
+            "skilte_seg_ut_blandet": 1,
+        }
+        tekst = tekst_om_dagen(g)
+        assert kontroller_dagen(tekst, g).besto, kontroller_dagen(tekst, g).grunn
+        ledd = f"0 {retning}"
+        tekst = tekst.replace("1 blandet", f"{ledd} og 1 blandet", 1)
+        assert ledd in tekst, tekst
+        svar = kontroller_dagen(tekst, g)
+        assert not svar.besto
+        assert any(f"«{ledd}», en retning uten aksjer" in gr for gr in svar.grunner), svar.grunner
+
 
 # --- d) Dagen ved endringen ---------------------------------------------------
 
@@ -301,6 +322,33 @@ class TestBanneret:
         monkeypatch.setattr(app_modul, "naa", lambda: klokka)
         self._en_endring()
         assert _banneret(ekte) == f"1 endring i lista venter på hentingen {dagen}."
+
+    def test_hjelpen_sier_det_koden_gjoer(self):
+        """Gjennomgangen (AK2–AK4, gruppens svar 21.12 kl. 17:51 og 18:03):
+        hjelpen sier formene banneret har, etter oensket_hentes_tekst (tilfellene
+        står i TestDagen i test_statusene_9_27.py), dagen i parentes (d) og den
+        ene lista på «Er du sikker?» (h). Ville feilet med den gamle teksten
+        «… venter på hentingen etter kl. 22.»."""
+        hjelpen = (ROT / "docs" / "hjelp.md").read_text(encoding="utf-8")
+        assert "venter på hentingen etter kl. 22." not in hjelpen
+        assert "«1 endring i lista venter på hentingen i kveld etter kl. 22.» hele dagen til midnatt" in hjelpen
+        assert "«mandag etter kl. 22» lørdag og «i morgen etter kl. 22» søndag" in hjelpen
+        assert "alltid med «i kveld etter kl. 22» og «(Demoen henter ikke.)» til slutt" in hjelpen
+        assert "og dagen i parentes etter endringen" in hjelpen
+        assert "Dagen i parentes står ikke når du har valgt en dag i datofeltet" in hjelpen
+        assert "«kommer inn», «blir stående» eller «fjernes»" in hjelpen
+
+    @pytest.mark.parametrize("dag", [17, 18])
+    def test_demoen_sier_i_kveld_ogsaa_i_helgen(self, demoen, monkeypatch, dag):  # noqa: F811
+        """Gjennomgangen (TH2): ville feilet hvis demoen fikk dagen fra
+        kalenderen en lørdag eller søndag. Demoen henter ikke, og sier «i kveld»
+        fast, som de andre stedene."""
+        monkeypatch.setattr(app_modul, "naa", lambda: datetime(2026, 10, dag, 12, 0, tzinfo=timezone.utc))
+        with sqlite3.connect(app_modul.demo_sti()) as t:
+            t.execute(
+                "INSERT INTO oenske (handling, symbol, laget) VALUES ('fjern', 'BRFE', '2026-10-13T12:00:00+00:00')"
+            )
+        assert _banneret(demoen) == "1 endring i lista venter på hentingen i kveld etter kl. 22. (Demoen henter ikke.)"
 
 
 # --- f) «Den siste måneden» ---------------------------------------------------
@@ -432,9 +480,47 @@ class TestEnListe:
         assert f"ved neste henting: 1 kommer inn, {fjernes} fjernes og 1 blir stående." in side, side
 
     def test_appens_navn_i_lista(self, klient, monkeypatch):  # noqa: F811
-        """AK6 på siden: navnet i lista er det ferdige_lister gir."""
-        side = self._side(klient, monkeypatch)
-        assert '<span class="navn">Equinor</span>' in side
+        """AK6 på siden: ville feilet på main, der navnet fra børslista sto.
+
+        Gjennomgangen (TH1): var en test med begge() byttet ut, som ga navnet
+        selv og ikke kunne feile. Nå leser siden de målte aksjene fra basen:
+        VARX står i børslista som «Var Energi ASA» og i aksje som «Vår Energi»."""
+        t = aapne_base(lagring_sqlite.BASE_STI)
+        try:
+            with t:
+                t.execute("INSERT INTO boersliste (kode, navn) VALUES ('VARX', 'Var Energi ASA')")
+                _aksje(t, "VARX", "Vår Energi", "Energi", inn="2026-01-05", ut="2026-02-02")
+        finally:
+            t.close()
+        maal(lagring_sqlite.BASE_STI, [("VARX", 9e12)])
+        side = klient.get("/ferdig-liste?liste=mest-omsatte").data.decode("utf-8")
+        lista = re.search(r'<ol class="ferdig-liste">(.*?)</ol>', side, re.S)[1]
+        linja = next(l for l in re.findall(r"<li[^>]*>(.*?)</li>", lista, re.S) if ">VARX" in l)
+        assert '<span class="navn">Vår Energi</span>' in linja, linja
+
+    def test_de_som_fjernes_uten_nummer(self):
+        """Gjennomgangen (ECH2, gruppens svar 21.12 kl. 17:51): de som fjernes,
+        står til slutt i den samme lista uten nummer, så nummereringen gjelder
+        lista etter byttet. Ville feilet uten regelen i stil.css."""
+        css = (ROT / "src" / "static" / "stil.css").read_text(encoding="utf-8")
+        assert ":where(.side-oversikt) ol.ferdig-liste li.fjernes { list-style: none; }" in css
+
+    def test_ordene_og_klassene_ett_sted(self):
+        """Gjennomgangen (BL1): ordet, klassen og om aksjen fjernes står ett
+        sted (app.py), og malen har ingen av ordene skrevet inn selv. Ordene og
+        klassene er de samme som før."""
+        assert app_modul.KLASSENE == {
+            "blir stående": "blir-staaende",
+            "kommer inn": "kommer-inn",
+            "fjernes": "fjernes",
+        }
+        linje = app_modul.Ferdiglinje(None, app_modul.FJERNES)
+        assert linje.klasse == "fjernes" and linje.fjernes
+        assert not app_modul.Ferdiglinje(None, app_modul.KOMMER_INN).fjernes
+        malen = (ROT / "src" / "templates" / "ferdig_liste.html").read_text(encoding="utf-8")
+        koden = re.sub(r"\{#.*?#\}", "", malen, flags=re.S)
+        for ord_ in ('"fjernes"', '"kommer inn"', '"blir stående"', '"blir-staaende"', '"kommer-inn"'):
+            assert ord_ not in koden, ord_
 
 
 class TestBareDelerSomIkkeErNull:

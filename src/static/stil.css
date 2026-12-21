@@ -1509,6 +1509,9 @@ p.investorboble .skjult { position: absolute; width: 1px; height: 1px; overflow:
 :where(.side-oversikt) ol.ferdig-liste .endringen { font-size: 0.85em; color: var(--dempet); }
 :where(.side-oversikt) ol.ferdig-liste li.kommer-inn .endringen { font-weight: 600; color: var(--tekst); }
 :where(.side-oversikt) ol.ferdig-liste li.fjernes .navn { text-decoration: line-through; }
+/* Gjennomgangen (ECH2, gruppens svar 21.12 kl. 17:51): de som fjernes, står til
+   slutt i den samme lista, uten nummer, så nummereringen gjelder lista etter byttet. */
+:where(.side-oversikt) ol.ferdig-liste li.fjernes { list-style: none; }
 :where(.side-oversikt) ol.ferdig-liste .notatkort-merknad { font-style: italic; }
 :where(.side-oversikt) .folgtabell .knapp { min-height: 36px; }
 :where(.side-oversikt) .folgtabell .ikke-maalt { color: var(--dempet); font-style: italic; font-weight: 400; }
