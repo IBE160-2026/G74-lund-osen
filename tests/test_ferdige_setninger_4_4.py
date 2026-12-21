@@ -405,11 +405,18 @@ class TestMerkelappeneDagen:
         for setning in (setning_om_uka(g), setning_om_vanlig(g), setning_om_mest_opp(g), setning_om_mest_ned(g)):
             assert f"\n  - «{setning}»\n" in reglene_i(prompt), setning
             assert setning not in under, setning
-        assert "ordrett" in reglene_i(prompt)
+        # Story 8.54 (TH4 i gjennomgangen av 4.4): «ordrett» sto også på dag-4,
+        # i regelen om navnene. Var assert "ordrett" in reglene_i(prompt).
+        assert "Setningene uten ‹ › er ferdige" in reglene_i(prompt)
 
-    def test_uten_noen_merkelapp_ingen_kolonregel(self):
+    def test_uten_feltene_ingen_ferdig_setning_i_reglene(self):
+        """Story 8.54 (BL3 i gjennomgangen av 4.4): uten feltene står ingen
+        ferdig setning i lista over formene, og ingen merkelapp. Het
+        test_uten_noen_merkelapp_ingen_kolonregel, fra dag-4, og var alltid
+        sann."""
         prompt = lag_dagsprompt(DAGEN)
         assert "Setningen om" not in prompt and "merkelapp" not in prompt
+        assert not [linje for linje in reglene_i(prompt).split("\n") if _I_REGLENE.match(linje)], prompt
 
     @pytest.mark.parametrize("lapp", MERKELAPPENE_DAGEN)
     def test_en_tekst_med_merkelappen_stoppes(self, lapp):
