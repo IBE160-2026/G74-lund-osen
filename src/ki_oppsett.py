@@ -65,6 +65,9 @@ BRANSJENE = "Bransjene"
 SJEKKENE_OVERSKRIFT = "Om sjekkene"
 RETNINGEN_OVERSKRIFT = "Retningen"
 SISTE_20_OVERSKRIFT = "De siste 20 børsdagene"
+# Story 8.54 (f, gruppens svar 20.12 kl. 21:57): setningen om skiftene den siste
+# måneden står i en egen bolk etter de siste 20 børsdagene.
+SISTE_MAANED_OVERSKRIFT = "Den siste måneden"
 HOVEDINDEKSEN_OVERSKRIFT = "Hovedindeksen"
 
 
@@ -282,6 +285,7 @@ def aksjens_oppsett(tekst: str | None) -> Oppsett | None:
         SJEKKENE_OVERSKRIFT: [],
         RETNINGEN_OVERSKRIFT: [],
         SISTE_20_OVERSKRIFT: [],
+        SISTE_MAANED_OVERSKRIFT: [],
         HOVEDINDEKSEN_OVERSKRIFT: [],
     }
     for setning in del_i_setninger(normaliser(tekst)):
@@ -304,7 +308,7 @@ def aksjens_oppsett(tekst: str | None) -> Oppsett | None:
                 return None
             deler[SISTE_20_OVERSKRIFT].append(Linje(tekst=treff[1], retninger=retningene, slutt="."))
         elif form.navn == SISTE_MAANED:
-            deler[SISTE_20_OVERSKRIFT].append(Linje(tekst=setning))
+            deler[SISTE_MAANED_OVERSKRIFT].append(Linje(tekst=setning))
         elif form.navn in (HOVEDINDEKSEN, SISTE_5):
             deler[HOVEDINDEKSEN_OVERSKRIFT].append(Linje(tekst=setning))
         else:

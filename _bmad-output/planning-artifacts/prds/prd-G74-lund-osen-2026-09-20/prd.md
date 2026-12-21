@@ -2,7 +2,7 @@
 title: "PRD — OSE Signal"
 status: aktiv
 created: 2026-09-20
-updated: 2026-12-20T23:17
+updated: 2026-12-21T16:11
 ---
 
 # PRD — OSE Signal
@@ -1723,8 +1723,8 @@ grunnlaget stemmer med det siden viser, og ellers sier siden grunnen (FR-601). D
 Når hver setning er en av de faste formene, deler appen teksten i «Børsen»,
 «Skilte seg ut» og «Bransjene», med små overskrifter, og aksjene som skilte seg
 ut står én per linje med merkene fra tabellen. Det samme gjelder teksten om
-aksjen i FR-706 («Om sjekkene», «Retningen», «De siste 20 børsdagene» og
-«Hovedindeksen») og linja appen skriver om Min liste. Ordene er de samme,
+aksjen i FR-706 («Om sjekkene», «Retningen», «De siste 20 børsdagene»,
+«Den siste måneden» og «Hovedindeksen») og linja appen skriver om Min liste. Ordene er de samme,
 utenom «1 annen» for «1 andre». Ellers vises teksten som én tekst.
 
 *Konsekvenser:*

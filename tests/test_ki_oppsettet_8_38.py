@@ -184,10 +184,14 @@ class TestAksjen:
         rad = next(r for r in AKSJENE if r["symbol"] == "BRFE")
         oppsett = aksjens_oppsett(rad["tekst"])
         # Story 8.42 (spørsmål 31, gruppens svar 11.12 kl. 20:20): «Om sjekkene».
+        # Rettet 2026-12-21 (story 8.54, f, gruppens svar 20.12 kl. 21:57): setningen
+        # om skiftene står i en egen del, «Den siste måneden», etter de siste 20
+        # børsdagene. Var under «De siste 20 børsdagene».
         assert [d.overskrift for d in oppsett.deler] == [
             "Om sjekkene",
             "Retningen",
             "De siste 20 børsdagene",
+            "Den siste måneden",
             "Hovedindeksen",
         ]
         sjekkene = oppsett.deler[0].linjer
