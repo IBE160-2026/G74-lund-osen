@@ -160,7 +160,10 @@
   {% if venter %}
     {#- Story 8.38 (AK20, del 2): det samme i begge versjoner, uten
         «Eksempeltall:», og i demoen «(Demoen henter ikke.)» til slutt. #}
-    <p class="venter-melding" role="status">{{ venter }} {{ "endring" if venter == 1 else "endringer" }} i lista venter på hentingen etter {{ tidsgrense() }}.{% if eksempeltall %} (Demoen henter ikke.){% endif %}</p>
+    {#- Story 8.54 (e, gruppens svar 20.12 kl. 21:57): dagen fra oensket_hentes(),
+        som statusene i Min liste, aksjesiden og «Følg en aksje»: «mandag etter
+        kl. 22» en lørdag. Demoen har «i kveld» fast, som de andre stedene. #}
+    <p class="venter-melding" role="status">{{ venter }} {{ "endring" if venter == 1 else "endringer" }} i lista venter på hentingen {{ oensket_hentes() }}.{% if eksempeltall %} (Demoen henter ikke.){% endif %}</p>
   {% endif %}
   {#- Story 8.3: Min liste har overskriften, en kort tekst, knappen «Alle /
       Min liste» med antallet, og samme tabell i samme rekkefølge (FR-102).

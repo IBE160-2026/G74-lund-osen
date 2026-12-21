@@ -1195,13 +1195,18 @@ class TestEksempelboksenBorte:
         assert "venter-melding demo" not in mal
         assert "{% elif eksempeltall and egne %}" not in mal
 
-    def test_den_ekte_beskjeden_naar_en_endring_venter(self, ekte):
+    def test_den_ekte_beskjeden_naar_en_endring_venter(self, ekte, monkeypatch):
         """Ville feilet hvis den ekte versjonen mistet beskjeden når en endring
-        venter, eller viste den uten."""
+        venter, eller viste den uten.
+
+        Rettet 2026-12-21 (story 8.54, e, gruppens svar 20.12 kl. 21:57):
+        beskjeden har dagen fra oensket_hentes(), så klokka står fast på
+        tirsdag 13.10, en børsdag. Var «… hentingen etter kl. 22.» uten klokke."""
         import sqlite3
 
         import lagring_sqlite
 
+        monkeypatch.setattr(app_modul, "naa", lambda: datetime(2026, 10, 13, 12, 0, tzinfo=timezone.utc))
         assert 'class="venter-melding"' not in _side(ekte, "/")
         with sqlite3.connect(lagring_sqlite.BASE_STI) as t:
             symbol = t.execute("SELECT symbol FROM min_liste LIMIT 1").fetchone()
@@ -1212,7 +1217,7 @@ class TestEksempelboksenBorte:
             )
         side = _side(ekte, "/")
         melding = side.split('<p class="venter-melding" role="status">', 1)[1].split("</p>", 1)[0]
-        assert melding == "1 endring i lista venter på hentingen etter kl. 22."
+        assert melding == "1 endring i lista venter på hentingen i kveld etter kl. 22."
 
 
 # Tillegg 18, steg 3 (gruppens svar 11.11 kl. 22:13): stegene om styrken og

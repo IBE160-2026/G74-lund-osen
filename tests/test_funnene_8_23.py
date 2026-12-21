@@ -366,7 +366,9 @@ class TestEndringerSomVenter:
             html = _html(klient, sti)
             melding = html.split('<p class="venter-melding" role="status">', 1)[1].split("</p>", 1)[0]
             # Story 8.38 (AK20): det samme i begge versjoner, og «(Demoen henter ikke.)».
-            assert melding == "1 endring i lista venter på hentingen etter kl. 22. (Demoen henter ikke.)", sti
+            # Rettet 2026-12-21 (story 8.54, e, gruppens svar 20.12 kl. 21:57): dagen fra
+            # oensket_hentes(), i demoen «i kveld» fast. Var «… hentingen etter kl. 22.».
+            assert melding == "1 endring i lista venter på hentingen i kveld etter kl. 22. (Demoen henter ikke.)", sti
             assert html.index("venter-melding") < html.index('class="tabellboks"')
 
     def test_to_endringer(self, klient):
@@ -379,7 +381,8 @@ class TestEndringerSomVenter:
                     (symbol,),
                 )
         melding = _html(klient, "/").split('<p class="venter-melding" role="status">', 1)[1].split("</p>", 1)[0]
-        assert melding == ("2 endringer i lista venter på hentingen etter kl. 22. (Demoen henter ikke.)")
+        # Rettet 2026-12-21 (story 8.54, e): «i kveld» fast i demoen. Var «… hentingen etter kl. 22.».
+        assert melding == ("2 endringer i lista venter på hentingen i kveld etter kl. 22. (Demoen henter ikke.)")
 
 
 class TestTreAvTreDetSisteAaret:

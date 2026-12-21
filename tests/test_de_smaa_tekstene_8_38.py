@@ -538,7 +538,9 @@ class TestOversikten:
         malen = (ROT / "src" / "templates" / "index.html").read_text(encoding="utf-8")
         boksen = malen.split('<p class="venter-melding" role="status">', 1)[1].split("</p>", 1)[0]
         assert "Eksempeltall" not in boksen
-        assert "i lista venter på hentingen etter {{ tidsgrense() }}." in boksen
+        # Rettet 2026-12-21 (story 8.54, e, gruppens svar 20.12 kl. 21:57): dagen fra
+        # oensket_hentes(). Var «… hentingen etter {{ tidsgrense() }}.».
+        assert "i lista venter på hentingen {{ oensket_hentes() }}." in boksen
         assert boksen.endswith("{% if eksempeltall %} (Demoen henter ikke.){% endif %}")
 
     @pytest.mark.parametrize("versjon", ["klient", "ekte"])
