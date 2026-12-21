@@ -94,6 +94,12 @@
             <td class="tall {% if vist_endring is not none %}{{ 'opp' if vist_endring > 0 else 'ned' if vist_endring < 0 else '' }}{% endif %}">
               {% if rad.endring_prosent is not none %}
                 {{ rad.endring_prosent|tall('endring') }}
+                {#- Story 8.54 (d, gruppens svar 20.12 kl. 21:57): en rad med eldre dag
+                    enn tabellen har dagen etter endringen, på de samme radene som
+                    «siste kurs …». Ikke ved «Velg dag», og ikke når oversikten viser
+                    en periode, der endringen gjelder perioden. I Min liste er øverste
+                    linje siste børsdag, også med «Sammenlign med». #}
+                {% if not rad.annen_dag and not (periodestart and aktiv != "min_liste") and egne_dager is defined and rad.aksje.symbol in egne_dager %}<span class="endringsdag">({{ egne_dager[rad.aksje.symbol]|kort_dag }})</span>{% endif %}
                 {#- Story 8.17a: serien har ikke startdagen for perioden. #}
                 {% if rad.fra %}<span class="fra">fra {{ rad.fra|dato }}</span>{% endif %}
                 {#- Story 2.6 (FR-407): endringen er fra en justeringsdag, regnet

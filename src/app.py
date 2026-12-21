@@ -197,7 +197,7 @@ from perioder import BOERSOMETERET as BOERSOMETER_VALG
 from perioder import MIN_LISTE as MIN_LISTE_VALG
 from perioder import OVERSIKTEN as OVERSIKTEN_VALG
 from signalberegning import BLANDET, STANDARD, nodvendige_dager
-from tallformat import avrundet, dato, med_og, tall, ukedag
+from tallformat import avrundet, dato, kort_dag, med_og, tall, ukedag
 from vurderingsdata import Grunn, Vurdering, i_ettertid
 
 # Kommandoen den tomme siden ber brukeren kjoere. Den staar ogsaa i README, og
@@ -310,6 +310,8 @@ app.jinja_env.filters["tall"] = tall
 app.jinja_env.filters["avrundet"] = avrundet
 # Story 8.0e: ukedagen i overskriften og navnene i linja om «3 av 3».
 app.jinja_env.filters["ukedag"] = ukedag
+# Story 8.54 (d): «(tor 17.12)» etter endringen for en rad med eldre dag.
+app.jinja_env.filters["kort_dag"] = kort_dag
 # Story 8.37b: grensen for et notat og en linje, for feltet «Legg til» i kortet.
 app.jinja_env.globals["notat_maks"] = MAKS_TEGN
 app.jinja_env.filters["med_og"] = med_og

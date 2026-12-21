@@ -538,6 +538,8 @@ p.fotnote { color: var(--dempet); font-size: 0.85rem; margin-top: 1.5rem; }
 :where(.side-oversikt) td .fra { display: block; font-size: 12px; font-weight: 400; color: var(--dempet); }
 /* Story 2.6 (FR-407): merket under endringen, i oversikten og Min liste. */
 td .justeringsdag { display: block; font-size: 12px; font-weight: 400; color: var(--dempet); }
+/* Story 8.54 (d): dagen etter endringen for en rad med eldre dag, «(tor 17.12)». */
+:where(.side-oversikt) td .endringsdag { font-size: 12px; font-weight: 400; color: var(--dempet); white-space: nowrap; }
 :where(.side-oversikt) .periodelinje { margin: 0 0 12px; }
 /* Story 8.17b: «Sammenlign med» i Min liste. Linja under raden er dempet og
    mindre, uten strek, og datoen står i cellen for selskap. */
