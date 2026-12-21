@@ -733,10 +733,12 @@ class TestForsiden:
             tilkobling.close()
         side = html(klient)
         # Story 8.38 (AK35): linja med lista og merkene, eller som før.
+        # Rettet 2026-12-20 (story 8.53): setningen først, «Denne aksjen i Min
+        # liste skilte seg ut:». Var «I Min liste skilte … seg ut.».
         linja = re.search(
-            r'<p class="min-liste-linje">I Min liste skilte [^<]+ \(3 av 3, positiv\) seg ut\. '
+            r'<p class="min-liste-linje">Denne aksjen i Min liste skilte seg ut: [^<]+ \(3 av 3, positiv\)\. '
             r'<span class="merke-app">Skrevet av appen\.</span></p>'
-            r'|<div class="min-liste-linje"><span>I Min liste skilte</span><ul class="ki-aksjene">.*?'
+            r'|<div class="min-liste-linje"><span>Denne aksjen i Min liste skilte seg ut:</span><ul class="ki-aksjene">.*?'
             r'<span class="merke-app">Skrevet av appen\.</span></div>',
             side,
         )

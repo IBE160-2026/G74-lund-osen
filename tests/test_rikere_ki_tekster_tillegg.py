@@ -146,15 +146,21 @@ class TestMinListe:
         """Ville feilet hvis linja tok med en aksje utenfor Min liste, eller
         brukte andre regler for navnene enn teksten."""
         linja = min_liste_linje(LISTA, self.VURDERINGER, {"S0", "S1", "S2"})
-        assert linja == "I Min liste skilte Bravo (3 av 3, negativ) og Alfa (2 av 3, positiv) seg ut."
-        assert min_liste_linje(LISTA, self.VURDERINGER, {"S0"}) == "I Min liste skilte Alfa (2 av 3, positiv) seg ut."
+        # Rettet 2026-12-20 (story 8.53, gruppens svar kl. 21:23): setningen
+        # først og lista etter kolon. Var «I Min liste skilte … seg ut.».
+        assert linja == "Disse aksjene i Min liste skilte seg ut: Bravo (3 av 3, negativ) og Alfa (2 av 3, positiv)."
+        assert (
+            min_liste_linje(LISTA, self.VURDERINGER, {"S0"})
+            == "Denne aksjen i Min liste skilte seg ut: Alfa (2 av 3, positiv)."
+        )
 
     def test_hoeyst_fem_navn_og_resten_som_antall(self):
         """Gjennomgangen (VG8): ville feilet uten kuttet ved fem og «og N andre»."""
         alle = {a.symbol: vurdering(2, "Positiv") for a in LISTA}
         linja = min_liste_linje(LISTA, alle, {a.symbol for a in LISTA})
         assert linja.count("(2 av 3, positiv)") == 5
-        assert linja.endswith("Echo (2 av 3, positiv) og 2 andre seg ut.")
+        # Rettet 2026-12-20 (story 8.53): ingen «seg ut» etter lista.
+        assert linja.endswith("Echo (2 av 3, positiv) og 2 andre.")
 
     def test_ingen_skilte_seg_ut(self):
         """Ville feilet hvis linja manglet når ingen i Min liste skilte seg ut."""

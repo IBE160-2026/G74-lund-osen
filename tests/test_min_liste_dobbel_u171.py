@@ -4,12 +4,18 @@ linja om Min liste under «Børsdagen kort fortalt».
 - Når Min liste er de samme aksjene som lista, står ikke linja, fordi den
   gjentar «Blant dem var». Er Min liste ulik, står den som før.
 - «og 6 andre» og «seg ut.» står i samme punkt, ikke brutt over to linjer.
+
+Rettet 2026-12-20 (story 8.53, gjennomgangen, ECH1): appen skriver ikke lenger
+«I Min liste skilte … seg ut.», men setningen før lista og tom slutt
+(test_de_18_mest_omsatte_8_53.py). test_og_andre_seg_ut_i_samme_punkt tester
+mekanismen i malen, at slutt står i det siste punktet, ikke det appen skriver.
 """
 
 from flask import render_template_string
 
 import app as app_modul
 import lagring_sqlite
+from dagsgrunnlag import MIN_LISTE_EN, MIN_LISTE_FLERE
 from ki_oppsett import Linje
 from lagring_sqlite import aapne_base
 from signalberegning import STANDARD
@@ -43,7 +49,9 @@ def test_min_liste_lik_lista_gir_ingen_linje(klient):  # noqa: F811
     _merk(*lista)
     side = html(klient)
     assert "Børsdagen kort fortalt" in side
-    assert "min-liste-linje" not in side and "I Min liste skilte" not in side
+    # Rettet 2026-12-20 (story 8.53, ECH1): setningene fra dagsgrunnlag. Var «I Min liste skilte».
+    assert "min-liste-linje" not in side
+    assert MIN_LISTE_EN not in side and MIN_LISTE_FLERE not in side
 
 
 def test_min_liste_ulik_lista_gir_linja_som_foer(klient):  # noqa: F811
