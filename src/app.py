@@ -3664,6 +3664,14 @@ KOMMER_INN = "kommer inn"
 FJERNES = "fjernes"
 
 
+def endringene_i_lista(endringene: list[str]) -> str:
+    """Antallene i innledningen på «Er du sikker?», som «2 kommer inn og 15
+    fjernes». Gruppens svar 21.12 kl. 17:31: bare delene som ikke er 0, i
+    rekkefølgen «kommer inn», «fjernes», «blir stående», bundet med med_og
+    (regel 21). Tom når lista er tom."""
+    return med_og([f"{n} {e}" for e in (KOMMER_INN, FJERNES, BLIR_STAAENDE) if (n := endringene.count(e))])
+
+
 @app.get("/ferdig-liste")
 def ferdig_liste_side():
     """Tillegg 3 til 8.22 (svarene 10.11 kl. 22:44): «Er du sikker?» før en
@@ -3704,7 +3712,7 @@ def ferdig_liste_side():
     return render_template(
         "ferdig_liste.html",
         linjene=linjene,
-        antallene={endring: sum(e == endring for _, e in linjene) for endring in (KOMMER_INN, FJERNES, BLIR_STAAENDE)},
+        endringene=endringene_i_lista([e for _, e in linjene]),
         med_kort=med_kort,
         aktiv="min_liste",
         sidesti="/ferdig-liste",

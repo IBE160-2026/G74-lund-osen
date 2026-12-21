@@ -81,7 +81,11 @@ class TestAK10U144:
         rader = _fjernes(side)
         # Rettet 2026-12-21 (story 8.54, h): innledningen sier «N kommer inn, M fjernes
         # og K blir stående.». Var «og M aksjer som er i lista nå, fjernes».
-        antall = re.search(r"kommer inn, (\d+) fjernes og", tekst(side))
+        # Rettet 2026-12-21 (gruppens svar kl. 17:31): bare delene som ikke er 0, så
+        # antallet leses i innledningen uansett hva som står rundt. Var
+        # «kommer inn, (\d+) fjernes og».
+        innledningen = re.search(r'<p class="foer-knappen">(.*?)</p>', side, re.DOTALL).group(1)
+        antall = re.search(r"(\d+) fjernes", tekst(innledningen))
         assert antall and int(antall.group(1)) == len(rader) > 0, (antall, len(rader))
         lista = _lista(versjon)
         for rad in rader:

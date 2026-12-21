@@ -429,9 +429,49 @@ class TestEnListe:
         side = self._side(klient, monkeypatch)
         fjernes = len(re.findall(r'<li class="fjernes">', side))
         assert fjernes > 1
-        assert f"1 kommer inn, {fjernes} fjernes og 1 blir stående." in side, side
+        assert f"ved neste henting: 1 kommer inn, {fjernes} fjernes og 1 blir stående." in side, side
 
     def test_appens_navn_i_lista(self, klient, monkeypatch):  # noqa: F811
         """AK6 på siden: navnet i lista er det ferdige_lister gir."""
         side = self._side(klient, monkeypatch)
         assert '<span class="navn">Equinor</span>' in side
+
+
+class TestBareDelerSomIkkeErNull:
+    """Gruppens svar 21.12 kl. 17:31: innledningen tar bare med delene som
+    ikke er 0, i rekkefølgen «kommer inn», «fjernes», «blir stående», bundet
+    med med_og. Ville feilet med «0 …» i teksten, eller en annen rekkefølge."""
+
+    @pytest.mark.parametrize(
+        ("inn", "ut", "staar", "ventet"),
+        [
+            (2, 3, 13, "2 kommer inn, 3 fjernes og 13 blir stående"),
+            (2, 15, 0, "2 kommer inn og 15 fjernes"),
+            (18, 0, 0, "18 kommer inn"),
+            (0, 2, 16, "2 fjernes og 16 blir stående"),
+            (0, 0, 18, "18 blir stående"),
+        ],
+    )
+    def test_de_fem_tilfellene(self, inn, ut, staar, ventet):
+        endringene = [app_modul.BLIR_STAAENDE] * staar + [app_modul.KOMMER_INN] * inn + [app_modul.FJERNES] * ut
+        tekst = app_modul.endringene_i_lista(endringene)
+        assert tekst == ventet
+        assert not re.search(r"(?<!\d)0 ", tekst)
+
+    def test_tom_liste(self):
+        assert app_modul.endringene_i_lista([]) == ""
+
+    def test_aldri_0_paa_siden(self, klient, monkeypatch):  # noqa: F811
+        """På siden: når den ferdige lista er lista nå, blir alle stående, så
+        «kommer inn» og «fjernes» står ikke, og ingen «0 »."""
+        t = aapne_base(lagring_sqlite.BASE_STI)
+        try:
+            naa = list(t.execute("SELECT symbol, navn FROM aksje WHERE ut IS NULL"))
+        finally:
+            t.close()
+        mest = [Ferdigaksje(s, n, 1e9 - i, "Energi") for i, (s, n) in enumerate(naa)]
+        monkeypatch.setattr(ferdige_lister, "begge", lambda _t: ({}, mest))
+        side = klient.get("/ferdig-liste?liste=mest-omsatte").data.decode("utf-8")
+        foer = re.search(r'<p class="foer-knappen">(.*?)</p>', side, re.S)[1]
+        assert f"ved neste henting: {len(naa)} blir stående." in foer, foer
+        assert not re.search(r"(?<!\d)0 ", foer), foer

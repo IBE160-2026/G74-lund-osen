@@ -15,8 +15,9 @@
       Story 8.54 (h, gruppens svar 20.12 kl. 21:57): innledningen sier antallene,
       og lista under har én linje per aksje med «blir stående», «kommer inn»
       eller «fjernes». De som fjernes, står til slutt. Var to lister, «Disse
-      fjernes:» og «Lista etter neste henting:». #}
-  <p class="foer-knappen">Lista di blir {{ "den mest omsatte aksjen" if aksjene|length == 1 else "de " ~ aksjene|length ~ " mest omsatte aksjene" }} {% if mest %}på hele børsen{% else %}i {{ bransjesymbol(bransje) }}{{ bransje }}{% endif %} ved neste henting: {{ antallene["kommer inn"] }} kommer inn, {{ antallene["fjernes"] }} fjernes og {{ antallene["blir stående"] }} blir stående.{% if egne.ventende %} Ønskene som venter, forsvinner.{% endif %}</p>
+      fjernes:» og «Lista etter neste henting:». Gruppens svar 21.12 kl. 17:31:
+      bare antallene som ikke er 0, fra ferdig_liste_side (endringene). #}
+  <p class="foer-knappen">Lista di blir {{ "den mest omsatte aksjen" if aksjene|length == 1 else "de " ~ aksjene|length ~ " mest omsatte aksjene" }} {% if mest %}på hele børsen{% else %}i {{ bransjesymbol(bransje) }}{{ bransje }}{% endif %} ved neste henting{% if endringene %}: {{ endringene }}{% endif %}.{% if egne.ventende %} Ønskene som venter, forsvinner.{% endif %}</p>
   {#- Story 8.42 (U144, spørsmål 13, gruppens svar 10.12 kl. 20:05): notatkortet
       ved aksjene som fjernes og har ett, bare når «Notater» er på (med_kort er
       tom ellers). Story 8.54: på samme linje som aksjen. #}

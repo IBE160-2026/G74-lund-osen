@@ -2,7 +2,7 @@
 title: 'Story 8.54: Små rettinger fra issues.md etter 4.4'
 type: 'feature'
 created: '2026-12-21'
-updated: '2026-12-21T15:13'
+updated: '2026-12-21T17:36'
 status: 'in-progress'
 ---
 
@@ -77,6 +77,14 @@ Retter også kortene for de ferdige listene.
 «Lista etter neste henting» i dag), og så de som fjernes, i rekkefølgen de har i lista di
 nå. Innledningen sier antallene, «N kommer inn, M fjernes og K blir stående.», og merket
 for notatkort står på samme linje som aksjen.
+
+*Gruppens svar 21.12 kl. 17:31:* innledningen tar bare med delene som ikke er 0, i
+rekkefølgen «kommer inn», «fjernes», «blir stående», bundet med `med_og` fra
+`tallformat.py` (regel 21): «2 kommer inn, 3 fjernes og 13 blir stående.», «2 kommer inn
+og 15 fjernes.», «18 kommer inn.», «2 fjernes og 16 blir stående.» og «18 blir stående.».
+«Ønskene som venter, forsvinner.» står etter som før. Bygget i `endringene_i_lista` i
+`app.py`, med en test for hvert av de fem tilfellene, og at «0 » aldri står i
+innledningen.
 
 ## Det som ikke bygges nå
 

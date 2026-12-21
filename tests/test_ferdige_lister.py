@@ -236,7 +236,9 @@ class TestSiden:
         assert "Lista di blir de 2 mest omsatte aksjene i " in ferdig
         # Rettet 2026-12-21 (story 8.54, h): antallene i innledningen. Var «…, og 15
         # aksjer som er i lista nå, fjernes.».
-        assert "Kraft ved neste henting: 2 kommer inn, 15 fjernes og 0 blir stående." in ferdig
+        # Rettet 2026-12-21 (gruppens svar kl. 17:31): bare delene som ikke er 0. Var
+        # «2 kommer inn, 15 fjernes og 0 blir stående.».
+        assert "Kraft ved neste henting: 2 kommer inn og 15 fjernes." in ferdig
         assert "er ikke et råd om hva du bør følge" in ferdig
         svar = klient.post("/ferdig-liste", data={"bransje": "Kraft"})
         assert svar.status_code == 303
