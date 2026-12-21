@@ -2,8 +2,8 @@
 title: 'Story 8.54: Små rettinger fra issues.md etter 4.4'
 type: 'feature'
 created: '2026-12-21'
-updated: '2026-12-21T17:36'
-status: 'in-progress'
+updated: '2026-12-21T18:13'
+status: 'review'
 ---
 
 # Story 8.54: Små rettinger fra issues.md etter 4.4
@@ -114,3 +114,31 @@ testen, ingen nettkall. Testene for a ligger der testene for 4.4 står.
 ## Gjennomgangen
 
 Fire roller, én agent som bare leser, og funn etter regel 25.
+
+*Gjort 21.12 kl. 17:30–17:44:* fire roller (blind leser BL, kanttilfeller ECH, testene TH,
+mot spec-en AK) i én agent som bare leste, uten pytest, på `5eaa9d8e`, og `fd79b086` kom
+til underveis. Ett funn på høy (AK1), ett på middels (AK2) og elleve lave. Gruppen svarte
+kl. 17:51 (presisert i meldingen kl. 17:58) og om hjelpen kl. 18:03.
+
+| Funn | Grad | Hva | Utfall |
+|---|---|---|---|
+| AK1 | høy | Avtrykkene bak bildene var regnet ut før `fd79b086` endret `app.py`, så `test_docker.py` ville feilet | Rettet etter svaret kl. 17:51, punkt 7: regnet ut på nytt til slutt, etter alle rettingene, med kommentar og «Var …». Graden er ikke satt ned (regel 25) |
+| AK2 | middels | `docs/hjelp.md` siterte banneret med «… hentingen etter kl. 22.» | Rettet etter svarene kl. 17:51 og 18:03: hjelpen er skrevet etter `oensket_hentes_tekst`, og tilfellene står alt i `TestDagen` i `test_statusene_9_27.py`. Graden er ikke satt ned (regel 25) |
+| AK3 | lav | Hjelpen beskrev «Er du sikker?» som før h | Rettet |
+| AK4 | lav | Hjelpen nevnte ikke dagen i parentes (d) | Rettet: med «Velg dag» og en periode som unntak |
+| AK5 | lav | Bildene for 8.54 var ikke ført i `issues.md` | Rettet: punktet nevner bildene som viser f; d, e og h har ikke noe bilde i dag. Bildeteksten i `docs/appen/bilder.md` nevner ikke delene og er ikke endret |
+| BL1 | lav | Malen hadde ordene og klassene skrevet inn selv | Rettet: `Ferdiglinje` og `KLASSENE` i `app.py`; teksten og klassene på siden er de samme |
+| BL2 | lav | Docstringen i `aksjens_oppsett` manglet «Den siste måneden» | Rettet |
+| BL3 | lav | Den nye docstringen i `reglene()` blandet «å» og «aa» | Rettet bare der; fila har æ, ø og å i andre docstringer, så testen er ikke utvidet. Avtrykket av fila og prompt-avtrykket for dag-5 er nye, prompten er den samme |
+| ECH1 | lav | `kort_dag` tar aldri med året | Ingen endring: spec-en sier «dd.mm». Linja «siste kurs …» under navnet har året når det er et annet år, så over nyttår står året der |
+| ECH2 | lav | Linjene som fjernes, fikk løpenummer etter lista | Rettet: én `<ol>`, og `li.fjernes` har `list-style: none` |
+| TH1 | lav | Testen for appens navn på siden kunne ikke feile | Rettet: siden leser de målte aksjene fra basen |
+| TH2 | lav | Demoen med «i kveld» i helgene var ikke testet | Rettet: lørdag og søndag |
+| TH3 | lav | «0 negativ» fra AK2 var ikke testet | Rettet: «0 positiv» og «0 negativ», med grunnlag som har 0 i retningen |
+
+*Funnet kl. 18:05 (gruppens melding):* en børsdag sier banneret og statusene «i kveld etter
+kl. 22» til midnatt, også når kveldens siste henting har gått. Slått opp i koden, ikke kjørt:
+kjøringene kl. 22:45, 23:15 og 23:45 tar med ønsker som kom etter kl. 22:15, fordi
+`ta_i_bruk_oenskene` kalles i hver vanlig kjøring på børsdagen, og en ny aksje hentes i et
+nytt forsøk. Et ønske etter at den siste kjøringen har startet, tas først med neste børsdag.
+Ført i `issues.md` som middels, funksjon, og rettes i 2.28. Ingen endring i koden i 8.54.
