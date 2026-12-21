@@ -119,7 +119,15 @@ class TestSidene:
         assert "Lista di blir de 2 mest omsatte aksjene på hele børsen ved neste henting" in html
         # Rettet 2026-12-20 (story 8.53): «De 18 mest omsatte». Var 15.
         assert "<title>Er du sikker? De 18 mest omsatte — OSE Signal</title>" in html
-        assert re.search(r"NYB · <svg[^>]*>.*?</svg>Helse</span> <span class=\"utenformerke\">", html, re.S)
+        # Rettet 2026-12-21 (story 8.54, h, gruppens svar kl. 19:25): ordet for
+        # endringen står mellom bransjen og merket, og NYB er ny på lista. Var
+        # «Helse</span> <span class="utenformerke">».
+        assert re.search(
+            r"NYB · <svg[^>]*>.*?</svg>Helse</span> <span class=\"endringen\">kommer inn</span>"
+            r" <span class=\"utenformerke\">",
+            html,
+            re.S,
+        )
         assert "er ikke et råd om hva du bør følge" in html
         assert '<input type="hidden" name="liste" value="mest-omsatte">' in html
         assert klient.post("/ferdig-liste", data={"liste": "mest-omsatte"}).status_code == 303
