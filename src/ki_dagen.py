@@ -64,12 +64,16 @@ setningen etter kolon, aldri merkelappen. Kontrollen stoppet merkelappene
 alt, og gir naa en egen grunn for dem. Versjonen er fortsatt dag-4: main og
 kveldsjobben har dag-3, saa ingen tekst i ose.db kan ha dag-4.
 
-Promptversjon dag-5 (gruppens svar 20.12 kl. 18:55, a og c): i prøve 2 kopierte
+Promptversjon dag-5 (gruppens svar 20.12 kl. 18:55, a og c): i proeve 2 kopierte
 modellen de tre merkelappene «Setningen om …:» foran de ferdige setningene,
 tross regelen. Naa staar hver ferdig setning i lista over formene i reglene,
 som «…» uten merkelapp, og regelen om kolon er tatt ut. Ingen merkelapp staar
 i prompten for dagen. Kontrollen er uendret og stopper en merkelapp som foer
-(b droppes, svaret kl. 19:06). dag-5 skiller prøve 3 fra prøve 2 i loggen.
+(b droppes, svaret kl. 19:06). dag-5 skiller proeve 3 fra proeve 2 i loggen.
+
+Story 8.54 (gjennomgangen av 4.4, BL2 og ECH2): kommentarene uten norske
+bokstaver, som fila ellers, og reglene() tar ut linjene foer setningene
+settes inn. Prompten er den samme, saa versjonen staar.
 """
 
 import json
@@ -139,7 +143,7 @@ REGLER_DAGEN = REGLER_DAGEN.replace("{av_bransjene}", AV_BRANSJENE)
 # Story 4.4 (dag-4): de fire setningene appen gir ferdig, bare naar feltet
 # finnes. Ordlyden er den samme som formene i dag-3, saa kontrollen leser dem
 # som foer. Gruppens svar 20.12 kl. 18:55 (a, dag-5): i dag-4 sto de under
-# opplysningene etter en merkelapp, «Setningen om …:», og i prøve 2 kopierte
+# opplysningene etter en merkelapp, «Setningen om …:», og i proeve 2 kopierte
 # modellen merkelappene inn i teksten. Naa staar hver setning ferdig i lista
 # over formene i reglene, i rekkefoelgen der, som «…» uten merkelapp
 # (reglene). Merkelappene staar her bare for kontrollen, som stopper en
@@ -222,25 +226,38 @@ _MED_SETNING = (
     ("{mest_ned}", setning_om_mest_ned, ("- bransje_mest_ned:",)),
 )
 _NAVNEREGELEN = "- Om navnene skriver du formen for navnene"
+# Story 8.54 (ECH2): plassholderne foran en linje i REGLER_DAGEN, som
+# «{uka}  - «‹bedre_enn_indeksen› …». De skilles fra linja foer den proeves.
+_PLASSHOLDERE = re.compile(r"^((?:\{\w+\})*)(.*)$", re.S)
 
 
 def reglene(grunnlag: Mapping[str, object]) -> str:
     """Reglene for dagen, med formen for én bransje bare uten «mest», de
     ferdige setningene i lista over formene, uten merkelapp (dag-5), og
-    feltene bare for setningene som kan stå."""
+    feltene bare for setningene som kan staa.
+
+    Story 8.54 (ECH2): linjene tas ut foer setningene settes inn, saa en
+    setning med teksten til et felt som mangler (et bransjenavn), aldri tar
+    seg selv ut. Plassholderne foran en linje som tas ut, blir staaende."""
     uten_mest = MEST_OPP not in grunnlag and MEST_NED not in grunnlag
-    regler = REGLER_DAGEN.replace("{bransjeformen}", BRANSJEFORMEN if uten_mest else "")
+    innsatt = {"{bransjeformen}": BRANSJEFORMEN if uten_mest else ""}
     borte: list[str] = []
     for plass, lag, felter in _MED_SETNING:
         setning = lag(grunnlag)
-        regler = regler.replace(plass, f"  - «{setning}»\n" if setning else "")
+        innsatt[plass] = f"  - «{setning}»\n" if setning else ""
         if not setning:
             borte += felter
     if not setning_om_navnene(grunnlag):
         borte += [_NAVNEREGELEN, f"- {NAVNENE}:"]
     if not setning_om_navnene(grunnlag) or not grunnlag.get(ANDRE):
         borte.append(f"- {ANDRE}:")
-    return "".join(linje for linje in regler.splitlines(keepends=True) if not any(b in linje for b in borte))
+    ut = []
+    for linje in REGLER_DAGEN.splitlines(keepends=True):
+        plasser, resten = _PLASSHOLDERE.match(linje).groups()
+        if any(b in resten for b in borte):
+            resten = ""
+        ut.append(re.sub(r"\{\w+\}", lambda t: innsatt[t.group(0)], plasser) + resten)
+    return "".join(ut)
 
 
 def lag_dagsprompt(grunnlag: Mapping[str, object]) -> str:
@@ -525,11 +542,16 @@ def kontroller_dagen(tekst: str, grunnlag: Mapping[str, object]) -> Kontrollsvar
         ved_feltet(treff.group(1), "skilte_seg_ut", treff.group(0))
         tekst = _ta_ut(tekst, treff)
     for treff in list(_F_RETNING.finditer(tekst)):
+        # Story 8.54 (b, gruppens svar 20.12 kl. 21:57): reglene tar bare med
+        # retningene med minst én aksje, saa «0 blandet» stoppes, ogsaa naar
+        # grunnlaget har 0.
+        if int(treff.group(1)) == 0:
+            grunner.append(f"1: «{treff.group(0)}», en retning uten aksjer tas ikke med")
         ved_feltet(treff.group(1), _RETNINGSFELT[treff.group(2).lower()], treff.group(0))
         tekst = _ta_ut(tekst, treff)
     for treff in list(_F_BRANSJE.finditer(tekst)):
         navn = " ".join(treff.group(1).lower().split())
-        # Svaret 11.11 kl. 19:30: med «mest» i grunnlaget står ikke formen.
+        # Svaret 11.11 kl. 19:30: med «mest» i grunnlaget staar ikke formen.
         if MEST_OPP in grunnlag or MEST_NED in grunnlag:
             grunner.append(f"1: «{treff.group(0)}», formen står ikke når bransjen som steg eller falt mest kan stå")
         elif navn not in bransjer:

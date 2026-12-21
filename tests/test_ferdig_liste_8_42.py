@@ -41,10 +41,13 @@ def _side(klient, adresse: str = ADRESSE) -> str:  # noqa: F811
 
 
 def _fjernes(side: str) -> list[str]:
-    """Radene under «Er du sikker?» for aksjene som fjernes."""
-    treff = re.search(r'<ul class="fjernes"[^>]*>(.*?)</ul>', side, re.DOTALL)
-    assert treff, "lista over aksjene som fjernes, mangler"
-    return re.findall(r"<li[^>]*>(.*?)</li>", treff.group(1), re.DOTALL)
+    """Radene under «Er du sikker?» for aksjene som fjernes.
+
+    Rettet 2026-12-21 (story 8.54, h, gruppens svar 20.12 kl. 21:57): én liste,
+    der aksjene som fjernes, har klassen «fjernes». Var en egen <ul class="fjernes">."""
+    treff = re.search(r'<ol class="ferdig-liste"[^>]*>(.*?)</ol>', side, re.DOTALL)
+    assert treff, "lista på «Er du sikker?» mangler"
+    return re.findall(r'<li class="fjernes">(.*?)</li>', treff.group(1), re.DOTALL)
 
 
 def _med_kort(klient) -> set[str]:  # noqa: F811
@@ -76,7 +79,13 @@ class TestAK10U144:
         som fjernes, sto uten navnet og tickeren."""
         side = _side(versjon)
         rader = _fjernes(side)
-        antall = re.search(r"og (\d+) aksjer? som er i lista nå, fjernes", tekst(side))
+        # Rettet 2026-12-21 (story 8.54, h): innledningen sier «N kommer inn, M fjernes
+        # og K blir stående.». Var «og M aksjer som er i lista nå, fjernes».
+        # Rettet 2026-12-21 (gruppens svar kl. 17:31): bare delene som ikke er 0, så
+        # antallet leses i innledningen uansett hva som står rundt. Var
+        # «kommer inn, (\d+) fjernes og».
+        innledningen = re.search(r'<p class="foer-knappen">(.*?)</p>', side, re.DOTALL).group(1)
+        antall = re.search(r"(\d+) fjernes", tekst(innledningen))
         assert antall and int(antall.group(1)) == len(rader) > 0, (antall, len(rader))
         lista = _lista(versjon)
         for rad in rader:

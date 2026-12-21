@@ -645,10 +645,13 @@ def _aksjene_i_lista(tilkobling: sqlite3.Connection) -> tuple[set[str], list[tup
         return set(), []
     dag = til.isoformat()
     # Funnet 14.12 kl. 19:20: navnet uten « ASA» der det vises.
+    # Story 8.54 (g, gruppens svar 20.12 kl. 21:57): appens navn (aksje.navn)
+    # først, så navnet fra børslista, som «Vår Energi» og ikke «Var Energi».
     lista = [
         (s, visningsnavn(n), sektor, i)
         for s, n, sektor, i in tilkobling.execute(
-            "SELECT a.symbol, b.navn, a.sektor, (a.inn IS NULL OR a.inn <= ?) AND (a.ut IS NULL OR a.ut > ?) "
+            "SELECT a.symbol, COALESCE(NULLIF(a.navn, ''), b.navn), a.sektor, "
+            "(a.inn IS NULL OR a.inn <= ?) AND (a.ut IS NULL OR a.ut > ?) "
             "FROM aksje a JOIN boersliste b ON b.kode = a.symbol",
             (dag, dag),
         )
@@ -716,10 +719,13 @@ def _radene(tilkobling: sqlite3.Connection) -> list[tuple[str, str, float, str |
     median først, som lister() og mest_omsatte() bygger på. Story 8.28:
     flyttet hit fra lister() uten endring. Reiser sqlite3.Error."""
     # Funnet 14.12 kl. 19:20: navnet uten « ASA» der det vises.
+    # Story 8.54 (g): appens navn først for en aksje appen følger eller har
+    # fulgt, ellers navnet fra børslista.
     maalte = [
         (s, visningsnavn(n), m)
         for s, n, m in tilkobling.execute(
-            "SELECT o.symbol, b.navn, o.median_omsetning FROM omsetning o JOIN boersliste b ON b.kode = o.symbol "
+            "SELECT o.symbol, COALESCE(NULLIF(a.navn, ''), b.navn), o.median_omsetning FROM omsetning o "
+            "JOIN boersliste b ON b.kode = o.symbol LEFT JOIN aksje a ON a.symbol = o.symbol "
             "WHERE o.maalt = (SELECT max(maalt) FROM omsetning WHERE symbol = o.symbol) "
             "AND o.median_omsetning IS NOT NULL"
         )

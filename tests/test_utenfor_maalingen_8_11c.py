@@ -27,6 +27,15 @@ MERKET = re.compile(
     r'<a href="/aksje/NYA">Ny Aksje</a> <span class="egenmerke">Egen</span>( <span class="utenformerke")?'
 )
 
+# Rettet 2026-12-21 (story 8.54, h, gruppens svar kl. 19:25 og 19:30): ordet for
+# endringen står mellom tickeren og merket. NYA følges og er hentet (fiksturen
+# egen), så den står alt i lista og får «blir stående» (BLIR_STAAENDE i app.py).
+# Var r"NYA</span>( <span class=\"utenformerke\">Utenfor målingen)?" i de to
+# testene, der merket aldri traff etter h.
+FERDIG_NYA = (
+    r"NYA</span> <span class=\"endringen\">blir stående</span>( <span class=\"utenformerke\">Utenfor målingen)?"
+)
+
 
 def _sql(sti, sql, *argumenter):
     t = sqlite3.connect(sti)
@@ -64,7 +73,15 @@ def _de_ferdige_listene() -> str:
     assert lenker
     # Story 8.42 (gruppens svar 10.12 kl. 20:05): «Er du sikker?» lister også
     # aksjene som fjernes (U144), så bare den ferdige lista tas med.
-    return "".join(_side(lenke).split('<ol class="ferdig-liste">', 1)[1].split("</ol>", 1)[0] for lenke in lenker)
+    # Rettet 2026-12-21 (story 8.54, h, gruppens svar kl. 19:25 og 19:30): de
+    # som fjernes, står i samme <ol class="ferdig-liste"> som linjer med
+    # class="fjernes", så hjelperen tar bare linjene uten den klassen. Var hele
+    # innholdet i <ol>.
+    linjene = []
+    for lenke in lenker:
+        ol = _side(lenke).split('<ol class="ferdig-liste">', 1)[1].split("</ol>", 1)[0]
+        linjene += [li for li in re.findall(r'<li class="([^"]+)">(.*?)</li>', ol, re.S) if li[0] != "fjernes"]
+    return "".join(innhold for _, innhold in linjene)
 
 
 class TestMedianene:
@@ -139,7 +156,7 @@ class TestMerket:
         """Del B: ville feilet hvis en aksje sto med merket i tabellen og uten
         det i den ferdige lista, eller omvendt (ECH2 i 8.11b)."""
         maal(egen, [("NYA", 500e6)])
-        ferdig = re.search(r"NYA</span>( <span class=\"utenformerke\">Utenfor målingen)?", _de_ferdige_listene())
+        ferdig = re.search(FERDIG_NYA, _de_ferdige_listene())
         assert ferdig and ferdig.group(1), "NYA skulle hatt merket i den ferdige lista"
         treff = MERKET.search(_side())
         assert treff and treff.group(1), "NYA skulle hatt merket i tabellen"
@@ -161,7 +178,7 @@ class TestMerketEtterGjennomgangen:
         _sql(egen, "UPDATE kurs SET volum = 1000000000 WHERE symbol = 'NYA'")
         treff = MERKET.search(_side())
         assert treff and not treff.group(1), "NYA skulle vært uten merket i tabellen"
-        ferdig = re.search(r"NYA</span>( <span class=\"utenformerke\">Utenfor målingen)?", _de_ferdige_listene())
+        ferdig = re.search(FERDIG_NYA, _de_ferdige_listene())
         assert ferdig and not ferdig.group(1), "NYA skulle vært uten merket i den ferdige lista"
 
 

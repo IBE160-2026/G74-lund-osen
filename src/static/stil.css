@@ -538,6 +538,8 @@ p.fotnote { color: var(--dempet); font-size: 0.85rem; margin-top: 1.5rem; }
 :where(.side-oversikt) td .fra { display: block; font-size: 12px; font-weight: 400; color: var(--dempet); }
 /* Story 2.6 (FR-407): merket under endringen, i oversikten og Min liste. */
 td .justeringsdag { display: block; font-size: 12px; font-weight: 400; color: var(--dempet); }
+/* Story 8.54 (d): dagen etter endringen for en rad med eldre dag, «(tor 17.12)». */
+:where(.side-oversikt) td .endringsdag { font-size: 12px; font-weight: 400; color: var(--dempet); white-space: nowrap; }
 :where(.side-oversikt) .periodelinje { margin: 0 0 12px; }
 /* Story 8.17b: «Sammenlign med» i Min liste. Linja under raden er dempet og
    mindre, uten strek, og datoen står i cellen for selskap. */
@@ -1500,11 +1502,17 @@ p.investorboble .skjult { position: absolute; width: 1px; height: 1px; overflow:
 :where(.side-oversikt) .folgtabell td.valg { width: 1%; text-align: right; white-space: nowrap; }
 /* Story 8.42 (U142): kolonnen med «Følg» har en synlig overskrift, til høyre som knappen. */
 :where(.side-oversikt) .folgtabell th.valg { text-align: right; }
-/* Story 8.42 (U144): aksjene som fjernes, over den nye lista på «Er du sikker?». */
-:where(.side-oversikt) ul.fjernes { margin: 4px 0 12px; padding-left: 1.2em; }
-:where(.side-oversikt) ul.fjernes .linje { color: var(--dempet); }
-:where(.side-oversikt) ul.fjernes .notatkort-merknad { font-style: italic; }
-:where(.side-oversikt) p.fjernes-tittel, :where(.side-oversikt) p.ferdig-tittel { margin: 12px 0 4px; font-weight: 600; }
+/* Story 8.54 (h, gruppens svar 20.12 kl. 21:57): én liste på «Er du sikker?»,
+   med hva som skjer med hver aksje. Var to lister, «Disse fjernes:» (8.42, U144)
+   og «Lista etter neste henting:». */
+:where(.side-oversikt) ol.ferdig-liste .linje { color: var(--dempet); }
+:where(.side-oversikt) ol.ferdig-liste .endringen { font-size: 0.85em; color: var(--dempet); }
+:where(.side-oversikt) ol.ferdig-liste li.kommer-inn .endringen { font-weight: 600; color: var(--tekst); }
+:where(.side-oversikt) ol.ferdig-liste li.fjernes .navn { text-decoration: line-through; }
+/* Gjennomgangen (ECH2, gruppens svar 21.12 kl. 17:51): de som fjernes, står til
+   slutt i den samme lista, uten nummer, så nummereringen gjelder lista etter byttet. */
+:where(.side-oversikt) ol.ferdig-liste li.fjernes { list-style: none; }
+:where(.side-oversikt) ol.ferdig-liste .notatkort-merknad { font-style: italic; }
 :where(.side-oversikt) .folgtabell .knapp { min-height: 36px; }
 :where(.side-oversikt) .folgtabell .ikke-maalt { color: var(--dempet); font-style: italic; font-weight: 400; }
 /* Story 8.35 (gruppens svar 07.12 kl. 20:55): «Lista er full» der «Følg» sto. */

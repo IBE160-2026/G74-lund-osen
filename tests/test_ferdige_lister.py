@@ -226,11 +226,19 @@ class TestSiden:
         # fjernes, står på siden «Er du sikker?», før noe byttes.
         ferdig = klient.get("/ferdig-liste?bransje=Kraft").data.decode("utf-8")
         # Gjennomgangen (BH9): merket står ved NYB, som er under 32 MNOK, og ikke ved NYA.
-        assert re.search(r"NYB</span> <span class=\"utenformerke\">Utenfor målingen", ferdig)
-        assert not re.search(r"NYA</span> <span class=\"utenformerke\">", ferdig)
+        # Rettet 2026-12-21 (story 8.54, h, gruppens svar 20.12 kl. 21:57): «kommer inn»
+        # står mellom tickeren og merket. Var «NYB</span> <span class="utenformerke">».
+        assert re.search(
+            r"NYB</span> <span class=\"endringen\">[^<]+</span> <span class=\"utenformerke\">Utenfor målingen", ferdig
+        )
+        assert not re.search(r"NYA</span> <span class=\"endringen\">[^<]+</span> <span class=\"utenformerke\">", ferdig)
         # BH3: hva knappen gjør, før den trykkes.
         assert "Lista di blir de 2 mest omsatte aksjene i " in ferdig
-        assert "Kraft ved neste henting, og 15 aksjer som er i lista nå, fjernes." in ferdig
+        # Rettet 2026-12-21 (story 8.54, h): antallene i innledningen. Var «…, og 15
+        # aksjer som er i lista nå, fjernes.».
+        # Rettet 2026-12-21 (gruppens svar kl. 17:31): bare delene som ikke er 0. Var
+        # «2 kommer inn, 15 fjernes og 0 blir stående.».
+        assert "Kraft ved neste henting: 2 kommer inn og 15 fjernes." in ferdig
         assert "er ikke et råd om hva du bør følge" in ferdig
         svar = klient.post("/ferdig-liste", data={"bransje": "Kraft"})
         assert svar.status_code == 303

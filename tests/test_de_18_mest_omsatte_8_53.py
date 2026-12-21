@@ -178,7 +178,9 @@ class TestIkkeForHaand:
         side = klient.get("/ferdig-liste?liste=mest-omsatte").data.decode("utf-8")
         assert "<title>Er du sikker? De 12 mest omsatte — OSE Signal</title>" in side
         lista = re.search(r'<ol class="ferdig-liste">(.*?)</ol>', side, re.S)
-        assert lista and len(re.findall(r"<li>", lista[1])) == 12, side
+        # Rettet 2026-12-21 (story 8.54, h, gruppens svar 20.12 kl. 21:57): lista har
+        # også aksjene som fjernes, til slutt, så linjene uten «fjernes» telles. Var <li>.
+        assert lista and len(re.findall(r'<li class="(?:kommer-inn|blir-staaende)">', lista[1])) == 12, side
         assert [k for k in re.findall(r'<span class="linje">(M\d\d)', lista[1])] == [k for k, _ in TJUE[:12]]
 
 

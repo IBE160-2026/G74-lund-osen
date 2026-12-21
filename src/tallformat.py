@@ -115,6 +115,14 @@ def ukedag(dag) -> str:
     return UKEDAGER[dag.weekday()]
 
 
+def kort_dag(dag) -> str:
+    """Ukedagen med tre bokstaver og datoen som dd.mm, som «tor 17.12» -
+    story 8.54 (d, gruppens svar 20.12 kl. 21:57). Står i parentes etter
+    endringen i tabellen for en rad med eldre dag enn tabellen, så året
+    tas aldri med."""
+    return f"{UKEDAGER[dag.weekday()][:3]} {dag.day:02d}.{dag.month:02d}"
+
+
 def med_og(navn: list[str]) -> str:
     """Navnene bundet med komma og «og»: «A», «A og B», «A, B og C»."""
     if len(navn) < 2:

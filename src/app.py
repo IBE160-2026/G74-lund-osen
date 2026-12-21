@@ -197,7 +197,7 @@ from perioder import BOERSOMETERET as BOERSOMETER_VALG
 from perioder import MIN_LISTE as MIN_LISTE_VALG
 from perioder import OVERSIKTEN as OVERSIKTEN_VALG
 from signalberegning import BLANDET, STANDARD, nodvendige_dager
-from tallformat import avrundet, dato, med_og, tall, ukedag
+from tallformat import avrundet, dato, kort_dag, med_og, tall, ukedag
 from vurderingsdata import Grunn, Vurdering, i_ettertid
 
 # Kommandoen den tomme siden ber brukeren kjoere. Den staar ogsaa i README, og
@@ -310,6 +310,8 @@ app.jinja_env.filters["tall"] = tall
 app.jinja_env.filters["avrundet"] = avrundet
 # Story 8.0e: ukedagen i overskriften og navnene i linja om «3 av 3».
 app.jinja_env.filters["ukedag"] = ukedag
+# Story 8.54 (d): «(tor 17.12)» etter endringen for en rad med eldre dag.
+app.jinja_env.filters["kort_dag"] = kort_dag
 # Story 8.37b: grensen for et notat og en linje, for feltet «Legg til» i kortet.
 app.jinja_env.globals["notat_maks"] = MAKS_TEGN
 app.jinja_env.filters["med_og"] = med_og
@@ -3656,6 +3658,40 @@ def folg():
     return redirect(_folg_tilbake(kom, bool(bytt))[1], code=303)
 
 
+# Story 8.54 (h): ordene i «Er du sikker?». Gjennomgangen (BL1, gruppens svar
+# 21.12 kl. 17:51): klassen på linja står her, ved ordet, og malen får begge
+# med linja, så ordene og klassene ikke er skrevet inn to steder.
+BLIR_STAAENDE = "blir stående"
+KOMMER_INN = "kommer inn"
+FJERNES = "fjernes"
+KLASSENE = {BLIR_STAAENDE: "blir-staaende", KOMMER_INN: "kommer-inn", FJERNES: "fjernes"}
+
+
+@dataclass(frozen=True)
+class Ferdiglinje:
+    """Én linje i lista på «Er du sikker?»: aksjen og ordet, med klassen og
+    om aksjen fjernes regnet av ordet (story 8.54, h, BL1)."""
+
+    aksje: object
+    endring: str
+
+    @property
+    def klasse(self) -> str:
+        return KLASSENE[self.endring]
+
+    @property
+    def fjernes(self) -> bool:
+        return self.endring == FJERNES
+
+
+def endringene_i_lista(endringene: list[str]) -> str:
+    """Antallene i innledningen på «Er du sikker?», som «2 kommer inn og 15
+    fjernes». Gruppens svar 21.12 kl. 17:31: bare delene som ikke er 0, i
+    rekkefølgen «kommer inn», «fjernes», «blir stående», bundet med med_og
+    (regel 21). Tom når lista er tom."""
+    return med_og([f"{n} {e}" for e in (KOMMER_INN, FJERNES, BLIR_STAAENDE) if (n := endringene.count(e))])
+
+
 @app.get("/ferdig-liste")
 def ferdig_liste_side():
     """Tillegg 3 til 8.22 (svarene 10.11 kl. 22:44): «Er du sikker?» før en
@@ -3686,8 +3722,17 @@ def ferdig_liste_side():
             med_kort = frozenset(kort.notat.symbol for kort in SqliteNotatlager(tilkobling).alle_kort())
         except (*BASEFEIL, ValueError) as feil:
             app.logger.warning("Notatkortene kunne ikke leses: %s: %s", type(feil).__name__, feil)
+    # Story 8.54 (h, gruppens svar 20.12 kl. 21:57): én liste, med én linje per
+    # aksje og hva som skjer med den. Lista etter byttet først, i rekkefølgen
+    # der, og så de som fjernes, i rekkefølgen de har i lista nå.
+    i_lista = {a.symbol for a in egne["lista"]}
+    etter = {a.symbol for a in aksjene}
+    linjene = [Ferdiglinje(a, BLIR_STAAENDE if a.symbol in i_lista else KOMMER_INN) for a in aksjene]
+    linjene += [Ferdiglinje(a, FJERNES) for a in egne["lista"] if a.symbol not in etter]
     return render_template(
         "ferdig_liste.html",
+        linjene=linjene,
+        endringene=endringene_i_lista([l.endring for l in linjene]),
         med_kort=med_kort,
         aktiv="min_liste",
         sidesti="/ferdig-liste",

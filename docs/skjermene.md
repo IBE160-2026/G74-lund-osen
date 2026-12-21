@@ -2,12 +2,12 @@
 title: "Skjermene i OSE Signal"
 status: aktiv
 created: 2026-11-22
-updated: 2026-12-20T23:17
+updated: 2026-12-21T17:26
 ---
 
 # Skjermene i OSE Signal
 
-Siden har 10 epics, 186 storyer og 53 bilder. 42 av storyene har ett eller to bilder. De andre har én linje: hvorfor storyen ikke har skjerm, eller hvilket bilde som viser det den ga. Alle bildene er fra demoen, med oppdiktede selskaper og kurser («Eksempeltall»), ikke data fra Oslo Børs. De er 1280 px brede og tatt 22.11 av koden på main etter story 9.25 (`c0192467`), av hele siden eller av delen storyen ga. Et utsnitt av en del har 16 px over og under, så kanten av delene ved siden av kan synes.
+Siden har 10 epics, 187 storyer og 53 bilder. 42 av storyene har ett eller to bilder. De andre har én linje: hvorfor storyen ikke har skjerm, eller hvilket bilde som viser det den ga. Alle bildene er fra demoen, med oppdiktede selskaper og kurser («Eksempeltall»), ikke data fra Oslo Børs. De er 1280 px brede og tatt 22.11 av koden på main etter story 9.25 (`c0192467`), av hele siden eller av delen storyen ga. Et utsnitt av en del har 16 px over og under, så kanten av delene ved siden av kan synes.
 
 Bildene viser appen slik den er nå, så et bilde kan også vise det senere storyer la til, for eksempel knappene øverst, «i ettertid» og den rikere KI-teksten. Teksten under sier hva storyen ga, og nevner det senere der det kan forveksles.
 
@@ -750,6 +750,10 @@ Ingen ny skjerm ennå: aksjesiden sier nå «KI-teksten kunne ikke lages for den
 ### 8.53 «De 18 mest omsatte», og linja om Min liste med setningen før lista
 
 Ingen ny skjerm ennå: knappen og «Er du sikker?» sier «De 18 mest omsatte» med 18 aksjer, og linja om Min liste under «Børsdagen kort fortalt» begynner med «Denne aksjen i Min liste skilte seg ut:» eller «Disse aksjene i Min liste skilte seg ut:». Bildene med knappen tas i neste bilderunde. [Spesifikasjonen](../_bmad-output/implementation-artifacts/spec-8-53-de-18-mest-omsatte.md)
+
+### 8.54 Små rettinger fra issues.md etter 4.4
+
+Ingen ny skjerm ennå: en rad med eldre dag har dagen etter endringen i tabellen, som «(tor 17.12)», banneret om endringer som venter, sier dagen for hentingen, «Signalet forklart» har bolken «Den siste måneden», og «Er du sikker?» har én liste med «blir stående», «kommer inn» og «fjernes» og appens navn på aksjene. Bildene tas i neste bilderunde. [Spesifikasjonen](../_bmad-output/implementation-artifacts/spec-8-54-smaa-rettinger.md)
 
 ## Epic 9: Dokumentasjon av prosessen
 
