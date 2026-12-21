@@ -3658,6 +3658,12 @@ def folg():
     return redirect(_folg_tilbake(kom, bool(bytt))[1], code=303)
 
 
+# Story 8.54 (h): ordene i «Er du sikker?», og klassen på linja i malen.
+BLIR_STAAENDE = "blir stående"
+KOMMER_INN = "kommer inn"
+FJERNES = "fjernes"
+
+
 @app.get("/ferdig-liste")
 def ferdig_liste_side():
     """Tillegg 3 til 8.22 (svarene 10.11 kl. 22:44): «Er du sikker?» før en
@@ -3688,8 +3694,17 @@ def ferdig_liste_side():
             med_kort = frozenset(kort.notat.symbol for kort in SqliteNotatlager(tilkobling).alle_kort())
         except (*BASEFEIL, ValueError) as feil:
             app.logger.warning("Notatkortene kunne ikke leses: %s: %s", type(feil).__name__, feil)
+    # Story 8.54 (h, gruppens svar 20.12 kl. 21:57): én liste, med én linje per
+    # aksje og hva som skjer med den. Lista etter byttet først, i rekkefølgen
+    # der, og så de som fjernes, i rekkefølgen de har i lista nå.
+    i_lista = {a.symbol for a in egne["lista"]}
+    etter = {a.symbol for a in aksjene}
+    linjene = [(a, BLIR_STAAENDE if a.symbol in i_lista else KOMMER_INN) for a in aksjene]
+    linjene += [(a, FJERNES) for a in egne["lista"] if a.symbol not in etter]
     return render_template(
         "ferdig_liste.html",
+        linjene=linjene,
+        antallene={endring: sum(e == endring for _, e in linjene) for endring in (KOMMER_INN, FJERNES, BLIR_STAAENDE)},
         med_kort=med_kort,
         aktiv="min_liste",
         sidesti="/ferdig-liste",
