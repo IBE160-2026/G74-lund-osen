@@ -31,7 +31,7 @@
 # Rettet 2026-11-09 (gruppens svar 08.11 kl. 22:14): avgjoerelser som staar som en persons, som
 # «Marians beslutning», var gruppens, og svaret ble gitt i oekta for gruppen.
 generated: 09-24-2026 19:26
-last_updated: 20-12-2026 23:17
+last_updated: 21-12-2026 17:26
 project: G74-lund-osen
 project_key: NOKEY
 tracking_system: file-system
@@ -373,6 +373,9 @@ development_status:
   # Story 8.53 (2026-12-20, gruppens svar kl. 21:20 og 21:23, spec-en godkjent kl. 21:33): «De 18 mest omsatte»,
   # og linja om Min liste med setningen foer lista. Bygget paa grenen story-8-53-de-18-mest-omsatte fra 515c0be4.
   8-53-de-18-mest-omsatte: review
+  # Story 8.54 (2026-12-21, gruppens svar 20.12 kl. 21:26 og 21:57, instruksjonen 21.12 kl. 10:25): de smaa
+  # rettingene etter 4.4. Bygget paa grenen story-8-54-smaa-rettinger fra bad11e9d. Nummeret er valgt i oekta.
+  8-54-smaa-rettinger: review
   epic-8-retrospective: optional
 
   epic-9: in-progress

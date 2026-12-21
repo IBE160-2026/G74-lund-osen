@@ -5826,6 +5826,27 @@ Som **bruker som starter fra en ferdig liste** vil jeg at lista over de mest oms
 
 ---
 
+### Story 8.54: Små rettinger fra issues.md etter 4.4
+
+*Lagt til 2026-12-21, etter gruppens svar 20.12 kl. 21:26 (punktene) og kl. 21:57 (svarene) i `docs/ai-prompts/2026-12-20.md`, og instruksjonen 21.12 kl. 10:25 («#255 er flettet, start de små rettingene»).* Spesifikasjonen står i `_bmad-output/implementation-artifacts/spec-8-54-smaa-rettinger.md`, bygget på grenen `story-8-54-smaa-rettinger` fra main (`bad11e9d`). Nummeret er valgt i økta, fordi gruppen ikke ga noe, og gruppen kan endre det.
+
+Som **bruker som leser oversikten og «Er du sikker?»** vil jeg se hvilken dag en eldre endring gjelder, når et ønske hentes, og hva som skjer med hver aksje når lista byttes, og som **bruker som leser KI-tekstene** vil jeg at teksten deles i bolker også når bransjen har stor forbokstav.
+
+**Oppfyller:** svarene 20.12 kl. 21:57 på punktene a, b, d, e, f, g og h; c er videre arbeid i `issues.md` · **Berører:** FR-102, FR-412, FR-607 · **Begrenses av:** AD-8, regel 16, 21 og 22, ingen migrasjon, ingen API-kall, ingen nye bilder, prompten for dagen uendret (dag-5)
+
+**Kontroll — hva testen ser etter:**
+- Prompten for dagen er den samme som på `bad11e9d` for ni grunnlag, og reglene har ingen `{…}` og ingen tom linje i lista over formene (a)
+- «I Energi steg …» deles i bolker med «energi», og «0 blandet» stoppes med en egen grunn (b)
+- En rad med eldre dag har «(tor 08.10)» etter endringen, og «siste kurs …» står som før; ikke med «Velg dag» eller en periode i oversikten (d)
+- Banneret sier «mandag etter kl. 22» en lørdag, «i morgen etter kl. 22» en søndag og «i kveld etter kl. 22» en børsdag (e)
+- «Den siste måneden» er en egen bolk etter «De siste 20 børsdagene» (f)
+- «Er du sikker?» viser appens navn («Vår Energi»), og har én liste med «blir stående», «kommer inn» og «fjernes», de som fjernes til slutt, og antallene i innledningen (g og h)
+- **Ville feilet hvis:** prompten var endret, bransjen med stor forbokstav ga én tekst, dagen manglet eller sto med en periode, banneret sa «etter kl. 22» en lørdag, setningen om måneden sto under de siste 20, navnet kom fra børslista, eller «Er du sikker?» hadde to lister
+
+**Avhenger av:** 8.53 (#255, flettet). **Én økt:** ja, én PR.
+
+---
+
 ## Epic 9: Dokumentasjon av prosessen
 
 ### Story 9.0: Fem tester sjekker det de lover
