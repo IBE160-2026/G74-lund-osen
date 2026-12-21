@@ -186,7 +186,7 @@ Appen kjøres lokalt. Ingen nøkkel følger med appen eller repoet.
 - «Omvisning» i to deler: «Hvilke aksjer skilte seg ut – og hvorfor?» og «Slik bruker du resten av appen», som starter av seg selv de tre første gangene
 - Tilbake-lenken som viser siden du kom fra
 - Bak «Oppdatert» øverst: når nye kurser tidligst kan hentes, i den ekte versjonen
-- «De 15 mest omsatte» på hele børsen som ferdig liste, ved siden av bransjelistene
+- «De 18 mest omsatte» på hele børsen som ferdig liste, ved siden av bransjelistene
 
 ### Senere, ikke i v1
 
