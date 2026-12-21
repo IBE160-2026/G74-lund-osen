@@ -32,6 +32,21 @@ KJENTE_TAGGER = {
     # sjekken den som ny og som en endring etter fristen hver morgen.
     "arbeidskrav-product-brief-v8": "52023c9",
 }
+# Gruppens svar 21.12 kl. 18:52, 20:20 og 20:22: endringene i briefen etter v8
+# som gruppen har godkjent (regel 17). De telles i en linje i del 7, og bare
+# endringer som ikke staar her, gir MERK, ogsaa MERK om fristen 27.09.
+GODKJENTE_TILLEGG = {
+    "ed6a7e4273fbb1fd17c0936085ee10c0c5af1589":
+        "13.12: tillegget 13.12 og unntaket i regel 17, #219 (svarene 11.12 kl. 19:40, 13.12 kl. 14:30 og 18:52)",
+    "a73aadb7e44368ffbff481fb3de7adce7540e3d5":
+        "14.12: 32 MNOK er grensen der signalet er maalt, 25 MNOK kravet for de 15 (svaret kl. 13:08, steg 1)",
+    "4229575765e3fc39d2352ebfc392068b5525dbae":
+        "14.12: den ekte versjonen foerst i tillegget (svarene kl. 13:50 og 13:55, steg 2)",
+    "567de1ad9652bb0f50c886c6411081674cbc6648":
+        "14.12: status ved innleveringen for de fire suksesskriteriene (beskjeden kl. 20:44)",
+    "8021ad6d4a95678bab3be92ed066d091c4120d5b":
+        "14.12: ingen proeve er tatt paa Mac (beskjeden kl. 20:55, steg 2)",
+}
 MILJO = dict(os.environ, TZ="Europe/Oslo", LC_ALL="C.UTF-8")
 
 
@@ -389,13 +404,28 @@ ver = lambda n: int(re.search(r"-v(\d+)$", n)[1]) if re.search(r"-v(\d+)$", n) e
 siste = max(funnet, key=ver) if funnet else None
 if siste:
     kode, _ = git("diff", "--quiet", siste, "HEAD", "--", BRIEF)
+    # Gruppens svar 21.12 kl. 18:52, 20:22 og 20:30: de godkjente tilleggene
+    # telles i en linje, med hvor mange som kom etter fristen. Datoen er i norsk
+    # tid og sammenlignes med >, som for taggene, saa 27.09 er innenfor.
+    _, logg = git("log", "--format=%H %h %at %s", f"{siste}..HEAD", "--", BRIEF)
+    godkjente, nye_endringer = [], []
+    for l in logg.strip().splitlines():
+        fullt, kort_og_resten = l.split(" ", 1)
+        (godkjente if fullt in GODKJENTE_TILLEGG else nye_endringer).append(kort_og_resten)
+    if godkjente:
+        etter = sum(norsk_tid(l.split(" ", 2)[1], "%Y-%m-%d") > BRIEF_FRIST.isoformat() for l in godkjente)
+        antall = "1 godkjent tillegg" if len(godkjente) == 1 else f"{len(godkjente)} godkjente tillegg"
+        om_fristen = ("" if etter == 0 else ", etter fristen 27.09" if len(godkjente) == 1
+                      else ", alle etter fristen 27.09" if etter == len(godkjente)
+                      else f", {etter} av dem etter fristen 27.09")
+        print(f"  {antall} etter {siste}{om_fristen}")
+    endret = kode != 0 and (nye_endringer or not godkjente)
     if kode == 0:
         print(f"  briefen er uendret siden {siste} ({funnet[siste][0]})")
-    else:
-        _, endr = git("log", "--format=%h %at %s", f"{siste}..HEAD", "--", BRIEF)
-        endr = "\n".join(med_norsk_tid(l) for l in endr.strip().splitlines())
+    elif endret:
+        endr = "\n".join(med_norsk_tid(l) for l in nye_endringer)
         print(f"  MERK: briefen er endret etter {siste}: {endr or 'endret'}")
-    if IDAG > BRIEF_FRIST and (kode != 0 or any(funnet[n][1][:10] > BRIEF_FRIST.isoformat() for n in nye)):
+    if IDAG > BRIEF_FRIST and (endret or any(funnet[n][1][:10] > BRIEF_FRIST.isoformat() for n in nye)):
         print("  MERK: endring etter innleveringsfristen 27.09")
 igjen = (BRIEF_FRIST - IDAG).days
 print(f"  innleveringsfrist {BRIEF_FRIST:%d.%m}: "

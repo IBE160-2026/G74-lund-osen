@@ -23,6 +23,9 @@ ROT = Path(__file__).resolve().parent.parent
 SKRIPTET = ROT / ".github" / "scripts" / "morgensjekk.py"
 BRIEF = "_bmad-output/planning-artifacts/product-brief.md"
 TAGGEN = "arbeidskrav-product-brief-v9"
+# Taggen er laget før fristen. En ny tag etter fristen gir MERK om fristen av
+# seg selv (del 7, som før), og det skal ikke blandes med tilleggene.
+TAGGEN_FOER_FRISTEN = "2026-09-20T12:00:00+00:00"
 
 
 def _repo(tmp_path: Path, taggen: str, endringene: list[str]) -> tuple[Path, list[tuple[str, str]]]:
@@ -72,6 +75,9 @@ def _kjoer(rot: Path, capsys, monkeypatch, godkjente: list[str], tz: str = "Euro
     exec(kilde.split("\n# 2. ", 1)[0], g)
     assert "GODKJENTE_TILLEGG" in g
     g["GODKJENTE_TILLEGG"] = {h: "21.12: en test (svaret kl. 18:52)" for h in godkjente}
+    # Repoet her har ikke de kjente taggene, og de skulle gitt «finnes ikke
+    # lenger». Bare linjene om briefen og fristen testes.
+    g["KJENTE_TAGGER"] = {}
     capsys.readouterr()
     exec("# 7. " + kilde.split("\n# 7. ", 1)[1].split("\n# 8. ", 1)[0], g)
     return capsys.readouterr().out.splitlines()
@@ -84,7 +90,7 @@ class TestTellelinja:
     def test_ett_godkjent_tillegg_gir_ingen_merk(self, tmp_path, capsys, monkeypatch):
         """Ville feilet hvis et godkjent tillegg ga «MERK: briefen er endret»
         eller MERK om fristen, eller ikke ble talt."""
-        rot, hashene = _repo(tmp_path, "2026-10-06T21:01:00+00:00", ETTER_FRISTEN[:1])
+        rot, hashene = _repo(tmp_path, TAGGEN_FOER_FRISTEN, ETTER_FRISTEN[:1])
         linjer = _kjoer(rot, capsys, monkeypatch, [h for h, _ in hashene])
         assert f"  1 godkjent tillegg etter {TAGGEN}, etter fristen 27.09" in linjer, linjer
         assert not [linje for linje in linjer if "MERK" in linje], linjer
@@ -92,7 +98,7 @@ class TestTellelinja:
     def test_en_ny_endring_gir_merk(self, tmp_path, capsys, monkeypatch):
         """Ville feilet hvis en endring som ikke er godkjent, ikke ga MERK, eller
         hvis MERK nevnte den godkjente."""
-        rot, hashene = _repo(tmp_path, "2026-10-06T21:01:00+00:00", ETTER_FRISTEN[:2])
+        rot, hashene = _repo(tmp_path, TAGGEN_FOER_FRISTEN, ETTER_FRISTEN[:2])
         (godkjent, kort_godkjent), (_, kort_ny) = hashene
         linjer = _kjoer(rot, capsys, monkeypatch, [godkjent])
         assert f"  1 godkjent tillegg etter {TAGGEN}, etter fristen 27.09" in linjer, linjer
@@ -101,7 +107,7 @@ class TestTellelinja:
         assert "  MERK: endring etter innleveringsfristen 27.09" in linjer, linjer
 
     def test_fem_godkjente_alle_etter_fristen(self, tmp_path, capsys, monkeypatch):
-        rot, hashene = _repo(tmp_path, "2026-10-06T21:01:00+00:00", ETTER_FRISTEN)
+        rot, hashene = _repo(tmp_path, TAGGEN_FOER_FRISTEN, ETTER_FRISTEN)
         linjer = _kjoer(rot, capsys, monkeypatch, [h for h, _ in hashene])
         assert f"  5 godkjente tillegg etter {TAGGEN}, alle etter fristen 27.09" in linjer, linjer
         assert not [linje for linje in linjer if "MERK" in linje], linjer
@@ -136,7 +142,7 @@ class TestTellelinja:
 
     def test_uten_godkjente_som_foer(self, tmp_path, capsys, monkeypatch):
         """En ny endring uten godkjente gir det samme som før, og ingen tellelinje."""
-        rot, hashene = _repo(tmp_path, "2026-10-06T21:01:00+00:00", ETTER_FRISTEN[:1])
+        rot, hashene = _repo(tmp_path, TAGGEN_FOER_FRISTEN, ETTER_FRISTEN[:1])
         linjer = _kjoer(rot, capsys, monkeypatch, [])
         assert f"  MERK: briefen er endret etter {TAGGEN}: {hashene[0][1]} 13.12 13:00 Tillegg 1" in linjer, linjer
         assert "  MERK: endring etter innleveringsfristen 27.09" in linjer, linjer
