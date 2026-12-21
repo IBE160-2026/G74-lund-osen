@@ -2,7 +2,7 @@
 title: "PRD — OSE Signal"
 status: aktiv
 created: 2026-09-20
-updated: 2026-12-14T22:20
+updated: 2026-12-20T23:17
 ---
 
 # PRD — OSE Signal
@@ -262,7 +262,7 @@ koden. Når hver rad ble lest, står i endringsloggen.
 | FR-410 | Hovedindeksen hentes i samme kjøring | kjerne | ja |
 | FR-411 | Demoversjonen | kjerne | ja |
 | FR-412 | Lista over aksjer, ferdige lister og egne aksjer | ekstra | ja |
-| FR-412 | «De 15 mest omsatte» | ekstra | ja |
+| FR-412 | «De 18 mest omsatte» | ekstra | ja |
 | FR-413 | Måling av omsetning | ekstra | ja |
 | FR-414 | Eks.datoer ført for hånd | senere | nei |
 | FR-415 | «Følg en aksje» med stjernen og «Dine egne aksjer» | ekstra | ja |
@@ -1343,10 +1343,10 @@ avvises med en forklaring. En aksje brukeren har valgt selv, merkes «Egen».
   aksjene på Oslo Børs er ikke hentet ennå. Den hentes ved neste henting og
   bruker 1 kall.»
 
-**Ferdige lister:** de 15 i §3, «De 15 mest omsatte» på hele børsen, og én liste
-per bransje med de opptil 18 med høyest målt omsetning. «De 15 mest omsatte» står
+**Ferdige lister:** de 15 i §3, «De 18 mest omsatte» på hele børsen, og én liste
+per bransje med de opptil 18 med høyest målt omsetning. «De 18 mest omsatte» står
 først blant de ferdige listene i «Din egen liste», og hver aksje står med sin
-egen bransje. «De 15 mest omsatte»
+egen bransje. «De 18 mest omsatte»
 regnes av den samme målingen som bransjelistene, bare med målte aksjer. Den har
 ikke kravet om minst åtte bransjer i §3. En liste vi ikke har målt, står ikke
 som ferdig liste.
@@ -1356,7 +1356,8 @@ som ferdig liste.
 - Et ønske endrer ikke lista før hentingen.
 - En aksje med 20 MNOK er merket «Utenfor målingen» overalt der den vises.
 - Ingen ferdig liste har mer enn 18.
-- «De 15 mest omsatte» har bare målte aksjer, de med høyest målt omsetning først.
+- «De 18 mest omsatte» har bare målte aksjer, de med høyest målt omsetning først, og
+  like mange som taket.
 - En henting med tom liste over Oslo Børs bruker 1 kall til, og aldri fra bonuskvoten.
 
 #### FR-413 — Måling av omsetning

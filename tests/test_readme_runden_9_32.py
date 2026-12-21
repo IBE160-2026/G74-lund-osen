@@ -134,7 +134,9 @@ EKSTRA = (
     # 8.41: tilbake-lenken.
     {"e9addc008640b25d"},
     {"2d1cdeaf4ff58c38"},
-    {"bd4cc416254b86f2"},
+    # Rettet 2026-12-21 (story 8.53, gruppens svar 20.12 kl. 21:20): punktet sier «De 18 mest omsatte».
+    # Var bd4cc416254b86f2 med «De 15 mest omsatte».
+    {"b1ab94745712ddd2"},
 )
 # Story 9.35: Mac er «ikke prøvd på en ekte Mac» (svaret 14.12 kl. 15:20, `29675689`), var
 # 49a5c6439f1f335f. «Funnene som ikke ble bygget» er tatt ut, fordi U140 er rettet i #224

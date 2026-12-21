@@ -120,8 +120,11 @@ class TestDagen:
 class TestMinListe:
     def test_samme_liste_med_merker(self):
         """Ville feilet uten lista med merker i linja appen skriver (AK35)."""
+        # Rettet 2026-12-20 (story 8.53, gruppens svar kl. 21:23): setningen
+        # først og lista etter kolon. Var «I Min liste skilte … seg ut.».
         linja = min_liste_oppsett(
-            "I Min liste skilte Brattfjell Energi (3 av 3, negativ), Havrand Shipping (2 av 3, positiv) og 1 annen seg ut."
+            "Disse aksjene i Min liste skilte seg ut: Brattfjell Energi (3 av 3, negativ), "
+            "Havrand Shipping (2 av 3, positiv) og 1 annen."
         )
         assert [(a.navn, a.styrke, a.retning.tekst) for a in linja.aksjer] == [
             ("Brattfjell Energi", 3, "Negativ"),
@@ -152,7 +155,8 @@ class TestMinListe:
             volumforhold=2.0,
         )
         linja = min_liste_linje(aksjer, {a.symbol: v for a in aksjer}, {a.symbol for a in aksjer})
-        assert linja.endswith("og 1 annen seg ut.")
+        # Rettet 2026-12-20 (story 8.53): ingen «seg ut» etter lista. Var «og 1 annen seg ut.».
+        assert linja.endswith("og 1 annen.")
 
     def test_siden_har_linja_med_merkene(self, request):
         """Ville feilet hvis linja om Min liste forsvant fra siden, eller sto
@@ -344,7 +348,10 @@ class TestGjennomgangenPr3:
     def test_annen_byttes_bare_til_slutt(self):
         """ECH6 (tilleggsmerknaden): ville feilet hvis «annen» inne i et navn
         ble byttet med «andre»."""
-        linje = min_liste_oppsett("I Min liste skilte Ny annen Kraft (3 av 3, positiv) og 1 annen seg ut.")
+        # Rettet 2026-12-20 (story 8.53): den nye formen. Var «I Min liste skilte … og 1 annen seg ut.».
+        linje = min_liste_oppsett(
+            "Disse aksjene i Min liste skilte seg ut: Ny annen Kraft (3 av 3, positiv) og 1 annen."
+        )
         assert linje is not None
         assert [a.navn for a in linje.aksjer] == ["Ny annen Kraft"] and linje.andre == "1 annen"
 
@@ -409,14 +416,18 @@ class TestSvarenePr3:
         from flask import render_template_string
 
         import app as app_modul
+
+        # Rettet 2026-12-20 (story 8.53, gjennomgangen, ECH1): formen appen skriver nå,
+        # med setningen før lista og tom slutt. Var tekst="I Min liste skilte" og slutt=" seg ut.".
+        from dagsgrunnlag import MIN_LISTE_FLERE
         from ki_oppsett import Linje, Punkt
         from signalberegning import STANDARD
 
         linje = Linje(
-            tekst="I Min liste skilte",
+            tekst=MIN_LISTE_FLERE,
             aksjer=(Punkt("Selskap A", 3, RETNINGSVISNING[POSITIV]),),
             andre="2 andre",
-            slutt=" seg ut.",
+            slutt="",
         )
         with app_modul.app.test_request_context("/"):
             html = render_template_string(

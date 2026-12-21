@@ -2,7 +2,7 @@
 title: "Endringslogg for PRD-en"
 status: aktiv
 created: 2026-11-12
-updated: 2026-12-18T23:14
+updated: 2026-12-20T23:17
 ---
 
 # Endringslogg for PRD-en
@@ -2024,3 +2024,5 @@ Linjene fra 8.26 (FR-108) og 3.7 (§4.6, FR-608) kom inn med main 13.11 og står
 *Endret 2026-12-14 (§8, punkt 27, gruppens svar 14.12 kl. 20:51):* under tabellen «Må følges opp» i `prd.md` lenker en linje til gruppens svar på refleksjonsspørsmål 2, ordrett i `tilbakemelding-prd-svar.md`. FR-603 er ikke endret.
 
 *Endret 2026-12-18 (story 4.4, gruppens svar 18.12 kl. 22:45 og 22:47):* FR-603 og FR-607: når kontrollen stopper KI-teksten for en aksje eller for dagen, lager hentingen en reservetekst etter faste regler av det samme grunnlaget, kjører den gjennom den samme kontrollen og lagrer den i tabellen `reservetekst` (migrasjon 0018). Siden viser den når den besto, merket «Teksten er laget av appen etter faste regler, fordi KI-teksten for denne dagen ikke besto kontrollen.», og aldri som KI-tekst. Den stoppede teksten står i KI-loggen som før. FR-605: promptversjon 8 og dag-4 gir setningene med tall ferdige under opplysningene, bare når feltet finnes. Kontrollen er ikke endret. Spesifikasjonen er `spec-4-4-ferdige-setninger-naar-feltet-finnes.md`.
+
+*Endret 2026-12-20 (story 8.53, gruppens svar 20.12 kl. 21:20):* FR-412: den ferdige lista over de mest omsatte på hele børsen har like mange aksjer som taket i appen, 18, og heter «De 18 mest omsatte». Var «De 15 mest omsatte» med 15. Regelen for hvilke aksjer som er med, er uendret. «De 15 i §3», appens standardliste, er ikke endret. Teksten under FR-412 og raden i tabellen i `prd.md` er endret der de står. Spesifikasjonen er `spec-8-53-de-18-mest-omsatte.md`.

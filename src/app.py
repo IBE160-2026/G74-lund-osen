@@ -3357,7 +3357,7 @@ def _egne_regnet() -> dict | None:
                 utenfor_tekst[rad["symbol"]] = valg.utenfor_tekst(median, maalt, kursene=kursene)
         egne_i_lista = len(egne)
         # Story 8.11: de ferdige listene, med merket for omsetningen.
-        # Story 8.28 (FR-412): og «De 15 mest omsatte» på hele børsen, av de
+        # Story 8.28 (FR-412): og «De 18 mest omsatte» (8.53: var 15) på hele børsen, av de
         # samme radene, regnet én gang.
         ferdige, mest_omsatte = ferdige_lister.begge(g.tilkobling)
         # Story 8.26 (tillegg 14): aksjene appen følger, samlet etter bransje i
@@ -3376,7 +3376,8 @@ def _egne_regnet() -> dict | None:
             "boerslista_tom": valg.boerslista_er_tom(g.tilkobling),
             "boerslista_ikke_hentet": boerslista.IKKE_HENTET,
             "mest_omsatte": mest_omsatte,
-            "mest_omsatte_navn": ferdige_lister.MEST_OMSATTE,
+            # Gjennomgangen av 8.53 (TH1): navnet regnes av valg.TAK når siden vises.
+            "mest_omsatte_navn": ferdige_lister.mest_omsatte_navn(),
             "mest_omsatte_noekkel": ferdige_lister.MEST_OMSATTE_NOEKKEL,
             "ferdige_utenfor": frozenset(
                 a.symbol
@@ -3663,7 +3664,7 @@ def ferdig_liste_side():
     if g.get("basefeil"):
         return _basen_kan_ikke_aapnes()
     egne = _egne()
-    # Story 8.28: ?liste=mest-omsatte er «De 15 mest omsatte», og ellers er
+    # Story 8.28: ?liste=mest-omsatte er «De 18 mest omsatte» (8.53: var 15), og ellers er
     # lista bransjen i ?bransje=, som før.
     mest = request.args.get("liste") == ferdige_lister.MEST_OMSATTE_NOEKKEL
     bransje = "" if mest else request.args.get("bransje", "")
@@ -3705,7 +3706,7 @@ def bruk_ferdig_liste():
     lager = _valglager()
     if lager is None:
         abort(404)
-    # Story 8.28: «De 15 mest omsatte» har flere bransjer, så hver aksje
+    # Story 8.28: «De 18 mest omsatte» (8.53: var 15) har flere bransjer, så hver aksje
     # følges med sin egen. En bransjeliste sender bransjen, som før.
     if request.form.get("liste") == ferdige_lister.MEST_OMSATTE_NOEKKEL:
         lista = ferdige_lister.mest_omsatte(g.tilkobling)

@@ -70,6 +70,12 @@ def alfabetisk(navn: str) -> str:
 
 
 MEST_NAVN = 5
+
+# Story 8.53 (gruppens svar 20.12 kl. 21:23): linja om Min liste begynner med
+# setningen, og lista kommer etter kolon. ki_oppsett.py leser de samme.
+MIN_LISTE_EN = "Denne aksjen i Min liste skilte seg ut:"
+MIN_LISTE_FLERE = "Disse aksjene i Min liste skilte seg ut:"
+
 # Story 10.10, tillegget kl. 17:21: antallet mot vanlig og hovedindeksen
 # siste uke (spoersmaal 11 og 12).
 VANLIG = "skilte_seg_ut_vanlig"
@@ -280,7 +286,11 @@ def min_liste_linje(
         resten = len(ut) - MEST_NAVN
         deler.append(f"{resten} annen" if resten == 1 else f"{resten} andre")
     oppramsing = deler[0] if len(deler) == 1 else ", ".join(deler[:-1]) + " og " + deler[-1]
-    return f"I Min liste skilte {oppramsing} seg ut."
+    # Story 8.53 (gruppens svar 20.12 kl. 21:23): en hel setning før lista, så
+    # ingenting står etter siste navn når navnene står én per linje. Var «I Min
+    # liste skilte … seg ut.».
+    innledning = MIN_LISTE_EN if len(ut) == 1 else MIN_LISTE_FLERE
+    return f"{innledning} {oppramsing}."
 
 
 def for_promptversjon(grunnlag: Mapping[str, object] | None, promptversjon: str) -> Mapping[str, object] | None:

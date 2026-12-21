@@ -330,7 +330,8 @@ class Valglager:
         følges. Alt i én transaksjon med skrivelås, så lista aldri får mer
         enn TAK (spørsmål 2 i spec-8-11-ferdige-lister.md)."""
         if len(aksjer) > TAK or len({k for k, _ in aksjer}) != len(aksjer):
-            raise ListaErFull("En ferdig liste har opptil 18 aksjer.")
+            # Gjennomgangen av 8.53 (TH1, gruppens svar 20.12 kl. 23:34): tallet fra TAK. Var 18 skrevet inn.
+            raise ListaErFull(f"En ferdig liste har opptil {TAK} aksjer.")
         laget = self._klokke().isoformat()
         with self._laas():
             self._t.execute("DELETE FROM oenske WHERE tatt_i_bruk IS NULL AND avvist IS NULL")

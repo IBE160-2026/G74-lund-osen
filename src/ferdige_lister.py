@@ -23,9 +23,10 @@ from collections.abc import Collection
 from dataclasses import dataclass
 from datetime import date, datetime
 
+import valg
 from kursdata import visningsnavn
 from omsetningsregning import regn_ut, vindu
-from valg import BRANSJENE, OSLO, TAK, egne_i_lista, siste_maaling, utenfor_maalingen
+from valg import BRANSJENE, OSLO, egne_i_lista, siste_maaling, utenfor_maalingen
 
 # Story 8.22 (gruppens svar 10.11 kl. 13:38, 14:43 og 15:22): alle aksjene i
 # lista over Oslo Børs, utenom MULTI og SCOIN, med bransjen fra kontrollsjekken
@@ -592,7 +593,7 @@ def sorter(rader: list[Foelgbar], sortering: str) -> list[Foelgbar]:
 @dataclass(frozen=True)
 class Ferdigaksje:
     """En aksje i en ferdig liste. Story 8.28: bransjen er aksjens egen, som
-    «De 15 mest omsatte» trenger, fordi den lista har flere bransjer."""
+    lista over de mest omsatte trenger, fordi den har flere bransjer."""
 
     symbol: str
     navn: str
@@ -604,9 +605,23 @@ class Ferdigaksje:
 # mest omsatte på hele børsen, fra den samme målingen som bransjelistene, bare
 # målte aksjer og uten kravet om åtte bransjer. Navnet, antallet og nøkkelen
 # i adressen står her, ett sted.
-MEST_OMSATTE = "De 15 mest omsatte"
-MEST_OMSATTE_ANTALL = 15
+# Story 8.53 (gruppens svar 20.12 kl. 21:20): like mange som taket i appen og
+# bransjelistene, og navnet sier antallet. Var «De 15 mest omsatte» og 15.
+# Gjennomgangen av 8.53 (TH1, gruppens svar kl. 23:34): antallet og navnet
+# regnes av valg.TAK når de brukes, ikke én gang når modulen lastes, så de
+# følger taket der appen leser det. Var konstantene MEST_OMSATTE_ANTALL = TAK
+# og MEST_OMSATTE.
 MEST_OMSATTE_NOEKKEL = "mest-omsatte"
+
+
+def mest_omsatte_antall() -> int:
+    """Story 8.53: like mange som taket i appen."""
+    return valg.TAK
+
+
+def mest_omsatte_navn() -> str:
+    """Story 8.53: navnet sier antallet, som er taket i valg.TAK."""
+    return f"De {mest_omsatte_antall()} mest omsatte"
 
 
 def _aksjene_i_lista(tilkobling: sqlite3.Connection) -> tuple[set[str], list[tuple[str, str, float, str]]]:
@@ -668,7 +683,7 @@ def lister(tilkobling: sqlite3.Connection | None) -> dict[str, list[Ferdigaksje]
 
 
 def mest_omsatte(tilkobling: sqlite3.Connection | None) -> list[Ferdigaksje]:
-    """Story 8.28 (FR-412): de MEST_OMSATTE_ANTALL aksjene med høyest median
+    """Story 8.28 (FR-412): de mest_omsatte_antall() aksjene med høyest median
     omsetning på hele børsen, med høyest først, fra de samme radene som
     lister(). Bare aksjer med en bransje, så hver kan følges, og uten kravet
     om åtte bransjer. Bare lesing. Mangler tabellene, er lista tom."""
@@ -684,13 +699,14 @@ def begge(tilkobling: sqlite3.Connection | None) -> tuple[dict[str, list[Ferdiga
         rader = _radene(tilkobling)
     except sqlite3.Error:
         return {}, []
-    mest = [Ferdigaksje(s, n, float(m), b) for s, n, m, b in rader if b in BRANSJENE][:MEST_OMSATTE_ANTALL]
+    mest = [Ferdigaksje(s, n, float(m), b) for s, n, m, b in rader if b in BRANSJENE][: mest_omsatte_antall()]
     etter_bransje: dict[str, list[Ferdigaksje]] = {}
     for symbol, navn, median, bransje in rader:
         if bransje not in BRANSJENE:
             continue
         liste = etter_bransje.setdefault(bransje, [])
-        if len(liste) < TAK:
+        # Gjennomgangen av 8.53 (svaret kl. 23:40, punkt 2): valg.TAK, ikke en kopi fra importen.
+        if len(liste) < valg.TAK:
             liste.append(Ferdigaksje(symbol, navn, float(median)))
     return {b: etter_bransje[b] for b in BRANSJENE if b in etter_bransje}, mest
 

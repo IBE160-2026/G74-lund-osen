@@ -9,8 +9,10 @@
     KI-teksten, som kontrollen har sjekket (sjekket), ikke i linja om Min
     liste, som appen skriver selv. -#}
 {#- U171 (gruppens svar 14.12 kl. 22:26): slutt står i det siste punktet, så
-    «og 6 andre seg ut.» ikke brytes over to linjer. Bare linja om Min liste
-    sender slutt. -#}
+    «og 6 andre seg ut.» ikke brytes over to linjer. Story 8.53: linja om Min
+    liste har setningen før lista, så etter 8.53 sender ingen linje slutt, og
+    ingenting står etter siste navn. Parameteren står igjen for formen i U171
+    (tests/test_min_liste_dobbel_u171.py). -#}
 {% macro aksjene(linje, sjekket=true, slutt="") -%}
 <ul class="ki-aksjene">{% for a in linje.aksjer %}<li>{% if sjekket %}<span class="tall">{{ styrke(a.styrke, antall_sjekker, parametre.terskel) }}</span>{% else %}{{ styrke(a.styrke, antall_sjekker, parametre.terskel) }}{% endif %} {{ retningspille(a.retning) }} <span class="ki-navn">{{ a.navn }}</span>{% if slutt and loop.last and not linje.andre %} {{ slutt }}{% endif %}</li>{% endfor %}{% if linje.andre %}<li class="ki-andre">og {% if sjekket %}{{ linje.andre|prikkede_tall }}{% else %}{{ linje.andre }}{% endif %}{% if slutt %} {{ slutt }}{% endif %}</li>{% endif %}</ul>
 {%- endmacro %}

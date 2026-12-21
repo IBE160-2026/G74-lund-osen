@@ -207,7 +207,9 @@ class TestTekstenOmDagen:
         assert OM_TIRSDAG in ren(delen)
         # Story 8.38 (AK35): linja med lista og merkene.
         linja = delen[delen.index('class="min-liste-linje"') :].split("Skrevet av appen.")[0]
-        assert "I Min liste skilte" in linja and "Equinor" in linja and "DNB" not in linja
+        # Rettet 2026-12-20 (story 8.53): én aksje gir «Denne aksjen i Min liste
+        # skilte seg ut:». Var «I Min liste skilte».
+        assert "Denne aksjen i Min liste skilte seg ut:" in linja and "Equinor" in linja and "DNB" not in linja
 
     def test_en_dag_uten_rad_har_ingen_tekst(self, klient, tmp_path):
         """Vakt: mandag har kurser, men ingen henting og ingen rad i

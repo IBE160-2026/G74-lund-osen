@@ -13,7 +13,7 @@
   {%- set ut = egne.lista|rejectattr("symbol", "in", aksjene|map(attribute="symbol")|list)|list %}
   {#- Gjennomgangen (ECH5, ECH6): entall for én aksje, og setningen om
       ønskene bare når noen venter. #}
-  {#- Story 8.28: «De 15 mest omsatte» gjelder hele børsen, ikke en bransje. #}
+  {#- Story 8.28: «De 18 mest omsatte» (8.53: var 15) gjelder hele børsen, ikke en bransje. #}
   <p class="foer-knappen">Lista di blir {{ "den mest omsatte aksjen" if aksjene|length == 1 else "de " ~ aksjene|length ~ " mest omsatte aksjene" }} {% if mest %}på hele børsen{% else %}i {{ bransjesymbol(bransje) }}{{ bransje }}{% endif %} ved neste henting{% if ut %}, og {{ ut|length }} {{ "aksje" if ut|length == 1 else "aksjer" }} som er i lista nå, fjernes{% else %}, og ingen av aksjene som er i lista nå, fjernes{% endif %}.{% if egne.ventende %} Ønskene som venter, forsvinner.{% endif %}</p>
   {#- Story 8.42 (U144, spørsmål 13, gruppens svar 10.12 kl. 20:05): aksjene
       som fjernes, med navnet og tickeren, og notatkortet ved dem som har ett,

@@ -5807,6 +5807,25 @@ Som **bruker som leser KI-teksten** vil jeg at siden sier hvorfor KI-teksten man
 
 ---
 
+### Story 8.53: «De 18 mest omsatte», og linja om Min liste med setningen før lista
+
+*Lagt til 2026-12-20, etter gruppens svar 20.12 kl. 21:20 og tillegget kl. 21:23 i `docs/ai-prompts/2026-12-20.md`, og godkjenningen av spec-en kl. 21:33.* Spesifikasjonen står i `_bmad-output/implementation-artifacts/spec-8-53-de-18-mest-omsatte.md`, bygget på grenen `story-8-53-de-18-mest-omsatte` fra main (`515c0be4`).
+
+Som **bruker som starter fra en ferdig liste** vil jeg at lista over de mest omsatte har like mange aksjer som taket i appen, og som **bruker som leser «Børsdagen kort fortalt»** vil jeg at linja om Min liste er en hel setning før lista, så ingenting står igjen etter siste navn.
+
+**Oppfyller:** svaret 20.12 kl. 21:20 og tillegget kl. 21:23 (punktet i `issues.md` fra tillegget d 18:55) · **Berører:** FR-412, FR-607 · **Begrenses av:** AD-8, AD-10, regel 16, 21 og 22, ingen migrasjon, ingen API-kall, ingen nye bilder
+
+**Kontroll — hva testen ser etter:**
+- Antallet i lista er `valg.TAK`, 18, lest når siden vises, og knappen, tittelen og «Er du sikker?» sier «De 18 mest omsatte», i demoen og den ekte versjonen; med taket satt til 12 i testen sier de «De 12 mest omsatte» med 12 aksjer, og ingen fil i `src/` har antallet skrevet inn for hånd (gruppens svar kl. 23:34 på TH1)
+- «Bytt hele lista» med «De 18 mest omsatte» og to egne aksjer gir 18 fulgte etter neste henting, ikke 20, og notatkortene blir liggende (svaret kl. 23:34)
+- Med 20 målte aksjer står de 18 første, i samme rekkefølge som før; med færre står de som finnes
+- Linja om Min liste er «Denne aksjen i Min liste skilte seg ut: …» eller «Disse aksjene i Min liste skilte seg ut: …», og delt opp står ingen tekst etter siste navn; teksten for ingen er uendret
+- **Ville feilet hvis:** lista hadde 15, tallet var skrevet inn for hånd i en mal eller fil i `src/`, navnet ikke fulgte taket, «Bytt hele lista» ga mer enn taket, eller «seg ut.» sto etter siste navn
+
+**Avhenger av:** 4.4 (#252, flettet). **Én økt:** ja, én PR.
+
+---
+
 ## Epic 9: Dokumentasjon av prosessen
 
 ### Story 9.0: Fem tester sjekker det de lover

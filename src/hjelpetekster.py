@@ -947,7 +947,7 @@ def hjelpetekster(
         ),
         "ferdige_lister_kort": Hjelpetekst(
             "De ferdige listene:",
-            # Story 8.28: setningen gjelder også «De 15 mest omsatte» på hele børsen.
+            # Story 8.28: setningen gjelder også «De 18 mest omsatte» (8.53: var 15) på hele børsen.
             "velger du en liste, ser du den før noe byttes, og ved neste henting byttes lista di ut med de "
             "mest omsatte aksjene på børsen eller i bransjen.",
             ((FERDIGE_LISTER, "def lister("),),

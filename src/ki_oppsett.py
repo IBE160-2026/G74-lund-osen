@@ -22,6 +22,7 @@ import unicodedata
 from dataclasses import dataclass
 
 from dagene import MINST_I_BRANSJEN
+from dagsgrunnlag import MIN_LISTE_EN, MIN_LISTE_FLERE
 from ki_formene import (
     HOVEDINDEKSEN,
     MERKE,
@@ -219,22 +220,25 @@ def dagens_oppsett(tekst: str | None) -> Oppsett | None:
     return Oppsett(fylte) if fylte else None
 
 
-_MIN_LISTE = re.compile(r"I Min liste skilte (.+) seg ut\.")
+# Story 8.53 (gruppens svar 20.12 kl. 21:23): setningen først og lista etter
+# kolon, som dagsgrunnlag.min_liste_linje skriver den. Var «I Min liste skilte
+# (.+) seg ut\.».
+_MIN_LISTE = re.compile(rf"({re.escape(MIN_LISTE_EN)}|{re.escape(MIN_LISTE_FLERE)}) (.+)\.")
 
 
 def min_liste_oppsett(linje: str | None) -> Linje | None:
     """Linja appen skriver om Min liste, med samme liste og merker (AK35).
     None for «Ingen av aksjene i Min liste skilte seg ut.» og en linje uten
-    lista, som da står som før."""
+    lista, som da står som før. Story 8.53: ingen tekst etter siste navn."""
     if not linje or not (treff := _MIN_LISTE.fullmatch(linje)):
         return None
     # Gjennomgangen av 8.38 (ECH6): bare «og 1 annen» til slutt, ikke «annen»
     # inne i et navn.
-    lest = les_aksjene(re.sub(r" og 1 annen$", " og 1 andre", treff[1]))
+    lest = les_aksjene(re.sub(r" og 1 annen$", " og 1 andre", treff[2]))
     if lest is None:
         return None
     aksjer, antall = lest
-    return Linje(tekst="I Min liste skilte", aksjer=aksjer, andre=andre(antall) if antall else "", slutt=" seg ut.")
+    return Linje(tekst=treff[1], aksjer=aksjer, andre=andre(antall) if antall else "", slutt="")
 
 
 # --- Teksten om aksjen («Signalet forklart») ----------------------------------
