@@ -341,22 +341,25 @@ def _aksje(t, symbol, navn, sektor, inn=None, ut=None):
 class TestNavnet:
     def test_maalt_aksje_som_appen_har_fulgt(self, tmp_path):
         """AK6: ville feilet på main, der navnet kom fra børslista («Var
-        Energi»), ikke fra appen («Vår Energi»)."""
+        Energi»), ikke fra appen («Vår Energi»).
+
+        VARX, fordi VAR står i aksje fra 0003_aksje.sql, og en aksje settes
+        ikke inn på nytt (utløseren aksje_erstattes_ikke_insert)."""
         base = tmp_path / "ose.db"
-        med_boersen(base, [("VAR", "Var Energi ASA"), ("NYA", "Ny Aksje ASA")])
+        med_boersen(base, [("VARX", "Var Energi ASA"), ("NYA", "Ny Aksje ASA")])
         t = aapne_base(base)
         try:
             with t:
-                _aksje(t, "VAR", "Vår Energi", "Energi", inn="2026-01-05", ut="2026-02-02")
+                _aksje(t, "VARX", "Vår Energi", "Energi", inn="2026-01-05", ut="2026-02-02")
         finally:
             t.close()
-        maal(base, [("VAR", 9e8), ("NYA", 8e8)])
+        maal(base, [("VARX", 9e8), ("NYA", 8e8)])
         t = aapne_base(base)
         try:
             navnene = {s: n for s, n, _, _ in ferdige_lister._radene(t)}
         finally:
             t.close()
-        assert navnene["VAR"] == "Vår Energi"
+        assert navnene["VARX"] == "Vår Energi"
         assert navnene["NYA"] == "Ny Aksje"
 
     def test_aksje_i_lista(self, tmp_path):
