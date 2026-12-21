@@ -1,0 +1,108 @@
+---
+title: 'Story 8.54: Små rettinger fra issues.md etter 4.4'
+type: 'feature'
+created: '2026-12-21'
+updated: '2026-12-21T15:13'
+status: 'in-progress'
+---
+
+# Story 8.54: Små rettinger fra issues.md etter 4.4
+
+Gruppens svar 20.12 kl. 21:26 (punktene) og kl. 21:57 (svarene). Utkastet lå i
+scratchpad til 8.53 var flettet (#255), og bygges etter instruksjonen 21.12 kl. 10:25
+(«#255 er flettet, start de små rettingene»), i en egen worktree fra main (`bad11e9d`) og
+med egen PR. Ikke flett.
+
+Nummeret 8.54 er valgt i økta som det neste ledige i epic 8, fordi d, e, g og h er
+rettinger på sidene. Gruppen har ikke gitt et nummer og kan endre det.
+
+Slått opp i koden på `bad11e9d`, bare med lesing.
+
+## Det som bygges
+
+**a) De 8 lave funnene fra gjennomgangen av 4.4** (tabellen nederst i spec-en for 4.4), som
+foreslått:
+- BL2: kommentarene i `ki_dagen.py` uten æ, ø og å, som fila ellers (to steder med «prøve»).
+- BL3: testen `test_uten_noen_merkelapp_ingen_kolonregel` for dagen får et navn som sier hva
+  den tester, og sjekker at ingen ferdig setning står i reglene uten feltene.
+- ECH1: ingen kode. Formen for navnene ble ikke kopiert inn i teksten i prøve 3. Står her
+  som observasjon.
+- ECH2: `reglene()` tar ut linjene før setningene settes inn, så et bransjenavn med en
+  feltstreng ikke kan ta ut sin egen setning.
+- TH1: egenskapstesten for dagen sjekker at ingen `{…}` og ingen tom linje i lista over
+  formene står igjen i reglene.
+- TH2: en test sier at `RESERVE_I_HJELPEN` ikke står i demoen.
+- TH3: en test binder sitatet i `docs/hjelp.md` til `RESERVE_I_HJELPEN`.
+- TH4: testen sjekker «Setningene uten ‹ › er ferdige», ikke bare «ordrett».
+- Endringene i `ki_dagen.py` endrer avtrykket av fila (`test_ki_oppsettet_8_38.py`), men
+  ikke prompten, så versjonen står (dag-5). En test sier at prompten er den samme som på
+  `bad11e9d` for de samme grunnlagene.
+
+**b) Dagteksten deles ikke i bolker** (valg 1):
+- Delingen i `ki_oppsett.py` (`_BRANSJENAVN` og formene med bransjen) godtar bransjenavnet
+  med stor forbokstav, og viser det med liten, som kontrollen og reserveteksten skriver det.
+- `kontroller_dagen` stopper «0 ‹retning›» (positiv, negativ, blandet), med en egen grunn.
+  Reglene sier alt at bare retninger med minst én aksje tas med, og reserveteksten tar dem
+  aldri med.
+- Kontrollen blir strammere, ikke løsere. Prompten er den samme, så versjonen står.
+- Valg 2 (kontrollen godtar bare det delingen kan lese) er ført i issues.md som videre
+  arbeid.
+
+**d) Dagen ved endringen:** når raden har en eldre dag enn tabellen, står dagen i parentes
+etter endringen i tabellen, for eksempel «(tor 17.12)». «siste kurs …» under navnet står som
+før. Kort ukedag med tre bokstaver (man, tir, ons, tor, fre, lør, søn) og datoen som dd.mm,
+fra én funksjon i `tallformat.py` med tester (regel 21). Gjelder både demoen og den ekte
+versjonen, på de samme radene som «siste kurs …» (`egne_dager`), og ikke når en dag er valgt
+med «Velg dag». Lagt til i økta: heller ikke når oversikten viser en periode, fordi
+endringen da gjelder perioden. I Min liste med «Sammenlign med» er øverste linje siste
+børsdag, så dagen står der.
+
+**e) Banneret i helgene:** «… venter på hentingen etter kl. 22» (`index.html`) bruker
+`oensket_hentes()` (`app.py`), som Min liste, aksjesiden og «Følg en aksje»: «mandag etter
+kl. 22» en lørdag, «i morgen etter kl. 22» en søndag, «i kveld etter kl. 22» en børsdag.
+Demoen har «i kveld etter kl. 22» fast, som de andre stedene.
+
+**f) Setningen om siste måned:** egen bolk med overskriften «Den siste måneden» etter
+«De siste 20 børsdagene» i «Signalet forklart» (`ki_oppsett.aksjens_oppsett`).
+`docs/hjelp.md` og FR-607 i `prd.md` (med en linje i `prd-endringslogg.md`) nevner bolken.
+Rettet i økta: utkastet sa «ordlista»; ordlista lister ikke bolkene, men hjelpen og PRD-en
+gjør det.
+
+**g) Navnet i «Er du sikker?»:** appens navn (`aksje.navn`) først, så navnet fra
+børslista, gjennom `visningsnavn`, i `ferdige_lister._radene` og `_aksjene_i_lista`.
+Retter også kortene for de ferdige listene.
+
+**h) «Er du sikker?»:** én liste, regnet i `ferdig_liste_side`, med én linje per aksje:
+«blir stående», «kommer inn» eller «fjernes». Rekkefølgen er lista etter byttet (som
+«Lista etter neste henting» i dag), og så de som fjernes, i rekkefølgen de har i lista di
+nå. Innledningen sier antallene, «N kommer inn, M fjernes og K blir stående.», og merket
+for notatkort står på samme linje som aksjen.
+
+## Det som ikke bygges nå
+
+**c) Formene med ‹ › for hovedindeksen og bedre_enn_indeksen:** ikke nå. Står i
+issues.md: tas senere sammen med låsingen av Gemma og Ollama, med egen prøve (dag-6).
+
+## Akseptkriteriene
+
+- AK1: a) som over, og prompten for dagen er den samme som på `bad11e9d` (dag-5).
+- AK2: en dagtekst med «I Energi steg …» deles i bolker, med «energi»; en tekst med
+  «0 negativ» stoppes av kontrollen med en egen grunn.
+- AK3: en rad med eldre dag har «(tor 17.12)» etter endringen; en rad med tabellens dag har
+  det ikke; «siste kurs …» står som før; ikke med «Velg dag» eller en periode.
+- AK4: banneret sier dagen på lørdag, søndag og børsdag.
+- AK5: «Den siste måneden» er en egen bolk.
+- AK6: «Er du sikker?» viser appens navn, også i lista etter byttet.
+- AK7: én liste med «blir stående», «kommer inn» og «fjernes», de som fjernes til slutt,
+  og antallene i innledningen.
+- AK8: hjelpen, README og avtrykkene bak bildene stemmer, uten nye bilder; bildene føres i
+  issues.md til neste bilderunde.
+
+## Testene (først, de skal feile på main)
+
+`tests/test_smaa_rettinger_8_54.py`, én test per punkt over, med grunnlag og baser laget i
+testen, ingen nettkall. Testene for a ligger der testene for 4.4 står.
+
+## Gjennomgangen
+
+Fire roller, én agent som bare leser, og funn etter regel 25.
