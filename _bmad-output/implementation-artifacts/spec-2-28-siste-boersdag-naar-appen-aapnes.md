@@ -2,7 +2,7 @@
 title: 'Story 2.28: Siste børsdag når appen åpnes'
 type: 'feature'
 created: '2026-12-19'
-updated: '2026-12-21T22:01'
+updated: '2026-12-21T22:05'
 status: 'ready-for-dev'
 route: 'dispatch'
 baseline_commit: '46b65544'
@@ -406,6 +406,25 @@ Lest inn 21.12 kl. 22:01 på grenen `story-2-28-siste-boersdag` i worktreen
    - **AK14 (svaret kl. 18:06, punkt 3):** banneret og statusene sier når et ønske
      faktisk tas med. Etter kveldens siste kjøring sier de ikke «i kveld», men den
      neste kjøringen som tar ønsker (nattkjøringen eller neste børsdag).
+   - *Gruppens svar 21.12 kl. 22:03 og 22:10:* appen kan ikke vite om nattkjøringen er
+     installert eller om PC-en står på, så teksten nevner den aldri. Et ønske tas bare
+     med når hentingen henter selve dagen, en børsdag etter kl. 22 (`dag == dato`,
+     `src/fetch_prices.py` 2014). En henting om morgenen eller natta tar det ikke med
+     (svar 2a). Regelen: på en børsdag fra kl. 23:45, kveldsjobbens siste kjøring
+     (`start/legg-inn-kveldshentingen.ps1` 7–9), og til midnatt regnes neste børsdag.
+     Ordlyden er den samme som i dag (`_dagen_som_tekst`):
+
+     | Når | I dag | Med AK14 |
+     |---|---|---|
+     | Børsdag før kl. 23:45 | «i kveld etter kl. 22» | «i kveld etter kl. 22» (uendret) |
+     | Mandag–torsdag kl. 23:45–23:59 | «i kveld etter kl. 22» | «i morgen etter kl. 22» |
+     | Fredag kl. 23:45–23:59 | «i kveld etter kl. 22» | «mandag etter kl. 22» |
+     | Ons 23.12 kl. 23:45–23:59 | «i kveld etter kl. 22» | «mandag 28.12 etter kl. 22» |
+     | Lørdag, søndag og helligdager | neste børsdag | uendret |
+
+     Kl. 23:45 blir en konstant i `src/boersdag.py`, med en test som sjekker at den er
+     den siste tiden i `start/legg-inn-kveldshentingen.ps1`. Svaret 23.11 kl. 22:25
+     («i kveld» til midnatt) gjelder da til kl. 23:45. AK14 bygges i del 2.
 4. **Status ready-for-dev.** Bygges med testene først, gjennomgang med fire roller, PR og
    CI. Funn på middels og høyt venter på gruppen (regel 25). Ikke flett.
 
@@ -416,6 +435,18 @@ Fra svaret kl. 21:52:
 - Nattkjøringen legges inn i `start/legg-inn-kveldshentingen.ps1`, men installeres ikke.
   Det er et eget steg som gruppen gjør etter prøven.
 - Føringen av de ferdige storyene venter til PR-en for 2.28 er flettet.
+
+Fra svaret kl. 22:07: 2.28 kommer i **tre PR-er**, i rekkefølge, hver fra main etter at
+den forrige er flettet:
+- **del 1, hentingen:** AK1, AK3 (ingen henting når dagen alt er hentet), AK4, AK7–AK11
+  og AK13 (samme vei som morgenen), og AD-7 i `ARCHITECTURE-SPINE.md`. Grenen
+  `story-2-28-siste-boersdag` med dagsfila og spec-en blir del 1;
+- **del 2, kallene og tekstene:** AK5, AK6, AK12 og AK14, og `docs/hjelp.md`;
+- **del 3, vinduet og nattkjøringen:** AK2, AK3 (to hentinger samtidig) og oppsettet av
+  nattkjøringen i `start/legg-inn-kveldshentingen.ps1`, som installeres av gruppen
+  etter prøven.
+
+Del 1 starter 22.12 på dagtid.
 
 ## Spørsmålene fra utkastet (besvart 20.12 kl. 21:29, svarene over)
 
