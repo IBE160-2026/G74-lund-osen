@@ -407,6 +407,8 @@ if siste:
     # Gruppens svar 21.12 kl. 18:52, 20:22 og 20:30: de godkjente tilleggene
     # telles i en linje, med hvor mange som kom etter fristen. Datoen er i norsk
     # tid og sammenlignes med >, som for taggene, saa 27.09 er innenfor.
+    # Gjennomgangen (ECH1, svaret kl. 21:30): tiden er forfattertiden (%at), ikke
+    # naar commiten kom inn, og lista har bare commits gruppen har godkjent.
     _, logg = git("log", "--format=%H %h %at %s", f"{siste}..HEAD", "--", BRIEF)
     godkjente, nye_endringer = [], []
     for l in logg.strip().splitlines():
@@ -419,12 +421,18 @@ if siste:
                       else ", alle etter fristen 27.09" if etter == len(godkjente)
                       else f", {etter} av dem etter fristen 27.09")
         print(f"  {antall} etter {siste}{om_fristen}")
-    endret = kode != 0 and (nye_endringer or not godkjente)
+    # Gjennomgangen (BL1, svaret kl. 21:30): briefen er endret paa en maate som
+    # ikke er godkjent naar diffen ikke er tom og det finnes nye endringer, eller
+    # naar git ikke ga noen commits i det hele tatt (da staar «endret», som foer).
+    endret = kode != 0 and (bool(nye_endringer) or not godkjente)
     if kode == 0:
         print(f"  briefen er uendret siden {siste} ({funnet[siste][0]})")
     elif endret:
         endr = "\n".join(med_norsk_tid(l) for l in nye_endringer)
         print(f"  MERK: briefen er endret etter {siste}: {endr or 'endret'}")
+    # Gjennomgangen (AK1, svaret kl. 21:30): en endring som ikke er godkjent, gir
+    # MERK om fristen uansett datoen paa commiten. Regelen om 27.09 og > gjelder
+    # bare tellelinja for de godkjente.
     if IDAG > BRIEF_FRIST and (endret or any(funnet[n][1][:10] > BRIEF_FRIST.isoformat() for n in nye)):
         print("  MERK: endring etter innleveringsfristen 27.09")
 igjen = (BRIEF_FRIST - IDAG).days

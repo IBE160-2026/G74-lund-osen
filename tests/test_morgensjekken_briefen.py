@@ -15,7 +15,9 @@ import os
 import re
 import subprocess
 import sys
+from datetime import datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 import pytest
 
@@ -28,9 +30,12 @@ TAGGEN = "arbeidskrav-product-brief-v9"
 TAGGEN_FOER_FRISTEN = "2026-09-20T12:00:00+00:00"
 
 
-def _repo(tmp_path: Path, taggen: str, endringene: list[str]) -> tuple[Path, list[tuple[str, str]]]:
+def _repo(
+    tmp_path: Path, taggen: str, endringene: list[str], tilbake: bool = False
+) -> tuple[Path, list[tuple[str, str]]]:
     """Briefen, taggen v9 med tiden taggen, og én commit i briefen for hver tid i
-    endringene. Gir mappa og (fullt hash, kort hash) for hver endring."""
+    endringene. Med tilbake setter den siste commiten briefen tilbake slik den
+    var ved taggen. Gir mappa og (fullt hash, kort hash) for hver endring."""
     rot = tmp_path / "repo"
     (rot / BRIEF).parent.mkdir(parents=True)
     tom = tmp_path / "gitconfig"
@@ -58,7 +63,8 @@ def _repo(tmp_path: Path, taggen: str, endringene: list[str]) -> tuple[Path, lis
     git("tag", "-a", TAGGEN, "-m", "v9", dato=taggen)
     hashene = []
     for nr, dato in enumerate(endringene, 1):
-        (rot / BRIEF).write_text(f"versjon 9, tillegg {nr}\n", encoding="utf-8")
+        tekst = "versjon 9\n" if tilbake and nr == len(endringene) else f"versjon 9, tillegg {nr}\n"
+        (rot / BRIEF).write_text(tekst, encoding="utf-8")
         git("commit", "-q", "-am", f"Tillegg {nr}", dato=dato)
         hashene.append((git("log", "-1", "--format=%H"), git("log", "-1", "--format=%h")))
     return rot, hashene
@@ -107,6 +113,9 @@ class TestTellelinja:
         assert "  MERK: endring etter innleveringsfristen 27.09" in linjer, linjer
 
     def test_fem_godkjente_alle_etter_fristen(self, tmp_path, capsys, monkeypatch):
+        """Ville feilet hvis flertall ga entall, hvis linja sa «5 av dem» i stedet
+        for «alle» når alle kom etter fristen, eller hvis et godkjent tillegg ga
+        MERK (svaret kl. 21:35, punkt 2)."""
         rot, hashene = _repo(tmp_path, TAGGEN_FOER_FRISTEN, ETTER_FRISTEN)
         linjer = _kjoer(rot, capsys, monkeypatch, [h for h, _ in hashene])
         assert f"  5 godkjente tillegg etter {TAGGEN}, alle etter fristen 27.09" in linjer, linjer
@@ -135,10 +144,38 @@ class TestTellelinja:
         assert not [linje for linje in linjer if "MERK" in linje], linjer
 
     def test_bare_foer_fristen_gir_bare_antallet(self, tmp_path, capsys, monkeypatch):
+        """Ville feilet hvis linja nevnte fristen når ingen av tilleggene kom
+        etter den, eller hvis tilleggene ga MERK (svaret kl. 21:35, punkt 2)."""
         tider = ["2026-09-22T12:00:00+00:00", "2026-09-25T12:00:00+00:00"]
         rot, hashene = _repo(tmp_path, "2026-09-20T12:00:00+00:00", tider)
         linjer = _kjoer(rot, capsys, monkeypatch, [h for h, _ in hashene])
         assert f"  2 godkjente tillegg etter {TAGGEN}" in linjer, linjer
+        # Gjennomgangen (TH1, svaret kl. 21:30): heller ingen MERK.
+        assert not [linje for linje in linjer if "MERK" in linje], linjer
+
+    def test_en_ny_endring_foer_fristen_gir_merk_om_fristen(self, tmp_path, capsys, monkeypatch):
+        """Gjennomgangen (AK1, svaret kl. 21:30): en endring som ikke er godkjent,
+        gir MERK om fristen uansett datoen på commiten, også 25.09. Regelen om
+        27.09 gjelder bare tellelinja. Ville feilet hvis datoen til den nye
+        endringen ble sammenlignet med fristen."""
+        tider = ["2026-09-25T12:00:00+00:00", ETTER_FRISTEN[0]]
+        rot, hashene = _repo(tmp_path, TAGGEN_FOER_FRISTEN, tider)
+        (_, kort_ny), (godkjent, _) = hashene
+        linjer = _kjoer(rot, capsys, monkeypatch, [godkjent])
+        assert f"  1 godkjent tillegg etter {TAGGEN}, etter fristen 27.09" in linjer, linjer
+        assert f"  MERK: briefen er endret etter {TAGGEN}: {kort_ny} 25.09 14:00 Tillegg 1" in linjer, linjer
+        assert "  MERK: endring etter innleveringsfristen 27.09" in linjer, linjer
+
+    def test_tellelinja_staar_ogsaa_naar_briefen_er_uendret(self, tmp_path, capsys, monkeypatch):
+        """Gjennomgangen (ECH2, svaret kl. 21:30): et godkjent tillegg som er
+        tatt tilbake av en endring som ikke er godkjent, gir tellelinja og
+        «uendret», og ingen MERK, fordi briefen er som ved taggen."""
+        rot, hashene = _repo(tmp_path, TAGGEN_FOER_FRISTEN, ETTER_FRISTEN[:2], tilbake=True)
+        godkjent = hashene[0][0]
+        linjer = _kjoer(rot, capsys, monkeypatch, [godkjent])
+        assert f"  1 godkjent tillegg etter {TAGGEN}, etter fristen 27.09" in linjer, linjer
+        assert [linje for linje in linjer if linje.startswith(f"  briefen er uendret siden {TAGGEN} (")], linjer
+        assert not [linje for linje in linjer if "MERK" in linje], linjer
 
     def test_uten_godkjente_som_foer(self, tmp_path, capsys, monkeypatch):
         """En ny endring uten godkjente gir det samme som før, og ingen tellelinje."""
@@ -181,3 +218,13 @@ class TestLista:
             assert re.fullmatch(r"[0-9a-f]{40}", h), h
             # Gruppens svar kl. 20:28, punkt 1: alle måneder, ikke bare desember.
             assert re.match(r"\d\d\.\d\d: .+\((svaret|svarene|beskjeden) .+\)$", tekst), tekst
+
+    def test_datoen_er_datoen_til_commiten(self):
+        """Gjennomgangen (TH2, svaret kl. 21:30): datoen i hver linje er datoen
+        til commiten i norsk tid, regnet av forfattertiden (%at) som i del 7.
+        Ville feilet med en feil dato i en ny linje."""
+        for h, tekst in _lista().items():
+            r = subprocess.run(["git", "-C", str(ROT), "log", "-1", "--format=%at", h], capture_output=True, text=True)
+            assert r.returncode == 0, r.stderr
+            dato = datetime.fromtimestamp(int(r.stdout.strip()), ZoneInfo("Europe/Oslo")).strftime("%d.%m")
+            assert tekst.startswith(f"{dato}: "), (h, tekst, dato)
