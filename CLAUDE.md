@@ -94,8 +94,10 @@ et sitat som ikke fantes».
     `product-brief.md`, etter faglærers tilbakemelding 06.10: «Oppdater
     product brief i repoet når dere har gjort endringene»
     (`tilbakemelding-product-brief.md` 114). Versjon 8 over tillegget står
-    urørt, og ordgrensen gjelder versjon 8. Morgensjekken melder at briefen er
-    endret etter `arbeidskrav-product-brief-v8`, og det er ventet.
+    urørt, og ordgrensen gjelder versjon 8. Morgensjekken teller endringene fra
+    lista over godkjente tillegg i `.github/scripts/morgensjekk.py` i én linje,
+    og melder bare endringer etter `arbeidskrav-product-brief-v8` som ikke står
+    på lista.
 18. **Hver instruksjon lagres ordrett, også når den skrives rett inn.** Den
     lagres i `docs/ai-prompts/<ÅÅÅÅ-MM-DD>.md` før den utføres, med klokkeslett.
     Når den er utført, legges en linje under med commitene og utfallet. Linjen
