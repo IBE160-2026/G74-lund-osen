@@ -327,7 +327,11 @@ AVTRYKK = {
     # Gruppens svar 20.12 kl. 18:55 (a og c): de ferdige setningene står i
     # reglene uten merkelapp, etter prøve 2. Teksten til dag-4 står i
     # src/ki_dagen.py på dc0a1c28.
-    "dag-5": "54c169be895e4c662cc1fbfa2cd0990f1b278b7e7b4a39f2421bf301e4b7fb96",
+    # Rettet 2026-12-21 (story 8.54, ECH2 i gjennomgangen av 4.4): reglene() tar
+    # ut linjene før setningene settes inn. Koden er endret, prompten er den
+    # samme (PROMPTENE i test_smaa_rettinger_8_54.py), så versjonen står som
+    # dag-5. Var 54c169be....
+    "dag-5": "2a5b55137b154e5bf4107075c2277a4843657df75561cc667a85e0f2e697d23e",
 }
 
 

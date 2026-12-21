@@ -249,16 +249,24 @@ class TestAksjen:
 # og regnet ut på nytt. kontroller_dagen er uendret (KONTROLLER_DAGEN), og
 # merkelappene den stopper, er de samme (MERKELAPPENE i ki_dagen.py). Var
 # b133d049... og db8548fa....
+# Rettet 2026-12-21 (story 8.54, gruppens svar 20.12 kl. 21:57): ki_dagen.py er
+# endret for BL2 (kommentarene uten æ, ø og å), ECH2 (reglene() tar ut linjene
+# før setningene settes inn) og b (kontroller_dagen stopper «0 ‹retning›» med
+# en egen grunn). REGLER_DAGEN og prompten er de samme (PROMPTENE i
+# test_smaa_rettinger_8_54.py), og kontrollen er strammere, ikke løsere.
+# Var 4e31d516... og 1783b1b4....
 UENDRET = {
     "ki_prompt.py": "6db8a33cceea9d61c5e5ed1aadd4f81bf5e54465badfeb690c15428a8656e1dd",
     "ki_formene.py": "c1ada50d23c158b67ed0374855a37efe9bb09f3ae217ece1af3bc2c80e4e3a66",
     "ki_kontroll.py": "a7dab03de6d3a1db6d9ada9c78d9b507e2b698c6e6bfe0b48179ef262e6c330e",
     # Svaret på S15 (TH5, 10.12 kl. 00:05): hele fila, med formene på modulnivå,
     # BRANSJEFORMEN og setning_om_navnene, som kontrollen og prompten bruker.
-    "ki_dagen.py": "4e31d516ad63723c3e09e185662bc70f6f3a437b739b8e8c34a4a928fd86081f",
+    # Story 8.54 (BL2, ECH2 og b1, gruppens svar 20.12 kl. 21:57). Var 4e31d516….
+    "ki_dagen.py": "14146acff73885870571558f92d810b2eeaabbc434047182ae6baf302a88cb7d",
 }
 REGLER_DAGEN = "9151449cb5899ba1b90216c6f4c4935e5cdf345d6ba42bb30e22adc557e6cabc"
-KONTROLLER_DAGEN = "1783b1b41106e56a2a09f65e5f070ce8825d30b3f667585ffaa9c9714524b893"
+# Story 8.54 (b1, «0 ‹retning›» stoppes, gruppens svar 20.12 kl. 21:57). Var 1783b1b4….
+KONTROLLER_DAGEN = "70a66587844926ff1f7d45f1624ff5a03154c65ad64f89c519b50d8ebaac1c5b"
 
 
 class TestLikSomKontrollen:

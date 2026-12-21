@@ -167,7 +167,9 @@ def les_aksjene(tekst: str) -> tuple[tuple[Punkt, ...], str] | None:
 
 _UKEDAG = r"(?:mandag|tirsdag|onsdag|torsdag|fredag|lørdag|søndag)"
 _N = r"\d{1,4}"
-_BRANSJENAVN = r"[a-zæøå]+(?:[ -](?:og )?[a-zæøå]+)?"
+# Story 8.54 (b, gruppens svar 20.12 kl. 21:57): bransjen kan ha stor
+# forbokstav, som kontrollen godtar, og vises med små bokstaver (_smaa_bransjer).
+_BRANSJENAVN = r"[A-ZÆØÅa-zæøå][a-zæøå]+(?:[ -](?:og )?[a-zæøå]+)?"
 _RETNINGSLEDD = rf"{_N} (?:med )?(?:positiv|negativ|blandet)(?: retning)?"
 _DAGENS_FORMER = (
     (BOERSEN, re.compile(rf"Hovedindeksen (?:steg|falt|var uendret) {_UKEDAG}\.")),
@@ -186,10 +188,19 @@ _DAGENS_FORMER = (
         SKILTE_SEG_UT,
         re.compile(rf"Det var (?:flere enn|færre enn|like mange som) vanlig: snittet de siste 20 børsdagene er {_N}\."),
     ),
-    (BRANSJENE, re.compile(rf"I snitt (?:steg|falt) {_BRANSJENAVN} mest {re.escape(AV_BRANSJENE)}\.")),
-    (BRANSJENE, re.compile(rf"I {_BRANSJENAVN} steg {_N} av {_N} aksjer\.")),
+    (BRANSJENE, re.compile(rf"I snitt (?:steg|falt) (?P<bransje>{_BRANSJENAVN}) mest {re.escape(AV_BRANSJENE)}\.")),
+    (BRANSJENE, re.compile(rf"I (?P<bransje>{_BRANSJENAVN}) steg {_N} av {_N} aksjer\.")),
 )
 _BLANT = re.compile(r"Blant dem var (.+)\.")
+
+
+def _smaa_bransjer(treff: re.Match) -> str:
+    """Setningen med bransjen med små bokstaver, som kontrollen og
+    reserveteksten skriver den (story 8.54, b)."""
+    if "bransje" not in treff.re.groupindex:
+        return treff.group(0)
+    start, slutt = treff.span("bransje")
+    return treff.string[:start] + treff["bransje"].lower() + treff.string[slutt:]
 
 
 def dagens_oppsett(tekst: str | None) -> Oppsett | None:
@@ -210,8 +221,8 @@ def dagens_oppsett(tekst: str | None) -> Oppsett | None:
             )
             continue
         for del_, form in _DAGENS_FORMER:
-            if form.fullmatch(setning):
-                deler[del_].append(Linje(tekst=setning))
+            if treff := form.fullmatch(setning):
+                deler[del_].append(Linje(tekst=_smaa_bransjer(treff)))
                 break
         else:
             return None
