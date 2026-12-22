@@ -117,7 +117,14 @@ from ki_prompt import PROMPTVERSJON
 from ki_visning import MODELL_KLAR_FIL
 from kilogg import AKSJE, DAG, Emne, IkkeInnevaerendeBoersdag, KIRad, Reservetekst
 from kursdata import AKSJEUNIVERS, Aksje
-from lagring_sqlite import SqliteIndekslager, SqliteKILogg, SqliteKurslager, SqliteVurderingslager, aapne_base
+from lagring_sqlite import (
+    ForrigeDag,
+    SqliteIndekslager,
+    SqliteKILogg,
+    SqliteKurslager,
+    SqliteVurderingslager,
+    aapne_base,
+)
 from moenstrene import lag_moenstrene
 from vurderingsdata import Vurdering
 
@@ -467,6 +474,7 @@ def lag_ki_tekster(
     foerste_henting: bool = False,
     med_dagen: bool = False,
     merke: Path | None = None,
+    forrige_dag: ForrigeDag | None = None,
 ) -> bool:
     """KI-raden for hver aksje som har en vurdering og mangler raden.
 
@@ -480,6 +488,12 @@ def lag_ki_tekster(
     (foerste_dag i SqliteKILogg). Steget stopper hvis forrige boersdag
     regnet fra klokka ikke lenger er dato, og sier nei til tjenesten uten aa
     love en ny kjoering (gjennomgangen, BH6, ECH1).
+
+    Story 2.28 (gruppens svar 22.12 kl. 11:55, valg a): forrige_dag er bildet
+    hentingen tok i starten av kjoeringen, foer vurderingene ble skrevet, og
+    loggen godtar dagen bare naar vurdering og loggens tabell var tomme i det.
+    Uten bildet tas det naar loggen lages, og da har vurdering alt radene
+    fra samme kjoering, saa dagen avvises.
     """
 
     def skrivbar() -> date:
@@ -511,7 +525,7 @@ def lag_ki_tekster(
         return True
     try:
         vurderinger = SqliteVurderingslager(tilkobling, klokke, lista)
-        logg = SqliteKILogg(tilkobling, klokke, foerste_dag=dato if foerste_henting else None)
+        logg = SqliteKILogg(tilkobling, klokke, foerste_dag=(forrige_dag or dato) if foerste_henting else None)
         mangler: list[tuple[Aksje, Vurdering]] = []
         for aksje in lista:
             vurdering = vurderinger.les(aksje.symbol, dato)
