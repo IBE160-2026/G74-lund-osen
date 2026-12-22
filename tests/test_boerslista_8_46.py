@@ -364,9 +364,15 @@ class TestHentingen:
         bonuskvoten, også når hentingen selv brukte den."""
         from test_fetch_prices import KALL, kvote
 
+        # Rettet 2026-12-22 (story 2.28, gruppens svar 20.12 kl. 21:29 og 23:00):
+        # her hentet hentingen selv med KALL kall fra bonuskvoten. Hentingen
+        # bruker den aldri, saa den stopper med 0 kall og kode 1. Basen lages
+        # og migreres foerst, som webserveren gjoer, saa lista proeves.
+        hent.base.parent.mkdir(parents=True)
+        aapne_base(hent.base).close()
         liste = FalskListe()
-        _, kall, ut = hent(liste, les_kvote=kvote(brukt=20, bonus=463))
-        assert len(kall) == KALL
+        kode, kall, ut = hent(liste, kode=True, les_kvote=kvote(brukt=20, bonus=463))
+        assert kode == 1 and kall == [] and KALL == 16
         assert liste.kall == []
         assert _kodene(hent.base) == [] and not hent.mapper[0].exists()
         assert "bonuskvoten" in ut.split("Lista over Oslo Børs", 1)[1]
