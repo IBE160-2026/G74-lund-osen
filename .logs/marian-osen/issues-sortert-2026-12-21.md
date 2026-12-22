@@ -1,0 +1,157 @@
+# Åpne punkter i issues.md på origin/main (8c1dc159), sortert 21.12
+Antall: A=35, B=5, C=3, D=100 (sum 143)
+
+Slått opp mot `origin/main` = `8c1dc159` og `origin/spec-2-28-siste-boersdag-utkast` (`22f26522`). Basen, `data/` og `_privat/` er ikke lest.
+
+Ført inn i repoet 22.12 fra scratchpad, uendret under denne linjen, så lista ikke går tapt ved omstart. Etter sorteringen står tilfellet i linje 598 (B) i spec-en for 2.28 som AK14 (`12c14ccd` og `6cd5774d`). Avkryssingen i `issues.md` gjøres i føringen etter 2.28.
+
+## A) Løst
+- linje 227, dato 2026-11-11: funnene fra brukertesten 10.11 og kravet om under 5 minutter — løst i af3f30a7: SM-1 er nådd 13.12 i brukertest 3 (endringsloggen for PRD-en, «Status 2026-12-14»), og storyene «Tas i» var alt flettet (9.13-sjekken)
+- linje 334, dato 2026-11-16: «Status 14.11.2026» i vurderingsmatrisen er talt for tidlig — løst i af3f30a7: `docs/vurderingsmatrise.md` har nå «## Status 14.12.2026» øverst
+- linje 336, dato 2026-11-16: spørsmål 10 i 9.14, meldingene fra før 2.17 (D1–D4) — løst i PR #162 (9fea9fc8): 9.15 er flettet 17.11, spec-en er done
+- linje 340, dato 2026-11-16: spørsmål 11 i 9.14, kode og filer som ikke brukes — løst i PR #162 (9fea9fc8): flettet; BH1 (ikonfilene) er besvart 16.11 kl. 18:51 «La dem stå» i spec-9-15
+- linje 357, dato 2026-11-17: brukertest 2, oppgave G, ekstraspørsmålet i B og HE1 — løst i 930b1fad: feltene for SM-11, oppgave G og HE1 er fylt ut i `docs/brukertest.md`
+- linje 413, dato 2026-11-24: ekte versjon startes på nytt før brukertest 2 — løst i 5a033503: dagsfila 05.12 fører at den ekte versjonen ble startet med `waitress-serve` før testen
+- linje 426, dato 2026-11-25: les KI-teksten for aksjen i oppgave B før brukertest 2 — løst i b62d7366: sjekken 05.12 kl. 10:47 leste tekstene, ingen råd og ingen tall utenfor grunnlaget
+- linje 428, dato 2026-11-25: G7, kan lista over Oslo Børs ligge i repoet — løst på en annen måte i PR #223 (e051fc10): 8.46 henter lista når den mangler og legger den under `data/db/` (usikker: selve spørsmålet om vilkårene er aldri besvart)
+- linje 448, dato 2026-12-01: ekte versjon startes på nytt før brukertest 2 (10.16 m.fl.) — løst i 5a033503: omstarten 05.12 er ført i dagsfila
+- linje 453, dato 2026-12-01: kveldsjobben og ny kopi av basen før brukertest 2 — løst i b62d7366 og 5a033503: kopien `ose-2026-12-05.db` finnes, kveldsjobben 04.12 endte med 0 (01.–02.12 er ikke nevnt for seg)
+- linje 455, dato 2026-12-01: klokkeslettet for innleveringen 15.12 er ikke bekreftet — løst i 18e9a7f2: faglærers beskjed 09.12 i `docs/innlevering.md` sier at taggen lages av faglærer og at gruppen ikke trenger gjøre noe (usikker: klokkeslett oppgis ikke)
+- linje 456, dato 2026-12-01: hvor refleksjonsrapporten leveres — løst i 18e9a7f2: `docs/innlevering.md` sier .md på WISEflow 15.12
+- linje 462, dato 2026-12-04: sjekken før brukertest 2 limes inn på nytt 05.12 — løst i b62d7366: sjekken kl. 10:46 er ført med Utført-linje
+- linje 465, dato 2026-12-04: installasjon.md sier at tabellen står «øverst i README-en» — løst i bcc2f20f: setningen er tatt ut av `docs/installasjon.md`
+- linje 470, dato 2026-12-04: README-runden flettes etter brukertest 2 — løst i e901ee89 (PR #193): 9.32 flettet 05.12, done i sprintstatusen
+- linje 471, dato 2026-12-04: ekte versjon startes på nytt 05.12 etter kopien — løst i 5a033503: kopien og omstarten ført i dagsfila 05.12
+- linje 482, dato 2026-12-06: «N av 18» når aksjer skal fjernes — løst i bdb68971 (8.34): `_egne.html` viser «N nå, M etter neste henting»
+- linje 485, dato 2026-12-06: les basen etter kveldsjobben 07.12 for bransjene — løst i 49d6abb5: Utført-linja 07.12 kl. 22:17, de tre har riktig bransje og ingen avvik
+- linje 490, dato 2026-12-06: omvisningen tegnet om, eksempelet i steg 2 venter på bygging — løst i 382d8b30 og 737d151f (8.37c): steg 13–14 bygger på eksempelet fra steg 2
+- linje 494, dato 2026-12-07: lese kveldsloggene for lørdagsmålingen 12.–13.12 — løst i 84a9b761: kveldsjobben 12.12 er lest i dagsfila 13.12; 13.12 står i dagsfila 14.12
+- linje 498, dato 2026-12-07: egen story om børsometeret, overskrift av faste setninger — løst i 12030488 (PR #214, 8.39): spec-8-39 har overskriften og linja fra samme funksjon som oversikten
+- linje 504, dato 2026-12-07: 8.35, 8.38, kursgrafen og børsometeret i køen — løst: 8.35 i 570bfe7a, 8.38 i #208–#212, 8.39 (med 8.40) i 12030488, alle done
+- linje 505, dato 2026-12-07: 8.37b med migreringen 0017, kopi og omstart — løst i 38c69e69 (PR #203): flettet 08.12, basen migrert ved omstarten 09.12 (sprintstatusen)
+- linje 508, dato 2026-12-07: «Slett» og «Legg til» lander ved notatkortet — løst i 38c69e69: kommentaren i `src/app.py` og testen i `tests/test_notatkortet_8_37b.py`
+- linje 512, dato 2026-12-08: README-prøven 07.12, tre rettinger og ny prøve 14.12 — løst i 06d191a4 (PR #207, 9.34): SM-9 ført i endringsloggen, prøvene 13.12 og 14.12 står i `docs/brukertest.md`
+- linje 521, dato 2026-12-08: 8.38 tar S1 og S2 fra 8.41 — løst i #208–#212: sprintstatusen sier at 8.38 tok S1 og S2 fra 8.41, done
+- linje 522, dato 2026-12-08: rekkefølgen etter 8.37c, alt før 15.12 — løst: 8.38 (#208–#212), 9.34 (06d191a4), 8.39 med 8.40 (12030488) og 8.42 med U144 og ordlista (73181944) er done
+- linje 525, dato 2026-12-09: gruppen tar tiden i demoen (SM-1), så 8.38 — løst: 8.38, 9.34, 8.39 og 8.42 er flettet; SM-1 ble målt i brukertest 3 (af3f30a7), ikke i gruppens egen måling (usikker på den delen)
+- linje 526, dato 2026-12-09: 8.38 tar funnene 09.12 kl. 19:32 og 19:34 — løst i #208–#212: sprintstatusen viser at 8.38 bygger på svarene 09.12 kl. 19:32, 19:34 og 19:40
+- linje 529, dato 2026-12-11: 8.42, gjennomgangen med fire roller er ikke kjørt — løst i 73181944 (PR #215): gjennomgangen 11.12 er tatt og T1–T5 rettet før flettingen
+- linje 532, dato 2026-12-12: sjekklistene for README-prøven og brukertest 3 — løst i cbebc86e: arket for brukertest 3 følger kriteriet ordrett, med «uoppfordret»; testene er tatt 13.–14.12
+- linje 533, dato 2026-12-12: briefen, tillegget og unntaket i regel 17 — løst i ed6a7e42 (PR #219): «Tillegg 13.12» og Lagt til-linja i regel 17
+- linje 557, dato 2026-12-18: KI-teksten bøyer «gang» feil — løst i PR #252 (515c0be4): 4.4 er flettet 20.12; punktet skulle lukkes ved flettingen
+- linje 560, dato 2026-12-18: dagteksten sammenligner med et snitt som ikke finnes — løst i PR #252 (515c0be4): 4.4 er flettet; punktet skulle lukkes ved flettingen
+- linje 585, dato 2026-12-20: dagteksten vises som én tekst (bransjenavnet med stor forbokstav) — løst i PR #256 (8c1dc159): spec-8-54 sier at delingen godtar stor forbokstav og at kontrollen stopper «0 ‹retning›»
+
+## B) Løses i 2.28
+- linje 548, dato 2026-12-15: kurser om morgenen uten kveldshenting — del 1 og 4 i spec-en (forrige børsdag hentes når appen åpnes, AK1, AK11) og nattkjøringen kl. 02:15 (AK13)
+- linje 553, dato 2026-12-16: statusen om henting i kveld, men appen henter bare ved start — del 2 (vinduet henter over kl. 22, AK2) og del 7 (ærlig statustekst, AK6)
+- linje 555, dato 2026-12-17: appen henter ikke når den står åpen over kl. 22 — del 2 og AK2; storyen viser selv til punktet fra 17.12 kl. 21:28
+- linje 573, dato 2026-12-19: vis kallene som er igjen — del 6 og AK5 (svar 3c); punktet sier selv «utkastet til 2.28, del 6»
+- linje 598, dato 2026-12-21: banneret sier «i kveld» også etter siste henting — punktet sier «rettes i 2.28». Spec-en (`22f26522`) har ikke tilfellet ennå, så det må føres inn før byggingen
+
+## C) Føringen
+- linje 330, dato 2026-11-16: `spec-8-1-brukertesten.md` står `ready-for-dev`, mens 8-1 er done — sett status done i spec-8-1, og rett kvalitetssikringen; brukertest 2 er ført (930b1fad), og det var vilkåret
+- linje 454, dato 2026-12-01: radene for 10.16 i kvalitetssikring.md teller funnene bak spørsmål 9–11 som utsatt — radene står fortsatt som «utsatt» (`docs/kvalitetssikring.md`, radene for 10.16); rett tellingen etter svaret om at de står
+- linje 540, dato 2026-12-15: 8.49, spec-en står in-progress — `spec-8-49-ki-grunnen-og-bunnlinja.md` er fortsatt `in-progress`. Kvalitetssikringen har linja om at tallene ikke føres, etter gruppens svar 15.12 kl. 00:46. Sett spec-en til done
+
+## D) Står åpent
+- linje 14, dato 2026-10-28: 2.3d, lave funn under «Åpent» — lave, står etter 9.13-sjekken
+- linje 18, dato 2026-10-26: 3.5f BH15, prøven av hovedveien (D1) — rad D1 i Prøve 1 i `docs/kvalitetssikring.md` er fortsatt tom
+- linje 20, dato 2026-10-26: 3.5f BH8, hjelpen når installasjonen av uv feiler — `docs/hjelp.md` svarer bare når uv ikke finnes etter installasjonen, ikke når den feiler (usikker)
+- linje 22, dato 2026-10-26: 3.5f ECH2, vinduet lukkes inne i ZIP-fila — ikke funnet prøvd i README-prøvene
+- linje 24, dato 2026-10-26: 3.5e BH3, henting mens den andre ekte versjonen kjører — lav, ikke prøvd
+- linje 26, dato 2026-10-26: 3.5e BH8, to vinduer startet nesten samtidig — lav, ingen lås
+- linje 28, dato 2026-10-26: 8.6b BH5, høyden på den smale flaten — lav, ikke målt
+- linje 30, dato 2026-10-26: 8.6b ECH5, sprik mellom kursene og kalenderen — lav, står
+- linje 57, dato 2026-10-30: timeout i porttestene i CI på Windows — ikke slått opp igjen
+- linje 65, dato 2026-11-02: jobbens start og stopp av Docker Desktop ikke prøvd — drift, ikke prøvd
+- linje 69, dato 2026-11-03: tre aksjer har færre handelsdager i vinduet (§53) — grunnen er ikke slått opp
+- linje 71, dato 2026-11-03: samlet § i malinger.md for radene i omsetning — §58 i `malinger.md` handler om KI-tekstene, så ukemålingene er ikke ført
+- linje 76, dato 2026-11-03: brukslogga, én linje per bruksdag — løpende føring
+- linje 99, dato 2026-11-04: periodevalget er ikke målt ved stor zoom og 320 px — lav, ikke målt
+- linje 115, dato 2026-11-05: funnet fra loggdelen av 10.4 til refleksjonsrapporten — usikker: rapporten ble levert på WISEflow og ligger ikke i repoet
+- linje 120, dato 2026-11-05: stilen for nivå 4 i tre klasser brukes ikke — lav
+- linje 122, dato 2026-11-05: avtrykket for bildene av oversikten mangler `app.py` — `MALENE_BAK_BILDET` i `tests/test_docker.py` har fortsatt ikke `src/app.py`
+- linje 158, dato 2026-11-07: tellingen for 10.4 etter fem kvelder med versjon 5 — `spec-10-4-loggdelen.md` har ingen ny del
+- linje 208, dato 2026-11-10: ECH14, teksten om forrige børsdag lages neste kveld — lav, ikke bygget; 2.28 dekker en manglende børsdag, ikke en manglende dagtekst
+- linje 216, dato 2026-11-10: vakten for dokumenttestene hopper over seg selv lokalt — ikke rettet
+- linje 220, dato 2026-11-10: 8.21, lave funn (BH6, ECH4, ECH6) — lave
+- linje 222, dato 2026-11-10: 8.21, lave funn (ECH3–ECH6) — lave
+- linje 229, dato 2026-11-11: 8.24, lave funn (ECH2, ECH6, VG6, BH10) — lave
+- linje 248, dato 2026-11-11: «følg nøye med» slipper gjennom kontrollen — lav
+- linje 252, dato 2026-11-11: én ukjent error i `--dokumentene` — ikke sett igjen, testen er ukjent
+- linje 254, dato 2026-11-11: 8.23, VG3 og VG4 — lave
+- linje 256, dato 2026-11-11: 8.25, lave funn fra «Følg en aksje» — lave
+- linje 261, dato 2026-11-11: 10.10, lave funn om «dem» og anførselstegn — lave
+- linje 270, dato 2026-11-12: tabellen i «Følg en aksje» kuttet ved 390 px — usikker: ikke slått opp om senere storyer (8.43, 8.46) rettet det
+- linje 285, dato 2026-11-12: kommandoene uten Docker på en PC uten Ollama — ikke funnet i README-prøvene
+- linje 289, dato 2026-11-13: ECH6, om modellen bommer oftere med «mest av bransjene» — drift, ikke målt
+- linje 297, dato 2026-11-13: en ukjent test i del 1 av `--dokumentene` feilet én gang — ikke sett igjen
+- linje 306, dato 2026-11-14: ECH5, linja om neste henting — lav, godtatt i triagen
+- linje 318, dato 2026-11-14: skriptet for bildene klikker med click() — ingen oppfølging
+- linje 320, dato 2026-11-14: README-prøven på en ren maskin — 3.4 står i review; gruppen sa 15.12 at prøven 14.12 ikke telte som ren maskin
+- linje 322, dato 2026-11-14: det som gjenstår fra 8.2 — godtatt som stående
+- linje 324, dato 2026-11-14: 10.4 er done i sprintstatusen, in-progress i spesifikasjonen — usikker: brukertest 2 er ført, men gruppens svar 05.12 kl. 15:14 sier at oppgave B ikke teller for 10.4, så 10.4 står åpen. Gruppen må avgjøre før føringen
+- linje 326, dato 2026-11-14: ingen test av lenkene i vurderingsmatrisen og bevisene i issues.md — lav
+- linje 374, dato 2026-11-18: refleksjonsloggen 16.11, «Det vi lærte» med egne ord — usikker: gruppens eget arbeid, ikke mulig å slå opp i repoet
+- linje 376, dato 2026-11-18: refleksjonsloggen 17.11, egne ord i refleksjonsrapporten — usikker: rapporten ligger ikke i repoet
+- linje 389, dato 2026-11-20: refleksjonsloggen 18.–20.11, egne ord — usikker: som over
+- linje 421, dato 2026-11-24: 2.21, spørsmål 1 og 2 (lave) — forslaget var å la dem stå
+- linje 422, dato 2026-11-24: 2.22, spørsmål 1 og 2 (lave) — utsatt til etter brukertest 2, ikke tatt
+- linje 425, dato 2026-11-24: refleksjonsloggen 21.–24.11, gruppens felt — usikker: gruppens eget arbeid
+- linje 440, dato 2026-11-30: 2.23 og 2.25, lave spørsmål — forslaget var å la dem stå
+- linje 444, dato 2026-12-01: 2.24, spørsmål 4 (hovedindeksen) — står åpent i spec-2-24
+- linje 445, dato 2026-12-01: 10.13 ECH1, aksje ut og inn igjen — står til periodene får egen tabell
+- linje 446, dato 2026-12-01: 10.17 og 10.18 i backlog — fortsatt backlog i sprintstatusen
+- linje 450, dato 2026-12-01: promptversjon 7 er ikke prøvd med skytjenestene — ikke prøvd
+- linje 451, dato 2026-12-01: 10.16, lave funn til neste promptversjon — lave
+- linje 452, dato 2026-12-01: 10.19 i backlog — fortsatt backlog
+- linje 461, dato 2026-12-04: bilder av designtavla — ingen slike bilder er lagt inn etter 04.12
+- linje 464, dato 2026-12-04: bildene i `docs/skjermene/` etter 8.32 — ingen endring i mappa etter 04.12
+- linje 466, dato 2026-12-04: 8.32 AK5, terskelen og rammen kan sprike — lav
+- linje 467, dato 2026-12-04: 8.32 R-2, testen for unntaket — lav
+- linje 468, dato 2026-12-04: 8.32 R-3, unødvendig `noqa: E731` — står fortsatt i `tests/test_halvfet_og_strek_8_32.py` linje 211
+- linje 469, dato 2026-12-04: to demobilder ulike byte for byte — lav, ikke byttet
+- linje 475, dato 2026-12-05: gruppen velger blant U133–U151 — usikker: «Tas i» står fortsatt «Gruppen velger før 14.12» ved flere funn i `docs/ux-logg.md`, og fristen er passert
+- linje 477, dato 2026-12-05: etter brukertest 2: 10.4, SM-1 og README — SM-1 (af3f30a7) og README-linja er ført, men 10.4 står åpen (som linje 324)
+- linje 479, dato 2026-12-06: rekkefølgen: aksjene som venter, «Angre alle», små tekster — 8.34, 8.36 og 8.38 er done, men «Angre alle» finnes ikke i `src/`
+- linje 480, dato 2026-12-06: 8.33, spørsmål 4 og 5 — ikke besvart; spec-8-33 sier «står som i forslaget til gruppen sier noe annet»
+- linje 487, dato 2026-12-06: 2.27, GT-1, GT-2 og GT-5 — lave spørsmål
+- linje 497, dato 2026-12-07: 2.20, L8 — ryddes etter innleveringen
+- linje 500, dato 2026-12-07: bildene i `docs/appen/` tas helt til slutt — usikker: bilderunden 14.12 tok bildene av den ekte versjonen (817f5eb5), men linje 596 og 600 viser at demobilder fortsatt er gamle
+- linje 501, dato 2026-12-07: 8.34, «samme mengde» med «Vis dagen» — venter på gruppen
+- linje 502, dato 2026-12-07: 8.34, setningen for en aksje som følges på nytt — gruppen kan gi en annen
+- linje 503, dato 2026-12-07: 8.34, GT7 og GT6 — begge står «Åpent» i tabellen i spec-8-34, og GT6 har ingen egen story
+- linje 511, dato 2026-12-07: U154, kortere setninger om de siste 20 — står i `docs/ux-logg.md`
+- linje 514, dato 2026-12-08: docker-jobben sender `curl` rett inn i `grep -q` — står fortsatt i `.github/workflows/tester.yml` (demosteget)
+- linje 518, dato 2026-12-08: etter omstarten 09.12: notatkortene og kveldsloggen — usikker: fant ingen føring i dagsfilene 09.–11.12
+- linje 519, dato 2026-12-08: lav, kvitteringen ved dobbel «Lagre og følg med» — lav
+- linje 527, dato 2026-12-09: worktreene for 8.37c og 8.41 kan ryddes — begge finnes fortsatt (`git worktree list`)
+- linje 528, dato 2026-12-09: dobbeltklikket stopper i hovedmappa fordi den er en klon — vernet virker som tenkt; ingen endring
+- linje 530, dato 2026-12-11: 8.42, spørsmål 36 og 37 — ingen svar i spec-8-42; lave og står som bygget
+- linje 534, dato 2026-12-12: bildene i én runde etter 8.44 — usikker: bilderunden 14.12 er gjort (817f5eb5), men 8.44 er ikke flettet, og om alle demobildene ble tatt, er ikke funnet
+- linje 535, dato 2026-12-12: «Median» i tre dokumenter (T5 i 8.42) — usikker: ordet står fortsatt i alle tre, og hva T5 ba om, er ikke slått opp
+- linje 536, dato 2026-12-13: 8.44 flettes — PR #218 er åpen, 8-44 står i backlog
+- linje 537, dato 2026-12-13: to setninger i hjelp.md fra AK17 og AK18 — hører til 8.44, som ikke er flettet
+- linje 541, dato 2026-12-15: 8.45, stjernetesten må bli stabil — PR #234 er åpen, 8-45 i backlog
+- linje 542, dato 2026-12-15: U177, KI-teksten om dagen vises igjen etter #229 — usikker: U177 står «Ingen endring», og ingen føring viser at teksten er sett igjen
+- linje 543, dato 2026-12-15: installasjon.md sier ikke at «Følg en aksje» gir opptil 18 — «Følg en aksje» nevnes ikke i `docs/installasjon.md`
+- linje 544, dato 2026-12-15: KI-tekst for dager fylt inn i ettertid — videre arbeid. 2.28 gir KI-tekst bare for forrige børsdag, og dager fra ettertid er fortsatt uten (del 3)
+- linje 546, dato 2026-12-15: måneden under 380 px i dag for dag — videre arbeid, lav
+- linje 547, dato 2026-12-15: siden blinker mellom måneder — videre arbeid, lav
+- linje 549, dato 2026-12-16: omsetningen måles ikke i en ny installasjon — videre arbeid. 2.28 lar målingen være som før («Det som ikke endres»)
+- linje 551, dato 2026-12-16: de mest omsatte i en ny installasjon — videre arbeid, følger av punktet over; ikke dekket av 2.28
+- linje 563, dato 2026-12-18: 4.4 BL3, setningen etter merket ved reserveteksten — gruppen avgjør
+- linje 565, dato 2026-12-18: 4.4 ECH1, reserveteksten lages ikke senere — videre arbeid, lav
+- linje 567, dato 2026-12-18: 4.4 TH5 og TH7, reserveteksten er ikke testet hele veien — videre arbeid, lav
+- linje 569, dato 2026-12-19: lås modellfila og Ollama-versjonen — videre arbeid
+- linje 571, dato 2026-12-19: mål når EODHD har sluttkursene klare — 2.28 holder uttrykkelig `TIDSGRENSE` utenfor og viser til dette punktet
+- linje 575, dato 2026-12-19: faktameny for KI-teksten — videre arbeid, etter story 2
+- linje 581, dato 2026-12-20: 4.4, åtte lave funn — rettes etter prøve 3
+- linje 583, dato 2026-12-20: KI-tekstene for én dato kan ikke lages på nytt — gruppen avgjør
+- linje 588, dato 2026-12-20: kontrollen godtar former delingen ikke leser — videre arbeid (valg 2); 8.54 tok bare valg 1
+- linje 590, dato 2026-12-20: formene med ‹ › når feltene mangler — tas med låsingen av modellen
+- linje 592, dato 2026-12-19: aksje som har byttet ticker, byttes for hånd — videre arbeid
+- linje 594, dato 2026-12-19: bransjen til nye aksjer slås opp for hånd — videre arbeid
+- linje 596, dato 2026-12-20: bildene viser fortsatt «De 15 mest omsatte» — neste bilderunde
+- linje 600, dato 2026-12-21: bildene viser ikke det 8.54 endret — neste bilderunde
