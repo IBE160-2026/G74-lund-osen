@@ -2325,7 +2325,12 @@ HOEYDE_PAA_AKSJESIDEN = 2258
 # Story 8.53, «De 18 mest omsatte» og linja om Min liste, med rettingene etter gjennomgangen (gruppens svar 20.12 kl. 21:20, 21:23, 23:34 og 23:40; ferdige_lister.py, valg.py, dagsgrunnlag.py, ki_oppsett.py, app.py, hjelpetekster.py, _ki_oppsett.html og ferdig_liste.html): regnet ut på nytt 20.12 etter rettingene, uten nye bilder; bildene tas i neste bilderunde (issues.md). Var 88a4cf23....
 # Story 8.54, de små rettingene etter 4.4 (gruppens svar 20.12 kl. 21:57, d, e, f, g og h; tallformat.py, ki_oppsett.py, ferdige_lister.py, app.py, index.html, ferdig_liste.html og stil.css): regnet ut på nytt 21.12 etter g og h, uten nye bilder; bildene tas i neste bilderunde (issues.md). Var dfe6b35f....
 # Story 8.54, rettingene etter gjennomgangen og svaret om innledningen (gruppens svar 21.12 kl. 17:31 og 17:51; app.py, ki_dagen.py, ki_oppsett.py, ferdig_liste.html og stil.css): regnet ut på nytt 21.12 til slutt, etter alle rettingene (AK1), uten nye bilder; bildene tas i neste bilderunde (issues.md). Var d986c287....
-AVTRYKK_BAK_AKSJESIDEN = "7027375eeb32ce13b76cfaab710c38f28e3f5df2647d2da8c60b8100a71782c8"
+# Rettet 2026-12-22 (story 2.28, gruppens svar kl. 20:21): avtrykkene er regnet
+# på nytt fordi src/lagring_sqlite.py er endret (bildet av forrige børsdag fra
+# starten av kjøringen, unntaket fra AD-7). Bildene er ikke tatt på nytt, fordi
+# endringen ikke endrer noe demosidene viser. Med main-versjonen av fila
+# (46b65544) ga hvert avtrykk det som sto her før.
+AVTRYKK_BAK_AKSJESIDEN = "d33303acbb3d5d37024c7b724e4f57934cefe8ca0e66e6542d1296507e03a541"
 SLIK_TAS_AKSJESIDEN = (
     "Aksjesiden er endret, så bildet av den viser noe annet enn demoen. Ta "
     f"{AKSJESIDEBILDET} på nytt med fremgangsmåten i spesifikasjonen 3.3b, mot /aksje/BRFE: "
@@ -2914,27 +2919,32 @@ BILDENE_PAA_MOBIL = (
 # Story 8.53, «De 18 mest omsatte» og linja om Min liste, med rettingene etter gjennomgangen (gruppens svar 20.12 kl. 21:20, 21:23, 23:34 og 23:40; ferdige_lister.py, valg.py, dagsgrunnlag.py, ki_oppsett.py, app.py, hjelpetekster.py, _ki_oppsett.html og ferdig_liste.html): regnet ut på nytt 20.12 etter rettingene, uten nye bilder; bildene tas i neste bilderunde (issues.md). Var b4dcf820..., 8115665d..., 9b3fbbaf..., c4b1a972..., 987e8e09..., 88a4cf23..., b9d2c29b... og 1a83cd6c....
 # Story 8.54, de små rettingene etter 4.4 (gruppens svar 20.12 kl. 21:57, d, e, f, g og h; tallformat.py, ki_oppsett.py, ferdige_lister.py, app.py, index.html, ferdig_liste.html og stil.css): regnet ut på nytt 21.12 etter g og h, uten nye bilder; bildene tas i neste bilderunde (issues.md). Var d708bac4..., 0ffc6cae..., 4b00a7a0..., e453a360..., 4144a0a1..., dfe6b35f..., ab8b76cb... og b978e45e....
 # Story 8.54, rettingene etter gjennomgangen og svaret om innledningen (gruppens svar 21.12 kl. 17:31 og 17:51; app.py, ki_dagen.py, ki_oppsett.py, ferdig_liste.html og stil.css): regnet ut på nytt 21.12 til slutt, etter alle rettingene (AK1), uten nye bilder; bildene tas i neste bilderunde (issues.md). Var 1f5809a0..., f812f113..., d27acc37..., 2d6af3f7..., 9012f014..., d986c287..., 76b00674... og 27582cab....
+# Rettet 2026-12-22 (story 2.28, gruppens svar kl. 20:21): avtrykkene er regnet
+# på nytt fordi src/lagring_sqlite.py er endret (bildet av forrige børsdag fra
+# starten av kjøringen, unntaket fra AD-7). Bildene er ikke tatt på nytt, fordi
+# endringen ikke endrer noe demosidene viser. Med main-versjonen av fila
+# (46b65544) ga hvert avtrykk det som sto her før.
 AVTRYKK_BAK_DE_NYE_BILDENE = {
-    "docs/appen/folg-en-aksje-demo.png": "feae56da3ab514ee21b2849cdaadbe07949b31da998759112d37e3c9e21d7911",
+    "docs/appen/folg-en-aksje-demo.png": "85912107ad8ed6d1555a14b5e49c09fe4aa7e2e9b5b42650c676fc584565c328",
     TOPPEN_AV_OVERSIKTEN: "d560ab3cd4ecc8d18ba81cb874cfa1609ecc451df5397005cf10c9b70d2bf379",
-    "docs/appen/boersometeret-demo.png": "cbdc46657b2334be7429e7c831b72fa59a2bc811fa60278f861532404cd7ecf6",
-    "docs/appen/min-liste-demo.png": "f936f273ec8fffcdbcbb82d79898a89b84005f62fc0a033b39ec88fbd0c0d5f0",
+    "docs/appen/boersometeret-demo.png": "24078f53563b06a14a1120792b094b7e1677bfe39375cd0d303f073da7095276",
+    "docs/appen/min-liste-demo.png": "3d382473fe68b4a732636244f0c9fe20e86b32994cbe3a13ab60c1551f35bf50",
     "docs/appen/mobil/oversikten-390-demo.png": "d560ab3cd4ecc8d18ba81cb874cfa1609ecc451df5397005cf10c9b70d2bf379",
-    "docs/appen/mobil/boersometeret-390-demo.png": "cbdc46657b2334be7429e7c831b72fa59a2bc811fa60278f861532404cd7ecf6",
-    "docs/appen/din-egen-liste-demo.png": "f936f273ec8fffcdbcbb82d79898a89b84005f62fc0a033b39ec88fbd0c0d5f0",
+    "docs/appen/mobil/boersometeret-390-demo.png": "24078f53563b06a14a1120792b094b7e1677bfe39375cd0d303f073da7095276",
+    "docs/appen/din-egen-liste-demo.png": "3d382473fe68b4a732636244f0c9fe20e86b32994cbe3a13ab60c1551f35bf50",
     "docs/appen/investorsiden-brfe-demo.png": "7375a2384af5d154b80704445b228760a8216579d68bc1ad94ca842c46d4d7c1",
     "docs/appen/mobil/investorsiden-brfe-390-demo.png": "7375a2384af5d154b80704445b228760a8216579d68bc1ad94ca842c46d4d7c1",
-    "docs/appen/mobil/folg-en-aksje-390-demo.png": "feae56da3ab514ee21b2849cdaadbe07949b31da998759112d37e3c9e21d7911",
-    "docs/appen/mobil/notatene-brfe-390-demo.png": "7027375eeb32ce13b76cfaab710c38f28e3f5df2647d2da8c60b8100a71782c8",
-    "docs/appen/notatene-brfe-demo.png": "7027375eeb32ce13b76cfaab710c38f28e3f5df2647d2da8c60b8100a71782c8",
-    "docs/appen/notatene-min-liste-demo.png": "f936f273ec8fffcdbcbb82d79898a89b84005f62fc0a033b39ec88fbd0c0d5f0",
-    "docs/appen/innstillinger-demo.png": "c3055e94a071894f91cfef132b548c3919ed1fcf248a58c0a645e2e12b365bfa",
+    "docs/appen/mobil/folg-en-aksje-390-demo.png": "85912107ad8ed6d1555a14b5e49c09fe4aa7e2e9b5b42650c676fc584565c328",
+    "docs/appen/mobil/notatene-brfe-390-demo.png": "d33303acbb3d5d37024c7b724e4f57934cefe8ca0e66e6542d1296507e03a541",
+    "docs/appen/notatene-brfe-demo.png": "d33303acbb3d5d37024c7b724e4f57934cefe8ca0e66e6542d1296507e03a541",
+    "docs/appen/notatene-min-liste-demo.png": "3d382473fe68b4a732636244f0c9fe20e86b32994cbe3a13ab60c1551f35bf50",
+    "docs/appen/innstillinger-demo.png": "dd8d7eda0cb9a1c6aceeac21c2579e5cf2bbaedbd050741501995f1cc3c708da",
     # Story 3.3k: de to nye bildene.
-    "docs/appen/notatpanelet-demo.png": "f936f273ec8fffcdbcbb82d79898a89b84005f62fc0a033b39ec88fbd0c0d5f0",
-    "docs/appen/vis-meg-rundt-demo.png": "f936f273ec8fffcdbcbb82d79898a89b84005f62fc0a033b39ec88fbd0c0d5f0",
+    "docs/appen/notatpanelet-demo.png": "3d382473fe68b4a732636244f0c9fe20e86b32994cbe3a13ab60c1551f35bf50",
+    "docs/appen/vis-meg-rundt-demo.png": "3d382473fe68b4a732636244f0c9fe20e86b32994cbe3a13ab60c1551f35bf50",
     # Story 9.21 (gruppens svar 17.11 kl. 22:18): de to nye bildene.
-    "docs/appen/signalet-dag-for-dag-demo.png": "7027375eeb32ce13b76cfaab710c38f28e3f5df2647d2da8c60b8100a71782c8",
-    "docs/appen/slett-notatet-demo.png": "e54bf06f9b004fd446fb98c7ecc921d5c57b94701f9a2e53a63fc954535ee832",
+    "docs/appen/signalet-dag-for-dag-demo.png": "d33303acbb3d5d37024c7b724e4f57934cefe8ca0e66e6542d1296507e03a541",
+    "docs/appen/slett-notatet-demo.png": "9ef16ab186707de4456e2f49b7f71c7605b7bb65e5e43edac5157422fa1f1c4a",
 }
 SLIK_TAS_DE_NYE_BILDENE = (
     "Siden bak {bildet} er endret, så bildet viser noe annet enn demoen. Ta det på nytt som "
