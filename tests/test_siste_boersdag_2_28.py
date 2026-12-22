@@ -360,6 +360,104 @@ class TestUnntaketIPorten:
             SqliteKILogg(tilkobling, lambda: TIRSDAG_MORGEN_22_09).skriv(rad("MOWI", MANDAG_21_09))
 
 
+class TestBildetFraStarten:
+    """Gruppens svar 22.12 kl. 11:55 (valg a): hentingen tar ett bilde i
+    starten av kjoeringen, foer noe skrives, av hvilke av vurdering, ki_logg
+    og reservetekst som er uten rader for forrige boersdag. Porten godtar
+    dagen bare naar baade vurdering og sin egen tabell var tomme i bildet."""
+
+    @pytest.fixture
+    def tilkobling(self, tmp_path):
+        tilkobling = aapne_base(tmp_path / "ose.db")
+        SqliteVurderingslager(tilkobling, lambda: FREDAG_KVELD_18_09).skriv(
+            "DNB", date(2026, 9, 18), Grunn.SYMBOL_FEILET
+        )
+        yield tilkobling
+        tilkobling.close()
+
+    @staticmethod
+    def ki_rad(symbol, dato):
+        from kilogg import Emne, KIRad
+
+        return KIRad(
+            emne=Emne.aksje(symbol, dato),
+            grunnlag={"trend": 1},
+            regelen="Trend +1.",
+            tekst=None,
+            besto=False,
+            grunn="modellen feilet: test",
+            promptversjon="2",
+            tjeneste="lokal",
+            modell="gemma4:e4b",
+        )
+
+    def test_kvelden_har_vurdert_mandag_og_ki_loggen_er_tom(self, stier):
+        """Meldingen kl. 11:52: vurdering har rader for mandag fra kvelden,
+        ki_logg har ingen. En henting tirsdag morgen skriver ingen KI-rad for
+        mandag og bruker 0 kall."""
+        from test_ki_tekst import FalskModell
+
+        raa, base = stier
+        ikke_tom(raa, base, MANDAG_KVELD_21_09)
+        assert set(kveldsrader(base, MANDAG_21_09)) == {a.symbol for a in AKSJEUNIVERS}
+        assert "2026-09-21" not in ki_datoene(base)
+        modell = FalskModell()
+        fil, kall, _ = kjoer_23(raa, base, TIRSDAG_MORGEN_22_09, ingen_kall, ingen_noekkel, ingen_kall, modell=modell)
+        assert fil is None and kall == [] and modell.kall == 0
+        assert "2026-09-21" not in ki_datoene(base)
+
+    def test_bildet_tatt_med_mandagsrader_i_vurdering_avviser_ki_raden(self, tilkobling):
+        """Ville feilet hvis KI-loggen bare saa paa sin egen tabell."""
+        from kilogg import IkkeInnevaerendeBoersdag
+        from lagring_sqlite import SqliteKILogg, bilde_av_forrige_dag
+
+        SqliteVurderingslager(tilkobling, lambda: TIRSDAG_MORGEN_22_09, foerste_dag=MANDAG_21_09).skriv(
+            "DNB", MANDAG_21_09, Grunn.SYMBOL_FEILET
+        )
+        bilde = bilde_av_forrige_dag(tilkobling, MANDAG_21_09)
+        assert "vurdering" not in bilde.tomme and "ki_logg" in bilde.tomme
+        with pytest.raises(IkkeInnevaerendeBoersdag):
+            SqliteKILogg(tilkobling, lambda: TIRSDAG_MORGEN_22_09, foerste_dag=bilde).skriv(
+                self.ki_rad("DNB", MANDAG_21_09)
+            )
+
+    def test_bildet_fra_starten_gir_ki_radene_etter_vurderingene(self, tilkobling):
+        """Bildet tas foer vurderingene skrives, og gis til begge lagrene.
+        Ville feilet hvis KI-loggen leste vurdering paa nytt da den ble laget."""
+        from lagring_sqlite import SqliteKILogg, bilde_av_forrige_dag
+
+        bilde = bilde_av_forrige_dag(tilkobling, MANDAG_21_09)
+        lager = SqliteVurderingslager(tilkobling, lambda: TIRSDAG_MORGEN_22_09, foerste_dag=bilde)
+        assert lager.skriv("DNB", MANDAG_21_09, Grunn.SYMBOL_FEILET)
+        logg = SqliteKILogg(tilkobling, lambda: TIRSDAG_MORGEN_22_09, foerste_dag=bilde)
+        assert logg.skriv(self.ki_rad("DNB", MANDAG_21_09))
+
+    def test_en_dato_gir_et_bilde_naar_lageret_lages(self, tilkobling):
+        """Med en dato i stedet for et bilde tas bildet naar lageret lages.
+        KI-loggen ser da vurderingene som alt er skrevet, og avviser dagen."""
+        from kilogg import IkkeInnevaerendeBoersdag
+        from lagring_sqlite import SqliteKILogg
+
+        SqliteVurderingslager(tilkobling, lambda: TIRSDAG_MORGEN_22_09, foerste_dag=MANDAG_21_09).skriv(
+            "DNB", MANDAG_21_09, Grunn.SYMBOL_FEILET
+        )
+        with pytest.raises(IkkeInnevaerendeBoersdag):
+            SqliteKILogg(tilkobling, lambda: TIRSDAG_MORGEN_22_09, foerste_dag=MANDAG_21_09).skriv(
+                self.ki_rad("DNB", MANDAG_21_09)
+            )
+
+    def test_vurderingen_avvises_naar_bildet_har_mandagsrader(self, tilkobling):
+        from lagring_sqlite import bilde_av_forrige_dag
+
+        SqliteVurderingslager(tilkobling, lambda: TIRSDAG_MORGEN_22_09, foerste_dag=MANDAG_21_09).skriv(
+            "DNB", MANDAG_21_09, Grunn.SYMBOL_FEILET
+        )
+        bilde = bilde_av_forrige_dag(tilkobling, MANDAG_21_09)
+        lager = SqliteVurderingslager(tilkobling, lambda: TIRSDAG_MORGEN_22_09, foerste_dag=bilde)
+        with pytest.raises(ValueError, match="ikke inneveerende boersdag"):
+            lager.skriv("EQNR", MANDAG_21_09, Grunn.SYMBOL_FEILET)
+
+
 class TestOenskene:
     """AK10 (svar 2a): en henting om morgenen tar ikke oenskene fra siden i
     bruk. De tas i bruk ved kveldens henting, som naa."""
