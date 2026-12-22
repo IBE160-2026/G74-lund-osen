@@ -605,3 +605,9 @@
   - Neste steg: rett linja med en Rettet-linje som nevner de tre testfilene, etter at det er slått opp om `morgenrapport.py` har tester.
 - [ ] 2026-12-21 [morgensjekken-godkjente-tillegg](860-2026-12-21-21-33-45-morgensjekken-godkjente-tillegg.md) lav, funksjon (gruppens svar 21.12 kl. 21:35). Er briefen endret etter taggen og så tilbakeført av commits som ikke står i `GODKJENTE_TILLEGG`, er diffen tom (`kode == 0`), og del 7 i `morgensjekk.py` sier «briefen er uendret» uten MERK. Endringene som ikke er godkjent, vises da ikke. Slik var det også før de godkjente tilleggene kom.
   - Neste steg: avgjør om nye endringer i loggen skal gi MERK også når diffen er tom.
+
+- [ ] 2026-12-22 [story-2-28-siste-boersdag](858-2026-12-22-21-08-07-story-2-28-siste-boersdag.md) middels, tester — Hele suiten er ikke kjørt etter rettingene i `c07a736e` og `3540eb16`. Før det: 9371 passed og 4 failed, og de fire består nå. Den ble ikke kjørt 22.12 kveld, så kveldsjobben kl. 22:15 fikk maskinen.
+  - Neste steg: kjør suiten i deler før gjennomgangen av del 1.
+- [ ] 2026-12-22 [story-2-28-siste-boersdag](858-2026-12-22-21-08-07-story-2-28-siste-boersdag.md) middels, prosess — Gjennomgangen av del 1 av 2.28 er ikke tatt. Økta sier fra før den og før push (meldingen 22.12 om morgenen).
+- [ ] 2026-12-22 [story-2-28-siste-boersdag](858-2026-12-22-21-08-07-story-2-28-siste-boersdag.md) lav, tester (AK8) — `data/db/ose.db` er ikke sjekket med sha256 før og etter testene for 2.28. Testene bruker baser under `tmp_path`.
+- [ ] 2026-12-22 [story-2-28-siste-boersdag](858-2026-12-22-21-08-07-story-2-28-siste-boersdag.md) lav, mutanter — Testene for bildet fra starten (`b7d94ced`) er ikke kjørt mot koden før `bbd0e508` og ført som mutant.
