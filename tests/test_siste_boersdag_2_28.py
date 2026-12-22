@@ -21,7 +21,7 @@ import fetch_prices as fp
 from boersdag import er_boersdag, forrige_boersdag, innevaerende_boersdag
 from kursdata import AKSJEUNIVERS
 from lagring_sqlite import SqliteVurderingslager, aapne_base
-from test_fetch_prices import (  # noqa: F401 - stier er en fixture
+from test_fetch_prices import (
     KALL,
     datoene_i_vurdering,
     ikke_tom,
@@ -30,12 +30,16 @@ from test_fetch_prices import (  # noqa: F401 - stier er en fixture
     kjoer_23,
     kjoer_23_kode,
     kvote,
-    raa_filer,
     sha,
     som_api_et,
-    stier,
 )
 from vurderingsdata import Grunn
+
+
+@pytest.fixture
+def stier(tmp_path):
+    """raa/ og db/ under tmp_path/data, som i test_fetch_prices.py."""
+    return tmp_path / "data" / "raa", tmp_path / "data" / "db" / "ose.db"
 
 
 def _utc(*deler) -> datetime:
@@ -379,7 +383,9 @@ class TestKvoten:
         Ville feilet hvis morgenhentingen tok resten fra bonuskvoten."""
         raa, base = stier
         ikke_tom(raa, base, FREDAG_KVELD_18_09)
-        kode, kall, ut = kjoer_23_kode(raa, base, TIRSDAG_MORGEN_22_09, ingen_kall, les_kvote=kvote(brukt=10, bonus=463))
+        kode, kall, ut = kjoer_23_kode(
+            raa, base, TIRSDAG_MORGEN_22_09, ingen_kall, les_kvote=kvote(brukt=10, bonus=463)
+        )
         assert kode == 1 and kall == [] and "0 kall brukt" in ut
         assert not kveldsrader(base, MANDAG_21_09)
 
@@ -403,7 +409,9 @@ class TestKvoten:
     @pytest.mark.parametrize("brukt", [5, 10, 19])
     def test_kvelden_tar_aldri_fra_bonuskvoten(self, stier, brukt):
         raa, base = stier
-        kode, kall, ut = kjoer_23_kode(raa, base, TIRSDAG_KVELD_22_09, ingen_kall, les_kvote=kvote(brukt=brukt, bonus=463))
+        kode, kall, ut = kjoer_23_kode(
+            raa, base, TIRSDAG_KVELD_22_09, ingen_kall, les_kvote=kvote(brukt=brukt, bonus=463)
+        )
         assert kode == 1 and kall == []
         assert f"{20 - brukt} kall igjen av dagens" in ut and "0 kall brukt" in ut
         assert "tas fra bonuskvoten" not in ut
