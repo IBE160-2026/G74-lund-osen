@@ -514,3 +514,27 @@ kall i GMT. *Rettet 2026-12-20: opptil 19 med en full liste, se rettingen øvers
 kallene, og målingen beholder resten.
 
 *Svar 20.12 kl. 21:29:* a. Se «Svarene» og «Ett punkt å bekrefte før koden».
+
+
+## Gjennomgangen av del 1
+
+*Gjort 23.12, ferdig kl. 13:19:* gjennomgangen hadde fire roller, alle i én agent som bare leste: blind leser BL, kanttilfeller ECH, testene TH og spesifikasjonen AK. Den leste diffene mot `46b65544` på `9511d5bb`, uten git og uten pytest. Resultatet ble fire funn på middels, ingen på høy, og tolv lave. Funnene på middels er sjekket i koden av økta, men ikke kjørt: ECH2 (`fetch_prices.py` 2242–2259), TH1 (`lagring_sqlite.py` 522–532), AK1 (`prd.md` 1054–1056 og 1901–1906) og TH2. ECH1 er agentens lesning og er ikke prøvd. Alle funnene står åpne til gruppen har svart (regel 25).
+
+| Funn | Grad | Hva | Utfall |
+|---|---|---|---|
+| ECH1 | middels (følger av valg a) | Har morgenhentingen skrevet vurderingene uten at modellen var klar, kan KI-teksten for forrige børsdag ikke lages senere. Bildet i neste kjøring har da rader i `vurdering` (`ki_tekst.py` 567–577, `fetch_prices.py` 2031) | Venter på gruppen |
+| ECH2 | middels (følger av svar b) | Kan ikke `/api/user` leses, henter hentingen likevel, og kall over 20 tas da fra bonuskvoten (`fetch_prices.py` 2244–2259). Det var slik før 2.28, men en henting både morgen og kveld i samme døgn i GMT blir nå vanlig (AK11) | Venter på gruppen |
+| AK1 | middels (regel 19) | `prd.md` 1054–1056 sier at unntaket er «første henting i en tom base», og 1901–1906 at bonuskvoten fullfører kveldens henting. `prd-endringslogg.md` har ingen linje for 2.28 | Venter på gruppen |
+| TH1 | middels | Sjekken for hver rad mot omskriving i `skriv` (`lagring_sqlite.py` 526–528) er ikke testet. `test_en_rad_som_finnes_skrives_ikke_om` bruker et nytt lager, så det er bildet som avviser raden | Venter på gruppen |
+| BL1 | lav | Rådet i filvakten (`fetch_prices.py` 2181–2189) sier «hent etter kl. 22», og da får dagen bare signalet i ettertid | Venter |
+| BL2 | lav | Docstrings om bonuskvoten og 2.3c er utdatert (`fetch_prices.py` 449, 925, 1930, 1981) | Venter |
+| BL3 | lav | Tekster som lover mer enn koden gjør (`fetch_prices.py` 2051 og 2276, `hjelp.md` 272 «venter til kvoten er nullstilt», `lagring_sqlite.py` 530) | Venter |
+| BL4 | lav | Sjekken om raden finnes, kjøres før `BEGIN`. Det er ufarlig med én skriver | Venter |
+| ECH3 | lav (del 3) | To morgenstarter samtidig kan hente to ganger og ta fra bonuskvoten (`start/start.ps1` 426). Bør tas med i AK3 i del 3 | Venter |
+| TH2 | lav | `test_kursene_finnes_men_ikke_radene` godtar `len(kall) <= 1`, og kommentaren sier at indeksen «kan hentes alene». Koden henter den ikke (`fetch_prices.py` 2099) | Venter |
+| TH3 | lav | Nye tekster og veier uten test: `_igjen_etter(tom=False)`, filvakten i en base som ikke er tom, sluttlinja og teksten i `skriv_vurderinger` | Venter |
+| TH4 | lav | Ingen test med lista på 18 (19 kall). Julaften og natta sjekker ikke vurdering og KI-tekst. Docstringen i `test_boerslista_8_46.py` 364–375 er utdatert. AD-7-testen sjekker bare to ord | Venter |
+| TH5 | lav | Hele settet er ikke kjørt etter rettingene, så CI eller hele settet må kjøres før PR-en | Venter |
+| AK2 | lav | README 17 («13 bransjer», meldingen 23.12 kl. 11:40) står i samme commit som 2.28-teksten (`b0927bf3`), mot regel 8 | Venter |
+| AK3 | lav | `installasjon.md` 17 og 112 og `hjelp.md` 278 sier bare «første gang» om når appen kan hente | Venter |
+| AK4 | lav | Spec-en står som `ready-for-dev`, og valg a (22.12 kl. 11:55) er ikke ført i den. `epics.md` sier «gjennomgangen er ikke tatt» | Venter |
