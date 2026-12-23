@@ -2,7 +2,7 @@
 title: "Målinger — grunnlaget for PRD-en"
 status: aktiv
 created: 2026-09-20
-updated: 2026-12-23T19:31
+updated: 2026-12-23T21:10
 ---
 
 # Målinger — grunnlaget for PRD-en
@@ -6304,3 +6304,22 @@ Svaret fra kontrollen per dag, med grunnene som typer:
 | 22.12 | `dag-5` | stoppet | stoppet | stoppet | 0-regelen («0 ‹retning›») |
 
 Prøven sier ingenting om hva Gemma skriver med dag-6. Det svarer prøven med modellen, som venter på svar fra gruppen.
+
+## 61. Prøven med Gemma for dag-6, story 4.5 (2026-12-23)
+
+**Metode.** Prøven i spesifikasjonen `spec-4-5-retningssetningen-ferdig.md` («Prøven med Gemma»), etter gruppens ja 23.12 kl. 20:46. Skriptet lå i en midlertidig mappe, ble vist med `cat` før det ble kjørt, og ble kjørt 21:07:42–21:10:05 fra worktreen for grenen `story-4-5-retningssetningen-ferdig`. `data/db/ose.db` ble kopiert til en midlertidig mappe gjennom en tilkobling med `mode=ro`, kopien ble lest med `mode=ro`, og mappa ble slettet før det første kallet. sha256 for `data/db/ose.db` var den samme før og etter (`7294e0c9…e62d`).
+
+Grunnlagene var 11 fra basen og 7 syntetiske. Fra basen ble alle dagene tatt med som er blant de 20 siste dagtekstene og har minst én retning på 0 (25.11, 02.12, 03.12, 07.12, 08.12, 11.12, 15.12, 17.12, 18.12, 21.12, 22.12). De syntetiske er AK5–AK9, AK28 (uten `hovedindeksen`) og AK30 (uten `bedre_enn_indeksen`), fra `tests/test_retningssetningen_4_5.py`. Hvert grunnlag gikk én gang gjennom `lag_dagsrad`, med `lokal`, `gemma4:e4b` (`modell_id` `dc35e8d9c606`), Ollama 0.40.22 på `127.0.0.1:11435`, `gpu`, seed 42 og temperatur 0. Radene ble bare holdt i minnet, ingenting ble skrevet til `ose.db`, og prosessen kunne bare nå `127.0.0.1`, så ingen kall gikk til EODHD. Bare antall og typer av grunner står her, og ingen tekst (regel 16).
+
+| | Fra basen | Syntetiske | I alt |
+|---|---:|---:|---:|
+| Grunnlag og kall | 11 | 7 | 18 |
+| Besto kontrollen | 11 | 7 | 18 |
+| Stoppet av kontrollen | 0 | 0 | 0 |
+| Setningen om dem som skilte seg ut står ordrett | 11 | 7 | 18 |
+| En retning med 0 i teksten | 0 | 0 | 0 |
+| `dagens_oppsett` deler teksten | 11 | 7 | 18 |
+
+Grunner fra kontrollen: ingen, fordi alle 18 besto. Tid i alt 36,24 s, median 1,34 s per kall, og det lengste var 16,29 s (det første kallet, da modellen ble lastet). I §60 ble 10 av de samme 11 dagene stoppet av 0-regelen med dag-3 og dag-5. Med dag-6 besto alle 11.
+
+Prøven gjelder bare den lokale modellen, seed 42 og 18 grunnlag. Den sier ikke hva modellen skriver med andre grunnlag eller en annen seed. Gemini, Anthropic og OpenAI er ikke prøvd med dag-6.
