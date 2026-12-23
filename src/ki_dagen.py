@@ -74,6 +74,18 @@ i prompten for dagen. Kontrollen er uendret og stopper en merkelapp som foer
 Story 8.54 (gjennomgangen av 4.4, BL2 og ECH2): kommentarene uten norske
 bokstaver, som fila ellers, og reglene() tar ut linjene foer setningene
 settes inn. Prompten er den samme, saa versjonen staar.
+
+Story 4.5, promptversjon dag-6 (gruppens svar 23.12 kl. 13:10 og 13:18): appen
+gir setningen om dem som skilte seg ut ferdig, bare med retningene som har
+minst en aksje, og setningene om hovedindeksen og «bedre enn indeksen» naar
+feltene finnes (setning_om_skilte, setning_om_indeksen og setning_om_bedre).
+Ingen form med tall eller retning staar lenger med ‹ › i prompten, bare
+BRANSJEFORMEN. Kontrollen er uendret. Fra dag-6 gjelder promptversjonen
+prompten og kontrollen sammen (E3): endres kontrollen, faar prompten ny
+versjon (KONTROLLAVTRYKK i tests/test_ki_dagen.py). dag-5 hadde to
+kontroller: radene fra foer 22.12 er kontrollert uten regelen om «0 ‹retning›»,
+og radene fra 22.12 med den (1ca41a82, story 8.54 b). Kveldsloggen sier hvilken
+commit jobben kjoerte paa.
 """
 
 import json
@@ -96,7 +108,7 @@ from ki_kontroll import (
 from ki_modell import Modell, ModellFeilet, Modellsvar, _grunn
 from kilogg import DAG, Emne, KIRad, UgyldigKIRad
 
-DAGSPROMPTVERSJON = "dag-5"
+DAGSPROMPTVERSJON = "dag-6"
 
 # Story 10.11: det formene med «mest» slutter med, regnet av grensen for
 # bransjene, saa formen foelger MINST_I_BRANSJEN (spoersmaal 1).
@@ -122,10 +134,7 @@ Opplysningene under er regnet ut av appen for én børsdag og for aksjene i list
 
 Regler for teksten:
 - Skriv tre til ni korte setninger, med disse formene og i denne rekkefølgen. Sett inn tallene og ordene for feltene i ‹ ›. Setningene uten ‹ › er ferdige: dem skriver du ordrett og som én setning, uten anførselstegnene rundt:
-  - «Hovedindeksen steg ‹ukedag›.», «Hovedindeksen falt ‹ukedag›.» eller «Hovedindeksen var uendret ‹ukedag›.», etter feltet hovedindeksen.
-{uka}  - «‹bedre_enn_indeksen› av ‹med_kurs› aksjer gjorde det bedre enn indeksen.»
-  - «‹skilte_seg_ut› skilte seg ut: ‹skilte_seg_ut_positiv› med positiv retning, ‹skilte_seg_ut_negativ› negativ og ‹skilte_seg_ut_blandet› blandet.» Ta bare med retningene som har minst én aksje. Er skilte_seg_ut 0, skriver du «Ingen aksjer skilte seg ut.»
-{vanlig}  - Om navnene skriver du formen for navnene denne dagen, som står under opplysningene, ordrett og som én setning, uten anførselstegnene rundt.
+{indeksen}{uka}{bedre}{skilte}{vanlig}  - Om navnene skriver du formen for navnene denne dagen, som står under opplysningene, ordrett og som én setning, uten anførselstegnene rundt.
 {mest_opp}{mest_ned}{bransjeformen}- Mangler et felt, skriver du ikke setningen for det.
 - Skriv tallene som i opplysningene. Ikke nevn andre tall, prosenter, kurser eller beløp.
 - Ikke si noe om hovedindeksen, bransjene, retningene eller hvor mange som steg eller falt utenom formene.
@@ -189,6 +198,47 @@ def setning_om_mest_ned(grunnlag: Mapping[str, object]) -> str | None:
     return f"I snitt falt {str(grunnlag[MEST_NED]).lower()} mest {AV_BRANSJENE}."
 
 
+# Story 4.5 (dag-6): setningene om hovedindeksen, «bedre enn indeksen» og dem
+# som skilte seg ut, med samme ordlyd som formene i dag-5 og eksempelskriveren.
+def setning_om_indeksen(grunnlag: Mapping[str, object]) -> str | None:
+    """Hovedindeksen og ukedagen, eller None uten feltet hovedindeksen."""
+    indeksen, ukedag = grunnlag.get("hovedindeksen"), grunnlag.get("ukedag")
+    if indeksen == "uendret":
+        return f"Hovedindeksen var uendret {ukedag}."
+    if indeksen in ("steg", "falt"):
+        return f"Hovedindeksen {indeksen} {ukedag}."
+    return None
+
+
+def setning_om_bedre(grunnlag: Mapping[str, object]) -> str | None:
+    """Hvor mange som gjorde det bedre enn indeksen, eller None uten feltene."""
+    if "bedre_enn_indeksen" not in grunnlag or "med_kurs" not in grunnlag:
+        return None
+    return f"{grunnlag['bedre_enn_indeksen']} av {grunnlag['med_kurs']} aksjer gjorde det bedre enn indeksen."
+
+
+_RETNINGENE = (
+    ("skilte_seg_ut_positiv", "positiv"),
+    ("skilte_seg_ut_negativ", "negativ"),
+    ("skilte_seg_ut_blandet", "blandet"),
+)
+
+
+def setning_om_skilte(grunnlag: Mapping[str, object]) -> str:
+    """De som skilte seg ut, bare med retningene som har minst en aksje, og
+    «med ... retning» paa den foerste. Gir aldri None, fordi skilte_seg_ut
+    alltid er i grunnlaget (lag_dagsrad sjekker det)."""
+    ut = grunnlag["skilte_seg_ut"]
+    if not ut:
+        return "Ingen aksjer skilte seg ut."
+    ledd = [f"{grunnlag[felt]} {ord_}" for felt, ord_ in _RETNINGENE if grunnlag.get(felt)]
+    if not ledd:
+        return f"{ut} skilte seg ut."
+    ledd[0] = ledd[0].replace(" ", " med ", 1) + " retning"
+    oppramsing = ledd[0] if len(ledd) == 1 else ", ".join(ledd[:-1]) + " og " + ledd[-1]
+    return f"{ut} skilte seg ut: {oppramsing}."
+
+
 # Story 10.10: Gemma satte punktum foer «og 2 andre» (11.11), saa appen gir
 # setningen med navnene ferdig, som setningen om de siste 20 boersdagene for
 # én aksje. Kontrollen leser den som foer, navn for navn.
@@ -219,7 +269,12 @@ BRANSJEFORMEN = (
 # Gruppens proeve 19.12 (svaret kl. 16:45): feltet beskrives bare naar
 # setningen kan staa. Linjene i REGLER_DAGEN som tas ut, kjennes paa teksten
 # her. dag-5: plassen i lista over formene der den ferdige setningen staar.
+# Story 4.5 (dag-6): ogsaa hovedindeksen, «bedre enn indeksen» og dem som
+# skilte seg ut. Den siste finnes alltid, saa ingen linje tas ut for den.
 _MED_SETNING = (
+    ("{indeksen}", setning_om_indeksen, ("- hovedindeksen:",)),
+    ("{bedre}", setning_om_bedre, ("- bedre_enn_indeksen og med_kurs:",)),
+    ("{skilte}", setning_om_skilte, ()),
     ("{uka}", setning_om_uka, ("- hovedindeksen_uka:",)),
     ("{vanlig}", setning_om_vanlig, ("- skilte_seg_ut_vanlig og",)),
     ("{mest_opp}", setning_om_mest_opp, ("- bransje_mest_opp:",)),
