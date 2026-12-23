@@ -1,8 +1,8 @@
 ---
-title: 'Story 10.20: appen skriver setningen om dem som skilte seg ut ferdig, dag-6'
+title: 'Story 4.5: appen skriver setningene om dem som skilte seg ut, hovedindeksen og «bedre enn indeksen» ferdige, dag-6'
 type: 'feature'
 created: '2026-12-23'
-updated: '2026-12-23T13:15'
+updated: '2026-12-23T13:19'
 status: 'draft'
 route: 'dispatch'
 baseline_commit: '46b65544'
@@ -17,17 +17,19 @@ context:
   - '{project-root}/tests/test_ki_oppsettet_8_38.py'
 ---
 
-Skrevet 23.12 kl. 13:15 (`date`) på grenen `10-20-retningssetningen-ferdig` i worktreen
-`G74-lund-osen-10-20`, som står på `46b65544` (`origin/main`). Storyen kommer fra
+Skrevet 23.12 kl. 13:15 (`date`) på grenen `story-4-5-retningssetningen-ferdig` i worktreen
+`G74-lund-osen-4-5`, som står på `46b65544` (`origin/main`). Storyen kommer fra
 gruppens svar 23.12 kl. 13:10 på undersøkelsen av KI-teksten for 22.12 (meldingen kl.
 12:40, begge i `docs/ai-prompts/2026-12-23.md` i worktreen 2-28b). Gruppen valgte forslag
 1. Bare spesifikasjon: ingen kode, ingen KI-kjøring og ingen push. Basen er ikke lest i
 denne økta etter svaret. Tallene under er fra undersøkelsen kl. 12:40, der basen ble lest
 med `mode=ro` og sha256 var den samme før og etter.
 
-**Nummeret:** tekststoriene står i Epic 10, og den siste er 10.19, så denne blir 10.20.
-Story 4.4 (dag-4 og dag-5) ble lagt i Epic 4 etter gruppens beskjed. Skal denne stå der,
-blir den 4.5 (spørsmål 1).
+**Nummeret:** 4.5, i Epic 4 som 4.4 (gruppens svar 23.12, spørsmål 1). Spesifikasjonen
+ble først skrevet som 10.20 (`4b16d57b`), og worktreen, grenen og fila har fått nytt navn.
+
+**Oppdatert 23.12 kl. 13:18** etter gruppens svar på spørsmål 1–9 (lista nederst).
+Testene skrives først når gruppen sier fra, og prøven med Gemma venter på gruppens ja.
 
 ## Storyen
 
@@ -99,7 +101,9 @@ det samme for setningen om dem som skilte seg ut.
   (`_F_SKILTE` godtar «aksjer?») og delingen må følge med (spørsmål 6).
 - **AK10:** hver setning i AK1–AK9 består `kontroller_dagen` med grunnlaget sitt, og
   `dagens_oppsett` i `src/ki_oppsett.py` deler den under «Skilte seg ut» (`_RETNINGSLEDD`
-  og formen på linje 187 godtar alle ni).
+  og formen på linje 187 godtar alle ni). Kjørt 23.12 kl. 13:17 med funksjonene på
+  `46b65544`, uten modell og uten base: `tekst_om_dagen` gir de ni setningene i tabellen,
+  alle består kontrollen uten grunner, og alle passer en av formene under «Skilte seg ut».
 - **AK11:** `tekst_om_dagen` gir den samme setningen som `setning_om_skilte` for alle
   grunnlagene i AK1–AK9.
 
@@ -125,6 +129,34 @@ det samme for setningen om dem som skilte seg ut.
   (`demo_ki_dagen.json`, dag-3) står, og demotestene leser dem med `AVTRYKK["dag-3"]`
   som før.
 
+### Formene for hovedindeksen og «bedre enn indeksen» (c, spørsmål 2: a)
+
+I dag viser `REGLER_DAGEN` linje 125–126 formene med ‹ › også når feltene mangler
+(`issues.md` linje 590–591). De gis ferdige, som de andre setningene:
+
+- `ki_dagen.py` får `setning_om_indeksen(grunnlag)` og `setning_om_bedre(grunnlag)`. Begge
+  gir setningen eller `None` når feltet mangler, som `setning_om_uka`. `tekst_om_dagen` i
+  `ki_eksempel.py` (linje 80–91) bruker dem, så formene står på ett sted.
+- De føyes til `_MED_SETNING` med plassholderne `{indeksen}` og `{bedre}`, og linjene som
+  tas ut når setningen mangler: «- hovedindeksen:» og «- bedre_enn_indeksen og med_kurs:».
+
+| AK | Grunnlaget | Setningen |
+|---|---|---|
+| AK25 | `hovedindeksen` steg, `ukedag` tirsdag | «Hovedindeksen steg tirsdag.» |
+| AK26 | `hovedindeksen` falt | «Hovedindeksen falt tirsdag.» |
+| AK27 | `hovedindeksen` uendret | «Hovedindeksen var uendret tirsdag.» |
+| AK28 | uten `hovedindeksen` | ingen setning, og ingen linje om feltet i reglene |
+| AK29 | `bedre_enn_indeksen` 10, `med_kurs` 15 | «10 av 15 aksjer gjorde det bedre enn indeksen.» |
+| AK30 | uten `bedre_enn_indeksen` | ingen setning, og ingen linje om feltene i reglene |
+
+- **AK31:** ingen prompt for dagen har igjen ‹ › rundt et felt med et tall eller en retning.
+  Bare `BRANSJEFORMEN` står med ‹ ›, fordi modellen der velger bransjen (svaret 11.11 kl.
+  19:30). Den er utenfor oppdraget.
+- **AK32:** hver setning i AK25–AK29 består `kontroller_dagen` og passer formene under
+  «Børsen» i `dagens_oppsett`.
+- Ordlyden er den samme som i dag, også for entall («1 av 15 aksjer»). Spørsmål 6 gjaldt
+  setningen om dem som skilte seg ut, og ingen ny form lages her heller.
+
 ### Kontrollen blir ikke løsere
 
 `kontroller_dagen` endres ikke i denne storyen, og `KONTROLLER_DAGEN` i
@@ -135,8 +167,8 @@ det samme for setningen om dem som skilte seg ut.
 - **AK19:** et feil tall stoppes: «3 skilte seg ut: 3 med positiv retning» når grunnlaget
   har 2 positive gir `2: tallet «3» ved skilte_seg_ut_positiv`. Det samme for `skilte_seg_ut`.
 - **AK20:** en retning som mangler i setningen, stoppes ikke av kontrollen i dag. Den
-  sjekker tallene som står, ikke at alle retningene med aksjer er med. Det er som før, og
-  er utenfor oppdraget (spørsmål 5).
+  sjekker tallene som står, ikke at alle retningene med aksjer er med. Det er som før
+  (spørsmål 5: nei nå), og står som videre arbeid i `.logs/marian-osen/issues.md`.
 - **AK21:** oppdiktede opplysninger og råd stoppes som før (punkt 1, 3 og 4 i FR-603).
   Testene for dem står urørt.
 
@@ -145,10 +177,9 @@ det samme for setningen om dem som skilte seg ut.
 **Problemet:** raden i `ki_logg` har `promptversjon`, men ikke kontrollen. 21.12 og 22.12
 har begge dag-5, men ble kontrollert ulikt. Commiten i 8.54 regnet avtrykket for
 `kontroller_dagen` på nytt og beholdt versjonen, fordi prompten var den samme. Radene kan
-ikke rettes (AD-7). Hvilken kontroll de fikk, ser man bare i kveldsloggen (commiten jobben
-kjørte på).
+ikke rettes (AD-7). Hvilken kontroll de fikk, ser man bare i kveldsloggen (commiten jobben kjørte på).
 
-**Forslaget, uten migrering:** `promptversjon` betyr fra nå *prompten og kontrollen
+**Avgjort (spørsmål 3: ja), uten migrering:** `promptversjon` betyr fra nå *prompten og kontrollen
 sammen*. En endring i en av dem gir ny versjon. Det står i versjonsteksten i `ki_dagen.py`
 og `ki_prompt.py`, og i `prd-endringslogg.md` hvis FR-605 sier noe annet.
 
@@ -158,8 +189,9 @@ og `ki_prompt.py`, og i `prd-endringslogg.md` hvis FR-605 sier noe annet.
   (`_RAAD`, `_GJETNING`, `_EGET_MOENSTER`, `_SIFFER`, `_ENHETER`, `_TALLORD_I_TEKST`,
   `_FELTNAVN`, og `normaliser`). Testen krever `KONTROLLAVTRYKK[DAGSPROMPTVERSJON]`.
   En endring i kontrollen uten ny versjon feiler da, med en melding som sier det.
-- **AK23:** `KONTROLLER_DAGEN` i `test_ki_oppsettet_8_38.py` (AK37 i 8.38) står, eller
-  erstattes av AK22, slik at det bare er én test (spørsmål 3).
+- **AK23:** `KONTROLLER_DAGEN` i `test_ki_oppsettet_8_38.py` (`TestUendret.test_dagen`,
+  AK37 i 8.38) erstattes av AK22, så det bare er én test av kontrollen for dagen
+  (spørsmål 3: ja). Avtrykket av `REGLER_DAGEN` i den samme testen står.
 - **AK24:** versjonsteksten for dag-6 sier at dag-5-radene fra før 22.12 er kontrollert
   uten 0-regelen, og dag-5-radene fra 22.12 med den. Det følger av kveldsloggene og
   `1ca41a82`, og det står ingen andre steder.
@@ -167,12 +199,17 @@ og `ki_prompt.py`, og i `prd-endringslogg.md` hvis FR-605 sier noe annet.
 **Alternativer, ikke anbefalt:**
 
 - Egen kolonne `kontrollversjon`: krever en migrasjon i `ki_logg` og `reservetekst`, og
-  rule 26 om en ny fil i `src/migrasjoner`.
+  regel 26 om en ny fil i `src/migrasjoner`.
 - Versjonen i `regelen` eller `grunnlag`: `grunnlag` sammenlignes med det siden viser
   (FR-607), og `regelen` er det appen regnet ut. Begge ville blitt blandet.
 
-Det samme bør gjelde teksten om én aksje (`PROMPTVERSJON` og `ki_kontroll.py`). Om den
-tas med i denne storyen, er spørsmål 4.
+**Promptversjonen** betyr prompten og kontrollen sammen (spørsmål 3: ja).
+
+- **AK33:** det samme gjelder teksten om én aksje, i denne storyen, men bare testen
+  (spørsmål 4). `tests/test_ki_modell.py` får `KONTROLLAVTRYKK = {"8": "…"}`, regnet av
+  `kontroller` i `ki_kontroll.py` med mønstrene og listene den bruker, og regel 5
+  (`_stemmer` i `ki_formene.py`). Testen krever `KONTROLLAVTRYKK[PROMPTVERSJON]`.
+  `PROMPTVERSJON` står som `"8"`, fordi kontrollen for én aksje ikke endres her.
 
 ## Regresjonstesten: kontrollen på de lagrede dagtekstene
 
@@ -185,9 +222,10 @@ tillegget 08.11).
    - lagret `besto` og `grunn`
    - `kontroller_dagen(tekst, grunnlag)` på main før endringen
    - det samme på grenen etter endringen
-   - `tekst_om_dagen(grunnlag)` og `setning_om_skilte(grunnlag)` på grenen, gjennom
+   - `tekst_om_dagen(grunnlag)` og de tre nye setningsfunksjonene på grenen, gjennom
      `kontroller_dagen`
-   - `lag_dagsprompt(grunnlag)` på grenen: inneholder den «0 ‹retning›» eller ‹ ›?
+   - `lag_dagsprompt(grunnlag)` på grenen: inneholder den «0 ‹retning›», eller ‹ › utenom
+     `BRANSJEFORMEN`?
 3. sha256 for basen etter, som skal være den samme. Mappa med kopien slettes.
 
 **Forventet:**
@@ -195,12 +233,13 @@ tillegget 08.11).
 - Kontrollen på de lagrede tekstene gir det samme før og etter, rad for rad (kontrollen er
   uendret). På de 20 siste: 11 stoppes, 10 av dem av 0-regelen.
 - Alle eksempeltekstene og setningene fra appen består.
-- Ingen prompt har en retning med 0.
+- Ingen prompt har en retning med 0, eller ‹ › utenom `BRANSJEFORMEN`.
 
 **Det som skrives i repoet:** antallene og grunnene per dato, i `malinger.md` som en ny
 paragraf. Tekstene skrives ikke inn, fordi de har navn med signal (regel 16, endringen
-14.12). Om skriptet skal bli en kommando i repoet (punktet i `issues.md` om en kommando
-som leser en kopi med `mode=ro`) eller ligge i en midlertidig mappe, er spørsmål 7.
+14.12). Skriptet ligger i en midlertidig mappe nå (spørsmål 7), og slettes etterpå. En kommando
+i repoet (punktet i `issues.md` om en kommando som leser en kopi med `mode=ro`) kan komme
+senere.
 
 ## Prøven med Gemma (kjøres først når gruppen sier ja)
 
@@ -213,7 +252,8 @@ se om modellen kopierer den ferdige setningen og om teksten består.
   og `ollama_versjon` noteres.
 - Grunnlagene: de 11 dagene blant de 20 siste med minst én retning på 0, lest fra en kopi
   av basen (regel 22). Pluss syntetiske grunnlag for AK5–AK9, som ingen av de 20 dagene
-  dekker helt. Det er omtrent 16 kall til den lokale modellen og ingen kall til EODHD.
+  dekker helt, og for AK28 og AK30 (uten `hovedindeksen` og uten `bedre_enn_indeksen`).
+  Det er omtrent 18 kall til den lokale modellen og ingen kall til EODHD.
 - En testbase eller `MinneKILogg`. Radene skrives aldri til `ose.db`.
 - Grenen, ikke main. Kveldsjobben og hovedmappa røres ikke.
 
@@ -224,8 +264,8 @@ se om modellen kopierer den ferdige setningen og om teksten består.
 - om `dagens_oppsett` deler teksten (ikke `None`)
 
 **Forslag til krav for å flette:** alle består, eller de som stoppes, stoppes av noe annet
-enn setningen om dem som skilte seg ut, og det føres som et eget funn. En sammenligning
-med dag-5 på de samme grunnlagene koster like mange kall til, og er spørsmål 8.
+enn de ferdige setningene, og det føres som et eget funn. Bare dag-6 kjøres (spørsmål 8):
+dag-5 er alt målt på de 20 dagene.
 
 **Resultatet** føres i `malinger.md` med antall og grunner, uten tekstene (regel 16).
 
@@ -242,7 +282,7 @@ reservert for c i issues.md, og denne storyen tar det.
 
 **To veier:**
 
-- **a) c tas med her** (anbefalt): `setning_om_indeksen` og `setning_om_bedre` gir
+- **a) c tas med her** (valgt): `setning_om_indeksen` og `setning_om_bedre` gir
   setningen eller `None` når feltet mangler, som `setning_om_uka`. Da har ingen form med
   tall igjen ‹ › i prompten for dagen, og én prøve dekker begge. Låsingen av Gemma og
   Ollama tas for seg. Hva den betyr nøyaktig, står ikke i spec-8-54 eller i issues.md, og
@@ -250,10 +290,11 @@ reservert for c i issues.md, og denne storyen tar det.
 - **b) c venter:** den blir dag-7 sammen med låsingen, og issues.md rettes fra dag-6 til
   dag-7 med en ny linje.
 
-Gruppen velger i spørsmål 2. Med a får storyen AK-er for de to setningene på samme måte
-som AK1–AK11.
+Gruppen valgte a (spørsmål 2). AK-ene står under «Formene for hovedindeksen og «bedre enn
+indeksen»» (AK25–AK32). Linja i issues.md får en linje under seg om at c tas i 4.5, og at
+låsingen står igjen.
 
-## Brukeropplevelsen (åpne spørsmål, ingen endring i denne storyen)
+## Brukeropplevelsen (egen story etter prøven, spørsmål 9)
 
 Med dag-6 bør reserveteksten komme sjeldnere, men den finnes fortsatt. I dag står merket
 `MERKE_RESERVE` (`src/ki_visning.py` 161) under teksten: «Teksten er laget av appen etter
@@ -270,31 +311,28 @@ fortsatt «Vis KI-tekst: På».
 
 ## Utenfor oppdraget
 
-- Kontrollen for teksten om én aksje, bortsett fra versjonsregelen i E3 hvis gruppen tar
-  den med (spørsmål 4).
+- Kontrollen for teksten om én aksje. Bare testen i AK33 kommer med.
+- U1–U3, som blir en egen story etter prøven.
 - Radene som alt er skrevet. De står (AD-7), og 22.12 viser fortsatt reserveteksten.
 - Kveldsjobben, hovedmappa og `ose.db`.
 
-## Spørsmålene til gruppen
+## Svarene 23.12 kl. 13:18
 
-1. **Nummeret:** 10.20 i Epic 10, der tekststoriene står, eller 4.5 etter 4.4? Forslag: 10.20.
-2. **c i issues.md:** tas formene for hovedindeksen og «bedre enn indeksen» med i dag-6
-   (a), eller venter de til dag-7 med låsingen (b)? Forslag: a.
-3. **E3:** skal `promptversjon` bety prompten og kontrollen sammen, låst med
-   `KONTROLLAVTRYKK`, og skal den erstatte `KONTROLLER_DAGEN` i 8.38-testen? Forslag: ja
-   til begge.
-4. **E3 for én aksje:** skal den samme regelen gjelde `PROMPTVERSJON` og `ki_kontroll.py`
-   i denne storyen, eller i en egen? Forslag: i denne, bare testen. Versjonen byttes ikke
-   før kontrollen endres.
-5. **AK20:** skal kontrollen også stoppe en setning som mangler en retning med aksjer? I
-   dag gjør den ikke det. Forslag: nei nå. Med en ferdig setning er risikoen lav, og det
-   kan bli et punkt i issues.md.
-6. **Entall:** holder «1 skilte seg ut: 1 med negativ retning.», eller skal det være en
-   egen form med «aksje»? Forslag: holder.
-7. **Regresjonsskriptet:** en kommando i repoet som leser en kopi med `mode=ro`, eller et
-   skript i en midlertidig mappe og resultatet i `malinger.md`? Forslag: midlertidig nå,
-   kommandoen senere.
-8. **Prøven:** bare dag-6 på de omtrent 16 grunnlagene, eller også dag-5 på de samme til
-   sammenligning? Forslag: bare dag-6, fordi dag-5 alt er målt på de 20 dagene.
-9. **U1–U3:** skal noen av dem tas med, og i så fall i denne storyen eller i en egen?
-   Forslag: en egen, etter prøven.
+Gruppens svar på spørsmålene i `4b16d57b`:
+
+1. **Nummeret:** 4.5, i Epic 4 som 4.4. Worktreen, grenen og fila har fått nytt navn.
+2. **c i issues.md:** a, tas med i dag-6 (AK25–AK32).
+3. **E3:** ja til begge. `promptversjon` betyr prompten og kontrollen sammen, låst med
+   `KONTROLLAVTRYKK`, som erstatter `KONTROLLER_DAGEN` i 8.38-testen (AK22–AK24).
+4. **E3 for én aksje:** i denne storyen, bare testen (AK33).
+5. **AK20:** nei nå. Ført i `issues.md` som videre arbeid.
+6. **Entall:** holder.
+7. **Regresjonsskriptet:** midlertidig nå.
+8. **Prøven:** bare dag-6.
+9. **U1–U3:** egen story etter prøven.
+
+## Neste steg
+
+- Testene skrives først når gruppen sier fra. Da kommer de først, før koden.
+- Prøven med Gemma kjøres først etter gruppens ja.
+- `epics.md` og `sprint-status.yaml` får story 4.5 i samme PR som koden, som 4.4.
