@@ -626,7 +626,8 @@ class TestDeLaveISteget:
         falsk = LasteOllama(requests.Timeout("for sent"))
         _, _, ut = kjoer_23(raa, base, DAGTID_22_09, som_api_et([]), modell=OllamaModell(hent=falsk))
         assert falsk.tekster == 0 and len(falsk.lastinger) == 1
-        assert f"{TIDEN_UTE}." in ut and "kan ikke lages senere" in ut
+        # Rettet 2026-12-23 (story 2.28, ECH1, gruppens svar kl. 13:35): var «kan ikke lages senere».
+        assert f"{TIDEN_UTE}." in ut and "lages ved en ny start før kl. 22 i dag" in ut
         assert "Lukk gjerne programmer som bruker mye minne, så språkmodellen får plass." in ut
         assert "før midnatt" not in ut
 

@@ -151,9 +151,11 @@ class TestMorgenhentingen:
         raa, base = stier
         ikke_tom(raa, base, FREDAG_KVELD_18_09)
         mandagens_kurser_uten_rader(raa, base)
-        # --les-inn leser ikke indeksen, saa den kan hentes alene med ett kall (2.4).
+        # Rettet 2026-12-23 (TH2 i gjennomgangen, gruppens svar kl. 13:20): indeksen hentes
+        # ikke alene ved en henting av forrige boersdag paa dagtid (fetch_prices.py,
+        # not foerste_henting), saa kjoeringen bruker 0 kall. Var len(kall) <= 1.
         fil, kall, _ = kjoer_23(raa, base, TIRSDAG_MORGEN_22_09, som_api_et([]))
-        assert fil is None and len(kall) <= 1
+        assert fil is None and kall == []
         assert set(kveldsrader(base, MANDAG_21_09)) == {a.symbol for a in AKSJEUNIVERS}
 
     def test_en_tom_base_som_foer(self, stier):
@@ -320,6 +322,18 @@ class TestUnntaketIPorten:
             lager.skriv("DNB", MANDAG_21_09, Grunn.KURS_IKKE_FRA_DAGEN)
         assert lager.les("DNB", MANDAG_21_09) == Grunn.SYMBOL_FEILET
 
+    def test_samme_lager_skriver_ikke_samme_rad_to_ganger(self, tilkobling):
+        """TH1 i gjennomgangen (gruppens svar 23.12 kl. 13:20): samme lager,
+        med et bilde der mandagen var tom, skriver DNB én gang. Andre gang
+        avvises den av sjekken for hver rad, ikke av bildet. Ville feilet hvis
+        sjekken i skriv ble tatt bort, fordi _UPSERT da skrev over raden (AD-7)."""
+        lager = SqliteVurderingslager(tilkobling, lambda: TIRSDAG_MORGEN_22_09, foerste_dag=MANDAG_21_09)
+        assert lager.skriv("DNB", MANDAG_21_09, Grunn.SYMBOL_FEILET)
+        with pytest.raises(ValueError, match="ikke inneveerende boersdag"):
+            lager.skriv("DNB", MANDAG_21_09, Grunn.KURS_IKKE_FRA_DAGEN)
+        assert lager.les("DNB", MANDAG_21_09) == Grunn.SYMBOL_FEILET
+        assert lager.skriv("EQNR", MANDAG_21_09, Grunn.SYMBOL_FEILET)
+
     def test_avviser_en_eldre_dag(self, tilkobling):
         lager = SqliteVurderingslager(tilkobling, lambda: TIRSDAG_MORGEN_22_09, foerste_dag=date(2026, 9, 17))
         with pytest.raises(ValueError, match="ikke inneveerende boersdag"):
@@ -394,22 +408,32 @@ class TestBildetFraStarten:
 
     def test_kvelden_har_vurdert_mandag_og_ki_loggen_er_tom(self, stier):
         """Meldingen kl. 11:52: vurdering har rader for mandag fra kvelden,
-        ki_logg har ingen. En henting tirsdag morgen skriver ingen KI-rad for
-        mandag og bruker 0 kall."""
+        ki_logg har ingen. Rettet 2026-12-23 (ECH1, gruppens svar kl. 13:35):
+        en henting tirsdag morgen lager KI-tekstene for mandag, med 0 kall til
+        EODHD, og skriver ingen rad i vurdering om (AD-7). Var: ingen KI-rad.
+        En ny start samme morgen lager ingen nye KI-rader. Ville feilet hvis
+        morgenkjoeringen stoppet naar vurdering har rader for mandag."""
         from test_ki_tekst import FalskModell
 
         raa, base = stier
         ikke_tom(raa, base, MANDAG_KVELD_21_09)
-        assert set(kveldsrader(base, MANDAG_21_09)) == {a.symbol for a in AKSJEUNIVERS}
+        foer = kveldsrader(base, MANDAG_21_09)
+        assert set(foer) == {a.symbol for a in AKSJEUNIVERS}
         assert "2026-09-21" not in ki_datoene(base)
         modell = FalskModell()
-        fil, kall, _ = kjoer_23(raa, base, TIRSDAG_MORGEN_22_09, ingen_kall, ingen_noekkel, ingen_kall, modell=modell)
-        assert fil is None and kall == [] and modell.kall == 0
-        assert "2026-09-21" not in ki_datoene(base)
+        fil, kall, ut = kjoer_23(raa, base, TIRSDAG_MORGEN_22_09, ingen_kall, ingen_noekkel, ingen_kall, modell=modell)
+        assert fil is None and kall == [] and modell.kall > 0
+        assert "2026-09-21" in ki_datoene(base)
+        assert kveldsrader(base, MANDAG_21_09) == foer
+        assert "0 kall brukt" in ut
+        modell2 = FalskModell()
+        kjoer_23(raa, base, TIRSDAG_MORGEN_22_09, ingen_kall, ingen_noekkel, ingen_kall, modell=modell2)
+        assert modell2.kall == 0
 
-    def test_bildet_tatt_med_mandagsrader_i_vurdering_avviser_ki_raden(self, tilkobling):
-        """Ville feilet hvis KI-loggen bare saa paa sin egen tabell."""
-        from kilogg import IkkeInnevaerendeBoersdag
+    def test_bildet_tatt_med_mandagsrader_i_vurdering_godtar_ki_raden(self, tilkobling):
+        """Rettet 2026-12-23 (ECH1, gruppens svar kl. 13:35): KI-loggen ser bare
+        paa sin egen tabell i bildet. Var «avviser». Ville feilet hvis KI-loggen
+        ogsaa krevde at vurdering var tom. vurdering beholder sin sjekk."""
         from lagring_sqlite import SqliteKILogg, bilde_av_forrige_dag
 
         SqliteVurderingslager(tilkobling, lambda: TIRSDAG_MORGEN_22_09, foerste_dag=MANDAG_21_09).skriv(
@@ -417,9 +441,11 @@ class TestBildetFraStarten:
         )
         bilde = bilde_av_forrige_dag(tilkobling, MANDAG_21_09)
         assert "vurdering" not in bilde.tomme and "ki_logg" in bilde.tomme
-        with pytest.raises(IkkeInnevaerendeBoersdag):
-            SqliteKILogg(tilkobling, lambda: TIRSDAG_MORGEN_22_09, foerste_dag=bilde).skriv(
-                self.ki_rad("DNB", MANDAG_21_09)
+        logg = SqliteKILogg(tilkobling, lambda: TIRSDAG_MORGEN_22_09, foerste_dag=bilde)
+        assert logg.skriv(self.ki_rad("DNB", MANDAG_21_09))
+        with pytest.raises(ValueError):
+            SqliteVurderingslager(tilkobling, lambda: TIRSDAG_MORGEN_22_09, foerste_dag=bilde).skriv(
+                "EQNR", MANDAG_21_09, Grunn.SYMBOL_FEILET
             )
 
     def test_bildet_fra_starten_gir_ki_radene_etter_vurderingene(self, tilkobling):
@@ -435,16 +461,17 @@ class TestBildetFraStarten:
 
     def test_en_dato_gir_et_bilde_naar_lageret_lages(self, tilkobling):
         """Med en dato i stedet for et bilde tas bildet naar lageret lages.
-        KI-loggen ser da vurderingene som alt er skrevet, og avviser dagen."""
+        Rettet 2026-12-23 (ECH1, gruppens svar kl. 13:35): KI-loggen ser da
+        KI-radene som alt er skrevet, og avviser dagen. Var: vurderingene."""
         from kilogg import IkkeInnevaerendeBoersdag
         from lagring_sqlite import SqliteKILogg
 
-        SqliteVurderingslager(tilkobling, lambda: TIRSDAG_MORGEN_22_09, foerste_dag=MANDAG_21_09).skriv(
-            "DNB", MANDAG_21_09, Grunn.SYMBOL_FEILET
+        SqliteKILogg(tilkobling, lambda: TIRSDAG_MORGEN_22_09, foerste_dag=MANDAG_21_09).skriv(
+            self.ki_rad("DNB", MANDAG_21_09)
         )
         with pytest.raises(IkkeInnevaerendeBoersdag):
             SqliteKILogg(tilkobling, lambda: TIRSDAG_MORGEN_22_09, foerste_dag=MANDAG_21_09).skriv(
-                self.ki_rad("DNB", MANDAG_21_09)
+                self.ki_rad("EQNR", MANDAG_21_09)
             )
 
     def test_vurderingen_avvises_naar_bildet_har_mandagsrader(self, tilkobling):
@@ -514,6 +541,44 @@ class TestKvoten:
         assert kode == 1 and kall == []
         assert f"{20 - brukt} kall igjen av dagens" in ut and "0 kall brukt" in ut
         assert "tas fra bonuskvoten" not in ut
+
+    @pytest.mark.parametrize("feil", ["ulesbar", "nett", "http500"])
+    def test_morgenen_stopper_naar_kvoten_ikke_kan_leses(self, stier, feil):
+        """ECH2 i gjennomgangen (gruppens svar 23.12 kl. 13:20 og 13:35): kan
+        /api/user ikke leses, stopper hentingen med 0 kall, saa den aldri tar
+        kall fra bonuskvoten uten aa vite det. Ville feilet med «Henter
+        likevel», som foer."""
+        import requests
+
+        def les(_):
+            if feil == "ulesbar":
+                raise fp.UlesbarKvote("mangler apiRequests")
+            if feil == "nett":
+                raise requests.ConnectionError("ingen forbindelse")
+            raise requests.HTTPError("HTTP 500 Internal Server Error")
+
+        raa, base = stier
+        ikke_tom(raa, base, FREDAG_KVELD_18_09)
+        kode, kall, ut = kjoer_23_kode(raa, base, TIRSDAG_MORGEN_22_09, ingen_kall, les_kvote=les)
+        assert kode == 1 and kall == [] and "0 kall brukt" in ut
+        assert "Henter likevel" not in ut
+        assert not kveldsrader(base, MANDAG_21_09)
+        assert list(raa.glob("kurser-raa-2026-09-21*.json")) == []
+
+    def test_kvelden_stopper_ogsaa_naar_kvoten_ikke_kan_leses(self, stier):
+        """ECH2, gruppens svar 23.12 kl. 13:35: ogsaa etter kl. 22 stopper
+        hentingen med 0 kall naar kvoten ikke kan leses. Ville feilet med
+        «Henter likevel», som foer."""
+        import requests
+
+        def les(_):
+            raise requests.HTTPError("HTTP 500 Internal Server Error")
+
+        raa, base = stier
+        ikke_tom(raa, base, MANDAG_KVELD_21_09)
+        kode, kall, ut = kjoer_23_kode(raa, base, TIRSDAG_KVELD_22_09, ingen_kall, les_kvote=les)
+        assert kode == 1 and kall == [] and "0 kall brukt" in ut
+        assert "Henter likevel" not in ut
 
     def test_utskriften_lover_ikke_bonuskvoten(self, stier):
         """Etter en morgenhenting sier utskriften ikke at kvelden tar resten

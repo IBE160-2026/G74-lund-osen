@@ -447,7 +447,10 @@ def vurder_kvote(igjen: int, bonus: int, antall: int) -> int | None:
     lista i basen (2.11) gis bare et annet tall. 0 betyr at dagens kall
     holder. None betyr at heller ikke bonusen dekker det, og da hentes
     ingenting. Bonusen brukes bare til aa fullfoere kveldens henting
-    (NFR-01, beslutningen 08.10 kl. 08:06).
+    (NFR-01, beslutningen 08.10 kl. 08:06). Story 2.28 (svar b, 20.12 kl.
+    23:00): hentingen bruker ikke lenger bonusen, og _henting stopper med 0
+    kall naar svaret ikke er 0. Svaret sier fortsatt hvor mange som maatte
+    vaert tatt fra bonusen.
     """
     if igjen >= antall:
         return 0
@@ -923,8 +926,9 @@ def skriv_vurderinger(
     fikk eller hadde en rad.
 
     Story 2.3c: med foerste_henting er dato forrige boersdag, og lageret
-    godtar den bare naar vurdering ikke har en rad for en annen dato
-    (foerste_dag i SqliteVurderingslager, AD-7).
+    godtar den bare naar vurdering ikke hadde en eneste rad for den dagen i
+    bildet (_foerste_dag_godtas i lagring_sqlite, AD-7). Fra 2.28 gjelder det
+    ogsaa en base som ikke er tom.
 
     Story 2.28: forrige_dag er bildet fra starten av kjoeringen
     (les_bildet_av_forrige_dag), som lageret godtar dagen etter (gruppens
@@ -980,7 +984,8 @@ def skriv_vurderinger(
         tilkobling.close()
 
     if foerste_henting:
-        stengt = f" (forrige børsdag, hentet før kl. {_grensen()} {dag.isoformat()})"
+        # Story 2.28, BL3: ogsaa uten kall, naar kursene alt var i basen.
+        stengt = f" (forrige børsdag, før kl. {_grensen()} {dag.isoformat()})"
     else:
         stengt = "" if dag == dato else f" (børsen er stengt {dag.isoformat()})"
     skriv(
@@ -1928,9 +1933,11 @@ def _henting(
     les_kvote har ingen standardverdi, saa en test som glemmer kvoten, feiler
     i stedet for aa gaa mot nettet (AD-8); main gir hent_kvote, slik den gir
     noekkelen. Kvoten leses med les_kvote, og vurder_kvote regner med antallet aksjer
-    som hentes, ikke et fast 15: er det faerre igjen av dagens kall, men
-    bonusen dekker resten, hentes det; ellers 0 kall og kode 1. Kan svaret
-    ikke leses, hentes det. Tidskontrollen og basen gir kode 0. Filvakten
+    som hentes, ikke et fast 15: er det faerre igjen av dagens kall enn
+    hentingen trenger, blir det 0 kall og kode 1, fordi hentingen aldri
+    bruker bonuskvoten (story 2.28, svar b). Kan svaret ikke leses, blir det
+    ogsaa 0 kall og kode 1 (ECH2 i gjennomgangen av 2.28). Tidskontrollen og
+    basen gir kode 0. Filvakten
     gir kode 1, fordi basen da mangler dagen eller ikke kunne leses
     (beslutningen 08.10, BH4).
     Klokka i tidskontrollen er Oslo-tid, ogsaa i vintertid. Mangler svaret
@@ -1982,7 +1989,9 @@ def _henting(
     uten uten_tidskontroll, er det foerste henting. dato blir forrige
     boersdag, intervallet gaar til og med den, og fila, vurderingene og
     KI-tekstene gjelder den dagen (foerste_dag i lagrene, AD-7). Finnes fila
-    for den dagen alt, stopper kjoeringen med 0 kall og kode 1.
+    for den dagen alt, stopper kjoeringen med 0 kall og kode 1. Story 2.28:
+    det samme gjelder en base som ikke er tom, naar forrige boersdag ikke har
+    en eneste rad i vurdering i bildet fra starten av kjoeringen (valg a).
 
     Story 2.3b: lista er aksjene som hentes, med AKSJEUNIVERS som standard
     (AD-21). Mangler en aksje i lista kursen for boersdagen etter
@@ -2014,6 +2023,10 @@ def _henting(
     foerste_henting = False
     tom_base = False
     forrige_dag: ForrigeDag | None = None
+    # ECH1 i gjennomgangen (gruppens svar 23.12 kl. 13:35): har forrige
+    # boersdag vurderinger, men ingen rader i ki_logg, lages KI-tekstene for
+    # den dagen uten kall til EODHD. Ingen rad i vurdering skrives om (AD-7).
+    bare_ki: ForrigeDag | None = None
     if er_boersdag(dag) and oeyeblikk.astimezone(OSLO).time() < TIDSGRENSE:
         foerste_dato = None
         if not uten_tidskontroll:
@@ -2030,6 +2043,10 @@ def _henting(
                 forrige_dag = les_bildet_av_forrige_dag(base_sti, forrige)
                 if forrige_dag is not None and (tom_base or "vurdering" in forrige_dag.tomme):
                     foerste_dato = forrige
+                elif forrige_dag is not None and "ki_logg" in forrige_dag.tomme:
+                    bare_ki = forrige_dag
+                    tom_base = False
+                    forrige_dag = None
                 else:
                     tom_base = False
                     forrige_dag = None
@@ -2047,9 +2064,34 @@ def _henting(
             foerste_henting = True
             skriv(
                 f"Basen mangler forrige børsdag, {dato.isoformat()}. Klokka er ikke {_grensen()} i "
-                "Oslo ennå, så den hentes nå, med kurser til og med den dagen, og får vurderingene "
-                f"og KI-tekstene sine. Dagens kurs hentes ikke før kl. {_grensen()} (story 2.28)."
+                "Oslo ennå, så den hentes nå, med kurser til og med den dagen, og får vurderingene, "
+                f"og KI-tekstene når modellen er klar. Dagens kurs hentes ikke før kl. {_grensen()} (story 2.28)."
             )
+        elif bare_ki is not None:
+            skriv(
+                f"{dag.isoformat()} er børsdag, og klokka er ikke {_grensen()} i Oslo "
+                "ennå. En henting nå bruker dagens kall uten å få dagens "
+                f"rad. Kjør etter kl. {_grensen()}, eller med --uten-tidskontroll "
+                "for å hente likevel. 0 kall brukt."
+            )
+            skriv(
+                f"Forrige børsdag, {bare_ki.dato.isoformat()}, har vurderingene, men ingen KI-tekster, "
+                "så KI-tekstene for den dagen lages nå, uten kall til EODHD. Ingen vurdering skrives "
+                "om (AD-7)."
+            )
+            lag_ki_tekster(
+                base_sti,
+                bare_ki.dato,
+                klokke,
+                modell,
+                skriv,
+                lista or lista_fra_basen(base_sti, bare_ki.dato),
+                med_dagen=True,
+                merke=modellmerket(base_sti),
+                foerste_henting=True,
+                forrige_dag=bare_ki,
+            )
+            return None
         elif not uten_tidskontroll:
             skriv(
                 f"{dag.isoformat()} er børsdag, og klokka er ikke {_grensen()} i Oslo "
@@ -2181,11 +2223,17 @@ def _henting(
         skriv(
             f"Øyeblikksbildet for børsdagen {dato.isoformat()}, {fil.name}, finnes "
             "allerede og skrives aldri om (AD-6), men "
-            + ("basen er tom" if tom_base else "basen mangler kursene for den dagen")
-            + ". Hent etter kl. "
-            f"{_grensen()}. Med --les-inn {fil} kommer kursene inn, men innlesingen skriver ingen "
-            "vurderinger (AD-7), så den dagen får signalet regnet i ettertid ved neste henting, "
-            "uten KI-tekst (story 2.17). 0 kall brukt."
+            + (
+                f"basen er tom. Hent etter kl. {_grensen()}. Med --les-inn {fil} kommer kursene inn, "
+                "men innlesingen skriver ingen vurderinger (AD-7), så den dagen får signalet regnet i "
+                "ettertid ved neste henting, uten KI-tekst (story 2.17)."
+                if tom_base
+                # Story 2.28, BL1 i gjennomgangen (gruppens svar 23.12 kl. 13:20): i en base som
+                # ikke er tom, faar dagen vurderingene og KI-tekstene uten kall foer kl. 22.
+                else f"basen mangler kursene for den dagen. Kjør --les-inn {fil}, og hent på nytt "
+                f"før kl. {_grensen()}: da skrives vurderingene og KI-tekstene for dagen uten kall."
+            )
+            + " 0 kall brukt."
         )
         sys.exit(1)
     if fil.exists():
@@ -2239,10 +2287,22 @@ def _henting(
     # Kvoten (regel 15): /api/user er gratis. Dagens dato regnes i GMT.
     # Story 2.8: aksjene i lista og hovedindeksen, 16 med de 15.
     behov = len(lista) + 1
+
+    def ulesbar_kvote(tekst: str) -> None:
+        # Story 2.28, ECH2 i gjennomgangen (gruppens svar 23.12 kl. 13:20 og
+        # 13:35): kan kvoten ikke leses, stopper hentingen med 0 kall, ogsaa om
+        # kvelden, saa den aldri tar kall fra bonuskvoten uten aa vite det. Var
+        # «Henter likevel».
+        skriv(
+            f"{tekst}. Hentingen bruker aldri bonuskvoten, så den henter ikke uten å kjenne "
+            "kvoten (story 2.28). Prøv igjen senere. 0 kall brukt."
+        )
+        sys.exit(1)
+
     try:
         igjen, bonus = tolk_kvote(les_kvote(api_nokkel), hentet_tid.date())
     except UlesbarKvote as feil:
-        skriv(f"Kvoten kunne ikke leses fra /api/user: {feil}. Henter likevel.")
+        ulesbar_kvote(f"Kvoten kunne ikke leses fra /api/user: {feil}")
     except requests.HTTPError as feil:
         # hent_kvote vasker teksten til «HTTP <kode> <grunn>» (story 2.0).
         if str(feil).startswith(("HTTP 401", "HTTP 403")):
@@ -2252,11 +2312,11 @@ def _henting(
                 "Sjekk EODHD_API_KEY i .env. 0 kall brukt."
             )
             sys.exit(1)
-        skriv(f"Kvoten kunne ikke leses fra /api/user ({feil}). Henter likevel.")
+        ulesbar_kvote(f"Kvoten kunne ikke leses fra /api/user ({feil})")
     except (requests.RequestException, ValueError) as feil:
         # Bare nett- og formfeil. En programmeringsfeil skal synes, ikke gi
         # henting uten kvotesjekk (gjennomgangen, BH3).
-        skriv(f"Kvoten kunne ikke leses fra /api/user ({type(feil).__name__}). Henter likevel.")
+        ulesbar_kvote(f"Kvoten kunne ikke leses fra /api/user ({type(feil).__name__})")
     else:
         # Story 2.28 (svar 5a, og b kl. 23:00 20.12): hentingen bruker aldri
         # bonuskvoten, heller ikke kveldens. Det endrer beslutningen 08.10
@@ -2273,7 +2333,7 @@ def _henting(
             skriv(
                 f"Kvoten: {igjen} kall igjen av dagens og {bonus} i bonuskvoten. "
                 f"Hentingen trenger {behov}. 0 kall brukt. Hentingen bruker aldri bonuskvoten "
-                "(story 2.28), så den venter til kvoten er nullstilt ved midnatt GMT."
+                "(story 2.28). Kvoten nullstilles ved midnatt GMT."
             )
             sys.exit(1)
         skriv(f"Kvoten: {igjen} kall igjen av dagens.")

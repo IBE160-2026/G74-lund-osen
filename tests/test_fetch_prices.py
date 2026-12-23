@@ -687,6 +687,11 @@ def test_main_skriver_fila_for_norsk_dato_uten_noekkel(tmp_path, monkeypatch):
 
     def get(url, params, timeout):
         ticker = url.rsplit("/", 1)[1]
+        # Rettet 2026-12-23 (story 2.28, ECH2, gruppens svar kl. 13:35): /api/user svarer med en
+        # kvote som kan leses, fordi hentingen ellers stopper med 0 kall. Var en serie, som ga
+        # «Henter likevel».
+        if ticker == "user":
+            return falsk_respons(200, ticker, params["api_token"], kvote(dato="2026-09-24")(None))
         return falsk_respons(200, ticker, params["api_token"], serie_til(date(2026, 9, 25)))
 
     monkeypatch.setattr(fp.requests, "get", get)
@@ -1509,6 +1514,10 @@ class TestVurderingenISammeKjoering:
 
         def get(url, params, timeout):
             ticker = url.rsplit("/", 1)[1]
+            # Rettet 2026-12-23 (story 2.28, ECH2, gruppens svar kl. 13:35): /api/user svarer med
+            # en kvote som kan leses. Var en serie, som ga «Henter likevel».
+            if ticker == "user":
+                return falsk_respons(200, ticker, params["api_token"], kvote()(None))
             return falsk_respons(200, ticker, params["api_token"], serie_til(TIRSDAG_22_09))
 
         monkeypatch.setattr(fp.requests, "get", get)
@@ -2160,8 +2169,10 @@ class TestKvoten:
         ],
         ids=["unntak", "tekst", "liste", "tomt", "felt-mangler", "bool", "dato", "dato-none"],
     )
-    def test_svar_som_ikke_kan_leses_gir_henting(self, stier, svar):
-        """Ville feilet hvis et ulesbart svar stoppet hentingen (K3)."""
+    def test_svar_som_ikke_kan_leses_gir_0_kall(self, stier, svar):
+        """Rettet 2026-12-23 (story 2.28, ECH2 i gjennomgangen, gruppens svar
+        kl. 13:20 og 13:35): et ulesbart svar stopper hentingen med 0 kall og
+        kode 1. Var «gir henting» (K3)."""
         raa, base = stier
 
         def les(_):
@@ -2169,9 +2180,9 @@ class TestKvoten:
                 raise svar
             return svar
 
-        fil, kall, ut = kjoer_23(raa, base, OEYEBLIKK_22_09, les_kvote=les)
-        assert fil is not None and len(kall) == 16
-        assert "Kvoten kunne ikke leses" in ut
+        kode, kall, ut = kjoer_23_kode(raa, base, OEYEBLIKK_22_09, ingen_kall, les_kvote=les)
+        assert kode == 1 and kall == []
+        assert "Kvoten kunne ikke leses" in ut and "0 kall brukt" in ut
 
     @pytest.mark.parametrize("brukt, bonus", [(0, 0), (10, 463), (10, 0)])
     def test_navn_og_epost_staar_aldri_i_utskriften(self, stier, brukt, bonus):
@@ -2196,7 +2207,8 @@ class TestKvoten:
         def les(_):
             raise requests.ConnectionError(f"https://eodhd.com/api/user?api_token={NOEKKEL}")
 
-        _, _, ut = kjoer_23(raa, base, OEYEBLIKK_22_09, les_kvote=les)
+        # Rettet 2026-12-23 (story 2.28, ECH2 i gjennomgangen, gruppens svar kl. 13:20 og 13:35): 0 kall og kode 1.
+        _, _, ut = kjoer_23_kode(raa, base, OEYEBLIKK_22_09, ingen_kall, les_kvote=les)
         assert "ConnectionError" in ut and NOEKKEL not in ut
 
 
@@ -2376,16 +2388,18 @@ class TestEtterGjennomgangen:
         assert "HTTP 401" in ut and "EODHD_API_KEY" in ut and "0 kall brukt" in ut
         assert list(raa.iterdir()) == []
 
-    def test_serverfeil_fra_kvoten_gir_henting(self, stier):
-        """BH2: andre HTTP-feil er et ulesbart svar, og da hentes det."""
+    def test_serverfeil_fra_kvoten_gir_0_kall(self, stier):
+        """BH2: andre HTTP-feil er et ulesbart svar. Rettet 2026-12-23 (story
+        2.28, ECH2 i gjennomgangen, gruppens svar kl. 13:20 og 13:35): da blir
+        det 0 kall og kode 1, ogsaa om kvelden. Var «da hentes det»."""
         raa, base = stier
 
         def les(_):
             raise requests.HTTPError("HTTP 500 Internal Server Error")
 
-        fil, kall, ut = kjoer_23(raa, base, OEYEBLIKK_22_09, les_kvote=les)
-        assert fil is not None and len(kall) == KALL
-        assert "HTTP 500" in ut and "Henter likevel" in ut
+        kode, kall, ut = kjoer_23_kode(raa, base, OEYEBLIKK_22_09, ingen_kall, les_kvote=les)
+        assert kode == 1 and kall == []
+        assert "HTTP 500" in ut and "Henter likevel" not in ut and "0 kall brukt" in ut
 
     def test_programmeringsfeil_i_kvoten_synes(self, stier):
         """BH3: en AttributeError gir ikke henting uten kvotesjekk."""
@@ -2417,7 +2431,8 @@ class TestEtterGjennomgangen:
         """VG6 og VG7: feilteksten nevner feltnavn, aldri en verdi fra svaret."""
         raa, base = stier
         les = kvote(brukt="x", dato="igaar", name="Kari Testesen", email="kari@eksempel.no")
-        _, _, ut = kjoer_23(raa, base, OEYEBLIKK_22_09, les_kvote=les)
+        # Rettet 2026-12-23 (story 2.28, ECH2 i gjennomgangen, gruppens svar kl. 13:20 og 13:35): 0 kall og kode 1.
+        _, _, ut = kjoer_23_kode(raa, base, OEYEBLIKK_22_09, ingen_kall, les_kvote=les)
         assert "Kvoten kunne ikke leses" in ut and "apiRequests" in ut
         for verdi in ("Kari", "kari@eksempel.no", "igaar", "'x'"):
             assert verdi not in ut
@@ -4092,7 +4107,8 @@ class TestFoersteHentingEtterGjennomgangen:
         raa, base = stier
         modell = SjekketModell("Ollama svarer ikke (kjører den?)")
         _, _, ut = kjoer_23(raa, base, DAGTID_22_09, som_api_et([]), modell=modell)
-        assert modell.kall == 0 and "kan ikke lages senere" in ut
+        # Rettet 2026-12-23 (story 2.28, ECH1, gruppens svar kl. 13:35): var «kan ikke lages senere».
+        assert modell.kall == 0 and "lages ved en ny start før kl. 22 i dag" in ut
         assert "kjoer samme kommando igjen" not in ut
 
     def test_forrige_boersdag(self):

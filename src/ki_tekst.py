@@ -566,11 +566,15 @@ def lag_ki_tekster(
             raise IkkeInnevaerendeBoersdag(dato.isoformat())
         if grunn and foerste_henting:
             # Gjennomgangen av 2.3c, ECH1: etter foerste henting er dagen
-            # ikke inneveerende boersdag, saa teksten kan ikke lages senere.
+            # ikke inneveerende boersdag. Rettet 2026-12-23 (story 2.28, ECH1,
+            # gruppens svar kl. 13:35): en ny start foer kl. 22 samme dag lager
+            # teksten naar ki_logg ikke har rader for dagen. Var «kan ikke
+            # lages senere».
             skriv(
                 f"Ingen KI-tekst for børsdagen {dato.isoformat()}: {grunn}. Ingen rader er skrevet i "
-                "KI-loggen, og teksten for den dagen kan ikke lages senere, fordi den ikke er "
-                "inneværende børsdag (AD-7). Kveldens henting lager tekstene for dagens børsdag. "
+                "KI-loggen. Teksten for den dagen lages ved en ny start før kl. 22 i dag, når modellen "
+                "er klar, og ellers aldri, fordi dagen da ikke er inneværende børsdag (AD-7). "
+                "Kveldens henting lager tekstene for dagens børsdag. "
                 # Story 3.7 (tillegg 1): ogsaa her hvor det staar hvordan den slaas paa.
                 f"{_hva_naa(grunn)}."
             )

@@ -433,8 +433,11 @@ def _bildet(tilkobling: sqlite3.Connection, foerste_dag: date | ForrigeDag | Non
 def _foerste_dag_godtas(tabell: str, dato: date, dagens: date, bilde: ForrigeDag | None) -> bool:
     """Unntaket fra AD-7 for forrige boersdag. En rad for bilde.dato godtas
     selv om den ikke er inneveerende boersdag, bare naar den er boersdagen
-    rett foer, og baade vurdering og tabellen selv var uten rader for den
-    dagen i bildet.
+    rett foer, og tabellen selv var uten rader for den dagen i bildet. Rettet 2026-12-23 (ECH1, gruppens svar kl. 13:35): hver
+    tabell ser bare paa seg selv i bildet. vurdering krever fortsatt at
+    vurdering var tom, men ki_logg og reservetekst godtar dagen naar deres
+    egen tabell var tom, ogsaa naar vurdering har rader, saa KI-tekstene kan
+    lages ved en ny start foer kl. 22 naar modellen ikke var klar.
 
     Story 2.3c gjaldt foerste henting i en tom base. Story 2.28 (svar 1a,
     gruppens svar 20.12 kl. 21:29) utvider det til en base med rader: en
@@ -446,7 +449,7 @@ def _foerste_dag_godtas(tabell: str, dato: date, dagens: date, bilde: ForrigeDag
     finnes, skrives aldri om. Uten bilde er vernet som foer."""
     if bilde is None or dato != bilde.dato or dato != forrige_boersdag(dagens):
         return False
-    return "vurdering" in bilde.tomme and tabell in bilde.tomme
+    return tabell in bilde.tomme
 
 
 def _kontroller_noekkel(symbol: str, dato: date, symboler: frozenset[str] = SYMBOLER) -> None:
@@ -527,9 +530,11 @@ class SqliteVurderingslager:
                 "SELECT 1 FROM vurdering WHERE symbol = ? AND dato = ?", (symbol, dato.isoformat())
             ).fetchone()
         ):
+            # Story 2.28, BL3 i gjennomgangen: meldingen sier ogsaa naar raden finnes.
             raise ValueError(
                 f"{dato.isoformat()} er ikke inneveerende boersdag "
-                f"({dagens.isoformat()}). En eldre rad skrives aldri om (AD-7)."
+                f"({dagens.isoformat()}), og raden for {symbol} kan ikke skrives: den finnes alt, "
+                "eller dagen er ikke forrige boersdag uten rader. En eldre rad skrives aldri om (AD-7)."
             )
         if self._tilkobling.in_transaction:
             raise RuntimeError(
