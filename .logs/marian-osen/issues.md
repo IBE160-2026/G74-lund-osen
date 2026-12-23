@@ -608,6 +608,13 @@
 
 - [ ] 2026-12-22 [story-2-28-siste-boersdag](858-2026-12-22-21-08-07-story-2-28-siste-boersdag.md) middels, tester — Hele suiten er ikke kjørt etter rettingene i `c07a736e` og `3540eb16`. Før det: 9371 passed og 4 failed, og de fire består nå. Den ble ikke kjørt 22.12 kveld, så kveldsjobben kl. 22:15 fikk maskinen.
   - Neste steg: kjør suiten i deler før gjennomgangen av del 1.
-- [ ] 2026-12-22 [story-2-28-siste-boersdag](858-2026-12-22-21-08-07-story-2-28-siste-boersdag.md) middels, prosess — Gjennomgangen av del 1 av 2.28 er ikke tatt. Økta sier fra før den og før push (meldingen 22.12 om morgenen).
+- [x] 2026-12-22 [story-2-28-siste-boersdag](858-2026-12-22-21-08-07-story-2-28-siste-boersdag.md) middels, prosess — Gjennomgangen av del 1 av 2.28 er ikke tatt. Økta sier fra før den og før push (meldingen 22.12 om morgenen). (løst 2026-12-23: gjennomgangen med fire roller, funnene i spesifikasjonen, rettingene i `51810a9b`, `e9e45e83` og `570a3444`)
 - [ ] 2026-12-22 [story-2-28-siste-boersdag](858-2026-12-22-21-08-07-story-2-28-siste-boersdag.md) lav, tester (AK8) — `data/db/ose.db` er ikke sjekket med sha256 før og etter testene for 2.28. Testene bruker baser under `tmp_path`.
 - [ ] 2026-12-22 [story-2-28-siste-boersdag](858-2026-12-22-21-08-07-story-2-28-siste-boersdag.md) lav, mutanter — Testene for bildet fra starten (`b7d94ced`) er ikke kjørt mot koden før `bbd0e508` og ført som mutant.
+- [ ] 2026-12-23 [story-2-28-siste-boersdag](858-2026-12-22-21-08-07-story-2-28-siste-boersdag.md) lav, tester (TH3 i gjennomgangen av del 1, gruppens svar 23.12 kl. 13:20) — Nye tekster og veier uten test: `_igjen_etter(tom=False)`, filvakten i en base som ikke er tom, sluttlinja og teksten i `skriv_vurderinger`.
+  - Neste steg: tester for hver av dem, i del 2 eller før PR-en.
+- [ ] 2026-12-23 [story-2-28-siste-boersdag](858-2026-12-22-21-08-07-story-2-28-siste-boersdag.md) lav, tester (TH4 i gjennomgangen av del 1, gruppens svar 23.12 kl. 13:20) — Ingen test med lista på 18 (19 kall). Julaften og natta sjekker ikke vurdering og KI-tekst. Docstringen i `test_boerslista_8_46.py` 364–375 er utdatert. AD-7-testen sjekker bare to ord.
+  - Neste steg: testene og docstringen, i del 2 eller før PR-en.
+- [ ] 2026-12-23 [story-2-28-siste-boersdag](858-2026-12-22-21-08-07-story-2-28-siste-boersdag.md) lav, kode (BL4 i gjennomgangen av del 1) — Sjekken om raden finnes, kjøres før `BEGIN` i `SqliteVurderingslager.skriv`. Ufarlig med én skriver. Ikke nevnt i svaret 23.12 kl. 13:20.
+  - Neste steg: gruppen avgjør om den skal rettes.
+- [ ] 2026-12-23 [story-2-28-siste-boersdag](858-2026-12-22-21-08-07-story-2-28-siste-boersdag.md) lav, del 3 (ECH3 i gjennomgangen av del 1, gruppens svar 23.12 kl. 13:20) — To morgenstarter samtidig kan hente to ganger (`start/start.ps1`). Tas med i AK3 i del 3.
