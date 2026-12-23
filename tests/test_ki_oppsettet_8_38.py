@@ -306,7 +306,14 @@ class TestUendret:
         from test_ki_dagen import KONTROLLAVTRYKK, kontrollens_avtrykk
 
         assert hashlib.sha256(ki_dagen.REGLER_DAGEN.encode("utf-8")).hexdigest() == REGLER_DAGEN
-        assert kontrollens_avtrykk() == KONTROLLAVTRYKK[ki_dagen.DAGSPROMPTVERSJON]
+        # Rettet 2026-12-23 (story 4.5, AK2 i gjennomgangen, gruppens svar kl.
+        # 21:36): en melding i stedet for en KeyError.
+        assert ki_dagen.DAGSPROMPTVERSJON in KONTROLLAVTRYKK, (
+            f"{ki_dagen.DAGSPROMPTVERSJON} har ingen verdi i KONTROLLAVTRYKK i tests/test_ki_dagen.py (E3)."
+        )
+        assert kontrollens_avtrykk() == KONTROLLAVTRYKK[ki_dagen.DAGSPROMPTVERSJON], (
+            "Kontrollen for dagen er endret uten ny DAGSPROMPTVERSJON (E3)."
+        )
 
 
 # --- AK38: omvisningen, steg 9 og 16 --------------------------------------------

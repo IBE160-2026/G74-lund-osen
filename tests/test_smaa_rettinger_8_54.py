@@ -48,6 +48,11 @@ ROT = Path(__file__).resolve().parent.parent
 # scratchpad-skriptet prompt_avtrykk_8_54.py. Promptversjonen er dag-5.
 # Rettet 2026-12-23 (story 4.5): regnet ut på nytt for dag-6, på grenen for
 # 4.5 etter koden, med de samme grunnlagene. Var c0f1b652… for DAGEN.
+# Rettet 2026-12-23 (TH3 i gjennomgangen av 4.5, gruppens svar kl. 21:36): de
+# gamle verdiene for dag-5 på 46b65544 var a77e6d6a… (DAGEN_MED_ALT), 95101546… (uten skilte_seg_ut_vanlig), 6429df50… (uten hovedindeksen_uka), a2610ab4… (uten bransje_mest_opp), b89cc24e… (uten bransje_mest_ned), 35d0f5f3… (uten skilte_seg_ut_navn), ff84b3c5… (uten skilte_seg_ut_andre), 4e90af2d… (uten mest).
+# Tre grunnlag er lagt til for veiene dag-6 har: en retning med 0 (AK2 i
+# tests/test_retningssetningen_4_5.py), uten hovedindeksen og uten «bedre enn
+# indeksen». Prompten låses nå for dag-6 på grenen, ikke mot main.
 PROMPTENE = {
     "DAGEN": "34bec5a373883c5ce5c497fa83b593c5722ee75ede705f0838de0bbe08ff6f07",
     "DAGEN_MED_ALT": "5b155e6744674a4bbfae044ebe01d0087825046798c2130c8ef13ada01e71457",
@@ -73,17 +78,27 @@ def _grunnlagene() -> dict[str, dict]:
     ):
         ut[f"uten {felt}"] = uten(DAGEN_MED_ALT, felt)
     ut["uten mest"] = uten(DAGEN_MED_ALT, "bransje_mest_opp", "bransje_mest_ned")
+    # TH3 (gruppens svar 23.12 kl. 21:36): veiene som er nye i dag-6.
+    from test_retningssetningen_4_5 import GRUNNLAGENE
+
+    ut["en retning med 0"] = GRUNNLAGENE["AK2"]
+    ut["uten hovedindeksen"] = uten(DAGEN_MED_ALT, "hovedindeksen")
+    ut["uten bedre_enn_indeksen"] = uten(DAGEN_MED_ALT, "bedre_enn_indeksen", "med_kurs")
     return ut
 
 
 class TestPrompten:
-    def test_prompten_er_den_samme_som_paa_main(self):
+    def test_prompten_for_dag_6_er_laast(self):
         """AK1: ville feilet hvis rettingene i ki_dagen.py (BL2, ECH2) endret
         prompten, så versjonen dag-5 ikke lenger skilte prøvene.
 
         Rettet 2026-12-23 (story 4.5): prompten er endret for dag-6, og
         PROMPTENE er regnet ut på nytt for dag-6. Testen låser nå at koden i
-        ki_dagen.py kan endres uten at prompten for dag-6 endres."""
+        ki_dagen.py kan endres uten at prompten for dag-6 endres.
+
+        Rettet 2026-12-23 (TH3, gruppens svar kl. 21:36): het
+        test_prompten_er_den_samme_som_paa_main, og har fått grunnlagene med
+        en retning med 0, uten hovedindeksen og uten «bedre enn indeksen»."""
         from ki_dagen import DAGSPROMPTVERSJON
 
         assert DAGSPROMPTVERSJON == "dag-6"

@@ -232,8 +232,18 @@ class TestKontrollensVersjon:
     def test_kontrollen_foelger_versjonen(self):
         """AK22: ville feilet med en endring i kontrollen for dagen uten ny
         DAGSPROMPTVERSJON. Da viser ikke raden hvilken kontroll som gjaldt,
-        som 21.12 og 22.12, som begge har dag-5."""
-        assert kontrollens_avtrykk() == KONTROLLAVTRYKK[ki_dagen.DAGSPROMPTVERSJON]
+        som 21.12 og 22.12, som begge har dag-5.
+
+        Rettet 2026-12-23 (AK2 i gjennomgangen, gruppens svar kl. 21:36): testen
+        sier hva som mangler, i stedet for en KeyError."""
+        versjon = ki_dagen.DAGSPROMPTVERSJON
+        assert versjon in KONTROLLAVTRYKK, (
+            f"{versjon} har ingen verdi i KONTROLLAVTRYKK i tests/test_ki_dagen.py. Regn den med "
+            "kontrollens_avtrykk() og legg den inn sammen med den nye versjonen (E3)."
+        )
+        assert kontrollens_avtrykk() == KONTROLLAVTRYKK[versjon], (
+            f"Kontrollen for dagen er endret uten ny DAGSPROMPTVERSJON ({versjon}). Gi prompten ny versjon (E3)."
+        )
 
     def test_avtrykket_dekker_det_kontrollen_bruker(self):
         """AK22: ville feilet hvis avtrykket ikke tok med mønstrene, listene og
@@ -359,3 +369,23 @@ class TestIndeksenOgBedre:
             svar = kontroller_dagen(setning, g)
             assert svar.besto, (setning, svar.grunner)
             assert any(form.fullmatch(setning) for form in _former(BOERSEN)), setning
+
+
+# --- BL1 i gjennomgangen av 4.5 (gruppens svar 23.12 kl. 21:36) ---------------
+
+
+class TestRetningeneIAvtrykket:
+    def test_retningene_er_med_i_avtrykket(self, monkeypatch):
+        """BL1: ville feilet hvis en endring i _RETNINGENE, rekkefølgen eller et
+        ord, endret setningen i prompten uten å endre promptavtrykket i testene
+        og i demo_ki.py, så to ulike prompter fikk versjonen dag-6."""
+        import demo_ki
+
+        g = GRUNNLAGENE["AK8"]
+        foer = (test_ki_dagen.promptens_avtrykk(), demo_ki.dagens_promptavtrykk(), lag_dagsprompt(g))
+        monkeypatch.setattr(ki_dagen, "_RETNINGENE", tuple(reversed(ki_dagen._RETNINGENE)))
+        etter = (test_ki_dagen.promptens_avtrykk(), demo_ki.dagens_promptavtrykk(), lag_dagsprompt(g))
+        assert foer[2] != etter[2], "endringen i _RETNINGENE skal endre prompten"
+        assert foer[0] == foer[1]
+        assert foer[0] != etter[0], "promptens_avtrykk i tests/test_ki_dagen.py tar ikke med _RETNINGENE"
+        assert foer[1] != etter[1], "dagens_promptavtrykk i src/demo_ki.py tar ikke med _RETNINGENE"

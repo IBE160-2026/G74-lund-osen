@@ -418,7 +418,7 @@ class TestMerkelappeneDagen:
         # ferdige. Var «Setningene uten ‹ › er ferdige».
         assert "Setningene er ferdige: dem skriver du ordrett" in reglene_i(prompt)
 
-    def test_uten_feltene_ingen_ferdig_setning_i_reglene(self):
+    def test_uten_feltene_bare_setningene_for_feltene_som_finnes(self):
         """Story 8.54 (BL3 i gjennomgangen av 4.4): uten feltene står ingen
         ferdig setning i lista over formene, og ingen merkelapp. Het
         test_uten_noen_merkelapp_ingen_kolonregel, fra dag-4, og var alltid
@@ -427,7 +427,9 @@ class TestMerkelappeneDagen:
         Rettet 2026-12-23 (story 4.5, dag-6): setningene om hovedindeksen,
         «bedre enn indeksen» og dem som skilte seg ut står ferdige når feltene
         finnes, og de finnes i DAGEN. Ingen av de fire setningene for feltene
-        som mangler, står der. Var at ingen ferdig setning sto i lista."""
+        som mangler, står der. Var at ingen ferdig setning sto i lista.
+        Rettet 2026-12-23 (AK6 i gjennomgangen, gruppens svar kl. 21:36): het
+        test_uten_feltene_ingen_ferdig_setning_i_reglene."""
         import ki_dagen
 
         prompt = lag_dagsprompt(DAGEN)
