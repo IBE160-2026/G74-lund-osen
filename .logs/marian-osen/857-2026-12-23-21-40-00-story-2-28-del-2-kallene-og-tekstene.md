@@ -16,5 +16,8 @@ Lage en egen spesifikasjon for del 2 av 2.28 (AK5, AK6, AK12 og AK14) og legge f
 - Filnavnet har `2-28b`, fordi `tests/test_kvalitetssikring.py` ikke tillater to spesifikasjoner med samme merkelapp.
 - Ingen tester er kjørt. Kvotesjekken i regel 15 er ikke gjort, fordi instruksjonen sa at `.env` ikke skulle røres.
 
+- Etter gruppens svar kl. 21:42 (2a, 3a, 4a) og 22:48 (1b), kl. 22:53: `b4f396c2` fører 1b i begge spesifikasjonene, med Rettet-linje under AK14. `992a0a6a` og `203cf9dc` er testene, skrevet før koden.
+- Kjørt på de berørte filene, uten kode: 15 av 157 feiler i de fem gamle filene (av `test_kveldshenting.py` bare den nye testen), og 26 av 33 i `tests/test_kallene_og_tekstene_2_28b.py`. De 7 som består der, er vern som skal bestå både før og etter koden. Hele settet er ikke kjørt.
+
 ### Åpne punkter
-- Spørsmål 1 i spesifikasjonen (datoen bak ukedagen) venter på svar. 2a, 3a og 4a er besvart 23.12 kl. 21:42 og ført i spesifikasjonen.
+- Koden for del 2 er ikke skrevet, så testene feiler på grenen.
