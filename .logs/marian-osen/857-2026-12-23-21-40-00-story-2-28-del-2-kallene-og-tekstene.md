@@ -19,5 +19,9 @@ Lage en egen spesifikasjon for del 2 av 2.28 (AK5, AK6, AK12 og AK14) og legge f
 - Etter gruppens svar kl. 21:42 (2a, 3a, 4a) og 22:48 (1b), kl. 22:53: `b4f396c2` fører 1b i begge spesifikasjonene, med Rettet-linje under AK14. `992a0a6a` og `203cf9dc` er testene, skrevet før koden.
 - Kjørt på de berørte filene, uten kode: 15 av 157 feiler i de fem gamle filene (av `test_kveldshenting.py` bare den nye testen), og 26 av 33 i `tests/test_kallene_og_tekstene_2_28b.py`. De 7 som består der, er vern som skal bestå både før og etter koden. Hele settet er ikke kjørt.
 
+- Etter gruppens ja kl. 22:57, kl. 23:18: koden er skrevet. `d28c7014` (banneret, datoen og konstanten), `af539a66` (kvotefila `src/kvotefil.py`, hentingen og målingen), `92892769` (Innstillinger, stripa og `docs/hjelp.md`) og `360fd7ab` (klokka, og to tester med Rettet-linje fordi kvoten nå leses en gang til etter kallene). Siste kjøring av sju berørte testfiler: 803 passed, 16 skipped in 427.40s (0:07:07). Av `test_kveldshenting.py` er bare den nye testen kjørt.
+
 ### Åpne punkter
-- Koden for del 2 er ikke skrevet, så testene feiler på grenen.
+- Hele settet og `--dokumentene` er ikke kjørt etter koden for del 2. Mange testfiler leser stripa, Innstillinger, hentingen og `docs/hjelp.md`.
+- Dokumentene er ikke oppdatert ennå: `prd.md` (FR-110, NFR-01) med `prd-endringslogg.md`, `epics.md`, `sprint-status.yaml`, `EXPERIENCE.md` og «?»-teksten «Neste henting:» i `src/hjelpetekster.py`.
+- Gjennomgangen av del 2 er ikke tatt, og grenen er ikke oppdatert mot main (`c8f47ec`).
