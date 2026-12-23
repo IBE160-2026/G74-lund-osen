@@ -364,28 +364,34 @@ class TestHentingen:
         bonuskvoten, også når hentingen selv brukte den."""
         from test_fetch_prices import KALL, kvote
 
+        # Rettet 2026-12-22 (story 2.28, gruppens svar 20.12 kl. 21:29 og 23:00):
+        # her hentet hentingen selv med KALL kall fra bonuskvoten. Hentingen
+        # bruker den aldri, saa den stopper med 0 kall og kode 1. Basen lages
+        # og migreres foerst, som webserveren gjoer, saa lista proeves.
+        hent.base.parent.mkdir(parents=True)
+        aapne_base(hent.base).close()
         liste = FalskListe()
-        _, kall, ut = hent(liste, les_kvote=kvote(brukt=20, bonus=463))
-        assert len(kall) == KALL
+        kode, kall, ut = hent(liste, kode=True, les_kvote=kvote(brukt=20, bonus=463))
+        assert kode == 1 and kall == [] and KALL == 16
         assert liste.kall == []
         assert _kodene(hent.base) == [] and not hent.mapper[0].exists()
         assert "bonuskvoten" in ut.split("Lista over Oslo Børs", 1)[1]
 
     def test_kvoten_kan_ikke_leses(self, hent):
         """AK2: ville feilet hvis lista ble hentet uten at kvoten var lest.
-        Hentingen henter likevel, som før."""
+        Rettet 2026-12-23 (story 2.28, ECH2 i gjennomgangen, gruppens svar
+        kl. 13:20 og 13:35): hentingen stopper med 0 kall og kode 1, og lista
+        hentes heller ikke. Var «Hentingen henter likevel, som før»."""
         import requests
-
-        from test_fetch_prices import KALL
 
         def feiler(_noekkel):
             raise requests.ConnectionError("ConnectionError")
 
         liste = FalskListe()
-        _, kall, ut = hent(liste, les_kvote=feiler)
-        assert len(kall) == KALL
+        kode, kall, ut = hent(liste, kode=True, les_kvote=feiler)
+        assert kode == 1 and kall == []
         assert liste.kall == [] and _kodene(hent.base) == []
-        assert "0 kall brukt" in ut.split("Lista over Oslo Børs", 1)[1]
+        assert "0 kall brukt" in ut
 
     def test_et_kall_som_feiler_endrer_ikke_hentingen(self, hent):
         """AK4: ville feilet hvis en feil i kallet stoppet hentingen, endret

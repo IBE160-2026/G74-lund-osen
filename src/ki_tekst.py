@@ -117,7 +117,14 @@ from ki_prompt import PROMPTVERSJON
 from ki_visning import MODELL_KLAR_FIL
 from kilogg import AKSJE, DAG, Emne, IkkeInnevaerendeBoersdag, KIRad, Reservetekst
 from kursdata import AKSJEUNIVERS, Aksje
-from lagring_sqlite import SqliteIndekslager, SqliteKILogg, SqliteKurslager, SqliteVurderingslager, aapne_base
+from lagring_sqlite import (
+    ForrigeDag,
+    SqliteIndekslager,
+    SqliteKILogg,
+    SqliteKurslager,
+    SqliteVurderingslager,
+    aapne_base,
+)
 from moenstrene import lag_moenstrene
 from vurderingsdata import Vurdering
 
@@ -467,6 +474,7 @@ def lag_ki_tekster(
     foerste_henting: bool = False,
     med_dagen: bool = False,
     merke: Path | None = None,
+    forrige_dag: ForrigeDag | None = None,
 ) -> bool:
     """KI-raden for hver aksje som har en vurdering og mangler raden.
 
@@ -480,6 +488,12 @@ def lag_ki_tekster(
     (foerste_dag i SqliteKILogg). Steget stopper hvis forrige boersdag
     regnet fra klokka ikke lenger er dato, og sier nei til tjenesten uten aa
     love en ny kjoering (gjennomgangen, BH6, ECH1).
+
+    Story 2.28 (gruppens svar 22.12 kl. 11:55, valg a): forrige_dag er bildet
+    hentingen tok i starten av kjoeringen, foer vurderingene ble skrevet, og
+    loggen godtar dagen bare naar vurdering og loggens tabell var tomme i det.
+    Uten bildet tas det naar loggen lages, og da har vurdering alt radene
+    fra samme kjoering, saa dagen avvises.
     """
 
     def skrivbar() -> date:
@@ -511,7 +525,7 @@ def lag_ki_tekster(
         return True
     try:
         vurderinger = SqliteVurderingslager(tilkobling, klokke, lista)
-        logg = SqliteKILogg(tilkobling, klokke, foerste_dag=dato if foerste_henting else None)
+        logg = SqliteKILogg(tilkobling, klokke, foerste_dag=(forrige_dag or dato) if foerste_henting else None)
         mangler: list[tuple[Aksje, Vurdering]] = []
         for aksje in lista:
             vurdering = vurderinger.les(aksje.symbol, dato)
@@ -552,11 +566,15 @@ def lag_ki_tekster(
             raise IkkeInnevaerendeBoersdag(dato.isoformat())
         if grunn and foerste_henting:
             # Gjennomgangen av 2.3c, ECH1: etter foerste henting er dagen
-            # ikke inneveerende boersdag, saa teksten kan ikke lages senere.
+            # ikke inneveerende boersdag. Rettet 2026-12-23 (story 2.28, ECH1,
+            # gruppens svar kl. 13:35): en ny start foer kl. 22 samme dag lager
+            # teksten naar ki_logg ikke har rader for dagen. Var «kan ikke
+            # lages senere».
             skriv(
                 f"Ingen KI-tekst for børsdagen {dato.isoformat()}: {grunn}. Ingen rader er skrevet i "
-                "KI-loggen, og teksten for den dagen kan ikke lages senere, fordi den ikke er "
-                "inneværende børsdag (AD-7). Kveldens henting lager tekstene for dagens børsdag. "
+                "KI-loggen. Teksten for den dagen lages ved en ny start før kl. 22 i dag, når modellen "
+                "er klar, og ellers aldri, fordi dagen da ikke er inneværende børsdag (AD-7). "
+                "Kveldens henting lager tekstene for dagens børsdag. "
                 # Story 3.7 (tillegg 1): ogsaa her hvor det staar hvordan den slaas paa.
                 f"{_hva_naa(grunn)}."
             )

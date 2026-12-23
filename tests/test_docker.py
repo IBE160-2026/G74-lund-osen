@@ -692,7 +692,11 @@ class TestReadme:
         spesifikasjonen), mockupen 02:00 (`ec26817d`) tok ut bonuskvoten, og
         tiden er målt (svaret kl. 18:35)."""
         topp = _seksjon(VELG_VEI_PIL)
-        assert "Første gang før kl. 22 henter den forrige børsdag, så du ser kursene og signalet med en gang." in topp
+        # Rettet 2026-12-23 (story 2.28, AK3 i gjennomgangen, gruppens svar kl. 13:20): ikke bare første gang.
+        assert (
+            "Før kl. 22 en børsdag henter den forrige børsdag når den mangler, også første gang, så du ser kursene og "
+            "signalet med en gang." in topp
+        )
         assert "er demoen veien for å se appen med en gang" not in topp
         klar = [l for l in _tabellen().splitlines() if l.startswith("| Klar |")]
         assert klar == [
@@ -701,8 +705,14 @@ class TestReadme:
             "ettertid» og uten KI-tekst | Med en gang |"
         ], klar
         steg8 = _steg("Den ekte versjonen", 8)
-        assert "Første gang går det når som helst; før kl. 22 en børsdag gir den forrige børsdag." in steg8
-        assert "når basen er tom, kan du også hente på dagtid og i helgen" in _hjelp()
+        # Rettet 2026-12-23 (story 2.28, AK3 i gjennomgangen, gruppens svar kl. 13:20).
+        assert "Før kl. 22, og i helgen, henter den forrige børsdag når den mangler." in steg8
+        # Rettet 2026-12-23 (story 2.28, gruppens svar kl. 12:56): hjelpen sier at forrige børsdag hentes før kl. 22
+        # når den mangler, ikke bare når basen er tom. Var «når basen er tom, kan du også hente …».
+        assert (
+            "Du kan også hente på dagtid og i helgen: da henter den siste fullførte børsdag, før kl. 22 en børsdag altså forrige børsdag når den mangler"
+            in _hjelp()
+        )
 
     def test_demoen_foerst_og_zip_foer_kommandoene(self):
         """Story 3.3c: demoen står foerst, fordi faglaerer proever den (gruppen
@@ -2325,7 +2335,16 @@ HOEYDE_PAA_AKSJESIDEN = 2258
 # Story 8.53, «De 18 mest omsatte» og linja om Min liste, med rettingene etter gjennomgangen (gruppens svar 20.12 kl. 21:20, 21:23, 23:34 og 23:40; ferdige_lister.py, valg.py, dagsgrunnlag.py, ki_oppsett.py, app.py, hjelpetekster.py, _ki_oppsett.html og ferdig_liste.html): regnet ut på nytt 20.12 etter rettingene, uten nye bilder; bildene tas i neste bilderunde (issues.md). Var 88a4cf23....
 # Story 8.54, de små rettingene etter 4.4 (gruppens svar 20.12 kl. 21:57, d, e, f, g og h; tallformat.py, ki_oppsett.py, ferdige_lister.py, app.py, index.html, ferdig_liste.html og stil.css): regnet ut på nytt 21.12 etter g og h, uten nye bilder; bildene tas i neste bilderunde (issues.md). Var dfe6b35f....
 # Story 8.54, rettingene etter gjennomgangen og svaret om innledningen (gruppens svar 21.12 kl. 17:31 og 17:51; app.py, ki_dagen.py, ki_oppsett.py, ferdig_liste.html og stil.css): regnet ut på nytt 21.12 til slutt, etter alle rettingene (AK1), uten nye bilder; bildene tas i neste bilderunde (issues.md). Var d986c287....
-AVTRYKK_BAK_AKSJESIDEN = "7027375eeb32ce13b76cfaab710c38f28e3f5df2647d2da8c60b8100a71782c8"
+# Rettet 2026-12-22 (story 2.28, gruppens svar kl. 20:21): avtrykkene er regnet
+# på nytt fordi src/lagring_sqlite.py er endret (bildet av forrige børsdag fra
+# starten av kjøringen, unntaket fra AD-7). Bildene er ikke tatt på nytt, fordi
+# endringen ikke endrer noe demosidene viser. Med main-versjonen av fila
+# (46b65544) ga hvert avtrykk det som sto her før.
+# Rettet 2026-12-23 (story 2.28, gruppens svar kl. 13:20 og 13:35: ECH1, ECH2, BL1–BL3): regnet på
+# nytt fordi src/fetch_prices.py, src/lagring_sqlite.py og src/ki_tekst.py er endret. Bildene er ikke
+# tatt på nytt, fordi endringene bare gjelder hentingen og utskriften, ikke noe demosidene viser.
+# Var d33303ac....
+AVTRYKK_BAK_AKSJESIDEN = "6c1d0db980e5437c14649c263cb13a80d8a19d1ce0f409e8f150eff8998ca906"
 SLIK_TAS_AKSJESIDEN = (
     "Aksjesiden er endret, så bildet av den viser noe annet enn demoen. Ta "
     f"{AKSJESIDEBILDET} på nytt med fremgangsmåten i spesifikasjonen 3.3b, mot /aksje/BRFE: "
@@ -2914,27 +2933,36 @@ BILDENE_PAA_MOBIL = (
 # Story 8.53, «De 18 mest omsatte» og linja om Min liste, med rettingene etter gjennomgangen (gruppens svar 20.12 kl. 21:20, 21:23, 23:34 og 23:40; ferdige_lister.py, valg.py, dagsgrunnlag.py, ki_oppsett.py, app.py, hjelpetekster.py, _ki_oppsett.html og ferdig_liste.html): regnet ut på nytt 20.12 etter rettingene, uten nye bilder; bildene tas i neste bilderunde (issues.md). Var b4dcf820..., 8115665d..., 9b3fbbaf..., c4b1a972..., 987e8e09..., 88a4cf23..., b9d2c29b... og 1a83cd6c....
 # Story 8.54, de små rettingene etter 4.4 (gruppens svar 20.12 kl. 21:57, d, e, f, g og h; tallformat.py, ki_oppsett.py, ferdige_lister.py, app.py, index.html, ferdig_liste.html og stil.css): regnet ut på nytt 21.12 etter g og h, uten nye bilder; bildene tas i neste bilderunde (issues.md). Var d708bac4..., 0ffc6cae..., 4b00a7a0..., e453a360..., 4144a0a1..., dfe6b35f..., ab8b76cb... og b978e45e....
 # Story 8.54, rettingene etter gjennomgangen og svaret om innledningen (gruppens svar 21.12 kl. 17:31 og 17:51; app.py, ki_dagen.py, ki_oppsett.py, ferdig_liste.html og stil.css): regnet ut på nytt 21.12 til slutt, etter alle rettingene (AK1), uten nye bilder; bildene tas i neste bilderunde (issues.md). Var 1f5809a0..., f812f113..., d27acc37..., 2d6af3f7..., 9012f014..., d986c287..., 76b00674... og 27582cab....
+# Rettet 2026-12-22 (story 2.28, gruppens svar kl. 20:21): avtrykkene er regnet
+# på nytt fordi src/lagring_sqlite.py er endret (bildet av forrige børsdag fra
+# starten av kjøringen, unntaket fra AD-7). Bildene er ikke tatt på nytt, fordi
+# endringen ikke endrer noe demosidene viser. Med main-versjonen av fila
+# (46b65544) ga hvert avtrykk det som sto her før.
+# Rettet 2026-12-23 (story 2.28, gruppens svar kl. 13:20 og 13:35: ECH1, ECH2, BL1–BL3): regnet på
+# nytt fordi src/fetch_prices.py, src/lagring_sqlite.py og src/ki_tekst.py er endret. Bildene er ikke
+# tatt på nytt, fordi endringene bare gjelder hentingen og utskriften, ikke noe demosidene viser.
+# Var 24078f53..., d33303ac..., 3d382473..., 85912107..., dd8d7eda... og 9ef16ab1....
 AVTRYKK_BAK_DE_NYE_BILDENE = {
-    "docs/appen/folg-en-aksje-demo.png": "feae56da3ab514ee21b2849cdaadbe07949b31da998759112d37e3c9e21d7911",
+    "docs/appen/folg-en-aksje-demo.png": "1257b7bd3828ad5141d420ebca54fbd8a66d6248ea0535c80e905afe2eb84619",
     TOPPEN_AV_OVERSIKTEN: "d560ab3cd4ecc8d18ba81cb874cfa1609ecc451df5397005cf10c9b70d2bf379",
-    "docs/appen/boersometeret-demo.png": "cbdc46657b2334be7429e7c831b72fa59a2bc811fa60278f861532404cd7ecf6",
-    "docs/appen/min-liste-demo.png": "f936f273ec8fffcdbcbb82d79898a89b84005f62fc0a033b39ec88fbd0c0d5f0",
+    "docs/appen/boersometeret-demo.png": "9c4a96e437b08cebc2ed92f8c221259765cdc26529ca2da2ed60f955e80619d7",
+    "docs/appen/min-liste-demo.png": "2e24dd972b8ff3d9be6144483148ed7a54da971c221b40f66cb6a3680f1e39c7",
     "docs/appen/mobil/oversikten-390-demo.png": "d560ab3cd4ecc8d18ba81cb874cfa1609ecc451df5397005cf10c9b70d2bf379",
-    "docs/appen/mobil/boersometeret-390-demo.png": "cbdc46657b2334be7429e7c831b72fa59a2bc811fa60278f861532404cd7ecf6",
-    "docs/appen/din-egen-liste-demo.png": "f936f273ec8fffcdbcbb82d79898a89b84005f62fc0a033b39ec88fbd0c0d5f0",
+    "docs/appen/mobil/boersometeret-390-demo.png": "9c4a96e437b08cebc2ed92f8c221259765cdc26529ca2da2ed60f955e80619d7",
+    "docs/appen/din-egen-liste-demo.png": "2e24dd972b8ff3d9be6144483148ed7a54da971c221b40f66cb6a3680f1e39c7",
     "docs/appen/investorsiden-brfe-demo.png": "7375a2384af5d154b80704445b228760a8216579d68bc1ad94ca842c46d4d7c1",
     "docs/appen/mobil/investorsiden-brfe-390-demo.png": "7375a2384af5d154b80704445b228760a8216579d68bc1ad94ca842c46d4d7c1",
-    "docs/appen/mobil/folg-en-aksje-390-demo.png": "feae56da3ab514ee21b2849cdaadbe07949b31da998759112d37e3c9e21d7911",
-    "docs/appen/mobil/notatene-brfe-390-demo.png": "7027375eeb32ce13b76cfaab710c38f28e3f5df2647d2da8c60b8100a71782c8",
-    "docs/appen/notatene-brfe-demo.png": "7027375eeb32ce13b76cfaab710c38f28e3f5df2647d2da8c60b8100a71782c8",
-    "docs/appen/notatene-min-liste-demo.png": "f936f273ec8fffcdbcbb82d79898a89b84005f62fc0a033b39ec88fbd0c0d5f0",
-    "docs/appen/innstillinger-demo.png": "c3055e94a071894f91cfef132b548c3919ed1fcf248a58c0a645e2e12b365bfa",
+    "docs/appen/mobil/folg-en-aksje-390-demo.png": "1257b7bd3828ad5141d420ebca54fbd8a66d6248ea0535c80e905afe2eb84619",
+    "docs/appen/mobil/notatene-brfe-390-demo.png": "6c1d0db980e5437c14649c263cb13a80d8a19d1ce0f409e8f150eff8998ca906",
+    "docs/appen/notatene-brfe-demo.png": "6c1d0db980e5437c14649c263cb13a80d8a19d1ce0f409e8f150eff8998ca906",
+    "docs/appen/notatene-min-liste-demo.png": "2e24dd972b8ff3d9be6144483148ed7a54da971c221b40f66cb6a3680f1e39c7",
+    "docs/appen/innstillinger-demo.png": "a45ef06d8956cd781f7f59c0c3cf6c6c21e1ca93a4cdc8cb269441780e535522",
     # Story 3.3k: de to nye bildene.
-    "docs/appen/notatpanelet-demo.png": "f936f273ec8fffcdbcbb82d79898a89b84005f62fc0a033b39ec88fbd0c0d5f0",
-    "docs/appen/vis-meg-rundt-demo.png": "f936f273ec8fffcdbcbb82d79898a89b84005f62fc0a033b39ec88fbd0c0d5f0",
+    "docs/appen/notatpanelet-demo.png": "2e24dd972b8ff3d9be6144483148ed7a54da971c221b40f66cb6a3680f1e39c7",
+    "docs/appen/vis-meg-rundt-demo.png": "2e24dd972b8ff3d9be6144483148ed7a54da971c221b40f66cb6a3680f1e39c7",
     # Story 9.21 (gruppens svar 17.11 kl. 22:18): de to nye bildene.
-    "docs/appen/signalet-dag-for-dag-demo.png": "7027375eeb32ce13b76cfaab710c38f28e3f5df2647d2da8c60b8100a71782c8",
-    "docs/appen/slett-notatet-demo.png": "e54bf06f9b004fd446fb98c7ecc921d5c57b94701f9a2e53a63fc954535ee832",
+    "docs/appen/signalet-dag-for-dag-demo.png": "6c1d0db980e5437c14649c263cb13a80d8a19d1ce0f409e8f150eff8998ca906",
+    "docs/appen/slett-notatet-demo.png": "67c5cae3e7a852e3eedd1c07614079c106650d809d01e17942de3652e84228f6",
 }
 SLIK_TAS_DE_NYE_BILDENE = (
     "Siden bak {bildet} er endret, så bildet viser noe annet enn demoen. Ta det på nytt som "
@@ -4607,6 +4635,7 @@ class TestReadmeForNybegynnere:
         om råd manglet."""
         import kursdata
         import valg
+        from boersometer import BRANSJER
 
         tekst = README.read_text(encoding="utf-8")
         innledningen = tekst.split("\n\n![", 1)[0]
@@ -4617,7 +4646,12 @@ class TestReadmeForNybegynnere:
         assert [p.split(" – ", 1)[0] for p in punktene] == [f"- {n}" for n in navn], punktene
         assert f"Den samlede signalstyrken går fra 0 til {antall}." in innledningen
         assert f"Appen viser {len(kursdata.AKSJEUNIVERS)} aksjer på Oslo Børs som omsettes mye" in innledningen
-        assert f"Med «Følg en aksje» kan listen utvides til {valg.TAK} aksjer." in innledningen
+        # Rettet 2026-12-23 (story 2.28, gruppens svar kl. 13:07): setningen har fått de 13
+        # bransjene (meldingene kl. 11:40 og den om å slå sammen setningene), med tallet fra BRANSJER.
+        assert (
+            f"Med «Følg en aksje» kan listen utvides til {valg.TAK} aksjer, og du kan velge blant "
+            f"{len(BRANSJER)} bransjer på Oslo Børs, også med de ferdige listene." in innledningen
+        )
         assert "Appen gir ingen kjøps- eller salgsråd." in innledningen
         assert innledningen.endswith("\n\n" + SETNINGEN_OM_EKSTRA)
         assert "under utvikling" not in innledningen and "ikke ferdig" not in innledningen
@@ -4865,7 +4899,9 @@ EKSTRA_FERDIG = (
     # Story 9.35 (mockupen 02:00): tilbake-lenken.
     ("tilbake-lenken",),
     # Story 8.19 (tillegg 5 til 10.11, svaret 12.11 kl. 20:04): linja bak «Oppdatert» er flettet.
-    ("«oppdatert»", "nye kurser tidligst"),
+    # Rettet 2026-12-23 (story 2.28, gruppens svar kl. 12:56): slått sammen med «Kurser om morgenen» til
+    # punktet «Hentingen», så lista har 8 punkter. Var («oppdatert», «nye kurser tidligst») og et eget punkt.
+    ("forrige børsdag", "«oppdatert»", "nye kurser tidligst"),
     # Story 8.28 (tillegg 2 til 9.11, svarene 12.11 kl. 20:04 og 20:06): lista er flettet.
     # Rettet 2026-12-20 (story 8.53, gruppens svar kl. 21:20): lista heter «De 18 mest omsatte». Var «de 15 mest omsatte».
     ("«de 18 mest omsatte»", "ferdig liste"),
@@ -5205,7 +5241,9 @@ AVTRYKK_I_PILENE = {
     # Var 4c44ab69....
     # Story 9.35 (gruppens svar 14.12 kl. 13:50 og 13:55, `f092764c`): avsnittet om kallene og prisene
     # er skrevet som i README-en. Var 5070de9c....
-    "Den ekte versjonen": "40d4fc4381ba1628fe4f2f05c7248a0687ce9612ccbe2708f2fdaacfc5cb8470",
+    # Rettet 2026-12-23 (story 2.28, AK3 i gjennomgangen, gruppens svar kl. 13:20): steg 8 sier
+    # at forrige børsdag hentes før kl. 22 når den mangler, ikke bare første gang. Var 40d4fc43....
+    "Den ekte versjonen": "cb7c24d4b80aa6a8a528808ddc3ae30b185869f8b057c59f7feb2063019a0297",
     # Instruksjonen 08.11 kl. 13:00 (regel 19): utdraget fra designtavla 08.11
     # i «Dokumentene». Var d80b9ef9..., og cda0d0fd... med «kort fortalt»,
     # som test_de_gamle_ordene_staar_ikke_igjen ikke tillater.
@@ -5227,7 +5265,8 @@ AVTRYKK_I_PILENE = {
     # delen under overskriften, uten streken under, og har plassholderne for 8.48,
     # bildehistorikken og refleksjonsrapporten. Settes på nytt når de fylles. Var bd0c8136....
     # Gruppens svar 15.12 kl. 10:19 (steg 1 d): «README er oppdatert 15.12.» Var 9575b944....
-    "Dokumentene": "dc7970c7003ef2f348dff09cea84ca002d3a5ff4e2be4456ad4d078be089d664",
+    # Rettet 2026-12-23 (story 2.28, gruppens svar kl. 12:56): «README er oppdatert 23.12.» Var dc7970c7....
+    "Dokumentene": "f6f0882aaa5595ba34b9212d4406f48cadf8b40e2c9528faa437bcd2d557b07b",
     # Instruksjonen 08.11 kl. 13:00 (regel 19): skissene fra 06.11 ble
     # bygget 07.11 i 8.20a, 8.20b og 3.4h. Var 19ecc179....
     # Gruppens ønske 09.11 kl. 22:01 (regel 19): investorsiden ved 390 px i
@@ -5281,7 +5320,9 @@ AVTRYKK_I_PILENE = {
 AVTRYKK_I_KOM_I_GANG = {
     # Story 9.35 (gruppens svar 14.12 kl. 14:35, `31809510`): lenketeksten «Den ekte versjonen».
     # Var a21fbc0c....
-    VELG_VEI_PIL: "ec005ad0623725e1f4f233752f5220294abcadea59b0de7b760ad4379acdcf51",
+    # Rettet 2026-12-23 (story 2.28, AK3 i gjennomgangen, gruppens svar kl. 13:20): forrige børsdag
+    # hentes før kl. 22 når den mangler, også første gang. Var ec005ad0....
+    VELG_VEI_PIL: "4ee4bc87c621389906e510187aaad0a61ff5ee631e9808dfd657bd5ca67acecc",
     # Story 9.35 (gruppens svar 14.12 kl. 15:20, `29675689`): Mac er ikke prøvd. Var edb9feea....
     "Du trenger": "91951d9cac636e4b5bfc5806cabed2ffc1e8958e731e0f7e0d1122da1ce2a9a8",
     # Story 9.35 (svarene 14.12 kl. 14:05–15:10, `bcc2f20f`): «Velg versjon» lenker til tabellen

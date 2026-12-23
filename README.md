@@ -14,7 +14,7 @@ OSE står for Oslo Stock Exchange, mens Signal viser til de tre faktorene vi und
 
 En kursendring alene forteller ikke hele historien. Ved å se de tre faktorene i sammenheng får vi et bedre bilde av utviklingen. Hver faktor som gir utslag, gir ett poeng. Den samlede signalstyrken går fra 0 til 3.
 
-Appen viser 15 aksjer på Oslo Børs som omsettes mye, fra minst åtte bransjer. Med «Følg en aksje» kan listen utvides til 18 aksjer. Beregningene gjøres med vanlig programkode, mens KI kan forklare signalet med ord. Appen gir ingen kjøps- eller salgsråd.
+Appen viser 15 aksjer på Oslo Børs som omsettes mye, fra minst åtte bransjer. Med «Følg en aksje» kan listen utvides til 18 aksjer, og du kan velge blant 13 bransjer på Oslo Børs, også med de ferdige listene. Beregningene gjøres med vanlig programkode, mens KI kan forklare signalet med ord. Appen gir ingen kjøps- eller salgsråd.
 
 Under «Ekstra» i «Status» finner du det som er utviklet utover briefen.
 
@@ -118,7 +118,7 @@ Demoen og den ekte versjonen kan ikke kjøre samtidig. Lukk den ene før du åpn
 
 | | Den ekte versjonen | Demoen |
 |---|---|---|
-| Kurser | Ekte sluttkurser fra Oslo Børs, hentet fra EODHD når appen startes etter kl. 22 på en børsdag. Dagens vurdering lagres per aksje | Oppdiktede selskaper og kurser («Demoversjon») |
+| Kurser | Ekte sluttkurser fra Oslo Børs, hentet fra EODHD når appen startes etter kl. 22 på en børsdag, og før kl. 22 for forrige børsdag hvis den mangler. Dagens vurdering lagres per aksje | Oppdiktede selskaper og kurser («Demoversjon») |
 | Trenger | En gratis nøkkel fra EODHD, og 9,5 GB ledig, eller 15,3 GB hvis Ollama ikke er installert fra før, for KI-teksten på Windows | Ingen konto og ingen nøkkel |
 | Klar | Etter første henting, som skjer når appen startes første gang (ca. 8 minutter). Før kl. 22 på en børsdag hentes forrige børsdag. Børsdagene før får signalet regnet i ettertid, merket «i ettertid» og uten KI-tekst | Med en gang |
 | KI-tekst | Gemma på maskinen, installert automatisk første gang på Windows, eller en egen nøkkel til en KI-tjeneste. Uten modell sier siden hvorfor | Ferdige tekster for siste dag, også «Børsdagen kort fortalt», laget én gang med Gemma |
@@ -185,7 +185,7 @@ Appen kjøres lokalt. Ingen nøkkel følger med appen eller repoet.
 - Faste bransjer, «Følg en aksje» med hele lista fra Oslo Børs, og «Din egen liste» med nøkkelstatusen og ferdige lister
 - «Omvisning» i to deler: «Hvilke aksjer skilte seg ut – og hvorfor?» og «Slik bruker du resten av appen», som starter av seg selv de tre første gangene
 - Tilbake-lenken som viser siden du kom fra
-- Bak «Oppdatert» øverst: når nye kurser tidligst kan hentes, i den ekte versjonen
+- Hentingen: før kl. 22 på en børsdag henter appen forrige børsdag når den mangler, med vurdering og KI-tekst, og bak «Oppdatert» står når nye kurser tidligst kan hentes
 - «De 18 mest omsatte» på hele børsen som ferdig liste, ved siden av bransjelistene
 
 ### Senere, ikke i v1
@@ -194,7 +194,6 @@ Appen kjøres lokalt. Ingen nøkkel følger med appen eller repoet.
 - **Mobil:** appen svarer bare på maskinen den kjører på. Bildene ved 390 px viser at sidene passer på en smal skjerm.
 - **Børsmeldinger:** Euronext hadde ikke gitt tillatelse til automatisert henting innen fristen 28.09, så plan B gjelder.
 - **Lengre historikk:** gratiskontoen hos EODHD gir ett år bakover. Lengre krever en betalt konto og en børskalender for årene før 2026.
-- **Kurser om morgenen:** appen henter nye kurser bare etter kl. 22 på en børsdag. Er PC-en av om kvelden, mangler gårsdagen til neste kveld. Neste steg er å hente forrige børsdag når appen åpnes, hvis den mangler.
 - **Omsetningen i «Følg en aksje»:** i en ny installasjon måles omsetningen bare av den valgfrie kveldsjobben, så aksjene appen ikke følger, står som «ikke målt ennå». Neste steg er å måle med kallene som er til overs når appen henter etter kl. 22.
 
 «Ferdig» betyr flettet til main. Rundt appen er dette også ferdig: brukertestene og README-prøvene, README-en med installasjonen samlet, ruff i CI og i testene, den oppdaterte kvalitetssikringen og et ryddigere repo. Fra 29.10 går hentingen av seg selv hver kveld på en PC i gruppen. Detaljene står i [sprintstatusen](_bmad-output/implementation-artifacts/sprint-status.yaml) og i [planen](_bmad-output/planning-artifacts/epics.md).
@@ -216,7 +215,7 @@ Det tar 13 minutter i CI (kjøringen 14.12). Hvordan du installerer uv, hvilke t
 
 ## Dokumentene
 
-README er oppdatert 15.12. Eldre dokumenter kan ha tekst som er utdatert; rettelsene står som daterte linjer, og README gjelder hvis noe spriker.
+README er oppdatert 23.12. Eldre dokumenter kan ha tekst som er utdatert; rettelsene står som daterte linjer, og README gjelder hvis noe spriker.
 
 `docs/` viser hvordan vi kom fram til noe og hvilken rolle KI spilte, og `_bmad-output/` viser hva vi kom fram til.
 

@@ -687,6 +687,11 @@ def test_main_skriver_fila_for_norsk_dato_uten_noekkel(tmp_path, monkeypatch):
 
     def get(url, params, timeout):
         ticker = url.rsplit("/", 1)[1]
+        # Rettet 2026-12-23 (story 2.28, ECH2, gruppens svar kl. 13:35): /api/user svarer med en
+        # kvote som kan leses, fordi hentingen ellers stopper med 0 kall. Var en serie, som ga
+        # «Henter likevel».
+        if ticker == "user":
+            return falsk_respons(200, ticker, params["api_token"], kvote(dato="2026-09-24")(None))
         return falsk_respons(200, ticker, params["api_token"], serie_til(date(2026, 9, 25)))
 
     monkeypatch.setattr(fp.requests, "get", get)
@@ -1509,6 +1514,10 @@ class TestVurderingenISammeKjoering:
 
         def get(url, params, timeout):
             ticker = url.rsplit("/", 1)[1]
+            # Rettet 2026-12-23 (story 2.28, ECH2, gruppens svar kl. 13:35): /api/user svarer med
+            # en kvote som kan leses. Var en serie, som ga «Henter likevel».
+            if ticker == "user":
+                return falsk_respons(200, ticker, params["api_token"], kvote()(None))
             return falsk_respons(200, ticker, params["api_token"], serie_til(TIRSDAG_22_09))
 
         monkeypatch.setattr(fp.requests, "get", get)
@@ -2092,18 +2101,23 @@ class TestKvoten:
         assert kode == 1 and kall == []
         assert "15 kall igjen av dagens og 0 i bonuskvoten. Hentingen trenger 16. 0 kall brukt." in ut
 
-    def test_15_igjen_tar_ett_kall_fra_bonusen(self, stier):
+    def test_15_igjen_tar_ikke_kall_fra_bonusen(self, stier):
+        # Rettet 2026-12-22 (story 2.28, gruppens svar 20.12 kl. 21:29 og 23:00):
+        # her ble ett kall tatt fra bonuskvoten. Hentingen bruker den aldri.
         raa, base = stier
-        fil, kall, ut = kjoer_23(raa, base, OEYEBLIKK_22_09, les_kvote=kvote(brukt=5, bonus=463))
-        assert fil is not None and len(kall) == 16
-        assert "Kvoten: 15 kall igjen av dagens. 1 kall tas fra bonuskvoten" in ut
+        kode, kall, ut = kjoer_23_kode(raa, base, OEYEBLIKK_22_09, ingen_kall, les_kvote=kvote(brukt=5, bonus=463))
+        assert kode == 1 and kall == []
+        assert "Kvoten: 15 kall igjen av dagens og 463 i bonuskvoten. Hentingen trenger 16. 0 kall brukt." in ut
+        assert "tas fra bonuskvoten" not in ut
 
-    def test_under_15_med_bonus_henter_og_sier_hvor_mange(self, stier):
-        """Ville feilet hvis bonusen ikke ble talt med (K2)."""
+    def test_under_15_med_bonus_gir_0_kall(self, stier):
+        """Ville feilet hvis bonusen ble brukt (K2 fra 2.3 er erstattet av 2.28)."""
+        # Rettet 2026-12-22 (story 2.28, gruppens svar 20.12 kl. 21:29 og 23:00):
+        # her ble 6 kall tatt fra bonuskvoten.
         raa, base = stier
-        fil, kall, ut = kjoer_23(raa, base, OEYEBLIKK_22_09, les_kvote=kvote(brukt=10, bonus=463))
-        assert fil is not None and len(kall) == 16
-        assert "6 kall tas fra bonuskvoten" in ut
+        kode, kall, ut = kjoer_23_kode(raa, base, OEYEBLIKK_22_09, ingen_kall, les_kvote=kvote(brukt=10, bonus=463))
+        assert kode == 1 and kall == []
+        assert "Hentingen bruker aldri bonuskvoten (story 2.28)" in ut
 
     def test_under_15_uten_nok_bonus_gir_0_kall_og_kode_1(self, stier):
         raa, base = stier
@@ -2155,8 +2169,10 @@ class TestKvoten:
         ],
         ids=["unntak", "tekst", "liste", "tomt", "felt-mangler", "bool", "dato", "dato-none"],
     )
-    def test_svar_som_ikke_kan_leses_gir_henting(self, stier, svar):
-        """Ville feilet hvis et ulesbart svar stoppet hentingen (K3)."""
+    def test_svar_som_ikke_kan_leses_gir_0_kall(self, stier, svar):
+        """Rettet 2026-12-23 (story 2.28, ECH2 i gjennomgangen, gruppens svar
+        kl. 13:20 og 13:35): et ulesbart svar stopper hentingen med 0 kall og
+        kode 1. Var «gir henting» (K3)."""
         raa, base = stier
 
         def les(_):
@@ -2164,9 +2180,9 @@ class TestKvoten:
                 raise svar
             return svar
 
-        fil, kall, ut = kjoer_23(raa, base, OEYEBLIKK_22_09, les_kvote=les)
-        assert fil is not None and len(kall) == 16
-        assert "Kvoten kunne ikke leses" in ut
+        kode, kall, ut = kjoer_23_kode(raa, base, OEYEBLIKK_22_09, ingen_kall, les_kvote=les)
+        assert kode == 1 and kall == []
+        assert "Kvoten kunne ikke leses" in ut and "0 kall brukt" in ut
 
     @pytest.mark.parametrize("brukt, bonus", [(0, 0), (10, 463), (10, 0)])
     def test_navn_og_epost_staar_aldri_i_utskriften(self, stier, brukt, bonus):
@@ -2191,7 +2207,8 @@ class TestKvoten:
         def les(_):
             raise requests.ConnectionError(f"https://eodhd.com/api/user?api_token={NOEKKEL}")
 
-        _, _, ut = kjoer_23(raa, base, OEYEBLIKK_22_09, les_kvote=les)
+        # Rettet 2026-12-23 (story 2.28, ECH2 i gjennomgangen, gruppens svar kl. 13:20 og 13:35): 0 kall og kode 1.
+        _, _, ut = kjoer_23_kode(raa, base, OEYEBLIKK_22_09, ingen_kall, les_kvote=les)
         assert "ConnectionError" in ut and NOEKKEL not in ut
 
 
@@ -2371,16 +2388,18 @@ class TestEtterGjennomgangen:
         assert "HTTP 401" in ut and "EODHD_API_KEY" in ut and "0 kall brukt" in ut
         assert list(raa.iterdir()) == []
 
-    def test_serverfeil_fra_kvoten_gir_henting(self, stier):
-        """BH2: andre HTTP-feil er et ulesbart svar, og da hentes det."""
+    def test_serverfeil_fra_kvoten_gir_0_kall(self, stier):
+        """BH2: andre HTTP-feil er et ulesbart svar. Rettet 2026-12-23 (story
+        2.28, ECH2 i gjennomgangen, gruppens svar kl. 13:20 og 13:35): da blir
+        det 0 kall og kode 1, ogsaa om kvelden. Var «da hentes det»."""
         raa, base = stier
 
         def les(_):
             raise requests.HTTPError("HTTP 500 Internal Server Error")
 
-        fil, kall, ut = kjoer_23(raa, base, OEYEBLIKK_22_09, les_kvote=les)
-        assert fil is not None and len(kall) == KALL
-        assert "HTTP 500" in ut and "Henter likevel" in ut
+        kode, kall, ut = kjoer_23_kode(raa, base, OEYEBLIKK_22_09, ingen_kall, les_kvote=les)
+        assert kode == 1 and kall == []
+        assert "HTTP 500" in ut and "Henter likevel" not in ut and "0 kall brukt" in ut
 
     def test_programmeringsfeil_i_kvoten_synes(self, stier):
         """BH3: en AttributeError gir ikke henting uten kvotesjekk."""
@@ -2399,18 +2418,21 @@ class TestEtterGjennomgangen:
         with pytest.raises(fp.UlesbarKvote, match=felt):
             fp.tolk_kvote(svar, date(2026, 9, 22))
 
-    def test_brukt_over_grensen_gir_0_igjen_og_bonusen_fullfoerer(self, stier):
+    def test_brukt_over_grensen_gir_0_igjen_og_0_kall(self, stier):
         """VG2: etter kall 21 er apiRequests over 20. Ville feilet uten max(…, 0)."""
+        # Rettet 2026-12-22 (story 2.28, gruppens svar 20.12 kl. 21:29 og 23:00):
+        # her fullfoerte bonuskvoten med 16 kall. Hentingen bruker den aldri.
         raa, base = stier
-        fil, kall, ut = kjoer_23(raa, base, OEYEBLIKK_22_09, les_kvote=kvote(brukt=25, bonus=463))
-        assert fil is not None and len(kall) == KALL
-        assert "Kvoten: 0 kall igjen av dagens. 16 kall tas fra bonuskvoten" in ut
+        kode, kall, ut = kjoer_23_kode(raa, base, OEYEBLIKK_22_09, ingen_kall, les_kvote=kvote(brukt=25, bonus=463))
+        assert kode == 1 and kall == []
+        assert "Kvoten: 0 kall igjen av dagens og 463 i bonuskvoten. Hentingen trenger 16. 0 kall brukt." in ut
 
     def test_ulesbart_svar_med_navn_og_epost_viser_ingen_verdier(self, stier):
         """VG6 og VG7: feilteksten nevner feltnavn, aldri en verdi fra svaret."""
         raa, base = stier
         les = kvote(brukt="x", dato="igaar", name="Kari Testesen", email="kari@eksempel.no")
-        _, _, ut = kjoer_23(raa, base, OEYEBLIKK_22_09, les_kvote=les)
+        # Rettet 2026-12-23 (story 2.28, ECH2 i gjennomgangen, gruppens svar kl. 13:20 og 13:35): 0 kall og kode 1.
+        _, _, ut = kjoer_23_kode(raa, base, OEYEBLIKK_22_09, ingen_kall, les_kvote=les)
         assert "Kvoten kunne ikke leses" in ut and "apiRequests" in ut
         for verdi in ("Kari", "kari@eksempel.no", "igaar", "'x'"):
             assert verdi not in ut
@@ -3943,14 +3965,16 @@ class TestFoersteDagILagrene:
             lager.skriv("DNB", MANDAG_21_09, Grunn.SYMBOL_FEILET)
 
     def test_vurdering_naar_tabellen_har_en_annen_dato(self, tilkobling):
-        """Ville feilet hvis foerste_dag kunne fylle inn en dag i en base med
-        historikk."""
+        """Story 2.28 (svar 1a): forrige boersdag godtas ogsaa i en base med
+        historikk, naar den dagen ikke har noen rad. Ville feilet hvis
+        unntaket bare gjaldt en tom tabell."""
+        # Rettet 2026-12-22 (story 2.28, gruppens svar 20.12 kl. 21:29 og 23:00):
+        # her ble raden avvist. Testene av unntaket er i test_siste_boersdag_2_28.py.
         SqliteVurderingslager(tilkobling, lambda: _utc(2026, 9, 18, 20, 30)).skriv(
             "DNB", date(2026, 9, 18), Grunn.SYMBOL_FEILET
         )
         lager = SqliteVurderingslager(tilkobling, lambda: DAGTID_22_09, foerste_dag=MANDAG_21_09)
-        with pytest.raises(ValueError, match="ikke inneveerende boersdag"):
-            lager.skriv("EQNR", MANDAG_21_09, Grunn.SYMBOL_FEILET)
+        assert lager.skriv("EQNR", MANDAG_21_09, Grunn.SYMBOL_FEILET)
 
     def test_vurdering_for_en_eldre_dag(self, tilkobling):
         """foerste_dag maa vaere boersdagen rett foer. Ville feilet hvis en
@@ -4008,8 +4032,13 @@ class TestFoersteHentingEtterGjennomgangen:
             )
         finally:
             tilkobling.close()
-        fil, kall, ut = kjoer_23(raa, base, DAGTID_22_09, ingen_kall, ingen_noekkel, ingen_kall)
-        assert fil is None and kall == [] and "klokka er ikke 22:00 i Oslo" in ut
+        # Rettet 2026-12-22 (story 2.28, gruppens svar 20.12 kl. 21:29 og 23:00):
+        # her ga en base med kurser 0 kall foer kl. 22. Den er fortsatt ikke
+        # tom, men mandagen har ingen rad i vurdering, saa den hentes (AK1).
+        assert not fp.base_er_tom(base)
+        fil, kall, ut = kjoer_23(raa, base, DAGTID_22_09, som_api_et([]))
+        assert fil == raa / "kurser-raa-2026-09-21.json" and len(kall) == KALL
+        assert "første henting" not in ut and "Basen mangler forrige børsdag, 2026-09-21" in ut
 
     def test_en_base_som_ikke_kan_leses_er_ikke_tom(self, stier):
         """Ville feilet hvis en base som ikke kan leses, ga foerste henting
@@ -4037,28 +4066,28 @@ class TestFoersteHentingEtterGjennomgangen:
         kode, kall, ut = kjoer_23_kode(raa, base, DAGTID_22_09, ingen_kall, les_kvote=kvote(brukt=10, bonus=463))
         assert kode == 1 and kall == [] and "bruker ikke bonuskvoten" in ut
 
-    @pytest.mark.parametrize("bonus, henter", [(0, False), (11, False), (12, True)])
-    def test_kvelden_etter_foerste_henting(self, stier, bonus, henter):
-        """16 kall brukt paa dagtid. Kvelden trenger 12 fra bonuskvoten; ellers
-        0 kall, og 22.09 faar aldri signal. Ville feilet hvis utskriften og
-        koden sa noe annet enn vurder_kvote gjoer (BH1, ECH2, VG3)."""
+    @pytest.mark.parametrize("bonus", [0, 11, 12, 463])
+    def test_kvelden_etter_foerste_henting(self, stier, bonus):
+        """16 kall brukt paa dagtid. Kvelden faar 0 kall, uansett bonuskvoten.
+        Ville feilet hvis utskriften og koden sa noe annet enn kvotesjekken
+        gjoer (BH1, ECH2, VG3)."""
         # Rettet 2026-11-14 (story 2.17, gruppens svar kl. 05:41-05:49): her sto
         # «dagens børsdag får aldri signal» og «regnes aldri bakover». Uten
         # kvelden faar 22.09 ingen kveldsrad, og neste henting regner signalet
         # for den i ettertid.
+        # Rettet 2026-12-22 (story 2.28, gruppens svar 20.12 kl. 21:29 og 23:00):
+        # her hentet kvelden med 12 kall fra bonuskvoten, og utskriften sa at
+        # dagen fikk signalet i ettertid. Bonuskvoten brukes aldri, og neste
+        # henting etter at kvoten er nullstilt, henter dagen som forrige
+        # boersdag med vurdering og KI-tekst naar den skjer foer kl. 22.
         raa, base = stier
         _, _, ut = kjoer_23(raa, base, DAGTID_22_09, som_api_et([]))
-        assert "dagens børsdag får ingen vurdering fra kvelden og ingen KI-tekst" in ut
-        assert "Neste henting regner signalet for den i ettertid" in ut
+        assert "bruker den 0 kall, fordi hentingen aldri bruker bonuskvoten (story 2.28)" in ut
+        assert "med vurdering og KI-tekst når den hentingen skjer før kl. 22:00 neste børsdag" in ut
         assert "får signalet regnet i ettertid" in ut
         kvelden = kvote(brukt=16, bonus=bonus)
-        if henter:
-            fil, kall, _ = kjoer_23(raa, base, _utc(2026, 9, 22, 20, 30), som_api_et([]), les_kvote=kvelden)
-            assert fil is not None and len(kall) == KALL
-            assert sorted(datoene_i_vurdering(base)) == ["2026-09-21", "2026-09-22"]
-        else:
-            kode, kall, _ = kjoer_23_kode(raa, base, _utc(2026, 9, 22, 20, 30), ingen_kall, les_kvote=kvelden)
-            assert kode == 1 and kall == [] and datoene_i_vurdering(base) == ["2026-09-21"]
+        kode, kall, _ = kjoer_23_kode(raa, base, _utc(2026, 9, 22, 20, 30), ingen_kall, les_kvote=kvelden)
+        assert kode == 1 and kall == [] and datoene_i_vurdering(base) == ["2026-09-21"]
 
     def test_meldingen_om_les_inn(self, stier):
         """Ville feilet hvis meldingen ikke sa at --les-inn gir kurser uten
@@ -4078,7 +4107,8 @@ class TestFoersteHentingEtterGjennomgangen:
         raa, base = stier
         modell = SjekketModell("Ollama svarer ikke (kjører den?)")
         _, _, ut = kjoer_23(raa, base, DAGTID_22_09, som_api_et([]), modell=modell)
-        assert modell.kall == 0 and "kan ikke lages senere" in ut
+        # Rettet 2026-12-23 (story 2.28, ECH1, gruppens svar kl. 13:35): var «kan ikke lages senere».
+        assert modell.kall == 0 and "lages ved en ny start før kl. 22 i dag" in ut
         assert "kjoer samme kommando igjen" not in ut
 
     def test_forrige_boersdag(self):

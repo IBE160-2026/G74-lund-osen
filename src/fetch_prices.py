@@ -1,9 +1,10 @@
 """Henter sluttkurser for OSE Signal sitt aksjeunivers fra EODHD.
 
 Dette scriptet er det eneste stedet i prosjektet som bruker API-kvote.
-Ett kall per symbol, 15 aksjer og hovedindeksen, altsaa 16 kall per
-kjoering (story 2.8). Gratisnivaaet gir 20 kall i doegnet, saa det er plass
-til EN kjoering per dag og litt til. Kjoer det bevisst - ikke i loekke, og
+Ett kall per aksje i lista og ett for hovedindeksen (story 2.8): 16 kall
+med de 15, og opptil 19 med en full liste paa 18 (valg.TAK, story 2.28).
+Gratisnivaaet gir 20 kall i doegnet, saa det er plass til EN kjoering per
+doegn i GMT. Kjoer det bevisst - ikke i loekke, og
 aldri fra websiden.
 
 Hvert kall henter et helt aar. Det koster noeyaktig det samme som aa hente
@@ -155,6 +156,7 @@ from lagring_fil import (
     _hentet_fra_tekst,
 )
 from lagring_sqlite import (
+    ForrigeDag,
     SqliteEttertidslager,
     SqliteIndekslager,
     SqliteKurslager,
@@ -445,7 +447,10 @@ def vurder_kvote(igjen: int, bonus: int, antall: int) -> int | None:
     lista i basen (2.11) gis bare et annet tall. 0 betyr at dagens kall
     holder. None betyr at heller ikke bonusen dekker det, og da hentes
     ingenting. Bonusen brukes bare til aa fullfoere kveldens henting
-    (NFR-01, beslutningen 08.10 kl. 08:06).
+    (NFR-01, beslutningen 08.10 kl. 08:06). Story 2.28 (svar b, 20.12 kl.
+    23:00): hentingen bruker ikke lenger bonusen, og _henting stopper med 0
+    kall naar svaret ikke er 0. Svaret sier fortsatt hvor mange som maatte
+    vaert tatt fra bonusen.
     """
     if igjen >= antall:
         return 0
@@ -634,26 +639,36 @@ IGJEN_SENERE = (
 
 
 def _kvelden(behov: int) -> str:
-    """Story 2.3c: kveldens henting etter foerste henting paa dagtid, slik
-    vurder_kvote gjoer det (gjennomgangen, BH1, ECH2, VG2, VG3)."""
+    """Story 2.3c: kveldens henting etter en henting paa dagtid, slik
+    kvotesjekken gjoer det (gjennomgangen, BH1, ECH2, VG2, VG3). Story 2.28
+    (svar 5a og b): hentingen bruker aldri bonuskvoten, og neste henting
+    etter at kvoten er nullstilt, henter dagen som forrige boersdag."""
     return (
         f"Kveldens henting etter kl. {_grensen()} trenger {behov} kall. Er det ikke nok igjen av "
-        "dagens, tas resten fra bonuskvoten hvis den dekker det. Ellers bruker den 0 kall, og "
-        "dagens børsdag får ingen vurdering fra kvelden og ingen KI-tekst, fordi en kveldsrad bare "
-        "kan skrives for inneværende børsdag (AD-7). Neste henting regner signalet for den i "
-        "ettertid (story 2.17). Neste kveld hentes neste børsdag."
+        "dagens, bruker den 0 kall, fordi hentingen aldri bruker bonuskvoten (story 2.28). Da "
+        "hentes dagens børsdag ved neste henting etter at kvoten er nullstilt ved midnatt GMT, "
+        f"med vurdering og KI-tekst når den hentingen skjer før kl. {_grensen()} neste børsdag. "
+        "Ellers regnes signalet for den i ettertid (story 2.17)."
     )
 
 
-def _igjen_etter(foerste_henting: bool, behov: int = len(AKSJEUNIVERS) + 1) -> str:
+def _igjen_etter(foerste_henting: bool, behov: int = len(AKSJEUNIVERS) + 1, tom: bool = True) -> str:
     """Det kommandoen sier naar en aksje mangler kursen for boersdagen.
     Story 2.3c: etter foerste henting er basen ikke tom lenger, saa en ny
-    kjoering paa dagtid gir 0 kall, og aksjen faar ikke kursen for den dagen."""
+    kjoering paa dagtid gir 0 kall, og aksjen faar ikke kursen for den dagen.
+    Story 2.28: det samme etter en henting av forrige boersdag i en base som
+    ikke var tom (tom=False), fordi dagen da har rader."""
     if not foerste_henting:
         return IGJEN_SENERE
+    if tom:
+        grunn = "Basen er ikke tom lenger"
+        story = "story 2.3c"
+    else:
+        grunn = "Forrige børsdag har rader nå"
+        story = "story 2.28"
     return (
-        f"Basen er ikke tom lenger, så en ny henting før kl. {_grensen()} gir 0 kall, og "
-        f"aksjene som mangler, får ikke kursen for den dagen (story 2.3c). {_kvelden(behov)}"
+        f"{grunn}, så en ny henting før kl. {_grensen()} gir 0 kall, og "
+        f"aksjene som mangler, får ikke kursen for den dagen ({story}). {_kvelden(behov)}"
     )
 
 
@@ -884,6 +899,7 @@ def skriv_vurderinger(
     lista: tuple[Aksje, ...] = AKSJEUNIVERS,
     bare: set[str] | None = None,
     foerste_henting: bool = False,
+    forrige_dag: ForrigeDag | None = None,
 ) -> bool:
     """Dagens rad for hver aksje i lista - story 2.5, FR-408, AD-17.
 
@@ -910,8 +926,13 @@ def skriv_vurderinger(
     fikk eller hadde en rad.
 
     Story 2.3c: med foerste_henting er dato forrige boersdag, og lageret
-    godtar den bare naar vurdering ikke har en rad for en annen dato
-    (foerste_dag i SqliteVurderingslager, AD-7).
+    godtar den bare naar vurdering ikke hadde en eneste rad for den dagen i
+    bildet (_foerste_dag_godtas i lagring_sqlite, AD-7). Fra 2.28 gjelder det
+    ogsaa en base som ikke er tom.
+
+    Story 2.28: forrige_dag er bildet fra starten av kjoeringen
+    (les_bildet_av_forrige_dag), som lageret godtar dagen etter (gruppens
+    svar 22.12 kl. 11:55, valg a).
     """
     try:
         tilkobling = aapne_base(base_sti)
@@ -928,7 +949,9 @@ def skriv_vurderinger(
     sto_fra_foer: list[str] = []
     try:
         kurslager = SqliteKurslager(tilkobling, lista)
-        lager = SqliteVurderingslager(tilkobling, klokke, lista, foerste_dag=dato if foerste_henting else None)
+        lager = SqliteVurderingslager(
+            tilkobling, klokke, lista, foerste_dag=(forrige_dag or dato) if foerste_henting else None
+        )
         for aksje in lista:
             symbol = aksje.symbol
             if bare is not None and symbol not in bare:
@@ -961,7 +984,8 @@ def skriv_vurderinger(
         tilkobling.close()
 
     if foerste_henting:
-        stengt = f" (første henting, før kl. {_grensen()} {dag.isoformat()})"
+        # Story 2.28, BL3: ogsaa uten kall, naar kursene alt var i basen.
+        stengt = f" (forrige børsdag, før kl. {_grensen()} {dag.isoformat()})"
     else:
         stengt = "" if dag == dato else f" (børsen er stengt {dag.isoformat()})"
     skriv(
@@ -1661,6 +1685,26 @@ def base_er_tom(base_sti: Path) -> bool:
         tilkobling.close()
 
 
+def les_bildet_av_forrige_dag(base_sti: Path, dato: date) -> ForrigeDag | None:
+    """Bildet av forrige boersdag i starten av kjoeringen, foer noe skrives -
+    story 2.28 (gruppens svar 22.12 kl. 11:55, valg a). Basen aapnes med
+    _aapne_for_sjekken, saa ingenting skrives. Finnes basen ikke, er alle
+    tabellene tomme. Kan den ikke aapnes eller leses, er svaret None, og
+    tidskontrollen sier nei som foer."""
+    if not base_sti.exists():
+        return ForrigeDag(dato, frozenset(lagring_sqlite.UNNTAKSTABELLENE))
+    try:
+        tilkobling = _aapne_for_sjekken(base_sti)
+    except BASEFEIL:
+        return None
+    try:
+        return lagring_sqlite.bilde_av_forrige_dag(tilkobling, dato)
+    except sqlite3.Error:
+        return None
+    finally:
+        tilkobling.close()
+
+
 def manglende_vurderinger(base_sti: Path, dato: date, lista: tuple[Aksje, ...] = AKSJEUNIVERS) -> list[str]:
     """Aksjene i lista uten rad i vurdering for dato - story 2.3b, svar 6.
 
@@ -1889,9 +1933,11 @@ def _henting(
     les_kvote har ingen standardverdi, saa en test som glemmer kvoten, feiler
     i stedet for aa gaa mot nettet (AD-8); main gir hent_kvote, slik den gir
     noekkelen. Kvoten leses med les_kvote, og vurder_kvote regner med antallet aksjer
-    som hentes, ikke et fast 15: er det faerre igjen av dagens kall, men
-    bonusen dekker resten, hentes det; ellers 0 kall og kode 1. Kan svaret
-    ikke leses, hentes det. Tidskontrollen og basen gir kode 0. Filvakten
+    som hentes, ikke et fast 15: er det faerre igjen av dagens kall enn
+    hentingen trenger, blir det 0 kall og kode 1, fordi hentingen aldri
+    bruker bonuskvoten (story 2.28, svar b). Kan svaret ikke leses, blir det
+    ogsaa 0 kall og kode 1 (ECH2 i gjennomgangen av 2.28). Tidskontrollen og
+    basen gir kode 0. Filvakten
     gir kode 1, fordi basen da mangler dagen eller ikke kunne leses
     (beslutningen 08.10, BH4).
     Klokka i tidskontrollen er Oslo-tid, ogsaa i vintertid. Mangler svaret
@@ -1943,7 +1989,9 @@ def _henting(
     uten uten_tidskontroll, er det foerste henting. dato blir forrige
     boersdag, intervallet gaar til og med den, og fila, vurderingene og
     KI-tekstene gjelder den dagen (foerste_dag i lagrene, AD-7). Finnes fila
-    for den dagen alt, stopper kjoeringen med 0 kall og kode 1.
+    for den dagen alt, stopper kjoeringen med 0 kall og kode 1. Story 2.28:
+    det samme gjelder en base som ikke er tom, naar forrige boersdag ikke har
+    en eneste rad i vurdering i bildet fra starten av kjoeringen (valg a).
 
     Story 2.3b: lista er aksjene som hentes, med AKSJEUNIVERS som standard
     (AD-21). Mangler en aksje i lista kursen for boersdagen etter
@@ -1968,18 +2016,41 @@ def _henting(
 
     # Tidskontrollen (story 2.3): bare paa en boersdag, bare foer TIDSGRENSE.
     # Story 2.3c: er basen tom, er det foerste henting, og den henter forrige
-    # boersdag. En base som ikke er tom, faar 0 kall som foer.
+    # boersdag. Story 2.28 (svar 1a og 5a): det samme naar forrige boersdag
+    # ikke har en eneste rad i vurdering i en base som ikke er tom. Ellers
+    # 0 kall som foer. foerste_henting betyr fra 2.28 at kjoeringen henter
+    # forrige boersdag paa dagtid, og tom_base om det er foerste henting.
     foerste_henting = False
+    tom_base = False
+    forrige_dag: ForrigeDag | None = None
+    # ECH1 i gjennomgangen (gruppens svar 23.12 kl. 13:35): har forrige
+    # boersdag vurderinger, men ingen rader i ki_logg, lages KI-tekstene for
+    # den dagen uten kall til EODHD. Ingen rad i vurdering skrives om (AD-7).
+    bare_ki: ForrigeDag | None = None
     if er_boersdag(dag) and oeyeblikk.astimezone(OSLO).time() < TIDSGRENSE:
         foerste_dato = None
-        if not uten_tidskontroll and base_er_tom(base_sti):
+        if not uten_tidskontroll:
             # Gjennomgangen, ECH6: kan forrige boersdag ikke slaas opp, sier
             # tidskontrollen nei som foer.
             try:
-                foerste_dato = forrige_boersdag(dag)
+                forrige = forrige_boersdag(dag)
             except UtenforKalenderen:
-                foerste_dato = None
-        if foerste_dato is not None:
+                forrige = None
+            if forrige is not None:
+                tom_base = base_er_tom(base_sti)
+                # Gruppens svar 22.12 kl. 11:55 (valg a): bildet tas her, foer
+                # noe skrives, og gis til begge lagrene.
+                forrige_dag = les_bildet_av_forrige_dag(base_sti, forrige)
+                if forrige_dag is not None and (tom_base or "vurdering" in forrige_dag.tomme):
+                    foerste_dato = forrige
+                elif forrige_dag is not None and "ki_logg" in forrige_dag.tomme:
+                    bare_ki = forrige_dag
+                    tom_base = False
+                    forrige_dag = None
+                else:
+                    tom_base = False
+                    forrige_dag = None
+        if foerste_dato is not None and tom_base:
             dato = foerste_dato
             foerste_henting = True
             skriv(
@@ -1988,6 +2059,39 @@ def _henting(
                 "den dagen. Dagens kurs hentes ikke før kl. "
                 f"{_grensen()} uten --uten-tidskontroll (story 2.3c)."
             )
+        elif foerste_dato is not None:
+            dato = foerste_dato
+            foerste_henting = True
+            skriv(
+                f"Basen mangler forrige børsdag, {dato.isoformat()}. Klokka er ikke {_grensen()} i "
+                "Oslo ennå, så den hentes nå, med kurser til og med den dagen, og får vurderingene, "
+                f"og KI-tekstene når modellen er klar. Dagens kurs hentes ikke før kl. {_grensen()} (story 2.28)."
+            )
+        elif bare_ki is not None:
+            skriv(
+                f"{dag.isoformat()} er børsdag, og klokka er ikke {_grensen()} i Oslo "
+                "ennå. En henting nå bruker dagens kall uten å få dagens "
+                f"rad. Kjør etter kl. {_grensen()}, eller med --uten-tidskontroll "
+                "for å hente likevel. 0 kall brukt."
+            )
+            skriv(
+                f"Forrige børsdag, {bare_ki.dato.isoformat()}, har vurderingene, men ingen KI-tekster, "
+                "så KI-tekstene for den dagen lages nå, uten kall til EODHD. Ingen vurdering skrives "
+                "om (AD-7)."
+            )
+            lag_ki_tekster(
+                base_sti,
+                bare_ki.dato,
+                klokke,
+                modell,
+                skriv,
+                lista or lista_fra_basen(base_sti, bare_ki.dato),
+                med_dagen=True,
+                merke=modellmerket(base_sti),
+                foerste_henting=True,
+                forrige_dag=bare_ki,
+            )
+            return None
         elif not uten_tidskontroll:
             skriv(
                 f"{dag.isoformat()} er børsdag, og klokka er ikke {_grensen()} i Oslo "
@@ -2032,7 +2136,9 @@ def _henting(
         if not mangler:
             # Story 2.4, gruppens svar 10.11 kl. 15:30: mangler bare
             # hovedindeksen dagen, hentes den alene med ett kall.
-            indeksen_hentes = indeksen_mangler(base_sti, dato)
+            # Story 2.28: ikke ved en henting av forrige boersdag paa dagtid.
+            # Indeksen for dagen kommer med kveldens henting, som henter aaret.
+            indeksen_hentes = not foerste_henting and indeksen_mangler(base_sti, dato)
             if indeksen_hentes:
                 skriv(
                     f"Basen har alt kursene for børsdagen {dato.isoformat()} for "
@@ -2071,6 +2177,9 @@ def _henting(
                     skriv,
                     lista,
                     bare=set(uten_rad),
+                    # Story 2.28: forrige boersdag gjennom unntaket fra AD-7.
+                    foerste_henting=foerste_henting,
+                    forrige_dag=forrige_dag,
                 ):
                     sys.exit(1)
             # Story 2.4: indeksen foer KI-tekstene, saa teksten om dagen kan
@@ -2086,7 +2195,16 @@ def _henting(
             finally:
                 # Story 10.2: KI-radene som mangler, uten kall til EODHD.
                 lag_ki_tekster(
-                    base_sti, dato, klokke, modell, skriv, lista, med_dagen=True, merke=modellmerket(base_sti)
+                    base_sti,
+                    dato,
+                    klokke,
+                    modell,
+                    skriv,
+                    lista,
+                    med_dagen=True,
+                    merke=modellmerket(base_sti),
+                    foerste_henting=foerste_henting,
+                    forrige_dag=forrige_dag,
                 )
             if raad:
                 skriv(
@@ -2101,12 +2219,21 @@ def _henting(
     fil = data_katalog / filnavn(dato)
     if fil.exists() and foerste_henting:
         # Story 2.3c: et nytt forsoek (2.3b) gjelder ikke foerste henting.
+        # Story 2.28: heller ikke en henting av forrige boersdag paa dagtid.
         skriv(
             f"Øyeblikksbildet for børsdagen {dato.isoformat()}, {fil.name}, finnes "
-            "allerede og skrives aldri om (AD-6), men basen er tom. Hent etter kl. "
-            f"{_grensen()}. Med --les-inn {fil} kommer kursene inn, men innlesingen skriver ingen "
-            "vurderinger (AD-7), så den dagen får signalet regnet i ettertid ved neste henting, "
-            "uten KI-tekst (story 2.17). 0 kall brukt."
+            "allerede og skrives aldri om (AD-6), men "
+            + (
+                f"basen er tom. Hent etter kl. {_grensen()}. Med --les-inn {fil} kommer kursene inn, "
+                "men innlesingen skriver ingen vurderinger (AD-7), så den dagen får signalet regnet i "
+                "ettertid ved neste henting, uten KI-tekst (story 2.17)."
+                if tom_base
+                # Story 2.28, BL1 i gjennomgangen (gruppens svar 23.12 kl. 13:20): i en base som
+                # ikke er tom, faar dagen vurderingene og KI-tekstene uten kall foer kl. 22.
+                else f"basen mangler kursene for den dagen. Kjør --les-inn {fil}, og hent på nytt "
+                f"før kl. {_grensen()}: da skrives vurderingene og KI-tekstene for dagen uten kall."
+            )
+            + " 0 kall brukt."
         )
         sys.exit(1)
     if fil.exists():
@@ -2160,10 +2287,22 @@ def _henting(
     # Kvoten (regel 15): /api/user er gratis. Dagens dato regnes i GMT.
     # Story 2.8: aksjene i lista og hovedindeksen, 16 med de 15.
     behov = len(lista) + 1
+
+    def ulesbar_kvote(tekst: str) -> None:
+        # Story 2.28, ECH2 i gjennomgangen (gruppens svar 23.12 kl. 13:20 og
+        # 13:35): kan kvoten ikke leses, stopper hentingen med 0 kall, ogsaa om
+        # kvelden, saa den aldri tar kall fra bonuskvoten uten aa vite det. Var
+        # «Henter likevel».
+        skriv(
+            f"{tekst}. Hentingen bruker aldri bonuskvoten, så den henter ikke uten å kjenne "
+            "kvoten (story 2.28). Prøv igjen senere. 0 kall brukt."
+        )
+        sys.exit(1)
+
     try:
         igjen, bonus = tolk_kvote(les_kvote(api_nokkel), hentet_tid.date())
     except UlesbarKvote as feil:
-        skriv(f"Kvoten kunne ikke leses fra /api/user: {feil}. Henter likevel.")
+        ulesbar_kvote(f"Kvoten kunne ikke leses fra /api/user: {feil}")
     except requests.HTTPError as feil:
         # hent_kvote vasker teksten til «HTTP <kode> <grunn>» (story 2.0).
         if str(feil).startswith(("HTTP 401", "HTTP 403")):
@@ -2173,31 +2312,31 @@ def _henting(
                 "Sjekk EODHD_API_KEY i .env. 0 kall brukt."
             )
             sys.exit(1)
-        skriv(f"Kvoten kunne ikke leses fra /api/user ({feil}). Henter likevel.")
+        ulesbar_kvote(f"Kvoten kunne ikke leses fra /api/user ({feil})")
     except (requests.RequestException, ValueError) as feil:
         # Bare nett- og formfeil. En programmeringsfeil skal synes, ikke gi
         # henting uten kvotesjekk (gjennomgangen, BH3).
-        skriv(f"Kvoten kunne ikke leses fra /api/user ({type(feil).__name__}). Henter likevel.")
+        ulesbar_kvote(f"Kvoten kunne ikke leses fra /api/user ({type(feil).__name__})")
     else:
+        # Story 2.28 (svar 5a, og b kl. 23:00 20.12): hentingen bruker aldri
+        # bonuskvoten, heller ikke kveldens. Det endrer beslutningen 08.10
+        # kl. 08:06, der kvelden tok resten fra bonuskvoten.
         fra_bonus = vurder_kvote(igjen, bonus, behov)
-        if foerste_henting and fra_bonus != 0:
-            # Gjennomgangen av 2.3c, ECH3 og VG8: bonusen brukes bare til aa
-            # fullfoere kveldens henting (NFR-01, beslutningen 08.10 kl. 08:06).
+        if fra_bonus != 0 and foerste_henting and tom_base:
+            # Gjennomgangen av 2.3c, ECH3 og VG8.
             skriv(
                 f"Kvoten: {igjen} kall igjen av dagens, og første henting trenger {behov}. Den "
                 f"bruker ikke bonuskvoten. Hent etter kl. {_grensen()}. 0 kall brukt."
             )
             sys.exit(1)
-        if fra_bonus == 0:
-            skriv(f"Kvoten: {igjen} kall igjen av dagens.")
-        elif fra_bonus is not None:
-            skriv(f"Kvoten: {igjen} kall igjen av dagens. {fra_bonus} kall tas fra bonuskvoten, som har {bonus}.")
-        else:
+        if fra_bonus != 0:
             skriv(
                 f"Kvoten: {igjen} kall igjen av dagens og {bonus} i bonuskvoten. "
-                f"Hentingen trenger {behov}. 0 kall brukt."
+                f"Hentingen trenger {behov}. 0 kall brukt. Hentingen bruker aldri bonuskvoten "
+                "(story 2.28). Kvoten nullstilles ved midnatt GMT."
             )
             sys.exit(1)
+        skriv(f"Kvoten: {igjen} kall igjen av dagens.")
 
     # Story 2.3c: ved foerste henting til og med forrige boersdag, saa dagens
     # rad aldri kommer med.
@@ -2259,7 +2398,9 @@ def _henting(
     if norsk_dato(klokke()) != dag:
         _stoppet_ved_midnatt(dato, 0, skriv)
         sys.exit(1)
-    if not skriv_vurderinger(base_sti, dato, dag, skrevne, klokke, skriv, lista, foerste_henting=foerste_henting):
+    if not skriv_vurderinger(
+        base_sti, dato, dag, skrevne, klokke, skriv, lista, foerste_henting=foerste_henting, forrige_dag=forrige_dag
+    ):
         sys.exit(1)
 
     # Story 10.2: KI-teksten etter vurderingene (AD-17), aldri foer. Mangler
@@ -2278,11 +2419,12 @@ def _henting(
         lista,
         basen_har_kursene=alle_har_dagen,
         foerste_henting=foerste_henting,
+        forrige_dag=forrige_dag,
         med_dagen=True,
         # T3 (gruppens svar 10.12 kl. 11:40): hentingen eier merket siden leser.
         merke=modellmerket(base_sti),
     )
-    if foerste_henting:
+    if foerste_henting and tom_base:
         # Story 2.3c: hva foerste henting gir, og kallene samme kveld, slik
         # vurder_kvote gjoer det.
         # Story 2.17: dagene foer faar signalet i ettertid til slutt i hentingen.
@@ -2291,6 +2433,9 @@ def _henting(
             "børsdagene før får signalet regnet i ettertid av kursene, uten KI-tekst. "
             f"{_kvelden(behov)}"
         )
+    elif foerste_henting:
+        # Story 2.28: hva hentingen av forrige boersdag gir, og kvelden.
+        skriv(f"Hentingen før kl. {_grensen()} gjelder børsdagen {dato.isoformat()}. {_kvelden(behov)}")
 
     # FR-402: svaret er ikke fra boersdagen for noen av aksjene. Kursene og
     # fila staar, og vurderingen har grunnen kurs_ikke_fra_dagen. Samme
@@ -2300,7 +2445,7 @@ def _henting(
         skriv(
             f"Svaret har ikke kursen for børsdagen {dato.isoformat()} for "
             f"{len(uten_dagen)} aksjer: {', '.join(uten_dagen)} (FR-402). "
-            f"Kursene og fila står. {_igjen_etter(foerste_henting, behov)}"
+            f"Kursene og fila står. {_igjen_etter(foerste_henting, behov, tom_base)}"
         )
     # Svar 5 (ECH1): en aksje som feilet i hentingen, mangler ogsaa dagens
     # kurs, og gir kode 1 som et svar uten dagen.
@@ -2308,7 +2453,7 @@ def _henting(
     if feilet:
         skriv(
             f"{len(feilet)} aksjer feilet i hentingen og mangler kursen for "
-            f"børsdagen {dato.isoformat()}: {', '.join(feilet)}. {_igjen_etter(foerste_henting, behov)}"
+            f"børsdagen {dato.isoformat()}: {', '.join(feilet)}. {_igjen_etter(foerste_henting, behov, tom_base)}"
         )
     # Story 2.24 (G6 i kodegjennomgangen av v1): et svar som ikke ble skrevet,
     # for eksempel et delvis svar, gir ogsaa kode 1, og utskriften sier det.
@@ -2316,7 +2461,7 @@ def _henting(
     if ikke_skrevet:
         skriv(
             f"{len(ikke_skrevet)} aksjer ble ikke skrevet til basen: {', '.join(ikke_skrevet)}. "
-            f"Basen har kursene den hadde for dem før hentingen. {_igjen_etter(foerste_henting, behov)}"
+            f"Basen har kursene den hadde for dem før hentingen. {_igjen_etter(foerste_henting, behov, tom_base)}"
         )
     if uten_dagen or feilet or skrevne != set(serier):
         sys.exit(1)

@@ -42,8 +42,9 @@ KNAPPEN = "Vis alle forskjellene"
 RADENE = (
     (
         "Kurser",
-        "| Kurser | Ekte sluttkurser fra Oslo Børs, hentet fra EODHD når appen startes etter kl. 22 på en børsdag. Dagens vurdering lagres per "
-        "aksje | Oppdiktede selskaper og kurser («Demoversjon») |",
+        # Rettet 2026-12-23 (story 2.28, gruppens svar kl. 12:56): også før kl. 22 for forrige børsdag.
+        "| Kurser | Ekte sluttkurser fra Oslo Børs, hentet fra EODHD når appen startes etter kl. 22 på en børsdag, og før kl. 22 "
+        "for forrige børsdag hvis den mangler. Dagens vurdering lagres per aksje | Oppdiktede selskaper og kurser («Demoversjon») |",
     ),
     (
         "Trenger",
@@ -133,7 +134,9 @@ EKSTRA = (
     {"65039fde51080385"},
     # 8.41: tilbake-lenken.
     {"e9addc008640b25d"},
-    {"2d1cdeaf4ff58c38"},
+    # Rettet 2026-12-23 (story 2.28, gruppens svar kl. 12:56): «Hentingen», med «Bak «Oppdatert»» og
+    # «Kurser om morgenen» slått sammen. Var 2d1cdeaf4ff58c38.
+    {"881f8ad483ac44fd"},
     # Rettet 2026-12-21 (story 8.53, gruppens svar 20.12 kl. 21:20): punktet sier «De 18 mest omsatte».
     # Var bd4cc416254b86f2 med «De 15 mest omsatte».
     {"b1ab94745712ddd2"},
@@ -144,12 +147,13 @@ EKSTRA = (
 # Beskjeden 14.12 kl. 21:00: «På Mac skal appen virke», var e1c25559fbf31246.
 # Gruppens svar 16.12 kl. 23:38: «Kurser om morgenen» og «Omsetningen i «Følg en aksje»»
 # står sist, ordrett, så lista har seks punkter.
+# Rettet 2026-12-23 (story 2.28, gruppens svar kl. 12:56): «Kurser om morgenen» er ferdig og står i
+# «Hentingen» under «Ekstra, ferdig», så lista har fem punkter. Var også 336910ee318cc07c.
 SENERE = (
     "d6162ee2547ddee1",
     "7bb5af94ba0d39d1",
     "c2be8911144654e5",
     "daf8d6fdba98ad60",
-    "336910ee318cc07c",
     "a16f4bdb069325aa",
 )
 # Gruppens godkjente ordlyd i dagsfila 14.12, ordrett.

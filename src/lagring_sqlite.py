@@ -24,6 +24,7 @@ UTC-offset i basen. Ingen tekst slipper ut av porten.
 import json
 import sqlite3
 from collections.abc import Callable
+from dataclasses import dataclass
 from datetime import date, datetime
 from pathlib import Path
 
@@ -391,22 +392,64 @@ def _regnet(tilkobling: sqlite3.Connection) -> str:
     return "regnet" if "regnet" in kolonner else "'kveld'"
 
 
-def _foerste_dag_godtas(
-    tilkobling: sqlite3.Connection, tabell: str, dato: date, dagens: date, foerste_dag: date | None
-) -> bool:
-    """Story 2.3c: en rad for foerste_dag godtas selv om den ikke er
-    inneveerende boersdag, bare naar den er boersdagen rett foer, og tabellen
-    ikke har en rad for en annen dato. Det er foerste henting i en tom base,
-    der ingen eldre rad finnes som kan skrives om (AD-7). Uten foerste_dag
-    er vernet som foer."""
-    if foerste_dag is None or dato != foerste_dag or dato != forrige_boersdag(dagens):
+# Story 2.28: tabellene unntaket fra AD-7 gjelder, og som bildet leser.
+UNNTAKSTABELLENE = ("vurdering", "ki_logg", "reservetekst")
+
+
+@dataclass(frozen=True)
+class ForrigeDag:
+    """Bildet av forrige boersdag, tatt i starten av kjoeringen foer noe
+    skrives - story 2.28, gruppens svar 22.12 kl. 11:55 (valg a). tomme er
+    tabellene i UNNTAKSTABELLENE som ikke hadde en eneste rad for dato."""
+
+    dato: date
+    tomme: frozenset[str]
+
+
+def bilde_av_forrige_dag(tilkobling: sqlite3.Connection, dato: date) -> ForrigeDag:
+    """Hvilke av UNNTAKSTABELLENE som er uten rader for dato. En tabell som
+    ikke finnes ennaa (en base en versjon bak), har ingen rader. Bare lesing."""
+    finnes = {r[0] for r in tilkobling.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
+    return ForrigeDag(
+        dato,
+        frozenset(
+            tabell
+            for tabell in UNNTAKSTABELLENE
+            if tabell not in finnes
+            or tilkobling.execute(f"SELECT 1 FROM {tabell} WHERE dato = ? LIMIT 1", (dato.isoformat(),)).fetchone()
+            is None
+        ),
+    )
+
+
+def _bildet(tilkobling: sqlite3.Connection, foerste_dag: date | ForrigeDag | None) -> ForrigeDag | None:
+    """foerste_dag som et bilde. Er det en dato, tas bildet naa, naar
+    lageret lages. Hentingen gir bildet fra starten av kjoeringen."""
+    if foerste_dag is None or isinstance(foerste_dag, ForrigeDag):
+        return foerste_dag
+    return bilde_av_forrige_dag(tilkobling, foerste_dag)
+
+
+def _foerste_dag_godtas(tabell: str, dato: date, dagens: date, bilde: ForrigeDag | None) -> bool:
+    """Unntaket fra AD-7 for forrige boersdag. En rad for bilde.dato godtas
+    selv om den ikke er inneveerende boersdag, bare naar den er boersdagen
+    rett foer, og tabellen selv var uten rader for den dagen i bildet. Rettet 2026-12-23 (ECH1, gruppens svar kl. 13:35): hver
+    tabell ser bare paa seg selv i bildet. vurdering krever fortsatt at
+    vurdering var tom, men ki_logg og reservetekst godtar dagen naar deres
+    egen tabell var tom, ogsaa naar vurdering har rader, saa KI-tekstene kan
+    lages ved en ny start foer kl. 22 naar modellen ikke var klar.
+
+    Story 2.3c gjaldt foerste henting i en tom base. Story 2.28 (svar 1a,
+    gruppens svar 20.12 kl. 21:29) utvider det til en base med rader: en
+    henting paa dagtid skriver forrige boersdag naar den dagen mangler.
+    Gruppens svar 22.12 kl. 11:55 (valg a): bildet tas i starten av
+    kjoeringen, foer noe skrives, og gis til begge lagrene. Har vurdering
+    rader for dagen fra kvelden, faar ki_logg og reservetekst ingen rader
+    for den, og et nytt bilde etter kjoeringen avviser dagen. En rad som
+    finnes, skrives aldri om. Uten bilde er vernet som foer."""
+    if bilde is None or dato != bilde.dato or dato != forrige_boersdag(dagens):
         return False
-    # Gjennomgangen av 2.3c, BH4: ogsaa vurdering, saa en base med historikk
-    # og en tom ki_logg ikke kan faa KI-rader for en eldre dag.
-    for navn in dict.fromkeys((tabell, "vurdering")):
-        if tilkobling.execute(f"SELECT 1 FROM {navn} WHERE dato <> ? LIMIT 1", (dato.isoformat(),)).fetchone():
-            return False
-    return True
+    return tabell in bilde.tomme
 
 
 def _kontroller_noekkel(symbol: str, dato: date, symboler: frozenset[str] = SYMBOLER) -> None:
@@ -456,14 +499,14 @@ class SqliteVurderingslager:
         univers: tuple[Aksje, ...] = AKSJEUNIVERS,
         *,
         godta_en_versjon_bak: bool = False,
-        foerste_dag: date | None = None,
+        foerste_dag: date | ForrigeDag | None = None,
     ):
         _krev_siste_versjon(tilkobling, godta_en_versjon_bak=godta_en_versjon_bak)
         self._tilkobling = tilkobling
         self._klokke = klokke
         self._regnet = _regnet(tilkobling)
-        # Story 2.3c: foerste henting paa dagtid i en tom base (_foerste_dag_godtas).
-        self._foerste_dag = foerste_dag
+        # Story 2.3c og 2.28: forrige boersdag paa dagtid (_foerste_dag_godtas).
+        self._bilde = _bildet(tilkobling, foerste_dag)
         # Story 3.4: lista som skrives, med AKSJEUNIVERS som standard.
         self._symboler = SYMBOLER if univers is AKSJEUNIVERS else frozenset(aksje.symbol for aksje in univers)
 
@@ -479,10 +522,19 @@ class SqliteVurderingslager:
         else:
             raise TypeError(f"innhold maa vaere Vurdering eller Grunn, fikk {type(innhold).__name__}")
         dagens = innevaerende_boersdag(norsk_dato(self._klokke()))
-        if dato != dagens and not _foerste_dag_godtas(self._tilkobling, "vurdering", dato, dagens, self._foerste_dag):
+        if dato != dagens and (
+            not _foerste_dag_godtas("vurdering", dato, dagens, self._bilde)
+            # Story 2.28 (AK9): heller ikke unntaket skriver om en rad som finnes,
+            # ogsaa ikke en rad det samme lageret skrev.
+            or self._tilkobling.execute(
+                "SELECT 1 FROM vurdering WHERE symbol = ? AND dato = ?", (symbol, dato.isoformat())
+            ).fetchone()
+        ):
+            # Story 2.28, BL3 i gjennomgangen: meldingen sier ogsaa naar raden finnes.
             raise ValueError(
                 f"{dato.isoformat()} er ikke inneveerende boersdag "
-                f"({dagens.isoformat()}). En eldre rad skrives aldri om (AD-7)."
+                f"({dagens.isoformat()}), og raden for {symbol} kan ikke skrives: den finnes alt, "
+                "eller dagen er ikke forrige boersdag uten rader. En eldre rad skrives aldri om (AD-7)."
             )
         if self._tilkobling.in_transaction:
             raise RuntimeError(
@@ -838,24 +890,26 @@ class SqliteKILogg:
     """
 
     def __init__(
-        self, tilkobling: sqlite3.Connection, klokke: Callable[[], datetime], *, foerste_dag: date | None = None
+        self,
+        tilkobling: sqlite3.Connection,
+        klokke: Callable[[], datetime],
+        *,
+        foerste_dag: date | ForrigeDag | None = None,
     ):
         if not callable(klokke):
             raise TypeError(f"klokke maa kunne kalles, fikk {klokke!r}")
         _krev_siste_versjon(tilkobling)
         self._tilkobling = tilkobling
         self._klokke = klokke
-        # Story 2.3c: foerste henting paa dagtid i en tom base (_foerste_dag_godtas).
-        self._foerste_dag = foerste_dag
+        # Story 2.3c og 2.28: forrige boersdag paa dagtid (_foerste_dag_godtas).
+        self._bilde = _bildet(tilkobling, foerste_dag)
 
     def _innevaerende(self, emne: Emne, tabell: str) -> None:
         naa = self._klokke()
         if not isinstance(naa, datetime) or naa.tzinfo is None:
             raise TypeError(f"klokka maa gi et tidspunkt med sone, ga {naa!r}")
         dagens = innevaerende_boersdag(norsk_dato(naa))
-        if emne.dato != dagens and not _foerste_dag_godtas(
-            self._tilkobling, tabell, emne.dato, dagens, self._foerste_dag
-        ):
+        if emne.dato != dagens and not _foerste_dag_godtas(tabell, emne.dato, dagens, self._bilde):
             raise IkkeInnevaerendeBoersdag(
                 f"{emne.dato.isoformat()} er ikke inneveerende boersdag "
                 f"({dagens.isoformat()}). En eldre rad kan ikke skrives (AD-7)."
