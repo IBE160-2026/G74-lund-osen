@@ -182,6 +182,11 @@ class TestDagen:
             (date(2026, 9, 22), kl(9, 23, 12), "i kveld etter kl. 22"),
             # Hentingen dagen etter gikk ikke: i kveld, hver dag til den går.
             (date(2026, 9, 22), kl(9, 24, 12), "i kveld etter kl. 22"),
+            # Story 2.28 del 2 (svar 3a, 23.12 kl. 21:42): fra kl. 23:45 går ingen
+            # ny kjøring den dagen, så det er dagen etter, også i helgen.
+            (date(2026, 9, 22), kl(9, 23, 23, 44), "i kveld etter kl. 22"),
+            (date(2026, 9, 22), kl(9, 23, 23, 45), "i morgen etter kl. 22"),
+            (date(2026, 9, 25), kl(9, 26, 23, 45), "i morgen etter kl. 22"),
             # Tatt inn en fredag: jobben går også lørdag, og et nytt forsøk
             # henter fredagens kurs da. Ikke «mandag».
             (date(2026, 9, 25), kl(9, 25, 23), "i morgen etter kl. 22"),

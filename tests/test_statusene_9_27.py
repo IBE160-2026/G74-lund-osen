@@ -54,17 +54,23 @@ class TestDagen:
     @pytest.mark.parametrize(
         ("naa", "dag", "ventet"),
         [
-            # En børsdag: «i kveld» helt til midnatt, også etter første
-            # kjøring av kveldsjobben (svaret 23.11 kl. 22:25, spørsmål 1).
+            # En børsdag: «i kveld» også etter første kjøring av kveldsjobben
+            # (svaret 23.11 kl. 22:25, spørsmål 1).
+            # Rettet 2026-12-23 (story 2.28 del 2, AK14): til kl. 23:45, ikke
+            # «helt til midnatt». Fra da er det neste børsdag.
             (kl(11, 12, 15), TORSDAG, I_KVELD),
             (kl(11, 12, 21, 59), TORSDAG, I_KVELD),
             (kl(11, 12, 22, 0), TORSDAG, I_KVELD),
             (kl(11, 12, 23), TORSDAG, I_KVELD),
-            (kl(11, 12, 23, 59), TORSDAG, I_KVELD),
+            (kl(11, 12, 23, 44), TORSDAG, I_KVELD),
+            # Rettet 2026-12-23 (AK14): 23:59 var TORSDAG og «i kveld».
+            (kl(11, 12, 23, 45), FREDAG, "i morgen etter kl. 22"),
+            (kl(11, 12, 23, 59), FREDAG, "i morgen etter kl. 22"),
             # Kl. 00:01 natt til neste børsdag: «i kveld», for den nye dagen.
             (kl(11, 13, 0, 1), FREDAG, I_KVELD),
             # En fredag kl. 23: fortsatt i kveld, ikke mandag.
             (kl(11, 13, 23), FREDAG, I_KVELD),
+            (kl(11, 13, 23, 45), MANDAG, "mandag etter kl. 22"),
             # En lørdag, også kl. 00:01: ønskene tas bare i bruk på en
             # børsdag (ECH3 i 2.12), så det er mandag.
             (kl(11, 14, 0, 1), MANDAG, "mandag etter kl. 22"),
@@ -73,11 +79,18 @@ class TestDagen:
             (kl(11, 15, 23), MANDAG, "i morgen etter kl. 22"),
             # Fridag: 24.12 og 25.12 er stengt, og 23.12 er børsdag.
             (kl(12, 23, 23), d(12, 23), I_KVELD),
-            (kl(12, 24, 12), d(12, 28), "mandag etter kl. 22"),
+            (kl(12, 23, 23, 45), d(12, 28), "mandag 28.12 etter kl. 22"),
+            # Rettet 2026-12-23 (story 2.28 del 2, gruppens svar kl. 22:48, 1b):
+            # her sto «mandag etter kl. 22». Fire dager fram gir datoen, tre gir den ikke.
+            (kl(12, 24, 12), d(12, 28), "mandag 28.12 etter kl. 22"),
+            (kl(12, 25, 12), d(12, 28), "mandag etter kl. 22"),
+            # Over nyttår: året er med når det er et annet enn i dag.
+            (kl(12, 30, 23, 45), date(2027, 1, 4), "mandag 04.01.2027 etter kl. 22"),
             # Klokka i UTC, som appen gir den: 22:30 UTC torsdag er 23:30 i
             # Oslo om vinteren, 23:30 UTC torsdag er fredag kl. 00:30, og
             # 23:30 UTC fredag er lørdag kl. 00:30.
             (datetime(2026, 11, 12, 22, 30, tzinfo=timezone.utc), TORSDAG, I_KVELD),
+            (datetime(2026, 11, 12, 22, 45, tzinfo=timezone.utc), FREDAG, "i morgen etter kl. 22"),
             (datetime(2026, 11, 12, 23, 30, tzinfo=timezone.utc), FREDAG, I_KVELD),
             (datetime(2026, 11, 13, 23, 30, tzinfo=timezone.utc), MANDAG, "mandag etter kl. 22"),
         ],

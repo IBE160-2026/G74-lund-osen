@@ -65,8 +65,11 @@ class TestTilfellene:
             # Etter midnatt en børsdag: før kl. 22 igjen.
             (d(11, 9), kl(11, 10, 0, 30), "nye kurser fra kl. 22 i kveld"),
             # Fridag: 24.12 og 25.12 er stengt.
-            (d(12, 23), kl(12, 23, 23), "nye kurser fra mandag kl. 22"),
-            (d(12, 23), kl(12, 24, 12), "nye kurser fra mandag kl. 22"),
+            # Rettet 2026-12-23 (story 2.28 del 2, gruppens svar kl. 22:48, 1b):
+            # begge sa «fra mandag kl. 22». Mer enn tre dager fram gir datoen.
+            (d(12, 23), kl(12, 23, 23), "nye kurser fra mandag 28.12 kl. 22"),
+            (d(12, 23), kl(12, 24, 12), "nye kurser fra mandag 28.12 kl. 22"),
+            (d(12, 23), kl(12, 25, 12), "nye kurser fra mandag kl. 22"),
             # ECH1: en henting med --uten-tidskontroll før kl. 22 fikk dagens
             # kurs. Etter kl. 22 er dagen alt i basen.
             (TORSDAG, kl(11, 12, 22, 5), "nye kurser fra kl. 22 i morgen"),
