@@ -2476,6 +2476,15 @@ Som **bruker som åpner appen om morgenen eller på dagtid** vil jeg se kursene 
 - **AK13:** kl. 02:15 henter nattkjøringen forrige børsdag, og bruker 0 kall når dagen finnes.
 - **Ville feilet hvis:** en base som ikke er tom, ga 0 kall om morgenen mens forrige børsdag manglet, en KI-rad ble skrevet for en dag kvelden alt hadde vurdert, eller hentingen tok kall fra bonuskvoten.
 
+*Lagt til 2026-12-23 (del 2, gruppens svar 23.12 kl. 21:42, 22:48 og 22:57):* del 2 er bygget på grenen `story-2-28-del-2` og er ikke pushet. Gjennomgangen er ikke tatt, og hele settet er ikke kjørt. Spesifikasjonen er `_bmad-output/implementation-artifacts/spec-2-28b-kallene-og-tekstene.md`, med akseptkriteriene B1–B9.
+
+**Kontroll for del 2 — hva testene ser etter** (`tests/test_kallene_og_tekstene_2_28b.py`, og for B5 og B6 `tests/test_statusene_9_27.py`, `tests/test_neste_henting.py`, `tests/test_tatt_inn_9_28.py`, `tests/test_smaa_rettinger_8_54.py` og `tests/test_kveldshenting.py`):
+- **B1 og B2:** `kvote.json` ved siden av basen har tallene etter siste kall, i fire felt. En feil i fila stopper verken hentingen eller sidene.
+- **B3 og B4 (AK5):** Innstillinger viser kallene, og stripa bare når de er brukt opp. En lesing fra et tidligere døgn i GMT vises ikke som dagens.
+- **B5 og B6 (AK14):** fra kl. 23:45 på en børsdag sier banneret og statusene neste børsdag, og 23:45 er den siste tiden i `legg-inn-kveldshentingen.ps1`. Datoen står bak ukedagen når dagen er mer enn tre dager fram.
+- **B7 og B8 (AK6 og AK12):** stripa og utskriften sier når kallene ikke rekker, og når dagens kurser tidligst kommer.
+- **Ville feilet hvis:** siden lovet en henting kallene ikke rekker til, banneret sa «i kveld» etter kveldsjobbens siste kjøring, eller en test skrev kvotefila utenfor `tmp_path`.
+
 **Avhenger av:** 2.3c, 2.17, 8.46. **Én økt:** nei, tre PR-er.
 
 ### Story 2.29: Lista over Oslo Børs hentes på nytt
