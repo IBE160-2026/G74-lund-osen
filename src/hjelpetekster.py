@@ -567,9 +567,11 @@ def hjelpetekster(
         # Story 8.19 (U60): det som staar bak «Oppdatert …» i den ekte versjonen.
         # Grensen regnes av TIDSGRENSE, som i stripa (grensen_som_tekst).
         # Story 8.38 (AK55, tillegget kl. 21:10): klokkeslettet fra TIDSGRENSE.
+        # Story 2.28 del 2: forrige boersdag kan hentes foer TIDSGRENSE naar den mangler.
         "neste_henting": Hjelpetekst(
             "Neste henting:",
-            f"tidligst {grensen_som_tekst()} en børsdag. Kursene hentes bare hvis appen eller kveldsjobben kjører. "
+            f"tidligst {grensen_som_tekst()} en børsdag, eller før når forrige børsdag mangler. "
+            "Kursene hentes bare hvis appen eller kveldsjobben kjører. "
             "Demoen henter ikke.",
             (
                 (BOERSDAG, "def neste_henting("),

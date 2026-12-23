@@ -208,6 +208,16 @@ class TestHjelpen:
         hjelp = (ROT / "docs" / "hjelp.md").read_text(encoding="utf-8")
         assert "Det sier ikke at en henting kommer" in hjelp and "Demoen henter ikke og viser det ikke." in hjelp
 
+    def test_hjelpen_sier_at_forrige_boersdag_kan_hentes_foer(self):
+        """Story 2.28 del 2: ville feilet hvis «?» bare sa «tidligst kl. 22 en
+        børsdag», mens stripa sier «nye kurser kan hentes nå» om morgenen når
+        forrige børsdag mangler, eller hvis docs/hjelp.md siterte noe annet."""
+        hjelpeteksten = hjelpetekster()["neste_henting"]
+        assert "en børsdag, eller før når forrige børsdag mangler." in hjelpeteksten.tekst
+        assert "nattkjøring" not in hjelpeteksten.tekst
+        hjelp = (ROT / "docs" / "hjelp.md").read_text(encoding="utf-8")
+        assert f"«Neste henting: {hjelpeteksten.tekst}»" in hjelp
+
 
 # Story 8.37c: stegene om linja bak «Oppdatert» var i den gamle omvisningen
 # (8.19, tillegg 2 og 3), som er erstattet. Den nye omvisningen har ikke det steget.
