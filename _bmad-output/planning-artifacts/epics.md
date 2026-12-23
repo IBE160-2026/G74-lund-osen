@@ -2457,7 +2457,7 @@ Som **bruker som følger en egen aksje** vil jeg at aksjen står med samme brans
 
 ### Story 2.28: Siste børsdag når appen åpnes
 
-*Lagt til 2026-12-22 (gruppens melding kl. 21:05 i `docs/ai-prompts/2026-12-22.md`).* **Status: review. Del 1 er bygget, men ikke flettet.** Del 1 er bygget på grenen `story-2-28-siste-boersdag` fra main (`46b65544`) 22.12 og er ikke pushet. Gjennomgangen er ikke tatt, og hele settet er ikke kjørt etter de siste rettingene. Spesifikasjonen er `_bmad-output/implementation-artifacts/spec-2-28-siste-boersdag-naar-appen-aapnes.md`. Storyen kommer i tre PR-er etter gruppens svar 21.12 kl. 22:07:
+*Lagt til 2026-12-22 (gruppens melding kl. 21:05 i `docs/ai-prompts/2026-12-22.md`).* **Status: review. Del 1 er bygget, men ikke flettet.** Del 1 er bygget på grenen `story-2-28-siste-boersdag` fra main (`46b65544`) 22.12 og er ikke pushet. *Rettet 2026-12-23 (AK4 i gjennomgangen, gruppens svar kl. 13:20):* gjennomgangen med fire roller er tatt 23.12, og rettingene etter gruppens svar kl. 13:20 og 13:35 er gjort (`51810a9b`, `e9e45e83` og `570a3444`). Utfallet står i spesifikasjonen under «Gjennomgangen av del 1». Var «Gjennomgangen er ikke tatt, og hele settet er ikke kjørt etter de siste rettingene.» Spesifikasjonen er `_bmad-output/implementation-artifacts/spec-2-28-siste-boersdag-naar-appen-aapnes.md`. Storyen kommer i tre PR-er etter gruppens svar 21.12 kl. 22:07:
 - del 1, hentingen: AK1, AK3 (ingen henting når dagen alt er hentet), AK4, AK7–AK11 og AK13;
 - del 2, kallene og tekstene: AK5, AK6, AK12 og AK14;
 - del 3, vinduet og nattkjøringen: AK2 og AK3 (to hentinger samtidig).
