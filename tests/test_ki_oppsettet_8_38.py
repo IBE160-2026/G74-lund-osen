@@ -7,7 +7,6 @@ lagret i repoet, og tekster laget i testen.
 """
 
 import hashlib
-import inspect
 import json
 import re
 from pathlib import Path
@@ -270,8 +269,9 @@ UENDRET = {
     "ki_dagen.py": "61151abfa540686bc8a9b07710c864af8e077c9579d885006e7cdb363a729525",
 }
 REGLER_DAGEN = "9151449cb5899ba1b90216c6f4c4935e5cdf345d6ba42bb30e22adc557e6cabc"
-# Story 8.54 (b1, «0 ‹retning›» stoppes, gruppens svar 20.12 kl. 21:57). Var 1783b1b4….
-KONTROLLER_DAGEN = "70a66587844926ff1f7d45f1624ff5a03154c65ad64f89c519b50d8ebaac1c5b"
+# Rettet 2026-12-23 (story 4.5, AK23, gruppens svar kl. 13:18, spørsmål 3):
+# KONTROLLER_DAGEN er tatt ut. Kontrollen for dagen låses av KONTROLLAVTRYKK i
+# test_ki_dagen.py, per promptversjon. Var 70a66587....
 
 
 class TestLikSomKontrollen:
@@ -296,10 +296,12 @@ class TestUendret:
 
     def test_dagen(self):
         """Ville feilet med en endring i REGLER_DAGEN eller kontroller_dagen
-        (AK37)."""
+        (AK37). Rettet 2026-12-23 (story 4.5, AK23): kontrollen låses av
+        KONTROLLAVTRYKK for promptversjonen, ikke av teksten i funksjonen."""
+        from test_ki_dagen import KONTROLLAVTRYKK, kontrollens_avtrykk
+
         assert hashlib.sha256(ki_dagen.REGLER_DAGEN.encode("utf-8")).hexdigest() == REGLER_DAGEN
-        kilde = inspect.getsource(ki_dagen.kontroller_dagen).replace("\r\n", "\n")
-        assert hashlib.sha256(kilde.encode("utf-8")).hexdigest() == KONTROLLER_DAGEN
+        assert kontrollens_avtrykk() == KONTROLLAVTRYKK[ki_dagen.DAGSPROMPTVERSJON]
 
 
 # --- AK38: omvisningen, steg 9 og 16 --------------------------------------------

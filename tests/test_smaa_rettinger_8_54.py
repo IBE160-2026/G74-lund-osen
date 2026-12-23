@@ -77,10 +77,14 @@ def _grunnlagene() -> dict[str, dict]:
 class TestPrompten:
     def test_prompten_er_den_samme_som_paa_main(self):
         """AK1: ville feilet hvis rettingene i ki_dagen.py (BL2, ECH2) endret
-        prompten, så versjonen dag-5 ikke lenger skilte prøvene."""
+        prompten, så versjonen dag-5 ikke lenger skilte prøvene.
+
+        Rettet 2026-12-23 (story 4.5): prompten er endret for dag-6, og
+        PROMPTENE er regnet ut på nytt for dag-6. Testen låser nå at koden i
+        ki_dagen.py kan endres uten at prompten for dag-6 endres."""
         from ki_dagen import DAGSPROMPTVERSJON
 
-        assert DAGSPROMPTVERSJON == "dag-5"
+        assert DAGSPROMPTVERSJON == "dag-6"
         for navn, g in _grunnlagene().items():
             assert hashlib.sha256(lag_dagsprompt(g).encode("utf-8")).hexdigest() == PROMPTENE[navn], navn
 

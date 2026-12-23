@@ -57,9 +57,18 @@ class TestFormene:
         # som setninger appen gir ferdige. dag-3 og dag-2 har sine avtrykk.
         # Rettet 2026-12-20 (gruppens svar kl. 18:55, c): dag-5, der setningene
         # står ferdige i reglene uten merkelapp. Var dag-4.
-        assert DAGSPROMPTVERSJON == "dag-5"
+        # Rettet 2026-12-23 (story 4.5): dag-6, der setningene om dem som skilte
+        # seg ut, hovedindeksen og «bedre enn indeksen» står ferdige. Var dag-5.
+        assert DAGSPROMPTVERSJON == "dag-6"
         # Gjennomgangen (BH4, VG5): avtrykket av prompten slik den er, ikke bare konstantene.
-        assert promptens_avtrykk() == AVTRYKK["dag-5"] != AVTRYKK["dag-4"] != AVTRYKK["dag-3"] != AVTRYKK["dag-2"]
+        assert (
+            promptens_avtrykk()
+            == AVTRYKK["dag-6"]
+            != AVTRYKK["dag-5"]
+            != AVTRYKK["dag-4"]
+            != AVTRYKK["dag-3"]
+            != AVTRYKK["dag-2"]
+        )
 
     def test_de_nye_formene_bestaar(self):
         """Ville feilet hvis kontrollen stoppet formene prompten gir, alene,
