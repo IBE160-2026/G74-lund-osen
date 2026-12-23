@@ -2,7 +2,7 @@
 title: "Kvalitetssikring"
 status: aktiv
 created: 2026-10-03
-updated: 2026-12-15T00:47
+updated: 2026-12-22T21:16
 ---
 
 # Kvalitetssikring
@@ -560,6 +560,7 @@ sist i dokumentet.
 | 2.9b Søylene under hovedindeksen | `73098ed` (#63) | 1 (6, S1–S6) | – | `S/spec-2-9b-soeylene-under-hovedindeksen.md` |
 | 2.9c Hovedindeksen i kursgrafen | `24849dd` (#64) | 1 (6, C1–C6) | – | `S/spec-2-9c-hovedindeksen-i-kursgrafen.md` |
 | 9.8 Kopien `.agents/skills/` tas bort | `b5395e9` (#65) | 1 (8, S1–S8) | – S5 ble først ikke brukt, fordi erstatningen ikke traff, og ble fanget da den ble kjørt på nytt | `S/spec-9-8-agents-kopien-bort.md` |
+| 2.28 Siste børsdag når appen åpnes, del 1 (review, ikke flettet): svarene 20.12 kl. 21:29 og 23:00 og 22.12 kl. 11:55; hele settet lokalt i åtte deler 22.12 før rettingene av fire tester, ikke etter | grenen `story-2-28-siste-boersdag`, ikke flettet | 1 (koden på main, `46b65544`) | ingen overlevde; testene for bildet fra starten (`b7d94ced`) er ikke prøvd mot koden før `bbd0e508` | `S/spec-2-28-siste-boersdag-naar-appen-aapnes.md` |
 
 **Ingen story mangler.** Lista er satt sammen fra storyene med status `done`
 eller `review` i `sprint-status.yaml` (21 storyer) og squash-commitene med
@@ -1852,6 +1853,7 @@ det. Linjene er hentet fra spesifikasjonene og commitmeldingene 03.10.
 | 9.33, rettingen | 1: `tester.yml` før rettingen, med 15 minutter for jobben og steg uten egen grense | fanget av `tests/test_grensen_for_macos_jobben_9_33.py` (4 av 5 feilet før rettingen) | `S/spec-9-33-grensen-for-macos-jobben.md` |
 | 8.33, rettingen | 2: malen uten knappen, på `399c0c26`, og den gamle teksten i avvisningen, på `a713600b` | fanget av `tests/test_angre_ved_hver_som_fjernes_8_33.py` (10 av 14 feilet før rettingen av malen, og 1 av 17 før rettingen av teksten) | `S/spec-8-33-angre-ved-hver-som-fjernes.md` |
 | 2.27, rettingen | 1: koden før rettingen, på `dc42ebbf`, der basen bare åpnes når et ønske venter eller en egen aksje mangler kurser | fanget av `tests/test_bransjen_rettes_uten_oensker_2_27.py` (4 av 7 feilet før rettingen; de tre andre vokter at basen ikke åpnes); de fire testene etter gjennomgangen er ikke mutasjonsprøvd | `S/spec-2-27-bransjen-rettes-uten-oensker.md` |
+| 2.28, del 1, testene først | 1: koden på main (`46b65544`), før `bbd0e508` og `d0d704f3` | fanget av `tests/test_siste_boersdag_2_28.py`: 18 av 51 tester feilet mot main (`e539f1a1`). Testene for bildet fra starten (`b7d94ced`) er ikke mutasjonsprøvd | `S/spec-2-28-siste-boersdag-naar-appen-aapnes.md` |
 | 2.20, rettingen | 1: koden før rettingen, på `cded207e`, der målingen tar de eldste først alle dager | fanget av `tests/test_loerdagsmaalingen_2_20.py` (28 av 36 feilet før rettingen; de åtte andre vokter det som skal være uendret); de to testene etter gjennomgangen er ikke mutasjonsprøvd | `S/spec-2-20-loerdagsmaalingen.md` |
 | 8.34, rettingen | 3: koden før rettingen, på `fc11d6fa`; overskriften der telleren og nevneren telles av to mengder, på `8df41071`; og koden før rettingene etter svarene 07.12, på `483bbb30` | fanget av `tests/test_aksjer_som_venter_8_34.py` (40 av 54 feilet før rettingen, i versjonen som lot seg samle; 2 av 4 før rettingen av telleren; 28 av 95 før rettingene etter svarene) | `S/spec-8-34-aksjer-som-venter.md` |
 | 8.36, rettingen | 1: malene før rettingen, på `187370d8`, der hoppene går til `#aksjene` og valget står ved tittelen i Min liste | fanget av `tests/test_hoppene_8_36.py` (56 av 65 feilet før rettingen; de ni andre vokter det som skal være uendret); testen for tom Min liste er prøvd ved å fjerne hver lukking | `S/spec-8-36-hoppene.md` |

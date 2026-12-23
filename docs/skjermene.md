@@ -2,12 +2,12 @@
 title: "Skjermene i OSE Signal"
 status: aktiv
 created: 2026-11-22
-updated: 2026-12-21T17:26
+updated: 2026-12-22T22:40
 ---
 
 # Skjermene i OSE Signal
 
-Siden har 10 epics, 187 storyer og 53 bilder. 42 av storyene har ett eller to bilder. De andre har én linje: hvorfor storyen ikke har skjerm, eller hvilket bilde som viser det den ga. Alle bildene er fra demoen, med oppdiktede selskaper og kurser («Eksempeltall»), ikke data fra Oslo Børs. De er 1280 px brede og tatt 22.11 av koden på main etter story 9.25 (`c0192467`), av hele siden eller av delen storyen ga. Et utsnitt av en del har 16 px over og under, så kanten av delene ved siden av kan synes.
+Siden har 10 epics, 188 storyer og 53 bilder. 42 av storyene har ett eller to bilder. De andre har én linje: hvorfor storyen ikke har skjerm, eller hvilket bilde som viser det den ga. Alle bildene er fra demoen, med oppdiktede selskaper og kurser («Eksempeltall»), ikke data fra Oslo Børs. De er 1280 px brede og tatt 22.11 av koden på main etter story 9.25 (`c0192467`), av hele siden eller av delen storyen ga. Et utsnitt av en del har 16 px over og under, så kanten av delene ved siden av kan synes.
 
 Bildene viser appen slik den er nå, så et bilde kan også vise det senere storyer la til, for eksempel knappene øverst, «i ettertid» og den rikere KI-teksten. Teksten under sier hva storyen ga, og nevner det senere der det kan forveksles.
 
@@ -222,6 +222,10 @@ Ikke bygget: lagt i backlog 30.11 etter spørsmål 3 i 2.14, og bygges sammen me
 ### 2.27 Hentingen retter bransjen til en egen aksje også når ingen ønsker venter
 
 Ingen ny skjerm: hentingen retter bransjen i basen for en egen aksje, og sidene viser den som før. Demoen henter aldri, så bildene viser det samme som før. [Spesifikasjonen](../_bmad-output/implementation-artifacts/spec-2-27-bransjen-rettes-uten-oensker.md)
+
+### 2.28 Siste børsdag når appen åpnes
+
+Ingen skjerm i del 1: hentingen før kl. 22 henter forrige børsdag når den mangler, og bruker aldri bonuskvoten. Demoen henter aldri, så bildene viser det samme som før. Del 2 endrer tekstene om kallene og statusen. Storyen står i review og er ikke flettet. [Spesifikasjonen](../_bmad-output/implementation-artifacts/spec-2-28-siste-boersdag-naar-appen-aapnes.md)
 
 ### 2.29 Lista over Oslo Børs hentes på nytt
 

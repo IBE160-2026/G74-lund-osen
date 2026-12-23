@@ -2455,6 +2455,29 @@ Som **bruker som følger en egen aksje** vil jeg at aksjen står med samme brans
 
 *Lagt til 2026-12-06:* 2.27 er flettet. PR #197 er squash-flettet i `0df673b9` søndag 06.12 kl. 20:29, låst til head-en `56d07982`, etter instruksjonen kl. 19:10 i `docs/ai-prompts/2026-12-06.md` (gruppens svar kl. 19:10). CI var grønn i alle fire jobbene (run 47688877528), med 7011 bestått og 101 hoppet over i jobben `pytest`. Flettingen er før midnatt, så kveldsjobben mandag 07.12 bruker den (AK-1 i gjennomgangen, middels): de tre egne aksjene får da den faste bransjen i hentingen mandag kveld, og basen leses etterpå med `mode=ro`. Gjennomgangen med fire roller fant ingen feil i koden som skriver til basen. Ingen migrering, og ingenting som alt er lagret, skrives om. Storyen ble bygget av en egen byggeagent etter spesifikasjonen. Rettingen er ikke prøvd mot den ekte basen før mandag kveld.
 
+### Story 2.28: Siste børsdag når appen åpnes
+
+*Lagt til 2026-12-22 (gruppens melding kl. 21:05 i `docs/ai-prompts/2026-12-22.md`).* **Status: review. Del 1 er bygget, men ikke flettet.** Del 1 er bygget på grenen `story-2-28-siste-boersdag` fra main (`46b65544`) 22.12 og er ikke pushet. Gjennomgangen er ikke tatt, og hele settet er ikke kjørt etter de siste rettingene. Spesifikasjonen er `_bmad-output/implementation-artifacts/spec-2-28-siste-boersdag-naar-appen-aapnes.md`. Storyen kommer i tre PR-er etter gruppens svar 21.12 kl. 22:07:
+- del 1, hentingen: AK1, AK3 (ingen henting når dagen alt er hentet), AK4, AK7–AK11 og AK13;
+- del 2, kallene og tekstene: AK5, AK6, AK12 og AK14;
+- del 3, vinduet og nattkjøringen: AK2 og AK3 (to hentinger samtidig).
+
+Som **bruker som åpner appen om morgenen eller på dagtid** vil jeg se kursene og signalet for den siste fullførte børsdagen, også når maskinen var av i går kveld.
+
+**Oppfyller:** gruppens svar 20.12 kl. 21:29 (1a, 2a, 3c, 4a og 5a) og kl. 23:00 (b), 21.12 kl. 18:06 og 22:07, og 22.12 kl. 11:55 (valg a) · **Begrenses av:** AD-7 (med unntaket for forrige børsdag, lagt til i `28533f41`), AD-8, AD-10, regel 16 og 22; ingen migrering
+
+**Kontroll for del 1 — hva testene ser etter** (`tests/test_siste_boersdag_2_28.py`):
+- **AK1:** før kl. 22 på en børsdag henter hentingen kursene for forrige børsdag og skriver vurderingene og KI-radene for den dagen én gang. Det gjelder når dagen mangler og basen ikke er tom.
+- **AK3 og AK4:** ingen kall når dagen alt er hentet, også når den finnes bare som rader i ettertid. På en stengt dag skjer ingen ny henting når inneværende børsdag finnes.
+- **AK7:** dagene fra 23.12.2026 til 4.1.2027 gir det tabellen i spesifikasjonen sier.
+- **AK9:** porten godtar en rad for forrige børsdag bare når `vurdering` og tabellen selv var uten rader for dagen i bildet fra starten av kjøringen, og bare én gang. En rad som finnes, skrives ikke om. En eldre dag avvises.
+- **AK10:** om morgenen tas ikke ønskene i bruk.
+- **AK11:** hentingen bruker aldri bonuskvoten.
+- **AK13:** kl. 02:15 henter nattkjøringen forrige børsdag, og bruker 0 kall når dagen finnes.
+- **Ville feilet hvis:** en base som ikke er tom, ga 0 kall om morgenen mens forrige børsdag manglet, en KI-rad ble skrevet for en dag kvelden alt hadde vurdert, eller hentingen tok kall fra bonuskvoten.
+
+**Avhenger av:** 2.3c, 2.17, 8.46. **Én økt:** nei, tre PR-er.
+
 ### Story 2.29: Lista over Oslo Børs hentes på nytt
 
 *Lagt til 2026-12-19, etter gruppens svar 19.12 kl. 19:40 og 20:00 i `docs/ai-prompts/2026-12-19.md`.* Bakgrunnen: 2020 Bulkers heter AHTS Group fra 10.12.2026, med tickeren AHTS i stedet for 2020. Lista over Oslo Børs i appen er fra før byttet, og den ble bare hentet når tabellen `boersliste` var tom (story 8.46), så AHTS kom aldri i «Følg en aksje». Nummeret er 2.29, fordi utkastet på grenen `spec-2-28-siste-boersdag-utkast` foreslo 2.28. Spesifikasjonen er `_bmad-output/implementation-artifacts/spec-2-29-hent-boerslista-paa-nytt.md`.
