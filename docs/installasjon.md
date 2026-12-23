@@ -14,7 +14,7 @@ Vi anbefaler at du prøver den ekte versjonen først, med en egen gratis nøkkel
 <details>
 <summary>Velg vei: dobbeltklikk, Docker eller uv</summary>
 
-Den ekte versjonen er for å prøve løsningen med kurser fra EODHD. Begge versjonene har samme kode. Den ekte versjonen henter dagens kurser først etter kl. 22 på en børsdag. Første gang før kl. 22 henter den forrige børsdag, så du ser kursene og signalet med en gang. Demoen står først i stegene for Docker og uv, fordi den er raskest.
+Den ekte versjonen er for å prøve løsningen med kurser fra EODHD. Begge versjonene har samme kode. Den ekte versjonen henter dagens kurser først etter kl. 22 på en børsdag. Før kl. 22 en børsdag henter den forrige børsdag når den mangler, også første gang, så du ser kursene og signalet med en gang. Demoen står først i stegene for Docker og uv, fordi den er raskest.
 
 **Velg vei etter hva du har:**
 
@@ -109,7 +109,7 @@ open -e .env
 docker compose up --build
 ```
 
-8. **Hent kursene** etter kl. 22 og før midnatt på en børsdag. Første gang går det når som helst; før kl. 22 en børsdag gir den forrige børsdag. Åpne et nytt terminalvindu i samme mappe (steg 3 og 4), og lim inn denne i det nye PowerShell-vinduet. Det er klart når utskriften sier hvilken børsdag vurderingene gjelder. Last siden på nytt når hentingen er ferdig.
+8. **Hent kursene** etter kl. 22 og før midnatt på en børsdag. Før kl. 22, og i helgen, henter den forrige børsdag når den mangler. Åpne et nytt terminalvindu i samme mappe (steg 3 og 4), og lim inn denne i det nye PowerShell-vinduet. Det er klart når utskriften sier hvilken børsdag vurderingene gjelder. Last siden på nytt når hentingen er ferdig.
 
 ```
 docker compose run --rm hent

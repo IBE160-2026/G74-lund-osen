@@ -692,7 +692,11 @@ class TestReadme:
         spesifikasjonen), mockupen 02:00 (`ec26817d`) tok ut bonuskvoten, og
         tiden er målt (svaret kl. 18:35)."""
         topp = _seksjon(VELG_VEI_PIL)
-        assert "Første gang før kl. 22 henter den forrige børsdag, så du ser kursene og signalet med en gang." in topp
+        # Rettet 2026-12-23 (story 2.28, AK3 i gjennomgangen, gruppens svar kl. 13:20): ikke bare første gang.
+        assert (
+            "Før kl. 22 en børsdag henter den forrige børsdag når den mangler, også første gang, så du ser kursene og "
+            "signalet med en gang." in topp
+        )
         assert "er demoen veien for å se appen med en gang" not in topp
         klar = [l for l in _tabellen().splitlines() if l.startswith("| Klar |")]
         assert klar == [
@@ -701,7 +705,8 @@ class TestReadme:
             "ettertid» og uten KI-tekst | Med en gang |"
         ], klar
         steg8 = _steg("Den ekte versjonen", 8)
-        assert "Første gang går det når som helst; før kl. 22 en børsdag gir den forrige børsdag." in steg8
+        # Rettet 2026-12-23 (story 2.28, AK3 i gjennomgangen, gruppens svar kl. 13:20).
+        assert "Før kl. 22, og i helgen, henter den forrige børsdag når den mangler." in steg8
         # Rettet 2026-12-23 (story 2.28, gruppens svar kl. 12:56): hjelpen sier at forrige børsdag hentes før kl. 22
         # når den mangler, ikke bare når basen er tom. Var «når basen er tom, kan du også hente …».
         assert (
@@ -5236,7 +5241,9 @@ AVTRYKK_I_PILENE = {
     # Var 4c44ab69....
     # Story 9.35 (gruppens svar 14.12 kl. 13:50 og 13:55, `f092764c`): avsnittet om kallene og prisene
     # er skrevet som i README-en. Var 5070de9c....
-    "Den ekte versjonen": "40d4fc4381ba1628fe4f2f05c7248a0687ce9612ccbe2708f2fdaacfc5cb8470",
+    # Rettet 2026-12-23 (story 2.28, AK3 i gjennomgangen, gruppens svar kl. 13:20): steg 8 sier
+    # at forrige børsdag hentes før kl. 22 når den mangler, ikke bare første gang. Var 40d4fc43....
+    "Den ekte versjonen": "cb7c24d4b80aa6a8a528808ddc3ae30b185869f8b057c59f7feb2063019a0297",
     # Instruksjonen 08.11 kl. 13:00 (regel 19): utdraget fra designtavla 08.11
     # i «Dokumentene». Var d80b9ef9..., og cda0d0fd... med «kort fortalt»,
     # som test_de_gamle_ordene_staar_ikke_igjen ikke tillater.
@@ -5313,7 +5320,9 @@ AVTRYKK_I_PILENE = {
 AVTRYKK_I_KOM_I_GANG = {
     # Story 9.35 (gruppens svar 14.12 kl. 14:35, `31809510`): lenketeksten «Den ekte versjonen».
     # Var a21fbc0c....
-    VELG_VEI_PIL: "ec005ad0623725e1f4f233752f5220294abcadea59b0de7b760ad4379acdcf51",
+    # Rettet 2026-12-23 (story 2.28, AK3 i gjennomgangen, gruppens svar kl. 13:20): forrige børsdag
+    # hentes før kl. 22 når den mangler, også første gang. Var ec005ad0....
+    VELG_VEI_PIL: "4ee4bc87c621389906e510187aaad0a61ff5ee631e9808dfd657bd5ca67acecc",
     # Story 9.35 (gruppens svar 14.12 kl. 15:20, `29675689`): Mac er ikke prøvd. Var edb9feea....
     "Du trenger": "91951d9cac636e4b5bfc5806cabed2ffc1e8958e731e0f7e0d1122da1ce2a9a8",
     # Story 9.35 (svarene 14.12 kl. 14:05–15:10, `bcc2f20f`): «Velg versjon» lenker til tabellen
