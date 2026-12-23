@@ -2,8 +2,8 @@
 title: 'Story 4.5: appen skriver setningene om dem som skilte seg ut, hovedindeksen og «bedre enn indeksen» ferdige, dag-6'
 type: 'feature'
 created: '2026-12-23'
-updated: '2026-12-23T13:19'
-status: 'draft'
+updated: '2026-12-23T21:32'
+status: 'review'
 route: 'dispatch'
 baseline_commit: '46b65544'
 context:
@@ -210,6 +210,13 @@ og `ki_prompt.py`, og i `prd-endringslogg.md` hvis FR-605 sier noe annet.
   `kontroller` i `ki_kontroll.py` med mønstrene og listene den bruker, og regel 5
   (`_stemmer` i `ki_formene.py`). Testen krever `KONTROLLAVTRYKK[PROMPTVERSJON]`.
   `PROMPTVERSJON` står som `"8"`, fordi kontrollen for én aksje ikke endres her.
+- **AK34** *(lagt til 23.12 kl. 21:32, gjennomgangen AK1, svaret kl. 13:48):* setningen
+  «Sett inn tallene og ordene for feltene i ‹ ›. Setningene uten ‹ › er ferdige:»
+  (`INNSETTINGEN`) står bare når BRANSJEFORMEN står i prompten. Ellers står «Setningene er
+  ferdige:» (`UTEN_INNSETTING`), fordi ingen annen form har ‹ › fra dag-6. Regelen «Skriv
+  aldri navnet på et felt eller tegnene ‹ › i teksten» står fortsatt. Begge konstantene er med
+  i `AVTRYKK`. Testen er `TestInnsettingen` i `tests/test_retningssetningen_4_5.py`
+  (`08fe4ac0`), og koden er `d5de9d2f`.
 
 ## Regresjonstesten: kontrollen på de lagrede dagtekstene
 
@@ -331,8 +338,33 @@ Gruppens svar på spørsmålene i `4b16d57b`:
 8. **Prøven:** bare dag-6.
 9. **U1–U3:** egen story etter prøven.
 
+## Svarene 23.12 kl. 13:26–19:32
+
+*Lagt til 23.12 kl. 21:32 (gjennomgangen AK1, svaret kl. 21:32).* Ordrett i
+`docs/ai-prompts/2026-12-23.md` i worktreen 2-28b.
+
+- **13:26:** testene først, i egne commits, og vise at de feiler av riktig grunn. Så koden.
+  `kontroller_dagen` endres ikke. Kjør testene for KI-delen og testene som låser tekst og
+  avtrykk, med ruff grønn. Regresjonstesten med en kopi av basen, `mode=ro` og sha256 før og
+  etter, og bare antall og grunner i `malinger.md`. Ingen kall til Gemma eller Ollama.
+- **13:48:** setningen om ‹ › står bare med når BRANSJEFORMEN står i prompten, med test.
+  Avtrykkene regnes etterpå (AK34).
+- **18:20:** de 15 avtrykkene i `test_docker.py` committes som de står (`505c9832`).
+  Regresjonstesten kjøres (§60 i `malinger.md`), og så KI-gruppen og `test_docker.py`.
+- **19:32:** §60 committes med `updated` fra `date` (`4c914c7d`). Story 4.5 føres i
+  `epics.md` og `sprint-status.yaml` som review, i en egen commit i samme PR som koden
+  (`7e8df480`).
+
 ## Neste steg
 
-- Testene skrives først når gruppen sier fra. Da kommer de først, før koden.
-- Prøven med Gemma kjøres først etter gruppens ja.
-- `epics.md` og `sprint-status.yaml` får story 4.5 i samme PR som koden, som 4.4.
+*Rettet 23.12 kl. 21:32 (gjennomgangen AK1, svaret kl. 21:32):* lista under står i stedet for
+den fra kl. 13:18, der testene og prøven ventet på gruppen.
+
+- Testene og koden er skrevet (`9228923c`–`505c9832`). KI-gruppen og `test_docker.py` ga
+  2890 bestått og 0 feilet 23.12.
+- Prøven med Gemma er kjørt 23.12 etter gruppens ja kl. 20:46: 18 av 18 besto (§61 i
+  `malinger.md`).
+- Gjennomgangen med fire roller 23.12: BL1, TH3, AK2, AK4 og AK6 tas 24.12 (svaret kl.
+  21:32). ECH1, ECH2, TH1, TH2, TH4, TH5, TH6, AK3, AK5 og AK7 står i `issues.md`.
+- Hele testsettet og `--dokumentene` kjøres 24.12 om formiddagen.
+- Ingen push før gruppen sier fra.
