@@ -232,7 +232,8 @@ _RETNINGENE = (
 def setning_om_skilte(grunnlag: Mapping[str, object]) -> str:
     """De som skilte seg ut, bare med retningene som har minst en aksje, og
     «med ... retning» paa den foerste. Gir aldri None, fordi skilte_seg_ut
-    alltid er i grunnlaget (lag_dagsrad sjekker det)."""
+    alltid er i grunnlaget (lag_dagsrad sjekker det). Har ingen retning en
+    aksje, blir setningen «‹N› skilte seg ut.» (ECH2 i issues.md)."""
     ut = grunnlag["skilte_seg_ut"]
     if not ut:
         return "Ingen aksjer skilte seg ut."
@@ -298,7 +299,10 @@ def reglene(grunnlag: Mapping[str, object]) -> str:
 
     Story 8.54 (ECH2): linjene tas ut foer setningene settes inn, saa en
     setning med teksten til et felt som mangler (et bransjenavn), aldri tar
-    seg selv ut. Plassholderne foran en linje som tas ut, blir staaende."""
+    seg selv ut. Plassholderne foran en linje som tas ut, blir staaende.
+
+    Story 4.5 (svaret 23.12 kl. 13:48): uten BRANSJEFORMEN byttes INNSETTINGEN
+    med UTEN_INNSETTING, fordi ingen form da har ‹ ›."""
     uten_mest = MEST_OPP not in grunnlag and MEST_NED not in grunnlag
     innsatt = {"{bransjeformen}": BRANSJEFORMEN if uten_mest else ""}
     borte: list[str] = []

@@ -79,7 +79,7 @@ def tekst_om_aksjen(grunnlag: Mapping[str, object], ordlyd: str | None = None) -
 
 
 def tekst_om_dagen(grunnlag: Mapping[str, object]) -> str:
-    """Formene i promptversjon dag-3 og dag-4 (story 10.11: «mest» med
+    """Formene i promptversjon dag-6, som foer var dag-3 og dag-4 (story 10.11: «mest» med
     AV_BRANSJENE; story 4.4: setningene om uka, antallet mot vanlig og
     bransjene fra ki_dagen), i rekkefoelgen fra svaret 11.11 kl. 19:30: hovedindeksen, de siste fem boersdagene, bedre enn indeksen, de som
     skilte seg ut med antallet mot vanlig rett etter, navnene, og til slutt
