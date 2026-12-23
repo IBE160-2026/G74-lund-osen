@@ -2,7 +2,7 @@
 title: "Målinger — grunnlaget for PRD-en"
 status: aktiv
 created: 2026-09-20
-updated: 2026-12-01T14:03
+updated: 2026-12-23T19:31
 ---
 
 # Målinger — grunnlaget for PRD-en
@@ -6243,3 +6243,64 @@ Formene i de 59 tekstene som besto i kjøringen kl. 13:56 (de 54 og de 5 med mer
 | ett skift («1 gang») | 0 |
 
 Prøven gjelder bare den lokale modellen, tre børsdager og 54 grunnlag. Gemini, Anthropic og OpenAI er ikke prøvd med versjon 7. Ingen av grunnlagene hadde ett skift, så formen «1 gang» er ikke prøvd med modellen. Demotekstene ble laget på nytt med samme modell og prompt etter hver kjøring, kl. 13:20 og kl. 13:57: 13 besto og 0 ble stoppet begge ganger, på 30,8 s og 27,1 s. De to kjøringene av demotekstene lå utenfor bestillingen for prøven, som gjelder de tre børsdagene i kopien (spørsmål 9 i spesifikasjonen).
+
+## 60. Kontrollen for dagen på de lagrede dagtekstene, før og etter story 4.5 (2026-12-23)
+
+**Metode.** Regresjonstesten i spesifikasjonen `spec-4-5-retningssetningen-ferdig.md` (gruppens svar 23.12 kl. 13:18, 13:26 og 18:20). Skriptet lå i en midlertidig mappe (spørsmål 7 i spesifikasjonen) og ble vist før det ble kjørt, kl. 18:23, fra worktreen for grenen `story-4-5-retningssetningen-ferdig`. `data/db/ose.db` ble kopiert til en midlertidig mappe gjennom en tilkobling med `mode=ro`, kopien ble lest med `mode=ro`, og mappa ble slettet etterpå. sha256 for `data/db/ose.db` var den samme før og etter (`7294e0c9…e62d`). For hver rad i `ki_logg` med slaget `dag` og en tekst ble `kontroller_dagen` kjørt med teksten og grunnlaget i raden, én gang med koden på main (`46b65544`, hentet med `git show` i minnet) og én gang med koden på grenen. På grenen ble også reserveteksten (`tekst_om_dagen`), de tre nye setningene og prompten (`lag_dagsprompt`) laget av hvert grunnlag. Ingen modell ble kalt, og ingen kall gikk til EODHD. Bare antall og grunner står her, og ingen tekst fra basen (regel 16).
+
+| | §60 |
+|---|---:|
+| Dagtekster i `ki_logg` | 32 |
+| Samme svar fra kontrollen på main og på grenen, rad for rad | 32 av 32 |
+| Stoppet av kontrollen nå | 16 |
+| … av 0-regelen | 14, 12 av dem bare av den |
+| Lagret som bestått, men stoppet av kontrollen nå | 12 |
+| De 20 siste (fra 25.11): stoppet, av dem av 0-regelen | 11, 10 |
+| Reserveteksten fra grunnlaget består | 32 av 32 |
+| Setningene om hovedindeksen, «bedre enn indeksen» og dem som skilte seg ut består | 32 av 32 |
+| Setningen om dem som skilte seg ut har en retning med 0 | 0 |
+| Prompten har en retning med 0 | 0 |
+| Prompten har BRANSJEFORMEN, og setningen om ‹ › | 4, 4 |
+| Setningen om ‹ › uten BRANSJEFORMEN | 0 |
+| En form med ‹ › utenom BRANSJEFORMEN | 0 |
+
+Kontrollen er den samme på main og på grenen (`KONTROLLAVTRYKK`), så tallene for de lagrede tekstene er de samme før og etter. Det var ventet. 0-regelen kom med `1ca41a82` (story 8.54 b) 21.12, så de fleste radene som er lagret som bestått, ble kontrollert uten den. Utenom BRANSJEFORMEN står ‹ › bare i regelen «Skriv aldri navnet på et felt eller tegnene ‹ › i teksten», og i setningen om ‹ › når BRANSJEFORMEN står.
+
+Svaret fra kontrollen per dag, med grunnene som typer:
+
+| Dato | Versjon | Lagret | Main | Grenen | Grunnene |
+|---|---|---|---|---|---|
+| 09.11 | `dag-1` | besto | besto | besto | – |
+| 10.11 | `dag-1` | besto | besto | besto | – |
+| 11.11 | `dag-1` | besto | besto | besto | – |
+| 12.11 | `dag-2` | besto | stoppet | stoppet | «mest» uten «av bransjene med minst to aksjer» (2); 0-regelen («0 ‹retning›») (2) |
+| 13.11 | `dag-3` | besto | besto | besto | – |
+| 16.11 | `dag-3` | besto | stoppet | stoppet | 0-regelen («0 ‹retning›») |
+| 17.11 | `dag-3` | besto | stoppet | stoppet | 0-regelen («0 ‹retning›») |
+| 18.11 | `dag-3` | besto | besto | besto | – |
+| 19.11 | `dag-3` | besto | besto | besto | – |
+| 20.11 | `dag-3` | stoppet | stoppet | stoppet | «mest» uten feltet i grunnlaget |
+| 23.11 | `dag-3` | besto | besto | besto | – |
+| 24.11 | `dag-3` | stoppet | stoppet | stoppet | «mest» uten feltet i grunnlaget; 0-regelen («0 ‹retning›») |
+| 25.11 | `dag-3` | besto | stoppet | stoppet | 0-regelen («0 ‹retning›») |
+| 26.11 | `dag-3` | besto | besto | besto | – |
+| 27.11 | `dag-3` | besto | besto | besto | – |
+| 30.11 | `dag-3` | besto | besto | besto | – |
+| 01.12 | `dag-3` | besto | besto | besto | – |
+| 02.12 | `dag-3` | besto | stoppet | stoppet | 0-regelen («0 ‹retning›») |
+| 03.12 | `dag-3` | besto | stoppet | stoppet | 0-regelen («0 ‹retning›») |
+| 04.12 | `dag-3` | besto | besto | besto | – |
+| 07.12 | `dag-3` | besto | besto | besto | – |
+| 08.12 | `dag-3` | besto | stoppet | stoppet | 0-regelen («0 ‹retning›») |
+| 09.12 | `dag-3` | besto | besto | besto | – |
+| 10.12 | `dag-3` | stoppet | stoppet | stoppet | «mest» uten feltet i grunnlaget |
+| 11.12 | `dag-3` | besto | stoppet | stoppet | 0-regelen («0 ‹retning›») |
+| 14.12 | `dag-3` | besto | besto | besto | – |
+| 15.12 | `dag-3` | besto | stoppet | stoppet | 0-regelen («0 ‹retning›») |
+| 16.12 | `dag-3` | besto | besto | besto | – |
+| 17.12 | `dag-3` | besto | stoppet | stoppet | 0-regelen («0 ‹retning›») |
+| 18.12 | `dag-3` | besto | stoppet | stoppet | 0-regelen («0 ‹retning›») |
+| 21.12 | `dag-5` | besto | stoppet | stoppet | 0-regelen («0 ‹retning›») |
+| 22.12 | `dag-5` | stoppet | stoppet | stoppet | 0-regelen («0 ‹retning›») |
+
+Prøven sier ingenting om hva Gemma skriver med dag-6. Det svarer prøven med modellen, som venter på svar fra gruppen.
