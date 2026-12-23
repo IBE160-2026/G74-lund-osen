@@ -538,7 +538,7 @@ kallene, og målingen beholder resten.
 | BL1 | lav | Rådet i filvakten (`fetch_prices.py` 2181–2189) sier «hent etter kl. 22», og da får dagen bare signalet i ettertid | Rettet i `51810a9b` |
 | BL2 | lav | Docstrings om bonuskvoten og 2.3c er utdatert (`fetch_prices.py` 449, 925, 1930, 1981) | Rettet i `51810a9b` |
 | BL3 | lav | Tekster som lover mer enn koden gjør (`fetch_prices.py` 2051 og 2276, `hjelp.md` 272 «venter til kvoten er nullstilt», `lagring_sqlite.py` 530) | Rettet i `51810a9b` og `e9e45e83` |
-| BL4 | lav | Sjekken om raden finnes, kjøres før `BEGIN`. Det er ufarlig med én skriver | Ikke nevnt i svaret 13:20. Står åpen |
+| BL4 | lav | Sjekken om raden finnes, kjøres før `BEGIN`. Det er ufarlig med én skriver | Godtatt (svar 20:35): det er bare én skriver |
 | ECH3 | lav (del 3) | To morgenstarter samtidig kan hente to ganger og ta fra bonuskvoten (`start/start.ps1` 426). Bør tas med i AK3 i del 3 | Tas i del 3 (svar 13:20) |
 | TH2 | lav | `test_kursene_finnes_men_ikke_radene` godtar `len(kall) <= 1`, og kommentaren sier at indeksen «kan hentes alene». Koden henter den ikke (`fetch_prices.py` 2099) | Rettet i `51810a9b` |
 | TH3 | lav | Nye tekster og veier uten test: `_igjen_etter(tom=False)`, filvakten i en base som ikke er tom, sluttlinja og teksten i `skriv_vurderinger` | Føres i `issues.md` (svar 13:20) |
