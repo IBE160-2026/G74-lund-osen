@@ -3245,6 +3245,27 @@ siden, også i en ny installasjon, i stedet for «stoppet av kontrollen».
 
 **Én økt:** ja. **Avhenger av 4.3, 10.16 og 10.11.**
 
+### Story 4.5: Appen skriver setningene om dem som skilte seg ut, hovedindeksen og «bedre enn indeksen» ferdige
+
+*Lagt til 2026-12-23 (gruppens svar kl. 13:10, 13:18 og 19:32).* Spesifikasjonen er
+[`spec-4-5-retningssetningen-ferdig.md`](../implementation-artifacts/spec-4-5-retningssetningen-ferdig.md).
+
+Som **bruker som leser «Børsdagen kort fortalt»**, vil jeg få KI-teksten når tallene i den
+er riktige, i stedet for reserveteksten.
+
+**Oppfyller:** FR-603 · FR-605 · FR-607 · **Begrenses av:** `AD-7`
+
+**Kontroll — hva testen ser etter:**
+- Setningen om dem som skilte seg ut står ferdig i prompten, uten en retning med 0, og
+  setningene om hovedindeksen og «bedre enn indeksen» står ferdige når feltet finnes
+  (promptversjon dag-6)
+- Setningen om ‹ › står bare når BRANSJEFORMEN står i prompten
+- `kontroller_dagen` er uendret (`KONTROLLAVTRYKK`)
+- **Ville feilet hvis:** prompten lot modellen skrive en retning med 0, eller kontrollen ble
+  endret uten ny promptversjon
+
+**Én økt:** ja, én PR med koden. **Avhenger av 4.4 (#252) og 8.54 (#256).**
+
 ---
 
 ## Epic 5: KI-laget i drift 🔒
