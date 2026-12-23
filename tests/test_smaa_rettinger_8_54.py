@@ -63,6 +63,11 @@ PROMPTENE = {
     "uten skilte_seg_ut_navn": "057b900fed022895e6a69b65b333388fef3e6d0e435e57852a9adf7cfd05c7ae",
     "uten skilte_seg_ut_andre": "d665cb2805089fbbcc8c40e96c4b18175b0d967a1492c508197df237d4594c2b",
     "uten mest": "49934d14b1fc313221069f85bb5cf25bbb6d4ac523deb0ca7447403e2ea00c34",
+    # TH3 (gruppens svar 23.12 kl. 21:36): de tre nye grunnlagene, regnet på
+    # grenen for 4.5 etter koden.
+    "en retning med 0": "84abe7923a46f204cc8a881789111c27dd2549c15eca803f4d6f60e391ed6cff",
+    "uten hovedindeksen": "328671a88d90736af77828f6d886c9293621abf879946a3a3a7cbcdf7bb1b906",
+    "uten bedre_enn_indeksen": "e86d98c0f7dde82b103483b6a0f343fce3f4dc966bfdb341f023190d31d74286",
 }
 
 

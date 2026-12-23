@@ -344,7 +344,10 @@ AVTRYKK = {
     # dem som skilte seg ut, hovedindeksen og «bedre enn indeksen» står ferdige,
     # og regelen om ‹ › står bare med BRANSJEFORMEN. Teksten til dag-5 står i
     # src/ki_dagen.py på 46b65544.
-    "dag-6": "d35520d4e07b0a2387c17f261e7b274690122bc7d0016f34a3f562729d3f0a10",
+    # Rettet 2026-12-23 (BL1 og AK6 i gjennomgangen, gruppens svar kl. 21:36):
+    # _RETNINGENE er med, og docstringene i ki_dagen.py er rettet. Prompten er den
+    # samme, så versjonen står. Var d35520d4….
+    "dag-6": "a67060b015908fa6571be10a6e3535e39b90ea26151d9a1bbb573047d9575dee",
 }
 
 

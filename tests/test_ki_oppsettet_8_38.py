@@ -269,7 +269,9 @@ UENDRET = {
     # Story 4.5 (dag-6, gruppens svar 23.12 kl. 13:10, 13:18 og 13:48): de nye
     # setningene og regelen om ‹ ›. Kontrollen er den samme (KONTROLLAVTRYKK).
     # Var 61151abf….
-    "ki_dagen.py": "fef44700ad59c3b28d789929b956d54ca1f22f0e77e5be06bdab16da23d29873",
+    # Rettet 2026-12-23 (AK6 i gjennomgangen av 4.5, gruppens svar kl. 21:36):
+    # docstringene for setning_om_skilte og reglene. Var fef44700….
+    "ki_dagen.py": "7af0f5f1f6bff44d1e8588a91a23bacdbc39d6d3cfb0c6640226373b97855424",
 }
 # Rettet 2026-12-23 (story 4.5): REGLER_DAGEN er endret for dag-6, med
 # plassholderne {indeksen}, {bedre} og {skilte}. Var 9151449c….
