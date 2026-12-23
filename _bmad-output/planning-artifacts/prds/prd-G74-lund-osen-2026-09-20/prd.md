@@ -2,7 +2,7 @@
 title: "PRD — OSE Signal"
 status: aktiv
 created: 2026-09-20
-updated: 2026-12-21T16:11
+updated: 2026-12-23T13:33
 ---
 
 # PRD — OSE Signal
@@ -1053,7 +1053,9 @@ Hentingen:
 
 1. nekter på en børsdag før kl. 22:00 norsk tid. Før det er dagens rad ikke
    endelig, og en vurdering kan ikke skrives om (`malinger.md` §37). Unntaket fra
-   sperren er første henting i en tom base, som henter forrige børsdag (FR-402).
+   sperren er når basen mangler forrige børsdag: da hentes den, også i en base
+   som ikke er tom, og vurderingene og KI-tekstene for den dagen skrives én gang
+   (FR-402, story 2.28).
    Steg 6 kjøres likevel, også når kommandoen nekter eller stopper, utenom
    for en demobase
 2. tar i bruk endringene i lista brukeren har bedt om (FR-412)
@@ -1898,12 +1900,11 @@ slik: 1 til hovedindeksen, 15 til de 15 aksjene, 3 til egne aksjer opp til 18, o
 1 i reserve. Med 15 aksjer er 4 kall igjen til nye forsøk samme kveld, og med 18
 er det 1. Hentingen leser kvoten før første kall.
 
-Bonuskvoten (`extraLimit`) brukes bare til å fullføre kveldens hovedhenting. Er
-det færre kall igjen av dagens 20 enn hentingen trenger, men bonusen dekker
-resten, hentes det. Utskriften sier da hvor mange kall som tas fra bonusen.
-Dekker heller ikke bonusen det, blir det 0 kall. Første henting i en tom base,
-nye forsøk og målingen av omsetning bruker aldri bonuskvoten. Unntaket er
-kjøringen 10.11 i FR-413.
+Hentingen bruker aldri bonuskvoten (`extraLimit`), heller ikke kveldens (story
+2.28). Er det færre kall igjen av dagens 20 enn hentingen trenger, blir det 0
+kall, og utskriften sier det. Kan kvoten ikke leses, blir det også 0 kall.
+Nye forsøk og målingen av omsetning bruker heller ikke bonuskvoten.
+Unntaket er kjøringen 10.11 i FR-413.
 
 Ett bulk-kall er ikke et alternativ, fordi det koster 100 kall. Ett kall per
 symbol er eneste vei, og det er denne begrensningen som gir lista på 15.
