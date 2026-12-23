@@ -57,11 +57,17 @@ _NAVNENE = re.compile(r"^Formen for navnene denne dagen er «(.+)»$")
 # samme navnet her som merkelappen de hadde i dag-4, så testene leser dem som
 # før. Starten skiller dem.
 _I_REGLENE = re.compile(r"^  - «([^‹»]+)»$")
+# Rettet 2026-12-23 (story 4.5, dag-6): også setningene om hovedindeksen,
+# «bedre enn indeksen» og dem som skilte seg ut står ferdige i reglene, så
+# starten leses som et mønster. Var bare starten som tekst.
 _DAGENS = (
     ("De siste fem børsdagene ", "Setningen om hovedindeksen de siste fem børsdagene"),
     ("Det var ", "Setningen om antallet mot vanlig"),
     ("I snitt steg ", "Setningen om bransjen som steg mest"),
     ("I snitt falt ", "Setningen om bransjen som falt mest"),
+    ("Hovedindeksen ", "Setningen om hovedindeksen"),
+    (r"\d+ av \d+ aksjer gjorde det bedre", "Setningen om bedre enn indeksen"),
+    (r"(?:\d+|Ingen aksjer) skilte seg ut", "Setningen om dem som skilte seg ut"),
 )
 
 
@@ -72,7 +78,7 @@ def ferdige(prompt: str) -> dict[str, str]:
     ut = {}
     for linje in regler.split("\n"):
         if treff := _I_REGLENE.match(linje):
-            navn = next(n for start, n in _DAGENS if treff.group(1).startswith(start))
+            navn = next(n for start, n in _DAGENS if re.match(start, treff.group(1)))
             ut[navn] = treff.group(1)
     for linje in etter.split("\n")[1:]:
         if treff := _LINJE.match(linje):
@@ -407,16 +413,31 @@ class TestMerkelappeneDagen:
             assert setning not in under, setning
         # Story 8.54 (TH4 i gjennomgangen av 4.4): «ordrett» sto også på dag-4,
         # i regelen om navnene. Var assert "ordrett" in reglene_i(prompt).
-        assert "Setningene uten ‹ › er ferdige" in reglene_i(prompt)
+        # Rettet 2026-12-23 (story 4.5, gruppens svar kl. 13:48): uten
+        # BRANSJEFORMEN har ingen form ‹ ›, og regelen sier bare at setningene er
+        # ferdige. Var «Setningene uten ‹ › er ferdige».
+        assert "Setningene er ferdige: dem skriver du ordrett" in reglene_i(prompt)
 
     def test_uten_feltene_ingen_ferdig_setning_i_reglene(self):
         """Story 8.54 (BL3 i gjennomgangen av 4.4): uten feltene står ingen
         ferdig setning i lista over formene, og ingen merkelapp. Het
         test_uten_noen_merkelapp_ingen_kolonregel, fra dag-4, og var alltid
-        sann."""
+        sann.
+
+        Rettet 2026-12-23 (story 4.5, dag-6): setningene om hovedindeksen,
+        «bedre enn indeksen» og dem som skilte seg ut står ferdige når feltene
+        finnes, og de finnes i DAGEN. Ingen av de fire setningene for feltene
+        som mangler, står der. Var at ingen ferdig setning sto i lista."""
+        import ki_dagen
+
         prompt = lag_dagsprompt(DAGEN)
         assert "Setningen om" not in prompt and "merkelapp" not in prompt
-        assert not [linje for linje in reglene_i(prompt).split("\n") if _I_REGLENE.match(linje)], prompt
+        linjene = [linje for linje in reglene_i(prompt).split("\n") if _I_REGLENE.match(linje)]
+        assert linjene == [
+            f"  - «{ki_dagen.setning_om_indeksen(DAGEN)}»",
+            f"  - «{ki_dagen.setning_om_bedre(DAGEN)}»",
+            f"  - «{ki_dagen.setning_om_skilte(DAGEN)}»",
+        ], prompt
 
     @pytest.mark.parametrize("lapp", MERKELAPPENE_DAGEN)
     def test_en_tekst_med_merkelappen_stoppes(self, lapp):
