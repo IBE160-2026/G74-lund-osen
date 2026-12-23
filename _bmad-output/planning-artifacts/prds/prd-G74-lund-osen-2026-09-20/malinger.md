@@ -2,7 +2,7 @@
 title: "Målinger — grunnlaget for PRD-en"
 status: aktiv
 created: 2026-09-20
-updated: 2026-12-23T21:10
+updated: 2026-12-23T21:32
 ---
 
 # Målinger — grunnlaget for PRD-en
@@ -6320,6 +6320,8 @@ Grunnlagene var 11 fra basen og 7 syntetiske. Fra basen ble alle dagene tatt med
 | En retning med 0 i teksten | 0 | 0 | 0 |
 | `dagens_oppsett` deler teksten | 11 | 7 | 18 |
 
-Grunner fra kontrollen: ingen, fordi alle 18 besto. Tid i alt 36,24 s, median 1,34 s per kall, og det lengste var 16,29 s (det første kallet, da modellen ble lastet). I §60 ble 10 av de samme 11 dagene stoppet av 0-regelen med dag-3 og dag-5. Med dag-6 besto alle 11.
+Grunner fra kontrollen: ingen, fordi alle 18 besto. Tid i alt 36,24 s, median 1,34 s per kall, og det lengste var 16,29 s (det første kallet). I §60 ble 10 av de samme 11 dagene stoppet av 0-regelen med dag-3 og dag-5. Med dag-6 besto alle 11.
+
+*Rettet 2026-12-23 kl. 21:32 (gruppens svar kl. 21:32):* det sto «det første kallet, da modellen ble lastet». At modellen ble lastet i det kallet, er ikke slått opp.
 
 Prøven gjelder bare den lokale modellen, seed 42 og 18 grunnlag. Den sier ikke hva modellen skriver med andre grunnlag eller en annen seed. Gemini, Anthropic og OpenAI er ikke prøvd med dag-6.
