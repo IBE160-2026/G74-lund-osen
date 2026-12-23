@@ -2,7 +2,7 @@
 title: 'Story 2.28, del 2: Kallene som er igjen, og tekstene om neste henting'
 type: 'feature'
 created: '2026-12-23'
-updated: '2026-12-23T21:39'
+updated: '2026-12-23T21:41'
 status: 'draft'
 route: 'dispatch'
 baseline_commit: 'df0290c0'
@@ -22,8 +22,8 @@ Skrevet 23.12 (`date`, se `updated`) på grenen `story-2-28-del-2` i worktreen
 `G74-lund-osen-2-28-del2`, fra `origin/story-2-28-siste-boersdag` (`df0290c0`). PR #258
 (del 1) var åpen da grenen ble laget. Del 2 kan ikke flettes før del 1 er flettet.
 
-**Status: draft.** Ingen kode og ingen tester er skrevet. De fire spørsmålene nederst må
-være besvart først. Basen, `data/` og `.env` er ikke lest, og ingen API-kall er gjort.
+**Status: draft.** Ingen kode og ingen tester er skrevet. Spørsmål 2, 3 og 4 er besvart
+(2a, 3a og 4a, gruppens svar 23.12 kl. 21:42). Spørsmål 1 må være besvart først. Basen, `data/` og `.env` er ikke lest, og ingen API-kall er gjort.
 
 Denne fila gjelder AK5, AK6, AK12 og AK14 i
 [spesifikasjonen for 2.28](spec-2-28-siste-boersdag-naar-appen-aapnes.md), som står urørt.
@@ -209,7 +209,9 @@ nok igjen av dagens, bruker den 0 kall». Den får tallet som er igjen, og «kl.
 - Når ønskene tas, endres ikke. Bare teksten om det endres.
 - `TIDSGRENSE`, bonuskvoten, AD-7 og basen er som før.
 
-## Åpne spørsmål
+## Spørsmålene
+
+*Gruppens svar 23.12 kl. 21:42:* 2a, 3a og 4a. Spørsmål 1 er åpent.
 
 **1. Når skal datoen stå bak ukedagen?**
 
