@@ -45,10 +45,11 @@ import boersdag
 import boerslista
 import ferdige_lister
 import innstillinger
+import kvotefil
 import lagring_sqlite
 import valg
 from aksjedetalj import bygg_dagen, bygg_detalj, normaliser_symbol
-from boersdag import UtenforKalenderen, innevaerende_boersdag, norsk_dato
+from boersdag import UtenforKalenderen, forrige_boersdag, innevaerende_boersdag, norsk_dato
 from boersometer import (
     BRANSJER,
     GRENSE_STERK,
@@ -138,6 +139,7 @@ from lagring_sqlite import (
     SqliteVurderingslager,
     aapne_base,
     andre_aksjer_har_ki_rad,
+    bilde_av_forrige_dag,
     demo_sti,
     foerste_signaldag,
     har_kurser,
@@ -146,6 +148,7 @@ from lagring_sqlite import (
 from markedsoversikt import (
     RETNINGSVISNING,
     UTEN_DATA_TEKST,
+    Kallgrunnlag,
     Sortering,
     antall_vurdert,
     bygg_oversikt,
@@ -157,6 +160,8 @@ from markedsoversikt import (
     grensen_som_tekst,
     har_kurs,
     ingen_skilte_seg_ut,
+    kallene_er_brukt_tekst,
+    kallene_tekst,
     kursene_kommer_tekst,
     maalte_aksjer,
     med_perioden,
@@ -392,7 +397,7 @@ def _neste_henting(kursdag: date) -> str | None:
     _oppdatert_overalt (spoersmaal 10). Bare den ekte versjonen viser det
     (_ramme.html), fordi demoen ikke henter."""
     try:
-        return neste_henting_tekst(kursdag, naa())
+        return neste_henting_tekst(kursdag, naa(), g.get("kallgrunnlag"))
     except ValueError:
         return None
 
@@ -904,6 +909,32 @@ def hent_oversiktsleser() -> Oversiktsleser | None:
     return SqliteOversiktsleser(tilkobling)
 
 
+def _kvotelesingen() -> kvotefil.Kvotelesing | None:
+    """Story 2.28 del 2 (AK5): den siste lesingen av kvoten, fra kvote.json ved
+    siden av basen. Bare lesing, ingen nettkall (AD-10). Demoen henter aldri."""
+    return None if demo_paa() else kvotefil.les(_base_sti())
+
+
+def _kallgrunnlaget(lesing: kvotefil.Kvotelesing | None, i_lista: int, poster: list) -> Kallgrunnlag | None:
+    """Story 2.28 del 2 (B7, B8): om kallene rekker til neste henting. None
+    naar kvoten er ukjent eller noe ikke kan leses, og da sier stripa det
+    samme som foer."""
+    if lesing is None or not poster:
+        return None
+    try:
+        lager = _valglager()
+        ventende = lager.ventende() if lager is not None else []
+        folg = sum(o.handling == valg.FOLG for o in ventende)
+        fjern = sum(o.handling == valg.FJERN for o in ventende)
+        foer_kvelden, kvelden, _ = valg.kallene(i_lista, folg, fjern)
+        bildet = bilde_av_forrige_dag(g.tilkobling, forrige_boersdag(idag()))
+    except (sqlite3.Error, ValueError):
+        return None
+    return Kallgrunnlag(
+        lesing, kvelden, foer_kvelden, max(post.nyeste.dato for post in poster), "vurdering" in bildet.tomme
+    )
+
+
 @app.context_processor
 def _oppdatert_overalt():
     """Story 8.26 (tillegg 17): tidspunktet i linja «Oppdatert …» for sidene
@@ -915,16 +946,20 @@ def _oppdatert_overalt():
     siste kursdagen i basen, den eldste blant aksjene i lista, slik
     sidens_dato gjør på oversikten. Linja om neste henting regnes av den på
     alle sidene, også aksjesiden, så den ser det samme som hentingen."""
-    ingen = {"hentet_felles": None, "kursdag_felles": None}
+    ingen = {"hentet_felles": None, "kursdag_felles": None, "kall_brukt_opp": None}
     if request.endpoint not in _RUTER_MED_BASE or g.get("basefeil"):
         return ingen
     try:
         leser = hent_oversiktsleser()
         if leser is None:
             return ingen
-        poster = [post for post in leser.oversikt(idag()) if post.nyeste is not None]
+        alle = leser.oversikt(idag())
+        poster = [post for post in alle if post.nyeste is not None]
         tider = [post.hentet for post in poster if post.hentet]
+        lesing = _kvotelesingen()
+        g.kallgrunnlag = _kallgrunnlaget(lesing, len(alle), poster)
         return {
+            "kall_brukt_opp": kallene_er_brukt_tekst(lesing, naa()),
             "hentet_felles": min(tider) if tider else None,
             "kursdag_felles": min((post.nyeste.dato for post in poster), default=None),
         }
@@ -3849,6 +3884,8 @@ def innstillinger_side():
         "innstillinger.html",
         aktiv="innstillinger",
         kan_lagres=innstillinger.har_tabellen(g.get("tilkobling")),
+        # Story 2.28 del 2 (svar 3c): kallene til EODHD, ikke i demoen.
+        kallene=None if demo_paa() else kallene_tekst(_kvotelesingen(), naa()),
         # Story 8.10b: samme verdi som bryteren ved KI-teksten.
         ki_er_paa=_ki_er_paa(),
         # Story 8.21: «Notater», i tabellen notatvalg fra 0012.
