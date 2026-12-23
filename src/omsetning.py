@@ -68,6 +68,7 @@ from boersdag import OSLO, SISTE_KJOERING, UtenforKalenderen, innevaerende_boers
 from boerslista import boerslista_dato  # noqa: F401
 from fetch_prices import (
     BASEFEIL,
+    Kvotefoelger,
     UlesbarKvote,
     _aapne_for_sjekken,
     _uten_noekkel,
@@ -669,6 +670,18 @@ def maal_omsetning(
         return 1
 
     nokkel = api_nokkel()
+    # Story 2.28 del 2 (B1): hver lesing lagres i kvote.json, for siden.
+    # Maalingen leser kvoten etter hvert kall, saa det siste tallet er med.
+    # Klokka leses ikke flere ganger for det: tidspunktet er det fra rett foer
+    # kallet (ECH6).
+    sist_lest = start
+
+    def klokka_naa() -> datetime:
+        nonlocal sist_lest
+        sist_lest = klokke()
+        return sist_lest
+
+    les_kvote = Kvotefoelger(base_sti, les_kvote, lambda: sist_lest, skriv).les
     try:
         brukt, grense, bonus, dato = _les(les_kvote, nokkel)
     except Stopp as stopp:
@@ -750,7 +763,7 @@ def maal_omsetning(
             if med_bonus and fra_bonusen and bonus_naa - 1 < BONUSGULV:
                 raise Stopp(f"extraLimit er {bonus_naa}, og neste kall ville gitt under {BONUSGULV} i bonuskvoten.")
             bonus_foer = bonus_naa
-            if klokke().astimezone(timezone.utc).date() != i_dag_gmt:
+            if klokka_naa().astimezone(timezone.utc).date() != i_dag_gmt:
                 raise Stopp(f"Datoen i GMT er ikke lenger {i_dag_gmt.isoformat()}.")
             try:
                 svar = hent(f"{symbol}.OL", nokkel, fra.isoformat(), til.isoformat())
