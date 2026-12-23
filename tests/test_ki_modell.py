@@ -198,6 +198,24 @@ class FalskModell:
         return Modellsvar(tekst=self.tekst, **self.kjoering)
 
 
+# Story 4.5 (E3, AK33, gruppens svar 23.12 kl. 13:18): promptversjonen gjelder
+# prompten og kontrollen sammen, også for teksten om én aksje. Avtrykket er
+# regnet av koden bak kontroller() med kontrollens_avtrykk i test_ki_dagen.py.
+# Endres kontrollen, får PROMPTVERSJON ny versjon og et nytt avtrykk her.
+KONTROLLAVTRYKK = {
+    "8": "a022f76703d08ebd860a6dc26d6216d8711a716c81f840e3d7e6de10b094463e",
+}
+
+
+class TestKontrollensVersjon:
+    def test_kontrollen_foelger_versjonen(self):
+        """AK33: ville feilet med en endring i kontrollen for én aksje uten ny
+        PROMPTVERSJON. Da viser ikke raden hvilken kontroll som gjaldt."""
+        from test_ki_dagen import kontrollens_avtrykk
+
+        assert kontrollens_avtrykk("ki_kontroll", "kontroller") == KONTROLLAVTRYKK[PROMPTVERSJON]
+
+
 class TestPorten:
     def test_den_falske_modellen_oppfyller_porten(self):
         assert isinstance(FalskModell(), Modell)

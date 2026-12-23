@@ -5,11 +5,16 @@ Spesifikasjonen er spec-10-6-ki-teksten-om-dagen-paa-forsiden.md. Testene
 bruker en falsk modell (AD-8), og ingen test kaller Ollama eller EODHD.
 """
 
+import ast
+import copy
+import functools
 import hashlib
+import importlib
 import inspect
 import json
 import re
 from datetime import date, datetime, timedelta
+from pathlib import Path
 
 import pytest
 
@@ -358,7 +363,94 @@ def promptens_avtrykk() -> str:
         + "".join(plass + "".join(felter) for plass, _lag, felter in ki_dagen._MED_SETNING)
         + ki_dagen._NAVNEREGELEN
     )
+    # Story 4.5 (dag-6): setningene om dem som skilte seg ut, hovedindeksen og
+    # «bedre enn indeksen», som appen gir ferdige.
+    tekst += (
+        inspect.getsource(ki_dagen.setning_om_skilte)
+        + inspect.getsource(ki_dagen.setning_om_indeksen)
+        + inspect.getsource(ki_dagen.setning_om_bedre)
+    )
     return hashlib.sha256(tekst.replace("\r\n", "\n").encode("utf-8")).hexdigest()
+
+
+# Story 4.5 (E3, gruppens svar 23.12 kl. 13:18): promptversjonen gjelder
+# prompten og kontrollen sammen. Avtrykket av kontrollen regnes av koden, ikke
+# av teksten i fila: funksjonen og alt den bruker på modulnivå, også i modulene
+# i src den importerer fra, skrevet ut med ast.unparse uten kommentarer og
+# docstringer. En ny kommentar gir da ikke ny versjon, men et nytt mønster, en
+# ny liste eller en ny regel gjør det.
+_SRC = Path(ki_dagen.__file__).resolve().parent
+
+
+def _uten_docstring(node: ast.AST) -> ast.AST:
+    node = copy.deepcopy(node)
+    for n in ast.walk(node):
+        if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) and n.body:
+            foerste = n.body[0]
+            if isinstance(foerste, ast.Expr) and isinstance(foerste.value, ast.Constant):
+                if isinstance(foerste.value.value, str):
+                    n.body = n.body[1:] or [ast.Pass()]
+    return node
+
+
+@functools.cache
+def _definisjonene(modulnavn: str) -> tuple[dict[str, list[ast.AST]], dict[str, tuple[str, str]]]:
+    """Navnene på modulnivå med setningene som gir dem en verdi, og navnene
+    som er importert fra en annen modul i src."""
+    modul = importlib.import_module(modulnavn)
+    tre = ast.parse(Path(modul.__file__).read_text(encoding="utf-8"))
+    defs: dict[str, list[ast.AST]] = {}
+    importert: dict[str, tuple[str, str]] = {}
+    for node in tre.body:
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            defs.setdefault(node.name, []).append(node)
+        elif isinstance(node, (ast.Assign, ast.AnnAssign, ast.AugAssign)):
+            maal = node.targets if isinstance(node, ast.Assign) else [node.target]
+            for m in maal:
+                for n in ast.walk(m):
+                    if isinstance(n, ast.Name):
+                        defs.setdefault(n.id, []).append(node)
+        elif isinstance(node, ast.ImportFrom) and node.module and (_SRC / f"{node.module}.py").exists():
+            for alias in node.names:
+                importert[alias.asname or alias.name] = (node.module, alias.name)
+    return defs, importert
+
+
+def kontrollens_deler(modulnavn: str, navn: str) -> list[str]:
+    """Koden bak navn: definisjonen og alt den bruker, i fast rekkefølge."""
+    deler: list[str] = []
+    sett: set[tuple[str, str]] = set()
+
+    def ta_med(modul: str, n: str) -> None:
+        if (modul, n) in sett:
+            return
+        sett.add((modul, n))
+        defs, importert = _definisjonene(modul)
+        if n in importert:
+            ta_med(*importert[n])
+            return
+        for node in defs.get(n, ()):
+            tekst = f"{modul}: {ast.unparse(_uten_docstring(node))}"
+            if tekst not in deler:
+                deler.append(tekst)
+            for brukt in sorted({x.id for x in ast.walk(node) if isinstance(x, ast.Name)}):
+                ta_med(modul, brukt)
+
+    ta_med(modulnavn, navn)
+    return deler
+
+
+def kontrollens_avtrykk(modulnavn: str = "ki_dagen", navn: str = "kontroller_dagen") -> str:
+    return hashlib.sha256("\n".join(kontrollens_deler(modulnavn, navn)).encode("utf-8")).hexdigest()
+
+
+# Story 4.5 (E3, AK22): avtrykket av kontrollen for dagen per promptversjon.
+# Endres kontrollen, får prompten ny versjon, og et nytt avtrykk settes inn
+# her. dag-5 har ikke noe avtrykk, fordi den hadde to kontroller: uten
+# «0 ‹retning›» før 22.12, og med den fra 22.12 (1ca41a82, story 8.54 b).
+KONTROLLAVTRYKK = {
+    "dag-6": "5a6b030ed265b55f87dc77ec799debed358894a84952071e42f011fd5d410aa3",
+}
 
 
 class TestPrompten:
