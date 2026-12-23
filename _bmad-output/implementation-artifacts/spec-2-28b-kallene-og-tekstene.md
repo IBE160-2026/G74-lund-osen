@@ -2,7 +2,7 @@
 title: 'Story 2.28, del 2: Kallene som er igjen, og tekstene om neste henting'
 type: 'feature'
 created: '2026-12-23'
-updated: '2026-12-23T23:18'
+updated: '2026-12-23T23:56'
 status: 'in-progress'
 route: 'dispatch'
 baseline_commit: 'df0290c0'
@@ -25,7 +25,10 @@ Skrevet 23.12 (`date`, se `updated`) på grenen `story-2-28-del-2` i worktreen
 **Status: ready-for-dev.** Alle fire spørsmålene er besvart: 1b (gruppens svar 23.12
 kl. 22:48), og 2a, 3a og 4a (kl. 21:42). Testene ble skrevet først.
 *Lagt til 2026-12-23 (`date`, se `updated`):* status er in-progress. Koden og `docs/hjelp.md` er
-skrevet. De andre dokumentene, hele settet og gjennomgangen gjenstår. Basen, `data/` og `.env` er ikke lest, og ingen API-kall er gjort.
+skrevet. De andre dokumentene, hele settet og gjennomgangen gjenstår.
+*Lagt til 2026-12-23, senere samme kveld (gruppens svar kl. 23:52):* PRD-en med endringsloggen, `epics.md`,
+`sprint-status.yaml`, `EXPERIENCE.md` og hjelpen ved «Oppdatert» er oppdatert. Hele settet og
+gjennomgangen gjenstår. Basen, `data/` og `.env` er ikke lest, og ingen API-kall er gjort.
 
 Denne fila gjelder AK5, AK6, AK12 og AK14 i
 [spesifikasjonen for 2.28](spec-2-28-siste-boersdag-naar-appen-aapnes.md), som står urørt.
