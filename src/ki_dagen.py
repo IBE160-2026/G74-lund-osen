@@ -144,6 +144,11 @@ Regler for teksten:
 - Ikke finn mønstre selv, og ikke sammenlign aksjene eller bransjene med hverandre utover formene.
 - Skriv aldri navnet på et felt eller tegnene ‹ › i teksten.
 """
+# Gruppens svar 23.12 kl. 13:48 (story 4.5): regelen om aa sette inn tall i
+# ‹ › staar bare med naar BRANSJEFORMEN staar i prompten, fordi den er den
+# eneste formen med ‹ › fra dag-6. Ellers er alle setningene ferdige.
+INNSETTINGEN = "Sett inn tallene og ordene for feltene i ‹ ›. Setningene uten ‹ › er ferdige:"
+UTEN_INNSETTING = "Setningene er ferdige:"
 # Gjennomgangen av 10.11 (BH2, ECH1, VG2): prompten faar AV_BRANSJENE herfra,
 # saa prompten, kontrollen og eksempelskriveren sier det samme om grensen.
 REGLER_DAGEN = REGLER_DAGEN.replace("{av_bransjene}", AV_BRANSJENE)
@@ -312,7 +317,9 @@ def reglene(grunnlag: Mapping[str, object]) -> str:
         if any(b in resten for b in borte):
             resten = ""
         ut.append(re.sub(r"\{\w+\}", lambda t: innsatt[t.group(0)], plasser) + resten)
-    return "".join(ut)
+    tekst = "".join(ut)
+    # Story 4.5 (svaret kl. 13:48): uten BRANSJEFORMEN har ingen form ‹ ›.
+    return tekst if uten_mest else tekst.replace(INNSETTINGEN, UTEN_INNSETTING)
 
 
 def lag_dagsprompt(grunnlag: Mapping[str, object]) -> str:
