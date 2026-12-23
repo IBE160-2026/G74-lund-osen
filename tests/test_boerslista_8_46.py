@@ -379,19 +379,19 @@ class TestHentingen:
 
     def test_kvoten_kan_ikke_leses(self, hent):
         """AK2: ville feilet hvis lista ble hentet uten at kvoten var lest.
-        Hentingen henter likevel, som før."""
+        Rettet 2026-12-23 (story 2.28, ECH2 i gjennomgangen, gruppens svar
+        kl. 13:20 og 13:35): hentingen stopper med 0 kall og kode 1, og lista
+        hentes heller ikke. Var «Hentingen henter likevel, som før»."""
         import requests
-
-        from test_fetch_prices import KALL
 
         def feiler(_noekkel):
             raise requests.ConnectionError("ConnectionError")
 
         liste = FalskListe()
-        _, kall, ut = hent(liste, les_kvote=feiler)
-        assert len(kall) == KALL
+        kode, kall, ut = hent(liste, kode=True, les_kvote=feiler)
+        assert kode == 1 and kall == []
         assert liste.kall == [] and _kodene(hent.base) == []
-        assert "0 kall brukt" in ut.split("Lista over Oslo Børs", 1)[1]
+        assert "0 kall brukt" in ut
 
     def test_et_kall_som_feiler_endrer_ikke_hentingen(self, hent):
         """AK4: ville feilet hvis en feil i kallet stoppet hentingen, endret
