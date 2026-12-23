@@ -2,8 +2,8 @@
 title: 'Story 2.28, del 2: Kallene som er igjen, og tekstene om neste henting'
 type: 'feature'
 created: '2026-12-23'
-updated: '2026-12-23T21:41'
-status: 'draft'
+updated: '2026-12-23T22:48'
+status: 'ready-for-dev'
 route: 'dispatch'
 baseline_commit: 'df0290c0'
 context:
@@ -22,8 +22,8 @@ Skrevet 23.12 (`date`, se `updated`) på grenen `story-2-28-del-2` i worktreen
 `G74-lund-osen-2-28-del2`, fra `origin/story-2-28-siste-boersdag` (`df0290c0`). PR #258
 (del 1) var åpen da grenen ble laget. Del 2 kan ikke flettes før del 1 er flettet.
 
-**Status: draft.** Ingen kode og ingen tester er skrevet. Spørsmål 2, 3 og 4 er besvart
-(2a, 3a og 4a, gruppens svar 23.12 kl. 21:42). Spørsmål 1 må være besvart først. Basen, `data/` og `.env` er ikke lest, og ingen API-kall er gjort.
+**Status: ready-for-dev.** Alle fire spørsmålene er besvart: 1b (gruppens svar 23.12
+kl. 22:48), og 2a, 3a og 4a (kl. 21:42). Testene skrives først. Basen, `data/` og `.env` er ikke lest, og ingen API-kall er gjort.
 
 Denne fila gjelder AK5, AK6, AK12 og AK14 i
 [spesifikasjonen for 2.28](spec-2-28-siste-boersdag-naar-appen-aapnes.md), som står urørt.
@@ -118,7 +118,10 @@ endringene i lista mi tidligst kommer, så siden ikke lover en henting som ikke 
 - **B4 (stripa, kallene):** tallet står i stripa bare når kallene er brukt opp i dette
   døgnet i GMT.
 - **B5 (banneret):** på en børsdag fra kl. 23:45 til midnatt sier banneret og statusene
-  neste børsdag. Før kl. 23:45 og på dager børsen er stengt er teksten som i dag.
+  neste børsdag. Før kl. 23:45 er teksten som i dag.
+  *Rettet 2026-12-23 (gruppens svar kl. 22:48, 1b):* er dagen mer enn tre dager fram, står datoen bak ukedagen, i
+  banneret, statusene og stripa, også på dager børsen er stengt. Her sto «og på dager
+  børsen er stengt er teksten som i dag».
 - **B6 (konstanten):** `SISTE_KJOERING` er lik den siste tiden `_tidene()` regner ut av
   `legg-inn-kveldshentingen.ps1`. Testen feiler når bare ett av stedene endres.
 - **B7 (stripa, ærlig status):** stripa sier «kan hentes nå» bare når dagen mangler, klokka
@@ -145,10 +148,15 @@ Dagene er slått opp med `neste_boersdag` i `src/boersdag.py`.
 | Tir 22.12 kl. 00:01 | «i kveld etter kl. 22» | «i kveld etter kl. 22» (den nye dagen) |
 | Fre 18.12 kl. 23:45 | «i kveld etter kl. 22» | «mandag etter kl. 22» |
 | **Ons 23.12 kl. 23:45** | «i kveld etter kl. 22» | **«mandag 28.12 etter kl. 22»** |
-| Tor 24.12 kl. 12:00 (stengt) | «mandag etter kl. 22» | uendret, se spørsmål 1 |
+| Tor 24.12 kl. 12:00 (stengt, fire dager fram) | «mandag etter kl. 22» | «mandag 28.12 etter kl. 22» |
+| Fre 25.12 kl. 12:00 (stengt, tre dager fram) | «mandag etter kl. 22» | «mandag etter kl. 22» |
 | Ons 30.12 kl. 23:45 | «i kveld etter kl. 22» | «mandag 04.01.2027 etter kl. 22» |
 | Ons 24.03.2027 kl. 23:45 (før påske) | «i kveld etter kl. 22» | «tirsdag 30.03 etter kl. 22» |
 | Lør og søn | neste børsdag | uendret |
+
+*Rettet 2026-12-23 (gruppens svar kl. 22:48, 1b):* raden for 24.12 sa «uendret, se spørsmål 1», og raden for 25.12
+er lagt til. Stripa følger samme regel: ons 23.12 kl. 23:00, når dagen er hentet, sier den
+«nye kurser fra mandag 28.12 kl. 22», der den i dag sier «mandag kl. 22».
 
 ### Kallene i Innstillinger (B3) og stripa (B4)
 
@@ -188,6 +196,8 @@ nok igjen av dagens, bruker den 0 kall». Den får tallet som er igjen, og «kl.
 - **Tester som må endres**, fordi de holder på dagens tekst:
   - `tests/test_statusene_9_27.py`: raden torsdag 12.11 kl. 23:59 venter «i kveld». Den blir
     fredag og «i morgen».
+  - *Rettet 2026-12-23 (gruppens svar kl. 22:48, 1b):* «mandag» 24.12 i `tests/test_statusene_9_27.py`, og «mandag» 23.12 og
+    24.12 i `tests/test_neste_henting.py`, blir «mandag 28.12».
   - `tests/test_smaa_rettinger_8_54.py`: krever «hele dagen til midnatt» i `docs/hjelp.md`.
 - Bare de berørte testfilene kjøres mens kveldsjobben går. Hele settet kjøres før PR-en.
 
@@ -211,7 +221,7 @@ nok igjen av dagens, bruker den 0 kall». Den får tallet som er igjen, og «kl.
 
 ## Spørsmålene
 
-*Gruppens svar 23.12 kl. 21:42:* 2a, 3a og 4a. Spørsmål 1 er åpent.
+*Gruppens svar 23.12 kl. 21:42 og 22:48:* 1b, 2a, 3a og 4a.
 
 **1. Når skal datoen stå bak ukedagen?**
 
