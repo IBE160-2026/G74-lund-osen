@@ -714,7 +714,7 @@ def _kvelden(behov: int, igjen: int, naa_: datetime) -> str:
     if igjen >= behov:
         return foerst + f"Den kan gjøres etter kl. {_grensen()}."
     return foerst + (
-        "Den bruker derfor 0 kall, fordi hentingen aldri bruker bonuskvoten (story 2.28). "
+        "Derfor bruker den 0 kall, fordi hentingen aldri bruker bonuskvoten (story 2.28). "
         f"Dagens børsdag hentes ved neste henting etter {kvotefil.nye_kall_fra(naa_)}, når kvoten er "
         "nullstilt ved midnatt GMT, "
         f"med vurdering og KI-tekst når den hentingen skjer før kl. {_grensen()} neste børsdag. "
@@ -1920,7 +1920,16 @@ def kjoer(
     avbrutt = False
     ferdig = False
     # Story 2.28 del 2: kvoten lagres for siden, ogsaa naar hentingen stopper.
-    foelger = Kvotefoelger(base_sti, les_kvote, klokke if klokke is not None else (lambda: oeyeblikk), skriv, hent)
+    # Klokka leses ikke flere ganger for det: tidspunktet er det hentingen sist
+    # leste, som i maal_omsetning.
+    sist_lest = oeyeblikk
+
+    def klokka_naa() -> datetime:
+        nonlocal sist_lest
+        sist_lest = klokke()
+        return sist_lest
+
+    foelger = Kvotefoelger(base_sti, les_kvote, lambda: sist_lest, skriv, hent)
     try:
         resultat = _henting(
             data_katalog,
@@ -1929,7 +1938,7 @@ def kjoer(
             api_nokkel,
             foelger.hent,
             skriv,
-            klokke,
+            klokka_naa if klokke is not None else None,
             uten_tidskontroll=uten_tidskontroll,
             les_kvote=foelger.les,
             lista=lista,

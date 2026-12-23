@@ -2080,7 +2080,10 @@ class TestRekkefoelgen:
 
         fp.kjoer(raa, base, OEYEBLIKK_22_09, nokkel, hent, lambda _: None, les_kvote=les)
         assert hendelser[:3] == ["noekkel", "kvote", "kall"]
-        assert hendelser.count("noekkel") == hendelser.count("kvote") == 1
+        # Rettet 2026-12-23 (story 2.28 del 2, B1): kvoten leses en gang til
+        # etter siste kall, saa siden faar tallet etter hentingen. Var 1.
+        assert hendelser.count("noekkel") == 1 and hendelser.count("kvote") == 2
+        assert hendelser[-1] == "kvote"
 
 
 class TestKvoten:
