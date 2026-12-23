@@ -25,3 +25,35 @@ Undersøke hvorfor «Børsdagen kort fortalt» for 22.12 viser reserveteksten se
 - Testene for 4.5 skrives først når gruppen sier fra. Prøven med Gemma (dag-6, omtrent 18 kall til den lokale modellen) venter på gruppens ja.
 - Kontrollen for dagen stopper ikke en setning som mangler en retning med aksjer (AK20). Gruppens svar 23.12, spørsmål 5: nei nå.
 - U1–U3 om merket under reserveteksten, bryteren og hjelpen: egen story etter prøven (spørsmål 9).
+
+## 2026-12-23 kl. 19:30 — Marian Osen
+
+### Oppgave
+Story 4.5, steg 1–6 i meldingen kl. 13:26: testene først, så koden, avtrykkene, regresjonstesten og testkjøringen. Svarene kl. 13:48 (setningen om ‹ › bare med BRANSJEFORMEN), 17:33 og 17:35 (de 15 avtrykkene i `test_docker.py`), 18:20 og 18:27 (§60 i `malinger.md` med `>>`). Ingen kall til Gemma eller Ollama, og ingen push.
+
+### Plan
+- Testene for AK1–AK33 først, og vise at de feilet av riktig grunn. Så koden i `ki_dagen.py` og `ki_eksempel.py`, uten å endre `kontroller_dagen`.
+- Regne avtrykkene etter koden, og rette de 15 linjene i `test_docker.py` én om gangen, med de gamle verdiene sjekket mot `46b65544`.
+- Kjøre regresjonstesten mot en kopi av basen, og føre bare antall og grunner i `malinger.md` §60.
+- Spesifikasjonen: [spec-4-5](../../_bmad-output/implementation-artifacts/spec-4-5-retningssetningen-ferdig.md).
+
+### Resultat
+- **Testene:** `9228923c` (AK1–AK33 før koden), `a9261a75` (de eldre testene venter dag-6), `08fe4ac0` (regelen om ‹ ›, test først).
+- **Koden:** `c9ea38c0` (`setning_om_skilte`, `setning_om_indeksen` og `setning_om_bedre`, plassholderne i REGLER_DAGEN, dag-6) og `d5de9d2f` (‹ › bare med BRANSJEFORMEN). `kontroller_dagen` er uendret (`KONTROLLAVTRYKK`).
+- **Avtrykkene:**
+  - `dc43e3ac`: de eldre testene leser de nye setningene.
+  - `7de9f3a5`: promptavtrykket i `demo_ki.py`.
+  - `7d72c7d4`: AVTRYKK, REGLER_DAGEN og PROMPTENE.
+  - `505c9832`: de 15 linjene i `test_docker.py`. `demo_ki.py` er den eneste endrede fila bak bildene, og de gamle verdiene kom ut med filene fra `46b65544`. Demosidene endres ikke, fordi demoteksten for dagen er fra dag-3.
+- **Regresjonstesten** (kl. 18:23, skriptet i scratchpad):
+  - Basen: sha256 `7294e0c9…e62d` før og etter, og kopien er slettet.
+  - Kontrollen: 32 dagtekster, med samme svar på main og grenen i alle 32. 16 stoppes nå, 14 av dem av 0-regelen. Av de 20 siste stoppes 11, 10 av dem av 0-regelen.
+  - Reserveteksten og de nye setningene består i 32 av 32.
+  - Prompten: ingen har en retning med 0, og ingen har ‹ › uten BRANSJEFORMEN.
+  - Ført i `malinger.md` §60 med `>>`, ikke committet ennå.
+- **Testkjøringen:** de 29 filene i KI-gruppen og `test_docker.py`: 2890 passerte, 0 feilet, på 9:36. Ruff er grønn. Hele settet og `--dokumentene` er ikke kjørt.
+- Ingen kall til Gemma, Ollama eller EODHD, og ingen push.
+
+### Åpne punkter
+- Prøven med Gemma for dag-6 venter på gruppens ja (punktet fra kl. 13:18 i issues.md, med en underlinje nå).
+- Hele testsettet og `--dokumentene` er ikke kjørt ennå (meldingen kl. 13:26, steg 3).
