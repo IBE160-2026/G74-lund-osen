@@ -46,16 +46,18 @@ ROT = Path(__file__).resolve().parent.parent
 
 # sha256 av lag_dagsprompt på bad11e9d (main før 8.54), regnet med
 # scratchpad-skriptet prompt_avtrykk_8_54.py. Promptversjonen er dag-5.
+# Rettet 2026-12-23 (story 4.5): regnet ut på nytt for dag-6, på grenen for
+# 4.5 etter koden, med de samme grunnlagene. Var c0f1b652… for DAGEN.
 PROMPTENE = {
-    "DAGEN": "c0f1b652f52b46be819ad209866f31c884e3318237cd26644b03f2b606351464",
-    "DAGEN_MED_ALT": "a77e6d6a3804d96ef9f40cde6f8e390bbef4b4d968dac753daf7b1618f0571e6",
-    "uten skilte_seg_ut_vanlig": "951015461a126992b796f08f551032305c1b94415d8ebca3f2443ee878362690",
-    "uten hovedindeksen_uka": "6429df50f14888cf211900186ee5ab61e58208cf274e787ad647075235baa915",
-    "uten bransje_mest_opp": "a2610ab41278033351f676c08cc167aebf4b492799c7b5daedd4a5f6c27c5d30",
-    "uten bransje_mest_ned": "b89cc24e010fcb9bc356d66d7e06dfbc2d665e98714e88da9c1b50ec2ab872dd",
-    "uten skilte_seg_ut_navn": "35d0f5f31b0c687be0c5ca50639d0805dd9b338f306eadf097525ec80cc96cb9",
-    "uten skilte_seg_ut_andre": "ff84b3c5c792dea432cc622c0912a5cb4191ad4cb3b0219da77484194261c7fd",
-    "uten mest": "4e90af2d3ab72d5baf082f9df7f63154af37668485d6867554cd6ffdf1d4048b",
+    "DAGEN": "34bec5a373883c5ce5c497fa83b593c5722ee75ede705f0838de0bbe08ff6f07",
+    "DAGEN_MED_ALT": "5b155e6744674a4bbfae044ebe01d0087825046798c2130c8ef13ada01e71457",
+    "uten skilte_seg_ut_vanlig": "9571f18bbf336695ec18e1be97d11b6293f22bd332864dc0994ae4865c56e474",
+    "uten hovedindeksen_uka": "2010e6c4d4ee9009d507e706c9abf57ea1178cbb08a5779258874dd17b1cbbcc",
+    "uten bransje_mest_opp": "6bd53fcaf70176478c5b7a9c4d4976f6630a00d56cc11f4fb08a635a327de674",
+    "uten bransje_mest_ned": "2d169913e6527be8be021f6b39597246e4759768236a036f30a916040e226b5d",
+    "uten skilte_seg_ut_navn": "057b900fed022895e6a69b65b333388fef3e6d0e435e57852a9adf7cfd05c7ae",
+    "uten skilte_seg_ut_andre": "d665cb2805089fbbcc8c40e96c4b18175b0d967a1492c508197df237d4594c2b",
+    "uten mest": "49934d14b1fc313221069f85bb5cf25bbb6d4ac523deb0ca7447403e2ea00c34",
 }
 
 

@@ -266,9 +266,14 @@ UENDRET = {
     # BRANSJEFORMEN og setning_om_navnene, som kontrollen og prompten bruker.
     # Story 8.54 (BL2, ECH2 og b1, gruppens svar 20.12 kl. 21:57). Var 4e31d516….
     # Story 8.54 (BL3 i gjennomgangen av 8.54, gruppens svar 21.12 kl. 17:51). Var 14146acf….
-    "ki_dagen.py": "61151abfa540686bc8a9b07710c864af8e077c9579d885006e7cdb363a729525",
+    # Story 4.5 (dag-6, gruppens svar 23.12 kl. 13:10, 13:18 og 13:48): de nye
+    # setningene og regelen om ‹ ›. Kontrollen er den samme (KONTROLLAVTRYKK).
+    # Var 61151abf….
+    "ki_dagen.py": "fef44700ad59c3b28d789929b956d54ca1f22f0e77e5be06bdab16da23d29873",
 }
-REGLER_DAGEN = "9151449cb5899ba1b90216c6f4c4935e5cdf345d6ba42bb30e22adc557e6cabc"
+# Rettet 2026-12-23 (story 4.5): REGLER_DAGEN er endret for dag-6, med
+# plassholderne {indeksen}, {bedre} og {skilte}. Var 9151449c….
+REGLER_DAGEN = "13aa73fec5167871326d51ab061c9a20ddc1a4ee855d31ca604e2ad303dc6078"
 # Rettet 2026-12-23 (story 4.5, AK23, gruppens svar kl. 13:18, spørsmål 3):
 # KONTROLLER_DAGEN er tatt ut. Kontrollen for dagen låses av KONTROLLAVTRYKK i
 # test_ki_dagen.py, per promptversjon. Var 70a66587....

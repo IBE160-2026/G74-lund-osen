@@ -340,6 +340,11 @@ AVTRYKK = {
     # kl. 17:51): «kan staa» i docstringen til reglene(). Prompten er den samme,
     # så versjonen står. Var 2a5b5513....
     "dag-5": "e1cd27e5690c0cb654a702f524cde054c10f102ebeeba9eb12598cfc995cac40",
+    # Story 4.5 (gruppens svar 23.12 kl. 13:10, 13:18 og 13:48): setningene om
+    # dem som skilte seg ut, hovedindeksen og «bedre enn indeksen» står ferdige,
+    # og regelen om ‹ › står bare med BRANSJEFORMEN. Teksten til dag-5 står i
+    # src/ki_dagen.py på 46b65544.
+    "dag-6": "d35520d4e07b0a2387c17f261e7b274690122bc7d0016f34a3f562729d3f0a10",
 }
 
 
