@@ -619,5 +619,5 @@
   - Neste steg: gruppen avgjør om den skal rettes.
 - [ ] 2026-12-23 [story-2-28-siste-boersdag](858-2026-12-22-21-08-07-story-2-28-siste-boersdag.md) lav, del 3 (ECH3 i gjennomgangen av del 1, gruppens svar 23.12 kl. 13:20) — To morgenstarter samtidig kan hente to ganger (`start/start.ps1`). Tas med i AK3 i del 3.
 
-- [ ] 2026-12-23 [story-2-28-siste-boersdag](858-2026-12-22-21-08-07-story-2-28-siste-boersdag.md) middels, tester (TH5) — `uv run pytest --dokumentene` er ikke kjørt etter rettingene 23.12.
+- [x] 2026-12-23 [story-2-28-siste-boersdag](858-2026-12-22-21-08-07-story-2-28-siste-boersdag.md) middels, tester (TH5) — `uv run pytest --dokumentene` er ikke kjørt etter rettingene 23.12. (løst 2026-12-23: kjørt 19:53–20:32, 5 642 passed og 16 skipped, ingen feil)
   - Neste steg: kjør den før PR-en.
