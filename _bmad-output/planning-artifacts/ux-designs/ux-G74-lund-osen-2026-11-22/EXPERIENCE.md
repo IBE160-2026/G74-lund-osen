@@ -3,7 +3,7 @@ title: "EXPERIENCE.md — OSE Signal"
 name: OSE Signal
 status: final
 created: 2026-11-22
-updated: 2026-12-14T17:09
+updated: 2026-12-23T23:56
 sources:
   - _bmad-output/planning-artifacts/prds/prd-G74-lund-osen-2026-09-20/prd.md
   - src/app.py
@@ -489,3 +489,5 @@ Ingen svar er foreslått. Hvert spørsmål har kildene på begge sider.
 *Lagt til 2026-11-24 (story 9.28, `4c5bfca8`, PR #177; gruppens svar 23.11 kl. 23:27 og 24.11 kl. 12:57):* en egen aksje som er tatt inn i lista uten kurser og ikke er hentet ennå, står under «Dine egne aksjer» som «Tatt inn. Kursene kommer ved hentingen i morgen etter kl. 22.», og fra dagen etter «i kveld etter kl. 22», også i helgen. «?» ved «Oppdatert» og siden for aksjen sier at kursene ikke er hentet ennå. En aksje EODHD ikke ga kurser for, har tekstene som før.
 
 *Lagt til 2026-12-08 (story 8.37b; gruppens svar 07.12 kl. 10:49, 18:15 og 22:29, akseptkriterium 31 i `spec-8-37-ombyggingen-av-notatene.md`):* notatene er bygget om til ett kort per aksje, og tenkt kjøp og tenkt salg er tatt bort (8.37a). Radene om notatene over er rettet der de står: notatkortet, «Lagre notatet» og «Lagre og følg med», «Legg til», «Signalet nå:», setningene når en linje ikke kan legges til, og UJ-2. Radene om knappene for tenkt kjøp og salg, om spørsmålet før «Fjern» og om kjøpet som venter på sluttkursen, er tatt ut, fordi de sidene og knappene ikke finnes. De rettede radene viser til fila uten linjenummer. Resten av dokumentet beskriver fortsatt appen slik den var på commiten øverst, og linjenumrene der er ikke kontrollert på nytt. Andre steder som nevner `bekreft_fjern.html`, som ble slettet i 8.37a, er ikke rettet her. `docs/heuristisk-evaluering.md` står som historikk.
+
+*Lagt til 2026-12-23 (story 2.28, del 2; gruppens svar 21.12 kl. 22:03 og 22:10 og 23.12 kl. 21:42 og 22:48, `spec-2-28b-kallene-og-tekstene.md`):* i den ekte versjonen regner linja bak «Oppdatert …» også med kallene til EODHD fra siste sjekk. Rekker de ikke, står «nye kurser tidligst etter kl. 01, når det er nye kall» (kl. 02 om sommeren), og før kl. 22 på en børsdag «{n} kall igjen i dag, og kveldens henting trenger {m}. Dagens kurser kommer tidligst ved neste henting etter kl. 01.» Er alle brukt, står i tillegg «alle 20 kall er brukt, nye fra kl. 01» (`#kall-brukt` i `_ramme.html`). Innstillinger har «Kall til EODHD» nederst, for eksempel «16 av 20 kall brukt i dag (sist sjekket kl. 22.31). Nye kall fra kl. 01.», uten bryter. Demoen viser ingen av delene. Statusene, banneret og «Tatt inn. Kursene kommer …» sier ikke lenger «i kveld etter kl. 22» til midnatt, bare til kl. 23:45, og datoen står bak ukedagen når dagen er mer enn tre dager fram. Tester: `tests/test_kallene_og_tekstene_2_28b.py` og `tests/test_statusene_9_27.py`.
