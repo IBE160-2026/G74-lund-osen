@@ -51,6 +51,7 @@ FREDAG_KVELD_18_09 = _utc(2026, 9, 18, 20, 30)
 MANDAG_KVELD_21_09 = _utc(2026, 9, 21, 20, 30)
 TIRSDAG_MORGEN_22_09 = _utc(2026, 9, 22, 8, 0)  # kl. 10:00 i Oslo
 TIRSDAG_KVELD_22_09 = _utc(2026, 9, 22, 20, 30)  # kl. 22:30 i Oslo
+ONSDAG_MORGEN_23_09 = _utc(2026, 9, 23, 8, 0)  # kl. 10:00 i Oslo, nytt doegn i GMT
 MANDAG_21_09 = date(2026, 9, 21)
 TIRSDAG_22_09 = date(2026, 9, 22)
 
@@ -520,6 +521,58 @@ class TestKvoten:
         raa, base = stier
         _, _, ut = kjoer_23(raa, base, TIRSDAG_MORGEN_22_09, som_api_et([]))
         assert "tas resten fra bonuskvoten" not in ut
+
+
+class TestToMorgener:
+    """Rekkefoelgen i hjelpen (meldingen 23.12 kl. 11:33): morgenhenting,
+    0 kall om kvelden samme doegn i GMT, og morgenhenting neste dag. Begge
+    dagene ender med vurdering og KI-tekst."""
+
+    def test_morgen_kveld_uten_kall_og_neste_morgen(self, stier):
+        """Tirsdag kl. 10:00 hentes mandagen (16 kall). Tirsdag kl. 22:30 er
+        samme doegn i GMT, med 4 kall igjen og 463 i bonuskvoten: 0 kall, og
+        tirsdagen faar ingen rad. Onsdag kl. 10:00 er kvoten nullstilt, og
+        tirsdagen hentes med vurdering og KI-tekst. Ville feilet hvis kvelden
+        tok fra bonuskvoten, hvis morgenhentingen bare gjaldt foerste gang, eller
+        hvis KI-steget onsdag stoppet fordi tirsdagen ikke er inneveerende
+        boersdag."""
+        from test_ki_tekst import FalskModell
+
+        raa, base = stier
+        ikke_tom(raa, base, FREDAG_KVELD_18_09)
+        foer = ki_datoene(base)
+        alle = {a.symbol for a in AKSJEUNIVERS}
+
+        til: list[str] = []
+        modell = FalskModell()
+        fil, kall, _ = kjoer_23(raa, base, TIRSDAG_MORGEN_22_09, som_api_et(til), modell=modell)
+        assert fil == raa / "kurser-raa-2026-09-21.json"
+        assert len(kall) == KALL and set(til) == {"2026-09-21"}
+        assert modell.kall == len(AKSJEUNIVERS) + 1
+
+        kode, kall, ut = kjoer_23_kode(
+            raa, base, TIRSDAG_KVELD_22_09, ingen_kall, les_kvote=kvote(brukt=KALL, bonus=463)
+        )
+        assert kode == 1 and kall == [] and "0 kall brukt" in ut
+        assert "tas fra bonuskvoten" not in ut
+        assert not kveldsrader(base, TIRSDAG_22_09)
+        assert ki_datoene(base) - foer == {"2026-09-21"}
+
+        til = []
+        modell = FalskModell()
+        fil, kall, ut = kjoer_23(raa, base, ONSDAG_MORGEN_23_09, som_api_et(til), modell=modell)
+        assert fil == raa / "kurser-raa-2026-09-22.json"
+        assert len(kall) == KALL and set(til) == {"2026-09-22"}
+        assert "forrige børsdag, 2026-09-22" in ut
+        assert modell.kall == len(AKSJEUNIVERS) + 1
+
+        assert sorted(datoene_i_vurdering(base)) == ["2026-09-18", "2026-09-21", "2026-09-22"]
+        for dag in (MANDAG_21_09, TIRSDAG_22_09):
+            rader = kveldsrader(base, dag)
+            assert set(rader) == alle
+            assert all(grunn is None for grunn in rader.values())
+        assert not kveldsrader(base, date(2026, 9, 23))
+        assert ki_datoene(base) - foer == {"2026-09-21", "2026-09-22"}
 
 
 class TestNattkjoeringen:
