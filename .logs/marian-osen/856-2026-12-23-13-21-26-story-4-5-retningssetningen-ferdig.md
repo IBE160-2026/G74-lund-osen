@@ -57,3 +57,29 @@ Story 4.5, steg 1–6 i meldingen kl. 13:26: testene først, så koden, avtrykke
 ### Åpne punkter
 - Prøven med Gemma for dag-6 venter på gruppens ja (punktet fra kl. 13:18 i issues.md, med en underlinje nå).
 - Hele testsettet og `--dokumentene` er ikke kjørt ennå (meldingen kl. 13:26, steg 3).
+
+## 2026-12-23 kl. 21:33 — Marian Osen
+
+### Oppgave
+Gjennomgangen av 4.5 med fire roller og prøven med Gemma for dag-6 (meldingen kl. 20:46). Etter svaret kl. 21:32: AK1 i spesifikasjonen, Rettet-linja i §61 og de lave funnene i issues.md, uten kode og uten tester.
+
+### Plan
+- Én agent leste diffen mot `46b65544` og filene, uten git, pytest, nett eller data/.
+- Prøveskriptet ble vist med `cat` og kjørt mot en kopi av basen med `mode=ro`.
+- Funnene ble lagt fram etter regel 25, og bare det svaret kl. 21:32 nevner, ble gjort.
+
+### Resultat
+- **Gjennomgangen:** 2 funn på middels (BL1 og AK1) og 14 lave.
+- **Prøven** (21:07–21:10, Ollama på `127.0.0.1:11435`):
+  - 18 av 18 besto, med setningen om dem som skilte seg ut ordrett og ingen retning med 0.
+  - sha256 for basen var den samme før og etter. Ført i §61 (`82b10dcf`).
+- **Svaret kl. 21:32:**
+  - `f5fc9fe3`: spesifikasjonen fikk AK34, svarene kl. 13:26–19:32, ny «Neste steg» og status review.
+  - `9134b497`: §61 sier «det første kallet», med en Rettet-linje.
+  - ECH1, ECH2, TH1, TH2, TH4, TH5, TH6, AK3, AK5 og AK7 er ført i issues.md.
+- Ingen kode eller tester endret etter svaret, og ingen push.
+
+### Åpne punkter
+- BL1, TH3, AK2, AK4 og AK6 tas 24.12 (svaret kl. 21:32).
+- Hele testsettet og `--dokumentene` kjøres 24.12 om formiddagen.
+- De ti lave funnene står i issues.md.
