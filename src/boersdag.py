@@ -32,6 +32,11 @@ OSLO = ZoneInfo("Europe/Oslo")
 # gruppens svar 19.10 kl. 22:19).
 TIDSGRENSE = time(22, 0)
 
+# Story 2.28 del 2 (AK14): kveldsjobbens siste kjoering, den siste tiden i
+# start/legg-inn-kveldshentingen.ps1. Fra da tas ingen flere oensker i bruk
+# den dagen. test_kveldshenting.py sjekker at de to er like.
+SISTE_KJOERING = time(23, 45)
+
 # Foerste aar kalenderen dekker, og den dekker hvert aar etter. 2025 er ikke
 # med (gruppens svar 30.10 kl. 10:45 under 8.17: «Børskalenderen får ikke
 # 2025»), og det staar til gruppen har svart paa spoersmaal 1 i
@@ -208,15 +213,15 @@ def neste_henting_av_oensket(naa: datetime) -> date:
 
     Hentingen tar bare oenskene i bruk paa selve boersdagen (ECH3 i 2.12,
     ta_i_bruk_oenskene i fetch_prices), og hver kjoering den dagen tar dem.
-    Gruppens svar 23.11 kl. 22:25 (spoersmaal 1 i 9.27): paa en boersdag er
-    dagen derfor i dag helt til midnatt, uansett klokka og kursdagen, fordi
-    kveldsjobben kjoerer flere ganger etter TIDSGRENSE og siden ikke vet om
-    den gaar igjen. Raadet anbefalte neste boersdag etter foerste kjoering,
-    som stripa. En dag boersen er stengt, er det neste boersdag. Til forskjell
+    Paa en boersdag er dagen derfor i dag, uansett kursdagen, til
+    SISTE_KJOERING (story 2.28 del 2, AK14, gruppens svar 21.12 kl. 22:03 og
+    22:10). Fra da er det neste boersdag. Foer det gjaldt «i dag» til midnatt
+    (svaret 23.11 kl. 22:25). En henting om natta tar ikke oenskene. En dag
+    boersen er stengt, er det neste boersdag. Til forskjell
     fra neste_henting er det aldri «naa» da, selv om basen mangler forrige
     boersdag. Reiser UtenforKalenderen som er_boersdag og neste_boersdag
     (NFR-08)."""
     idag = norsk_dato(naa)
-    if er_boersdag(idag):
+    if er_boersdag(idag) and naa.astimezone(OSLO).time() < SISTE_KJOERING:
         return idag
     return neste_boersdag(idag)

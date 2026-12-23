@@ -408,7 +408,7 @@ def _oensket_hentes() -> str:
     22:25): når hentingen tidligst tar et ønske, i statusene i «Dine egne
     aksjer» og «Følg en aksje», på aksjesiden, i merknaden i Min liste og i
     «Er du sikker?», regnet av klokka sidene bruker. På en børsdag står «i
-    kveld» til midnatt, og ellers neste børsdag. Demoen henter aldri, og
+    kveld» til kl. 23:45 (story 2.28 del 2), og ellers neste børsdag. Demoen henter aldri, og
     boksen under statusen sier det, så der står «i kveld» fast, og bildene
     er like fra dag til dag (svaret på spørsmål 3 i 9.27)."""
     if g.get("eksempeltall"):

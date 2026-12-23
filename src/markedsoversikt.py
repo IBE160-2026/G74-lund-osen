@@ -772,7 +772,7 @@ def neste_henting_tekst(kursdag: date, naa: datetime) -> str | None:
     versjonen, naar nye kurser tidligst kan hentes. kursdag er den siste
     kursdagen i basen, den eldste blant aksjene i lista, som sidens_dato
     (spoersmaal 10). «i kveld» og «i morgen» naar dagen er i dag eller i
-    morgen, ukedagen innen en uke, og ellers ukedagen og datoen. None naar
+    morgen, ukedagen innen tre dager, og ellers ukedagen og datoen. None naar
     kalenderen ikke dekker dagen (NFR-08)."""
     # Gjennomgangen (ECH4): noe annet enn en dato gir aldri en tekst.
     if not isinstance(kursdag, date) or isinstance(kursdag, datetime):
@@ -788,16 +788,22 @@ def neste_henting_tekst(kursdag: date, naa: datetime) -> str | None:
     return f"nye kurser fra {naar} {kl}" if foran else f"nye kurser fra {kl} {naar}"
 
 
+# Story 2.28 del 2 (1b): fredag til mandag er tre dager og gir bare ukedagen.
+DAGER_UTEN_DATO = 3
+
+
 def _dagen_som_tekst(dag: date, idag: date) -> tuple[str, bool]:
     """Dagen slik stripa og statusene skriver den, og om den staar foran
-    klokkeslettet: «i kveld» og «i morgen» staar etter, og ukedagen innen en
-    uke, eller ukedagen og datoen, staar foran (story 8.19 og 9.27)."""
+    klokkeslettet: «i kveld» og «i morgen» staar etter, og ukedagen, eller
+    ukedagen og datoen, staar foran (story 8.19 og 9.27). Datoen er med naar
+    dagen er mer enn DAGER_UTEN_DATO fram (story 2.28 del 2, gruppens svar
+    23.12 kl. 22:48, 1b). Foer det var grensen en uke."""
     dager = (dag - idag).days
     if dager == 0:
         return "i kveld", False
     if dager == 1:
         return "i morgen", False
-    if dager < 7:
+    if dager <= DAGER_UTEN_DATO:
         return ukedag(dag), True
     return f"{ukedag(dag)} {dato(dag, idag.year)}", True
 
@@ -806,8 +812,8 @@ def oensket_hentes_tekst(naa: datetime) -> str:
     """Story 9.27 (spoersmaal 3 i 9.25, gruppens svar 23.11 kl. 14:49): naar
     hentingen tidligst tar et oenske fra siden, i statusene i «Dine egne
     aksjer» og «Følg en aksje» og de andre stedene som sier naar en aksje
-    tas inn eller ut: «i kveld etter kl. 22» paa en boersdag, helt til
-    midnatt (svaret 23.11 kl. 22:25), og ellers neste boersdag, som «i morgen
+    tas inn eller ut: «i kveld etter kl. 22» paa en boersdag til kl. 23:45
+    (story 2.28 del 2, AK14), og ellers neste boersdag, som «i morgen
     etter kl. 22» en soendag eller «mandag etter kl. 22» en loerdag. Dagen
     regnes i boersdag.neste_henting_av_oensket og skrives som i stripa.
     Dekker kalenderen ikke dagen, staar bare klokkeslettet (NFR-08)."""
@@ -833,7 +839,13 @@ def kursene_kommer_tekst(inn: date, naa: datetime) -> str:
     mangler kursen for forrige boersdag, med den nye dagens kall
     (nytt_forsoek i fetch_prices). En aksje som tas inn en fredag kveld, faar
     derfor kursene loerdag kveld, ikke mandag. Ingen dag slaas opp i
-    kalenderen, saa NFR-08 er ikke i spill."""
+    kalenderen, saa NFR-08 er ikke i spill.
+
+    Story 2.28 del 2 (svar 3a, 23.12 kl. 21:42): fra SISTE_KJOERING gaar ingen
+    ny kjoering den dagen, saa det er tidligst dagen etter."""
     idag = boersdag.norsk_dato(naa)
-    naar, _ = _dagen_som_tekst(max(inn + timedelta(days=1), idag), idag)
+    tidligst = idag
+    if naa.astimezone(boersdag.OSLO).time() >= boersdag.SISTE_KJOERING:
+        tidligst += timedelta(days=1)
+    naar, _ = _dagen_som_tekst(max(inn + timedelta(days=1), tidligst), idag)
     return f"{naar} etter {grensen_som_tekst()}"
