@@ -17,4 +17,4 @@ Lage en egen spesifikasjon for del 2 av 2.28 (AK5, AK6, AK12 og AK14) og legge f
 - Ingen tester er kjørt. Kvotesjekken i regel 15 er ikke gjort, fordi instruksjonen sa at `.env` ikke skulle røres.
 
 ### Åpne punkter
-- De fire spørsmålene i spesifikasjonen venter på svar fra gruppen.
+- Spørsmål 1 i spesifikasjonen (datoen bak ukedagen) venter på svar. 2a, 3a og 4a er besvart 23.12 kl. 21:42 og ført i spesifikasjonen.
