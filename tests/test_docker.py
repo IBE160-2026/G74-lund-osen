@@ -702,7 +702,12 @@ class TestReadme:
         ], klar
         steg8 = _steg("Den ekte versjonen", 8)
         assert "Første gang går det når som helst; før kl. 22 en børsdag gir den forrige børsdag." in steg8
-        assert "når basen er tom, kan du også hente på dagtid og i helgen" in _hjelp()
+        # Rettet 2026-12-23 (story 2.28, gruppens svar kl. 12:56): hjelpen sier at forrige børsdag hentes før kl. 22
+        # når den mangler, ikke bare når basen er tom. Var «når basen er tom, kan du også hente …».
+        assert (
+            "Du kan også hente på dagtid og i helgen: da henter den siste fullførte børsdag, før kl. 22 en børsdag altså forrige børsdag når den mangler"
+            in _hjelp()
+        )
 
     def test_demoen_foerst_og_zip_foer_kommandoene(self):
         """Story 3.3c: demoen står foerst, fordi faglaerer proever den (gruppen
@@ -4617,6 +4622,7 @@ class TestReadmeForNybegynnere:
         om råd manglet."""
         import kursdata
         import valg
+        from boersometer import BRANSJER
 
         tekst = README.read_text(encoding="utf-8")
         innledningen = tekst.split("\n\n![", 1)[0]
@@ -4627,7 +4633,12 @@ class TestReadmeForNybegynnere:
         assert [p.split(" – ", 1)[0] for p in punktene] == [f"- {n}" for n in navn], punktene
         assert f"Den samlede signalstyrken går fra 0 til {antall}." in innledningen
         assert f"Appen viser {len(kursdata.AKSJEUNIVERS)} aksjer på Oslo Børs som omsettes mye" in innledningen
-        assert f"Med «Følg en aksje» kan listen utvides til {valg.TAK} aksjer." in innledningen
+        # Rettet 2026-12-23 (story 2.28, gruppens svar kl. 13:07): setningen har fått de 13
+        # bransjene (meldingene kl. 11:40 og den om å slå sammen setningene), med tallet fra BRANSJER.
+        assert (
+            f"Med «Følg en aksje» kan listen utvides til {valg.TAK} aksjer, og du kan velge blant "
+            f"{len(BRANSJER)} bransjer på Oslo Børs, også med de ferdige listene." in innledningen
+        )
         assert "Appen gir ingen kjøps- eller salgsråd." in innledningen
         assert innledningen.endswith("\n\n" + SETNINGEN_OM_EKSTRA)
         assert "under utvikling" not in innledningen and "ikke ferdig" not in innledningen
@@ -4875,7 +4886,9 @@ EKSTRA_FERDIG = (
     # Story 9.35 (mockupen 02:00): tilbake-lenken.
     ("tilbake-lenken",),
     # Story 8.19 (tillegg 5 til 10.11, svaret 12.11 kl. 20:04): linja bak «Oppdatert» er flettet.
-    ("«oppdatert»", "nye kurser tidligst"),
+    # Rettet 2026-12-23 (story 2.28, gruppens svar kl. 12:56): slått sammen med «Kurser om morgenen» til
+    # punktet «Hentingen», så lista har 8 punkter. Var («oppdatert», «nye kurser tidligst») og et eget punkt.
+    ("forrige børsdag", "«oppdatert»", "nye kurser tidligst"),
     # Story 8.28 (tillegg 2 til 9.11, svarene 12.11 kl. 20:04 og 20:06): lista er flettet.
     # Rettet 2026-12-20 (story 8.53, gruppens svar kl. 21:20): lista heter «De 18 mest omsatte». Var «de 15 mest omsatte».
     ("«de 18 mest omsatte»", "ferdig liste"),
@@ -5237,7 +5250,8 @@ AVTRYKK_I_PILENE = {
     # delen under overskriften, uten streken under, og har plassholderne for 8.48,
     # bildehistorikken og refleksjonsrapporten. Settes på nytt når de fylles. Var bd0c8136....
     # Gruppens svar 15.12 kl. 10:19 (steg 1 d): «README er oppdatert 15.12.» Var 9575b944....
-    "Dokumentene": "dc7970c7003ef2f348dff09cea84ca002d3a5ff4e2be4456ad4d078be089d664",
+    # Rettet 2026-12-23 (story 2.28, gruppens svar kl. 12:56): «README er oppdatert 23.12.» Var dc7970c7....
+    "Dokumentene": "f6f0882aaa5595ba34b9212d4406f48cadf8b40e2c9528faa437bcd2d557b07b",
     # Instruksjonen 08.11 kl. 13:00 (regel 19): skissene fra 06.11 ble
     # bygget 07.11 i 8.20a, 8.20b og 3.4h. Var 19ecc179....
     # Gruppens ønske 09.11 kl. 22:01 (regel 19): investorsiden ved 390 px i
