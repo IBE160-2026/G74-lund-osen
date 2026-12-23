@@ -271,6 +271,34 @@ class TestKontrollensVersjon:
         assert "dag-6" in tekst and "22.12" in tekst and "1ca41a82" in tekst
 
 
+# --- Gruppens svar 23.12 kl. 13:48: regelen om ‹ › bare med BRANSJEFORMEN ------
+
+
+class TestInnsettingen:
+    def test_uten_bransjeformen_ingen_regel_om_aa_sette_inn(self):
+        """Ville feilet hvis reglene ba modellen sette inn tall i ‹ › når ingen
+        form i prompten har dem."""
+        regler = reglene(DAGEN_MED_ALT)
+        assert BRANSJEFORMEN not in regler
+        assert "Sett inn tallene" not in regler and "Setningene uten ‹ ›" not in regler
+        assert "Setningene er ferdige: dem skriver du ordrett" in regler
+
+    def test_med_bransjeformen_staar_regelen(self):
+        """Ville feilet hvis regelen om ‹ › forsvant når BRANSJEFORMEN står,
+        der modellen setter inn bransjen og tallene."""
+        regler = reglene(uten(DAGEN_MED_ALT, "bransje_mest_opp", "bransje_mest_ned"))
+        assert BRANSJEFORMEN in regler
+        assert (
+            "Sett inn tallene og ordene for feltene i ‹ ›. Setningene uten ‹ › er ferdige: dem skriver du ordrett"
+            in regler
+        )
+
+    def test_avtrykket_tar_med_begge_ordlydene(self):
+        """Ville feilet hvis en endring i ordlyden uten ‹ › ikke ga ny versjon."""
+        kilde = inspect.getsource(test_ki_dagen.promptens_avtrykk)
+        assert "INNSETTINGEN" in kilde and "UTEN_INNSETTING" in kilde
+
+
 # --- AK25-AK32: hovedindeksen og «bedre enn indeksen» ---------------------------
 
 

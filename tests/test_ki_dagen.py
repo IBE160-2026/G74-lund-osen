@@ -370,6 +370,8 @@ def promptens_avtrykk() -> str:
         + inspect.getsource(ki_dagen.setning_om_indeksen)
         + inspect.getsource(ki_dagen.setning_om_bedre)
     )
+    # Gruppens svar 23.12 kl. 13:48: regelen om ‹ › bare med BRANSJEFORMEN.
+    tekst += ki_dagen.INNSETTINGEN + ki_dagen.UTEN_INNSETTING
     return hashlib.sha256(tekst.replace("\r\n", "\n").encode("utf-8")).hexdigest()
 
 
