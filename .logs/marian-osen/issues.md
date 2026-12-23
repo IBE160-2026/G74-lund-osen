@@ -615,7 +615,7 @@
   - Neste steg: tester for hver av dem, i del 2 eller før PR-en.
 - [ ] 2026-12-23 [story-2-28-siste-boersdag](858-2026-12-22-21-08-07-story-2-28-siste-boersdag.md) lav, tester (TH4 i gjennomgangen av del 1, gruppens svar 23.12 kl. 13:20) — Ingen test med lista på 18 (19 kall). Julaften og natta sjekker ikke vurdering og KI-tekst. Docstringen i `test_boerslista_8_46.py` 364–375 er utdatert. AD-7-testen sjekker bare to ord.
   - Neste steg: testene og docstringen, i del 2 eller før PR-en.
-- [ ] 2026-12-23 [story-2-28-siste-boersdag](858-2026-12-22-21-08-07-story-2-28-siste-boersdag.md) lav, kode (BL4 i gjennomgangen av del 1) — Sjekken om raden finnes, kjøres før `BEGIN` i `SqliteVurderingslager.skriv`. Ufarlig med én skriver. Ikke nevnt i svaret 23.12 kl. 13:20.
+- [x] 2026-12-23 [story-2-28-siste-boersdag](858-2026-12-22-21-08-07-story-2-28-siste-boersdag.md) lav, kode (BL4 i gjennomgangen av del 1) — Sjekken om raden finnes, kjøres før `BEGIN` i `SqliteVurderingslager.skriv`. Ufarlig med én skriver. Ikke nevnt i svaret 23.12 kl. 13:20. (løst 2026-12-23: godtatt av gruppen kl. 20:35, fordi det bare er én skriver)
   - Neste steg: gruppen avgjør om den skal rettes.
 - [ ] 2026-12-23 [story-2-28-siste-boersdag](858-2026-12-22-21-08-07-story-2-28-siste-boersdag.md) lav, del 3 (ECH3 i gjennomgangen av del 1, gruppens svar 23.12 kl. 13:20) — To morgenstarter samtidig kan hente to ganger (`start/start.ps1`). Tas med i AK3 i del 3.
 
