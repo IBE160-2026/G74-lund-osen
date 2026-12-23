@@ -341,6 +341,9 @@ def _dagens_ferdige(ki_dagen, inspect) -> str:
         )
         + ki_dagen.INNSETTINGEN
         + ki_dagen.UTEN_INNSETTING
+        # BL1 i gjennomgangen av 4.5 (gruppens svar 23.12 kl. 21:36): ordene og
+        # rekkefoelgen for retningene, som _MOT_ORD.
+        + repr(ki_dagen._RETNINGENE)
     )
 
 

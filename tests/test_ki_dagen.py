@@ -377,6 +377,9 @@ def promptens_avtrykk() -> str:
     )
     # Gruppens svar 23.12 kl. 13:48: regelen om ‹ › bare med BRANSJEFORMEN.
     tekst += ki_dagen.INNSETTINGEN + ki_dagen.UTEN_INNSETTING
+    # BL1 i gjennomgangen av 4.5 (gruppens svar 23.12 kl. 21:36): ordene og
+    # rekkefølgen for retningene, som _MOT_ORD for setning_om_vanlig.
+    tekst += repr(ki_dagen._RETNINGENE)
     return hashlib.sha256(tekst.replace("\r\n", "\n").encode("utf-8")).hexdigest()
 
 
