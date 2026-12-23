@@ -83,3 +83,27 @@ Gjennomgangen av 4.5 med fire roller og prøven med Gemma for dag-6 (meldingen k
 - BL1, TH3, AK2, AK4 og AK6 tas 24.12 (svaret kl. 21:32).
 - Hele testsettet og `--dokumentene` kjøres 24.12 om formiddagen.
 - De ti lave funnene står i issues.md.
+
+## 2026-12-23 kl. 22:51 — Marian Osen
+
+### Oppgave
+Rette BL1, TH3, AK2, AK4 og AK6 fra gjennomgangen av 4.5, med testene først (gruppens svar kl. 21:36). Bare de berørte testfilene skulle kjøres, og arbeidet skulle stoppe senest kl. 23:30.
+
+### Plan
+- Testene først, så koden for BL1, så docstringene for AK6.
+- Til slutt avtrykkene, én Edit om gangen, med de gamle verdiene sjekket mot `a218f112` i minnet.
+
+### Resultat
+- `3450887d`: testene. BL1 og TH3 feilet av riktig grunn før koden.
+- `efe4f7b3`: BL1, `_RETNINGENE` er med i promptavtrykket i testene og i `demo_ki.py`.
+- `82cbde1c`: AK6, docstringene for `setning_om_skilte`, `reglene` og `tekst_om_dagen`.
+- `3c200af8`: avtrykkene, med de gamle verdiene.
+  - `AVTRYKK["dag-6"]` og `UENDRET["ki_dagen.py"]`.
+  - De tre nye grunnlagene i `PROMPTENE` (TH3).
+  - De 15 linjene i `test_docker.py`, som nå sier «uten nye bilder, fordi …» (AK4).
+  - Alle 17 gamle verdier kommer ut med filene fra `a218f112`.
+- **Testene:** de åtte berørte testfilene ga 1111 bestått og 0 feilet på 44 s, kjørt rundt kl. 22:47 mens kveldsjobben gikk. Ruff er grønn.
+- Ingen push, og verken hele settet eller `--dokumentene` er kjørt.
+
+### Åpne punkter
+- Hele testsettet og `--dokumentene` kjøres 24.12 om formiddagen.
