@@ -275,3 +275,37 @@ mappe som basen. Rett i `data/` virker den ikke i Docker uten å endre `compose.
 - **b)** `data/kvote.json`, og ingen kall på siden i Docker.
 
 *Anbefaling:* a. Fila er ikke basen, og `ose.db` røres ikke av den.
+
+## Gjennomgangen av del 2
+
+*Gjort 24.12, ferdig kl. 23:10:* gjennomgangen hadde fire roller, som for del 1, alle i én agent som bare leste: blind leser BL, kanttilfeller ECH, testene TH og spesifikasjonen AK. Den leste diffene mot `df0290c0` på `12dc4417`, denne spesifikasjonen og koden, uten git, pytest, nett eller `data/`. Resultatet ble ingen funn på høy, tre på middels og 18 lave. De tre på middels er slått opp i koden av økta (kl. 23:11), men ikke kjørt:
+- BL1: `docs/hjelp.md` 250 sier både «på en børsdag står «i kveld etter kl. 22» til kl. 23:45» og «selv om statusen sier «i kveld» til midnatt».
+- TH1: `tests/test_kallene_og_tekstene_2_28b.py` har ingen ønsker som venter, og `src/markedsoversikt.py` 795 og 799 bruker `behov_foer_kvelden` og `behov`.
+- TH2: alle verdiene i `test_uten_en_fil_som_kan_leses` stopper før sjekken i `src/kvotefil.py` 68.
+
+Stiene er relative til worktreen, og linjene gjelder `12dc4417`. Ingenting er rettet før gruppen har svart (regel 25).
+
+| Funn | Grad | Hva | Utfall |
+|---|---|---|---|
+
+| BL1 | middels | `docs/hjelp.md` 250 sier nå både «i kveld etter kl. 22» til kl. 23:45 og «selv om statusen sier «i kveld» til midnatt». Koden (`src/boersdag.py` 225) bytter dag kl. 23:45, og testen `tests/test_smaa_rettinger_8_54.py` 339 fanger ikke den siste setningen (B9, regel 19) | Venter på svar |
+| TH1 | middels | Ingen test har ønsker som venter, så `behov` og `behov_foer_kvelden` (`src/app.py` 929–934) er alltid begge 16. Byttes feltene i `src/markedsoversikt.py` 795, 799 eller 809, består alle testene. ECH1 er en slik feil | Venter på svar |
+| TH2 | middels | Typesjekken i `src/kvotefil.py` 68 (tall som ikke er heltall, negative tall, tidspunkt uten sone) prøves ikke. Alle verdiene i `tests/test_kallene_og_tekstene_2_28b.py` 312 feiler før den linja nås. §1 og B2 sier «feil typer». Med `"brukt": "20"` uten linja ville stripa og «Oppdatert» forsvinne på alle sidene | Venter på svar |
+| BL2 | lav | `docs/hjelp.md` 250 sier fortsatt «fra dagen etter «i kveld etter kl. 22»» om «Tatt inn …». Etter svar 3a sier koden «i morgen» fra kl. 23:45 (`kursene_kommer_tekst` i `src/markedsoversikt.py`) | Venter på svar |
+| BL3 | lav | `src/hjelpetekster.py` 573 og `docs/hjelp.md` 274 sier at det står «kan hentes nå» når forrige børsdag mangler før kl. 22. Uten kvotefil sier stripa fortsatt «fra kl. 22 i kveld» (B7), og vilkåret er egentlig «ingen vurdering for dagen» | Venter på svar |
+| BL4 | lav | `ctrl_c` i `src/fetch_prices.py` 1271–1275 er sann ved enhver feil fra `_hent_lista_med_kvoten`, ikke bare Ctrl+C. Navnet lover mer enn det betyr | Venter på svar |
+| BL5 | lav | Følger av svar 3c og 2a. Før kl. 22 med 0 igjen står både «0 kall igjen i dag …» og «· alle 20 kall er brukt, nye fra kl. 01» i stripa (`src/templates/_ramme.html` 87–89), altså det samme to ganger | Venter på svar |
+| BL6 | lav | Etter en måling med `--med-bonuskvoten` lagres `brukt` over grensen (`src/omsetning.py` 684), og Innstillinger viser da for eksempel «25 av 20 kall brukt i dag» (`src/markedsoversikt.py` 831). Agenten er usikker på om EODHD teller forbi grensen; testmodellen i `tests/test_omsetning.py` 66–72 gjør det | Venter på svar |
+| ECH1 | lav | En dag børsen er stengt bruker stripa `kall.behov`, med ønskene som venter (`src/markedsoversikt.py` 809), men hentingen tar bare ønskene på en børsdag (`src/fetch_prices.py` 2205). Torsdag 24.12, 23.12 mangler, 15 aksjer, 3 Følg venter og 18 igjen: stripa sier «tidligst etter kl. 01», men en henting nå trenger bare 16 | Venter på svar |
+| ECH2 | lav | Den midlertidige fila `kvote.json.<pid>.ny` (`src/kvotefil.py` 43): i Docker har to `docker compose run hent` begge pid 1 (`compose.yaml` 61) og deler `ose-db`, så de kan skrive til samme midlertidige fil samtidig | Venter på svar |
+| ECH3 | lav | På Windows kan `os.replace` (`src/kvotefil.py` 52) feile mens webserveren leser fila. `_meldt` (`src/fetch_prices.py` 479) gjør at bare én linje skrives ut. Feiler den siste skrivingen, står tallet fra før hentingen | Venter på svar |
+| ECH4 | lav | `dato_gmt` tas fra den lokale klokka sist kvoten ble lest (`src/fetch_prices.py` 449–455 og 1925–1932), ikke fra `apiRequestsDate`. En manuell henting kl. 00:58 om vinteren som leser kvoten på nytt etter midnatt GMT, lagrer det nye døgnets tall under gårsdagens dato, og fra kl. 01 regnes alle 20 som ledige | Venter på svar |
+| TH3 | lav | Testene for stripa og utskriften (`tests/test_kallene_og_tekstene_2_28b.py` 338–409) gjelder bare september («kl. 02»). Spesifikasjonen krever både vinter og sommer | Venter på svar |
+| TH4 | lav | Ingen test har 18 aksjer og 19 kall, som er tabellen for B7 og B8 | Venter på svar |
+| TH5 | lav | Raden «ons 24.03.2027 kl. 23:45 → tirsdag 30.03» i eksemplene for B5 er ikke testet | Venter på svar |
+| TH6 | lav | Ingen test sjekker at kvoten ikke leses på nytt etter Ctrl+C (`les_paa_nytt=False`, `src/fetch_prices.py` 1289 og 1957). `tests/test_boerslista_8_46.py` 490–493 sjekker bare kallene til lista | Venter på svar |
+| TH7 | lav | Grenen «Den kan gjøres etter kl. 22.» i `_kvelden` (`src/fetch_prices.py` 714–715) er ikke testet, bare tilfellet der kallene ikke rekker | Venter på svar |
+| TH8 | lav | Vernet i `tests/conftest.py` 322–335 ser bare på `data/db/ose.db`. Nå skriver hver `kjoer` en `kvote.json` ved siden av basen, og en ekte `data/db/kvote.json` ville ikke blitt oppdaget (B9) | Venter på svar |
+| AK1 | lav | Regel 21: `kallene_tekst` og `kallene_er_brukt_tekst` (`src/markedsoversikt.py` 818 og 831) skriver tallene uten tusenskille fra `tallformat`. Med en betalt grense står det for eksempel «100000» | Venter på svar |
+| AK2 | lav | Regel 8, ikke sjekket med git: ifølge sesjonsloggen samler `d28c7014` banneret, datoen og konstanten (B5, B6 og 1b), og `92892769` Innstillinger, stripa og `docs/hjelp.md` (B3, B4, B7, B8) | Venter på svar |
+| AK3 | lav | To tekster stemmer ikke lenger: overskriften «Testene (planlagt, ikke skrevet)» (spesifikasjonen 195), og `epics.md` 2479 sier at del 2 «er ikke pushet», som slutter å stemme ved PR-en | Venter på svar |
