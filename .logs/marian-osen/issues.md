@@ -646,3 +646,7 @@
   - Neste steg: ta grunnlagene fra `PROMPTENE` inn i `GRUNNLAGENE`.
 - [ ] 2026-12-23 [story-4-5](856-2026-12-23-13-21-26-story-4-5-retningssetningen-ferdig.md) lav, tester (gjennomgangen av 4.5, gruppens svar 23.12 kl. 21:32, AK7) — AK23 sier bare én test av kontrollen for dagen, men både `tests/test_ki_oppsettet_8_38.py` (309) og `tests/test_retningssetningen_4_5.py` (236) sjekker `KONTROLLAVTRYKK`. Verdien står bare ett sted.
   - Neste steg: ta bort den ene testen, eller rett AK23.
+- [ ] 2026-12-24 [story-4-5](856-2026-12-23-13-21-26-story-4-5-retningssetningen-ferdig.md) middels, tester — Hele settet og `--dokumentene` er ikke kjørt etter rebasen på c8f47ec5, og grenen er ikke pushet. Meldingen 24.12 kl. 10:55 kom kl. 21:53, før kveldsjobben.
+  - Neste steg: gruppen avgjør når hele settet kjøres; så PR-en.
+- [ ] 2026-12-24 [story-4-5](856-2026-12-23-13-21-26-story-4-5-retningssetningen-ferdig.md) lav, dagsfila — Linjene fra kl. 20:43 og ut i dagsfila 23.12 i 2-28b (4.5 og 2.28 del 2) er ikke committet og er ikke på main.
+  - Neste steg: gruppen avgjør hvilken gren som fører dem inn.

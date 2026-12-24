@@ -107,3 +107,26 @@ Rette BL1, TH3, AK2, AK4 og AK6 fra gjennomgangen av 4.5, med testene først (gr
 
 ### Åpne punkter
 - Hele testsettet og `--dokumentene` kjøres 24.12 om formiddagen.
+
+## 2026-12-24 kl. 22:02 — Marian Osen
+
+### Oppgave
+Gruppens melding 24.12 kl. 10:55, som kom til vinduet kl. 21:53: rebase på origin/main (c8f47ec5, 2.28 del 1), regn avtrykkene på nytt ved konflikt, sett last_updated fra date, kjør hele settet og --dokumentene, og push og lag PR om alt er grønt.
+
+### Plan
+- Rebase de 24 commitene på c8f47ec5. Ved konflikt beholdes begge storyene, og hele filer skrives ikke på nytt.
+- Regn de 15 avtrykkene i test_docker.py på nytt med «Rettet 2026-12-24», og vis at de gamle verdiene kommer ut fra c8f47ec5.
+- Sett last_updated fra date i en egen commit.
+
+### Resultat
+- Rebasen gikk gjennom. Konfliktene var i `tests/test_docker.py` (to ganger) og `.logs/marian-osen/issues.md`, og hver blokk ble løst med én Edit.
+  - test_docker.py: verdiene fra main beholdt, med 4.5-linjene før hver.
+  - issues.md: punktene fra 2.28 først, så de fra 4.5.
+  - epics.md og sprint-status.yaml flettet uten konflikt, med begge storyene.
+- `7a8178dd`: de 15 avtrykkene er regnet på nytt, hver med en Rettet-linje og verdien på c8f47ec5. Alle 15 gamle verdier kommer ut med filene fra c8f47ec5 (git show, i minnet), og de fire andre avtrykkene er uendret. Den eneste filen i src/ som er endret mot c8f47ec5 og står i listene, er demo_ki.py.
+- `c701a7c8`: last_updated i sprint-status.yaml er satt fra date.
+- De 11 berørte testfilene (de ti grenen endrer og test_ki_venter_8_51.py, som main endret) ga 1253 passed på 1:18, kl. 22:00–22:01.
+
+### Åpne punkter
+- Hele settet og --dokumentene er ikke kjørt, og ingenting er pushet. Meldingen kom kl. 21:53, og kveldsjobben kjører 22:15–23:45. Gruppen avgjør når det skal kjøres.
+- Linjene fra kl. 20:43 og ut i dagsfila 23.12 i 2-28b er ikke committet der og er ikke på main. Det gjelder både 4.5 og 2.28 del 2.
