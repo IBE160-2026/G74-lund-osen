@@ -517,3 +517,16 @@ def test_stripa_om_vinteren(stier, monkeypatch):
         "Dagens kurser kommer tidligst ved neste henting etter kl. 01."
     ) in stripa
 
+
+def test_utskriften_naar_kallene_rekker(stier):
+    """Gjennomgangen av del 2, TH7 (svaret 24.12 kl. 23:20): med en grense på
+    40 rekker kallene til kvelden. Ville feilet hvis utskriften sa at
+    hentingen bruker 0 kall, eller ikke sa når den kan gjøres."""
+    raa, base = stier
+    ikke_tom(raa, base, FREDAG_KVELD)
+    _, kall, ut = kjoer_23(
+        raa, base, TIRSDAG_MORGEN, som_api_et([]), les_kvote=lambda _n: svar(brukt=0, dato="2026-09-22", grense=40)
+    )
+    assert len(kall) == KALL
+    assert "Nå er det 24 kall igjen av dagens, og kveldens henting trenger 16. Den kan gjøres etter kl. 22:00." in ut
+    assert "Derfor bruker den 0 kall" not in ut
