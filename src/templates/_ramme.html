@@ -85,8 +85,9 @@
         {#- Story 8.19 (U60): når nye kurser tidligst kan hentes, bare i den ekte versjonen, fordi demoen ikke henter.
             Spørsmål 10: regnet av den siste kursdagen i basen (kursdag_felles), ikke av tidspunktet. #}
         {%- if not eksempeltall and kursdag_felles %}{% set neste = kursdag_felles|neste_henting %}{% if neste %}<span class="neste-henting" id="neste-henting"> · {{ neste }}</span>{% endif %}{% endif %}
-        {#- Story 2.28 del 2 (svar 3c): tallet bare når dagens kall er brukt opp. #}
-        {%- if not eksempeltall and kall_brukt_opp %}<span class="neste-henting" id="kall-brukt"> · {{ kall_brukt_opp }}</span>{% endif %}</span>
+        {#- Story 2.28 del 2 (svar 3c): tallet bare når dagens kall er brukt opp.
+            Gjennomgangen av del 2, BL5: ikke når linja over alt sier hvor mange kall som er igjen. #}
+        {%- if not eksempeltall and kall_brukt_opp and not (neste and "kall igjen i dag" in neste) %}<span class="neste-henting" id="kall-brukt"> · {{ kall_brukt_opp }}</span>{% endif %}</span>
       {#- Story 8.38 (AK17, spørsmål 16): «?» ved tidspunktet på alle seks
           sidene, med samme vindu (under). #}
       {{ hjelpeknapp("hjelp-hentet", "Hjelp: oppdatert") }}

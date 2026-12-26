@@ -345,8 +345,8 @@ class TestInnstillingerOgTallet:
     def test_tallene_med_tusenskille(self, klient, monkeypatch):
         """Gjennomgangen av del 2, AK1 (regel 21, svaret 24.12 kl. 23:20): ville
         feilet hvis kallene sto uten hardt mellomrom som tusenskille, som
-        «100000» med en betalt grense."""
-        naa = oslo(2026, 9, 23, 12, 0)
+        «100000» med en betalt grense. Kl. 22:30, så stripa sier tallet (BL5)."""
+        naa = oslo(2026, 9, 23, 22, 30)
         utc = (naa - timedelta(minutes=30)).astimezone(timezone.utc)
         for brukt, adresse, ventet in (
             (12345, "/innstillinger", "12\u00a0345 av 100\u00a0000 kall brukt i dag"),
@@ -417,6 +417,16 @@ class TestStripa:
         """Vernet (B7): uten kvotefil sier stripa det samme som i dag. Består
         også før koden."""
         assert ventet in _stripa(_siden(klient, monkeypatch, naa, "/"))
+
+    def test_ingen_kall_igjen_sies_en_gang(self, klient, monkeypatch):
+        """Gjennomgangen av del 2, BL5 (svaret 24.12 kl. 23:20): onsdag kl. 10
+        med alle kallene brukt om morgenen. Ville feilet hvis stripa sa både
+        «0 kall igjen i dag …» og «alle 20 kall er brukt …»."""
+        naa = oslo(2026, 9, 23, 10)
+        _kvoten(20, naa - timedelta(minutes=30))
+        stripa = _stripa(_siden(klient, monkeypatch, naa, "/"))
+        assert "0 kall igjen i dag, og kveldens henting trenger 16." in stripa
+        assert "kall er brukt" not in stripa
 
     def test_en_aksje_mangler_men_dagen_er_vurdert(self, klient, monkeypatch):
         """Vernet (B7): onsdag kl. 10 mangler én aksje tirsdagen, men dagen har
