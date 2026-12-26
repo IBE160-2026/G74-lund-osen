@@ -2480,6 +2480,8 @@ Som **bruker som åpner appen om morgenen eller på dagtid** vil jeg se kursene 
 
 *Rettet 2026-12-26 (gjennomgangen av del 2, AK3, svaret 24.12 kl. 23:20):* linja over sa også at del 2 «er ikke pushet», at gjennomgangen ikke var tatt og at hele settet ikke var kjørt. Gjennomgangen ble tatt 24.12 og står i spesifikasjonen. Om grenen er pushet og settet kjørt, står i PR-en.
 
+*Lagt til 2026-12-26 (gjennomgangen av del 2, svaret 24.12 kl. 23:20):* gjennomgangen ga 0 høy, 3 middels og 18 lave funn. Funnene på middels og fem av de lave er rettet, tre lave har fått tester, ni er ført i `issues.md`, og AK2 er godtatt. Utfallet står i spesifikasjonen. Del 1 er flettet i #258, og grenen for del 2 er rebaset på `2df332d6`.
+
 **Kontroll for del 2 — hva testene ser etter** (`tests/test_kallene_og_tekstene_2_28b.py`, og for B5 og B6 `tests/test_statusene_9_27.py`, `tests/test_neste_henting.py`, `tests/test_tatt_inn_9_28.py`, `tests/test_smaa_rettinger_8_54.py` og `tests/test_kveldshenting.py`):
 - **B1 og B2:** `kvote.json` ved siden av basen har tallene etter siste kall, i fire felt. En feil i fila stopper verken hentingen eller sidene.
 - **B3 og B4 (AK5):** Innstillinger viser kallene, og stripa bare når de er brukt opp. En lesing fra et tidligere døgn i GMT vises ikke som dagens.
