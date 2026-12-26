@@ -238,6 +238,8 @@ def _stripa(side: str) -> str:
 
 
 KVELD_22_20 = oslo(2026, 12, 22, 22, 20)
+# En kvotefil der alle fire feltene er riktige, for TH2.
+GOD_FIL = {"sjekket": "2026-09-23T09:30:00+00:00", "dato_gmt": "2026-09-23", "brukt": 2, "grense": 20}
 KVELD_22_50 = oslo(2026, 12, 22, 22, 50)
 
 
@@ -309,11 +311,29 @@ class TestInnstillingerOgTallet:
             assert "kall er brukt" not in _stripa(side)
 
     @pytest.mark.parametrize(
-        "innhold", [None, "", "{", "[]", '{"brukt": "tjue"}', '{"brukt": 20}'], ids=lambda i: repr(i)
+        "innhold",
+        [
+            None,
+            "",
+            "{",
+            "[]",
+            '{"brukt": "tjue"}',
+            '{"brukt": 20}',
+            # Rettet 2026-12-26 (gjennomgangen av del 2, TH2, svaret 24.12 kl. 23:20):
+            # alle fire feltene, men ett har feil type eller form (§1 og B2).
+            json.dumps({**GOD_FIL, "brukt": "20"}),
+            json.dumps({**GOD_FIL, "brukt": -1}),
+            json.dumps({**GOD_FIL, "brukt": 1.5}),
+            json.dumps({**GOD_FIL, "brukt": True}),
+            json.dumps({**GOD_FIL, "grense": "20"}),
+            json.dumps({**GOD_FIL, "sjekket": "2026-09-23T09:30:00"}),
+        ],
+        ids=lambda i: repr(i),
     )
     def test_uten_en_fil_som_kan_leses(self, klient, monkeypatch, innhold):
         """B2: ville feilet hvis en manglende eller ødelagt fil ga en feilside,
-        eller et tall siden ikke har."""
+        eller et tall siden ikke har. De seks siste verdiene stopper først ved
+        sjekken av typene i kvotefil.les."""
         if innhold is not None:
             kvotefila(lagring_sqlite.BASE_STI).write_text(innhold, encoding="utf-8")
         naa = oslo(2026, 9, 23, 12, 0)
@@ -394,7 +414,6 @@ class TestStripa:
         naa = oslo(2026, 9, 23, 10)
         _kvoten(0, naa - timedelta(minutes=30))
         assert "nye kurser fra kl. 22 i kveld" in _stripa(_siden(klient, monkeypatch, naa, "/"))
-
 
 def test_utskriften_etter_en_morgenhenting(stier):
     """B8 (AK12): ville feilet hvis utskriften bare sa «er det ikke nok igjen»,
