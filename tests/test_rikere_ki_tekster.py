@@ -236,7 +236,8 @@ class TestPromptenForDagen:
         # ‹skilte_seg_ut_andre› også uten feltet. Setningen står ferdig under
         # opplysningene, som før.
         # Rettet 2026-12-20 (gruppens svar kl. 18:55, c): dag-5. Var dag-4.
-        assert DAGSPROMPTVERSJON == "dag-5"
+        # Rettet 2026-12-23 (story 4.5): dag-6. Var dag-5.
+        assert DAGSPROMPTVERSJON == "dag-6"
         assert "‹navn›" not in REGLER_DAGEN and "‹skilte_seg_ut_andre›" not in REGLER_DAGEN
         assert "Om navnene skriver du formen for navnene denne dagen" in REGLER_DAGEN
         # Rettet 2026-12-20 (dag-5, gruppens svar kl. 18:55, a): ingen merkelapp

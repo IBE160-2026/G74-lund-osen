@@ -16,7 +16,15 @@ den er laget av Gemma (FR-602). Ingen nettkall, ingen fil og ingen klokke.
 import json
 from collections.abc import Mapping
 
-from ki_dagen import setning_om_mest_ned, setning_om_mest_opp, setning_om_uka, setning_om_vanlig
+from ki_dagen import (
+    setning_om_bedre,
+    setning_om_indeksen,
+    setning_om_mest_ned,
+    setning_om_mest_opp,
+    setning_om_skilte,
+    setning_om_uka,
+    setning_om_vanlig,
+)
 
 # Story 10.16: formene staar i ki_formene.py, saa eksempelteksten og
 # kontrollen (ki_kontroll.py) bruker de samme setningene.
@@ -71,38 +79,15 @@ def tekst_om_aksjen(grunnlag: Mapping[str, object], ordlyd: str | None = None) -
 
 
 def tekst_om_dagen(grunnlag: Mapping[str, object]) -> str:
-    """Formene i promptversjon dag-3 og dag-4 (story 10.11: «mest» med
+    """Formene i promptversjon dag-6, som foer var dag-3 og dag-4 (story 10.11: «mest» med
     AV_BRANSJENE; story 4.4: setningene om uka, antallet mot vanlig og
     bransjene fra ki_dagen), i rekkefoelgen fra svaret 11.11 kl. 19:30: hovedindeksen, de siste fem boersdagene, bedre enn indeksen, de som
     skilte seg ut med antallet mot vanlig rett etter, navnene, og til slutt
-    bransjene. Bare feltene som finnes, og ingen retning med 0."""
-    setninger = []
-    ukedag = grunnlag["ukedag"]
-    indeksen = grunnlag.get("hovedindeksen")
-    if indeksen == "uendret":
-        setninger.append(f"Hovedindeksen var uendret {ukedag}.")
-    elif indeksen in ("steg", "falt"):
-        setninger.append(f"Hovedindeksen {indeksen} {ukedag}.")
-    if uka := setning_om_uka(grunnlag):
-        setninger.append(uka)
-    if "bedre_enn_indeksen" in grunnlag:
-        setninger.append(
-            f"{grunnlag['bedre_enn_indeksen']} av {grunnlag['med_kurs']} aksjer gjorde det bedre enn indeksen."
-        )
-    ut = grunnlag["skilte_seg_ut"]
-    if not ut:
-        setninger.append("Ingen aksjer skilte seg ut.")
-    else:
-        retninger = []
-        for felt, ord_ in (
-            ("skilte_seg_ut_positiv", "positiv"),
-            ("skilte_seg_ut_negativ", "negativ"),
-            ("skilte_seg_ut_blandet", "blandet"),
-        ):
-            if grunnlag.get(felt):
-                retninger.append(f"{grunnlag[felt]} {'med ' if not retninger else ''}{ord_}")
-        retninger[0] += " retning"
-        setninger.append(f"{ut} skilte seg ut: {_og(retninger)}.")
+    bransjene. Bare feltene som finnes, og ingen retning med 0. Story 4.5
+    (dag-6): hovedindeksen, «bedre enn indeksen» og dem som skilte seg ut fra
+    ki_dagen, som prompten gir dem."""
+    setninger = [s for s in (setning_om_indeksen(grunnlag), setning_om_uka(grunnlag), setning_om_bedre(grunnlag)) if s]
+    setninger.append(setning_om_skilte(grunnlag))
     if vanlig := setning_om_vanlig(grunnlag):
         setninger.append(vanlig)
     navnene = [f"{n['navn']} ({n['styrke']} av 3, {n['retning']})" for n in grunnlag.get("skilte_seg_ut_navn") or ()]

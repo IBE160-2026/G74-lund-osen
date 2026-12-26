@@ -323,18 +323,22 @@ class TestSvaret1930:
         """Ville feilet hvis formene sto i en annen rekkefølge enn i svaret:
         hovedindeksen, fem børsdager, bedre enn indeksen, skilte seg ut, vanlig,
         navnene og bransjene."""
+        import ki_dagen
         from ki_dagen import lag_dagsprompt
 
         regler = lag_dagsprompt(self.UTEN_MEST)
+        # Rettet 2026-12-23 (story 4.5, dag-6): setningen om dem som skilte seg
+        # ut står ferdig. Grunnlaget har verken hovedindeksen eller
+        # bedre_enn_indeksen, så de setningene står ikke (AK28, AK30, punkt c i
+        # issues.md). Var formene med ‹ ›: «Hovedindeksen steg ‹ukedag›.»,
+        # «‹bedre_enn_indeksen› av ‹med_kurs›» og «‹skilte_seg_ut› skilte seg ut:».
         merker = [
-            "«Hovedindeksen steg ‹ukedag›.»",
             # Rettet 2026-12-18 (story 4.4, dag-4): de ferdige setningene står
             # under opplysningene, og reglene viser til dem i samme rekkefølge.
             # Rettet 2026-12-20 (dag-5): setningene står ferdige på plassen sin
             # i reglene, uten merkelapp. Var «Setningen om …:».
             "«De siste fem børsdagene falt hovedindeksen.»",
-            "«‹bedre_enn_indeksen› av ‹med_kurs›",
-            "«‹skilte_seg_ut› skilte seg ut:",
+            f"«{ki_dagen.setning_om_skilte(self.UTEN_MEST)}»",
             "«Det var flere enn vanlig:",
             # Rettet 2026-12-19 (gruppens prøve, svaret kl. 16:45): grunnlaget
             # har verken navn eller «mest», så reglene nevner dem ikke. De står
@@ -344,9 +348,15 @@ class TestSvaret1930:
         plasser = [regler.index(m) for m in merker]
         assert plasser == sorted(plasser)
         assert "Om navnene" not in regler and "steg mest" not in regler
+        assert "Hovedindeksen steg" not in regler and "gjorde det bedre enn indeksen" not in regler
         # Rettet 2026-12-20 (dag-5): plassene for de ferdige setningene. Var
         # merkelappene «Setningen om …:».
+        # Rettet 2026-12-23 (story 4.5): plassene for de tre nye setningene først.
         fulle = [
+            "{indeksen}",
+            "{uka}",
+            "{bedre}",
+            "{skilte}",
             "{vanlig}",
             "- Om navnene skriver du formen for navnene",
             "{mest_opp}",

@@ -332,6 +332,18 @@ def _dagens_ferdige(ki_dagen, inspect) -> str:
         # Gruppens proeve 19.12: det reglene() tar ut for setninger som mangler.
         + "".join(plass + "".join(felter) for plass, _lag, felter in ki_dagen._MED_SETNING)
         + ki_dagen._NAVNEREGELEN
+        # Story 4.5 (dag-6): setningene om dem som skilte seg ut, hovedindeksen og
+        # «bedre enn indeksen», og regelen om ‹ › bare med BRANSJEFORMEN, som
+        # promptens_avtrykk i tests/test_ki_dagen.py.
+        + "".join(
+            inspect.getsource(f)
+            for f in (ki_dagen.setning_om_skilte, ki_dagen.setning_om_indeksen, ki_dagen.setning_om_bedre)
+        )
+        + ki_dagen.INNSETTINGEN
+        + ki_dagen.UTEN_INNSETTING
+        # BL1 i gjennomgangen av 4.5 (gruppens svar 23.12 kl. 21:36): ordene og
+        # rekkefoelgen for retningene, som _MOT_ORD.
+        + repr(ki_dagen._RETNINGENE)
     )
 
 

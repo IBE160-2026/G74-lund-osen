@@ -7,7 +7,6 @@ lagret i repoet, og tekster laget i testen.
 """
 
 import hashlib
-import inspect
 import json
 import re
 from pathlib import Path
@@ -267,11 +266,19 @@ UENDRET = {
     # BRANSJEFORMEN og setning_om_navnene, som kontrollen og prompten bruker.
     # Story 8.54 (BL2, ECH2 og b1, gruppens svar 20.12 kl. 21:57). Var 4e31d516….
     # Story 8.54 (BL3 i gjennomgangen av 8.54, gruppens svar 21.12 kl. 17:51). Var 14146acf….
-    "ki_dagen.py": "61151abfa540686bc8a9b07710c864af8e077c9579d885006e7cdb363a729525",
+    # Story 4.5 (dag-6, gruppens svar 23.12 kl. 13:10, 13:18 og 13:48): de nye
+    # setningene og regelen om ‹ ›. Kontrollen er den samme (KONTROLLAVTRYKK).
+    # Var 61151abf….
+    # Rettet 2026-12-23 (AK6 i gjennomgangen av 4.5, gruppens svar kl. 21:36):
+    # docstringene for setning_om_skilte og reglene. Var fef44700….
+    "ki_dagen.py": "7af0f5f1f6bff44d1e8588a91a23bacdbc39d6d3cfb0c6640226373b97855424",
 }
-REGLER_DAGEN = "9151449cb5899ba1b90216c6f4c4935e5cdf345d6ba42bb30e22adc557e6cabc"
-# Story 8.54 (b1, «0 ‹retning›» stoppes, gruppens svar 20.12 kl. 21:57). Var 1783b1b4….
-KONTROLLER_DAGEN = "70a66587844926ff1f7d45f1624ff5a03154c65ad64f89c519b50d8ebaac1c5b"
+# Rettet 2026-12-23 (story 4.5): REGLER_DAGEN er endret for dag-6, med
+# plassholderne {indeksen}, {bedre} og {skilte}. Var 9151449c….
+REGLER_DAGEN = "13aa73fec5167871326d51ab061c9a20ddc1a4ee855d31ca604e2ad303dc6078"
+# Rettet 2026-12-23 (story 4.5, AK23, gruppens svar kl. 13:18, spørsmål 3):
+# KONTROLLER_DAGEN er tatt ut. Kontrollen for dagen låses av KONTROLLAVTRYKK i
+# test_ki_dagen.py, per promptversjon. Var 70a66587....
 
 
 class TestLikSomKontrollen:
@@ -296,10 +303,19 @@ class TestUendret:
 
     def test_dagen(self):
         """Ville feilet med en endring i REGLER_DAGEN eller kontroller_dagen
-        (AK37)."""
+        (AK37). Rettet 2026-12-23 (story 4.5, AK23): kontrollen låses av
+        KONTROLLAVTRYKK for promptversjonen, ikke av teksten i funksjonen."""
+        from test_ki_dagen import KONTROLLAVTRYKK, kontrollens_avtrykk
+
         assert hashlib.sha256(ki_dagen.REGLER_DAGEN.encode("utf-8")).hexdigest() == REGLER_DAGEN
-        kilde = inspect.getsource(ki_dagen.kontroller_dagen).replace("\r\n", "\n")
-        assert hashlib.sha256(kilde.encode("utf-8")).hexdigest() == KONTROLLER_DAGEN
+        # Rettet 2026-12-23 (story 4.5, AK2 i gjennomgangen, gruppens svar kl.
+        # 21:36): en melding i stedet for en KeyError.
+        assert ki_dagen.DAGSPROMPTVERSJON in KONTROLLAVTRYKK, (
+            f"{ki_dagen.DAGSPROMPTVERSJON} har ingen verdi i KONTROLLAVTRYKK i tests/test_ki_dagen.py (E3)."
+        )
+        assert kontrollens_avtrykk() == KONTROLLAVTRYKK[ki_dagen.DAGSPROMPTVERSJON], (
+            "Kontrollen for dagen er endret uten ny DAGSPROMPTVERSJON (E3)."
+        )
 
 
 # --- AK38: omvisningen, steg 9 og 16 --------------------------------------------

@@ -46,16 +46,28 @@ ROT = Path(__file__).resolve().parent.parent
 
 # sha256 av lag_dagsprompt på bad11e9d (main før 8.54), regnet med
 # scratchpad-skriptet prompt_avtrykk_8_54.py. Promptversjonen er dag-5.
+# Rettet 2026-12-23 (story 4.5): regnet ut på nytt for dag-6, på grenen for
+# 4.5 etter koden, med de samme grunnlagene. Var c0f1b652… for DAGEN.
+# Rettet 2026-12-23 (TH3 i gjennomgangen av 4.5, gruppens svar kl. 21:36): de
+# gamle verdiene for dag-5 på 46b65544 var a77e6d6a… (DAGEN_MED_ALT), 95101546… (uten skilte_seg_ut_vanlig), 6429df50… (uten hovedindeksen_uka), a2610ab4… (uten bransje_mest_opp), b89cc24e… (uten bransje_mest_ned), 35d0f5f3… (uten skilte_seg_ut_navn), ff84b3c5… (uten skilte_seg_ut_andre), 4e90af2d… (uten mest).
+# Tre grunnlag er lagt til for veiene dag-6 har: en retning med 0 (AK2 i
+# tests/test_retningssetningen_4_5.py), uten hovedindeksen og uten «bedre enn
+# indeksen». Prompten låses nå for dag-6 på grenen, ikke mot main.
 PROMPTENE = {
-    "DAGEN": "c0f1b652f52b46be819ad209866f31c884e3318237cd26644b03f2b606351464",
-    "DAGEN_MED_ALT": "a77e6d6a3804d96ef9f40cde6f8e390bbef4b4d968dac753daf7b1618f0571e6",
-    "uten skilte_seg_ut_vanlig": "951015461a126992b796f08f551032305c1b94415d8ebca3f2443ee878362690",
-    "uten hovedindeksen_uka": "6429df50f14888cf211900186ee5ab61e58208cf274e787ad647075235baa915",
-    "uten bransje_mest_opp": "a2610ab41278033351f676c08cc167aebf4b492799c7b5daedd4a5f6c27c5d30",
-    "uten bransje_mest_ned": "b89cc24e010fcb9bc356d66d7e06dfbc2d665e98714e88da9c1b50ec2ab872dd",
-    "uten skilte_seg_ut_navn": "35d0f5f31b0c687be0c5ca50639d0805dd9b338f306eadf097525ec80cc96cb9",
-    "uten skilte_seg_ut_andre": "ff84b3c5c792dea432cc622c0912a5cb4191ad4cb3b0219da77484194261c7fd",
-    "uten mest": "4e90af2d3ab72d5baf082f9df7f63154af37668485d6867554cd6ffdf1d4048b",
+    "DAGEN": "34bec5a373883c5ce5c497fa83b593c5722ee75ede705f0838de0bbe08ff6f07",
+    "DAGEN_MED_ALT": "5b155e6744674a4bbfae044ebe01d0087825046798c2130c8ef13ada01e71457",
+    "uten skilte_seg_ut_vanlig": "9571f18bbf336695ec18e1be97d11b6293f22bd332864dc0994ae4865c56e474",
+    "uten hovedindeksen_uka": "2010e6c4d4ee9009d507e706c9abf57ea1178cbb08a5779258874dd17b1cbbcc",
+    "uten bransje_mest_opp": "6bd53fcaf70176478c5b7a9c4d4976f6630a00d56cc11f4fb08a635a327de674",
+    "uten bransje_mest_ned": "2d169913e6527be8be021f6b39597246e4759768236a036f30a916040e226b5d",
+    "uten skilte_seg_ut_navn": "057b900fed022895e6a69b65b333388fef3e6d0e435e57852a9adf7cfd05c7ae",
+    "uten skilte_seg_ut_andre": "d665cb2805089fbbcc8c40e96c4b18175b0d967a1492c508197df237d4594c2b",
+    "uten mest": "49934d14b1fc313221069f85bb5cf25bbb6d4ac523deb0ca7447403e2ea00c34",
+    # TH3 (gruppens svar 23.12 kl. 21:36): de tre nye grunnlagene, regnet på
+    # grenen for 4.5 etter koden.
+    "en retning med 0": "84abe7923a46f204cc8a881789111c27dd2549c15eca803f4d6f60e391ed6cff",
+    "uten hovedindeksen": "328671a88d90736af77828f6d886c9293621abf879946a3a3a7cbcdf7bb1b906",
+    "uten bedre_enn_indeksen": "e86d98c0f7dde82b103483b6a0f343fce3f4dc966bfdb341f023190d31d74286",
 }
 
 
@@ -71,16 +83,30 @@ def _grunnlagene() -> dict[str, dict]:
     ):
         ut[f"uten {felt}"] = uten(DAGEN_MED_ALT, felt)
     ut["uten mest"] = uten(DAGEN_MED_ALT, "bransje_mest_opp", "bransje_mest_ned")
+    # TH3 (gruppens svar 23.12 kl. 21:36): veiene som er nye i dag-6.
+    from test_retningssetningen_4_5 import GRUNNLAGENE
+
+    ut["en retning med 0"] = GRUNNLAGENE["AK2"]
+    ut["uten hovedindeksen"] = uten(DAGEN_MED_ALT, "hovedindeksen")
+    ut["uten bedre_enn_indeksen"] = uten(DAGEN_MED_ALT, "bedre_enn_indeksen", "med_kurs")
     return ut
 
 
 class TestPrompten:
-    def test_prompten_er_den_samme_som_paa_main(self):
+    def test_prompten_for_dag_6_er_laast(self):
         """AK1: ville feilet hvis rettingene i ki_dagen.py (BL2, ECH2) endret
-        prompten, så versjonen dag-5 ikke lenger skilte prøvene."""
+        prompten, så versjonen dag-5 ikke lenger skilte prøvene.
+
+        Rettet 2026-12-23 (story 4.5): prompten er endret for dag-6, og
+        PROMPTENE er regnet ut på nytt for dag-6. Testen låser nå at koden i
+        ki_dagen.py kan endres uten at prompten for dag-6 endres.
+
+        Rettet 2026-12-23 (TH3, gruppens svar kl. 21:36): het
+        test_prompten_er_den_samme_som_paa_main, og har fått grunnlagene med
+        en retning med 0, uten hovedindeksen og uten «bedre enn indeksen»."""
         from ki_dagen import DAGSPROMPTVERSJON
 
-        assert DAGSPROMPTVERSJON == "dag-5"
+        assert DAGSPROMPTVERSJON == "dag-6"
         for navn, g in _grunnlagene().items():
             assert hashlib.sha256(lag_dagsprompt(g).encode("utf-8")).hexdigest() == PROMPTENE[navn], navn
 

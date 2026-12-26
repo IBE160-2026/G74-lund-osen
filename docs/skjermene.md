@@ -2,12 +2,12 @@
 title: "Skjermene i OSE Signal"
 status: aktiv
 created: 2026-11-22
-updated: 2026-12-22T22:40
+updated: 2026-12-26T08:45
 ---
 
 # Skjermene i OSE Signal
 
-Siden har 10 epics, 188 storyer og 53 bilder. 42 av storyene har ett eller to bilder. De andre har én linje: hvorfor storyen ikke har skjerm, eller hvilket bilde som viser det den ga. Alle bildene er fra demoen, med oppdiktede selskaper og kurser («Eksempeltall»), ikke data fra Oslo Børs. De er 1280 px brede og tatt 22.11 av koden på main etter story 9.25 (`c0192467`), av hele siden eller av delen storyen ga. Et utsnitt av en del har 16 px over og under, så kanten av delene ved siden av kan synes.
+Siden har 10 epics, 189 storyer og 53 bilder. 42 av storyene har ett eller to bilder. De andre har én linje: hvorfor storyen ikke har skjerm, eller hvilket bilde som viser det den ga. Alle bildene er fra demoen, med oppdiktede selskaper og kurser («Eksempeltall»), ikke data fra Oslo Børs. De er 1280 px brede og tatt 22.11 av koden på main etter story 9.25 (`c0192467`), av hele siden eller av delen storyen ga. Et utsnitt av en del har 16 px over og under, så kanten av delene ved siden av kan synes.
 
 Bildene viser appen slik den er nå, så et bilde kan også vise det senere storyer la til, for eksempel knappene øverst, «i ettertid» og den rikere KI-teksten. Teksten under sier hva storyen ga, og nevner det senere der det kan forveksles.
 
@@ -302,6 +302,10 @@ Ingen skjerm: KI-loggen lagres i basen. [Spesifikasjonen](../_bmad-output/implem
 ### 4.4 Ferdige setninger når feltet finnes, og en reservetekst
 
 Ingen bilde: reserveteksten vises bare når kontrollen har stoppet KI-teksten, og demoen har ingen. KI-tekstene i bildene er de samme. [Spesifikasjonen](../_bmad-output/implementation-artifacts/spec-4-4-ferdige-setninger-naar-feltet-finnes.md)
+
+### 4.5 Appen skriver setningene om dem som skilte seg ut, hovedindeksen og «bedre enn indeksen» ferdige
+
+Ingen ny skjerm: appen skriver setningene i prompten for dagen ferdige (dag-6), og kontrollen er den samme. Demoteksten for dagen er fra dag-3, så bildene viser det samme som før (AK4). Storyen står i review og er ikke flettet. [Spesifikasjonen](../_bmad-output/implementation-artifacts/spec-4-5-retningssetningen-ferdig.md)
 
 ## Epic 5: KI-laget i drift 🔒
 
