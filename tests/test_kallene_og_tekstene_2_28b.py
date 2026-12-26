@@ -485,3 +485,35 @@ def test_utskriften_etter_en_morgenhenting(stier):
     assert "4 kall igjen av dagens, og kveldens henting trenger 16" in ut
     assert "etter kl. 02" in ut
     assert "nattkjøring" not in ut
+
+
+def test_utskriften_etter_en_morgenhenting_om_vinteren(stier):
+    """Gjennomgangen av del 2, TH3 (svaret 24.12 kl. 23:20): ville feilet hvis
+    utskriften sa «kl. 02» om vinteren, når kvoten nullstilles kl. 01."""
+    raa, base = stier
+    # Fredag 06.11 kl. 22:30, og tirsdag 10.11 kl. 10 mangler mandagen.
+    ikke_tom(raa, base, datetime(2026, 11, 6, 21, 30, tzinfo=timezone.utc))
+    t = Teller(0, date(2026, 11, 10))
+    tirsdag = datetime(2026, 11, 10, 9, 0, tzinfo=timezone.utc)
+    _, kall, ut = kjoer_23(raa, base, tirsdag, som_api_et([], date(2026, 11, 10)), les_kvote=t.les)
+    assert len(kall) == KALL
+    assert "4 kall igjen av dagens, og kveldens henting trenger 16" in ut
+    assert "etter kl. 01" in ut and "kl. 02" not in ut
+
+
+def test_stripa_om_vinteren(stier, monkeypatch):
+    """Gjennomgangen av del 2, TH3: onsdag 11.11 kl. 10, tirsdagen er hentet,
+    og 16 kall er brukt i dag tidlig. Ville feilet hvis stripa sa «kl. 02»
+    om vinteren."""
+    raa, base = stier
+    kjoer_23(raa, base, datetime(2026, 11, 10, 21, 30, tzinfo=timezone.utc))
+    monkeypatch.setattr(lagring_sqlite, "BASE_STI", base)
+    app_modul.app.config["TESTING"] = True
+    naa = oslo(2026, 11, 11, 10)
+    _kvoten(16, naa - timedelta(minutes=30))
+    stripa = _stripa(_siden(app_modul.app.test_client(), monkeypatch, naa, "/"))
+    assert (
+        "4 kall igjen i dag, og kveldens henting trenger 16. "
+        "Dagens kurser kommer tidligst ved neste henting etter kl. 01."
+    ) in stripa
+
