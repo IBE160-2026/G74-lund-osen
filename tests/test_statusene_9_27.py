@@ -86,6 +86,9 @@ class TestDagen:
             (kl(12, 25, 12), d(12, 28), "mandag etter kl. 22"),
             # Over nyttår: året er med når det er et annet enn i dag.
             (kl(12, 30, 23, 45), date(2027, 1, 4), "mandag 04.01.2027 etter kl. 22"),
+            # Gjennomgangen av del 2, TH5 (svaret 24.12 kl. 23:20): onsdag før påske
+            # 2027. 25.03, 26.03 og 29.03 er stengt, og året er det samme som i dag.
+            (datetime(2027, 3, 24, 23, 45, tzinfo=OSLO), date(2027, 3, 30), "tirsdag 30.03 etter kl. 22"),
             # Klokka i UTC, som appen gir den: 22:30 UTC torsdag er 23:30 i
             # Oslo om vinteren, 23:30 UTC torsdag er fredag kl. 00:30, og
             # 23:30 UTC fredag er lørdag kl. 00:30.
