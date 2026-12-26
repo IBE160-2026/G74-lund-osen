@@ -25,3 +25,27 @@ Lage en egen spesifikasjon for del 2 av 2.28 (AK5, AK6, AK12 og AK14) og legge f
 ### Åpne punkter
 - Hele settet og `--dokumentene` er ikke kjørt etter koden for del 2. Mange testfiler leser stripa, Innstillinger, hentingen og `docs/hjelp.md`.
 - Gjennomgangen av del 2 er ikke tatt, og grenen er ikke oppdatert mot main (`c8f47ec`).
+
+## 2026-12-26 kl. 21:01 — Marian Osen
+
+### Oppgave
+Gjennomgangen av del 2 med fire roller (meldingen 24.12 kl. 22:59), og rettingene etter gruppens svar 24.12 kl. 23:20 (meldingen 26.12 kl. 08:32).
+
+### Plan
+- Én agent som bare leste diffene mot `df0290c0` på `12dc4417`, spesifikasjonen og koden. Funnene ble ført i spesifikasjonen, og de tre på middels slått opp av økta.
+- Testene først for BL1, TH1 og TH2, så koden. Deretter BL2, BL3, AK1, AK3 og BL5, testene for TH3, TH5 og TH7, og ni punkter i `issues.md`.
+- Bare testfilene som ble endret, er kjørt. Ingen rebase og ingen push.
+
+### Resultat
+- Gjennomgangen ga 0 høy, 3 middels og 18 lave funn. Den står i spesifikasjonen, `ae215574`, og dagsfila 24.12 i `3b142309`.
+- BL1: testen `a0691253` feilet før rettingen `1356a611` i `docs/hjelp.md`.
+- TH1 (`5d9730cc`) og TH2 (`dc7a9f4f`): de nye testene feilet begge da koden ble endret på prøve med en plugin i scratchpad, uten at filene i worktreen ble endret. Med koden som den er, består de.
+- BL2 `e112b79a`, BL3 `2ee399cd`, AK1 `0ba81666`, AK3 `af810d10` og BL5 `e1a00b1d`, hver med test der det går an. BL3 måtte kortes ned til «og kallene rekker» for å holde grensen på 60 ord i «?»-vinduet.
+- TH5 `dd362446`, TH3 `2c0ff13c` og TH7 `7b712565`. Utskriften sier «kl. 22:00» i «Den kan gjøres etter kl. 22:00.», og testen krever det koden sier.
+- Kjørt: `test_kallene_og_tekstene_2_28b.py`, `test_statusene_9_27.py`, `test_smaa_rettinger_8_54.py`, `test_de_smaa_tekstene_8_38.py` og `test_neste_henting.py`, alle grønne til slutt. I tillegg er `test_readme.py` kjørt én gang (3 passed). Hele settet er ikke kjørt.
+- AK2 er godtatt og skal nevnes i PR-teksten.
+
+### Åpne punkter
+- De ni lave punktene BL4, BL6, ECH1–ECH4, TH4, TH6 og TH8 er ført i `issues.md`.
+- Avtrykkene i `tests/test_docker.py` regnes på nytt etter rebase på main når 4.5 er flettet (svaret 26.12 kl. 08:32).
+- Hele settet og `--dokumentene` er ikke kjørt etter del 2.
