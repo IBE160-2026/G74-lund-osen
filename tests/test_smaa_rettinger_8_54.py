@@ -367,6 +367,8 @@ class TestBanneret:
         # statusen sier neste børsdag fra kl. 23:45, ikke «i kveld» til midnatt.
         assert "selv om statusen sier «i kveld» til midnatt" not in hjelpen
         assert "tas først neste børsdag, som statusen sier fra kl. 23:45." in hjelpen
+        # Gjennomgangen BL3: «kan hentes nå» bare når kallene er sjekket og rekker.
+        assert "står det også «kan hentes nå», men bare når kallene er sjekket og rekker." in hjelpen
         # Gjennomgangen BL2 (svar 3a): «Tatt inn …» sier «i morgen» fra kl. 23:45.
         assert (
             "og fra dagen etter «i kveld etter kl. 22» til kl. 23:45 og «i morgen etter kl. 22» etter det," in hjelpen

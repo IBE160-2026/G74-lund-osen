@@ -213,7 +213,8 @@ class TestHjelpen:
         børsdag», mens stripa sier «nye kurser kan hentes nå» om morgenen når
         forrige børsdag mangler, eller hvis docs/hjelp.md siterte noe annet."""
         hjelpeteksten = hjelpetekster()["neste_henting"]
-        assert "en børsdag, eller før når forrige børsdag mangler." in hjelpeteksten.tekst
+        # Rettet 2026-12-26 (story 2.28 del 2, gjennomgangen BL3, svaret 24.12 kl. 23:20).
+        assert "en børsdag, eller før når forrige børsdag mangler og kallene rekker." in hjelpeteksten.tekst
         assert "nattkjøring" not in hjelpeteksten.tekst
         hjelp = (ROT / "docs" / "hjelp.md").read_text(encoding="utf-8")
         assert f"«Neste henting: {hjelpeteksten.tekst}»" in hjelp

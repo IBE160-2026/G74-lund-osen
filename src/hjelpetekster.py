@@ -570,7 +570,8 @@ def hjelpetekster(
         # Story 2.28 del 2: forrige boersdag kan hentes foer TIDSGRENSE naar den mangler.
         "neste_henting": Hjelpetekst(
             "Neste henting:",
-            f"tidligst {grensen_som_tekst()} en børsdag, eller før når forrige børsdag mangler. "
+            # Gjennomgangen av del 2, BL3: uten kvotefil sier stripa «fra kl. 22».
+            f"tidligst {grensen_som_tekst()} en børsdag, eller før når forrige børsdag mangler og kallene rekker. "
             "Kursene hentes bare hvis appen eller kveldsjobben kjører. "
             "Demoen henter ikke.",
             (
