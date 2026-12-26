@@ -192,7 +192,7 @@ Utskriften etter en morgenhenting (`_kvelden` i `fetch_prices.py`) sier i dag «
 nok igjen av dagens, bruker den 0 kall». Den får tallet som er igjen, og «kl. 01» eller
 «kl. 02» i stedet for bare «ved midnatt GMT».
 
-## Testene (planlagt, ikke skrevet)
+## Testene (planlagt, skrevet 23.12 i `992a0a6a` og `203cf9dc`)
 
 - **Ny fil** `tests/test_kallene_og_tekstene_2_28b.py`: hver rad i tabellene over med klokka
   stilt, om vinteren og om sommeren, og kvotefila i hvert tilfelle i B1 og B2.

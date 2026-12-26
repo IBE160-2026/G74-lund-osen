@@ -2476,7 +2476,9 @@ Som **bruker som åpner appen om morgenen eller på dagtid** vil jeg se kursene 
 - **AK13:** kl. 02:15 henter nattkjøringen forrige børsdag, og bruker 0 kall når dagen finnes.
 - **Ville feilet hvis:** en base som ikke er tom, ga 0 kall om morgenen mens forrige børsdag manglet, en KI-rad ble skrevet for en dag kvelden alt hadde vurdert, eller hentingen tok kall fra bonuskvoten.
 
-*Lagt til 2026-12-23 (del 2, gruppens svar 23.12 kl. 21:42, 22:48 og 22:57):* del 2 er bygget på grenen `story-2-28-del-2` og er ikke pushet. Gjennomgangen er ikke tatt, og hele settet er ikke kjørt. Spesifikasjonen er `_bmad-output/implementation-artifacts/spec-2-28b-kallene-og-tekstene.md`, med akseptkriteriene B1–B9.
+*Lagt til 2026-12-23 (del 2, gruppens svar 23.12 kl. 21:42, 22:48 og 22:57):* del 2 er bygget på grenen `story-2-28-del-2`. Spesifikasjonen er `_bmad-output/implementation-artifacts/spec-2-28b-kallene-og-tekstene.md`, med akseptkriteriene B1–B9.
+
+*Rettet 2026-12-26 (gjennomgangen av del 2, AK3, svaret 24.12 kl. 23:20):* linja over sa også at del 2 «er ikke pushet», at gjennomgangen ikke var tatt og at hele settet ikke var kjørt. Gjennomgangen ble tatt 24.12 og står i spesifikasjonen. Om grenen er pushet og settet kjørt, står i PR-en.
 
 **Kontroll for del 2 — hva testene ser etter** (`tests/test_kallene_og_tekstene_2_28b.py`, og for B5 og B6 `tests/test_statusene_9_27.py`, `tests/test_neste_henting.py`, `tests/test_tatt_inn_9_28.py`, `tests/test_smaa_rettinger_8_54.py` og `tests/test_kveldshenting.py`):
 - **B1 og B2:** `kvote.json` ved siden av basen har tallene etter siste kall, i fire felt. En feil i fila stopper verken hentingen eller sidene.
