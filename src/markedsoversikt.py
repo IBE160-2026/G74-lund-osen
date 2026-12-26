@@ -798,7 +798,7 @@ def _kallene_rekker_ikke(kursdag: date, naa: datetime, kall: Kallgrunnlag) -> st
         samme_doegn = naa.astimezone(timezone.utc).date() == idag
         if samme_doegn and igjen < kall.behov:
             return (
-                f"{igjen} kall igjen i dag, og kveldens henting trenger {kall.behov}. "
+                f"{tall(igjen, 'heltall')} kall igjen i dag, og kveldens henting trenger {tall(kall.behov, 'heltall')}. "
                 f"Dagens kurser kommer tidligst ved neste henting etter {nye_kall_fra(naa)}."
             )
         return None
@@ -815,7 +815,8 @@ def kallene_er_brukt_tekst(lesing: Kvotelesing | None, naa: datetime) -> str | N
     GMT er brukt opp."""
     if lesing is None or not er_fra_i_dag(lesing, naa) or igjen_i_dag(lesing, naa) > 0:
         return None
-    return f"alle {lesing.grense} kall er brukt, nye fra {nye_kall_fra(naa)}"
+    # Gjennomgangen av del 2, AK1: tallene etter regel 21, som «100 000».
+    return f"alle {tall(lesing.grense, 'heltall')} kall er brukt, nye fra {nye_kall_fra(naa)}"
 
 
 def kallene_tekst(lesing: Kvotelesing | None, naa: datetime) -> str:
@@ -828,7 +829,8 @@ def kallene_tekst(lesing: Kvotelesing | None, naa: datetime) -> str:
         dagen = f"{ukedag(sjekket.date())} {dato(sjekket.date(), boersdag.norsk_dato(naa).year)}"
         return f"Kallene er ikke sjekket i dag. Sist sjekket {dagen} kl. {sjekket:%H.%M}."
     return (
-        f"{lesing.brukt} av {lesing.grense} kall brukt i dag (sist sjekket kl. {sjekket:%H.%M}). "
+        f"{tall(lesing.brukt, 'heltall')} av {tall(lesing.grense, 'heltall')} kall brukt i dag "
+        f"(sist sjekket kl. {sjekket:%H.%M}). "
         f"Nye kall fra {nye_kall_fra(naa)}."
     )
 

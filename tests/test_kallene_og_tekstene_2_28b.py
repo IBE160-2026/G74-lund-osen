@@ -342,6 +342,24 @@ class TestInnstillingerOgTallet:
         side = _synlig(_siden(klient, monkeypatch, naa, "/innstillinger"))
         assert "Kallene er ikke sjekket ennå. De sjekkes ved neste henting." in side
 
+    def test_tallene_med_tusenskille(self, klient, monkeypatch):
+        """Gjennomgangen av del 2, AK1 (regel 21, svaret 24.12 kl. 23:20): ville
+        feilet hvis kallene sto uten hardt mellomrom som tusenskille, som
+        «100000» med en betalt grense."""
+        naa = oslo(2026, 9, 23, 12, 0)
+        utc = (naa - timedelta(minutes=30)).astimezone(timezone.utc)
+        for brukt, adresse, ventet in (
+            (12345, "/innstillinger", "12\u00a0345 av 100\u00a0000 kall brukt i dag"),
+            (100000, "/", "alle 100\u00a0000 kall er brukt"),
+        ):
+            kvotefila(lagring_sqlite.BASE_STI).write_text(
+                json.dumps(
+                    {"sjekket": utc.isoformat(), "dato_gmt": utc.date().isoformat(), "brukt": brukt, "grense": 100000}
+                ),
+                encoding="utf-8",
+            )
+            assert ventet in _siden(klient, monkeypatch, naa, adresse), adresse
+
     def test_demoen_viser_ikke_kallene(self, demoen, monkeypatch):  # noqa: F811
         """Vernet: demoen henter aldri. Ville feilet hvis en kvotefil ved siden
         av demobasen ble vist. Består også før koden."""
