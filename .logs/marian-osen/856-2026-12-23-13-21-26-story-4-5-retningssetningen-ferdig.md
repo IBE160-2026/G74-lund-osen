@@ -154,3 +154,25 @@ Gruppens meldinger 24.12 kl. 22:04 og 22:10, og ja-et kl. 22:12: kjør hele sett
 
 ### Åpne punkter
 - `docs/skjermene.md` mangler story 4.5 (188 mot 189), og gruppen avgjør rettingen.
+
+## 2026-12-26 kl. 19:21 — Marian Osen
+
+### Oppgave
+Gruppens svar 26.12 kl. 08:35, 08:47, 08:49 og 19:21: før 4.5 i skjermene.md, vurderingsmatrise.md og kvalitetssikring.md, sjekk commit-navnene, kjør testene som leser dokumentene, og push og lag PR mot main.
+
+### Plan
+- Bare Edit i de tre dokumentene, som for 2.28 i `437a9acc`.
+- Mål testene først på commitene etter rebasen, i scratchpad.
+- Sjekk hvert commit-navn med `git merge-base --is-ancestor`.
+
+### Resultat
+- `e9edcb84`: de tre dokumentene er endret med Edit.
+- Testene først er målt 26.12 på commitene etter rebasen, med koden fra c8f47ec5:
+  - `bc0dca4a`: 80 av 113.
+  - `b571e15a`: 4 av 203.
+  - `56acdc3f`: 2 av 255, det samme som 23.12 før rebasen.
+- Alle ni commit-navnene finnes på grenen, så ingen ble byttet. `c8f47ec5` står etter gruppens svar kl. 19:21.
+- De 15 testfilene som leser dokumentene, ga 593 passed uten `--dokumentene` og 540 passed med.
+
+### Åpne punkter
+Ingen.

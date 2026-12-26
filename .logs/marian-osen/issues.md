@@ -650,5 +650,5 @@
   - Neste steg: gruppen avgjør når hele settet kjøres; så PR-en.
 - [x] 2026-12-24 [story-4-5](856-2026-12-23-13-21-26-story-4-5-retningssetningen-ferdig.md) lav, dagsfila (løst 2026-12-24: 70201a73) — Linjene fra kl. 20:43 og ut i dagsfila 23.12 i 2-28b (4.5 og 2.28 del 2) er ikke committet og er ikke på main.
   - Neste steg: gruppen avgjør hvilken gren som fører dem inn.
-- [ ] 2026-12-24 [story-4-5](856-2026-12-23-13-21-26-story-4-5-retningssetningen-ferdig.md) middels, dokumenter — `docs/skjermene.md` mangler story 4.5 under Epic 4, og tallet øverst sier 188 storyer, mens epics.md har 189. To feil i `tests/test_skjermene_9_26.py` i hele settet og i --dokumentene 24.12, så grenen er ikke pushet.
+- [x] 2026-12-24 [story-4-5](856-2026-12-23-13-21-26-story-4-5-retningssetningen-ferdig.md) middels, dokumenter (løst 2026-12-26: e9edcb84) — `docs/skjermene.md` mangler story 4.5 under Epic 4, og tallet øverst sier 188 storyer, mens epics.md har 189. To feil i `tests/test_skjermene_9_26.py` i hele settet og i --dokumentene 24.12, så grenen er ikke pushet.
   - Neste steg: gruppen avgjør rettingen; så hele settet for test_skjermene_9_26.py og PR-en.
