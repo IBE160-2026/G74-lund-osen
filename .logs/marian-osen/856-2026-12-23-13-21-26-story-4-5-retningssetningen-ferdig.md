@@ -130,3 +130,27 @@ Gruppens melding 24.12 kl. 10:55, som kom til vinduet kl. 21:53: rebase på orig
 ### Åpne punkter
 - Hele settet og --dokumentene er ikke kjørt, og ingenting er pushet. Meldingen kom kl. 21:53, og kveldsjobben kjører 22:15–23:45. Gruppen avgjør når det skal kjøres.
 - Linjene fra kl. 20:43 og ut i dagsfila 23.12 i 2-28b er ikke committet der og er ikke på main. Det gjelder både 4.5 og 2.28 del 2.
+
+## 2026-12-24 kl. 23:44 — Marian Osen
+
+### Oppgave
+Gruppens meldinger 24.12 kl. 22:04 og 22:10, og ja-et kl. 22:12: kjør hele settet i grupper og --dokumentene med skriptet hele-settet.sh i scratchpad, og ta inn linjene fra kl. 20:43 og ut i dagsfila 23.12 fra 2-28b.
+
+### Plan
+- Linjene fra kl. 20:43 og ut legges til med >> og committes for seg.
+- Skriptet vises med cat og kjøres etter ja-et. Det skriver bare til scratchpad.
+- Feiler noe, rettes ingenting, og grenen pushes ikke.
+
+### Resultat
+- `70201a73`: 135 linjer fra dagsfila 23.12 i 2-28b, ordrett. Fila er lik den i 2-28b når linjeskiftene ses bort fra.
+- Hele settet på 70201a73, kl. 22:12–23:02:
+  - g1: 2727 passed, 24 skipped
+  - g2: 3168 passed, 1 skipped
+  - g3: 1622 passed, 8 skipped
+  - g4: 2 failed, 1980 passed
+- --dokumentene, kl. 23:02–23:43: 2 failed, 6426 passed, 16 skipped.
+- De samme to testene feiler begge steder: `tests/test_skjermene_9_26.py::test_epicene_og_storyene_i_rekkefoelgen_i_epics` og `::test_tallene_oeverst_stemmer_med_siden_og_epics`. `docs/skjermene.md` mangler 4.5 under Epic 4, og tallet øverst er 188, mens epics.md har 189.
+- Ingenting er rettet, og grenen er ikke pushet.
+
+### Åpne punkter
+- `docs/skjermene.md` mangler story 4.5 (188 mot 189), og gruppen avgjør rettingen.
