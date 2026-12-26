@@ -415,6 +415,37 @@ class TestStripa:
         _kvoten(0, naa - timedelta(minutes=30))
         assert "nye kurser fra kl. 22 i kveld" in _stripa(_siden(klient, monkeypatch, naa, "/"))
 
+    @pytest.mark.parametrize(
+        ("naa", "brukt", "ventet"),
+        [
+            # Torsdag kl. 10, onsdag mangler, og 3 Følg venter. Morgenhentingen
+            # tar ikke ønskene, så de 16 kallene rekker med 17 igjen.
+            (oslo(2026, 9, 24, 10), 3, "nye kurser kan hentes nå"),
+            # Onsdag kl. 10, tirsdag er hentet. Kvelden tar ønskene og trenger 19.
+            (oslo(2026, 9, 23, 10), 2, "18 kall igjen i dag, og kveldens henting trenger 19."),
+        ],
+        ids=["morgenen", "kvelden"],
+    )
+    def test_oenskene_som_venter(self, klient, monkeypatch, naa, brukt, ventet):
+        """Gjennomgangen av del 2, TH1 (svaret 24.12 kl. 23:20): ville feilet
+        hvis stripa regnet morgenhentingen med ønskene som venter, eller
+        kveldens henting uten dem."""
+        tilkobling = aapne_base(lagring_sqlite.BASE_STI)
+        try:
+            with tilkobling:
+                tilkobling.executemany(
+                    "INSERT INTO oenske (handling, symbol, navn, sektor, laget) VALUES ('folg', ?, ?, 'Industri', ?)",
+                    [
+                        (kode, f"Testselskap {kode}", (naa - timedelta(hours=1)).astimezone(timezone.utc).isoformat())
+                        for kode in ("TSTA", "TSTB", "TSTC")
+                    ],
+                )
+        finally:
+            tilkobling.close()
+        _kvoten(brukt, naa - timedelta(minutes=30))
+        assert ventet in _stripa(_siden(klient, monkeypatch, naa, "/"))
+
+
 def test_utskriften_etter_en_morgenhenting(stier):
     """B8 (AK12): ville feilet hvis utskriften bare sa «er det ikke nok igjen»,
     uten tallet og uten klokkeslettet i norsk tid."""
