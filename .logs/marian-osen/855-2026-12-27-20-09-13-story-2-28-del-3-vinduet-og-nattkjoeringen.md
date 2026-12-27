@@ -58,3 +58,22 @@ Meldingen kl. 20:53: flytte funksjonene for kvelden til etter webserveren, legge
 ### Åpne punkter
 - test_rekkefoelgen_demo_eller_henting_foer_serveren: forslaget er en Rettet-linje og at hentingen står to ganger, én gang før serveren og én gang i Se-Etter-Kvelden etter serveren. Venter på gruppen.
 - C11 gjenstår: nattkjøringen i installasjon.md, hjelp.md, en Rettet-linje i spec 2.28, epics.md, sprint-status.yaml og kode 7 i spec 2.28c.
+
+## 2026-12-27 kl. 22:17 — Marian Osen
+
+### Oppgave
+Meldingen kl. 21:12: endre linje 137 i test_dobbeltklikk.py med en Rettet-linje (hentingen to ganger, én før serveren og én i Se-Etter-Kvelden), skrive dokumentene i C11, kjøre test_dobbeltklikk.py og --dokumentene i bakgrunnen, og ta gjennomgangen med fire roller. Funn på middels og høy venter på gruppen. Ingen push.
+
+### Plan
+- Gjøre linje 137 og dokumentene med Edit, og kjøre testene for dokumentene før commit.
+- Kjøre --dokumentene i bakgrunnen og gjennomgangen i én agent som bare leser, samtidig. Agenten kjørte ingen tester.
+
+### Resultat
+- 59461296: test_dobbeltklikk.py krever src/fetch_prices.py to ganger i start.ps1, og én gang i start.sh, fordi testen også kjører for start.sh, som er uendret (6a). Rettet-linja viser den gamle asserten.
+- 5d012f0d: dokumentene i C11. installasjon.md har nattkjøringen i pila «Hentingen hver kveld», med ankeret nattkjoeringen, og kode 7. Først ble nattkjøringen lagt i en egen pil, men test_docker::test_mer_for_den_som_vil_er_lukket teller pilene, så den ble lagt inn i pila for kvelden i stedet for å endre testen. kvalitetssikring.md har prøve 5, fordi test_readme_proeven_har_hver_kommando krever kommandoene i §9. hjelp.md har vinduet, låsen og nattkjøringen. Setningen «Slå den av før du henter for hånd …» er byttet med låsen. I tillegg epics.md, sprint-status.yaml, Rettet-linja i spec 2.28, og kode 7 og status review i spec 2.28c. FR-401 er ikke endret (se AK2).
+- Testene før commit: test_dobbeltklikk.py 65 passed og 20 skipped, test_docker.py 155 passed, test_kvalitetssikring.py 11 passed, test_readme.py 3 passed og test_hjelpetekster.py 65 passed. --dokumentene på 5d012f0d ga 6512 passed og 29 skipped, med kode 0, på 59 min 40 s.
+- 45d65519: gjennomgangen står i spesifikasjonen, med 0 høy, 4 middels (BL1, ECH1, AK1 og AK2) og 17 lave funn. De lave og 5a og 6a er ført i issues.md. Tre punkter fra tidligere i dag er lukket.
+
+### Åpne punkter
+- BL1, ECH1, AK1 og AK2 (middels) venter på gruppen (regel 25).
+- De lave funnene og 5a og 6a står i issues.md.
