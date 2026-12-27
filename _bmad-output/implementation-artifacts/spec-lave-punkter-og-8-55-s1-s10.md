@@ -124,9 +124,9 @@ S3, S4 og S1 er middels eller høy og venter på gruppen (regel 25).
 - **S1–S10:** tas ut av denne storyen og blir 8.55 senere. Tabellen over står som historikk.
 
 Bygget med testene først, én commit per punkt:
-`08ca4ca5` (607), `d23bce56` (468), `9bc283d1` (609), `bdac2d85` (633),
-`7691f6e2` (635), `081ac6de` (637), `3a921c68` (645), `6c12eac5` (567),
-`92648d13` (326), `ac22e15f` (639 og 641), `05a7592f` (563) og `bfa7dc4c` (647).
+`c97e97b3` (607), `e45c8291` (468), `e3b6eda2` (609), `c19195c8` (633),
+`a2c10d5b` (635), `15d54dda` (637), `7111ee15` (645), `a1bebbf1` (567),
+`84b396b8` (326), `bb90169d` (639 og 641), `431812e3` (563) og `c72598ef` (647).
 643 trenger ingen endring, fordi `ki_prompt.py` ikke får linja. Punktene og a0 er
 lukket i `issues.md`.
 
