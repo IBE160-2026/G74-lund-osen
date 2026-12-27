@@ -7,7 +7,6 @@ koden finnes. Ingen test kaller en modell eller gjør nettkall (AD-8), og ingen
 test leser data/db/ose.db (regel 22).
 """
 
-import inspect
 import json
 import re
 
@@ -164,12 +163,21 @@ class TestReglene:
         assert "dag-6" in test_ki_dagen.AVTRYKK
         assert test_ki_dagen.AVTRYKK["dag-5"] == "e1cd27e5690c0cb654a702f524cde054c10f102ebeeba9eb12598cfc995cac40"
 
-    def test_avtrykket_tar_med_de_nye_funksjonene(self):
+    @pytest.mark.parametrize("navn", ["setning_om_skilte", "setning_om_indeksen", "setning_om_bedre"])
+    def test_avtrykket_tar_med_de_nye_funksjonene(self, navn, monkeypatch):
         """AK16: ville feilet hvis en endring i en av de nye setningene ikke ga
-        ny versjon."""
-        kilde = inspect.getsource(test_ki_dagen.promptens_avtrykk)
-        for navn in ("setning_om_skilte", "setning_om_indeksen", "setning_om_bedre"):
-            assert navn in kilde
+        ny versjon.
+
+        Rettet 2026-12-27 (story 8.56, TH2 i gjennomgangen av 4.5): testen lette
+        etter navnet i kildeteksten til promptens_avtrykk, og besto også om det
+        bare sto i en kommentar. Nå byttes funksjonen ut, og avtrykket skal endres."""
+
+        def en_annen(grunnlag):
+            return "En annen setning."
+
+        foer = test_ki_dagen.promptens_avtrykk()
+        monkeypatch.setattr(ki_dagen, navn, en_annen)
+        assert test_ki_dagen.promptens_avtrykk() != foer, f"promptens_avtrykk tar ikke med {navn}"
 
     @pytest.mark.parametrize("navn", sorted(GRUNNLAGENE))
     def test_eksempelmodellen_virker_med_dag_6(self, navn):
@@ -303,10 +311,15 @@ class TestInnsettingen:
             in regler
         )
 
-    def test_avtrykket_tar_med_begge_ordlydene(self):
-        """Ville feilet hvis en endring i ordlyden uten ‹ › ikke ga ny versjon."""
-        kilde = inspect.getsource(test_ki_dagen.promptens_avtrykk)
-        assert "INNSETTINGEN" in kilde and "UTEN_INNSETTING" in kilde
+    @pytest.mark.parametrize("navn", ["INNSETTINGEN", "UTEN_INNSETTING"])
+    def test_avtrykket_tar_med_begge_ordlydene(self, navn, monkeypatch):
+        """Ville feilet hvis en endring i ordlyden uten ‹ › ikke ga ny versjon.
+
+        Rettet 2026-12-27 (story 8.56, TH2 i gjennomgangen av 4.5): som testen
+        over, ordlyden endres, og avtrykket skal endres."""
+        foer = test_ki_dagen.promptens_avtrykk()
+        monkeypatch.setattr(ki_dagen, navn, getattr(ki_dagen, navn) + " Endret.")
+        assert test_ki_dagen.promptens_avtrykk() != foer, f"promptens_avtrykk tar ikke med {navn}"
 
 
 # --- AK25-AK32: hovedindeksen og «bedre enn indeksen» ---------------------------
