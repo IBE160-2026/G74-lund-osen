@@ -618,3 +618,98 @@ def test_webserveren_starter_ingen_henting():
     kilden = (ROT / "src" / "app.py").read_text(encoding="utf-8")
     assert not re.search(r"^\s*(import|from)\s+(fetch_prices|subprocess|hentelaas)\b", kilden, re.M)
     assert "Popen" not in kilden and "os.system" not in kilden
+
+
+# Gjennomgangen av del 3, svaret 27.12 kl. 22:47 (regel 25): BL1 og ECH1.
+
+
+@paa_windows
+@pytest.mark.parametrize(("koden", "ventet"), [(0, "ferdig"), (1, "feilet"), (7, "venter på en annen henting")])
+def test_kjoer_steg_sier_ikke_feilet_naar_en_annen_henting_kjoerer(tmp_path, koden, ventet):
+    """BL1: ville feilet hvis vinduet skrev «… feilet» foran beskjeden ved
+    kode 7, så en vanlig dobbeltstart så ut som en feil."""
+    from test_dobbeltklikk import _funksjonen_i_start_ps1
+
+    falsk = tmp_path / "falsk"
+    falsk.mkdir()
+    (falsk / "uv.cmd").write_text(f"@echo off\r\nexit /b {koden}\r\n", encoding="ascii")
+    logg = tmp_path / "data" / "start.log"
+    funksjonene = "\n".join(_funksjonen_i_start_ps1(n) for n in ("Ny-Datamappe", "Les-Delt", "Kjoer-Steg"))
+    skript = (
+        f"$ErrorActionPreference = 'Stop'\n$Logg = '{logg}'\n$KodeEnAnnenHenter = 7\n{funksjonene}\n"
+        "$kode = Kjoer-Steg 'Henter' 'uv run python src/fetch_prices.py'\nWrite-Host \"KODE $kode\""
+    )
+    powershell = Path(os.environ["SYSTEMROOT"]) / "System32" / "WindowsPowerShell" / "v1.0" / "powershell.exe"
+    svar = subprocess.run(
+        [str(powershell), "-NoProfile", "-NonInteractive", "-Command", skript],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        timeout=120,
+        env={**os.environ, "PATH": f"{falsk}{os.pathsep}{os.environ['PATH']}"},
+        cwd=tmp_path,
+    )
+    assert svar.returncode == 0, svar.stdout + svar.stderr
+    assert svar.stdout.splitlines() == [f"Henter … {ventet}", f"KODE {koden}"]
+
+
+def _legg_inn_natt(tmp_path: Path, kveldsskriptet: bytes):
+    """legg-inn-nattkjoeringen.ps1 i en kopi med den falske Register-ScheduledTask,
+    som i testen over. Gir svaret og fila den falske skriver til."""
+    tekst = NATT_LEGG_INN.read_text(encoding="utf-8-sig")
+    hoved, jobb = tmp_path / "hoved", tmp_path / "jobb"
+    (hoved / "start").mkdir(parents=True)
+    (jobb / "start").mkdir(parents=True)
+    (jobb / "start" / "kveldshenting.ps1").write_bytes(kveldsskriptet)
+    kopi = hoved / "start" / "legg-inn-nattkjoeringen.ps1"
+    kopi.write_text(tekst.replace("Register-ScheduledTask ", "Registrer-Falsk "), encoding="utf-8-sig")
+    assert "Register-ScheduledTask" not in kopi.read_text(encoding="utf-8-sig")
+    ut = tmp_path / "jobben.json"
+    falsk = (
+        f"function Registrer-Falsk {{ 'lagt inn' | Set-Content -LiteralPath '{ut}' }}\n"
+        "function Register-ScheduledTask { throw 'Den ekte Register-ScheduledTask skal aldri kalles.' }\n"
+        "foreach ($n in 'Registrer-Falsk', 'Register-ScheduledTask') {\n"
+        "  if ((Get-Command $n -ErrorAction SilentlyContinue).CommandType -ne 'Function') { Write-Output \"IKKE FALSK: $n\"; exit 9 }\n"
+        "}\n"
+    )
+    powershell = Path(os.environ["SYSTEMROOT"]) / "System32" / "WindowsPowerShell" / "v1.0" / "powershell.exe"
+    svar = subprocess.run(
+        [
+            str(powershell),
+            "-NoProfile",
+            "-NonInteractive",
+            "-ExecutionPolicy",
+            "Bypass",
+            "-Command",
+            falsk + f"& '{kopi}' -Arbeidskopi '{jobb}' -FoersteDato 2026-12-28",
+        ],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        timeout=120,
+    )
+    assert svar.returncode != 9 and "IKKE FALSK" not in svar.stdout, svar.stdout + svar.stderr
+    return svar, ut
+
+
+@paa_windows
+def test_nattjobben_legges_ikke_inn_naar_kveldsskriptet_ikke_kjenner_natt(tmp_path):
+    """ECH1: ville feilet hvis nattjobben ble lagt inn mens kveldsskriptet i
+    arbeidskopien er fra før -Natt, så første natt stopper uten logg."""
+    gammelt = JOBBEN.read_text(encoding="utf-8-sig").replace("\r\n", "\n")
+    linja = "    [switch]$Natt,\n"
+    assert gammelt.count(linja) == 1
+    svar, ut = _legg_inn_natt(tmp_path, gammelt.replace(linja, "").encode("utf-8-sig"))
+    assert svar.returncode == 1, svar.stdout + svar.stderr
+    assert "kjenner ikke -Natt ennå" in svar.stdout and "Ingen jobb er lagt inn." in svar.stdout
+    assert not ut.exists()
+
+
+@paa_windows
+def test_nattjobben_legges_inn_naar_kveldsskriptet_kjenner_natt(tmp_path):
+    """ECH1: ville feilet hvis sjekken stoppet også et kveldsskript med -Natt."""
+    svar, ut = _legg_inn_natt(tmp_path, JOBBEN.read_bytes())
+    assert svar.returncode == 0, svar.stdout + svar.stderr
+    assert ut.read_text(encoding="utf-8-sig").strip() == "lagt inn"
