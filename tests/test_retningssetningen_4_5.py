@@ -18,7 +18,7 @@ from ki_dagen import BRANSJEFORMEN, kontroller_dagen, lag_dagsprompt, reglene
 from ki_eksempel import EksempelModell, tekst_om_dagen
 from ki_oppsett import _DAGENS_FORMER, BOERSEN, SKILTE_SEG_UT
 from test_ferdige_setninger_4_4 import DAGEN, DAGEN_MED_ALT, uten
-from test_ki_dagen import KONTROLLAVTRYKK, kontrollens_avtrykk, kontrollens_deler
+from test_ki_dagen import KONTROLLAVTRYKK, bare_avtrykkets_python, kontrollens_avtrykk, kontrollens_deler
 
 
 def _funksjon(navn: str):
@@ -266,6 +266,7 @@ class TestKontrollen:
 
 
 class TestKontrollensVersjon:
+    @bare_avtrykkets_python
     def test_kontrollen_foelger_versjonen(self):
         """AK22: ville feilet med en endring i kontrollen for dagen uten ny
         DAGSPROMPTVERSJON. Da viser ikke raden hvilken kontroll som gjaldt,

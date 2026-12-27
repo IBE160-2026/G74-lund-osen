@@ -305,9 +305,13 @@ class TestUendret:
         """Ville feilet med en endring i REGLER_DAGEN eller kontroller_dagen
         (AK37). Rettet 2026-12-23 (story 4.5, AK23): kontrollen låses av
         KONTROLLAVTRYKK for promptversjonen, ikke av teksten i funksjonen."""
-        from test_ki_dagen import KONTROLLAVTRYKK, kontrollens_avtrykk
+        from test_ki_dagen import KONTROLLAVTRYKK, SAMME_PYTHON, kontrollens_avtrykk
 
         assert hashlib.sha256(ki_dagen.REGLER_DAGEN.encode("utf-8")).hexdigest() == REGLER_DAGEN
+        # Story 8.56 (TH5 i gjennomgangen av 4.5): avtrykket er regnet med
+        # ast.unparse i Python 3.13, så resten sammenlignes bare med den.
+        if not SAMME_PYTHON:
+            return
         # Rettet 2026-12-23 (story 4.5, AK2 i gjennomgangen, gruppens svar kl.
         # 21:36): en melding i stedet for en KeyError.
         assert ki_dagen.DAGSPROMPTVERSJON in KONTROLLAVTRYKK, (

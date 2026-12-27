@@ -30,6 +30,7 @@ from ki_prompt import (
     setning_om_retningene,
 )
 from kilogg import Emne
+from test_ki_dagen import bare_avtrykkets_python
 
 
 def _eldre(svar) -> tuple[str, ...]:
@@ -205,9 +206,20 @@ class FalskModell:
 KONTROLLAVTRYKK = {
     "8": "a022f76703d08ebd860a6dc26d6216d8711a716c81f840e3d7e6de10b094463e",
 }
+# Story 8.56 (TH6 i gjennomgangen av 4.5): som LAASTE_KONTROLLAVTRYKK i
+# test_ki_dagen.py. En endret kontroll får ny PROMPTVERSJON, ikke ny verdi.
+LAASTE_KONTROLLAVTRYKK = {
+    "8": "a022f76703d08ebd860a6dc26d6216d8711a716c81f840e3d7e6de10b094463e",
+}
 
 
 class TestKontrollensVersjon:
+    def test_en_brukt_versjon_faar_ikke_ny_verdi(self):
+        """TH6: ville feilet hvis verdien for versjon 8 ble byttet ut."""
+        for versjon, verdi in LAASTE_KONTROLLAVTRYKK.items():
+            assert KONTROLLAVTRYKK.get(versjon) == verdi, versjon
+
+    @bare_avtrykkets_python
     def test_kontrollen_foelger_versjonen(self):
         """AK33: ville feilet med en endring i kontrollen for én aksje uten ny
         PROMPTVERSJON. Da viser ikke raden hvilken kontroll som gjaldt."""
