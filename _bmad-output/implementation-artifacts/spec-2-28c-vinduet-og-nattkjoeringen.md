@@ -2,7 +2,7 @@
 title: 'Story 2.28, del 3: Vinduet over kl. 22, én henting av gangen, og nattkjøringen'
 type: 'feature'
 created: '2026-12-27'
-updated: '2026-12-27T21:13'
+updated: '2026-12-27T22:17'
 status: 'review'
 route: 'dispatch'
 baseline_commit: 'ae41e851'
@@ -294,3 +294,31 @@ AK2 nevner bare `start.ps1`. `start.sh` venter på webserveren på samme måte.
 *Anbefaling:* a. Låsen i Python gjelder uansett begge.
 
 **7. Ordlyden i vinduet (C6).** Ja til forslaget, eller en annen ordlyd?
+
+## Gjennomgangen av del 3
+
+*Gjort 27.12, ferdig kl. 21:26:* gjennomgangen hadde fire roller, som for del 1 og del 2, alle i én agent som bare leste: blind leser BL, kanttilfeller ECH, testene TH og spesifikasjonen AK. Den leste diffen mot `ae41e851` på `5d012f0d`, denne spesifikasjonen, koden og dokumentene, uten git, pytest, PowerShell, nett, `data/` eller `.env`. Den fant 0 høy, 4 middels og 17 lave funn. Agenten fant ingen vei til kall forbi låsen, og ingen test legger inn en ekte jobb. Funnene på middels venter på gruppen (regel 25), og de lave er ført i `issues.md` (den faste regelen 27.12 kl. 19:20). `uv run pytest --dokumentene` ga 6512 passed og 29 skipped på `5d012f0d`.
+
+| ID | Grad | Funn | Utfall |
+|---|---|---|---|
+| BL1 | middels | `Kjoer-Steg` skriver «… feilet» før beskjeden ved kode 7, både ved start og om kvelden (`start/start.ps1` 267, 435–436, 502–504). Det går mot grunnen til 4b og svaret kl. 20:53 om én beskjed | Venter på gruppen (regel 25) |
+| ECH1 | middels | Første natt etter fletting kjører skriptet fra commiten kvelden før, som ikke kjenner `-Natt`. PowerShell stopper ved bindingen før loggen, og natta henter ikke (`start/legg-inn-nattkjoeringen.ps1` 41 og 52, `start/kveldshenting.ps1` 40–48) | Venter på gruppen (regel 25) |
+| AK1 | middels | 4b sier at kveldsloggen får én linje for kode 7, som for kode 4. `kveldshenting.ps1` har ingen slik linje, og testen for 2b (sha256 av skriptet uten Natt-linjene) hindrer den. 2b og 4b kolliderer | Venter på gruppen (regel 25) |
+| AK2 | middels | FR-401 i `prd.md` er ikke endret: steg 6 kjøres ikke ved kode 7, og vinduet kl. 22 og nattkjøringen er ikke nevnt. `prd-endringslogg.md` har ingen linje | Venter på gruppen (regel 25) |
+| BL2 | lav | Kode 3 og 4 om kvelden gir «Dagens kurser ble ikke hentet nå» i stedet for «Last siden på nytt» | Føres i `issues.md` |
+| BL3 | lav | Linja ved kode 7 sier «Den andre henter det som mangler», også når målingen eller `--hent-boerslista` holder låsen | Føres i `issues.md` |
+| BL4 | lav | `docs/installasjon.md` 393 («Start den ikke mens jobben kjører») og «?»-teksten i `docs/hjelp.md` 276 nevner verken låsen eller nattkjøringen | Føres i `issues.md` |
+| BL5 | lav | «Kl. 22: henter dagens kurser» står også i helgen, da forrige børsdag hentes. Ordlyden er godkjent i svar 7 | Føres i `issues.md` |
+| BL6 | lav | Kode 7 og nattkjøringen mangler i kommentaren øverst i `kveldshenting.ps1`, i linjene «Kveldshentingen starter» og «Jobben går fra neste kveld», og i docstringene til `hent_boerslista_kommando` og `maal_omsetning` | Føres i `issues.md` |
+| ECH2 | lav | Hentingen kl. 22 kjører `uv run` med synkronisering mens webserveren bruker `.venv` | Føres i `issues.md` |
+| ECH3 | lav | `Dagen-Er-Ferdig` og `Kjoer-Steg` venter uten tidsgrense, så løkka og beskjeden i C4 kan vente | Føres i `issues.md` |
+| ECH4 | lav | Natta sommertiden begynner, finnes ikke kl. 02:15 lokal tid. Det er ikke slått opp hva Oppgaveplanlegging gjør da | Føres i `issues.md` |
+| ECH5 | lav | Henter vinduet fra kl. 22, starter kveldsjobben Docker Desktop og Ollama og får så kode 7, også for målingen | Føres i `issues.md` |
+| TH1 | lav | Grenen der låsfila ikke kan åpnes (`src/hentelaas.py`, `sys.exit(1)`), er ikke testet | Føres i `issues.md` |
+| TH2 | lav | Demovernet foran låsen er bare testet for `kjoer`, ikke for målingen og lista | Føres i `issues.md` |
+| TH3 | lav | Mutasjonen `$linjer.Count -eq 1` → `-ge 1` i `Dagen-Er-Ferdig` overlever | Føres i `issues.md` |
+| TH4 | lav | Testene bytter ut `Kjoer-Steg`, så linja «… ferdig/feilet» og løkka prøves bare som tekst | Føres i `issues.md` |
+| TH5 | lav | `_tre_commits` kan feile rundt midnatt, fordi tiden leses i Python og midnatt i PowerShell | Føres i `issues.md` |
+| TH6 | lav | `Dagen-Er-Ferdig` lager midlertidige filer i `%TEMP%`, utenfor `tmp_path`. De slettes i `finally` | Føres i `issues.md` |
+| AK3 | lav | 5a og 6a sto ikke i `issues.md` | Ført i `issues.md` 27.12 |
+| AK4 | lav | «Indeksen alene» med låsen tatt har ingen egen test, og løkka er prøvd med falske funksjoner, ikke med en falsk `uv` | Føres i `issues.md` |
