@@ -56,6 +56,19 @@ GRUNNLAGENE = {
     "uten bedre_enn_indeksen": uten(DAGEN_MED_ALT, "bedre_enn_indeksen", "med_kurs"),
     "uten mest": uten(DAGEN_MED_ALT, "bransje_mest_opp", "bransje_mest_ned"),
     "uten navnene": uten(DAGEN_MED_ALT, "skilte_seg_ut_navn", "skilte_seg_ut_andre"),
+    # Story 8.56 (AK5 i gjennomgangen av 4.5): grunnlagene i PROMPTENE i
+    # tests/test_smaa_rettinger_8_54.py som manglet her, som AK13 krever.
+    **{
+        f"uten {felt}": uten(DAGEN_MED_ALT, felt)
+        for felt in (
+            "skilte_seg_ut_vanlig",
+            "hovedindeksen_uka",
+            "bransje_mest_opp",
+            "bransje_mest_ned",
+            "skilte_seg_ut_navn",
+            "skilte_seg_ut_andre",
+        )
+    },
     **{ak: _skilte(*tall) for ak, (tall, _setning) in SETNINGENE.items()},
 }
 
@@ -207,6 +220,22 @@ class TestKontrollen:
         svar = kontroller_dagen(tekst, _skilte(2, 0, 0))
         assert not svar.besto
         assert any("en retning uten aksjer tas ikke med" in g for g in svar.grunner), svar.grunner
+
+    def test_0_med_positiv_retning_stoppes(self):
+        """AK18 for positiv (story 8.56, AK5 i gjennomgangen av 4.5): ville
+        feilet hvis «0 med positiv retning» besto når grunnlaget har 0 positiv."""
+        svar = kontroller_dagen("2 skilte seg ut: 0 med positiv retning og 2 negativ.", _skilte(0, 2, 0))
+        assert not svar.besto
+        assert any("en retning uten aksjer tas ikke med" in g for g in svar.grunner), svar.grunner
+
+    def test_grunnlagene_dekker_promptene(self):
+        """AK13 (story 8.56, AK5 i gjennomgangen av 4.5): ville feilet hvis et
+        grunnlag i PROMPTENE manglet i GRUNNLAGENE. «en retning med 0» er AK2."""
+        from test_smaa_rettinger_8_54 import PROMPTENE
+
+        mangler = set(PROMPTENE) - set(GRUNNLAGENE) - {"en retning med 0"}
+        assert not mangler, mangler
+        assert "AK2" in GRUNNLAGENE
 
     def test_feil_tall_stoppes(self):
         """AK19: ville feilet hvis et feil tall ved skilte_seg_ut eller en
