@@ -693,4 +693,5 @@
 - [ ] 2026-12-27 [story-2-28-del-3](855-2026-12-27-20-09-13-story-2-28-del-3-vinduet-og-nattkjoeringen.md) — 2.28c TH5 (lav): `_tre_commits` kan feile rundt midnatt, fordi tiden leses i Python og midnatt i PowerShell
 - [ ] 2026-12-27 [story-2-28-del-3](855-2026-12-27-20-09-13-story-2-28-del-3-vinduet-og-nattkjoeringen.md) — 2.28c TH6 (lav): `Dagen-Er-Ferdig` lager midlertidige filer i `%TEMP%`, utenfor `tmp_path`. De slettes i `finally`
 - [ ] 2026-12-27 [story-2-28-del-3](855-2026-12-27-20-09-13-story-2-28-del-3-vinduet-og-nattkjoeringen.md) — 2.28c AK4 (lav): «Indeksen alene» med låsen tatt har ingen egen test, og løkka er prøvd med falske funksjoner, ikke med en falsk `uv`
-- [ ] 2026-12-27 [story-2-28-del-3](855-2026-12-27-20-09-13-story-2-28-del-3-vinduet-og-nattkjoeringen.md) — 2.28c gjennomgangen: BL1, ECH1, AK1 og AK2 (middels) venter på gruppen (regel 25)
+- [x] 2026-12-27 [story-2-28-del-3](855-2026-12-27-20-09-13-story-2-28-del-3-vinduet-og-nattkjoeringen.md) — 2.28c gjennomgangen: BL1, ECH1, AK1 og AK2 (middels) venter på gruppen (regel 25) (løst 2026-12-28, svaret 27.12 kl. 22:47)
+- [ ] 2026-12-28 [story-2-28-del-3](855-2026-12-27-20-09-13-story-2-28-del-3-vinduet-og-nattkjoeringen.md) — 2.28c (lav): etter at en henting er drept, kan neste henting få kode 7 i noen sekunder, til Windows har sluppet låsen

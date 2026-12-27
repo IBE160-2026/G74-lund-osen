@@ -77,3 +77,29 @@ Meldingen kl. 21:12: endre linje 137 i test_dobbeltklikk.py med en Rettet-linje 
 ### Åpne punkter
 - BL1, ECH1, AK1 og AK2 (middels) venter på gruppen (regel 25).
 - De lave funnene og 5a og 6a står i issues.md.
+
+## 2026-12-28 kl. 00:44 — Marian Osen
+
+### Oppgave
+Meldingen 27.12 kl. 22:47: rette BL1 som foreslått, ECH1 med setningen i installasjonen og en sjekk av [switch]$Natt i legg-inn-nattkjoeringen.ps1, godta AK1, og føre AK2 i FR-401 og i endringsloggen. Testene skrives først. Kjøre testfilene, test_dobbeltklikk.py, test_installasjonen_uten_hjelp_8_47.py, test_kveldshenting.py, test_docker.py og --dokumentene. Er alt grønt: git fetch, push uten force, og PR mot main. Ikke flett.
+
+### Plan
+- Testene først for BL1 og ECH1, så koden, dokumentene og PRD-en, hver sak i sin commit.
+- Kjøre testene, og så --dokumentene i bakgrunnen.
+
+### Resultat
+- Commitene etter 2b3bbdde:
+  - 9344876c Test 2.28c: låsen etter en drept prosess kan være ledig først etter litt (--dokumentene kl. 23:55)
+  - 2fe416d3 Spec 2.28c: svaret kl. 22:47 på BL1, ECH1, AK1 og AK2
+  - 0441c304 PRD: FR-401 med låsen, nattkjøringen og vinduet fra kl. 22, og en linje i endringsloggen (2.28c, AK2, svaret kl. 22:47)
+  - 46dc3f69 installasjon.md: nattkjøringen legges inn tidligst dagen etter at den kom i main (2.28c, ECH1, svaret kl. 22:47)
+  - 26359876 legg-inn-nattkjoeringen.ps1: stopper før jobben legges inn når kveldsskriptet ikke har [switch]$Natt (2.28c, ECH1, svaret kl. 22:47)
+  - 9fad7148 start.ps1: Kjoer-Steg sier «venter på en annen henting» ved kode 7 (2.28c, BL1, svaret kl. 22:47)
+  - 6a09ef3d Tester først (2.28c): BL1 og ECH1 fra gjennomgangen (svaret kl. 22:47)
+  - a53e3064 Dagsfila 27.12: meldingen kl. 22:47
+- BL1: Kjoer-Steg sier «venter på en annen henting» ved kode 7. ECH1: legg-inn-nattkjoeringen.ps1 stopper før Register-ScheduledTask med en melding når kveldshenting.ps1 i arbeidskopien ikke har [switch]$Natt, og installasjon.md sier at nattkjøringen legges inn tidligst dagen etter at den kom i main. AK1 er godtatt, og 2b står. AK2: FR-401 i prd.md er endret med Edit, og endringsloggen har en datert linje, lagt til med >>.
+- Testene: test_vinduet_og_nattkjoeringen_2_28c.py 43 passed, test_dobbeltklikk.py 65 passed og 20 skipped, test_installasjonen_uten_hjelp_8_47.py 156 passed, test_kveldshenting.py 32 passed, test_docker.py 155 passed, og testene for PRD-en og dokumentene besto.
+- Første --dokumentene ga 1 failed og 6516 passed. Testen for en drept prosess så låsen før Windows hadde sluppet den. Testen venter nå opptil 10 sekunder (9344876c) og besto fem ganger på rad. Andre --dokumentene på 9344876c ga 6517 passed, 29 skipped in 2704.84s (0:45:04), med kode 0.
+
+### Åpne punkter
+- Etter at en henting er drept, kan neste henting få kode 7 i noen sekunder, til Windows har sluppet låsen (lav).
