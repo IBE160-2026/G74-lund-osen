@@ -183,6 +183,9 @@ def test_nattjobben_er_det_spesifikasjonen_sier_uten_aa_legges_inn(tmp_path):
     (jobb / "start" / "kveldshenting.ps1").write_bytes(JOBBEN.read_bytes())
     kopi = hoved / "start" / "legg-inn-nattkjoeringen.ps1"
     kopi.write_text(tekst.replace("Register-ScheduledTask ", "Registrer-Falsk "), encoding="utf-8-sig")
+    # Gruppens melding 27.12 kl. 20:24: den ekte Register-ScheduledTask kan aldri kalles. Kopien nevner
+    # den ikke, og navnet er i tillegg skygget av en funksjon som stopper.
+    assert "Register-ScheduledTask" not in kopi.read_text(encoding="utf-8-sig")
     ut = tmp_path / "jobben.json"
     falsk = (
         "function Registrer-Falsk { param($TaskName, $Action, $Trigger, $Settings, $Principal, $Description, [switch]$Force)\n"
@@ -191,6 +194,12 @@ def test_nattjobben_er_det_spesifikasjonen_sier_uten_aa_legges_inn(tmp_path):
         '    Flere = "$($Settings.MultipleInstances)"; Grense = $Settings.ExecutionTimeLimit;\n'
         '    Innlogging = "$($Principal.LogonType)"; Argumenter = $Action.Arguments; Mappe = $Action.WorkingDirectory }'
         f" | ConvertTo-Json | Set-Content -LiteralPath '{ut}' -Encoding UTF8 }}\n"
+        "function Register-ScheduledTask { throw 'Den ekte Register-ScheduledTask skal aldri kalles.' }\n"
+        # Før skriptet: begge navnene må peke på en funksjon her. Ellers stopper kommandoen med kode 9
+        # uten å kjøre skriptet.
+        "foreach ($n in 'Registrer-Falsk', 'Register-ScheduledTask') {\n"
+        "  if ((Get-Command $n -ErrorAction SilentlyContinue).CommandType -ne 'Function') { Write-Output \"IKKE FALSK: $n\"; exit 9 }\n"
+        "}\n"
     )
     powershell = Path(os.environ["SYSTEMROOT"]) / "System32" / "WindowsPowerShell" / "v1.0" / "powershell.exe"
     svar = subprocess.run(
@@ -209,6 +218,7 @@ def test_nattjobben_er_det_spesifikasjonen_sier_uten_aa_legges_inn(tmp_path):
         errors="replace",
         timeout=120,
     )
+    assert svar.returncode != 9 and "IKKE FALSK" not in svar.stdout, svar.stdout + svar.stderr
     assert svar.returncode == 0, svar.stdout + svar.stderr
     jobben = json.loads(ut.read_text(encoding="utf-8-sig"))
     assert jobben["Navn"] == NATTNAVNET
