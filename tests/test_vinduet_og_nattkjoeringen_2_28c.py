@@ -15,6 +15,7 @@ import os
 import re
 import subprocess
 import sys
+import time
 from contextlib import contextmanager
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -396,6 +397,13 @@ def test_en_prosess_som_drepes_holder_ikke_laasen(tmp_path):
     finally:
         prosess.kill()
         prosess.wait(timeout=30)
+    # --dokumentene 27.12 kl. 23:55: Windows slipper låsene til en drept prosess
+    # litt etter at den er borte, og under last kom testen før. Låsen skal være
+    # ledig innen 10 sekunder.
+    for _ in range(100):
+        if _ledig(base):
+            break
+        time.sleep(0.1)
     assert _ledig(base)
 
 
