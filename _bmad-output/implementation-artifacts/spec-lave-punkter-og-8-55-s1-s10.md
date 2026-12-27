@@ -1,9 +1,9 @@
 ---
-title: 'De lave punktene og S1–S10 fra 8.55, samlet i én story'
+title: 'Story 8.56: de lave punktene'
 type: 'chore'
 created: '2026-12-27'
-updated: '2026-12-27T10:38'
-status: 'draft'
+updated: '2026-12-27T19:28'
+status: 'in-progress'
 baseline_commit: '2df332d6'
 context:
   - '{project-root}/CLAUDE.md'
@@ -12,7 +12,9 @@ context:
   - '{project-root}/docs/ai-prompts/2026-12-27.md'
 ---
 
-# De lave punktene og S1–S10 fra 8.55, samlet i én story
+# Story 8.56: de lave punktene
+
+*Rettet 2026-12-27 (svaret kl. 11:34):* storyen er 8.56, og S1–S10 er tatt ut og blir 8.55 senere. Overskriften var «De lave punktene og S1–S10 fra 8.55, samlet i én story».
 
 Skrevet 27.12 kl. 10:38 (`date`) på grenen `story-lave-punkter` i worktreen
 `G74-lund-osen-lave`. Grenen er laget fra `origin/main` (`2df332d6`) med
@@ -109,6 +111,45 @@ som ikke er flettet (`1b8e7d77` er ikke på `origin/main`). Se spørsmål C1.
 
 S1–S10 er sitert kort. Hele teksten står i spesifikasjonen for 8.55 på grenen.
 S3, S4 og S1 er middels eller høy og venter på gruppen (regel 25).
+
+## Svarene 27.12 kl. 11:34 og 12:15, og det som er bygget
+
+*Lagt til 2026-12-27 kl. 19:28 (`date`).*
+
+- **C1:** ja, storyen er 8.56.
+- **C2:** nei, de tre om Børsometeret tas ikke med.
+- **C3:** ja, 617–625 blir i 2.28.
+- **C4:** ja til alle seks forslagene (svaret kl. 12:15).
+- **C5:** ja, samlepunktene føres videre.
+- **S1–S10:** tas ut av denne storyen og blir 8.55 senere. Tabellen over står som historikk.
+
+Bygget med testene først, én commit per punkt:
+`08ca4ca5` (607), `d23bce56` (468), `9bc283d1` (609), `bdac2d85` (633),
+`7691f6e2` (635), `081ac6de` (637), `3a921c68` (645), `6c12eac5` (567),
+`92648d13` (326), `ac22e15f` (639 og 641), `05a7592f` (563) og `bfa7dc4c` (647).
+643 trenger ingen endring, fordi `ki_prompt.py` ikke får linja. Punktene og a0 er
+lukket i `issues.md`.
+
+Flyttet etter oppslaget, før bygging:
+- **581** til a0: alle åtte funnene ble tatt i 8.54 (`spec-8-54` 25–36, PR #256).
+  Linjene om 581 i a1 og b) gjelder derfor ikke lenger.
+- **466** til b): en test som feiler når rammen og tabellene spriker, feiler
+  allerede med terskel 3, fordi rammen bruker antallet sjekker minus én. Da må
+  koden endres, og det er en beslutning, ikke bare en test.
+- **467** til b): det er ikke slått opp hva streken skal vise når en annen dag er
+  valgt, så testen ville bare låst det som står nå.
+- **122** til c) (C7): kommentaren over `MALENE_BAK_BILDET` i `tests/test_docker.py`
+  sier at `app.py` er holdt utenfor med vilje, og at bare merket «Eksempeltall»
+  er med som tekst (3.3e).
+
+Nye spørsmål:
+- **C6, 611:** forslaget snur `test_tellelinja_staar_ogsaa_naar_briefen_er_uendret`
+  i `tests/test_morgensjekken_briefen.py` (ECH2, svaret 21.12 kl. 21:30). Den
+  krever «uendret» og ingen MERK når en endring som ikke er godkjent, har satt
+  briefen tilbake. Skal testen snus? Ikke bygget.
+- **C7, 122:** skal `app.py` med i `MALENE_BAK_BILDET`? Da endres avtrykkene
+  bak oversikten ved hver endring i `app.py`. *Forslag:* nei, punktet lukkes med
+  grunnen fra 3.3e.
 
 ## Planen etter svaret
 
