@@ -13,10 +13,29 @@ import hashlib
 import json
 import os
 import subprocess
+import sys
+from contextlib import contextmanager
 from datetime import datetime, timedelta
 from pathlib import Path
 
+import hentelaas
+import pytest
+
+import fetch_prices as fp
+import lagring_sqlite
+import test_omsetning as maalingen
 from test_docker import ROT
+from test_fetch_prices import (
+    ETTER_30_MIN,
+    KALL,
+    NOEKKEL,
+    OEYEBLIKK_22_09,
+    hovedhenting,
+    ingen_kall,
+    ingen_noekkel,
+    kjoer_23,
+    kjoer_23_kode,
+)
 from test_kveldshenting import JOBBEN, NOEKKELEN, _git, _kjoer, _kode, _loggen, paa_windows
 
 NATT_LEGG_INN = ROT / "start" / "legg-inn-nattkjoeringen.ps1"
@@ -237,3 +256,168 @@ def test_kveldsjobben_er_uroert_av_nattjobben():
     -Natt eller en tid om natta."""
     kode = _kode(ROT / "start" / "legg-inn-kveldshentingen.ps1")
     assert "-WakeToRun" not in kode and "Natt" not in kode and "AddHours(2)" not in kode
+
+
+# C1–C3: én henting av gangen (AK3, ECH3 i del 1), kode 7 (gruppens melding kl. 20:24).
+
+KODEN = 7
+
+
+def _ingen_lesing(_noekkel):
+    pytest.fail("kvoten skal ikke leses når en annen henting kjører")
+
+
+@contextmanager
+def _holdt(base: Path):
+    """Låsen holdt av en annen åpning av fila, som en annen prosess. Fillåsen
+    i Windows og flock gjelder per åpning, også i samme prosess."""
+    with hentelaas.en_av_gangen(base, lambda _tekst: None):
+        yield
+
+
+def _ledig(base: Path) -> bool:
+    try:
+        with hentelaas.en_av_gangen(base, lambda _tekst: None):
+            return True
+    except SystemExit:
+        return False
+
+
+@pytest.fixture
+def stier(tmp_path):
+    return tmp_path / "data" / "raa", tmp_path / "data" / "db" / "ose.db"
+
+
+def test_koden_er_7_og_ikke_en_av_de_andre():
+    """Gruppens melding kl. 20:24: ville feilet hvis koden var 5 eller 6, som
+    --sjekk-noekkel bruker, eller en av kodene 0–4 fra hentingen."""
+    assert hentelaas.KODE_EN_ANNEN_HENTER == KODEN == fp.KODE_EN_ANNEN_HENTER
+    andre = {0, 1, 2, fp.KODE_BARE_INDEKSEN, fp.KODE_BARE_TATT_INN, fp.KODE_NOEKKEL_AVVIST, fp.KODE_NOEKKEL_USJEKKET}
+    assert KODEN not in andre
+
+
+def test_laasfila_ligger_ved_siden_av_basen(stier):
+    """C3: ville feilet hvis låsen lå i data/ utenfor mappa Docker deler, eller
+    et annet sted enn ved basen under tmp_path."""
+    raa, base = stier
+    assert hentelaas.laasfil(base) == base.parent / "henting.laas"
+    kjoer_23(raa, base, OEYEBLIKK_22_09)
+    assert hentelaas.laasfil(base).is_file()
+    assert not (raa / "henting.laas").exists() and not (base.parents[1] / "henting.laas").exists()
+
+
+def test_hentingen_med_laasen_tatt_bruker_ingen_kall(stier):
+    """C1: ville feilet hvis hentingen leste nøkkelen eller /api/user, gjorde
+    et kall, skrev kursfila eller kvote.json, eller ga en annen kode enn 7,
+    mens en annen henting kjører. ECH3: to hentinger samtidig brukte før
+    begge kallene."""
+    raa, base = stier
+    with _holdt(base):
+        kode, kall, ut = kjoer_23_kode(raa, base, OEYEBLIKK_22_09, nokkel=ingen_noekkel, les_kvote=_ingen_lesing)
+    assert kode == KODEN and kall == []
+    assert "En annen henting kjører nå" in ut and "0 kall brukt" in ut
+    assert not (base.parent / "kvote.json").exists()
+    assert not raa.exists() or not any(raa.iterdir())
+
+
+def test_nytt_forsoek_med_laasen_tatt_bruker_ingen_kall(stier):
+    """C1: ville feilet hvis bare hovedhentingen tok låsen, og et nytt
+    forsøk (2.3b) kunne gå samtidig med en annen henting."""
+    raa, base = stier
+    hovedhenting(stier, feiler=("DNB",))
+    with _holdt(base):
+        kode, kall, _ = kjoer_23_kode(raa, base, ETTER_30_MIN, les_kvote=_ingen_lesing)
+    assert kode == KODEN and kall == []
+
+
+def test_lista_over_oslo_boers_med_laasen_tatt_bruker_ingen_kall(stier):
+    """C1: ville feilet hvis --hent-boerslista tok kallet mens en annen
+    henting kjører."""
+    _, base = stier
+    linjer = []
+    with _holdt(base), pytest.raises(SystemExit) as slutt:
+        fp.hent_boerslista_kommando(
+            base,
+            (base.parent / "boerslista",),
+            NOEKKEL,
+            ingen_kall,
+            _ingen_lesing,
+            lambda: OEYEBLIKK_22_09,
+            linjer.append,
+        )
+    assert slutt.value.code == KODEN
+    assert any("En annen henting kjører nå" in linje for linje in linjer)
+
+
+def test_maalingen_med_laasen_tatt_bruker_ingen_kall(tmp_path):
+    """C1: ville feilet hvis målingen brukte kallene mens en annen henting
+    kjører. Den leser kvoten før hentingen har brukt sine."""
+    maalingen._fyll(maalingen.ONSDAG.date())
+    kvoten = maalingen.Kvote()
+    with _holdt(lagring_sqlite.BASE_STI), pytest.raises(SystemExit) as slutt:
+        maalingen._kjoer(tmp_path, kvoten)
+    assert slutt.value.code == KODEN and kvoten.kall == []
+
+
+def test_laasen_slippes_etter_en_henting_en_kode_og_et_avbrudd(stier):
+    """C2: ville feilet hvis låsen ble holdt etter en vanlig henting, etter en
+    henting som stopper med en kode, eller etter Ctrl+C."""
+    raa, base = stier
+    fil, kall, _ = kjoer_23(raa, base, OEYEBLIKK_22_09)
+    assert fil is not None and len(kall) == KALL and _ledig(base)
+    raa2, base2 = raa.parent / "raa2", base.parent.parent / "db2" / "ose.db"
+    hovedhenting((raa2, base2), feiler=("DNB",))
+    assert _ledig(base2)
+
+    def avbryt(*_):
+        raise KeyboardInterrupt
+
+    raa3, base3 = raa.parent / "raa3", base.parent.parent / "db3" / "ose.db"
+    with pytest.raises(KeyboardInterrupt):
+        kjoer_23(raa3, base3, OEYEBLIKK_22_09, avbryt)
+    assert _ledig(base3)
+
+
+def test_en_prosess_som_drepes_holder_ikke_laasen(tmp_path):
+    """C2: ville feilet hvis låsen var en fil som måtte ryddes etter en
+    prosess som krasjet, slik at neste henting aldri kom i gang."""
+    base = tmp_path / "db" / "ose.db"
+    kode = (
+        "import sys, time\nimport hentelaas\n"
+        f"with hentelaas.en_av_gangen(__import__('pathlib').Path(r'{base}'), print):\n"
+        "    print('TATT', flush=True)\n    time.sleep(60)\n"
+    )
+    miljoe = {**os.environ, "PYTHONPATH": str(ROT / "src")}
+    prosess = subprocess.Popen([sys.executable, "-c", kode], stdout=subprocess.PIPE, text=True, env=miljoe)
+    try:
+        assert prosess.stdout.readline().strip() == "TATT"
+        assert not _ledig(base)
+    finally:
+        prosess.kill()
+        prosess.wait(timeout=30)
+    assert _ledig(base)
+
+
+def test_demobasen_tar_ingen_laas(stier, monkeypatch):
+    """C3: ville feilet hvis vernet mot demobasen kom etter låsen, så en
+    demobase fikk en låsfil."""
+    raa, base = stier
+
+    def demo(*_):
+        raise SystemExit(1)
+
+    monkeypatch.setattr(fp, "nekt_demobase", demo)
+    with pytest.raises(SystemExit):
+        fp.kjoer(raa, base, OEYEBLIKK_22_09, NOEKKEL, ingen_kall, lambda _: None, les_kvote=_ingen_lesing)
+    assert not hentelaas.laasfil(base).exists()
+
+
+def test_vinduet_sier_fra_naar_en_annen_henting_kjoerer():
+    """Svar 4b: ville feilet hvis start.ps1 hadde en annen kode enn Python,
+    eller sa «Kursene ble ikke hentet» når en annen henting kjører."""
+    tekst = (ROT / "start" / "start.ps1").read_text(encoding="utf-8-sig")
+    assert f"$KodeEnAnnenHenter = {KODEN}" in tekst
+    linja = "Write-Host 'En annen henting kjører nå. Appen åpnes med det som er hentet før.'"
+    assert tekst.count(linja) >= 1
+    start = tekst.index("$kode = Kjoer-Steg 'Henter kursene, regner signalet og lager KI-tekst'")
+    assert tekst.index("if ($kode -eq $KodeEnAnnenHenter) {", start) < tekst.index("Kursene ble ikke hentet.", start)
