@@ -49,3 +49,28 @@ Gjennomgangen av del 2 med fire roller (meldingen 24.12 kl. 22:59), og rettingen
 - De ni lave punktene BL4, BL6, ECH1–ECH4, TH4, TH6 og TH8 er ført i `issues.md`.
 - Avtrykkene i `tests/test_docker.py` regnes på nytt etter rebase på main når 4.5 er flettet (svaret 26.12 kl. 08:32).
 - Hele settet og `--dokumentene` er ikke kjørt etter del 2.
+
+## 2026-12-27 kl. 10:29 — Marian Osen
+
+### Oppgave
+Fullføre steg 2–6 fra gruppens melding 26.12 kl. 21:10: rebase på main etter 4.5, nye avtrykk, dokumentene for del 2, dagsfila fra 4.5-vinduet, hele settet og PR mot main (meldingene 26.12 kl. 21:16–23:37 og 27.12 kl. 10:31).
+
+### Plan
+- Overskriften «Hva står bak «Oppdatert …»?» i `docs/hjelp.md`, slik at `test_docker.py` bare finner kl. 22 under «Når kan jeg hente?» (svaret kl. 21:40).
+- Steg 4: kvalitetssikringen, skjermene, `sprint-status.yaml` og `epics.md` som 4.5 i `e9edcb84`.
+- Steg 2: linjene fra 4.5-vinduet ordrett med >>.
+- Steg 5: 4.5-skriptet for hele settet med bare WT, UT og kommentaren byttet (svaret kl. 23:37), i bakgrunnen.
+- Steg 6: `git fetch`, push uten force og PR, uten fletting.
+
+### Resultat
+- `bbf40069` overskriften. De 44 filene som leser hjelpen: 3 072 passed og 7 skipped. Den første kjøringen ble ødelagt da REPL-skriptet ble stoppet etter ti minutter, og 55 tester som starter egne prosesser feilet. Kjøringen på nytt i bakgrunnen var grønn.
+- Steg 4: `5332282b` og `4d159bd1`. `vurderingsmatrise.md` er ikke endret, fordi antallet storyer er det samme. 58 tester i seks dokumentfiler består.
+- Steg 2: `0e668835`, 95 linjer.
+- Ønsket om målingen av omsetning alle dager børsen er stengt: `2b18f73e` (middels, beslutning).
+- Hele settet på `f4f7744d`: g1 2 727 passed og 24 skipped, g2 3 203 passed og 1 skipped, g3 1 620 passed og 8 skipped, g4 2 011 passed, og `--dokumentene` 6 487 passed og 16 skipped, alle med exit 0.
+- `git fetch` 27.12: origin/main står fortsatt på `2df332d6`.
+- Punktet om avtrykkene i `issues.md` er lukket, fordi de ble regnet på nytt i `44b25bc6`.
+
+### Åpne punkter
+- De ni lave punktene fra gjennomgangen, TH7 og ønsket om målingen står i `issues.md`.
+- PR-en flettes av gruppen, ikke av økta.
