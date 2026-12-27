@@ -2,7 +2,7 @@
 title: "PRD — OSE Signal"
 status: aktiv
 created: 2026-09-20
-updated: 2026-12-23T23:55
+updated: 2026-12-27T22:54
 ---
 
 # PRD — OSE Signal
@@ -1066,7 +1066,7 @@ Hentingen:
    som ikke er tom, og vurderingene og KI-tekstene for den dagen skrives én gang
    (FR-402).
    Steg 6 kjøres likevel, også når kommandoen nekter eller stopper, utenom
-   for en demobase
+   for en demobase og når en annen henting kjører
 2. tar i bruk endringene i lista brukeren har bedt om (FR-412)
 3. sjekker basen først. Har den kursene for børsdagen for alle i lista, gjøres
    ingen kall til kursene (FR-402). Det som mangler av hovedindeksen,
@@ -1086,10 +1086,21 @@ lesing og uten kall. Er den det, startes verken Docker Desktop eller den lokale
 modellen. Etter hentingen måler jobben omsetning med kallene som er igjen
 (FR-413). Loggen skrives under `data/`.
 
+**Nattkjøringen.** En egen jobb kan i tillegg starte det samme skriptet kl. 02:15,
+fra commiten main hadde ved midnatt dagen før, og hente forrige børsdag når
+kvelden ikke rakk det. Den vekker PC-en fra dvale bare når strømplanen tillater
+det, og tapte kjøringer tas ikke igjen.
+
+**Én henting av gangen.** Hentingen, hentingen av lista over Oslo Børs og
+målingen tar en lås ved siden av basen før kvoten leses. Kjører en annen, stopper
+den som startet sist, med 0 kall og kode 7.
+
 **«Start den ekte versjonen»** kjører hentingen før webserveren, og
 dobbeltklikket er den bevisste handlingen. Er det ingenting nytt å hente, gir det
 0 kall. I en mappe med `.git` starter ikke den ekte versjonen. Da henter et
-dobbeltklikk i en klon aldri med gruppens nøkkel.
+dobbeltklikk i en klon aldri med gruppens nøkkel. Mens appen er åpen, kjører
+vinduet hentingen én gang per dato fra kl. 22 når dagen mangler. Webserveren
+henter fortsatt aldri.
 
 Begrunnelse: en container startes på nytt hver gang. Henting ved oppstart ville
 brukt ett kall per aksje og ett for indeksen ved hver start, 16 med 15 aksjer,
@@ -1099,6 +1110,7 @@ mot en dagskvote på 20.
 - Å starte webserveren gir 0 kall.
 - En kjøring på en børsdag kl. 21:59 gir 0 kall og en melding.
 - To kjøringer samme kveld gir kall bare i den første.
+- To hentinger samtidig gir kall bare i den som startet først.
 - I en mappe med `.git` nekter den ekte versjonen å starte.
 
 #### FR-402 — Kontroll mot forventet børsdag, ikke mot klokkeslett
