@@ -2,8 +2,8 @@
 title: 'Story 2.28, del 3: Vinduet over kl. 22, én henting av gangen, og nattkjøringen'
 type: 'feature'
 created: '2026-12-27'
-updated: '2026-12-27T19:22'
-status: 'draft'
+updated: '2026-12-27T20:14'
+status: 'ready-for-dev'
 route: 'dispatch'
 baseline_commit: 'ae41e851'
 context:
@@ -25,6 +25,9 @@ flettet). Oppgaven er gruppens melding 27.12 kl. 19:20.
 
 **Status: draft.** Spørsmålene nederst er ikke besvart. Ingen tester og ingen kode før
 gruppen har svart. Basen, `data/` og `.env` er ikke lest, og ingen API-kall er gjort.
+
+*Lagt til 2026-12-27 (gruppens svar kl. 20:15):* status er ready-for-dev. Svarene står under
+«Svarene 27.12 kl. 20:15». Bygges med testene først, én commit per krav.
 
 Denne fila gjelder AK2, AK3 (to hentinger samtidig), ECH3 fra gjennomgangen av del 1 og
 oppsettet av nattkjøringen (AK13) i
@@ -190,6 +193,24 @@ Fra svaret 21.12 kl. 22:07 (`docs/ai-prompts/2026-12-21.md`):
   AD-10.
 - Når ønskene tas i bruk (svar 2a), og tekstene fra del 2, som aldri nevner nattkjøringen.
 - Demoen og `start/start.sh` (spørsmål 6).
+
+## Svarene 27.12 kl. 20:15
+
+| Spørsmål | Svar | Hva det betyr |
+|---|---|---|
+| 1. Hvor nattkjøringen legges inn | **a** | Egen jobb. `start/legg-inn-nattkjoeringen.ps1` og `start/ta-bort-nattkjoeringen.ps1` legges i `start/`, men installeres ikke. Oppgaveplanlegger røres ikke |
+| 2. Hvilken commit natta kjører | **b** | Bryteren `-Natt` i `kveldshenting.ps1` bruker midnatt dagen før. Uten `-Natt` gjør skriptet nøyaktig det samme som i dag, og en test viser det, skrevet før koden |
+| 3. Målingen om natta | **a** | Som i dag. Ingen endring |
+| 4. Koden ved låst henting | **b** | En egen kode, `KODE_EN_ANNEN_HENTER`. Kveldsloggen får én linje, og vinduet sier «En annen henting kjører nå. Appen åpnes med det som er hentet før.» |
+| 5. Vinduet etter dvale | **a** | Bare kl. 22. Henting om morgenen etter dvale føres i `issues.md` |
+| 6. `start.sh` | **a** | Bare `start.ps1`. `start.sh` føres i `issues.md` |
+| 7. Ordlyden i vinduet | **ja** | Forslaget i C6 |
+
+*Åpent punkt til svar 4b (slått opp 27.12 etter svaret):* `src/fetch_prices.py` 356–357 har
+alt `KODE_NOEKKEL_AVVIST = 5` og `KODE_NOEKKEL_USJEKKET = 6`, og `fetch_prices.py
+--sjekk-noekkel` avslutter med dem (3210–3233). Utkastet sa at kodene er 0–4. Det gjaldt
+hentingen, men ikke hele programmet. Kode 5 ville altså bety to ting for `fetch_prices.py`.
+Neste ledige kode er 7. Spørsmålet er lagt fram for gruppen, og verdien settes etter svaret.
 
 ## Spørsmålene
 
