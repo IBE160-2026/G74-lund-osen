@@ -134,7 +134,15 @@ def test_rekkefoelgen_demo_eller_henting_foer_serveren(navn):
     henting = kode.index("uv run python src/fetch_prices.py")
     server = kode.index("uv run waitress-serve" if "uv run waitress-serve" in kode else "'run', 'waitress-serve'")
     assert sync < demo < ellers < henting < server
-    assert kode.count("src/demo.py") == 1 and kode.count("src/fetch_prices.py") == 1
+    # Rettet 27.12 (svar 7, gruppens svar kl. 21:12): linja var
+    #     assert kode.count("src/demo.py") == 1 and kode.count("src/fetch_prices.py") == 1
+    # Vinduet henter nå også fra kl. 22, i Se-Etter-Kvelden etter serveren (story 2.28 del 3).
+    # start.sh er uendret (svar 6a).
+    antall = 2 if navn == "start.ps1" else 1
+    assert kode.count("src/demo.py") == 1 and kode.count("src/fetch_prices.py") == antall
+    if navn == "start.ps1":
+        kvelden = kode.index("function Se-Etter-Kvelden {")
+        assert server < kvelden < kode.index("uv run python src/fetch_prices.py", henting + 1)
 
 
 @pytest.mark.parametrize("navn", list(SKRIPTENE))
