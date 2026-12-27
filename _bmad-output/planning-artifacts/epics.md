@@ -2489,6 +2489,14 @@ Som **bruker som åpner appen om morgenen eller på dagtid** vil jeg se kursene 
 - **B7 og B8 (AK6 og AK12):** stripa og utskriften sier når kallene ikke rekker, og når dagens kurser tidligst kommer.
 - **Ville feilet hvis:** siden lovet en henting kallene ikke rekker til, banneret sa «i kveld» etter kveldsjobbens siste kjøring, eller en test skrev kvotefila utenfor `tmp_path`.
 
+*Lagt til 2026-12-27 (del 3, gruppens svar 27.12 kl. 20:15, 20:24, 20:53 og 21:12):* del 3 er bygget på grenen `story-2-28-del-3` fra main (`ae41e851`). Spesifikasjonen er `_bmad-output/implementation-artifacts/spec-2-28c-vinduet-og-nattkjoeringen.md`, med akseptkriteriene C1–C12. Nattkjøringen er en egen jobb i egne skript, som ikke installeres (svar 1a).
+
+**Kontroll for del 3 — hva testene ser etter** (`tests/test_vinduet_og_nattkjoeringen_2_28c.py`):
+- **C1–C3 (AK3):** én henting av gangen. Hentingen, `--hent-boerslista` og målingen tar låsen `henting.laas` ved siden av basen før kvoten leses. Er den tatt, stopper kjøringen med 0 kall og kode 7. Låsen slippes etter en kode, et avbrudd og en prosess som drepes. En demobase får ingen låsfil.
+- **C4–C7 (AK2):** vinduet i den ekte versjonen ser etter kvelden hvert minutt. Fra kl. 22, én gang per dato, sjekker det dagen med `dagen_ferdig.py` og henter når den mangler. Webserveren henter aldri (AD-10).
+- **C8–C10 (AK13):** nattkjøringen kl. 02:15 kjører `kveldshenting.ps1 -Natt` med commiten fra midnatt dagen før. Uten `-Natt` er kveldsskriptet det samme som før. Den ekte `Register-ScheduledTask` kalles aldri i testene, og kveldsjobben er urørt.
+- **Ville feilet hvis:** to hentinger samtidig begge brukte kall, vinduet hentet mer enn én gang samme dato, eller nattkjøringen endret kveldsjobben.
+
 **Avhenger av:** 2.3c, 2.17, 8.46. **Én økt:** nei, tre PR-er.
 
 ### Story 2.29: Lista over Oslo Børs hentes på nytt

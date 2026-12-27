@@ -396,7 +396,7 @@ Jobben kjører fra en egen arbeidskopi av main (`git worktree`), ikke fra mappa 
 
 Alt jobben gjør, står i loggen `data/logg/kveldshenting-<dato>.log` i mappa du jobber i, én fil per kveld. Nøkkelen skrives aldri ut.
 
-Jobben avslutter med koden fra hentingen, og Oppgaveplanlegging viser koden fra kveldens siste kjøring som `LastTaskResult`. Kode 0 betyr at alt er hentet. Kode 1 betyr at noe som skulle vært hentet, mangler eller feilet, eller at skriptet stoppet før hentingen. Kode 3 betyr at bare hovedindeksen feilet. Kode 4 betyr at det eneste som mangler, er aksjer du begynte å følge etter kveldens henting, og som det ikke var kall igjen til. Det er i orden, og kursene hentes ved neste henting. Koden fra hver kjøring står i loggen, i linja «Hentingen avsluttet med kode …».
+Jobben avslutter med koden fra hentingen, og Oppgaveplanlegging viser koden fra kveldens siste kjøring som `LastTaskResult`. Kode 0 betyr at alt er hentet. Kode 1 betyr at noe som skulle vært hentet, mangler eller feilet, eller at skriptet stoppet før hentingen. Kode 3 betyr at bare hovedindeksen feilet. Kode 4 betyr at det eneste som mangler, er aksjer du begynte å følge etter kveldens henting, og som det ikke var kall igjen til. Det er i orden, og kursene hentes ved neste henting. Kode 7 betyr at en annen henting kjørte samtidig, for eksempel vinduet etter kl. 22 eller en henting for hånd, og at kjøringen stoppet med 0 kall før kvoten ble lest (story 2.28). Den andre hentingen henter det som mangler. Koden fra hver kjøring står i loggen, i linja «Hentingen avsluttet med kode …».
 
 Slå den på, i PowerShell i mappa du jobber i, med arbeidskopien ved siden av:
 
@@ -425,5 +425,27 @@ powershell -NoProfile -ExecutionPolicy Bypass -File start\ta-bort-kveldshentinge
 ```
 
 Arbeidskopien, `data/` og loggene står etterpå.
+
+<a name="nattkjoeringen"></a>**Nattkjøringen kl. 02:15 (valgfri).** En egen jobb i Oppgaveplanlegging, «OSE Signal nattkjøring», kan hente forrige børsdag kl. 02:15 når kvelden ikke rakk det, for eksempel fordi PC-en sov eller kallene var brukt opp (story 2.28). Den kjører det samme skriptet som kveldsjobben, `start\kveldshenting.ps1`, med `-Natt`, fra den samme arbeidskopien. Med `-Natt` flyttes arbeidskopien til commiten main hadde ved midnatt dagen før, den samme som kveldsjobben brukte kvelden før. Ellers går kjøringen som kveldsjobben: hentingen henter forrige børsdag når den mangler, og bruker 0 kall når kvelden har hentet den. Kvoten nullstilles ved midnatt GMT, kl. 01 om vinteren og kl. 02 om sommeren, så kl. 02:15 er kallene nye hele året.
+
+Jobben går én gang hver natt. En ny kjøring starter ikke mens en går, og den stoppes etter en time. Den kan vekke PC-en fra dvale, men bare når strømplanen tillater vekketidtakere. En PC som er slått av, eller der du ikke er logget inn, vekkes ikke, og en natt som går tapt, hentes ikke senere. Da henter snarveien forrige børsdag når appen åpnes om morgenen. Skriptene endrer ingen innstillinger for strøm og dvale. Går to hentinger samtidig, stopper den som startet sist, med 0 kall og kode 7.
+
+Alt nattkjøringen gjør, står i loggen `data/logg/kveldshenting-<dato>.log`, som kveldsjobben bruker, med datoen natta kjøringen går.
+
+Slå nattkjøringen på, i PowerShell i mappa du jobber i, når arbeidskopien over finnes:
+
+```
+powershell -NoProfile -ExecutionPolicy Bypass -File start\legg-inn-nattkjoeringen.ps1 -Arbeidskopi ..\G74-lund-osen-jobb -FoersteDato 2026-12-29
+```
+
+Uten `-FoersteDato` går den første gang i natt.
+
+Slå nattkjøringen av:
+
+```
+powershell -NoProfile -ExecutionPolicy Bypass -File start\ta-bort-nattkjoeringen.ps1
+```
+
+Kveldsjobben står urørt når nattkjøringen legges inn eller tas bort.
 
 </details>

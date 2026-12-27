@@ -2,8 +2,8 @@
 title: 'Story 2.28, del 3: Vinduet over kl. 22, én henting av gangen, og nattkjøringen'
 type: 'feature'
 created: '2026-12-27'
-updated: '2026-12-27T20:14'
-status: 'ready-for-dev'
+updated: '2026-12-27T21:13'
+status: 'review'
 route: 'dispatch'
 baseline_commit: 'ae41e851'
 context:
@@ -212,6 +212,11 @@ alt `KODE_NOEKKEL_AVVIST = 5` og `KODE_NOEKKEL_USJEKKET = 6`, og `fetch_prices.p
 hentingen, men ikke hele programmet. Kode 5 ville altså bety to ting for `fetch_prices.py`.
 Neste ledige kode er 7. Spørsmålet er lagt fram for gruppen, og verdien settes etter svaret.
 
+*Besvart 27.12 kl. 20:24:* kode 7, fordi 5 og 6 er i bruk. `KODE_EN_ANNEN_HENTER = 7` står i
+`src/hentelaas.py`, og `fetch_prices.py` og `start.ps1` (`$KodeEnAnnenHenter`) har samme verdi.
+Om kvelden sier vinduet «En annen henting kjører nå. Last siden på nytt i nettleseren når den
+er ferdig.» (gruppens svar kl. 20:53).
+
 ## Spørsmålene
 
 **1. Hvor legges nattkjøringen inn?**
@@ -263,7 +268,7 @@ Kodene er 0–4 (docstringen i `kjoer`). `kveldshenting.ps1` gir koden videre (3
 `start.ps1` 427 sier «Kursene ble ikke hentet» ved alt som ikke er 0.
 
 - **a)** Kode 1, som filvakten. Vinduet sier det samme som i dag.
-- **b)** En ny kode 5, `KODE_EN_ANNEN_HENTER`. Kveldsloggen får én linje om den, som for kode 4,
+- **b)** En ny kode 5 (*rettet 27.12, svaret kl. 20:24: kode 7*), `KODE_EN_ANNEN_HENTER`. Kveldsloggen får én linje om den, som for kode 4,
   og vinduet sier «En annen henting kjører nå. Appen åpnes med det som er hentet før.»
 
 *Anbefaling:* b. Da ser ikke en vanlig dobbeltstart ut som en feil.

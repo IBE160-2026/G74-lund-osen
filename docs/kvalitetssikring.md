@@ -2,7 +2,7 @@
 title: "Kvalitetssikring"
 status: aktiv
 created: 2026-10-03
-updated: 2026-12-27T20:15
+updated: 2026-12-27T21:15
 ---
 
 # Kvalitetssikring
@@ -1375,6 +1375,21 @@ hentingen kan gi kurser, se «Når kan jeg hente?» i
 *Lagt til 2026-10-28 kl. 11:43:* rad 5 ble tatt samme dag som flettingen, så jobben stoppet før hentingen, som den skal. Prøven med 0 kall fra selve hentingen tas 29.10 før kl. 22:00, eller leses i loggen etter første kjøring 29.10 kl. 22:15.
 
 *Lagt til 2026-11-17 (spørsmål 5 i `spec-9-13-dokumentrunden-etter-v1-1.md`, beskjeden fra rådet 17.11 kl. 11:02, med gruppens lesing av loggen; vinduet leste ikke `data/`):* prøven med 0 kall fra selve hentingen. Kjøringen kl. 22:45 16.11, etter at kvelden var hentet kl. 22:15, sa «Dagen er ferdig (FERDIG 2026-11-16 …)» og «Basen har alt kursene for børsdagen 2026-11-16 for alle 18 aksjene. Ingenting å hente (FR-402). 0 kall brukt.», og målingen brukte 0 kall.
+
+### Prøve 5: nattkjøringen
+
+*Lagt til 2026-12-27 (story 2.28 del 3, svar 1a 27.12 kl. 20:15, regel 19):* «Nattkjøringen kl. 02:15» i pila «Hentingen hver kveld» i `docs/installasjon.md`. Del 3 legger ikke inn jobben. Prøven tas av gruppen på PC-en som skal hente, etter flettingen og etter prøve 4, når gruppen bestemmer det.
+
+- **Dato:**
+- **Commit som ble prøvd:**
+
+| # | Kommando eller steg i README-en | Det som skjedde |
+|---|---|---|
+| 1 | `powershell -NoProfile -ExecutionPolicy Bypass -File start\legg-inn-nattkjoeringen.ps1 -Arbeidskopi ..\G74-lund-osen-jobb -FoersteDato 2026-12-29`. Viser Oppgaveplanlegging «OSE Signal nattkjøring» kl. 02:15 med `WakeToRun` på, og kveldsjobben uendret? | |
+| 2 | `powershell -NoProfile -ExecutionPolicy Bypass -File start\ta-bort-nattkjoeringen.ps1`, bare hvis jobben skal av | |
+
+- **Det som ikke stemte:**
+- **Rettet i** (commit eller story):
 
 ### Prøven 07.12: dobbeltklikket på en ny Windows-bruker
 
