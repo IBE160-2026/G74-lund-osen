@@ -2,7 +2,7 @@
 title: "Kvalitetssikring"
 status: aktiv
 created: 2026-10-03
-updated: 2026-12-26T23:22
+updated: 2026-12-27T18:57
 ---
 
 # Kvalitetssikring
@@ -1074,6 +1074,9 @@ har sju punkter uten `resolved:` 03.10:
   med vilje (§2).
 - **Skriptene for morgensjekken.** `.github/scripts/morgensjekk.py` og
   `morgenrapport.py` har ingen tester.
+  *Rettet 2026-12-27 (story 8.56):* `morgensjekk.py` har tester fra 9.22 og 9.23,
+  i `tests/test_morgensjekken_9_22.py`, `tests/test_morgensjekken_9_23.py` og
+  `tests/test_morgensjekken_briefen.py`. Ingen test nevner `morgenrapport.py`.
 - **Det appen viser fra basen.** Webserveren leser fortsatt øyeblikksbildene,
   ikke basen (README, «Kom i gang»). Vurderingene som lagres fra 02.10, vises
   ikke ennå (story 2.2 og 2.7).
