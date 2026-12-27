@@ -438,7 +438,7 @@ Slå nattkjøringen på, i PowerShell i mappa du jobber i, når arbeidskopien ov
 powershell -NoProfile -ExecutionPolicy Bypass -File start\legg-inn-nattkjoeringen.ps1 -Arbeidskopi ..\G74-lund-osen-jobb -FoersteDato 2026-12-29
 ```
 
-Uten `-FoersteDato` går den første gang i natt.
+Uten `-FoersteDato` går den første gang i natt. Legg den inn tidligst dagen etter at nattkjøringen kom i main. Jobben kjører skriptet i arbeidskopien, som står på commiten fra midnatt, og legg-inn-skriptet stopper uten å legge inn jobben når det skriptet ikke kjenner `-Natt` ennå.
 
 Slå nattkjøringen av:
 
