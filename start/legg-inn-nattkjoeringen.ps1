@@ -42,6 +42,12 @@ if (-not (Test-Path -LiteralPath $Skript -PathType Leaf)) {
     Write-Host "Fant ikke $Skript."
     exit 1
 }
+# ECH1 (svaret 27.12 kl. 22:47): jobben kjører skriptet som står i arbeidskopien. Er det
+# fra før -Natt, stopper PowerShell ved parameteren før loggen, og natta henter ikke.
+if (-not (Select-String -LiteralPath $Skript -Pattern '^\s*\[switch\]\$Natt\b' -Quiet)) {
+    Write-Host "$Skript kjenner ikke -Natt ennå. Arbeidskopien står på en commit fra før nattkjøringen kom i main. Legg inn nattkjøringen dagen etter, når kveldsjobben har flyttet arbeidskopien til en commit med den. Ingen jobb er lagt inn."
+    exit 1
+}
 $dato = [datetime]::MinValue
 if (-not [datetime]::TryParseExact($FoersteDato, 'yyyy-MM-dd', $null, 'None', [ref]$dato)) {
     Write-Host "FoersteDato må skrives som åååå-mm-dd, for eksempel 2026-12-29. Fikk «$FoersteDato»."
