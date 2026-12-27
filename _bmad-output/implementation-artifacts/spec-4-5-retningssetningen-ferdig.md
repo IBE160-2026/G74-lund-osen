@@ -2,7 +2,7 @@
 title: 'Story 4.5: appen skriver setningene om dem som skilte seg ut, hovedindeksen og «bedre enn indeksen» ferdige, dag-6'
 type: 'feature'
 created: '2026-12-23'
-updated: '2026-12-23T21:32'
+updated: '2026-12-27T19:27'
 status: 'review'
 route: 'dispatch'
 baseline_commit: '46b65544'
@@ -192,6 +192,10 @@ og `ki_prompt.py`, og i `prd-endringslogg.md` hvis FR-605 sier noe annet.
 - **AK23:** `KONTROLLER_DAGEN` i `test_ki_oppsettet_8_38.py` (`TestUendret.test_dagen`,
   AK37 i 8.38) erstattes av AK22, så det bare er én test av kontrollen for dagen
   (spørsmål 3: ja). Avtrykket av `REGLER_DAGEN` i den samme testen står.
+  *Rettet 2026-12-27 (story 8.56, AK7 i gjennomgangen av 4.5, gruppens svar kl.
+  12:15):* `TestUendret.test_dagen` sammenligner fortsatt med `KONTROLLAVTRYKK`,
+  i tillegg til AK22 i `test_retningssetningen_4_5.py`. Begge testene står, og
+  verdien står bare ett sted, i `tests/test_ki_dagen.py`.
 - **AK24:** versjonsteksten for dag-6 sier at dag-5-radene fra før 22.12 er kontrollert
   uten 0-regelen, og dag-5-radene fra 22.12 med den. Det følger av kveldsloggene og
   `1ca41a82`, og det står ingen andre steder.
