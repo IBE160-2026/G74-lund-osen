@@ -201,11 +201,22 @@ def _med_sekunder(tag: str) -> str:
     return "|".join([*felt, str(int(datetime.strptime(tid, "%Y-%m-%d %H:%M:%S %z").timestamp()))])
 
 
-def _del_7(taggene, capsys) -> list[str]:
+def _godkjente() -> dict[str, str]:
+    """GODKJENTE_TILLEGG fra skriptet, lest som KJENTE_TAGGER (story 8.56)."""
+    return eval(_kilde().split("GODKJENTE_TILLEGG = ", 1)[1].split("\n}\n", 1)[0] + "\n}")
+
+
+def _del_7(taggene, capsys, logg: str = "", diff_kode: int = 0) -> list[str]:
     kilde = _kilde()
     kjente = eval(kilde.split("KJENTE_TAGGER = ", 1)[1].split("\n}\n", 1)[0] + "\n}")
 
     def git(*args):
+        # Story 8.56: loggen og koden fra «git diff --quiet» kan settes, så løkka
+        # over commitene i del 7 kjøres også (punktet om TH5 21.12).
+        if args[0] == "log":
+            return 0, logg
+        if args[0] == "diff":
+            return diff_kode, ""
         if args[0] != "for-each-ref":
             return 0, ""
         # Story 9.23: tiden kommer fra git som sekunder, og skriptet skriver den i
@@ -223,6 +234,7 @@ def _del_7(taggene, capsys) -> list[str]:
             "norsk_tid": tidene["norsk_tid"],
             "med_norsk_tid": tidene["med_norsk_tid"],
             "KJENTE_TAGGER": kjente,
+            "GODKJENTE_TILLEGG": _godkjente(),
             "BRIEF": "x",
             "BRIEF_FRIST": date(2026, 9, 27),
             "IDAG": date(2026, 11, 18),
@@ -390,3 +402,23 @@ class TestRegel20:
             "utenfor gruppen, for seg (faglaerer og andre): 1 (bbbbbbb1 Bård Pettersen)",
             "merge-commits fra GitHub, for seg: 1 (ccccccc1)",
         ], linjer
+
+
+class TestDel7MedLogglinjer:
+    """Story 8.56 (punktet 21.12 om TH5 i issues.md): _del_7 kjoerte del 7 uten
+    GODKJENTE_TILLEGG, og besto bare fordi den falske git ga tom logg."""
+
+    def test_en_endring_som_ikke_er_godkjent_gir_merk(self, capsys):
+        """Ville feilet med NameError hvis GODKJENTE_TILLEGG manglet i oppsettet."""
+        logg = "0123456789abcdef0123456789abcdef01234567 0123456 1797000000 Briefen: en endring\n"
+        linjer = _del_7(TAGGENE, capsys, logg=logg, diff_kode=1)
+        assert any(
+            linje.startswith("MERK: briefen er endret etter arbeidskrav-product-brief-v8") for linje in linjer
+        ), linjer
+
+    def test_et_godkjent_tillegg_telles_uten_merk(self, capsys):
+        """Ville feilet hvis lista over godkjente tillegg ikke var den fra skriptet."""
+        fullt = next(iter(_godkjente()))
+        linjer = _del_7(TAGGENE, capsys, logg=f"{fullt} {fullt[:7]} 1797000000 Briefen: tillegget\n", diff_kode=1)
+        assert "1 godkjent tillegg etter arbeidskrav-product-brief-v8, etter fristen 27.09" in linjer, linjer
+        assert not [linje for linje in linjer if linje.startswith("MERK: briefen er endret")], linjer
