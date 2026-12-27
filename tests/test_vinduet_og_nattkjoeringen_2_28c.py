@@ -12,6 +12,7 @@ med en falsk uv og en falsk docker.
 import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
 from contextlib import contextmanager
@@ -421,3 +422,198 @@ def test_vinduet_sier_fra_naar_en_annen_henting_kjoerer():
     assert tekst.count(linja) >= 1
     start = tekst.index("$kode = Kjoer-Steg 'Henter kursene, regner signalet og lager KI-tekst'")
     assert tekst.index("if ($kode -eq $KodeEnAnnenHenter) {", start) < tekst.index("Kursene ble ikke hentet.", start)
+
+
+# C4–C7: vinduet over kl. 22 (AK2, svar 7 ja).
+
+START_PS1 = ROT / "start" / "start.ps1"
+HENTER_KVELDEN = "Kl. 22: henter dagens kurser"
+
+
+def _start_ps1() -> str:
+    return START_PS1.read_text(encoding="utf-8-sig").replace("\r\n", "\n")
+
+
+def test_vinduet_venter_i_en_loekke_bare_i_den_ekte_versjonen():
+    """C4: ville feilet hvis den ekte versjonen fortsatt ventet på webserveren
+    uten å se på klokka, eller demoen fikk en løkke som henter."""
+    tekst = _start_ps1()
+    slutt = tekst[tekst.index("Snarvei-Og-Nettleser $Versjon") :]
+    loekka = (
+        "if ($Versjon -eq 'ekte') {\n"
+        "    while (-not $server.WaitForExit(60000)) { Se-Etter-Kvelden }\n"
+        "} else {\n"
+        "    $server.WaitForExit()\n"
+        "}\n"
+    )
+    assert loekka in slutt
+    assert tekst.count("Se-Etter-Kvelden") == 2  # funksjonen og løkka
+
+
+def test_hentingen_ved_start_etter_kl_22_er_kveldens():
+    """C5: ville feilet hvis vinduet hentet en gang til samme kveld når appen
+    ble startet kl. 22 eller senere."""
+    tekst = _start_ps1()
+    merket = "if ($naa.Hour -ge 22) { $script:KveldSjekket = $naa.ToString('yyyy-MM-dd') }"
+    assert "$KveldSjekket = ''" in tekst
+    assert tekst.index(merket) < tekst.index("$kode = Kjoer-Steg 'Henter kursene, regner signalet og lager KI-tekst'")
+
+
+def test_kl_22_er_tidsgrensen_i_boersdag():
+    """C5: ville feilet hvis vinduet så etter kvelden på et annet klokkeslett
+    enn TIDSGRENSE."""
+    import boersdag
+    from test_dobbeltklikk import _funksjonen_i_start_ps1
+
+    assert (boersdag.TIDSGRENSE.hour, boersdag.TIDSGRENSE.minute) == (22, 0)
+    assert "$Naa.Hour -ge 22" in _funksjonen_i_start_ps1("Skal-Se-Etter-Kvelden")
+
+
+@paa_windows
+@pytest.mark.parametrize(
+    ("naa", "sjekket", "ventet"),
+    [
+        ("2026-12-28T21:59:00", "", "False"),
+        ("2026-12-28T22:00:00", "", "True"),
+        ("2026-12-28T23:59:00", "2026-12-28", "False"),
+        ("2026-12-29T00:30:00", "2026-12-28", "False"),
+        ("2026-12-29T22:00:00", "2026-12-28", "True"),
+    ],
+    ids=["21_59", "22_00", "samme_dato", "etter_midnatt", "neste_dato"],
+)
+def test_kvelden_sjekkes_en_gang_per_dato_fra_kl_22(naa, sjekket, ventet):
+    """C5: ville feilet hvis vinduet så etter kvelden før kl. 22, to ganger
+    samme dato, etter midnatt, eller ikke neste dato når det står åpent."""
+    from test_dobbeltklikk import _funksjonen_i_start_ps1, _powershell
+
+    funksjonen = _funksjonen_i_start_ps1("Skal-Se-Etter-Kvelden")
+    assert _powershell(funksjonen + f"\n[string](Skal-Se-Etter-Kvelden ([datetime]'{naa}') '{sjekket}')") == ventet
+
+
+def _se_etter(naa: str, ferdig: bool, kode: int, ganger: int = 2, feiler: bool = False) -> list[str]:
+    """Se-Etter-Kvelden med klokka stilt og falske Dagen-Er-Ferdig og
+    Kjoer-Steg. Gir linjene vinduet skriver, og til slutt tellingene."""
+    from test_dobbeltklikk import _funksjonen_i_start_ps1, _powershell
+
+    sjekken = "throw 'nei'" if feiler else f"return {'$true' if ferdig else '$false'}"
+    stubber = (
+        f"function Get-Date {{ [datetime]'{naa}' }}\n"
+        "$KveldSjekket = ''\n$sjekker = 0\n$hentinger = @()\n$Logg = 'C:\\logg\\start.log'\n$KodeEnAnnenHenter = 7\n"
+        f"function Dagen-Er-Ferdig {{ $script:sjekker++; {sjekken} }}\n"
+        f'function Kjoer-Steg([string]$Tekst, [string]$Kommando) {{ $script:hentinger += "$Tekst|$Kommando"; return {kode} }}\n'
+    )
+    funksjonene = _funksjonen_i_start_ps1("Skal-Se-Etter-Kvelden") + _funksjonen_i_start_ps1("Se-Etter-Kvelden")
+    kall = "\n".join(["Se-Etter-Kvelden"] * ganger)
+    slutt = '\nWrite-Host "SJEKKER $sjekker"\nWrite-Host "HENTINGER $($hentinger -join \';\')"\nWrite-Host "SJEKKET $KveldSjekket"'
+    return _powershell(stubber + funksjonene + kall + slutt).splitlines()
+
+
+@paa_windows
+def test_foer_kl_22_skjer_ingenting():
+    """C5: ville feilet hvis vinduet sjekket eller hentet før kl. 22."""
+    assert _se_etter("2026-12-28T21:59:00", ferdig=False, kode=0) == ["SJEKKER 0", "HENTINGER ", "SJEKKET "]
+
+
+@paa_windows
+def test_en_ferdig_dag_hentes_ikke():
+    """C5: ville feilet hvis vinduet hentet når dagen_ferdig.py sa FERDIG,
+    eller sjekket mer enn én gang samme dato."""
+    assert _se_etter("2026-12-28T22:01:00", ferdig=True, kode=0) == ["SJEKKER 1", "HENTINGER ", "SJEKKET 2026-12-28"]
+
+
+@paa_windows
+def test_en_dag_som_mangler_hentes_en_gang_og_siden_lastes_paa_nytt():
+    """C5 og C6: ville feilet hvis vinduet hentet mer enn én gang samme dato,
+    hentet med en annen kommando enn ved start, eller ikke sa at siden må
+    lastes på nytt."""
+    linjer = _se_etter("2026-12-28T22:01:00", ferdig=False, kode=0)
+    assert linjer == [
+        "Last siden på nytt i nettleseren.",
+        "SJEKKER 1",
+        f"HENTINGER {HENTER_KVELDEN}|uv run python src/fetch_prices.py",
+        "SJEKKET 2026-12-28",
+    ]
+
+
+@paa_windows
+def test_en_henting_som_feiler_proeves_ikke_igjen_samme_dato():
+    """C5 og C6: ville feilet hvis vinduet prøvde igjen samme dato, når
+    kveldsjobben gjør nye forsøk, eller ikke sa hvor loggfila er."""
+    linjer = _se_etter("2026-12-28T22:01:00", ferdig=False, kode=1)
+    assert linjer[0] == "Dagens kurser ble ikke hentet nå. Loggfila: C:\\logg\\start.log"
+    assert linjer[1:] == [
+        "SJEKKER 1",
+        f"HENTINGER {HENTER_KVELDEN}|uv run python src/fetch_prices.py",
+        "SJEKKET 2026-12-28",
+    ]
+
+
+@paa_windows
+def test_en_annen_henting_om_kvelden():
+    """Svar 4b: ville feilet hvis vinduet sa «ble ikke hentet» når
+    kveldsjobben henter samtidig."""
+    linjer = _se_etter("2026-12-28T22:16:00", ferdig=False, kode=7)
+    assert linjer[0] == "En annen henting kjører nå. Last siden på nytt i nettleseren når den er ferdig."
+
+
+@paa_windows
+def test_en_feil_i_sjekken_stopper_ikke_appen():
+    """C4: ville feilet hvis en uventet feil om kvelden gikk til trap og
+    stoppet webserveren, eller vinduet prøvde igjen samme dato."""
+    linjer = _se_etter("2026-12-28T22:01:00", ferdig=False, kode=0, feiler=True)
+    assert linjer == [
+        "Dagens kurser ble ikke hentet nå. Loggfila: C:\\logg\\start.log",
+        "SJEKKER 1",
+        "HENTINGER ",
+        "SJEKKET 2026-12-28",
+    ]
+
+
+@paa_windows
+@pytest.mark.parametrize(
+    ("svaret", "ventet"),
+    [
+        ("echo FERDIG 2026-12-28: alt er der.\r\nexit /b 0", "True"),
+        ("echo FERDIG 2026-12-28: alt er der.\r\nexit /b 1", "False"),
+        ("echo Boersdagen mangler 1: KI-tekst EQNR.\r\nexit /b 1", "False"),
+        ("echo ferdig 2026-12-28\r\nexit /b 0", "False"),
+    ],
+    ids=["ferdig", "ferdig_kode_1", "mangler", "smaa_bokstaver"],
+)
+def test_dagen_er_ferdig_leser_sjekken_som_kveldsjobben(tmp_path, svaret, ventet):
+    """C5: ville feilet hvis vinduet regnet dagen som ferdig uten kode 0 og en
+    linje som begynner med FERDIG og datoen (som kveldshenting.ps1), kjørte
+    sjekken med synkronisering, eller viste utskriften i vinduet i stedet for
+    i loggfila."""
+    from test_dobbeltklikk import _funksjonen_i_start_ps1
+
+    falsk = tmp_path / "falsk"
+    falsk.mkdir()
+    (falsk / "uv.cmd").write_text(f'@echo off\r\necho %*>"%~dp0kall.txt"\r\n{svaret}\r\n', encoding="ascii")
+    logg = tmp_path / "data" / "start.log"
+    funksjonene = "\n".join(_funksjonen_i_start_ps1(n) for n in ("Ny-Datamappe", "Les-Delt", "Dagen-Er-Ferdig"))
+    skript = f"$ErrorActionPreference = 'Stop'\n$Logg = '{logg}'\n{funksjonene}\n[string](Dagen-Er-Ferdig)"
+    powershell = Path(os.environ["SYSTEMROOT"]) / "System32" / "WindowsPowerShell" / "v1.0" / "powershell.exe"
+    svar = subprocess.run(
+        [str(powershell), "-NoProfile", "-NonInteractive", "-Command", skript],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        timeout=120,
+        env={**os.environ, "PATH": f"{falsk}{os.pathsep}{os.environ['PATH']}"},
+        cwd=tmp_path,
+    )
+    assert svar.returncode == 0, svar.stdout + svar.stderr
+    assert svar.stdout.strip() == ventet
+    assert (falsk / "kall.txt").read_text(encoding="ascii").strip() == "run --no-sync python src/dagen_ferdig.py"
+    innhold = logg.read_text(encoding="utf-8")
+    assert "uv run --no-sync python src/dagen_ferdig.py (kode " in innhold
+
+
+def test_webserveren_starter_ingen_henting():
+    """C7 (AD-10): ville feilet hvis src/app.py importerte fetch_prices eller
+    subprocess, eller startet en prosess."""
+    kilden = (ROT / "src" / "app.py").read_text(encoding="utf-8")
+    assert not re.search(r"^\s*(import|from)\s+(fetch_prices|subprocess|hentelaas)\b", kilden, re.M)
+    assert "Popen" not in kilden and "os.system" not in kilden
