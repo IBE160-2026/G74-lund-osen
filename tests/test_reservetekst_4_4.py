@@ -474,3 +474,48 @@ def test_demobasen_har_ingen_reservetekst(tmp_path):
         assert not demo.gammel_demobase(tilkobling)
     finally:
         tilkobling.close()
+
+
+class TestHeleVeien:
+    """Story 8.56 (punktet 18.12 om TH5 og TH7 i gjennomgangen av 4.4): første
+    henting på dagtid, og hele veien fra hentingen til siden, fra samme base."""
+
+    def test_foerste_henting_paa_dagtid_faar_reservetekst(self, stier):
+        """Ville feilet hvis første henting, som henter forrige børsdag på
+        dagtid, ikke lagret reserveteksten når kontrollen stoppet teksten."""
+        from test_fetch_prices import DAGTID_22_09, MANDAG_21_09, kjoer_23, serie_med_utslag
+
+        raa, base = stier
+        _, _, ut = kjoer_23(
+            raa, base, DAGTID_22_09, lambda *_: serie_med_utslag(MANDAG_21_09), modell=FalskModell(tekst=STOPPET)
+        )
+        assert "Basen er tom, så dette er første henting." in ut
+        tilkobling = aapne_base(base)
+        try:
+            logg = SqliteKILogg(tilkobling, lambda: None)
+            dagen = logg.les(Emne.dagen(MANDAG_21_09))
+            assert dagen is not None and not dagen.besto
+            res = logg.les_reserve(Emne.dagen(MANDAG_21_09))
+            assert res is not None and res.besto and res.tekst == tekst_om_dagen(dagen.grunnlag)
+            stoppet = 0
+            for symbol, rad in radene(base, MANDAG_21_09).items():
+                if rad is None or rad.besto:
+                    continue
+                stoppet += 1
+                res = logg.les_reserve(Emne.aksje(symbol, MANDAG_21_09))
+                assert res is not None and res.besto, symbol
+            assert stoppet > 0
+        finally:
+            tilkobling.close()
+
+    def test_fra_hentingen_til_siden(self, stier, klient):
+        """Ville feilet hvis reserveteksten hentingen lagret, ikke ble vist med
+        merket på aksjesiden som leser samme base."""
+        raa, base = stier
+        assert base == lagring_sqlite.BASE_STI
+        kjoer(raa, base, FalskModell(tekst=STOPPET))
+        rader = radene(base)
+        symbol, rad = next((s, r) for s, r in rader.items() if r is not None and not r.besto)
+        del_ = _ki_delen(_side(klient, f"/aksje/{symbol}"))
+        assert f'<p class="merke-ki reserve">{merket()}</p>' in del_, del_
+        assert STOPPET not in del_ and KONTROLLEN not in del_
