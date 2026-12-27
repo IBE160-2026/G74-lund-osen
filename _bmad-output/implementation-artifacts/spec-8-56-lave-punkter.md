@@ -151,6 +151,9 @@ Nye spørsmål:
   bak oversikten ved hver endring i `app.py`. *Forslag:* nei, punktet lukkes med
   grunnen fra 3.3e.
 
+
+**Svarene 27.12 kl. 19:35:** C6 nei: testen snus ikke, fordi svaret 21.12 kl. 21:30 (ECH2) står, og 611 føres videre med den grunnen. C7 nei: 122 lukkes med grunnen fra 3.3e. Fila har fått nytt navn, fra `spec-lave-punkter-og-8-55-s1-s10.md` til `spec-8-56-lave-punkter.md`.
+
 ## Planen etter svaret
 
 1. a0: punktene lukkes i `issues.md` med `[x]` og grunnen, i én commit.
