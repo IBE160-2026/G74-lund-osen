@@ -18,10 +18,10 @@ from contextlib import contextmanager
 from datetime import datetime, timedelta
 from pathlib import Path
 
-import hentelaas
 import pytest
 
 import fetch_prices as fp
+import hentelaas
 import lagring_sqlite
 import test_omsetning as maalingen
 from test_docker import ROT

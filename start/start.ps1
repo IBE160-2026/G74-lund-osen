@@ -38,6 +38,9 @@ $Lokal = 'http://127.0.0.1:8000'
 # 1 minutt for hentingen av kursene). Ikke målt på Mac.
 $FoersteGangTid = 'ca. 8 minutter'
 $SvarJa = $env:OSE_START_SVAR_JA -eq '1'
+# Story 2.28 del 3 (svar 4b, gruppens melding 27.12 kl. 20:24): koden hentingen gir
+# når en annen henting kjører, KODE_EN_ANNEN_HENTER i src/hentelaas.py.
+$KodeEnAnnenHenter = 7
 $server = $null
 # 3.5e: den andre versjonen fra mappa kjører fortsatt mens uv sync går.
 $AndreVersjon = $false
@@ -424,7 +427,8 @@ if ($Versjon -eq 'demo') {
     # eller et «ikke nå» skriver den ingenting. Koden stopper ikke appen.
     uv run python src/ki_last.py
     $kode = Kjoer-Steg 'Henter kursene, regner signalet og lager KI-tekst' 'uv run python src/fetch_prices.py'
-    if ($kode -ne 0) { Write-Host "Kursene ble ikke hentet. Appen åpnes likevel, med det som er hentet før. Loggfila: $Logg" }
+    if ($kode -eq $KodeEnAnnenHenter) { Write-Host 'En annen henting kjører nå. Appen åpnes med det som er hentet før.' }
+    elseif ($kode -ne 0) { Write-Host "Kursene ble ikke hentet. Appen åpnes likevel, med det som er hentet før. Loggfila: $Logg" }
 }
 
 # 3.5e: den andre versjonen stoppes først nå. Svarer et annet program på
