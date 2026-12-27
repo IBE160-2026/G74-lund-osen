@@ -215,6 +215,20 @@ class TestKontrollensVersjon:
 
         assert kontrollens_avtrykk("ki_kontroll", "kontroller") == KONTROLLAVTRYKK[PROMPTVERSJON]
 
+    def test_avtrykket_dekker_formene(self):
+        """Story 8.56 (TH4 i gjennomgangen av 4.5): ville feilet hvis
+        kontrollens_deler ikke lenger fulgte kontroller() inn i ki_formene, til
+        _stemmer og listene formene bygger på. Da kunne kontrollen endres uten
+        nytt avtrykk, som AK22 sier for dagen."""
+        from test_ki_dagen import kontrollens_deler
+
+        hoder = {
+            del_.split("\n", 1)[0].split("(", 1)[0].split(" = ", 1)[0]
+            for del_ in kontrollens_deler("ki_kontroll", "kontroller")
+        }
+        for navn in ("def grunner_fra_formene", "def _stemmer", "SJEKKENE", "RETNINGENE", "RETNINGSORDENE"):
+            assert f"ki_formene: {navn}" in hoder, navn
+
 
 class TestPorten:
     def test_den_falske_modellen_oppfyller_porten(self):
