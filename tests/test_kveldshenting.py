@@ -153,6 +153,20 @@ def _tidene() -> list[str]:
     return [f"{(foerste + n) // 60:02d}:{(foerste + n) % 60:02d}" for n in range(0, lengde, steg)]
 
 
+def test_siste_kjoering_i_boersdag_er_den_siste_i_skriptet():
+    """Story 2.28 del 2 (B6): ville feilet hvis klokkeslettet banneret regner
+    med, var et annet enn den siste tiden jobben starter, eller hvis målingen
+    av omsetning hadde sitt eget."""
+    import boersdag
+    import omsetning
+
+    siste = getattr(boersdag, "SISTE_KJOERING", None)
+    assert siste is not None, "boersdag.SISTE_KJOERING finnes ikke"
+    assert f"{siste:%H:%M}" == _tidene()[-1]
+    kilden = Path(omsetning.__file__).read_text(encoding="utf-8")
+    assert "time(23, 45)" not in kilden and "SISTE_KJOERING" in kilden
+
+
 def test_jobben_gaar_hver_dag_fra_22_15_hver_halvtime_til_23_45():
     """Ville feilet hvis jobben hadde andre tider enn i instruksjonen (punkt b):
     hver dag kl. 22:15, igjen hver halvtime til 23:45, ingen ny kjoering mens

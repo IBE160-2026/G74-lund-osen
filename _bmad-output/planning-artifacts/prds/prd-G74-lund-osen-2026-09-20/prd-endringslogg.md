@@ -2,7 +2,7 @@
 title: "Endringslogg for PRD-en"
 status: aktiv
 created: 2026-11-12
-updated: 2026-12-23T13:33
+updated: 2026-12-23T23:55
 ---
 
 # Endringslogg for PRD-en
@@ -2030,3 +2030,5 @@ Linjene fra 8.26 (FR-108) og 3.7 (§4.6, FR-608) kom inn med main 13.11 og står
 *Endret 2026-12-21 (story 8.54, f, gruppens svar 20.12 kl. 21:57):* FR-607: teksten om aksjen deles også i «Den siste måneden», en egen del etter «De siste 20 børsdagene», for setningen om hvor mange ganger retningen skiftet den siste måneden. Setningen sto før under «De siste 20 børsdagene». Prompten, formene og kontrollen er ikke endret. Teksten i FR-607 i `prd.md` er endret der den står. Spesifikasjonen er `spec-8-54-smaa-rettinger.md`.
 
 *Endret 2026-12-23 (story 2.28, gruppens svar 20.12 kl. 21:29 og 23:00, og AK1 og ECH2 i gjennomgangen, gruppens svar 23.12 kl. 13:20 og 13:35):* FR-402: før kl. 22 på en børsdag henter hentingen forrige børsdag når den mangler, også i en base som ikke er tom, og skriver vurderingene og KI-tekstene for den dagen én gang, gjennom unntaket fra AD-7. Var bare første henting i en tom base. Har dagen vurderinger, men ingen KI-tekster, lages de ved en start før kl. 22 uten kall. NFR-01: hentingen bruker aldri bonuskvoten, heller ikke kveldens. Var at bonuskvoten fullførte kveldens hovedhenting. Kan kvoten ikke leses, stopper hentingen med 0 kall. Var «henter likevel». Teksten i `prd.md` er endret der den står. Spesifikasjonen er `spec-2-28-siste-boersdag-naar-appen-aapnes.md`.
+
+*Endret 2026-12-23 (story 2.28, del 2, gruppens svar 23.12 kl. 21:42 og 22:48, og 21.12 kl. 22:03 og 22:10):* FR-101 («Hvor gamle dataene er»): stripa sier at nye kurser kan hentes nå bare når kallene rekker, og at forrige børsdag kan hentes før kl. 22 når den mangler. Datoen står bak ukedagen når dagen er mer enn tre dager fram. Var bare når den var en uke eller mer fram. FR-110: Innstillinger viser kallene til EODHD i den ekte versjonen. FR-412: en endring i lista står med neste børsdag fra kl. 23:45. Var «i kveld» til midnatt. NFR-01: hentingen og målingen lagrer kvoten i `kvote.json` ved siden av basen, og webserveren leser den derfra. Teksten i `prd.md` er endret der den står. Spesifikasjonen er `spec-2-28b-kallene-og-tekstene.md`.

@@ -58,6 +58,11 @@
     {#- Story 8.38 (AK15, spørsmål 7): utbyttet står i docs/hjelp.md. #}
     <p>Dine egne notater om aksjene, ett kort per aksje, med signalet den dagen og hva som skjedde etterpå. Samlet i «Mine notater». Appen sier aldri om noe var riktig. Av skjuler notatene, men sletter ingenting.</p>
   </div>
+  {#- Story 2.28 del 2 (svar 3c): kallene fra den siste lesingen, uten bryter. #}
+  {% if kallene %}<div class="valg" id="kallene">
+    <h2>Kall til EODHD</h2>
+    <p>{{ kallene }}</p>
+  </div>{% endif %}
   {#- Story 8.38 (AK14): linja nederst er flyttet opp i innledningen. #}
   {{ hjelpevindu("hjelp-innstillinger", "Innstillinger", [("", ["innstillinger"])]) }}
 </section>

@@ -118,7 +118,7 @@ import json
 import os
 import sqlite3
 import sys
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import date, datetime, time, timedelta, timezone
 from pathlib import Path
 from typing import Callable
@@ -131,6 +131,7 @@ from dotenv import load_dotenv
 # porten gjoer, saa en test som bytter ut boersdag.FOERSTE_AAR, gjelder ogsaa her.
 import boersdag
 import boerslista
+import kvotefil
 import lagring_fil
 import lagring_sqlite
 import valg
@@ -418,6 +419,71 @@ def les_kvotetall(svar: object, i_dag_gmt: date) -> tuple[int, int, int]:
     return brukt, grense, bonus
 
 
+class Kvotefoelger:
+    """Story 2.28 del 2 (B1, B2): lagrer kvoten i kvote.json ved siden av
+    basen (kvotefil.py), saa siden kan vise den uten nettkall (AD-10).
+
+    les og hent gis til hentingen i stedet for les_kvote og hent. Hver
+    vellykkede lesing av /api/user lagres. ferdig leser den en gang til
+    (gratis) naar det er gjort kall etter den siste lesingen. Kan den ikke
+    leses da, lagres tallet fra foer pluss kallene. En feil i skrivingen gir
+    en linje og endrer aldri hentingen eller koden den slutter med."""
+
+    def __init__(
+        self,
+        base_sti: Path,
+        les_kvote: Callable[[str], object],
+        klokke: Callable[[], datetime],
+        skriv: Callable[[str], None],
+        hent: Callable | None = None,
+    ):
+        self._base_sti, self._les_kvote, self._klokke, self._skriv = base_sti, les_kvote, klokke, skriv
+        self._hent = hent
+        self._nokkel: str | None = None
+        self._siste: kvotefil.Kvotelesing | None = None
+        self._kall = 0
+        self._meldt = False
+
+    def les(self, nokkel: str) -> object:
+        svar = self._les_kvote(nokkel)
+        naa_ = self._klokke().astimezone(timezone.utc)
+        try:
+            brukt, grense, _ = les_kvotetall(svar, naa_.date())
+        except UlesbarKvote:
+            return svar
+        self._nokkel, self._kall = nokkel, 0
+        self._siste = kvotefil.Kvotelesing(naa_, naa_.date(), brukt, grense)
+        self._lagre(self._siste)
+        return svar
+
+    def hent(self, *argumenter):
+        self._kall += 1
+        return self._hent(*argumenter)
+
+    def ferdig(self, les_paa_nytt: bool = True) -> None:
+        if self._siste is None or not self._kall:
+            return
+        if les_paa_nytt:
+            try:
+                self.les(self._nokkel)
+            except Exception:  # noqa: BLE001 - tallet regnes under i stedet
+                pass
+        if self._kall:
+            self._lagre(replace(self._siste, brukt=self._siste.brukt + self._kall))
+            self._kall = 0
+
+    def _lagre(self, lesing: kvotefil.Kvotelesing) -> None:
+        try:
+            kvotefil.lagre(self._base_sti, lesing)
+        except OSError as feil:
+            if not self._meldt:
+                self._skriv(
+                    f"{kvotefil.FILNAVN} kunne ikke skrives ({type(feil).__name__}), så siden viser ikke "
+                    "kallene som er igjen. Hentingen går som før."
+                )
+                self._meldt = True
+
+
 def tolk_kvote(svar: object, i_dag_gmt: date) -> tuple[int, int]:
     """(kall igjen av dagens, bonuskvoten extraLimit) - story 2.3, regel 15.
 
@@ -638,21 +704,25 @@ IGJEN_SENERE = (
 )
 
 
-def _kvelden(behov: int) -> str:
+def _kvelden(behov: int, igjen: int, naa_: datetime) -> str:
     """Story 2.3c: kveldens henting etter en henting paa dagtid, slik
     kvotesjekken gjoer det (gjennomgangen, BH1, ECH2, VG2, VG3). Story 2.28
     (svar 5a og b): hentingen bruker aldri bonuskvoten, og neste henting
-    etter at kvoten er nullstilt, henter dagen som forrige boersdag."""
-    return (
-        f"Kveldens henting etter kl. {_grensen()} trenger {behov} kall. Er det ikke nok igjen av "
-        "dagens, bruker den 0 kall, fordi hentingen aldri bruker bonuskvoten (story 2.28). Da "
-        "hentes dagens børsdag ved neste henting etter at kvoten er nullstilt ved midnatt GMT, "
+    etter at kvoten er nullstilt, henter dagen som forrige boersdag. Del 2
+    (AK12): med kallene som er igjen, og klokkeslettet i norsk tid."""
+    foerst = f"Nå er det {igjen} kall igjen av dagens, og kveldens henting trenger {behov}. "
+    if igjen >= behov:
+        return foerst + f"Den kan gjøres etter kl. {_grensen()}."
+    return foerst + (
+        "Derfor bruker den 0 kall, fordi hentingen aldri bruker bonuskvoten (story 2.28). "
+        f"Dagens børsdag hentes ved neste henting etter {kvotefil.nye_kall_fra(naa_)}, når kvoten er "
+        "nullstilt ved midnatt GMT, "
         f"med vurdering og KI-tekst når den hentingen skjer før kl. {_grensen()} neste børsdag. "
         "Ellers regnes signalet for den i ettertid (story 2.17)."
     )
 
 
-def _igjen_etter(foerste_henting: bool, behov: int = len(AKSJEUNIVERS) + 1, tom: bool = True) -> str:
+def _igjen_etter(foerste_henting: bool, kvelden: str, tom: bool = True) -> str:
     """Det kommandoen sier naar en aksje mangler kursen for boersdagen.
     Story 2.3c: etter foerste henting er basen ikke tom lenger, saa en ny
     kjoering paa dagtid gir 0 kall, og aksjen faar ikke kursen for den dagen.
@@ -668,7 +738,7 @@ def _igjen_etter(foerste_henting: bool, behov: int = len(AKSJEUNIVERS) + 1, tom:
         story = "story 2.28"
     return (
         f"{grunn}, så en ny henting før kl. {_grensen()} gir 0 kall, og "
-        f"aksjene som mangler, får ikke kursen for den dagen ({story}). {_kvelden(behov)}"
+        f"aksjene som mangler, får ikke kursen for den dagen ({story}). {kvelden}"
     )
 
 
@@ -1197,9 +1267,12 @@ def _hent_til_ny_fil(
             _rydd_etter_lista(None, mappe if laget_mappa else None)
         return False
     lagret = False
+    foelger = Kvotefoelger(base_sti, les_kvote, klokke, skriv, hent_liste)
+    ctrl_c = True
     try:
         with ut:
-            innhold = _hent_lista_med_kvoten(api_nokkel, hent_liste, les_kvote, klokke, skriv, minst)
+            innhold = _hent_lista_med_kvoten(api_nokkel, foelger.hent, foelger.les, klokke, skriv, minst)
+            ctrl_c = False
             if innhold is None:
                 return False
             ut.write(innhold)
@@ -1213,6 +1286,7 @@ def _hent_til_ny_fil(
     finally:
         if not lagret:
             _rydd_etter_lista(ny, mappe if laget_mappa else None)
+        foelger.ferdig(les_paa_nytt=not ctrl_c)
     # Gjennomgangen av 8.46, T9 (BL7): antallet i svaret staar i linja, saa et
     # avkortet svar synes i loggen ogsaa naar innlesingen feiler.
     antall = len(_aksjene_i(innhold))
@@ -1845,17 +1919,28 @@ def kjoer(
     nekt_demobase(base_sti, skriv)
     avbrutt = False
     ferdig = False
+    # Story 2.28 del 2: kvoten lagres for siden, ogsaa naar hentingen stopper.
+    # Klokka leses ikke flere ganger for det: tidspunktet er det hentingen sist
+    # leste, som i maal_omsetning.
+    sist_lest = oeyeblikk
+
+    def klokka_naa() -> datetime:
+        nonlocal sist_lest
+        sist_lest = klokke()
+        return sist_lest
+
+    foelger = Kvotefoelger(base_sti, les_kvote, lambda: sist_lest, skriv, hent)
     try:
         resultat = _henting(
             data_katalog,
             base_sti,
             oeyeblikk,
             api_nokkel,
-            hent,
+            foelger.hent,
             skriv,
-            klokke,
+            klokka_naa if klokke is not None else None,
             uten_tidskontroll=uten_tidskontroll,
-            les_kvote=les_kvote,
+            les_kvote=foelger.les,
             lista=lista,
             modell=modell,
         )
@@ -1868,6 +1953,8 @@ def kjoer(
         avbrutt = True
         raise
     finally:
+        # Etter Ctrl+C leses ingen kvote (T4 i 8.46); da regnes tallet.
+        foelger.ferdig(les_paa_nytt=ferdig)
         if oeyeblikk.tzinfo is not None:
             if hent_liste is not None and listemapper is not None and not avbrutt:
                 lista_klokke = klokke if klokke is not None else (lambda: oeyeblikk)
@@ -2348,6 +2435,7 @@ def _henting(
     # Story 2.8: indeksen etter aksjene, med ett kall. En feil stopper ingenting.
     indeks = hent_indeksen(api_nokkel, fra, til, hent, skriv)
     kall_brukt = resultat.kall_brukt + indeks.kall_brukt
+    kvelden = _kvelden(behov, max(igjen - kall_brukt, 0), oeyeblikk)
 
     tekst = json.dumps(lag_oyeblikksbilde(resultat, fra, til, hentet, indeks), ensure_ascii=False)
     try:
@@ -2431,11 +2519,11 @@ def _henting(
         skriv(
             f"Første henting gjelder børsdagen {dato.isoformat()}. Signalet lagres fra den dagen, og "
             "børsdagene før får signalet regnet i ettertid av kursene, uten KI-tekst. "
-            f"{_kvelden(behov)}"
+            f"{kvelden}"
         )
     elif foerste_henting:
         # Story 2.28: hva hentingen av forrige boersdag gir, og kvelden.
-        skriv(f"Hentingen før kl. {_grensen()} gjelder børsdagen {dato.isoformat()}. {_kvelden(behov)}")
+        skriv(f"Hentingen før kl. {_grensen()} gjelder børsdagen {dato.isoformat()}. {kvelden}")
 
     # FR-402: svaret er ikke fra boersdagen for noen av aksjene. Kursene og
     # fila staar, og vurderingen har grunnen kurs_ikke_fra_dagen. Samme
@@ -2445,7 +2533,7 @@ def _henting(
         skriv(
             f"Svaret har ikke kursen for børsdagen {dato.isoformat()} for "
             f"{len(uten_dagen)} aksjer: {', '.join(uten_dagen)} (FR-402). "
-            f"Kursene og fila står. {_igjen_etter(foerste_henting, behov, tom_base)}"
+            f"Kursene og fila står. {_igjen_etter(foerste_henting, kvelden, tom_base)}"
         )
     # Svar 5 (ECH1): en aksje som feilet i hentingen, mangler ogsaa dagens
     # kurs, og gir kode 1 som et svar uten dagen.
@@ -2453,7 +2541,7 @@ def _henting(
     if feilet:
         skriv(
             f"{len(feilet)} aksjer feilet i hentingen og mangler kursen for "
-            f"børsdagen {dato.isoformat()}: {', '.join(feilet)}. {_igjen_etter(foerste_henting, behov, tom_base)}"
+            f"børsdagen {dato.isoformat()}: {', '.join(feilet)}. {_igjen_etter(foerste_henting, kvelden, tom_base)}"
         )
     # Story 2.24 (G6 i kodegjennomgangen av v1): et svar som ikke ble skrevet,
     # for eksempel et delvis svar, gir ogsaa kode 1, og utskriften sier det.
@@ -2461,7 +2549,7 @@ def _henting(
     if ikke_skrevet:
         skriv(
             f"{len(ikke_skrevet)} aksjer ble ikke skrevet til basen: {', '.join(ikke_skrevet)}. "
-            f"Basen har kursene den hadde for dem før hentingen. {_igjen_etter(foerste_henting, behov, tom_base)}"
+            f"Basen har kursene den hadde for dem før hentingen. {_igjen_etter(foerste_henting, kvelden, tom_base)}"
         )
     if uten_dagen or feilet or skrevne != set(serier):
         sys.exit(1)

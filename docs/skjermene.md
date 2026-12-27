@@ -2,7 +2,7 @@
 title: "Skjermene i OSE Signal"
 status: aktiv
 created: 2026-11-22
-updated: 2026-12-26T08:45
+updated: 2026-12-26T23:22
 ---
 
 # Skjermene i OSE Signal
@@ -225,7 +225,7 @@ Ingen ny skjerm: hentingen retter bransjen i basen for en egen aksje, og sidene 
 
 ### 2.28 Siste børsdag når appen åpnes
 
-Ingen skjerm i del 1: hentingen før kl. 22 henter forrige børsdag når den mangler, og bruker aldri bonuskvoten. Demoen henter aldri, så bildene viser det samme som før. Del 2 endrer tekstene om kallene og statusen. Storyen står i review og er ikke flettet. [Spesifikasjonen](../_bmad-output/implementation-artifacts/spec-2-28-siste-boersdag-naar-appen-aapnes.md)
+Ingen skjerm i del 1: hentingen før kl. 22 henter forrige børsdag når den mangler, og bruker aldri bonuskvoten. Demoen henter aldri, så bildene viser det samme som før. Del 2 endrer tekstene om kallene og statusen, uten nytt bilde: kallene og stripa vises bare i den ekte versjonen, og demoen viser dem ikke, så bildene viser det samme som før. Del 1 er flettet i #258, og del 2 står i review og er ikke flettet. [Spesifikasjonen](../_bmad-output/implementation-artifacts/spec-2-28-siste-boersdag-naar-appen-aapnes.md)
 
 ### 2.29 Lista over Oslo Børs hentes på nytt
 

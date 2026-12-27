@@ -14,13 +14,14 @@ rad som er eldre enn de andre, under selskapsnavnet (story 1.4c).
 
 from collections.abc import Callable
 from dataclasses import dataclass, replace
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
 import boersdag
 from boersdag import UtenforKalenderen
 from justeringsdager import er_justeringsdag
 from kursdata import Aksje, Kursrad
+from kvotefil import Kvotelesing, er_fra_i_dag, igjen_i_dag, nye_kall_fra
 from oversiktsdata import Oversiktspost
 from signalberegning import BLANDET, INGEN, NEGATIV, POSITIV, STANDARD, Parametre, nodvendige_dager
 from tallformat import dato, fortegn, tall, ukedag
@@ -767,17 +768,87 @@ def grensen_som_tekst() -> str:
     return f"kl. {grense.hour}" if not grense.minute else f"kl. {grense:%H.%M}"
 
 
-def neste_henting_tekst(kursdag: date, naa: datetime) -> str | None:
+@dataclass(frozen=True)
+class Kallgrunnlag:
+    """Story 2.28 del 2 (B7, B8): det stripa trenger for aa vite om kallene
+    rekker. lesing er den siste lesingen av kvoten. behov er kallene kveldens
+    henting trenger, med oenskene som venter, og behov_foer_kvelden er de for
+    lista som den er. nyeste_kursdag er den nyeste blant aksjene i lista.
+    forrige_uten_vurdering er om forrige boersdag ikke har noen vurdering, saa
+    en henting foer TIDSGRENSE henter den (del 1)."""
+
+    lesing: Kvotelesing
+    behov: int
+    behov_foer_kvelden: int
+    nyeste_kursdag: date
+    forrige_uten_vurdering: bool
+
+
+def _kallene_rekker_ikke(kursdag: date, naa: datetime, kall: Kallgrunnlag) -> str | None:
+    """Teksten naar kvoten eller del 1 endrer det neste_henting sier, ellers
+    None. Reiser UtenforKalenderen som neste_henting."""
+    idag = boersdag.norsk_dato(naa)
+    igjen = igjen_i_dag(kall.lesing, naa)
+    senere = f"nye kurser tidligst etter {nye_kall_fra(naa)}, når det er nye kall"
+    if boersdag.er_boersdag(idag) and naa.astimezone(boersdag.OSLO).time() < boersdag.TIDSGRENSE:
+        if kall.forrige_uten_vurdering and kursdag < boersdag.forrige_boersdag(idag):
+            return "nye kurser kan hentes nå" if igjen >= kall.behov_foer_kvelden else senere
+        # Foer midnatt GMT, kl. 01 eller 02 norsk tid, er kvoten gaarsdagens,
+        # og kvelden har nye kall.
+        samme_doegn = naa.astimezone(timezone.utc).date() == idag
+        if samme_doegn and igjen < kall.behov:
+            return (
+                f"{tall(igjen, 'heltall')} kall igjen i dag, og kveldens henting trenger {tall(kall.behov, 'heltall')}. "
+                f"Dagens kurser kommer tidligst ved neste henting etter {nye_kall_fra(naa)}."
+            )
+        return None
+    if boersdag.neste_henting(kursdag, naa) is not None:
+        return None
+    # Har noen av aksjene dagen, henter et nytt forsoek bare de som mangler
+    # (2.3b), og det holder med ett kall.
+    behov = 1 if kall.nyeste_kursdag >= boersdag.innevaerende_boersdag(idag) else kall.behov
+    return senere if igjen < behov else None
+
+
+def kallene_er_brukt_tekst(lesing: Kvotelesing | None, naa: datetime) -> str | None:
+    """Story 2.28 del 2 (svar 3c, B4): tallet i stripa, bare naar dagens kall i
+    GMT er brukt opp."""
+    if lesing is None or not er_fra_i_dag(lesing, naa) or igjen_i_dag(lesing, naa) > 0:
+        return None
+    # Gjennomgangen av del 2, AK1: tallene etter regel 21, som «100 000».
+    return f"alle {tall(lesing.grense, 'heltall')} kall er brukt, nye fra {nye_kall_fra(naa)}"
+
+
+def kallene_tekst(lesing: Kvotelesing | None, naa: datetime) -> str:
+    """Story 2.28 del 2 (B3): kallene i Innstillinger. En lesing fra et
+    tidligere doegn i GMT vises aldri som dagens."""
+    if lesing is None:
+        return "Kallene er ikke sjekket ennå. De sjekkes ved neste henting."
+    sjekket = lesing.sjekket.astimezone(boersdag.OSLO)
+    if not er_fra_i_dag(lesing, naa):
+        dagen = f"{ukedag(sjekket.date())} {dato(sjekket.date(), boersdag.norsk_dato(naa).year)}"
+        return f"Kallene er ikke sjekket i dag. Sist sjekket {dagen} kl. {sjekket:%H.%M}."
+    return (
+        f"{tall(lesing.brukt, 'heltall')} av {tall(lesing.grense, 'heltall')} kall brukt i dag "
+        f"(sist sjekket kl. {sjekket:%H.%M}). "
+        f"Nye kall fra {nye_kall_fra(naa)}."
+    )
+
+
+def neste_henting_tekst(kursdag: date, naa: datetime, kall: Kallgrunnlag | None = None) -> str | None:
     """Story 8.19 (U60): det som staar bak «Oppdatert …» i den ekte
     versjonen, naar nye kurser tidligst kan hentes. kursdag er den siste
     kursdagen i basen, den eldste blant aksjene i lista, som sidens_dato
     (spoersmaal 10). «i kveld» og «i morgen» naar dagen er i dag eller i
-    morgen, ukedagen innen en uke, og ellers ukedagen og datoen. None naar
-    kalenderen ikke dekker dagen (NFR-08)."""
+    morgen, ukedagen innen tre dager, og ellers ukedagen og datoen. None naar
+    kalenderen ikke dekker dagen (NFR-08). Med kall (story 2.28 del 2) sier
+    den ogsaa naar kallene ikke rekker; uten er teksten som foer."""
     # Gjennomgangen (ECH4): noe annet enn en dato gir aldri en tekst.
     if not isinstance(kursdag, date) or isinstance(kursdag, datetime):
         return None
     try:
+        if kall is not None and (tekst := _kallene_rekker_ikke(kursdag, naa, kall)):
+            return tekst
         dag = boersdag.neste_henting(kursdag, naa)
     except UtenforKalenderen:
         return None
@@ -788,16 +859,22 @@ def neste_henting_tekst(kursdag: date, naa: datetime) -> str | None:
     return f"nye kurser fra {naar} {kl}" if foran else f"nye kurser fra {kl} {naar}"
 
 
+# Story 2.28 del 2 (1b): fredag til mandag er tre dager og gir bare ukedagen.
+DAGER_UTEN_DATO = 3
+
+
 def _dagen_som_tekst(dag: date, idag: date) -> tuple[str, bool]:
     """Dagen slik stripa og statusene skriver den, og om den staar foran
-    klokkeslettet: «i kveld» og «i morgen» staar etter, og ukedagen innen en
-    uke, eller ukedagen og datoen, staar foran (story 8.19 og 9.27)."""
+    klokkeslettet: «i kveld» og «i morgen» staar etter, og ukedagen, eller
+    ukedagen og datoen, staar foran (story 8.19 og 9.27). Datoen er med naar
+    dagen er mer enn DAGER_UTEN_DATO fram (story 2.28 del 2, gruppens svar
+    23.12 kl. 22:48, 1b). Foer det var grensen en uke."""
     dager = (dag - idag).days
     if dager == 0:
         return "i kveld", False
     if dager == 1:
         return "i morgen", False
-    if dager < 7:
+    if dager <= DAGER_UTEN_DATO:
         return ukedag(dag), True
     return f"{ukedag(dag)} {dato(dag, idag.year)}", True
 
@@ -806,8 +883,8 @@ def oensket_hentes_tekst(naa: datetime) -> str:
     """Story 9.27 (spoersmaal 3 i 9.25, gruppens svar 23.11 kl. 14:49): naar
     hentingen tidligst tar et oenske fra siden, i statusene i «Dine egne
     aksjer» og «Følg en aksje» og de andre stedene som sier naar en aksje
-    tas inn eller ut: «i kveld etter kl. 22» paa en boersdag, helt til
-    midnatt (svaret 23.11 kl. 22:25), og ellers neste boersdag, som «i morgen
+    tas inn eller ut: «i kveld etter kl. 22» paa en boersdag til kl. 23:45
+    (story 2.28 del 2, AK14), og ellers neste boersdag, som «i morgen
     etter kl. 22» en soendag eller «mandag etter kl. 22» en loerdag. Dagen
     regnes i boersdag.neste_henting_av_oensket og skrives som i stripa.
     Dekker kalenderen ikke dagen, staar bare klokkeslettet (NFR-08)."""
@@ -833,7 +910,13 @@ def kursene_kommer_tekst(inn: date, naa: datetime) -> str:
     mangler kursen for forrige boersdag, med den nye dagens kall
     (nytt_forsoek i fetch_prices). En aksje som tas inn en fredag kveld, faar
     derfor kursene loerdag kveld, ikke mandag. Ingen dag slaas opp i
-    kalenderen, saa NFR-08 er ikke i spill."""
+    kalenderen, saa NFR-08 er ikke i spill.
+
+    Story 2.28 del 2 (svar 3a, 23.12 kl. 21:42): fra SISTE_KJOERING gaar ingen
+    ny kjoering den dagen, saa det er tidligst dagen etter."""
     idag = boersdag.norsk_dato(naa)
-    naar, _ = _dagen_som_tekst(max(inn + timedelta(days=1), idag), idag)
+    tidligst = idag
+    if naa.astimezone(boersdag.OSLO).time() >= boersdag.SISTE_KJOERING:
+        tidligst += timedelta(days=1)
+    naar, _ = _dagen_som_tekst(max(inn + timedelta(days=1), tidligst), idag)
     return f"{naar} etter {grensen_som_tekst()}"

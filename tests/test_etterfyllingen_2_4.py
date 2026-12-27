@@ -416,7 +416,9 @@ class TestHovedindeksenAleneEtterGjennomgangen:
             return _hent(FREDAG)(ticker, noekkel, *resten)
 
         fp.kjoer(raa, base, self.SENERE, lambda: NOEKKEL, hent, lambda _: None, les_kvote=les)
-        assert sett == [NOEKKEL, NOEKKEL]
+        # Rettet 2026-12-23 (story 2.28 del 2, B1): kvoten, kallet og kvoten
+        # etter kallet. Var to.
+        assert sett == [NOEKKEL, NOEKKEL, NOEKKEL]
         assert FREDAG in _indeksdatoer(base)
 
     def test_kvoten_fra_gaarsdagen_er_0_brukt_i_dag(self, stier):

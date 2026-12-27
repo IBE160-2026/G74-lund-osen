@@ -2,7 +2,7 @@
 title: 'Story 2.28: Siste børsdag når appen åpnes'
 type: 'feature'
 created: '2026-12-19'
-updated: '2026-12-23T17:34'
+updated: '2026-12-23T22:48'
 status: 'review'
 route: 'dispatch'
 baseline_commit: '46b65544'
@@ -427,7 +427,11 @@ Lest inn 21.12 kl. 22:01 på grenen `story-2-28-siste-boersdag` i worktreen
      | Mandag–torsdag kl. 23:45–23:59 | «i kveld etter kl. 22» | «i morgen etter kl. 22» |
      | Fredag kl. 23:45–23:59 | «i kveld etter kl. 22» | «mandag etter kl. 22» |
      | Ons 23.12 kl. 23:45–23:59 | «i kveld etter kl. 22» | «mandag 28.12 etter kl. 22» |
-     | Lørdag, søndag og helligdager | neste børsdag | uendret |
+     | Lørdag, søndag og helligdager | neste børsdag | uendret, men med datoen når dagen er mer enn tre dager fram, som torsdag 24.12: «mandag 28.12 etter kl. 22» |
+
+     *Rettet 2026-12-23 (gruppens svar kl. 22:48, 1b i `spec-2-28b-kallene-og-tekstene.md`):*
+     raden over sa bare «uendret». Datoen står bak ukedagen overalt når dagen er mer enn
+     tre dager fram, også i stripa. Ordlyden fra `_dagen_som_tekst` endres altså der.
 
      Kl. 23:45 blir en konstant i `src/boersdag.py`, med en test som sjekker at den er
      den siste tiden i `start/legg-inn-kveldshentingen.ps1`. Svaret 23.11 kl. 22:25

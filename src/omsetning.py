@@ -59,7 +59,7 @@ import lagring_sqlite
 # Story 2.20: KVOTE leses som valg.KVOTE naar maalingen gaar, ikke som et eget
 # tall her.
 import valg
-from boersdag import OSLO, UtenforKalenderen, innevaerende_boersdag, norsk_dato
+from boersdag import OSLO, SISTE_KJOERING, UtenforKalenderen, innevaerende_boersdag, norsk_dato
 
 # Lista over aksjene paa Oslo Boers fra §40. Svaret paa S1 (10.12 kl. 00:05):
 # fila og datoen staar i boerslista.py, som webserveren kan importere. Story
@@ -68,6 +68,7 @@ from boersdag import OSLO, UtenforKalenderen, innevaerende_boersdag, norsk_dato
 from boerslista import boerslista_dato  # noqa: F401
 from fetch_prices import (
     BASEFEIL,
+    Kvotefoelger,
     UlesbarKvote,
     _aapne_for_sjekken,
     _uten_noekkel,
@@ -89,9 +90,8 @@ AKSJETYPE = "Common Stock"
 
 PREFIKS = "omsetning"
 
-# Jobbens siste kjoering. Fra da stopper ikke en manglende kurs maalingen
-# (avgjoerelsen 28.10 kl. 23:19, d).
-KL_23_45 = time(23, 45)
+# Jobbens siste kjoering er boersdag.SISTE_KJOERING. Fra da stopper ikke en
+# manglende kurs maalingen (avgjoerelsen 28.10 kl. 23:19, d).
 
 # Story 2.13b: saa mange kall staar alltid igjen i bonuskvoten med med_bonus.
 BONUSGULV = 200
@@ -612,7 +612,7 @@ def maal_omsetning(
             f"Basen finnes ikke, så ingen henting er gjort for {boersdag.isoformat()}. Målingen venter. 0 kall brukt."
         )
         return 1
-    if mangler and not natt and start.astimezone(OSLO).time() < KL_23_45:
+    if mangler and not natt and start.astimezone(OSLO).time() < SISTE_KJOERING:
         skriv(
             f"{', '.join(mangler)} mangler kursen for {boersdag.isoformat()}. Hentingen og nye forsøk får "
             "kallene først, så målingen venter. 0 kall brukt."
@@ -621,7 +621,7 @@ def maal_omsetning(
     # Story 2.4 (gjennomgangen, ECH1): mangler bare hovedindeksen dagen,
     # henter en ny kjoering den alene med ett kall, og maalingen venter paa
     # samme maate, saa den ikke bruker kallet foerst.
-    if not mangler and start.astimezone(OSLO).time() < KL_23_45 and indeksen_mangler(base_sti, boersdag):
+    if not mangler and start.astimezone(OSLO).time() < SISTE_KJOERING and indeksen_mangler(base_sti, boersdag):
         skriv(
             f"{HOVEDINDEKS.navn} mangler kursen for {boersdag.isoformat()}. Hentingen får kallet først "
             "(story 2.4), så målingen venter. 0 kall brukt."
@@ -670,6 +670,18 @@ def maal_omsetning(
         return 1
 
     nokkel = api_nokkel()
+    # Story 2.28 del 2 (B1): hver lesing lagres i kvote.json, for siden.
+    # Maalingen leser kvoten etter hvert kall, saa det siste tallet er med.
+    # Klokka leses ikke flere ganger for det: tidspunktet er det fra rett foer
+    # kallet (ECH6).
+    sist_lest = start
+
+    def klokka_naa() -> datetime:
+        nonlocal sist_lest
+        sist_lest = klokke()
+        return sist_lest
+
+    les_kvote = Kvotefoelger(base_sti, les_kvote, lambda: sist_lest, skriv).les
     try:
         brukt, grense, bonus, dato = _les(les_kvote, nokkel)
     except Stopp as stopp:
@@ -751,7 +763,7 @@ def maal_omsetning(
             if med_bonus and fra_bonusen and bonus_naa - 1 < BONUSGULV:
                 raise Stopp(f"extraLimit er {bonus_naa}, og neste kall ville gitt under {BONUSGULV} i bonuskvoten.")
             bonus_foer = bonus_naa
-            if klokke().astimezone(timezone.utc).date() != i_dag_gmt:
+            if klokka_naa().astimezone(timezone.utc).date() != i_dag_gmt:
                 raise Stopp(f"Datoen i GMT er ikke lenger {i_dag_gmt.isoformat()}.")
             try:
                 svar = hent(f"{symbol}.OL", nokkel, fra.isoformat(), til.isoformat())

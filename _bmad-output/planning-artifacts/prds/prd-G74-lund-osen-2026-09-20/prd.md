@@ -2,7 +2,7 @@
 title: "PRD — OSE Signal"
 status: aktiv
 created: 2026-09-20
-updated: 2026-12-23T18:33
+updated: 2026-12-23T23:55
 ---
 
 # PRD — OSE Signal
@@ -472,13 +472,18 @@ Tidsstempler vises i norsk tid.
 
 I den ekte versjonen står det bak tidspunktet når nye kurser tidligst kan
 hentes, for eksempel «nye kurser fra kl. 22 i kveld». Dagen regnes av den siste
-kursdagen i basen og børskalenderen. Linja sier ikke om kursene blir hentet,
+kursdagen i basen og børskalenderen, og datoen står bak ukedagen når dagen er mer
+enn tre dager fram. Mangler forrige børsdag før kl. 22, står det at den kan hentes
+nå. Linja regner også med kallene som er igjen etter siste sjekk (NFR-01). Rekker
+de ikke, sier den når det kommer nye kall. Er alle brukt, står det i stripa.
+Linja sier ikke om kursene blir hentet,
 fordi det avhenger av at appen eller kveldsjobben kjører. Demoen henter ikke og
 viser ikke linja.
 
 *Konsekvenser:*
 - Med én aksje hentet tidligere enn de andre viser stripa den eldste tiden, og raden har sin egen.
 - I den ekte versjonen står «nye kurser fra kl. 22 i kveld» bak tidspunktet når neste børsdag er i dag, og demoen har ingen slik linje.
+- Med for få kall igjen til neste henting står det ikke «nye kurser kan hentes nå».
 - Med én aksje med en eldre dag har overskriften den eldre ukedagen.
 
 ##### Navigasjon til aksjedetaljen
@@ -712,9 +717,13 @@ sidene, lagres i basen og overlever en omstart. Det er ingen innlogging, så val
 maskinen. Bryteren ved hver KI-tekst (FR-601) styrer det samme valget som «Vis
 KI-tekst», så de to viser aldri hver sin verdi.
 
+I den ekte versjonen står også «Kall til EODHD»: hvor mange av dagens kall som er
+brukt, når det sist ble sjekket, og når det kommer nye kall. Demoen viser det ikke.
+
 *Konsekvenser:*
 - Et valg som slås av, er av på alle sidene og etter en omstart.
 - Bryteren ved KI-teksten og bryteren i Innstillinger viser samme verdi.
+- En sjekk av kallene fra et tidligere døgn i GMT vises ikke som dagens.
 - Med «Vis notater» av står verken notatene, knappen «Mine notater» eller panelet på sidene, og ingen notat er slettet.
 
 #### FR-111 — Min liste
@@ -1324,7 +1333,9 @@ ledige.». En nittende
 avvises med en forklaring. En aksje brukeren har valgt selv, merkes «Egen».
 
 - En endring tas i bruk ved neste henting, på en børsdag. Webserveren skriver bare
-  ønsket og henter aldri, og siden sier at endringen venter.
+  ønsket og henter aldri, og siden sier at endringen venter, og hvilken dag den
+  tidligst tas i bruk. På en børsdag er det samme kveld til kl. 23:45, når
+  kveldsjobben går siste gang, og etter det neste børsdag.
 - En aksje som tas ut, beholder kursene og vurderingene sine og er «ikke i lista»
   fra den dagen (FR-409). Tas den inn igjen, begynner kveldens vurderinger på
   nytt, og dagene mellom får signalet regnet i ettertid når kursene finnes, merket
@@ -1904,6 +1915,11 @@ Hentingen bruker aldri bonuskvoten (`extraLimit`), heller ikke kveldens. Er det
 færre kall igjen av dagens 20 enn hentingen trenger, blir det 0 kall, og
 utskriften sier det. Kan kvoten ikke leses, blir det også 0 kall. Nye forsøk og målingen av omsetning bruker heller ikke bonuskvoten.
 Unntaket er kjøringen 10.11 i FR-413.
+
+Hentingen og målingen leser kvoten gratis og lagrer det siste tallet i en fil ved
+siden av basen. Webserveren viser tallet derfra (FR-110) og gjør ingen nettkall.
+Kvoten nullstilles ved midnatt GMT, kl. 01 norsk tid om vinteren og kl. 02 om
+sommeren.
 
 Ett bulk-kall er ikke et alternativ, fordi det koster 100 kall. Ett kall per
 symbol er eneste vei, og det er denne begrensningen som gir lista på 15.

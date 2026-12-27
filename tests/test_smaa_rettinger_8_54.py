@@ -340,6 +340,9 @@ class TestBanneret:
             (datetime(2026, 10, 17, 12, 0, tzinfo=timezone.utc), "mandag etter kl. 22"),
             (datetime(2026, 10, 18, 12, 0, tzinfo=timezone.utc), "i morgen etter kl. 22"),
             (datetime(2026, 10, 13, 12, 0, tzinfo=timezone.utc), "i kveld etter kl. 22"),
+            # Story 2.28 del 2 (AK14): kl. 23:45 i Oslo, om sommeren og 23.12.
+            (datetime(2026, 10, 13, 21, 45, tzinfo=timezone.utc), "i morgen etter kl. 22"),
+            (datetime(2026, 12, 23, 22, 45, tzinfo=timezone.utc), "mandag 28.12 etter kl. 22"),
         ],
     )
     def test_dagen_i_banneret(self, ekte, monkeypatch, klokka, dagen):  # noqa: F811
@@ -357,7 +360,19 @@ class TestBanneret:
         «… venter på hentingen etter kl. 22.»."""
         hjelpen = (ROT / "docs" / "hjelp.md").read_text(encoding="utf-8")
         assert "venter på hentingen etter kl. 22." not in hjelpen
-        assert "«1 endring i lista venter på hentingen i kveld etter kl. 22.» hele dagen til midnatt" in hjelpen
+        # Rettet 2026-12-23 (story 2.28 del 2, AK14): var «hele dagen til midnatt».
+        assert "«1 endring i lista venter på hentingen i kveld etter kl. 22.» til kl. 23:45" in hjelpen
+        assert "«mandag 28.12 etter kl. 22»" in hjelpen and "til midnatt, også etter kl. 22" not in hjelpen
+        # Rettet 2026-12-26 (story 2.28 del 2, gjennomgangen BL1, svaret 24.12 kl. 23:20):
+        # statusen sier neste børsdag fra kl. 23:45, ikke «i kveld» til midnatt.
+        assert "selv om statusen sier «i kveld» til midnatt" not in hjelpen
+        assert "tas først neste børsdag, som statusen sier fra kl. 23:45." in hjelpen
+        # Gjennomgangen BL3: «kan hentes nå» bare når kallene er sjekket og rekker.
+        assert "står det også «kan hentes nå», men bare når kallene er sjekket og rekker." in hjelpen
+        # Gjennomgangen BL2 (svar 3a): «Tatt inn …» sier «i morgen» fra kl. 23:45.
+        assert (
+            "og fra dagen etter «i kveld etter kl. 22» til kl. 23:45 og «i morgen etter kl. 22» etter det," in hjelpen
+        )
         assert "«mandag etter kl. 22» lørdag og «i morgen etter kl. 22» søndag" in hjelpen
         assert "alltid med «i kveld etter kl. 22» og «(Demoen henter ikke.)» til slutt" in hjelpen
         assert "og dagen i parentes etter endringen" in hjelpen

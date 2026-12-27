@@ -2,7 +2,7 @@
 title: "Kvalitetssikring"
 status: aktiv
 created: 2026-10-03
-updated: 2026-12-26T08:45
+updated: 2026-12-26T23:22
 ---
 
 # Kvalitetssikring
@@ -562,6 +562,7 @@ sist i dokumentet.
 | 9.8 Kopien `.agents/skills/` tas bort | `b5395e9` (#65) | 1 (8, S1–S8) | – S5 ble først ikke brukt, fordi erstatningen ikke traff, og ble fanget da den ble kjørt på nytt | `S/spec-9-8-agents-kopien-bort.md` |
 | 2.28 Siste børsdag når appen åpnes, del 1 (review, ikke flettet): svarene 20.12 kl. 21:29 og 23:00 og 22.12 kl. 11:55; hele settet lokalt i åtte deler 22.12 før rettingene av fire tester, ikke etter | grenen `story-2-28-siste-boersdag`, ikke flettet | 1 (koden på main, `46b65544`) | ingen overlevde; testene for bildet fra starten (`b7d94ced`) er ikke prøvd mot koden før `bbd0e508` | `S/spec-2-28-siste-boersdag-naar-appen-aapnes.md` |
 | 4.5 Retningssetningen ferdig, dag-6 (review, ikke flettet): gruppens svar 23.12 kl. 13:18, 13:26, 13:48, 18:20, 19:32, 21:32 og 21:36; hele settet lokalt i fire deler og `--dokumentene` 24.12 etter rebasen på `c8f47ec5`, med to feil i `test_skjermene_9_26.py` som er rettet 26.12 | grenen `story-4-5-retningssetningen-ferdig`, ikke flettet | 3 (koden på main, `c8f47ec5`; koden før regelen om ‹ ›; koden før rettingene etter gjennomgangen) | ingen overlevde | `S/spec-4-5-retningssetningen-ferdig.md` |
+| 2.28 Siste børsdag når appen åpnes, del 2 (review, ikke flettet): gruppens svar 23.12 kl. 21:42, 22:48 og 22:57 og 24.12 kl. 23:20; rebaset på `2df332d6` 26.12, og hele settet er ikke kjørt etter rebasen ennå | grenen `story-2-28-del-2`, ikke flettet | 3 (koden før del 2, `df0290c0`; stripa med `behov` og `behov_foer_kvelden` byttet; `kvotefil.les` uten sjekken av typene) | ingen overlevde | `S/spec-2-28b-kallene-og-tekstene.md` |
 
 **Ingen story mangler.** Lista er satt sammen fra storyene med status `done`
 eller `review` i `sprint-status.yaml` (21 storyer) og squash-commitene med
@@ -1856,6 +1857,7 @@ det. Linjene er hentet fra spesifikasjonene og commitmeldingene 03.10.
 | 2.27, rettingen | 1: koden før rettingen, på `dc42ebbf`, der basen bare åpnes når et ønske venter eller en egen aksje mangler kurser | fanget av `tests/test_bransjen_rettes_uten_oensker_2_27.py` (4 av 7 feilet før rettingen; de tre andre vokter at basen ikke åpnes); de fire testene etter gjennomgangen er ikke mutasjonsprøvd | `S/spec-2-27-bransjen-rettes-uten-oensker.md` |
 | 2.28, del 1, testene først | 1: koden på main (`46b65544`), før `bbd0e508` og `d0d704f3` | fanget av `tests/test_siste_boersdag_2_28.py`: 18 av 51 tester feilet mot main (`e539f1a1`). Testene for bildet fra starten (`b7d94ced`) er ikke mutasjonsprøvd | `S/spec-2-28-siste-boersdag-naar-appen-aapnes.md` |
 | 4.5, testene først | 3, prøvd 26.12 på commitene etter rebasen: koden på main (`c8f47ec5`), før `d72a743c`; koden før regelen om ‹ › (`02fdcedc`); og koden før BL1 og TH3 (`bc511c45`) | fanget av `tests/test_retningssetningen_4_5.py`: 80 av 113 tester feilet mot main (`bc0dca4a`); 4 av 203 i `tests/test_ki_dagen.py` og `tests/test_retningssetningen_4_5.py` før regelen om ‹ › (`b571e15a`); 2 av 255 i de fire filene før BL1 og TH3 (`56acdc3f`) | `S/spec-4-5-retningssetningen-ferdig.md` |
+| 2.28, del 2, testene først | 3: koden før del 2 (`df0290c0`), prøvd 23.12 før `9fbc5b42`, `1a354abd`, `787e6af6` og `f45fbbf4`; og 26.12 to endringer gjort i minnet med en plugin i scratchpad, uten å endre filene: feltene `behov` og `behov_foer_kvelden` byttet, og `kvotefil.les` uten sjekken av typene | fanget av `tests/test_kallene_og_tekstene_2_28b.py`: 26 av 33 tester feilet før koden (de 7 andre er vern), og 15 av 157 i de fem andre filene (`e71b9c56` og `7204f908`); 2 av 2 i `test_oenskene_som_venter` med feltene byttet (`69b972fd`); 6 av 12 i `test_uten_en_fil_som_kan_leses` uten sjekken av typene (`2b968fbf`) | `S/spec-2-28b-kallene-og-tekstene.md` |
 | 2.20, rettingen | 1: koden før rettingen, på `cded207e`, der målingen tar de eldste først alle dager | fanget av `tests/test_loerdagsmaalingen_2_20.py` (28 av 36 feilet før rettingen; de åtte andre vokter det som skal være uendret); de to testene etter gjennomgangen er ikke mutasjonsprøvd | `S/spec-2-20-loerdagsmaalingen.md` |
 | 8.34, rettingen | 3: koden før rettingen, på `fc11d6fa`; overskriften der telleren og nevneren telles av to mengder, på `8df41071`; og koden før rettingene etter svarene 07.12, på `483bbb30` | fanget av `tests/test_aksjer_som_venter_8_34.py` (40 av 54 feilet før rettingen, i versjonen som lot seg samle; 2 av 4 før rettingen av telleren; 28 av 95 før rettingene etter svarene) | `S/spec-8-34-aksjer-som-venter.md` |
 | 8.36, rettingen | 1: malene før rettingen, på `187370d8`, der hoppene går til `#aksjene` og valget står ved tittelen i Min liste | fanget av `tests/test_hoppene_8_36.py` (56 av 65 feilet før rettingen; de ni andre vokter det som skal være uendret); testen for tom Min liste er prøvd ved å fjerne hver lukking | `S/spec-8-36-hoppene.md` |

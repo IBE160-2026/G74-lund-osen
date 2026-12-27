@@ -515,7 +515,12 @@ class TestStripaOgOppdatert:
         assert len(avsnitt) == 3
         tekst = uten_merker(vinduet)
         assert "Oppdatert: når kursene sist ble hentet, i norsk tid." in tekst
-        assert "Neste henting: tidligst kl. 22 en børsdag." in tekst
+        # Rettet 2026-12-23 (story 2.28 del 2, gruppens svar kl. 23:52): her sluttet setningen med «en børsdag.».
+        # Rettet 2026-12-26 (story 2.28 del 2, gjennomgangen BL3, svaret 24.12 kl. 23:20).
+        assert (
+            "Neste henting: tidligst kl. 22 en børsdag, eller før når forrige børsdag mangler og kallene rekker."
+            in tekst
+        )
         assert "Ingen kurser ennå: appen har ikke fått kurser for aksjen." in tekst
         assert "kveldsjobben kjører" in tekst and "Øverst står det eldste" not in tekst
 
@@ -526,7 +531,8 @@ class TestStripaOgOppdatert:
         import boersdag
 
         monkeypatch.setattr(boersdag, "TIDSGRENSE", time(21, 30))
-        assert ht.hjelpetekster()["neste_henting"].tekst.startswith("tidligst kl. 21.30 en børsdag.")
+        # Rettet 2026-12-23 (story 2.28 del 2, gruppens svar kl. 23:52): var «en børsdag.».
+        assert ht.hjelpetekster()["neste_henting"].tekst.startswith("tidligst kl. 21.30 en børsdag, ")
 
 
 class TestOversikten:
