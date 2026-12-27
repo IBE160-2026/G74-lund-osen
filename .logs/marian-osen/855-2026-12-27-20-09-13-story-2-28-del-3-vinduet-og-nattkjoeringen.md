@@ -38,3 +38,23 @@ Meldingen kl. 20:43: ikke bruk Write på filer som finnes. Bevisste feil i mutas
 
 ### Åpne punkter
 - De 7 testene som feiler i test_dobbeltklikk.py og test_installasjonen_uten_hjelp_8_47.py, rettes i neste steg. Funksjonene flyttes etter webserveren, merkingen med $naa kommer før ki_last.py, linja «if ($kode -ne 0)» blir stående ordrett, og dagen_ferdig.py føres i installasjon.md og i lista over kommandoer i test_dobbeltklikk.py.
+
+## 2026-12-27 kl. 21:00 — Marian Osen
+
+### Oppgave
+Meldingen kl. 20:53: flytte funksjonene for kvelden til etter webserveren, legge merkingen med $naa før ki_last.py, beskrive dagen_ferdig.py i installasjon.md og føre den i UTEN_PILA, beholde elseif og rette den ene linja i installasjonstesten med en Rettet-linje. Fra nå kjøres test_dobbeltklikk.py og test_installasjonen_uten_hjelp_8_47.py før hver commit som endrer start.ps1. Så de fire filene, test_kveldshenting.py, test_docker.py og --dokumentene, og gjennomgangen med fire roller. Ingen push.
+
+### Plan
+- Flytte blokkene i start.ps1 med Edit og rette testlistene.
+- Kjøre de fire testfilene før commit, og så test_kveldshenting.py og test_docker.py.
+
+### Resultat
+- 732fb025: funksjonene står etter at webserveren svarer. Merkingen står før Ki-Installer, fordi installasjonstesten krever at linja før ki_last.py er Ki-Installer $ki. installasjon.md har setningene om vinduet fra kl. 22, UTEN_PILA har dagen_ferdig.py, og installasjonstesten har elseif-linja med Rettet-linja.
+- 6ce7316b: test_docker.py har nye avtrykk for «Mappestruktur» (README-linja fra 0dccafc6) og «Slik virker dobbeltklikket», med Var-linjer.
+- Testene før commit: test_vinduet_og_nattkjoeringen_2_28c.py 38 passed, test_installasjonen_uten_hjelp_8_47.py 156 passed, test_ikonet_og_snarveien_3_6.py 24 passed, og test_dobbeltklikk.py 1 failed og 64 passed. Etter commit: test_kveldshenting.py 32 passed, og test_docker.py 155 passed etter avtrykkene (2 failed før).
+- Feilen som står igjen: test_dobbeltklikk.py::test_rekkefoelgen_demo_eller_henting_foer_serveren krever kode.count("src/fetch_prices.py") == 1. Vinduet kjører nå hentingen en gang til etter webserveren, slik svar 7 ber om. Svaret kl. 20:53 dekker ikke å endre den asserten, så den venter på gruppen.
+- --dokumentene og gjennomgangen er ikke kjørt, fordi de venter på svaret.
+
+### Åpne punkter
+- test_rekkefoelgen_demo_eller_henting_foer_serveren: forslaget er en Rettet-linje og at hentingen står to ganger, én gang før serveren og én gang i Se-Etter-Kvelden etter serveren. Venter på gruppen.
+- C11 gjenstår: nattkjøringen i installasjon.md, hjelp.md, en Rettet-linje i spec 2.28, epics.md, sprint-status.yaml og kode 7 i spec 2.28c.
