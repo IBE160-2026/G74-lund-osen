@@ -2,7 +2,7 @@
 title: 'Story 2.28, del 3: Vinduet over kl. 22, én henting av gangen, og nattkjøringen'
 type: 'feature'
 created: '2026-12-27'
-updated: '2026-12-27T22:17'
+updated: '2026-12-27T22:54'
 status: 'review'
 route: 'dispatch'
 baseline_commit: 'ae41e851'
@@ -301,10 +301,10 @@ AK2 nevner bare `start.ps1`. `start.sh` venter på webserveren på samme måte.
 
 | ID | Grad | Funn | Utfall |
 |---|---|---|---|
-| BL1 | middels | `Kjoer-Steg` skriver «… feilet» før beskjeden ved kode 7, både ved start og om kvelden (`start/start.ps1` 267, 435–436, 502–504). Det går mot grunnen til 4b og svaret kl. 20:53 om én beskjed | Venter på gruppen (regel 25) |
-| ECH1 | middels | Første natt etter fletting kjører skriptet fra commiten kvelden før, som ikke kjenner `-Natt`. PowerShell stopper ved bindingen før loggen, og natta henter ikke (`start/legg-inn-nattkjoeringen.ps1` 41 og 52, `start/kveldshenting.ps1` 40–48) | Venter på gruppen (regel 25) |
-| AK1 | middels | 4b sier at kveldsloggen får én linje for kode 7, som for kode 4. `kveldshenting.ps1` har ingen slik linje, og testen for 2b (sha256 av skriptet uten Natt-linjene) hindrer den. 2b og 4b kolliderer | Venter på gruppen (regel 25) |
-| AK2 | middels | FR-401 i `prd.md` er ikke endret: steg 6 kjøres ikke ved kode 7, og vinduet kl. 22 og nattkjøringen er ikke nevnt. `prd-endringslogg.md` har ingen linje | Venter på gruppen (regel 25) |
+| BL1 | middels | `Kjoer-Steg` skriver «… feilet» før beskjeden ved kode 7, både ved start og om kvelden (`start/start.ps1` 267, 435–436, 502–504). Det går mot grunnen til 4b og svaret kl. 20:53 om én beskjed | Rettet med testene først (svaret kl. 22:47) |
+| ECH1 | middels | Første natt etter fletting kjører skriptet fra commiten kvelden før, som ikke kjenner `-Natt`. PowerShell stopper ved bindingen før loggen, og natta henter ikke (`start/legg-inn-nattkjoeringen.ps1` 41 og 52, `start/kveldshenting.ps1` 40–48) | Setningen i installasjonen, og legg-inn-skriptet stopper uten `[switch]$Natt`, med testene først (svaret kl. 22:47) |
+| AK1 | middels | 4b sier at kveldsloggen får én linje for kode 7, som for kode 4. `kveldshenting.ps1` har ingen slik linje, og testen for 2b (sha256 av skriptet uten Natt-linjene) hindrer den. 2b og 4b kolliderer | Godtatt: linja fra Python er nok, og 2b står (svaret kl. 22:47) |
+| AK2 | middels | FR-401 i `prd.md` er ikke endret: steg 6 kjøres ikke ved kode 7, og vinduet kl. 22 og nattkjøringen er ikke nevnt. `prd-endringslogg.md` har ingen linje | FR-401 i `prd.md` og en linje i `prd-endringslogg.md` (svaret kl. 22:47) |
 | BL2 | lav | Kode 3 og 4 om kvelden gir «Dagens kurser ble ikke hentet nå» i stedet for «Last siden på nytt» | Føres i `issues.md` |
 | BL3 | lav | Linja ved kode 7 sier «Den andre henter det som mangler», også når målingen eller `--hent-boerslista` holder låsen | Føres i `issues.md` |
 | BL4 | lav | `docs/installasjon.md` 393 («Start den ikke mens jobben kjører») og «?»-teksten i `docs/hjelp.md` 276 nevner verken låsen eller nattkjøringen | Føres i `issues.md` |
@@ -322,3 +322,5 @@ AK2 nevner bare `start.ps1`. `start.sh` venter på webserveren på samme måte.
 | TH6 | lav | `Dagen-Er-Ferdig` lager midlertidige filer i `%TEMP%`, utenfor `tmp_path`. De slettes i `finally` | Føres i `issues.md` |
 | AK3 | lav | 5a og 6a sto ikke i `issues.md` | Ført i `issues.md` 27.12 |
 | AK4 | lav | «Indeksen alene» med låsen tatt har ingen egen test, og løkka er prøvd med falske funksjoner, ikke med en falsk `uv` | Føres i `issues.md` |
+
+*Svaret 27.12 kl. 22:47 (regel 25):* BL1 rettes som foreslått, med testene først: `Kjoer-Steg` sier «venter på en annen henting» ved kode 7. ECH1: setningen i installasjonen, og `legg-inn-nattkjoeringen.ps1` stopper før `Register-ScheduledTask` med en tydelig melding når `kveldshenting.ps1` i arbeidskopien ikke har `[switch]$Natt`, med testen først. AK1 godtas: linja fra Python er nok, og 2b står. AK2: FR-401 i `prd.md` og én datert linje i `prd-endringslogg.md`. Commitene står i PR-en.
