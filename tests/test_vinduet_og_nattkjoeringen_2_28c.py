@@ -447,7 +447,7 @@ def test_vinduet_venter_i_en_loekke_bare_i_den_ekte_versjonen():
         "}\n"
     )
     assert loekka in slutt
-    assert tekst.count("Se-Etter-Kvelden") == 2  # funksjonen og løkka
+    assert tekst.count("{ Se-Etter-Kvelden }") == 1 and tekst.count("function Se-Etter-Kvelden {") == 1
 
 
 def test_hentingen_ved_start_etter_kl_22_er_kveldens():
@@ -511,7 +511,8 @@ def _se_etter(naa: str, ferdig: bool, kode: int, ganger: int = 2, feiler: bool =
 @paa_windows
 def test_foer_kl_22_skjer_ingenting():
     """C5: ville feilet hvis vinduet sjekket eller hentet før kl. 22."""
-    assert _se_etter("2026-12-28T21:59:00", ferdig=False, kode=0) == ["SJEKKER 0", "HENTINGER ", "SJEKKET "]
+    # _powershell stripper utskriften, så den siste linja mister mellomrommet.
+    assert _se_etter("2026-12-28T21:59:00", ferdig=False, kode=0) == ["SJEKKER 0", "HENTINGER ", "SJEKKET"]
 
 
 @paa_windows
