@@ -372,7 +372,9 @@ class TestAksjesiden:
         skriv_reserve(reserve(rad.emne, tekst_om_aksjen(GRUNNLAG)))
         del_ = _ki_delen(_side(klient, "/aksje/EQNR"))
         assert KONTROLLEN not in del_
-        assert f'<p class="merke-ki reserve">{merket()}</p>' in del_
+        # Rettet 2026-12-27 (story 8.56, gruppens svar kl. 12:15): setningen om
+        # regelforklaringen står etter merket. Var f'<p class="merke-ki reserve">{merket()}</p>'.
+        assert f'<p class="merke-ki reserve">{merket()} {REGELFORKLARINGEN}</p>' in del_
         assert del_.index("ki-tekst") < del_.index(merket())
         assert "Laget av KI" not in del_ and "Modell:" not in del_
 
@@ -517,5 +519,23 @@ class TestHeleVeien:
         rader = radene(base)
         symbol, rad = next((s, r) for s, r in rader.items() if r is not None and not r.besto)
         del_ = _ki_delen(_side(klient, f"/aksje/{symbol}"))
-        assert f'<p class="merke-ki reserve">{merket()}</p>' in del_, del_
+        assert f'<p class="merke-ki reserve">{merket()} {REGELFORKLARINGEN}</p>' in del_, del_
         assert STOPPET not in del_ and KONTROLLEN not in del_
+
+
+REGELFORKLARINGEN = "Regelforklaringen er kortene under «Hvorfor signalet ble …» øverst på siden."
+
+
+class TestRegelforklaringenVedReserven:
+    """Story 8.56 (punktet 18.12 om BL3 i gjennomgangen av 4.4, gruppens svar
+    27.12 kl. 12:15): setningen om regelforklaringen står etter merket også ved
+    reserveteksten på aksjesiden, som ved de andre tekstene."""
+
+    def test_setningen_etter_merket(self, klient, aksje_dag):
+        """Ville feilet hvis merket ved reserveteksten sto alene."""
+        rad = kirad(aksje_dag, besto=False, grunn="5: formen")
+        skriv_kirad(rad)
+        skriv_reserve(reserve(rad.emne, tekst_om_aksjen(GRUNNLAG)))
+        del_ = _ki_delen(_side(klient, "/aksje/EQNR"))
+        assert f'<p class="merke-ki reserve">{merket()} {REGELFORKLARINGEN}</p>' in del_, del_
+        assert del_.count(REGELFORKLARINGEN) == 1
