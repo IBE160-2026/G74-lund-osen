@@ -43,7 +43,13 @@ KOMMANDOENE = [
 # (lav, stående regel 08.12 kl. 21:43): setningen kommer i installasjon.md
 # på README-grenen, og lista tas ut når den er flettet (gruppens valg 14.12).
 UTEN_PILA = {
-    "start.ps1": ["uv run python src/ki_last.py", "uv run python src/sjekk_noekkel.py"],
+    # Story 2.28 del 3 (gruppens svar 27.12 kl. 20:53): vinduet sjekker dagen
+    # med dagen_ferdig.py fra kl. 22, beskrevet i installasjon.md.
+    "start.ps1": [
+        "uv run python src/ki_last.py",
+        "uv run python src/sjekk_noekkel.py",
+        "uv run --no-sync python src/dagen_ferdig.py",
+    ],
     "start.sh": ["uv run python src/sjekk_noekkel.py"],
 }
 

@@ -268,54 +268,6 @@ function Kjoer-Steg([string]$Tekst, [string]$Kommando) {
     return $kode
 }
 
-# Story 2.28 del 3 (C5): sjekken kveldshenting.ps1 bruker, src/dagen_ferdig.py,
-# som bare leser basen, uten nøkkel og uten kall. Utskriften går til loggfila,
-# og vinduet viser ingenting. Sann bare med kode 0 og nøyaktig én linje som
-# begynner med FERDIG og datoen, som i kveldshenting.ps1. Kjoer-Steg endres
-# ikke, fordi installasjonstesten kjører den alene.
-function Dagen-Er-Ferdig {
-    Ny-Datamappe
-    $ut = [IO.Path]::GetTempFileName()
-    $feil = [IO.Path]::GetTempFileName()
-    try {
-        $prosess = Start-Process -FilePath 'uv' -ArgumentList 'run', '--no-sync', 'python', 'src/dagen_ferdig.py' -NoNewWindow -PassThru -RedirectStandardOutput $ut -RedirectStandardError $feil
-        $null = $prosess.Handle
-        $prosess.WaitForExit()
-        $kode = $prosess.ExitCode
-        $tekst = Les-Delt $ut
-        $hode = "=== $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss') Kl. 22: sjekker dagen: uv run --no-sync python src/dagen_ferdig.py (kode $kode) ==="
-        [IO.File]::AppendAllText($script:Logg, $hode + "`r`n" + $tekst + (Les-Delt $feil) + "`r`n", (New-Object Text.UTF8Encoding($false)))
-    } finally {
-        Remove-Item -LiteralPath $ut, $feil -ErrorAction SilentlyContinue
-    }
-    $linjer = @(($tekst -split "`r?`n") | Where-Object { $_ -cmatch '^FERDIG \d{4}-\d{2}-\d{2}' })
-    return ($kode -eq 0 -and $linjer.Count -eq 1)
-}
-
-# Story 2.28 del 3 (C5, AK2, svar 7 ja): fra kl. 22 (TIDSGRENSE i
-# src/boersdag.py), én gang per dato mens vinduet står åpent.
-function Skal-Se-Etter-Kvelden([datetime]$Naa, [string]$Sjekket) {
-    return ($Naa.Hour -ge 22 -and $Sjekket -ne $Naa.ToString('yyyy-MM-dd'))
-}
-
-# Story 2.28 del 3 (C4–C6): løkka nederst kaller denne hvert minutt. Datoen
-# merkes før sjekken, så en henting som feiler, ikke prøves igjen samme kveld
-# (kveldsjobben gjør nye forsøk). En feil her stopper ikke appen.
-function Se-Etter-Kvelden {
-    $naa = Get-Date
-    if (-not (Skal-Se-Etter-Kvelden $naa $script:KveldSjekket)) { return }
-    $script:KveldSjekket = $naa.ToString('yyyy-MM-dd')
-    try {
-        if (Dagen-Er-Ferdig) { return }
-        $kode = Kjoer-Steg 'Kl. 22: henter dagens kurser' 'uv run python src/fetch_prices.py'
-        if ($kode -eq 0) { Write-Host 'Last siden på nytt i nettleseren.' }
-        elseif ($kode -eq $KodeEnAnnenHenter) { Write-Host 'En annen henting kjører nå. Last siden på nytt i nettleseren når den er ferdig.' }
-        else { Write-Host "Dagens kurser ble ikke hentet nå. Loggfila: $Logg" }
-    } catch {
-        Write-Host "Dagens kurser ble ikke hentet nå. Loggfila: $Logg"
-    }
-}
-
 # Story 8.47, T2 (gruppens svar 14.12, «Sjekk med /api/user»): nøkkelen
 # sjekkes med /api/user, som er gratis, gjennom hent_kvote i fetch_prices.py
 # (AD-2), før den lagres. Nøkkelen gis bare til miljøet for den ene
@@ -467,6 +419,10 @@ if ($Versjon -eq 'demo') {
         # Svaret kl. 02:05: Gemma bare når Gemma faktisk installeres.
         if (Ki-HenterGemma $ki) { Write-Host "Takk! Nøkkelen er lagret. Nå installeres språkmodellen Gemma og resten av appen. Første gang tar det $FoersteGangTid. Du trenger ikke gjøre noe. OSE Signal åpnes av seg selv i nettleseren når den er klar." } else { Write-Host "Takk! Nøkkelen er lagret. Nå installeres resten av appen. Første gang tar det $FoersteGangTid. Du trenger ikke gjøre noe. OSE Signal åpnes av seg selv i nettleseren når den er klar." }
     }
+    # Story 2.28 del 3 (C5): startes appen kl. 22 eller senere, er hentingen
+    # her kveldens, og løkka nederst henter ikke en gang til samme dato.
+    $naa = Get-Date
+    if ($naa.Hour -ge 22) { $script:KveldSjekket = $naa.ToString('yyyy-MM-dd') }
     # Story 8.47: første gang hentes Ollama og Gemma på Windows, uten
     # spørsmål, etter nøkkelen og før første henting. Bare den ekte versjonen.
     Ki-Installer $ki
@@ -476,10 +432,6 @@ if ($Versjon -eq 'demo') {
     # aldri står stille i minutter uten forklaring. Med en annen tjeneste
     # eller et «ikke nå» skriver den ingenting. Koden stopper ikke appen.
     uv run python src/ki_last.py
-    # Story 2.28 del 3 (C5): startes appen kl. 22 eller senere, er hentingen
-    # her kveldens, og løkka nederst henter ikke en gang til samme dato.
-    $naa = Get-Date
-    if ($naa.Hour -ge 22) { $script:KveldSjekket = $naa.ToString('yyyy-MM-dd') }
     $kode = Kjoer-Steg 'Henter kursene, regner signalet og lager KI-tekst' 'uv run python src/fetch_prices.py'
     if ($kode -eq $KodeEnAnnenHenter) { Write-Host 'En annen henting kjører nå. Appen åpnes med det som er hentet før.' }
     elseif ($kode -ne 0) { Write-Host "Kursene ble ikke hentet. Appen åpnes likevel, med det som er hentet før. Loggfila: $Logg" }
@@ -507,6 +459,54 @@ for ($i = 0; $i -lt 120; $i++) {
     Start-Sleep -Seconds 1
 }
 if (-not $klar) { Stopp "appen svarte ikke etter 2 minutter. Lukk vinduet og dobbeltklikk på nytt. Loggfila: $LoggWeb" }
+
+# Story 2.28 del 3 (C5): sjekken kveldshenting.ps1 bruker, src/dagen_ferdig.py,
+# som bare leser basen, uten nøkkel og uten kall. Utskriften går til loggfila,
+# og vinduet viser ingenting. Sann bare med kode 0 og nøyaktig én linje som
+# begynner med FERDIG og datoen, som i kveldshenting.ps1. Kjoer-Steg endres
+# ikke, fordi installasjonstesten kjører den alene.
+function Dagen-Er-Ferdig {
+    Ny-Datamappe
+    $ut = [IO.Path]::GetTempFileName()
+    $feil = [IO.Path]::GetTempFileName()
+    try {
+        $prosess = Start-Process -FilePath 'uv' -ArgumentList 'run', '--no-sync', 'python', 'src/dagen_ferdig.py' -NoNewWindow -PassThru -RedirectStandardOutput $ut -RedirectStandardError $feil
+        $null = $prosess.Handle
+        $prosess.WaitForExit()
+        $kode = $prosess.ExitCode
+        $tekst = Les-Delt $ut
+        $hode = "=== $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss') Kl. 22: sjekker dagen: uv run --no-sync python src/dagen_ferdig.py (kode $kode) ==="
+        [IO.File]::AppendAllText($script:Logg, $hode + "`r`n" + $tekst + (Les-Delt $feil) + "`r`n", (New-Object Text.UTF8Encoding($false)))
+    } finally {
+        Remove-Item -LiteralPath $ut, $feil -ErrorAction SilentlyContinue
+    }
+    $linjer = @(($tekst -split "`r?`n") | Where-Object { $_ -cmatch '^FERDIG \d{4}-\d{2}-\d{2}' })
+    return ($kode -eq 0 -and $linjer.Count -eq 1)
+}
+
+# Story 2.28 del 3 (C5, AK2, svar 7 ja): fra kl. 22 (TIDSGRENSE i
+# src/boersdag.py), én gang per dato mens vinduet står åpent.
+function Skal-Se-Etter-Kvelden([datetime]$Naa, [string]$Sjekket) {
+    return ($Naa.Hour -ge 22 -and $Sjekket -ne $Naa.ToString('yyyy-MM-dd'))
+}
+
+# Story 2.28 del 3 (C4–C6): løkka nederst kaller denne hvert minutt. Datoen
+# merkes før sjekken, så en henting som feiler, ikke prøves igjen samme kveld
+# (kveldsjobben gjør nye forsøk). En feil her stopper ikke appen.
+function Se-Etter-Kvelden {
+    $naa = Get-Date
+    if (-not (Skal-Se-Etter-Kvelden $naa $script:KveldSjekket)) { return }
+    $script:KveldSjekket = $naa.ToString('yyyy-MM-dd')
+    try {
+        if (Dagen-Er-Ferdig) { return }
+        $kode = Kjoer-Steg 'Kl. 22: henter dagens kurser' 'uv run python src/fetch_prices.py'
+        if ($kode -eq 0) { Write-Host 'Last siden på nytt i nettleseren.' }
+        elseif ($kode -eq $KodeEnAnnenHenter) { Write-Host 'En annen henting kjører nå. Last siden på nytt i nettleseren når den er ferdig.' }
+        else { Write-Host "Dagens kurser ble ikke hentet nå. Loggfila: $Logg" }
+    } catch {
+        Write-Host "Dagens kurser ble ikke hentet nå. Loggfila: $Logg"
+    }
+}
 
 Write-Host ''
 Write-Host 'Appen kjører.'

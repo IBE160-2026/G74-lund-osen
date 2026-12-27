@@ -637,8 +637,11 @@ class TestKorteLinjer:
             assert f"Loggfila: {fil}" in treff[0], treff[0]
         stoppet = [m for m in meldinger if "appen stoppet med kode" in m]
         assert len(stoppet) == 1 and "Ellers står grunnen i loggfila" in stoppet[0] and web in stoppet[0]
+        # Rettet 27.12 (svar 4b, gruppens svar kl. 20:53): linja for PS1 var
+        #     PS1: f'if ($kode -ne 0) {{ Write-Host "{KURSENE}$Logg" }}',
+        # Nå kommer kode 7, en annen henting kjører, først, med sin egen beskjed.
         hentingen = {
-            PS1: f'if ($kode -ne 0) {{ Write-Host "{KURSENE}$Logg" }}',
+            PS1: f'elseif ($kode -ne 0) {{ Write-Host "{KURSENE}$Logg" }}',
             SH: f'[ "$kode" = 0 ] || echo "{KURSENE}$LOGG"',
         }
         assert hentingen[sti] in _kode(sti)
