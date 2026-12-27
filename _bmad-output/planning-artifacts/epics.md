@@ -5902,6 +5902,31 @@ Som **bruker som leser oversikten og «Er du sikker?»** vil jeg se hvilken dag 
 
 **Avhenger av:** 8.53 (#255, flettet). **Én økt:** ja, én PR.
 
+### Story 8.56: De lave punktene
+
+*Lagt til 2026-12-27 (gruppens meldinger kl. 01:05, 11:34, 12:15, 19:35 og 20:17).* Spesifikasjonen er
+[`spec-8-56-lave-punkter.md`](../implementation-artifacts/spec-8-56-lave-punkter.md).
+
+Som **gruppen** vil vi at de åpne lave punktene i `issues.md` som bare trenger en test, en
+liten retting eller en beslutning, blir tatt samlet, så lista over åpne punkter er kortere og
+hvert punkt har en grunn.
+
+**Oppfyller:** de lave punktene i a0, a1 og a2 og C4 i spesifikasjonen · **Begrenses av:** AD-8,
+regel 16 og 22, ingen migrasjon, ingen API-kall, ingen nye bilder, ingen ny prompt- eller dagsversjon
+
+**Kontroll — hva testen ser etter:**
+- Del 7 av morgensjekken får logglinjer og `GODKJENTE_TILLEGG` i testen (607)
+- Testene for promptavtrykket bytter ut leddet og krever at avtrykket endres (635), og
+  `GRUNNLAGENE` dekker `PROMPTENE` (645)
+- Reserveteksten lagres ved første henting på dagtid og vises med merket på aksjesiden fra
+  samme base (567), med setningen om regelforklaringen etter merket (563)
+- Lenkene i `docs/vurderingsmatrise.md` og `issues.md` peker på noe som finnes (326)
+- `KONTROLLAVTRYKK` sammenlignes bare med Python 3.13, og de brukte verdiene er låst (639, 641)
+- **Ville feilet hvis:** del 7 manglet `GODKJENTE_TILLEGG`, et ledd i promptavtrykket ble tatt
+  ut, reserveteksten ikke ble lagret eller vist, eller verdien for en brukt versjon ble byttet ut
+
+**Avhenger av:** 4.5 (#259) og 2.28 del 2 (#260). **Én økt:** ja, én PR.
+
 ---
 
 ## Epic 9: Dokumentasjon av prosessen
