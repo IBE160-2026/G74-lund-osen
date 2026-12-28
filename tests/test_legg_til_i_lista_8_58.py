@@ -39,7 +39,10 @@ def _telekom(monkeypatch, koder=REKKEN, ogsaa=()):
     t = aapne_base(base)
     try:
         with t:
-            t.executemany("INSERT INTO boersliste (kode, navn) VALUES (?, ?)", [(k, n) for k, (n, _) in FEM.items()])
+            t.executemany(
+                "INSERT INTO boersliste (kode, navn) VALUES (?, ?)",
+                [(k, n) for k, (n, _) in FEM.items()] + [(k, k) for k in ogsaa],
+            )
     finally:
         t.close()
     maal(base, [(k, FEM[k][1]) for k in sorted(koder)])
@@ -92,6 +95,11 @@ def _teksten(side: str) -> str:
     return " ".join(html.unescape(re.sub(r"<[^>]+>", "", seksjonen)).split())
 
 
+def _staar_i_bransjelista(side: str, symbol: str) -> bool:
+    """Om aksjen er i bransjelista og følges, og ikke er en av dem som fjernes."""
+    return bool(re.search(rf'<li class="blir-staaende">(?:(?!</li>).)*<span class="linje">{symbol}</span>', side, re.S))
+
+
 class TestKnappen:
     def test_bare_paa_bransjelistene(self, klient, monkeypatch):  # noqa: F811
         """T1 (L1): ville feilet hvis knappen manglet på en bransjeliste, ikke
@@ -136,7 +144,8 @@ class TestKnappen:
         lista eller venter på å følges."""
         i_lista = _i_lista()[0]
         _telekom(monkeypatch, ["L01"], ogsaa=[i_lista])
-        assert "Legg til i lista" in _side(klient)
+        side = _side(klient)
+        assert "Legg til i lista" in side and _staar_i_bransjelista(side, i_lista)
         _oensk(("folg", "L01"))
         assert "Legg til i lista" not in _side(klient)
 
@@ -254,7 +263,7 @@ class TestSkrivingen:
         _oensk(("fjern", ut))
         foer = _oenskene()
         side = _side(klient)
-        assert f'<span class="linje">{ut}</span>' in side, "aksjen skal stå i bransjelista"
+        assert _staar_i_bransjelista(side, ut)
         tekst = _teksten(side)
         assert "legger til 1: Lune To." in tekst and "får ikke plass" not in tekst
         klient.post("/ferdig-liste", data=LEGG_TIL)
