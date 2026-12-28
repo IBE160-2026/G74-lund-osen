@@ -215,6 +215,36 @@ class TestTekstene:
         tekst = _teksten(_side(klient))
         assert "«Bytt hele lista» gjør lista di til den mest omsatte aksjen i Telekom ved neste henting:" in tekst
 
+    def test_naar_noen_venter_paa_aa_fjernes(self, klient, monkeypatch):  # noqa: F811
+        """ECH1 i gjennomgangen (L5, svar 1a): ville feilet hvis siden bare sa
+        at aksjene du har, beholdes, når en av dem fjernes, eller setningen
+        sto når ingen venter på å fjernes."""
+        setningen = "Aksjer som venter på å fjernes, fjernes fortsatt."
+        _telekom(monkeypatch)
+        _oensk(("folg", "NYA"))
+        assert setningen not in _side(klient)
+        _oensk(("fjern", _i_lista()[0]))
+        assert (
+            "legger til 3: Lune En, Lune To og Lune Tre. 2 får ikke plass, fordi appen følger høyst 18. "
+            f"{setningen} Avbryt" in _teksten(_side(klient))
+        )
+        assert setningen not in _side(klient, "/ferdig-liste?liste=mest-omsatte")
+
+    def test_demoboksen(self, demoklient):  # noqa: F811
+        """AK1 i gjennomgangen (svar 3a): ville feilet hvis demoen sa at lista
+        «byttes» når siden har to valg, eller sa «endres» når den har ett."""
+        k, _ = demoklient
+        endres = "I den ekte versjonen endres den ved neste henting etter kl. 22."
+        byttes = "I den ekte versjonen byttes den ved neste henting etter kl. 22."
+        side = "/ferdig-liste?bransje=Eiendom"
+        tekst = _teksten(_side(k, side))
+        assert "Legg til i lista" not in tekst and byttes in tekst and endres not in tekst
+        _oensk(("fjern", _i_lista()[0]))
+        tekst = _teksten(_side(k, side))
+        assert "Legg til i lista" in tekst and endres in tekst and byttes not in tekst
+        tekst = _teksten(_side(k, "/ferdig-liste?liste=mest-omsatte"))
+        assert byttes in tekst and endres not in tekst
+
 
 class TestSkrivingen:
     def test_de_mest_omsatte_foerst(self, klient, monkeypatch):  # noqa: F811
@@ -278,25 +308,35 @@ class TestSkrivingen:
 
     def test_lista_ble_full_i_mellomtiden(self, klient, monkeypatch):  # noqa: F811
         """T12 (L7): ville feilet hvis lista fikk 19, eller brukeren fikk en
-        feilside eller Min liste uten at noe var lagt til."""
+        feilside. Min liste sier at lista er full (ECH2, gruppens svar kl. 16:56, 2a)."""
         _telekom(monkeypatch)
         assert KNAPPEN in _side(klient)
         _oensk(("folg", "NYA"), ("folg", "NYB"), ("folg", "NYC"))
         foer = _oenskene()
         svar = klient.post("/ferdig-liste", data=LEGG_TIL)
-        assert svar.status_code == 303 and svar.headers["Location"] == SIDEN
+        assert svar.status_code == 303 and svar.headers["Location"] == "/min-liste#din-egen-liste"
         assert _oenskene() == foer
-        assert "Legg til i lista" not in _side(klient, svar.headers["Location"])
+        assert html.escape(valg.FULL) in _side(klient, "/min-liste") or valg.FULL in _side(klient, "/min-liste")
 
-    def test_en_bransje_med_oe_i_adressen(self, klient, monkeypatch):  # noqa: F811
-        """TH3 i gjennomgangen (L7): ville feilet hvis en bransje med ø ga en
-        adresse som ikke fører tilbake til siden for bransjen."""
+    def test_skjemaet_sendt_to_ganger(self, klient, monkeypatch):  # noqa: F811
+        """ECH2 i gjennomgangen (L7, svar 2a): ville feilet hvis et
+        dobbeltklikk ga flere ønsker, eller sendte brukeren tilbake til «Er du
+        sikker?», der bare «Bytt hele lista» sto igjen."""
+        _telekom(monkeypatch)
+        foerste = klient.post("/ferdig-liste", data=LEGG_TIL)
+        oenskene = _oenskene()
+        andre = klient.post("/ferdig-liste", data=LEGG_TIL)
+        assert foerste.headers["Location"] == andre.headers["Location"] == "/min-liste#din-egen-liste"
+        assert len(oenskene) == 3 and _oenskene() == oenskene
+
+    def test_en_bransje_med_oe(self, klient, monkeypatch):  # noqa: F811
+        """TH3 i gjennomgangen (L7): ville feilet hvis en bransje med ø ikke fikk
+        knappen, eller ikke kunne legges til fra skjemaet."""
         _telekom(monkeypatch)
         monkeypatch.setattr(ferdige_lister, "BRANSJE", dict.fromkeys(REKKEN, "Sjømat"))
-        _oensk(("folg", "NYA"), ("folg", "NYB"), ("folg", "NYC"))
-        svar = klient.post("/ferdig-liste", data={"bransje": "Sjømat", "valg": "legg-til"})
-        assert svar.status_code == 303 and svar.headers["Location"] == "/ferdig-liste?bransje=Sj%C3%B8mat"
-        assert klient.get(svar.headers["Location"]).status_code == 200
+        assert KNAPPEN in _side(klient, "/ferdig-liste?bransje=Sj%C3%B8mat")
+        assert klient.post("/ferdig-liste", data={"bransje": "Sjømat", "valg": "legg-til"}).status_code == 303
+        assert [(r[2], r[4]) for r in _oenskene()] == [(s, "Sjømat") for s in REKKEN[:3]]
 
     def test_lista_er_over_taket(self, klient, monkeypatch):  # noqa: F811
         """TH2 i gjennomgangen (L2, L4): ville feilet hvis færre enn null
