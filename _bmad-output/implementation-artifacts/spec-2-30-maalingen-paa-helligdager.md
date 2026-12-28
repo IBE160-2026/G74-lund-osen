@@ -2,8 +2,8 @@
 title: 'Story 2.30: målingen av omsetning på helligdager'
 type: 'feature'
 created: '2026-12-28'
-updated: '2026-12-28T12:32'
-status: 'in-progress'
+updated: '2026-12-28T12:38'
+status: 'review'
 route: 'dispatch'
 baseline_commit: 'c57fdf08'
 context:
@@ -24,7 +24,10 @@ fra `origin/main` (`c57fdf08`).
 nederst. Basen, `data/` og `.env` er ikke lest, og ingen kall er gjort.
 
 *Lagt til 2026-12-28 (gruppens svar kl. 12:18):* svarene er 1a, 2a og 3c, og står ved
-hvert spørsmål. Status er in-progress. H4 og testene T8–T11 er rettet etter 3c.
+hvert spørsmål. Status var da in-progress. H4 og testene T8–T11 er rettet etter 3c.
+
+*Lagt til 2026-12-28 (AK3 i gjennomgangen):* storyen er bygget på grenen, og status er
+review. «Status: draft» over gjaldt da spesifikasjonen ble skrevet.
 
 ## Storyen
 
@@ -148,7 +151,7 @@ og 11 besto: ventingen før kl. 23:45, 0 kall igjen, børsdagene, `--med-bonuskv
 den vanlige helgen. Etter koden består alle, og de 120 andre i filene for 2.13, 2.13b og
 2.20 og i `tests/test_ruff.py` er ikke endret.
 
- Testene for 2.13, 2.13b og 2.20 skal bestå uendret: testene deres for
+Testene for 2.13, 2.13b og 2.20 skal bestå uendret: testene deres for
 kl. 23:45 gjelder onsdag 28.10, som er børsdag, og helgen i 2.20 er en vanlig helg.
 
 Lokalt kjøres den nye fila, de tre filene for 2.13, 2.13b og 2.20, og
@@ -168,8 +171,9 @@ Lokalt kjøres den nye fila, de tre filene for 2.13, 2.13b og 2.20, og
 Neste stengte periode er torsdag 31.12 til søndag 03.01. Kveldsjobben bruker commiten
 `origin/main` hadde ved midnatt, så storyen må være flettet før midnatt onsdag 30.12
 for å gå torsdag kveld. Nattkjøringen bruker commiten fra midnatt dagen før. Er den
-lagt inn, går den natt til 31.12 med den gamle rekkefølgen og kan ha brukt kallene da.
-Gruppa måles i så fall 01.01. Om nattkjøringen er lagt inn, er ikke slått opp.
+lagt inn, og storyen flettes før midnatt tirsdag 29.12, måles gruppa natt til 31.12.
+Flettes den først 30.12, går den natta med den gamle rekkefølgen og kan ha brukt kallene,
+og gruppa måles i så fall 01.01. Om nattkjøringen er lagt inn, er ikke slått opp.
 
 ## Spørsmål til gruppen
 
@@ -212,3 +216,25 @@ alt fra kl. 23:45, også i helgen.
 *Svar 28.12 kl. 12:18 (gruppens svar):* c. Fra kl. 23:45 starter ingen ny henting samme
 kveld, og kvoten nullstilles kl. 01, så kall som spares da, går tapt. Avgjørelsene 28.10
 og 29.10 står.
+
+*Merk (ECH1 i gjennomgangen):* svaret gjelder kveldsjobben, som går siste gang kl. 23:45.
+Åpnes den ekte versjonen etterpå en stengt dag, kan den starte en henting før kl. 01, og
+den får da 0 kall, som i dag (punkt 6).
+
+## Gjennomgangen med fire roller (28.12)
+
+Tatt 28.12 av en egen leser som bare leste, på `ae050431`: blind leser BL, kanttilfeller
+ECH, testhull TH og akseptanse AK. 0 høye, 0 middels og 9 lave. Leseren fant ingen feil i
+`src/omsetning.py`.
+
+| Id | Grad | Hva | Utfall |
+|---|---|---|---|
+| BL1 | lav | Avsnittet om nattkjøringen gjaldt bare en fletting 30.12 | Rettet |
+| BL2 | lav | Et løst mellomrom og et delt avsnitt under «Testene» | Rettet |
+| BL3 | lav | Tekstene i `tests/test_loerdagsmaalingen_2_20.py` sier at mandag til fredag er som før. Det gjelder nå børsdagene | Føres i `issues.md` |
+| ECH1 | lav | «Ingen ny henting samme kveld» gjelder kveldsjobben, ikke en start av appen | Merknad under svar 3, og docstringen rettet |
+| TH1 | lav | Ingen test viser at målingen gir 0 kall når kalenderen ikke dekker dagen (H6). Hullet er eldre enn storyen | Føres i `issues.md` |
+| TH2 | lav | Ingen test har en rad fra kvelden før en periode med overgang til sommertid. Koden er riktig | Føres i `issues.md` |
+| AK1 | lav | FR-416 sa «hver lørdag» og «søndag som reserve» | Rettet i `prd.md` og endringsloggen |
+| AK2 | lav | `docs/hjelp.md` sa «også i helgene» om målingen | Rettet (H9) |
+| AK3 | lav | Statusen i frontmatteren og punktet i `issues.md` | Rettet |
