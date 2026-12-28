@@ -738,3 +738,4 @@
 - [ ] 2026-12-28 [8-55-s1-s10](854-2026-12-28-12-15-34-8-55-s1-s10.md) lav, tester — TH5–TH12 i gjennomgangen av 8.55, i samme tabell
 - [x] 2026-12-28 [8-55-s1-s10](854-2026-12-28-12-15-34-8-55-s1-s10.md) avtrykkene i `tests/test_docker.py` regnes på nytt når funnene i 8.55 er avgjort. Til da feiler fire tester der (løst 2026-12-28)
 - [ ] 2026-12-28 [8-55-s1-s10](854-2026-12-28-12-15-34-8-55-s1-s10.md) lav — To loggfiler i `.logs/marian-osen/` har nummer 854: loggen for 8.55 og `854-2026-12-28-12-14-11-story-2-30-maalingen-paa-helligdager.md` fra main (2.30). De blir stående, fordi navnene er lenket
+- [ ] 2026-12-28 [story-8-57-smaa-punkter](853-2026-12-28-12-15-53-story-8-57-smaa-punkter.md) venter, beslutning — C1–C9 i `spec-8-57-smaa-punkter.md` venter på gruppens svar. Ingen tester og ingen kode før det.
