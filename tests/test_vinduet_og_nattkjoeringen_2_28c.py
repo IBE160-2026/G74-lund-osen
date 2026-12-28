@@ -564,6 +564,35 @@ def test_kvelden_sjekkes_en_gang_per_dato_fra_kl_22(naa, sjekket, ventet):
     assert _powershell(funksjonen + f"\n[string](Skal-Se-Etter-Kvelden ([datetime]'{naa}') '{sjekket}')") == ventet
 
 
+def _med_falsk_uv(tmp_path: Path, uv: str, skript: str) -> list[str]:
+    """Skriptet i Windows PowerShell med uv.cmd fra testen først på PATH. Gir
+    linjene i vinduet. Story 8.57 (694, TH6): TEMP og TMP er under tmp_path, og
+    skriptet rydder de midlertidige filene sine."""
+    falsk, temp = tmp_path / "falsk", tmp_path / "temp"
+    falsk.mkdir()
+    temp.mkdir()
+    (falsk / "uv.cmd").write_text(f"@echo off\r\n{uv}\r\n", encoding="ascii")
+    powershell = Path(os.environ["SYSTEMROOT"]) / "System32" / "WindowsPowerShell" / "v1.0" / "powershell.exe"
+    svar = subprocess.run(
+        [str(powershell), "-NoProfile", "-NonInteractive", "-Command", skript],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        timeout=120,
+        env={
+            **os.environ,
+            "PATH": f"{falsk}{os.pathsep}{os.environ['PATH']}",
+            "TEMP": str(temp),
+            "TMP": str(temp),
+        },
+        cwd=tmp_path,
+    )
+    assert svar.returncode == 0, svar.stdout + svar.stderr
+    assert not list(temp.glob("*.tmp")), "de midlertidige filene ble ikke slettet"
+    return svar.stdout.splitlines()
+
+
 def _kodene_i_vinduet() -> str:
     """Kodene fra hentingen, slik de står i start.ps1."""
     return "\n".join(re.findall(r"^\$Kode\w+ = \d+$", _start_ps1(), re.M))
@@ -697,26 +726,14 @@ def test_dagen_er_ferdig_leser_sjekken_som_kveldsjobben(tmp_path, svaret, ventet
     i loggfila."""
     from test_dobbeltklikk import _funksjonen_i_start_ps1
 
-    falsk = tmp_path / "falsk"
-    falsk.mkdir()
-    (falsk / "uv.cmd").write_text(f'@echo off\r\necho %*>"%~dp0kall.txt"\r\n{svaret}\r\n', encoding="ascii")
     logg = tmp_path / "data" / "start.log"
     funksjonene = "\n".join(_funksjonen_i_start_ps1(n) for n in ("Ny-Datamappe", "Les-Delt", "Dagen-Er-Ferdig"))
     skript = f"$ErrorActionPreference = 'Stop'\n$Logg = '{logg}'\n{funksjonene}\n[string](Dagen-Er-Ferdig)"
-    powershell = Path(os.environ["SYSTEMROOT"]) / "System32" / "WindowsPowerShell" / "v1.0" / "powershell.exe"
-    svar = subprocess.run(
-        [str(powershell), "-NoProfile", "-NonInteractive", "-Command", skript],
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-        errors="replace",
-        timeout=120,
-        env={**os.environ, "PATH": f"{falsk}{os.pathsep}{os.environ['PATH']}"},
-        cwd=tmp_path,
-    )
-    assert svar.returncode == 0, svar.stdout + svar.stderr
-    assert svar.stdout.strip() == ventet
-    assert (falsk / "kall.txt").read_text(encoding="ascii").strip() == "run --no-sync python src/dagen_ferdig.py"
+    linjer = _med_falsk_uv(tmp_path, f'echo %*>"%~dp0kall.txt"\r\n{svaret}', skript)
+    assert linjer == [ventet]
+    assert (tmp_path / "falsk" / "kall.txt").read_text(
+        encoding="ascii"
+    ).strip() == "run --no-sync python src/dagen_ferdig.py"
     innhold = logg.read_text(encoding="utf-8")
     assert "uv run --no-sync python src/dagen_ferdig.py (kode " in innhold
 
@@ -752,28 +769,14 @@ def test_kjoer_steg_sier_ikke_feilet_naar_en_annen_henting_kjoerer(tmp_path, kod
     en annen henting», men hentingen stopper og venter ikke."""
     from test_dobbeltklikk import _funksjonen_i_start_ps1
 
-    falsk = tmp_path / "falsk"
-    falsk.mkdir()
-    (falsk / "uv.cmd").write_text(f"@echo off\r\nexit /b {koden}\r\n", encoding="ascii")
     logg = tmp_path / "data" / "start.log"
     funksjonene = "\n".join(_funksjonen_i_start_ps1(n) for n in ("Ny-Datamappe", "Les-Delt", "Kjoer-Steg"))
     skript = (
         f"$ErrorActionPreference = 'Stop'\n$Logg = '{logg}'\n{_kodene_i_vinduet()}\n{funksjonene}\n"
         "$kode = Kjoer-Steg 'Henter' 'uv run python src/fetch_prices.py'\nWrite-Host \"KODE $kode\""
     )
-    powershell = Path(os.environ["SYSTEMROOT"]) / "System32" / "WindowsPowerShell" / "v1.0" / "powershell.exe"
-    svar = subprocess.run(
-        [str(powershell), "-NoProfile", "-NonInteractive", "-Command", skript],
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-        errors="replace",
-        timeout=120,
-        env={**os.environ, "PATH": f"{falsk}{os.pathsep}{os.environ['PATH']}"},
-        cwd=tmp_path,
-    )
-    assert svar.returncode == 0, svar.stdout + svar.stderr
-    assert svar.stdout.splitlines() == [f"Henter … {ventet}", f"KODE {koden}"]
+    linjer = _med_falsk_uv(tmp_path, f"exit /b {koden}", skript)
+    assert linjer == [f"Henter … {ventet}", f"KODE {koden}"]
 
 
 def _legg_inn_natt(tmp_path: Path, kveldsskriptet: bytes):
