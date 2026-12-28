@@ -2,9 +2,9 @@
 
 Gruppens svar 06.12 kl. 11:22 og 20:40: lørdag måles de KVOTE kandidatene med
 høyest median i sin siste rad fra før helgen først, og søndag er reserve, så
-søndag måles gruppa bare hvis lørdagsmålingen ikke ble fullført. Mandag til
-fredag og --med-bonuskvoten er som før, og bonuskvoten brukes aldri. FR-413
-og FR-416.
+søndag måles gruppa bare hvis lørdagsmålingen ikke ble fullført. Børsdagene
+og --med-bonuskvoten er som før, og bonuskvoten brukes aldri. FR-413 og
+FR-416. Stengte hverdager er i story 2.30.
 
 Kvoten og kallene er falske og teller som EODHD (regel 15): kall nummer 21 og
 videre trekker fra extraLimit. Basen ligger i tmp_path (conftest.py, regel
@@ -302,8 +302,8 @@ class TestSoendag:
 
 class TestUkedagene:
     @pytest.mark.parametrize("klokke", [FREDAG_KVELD, MANDAG], ids=["fredag", "mandag"])
-    def test_mandag_til_fredag_er_uendret(self, tmp_path, klokke):
-        """Ville feilet hvis endringen slo inn på en ukedag: rekkefølgen er
+    def test_boersdagene_er_uendret(self, tmp_path, klokke):
+        """Ville feilet hvis endringen slo inn på en børsdag: rekkefølgen er
         den rekkefoelge() gir, de eldste først, og linja om gruppa finnes
         ikke."""
         _fyll(klokke.date())
