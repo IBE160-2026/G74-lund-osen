@@ -131,6 +131,18 @@ class TestKvotefila:
         fila = lest(base)
         assert (fila["brukt"], fila["dato_gmt"]) == (KALL, "2026-09-22")
 
+    def test_det_nye_doegnet_i_svaret_vinner_over_klokka(self, tmp_path):
+        """Story 8.57 (665, ECH4 i gjennomgangen av del 2): klokka ble lest
+        rett før midnatt GMT, og svaret er fra det nye døgnet. Ville feilet
+        hvis det nye døgnets tall ble lagret under gårsdagens dato."""
+        base = tmp_path / "ose.db"
+        rett_foer = datetime(2026, 12, 28, 23, 59, 58, tzinfo=timezone.utc)
+        foelger = fp.Kvotefoelger(base, lambda _n: svar(brukt=3, dato="2026-12-29"), lambda: rett_foer, print)
+        foelger.les(NOEKKEL)
+        fila = lest(base)
+        assert (fila["dato_gmt"], fila["brukt"]) == ("2026-12-29", 3)
+        assert datetime.fromisoformat(fila["sjekket"]) == rett_foer
+
     def test_etter_et_nytt_forsoek(self, stier):
         """Ville feilet hvis bare hovedhentingen skrev fila."""
         raa, base = stier

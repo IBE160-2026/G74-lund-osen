@@ -455,8 +455,11 @@ class Kvotefoelger:
             brukt, grense, _ = les_kvotetall(svar, naa_.date())
         except UlesbarKvote:
             return svar
+        # Story 8.57 (ECH4 i gjennomgangen av 2.28 del 2): klokka kan vaere lest
+        # rett foer midnatt GMT, og svaret vaere fra doegnet etter.
+        dato_gmt = max(naa_.date(), date.fromisoformat(svar["apiRequestsDate"]))
         self._nokkel, self._kall = nokkel, 0
-        self._siste = kvotefil.Kvotelesing(naa_, naa_.date(), brukt, grense)
+        self._siste = kvotefil.Kvotelesing(naa_, dato_gmt, brukt, grense)
         self._lagre(self._siste)
         return svar
 
