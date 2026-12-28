@@ -3,7 +3,7 @@ title: "EXPERIENCE.md — OSE Signal"
 name: OSE Signal
 status: final
 created: 2026-11-22
-updated: 2026-12-28T12:33
+updated: 2026-12-28T15:46
 sources:
   - _bmad-output/planning-artifacts/prds/prd-G74-lund-osen-2026-09-20/prd.md
   - src/app.py
@@ -160,6 +160,8 @@ Hentet fra endringer kildene har ført, ikke diktet opp:
 | Bekreftelse | «Notatet om {navn} fra {dato} slettes, og det kan ikke angres.» | `bekreft_slett_notat.html:12` |
 
 *Rettet 2026-12-10 (story 8.42, U144, gruppens svar 10.12 kl. 20:05, spørsmål 13):* knappen i `ferdig_liste.html` heter «Bytt hele lista», ikke «Bruk denne lista», og siden lister aksjene som fjernes, med navn og ticker, og «har et notatkort, som blir liggende» ved dem som har ett når «Notater» er på.
+
+*Lagt til 2026-12-28 (story 8.58, gruppens svar kl. 15:17):* «Er du sikker?» for en bransje har også «Legg til i lista», en vanlig knapp mellom «Avbryt» og «Bytt hele lista», når minst én aksje kan legges til. Da står det over knappene hvem som legges til, og hvor mange som ikke får plass, og innledningen begynner med «Bytt hele lista».
 
 *Rettet 2026-12-12 (story 8.42, tilleggene B–E, gruppens svar 11.12 kl. 17:33–17:50 og kl. 20:20; ført etter gjennomgangen 11.12, L19):* (B) kildelinja under overskriften er lik på alle sidene, med ukedag: «Oslo Børs · torsdag 10.12 · 18 aksjer», og «Demo Børs» i demoen (`_kildelinje.html`). (C) Datoen i graftittelen står på linja under «Kursutvikling, …», i samme størrelse, skrift og farge, og kurslinja heter «Kurs (justert)». (D) «Mer om grafen» har én linje øverst og tre grupper, «Linjene», «Merkene på kurslinja» og «Volumet», med én rad per ting og merket fra grafen til venstre. (E) Raden «KI» over gjelder ikke lenger: linja sier «Laget av KI. Regelforklaringen er kortene under «Hvorfor signalet ble …» øverst på siden.», og delen av teksten med T, B og I heter «Om sjekkene».
 
