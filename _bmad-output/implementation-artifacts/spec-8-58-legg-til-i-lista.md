@@ -2,8 +2,8 @@
 title: 'Story 8.58: «Legg til i lista» for bransjelistene'
 type: 'feature'
 created: '2026-12-28'
-updated: '2026-12-28T15:00'
-status: 'draft'
+updated: '2026-12-28T15:16'
+status: 'in-progress'
 route: 'dispatch'
 baseline_commit: 'c57fdf08'
 context:
@@ -24,6 +24,10 @@ ikke flettet, så fila står ikke på main ennå.
 
 **Status: draft.** Ingen tester og ingen kode før gruppen har svart på spørsmålene
 nederst. Basen, `data/` og `.env` er ikke lest, og ingen kall er gjort.
+
+*Lagt til 2026-12-28 (gruppens svar kl. 15:17):* svarene er 1a og ja til H1 og H2, og står
+ved hvert spørsmål. Alt utenom H2 bygges nå, og status er in-progress. H2 tas etter en
+rebase på main når 8.55 er flettet.
 
 ## Storyen
 
@@ -135,6 +139,8 @@ Det stemmer bare for «Bytt hele lista».
 
 *Anbefaling:* a. Med b sier siden to ting som ikke kan stemme samtidig.
 
+*Svar 28.12 kl. 15:17 (gruppens svar):* a.
+
 **2. Godkjennes hjelpetekstene?**
 
 - **H1** (`docs/hjelp.md`, «Hva er de ferdige listene?»). Gammel: «Ingenting byttes før «Bytt
@@ -152,3 +158,5 @@ Det stemmer bare for «Bytt hele lista».
 
 *Anbefaling:* ja til begge. H2 kan først bygges når 8.55 er flettet og denne grenen er
 rebaset på den.
+
+*Svar 28.12 kl. 15:17 (gruppens svar):* ja til H1 og H2. H2 tas etter rebasen.
