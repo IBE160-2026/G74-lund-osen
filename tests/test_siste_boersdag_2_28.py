@@ -167,6 +167,54 @@ class TestMorgenhentingen:
         assert "første henting" in ut
 
 
+class TestTeksteneOgFilvakten:
+    """Story 8.57 (620, TH3 i gjennomgangen av del 1): utskriften og filvakten
+    naar forrige boersdag hentes i en base som ikke er tom."""
+
+    def test_en_aksje_feiler_om_morgenen(self, stier):
+        """Ville feilet hvis utskriften lovet et nytt forsoek i kveld for en
+        aksje som mangler mandagen, sa at basen var tom, eller ikke sa hvilken
+        dag radene og hentingen gjelder."""
+        raa, base = stier
+        ikke_tom(raa, base, FREDAG_KVELD_18_09)
+        hent = som_api_et([])
+
+        def uten_dnb(ticker, *a):
+            if ticker == "DNB.OL":
+                raise RuntimeError("nei")
+            return hent(ticker, *a)
+
+        kode, kall, ut = kjoer_23_kode(raa, base, TIRSDAG_MORGEN_22_09, uten_dnb)
+        assert kode == 1 and len(kall) >= KALL
+        assert (
+            "1 aksjer feilet i hentingen og mangler kursen for børsdagen 2026-09-21: DNB. "
+            "Forrige børsdag har rader nå, så en ny henting før kl. 22 gir 0 kall, og aksjene som "
+            "mangler, får ikke kursen for den dagen (story 2.28)."
+        ) in ut
+        assert "igjen senere i kveld" not in ut and "Basen er ikke tom lenger" not in ut
+        assert (
+            f"Skrev {len(AKSJEUNIVERS)} rader i vurdering for børsdagen 2026-09-21 (forrige børsdag, før kl. 22 "
+            f"2026-09-22): {len(AKSJEUNIVERS) - 1} vurderinger og 1 med grunn."
+        ) in ut
+        assert "Hentingen før kl. 22 gjelder børsdagen 2026-09-21. Nå er det " in ut
+        assert kveldsrader(base, MANDAG_21_09)["DNB"] == Grunn.SYMBOL_FEILET.value
+
+    def test_kursfila_finnes_men_basen_mangler_dagen(self, stier):
+        """AD-6: mandagens kursfil finnes, men kursene er ikke i basen. Ville
+        feilet hvis fila ble skrevet om, kall ble brukt, eller utskriften ga
+        raadet for en tom base, som ikke gir vurderinger."""
+        raa, base = stier
+        ikke_tom(raa, base, FREDAG_KVELD_18_09)
+        fila = raa / "kurser-raa-2026-09-21.json"
+        fila.write_text("urørt", encoding="utf-8")
+        foer = sha(base)
+        kode, kall, ut = kjoer_23_kode(raa, base, TIRSDAG_MORGEN_22_09, ingen_kall)
+        assert kode == 1 and kall == [] and sha(base) == foer
+        assert fila.read_text(encoding="utf-8") == "urørt"
+        assert "basen mangler kursene for den dagen. Kjør --les-inn " in ut and "og hent på nytt før kl. 22:" in ut
+        assert "basen er tom" not in ut and "0 kall brukt" in ut
+
+
 class TestIngenHentingNaarDagenFinnes:
     """AK3 (del 1) og AK4: ingen henting bruker kall naar dagen alt er hentet."""
 
