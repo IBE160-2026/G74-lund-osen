@@ -114,3 +114,38 @@ class TestPerioden:
         kall, ut = _maal(tmp_path, 1, _kl(MANDAG, 0, 30))
         assert kall == ["F20"]
         assert "gruppa" not in ut
+
+
+class TestEnGangPerPeriode:
+    """H3."""
+
+    def test_gruppa_maales_ikke_paa_nytt_i_samme_periode(self, tmp_path, monkeypatch):
+        """Ville feilet hvis lørdag 26.12 startet en ny helg med gruppa på
+        nytt: den er målt julaften, og tallene er de samme hele perioden, så
+        kallene går til de eldste."""
+        monkeypatch.setattr(valg, "KVOTE", 2)
+        _basen()
+        assert _maal(tmp_path, 2, _kl(JULAFTEN))[0] == ["A20", "B20"]
+        assert _maal(tmp_path, 2, _kl(FOERSTE_JULEDAG))[0] == ["E20", "F20"]
+        assert _maal(tmp_path, 1, _kl(LOERDAG))[0] == ["D20"]
+        kall, ut = _maal(tmp_path, 1, _kl(SOENDAG))
+        assert kall == ["C20"]
+        assert "2 aksjer i gruppa, 2 er alt målt" in ut
+
+    @pytest.mark.parametrize(("julaften", "ventet"), [(0, ["A20", "B20", "C20"]), (1, ["B20", "C20", "E20"])])
+    def test_resten_av_gruppa_tas_neste_stengte_dag(self, tmp_path, monkeypatch, julaften, ventet):
+        """Ville feilet hvis de i gruppa som ikke ble målt julaften, måtte
+        vente til lørdag: jobben gikk ikke, eller hadde bare ett kall."""
+        monkeypatch.setattr(valg, "KVOTE", 3)
+        _basen()
+        if julaften:
+            assert _maal(tmp_path, julaften, _kl(JULAFTEN))[0] == ["A20"]
+        assert _maal(tmp_path, 3, _kl(FOERSTE_JULEDAG))[0] == ventet
+
+    def test_en_rad_med_feil_teller_som_maalt(self, tmp_path, monkeypatch):
+        """Ville feilet hvis en ticker som ikke finnes, fikk et kall hver dag
+        i perioden."""
+        monkeypatch.setattr(valg, "KVOTE", 2)
+        _basen()
+        _rad("A20", None, _kl(JULAFTEN), "HTTP 404 Not Found")
+        assert _maal(tmp_path, 2, _kl(FOERSTE_JULEDAG))[0] == ["B20", "E20"]
