@@ -31,7 +31,7 @@
 # Rettet 2026-11-09 (gruppens svar 08.11 kl. 22:14): avgjoerelser som staar som en persons, som
 # «Marians beslutning», var gruppens, og svaret ble gitt i oekta for gruppen.
 generated: 09-24-2026 19:26
-last_updated: 28-12-2026 12:32
+last_updated: 28-12-2026 12:33
 project: G74-lund-osen
 project_key: NOKEY
 tracking_system: file-system
@@ -389,6 +389,9 @@ development_status:
   # Story 8.54 (2026-12-21, gruppens svar 20.12 kl. 21:26 og 21:57, instruksjonen 21.12 kl. 10:25): de smaa
   # rettingene etter 4.4. Bygget paa grenen story-8-54-smaa-rettinger fra bad11e9d. Nummeret er valgt i oekta.
   8-54-smaa-rettinger: review
+  # Story 8.55 (2026-12-28, gruppens svar kl. 12:20): «Slett linja» med «Angre» og teksten over de ferdige
+  # listene, bygget paa grenen story-8-55-s1-s10 fra c57fdf08. S8 venter paa teksten, og S10 er en senere story.
+  8-55-slett-linja-og-angre: review
   # Story 8.56 (2026-12-27, gruppens svar kl. 11:34, 12:15 og 19:35): de lave punktene, bygget paa
   # grenen story-lave-punkter, rebaset paa ae41e851. Nummeret er gruppens (C1).
   8-56-lave-punkter: review
