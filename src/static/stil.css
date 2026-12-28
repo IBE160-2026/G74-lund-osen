@@ -1764,7 +1764,11 @@ p.investorboble .skjult { position: absolute; width: 1px; height: 1px; overflow:
 .notatkvittering { margin: 8px 0 12px; padding: 8px 12px; border: 1px solid var(--strek-2); border-left: 4px solid var(--blekk);
                    border-radius: 8px; background: var(--hvit); font-weight: 600; }
 /* Story 8.55: «Slett linja» og «Angre» er mindre enn knappene for hele kortet. */
-.slett-linje { margin: 0 0 4px; }
+/* «Slett linja» på raden med datoen, så kortet ikke blir høyere og ringen i steg 21 går klar av boksen.
+   Bare linjene i kortet: boksen i steg 21 har også en .notatlinje. */
+.notatlinjer > .notatlinje { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; }
+.notatlinjer > .notatlinje > .notattekst { grid-column: 1 / -1; }
+.slett-linje { grid-area: 1 / 2; margin: 0; align-self: start; }
 .linjekvittering { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .linjekvittering form { margin: 0; }
 :is(.notater, .notatpanel) :is(.slett-linje, .angre-linje) button { font: inherit; font-size: 14px; padding: 2px 12px; border: 1px solid var(--strek-2);
