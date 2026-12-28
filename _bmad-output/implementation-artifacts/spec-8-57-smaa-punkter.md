@@ -2,7 +2,7 @@
 title: 'Story 8.57: de små punktene'
 type: 'chore'
 created: '2026-12-28'
-updated: '2026-12-28T12:18'
+updated: '2026-12-28T15:35'
 status: 'in-progress'
 baseline_commit: 'c57fdf08'
 context:
@@ -132,6 +132,40 @@ Ja til alle forslagene, C1–C9, med to justeringer:
 3. Lokalt kjøres testfilene som endres, og `test_docker.py`, `test_dobbeltklikk.py` og `test_installasjonen_uten_hjelp_8_47.py`, fordi `start/` endres. `--dokumentene` kjøres før push, men ikke mellom kl. 22:00 og 23:45 den 28.12. Hele settet kjøres av CI.
 4. 8.57 føres i `epics.md`, `sprint-status.yaml`, `skjermene.md`, `vurderingsmatrise.md` og `kvalitetssikring.md`.
 5. `git fetch`, push av grenen uten force, og én PR mot main. Ingen fletting.
+
+## Byggingen 28.12
+
+Bygget med testene først, én commit per punkt. Grenen er rebaset på `3be9a348` (2.30, PR #263), og
+commitene under er etter rebasen. Konfliktene var i dagsfila, `issues.md` og `updated`-feltene, og
+ble løst etter reglene fra 27.12. Det var ingen konflikt i kode, tall eller asserts.
+
+| Punkt | Commit | Feilet før koden, eller mutanten |
+|---|---|---|
+| 667 | `743bdb92` | Mutant: kvoten leses på nytt også etter Ctrl+C. 1 av 2 feilet |
+| 660 | `1d73bea5` | Bare navnet. Testene var grønne før og etter |
+| 664 | `1fb241ca` | 2 av 2 feilet før koden |
+| 665 | `241ba844` og `9e1a2485` | 1 feilet før koden. `Kvotefoelger` regnet alt om til UTC (`astimezone(timezone.utc)`), så `naa_` er ikke norsk tid. Testen for kl. 00:30 (vinter) og 01:30 (sommer) fra meldingen kl. 12:34 besto derfor med en gang, og begge feiler når omregningen tas bort |
+| 662 | `e5aed143` | 1 av 2 nye tilfeller feilet, det for lørdag. Det andre er vern |
+| 668 | `21d51e55` | 1 av 1 feilet |
+| C2 | `0958e489` | 1 feilet |
+| C4 | `d87c8216` | 15 tester feilet med «22:00» |
+| 620 | `d0e79181` | To mutanter, tekstene for en tom base. 1 feilet for hver |
+| 622, 666 | `8808ae2a` | Tester av det som alt virket. Ingen mutant |
+| 619 | `e751a7fd` | To mutanter, bildet lest på nytt i hvert av lagrene. Testen måtte få to rader av hver for å fange dem, og 1 feilet for hver |
+| 689, 690, 695 | `357be1f0`, `bebe157a` og `759ca092` | Én mutant hver i `src/hentelaas.py`, alle fanget |
+| 684, en del | `467669f2` | Docstring |
+| C1 | `abfe5fe8` | 1 feilet |
+| C3 | `2551939b` | 7 feilet |
+| 685 | `2e4a95be` | 4 feilet. Commit-meldingen sier ECH5, men punktet er ECH2 (rettet i `1222b515`) |
+| 694, 691, 692 | `3a3b1083`, `6cf3d479` og `197c9f0f` | Én mutant hver i `start/start.ps1`, alle fanget |
+| 693 | `46acf8da` | Ingen mutant. Venter over midnatt når det er under to minutter igjen |
+| 514 | `0afe0db0` | 1 feilet. Selve steget prøves bare av CI |
+| C5 | `eb908c0a` | Testen overlevde først en mutant som viste setningen i demoen. Strammet inn, og så fanget |
+| C6, C7 | `e61943c5` og `8752b20a` | Bare tekst, uten test |
+| Avtrykkene | `0eef35b1` | 18 avtrykk bak bildene og ett i pilene, med Rettet-linjer og uten nye bilder |
+
+- **C3, tolket:** kode 3 gir også «Last siden på nytt i nettleseren.» kl. 22, fordi aksjene er hentet. Svaret nevnte linja bare for kode 4. Ved start sier vinduet ikke «Kursene ble ikke hentet» ved kode 3 og 4.
+- **C7:** avsnittet hadde fra før «Følger appen 18 aksjer, brukes 19, og 1 er til overs …», så tallet står der to ganger. Ført i `issues.md`.
 
 ## Det som ikke gjøres
 
