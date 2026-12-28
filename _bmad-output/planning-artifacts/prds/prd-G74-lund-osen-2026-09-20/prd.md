@@ -1478,10 +1478,9 @@ henting, med «Fjern» eller «Angre».
 
 Målingen av omsetning (FR-413) henter hele året per kall, til samme pris som
 tre måneder (FR-406), og kursene fra den lagres. En aksje som følges, kan da
-vise kursene med en gang, med datoen de er fra. Hver lørdag måles de 20 mest
-omsatte utenfor lista først, og resten som før, eldste måling først.
-Lørdagsmålingen er bygget og står i FR-413, med søndag som reserve; resten av
-kravet er ikke bygget.
+vise kursene med en gang, med datoen de er fra. De dagene børsen er stengt,
+måles de 20 mest omsatte utenfor lista først, og resten som før, eldste måling
+først. Den delen er bygget og står i FR-413; resten av kravet er ikke bygget.
 
 En aksje som følges en dag børsen er stengt, hentes samme kveld med ett av
 dagens kall. Den kommer inn i lista neste børsdag, og lista for en børsdag som

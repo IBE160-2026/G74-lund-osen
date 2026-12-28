@@ -173,7 +173,7 @@ class TestHentingenFoerst:
 
     def test_bruker_alle_kallene_fra_23_45(self, tmp_path, monkeypatch, mangler):
         """Ville feilet hvis kall ble spart fra kl. 23:45 (svar 3c): da
-        starter ingen ny henting samme kveld, og kallene ville gått tapt.
+        går ikke kveldsjobben mer den kvelden, og kallene ville gått tapt.
         Gruppa måles først."""
         monkeypatch.setattr(valg, "KVOTE", 2)
         _basen(**mangler)
