@@ -2,7 +2,7 @@
 title: "PRD — OSE Signal"
 status: aktiv
 created: 2026-09-20
-updated: 2026-12-28T12:32
+updated: 2026-12-28T12:33
 ---
 
 # PRD — OSE Signal
@@ -986,10 +986,17 @@ eller en ny linje. Notatene lagres i basen på maskinen og overlever en
 omstart. Webserveren skriver bare notatet, linja og stjernen, og henter aldri
 (NFR-02).
 
-Et kort kan slettes. Det første notatet og linjene kan ikke endres, og en
-linje kan ikke slettes for seg. Før kortet slettes, spør siden «Slett
-notatet?» og sier hvor mange linjer som slettes med det, og ingenting slettes
-før svaret. Etter «Legg til» og «Slett» står siden ved kortet.
+Et kort kan slettes. Det første notatet og linjene kan ikke endres. Før kortet
+slettes, spør siden «Slett notatet?» og sier hvor mange linjer som slettes med
+det, og ingenting slettes før svaret. Etter «Legg til» og «Slett» står siden
+ved kortet.
+
+«Slett linja» ved hver linje sletter bare den linja, uten å spørre først. Da
+står en kvittering i kortet med «Angre», som setter linja tilbake med samme
+dag, tekst og plass. Den slettede linja holdes i minnet, så «Angre» virker bare
+til appen startes på nytt. Kan linja ikke settes tilbake, sier siden det, over
+«Mine notater» når kortet er borte. En aksje som er tatt ut av lista, har ikke
+«Slett linja».
 
 Aksjesiden viser kortet for aksjen. Min liste og panelet viser alle kortene,
 det med den nyeste teksten først, med navnet på aksjen som lenke (FR-111). Et
