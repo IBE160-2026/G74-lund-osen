@@ -2,7 +2,7 @@
 title: 'Story 8.55: «Slett linja» med «Angre» i notatkortet, og bunnteksten'
 type: 'feature'
 created: '2026-12-22'
-updated: '2026-12-28T12:17'
+updated: '2026-12-28T14:51'
 status: 'in-progress'
 baseline_commit: 'c57fdf08'
 context:
@@ -273,3 +273,30 @@ Tre lave punkter om Børsometeret fra 23.12 («N av 3» i lave ruter, «lavt» i
 7. **De tre lave om Børsometeret:** føres bare i `issues.md`.
 
 S2 og S5 som foreslått: footer-en står, og koden skrives på nytt fra main med testene først. Det som bygges nå, er S3, S4, S5 og S7.
+
+## Gjennomgangen av koden 28.12, fire roller
+
+*Lagt til 2026-12-28 kl. 14:51 (`date`). Blind (BL), grensetilfeller (ECH), akseptkriterier (AKF) og tester (TH), på `462d8806`. TH er kjørt på nytt mot `876ff1a2`.*
+
+Ingen høye. Fem middels venter på gruppen (regel 25), og ingenting av dem er rettet.
+
+| ID | Grad | Hva | Forslag |
+|---|---|---|---|
+| ECH1 | middels | Slett linja, «Angre», og slett den samme linja igjen. «Angre» fra en gammel fane eller etter Tilbake gjør da ingenting, og siden sier ingenting. Det samme skjer når linja er satt tilbake og hele kortet så er slettet | Står linja ikke i kortet, brukes den nyeste slettingen av samme linje. Finnes den ikke, står «Linja kunne ikke settes tilbake.» |
+| TH1 | middels | `test_en_aksje_som_er_tatt_ut` ser bare på aksjesiden, ikke på Min liste og panelet | Test på alle tre stedene |
+| TH2 | middels | Ingen test for «Angre» når id-en til linja er tatt i bruk av en ny linje | Test i ruta og i `test_porten` |
+| TH3 | middels | Ingen test for at `vis` og `fra` på aksjesiden følger med gjennom «Slett linja» og «Angre» | Test med en periode og `fra=/min-liste` |
+| TH4 | middels | Ingen test for kvitteringen i panelet på siden for en annen aksje | Test med `tilbake=/aksje/<en annen>` |
+| BL1 og ECH6 | lav | En side med `slettet=` venter på låsen mens basen skrives, målt til 5 s når basen er opptatt | Les minnet uten låsen |
+| BL2 og ECH4 | lav | «Angre» med en ukjent nøkkel tar en av de 50 plassene | Ikke lagre feilmeldingene i minnet |
+| BL3 og ECH3 | lav | «Angre» for en aksje som er tatt ut, er brukt opp også når aksjen kommer inn igjen | Prøv på nytt når linja finnes i minnet |
+| BL4 og ECH2 | lav | En gammel adresse viser «Angre» i et nytt kort, der det ikke kan virke | Vis kvitteringen bare i kortet linja sto i |
+| ECH5 | lav | Er «Notater» slått av i en annen fane, slettes linja uten kvittering | Ikke slett når bryteren er av |
+| AKF2 | lav | Knappene er 14 px skrift uten 32 px minstehøyde, ikke `knapp liten` som AK5 sier | 32 px minstehøyde |
+| AKF3 | lav | Kvitteringen «Linja fra ‹ukedag dato› er slettet.» og navnet for skjermleseren er ikke vist til gruppen for godkjenning | Gruppen godkjenner tekstene |
+| TH5–TH12 | lav | Mindre hull i testene: meldingen for en annen aksje, ankeret, navnet på knappen, `role="status"` og året, basefeil i `_har_kort`, samtidige trykk, lageret, og S7 uten bransjelister | Egne tester |
+
+Rettet i dokumentene: AKF4 og AKF5 (FR-208 og FR-412 i PRD-en, `876ff1a2`). Avvik og grenser som føres her:
+
+- **AKF1:** etter en omstart står ingen kvittering når siden lastes på nytt, mens AK5 sier at den står uten «Angre». Et trykk på «Angre» på en gammel side gir «Linja kunne ikke settes tilbake.».
+- **AKF6:** appen husker de 50 siste. Er en linje eldre enn det, virker «Angre» ikke, og siden sier det.
