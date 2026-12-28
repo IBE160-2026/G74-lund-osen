@@ -180,6 +180,46 @@ class TestKvotefila:
         assert set(fila) == FELTENE and fila["brukt"] == 20
         assert lagring_fil.RAA_KATALOG != lagring_sqlite.BASE_STI.parent
 
+    def test_ctrl_c_leser_ikke_kvoten_paa_nytt(self, stier):
+        """Story 8.57 (667, TH6 i gjennomgangen av del 2): Ctrl+C under det
+        tredje kallet. Ville feilet hvis kvoten ble lest en gang til etterpå,
+        eller de tre kallene ikke ble talt med."""
+        raa, base = stier
+        les, lesingene = kvoter(svar(brukt=2))
+        kall = []
+
+        def hent(ticker, *_):
+            kall.append(ticker)
+            if len(kall) == 3:
+                raise KeyboardInterrupt
+            return serie_til(date(2026, 9, 22))
+
+        with pytest.raises(KeyboardInterrupt):
+            kjoer_23(raa, base, OEYEBLIKK_22_09, hent, les_kvote=les)
+        assert len(lesingene) == 1 and lest(base)["brukt"] == 5
+
+    def test_ctrl_c_i_kallet_til_lista_leser_ikke_kvoten_paa_nytt(self, stier):
+        """Story 8.57 (667): det samme når Ctrl+C kommer i kallet til lista
+        over Oslo Børs."""
+        _, base = stier
+        aapne_base(base).close()
+        les, lesingene = kvoter(svar(brukt=3))
+
+        def avbryt(_noekkel):
+            raise KeyboardInterrupt
+
+        with pytest.raises(KeyboardInterrupt):
+            fp.hent_boerslista_om_den_mangler(
+                base,
+                boerslista.mappene(base.parents[1]),
+                NOEKKEL,
+                avbryt,
+                les,
+                lambda: OEYEBLIKK_22_09,
+                lambda _: None,
+            )
+        assert len(lesingene) == 1 and lest(base)["brukt"] == 4
+
     def test_en_kjoering_uten_lesing_roerer_ikke_fila(self, stier):
         """Vernet: ville feilet hvis en kjøring som ikke leser kvoten, skrev
         et tall den ikke har. Består også før koden."""
