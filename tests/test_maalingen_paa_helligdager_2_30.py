@@ -17,6 +17,7 @@ import pytest
 
 import valg
 from boersdag import OSLO
+from kursdata import AKSJEUNIVERS
 from test_loerdagsmaalingen_2_20 import ELDSTE_FOERST, FOER, MEDIANER, SEKS, _kall, _kjoer, _kvote, _rad
 from test_omsetning import _fyll
 
@@ -149,3 +150,32 @@ class TestEnGangPerPeriode:
         _basen()
         _rad("A20", None, _kl(JULAFTEN), "HTTP 404 Not Found")
         assert _maal(tmp_path, 2, _kl(FOERSTE_JULEDAG))[0] == ["B20", "E20"]
+
+
+MANGLER = [{"uten": (AKSJEUNIVERS[0].symbol,)}, {"med_indeksen": False}]
+
+
+@pytest.mark.parametrize("mangler", MANGLER, ids=["en aksje", "hovedindeksen"])
+class TestHentingenFoerst:
+    """H4 og svar 3c."""
+
+    @pytest.mark.parametrize("dag", [JULAFTEN, FOERSTE_JULEDAG], ids=lambda dag: dag.isoformat())
+    def test_venter_foer_23_45(self, tmp_path, mangler, dag):
+        """Ville feilet hvis målingen på en helligdag tok kall før hentingen
+        av forrige børsdag: mangler en kurs, gjøres 0 kall, også kl. 23:44."""
+        _basen(**mangler)
+        for klokke in (_kl(dag, 2, 15), _kl(dag), _kl(dag, 23, 44)):
+            kvote = _kvote(20, klokke)
+            kode, ut = _kjoer(tmp_path, kvote, klokke, SEKS)
+            assert (kode, kvote.kall) == (1, [])
+            assert "målingen venter. 0 kall brukt." in ut
+
+    def test_bruker_alle_kallene_fra_23_45(self, tmp_path, monkeypatch, mangler):
+        """Ville feilet hvis kall ble spart fra kl. 23:45 (svar 3c): da
+        starter ingen ny henting samme kveld, og kallene ville gått tapt.
+        Gruppa måles først."""
+        monkeypatch.setattr(valg, "KVOTE", 2)
+        _basen(**mangler)
+        kall, ut = _maal(tmp_path, 3, _kl(JULAFTEN, 23, 45))
+        assert kall == ["A20", "B20", "E20"]
+        assert "Ingen kall blir igjen i dag." in ut
