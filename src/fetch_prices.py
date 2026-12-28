@@ -1272,11 +1272,12 @@ def _hent_til_ny_fil(
         return False
     lagret = False
     foelger = Kvotefoelger(base_sti, les_kvote, klokke, skriv, hent_liste)
-    ctrl_c = True
+    # Sann til kallet har svart: ved Ctrl+C og ved enhver annen feil i kallet.
+    avbrutt = True
     try:
         with ut:
             innhold = _hent_lista_med_kvoten(api_nokkel, foelger.hent, foelger.les, klokke, skriv, minst)
-            ctrl_c = False
+            avbrutt = False
             if innhold is None:
                 return False
             ut.write(innhold)
@@ -1290,7 +1291,7 @@ def _hent_til_ny_fil(
     finally:
         if not lagret:
             _rydd_etter_lista(ny, mappe if laget_mappa else None)
-        foelger.ferdig(les_paa_nytt=not ctrl_c)
+        foelger.ferdig(les_paa_nytt=not avbrutt)
     # Gjennomgangen av 8.46, T9 (BL7): antallet i svaret staar i linja, saa et
     # avkortet svar synes i loggen ogsaa naar innlesingen feiler.
     antall = len(_aksjene_i(innhold))
