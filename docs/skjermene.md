@@ -2,7 +2,7 @@
 title: "Skjermene i OSE Signal"
 status: aktiv
 created: 2026-11-22
-updated: 2026-12-28T12:32
+updated: 2026-12-28T12:33
 ---
 
 # Skjermene i OSE Signal
@@ -766,6 +766,10 @@ Ingen ny skjerm ennå: knappen og «Er du sikker?» sier «De 18 mest omsatte» 
 ### 8.54 Små rettinger fra issues.md etter 4.4
 
 Ingen ny skjerm ennå: en rad med eldre dag har dagen etter endringen i tabellen, som «(tor 17.12)», banneret om endringer som venter, sier dagen for hentingen, «Signalet forklart» har bolken «Den siste måneden», og «Er du sikker?» har én liste med «blir stående», «kommer inn» og «fjernes» og appens navn på aksjene. Bildene tas i neste bilderunde. [Spesifikasjonen](../_bmad-output/implementation-artifacts/spec-8-54-smaa-rettinger.md)
+
+### 8.55 «Slett linja» med «Angre», og teksten over de ferdige listene
+
+Ingen ny skjerm ennå: hver linje i et notatkort har «Slett linja», kvitteringen i kortet har «Angre», og over knappene for de ferdige listene i Min liste står hva de er. Bildene av notatene og Min liste tas i neste bilderunde. Storyen står i review og er ikke flettet. [Spesifikasjonen](../_bmad-output/implementation-artifacts/spec-8-55-slett-linja-og-bunnteksten.md)
 
 ### 8.56 De lave punktene
 
