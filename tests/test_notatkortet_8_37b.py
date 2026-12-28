@@ -814,7 +814,11 @@ class TestKortet:
             kort = _kortene(_side(klient, adresse), i_panelet)
             assert len(kort) == antall, adresse
             kortet = next(k for k in kort if "foerste teksten" in k["tekst"])
+            # Rettet 2026-12-28 (story 8.55): hver linje har «Slett linja», så
+            # den tas ut før plassen til «Slett» for kortet leses.
             tekst = _ren(kortet["tekst"])
+            assert tekst.count("Slett linja") == 2, (adresse, tekst)
+            tekst = tekst.replace("Slett linja", "")
             plass = [
                 tekst.index(t)
                 for t in (
