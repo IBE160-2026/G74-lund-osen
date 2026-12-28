@@ -1759,6 +1759,13 @@ p.investorboble .skjult { position: absolute; width: 1px; height: 1px; overflow:
 .legg-til textarea:focus-visible { outline: 3px solid var(--blekk); outline-offset: 2px; }
 .notatkvittering { margin: 8px 0 12px; padding: 8px 12px; border: 1px solid var(--strek-2); border-left: 4px solid var(--blekk);
                    border-radius: 8px; background: var(--hvit); font-weight: 600; }
+/* Story 8.55: «Slett linja» og «Angre» er mindre enn knappene for hele kortet. */
+.slett-linje { margin: 0 0 4px; }
+.linjekvittering { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.linjekvittering form { margin: 0; }
+:is(.notater, .notatpanel) :is(.slett-linje, .angre-linje) button { font: inherit; font-size: 14px; padding: 2px 12px; border: 1px solid var(--strek-2);
+                                                                    border-radius: 999px; background: var(--hvit); color: var(--blekk); cursor: pointer; }
+:is(.notater, .notatpanel) :is(.slett-linje, .angre-linje) button:focus-visible { outline: 3px solid var(--blekk); outline-offset: 2px; }
 .alle-linjer summary { display: inline-block; cursor: pointer; margin: 0 0 6px; padding: 4px 12px; font-weight: 600; font-size: 14px;
                        border: 1px solid var(--strek-2); border-radius: 999px; background: var(--hvit); color: var(--blekk); }
 .alle-linjer summary:focus-visible { outline: 3px solid var(--blekk); outline-offset: 2px; }

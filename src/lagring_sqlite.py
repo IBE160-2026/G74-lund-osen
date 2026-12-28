@@ -24,7 +24,7 @@ UTC-offset i basen. Ingen tekst slipper ut av porten.
 import json
 import sqlite3
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date, datetime
 from pathlib import Path
 
@@ -1178,6 +1178,42 @@ class SqliteNotatlager:
         with _Transaksjon(self._tilkobling):
             markoer = self._tilkobling.execute("DELETE FROM notat WHERE id = ? AND symbol = ?", (notat_id, symbol))
         return markoer.rowcount == 1
+
+    # --- Story 8.55: «Slett linja» og «Angre», uten ny migrering ---
+
+    def slett_linje(self, symbol: str, linje_id: int, laget: datetime) -> Notatlinje | None:
+        """Bare raden i notatlinje slettes. 0017 har ingen trigger mot det:
+        en linje kan slettes, men ikke endres."""
+        with _Transaksjon(self._tilkobling):
+            notatene = self.notater(symbol)[:1]
+            linjene = self._kortene(notatene, bare=notatene[0].id)[0].linjer if notatene else ()
+            linje = next((l for l in linjene if l.id == linje_id and l.laget == laget), None)
+            if linje is not None:
+                self._tilkobling.execute("DELETE FROM notatlinje WHERE id = ?", (linje_id,))
+        return linje
+
+    def sett_inn_linje(self, kortet: Notat, linje: Notatlinje) -> Notatlinje | None:
+        """Kortet sammenlignes med hele raden, ikke bare id-en, som et nytt
+        kort for aksjen kan ha fått. Id-en til linja er den samme som før når
+        den er ledig."""
+        with _Transaksjon(self._tilkobling):
+            i_lista = self._tilkobling.execute(
+                "SELECT 1 FROM aksje WHERE symbol = ? AND ut IS NULL", (kortet.symbol,)
+            ).fetchone()
+            if i_lista is None or self.notater(kortet.symbol)[:1] != [kortet]:
+                return None
+            opptatt = self._tilkobling.execute("SELECT 1 FROM notatlinje WHERE id = ?", (linje.id,)).fetchone()
+            markoer = self._tilkobling.execute(
+                "INSERT INTO notatlinje (id, notat, dato, tekst, laget) VALUES (?, ?, ?, ?, ?)",
+                (
+                    None if opptatt else linje.id,
+                    kortet.id,
+                    linje.dato.isoformat(),
+                    linje.tekst,
+                    linje.laget.isoformat(),
+                ),
+            )
+        return replace(linje, id=markoer.lastrowid)
 
     # --- Tillegget kl. 14:44: alle notatene, for Min liste ---
 

@@ -470,6 +470,8 @@
     <section class="notater" id="mine-notater" aria-labelledby="notater-tittel">
       <h2 id="notater-tittel">Mine notater</h2>
       <p class="notatingress">Alle notatene dine, ett kort per aksje, med det du skrev sist, øverst. Nye notater skriver du på siden for aksjen, og her kan du legge til en linje og slette. Under notatet står hva aksjen og hovedindeksen gjorde etterpå. Ved hver linje står signalet den dagen du skrev, og nederst signalet nå, så du ser hva som har endret seg.</p>
+      {#- Story 8.55 (S3): «Angre» når kortet er borte. #}
+      {% if notatkvittering and not notatkvittering_i_panelet %}<p class="notatkvittering" role="status">{{ notatkvittering }}</p>{% endif %}
       {% if alle_notater %}
       <ol class="notatliste">
         {% for n in alle_notater %}{{ notatet(n, alle_notater_indeks, med_skjema=true, vis=alle_notater_vis, med_navn=true) }}{% endfor %}
