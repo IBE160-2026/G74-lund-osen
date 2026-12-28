@@ -2,7 +2,7 @@
 title: "Endringslogg for PRD-en"
 status: aktiv
 created: 2026-11-12
-updated: 2026-12-28T13:01
+updated: 2026-12-28T15:35
 ---
 
 # Endringslogg for PRD-en
@@ -2038,3 +2038,5 @@ Linjene fra 8.26 (FR-108) og 3.7 (§4.6, FR-608) kom inn med main 13.11 og står
 *Endret 2026-12-28 (story 2.30, gruppens svar 28.12 kl. 12:18):* FR-413: de 20 mest omsatte utenfor lista måles først hver dag børsen er stengt, også på hverdager, og én gang per sammenhengende stengt periode. Var bare lørdag, med søndag som reserve. En vanlig helg er som før, hentingen får fortsatt kallene først til kl. 23:45, og bonuskvoten brukes aldri. FR-416 viser til det samme, var «Hver lørdag» og «med søndag som reserve», og står ellers som «senere». Tekstene i FR-413 og FR-416 i `prd.md` er endret der de står. Spesifikasjonen er `spec-2-30-maalingen-paa-helligdager.md`.
 
 *Endret 2026-12-28 (story 8.55, gruppens svar 28.12 kl. 12:20):* FR-208: en linje i notatkortet kan slettes for seg med «Slett linja», og «Angre» setter den tilbake til appen startes på nytt. Var «en linje kan ikke slettes for seg». Kan linja ikke settes tilbake, sier siden det. FR-412: over de ferdige listene i Min liste står hva knappene er, og at brukeren ser endringen og svarer før noe skjer. Reglene for listene er ikke endret. Tekstene i FR-208 og FR-412 i `prd.md` er endret der de står. Spesifikasjonen er `spec-8-55-slett-linja-og-bunnteksten.md`.
+
+*Endret 2026-12-28 (story 8.58, gruppens svar 28.12 kl. 15:17):* FR-412: en bransjeliste kan legges til lista brukeren har, med «Legg til i lista» på «Er du sikker?». Ingen aksje fjernes, ønskene som venter, står, og de mest omsatte legges til opp til taket på 18. Var bare «Bytt hele lista». «De 18 mest omsatte» har ikke knappen. Teksten i `prd.md` er endret der den står. Spesifikasjonen er `spec-8-58-legg-til-i-lista.md`.

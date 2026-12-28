@@ -3956,10 +3956,14 @@ def endringene_i_lista(endringene: list[str]) -> str:
     return med_og([f"{n} {e}" for e in (KOMMER_INN, FJERNES, BLIR_STAAENDE) if (n := endringene.count(e))])
 
 
+# Story 8.58: verdien knappen «Legg til i lista» sender i valg.
+LEGG_TIL = "legg-til"
+
+
 @app.get("/ferdig-liste")
 def ferdig_liste_side():
     """Tillegg 3 til 8.22 (svarene 10.11 kl. 22:44): «Er du sikker?» før en
-    ferdig liste blir lista. Bare lesing; ingenting byttes før skjemaet
+    ferdig liste blir lista, eller en bransjeliste legges til (8.58). Bare lesing; ingenting byttes før skjemaet
     sendes til POST /ferdig-liste. En bransje uten liste gir 404."""
     if g.get("basefeil"):
         return _basen_kan_ikke_aapnes()
@@ -3993,14 +3997,28 @@ def ferdig_liste_side():
     etter = {a.symbol for a in aksjene}
     linjene = [Ferdiglinje(a, BLIR_STAAENDE if a.symbol in i_lista else KOMMER_INN) for a in aksjene]
     linjene += [Ferdiglinje(a, FJERNES) for a in egne["lista"] if a.symbol not in etter]
+    # Story 8.58: hvem «Legg til i lista» legger til, regnet av den samme
+    # funksjonen som skrivingen bruker. Bare for en bransje, og tom når ingen
+    # kan legges til; da viser siden verken knappen eller teksten.
+    legges_til: list[str] = []
+    uten_plass = 0
+    lager = None if mest else _valglager()
+    if lager is not None:
+        nye, uten_plass = lager.som_faar_plass([(a.symbol, bransje) for a in aksjene])
+        navnene = {a.symbol: a.navn for a in aksjene}
+        legges_til = [navnene[symbol] for symbol, _ in nye]
     return render_template(
         "ferdig_liste.html",
+        legges_til=legges_til,
+        legges_til_navn=med_og(legges_til),
+        uten_plass=uten_plass,
         linjene=linjene,
         endringene=endringene_i_lista([l.endring for l in linjene]),
         med_kort=med_kort,
         aktiv="min_liste",
         sidesti="/ferdig-liste",
         egne=egne,
+        legg_til=LEGG_TIL,
         bransje=bransje,
         mest=mest,
         aksjene=aksjene,
@@ -4010,11 +4028,16 @@ def ferdig_liste_side():
 @app.post("/ferdig-liste")
 def bruk_ferdig_liste():
     """Story 8.11 (FR-108): en ferdig liste blir lista ved neste henting.
+    Story 8.58: med valg=legg-til legges aksjene i en bransjeliste til i stedet.
     Bare oenske skrives (AD-3), og ingenting hentes (AD-10)."""
     _samme_side()
     lager = _valglager()
     if lager is None:
         abort(404)
+    # Story 8.58: knappen «Legg til i lista» sender valg=legg-til, og «Bytt hele lista» sender ikke valg.
+    legg_til = request.form.get("valg") == LEGG_TIL
+    if "valg" in request.form and (not legg_til or "liste" in request.form):
+        abort(400)
     # Story 8.28: «De 18 mest omsatte» (8.53: var 15) har flere bransjer, så hver aksje
     # følges med sin egen. En bransjeliste sender bransjen, som før.
     if request.form.get("liste") == ferdige_lister.MEST_OMSATTE_NOEKKEL:
@@ -4026,7 +4049,11 @@ def bruk_ferdig_liste():
     if not lista:
         abort(400)
     try:
-        lager.bruk_liste(aksjer)
+        if legg_til:
+            # Gruppens svar 28.12 kl. 16:56 (ECH2, 2a): alltid til Min liste etterpå, også når ingen ble lagt til.
+            lager.legg_til_liste(aksjer)
+        else:
+            lager.bruk_liste(aksjer)
     except (valg.UgyldigValg, valg.ListaErFull):
         abort(400)
     return redirect(VALG_TILBAKE["min_liste"], code=303)

@@ -348,13 +348,47 @@ class Valglager:
             for kode, sektor in aksjer:
                 if kode in lista:
                     continue
-                aksje = self.boersaksje(kode)
-                if aksje is None or sektor not in BRANSJENE:
-                    raise UgyldigValg("en aksje i lista står ikke i lista over Oslo Børs")
-                self._t.execute(
-                    "INSERT INTO oenske (handling, symbol, navn, sektor, laget) VALUES ('folg', ?, ?, ?, ?)",
-                    (kode, aksje.navn, sektor, laget),
-                )
+                self._oensk_fra_liste(kode, sektor, laget)
+
+    def _oensk_fra_liste(self, kode: str, sektor: str, laget: str) -> None:
+        """Ønsket om å følge én aksje fra en ferdig liste, uten stjerne, for
+        bruk_liste og legg_til_liste (BL2 i gjennomgangen av 8.58). Kalles
+        inne i låsen."""
+        aksje = self.boersaksje(kode)
+        if aksje is None or sektor not in BRANSJENE:
+            raise UgyldigValg("en aksje i lista står ikke i lista over Oslo Børs")
+        self._t.execute(
+            "INSERT INTO oenske (handling, symbol, navn, sektor, laget) VALUES ('folg', ?, ?, ?, ?)",
+            (kode, aksje.navn, sektor, laget),
+        )
+
+    def som_faar_plass(self, aksjer: list[tuple[str, str]]) -> tuple[list[tuple[str, str]], int]:
+        """Story 8.58: hvilke av aksjene «Legg til i lista» legger til, i
+        rekkefølgen de står, og hvor mange som ikke får plass. En aksje som er
+        i lista eller venter på å følges, er ikke med noen av stedene, og
+        heller ikke en som venter på å fjernes (den fjernes fortsatt).
+        Plassene regnes med ønskene som venter (antall). Bare lesing."""
+        opptatt = {a.symbol for a in self.i_lista()} | {o.symbol for o in self.ventende()}
+        nye = [(kode, sektor) for kode, sektor in aksjer if kode not in opptatt]
+        plasser = max(0, TAK - self.antall())
+        return nye[:plasser], len(nye[plasser:])
+
+    def legg_til_liste(self, aksjer: list[tuple[str, str]]) -> int:
+        """Story 8.58 (S10 i 8.55, gruppens svar 28.12 kl. 15:17): aksjene i
+        en bransjeliste, [(kode, bransje)], legges til lista ved neste henting,
+        så langt det er plass. Ingen aksje fjernes, og ønskene som venter, står.
+        Ingen stjerne, som i bruk_liste. Alt i én transaksjon med skrivelås, så
+        lista aldri får mer enn TAK. Gir hvor mange som ble lagt til: 0 når
+        lista er full, eller når alle følges eller venter."""
+        laget = self._klokke().isoformat()
+        with self._laas():
+            nye, _ = self.som_faar_plass(aksjer)
+            if nye:
+                # Som i bruk_liste: en gammel stjerne følger ikke med (ECH4 i gjennomgangen av 8.58).
+                self._rydd_stjernene()
+            for kode, sektor in nye:
+                self._oensk_fra_liste(kode, sektor, laget)
+        return len(nye)
 
     def _rydd_stjernene(self) -> None:
         """Gjennomgangen av 8.26 (BH2, ECH5): en stjerne fra «Følg» på en aksje
