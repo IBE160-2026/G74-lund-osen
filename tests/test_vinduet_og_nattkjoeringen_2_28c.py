@@ -716,8 +716,10 @@ def test_en_feil_i_sjekken_stopper_ikke_appen():
         ("echo FERDIG 2026-12-28: alt er der.\r\nexit /b 1", "False"),
         ("echo Boersdagen mangler 1: KI-tekst EQNR.\r\nexit /b 1", "False"),
         ("echo ferdig 2026-12-28\r\nexit /b 0", "False"),
+        # Story 8.57 (691, TH3): nøyaktig én linje, som i kveldshenting.ps1.
+        ("echo FERDIG 2026-12-28: en.\r\necho FERDIG 2026-12-28: to.\r\nexit /b 0", "False"),
     ],
-    ids=["ferdig", "ferdig_kode_1", "mangler", "smaa_bokstaver"],
+    ids=["ferdig", "ferdig_kode_1", "mangler", "smaa_bokstaver", "to_linjer"],
 )
 def test_dagen_er_ferdig_leser_sjekken_som_kveldsjobben(tmp_path, svaret, ventet):
     """C5: ville feilet hvis vinduet regnet dagen som ferdig uten kode 0 og en
