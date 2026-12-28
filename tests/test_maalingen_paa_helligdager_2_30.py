@@ -11,6 +11,7 @@ tmp_path (conftest.py, regel 22). Ingen test bruker nett (AD-8). Medianene er
 oppdiktede tall.
 """
 
+import re
 from datetime import date, datetime, timedelta, timezone
 
 import pytest
@@ -235,3 +236,66 @@ class TestUendret:
         kall, ut = _maal(tmp_path, 20, _kl(JULAFTEN), ["NY2", *SEKS, "NY1"], med_bonus=True)
         assert kall == ["NY2", "NY1"]
         assert "gruppa" not in ut
+
+
+class TestLoggen:
+    """H8."""
+
+    @pytest.mark.parametrize(
+        ("dag", "boersdag", "fra"),
+        [
+            (JULAFTEN, ONSDAG, "2026-12-24"),
+            (LOERDAG, ONSDAG, "2026-12-24"),
+            (SOENDAG, ONSDAG, "2026-12-24"),
+            (date(2027, 5, 15), date(2027, 5, 14), "2027-05-15"),
+            (date(2027, 5, 17), date(2027, 5, 14), "2027-05-15"),
+            (date(2030, 1, 1), date(2029, 12, 28), "2029-12-29"),
+            (date(2031, 1, 1), date(2030, 12, 30), "2030-12-31"),
+        ],
+        ids=str,
+    )
+    def test_linja_sier_perioden(self, tmp_path, monkeypatch, dag, boersdag, fra):
+        """Ville feilet hvis linja sa «Lørdagsmålingen» en helligdag eller en
+        helg som henger sammen med en, eller hadde et tall fra kilden: utenom
+        datoene er extraLimit det eneste tallet på 100 eller mer."""
+        monkeypatch.setattr(valg, "KVOTE", 3)
+        _basen(boersdag)
+        _, ut = _maal(tmp_path, 2, _kl(dag))
+        assert ut.splitlines()[0] == (
+            f"Målingen i den stengte perioden fra {fra}: 3 aksjer i gruppa, 0 er alt målt i perioden, og 2 "
+            "måles i denne kjøringen. 1 venter på en ny kjøring."
+        )
+        uten_datoer = re.sub(r"\d{4}-\d{2}-\d{2}", "", ut)
+        assert [int(t) for t in re.findall(r"\d+", uten_datoer) if int(t) >= 100] == [463]
+
+    def test_linja_naar_alle_er_maalt_og_naar_gruppa_er_tom(self, tmp_path, monkeypatch):
+        """Ville feilet hvis tilleggene fra 2.20 manglet eller sa «helgen» på
+        en helligdag."""
+        monkeypatch.setattr(valg, "KVOTE", 1)
+        hode = "Målingen i den stengte perioden fra 2026-12-24: "
+        _fyll(ONSDAG)
+        _, ut = _maal(tmp_path, 1, _kl(JULAFTEN), ["NY1", "NY2"])
+        assert ut.splitlines()[0] == (
+            f"{hode}ingen aksje utenfor lista har en måling med omsetning fra før perioden, så gruppa er tom."
+        )
+        _basen()
+        _maal(tmp_path, 1, _kl(JULAFTEN))
+        _, ut = _maal(tmp_path, 1, _kl(FOERSTE_JULEDAG))
+        assert ut.splitlines()[0] == (
+            f"{hode}1 aksjer i gruppa, 1 er alt målt i perioden, og 0 måles i denne kjøringen. "
+            "Alle i gruppa er målt i perioden."
+        )
+
+    @pytest.mark.parametrize(
+        ("dag", "hode"),
+        [(date(2026, 12, 12), "Lørdagsmålingen"), (date(2026, 12, 13), "Søndag som reserve for lørdagsmålingen")],
+        ids=str,
+    )
+    def test_en_vanlig_helg_har_linja_fra_2_20(self, tmp_path, monkeypatch, dag, hode):
+        """Ville feilet hvis en vanlig helg fikk den nye linja."""
+        monkeypatch.setattr(valg, "KVOTE", 3)
+        _basen(date(2026, 12, 11))
+        _, ut = _maal(tmp_path, 3, _kl(dag))
+        assert ut.splitlines()[0] == (
+            f"{hode}: 3 aksjer i gruppa, 0 er alt målt i helgen, og 3 måles i denne kjøringen."
+        )

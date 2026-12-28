@@ -65,7 +65,7 @@ import lagring_sqlite
 # Story 2.20: KVOTE leses som valg.KVOTE naar maalingen gaar, ikke som et eget
 # tall her.
 import valg
-from boersdag import OSLO, SISTE_KJOERING, UtenforKalenderen, innevaerende_boersdag, norsk_dato
+from boersdag import OSLO, SISTE_KJOERING, UtenforKalenderen, innevaerende_boersdag, neste_boersdag, norsk_dato
 
 # Lista over aksjene paa Oslo Boers fra §40. Svaret paa S1 (10.12 kl. 00:05):
 # fila og datoen staar i boerslista.py, som webserveren kan importere. Story
@@ -382,7 +382,7 @@ def rekkefoelge(
     return aldri + maalt
 
 
-SOENDAG = 6
+LOERDAG, SOENDAG = 5, 6
 
 
 def periodestart(dag: date, boersdag: date) -> datetime | None:
@@ -445,20 +445,28 @@ def periodegruppa(
     return gruppa, [kode for kode in gruppa if kode not in i_perioden]
 
 
-def linja_om_gruppa(soendag: bool, gruppa: list[str], mangler: list[str], igjen: int) -> str:
-    """Logglinja loerdag og soendag - story 2.20. Bare antall, ingen medianer
-    (regel 16)."""
-    hode = "Søndag som reserve for lørdagsmålingen" if soendag else "Lørdagsmålingen"
+def linja_om_gruppa(dag: date, periode: datetime, gruppa: list[str], mangler: list[str], igjen: int) -> str:
+    """Logglinja en dag boersen er stengt - story 2.20 og 2.30. Bare antall,
+    ingen medianer (regel 16). periode er fra periodestart. En vanlig helg,
+    der mandag er boersdag, har linja fra 2.20, og en periode med en stengt
+    hverdag sier hvilken dag den begynte."""
+    fra = periode.date()
+    if fra.weekday() == LOERDAG and neste_boersdag(dag) == fra + timedelta(days=2):
+        hode = "Søndag som reserve for lørdagsmålingen" if dag.weekday() == SOENDAG else "Lørdagsmålingen"
+        naar = "helgen"
+    else:
+        hode = f"Målingen i den stengte perioden fra {fra.isoformat()}"
+        naar = "perioden"
     if not gruppa:
-        return f"{hode}: ingen aksje utenfor lista har en måling med omsetning fra før helgen, så gruppa er tom."
+        return f"{hode}: ingen aksje utenfor lista har en måling med omsetning fra før {naar}, så gruppa er tom."
     naa = min(len(mangler), igjen)
     venter = len(mangler) - naa
     linje = (
-        f"{hode}: {len(gruppa)} aksjer i gruppa, {len(gruppa) - len(mangler)} er alt målt i helgen, og {naa} "
+        f"{hode}: {len(gruppa)} aksjer i gruppa, {len(gruppa) - len(mangler)} er alt målt i {naar}, og {naa} "
         "måles i denne kjøringen."
     )
     if not mangler:
-        return linje + " Alle i gruppa er målt i helgen."
+        return linje + f" Alle i gruppa er målt i {naar}."
     return linje + (f" {venter} venter på en ny kjøring." if venter else "")
 
 
@@ -724,7 +732,7 @@ def maal_omsetning(
             return 0
     else:
         if periode is not None:
-            skriv(linja_om_gruppa(norsk_dato(start).weekday() == SOENDAG, gruppa, mangler_i_gruppa, igjen))
+            skriv(linja_om_gruppa(dag, periode, gruppa, mangler_i_gruppa, igjen))
         plan = plan[:igjen]
         if not plan:
             skriv(f"Ingen kall igjen av dagens {grense} i GMT, eller ingen aksje å måle. 0 kall brukt.")
