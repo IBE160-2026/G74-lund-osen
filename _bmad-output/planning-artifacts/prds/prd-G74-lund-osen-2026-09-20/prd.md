@@ -2,7 +2,7 @@
 title: "PRD — OSE Signal"
 status: aktiv
 created: 2026-09-20
-updated: 2026-12-28T13:01
+updated: 2026-12-28T15:35
 ---
 
 # PRD — OSE Signal
@@ -1383,13 +1383,18 @@ egen bransje. «De 18 mest omsatte»
 regnes av den samme målingen som bransjelistene, bare med målte aksjer. Den har
 ikke kravet om minst åtte bransjer i §3. En liste vi ikke har målt, står ikke
 som ferdig liste. Over knappene står det at hver knapp er en ferdig liste, og at
-brukeren ser endringen og svarer før noe skjer.
+brukeren ser endringen og svarer før noe skjer. En bransjeliste kan også legges
+til lista brukeren har, med «Legg til i lista»: ingen aksje fjernes, ønskene som
+venter, står, og de mest omsatte som ikke følges, legges til så langt taket
+rekker.
 
 *Konsekvenser:*
 - Med 18 aksjer avvises den nittende, og lista er uendret.
 - Et ønske endrer ikke lista før hentingen.
 - En aksje med 20 MNOK er merket «Utenfor målingen» overalt der den vises.
 - Ingen ferdig liste har mer enn 18.
+- «Legg til i lista» fjerner ingen aksje og gir aldri mer enn 18, også med
+  ønskene som venter, og vises bare når minst én aksje kan legges til.
 - «De 18 mest omsatte» har bare målte aksjer, de med høyest målt omsetning først, og
   like mange som taket.
 - En henting med tom liste over Oslo Børs bruker 1 kall til, og aldri fra bonuskvoten.
