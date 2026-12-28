@@ -33,6 +33,7 @@ from test_fetch_prices import (
     KALL,
     NOEKKEL,
     OEYEBLIKK_22_09,
+    base_med_atten,
     hovedhenting,
     ikke_tom,
     ingen_kall,
@@ -543,6 +544,22 @@ class TestStripa:
         naa = oslo(2026, 9, 23, 10)
         _kvoten(0, naa - timedelta(minutes=30))
         assert "nye kurser fra kl. 22 i kveld" in _stripa(_siden(klient, monkeypatch, naa, "/"))
+
+    @pytest.mark.parametrize(
+        ("brukt", "ventet"),
+        [
+            (1, "nye kurser fra kl. 22 i kveld"),
+            (2, "18 kall igjen i dag, og kveldens henting trenger 19."),
+        ],
+    )
+    def test_atten_aksjer_trenger_19_kall(self, klient, monkeypatch, brukt, ventet):
+        """Story 8.57 (666, TH4 i gjennomgangen av del 2), tabellen for B7 og B8
+        med full liste, onsdag kl. 10. Ville feilet hvis stripa regnet med 15
+        aksjer, eller sa at 19 kall er for få til 19."""
+        base_med_atten(lagring_sqlite.BASE_STI)
+        naa = oslo(2026, 9, 23, 10)
+        _kvoten(brukt, naa - timedelta(minutes=30))
+        assert ventet in _stripa(_siden(klient, monkeypatch, naa, "/"))
 
     @pytest.mark.parametrize(
         ("naa", "brukt", "ventet"),
