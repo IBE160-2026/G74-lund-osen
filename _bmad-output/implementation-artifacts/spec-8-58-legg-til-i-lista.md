@@ -2,7 +2,7 @@
 title: 'Story 8.58: «Legg til i lista» for bransjelistene'
 type: 'feature'
 created: '2026-12-28'
-updated: '2026-12-28T17:16'
+updated: '2026-12-28T19:30'
 status: 'in-progress'
 route: 'dispatch'
 baseline_commit: 'c57fdf08'
@@ -178,3 +178,7 @@ Det stemmer bare for «Bytt hele lista».
 rebaset på den.
 
 *Svar 28.12 kl. 15:17 (gruppens svar):* ja til H1 og H2. H2 tas etter rebasen.
+
+*Lagt til 2026-12-28 (gruppens melding kl. 19:10):* H2 er bygget etter rebasen på main med
+8.55 (`1407fee6`), med teksten over ordrett. Testen er `test_stegene_bak_spoersmaalstegnet` i
+`tests/test_slett_linja_8_55.py`. Den feilet før koden.

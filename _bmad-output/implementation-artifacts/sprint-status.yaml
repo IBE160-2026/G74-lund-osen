@@ -399,7 +399,7 @@ development_status:
   # grenen story-8-57-smaa-punkter, rebaset paa 1407fee6. Nummeret er gruppens.
   8-57-smaa-punkter: review
   # Story 8.58 (2026-12-28, gruppens svar kl. 15:17): «Legg til i lista» for bransjelistene (S10 fra 8.55), bygget
-  # paa grenen story-8-58-legg-til-i-lista fra c57fdf08. H2 tas etter rebasen paa main med 8.55.
+  # paa grenen story-8-58-legg-til-i-lista fra c57fdf08. H2 er bygget etter rebasen paa main med 8.55.
   8-58-legg-til-i-lista: review
   epic-8-retrospective: optional
 
