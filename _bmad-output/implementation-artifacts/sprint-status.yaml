@@ -406,6 +406,9 @@ development_status:
   # Story 8.59 (2026-12-28, gruppens svar kl. 16:14): de lave punktene etter 2.28, 2.30, 8.55 og 8.56, bygget paa
   # grenen story-8-59-lave-punkter, rebaset paa d36c9742 29.12. Nummeret er gruppens.
   8-59-lave-punkter: review
+  # Story 8.60 (2026-12-28, D12 i spec-8-59 og gruppens melding kl. 19:03): tre rettinger paa Boersometeret, sammen
+  # med neste bilderunde. Bare spesifikasjonen er skrevet, og E1-E7 venter paa gruppen.
+  8-60-boersometeret: backlog
   epic-8-retrospective: optional
 
   epic-9: in-progress

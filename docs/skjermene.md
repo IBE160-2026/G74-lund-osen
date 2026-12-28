@@ -787,6 +787,10 @@ Ingen bilde: demoen følger 18 av 18, så «Legg til i lista» vises ikke der f�
 
 Ingen ny skjerm: det meste er tester, og vinduet når appen startes. «Slett linja» og «Angre» er litt høyere, og bildene av notatene tas i neste bilderunde. Storyen står i review og er ikke flettet. [Spesifikasjonen](../_bmad-output/implementation-artifacts/spec-8-59-lave-punkter.md)
 
+### 8.60 Tre rettinger på Børsometeret
+
+Ikke bygget: lagt i backlog 28.12, og bygges sammen med neste bilderunde. Bildene ved 8.6 og 8.23 viser Børsometeret slik det var 22.11. [Spesifikasjonen](../_bmad-output/implementation-artifacts/spec-8-60-boersometeret.md)
+
 ## Epic 9: Dokumentasjon av prosessen
 
 ### 9.0 Fem tester sjekker det de lover
