@@ -617,3 +617,17 @@ def test_utskriften_naar_kallene_rekker(stier):
     assert len(kall) == KALL
     assert "Nå er det 24 kall igjen av dagens, og kveldens henting trenger 16. Den kan gjøres etter kl. 22:00." in ut
     assert "Derfor bruker den 0 kall" not in ut
+
+
+def test_vernet_ser_ogsaa_paa_kvotefila(tmp_path):
+    """Story 8.57 (668, TH8 i gjennomgangen av del 2): ville feilet hvis
+    vernet i conftest.py bare så på basen, så en test som skrev den ekte
+    kvotefila, besto."""
+    import conftest
+
+    foer = conftest._avtrykkene(tmp_path)
+    for navn in ("ose.db", "kvote.json"):
+        (tmp_path / navn).write_text("endret", encoding="utf-8")
+        etter = conftest._avtrykkene(tmp_path)
+        assert etter != foer, navn
+        foer = etter

@@ -318,9 +318,14 @@ def _avtrykk(sti):
     return hashlib.sha256(sti.read_bytes()).hexdigest(), sti.stat().st_mtime_ns
 
 
+def _avtrykkene(mappe):
+    """Basen og, fra story 8.57 (TH8 i gjennomgangen av 2.28 del 2), kvotefila."""
+    return {navn: _avtrykk(mappe / navn) for navn in ("ose.db", "kvote.json")}
+
+
 @pytest.fixture(autouse=True, scope="session")
 def den_ekte_basen_er_uroert():
-    """Regel 22 i CLAUDE.md: ingen test roerer data/db/ose.db.
+    """Regel 22 i CLAUDE.md: ingen test roerer data/db/ose.db eller kvote.json.
 
     Fixturen over flytter BASE_STI, men den virker bare saa lenge koden slaar
     opp lagring_sqlite.BASE_STI naar den kalles. Denne ser paa selve fila:
@@ -329,10 +334,12 @@ def den_ekte_basen_er_uroert():
     """
     from pathlib import Path
 
-    ekte = Path(__file__).resolve().parent.parent / "data" / "db" / "ose.db"
-    foer = _avtrykk(ekte)
+    ekte = Path(__file__).resolve().parent.parent / "data" / "db"
+    foer = _avtrykkene(ekte)
     yield
-    assert _avtrykk(ekte) == foer, f"{ekte} ble endret av testkjoeringen (regel 22)"
+    etter = _avtrykkene(ekte)
+    endret = [navn for navn in foer if foer[navn] != etter[navn]]
+    assert not endret, f"{endret} i {ekte} ble endret av testkjoeringen (regel 22)"
 
 
 # Dokumenttestene (story 9.9, spec-9-9-dokumenttestene.md): kommandoen
