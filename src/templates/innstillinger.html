@@ -11,7 +11,7 @@
   {#- Story 8.38 (AK14, del 1, spørsmål 6): «?» ved overskriften og
       innledningen øverst; i demoen lages basen på nytt ved hver start. #}
   <h1 class="overskrift" id="innstillinger-tittel">Innstillinger {{ hjelpeknapp("hjelp-innstillinger", "Hjelp: innstillinger") }}</h1>
-  <p class="innledning">Her slår du av og på hjelpen, KI-teksten og notatene. Valgene gjelder alle sidene og huskes på denne maskinen{% if eksempeltall %} til demoen startes på nytt{% endif %}.</p>
+  <p class="innledning">Her slår du av og på hjelpen, KI-teksten og notatene. Valgene gjelder alle sidene og huskes på denne maskinen{% if eksempeltall %} til demoen startes på nytt{% endif %}.{% if kallene %} Nederst står kallene til EODHD.{% endif %}</p>
   {#- Gjennomgangen (ECH1): også en base, eller en demobase, fra før 0011. #}
   {% if not kan_lagres %}<p class="feil">Valgene kan ikke lagres i denne basen ennå. Kjør hentingen, eller lag demobasen på nytt, så har den tabellen for valgene.</p>{% endif %}
   <div class="valg" id="hjelp-valget">
