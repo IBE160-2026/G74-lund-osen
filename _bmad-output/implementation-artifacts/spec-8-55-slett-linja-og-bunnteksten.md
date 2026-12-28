@@ -2,8 +2,8 @@
 title: 'Story 8.55: «Slett linja» med «Angre» i notatkortet, og bunnteksten'
 type: 'feature'
 created: '2026-12-22'
-updated: '2026-12-28T14:51'
-status: 'in-progress'
+updated: '2026-12-28T15:33'
+status: 'review'
 baseline_commit: 'c57fdf08'
 context:
   - '{project-root}/CLAUDE.md'
@@ -300,3 +300,15 @@ Rettet i dokumentene: AKF4 og AKF5 (FR-208 og FR-412 i PRD-en, `876ff1a2`). Avvi
 
 - **AKF1:** etter en omstart står ingen kvittering når siden lastes på nytt, mens AK5 sier at den står uten «Angre». Et trykk på «Angre» på en gammel side gir «Linja kunne ikke settes tilbake.».
 - **AKF6:** appen husker de 50 siste. Er en linje eldre enn det, virker «Angre» ikke, og siden sier det.
+
+## Svarene 28.12 kl. 14:58
+
+*Lagt til 2026-12-28 kl. 15:33 (`date`).*
+
+1. **ECH1:** ja, som foreslått. Rettet: står linja ikke i kortet, bruker «Angre» den nyeste slettingen av den samme linja, også når linja har fått en ny id. Finnes ingen, står «Linja kunne ikke settes tilbake.»
+2. **TH1–TH4:** testene er skrevet.
+3. **BL1–BL4:** rettet. En side med `slettet=` leser minnet uten låsen. Bare den siste meldingen for en ukjent nøkkel huskes, og den tar ingen av de 50 plassene. «Angre» kan prøves på nytt når aksjen er tatt inn igjen. Kvitteringen står bare i kortet linja sto i.
+4. **Tekstene:** kvitteringen «Linja fra ‹ukedag dato› er slettet.» og navnet på knappen for skjermleseren er godkjent (AKF3).
+5. **S8:** godkjent og bygget, som en nummerert liste i vinduet bak «?». Klokkeslettet i steg 4 regnes av `TIDSGRENSE`.
+
+S10 bygges som story 8.58 av vindu A. ECH5, AKF2 og TH5–TH12 (lave) står i `issues.md`.
