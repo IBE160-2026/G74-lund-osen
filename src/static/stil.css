@@ -221,6 +221,8 @@ header.stripe button.hjelpeknapp:focus-visible, .tabellboks thead button.hjelpek
 .hjelpevindu .lukkes { color: var(--dempet); font-size: 13px; margin: 0.75rem 0 0; }
 /* Gjennomgangen av tillegg 12 (ECH4): kallene i vinduet som teksten over. */
 .hjelpevindu .kallene { margin: 0.25rem 0 0; padding-left: 1.2rem; font-size: 15px; }
+/* Story 8.55 (S8): stegene for de ferdige listene. */
+.hjelpevindu .hjelpesteg { margin: 0.25rem 0 0; padding-left: 1.5rem; font-size: 15px; line-height: 1.55; }
 .hjelpevindu .hjelpetopp { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
 .hjelpevindu .hjelpemerke {
   display: inline-block; font-size: 12.5px; font-weight: 700; padding: 0.15rem 0.5rem;
@@ -1589,6 +1591,8 @@ p.investorboble .skjult { position: absolute; width: 1px; height: 1px; overflow:
    ved siden av, og statuslinja for nøkkelen øverst i den ekte versjonen. */
 :where(.side-oversikt) .flere-knapper { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 :where(.side-oversikt) .flere-knapper .ferdige-knapper { margin: 0; }
+/* Story 8.55 (S7): setningen står på egen linje over de ferdige listene. */
+:where(.side-oversikt) .flere-knapper .ferdige-setning { flex-basis: 100%; }
 :where(.side-oversikt) .flere-handling .boerslista-tom { flex-basis: 100%; margin: 0; }
 :where(.side-oversikt) #din-egen-liste .statuslinje { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0 18px; font-size: 16px; line-height: 1.5; }
 :where(.side-oversikt) #din-egen-liste .statuslinje .hake { color: var(--opp); font-weight: 700; }
@@ -1759,6 +1763,17 @@ p.investorboble .skjult { position: absolute; width: 1px; height: 1px; overflow:
 .legg-til textarea:focus-visible { outline: 3px solid var(--blekk); outline-offset: 2px; }
 .notatkvittering { margin: 8px 0 12px; padding: 8px 12px; border: 1px solid var(--strek-2); border-left: 4px solid var(--blekk);
                    border-radius: 8px; background: var(--hvit); font-weight: 600; }
+/* Story 8.55: «Slett linja» og «Angre» er mindre enn knappene for hele kortet. */
+/* «Slett linja» på raden med datoen, så kortet ikke blir høyere og ringen i steg 21 går klar av boksen.
+   Bare linjene i kortet: boksen i steg 21 har også en .notatlinje. */
+.notatlinjer > .notatlinje { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; }
+.notatlinjer > .notatlinje > .notattekst { grid-column: 1 / -1; }
+.slett-linje { grid-area: 1 / 2; margin: 0; align-self: start; }
+.linjekvittering { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.linjekvittering form { margin: 0; }
+:is(.notater, .notatpanel) :is(.slett-linje, .angre-linje) button { font: inherit; font-size: 14px; padding: 2px 12px; border: 1px solid var(--strek-2);
+                                                                    border-radius: 999px; background: var(--hvit); color: var(--blekk); cursor: pointer; }
+:is(.notater, .notatpanel) :is(.slett-linje, .angre-linje) button:focus-visible { outline: 3px solid var(--blekk); outline-offset: 2px; }
 .alle-linjer summary { display: inline-block; cursor: pointer; margin: 0 0 6px; padding: 4px 12px; font-weight: 600; font-size: 14px;
                        border: 1px solid var(--strek-2); border-radius: 999px; background: var(--hvit); color: var(--blekk); }
 .alle-linjer summary:focus-visible { outline: 3px solid var(--blekk); outline-offset: 2px; }

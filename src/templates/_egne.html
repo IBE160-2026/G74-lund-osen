@@ -149,6 +149,8 @@
       {% if not egne.full %}<a class="knapp hoved" href="{{ folglenke() }}">+ Følg en aksje</a>
       {{ hjelpeknapp("hjelp-kallene", "Hjelp: kallene og de ferdige listene") }}{% endif %}
       {% if egne.ferdige or egne.mest_omsatte %}
+      {#- Story 8.55 (S7, gruppens svar 28.12 kl. 12:20). #}
+      <p class="flere-setning ferdige-setning">Hver knapp er en ferdig liste med opptil {{ egne.tak }} aksjer, de mest omsatte på børsen eller i bransjen. Du ser endringen og svarer før noe skjer.</p>
       <ul class="ferdige-knapper" id="ferdige-lister" aria-label="Start fra en ferdig liste">
       {% if egne.mest_omsatte %}
         <li><a class="knapp ferdigknapp" href="/ferdig-liste?liste={{ egne.mest_omsatte_noekkel }}">{{ egne.mest_omsatte_navn }} <span class="antall">{{ egne.mest_omsatte|length }}</span><span class="skjult"> {{ "aksje" if egne.mest_omsatte|length == 1 else "aksjer" }}</span></a></li>

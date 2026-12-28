@@ -26,11 +26,24 @@
 {% if verdi is not none %}<span class="{{ 'opp' if verdi|avrundet('endring') > 0 else 'ned' if verdi|avrundet('endring') < 0 else '' }}">{{ verdi|tall('endring') }}</span>{% else %}– {{ grunn }}{% endif %}
 {%- endmacro %}
 
-{% macro linja(par) -%}
+{#- Story 8.55 (gruppens svar 28.12 kl. 12:20): «Slett linja» ved hver linje,
+    når symbol er gitt. laget følger med, fordi en id kan brukes på nytt. -#}
+{% macro linja(par, symbol=none, vis="", tilbake=none, i_panelet=false) -%}
 <li class="notatlinje">
   <p class="notatdag">{{ par[0].dato|ukedag }} {{ par[0].dato|dato }} {{ notatsignal(par[1]) }}</p>
   <p class="notattekst">{{ par[0].tekst }}</p>
+  {%- if symbol %}
+  <form class="slett-linje" method="post" action="/aksje/{{ symbol }}/notat/linje/slett"><input type="hidden" name="linje" value="{{ par[0].id }}"><input type="hidden" name="laget" value="{{ par[0].laget.isoformat() }}"><input type="hidden" name="vis" value="{{ vis }}">{% if tilbake %}<input type="hidden" name="tilbake" value="{{ tilbake }}">{% endif %}{% if fra_ledd and not i_panelet %}<input type="hidden" name="fra" value="{{ fra_ledd }}">{% endif %}<button type="submit" aria-label="Slett linja fra {{ par[0].dato|ukedag }} {{ par[0].dato|dato }}, «{{ par[0].tekst|starten }}»">Slett linja</button></form>
+  {%- endif %}
 </li>
+{%- endmacro %}
+
+{#- Story 8.55 (AK5): kvitteringen i kortet etter «Slett linja», med «Angre». -#}
+{% macro kvitteringen_i_kortet(symbol, vis, tilbake, i_panelet) -%}
+{%- set k = linjekvittering -%}
+{%- if k and k.symbol == symbol and k.i_panelet == i_panelet %}
+  <div class="notatkvittering linjekvittering" role="status"><span>{{ k.tekst }}</span>{% if k.angre %} <form class="angre-linje" method="post" action="/aksje/{{ symbol }}/notat/linje/angre"><input type="hidden" name="angre" value="{{ k.angre }}"><input type="hidden" name="vis" value="{{ vis }}">{% if tilbake %}<input type="hidden" name="tilbake" value="{{ tilbake }}">{% endif %}{% if fra_ledd and not i_panelet %}<input type="hidden" name="fra" value="{{ fra_ledd }}">{% endif %}<button type="submit">Angre</button></form>{% endif %}</div>
+{%- endif %}
 {%- endmacro %}
 
 {#- Story 8.24 (gruppens svar 10.11 kl. 22:59): i Min liste står navnet med
@@ -40,6 +53,7 @@
     data-notatkort i stedet for id (i_panelet). -#}
 {% macro notatet(n, indeks_symbol, med_skjema=false, vis="", med_navn=false, tilbake=none, i_panelet=false) -%}
 {%- set notat, etter = n.notat, n.etter -%}
+{%- set slettes = notat.symbol if med_skjema and n.kan_slette_linjer else none -%}
 <li class="notat notatkort" {% if i_panelet %}data-notatkort="{{ notat.symbol }}"{% else %}id="notatkort-{{ notat.symbol }}"{% endif %}>
   <p class="notatdag">{% if med_navn or not med_skjema %}<a href="{{ aksjelenke(notat.symbol) }}">{{ n.aksje.navn }}</a> · {% endif %}{{ notat.dato|ukedag }} {{ notat.dato|dato }}{% if eksempeltall %} <span class="eksempelmerke">Eksempeltall</span>{% endif %} {{ notatsignal(etter.paa_dagen) }}</p>
   <p class="notattekst">{{ notat.tekst }}</p>
@@ -47,17 +61,18 @@
   {#- Svaret på spørsmål 21: de tre nyeste linjene står, og de eldre bak
       «Vis alle linjene (N)», der de hører hjemme i rekkefølgen. #}
   {% if n.skjulte %}
-  <details class="alle-linjer">
+  <details class="alle-linjer"{% if angret_linje and angret_linje[0] == notat.symbol and angret_linje[1] in n.skjulte|map("first")|map(attribute="id") %} open{% endif %}>
     <summary>Vis alle linjene ({{ n.linjer|length }})</summary>
     <ol class="notatlinjer">
-      {% for par in n.skjulte %}{{ linja(par) }}{% endfor %}
+      {% for par in n.skjulte %}{{ linja(par, slettes, vis, tilbake, i_panelet) }}{% endfor %}
     </ol>
   </details>
   {% endif %}
   <ol class="notatlinjer">
-    {% for par in n.viste %}{{ linja(par) }}{% endfor %}
+    {% for par in n.viste %}{{ linja(par, slettes, vis, tilbake, i_panelet) }}{% endfor %}
   </ol>
   {%- endif %}
+  {%- if med_skjema %}{{ kvitteringen_i_kortet(notat.symbol, vis, tilbake, i_panelet) }}{% endif %}
   <div class="etterpaa">
     <p class="etterpaa-tittel">Etterpå</p>
     {% if etter.siste is none %}

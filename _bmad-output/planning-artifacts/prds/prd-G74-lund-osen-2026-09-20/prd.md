@@ -2,7 +2,7 @@
 title: "PRD — OSE Signal"
 status: aktiv
 created: 2026-09-20
-updated: 2026-12-28T12:32
+updated: 2026-12-28T13:01
 ---
 
 # PRD — OSE Signal
@@ -986,10 +986,17 @@ eller en ny linje. Notatene lagres i basen på maskinen og overlever en
 omstart. Webserveren skriver bare notatet, linja og stjernen, og henter aldri
 (NFR-02).
 
-Et kort kan slettes. Det første notatet og linjene kan ikke endres, og en
-linje kan ikke slettes for seg. Før kortet slettes, spør siden «Slett
-notatet?» og sier hvor mange linjer som slettes med det, og ingenting slettes
-før svaret. Etter «Legg til» og «Slett» står siden ved kortet.
+Et kort kan slettes. Det første notatet og linjene kan ikke endres. Før kortet
+slettes, spør siden «Slett notatet?» og sier hvor mange linjer som slettes med
+det, og ingenting slettes før svaret. Etter «Legg til» og «Slett» står siden
+ved kortet.
+
+«Slett linja» ved hver linje sletter bare den linja, uten å spørre først. Da
+står en kvittering i kortet med «Angre», som setter linja tilbake med samme
+dag, tekst og plass. Den slettede linja holdes i minnet, så «Angre» virker bare
+til appen startes på nytt. Kan linja ikke settes tilbake, sier siden det, over
+«Mine notater» når kortet er borte. En aksje som er tatt ut av lista, har ikke
+«Slett linja».
 
 Aksjesiden viser kortet for aksjen. Min liste og panelet viser alle kortene,
 det med den nyeste teksten først, med navnet på aksjen som lenke (FR-111). Et
@@ -1024,6 +1031,7 @@ notatet var riktig eller galt, og gir ingen råd (NFR-06).
 - Endringen i «Etterpå» er endringen på den justerte sluttkursen fra dagen for det første notatet til siste dag med kurs.
 - Signalet ved notatet, ved hver linje og etter «Signalet nå:» er det som er lagret for dagen, og regnes aldri av kursene.
 - «Slett» sletter ingenting før svaret på spørsmålet, og sletter da kortet med alle linjene og ingen andre kort.
+- «Slett linja» sletter bare den linja, og «Angre» gir den tilbake med samme dag, tekst og plass, aldri i et nytt kort.
 - Ingen tekst i kortet sier at noe var riktig eller galt, eller har et ord fra rådlista.
 
 #### FR-209 — Tenkte kjøp og salg ved et notat
@@ -1374,7 +1382,8 @@ først blant de ferdige listene i «Din egen liste», og hver aksje står med si
 egen bransje. «De 18 mest omsatte»
 regnes av den samme målingen som bransjelistene, bare med målte aksjer. Den har
 ikke kravet om minst åtte bransjer i §3. En liste vi ikke har målt, står ikke
-som ferdig liste.
+som ferdig liste. Over knappene står det at hver knapp er en ferdig liste, og at
+brukeren ser endringen og svarer før noe skjer.
 
 *Konsekvenser:*
 - Med 18 aksjer avvises den nittende, og lista er uendret.

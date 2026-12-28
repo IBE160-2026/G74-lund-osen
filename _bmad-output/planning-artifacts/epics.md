@@ -5927,6 +5927,29 @@ Som **bruker som leser oversikten og «Er du sikker?»** vil jeg se hvilken dag 
 
 **Avhenger av:** 8.53 (#255, flettet). **Én økt:** ja, én PR.
 
+### Story 8.55: «Slett linja» med «Angre», og teksten over de ferdige listene
+
+*Lagt til 2026-12-28 (gruppens meldinger 22.12 kl. 21:12, 23.12 kl. 11:43 og 11:59 og 28.12 kl. 12:10 og 12:20).* Spesifikasjonen er
+[`spec-8-55-slett-linja-og-bunnteksten.md`](../implementation-artifacts/spec-8-55-slett-linja-og-bunnteksten.md). Delene kommer fra 8.44, som ble lukket (PR #218).
+
+Som **bruker som skriver notater** vil jeg kunne slette én linje i et notatkort, og angre det med en
+gang, uten å slette hele kortet, og som **bruker som setter opp lista** vil jeg vite hva knappene for de
+ferdige listene gjør før jeg trykker.
+
+**Oppfyller:** S3, S4, S5, S7 og S8 i spesifikasjonen · **Berører:** FR-208, FR-412 · **Begrenses av:** AD-3,
+AD-8, regel 16 og 22, ingen migrasjon, ingen API-kall, ingen nye bilder. S10 («Legg til i lista») er story 8.58.
+
+**Kontroll — hva testen ser etter:**
+- «Slett linja» står ved hver linje på aksjesiden, i Min liste og i panelet, og sletter bare den linja
+- «Angre» setter linja tilbake med samme dag, tekst, tidspunkt og plass, bare én gang
+- Er kortet borte, aksjen tatt ut eller appen startet på nytt, står «Linja kunne ikke settes tilbake.»
+- Over de ferdige listene står teksten fra svaret 28.12, med tallet fra taket i appen, og bak «?» står de fire stegene
+- «Angre» fra en gammel fane setter tilbake den siste slettingen av linja, eller sier at det ikke gikk
+- **Ville feilet hvis:** en annen linje ble slettet, linja havnet i et nytt kort, «Angre» ikke sa noe når
+  den ikke virket, eller en aksje som er tatt ut, hadde «Slett linja»
+
+**Avhenger av:** 8.37b og 2.29. **Én økt:** ja, én PR.
+
 ### Story 8.56: De lave punktene
 
 *Lagt til 2026-12-27 (gruppens meldinger kl. 01:05, 11:34, 12:15, 19:35 og 20:17).* Spesifikasjonen er

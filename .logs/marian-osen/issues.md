@@ -700,3 +700,41 @@
 - [ ] 2026-12-28 [story-2-30](854-2026-12-28-12-14-11-story-2-30-maalingen-paa-helligdager.md) — 2.30 BL3 (lav): tekstene i `tests/test_loerdagsmaalingen_2_20.py` (linje 5–6 og `test_mandag_til_fredag_er_uendret`) sier at mandag til fredag er som før. Etter 2.30 gjelder det børsdagene
 - [ ] 2026-12-28 [story-2-30](854-2026-12-28-12-14-11-story-2-30-maalingen-paa-helligdager.md) — 2.30 TH1 (lav): ingen test viser at målingen av omsetning gir kode 1 og 0 kall når børskalenderen ikke dekker dagen, for eksempel 01.01.2026. Hullet er eldre enn storyen
 - [ ] 2026-12-28 [story-2-30](854-2026-12-28-12-14-11-story-2-30-maalingen-paa-helligdager.md) — 2.30 TH2 (lav): ingen test har en rad fra kvelden før en stengt periode med overgang til sommertid, som onsdag 24.03.2027 kl. 23:45 målt mot 2. påskedag 29.03.2027
+- [x] 2026-12-28 [8-55-s1-s10](854-2026-12-28-12-15-34-8-55-s1-s10.md) venter, beslutning — De sju spørsmålene i `spec-8-55-slett-linja-og-bunnteksten.md` («Spørsmålene som venter») må ha svar før tester og kode. S1 er høy, og S3, S4 og S6 er middels (regel 25). For S9 må gruppen se i appen om 2020 fortsatt står i Shipping-lista. (løst 2026-12-28, svarene kl. 12:20)
+- [ ] 2026-12-23 [spec-8-55-og-tre-lave-punkter](854-2026-12-28-12-15-34-8-55-s1-s10.md) lav, UX (gruppen så det i appen 23.12, meldingen kl. 12:12) — På Børsometeret med «I går» tas linja med «N av 3» bort i lave ruter. TEL og KOG viste bare navn og endring, mens tabellen viser 1 av 3 for begge. «I går» er dagknappen når siste børsdag var i går (`src/perioder.py` 146–151), så ruta gjelder siste børsdag. Slått opp i koden på main, ikke målt:
+  - `tekstnivaa` (`src/boersometer.py` 828–842) gir nivå 0 under 40 px høyde, nivå 1 under 80 px bredde eller 65 px høyde, og nivå 2 under 126 × 106 px (`NIVAA_3`).
+  - På nivå 0 og 1 står styrken aldri.
+  - På nivå 2 står den bare når `styrkelinje` sier ja (`_nivaa_ved` 692, `styrkelinje` 885–897). For en rute med styrke krever `styrkeplass` minst `STYRKE = (81, 75)`, altså 81 px bredde og 75 px høyde innenfor kanten (699 og 845–849).
+  - En rute lavere enn 75 px mister altså linja. Holder du musa over ruta, står styrken i lappen (`docs/hjelp.md` 178).
+  - Hvilket nivå rutene til TEL og KOG fikk, er ikke målt.
+  - Forslag: vis «N av 3» også i små ruter, for eksempel på samme linje som endringen.
+  - Neste steg: regn ut om «N av 3» får plass på linja med endringen ved 14 px i rutene på nivå 1 og 2, og hva som skal stå når det ikke får plass.
+- [ ] 2026-12-23 [spec-8-55-og-tre-lave-punkter](854-2026-12-28-12-15-34-8-55-s1-s10.md) lav, tekst (gruppen så det i tabellen under Børsometeret 23.12, gruppens valg a, meldingen kl. 12:12) — Et volumforhold rett under 1 står som «(lavt)», fordi `stoerrelse()` gir `LAV` under 1 (`src/boersometer.py` 202–212). En leser oppfatter det som vanlig. Gruppens valg: bare ordet i `VOLUMORD` byttes fra «lavt» til «under vanlig», også i skjermlesertekst og hjelp. Trinnene og størrelsen på rutene står som før (8.6, «Avgjort»). Stedene, slått opp på main:
+  - `src/boersometer.py` 73: `VOLUMORD`, og `Rute.volumord` 126–127.
+  - `src/templates/boersometer.html` 182: tabellen, «(lavt)».
+  - `src/templates/boersometer.html` 133: ruta for skjermleser, «, volum lavt».
+  - `src/omvisning.py` 1195: omvisningen sier «volum mot vanlig: lavt, vanlig eller høyt.», og `tests/test_omvisningen_8_37c.py` 357 låser den teksten.
+  - `docs/hjelp.md` 178: «lavt under 1, vanlig fra 1 til og med 1,5 og høyt over 1,5».
+  - `tests/test_boersometer.py` 243: docstringen nevner «1,00 (lavt)».
+  - Ikke samme sak: `src/ki_prompt.py` 10 («volumet var lavt») og `tests/test_tilbake_lenken_8_41.py` 1140 («et lavt spørsmål»).
+  - `src/hjelpetekster.py` har ikke ordet. Hva «?» ved «Volum mot vanlig» sier, er ikke lest.
+  - Neste steg: bytt ordet de stedene som er listet over, og rett testen i `test_omvisningen_8_37c.py`.
+- [ ] 2026-12-23 [spec-8-55-og-tre-lave-punkter](854-2026-12-28-12-15-34-8-55-s1-s10.md) lav, tekst (gruppen leste det på Børsometeret 23.12, meldingen kl. 12:13) — Forklaringen «Rammen» sier «Den tykke rammen rundt ruta er mørk ved 2 av 3 på siste børsdag og gul ved 3 av 3 på siste børsdag, også en annen dag.» Det er uklart hva «også en annen dag» viser til. Slått opp på main:
+  - Siste børsdag gir `Rute.ramme` (`src/boersometer.py` 169–174) mørk ved 2 av 3 og gul ved 3 av 3 (`ramme`, 277–284).
+  - Med en annen dag valgt med «Vis dagen» står bare gul, og bare når aksjen hadde 3 av 3 *siste børsdag*, også en dag uten vurdering eller kurs (gruppens svar 23.10 kl. 09:24, a). Mørk står aldri.
+  - I en periode er `er_siste` sann (`src/app.py` 1191, `dagen == siste`), så rammen er signalet siste børsdag, mørk og gul. `docs/hjelp.md` 178 sier det samme: «rammen er fortsatt signalet siste børsdag».
+  - Rammen viser altså aldri signalet for dagen du har valgt. Eksempelet i meldingen («… eller dagen du har valgt») stemmer derfor ikke med koden.
+  - Forslag: «Mørk ramme: 2 av 3. Gul ramme: 3 av 3. Rammen viser signalet siste børsdag, også i en periode. Velger du en annen dag, står bare den gule, ved aksjene med 3 av 3 siste børsdag.»
+  - Teksten står i `src/templates/boersometer.html` 67 (forklaringen). Den samme forklaringen står med andre ord i `docs/hjelp.md` 178, både setningen om rammen og «Forklaringen «Rammen» sier …». `tests/test_boersometer.py` 1410–1414 låser «også en annen dag.».
+  - Neste steg: gruppen godkjenner teksten, og så rettes malen, hjelpen og testen sammen.
+- [x] 2026-12-28 [8-55-s1-s10](854-2026-12-28-12-15-34-8-55-s1-s10.md) videre arbeid (S10 i 8.55, gruppens svar 28.12 kl. 12:20) — «Legg til i lista» på «Er du sikker?», som en egen story senere. Reglene og teksten som ble foreslått, står under «S10: reglene for «Legg til i lista»» i `spec-8-55-slett-linja-og-bunnteksten.md`. Teksten er ikke godkjent. (flyttet 2026-12-28 til story 8.58, vindu A, gruppens svar kl. 14:58)
+- [x] 2026-12-28 [8-55-s1-s10](854-2026-12-28-12-15-34-8-55-s1-s10.md) venter, tekst (S8 i 8.55) — De fire stegene bak «?» ved de ferdige listene bygges når gruppen har godkjent teksten. (løst 2026-12-28, svaret kl. 14:58)
+- [ ] 2026-12-28 [8-55-s1-s10](854-2026-12-28-12-15-34-8-55-s1-s10.md) lav, bilder — Bildene av notatene, panelet og Min liste mangler «Slett linja» og teksten over de ferdige listene. Tas i neste bilderunde.
+- [x] 2026-12-28 [8-55-s1-s10](854-2026-12-28-12-15-34-8-55-s1-s10.md) middels, venter på gruppen (regel 25) — ECH1, TH1, TH2, TH3 og TH4 i gjennomgangen av 8.55. Tabellen står i «Gjennomgangen av koden 28.12, fire roller» i `spec-8-55-slett-linja-og-bunnteksten.md` (løst 2026-12-28, svaret kl. 14:58)
+- [x] 2026-12-28 [8-55-s1-s10](854-2026-12-28-12-15-34-8-55-s1-s10.md) lav — «Angre» i 8.55: en side med `slettet=` venter på låsen (BL1, ECH6), en ukjent nøkkel tar en av de 50 plassene (BL2, ECH4), «Angre» er brukt opp når aksjen kommer inn igjen (BL3, ECH3), og en gammel adresse viser «Angre» i et nytt kort (BL4, ECH2) (løst 2026-12-28, svaret kl. 14:58)
+- [ ] 2026-12-28 [8-55-s1-s10](854-2026-12-28-12-15-34-8-55-s1-s10.md) lav — «Slett linja» når «Notater» er slått av i en annen fane, sletter uten kvittering (ECH5 i 8.55)
+- [ ] 2026-12-28 [8-55-s1-s10](854-2026-12-28-12-15-34-8-55-s1-s10.md) lav, UX — «Slett linja» og «Angre» har ikke 32 px minstehøyde (AKF2 i 8.55)
+- [x] 2026-12-28 [8-55-s1-s10](854-2026-12-28-12-15-34-8-55-s1-s10.md) lav, tekst — Kvitteringen «Linja fra ‹ukedag dato› er slettet.» og navnet på knappen for skjermleseren er ikke godkjent av gruppen (AKF3 i 8.55) (løst 2026-12-28, tekstene godkjent kl. 14:58)
+- [ ] 2026-12-28 [8-55-s1-s10](854-2026-12-28-12-15-34-8-55-s1-s10.md) lav, tester — TH5–TH12 i gjennomgangen av 8.55, i samme tabell
+- [x] 2026-12-28 [8-55-s1-s10](854-2026-12-28-12-15-34-8-55-s1-s10.md) avtrykkene i `tests/test_docker.py` regnes på nytt når funnene i 8.55 er avgjort. Til da feiler fire tester der (løst 2026-12-28)
+- [ ] 2026-12-28 [8-55-s1-s10](854-2026-12-28-12-15-34-8-55-s1-s10.md) lav — To loggfiler i `.logs/marian-osen/` har nummer 854: loggen for 8.55 og `854-2026-12-28-12-14-11-story-2-30-maalingen-paa-helligdager.md` fra main (2.30). De blir stående, fordi navnene er lenket

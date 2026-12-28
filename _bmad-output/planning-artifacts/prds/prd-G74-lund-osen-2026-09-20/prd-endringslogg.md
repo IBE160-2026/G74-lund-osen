@@ -2,7 +2,7 @@
 title: "Endringslogg for PRD-en"
 status: aktiv
 created: 2026-11-12
-updated: 2026-12-28T12:32
+updated: 2026-12-28T13:01
 ---
 
 # Endringslogg for PRD-en
@@ -2036,3 +2036,5 @@ Linjene fra 8.26 (FR-108) og 3.7 (§4.6, FR-608) kom inn med main 13.11 og står
 *Endret 2026-12-27 (story 2.28, del 3, gruppens svar 27.12 kl. 20:15, 20:24 og 22:47, AK2 i gjennomgangen):* FR-401: hentingen, hentingen av lista over Oslo Børs og målingen tar en lås ved siden av basen før kvoten leses, og kjører en annen henting, stopper den som startet sist, med 0 kall og kode 7, uten steg 6. Steg 6 sto som «Steg 6 kjøres likevel, også når kommandoen nekter eller stopper, utenom for en demobase». Nattkjøringen kl. 02:15 og vinduet, som henter én gang per dato fra kl. 22 mens appen er åpen, er lagt til. Webserveren henter fortsatt aldri. Teksten i FR-401 i `prd.md` er endret der den står. Spesifikasjonen er `spec-2-28c-vinduet-og-nattkjoeringen.md`.
 
 *Endret 2026-12-28 (story 2.30, gruppens svar 28.12 kl. 12:18):* FR-413: de 20 mest omsatte utenfor lista måles først hver dag børsen er stengt, også på hverdager, og én gang per sammenhengende stengt periode. Var bare lørdag, med søndag som reserve. En vanlig helg er som før, hentingen får fortsatt kallene først til kl. 23:45, og bonuskvoten brukes aldri. FR-416 viser til det samme, var «Hver lørdag» og «med søndag som reserve», og står ellers som «senere». Tekstene i FR-413 og FR-416 i `prd.md` er endret der de står. Spesifikasjonen er `spec-2-30-maalingen-paa-helligdager.md`.
+
+*Endret 2026-12-28 (story 8.55, gruppens svar 28.12 kl. 12:20):* FR-208: en linje i notatkortet kan slettes for seg med «Slett linja», og «Angre» setter den tilbake til appen startes på nytt. Var «en linje kan ikke slettes for seg». Kan linja ikke settes tilbake, sier siden det. FR-412: over de ferdige listene i Min liste står hva knappene er, og at brukeren ser endringen og svarer før noe skjer. Reglene for listene er ikke endret. Tekstene i FR-208 og FR-412 i `prd.md` er endret der de står. Spesifikasjonen er `spec-8-55-slett-linja-og-bunnteksten.md`.

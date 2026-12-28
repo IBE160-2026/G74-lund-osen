@@ -8,8 +8,11 @@ ikke endres (spørsmål 7 i spec-8-21-egne-notater-paa-aksjesiden.md).
 
 Story 8.37b (gruppens svar 07.12.2026 kl. 10:49): en aksje har ett kort. Det
 første notatet står som før, og det som skrives om aksjen senere, er linjer
-med hver sin dato (Notatlinje). En linje kan verken endres eller slettes for
-seg; «Slett» tar kortet med linjene.
+med hver sin dato (Notatlinje). En linje kan ikke endres, og «Slett» tar
+kortet med linjene.
+
+Story 8.55 (gruppens svar 28.12.2026 kl. 12:20): «Slett linja» sletter én
+linje, og «Angre» setter den inn igjen (slett_linje og sett_inn_linje).
 
 «Etterpå» under hvert notat står i etterpaa.py. Her står porten og
 minneutgaven, uten andre importer enn standardbiblioteket, så
@@ -18,7 +21,7 @@ lagring_sqlite.py.
 """
 
 from collections.abc import Iterable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date, datetime
 from typing import Protocol, runtime_checkable
 
@@ -127,6 +130,17 @@ class Notatlager(Protocol):
         """Sletter kortet med linjene når det hører til aksjen. Gir om noe
         ble slettet."""
 
+    def slett_linje(self, symbol: str, linje_id: int, laget: datetime) -> Notatlinje | None:
+        """Sletter linja når den står i kortet for aksjen, og gir den, eller
+        None når ingenting ble slettet. laget må være linjas eget tidspunkt,
+        fordi en id kan brukes på nytt etter en sletting."""
+
+    def sett_inn_linje(self, kortet: Notat, linje: Notatlinje) -> Notatlinje | None:
+        """Setter en slettet linje inn igjen, med samme dag, tekst og
+        tidspunkt, så den får samme plass. kortet er det første notatet da
+        linja ble slettet. None når det kortet ikke finnes lenger, også når
+        aksjen har fått et nytt, eller aksjen er tatt ut av lista."""
+
 
 def rens(tekst: object) -> str:
     """Teksten slik den lagres: ett avsnitt, uten mellomrom før og etter
@@ -152,6 +166,13 @@ def sorter_linjer(linjer: Iterable[Notatlinje]) -> tuple[Notatlinje, ...]:
     """Linjene i et kort, i den rekkefølgen de ble skrevet (laget, så
     id), ikke etter dagen de har (svaret på spørsmål 38)."""
     return tuple(sorted(linjer, key=lambda linje: (linje.laget, linje.id)))
+
+
+def starten(tekst: str, antall: int = 4) -> str:
+    """De første ordene i teksten, med « …» når det er flere, så navnet på
+    «Slett linja» for skjermleseren sier hvilken linje det er."""
+    ordene = tekst.split()
+    return " ".join(ordene[:antall]) + (" …" if len(ordene) > antall else "")
 
 
 def sorter_kort(kort: Iterable[Kort]) -> list[Kort]:
@@ -229,3 +250,19 @@ class MinneNotatlager:
         del self._notater[notat_id]
         self._linjer = {id_: linje for id_, linje in self._linjer.items() if linje.notat != notat_id}
         return True
+
+    def slett_linje(self, symbol: str, linje_id: int, laget: datetime) -> Notatlinje | None:
+        kortet = self.kort(symbol)
+        linje = next((l for l in kortet.linjer if l.id == linje_id and l.laget == laget), None) if kortet else None
+        if linje is not None:
+            del self._linjer[linje_id]
+        return linje
+
+    def sett_inn_linje(self, kortet: Notat, linje: Notatlinje) -> Notatlinje | None:
+        if kortet.symbol not in self._symboler or self._notater.get(kortet.id) != kortet:
+            return None
+        if linje.id in self._linjer:
+            linje = replace(linje, id=self._neste_linje)
+            self._neste_linje += 1
+        self._linjer[linje.id] = linje
+        return linje

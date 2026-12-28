@@ -2,12 +2,12 @@
 title: "Skjermene i OSE Signal"
 status: aktiv
 created: 2026-11-22
-updated: 2026-12-28T12:32
+updated: 2026-12-28T15:33
 ---
 
 # Skjermene i OSE Signal
 
-Siden har 10 epics, 191 storyer og 53 bilder. 42 av storyene har ett eller to bilder. De andre har én linje: hvorfor storyen ikke har skjerm, eller hvilket bilde som viser det den ga. Alle bildene er fra demoen, med oppdiktede selskaper og kurser («Eksempeltall»), ikke data fra Oslo Børs. De er 1280 px brede og tatt 22.11 av koden på main etter story 9.25 (`c0192467`), av hele siden eller av delen storyen ga. Et utsnitt av en del har 16 px over og under, så kanten av delene ved siden av kan synes.
+Siden har 10 epics, 192 storyer og 53 bilder. 42 av storyene har ett eller to bilder. De andre har én linje: hvorfor storyen ikke har skjerm, eller hvilket bilde som viser det den ga. Alle bildene er fra demoen, med oppdiktede selskaper og kurser («Eksempeltall»), ikke data fra Oslo Børs. De er 1280 px brede og tatt 22.11 av koden på main etter story 9.25 (`c0192467`), av hele siden eller av delen storyen ga. Et utsnitt av en del har 16 px over og under, så kanten av delene ved siden av kan synes.
 
 Bildene viser appen slik den er nå, så et bilde kan også vise det senere storyer la til, for eksempel knappene øverst, «i ettertid» og den rikere KI-teksten. Teksten under sier hva storyen ga, og nevner det senere der det kan forveksles.
 
@@ -766,6 +766,10 @@ Ingen ny skjerm ennå: knappen og «Er du sikker?» sier «De 18 mest omsatte» 
 ### 8.54 Små rettinger fra issues.md etter 4.4
 
 Ingen ny skjerm ennå: en rad med eldre dag har dagen etter endringen i tabellen, som «(tor 17.12)», banneret om endringer som venter, sier dagen for hentingen, «Signalet forklart» har bolken «Den siste måneden», og «Er du sikker?» har én liste med «blir stående», «kommer inn» og «fjernes» og appens navn på aksjene. Bildene tas i neste bilderunde. [Spesifikasjonen](../_bmad-output/implementation-artifacts/spec-8-54-smaa-rettinger.md)
+
+### 8.55 «Slett linja» med «Angre», og teksten over de ferdige listene
+
+Ingen ny skjerm ennå: hver linje i et notatkort har «Slett linja», kvitteringen i kortet har «Angre», over knappene for de ferdige listene i Min liste står hva de er, og bak «?» der står det i fire steg hva som skjer. Bildene av notatene og Min liste tas i neste bilderunde. Storyen står i review og er ikke flettet. [Spesifikasjonen](../_bmad-output/implementation-artifacts/spec-8-55-slett-linja-og-bunnteksten.md)
 
 ### 8.56 De lave punktene
 
