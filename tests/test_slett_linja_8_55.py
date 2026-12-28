@@ -543,7 +543,10 @@ def test_stegene_bak_spoersmaalstegnet(klient, demobase, monkeypatch):  # noqa: 
         assert [_tekst(s) for s in re.findall(r"<li>(.*?)</li>", stegene, re.S)] == [
             "Trykk på en liste.",
             "«Er du sikker?» viser hvilke aksjer som kommer inn, blir stående og fjernes.",
-            "Velg «Bytt hele lista» eller «Avbryt».",
+            # Rettet 2026-12-28 (story 8.58, H2, gruppens svar kl. 15:17): var «Velg «Bytt hele lista» eller «Avbryt».».
+            "Velg «Bytt hele lista», «Legg til i lista» eller «Avbryt». «Legg til i lista» gjelder bare bransjene.",
             f"Endringen skjer ved neste henting etter {teksten} på en børsdag.",
         ]
-        assert "velger du en liste, ser du den" not in side and "Legg til i lista" not in side
+        # Rettet 2026-12-28 (story 8.58, H2): «Legg til i lista» er bygget og står i steg 3, og bare der. Var ikke på siden.
+        assert "velger du en liste, ser du den" not in side
+        assert side.count("Legg til i lista") == stegene.count("Legg til i lista") == 2
