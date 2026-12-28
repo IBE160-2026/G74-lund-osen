@@ -327,6 +327,17 @@ def test_hentingen_med_laasen_tatt_bruker_ingen_kall(stier):
     assert not raa.exists() or not any(raa.iterdir())
 
 
+def test_en_laasfil_som_ikke_kan_aapnes_stopper_foer_kallene(stier):
+    """Story 8.57 (689, TH1 i gjennomgangen av del 3): låsfila er en mappe, så
+    den kan ikke åpnes. Ville feilet hvis hentingen gikk uten lås, eller ga
+    kode 7 som om en annen hentet."""
+    raa, base = stier
+    hentelaas.laasfil(base).mkdir(parents=True)
+    kode, kall, ut = kjoer_23_kode(raa, base, OEYEBLIKK_22_09, nokkel=ingen_noekkel, les_kvote=_ingen_lesing)
+    assert kode == 1 and kall == [] and not base.exists()
+    assert "Låsfila henting.laas kunne ikke åpnes (" in ut and "så det hentes ikke. 0 kall brukt." in ut
+
+
 def test_nytt_forsoek_med_laasen_tatt_bruker_ingen_kall(stier):
     """C1: ville feilet hvis bare hovedhentingen tok låsen, og et nytt
     forsøk (2.3b) kunne gå samtidig med en annen henting."""
