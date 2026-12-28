@@ -2,12 +2,12 @@
 title: "Skjermene i OSE Signal"
 status: aktiv
 created: 2026-11-22
-updated: 2026-12-27T20:15
+updated: 2026-12-28T12:32
 ---
 
 # Skjermene i OSE Signal
 
-Siden har 10 epics, 190 storyer og 53 bilder. 42 av storyene har ett eller to bilder. De andre har én linje: hvorfor storyen ikke har skjerm, eller hvilket bilde som viser det den ga. Alle bildene er fra demoen, med oppdiktede selskaper og kurser («Eksempeltall»), ikke data fra Oslo Børs. De er 1280 px brede og tatt 22.11 av koden på main etter story 9.25 (`c0192467`), av hele siden eller av delen storyen ga. Et utsnitt av en del har 16 px over og under, så kanten av delene ved siden av kan synes.
+Siden har 10 epics, 191 storyer og 53 bilder. 42 av storyene har ett eller to bilder. De andre har én linje: hvorfor storyen ikke har skjerm, eller hvilket bilde som viser det den ga. Alle bildene er fra demoen, med oppdiktede selskaper og kurser («Eksempeltall»), ikke data fra Oslo Børs. De er 1280 px brede og tatt 22.11 av koden på main etter story 9.25 (`c0192467`), av hele siden eller av delen storyen ga. Et utsnitt av en del har 16 px over og under, så kanten av delene ved siden av kan synes.
 
 Bildene viser appen slik den er nå, så et bilde kan også vise det senere storyer la til, for eksempel knappene øverst, «i ettertid» og den rikere KI-teksten. Teksten under sier hva storyen ga, og nevner det senere der det kan forveksles.
 
@@ -230,6 +230,10 @@ Ingen skjerm i del 1: hentingen før kl. 22 henter forrige børsdag når den man
 ### 2.29 Lista over Oslo Børs hentes på nytt
 
 Ingen skjerm: hentingen og kommandoen `--hent-boerslista` henter lista på nytt, og utskriften sier hvilke aksjer som ikke lenger står på den. Demoen henter aldri, så bildene viser det samme som før. [Spesifikasjonen](../_bmad-output/implementation-artifacts/spec-2-29-hent-boerslista-paa-nytt.md)
+
+### 2.30 Målingen av omsetning på helligdager
+
+Ingen skjerm: rekkefølgen i målingen er endret de dagene børsen er stengt, og loggen sier hvilken periode den gjelder. Demoen måler aldri, så bildene viser det samme som før. Storyen står i review og er ikke flettet. [Spesifikasjonen](../_bmad-output/implementation-artifacts/spec-2-30-maalingen-paa-helligdager.md)
 
 ## Epic 3: Løsningen kan kjøres av andre enn oss
 
