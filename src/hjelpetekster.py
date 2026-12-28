@@ -958,9 +958,11 @@ def hjelpetekster(
         ),
         "ferdig_steg_3": Hjelpetekst(
             "",
-            "Velg «Bytt hele lista» eller «Avbryt».",
+            # Story 8.58 (H2, gruppens svar 28.12 kl. 15:17): «Legg til i lista» for bransjene.
+            "Velg «Bytt hele lista», «Legg til i lista» eller «Avbryt». «Legg til i lista» gjelder bare bransjene.",
             (
                 ("src/templates/ferdig_liste.html", "Bytt hele lista"),
+                ("src/templates/ferdig_liste.html", "Legg til i lista"),
                 ("src/templates/ferdig_liste.html", "Avbryt"),
             ),
         ),
