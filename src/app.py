@@ -2222,7 +2222,8 @@ class _SlettetLinje:
 
 # AK5 (spørsmål 4 i 8.44, gruppens svar 11.12 kl. 18:40): linjene holdes i
 # minnet, uten migrering, så «Angre» virker til appen startes på nytt. Høyst
-# SLETTEDE_MAKS, og de eldste går ut først. Låsen holdes også mens basen
+# SLETTEDE_MAKS, og de eldste går ut først. Et «Angre» med en ukjent nøkkel
+# tar ingen av plassene (BL2). Låsen holdes også mens basen
 # skrives, så to trykk på samme knapp ikke gjør noe to ganger.
 SLETTEDE_MAKS = 50
 SLETTEDE: "OrderedDict[str, _SlettetLinje]" = OrderedDict()
@@ -2232,12 +2233,38 @@ ANGRE_FEILET = "Linja kunne ikke settes tilbake."
 
 
 def _husk(slettet: _SlettetLinje) -> str:
-    """Nøkkelen til linja i minnet. Kalles med låsen."""
+    """Nøkkelen til linja i minnet. Kalles med låsen. Uten linje er det bare
+    meldingen om at «Angre» ikke virket, og bare den siste huskes (BL2)."""
     noekkel = secrets.token_hex(8)
+    if slettet.linje is None:
+        for kjent in [n for n, s in SLETTEDE.items() if s.linje is None]:
+            del SLETTEDE[kjent]
     SLETTEDE[noekkel] = slettet
-    while len(SLETTEDE) > SLETTEDE_MAKS:
-        SLETTEDE.popitem(last=False)
+    linjene = [n for n, s in SLETTEDE.items() if s.linje is not None]
+    for eldst in linjene[: max(0, len(linjene) - SLETTEDE_MAKS)]:
+        del SLETTEDE[eldst]
     return noekkel
+
+
+def _samme_linje(a: Notatlinje, b: Notatlinje) -> bool:
+    """Om det er den samme linja, også når «Angre» har gitt den en ny id."""
+    return replace(a, id=b.id) == b
+
+
+def _nyeste_sletting(noekkel: str, lager: SqliteNotatlager) -> str | None:
+    """ECH1: nøkkelen «Angre» skal bruke når linja alt er satt tilbake én gang.
+    Den samme når linja står i kortet, ellers den nyeste slettingen av den
+    samme linja, eller None når ingen er husket. Kalles med låsen."""
+    slettet = SLETTEDE[noekkel]
+    kort = lager.kort(slettet.symbol)
+    if kort is not None and kort.notat == slettet.kortet:
+        if any(_samme_linje(linje, slettet.linje) for linje in kort.linjer):
+            return noekkel
+    for kjent, s in reversed(SLETTEDE.items()):
+        if s.linje is not None and s.tilstand != ANGRET and s.kortet == slettet.kortet:
+            if _samme_linje(s.linje, slettet.linje):
+                return kjent
+    return None
 
 
 def _slettet_i_adressen() -> tuple[str, _SlettetLinje, bool] | None:
@@ -2250,18 +2277,19 @@ def _slettet_i_adressen() -> tuple[str, _SlettetLinje, bool] | None:
     noekkel, *merker = verdi.split(",")
     if merker not in ([], [I_PANELET]):
         return None
-    with _SLETTEDE_LAAS:
-        slettet = SLETTEDE.get(noekkel)
+    # BL1: uten låsen, så siden ikke venter mens en sletting venter på basen.
+    slettet = SLETTEDE.get(noekkel)
     aksjen = g.get("notatpanel_aksje")
     if slettet is None or (not merker and aksjen is not None and aksjen["symbol"] != slettet.symbol):
         return None
     return noekkel, slettet, bool(merker)
 
 
-def _har_kort(symbol: str) -> bool | None:
-    """Om aksjen har et kort, eller None når basen ikke kan leses."""
+def _foerste_notat(symbol: str) -> list[Notat] | None:
+    """Det første notatet i kortet for aksjen, en tom liste uten kort, eller
+    None når basen ikke kan leses."""
     try:
-        return bool(SqliteNotatlager(g.tilkobling).notater(symbol))
+        return SqliteNotatlager(g.tilkobling).notater(symbol)[:1]
     except (*BASEFEIL, ValueError) as feil:
         app.logger.warning("Kortet kunne ikke leses: %s", type(feil).__name__)
         return None
@@ -2281,6 +2309,9 @@ def _linjekvitteringen():
     if slettet.tilstand == ANGRET:
         return {**ut, "angret_linje": (slettet.symbol, slettet.linje.id)}
     kan_angres = slettet.tilstand == KAN_ANGRES
+    # BL4: et nytt kort for aksjen får ikke kvitteringen for en linje i det gamle.
+    if kan_angres and _foerste_notat(slettet.symbol) != [slettet.kortet]:
+        return ut
     tekst = ANGRE_FEILET
     if kan_angres:
         tekst = f"Linja fra {ukedag(slettet.linje.dato)} {dato(slettet.linje.dato, idag().year)} er slettet."
@@ -2301,7 +2332,7 @@ def _kvitteringen():
     «Angre» ikke kunne sette linja tilbake, når kortet er borte. Bare lesing."""
     ingen = {"notatkvittering": None, "notatkvittering_i_panelet": False}
     funnet = _slettet_i_adressen()
-    if funnet is not None and funnet[1].tilstand == KAN_IKKE_ANGRES and _har_kort(funnet[1].symbol) is False:
+    if funnet is not None and funnet[1].tilstand == KAN_IKKE_ANGRES and _foerste_notat(funnet[1].symbol) == []:
         return {"notatkvittering": ANGRE_FEILET, "notatkvittering_i_panelet": funnet[2]}
     verdi = request.args.get(LAGRET)
     if not verdi or request.method != "GET" or g.get("tilkobling") is None:
@@ -2750,9 +2781,14 @@ def angre_linje(symbol: str):
         lager = SqliteNotatlager(g.tilkobling)
         with _SLETTEDE_LAAS:
             slettet = SLETTEDE.get(noekkel)
-            if slettet is None or slettet.symbol != post.aksje.symbol:
+            if slettet is not None and slettet.symbol == post.aksje.symbol and slettet.tilstand == ANGRET:
+                noekkel = _nyeste_sletting(noekkel, lager)
+                slettet = SLETTEDE.get(noekkel)
+            if slettet is None or slettet.symbol != post.aksje.symbol or slettet.linje is None:
                 noekkel = _husk(_SlettetLinje(post.aksje.symbol, KAN_IKKE_ANGRES))
-            elif slettet.tilstand == KAN_ANGRES:
+            elif slettet.tilstand != ANGRET:
+                # BL3: også etter et forsøk som ikke gikk, for aksjen kan være
+                # tatt inn igjen.
                 linje = lager.sett_inn_linje(slettet.kortet, slettet.linje)
                 SLETTEDE[noekkel] = (
                     replace(slettet, tilstand=KAN_IKKE_ANGRES)
