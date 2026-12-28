@@ -1590,7 +1590,8 @@ def hent_boerslista_kommando(
     ikke. Paa en boersdag maa minst KALL_FOER_LISTA_PAA_EN_BOERSDAG kall vaere
     igjen, saa kursene har kallene de trenger (gruppens svar 19.12 kl. 20:00).
     Finnes dagens fil, leses den inn uten kall (AD-6). En demobase skrives
-    ikke. Kode 0 naar lista er lest inn, ellers 1. Gruppens svar 19.12 kl.
+    ikke. Kode 0 naar lista er lest inn, 7 naar en annen henting har laasen
+    (hentelaas.py, story 2.28 del 3), ellers 1. Gruppens svar 19.12 kl.
     20:45: en ny liste, ogsaa dagens fil, med under halvparten saa mange
     aksjer som tabellen, leses ikke inn (_for_kort), og kommandoen gir 1."""
     nekt_demobase(base_sti, skriv)
