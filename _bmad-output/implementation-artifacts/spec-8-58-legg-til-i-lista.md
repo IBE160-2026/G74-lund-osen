@@ -2,7 +2,7 @@
 title: 'Story 8.58: «Legg til i lista» for bransjelistene'
 type: 'feature'
 created: '2026-12-28'
-updated: '2026-12-28T15:26'
+updated: '2026-12-28T17:16'
 status: 'in-progress'
 route: 'dispatch'
 baseline_commit: 'c57fdf08'
@@ -73,12 +73,18 @@ Slått opp 28.12 på `c57fdf08` (regel 3).
   legger til 3: ‹navn›, ‹navn› og ‹navn›.» Får ikke alle plass, kommer også «4 får ikke
   plass, fordi appen følger høyst 18.» Tallene er eksempler. 18 regnes av `valg.TAK`,
   og navnene bindes med `med_og`.
+  *Lagt til 2026-12-28 (ECH1 i gjennomgangen, gruppens svar kl. 16:56, 1a):* når en aksje
+  venter på å fjernes, står også «Aksjer som venter på å fjernes, fjernes fortsatt.»
 - **L6 (svaret først):** siden skriver ingenting før skjemaet sendes, som i dag.
 - **L7 (skrivingen):** en ny `Valglager`-metode lager ønskene i én transaksjon med
   skrivelås, og regner taket inne i låsen. Siden og metoden bruker den samme funksjonen
   for hvilke aksjer som får plass. Er ingenting å legge til når skjemaet sendes, fordi
   lista ble full i en annen fane, skrives ingenting, og brukeren kommer tilbake til «Er
   du sikker?», der knappen da er borte.
+  *Rettet 2026-12-28 (ECH2 og ECH3 i gjennomgangen, gruppens svar kl. 16:56, 2a):* brukeren
+  kommer alltid til Min liste etterpå, også når ingenting ble lagt til, for eksempel etter et
+  dobbeltklikk. Endres lista i en annen fane, kan færre enn siden viste bli lagt til, uten
+  egen beskjed. Det er godtatt.
 - **L8 (etterpå):** brukeren kommer til Min liste, som etter «Bytt hele lista». Hver ny
   aksje står som ventende med sin egen «Angre». Ingen får stjerne.
   *Rettet 2026-12-28 (ved byggingen):* de nye og «Angre» står under «Dine egne aksjer» i
@@ -116,7 +122,7 @@ aksjer og medianer. Hver docstring begynner «Ville feilet hvis …».
 | T9: med `TAK` byttet i testen følger teksten og antallet med | L5 | 18 sto skrevet inn |
 | T10: å åpne siden endrer ikke basen | L6 | et ønske ble skrevet før svaret |
 | T11: navnene på siden er de som får et ønske når skjemaet sendes | L7 | siden og skrivingen regnet ulikt |
-| T12: lista blir full før skjemaet sendes: ingen skriving, og tilbake til siden | L7 | lista fikk 19, eller brukeren fikk en feilside |
+| T12: lista blir full før skjemaet sendes: ingen skriving, og til Min liste (rettet 28.12, svar 2a) | L7 | lista fikk 19, eller brukeren fikk en feilside |
 | T13: en feil midtveis gir ingen ønsker | L7 | halve lista ble lagt til |
 | T14: Min liste viser hver ny med «Angre», uten stjerne, og «Angre» tar bare den ene | L8 | de måtte angres samlet |
 | T15: hentingen tar ønskene i bruk, og lista har høyst 18 | L2, L3 | en aksje ble avvist eller en gammel tatt ut |
@@ -132,6 +138,10 @@ T10 vokter det som er uendret, og kan bestå før koden. Hva som faktisk feilet,
 ved byggingen. Testene for «Er du sikker?» i `test_ferdige_lister.py`,
 `test_ferdig_liste_8_42.py` og `test_smaa_rettinger_8_54.py` kjøres også. Etter svar 1a
 endres teksten i `test_en_aksje_og_ingen_som_venter`, med en Rettet-linje.
+
+*Lagt til 2026-12-28 (gjennomgangen med fire roller, 0 høye, 3 middels og 9 lave):* nye tester
+for ECH1, ECH2, ECH4, AK1 og TH1–TH3. AK1 (svar 3a): demoboksen sier «endres den» når «Legg
+til i lista» vises, ellers «byttes den». Testfila har 34 tilfeller.
 
 ## Spørsmål til gruppen
 
