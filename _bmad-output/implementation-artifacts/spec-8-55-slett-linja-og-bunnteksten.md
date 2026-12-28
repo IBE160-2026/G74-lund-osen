@@ -2,9 +2,9 @@
 title: 'Story 8.55: «Slett linja» med «Angre» i notatkortet, og bunnteksten'
 type: 'feature'
 created: '2026-12-22'
-updated: '2026-12-23T11:57'
+updated: '2026-12-28T12:14'
 status: 'draft'
-baseline_commit: '46b65544'
+baseline_commit: 'c57fdf08'
 context:
   - '{project-root}/CLAUDE.md'
   - 'origin/story-8-44-funnene-i-den-ekte-versjonen:_bmad-output/implementation-artifacts/spec-8-44-funnene-i-den-ekte-versjonen.md'
@@ -195,3 +195,67 @@ Spørsmål S7–S9 kom med gruppens melding 23.12 kl. 11:43. De gjelder de ferdi
 - Om `docs/hjelp.md` på main nevner sletting av linjer.
 - S8: hva `hjelp-kallene` sier i dag.
 - S9: at 2020 ikke har hatt kurs siden 17.12, og at koden ble byttet til AHTS 10.12. Det er gruppens opplysning. Basen i (19) viser bare at 2020 hadde grunnen `kurs_ikke_fra_dagen` 18.12. Om 2020 fortsatt står i `boersliste` i hovedmappa, og datoen for den siste målingen i `omsetning`, er ikke slått opp.
+
+## Gjennomgangen mot main 28.12
+
+*Lagt til 2026-12-28 kl. 12:14 (`date`), etter gruppens melding 28.12 kl. 12:10.* Fila er hentet uendret med `git show` fra `story-8-55-slett-linja-og-bunnteksten` (`1b8e7d77`) til grenen `story-8-55-s1-s10`, laget fra `origin/main` (`c57fdf08`). Teksten over er historikk. Linjene under er slått opp på `c57fdf08`. Ingen kode og ingen tester er skrevet, og basene er ikke lest.
+
+| ID | Grad | Gjelder | Fortsatt? | Forslag |
+|---|---|---|---|---|
+| S1 | høy | BL1: `samme_endring` gir 500 i Min liste | Nei. `samme_endring` finnes ikke på main. Den nærmeste koden, `app.py` 1551–1553, går gjennom `skilte_seg_ut` og `oevrige`, ikke den sorterte lista med `RadUtenData` | Lukkes. Gruppen må svare (regel 25) |
+| S2 | lav | Den tomme footer-en | Nei. AK8 er oppfylt i 8.49, og `test_app.py` 1710 og `test_ki_grunnen_8_49.py` krever footer-en | Den står, og B tas ut av storyen |
+| S3 | middels | BL2: «Angre» uten melding når kortet er slettet | Ja, når «Slett linja» bygges | «Linja kunne ikke settes tilbake.» i en kvittering over «Mine notater», med test. Gruppen må svare (regel 25) |
+| S4 | middels | AKF3: hjelpen om «Slett linja» og «Angre» | Ja. `docs/hjelp.md` 238 sier i dag «en linje kan ikke slettes for seg», som blir feil | Tekstene H-a og H-b under. Gruppen må svare (regel 25) |
+| S5 | ikke satt | Hvordan koden lages | Ja. Verken «Slett linja» eller «Angre» for en linje finnes på main | Skrives på nytt fra main med testene først, og 8.44-grenen er bare kilde |
+| S6 | middels (alle fem) | BL3, AKF1, AKF2, AKF5 og TH8 | Nei for 8.55. De gjelder tekst, krav og målinger fra 8.44, som ble lukket | Lukkes. Gruppen må svare (regel 25) |
+| S7 | ikke satt, forslag lav | Linja over bransjeknappene | Ja. `_egne.html` 152–160 har ingen forklaring som vises | Teksten L under |
+| S8 | ikke satt, forslag lav | Stegene bak «?» | Ja. «?» forklarer kallene og har én setning om de ferdige listene (`hjelpetekster.py` 951–957) | Stegene T1–T4 under erstatter setningen |
+| S9 | ikke satt, forslag lav | 2020 i Shipping-lista | Trolig løst av 2.29 (se under) | Ingen ny regel, så N trengs ikke |
+| S10 | ikke satt, forslag lav | «Legg til i lista» | Ja. `ferdig_liste.html` 31–33 har bare «Avbryt» og «Bytt hele lista» | Bygges med reglene under |
+
+### Tekstene som må godkjennes ordrett
+
+**H-a** (`docs/hjelp.md` 238). Gammel: «Det første notatet og linjene kan ikke endres, og en linje kan ikke slettes for seg. Skriver du feil, legger du til en ny linje.» Ny: «Det første notatet og linjene kan ikke endres. «Slett linja» tar bort én linje, og «Angre» setter den tilbake. «Angre» virker bare til appen startes på nytt.»
+
+**H-b** (`docs/hjelp.md` 246). Gammel: «… men du kan ikke skrive et nytt notat eller legge til en linje.» Ny: «… men du kan ikke skrive et nytt notat, legge til en linje eller slette en linje.» Den erstatter AKF8. ECH4 (lav): «Linja kunne ikke settes tilbake.» vises også etter en omstart.
+
+**L** (S7), over knappene: «Hver knapp er en ferdig liste med opptil 18 aksjer, de mest omsatte på børsen eller i bransjen. Du ser endringen og svarer før noe skjer.» Den første teksten i S7 sa at knappen bytter hele lista. Det stemmer ikke lenger med «Legg til i lista», og «i bransjen» passer ikke for «De 18 mest omsatte». Tallet regnes av `valg.TAK`.
+
+**T1–T4** (S8), en nummerert liste i HTML:
+
+1. «Trykk på en liste.»
+2. ««Er du sikker?» viser hvilke aksjer som kommer inn, blir stående og fjernes.»
+3. «Velg «Bytt hele lista», «Legg til i lista» eller «Avbryt».»
+4. «Endringen skjer ved neste henting etter kl. 22 på en børsdag.»
+
+Steg 3 er uten «Legg til i lista» hvis svaret på S10 er nei. En henting før kl. 22 for forrige børsdag tar ikke ønskene i bruk (`fetch_prices.py` 2225), så «etter kl. 22» i steg 4 må stå.
+
+### S9: hva 2.29 løste
+
+- Story 2.29 (PR #253) henter lista over Oslo Børs på nytt en dag børsen er stengt, når den nyeste er eldre enn 6 dager. `les_boerslista` (`valg.py` 530–537) tømmer tabellen først, så en kode som er borte fra børsen, er også borte fra `boersliste`.
+- Begge spørringene i `ferdige_lister.py` krever at koden står i `boersliste` (`_radene` og `_aksjene_i_lista`). 2020 faller derfor ut av de ferdige listene når en liste uten 2020 er lest inn.
+- Ikke slått opp: om gruppens app har lest inn en ny liste etter 10.12, og om EODHDs liste er uten 2020. Basen og `data/` røres ikke av dette vinduet. Gruppen kan se det i appen: står 2020 fortsatt i Shipping-lista, er S9 ikke løst.
+- *Alternativ:* N = 5 børsdager, bare for aksjene i lista nå. En aksje som er tatt ut, slutter å få kurser fordi appen ikke henter den, så regelen ville tatt den ut av de ferdige listene på feil grunnlag. For aksjer appen aldri har fulgt, finnes ingen siste kursdag i basen, så N kan ikke brukes der.
+
+### S10: reglene for «Legg til i lista»
+
+- Bare for bransjelistene, ikke «De 18 mest omsatte».
+- Aksjene i bransjelista som ikke følges eller venter, legges til med de mest omsatte først, til lista har 18. Plassene regnes etter ønskene som venter (`Valglager.antall`).
+- Ingen aksje fjernes, og ønskene som venter, blir stående. «Bytt hele lista» sletter dem, som i dag.
+- Ingen stjerne i Min liste, som for «Bytt hele lista».
+- Er lista full, eller følges alle i bransjen alt, står ikke knappen.
+- Teksten over knappene, som må godkjennes ordrett: ««Legg til i lista» beholder aksjene du har, og legger til 3: ‹navn›, ‹navn› og ‹navn›.» Får ikke alle plass, kommer også: «4 får ikke plass, fordi appen følger høyst 18.» Tallene er eksempler.
+
+### Spørsmålene som venter
+
+1. **S1 og S6:** kan BL1 (høy) og BL3, AKF1, AKF2, AKF5 og TH8 (middels) lukkes?
+2. **S3:** kvitteringen over «Mine notater», eller føres det som avvik?
+3. **S4:** godkjennes H-a og H-b?
+4. **S7 og S8:** godkjennes L og T1–T4?
+5. **S9:** ingen ny regel, eller N = 5 for aksjene i lista nå?
+6. **S10:** skal «Legg til i lista» bygges med reglene og teksten over?
+7. **De tre lave om Børsometeret** (under): med i 8.55, eller bare føres i `issues.md` på denne grenen? *Forslag:* bare føres.
+
+S2 og S5 bygges som foreslått hvis gruppen ikke sier noe annet.
+
+Tre lave punkter om Børsometeret fra 23.12 («N av 3» i lave ruter, «lavt» i volumforholdet og «Rammen») står bare i `issues.md` på den gamle grenen (`1b8e7d77`). Svaret 23.12 kl. 12:56 sa at teksten om «Rammen» godkjennes i gjennomgangen av 8.55, og svaret 27.12 på C2 i 8.56 var nei til å ta dem med der.
