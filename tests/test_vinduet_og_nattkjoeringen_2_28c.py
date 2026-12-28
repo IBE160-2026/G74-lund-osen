@@ -524,6 +524,15 @@ def test_demobasen_tar_ingen_laas_i_de_andre_kommandoene(stier, tmp_path, monkey
     assert not hentelaas.laasfil(base).exists()
 
 
+@pytest.mark.parametrize("fil", ["hjelp.md", "installasjon.md"])
+def test_dokumentene_lover_ikke_hva_den_andre_henter(fil):
+    """AK1 i gjennomgangen av 8.57 (gruppens svar 28.12 kl. 16:01): den som
+    holder låsen, kan være målingen. Ville feilet hvis hjelpen eller
+    installasjonen sa at den andre henter det som mangler, som i C2."""
+    tekst = (ROT / "docs" / fil).read_text(encoding="utf-8")
+    assert "ode 7" in tekst and not re.search(r"[Dd]en andre (hentingen )?henter", tekst)
+
+
 def test_vinduet_sier_fra_naar_en_annen_henting_kjoerer():
     """Svar 4b: ville feilet hvis start.ps1 hadde en annen kode enn Python,
     eller sa «Kursene ble ikke hentet» når en annen henting kjører."""
