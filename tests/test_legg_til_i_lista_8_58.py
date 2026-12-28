@@ -303,7 +303,8 @@ class TestEtterpaa:
         stjernene = _les("SELECT symbol FROM min_liste ORDER BY symbol")
         klient.post("/ferdig-liste", data=LEGG_TIL)
         assert _les("SELECT symbol FROM min_liste ORDER BY symbol") == stjernene
-        side = _side(klient, "/min-liste")
+        # «Dine egne aksjer» i Markedsoversikt, der ønskene etter «Bytt hele lista» også står.
+        side = _side(klient, "/")
         idene = {r[2]: r[0] for r in _oenskene()}
         for symbol in REKKEN[:3]:
             assert re.search(rf'name="id" value="{idene[symbol]}"', side), symbol

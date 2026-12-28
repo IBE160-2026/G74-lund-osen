@@ -194,7 +194,9 @@ class TestErDuSikker:
         maal(lagring_sqlite.BASE_STI, [("NYA", 50e6)])
         monkeypatch.setattr(ferdige_lister, "BRANSJE", {"NYA": "Kraft"})
         html = klient.get("/ferdig-liste?bransje=Kraft").data.decode("utf-8")
-        assert "Lista di blir den mest omsatte aksjen i " in html and "de 1 mest" not in html
+        # Rettet 2026-12-28 (story 8.58, gruppens svar kl. 15:17, 1a): med «Legg til i lista» gjelder innledningen
+        # «Bytt hele lista». Var «Lista di blir den mest omsatte aksjen i ».
+        assert "«Bytt hele lista» gjør lista di til den mest omsatte aksjen i " in html and "de 1 mest" not in html
         assert "Ønskene som venter" not in html
         assert "<title>Er du sikker? Kraft — OSE Signal</title>" in html
         l = lager(lagring_sqlite.BASE_STI)
@@ -231,7 +233,8 @@ class TestSiden:
         )
         assert not re.search(r"NYA</span> <span class=\"endringen\">[^<]+</span> <span class=\"utenformerke\">", ferdig)
         # BH3: hva knappen gjør, før den trykkes.
-        assert "Lista di blir de 2 mest omsatte aksjene i " in ferdig
+        # Rettet 2026-12-28 (story 8.58, gruppens svar kl. 15:17, 1a). Var «Lista di blir de 2 mest omsatte aksjene i ».
+        assert "«Bytt hele lista» gjør lista di til de 2 mest omsatte aksjene i " in ferdig
         # Rettet 2026-12-21 (story 8.54, h): antallene i innledningen. Var «…, og 15
         # aksjer som er i lista nå, fjernes.».
         # Rettet 2026-12-21 (gruppens svar kl. 17:31): bare delene som ikke er 0. Var
