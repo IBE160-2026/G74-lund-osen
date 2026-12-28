@@ -83,11 +83,34 @@ def test_natt_endrer_bare_midnatt_og_argumentene_til_den_nye_versjonen():
     assert kode.index(NATTLINJENE[2]) < kode.index("& (Join-Path $PSHOME 'powershell.exe') @argumenter")
 
 
+def _til_over_midnatt(naa: datetime) -> float:
+    """Sekundene å vente når det er under to minutter til midnatt, ellers 0."""
+    midnatt = (naa + timedelta(days=1)).replace(hour=0, minute=0, second=0, microsecond=0)
+    igjen = (midnatt - naa).total_seconds()
+    return igjen + 1 if igjen < 120 else 0
+
+
+@pytest.mark.parametrize(
+    ("naa", "ventet"),
+    [
+        (datetime(2026, 12, 28, 23, 59, 30), 31),
+        (datetime(2026, 12, 28, 23, 57), 0),
+        (datetime(2026, 12, 29, 0, 0), 0),
+    ],
+)
+def test_vent_over_midnatt(naa, ventet):
+    """Story 8.57 (693, TH5 i gjennomgangen av del 3): ville feilet hvis
+    commitene ble laget rett før midnatt, så «i går» var en annen dag når
+    skriptet valgte commiten."""
+    assert _til_over_midnatt(naa) == ventet
+
+
 def _tre_commits(tmp_path: Path, a_endret: bool = False) -> dict[str, Path | str]:
     """origin, hovedkopien og jobbens arbeidskopi, som _oppsett i
     test_kveldshenting.py, men med tre commiter: A i forgårs kl. 12, B i går
     kl. 12 og C nå. Arbeidskopien står løsrevet på C. Med a_endret har A en
     annen kveldshenting.ps1 enn B og C, så utsjekken av A endrer skriptet."""
+    time.sleep(_til_over_midnatt(datetime.now()))
     origin, hoved, jobb = tmp_path / "origin.git", tmp_path / "hoved", tmp_path / "jobb"
     subprocess.run(["git", "init", "-q", "--bare", str(origin)], check=True, capture_output=True)
     _git(origin, "symbolic-ref", "HEAD", "refs/heads/main")
