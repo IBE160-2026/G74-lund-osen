@@ -179,3 +179,37 @@ class TestHentingenFoerst:
         kall, ut = _maal(tmp_path, 3, _kl(JULAFTEN, 23, 45))
         assert kall == ["A20", "B20", "E20"]
         assert "Ingen kall blir igjen i dag." in ut
+
+
+class TestBonuskvoten:
+    """H5."""
+
+    @pytest.mark.parametrize("igjen", [0, 1, 3, 20])
+    def test_aldri_flere_kall_enn_dagens(self, tmp_path, igjen):
+        """Ville feilet hvis en helligdag gjorde et kall til enn /api/user
+        sier er igjen, eller et kall gikk fra bonuskvoten."""
+        _fyll(ONSDAG)
+        koder = [f"K{i:02d}" for i in range(25)]
+        for i, kode in enumerate(koder):
+            _rad(kode, 1000.5 + i * 10, FOER + timedelta(hours=i))
+        kvote = _kvote(igjen, _kl(JULAFTEN))
+        kode, ut = _kjoer(tmp_path, kvote, _kl(JULAFTEN), koder)
+        assert kode == 0, ut
+        assert _kall(kvote) == koder[::-1][:igjen]
+        assert (kvote.brukt, kvote.bonus) == (20, 463)
+
+    def test_stopper_naar_extraLimit_endres(self, tmp_path, monkeypatch):
+        """Ville feilet hvis vakten mot bonuskvoten var borte på en
+        helligdag: noe annet bruker den under første kall, og målingen
+        stopper."""
+        monkeypatch.setattr(valg, "KVOTE", 3)
+        _basen()
+        kvote = _kvote(6, _kl(JULAFTEN))
+
+        def foer(k):
+            k.bonus -= 1
+
+        kvote.foer_kall = foer
+        kode, ut = _kjoer(tmp_path, kvote, _kl(JULAFTEN), SEKS)
+        assert (kode, _kall(kvote)) == (1, ["A20"])
+        assert "STOPP: extraLimit er endret fra 463 til 462" in ut
