@@ -287,6 +287,20 @@ class TestHentingenFoerst:
         assert (kode, kvote.kall) == (1, []), ut
         assert not lagring_sqlite.BASE_STI.exists()
 
+    def test_ingen_kall_naar_kalenderen_ikke_dekker_dagen(self, tmp_path):
+        """Story 8.59 (TH1 i 2.30). Ville feilet hvis maalingen gjettet paa
+        boersdagen: 01.01.2026 er boersen stengt, og boersdagen foer er i
+        2025, som kalenderen ikke har. Basen finnes, og fra kl. 23:45 stopper
+        ikke en manglende kurs maalingen, saa bare kalenderen stopper den, og
+        det skjer foer kvoten leses."""
+        _fyll(date(2026, 1, 2))
+        kvote = Kvote(brukt=0, dato=date(2026, 1, 1))
+        lest = []
+        kvote.les = lambda nokkel: lest.append(nokkel) or Kvote.les(kvote, nokkel)
+        kode, ut = _kjoer(tmp_path, kvote, klokke=datetime(2026, 1, 1, 22, 45, tzinfo=timezone.utc))
+        assert (kode, kvote.kall, lest) == (1, [], []), ut
+        assert "Målingen gjetter ikke på børsdagen (NFR-08). 0 kall brukt." in ut
+
 
 class TestSvarene2319:
     """Avgjoerelsen 28.10 kl. 23:19, a) og b)."""
