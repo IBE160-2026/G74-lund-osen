@@ -2,8 +2,8 @@
 title: 'Story 8.57: de små punktene'
 type: 'chore'
 created: '2026-12-28'
-updated: '2026-12-28T12:15'
-status: 'draft'
+updated: '2026-12-28T12:18'
+status: 'in-progress'
 baseline_commit: 'c57fdf08'
 context:
   - '{project-root}/CLAUDE.md'
@@ -20,7 +20,7 @@ Skrevet 28.12 kl. 12:15 (`date`) på grenen `story-8-57-smaa-punkter` i worktree
 `G74-lund-osen-smaa`, laget fra `origin/main` (`c57fdf08`) uten upstream.
 Grunnlaget er gruppens melding 28.12 kl. 12:12 (vindu C) i `docs/ai-prompts/2026-12-28.md`.
 
-**Status: draft.** Ingen kode og ingen tester skrives før gruppen har svart på c).
+**Status: in-progress.** Gruppen svarte på c) 28.12 kl. 12:22 (se «Svarene»), og a) og c) bygges med testene først.
 
 **Nummeret:** 8.57 er ledig. `git grep` på `origin/main` finner det ikke, og ingen gren har det i navnet.
 
@@ -117,6 +117,13 @@ nytt med en Rettet-linje, uten nye bilder. Demoen viser ikke kallene.
 | C7 | 543 | **`docs/installasjon.md` 85** sier ikke at du kan følge 18. *Forslag:* ny setning etter «… ett for hovedindeksen.»: «Med «Følg en aksje» kan du følge opptil 18, og da bruker en henting 19.» |
 | C8 | 698 | **To loggfiler med nummer 855.** *Forslag:* begge står, fordi lenkene bruker hele filnavnet, og et nytt navn må rettes i over 20 lenker. Vindu A har tatt 854, og denne loggen er 853 |
 | C9 | 618, 658, 674 | **Kan disse lukkes?** 618 (lav): `tests/conftest.py` sjekker sha256 av basen før og etter hver kjøring, men et worktree har ingen base å sjekke. 658 (middels): gjennomgangen av del 2 er tatt, og PR #260 er flettet. 674 (middels): spørsmålene i 2.28c er besvart, og PR #262 er flettet. *Forslag:* ja til alle tre. 658 og 674 venter på svaret (regel 25) |
+
+## Svarene 28.12 kl. 12:22
+
+Ja til alle forslagene, C1–C9, med to justeringer:
+
+- **C3:** kode 4 gir «ferdig», og kl. 22 også «Last siden på nytt i nettleseren.» Kode 3 gir «ferdig, men hovedindeksen mangler».
+- **C8:** loggfilene står, også de to med nummer 854 fra vindu A og B 28.12.
 
 ## Planen etter svaret
 
