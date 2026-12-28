@@ -47,7 +47,8 @@ NYE = ["NYA", "NYB", "NYC", "NYD", "NYE", "NYF"]
 
 class Kvote:
     """/api/user og /api/eod som EODHD teller dem: kall over dailyRateLimit
-    trekker fra extraLimit. dato er apiRequestsDate."""
+    trekker fra extraLimit, og apiRequests blir staaende paa grensen
+    (malinger.md §11). dato er apiRequestsDate."""
 
     def __init__(self, brukt=16, dato=date(2026, 10, 28), grense=20, bonus=463):
         self.brukt, self.dato, self.grense, self.bonus = brukt, dato, grense, bonus
@@ -69,7 +70,8 @@ class Kvote:
         self.kall.append(ticker)
         if self.brukt >= self.grense:
             self.bonus -= 1
-        self.brukt += 1
+        else:
+            self.brukt += 1
         start = date.fromisoformat(fra)
         return [
             {"date": (start + timedelta(days=i)).isoformat(), "close": KURS, "volume": VOLUM * (i % 3)}
