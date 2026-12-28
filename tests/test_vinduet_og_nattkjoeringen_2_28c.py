@@ -263,6 +263,9 @@ def test_kveldsjobben_er_uroert_av_nattjobben():
 # C1–C3: én henting av gangen (AK3, ECH3 i del 1), kode 7 (gruppens melding kl. 20:24).
 
 KODEN = 7
+# Story 8.57 (C2): den som holder låsen, kan være målingen eller --hent-boerslista,
+# så linja sier ikke hva den andre henter.
+LINJA_VED_7 = "En annen henting kjører nå, så denne stopper før kvoten leses. 0 kall brukt. Kode 7 (story 2.28)."
 
 
 def _ingen_lesing(_noekkel):
@@ -317,7 +320,9 @@ def test_hentingen_med_laasen_tatt_bruker_ingen_kall(stier):
     with _holdt(base):
         kode, kall, ut = kjoer_23_kode(raa, base, OEYEBLIKK_22_09, nokkel=ingen_noekkel, les_kvote=_ingen_lesing)
     assert kode == KODEN and kall == []
-    assert "En annen henting kjører nå" in ut and "0 kall brukt" in ut
+    # Rettet 28.12 (story 8.57, C2, gruppens svar kl. 12:22): den hele linja. Var
+    # «En annen henting kjører nå» og «0 kall brukt» hver for seg.
+    assert LINJA_VED_7 in ut and "Den andre henter" not in ut
     assert not (base.parent / "kvote.json").exists()
     assert not raa.exists() or not any(raa.iterdir())
 
