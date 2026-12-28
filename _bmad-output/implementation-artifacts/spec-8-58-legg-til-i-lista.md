@@ -2,7 +2,7 @@
 title: 'Story 8.58: «Legg til i lista» for bransjelistene'
 type: 'feature'
 created: '2026-12-28'
-updated: '2026-12-28T15:16'
+updated: '2026-12-28T15:26'
 status: 'in-progress'
 route: 'dispatch'
 baseline_commit: 'c57fdf08'
@@ -81,6 +81,9 @@ Slått opp 28.12 på `c57fdf08` (regel 3).
   du sikker?», der knappen da er borte.
 - **L8 (etterpå):** brukeren kommer til Min liste, som etter «Bytt hele lista». Hver ny
   aksje står som ventende med sin egen «Angre». Ingen får stjerne.
+  *Rettet 2026-12-28 (ved byggingen):* de nye og «Angre» står under «Dine egne aksjer» i
+  Markedsoversikt, ikke i Min liste, fordi Min liste bare viser aksjer med stjerne. Det er
+  likt etter «Bytt hele lista» i dag, så koden for det er ikke endret.
 - **L9 (dokumentene):** FR-412 med en linje i endringsloggen, `docs/hjelp.md`,
   `epics.md`, `sprint-status.yaml`, `skjermene.md`, `vurderingsmatrise.md` og
   `kvalitetssikring.md`. README-en og EXPERIENCE.md rettes hvis de sier noe annet.
@@ -119,6 +122,11 @@ aksjer og medianer. Hver docstring begynner «Ville feilet hvis …».
 | T15: hentingen tar ønskene i bruk, og lista har høyst 18 | L2, L3 | en aksje ble avvist eller en gammel tatt ut |
 | T16: i demoen er knappen borte, og kommer når en aksje venter på å fjernes | L4 | bildene ble feil |
 | T17: innledningen med og uten «Legg til i lista» | spørsmål 1 | siden sa at lista blir byttet uansett |
+
+*Lagt til 2026-12-28 (ved byggingen):* på koden før feilet 25 av de 27 tilfellene i testfila
+(`21c94b15`). De to som besto, er T10 og skjemaet for en bransje uten liste, som ga 400 fra før.
+I `test_ferdige_lister.py` er teksten endret i to tester, også
+`test_ferdige_lister_i_min_liste`.
 
 T10 vokter det som er uendret, og kan bestå før koden. Hva som faktisk feilet, føres her
 ved byggingen. Testene for «Er du sikker?» i `test_ferdige_lister.py`,
