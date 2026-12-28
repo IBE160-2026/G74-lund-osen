@@ -2,7 +2,7 @@
 title: 'Story 8.55: «Slett linja» med «Angre» i notatkortet, og bunnteksten'
 type: 'feature'
 created: '2026-12-22'
-updated: '2026-12-28T15:33'
+updated: '2026-12-28T17:05'
 status: 'review'
 baseline_commit: 'c57fdf08'
 context:
@@ -312,3 +312,7 @@ Rettet i dokumentene: AKF4 og AKF5 (FR-208 og FR-412 i PRD-en, `876ff1a2`). Avvi
 5. **S8:** godkjent og bygget, som en nummerert liste i vinduet bak «?». Klokkeslettet i steg 4 regnes av `TIDSGRENSE`.
 
 S10 bygges som story 8.58 av vindu A. ECH5, AKF2 og TH5–TH12 (lave) står i `issues.md`.
+
+## Rettingen av steg 21, 28.12 kl. 16:48
+
+*Lagt til 2026-12-28 kl. 17:05 (`date`).* `--dokumentene` viste at ringen rundt «Mine notater» i steg 21 gikk 16 px under boksen ved 1920 × 1080, fordi «Slett linja» sto på en egen rad under hver linje. Testen består på `3be9a348`, prøvd i en detached kopi. Gruppen svarte ja til å flytte knappen til raden med datoen, med bare CSS. Kortet er nå like høyt som på main. Rutenettet gjelder bare linjene i kortet, fordi boksen i steg 21 også har en `.notatlinje`.
