@@ -41,6 +41,11 @@ $SvarJa = $env:OSE_START_SVAR_JA -eq '1'
 # Story 2.28 del 3 (svar 4b, gruppens melding 27.12 kl. 20:24): koden hentingen gir
 # når en annen henting kjører, KODE_EN_ANNEN_HENTER i src/hentelaas.py.
 $KodeEnAnnenHenter = 7
+# Story 8.57 (C3, gruppens svar 28.12 kl. 12:22): KODE_BARE_INDEKSEN og
+# KODE_BARE_TATT_INN i src/fetch_prices.py. Kursene er hentet: bare hovedindeksen
+# mangler, eller bare en aksje som ble fulgt etter kveldens henting.
+$KodeBareIndeksen = 3
+$KodeBareTattInn = 4
 # Story 2.28 del 3 (C5): datoen vinduet sist så etter kvelden.
 $KveldSjekket = ''
 $server = $null
@@ -265,7 +270,11 @@ function Kjoer-Steg([string]$Tekst, [string]$Kommando) {
         Remove-Item -LiteralPath $ut, $feil -ErrorAction SilentlyContinue
     }
     # Story 2.28 del 3 (BL1, svaret 27.12 kl. 22:47): kode 7 er ingen feil.
-    if ($kode -eq 0) { Write-Host 'ferdig' } elseif ($kode -eq $KodeEnAnnenHenter) { Write-Host 'stoppet: en annen henting kjører' } else { Write-Host 'feilet' }
+    # Story 8.57 (C3): heller ikke 3 og 4, som bare hentingen gir.
+    $hentingen = $Kommando.EndsWith(' src/fetch_prices.py')
+    if ($kode -eq 0 -or ($hentingen -and $kode -eq $KodeBareTattInn)) { Write-Host 'ferdig' }
+    elseif ($hentingen -and $kode -eq $KodeBareIndeksen) { Write-Host 'ferdig, men hovedindeksen mangler' }
+    elseif ($kode -eq $KodeEnAnnenHenter) { Write-Host 'stoppet: en annen henting kjører' } else { Write-Host 'feilet' }
     return $kode
 }
 
@@ -435,7 +444,7 @@ if ($Versjon -eq 'demo') {
     uv run python src/ki_last.py
     $kode = Kjoer-Steg 'Henter kursene, regner signalet og lager KI-tekst' 'uv run python src/fetch_prices.py'
     if ($kode -eq $KodeEnAnnenHenter) { Write-Host 'En annen henting kjører nå. Appen åpnes med det som er hentet før.' }
-    elseif ($kode -ne 0) { Write-Host "Kursene ble ikke hentet. Appen åpnes likevel, med det som er hentet før. Loggfila: $Logg" }
+    elseif ($kode -notin 0, $KodeBareIndeksen, $KodeBareTattInn) { Write-Host "Kursene ble ikke hentet. Appen åpnes likevel, med det som er hentet før. Loggfila: $Logg" }
 }
 
 # 3.5e: den andre versjonen stoppes først nå. Svarer et annet program på
@@ -501,7 +510,7 @@ function Se-Etter-Kvelden {
     try {
         if (Dagen-Er-Ferdig) { return }
         $kode = Kjoer-Steg 'Kl. 22: henter dagens kurser' 'uv run python src/fetch_prices.py'
-        if ($kode -eq 0) { Write-Host 'Last siden på nytt i nettleseren.' }
+        if ($kode -in 0, $KodeBareIndeksen, $KodeBareTattInn) { Write-Host 'Last siden på nytt i nettleseren.' }
         elseif ($kode -eq $KodeEnAnnenHenter) { Write-Host 'En annen henting kjører nå. Last siden på nytt i nettleseren når den er ferdig.' }
         else { Write-Host "Dagens kurser ble ikke hentet nå. Loggfila: $Logg" }
     } catch {

@@ -561,6 +561,21 @@ def test_kvelden_sjekkes_en_gang_per_dato_fra_kl_22(naa, sjekket, ventet):
     assert _powershell(funksjonen + f"\n[string](Skal-Se-Etter-Kvelden ([datetime]'{naa}') '{sjekket}')") == ventet
 
 
+def _kodene_i_vinduet() -> str:
+    """Kodene fra hentingen, slik de står i start.ps1."""
+    return "\n".join(re.findall(r"^\$Kode\w+ = \d+$", _start_ps1(), re.M))
+
+
+def test_kodene_i_vinduet_er_de_samme_som_i_hentingen():
+    """Story 8.57 (C3): ville feilet hvis en av kodene i start.ps1 var en annen
+    enn i fetch_prices.py."""
+    assert _kodene_i_vinduet().splitlines() == [
+        f"$KodeEnAnnenHenter = {fp.KODE_EN_ANNEN_HENTER}",
+        f"$KodeBareIndeksen = {fp.KODE_BARE_INDEKSEN}",
+        f"$KodeBareTattInn = {fp.KODE_BARE_TATT_INN}",
+    ]
+
+
 def _se_etter(naa: str, ferdig: bool, kode: int, ganger: int = 2, feiler: bool = False) -> list[str]:
     """Se-Etter-Kvelden med klokka stilt og falske Dagen-Er-Ferdig og
     Kjoer-Steg. Gir linjene vinduet skriver, og til slutt tellingene."""
@@ -569,7 +584,9 @@ def _se_etter(naa: str, ferdig: bool, kode: int, ganger: int = 2, feiler: bool =
     sjekken = "throw 'nei'" if feiler else f"return {'$true' if ferdig else '$false'}"
     stubber = (
         f"function Get-Date {{ [datetime]'{naa}' }}\n"
-        "$KveldSjekket = ''\n$sjekker = 0\n$hentinger = @()\n$Logg = 'C:\\logg\\start.log'\n$KodeEnAnnenHenter = 7\n"
+        "$KveldSjekket = ''\n$sjekker = 0\n$hentinger = @()\n$Logg = 'C:\\logg\\start.log'\n"
+        + _kodene_i_vinduet()
+        + "\n"
         f"function Dagen-Er-Ferdig {{ $script:sjekker++; {sjekken} }}\n"
         f'function Kjoer-Steg([string]$Tekst, [string]$Kommando) {{ $script:hentinger += "$Tekst|$Kommando"; return {kode} }}\n'
     )
@@ -618,6 +635,24 @@ def test_en_henting_som_feiler_proeves_ikke_igjen_samme_dato():
         f"HENTINGER {HENTER_KVELDEN}|uv run python src/fetch_prices.py",
         "SJEKKET 2026-12-28",
     ]
+
+
+@paa_windows
+@pytest.mark.parametrize("kode", [3, 4])
+def test_bare_indeksen_eller_en_ny_aksje_mangler_om_kvelden(kode):
+    """Story 8.57 (C3, gruppens svar 28.12 kl. 12:22): kursene er hentet. Ville
+    feilet hvis vinduet sa «ble ikke hentet», eller ikke at siden må lastes
+    på nytt."""
+    linjer = _se_etter("2026-12-28T22:01:00", ferdig=False, kode=kode)
+    assert linjer[:2] == ["Last siden på nytt i nettleseren.", "SJEKKER 1"]
+
+
+def test_bare_indeksen_eller_en_ny_aksje_mangler_ved_start():
+    """Story 8.57 (C3): ville feilet hvis vinduet sa «Kursene ble ikke hentet»
+    ved kode 3 eller 4 når appen startes."""
+    tekst = _start_ps1()
+    linja = 'elseif ($kode -notin 0, $KodeBareIndeksen, $KodeBareTattInn) { Write-Host "Kursene ble ikke hentet.'
+    assert tekst.count(linja) == 1 and tekst.count('"Kursene ble ikke hentet.') == 1
 
 
 @paa_windows
@@ -695,7 +730,17 @@ def test_webserveren_starter_ingen_henting():
 
 
 @paa_windows
-@pytest.mark.parametrize(("koden", "ventet"), [(0, "ferdig"), (1, "feilet"), (7, "stoppet: en annen henting kjører")])
+@pytest.mark.parametrize(
+    ("koden", "ventet"),
+    [
+        (0, "ferdig"),
+        (1, "feilet"),
+        # Story 8.57 (C3, gruppens svar 28.12 kl. 12:22).
+        (3, "ferdig, men hovedindeksen mangler"),
+        (4, "ferdig"),
+        (7, "stoppet: en annen henting kjører"),
+    ],
+)
 def test_kjoer_steg_sier_ikke_feilet_naar_en_annen_henting_kjoerer(tmp_path, koden, ventet):
     """BL1: ville feilet hvis vinduet skrev «… feilet» foran beskjeden ved
     kode 7, så en vanlig dobbeltstart så ut som en feil.
@@ -710,7 +755,7 @@ def test_kjoer_steg_sier_ikke_feilet_naar_en_annen_henting_kjoerer(tmp_path, kod
     logg = tmp_path / "data" / "start.log"
     funksjonene = "\n".join(_funksjonen_i_start_ps1(n) for n in ("Ny-Datamappe", "Les-Delt", "Kjoer-Steg"))
     skript = (
-        f"$ErrorActionPreference = 'Stop'\n$Logg = '{logg}'\n$KodeEnAnnenHenter = 7\n{funksjonene}\n"
+        f"$ErrorActionPreference = 'Stop'\n$Logg = '{logg}'\n{_kodene_i_vinduet()}\n{funksjonene}\n"
         "$kode = Kjoer-Steg 'Henter' 'uv run python src/fetch_prices.py'\nWrite-Host \"KODE $kode\""
     )
     powershell = Path(os.environ["SYSTEMROOT"]) / "System32" / "WindowsPowerShell" / "v1.0" / "powershell.exe"

@@ -640,8 +640,10 @@ class TestKorteLinjer:
         # Rettet 27.12 (svar 4b, gruppens svar kl. 20:53): linja for PS1 var
         #     PS1: f'if ($kode -ne 0) {{ Write-Host "{KURSENE}$Logg" }}',
         # Nå kommer kode 7, en annen henting kjører, først, med sin egen beskjed.
+        # Rettet 28.12 (story 8.57, C3, gruppens svar kl. 12:22): var «-ne 0». Ved
+        # kode 3 og 4 er kursene hentet.
         hentingen = {
-            PS1: f'elseif ($kode -ne 0) {{ Write-Host "{KURSENE}$Logg" }}',
+            PS1: f'elseif ($kode -notin 0, $KodeBareIndeksen, $KodeBareTattInn) {{ Write-Host "{KURSENE}$Logg" }}',
             SH: f'[ "$kode" = 0 ] || echo "{KURSENE}$LOGG"',
         }
         assert hentingen[sti] in _kode(sti)
@@ -657,7 +659,8 @@ class TestKorteLinjer:
         assert kode.count(linja) == 1
 
     @WINDOWS
-    @pytest.mark.parametrize("ut_kode", [0, 3])
+    # Rettet 28.12 (story 8.57, C3): var kode 3, som nå er «ferdig, men hovedindeksen mangler».
+    @pytest.mark.parametrize("ut_kode", [0, 1])
     def test_steget_paa_windows_viser_en_kort_linje(self, tmp_path, ut_kode):
         """Ville feilet hvis utskriften fra hentingen, med antall kall og AD-7,
         kom i vinduet i stedet for i loggfila, eller vinduet ikke sa «ferdig»
