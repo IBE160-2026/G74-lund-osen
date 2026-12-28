@@ -437,6 +437,32 @@ def test_demobasen_tar_ingen_laas(stier, monkeypatch):
     assert not hentelaas.laasfil(base).exists()
 
 
+@pytest.mark.parametrize("kommandoen", ["lista", "maalingen"])
+def test_demobasen_tar_ingen_laas_i_de_andre_kommandoene(stier, tmp_path, monkeypatch, kommandoen):
+    """Story 8.57 (690, TH2 i gjennomgangen av del 3): ville feilet hvis
+    --hent-boerslista eller målingen tok låsen før vernet mot demobasen."""
+    _, base = stier
+    monkeypatch.setattr(lagring_sqlite, "er_demobase", lambda _sti: True)
+    if kommandoen == "maalingen":
+        base = lagring_sqlite.BASE_STI
+        assert not hentelaas.laasfil(base).exists()
+    with pytest.raises(SystemExit) as slutt:
+        if kommandoen == "maalingen":
+            maalingen._kjoer(tmp_path, maalingen.Kvote())
+        else:
+            fp.hent_boerslista_kommando(
+                base,
+                (base.parent / "boerslista",),
+                NOEKKEL,
+                ingen_kall,
+                _ingen_lesing,
+                lambda: OEYEBLIKK_22_09,
+                lambda _: None,
+            )
+    assert slutt.value.code == 1
+    assert not hentelaas.laasfil(base).exists()
+
+
 def test_vinduet_sier_fra_naar_en_annen_henting_kjoerer():
     """Svar 4b: ville feilet hvis start.ps1 hadde en annen kode enn Python,
     eller sa «Kursene ble ikke hentet» når en annen henting kjører."""
