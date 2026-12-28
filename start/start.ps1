@@ -509,7 +509,7 @@ function Se-Etter-Kvelden {
     $script:KveldSjekket = $naa.ToString('yyyy-MM-dd')
     try {
         if (Dagen-Er-Ferdig) { return }
-        # Story 8.57 (ECH5): --no-sync, fordi webserveren kjører fra .venv nå.
+        # Story 8.57 (ECH2 i gjennomgangen av 2.28 del 3): --no-sync, fordi webserveren kjører fra .venv nå.
         $kode = Kjoer-Steg 'Kl. 22: henter dagens kurser' 'uv run --no-sync python src/fetch_prices.py'
         if ($kode -in 0, $KodeBareIndeksen, $KodeBareTattInn) { Write-Host 'Last siden på nytt i nettleseren.' }
         elseif ($kode -eq $KodeEnAnnenHenter) { Write-Host 'En annen henting kjører nå. Last siden på nytt i nettleseren når den er ferdig.' }

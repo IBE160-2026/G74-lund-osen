@@ -522,7 +522,7 @@ def test_vinduet_sier_fra_naar_en_annen_henting_kjoerer():
 
 START_PS1 = ROT / "start" / "start.ps1"
 HENTER_KVELDEN = "Kl. 22: henter dagens kurser"
-# Rettet 28.12 (story 8.57, ECH5 i gjennomgangen av del 3): var den samme kommandoen
+# Rettet 28.12 (story 8.57, ECH2 i gjennomgangen av del 3): var den samme kommandoen
 # som ved start. Webserveren kjører fra .venv, så uv skal ikke synkronisere da.
 KVELDSKOMMANDOEN = "uv run --no-sync python src/fetch_prices.py"
 
