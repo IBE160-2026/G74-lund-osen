@@ -2,7 +2,7 @@
 title: 'Story 8.57: de små punktene'
 type: 'chore'
 created: '2026-12-28'
-updated: '2026-12-28T17:14'
+updated: '2026-12-28T19:20'
 status: 'review'
 baseline_commit: 'c57fdf08'
 context:
@@ -134,6 +134,8 @@ Ja til alle forslagene, C1–C9, med to justeringer:
 5. `git fetch`, push av grenen uten force, og én PR mot main. Ingen fletting.
 
 ## Byggingen 28.12
+
+*Lagt til 2026-12-28 (gruppens melding kl. 19:07):* grenen er rebaset en gang til, på `1407fee6` (8.55, PR #264). Commitene i tabellene under er fra før den rebasen, og lista gammel → ny står i loggen `.logs/marian-osen/853-2026-12-28-12-15-53-story-8-57-smaa-punkter.md`. Det var ingen konflikt i kode, tall eller asserts. De 18 avtrykkene bak bildene er regnet på nytt.
 
 Bygget med testene først, én commit per punkt. Grenen er rebaset på `3be9a348` (2.30, PR #263), og
 commitene under er etter rebasen. Konfliktene var i dagsfila, `issues.md` og `updated`-feltene, og
