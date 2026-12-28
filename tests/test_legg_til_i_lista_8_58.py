@@ -289,8 +289,8 @@ class TestSkrivingen:
         assert "Legg til i lista" not in _side(klient, svar.headers["Location"])
 
     def test_en_bransje_med_oe_i_adressen(self, klient, monkeypatch):  # noqa: F811
-        """TH3 i gjennomgangen (L7): ville feilet hvis bransjen sto uten koding
-        i adressen brukeren sendes tilbake til."""
+        """TH3 i gjennomgangen (L7): ville feilet hvis en bransje med ø ga en
+        adresse som ikke fører tilbake til siden for bransjen."""
         _telekom(monkeypatch)
         monkeypatch.setattr(ferdige_lister, "BRANSJE", dict.fromkeys(REKKEN, "Sjømat"))
         _oensk(("folg", "NYA"), ("folg", "NYB"), ("folg", "NYC"))
