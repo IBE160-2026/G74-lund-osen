@@ -2,8 +2,8 @@
 title: 'Story 8.59: de lave punktene etter 2.28, 2.30, 8.55 og 8.56'
 type: 'chore'
 created: '2026-12-28'
-updated: '2026-12-28T16:02'
-status: 'draft'
+updated: '2026-12-28T17:12'
+status: 'in-progress'
 baseline_commit: '3be9a348'
 context:
   - '{project-root}/CLAUDE.md'
@@ -23,8 +23,13 @@ Skrevet 28.12 kl. 16:02 (`date`) på grenen `story-8-59-lave-punkter` i worktree
 `G74-lund-osen-8-59`, fra `origin/main` (`3be9a348`). Grunnlaget er gruppens melding
 28.12 kl. 15:51 i `docs/ai-prompts/2026-12-28.md`.
 
-**Status: draft.** Bare spesifikasjonen er skrevet. Tester og kode venter på svarene på
-D1–D14 og på rebasen.
+**Status: in-progress.** Gruppen svarte ja til alle D1–D14 28.12 kl. 16:14, som anbefalt. Bygget før rebasen: 661
+(`663e9179`), 700 (`5f8e7f7c`), 701 (`5ebf5338`), 702 (`2360963b`) og docstringen i 684 (`001b7e8a`). Resten venter
+på rebasen når 8.55, 8.57 og 8.58 er flettet (D14).
+
+*Lagt til 28.12 kl. 17:12, hva som feilet:* 661 feilet på `(23, 200) == (20, 200)` før modellen ble rettet.
+701 og 702 besto med en gang, og feilet med mutantene under. 701 har klokka 23:45 og ikke 22:15, for da stopper ikke
+en manglende kurs målingen, så bare kalenderen kan stoppe den.
 
 ## Kort
 
