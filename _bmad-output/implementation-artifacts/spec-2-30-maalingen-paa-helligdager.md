@@ -2,7 +2,7 @@
 title: 'Story 2.30: målingen av omsetning på helligdager'
 type: 'feature'
 created: '2026-12-28'
-updated: '2026-12-28T12:18'
+updated: '2026-12-28T12:32'
 status: 'in-progress'
 route: 'dispatch'
 baseline_commit: 'c57fdf08'
@@ -141,7 +141,14 @@ og klokka gitt inn. Hver docstring begynner «Ville feilet hvis …».
 
 T1–T7, T9, T10, T12 og T14 skal feile før koden, helt eller delvis. T8, T11 og T13
 vokter det som er uendret, og skal bestå også før. Hva som faktisk feilet, føres her ved
-byggingen. Testene for 2.13, 2.13b og 2.20 skal bestå uendret: testene deres for
+byggingen.
+
+*Ført 2026-12-28:* med parametrene er det 43 tester. Før koden, på `c57fdf08`, feilet 32,
+og 11 besto: ventingen før kl. 23:45, 0 kall igjen, børsdagene, `--med-bonuskvoten` og
+den vanlige helgen. Etter koden består alle, og de 120 andre i filene for 2.13, 2.13b og
+2.20 og i `tests/test_ruff.py` er ikke endret.
+
+ Testene for 2.13, 2.13b og 2.20 skal bestå uendret: testene deres for
 kl. 23:45 gjelder onsdag 28.10, som er børsdag, og helgen i 2.20 er en vanlig helg.
 
 Lokalt kjøres den nye fila, de tre filene for 2.13, 2.13b og 2.20, og
