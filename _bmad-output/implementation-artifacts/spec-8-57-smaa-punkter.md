@@ -2,8 +2,8 @@
 title: 'Story 8.57: de små punktene'
 type: 'chore'
 created: '2026-12-28'
-updated: '2026-12-28T15:35'
-status: 'in-progress'
+updated: '2026-12-28T17:14'
+status: 'review'
 baseline_commit: 'c57fdf08'
 context:
   - '{project-root}/CLAUDE.md'
@@ -164,8 +164,28 @@ ble løst etter reglene fra 27.12. Det var ingen konflikt i kode, tall eller ass
 | C6, C7 | `e61943c5` og `8752b20a` | Bare tekst, uten test |
 | Avtrykkene | `0eef35b1` | 18 avtrykk bak bildene og ett i pilene, med Rettet-linjer og uten nye bilder |
 
-- **C3, tolket:** kode 3 gir også «Last siden på nytt i nettleseren.» kl. 22, fordi aksjene er hentet. Svaret nevnte linja bare for kode 4. Ved start sier vinduet ikke «Kursene ble ikke hentet» ved kode 3 og 4.
+- **C3:** kode 3 gir også «Last siden på nytt i nettleseren.» kl. 22, fordi aksjene er hentet. Svaret kl. 12:22 nevnte linja bare for kode 4, og svaret kl. 16:01 sier ja også for kode 3. Ved start sier vinduet ikke «Kursene ble ikke hentet» ved kode 3 og 4.
 - **C7:** avsnittet hadde fra før «Følger appen 18 aksjer, brukes 19, og 1 er til overs …», så tallet står der to ganger. Ført i `issues.md`.
+
+## Gjennomgangen 28.12
+
+Fire roller i én agent som bare leste (blind leser BL, kanttilfeller ECH, testene TH og
+spesifikasjonen AK), på `38fde404`: 0 høye, 3 middels og 8 lave. De på middels ventet på gruppen
+(regel 25) og er rettet etter svarene kl. 16:01 og 17:06, med testene først.
+
+| ID | Grad | Funnet | Utfall |
+|---|---|---|---|
+| ECH1 | middels | `start/start.sh` sier «feilet» og «Kursene ble ikke hentet» ved kode 3 og 4 | Samme tekster som i C3, `01e945ff`. 4 feilet før koden |
+| TH1 | middels | `test_vent_over_midnatt` prøver bare regnestykket, ikke at `_tre_commits` venter | Ny test, `3e9d2e3b`. Den feiler når ventingen tas bort |
+| AK1 | middels | `docs/hjelp.md` og `docs/installasjon.md` sier at den andre hentingen henter det som mangler ved kode 7 | Tatt ut begge steder, `a917c1c0`. Den første testen var for vid og traff også en riktig setning i hjelpen, så den er snevret inn til «den andre henter», som sto én gang i hver fil før rettingen |
+| BL1 | lav | Kommentaren over `Kjoer-Steg` nevner bare to av fire utfall | Ført i `issues.md` |
+| BL2 | lav | «Hent etter kl. 22. 0 kall brukt.» leses dårlig | Ført i `issues.md` |
+| TH2 | lav | Tilfellet `alltid` for 664 feilet på main bare fordi `sleep` manglet i modulen, så «2 av 2» over viser bare én ny oppførsel | Ført i `issues.md` |
+| TH3 | lav | Testen for vernet prøver hjelperen, ikke at vernet bruker den | Ført i `issues.md` |
+| AK2 | lav | Kode 3 og «Last siden på nytt i nettleseren.» | Godkjent kl. 16:01 |
+| AK3 | lav | 19 kall står to ganger i `docs/installasjon.md` 85 | Ført i `issues.md` |
+| AK4 | lav | Spesifikasjonen sto som `in-progress` | Satt til review |
+| AK5 | lav | Dagsfila og loggen viser til commitene før rebasen | Ført i `issues.md` |
 
 ## Det som ikke gjøres
 
