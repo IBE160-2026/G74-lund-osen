@@ -143,6 +143,25 @@ class TestKvotefila:
         assert (fila["dato_gmt"], fila["brukt"]) == ("2026-12-29", 3)
         assert datetime.fromisoformat(fila["sjekket"]) == rett_foer
 
+    @pytest.mark.parametrize(
+        ("klokka", "i_svaret"),
+        [
+            # Vinter: 00:30 i Oslo er 23:30 GMT dagen før.
+            (oslo(2026, 12, 29, 0, 30), "2026-12-28"),
+            # Sommer: 01:30 i Oslo er 23:30 GMT dagen før.
+            (oslo(2026, 9, 23, 1, 30), "2026-09-22"),
+        ],
+        ids=["vinter", "sommer"],
+    )
+    def test_etter_midnatt_i_oslo_gjelder_doegnet_i_gmt(self, tmp_path, klokka, i_svaret):
+        """Story 8.57 (665, gruppens melding 28.12 kl. 12:34): klokka er i norsk
+        tid. Ville feilet hvis datoen ble tatt av den uten å regne om til UTC,
+        så kvoten så nullstilt ut en time eller to for tidlig."""
+        base = tmp_path / "ose.db"
+        fp.Kvotefoelger(base, lambda _n: svar(brukt=16, dato=i_svaret), lambda: klokka, print).les(NOEKKEL)
+        assert (lest(base)["dato_gmt"], lest(base)["brukt"]) == (i_svaret, 16)
+        assert kvotefil.er_fra_i_dag(kvotefil.les(base), klokka)
+
     def test_etter_et_nytt_forsoek(self, stier):
         """Ville feilet hvis bare hovedhentingen skrev fila."""
         raa, base = stier
