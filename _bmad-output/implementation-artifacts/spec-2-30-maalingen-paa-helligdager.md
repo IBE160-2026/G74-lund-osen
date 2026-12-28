@@ -2,8 +2,8 @@
 title: 'Story 2.30: målingen av omsetning på helligdager'
 type: 'feature'
 created: '2026-12-28'
-updated: '2026-12-28T12:13'
-status: 'draft'
+updated: '2026-12-28T12:18'
+status: 'in-progress'
 route: 'dispatch'
 baseline_commit: 'c57fdf08'
 context:
@@ -22,6 +22,9 @@ fra `origin/main` (`c57fdf08`).
 
 **Status: draft.** Ingen tester og ingen kode før gruppen har svart på spørsmålene
 nederst. Basen, `data/` og `.env` er ikke lest, og ingen kall er gjort.
+
+*Lagt til 2026-12-28 (gruppens svar kl. 12:18):* svarene er 1a, 2a og 3c, og står ved
+hvert spørsmål. Status er in-progress. H4 og testene T8–T11 er rettet etter 3c.
 
 ## Storyen
 
@@ -87,19 +90,18 @@ Slått opp 28.12 på `c57fdf08` (regel 3).
 - **H3 (én gang per periode):** en aksje i gruppa som har en rad fra perioden, også
   med `feil`, måles ikke på nytt foran de andre. Dagene etter tar det som mangler,
   og så de eldste. Søndag som reserve i 2.20 blir et tilfelle av dette.
-- **H4 (kallene til hentingen):** på en stengt dag lar målingen alltid så mange kall
-  stå som hentingen av inneværende børsdag trenger: ett per aksje i lista som
-  mangler kursen, og ett for hovedindeksen når den mangler. Før kl. 23:45 venter
-  målingen med 0 kall, som i dag. Fra kl. 23:45 måler den bare med det som er
-  igjen utover dette, og sier hvor mange kall som står igjen. Er det ingenting
-  utover, gjøres 0 kall. Dette endrer punkt 6 for stengte dager (spørsmål 3).
+- **H4 (kallene til hentingen):** mangler en aksje i lista, eller bare hovedindeksen,
+  kursen for inneværende børsdag, venter målingen på en stengt dag med 0 kall til
+  kl. 23:45, så hentingen får kallene først. Fra kl. 23:45 går den med alle kallene
+  som er igjen, som i dag (svar 3c). *Rettet 2026-12-28:* utkastet lot kallene
+  hentingen trenger, stå også fra kl. 23:45.
 - **H5 (bonuskvoten):** målingen bruker aldri bonuskvoten. Alle vaktene i
   `maal_omsetning()` står urørt.
 - **H6 (kalenderen):** stengte dager leses fra `src/boersdag.py`. Ingen egen liste
   over helligdager, og ingen sjekk av ukedagen for å velge gruppa. Dekker ikke
   kalenderen dagen, gjøres 0 kall, som i dag (NFR-08).
 - **H7 (det som er uendret):** børsdager, også den siste kjøringen kl. 23:45, en
-  vanlig helg uten manglende kurser, og `--med-bonuskvoten` alle dager.
+  vanlig helg, og `--med-bonuskvoten` alle dager.
 - **H8 (loggen):** en vanlig helg har de samme linjene som i dag. En periode med en
   stengt hverdag får linja «Målingen i den stengte perioden fra `<dato>`:
   `<g>` aksjer i gruppa, `<m>` er alt målt i perioden, og `<k>` måles i denne
@@ -130,15 +132,15 @@ og klokka gitt inn. Hver docstring begynner «Ville feilet hvis …».
 | T6: torsdag 06.05.2027 og helgen 08.–09.05 er to perioder | H2 | børsdagen mellom ikke skilte dem |
 | T7: natt til 24.12 kl. 00:30 i Oslo er stengt dag, natt til mandag 28.12 er ikke det | H2 | dagen ble regnet i GMT |
 | T8: stengt dag før kl. 23:45 med en kurs, eller bare indeksen, som mangler: 0 kall | H4 | målingen tok kall før hentingen |
-| T9: stengt dag kl. 23:45 med 3 kurser og indeksen som mangler: 4 kall står igjen | H4 | målingen brukte alle, eller glemte indeksen |
-| T10: stengt dag kl. 23:45 der alt som er igjen, trengs: 0 kall | H4 | regnestykket ble negativt eller ga ett kall |
-| T11: børsdag kl. 23:45 med en kurs som mangler: alle kallene brukes, som i dag | H7 | H4 slo inn på en børsdag |
+| T9: stengt dag kl. 23:45 med en kurs som mangler: alle kallene brukes, med gruppa først | H4 | kall ble spart fra kl. 23:45 (svar 3c) |
+| T10: det samme når bare hovedindeksen mangler | H4 | indeksen fikk en egen regel |
+| T11: en børsdag, også kl. 23:45 med en kurs som mangler, måler de eldste først | H7 | gruppa kom først på en børsdag |
 | T12: med 0, 1, 3 og 20 kall igjen på en helligdag er `extraLimit` urørt, og vakten stopper når den endrer seg | H5 | et kall gikk fra bonuskvoten |
 | T13: `--med-bonuskvoten` 24.12 gir rekkefølgen fra 2.13b, uten linja om gruppa | H7 | endringen nådde 2.13b |
 | T14: loggen 24.12 og 26.12 har den nye linja, og helgen 12.–13.12 har de gamle | H8 | linja sa «Lørdagsmålingen» en torsdag, eller hadde et tall fra kilden |
 
-T1–T7, T9, T10 og T14 skal feile før koden, helt eller delvis. T8 og T11–T13 vokter
-det som er uendret, og skal bestå også før. Hva som faktisk feilet, føres her ved
+T1–T7, T9, T10, T12 og T14 skal feile før koden, helt eller delvis. T8, T11 og T13
+vokter det som er uendret, og skal bestå også før. Hva som faktisk feilet, føres her ved
 byggingen. Testene for 2.13, 2.13b og 2.20 skal bestå uendret: testene deres for
 kl. 23:45 gjelder onsdag 28.10, som er børsdag, og helgen i 2.20 er en vanlig helg.
 
@@ -147,8 +149,8 @@ Lokalt kjøres den nye fila, de tre filene for 2.13, 2.13b og 2.20, og
 
 ## Det som ikke gjøres
 
-- Ingen flere kall enn i dag. Storyen endrer hvilke aksjer som måles først, og fra
-  kl. 23:45 på en stengt dag kan den gi færre kall.
+- Ingen flere og ingen færre kall enn i dag. Storyen endrer bare hvilke aksjer som
+  måles først.
 - Ingen henting på stengte dager når inneværende børsdag finnes (AK4 i 2.28).
 - Resten av FR-416 (hele året per kall, og kurser som lagres) står som «senere».
 - Hentingen av lista over Oslo Børs på en stengt dag (2.29) tar fortsatt sitt ene
@@ -164,7 +166,7 @@ Gruppa måles i så fall 01.01. Om nattkjøringen er lagt inn, er ikke slått op
 
 ## Spørsmål til gruppen
 
-Alle tre stopper byggingen.
+Alle tre stopper byggingen. Besvart 28.12 kl. 12:18.
 
 **1. Kallene brukes alt på helligdager. Skal rekkefølgen endres?** (punkt 1 og 2)
 
@@ -175,6 +177,8 @@ Alle tre stopper byggingen.
 
 *Anbefaling:* a. Endringen er liten, og gruppa får ferske tall fra første stengte dag.
 
+*Svar 28.12 kl. 12:18 (gruppens svar):* a.
+
 **2. Skal en sammenhengende stengt periode telle som én?**
 
 - **a)** Ja: 24.–27.12 er én periode. Gruppa måles én gang, og resten av kallene går
@@ -183,6 +187,8 @@ Alle tre stopper byggingen.
   lørdag 26.12, med de samme tallene.
 
 *Anbefaling:* a. b bruker opptil 20 kall på tall appen alt har.
+
+*Svar 28.12 kl. 12:18 (gruppens svar):* a.
 
 **3. Skal kallene hentingen trenger, stå også fra kl. 23:45 på stengte dager?**
 Meldingen sier at de skal stå. Avgjørelsene 28.10 og 29.10 sier at målingen går med
@@ -195,3 +201,7 @@ alt fra kl. 23:45, også i helgen.
 - **c)** Nei, som i dag.
 
 *Anbefaling:* a. Det følger meldingen og gir én regel for alle stengte dager.
+
+*Svar 28.12 kl. 12:18 (gruppens svar):* c. Fra kl. 23:45 starter ingen ny henting samme
+kveld, og kvoten nullstilles kl. 01, så kall som spares da, går tapt. Avgjørelsene 28.10
+og 29.10 står.
