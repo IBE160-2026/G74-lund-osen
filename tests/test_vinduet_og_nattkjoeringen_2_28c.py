@@ -17,7 +17,7 @@ import subprocess
 import sys
 import time
 from contextlib import contextmanager
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 import pytest
@@ -26,6 +26,7 @@ import fetch_prices as fp
 import hentelaas
 import lagring_sqlite
 import test_omsetning as maalingen
+from indeksdata import HOVEDINDEKS
 from test_docker import ROT
 from test_fetch_prices import (
     ETTER_30_MIN,
@@ -37,6 +38,7 @@ from test_fetch_prices import (
     ingen_noekkel,
     kjoer_23,
     kjoer_23_kode,
+    serie_til,
 )
 from test_kveldshenting import JOBBEN, NOEKKELEN, _git, _kjoer, _kode, _loggen, paa_windows
 
@@ -346,6 +348,25 @@ def test_nytt_forsoek_med_laasen_tatt_bruker_ingen_kall(stier):
     with _holdt(base):
         kode, kall, _ = kjoer_23_kode(raa, base, ETTER_30_MIN, les_kvote=_ingen_lesing)
     assert kode == KODEN and kall == []
+
+
+def test_bare_hovedindeksen_med_laasen_tatt_bruker_ingen_kall(stier):
+    """Story 8.57 (695, AK4 i gjennomgangen av del 3): aksjene er hentet, og
+    bare hovedindeksen mangler. Ville feilet hvis det ene kallet gikk mens en
+    annen henting kjører. Uten låsen går det."""
+    raa, base = stier
+
+    def uten_indeksen(ticker, *_):
+        if ticker == HOVEDINDEKS.ticker:
+            raise RuntimeError("nei")
+        return serie_til(date(2026, 9, 22))
+
+    assert kjoer_23_kode(raa, base, OEYEBLIKK_22_09, uten_indeksen)[0] == fp.KODE_BARE_INDEKSEN
+    with _holdt(base):
+        kode, kall, _ = kjoer_23_kode(raa, base, ETTER_30_MIN, ingen_kall, les_kvote=_ingen_lesing)
+    assert kode == KODEN and kall == []
+    kall = kjoer_23(raa, base, ETTER_30_MIN)[1]
+    assert kall == [HOVEDINDEKS.ticker]
 
 
 def test_lista_over_oslo_boers_med_laasen_tatt_bruker_ingen_kall(stier):
