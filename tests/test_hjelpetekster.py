@@ -884,6 +884,8 @@ class TestHjelpefeltet:
             ".hjelpevindu .lukkes",
             # Story 8.26 (tillegg 12): kallene, regnet av lista, i vinduet.
             ".hjelpevindu .kallene",
+            # Story 8.55 (S8): stegene for de ferdige listene, i samme vindu.
+            ".hjelpevindu .hjelpesteg",
             # Story 8.38 (AK24-AK26): merkene fra tabellen i hjelpen.
             ".hjelpevindu p.merkerad",
             ".hjelpevindu p.merkerad > .merkefelt:first-child",

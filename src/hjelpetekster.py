@@ -948,12 +948,26 @@ def hjelpetekster(
                 ("src/omsetning.py", "Hentingen og nye forsoek faar kallene foerst"),
             ),
         ),
-        "ferdige_lister_kort": Hjelpetekst(
-            "De ferdige listene:",
-            # Story 8.28: setningen gjelder også «De 18 mest omsatte» (8.53: var 15) på hele børsen.
-            "velger du en liste, ser du den før noe byttes, og ved neste henting byttes lista di ut med de "
-            "mest omsatte aksjene på børsen eller i bransjen.",
-            ((FERDIGE_LISTER, "def lister("),),
+        # Story 8.55 (S8, gruppens svar 28.12 kl. 14:58): fire steg i en
+        # nummerert liste i vinduet, i stedet for setningen fra 8.28.
+        "ferdig_steg_1": Hjelpetekst("", "Trykk på en liste.", ((FERDIGE_LISTER, "def lister("),)),
+        "ferdig_steg_2": Hjelpetekst(
+            "",
+            "«Er du sikker?» viser hvilke aksjer som kommer inn, blir stående og fjernes.",
+            (("src/templates/ferdig_liste.html", "Er du sikker?"),),
+        ),
+        "ferdig_steg_3": Hjelpetekst(
+            "",
+            "Velg «Bytt hele lista» eller «Avbryt».",
+            (
+                ("src/templates/ferdig_liste.html", "Bytt hele lista"),
+                ("src/templates/ferdig_liste.html", "Avbryt"),
+            ),
+        ),
+        "ferdig_steg_4": Hjelpetekst(
+            "",
+            f"Endringen skjer ved neste henting etter {grensen_som_tekst()} på en børsdag.",
+            ((BOERSDAG, "TIDSGRENSE = time(22, 0)"), (VALG, "def ta_i_bruk(")),
         ),
         "dine_egne_aksjer": Hjelpetekst(
             "",

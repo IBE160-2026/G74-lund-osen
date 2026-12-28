@@ -221,6 +221,8 @@ header.stripe button.hjelpeknapp:focus-visible, .tabellboks thead button.hjelpek
 .hjelpevindu .lukkes { color: var(--dempet); font-size: 13px; margin: 0.75rem 0 0; }
 /* Gjennomgangen av tillegg 12 (ECH4): kallene i vinduet som teksten over. */
 .hjelpevindu .kallene { margin: 0.25rem 0 0; padding-left: 1.2rem; font-size: 15px; }
+/* Story 8.55 (S8): stegene for de ferdige listene. */
+.hjelpevindu .hjelpesteg { margin: 0.25rem 0 0; padding-left: 1.5rem; font-size: 15px; line-height: 1.55; }
 .hjelpevindu .hjelpetopp { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
 .hjelpevindu .hjelpemerke {
   display: inline-block; font-size: 12.5px; font-weight: 700; padding: 0.15rem 0.5rem;
