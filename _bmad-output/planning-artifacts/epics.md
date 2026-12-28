@@ -5975,6 +5975,30 @@ regel 16 og 22, ingen migrasjon, ingen API-kall, ingen nye bilder, ingen ny prom
 
 **Avhenger av:** 4.5 (#259) og 2.28 del 2 (#260). **Én økt:** ja, én PR.
 
+### Story 8.57: De små punktene
+
+*Lagt til 2026-12-28 (gruppens meldinger kl. 12:12, 12:22, 12:34 og 13:01).* Spesifikasjonen er
+[`spec-8-57-smaa-punkter.md`](../implementation-artifacts/spec-8-57-smaa-punkter.md).
+
+Som **gruppen** vil vi at de små punktene som sto åpne etter 2.28 og 8.56, blir tatt samlet, så
+vinduet sier det som skjedde, kallene regnes likt på siden og i hentingen, og testene dekker
+veiene gjennomgangene fant.
+
+**Oppfyller:** a0, a1, a2 og C1–C9 i spesifikasjonen · **Begrenses av:** AD-6, AD-7, AD-8, regel 16
+og 22, ingen migrasjon, ingen API-kall, ingen nye bilder, ingen ny prompt- eller dagsversjon
+
+**Kontroll — hva testen ser etter:**
+- Vinduet sier «stoppet: en annen henting kjører» ved kode 7, «ferdig» ved kode 4 og «ferdig, men
+  hovedindeksen mangler» ved kode 3 (C1, C3), og kodene er de samme som i `fetch_prices.py`
+- Hentingen kl. 22 kjører med `--no-sync` (685), og hele veien prøves med en falsk `uv` (692)
+- Kvoten lagres under datoen i GMT, også kl. 00:30 norsk tid (665), og skrivingen prøves igjen når
+  Windows nekter byttet (664)
+- En dag børsen er stengt, regner stripa uten ønskene som venter (662)
+- **Ville feilet hvis:** vinduet sa «feilet» ved kode 3 eller 4, kvoten fikk norsk dato rett etter
+  midnatt, eller 18 aksjer ikke ble regnet som 19 kall
+
+**Avhenger av:** 2.28 del 3 (#262). **Én økt:** ja, én PR.
+
 ---
 
 ## Epic 9: Dokumentasjon av prosessen
