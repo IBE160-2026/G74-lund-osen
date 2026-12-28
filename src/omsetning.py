@@ -46,7 +46,12 @@ begynner loerdag kl. 00:00 i Oslo. Gruppa velges bare av radene fra foer
 helgen, saa den er den samme loerdag og soendag. Loerdagsmaalingen er
 fullfoert naar hver aksje i gruppa har en rad fra helgen, med eller uten feil,
 og soendag er reserven: da maales bare de i gruppa som mangler en slik rad.
-Resten maales som foer, og mandag til fredag og med_bonus er uendret.
+Resten maales som foer, og boersdagene og med_bonus er uendret.
+
+Story 2.30 (gruppens svar 28.12 kl. 12:18): det samme gjelder hver dag boersen
+er stengt, ogsaa en hverdag. En sammenhengende stengt periode er en: gruppa
+velges av radene fra foer perioden og maales en gang i den, og en vanlig helg
+er en slik periode. Hentingen faar kallene foerst til 23:45, som foer.
 """
 
 import json
@@ -60,7 +65,7 @@ import lagring_sqlite
 # Story 2.20: KVOTE leses som valg.KVOTE naar maalingen gaar, ikke som et eget
 # tall her.
 import valg
-from boersdag import OSLO, SISTE_KJOERING, UtenforKalenderen, innevaerende_boersdag, norsk_dato
+from boersdag import OSLO, SISTE_KJOERING, UtenforKalenderen, innevaerende_boersdag, neste_boersdag, norsk_dato
 
 # Lista over aksjene paa Oslo Boers fra §40. Svaret paa S1 (10.12 kl. 00:05):
 # fila og datoen staar i boerslista.py, som webserveren kan importere. Story
@@ -380,12 +385,15 @@ def rekkefoelge(
 LOERDAG, SOENDAG = 5, 6
 
 
-def helgestart(dag: date) -> datetime | None:
-    """Loerdag kl. 00:00 i Oslo for en loerdag eller soendag, ellers None -
-    story 2.20. dag er datoen i Oslo naar maalingen starter."""
-    if dag.weekday() not in (LOERDAG, SOENDAG):
+def periodestart(dag: date, boersdag: date) -> datetime | None:
+    """Starten paa den stengte perioden dag er i: kl. 00:00 i Oslo dagen
+    etter boersdag, eller None naar dag er en boersdag - story 2.30. dag er
+    datoen i Oslo naar maalingen starter, og boersdag er inneverende boersdag
+    (innevaerende_boersdag), saa helligdagene kommer fra boersdag.py. For en
+    vanlig helg er det loerdag kl. 00:00, som i story 2.20."""
+    if boersdag >= dag:
         return None
-    return datetime.combine(dag - timedelta(days=dag.weekday() - LOERDAG), time.min, OSLO)
+    return datetime.combine(boersdag + timedelta(days=1), time.min, OSLO)
 
 
 def radene_i_basen(base_sti: Path) -> list[tuple[str, datetime, float | None, str | None]]:
@@ -405,26 +413,27 @@ def radene_i_basen(base_sti: Path) -> list[tuple[str, datetime, float | None, st
     return ut
 
 
-def helgegruppa(
+def periodegruppa(
     kandidater: list[str],
     rader: list[tuple[str, datetime, float | None, str | None]],
     start: datetime,
     antall: int,
 ) -> tuple[list[str], list[str]]:
-    """(gruppa, de i gruppa som mangler en rad fra helgen) - story 2.20.
+    """(gruppa, de i gruppa som mangler en rad fra den stengte perioden) -
+    story 2.20, og 2.30 for helligdagene. start er fra periodestart.
 
     Gruppa er de antall kandidatene med hoeyest median i sin siste rad fra
     foer start, hoeyest foerst, og ved lik median plassen i kandidater. En
     kandidat uten rad fra foer start, eller med feil i den siste, er ikke med.
     Radene fra start og senere er aldri med i valget, saa gruppa er den samme
-    gjennom hele helgen. En rad fra helgen teller som maalt ogsaa med feil.
+    gjennom hele perioden. En rad fra perioden teller som maalt ogsaa med feil.
     """
     plass = {kode: i for i, kode in enumerate(kandidater)}
     siste_foer: dict[str, tuple[float | None, str | None]] = {}
-    i_helgen: set[str] = set()
+    i_perioden: set[str] = set()
     for symbol, maalt, median, feil in rader:
         if maalt >= start:
-            i_helgen.add(symbol)
+            i_perioden.add(symbol)
         else:
             siste_foer[symbol] = (median, feil)
     med_median = [
@@ -433,23 +442,31 @@ def helgegruppa(
         if kode in siste_foer and siste_foer[kode][0] is not None and not siste_foer[kode][1]
     ]
     gruppa = sorted(med_median, key=lambda kode: (-siste_foer[kode][0], plass[kode]))[: max(antall, 0)]
-    return gruppa, [kode for kode in gruppa if kode not in i_helgen]
+    return gruppa, [kode for kode in gruppa if kode not in i_perioden]
 
 
-def linja_om_gruppa(soendag: bool, gruppa: list[str], mangler: list[str], igjen: int) -> str:
-    """Logglinja loerdag og soendag - story 2.20. Bare antall, ingen medianer
-    (regel 16)."""
-    hode = "Søndag som reserve for lørdagsmålingen" if soendag else "Lørdagsmålingen"
+def linja_om_gruppa(dag: date, periode: datetime, gruppa: list[str], mangler: list[str], igjen: int) -> str:
+    """Logglinja en dag boersen er stengt - story 2.20 og 2.30. Bare antall,
+    ingen medianer (regel 16). periode er fra periodestart. En vanlig helg,
+    der mandag er boersdag, har linja fra 2.20, og en periode med en stengt
+    hverdag sier hvilken dag den begynte."""
+    fra = periode.date()
+    if fra.weekday() == LOERDAG and neste_boersdag(dag) == fra + timedelta(days=2):
+        hode = "Søndag som reserve for lørdagsmålingen" if dag.weekday() == SOENDAG else "Lørdagsmålingen"
+        naar = "helgen"
+    else:
+        hode = f"Målingen i den stengte perioden fra {fra.isoformat()}"
+        naar = "perioden"
     if not gruppa:
-        return f"{hode}: ingen aksje utenfor lista har en måling med omsetning fra før helgen, så gruppa er tom."
+        return f"{hode}: ingen aksje utenfor lista har en måling med omsetning fra før {naar}, så gruppa er tom."
     naa = min(len(mangler), igjen)
     venter = len(mangler) - naa
     linje = (
-        f"{hode}: {len(gruppa)} aksjer i gruppa, {len(gruppa) - len(mangler)} er alt målt i helgen, og {naa} "
+        f"{hode}: {len(gruppa)} aksjer i gruppa, {len(gruppa) - len(mangler)} er alt målt i {naar}, og {naa} "
         "måles i denne kjøringen."
     )
     if not mangler:
-        return linje + " Alle i gruppa er målt i helgen."
+        return linje + f" Alle i gruppa er målt i {naar}."
     return linje + (f" {venter} venter på en ny kjøring." if venter else "")
 
 
@@ -662,12 +679,13 @@ def maal_omsetning(
     try:
         i_basen = sist_maalt_i_basen(base_sti)
         plan = rekkefoelge(lista_over_boersen, i_basen, lista)
-        # Story 2.20: loerdag og soendag i Oslo, og aldri med med_bonus. De i
-        # gruppa som mangler en rad fra helgen, foerst, og resten som foer.
-        helg = None if med_bonus else helgestart(norsk_dato(start))
-        if helg is not None:
-            gruppa, mangler_i_gruppa = helgegruppa(
-                kandidatene(lista_over_boersen, lista), radene_i_basen(base_sti), helg, valg.KVOTE
+        # Story 2.20 og 2.30: hver dag boersen er stengt, etter datoen i Oslo,
+        # og aldri med med_bonus. De i gruppa som mangler en rad fra den
+        # stengte perioden, foerst, og resten som foer.
+        periode = None if med_bonus else periodestart(dag, boersdag)
+        if periode is not None:
+            gruppa, mangler_i_gruppa = periodegruppa(
+                kandidatene(lista_over_boersen, lista), radene_i_basen(base_sti), periode, valg.KVOTE
             )
             plan = mangler_i_gruppa + [kode for kode in plan if kode not in mangler_i_gruppa]
     except (*BASEFEIL, ValueError) as feil:
@@ -713,8 +731,8 @@ def maal_omsetning(
             )
             return 0
     else:
-        if helg is not None:
-            skriv(linja_om_gruppa(norsk_dato(start).weekday() == SOENDAG, gruppa, mangler_i_gruppa, igjen))
+        if periode is not None:
+            skriv(linja_om_gruppa(dag, periode, gruppa, mangler_i_gruppa, igjen))
         plan = plan[:igjen]
         if not plan:
             skriv(f"Ingen kall igjen av dagens {grense} i GMT, eller ingen aksje å måle. 0 kall brukt.")
