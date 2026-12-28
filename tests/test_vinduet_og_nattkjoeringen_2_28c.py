@@ -100,9 +100,26 @@ def _til_over_midnatt(naa: datetime) -> float:
 )
 def test_vent_over_midnatt(naa, ventet):
     """Story 8.57 (693, TH5 i gjennomgangen av del 3): ville feilet hvis
-    commitene ble laget rett før midnatt, så «i går» var en annen dag når
-    skriptet valgte commiten."""
+    ventetiden sluttet før midnatt, eller testene ventet uten grunn."""
     assert _til_over_midnatt(naa) == ventet
+
+
+def test_commitene_lages_etter_ventingen_over_midnatt(tmp_path, monkeypatch):
+    """TH1 i gjennomgangen av 8.57 (gruppens svar 28.12 kl. 16:01): ville
+    feilet hvis _tre_commits ikke ventet, eller laget noe før den ventet, så
+    «i går» var en annen dag når skriptet valgte commiten."""
+
+    class Venter(Exception):
+        pass
+
+    def sov(sekunder):
+        raise Venter(sekunder)
+
+    monkeypatch.setattr(sys.modules[__name__], "_til_over_midnatt", lambda _naa: 31)
+    monkeypatch.setattr(time, "sleep", sov)
+    with pytest.raises(Venter) as venting:
+        _tre_commits(tmp_path)
+    assert venting.value.args == (31,) and not list(tmp_path.iterdir())
 
 
 def _tre_commits(tmp_path: Path, a_endret: bool = False) -> dict[str, Path | str]:
