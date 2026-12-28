@@ -103,3 +103,30 @@ Meldingen 27.12 kl. 22:47: rette BL1 som foreslått, ECH1 med setningen i instal
 
 ### Åpne punkter
 - Etter at en henting er drept, kan neste henting få kode 7 i noen sekunder, til Windows har sluppet låsen (lav).
+
+## 2026-12-28 kl. 11:31 — Marian Osen
+
+### Oppgave
+Meldingen 28.12 kl. 11:22: rebase story-2-28-del-3 på origin/main (`c878e015`, etter #261) etter de faste reglene, kjøre testfilene for del 3, test_dobbeltklikk.py, test_installasjonen_uten_hjelp_8_47.py, test_kveldshenting.py og test_docker.py, og pushe grenen med --force-with-lease. Ikke flette.
+
+### Plan
+- Føre meldingen i dagsfila 28.12 før rebasen (ny fil, med >>).
+- git fetch og git rebase origin/main, med konfliktene løst etter reglene: main først og så våre, den nyeste `updated`, og stopp ved kode, tall, asserts og tekst fra main.
+- Kjøre de fem testfilene og ruff, og pushe med --force-with-lease bare til story-2-28-del-3.
+
+### Resultat
+- `01fa3475` (føringene fra 2-28-del2 og meldingen kl. 19:20) ble tom og er hoppet over. Alle de 112 linjene den la til, står ordrett på main fra `a534656e`.
+- Konflikter som er løst med main først og så våre: `issues.md` (i loggcommiten for spec-2-28c) og dagsfila 27.12 (Utført for meldingen kl. 19:20).
+- I `kvalitetssikring.md` var bare `updated` i konflikt, og den nyeste, 2026-12-27T21:15, er tatt.
+- `tests/test_docker.py` ble flettet uten konflikt, så ingen avtrykk er regnet på nytt, og ingen Rettet-linje 28.12 trengtes. Det kom ingen konflikt i kode, tall eller asserts.
+- 38 commits står nå på `c878e015`. Gammel → ny: 82f41433→bdb87759, 5e7f432a→d1b17b29, 00a37084→21e4607c, ec91ee97→cd90d143, 7b326966→555d07f2, 8027354e→737471b5, 0dccafc6→c0949b64, cb97ebab→159c77cd, 8b3d1cc2→69e6d305, d995df78→60e0b94d, 20576732→00dfa9f4, e91b392d→b18d873c, 78936117→bc3566d3, 0d6145aa→e9566cea, 640db705→3c51cc1c, 336600a3→e9a3e40c, 732fb025→cd465974, 6ce7316b→89964edb, 202228c9→16696e7a, 031a0bad→04f888fd, 3da8025c→92f11362, 59461296→d092eeb1, 5d012f0d→feb39b83, 45d65519→48415cf7, 5158584f→94a18cb5, 2b3bbdde→b39f8263, a53e3064→ba6d9b1f, 6a09ef3d→84498937, 9fad7148→097aaaa7, 26359876→7b67c8b2, 46dc3f69→a8068b91, 0441c304→c24de1e0, 2fe416d3→6243ab8c, 9344876c→c03328b1, 18221762→fe11f196, 2af10962→37f23575. I tekstene står de gamle navnene som historikk.
+- Testene etter rebasen:
+  - test_vinduet_og_nattkjoeringen_2_28c.py: 43 passed;
+  - test_dobbeltklikk.py: 78 passed og 7 skipped («krever bash, lsof og ps»; i går 65 passed og 20 skipped, 85 tester begge gangene);
+  - test_installasjonen_uten_hjelp_8_47.py: 156 passed;
+  - test_kveldshenting.py: 32 passed;
+  - test_docker.py: 155 passed;
+  - ruff check og ruff format --check er grønne. --dokumentene kjøres av CI.
+
+### Åpne punkter
+- Loggfila for del 3 og loggfila for 8.56 på main har begge nummer 855. Det ble ført i issues.md som lavt.
