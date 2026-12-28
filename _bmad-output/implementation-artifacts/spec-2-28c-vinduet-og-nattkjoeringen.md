@@ -2,7 +2,7 @@
 title: 'Story 2.28, del 3: Vinduet over kl. 22, én henting av gangen, og nattkjøringen'
 type: 'feature'
 created: '2026-12-27'
-updated: '2026-12-27T22:54'
+updated: '2026-12-28T15:34'
 status: 'review'
 route: 'dispatch'
 baseline_commit: 'ae41e851'
@@ -324,3 +324,5 @@ AK2 nevner bare `start.ps1`. `start.sh` venter på webserveren på samme måte.
 | AK4 | lav | «Indeksen alene» med låsen tatt har ingen egen test, og løkka er prøvd med falske funksjoner, ikke med en falsk `uv` | Føres i `issues.md` |
 
 *Svaret 27.12 kl. 22:47 (regel 25):* BL1 rettes som foreslått, med testene først: `Kjoer-Steg` sier «venter på en annen henting» ved kode 7. ECH1: setningen i installasjonen, og `legg-inn-nattkjoeringen.ps1` stopper før `Register-ScheduledTask` med en tydelig melding når `kveldshenting.ps1` i arbeidskopien ikke har `[switch]$Natt`, med testen først. AK1 godtas: linja fra Python er nok, og 2b står. AK2: FR-401 i `prd.md` og én datert linje i `prd-endringslogg.md`. Commitene står i PR-en.
+
+*Rettet 2026-12-28 (story 8.57, gruppens svar kl. 12:22):* ved kode 7 sier `Kjoer-Steg` «stoppet: en annen henting kjører», og linja fra Python lover ikke lenger at den andre henter det som mangler. Kode 4 gir «ferdig» og kode 3 «ferdig, men hovedindeksen mangler».
