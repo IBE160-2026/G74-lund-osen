@@ -22,7 +22,9 @@ from boersdag import er_boersdag, forrige_boersdag, innevaerende_boersdag
 from kursdata import AKSJEUNIVERS
 from lagring_sqlite import SqliteVurderingslager, aapne_base
 from test_fetch_prices import (
+    ATTEN,
     KALL,
+    base_med_atten,
     datoene_i_vurdering,
     ikke_tom,
     ingen_kall,
@@ -141,7 +143,7 @@ class TestMorgenhentingen:
         foer = sha(base)
         fil, kall, ut = kjoer_23(raa, base, _utc(2026, 9, 22, 9, 30), ingen_kall, ingen_noekkel, ingen_kall)
         assert fil is None and kall == [] and sha(base) == foer
-        assert "klokka er ikke 22:00 i Oslo" in ut
+        assert "klokka er ikke 22 i Oslo" in ut
 
     def test_kursene_finnes_men_ikke_radene(self, stier):
         """Mandagens kurser kom inn, men ingen rad i vurdering (for eksempel
@@ -167,6 +169,76 @@ class TestMorgenhentingen:
         assert "første henting" in ut
 
 
+class TestTeksteneOgFilvakten:
+    """Story 8.57 (620, TH3 i gjennomgangen av del 1): utskriften og filvakten
+    naar forrige boersdag hentes i en base som ikke er tom."""
+
+    def test_en_aksje_feiler_om_morgenen(self, stier):
+        """Ville feilet hvis utskriften lovet et nytt forsoek i kveld for en
+        aksje som mangler mandagen, sa at basen var tom, eller ikke sa hvilken
+        dag radene og hentingen gjelder."""
+        raa, base = stier
+        ikke_tom(raa, base, FREDAG_KVELD_18_09)
+        hent = som_api_et([])
+
+        def uten_dnb(ticker, *a):
+            if ticker == "DNB.OL":
+                raise RuntimeError("nei")
+            return hent(ticker, *a)
+
+        kode, kall, ut = kjoer_23_kode(raa, base, TIRSDAG_MORGEN_22_09, uten_dnb)
+        assert kode == 1 and len(kall) >= KALL
+        assert (
+            "1 aksjer feilet i hentingen og mangler kursen for børsdagen 2026-09-21: DNB. "
+            "Forrige børsdag har rader nå, så en ny henting før kl. 22 gir 0 kall, og aksjene som "
+            "mangler, får ikke kursen for den dagen (story 2.28)."
+        ) in ut
+        assert "igjen senere i kveld" not in ut and "Basen er ikke tom lenger" not in ut
+        assert (
+            f"Skrev {len(AKSJEUNIVERS)} rader i vurdering for børsdagen 2026-09-21 (forrige børsdag, før kl. 22 "
+            f"2026-09-22): {len(AKSJEUNIVERS) - 1} vurderinger og 1 med grunn."
+        ) in ut
+        assert "Hentingen før kl. 22 gjelder børsdagen 2026-09-21. Nå er det " in ut
+        assert kveldsrader(base, MANDAG_21_09)["DNB"] == Grunn.SYMBOL_FEILET.value
+
+    def test_kursfila_finnes_men_basen_mangler_dagen(self, stier):
+        """AD-6: mandagens kursfil finnes, men kursene er ikke i basen. Ville
+        feilet hvis fila ble skrevet om, kall ble brukt, eller utskriften ga
+        raadet for en tom base, som ikke gir vurderinger."""
+        raa, base = stier
+        ikke_tom(raa, base, FREDAG_KVELD_18_09)
+        fila = raa / "kurser-raa-2026-09-21.json"
+        fila.write_text("urørt", encoding="utf-8")
+        foer = sha(base)
+        kode, kall, ut = kjoer_23_kode(raa, base, TIRSDAG_MORGEN_22_09, ingen_kall)
+        assert kode == 1 and kall == [] and sha(base) == foer
+        assert fila.read_text(encoding="utf-8") == "urørt"
+        assert "basen mangler kursene for den dagen. Kjør --les-inn " in ut and "og hent på nytt før kl. 22:" in ut
+        assert "basen er tom" not in ut and "0 kall brukt" in ut
+
+
+class TestListaMedAtten:
+    """Story 8.57 (622, TH4 i gjennomgangen av del 1): full liste, 18 aksjer og
+    hovedindeksen, er 19 av de 20 kallene."""
+
+    @pytest.mark.parametrize(("brukt", "rekker"), [(1, True), (2, False)])
+    def test_morgenen_trenger_19_kall_med_atten(self, stier, brukt, rekker):
+        """Ville feilet hvis kvoten ble sjekket mot 16 kall, eller en av de tre
+        ekstra aksjene ikke fikk rad for mandagen."""
+        raa, base = stier
+        base_med_atten(base)
+        kjoer_23(raa, base, FREDAG_KVELD_18_09, lista=ATTEN)
+        gir = {"les_kvote": kvote(brukt=brukt, bonus=463), "lista": ATTEN}
+        if rekker:
+            fil, kall, _ = kjoer_23(raa, base, TIRSDAG_MORGEN_22_09, som_api_et([]), **gir)
+            assert fil == raa / "kurser-raa-2026-09-21.json" and len(kall) == 19
+            assert set(kveldsrader(base, MANDAG_21_09)) == {a.symbol for a in ATTEN}
+        else:
+            kode, kall, ut = kjoer_23_kode(raa, base, TIRSDAG_MORGEN_22_09, ingen_kall, **gir)
+            assert kode == 1 and kall == [] and "0 kall brukt" in ut
+            assert not kveldsrader(base, MANDAG_21_09)
+
+
 class TestIngenHentingNaarDagenFinnes:
     """AK3 (del 1) og AK4: ingen henting bruker kall naar dagen alt er hentet."""
 
@@ -175,7 +247,7 @@ class TestIngenHentingNaarDagenFinnes:
         foer = ikke_tom(raa, base, MANDAG_KVELD_21_09)
         fil, kall, ut = kjoer_23(raa, base, TIRSDAG_MORGEN_22_09, ingen_kall, ingen_noekkel, ingen_kall)
         assert fil is None and kall == [] and sha(base) == foer
-        assert "klokka er ikke 22:00 i Oslo" in ut
+        assert "klokka er ikke 22 i Oslo" in ut
 
     def test_en_rad_i_ettertid_regnes_som_at_dagen_finnes(self, stier):
         """Mandagens kurser kom inn uten rader, og signalet ble regnet i
@@ -251,9 +323,19 @@ class TestJulen:
     def test_julaften_uten_23_12_henter_23_12(self, stier):
         raa, base = stier
         ikke_tom(raa, base, _utc(2026, 12, 22, 21, 30))
-        fil, kall, ut = kjoer_23(raa, base, _utc(2026, 12, 24, 9, 0), som_api_et([], date(2026, 12, 24)))
+        # Story 8.57 (622, TH4): ogsaa vurderingene og KI-radene for dagen.
+        # Rettet 28.12: serien slutter 23.12, for boersen er stengt 24.12.
+        from test_ki_tekst import FalskModell
+
+        foer = ki_datoene(base)
+        fil, kall, ut = kjoer_23(
+            raa, base, _utc(2026, 12, 24, 9, 0), som_api_et([], date(2026, 12, 23)), modell=FalskModell()
+        )
         assert fil == raa / "kurser-raa-2026-12-23.json" and len(kall) == KALL
         assert "forrige børsdag" not in ut
+        rader = kveldsrader(base, date(2026, 12, 23))
+        assert set(rader) == {a.symbol for a in AKSJEUNIVERS} and not any(rader.values())
+        assert ki_datoene(base) - foer == {"2026-12-23"}
 
     def test_28_12_foer_22_med_23_12_gir_0_kall(self, stier):
         raa, base = stier
@@ -454,10 +536,14 @@ class TestBildetFraStarten:
         from lagring_sqlite import SqliteKILogg, bilde_av_forrige_dag
 
         bilde = bilde_av_forrige_dag(tilkobling, MANDAG_21_09)
+        # Story 8.57 (619): to rader av hver, saa den andre feiler hvis et av
+        # lagrene leser tabellen paa nytt i stedet for bildet.
         lager = SqliteVurderingslager(tilkobling, lambda: TIRSDAG_MORGEN_22_09, foerste_dag=bilde)
-        assert lager.skriv("DNB", MANDAG_21_09, Grunn.SYMBOL_FEILET)
         logg = SqliteKILogg(tilkobling, lambda: TIRSDAG_MORGEN_22_09, foerste_dag=bilde)
-        assert logg.skriv(self.ki_rad("DNB", MANDAG_21_09))
+        for symbol in ("DNB", "EQNR"):
+            assert lager.skriv(symbol, MANDAG_21_09, Grunn.SYMBOL_FEILET)
+        for symbol in ("DNB", "EQNR"):
+            assert logg.skriv(self.ki_rad(symbol, MANDAG_21_09))
 
     def test_en_dato_gir_et_bilde_naar_lageret_lages(self, tilkobling):
         """Med en dato i stedet for et bilde tas bildet naar lageret lages.
@@ -660,14 +746,26 @@ class TestNattkjoeringen:
         raa, base = stier
         fredag = forrige_boersdag(mandag)
         ikke_tom(raa, base, datetime(fredag.year, fredag.month, fredag.day, 20, 30, tzinfo=timezone.utc))
+        # Story 8.57 (622, TH4): ogsaa vurderingene og KI-radene for dagen.
+        from test_ki_tekst import FalskModell
+
+        foer = ki_datoene(base)
         til: list[str] = []
         fil, kall, ut = kjoer_23(
-            raa, base, oeyeblikk, som_api_et(til, mandag), les_kvote=kvote(brukt=20, dato=gaarsdagen_i_gmt)
+            raa,
+            base,
+            oeyeblikk,
+            som_api_et(til, mandag),
+            les_kvote=kvote(brukt=20, dato=gaarsdagen_i_gmt),
+            modell=FalskModell(),
         )
         assert fil == raa / f"kurser-raa-{mandag.isoformat()}.json" and len(kall) == KALL
         assert set(til) == {mandag.isoformat()}
         assert mandag.isoformat() in datoene_i_vurdering(base)
         assert "20 kall igjen av dagens" in ut
+        rader = kveldsrader(base, mandag)
+        assert set(rader) == {a.symbol for a in AKSJEUNIVERS} and not any(rader.values())
+        assert ki_datoene(base) - foer == {mandag.isoformat()}
 
     def test_0_kall_naar_mandagen_finnes(self, stier):
         raa, base = stier
@@ -695,4 +793,16 @@ def test_ad_7_har_unntaket_fra_2_28():
         / "architecture-G74-lund-osen-2026-09-22"
         / "ARCHITECTURE-SPINE.md"
     ).read_text(encoding="utf-8")
-    assert "story 2.28" in tekst and "forrige børsdag" in tekst
+    # Story 8.57 (622, TH4): var bare ordene «story 2.28» og «forrige børsdag»,
+    # som også står andre steder. Ville feilet hvis unntaket eller en av
+    # grensene for det ble tatt bort.
+    unntaket = [linje for linje in tekst.splitlines() if "(story 2.28, gruppens svar 20.12 kl. 21:29" in linje]
+    assert len(unntaket) == 1
+    for krav in (
+        "skriver vurderingene og KI-radene for forrige børsdag når den dagen mangler",
+        "En rad godtas bare for børsdagen rett før inneværende",
+        "En rad som finnes, kan ikke skrives om, heller ikke av unntaket",
+        "en eldre dag enn forrige børsdag avvises som før",
+        "Uten unntaket er vernet uendret",
+    ):
+        assert krav in unntaket[0], krav

@@ -1846,6 +1846,22 @@ class TestTidskontrollen:
 
         assert fp.TIDSGRENSE == klokkeslett(22, 0)
 
+    def test_grensen_skrives_som_paa_sidene(self, monkeypatch):
+        """Story 8.57 (C4, gruppens svar 28.12 kl. 12:22): «22» i hele timer og
+        «21.30» med minutter, som i stripa. Var «22:00» i utskriftene, så
+        testene av dem er rettet samme dag. Ville feilet hvis utskriften og
+        sidene skrev grensen ulikt."""
+        from datetime import time as klokkeslett
+
+        import boersdag
+        from markedsoversikt import grensen_som_tekst
+
+        for grense, ventet in ((klokkeslett(22, 0), "22"), (klokkeslett(21, 30), "21.30")):
+            monkeypatch.setattr(fp, "TIDSGRENSE", grense)
+            monkeypatch.setattr(boersdag, "TIDSGRENSE", grense)
+            assert fp._grensen() == ventet
+            assert grensen_som_tekst() == f"kl. {ventet}"
+
     def test_boersdag_kl_21_59_59_gir_0_kall_og_nevner_flagget(self, stier):
         """21:59:59 i Oslo er for tidlig. Ville feilet uten tidskontrollen (M1),
         med noekkelen lest foerst (M5), eller med grensen paa 21:00 (G1).
@@ -1856,7 +1872,7 @@ class TestTidskontrollen:
         fil, kall, ut = kjoer_23(raa, base, _utc(2026, 9, 22, 19, 59, 59), ingen_kall, ingen_noekkel, ingen_kall)
         assert fil is None and kall == []
         assert "--uten-tidskontroll" in ut and "0 kall brukt" in ut
-        assert "klokka er ikke 22:00 i Oslo" in ut and "Kjør etter kl. 22:00" in ut
+        assert "klokka er ikke 22 i Oslo" in ut and "Kjør etter kl. 22, " in ut
         assert not (raa / "kurser-raa-2026-09-22.json").exists() and sha(base) == foer
 
     def test_kl_21_59_gir_0_kall(self, stier):
@@ -1866,7 +1882,7 @@ class TestTidskontrollen:
         ikke_tom(raa, base, _utc(2026, 9, 21, 20, 30))
         fil, kall, ut = kjoer_23(raa, base, _utc(2026, 9, 22, 19, 59), ingen_kall, ingen_noekkel, ingen_kall)
         assert fil is None and kall == []
-        assert "klokka er ikke 22:00 i Oslo" in ut and "--uten-tidskontroll" in ut
+        assert "klokka er ikke 22 i Oslo" in ut and "--uten-tidskontroll" in ut
 
     def test_kl_21_30_gir_0_kall(self, stier):
         """Mellom 21:00 og 22:00, som 19.10 ble hentet, nektes fra 20.10. Ville
@@ -1876,7 +1892,7 @@ class TestTidskontrollen:
         foer = ikke_tom(raa, base, _utc(2026, 9, 21, 20, 30))
         fil, kall, ut = kjoer_23(raa, base, _utc(2026, 9, 22, 19, 30), ingen_kall, ingen_noekkel, ingen_kall)
         assert fil is None and kall == []
-        assert "klokka er ikke 22:00 i Oslo" in ut
+        assert "klokka er ikke 22 i Oslo" in ut
         assert "--uten-tidskontroll" in ut and "0 kall brukt" in ut
         assert not (raa / "kurser-raa-2026-09-22.json").exists() and sha(base) == foer
 
@@ -1911,7 +1927,7 @@ class TestTidskontrollen:
         fil, kall, ut = kjoer_23(raa, base, _utc(2026, 9, 22, 10, 0), uten_tidskontroll=True)
         assert fil == raa / "kurser-raa-2026-09-22.json"
         assert len(kall) == KALL
-        assert "Henter før kl. 22:00 (--uten-tidskontroll)" in ut
+        assert "Henter før kl. 22 (--uten-tidskontroll)" in ut
 
     def test_dag_som_ikke_er_boersdag_har_ingen_tidskontroll(self, stier):
         """Loerdag kl. 12: basen avgjoer. Ville feilet hvis tidskontrollen
@@ -3847,7 +3863,7 @@ class TestFoersteHenting:
         foer = ikke_tom(raa, base, _utc(2026, 9, 21, 20, 30))
         fil, kall, ut = kjoer_23(raa, base, DAGTID_22_09, ingen_kall, ingen_noekkel, ingen_kall)
         assert fil is None and kall == [] and sha(base) == foer
-        assert "klokka er ikke 22:00 i Oslo" in ut and "første henting" not in ut
+        assert "klokka er ikke 22 i Oslo" in ut and "første henting" not in ut
 
     def test_etter_22_som_foer(self, stier):
         """Ville feilet hvis en tom base etter kl. 22 hentet forrige boersdag."""
@@ -3890,7 +3906,7 @@ class TestFoersteHenting:
         kode, kall, ut = kjoer_23_kode(raa, base, DAGTID_22_09, hent)
         assert kode == 1 and len(kall) == KALL
         assert "Svaret har ikke kursen for børsdagen 2026-09-21 for 1 aksjer: DNB (FR-402)" in ut
-        assert "Basen er ikke tom lenger, så en ny henting før kl. 22:00 gir 0 kall" in ut
+        assert "Basen er ikke tom lenger, så en ny henting før kl. 22 gir 0 kall" in ut
         assert "senere i kveld" not in ut
 
     def test_kveldens_henting_samme_dag_stoppes_ikke_av_filvakten(self, stier):
@@ -4086,7 +4102,7 @@ class TestFoersteHentingEtterGjennomgangen:
         raa, base = stier
         _, _, ut = kjoer_23(raa, base, DAGTID_22_09, som_api_et([]))
         assert "bruker den 0 kall, fordi hentingen aldri bruker bonuskvoten (story 2.28)" in ut
-        assert "med vurdering og KI-tekst når den hentingen skjer før kl. 22:00 neste børsdag" in ut
+        assert "med vurdering og KI-tekst når den hentingen skjer før kl. 22 neste børsdag" in ut
         assert "får signalet regnet i ettertid" in ut
         kvelden = kvote(brukt=16, bonus=bonus)
         kode, kall, _ = kjoer_23_kode(raa, base, _utc(2026, 9, 22, 20, 30), ingen_kall, les_kvote=kvelden)
@@ -4100,7 +4116,7 @@ class TestFoersteHentingEtterGjennomgangen:
         (raa / "kurser-raa-2026-09-21.json").write_text("{}", encoding="utf-8")
         _, _, ut = kjoer_23_kode(raa, base, DAGTID_22_09, ingen_kall, ingen_noekkel, ingen_kall)
         # Rettet 2026-11-14 (story 2.17): her sto «den dagen får aldri signal».
-        assert "Hent etter kl. 22:00" in ut and "den dagen får signalet regnet i ettertid ved neste henting" in ut
+        assert "Hent etter kl. 22. " in ut and "den dagen får signalet regnet i ettertid ved neste henting" in ut
 
     def test_ki_tjenesten_ikke_klar_ved_foerste_henting(self, stier):
         """Ville feilet hvis utskriften lovet en ny kjoering som ikke kan lage

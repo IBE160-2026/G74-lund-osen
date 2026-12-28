@@ -2,12 +2,12 @@
 title: "Skjermene i OSE Signal"
 status: aktiv
 created: 2026-11-22
-updated: 2026-12-28T15:33
+updated: 2026-12-28T15:34
 ---
 
 # Skjermene i OSE Signal
 
-Siden har 10 epics, 192 storyer og 53 bilder. 42 av storyene har ett eller to bilder. De andre har én linje: hvorfor storyen ikke har skjerm, eller hvilket bilde som viser det den ga. Alle bildene er fra demoen, med oppdiktede selskaper og kurser («Eksempeltall»), ikke data fra Oslo Børs. De er 1280 px brede og tatt 22.11 av koden på main etter story 9.25 (`c0192467`), av hele siden eller av delen storyen ga. Et utsnitt av en del har 16 px over og under, så kanten av delene ved siden av kan synes.
+Siden har 10 epics, 193 storyer og 53 bilder. 42 av storyene har ett eller to bilder. De andre har én linje: hvorfor storyen ikke har skjerm, eller hvilket bilde som viser det den ga. Alle bildene er fra demoen, med oppdiktede selskaper og kurser («Eksempeltall»), ikke data fra Oslo Børs. De er 1280 px brede og tatt 22.11 av koden på main etter story 9.25 (`c0192467`), av hele siden eller av delen storyen ga. Et utsnitt av en del har 16 px over og under, så kanten av delene ved siden av kan synes.
 
 Bildene viser appen slik den er nå, så et bilde kan også vise det senere storyer la til, for eksempel knappene øverst, «i ettertid» og den rikere KI-teksten. Teksten under sier hva storyen ga, og nevner det senere der det kan forveksles.
 
@@ -774,6 +774,10 @@ Ingen ny skjerm ennå: hver linje i et notatkort har «Slett linja», kvittering
 ### 8.56 De lave punktene
 
 Ingen ny skjerm: rettingene er tester og dokumenter, og setningen om regelforklaringen etter merket ved reserveteksten på aksjesiden. Reserveteksten vises bare i den ekte versjonen, og demoen har ingen, så bildene viser det samme som før. Storyen står i review og er ikke flettet. [Spesifikasjonen](../_bmad-output/implementation-artifacts/spec-8-56-lave-punkter.md)
+
+### 8.57 De små punktene
+
+Ingen ny skjerm: det meste er tester, vinduet når appen startes, og utskriften fra hentingen. Innledningen i Innstillinger nevner kallene til EODHD, men bare i den ekte versjonen, så bildene fra demoen viser det samme som før. Storyen står i review og er ikke flettet. [Spesifikasjonen](../_bmad-output/implementation-artifacts/spec-8-57-smaa-punkter.md)
 
 ## Epic 9: Dokumentasjon av prosessen
 

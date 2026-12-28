@@ -200,8 +200,16 @@ cd "$(dirname "$0")/.." || stopp "fant ikke mappa til appen. Pakk ut ZIP-fila p�
 LOGG="$PWD/data/start.log"
 LOGG_WEB="$PWD/data/webserver.log"
 
-# Kjører kommandoen med utskriften i loggfila, og viser bare «‹tekst› …
-# ferdig» eller «… feilet». Gir koden kommandoen gikk ut med.
+# Story 8.57 (gruppens svar 28.12 kl. 12:22 og 16:01), som i start.ps1:
+# KODE_BARE_INDEKSEN og KODE_BARE_TATT_INN i src/fetch_prices.py. Kursene er
+# hentet: bare hovedindeksen mangler, eller bare en aksje som ble fulgt etter
+# kveldens henting.
+KODE_BARE_INDEKSEN=3
+KODE_BARE_TATT_INN=4
+
+# Kjører kommandoen med utskriften i loggfila, og viser bare «‹tekst› …» med
+# «ferdig», «ferdig, men hovedindeksen mangler» eller «feilet». Gir koden
+# kommandoen gikk ut med.
 kjoer_steg() {
     tekst=$1
     shift
@@ -212,7 +220,11 @@ kjoer_steg() {
         "$@"
     } >>"$LOGG" 2>&1
     steg_kode=$?
-    if [ "$steg_kode" = 0 ]; then echo "ferdig"; else echo "feilet"; fi
+    case "$steg_kode $*" in
+        "0 "* | "$KODE_BARE_TATT_INN "*/fetch_prices.py) echo "ferdig" ;;
+        "$KODE_BARE_INDEKSEN "*/fetch_prices.py) echo "ferdig, men hovedindeksen mangler" ;;
+        *) echo "feilet" ;;
+    esac
     return "$steg_kode"
 }
 
@@ -304,7 +316,7 @@ else
     fi
     kjoer_steg "Henter kursene, regner signalet og lager KI-tekst" uv run python src/fetch_prices.py
     kode=$?
-    [ "$kode" = 0 ] || echo "Kursene ble ikke hentet. Appen åpnes likevel, med det som er hentet før. Loggfila: $LOGG"
+    [ "$kode" = 0 ] || [ "$kode" = "$KODE_BARE_INDEKSEN" ] || [ "$kode" = "$KODE_BARE_TATT_INN" ] || echo "Kursene ble ikke hentet. Appen åpnes likevel, med det som er hentet før. Loggfila: $LOGG"
 fi
 
 # 3.5e: den andre versjonen stoppes først nå. Svarer et annet program på

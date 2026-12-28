@@ -455,6 +455,11 @@ class TestInnstillinger:
             f"maskinen{slutt}"
         ) in side
         assert 'class="nederst"' not in side
+        # Story 8.57 (C5, gruppens svar 28.12 kl. 12:22): ville feilet hvis den ekte
+        # versjonen ikke nevnte kallene, eller demoen, som ikke viser dem, gjorde det.
+        med_kallene = versjon == "ekte"
+        assert ("Nederst står kallene til EODHD.</p>" in side) == med_kallene
+        assert ('id="kallene"' in side) == med_kallene
 
     @pytest.mark.parametrize("versjon", ["klient", "ekte"])
     def test_de_tre_tekstene(self, request, versjon):

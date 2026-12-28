@@ -78,8 +78,8 @@ def en_av_gangen(base_sti: Path, skriv: Callable[[str], None] = print) -> Iterat
     try:
         if not _ta(fil):
             skriv(
-                "En annen henting kjører nå, så denne stopper før kvoten leses. Den andre henter det "
-                f"som mangler. 0 kall brukt. Kode {KODE_EN_ANNEN_HENTER} (story 2.28)."
+                "En annen henting kjører nå, så denne stopper før kvoten leses. "
+                f"0 kall brukt. Kode {KODE_EN_ANNEN_HENTER} (story 2.28)."
             )
             sys.exit(KODE_EN_ANNEN_HENTER)
         try:

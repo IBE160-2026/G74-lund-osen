@@ -21,6 +21,7 @@ import requests
 import app as app_modul
 import boerslista
 import fetch_prices as fp
+import kvotefil
 import lagring_fil
 import lagring_sqlite
 import test_omsetning as maalingen
@@ -32,6 +33,7 @@ from test_fetch_prices import (
     KALL,
     NOEKKEL,
     OEYEBLIKK_22_09,
+    base_med_atten,
     hovedhenting,
     ikke_tom,
     ingen_kall,
@@ -130,6 +132,37 @@ class TestKvotefila:
         fila = lest(base)
         assert (fila["brukt"], fila["dato_gmt"]) == (KALL, "2026-09-22")
 
+    def test_det_nye_doegnet_i_svaret_vinner_over_klokka(self, tmp_path):
+        """Story 8.57 (665, ECH4 i gjennomgangen av del 2): klokka ble lest
+        rett før midnatt GMT, og svaret er fra det nye døgnet. Ville feilet
+        hvis det nye døgnets tall ble lagret under gårsdagens dato."""
+        base = tmp_path / "ose.db"
+        rett_foer = datetime(2026, 12, 28, 23, 59, 58, tzinfo=timezone.utc)
+        foelger = fp.Kvotefoelger(base, lambda _n: svar(brukt=3, dato="2026-12-29"), lambda: rett_foer, print)
+        foelger.les(NOEKKEL)
+        fila = lest(base)
+        assert (fila["dato_gmt"], fila["brukt"]) == ("2026-12-29", 3)
+        assert datetime.fromisoformat(fila["sjekket"]) == rett_foer
+
+    @pytest.mark.parametrize(
+        ("klokka", "i_svaret"),
+        [
+            # Vinter: 00:30 i Oslo er 23:30 GMT dagen før.
+            (oslo(2026, 12, 29, 0, 30), "2026-12-28"),
+            # Sommer: 01:30 i Oslo er 23:30 GMT dagen før.
+            (oslo(2026, 9, 23, 1, 30), "2026-09-22"),
+        ],
+        ids=["vinter", "sommer"],
+    )
+    def test_etter_midnatt_i_oslo_gjelder_doegnet_i_gmt(self, tmp_path, klokka, i_svaret):
+        """Story 8.57 (665, gruppens melding 28.12 kl. 12:34): klokka er i norsk
+        tid. Ville feilet hvis datoen ble tatt av den uten å regne om til UTC,
+        så kvoten så nullstilt ut en time eller to for tidlig."""
+        base = tmp_path / "ose.db"
+        fp.Kvotefoelger(base, lambda _n: svar(brukt=16, dato=i_svaret), lambda: klokka, print).les(NOEKKEL)
+        assert (lest(base)["dato_gmt"], lest(base)["brukt"]) == (i_svaret, 16)
+        assert kvotefil.er_fra_i_dag(kvotefil.les(base), klokka)
+
     def test_etter_et_nytt_forsoek(self, stier):
         """Ville feilet hvis bare hovedhentingen skrev fila."""
         raa, base = stier
@@ -180,6 +213,46 @@ class TestKvotefila:
         assert set(fila) == FELTENE and fila["brukt"] == 20
         assert lagring_fil.RAA_KATALOG != lagring_sqlite.BASE_STI.parent
 
+    def test_ctrl_c_leser_ikke_kvoten_paa_nytt(self, stier):
+        """Story 8.57 (667, TH6 i gjennomgangen av del 2): Ctrl+C under det
+        tredje kallet. Ville feilet hvis kvoten ble lest en gang til etterpå,
+        eller de tre kallene ikke ble talt med."""
+        raa, base = stier
+        les, lesingene = kvoter(svar(brukt=2))
+        kall = []
+
+        def hent(ticker, *_):
+            kall.append(ticker)
+            if len(kall) == 3:
+                raise KeyboardInterrupt
+            return serie_til(date(2026, 9, 22))
+
+        with pytest.raises(KeyboardInterrupt):
+            kjoer_23(raa, base, OEYEBLIKK_22_09, hent, les_kvote=les)
+        assert len(lesingene) == 1 and lest(base)["brukt"] == 5
+
+    def test_ctrl_c_i_kallet_til_lista_leser_ikke_kvoten_paa_nytt(self, stier):
+        """Story 8.57 (667): det samme når Ctrl+C kommer i kallet til lista
+        over Oslo Børs."""
+        _, base = stier
+        aapne_base(base).close()
+        les, lesingene = kvoter(svar(brukt=3))
+
+        def avbryt(_noekkel):
+            raise KeyboardInterrupt
+
+        with pytest.raises(KeyboardInterrupt):
+            fp.hent_boerslista_om_den_mangler(
+                base,
+                boerslista.mappene(base.parents[1]),
+                NOEKKEL,
+                avbryt,
+                les,
+                lambda: OEYEBLIKK_22_09,
+                lambda _: None,
+            )
+        assert len(lesingene) == 1 and lest(base)["brukt"] == 4
+
     def test_en_kjoering_uten_lesing_roerer_ikke_fila(self, stier):
         """Vernet: ville feilet hvis en kjøring som ikke leser kvoten, skrev
         et tall den ikke har. Består også før koden."""
@@ -188,6 +261,35 @@ class TestKvotefila:
         kvotefila(base).write_text("urørt", encoding="utf-8")
         kjoer_23(raa, base, TIRSDAG_MORGEN, ingen_kall, ingen_noekkel, ingen_kall)
         assert kvotefila(base).read_text(encoding="utf-8") == "urørt"
+
+    @pytest.mark.parametrize(("nektes", "lagret"), [(2, True), (1000, False)], ids=["ledig_etter_litt", "alltid"])
+    def test_fila_byttes_inn_selv_om_webserveren_leser_den(self, tmp_path, monkeypatch, nektes, lagret):
+        """Story 8.57 (664, ECH3 i gjennomgangen av del 2): i Windows nektes
+        byttet mens fila er åpen. Ville feilet hvis den siste skrivingen gikk
+        tapt etter ett forsøk, eller den midlertidige fila sto igjen når byttet
+        aldri går."""
+        base = tmp_path / "ose.db"
+        naa = datetime(2026, 9, 22, 20, 30, tzinfo=timezone.utc)
+        kvotefil.lagre(base, kvotefil.Kvotelesing(naa, naa.date(), 2, 20))
+        ekte, forsoek, ventet = kvotefil.os.replace, [], []
+
+        def bytt(fra, til):
+            forsoek.append(1)
+            if len(forsoek) <= nektes:
+                raise PermissionError(13, "fila er i bruk")
+            ekte(fra, til)
+
+        monkeypatch.setattr(kvotefil.os, "replace", bytt)
+        monkeypatch.setattr(kvotefil, "sleep", ventet.append)
+        ny = kvotefil.Kvotelesing(naa, naa.date(), 18, 20)
+        if lagret:
+            kvotefil.lagre(base, ny)
+        else:
+            with pytest.raises(PermissionError):
+                kvotefil.lagre(base, ny)
+        assert lest(base)["brukt"] == (18 if lagret else 2)
+        assert [f.name for f in tmp_path.iterdir()] == ["kvote.json"]
+        assert sum(ventet) <= 1, "hentingen skal ikke vente lenge på kvotefila"
 
     def test_en_feil_i_skrivingen_stopper_ikke_hentingen(self, stier):
         """B2: kvote.json er en mappe, så fila kan ikke byttes inn. Ville
@@ -444,6 +546,22 @@ class TestStripa:
         assert "nye kurser fra kl. 22 i kveld" in _stripa(_siden(klient, monkeypatch, naa, "/"))
 
     @pytest.mark.parametrize(
+        ("brukt", "ventet"),
+        [
+            (1, "nye kurser fra kl. 22 i kveld"),
+            (2, "18 kall igjen i dag, og kveldens henting trenger 19."),
+        ],
+    )
+    def test_atten_aksjer_trenger_19_kall(self, klient, monkeypatch, brukt, ventet):
+        """Story 8.57 (666, TH4 i gjennomgangen av del 2), tabellen for B7 og B8
+        med full liste, onsdag kl. 10. Ville feilet hvis stripa regnet med 15
+        aksjer, eller sa at 19 kall er for få til 19."""
+        base_med_atten(lagring_sqlite.BASE_STI)
+        naa = oslo(2026, 9, 23, 10)
+        _kvoten(brukt, naa - timedelta(minutes=30))
+        assert ventet in _stripa(_siden(klient, monkeypatch, naa, "/"))
+
+    @pytest.mark.parametrize(
         ("naa", "brukt", "ventet"),
         [
             # Torsdag kl. 10, onsdag mangler, og 3 Følg venter. Morgenhentingen
@@ -451,8 +569,13 @@ class TestStripa:
             (oslo(2026, 9, 24, 10), 3, "nye kurser kan hentes nå"),
             # Onsdag kl. 10, tirsdag er hentet. Kvelden tar ønskene og trenger 19.
             (oslo(2026, 9, 23, 10), 2, "18 kall igjen i dag, og kveldens henting trenger 19."),
+            # Story 8.57 (662, ECH1): lørdag kl. 10, fredag mangler. Hentingen tar
+            # ønskene bare en børsdag, så de 16 kallene rekker med 17 igjen.
+            (oslo(2026, 9, 26, 10), 3, "nye kurser kan hentes nå"),
+            # Onsdag kl. 22:30, onsdag mangler. Hentingen tar ønskene og trenger 19.
+            (oslo(2026, 9, 23, 22, 30), 3, "nye kurser tidligst etter kl. 02, når det er nye kall"),
         ],
-        ids=["morgenen", "kvelden"],
+        ids=["morgenen", "kvelden", "stengt", "etter_kl_22"],
     )
     def test_oenskene_som_venter(self, klient, monkeypatch, naa, brukt, ventet):
         """Gjennomgangen av del 2, TH1 (svaret 24.12 kl. 23:20): ville feilet
@@ -528,5 +651,19 @@ def test_utskriften_naar_kallene_rekker(stier):
         raa, base, TIRSDAG_MORGEN, som_api_et([]), les_kvote=lambda _n: svar(brukt=0, dato="2026-09-22", grense=40)
     )
     assert len(kall) == KALL
-    assert "Nå er det 24 kall igjen av dagens, og kveldens henting trenger 16. Den kan gjøres etter kl. 22:00." in ut
+    assert "Nå er det 24 kall igjen av dagens, og kveldens henting trenger 16. Den kan gjøres etter kl. 22." in ut
     assert "Derfor bruker den 0 kall" not in ut
+
+
+def test_vernet_ser_ogsaa_paa_kvotefila(tmp_path):
+    """Story 8.57 (668, TH8 i gjennomgangen av del 2): ville feilet hvis
+    vernet i conftest.py bare så på basen, så en test som skrev den ekte
+    kvotefila, besto."""
+    import conftest
+
+    foer = conftest._avtrykkene(tmp_path)
+    for navn in ("ose.db", "kvote.json"):
+        (tmp_path / navn).write_text("endret", encoding="utf-8")
+        etter = conftest._avtrykkene(tmp_path)
+        assert etter != foer, navn
+        foer = etter

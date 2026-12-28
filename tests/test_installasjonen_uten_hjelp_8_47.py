@@ -576,6 +576,22 @@ STEGENE = {
 }
 
 
+def _kodene_i_start_sh() -> str:
+    """Kodene fra hentingen, slik de står i start.sh."""
+    return "\n".join(re.findall(r"^KODE_\w+=\d+$", SH.read_text(encoding="utf-8"), re.M))
+
+
+def test_kodene_i_start_sh_er_de_samme_som_i_hentingen():
+    """Story 8.57 (ECH1 i gjennomgangen): ville feilet hvis en av kodene i
+    start.sh var en annen enn i fetch_prices.py."""
+    import fetch_prices as fp
+
+    assert _kodene_i_start_sh().splitlines() == [
+        f"KODE_BARE_INDEKSEN={fp.KODE_BARE_INDEKSEN}",
+        f"KODE_BARE_TATT_INN={fp.KODE_BARE_TATT_INN}",
+    ]
+
+
 class TestKorteLinjer:
     """Svaret 14.12 kl. 01:47: vinduet viser korte linjer med vanlige ord, og
     det tekniske fra uv sync, demoen, hentingen og webserveren går til
@@ -640,9 +656,13 @@ class TestKorteLinjer:
         # Rettet 27.12 (svar 4b, gruppens svar kl. 20:53): linja for PS1 var
         #     PS1: f'if ($kode -ne 0) {{ Write-Host "{KURSENE}$Logg" }}',
         # Nå kommer kode 7, en annen henting kjører, først, med sin egen beskjed.
+        # Rettet 28.12 (story 8.57, C3, gruppens svar kl. 12:22): var «-ne 0». Ved
+        # kode 3 og 4 er kursene hentet.
         hentingen = {
-            PS1: f'elseif ($kode -ne 0) {{ Write-Host "{KURSENE}$Logg" }}',
-            SH: f'[ "$kode" = 0 ] || echo "{KURSENE}$LOGG"',
+            PS1: f'elseif ($kode -notin 0, $KodeBareIndeksen, $KodeBareTattInn) {{ Write-Host "{KURSENE}$Logg" }}',
+            # Rettet 28.12 (ECH1 i gjennomgangen av 8.57): var bare «= 0».
+            SH: '[ "$kode" = 0 ] || [ "$kode" = "$KODE_BARE_INDEKSEN" ] || [ "$kode" = "$KODE_BARE_TATT_INN" ] || '
+            f'echo "{KURSENE}$LOGG"',
         }
         assert hentingen[sti] in _kode(sti)
 
@@ -657,7 +677,8 @@ class TestKorteLinjer:
         assert kode.count(linja) == 1
 
     @WINDOWS
-    @pytest.mark.parametrize("ut_kode", [0, 3])
+    # Rettet 28.12 (story 8.57, C3): var kode 3, som nå er «ferdig, men hovedindeksen mangler».
+    @pytest.mark.parametrize("ut_kode", [0, 1])
     def test_steget_paa_windows_viser_en_kort_linje(self, tmp_path, ut_kode):
         """Ville feilet hvis utskriften fra hentingen, med antall kall og AD-7,
         kom i vinduet i stedet for i loggfila, eller vinduet ikke sa «ferdig»
@@ -684,20 +705,24 @@ class TestKorteLinjer:
         assert f"{HENTER}: uv run python src/fetch_prices.py (kode {ut_kode}) ===" in innhold
 
     @pytest.mark.skipif(_bash() is None, reason="krever bash")
-    @pytest.mark.parametrize("ut_kode", [0, 3])
-    def test_steget_i_bash_viser_en_kort_linje(self, tmp_path, ut_kode):
+    # Rettet 28.12 (story 8.57, ECH1 i gjennomgangen, gruppens svar kl. 16:01): var
+    # bare kode 0 og 3, og kode 3 ga «feilet».
+    @pytest.mark.parametrize(
+        ("ut_kode", "ventet"),
+        [(0, "ferdig"), (1, "feilet"), (3, "ferdig, men hovedindeksen mangler"), (4, "ferdig")],
+    )
+    def test_steget_i_bash_viser_en_kort_linje(self, tmp_path, ut_kode, ventet):
         """Som over, for vinduet på Mac."""
         tekst = SH.read_text(encoding="utf-8")
         start = tekst.index("kjoer_steg() {")
         funksjonen = tekst[start : tekst.index("\n}\n", start) + 3]
         logg = tmp_path / "data" / "start.log"
         skript = (
-            f'LOGG="{logg.as_posix()}"\n'
+            f'LOGG="{logg.as_posix()}"\n' + _kodene_i_start_sh() + "\n"
             f'uv() {{ echo "{TEKNISK}"; echo "feil fra python" >&2; return {ut_kode}; }}\n'
             f'{funksjonen}kjoer_steg "{HENTER}" uv run python src/fetch_prices.py\necho "KODE $?"\n'
         )
         ut = subprocess.run([_bash(), "-c", skript], capture_output=True, timeout=30, check=False)
-        ventet = "ferdig" if ut_kode == 0 else "feilet"
         assert ut.stdout.decode("utf-8").splitlines() == [f"{HENTER} … {ventet}", f"KODE {ut_kode}"], ut
         innhold = logg.read_text(encoding="utf-8")
         assert TEKNISK in innhold and "feil fra python" in innhold

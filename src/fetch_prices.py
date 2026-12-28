@@ -190,8 +190,9 @@ TIDSGRENSE = boersdag.TIDSGRENSE
 
 
 def _grensen() -> str:
-    """TIDSGRENSE slik utskriftene viser den, «22:00»."""
-    return f"{TIDSGRENSE:%H:%M}"
+    """TIDSGRENSE slik utskriftene viser den: «22», eller «21.30» med
+    minutter, som grensen_som_tekst paa sidene (8.57, C4)."""
+    return f"{TIDSGRENSE.hour}" if not TIDSGRENSE.minute else f"{TIDSGRENSE:%H.%M}"
 
 
 # Story 2.3b, svar 4 (10.10): et nytt forsoek starter ingen kall fra dette
@@ -455,8 +456,11 @@ class Kvotefoelger:
             brukt, grense, _ = les_kvotetall(svar, naa_.date())
         except UlesbarKvote:
             return svar
+        # Story 8.57 (ECH4 i gjennomgangen av 2.28 del 2): klokka kan vaere lest
+        # rett foer midnatt GMT, og svaret vaere fra doegnet etter.
+        dato_gmt = max(naa_.date(), date.fromisoformat(svar["apiRequestsDate"]))
         self._nokkel, self._kall = nokkel, 0
-        self._siste = kvotefil.Kvotelesing(naa_, naa_.date(), brukt, grense)
+        self._siste = kvotefil.Kvotelesing(naa_, dato_gmt, brukt, grense)
         self._lagre(self._siste)
         return svar
 
@@ -1272,11 +1276,12 @@ def _hent_til_ny_fil(
         return False
     lagret = False
     foelger = Kvotefoelger(base_sti, les_kvote, klokke, skriv, hent_liste)
-    ctrl_c = True
+    # Sann til kallet har svart: ved Ctrl+C og ved enhver annen feil i kallet.
+    avbrutt = True
     try:
         with ut:
             innhold = _hent_lista_med_kvoten(api_nokkel, foelger.hent, foelger.les, klokke, skriv, minst)
-            ctrl_c = False
+            avbrutt = False
             if innhold is None:
                 return False
             ut.write(innhold)
@@ -1290,7 +1295,7 @@ def _hent_til_ny_fil(
     finally:
         if not lagret:
             _rydd_etter_lista(ny, mappe if laget_mappa else None)
-        foelger.ferdig(les_paa_nytt=not ctrl_c)
+        foelger.ferdig(les_paa_nytt=not avbrutt)
     # Gjennomgangen av 8.46, T9 (BL7): antallet i svaret staar i linja, saa et
     # avkortet svar synes i loggen ogsaa naar innlesingen feiler.
     antall = len(_aksjene_i(innhold))
@@ -1585,7 +1590,8 @@ def hent_boerslista_kommando(
     ikke. Paa en boersdag maa minst KALL_FOER_LISTA_PAA_EN_BOERSDAG kall vaere
     igjen, saa kursene har kallene de trenger (gruppens svar 19.12 kl. 20:00).
     Finnes dagens fil, leses den inn uten kall (AD-6). En demobase skrives
-    ikke. Kode 0 naar lista er lest inn, ellers 1. Gruppens svar 19.12 kl.
+    ikke. Kode 0 naar lista er lest inn, 7 naar en annen henting har laasen
+    (hentelaas.py, story 2.28 del 3), ellers 1. Gruppens svar 19.12 kl.
     20:45: en ny liste, ogsaa dagens fil, med under halvparten saa mange
     aksjer som tabellen, leses ikke inn (_for_kort), og kommandoen gir 1."""
     nekt_demobase(base_sti, skriv)

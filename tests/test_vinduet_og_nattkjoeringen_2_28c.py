@@ -17,7 +17,7 @@ import subprocess
 import sys
 import time
 from contextlib import contextmanager
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 import pytest
@@ -26,6 +26,7 @@ import fetch_prices as fp
 import hentelaas
 import lagring_sqlite
 import test_omsetning as maalingen
+from indeksdata import HOVEDINDEKS
 from test_docker import ROT
 from test_fetch_prices import (
     ETTER_30_MIN,
@@ -37,6 +38,7 @@ from test_fetch_prices import (
     ingen_noekkel,
     kjoer_23,
     kjoer_23_kode,
+    serie_til,
 )
 from test_kveldshenting import JOBBEN, NOEKKELEN, _git, _kjoer, _kode, _loggen, paa_windows
 
@@ -81,11 +83,51 @@ def test_natt_endrer_bare_midnatt_og_argumentene_til_den_nye_versjonen():
     assert kode.index(NATTLINJENE[2]) < kode.index("& (Join-Path $PSHOME 'powershell.exe') @argumenter")
 
 
+def _til_over_midnatt(naa: datetime) -> float:
+    """Sekundene å vente når det er under to minutter til midnatt, ellers 0."""
+    midnatt = (naa + timedelta(days=1)).replace(hour=0, minute=0, second=0, microsecond=0)
+    igjen = (midnatt - naa).total_seconds()
+    return igjen + 1 if igjen < 120 else 0
+
+
+@pytest.mark.parametrize(
+    ("naa", "ventet"),
+    [
+        (datetime(2026, 12, 28, 23, 59, 30), 31),
+        (datetime(2026, 12, 28, 23, 57), 0),
+        (datetime(2026, 12, 29, 0, 0), 0),
+    ],
+)
+def test_vent_over_midnatt(naa, ventet):
+    """Story 8.57 (693, TH5 i gjennomgangen av del 3): ville feilet hvis
+    ventetiden sluttet før midnatt, eller testene ventet uten grunn."""
+    assert _til_over_midnatt(naa) == ventet
+
+
+def test_commitene_lages_etter_ventingen_over_midnatt(tmp_path, monkeypatch):
+    """TH1 i gjennomgangen av 8.57 (gruppens svar 28.12 kl. 16:01): ville
+    feilet hvis _tre_commits ikke ventet, eller laget noe før den ventet, så
+    «i går» var en annen dag når skriptet valgte commiten."""
+
+    class Venter(Exception):
+        pass
+
+    def sov(sekunder):
+        raise Venter(sekunder)
+
+    monkeypatch.setattr(sys.modules[__name__], "_til_over_midnatt", lambda _naa: 31)
+    monkeypatch.setattr(time, "sleep", sov)
+    with pytest.raises(Venter) as venting:
+        _tre_commits(tmp_path)
+    assert venting.value.args == (31,) and not list(tmp_path.iterdir())
+
+
 def _tre_commits(tmp_path: Path, a_endret: bool = False) -> dict[str, Path | str]:
     """origin, hovedkopien og jobbens arbeidskopi, som _oppsett i
     test_kveldshenting.py, men med tre commiter: A i forgårs kl. 12, B i går
     kl. 12 og C nå. Arbeidskopien står løsrevet på C. Med a_endret har A en
     annen kveldshenting.ps1 enn B og C, så utsjekken av A endrer skriptet."""
+    time.sleep(_til_over_midnatt(datetime.now()))
     origin, hoved, jobb = tmp_path / "origin.git", tmp_path / "hoved", tmp_path / "jobb"
     subprocess.run(["git", "init", "-q", "--bare", str(origin)], check=True, capture_output=True)
     _git(origin, "symbolic-ref", "HEAD", "refs/heads/main")
@@ -263,6 +305,9 @@ def test_kveldsjobben_er_uroert_av_nattjobben():
 # C1–C3: én henting av gangen (AK3, ECH3 i del 1), kode 7 (gruppens melding kl. 20:24).
 
 KODEN = 7
+# Story 8.57 (C2): den som holder låsen, kan være målingen eller --hent-boerslista,
+# så linja sier ikke hva den andre henter.
+LINJA_VED_7 = "En annen henting kjører nå, så denne stopper før kvoten leses. 0 kall brukt. Kode 7 (story 2.28)."
 
 
 def _ingen_lesing(_noekkel):
@@ -317,9 +362,22 @@ def test_hentingen_med_laasen_tatt_bruker_ingen_kall(stier):
     with _holdt(base):
         kode, kall, ut = kjoer_23_kode(raa, base, OEYEBLIKK_22_09, nokkel=ingen_noekkel, les_kvote=_ingen_lesing)
     assert kode == KODEN and kall == []
-    assert "En annen henting kjører nå" in ut and "0 kall brukt" in ut
+    # Rettet 28.12 (story 8.57, C2, gruppens svar kl. 12:22): den hele linja. Var
+    # «En annen henting kjører nå» og «0 kall brukt» hver for seg.
+    assert LINJA_VED_7 in ut and "Den andre henter" not in ut
     assert not (base.parent / "kvote.json").exists()
     assert not raa.exists() or not any(raa.iterdir())
+
+
+def test_en_laasfil_som_ikke_kan_aapnes_stopper_foer_kallene(stier):
+    """Story 8.57 (689, TH1 i gjennomgangen av del 3): låsfila er en mappe, så
+    den kan ikke åpnes. Ville feilet hvis hentingen gikk uten lås, eller ga
+    kode 7 som om en annen hentet."""
+    raa, base = stier
+    hentelaas.laasfil(base).mkdir(parents=True)
+    kode, kall, ut = kjoer_23_kode(raa, base, OEYEBLIKK_22_09, nokkel=ingen_noekkel, les_kvote=_ingen_lesing)
+    assert kode == 1 and kall == [] and not base.exists()
+    assert "Låsfila henting.laas kunne ikke åpnes (" in ut and "så det hentes ikke. 0 kall brukt." in ut
 
 
 def test_nytt_forsoek_med_laasen_tatt_bruker_ingen_kall(stier):
@@ -330,6 +388,25 @@ def test_nytt_forsoek_med_laasen_tatt_bruker_ingen_kall(stier):
     with _holdt(base):
         kode, kall, _ = kjoer_23_kode(raa, base, ETTER_30_MIN, les_kvote=_ingen_lesing)
     assert kode == KODEN and kall == []
+
+
+def test_bare_hovedindeksen_med_laasen_tatt_bruker_ingen_kall(stier):
+    """Story 8.57 (695, AK4 i gjennomgangen av del 3): aksjene er hentet, og
+    bare hovedindeksen mangler. Ville feilet hvis det ene kallet gikk mens en
+    annen henting kjører. Uten låsen går det."""
+    raa, base = stier
+
+    def uten_indeksen(ticker, *_):
+        if ticker == HOVEDINDEKS.ticker:
+            raise RuntimeError("nei")
+        return serie_til(date(2026, 9, 22))
+
+    assert kjoer_23_kode(raa, base, OEYEBLIKK_22_09, uten_indeksen)[0] == fp.KODE_BARE_INDEKSEN
+    with _holdt(base):
+        kode, kall, _ = kjoer_23_kode(raa, base, ETTER_30_MIN, ingen_kall, les_kvote=_ingen_lesing)
+    assert kode == KODEN and kall == []
+    kall = kjoer_23(raa, base, ETTER_30_MIN)[1]
+    assert kall == [HOVEDINDEKS.ticker]
 
 
 def test_lista_over_oslo_boers_med_laasen_tatt_bruker_ingen_kall(stier):
@@ -421,6 +498,41 @@ def test_demobasen_tar_ingen_laas(stier, monkeypatch):
     assert not hentelaas.laasfil(base).exists()
 
 
+@pytest.mark.parametrize("kommandoen", ["lista", "maalingen"])
+def test_demobasen_tar_ingen_laas_i_de_andre_kommandoene(stier, tmp_path, monkeypatch, kommandoen):
+    """Story 8.57 (690, TH2 i gjennomgangen av del 3): ville feilet hvis
+    --hent-boerslista eller målingen tok låsen før vernet mot demobasen."""
+    _, base = stier
+    monkeypatch.setattr(lagring_sqlite, "er_demobase", lambda _sti: True)
+    if kommandoen == "maalingen":
+        base = lagring_sqlite.BASE_STI
+        assert not hentelaas.laasfil(base).exists()
+    with pytest.raises(SystemExit) as slutt:
+        if kommandoen == "maalingen":
+            maalingen._kjoer(tmp_path, maalingen.Kvote())
+        else:
+            fp.hent_boerslista_kommando(
+                base,
+                (base.parent / "boerslista",),
+                NOEKKEL,
+                ingen_kall,
+                _ingen_lesing,
+                lambda: OEYEBLIKK_22_09,
+                lambda _: None,
+            )
+    assert slutt.value.code == 1
+    assert not hentelaas.laasfil(base).exists()
+
+
+@pytest.mark.parametrize("fil", ["hjelp.md", "installasjon.md"])
+def test_dokumentene_lover_ikke_hva_den_andre_henter(fil):
+    """AK1 i gjennomgangen av 8.57 (gruppens svar 28.12 kl. 16:01): den som
+    holder låsen, kan være målingen. Ville feilet hvis hjelpen eller
+    installasjonen sa at den andre henter det som mangler, som i C2."""
+    tekst = (ROT / "docs" / fil).read_text(encoding="utf-8")
+    assert "ode 7" in tekst and not re.search(r"[Dd]en andre (hentingen )?henter", tekst)
+
+
 def test_vinduet_sier_fra_naar_en_annen_henting_kjoerer():
     """Svar 4b: ville feilet hvis start.ps1 hadde en annen kode enn Python,
     eller sa «Kursene ble ikke hentet» når en annen henting kjører."""
@@ -436,6 +548,9 @@ def test_vinduet_sier_fra_naar_en_annen_henting_kjoerer():
 
 START_PS1 = ROT / "start" / "start.ps1"
 HENTER_KVELDEN = "Kl. 22: henter dagens kurser"
+# Rettet 28.12 (story 8.57, ECH2 i gjennomgangen av del 3): var den samme kommandoen
+# som ved start. Webserveren kjører fra .venv, så uv skal ikke synkronisere da.
+KVELDSKOMMANDOEN = "uv run --no-sync python src/fetch_prices.py"
 
 
 def _start_ps1() -> str:
@@ -498,6 +613,50 @@ def test_kvelden_sjekkes_en_gang_per_dato_fra_kl_22(naa, sjekket, ventet):
     assert _powershell(funksjonen + f"\n[string](Skal-Se-Etter-Kvelden ([datetime]'{naa}') '{sjekket}')") == ventet
 
 
+def _med_falsk_uv(tmp_path: Path, uv: str, skript: str) -> list[str]:
+    """Skriptet i Windows PowerShell med uv.cmd fra testen først på PATH. Gir
+    linjene i vinduet. Story 8.57 (694, TH6): TEMP og TMP er under tmp_path, og
+    skriptet rydder de midlertidige filene sine."""
+    falsk, temp = tmp_path / "falsk", tmp_path / "temp"
+    falsk.mkdir()
+    temp.mkdir()
+    (falsk / "uv.cmd").write_text(f"@echo off\r\n{uv}\r\n", encoding="ascii")
+    powershell = Path(os.environ["SYSTEMROOT"]) / "System32" / "WindowsPowerShell" / "v1.0" / "powershell.exe"
+    svar = subprocess.run(
+        [str(powershell), "-NoProfile", "-NonInteractive", "-Command", skript],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        timeout=120,
+        env={
+            **os.environ,
+            "PATH": f"{falsk}{os.pathsep}{os.environ['PATH']}",
+            "TEMP": str(temp),
+            "TMP": str(temp),
+        },
+        cwd=tmp_path,
+    )
+    assert svar.returncode == 0, svar.stdout + svar.stderr
+    assert not list(temp.glob("*.tmp")), "de midlertidige filene ble ikke slettet"
+    return svar.stdout.splitlines()
+
+
+def _kodene_i_vinduet() -> str:
+    """Kodene fra hentingen, slik de står i start.ps1."""
+    return "\n".join(re.findall(r"^\$Kode\w+ = \d+$", _start_ps1(), re.M))
+
+
+def test_kodene_i_vinduet_er_de_samme_som_i_hentingen():
+    """Story 8.57 (C3): ville feilet hvis en av kodene i start.ps1 var en annen
+    enn i fetch_prices.py."""
+    assert _kodene_i_vinduet().splitlines() == [
+        f"$KodeEnAnnenHenter = {fp.KODE_EN_ANNEN_HENTER}",
+        f"$KodeBareIndeksen = {fp.KODE_BARE_INDEKSEN}",
+        f"$KodeBareTattInn = {fp.KODE_BARE_TATT_INN}",
+    ]
+
+
 def _se_etter(naa: str, ferdig: bool, kode: int, ganger: int = 2, feiler: bool = False) -> list[str]:
     """Se-Etter-Kvelden med klokka stilt og falske Dagen-Er-Ferdig og
     Kjoer-Steg. Gir linjene vinduet skriver, og til slutt tellingene."""
@@ -506,7 +665,9 @@ def _se_etter(naa: str, ferdig: bool, kode: int, ganger: int = 2, feiler: bool =
     sjekken = "throw 'nei'" if feiler else f"return {'$true' if ferdig else '$false'}"
     stubber = (
         f"function Get-Date {{ [datetime]'{naa}' }}\n"
-        "$KveldSjekket = ''\n$sjekker = 0\n$hentinger = @()\n$Logg = 'C:\\logg\\start.log'\n$KodeEnAnnenHenter = 7\n"
+        "$KveldSjekket = ''\n$sjekker = 0\n$hentinger = @()\n$Logg = 'C:\\logg\\start.log'\n"
+        + _kodene_i_vinduet()
+        + "\n"
         f"function Dagen-Er-Ferdig {{ $script:sjekker++; {sjekken} }}\n"
         f'function Kjoer-Steg([string]$Tekst, [string]$Kommando) {{ $script:hentinger += "$Tekst|$Kommando"; return {kode} }}\n'
     )
@@ -533,13 +694,13 @@ def test_en_ferdig_dag_hentes_ikke():
 @paa_windows
 def test_en_dag_som_mangler_hentes_en_gang_og_siden_lastes_paa_nytt():
     """C5 og C6: ville feilet hvis vinduet hentet mer enn én gang samme dato,
-    hentet med en annen kommando enn ved start, eller ikke sa at siden må
-    lastes på nytt."""
+    synkroniserte pakkene mens appen kjører, eller ikke sa at siden må lastes
+    på nytt."""
     linjer = _se_etter("2026-12-28T22:01:00", ferdig=False, kode=0)
     assert linjer == [
         "Last siden på nytt i nettleseren.",
         "SJEKKER 1",
-        f"HENTINGER {HENTER_KVELDEN}|uv run python src/fetch_prices.py",
+        f"HENTINGER {HENTER_KVELDEN}|{KVELDSKOMMANDOEN}",
         "SJEKKET 2026-12-28",
     ]
 
@@ -552,9 +713,27 @@ def test_en_henting_som_feiler_proeves_ikke_igjen_samme_dato():
     assert linjer[0] == "Dagens kurser ble ikke hentet nå. Loggfila: C:\\logg\\start.log"
     assert linjer[1:] == [
         "SJEKKER 1",
-        f"HENTINGER {HENTER_KVELDEN}|uv run python src/fetch_prices.py",
+        f"HENTINGER {HENTER_KVELDEN}|{KVELDSKOMMANDOEN}",
         "SJEKKET 2026-12-28",
     ]
+
+
+@paa_windows
+@pytest.mark.parametrize("kode", [3, 4])
+def test_bare_indeksen_eller_en_ny_aksje_mangler_om_kvelden(kode):
+    """Story 8.57 (C3, gruppens svar 28.12 kl. 12:22): kursene er hentet. Ville
+    feilet hvis vinduet sa «ble ikke hentet», eller ikke at siden må lastes
+    på nytt."""
+    linjer = _se_etter("2026-12-28T22:01:00", ferdig=False, kode=kode)
+    assert linjer[:2] == ["Last siden på nytt i nettleseren.", "SJEKKER 1"]
+
+
+def test_bare_indeksen_eller_en_ny_aksje_mangler_ved_start():
+    """Story 8.57 (C3): ville feilet hvis vinduet sa «Kursene ble ikke hentet»
+    ved kode 3 eller 4 når appen startes."""
+    tekst = _start_ps1()
+    linja = 'elseif ($kode -notin 0, $KodeBareIndeksen, $KodeBareTattInn) { Write-Host "Kursene ble ikke hentet.'
+    assert tekst.count(linja) == 1 and tekst.count('"Kursene ble ikke hentet.') == 1
 
 
 @paa_windows
@@ -586,8 +765,10 @@ def test_en_feil_i_sjekken_stopper_ikke_appen():
         ("echo FERDIG 2026-12-28: alt er der.\r\nexit /b 1", "False"),
         ("echo Boersdagen mangler 1: KI-tekst EQNR.\r\nexit /b 1", "False"),
         ("echo ferdig 2026-12-28\r\nexit /b 0", "False"),
+        # Story 8.57 (691, TH3): nøyaktig én linje, som i kveldshenting.ps1.
+        ("echo FERDIG 2026-12-28: en.\r\necho FERDIG 2026-12-28: to.\r\nexit /b 0", "False"),
     ],
-    ids=["ferdig", "ferdig_kode_1", "mangler", "smaa_bokstaver"],
+    ids=["ferdig", "ferdig_kode_1", "mangler", "smaa_bokstaver", "to_linjer"],
 )
 def test_dagen_er_ferdig_leser_sjekken_som_kveldsjobben(tmp_path, svaret, ventet):
     """C5: ville feilet hvis vinduet regnet dagen som ferdig uten kode 0 og en
@@ -596,28 +777,67 @@ def test_dagen_er_ferdig_leser_sjekken_som_kveldsjobben(tmp_path, svaret, ventet
     i loggfila."""
     from test_dobbeltklikk import _funksjonen_i_start_ps1
 
-    falsk = tmp_path / "falsk"
-    falsk.mkdir()
-    (falsk / "uv.cmd").write_text(f'@echo off\r\necho %*>"%~dp0kall.txt"\r\n{svaret}\r\n', encoding="ascii")
     logg = tmp_path / "data" / "start.log"
     funksjonene = "\n".join(_funksjonen_i_start_ps1(n) for n in ("Ny-Datamappe", "Les-Delt", "Dagen-Er-Ferdig"))
     skript = f"$ErrorActionPreference = 'Stop'\n$Logg = '{logg}'\n{funksjonene}\n[string](Dagen-Er-Ferdig)"
-    powershell = Path(os.environ["SYSTEMROOT"]) / "System32" / "WindowsPowerShell" / "v1.0" / "powershell.exe"
-    svar = subprocess.run(
-        [str(powershell), "-NoProfile", "-NonInteractive", "-Command", skript],
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-        errors="replace",
-        timeout=120,
-        env={**os.environ, "PATH": f"{falsk}{os.pathsep}{os.environ['PATH']}"},
-        cwd=tmp_path,
-    )
-    assert svar.returncode == 0, svar.stdout + svar.stderr
-    assert svar.stdout.strip() == ventet
-    assert (falsk / "kall.txt").read_text(encoding="ascii").strip() == "run --no-sync python src/dagen_ferdig.py"
+    linjer = _med_falsk_uv(tmp_path, f'echo %*>"%~dp0kall.txt"\r\n{svaret}', skript)
+    assert linjer == [ventet]
+    assert (tmp_path / "falsk" / "kall.txt").read_text(
+        encoding="ascii"
+    ).strip() == "run --no-sync python src/dagen_ferdig.py"
     innhold = logg.read_text(encoding="utf-8")
     assert "uv run --no-sync python src/dagen_ferdig.py (kode " in innhold
+
+
+@paa_windows
+@pytest.mark.parametrize(
+    ("koden", "linjene"),
+    [
+        (0, [f"{HENTER_KVELDEN} … ferdig", "Last siden på nytt i nettleseren."]),
+        (3, [f"{HENTER_KVELDEN} … ferdig, men hovedindeksen mangler", "Last siden på nytt i nettleseren."]),
+        (
+            7,
+            [
+                f"{HENTER_KVELDEN} … stoppet: en annen henting kjører",
+                "En annen henting kjører nå. Last siden på nytt i nettleseren når den er ferdig.",
+            ],
+        ),
+    ],
+)
+def test_kvelden_hele_veien_med_en_falsk_uv(tmp_path, koden, linjene):
+    """Story 8.57 (692, TH4 i gjennomgangen av del 3): funksjonene i start.ps1
+    som de er, med klokka stilt og en falsk uv. Ville feilet hvis koden fra
+    hentingen ikke kom fram til Se-Etter-Kvelden, eller sjekken og hentingen
+    ble kjørt mer enn én gang eller i feil rekkefølge."""
+    from test_dobbeltklikk import _funksjonen_i_start_ps1
+
+    navnene = (
+        "Ny-Datamappe",
+        "Les-Delt",
+        "Kjoer-Steg",
+        "Dagen-Er-Ferdig",
+        "Skal-Se-Etter-Kvelden",
+        "Se-Etter-Kvelden",
+    )
+    klokka = (
+        "function Get-Date([string]$Format) { $naa = [datetime]'2026-12-28T22:01:00'; "
+        "if ($Format) { return $naa.ToString($Format) }; return $naa }\n"
+    )
+    skript = (
+        f"$ErrorActionPreference = 'Stop'\n$KveldSjekket = ''\n$Logg = '{tmp_path / 'data' / 'start.log'}'\n"
+        + _kodene_i_vinduet()
+        + "\n"
+        + klokka
+        + "\n".join(_funksjonen_i_start_ps1(navn) for navn in navnene)
+        + "\nSe-Etter-Kvelden\nSe-Etter-Kvelden"
+    )
+    uv = f'echo %*>>"%~dp0kall.txt"\r\nif "%4"=="src/dagen_ferdig.py" exit /b 1\r\nexit /b {koden}'
+    assert _med_falsk_uv(tmp_path, uv, skript) == linjene
+    kallene = (tmp_path / "falsk" / "kall.txt").read_text(encoding="ascii").split("\n")
+    assert [kall.strip() for kall in kallene if kall.strip()] == [
+        "run --no-sync python src/dagen_ferdig.py",
+        KVELDSKOMMANDOEN.removeprefix("uv "),
+    ]
 
 
 def test_webserveren_starter_ingen_henting():
@@ -632,34 +852,33 @@ def test_webserveren_starter_ingen_henting():
 
 
 @paa_windows
-@pytest.mark.parametrize(("koden", "ventet"), [(0, "ferdig"), (1, "feilet"), (7, "venter på en annen henting")])
+@pytest.mark.parametrize(
+    ("koden", "ventet"),
+    [
+        (0, "ferdig"),
+        (1, "feilet"),
+        # Story 8.57 (C3, gruppens svar 28.12 kl. 12:22).
+        (3, "ferdig, men hovedindeksen mangler"),
+        (4, "ferdig"),
+        (7, "stoppet: en annen henting kjører"),
+    ],
+)
 def test_kjoer_steg_sier_ikke_feilet_naar_en_annen_henting_kjoerer(tmp_path, koden, ventet):
     """BL1: ville feilet hvis vinduet skrev «… feilet» foran beskjeden ved
-    kode 7, så en vanlig dobbeltstart så ut som en feil."""
+    kode 7, så en vanlig dobbeltstart så ut som en feil.
+
+    Rettet 28.12 (story 8.57, C1, gruppens svar kl. 12:22): kode 7 var «venter på
+    en annen henting», men hentingen stopper og venter ikke."""
     from test_dobbeltklikk import _funksjonen_i_start_ps1
 
-    falsk = tmp_path / "falsk"
-    falsk.mkdir()
-    (falsk / "uv.cmd").write_text(f"@echo off\r\nexit /b {koden}\r\n", encoding="ascii")
     logg = tmp_path / "data" / "start.log"
     funksjonene = "\n".join(_funksjonen_i_start_ps1(n) for n in ("Ny-Datamappe", "Les-Delt", "Kjoer-Steg"))
     skript = (
-        f"$ErrorActionPreference = 'Stop'\n$Logg = '{logg}'\n$KodeEnAnnenHenter = 7\n{funksjonene}\n"
+        f"$ErrorActionPreference = 'Stop'\n$Logg = '{logg}'\n{_kodene_i_vinduet()}\n{funksjonene}\n"
         "$kode = Kjoer-Steg 'Henter' 'uv run python src/fetch_prices.py'\nWrite-Host \"KODE $kode\""
     )
-    powershell = Path(os.environ["SYSTEMROOT"]) / "System32" / "WindowsPowerShell" / "v1.0" / "powershell.exe"
-    svar = subprocess.run(
-        [str(powershell), "-NoProfile", "-NonInteractive", "-Command", skript],
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-        errors="replace",
-        timeout=120,
-        env={**os.environ, "PATH": f"{falsk}{os.pathsep}{os.environ['PATH']}"},
-        cwd=tmp_path,
-    )
-    assert svar.returncode == 0, svar.stdout + svar.stderr
-    assert svar.stdout.splitlines() == [f"Henter … {ventet}", f"KODE {koden}"]
+    linjer = _med_falsk_uv(tmp_path, f"exit /b {koden}", skript)
+    assert linjer == [f"Henter … {ventet}", f"KODE {koden}"]
 
 
 def _legg_inn_natt(tmp_path: Path, kveldsskriptet: bytes):

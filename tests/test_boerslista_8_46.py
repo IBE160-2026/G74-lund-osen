@@ -361,7 +361,7 @@ class TestHentingen:
 
     def test_aldri_bonuskvoten(self, hent):
         """AK2: ville feilet hvis lista ble hentet med kall nummer 21, fra
-        bonuskvoten, også når hentingen selv brukte den."""
+        bonuskvoten. Fra story 2.28 bruker hentingen selv den heller ikke."""
         from test_fetch_prices import KALL, kvote
 
         # Rettet 2026-12-22 (story 2.28, gruppens svar 20.12 kl. 21:29 og 23:00):

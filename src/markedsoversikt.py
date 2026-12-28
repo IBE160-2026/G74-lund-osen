@@ -806,7 +806,10 @@ def _kallene_rekker_ikke(kursdag: date, naa: datetime, kall: Kallgrunnlag) -> st
         return None
     # Har noen av aksjene dagen, henter et nytt forsoek bare de som mangler
     # (2.3b), og det holder med ett kall.
-    behov = 1 if kall.nyeste_kursdag >= boersdag.innevaerende_boersdag(idag) else kall.behov
+    # Story 8.57 (ECH1 i gjennomgangen av 2.28 del 2): hentingen tar oenskene
+    # bare paa en boersdag, saa en dag boersen er stengt, teller de ikke.
+    trenger = kall.behov if boersdag.er_boersdag(idag) else kall.behov_foer_kvelden
+    behov = 1 if kall.nyeste_kursdag >= boersdag.innevaerende_boersdag(idag) else trenger
     return senere if igjen < behov else None
 
 
