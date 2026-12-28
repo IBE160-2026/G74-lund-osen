@@ -7,7 +7,6 @@ koden finnes. Ingen test kaller en modell eller gjør nettkall (AD-8), og ingen
 test leser data/db/ose.db (regel 22).
 """
 
-import inspect
 import json
 import re
 
@@ -19,7 +18,7 @@ from ki_dagen import BRANSJEFORMEN, kontroller_dagen, lag_dagsprompt, reglene
 from ki_eksempel import EksempelModell, tekst_om_dagen
 from ki_oppsett import _DAGENS_FORMER, BOERSEN, SKILTE_SEG_UT
 from test_ferdige_setninger_4_4 import DAGEN, DAGEN_MED_ALT, uten
-from test_ki_dagen import KONTROLLAVTRYKK, kontrollens_avtrykk, kontrollens_deler
+from test_ki_dagen import KONTROLLAVTRYKK, bare_avtrykkets_python, kontrollens_avtrykk, kontrollens_deler
 
 
 def _funksjon(navn: str):
@@ -57,6 +56,19 @@ GRUNNLAGENE = {
     "uten bedre_enn_indeksen": uten(DAGEN_MED_ALT, "bedre_enn_indeksen", "med_kurs"),
     "uten mest": uten(DAGEN_MED_ALT, "bransje_mest_opp", "bransje_mest_ned"),
     "uten navnene": uten(DAGEN_MED_ALT, "skilte_seg_ut_navn", "skilte_seg_ut_andre"),
+    # Story 8.56 (AK5 i gjennomgangen av 4.5): grunnlagene i PROMPTENE i
+    # tests/test_smaa_rettinger_8_54.py som manglet her, som AK13 krever.
+    **{
+        f"uten {felt}": uten(DAGEN_MED_ALT, felt)
+        for felt in (
+            "skilte_seg_ut_vanlig",
+            "hovedindeksen_uka",
+            "bransje_mest_opp",
+            "bransje_mest_ned",
+            "skilte_seg_ut_navn",
+            "skilte_seg_ut_andre",
+        )
+    },
     **{ak: _skilte(*tall) for ak, (tall, _setning) in SETNINGENE.items()},
 }
 
@@ -164,12 +176,21 @@ class TestReglene:
         assert "dag-6" in test_ki_dagen.AVTRYKK
         assert test_ki_dagen.AVTRYKK["dag-5"] == "e1cd27e5690c0cb654a702f524cde054c10f102ebeeba9eb12598cfc995cac40"
 
-    def test_avtrykket_tar_med_de_nye_funksjonene(self):
+    @pytest.mark.parametrize("navn", ["setning_om_skilte", "setning_om_indeksen", "setning_om_bedre"])
+    def test_avtrykket_tar_med_de_nye_funksjonene(self, navn, monkeypatch):
         """AK16: ville feilet hvis en endring i en av de nye setningene ikke ga
-        ny versjon."""
-        kilde = inspect.getsource(test_ki_dagen.promptens_avtrykk)
-        for navn in ("setning_om_skilte", "setning_om_indeksen", "setning_om_bedre"):
-            assert navn in kilde
+        ny versjon.
+
+        Rettet 2026-12-27 (story 8.56, TH2 i gjennomgangen av 4.5): testen lette
+        etter navnet i kildeteksten til promptens_avtrykk, og besto også om det
+        bare sto i en kommentar. Nå byttes funksjonen ut, og avtrykket skal endres."""
+
+        def en_annen(grunnlag):
+            return "En annen setning."
+
+        foer = test_ki_dagen.promptens_avtrykk()
+        monkeypatch.setattr(ki_dagen, navn, en_annen)
+        assert test_ki_dagen.promptens_avtrykk() != foer, f"promptens_avtrykk tar ikke med {navn}"
 
     @pytest.mark.parametrize("navn", sorted(GRUNNLAGENE))
     def test_eksempelmodellen_virker_med_dag_6(self, navn):
@@ -200,6 +221,22 @@ class TestKontrollen:
         assert not svar.besto
         assert any("en retning uten aksjer tas ikke med" in g for g in svar.grunner), svar.grunner
 
+    def test_0_med_positiv_retning_stoppes(self):
+        """AK18 for positiv (story 8.56, AK5 i gjennomgangen av 4.5): ville
+        feilet hvis «0 med positiv retning» besto når grunnlaget har 0 positiv."""
+        svar = kontroller_dagen("2 skilte seg ut: 0 med positiv retning og 2 negativ.", _skilte(0, 2, 0))
+        assert not svar.besto
+        assert any("en retning uten aksjer tas ikke med" in g for g in svar.grunner), svar.grunner
+
+    def test_grunnlagene_dekker_promptene(self):
+        """AK13 (story 8.56, AK5 i gjennomgangen av 4.5): ville feilet hvis et
+        grunnlag i PROMPTENE manglet i GRUNNLAGENE. «en retning med 0» er AK2."""
+        from test_smaa_rettinger_8_54 import PROMPTENE
+
+        mangler = set(PROMPTENE) - set(GRUNNLAGENE) - {"en retning med 0"}
+        assert not mangler, mangler
+        assert "AK2" in GRUNNLAGENE
+
     def test_feil_tall_stoppes(self):
         """AK19: ville feilet hvis et feil tall ved skilte_seg_ut eller en
         retning besto."""
@@ -229,6 +266,7 @@ class TestKontrollen:
 
 
 class TestKontrollensVersjon:
+    @bare_avtrykkets_python
     def test_kontrollen_foelger_versjonen(self):
         """AK22: ville feilet med en endring i kontrollen for dagen uten ny
         DAGSPROMPTVERSJON. Da viser ikke raden hvilken kontroll som gjaldt,
@@ -303,10 +341,15 @@ class TestInnsettingen:
             in regler
         )
 
-    def test_avtrykket_tar_med_begge_ordlydene(self):
-        """Ville feilet hvis en endring i ordlyden uten ‹ › ikke ga ny versjon."""
-        kilde = inspect.getsource(test_ki_dagen.promptens_avtrykk)
-        assert "INNSETTINGEN" in kilde and "UTEN_INNSETTING" in kilde
+    @pytest.mark.parametrize("navn", ["INNSETTINGEN", "UTEN_INNSETTING"])
+    def test_avtrykket_tar_med_begge_ordlydene(self, navn, monkeypatch):
+        """Ville feilet hvis en endring i ordlyden uten ‹ › ikke ga ny versjon.
+
+        Rettet 2026-12-27 (story 8.56, TH2 i gjennomgangen av 4.5): som testen
+        over, ordlyden endres, og avtrykket skal endres."""
+        foer = test_ki_dagen.promptens_avtrykk()
+        monkeypatch.setattr(ki_dagen, navn, getattr(ki_dagen, navn) + " Endret.")
+        assert test_ki_dagen.promptens_avtrykk() != foer, f"promptens_avtrykk tar ikke med {navn}"
 
 
 # --- AK25-AK32: hovedindeksen og «bedre enn indeksen» ---------------------------

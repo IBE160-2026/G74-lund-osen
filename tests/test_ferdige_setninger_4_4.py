@@ -15,6 +15,7 @@ import re
 
 import pytest
 
+import ki_dagen
 from ki_dagen import (
     AV_BRANSJENE,
     kontroller_dagen,
@@ -276,21 +277,23 @@ def tekst_fra_aksjeprompten(grunnlag: dict) -> str:
 
 
 def tekst_fra_dagsprompten(grunnlag: dict) -> str:
-    """Formene med ‹ › som står igjen, fylt inn fra grunnlaget, og de ferdige
-    setningene under opplysningene, ordrett, i rekkefølgen reglene gir."""
+    """De ferdige setningene fra dag-6, i rekkefølgen reglene gir: hovedindeksen,
+    uka, «bedre enn indeksen» og dem som skilte seg ut fra setning_om_indeksen,
+    setning_om_bedre og setning_om_skilte, og så linjene under opplysningene,
+    ordrett.
+
+    Rettet 2026-12-27 (story 8.56, TH1 i gjennomgangen av 4.5): før laget testen
+    hovedindeksen og «bedre enn indeksen» med formene fra dag-5, og tok bare med
+    «Ingen aksjer skilte seg ut.»."""
     linjer = ferdige(lag_dagsprompt(grunnlag))
     setninger = []
-    if "hovedindeksen" in grunnlag:
-        i = grunnlag["hovedindeksen"]
-        setninger.append(f"Hovedindeksen {'var uendret' if i == 'uendret' else i} {grunnlag['ukedag']}.")
+    if (indeksen := ki_dagen.setning_om_indeksen(grunnlag)) is not None:
+        setninger.append(indeksen)
     if "Setningen om hovedindeksen de siste fem børsdagene" in linjer:
         setninger.append(linjer["Setningen om hovedindeksen de siste fem børsdagene"])
-    if "bedre_enn_indeksen" in grunnlag:
-        setninger.append(
-            f"{grunnlag['bedre_enn_indeksen']} av {grunnlag['med_kurs']} aksjer gjorde det bedre enn indeksen."
-        )
-    if not grunnlag["skilte_seg_ut"]:
-        setninger.append("Ingen aksjer skilte seg ut.")
+    if (bedre := ki_dagen.setning_om_bedre(grunnlag)) is not None:
+        setninger.append(bedre)
+    setninger.append(ki_dagen.setning_om_skilte(grunnlag))
     for navn in (
         "Setningen om antallet mot vanlig",
         "navnene",

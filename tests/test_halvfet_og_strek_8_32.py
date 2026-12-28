@@ -208,7 +208,7 @@ def test_merkingen_i_boersometeret_foelger_terskelen(klient, monkeypatch):
     oversikten = _rader_oversikten(_html(klient, "/"))
     boersometeret = _rader_boersometeret(_html(klient, "/boersometer"))
     assert boersometeret == {symbol: oversikten[symbol] for symbol in boersometeret}
-    merket = lambda rader: sum(k.startswith("utslag") for k in rader.values())  # noqa: E731
+    merket = lambda rader: sum(k.startswith("utslag") for k in rader.values())
     assert merket(boersometeret) > merket(foer)
 
 

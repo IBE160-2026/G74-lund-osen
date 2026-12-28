@@ -13,6 +13,7 @@ import importlib
 import inspect
 import json
 import re
+import sys
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
@@ -464,6 +465,33 @@ def kontrollens_avtrykk(modulnavn: str = "ki_dagen", navn: str = "kontroller_dag
 KONTROLLAVTRYKK = {
     "dag-6": "5a6b030ed265b55f87dc77ec799debed358894a84952071e42f011fd5d410aa3",
 }
+
+# Story 8.56 (TH5 i gjennomgangen av 4.5, gruppens svar 27.12 kl. 12:15):
+# kontrollens_avtrykk bruker ast.unparse, som kan skrive koden ulikt i en annen
+# Python-versjon. Verdiene er regnet med 3.13, som CI og Docker bruker, så
+# testene som sammenligner med dem, hoppes over med en annen versjon.
+AVTRYKKETS_PYTHON = (3, 13)
+SAMME_PYTHON = sys.version_info[:2] == AVTRYKKETS_PYTHON
+bare_avtrykkets_python = pytest.mark.skipif(
+    not SAMME_PYTHON, reason="KONTROLLAVTRYKK er regnet med ast.unparse i Python 3.13 (TH5 i gjennomgangen av 4.5)"
+)
+
+# Story 8.56 (TH6 i gjennomgangen av 4.5, gruppens svar 27.12 kl. 12:15): de
+# låste verdiene. En endret kontroll skal få en ny versjon og en ny nøkkel i
+# KONTROLLAVTRYKK, ikke en ny verdi for en versjon som alt er brukt (E3).
+LAASTE_KONTROLLAVTRYKK = {
+    "dag-6": "5a6b030ed265b55f87dc77ec799debed358894a84952071e42f011fd5d410aa3",
+}
+
+
+class TestLaasteKontrollavtrykk:
+    def test_en_brukt_versjon_faar_ikke_ny_verdi(self):
+        """TH6: ville feilet hvis verdien for dag-6 ble byttet ut i
+        KONTROLLAVTRYKK i stedet for at kontrollen fikk en ny versjon."""
+        for versjon, verdi in LAASTE_KONTROLLAVTRYKK.items():
+            assert KONTROLLAVTRYKK.get(versjon) == verdi, (
+                f"KONTROLLAVTRYKK[{versjon!r}] er endret. En endret kontroll får en ny versjon (E3)."
+            )
 
 
 class TestPrompten:

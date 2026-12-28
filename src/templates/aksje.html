@@ -506,7 +506,7 @@
               linja med modellen. #}
           {% elif ki.vist and ki.reserve %}
             {% set oppsett = ki.tekst|aksjens_oppsett %}{% if oppsett %}{{ ki_oppsett(oppsett) }}{% else %}<p class="ki-tekst">{{ ki.tekst|ki_tekst }}</p>{% endif %}
-            <p class="merke-ki reserve">{{ merke_reserve }}</p>
+            <p class="merke-ki reserve">{{ merke_reserve }} Regelforklaringen er kortene under «Hvorfor signalet ble …» øverst på siden.</p>
           {% elif ki.vist %}
             <p class="merke-ki">Laget av KI. Regelforklaringen er kortene under «Hvorfor signalet ble …» øverst på siden.</p>
             {% set oppsett = ki.tekst|aksjens_oppsett %}{% if oppsett %}{{ ki_oppsett(oppsett) }}{% else %}<p class="ki-tekst">{{ ki.tekst|ki_tekst }}</p>{% endif %}
