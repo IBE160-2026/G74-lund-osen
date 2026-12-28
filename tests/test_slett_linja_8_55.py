@@ -2,19 +2,23 @@
 ferdige listene (gruppens svar 28.12.2026 kl. 12:20).
 
 Spesifikasjonen er spec-8-55-slett-linja-og-bunnteksten.md, AK4-AK6 og S3, S4,
-S5 og S7. Hver test har feilet mot koden fra før byggingen, unntatt vakten
-test_ikke_uten_lister, og docstringen sier hva den fanger. Basene ligger under tmp_path (regel 22), ingen test gjør
+S5, S7 og S8, og ECH1, BL1-BL4 og TH1-TH4 i gjennomgangen (gruppens svar 28.12
+kl. 14:58). Hver test har feilet mot koden fra før byggingen, unntatt vaktene
+test_ikke_uten_lister og TH1-TH4, som dekker hull i testene. Docstringen sier hva
+hver test fanger. Basene ligger under tmp_path (regel 22), ingen test gjør
 nettkall (AD-8), og notatene er oppdiktet (regel 16).
 """
 
 import html
 import re
 import sqlite3
-from datetime import date, datetime, timedelta, timezone
+import threading
+from datetime import date, datetime, time, timedelta, timezone
 
 import pytest
 
 import app as app_modul
+import boersdag
 import valg
 from test_notatkortet_8_37b import (  # noqa: F401  (fiksturene)
     AKSJE,
@@ -166,6 +170,15 @@ class TestSlettLinja:
         assert _slett(klient, foer[0]).status_code == 400
         assert _rader(kortet, "notatlinje") == foer
 
+    def test_en_aksje_som_er_tatt_ut_i_min_liste_og_panelet(self, klient, kortet):  # noqa: F811
+        """TH1: ville feilet hvis knappen sto i Min liste eller panelet for en
+        aksje som er tatt ut, eller manglet for den andre aksjen der."""
+        _sql(kortet, "UPDATE aksje SET ut = '2026-10-12' WHERE symbol = ?", AKSJE)
+        for del_ in _delene(_side(klient, "/min-liste?vis=alle")):
+            assert "den første linja" in del_
+            assert f'action="{AKSJESIDEN}/notat/linje/slett"' not in del_
+            assert f'action="/aksje/{ANNEN}/notat/linje/slett"' in del_
+
     def test_rutene_skriver_uten_ny_migrering(self):
         """AK6: ville feilet hvis en rute manglet i _RUTER_MED_BASE eller
         _SKRIVERE, så basen var skrivebeskyttet."""
@@ -219,6 +232,98 @@ class TestAngre:
         svar = _slett(klient, b, sted="panelet", tilbake=tilbake.pop())
         her, _der = _etter(klient, svar, "panelet")
         assert re.findall(r'name="angre" value="([^"]*)"', her) == [_noekkelen(svar)]
+
+    def test_igjen_etter_at_linja_er_slettet_paa_nytt(self, klient, kortet):  # noqa: F811
+        """ECH1: ville feilet hvis «Angre» fra en gammel fane, etter at den
+        samme linja er slettet på nytt, ikke gjorde noe og ikke sa noe."""
+        foer = _rader(kortet, "notatlinje")
+        gammel = _noekkelen(_slett(klient, foer[0]))
+        _angre(klient, gammel)
+        ny = _noekkelen(_slett(klient, foer[0]))
+        assert ny != gammel and _rader(kortet, "notatlinje") == foer[1:]
+        for _ in range(2):
+            siden, _panelet = _etter(klient, _angre(klient, gammel), "aksjesiden")
+            assert _rader(kortet, "notatlinje") == foer
+            assert FEILET not in _tekst(siden) and "angre-linje" not in siden
+
+    def test_igjen_naar_linja_fikk_en_ny_id(self, klient, kortet):  # noqa: F811
+        """ECH1: ville feilet hvis en gammel «Angre» ikke kjente igjen linja
+        etter at den fikk en ny id, og satte den inn to ganger eller sa at den
+        ikke kunne settes tilbake mens den står i kortet."""
+        c = _rader(kortet, "notatlinje")[2]
+        gammel = _noekkelen(_slett(klient, c, symbol=ANNEN))
+        _angre(klient, gammel, symbol=ANNEN)
+        ny = _noekkelen(_slett(klient, c, symbol=ANNEN))
+        _linje(klient, ANNEN, tekst="en linje som får id-en")
+        _angre(klient, ny, symbol=ANNEN)
+        foer = _rader(kortet, "notatlinje")
+        assert len(foer) == 4
+        svar = _angre(klient, gammel, symbol=ANNEN)
+        assert _rader(kortet, "notatlinje") == foer
+        assert FEILET not in _tekst(_side(klient, svar.headers["Location"].split("#")[0]))
+
+    def test_id_en_er_tatt_i_bruk(self, klient, kortet):  # noqa: F811
+        """TH2: ville feilet hvis «Angre» feilet, eller tok plassen til en ny
+        linje som har fått id-en til den slettede."""
+        c = _rader(kortet, "notatlinje")[2]
+        noekkel = _noekkelen(_slett(klient, c, symbol=ANNEN))
+        _linje(klient, ANNEN, tekst="en ny linje")
+        ny = _rader(kortet, "notatlinje")[2]
+        assert ny[0] == c[0] and "en ny linje" in ny
+        assert _angre(klient, noekkel, symbol=ANNEN).status_code == 303
+        etter = _rader(kortet, "notatlinje")
+        assert len(etter) == 4 and ny in etter
+        (satt_inn,) = [r for r in etter if r[1:] == c[1:]]
+        assert satt_inn[0] != c[0]
+
+    def test_perioden_og_hvor_man_kom_fra_foelger_med(self, klient, kortet):  # noqa: F811
+        """TH3: ville feilet hvis perioden eller «Tilbake til Min liste» var
+        borte etter «Slett linja» eller etter «Angre»."""
+        siden = _delene(_side(klient, f"{AKSJESIDEN}?periode=1-uke&fra=/min-liste"))[0]
+        for ruta in ("slett", "angre"):
+            skjema = re.search(rf'<form class="{ruta}-linje".*?</form>', siden, re.S).group()
+            felter = {n: html.unescape(v) for n, v in re.findall(r'name="(\w+)" value="([^"]*)"', skjema)}
+            svar = klient.post(f"{AKSJESIDEN}/notat/linje/{ruta}", data=felter)
+            adressen = svar.headers["Location"].split("#")[0]
+            assert "periode=1-uke" in adressen, (ruta, adressen)
+            assert re.search(r"[?&]fra=(/|%2F)min-liste", adressen), (ruta, adressen)
+            siden = _delene(_side(klient, adressen))[0]
+
+    def test_i_panelet_paa_siden_for_en_annen_aksje(self, klient, kortet):  # noqa: F811
+        """TH4: ville feilet hvis kvitteringen og «Angre» manglet i panelet
+        når siden viser en annen aksje enn kortet gjelder."""
+        a = _rader(kortet, "notatlinje")[0]
+        svar = _slett(klient, a, sted="panelet", tilbake=f"/aksje/{ANNEN}")
+        assert svar.headers["Location"].startswith(f"/aksje/{ANNEN}?")
+        her, der = _etter(klient, svar, "panelet")
+        assert _tekst(her).count(SLETTET) == 1 and SLETTET not in _tekst(der)
+        assert re.findall(r'name="angre" value="([^"]*)"', her) == [_noekkelen(svar)]
+
+    def test_siden_venter_ikke_paa_laasen(self, klient, kortet):  # noqa: F811
+        """BL1: ville feilet hvis en side med slettet= ventet mens en annen
+        sletting venter på basen."""
+        adressen = _slett(klient, _rader(kortet, "notatlinje")[0]).headers["Location"].split("#")[0]
+        sidene = []
+        traad = threading.Thread(target=lambda: sidene.append(_side(klient, adressen)), daemon=True)
+        with app_modul._SLETTEDE_LAAS:
+            traad.start()
+            traad.join(10)
+            ferdig = not traad.is_alive()
+        traad.join(10)
+        assert ferdig and SLETTET in _tekst(sidene[0])
+
+    def test_ukjente_noekler_tar_ikke_plassene(self, klient, kortet, monkeypatch):  # noqa: F811
+        """BL2: ville feilet hvis «Angre» med en ukjent nøkkel skjøv ut en
+        linje som kan settes tilbake."""
+        monkeypatch.setattr(app_modul, "SLETTEDE_MAKS", 1)
+        foer = _rader(kortet, "notatlinje")
+        noekkel = _noekkelen(_slett(klient, foer[0]))
+        for i in range(3):
+            siden, _panelet = _etter(klient, _angre(klient, f"{i:016x}"), "aksjesiden")
+            assert _tekst(siden).count(FEILET) == 1
+        assert len(app_modul.SLETTEDE) <= 2
+        _angre(klient, noekkel)
+        assert _rader(kortet, "notatlinje") == foer
 
     def test_apent_naar_linja_staar_bak_vis_alle(self, klient, demobase, klokka):  # noqa: F811
         """Ville feilet hvis linja «Angre» satte tilbake, sto skjult bak en
@@ -303,6 +408,28 @@ class TestAngreKanIkke:
         assert _rader(kortet, "notatlinje") == []
         assert _tekst(siden).count(FEILET) == 1 and "linjekvittering" in siden
 
+    def test_linja_er_satt_tilbake_foer_kortet_er_slettet(self, klient, kortet):  # noqa: F811
+        """ECH1 og S3: ville feilet hvis et nytt trykk på «Angre» ikke sa noe
+        når kortet er slettet etter at linja var satt tilbake."""
+        noekkel = _noekkelen(_slett(klient, _rader(kortet, "notatlinje")[0]))
+        _angre(klient, noekkel)
+        klient.post(f"{AKSJESIDEN}/notat/slett", data={"id": _rader(kortet)[0][0], "bekreftet": "1"})
+        igjen = _rader(kortet, "notatlinje")
+        siden, _panelet = _etter(klient, _angre(klient, noekkel), "aksjesiden")
+        assert _tekst(siden).count(FEILET) == 1 and "angre-linje" not in siden
+        assert _rader(kortet, "notatlinje") == igjen
+
+    def test_en_gammel_adresse_gir_ingen_kvittering_i_et_nytt_kort(self, klient, kortet):  # noqa: F811
+        """BL4: ville feilet hvis et nytt kort for aksjen sa at linja er
+        slettet, med en «Angre» som ikke kan virke."""
+        svar = _slett(klient, _rader(kortet, "notatlinje")[0])
+        assert SLETTET in _tekst(_etter(klient, svar, "aksjesiden")[0])
+        klient.post(f"{AKSJESIDEN}/notat/slett", data={"id": _rader(kortet)[0][0], "bekreftet": "1"})
+        _notat(klient, tekst="et nytt kort")
+        siden, _panelet = _etter(klient, svar, "aksjesiden")
+        assert "et nytt kort" in siden
+        assert SLETTET not in _tekst(siden) and "angre-linje" not in siden
+
     def test_etter_en_omstart(self, klient, kortet):  # noqa: F811
         """ECH4: ville feilet hvis «Angre» fra en side fra før appen ble startet
         på nytt, ikke sa noe."""
@@ -323,6 +450,18 @@ class TestAngreKanIkke:
         assert _tekst(siden).count(FEILET) == 1
         assert _rader(kortet, "notatlinje") == igjen
 
+    def test_aksjen_er_tatt_inn_igjen(self, klient, kortet):  # noqa: F811
+        """BL3: ville feilet hvis et trykk mens aksjen var tatt ut, brukte opp
+        «Angre», så linja ikke kunne settes tilbake når den er i lista igjen."""
+        foer = _rader(kortet, "notatlinje")
+        noekkel = _noekkelen(_slett(klient, foer[0]))
+        _sql(kortet, "UPDATE aksje SET ut = '2026-10-12' WHERE symbol = ?", AKSJE)
+        _angre(klient, noekkel)
+        assert _rader(kortet, "notatlinje") == foer[1:]
+        _sql(kortet, "UPDATE aksje SET ut = NULL WHERE symbol = ?", AKSJE)
+        siden, _panelet = _etter(klient, _angre(klient, noekkel), "aksjesiden")
+        assert _rader(kortet, "notatlinje") == foer and FEILET not in _tekst(siden)
+
 
 def test_porten(lager):  # noqa: F811
     """Ville feilet hvis minneutgaven og SQLite-adapteren hadde ulik kontrakt
@@ -339,6 +478,11 @@ def test_porten(lager):  # noqa: F811
     assert lager.kort(AKSJE).linjer == (b,)
     assert lager.sett_inn_linje(notat, a) == a
     assert lager.kort(AKSJE).linjer == (a, b)
+    # TH2: er id-en i bruk, får linja en ny, og begge står.
+    ny = lager.sett_inn_linje(notat, a)
+    assert ny.id not in (a.id, b.id) and (ny.dato, ny.tekst, ny.laget) == (a.dato, a.tekst, a.laget)
+    assert lager.kort(AKSJE).linjer == (a, ny, b)
+    lager.slett_linje(AKSJE, ny.id, ny.laget)
     lager.slett_linje(AKSJE, a.id, a.laget)
     assert lager.slett(AKSJE, notat.id)
     assert lager.sett_inn_linje(notat, a) is None
@@ -385,3 +529,21 @@ class TestOverDeFerdigeListene:
         c.close()
         siden = _side(klient, "/min-liste")
         assert 'id="ferdige-lister"' not in siden and "Hver knapp er en ferdig liste" not in siden
+
+
+def test_stegene_bak_spoersmaalstegnet(klient, demobase, monkeypatch):  # noqa: F811
+    """S8, ordrett fra gruppens svar 28.12 kl. 14:58. Ville feilet hvis stegene
+    manglet bak «?», ikke var en nummerert liste, setningen fra 8.28 sto igjen,
+    eller klokkeslettet var skrevet inn i stedet for TIDSGRENSE."""
+    for grensen, teksten in ((boersdag.TIDSGRENSE, "kl. 22"), (time(21, 30), "kl. 21.30")):
+        monkeypatch.setattr(boersdag, "TIDSGRENSE", grensen)
+        side = _side(klient, "/min-liste")
+        vinduet = side.split('id="hjelp-kallene"', 1)[1].split('<p class="lukkes">', 1)[0]
+        stegene = re.search(r"<strong>De ferdige listene:</strong></p>\s*<ol[^>]*>(.*?)</ol>", vinduet, re.S).group(1)
+        assert [_tekst(s) for s in re.findall(r"<li>(.*?)</li>", stegene, re.S)] == [
+            "Trykk på en liste.",
+            "«Er du sikker?» viser hvilke aksjer som kommer inn, blir stående og fjernes.",
+            "Velg «Bytt hele lista» eller «Avbryt».",
+            f"Endringen skjer ved neste henting etter {teksten} på en børsdag.",
+        ]
+        assert "velger du en liste, ser du den" not in side and "Legg til i lista" not in side

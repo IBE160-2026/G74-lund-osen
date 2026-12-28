@@ -849,9 +849,8 @@ class TestDinEgenListeSomTavla:
         assert 'popovertarget="hjelp-kallene"' in ved and "kall: margin" not in ved
         vindu = side.split('id="hjelp-kallene"', 1)[1].split('<p class="lukkes">', 1)[0]
         assert (
-            re.search(r"<li>\d+ kall: margin</li>", vindu)
-            and "mest omsatte aksjene på børsen eller i bransjen" in vindu
-        )  # 8.28
+            re.search(r"<li>\d+ kall: margin</li>", vindu) and "<li>Trykk på en liste.</li>" in vindu
+        )  # Rettet 2026-12-28 (story 8.55, S8): stegene i stedet for setningen fra 8.28.
         assert 'id="ferdige-lister"' in ved and 'class="knapp ferdigknapp"' in ved
 
     def test_siden_i_demoen(self, klient):

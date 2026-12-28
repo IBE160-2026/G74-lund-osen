@@ -158,11 +158,9 @@ class TestErDuSikker:
         # Story 8.26 (tillegg 12): brikkene står i steg 3, og setningen bak «?».
         delen = side.split('id="ferdige-lister"', 1)[1].split("</ul>", 1)[0]
         vindu = side.split('id="hjelp-kallene"', 1)[1].split('<p class="lukkes">', 1)[0]
-        assert (
-            # Story 8.28: setningen gjelder også «De 15 mest omsatte» på hele børsen.
-            "velger du en liste, ser du den før noe byttes, og ved neste henting byttes lista di ut med de mest "
-            "omsatte aksjene på børsen eller i bransjen." in vindu
-        )
+        # Rettet 2026-12-28 (story 8.55, S8, gruppens svar kl. 14:58): fire steg
+        # bak «?» i stedet for setningen fra 8.28.
+        assert "<li>Trykk på en liste.</li>" in vindu
         assert re.search(
             r'<a class="knapp ferdigknapp" href="/ferdig-liste\?bransje=Kraft"><svg class="bransjesymbol".*?</svg>'
             r'Kraft <span class="antall">2</span><span class="skjult"> aksjer</span></a>',
