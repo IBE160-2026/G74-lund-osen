@@ -601,7 +601,8 @@ def maal_omsetning(
     rett foer hvert kall (gjennomgangen, ECH6).
 
     Story 2.28 del 3 (C1): maalingen tar laasen i hentelaas.py foer kvoten
-    leses, saa den aldri bruker kall mens en henting kjoerer.
+    leses, saa den aldri bruker kall mens en henting kjoerer. Er laasen tatt,
+    avslutter den med kode 7 (KODE_EN_ANNEN_HENTER) og 0 kall.
 
     Med med_bonus (story 2.13b) maales bare aksjene uten en rad i omsetning,
     og kallene etter dagens tas fra bonuskvoten til BONUSGULV staar igjen.
