@@ -536,10 +536,14 @@ class TestBildetFraStarten:
         from lagring_sqlite import SqliteKILogg, bilde_av_forrige_dag
 
         bilde = bilde_av_forrige_dag(tilkobling, MANDAG_21_09)
+        # Story 8.57 (619): to rader av hver, saa den andre feiler hvis et av
+        # lagrene leser tabellen paa nytt i stedet for bildet.
         lager = SqliteVurderingslager(tilkobling, lambda: TIRSDAG_MORGEN_22_09, foerste_dag=bilde)
-        assert lager.skriv("DNB", MANDAG_21_09, Grunn.SYMBOL_FEILET)
         logg = SqliteKILogg(tilkobling, lambda: TIRSDAG_MORGEN_22_09, foerste_dag=bilde)
-        assert logg.skriv(self.ki_rad("DNB", MANDAG_21_09))
+        for symbol in ("DNB", "EQNR"):
+            assert lager.skriv(symbol, MANDAG_21_09, Grunn.SYMBOL_FEILET)
+        for symbol in ("DNB", "EQNR"):
+            assert logg.skriv(self.ki_rad(symbol, MANDAG_21_09))
 
     def test_en_dato_gir_et_bilde_naar_lageret_lages(self, tilkobling):
         """Med en dato i stedet for et bilde tas bildet naar lageret lages.
