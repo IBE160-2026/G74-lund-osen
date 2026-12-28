@@ -3963,7 +3963,7 @@ LEGG_TIL = "legg-til"
 @app.get("/ferdig-liste")
 def ferdig_liste_side():
     """Tillegg 3 til 8.22 (svarene 10.11 kl. 22:44): «Er du sikker?» før en
-    ferdig liste blir lista. Bare lesing; ingenting byttes før skjemaet
+    ferdig liste blir lista, eller en bransjeliste legges til (8.58). Bare lesing; ingenting byttes før skjemaet
     sendes til POST /ferdig-liste. En bransje uten liste gir 404."""
     if g.get("basefeil"):
         return _basen_kan_ikke_aapnes()

@@ -348,13 +348,19 @@ class Valglager:
             for kode, sektor in aksjer:
                 if kode in lista:
                     continue
-                aksje = self.boersaksje(kode)
-                if aksje is None or sektor not in BRANSJENE:
-                    raise UgyldigValg("en aksje i lista står ikke i lista over Oslo Børs")
-                self._t.execute(
-                    "INSERT INTO oenske (handling, symbol, navn, sektor, laget) VALUES ('folg', ?, ?, ?, ?)",
-                    (kode, aksje.navn, sektor, laget),
-                )
+                self._oensk_fra_liste(kode, sektor, laget)
+
+    def _oensk_fra_liste(self, kode: str, sektor: str, laget: str) -> None:
+        """Ønsket om å følge én aksje fra en ferdig liste, uten stjerne, for
+        bruk_liste og legg_til_liste (BL2 i gjennomgangen av 8.58). Kalles
+        inne i låsen."""
+        aksje = self.boersaksje(kode)
+        if aksje is None or sektor not in BRANSJENE:
+            raise UgyldigValg("en aksje i lista står ikke i lista over Oslo Børs")
+        self._t.execute(
+            "INSERT INTO oenske (handling, symbol, navn, sektor, laget) VALUES ('folg', ?, ?, ?, ?)",
+            (kode, aksje.navn, sektor, laget),
+        )
 
     def som_faar_plass(self, aksjer: list[tuple[str, str]]) -> tuple[list[tuple[str, str]], int]:
         """Story 8.58: hvilke av aksjene «Legg til i lista» legger til, i
@@ -372,19 +378,16 @@ class Valglager:
         en bransjeliste, [(kode, bransje)], legges til lista ved neste henting,
         så langt det er plass. Ingen aksje fjernes, og ønskene som venter, står.
         Ingen stjerne, som i bruk_liste. Alt i én transaksjon med skrivelås, så
-        lista aldri får mer enn TAK. Gir hvor mange som ble lagt til, og 0 når
-        lista ble full før skjemaet ble sendt."""
+        lista aldri får mer enn TAK. Gir hvor mange som ble lagt til: 0 når
+        lista er full, eller når alle følges eller venter."""
         laget = self._klokke().isoformat()
         with self._laas():
             nye, _ = self.som_faar_plass(aksjer)
+            if nye:
+                # Som i bruk_liste: en gammel stjerne følger ikke med (ECH4 i gjennomgangen av 8.58).
+                self._rydd_stjernene()
             for kode, sektor in nye:
-                aksje = self.boersaksje(kode)
-                if aksje is None or sektor not in BRANSJENE:
-                    raise UgyldigValg("en aksje i lista står ikke i lista over Oslo Børs")
-                self._t.execute(
-                    "INSERT INTO oenske (handling, symbol, navn, sektor, laget) VALUES ('folg', ?, ?, ?, ?)",
-                    (kode, aksje.navn, sektor, laget),
-                )
+                self._oensk_fra_liste(kode, sektor, laget)
         return len(nye)
 
     def _rydd_stjernene(self) -> None:
