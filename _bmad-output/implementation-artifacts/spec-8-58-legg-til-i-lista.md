@@ -2,7 +2,7 @@
 title: 'Story 8.58: «Legg til i lista» for bransjelistene'
 type: 'feature'
 created: '2026-12-28'
-updated: '2026-12-28T19:30'
+updated: '2026-12-28T21:14'
 status: 'in-progress'
 route: 'dispatch'
 baseline_commit: 'c57fdf08'
@@ -130,7 +130,7 @@ aksjer og medianer. Hver docstring begynner «Ville feilet hvis …».
 | T17: innledningen med og uten «Legg til i lista» | spørsmål 1 | siden sa at lista blir byttet uansett |
 
 *Lagt til 2026-12-28 (ved byggingen):* på koden før feilet 25 av de 27 tilfellene i testfila
-(`21c94b15`). De to som besto, er T10 og skjemaet for en bransje uten liste, som ga 400 fra før.
+(`c8ef3ce7`). De to som besto, er T10 og skjemaet for en bransje uten liste, som ga 400 fra før.
 I `test_ferdige_lister.py` er teksten endret i to tester, også
 `test_ferdige_lister_i_min_liste`.
 
