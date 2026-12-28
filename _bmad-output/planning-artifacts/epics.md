@@ -5999,6 +5999,30 @@ og 22, ingen migrasjon, ingen API-kall, ingen nye bilder, ingen ny prompt- eller
 
 **Avhenger av:** 2.28 del 3 (#262). **Én økt:** ja, én PR.
 
+### Story 8.58: «Legg til i lista» for bransjelistene
+
+*Lagt til 2026-12-28 (gruppens svar kl. 12:20, 14:55 og 15:17; S10 fra 8.55).* Spesifikasjonen er
+[`spec-8-58-legg-til-i-lista.md`](../implementation-artifacts/spec-8-58-legg-til-i-lista.md).
+
+Som **bruker som vil følge flere aksjer i en bransje** vil jeg kunne legge bransjens aksjer til
+lista jeg har, så jeg slipper å bytte ut alle de andre.
+
+**Oppfyller:** FR-412 · **Begrenses av:** AD-3, AD-10, taket på 18, ingen migrasjon, ingen
+API-kall, ingen nye bilder
+
+**Kontroll — hva testen ser etter:**
+- «Er du sikker?» for en bransje har «Legg til i lista», og «De 18 mest omsatte» har den ikke
+- De mest omsatte legges til først, til lista med ønskene som venter, har 18
+- Ingen aksje fjernes, og ønskene som venter, er de samme etterpå
+- Siden sier hvem som legges til, og hvor mange som ikke får plass, og skriver ingenting før svaret
+- Knappen er borte når lista er full, og når alle i bransjelista følges eller venter
+- **Ville feilet hvis:** ønskene ble slettet, lista fikk 19, siden og skrivingen regnet ulikt, en
+  aksje som venter på å fjernes, ble lagt til på nytt, eller 18 sto skrevet inn i teksten
+
+**Gjenstår:** steg 3 bak «?» ved de ferdige listene (H2), etter at 8.55 er flettet.
+
+**Avhenger av:** 8.54 (én liste på «Er du sikker?»), og 8.55 for H2. **Én økt:** ja, én PR.
+
 ---
 
 ## Epic 9: Dokumentasjon av prosessen
