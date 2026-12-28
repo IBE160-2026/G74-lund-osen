@@ -1060,13 +1060,15 @@ class TestLeggTil:
         assert len(_rader(demobase)) == 1
         assert [rad[2:4] for rad in _rader(demobase, "notatlinje")] == [(SISTE, "fra valget")]
 
-    def test_en_linje_kan_ikke_endres_eller_slettes_for_seg(self, klient, demobase):
+    def test_en_linje_kan_ikke_endres(self, klient, demobase):
         """Akseptkriterium 17 (spørsmål 8): ville feilet hvis appen hadde en
-        adresse som endrer eller sletter én linje."""
+        adresse som endrer én linje. Rettet 2026-12-28 (story 8.55, gruppens
+        svar kl. 12:20): «Slett linja» og «Angre» har hver sin adresse, og
+        prøves i test_slett_linja_8_55.py."""
         _notat(klient)
         _linje(klient)
         (linja,) = _rader(demobase, "notatlinje")
-        for adresse in ("linje/slett", "linje/endre", f"linje/{linja[0]}/slett", f"linje/{linja[0]}"):
+        for adresse in ("linje/endre", f"linje/{linja[0]}/slett", f"linje/{linja[0]}"):
             svar = klient.post(f"/aksje/{AKSJE}/notat/{adresse}", data={"id": linja[0], "bekreftet": "1"})
             assert svar.status_code in (404, 405), adresse
         # «Slett» med en id som ikke er kortets, sletter ingenting.
@@ -1074,7 +1076,7 @@ class TestLeggTil:
         assert svar.status_code == 303 and len(_rader(demobase)) == 1
         assert _rader(demobase, "notatlinje") == [linja]
         regler = [str(r) for r in app_modul.app.url_map.iter_rules() if "notat" in str(r)]
-        assert sorted(regler) == ["/aksje/<symbol>/notat", "/aksje/<symbol>/notat/linje", "/aksje/<symbol>/notat/slett", "/notat"]  # fmt: skip
+        assert sorted(regler) == ["/aksje/<symbol>/notat", "/aksje/<symbol>/notat/linje", "/aksje/<symbol>/notat/linje/angre", "/aksje/<symbol>/notat/linje/slett", "/aksje/<symbol>/notat/slett", "/notat"]  # fmt: skip
 
 
 @pytest.fixture
