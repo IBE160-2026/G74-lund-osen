@@ -265,7 +265,7 @@ function Kjoer-Steg([string]$Tekst, [string]$Kommando) {
         Remove-Item -LiteralPath $ut, $feil -ErrorAction SilentlyContinue
     }
     # Story 2.28 del 3 (BL1, svaret 27.12 kl. 22:47): kode 7 er ingen feil.
-    if ($kode -eq 0) { Write-Host 'ferdig' } elseif ($kode -eq $KodeEnAnnenHenter) { Write-Host 'venter på en annen henting' } else { Write-Host 'feilet' }
+    if ($kode -eq 0) { Write-Host 'ferdig' } elseif ($kode -eq $KodeEnAnnenHenter) { Write-Host 'stoppet: en annen henting kjører' } else { Write-Host 'feilet' }
     return $kode
 }
 

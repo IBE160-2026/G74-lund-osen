@@ -695,10 +695,13 @@ def test_webserveren_starter_ingen_henting():
 
 
 @paa_windows
-@pytest.mark.parametrize(("koden", "ventet"), [(0, "ferdig"), (1, "feilet"), (7, "venter på en annen henting")])
+@pytest.mark.parametrize(("koden", "ventet"), [(0, "ferdig"), (1, "feilet"), (7, "stoppet: en annen henting kjører")])
 def test_kjoer_steg_sier_ikke_feilet_naar_en_annen_henting_kjoerer(tmp_path, koden, ventet):
     """BL1: ville feilet hvis vinduet skrev «… feilet» foran beskjeden ved
-    kode 7, så en vanlig dobbeltstart så ut som en feil."""
+    kode 7, så en vanlig dobbeltstart så ut som en feil.
+
+    Rettet 28.12 (story 8.57, C1, gruppens svar kl. 12:22): kode 7 var «venter på
+    en annen henting», men hentingen stopper og venter ikke."""
     from test_dobbeltklikk import _funksjonen_i_start_ps1
 
     falsk = tmp_path / "falsk"
