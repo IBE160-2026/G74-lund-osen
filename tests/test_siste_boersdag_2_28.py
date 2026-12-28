@@ -141,7 +141,7 @@ class TestMorgenhentingen:
         foer = sha(base)
         fil, kall, ut = kjoer_23(raa, base, _utc(2026, 9, 22, 9, 30), ingen_kall, ingen_noekkel, ingen_kall)
         assert fil is None and kall == [] and sha(base) == foer
-        assert "klokka er ikke 22:00 i Oslo" in ut
+        assert "klokka er ikke 22 i Oslo" in ut
 
     def test_kursene_finnes_men_ikke_radene(self, stier):
         """Mandagens kurser kom inn, men ingen rad i vurdering (for eksempel
@@ -175,7 +175,7 @@ class TestIngenHentingNaarDagenFinnes:
         foer = ikke_tom(raa, base, MANDAG_KVELD_21_09)
         fil, kall, ut = kjoer_23(raa, base, TIRSDAG_MORGEN_22_09, ingen_kall, ingen_noekkel, ingen_kall)
         assert fil is None and kall == [] and sha(base) == foer
-        assert "klokka er ikke 22:00 i Oslo" in ut
+        assert "klokka er ikke 22 i Oslo" in ut
 
     def test_en_rad_i_ettertid_regnes_som_at_dagen_finnes(self, stier):
         """Mandagens kurser kom inn uten rader, og signalet ble regnet i

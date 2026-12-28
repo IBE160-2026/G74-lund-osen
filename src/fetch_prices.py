@@ -190,8 +190,9 @@ TIDSGRENSE = boersdag.TIDSGRENSE
 
 
 def _grensen() -> str:
-    """TIDSGRENSE slik utskriftene viser den, «22:00»."""
-    return f"{TIDSGRENSE:%H:%M}"
+    """TIDSGRENSE slik utskriftene viser den: «22», eller «21.30» med
+    minutter, som grensen_som_tekst paa sidene (8.57, C4)."""
+    return f"{TIDSGRENSE.hour}" if not TIDSGRENSE.minute else f"{TIDSGRENSE:%H.%M}"
 
 
 # Story 2.3b, svar 4 (10.10): et nytt forsoek starter ingen kall fra dette

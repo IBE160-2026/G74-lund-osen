@@ -615,7 +615,7 @@ def test_utskriften_naar_kallene_rekker(stier):
         raa, base, TIRSDAG_MORGEN, som_api_et([]), les_kvote=lambda _n: svar(brukt=0, dato="2026-09-22", grense=40)
     )
     assert len(kall) == KALL
-    assert "Nå er det 24 kall igjen av dagens, og kveldens henting trenger 16. Den kan gjøres etter kl. 22:00." in ut
+    assert "Nå er det 24 kall igjen av dagens, og kveldens henting trenger 16. Den kan gjøres etter kl. 22." in ut
     assert "Derfor bruker den 0 kall" not in ut
 
 
