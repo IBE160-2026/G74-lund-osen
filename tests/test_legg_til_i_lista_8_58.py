@@ -177,14 +177,14 @@ class TestTekstene:
         siden sa at noen ikke får plass når alle får det."""
         _telekom(monkeypatch, koder)
         tekst = _teksten(_side(klient))
-        assert f"«Legg til i lista» beholder aksjene du har, og legger til {navnene} Avbryt" in tekst, tekst
+        assert f"«Legg til i lista» tar med aksjene du har, og legger til {navnene} Avbryt" in tekst, tekst
         assert "får ikke plass" not in tekst
 
     def test_noen_faar_ikke_plass(self, klient, monkeypatch):  # noqa: F811
         """T8 (L5): ville feilet hvis siden ikke sa hvor mange som ikke får plass."""
         _telekom(monkeypatch)
         assert (
-            "«Legg til i lista» beholder aksjene du har, og legger til 3: Lune En, Lune To og Lune Tre. "
+            "«Legg til i lista» tar med aksjene du har, og legger til 3: Lune En, Lune To og Lune Tre. "
             "2 får ikke plass, fordi appen følger høyst 18. Avbryt" in _teksten(_side(klient))
         )
 
