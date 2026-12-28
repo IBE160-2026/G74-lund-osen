@@ -213,3 +213,25 @@ class TestBonuskvoten:
         kode, ut = _kjoer(tmp_path, kvote, _kl(JULAFTEN), SEKS)
         assert (kode, _kall(kvote)) == (1, ["A20"])
         assert "STOPP: extraLimit er endret fra 463 til 462" in ut
+
+
+class TestUendret:
+    """H7."""
+
+    @pytest.mark.parametrize("klokke", [_kl(ONSDAG), _kl(ONSDAG, 23, 45), _kl(MANDAG)], ids=str)
+    def test_boersdagene_maaler_de_eldste_foerst(self, tmp_path, klokke):
+        """Ville feilet hvis gruppa kom først på børsdagen før eller etter en
+        stengt periode. Kl. 23:45 mangler en kurs, og alle kallene brukes."""
+        sent = klokke == _kl(ONSDAG, 23, 45)
+        _basen(klokke.date(), uten=(AKSJEUNIVERS[0].symbol,) if sent else ())
+        kall, ut = _maal(tmp_path, 3, klokke)
+        assert kall == ELDSTE_FOERST[:3]
+        assert "gruppa" not in ut
+
+    def test_med_bonuskvoten_er_uendret(self, tmp_path):
+        """Ville feilet hvis endringen nådde 2.13b: med valget måles bare
+        aksjene uten rad, også julaften, uten linja om gruppa."""
+        _basen()
+        kall, ut = _maal(tmp_path, 20, _kl(JULAFTEN), ["NY2", *SEKS, "NY1"], med_bonus=True)
+        assert kall == ["NY2", "NY1"]
+        assert "gruppa" not in ut
