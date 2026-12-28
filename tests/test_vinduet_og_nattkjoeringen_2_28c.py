@@ -740,6 +740,57 @@ def test_dagen_er_ferdig_leser_sjekken_som_kveldsjobben(tmp_path, svaret, ventet
     assert "uv run --no-sync python src/dagen_ferdig.py (kode " in innhold
 
 
+@paa_windows
+@pytest.mark.parametrize(
+    ("koden", "linjene"),
+    [
+        (0, [f"{HENTER_KVELDEN} … ferdig", "Last siden på nytt i nettleseren."]),
+        (3, [f"{HENTER_KVELDEN} … ferdig, men hovedindeksen mangler", "Last siden på nytt i nettleseren."]),
+        (
+            7,
+            [
+                f"{HENTER_KVELDEN} … stoppet: en annen henting kjører",
+                "En annen henting kjører nå. Last siden på nytt i nettleseren når den er ferdig.",
+            ],
+        ),
+    ],
+)
+def test_kvelden_hele_veien_med_en_falsk_uv(tmp_path, koden, linjene):
+    """Story 8.57 (692, TH4 i gjennomgangen av del 3): funksjonene i start.ps1
+    som de er, med klokka stilt og en falsk uv. Ville feilet hvis koden fra
+    hentingen ikke kom fram til Se-Etter-Kvelden, eller sjekken og hentingen
+    ble kjørt mer enn én gang eller i feil rekkefølge."""
+    from test_dobbeltklikk import _funksjonen_i_start_ps1
+
+    navnene = (
+        "Ny-Datamappe",
+        "Les-Delt",
+        "Kjoer-Steg",
+        "Dagen-Er-Ferdig",
+        "Skal-Se-Etter-Kvelden",
+        "Se-Etter-Kvelden",
+    )
+    klokka = (
+        "function Get-Date([string]$Format) { $naa = [datetime]'2026-12-28T22:01:00'; "
+        "if ($Format) { return $naa.ToString($Format) }; return $naa }\n"
+    )
+    skript = (
+        f"$ErrorActionPreference = 'Stop'\n$KveldSjekket = ''\n$Logg = '{tmp_path / 'data' / 'start.log'}'\n"
+        + _kodene_i_vinduet()
+        + "\n"
+        + klokka
+        + "\n".join(_funksjonen_i_start_ps1(navn) for navn in navnene)
+        + "\nSe-Etter-Kvelden\nSe-Etter-Kvelden"
+    )
+    uv = f'echo %*>>"%~dp0kall.txt"\r\nif "%4"=="src/dagen_ferdig.py" exit /b 1\r\nexit /b {koden}'
+    assert _med_falsk_uv(tmp_path, uv, skript) == linjene
+    kallene = (tmp_path / "falsk" / "kall.txt").read_text(encoding="ascii").split("\n")
+    assert [kall.strip() for kall in kallene if kall.strip()] == [
+        "run --no-sync python src/dagen_ferdig.py",
+        KVELDSKOMMANDOEN.removeprefix("uv "),
+    ]
+
+
 def test_webserveren_starter_ingen_henting():
     """C7 (AD-10): ville feilet hvis src/app.py importerte fetch_prices eller
     subprocess, eller startet en prosess."""
