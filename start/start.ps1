@@ -271,7 +271,7 @@ function Kjoer-Steg([string]$Tekst, [string]$Kommando) {
     }
     # Story 2.28 del 3 (BL1, svaret 27.12 kl. 22:47): kode 7 er ingen feil.
     # Story 8.57 (C3): heller ikke 3 og 4, som bare hentingen gir.
-    $hentingen = $Kommando.EndsWith(' src/fetch_prices.py')
+    $hentingen = $Kommando.EndsWith('/fetch_prices.py')
     if ($kode -eq 0 -or ($hentingen -and $kode -eq $KodeBareTattInn)) { Write-Host 'ferdig' }
     elseif ($hentingen -and $kode -eq $KodeBareIndeksen) { Write-Host 'ferdig, men hovedindeksen mangler' }
     elseif ($kode -eq $KodeEnAnnenHenter) { Write-Host 'stoppet: en annen henting kjører' } else { Write-Host 'feilet' }
@@ -509,7 +509,8 @@ function Se-Etter-Kvelden {
     $script:KveldSjekket = $naa.ToString('yyyy-MM-dd')
     try {
         if (Dagen-Er-Ferdig) { return }
-        $kode = Kjoer-Steg 'Kl. 22: henter dagens kurser' 'uv run python src/fetch_prices.py'
+        # Story 8.57 (ECH5): --no-sync, fordi webserveren kjører fra .venv nå.
+        $kode = Kjoer-Steg 'Kl. 22: henter dagens kurser' 'uv run --no-sync python src/fetch_prices.py'
         if ($kode -in 0, $KodeBareIndeksen, $KodeBareTattInn) { Write-Host 'Last siden på nytt i nettleseren.' }
         elseif ($kode -eq $KodeEnAnnenHenter) { Write-Host 'En annen henting kjører nå. Last siden på nytt i nettleseren når den er ferdig.' }
         else { Write-Host "Dagens kurser ble ikke hentet nå. Loggfila: $Logg" }

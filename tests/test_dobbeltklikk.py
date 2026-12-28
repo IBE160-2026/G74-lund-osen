@@ -49,6 +49,8 @@ UTEN_PILA = {
         "uv run python src/ki_last.py",
         "uv run python src/sjekk_noekkel.py",
         "uv run --no-sync python src/dagen_ferdig.py",
+        # Story 8.57 (685): hentingen kl. 22, mens webserveren kjører fra .venv.
+        "uv run --no-sync python src/fetch_prices.py",
     ],
     "start.sh": ["uv run python src/sjekk_noekkel.py"],
 }
@@ -142,7 +144,8 @@ def test_rekkefoelgen_demo_eller_henting_foer_serveren(navn):
     assert kode.count("src/demo.py") == 1 and kode.count("src/fetch_prices.py") == antall
     if navn == "start.ps1":
         kvelden = kode.index("function Se-Etter-Kvelden {")
-        assert server < kvelden < kode.index("uv run python src/fetch_prices.py", henting + 1)
+        # Rettet 28.12 (story 8.57, 685): var kommandoen uten --no-sync.
+        assert server < kvelden < kode.index("uv run --no-sync python src/fetch_prices.py")
 
 
 @pytest.mark.parametrize("navn", list(SKRIPTENE))

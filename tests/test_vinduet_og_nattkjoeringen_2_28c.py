@@ -499,6 +499,9 @@ def test_vinduet_sier_fra_naar_en_annen_henting_kjoerer():
 
 START_PS1 = ROT / "start" / "start.ps1"
 HENTER_KVELDEN = "Kl. 22: henter dagens kurser"
+# Rettet 28.12 (story 8.57, ECH5 i gjennomgangen av del 3): var den samme kommandoen
+# som ved start. Webserveren kjører fra .venv, så uv skal ikke synkronisere da.
+KVELDSKOMMANDOEN = "uv run --no-sync python src/fetch_prices.py"
 
 
 def _start_ps1() -> str:
@@ -613,13 +616,13 @@ def test_en_ferdig_dag_hentes_ikke():
 @paa_windows
 def test_en_dag_som_mangler_hentes_en_gang_og_siden_lastes_paa_nytt():
     """C5 og C6: ville feilet hvis vinduet hentet mer enn én gang samme dato,
-    hentet med en annen kommando enn ved start, eller ikke sa at siden må
-    lastes på nytt."""
+    synkroniserte pakkene mens appen kjører, eller ikke sa at siden må lastes
+    på nytt."""
     linjer = _se_etter("2026-12-28T22:01:00", ferdig=False, kode=0)
     assert linjer == [
         "Last siden på nytt i nettleseren.",
         "SJEKKER 1",
-        f"HENTINGER {HENTER_KVELDEN}|uv run python src/fetch_prices.py",
+        f"HENTINGER {HENTER_KVELDEN}|{KVELDSKOMMANDOEN}",
         "SJEKKET 2026-12-28",
     ]
 
@@ -632,7 +635,7 @@ def test_en_henting_som_feiler_proeves_ikke_igjen_samme_dato():
     assert linjer[0] == "Dagens kurser ble ikke hentet nå. Loggfila: C:\\logg\\start.log"
     assert linjer[1:] == [
         "SJEKKER 1",
-        f"HENTINGER {HENTER_KVELDEN}|uv run python src/fetch_prices.py",
+        f"HENTINGER {HENTER_KVELDEN}|{KVELDSKOMMANDOEN}",
         "SJEKKET 2026-12-28",
     ]
 
