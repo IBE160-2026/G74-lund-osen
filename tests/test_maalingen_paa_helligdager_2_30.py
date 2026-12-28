@@ -76,3 +76,41 @@ class TestStengteDager:
         _basen(boersdag)
         kall, _ = _maal(tmp_path, 5, _kl(dag), ["NY1", *SEKS])
         assert kall == ["A20", "B20", "NY1", "E20", "F20"]
+
+
+class TestPerioden:
+    """H2."""
+
+    def test_gruppa_velges_av_radene_fra_foer_perioden(self, tmp_path, monkeypatch):
+        """Ville feilet hvis gruppa ble valgt av den siste raden: F fikk den
+        høyeste medianen av alle julaften, og er likevel ikke i gruppa
+        dagene etter."""
+        monkeypatch.setattr(valg, "KVOTE", 2)
+        _basen()
+        _rad("F20", 99000.5, _kl(JULAFTEN))
+        kall, ut = _maal(tmp_path, 2, _kl(FOERSTE_JULEDAG))
+        assert kall == ["A20", "B20"]
+        assert "2 aksjer i gruppa, 0 er alt målt" in ut
+
+    def test_en_boersdag_skiller_to_perioder(self, tmp_path, monkeypatch):
+        """Ville feilet hvis helgen etter Kristi himmelfartsdag hørte til
+        samme periode: fredag 07.05.2027 er børsdag, så gruppa måles både
+        torsdag og lørdag."""
+        monkeypatch.setattr(valg, "KVOTE", 1)
+        _basen(date(2027, 5, 5))
+        assert _maal(tmp_path, 1, _kl(date(2027, 5, 6)))[0] == ["A20"]
+        _fyll(date(2027, 5, 7))
+        assert _maal(tmp_path, 1, _kl(date(2027, 5, 8)))[0] == ["A20"]
+
+    def test_perioden_foelger_datoen_i_oslo(self, tmp_path, monkeypatch):
+        """Ville feilet hvis dagen ble regnet i GMT: natt til julaften kl.
+        00:30 i Oslo er 23.12 i GMT og hører til perioden, og natt til mandag
+        28.12 er søndag i GMT og er børsdag."""
+        monkeypatch.setattr(valg, "KVOTE", 1)
+        _basen()
+        assert _maal(tmp_path, 1, _kl(JULAFTEN, 0, 30))[0] == ["A20"]
+        assert _maal(tmp_path, 1, _kl(JULAFTEN))[0] == ["E20"]
+        _fyll(MANDAG)
+        kall, ut = _maal(tmp_path, 1, _kl(MANDAG, 0, 30))
+        assert kall == ["F20"]
+        assert "gruppa" not in ut
