@@ -96,3 +96,14 @@ def test_stegene_med_pipefail_sender_ikke_curl_rett_inn_i_grep_q():
     for s in med_pipefail:
         navn = s.splitlines()[0]
         assert not re.search(r"curl[^|\n]*\|\s*grep -q", s), navn
+
+
+def test_ingen_steg_sender_curl_rett_inn_i_grep_q():
+    """Story 8.57 (514): ville feilet hvis et steg i en av jobbene sendte curl
+    rett inn i grep -q, som kan slutte å lese før curl har skrevet hele siden."""
+    kode = "\n".join(
+        linje
+        for linje in (ROT / ".github" / "workflows" / "tester.yml").read_text(encoding="utf-8").splitlines()
+        if not linje.strip().startswith("#")
+    )
+    assert not re.findall(r"curl[^|\n]*\|\s*grep -q", kode)
