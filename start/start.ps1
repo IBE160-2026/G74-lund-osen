@@ -38,6 +38,11 @@ $Lokal = 'http://127.0.0.1:8000'
 # 1 minutt for hentingen av kursene). Ikke målt på Mac.
 $FoersteGangTid = 'ca. 8 minutter'
 $SvarJa = $env:OSE_START_SVAR_JA -eq '1'
+# Story 2.28 del 3 (svar 4b, gruppens melding 27.12 kl. 20:24): koden hentingen gir
+# når en annen henting kjører, KODE_EN_ANNEN_HENTER i src/hentelaas.py.
+$KodeEnAnnenHenter = 7
+# Story 2.28 del 3 (C5): datoen vinduet sist så etter kvelden.
+$KveldSjekket = ''
 $server = $null
 # 3.5e: den andre versjonen fra mappa kjører fortsatt mens uv sync går.
 $AndreVersjon = $false
@@ -259,7 +264,8 @@ function Kjoer-Steg([string]$Tekst, [string]$Kommando) {
     } finally {
         Remove-Item -LiteralPath $ut, $feil -ErrorAction SilentlyContinue
     }
-    if ($kode -eq 0) { Write-Host 'ferdig' } else { Write-Host 'feilet' }
+    # Story 2.28 del 3 (BL1, svaret 27.12 kl. 22:47): kode 7 er ingen feil.
+    if ($kode -eq 0) { Write-Host 'ferdig' } elseif ($kode -eq $KodeEnAnnenHenter) { Write-Host 'venter på en annen henting' } else { Write-Host 'feilet' }
     return $kode
 }
 
@@ -414,6 +420,10 @@ if ($Versjon -eq 'demo') {
         # Svaret kl. 02:05: Gemma bare når Gemma faktisk installeres.
         if (Ki-HenterGemma $ki) { Write-Host "Takk! Nøkkelen er lagret. Nå installeres språkmodellen Gemma og resten av appen. Første gang tar det $FoersteGangTid. Du trenger ikke gjøre noe. OSE Signal åpnes av seg selv i nettleseren når den er klar." } else { Write-Host "Takk! Nøkkelen er lagret. Nå installeres resten av appen. Første gang tar det $FoersteGangTid. Du trenger ikke gjøre noe. OSE Signal åpnes av seg selv i nettleseren når den er klar." }
     }
+    # Story 2.28 del 3 (C5): startes appen kl. 22 eller senere, er hentingen
+    # her kveldens, og løkka nederst henter ikke en gang til samme dato.
+    $naa = Get-Date
+    if ($naa.Hour -ge 22) { $script:KveldSjekket = $naa.ToString('yyyy-MM-dd') }
     # Story 8.47: første gang hentes Ollama og Gemma på Windows, uten
     # spørsmål, etter nøkkelen og før første henting. Bare den ekte versjonen.
     Ki-Installer $ki
@@ -424,7 +434,8 @@ if ($Versjon -eq 'demo') {
     # eller et «ikke nå» skriver den ingenting. Koden stopper ikke appen.
     uv run python src/ki_last.py
     $kode = Kjoer-Steg 'Henter kursene, regner signalet og lager KI-tekst' 'uv run python src/fetch_prices.py'
-    if ($kode -ne 0) { Write-Host "Kursene ble ikke hentet. Appen åpnes likevel, med det som er hentet før. Loggfila: $Logg" }
+    if ($kode -eq $KodeEnAnnenHenter) { Write-Host 'En annen henting kjører nå. Appen åpnes med det som er hentet før.' }
+    elseif ($kode -ne 0) { Write-Host "Kursene ble ikke hentet. Appen åpnes likevel, med det som er hentet før. Loggfila: $Logg" }
 }
 
 # 3.5e: den andre versjonen stoppes først nå. Svarer et annet program på
@@ -450,6 +461,54 @@ for ($i = 0; $i -lt 120; $i++) {
 }
 if (-not $klar) { Stopp "appen svarte ikke etter 2 minutter. Lukk vinduet og dobbeltklikk på nytt. Loggfila: $LoggWeb" }
 
+# Story 2.28 del 3 (C5): sjekken kveldshenting.ps1 bruker, src/dagen_ferdig.py,
+# som bare leser basen, uten nøkkel og uten kall. Utskriften går til loggfila,
+# og vinduet viser ingenting. Sann bare med kode 0 og nøyaktig én linje som
+# begynner med FERDIG og datoen, som i kveldshenting.ps1. Kjoer-Steg endres
+# ikke, fordi installasjonstesten kjører den alene.
+function Dagen-Er-Ferdig {
+    Ny-Datamappe
+    $ut = [IO.Path]::GetTempFileName()
+    $feil = [IO.Path]::GetTempFileName()
+    try {
+        $prosess = Start-Process -FilePath 'uv' -ArgumentList 'run', '--no-sync', 'python', 'src/dagen_ferdig.py' -NoNewWindow -PassThru -RedirectStandardOutput $ut -RedirectStandardError $feil
+        $null = $prosess.Handle
+        $prosess.WaitForExit()
+        $kode = $prosess.ExitCode
+        $tekst = Les-Delt $ut
+        $hode = "=== $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss') Kl. 22: sjekker dagen: uv run --no-sync python src/dagen_ferdig.py (kode $kode) ==="
+        [IO.File]::AppendAllText($script:Logg, $hode + "`r`n" + $tekst + (Les-Delt $feil) + "`r`n", (New-Object Text.UTF8Encoding($false)))
+    } finally {
+        Remove-Item -LiteralPath $ut, $feil -ErrorAction SilentlyContinue
+    }
+    $linjer = @(($tekst -split "`r?`n") | Where-Object { $_ -cmatch '^FERDIG \d{4}-\d{2}-\d{2}' })
+    return ($kode -eq 0 -and $linjer.Count -eq 1)
+}
+
+# Story 2.28 del 3 (C5, AK2, svar 7 ja): fra kl. 22 (TIDSGRENSE i
+# src/boersdag.py), én gang per dato mens vinduet står åpent.
+function Skal-Se-Etter-Kvelden([datetime]$Naa, [string]$Sjekket) {
+    return ($Naa.Hour -ge 22 -and $Sjekket -ne $Naa.ToString('yyyy-MM-dd'))
+}
+
+# Story 2.28 del 3 (C4–C6): løkka nederst kaller denne hvert minutt. Datoen
+# merkes før sjekken, så en henting som feiler, ikke prøves igjen samme kveld
+# (kveldsjobben gjør nye forsøk). En feil her stopper ikke appen.
+function Se-Etter-Kvelden {
+    $naa = Get-Date
+    if (-not (Skal-Se-Etter-Kvelden $naa $script:KveldSjekket)) { return }
+    $script:KveldSjekket = $naa.ToString('yyyy-MM-dd')
+    try {
+        if (Dagen-Er-Ferdig) { return }
+        $kode = Kjoer-Steg 'Kl. 22: henter dagens kurser' 'uv run python src/fetch_prices.py'
+        if ($kode -eq 0) { Write-Host 'Last siden på nytt i nettleseren.' }
+        elseif ($kode -eq $KodeEnAnnenHenter) { Write-Host 'En annen henting kjører nå. Last siden på nytt i nettleseren når den er ferdig.' }
+        else { Write-Host "Dagens kurser ble ikke hentet nå. Loggfila: $Logg" }
+    } catch {
+        Write-Host "Dagens kurser ble ikke hentet nå. Loggfila: $Logg"
+    }
+}
+
 Write-Host ''
 Write-Host 'Appen kjører.'
 Write-Host 'Lukk dette vinduet, eller trykk Ctrl+C, for å stoppe den.'
@@ -460,6 +519,13 @@ Write-Host 'Lukk dette vinduet, eller trykk Ctrl+C, for å stoppe den.'
 # ingenting av det (gjennomgangen av 3.6, ECH2). OSE_START_UTEN_NETTLESER=1
 # åpner ingen nettleser (CI).
 Snarvei-Og-Nettleser $Versjon (Split-Path -Parent $PSScriptRoot) { -not $server.HasExited } { Start-Process $Adresse } $Adresse
-$server.WaitForExit()
+# Story 2.28 del 3 (C4, svar 7 ja): den ekte versjonen ser på klokka hvert
+# minutt mens appen kjører, og henter dagens kurser fra kl. 22. Webserveren
+# henter aldri selv (AD-10). Demoen venter som før.
+if ($Versjon -eq 'ekte') {
+    while (-not $server.WaitForExit(60000)) { Se-Etter-Kvelden }
+} else {
+    $server.WaitForExit()
+}
 # Gjennomgangen (BH2, VG2): stopper appen av seg selv, står beskjeden.
 if ($server.ExitCode -ne 0) { Stopp "appen stoppet med kode $($server.ExitCode). Startet du demoen eller den ekte versjonen i et annet vindu, er det den som kjører nå, og dette vinduet kan lukkes. Ellers står grunnen i loggfila $($LoggWeb): lukk vinduet og dobbeltklikk på nytt." }

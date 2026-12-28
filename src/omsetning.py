@@ -54,6 +54,7 @@ from datetime import date, datetime, time, timedelta, timezone
 from pathlib import Path
 from typing import Callable
 
+import hentelaas
 import lagring_sqlite
 
 # Story 2.20: KVOTE leses som valg.KVOTE naar maalingen gaar, ikke som et eget
@@ -560,6 +561,7 @@ def _lagre(
     return 0
 
 
+@hentelaas.alene(foer=lambda argumentene: nekt_demobase(argumentene["base_sti"], argumentene["skriv"]))
 def maal_omsetning(
     data_katalog: Path,
     base_sti: Path,
@@ -580,6 +582,9 @@ def maal_omsetning(
     hent, les_kvote og klokke har ingen standardverdi, saa en test som
     glemmer dem, feiler i stedet for aa gaa mot nettet (AD-8). Klokka leses
     rett foer hvert kall (gjennomgangen, ECH6).
+
+    Story 2.28 del 3 (C1): maalingen tar laasen i hentelaas.py foer kvoten
+    leses, saa den aldri bruker kall mens en henting kjoerer.
 
     Med med_bonus (story 2.13b) maales bare aksjene uten en rad i omsetning,
     og kallene etter dagens tas fra bonuskvoten til BONUSGULV staar igjen.

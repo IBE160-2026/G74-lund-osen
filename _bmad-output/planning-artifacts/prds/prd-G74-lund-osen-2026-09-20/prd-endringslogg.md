@@ -2,7 +2,7 @@
 title: "Endringslogg for PRD-en"
 status: aktiv
 created: 2026-11-12
-updated: 2026-12-23T23:55
+updated: 2026-12-27T22:54
 ---
 
 # Endringslogg for PRD-en
@@ -2032,3 +2032,5 @@ Linjene fra 8.26 (FR-108) og 3.7 (§4.6, FR-608) kom inn med main 13.11 og står
 *Endret 2026-12-23 (story 2.28, gruppens svar 20.12 kl. 21:29 og 23:00, og AK1 og ECH2 i gjennomgangen, gruppens svar 23.12 kl. 13:20 og 13:35):* FR-402: før kl. 22 på en børsdag henter hentingen forrige børsdag når den mangler, også i en base som ikke er tom, og skriver vurderingene og KI-tekstene for den dagen én gang, gjennom unntaket fra AD-7. Var bare første henting i en tom base. Har dagen vurderinger, men ingen KI-tekster, lages de ved en start før kl. 22 uten kall. NFR-01: hentingen bruker aldri bonuskvoten, heller ikke kveldens. Var at bonuskvoten fullførte kveldens hovedhenting. Kan kvoten ikke leses, stopper hentingen med 0 kall. Var «henter likevel». Teksten i `prd.md` er endret der den står. Spesifikasjonen er `spec-2-28-siste-boersdag-naar-appen-aapnes.md`.
 
 *Endret 2026-12-23 (story 2.28, del 2, gruppens svar 23.12 kl. 21:42 og 22:48, og 21.12 kl. 22:03 og 22:10):* FR-101 («Hvor gamle dataene er»): stripa sier at nye kurser kan hentes nå bare når kallene rekker, og at forrige børsdag kan hentes før kl. 22 når den mangler. Datoen står bak ukedagen når dagen er mer enn tre dager fram. Var bare når den var en uke eller mer fram. FR-110: Innstillinger viser kallene til EODHD i den ekte versjonen. FR-412: en endring i lista står med neste børsdag fra kl. 23:45. Var «i kveld» til midnatt. NFR-01: hentingen og målingen lagrer kvoten i `kvote.json` ved siden av basen, og webserveren leser den derfra. Teksten i `prd.md` er endret der den står. Spesifikasjonen er `spec-2-28b-kallene-og-tekstene.md`.
+
+*Endret 2026-12-27 (story 2.28, del 3, gruppens svar 27.12 kl. 20:15, 20:24 og 22:47, AK2 i gjennomgangen):* FR-401: hentingen, hentingen av lista over Oslo Børs og målingen tar en lås ved siden av basen før kvoten leses, og kjører en annen henting, stopper den som startet sist, med 0 kall og kode 7, uten steg 6. Steg 6 sto som «Steg 6 kjøres likevel, også når kommandoen nekter eller stopper, utenom for en demobase». Nattkjøringen kl. 02:15 og vinduet, som henter én gang per dato fra kl. 22 mens appen er åpen, er lagt til. Webserveren henter fortsatt aldri. Teksten i FR-401 i `prd.md` er endret der den står. Spesifikasjonen er `spec-2-28c-vinduet-og-nattkjoeringen.md`.

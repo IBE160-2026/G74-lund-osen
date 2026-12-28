@@ -203,7 +203,7 @@ Når vinduet er åpent:
 
 Den ekte versjonen spør etter nøkkelen fra EODHD første gang. Vinduet viser en boks med tre steg og «Nettleseren åpner eodhd.com om 15 sekunder.» Etter 15 sekunder åpner nettleseren https://eodhd.com/cp/dashboard, som sender til innlogging hos EODHD. Har du ingen konto, lager du en gratis der. Har du en konto hos EODHD fra før, logger du inn. Nøkkelen står som «API token» under «Dashboard», med kopiknappen til høyre. Kom tilbake til vinduet, lim den inn med Ctrl+V eller et høyreklikk på Windows, og med et høyreklikk eller Cmd+V på Mac, og trykk Enter. På Windows vises den som stjerner, og på Mac også. Før den lagres, sjekker vinduet nøkkelen hos EODHD med `/api/user`, som ikke bruker av kvoten. Avviser EODHD den, står «EODHD godtok ikke nøkkelen. Lim den inn på nytt.», og vinduet spør igjen uten å lagre. Kan den ikke sjekkes, for eksempel uten nett, lagres den likevel, og vinduet sier det med én linje. Så sier vinduet hvor lang tid første gang tar. Den lagres bare i `.env` i mappa. Var den feil, sletter du det som står etter `EODHD_API_KEY=` i `.env`, så spør vinduet på nytt. Så hentes kursene, og første gang lista over aksjene på Oslo Børs, før appen starter. Er alt hentet, brukes ingen kall.
 
-Skriptene står i [`start/`](../start/) og kjører de samme kommandoene som under «Uten Docker, med uv»: `uv sync`, så `uv run python src/demo.py` for demoen eller `uv run python src/fetch_prices.py` for den ekte versjonen. Når nøkkelen er limt inn, kjører begge skriptene `uv run python src/sjekk_noekkel.py` før nøkkelen lagres, og nøkkelen står bare i miljøet til den ene prosessen. I den ekte versjonen kjører `start.ps1` også `uv run python src/ki_last.py` etter KI-installasjonen og før `uv run python src/fetch_prices.py`. Webserveren startes med `uv run waitress-serve --listen=127.0.0.1:8000 --threads=8 app:app`, bare på 127.0.0.1 og uten debug, med 8 tråder, med `PYTHONPATH=src`, og `OSE_DEMO=1` i demoen. Den bruker port 8000, som Docker. Kjører OSE Signal allerede fra denne mappa, med webserveren fra `.venv` i mappa, sier skriptet fra og stopper den rett før webserveren starter, så den kjører videre hvis skriptet stopper før det, for eksempel fordi `uv sync` feiler. Feiler hentingen, starter appen likevel, og da stoppes den. Porten sjekkes igjen rett før webserveren, og et annet program som har tatt den i mellomtiden, stoppes ikke. Det gjelder også en webserver du har startet selv med kommandoen over. Et annet program på porten, også OSE Signal fra en annen mappe og demoen eller appen i Docker, stoppes aldri. Da sier vinduet hvilket program det er, og du stopper det selv, Docker med `docker compose --profile demo down`.
+Skriptene står i [`start/`](../start/) og kjører de samme kommandoene som under «Uten Docker, med uv»: `uv sync`, så `uv run python src/demo.py` for demoen eller `uv run python src/fetch_prices.py` for den ekte versjonen. Når nøkkelen er limt inn, kjører begge skriptene `uv run python src/sjekk_noekkel.py` før nøkkelen lagres, og nøkkelen står bare i miljøet til den ene prosessen. I den ekte versjonen kjører `start.ps1` også `uv run python src/ki_last.py` etter KI-installasjonen og før `uv run python src/fetch_prices.py`. Mens appen kjører, ser vinduet i den ekte versjonen på klokka hvert minutt. Fra kl. 22, én gang per dato, sjekker det med `uv run --no-sync python src/dagen_ferdig.py` om børsdagen alt er ferdig. Sjekken leser bare basen, uten nøkkel og uten kall. Mangler noe, henter vinduet med `uv run python src/fetch_prices.py`, og sier «Last siden på nytt i nettleseren.» når hentingen er ferdig. Feiler hentingen, prøves den ikke igjen samme kveld, og vinduet sier hvor loggfila er. Startes appen kl. 22 eller senere, er hentingen ved start kveldens. Kjører en annen henting, som jobben i Oppgaveplanlegging, venter ingen av dem: den som kom sist, stopper med 0 kall, og vinduet sier «En annen henting kjører nå.». Webserveren henter aldri selv. Demoen henter ikke. Webserveren startes med `uv run waitress-serve --listen=127.0.0.1:8000 --threads=8 app:app`, bare på 127.0.0.1 og uten debug, med 8 tråder, med `PYTHONPATH=src`, og `OSE_DEMO=1` i demoen. Den bruker port 8000, som Docker. Kjører OSE Signal allerede fra denne mappa, med webserveren fra `.venv` i mappa, sier skriptet fra og stopper den rett før webserveren starter, så den kjører videre hvis skriptet stopper før det, for eksempel fordi `uv sync` feiler. Feiler hentingen, starter appen likevel, og da stoppes den. Porten sjekkes igjen rett før webserveren, og et annet program som har tatt den i mellomtiden, stoppes ikke. Det gjelder også en webserver du har startet selv med kommandoen over. Et annet program på porten, også OSE Signal fra en annen mappe og demoen eller appen i Docker, stoppes aldri. Da sier vinduet hvilket program det er, og du stopper det selv, Docker med `docker compose --profile demo down`.
 
 </details>
 
@@ -396,7 +396,7 @@ Jobben kjører fra en egen arbeidskopi av main (`git worktree`), ikke fra mappa 
 
 Alt jobben gjør, står i loggen `data/logg/kveldshenting-<dato>.log` i mappa du jobber i, én fil per kveld. Nøkkelen skrives aldri ut.
 
-Jobben avslutter med koden fra hentingen, og Oppgaveplanlegging viser koden fra kveldens siste kjøring som `LastTaskResult`. Kode 0 betyr at alt er hentet. Kode 1 betyr at noe som skulle vært hentet, mangler eller feilet, eller at skriptet stoppet før hentingen. Kode 3 betyr at bare hovedindeksen feilet. Kode 4 betyr at det eneste som mangler, er aksjer du begynte å følge etter kveldens henting, og som det ikke var kall igjen til. Det er i orden, og kursene hentes ved neste henting. Koden fra hver kjøring står i loggen, i linja «Hentingen avsluttet med kode …».
+Jobben avslutter med koden fra hentingen, og Oppgaveplanlegging viser koden fra kveldens siste kjøring som `LastTaskResult`. Kode 0 betyr at alt er hentet. Kode 1 betyr at noe som skulle vært hentet, mangler eller feilet, eller at skriptet stoppet før hentingen. Kode 3 betyr at bare hovedindeksen feilet. Kode 4 betyr at det eneste som mangler, er aksjer du begynte å følge etter kveldens henting, og som det ikke var kall igjen til. Det er i orden, og kursene hentes ved neste henting. Kode 7 betyr at en annen henting kjørte samtidig, for eksempel vinduet etter kl. 22 eller en henting for hånd, og at kjøringen stoppet med 0 kall før kvoten ble lest (story 2.28). Den andre hentingen henter det som mangler. Koden fra hver kjøring står i loggen, i linja «Hentingen avsluttet med kode …».
 
 Slå den på, i PowerShell i mappa du jobber i, med arbeidskopien ved siden av:
 
@@ -425,5 +425,27 @@ powershell -NoProfile -ExecutionPolicy Bypass -File start\ta-bort-kveldshentinge
 ```
 
 Arbeidskopien, `data/` og loggene står etterpå.
+
+<a name="nattkjoeringen"></a>**Nattkjøringen kl. 02:15 (valgfri).** En egen jobb i Oppgaveplanlegging, «OSE Signal nattkjøring», kan hente forrige børsdag kl. 02:15 når kvelden ikke rakk det, for eksempel fordi PC-en sov eller kallene var brukt opp (story 2.28). Den kjører det samme skriptet som kveldsjobben, `start\kveldshenting.ps1`, med `-Natt`, fra den samme arbeidskopien. Med `-Natt` flyttes arbeidskopien til commiten main hadde ved midnatt dagen før, den samme som kveldsjobben brukte kvelden før. Ellers går kjøringen som kveldsjobben: hentingen henter forrige børsdag når den mangler, og bruker 0 kall når kvelden har hentet den. Kvoten nullstilles ved midnatt GMT, kl. 01 om vinteren og kl. 02 om sommeren, så kl. 02:15 er kallene nye hele året.
+
+Jobben går én gang hver natt. En ny kjøring starter ikke mens en går, og den stoppes etter en time. Den kan vekke PC-en fra dvale, men bare når strømplanen tillater vekketidtakere. En PC som er slått av, eller der du ikke er logget inn, vekkes ikke, og en natt som går tapt, hentes ikke senere. Da henter snarveien forrige børsdag når appen åpnes om morgenen. Skriptene endrer ingen innstillinger for strøm og dvale. Går to hentinger samtidig, stopper den som startet sist, med 0 kall og kode 7.
+
+Alt nattkjøringen gjør, står i loggen `data/logg/kveldshenting-<dato>.log`, som kveldsjobben bruker, med datoen natta kjøringen går.
+
+Slå nattkjøringen på, i PowerShell i mappa du jobber i, når arbeidskopien over finnes:
+
+```
+powershell -NoProfile -ExecutionPolicy Bypass -File start\legg-inn-nattkjoeringen.ps1 -Arbeidskopi ..\G74-lund-osen-jobb -FoersteDato 2026-12-29
+```
+
+Uten `-FoersteDato` går den første gang i natt. Legg den inn tidligst dagen etter at nattkjøringen kom i main. Jobben kjører skriptet i arbeidskopien, som står på commiten fra midnatt, og legg-inn-skriptet stopper uten å legge inn jobben når det skriptet ikke kjenner `-Natt` ennå.
+
+Slå nattkjøringen av:
+
+```
+powershell -NoProfile -ExecutionPolicy Bypass -File start\ta-bort-nattkjoeringen.ps1
+```
+
+Kveldsjobben står urørt når nattkjøringen legges inn eller tas bort.
 
 </details>

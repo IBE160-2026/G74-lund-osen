@@ -29,12 +29,20 @@
 # miljøet skrives aldri ut: .env leses bare som avtrykk (sha256).
 #
 # -BareUtsjekk stopper etter steg 1 og 2, med kode 0 (testene og prøven).
+#
+# Story 2.28 del 3 (svar 2b, gruppens svar 27.12 kl. 20:15): -Natt brukes av
+# nattkjøringen fra legg-inn-nattkjoeringen.ps1. Da flyttes arbeidskopien til
+# commiten fra midnatt dagen før, den samme som kvelden før kjørte, så det som
+# flettes en dag, fortsatt går først neste kveld, og en ny migrasjon aldri kommer
+# om natta. Uten -Natt gjør skriptet nøyaktig det samme som før (testen i
+# tests/test_vinduet_og_nattkjoeringen_2_28c.py).
 
 param(
     [Parameter(Mandatory = $true)]
     [string]$Hovedkopi,
     [int]$Tidsgrense = 180,
     [int]$Sjekkgrense = 120,
+    [switch]$Natt,
     [switch]$BareUtsjekk,
     [switch]$EtterUtsjekk
 )
@@ -131,6 +139,8 @@ try {
     # Gjennomgangen (BH14): forskyvningen for denne datoen, også dagen tiden
     # skifter.
     $midnatt = ([DateTimeOffset]::new((Get-Date).Date)).ToString('yyyy-MM-ddTHH:mm:sszzz')
+    # Svar 2b: om natta midnatt dagen før, med forskyvningen for den datoen.
+    if ($Natt) { $midnatt = ([DateTimeOffset]::new((Get-Date).Date.AddDays(-1))).ToString('yyyy-MM-ddTHH:mm:sszzz') }
     $commit = "$(Kjoer-Git -C $Arbeidskopi rev-list -1 --first-parent --before=$midnatt origin/main)".Trim()
     if ($GitKode -ne 0 -or $commit -notmatch '^[0-9a-f]{40}$') {
         Stopp "Fant ingen commit på origin/main fra før $midnatt."
@@ -159,6 +169,7 @@ try {
         $argumenter = @('-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', $PSCommandPath,
             '-Hovedkopi', $Hovedkopi, '-Tidsgrense', $Tidsgrense, '-Sjekkgrense', $Sjekkgrense, '-EtterUtsjekk')
         if ($BareUtsjekk) { $argumenter += '-BareUtsjekk' }
+        if ($Natt) { $argumenter += '-Natt' }
         & (Join-Path $PSHOME 'powershell.exe') @argumenter
         exit $LASTEXITCODE
     }

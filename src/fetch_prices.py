@@ -131,6 +131,7 @@ from dotenv import load_dotenv
 # porten gjoer, saa en test som bytter ut boersdag.FOERSTE_AAR, gjelder ogsaa her.
 import boersdag
 import boerslista
+import hentelaas
 import kvotefil
 import lagring_fil
 import lagring_sqlite
@@ -229,6 +230,9 @@ KODE_BARE_INDEKSEN = 3
 # orden: kursene hentes ved neste henting. Kode 1 betyr fortsatt at noe som
 # skulle vaert hentet, mangler, og gaar foran, som for KODE_BARE_INDEKSEN.
 KODE_BARE_TATT_INN = 4
+# Story 2.28 del 3 (gruppens melding 27.12 kl. 20:24): en annen henting kjører,
+# og denne stopper før kvoten leses (hentelaas.py). 5 og 6 er --sjekk-noekkel.
+KODE_EN_ANNEN_HENTER = hentelaas.KODE_EN_ANNEN_HENTER
 
 
 @dataclass
@@ -1563,6 +1567,7 @@ def hent_boerslista_hver_uke(
         meld_endringene(base_sti, foer, dag, skriv)
 
 
+@hentelaas.alene(foer=lambda argumentene: _foer_laasen(argumentene))
 def hent_boerslista_kommando(
     base_sti: Path,
     mapper: tuple[Path, ...],
@@ -1809,6 +1814,15 @@ def nekt_demobase(base_sti: Path, skriv: Callable[[str], None] = print) -> None:
         sys.exit(1)
 
 
+def _foer_laasen(argumentene: dict) -> None:
+    """Story 2.28 del 3 (C3): det som kommer foer alt annet i kjoer og
+    hent_boerslista_kommando, kommer ogsaa foer laasen, saa det aldri lager en
+    laasfil: vernet mot demobasen, og ValueError for et oeyeblikk uten sone."""
+    nekt_demobase(argumentene["base_sti"], argumentene["skriv"])
+    if "oeyeblikk" in argumentene:
+        norsk_dato(argumentene["oeyeblikk"])
+
+
 def regn_signalet_i_ettertid(
     base_sti: Path,
     klokke: Callable[[], datetime],
@@ -1879,6 +1893,7 @@ def regn_signalet_i_ettertid(
     return fylt.antall
 
 
+@hentelaas.alene(foer=lambda argumentene: _foer_laasen(argumentene))
 def kjoer(
     data_katalog: Path,
     base_sti: Path,
@@ -1909,6 +1924,11 @@ def kjoer(
     feil der endrer returverdien eller utgangskoden (AK4). Gjennomgangen av
     8.46, T4 (BL5): stoppes hentingen med Ctrl+C (KeyboardInterrupt), hentes
     ikke lista, saa ingen kvote leses og ingen kall gjoeres etterpaa.
+
+    Story 2.28 del 3 (C1-C3): kjoeringen tar laasen i hentelaas.py foer
+    noekkelen og kvoten leses, etter vernet mot demobasen. Kjoerer en annen
+    henting, stopper den med KODE_EN_ANNEN_HENTER og 0 kall, uten signalet i
+    ettertid og uten lista.
 
     Story 2.29: etter det hentes lista paa nytt en gang i uka
     (hent_boerslista_hver_uke), bare naar _henting er ferdig, ogsaa med en

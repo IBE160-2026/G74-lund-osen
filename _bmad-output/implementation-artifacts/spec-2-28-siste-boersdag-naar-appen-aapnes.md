@@ -2,7 +2,7 @@
 title: 'Story 2.28: Siste børsdag når appen åpnes'
 type: 'feature'
 created: '2026-12-19'
-updated: '2026-12-23T22:48'
+updated: '2026-12-27T21:13'
 status: 'review'
 route: 'dispatch'
 baseline_commit: '46b65544'
@@ -445,6 +445,10 @@ Fra svaret kl. 21:52:
   PC-en endres ikke.
 - Nattkjøringen legges inn i `start/legg-inn-kveldshentingen.ps1`, men installeres ikke.
   Det er et eget steg som gruppen gjør etter prøven.
+  *Rettet 2026-12-27 (del 3, svar 1a 27.12 kl. 20:15):* nattkjøringen er en egen jobb i egne
+  skript, `start/legg-inn-nattkjoeringen.ps1` og `start/ta-bort-nattkjoeringen.ps1`, og
+  `legg-inn-kveldshentingen.ps1` er uendret. Skriptene installeres ikke. Se
+  `spec-2-28c-vinduet-og-nattkjoeringen.md`.
 - Føringen av de ferdige storyene venter til PR-en for 2.28 er flettet.
 
 Fra svaret kl. 22:07: 2.28 kommer i **tre PR-er**, i rekkefølge, hver fra main etter at
