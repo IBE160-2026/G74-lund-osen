@@ -2,7 +2,7 @@
 title: 'Story 8.60: tre rettinger på Børsometeret'
 type: 'bugfix'
 created: '2026-12-28'
-updated: '2026-12-28T19:18'
+updated: '2026-12-28T19:23'
 status: 'draft'
 route: 'dispatch'
 baseline_commit: '3be9a348'
@@ -215,6 +215,25 @@ Ingen er tatt nå. Fem bilder viser det storyen endrer:
 - Rammen: «Rammen er tykk med en hvit linje innenfor og viser signalet siste børsdag: gul ved 3 av 3 og
   mørk ved 2 av 3. Velger du en annen dag, står bare den gule.»
 - Kortet: «Forklaringen «Rammen» sier det samme, og at ringen rundt styrken gjelder siste børsdag.»
+
+## Svarene (gruppens svar 28.12 kl. 19:24)
+
+Alle sju er som anbefalt. Tekstene i E3, E4 b og E6 er godkjent slik de står.
+
+- **E1: b.** Styrken står også under endringen i smale ruter, med plassen regnet for hver rute.
+- **E2: a, ja.** «ikke vurdert» følger samme regel.
+- **E3: a, ja.** Tekstene med «under vanlig» er godkjent.
+- **E4: b.** «Rammen» får teksten med «tykk».
+- **E5: b, nei.** «Uten ramme: 0 av 3 eller 1 av 3.» står bare siste børsdag og i en periode.
+- **E6: a, ja.** Setningene til `docs/hjelp.md` er godkjent.
+- **E7: a.** 8.60 bygges etter at 8.57, 8.58 og 8.59 er flettet, med én rebase og bildene sist i samme PR.
+
+### Sjekkes før PR-en flettes
+
+- [ ] (1) E1 b er regnet ut, ikke målt: se på de smale rutene i appen etter bilderunden, og gå over til a
+  hvis det blir trangt.
+- [ ] (2) E3: bekreft at «under vanlig» er ordet gruppen valgte 23.12.
+- [ ] (3) E4 b og E6: gruppen leser tekstene i appen og bildene før fletting.
 
 ## Det som ikke gjøres
 
