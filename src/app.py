@@ -4050,9 +4050,8 @@ def bruk_ferdig_liste():
         abort(400)
     try:
         if legg_til:
-            if not lager.legg_til_liste(aksjer):
-                # Lista ble full, eller alle følges, etter at siden ble åpnet: siden vises på nytt, uten knappen.
-                return redirect("/ferdig-liste?" + urlencode({"bransje": request.form["bransje"]}), code=303)
+            # Gruppens svar 28.12 kl. 16:56 (ECH2, 2a): alltid til Min liste etterpå, også når ingen ble lagt til.
+            lager.legg_til_liste(aksjer)
         else:
             lager.bruk_liste(aksjer)
     except (valg.UgyldigValg, valg.ListaErFull):
