@@ -2,8 +2,8 @@
 title: 'Story 8.55: «Slett linja» med «Angre» i notatkortet, og bunnteksten'
 type: 'feature'
 created: '2026-12-22'
-updated: '2026-12-28T12:14'
-status: 'draft'
+updated: '2026-12-28T12:17'
+status: 'in-progress'
 baseline_commit: 'c57fdf08'
 context:
   - '{project-root}/CLAUDE.md'
@@ -259,3 +259,17 @@ Steg 3 er uten «Legg til i lista» hvis svaret på S10 er nei. En henting før 
 S2 og S5 bygges som foreslått hvis gruppen ikke sier noe annet.
 
 Tre lave punkter om Børsometeret fra 23.12 («N av 3» i lave ruter, «lavt» i volumforholdet og «Rammen») står bare i `issues.md` på den gamle grenen (`1b8e7d77`). Svaret 23.12 kl. 12:56 sa at teksten om «Rammen» godkjennes i gjennomgangen av 8.55, og svaret 27.12 på C2 i 8.56 var nei til å ta dem med der.
+
+## Svarene 28.12 kl. 12:20
+
+*Lagt til 2026-12-28 kl. 12:17 (`date`).*
+
+1. **S1 og S6:** lukkes, fordi koden og delene de gjelder, ikke finnes på main.
+2. **S3:** ja til kvitteringen «Linja kunne ikke settes tilbake.» over «Mine notater» når kortet er borte, med test.
+3. **S4:** H-a og H-b er godkjent.
+4. **S7:** L er godkjent. **S8** venter: teksten vises på nytt. Steg 3 er uten «Legg til i lista», fordi S10 ikke bygges nå.
+5. **S9:** lukkes uten ny regel, med 2.29 som grunn.
+6. **S10:** føres videre i `issues.md` som en egen story senere.
+7. **De tre lave om Børsometeret:** føres bare i `issues.md`.
+
+S2 og S5 som foreslått: footer-en står, og koden skrives på nytt fra main med testene først. Det som bygges nå, er S3, S4, S5 og S7.
