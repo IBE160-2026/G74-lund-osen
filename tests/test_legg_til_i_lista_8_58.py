@@ -288,6 +288,43 @@ class TestSkrivingen:
         assert _oenskene() == foer
         assert "Legg til i lista" not in _side(klient, svar.headers["Location"])
 
+    def test_en_bransje_med_oe_i_adressen(self, klient, monkeypatch):  # noqa: F811
+        """TH3 i gjennomgangen (L7): ville feilet hvis bransjen sto uten koding
+        i adressen brukeren sendes tilbake til."""
+        _telekom(monkeypatch)
+        monkeypatch.setattr(ferdige_lister, "BRANSJE", dict.fromkeys(REKKEN, "Sjømat"))
+        _oensk(("folg", "NYA"), ("folg", "NYB"), ("folg", "NYC"))
+        svar = klient.post("/ferdig-liste", data={"bransje": "Sjømat", "valg": "legg-til"})
+        assert svar.status_code == 303 and svar.headers["Location"] == "/ferdig-liste?bransje=Sj%C3%B8mat"
+        assert klient.get(svar.headers["Location"]).status_code == 200
+
+    def test_lista_er_over_taket(self, klient, monkeypatch):  # noqa: F811
+        """TH2 i gjennomgangen (L2, L4): ville feilet hvis færre enn null
+        plasser ble regnet som plass til noen."""
+        _telekom(monkeypatch)
+        monkeypatch.setattr(valg, "TAK", 13)
+        assert "Legg til i lista" not in _side(klient)
+        klient.post("/ferdig-liste", data=LEGG_TIL)
+        assert _oenskene() == []
+
+    def test_taket_regnes_inne_i_laasen(self, klient, monkeypatch):  # noqa: F811
+        """TH1 i gjennomgangen (L7): ville feilet hvis plassene ble regnet før
+        skrivelåsen var tatt, så to forespørsler samtidig kunne gi 19."""
+        _telekom(monkeypatch)
+        l = lager(lagring_sqlite.BASE_STI)
+        regn, laast = l.som_faar_plass, []
+
+        def med_laasen(aksjer):
+            laast.append(l._t.in_transaction)
+            return regn(aksjer)
+
+        monkeypatch.setattr(l, "som_faar_plass", med_laasen)
+        try:
+            assert l.legg_til_liste([("L03", "Telekom")]) == 1
+        finally:
+            l._t.close()
+        assert laast == [True]
+
     @pytest.mark.parametrize("aksjer", [[("L03", "Telekom"), ("BORTE", "Telekom")], [("L03", "Telekom"), ("L01", "X")]])
     def test_en_feil_midtveis(self, klient, monkeypatch, aksjer):  # noqa: F811
         """T13 (L7): ville feilet hvis den første ble lagt til når den neste
@@ -319,6 +356,23 @@ class TestEtterpaa:
             assert re.search(rf'name="id" value="{idene[symbol]}"', side), symbol
         assert klient.post("/angre", data={"id": idene["L01"]}).status_code == 303
         assert [r[2] for r in _oenskene()] == ["L03", "L05"]
+
+    def test_en_gammel_stjerne_foelger_ikke_med(self, klient, monkeypatch):  # noqa: F811
+        """ECH4 i gjennomgangen (L8): ville feilet hvis stjernen fra et avvist
+        ønske om å følge aksjen fulgte med, som den ikke gjør i «Bytt hele
+        lista»."""
+        _telekom(monkeypatch)
+        _oensk(("folg", "L03"))
+        t = aapne_base(lagring_sqlite.BASE_STI)
+        try:
+            with t:
+                t.execute("UPDATE oenske SET avvist = '2026-09-22: prøvd'")
+        finally:
+            t.close()
+        assert ("L03",) in _les("SELECT symbol FROM min_liste")
+        klient.post("/ferdig-liste", data=LEGG_TIL)
+        assert "L03" in [r[2] for r in _oenskene() if r[7] is None]
+        assert ("L03",) not in _les("SELECT symbol FROM min_liste")
 
     def test_hentingen_tar_dem_i_bruk(self, klient, monkeypatch):  # noqa: F811
         """T15 (L2, L3): ville feilet hvis hentingen avviste en av de nye, tok
