@@ -2519,6 +2519,23 @@ Som **bruker** vil jeg at lista over aksjene på Oslo Børs holdes oppdatert, s�
 
 **Avhenger av:** 8.46, 8.22. **Én økt:** ja.
 
+### Story 2.30: Målingen av omsetning på helligdager
+
+*Lagt til 2026-12-28 (ønsket 26.12 kl. 22:05, gruppens meldinger 28.12 kl. 12:10 og 12:18).* **Status: review, ikke flettet.** Bygget på grenen `story-2-30-maalingen-paa-helligdager` fra main (`c57fdf08`). Målingen brukte alt kallene på helligdager (svaret 28.10 kl. 22:17 under 2.13), men målte de mest omsatte utenfor lista først bare lørdag og søndag. Spesifikasjonen er [`spec-2-30-maalingen-paa-helligdager.md`](../implementation-artifacts/spec-2-30-maalingen-paa-helligdager.md), med kravene H1–H9.
+
+Som **bruker som vurderer å følge en aksje utenfor lista** vil jeg at de mest omsatte måles først også når børsen er stengt på en hverdag, så tallet jeg ser før jeg velger, er ferskt etter jul, nyttår og påske.
+
+**Oppfyller:** FR-413 · **Begrenses av:** NFR-01, NFR-08, AD-8, regel 16 og 22; ingen migrering
+
+**Kontroll — hva testene ser etter** (`tests/test_maalingen_paa_helligdager_2_30.py`):
+- På en stengt hverdag måles de `KVOTE` mest omsatte utenfor lista først, etter børskalenderen i `src/boersdag.py` (svar 1a)
+- En sammenhengende stengt periode er én: gruppa velges av radene fra før den og måles én gang i den (svar 2a)
+- Mangler forrige børsdag, venter målingen med 0 kall til kl. 23:45. Fra da brukes alle kallene, som avgjort 28.10 og 29.10 (svar 3c)
+- Bonuskvoten brukes aldri, og børsdagene, en vanlig helg og `--med-bonuskvoten` er uendret
+- **Ville feilet hvis:** julaften målte de eldste først, gruppa ble målt på nytt lørdag 26.12, eller målingen tok kall før hentingen
+
+**Avhenger av:** 2.16 og 2.20. **Én økt:** ja.
+
 ## Epic 3: Løsningen kan kjøres av andre enn oss
 
 ### Story 3.1: Dockerfile med to innganger
