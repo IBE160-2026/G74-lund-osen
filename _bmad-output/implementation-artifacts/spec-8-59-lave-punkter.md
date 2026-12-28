@@ -2,7 +2,7 @@
 title: 'Story 8.59: de lave punktene etter 2.28, 2.30, 8.55 og 8.56'
 type: 'chore'
 created: '2026-12-28'
-updated: '2026-12-28T17:12'
+updated: '2026-12-28T19:04'
 status: 'in-progress'
 baseline_commit: '3be9a348'
 context:
@@ -301,3 +301,18 @@ svar 5a og 6a i 2.28c og nye funksjoner, så de er ikke med.
 - Ingen migrering, ingen nye bilder og ingen ny prompt- eller dagsversjon.
 - Kveldsjobbens tider, `G74-lund-osen-jobb`, hovedmappa, appmappa, `data/`, `.env`, basen og
   Oppgaveplanlegger røres ikke. Appen startes ikke, og EODHD kalles ikke.
+
+## Gjennomgangen av det som er bygget (28.12)
+
+Tatt 28.12 av én agent som bare leste, på `6710b25e`: blind leser BL, kanttilfeller ECH, testhull TH
+og akseptanse AK. Den gjaldt 661, 700, 701, 702 og docstringen i 684. **0 høye, 0 middels og 3 lave.** Den
+fant ingen feil i koden. Ingen tester eller mutanter ble kjørt på nytt. De tre funnene er kontrollert mot
+filene etterpå.
+
+| Id | Grad | Hva | Utfall |
+|---|---|---|---|
+| TH1 | lav | Ingen test prøver vakten «over dagens» i `src/omsetning.py` 831–832. Synker dagsgrensen under det siste kallet, skal koden bli 1. Hullet er eldre enn storyen | Føres i `issues.md` |
+| AK1 | lav | `issues.md` 684 sa at begge docstringene er rettet. Den i `src/fetch_prices.py` 1588 er bare rettet på grenen for 8.57 (`467669f2`) | Føres i `issues.md`, og sjekkes etter rebasen |
+| AK2 | lav | Loggen sa «de fire testfilene som bruker kvoten». Sju bruker den. `test_kallene_og_tekstene_2_28b.py`, `test_vinduet_og_nattkjoeringen_2_28c.py` og `test_boerslista_8_46.py` er ikke kjørt etter 661 | Føres i `issues.md`, og kjøres etter rebasen |
+
+BL og ECH ga ingen funn. Resten av 8.59 får sin egen gjennomgang når den er bygget.
