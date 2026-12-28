@@ -15,10 +15,14 @@ import os
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
+from time import sleep
 
 from boersdag import OSLO
 
 FILNAVN = "kvote.json"
+# Story 8.57 (ECH3 i gjennomgangen av 2.28 del 2): ventingen i sekunder foer
+# hvert nytt forsoek paa aa bytte inn fila.
+VENTINGEN = (0.05, 0.1, 0.2, 0.4)
 
 
 @dataclass(frozen=True)
@@ -49,10 +53,22 @@ def lagre(base_sti: Path, lesing: Kvotelesing) -> None:
     }
     try:
         ny.write_text(json.dumps(innhold), encoding="utf-8")
-        os.replace(ny, fil)
+        _bytt_inn(ny, fil)
     except OSError:
         ny.unlink(missing_ok=True)
         raise
+
+
+def _bytt_inn(ny: Path, fil: Path) -> None:
+    """os.replace, med nye forsoek naar Windows nekter fordi webserveren
+    leser fila akkurat naa. Reiser PermissionError etter det siste."""
+    for vent in VENTINGEN:
+        try:
+            os.replace(ny, fil)
+            return
+        except PermissionError:
+            sleep(vent)
+    os.replace(ny, fil)
 
 
 def les(base_sti: Path) -> Kvotelesing | None:

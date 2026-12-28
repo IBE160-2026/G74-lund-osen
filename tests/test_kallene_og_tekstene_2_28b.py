@@ -21,6 +21,7 @@ import requests
 import app as app_modul
 import boerslista
 import fetch_prices as fp
+import kvotefil
 import lagring_fil
 import lagring_sqlite
 import test_omsetning as maalingen
@@ -228,6 +229,35 @@ class TestKvotefila:
         kvotefila(base).write_text("urørt", encoding="utf-8")
         kjoer_23(raa, base, TIRSDAG_MORGEN, ingen_kall, ingen_noekkel, ingen_kall)
         assert kvotefila(base).read_text(encoding="utf-8") == "urørt"
+
+    @pytest.mark.parametrize(("nektes", "lagret"), [(2, True), (1000, False)], ids=["ledig_etter_litt", "alltid"])
+    def test_fila_byttes_inn_selv_om_webserveren_leser_den(self, tmp_path, monkeypatch, nektes, lagret):
+        """Story 8.57 (664, ECH3 i gjennomgangen av del 2): i Windows nektes
+        byttet mens fila er åpen. Ville feilet hvis den siste skrivingen gikk
+        tapt etter ett forsøk, eller den midlertidige fila sto igjen når byttet
+        aldri går."""
+        base = tmp_path / "ose.db"
+        naa = datetime(2026, 9, 22, 20, 30, tzinfo=timezone.utc)
+        kvotefil.lagre(base, kvotefil.Kvotelesing(naa, naa.date(), 2, 20))
+        ekte, forsoek, ventet = kvotefil.os.replace, [], []
+
+        def bytt(fra, til):
+            forsoek.append(1)
+            if len(forsoek) <= nektes:
+                raise PermissionError(13, "fila er i bruk")
+            ekte(fra, til)
+
+        monkeypatch.setattr(kvotefil.os, "replace", bytt)
+        monkeypatch.setattr(kvotefil, "sleep", ventet.append)
+        ny = kvotefil.Kvotelesing(naa, naa.date(), 18, 20)
+        if lagret:
+            kvotefil.lagre(base, ny)
+        else:
+            with pytest.raises(PermissionError):
+                kvotefil.lagre(base, ny)
+        assert lest(base)["brukt"] == (18 if lagret else 2)
+        assert [f.name for f in tmp_path.iterdir()] == ["kvote.json"]
+        assert sum(ventet) <= 1, "hentingen skal ikke vente lenge på kvotefila"
 
     def test_en_feil_i_skrivingen_stopper_ikke_hentingen(self, stier):
         """B2: kvote.json er en mappe, så fila kan ikke byttes inn. Ville
