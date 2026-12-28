@@ -2,7 +2,7 @@
 title: 'Story 8.60: tre rettinger på Børsometeret'
 type: 'bugfix'
 created: '2026-12-28'
-updated: '2026-12-28T19:14'
+updated: '2026-12-28T19:18'
 status: 'draft'
 route: 'dispatch'
 baseline_commit: '3be9a348'
@@ -28,6 +28,11 @@ og ikke på main ennå. De er fra 23.12 og ble ført der etter svaret 28.12 kl. 
 er bygget, etter at 8.55 er flettet og grenen er rebaset. Alle er lave.
 
 Linjenumrene under er slått opp på `origin/main` (`3be9a348`) og må slås opp på nytt etter rebasen.
+
+*Lagt til 2026-12-28 kl. 19:18:* 8.55 ble flettet i `1407fee6` (#264) mens spesifikasjonen ble skrevet, så
+punktene står nå på main, i de samme linjene. Linjenumrene er sjekket mot `1407fee6`: `stil.css` 1110–1111 er
+nå 1112–1113, og `tests/test_docker.py` 2412 og 2440 er 2416 og 2444. De andre filene og linjene i de tre
+punktene er de samme. Grenen er ikke rebaset, og 8.55 er ute av ventelista i E7.
 
 ## Storyen
 
