@@ -533,8 +533,13 @@ class TestStripa:
             (oslo(2026, 9, 24, 10), 3, "nye kurser kan hentes nå"),
             # Onsdag kl. 10, tirsdag er hentet. Kvelden tar ønskene og trenger 19.
             (oslo(2026, 9, 23, 10), 2, "18 kall igjen i dag, og kveldens henting trenger 19."),
+            # Story 8.57 (662, ECH1): lørdag kl. 10, fredag mangler. Hentingen tar
+            # ønskene bare en børsdag, så de 16 kallene rekker med 17 igjen.
+            (oslo(2026, 9, 26, 10), 3, "nye kurser kan hentes nå"),
+            # Onsdag kl. 22:30, onsdag mangler. Hentingen tar ønskene og trenger 19.
+            (oslo(2026, 9, 23, 22, 30), 3, "nye kurser tidligst etter kl. 02, når det er nye kall"),
         ],
-        ids=["morgenen", "kvelden"],
+        ids=["morgenen", "kvelden", "stengt", "etter_kl_22"],
     )
     def test_oenskene_som_venter(self, klient, monkeypatch, naa, brukt, ventet):
         """Gjennomgangen av del 2, TH1 (svaret 24.12 kl. 23:20): ville feilet
