@@ -1589,6 +1589,8 @@ p.investorboble .skjult { position: absolute; width: 1px; height: 1px; overflow:
    ved siden av, og statuslinja for nøkkelen øverst i den ekte versjonen. */
 :where(.side-oversikt) .flere-knapper { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 :where(.side-oversikt) .flere-knapper .ferdige-knapper { margin: 0; }
+/* Story 8.55 (S7): setningen står på egen linje over de ferdige listene. */
+:where(.side-oversikt) .flere-knapper .ferdige-setning { flex-basis: 100%; }
 :where(.side-oversikt) .flere-handling .boerslista-tom { flex-basis: 100%; margin: 0; }
 :where(.side-oversikt) #din-egen-liste .statuslinje { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0 18px; font-size: 16px; line-height: 1.5; }
 :where(.side-oversikt) #din-egen-liste .statuslinje .hake { color: var(--opp); font-weight: 700; }
