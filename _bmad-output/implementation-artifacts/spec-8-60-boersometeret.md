@@ -254,8 +254,8 @@ Alle sju er som anbefalt. Tekstene i E3, E4 b og E6 er godkjent slik de står.
 ## Bygget 29.12 (gruppens meldinger kl. 19:53 og 20:00)
 
 8.59 var ikke flettet, så grenen er rebaset på `d36c9742` og rebases en gang til etter 8.59.
-Kode og tester er ferdige for E1–E6, én commit for hvert svar: E3 `72a8c467`, E4 `d59d71d1`,
-E5 `61f8e2fc`, E1 `218194f6`, E2 `4cd29fd6` og E6 `bb416bfa`.
+Kode og tester er ferdige for E1–E6, én commit for hvert svar: E3 `c5fa5589`, E4 `2a68e6d3`,
+E5 `d39d8523`, E1 `440229fb`, E2 `87e4c9be` og E6 `78f51fd4`.
 
 **Avvik fra det som er regnet ut over:**
 - Endringen er halvfet med like brede sifre og er målt til opptil 0,57 em per tegn i Edge, ikke 0,5. Den
@@ -280,7 +280,7 @@ tilgjengelighet (A) og tekst (X).
 | Funn | Nivå | Hva | Utfall |
 |---|---|---|---|
 | X1 | middels | «?» øverst på Børsometeret (`ramme_moerk` og `ramme_uten` i `src/hjelpetekster.py`) viser «2 av 3 siste børsdag: mørk ramme» og «uten ramme: 0 av 3 eller 1 av 3» også når en annen dag er valgt. Da står bare den gule rammen, og forklaringen på samme side sier det. E5 tok bort den samme setningen der, fordi den ikke stemmer | Rettet etter gruppens svar 29.12 kl. 21:20: en annen dag står bare raden om den gule rammen. Test: `test_hjelpen_om_rammen_har_bare_den_gule_en_annen_dag` |
-| T1 | lav | Demoen har ikke alle kombinasjonene av ring, ramme, plass og lang endring, så grensene var ikke målt i nettleseren | Rettet: `test_styrken_faar_plass_i_den_minste_ruta_som_godtas` (`472ce9b7`) |
+| T1 | lav | Demoen har ikke alle kombinasjonene av ring, ramme, plass og lang endring, så grensene var ikke målt i nettleseren | Rettet: `test_styrken_faar_plass_i_den_minste_ruta_som_godtas` (`331460c6`) |
 | X2 | lav | Omvisningen viser rammene med 2 av 3 og 3 av 3, men sier ikke «siste børsdag» og har ikke «uten ramme». Den sier ikke noe annet enn «?» og hjelpen, bare mindre | Ført i `issues.md` |
 | X3 | lav | En annen dag står prøven uten ramme fortsatt ved «Rammen», uten setningen om den | Ført i `issues.md` |
 | K1 | lav | I ruter ned mot 50 px kuttes en endring med to sifre før komma med «…», og en med tre går ut i rammen ved 81 px. Det var slik før 8.60, og styrken gjør det ikke verre | Ført i `issues.md` |
@@ -312,9 +312,9 @@ tilgjengelighet (A) og tekst (X).
 
 Før gjennomgangen ble fire til prøvd: rammen regnet for alle rutene, bredden av endringen utelatt, styrken bare
 på nivå 2, og linja uten rutenett. De ble fanget, men den siste først bare av testen som leser stilen. Derfor
-ble målingen gjort strengere i `193064b4`, og da ble den fanget i nettleseren også.
+ble målingen gjort strengere i `0d7eb09c`, og da ble den fanget i nettleseren også.
 
 **Rebaset 29.12 på `67d0adbe`** (8.59 flettet), med tellingene 196 storyer og «De 154 andre». Commitene fikk nye
-navn, og navnene over er fra før rebasen. Lista gammel → ny står i loggen 850.
+navn, og navnene over er byttet til de nye. Lista gammel → ny står i loggen 850.
 
 **Gjenstår:** bilderunden med de fem bildene, høydene og avtrykkene.
