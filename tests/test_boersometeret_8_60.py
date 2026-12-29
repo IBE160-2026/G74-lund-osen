@@ -107,3 +107,18 @@ def test_rammen_sier_det_samme_en_annen_dag(klient, adresse):
     rammen = _rammen(_html(klient, adresse))
     assert rammen.startswith(RAMMEN), rammen
     assert "også en annen dag" not in rammen
+
+
+# --- E5: «Uten ramme» bare siste børsdag og i en periode ---------------------
+
+
+@pytest.mark.parametrize(("adresse", "staar"), [(SISTE, True), (PERIODE, True), (ANNEN_DAG, False)])
+def test_uten_ramme_staar_ikke_en_annen_dag(klient, adresse, staar):
+    """T12 og E5. Ville feilet hvis «Uten ramme: 0 av 3 eller 1 av 3.» sto en
+    annen dag, der en aksje med 2 av 3 siste børsdag heller ikke har ramme,
+    eller hvis setningen manglet siste børsdag eller i en periode."""
+    rammen = _rammen(_html(klient, adresse))
+    assert ("Uten ramme: 0 av 3 eller 1 av 3." in rammen) is staar, rammen
+    # Setningen om tabellen er som før.
+    tabellen = "Tabellen under viser de samme aksjene" if staar else "Tabellen under har gul strek ved aksjene"
+    assert tabellen in rammen
