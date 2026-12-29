@@ -777,3 +777,4 @@
 - [ ] 2026-12-29 [story-8-60](850-2026-12-28-19-17-39-story-8-60-boersometeret.md) lav, tilgjengelighet — A1 i 8.60: større bokstavavstand (WCAG 1.4.12) er ikke målt for styrken ved siden av endringen
 - [ ] 2026-12-29 [story-8-60](850-2026-12-28-19-17-39-story-8-60-boersometeret.md) lav, dokumenter — commitene i 8.60 fikk nye navn i rebasen på `67d0adbe`. De gamle navnene i spec-8-60 og dagsfilene byttes før PR-en. Lista gammel → ny står i loggen
 - [ ] 2026-12-29 [regel-26-og-appmappa-67d0adbe](848-2026-12-29-21-24-29-regel-26-og-appmappa-67d0adbe.md) — startskriptet og snarveien er ikke prøvd fra appmappa på 67d0adbe (8.59 endret start/start.ps1), fordi de starter hentingen
+- [ ] 2026-12-29 [story-8-60](850-2026-12-28-19-17-39-story-8-60-boersometeret.md) lav, dokumenter — dagsfila 28.12 har fem commit-navn fra før den første rebasen av 8.60. Parene gammel → ny står nederst i loggen. Navnene i spec-8-60 og dagsfila 29.12 er byttet (`b5800ee0`)
