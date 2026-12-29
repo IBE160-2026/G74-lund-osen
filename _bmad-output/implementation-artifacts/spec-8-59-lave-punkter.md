@@ -2,8 +2,8 @@
 title: 'Story 8.59: de lave punktene etter 2.28, 2.30, 8.55 og 8.56'
 type: 'chore'
 created: '2026-12-28'
-updated: '2026-12-28T19:04'
-status: 'in-progress'
+updated: '2026-12-29T19:46'
+status: 'review'
 baseline_commit: '3be9a348'
 context:
   - '{project-root}/CLAUDE.md'
@@ -26,6 +26,9 @@ Skrevet 28.12 kl. 16:02 (`date`) på grenen `story-8-59-lave-punkter` i worktree
 **Status: in-progress.** Gruppen svarte ja til alle D1–D14 28.12 kl. 16:14, som anbefalt. Bygget før rebasen: 661
 (`663e9179`), 700 (`5f8e7f7c`), 701 (`5ebf5338`), 702 (`2360963b`) og docstringen i 684 (`001b7e8a`). Resten venter
 på rebasen når 8.55, 8.57 og 8.58 er flettet (D14).
+
+*Lagt til 2026-12-29:* grenen er rebaset på `d36c9742`, resten er bygget, og status er review. Se «Byggingen 29.12» nederst.
+Commitene over er fra før rebasen og heter nå `348cb00f`, `e5d3f54d`, `767eba33`, `b9c1b31a` og `e7b2d793`.
 
 *Lagt til 28.12 kl. 17:12, hva som feilet:* 661 feilet på `(23, 200) == (20, 200)` før modellen ble rettet.
 701 og 702 besto med en gang, og feilet med mutantene under. 701 har klokka 23:45 og ikke 22:15, for da stopper ikke
@@ -316,3 +319,32 @@ filene etterpå.
 | AK2 | lav | Loggen sa «de fire testfilene som bruker kvoten». Sju bruker den. `test_kallene_og_tekstene_2_28b.py`, `test_vinduet_og_nattkjoeringen_2_28c.py` og `test_boerslista_8_46.py` er ikke kjørt etter 661 | Føres i `issues.md`, og kjøres etter rebasen |
 
 BL og ECH ga ingen funn. Resten av 8.59 får sin egen gjennomgang når den er bygget.
+
+## Byggingen 29.12
+
+Etter gruppens meldinger 29.12 kl. 00:58, 19:46 og 19:50. Rebasen på `d36c9742` ga bare konflikter i
+`issues.md` og dagsfila 28.12. De 26 punktene i e) er lukket på main. Punktene i a), b) og c) som ikke
+sto i meldingen kl. 00:58, er bygget fordi de er godkjent i D1–D11.
+
+| Punkt | Hva | Commit |
+|---|---|---|
+| TH1 (8.59) | Koden var riktig, så bare testen er ny. Den feiler når vakten «over dagens» er slått av | `f0adc276` |
+| 684 (D5) | Kode 7 i kommentaren øverst i `kveldshenting.ps1`. Docstringen i `fetch_prices.py` står på main (`a6808496`, AK1) | `84abd25d` |
+| 686 (D1) | `Dagen-Er-Ferdig` gir seg etter 120 sekunder. Testene feilet før koden | `85aae330` |
+| ECH5 i 8.55 (D9) | «Slett linja» sletter ingenting når «Notater» er av. Testen feilet før koden | `c9142284` |
+| AKF2 i 8.55 (D10) | Minst 32 px. Testen feilet før koden. Avtrykkene er regnet på nytt uten nye bilder | `37fe1e0e` |
+| TH5–TH10 og TH12 (D11) | Besto med en gang, og feilet med hver sin mutant (TH8 har to) | `dda583dc` |
+| TH11 (D11) | Ikke skrevet. Oppslaget viste ikke hva som mangler. Åpent i `issues.md` | – |
+| AK3 i 8.57 (D8) | 19 kall står én gang i `docs/installasjon.md` | `750327cf` |
+| 683, 687, 688 og 697 (D2, D3, D4 og D7) | Lukket i `issues.md` med grunnen | – |
+
+## Gjennomgangen 29.12
+
+Resten av storyen, fire roller i én agent som bare leste, på `37fe1e0e`: **0 høye, 0 middels og 4 lave.**
+
+| Id | Grad | Hva | Utfall |
+|---|---|---|---|
+| BL1 | lav | Docstringen i `tests/test_slett_linja_8_55.py` sa at hver test feilet før koden, også TH5–TH12 | Rettet, `49053280` |
+| ECH1 | lav | Går «Angre» ikke når «Notater» er slått av i en annen fane, vises ikke «Linja kunne ikke settes tilbake.» | Ført i `issues.md` |
+| TH1 | lav | Testen av tidsgrensen fanget ikke en sjekk som skriver FERDIG og så henger | Rettet, `49053280`. Mutanten med kode 0 fanges nå |
+| AK1 | lav | TH11 var ikke ført noe sted | Ført i `issues.md` |
