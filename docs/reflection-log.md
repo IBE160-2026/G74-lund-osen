@@ -4025,7 +4025,7 @@ Vi har gjort den ekte versjonen trygg å bruke hver dag, og rettet funnene fra v
 - Små og lave punkter fra gjennomgangene (8.56, 8.57 og 8.59).
 - Den første ekte kveldskjøringen 28.12 gikk uten feil, og appmappa er bygget på nytt fra siste main.
 
-Det vi justerte underveis: endringer i lange avsnitt gjøres som små Edit og sjekkes med word-diff før commit. Prøvefeil settes tilbake med git checkout, ikke for hånd. Når flere grener er klare samtidig, flettes én om gangen og de andre rebases. Alt er bygget med testene først, gjennomgått med fire roller, prøvd med mutanter og kjørt i CI før fletting. En test som stoppet et ord som kunne leses som råd i 8.58, ble fanget av CI og rettet samme kveld.
+Det vi justerte underveis: endringer i lange avsnitt gjøres som små Edit og sjekkes med word-diff før commit. Prøvefeil settes tilbake med git checkout, ikke for hånd. Når flere grener er klare samtidig, flettes én om gangen og de andre rebases. Rettingene er bygget med testene først, og alt er gjennomgått med fire roller, prøvd med mutanter og kjørt i CI før fletting. En test som stoppet et ord som kunne leses som råd i 8.58, ble fanget av CI og rettet samme kveld.
 
 Gjenstår: tre rettinger på Børsometeret (8.60). Spesifikasjonen og svarene er klare, og den bygges med nye bilder. Planen videre er å bruke appen aktivt gjennom 2027.
 
