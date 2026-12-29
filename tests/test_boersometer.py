@@ -1409,9 +1409,11 @@ class TestFargetrinnene:
         assert grenser == ["-2\u00a0%", "-0,5\u00a0%", "+0,5\u00a0%", "+2\u00a0%"]
         # Gjennomgangen (BH15): gul ramme gjelder siste børsdag, også en annen dag.
         # Story 8.23 (A4): forklaringen sier også hva ringen og den tykke rammen er.
+        # Story 8.60 (E4, gruppens svar 28.12 kl. 19:24): bare den gule står en annen dag.
         assert (
-            "Den tykke rammen rundt ruta er mørk ved 2 av 3 på siste børsdag og gul ved 3 av 3 på siste børsdag, "
-            "også en annen dag." in re.sub(r"<[^>]+>", "", kortet)
+            "Tykk, mørk ramme rundt ruta: 2 av 3. Tykk, gul ramme: 3 av 3. Rammen viser signalet siste børsdag, "
+            "også i en periode. Velger du en annen dag, står bare den gule, ved aksjene med 3 av 3 siste børsdag."
+            in re.sub(r"<[^>]+>", "", kortet)
         )
         # Gjennomgangen (VG5): vinduet for volumet kommer fra Parametre.
         # Story 8.42 (O21, gruppens svar 10.12 kl. 20:05): «det vanlige», som ordlista.

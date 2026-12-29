@@ -85,3 +85,25 @@ def test_hjelpen_sier_under_vanlig():
         "og høyt over 1,5" in HJELPEN
     )
     assert "lavt under 1" not in HJELPEN
+
+
+# --- E4: forklaringen «Rammen» -----------------------------------------------
+
+RAMMEN = (
+    "Rammen Tykk, mørk ramme rundt ruta: 2 av 3. Tykk, gul ramme: 3 av 3. Rammen viser signalet siste børsdag, "
+    "også i en periode. Velger du en annen dag, står bare den gule, ved aksjene med 3 av 3 siste børsdag. "
+    "Ringen rundt styrken i ruta viser det samme for siste børsdag, som i tabellen på oversikten."
+)
+
+
+def _rammen(html: str) -> str:
+    return _tekst("<strong>Rammen</strong>" + html.split("<strong>Rammen</strong>", 1)[1].split("</li>", 1)[0])
+
+
+@pytest.mark.parametrize("adresse", [SISTE, PERIODE, ANNEN_DAG])
+def test_rammen_sier_det_samme_en_annen_dag(klient, adresse):
+    """T12. Ville feilet hvis forklaringen fortsatt sa «også en annen dag»,
+    eller var en annen siste børsdag, i en periode eller en annen dag."""
+    rammen = _rammen(_html(klient, adresse))
+    assert rammen.startswith(RAMMEN), rammen
+    assert "også en annen dag" not in rammen

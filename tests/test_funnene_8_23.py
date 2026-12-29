@@ -212,7 +212,10 @@ class TestBoersometeret:
         betyr."""
         html = _html(klient, "/boersometer")
         rammen = html.split("<strong>Rammen</strong>", 1)[1].split("</li>", 1)[0]
-        assert "tykke rammen rundt ruta" in rammen and "Ringen rundt styrken" in rammen
+        # Story 8.60 (E4, gruppens svar 28.12 kl. 19:24): ny tekst, fortsatt med «tykk».
+        assert (
+            "Tykk, mørk ramme rundt ruta" in rammen and "Tykk, gul ramme" in rammen and "Ringen rundt styrken" in rammen
+        )
 
     @pytest.mark.parametrize(
         ("forhold", "vist"),
