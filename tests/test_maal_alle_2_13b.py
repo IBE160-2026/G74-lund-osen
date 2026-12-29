@@ -109,7 +109,9 @@ class TestTaket:
         kode, ut = _kjoer(tmp_path, kvote, koder)
         assert kode == 0, ut
         assert kvote.kall == [f"{k}.OL" for k in koder[:7]]
-        assert (kvote.brukt, kvote.bonus) == (23, BONUSGULV)
+        # Rettet 28.12 (story 8.59, BL6 i 2.28 del 2): apiRequests stopper paa
+        # grensen (malinger.md §11). Foer sto det 23 her.
+        assert (kvote.brukt, kvote.bonus) == (20, BONUSGULV)
         assert "med 4 av de 4 kallene som er igjen av dagens og inntil 3 fra bonuskvoten" in ut
         assert "Måler omsetningen for 7 av de 10 aksjene uten måling" in ut
         assert "3 aksjer uten måling venter til en senere kjøring." in ut

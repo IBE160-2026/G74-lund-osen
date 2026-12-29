@@ -4,7 +4,8 @@ ferdige listene (gruppens svar 28.12.2026 kl. 12:20).
 Spesifikasjonen er spec-8-55-slett-linja-og-bunnteksten.md, AK4-AK6 og S3, S4,
 S5, S7 og S8, og ECH1, BL1-BL4 og TH1-TH4 i gjennomgangen (gruppens svar 28.12
 kl. 14:58). Hver test har feilet mot koden fra før byggingen, unntatt vaktene
-test_ikke_uten_lister og TH1-TH4, som dekker hull i testene. Docstringen sier hva
+test_ikke_uten_lister og TH1-TH4, som dekker hull i testene, og TH5-TH10 og TH12
+fra story 8.59, som er prøvd med hver sin mutant. Docstringen sier hva
 hver test fanger. Basene ligger under tmp_path (regel 22), ingen test gjør
 nettkall (AD-8), og notatene er oppdiktet (regel 16).
 """
@@ -19,7 +20,10 @@ import pytest
 
 import app as app_modul
 import boersdag
+import ferdige_lister
+import innstillinger
 import valg
+from lagring_sqlite import SqliteNotatlager, aapne_base
 from test_notatkortet_8_37b import (  # noqa: F401  (fiksturene)
     AKSJE,
     ANNEN,
@@ -179,6 +183,38 @@ class TestSlettLinja:
             assert f'action="{AKSJESIDEN}/notat/linje/slett"' not in del_
             assert f'action="/aksje/{ANNEN}/notat/linje/slett"' in del_
 
+    @pytest.mark.parametrize("sted", STEDENE)
+    def test_notater_er_slaatt_av(self, klient, kortet, sted):  # noqa: F811
+        """Story 8.59 (ECH5 i 8.55, D9 28.12 kl. 16:14): er «Notater» slått av i
+        en annen fane, sletter «Slett linja» fra en gammel side ingenting, og
+        svaret går tilbake til siden. Ville feilet hvis linja ble slettet uten
+        kvittering og uten «Angre»."""
+        tilkobling = aapne_base(kortet)
+        try:
+            innstillinger.sett(tilkobling, innstillinger.VIS_NOTATER, False)
+        finally:
+            tilkobling.close()
+        foer = _rader(kortet, "notatlinje")
+        svar = _slett(klient, foer[0], sted=sted)
+        assert _rader(kortet, "notatlinje") == foer
+        assert svar.status_code == 303 and "slettet=" not in svar.headers["Location"]
+        assert svar.headers["Location"].split("#")[0].split("?")[0] == STEDENE[sted][1]
+        assert klient.get(svar.headers["Location"].split("#")[0]).status_code == 200
+        assert not app_modul.SLETTEDE
+
+    def test_navnet_paa_knappen(self, klient, demobase, klokka):  # noqa: F811
+        """Story 8.59 (TH7 i 8.55): ville feilet hvis navnet for skjermleseren
+        manglet dagen eller starten av teksten, eller hadde hele den lange
+        teksten."""
+        _notat(klient)
+        _linje(klient, tekst="kort linje")
+        _linje(klient, tekst="en lang linje med mange flere ord")
+        for del_ in _delene(_side(klient, AKSJESIDEN)):
+            assert [html.unescape(n) for n in re.findall(r'aria-label="(Slett linja[^"]*)"', del_)] == [
+                "Slett linja fra fredag 09.10, «kort linje»",
+                "Slett linja fra fredag 09.10, «en lang linje med …»",
+            ]
+
     def test_rutene_skriver_uten_ny_migrering(self):
         """AK6: ville feilet hvis en rute manglet i _RUTER_MED_BASE eller
         _SKRIVERE, så basen var skrivebeskyttet."""
@@ -208,6 +244,76 @@ class TestAngre:
         for del_ in (her, der):
             assert SLETTET not in _tekst(del_) and FEILET not in _tekst(del_) and "angre-linje" not in del_
         assert her.index("den første linja") < her.index("den andre linja")
+
+    @pytest.mark.parametrize("sted", STEDENE)
+    def test_angre_lander_ved_kortet(self, klient, kortet, sted):  # noqa: F811
+        """Story 8.59 (TH6 i 8.55): ville feilet hvis siden etter «Angre» landet
+        øverst, ved «Mine notater» eller ved et annet kort, når linja er satt
+        tilbake."""
+        noekkel = _noekkelen(_slett(klient, _rader(kortet, "notatlinje")[0], sted=sted))
+        adressen, anker = _angre(klient, noekkel, sted=sted).headers["Location"].split("#")
+        assert adressen.split("?")[0] == STEDENE[sted][1]
+        assert anker == ("notatpanel-kort-" if STEDENE[sted][2] else "notatkort-") + AKSJE
+
+    @pytest.mark.parametrize("sted", STEDENE)
+    def test_kvitteringen_leses_opp_og_har_aaret(self, klient, kortet, monkeypatch, sted):  # noqa: F811
+        """Story 8.59 (TH8 i 8.55): ville feilet hvis kvitteringen i kortet
+        manglet role="status", eller året når linja er fra et annet år."""
+        svar = _slett(klient, _rader(kortet, "notatlinje")[0], sted=sted)
+        monkeypatch.setattr(app_modul, "naa", lambda: datetime(2027, 1, 4, 12, 0, tzinfo=timezone.utc))
+        her, _der = _etter(klient, svar, sted)
+        ((aapning, teksten),) = re.findall(
+            r"<div class=\"notatkvittering linjekvittering\"([^>]*)>(.*?)<form", her, re.S
+        )
+        assert aapning == ' role="status"'
+        assert _tekst(teksten) == "Linja fra fredag 09.10.2026 er slettet."
+
+    def test_kortet_kan_ikke_leses(self, klient, kortet, monkeypatch):  # noqa: F811
+        """Story 8.59 (TH9 i 8.55): ville feilet hvis en base som ikke kan leses
+        når kvitteringen lages, ga feilsiden, eller en kvittering for et kort
+        siden ikke har sett."""
+        svar = _slett(klient, _rader(kortet, "notatlinje")[0], sted="min liste")
+        leses = []
+
+        def feiler(_lager, symbol):
+            leses.append(symbol)
+            raise sqlite3.OperationalError("disk I/O error")
+
+        monkeypatch.setattr(SqliteNotatlager, "notater", feiler)
+        siden = klient.get(svar.headers["Location"].split("#")[0])
+        assert siden.status_code == 200 and set(leses) == {AKSJE}
+        teksten = _tekst(siden.get_data(as_text=True))
+        assert "foerste teksten" in teksten and SLETTET not in teksten and FEILET not in teksten
+
+    def test_to_angre_samtidig(self, klient, kortet, monkeypatch):  # noqa: F811
+        """Story 8.59 (TH10 i 8.55): ville feilet hvis to «Angre» på samme tid
+        satte linja inn to ganger. Den første venter på den andre før den
+        skriver, og med låsen kommer den andre aldri så langt."""
+        foer = _rader(kortet, "notatlinje")
+        noekkel = _noekkelen(_slett(klient, foer[0]))
+        ekte, moetes, inne = SqliteNotatlager.sett_inn_linje, threading.Barrier(2), []
+
+        def sett_inn(lager_, kortet_, linje):
+            inne.append(1)
+            try:
+                moetes.wait(2)
+            except threading.BrokenBarrierError:
+                pass
+            return ekte(lager_, kortet_, linje)
+
+        monkeypatch.setattr(SqliteNotatlager, "sett_inn_linje", sett_inn)
+        svarene = []
+
+        def trykk():
+            svarene.append(_angre(app_modul.app.test_client(), noekkel).status_code)
+
+        traadene = [threading.Thread(target=trykk, daemon=True) for _ in range(2)]
+        for traad in traadene:
+            traad.start()
+        for traad in traadene:
+            traad.join(20)
+        assert svarene == [303, 303] and len(inne) == 1
+        assert _rader(kortet, "notatlinje") == foer
 
     def test_to_trykk(self, klient, kortet):  # noqa: F811
         """Ville feilet hvis et nytt trykk på «Slett linja» mistet «Angre»,
@@ -364,8 +470,11 @@ class TestAngre:
         aksje, eller var brukt opp etterpå."""
         foer = _rader(kortet, "notatlinje")
         noekkel = _noekkelen(_slett(klient, foer[0]))
-        _angre(klient, noekkel, symbol=ANNEN)
+        svar = _angre(klient, noekkel, symbol=ANNEN)
         assert _rader(kortet, "notatlinje") == foer[1:]
+        # Story 8.59 (TH5 i 8.55): siden for den andre aksjen sier at det ikke gikk.
+        siden = _delene(_side(klient, svar.headers["Location"].split("#")[0]))[0]
+        assert svar.headers["Location"].startswith(f"/aksje/{ANNEN}?") and _tekst(siden).count(FEILET) == 1
         _angre(klient, noekkel)
         assert _rader(kortet, "notatlinje") == foer
 
@@ -529,6 +638,23 @@ class TestOverDeFerdigeListene:
         c.close()
         siden = _side(klient, "/min-liste")
         assert 'id="ferdige-lister"' not in siden and "Hver knapp er en ferdig liste" not in siden
+
+    def test_bare_de_mest_omsatte(self, klient, demobase, monkeypatch):  # noqa: F811
+        """Story 8.59 (TH12 i 8.55): ville feilet hvis teksten bare sto når det
+        finnes en liste for en bransje."""
+        ekte = ferdige_lister.begge
+        monkeypatch.setattr(ferdige_lister, "begge", lambda tilkobling: ({}, ekte(tilkobling)[1]))
+        siden, _panelet = _delene(_side(klient, "/min-liste"))
+        assert "/ferdig-liste?liste=" in siden and "/ferdig-liste?bransje=" not in siden
+        assert _tekst(siden).count("Hver knapp er en ferdig liste med opptil") == 1
+
+
+def test_knappene_er_minst_32_px_hoeye():
+    """Story 8.59 (AKF2 i 8.55, D10 28.12 kl. 16:14): ville feilet hvis «Slett
+    linja» og «Angre» var lavere enn de andre små knappene (.knapp.liten)."""
+    stilen = (ROT / "src" / "static" / "stil.css").read_text(encoding="utf-8")
+    ((regelen),) = re.findall(r":is\(\.slett-linje, \.angre-linje\) button \{([^}]*)\}", stilen)
+    assert "min-height: 32px;" in regelen
 
 
 def test_stegene_bak_spoersmaalstegnet(klient, demobase, monkeypatch):  # noqa: F811

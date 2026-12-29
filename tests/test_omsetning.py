@@ -47,7 +47,8 @@ NYE = ["NYA", "NYB", "NYC", "NYD", "NYE", "NYF"]
 
 class Kvote:
     """/api/user og /api/eod som EODHD teller dem: kall over dailyRateLimit
-    trekker fra extraLimit. dato er apiRequestsDate."""
+    trekker fra extraLimit, og apiRequests blir staaende paa grensen
+    (malinger.md §11). dato er apiRequestsDate."""
 
     def __init__(self, brukt=16, dato=date(2026, 10, 28), grense=20, bonus=463):
         self.brukt, self.dato, self.grense, self.bonus = brukt, dato, grense, bonus
@@ -69,7 +70,8 @@ class Kvote:
         self.kall.append(ticker)
         if self.brukt >= self.grense:
             self.bonus -= 1
-        self.brukt += 1
+        else:
+            self.brukt += 1
         start = date.fromisoformat(fra)
         return [
             {"date": (start + timedelta(days=i)).isoformat(), "close": KURS, "volume": VOLUM * (i % 3)}
@@ -167,6 +169,26 @@ class TestKvoten:
         assert kvote.kall == ["NYA.OL", "NYB.OL"]
         assert "STOPP: extraLimit er endret fra 463 til 462" in ut
         assert [rad[0] for rad in _radene()] == ["NYA", "NYB"]
+
+    def test_stopper_naar_dagsgrensen_synker_under_det_siste_kallet(self, tmp_path):
+        """Story 8.59 (TH1 i gjennomgangen). Ville feilet hvis maalingen ga
+        kode 0 naar apiRequests er over den nye dagsgrensen etter et kall.
+        Bare NYA maales, saa ingen kontroll foer et nytt kall kan se det, og
+        bonuskvoten er uroert."""
+        _fyll(date(2026, 10, 28))
+        kvote = Kvote(brukt=16)
+        ekte_hent = kvote.hent
+
+        def hent(*argumenter):
+            svar = ekte_hent(*argumenter)
+            kvote.grense = 10
+            return svar
+
+        kvote.hent = hent
+        kode, ut = _kjoer(tmp_path, kvote, koder=["NYA"])
+        assert (kode, kvote.kall, kvote.bonus) == (1, ["NYA.OL"], 463), ut
+        assert "STOPP: apiRequests er 17, over dagens 10." in ut
+        assert [rad[0] for rad in _radene()] == ["NYA"]
 
     def test_stopper_foer_et_kall_naar_extraLimit_er_endret(self, tmp_path):
         """Ville feilet hvis extraLimit bare ble sjekket etter kallene: den
@@ -284,6 +306,20 @@ class TestHentingenFoerst:
         kode, ut = _kjoer(tmp_path, kvote)
         assert (kode, kvote.kall) == (1, []), ut
         assert not lagring_sqlite.BASE_STI.exists()
+
+    def test_ingen_kall_naar_kalenderen_ikke_dekker_dagen(self, tmp_path):
+        """Story 8.59 (TH1 i 2.30). Ville feilet hvis maalingen gjettet paa
+        boersdagen: 01.01.2026 er boersen stengt, og boersdagen foer er i
+        2025, som kalenderen ikke har. Basen finnes, og fra kl. 23:45 stopper
+        ikke en manglende kurs maalingen, saa bare kalenderen stopper den, og
+        det skjer foer kvoten leses."""
+        _fyll(date(2026, 1, 2))
+        kvote = Kvote(brukt=0, dato=date(2026, 1, 1))
+        lest = []
+        kvote.les = lambda nokkel: lest.append(nokkel) or Kvote.les(kvote, nokkel)
+        kode, ut = _kjoer(tmp_path, kvote, klokke=datetime(2026, 1, 1, 22, 45, tzinfo=timezone.utc))
+        assert (kode, kvote.kall, lest) == (1, [], []), ut
+        assert "Målingen gjetter ikke på børsdagen (NFR-08). 0 kall brukt." in ut
 
 
 class TestSvarene2319:

@@ -4016,6 +4016,19 @@ Det vi lærte (forslag, som vi skriver om med egne ord i refleksjonsrapporten): 
 - Navnet uten «ASA» og overskriftsraden i «Dine egne aksjer» ble flettet kl. 20:43 ([`e1cd7342`](https://github.com/IBE160-2026/G74-lund-osen/commit/e1cd7342), #229), og steg 15 i del 2 av omvisningen kl. 21:13 ([`fb325ed0`](https://github.com/IBE160-2026/G74-lund-osen/commit/fb325ed0), #228).
 - Kl. 20:38 bestemte gruppen at teksten «Ingen kurser i basen ennå» står som den er før innleveringen, og den er ført som U174.
 
+### 29.12.2026: hva som er gjort
+Vi har gjort den ekte versjonen trygg å bruke hver dag, og rettet funnene fra våre egne gjennomganger.
+- Siste børsdag og hentingen (2.28 del 1–3): appen henter forrige børsdag når den åpnes, viser hvor mange kall som er brukt, og bare én henting kan gå om gangen. Første ekte bruk viste at dager kunne mangle, og at to hentinger samtidig kunne bruke kvoten dobbelt.
+- KI-teksten (4.5): retningssetningen bygger bare på fakta appen har regnet ut.
+- Målingen av omsetning (2.30): kall som ellers går tapt, brukes nå også på helligdager.
+- Notatene og listene (8.55 og 8.58): «Slett linja» med «Angre», og «Legg til i lista» for bransjelistene.
+- Små og lave punkter fra gjennomgangene (8.56, 8.57 og 8.59).
+- Den første ekte kveldskjøringen 28.12 gikk uten feil, og appmappa er bygget på nytt fra siste main.
+
+Det vi justerte underveis: endringer i lange avsnitt gjøres som små Edit og sjekkes med word-diff før commit. Prøvefeil settes tilbake med git checkout, ikke for hånd. Når flere grener er klare samtidig, flettes én om gangen og de andre rebases. Alt er bygget med testene først, gjennomgått med fire roller, prøvd med mutanter og kjørt i CI før fletting. En test som stoppet et ord som kunne leses som råd i 8.58, ble fanget av CI og rettet samme kveld.
+
+Gjenstår: tre rettinger på Børsometeret (8.60). Spesifikasjonen og svarene er klare, og den bygges med nye bilder. Planen videre er å bruke appen aktivt gjennom 2027.
+
 # Joakims oppføringer
 
 ## 25.09.2026 – Samarbeidet så langt

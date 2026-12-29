@@ -117,6 +117,18 @@ class TestPerioden:
         assert kall == ["F20"]
         assert "gruppa" not in ut
 
+    def test_perioden_begynner_foer_sommertiden(self, tmp_path, monkeypatch):
+        """Story 8.59 (TH2 i 2.30). Ville feilet hvis starten på perioden ble
+        regnet med sommertid fordi måledagen har det: 24.03.2027 kl. 23:45 er
+        vintertid og før perioden, så A måles 2. påskedag."""
+        monkeypatch.setattr(valg, "KVOTE", 1)
+        onsdag, paaskedag2 = date(2027, 3, 24), date(2027, 3, 29)
+        _basen(onsdag)
+        _rad("A20", 99000.5, _kl(onsdag, 23, 45))
+        kall, ut = _maal(tmp_path, 1, _kl(paaskedag2))
+        assert kall == ["A20"]
+        assert "1 aksjer i gruppa, 0 er alt målt" in ut
+
 
 class TestEnGangPerPeriode:
     """H3."""

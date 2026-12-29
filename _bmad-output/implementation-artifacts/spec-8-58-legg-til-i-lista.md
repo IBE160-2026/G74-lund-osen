@@ -2,8 +2,8 @@
 title: 'Story 8.58: «Legg til i lista» for bransjelistene'
 type: 'feature'
 created: '2026-12-28'
-updated: '2026-12-28T21:14'
-status: 'in-progress'
+updated: '2026-12-29T19:46'
+status: 'done'
 route: 'dispatch'
 baseline_commit: 'c57fdf08'
 context:
@@ -28,6 +28,8 @@ nederst. Basen, `data/` og `.env` er ikke lest, og ingen kall er gjort.
 *Lagt til 2026-12-28 (gruppens svar kl. 15:17):* svarene er 1a og ja til H1 og H2, og står
 ved hvert spørsmål. Alt utenom H2 bygges nå, og status er in-progress. H2 tas etter en
 rebase på main når 8.55 er flettet.
+
+*Lagt til 2026-12-29 (gruppens melding kl. 00:58):* 8.58 er flettet 28.12 i PR #266 (`d36c9742`), og status er done.
 
 ## Storyen
 
@@ -69,12 +71,14 @@ Slått opp 28.12 på `c57fdf08` (regel 3).
   aksje i bransjen som venter på å fjernes, fjernes fortsatt, og legges ikke til på nytt.
 - **L4 (når knappen vises):** bare når minst én aksje kan legges til. Den og teksten
   om den er borte når lista er full, og når alle i bransjelista er i lista eller venter.
-- **L5 (teksten):** over knappene står ««Legg til i lista» beholder aksjene du har, og
+- **L5 (teksten):** over knappene står ««Legg til i lista» tar med aksjene du har, og
   legger til 3: ‹navn›, ‹navn› og ‹navn›.» Får ikke alle plass, kommer også «4 får ikke
   plass, fordi appen følger høyst 18.» Tallene er eksempler. 18 regnes av `valg.TAK`,
   og navnene bindes med `med_og`.
   *Lagt til 2026-12-28 (ECH1 i gjennomgangen, gruppens svar kl. 16:56, 1a):* når en aksje
   venter på å fjernes, står også «Aksjer som venter på å fjernes, fjernes fortsatt.»
+  *Rettet 2026-12-29 (gruppens meldinger 28.12 kl. 22:10 og 29.12 kl. 00:58):* «tar med», ikke
+  «beholder», som siden alt sier (`3dbd04d4`).
 - **L6 (svaret først):** siden skriver ingenting før skjemaet sendes, som i dag.
 - **L7 (skrivingen):** en ny `Valglager`-metode lager ønskene i én transaksjon med
   skrivelås, og regner taket inne i låsen. Siden og metoden bruker den samme funksjonen
@@ -166,7 +170,7 @@ Det stemmer bare for «Bytt hele lista».
   22: …» Ny: «Ingenting endres før du velger der. «Bytt hele lista» gjør den ferdige lista
   til hele lista di ved neste henting etter kl. 22: …» Resten av setningen står. Etter
   «… og ønskene som venter, forsvinner.» kommer: «For en bransje kan du også velge «Legg til
-  i lista». Den beholder aksjene du har og ønskene som venter, og legger til de mest omsatte
+  i lista». Den tar med aksjene du har og ønskene som venter, og legger til de mest omsatte
   i bransjelista som du ikke følger, til lista har 18. Siden sier hvilke som legges til, og
   hvor mange som ikke får plass. Knappen vises ikke når lista er full, eller når appen alt
   følger alle i bransjelista.»
@@ -178,6 +182,9 @@ Det stemmer bare for «Bytt hele lista».
 rebaset på den.
 
 *Svar 28.12 kl. 15:17 (gruppens svar):* ja til H1 og H2. H2 tas etter rebasen.
+
+*Rettet 2026-12-29 (gruppens meldinger 28.12 kl. 22:10 og 29.12 kl. 00:58):* i H1 og i
+`docs/hjelp.md` står det nå «Den tar med aksjene du har», ikke «Den beholder aksjene du har».
 
 *Lagt til 2026-12-28 (gruppens melding kl. 19:10):* H2 er bygget etter rebasen på main med
 8.55 (`1407fee6`), med teksten over ordrett. Testen er `test_stegene_bak_spoersmaalstegnet` i
