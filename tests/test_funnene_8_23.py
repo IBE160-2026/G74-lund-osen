@@ -244,7 +244,11 @@ class TestBoersometeret:
         thead = html.split('<table class="boersometertabell">', 1)[1].split("</thead>", 1)[0]
         assert 'popovertarget="hjelp-tabell-endring"' in thead and 'popovertarget="hjelp-tabell-volum"' in thead
         vindu = html.split('id="hjelp-tabell-volum"', 1)[1][:3000]
-        assert "Lavt er under 1, vanlig fra 1 til og med 1,5, og høyt over 1,5" in vindu
+        # Story 8.60 (E3, gruppens svar 28.12 kl. 19:24): «under vanlig», ikke «lavt».
+        assert (
+            "Under vanlig er under 1, vanlig er fra 1 til og med 1,5, og høyt er over 1,5, "
+            "som gir utslag på interesse." in vindu
+        )
         endring = html.split('id="hjelp-tabell-endring"', 1)[1][:3000]
         assert "snittet av endringen for aksjene i bransjen som har kurs, og de teller like mye" in endring
 

@@ -240,7 +240,7 @@ class TestVolumtallet:
     )
     def test_tallet_skilles_fra_grensene(self, forhold, vist):
         """Gjennomgangen (BH2, ECH4): ville feilet med «1,50 (vanlig)» og
-        «1,50 (høyt)» ved siden av hverandre, eller «1,00 (lavt)». Story 8.23
+        «1,50 (høyt)» ved siden av hverandre, eller «1,00 (under vanlig)». Story 8.23
         (A4, brukertesten 10.11): alltid to desimaler, og et tall like ved en
         grense rundes mot siden det står på."""
         assert vis_volumforhold(forhold) == vist

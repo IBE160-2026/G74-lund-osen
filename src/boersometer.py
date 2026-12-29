@@ -70,7 +70,9 @@ BRANSJER = (
 # Størrelsen på ruta, etter volumforholdet (spesifikasjonen 8.6, «Avgjort»).
 LAV, VANLIG, HOEY = "lav", "vanlig", "hoey"
 # Ordet for størrelsen, i ruta for skjermleser og i tabellen.
-VOLUMORD = {LAV: "lavt", VANLIG: "vanlig", HOEY: "høyt"}
+# Story 8.60 (E3, gruppens svar 28.12 kl. 19:24): «under vanlig», ikke «lavt»,
+# fordi 0,95 leses som vanlig.
+VOLUMORD = {LAV: "under vanlig", VANLIG: "vanlig", HOEY: "høyt"}
 # Rammen, etter styrken (designregler.md §3).
 GUL, MOERK = "gul", "moerk"
 # Story 8.26 (gruppens ønske 11.11 kl. 17:44, tillegg 2): «Uten data» sa ikke
