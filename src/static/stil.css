@@ -1771,7 +1771,7 @@ p.investorboble .skjult { position: absolute; width: 1px; height: 1px; overflow:
 .slett-linje { grid-area: 1 / 2; margin: 0; align-self: start; }
 .linjekvittering { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .linjekvittering form { margin: 0; }
-:is(.notater, .notatpanel) :is(.slett-linje, .angre-linje) button { font: inherit; font-size: 14px; padding: 2px 12px; border: 1px solid var(--strek-2);
+:is(.notater, .notatpanel) :is(.slett-linje, .angre-linje) button { font: inherit; font-size: 14px; min-height: 32px; padding: 2px 12px; border: 1px solid var(--strek-2);
                                                                     border-radius: 999px; background: var(--hvit); color: var(--blekk); cursor: pointer; }
 :is(.notater, .notatpanel) :is(.slett-linje, .angre-linje) button:focus-visible { outline: 3px solid var(--blekk); outline-offset: 2px; }
 .alle-linjer summary { display: inline-block; cursor: pointer; margin: 0 0 6px; padding: 4px 12px; font-weight: 600; font-size: 14px;

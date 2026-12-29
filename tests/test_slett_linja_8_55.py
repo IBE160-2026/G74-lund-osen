@@ -648,6 +648,14 @@ class TestOverDeFerdigeListene:
         assert _tekst(siden).count("Hver knapp er en ferdig liste med opptil") == 1
 
 
+def test_knappene_er_minst_32_px_hoeye():
+    """Story 8.59 (AKF2 i 8.55, D10 28.12 kl. 16:14): ville feilet hvis «Slett
+    linja» og «Angre» var lavere enn de andre små knappene (.knapp.liten)."""
+    stilen = (ROT / "src" / "static" / "stil.css").read_text(encoding="utf-8")
+    ((regelen),) = re.findall(r":is\(\.slett-linje, \.angre-linje\) button \{([^}]*)\}", stilen)
+    assert "min-height: 32px;" in regelen
+
+
 def test_stegene_bak_spoersmaalstegnet(klient, demobase, monkeypatch):  # noqa: F811
     """S8, ordrett fra gruppens svar 28.12 kl. 14:58. Ville feilet hvis stegene
     manglet bak «?», ikke var en nummerert liste, setningen fra 8.28 sto igjen,
