@@ -5409,7 +5409,9 @@ AVTRYKK_I_PILENE = {
     # Rettet 2026-12-23 (story 2.28, AK3 i gjennomgangen, gruppens svar kl. 13:20): steg 8 sier
     # at forrige børsdag hentes før kl. 22 når den mangler, ikke bare første gang. Var 40d4fc43....
     # Story 8.57 (C7, gruppens svar 28.12 kl. 12:22): 19 kall når du følger 18 aksjer. Var cb7c24d4....
-    "Den ekte versjonen": "0461900a76031f50d9a3f3d58d2010ea7bd3bb36fc9ff5ec6124c862928b7ffa",
+    # Rettet 2026-12-29 (story 8.59, AK3 i 8.57, D8): «Med 18 aksjer er 1 til overs …», så 19 kall
+    # står én gang. Var 0461900a....
+    "Den ekte versjonen": "3b4db579361fa0d620ea33dafdf0505c8cd411c33f2fb742dff1bfb2c3333e3c",
     # Instruksjonen 08.11 kl. 13:00 (regel 19): utdraget fra designtavla 08.11
     # i «Dokumentene». Var d80b9ef9..., og cda0d0fd... med «kort fortalt»,
     # som test_de_gamle_ordene_staar_ikke_igjen ikke tillater.
@@ -5908,9 +5910,11 @@ class TestReadmeEtterDemoen:
         assert aksjer == len(AKSJEUNIVERS)
         assert f"Med {aksjer} aksjer brukes {per_henting} av {i_doegnet} kall, og {til_overs} er til overs." in pila
         med_taket = valg.TAK + 1
+        assert f"Med «Følg en aksje» kan du følge opptil {valg.TAK}, og da bruker en henting {med_taket}." in pila
+        # Rettet 2026-12-29 (story 8.59, AK3 i 8.57, D8): 19 kall står én gang. Var «Følger appen 18
+        # aksjer, brukes 19, og 1 er til overs, unntatt første gang, da lista tar det.»
         assert (
-            f"Følger appen {valg.TAK} aksjer, brukes {med_taket}, og {i_doegnet - med_taket} er til overs, "
-            "unntatt første gang, da lista tar det."
+            f"Med {valg.TAK} aksjer er {i_doegnet - med_taket} til overs, unntatt første gang, da lista tar det."
         ) in pila
         assert "Kallene som er til overs, går til nye forsøk samme kveld og til å måle omsetningen" in pila
         assert fp.kall_til_nye_forsoek(i_doegnet, i_doegnet, per_henting) == til_overs
