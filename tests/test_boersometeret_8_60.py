@@ -5,6 +5,7 @@ Testene bruker demobasen, laget i tmp_path av fixturen i conftest.py, som
 flytter BASE_STI. Ingen nett og ingen henting.
 """
 
+import json
 import os
 import re
 import shutil
@@ -275,6 +276,61 @@ def test_styrken_er_inne_i_ruta_i_nettleseren(klient, tmp_path, adresse, bredde)
     assert galt == [], galt
     if adresse == SISTE and bredde == 1280:
         assert "SGNT" in {x["symbol"] for x in r}, r
+
+
+GRENSER = r"""
+const li = document.querySelector('.kart li'), ut = [];
+for (const t of TILFELLER) {
+  const a = document.createElement('a');
+  a.className = `rute trinn-${t.trinn} nivaa-bredest-${t.nivaa} styrke-bredest` + (t.plass === 'ved' ? ' ved-bredest' : '')
+    + (t.ramme ? ` ramme-${t.ramme}` : '');
+  a.style.cssText = `inset:auto;left:0;top:0;width:${t.b}px;height:${t.h}px`;
+  a.innerHTML = `<span class="ticker">SGNT</span><span class="endring">${t.endring}</span><span class="styrke ${t.klasse}">${t.styrke}</span>`;
+  li.append(a);
+  const r = a.getBoundingClientRect(), s = a.children[2].getBoundingClientRect(), e = a.children[1].getBoundingClientRect();
+  const kant = parseFloat(getComputedStyle(a).borderLeftWidth) + (t.ramme ? 2 : 0);
+  ut.push({...t, kant,
+    inne: s.width > 1 && s.left >= r.left + kant && s.right <= r.right - kant + 0.5 && s.bottom <= r.bottom - kant + 0.5,
+    fritt: s.left >= e.right - 0.5 || s.top >= e.bottom - 0.5});
+  a.remove();
+}
+ferdig({ruter: ut});
+"""
+
+
+@pytest.mark.skipif(NETTLESER is None and not os.environ.get("CI"), reason="ingen Edge eller Chrome")
+def test_styrken_faar_plass_i_den_minste_ruta_som_godtas(klient, tmp_path):
+    """Gjennomgangen 29.12 (T1): demoen har ikke alle kombinasjonene, så hver
+    styrke måles i den minste ruta styrkeplass godtar, under og ved siden av
+    endringen. Ville feilet hvis plassen var regnet for liten for ringen,
+    rammen, «ikke vurdert» eller en lang endring."""
+    from boersometer import _tekstene, styrkeplass, tekstnivaa
+
+    tilfeller = []
+    for styrke in (0, 1, 2, 3, None):
+        for endring in (1.23, -12.34, 100.25):
+            rute = _rute(styrke, endring=endring)
+            tekst, styrketekst, ring = _tekstene(rute)
+            klasse = ("pille to-av-tre" if styrke == 2 else "pille tre-av-tre") if ring else ""
+            minste = {}
+            for b in range(50, 260):
+                for h in range(40, 106):
+                    plass, nivaa = styrkeplass(rute, b, h), tekstnivaa(b, h, "SGNT")
+                    if plass and nivaa < 3:
+                        minste.setdefault((plass, nivaa), (b, h))
+            tilfeller += [
+                {"plass": p, "nivaa": n, "b": b, "h": h, "endring": tekst, "styrke": styrketekst, "klasse": klasse}
+                | {"ramme": rute.ramme or "", "trinn": rute.fargetrinn}
+                for (p, n), (b, h) in minste.items()
+            ]
+    assert {(t["plass"], bool(t["ramme"])) for t in tilfeller} == {
+        (p, r) for p in ("under", "ved") for r in (True, False)
+    }
+    skript = f"const TILFELLER = {json.dumps(tilfeller)};\n{GRENSER}"
+    ruter = _kjoer(_html(klient, SISTE), tmp_path, 1280, skript)["ruter"]
+    assert len(ruter) == len(tilfeller)
+    galt = [r for r in ruter if not r["inne"] or not r["fritt"]]
+    assert galt == [], galt
 
 
 # --- E2: «ikke vurdert» følger samme regel ------------------------------------
