@@ -2,7 +2,7 @@
 title: "Skjermene i OSE Signal"
 status: aktiv
 created: 2026-11-22
-updated: 2026-12-29T19:46
+updated: 2026-12-29T20:31
 ---
 
 # Skjermene i OSE Signal
@@ -789,7 +789,7 @@ Ingen ny skjerm: det meste er tester, og vinduet når appen startes. «Slett lin
 
 ### 8.60 Tre rettinger på Børsometeret
 
-Ikke bygget: lagt i backlog 28.12, og bygges sammen med neste bilderunde. Bildene ved 8.6 og 8.23 viser Børsometeret slik det var 22.11. [Spesifikasjonen](../_bmad-output/implementation-artifacts/spec-8-60-boersometeret.md)
+Ingen nye bilder ennå: små ruter viser signalstyrken når den får plass, et volum under det vanlige heter «under vanlig», og forklaringen «Rammen» sier hva rammen gjelder. Bildene tas i neste bilderunde, og bildene ved 8.6 og 8.23 viser Børsometeret slik det var 22.11. Storyen er ikke flettet. [Spesifikasjonen](../_bmad-output/implementation-artifacts/spec-8-60-boersometeret.md)
 
 ## Epic 9: Dokumentasjon av prosessen
 

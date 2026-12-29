@@ -6047,14 +6047,14 @@ migrasjon, ingen API-kall, ingen nye bilder
 
 ### Story 8.60: Tre rettinger på Børsometeret
 
-*Lagt til 2026-12-28 (D12 i spec-8-59, gruppens svar kl. 16:14, og meldingen kl. 19:03).* **Status: backlog.** Bare spesifikasjonen er skrevet, og de sju spørsmålene (E1–E7) er besvart 28.12 kl. 19:24, alle som anbefalt. Den er [`spec-8-60-boersometeret.md`](../implementation-artifacts/spec-8-60-boersometeret.md). Bygges etter at 8.57, 8.58 og 8.59 er flettet, sammen med neste bilderunde.
+*Lagt til 2026-12-28 (D12 i spec-8-59, gruppens svar kl. 16:14, og meldingen kl. 19:03).* **Status: in-progress.** De sju spørsmålene (E1–E7) er besvart 28.12 kl. 19:24, alle som anbefalt. Spesifikasjonen er [`spec-8-60-boersometeret.md`](../implementation-artifacts/spec-8-60-boersometeret.md). Kode og tester er bygget 29.12 (gruppens melding kl. 19:53). Rebasen etter 8.59, gjennomgangen og bilderunden gjenstår.
 
 Som **bruker som leser Børsometeret** vil jeg se signalstyrken også i de lave rutene, og forstå ordet ved volumet og hva rammen gjelder, så kartet sier det samme som tabellen under.
 
 **Oppfyller:** FR-106 · **Begrenses av:** NFR-06, AD-7, regel 16, 21 og 22; ingen migrering og ingen kall
 
 **Kontroll — hva testene skal se etter:**
-- En lav rute med plass viser «N av 3» på linja med endringen, og plassen regnes for hver rute
+- En liten rute med plass viser «N av 3» eller «ikke vurdert» under endringen eller på linja med den, og plassen regnes for hver rute
 - Et volumforhold under 1 heter «under vanlig» i tabellen, for skjermleseren, i hjelpen og i omvisningen
 - «Rammen» sier at rammen viser signalet siste børsdag, og at bare den gule står en annen dag
 - **Ville feilet hvis:** en lav rute med plass manglet styrken, styrken ble kuttet, «lavt» sto igjen, eller forklaringen sa «også en annen dag»

@@ -2,8 +2,8 @@
 title: 'Story 8.60: tre rettinger på Børsometeret'
 type: 'bugfix'
 created: '2026-12-28'
-updated: '2026-12-28T19:23'
-status: 'draft'
+updated: '2026-12-29T20:31'
+status: 'in-progress'
 route: 'dispatch'
 baseline_commit: '3be9a348'
 context:
@@ -18,7 +18,9 @@ context:
 Skrevet 28.12 kl. 19:14 etter gruppens melding kl. 19:03 i `docs/ai-prompts/2026-12-28.md`.
 Grenen er `story-8-60-boersometeret`, fra `origin/main` (`3be9a348`).
 
-**Status: draft.** Ingen tester og ingen kode er skrevet, og ingen bilder er tatt. Storyen bygges
+*Rettet 2026-12-29:* kode og tester er bygget, se «Bygget 29.12» nederst. Bildene er ikke tatt.
+
+**Status 28.12: draft.** Ingen tester og ingen kode er skrevet, og ingen bilder er tatt. Storyen bygges
 sammen med neste bilderunde (D12 i spec-8-59, svaret 28.12 kl. 16:14).
 
 ## Hvor punktene står
@@ -248,3 +250,27 @@ Alle sju er som anbefalt. Tekstene i E3, E4 b og E6 er godkjent slik de står.
 3. Dokumentene: `docs/hjelp.md`, `epics.md`, `sprint-status.yaml` og `docs/skjermene.md`.
 4. Gjennomgangen med fire roller. Funn på middels eller høy venter på gruppen (regel 25).
 5. Bilderunden, med avtrykkene og høydene til slutt.
+
+## Bygget 29.12 (gruppens meldinger kl. 19:53 og 20:00)
+
+8.59 var ikke flettet, så grenen er rebaset på `d36c9742` og rebases en gang til etter 8.59.
+Kode og tester er ferdige for E1–E6, én commit for hvert svar: E3 `72a8c467`, E4 `d59d71d1`,
+E5 `61f8e2fc`, E1 `218194f6`, E2 `4cd29fd6` og E6 `bb416bfa`.
+
+**Avvik fra det som er regnet ut over:**
+- Endringen er halvfet med like brede sifre og er målt til opptil 0,57 em per tegn i Edge, ikke 0,5. Den
+  regnes derfor med 0,62 em, som koden alt bruker for halvfet skrift. Plassen ved siden av endringen er
+  om lag 10 px bredere enn i tabellen, for eksempel 115 px og ikke 104 for 1 av 3 uten ramme på nivå 1.
+- Styrken står under endringen når høyden holder, og på nivå 1 er det nok med 57 px uten ramme. BLGT,
+  MTFJ og FJSB (712 px) og SGNT (1008 px) har den derfor under, og SGNT og VRDS ved 712 px ved siden av.
+- HAVR får plass ved 712 px: ruta er 81 px bred og trenger 80,4.
+- Siste børsdag mangler styrken bare hos TROY (712 og 288 px) og HVLK (288 px), som har den mørke rammen.
+- `tests/test_de_smaa_tekstene_8_38.py` låste også setningen om rammen og er rettet med E4.
+- Fotnoten om «ikke vurdert» av en annen grunn følger ruta, så den står nå også der VRDS viser det på nivå 1.
+
+**Målt i Edge 29.12:** styrken er inne i ruta, ligger ikke oppå endringen og klemmer den ikke, ved vinduer på
+1280, 761, 390 og 320 px, siste børsdag, 1 uke og 05.10 (`test_styrken_er_inne_i_ruta_i_nettleseren`).
+Om de smale rutene ser trange ut, må gruppen fortsatt se på (punkt 1 under «Sjekkes før PR-en flettes»).
+
+**Gjenstår:** rebasen etter 8.59, tellingene, gjennomgangen med fire roller, og så bilderunden med de fem
+bildene, høydene og avtrykkene.

@@ -31,7 +31,7 @@
 # Rettet 2026-11-09 (gruppens svar 08.11 kl. 22:14): avgjoerelser som staar som en persons, som
 # «Marians beslutning», var gruppens, og svaret ble gitt i oekta for gruppen.
 generated: 09-24-2026 19:26
-last_updated: 29-12-2026 19:47
+last_updated: 29-12-2026 20:31
 project: G74-lund-osen
 project_key: NOKEY
 tracking_system: file-system
@@ -407,9 +407,9 @@ development_status:
   # grenen story-8-59-lave-punkter, rebaset paa d36c9742 29.12. Nummeret er gruppens.
   8-59-lave-punkter: review
   # Story 8.60 (2026-12-28, D12 i spec-8-59 og gruppens melding kl. 19:03): tre rettinger paa Boersometeret, sammen
-  # med neste bilderunde. Bare spesifikasjonen er skrevet. E1-E7 er besvart kl. 19:24, alle som
-  # anbefalt. Bygges etter at 8.57, 8.58 og 8.59 er flettet.
-  8-60-boersometeret: backlog
+  # med neste bilderunde. E1-E7 er besvart kl. 19:24, alle som anbefalt. Kode og tester er bygget
+  # 2026-12-29. Rebasen etter 8.59, gjennomgangen og bilderunden gjenstaar.
+  8-60-boersometeret: in-progress
   epic-8-retrospective: optional
 
   epic-9: in-progress
