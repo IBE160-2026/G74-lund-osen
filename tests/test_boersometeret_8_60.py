@@ -61,6 +61,58 @@ def _tekst(html: str) -> str:
     return re.sub(r"[ \t\r\n]+", " ", re.sub(r"<[^>]+>", "", html)).strip()
 
 
+# --- Gruppens ønske 29.12 kl. 22:37: tallene i «Volum mot vanlig» under hverandre
+
+
+def test_volumet_og_ordet_staar_i_samme_celle(klient):
+    """Ville feilet hvis tallet og ordet ble delt på to celler, eller hvis
+    mellomrommet mellom dem falt bort for skjermleseren."""
+    tabellen = _html(klient, SISTE).split('<table class="boersometertabell">', 1)[1].split("</table>", 1)[0]
+    cellene = [_tekst(re.findall(r"<td.*?</td>", rad, re.S)[2]) for rad in tabellen.split("<tr")[1:] if "<td" in rad]
+    assert "0,82 (under vanlig)" in cellene, cellene
+    assert all(re.fullmatch(r"\d+,\d\d \((under vanlig|vanlig|høyt)\)|–", celle) for celle in cellene), cellene
+
+
+VOLUMET = r"""
+const ut = [];
+for (const celle of document.querySelectorAll('table.boersometertabell tbody td:nth-child(3)')) {
+  const gang = document.createTreeWalker(celle, NodeFilter.SHOW_TEXT);
+  let node; do { node = gang.nextNode(); } while (!node.data.trim());
+  const start = node.data.search(/\S/), slutt = node.data.trimEnd().length, omraade = document.createRange();
+  omraade.setStart(node, start); omraade.setEnd(node, slutt);
+  const tall = omraade.getBoundingClientRect(), c = celle.getBoundingClientRect(), luft = parseFloat(getComputedStyle(celle).paddingRight);
+  const ordet = celle.querySelector('.volumord');
+  let o = null;
+  if (ordet) { const b = document.createRange(); b.selectNodeContents(ordet); o = b.getBoundingClientRect(); }
+  ut.push({tekst: node.data.trim(), ord: ordet && ordet.textContent, hoeyre: tall.right, topp: tall.top,
+    venstre: tall.left - c.left, ordvenstre: o && o.left, ordhoeyde: o && o.height, ordtopp: o && o.top,
+    inne: !o || o.right <= c.right - luft + 0.5, sifre: getComputedStyle(node.parentElement).fontVariantNumeric});
+}
+ferdig({ruter: ut, siden: document.documentElement.scrollWidth, vinduet: innerWidth});
+"""
+
+
+@pytest.mark.skipif(NETTLESER is None and not os.environ.get("CI"), reason="ingen Edge eller Chrome")
+@pytest.mark.parametrize("bredde", [1280, 761, 390])
+@pytest.mark.parametrize("adresse", [SISTE, ANNEN_DAG])
+def test_tallene_i_volumkolonnen_staar_under_hverandre(klient, tmp_path, adresse, bredde):
+    """Målt i Edge eller Chrome. Ville feilet hvis tallene flyttet seg etter
+    lengden på ordet, hvis ordene ikke begynte under hverandre, eller hvis
+    ordet ble brutt eller gikk ut av cella."""
+    svar = _kjoer(_html(klient, adresse), tmp_path, bredde, VOLUMET)
+    r = svar["ruter"]
+    med_ord = [x for x in r if x["ord"]]
+    assert len(r) == 18 and {x["ord"] for x in med_ord} == {"(under vanlig)", "(vanlig)", "(høyt)"}, r
+    # Streken for en aksje uten tall står også under tallene.
+    assert max(x["hoeyre"] for x in r) - min(x["hoeyre"] for x in r) < 0.5, r
+    assert max(x["ordvenstre"] for x in med_ord) - min(x["ordvenstre"] for x in med_ord) < 0.5, r
+    assert all(2 <= x["ordvenstre"] - x["hoeyre"] <= 8 for x in med_ord), r
+    assert all(x["inne"] and x["venstre"] >= 0 and abs(x["ordtopp"] - x["topp"]) < 4 for x in med_ord), r
+    assert len({round(x["ordhoeyde"]) for x in med_ord}) == 1, r
+    assert {x["sifre"] for x in r} == {"tabular-nums"}, r
+    assert svar["siden"] <= svar["vinduet"], svar
+
+
 # --- E3: «under vanlig» i stedet for «lavt» ----------------------------------
 
 

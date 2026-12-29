@@ -1296,6 +1296,11 @@ a.tilbake:focus-visible { outline: 3px solid var(--blekk); outline-offset: 2px; 
 :where(.side-oversikt) .bransjebaand .bransjesymbol { width: 15px; height: 15px; }
 /* Story 8.32 (gjennomgangen, GT2): ordet er ikke halvfett i en merket rad. */
 :where(.side-oversikt) table.boersometertabell .volumord { color: var(--dempet); font-weight: 400; }
+/* Story 8.60 (gruppens ønske 29.12 kl. 22:37): ordet har en fast bredde, plass til
+   «(under vanlig)», så tallene og ordene står under hverandre i alle radene. */
+:where(.side-oversikt) table.boersometertabell .volum { display: inline-grid; grid-template-columns: auto 6.5em; column-gap: 0.25em;
+                                                        white-space: nowrap; font-variant-numeric: tabular-nums; }
+:where(.side-oversikt) table.boersometertabell .volum > .volumord { text-align: left; }
 :where(.side-oversikt) .tabellboks.boersometerboks { margin-top: 12px; }
 /* Gruppens svar 26.10 kl. 15:21 (f): tabellen bak «Se tallene som tabell»,
    lukket som standard. summary er en knapp skjermleseren og Tab finner. */

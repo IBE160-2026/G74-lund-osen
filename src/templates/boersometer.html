@@ -179,7 +179,8 @@
               oversikten, også når ruta ikke har plass til det (FR-412). #}
           <td class="selskap"><a href="{{ aksjeadresse(rute.aksje.symbol) }}">{{ rute.aksje.navn }}</a><span class="skjult">, </span><span class="linje">{{ rute.aksje.symbol }}</span>{% if rute.aksje.symbol in utenfor %} <span class="utenformerke" title="{{ utenfor[rute.aksje.symbol] }}">Utenfor målingen</span>{% endif %}</td>
           <td class="tall">{% if rute.endring is not none %}<span class="{{ fortegn(rute.endring) }}">{{ rute.endring|tall('endring') }}</span>{% if rute.fra %} <span class="fra">fra {{ rute.fra|dato }}</span>{% endif %}{% elif rute.uten_data %}{{ uten_kurs_kort if rute.aldri_kurs else 'Ingen kurs den dagen' }}{% else %}–{% endif %}</td>
-          <td class="tall">{% if rute.volumforhold is not none %}{{ rute.volum_vist }} <span class="volumord">({{ rute.volumord }})</span>{% else %}–{% endif %}</td>
+          {#- Story 8.60 (gruppens ønske 29.12 kl. 22:37): tallene under hverandre, og ordet venstrestilt etter, i samme celle. #}
+          <td class="tall"><span class="volum">{% if rute.volumforhold is not none %}{{ rute.volum_vist }} <span class="volumord">({{ rute.volumord }})</span>{% else %}–{% endif %}</span></td>
           <td class="styrke tall">{% if rute.styrke is not none %}<span class="{% if rute.ramme == 'gul' and dagen == siste %}pille tre-av-tre{% elif rute.ramme == 'moerk' %}pille to-av-tre{% else %}styrketall{% endif %}">{{ rute.styrke }} av {{ antall_sjekker }}</span> {{ ettertid(rute.ettertid) }}{% elif rute.uten_data %}{{ uten_kurs_kort if rute.aldri_kurs else "–" }}{% else %}{{ rute.tekst or "–" }}{% endif %}</td>
         </tr>
         {%- endfor %}
