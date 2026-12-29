@@ -914,11 +914,11 @@ def test_styrkelinje_en_annen_dag_med_gul_ramme():
 
 
 def test_styrkelinje_uten_styrke_og_uten_data():
-    """Svar 2 (gjennomgangen, VG2 og VG4): en rute uten styrke har sin egen
-    grense, IKKE_VURDERT_PLASS, og en rute uten data har ingen linje. Ville
-    feilet hvis «ikke vurdert» brukte grensen for styrken (90 × 80 er nok for
+    """Svar 2 (gjennomgangen, VG2 og VG4): «ikke vurdert» er bredere enn
+    styrken, og en rute uten data har ingen linje. Ville feilet hvis «ikke
+    vurdert» ble regnet som like bred som styrken (90 × 80 er nok for
     «3 av 3», ikke for «ikke vurdert»), eller hvis en rute uten data fikk
-    linja."""
+    linja. Story 8.60 (E2): samme regel som styrken, med sin egen bredde."""
     from boersometer import Rute, styrkelinje
     from kursdata import Aksje
 
@@ -980,13 +980,14 @@ def test_vrds_viser_ikke_vurdert_ved_1280_px(klient):
 
 
 def test_grensen_for_ikke_vurdert_er_regnet_fra_stilen():
-    """Svar 2: grensen for «ikke vurdert» er regnet for 14 px som STYRKE: den
-    gule rammen, luften, symbolet, endringen og teksten, uten ring, med
+    """Svar 2: grensen for «ikke vurdert» er regnet for 14 px som styrken:
+    luften, symbolet, endringen og teksten, uten ring, med
     0,5 em per tegn. I Edge er «ikke vurdert» 74,83 px, 0,45 em per tegn
     (spesifikasjonen 8.2b). Ville feilet med en grense der teksten kunne
     kuttes, med en annen skrift enn ruta, eller med en grense som ikke er
-    lavere enn nivå 3."""
-    from boersometer import IKKE_VURDERT_PLASS, NIVAA_3
+    lavere enn nivå 3. Story 8.60 (E2): regnet for ruta selv, som ikke har
+    ramme, og ikke med IKKE_VURDERT_PLASS. På nivå 1 er endringen 11 px."""
+    from boersometer import NIVAA_3, UNDER, styrkeplass
     from markedsoversikt import IKKE_VURDERT
 
     rute = re.search(r"side-oversikt\) \.rute \{([^}]*)\}", STIL).group(1)
@@ -994,29 +995,37 @@ def test_grensen_for_ikke_vurdert_er_regnet_fra_stilen():
     linje = skrift * float(re.search(r"line-height: ([\d.]+)", rute).group(1))
     gap = int(re.search(r"gap: (\d+)px", rute).group(1))
     luft = [int(v) for v in re.search(r"padding: (\d+)px (\d+)px", rute).groups()]
-    ramme = int(
-        re.search(r"border: (\d+)px solid", _regel(".rute.ramme-gul, :where(.side-oversikt) .proeve.ramme-gul")).group(
-            1
-        )
-    )
     assert int(re.search(r"font-size: (\d+)px", _regel(".rute .styrke")).group(1)) == skrift
     linja = _regel(".rute .styrke.ikke-vurdert")
     assert "font-size" not in linja and "padding" not in linja and "border" not in linja, linja
-    hoeyde = 2 * ramme + 2 * luft[0] + 3 * linje + 2 * gap
-    bredde = 2 * ramme + 2 * luft[1] + 0.5 * skrift * len(IKKE_VURDERT)
-    assert IKKE_VURDERT_PLASS[1] >= hoeyde and IKKE_VURDERT_PLASS[0] >= bredde, (IKKE_VURDERT_PLASS, hoeyde, bredde)
-    assert IKKE_VURDERT_PLASS[0] < NIVAA_3[0] and IKKE_VURDERT_PLASS[1] < NIVAA_3[1]
+    liten = int(re.search(r"font-size: (\d+)px", _regel(".rute.nivaa-bredest-1 > .endring")).group(1))
+    hoeyde = 2 * luft[0] + 2 * linje + 1.2 * liten + 2 * gap
+    bredde = 2 * luft[1] + 0.5 * skrift * len(IKKE_VURDERT)
+    rute = _rute_uten_styrke()
+    assert styrkeplass(rute, bredde + 0.01, hoeyde + 0.01) == UNDER, (hoeyde, bredde)
+    assert styrkeplass(rute, bredde - 0.01, hoeyde + 0.01) is None, bredde
+    assert styrkeplass(rute, bredde + 0.01, hoeyde - 0.01) is None, hoeyde
+    assert bredde < NIVAA_3[0] and hoeyde < NIVAA_3[1]
+
+
+def _rute_uten_styrke():
+    from boersometer import Rute
+    from kursdata import Aksje
+
+    return Rute(Aksje("VRDS", "VRDS.OL", "Varde", "Industri"), 1.0, None, None, "signalet kunne ikke regnes")
 
 
 @pytest.mark.parametrize(
     ("b", "h", "ventet"),
-    [(104, 69, True), (103, 69, False), (104, 68, False), (125, 105, True)],
+    [(96, 65, True), (95, 65, False), (96, 56, False), (125, 105, True)],
 )
 def test_ikke_vurdert_plass(b, h, ventet):
-    """Svar 2. Ville feilet hvis grensen ikke var IKKE_VURDERT_PLASS, (104, 69)."""
-    from boersometer import ikke_vurdert_plass
+    """Svar 2. Ville feilet hvis grensen ikke var regnet for teksten. Story
+    8.60 (E2): uten den gule rammen, som ruta ikke har, er den 96 × 57 px,
+    ikke 104 × 69."""
+    from boersometer import UNDER, styrkeplass
 
-    assert ikke_vurdert_plass(b, h) is ventet
+    assert (styrkeplass(_rute_uten_styrke(), b, h) == UNDER) is ventet
 
 
 @pytest.mark.parametrize(
@@ -1184,7 +1193,9 @@ def test_fotnoten_for_en_annen_grunn_foelger_ruta_som_viser_det(klient):
     klasser = re.search(r'<div class="annen-grunn([^"]*)">', html).group(1).split()
     vrds = re.search(r'<a class="rute ([^"]*)"[^>]*>\s*<span class="ticker">VRDS</span>', html).group(1).split()
     assert klasser == [f"vis-{k.removeprefix('styrke-')}" for k in vrds if k.startswith("styrke-")], (klasser, vrds)
-    assert klasser == ["vis-bredest", "vis-smal"], klasser
+    # Story 8.60 (E2): plassen regnes for ruta selv, så VRDS viser det også i
+    # det smaleste kartet.
+    assert klasser == ["vis-bredest", "vis-smal", "vis-smalest"], klasser
     assert ":where(.side-oversikt) .annen-grunn { container-type: inline-size; }" in STIL
     for klasse in ("bredest", "bred", "smal", "smalest"):
         assert f":where(.side-oversikt) .annen-grunn:not(.vis-{klasse}) > .fotnote {{ position: absolute;" in STIL

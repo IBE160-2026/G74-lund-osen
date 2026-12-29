@@ -583,18 +583,14 @@ def annen_grunn_i_kartet(kartet: Kart) -> frozenset[str] | None:
     """Fotnoten for en annen grunn (gruppens svar 05.11 kl. 09:34, 1): None
     når ingen rute i kartet sier «ikke vurdert» av en annen grunn, også når
     kartet er tomt, og ellers klassene i Flate.tekst der minst én av dem
-    viser det for øyet, på nivå 3 eller på nivå 2 med plass til linja.
+    viser det for øyet, på nivå 3 eller på et annet nivå med plass til linja,
+    også nivå 1 (story 8.60, E2).
     Gjennomgangen (ECH1): stilen skjuler fotnoten for øyet i de andre
     klassene, som teksten i en rute, så skjermleseren leser begge."""
     ruter = [r for felt in kartet.felt for r in felt.ruter if r.rute.annen_grunn]
     if not ruter:
         return None
-    return frozenset(
-        klasse
-        for r in ruter
-        for klasse, nivaa in r.nivaa.items()
-        if nivaa == 3 or (nivaa in (2, 4) and klasse in r.styrke)
-    )
+    return frozenset(klasse for r in ruter for klasse, nivaa in r.nivaa.items() if nivaa == 3 or klasse in r.styrke)
 
 
 def vekt(rute: Rute) -> float:
@@ -707,11 +703,9 @@ NIVAA_3 = (126, 106)
 # (test_plassen_er_regnet_fra_stilen).
 UNDER, VED = "under", "ved"
 LITENSKRIFT, VEDMELLOM, TOMKANT = 11, 6, 2
-# Gruppens svar 04.11 kl. 20:53 og 20:56, 2: «ikke vurdert» på linja der
-# styrken ellers står, med en grense regnet for 14 px: den gule
-# rammen, luften, symbolet, endringen og teksten uten ring
+# E2: «ikke vurdert» på linja der styrken ellers står (gruppens svar 04.11
+# kl. 20:53 og 20:56, 2) følger samme regel
 # (test_grensen_for_ikke_vurdert_er_regnet_fra_stilen).
-IKKE_VURDERT_PLASS = (104, 69)
 # Gjennomgangen av svar 2 (ECH1): tallene fra stil.css som grunnplass regner
 # med: skriften i px, linjehøyden, mellomrommet, luften over og til siden,
 # rammen og bredden per tegn i em (test_grunnplass_er_regnet_fra_stilen).
@@ -888,12 +882,6 @@ def styrkeplass(rute: Rute, b: float, h: float) -> str | None:
     return None
 
 
-def ikke_vurdert_plass(b: float, h: float) -> bool:
-    """Om ruta har plass til «ikke vurdert» under symbolet og endringen
-    (gruppens svar 04.11 kl. 20:53 og 20:56, 2)."""
-    return b >= IKKE_VURDERT_PLASS[0] and h >= IKKE_VURDERT_PLASS[1]
-
-
 def _linjer(tekst: str, bredde: float, em: float = EM_PER_TEGN) -> int:
     """Hvor mange linjer teksten brytes til i bredde px, ord for ord, med
     em per tegn, EM_PER_TEGN eller HALVFET_EM. Et ord som er bredere enn
@@ -926,12 +914,10 @@ def styrkelinje(rute: Rute, b: float, h: float) -> bool:
     04.11 kl. 20:53 og 20:56, 1 (ECH1 i spesifikasjonen 8.2b): en annen dag
     står styrken i en rute med gul ramme bare når merket «3 av 3 siste
     børsdag» også får plass, og merket står bare på nivå 3. Svar 2: en rute
-    uten styrke har «ikke vurdert» på den linja, med sin egen grense, og en
-    rute uten data har ingen linje."""
+    uten styrke har «ikke vurdert» på den linja, med samme regel som styrken
+    (story 8.60, E2), og en rute uten data har ingen linje."""
     if rute.uten_data or (rute.ramme == GUL and not rute.er_siste):
         return False
-    if rute.uten_styrke:
-        return ikke_vurdert_plass(b, h)
     return styrkeplass(rute, b, h) is not None
 
 

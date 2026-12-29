@@ -274,3 +274,44 @@ def test_styrken_er_inne_i_ruta_i_nettleseren(klient, tmp_path, adresse, bredde)
     assert galt == [], galt
     if adresse == SISTE and bredde == 1280:
         assert "SGNT" in {x["symbol"] for x in r}, r
+
+
+# --- E2: «ikke vurdert» følger samme regel ------------------------------------
+
+
+def test_ikke_vurdert_foelger_samme_regel():
+    """E2. Ville feilet hvis «ikke vurdert» fortsatt hadde grensen 104 × 69,
+    regnet for den gule rammen, eller aldri sto ved siden av endringen."""
+    from boersometer import UNDER, VED, styrkelinje, styrkeplass
+
+    uten = _rute(None)
+    assert uten.uten_styrke == "ikke vurdert"
+    assert styrkeplass(uten, 100, 65) == UNDER and styrkelinje(uten, 100, 65)
+    assert styrkeplass(uten, 176, 50) == VED and styrkelinje(uten, 176, 50)
+    # Teksten er lengre enn «1 av 3», så ruta må være bredere.
+    assert styrkeplass(uten, 90, 120) is None and not styrkelinje(uten, 90, 120)
+    assert styrkeplass(uten, 130, 50) is None and styrkeplass(_rute(1), 130, 50) == VED
+
+
+def test_vrds_viser_ikke_vurdert_i_det_smale_kartet(klient):
+    """E2. Ville feilet hvis VRDS, som er lav og bred i kartet på 712 px,
+    manglet «ikke vurdert», så ruta så ut som en rute uten plass."""
+    klasser = _klassene(_html(klient, SISTE), "VRDS")
+    assert "nivaa-bred-1" in klasser, klasser
+    assert "styrke-bred" in klasser and "ved-bred" in klasser, klasser
+
+
+def test_fotnoten_staar_ogsaa_naar_ikke_vurdert_staar_paa_nivaa_1():
+    """E2. Fotnoten om en annen grunn står for øyet der en rute viser «ikke
+    vurdert». Ville feilet hvis en rute på nivå 1 med teksten ikke telte."""
+    from dataclasses import replace
+
+    from boersometer import SMAL, annen_grunn_i_kartet, bygg_boersometer, kart
+
+    rute = replace(_rute(None), tekst="for kort historikk")
+    assert rute.annen_grunn
+    kartet = kart(bygg_boersometer([rute]), (SMAL,))
+    felt = kartet.felt[0]
+    liten = replace(felt.ruter[0], nivaa={"smal": 1, "smalest": 1}, styrke=frozenset({"smal"}))
+    kartet = replace(kartet, felt=(replace(felt, ruter=(liten,)),))
+    assert annen_grunn_i_kartet(kartet) == {"smal"}

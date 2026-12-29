@@ -42,7 +42,6 @@ from boersometer import (
     bygg_rute,
     dagen_foer,
     fargetrinn,
-    ikke_vurdert_plass,
     indeks_for_dagen,
     kart,
     ramme,
@@ -1793,7 +1792,12 @@ class TestKartet:
                         # egen grense.
                         assert kr.rute.uten_styrke
                         # Gruppens svar 04.11 kl. 22:23, 1: en stor rute har styrken øverst.
-                        med_styrke = ventet == 4 or (ventet == 2 and ikke_vurdert_plass(rb - 2 * KANT, rh - 2 * KANT))
+                        # Story 8.60 (E2): samme regel som styrken, også på nivå 1.
+                        endring = tall(kr.rute.endring, "endring")
+                        plass = _styrken(
+                            rb - 2 * KANT, rh - 2 * KANT, ventet, endring, "ikke vurdert", False, bool(kr.rute.ramme)
+                        )
+                        med_styrke = ventet == 4 or plass is not None
                         assert (klasse in kr.styrke) == med_styrke, (klasse, kr.rute.aksje.symbol, rb, rh)
 
     def test_tekstnivaaet_paa_siden_er_det_kartet_regnet(self, klient):
@@ -1861,11 +1865,10 @@ class TestKartet:
                         # Story 8.60 (E1): plassen er regnet for ruta selv,
                         # også på nivå 1, under eller ved siden av endringen.
                         b_, h_ = rb - 2 * KANT, rh - 2 * KANT
-                        if symbol in uten_styrke:
-                            plass = "under" if ventet == 2 and ikke_vurdert_plass(b_, h_) else None
-                        else:
-                            ramme_ = "ramme-" in klasser[symbol]
-                            plass = _styrken(b_, h_, ventet, endringer[symbol], "1 av 3", piller[symbol], ramme_)
+                        # E2: «ikke vurdert» følger samme regel.
+                        linja = "ikke vurdert" if symbol in uten_styrke else "1 av 3"
+                        ramme_ = "ramme-" in klasser[symbol]
+                        plass = _styrken(b_, h_, ventet, endringer[symbol], linja, piller[symbol], ramme_)
                         med = symbol in med_styrke and (ventet == 4 or plass is not None)
                         assert (f"styrke-{klasse}" in klasser[symbol].split()) == med, (klasse, symbol, rb, rh)
                         ved = med and ventet != 4 and plass == "ved"
