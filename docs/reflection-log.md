@@ -4023,6 +4023,7 @@ Vi har gjort den ekte versjonen trygg å bruke hver dag, og rettet funnene fra v
 - Målingen av omsetning (2.30): kall som ellers går tapt, brukes nå også på helligdager.
 - Notatene og listene (8.55 og 8.58): «Slett linja» med «Angre», og «Legg til i lista» for bransjelistene.
 - Små og lave punkter fra gjennomgangene (8.56, 8.57 og 8.59).
+- Børsometeret (8.60): signalstyrken står også i små ruter når den får plass, et volum under det vanlige heter «under vanlig», og forklaringen og «?» sier hva rammen gjelder.
 - Den første ekte kveldskjøringen 28.12 gikk uten feil, og appmappa er bygget på nytt fra siste main.
 
 Det vi justerte underveis: endringer i lange avsnitt gjøres som små Edit og sjekkes med word-diff før commit. Prøvefeil settes tilbake med git checkout, ikke for hånd. Når flere grener er klare samtidig, flettes én om gangen og de andre rebases. Rettingene er bygget med testene først, og alt er gjennomgått med fire roller, prøvd med mutanter og kjørt i CI før fletting. En test som stoppet et ord som kunne leses som råd i 8.58, ble fanget av CI og rettet samme kveld.
