@@ -4,7 +4,8 @@ ferdige listene (gruppens svar 28.12.2026 kl. 12:20).
 Spesifikasjonen er spec-8-55-slett-linja-og-bunnteksten.md, AK4-AK6 og S3, S4,
 S5, S7 og S8, og ECH1, BL1-BL4 og TH1-TH4 i gjennomgangen (gruppens svar 28.12
 kl. 14:58). Hver test har feilet mot koden fra før byggingen, unntatt vaktene
-test_ikke_uten_lister og TH1-TH4, som dekker hull i testene. Docstringen sier hva
+test_ikke_uten_lister og TH1-TH4, som dekker hull i testene, og TH5-TH10 og TH12
+fra story 8.59, som er prøvd med hver sin mutant. Docstringen sier hva
 hver test fanger. Basene ligger under tmp_path (regel 22), ingen test gjør
 nettkall (AD-8), og notatene er oppdiktet (regel 16).
 """

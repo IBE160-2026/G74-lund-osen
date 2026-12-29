@@ -791,17 +791,17 @@ def test_dagen_er_ferdig_leser_sjekken_som_kveldsjobben(tmp_path, svaret, ventet
 
 @paa_windows
 def test_dagen_er_ferdig_gir_seg_etter_grensen(tmp_path):
-    """Story 8.59 (686, ECH3 i gjennomgangen av del 3, D1): den falske uv svarer
-    først etter rundt 9 sekunder, og grensen er 2. Ville feilet hvis vinduet
-    ventet på en sjekk som henger, regnet dagen som ferdig, lot sjekken eller
-    prosessene under den kjøre videre, eller ikke sa det i loggfila."""
+    """Story 8.59 (686, ECH3 i gjennomgangen av del 3, D1): den falske uv skriver
+    FERDIG med en gang, men er først ferdig etter rundt 9 sekunder, og grensen er 2.
+    Ville feilet hvis vinduet ventet på en sjekk som henger, regnet dagen som ferdig,
+    lot sjekken eller prosessene under den kjøre videre, eller ikke sa det i loggfila."""
     from test_dobbeltklikk import _funksjonen_i_start_ps1
 
     logg = tmp_path / "data" / "start.log"
     funksjonene = "\n".join(_funksjonen_i_start_ps1(n) for n in ("Ny-Datamappe", "Les-Delt", "Dagen-Er-Ferdig"))
     skript = f"$ErrorActionPreference = 'Stop'\n$Logg = '{logg}'\n{funksjonene}\n[string](Dagen-Er-Ferdig 2)"
     uv = (
-        'ping -n 10 127.0.0.1 >nul\r\necho svarte>"%~dp0svarte.txt"\r\necho FERDIG 2026-12-28: alt er der.\r\nexit /b 0'
+        'echo FERDIG 2026-12-28: alt er der.\r\nping -n 10 127.0.0.1 >nul\r\necho svarte>"%~dp0svarte.txt"\r\nexit /b 0'
     )
     start = time.monotonic()
     assert _med_falsk_uv(tmp_path, uv, skript) == ["False"]
