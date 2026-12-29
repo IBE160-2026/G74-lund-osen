@@ -2,7 +2,7 @@
 title: "Skjermene i OSE Signal"
 status: aktiv
 created: 2026-11-22
-updated: 2026-12-29T21:24
+updated: 2026-12-29T22:30
 ---
 
 # Skjermene i OSE Signal
@@ -521,11 +521,11 @@ Ikke bygget: «Ekstra, hvis tiden rekker», står som backlog i sprintstatusen. 
 
 ![Story 8.6, Børsometeret, i demoen med oppdiktede selskaper og kurser](skjermene/8-6-kartet.png)
 
-Børsometeret med én rute per aksje, samlet etter bransje, og snittet for bransjen i overskriften, eller «1 aksje» der bransjen har én aksje. Kontrollen sjekket at antallet bransjer og aksjer telles fra lista, at gult bare står ved 3 av 3 siste børsdag, og at siden sier «bransje» og ikke «sektor».
+Børsometeret med én rute per aksje, samlet etter bransje, og snittet for bransjen i overskriften, eller «1 aksje» der bransjen har én aksje. Signalstyrken står også i de små rutene når den får plass, fra 8.60. Kontrollen sjekket at antallet bransjer og aksjer telles fra lista, at gult bare står ved 3 av 3 siste børsdag, og at siden sier «bransje» og ikke «sektor».
 
 ![Story 8.6, Børsometeret, i demoen med oppdiktede selskaper og kurser](skjermene/8-6-maal-mot-boersen.png)
 
-«Mål mot børsen» med hovedindeksen som tall, som kom med 8.6b og ble et kort i 8.20b, og «Slik leser du børsometeret» med fargene, rammene og størrelsen på rutene, som erstattet «Hva fargene betyr» i 8.20b. Kontrollen sjekket at børsometeret ikke trenger nye kall eller en ny tabell. [Spesifikasjonen](../_bmad-output/implementation-artifacts/spec-8-6-boersometeret.md)
+«Mål mot børsen» med hovedindeksen som tall, som kom med 8.6b og ble et kort i 8.20b, og «Slik leser du børsometeret» med fargene, rammene og størrelsen på rutene, som erstattet «Hva fargene betyr» i 8.20b. Fra 8.60 sier «Rammen» også hva som gjelder når en annen dag er valgt. Kontrollen sjekket at børsometeret ikke trenger nye kall eller en ny tabell. [Spesifikasjonen](../_bmad-output/implementation-artifacts/spec-8-6-boersometeret.md)
 
 ### 8.7 Sjekk 2 og 3 i kursgrafen
 
@@ -633,7 +633,7 @@ Periodevalget på aksjesiden med en dag valgt: periodeknappene og datoen med «V
 
 ![Story 8.23, Funnene fra brukertesten 10.11 (del A), i demoen med oppdiktede selskaper og kurser](skjermene/8-23-boersometeret-tabellen.png)
 
-Tabellen under børsometeret, som står åpen fra start, med bransjeradene og «?» ved «Endring» og «Volum mot vanlig». Kontrollen sjekket at tabellen er åpen, at volumet mot vanlig har to desimaler, og at tallet og ordet ved det aldri sier ulikt. Kontrollen sjekket også at hver av de 17 delene fra brukertesten kan ses i demoen, og at hver del har en mutant som ble fanget. [Spesifikasjonen](../_bmad-output/implementation-artifacts/spec-8-23-funnene-fra-brukertesten.md)
+Tabellen under børsometeret, som står åpen fra start, med bransjeradene og «?» ved «Endring» og «Volum mot vanlig». Et volum under det vanlige heter «under vanlig», fra 8.60. Kontrollen sjekket at tabellen er åpen, at volumet mot vanlig har to desimaler, og at tallet og ordet ved det aldri sier ulikt. Kontrollen sjekket også at hver av de 17 delene fra brukertesten kan ses i demoen, og at hver del har en mutant som ble fanget. [Spesifikasjonen](../_bmad-output/implementation-artifacts/spec-8-23-funnene-fra-brukertesten.md)
 
 ### 8.24 Notatene, to ting etter flettingen
 

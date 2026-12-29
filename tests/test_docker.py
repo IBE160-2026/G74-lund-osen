@@ -2419,7 +2419,8 @@ DE_NYE_BILDENE = {
     # Story 8.23 (tillegg 3): 3136, med tabellen åpen fra start. Var 1682.
     # Story 8.26: 3136 -> 3095 (knappene i raden øverst, uten raden under demolinja).
     # Story 8.32: 3095 -> 3114, med setningen om tabellen i «Rammen» (en linje til).
-    "docs/appen/boersometeret-demo.png": ("/boersometer", 1280, 3114, FILENE_BAK_BOERSOMETERET),
+    # Story 8.60: 3114 -> 3524, tatt på nytt i demoen med 18 aksjer (8.35), målt i Edge 29.12.
+    "docs/appen/boersometeret-demo.png": ("/boersometer", 1280, 3524, FILENE_BAK_BOERSOMETERET),
     "docs/appen/min-liste-demo.png": ("/min-liste", 1280, 1155, FILENE_BAK_MIN_LISTE),
     # Story 8.20a: 3509, med datoen og pilene på egen linje ved 390 px. Var 3524.
     # Story 2.12: 3797, med «Dine egne aksjer» under tabellen.
@@ -2447,7 +2448,8 @@ DE_NYE_BILDENE = {
     # Story 8.26: 5021 -> 5083 (knappene i raden øverst, på flere linjer ved 390 px).
     # Story 8.26 (tilleggene 5–20): 5083 -> 5103, med «Uten ramme» i forklaringen (tillegg 7).
     # Story 8.32: 5103 -> 5142, med setningen om tabellen i «Rammen» (to linjer til ved 390 px).
-    "docs/appen/mobil/boersometeret-390-demo.png": ("/boersometer", 390, 5142, FILENE_BAK_BOERSOMETERET),
+    # Story 8.60: 5142 -> 5591, tatt på nytt i demoen med 18 aksjer (8.35), målt i Edge 29.12.
+    "docs/appen/mobil/boersometeret-390-demo.png": ("/boersometer", 390, 5591, FILENE_BAK_BOERSOMETERET),
     # Gruppens ønske 09.11 kl. 22:01: investorsiden for BRFE ved 390 px, sist
     # blant bildene ved 390 px, hele siden (1117 px).
     # Story 8.26 (tilleggene 5–20): 1117 -> 1155, med linja «Oppdatert …» (tillegg 17).
