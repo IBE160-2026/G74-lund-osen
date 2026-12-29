@@ -2,7 +2,7 @@
 title: "Kvalitetssikring"
 status: aktiv
 created: 2026-10-03
-updated: 2026-12-29T19:46
+updated: 2026-12-29T20:09
 ---
 
 # Kvalitetssikring

@@ -2,7 +2,7 @@
 title: 'Story 8.59: de lave punktene etter 2.28, 2.30, 8.55 og 8.56'
 type: 'chore'
 created: '2026-12-28'
-updated: '2026-12-29T19:46'
+updated: '2026-12-29T20:09'
 status: 'review'
 baseline_commit: '3be9a348'
 context:
