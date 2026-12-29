@@ -2,7 +2,7 @@
 title: 'Story 8.60: tre rettinger på Børsometeret'
 type: 'bugfix'
 created: '2026-12-28'
-updated: '2026-12-29T20:31'
+updated: '2026-12-29T21:15'
 status: 'in-progress'
 route: 'dispatch'
 baseline_commit: '3be9a348'
@@ -272,5 +272,47 @@ E5 `61f8e2fc`, E1 `218194f6`, E2 `4cd29fd6` og E6 `bb416bfa`.
 1280, 761, 390 og 320 px, siste børsdag, 1 uke og 05.10 (`test_styrken_er_inne_i_ruta_i_nettleseren`).
 Om de smale rutene ser trange ut, må gruppen fortsatt se på (punkt 1 under «Sjekkes før PR-en flettes»).
 
-**Gjenstår:** rebasen etter 8.59, tellingene, gjennomgangen med fire roller, og så bilderunden med de fem
-bildene, høydene og avtrykkene.
+### Gjennomgangen 29.12 (gruppens melding kl. 20:38)
+
+Fire roller, lest av samme økt som bygget storyen, ikke av egne agenter: kode (K), tester (T),
+tilgjengelighet (A) og tekst (X).
+
+| Funn | Nivå | Hva | Utfall |
+|---|---|---|---|
+| X1 | middels | «?» øverst på Børsometeret (`ramme_moerk` og `ramme_uten` i `src/hjelpetekster.py`) viser «2 av 3 siste børsdag: mørk ramme» og «uten ramme: 0 av 3 eller 1 av 3» også når en annen dag er valgt. Da står bare den gule rammen, og forklaringen på samme side sier det. E5 tok bort den samme setningen der, fordi den ikke stemmer | **Venter på gruppen** (regel 25). Spec-en sa at radene stemmer og står som før |
+| T1 | lav | Demoen har ikke alle kombinasjonene av ring, ramme, plass og lang endring, så grensene var ikke målt i nettleseren | Rettet: `test_styrken_faar_plass_i_den_minste_ruta_som_godtas` (`472ce9b7`) |
+| X2 | lav | Omvisningen viser rammene med 2 av 3 og 3 av 3, men sier ikke «siste børsdag» og har ikke «uten ramme». Den sier ikke noe annet enn «?» og hjelpen, bare mindre | Ført i `issues.md` |
+| X3 | lav | En annen dag står prøven uten ramme fortsatt ved «Rammen», uten setningen om den | Ført i `issues.md` |
+| K1 | lav | I ruter ned mot 50 px kuttes en endring med to sifre før komma med «…», og en med tre går ut i rammen ved 81 px. Det var slik før 8.60, og styrken gjør det ikke verre | Ført i `issues.md` |
+| A1 | lav | Større avstand mellom bokstavene (WCAG 1.4.12) er ikke målt for styrken ved siden av endringen | Ført i `issues.md` |
+
+**Det gruppen ba om å få sjekket:**
+- **Oppå eller kuttet:** nei. I 420 tilfeller ved de minste størrelsene ruta godtar, var styrken aldri utenfor
+  ruta eller oppå endringen (målt i Edge i klassen for det bredeste kartet). Sidene er målt ved fire bredder.
+- **«lavt» om volumet:** står ikke igjen i `src/`, `docs/hjelp.md` eller README-en, bare i kommentarer i
+  `boersometer.py` og `ki_prompt.py`. Demoens KI-tekster er ikke søkt i.
+- **«Rammen» og «Uten ramme»:** forklaringen og hjelpen sier det samme. «?» gjør det ikke en annen dag (X1),
+  og omvisningen sier mindre (X2).
+- **Rådordene:** `tests/test_raadordene_9_12.py` er grønn (4 tester). Den leser malene, hjelpetekstene og
+  omvisningen.
+- **Skjermleseren:** rekkefølgen i ruta er symbolet, endringen og styrken, som for øyet.
+
+**Mutantene**, én om gangen mot `tests/test_boersometeret_8_60.py`, alle fanget og satt tilbake med `git checkout`:
+
+| Mutant | Svar | Tester som feilet |
+|---|---|---|
+| Endringen regnet med 0,4 em ved siden av styrken | E1 | 2 |
+| Høyden av ringen teller ikke | E1 | 2 |
+| «ikke vurdert» får aldri plass | E2 | 2 |
+| «lavt» tilbake i `VOLUMORD` | E3 | 1 |
+| «Rammen» sier at begge rammene står en annen dag | E4 | 3 |
+| «Uten ramme» også en annen dag | E5 | 1 |
+| Endringen klemt til 7 px høyde i det smale kartet | målingen | 3 |
+| Styrken trukket 12 px inn over endringen i det bredeste kartet | målingen | 1, bare den nye testen (T1) |
+
+Før gjennomgangen ble fire til prøvd: rammen regnet for alle rutene, bredden av endringen utelatt, styrken bare
+på nivå 2, og linja uten rutenett. De ble fanget, men den siste først bare av testen som leser stilen. Derfor
+ble målingen gjort strengere i `193064b4`, og da ble den fanget i nettleseren også.
+
+**Gjenstår:** svaret på X1, rebasen etter 8.59, tellingene, og så bilderunden med de fem bildene, høydene og
+avtrykkene.
