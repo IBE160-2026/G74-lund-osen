@@ -170,6 +170,26 @@ class TestKvoten:
         assert "STOPP: extraLimit er endret fra 463 til 462" in ut
         assert [rad[0] for rad in _radene()] == ["NYA", "NYB"]
 
+    def test_stopper_naar_dagsgrensen_synker_under_det_siste_kallet(self, tmp_path):
+        """Story 8.59 (TH1 i gjennomgangen). Ville feilet hvis maalingen ga
+        kode 0 naar apiRequests er over den nye dagsgrensen etter et kall.
+        Bare NYA maales, saa ingen kontroll foer et nytt kall kan se det, og
+        bonuskvoten er uroert."""
+        _fyll(date(2026, 10, 28))
+        kvote = Kvote(brukt=16)
+        ekte_hent = kvote.hent
+
+        def hent(*argumenter):
+            svar = ekte_hent(*argumenter)
+            kvote.grense = 10
+            return svar
+
+        kvote.hent = hent
+        kode, ut = _kjoer(tmp_path, kvote, koder=["NYA"])
+        assert (kode, kvote.kall, kvote.bonus) == (1, ["NYA.OL"], 463), ut
+        assert "STOPP: apiRequests er 17, over dagens 10." in ut
+        assert [rad[0] for rad in _radene()] == ["NYA"]
+
     def test_stopper_foer_et_kall_naar_extraLimit_er_endret(self, tmp_path):
         """Ville feilet hvis extraLimit bare ble sjekket etter kallene: den
         er endret mellom foerste lesing og foerste kall."""
