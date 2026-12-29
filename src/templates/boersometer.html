@@ -210,8 +210,9 @@
       Ingen kurser i basen ennå. Hent dem med <code>{{ hentekommando }}</code>.
     </p>
   {% endif %}
-  {#- Story 8.38 (AK25): rammene som rader, med ruta og styrken som merker. #}
-  {{ hjelpevindu("hjelp-boersometer", "Børsometer", [("", ["boersometeret", "boersometeret_ruta"] + hjelp.rader("ramme_"))]) }}
+  {#- Story 8.38 (AK25): rammene som rader, med ruta og styrken som merker.
+      Story 8.60 (X1, gruppens svar 29.12 kl. 21:20): en annen dag står bare den gule rammen, så bare den raden står. #}
+  {{ hjelpevindu("hjelp-boersometer", "Børsometer", [("", ["boersometeret", "boersometeret_ruta"] + (hjelp.rader("ramme_") if dagen == siste else ["ramme_gul"]))]) }}
   {#- Story 8.17b: periodevalget. #}
   {% if bransjer %}{{ hjelpevindu("hjelp-perioden", "Periodene", [("", ["perioden_boersometeret", "foerste_knapp"] + (["foerste_knapp_demo"] if eksempeltall else []))]) }}{% endif %}
   {#- Story 8.23 (tillegg 3): «?» ved kolonnene i tabellen. #}

@@ -127,6 +127,17 @@ def test_uten_ramme_staar_ikke_en_annen_dag(klient, adresse, staar):
     assert tabellen in rammen
 
 
+@pytest.mark.parametrize(("adresse", "staar"), [(SISTE, True), (PERIODE, True), (ANNEN_DAG, False)])
+def test_hjelpen_om_rammen_har_bare_den_gule_en_annen_dag(klient, adresse, staar):
+    """X1 (gruppens svar 29.12 kl. 21:20). Ville feilet hvis «?» sa at 2 av 3
+    siste børsdag gir mørk ramme, eller hvem som er uten ramme, en annen dag,
+    der bare den gule rammen står, eller hvis radene manglet ellers."""
+    vinduet = _tekst(_html(klient, adresse).split('id="hjelp-boersometer"', 1)[1].split('id="hjelp-', 1)[0])
+    assert "siste børsdag: gul ramme" in vinduet, vinduet
+    assert ("siste børsdag: mørk ramme" in vinduet) is staar, vinduet
+    assert ("uten ramme: 0 av 3 eller 1 av 3" in vinduet) is staar, vinduet
+
+
 # --- E1: styrken under eller ved siden av endringen, regnet for hver rute ----
 
 STIL = (ROT / "src" / "static" / "stil.css").read_text(encoding="utf-8")
