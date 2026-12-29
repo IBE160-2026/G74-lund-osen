@@ -256,6 +256,7 @@ for (const rute of document.querySelectorAll('.kart .rute')) {
     ved: Math.abs((a.top + a.bottom) / 2 - (b.top + b.bottom) / 2) < 3 && a.left >= b.right,
     inne: a.left >= r.left + kant && a.right <= r.right - kant + 0.5 && a.top >= r.top + kant && a.bottom <= r.bottom - kant + 0.5,
     fritt: a.left >= b.right - 0.5 || a.top >= b.bottom - 0.5 || b.top >= a.bottom - 0.5,
+    klemt: e.scrollHeight > e.clientHeight + 2 && getComputedStyle(e).overflow === 'hidden',
     kuttet: e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflow === 'hidden'});
 }
 ferdig({ruter: ut});
@@ -270,7 +271,7 @@ def test_styrken_er_inne_i_ruta_i_nettleseren(klient, tmp_path, adresse, bredde)
     ruta eller lå oppå endringen, eller hvis endringen ble kuttet av den."""
     r = _kjoer(_html(klient, adresse), tmp_path, bredde, MAAL)["ruter"]
     assert len(r) > 5, r
-    galt = [x for x in r if not x["inne"] or not x["fritt"] or (x["ved"] and x["kuttet"])]
+    galt = [x for x in r if not x["inne"] or not x["fritt"] or x["klemt"] or (x["ved"] and x["kuttet"])]
     assert galt == [], galt
     if adresse == SISTE and bredde == 1280:
         assert "SGNT" in {x["symbol"] for x in r}, r
