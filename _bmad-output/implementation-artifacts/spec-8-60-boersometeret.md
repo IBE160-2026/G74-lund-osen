@@ -2,7 +2,7 @@
 title: 'Story 8.60: tre rettinger på Børsometeret'
 type: 'bugfix'
 created: '2026-12-28'
-updated: '2026-12-29T21:15'
+updated: '2026-12-29T21:24'
 status: 'in-progress'
 route: 'dispatch'
 baseline_commit: '3be9a348'
@@ -314,5 +314,7 @@ Før gjennomgangen ble fire til prøvd: rammen regnet for alle rutene, bredden a
 på nivå 2, og linja uten rutenett. De ble fanget, men den siste først bare av testen som leser stilen. Derfor
 ble målingen gjort strengere i `193064b4`, og da ble den fanget i nettleseren også.
 
-**Gjenstår:** rebasen etter 8.59, tellingene, og så bilderunden med de fem bildene, høydene og
-avtrykkene.
+**Rebaset 29.12 på `67d0adbe`** (8.59 flettet), med tellingene 196 storyer og «De 154 andre». Commitene fikk nye
+navn, og navnene over er fra før rebasen. Lista gammel → ny står i loggen 850.
+
+**Gjenstår:** bilderunden med de fem bildene, høydene og avtrykkene.

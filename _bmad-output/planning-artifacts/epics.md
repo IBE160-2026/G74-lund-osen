@@ -6047,7 +6047,7 @@ migrasjon, ingen API-kall, ingen nye bilder
 
 ### Story 8.60: Tre rettinger på Børsometeret
 
-*Lagt til 2026-12-28 (D12 i spec-8-59, gruppens svar kl. 16:14, og meldingen kl. 19:03).* **Status: in-progress.** De sju spørsmålene (E1–E7) er besvart 28.12 kl. 19:24, alle som anbefalt. Spesifikasjonen er [`spec-8-60-boersometeret.md`](../implementation-artifacts/spec-8-60-boersometeret.md). Kode og tester er bygget 29.12 (gruppens melding kl. 19:53). Rebasen etter 8.59, gjennomgangen og bilderunden gjenstår.
+*Lagt til 2026-12-28 (D12 i spec-8-59, gruppens svar kl. 16:14, og meldingen kl. 19:03).* **Status: in-progress.** De sju spørsmålene (E1–E7) er besvart 28.12 kl. 19:24, alle som anbefalt. Spesifikasjonen er [`spec-8-60-boersometeret.md`](../implementation-artifacts/spec-8-60-boersometeret.md). Kode og tester er bygget 29.12 (gruppens melding kl. 19:53). Gjennomgått og rebaset på main med 8.59 samme kveld. Bilderunden gjenstår.
 
 Som **bruker som leser Børsometeret** vil jeg se signalstyrken også i de lave rutene, og forstå ordet ved volumet og hva rammen gjelder, så kartet sier det samme som tabellen under.
 
