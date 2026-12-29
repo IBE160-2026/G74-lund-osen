@@ -2746,6 +2746,10 @@ def slett_linje(symbol: str):
         abort(400)
     noekkel = None
     try:
+        # Story 8.59 (ECH5 i 8.55, D9): er «Notater» slått av i en annen fane, står
+        # verken kvitteringen eller «Angre» på siden, så ingenting slettes.
+        if not innstillinger.les(g.tilkobling)[innstillinger.VIS_NOTATER]:
+            return redirect(_tilbake_til_notatene(post.aksje.symbol, request.form.get("vis")), code=303)
         lager = SqliteNotatlager(g.tilkobling)
         with _SLETTEDE_LAAS:
             kortet = lager.kort(post.aksje.symbol)

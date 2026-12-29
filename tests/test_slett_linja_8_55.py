@@ -20,8 +20,9 @@ import pytest
 import app as app_modul
 import boersdag
 import ferdige_lister
+import innstillinger
 import valg
-from lagring_sqlite import SqliteNotatlager
+from lagring_sqlite import SqliteNotatlager, aapne_base
 from test_notatkortet_8_37b import (  # noqa: F401  (fiksturene)
     AKSJE,
     ANNEN,
@@ -180,6 +181,25 @@ class TestSlettLinja:
             assert "den første linja" in del_
             assert f'action="{AKSJESIDEN}/notat/linje/slett"' not in del_
             assert f'action="/aksje/{ANNEN}/notat/linje/slett"' in del_
+
+    @pytest.mark.parametrize("sted", STEDENE)
+    def test_notater_er_slaatt_av(self, klient, kortet, sted):  # noqa: F811
+        """Story 8.59 (ECH5 i 8.55, D9 28.12 kl. 16:14): er «Notater» slått av i
+        en annen fane, sletter «Slett linja» fra en gammel side ingenting, og
+        svaret går tilbake til siden. Ville feilet hvis linja ble slettet uten
+        kvittering og uten «Angre»."""
+        tilkobling = aapne_base(kortet)
+        try:
+            innstillinger.sett(tilkobling, innstillinger.VIS_NOTATER, False)
+        finally:
+            tilkobling.close()
+        foer = _rader(kortet, "notatlinje")
+        svar = _slett(klient, foer[0], sted=sted)
+        assert _rader(kortet, "notatlinje") == foer
+        assert svar.status_code == 303 and "slettet=" not in svar.headers["Location"]
+        assert svar.headers["Location"].split("#")[0].split("?")[0] == STEDENE[sted][1]
+        assert klient.get(svar.headers["Location"].split("#")[0]).status_code == 200
+        assert not app_modul.SLETTEDE
 
     def test_navnet_paa_knappen(self, klient, demobase, klokka):  # noqa: F811
         """Story 8.59 (TH7 i 8.55): ville feilet hvis navnet for skjermleseren
