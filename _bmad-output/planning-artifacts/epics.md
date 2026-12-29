@@ -6019,9 +6019,31 @@ API-kall, ingen nye bilder
 - **Ville feilet hvis:** ønskene ble slettet, lista fikk 19, siden og skrivingen regnet ulikt, en
   aksje som venter på å fjernes, ble lagt til på nytt, eller 18 sto skrevet inn i teksten
 
-**Gjenstår:** steg 3 bak «?» ved de ferdige listene (H2), etter at 8.55 er flettet.
+**Gjenstår:** ingenting. Steg 3 bak «?» ved de ferdige listene (H2) er bygget 28.12, etter at 8.55 ble flettet.
 
 **Avhenger av:** 8.54 (én liste på «Er du sikker?»), og 8.55 for H2. **Én økt:** ja, én PR.
+
+### Story 8.59: De lave punktene etter 2.28, 2.30, 8.55 og 8.56
+
+*Lagt til 2026-12-29 (gruppens meldinger 28.12 kl. 15:51 og 16:14 og 29.12 kl. 00:58).* Spesifikasjonen er
+[`spec-8-59-lave-punkter.md`](../implementation-artifacts/spec-8-59-lave-punkter.md).
+
+Som **gruppen** vil vi at de lave punktene som sto åpne etter 2.28, 2.30 og 8.55, blir rettet eller
+lukket med en grunn, så testene dekker veiene gjennomgangene fant, og vinduet ikke blir stående.
+
+**Oppfyller:** D1–D11 i spesifikasjonen · **Begrenses av:** AD-7, AD-8, regel 16 og 22, ingen
+migrasjon, ingen API-kall, ingen nye bilder
+
+**Kontroll — hva testen ser etter:**
+- Sjekken av om dagen er hentet, gir seg etter 120 sekunder, og hentingen går som ellers (686)
+- «Slett linja» sletter ingenting når «Notater» er slått av i en annen fane (ECH5 i 8.55)
+- «Slett linja» og «Angre» er minst 32 px høye (AKF2 i 8.55)
+- Målingen gir kode 1 når dagsgrensen synker under det siste kallet (TH1), og 0 kall når
+  kalenderen ikke dekker dagen (701)
+- **Ville feilet hvis:** linja ble slettet uten at kortet vises, to «Angre» samtidig ga to linjer,
+  eller den falske kvoten i testene telte forbi 20
+
+**Avhenger av:** 8.55 (#264), 8.57 (#265) og 8.58 (#266). **Én økt:** ja, én PR.
 
 ---
 

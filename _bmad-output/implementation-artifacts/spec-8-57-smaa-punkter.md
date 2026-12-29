@@ -2,8 +2,8 @@
 title: 'Story 8.57: de små punktene'
 type: 'chore'
 created: '2026-12-28'
-updated: '2026-12-28T19:20'
-status: 'review'
+updated: '2026-12-29T19:46'
+status: 'done'
 baseline_commit: 'c57fdf08'
 context:
   - '{project-root}/CLAUDE.md'
@@ -21,6 +21,8 @@ Skrevet 28.12 kl. 12:15 (`date`) på grenen `story-8-57-smaa-punkter` i worktree
 Grunnlaget er gruppens melding 28.12 kl. 12:12 (vindu C) i `docs/ai-prompts/2026-12-28.md`.
 
 **Status: in-progress.** Gruppen svarte på c) 28.12 kl. 12:22 (se «Svarene»), og a) og c) bygges med testene først.
+
+*Lagt til 2026-12-29 (gruppens melding kl. 00:58):* 8.57 er flettet 28.12 i PR #265 (`a7cc1ca7`), og status er done.
 
 **Nummeret:** 8.57 er ledig. `git grep` på `origin/main` finner det ikke, og ingen gren har det i navnet.
 

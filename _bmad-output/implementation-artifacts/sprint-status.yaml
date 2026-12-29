@@ -31,7 +31,7 @@
 # Rettet 2026-11-09 (gruppens svar 08.11 kl. 22:14): avgjoerelser som staar som en persons, som
 # «Marians beslutning», var gruppens, og svaret ble gitt i oekta for gruppen.
 generated: 09-24-2026 19:26
-last_updated: 28-12-2026 19:20
+last_updated: 29-12-2026 19:47
 project: G74-lund-osen
 project_key: NOKEY
 tracking_system: file-system
@@ -397,10 +397,15 @@ development_status:
   8-56-lave-punkter: review
   # Story 8.57 (2026-12-28, gruppens meldinger kl. 12:12 og 12:22): de smaa punktene, bygget paa
   # grenen story-8-57-smaa-punkter, rebaset paa 1407fee6. Nummeret er gruppens.
-  8-57-smaa-punkter: review
+  # 2026-12-29 (gruppens melding kl. 00:58): flettet i #265 (a7cc1ca7) 28.12.
+  8-57-smaa-punkter: done
   # Story 8.58 (2026-12-28, gruppens svar kl. 15:17): «Legg til i lista» for bransjelistene (S10 fra 8.55), bygget
   # paa grenen story-8-58-legg-til-i-lista fra c57fdf08. H2 er bygget etter rebasen paa main med 8.55.
-  8-58-legg-til-i-lista: review
+  # 2026-12-29 (gruppens melding kl. 00:58): flettet i #266 (d36c9742) 28.12.
+  8-58-legg-til-i-lista: done
+  # Story 8.59 (2026-12-28, gruppens svar kl. 16:14): de lave punktene etter 2.28, 2.30, 8.55 og 8.56, bygget paa
+  # grenen story-8-59-lave-punkter, rebaset paa d36c9742 29.12. Nummeret er gruppens.
+  8-59-lave-punkter: review
   epic-8-retrospective: optional
 
   epic-9: in-progress
