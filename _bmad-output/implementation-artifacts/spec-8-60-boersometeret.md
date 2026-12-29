@@ -2,7 +2,7 @@
 title: 'Story 8.60: tre rettinger på Børsometeret'
 type: 'bugfix'
 created: '2026-12-28'
-updated: '2026-12-29T21:24'
+updated: '2026-12-29T22:40'
 status: 'in-progress'
 route: 'dispatch'
 baseline_commit: '3be9a348'
@@ -317,4 +317,12 @@ ble målingen gjort strengere i `0d7eb09c`, og da ble den fanget i nettleseren o
 **Rebaset 29.12 på `67d0adbe`** (8.59 flettet), med tellingene 196 storyer og «De 154 andre». Commitene fikk nye
 navn, og navnene over er byttet til de nye. Lista gammel → ny står i loggen 850.
 
-**Gjenstår:** bilderunden med de fem bildene, høydene og avtrykkene.
+**Lagt til 29.12 (gruppens ønske kl. 22:37):** i kolonnen «Volum mot vanlig» i tabellen står tallene under
+hverandre, og ordet står venstrestilt rett etter, i samme celle (`fe1c8728`). Streken for en aksje uten tall står
+også under tallene. `test_tallene_i_volumkolonnen_staar_under_hverandre` måler det i nettleseren ved 1280, 761 og
+390 px. Den feilet på koden før endringen, der høyrekantene sto opptil 103 px fra hverandre.
+
+**Bildene:** de fem er tatt på nytt 29.12, 3524 px høyt ved 1280 px og 5591 px ved 390 px. Bildene av oversikten og
+aksjesiden trenger bare nye avtrykk, fordi HTML-en er lik main.
+
+**Gjenstår:** gruppens lesing i demoen, og avtrykkene.
