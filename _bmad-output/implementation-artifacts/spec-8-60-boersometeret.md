@@ -2,8 +2,8 @@
 title: 'Story 8.60: tre rettinger på Børsometeret'
 type: 'bugfix'
 created: '2026-12-28'
-updated: '2026-12-29T22:40'
-status: 'in-progress'
+updated: '2026-12-29T22:43'
+status: 'review'
 route: 'dispatch'
 baseline_commit: '3be9a348'
 context:
@@ -232,10 +232,12 @@ Alle sju er som anbefalt. Tekstene i E3, E4 b og E6 er godkjent slik de står.
 
 ### Sjekkes før PR-en flettes
 
-- [ ] (1) E1 b er regnet ut, ikke målt: se på de smale rutene i appen etter bilderunden, og gå over til a
+*Sjekket 29.12:* gruppen leste i demoen og svarte «lest».
+
+- [x] (1) E1 b er regnet ut, ikke målt: se på de smale rutene i appen etter bilderunden, og gå over til a
   hvis det blir trangt.
-- [ ] (2) E3: bekreft at «under vanlig» er ordet gruppen valgte 23.12.
-- [ ] (3) E4 b og E6: gruppen leser tekstene i appen og bildene før fletting.
+- [x] (2) E3: bekreft at «under vanlig» er ordet gruppen valgte 23.12.
+- [x] (3) E4 b og E6: gruppen leser tekstene i appen og bildene før fletting.
 
 ## Det som ikke gjøres
 
@@ -325,4 +327,4 @@ også under tallene. `test_tallene_i_volumkolonnen_staar_under_hverandre` måler
 **Bildene:** de fem er tatt på nytt 29.12, 3524 px høyt ved 1280 px og 5591 px ved 390 px. Bildene av oversikten og
 aksjesiden trenger bare nye avtrykk, fordi HTML-en er lik main.
 
-**Gjenstår:** gruppens lesing i demoen, og avtrykkene.
+**Avtrykkene** i `tests/test_docker.py` er regnet på nytt på 20 steder. **Gjenstår:** hele settet i CI, og flettingen.
