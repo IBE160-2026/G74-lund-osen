@@ -790,6 +790,38 @@ def test_dagen_er_ferdig_leser_sjekken_som_kveldsjobben(tmp_path, svaret, ventet
 
 
 @paa_windows
+def test_dagen_er_ferdig_gir_seg_etter_grensen(tmp_path):
+    """Story 8.59 (686, ECH3 i gjennomgangen av del 3, D1): den falske uv svarer
+    først etter rundt 9 sekunder, og grensen er 2. Ville feilet hvis vinduet
+    ventet på en sjekk som henger, regnet dagen som ferdig, lot sjekken eller
+    prosessene under den kjøre videre, eller ikke sa det i loggfila."""
+    from test_dobbeltklikk import _funksjonen_i_start_ps1
+
+    logg = tmp_path / "data" / "start.log"
+    funksjonene = "\n".join(_funksjonen_i_start_ps1(n) for n in ("Ny-Datamappe", "Les-Delt", "Dagen-Er-Ferdig"))
+    skript = f"$ErrorActionPreference = 'Stop'\n$Logg = '{logg}'\n{funksjonene}\n[string](Dagen-Er-Ferdig 2)"
+    uv = (
+        'ping -n 10 127.0.0.1 >nul\r\necho svarte>"%~dp0svarte.txt"\r\necho FERDIG 2026-12-28: alt er der.\r\nexit /b 0'
+    )
+    start = time.monotonic()
+    assert _med_falsk_uv(tmp_path, uv, skript) == ["False"]
+    assert "svarte ikke innen 2 sekunder" in logg.read_text(encoding="utf-8")
+    time.sleep(max(0.0, 12 - (time.monotonic() - start)))
+    assert not (tmp_path / "falsk" / "svarte.txt").exists(), "den falske uv ble ikke stoppet"
+
+
+def test_grensen_for_sjekken_er_120_sekunder_og_hentingen_har_ingen():
+    """D1 (gruppens svar 28.12 kl. 16:14): ville feilet hvis grensen var en
+    annen enn -Sjekkgrense i kveldshenting.ps1, eller Kjoer-Steg fikk en
+    grense: en henting som stoppes midt i, kan ha brukt kall uten å lagre."""
+    from test_dobbeltklikk import _funksjonen_i_start_ps1
+
+    assert "[int]$Sjekkgrense = 120," in _kode(JOBBEN)
+    assert _funksjonen_i_start_ps1("Dagen-Er-Ferdig").startswith("function Dagen-Er-Ferdig([int]$Sekunder = 120) {")
+    assert "$prosess.WaitForExit()" in _funksjonen_i_start_ps1("Kjoer-Steg")
+
+
+@paa_windows
 @pytest.mark.parametrize(
     ("koden", "linjene"),
     [

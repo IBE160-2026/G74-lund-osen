@@ -475,17 +475,27 @@ if (-not $klar) { Stopp "appen svarte ikke etter 2 minutter. Lukk vinduet og dob
 # og vinduet viser ingenting. Sann bare med kode 0 og nøyaktig én linje som
 # begynner med FERDIG og datoen, som i kveldshenting.ps1. Kjoer-Steg endres
 # ikke, fordi installasjonstesten kjører den alene.
-function Dagen-Er-Ferdig {
+# Story 8.59 (ECH3, D1): svarer ikke sjekken innen grensen, stoppes den med
+# prosessene under, og dagen regnes som ikke ferdig, så hentingen går som ellers.
+# Hentingen har ingen grense, fordi den kan ha brukt kall uten å lagre.
+function Dagen-Er-Ferdig([int]$Sekunder = 120) {
     Ny-Datamappe
     $ut = [IO.Path]::GetTempFileName()
     $feil = [IO.Path]::GetTempFileName()
     try {
         $prosess = Start-Process -FilePath 'uv' -ArgumentList 'run', '--no-sync', 'python', 'src/dagen_ferdig.py' -NoNewWindow -PassThru -RedirectStandardOutput $ut -RedirectStandardError $feil
         $null = $prosess.Handle
-        $prosess.WaitForExit()
-        $kode = $prosess.ExitCode
+        if ($prosess.WaitForExit($Sekunder * 1000)) {
+            $kode = $prosess.ExitCode
+            $utfall = "kode $kode"
+        } else {
+            try { & taskkill.exe /T /F /PID $prosess.Id 2>&1 | Out-Null } catch { }
+            $null = $prosess.WaitForExit(5000)
+            $kode = -1
+            $utfall = "svarte ikke innen $Sekunder sekunder"
+        }
         $tekst = Les-Delt $ut
-        $hode = "=== $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss') Kl. 22: sjekker dagen: uv run --no-sync python src/dagen_ferdig.py (kode $kode) ==="
+        $hode = "=== $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss') Kl. 22: sjekker dagen: uv run --no-sync python src/dagen_ferdig.py ($utfall) ==="
         [IO.File]::AppendAllText($script:Logg, $hode + "`r`n" + $tekst + (Les-Delt $feil) + "`r`n", (New-Object Text.UTF8Encoding($false)))
     } finally {
         Remove-Item -LiteralPath $ut, $feil -ErrorAction SilentlyContinue
