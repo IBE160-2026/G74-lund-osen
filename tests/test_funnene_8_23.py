@@ -199,10 +199,12 @@ class TestBoersometeret:
     def test_smaa_ruter_viser_endringen_og_styrken(self):
         """Ville feilet hvis nivå 1 skjulte endringen, som før brukertesten.
         Gjennomgangen (BH3, ECH3): styrken står i lappen der den ikke får
-        plass, og på nivå 2 skjules den uten styrke-N, som svaret 04.11 sa."""
+        plass, og på nivå 2 skjules den uten styrke-N, som svaret 04.11 sa.
+        Story 8.60 (E1): det gjelder også nivå 1."""
         for b in ("bredest", "bred", "smal", "smalest"):
             skjult = STIL.split(f".rute.nivaa-{b}-0 > .ticker", 1)[1].split("{", 1)[0]
-            assert f"nivaa-{b}-1 > .endring" not in skjult and f"nivaa-{b}-1 > .styrke" in skjult, b
+            assert f"nivaa-{b}-1 > .endring" not in skjult, b
+            assert f"nivaa-{b}-1:not(.styrke-{b}) > .styrke" in skjult, b
             assert f"nivaa-{b}-2:not(.styrke-{b}) > .styrke" in skjult, b
             vis = STIL.split(f".rute.nivaa-{b}-1 > .endring {{", 1)[1].split("}", 1)[0]
             assert "font-size: 11px" in vis and "display: block" in vis, b

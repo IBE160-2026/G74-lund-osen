@@ -529,8 +529,9 @@ class Kartrute:
     """En rute i kartet: plassen i prosent av feltet under overskriften per
     flate, og hvor mye tekst som står synlig per klasse i Flate.tekst (0
     ingen, 1 symbolet, 2 også endringen, 3 også merket og grunnen). styrke
-    er klassene der ruta står på nivå 2 og har plass til styrken under
-    endringen (gruppens svar 04.11 kl. 19:21), og en annen dag ikke har gul
+    er klassene der ruta står på nivå 1 eller 2 og har plass til styrken under
+    endringen (gruppens svar 04.11 kl. 19:21) eller ved siden av den (story
+    8.60, E1), og en annen dag ikke har gul
     ramme (svaret kl. 20:53 og 20:56, 1). For en rute uten styrke er det
     klassene der «ikke vurdert» har plass (svar 2). grunn er klassene der
     ruta står på nivå 3 og har plass til hele grunnen (gjennomgangen av
@@ -551,6 +552,9 @@ class Kartrute:
     # Svaret på S2 (10.12 kl. 00:05): klassene der merket «Utenfor målingen»
     # har plass under endringen i en stor rute (utenforplass).
     utenfor: frozenset[str] = frozenset()
+    # Story 8.60 (E1): klassene der styrken står på linja med endringen i en
+    # liten rute, ikke under den (styrkeplass). De er også i styrke.
+    ved: frozenset[str] = frozenset()
 
 
 @dataclass(frozen=True)
@@ -689,18 +693,22 @@ def _nivaa_ved(
             navn, merke, grunn = linjene
             styrke = not rute.uten_data and (merke or not (rute.ramme == GUL and not rute.er_siste))
             return 4, styrke, grunn, merke, navn
-    return nivaa, nivaa == 2 and styrkelinje(rute, b, h), nivaa == 3 and grunnplass(rute, b, h), False, False
+    # Story 8.60 (E1): styrken også på nivå 1, der den får plass.
+    return nivaa, nivaa in (1, 2) and styrkelinje(rute, b, h), nivaa == 3 and grunnplass(rute, b, h), False, False
 
 
 # Bredden og høyden ruta må ha for nivå 3, med teksten på 14 px.
 NIVAA_3 = (126, 106)
-# Gruppens svar 04.11 kl. 19:21: styrken har sin egen, lavere grense, plass
-# til én linje til under symbolet og endringen. Regnet for 14 px med ringen
-# («3 av 3» i pillen) og den gule rammen, og målt i Edge (spesifikasjonen
-# 8.2b, «Rettet 04.11 kl. 19:21», og test_styrkens_grense_er_regnet_fra_stilen).
-STYRKE = (81, 75)
+# Story 8.60 (E1 b, gruppens svar 28.12 kl. 19:24): plassen til styrken i en
+# liten rute regnes for ruta selv (styrkeplass), ikke med én grense for alle.
+# UNDER er på en egen linje under endringen, VED på linja med endringen, med
+# VEDMELLOM px mellom (klassen ved-N i stil.css). Endringen er LITENSKRIFT px
+# på nivå 1, og en rute uten endring har kanten TOMKANT px i stedet for rammen
+# (test_plassen_er_regnet_fra_stilen).
+UNDER, VED = "under", "ved"
+LITENSKRIFT, VEDMELLOM, TOMKANT = 11, 6, 2
 # Gruppens svar 04.11 kl. 20:53 og 20:56, 2: «ikke vurdert» på linja der
-# styrken ellers står, med en grense regnet for 14 px som STYRKE: den gule
+# styrken ellers står, med en grense regnet for 14 px: den gule
 # rammen, luften, symbolet, endringen og teksten uten ring
 # (test_grensen_for_ikke_vurdert_er_regnet_fra_stilen).
 IKKE_VURDERT_PLASS = (104, 69)
@@ -712,7 +720,7 @@ RUTESKRIFT, RUTELINJE, RUTEGAP, RUTELUFT, RUTERAMME, EM_PER_TEGN = 14, 1.2, 1, (
 # Symbolet 22 px halvfett og styrken øverst, navnet 12,5 px under, og
 # endringen 28 px halvfett nederst, med luft 10 og 12 px og STORGAP mellom
 # linjene og STORMELLOM mellom symbolet og styrken (stil.css). Grensen er
-# regnet som NIVAA_3 og STYRKE for det bredeste: AKRBP, fem tegn, med
+# regnet som NIVAA_3 for det bredeste: AKRBP, fem tegn, med
 # «ikke vurdert» ved siden av, og «Uten data» i 28 px, med 0,62 em per tegn i
 # halvfet skrift og EM_PER_TEGN ellers, og for høyden uten merket og grunnen
 # (test_grensen_for_store_ruter_er_regnet_fra_stilen).
@@ -728,6 +736,8 @@ STORE_KLASSER = frozenset({"bredest"})
 # Ringen rundt «3 av 3» og «2 av 3»: luften til siden i px (0,45 rem) og den
 # tykkeste kanten, som i test_styrkens_grense_er_regnet_fra_stilen.
 PILLELUFT, PILLEKANT = 0.45 * 16, 2
+# Story 8.60 (E1): luften over og under i ringen (0,05 rem).
+PILLELUFT_OVER = 0.05 * 16
 # Bredden per tegn i halvfet skrift, i em, som i grensen over.
 HALVFET_EM = 0.62
 # Gjennomgangen av svar 4 (ECH1): symbolet i 22 px halvfett er bredere enn
@@ -756,14 +766,20 @@ def stor_bredde(symbol: str, styrke: str | None, pille: bool, endring: str) -> f
     return max(topp, luft + HALVFET_EM * STORENDRING * len(endring))
 
 
-def _stor_bredde(rute: Rute) -> float:
-    """stor_bredde for ruta, med teksten og ringen som i boersometer.html."""
+def _tekstene(rute: Rute) -> tuple[str, str | None, bool]:
+    """Endringen og styrken slik de står i ruta, og om styrken har ringen,
+    som i boersometer.html."""
     if rute.endring is not None:
         endring = tall(rute.endring, "endring")
     else:
         endring = UTEN_DATA if rute.uten_data else "–"
     styrke = None if rute.uten_data else rute.uten_styrke or f"{rute.styrke} av {ANTALL_SJEKKER}"
-    pille = rute.ramme == MOERK or (rute.ramme == GUL and rute.er_siste)
+    return endring, styrke, rute.ramme == MOERK or (rute.ramme == GUL and rute.er_siste)
+
+
+def _stor_bredde(rute: Rute) -> float:
+    """stor_bredde for ruta, med teksten og ringen som i boersometer.html."""
+    endring, styrke, pille = _tekstene(rute)
     return stor_bredde(rute.aksje.symbol, styrke, pille, endring)
 
 
@@ -844,11 +860,32 @@ def tekstnivaa(b: float, h: float, symbol: str) -> int:
     return 3
 
 
-def styrkeplass(b: float, h: float) -> bool:
-    """Om ruta har plass til styrken under symbolet og endringen, med ringen
-    og rammen (gruppens svar 04.11 kl. 19:21). Merket for en annen dag og
-    teksten står fortsatt bare på nivå 3."""
-    return b >= STYRKE[0] and h >= STYRKE[1]
+def styrkeplass(rute: Rute, b: float, h: float) -> str | None:
+    """Hvor styrken får plass i en liten rute, nivå 1 eller 2, som er b × h px:
+    UNDER endringen når høyden holder, ellers VED siden av den når bredden
+    holder, ellers None (story 8.60, E1 b). Rammen og ringen teller bare når
+    ruta har dem. Styrken regnes med EM_PER_TEGN og endringen, som er halvfet
+    med like brede sifre, med HALVFET_EM: i Edge er den opptil 0,57 em per
+    tegn (målt 29.12). Merket for en annen dag og teksten står fortsatt bare
+    på nivå 3."""
+    nivaa = tekstnivaa(b, h, rute.aksje.symbol)
+    endring, styrke, pille = _tekstene(rute)
+    if nivaa == 0 or styrke is None:
+        return None
+    kant = RUTERAMME if rute.ramme else TOMKANT if rute.fargetrinn is None else 0
+    bredde, hoeyde = b - 2 * kant - 2 * RUTELUFT[1], h - 2 * kant - 2 * RUTELUFT[0]
+    skrift = LITENSKRIFT if nivaa == 1 else RUTESKRIFT
+    symbollinje, endringslinje = RUTESKRIFT * RUTELINJE, skrift * RUTELINJE
+    styrkebredde, styrkelinja = EM_PER_TEGN * RUTESKRIFT * len(styrke), RUTESKRIFT * RUTELINJE
+    if pille:
+        styrkebredde += 2 * PILLEKANT + 2 * PILLELUFT
+        styrkelinja += 2 * PILLEKANT + 2 * PILLELUFT_OVER
+    if bredde >= styrkebredde and hoeyde >= symbollinje + endringslinje + styrkelinja + 2 * RUTEGAP:
+        return UNDER
+    ved = HALVFET_EM * skrift * len(endring) + VEDMELLOM + styrkebredde
+    if bredde >= ved and hoeyde >= symbollinje + max(endringslinje, styrkelinja) + RUTEGAP:
+        return VED
+    return None
 
 
 def ikke_vurdert_plass(b: float, h: float) -> bool:
@@ -885,7 +922,7 @@ def grunnplass(rute: Rute, b: float, h: float) -> bool:
 
 
 def styrkelinje(rute: Rute, b: float, h: float) -> bool:
-    """Om styrken står på nivå 2 i ruta, som er b × h px. Gruppens svar
+    """Om styrken står på nivå 1 eller 2 i ruta, som er b × h px. Gruppens svar
     04.11 kl. 20:53 og 20:56, 1 (ECH1 i spesifikasjonen 8.2b): en annen dag
     står styrken i en rute med gul ramme bare når merket «3 av 3 siste
     børsdag» også får plass, og merket står bare på nivå 3. Svar 2: en rute
@@ -895,7 +932,7 @@ def styrkelinje(rute: Rute, b: float, h: float) -> bool:
         return False
     if rute.uten_styrke:
         return ikke_vurdert_plass(b, h)
-    return styrkeplass(b, h)
+    return styrkeplass(rute, b, h) is not None
 
 
 def _legg_ut(
@@ -949,6 +986,7 @@ def kart(bransjer: list[Bransje], flatene: tuple[Flate, ...] = FLATENE) -> Kart:
         merke: list[set[str]] = [set() for _ in bransje.ruter]
         navn: list[set[str]] = [set() for _ in bransje.ruter]
         utenfor: list[set[str]] = [set() for _ in bransje.ruter]
+        ved: list[set[str]] = [set() for _ in bransje.ruter]
         for flate in flatene:
             hoeyde = forhold[flate.navn] * flate.bredde
             (fx, fy, fb, fh), ruter = lagt[flate.navn][n]
@@ -971,6 +1009,11 @@ def kart(bransjer: list[Bransje], flatene: tuple[Flate, ...] = FLATENE) -> Kart:
                     )
                     if med_styrke:
                         styrke[i].add(klasse)
+                        # Story 8.60 (E1): på linja med endringen i en liten rute.
+                        skala = bredde / flate.bredde
+                        rute_b, rute_h = rb * skala - 2 * KANT, rh * skala - 2 * KANT
+                        if nivaa[i][klasse] in (1, 2) and styrkeplass(bransje.ruter[i], rute_b, rute_h) == VED:
+                            ved[i].add(klasse)
                     if med_grunn:
                         grunn[i].add(klasse)
                     if med_merke:
@@ -993,6 +1036,7 @@ def kart(bransjer: list[Bransje], flatene: tuple[Flate, ...] = FLATENE) -> Kart:
                 merke=frozenset(merke[i]),
                 navn=frozenset(navn[i]),
                 utenfor=frozenset(utenfor[i]),
+                ved=frozenset(ved[i]),
             )
             for i, r in enumerate(bransje.ruter)
         ]

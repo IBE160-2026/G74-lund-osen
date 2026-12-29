@@ -5,6 +5,7 @@ Testene bruker demobasen, laget i tmp_path av fixturen i conftest.py, som
 flytter BASE_STI. Ingen nett og ingen henting.
 """
 
+import os
 import re
 import shutil
 from datetime import datetime, timezone
@@ -14,6 +15,7 @@ import pytest
 
 import app as app_modul
 from lagring_sqlite import demo_sti
+from test_hjelpefeltet import NETTLESER, _kjoer
 
 ROT = Path(__file__).resolve().parent.parent
 HJELPEN = (ROT / "docs" / "hjelp.md").read_text(encoding="utf-8")
@@ -122,3 +124,153 @@ def test_uten_ramme_staar_ikke_en_annen_dag(klient, adresse, staar):
     # Setningen om tabellen er som før.
     tabellen = "Tabellen under viser de samme aksjene" if staar else "Tabellen under har gul strek ved aksjene"
     assert tabellen in rammen
+
+
+# --- E1: styrken under eller ved siden av endringen, regnet for hver rute ----
+
+STIL = (ROT / "src" / "static" / "stil.css").read_text(encoding="utf-8")
+KLASSENE = ("bredest", "bred", "smal", "smalest")
+
+
+def _rute(styrke, endring=1.23, symbol="SGNT", **valg):
+    from boersometer import Rute
+    from kursdata import Aksje
+
+    return Rute(Aksje(symbol, f"{symbol}.OL", symbol, "Industri"), endring, 1.0, styrke, None, **valg)
+
+
+def _klassene(html: str, symbol: str) -> list[str]:
+    return (
+        re.search(rf'<a class="rute ([^"]*)"[^>]*>\s*<span class="ticker">{symbol}</span>', html, re.S).group(1).split()
+    )
+
+
+def test_styrken_staar_ved_siden_av_endringen_i_en_lav_rute():
+    """T1. Ville feilet hvis en lav, bred rute fortsatt manglet styrken, eller
+    hvis 90 × 50 px fikk den uten plass noen av stedene."""
+    from boersometer import UNDER, VED, styrkelinje, styrkeplass
+
+    # Under når høyden holder, ellers på linja med endringen.
+    assert styrkeplass(_rute(1), 176, 58) == UNDER and styrkelinje(_rute(1), 176, 58)
+    assert styrkeplass(_rute(1), 176, 50) == VED and styrkelinje(_rute(1), 176, 50)
+    assert styrkeplass(_rute(1), 90, 50) is None and not styrkelinje(_rute(1), 90, 50)
+    # Ringen og rammen gjør linja høyere og bredere.
+    assert styrkeplass(_rute(2), 176, 58) == VED and styrkeplass(_rute(2), 176, 55) is None
+    assert styrkeplass(_rute(1), 176, 55) == VED and styrkeplass(_rute(2), 130, 58) is None
+
+
+def test_styrken_under_endringen_regnes_for_ruta_selv():
+    """T2. Ville feilet med grensen 81 × 75 for alle rutene, som er regnet for
+    ringen og rammen, eller hvis en rute med dem fikk styrken uten plass."""
+    from boersometer import UNDER, styrkeplass
+
+    assert styrkeplass(_rute(1), 76, 120) == UNDER
+    assert styrkeplass(_rute(0), 76, 120) == UNDER
+    assert styrkeplass(_rute(2), 76, 120) is None
+    assert styrkeplass(_rute(2), 81, 120) == UNDER
+    # Under går foran ved siden av når begge får plass.
+    assert styrkeplass(_rute(1), 176, 100) == UNDER
+
+
+def test_en_lengre_endring_trenger_mer_plass():
+    """E1 b: plassen regnes for hver rute. Ville feilet hvis bredden av
+    endringen var den samme for +1,23 % og -112,34 %."""
+    from boersometer import VED, styrkeplass
+
+    smalest = next(b for b in range(60, 300) if styrkeplass(_rute(1), b, 50) == VED)
+    assert styrkeplass(_rute(1, endring=-112.34), smalest, 50) is None
+    assert styrkeplass(_rute(1, endring=-112.34), smalest + 20, 50) == VED
+
+
+def test_de_minste_rutene_viser_ikke_styrken():
+    """Ville feilet hvis en rute på nivå 0, der bare fargen står, fikk styrken."""
+    from boersometer import styrkeplass
+
+    assert styrkeplass(_rute(1), 300, 39) is None
+    assert styrkeplass(_rute(1), 49, 200) is None
+
+
+def test_sgnt_viser_1_av_3_ved_1280_px(klient):
+    """T3. Ville feilet hvis SGNT, som er lav og bred ved 1280 px, manglet
+    styrken fordi grensen var regnet for ringen og rammen, som den ikke har,
+    eller, i det smalere kartet, fordi den står på nivå 1."""
+    klasser = _klassene(_html(klient, SISTE), "SGNT")
+    assert "styrke-bredest" in klasser, klasser
+    assert "nivaa-bred-1" in klasser and "styrke-bred" in klasser, klasser
+
+
+def test_ved_n_staar_bare_med_styrke_n_i_smaa_ruter(klient):
+    """Ville feilet hvis klassen for linja sto uten styrken, eller i en rute på
+    nivå 3 eller 4, der styrken har sin egen plass."""
+    antall = 0
+    for adresse in (SISTE, PERIODE, ANNEN_DAG):
+        for klasser in re.findall(r'<a class="rute ([^"]*)"', _html(klient, adresse)):
+            klasser = klasser.split()
+            for k in KLASSENE:
+                if f"ved-{k}" in klasser:
+                    antall += 1
+                    assert f"styrke-{k}" in klasser, klasser
+                    assert f"nivaa-{k}-1" in klasser or f"nivaa-{k}-2" in klasser, klasser
+    assert antall
+
+
+def test_plassen_er_regnet_fra_stilen():
+    """T4. Ville feilet hvis skriften på nivå 1, mellomrommet, ringen eller
+    oppstillingen i stil.css ble endret uten styrkeplass."""
+    import boersometer as b
+
+    for k in KLASSENE:
+        liten = re.search(rf"\.rute\.nivaa-{k}-1 > \.endring \{{([^}}]*)\}}", STIL).group(1)
+        assert f"font-size: {b.LITENSKRIFT}px" in liten and "line-height: 1.2" in liten, k
+        ved = re.search(rf"\.rute\.ved-{k} \{{([^}}]*)\}}", STIL).group(1)
+        assert "display: grid" in ved and '"ticker ticker" "endring styrke"' in ved, k
+        assert f"gap: {b.RUTEGAP}px {b.VEDMELLOM}px" in ved, k
+        assert f".rute.nivaa-{k}-1:not(.styrke-{k}) > .styrke" in STIL, k
+    pille = re.search(r"^\.pille \{([^}]*)\}", STIL, re.M).group(1)
+    over, side = (float(v) * 16 for v in re.search(r"padding: ([\d.]+)rem ([\d.]+)rem", pille).groups())
+    assert (over, side) == pytest.approx((b.PILLELUFT_OVER, b.PILLELUFT))
+    ingen = re.search(r"\.rute\.trinn-ingen \{([^}]*)\}", STIL).group(1)
+    assert f"border: {b.TOMKANT}px solid" in ingen
+
+
+def test_en_gul_rute_en_annen_dag_er_uendret():
+    """T5, vokter: styrken står bare sammen med merket, altså ikke i små ruter
+    (svaret 04.11 kl. 20:53 og 20:56)."""
+    from boersometer import styrkelinje
+
+    gul = _rute(1, siste_styrke=3, er_siste=False)
+    assert gul.ramme == "gul"
+    assert not styrkelinje(gul, 176, 58) and not styrkelinje(gul, 125, 105)
+    assert styrkelinje(_rute(1, siste_styrke=2, er_siste=False), 176, 58)
+
+
+MAAL = r"""
+const ut = [];
+for (const rute of document.querySelectorAll('.kart .rute')) {
+  const r = rute.getBoundingClientRect(), s = rute.querySelector(':scope > .styrke'), e = rute.querySelector(':scope > .endring');
+  if (!s) continue;
+  const a = s.getBoundingClientRect(), b = e.getBoundingClientRect();
+  if (a.width <= 1 || b.width <= 1) continue;
+  const kant = parseFloat(getComputedStyle(rute).borderLeftWidth);
+  ut.push({symbol: rute.querySelector('.ticker').textContent, tekst: s.textContent, b: r.width, h: r.height,
+    ved: Math.abs((a.top + a.bottom) / 2 - (b.top + b.bottom) / 2) < 3 && a.left >= b.right,
+    inne: a.left >= r.left + kant && a.right <= r.right - kant + 0.5 && a.top >= r.top + kant && a.bottom <= r.bottom - kant + 0.5,
+    fritt: a.left >= b.right - 0.5 || a.top >= b.bottom - 0.5 || b.top >= a.bottom - 0.5,
+    kuttet: e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflow === 'hidden'});
+}
+ferdig({ruter: ut});
+"""
+
+
+@pytest.mark.skipif(NETTLESER is None and not os.environ.get("CI"), reason="ingen Edge eller Chrome")
+@pytest.mark.parametrize("bredde", [1280, 761, 390, 320])
+@pytest.mark.parametrize("adresse", [SISTE, PERIODE, ANNEN_DAG])
+def test_styrken_er_inne_i_ruta_i_nettleseren(klient, tmp_path, adresse, bredde):
+    """T1–T3 målt i Edge eller Chrome. Ville feilet hvis styrken gikk ut over
+    ruta eller lå oppå endringen, eller hvis endringen ble kuttet av den."""
+    r = _kjoer(_html(klient, adresse), tmp_path, bredde, MAAL)["ruter"]
+    assert len(r) > 5, r
+    galt = [x for x in r if not x["inne"] or not x["fritt"] or (x["ved"] and x["kuttet"])]
+    assert galt == [], galt
+    if adresse == SISTE and bredde == 1280:
+        assert "SGNT" in {x["symbol"] for x in r}, r

@@ -770,8 +770,9 @@ def test_styrkens_grense_er_regnet_fra_stilen():
     med 0,5 em per tegn; i Edge er «3 av 3» 38,78 px, 0,46 em per tegn
     (spesifikasjonen 8.2b, «Rettet 04.11 kl. 19:21»). Ville feilet med en
     grense der ringen kunne kuttes, eller med en grense som ikke er lavere
-    enn nivå 3."""
-    from boersometer import NIVAA_3, STYRKE
+    enn nivå 3. Story 8.60 (E1): grensen er styrkeplass for ruta selv, ikke
+    STYRKE, og denne ruta har ringen og rammen."""
+    from boersometer import NIVAA_3, UNDER, styrkeplass
 
     rute = re.search(r"side-oversikt\) \.rute \{([^}]*)\}", STIL).group(1)
     skrift = int(re.search(r"font-size: (\d+)px", rute).group(1))
@@ -792,20 +793,32 @@ def test_styrkens_grense_er_regnet_fra_stilen():
     ring = linje + 2 * pluft[0] + 2 * pkant
     hoeyde = 2 * ramme + 2 * luft[0] + 2 * linje + ring + 2 * gap
     bredde = 2 * ramme + 2 * luft[1] + 2 * pkant + 2 * pluft[1] + 0.5 * skrift * len("3 av 3")
-    assert STYRKE[1] >= hoeyde and STYRKE[0] >= bredde, (STYRKE, hoeyde, bredde)
-    assert STYRKE[0] < NIVAA_3[0] and STYRKE[1] < NIVAA_3[1]
+    gul = _gul_rute()
+    assert styrkeplass(gul, bredde + 0.01, hoeyde + 0.01) == UNDER, (hoeyde, bredde)
+    assert styrkeplass(gul, bredde - 0.01, hoeyde + 0.01) is None, bredde
+    assert styrkeplass(gul, bredde + 0.01, hoeyde - 0.01) is None, hoeyde
+    assert bredde < NIVAA_3[0] and hoeyde < NIVAA_3[1]
+
+
+def _gul_rute():
+    """3 av 3 siste børsdag, med den gule rammen og ringen."""
+    from boersometer import Rute
+    from kursdata import Aksje
+
+    return Rute(Aksje("KVST", "KVST.OL", "Kvist", "Industri"), 1.0, 1.0, 3, None, siste_styrke=3)
 
 
 @pytest.mark.parametrize(
     ("b", "h", "ventet"),
-    [(81, 75, True), (80, 75, False), (81, 74, False), (125, 105, True)],
+    [(81, 75, True), (80, 75, False), (81, 73, False), (125, 105, True)],
 )
 def test_styrkeplass(b, h, ventet):
-    """Svaret kl. 19:21, 1. Ville feilet hvis grensen ikke var STYRKE,
-    (81, 75)."""
-    from boersometer import styrkeplass
+    """Svaret kl. 19:21, 1, for en rute med ringen og rammen. Ville feilet hvis
+    den fikk styrken under 81 × 74 px. Story 8.60 (E1): regnet for ruta selv,
+    så 74 px høyde er nok, ikke 75."""
+    from boersometer import UNDER, styrkeplass
 
-    assert styrkeplass(b, h) is ventet
+    assert (styrkeplass(_gul_rute(), b, h) == UNDER) is ventet
 
 
 def test_troy_viser_2_av_3_ved_1280_px(klient):

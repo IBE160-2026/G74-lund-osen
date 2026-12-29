@@ -50,7 +50,6 @@ from boersometer import (
     snitt,
     squarify,
     stoerrelse,
-    styrkeplass,
     tekstnivaa,
     vekt,
     vis_volumforhold,
@@ -86,6 +85,25 @@ def _bredden(symbol: str, styrke: str | None, pille: bool, endring: str) -> floa
     if styrke is not None:
         topp += 8 + 0.5 * 14 * len(styrke) + (2 * 2 + 2 * 7.2 if pille else 0)
     return max(topp, 32 + 0.62 * 28 * len(endring))
+
+
+def _styrken(b: float, h: float, nivaa: int, endring: str, styrke: str, pille: bool, ramme: bool) -> str | None:
+    """Hvor styrken får plass i en liten rute, regnet her med tallene fra
+    stil.css og ikke med boersometer.styrkeplass (story 8.60, E1): luften
+    2 × 6 og 2 × 4 og rammen 2 × 4, linjene 1,2 ganger skriften med 1 px
+    mellom, endringen 11 px på nivå 1 og 14 px på nivå 2 med 0,62 em per tegn,
+    styrken 14 px med 0,5 em per tegn, ringen 2 × 2 + 2 × 7,2 og 2 × 2 +
+    2 × 0,8, og 6 px mellom endringen og styrken på samme linje."""
+    if nivaa not in (1, 2):
+        return None
+    kant = 8 if ramme else 0
+    skrift = 11 if nivaa == 1 else 14
+    sb, sh = 7 * len(styrke) + (18.4 if pille else 0), 16.8 + (5.6 if pille else 0)
+    if b >= 12 + kant + sb and h >= 8 + kant + 16.8 + 1.2 * skrift + sh + 2:
+        return "under"
+    if b >= 12 + kant + 0.62 * skrift * len(endring) + 6 + sb and h >= 8 + kant + 16.8 + max(1.2 * skrift, sh) + 1:
+        return "ved"
+    return None
 
 
 IDAG = date(2026, 10, 13)
@@ -1810,7 +1828,7 @@ class TestKartet:
         assert uten_styrke and uten_styrke < med_styrke, (uten_styrke, med_styrke)
         # Gruppens svar 05.11 kl. 14:29, 4: bredden for en stor rute, regnet
         # av teksten og ringen slik de står på siden.
-        bredder = {}
+        bredder, endringer, piller = {}, {}, {}
         for symbol, endring, styrke in re.findall(
             r'<span class="ticker">([A-Z0-9]+)</span>\s*<span class="endring">([^<]*)</span>\s*'
             r'(?:<span class="skjult">, </span><span class="(styrke[^"]*)">[^<]*</span>)?',
@@ -1820,6 +1838,7 @@ class TestKartet:
                 rf'<span class="ticker">{symbol}</span>.*?<span class="{re.escape(styrke)}">([^<]*)</span>', html, re.S
             )
             bredder[symbol] = _bredden(symbol, tekst.group(1) if styrke else None, "pille" in styrke, endring)
+            endringer[symbol], piller[symbol] = endring, "pille" in styrke
         assert len(bredder) == 18
         sett = set()
         for flate in (BRED, SMAL):
@@ -1839,11 +1858,18 @@ class TestKartet:
                         # på siden der ruta har styrke og plass på nivå 2.
                         # Gjennomgangen av svar 2 (VG5): siden er siste
                         # børsdag, så svar 1 om en annen dag gjelder ikke her.
-                        plass = ikke_vurdert_plass if symbol in uten_styrke else styrkeplass
-                        med = symbol in med_styrke and (
-                            ventet == 4 or (ventet == 2 and plass(rb - 2 * KANT, rh - 2 * KANT))
-                        )
+                        # Story 8.60 (E1): plassen er regnet for ruta selv,
+                        # også på nivå 1, under eller ved siden av endringen.
+                        b_, h_ = rb - 2 * KANT, rh - 2 * KANT
+                        if symbol in uten_styrke:
+                            plass = "under" if ventet == 2 and ikke_vurdert_plass(b_, h_) else None
+                        else:
+                            ramme_ = "ramme-" in klasser[symbol]
+                            plass = _styrken(b_, h_, ventet, endringer[symbol], "1 av 3", piller[symbol], ramme_)
+                        med = symbol in med_styrke and (ventet == 4 or plass is not None)
                         assert (f"styrke-{klasse}" in klasser[symbol].split()) == med, (klasse, symbol, rb, rh)
+                        ved = med and ventet != 4 and plass == "ved"
+                        assert (f"ved-{klasse}" in klasser[symbol].split()) == ved, (klasse, symbol, rb, rh)
                         if med:
                             sett.add((klasse, "styrke"))
         assert len(sett) > 4, sett
@@ -1877,7 +1903,8 @@ class TestKartet:
         # foran den første «{» i blokken.
         skjult = {
             0: [".ticker", ".endring", ".merke", ".styrke", ".tekst"],
-            1: [".merke", ".styrke", ".tekst"],
+            # Story 8.60 (E1): styrken skjules bare uten styrke-N også på nivå 1.
+            1: [".merke", ".tekst"],
             2: [".merke", ".tekst"],
         }
         for media, flate in (("(width > 760px)", BRED), ("(width <= 760px)", SMAL)):
@@ -1892,8 +1919,9 @@ class TestKartet:
                     grense,
                     velgere,
                 )
-                assert re.findall(r"\.rute\.nivaa-([a-z]+)-2:not\(\.styrke-([a-z]+)\) > \.styrke", skjuler) == [
-                    (klasse, klasse)
+                assert re.findall(r"\.rute\.nivaa-([a-z]+)-(\d):not\(\.styrke-([a-z]+)\) > \.styrke", skjuler) == [
+                    (klasse, "1", klasse),
+                    (klasse, "2", klasse),
                 ], grense
                 # Og regelen som viser endringen i liten skrift på nivå 1.
                 vis = re.search(r"\n\s*([^{\n]*nivaa-[a-z]+-1 > \.endring[^{]*)\{([^}]*)\}", blokker[grense])

@@ -1096,8 +1096,9 @@ a.tilbake:focus-visible { outline: 3px solid var(--blekk); outline-offset: 2px; 
                                color: var(--blekk); font-size: 14px; line-height: 1.2; font-variant-numeric: tabular-nums; }
 /* Navnet står på ruter som er store nok (tekstnivaa i boersometer.py). Det som
    ikke får plass, skjules bare for øyet, så skjermleseren leser alt. */
-/* Gruppens svar 04.11 kl. 19:21: på nivå 2 står styrken når ruta har
-   klassen styrke-N, plass til én linje til (STYRKE i boersometer.py). */
+/* Gruppens svar 04.11 kl. 19:21 og story 8.60 (E1): på nivå 1 og 2 står
+   styrken når ruta har klassen styrke-N, under endringen, eller på linja med
+   den i klassen ved-N (styrkeplass i boersometer.py). */
 /* Gjennomgangen av svarene 04.11 kl. 20:53 og 20:56 (ECH1): på nivå 3 står
    grunnen bare når ruta har klassen grunn-N, plass til hele grunnen
    (grunnplass i boersometer.py). */
@@ -1109,20 +1110,24 @@ a.tilbake:focus-visible { outline: 3px solid var(--blekk); outline-offset: 2px; 
 @media (width > 760px) {
   @container (width >= 1008px) {
     :where(.side-oversikt) .rute.nivaa-bredest-0 > .ticker, :where(.side-oversikt) .rute.nivaa-bredest-0 > .endring, :where(.side-oversikt) .rute.nivaa-bredest-0 > .merke, :where(.side-oversikt) .rute.nivaa-bredest-0 > .styrke, :where(.side-oversikt) .rute.nivaa-bredest-0 > .tekst,
-    :where(.side-oversikt) .rute.nivaa-bredest-1 > .merke, :where(.side-oversikt) .rute.nivaa-bredest-1 > .styrke, :where(.side-oversikt) .rute.nivaa-bredest-1 > .tekst,
+    :where(.side-oversikt) .rute.nivaa-bredest-1 > .merke, :where(.side-oversikt) .rute.nivaa-bredest-1:not(.styrke-bredest) > .styrke,:where(.side-oversikt) .rute.nivaa-bredest-1 > .tekst,
     :where(.side-oversikt) .rute.nivaa-bredest-2 > .merke, :where(.side-oversikt) .rute.nivaa-bredest-2:not(.styrke-bredest) > .styrke, :where(.side-oversikt) .rute.nivaa-bredest-2 > .tekst { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
     /* Story 8.23 (A4, brukertesten 10.11, og gjennomgangen BH3, ECH3): små ruter viser endringen i
        liten skrift, og styrken står i lappen ved musa der den ikke får plass. */
     :where(.side-oversikt) .rute.nivaa-bredest-1 > .endring { display: block; font-size: 11px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+    :where(.side-oversikt) .rute.ved-bredest { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "ticker ticker" "endring styrke"; gap: 1px 6px; align-content: start; }
+    :where(.side-oversikt) .rute.ved-bredest > .endring, :where(.side-oversikt) .rute.ved-bredest > .styrke { align-self: center; justify-self: start; }
     :where(.side-oversikt) .rute.nivaa-bredest-3:not(.grunn-bredest) > .tekst { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   }
   @container (width < 1008px) {
     :where(.side-oversikt) .rute.nivaa-bred-0 > .ticker, :where(.side-oversikt) .rute.nivaa-bred-0 > .endring, :where(.side-oversikt) .rute.nivaa-bred-0 > .merke, :where(.side-oversikt) .rute.nivaa-bred-0 > .styrke, :where(.side-oversikt) .rute.nivaa-bred-0 > .tekst,
-    :where(.side-oversikt) .rute.nivaa-bred-1 > .merke, :where(.side-oversikt) .rute.nivaa-bred-1 > .styrke, :where(.side-oversikt) .rute.nivaa-bred-1 > .tekst,
+    :where(.side-oversikt) .rute.nivaa-bred-1 > .merke, :where(.side-oversikt) .rute.nivaa-bred-1:not(.styrke-bred) > .styrke,:where(.side-oversikt) .rute.nivaa-bred-1 > .tekst,
     :where(.side-oversikt) .rute.nivaa-bred-2 > .merke, :where(.side-oversikt) .rute.nivaa-bred-2:not(.styrke-bred) > .styrke, :where(.side-oversikt) .rute.nivaa-bred-2 > .tekst { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
     /* Story 8.23 (A4, brukertesten 10.11, og gjennomgangen BH3, ECH3): små ruter viser endringen i
        liten skrift, og styrken står i lappen ved musa der den ikke får plass. */
     :where(.side-oversikt) .rute.nivaa-bred-1 > .endring { display: block; font-size: 11px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+    :where(.side-oversikt) .rute.ved-bred { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "ticker ticker" "endring styrke"; gap: 1px 6px; align-content: start; }
+    :where(.side-oversikt) .rute.ved-bred > .endring, :where(.side-oversikt) .rute.ved-bred > .styrke { align-self: center; justify-self: start; }
     :where(.side-oversikt) .rute.nivaa-bred-3:not(.grunn-bred) > .tekst { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   }
 }
@@ -1139,20 +1144,24 @@ a.tilbake:focus-visible { outline: 3px solid var(--blekk); outline-offset: 2px; 
 @media (width <= 760px) {
   @container (width >= 328px) {
     :where(.side-oversikt) .rute.nivaa-smal-0 > .ticker, :where(.side-oversikt) .rute.nivaa-smal-0 > .endring, :where(.side-oversikt) .rute.nivaa-smal-0 > .merke, :where(.side-oversikt) .rute.nivaa-smal-0 > .styrke, :where(.side-oversikt) .rute.nivaa-smal-0 > .tekst,
-    :where(.side-oversikt) .rute.nivaa-smal-1 > .merke, :where(.side-oversikt) .rute.nivaa-smal-1 > .styrke, :where(.side-oversikt) .rute.nivaa-smal-1 > .tekst,
+    :where(.side-oversikt) .rute.nivaa-smal-1 > .merke, :where(.side-oversikt) .rute.nivaa-smal-1:not(.styrke-smal) > .styrke,:where(.side-oversikt) .rute.nivaa-smal-1 > .tekst,
     :where(.side-oversikt) .rute.nivaa-smal-2 > .merke, :where(.side-oversikt) .rute.nivaa-smal-2:not(.styrke-smal) > .styrke, :where(.side-oversikt) .rute.nivaa-smal-2 > .tekst { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
     /* Story 8.23 (A4, brukertesten 10.11, og gjennomgangen BH3, ECH3): små ruter viser endringen i
        liten skrift, og styrken står i lappen ved musa der den ikke får plass. */
     :where(.side-oversikt) .rute.nivaa-smal-1 > .endring { display: block; font-size: 11px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+    :where(.side-oversikt) .rute.ved-smal { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "ticker ticker" "endring styrke"; gap: 1px 6px; align-content: start; }
+    :where(.side-oversikt) .rute.ved-smal > .endring, :where(.side-oversikt) .rute.ved-smal > .styrke { align-self: center; justify-self: start; }
     :where(.side-oversikt) .rute.nivaa-smal-3:not(.grunn-smal) > .tekst { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   }
   @container (width < 328px) {
     :where(.side-oversikt) .rute.nivaa-smalest-0 > .ticker, :where(.side-oversikt) .rute.nivaa-smalest-0 > .endring, :where(.side-oversikt) .rute.nivaa-smalest-0 > .merke, :where(.side-oversikt) .rute.nivaa-smalest-0 > .styrke, :where(.side-oversikt) .rute.nivaa-smalest-0 > .tekst,
-    :where(.side-oversikt) .rute.nivaa-smalest-1 > .merke, :where(.side-oversikt) .rute.nivaa-smalest-1 > .styrke, :where(.side-oversikt) .rute.nivaa-smalest-1 > .tekst,
+    :where(.side-oversikt) .rute.nivaa-smalest-1 > .merke, :where(.side-oversikt) .rute.nivaa-smalest-1:not(.styrke-smalest) > .styrke,:where(.side-oversikt) .rute.nivaa-smalest-1 > .tekst,
     :where(.side-oversikt) .rute.nivaa-smalest-2 > .merke, :where(.side-oversikt) .rute.nivaa-smalest-2:not(.styrke-smalest) > .styrke, :where(.side-oversikt) .rute.nivaa-smalest-2 > .tekst { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
     /* Story 8.23 (A4, brukertesten 10.11, og gjennomgangen BH3, ECH3): små ruter viser endringen i
        liten skrift, og styrken står i lappen ved musa der den ikke får plass. */
     :where(.side-oversikt) .rute.nivaa-smalest-1 > .endring { display: block; font-size: 11px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+    :where(.side-oversikt) .rute.ved-smalest { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "ticker ticker" "endring styrke"; gap: 1px 6px; align-content: start; }
+    :where(.side-oversikt) .rute.ved-smalest > .endring, :where(.side-oversikt) .rute.ved-smalest > .styrke { align-self: center; justify-self: start; }
     :where(.side-oversikt) .rute.nivaa-smalest-3:not(.grunn-smalest) > .tekst { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   }
 }
