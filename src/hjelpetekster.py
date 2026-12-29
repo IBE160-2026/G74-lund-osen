@@ -409,8 +409,8 @@ def hjelpetekster(
         ),
         "boersometer_volum": Hjelpetekst(
             "Volum mot vanlig:",
-            f"dagens volum mot det vanlige de {p.volum_vindu} børsdagene før. Lavt er under 1, vanlig fra 1 "
-            f"til og med {faktor}, og høyt over {faktor}, som gir utslag på interesse.",
+            f"dagens volum mot det vanlige de {p.volum_vindu} børsdagene før. Under vanlig er under 1, vanlig er fra 1 "
+            f"til og med {faktor}, og høyt er over {faktor}, som gir utslag på interesse.",
             (
                 (BOERSOMETER, "def stoerrelse("),
                 (BOERSOMETER, "if volumforhold > p.volumfaktor:"),

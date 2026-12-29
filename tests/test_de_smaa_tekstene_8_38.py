@@ -241,8 +241,10 @@ class TestMerkeneITekstene:
         m = _makroene()
         side = _side(request.getfixturevalue(versjon), "/boersometer")
         rammen = side.split('class="symbolfelt rammefelt"', 1)[1].split("</li>", 1)[0]
-        assert f"mørk ved {m.styrke(2, 3, 2)}" in rammen
-        assert f"gul ved {m.styrke(3, 3, 2)}" in rammen
+        # Story 8.60 (E4, gruppens svar 28.12 kl. 19:24): ny tekst, med de samme merkene.
+        assert f"Tykk, mørk ramme rundt ruta: {m.styrke(2, 3, 2)}." in rammen
+        assert f"Tykk, gul ramme: {m.styrke(3, 3, 2)}." in rammen
+        assert f"ved aksjene med {m.styrke(3, 3, 2)} siste børsdag." in rammen
 
     def test_ingen_minus_u2212(self):
         """Ville feilet hvis U+2212 sto som minus i hjelpen eller malene, og

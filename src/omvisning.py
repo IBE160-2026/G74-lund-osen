@@ -1192,7 +1192,7 @@ def _innhold(
                             fra_siden("table.boersometertabell tbody td.tall:nth-child(3):has(.volumord)"),
                             "omvisning-ord",
                         ),
-                        f"volum mot vanlig: lavt, vanlig eller høyt. {tall(1, 'forhold')} er som vanlig, over "
+                        f"volum mot vanlig: under vanlig, vanlig eller høyt. {tall(1, 'forhold')} er som vanlig, over "
                         f"{tall(p.volumfaktor, 'faktor')} kan Interesse slå ut",
                         krever="table.boersometertabell tbody td.tall:nth-child(3):has(.volumord)",
                     ),

@@ -2,12 +2,12 @@
 title: "Skjermene i OSE Signal"
 status: aktiv
 created: 2026-11-22
-updated: 2026-12-29T19:46
+updated: 2026-12-29T22:44
 ---
 
 # Skjermene i OSE Signal
 
-Siden har 10 epics, 195 storyer og 53 bilder. 42 av storyene har ett eller to bilder. De andre har én linje: hvorfor storyen ikke har skjerm, eller hvilket bilde som viser det den ga. Alle bildene er fra demoen, med oppdiktede selskaper og kurser («Eksempeltall»), ikke data fra Oslo Børs. De er 1280 px brede og tatt 22.11 av koden på main etter story 9.25 (`c0192467`), av hele siden eller av delen storyen ga. Et utsnitt av en del har 16 px over og under, så kanten av delene ved siden av kan synes.
+Siden har 10 epics, 196 storyer og 53 bilder. 42 av storyene har ett eller to bilder. De andre har én linje: hvorfor storyen ikke har skjerm, eller hvilket bilde som viser det den ga. Alle bildene er fra demoen, med oppdiktede selskaper og kurser («Eksempeltall»), ikke data fra Oslo Børs. De er 1280 px brede og tatt 22.11 av koden på main etter story 9.25 (`c0192467`), av hele siden eller av delen storyen ga. Et utsnitt av en del har 16 px over og under, så kanten av delene ved siden av kan synes.
 
 Bildene viser appen slik den er nå, så et bilde kan også vise det senere storyer la til, for eksempel knappene øverst, «i ettertid» og den rikere KI-teksten. Teksten under sier hva storyen ga, og nevner det senere der det kan forveksles.
 
@@ -521,11 +521,11 @@ Ikke bygget: «Ekstra, hvis tiden rekker», står som backlog i sprintstatusen. 
 
 ![Story 8.6, Børsometeret, i demoen med oppdiktede selskaper og kurser](skjermene/8-6-kartet.png)
 
-Børsometeret med én rute per aksje, samlet etter bransje, og snittet for bransjen i overskriften, eller «1 aksje» der bransjen har én aksje. Kontrollen sjekket at antallet bransjer og aksjer telles fra lista, at gult bare står ved 3 av 3 siste børsdag, og at siden sier «bransje» og ikke «sektor».
+Børsometeret med én rute per aksje, samlet etter bransje, og snittet for bransjen i overskriften, eller «1 aksje» der bransjen har én aksje. Signalstyrken står også i de små rutene når den får plass, fra 8.60. Kontrollen sjekket at antallet bransjer og aksjer telles fra lista, at gult bare står ved 3 av 3 siste børsdag, og at siden sier «bransje» og ikke «sektor».
 
 ![Story 8.6, Børsometeret, i demoen med oppdiktede selskaper og kurser](skjermene/8-6-maal-mot-boersen.png)
 
-«Mål mot børsen» med hovedindeksen som tall, som kom med 8.6b og ble et kort i 8.20b, og «Slik leser du børsometeret» med fargene, rammene og størrelsen på rutene, som erstattet «Hva fargene betyr» i 8.20b. Kontrollen sjekket at børsometeret ikke trenger nye kall eller en ny tabell. [Spesifikasjonen](../_bmad-output/implementation-artifacts/spec-8-6-boersometeret.md)
+«Mål mot børsen» med hovedindeksen som tall, som kom med 8.6b og ble et kort i 8.20b, og «Slik leser du børsometeret» med fargene, rammene og størrelsen på rutene, som erstattet «Hva fargene betyr» i 8.20b. Fra 8.60 sier «Rammen» også hva som gjelder når en annen dag er valgt. Kontrollen sjekket at børsometeret ikke trenger nye kall eller en ny tabell. [Spesifikasjonen](../_bmad-output/implementation-artifacts/spec-8-6-boersometeret.md)
 
 ### 8.7 Sjekk 2 og 3 i kursgrafen
 
@@ -633,7 +633,7 @@ Periodevalget på aksjesiden med en dag valgt: periodeknappene og datoen med «V
 
 ![Story 8.23, Funnene fra brukertesten 10.11 (del A), i demoen med oppdiktede selskaper og kurser](skjermene/8-23-boersometeret-tabellen.png)
 
-Tabellen under børsometeret, som står åpen fra start, med bransjeradene og «?» ved «Endring» og «Volum mot vanlig». Kontrollen sjekket at tabellen er åpen, at volumet mot vanlig har to desimaler, og at tallet og ordet ved det aldri sier ulikt. Kontrollen sjekket også at hver av de 17 delene fra brukertesten kan ses i demoen, og at hver del har en mutant som ble fanget. [Spesifikasjonen](../_bmad-output/implementation-artifacts/spec-8-23-funnene-fra-brukertesten.md)
+Tabellen under børsometeret, som står åpen fra start, med bransjeradene og «?» ved «Endring» og «Volum mot vanlig». Et volum under det vanlige heter «under vanlig», fra 8.60. Kontrollen sjekket at tabellen er åpen, at volumet mot vanlig har to desimaler, og at tallet og ordet ved det aldri sier ulikt. Kontrollen sjekket også at hver av de 17 delene fra brukertesten kan ses i demoen, og at hver del har en mutant som ble fanget. [Spesifikasjonen](../_bmad-output/implementation-artifacts/spec-8-23-funnene-fra-brukertesten.md)
 
 ### 8.24 Notatene, to ting etter flettingen
 
@@ -786,6 +786,10 @@ Ingen bilde: demoen følger 18 av 18, så «Legg til i lista» vises ikke der f�
 ### 8.59 De lave punktene etter 2.28, 2.30, 8.55 og 8.56
 
 Ingen ny skjerm: det meste er tester, og vinduet når appen startes. «Slett linja» og «Angre» er litt høyere, og bildene av notatene tas i neste bilderunde. Storyen står i review og er ikke flettet. [Spesifikasjonen](../_bmad-output/implementation-artifacts/spec-8-59-lave-punkter.md)
+
+### 8.60 Tre rettinger på Børsometeret
+
+Bildene ved 8.6 og 8.23 viser det storyen ga, tatt på nytt 29.12: små ruter viser signalstyrken når den får plass, et volum under det vanlige heter «under vanlig», og forklaringen «Rammen» sier hva rammen gjelder. I tabellen står tallene for volumet under hverandre. Storyen er ikke flettet. [Spesifikasjonen](../_bmad-output/implementation-artifacts/spec-8-60-boersometeret.md)
 
 ## Epic 9: Dokumentasjon av prosessen
 

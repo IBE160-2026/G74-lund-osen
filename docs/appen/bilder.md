@@ -2,7 +2,7 @@
 title: "Bilder av appen (demoen)"
 status: aktiv
 created: 2026-12-04
-updated: 2026-12-14T23:46
+updated: 2026-12-29T22:30
 ---
 
 # Bilder av appen (demoen)
@@ -34,7 +34,7 @@ Bildene sto i README-en til 04.12.2026, i en knapp med samme navn. De er flyttet
 *Investorsiden for BRFE i demoen, fra boblen nederst på aksjesiden, med «Illustrasjon laget av KI» under tegningen, med oppdiktede selskaper («Eksempeltall»).*
 
 ![Børsometeret i demoen, et kart med én rute per aksje etter bransje, farget etter endringen, med oppdiktede selskaper og kurser («Eksempeltall»), ikke data fra Oslo Børs](boersometeret-demo.png)
-*Børsometeret i demoen, med kortene «Mål mot børsen» og «Slik leser du børsometeret» øverst, antallet og snittet under hver bransje, og navnet og endringen i stor skrift i de største rutene, med oppdiktede tall («Eksempeltall»).*
+*Børsometeret i demoen, med kortene «Mål mot børsen» og «Slik leser du børsometeret» øverst, antallet og snittet under hver bransje, navnet og endringen i stor skrift i de største rutene, og signalstyrken også i de små rutene, med oppdiktede tall («Eksempeltall»).*
 
 ![Min liste i demoen, med de fem aksjene som har stjerne, med oppdiktede selskaper og kurser («Eksempeltall»), ikke data fra Oslo Børs](min-liste-demo.png)
 *Min liste i demoen, med aksjene som har stjerne, med oppdiktede tall («Eksempeltall»).*

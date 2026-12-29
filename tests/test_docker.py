@@ -1665,7 +1665,8 @@ HOEYDE_PAA_BILDET = 1939
 # Rettet 2026-12-28 (story 8.57, gruppens svar kl. 12:22 og 19:07): regnet på nytt etter rebasen på 1407fee6 (8.55), fordi markedsoversikt.py (662) og innstillinger.html (C5) er endret. Uten nye bilder, fordi demoen ikke viser kallene. Var 3b650cfb....
 # Rettet 2026-12-28 (story 8.58, gruppens svar kl. 15:17 og 21:03): regnet på nytt etter rebasen på a7cc1ca7 (8.57, PR #265), fordi filer bak bildet er endret (valg.py og hjelpetekster.py med steg 3 bak «?»). Uten nye bilder, fordi demoen har full liste og ikke viser «Legg til i lista», og «?»-teksten er skjult. Var c25140bf... på a7cc1ca7.
 # Rettet 2026-12-29 (story 8.59, gruppens svar 28.12 kl. 16:14 og meldingen 29.12 kl. 00:58): regnet på nytt, fordi app.py (ECH5) og stil.css (høyden på «Slett linja» og «Angre», AKF2) er endret. Uten nye bilder; bildene av notatene tas i neste bilderunde (issues.md). Var 95c4f601....
-AVTRYKK_BAK_BILDET = "c46e8cadec7a0d65e7d69179691e2013e298a795312d2064b3785dfc10059e77"
+# Rettet 2026-12-29 (story 8.60, meldingene kl. 22:26 og 22:37): regnet på nytt, fordi filer bak bildet er endret (blant dem stil.css). Uten nye bilder, fordi endringene bare synes på Børsometeret. Var c46e8cad....
+AVTRYKK_BAK_BILDET = "dbc68f28e958f50dca5478c665eb852fc2f26052a08fe7901baf818279feaa37"
 SLIK_TAS_BILDET = (
     "Oversikten er endret, så skjermbildet viser noe annet enn demoen. Ta "
     f"{SKJERMBILDET} på nytt etter «Bildet» i spesifikasjonen 3.3b: demobasen i en "
@@ -2361,7 +2362,8 @@ HOEYDE_PAA_AKSJESIDEN = 2258
 # Rettet 2026-12-28 (story 8.57, gruppens svar kl. 12:22 og 19:07): regnet på nytt etter rebasen på 1407fee6 (8.55), fordi markedsoversikt.py (662) og innstillinger.html (C5) er endret. Uten nye bilder, fordi demoen ikke viser kallene. Var c885ae3c....
 # Rettet 2026-12-28 (story 8.58, gruppens svar kl. 15:17 og 21:03): regnet på nytt etter rebasen på a7cc1ca7 (8.57, PR #265), fordi filer bak bildet er endret (app.py, valg.py og hjelpetekster.py med steg 3 bak «?»). Uten nye bilder, fordi demoen har full liste og ikke viser «Legg til i lista», og «?»-teksten er skjult. Var 8b23f233... på a7cc1ca7.
 # Rettet 2026-12-29 (story 8.59, gruppens svar 28.12 kl. 16:14 og meldingen 29.12 kl. 00:58): regnet på nytt, fordi app.py (ECH5) og stil.css (høyden på «Slett linja» og «Angre», AKF2) er endret. Uten nye bilder; bildene av notatene tas i neste bilderunde (issues.md). Var 6929facd....
-AVTRYKK_BAK_AKSJESIDEN = "3484553283e408ce86102c94fd39c847ceaf575a25288ee9634620a42a2f80be"
+# Rettet 2026-12-29 (story 8.60, meldingene kl. 22:26 og 22:37): regnet på nytt, fordi filer bak bildet er endret (blant dem stil.css). Uten nye bilder, fordi endringene bare synes på Børsometeret. Var 34845532....
+AVTRYKK_BAK_AKSJESIDEN = "a0062a7d93b399707fb5b8c588019c2c58beb758ffe79fd57220cac3fa2e61ab"
 SLIK_TAS_AKSJESIDEN = (
     "Aksjesiden er endret, så bildet av den viser noe annet enn demoen. Ta "
     f"{AKSJESIDEBILDET} på nytt med fremgangsmåten i spesifikasjonen 3.3b, mot /aksje/BRFE: "
@@ -2419,7 +2421,8 @@ DE_NYE_BILDENE = {
     # Story 8.23 (tillegg 3): 3136, med tabellen åpen fra start. Var 1682.
     # Story 8.26: 3136 -> 3095 (knappene i raden øverst, uten raden under demolinja).
     # Story 8.32: 3095 -> 3114, med setningen om tabellen i «Rammen» (en linje til).
-    "docs/appen/boersometeret-demo.png": ("/boersometer", 1280, 3114, FILENE_BAK_BOERSOMETERET),
+    # Story 8.60: 3114 -> 3524, tatt på nytt i demoen med 18 aksjer (8.35), målt i Edge 29.12.
+    "docs/appen/boersometeret-demo.png": ("/boersometer", 1280, 3524, FILENE_BAK_BOERSOMETERET),
     "docs/appen/min-liste-demo.png": ("/min-liste", 1280, 1155, FILENE_BAK_MIN_LISTE),
     # Story 8.20a: 3509, med datoen og pilene på egen linje ved 390 px. Var 3524.
     # Story 2.12: 3797, med «Dine egne aksjer» under tabellen.
@@ -2447,7 +2450,8 @@ DE_NYE_BILDENE = {
     # Story 8.26: 5021 -> 5083 (knappene i raden øverst, på flere linjer ved 390 px).
     # Story 8.26 (tilleggene 5–20): 5083 -> 5103, med «Uten ramme» i forklaringen (tillegg 7).
     # Story 8.32: 5103 -> 5142, med setningen om tabellen i «Rammen» (to linjer til ved 390 px).
-    "docs/appen/mobil/boersometeret-390-demo.png": ("/boersometer", 390, 5142, FILENE_BAK_BOERSOMETERET),
+    # Story 8.60: 5142 -> 5591, tatt på nytt i demoen med 18 aksjer (8.35), målt i Edge 29.12.
+    "docs/appen/mobil/boersometeret-390-demo.png": ("/boersometer", 390, 5591, FILENE_BAK_BOERSOMETERET),
     # Gruppens ønske 09.11 kl. 22:01: investorsiden for BRFE ved 390 px, sist
     # blant bildene ved 390 px, hele siden (1117 px).
     # Story 8.26 (tilleggene 5–20): 1117 -> 1155, med linja «Oppdatert …» (tillegg 17).
@@ -2969,14 +2973,16 @@ AVTRYKK_BAK_DE_NYE_BILDENE = {
     # Rettet 2026-12-28 (story 8.57, gruppens svar kl. 12:22 og 19:07): regnet på nytt etter rebasen på 1407fee6 (8.55), fordi markedsoversikt.py (662) og innstillinger.html (C5) er endret. Uten nye bilder, fordi demoen ikke viser kallene. Var 1083c816....
     # Rettet 2026-12-28 (story 8.58, gruppens svar kl. 15:17 og 21:03): regnet på nytt etter rebasen på a7cc1ca7 (8.57, PR #265), fordi filer bak bildet er endret (app.py, valg.py og hjelpetekster.py med steg 3 bak «?»). Uten nye bilder, fordi demoen har full liste og ikke viser «Legg til i lista», og «?»-teksten er skjult. Var 6bee7e15... på a7cc1ca7.
     # Rettet 2026-12-29 (story 8.59, gruppens svar 28.12 kl. 16:14 og meldingen 29.12 kl. 00:58): regnet på nytt, fordi app.py (ECH5) og stil.css (høyden på «Slett linja» og «Angre», AKF2) er endret. Uten nye bilder; bildene av notatene tas i neste bilderunde (issues.md). Var d8a98b6f....
-    "docs/appen/folg-en-aksje-demo.png": "008521874bf2251b013d6ee95b045270988daba1d53279c3e4a9172177dd5160",
+    # Rettet 2026-12-29 (story 8.60, meldingene kl. 22:26 og 22:37): regnet på nytt, fordi filer bak bildet er endret (blant dem stil.css). Uten nye bilder, fordi endringene bare synes på Børsometeret. Var 00852187....
+    "docs/appen/folg-en-aksje-demo.png": "03d04d9160f5768b4603da4ee94836141f09dc45a07f14b646c68d8b3665ef43",
     # Rettet 2026-12-26 (story 2.28 del 2, gruppens svar kl. 21:28 og 21:35): regnet på nytt etter rebasen på 2df332d6 (4.5, PR #259), fordi filer bak bildet er endret i del 2 (blant dem app.py, boersdag.py, markedsoversikt.py, hjelpetekster.py, _ramme.html og innstillinger.html) og kvotefil.py er ført i lista. Uten nye bilder, fordi demoen ikke viser kallene og «?»-teksten er skjult (svaret kl. 08:32). Var d560ab3c... på 2df332d6.
     # Rettet 2026-12-28 (story 8.55, gruppens svar kl. 14:58): regnet på nytt, fordi filene bak bildet er endret (blant dem app.py, notater.py, lagring_sqlite.py, hjelpetekster.py, stil.css og malene _notat.html, _egne.html, _hjelp.html og index.html). Uten nye bilder; bildene av notatene og Min liste tas i neste bilderunde (issues.md). Var 2e810c4c....
     # Rettet 2026-12-28 (story 8.55, gruppens svar kl. 16:48): regnet på nytt, fordi stil.css har «Slett linja» på raden med datoen. Uten nye bilder, som over. Var e96958f9....
     # Rettet 2026-12-28 (story 8.57, gruppens svar kl. 12:22 og 19:07): regnet på nytt etter rebasen på 1407fee6 (8.55), fordi markedsoversikt.py (662) og innstillinger.html (C5) er endret. Uten nye bilder, fordi demoen ikke viser kallene. Var 3b650cfb....
     # Rettet 2026-12-28 (story 8.58, gruppens svar kl. 15:17 og 21:03): regnet på nytt etter rebasen på a7cc1ca7 (8.57, PR #265), fordi filer bak bildet er endret (valg.py og hjelpetekster.py med steg 3 bak «?»). Uten nye bilder, fordi demoen har full liste og ikke viser «Legg til i lista», og «?»-teksten er skjult. Var c25140bf... på a7cc1ca7.
     # Rettet 2026-12-29 (story 8.59, gruppens svar 28.12 kl. 16:14 og meldingen 29.12 kl. 00:58): regnet på nytt, fordi app.py (ECH5) og stil.css (høyden på «Slett linja» og «Angre», AKF2) er endret. Uten nye bilder; bildene av notatene tas i neste bilderunde (issues.md). Var 95c4f601....
-    TOPPEN_AV_OVERSIKTEN: "c46e8cadec7a0d65e7d69179691e2013e298a795312d2064b3785dfc10059e77",
+    # Rettet 2026-12-29 (story 8.60, meldingene kl. 22:26 og 22:37): regnet på nytt, fordi filer bak bildet er endret (blant dem stil.css). Uten nye bilder, fordi endringene bare synes på Børsometeret. Var c46e8cad....
+    TOPPEN_AV_OVERSIKTEN: "dbc68f28e958f50dca5478c665eb852fc2f26052a08fe7901baf818279feaa37",
     # Rettet 2026-12-23 (story 4.5): demo_ki.py (dagens_promptavtrykk for dag-6, og _RETNINGENE etter BL1, gruppens svar kl. 21:36), uten nye bilder, fordi demoteksten for dagen er fra dag-3 og demosidene ikke endres (AK4). Var cbdc4665... på 46b65544 og 7287f36d... før BL1.
     # Rettet 2026-12-24 (story 4.5): regnet på nytt etter rebasen på c8f47ec5 (2.28 del 1, PR #258), fordi demo_ki.py er endret på grenen. Uten nye bilder, som før (AK4). Var 9c4a96e4... på c8f47ec5.
     # Rettet 2026-12-26 (story 2.28 del 2, gruppens svar kl. 21:28 og 21:35): regnet på nytt etter rebasen på 2df332d6 (4.5, PR #259), fordi filer bak bildet er endret i del 2 (blant dem app.py, boersdag.py, markedsoversikt.py, hjelpetekster.py, _ramme.html og innstillinger.html) og kvotefil.py er ført i lista. Uten nye bilder, fordi demoen ikke viser kallene og «?»-teksten er skjult (svaret kl. 08:32). Var cceb21a5... på 2df332d6.
@@ -2986,7 +2992,8 @@ AVTRYKK_BAK_DE_NYE_BILDENE = {
     # Rettet 2026-12-28 (story 8.57, gruppens svar kl. 12:22 og 19:07): regnet på nytt etter rebasen på 1407fee6 (8.55), fordi markedsoversikt.py (662) og innstillinger.html (C5) er endret. Uten nye bilder, fordi demoen ikke viser kallene. Var 26fe97ec....
     # Rettet 2026-12-28 (story 8.58, gruppens svar kl. 15:17 og 21:03): regnet på nytt etter rebasen på a7cc1ca7 (8.57, PR #265), fordi filer bak bildet er endret (app.py, valg.py og hjelpetekster.py med steg 3 bak «?»). Uten nye bilder, fordi demoen har full liste og ikke viser «Legg til i lista», og «?»-teksten er skjult. Var 78c4f0ab... på a7cc1ca7.
     # Rettet 2026-12-29 (story 8.59, gruppens svar 28.12 kl. 16:14 og meldingen 29.12 kl. 00:58): regnet på nytt, fordi app.py (ECH5) og stil.css (høyden på «Slett linja» og «Angre», AKF2) er endret. Uten nye bilder; bildene av notatene tas i neste bilderunde (issues.md). Var 62658e6f....
-    "docs/appen/boersometeret-demo.png": "8a7a0761ce61b19146016bb04d0db762760212499e666e84659c2eea88bad3a8",
+    # Rettet 2026-12-29 (story 8.60, meldingene kl. 22:26 og 22:37): regnet på nytt, med nytt bilde av Børsometeret. Var 8a7a0761....
+    "docs/appen/boersometeret-demo.png": "637ecc3f4b418cfcd18d1cc56df09bad349ea7da27107d281187ac7d4d0f82f0",
     # Rettet 2026-12-23 (story 4.5): demo_ki.py (dagens_promptavtrykk for dag-6, og _RETNINGENE etter BL1, gruppens svar kl. 21:36), uten nye bilder, fordi demoteksten for dagen er fra dag-3 og demosidene ikke endres (AK4). Var f936f273... på 46b65544 og f91bc699... før BL1.
     # Rettet 2026-12-24 (story 4.5): regnet på nytt etter rebasen på c8f47ec5 (2.28 del 1, PR #258), fordi demo_ki.py er endret på grenen. Uten nye bilder, som før (AK4). Var 2e24dd97... på c8f47ec5.
     # Rettet 2026-12-26 (story 2.28 del 2, gruppens svar kl. 21:28 og 21:35): regnet på nytt etter rebasen på 2df332d6 (4.5, PR #259), fordi filer bak bildet er endret i del 2 (blant dem app.py, boersdag.py, markedsoversikt.py, hjelpetekster.py, _ramme.html og innstillinger.html) og kvotefil.py er ført i lista. Uten nye bilder, fordi demoen ikke viser kallene og «?»-teksten er skjult (svaret kl. 08:32). Var 3e408ff8... på 2df332d6.
@@ -2996,14 +3003,16 @@ AVTRYKK_BAK_DE_NYE_BILDENE = {
     # Rettet 2026-12-28 (story 8.57, gruppens svar kl. 12:22 og 19:07): regnet på nytt etter rebasen på 1407fee6 (8.55), fordi markedsoversikt.py (662) og innstillinger.html (C5) er endret. Uten nye bilder, fordi demoen ikke viser kallene. Var 63305105....
     # Rettet 2026-12-28 (story 8.58, gruppens svar kl. 15:17 og 21:03): regnet på nytt etter rebasen på a7cc1ca7 (8.57, PR #265), fordi filer bak bildet er endret (app.py, valg.py og hjelpetekster.py med steg 3 bak «?»). Uten nye bilder, fordi demoen har full liste og ikke viser «Legg til i lista», og «?»-teksten er skjult. Var d7ae4d63... på a7cc1ca7.
     # Rettet 2026-12-29 (story 8.59, gruppens svar 28.12 kl. 16:14 og meldingen 29.12 kl. 00:58): regnet på nytt, fordi app.py (ECH5) og stil.css (høyden på «Slett linja» og «Angre», AKF2) er endret. Uten nye bilder; bildene av notatene tas i neste bilderunde (issues.md). Var 4aade4bf....
-    "docs/appen/min-liste-demo.png": "8773307aedbe634b5c3db42451e93ac19888b8bf0c9337665a4935262a7c3972",
+    # Rettet 2026-12-29 (story 8.60, meldingene kl. 22:26 og 22:37): regnet på nytt, fordi filer bak bildet er endret (blant dem stil.css). Uten nye bilder, fordi endringene bare synes på Børsometeret. Var 8773307a....
+    "docs/appen/min-liste-demo.png": "659d572fd5545133d67b90c983a1eb58e02d121c78d8b4581edea47da344019a",
     # Rettet 2026-12-26 (story 2.28 del 2, gruppens svar kl. 21:28 og 21:35): regnet på nytt etter rebasen på 2df332d6 (4.5, PR #259), fordi filer bak bildet er endret i del 2 (blant dem app.py, boersdag.py, markedsoversikt.py, hjelpetekster.py, _ramme.html og innstillinger.html) og kvotefil.py er ført i lista. Uten nye bilder, fordi demoen ikke viser kallene og «?»-teksten er skjult (svaret kl. 08:32). Var d560ab3c... på 2df332d6.
     # Rettet 2026-12-28 (story 8.55, gruppens svar kl. 14:58): regnet på nytt, fordi filene bak bildet er endret (blant dem app.py, notater.py, lagring_sqlite.py, hjelpetekster.py, stil.css og malene _notat.html, _egne.html, _hjelp.html og index.html). Uten nye bilder; bildene av notatene og Min liste tas i neste bilderunde (issues.md). Var 2e810c4c....
     # Rettet 2026-12-28 (story 8.55, gruppens svar kl. 16:48): regnet på nytt, fordi stil.css har «Slett linja» på raden med datoen. Uten nye bilder, som over. Var e96958f9....
     # Rettet 2026-12-28 (story 8.57, gruppens svar kl. 12:22 og 19:07): regnet på nytt etter rebasen på 1407fee6 (8.55), fordi markedsoversikt.py (662) og innstillinger.html (C5) er endret. Uten nye bilder, fordi demoen ikke viser kallene. Var 3b650cfb....
     # Rettet 2026-12-28 (story 8.58, gruppens svar kl. 15:17 og 21:03): regnet på nytt etter rebasen på a7cc1ca7 (8.57, PR #265), fordi filer bak bildet er endret (valg.py og hjelpetekster.py med steg 3 bak «?»). Uten nye bilder, fordi demoen har full liste og ikke viser «Legg til i lista», og «?»-teksten er skjult. Var c25140bf... på a7cc1ca7.
     # Rettet 2026-12-29 (story 8.59, gruppens svar 28.12 kl. 16:14 og meldingen 29.12 kl. 00:58): regnet på nytt, fordi app.py (ECH5) og stil.css (høyden på «Slett linja» og «Angre», AKF2) er endret. Uten nye bilder; bildene av notatene tas i neste bilderunde (issues.md). Var 95c4f601....
-    "docs/appen/mobil/oversikten-390-demo.png": "c46e8cadec7a0d65e7d69179691e2013e298a795312d2064b3785dfc10059e77",
+    # Rettet 2026-12-29 (story 8.60, meldingene kl. 22:26 og 22:37): regnet på nytt, fordi filer bak bildet er endret (blant dem stil.css). Uten nye bilder, fordi endringene bare synes på Børsometeret. Var c46e8cad....
+    "docs/appen/mobil/oversikten-390-demo.png": "dbc68f28e958f50dca5478c665eb852fc2f26052a08fe7901baf818279feaa37",
     # Rettet 2026-12-23 (story 4.5): demo_ki.py (dagens_promptavtrykk for dag-6, og _RETNINGENE etter BL1, gruppens svar kl. 21:36), uten nye bilder, fordi demoteksten for dagen er fra dag-3 og demosidene ikke endres (AK4). Var cbdc4665... på 46b65544 og 7287f36d... før BL1.
     # Rettet 2026-12-24 (story 4.5): regnet på nytt etter rebasen på c8f47ec5 (2.28 del 1, PR #258), fordi demo_ki.py er endret på grenen. Uten nye bilder, som før (AK4). Var 9c4a96e4... på c8f47ec5.
     # Rettet 2026-12-26 (story 2.28 del 2, gruppens svar kl. 21:28 og 21:35): regnet på nytt etter rebasen på 2df332d6 (4.5, PR #259), fordi filer bak bildet er endret i del 2 (blant dem app.py, boersdag.py, markedsoversikt.py, hjelpetekster.py, _ramme.html og innstillinger.html) og kvotefil.py er ført i lista. Uten nye bilder, fordi demoen ikke viser kallene og «?»-teksten er skjult (svaret kl. 08:32). Var cceb21a5... på 2df332d6.
@@ -3013,7 +3022,8 @@ AVTRYKK_BAK_DE_NYE_BILDENE = {
     # Rettet 2026-12-28 (story 8.57, gruppens svar kl. 12:22 og 19:07): regnet på nytt etter rebasen på 1407fee6 (8.55), fordi markedsoversikt.py (662) og innstillinger.html (C5) er endret. Uten nye bilder, fordi demoen ikke viser kallene. Var 26fe97ec....
     # Rettet 2026-12-28 (story 8.58, gruppens svar kl. 15:17 og 21:03): regnet på nytt etter rebasen på a7cc1ca7 (8.57, PR #265), fordi filer bak bildet er endret (app.py, valg.py og hjelpetekster.py med steg 3 bak «?»). Uten nye bilder, fordi demoen har full liste og ikke viser «Legg til i lista», og «?»-teksten er skjult. Var 78c4f0ab... på a7cc1ca7.
     # Rettet 2026-12-29 (story 8.59, gruppens svar 28.12 kl. 16:14 og meldingen 29.12 kl. 00:58): regnet på nytt, fordi app.py (ECH5) og stil.css (høyden på «Slett linja» og «Angre», AKF2) er endret. Uten nye bilder; bildene av notatene tas i neste bilderunde (issues.md). Var 62658e6f....
-    "docs/appen/mobil/boersometeret-390-demo.png": "8a7a0761ce61b19146016bb04d0db762760212499e666e84659c2eea88bad3a8",
+    # Rettet 2026-12-29 (story 8.60, meldingene kl. 22:26 og 22:37): regnet på nytt, med nytt bilde av Børsometeret. Var 8a7a0761....
+    "docs/appen/mobil/boersometeret-390-demo.png": "637ecc3f4b418cfcd18d1cc56df09bad349ea7da27107d281187ac7d4d0f82f0",
     # Rettet 2026-12-23 (story 4.5): demo_ki.py (dagens_promptavtrykk for dag-6, og _RETNINGENE etter BL1, gruppens svar kl. 21:36), uten nye bilder, fordi demoteksten for dagen er fra dag-3 og demosidene ikke endres (AK4). Var f936f273... på 46b65544 og f91bc699... før BL1.
     # Rettet 2026-12-24 (story 4.5): regnet på nytt etter rebasen på c8f47ec5 (2.28 del 1, PR #258), fordi demo_ki.py er endret på grenen. Uten nye bilder, som før (AK4). Var 2e24dd97... på c8f47ec5.
     # Rettet 2026-12-26 (story 2.28 del 2, gruppens svar kl. 21:28 og 21:35): regnet på nytt etter rebasen på 2df332d6 (4.5, PR #259), fordi filer bak bildet er endret i del 2 (blant dem app.py, boersdag.py, markedsoversikt.py, hjelpetekster.py, _ramme.html og innstillinger.html) og kvotefil.py er ført i lista. Uten nye bilder, fordi demoen ikke viser kallene og «?»-teksten er skjult (svaret kl. 08:32). Var 3e408ff8... på 2df332d6.
@@ -3023,19 +3033,22 @@ AVTRYKK_BAK_DE_NYE_BILDENE = {
     # Rettet 2026-12-28 (story 8.57, gruppens svar kl. 12:22 og 19:07): regnet på nytt etter rebasen på 1407fee6 (8.55), fordi markedsoversikt.py (662) og innstillinger.html (C5) er endret. Uten nye bilder, fordi demoen ikke viser kallene. Var 63305105....
     # Rettet 2026-12-28 (story 8.58, gruppens svar kl. 15:17 og 21:03): regnet på nytt etter rebasen på a7cc1ca7 (8.57, PR #265), fordi filer bak bildet er endret (app.py, valg.py og hjelpetekster.py med steg 3 bak «?»). Uten nye bilder, fordi demoen har full liste og ikke viser «Legg til i lista», og «?»-teksten er skjult. Var d7ae4d63... på a7cc1ca7.
     # Rettet 2026-12-29 (story 8.59, gruppens svar 28.12 kl. 16:14 og meldingen 29.12 kl. 00:58): regnet på nytt, fordi app.py (ECH5) og stil.css (høyden på «Slett linja» og «Angre», AKF2) er endret. Uten nye bilder; bildene av notatene tas i neste bilderunde (issues.md). Var 4aade4bf....
-    "docs/appen/din-egen-liste-demo.png": "8773307aedbe634b5c3db42451e93ac19888b8bf0c9337665a4935262a7c3972",
+    # Rettet 2026-12-29 (story 8.60, meldingene kl. 22:26 og 22:37): regnet på nytt, fordi filer bak bildet er endret (blant dem stil.css). Uten nye bilder, fordi endringene bare synes på Børsometeret. Var 8773307a....
+    "docs/appen/din-egen-liste-demo.png": "659d572fd5545133d67b90c983a1eb58e02d121c78d8b4581edea47da344019a",
     # Rettet 2026-12-26 (story 2.28 del 2, gruppens svar kl. 21:28 og 21:35): regnet på nytt etter rebasen på 2df332d6 (4.5, PR #259), fordi filer bak bildet er endret i del 2 (blant dem app.py, boersdag.py, markedsoversikt.py, hjelpetekster.py, _ramme.html og innstillinger.html) og kvotefil.py er ført i lista. Uten nye bilder, fordi demoen ikke viser kallene og «?»-teksten er skjult (svaret kl. 08:32). Var 7375a238... på 2df332d6.
     # Rettet 2026-12-28 (story 8.55, gruppens svar kl. 14:58): regnet på nytt, fordi filene bak bildet er endret (blant dem app.py, notater.py, lagring_sqlite.py, hjelpetekster.py, stil.css og malene _notat.html, _egne.html, _hjelp.html og index.html). Uten nye bilder; bildene av notatene og Min liste tas i neste bilderunde (issues.md). Var fb56f843....
     # Rettet 2026-12-28 (story 8.55, gruppens svar kl. 16:48): regnet på nytt, fordi stil.css har «Slett linja» på raden med datoen. Uten nye bilder, som over. Var 980e287c....
     # Rettet 2026-12-28 (story 8.58, gruppens svar kl. 15:17 og 21:03): regnet på nytt etter rebasen på a7cc1ca7 (8.57, PR #265), fordi app.py er endret. Uten nye bilder, fordi endringen ikke vises på investorsiden. Var 24489eeb... på a7cc1ca7.
     # Rettet 2026-12-29 (story 8.59, gruppens svar 28.12 kl. 16:14 og meldingen 29.12 kl. 00:58): regnet på nytt, fordi app.py (ECH5) og stil.css (høyden på «Slett linja» og «Angre», AKF2) er endret. Uten nye bilder; bildene av notatene tas i neste bilderunde (issues.md). Var ff535d1a....
-    "docs/appen/investorsiden-brfe-demo.png": "4127806f950ff7d33a9e2d254ec21f634d54e12223745e1ca92d5dcdf2242196",
+    # Rettet 2026-12-29 (story 8.60, meldingene kl. 22:26 og 22:37): regnet på nytt, fordi filer bak bildet er endret (blant dem stil.css). Uten nye bilder, fordi endringene bare synes på Børsometeret. Var 4127806f....
+    "docs/appen/investorsiden-brfe-demo.png": "86dc0f6ab74b6affc1d6a753a047df372f19a7481c7bf37bb5d4cac5c51479b1",
     # Rettet 2026-12-26 (story 2.28 del 2, gruppens svar kl. 21:28 og 21:35): regnet på nytt etter rebasen på 2df332d6 (4.5, PR #259), fordi filer bak bildet er endret i del 2 (blant dem app.py, boersdag.py, markedsoversikt.py, hjelpetekster.py, _ramme.html og innstillinger.html) og kvotefil.py er ført i lista. Uten nye bilder, fordi demoen ikke viser kallene og «?»-teksten er skjult (svaret kl. 08:32). Var 7375a238... på 2df332d6.
     # Rettet 2026-12-28 (story 8.55, gruppens svar kl. 14:58): regnet på nytt, fordi filene bak bildet er endret (blant dem app.py, notater.py, lagring_sqlite.py, hjelpetekster.py, stil.css og malene _notat.html, _egne.html, _hjelp.html og index.html). Uten nye bilder; bildene av notatene og Min liste tas i neste bilderunde (issues.md). Var fb56f843....
     # Rettet 2026-12-28 (story 8.55, gruppens svar kl. 16:48): regnet på nytt, fordi stil.css har «Slett linja» på raden med datoen. Uten nye bilder, som over. Var 980e287c....
     # Rettet 2026-12-28 (story 8.58, gruppens svar kl. 15:17 og 21:03): regnet på nytt etter rebasen på a7cc1ca7 (8.57, PR #265), fordi app.py er endret. Uten nye bilder, fordi endringen ikke vises på investorsiden. Var 24489eeb... på a7cc1ca7.
     # Rettet 2026-12-29 (story 8.59, gruppens svar 28.12 kl. 16:14 og meldingen 29.12 kl. 00:58): regnet på nytt, fordi app.py (ECH5) og stil.css (høyden på «Slett linja» og «Angre», AKF2) er endret. Uten nye bilder; bildene av notatene tas i neste bilderunde (issues.md). Var ff535d1a....
-    "docs/appen/mobil/investorsiden-brfe-390-demo.png": "4127806f950ff7d33a9e2d254ec21f634d54e12223745e1ca92d5dcdf2242196",
+    # Rettet 2026-12-29 (story 8.60, meldingene kl. 22:26 og 22:37): regnet på nytt, fordi filer bak bildet er endret (blant dem stil.css). Uten nye bilder, fordi endringene bare synes på Børsometeret. Var 4127806f....
+    "docs/appen/mobil/investorsiden-brfe-390-demo.png": "86dc0f6ab74b6affc1d6a753a047df372f19a7481c7bf37bb5d4cac5c51479b1",
     # Rettet 2026-12-23 (story 4.5): demo_ki.py (dagens_promptavtrykk for dag-6, og _RETNINGENE etter BL1, gruppens svar kl. 21:36), uten nye bilder, fordi demoteksten for dagen er fra dag-3 og demosidene ikke endres (AK4). Var feae56da... på 46b65544 og ea2c54e4... før BL1.
     # Rettet 2026-12-24 (story 4.5): regnet på nytt etter rebasen på c8f47ec5 (2.28 del 1, PR #258), fordi demo_ki.py er endret på grenen. Uten nye bilder, som før (AK4). Var 1257b7bd... på c8f47ec5.
     # Rettet 2026-12-26 (story 2.28 del 2, gruppens svar kl. 21:28 og 21:35): regnet på nytt etter rebasen på 2df332d6 (4.5, PR #259), fordi filer bak bildet er endret i del 2 (blant dem app.py, boersdag.py, markedsoversikt.py, hjelpetekster.py, _ramme.html og innstillinger.html) og kvotefil.py er ført i lista. Uten nye bilder, fordi demoen ikke viser kallene og «?»-teksten er skjult (svaret kl. 08:32). Var 7690653f... på 2df332d6.
@@ -3045,7 +3058,8 @@ AVTRYKK_BAK_DE_NYE_BILDENE = {
     # Rettet 2026-12-28 (story 8.57, gruppens svar kl. 12:22 og 19:07): regnet på nytt etter rebasen på 1407fee6 (8.55), fordi markedsoversikt.py (662) og innstillinger.html (C5) er endret. Uten nye bilder, fordi demoen ikke viser kallene. Var 1083c816....
     # Rettet 2026-12-28 (story 8.58, gruppens svar kl. 15:17 og 21:03): regnet på nytt etter rebasen på a7cc1ca7 (8.57, PR #265), fordi filer bak bildet er endret (app.py, valg.py og hjelpetekster.py med steg 3 bak «?»). Uten nye bilder, fordi demoen har full liste og ikke viser «Legg til i lista», og «?»-teksten er skjult. Var 6bee7e15... på a7cc1ca7.
     # Rettet 2026-12-29 (story 8.59, gruppens svar 28.12 kl. 16:14 og meldingen 29.12 kl. 00:58): regnet på nytt, fordi app.py (ECH5) og stil.css (høyden på «Slett linja» og «Angre», AKF2) er endret. Uten nye bilder; bildene av notatene tas i neste bilderunde (issues.md). Var d8a98b6f....
-    "docs/appen/mobil/folg-en-aksje-390-demo.png": "008521874bf2251b013d6ee95b045270988daba1d53279c3e4a9172177dd5160",
+    # Rettet 2026-12-29 (story 8.60, meldingene kl. 22:26 og 22:37): regnet på nytt, fordi filer bak bildet er endret (blant dem stil.css). Uten nye bilder, fordi endringene bare synes på Børsometeret. Var 00852187....
+    "docs/appen/mobil/folg-en-aksje-390-demo.png": "03d04d9160f5768b4603da4ee94836141f09dc45a07f14b646c68d8b3665ef43",
     # Rettet 2026-12-23 (story 4.5): demo_ki.py (dagens_promptavtrykk for dag-6, og _RETNINGENE etter BL1, gruppens svar kl. 21:36), uten nye bilder, fordi demoteksten for dagen er fra dag-3 og demosidene ikke endres (AK4). Var 7027375e... på 46b65544 og d8a1da95... før BL1.
     # Rettet 2026-12-24 (story 4.5): regnet på nytt etter rebasen på c8f47ec5 (2.28 del 1, PR #258), fordi demo_ki.py er endret på grenen. Uten nye bilder, som før (AK4). Var 6c1d0db9... på c8f47ec5.
     # Rettet 2026-12-26 (story 2.28 del 2, gruppens svar kl. 21:28 og 21:35): regnet på nytt etter rebasen på 2df332d6 (4.5, PR #259), fordi filer bak bildet er endret i del 2 (blant dem app.py, boersdag.py, markedsoversikt.py, hjelpetekster.py, _ramme.html og innstillinger.html) og kvotefil.py er ført i lista. Uten nye bilder, fordi demoen ikke viser kallene og «?»-teksten er skjult (svaret kl. 08:32). Var 17b55a3a... på 2df332d6.
@@ -3055,7 +3069,8 @@ AVTRYKK_BAK_DE_NYE_BILDENE = {
     # Rettet 2026-12-28 (story 8.57, gruppens svar kl. 12:22 og 19:07): regnet på nytt etter rebasen på 1407fee6 (8.55), fordi markedsoversikt.py (662) og innstillinger.html (C5) er endret. Uten nye bilder, fordi demoen ikke viser kallene. Var c885ae3c....
     # Rettet 2026-12-28 (story 8.58, gruppens svar kl. 15:17 og 21:03): regnet på nytt etter rebasen på a7cc1ca7 (8.57, PR #265), fordi filer bak bildet er endret (app.py, valg.py og hjelpetekster.py med steg 3 bak «?»). Uten nye bilder, fordi demoen har full liste og ikke viser «Legg til i lista», og «?»-teksten er skjult. Var 8b23f233... på a7cc1ca7.
     # Rettet 2026-12-29 (story 8.59, gruppens svar 28.12 kl. 16:14 og meldingen 29.12 kl. 00:58): regnet på nytt, fordi app.py (ECH5) og stil.css (høyden på «Slett linja» og «Angre», AKF2) er endret. Uten nye bilder; bildene av notatene tas i neste bilderunde (issues.md). Var 6929facd....
-    "docs/appen/mobil/notatene-brfe-390-demo.png": "3484553283e408ce86102c94fd39c847ceaf575a25288ee9634620a42a2f80be",
+    # Rettet 2026-12-29 (story 8.60, meldingene kl. 22:26 og 22:37): regnet på nytt, fordi filer bak bildet er endret (blant dem stil.css). Uten nye bilder, fordi endringene bare synes på Børsometeret. Var 34845532....
+    "docs/appen/mobil/notatene-brfe-390-demo.png": "a0062a7d93b399707fb5b8c588019c2c58beb758ffe79fd57220cac3fa2e61ab",
     # Rettet 2026-12-23 (story 4.5): demo_ki.py (dagens_promptavtrykk for dag-6, og _RETNINGENE etter BL1, gruppens svar kl. 21:36), uten nye bilder, fordi demoteksten for dagen er fra dag-3 og demosidene ikke endres (AK4). Var 7027375e... på 46b65544 og d8a1da95... før BL1.
     # Rettet 2026-12-24 (story 4.5): regnet på nytt etter rebasen på c8f47ec5 (2.28 del 1, PR #258), fordi demo_ki.py er endret på grenen. Uten nye bilder, som før (AK4). Var 6c1d0db9... på c8f47ec5.
     # Rettet 2026-12-26 (story 2.28 del 2, gruppens svar kl. 21:28 og 21:35): regnet på nytt etter rebasen på 2df332d6 (4.5, PR #259), fordi filer bak bildet er endret i del 2 (blant dem app.py, boersdag.py, markedsoversikt.py, hjelpetekster.py, _ramme.html og innstillinger.html) og kvotefil.py er ført i lista. Uten nye bilder, fordi demoen ikke viser kallene og «?»-teksten er skjult (svaret kl. 08:32). Var 17b55a3a... på 2df332d6.
@@ -3065,7 +3080,8 @@ AVTRYKK_BAK_DE_NYE_BILDENE = {
     # Rettet 2026-12-28 (story 8.57, gruppens svar kl. 12:22 og 19:07): regnet på nytt etter rebasen på 1407fee6 (8.55), fordi markedsoversikt.py (662) og innstillinger.html (C5) er endret. Uten nye bilder, fordi demoen ikke viser kallene. Var c885ae3c....
     # Rettet 2026-12-28 (story 8.58, gruppens svar kl. 15:17 og 21:03): regnet på nytt etter rebasen på a7cc1ca7 (8.57, PR #265), fordi filer bak bildet er endret (app.py, valg.py og hjelpetekster.py med steg 3 bak «?»). Uten nye bilder, fordi demoen har full liste og ikke viser «Legg til i lista», og «?»-teksten er skjult. Var 8b23f233... på a7cc1ca7.
     # Rettet 2026-12-29 (story 8.59, gruppens svar 28.12 kl. 16:14 og meldingen 29.12 kl. 00:58): regnet på nytt, fordi app.py (ECH5) og stil.css (høyden på «Slett linja» og «Angre», AKF2) er endret. Uten nye bilder; bildene av notatene tas i neste bilderunde (issues.md). Var 6929facd....
-    "docs/appen/notatene-brfe-demo.png": "3484553283e408ce86102c94fd39c847ceaf575a25288ee9634620a42a2f80be",
+    # Rettet 2026-12-29 (story 8.60, meldingene kl. 22:26 og 22:37): regnet på nytt, fordi filer bak bildet er endret (blant dem stil.css). Uten nye bilder, fordi endringene bare synes på Børsometeret. Var 34845532....
+    "docs/appen/notatene-brfe-demo.png": "a0062a7d93b399707fb5b8c588019c2c58beb758ffe79fd57220cac3fa2e61ab",
     # Rettet 2026-12-23 (story 4.5): demo_ki.py (dagens_promptavtrykk for dag-6, og _RETNINGENE etter BL1, gruppens svar kl. 21:36), uten nye bilder, fordi demoteksten for dagen er fra dag-3 og demosidene ikke endres (AK4). Var f936f273... på 46b65544 og f91bc699... før BL1.
     # Rettet 2026-12-24 (story 4.5): regnet på nytt etter rebasen på c8f47ec5 (2.28 del 1, PR #258), fordi demo_ki.py er endret på grenen. Uten nye bilder, som før (AK4). Var 2e24dd97... på c8f47ec5.
     # Rettet 2026-12-26 (story 2.28 del 2, gruppens svar kl. 21:28 og 21:35): regnet på nytt etter rebasen på 2df332d6 (4.5, PR #259), fordi filer bak bildet er endret i del 2 (blant dem app.py, boersdag.py, markedsoversikt.py, hjelpetekster.py, _ramme.html og innstillinger.html) og kvotefil.py er ført i lista. Uten nye bilder, fordi demoen ikke viser kallene og «?»-teksten er skjult (svaret kl. 08:32). Var 3e408ff8... på 2df332d6.
@@ -3075,7 +3091,8 @@ AVTRYKK_BAK_DE_NYE_BILDENE = {
     # Rettet 2026-12-28 (story 8.57, gruppens svar kl. 12:22 og 19:07): regnet på nytt etter rebasen på 1407fee6 (8.55), fordi markedsoversikt.py (662) og innstillinger.html (C5) er endret. Uten nye bilder, fordi demoen ikke viser kallene. Var 63305105....
     # Rettet 2026-12-28 (story 8.58, gruppens svar kl. 15:17 og 21:03): regnet på nytt etter rebasen på a7cc1ca7 (8.57, PR #265), fordi filer bak bildet er endret (app.py, valg.py og hjelpetekster.py med steg 3 bak «?»). Uten nye bilder, fordi demoen har full liste og ikke viser «Legg til i lista», og «?»-teksten er skjult. Var d7ae4d63... på a7cc1ca7.
     # Rettet 2026-12-29 (story 8.59, gruppens svar 28.12 kl. 16:14 og meldingen 29.12 kl. 00:58): regnet på nytt, fordi app.py (ECH5) og stil.css (høyden på «Slett linja» og «Angre», AKF2) er endret. Uten nye bilder; bildene av notatene tas i neste bilderunde (issues.md). Var 4aade4bf....
-    "docs/appen/notatene-min-liste-demo.png": "8773307aedbe634b5c3db42451e93ac19888b8bf0c9337665a4935262a7c3972",
+    # Rettet 2026-12-29 (story 8.60, meldingene kl. 22:26 og 22:37): regnet på nytt, fordi filer bak bildet er endret (blant dem stil.css). Uten nye bilder, fordi endringene bare synes på Børsometeret. Var 8773307a....
+    "docs/appen/notatene-min-liste-demo.png": "659d572fd5545133d67b90c983a1eb58e02d121c78d8b4581edea47da344019a",
     # Rettet 2026-12-23 (story 4.5): demo_ki.py (dagens_promptavtrykk for dag-6, og _RETNINGENE etter BL1, gruppens svar kl. 21:36), uten nye bilder, fordi demoteksten for dagen er fra dag-3 og demosidene ikke endres (AK4). Var c3055e94... på 46b65544 og ea9194de... før BL1.
     # Rettet 2026-12-24 (story 4.5): regnet på nytt etter rebasen på c8f47ec5 (2.28 del 1, PR #258), fordi demo_ki.py er endret på grenen. Uten nye bilder, som før (AK4). Var a45ef06d... på c8f47ec5.
     # Rettet 2026-12-26 (story 2.28 del 2, gruppens svar kl. 21:28 og 21:35): regnet på nytt etter rebasen på 2df332d6 (4.5, PR #259), fordi filer bak bildet er endret i del 2 (blant dem app.py, boersdag.py, markedsoversikt.py, hjelpetekster.py, _ramme.html og innstillinger.html) og kvotefil.py er ført i lista. Uten nye bilder, fordi demoen ikke viser kallene og «?»-teksten er skjult (svaret kl. 08:32). Var 9e0d7e35... på 2df332d6.
@@ -3085,7 +3102,8 @@ AVTRYKK_BAK_DE_NYE_BILDENE = {
     # Rettet 2026-12-28 (story 8.57, gruppens svar kl. 12:22 og 19:07): regnet på nytt etter rebasen på 1407fee6 (8.55), fordi markedsoversikt.py (662) og innstillinger.html (C5) er endret. Uten nye bilder, fordi demoen ikke viser kallene. Var 6eaed2a0....
     # Rettet 2026-12-28 (story 8.58, gruppens svar kl. 15:17 og 21:03): regnet på nytt etter rebasen på a7cc1ca7 (8.57, PR #265), fordi filer bak bildet er endret (app.py, valg.py og hjelpetekster.py med steg 3 bak «?»). Uten nye bilder, fordi demoen har full liste og ikke viser «Legg til i lista», og «?»-teksten er skjult. Var a17a5e9f... på a7cc1ca7.
     # Rettet 2026-12-29 (story 8.59, gruppens svar 28.12 kl. 16:14 og meldingen 29.12 kl. 00:58): regnet på nytt, fordi app.py (ECH5) og stil.css (høyden på «Slett linja» og «Angre», AKF2) er endret. Uten nye bilder; bildene av notatene tas i neste bilderunde (issues.md). Var 1d1ea2d5....
-    "docs/appen/innstillinger-demo.png": "67bf82a50d235dcf5edc7998d2768aa5ee83c6e5cd099c0c5b3dd00d7298dc87",
+    # Rettet 2026-12-29 (story 8.60, meldingene kl. 22:26 og 22:37): regnet på nytt, fordi filer bak bildet er endret (blant dem stil.css). Uten nye bilder, fordi endringene bare synes på Børsometeret. Var 67bf82a5....
+    "docs/appen/innstillinger-demo.png": "f9edc18255f70ac827020bab3b1b4d7b0bf830ee49e0618970d7841ed376b593",
     # Story 3.3k: de to nye bildene.
     # Rettet 2026-12-23 (story 4.5): demo_ki.py (dagens_promptavtrykk for dag-6, og _RETNINGENE etter BL1, gruppens svar kl. 21:36), uten nye bilder, fordi demoteksten for dagen er fra dag-3 og demosidene ikke endres (AK4). Var f936f273... på 46b65544 og f91bc699... før BL1.
     # Rettet 2026-12-24 (story 4.5): regnet på nytt etter rebasen på c8f47ec5 (2.28 del 1, PR #258), fordi demo_ki.py er endret på grenen. Uten nye bilder, som før (AK4). Var 2e24dd97... på c8f47ec5.
@@ -3096,7 +3114,8 @@ AVTRYKK_BAK_DE_NYE_BILDENE = {
     # Rettet 2026-12-28 (story 8.57, gruppens svar kl. 12:22 og 19:07): regnet på nytt etter rebasen på 1407fee6 (8.55), fordi markedsoversikt.py (662) og innstillinger.html (C5) er endret. Uten nye bilder, fordi demoen ikke viser kallene. Var 63305105....
     # Rettet 2026-12-28 (story 8.58, gruppens svar kl. 15:17 og 21:03): regnet på nytt etter rebasen på a7cc1ca7 (8.57, PR #265), fordi filer bak bildet er endret (app.py, valg.py og hjelpetekster.py med steg 3 bak «?»). Uten nye bilder, fordi demoen har full liste og ikke viser «Legg til i lista», og «?»-teksten er skjult. Var d7ae4d63... på a7cc1ca7.
     # Rettet 2026-12-29 (story 8.59, gruppens svar 28.12 kl. 16:14 og meldingen 29.12 kl. 00:58): regnet på nytt, fordi app.py (ECH5) og stil.css (høyden på «Slett linja» og «Angre», AKF2) er endret. Uten nye bilder; bildene av notatene tas i neste bilderunde (issues.md). Var 4aade4bf....
-    "docs/appen/notatpanelet-demo.png": "8773307aedbe634b5c3db42451e93ac19888b8bf0c9337665a4935262a7c3972",
+    # Rettet 2026-12-29 (story 8.60, meldingene kl. 22:26 og 22:37): regnet på nytt, fordi filer bak bildet er endret (blant dem stil.css). Uten nye bilder, fordi endringene bare synes på Børsometeret. Var 8773307a....
+    "docs/appen/notatpanelet-demo.png": "659d572fd5545133d67b90c983a1eb58e02d121c78d8b4581edea47da344019a",
     # Rettet 2026-12-23 (story 4.5): demo_ki.py (dagens_promptavtrykk for dag-6, og _RETNINGENE etter BL1, gruppens svar kl. 21:36), uten nye bilder, fordi demoteksten for dagen er fra dag-3 og demosidene ikke endres (AK4). Var f936f273... på 46b65544 og f91bc699... før BL1.
     # Rettet 2026-12-24 (story 4.5): regnet på nytt etter rebasen på c8f47ec5 (2.28 del 1, PR #258), fordi demo_ki.py er endret på grenen. Uten nye bilder, som før (AK4). Var 2e24dd97... på c8f47ec5.
     # Rettet 2026-12-26 (story 2.28 del 2, gruppens svar kl. 21:28 og 21:35): regnet på nytt etter rebasen på 2df332d6 (4.5, PR #259), fordi filer bak bildet er endret i del 2 (blant dem app.py, boersdag.py, markedsoversikt.py, hjelpetekster.py, _ramme.html og innstillinger.html) og kvotefil.py er ført i lista. Uten nye bilder, fordi demoen ikke viser kallene og «?»-teksten er skjult (svaret kl. 08:32). Var 3e408ff8... på 2df332d6.
@@ -3106,7 +3125,8 @@ AVTRYKK_BAK_DE_NYE_BILDENE = {
     # Rettet 2026-12-28 (story 8.57, gruppens svar kl. 12:22 og 19:07): regnet på nytt etter rebasen på 1407fee6 (8.55), fordi markedsoversikt.py (662) og innstillinger.html (C5) er endret. Uten nye bilder, fordi demoen ikke viser kallene. Var 63305105....
     # Rettet 2026-12-28 (story 8.58, gruppens svar kl. 15:17 og 21:03): regnet på nytt etter rebasen på a7cc1ca7 (8.57, PR #265), fordi filer bak bildet er endret (app.py, valg.py og hjelpetekster.py med steg 3 bak «?»). Uten nye bilder, fordi demoen har full liste og ikke viser «Legg til i lista», og «?»-teksten er skjult. Var d7ae4d63... på a7cc1ca7.
     # Rettet 2026-12-29 (story 8.59, gruppens svar 28.12 kl. 16:14 og meldingen 29.12 kl. 00:58): regnet på nytt, fordi app.py (ECH5) og stil.css (høyden på «Slett linja» og «Angre», AKF2) er endret. Uten nye bilder; bildene av notatene tas i neste bilderunde (issues.md). Var 4aade4bf....
-    "docs/appen/vis-meg-rundt-demo.png": "8773307aedbe634b5c3db42451e93ac19888b8bf0c9337665a4935262a7c3972",
+    # Rettet 2026-12-29 (story 8.60, meldingene kl. 22:26 og 22:37): regnet på nytt, fordi filer bak bildet er endret (blant dem stil.css). Uten nye bilder, fordi endringene bare synes på Børsometeret. Var 8773307a....
+    "docs/appen/vis-meg-rundt-demo.png": "659d572fd5545133d67b90c983a1eb58e02d121c78d8b4581edea47da344019a",
     # Story 9.21 (gruppens svar 17.11 kl. 22:18): de to nye bildene.
     # Rettet 2026-12-23 (story 4.5): demo_ki.py (dagens_promptavtrykk for dag-6, og _RETNINGENE etter BL1, gruppens svar kl. 21:36), uten nye bilder, fordi demoteksten for dagen er fra dag-3 og demosidene ikke endres (AK4). Var 7027375e... på 46b65544 og d8a1da95... før BL1.
     # Rettet 2026-12-24 (story 4.5): regnet på nytt etter rebasen på c8f47ec5 (2.28 del 1, PR #258), fordi demo_ki.py er endret på grenen. Uten nye bilder, som før (AK4). Var 6c1d0db9... på c8f47ec5.
@@ -3117,7 +3137,8 @@ AVTRYKK_BAK_DE_NYE_BILDENE = {
     # Rettet 2026-12-28 (story 8.57, gruppens svar kl. 12:22 og 19:07): regnet på nytt etter rebasen på 1407fee6 (8.55), fordi markedsoversikt.py (662) og innstillinger.html (C5) er endret. Uten nye bilder, fordi demoen ikke viser kallene. Var c885ae3c....
     # Rettet 2026-12-28 (story 8.58, gruppens svar kl. 15:17 og 21:03): regnet på nytt etter rebasen på a7cc1ca7 (8.57, PR #265), fordi filer bak bildet er endret (app.py, valg.py og hjelpetekster.py med steg 3 bak «?»). Uten nye bilder, fordi demoen har full liste og ikke viser «Legg til i lista», og «?»-teksten er skjult. Var 8b23f233... på a7cc1ca7.
     # Rettet 2026-12-29 (story 8.59, gruppens svar 28.12 kl. 16:14 og meldingen 29.12 kl. 00:58): regnet på nytt, fordi app.py (ECH5) og stil.css (høyden på «Slett linja» og «Angre», AKF2) er endret. Uten nye bilder; bildene av notatene tas i neste bilderunde (issues.md). Var 6929facd....
-    "docs/appen/signalet-dag-for-dag-demo.png": "3484553283e408ce86102c94fd39c847ceaf575a25288ee9634620a42a2f80be",
+    # Rettet 2026-12-29 (story 8.60, meldingene kl. 22:26 og 22:37): regnet på nytt, fordi filer bak bildet er endret (blant dem stil.css). Uten nye bilder, fordi endringene bare synes på Børsometeret. Var 34845532....
+    "docs/appen/signalet-dag-for-dag-demo.png": "a0062a7d93b399707fb5b8c588019c2c58beb758ffe79fd57220cac3fa2e61ab",
     # Rettet 2026-12-23 (story 4.5): demo_ki.py (dagens_promptavtrykk for dag-6, og _RETNINGENE etter BL1, gruppens svar kl. 21:36), uten nye bilder, fordi demoteksten for dagen er fra dag-3 og demosidene ikke endres (AK4). Var e54bf06f... på 46b65544 og 7a74658d... før BL1.
     # Rettet 2026-12-24 (story 4.5): regnet på nytt etter rebasen på c8f47ec5 (2.28 del 1, PR #258), fordi demo_ki.py er endret på grenen. Uten nye bilder, som før (AK4). Var 67c5cae3... på c8f47ec5.
     # Rettet 2026-12-26 (story 2.28 del 2, gruppens svar kl. 21:28 og 21:35): regnet på nytt etter rebasen på 2df332d6 (4.5, PR #259), fordi filer bak bildet er endret i del 2 (blant dem app.py, boersdag.py, markedsoversikt.py, hjelpetekster.py, _ramme.html og innstillinger.html) og kvotefil.py er ført i lista. Uten nye bilder, fordi demoen ikke viser kallene og «?»-teksten er skjult (svaret kl. 08:32). Var 111f0e81... på 2df332d6.
@@ -3127,7 +3148,8 @@ AVTRYKK_BAK_DE_NYE_BILDENE = {
     # Rettet 2026-12-28 (story 8.57, gruppens svar kl. 12:22 og 19:07): regnet på nytt etter rebasen på 1407fee6 (8.55), fordi markedsoversikt.py (662) og innstillinger.html (C5) er endret. Uten nye bilder, fordi demoen ikke viser kallene. Var eb664457....
     # Rettet 2026-12-28 (story 8.58, gruppens svar kl. 15:17 og 21:03): regnet på nytt etter rebasen på a7cc1ca7 (8.57, PR #265), fordi filer bak bildet er endret (app.py, valg.py og hjelpetekster.py med steg 3 bak «?»). Uten nye bilder, fordi demoen har full liste og ikke viser «Legg til i lista», og «?»-teksten er skjult. Var fbf940ae... på a7cc1ca7.
     # Rettet 2026-12-29 (story 8.59, gruppens svar 28.12 kl. 16:14 og meldingen 29.12 kl. 00:58): regnet på nytt, fordi app.py (ECH5) og stil.css (høyden på «Slett linja» og «Angre», AKF2) er endret. Uten nye bilder; bildene av notatene tas i neste bilderunde (issues.md). Var ad548e4b....
-    "docs/appen/slett-notatet-demo.png": "c048d84dbcb97eead31c86b478fe698883851439d18f7b87b0b97f19bca96145",
+    # Rettet 2026-12-29 (story 8.60, meldingene kl. 22:26 og 22:37): regnet på nytt, fordi filer bak bildet er endret (blant dem stil.css). Uten nye bilder, fordi endringene bare synes på Børsometeret. Var c048d84d....
+    "docs/appen/slett-notatet-demo.png": "c054ca8d0a6b5e6db68c559178f8d1d34d63f436b12144b44ec1a3331a35722e",
 }
 SLIK_TAS_DE_NYE_BILDENE = (
     "Siden bak {bildet} er endret, så bildet viser noe annet enn demoen. Ta det på nytt som "
@@ -3294,7 +3316,8 @@ SYSTEMFILER = {"Thumbs.db", ".DS_Store", "desktop.ini"}
 # README» øverst og nederst. README-en har linja med lenken dit, med antallet bilder.
 BILDESIDEN = ROT / "docs" / "appen" / "bilder.md"
 TILBAKE_TIL_README = "[Tilbake til README](../../README.md)"
-AVTRYKK_AV_BILDENE = "e306938820ecaaaa7ebb073c5069c444c0f5f4eff9116c2e5f736b0b1f645954"
+# Rettet 2026-12-29 (story 8.60, meldingen kl. 22:26): regnet på nytt, fordi teksten under bildet av Børsometeret sier at signalstyrken også står i de små rutene. Var e3069388....
+AVTRYKK_AV_BILDENE = "9930c0b249f747af1bb68edec3a84fd5612b1ce1e7d52ed2f4cd9233b3a50d6e"
 BILDELINJEN = "Flere bilder: [14 bilder av appen i demoen](docs/appen/bilder.md)."
 
 

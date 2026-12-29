@@ -354,7 +354,7 @@ ORDRETT = {
     ],
     25: [
         "Tallene bak kartet, samlet etter bransje.",
-        "volum mot vanlig: lavt, vanlig eller høyt. 1,00 er som vanlig, over 1,5 kan Interesse slå ut",
+        "volum mot vanlig: under vanlig, vanlig eller høyt. 1,00 er som vanlig, over 1,5 kan Interesse slå ut",
         "gul strek: aksjen skilte seg ut",
         # TH9: merket som appen viser når tabellen er åpen (spørsmål 11).
         # Svaret på S9: knappen er en kopi fra siden.

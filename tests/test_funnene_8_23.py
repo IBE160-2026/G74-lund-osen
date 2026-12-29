@@ -199,10 +199,12 @@ class TestBoersometeret:
     def test_smaa_ruter_viser_endringen_og_styrken(self):
         """Ville feilet hvis nivå 1 skjulte endringen, som før brukertesten.
         Gjennomgangen (BH3, ECH3): styrken står i lappen der den ikke får
-        plass, og på nivå 2 skjules den uten styrke-N, som svaret 04.11 sa."""
+        plass, og på nivå 2 skjules den uten styrke-N, som svaret 04.11 sa.
+        Story 8.60 (E1): det gjelder også nivå 1."""
         for b in ("bredest", "bred", "smal", "smalest"):
             skjult = STIL.split(f".rute.nivaa-{b}-0 > .ticker", 1)[1].split("{", 1)[0]
-            assert f"nivaa-{b}-1 > .endring" not in skjult and f"nivaa-{b}-1 > .styrke" in skjult, b
+            assert f"nivaa-{b}-1 > .endring" not in skjult, b
+            assert f"nivaa-{b}-1:not(.styrke-{b}) > .styrke" in skjult, b
             assert f"nivaa-{b}-2:not(.styrke-{b}) > .styrke" in skjult, b
             vis = STIL.split(f".rute.nivaa-{b}-1 > .endring {{", 1)[1].split("}", 1)[0]
             assert "font-size: 11px" in vis and "display: block" in vis, b
@@ -212,7 +214,10 @@ class TestBoersometeret:
         betyr."""
         html = _html(klient, "/boersometer")
         rammen = html.split("<strong>Rammen</strong>", 1)[1].split("</li>", 1)[0]
-        assert "tykke rammen rundt ruta" in rammen and "Ringen rundt styrken" in rammen
+        # Story 8.60 (E4, gruppens svar 28.12 kl. 19:24): ny tekst, fortsatt med «tykk».
+        assert (
+            "Tykk, mørk ramme rundt ruta" in rammen and "Tykk, gul ramme" in rammen and "Ringen rundt styrken" in rammen
+        )
 
     @pytest.mark.parametrize(
         ("forhold", "vist"),
@@ -244,7 +249,11 @@ class TestBoersometeret:
         thead = html.split('<table class="boersometertabell">', 1)[1].split("</thead>", 1)[0]
         assert 'popovertarget="hjelp-tabell-endring"' in thead and 'popovertarget="hjelp-tabell-volum"' in thead
         vindu = html.split('id="hjelp-tabell-volum"', 1)[1][:3000]
-        assert "Lavt er under 1, vanlig fra 1 til og med 1,5, og høyt over 1,5" in vindu
+        # Story 8.60 (E3, gruppens svar 28.12 kl. 19:24): «under vanlig», ikke «lavt».
+        assert (
+            "Under vanlig er under 1, vanlig er fra 1 til og med 1,5, og høyt er over 1,5, "
+            "som gir utslag på interesse." in vindu
+        )
         endring = html.split('id="hjelp-tabell-endring"', 1)[1][:3000]
         assert "snittet av endringen for aksjene i bransjen som har kurs, og de teller like mye" in endring
 
