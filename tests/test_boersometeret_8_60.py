@@ -315,3 +315,29 @@ def test_fotnoten_staar_ogsaa_naar_ikke_vurdert_staar_paa_nivaa_1():
     liten = replace(felt.ruter[0], nivaa={"smal": 1, "smalest": 1}, styrke=frozenset({"smal"}))
     kartet = replace(kartet, felt=(replace(felt, ruter=(liten,)),))
     assert annen_grunn_i_kartet(kartet) == {"smal"}
+
+
+# --- E6: setningene i docs/hjelp.md -------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "setning",
+    [
+        "Mindre ruter har tickeren og endringen i liten skrift, og styrken under endringen eller ved siden av den, "
+        "der den får plass, og holder du musa over en rute, står tickeren",
+        "Rammen er tykk med en hvit linje innenfor og viser signalet siste børsdag: gul ved 3 av 3 og mørk ved "
+        "2 av 3. Velger du en annen dag, står bare den gule.",
+        "Forklaringen «Rammen» sier det samme, og at ringen rundt styrken gjelder siste børsdag.",
+    ],
+)
+def test_hjelpen_har_de_godkjente_setningene(setning):
+    """T13 og regel 19. Ville feilet hvis docs/hjelp.md ikke fulgte appen etter
+    E1, E2, E4 og E5."""
+    assert HJELPEN.count(setning) == 1
+
+
+def test_hjelpen_sier_ikke_lenger_det_gamle_om_rammen():
+    """T13. Ville feilet hvis hjelpen fortsatt sa «også når du velger en annen
+    dag» om rammen uten å si at bare den gule står."""
+    assert "også når du velger en annen dag" not in HJELPEN
+    assert "holder du musa over en rute, står tickeren, endringen og styrken i en lapp" in HJELPEN

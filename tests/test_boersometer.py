@@ -946,7 +946,8 @@ class TestSvaretKl0924:
 
         tekster = hjelpetekster(STANDARD)
         # Story 8.20b: teksten om rammen står i docs/hjelp.md.
-        assert "også når du velger en annen dag" in _avsnittet()
+        # Story 8.60 (E6, gruppens svar 28.12 kl. 19:24): bare den gule en annen dag.
+        assert "Velger du en annen dag, står bare den gule." in _avsnittet()
         # Story 8.38 (AK23): vinduet ved «Oppdatert» har «Ingen kurser ennå» kort;
         # raden og lenken står i docs/hjelp.md.
         assert "Ingen kurser ennå:" == tekster["ingen_kurser"].tittel
