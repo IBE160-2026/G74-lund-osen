@@ -23,7 +23,8 @@
 #    avslutter med koden fra hentingen: 0 når alt er hentet, 1 når noe som
 #    skulle vært hentet, mangler eller feilet, 3 når bare hovedindeksen
 #    feilet, og 4 (story 2.22) når det eneste som mangler, er aksjer som ble
-#    tatt inn i lista etter kveldens henting. 4 er i orden.
+#    tatt inn i lista etter kveldens henting. 4 er i orden, og 7 (story 2.28)
+#    når en annen henting kjørte, så denne stoppet med 0 kall.
 #
 # Alt går til data/logg/kveldshenting-<dato>.log i hovedkopien. Nøkkelen og
 # miljøet skrives aldri ut: .env leses bare som avtrykk (sha256).
