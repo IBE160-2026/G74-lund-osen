@@ -5510,7 +5510,9 @@ AVTRYKK_I_PILENE = {
     # skriptene for nattkjøringen kl. 02:15. Var 3b240ae8....
     # Rettet 2026-12-30 (gruppens svar kl. 20:03): punktet for start/ er kortet ned til to
     # setninger. Var aaf97111....
-    "Mappestruktur": "4842b79bb1aa42b60fb3413e90c5e1ca4919d19c677a9a12932a35e1e92efed9",
+    # Rettet 2026-12-30 (gruppens svar kl. 20:58): «snarveien på skrivebordet i Windows» står igjen
+    # i punktet for start/, som test_ikonet_og_snarveien_3_6.py krever. Var 4842b79b....
+    "Mappestruktur": "b9552da09be6f57d1b0682d538d4f1e47622d81394670bf6b6181ddf829868b9",
 }
 
 # Story 3.5g (gruppens svar 26.10 kl. 23:00): sha256 av innholdet i de nye
