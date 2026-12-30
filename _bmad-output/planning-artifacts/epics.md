@@ -6063,7 +6063,7 @@ Som **bruker som leser Børsometeret** vil jeg se signalstyrken også i de lave 
 
 ### Story 8.61: Toppen av «Signalet dag for dag»
 
-*Lagt til 2026-12-30 (gruppens melding kl. 13:18).* **Status: in-progress.** Bygges 30.12 i én PR (meldingen kl. 17:00). Spesifikasjonen er [`spec-8-61-signalet-dag-for-dag.md`](../implementation-artifacts/spec-8-61-signalet-dag-for-dag.md). De fire spørsmålene (S1–S4) er bygget som anbefalt, og gruppen ser dem i demoen.
+*Lagt til 2026-12-30 (gruppens melding kl. 13:18).* **Status: review.** Bygget 30.12 i én PR (meldingen kl. 17:00). Spesifikasjonen er [`spec-8-61-signalet-dag-for-dag.md`](../implementation-artifacts/spec-8-61-signalet-dag-for-dag.md). De fire spørsmålene (S1–S4) er besvart 30.12 kl. 17:36, og gruppen har lest delen i demoen.
 
 Som **bruker som leser «Signalet dag for dag» på aksjesiden** vil jeg se merkene forklart i korte kort over kalenderen, så jeg kommer raskt til dagene uten å lese lange setninger først.
 

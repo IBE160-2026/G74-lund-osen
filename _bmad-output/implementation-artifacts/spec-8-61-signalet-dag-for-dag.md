@@ -2,8 +2,8 @@
 title: 'Story 8.61: toppen av «Signalet dag for dag»'
 type: 'feature'
 created: '2026-12-30'
-updated: '2026-12-30T14:34'
-status: 'in-progress'
+updated: '2026-12-30T17:44'
+status: 'review'
 route: 'dispatch'
 baseline_commit: '2e1e627f'
 context:
@@ -170,7 +170,8 @@ viser «Signalet dag for dag»:
 | `docs/skjermene/9-18-lenken-tilbake.png` | 1280 × 90 | Bare pilene for måneden, med kanten av det som står over | Nei |
 
 - De tas på nytt i demoen når 8.61 bygges. Høyden og avtrykket i `tests/test_docker.py` regnes på nytt med en
-  Rettet-linje. De står i `issues.md` som «venter på bilderunden».
+  Rettet-linje. *Rettet 2026-12-30:* bildene er tatt på nytt i samme PR, så de er ikke ført som «venter på
+  bilderunden». Høydene er 1096, 814, 1096 og 78 px, i rekkefølgen i tabellen.
 - De tre første er eldre enn forklaringen fra 8.42 og har den gamle innledningen, «Velg en dag med kurs …». De
   viser altså ikke siden slik den er i dag heller.
 - `docs/appen/aksjesiden-brfe-demo.png` slutter før delen, så det trenger bare nytt avtrykk. Avtrykkene for de
@@ -202,3 +203,29 @@ tekster etter «–» kommer i tillegg bare når måneden har dem.
 - Kalenderen, pilene, summene for uka og måneden, og siden for en dag er som før.
 - Ingen migrering, ingen kall til EODHD og ingen endring i signalet eller KI-tekstene.
 - Omvisningen får ingen ny tekst. Bare plassen i steg 18 kontrolleres (AK8).
+
+## Gjennomgangen 30.12
+
+Fire roller leste endringen etter kl. 17:10. Tre funn var på middels eller høyere, og gruppen svarte kl. 17:16.
+
+| Id | Grad | Funnet | Utfallet |
+|---|---|---|---|
+| ECH1 | høy | Toppen ble så høy at steg 18 i omvisningen mistet to av tre små ringer ved 1366 × 768 (AK8). `test_ringene_og_knappene` feilet | Kortene er gjort kompakte, og testen er ikke løsnet (svaret kl. 17:16, punkt 1). Toppen måles mot main i `test_kortene_i_nettleseren` |
+| TH1 | middels | Streken i prøven på «Gul strek» kunne forsvinne uten at en test feilet | Målt mot streken i kalenderen (svaret kl. 17:16, punkt 2) |
+| TH2 | middels | Teksten «det siste året» vises aldri i demoen og var ikke prøvd i malen | `test_det_siste_aaret` og `test_det_siste_aaret_fra_basen` (samme svar) |
+| BH1, BH4, TH3–TH8 | lav | En kommentar og hull i testene | Rettet i `60fff150` |
+| BH2, ECH2 | lav | Titlene på linje ved andre bredder | Målt ved 861 og 1280 px. Ved 320 px går retningene over fire rader, og titlene står ikke på linje. Godtatt |
+| AKF1, AKF2, AKF6 | lav | Bildene, `skjermene.md` og `kvalitetssikring.md` var ikke ført ennå | Ført i samme PR |
+| BH3 | lav | Merkene leses før tittelen av en skjermleser | Åpent, i `issues.md`. Merket står først, som i 8.42 |
+| ECH3 | lav, eldre enn 8.61 | Den gule streken er en skygge og forsvinner med høy kontrast i Windows, i kortet og i kalenderen | Åpent, i `issues.md` |
+| AKF3 | lav | Luften og tittelen er mindre enn i `designregler.md` og på sjekkortene | Følger av svaret kl. 17:16 |
+| AKF4 | lav | T, B og I har nettleserens eget verktøytips, som i kalenderen | Ingen endring |
+| AKF5 | lav | En fjerde linje i noen måneder | S2, besvart kl. 17:36 |
+
+**Mutantene:** seks, satt tilbake med `git checkout`. Den gule rammen borte, én kolonne på smal skjerm, streken i
+prøven borte (TH1), feil tekst for «det siste året» (TH2), «– ikke børsdag» bare i måneder som har en, og «i
+ettertid» tilbake i sammendraget. Alle ble fanget av `tests/test_signalet_dag_for_dag_8_61.py`. Testen for den
+faste kolonnen feilet på stilen før rettingen.
+
+**Avvik fra svarene:** det er 5 px mellom linjene i det lange kortet, ikke 6, og luften i kortene er 9 px oppe og
+nede, ikke 10. Ellers gikk ringen rundt «‹Måned› samlet» utenfor vinduet i steg 18.
