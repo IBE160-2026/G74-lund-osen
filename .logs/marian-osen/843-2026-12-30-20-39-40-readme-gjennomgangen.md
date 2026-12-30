@@ -34,3 +34,18 @@ Gruppens melding 30.12 kl. 20:58: Windows-jobben i PR #273 feilet, fordi README 
 
 ### Åpne punkter
 - Ingen nye.
+
+## 2026-12-30 kl. 21:30 — Marian Osen
+
+### Oppgave
+Gruppen sa «Begge er lukket» etter at PR #273 var flettet: hent main inn i hovedmappa etter regel 26.
+
+### Plan
+- Sjekk prosesser, basen og migrasjoner, og så ff-only.
+
+### Resultat
+- Hovedmappa gikk fra `4d5e54cb` til `e7bc8fce`. sha256 for `ose.db` er uendret (2443cf9b), lik kopien `ose-2026-12-30-1821.db`.
+- Ingen endring i `src/` eller `start/`, så appmappa står på `4d5e54cb`.
+
+### Åpne punkter
+- CI på main for `e7bc8fce` var ikke ferdig da main ble hentet inn.
