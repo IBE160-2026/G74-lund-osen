@@ -4765,7 +4765,8 @@ class TestReadmeForNybegynnere:
         lister = _statuslister(status)
         assert list(lister) == ["Ferdig", "Ekstra, ferdig", "Senere, ikke i v1"], list(lister)
         for navn, punkter in lister.items():
-            assert 1 <= len(punkter) <= 8, (navn, len(punkter))
+            # Rettet 2026-12-30 (gruppens svar kl. 20:00): «Ekstra, ferdig» har 9 punkter. De andre høyst 8.
+            assert 1 <= len(punkter) <= (9 if navn == "Ekstra, ferdig" else 8), (navn, len(punkter))
         # Story 9.35: grensen på 20 ord per punkt gjelder ikke punktene fra mockupen 02:00
         # (`ec26817d`), som er gruppens tekst og låst ordrett i tests/test_readme_runden_9_32.py.
         assert len(lister["Ferdig"]) == 8, lister["Ferdig"]
@@ -5114,6 +5115,8 @@ EKSTRA_FERDIG = (
     # Story 8.28 (tillegg 2 til 9.11, svarene 12.11 kl. 20:04 og 20:06): lista er flettet.
     # Rettet 2026-12-20 (story 8.53, gruppens svar kl. 21:20): lista heter «De 18 mest omsatte». Var «de 15 mest omsatte».
     ("«de 18 mest omsatte»", "ferdig liste"),
+    # Story 8.55 og 8.58 (gruppens svar 30.12 kl. 20:00): nytt punkt, så lista har 9 punkter.
+    ("«slett linja» med «angre»", "«legg til i lista»"),
 )
 
 
@@ -5478,7 +5481,8 @@ AVTRYKK_I_PILENE = {
     # bildehistorikken og refleksjonsrapporten. Settes på nytt når de fylles. Var bd0c8136....
     # Gruppens svar 15.12 kl. 10:19 (steg 1 d): «README er oppdatert 15.12.» Var 9575b944....
     # Rettet 2026-12-23 (story 2.28, gruppens svar kl. 12:56): «README er oppdatert 23.12.» Var dc7970c7....
-    "Dokumentene": "f6f0882aaa5595ba34b9212d4406f48cadf8b40e2c9528faa437bcd2d557b07b",
+    # Rettet 2026-12-30 (gruppens svar kl. 20:00): «README er oppdatert 30.12.» Var f6f0882a....
+    "Dokumentene": "36704e2082dd90acdae81c49ce726121f502873e993223cc45defd82de1bd821",
     # Instruksjonen 08.11 kl. 13:00 (regel 19): skissene fra 06.11 ble
     # bygget 07.11 i 8.20a, 8.20b og 3.4h. Var 19ecc179....
     # Gruppens ønske 09.11 kl. 22:01 (regel 19): investorsiden ved 390 px i
@@ -5504,7 +5508,9 @@ AVTRYKK_I_PILENE = {
     # Rettelsen 15.12 kl. 00:27: og din-egen-liste.png og dine-egne-aksjer.png. Var 78420ac3....
     # Story 2.28 del 3 (svar 1a 27.12 kl. 20:15, regel 19): punktet for start/ nevner
     # skriptene for nattkjøringen kl. 02:15. Var 3b240ae8....
-    "Mappestruktur": "aaf971113607cf42964375436b2aa5c3c592b83ef3fb6d5d142b4806b8c8fb61",
+    # Rettet 2026-12-30 (gruppens svar kl. 20:03): punktet for start/ er kortet ned til to
+    # setninger. Var aaf97111....
+    "Mappestruktur": "4842b79bb1aa42b60fb3413e90c5e1ca4919d19c677a9a12932a35e1e92efed9",
 }
 
 # Story 3.5g (gruppens svar 26.10 kl. 23:00): sha256 av innholdet i de nye

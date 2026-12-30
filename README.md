@@ -136,11 +136,7 @@ Demoen og den ekte versjonen kan ikke kjøre samtidig. Lukk den ene før du åpn
 
 Den ekte versjonen kan bruke Gemma, en gratis språkmodell fra Google som kjører lokalt på maskinen.
 
-**Plassbehov på Windows**
-
-- 9,5 GB ledig diskplass dersom Ollama allerede er installert.
-- 15,3 GB ledig diskplass dersom Ollama også må installeres.
-- Løsningen er testet på en maskin med 15,7 GB arbeidsminne (RAM).
+Løsningen er testet på en maskin med 15,7 GB arbeidsminne (RAM).
 
 Første gang Gemma starter, kan det ta litt tid fordi modellen lastes inn i minnet. Har maskinen lite ledig minne, kan det hjelpe å lukke andre programmer.
 
@@ -148,7 +144,7 @@ Dersom det ikke er nok diskplass eller nedlastingen mislykkes, kan du fortsatt b
 
 På Mac kan appen brukes uten KI-tekst eller med egen API-nøkkel til en KI-tjeneste.
 
-**Bytte til en KI-tjeneste etter installasjonen:** installasjonen velger Gemma. Vil du heller bruke Claude, Gemini eller ChatGPT, åpner du `.env` i mappa med appen, setter `OSE_KI_TJENESTE=anthropic`, `gemini` eller `openai`, og limer inn nøkkelen din på linjen for den tjenesten. Det gjelder fra neste gang appen henter etter kl. 22 på en børsdag. Kveldsjobben i Oppgaveplanlegging bruker fortsatt Gemma. Se [hjelpen](docs/hjelp.md#kan-ki-teksten-lages-uten-grafikkort) for hva som sendes til tjenesten.
+**Bytte til en KI-tjeneste etter installasjonen:** installasjonen velger Gemma. Vil du heller bruke Claude, Gemini eller ChatGPT, åpner du `.env` i mappa med appen, setter `OSE_KI_TJENESTE=anthropic`, `gemini` eller `openai`, og limer inn nøkkelen din på linjen for den tjenesten. Det gjelder fra neste gang appen henter. Kveldsjobben i Oppgaveplanlegging bruker fortsatt Gemma. Se [hjelpen](docs/hjelp.md#kan-ki-teksten-lages-uten-grafikkort) for hva som sendes til tjenesten.
 
 <a name="api-noekler"></a>
 
@@ -164,7 +160,7 @@ Appen kjøres lokalt. Ingen nøkkel følger med appen eller repoet.
 
 ## Status
 
-8 punkter er ferdige, i tillegg til 8 ekstra. README-prøvene ble tatt 07.12, 13.12 og 14.12, den siste uten hentingen av kursene, og brukertestene står i [docs/brukertest.md](docs/brukertest.md).
+8 punkter er ferdige, i tillegg til 9 ekstra. README-prøvene ble tatt 07.12, 13.12 og 14.12, den siste uten hentingen av kursene, og brukertestene står i [docs/brukertest.md](docs/brukertest.md).
 
 ### Ferdig
 
@@ -187,6 +183,7 @@ Appen kjøres lokalt. Ingen nøkkel følger med appen eller repoet.
 - Tilbake-lenken som viser siden du kom fra
 - Hentingen: før kl. 22 på en børsdag henter appen forrige børsdag når den mangler, med vurdering og KI-tekst, og bak «Oppdatert» står når nye kurser tidligst kan hentes
 - «De 18 mest omsatte» på hele børsen som ferdig liste, ved siden av bransjelistene
+- «Slett linja» med «Angre» i notatene, og «Legg til i lista» for bransjelistene
 
 ### Senere, ikke i v1
 
@@ -209,13 +206,13 @@ uv sync
 uv run pytest
 ```
 
-Det tar 13 minutter i CI (kjøringen 14.12). Hvordan du installerer uv, hvilke tester som hoppes over, og hvordan testene er satt opp: [Kvalitetssikringen](docs/kvalitetssikring.md#kjoer-testene).
+Det tar 23 minutter i CI (kjøringen 30.12). Hvordan du installerer uv, hvilke tester som hoppes over, og hvordan testene er satt opp: [Kvalitetssikringen](docs/kvalitetssikring.md#kjoer-testene).
 
 ---
 
 ## Dokumentene
 
-README er oppdatert 23.12. Eldre dokumenter kan ha tekst som er utdatert; rettelsene står som daterte linjer, og README gjelder hvis noe spriker.
+README er oppdatert 30.12. Eldre dokumenter kan ha tekst som er utdatert; rettelsene står som daterte linjer, og README gjelder hvis noe spriker.
 
 `docs/` viser hvordan vi kom fram til noe og hvilken rolle KI spilte, og `_bmad-output/` viser hva vi kom fram til.
 
@@ -241,7 +238,7 @@ README er oppdatert 23.12. Eldre dokumenter kan ha tekst som er utdatert; rettel
 - [`.github/`](.github/) — testkjøringen og morgensjekken
 - [`.logs/`](.logs/) — loggene fra øktene med Claude Code, én mappe per bruker, og issues.md i hver mappe med det som gjenstår
 - [`Dockerfile`](Dockerfile), [`compose.yaml`](compose.yaml) og [`.dockerignore`](.dockerignore) — imaget og tjenestene: webserveren, hentingen og demoen
-- [`start/`](start/) og [`.gitattributes`](.gitattributes) — installasjonen som leveres, start med dobbeltklikk uten Docker: skriptene bak de fire filene Start demoen og Start den ekte versjonen i rota, for Windows og Mac, og linjeskiftene de trenger. Der står også snarveien på skrivebordet i Windows og hentingen av Ollama og Gemma første gang den ekte versjonen startes i Windows, uten spørsmål, jobben som henter hver kveld i Oppgaveplanlegging på Windows, og skriptene som legger den inn og tar den bort, og de samme for nattkjøringen kl. 02:15, som henter forrige børsdag når den mangler
+- [`start/`](start/) og [`.gitattributes`](.gitattributes) — installasjonen som leveres, start med dobbeltklikk uten Docker: skriptene bak de fire filene Start demoen og Start den ekte versjonen i rota, for Windows og Mac, og linjeskiftene de trenger. Der står også skriptene for snarveien, Ollama og Gemma på Windows, og for de valgfrie jobbene som henter hver kveld og kl. 02:15
 - [`_bmad/`](_bmad/) og [`.claude/skills/`](.claude/skills/) — BMAD-rammeverket, ikke skrevet av oss, og skillen sesjonslogg, som kommer fra faglærer
 - [`README.md`](README.md) — denne fila: hva appen er, hvordan den startes, status og testene
 - [`CLAUDE.md`](CLAUDE.md) — reglene for KI-øktene i repoet, som Claude Code leser når en økt starter
