@@ -4024,6 +4024,7 @@ Vi har gjort den ekte versjonen trygg å bruke hver dag, og rettet funnene fra v
 - Notatene og listene (8.55 og 8.58): «Slett linja» med «Angre», og «Legg til i lista» for bransjelistene.
 - Små og lave punkter fra gjennomgangene (8.56, 8.57 og 8.59).
 - Børsometeret (8.60): signalstyrken står også i små ruter når den får plass, et volum under det vanlige heter «under vanlig», og forklaringen og «?» sier hva rammen gjelder.
+- Toppen av «Signalet dag for dag» (8.61): merkene er forklart i fire korte kort og ett langt, og innledningen står bak «?».
 - Den første ekte kveldskjøringen 28.12 gikk uten feil, og appmappa er bygget på nytt fra siste main.
 
 Det vi justerte underveis: endringer i lange avsnitt gjøres som små Edit og sjekkes med word-diff før commit. Prøvefeil settes tilbake med git checkout, ikke for hånd. Når flere grener er klare samtidig, flettes én om gangen og de andre rebases. Rettingene er bygget med testene først, og alt er gjennomgått med fire roller, prøvd med mutanter og kjørt i CI før fletting. En test som stoppet et ord som kunne leses som råd i 8.58, ble fanget av CI og rettet samme kveld.
