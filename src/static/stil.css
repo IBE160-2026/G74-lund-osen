@@ -920,7 +920,6 @@ a.tilbake:focus-visible { outline: 3px solid var(--blekk); outline-offset: 2px; 
 /* Story 2.7b: historikken, en uke per rad med mandag til fredag. 3 av 3 har
    pillen og streken fra oversikten (designregler §3), 2 av 3 merkes ikke.
    På smal skjerm står dagene under hverandre. */
-:where(.side-aksje) .historikk .ingress { margin: 0 0 12px; }
 /* Story 8.2b, c (U68): «Velg dag» øverst til høyre, og under på smal skjerm.
    Story 8.20a (del B, spørsmål 6 i 8.20): datovelgeren står bare ved grafen,
    så toppen har bare overskriften. */
@@ -976,12 +975,25 @@ a.tilbake:focus-visible { outline: 3px solid var(--blekk); outline-offset: 2px; 
                              padding: 6px; border: 1px solid var(--strek); border-radius: 8px; background: var(--kort);
                              font-size: 13px; }
 :where(.side-aksje) li.dag.alle { box-shadow: inset 4px 0 0 var(--oransje); }
-/* Story 8.42 (AK1): forklaringen over kalenderen, én rad per merke med merket
-   først. Prøvene har kanten og streken fra dagene i kalenderen. */
-/* Gjennomgangen 11.12 (L6, AKF4): radene står under hverandre, ikke i kolonner. */
-:where(.side-aksje) ul.dagforklaring { list-style: none; margin: 0 0 12px; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 13.5px;
-                                     line-height: 1.45; }
-:where(.side-aksje) ul.dagforklaring li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+/* Story 8.42 (AK1): forklaringen over kalenderen, med merket først. Prøvene
+   har kanten og streken fra dagene i kalenderen.
+   Story 8.61 (gruppens valg 30.12): fire kort på rad i stilen fra sjekkortene
+   (.sjekkort), og ett langt under, med én linje per tekst. To og to fra
+   860 px, der sjekkortene også bytter (S4). Kanten er nøytral, og gul bare
+   på kortet om den gule streken. */
+:where(.side-aksje) ul.dagforklaring { list-style: none; margin: 0 0 16px; padding: 0; display: grid;
+                                     grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; font-size: 13.5px; line-height: 1.45; }
+:where(.side-aksje) ul.dagforklaring li { background: var(--kort); border: 1px solid var(--strek); border-radius: 16px; padding: 14px 18px;
+                                        display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+:where(.side-aksje) ul.dagforklaring li.alle { border: 2px solid var(--oransje); }
+:where(.side-aksje) ul.dagforklaring li.daglangt { grid-column: 1 / -1; }
+:where(.side-aksje) ul.dagforklaring h3 { font-family: "Newsreader", Georgia, serif; font-size: 24px; font-weight: 600; line-height: 1.2; margin: 0; }
+:where(.side-aksje) ul.dagforklaring p { margin: 0; }
+:where(.side-aksje) ul.dagforklaring .daglangt p { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+@media (max-width: 860px) {
+  :where(.side-aksje) ul.dagforklaring { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  :where(.side-aksje) ul.dagforklaring li { padding: 12px 14px; }
+}
 :where(.side-aksje) ul.dagforklaring .dagmerker { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; }
 :where(.side-aksje) ul.dagforklaring .retningspille { height: 24px; padding: 0 8px; font-size: 12.5px; }
 :where(.side-aksje) ul.dagforklaring .tilstand { color: var(--dempet); }
