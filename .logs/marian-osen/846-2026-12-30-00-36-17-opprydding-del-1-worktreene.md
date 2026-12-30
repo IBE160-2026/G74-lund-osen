@@ -33,3 +33,23 @@ Gruppens svar 30.12 kl. 01:02: ta vare på det som bare fantes lokalt.
 
 ### Åpne punkter
 - Del 2, slettingen, tas i et nytt vindu etter gruppens svar.
+
+## 2026-12-30 kl. 12:35 — Marian Osen
+
+### Oppgave
+Gruppens melding 30.12 kl. 12:25, opprydding del 2: slett mappene i gruppe A (de 66 som har alt på main), unntatt dem i Steg 0. Grenene beholdes.
+
+### Plan
+- Hver mappe kontrolleres på nytt rett før den slettes med `git worktree remove` uten `--force`, én om gangen: status, innholdet mot origin/main (`5566da6c`) og reparse points. I tillegg ses det etter ignorerte filer, fordi git sletter dem uten å si fra.
+
+### Resultat
+- **Gruppe A utenfor Steg 0:** 62 mapper. De fire andre av de 66 er under jobben `0b90c8ad` (tre) og inne i hovedmappa (`fortsett-1349`), og er ikke rørt.
+- **55 slettet:** 10-13 til 10-16, 2-10, 2-14, 2-19, 2-20b, 2-21 til 2-25, 2-27, 8-33, 8-34, 8-37a, 8-37b, 8-37c, 8-38, 8-38-pr2 til pr5, 8-39, 8-41, 8-42, 8-43, 8-46, 8-48, 8-51, 8-55, 8-59, 9-16 til 9-28, 9-32 til 9-34, brief, egen, prd-sjekk, smaa, steg12 og u140. Bare `.venv` og cacher var ignorert i dem.
+- **7 hoppet over.** Status er ikke tom: 2-28-del2, 2-28b og 4-5 (en endret dagsfil der alt utenom `updated` står på main) og 8-58 (logg 849 er ikke i git der). Ignorerte filer som ikke er cache: 8-35 og 8-36 (`data/db/demo.db`) og lave (`.claude/settings.local.json`).
+- 8-59 har en commit etter PR #267 (`4b5cba86`). Linjene i den står på main.
+- Ingen reparse points ble funnet i de 62. Git nektet ingen. `git worktree prune` fant ingenting.
+- 41 worktrees er igjen: 21 fra Steg 0 (hovedmappa, `fortsett-1349`, jobb, 8-60 og 17 under jobben), 13 i gruppe B og de 7. Ingen grener er slettet.
+- PR #270 er laget mot main og ikke flettet.
+
+### Åpne punkter
+- Gruppen avgjør de 7 som ble hoppet over, og gruppe B.
