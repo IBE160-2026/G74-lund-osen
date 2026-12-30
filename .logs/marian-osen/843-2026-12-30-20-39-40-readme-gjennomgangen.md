@@ -17,3 +17,20 @@ Gruppens meldinger 30.12 kl. 20:00 og 20:03: sjekk hver påstand i README, rett 
 
 ### Åpne punkter
 - Tekster som er låst ordrett av tester, er ikke endret. Gruppen avgjør. Se `issues.md`.
+
+## 2026-12-30 kl. 21:08 — Marian Osen
+
+### Oppgave
+Gruppens melding 30.12 kl. 20:58: Windows-jobben i PR #273 feilet, fordi README manglet «Der står også snarveien på skrivebordet i Windows».
+
+### Plan
+- Én Edit i README, nytt avtrykk, og alle testfilene som nevner README, uten filter.
+
+### Resultat
+- `68b972f8`: setningen er tilbake, og avtrykket av «Mappestruktur» er satt på nytt.
+- Årsaken: `test_ikonet_og_snarveien_3_6.py` ble kjørt lokalt med `-k "not Snarveien"`, så testen som feilet, var valgt bort.
+- Fire filer har tester bare for Windows og leser README: `test_dobbeltklikk`, `test_ikonet_og_snarveien_3_6`, `test_installasjonen_uten_hjelp_8_47` og `test_kveldshenting`.
+- 30 filer nevner README. De og fire til er kjørt hele: 3150 bestått, 7 hoppet over (krever bash, lsof og ps).
+
+### Åpne punkter
+- Ingen nye.
