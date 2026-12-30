@@ -48,7 +48,7 @@ def test_ak38_steg_16_har_overlinja_og_de_korte_linjene():
     tall eller liten forbokstav, eller raden for «Regnet i ettertid» manglet
     (svaret 12.12 kl. 14:08)."""
     html = _steget(16)
-    assert '<p class="omvisning-gruppe">Dager med 2 eller 3 av 3:</p>' in html
+    assert re.search(r'<p class="omvisning-gruppe"[^>]*>Dager med 2 eller 3 av 3:</p>', html)
     assert _forklaringene(html) == [
         "Positiv",
         "Negativ",
@@ -64,7 +64,7 @@ def test_ak38_steg_16_med_terskel_3():
     """Ville feilet hvis overlinja sa «2 eller 3 av 3» når terskelen er 3
     (ECH6 i 8.39, merknaden ved spørsmål 27)."""
     html = _steget(16, Parametre(terskel=3))
-    assert '<p class="omvisning-gruppe">Dager med 3 av 3:</p>' in html
+    assert re.search(r'<p class="omvisning-gruppe"[^>]*>Dager med 3 av 3:</p>', html)
 
 
 def test_ak38_steg_16_bare_retningene_grafen_har():
@@ -77,7 +77,25 @@ def test_ak38_steg_16_bare_retningene_grafen_har():
     assert krever["Blandet"] == "svg.graf .signaldag.blandet"
     assert krever["Regnet i ettertid"] == "svg.graf .signaldag.ettertid"
     assert krever["Justeringsdag: kursen er justert"] == "svg.graf line.justeringsdag"
-    assert krever["3 av 3: alle tre slo ut"] == ""
+    # Gjennomgangen 13.12 (BL12): også raden for 3 av 3.
+    assert krever["3 av 3: alle tre slo ut"] == "svg.graf .signaldag.alle"
+
+
+def test_bl12_ech8_overlinja_bare_med_dager_og_justeringsdagen_utenfor():
+    """Gjennomgangen 13.12 (BL12 og ECH8): ville feilet hvis overlinja «Dager
+    med …:» sto uten krever, så den sto alene på en aksje uten dager som
+    skilte seg ut, eller hvis justeringsdagen sto i gruppen under overlinja,
+    som om den var en slik dag."""
+    html = _steget(16)
+    overlinja = re.search(r'<p class="omvisning-gruppe"( data-krever="([^"]*)")?>', html)
+    assert overlinja and overlinja.group(2) == "svg.graf .signaldag", html
+    listene = re.findall(r'<ul class="omvisning-rader">(.*?)</ul>', html, re.DOTALL)
+    assert [_forklaringene(liste) for liste in listene] == [
+        ["Positiv", "Negativ", "Blandet", "3 av 3: alle tre slo ut", "Regnet i ettertid"],
+        ["Justeringsdag: kursen er justert"],
+    ]
+    # Overlinja står rett over gruppen, og justeringsdagen etter den.
+    assert html.index("omvisning-gruppe") < html.index("Positiv") < html.index("Justeringsdag")
 
 
 def _grafene(side: str) -> str:

@@ -525,6 +525,41 @@ def _hoeyre_nede(boks, bredde, hoeyde) -> bool:
     return abs(bredde - 16 - boks[3]) <= SLINGRE and abs(hoeyde - 16 - boks[1]) <= SLINGRE
 
 
+# Steg 18: den lille ringen rundt «‹Måned› samlet» og boksen.
+STEG_18 = r"""
+await visPaaNytt(INDEKSEN, ADRESSEN);
+const boks = document.querySelector(".omvisning");
+const strong = document.querySelector("#signalet-dag-for-dag p.maanedssum strong");
+const m = R(strong);
+const midt = [(m[0] + m[1]) / 2, (m[2] + m[3]) / 2];
+const ringen = Array.from(document.querySelectorAll(".omvisning-ring.liten")).map(R)
+  .find((r) => midt[0] >= r[0] && midt[0] <= r[1] && midt[1] >= r[2] && midt[1] <= r[3]);
+ferdig({boks: R(boks), strong: m, ringen: ringen || null, hoeyde: innerHeight});
+"""
+
+
+@pytest.mark.parametrize("bredde", [1280, 1366, 1920])
+def test_steg_18_ringen_rundt_maaneden_samlet(versjon, tmp_path, bredde):
+    """Svaret 11.12 kl. 11:20 (8.42, spørsmål 27) og vinduets svar 13.12: den
+    lille ringen i steg 18 tar bare «‹Måned› samlet» til venstre, ikke resten
+    av linja, og går aldri inn under boksen. Ville feilet med sammenslåingen
+    fra AK25 (27d7853d), der ringen tok med teksten etter i linja og gikk til
+    x 988 under boksen ved 1366 px. Står «‹Måned› samlet» utenfor vinduet,
+    tegnes ingen ring (R3), og da sjekkes bare det."""
+    _, k = versjon
+    aksjen = dataene(k.get("/").data.decode("utf-8"))["aksjen"]
+    r = _ett_steg(k, tmp_path, aksjen, 18, bredde, HOEYDENE[bredde], STEG_18)
+    boks, m, ringen = r["boks"], r["strong"], r["ringen"]
+    if ringen is None:
+        assert m[1] > r["hoeyde"] + SLINGRE or m[0] < -SLINGRE, ("ingen ring rundt «samlet» i vinduet", r)
+        return
+    # Høyst luften (OMVISNING.LUFT, 8 px) og et tegn, som kolonet, til høyre
+    # for «samlet», ikke resten av linja (til x 988 ved 1366 px).
+    assert ringen[3] <= m[3] + 20, ("ringen tar mer enn «samlet»", ringen, m)
+    overlapper = ringen[2] < boks[3] and ringen[3] > boks[2] and ringen[0] < boks[1] and ringen[1] > boks[0]
+    assert not overlapper, ("ringen under boksen", ringen, boks)
+
+
 @pytest.mark.parametrize("bredde", [390, 1280, 1366, 1920])
 @pytest.mark.parametrize("nr", [15, 16])
 def test_ak38_boksen_nede_til_hoeyre_under_kurslinja(versjon, tmp_path, nr, bredde):
