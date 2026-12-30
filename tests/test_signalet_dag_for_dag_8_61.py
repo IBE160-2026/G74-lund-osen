@@ -95,7 +95,7 @@ class TestInnledningen:
     def test_hjelpen_har_hoeyst_50_ord(self):
         """Ville feilet hvis teksten vokste da innledningen flyttet inn."""
         h = hjelpetekster()["historikken"]
-        assert len(f"{h.navn} {h.tekst}".split()) <= 50
+        assert len(f"{h.tittel} {h.ren}".split()) <= 50
 
 
 class TestSammendraget:
@@ -192,10 +192,10 @@ for (const k of [...kort, langt].filter(Boolean)) {
   }
 }
 const s = kort.map((k) => getComputedStyle(k));
-ferdig({kort: kort.map(b), langt: langt && b(langt), ute, bredde: document.documentElement.scrollWidth,
+ferdig({kort: kort.map(b), langt: langt && b(langt), ute, siden: document.documentElement.scrollWidth,
         vindu: window.innerWidth, ramme: s.map((x) => x.borderTopColor), hjoerne: s.map((x) => x.borderTopLeftRadius),
         gul: getComputedStyle(document.documentElement).getPropertyValue('--oransje').trim(),
-        skrift: kort.map((k) => getComputedStyle(k.querySelector('h3')).fontFamily)});
+        titlene: kort.map((k) => getComputedStyle(k.querySelector('h3')).fontFamily)});
 """
 
 
@@ -218,9 +218,9 @@ def test_kortene_i_nettleseren(versjon, tmp_path, bredde):
         assert len([k for k in kort if round(k["t"]) == rad]) == 4 // len(rader), kort
     assert langt["t"] > max(k["u"] for k in kort)
     assert abs(langt["v"] - kort[0]["v"]) < 1 and abs(langt["h"] - kort[-1]["h"]) < 1, r
-    assert r["bredde"] <= r["vindu"], r
+    assert r["siden"] <= r["vindu"], r
     assert r["ute"] == [], r
     assert r["hjoerne"] == ["16px"] * 4
     gul = _farge(r["gul"])
     assert [f == gul for f in r["ramme"]] == [False, False, False, True], r
-    assert all("Newsreader" in s for s in r["skrift"]), r
+    assert all("Newsreader" in s for s in r["titlene"]), r

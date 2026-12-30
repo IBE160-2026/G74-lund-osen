@@ -533,32 +533,36 @@
     <div class="historikktopp">
       <h2><span id="historikk-tittel">Signalet dag for dag</span> {{ hjelpeknapp("hjelp-historikk", "Hjelp: signalet dag for dag") }}</h2>
     </div>
-    {#- Story 8.2b, b (U16): ingressen er kort, og resten står i hjelpen ved
-        «?» (gjennomgangen, BH4: tallene teller terskelen, som oversikten). #}
-    <p class="ingress">Det appen skrev om {{ detalj.aksje.navn }} hver børsdag, eller hvorfor det mangler. Trykk på en dag med kurs for å se hele siden for dagen.</p>
+    {#- Story 8.61 (gruppens valg 30.12): innledningen står bare i hjelpen ved
+        «?», som ikke gjentar det kortene under sier. #}
     {#- Story 8.23 (tillegg 2): hvor ofte aksjen fikk 3 av 3 det siste året, og
         sist. Er serien kortere enn et år, står «siden» og den første dagen.
-        Bare antall og datoer (NFR-06). #}
+        Bare antall og datoer (NFR-06). Story 8.61 (S1): uten hvor mange av dem
+        som er i ettertid, som står for uka og måneden. #}
     {#- Story 8.26 (tillegg 17): uten en eneste vurdering, som Varde
         Systemer i demoen, står at signalet ikke er regnet ennå, og hvorfor,
         som øverst på siden. #}
     {% if alle_sjekkene and not alle_sjekkene.vurdert %}<p class="alle-sjekkene-aaret">Signalet er ikke regnet ennå: {% if detalj.for_kort_serie %}Trenger {{ detalj.noedvendige_dager }} dager for å regne signal, fikk {{ detalj.antall_dager }}.{% else %}{{ detalj.tekst }}.{% endif %}</p>
-    {% elif alle_sjekkene %}{% set n = alle_sjekkene.antall %}<p class="alle-sjekkene-aaret"><span class="pille tre-av-tre">{{ antall_sjekker }} av {{ antall_sjekker }}</span> {% if n == 0 %}aldri{% elif n == 1 %}én gang{% else %}{{ n }} ganger{% endif %} {% if alle_sjekkene.fra %}siden {{ alle_sjekkene.fra|dato }}{% else %}det siste året{% endif %}{% if alle_sjekkene.sist %}, sist {{ alle_sjekkene.sist|dato }}{% endif %}{% if alle_sjekkene.ettertid %}, {{ alle_sjekkene.ettertid }} i ettertid{% endif %}.</p>{% endif %}
+    {% elif alle_sjekkene %}{% set n = alle_sjekkene.antall %}<p class="alle-sjekkene-aaret"><span class="pille tre-av-tre">{{ antall_sjekker }} av {{ antall_sjekker }}</span> {% if n == 0 %}aldri{% elif n == 1 %}én gang{% else %}{{ n }} ganger{% endif %} {% if alle_sjekkene.fra %}siden {{ alle_sjekkene.fra|dato }}{% else %}det siste året{% endif %}{% if alle_sjekkene.sist %}, sist {{ alle_sjekkene.sist|dato }}{% endif %}.</p>{% endif %}
     {#- Story 8.42 (AK1, del 1, steg 2, gruppens svar 10.12 kl. 20:05): en
         kort forklaring av alle merkene i kalenderen, med merket først, laget
         av de samme makroene som dagene. Setningen om «i ettertid» er
-        gruppens fra del 1, og den om den gule streken forslaget i spørsmål 9. #}
+        gruppens fra del 1.
+        Story 8.61 (gruppens valg 30.12): fire kort med merkene øverst, i stilen
+        fra sjekkortene, og ett langt under. Ingenting kan trykkes på. #}
     <ul class="dagforklaring" aria-label="Merkene i kalenderen">
-      <li><span class="dagmerker">{% for r in retningene %}{{ retningspille(r) }}{% if not loop.last %} {% endif %}{% endfor %}</span> <span>Retningen: hva sjekkene som slo ut, ga den dagen.</span></li>
-      <li><span class="dagmerker">{{ brikker([("T", "trend", "+1"), ("B", "bevegelse", "0"), ("I", "interesse", "-1")]) }}</span> <span>Trend, Bevegelse og Interesse, og hva hver av dem ga.</span></li>
-      <li><span class="dagmerker">{{ styrke(antall_sjekker, antall_sjekker, parametre.terskel) }} {{ styrke(parametre.terskel, antall_sjekker, parametre.terskel) }} {{ styrke(parametre.terskel - 1, antall_sjekker, parametre.terskel) }}</span> <span>Signalstyrke: hvor mange av de {{ antall_sjekker }} sjekkene som slo ut.</span></li>
-      <li><span class="dagmerker"><span class="dagproeve alle" aria-hidden="true"></span></span> <span>Gul strek i kanten: {{ antall_sjekker }} av {{ antall_sjekker }} den dagen.</span></li>
-      <li><span class="dagmerker"><span class="dagproeve ettertid" aria-hidden="true"></span> {{ ettertid(true) }}</span> <span>Stiplet ramme og «i ettertid»: signalet for dagen ble regnet ut senere fra kursene, ikke samme kveld. Slike dager har ingen KI-tekst.</span></li>
-      {#- Gjennomgangen 11.12 (L7, BL14): én rad for hver tekst etter «–» som
-          kalenderen viser i måneden, og «– ikke vurdert» alltid
-          (historikk.Maaned.tekstene_etter_streken). #}
-      {% for t, forklaring in historikk.tekstene_etter_streken %}<li><span class="dagmerker"><span class="tilstand">– {{ t }}</span></span> <span>{{ forklaring }}</span></li>
-      {% endfor %}
+      <li class="dagkort"><span class="dagmerker">{{ styrke(antall_sjekker, antall_sjekker, parametre.terskel) }} {{ styrke(parametre.terskel, antall_sjekker, parametre.terskel) }} {{ styrke(parametre.terskel - 1, antall_sjekker, parametre.terskel) }}</span><h3>Styrke</h3><p>Hvor mange av de {{ antall_sjekker }} sjekkene som slo ut</p></li>
+      <li class="dagkort"><span class="dagmerker">{{ brikker([("T", "trend", "+1"), ("B", "bevegelse", "0"), ("I", "interesse", "-1")]) }}</span><h3>Sjekkene</h3><p>Trend, Bevegelse, Interesse</p></li>
+      <li class="dagkort"><span class="dagmerker">{% for r in retningene %}{{ retningspille(r) }}{% if not loop.last %} {% endif %}{% endfor %}</span><h3>Retning</h3><p>Positiv, negativ, blandet eller ingen</p></li>
+      <li class="dagkort alle"><span class="dagmerker"><span class="dagproeve alle" aria-hidden="true"></span></span><h3>Gul strek</h3><p>{{ antall_sjekker }} av {{ antall_sjekker }} den dagen</p></li>
+      {#- Gjennomgangen 11.12 (L7, BL14): én linje for hver tekst etter «–» som
+          kalenderen viser i måneden. Story 8.61: «– ikke vurdert» og «– ikke
+          børsdag» alltid (historikk.Maaned.tekstene_etter_streken). #}
+      <li class="daglangt">
+        <p><span class="dagmerker"><span class="dagproeve ettertid" aria-hidden="true"></span> {{ ettertid(true) }}</span> <span>Stiplet ramme og «i ettertid»: signalet for dagen ble regnet ut senere fra kursene, ikke samme kveld. Slike dager har ingen KI-tekst.</span></p>
+        {% for t, forklaring in historikk.tekstene_etter_streken %}<p><span class="dagmerker"><span class="tilstand">– {{ t }}</span></span> <span>{{ forklaring }}</span></p>
+        {% endfor %}
+      </li>
     </ul>
     <nav class="maanedspiler" aria-label="Måned i historikken">
       {% if historikk.forrige %}<a class="pil" href="{{ pil(historikk.forrige) }}">‹ {{ historikk.forrige|maanedsnavn }}</a>{% endif %}

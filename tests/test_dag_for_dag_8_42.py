@@ -160,11 +160,15 @@ class TestAK1Forklaringen:
             assert re.search(rf'class="dagproeve[^"]*\b{klasse}\b', forklaring), klasse
 
     def test_setningene(self, versjon):
-        """Ville feilet hvis setningen fra del 1 ikke sto ordrett, eller
-        forklaringen av den gule streken ikke var forslaget i spørsmål 9."""
+        """Ville feilet hvis setningen fra del 1 ikke sto ordrett, eller den
+        gule streken ikke var forklart.
+
+        Rettet 2026-12-30 (story 8.61): den gule streken er et kort med
+        tittelen «Gul strek» og linja «3 av 3 den dagen», ikke forslaget i
+        spørsmål 9, «Gul strek i kanten: 3 av 3 den dagen.»"""
         forklaring = tekst(_forklaringen(_delen(_side(versjon, "/aksje/BRFE"))))
         assert ETTERTID in forklaring
-        assert "Gul strek i kanten: 3 av 3 den dagen." in forklaring
+        assert "Gul strek 3 av 3 den dagen" in forklaring
 
     def test_ingen_merker_skrevet_som_tekst(self, versjon):
         """Ville feilet hvis en brikke eller en retning var skrevet som tekst

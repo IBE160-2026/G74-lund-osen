@@ -80,7 +80,7 @@ function ikoner(boks) {
 }
 function blokkene(boks) {
   if (boks.matches('section.slik-leser')) return [...boks.querySelectorAll(':scope > ul > li > span:last-child')];
-  if (boks.matches('ul.dagforklaring')) return [...boks.querySelectorAll(':scope > li > span:last-child')];
+  if (boks.matches('ul.dagforklaring')) return [...boks.querySelectorAll('.dagkort > p, .daglangt > p > span:last-child')];
   return [...boks.querySelectorAll('p')];
 }
 function maal(boks, navn) {
@@ -89,9 +89,10 @@ function maal(boks, navn) {
   for (const b of blokkene(boks)) m.push(...merkene(b, navn));
   if (boks.matches('ul.dagforklaring')) {
     // Merkene står foran teksten i hver rad (AK1), og linja er tekstens.
-    for (const li of boks.querySelectorAll(':scope > li')) {
-      for (const x of merkene(li.querySelector('.dagmerker'), navn)) {
-        x.linje = linjehoeyde(li.querySelector(':scope > span:last-child'));
+    // Story 8.61: i kortene står de øverst, og linja er avsnittet under.
+    for (const del of boks.querySelectorAll('.dagkort, .daglangt > p')) {
+      for (const x of merkene(del.querySelector('.dagmerker'), navn)) {
+        x.linje = linjehoeyde(del.lastElementChild);
         m.push(x);
       }
     }
