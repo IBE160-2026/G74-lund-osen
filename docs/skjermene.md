@@ -2,7 +2,7 @@
 title: "Skjermene i OSE Signal"
 status: aktiv
 created: 2026-11-22
-updated: 2026-12-30T14:34
+updated: 2026-12-30T17:44
 ---
 
 # Skjermene i OSE Signal
@@ -793,7 +793,7 @@ Bildene ved 8.6 og 8.23 viser det storyen ga, tatt på nytt 29.12: små ruter vi
 
 ### 8.61 Toppen av «Signalet dag for dag»
 
-Bildene ved 2.7, 2.17 og 9.18 viser det storyen ga, tatt på nytt 30.12: over kalenderen står fire runde kort, Styrke, Sjekkene, Retning og Gul strek, og ett langt kort med «i ettertid», «– ikke vurdert» og «– ikke børsdag». Innledningen står bare bak «?». Storyen er ikke flettet. [Spesifikasjonen](../_bmad-output/implementation-artifacts/spec-8-61-signalet-dag-for-dag.md)
+Bildene ved 2.7 og 2.17 viser det storyen ga, og er tatt på nytt 30.12 sammen med bildet av månedspilene ved 9.18: over kalenderen står fire runde kort, Styrke, Sjekkene, Retning og Gul strek, og ett langt kort med «i ettertid», «– ikke vurdert» og «– ikke børsdag». Innledningen står bare bak «?». Storyen er ikke flettet. [Spesifikasjonen](../_bmad-output/implementation-artifacts/spec-8-61-signalet-dag-for-dag.md)
 
 ## Epic 9: Dokumentasjon av prosessen
 
