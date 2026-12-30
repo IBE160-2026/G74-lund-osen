@@ -53,3 +53,22 @@ Gruppens melding 30.12 kl. 12:25, opprydding del 2: slett mappene i gruppe A (de
 
 ### Åpne punkter
 - Gruppen avgjør de 7 som ble hoppet over, og gruppe B.
+
+## 2026-12-30 kl. 12:41 — Marian Osen
+
+### Oppgave
+Gruppens melding 30.12 kl. 12:40, opprydding del 3: slett de sju fra del 2 unntatt 8-58, og gruppe B utenfor jobben `0b90c8ad` unntatt 8-44-gjennomgang. Grenene beholdes.
+
+### Plan
+- Samme kontroller som i del 2 rett før hver sletting, med `git worktree remove` uten `--force`. For gruppe B kontrolleres det at grenen finnes, ikke at innholdet er på main.
+
+### Resultat
+- **18 slettet:** 8-35, 8-36 og lave; 2-28-del2, 2-28b og 4-5; og 2-28, 8-19-bilder, 8-37, 8-44, 8-44-demo, 8-44-en-dag, 8-44-omvisning, 8-45, 8-50, 10-12, bilder og readme.
+- Dagsfilene i 2-28-del2, 2-28b og 4-5 hadde bare nye linjer, og alle står på main. De er satt tilbake med `git checkout -- <fil>` før slettingen.
+- Med 8-35, 8-36 og lave forsvant to `demo.db` og en `settings.local.json`, som gruppen hadde sagt ja til.
+- **8-44-gjennomgang står:** `c11b55ce` ligger på `story-8-44-funnene-i-den-ekte-versjonen` og `story-8-44-omv-ech`, begge også på origin, og status er tom.
+- **8-58 står.** Ingen reparse points ble funnet, og git nektet ingen. Ingen grener er slettet.
+- 23 worktrees er igjen: 21 fra Steg 0, 8-58 og 8-44-gjennomgang.
+
+### Åpne punkter
+- `a89c115a` på `story-8-37-ombyggingen-av-notatene` finnes bare på den lokale grenen, ikke på origin.
