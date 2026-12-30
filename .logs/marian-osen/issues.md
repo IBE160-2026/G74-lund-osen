@@ -789,3 +789,4 @@
 - [ ] 2026-12-30 [story-8-61](845-2026-12-30-17-46-13-story-8-61-signalet-dag-for-dag.md) lav, tilgjengelighet — ECH3 i 8.61, eldre enn storyen: den gule streken ved 3 av 3 er en skygge og forsvinner med høy kontrast i Windows, i kortet «Gul strek» og i kalenderen. Lest i stilen, ikke prøvd
 - [ ] 2026-12-30 [story-8-61](845-2026-12-30-17-46-13-story-8-61-signalet-dag-for-dag.md) lav, tilgjengelighet — BH3 i 8.61: i de fire kortene leser en skjermleser merkene før tittelen. Merket står først, som i 8.42
 - [ ] 2026-12-30 [regel-26-og-appmappa-4d5e54cb](844-2026-12-30-18-28-41-regel-26-og-appmappa-4d5e54cb.md) — startskriptet og snarveien er ikke prøvd fra appmappa på 4d5e54cb (de starter hentingen)
+- [ ] 2026-12-30: CI på main for `a5d70812` (releasen versjon-ferdig-2026-12-30-kveld) er rød: pytest traff tidsgrensen på 25 minutter, og macOS-jobben fikk ingen maskin. Må kjøres på nytt. PR #272 brukte 23 min 6 s på pytest, så grensen er knapp.
