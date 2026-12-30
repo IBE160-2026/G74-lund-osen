@@ -981,20 +981,22 @@ a.tilbake:focus-visible { outline: 3px solid var(--blekk); outline-offset: 2px; 
    (.sjekkort), og ett langt under, med én linje per tekst. To og to fra
    860 px, der sjekkortene også bytter (S4). Kanten er nøytral, og gul bare
    på kortet om den gule streken. */
-:where(.side-aksje) ul.dagforklaring { list-style: none; margin: 0 0 8px; padding: 0; display: grid;
-                                     grid-template-columns: minmax(0, max-content) minmax(0, 1fr) minmax(0, max-content) minmax(0, 1fr); gap: 8px;
+:where(.side-aksje) ul.dagforklaring { list-style: none; margin: -6px 0 6px; padding: 0; display: grid;
+                                     grid-template-columns: minmax(0, max-content) minmax(0, 1fr) minmax(0, max-content) minmax(0, 1fr); gap: 6px 8px;
                                      font-size: 13px; line-height: 1.4; }
 :where(.side-aksje) ul.dagforklaring li { background: var(--kort); border: 1px solid var(--strek); border-radius: 16px; padding: 9px 12px;
                                         display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 :where(.side-aksje) ul.dagforklaring li.alle { border: 2px solid var(--oransje); padding: 8px 11px; }
-:where(.side-aksje) ul.dagforklaring li.daglangt { grid-column: 1 / -1; gap: 0; padding-block: 6px; }
+:where(.side-aksje) ul.dagforklaring li.daglangt { grid-column: 1 / -1; padding-block: 6px;
+                                                 display: grid; grid-template-columns: fit-content(45%) minmax(0, 1fr); gap: 5px 10px; }
 :where(.side-aksje) ul.dagforklaring h3 { font-family: "Newsreader", Georgia, serif; font-size: 17px; font-weight: 600; line-height: 1.2; margin: 0; }
 /* Gruppens svar 30.12 kl. 17:16: kompakte kort, så steg 18 i omvisningen får plass ved 1366 × 768.
    Merkene står i én rad, og «Retning» er så bredt som de fire retningene trenger. */
 :where(.side-aksje) ul.dagforklaring .dagkort .dagmerker { min-height: var(--merke-hoeyde); }
 :where(.side-aksje) ul.dagforklaring .dagkort .dagmerker .sjekker { margin: 0; }
 :where(.side-aksje) ul.dagforklaring p { margin: 0; }
-:where(.side-aksje) ul.dagforklaring .daglangt p { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+/* Gruppens svar 30.12 kl. 17:36: merkene i en fast kolonne, så forklaringene begynner rett under hverandre. */
+:where(.side-aksje) ul.dagforklaring .daglangt p { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: start; }
 @media (max-width: 860px) {
   :where(.side-aksje) ul.dagforklaring { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

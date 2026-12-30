@@ -295,3 +295,30 @@ def test_kortene_i_nettleseren(versjon, tmp_path, bredde):
     assert len(set(r["ramme"][:3])) == 1 and r["kanten"] == [["1px", "1px"]] * 3 + [["2px", "2px"]], r
     assert "pointer" not in r["pekeren"], r
     assert all("Newsreader" in s for s in r["titlene"]), r
+
+
+KOLONNEN = r"""
+const p = [...document.querySelectorAll('li.daglangt > p')];
+const r = (e) => { const x = e.getBoundingClientRect(); return {v: x.left, h: x.right, t: x.top, u: x.bottom}; };
+ferdig({linjer: p.map(r), merkene: p.map((e) => r(e.firstElementChild)), tekstene: p.map((e) => r(e.lastElementChild)),
+        siden: document.documentElement.scrollWidth, vindu: window.innerWidth});
+"""
+
+
+@pytest.mark.skipif(NETTLESER is None and not os.environ.get("CI"), reason="ingen Edge eller Chrome")
+@pytest.mark.parametrize("bredde", [1280, 861, 390, 320])
+@pytest.mark.parametrize(("symbol", "antall"), [("BRFE", 3), ("VRDS", 4)])
+def test_merkene_staar_i_en_fast_kolonne(klient, tmp_path, bredde, symbol, antall):  # noqa: F811
+    """Gruppens svar 30.12 kl. 17:36. Ville feilet hvis en forklaring i det
+    lange kortet begynte et annet sted enn de andre, sto under merket sitt,
+    eller hvis linjene sto uten luft. VRDS har en fjerde linje (S2)."""
+    r = _kjoer(_side(klient, f"/aksje/{symbol}"), tmp_path, bredde, KOLONNEN)
+    assert len(r["linjer"]) == antall, r
+    for kolonne in ("merkene", "tekstene"):
+        kantene = [x["v"] for x in r[kolonne]]
+        assert max(kantene) - min(kantene) < 0.6, (kolonne, kantene)
+    for merket, teksten in zip(r["merkene"], r["tekstene"], strict=True):
+        assert teksten["v"] >= merket["h"] + 6 and teksten["t"] < merket["u"], r
+    for forrige, neste in zip(r["linjer"], r["linjer"][1:], strict=False):
+        assert 4 <= neste["t"] - forrige["u"] <= 8, r
+    assert r["siden"] <= r["vindu"], r

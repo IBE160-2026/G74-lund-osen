@@ -96,8 +96,12 @@ Tre linjer med teksten som står i appen i dag, ordrett:
 | – ikke vurdert | En børsdag uten lagret vurdering. |
 | – ikke børsdag | Børsen var stengt. |
 
-«– ikke børsdag» står i dag bare når måneden har en slik dag. I det nye kortet står den alltid. De fem andre
-tekstene etter «–» er ikke nevnt i valget (S2).
+«– ikke vurdert» og «– ikke børsdag» står alltid. De fem andre tekstene etter «–» kommer i tillegg, bare når
+måneden har dem (S2, gruppens svar kl. 17:36). Merkene står i en fast kolonne til venstre, så forklaringene
+begynner rett under hverandre, med om lag 6 px mellom linjene (samme svar).
+
+**Endret etter gruppens svar kl. 17:16:** kortene er kompakte. Titlene er 17 px, og merkene står i én rad ved 1280
+px. Toppen er høyst 60 px høyere enn på main ved 1280 px, så steg 18 i omvisningen får plass uten at testen løsnes.
 
 ### 5. På mobil
 
@@ -111,7 +115,8 @@ retningen går merkene over flere linjer. Bredden der fire på rad blir to og to
 - **AK3** De fire kortene står i rekkefølgen Styrke, Sjekkene, Retning og Gul strek, med merkene, tittelen og
   linja i tabellen over, og kort 4 har gul ramme.
 - **AK4** Ingenting i de fem kortene kan trykkes på eller nås med Tab.
-- **AK5** Det lange kortet har de tre linjene ordrett, også i en måned uten en slik dag.
+- **AK5** Det lange kortet har de tre linjene ordrett, også i en måned uten en slik dag, og en linje til for hver
+  annen tekst etter «–» måneden har. Forklaringene begynner ved samme venstre kant.
 - **AK6** Ved 1280 px står de fire på én rad. Ved 390 px står de to og to med det lange kortet under, og siden
   rulles ikke sidelengs ved 1280, 390 og 320 px.
 - **AK7** Hvert merke i kalenderen er fortsatt forklart over den (AK1 i 8.42).
@@ -175,6 +180,9 @@ viser «Signalet dag for dag»:
 - Bildetekstene i `docs/appen/bilder.md` 24–25 og `docs/skjermene.md` leses mot de nye bildene.
 
 ## Spørsmålene til gruppen
+
+Besvart 30.12 kl. 17:36: S1 ja, S3 ja og S4 ja. S2: «– ikke vurdert» og «– ikke børsdag» står alltid, og andre
+tekster etter «–» kommer i tillegg bare når måneden har dem.
 
 | | Gjelder | Spørsmålet | Anbefalt svar |
 |---|---|---|---|
