@@ -195,6 +195,7 @@ const s = kort.map((k) => getComputedStyle(k));
 ferdig({kort: kort.map(b), langt: langt && b(langt), ute, siden: document.documentElement.scrollWidth,
         vindu: window.innerWidth, ramme: s.map((x) => x.borderTopColor), hjoerne: s.map((x) => x.borderTopLeftRadius),
         gul: getComputedStyle(document.documentElement).getPropertyValue('--oransje').trim(),
+        titteltopp: kort.map((k) => b(k.querySelector('h3')).t),
         titlene: kort.map((k) => getComputedStyle(k.querySelector('h3')).fontFamily)});
 """
 
@@ -216,6 +217,10 @@ def test_kortene_i_nettleseren(versjon, tmp_path, bredde):
     assert len(rader) == (1 if bredde > 860 else 2), kort
     for rad in rader:
         assert len([k for k in kort if round(k["t"]) == rad]) == 4 // len(rader), kort
+    if bredde == 1280:
+        # Titlene står på linje, også når retningene går over to rader. Kanten
+        # på kort 4 er 1 px tykkere.
+        assert max(r["titteltopp"]) - min(r["titteltopp"]) <= 1.1, r["titteltopp"]
     assert langt["t"] > max(k["u"] for k in kort)
     assert abs(langt["v"] - kort[0]["v"]) < 1 and abs(langt["h"] - kort[-1]["h"]) < 1, r
     assert r["siden"] <= r["vindu"], r

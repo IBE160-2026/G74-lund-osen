@@ -988,6 +988,9 @@ a.tilbake:focus-visible { outline: 3px solid var(--blekk); outline-offset: 2px; 
 :where(.side-aksje) ul.dagforklaring li.alle { border: 2px solid var(--oransje); }
 :where(.side-aksje) ul.dagforklaring li.daglangt { grid-column: 1 / -1; }
 :where(.side-aksje) ul.dagforklaring h3 { font-family: "Newsreader", Georgia, serif; font-size: 24px; font-weight: 600; line-height: 1.2; margin: 0; }
+/* Plass til to rader med merker i alle kortene, så titlene står på linje når retningene går over to. */
+:where(.side-aksje) ul.dagforklaring .dagkort .dagmerker { align-content: flex-start; min-height: calc(2 * var(--merke-hoeyde) + 4px); }
+:where(.side-aksje) ul.dagforklaring .dagkort .dagmerker .sjekker { margin: 0; }
 :where(.side-aksje) ul.dagforklaring p { margin: 0; }
 :where(.side-aksje) ul.dagforklaring .daglangt p { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
 @media (max-width: 860px) {
