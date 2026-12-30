@@ -21,9 +21,14 @@ jobs:
     # Uten grense kan en test som henger, holde paa i opptil 6 timer. Hele
     # suiten hang 07.10 og en gang 08.10 (story 2.3). Grensen var 15 minutter.
     # 08.12 tok pytest 894,96 s paa grenen for story 8.41 og om lag 12 min 50 s
-    # paa main, og jobben paa grenen ble avbrutt ved grensen. Grensen er 25
+    # paa main, og jobben paa grenen ble avbrutt ved grensen. Grensen var 25
     # minutter etter gruppens svar 08.12 kl. 20:02.
-    timeout-minutes: 25
+    # 30.12 tok jobben 23 min 6 s for PR #272 og 23 min 15 s for #271, og paa
+    # main (a5d70812) ble den avbrutt ved 25 minutter, med 91 % av testene
+    # kjoert og ingen feil. Grensen er 40 minutter etter gruppens svar 30.12
+    # kl. 20:00, saa vanlig variasjon ikke stopper den, og en test som henger,
+    # fortsatt gjoer det.
+    timeout-minutes: 40
 
     steps:
       - name: Hent koden

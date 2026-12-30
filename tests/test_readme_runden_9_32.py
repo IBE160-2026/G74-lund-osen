@@ -140,6 +140,9 @@ EKSTRA = (
     # Rettet 2026-12-21 (story 8.53, gruppens svar 20.12 kl. 21:20): punktet sier «De 18 mest omsatte».
     # Var bd4cc416254b86f2 med «De 15 mest omsatte».
     {"b1ab94745712ddd2"},
+    # Rettet 2026-12-30 (story 8.55 og 8.58, gruppens svar kl. 20:00): nytt punkt om «Slett linja» med
+    # «Angre» og «Legg til i lista», så lista har ni punkter.
+    {"06c3eaef7ce2f618"},
 )
 # Story 9.35: Mac er «ikke prøvd på en ekte Mac» (svaret 14.12 kl. 15:20, `29675689`), var
 # 49a5c6439f1f335f. «Funnene som ikke ble bygget» er tatt ut, fordi U140 er rettet i #224

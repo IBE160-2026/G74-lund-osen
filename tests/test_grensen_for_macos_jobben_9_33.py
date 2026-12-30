@@ -68,8 +68,12 @@ def test_de_andre_jobbene_har_sin_egen_grense():
     svar 08.12 kl. 20:02): pytest-jobben har 25 minutter, fordi suiten tok om
     lag 12 min 50 s på main og ble avbrutt ved 15 på grenen for 8.41, og
     testen het før test_de_andre_jobbene_har_15_minutter_som_foer. Docker har
-    15 som før."""
-    assert _grensen(_jobben("pytest")) == 25
+    15 som før.
+
+    Rettet 2026-12-30 (gruppens svar kl. 20:00): pytest-jobben har 40
+    minutter. Den tok om lag 23 minutter for PR #271 og #272, og ble avbrutt
+    ved 25 på main for a5d70812. Var 25."""
+    assert _grensen(_jobben("pytest")) == 40
     assert _grensen(_jobben("docker")) == 15
 
 
