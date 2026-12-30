@@ -77,9 +77,9 @@ class TestInnledningen:
         """Ville feilet hvis innledningen sto igjen på siden, eller var borte
         også bak «?»."""
         html = _side(versjon, "/aksje/BRFE")
-        toppen, hjelpen = tekst(_toppen(html)), _hjelpen(html)
+        delen, hjelpen = tekst(_delen(html)), _hjelpen(html)
         for bit in ("appen skrev om", "eller hvorfor det mangler", "Trykk på en dag"):
-            assert bit not in toppen, bit
+            assert bit not in delen, bit
             assert bit in hjelpen, bit
 
     def test_hjelpen_gjentar_ikke_siden(self, versjon):
@@ -87,9 +87,10 @@ class TestInnledningen:
         som kortene forklarer, eller hadde en av linjene i kortene."""
         html = _side(versjon, "/aksje/BRFE")
         hjelpen = _hjelpen(html).lower()
-        for ord_ in ("i ettertid", "ring", "stiplet", "3 av 3", "gul"):
-            assert ord_ not in hjelpen, ord_
-        for _, linja in KORTENE:
+        assert not re.search(r"\b(i ettertid|ring(en)?|stiplet|3 av 3|gule?)\b", hjelpen), hjelpen
+        langt = ("signalet for dagen ble regnet ut senere", "En børsdag uten lagret vurdering", "Børsen var stengt")
+        assert all(bit in " ".join(LINJENE) for bit in langt)
+        for linja in (*(linja for _, linja in KORTENE), *langt):
             assert linja.lower() not in hjelpen, linja
 
     def test_hjelpen_har_hoeyst_50_ord(self):
@@ -113,7 +114,12 @@ class TestSammendraget:
                 )
             ]
             foerste = t.execute("SELECT MIN(dato) FROM vurdering WHERE symbol = ?", (symbol,)).fetchone()[0]
+            ettertid = t.execute(
+                "SELECT COUNT(*) FROM vurdering WHERE symbol = 'KVST' AND styrke = 3 AND regnet = 'ettertid'"
+            ).fetchone()[0]
         t.close()
+        # Uten slike dager i demoen ville testen bestått også med «N i ettertid».
+        assert ettertid
         antall = {0: "aldri", 1: "én gang"}.get(len(dagene), f"{len(dagene)} ganger")
         sist = f", sist {date.fromisoformat(dagene[-1]):%d.%m}" if dagene else ""
         linjer = re.findall(r"<p\b.*?</p>", _toppen(_side(versjon, f"/aksje/{symbol}")).split("<ul", 1)[0], re.DOTALL)
@@ -143,7 +149,8 @@ class TestKortene:
         tekstene = ["3 av 3 2 av 3 1 av 3", "T +1 B 0 I -1", "↑Positiv ↓Negativ ↔Blandet –Ingen", ""]
         for k, forventet, sagt in zip(kort, klassene, tekstene, strict=True):
             merkene = k.split("<h3>", 1)[0]
-            funnet = [c for c in re.findall(r'class="([^"]+)"', merkene) if c in sum(klassene, [])]
+            merke = r"(pille|styrketall|sjekk|retningspille|dagproeve)\b"
+            funnet = [c for c in re.findall(r'class="([^"]+)"', merkene) if re.match(merke, c)]
             assert sorted(funnet) == sorted(forventet), k
             assert tekst(merkene).replace(" ", "") == sagt.replace(" ", ""), k
 
@@ -194,6 +201,7 @@ for (const k of [...kort, langt].filter(Boolean)) {
 const s = kort.map((k) => getComputedStyle(k));
 ferdig({kort: kort.map(b), langt: langt && b(langt), ute, siden: document.documentElement.scrollWidth,
         vindu: window.innerWidth, ramme: s.map((x) => x.borderTopColor), hjoerne: s.map((x) => x.borderTopLeftRadius),
+        kanten: s.map((x) => [x.borderTopWidth, x.borderLeftWidth]), pekeren: s.map((x) => x.cursor),
         gul: getComputedStyle(document.documentElement).getPropertyValue('--oransje').trim(),
         titteltopp: kort.map((k) => b(k.querySelector('h3')).t),
         titlene: kort.map((k) => getComputedStyle(k.querySelector('h3')).fontFamily)});
@@ -217,9 +225,10 @@ def test_kortene_i_nettleseren(versjon, tmp_path, bredde):
     assert len(rader) == (1 if bredde > 860 else 2), kort
     for rad in rader:
         assert len([k for k in kort if round(k["t"]) == rad]) == 4 // len(rader), kort
-    if bredde == 1280:
+    if bredde > 860:
         # Titlene står på linje, også når retningene går over to rader. Kanten
-        # på kort 4 er 1 px tykkere.
+        # på kort 4 er 1 px tykkere. Ved 320 px går retningene over fire rader,
+        # og der står titlene ikke på linje (ECH2).
         assert max(r["titteltopp"]) - min(r["titteltopp"]) <= 1.1, r["titteltopp"]
     assert langt["t"] > max(k["u"] for k in kort)
     assert abs(langt["v"] - kort[0]["v"]) < 1 and abs(langt["h"] - kort[-1]["h"]) < 1, r
@@ -228,4 +237,8 @@ def test_kortene_i_nettleseren(versjon, tmp_path, bredde):
     assert r["hjoerne"] == ["16px"] * 4
     gul = _farge(r["gul"])
     assert [f == gul for f in r["ramme"]] == [False, False, False, True], r
+    # Nøytral og tynn kant på de tre første: den tykke kanten på sjekkortene
+    # viser et resultat. Og ingenting ser ut til å kunne trykkes på.
+    assert len(set(r["ramme"][:3])) == 1 and r["kanten"] == [["1px", "1px"]] * 3 + [["2px", "2px"]], r
+    assert "pointer" not in r["pekeren"], r
     assert all("Newsreader" in s for s in r["titlene"]), r

@@ -490,8 +490,8 @@ def hjelpetekster(
             # Story 8.2b, b (U16): det som er tatt ut av ingressen.
             # Story 8.20a (del E): hoeyst 60 ord. Pilene staar ved maaneden.
             # Story 8.26 (tillegg 18, ønsket 11.11 kl. 22:09): høyst 50 ord, én ting per setning.
-            # Story 8.61 (gruppens valg 30.12): innledningen står bare her, og «i ettertid» og ringen
-            # bare i kortene på siden.
+            # Story 8.61 (gruppens valg 30.12): innledningen står bare her, og «i ettertid» er bare
+            # forklart på siden. Ringen vises i kortet «Styrke».
             "det appen skrev om aksjen hver børsdag, eller hvorfor det mangler; "
             "det som er lagret samme kveld, regnes aldri på nytt. "
             "Trykk på en dag med kurs for å se hele siden for dagen. "
