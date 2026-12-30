@@ -490,16 +490,15 @@ def hjelpetekster(
             # Story 8.2b, b (U16): det som er tatt ut av ingressen.
             # Story 8.20a (del E): hoeyst 60 ord. Pilene staar ved maaneden.
             # Story 8.26 (tillegg 18, ønsket 11.11 kl. 22:09): høyst 50 ord, én ting per setning.
-            # Story 2.17 (gruppens svar 14.11 kl. 05:41-05:49): dagene i ettertid.
-            # Story 8.42 (O4, gruppens svar 10.12 kl. 20:05): «i ettertid» med ordene fra forklaringen over kalenderen.
-            "det appen skrev hver børsdag, aldri regnet på nytt; «i ettertid» er regnet senere fra kursene. "
-            f"Uka og måneden teller dagene med signalstyrke {terskel} eller mer, og "
-            f"⟦{ANTALL_SJEKKER} av {ANTALL_SJEKKER}⟧ har ring. "
-            "Trykk på en dag med kurs for å se hele siden for den dagen.",
+            # Story 8.61 (gruppens valg 30.12): innledningen står bare her, og «i ettertid» er bare
+            # forklart på siden. Ringen vises i kortet «Styrke».
+            "det appen skrev om aksjen hver børsdag, eller hvorfor det mangler; "
+            "det som er lagret samme kveld, regnes aldri på nytt. "
+            "Trykk på en dag med kurs for å se hele siden for dagen. "
+            f"Uka og måneden teller dagene med signalstyrke {terskel} eller mer.",
             (
                 (AKSJE_MAL, "Signalet dag for dag"),
                 (HISTORIKK, "Signalet regnes aldri her"),
-                (AKSJE_MAL, "{{ ettertid(dag.ettertid) }}"),
                 (AKSJE_MAL, "{% if uke.vurdert %}{{ uke.skilte_seg_ut }} av {{ uke.vurdert }}"),
             ),
         ),

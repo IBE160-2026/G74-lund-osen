@@ -122,7 +122,7 @@ def test_tast_saa_kalenderen_og_enter(versjon, tmp_path, adresse):
 
 RADENE = r"""
 const ul = document.querySelector('ul.dagforklaring');
-const li = ul ? [...ul.children].map((e) => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.bottom]; }) : [];
+const li = ul ? [...ul.querySelectorAll('li.daglangt > p')].map((e) => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.bottom]; }) : [];
 ferdig({finnes: !!ul, li});
 """
 
@@ -132,10 +132,14 @@ ferdig({finnes: !!ul, li});
 def test_forklaringen_star_som_rader(versjon, tmp_path, bredde):
     """Gjennomgangen 11.12 (L6, AKF4): ville feilet med forklaringen over
     kalenderen i flere kolonner (flex-wrap), når AK1 sier rader: hver rad
-    begynner ved samme venstre kant, under den forrige."""
+    begynner ved samme venstre kant, under den forrige.
+
+    Rettet 2026-12-30 (story 8.61): gjelder linjene i det lange kortet. De
+    fire kortene over står på rad, og måles i
+    test_signalet_dag_for_dag_8_61.py."""
     side = versjon.get("/aksje/BRFE").get_data(as_text=True)
     r = _kjoer(side, tmp_path, bredde, RADENE)
-    assert r["finnes"] and len(r["li"]) >= 6, r
+    assert r["finnes"] and len(r["li"]) >= 3, r
     venstre = {round(x[0]) for x in r["li"]}
     assert len(venstre) == 1, r["li"]
     for forrige, neste in zip(r["li"], r["li"][1:], strict=False):

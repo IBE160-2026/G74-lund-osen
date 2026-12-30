@@ -6061,6 +6061,24 @@ Som **bruker som leser Børsometeret** vil jeg se signalstyrken også i de lave 
 
 **Avhenger av:** 8.57, 8.58 og 8.59, etter svaret på E7 (8.55 er flettet). **Én økt:** ja, én PR.
 
+### Story 8.61: Toppen av «Signalet dag for dag»
+
+*Lagt til 2026-12-30 (gruppens melding kl. 13:18).* **Status: review.** Bygget 30.12 i én PR (meldingen kl. 17:00). Spesifikasjonen er [`spec-8-61-signalet-dag-for-dag.md`](../implementation-artifacts/spec-8-61-signalet-dag-for-dag.md). De fire spørsmålene (S1–S4) er besvart 30.12 kl. 17:36, og gruppen har lest delen i demoen.
+
+Som **bruker som leser «Signalet dag for dag» på aksjesiden** vil jeg se merkene forklart i korte kort over kalenderen, så jeg kommer raskt til dagene uten å lese lange setninger først.
+
+**Oppfyller:** FR-408, FR-409 · **Begrenses av:** NFR-06, AD-7, regel 16, 21 og 22; ingen migrering og ingen kall
+
+**Kontroll — hva testene skal se etter:**
+- Innledningen står bare bak «?», og «?» gjentar ikke det siden sier
+- Sammendraget er én linje, med «3 av 3», antallet og datoene
+- Fire kort på rad, Styrke, Sjekkene, Retning og Gul strek, med merkene fra kalenderen, og ingenting kan trykkes på
+- Ett langt kort under med «i ettertid», «– ikke vurdert» og «– ikke børsdag», med teksten fra appen i dag
+- På mobil står de fire to og to, og siden rulles ikke sidelengs
+- **Ville feilet hvis:** innledningen sto igjen på siden, et merke i kalenderen manglet forklaring, et kort kunne trykkes på, en av de tre tekstene var skrevet om, eller kortene gikk utenfor skjermen ved 390 px
+
+**Avhenger av:** 8.60 (#268). **Én økt:** ja, én PR, med bildene sist.
+
 ---
 
 ## Epic 9: Dokumentasjon av prosessen

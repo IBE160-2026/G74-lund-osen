@@ -2,12 +2,12 @@
 title: "Skjermene i OSE Signal"
 status: aktiv
 created: 2026-11-22
-updated: 2026-12-29T22:44
+updated: 2026-12-30T17:44
 ---
 
 # Skjermene i OSE Signal
 
-Siden har 10 epics, 196 storyer og 53 bilder. 42 av storyene har ett eller to bilder. De andre har én linje: hvorfor storyen ikke har skjerm, eller hvilket bilde som viser det den ga. Alle bildene er fra demoen, med oppdiktede selskaper og kurser («Eksempeltall»), ikke data fra Oslo Børs. De er 1280 px brede og tatt 22.11 av koden på main etter story 9.25 (`c0192467`), av hele siden eller av delen storyen ga. Et utsnitt av en del har 16 px over og under, så kanten av delene ved siden av kan synes.
+Siden har 10 epics, 197 storyer og 53 bilder. 42 av storyene har ett eller to bilder. De andre har én linje: hvorfor storyen ikke har skjerm, eller hvilket bilde som viser det den ga. Alle bildene er fra demoen, med oppdiktede selskaper og kurser («Eksempeltall»), ikke data fra Oslo Børs. De er 1280 px brede og tatt 22.11 av koden på main etter story 9.25 (`c0192467`), av hele siden eller av delen storyen ga. Et utsnitt av en del har 16 px over og under, så kanten av delene ved siden av kan synes.
 
 Bildene viser appen slik den er nå, så et bilde kan også vise det senere storyer la til, for eksempel knappene øverst, «i ettertid» og den rikere KI-teksten. Teksten under sier hva storyen ga, og nevner det senere der det kan forveksles.
 
@@ -790,6 +790,10 @@ Ingen ny skjerm: det meste er tester, og vinduet når appen startes. «Slett lin
 ### 8.60 Tre rettinger på Børsometeret
 
 Bildene ved 8.6 og 8.23 viser det storyen ga, tatt på nytt 29.12: små ruter viser signalstyrken når den får plass, et volum under det vanlige heter «under vanlig», og forklaringen «Rammen» sier hva rammen gjelder. I tabellen står tallene for volumet under hverandre. Storyen er ikke flettet. [Spesifikasjonen](../_bmad-output/implementation-artifacts/spec-8-60-boersometeret.md)
+
+### 8.61 Toppen av «Signalet dag for dag»
+
+Bildene ved 2.7 og 2.17 viser det storyen ga, og er tatt på nytt 30.12 sammen med bildet av månedspilene ved 9.18: over kalenderen står fire runde kort, Styrke, Sjekkene, Retning og Gul strek, og ett langt kort med «i ettertid», «– ikke vurdert» og «– ikke børsdag». Innledningen står bare bak «?». Storyen er ikke flettet. [Spesifikasjonen](../_bmad-output/implementation-artifacts/spec-8-61-signalet-dag-for-dag.md)
 
 ## Epic 9: Dokumentasjon av prosessen
 

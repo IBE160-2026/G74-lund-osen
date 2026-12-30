@@ -153,14 +153,16 @@ class Maaned:
     @property
     def tekstene_etter_streken(self) -> tuple[tuple[str, str], ...]:
         """Gjennomgangen 11.12 av 8.42 (L7, BL14): radene i forklaringen over
-        kalenderen for tekstene etter «–»: «ikke vurdert» alltid, og hver
-        annen tekst kalenderen viser i maaneden, med forklaringen. Bare de
-        maaneden har, fordi alle sju ga en forklaring som presset «‹Maaned›
-        samlet» ut av vinduet i steg 18 i omvisningen ved 1366 x 768."""
+        kalenderen for tekstene etter «–»: «ikke vurdert» og, fra story 8.61,
+        «ikke børsdag» alltid, og hver annen tekst kalenderen viser i
+        maaneden, med forklaringen. Bare de maaneden har, fordi alle sju ga
+        en forklaring som presset «‹Maaned› samlet» ut av vinduet i steg 18 i
+        omvisningen ved 1366 x 768."""
+        alltid = (IKKE_VURDERT, IKKE_BOERSDAG)
         i_maaneden = {
             dag.tekst for uke in self.uker for dag in uke.dager if dag is not None and not dag.tom and dag.tekst
         }
-        return tuple((t, f) for t, f in tekstene_etter_streken() if t == IKKE_VURDERT or t in i_maaneden)
+        return tuple((t, f) for t, f in tekstene_etter_streken() if t in alltid or t in i_maaneden)
 
     @property
     def har_tomme(self) -> bool:
@@ -353,8 +355,6 @@ class AlleSjekkene:
     # minst én vurdering. Uten en eneste sier siden at signalet ikke er
     # regnet ennå, ikke «3 av 3 aldri».
     vurdert: bool = True
-    # Story 2.17: hvor mange av dagene med alle sjekkene som er regnet i ettertid.
-    ettertid: int = 0
 
 
 def alle_sjekkene_det_siste_aaret(
@@ -376,5 +376,4 @@ def alle_sjekkene_det_siste_aaret(
         sist=alle[-1] if alle else None,
         fra=foerste if foerste > start else None,
         vurdert=any(isinstance(v, Vurdering) for v in vurderingene.values()),
-        ettertid=sum(getattr(vurderingene[d], "ettertid", False) for d in alle),
     )

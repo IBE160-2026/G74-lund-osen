@@ -247,18 +247,17 @@ def test_demoen_sier_at_ki_teksten_bare_er_for_siste_boersdag(klient):
     assert "demoen har KI-tekst bare" not in _html(klient, "/aksje/BRFE")
 
 
-def test_ingressen_i_historikken_er_kort(klient):
-    """U16. Ville feilet med «lest fra basen og aldri regnet på nytt» eller
-    «signalstyrke 2 eller mer» i ingressen, eller hvis det sto i verken
-    ingressen eller hjelpen."""
+def test_historikken_har_ingen_ingress(klient):
+    """U16. Ville feilet hvis det som er tatt ut av ingressen, ikke sto i
+    hjelpen.
+
+    Rettet 2026-12-30 (story 8.61, gruppens valg 30.12): hele ingressen står i
+    hjelpen, så siden har ingen. Før var den høyst 25 ord."""
     html = _html(klient, "/aksje/BRFE")
-    ingress = re.search(r'<p class="ingress">(.*?)</p>', html, flags=re.DOTALL).group(1)
-    assert "lest fra basen" not in ingress and "eller mer" not in ingress
-    # Ingressen var 60 ord før 8.2b, med navnet for BRFE.
-    assert len(ingress.split()) <= 25, ingress
+    assert '<p class="ingress">' not in html.split('id="signalet-dag-for-dag"', 1)[1].split("</section>", 1)[0]
     vinduet = _vindu(html, "hjelp-historikk")
     # Story 8.26 (tillegg 18): «lest fra basen» er tatt ut; at det aldri regnes på nytt, står.
-    assert "aldri regnet på nytt" in vinduet and "signalstyrke 2 eller mer" in vinduet
+    assert "regnes aldri på nytt" in vinduet and "signalstyrke 2 eller mer" in vinduet
 
 
 def test_endringen_har_alltid_ukedagen_og_datoen(klient):

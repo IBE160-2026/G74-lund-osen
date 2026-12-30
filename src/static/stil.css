@@ -920,7 +920,6 @@ a.tilbake:focus-visible { outline: 3px solid var(--blekk); outline-offset: 2px; 
 /* Story 2.7b: historikken, en uke per rad med mandag til fredag. 3 av 3 har
    pillen og streken fra oversikten (designregler §3), 2 av 3 merkes ikke.
    På smal skjerm står dagene under hverandre. */
-:where(.side-aksje) .historikk .ingress { margin: 0 0 12px; }
 /* Story 8.2b, c (U68): «Velg dag» øverst til høyre, og under på smal skjerm.
    Story 8.20a (del B, spørsmål 6 i 8.20): datovelgeren står bare ved grafen,
    så toppen har bare overskriften. */
@@ -976,12 +975,31 @@ a.tilbake:focus-visible { outline: 3px solid var(--blekk); outline-offset: 2px; 
                              padding: 6px; border: 1px solid var(--strek); border-radius: 8px; background: var(--kort);
                              font-size: 13px; }
 :where(.side-aksje) li.dag.alle { box-shadow: inset 4px 0 0 var(--oransje); }
-/* Story 8.42 (AK1): forklaringen over kalenderen, én rad per merke med merket
-   først. Prøvene har kanten og streken fra dagene i kalenderen. */
-/* Gjennomgangen 11.12 (L6, AKF4): radene står under hverandre, ikke i kolonner. */
-:where(.side-aksje) ul.dagforklaring { list-style: none; margin: 0 0 12px; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 13.5px;
-                                     line-height: 1.45; }
-:where(.side-aksje) ul.dagforklaring li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+/* Story 8.42 (AK1): forklaringen over kalenderen, med merket først. Prøvene
+   har kanten og streken fra dagene i kalenderen.
+   Story 8.61 (gruppens valg 30.12): fire kort på rad i stilen fra sjekkortene
+   (.sjekkort), og ett langt under, med én linje per tekst. To og to fra
+   860 px, der sjekkortene også bytter (S4). Kanten er nøytral, og gul bare
+   på kortet om den gule streken. */
+:where(.side-aksje) ul.dagforklaring { list-style: none; margin: -6px 0 6px; padding: 0; display: grid;
+                                     grid-template-columns: minmax(0, max-content) minmax(0, 1fr) minmax(0, max-content) minmax(0, 1fr); gap: 6px 8px;
+                                     font-size: 13px; line-height: 1.4; }
+:where(.side-aksje) ul.dagforklaring li { background: var(--kort); border: 1px solid var(--strek); border-radius: 16px; padding: 9px 12px;
+                                        display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+:where(.side-aksje) ul.dagforklaring li.alle { border: 2px solid var(--oransje); padding: 8px 11px; }
+:where(.side-aksje) ul.dagforklaring li.daglangt { grid-column: 1 / -1; padding-block: 6px;
+                                                 display: grid; grid-template-columns: fit-content(45%) minmax(0, 1fr); gap: 5px 10px; }
+:where(.side-aksje) ul.dagforklaring h3 { font-family: "Newsreader", Georgia, serif; font-size: 17px; font-weight: 600; line-height: 1.2; margin: 0; }
+/* Gruppens svar 30.12 kl. 17:16: kompakte kort, så steg 18 i omvisningen får plass ved 1366 × 768.
+   Merkene står i én rad, og «Retning» er så bredt som de fire retningene trenger. */
+:where(.side-aksje) ul.dagforklaring .dagkort .dagmerker { min-height: var(--merke-hoeyde); }
+:where(.side-aksje) ul.dagforklaring .dagkort .dagmerker .sjekker { margin: 0; }
+:where(.side-aksje) ul.dagforklaring p { margin: 0; }
+/* Gruppens svar 30.12 kl. 17:36: merkene i en fast kolonne, så forklaringene begynner rett under hverandre. */
+:where(.side-aksje) ul.dagforklaring .daglangt p { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: start; }
+@media (max-width: 860px) {
+  :where(.side-aksje) ul.dagforklaring { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 :where(.side-aksje) ul.dagforklaring .dagmerker { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; }
 :where(.side-aksje) ul.dagforklaring .retningspille { height: 24px; padding: 0 8px; font-size: 12.5px; }
 :where(.side-aksje) ul.dagforklaring .tilstand { color: var(--dempet); }
