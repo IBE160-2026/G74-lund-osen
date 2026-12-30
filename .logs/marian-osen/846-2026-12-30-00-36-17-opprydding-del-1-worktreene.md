@@ -18,3 +18,18 @@ Gruppens melding 30.12 kl. 00:33: ta de tre lokale loggcommitene inn på en ny g
 
 ### Åpne punkter
 - Gruppen avgjør del 2, slettingen, og hva som skjer med de to testfilene i `wt-ech`.
+
+## 2026-12-30 kl. 01:01 — Marian Osen
+
+### Oppgave
+Gruppens svar 30.12 kl. 01:02: ta vare på det som bare fantes lokalt.
+
+### Plan
+- Commit de to testfilene i `wt-ech`, og push de to grenene.
+
+### Resultat
+- `50865e1f` på `story-8-44-omv-ech` og `b06c8866` på `story-8-44-omvisning` finnes på origin. `wt-ech` er ren, så mappa kan slettes når grenen beholdes. Testene er ikke kjørt.
+- PR #269 er flettet som `5566da6c`.
+
+### Åpne punkter
+- Del 2, slettingen, tas i et nytt vindu etter gruppens svar.
