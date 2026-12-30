@@ -16,6 +16,8 @@ from datetime import date
 
 import pytest
 
+import app as app_modul
+from historikk import AlleSjekkene
 from hjelpetekster import hjelpetekster
 from test_dag_for_dag_8_42 import _delen, _forklaringen, _kalenderen, _side, _sti
 from test_historikken import SYMBOL, base, fast_klokke  # noqa: F401
@@ -125,6 +127,39 @@ class TestSammendraget:
         linjer = re.findall(r"<p\b.*?</p>", _toppen(_side(versjon, f"/aksje/{symbol}")).split("<ul", 1)[0], re.DOTALL)
         assert [tekst(p) for p in linjer] == [f"3 av 3 {antall} siden {date.fromisoformat(foerste):%d.%m}{sist}."]
 
+    @pytest.mark.parametrize(
+        ("antall", "sist", "linja"),
+        [
+            (0, None, "3 av 3 aldri det siste året."),
+            (1, date(2026, 10, 7), "3 av 3 én gang det siste året, sist 07.10."),
+            (4, date(2026, 10, 9), "3 av 3 4 ganger det siste året, sist 09.10."),
+        ],
+    )
+    def test_det_siste_aaret(self, versjon, monkeypatch, antall, sist, linja):
+        """TH2 (gruppens svar 30.12 kl. 17:16). Ville feilet hvis grenen «det
+        siste året», som demoen aldri viser, hadde en annen tekst eller en
+        dato, eller en av de tre formene var feil."""
+        monkeypatch.setattr(app_modul, "alle_sjekkene_det_siste_aaret", lambda *_: AlleSjekkene(antall, sist, None))
+        assert self._linja(versjon) == linja
+
+    def test_det_siste_aaret_fra_basen(self, versjon):
+        """TH2. Ville feilet hvis en vurdering eldre enn et år ikke ga «det
+        siste året», eller telte med."""
+        foer = self._linja(versjon)
+        with sqlite3.connect(_sti(versjon)) as t:
+            t.row_factory = sqlite3.Row
+            rad = dict(t.execute("SELECT * FROM vurdering WHERE symbol = 'BRFE' AND styrke = 3 LIMIT 1").fetchone())
+            rad["dato"] = "2025-09-01"
+            t.execute(f"INSERT INTO vurdering ({', '.join(rad)}) VALUES ({', '.join('?' * len(rad))})", [*rad.values()])
+        t.close()
+        etter = self._linja(versjon)
+        assert "siden" in foer and etter == re.sub(r"siden \d\d\.\d\d", "det siste året", foer)
+
+    @staticmethod
+    def _linja(versjon) -> str:
+        delen = _toppen(_side(versjon, "/aksje/BRFE"))
+        return tekst(re.search(r'<p class="alle-sjekkene-aaret">.*?</p>', delen, re.DOTALL).group(0))
+
 
 class TestKortene:
     """T5–T8, AK3–AK5."""
@@ -186,7 +221,17 @@ class TestKortene:
         assert flere, "ingen måned har en av de fem andre tekstene"
 
 
+# Fra overskriften til pilene for måneden på /aksje/BRFE i demoen ved 1280 px på
+# main (2e1e627f), målt i Edge 30.12 kl. 17:17. Gruppens svar kl. 17:16: toppen er
+# høyst 60 px høyere enn der.
+TOPPEN_PAA_MAIN = 286.25
+
 MAALINGEN = r"""
+const delen = document.querySelector('#signalet-dag-for-dag');
+const toppen = delen.querySelector('nav.maanedspiler').getBoundingClientRect().top - delen.getBoundingClientRect().top;
+const streken = (e) => getComputedStyle(e).boxShadow;
+const rader = (k) => { const m = [...k.querySelectorAll('.pille, .styrketall, .brikke, .retningspille, .dagproeve')]
+  .map((e) => { const r = e.getBoundingClientRect(); return (r.top + r.bottom) / 2; }); return Math.max(...m) - Math.min(...m); };
 const b = (e) => { const r = e.getBoundingClientRect(); return {v: r.left, h: r.right, t: r.top, u: r.bottom}; };
 const kort = [...document.querySelectorAll('ul.dagforklaring > li.dagkort')];
 const langt = document.querySelector('ul.dagforklaring > li.daglangt');
@@ -203,6 +248,9 @@ ferdig({kort: kort.map(b), langt: langt && b(langt), ute, siden: document.docume
         vindu: window.innerWidth, ramme: s.map((x) => x.borderTopColor), hjoerne: s.map((x) => x.borderTopLeftRadius),
         kanten: s.map((x) => [x.borderTopWidth, x.borderLeftWidth]), pekeren: s.map((x) => x.cursor),
         gul: getComputedStyle(document.documentElement).getPropertyValue('--oransje').trim(),
+        toppen, spredning: kort.map(rader), streken: streken(document.querySelector('.dagkort .dagproeve.alle')),
+        idagen: streken(delen.querySelector('li.dag.alle')),
+        tittelen: kort.map((k) => getComputedStyle(k.querySelector('h3')).fontSize),
         titteltopp: kort.map((k) => b(k.querySelector('h3')).t),
         titlene: kort.map((k) => getComputedStyle(k.querySelector('h3')).fontFamily)});
 """
@@ -226,10 +274,15 @@ def test_kortene_i_nettleseren(versjon, tmp_path, bredde):
     for rad in rader:
         assert len([k for k in kort if round(k["t"]) == rad]) == 4 // len(rader), kort
     if bredde > 860:
-        # Titlene står på linje, også når retningene går over to rader. Kanten
-        # på kort 4 er 1 px tykkere. Ved 320 px går retningene over fire rader,
-        # og der står titlene ikke på linje (ECH2).
+        # Merkene står i én rad i hvert kort, så titlene står på linje. Ved
+        # 320 px går retningene over fire rader, og der gjør de det ikke (ECH2).
         assert max(r["titteltopp"]) - min(r["titteltopp"]) <= 1.1, r["titteltopp"]
+        assert max(r["spredning"]) <= 4, r["spredning"]
+    if bredde == 1280:
+        assert r["toppen"] <= TOPPEN_PAA_MAIN + 60, r["toppen"]
+    assert r["tittelen"] == ["17px"] * 4, r
+    # TH1: streken i kortet er den samme som i dagene i kalenderen.
+    assert r["streken"] == r["idagen"] and _farge(r["gul"]) in r["streken"], r
     assert langt["t"] > max(k["u"] for k in kort)
     assert abs(langt["v"] - kort[0]["v"]) < 1 and abs(langt["h"] - kort[-1]["h"]) < 1, r
     assert r["siden"] <= r["vindu"], r
