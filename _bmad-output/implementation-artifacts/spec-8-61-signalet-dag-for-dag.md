@@ -50,9 +50,9 @@ Pilene for måneden, kalenderen, summene og alt under forklaringen er som før.
 - «?» sier ikke det samme som siden. I dag forklarer «?» både «i ettertid» og ringen ved 3 av 3, som siden
   også forklarer. De to tas ut av «?».
 
-Forslaget til teksten bak «?» (S3), innenfor de 50 ordene fra 8.26:
+Forslaget til teksten bak «?» (S3), innenfor de 50 ordene fra 8.26 og de tre setningene fra 8.0c:
 
-> Signalet dag for dag: det appen skrev om aksjen hver børsdag, eller hvorfor det mangler. Det som er
+> Signalet dag for dag: det appen skrev om aksjen hver børsdag, eller hvorfor det mangler; det som er
 > lagret samme kveld, regnes aldri på nytt. Trykk på en dag med kurs for å se hele siden for dagen. Uka og
 > måneden teller dagene med signalstyrke 2 eller mer.
 
