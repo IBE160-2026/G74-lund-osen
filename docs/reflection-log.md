@@ -4027,7 +4027,7 @@ Vi har gjort den ekte versjonen trygg å bruke hver dag, og rettet funnene fra v
 - Toppen av «Signalet dag for dag» (8.61): merkene er forklart i fire korte kort og ett langt, og innledningen står bak «?».
 - Den første ekte kveldskjøringen 28.12 gikk uten feil, og appmappa er bygget på nytt fra siste main.
 
-Det vi justerte underveis: endringer i lange avsnitt gjøres som små Edit og sjekkes med word-diff før commit. Prøvefeil settes tilbake med git checkout, ikke for hånd. Når flere grener er klare samtidig, flettes én om gangen og de andre rebases. Rettingene er bygget med testene først, og alt er gjennomgått med fire roller, prøvd med mutanter og kjørt i CI før fletting. En test som stoppet et ord som kunne leses som råd i 8.58, ble fanget av CI og rettet samme kveld.
+Det vi justerte underveis: endringer i lange avsnitt gjøres som små Edit og sjekkes med word-diff før commit. Prøvefeil settes tilbake med git checkout, ikke for hånd. Når flere grener er klare samtidig, flettes én om gangen og de andre rebases. Rettingene er bygget med testene først, og de fleste er gjennomgått med fire roller og prøvd med mutanter. Alt er kjørt i CI før fletting. En test som stoppet et ord som kunne leses som råd i 8.58, ble fanget av CI og rettet samme kveld.
 
 Det som er planlagt før bruken i 2027, er bygget. Resten av storyene i sprint-status.yaml står i backlog for en senere versjon. Planen videre er å bruke appen aktivt gjennom 2027.
 
