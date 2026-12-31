@@ -2,8 +2,8 @@
 title: 'Story 8.56: de lave punktene'
 type: 'chore'
 created: '2026-12-27'
-updated: '2026-12-27T19:28'
-status: 'in-progress'
+updated: '2026-12-31T13:32'
+status: 'done'
 baseline_commit: '2df332d6'
 context:
   - '{project-root}/CLAUDE.md'

@@ -2,8 +2,8 @@
 title: 'Story 2.30: målingen av omsetning på helligdager'
 type: 'feature'
 created: '2026-12-28'
-updated: '2026-12-28T12:38'
-status: 'review'
+updated: '2026-12-31T13:32'
+status: 'done'
 route: 'dispatch'
 baseline_commit: 'c57fdf08'
 context:

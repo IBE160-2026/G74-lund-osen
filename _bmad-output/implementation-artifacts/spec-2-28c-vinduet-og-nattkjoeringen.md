@@ -2,8 +2,8 @@
 title: 'Story 2.28, del 3: Vinduet over kl. 22, én henting av gangen, og nattkjøringen'
 type: 'feature'
 created: '2026-12-27'
-updated: '2026-12-28T15:34'
-status: 'review'
+updated: '2026-12-31T13:32'
+status: 'done'
 route: 'dispatch'
 baseline_commit: 'ae41e851'
 context:

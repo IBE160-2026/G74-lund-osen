@@ -2,8 +2,8 @@
 title: 'Story 4.4: ferdige setninger når feltet finnes, og en reservetekst når kontrollen stopper KI-teksten'
 type: 'feature'
 created: '2026-12-18'
-updated: '2026-12-20T21:07'
-status: 'review'
+updated: '2026-12-31T13:32'
+status: 'done'
 route: 'dispatch'
 baseline_commit: 'df7842b3'
 context:

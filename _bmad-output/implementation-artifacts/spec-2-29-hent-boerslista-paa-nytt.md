@@ -2,8 +2,8 @@
 title: 'Story 2.29: Hent lista over Oslo Børs på nytt'
 type: 'feature'
 created: '2026-12-19'
-updated: '2026-12-19T20:52'
-status: 'review'
+updated: '2026-12-31T13:32'
+status: 'done'
 route: 'dispatch'
 baseline_commit: 'df7842b3'
 context:

@@ -2,8 +2,8 @@
 title: 'Story 8.60: tre rettinger på Børsometeret'
 type: 'bugfix'
 created: '2026-12-28'
-updated: '2026-12-29T22:43'
-status: 'review'
+updated: '2026-12-31T13:32'
+status: 'done'
 route: 'dispatch'
 baseline_commit: '3be9a348'
 context:

@@ -2,8 +2,8 @@
 title: 'Story 2.28, del 2: Kallene som er igjen, og tekstene om neste henting'
 type: 'feature'
 created: '2026-12-23'
-updated: '2026-12-23T23:56'
-status: 'in-progress'
+updated: '2026-12-31T13:32'
+status: 'done'
 route: 'dispatch'
 baseline_commit: 'df0290c0'
 context:

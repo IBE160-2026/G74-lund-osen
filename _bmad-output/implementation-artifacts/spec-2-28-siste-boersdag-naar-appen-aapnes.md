@@ -2,8 +2,8 @@
 title: 'Story 2.28: Siste børsdag når appen åpnes'
 type: 'feature'
 created: '2026-12-19'
-updated: '2026-12-27T21:13'
-status: 'review'
+updated: '2026-12-31T13:32'
+status: 'done'
 route: 'dispatch'
 baseline_commit: '46b65544'
 context:

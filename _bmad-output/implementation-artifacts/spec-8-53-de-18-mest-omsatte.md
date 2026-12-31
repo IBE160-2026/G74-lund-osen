@@ -2,8 +2,8 @@
 title: 'Story 8.53: «De 18 mest omsatte», og linja om Min liste med setningen før lista'
 type: 'feature'
 created: '2026-12-20'
-updated: '2026-12-20T23:54'
-status: 'review'
+updated: '2026-12-31T13:32'
+status: 'done'
 route: 'dispatch'
 baseline_commit: '515c0be4'
 context:
