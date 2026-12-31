@@ -19,3 +19,20 @@ Gruppens melding 31.12 kl. 13:30: sett flettede storyer som står i review, til 
 ### Åpne punkter
 - Gjennomgangen av 8.56 er ikke funnet.
 - Morgensjekken kjenner ikke klokkeslett i overskrifter som begynner med «Kl.».
+
+## 2026-12-31 kl. 19:19 — Marian Osen
+
+### Oppgave
+Gruppens melding 31.12 kl. 19:15: siste retting. Setningen i refleksjonsloggen om gjennomgangene skal stemme, og punktet om 8.56 krysses av.
+
+### Plan
+- Én Edit i `docs/reflection-log.md`, avkryssing i `issues.md`, og dokumenttestene uten filter.
+
+### Resultat
+- `75e851d4`: «alt er gjennomgått med fire roller» er byttet med «de fleste er gjennomgått med fire roller og prøvd med mutanter. Alt er kjørt i CI før fletting.»
+- Punktet om gjennomgangen av 8.56 er lukket i `issues.md`.
+- `test_docker.py`, `test_lenkene_8_56.py`, `test_prd_9_11.py`, `test_ryddighet.py`, `test_kvalitetssikring.py` og `test_readme.py` er kjørt hele, uten `-k`: 224 bestått.
+- Kvoten ble ikke sjekket (regel 15), fordi meldingen sa ingen kall mot EODHD og ikke les `.env`.
+
+### Åpne punkter
+- Ingen nye. Punktet om «Kl.» i morgensjekken står fra før.
