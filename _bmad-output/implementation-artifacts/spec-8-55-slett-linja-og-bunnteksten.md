@@ -2,8 +2,8 @@
 title: 'Story 8.55: «Slett linja» med «Angre» i notatkortet, og bunnteksten'
 type: 'feature'
 created: '2026-12-22'
-updated: '2026-12-28T17:05'
-status: 'review'
+updated: '2026-12-31T13:32'
+status: 'done'
 baseline_commit: 'c57fdf08'
 context:
   - '{project-root}/CLAUDE.md'

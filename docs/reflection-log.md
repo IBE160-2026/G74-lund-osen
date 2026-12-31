@@ -4016,7 +4016,7 @@ Det vi lærte (forslag, som vi skriver om med egne ord i refleksjonsrapporten): 
 - Navnet uten «ASA» og overskriftsraden i «Dine egne aksjer» ble flettet kl. 20:43 ([`e1cd7342`](https://github.com/IBE160-2026/G74-lund-osen/commit/e1cd7342), #229), og steg 15 i del 2 av omvisningen kl. 21:13 ([`fb325ed0`](https://github.com/IBE160-2026/G74-lund-osen/commit/fb325ed0), #228).
 - Kl. 20:38 bestemte gruppen at teksten «Ingen kurser i basen ennå» står som den er før innleveringen, og den er ført som U174.
 
-### 29.12.2026: hva som er gjort
+### 29.–30.12.2026: hva som er gjort
 Vi har gjort den ekte versjonen trygg å bruke hver dag, og rettet funnene fra våre egne gjennomganger.
 - Siste børsdag og hentingen (2.28 del 1–3): appen henter forrige børsdag når den åpnes, viser hvor mange kall som er brukt, og bare én henting kan gå om gangen. Første ekte bruk viste at dager kunne mangle, og at to hentinger samtidig kunne bruke kvoten dobbelt.
 - KI-teksten (4.5): retningssetningen bygger bare på fakta appen har regnet ut.

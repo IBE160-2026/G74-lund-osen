@@ -2,8 +2,8 @@
 title: 'Story 8.54: Små rettinger fra issues.md etter 4.4'
 type: 'feature'
 created: '2026-12-21'
-updated: '2026-12-21T18:13'
-status: 'review'
+updated: '2026-12-31T13:32'
+status: 'done'
 ---
 
 # Story 8.54: Små rettinger fra issues.md etter 4.4

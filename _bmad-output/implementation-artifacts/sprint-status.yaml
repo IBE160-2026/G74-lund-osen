@@ -31,7 +31,7 @@
 # Rettet 2026-11-09 (gruppens svar 08.11 kl. 22:14): avgjoerelser som staar som en persons, som
 # «Marians beslutning», var gruppens, og svaret ble gitt i oekta for gruppen.
 generated: 09-24-2026 19:26
-last_updated: 30-12-2026 17:44
+last_updated: 31-12-2026 13:32
 project: G74-lund-osen
 project_key: NOKEY
 tracking_system: file-system
@@ -126,12 +126,14 @@ development_status:
   # 2026-12-23: del 2 er bygget paa grenen story-2-28-del-2 (spec-2-28b-kallene-og-tekstene.md). Gjennomgangen er ikke tatt. Del 3 er ikke begynt.
   # 2026-12-26: del 1 er flettet i #258 (c8f47ec5). Gjennomgangen av del 2 er tatt 24.12 (0 hoey, 3 middels, 18 lave) og rettet etter svaret kl. 23:20, og grenen er rebaset paa 2df332d6. Del 3 er ikke begynt.
   # 2026-12-27: del 3 er bygget paa grenen story-2-28-del-3 (spec-2-28c-vinduet-og-nattkjoeringen.md). Gjennomgangen er ikke tatt.
-  2-28-siste-boersdag-naar-appen-aapnes: review
+  # 2026-12-31 (gruppens melding kl. 13:30): del 1 flettet i #258 (c8f47ec5) 23.12, del 2 i #260 (ae41e851) 27.12 og del 3 i #262 (c57fdf08) 28.12.
+  2-28-siste-boersdag-naar-appen-aapnes: done
   # Story 2.29 (2026-12-19, gruppens svar kl. 19:40 og 20:00): lista over Oslo Boers hentes paa nytt hver uke og med --hent-boerslista.
   # 2026-12-21 (morgensjekken, gruppens melding kl. 18:50): flettet i #253 (1cc18e5f) 20.12.
   2-29-hent-boerslista-paa-nytt: done
   # Story 2.30 (2026-12-28, gruppens svar kl. 12:18): de mest omsatte utenfor lista maales foerst ogsaa paa stengte hverdager.
-  2-30-maalingen-paa-helligdager: review
+  # 2026-12-31 (gruppens melding kl. 13:30): flettet i #263 (3be9a348) 28.12.
+  2-30-maalingen-paa-helligdager: done
   epic-2-retrospective: optional
 
   epic-3: in-progress
@@ -183,7 +185,8 @@ development_status:
   # 2026-12-21 (morgensjekken, gruppens melding kl. 18:50): flettet i #252 (515c0be4) 20.12.
   4-4-ferdige-setninger-naar-feltet-finnes: done
   # 2026-12-23 (gruppens svar kl. 19:32): story 4.5 er lagt til som review, i samme PR som koden.
-  4-5-retningssetningen-ferdig: review
+  # 2026-12-31 (gruppens melding kl. 13:30): flettet i #259 (2df332d6) 26.12.
+  4-5-retningssetningen-ferdig: done
   epic-4-retrospective: optional
 
   # Ute av v1 fra 2026-09-28 (plan B). Staar som plan for en senere versjon.
@@ -388,13 +391,16 @@ development_status:
   8-53-de-18-mest-omsatte: done
   # Story 8.54 (2026-12-21, gruppens svar 20.12 kl. 21:26 og 21:57, instruksjonen 21.12 kl. 10:25): de smaa
   # rettingene etter 4.4. Bygget paa grenen story-8-54-smaa-rettinger fra bad11e9d. Nummeret er valgt i oekta.
-  8-54-smaa-rettinger: review
+  # 2026-12-31 (gruppens melding kl. 13:30): flettet i #256 (8c1dc159) 21.12.
+  8-54-smaa-rettinger: done
   # Story 8.55 (2026-12-28, gruppens svar kl. 12:20): «Slett linja» med «Angre» og teksten over de ferdige
   # listene, bygget paa grenen story-8-55-s1-s10 fra c57fdf08. S8 kom med etter svaret kl. 14:58, og S10 er story 8.58.
-  8-55-slett-linja-og-angre: review
+  # 2026-12-31 (gruppens melding kl. 13:30): flettet i #264 (1407fee6) 28.12.
+  8-55-slett-linja-og-angre: done
   # Story 8.56 (2026-12-27, gruppens svar kl. 11:34, 12:15 og 19:35): de lave punktene, bygget paa
   # grenen story-lave-punkter, rebaset paa ae41e851. Nummeret er gruppens (C1).
-  8-56-lave-punkter: review
+  # 2026-12-31 (gruppens melding kl. 13:30): flettet i #261 (c878e015) 28.12.
+  8-56-lave-punkter: done
   # Story 8.57 (2026-12-28, gruppens meldinger kl. 12:12 og 12:22): de smaa punktene, bygget paa
   # grenen story-8-57-smaa-punkter, rebaset paa 1407fee6. Nummeret er gruppens.
   # 2026-12-29 (gruppens melding kl. 00:58): flettet i #265 (a7cc1ca7) 28.12.
@@ -405,14 +411,17 @@ development_status:
   8-58-legg-til-i-lista: done
   # Story 8.59 (2026-12-28, gruppens svar kl. 16:14): de lave punktene etter 2.28, 2.30, 8.55 og 8.56, bygget paa
   # grenen story-8-59-lave-punkter, rebaset paa d36c9742 29.12. Nummeret er gruppens.
-  8-59-lave-punkter: review
+  # 2026-12-31 (gruppens melding kl. 13:30): flettet i #267 (67d0adbe) 29.12.
+  8-59-lave-punkter: done
   # Story 8.60 (2026-12-28, D12 i spec-8-59 og gruppens melding kl. 19:03): tre rettinger paa Boersometeret, sammen
   # med neste bilderunde. E1-E7 er besvart kl. 19:24, alle som anbefalt. Kode og tester er bygget
   # 2026-12-29, gjennomgaatt og rebaset paa 67d0adbe (8.59). Bildene er tatt, og gruppen har lest i demoen, samme kveld.
-  8-60-boersometeret: review
+  # 2026-12-31 (gruppens melding kl. 13:30): flettet i #268 (93eacf57) 30.12.
+  8-60-boersometeret: done
   # Story 8.61 (2026-12-30, gruppens melding kl. 13:18): toppen av «Signalet dag for dag» som kort. Bygges
   # samme dag paa grenen story-8-61-signalet-dag-for-dag, med S1-S4 besvart kl. 17:36. Ikke flettet.
-  8-61-signalet-dag-for-dag: review
+  # 2026-12-31 (gruppens melding kl. 13:30): flettet i #271 (4d5e54cb) 30.12.
+  8-61-signalet-dag-for-dag: done
   epic-8-retrospective: optional
 
   epic-9: in-progress

@@ -2,8 +2,8 @@
 title: 'Story 8.61: toppen av «Signalet dag for dag»'
 type: 'feature'
 created: '2026-12-30'
-updated: '2026-12-30T17:44'
-status: 'review'
+updated: '2026-12-31T13:32'
+status: 'done'
 route: 'dispatch'
 baseline_commit: '2e1e627f'
 context:

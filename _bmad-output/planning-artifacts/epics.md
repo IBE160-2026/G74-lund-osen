@@ -2457,7 +2457,7 @@ Som **bruker som følger en egen aksje** vil jeg at aksjen står med samme brans
 
 ### Story 2.28: Siste børsdag når appen åpnes
 
-*Lagt til 2026-12-22 (gruppens melding kl. 21:05 i `docs/ai-prompts/2026-12-22.md`).* **Status: review. Del 1 er bygget, men ikke flettet.** Del 1 er bygget på grenen `story-2-28-siste-boersdag` fra main (`46b65544`) 22.12 og er ikke pushet. *Rettet 2026-12-23 (AK4 i gjennomgangen, gruppens svar kl. 13:20):* gjennomgangen med fire roller er tatt 23.12, og rettingene etter gruppens svar kl. 13:20 og 13:35 er gjort (`51810a9b`, `e9e45e83` og `570a3444`). Utfallet står i spesifikasjonen under «Gjennomgangen av del 1». Var «Gjennomgangen er ikke tatt, og hele settet er ikke kjørt etter de siste rettingene.» Spesifikasjonen er `_bmad-output/implementation-artifacts/spec-2-28-siste-boersdag-naar-appen-aapnes.md`. Storyen kommer i tre PR-er etter gruppens svar 21.12 kl. 22:07:
+*Lagt til 2026-12-22 (gruppens melding kl. 21:05 i `docs/ai-prompts/2026-12-22.md`).* **Status: done.** *Rettet 2026-12-31 (gruppens melding kl. 13:30):* del 1 er flettet i #258 (`c8f47ec5`), del 2 i #260 (`ae41e851`) og del 3 i #262 (`c57fdf08`). Var «Status: review. Del 1 er bygget, men ikke flettet.» Del 1 er bygget på grenen `story-2-28-siste-boersdag` fra main (`46b65544`) 22.12 og er ikke pushet. *Rettet 2026-12-23 (AK4 i gjennomgangen, gruppens svar kl. 13:20):* gjennomgangen med fire roller er tatt 23.12, og rettingene etter gruppens svar kl. 13:20 og 13:35 er gjort (`51810a9b`, `e9e45e83` og `570a3444`). Utfallet står i spesifikasjonen under «Gjennomgangen av del 1». Var «Gjennomgangen er ikke tatt, og hele settet er ikke kjørt etter de siste rettingene.» Spesifikasjonen er `_bmad-output/implementation-artifacts/spec-2-28-siste-boersdag-naar-appen-aapnes.md`. Storyen kommer i tre PR-er etter gruppens svar 21.12 kl. 22:07:
 - del 1, hentingen: AK1, AK3 (ingen henting når dagen alt er hentet), AK4, AK7–AK11 og AK13;
 - del 2, kallene og tekstene: AK5, AK6, AK12 og AK14;
 - del 3, vinduet og nattkjøringen: AK2 og AK3 (to hentinger samtidig).
@@ -2521,7 +2521,7 @@ Som **bruker** vil jeg at lista over aksjene på Oslo Børs holdes oppdatert, s�
 
 ### Story 2.30: Målingen av omsetning på helligdager
 
-*Lagt til 2026-12-28 (ønsket 26.12 kl. 22:05, gruppens meldinger 28.12 kl. 12:10 og 12:18).* **Status: review, ikke flettet.** Bygget på grenen `story-2-30-maalingen-paa-helligdager` fra main (`c57fdf08`). Målingen brukte alt kallene på helligdager (svaret 28.10 kl. 22:17 under 2.13), men målte de mest omsatte utenfor lista først bare lørdag og søndag. Spesifikasjonen er [`spec-2-30-maalingen-paa-helligdager.md`](../implementation-artifacts/spec-2-30-maalingen-paa-helligdager.md), med kravene H1–H9.
+*Lagt til 2026-12-28 (ønsket 26.12 kl. 22:05, gruppens meldinger 28.12 kl. 12:10 og 12:18).* **Status: done.** *Rettet 2026-12-31 (gruppens melding kl. 13:30):* flettet i #263 (`3be9a348`) 28.12. Var «Status: review, ikke flettet.» Bygget på grenen `story-2-30-maalingen-paa-helligdager` fra main (`c57fdf08`). Målingen brukte alt kallene på helligdager (svaret 28.10 kl. 22:17 under 2.13), men målte de mest omsatte utenfor lista først bare lørdag og søndag. Spesifikasjonen er [`spec-2-30-maalingen-paa-helligdager.md`](../implementation-artifacts/spec-2-30-maalingen-paa-helligdager.md), med kravene H1–H9.
 
 Som **bruker som vurderer å følge en aksje utenfor lista** vil jeg at de mest omsatte måles først også når børsen er stengt på en hverdag, så tallet jeg ser før jeg velger, er ferskt etter jul, nyttår og påske.
 
@@ -6047,7 +6047,7 @@ migrasjon, ingen API-kall, ingen nye bilder
 
 ### Story 8.60: Tre rettinger på Børsometeret
 
-*Lagt til 2026-12-28 (D12 i spec-8-59, gruppens svar kl. 16:14, og meldingen kl. 19:03).* **Status: review.** De sju spørsmålene (E1–E7) er besvart 28.12 kl. 19:24, alle som anbefalt. Spesifikasjonen er [`spec-8-60-boersometeret.md`](../implementation-artifacts/spec-8-60-boersometeret.md). Kode og tester er bygget 29.12 (gruppens melding kl. 19:53). Gjennomgått og rebaset på main med 8.59 samme kveld. Tallene i «Volum mot vanlig» står under hverandre etter gruppens ønske kl. 22:37. Bildene er tatt på nytt, og gruppen har lest i demoen.
+*Lagt til 2026-12-28 (D12 i spec-8-59, gruppens svar kl. 16:14, og meldingen kl. 19:03).* **Status: done.** *Rettet 2026-12-31 (gruppens melding kl. 13:30):* flettet i #268 (`93eacf57`) 30.12. Var «Status: review.» De sju spørsmålene (E1–E7) er besvart 28.12 kl. 19:24, alle som anbefalt. Spesifikasjonen er [`spec-8-60-boersometeret.md`](../implementation-artifacts/spec-8-60-boersometeret.md). Kode og tester er bygget 29.12 (gruppens melding kl. 19:53). Gjennomgått og rebaset på main med 8.59 samme kveld. Tallene i «Volum mot vanlig» står under hverandre etter gruppens ønske kl. 22:37. Bildene er tatt på nytt, og gruppen har lest i demoen.
 
 Som **bruker som leser Børsometeret** vil jeg se signalstyrken også i de lave rutene, og forstå ordet ved volumet og hva rammen gjelder, så kartet sier det samme som tabellen under.
 
@@ -6063,7 +6063,7 @@ Som **bruker som leser Børsometeret** vil jeg se signalstyrken også i de lave 
 
 ### Story 8.61: Toppen av «Signalet dag for dag»
 
-*Lagt til 2026-12-30 (gruppens melding kl. 13:18).* **Status: review.** Bygget 30.12 i én PR (meldingen kl. 17:00). Spesifikasjonen er [`spec-8-61-signalet-dag-for-dag.md`](../implementation-artifacts/spec-8-61-signalet-dag-for-dag.md). De fire spørsmålene (S1–S4) er besvart 30.12 kl. 17:36, og gruppen har lest delen i demoen.
+*Lagt til 2026-12-30 (gruppens melding kl. 13:18).* **Status: done.** *Rettet 2026-12-31 (gruppens melding kl. 13:30):* flettet i #271 (`4d5e54cb`) 30.12. Var «Status: review.» Bygget 30.12 i én PR (meldingen kl. 17:00). Spesifikasjonen er [`spec-8-61-signalet-dag-for-dag.md`](../implementation-artifacts/spec-8-61-signalet-dag-for-dag.md). De fire spørsmålene (S1–S4) er besvart 30.12 kl. 17:36, og gruppen har lest delen i demoen.
 
 Som **bruker som leser «Signalet dag for dag» på aksjesiden** vil jeg se merkene forklart i korte kort over kalenderen, så jeg kommer raskt til dagene uten å lese lange setninger først.
 

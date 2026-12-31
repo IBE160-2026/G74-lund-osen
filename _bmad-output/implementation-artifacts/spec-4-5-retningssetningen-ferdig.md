@@ -2,8 +2,8 @@
 title: 'Story 4.5: appen skriver setningene om dem som skilte seg ut, hovedindeksen og «bedre enn indeksen» ferdige, dag-6'
 type: 'feature'
 created: '2026-12-23'
-updated: '2026-12-27T19:27'
-status: 'review'
+updated: '2026-12-31T13:32'
+status: 'done'
 route: 'dispatch'
 baseline_commit: '46b65544'
 context:
